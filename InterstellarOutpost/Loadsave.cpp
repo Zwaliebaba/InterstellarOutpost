@@ -59,9 +59,9 @@ static BOOL mode;
 static UDWORD chosenSlotId;
 
 BOOL bLoadSaveUp = FALSE;						// true when interface is up and should be run.
-STRING saveGameName[256];			//the name of the save game to load from the front end
-STRING sRequestResult[255];						// filename returned;
-STRING sDelete[MAX_STR_LENGTH];
+char saveGameName[256];			//the name of the save game to load from the front end
+char sRequestResult[255];						// filename returned;
+char sDelete[MAX_STR_LENGTH];
 BOOL bRequestLoad = FALSE;
 LOADSAVE_MODE bLoadSaveMode;
 
@@ -105,8 +105,8 @@ static BOOL _addLoadSave(BOOL bLoad, const CHAR* sSearchPath, const CHAR* sExten
   W_BUTINIT sButInit;
   W_LABINIT sLabInit;
   UDWORD slotCount;
-  static STRING sSlots[10][64];
-  STRING sTemp[255];
+  static char sSlots[10][64];
+  char sTemp[255];
 
   WIN32_FIND_DATAA found;
   HANDLE dir;
@@ -493,21 +493,9 @@ BOOL displayLoadSave(void)
   return TRUE;
 }
 
-// STRING HANDLER, replaces dos wildcards in a string with harmless chars.
 void removeWildcards(char* pStr)
 {
   for (UDWORD i = 0; i < strlen(pStr); i++)
-    /*	if(   pStr[i] == '?' 
-		   || pStr[i] == '*'
-		   || pStr[i] == '"'
-		   || pStr[i] == '.' 
-		   || pStr[i] == '/' 
-		   || pStr[i] == '\\'
-		   || pStr[i] == '|' )
-		{
-			pStr[i] = '_';
-		}
-*/
     if (!isalnum(pStr[i]) && pStr[i] != ' ' && pStr[i] != '-' && pStr[i] != '+' && pStr[i] != '!')
       pStr[i] = '_';
 
@@ -520,7 +508,7 @@ void removeWildcards(char* pStr)
 static void displayLoadBanner(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   //UDWORD col;
-  UBYTE col;
+  uint8_t col;
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
 
@@ -546,7 +534,7 @@ static void displayLoadSlot(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
   UDWORD y = yOffset + psWidget->y;
   UWORD im = static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData));
   UWORD im2 = static_cast<UWORD>((UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)));
-  STRING butString[64];
+  char butString[64];
 
   UNUSEDPARAMETER(pColours);
 #ifdef PSX
@@ -594,8 +582,8 @@ static void displayLoadSaveEdit(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset
 
 void drawBlueBox(UDWORD x, UDWORD y, UDWORD w, UDWORD h)
 {
-  UBYTE dark = COL_BLUE;
-  UBYTE light = COL_LIGHTBLUE;
+  uint8_t dark = COL_BLUE;
+  uint8_t light = COL_LIGHTBLUE;
 
   // box
   pie_BoxFillIndex(x - 1, y - 1, x + w + 1, y + h + 1, light);

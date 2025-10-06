@@ -13,9 +13,9 @@ extern OBJ_HEAP* psLabHeap;
 struct W_LABEL : public WIDGET
 {
   UDWORD state;					// The current button state
-  STRING aText[WIDG_MAXSTR];		// Text on the label
+  char aText[WIDG_MAXSTR];		// Text on the label
   int FontID;
-  STRING* pTip;					// The tool tip for the button
+  char* pTip;					// The tool tip for the button
 };
 
 /* Create a button widget data structure */

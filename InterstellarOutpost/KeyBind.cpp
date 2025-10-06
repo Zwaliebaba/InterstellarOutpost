@@ -57,7 +57,7 @@ BOOL bAllowOtherKeyPresses = TRUE;
 extern BOOL bAllowDebugMode;
 STRUCTURE* psOldRE = nullptr;
 extern void shakeStop(void);
-STRING sTextToSend[MAX_CONSOLE_STRING_LENGTH];
+char sTextToSend[MAX_CONSOLE_STRING_LENGTH];
 
 #ifdef _WIN32
 int fogCol = 0;//start in nicks mode
@@ -65,7 +65,7 @@ int fogCol = 0;//start in nicks mode
 
 /* Support functions to minimise code size */
 void kfsf_SelectAllSameProp(PROPULSION_TYPE propType);
-void kfsf_SelectAllSameName(STRING* droidName);
+void kfsf_SelectAllSameName(char* droidName);
 void kfsf_SetSelectedDroidsState(SECONDARY_ORDER sec, SECONDARY_STATE State);
 /*	
 	KeyBind.c
@@ -746,7 +746,7 @@ void kf_SelectPlayer(void)
   //	godMode = TRUE;
 
   if (prevPlayer == selectedPlayer)
-    changeProductionPlayer(static_cast<UBYTE>(selectedPlayer));
+    changeProductionPlayer(static_cast<uint8_t>(selectedPlayer));
 }
 
 /* Selects the player's groups 1..9 */
@@ -1612,7 +1612,7 @@ void kf_SelectAllSameType(void)
 }
 
 // --------------------------------------------------------------------------
-void kfsf_SelectAllSameName(STRING* droidName)
+void kfsf_SelectAllSameName(char* droidName)
 {
   UNUSEDPARAMETER(droidName);
 }
@@ -1698,7 +1698,7 @@ void kf_TriggerRayCast(void)
 
   if (found)
   {
-    //		 getBlockHeightDirToEdgeOfGrid(UDWORD x, UDWORD y, UBYTE direction, UDWORD *height, UDWORD *dist)
+    //		 getBlockHeightDirToEdgeOfGrid(UDWORD x, UDWORD y, uint8_t direction, UDWORD *height, UDWORD *dist)
     //		getBlockHeightDirToEdgeOfGrid(psOther->x,psOther->y,psOther->direction,&height,&dist);
     //		getBlockHeightDirToEdgeOfGrid(mouseTileX*TILE_UNITS,mouseTileY*TILE_UNITS,getTestAngle(),&height,&dist);
   }
@@ -1792,7 +1792,7 @@ void kf_RightOrderMenu(void)
 // --------------------------------------------------------------------------
 void kf_ScriptTest(void)
 {
-  UBYTE* pBuffer;
+  uint8_t* pBuffer;
   UDWORD size;
 
   eventSaveState(1, &pBuffer, &size);

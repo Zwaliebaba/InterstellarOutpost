@@ -163,7 +163,7 @@ BOOL DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons)
 }
 
 // convert a direct input error to a string
-const STRING* DIErrorToString(HRESULT dierror)
+const char* DIErrorToString(HRESULT dierror)
 {
   switch (dierror)
   {

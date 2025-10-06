@@ -68,10 +68,10 @@ extern SCREEN_MODE screenGetMode(void);
 extern void screenSetPalette(UDWORD first, UDWORD count, PALETTEENTRY* psPalette);
 
 /* Return the best colour match when in a palettised mode */
-extern UBYTE screenGetPalEntry(UBYTE red, UBYTE green, UBYTE blue);
+extern uint8_t screenGetPalEntry(uint8_t red, uint8_t green, uint8_t blue);
 
 /* Set the colour for text */
-extern void screenSetTextColour(UBYTE red, UBYTE green, UBYTE blue);
+extern void screenSetTextColour(uint8_t red, uint8_t green, uint8_t blue);
 
 /* Blit the source rectangle of the surface
  * to the back buffer at the given location.
@@ -104,7 +104,7 @@ extern void screenBlitTile(SDWORD destX, SDWORD destY,	// The location on screen
  * given an RGB value.  The value is padded with zeros up to a
  * UDWORD but is based on the bit depth of the screen mode.
  */
-extern UDWORD screenGetCacheColour(UBYTE red, UBYTE green, UBYTE blue);
+extern UDWORD screenGetCacheColour(uint8_t red, uint8_t green, uint8_t blue);
 
 /* Set the colour for drawing lines.
  *
@@ -112,7 +112,7 @@ extern UDWORD screenGetCacheColour(UBYTE red, UBYTE green, UBYTE blue);
  * current screen mode's video memory.  There is some overhead to this
  * call so all lines of the same colour should be drawn at the same time.
  */
-extern void screenSetLineColour(UBYTE red, UBYTE green, UBYTE blue);
+extern void screenSetLineColour(uint8_t red, uint8_t green, uint8_t blue);
 
 /* Set the value to be poked into screen memory for line drawing.
  * The colour value used should be one returned by screenGetCacheColour.
@@ -126,7 +126,7 @@ extern void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
 extern void screenDrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
 
 /* Set the colour for fill operations */
-extern void screenSetFillColour(UBYTE red, UBYTE green, UBYTE blue);
+extern void screenSetFillColour(uint8_t red, uint8_t green, uint8_t blue);
 
 /* Set the value to be poked into screen memory for filling.
  * The colour value used should be one returned by screenGetCacheColour.

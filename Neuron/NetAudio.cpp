@@ -78,7 +78,7 @@ static BOOL sendAudioBuffer(BOOL bNow)
   memcpy(msg.body, lpvPtr1, dwBytes1);							// copy first part into buffer
 
   if (lpvPtr2 != nullptr)										// second part.
-    memcpy(((UBYTE*)msg.body) + dwBytes1, lpvPtr2, dwBytes2);	// buffer contents			
+    memcpy(((uint8_t*)msg.body) + dwBytes1, lpvPtr2, dwBytes2);	// buffer contents			
 
   // unlock area.
   hr = IDirectSoundCaptureBuffer_Unlock(lpDirectSoundCaptureBuffer, lpvPtr1, dwBytes1, lpvPtr2, dwBytes2);
@@ -365,7 +365,7 @@ BOOL NETqueueIncomingAudio(LPBYTE lpbSoundData, DWORD dwSoundBytes, BOOL bStream
     else	// not streaming
     {
       CopyMemory(lpvPtr1, lpbSoundData, dwSoundBytes);
-      ZeroMemory((static_cast<UBYTE*>(lpvPtr1))+dwSoundBytes, (playbackBuff.dwBufferBytes)-dwSoundBytes);	// remove old stuff
+      ZeroMemory((static_cast<uint8_t*>(lpvPtr1))+dwSoundBytes, (playbackBuff.dwBufferBytes)-dwSoundBytes);	// remove old stuff
     }
 
     hr = IDirectSoundBuffer_Unlock(lpDirectSoundBuffer, lpvPtr1, dwBytes1, lpvPtr2, dwBytes2);

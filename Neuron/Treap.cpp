@@ -6,15 +6,15 @@
 
 /* Position of the last call */
 static SDWORD cLine;
-static STRING* pCFile;
-static STRING pCFileNone[] = "None";
+static char* pCFile;
+static char pCFileNone[] = "None";
 
 /* Store the location in C code at which a call to the heap was made */
 void treapSetCallPos(const char* pFileName, SDWORD lineNumber)
 {
   cLine = lineNumber;
 
-  pCFile = static_cast<STRING*>(MALLOC(strlen(pFileName) + 1));
+  pCFile = static_cast<char*>(MALLOC(strlen(pFileName) + 1));
   if (pCFile)
     strcpy(pCFile, pFileName);
   else
@@ -36,8 +36,8 @@ static SDWORD defaultCmp(UDWORD key1, UDWORD key2)
 SDWORD treapStringCmp(UDWORD key1, UDWORD key2)
 {
   SDWORD result;
-  auto pStr1 = (STRING*)key1;
-  auto pStr2 = (STRING*)key2;
+  auto pStr1 = (char*)key1;
+  auto pStr2 = (char*)key2;
 
   result = strcmp(pStr1, pStr2);
   if (result < 0)

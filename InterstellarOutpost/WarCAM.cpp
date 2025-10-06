@@ -53,14 +53,14 @@ SDWORD presAvAngle = 0;;
 
 /* Function Prototypes... */
 /* Firstly for tracking position */
-void updateCameraAcceleration(UBYTE update);
-void updateCameraVelocity(UBYTE update);
-void updateCameraPosition(UBYTE update);
+void updateCameraAcceleration(uint8_t update);
+void updateCameraVelocity(uint8_t update);
+void updateCameraPosition(uint8_t update);
 
 /* And now, rotation */
-void updateCameraRotationAcceleration(UBYTE update);
-void updateCameraRotationVelocity(UBYTE update);
-void updateCameraRotationPosition(UBYTE update);
+void updateCameraRotationAcceleration(uint8_t update);
+void updateCameraRotationVelocity(uint8_t update);
+void updateCameraRotationPosition(uint8_t update);
 
 void initWarCam(void);
 BOOL processWarCam(void);
@@ -314,7 +314,7 @@ void camAllignWithTarget(BASE_OBJECT* psTarget)
 /*	N.B. the code from here on in is not very PSX friendly as there's lots of 
 	unfriendly little floats - essentially the next 6 functions */
 
-void updateCameraAcceleration(UBYTE update)
+void updateCameraAcceleration(uint8_t update)
 {
   FRACT separation;
   SDWORD realPos;
@@ -429,7 +429,7 @@ void updateCameraAcceleration(UBYTE update)
 
 //-----------------------------------------------------------------------------------
 
-void updateCameraVelocity(UBYTE update)
+void updateCameraVelocity(uint8_t update)
 {
   /*	Get the time fraction of a second - the next two lines are present in 4
     of the next six functions. All 4 of these functions are called every frame, so
@@ -451,7 +451,7 @@ void updateCameraVelocity(UBYTE update)
 
 //-----------------------------------------------------------------------------------
 
-void updateCameraPosition(UBYTE update)
+void updateCameraPosition(uint8_t update)
 {
   BOOL bFlying = FALSE;
   if (trackingCamera.target->type == OBJ_DROID)
@@ -479,7 +479,7 @@ void updateCameraPosition(UBYTE update)
 
 //-----------------------------------------------------------------------------------
 /* Calculate the acceleration that the camera spins around at */
-void updateCameraRotationAcceleration(UBYTE update)
+void updateCameraRotationAcceleration(uint8_t update)
 {
   SDWORD worldAngle;
   FRACT separation;
@@ -601,7 +601,7 @@ void updateCameraRotationAcceleration(UBYTE update)
 //-----------------------------------------------------------------------------------
 /*	Calculate the velocity that the camera spins around at - just add previously
 	calculated acceleration */
-void updateCameraRotationVelocity(UBYTE update)
+void updateCameraRotationVelocity(uint8_t update)
 {
   FRACT fraction = (MAKEFRACT(frameTime2) / static_cast<FRACT>(GAME_TICKS_PER_SEC));
 
@@ -615,7 +615,7 @@ void updateCameraRotationVelocity(UBYTE update)
 
 //-----------------------------------------------------------------------------------
 /* Move the camera around by adding the velocity */
-void updateCameraRotationPosition(UBYTE update)
+void updateCameraRotationPosition(uint8_t update)
 {
   //UDWORD	frameTime;
 

@@ -5,12 +5,12 @@
 // the event save file header
 using EVENT_SAVE_HDR = struct _event_save_header
 {
-  STRING aFileType[4];
+  char aFileType[4];
   UDWORD version;
 };
 
 // save the context information for the script system
-static BOOL eventSaveContext(UBYTE* pBuffer, UDWORD* pSize)
+static BOOL eventSaveContext(uint8_t* pBuffer, UDWORD* pSize)
 {
   UDWORD valSize;
   //not hashed	STRING				*pScriptID;
@@ -19,7 +19,7 @@ static BOOL eventSaveContext(UBYTE* pBuffer, UDWORD* pSize)
 
   UDWORD size = 0;
   SDWORD numContext = 0;
-  UBYTE* pPos = pBuffer;
+  uint8_t* pPos = pBuffer;
 
   // reserve space to store how many contexts are saved
   if (pBuffer != nullptr)
@@ -50,12 +50,12 @@ static BOOL eventSaveContext(UBYTE* pBuffer, UDWORD* pSize)
       *((SWORD*)pPos) = static_cast<SWORD>(numVars);
       pPos += sizeof(SWORD);
 
-      *pPos = static_cast<UBYTE>(psCCont->release);
-      pPos += sizeof(UBYTE);
+      *pPos = static_cast<uint8_t>(psCCont->release);
+      pPos += sizeof(uint8_t);
     }
 
-    //not hashed		size += strlen(pScriptID) + 1 + sizeof(SWORD) + sizeof(UBYTE);
-    size += sizeof(UDWORD) + sizeof(SWORD) + sizeof(UBYTE);
+    //not hashed		size += strlen(pScriptID) + 1 + sizeof(SWORD) + sizeof(uint8_t);
+    size += sizeof(UDWORD) + sizeof(SWORD) + sizeof(uint8_t);
 
     // save the context variables
     for (VAL_CHUNK* psCVals = psCCont->psGlobals; psCVals != nullptr; psCVals = psCVals->psNext)
@@ -133,13 +133,13 @@ static BOOL eventSaveContext(UBYTE* pBuffer, UDWORD* pSize)
 }
 
 // load the context information for the script system
-static BOOL eventLoadContext(SDWORD version, UBYTE* pBuffer, UDWORD* pSize)
+static BOOL eventLoadContext(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
 {
   SCRIPT_CONTEXT* psCCont;
   INTERP_VAL* psVal;
 
   UDWORD size = 0;
-  UBYTE* pPos = pBuffer;
+  uint8_t* pPos = pBuffer;
 
   // get the number of contexts in the save file
   SDWORD numContext = *((SWORD*)pPos);
@@ -150,7 +150,7 @@ static BOOL eventLoadContext(SDWORD version, UBYTE* pBuffer, UDWORD* pSize)
   for (SDWORD context = 0; context < numContext; context += 1)
   {
     // get the script code
-    auto pScriptID = (STRING*)pPos;
+    auto pScriptID = (char*)pPos;
     auto psCode = static_cast<SCRIPT_CODE*>(resGetData("SCRIPT", pScriptID));
     pPos += strlen(pScriptID) + 1;
 
@@ -164,7 +164,7 @@ static BOOL eventLoadContext(SDWORD version, UBYTE* pBuffer, UDWORD* pSize)
     pPos += sizeof(SWORD);
 
     SWORD release = *pPos;
-    pPos += sizeof(UBYTE);
+    pPos += sizeof(uint8_t);
 
     // create the context
     if (!eventNewContext(psCode, static_cast<CONTEXT_RELEASE>(release), &psCCont))
@@ -173,7 +173,7 @@ static BOOL eventLoadContext(SDWORD version, UBYTE* pBuffer, UDWORD* pSize)
     // bit of a hack this - note the id of the context to link it to the triggers
     psContList->id = static_cast<SWORD>(context);
 
-    size += strlen(pScriptID) + 1 + sizeof(SWORD) + sizeof(UBYTE);
+    size += strlen(pScriptID) + 1 + sizeof(SWORD) + sizeof(uint8_t);
 
     // set the context variables
     for (SDWORD i = 0; i < numVars; i += 1)
@@ -235,13 +235,13 @@ static BOOL eventLoadContext(SDWORD version, UBYTE* pBuffer, UDWORD* pSize)
 }
 
 // load the context information for the script system
-static BOOL eventLoadContextHashed(SDWORD version, UBYTE* pBuffer, UDWORD* pSize)
+static BOOL eventLoadContextHashed(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
 {
   SCRIPT_CONTEXT* psCCont;
   INTERP_VAL* psVal;
 
   UDWORD size = 0;
-  UBYTE* pPos = pBuffer;
+  uint8_t* pPos = pBuffer;
 
   // get the number of contexts in the save file
   SDWORD numContext = *((SWORD*)pPos);
@@ -252,9 +252,6 @@ static BOOL eventLoadContextHashed(SDWORD version, UBYTE* pBuffer, UDWORD* pSize
   for (SDWORD context = 0; context < numContext; context += 1)
   {
     // get the script code
-    //notHashed		pScriptID = (STRING *)pPos;
-    //notHashed		psCode = resGetData("SCRIPT", pScriptID);
-    //notHashed		pPos += strlen(pScriptID) + 1;
     UDWORD hashedName = *((UDWORD*)pPos);
     pPos += sizeof(UDWORD);
     auto psCode = static_cast<SCRIPT_CODE*>(resGetDataFromHash("SCRIPT", hashedName));
@@ -269,7 +266,7 @@ static BOOL eventLoadContextHashed(SDWORD version, UBYTE* pBuffer, UDWORD* pSize
     pPos += sizeof(SWORD);
 
     SWORD release = *pPos;
-    pPos += sizeof(UBYTE);
+    pPos += sizeof(uint8_t);
 
     // create the context
     if (!eventNewContext(psCode, static_cast<CONTEXT_RELEASE>(release), &psCCont))
@@ -278,7 +275,7 @@ static BOOL eventLoadContextHashed(SDWORD version, UBYTE* pBuffer, UDWORD* pSize
     // bit of a hack this - note the id of the context to link it to the triggers
     psContList->id = static_cast<SWORD>(context);
 
-    size += sizeof(UDWORD) + sizeof(SWORD) + sizeof(UBYTE);
+    size += sizeof(UDWORD) + sizeof(SWORD) + sizeof(uint8_t);
 
     // set the context variables
     for (SDWORD i = 0; i < numVars; i += 1)
@@ -370,12 +367,12 @@ BOOL eventFindContext(SDWORD id, SCRIPT_CONTEXT** ppsContext)
 }
 
 // save a list of triggers
-BOOL eventSaveTriggerList(ACTIVE_TRIGGER* psList, UBYTE* pBuffer, UDWORD* pSize)
+BOOL eventSaveTriggerList(ACTIVE_TRIGGER* psList, uint8_t* pBuffer, UDWORD* pSize)
 {
   SDWORD context;
 
   UDWORD size = 0;
-  UBYTE* pPos = pBuffer;
+  uint8_t* pPos = pBuffer;
 
   // reserve some space for the number of triggers
   if (pBuffer != nullptr)
@@ -418,14 +415,14 @@ BOOL eventSaveTriggerList(ACTIVE_TRIGGER* psList, UBYTE* pBuffer, UDWORD* pSize)
 }
 
 // load a list of triggers
-BOOL eventLoadTriggerList(SDWORD version, UBYTE* pBuffer, UDWORD* pSize)
+BOOL eventLoadTriggerList(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
 {
   SCRIPT_CONTEXT* psContext;
 
   version = version;
 
   UDWORD size = 0;
-  UBYTE* pPos = pBuffer;
+  uint8_t* pPos = pBuffer;
 
   // get the number of triggers
   SDWORD numTriggers = *((SDWORD*)pPos);
@@ -469,7 +466,7 @@ BOOL eventLoadTriggerList(SDWORD version, UBYTE* pBuffer, UDWORD* pSize)
 }
 
 // Save the state of the event system
-BOOL eventSaveState(SDWORD version, UBYTE** ppBuffer, UDWORD* pFileSize)
+BOOL eventSaveState(SDWORD version, uint8_t** ppBuffer, UDWORD* pFileSize)
 {
   UDWORD size;
 
@@ -491,13 +488,13 @@ BOOL eventSaveState(SDWORD version, UBYTE** ppBuffer, UDWORD* pFileSize)
   totalSize += size;
 
   // Allocate the buffer to save to
-  auto pBuffer = static_cast<UBYTE*>(MALLOC(totalSize));
+  auto pBuffer = static_cast<uint8_t*>(MALLOC(totalSize));
   if (pBuffer == nullptr)
   {
     DBERROR(("eventSaveState: out of memory"));
     return FALSE;
   }
-  UBYTE* pPos = pBuffer;
+  uint8_t* pPos = pBuffer;
 
   // set the header
   auto psHdr = (EVENT_SAVE_HDR*)pPos;
@@ -531,11 +528,11 @@ BOOL eventSaveState(SDWORD version, UBYTE** ppBuffer, UDWORD* pFileSize)
 }
 
 // Load the state of the event system
-BOOL eventLoadState(UBYTE* pBuffer, UDWORD fileSize, BOOL bHashed)
+BOOL eventLoadState(uint8_t* pBuffer, UDWORD fileSize, BOOL bHashed)
 {
   UDWORD size;
 
-  UBYTE* pPos = pBuffer;
+  uint8_t* pPos = pBuffer;
   UDWORD totalSize = 0;
 
   // Get the header

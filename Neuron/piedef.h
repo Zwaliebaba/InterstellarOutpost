@@ -81,8 +81,8 @@
 #define pie_FILLBLUE 128
 #define pie_FILLTRANS 128
 
-#define MAX_UB_LIGHT		((UBYTE)255)
-#define MIN_UB_LIGHT		((UBYTE)0)
+#define MAX_UB_LIGHT		((uint8_t)255)
+#define MIN_UB_LIGHT		((uint8_t)0)
 #define MAX_LIGHT 0xffffffff
 
 /*
@@ -109,7 +109,7 @@
 
 using PIELIGHTBYTES = struct
 {
-  UBYTE b, g, r, a;
+  uint8_t b, g, r, a;
 }; //for byte fields in a DWORD
 using PIELIGHT = union
 {
@@ -119,7 +119,7 @@ using PIELIGHT = union
 
 using PIEVERTLIGHT = struct
 {
-  UBYTE r, g, b, a;
+  uint8_t r, g, b, a;
 };
 
 using PIEVERTEX = struct
@@ -147,7 +147,7 @@ using PIESTYLE = struct
 {
   UDWORD pieFlag;
   PIELIGHT colour, specular;
-  UBYTE light, trans, scale, height;
+  uint8_t light, trans, scale, height;
 }; //render style for pie draw functions
 
 using iError = struct
@@ -258,14 +258,14 @@ typedef struct
 {
 	UDWORD Flags;			// see PIE_??? above
 
-	UBYTE HeightScale;		// 0->100 for scale of height of the IMD
-	UBYTE LightValue;		// Lighting value (128 is normal) ( not used )
-	UBYTE PaletteID;		// Palette ID ( needed for PSX ).
-	UBYTE Pad0;
+	uint8_t HeightScale;		// 0->100 for scale of height of the IMD
+	uint8_t LightValue;		// Lighting value (128 is normal) ( not used )
+	uint8_t PaletteID;		// Palette ID ( needed for PSX ).
+	uint8_t Pad0;
 
 	UWORD CornerHeight[5];	// [0] is height of pie at the centre [1]->[4] are at the corner
 	UWORD TransMode;		// if PIE_TRANSPARENT then one of TRANSMODE_?
-	UBYTE ColourRGB[4];		// rgb values to use when pie_COLOURED. [0..2] = rgb, [3] = pad. (DWORD aligned)
+	uint8_t ColourRGB[4];		// rgb values to use when pie_COLOURED. [0..2] = rgb, [3] = pad. (DWORD aligned)
 	UWORD OtZ;				// Fixed OTZ location for rendering.
 } PIE;
 

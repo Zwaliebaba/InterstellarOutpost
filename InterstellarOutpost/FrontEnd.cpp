@@ -44,8 +44,8 @@ int StartWithGame = 1;	// New game starts in Cam 1.
 char OnString[] = {"On "};
 char OffString[] = {"Off"};
 
-STRING strFog[MAX_STR_LENGTH];
-STRING strTrans[MAX_STR_LENGTH];
+char strFog[MAX_STR_LENGTH];
+char strTrans[MAX_STR_LENGTH];
 
 // ////////////////////////////////////////////////////////////////////////////
 // Local Definitions
@@ -81,7 +81,7 @@ BOOL startGameOptions2Menu(void);
 void removeTopForm(void);
 void removeBottomForm(void);
 void removeBackdrop(void);
-void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, STRING* txt, UDWORD attachID, BOOL* State);
+void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, char* txt, UDWORD attachID, BOOL* State);
 static void displayBigSlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 // Returns TRUE if escape key pressed on PC or close button pressed on Playstation.
@@ -938,9 +938,9 @@ void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDW
   sSldInit.width = iV_GetImageWidth(IntImages, IMAGE_SLIDER_BIG);
   sSldInit.height = iV_GetImageHeight(IntImages, IMAGE_SLIDER_BIG);
   sSldInit.orientation = WSLD_LEFT;
-  sSldInit.numStops = static_cast<UBYTE>(stops);
+  sSldInit.numStops = static_cast<uint8_t>(stops);
   sSldInit.barSize = iV_GetImageHeight(IntImages, IMAGE_SLIDER_BIG);
-  sSldInit.pos = static_cast<UBYTE>(pos);
+  sSldInit.pos = static_cast<uint8_t>(pos);
   sSldInit.pDisplay = displayBigSlider;
   sSldInit.pCallback = intUpdateQuantitySlider;
   widgAddSlider(psWScreen, &sSldInit);
@@ -948,9 +948,9 @@ void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDW
   memset(&sSldInit, 0, sizeof(W_SLDINIT)); sSldInit.formID = parent; sSldInit.id = id; sSldInit.style = WSLD_PLAIN; sSldInit.x = (
     short)x; sSldInit.y = (short)y; sSldInit.width = iV_GetImageWidth(IntImages, IMAGE_SLIDER_BIG);	//*2;
   sSldInit.height = iV_GetImageHeight(IntImages, IMAGE_SLIDER_BIG);	//*2;
-  sSldInit.orientation = WSLD_LEFT; sSldInit.numStops = (UBYTE)stops; sSldInit.barSize = iV_GetImageHeight(
+  sSldInit.orientation = WSLD_LEFT; sSldInit.numStops = (uint8_t)stops; sSldInit.barSize = iV_GetImageHeight(
     IntImages, IMAGE_SLIDER_BIG);	//*2;
-  sSldInit.pos = (UBYTE)pos; sSldInit.pDisplay = displayBigSlider; sSldInit.pCallback = intUpdateOptionSlider;
+  sSldInit.pos = (uint8_t)pos; sSldInit.pDisplay = displayBigSlider; sSldInit.pCallback = intUpdateOptionSlider;
   // On the PSX we need to tell the slider which text item it's attached to so it can decide
   // if it's selected.
   sSldInit.UserData = attachID; if (!widgAddSlider(psWScreen, &sSldInit))
@@ -962,7 +962,7 @@ void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDW
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const STRING* txt)
+void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt)
 {
 #if defined(_WIN32) || defined(ROTATEDTEXT)
   W_LABINIT sLabInit;
@@ -989,7 +989,7 @@ void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const STRING* txt)
 #endif
 }
 
-void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, STRING* txt, UDWORD attachID, BOOL* State)
+void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, char* txt, UDWORD attachID, BOOL* State)
 {
   W_LABINIT sLabInit;
 
@@ -1019,7 +1019,7 @@ void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, STR
 // show a background piccy
 void displayTitleBitmap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
-  STRING sTmp[128];
+  char sTmp[128];
 
   UNUSEDPARAMETER(pColours);
   UNUSEDPARAMETER(yOffset);

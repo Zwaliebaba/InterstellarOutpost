@@ -19,7 +19,7 @@ struct W_MINORTAB
 {
   /* Graphics data for the tab will go here */
   WIDGET* psWidgets;			// Widgets on the tab
-  STRING* pTip;				// Tool tip
+  char* pTip;				// Tool tip
 };
 
 /* Information for a major tab */
@@ -29,7 +29,7 @@ struct W_MAJORTAB
   UWORD lastMinor;					// Store which was the last selected minor tab
   UWORD numMinor;
   W_MINORTAB asMinor[WFORM_MAXMINOR];	// Minor tab information
-  STRING* pTip;
+  char* pTip;
 };
 
 /* The tabbed form data structure */
@@ -72,7 +72,7 @@ struct W_TABFORM : W_FORM
 struct W_CLICKFORM : W_FORM
 {
   UDWORD state;					// Button state of the form
-  STRING* pTip;					// Tip for the form
+  char* pTip;					// Tip for the form
   SWORD HilightAudioID;				// Audio ID for form clicked sound
   SWORD ClickedAudioID;				// Audio ID for form hilighted sound
   WIDGET_AUDIOCALLBACK AudioCallback;	// Pointer to audio callback function

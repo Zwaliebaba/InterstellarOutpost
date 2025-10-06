@@ -663,7 +663,7 @@ BOOL InitializeGlobals(void)
 BOOL systemInitialize()
 {
   W_HEAPINIT sWInit;
-  UBYTE* pBuffer;
+  uint8_t* pBuffer;
   UDWORD size;
 
   // Setup the sizes of the widget heaps , using code to setup a structure that calls a routine that tells a library how much memory it should allocate (hmmm...)
@@ -728,7 +728,7 @@ BOOL systemInitialize()
 
   displayBufferSize = DISP_WIDTH() * DISP_HEIGHT * 2;
   displayBufferSize = std::max(displayBufferSize, 1500000);
-  DisplayBuffer = static_cast<UBYTE*>(MALLOC(displayBufferSize));
+  DisplayBuffer = static_cast<uint8_t*>(MALLOC(displayBufferSize));
   if (DisplayBuffer == nullptr)
     DBERROR(("Unable to allocate memory for display buffer"));
 

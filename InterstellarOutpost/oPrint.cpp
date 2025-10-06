@@ -11,7 +11,7 @@
 // print out information about a base object
 void printBaseObjInfo(BASE_OBJECT* psObj)
 {
-  STRING* pType;
+  char* pType;
   switch (psObj->type)
   {
     case OBJ_DROID:
@@ -47,7 +47,7 @@ void printComponentInfo(COMP_BASE_STATS* psStats)
 // print out weapon information
 void printWeaponInfo(WEAPON_STATS* psStats)
 {
-  STRING* pWC,* pWSC,* pMM;
+  char* pWC,* pWSC,* pMM;
 
   switch (psStats->weaponClass)
   {
@@ -161,8 +161,8 @@ void printWeaponInfo(WEAPON_STATS* psStats)
             (ConsoleString,"   sRng %d lRng %d mRng %d %s\n" "   sHt %d lHt %d pause %d dam %d\n", psStats->shortRange, proj_GetLongRange(psStats,0),
               psStats->minRange, proj_Direct(psStats) ? "direct" : "indirect",
               //psStats->shortHit, psStats->longHit, psStats->firePause, psStats->damage));
-              weaponShortHit(psStats,static_cast<UBYTE>(selectedPlayer)), weaponLongHit(psStats, static_cast<UBYTE>(selectedPlayer)), weaponFirePause(
-                psStats,static_cast<UBYTE>(selectedPlayer)), weaponDamage(psStats, static_cast<UBYTE>(selectedPlayer))));
+              weaponShortHit(psStats,static_cast<uint8_t>(selectedPlayer)), weaponLongHit(psStats, static_cast<uint8_t>(selectedPlayer)), weaponFirePause(
+                psStats,static_cast<uint8_t>(selectedPlayer)), weaponDamage(psStats, static_cast<uint8_t>(selectedPlayer))));
     OPRINTF(ConsoleString,
             (ConsoleString,"   rad %d radHt %d radDam %d\n" "   inTime %d inDam %d inRad %d\n", psStats->radius, psStats->radiusHit, psStats->
               radiusDamage, psStats->incenTime, psStats->incenDamage, psStats->incenRadius));

@@ -51,8 +51,8 @@ extern BOOL scrObjToFeature(void);
 extern BOOL scrGroupObjGet(UDWORD index);
 
 // default value save routine
-extern BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, UBYTE* pBuffer, UDWORD* pSize);
+extern BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, uint8_t* pBuffer, UDWORD* pSize);
 
 // default value load routine
-extern BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size, UDWORD* pData);
+extern BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD size, UDWORD* pData);
 

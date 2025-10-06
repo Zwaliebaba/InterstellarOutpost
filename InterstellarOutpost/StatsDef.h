@@ -4,7 +4,7 @@
 struct BASE_STATS
 {
   UDWORD ref;
-  STRING* pName;
+  char* pName;
 };
 
 /*
@@ -147,7 +147,7 @@ struct BODY_STATS : COMP_BASE_STATS
 {
   // Actually could be a fractional value
   // store x 10
-  UBYTE size;				// How big the body is - affects how hit
+  uint8_t size;				// How big the body is - affects how hit
   //UDWORD		bodyPoints;			// How much damage the body can take before destruction
   UDWORD weaponSlots;		// The number of weapon slots on the body
   UDWORD armourValue[NUM_WEAPON_CLASS];	// A measure of how much protection the armour provides
@@ -190,7 +190,7 @@ enum PROPULSION_TYPE
 struct PROPULSION_STATS : COMP_BASE_STATS
 {
   UDWORD maxSpeed;			// Max speed for the droid
-  UBYTE propulsionType;		// Type of propulsion used - index into PropulsionTable
+  uint8_t propulsionType;		// Type of propulsion used - index into PropulsionTable
 };
 
 enum SENSOR_TYPE
@@ -252,7 +252,7 @@ struct WEAPON_STATS : COMP_BASE_STATS
   UDWORD longHit;			// Chance to hit at long range
   UDWORD firePause;			// Time between each weapon fire
   UDWORD numExplosions;		// The number of explosions per shot
-  UBYTE numRounds;			// The number of rounds per salvo
+  uint8_t numRounds;			// The number of rounds per salvo
   UDWORD reloadTime;			// Time to reload the round of ammo (salvo fire)
   UDWORD damage;				// How much damage the weapon causes
   UDWORD radius;				// Basic blast radius of weapon
@@ -269,15 +269,15 @@ struct WEAPON_STATS : COMP_BASE_STATS
   MOVEMENT_MODEL movementModel;		// which projectile model to use for the bullet
   WEAPON_EFFECT weaponEffect;		// which type of warhead is associated with the weapon
   UDWORD recoilValue;		// used to compare with weight to see if recoils or not
-  UBYTE rotate;				// amount the weapon(turret) can rotate 0 = none
-  UBYTE maxElevation;		// max amount the turret can be elevated up			
-  SBYTE minElevation;		// min amount the turret can be elevated down
-  UBYTE facePlayer;			// flag to make the (explosion) effect face the player when drawn
-  UBYTE faceInFlight;		// flag to make the inflight effect face the player when drawn
-  UBYTE effectSize;			// size of the effect 100 = normal, 50 = half etc
+  uint8_t rotate;				// amount the weapon(turret) can rotate 0 = none
+  uint8_t maxElevation;		// max amount the turret can be elevated up			
+  int8_t minElevation;		// min amount the turret can be elevated down
+  uint8_t facePlayer;			// flag to make the (explosion) effect face the player when drawn
+  uint8_t faceInFlight;		// flag to make the inflight effect face the player when drawn
+  uint8_t effectSize;			// size of the effect 100 = normal, 50 = half etc
   BOOL lightWorld;			// flag to indicate whether the effect lights up the world
-  UBYTE surfaceToAir;		// indicates how good in the air - SHOOT_ON_GROUND, SHOOT_IN_AIR or both
-  UBYTE vtolAttackRuns;		// number of attack runs a VTOL droid can do with this weapon
+  uint8_t surfaceToAir;		// indicates how good in the air - SHOOT_ON_GROUND, SHOOT_IN_AIR or both
+  uint8_t vtolAttackRuns;		// number of attack runs a VTOL droid can do with this weapon
 
   /* Graphics control stats */
   UDWORD directLife;			// How long a direct fire weapon is visible
@@ -335,7 +335,7 @@ struct TERRAIN_TABLE
 
 struct SPECIAL_ABILITY
 {
-  STRING* pName;				// Text name of the component
+  char* pName;				// Text name of the component
 };
 
 using WEAPON_MODIFIER = UWORD;
@@ -343,7 +343,7 @@ using WEAPON_MODIFIER = UWORD;
 /* weapon stats which can be upgraded by research*/
 struct WEAPON_UPGRADE
 {
-  UBYTE firePause;
+  uint8_t firePause;
   UWORD shortHit;
   UWORD longHit;
   UWORD damage;

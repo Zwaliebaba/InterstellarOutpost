@@ -7,7 +7,7 @@ struct CURSOR_LOAD
   SDWORD numFrames;					// number of frames (1 for no animation)
   SDWORD frameTime;					// time to display one frame for (in ms)
   SDWORD imgWidth, imgHeight;			// image data size
-  UBYTE* pImageData;				// image data
+  uint8_t* pImageData;				// image data
   PALETTEENTRY* psPalette;					// palette data
 };
 

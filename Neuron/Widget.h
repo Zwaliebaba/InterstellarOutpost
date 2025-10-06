@@ -71,10 +71,10 @@
 /* Generic widget colour */
 struct W_COLOURDEF
 {
-  UBYTE red;
-  UBYTE green;
-  UBYTE blue;
-  UBYTE alpha;
+  uint8_t red;
+  uint8_t green;
+  uint8_t blue;
+  uint8_t alpha;
 };
 
 /* Basic initialisation entries common to all widgets */
@@ -120,7 +120,7 @@ struct W_INIT
 
 using TAB_DISPLAY = void(*)(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Number, BOOL Selected, BOOL Hilight, UDWORD x, UDWORD y,
                             UDWORD Width, UDWORD Height);
-using FONT_DISPLAY = void(*)(UDWORD x, UDWORD y, STRING* String);
+using FONT_DISPLAY = void(*)(UDWORD x, UDWORD y, char* String);
 
 /* Form initialisation structure */
 using W_FORMINIT = struct _w_forminit
@@ -141,9 +141,9 @@ using W_FORMINIT = struct _w_forminit
   UWORD tabMinorGap;						// The space between tabs
   UWORD numMajor;					// Number of major tabs
   UWORD aNumMinors[WFORM_MAXMAJOR];	// Number of minor tabs for each major
-  STRING* pTip;						// Tool tip for the form itself
-  STRING* apMajorTips[WFORM_MAXMAJOR];	// Tool tips for the major tabs
-  STRING* apMinorTips[WFORM_MAXMAJOR][WFORM_MAXMINOR];
+  char* pTip;						// Tool tip for the form itself
+  char* apMajorTips[WFORM_MAXMAJOR];	// Tool tips for the major tabs
+  char* apMinorTips[WFORM_MAXMAJOR][WFORM_MAXMINOR];
   // Tool tips for the minor tabs
   TAB_DISPLAY pTabDisplay;		// Optional callback for displaying a tab.
   WIDGET_DISPLAY pFormDisplay;		// Optional callback to display the form.
@@ -156,7 +156,7 @@ using W_LABINIT = struct _w_labinit
   WINIT_BASE;
 
   const char* pText;
-  STRING* pTip;
+  char* pTip;
   int FontID;
 };
 
@@ -201,7 +201,7 @@ using W_BARINIT = struct _w_barinit
   UWORD iRange;			// Maximum range
   W_COLOURDEF sCol;			// Bar colour
   W_COLOURDEF sMinorCol;		// Minor bar colour
-  STRING* pTip;			// Tool tip text
+  char* pTip;			// Tool tip text
 };
 
 /* Orientation of the slider */
@@ -220,7 +220,7 @@ using W_SLDINIT = struct _w_sldinit
   UWORD numStops;		// Number of stops on the slider
   UWORD barSize;		// Size of the bar
   UWORD pos;			// Initial position of the slider bar
-  STRING* pTip;			// Tip string
+  char* pTip;			// Tip string
 };
 
 /***********************************************************************************/
@@ -296,10 +296,10 @@ extern void widgReveal(W_SCREEN* psScreen, UDWORD id);
  * This will always return a valid string pointer.
  * NOTE: The string must be copied out of the buffer
  */
-extern STRING* widgGetString(W_SCREEN* psScreen, UDWORD id);
+extern char* widgGetString(W_SCREEN* psScreen, UDWORD id);
 
 /* Set the text in a widget */
-extern void widgSetString(W_SCREEN* psScreen, UDWORD id, const STRING* pText);
+extern void widgSetString(W_SCREEN* psScreen, UDWORD id, const char* pText);
 
 /* Set the current tabs for a tab form */
 extern void widgSetTabs(W_SCREEN* psScreen, UDWORD id, UWORD major, UWORD minor);
@@ -344,7 +344,7 @@ extern void* widgGetLastUserData(W_SCREEN* psScreen);
 extern WIDGET* widgGetFromID(W_SCREEN* psScreen, UDWORD id);
 
 /* Set tip string for a widget */
-extern void widgSetTip(W_SCREEN* psScreen, UDWORD id, STRING* pTip);
+extern void widgSetTip(W_SCREEN* psScreen, UDWORD id, char* pTip);
 
 /* Colour numbers */
 enum _w_colour
@@ -362,10 +362,10 @@ enum _w_colour
 };
 
 /* Set a colour on a form */
-extern void widgSetColour(W_SCREEN* psScreen, UDWORD id, UDWORD colour, UBYTE red, UBYTE green, UBYTE blue);
+extern void widgSetColour(W_SCREEN* psScreen, UDWORD id, UDWORD colour, uint8_t red, uint8_t green, uint8_t blue);
 
 // Set the global toop tip text colour.
-extern void widgSetTipColour(W_SCREEN* psScreen, UBYTE red, UBYTE green, UBYTE blue);
+extern void widgSetTipColour(W_SCREEN* psScreen, uint8_t red, uint8_t green, uint8_t blue);
 
 /* Possible states for a button */
 #define WBUT_DISABLE	0x0001		// Disable (grey out) a button

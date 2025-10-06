@@ -133,13 +133,13 @@ void giftRadar(UDWORD from, UDWORD to, BOOL send)
 {
   NETMSG m;
 
-  hqReward(static_cast<UBYTE>(from), static_cast<UBYTE>(to));
+  hqReward(static_cast<uint8_t>(from), static_cast<uint8_t>(to));
 
   if (send)
   {
     m.body[0] = RADAR_GIFT;
-    m.body[1] = static_cast<UBYTE>(from);
-    m.body[2] = static_cast<UBYTE>(to);
+    m.body[1] = static_cast<uint8_t>(from);
+    m.body[2] = static_cast<uint8_t>(to);
     m.type = NET_GIFT;
     m.size = 3;
     NETbcast(&m,TRUE);	//send it
@@ -175,8 +175,8 @@ static void sendGiftDroids(UDWORD from, UDWORD to)
     return;
 
   m.body[0] = DROID_GIFT;
-  m.body[1] = static_cast<UBYTE>(from);
-  m.body[2] = static_cast<UBYTE>(to);
+  m.body[1] = static_cast<uint8_t>(from);
+  m.body[2] = static_cast<uint8_t>(to);
   m.type = NET_GIFT;
   m.size = 3;
 
@@ -219,7 +219,7 @@ static void giftResearch(UDWORD from, UDWORD to, BOOL send)
       if (IsResearchCompleted(&pRto[i]) == FALSE)
       {
         MakeResearchCompleted(&pRto[i]);
-        researchResult(i, static_cast<UBYTE>(to),FALSE);
+        researchResult(i, static_cast<uint8_t>(to),FALSE);
       }
 
   /*	pPlayerRes = asPlayerResList[player];		
@@ -232,8 +232,8 @@ static void giftResearch(UDWORD from, UDWORD to, BOOL send)
   if (send)
   {
     m.body[0] = RESEARCH_GIFT;
-    m.body[1] = static_cast<UBYTE>(from);
-    m.body[2] = static_cast<UBYTE>(to);
+    m.body[1] = static_cast<uint8_t>(from);
+    m.body[2] = static_cast<uint8_t>(to);
     m.type = NET_GIFT;
     m.size = 3;
     NETbcast(&m,TRUE);	//send it
@@ -261,8 +261,8 @@ void giftPower(UDWORD from, UDWORD to, BOOL send)
   if (send)
   {
     m.body[0] = POWER_GIFT;
-    m.body[1] = static_cast<UBYTE>(from);
-    m.body[2] = static_cast<UBYTE>(to);
+    m.body[1] = static_cast<uint8_t>(from);
+    m.body[2] = static_cast<uint8_t>(to);
     m.type = NET_GIFT;
     m.size = 3;
     NETbcast(&m,TRUE);	//send it
@@ -272,7 +272,7 @@ void giftPower(UDWORD from, UDWORD to, BOOL send)
 
 // alliance code......
 
-void requestAlliance(UBYTE from, UBYTE to, BOOL prop, BOOL allowAudio)
+void requestAlliance(uint8_t from, uint8_t to, BOOL prop, BOOL allowAudio)
 {
   alliances[from][to] = ALLIANCE_REQUESTED;			// we've asked.
   alliances[to][from] = ALLIANCE_INVITATION;		// they've been invited.
@@ -298,7 +298,7 @@ void requestAlliance(UBYTE from, UBYTE to, BOOL prop, BOOL allowAudio)
     sendAlliance(from, to,ALLIANCE_REQUESTED, 0);
 }
 
-void breakAlliance(UBYTE p1, UBYTE p2, BOOL prop, BOOL allowAudio)
+void breakAlliance(uint8_t p1, uint8_t p2, BOOL prop, BOOL allowAudio)
 {
   CHAR tm1[128];
   if (alliances[p1][p2] == ALLIANCE_FORMED)
@@ -316,7 +316,7 @@ void breakAlliance(UBYTE p1, UBYTE p2, BOOL prop, BOOL allowAudio)
     sendAlliance(p1, p2,ALLIANCE_BROKEN, 0);
 }
 
-void formAlliance(UBYTE p1, UBYTE p2, BOOL prop, BOOL allowAudio)
+void formAlliance(uint8_t p1, uint8_t p2, BOOL prop, BOOL allowAudio)
 {
   DROID* psDroid;
   CHAR tm1[128];
@@ -345,7 +345,7 @@ void formAlliance(UBYTE p1, UBYTE p2, BOOL prop, BOOL allowAudio)
     giftRadar(p2, p1,FALSE);
 
     // THIS BIT ADDED BY AJL 28th april
-    for (UBYTE i = 0; i < MAX_PLAYERS; i++)
+    for (uint8_t i = 0; i < MAX_PLAYERS; i++)
       //for each alliance with the selectedPlayer make a new one with the newly allied player
       if (p2 == selectedPlayer)
       {
@@ -371,7 +371,7 @@ void formAlliance(UBYTE p1, UBYTE p2, BOOL prop, BOOL allowAudio)
   turnOffMultiMsg(FALSE);
 }
 
-void sendAlliance(UBYTE from, UBYTE to, UBYTE state, SDWORD value)
+void sendAlliance(uint8_t from, uint8_t to, uint8_t state, SDWORD value)
 {
   NETMSG m;
 
@@ -403,7 +403,7 @@ void sendAlliance(UBYTE from, UBYTE to, UBYTE state, SDWORD value)
 
 BOOL recvAlliance(NETMSG* pMsg, BOOL allowAudio)
 {
-  UBYTE to, from, state, pos = 0;
+  uint8_t to, from, state, pos = 0;
   SDWORD value;
 
   NetGet(pMsg, pos, from);
@@ -457,7 +457,7 @@ void technologyGiveAway(const STRUCTURE* pS)
     if (pF)
       pF->player = pS->player;
 
-    m.body[0] = static_cast<UBYTE>(1);		// note how many
+    m.body[0] = static_cast<uint8_t>(1);		// note how many
     m.size = 1;
 
     // type. 
@@ -519,7 +519,7 @@ void addLoserGifts(void)
     UDWORD quantity = rand() % 5 + 1;
 
     m.size = 1;
-    m.body[0] = static_cast<UBYTE>(quantity);		// note how many
+    m.body[0] = static_cast<uint8_t>(quantity);		// note how many
 
     NetAdd(m, m.size, type);
     m.size += sizeof(type);
@@ -606,7 +606,7 @@ void addMultiPlayerRandomArtifacts(UDWORD quantity, SDWORD type)
 
   m.type = NET_ARTIFACTS;
   m.size = 1;
-  m.body[0] = static_cast<UBYTE>(quantity);		// note how many
+  m.body[0] = static_cast<uint8_t>(quantity);		// note how many
 
   NetAdd(m, m.size, type);
   m.size += sizeof(type);

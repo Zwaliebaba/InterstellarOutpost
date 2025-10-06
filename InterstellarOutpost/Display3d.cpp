@@ -109,7 +109,7 @@ void locateMouse(void);
 void preprocessTiles(void);
 BOOL renderWallSection(STRUCTURE* psStructure);
 void buildTileTextures(void);
-void draw3dLine(iVector* src, iVector* dest, UBYTE col);
+void draw3dLine(iVector* src, iVector* dest, uint8_t col);
 UDWORD getSuggestedPitch(void);
 void drawDragBox(void);
 void setViewPos(UDWORD x, UDWORD y, BOOL Pan);
@@ -246,7 +246,7 @@ UDWORD cameraHeight = 400;
 // The maximum number of points for flattenImd
 #define MAX_FLATTEN_POINTS	 255
 static iVector alteredPoints[MAX_FLATTEN_POINTS];
-UBYTE glowValue = 192;
+uint8_t glowValue = 192;
 //number of tiles visible
 UDWORD visibleXTiles;
 UDWORD visibleYTiles;
@@ -293,13 +293,13 @@ char buildInfo[255];
 UDWORD GetCameraDistance(void) { return distance; }
 
 /* Colour strobe values for the strobing drag selection box */
-UBYTE boxPulseColours[BOX_PULSE_SIZE] = {233, 232, 231, 230, 229, 228, 227, 226, 225, 224};
+uint8_t boxPulseColours[BOX_PULSE_SIZE] = {233, 232, 231, 230, 229, 228, 227, 226, 225, 224};
 UDWORD lightLevel = 12;
 UDWORD tCon, tIgn, tCal;
 
 using DEF_COLOURS = struct _defaultColours
 {
-  UBYTE red, green, blue, yellow, purple, white, black, cyan;
+  uint8_t red, green, blue, yellow, purple, white, black, cyan;
 };
 
 DEF_COLOURS defaultColours;
@@ -523,7 +523,7 @@ void drawTiles(iView* camera, iView* player)
   UDWORD tilesRejected;
   BOOL IsWaterTile;
   BOOL PushedDown;
-  UBYTE TileIllum;
+  uint8_t TileIllum;
   UWORD TextNum;
   UDWORD shiftVal;
   UDWORD altVal;
@@ -695,7 +695,7 @@ void drawTiles(iView* camera, iView* player)
             altVal = 0;//environGetValue(playerXTile+j,playerZTile+i);
             tileXYZ.y -= shiftVal + altVal;
             // And darken it.
-            TileIllum = static_cast<UBYTE>(TileIllum * 3 / 4);
+            TileIllum = static_cast<uint8_t>(TileIllum * 3 / 4);
           }
         }
 #endif
@@ -1298,9 +1298,9 @@ void drawTexturedTile(UDWORD i, UDWORD j)
       p[2].v = psP4->y;
 
       /* Get the intensity values	for shading */
-      p[0].g = static_cast<UBYTE>(topL);
-      p[1].g = static_cast<UBYTE>(topR);
-      p[2].g = static_cast<UBYTE>(botL);
+      p[0].g = static_cast<uint8_t>(topL);
+      p[1].g = static_cast<uint8_t>(topR);
+      p[2].g = static_cast<uint8_t>(botL);
     }
     else
     {
@@ -1324,9 +1324,9 @@ void drawTexturedTile(UDWORD i, UDWORD j)
       p[2].v = psP3->y;
 
       /* Get the intensity values	for shading */
-      p[0].g = static_cast<UBYTE>(topL);
-      p[1].g = static_cast<UBYTE>(topR);
-      p[2].g = static_cast<UBYTE>(botR);
+      p[0].g = static_cast<uint8_t>(topL);
+      p[1].g = static_cast<uint8_t>(topR);
+      p[2].g = static_cast<uint8_t>(botR);
     }
 
     UDWORD renderFlag = 0;
@@ -1355,9 +1355,9 @@ void drawTexturedTile(UDWORD i, UDWORD j)
       p[2].v = psP4->y;
 
       /* Set up shading vars */
-      p[0].g = static_cast<UBYTE>(topR);
-      p[1].g = static_cast<UBYTE>(botR);
-      p[2].g = static_cast<UBYTE>(botL);
+      p[0].g = static_cast<uint8_t>(topR);
+      p[1].g = static_cast<uint8_t>(botR);
+      p[2].g = static_cast<uint8_t>(botL);
     }
     else
     {
@@ -1381,9 +1381,9 @@ void drawTexturedTile(UDWORD i, UDWORD j)
       p[2].v = psP4->y;
 
       /* Set up shading vars */
-      p[0].g = static_cast<UBYTE>(topL);
-      p[1].g = static_cast<UBYTE>(botR);
-      p[2].g = static_cast<UBYTE>(botL);
+      p[0].g = static_cast<uint8_t>(topL);
+      p[1].g = static_cast<uint8_t>(botR);
+      p[2].g = static_cast<uint8_t>(botL);
     }
 
     pie_DrawTriangle(p, &texturePage, renderFlag, &offset);
@@ -2883,7 +2883,7 @@ void drawStructureSelections(void)
   STRUCTURE* psStruct;
   SDWORD scrX, scrY, scrR;
   UDWORD longPowerCol;
-  UBYTE powerCol;
+  uint8_t powerCol;
   UDWORD health, width;
   UDWORD scale;
   BOOL bMouseOverStructure = FALSE;
@@ -3205,9 +3205,9 @@ void drawDroidSelections(void)
   SDWORD scrX, scrY, scrR;
   DROID* psDroid;
   UDWORD damage;
-  UBYTE powerCol;
+  uint8_t powerCol;
   UDWORD longPowerCol;
-  UBYTE boxCol;
+  uint8_t boxCol;
   UDWORD longBoxCol;
   BOOL bMouseOverDroid = FALSE;
   BOOL bMouseOverOwnDroid = FALSE;
@@ -3647,7 +3647,7 @@ void drawDroidCmndNo(DROID* psDroid)
 /* ---------------------------------------------------------------------------- */
 
 /* ---------------------------------------------------------------------------- */
-void draw3dLine(iVector* src, iVector* dest, UBYTE col)
+void draw3dLine(iVector* src, iVector* dest, uint8_t col)
 {
   iVector null, vec;
   iPoint srcS, destS;

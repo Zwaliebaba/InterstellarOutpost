@@ -15,14 +15,14 @@ using F_LINE = struct _f_line
 {
   SWORD xoffset, yoffset;	// position relative to center
   SWORD dir;				// orientation of line
-  SBYTE member;				// first member in the 'linked list' of members
+  int8_t member;				// first member in the 'linked list' of members
 };
 
 // information about a formation member
 struct F_MEMBER
 {
-  SBYTE line;			// which line this member is on
-  SBYTE next;			// the next member on this line
+  int8_t line;			// which line this member is on
+  int8_t next;			// the next member on this line
   SWORD dist;			// distance along the line
   BASE_OBJECT* psObj;			// the member unit
 };
@@ -40,10 +40,10 @@ struct FORMATION
   // the lines that make up a formation
   F_LINE asLines[F_MAXLINES];
   SWORD numLines;
-  UBYTE maxRank;
+  uint8_t maxRank;
 
   // the units that have a position allocated in the formation
-  SBYTE free;
+  int8_t free;
   F_MEMBER asMembers[F_MAXMEMBERS];
 
   // formation speed (currently speed of slowest member) - GJ - sorry.

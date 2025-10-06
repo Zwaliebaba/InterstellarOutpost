@@ -31,7 +31,7 @@ BOOL recvBuildFinished(NETMSG* m);
 BOOL SendDestroyStructure(STRUCTURE* s);
 BOOL RecvDestroyStructure(NETMSG* m);
 
-BOOL sendLasSat(UBYTE player, STRUCTURE* psStruct, BASE_OBJECT* psObj);
+BOOL sendLasSat(uint8_t player, STRUCTURE* psStruct, BASE_OBJECT* psObj);
 BOOL recvLasSat(NETMSG* pMsg);
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -41,11 +41,11 @@ BOOL recvLasSat(NETMSG* pMsg);
 {
 	UDWORD				x = atx >> TILE_SHIFT;
 	UDWORD				y = aty >> TILE_SHIFT;
-	UBYTE				width, breadth;
+	uint8_t				width, breadth;
 
-	for (breadth=0; breadth < (UBYTE)(baseBreadth + 1); breadth++)
+	for (breadth=0; breadth < (uint8_t)(baseBreadth + 1); breadth++)
 	{
-		for (width=0; width < (UBYTE)(baseWidth + 1); width++)
+		for (width=0; width < (uint8_t)(baseWidth + 1); width++)
 		{	
 			while((x+width-1)<0)width++;
 			while((y+breadth-1)<0)breadth++;
@@ -66,13 +66,13 @@ BOOL sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid)
 {
   NETMSG msg;
   UDWORD zero = 0;
-  NetAdd(msg, 0, ((UBYTE)psDroid->player));			//player
+  NetAdd(msg, 0, ((uint8_t)psDroid->player));			//player
   NetAdd(msg, 1, psDroid->psTarStats->ref);	//id of thing to build
   NetAdd(msg, 5, psDroid->orderX);					// x 
   NetAdd(msg, 7, psDroid->orderY);					// y
   NetAdd(msg, 11, psDroid->id);						// droid to order to build it
   NetAdd(msg, 15, psStruct->id);					// building id to create
-  NetAdd(msg, 19, ((UBYTE)psDroid->order));			// building id to create
+  NetAdd(msg, 19, ((uint8_t)psDroid->order));			// building id to create
 
   if (psDroid->psTarget && (psDroid->psTarget->type == OBJ_STRUCTURE))
     NetAdd(msg, 20, ((STRUCTURE*)psDroid->psTarget)->id);
@@ -169,7 +169,7 @@ BOOL recvBuildFinished(NETMSG* m)
   STRUCTURE* psStr;
   UWORD x, y, z;
   UDWORD type, typeindex;
-  UBYTE player;
+  uint8_t player;
 
   NetGet(m, 0, strId);									// get the struct id.
   psStr = IdToStruct(strId,ANYPLAYER);
@@ -309,14 +309,14 @@ BOOL recvDestroyStructure(NETMSG* m)
 // ////////////////////////////////////////////////////////////////////////////
 //lassat is firing
 
-BOOL sendLasSat(UBYTE player, STRUCTURE* psStruct, BASE_OBJECT* psObj)
+BOOL sendLasSat(uint8_t player, STRUCTURE* psStruct, BASE_OBJECT* psObj)
 {
   NETMSG msg;
 
   NetAdd(msg, 0, player);
   NetAdd(msg, 1, psStruct->id);
   NetAdd(msg, 5, psObj->id);
-  NetAdd(msg, 9, ((UBYTE)psObj->player));
+  NetAdd(msg, 9, ((uint8_t)psObj->player));
 
   msg.size = 10;
   msg.type = NET_LASSAT;
@@ -328,7 +328,7 @@ BOOL sendLasSat(UBYTE player, STRUCTURE* psStruct, BASE_OBJECT* psObj)
 BOOL recvLasSat(NETMSG* pMsg)
 {
   BASE_OBJECT* psObj;
-  UBYTE player, targetplayer;
+  uint8_t player, targetplayer;
   STRUCTURE* psStruct;
   UDWORD id, tid;
 

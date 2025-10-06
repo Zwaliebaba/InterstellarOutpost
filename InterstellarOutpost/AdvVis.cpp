@@ -123,7 +123,7 @@ void processAVTile(UDWORD x, UDWORD y)
     psTile->bMaxed = TRUE;
   }
   else
-    psTile->level = static_cast<UBYTE>(newLevel);
+    psTile->level = static_cast<uint8_t>(newLevel);
 }
 
 UDWORD avGetObjLightLevel(BASE_OBJECT* psObj, UDWORD origLevel)

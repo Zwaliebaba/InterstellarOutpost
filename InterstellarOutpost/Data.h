@@ -9,7 +9,7 @@
 /* Pass all the data loading functions to the framework library */
 extern BOOL dataInitLoadFuncs(void);
 
-extern BOOL dataIMGPAGELoad(UBYTE* pBuffer, UDWORD size, void** ppData);
+extern BOOL dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData);
 extern void dataIMGPAGERelease(const void* pData);
 
 extern void dataSetSaveFlag(void);

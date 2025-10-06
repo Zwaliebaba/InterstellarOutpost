@@ -28,7 +28,7 @@ static SDWORD mx, my;				// Last mouse coords
 static SDWORD wx, wy, ww, wh;		// Position and size of button to place tip by
 static SDWORD tx, ty, tw, th;		// Position and size of the tip box
 static SDWORD fx, fy;				// Position of the text
-static const STRING* pTip;				// Tip text
+static const char* pTip;				// Tip text
 static UDWORD* pColours;			// The colours for the tool tip
 static WIDGET* psWidget;			// The button the tip is for
 //static PROP_FONT	*psFont;			// The font to display the tip with
@@ -39,13 +39,13 @@ static int TipColour;
 void tipInitialize(void) { tipState = TIP_NONE; }
 
 // Set the global toop tip text colour.
-void widgSetTipColour(W_SCREEN* psScreen, UBYTE red, UBYTE green, UBYTE blue)
+void widgSetTipColour(W_SCREEN* psScreen, uint8_t red, uint8_t green, uint8_t blue)
 {
 #ifdef _WIN32
   TipColour = -1;					// use bitmap colourings.
 #else
 //	TipColour = screenGetCacheColour(red,green,blue);
-	TipColour = (UBYTE)pal_GetNearestColour(red,green,blue);
+	TipColour = (uint8_t)pal_GetNearestColour(red,green,blue);
 #endif
 }
 
@@ -61,7 +61,7 @@ void widgSetTipColour(W_SCREEN* psScreen, UBYTE red, UBYTE green, UBYTE blue)
  * tip by.
  */
 //void tipStart(WIDGET *psSource, STRING *pNewTip, PROP_FONT *psNewFont,
-void TipStart(WIDGET* psSource, const STRING* pNewTip, int NewFontID, UDWORD* pNewColours, SDWORD x, SDWORD y, UDWORD width, UDWORD height)
+void TipStart(WIDGET* psSource, const char* pNewTip, int NewFontID, UDWORD* pNewColours, SDWORD x, SDWORD y, UDWORD width, UDWORD height)
 {
     //	  //		"tipStart: Invalid tip pointer"));
   //	  //		"tipStart: Invalid font pointer"));
@@ -186,7 +186,7 @@ void tipDisplay(void)
 		iV_BoxFill(tx,ty, tx+tw, ty+th,*(pColours + WCOL_TIPBKGRND));
 #else
       /* Draw the tool tip */
-      pie_BoxFillIndex(tx, ty, tx + tw, ty + th, static_cast<UBYTE>(*(pColours + WCOL_TIPBKGRND)));
+      pie_BoxFillIndex(tx, ty, tx + tw, ty + th, static_cast<uint8_t>(*(pColours + WCOL_TIPBKGRND)));
       iV_Box(tx, ty, tx + tw - 1, ty + th - 1, *(pColours + WCOL_LIGHT));
       iV_Line(tx + 1, ty + th - 2, tx + 1, ty + 1, *(pColours + WCOL_DARK));
       iV_Line(tx + 2, ty + 1, tx + tw - 2, ty + 1, *(pColours + WCOL_DARK));

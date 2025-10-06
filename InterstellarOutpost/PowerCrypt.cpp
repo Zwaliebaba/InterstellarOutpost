@@ -16,8 +16,8 @@ using PWRC_STORE = struct _pwrc_store
   UWORD pad1;	// get of a DWORD boundary
   UWORD xorHigh;
   UWORD xorLow;
-  UBYTE pad2;		// get even more off a DWORD boundary
-  UBYTE aShuffle[4];
+  uint8_t pad2;		// get even more off a DWORD boundary
+  uint8_t aShuffle[4];
   BOOL valid;
   UDWORD lastSent;
 };
@@ -29,7 +29,7 @@ BOOL invalidPower[MAX_PLAYERS];
 // set the current power value
 void pwrcSetPlayerCryptPower(UDWORD player, UDWORD power)
 {
-  UBYTE* pPower;
+  uint8_t* pPower;
 
   ASSERT_TEXT(player < MAX_PLAYERS, "pwrcSetPlayerCryptPower: invalid player number");
 
@@ -37,9 +37,9 @@ void pwrcSetPlayerCryptPower(UDWORD player, UDWORD power)
   asPCrypt[player].key = static_cast<UDWORD>(rand());
   asPCrypt[player].xorHigh = static_cast<UWORD>((power >> 16) ^ (asPCrypt[player].key >> 16));
   asPCrypt[player].xorLow = static_cast<UWORD>(power ^ asPCrypt[player].key);
-  asPCrypt[player].pad2 = static_cast<UBYTE>(rand());
+  asPCrypt[player].pad2 = static_cast<uint8_t>(rand());
 
-  pPower = (UBYTE*)&power;
+  pPower = (uint8_t*)&power;
 
   asPCrypt[player].aShuffle[0] = pPower[3];
   asPCrypt[player].aShuffle[1] = pPower[0];
@@ -62,7 +62,7 @@ UDWORD pwrcGetPlayerCryptPower(UDWORD player)
 // check the current power value
 BOOL pwrcCheckPlayerCryptPower(UDWORD player, UDWORD power)
 {
-  UBYTE aPower[4];
+  uint8_t aPower[4];
   BOOL match;
   UWORD res;
 
@@ -98,7 +98,7 @@ BOOL pwrcCheckPlayerCryptPower(UDWORD player, UDWORD power)
 void pwrcUpdate(void)
 {
   SDWORD i;
-  STRING aBuff[1024];
+  char aBuff[1024];
 
   if (!bMultiPlayer || !NetPlay.bComms)
     return;

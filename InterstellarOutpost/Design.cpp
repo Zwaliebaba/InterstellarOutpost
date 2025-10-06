@@ -265,14 +265,14 @@ static BOOL intAddComponentForm(UDWORD numButtons);
 /* Add the template tab form to the design screen */
 static BOOL intAddTemplateForm(DROID_TEMPLATE* psSelected);
 /* Add the Major system tab form to the design screen */
-static BOOL intAddMultiComponentForm(UBYTE* aSensor, UDWORD numSensor, UBYTE* aECM, UDWORD numECM, UBYTE* aConstruct, UDWORD numConstruct,
-                                     UBYTE* aWeapon, UDWORD numWeapon);
+static BOOL intAddMultiComponentForm(uint8_t* aSensor, UDWORD numSensor, uint8_t* aECM, UDWORD numECM, uint8_t* aConstruct, UDWORD numConstruct,
+                                     uint8_t* aWeapon, UDWORD numWeapon);
 // count the number of available components
-static UDWORD intNumAvailable(UBYTE* aAvailable, UDWORD numEntries, COMP_BASE_STATS* asStats, UDWORD size);
+static UDWORD intNumAvailable(uint8_t* aAvailable, UDWORD numEntries, COMP_BASE_STATS* asStats, UDWORD size);
 /* Add the system buttons (weapons, command droid, etc) to the design screen */
 static BOOL intAddSystemButtons(SDWORD mode);
 /* Add the component buttons to the main tab of the system or component form */
-static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE* aAvailable, UDWORD numEntries, UDWORD compID, UDWORD WhichTab);
+static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_t* aAvailable, UDWORD numEntries, UDWORD compID, UDWORD WhichTab);
 /* Add the droid template buttons to a form */
 BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, UDWORD butWidth, UDWORD butHeight, UDWORD gap,
                            DROID_TEMPLATE* psSelected);
@@ -347,7 +347,7 @@ UDWORD ViewRotation = 0;
 iIMDShape* ViewShape = nullptr;
 
 /* The current name of the design */
-static STRING aCurrName[WIDG_MAXSTR];
+static char aCurrName[WIDG_MAXSTR];
 
 /* Store a list of component stats pointers for the design screen */
 extern UDWORD maxComponent;
@@ -842,7 +842,7 @@ BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, U
                            DROID_TEMPLATE* psSelected)
 {
   DROID_TEMPLATE* psTempl = nullptr;
-  STRING aButText[DES_COMPBUTMAXCHAR + 1];
+  char aButText[DES_COMPBUTMAXCHAR + 1];
   SDWORD BufferID;
   UDWORD i;
   char TempString[256];
@@ -1097,9 +1097,9 @@ DROID_TEMPLATE* MatchTemplate(DROID_TEMPLATE* SourceTemplate, UDWORD player)
   return nullptr;
 }
 
-STRING* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
+char* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
 {
-  STRING* pStr;
+  char* pStr;
   /*
     First we check for the special cases of the Transporter & Cyborgs
   */
@@ -1727,7 +1727,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
 }
 
 // count the number of available components
-static UDWORD intNumAvailable(UBYTE* aAvailable, UDWORD numEntries, COMP_BASE_STATS* asStats, UDWORD size)
+static UDWORD intNumAvailable(uint8_t* aAvailable, UDWORD numEntries, COMP_BASE_STATS* asStats, UDWORD size)
 {
   UDWORD numButtons = 0;
   COMP_BASE_STATS* psCurrStats = asStats;
@@ -1741,7 +1741,7 @@ static UDWORD intNumAvailable(UBYTE* aAvailable, UDWORD numEntries, COMP_BASE_ST
     if (psCurrStats->design AND (aAvailable[i] & AVAILABLE))
       numButtons++;
 
-    psCurrStats = (COMP_BASE_STATS*)((UBYTE*)psCurrStats + size);
+    psCurrStats = (COMP_BASE_STATS*)((uint8_t*)psCurrStats + size);
   }
 
   return numButtons;
@@ -1849,10 +1849,10 @@ static BOOL intAddSystemButtons(SDWORD mode)
 }
 
 /* Add the component buttons to the main tab of the component form */
-static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE* aAvailable, UDWORD numEntries, UDWORD compID, UDWORD WhichTab)
+static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_t* aAvailable, UDWORD numEntries, UDWORD compID, UDWORD WhichTab)
 {
   UDWORD maxComponents;
-  STRING aButText[DES_COMPBUTMAXCHAR + 1];
+  char aButText[DES_COMPBUTMAXCHAR + 1];
   BOOL bWeapon, bVtolWeapon;
 
   ClearObjectBuffers();
@@ -1910,7 +1910,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE*
     if (!(aAvailable[i] & AVAILABLE) OR !psCurrStats->design)
     {
       /* Update the stats pointer for the next button */
-      psCurrStats = (COMP_BASE_STATS*)(((UBYTE*)psCurrStats) + size);
+      psCurrStats = (COMP_BASE_STATS*)(((uint8_t*)psCurrStats) + size);
 
       continue;
     }
@@ -1926,7 +1926,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE*
       if ((bVTol && !bVtolWeapon) || (!bVTol && bVtolWeapon))
       {
         /* Update the stats pointer for the next button */
-        psCurrStats = (COMP_BASE_STATS*)(((UBYTE*)psCurrStats) + size);
+        psCurrStats = (COMP_BASE_STATS*)(((uint8_t*)psCurrStats) + size);
         continue;
       }
     }
@@ -2005,7 +2005,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE*
     }
 
     /* Update the stats pointer for the next button */
-    psCurrStats = (COMP_BASE_STATS*)(((UBYTE*)psCurrStats) + size);
+    psCurrStats = (COMP_BASE_STATS*)(((uint8_t*)psCurrStats) + size);
   }
 
   //hack to sort out the tabs on the weapon form
@@ -2049,8 +2049,8 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
   UDWORD i, buttonType, size = 0;
   UDWORD compIndex = 0, numStats = 0;
   COMP_BASE_STATS* psCurrStats = nullptr;
-  UBYTE* aAvailable = nullptr;
-  STRING aButText[DES_COMPBUTMAXCHAR + 1];
+  uint8_t* aAvailable = nullptr;
+  char aButText[DES_COMPBUTMAXCHAR + 1];
   SDWORD BufferID;
 
   memset(aButText, 0, DES_COMPBUTMAXCHAR + 1);
@@ -2130,7 +2130,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
       if (!(aAvailable[i] & AVAILABLE) || !psCurrStats->design)
       {
         // Update the stats pointer for the next button
-        psCurrStats = (COMP_BASE_STATS*)(((UBYTE*)psCurrStats) + size);
+        psCurrStats = (COMP_BASE_STATS*)(((uint8_t*)psCurrStats) + size);
         continue;
       }
 
@@ -2180,7 +2180,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
       }
 
       // Update the stats pointer for the next button 
-      psCurrStats = (COMP_BASE_STATS*)(((UBYTE*)psCurrStats) + size);
+      psCurrStats = (COMP_BASE_STATS*)(((uint8_t*)psCurrStats) + size);
     }
   }
 
@@ -2291,10 +2291,10 @@ static void intSetSensorStats(SENSOR_STATS* psStats)
 
   /* range */
   //widgSetBarSize(psWScreen, IDDES_SENSORRANGE, psStats->range);
-  widgSetBarSize(psWScreen, IDDES_SENSORRANGE, sensorRange(psStats, static_cast<UBYTE>(selectedPlayer)));
+  widgSetBarSize(psWScreen, IDDES_SENSORRANGE, sensorRange(psStats, static_cast<uint8_t>(selectedPlayer)));
   /* power */
   //widgSetBarSize(psWScreen, IDDES_SENSORPOWER, psStats->power);
-  widgSetBarSize(psWScreen, IDDES_SENSORPOWER, sensorPower(psStats, static_cast<UBYTE>(selectedPlayer)));
+  widgSetBarSize(psWScreen, IDDES_SENSORPOWER, sensorPower(psStats, static_cast<uint8_t>(selectedPlayer)));
   /* weight */
   widgSetBarSize(psWScreen, IDDES_SENSORWEIGHT, psStats->weight);
 }
@@ -2310,10 +2310,10 @@ static void intSetSensorShadowStats(SENSOR_STATS* psStats)
   {
     /* range */
     //widgSetMinorBarSize(psWScreen, IDDES_SENSORRANGE, psStats->range);
-    widgSetMinorBarSize(psWScreen, IDDES_SENSORRANGE, sensorRange(psStats, static_cast<UBYTE>(selectedPlayer)));
+    widgSetMinorBarSize(psWScreen, IDDES_SENSORRANGE, sensorRange(psStats, static_cast<uint8_t>(selectedPlayer)));
     /* power */
     //widgSetMinorBarSize(psWScreen, IDDES_SENSORPOWER, psStats->power);
-    widgSetMinorBarSize(psWScreen, IDDES_SENSORPOWER, sensorPower(psStats, static_cast<UBYTE>(selectedPlayer)));
+    widgSetMinorBarSize(psWScreen, IDDES_SENSORPOWER, sensorPower(psStats, static_cast<uint8_t>(selectedPlayer)));
     /* weight */
     widgSetMinorBarSize(psWScreen, IDDES_SENSORWEIGHT, psStats->weight);
   }
@@ -2333,7 +2333,7 @@ static void intSetECMStats(ECM_STATS* psStats)
 
   /* power */
   //widgSetBarSize(psWScreen, IDDES_ECMPOWER, psStats->power);
-  widgSetBarSize(psWScreen, IDDES_ECMPOWER, ecmPower(psStats, static_cast<UBYTE>(selectedPlayer)));
+  widgSetBarSize(psWScreen, IDDES_ECMPOWER, ecmPower(psStats, static_cast<uint8_t>(selectedPlayer)));
   /* weight */
   widgSetBarSize(psWScreen, IDDES_ECMWEIGHT, psStats->weight);
 }
@@ -2349,7 +2349,7 @@ static void intSetECMShadowStats(ECM_STATS* psStats)
   {
     /* power */
     //widgSetMinorBarSize(psWScreen, IDDES_ECMPOWER, psStats->power);
-    widgSetMinorBarSize(psWScreen, IDDES_ECMPOWER, ecmPower(psStats, static_cast<UBYTE>(selectedPlayer)));
+    widgSetMinorBarSize(psWScreen, IDDES_ECMPOWER, ecmPower(psStats, static_cast<uint8_t>(selectedPlayer)));
     /* weight */
     widgSetMinorBarSize(psWScreen, IDDES_ECMWEIGHT, psStats->weight);
   }
@@ -2369,7 +2369,7 @@ static void intSetConstructStats(CONSTRUCT_STATS* psStats)
 
   /* power */
   //widgSetBarSize(psWScreen, IDDES_CONSTPOINTS, psStats->constructPoints);
-  widgSetBarSize(psWScreen, IDDES_CONSTPOINTS, constructorPoints(psStats, static_cast<UBYTE>(selectedPlayer)));
+  widgSetBarSize(psWScreen, IDDES_CONSTPOINTS, constructorPoints(psStats, static_cast<uint8_t>(selectedPlayer)));
   /* weight */
   widgSetBarSize(psWScreen, IDDES_CONSTWEIGHT, psStats->weight);
 }
@@ -2384,7 +2384,7 @@ static void intSetConstructShadowStats(CONSTRUCT_STATS* psStats)
   {
     /* power */
     //widgSetMinorBarSize(psWScreen, IDDES_CONSTPOINTS, psStats->constructPoints);
-    widgSetMinorBarSize(psWScreen, IDDES_CONSTPOINTS, constructorPoints(psStats, static_cast<UBYTE>(selectedPlayer)));
+    widgSetMinorBarSize(psWScreen, IDDES_CONSTPOINTS, constructorPoints(psStats, static_cast<uint8_t>(selectedPlayer)));
     /* weight */
     widgSetMinorBarSize(psWScreen, IDDES_CONSTWEIGHT, psStats->weight);
   }
@@ -2403,7 +2403,7 @@ static void intSetRepairStats(REPAIR_STATS* psStats)
 
   /* power */
   //widgSetBarSize(psWScreen, IDDES_REPAIRPOINTS, psStats->repairPoints);
-  widgSetBarSize(psWScreen, IDDES_REPAIRPOINTS, repairPoints(psStats, static_cast<UBYTE>(selectedPlayer)));
+  widgSetBarSize(psWScreen, IDDES_REPAIRPOINTS, repairPoints(psStats, static_cast<uint8_t>(selectedPlayer)));
   /* weight */
   widgSetBarSize(psWScreen, IDDES_REPAIRWEIGHT, psStats->weight);
 }
@@ -2418,7 +2418,7 @@ static void intSetRepairShadowStats(REPAIR_STATS* psStats)
   {
     /* power */
     //widgSetMinorBarSize(psWScreen, IDDES_REPAIRPOINTS, psStats->repairPoints);
-    widgSetMinorBarSize(psWScreen, IDDES_REPAIRPOINTS, repairPoints(psStats, static_cast<UBYTE>(selectedPlayer)));
+    widgSetMinorBarSize(psWScreen, IDDES_REPAIRPOINTS, repairPoints(psStats, static_cast<uint8_t>(selectedPlayer)));
     /* weight */
     widgSetMinorBarSize(psWScreen, IDDES_REPAIRWEIGHT, psStats->weight);
   }
@@ -2441,8 +2441,8 @@ static void intSetWeaponStats(WEAPON_STATS* psStats)
   /*size = (DBAR_WEAPMAXROF - (psStats->firePause + (psStats->
     firePause *	asWeaponUpgrade[selectedPlayer][psStats->weaponSubClass].
     firePause)/100));*/
-  //size = DBAR_WEAPMAXROF - weaponFirePause(psStats, (UBYTE)selectedPlayer);
-  //size = weaponFirePause(psStats, (UBYTE)selectedPlayer);
+  //size = DBAR_WEAPMAXROF - weaponFirePause(psStats, (uint8_t)selectedPlayer);
+  //size = weaponFirePause(psStats, (uint8_t)selectedPlayer);
   UDWORD size = weaponROF(psStats);
   /*if (size != 0)
   {
@@ -2457,7 +2457,7 @@ static void intSetWeaponStats(WEAPON_STATS* psStats)
   widgSetBarSize(psWScreen, IDDES_WEAPROF, size);
   /* damage */
   //widgSetBarSize(psWScreen, IDDES_WEAPDAMAGE, psStats->damage);
-  widgSetBarSize(psWScreen, IDDES_WEAPDAMAGE, static_cast<UWORD>(weaponDamage(psStats, static_cast<UBYTE>(selectedPlayer))));
+  widgSetBarSize(psWScreen, IDDES_WEAPDAMAGE, static_cast<UWORD>(weaponDamage(psStats, static_cast<uint8_t>(selectedPlayer))));
   /* weight */
   widgSetBarSize(psWScreen, IDDES_WEAPWEIGHT, psStats->weight);
 }
@@ -2483,7 +2483,7 @@ static void intSetWeaponShadowStats(WEAPON_STATS* psStats)
     widgSetMinorBarSize(psWScreen, IDDES_WEAPROF, size);
     /* damage */
     //widgSetMinorBarSize(psWScreen, IDDES_WEAPDAMAGE, psStats->damage);
-    widgSetMinorBarSize(psWScreen, IDDES_WEAPDAMAGE, static_cast<UWORD>(weaponDamage(psStats, static_cast<UBYTE>(selectedPlayer))));
+    widgSetMinorBarSize(psWScreen, IDDES_WEAPDAMAGE, static_cast<UWORD>(weaponDamage(psStats, static_cast<uint8_t>(selectedPlayer))));
     /* weight */
     widgSetMinorBarSize(psWScreen, IDDES_WEAPWEIGHT, psStats->weight);
   }
@@ -2509,10 +2509,10 @@ static void intSetBodyStats(BODY_STATS* psStats)
   //	size = WBAR_SCALE * psStats->armourValue/DBAR_BODYMAXARMOUR;
   //do kinetic armour
   //widgSetBarSize(psWScreen, IDDES_BODYARMOUR_K, psStats->armourValue[WC_KINETIC]);
-  widgSetBarSize(psWScreen, IDDES_BODYARMOUR_K, bodyArmour(psStats, static_cast<UBYTE>(selectedPlayer), DROID_BODY_UPGRADE, WC_KINETIC));
+  widgSetBarSize(psWScreen, IDDES_BODYARMOUR_K, bodyArmour(psStats, static_cast<uint8_t>(selectedPlayer), DROID_BODY_UPGRADE, WC_KINETIC));
   //do heat armour
   //widgSetBarSize(psWScreen, IDDES_BODYARMOUR_H, psStats->armourValue[WC_HEAT] );
-  widgSetBarSize(psWScreen, IDDES_BODYARMOUR_H, bodyArmour(psStats, static_cast<UBYTE>(selectedPlayer), DROID_BODY_UPGRADE, WC_HEAT));
+  widgSetBarSize(psWScreen, IDDES_BODYARMOUR_H, bodyArmour(psStats, static_cast<uint8_t>(selectedPlayer), DROID_BODY_UPGRADE, WC_HEAT));
   /* body points */
   /*size = WBAR_SCALE * psStats->body/DBAR_BODYMAXPOINTS;
   if (size > WBAR_SCALE)
@@ -2522,7 +2522,7 @@ static void intSetBodyStats(BODY_STATS* psStats)
   widgSetBarSize(psWScreen, IDDES_BODYPOINTS, size);*/
   /* power */
   //widgSetBarSize(psWScreen, IDDES_BODYPOWER, psStats->powerOutput);
-  widgSetBarSize(psWScreen, IDDES_BODYPOWER, bodyPower(psStats, static_cast<UBYTE>(selectedPlayer),DROID_BODY_UPGRADE));
+  widgSetBarSize(psWScreen, IDDES_BODYPOWER, bodyPower(psStats, static_cast<uint8_t>(selectedPlayer),DROID_BODY_UPGRADE));
 
   /* weight */
   widgSetBarSize(psWScreen, IDDES_BODYWEIGHT, psStats->weight);
@@ -2543,11 +2543,11 @@ static void intSetBodyShadowStats(BODY_STATS* psStats)
   if (psStats)
   {
     /* armour - kinetic*/
-    widgSetMinorBarSize(psWScreen, IDDES_BODYARMOUR_K, bodyArmour(psStats, static_cast<UBYTE>(selectedPlayer), DROID_BODY_UPGRADE, WC_KINETIC));
+    widgSetMinorBarSize(psWScreen, IDDES_BODYARMOUR_K, bodyArmour(psStats, static_cast<uint8_t>(selectedPlayer), DROID_BODY_UPGRADE, WC_KINETIC));
     //armour - heat 
-    widgSetMinorBarSize(psWScreen, IDDES_BODYARMOUR_H, bodyArmour(psStats, static_cast<UBYTE>(selectedPlayer), DROID_BODY_UPGRADE, WC_HEAT));
+    widgSetMinorBarSize(psWScreen, IDDES_BODYARMOUR_H, bodyArmour(psStats, static_cast<uint8_t>(selectedPlayer), DROID_BODY_UPGRADE, WC_HEAT));
     /* power */
-    widgSetMinorBarSize(psWScreen, IDDES_BODYPOWER, bodyPower(psStats, static_cast<UBYTE>(selectedPlayer), DROID_BODY_UPGRADE));
+    widgSetMinorBarSize(psWScreen, IDDES_BODYPOWER, bodyPower(psStats, static_cast<uint8_t>(selectedPlayer), DROID_BODY_UPGRADE));
 
     /* weight */
     widgSetMinorBarSize(psWScreen, IDDES_BODYWEIGHT, psStats->weight);
@@ -2638,7 +2638,7 @@ static void intSetTemplatePowerShadowStats(COMP_BASE_STATS* psStats)
 static void intSetBodyPoints(DROID_TEMPLATE* psTemplate)
 {
   // If total greater than Body Bar size then scale values.
-  widgSetBarSize(psWScreen, IDDES_BODYPOINTS, calcTemplateBody(psTemplate, static_cast<UBYTE>(selectedPlayer)));
+  widgSetBarSize(psWScreen, IDDES_BODYPOINTS, calcTemplateBody(psTemplate, static_cast<uint8_t>(selectedPlayer)));
 }
 
 /* Set the shadow bar graphs for the template Body points - psStats is new hilited stats*/
@@ -2699,7 +2699,7 @@ static void intSetTemplateBodyShadowStats(COMP_BASE_STATS* psStats)
       //don't want to draw for unknown comp
     }
 
-    widgSetMinorBarSize(psWScreen, IDDES_BODYPOINTS, calcTemplateBody(&compTempl, static_cast<UBYTE>(selectedPlayer)));
+    widgSetMinorBarSize(psWScreen, IDDES_BODYPOINTS, calcTemplateBody(&compTempl, static_cast<uint8_t>(selectedPlayer)));
   }
   else
   /* Reset the shadow bar */
@@ -2718,7 +2718,7 @@ static UDWORD intCalcSpeed(TYPE_OF_TERRAIN type, PROPULSION_STATS* psProp)
     if (!(psProp->propulsionType == HOVER OR psProp->propulsionType == LIFT))
       return 0;
 
-  return calcDroidSpeed(calcDroidBaseSpeed(&sCurrDesign, weight, static_cast<UBYTE>(selectedPlayer)), type, psProp - asPropulsionStats);
+  return calcDroidSpeed(calcDroidBaseSpeed(&sCurrDesign, weight, static_cast<uint8_t>(selectedPlayer)), type, psProp - asPropulsionStats);
 }
 
 /* Set the bar graphs for the Propulsion stats */
@@ -3009,7 +3009,7 @@ BOOL desTemplateNameCustomised(DROID_TEMPLATE* psTemplate)
 #endif
 
 /* checks whether to update name or has user already changed it */
-void desUpdateDesignName(DROID_TEMPLATE* psTemplate, STRING* szCurrName) {}
+void desUpdateDesignName(DROID_TEMPLATE* psTemplate, char* szCurrName) {}
 
 /* Process return codes from the design screen */
 void intProcessDesign(UDWORD id)
@@ -3443,7 +3443,7 @@ void intProcessDesign(UDWORD id)
 
               // Delete the template.
               //before deleting the template, need to make sure not being used in production
-              deleteTemplateFromProduction(psTempl, static_cast<UBYTE>(selectedPlayer));
+              deleteTemplateFromProduction(psTempl, static_cast<uint8_t>(selectedPlayer));
               delete psTempl;
 
               /* get previous template and set as current */
@@ -3917,7 +3917,7 @@ void intProcessDesign(UDWORD id)
                     newTemplate = FALSE;
                     /*ANY change to the template affect the production - even if the 
                     template is changed and then changed back again!*/
-                    deleteTemplateFromProduction(psTempl, static_cast<UBYTE>(selectedPlayer));
+                    deleteTemplateFromProduction(psTempl, static_cast<uint8_t>(selectedPlayer));
                   }
 
                   /* Copy the template */
@@ -4002,7 +4002,7 @@ void intProcessDesign(UDWORD id)
                   //set the template shadow stats
                   //intSetTemplateBodyShadowStats(psStats);
                   //haven't got a stat so just do the code required here...
-                  widgSetMinorBarSize(psWScreen, IDDES_BODYPOINTS, calcTemplateBody(psTempl, static_cast<UBYTE>(selectedPlayer)));
+                  widgSetMinorBarSize(psWScreen, IDDES_BODYPOINTS, calcTemplateBody(psTempl, static_cast<uint8_t>(selectedPlayer)));
 
                   //intSetTemplatePowerShadowStats(psStats);
                   widgSetMinorBarSize(psWScreen, IDDES_POWERBAR, calcTemplatePower(psTempl));
@@ -4100,7 +4100,7 @@ void intProcessDesign(UDWORD id)
                   }
                 if (!rof)
                 {
-                  rof = static_cast<UWORD>(weaponFirePause(psStat, static_cast<UBYTE>(selectedPlayer)));
+                  rof = static_cast<UWORD>(weaponFirePause(psStat, static_cast<uint8_t>(selectedPlayer)));
                   if (rof != 0)
                     rof = static_cast<UWORD>(60 * GAME_TICKS_PER_SEC / rof);
                   //else leave it at 0

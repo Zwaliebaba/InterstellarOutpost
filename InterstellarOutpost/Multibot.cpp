@@ -32,23 +32,23 @@ extern DROID_ORDER chooseOrderObj(DROID* psDroid, BASE_OBJECT* psObj);
 // ////////////////////////////////////////////////////////////////////////////
 // Local Prototypes
 
-BOOL sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, UBYTE chosen);
+BOOL sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, uint8_t chosen);
 BOOL recvVtolRearm(NETMSG* pMsg);
 
 BOOL sendDroidSecondary(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE state);
 BOOL recvDroidSecondary(NETMSG* pMsg);
 
 //BOOL		SendSingleDroidWaypoint(DROID *psDroid, UDWORD x,UDWORD y);
-//BOOL		SendDroidWaypoint	(UBYTE player,UDWORD	x, UDWORD y);
+//BOOL		SendDroidWaypoint	(uint8_t player,UDWORD	x, UDWORD y);
 //BOOL		recvDroidWaypoint	(NETMSG *pMsg);
 
 BOOL SendDroidMove(DROID* pDroid, UDWORD x, UDWORD y, BOOL bFormation);
 BOOL recvDroidMove(NETMSG* pMsg);
-BOOL SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UBYTE player, UDWORD id);
+BOOL SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, uint8_t player, UDWORD id);
 BOOL recvDroid(NETMSG* pMsg);
 BOOL SendDroidInfo(DROID* pDroid, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
 BOOL recvDroidInfo(NETMSG* pMsg);
-BOOL SendGroupOrderSelected(UBYTE player, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
+BOOL SendGroupOrderSelected(uint8_t player, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
 BOOL SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
 BOOL SendCmdGroup(DROID_GROUP* group, UWORD x, UWORD y, BASE_OBJECT* psObj);
 BOOL recvGroupOrder(NETMSG* pMsg);
@@ -86,7 +86,7 @@ BOOL sendHappyVtol(DROID* psDroid)
 BOOL recvHappyVtol(NETMSG* pMsg)
 {
   DROID* pD;
-  UBYTE player;
+  uint8_t player;
   UDWORD id;
 
   NetGet(pMsg, 0, player);
@@ -104,7 +104,7 @@ BOOL recvHappyVtol(NETMSG* pMsg)
 }
 
 // vtol now needs to return to rearm.
-BOOL sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, UBYTE chosen)
+BOOL sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, uint8_t chosen)
 {
   NETMSG msg;
   UDWORD blank = 0;
@@ -112,7 +112,7 @@ BOOL sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, UBYTE chosen)
   if (!myResponsibility(psDroid->player))
     return FALSE;
 
-  NetAdd(msg, 0, (UBYTE)(psDroid->player));
+  NetAdd(msg, 0, (uint8_t)(psDroid->player));
   NetAdd(msg, 1, psDroid->id);
   NetAdd(msg, 5, chosen);
   if (psStruct)
@@ -120,9 +120,9 @@ BOOL sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, UBYTE chosen)
   else
     NetAdd(msg, 6, blank);
 
-  UBYTE byte = static_cast<UBYTE>(psDroid->sMove.iAttackRuns);
+  uint8_t byte = static_cast<uint8_t>(psDroid->sMove.iAttackRuns);
   NetAdd(msg, 10, byte);
-  byte = static_cast<UBYTE>(psDroid->asWeaps[0].ammo);
+  byte = static_cast<uint8_t>(psDroid->asWeaps[0].ammo);
   NetAdd(msg, 11, byte);
 
   msg.size = 12;
@@ -134,7 +134,7 @@ BOOL sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, UBYTE chosen)
 BOOL recvVtolRearm(NETMSG* pMsg)
 {
   DROID* psDroid;
-  UBYTE player, chosen, aruns, amm;
+  uint8_t player, chosen, aruns, amm;
   UDWORD id, ids;
   STRUCTURE* psStruct = nullptr;
 
@@ -358,7 +358,7 @@ BOOL SendSingleDroidWaypoint(DROID *psDroid, UDWORD x,UDWORD y)
   return NETbcast(m,FALSE);
 }
 
-BOOL SendDroidWaypoint	(UBYTE player,UDWORD	x, UDWORD y)
+BOOL SendDroidWaypoint	(uint8_t player,UDWORD	x, UDWORD y)
 {
   NETMSG	m;
   UDWORD	count=0;
@@ -395,7 +395,7 @@ BOOL SendDroidWaypoint	(UBYTE player,UDWORD	x, UDWORD y)
 // recv
 BOOL recvDroidWaypoint(NETMSG *pMsg)
 {
-  UBYTE	play;
+  uint8_t	play;
   UDWORD	x,y,count,i,id;
   DROID	*psDroid;
   FORMATION	*psFormation=NULL;
@@ -479,7 +479,7 @@ BOOL recvDroidMove(NETMSG* m)
 {
   UDWORD player, id, x, y;
   DROID* psDroid;
-  UBYTE bFormation;
+  uint8_t bFormation;
 
   NetGet(m, 0, id);
   NetGet(m, 4, x);
@@ -505,7 +505,7 @@ BOOL recvDroidMove(NETMSG* m)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Send a new Droid to the other players
-BOOL SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UBYTE player, UDWORD id)
+BOOL SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, uint8_t player, UDWORD id)
 {
   NETMSG m;
 
@@ -644,7 +644,7 @@ BOOL SendCmdGroup(DROID_GROUP* psGroup, UWORD x, UWORD y, BASE_OBJECT* psObj)
   */
 }
 
-BOOL SendGroupOrderSelected(UBYTE player, UDWORD x, UDWORD y, BASE_OBJECT* psObj)
+BOOL SendGroupOrderSelected(uint8_t player, UDWORD x, UDWORD y, BASE_OBJECT* psObj)
 {
   NETMSG m;
   DROID* pDroid;
@@ -1086,7 +1086,7 @@ BOOL receiveWholeDroid(NETMSG* m)
   //UDWORD x,y,z,id;
   UWORD x, y, z;
   UDWORD id;
-  UBYTE player;
+  uint8_t player;
 
   // get the stuff
   NetGet(m, sizecount, dt.asParts);

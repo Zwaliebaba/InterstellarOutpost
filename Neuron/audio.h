@@ -8,7 +8,7 @@ extern BOOL audio_Update();
 extern BOOL audio_Shutdown();
 extern BOOL audio_Disabled(void);
 
-extern void* audio_LoadTrackFromBuffer(UBYTE* pBuffer, UDWORD udwSize);
+extern void* audio_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize);
 extern BOOL audio_SetTrackVals(char szFileName[], BOOL bLoop, int* piID, int iVol, int iPriority, int iAudibleRadius, int VagID);
 extern BOOL audio_SetTrackValsHashName(UDWORD hash, BOOL bLoop, int iTrack, int iVol, int iPriority, int iAudibleRadius, int VagID);
 extern void audio_ReleaseTrack(const TRACK* psTrack);

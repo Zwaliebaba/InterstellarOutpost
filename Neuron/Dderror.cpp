@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "dderror.h"
 
-const STRING* DDErrorToString(HRESULT error)
+const char* DDErrorToString(HRESULT error)
 {
   switch (error)
   {

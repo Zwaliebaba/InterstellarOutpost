@@ -1132,7 +1132,7 @@ BOOL scrSkDoResearch(void)
   SDWORD structure, player, bias;//,timeToResearch;//,*x,*y;
   UWORD i;
 
-  STRING sTemp[128];
+  char sTemp[128];
 
   if (!stackPopParams(3, ST_STRUCTURE, &structure, VAL_INT, &player, VAL_INT, &bias))
     return FALSE;
@@ -1178,12 +1178,12 @@ BOOL scrSkDoResearch(void)
     // do it.
     if(i != numResearch)
     {
-      researchResult(i,(UBYTE)player,FALSE);
+      researchResult(i,(uint8_t)player,FALSE);
       
       sprintf(sTemp,"player:%d did topic: %s",player, asResearch[i].pName );
       NETlogEntry(sTemp,0,0);
   
-      SendResearch((UBYTE)player,i );
+      SendResearch((uint8_t)player,i );
     }
   
     // set delay for next topic.

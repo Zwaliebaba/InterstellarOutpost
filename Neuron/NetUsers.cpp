@@ -239,7 +239,7 @@ FAILURE: IDirectPlayX_Close(glpDP);
 // ////////////////////////////////////////////////////////////////////////
 BOOL NETisSpectator(DPID dpid)
 {
-  UBYTE i;
+  uint8_t i;
 
   if (dpid = NetPlay.dpidPlayer == dpid)	// checking ourselves
     return NetPlay.bSpectator;

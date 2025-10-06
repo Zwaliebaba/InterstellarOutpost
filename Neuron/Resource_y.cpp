@@ -64,7 +64,7 @@ typedef struct yyTypedRules_tag {	/* Typed rule table */
 
 union YYSTYPE
 {
-  STRING* sval;
+  char* sval;
 };
 #define TEXT_TOKEN	257
 #define QTEXT	258

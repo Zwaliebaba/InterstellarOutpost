@@ -323,7 +323,7 @@ void shakeUpdate(void)
   }
 }
 
-BOOL LoadLevelGraphics(UBYTE LevelNumber)
+BOOL LoadLevelGraphics(uint8_t LevelNumber)
 {
   return TRUE;
 }
@@ -796,7 +796,7 @@ void processMouseClickInput(void)
 
       //check for VTOL droids being assigned to a sensor droid/structure
       else if ((item == MT_SENSOR OR item == MT_SENSORSTRUCT OR item == MT_SENSORSTRUCTDAM) AND selection == SC_DROID_DIRECT AND
-        vtolDroidSelected(static_cast<UBYTE>(selectedPlayer)))
+        vtolDroidSelected(static_cast<uint8_t>(selectedPlayer)))
       {
         // NB. psSelectedVtol was set by vtolDroidSelected - yes I know its horrible, but it
         // only smells as much as the rest of display.c so I don't feel so bad
@@ -807,7 +807,7 @@ void processMouseClickInput(void)
       }
 
       //vtols cannot pick up artifacts
-      else if (item == MT_ARTIFACT AND selection == SC_DROID_DIRECT AND vtolDroidSelected(static_cast<UBYTE>(selectedPlayer)))
+      else if (item == MT_ARTIFACT AND selection == SC_DROID_DIRECT AND vtolDroidSelected(static_cast<uint8_t>(selectedPlayer)))
         item = MT_BLOCKING;
 
       //in multiPlayer Transporters can be moved around the terrain - and repaired
@@ -1409,7 +1409,7 @@ void dealWithDroidSelect(DROID* psDroid, BOOL bDragBox)
       }
     if (bGotGroup && (keyDown(KEY_LCTRL) || keyDown(KEY_RCTRL) || keyDown(KEY_LSHIFT) || keyDown(KEY_RSHIFT)))
     {
-      psDroid->group = static_cast<UBYTE>(groupNumber);
+      psDroid->group = static_cast<uint8_t>(groupNumber);
       secondarySetAverageGroupState(selectedPlayer, static_cast<UDWORD>(groupNumber));
     }
 
@@ -2329,7 +2329,7 @@ static MOUSE_TARGET itemUnderMouse(BASE_OBJECT** ppObjectUnderMouse)
 //
 //#define NUM_DROID_WEIGHTS (10)
 #define NUM_DROID_WEIGHTS (13)
-UBYTE DroidSelectionWeights[NUM_DROID_WEIGHTS] = {
+uint8_t DroidSelectionWeights[NUM_DROID_WEIGHTS] = {
   3,	//DROID_WEAPON,		
   1,	//DROID_SENSOR,		
   2,	//DROID_ECM,			
@@ -2351,7 +2351,7 @@ UBYTE DroidSelectionWeights[NUM_DROID_WEIGHTS] = {
 SELECTION_TYPE establishSelection(UDWORD selectedPlayer)
 {
   DROID* psDroid,* psDominant = nullptr;
-  UBYTE CurrWeight;
+  uint8_t CurrWeight;
   //BOOL			gotWeapon = FALSE;
   //DROID			*psWeapDroid = NULL;
   BOOL atLeastOne;

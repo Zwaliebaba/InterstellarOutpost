@@ -1,44 +1,28 @@
 #pragma once
 
-#if (defined(WINAPI_FAMILY) && (WINAPI_FAMILY == WINAPI_FAMILY_DESKTOP_APP))
-constexpr std::wstring_view BaseDirectory{L"Assets"};
-#else
-constexpr std::wstring_view BaseDirectory {L"C:\\Users\\zwali\\source\\repos\\InterstellarOutpost\\Debug\\Assets\\"};
-#endif
-
 namespace Neuron
 {
-  using byte_buffer_t = Windows::Storage::Streams::IBuffer;
+  using byte_buffer_t = std::vector<uint8_t>;
 
   class FileSys
   {
     public:
-      [[nodiscard]] static const hstring& GetSubDirectory() { return sm_directory; }
-
-      [[nodiscard]] static hstring GetSubDirectoryA()
-      {
-        return L"C:\\Users\\zwali\\source\\repos\\InterstellarOutpost\\Debug\\Assets\\";
-      }
-
-      static void SetSubdirectory(const hstring& _subdir = L"");
+      static void SetHomeDirectory(const std::wstring& _path) { m_homeDir = _path + L"\\Assets\\"; }
+      [[nodiscard]] static std::wstring GetHomeDirectory() { return m_homeDir; }
 
     protected:
-      inline static hstring sm_directory{BaseDirectory};
-
-      inline static bool sm_dirChange = {false};
-      inline static Windows::Storage::StorageFolder sm_folder = {nullptr};
+      inline static std::wstring m_homeDir;
   };
 
   class BinaryFile : public FileSys
   {
     public:
-      [[nodiscard]] static Windows::Foundation::IAsyncOperation<byte_buffer_t> ReadFileAsync(hstring _fileName);
+      [[nodiscard]] static byte_buffer_t ReadFile(const std::wstring& _fileName);
   };
 
   class TextFile : public FileSys
   {
     public:
-      [[nodiscard]] static Windows::Foundation::IAsyncOperation<hstring> ReadFileAsync(hstring _fileName);
-      static Windows::Foundation::IAsyncAction WriteFileAsync(hstring _fileName, const std::wstring& _data);
+      [[nodiscard]] static std::wstring ReadFile(const std::wstring& _fileName);
   };
 }

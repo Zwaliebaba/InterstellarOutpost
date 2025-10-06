@@ -430,13 +430,13 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
     switch (OrderButtons[OrdIndex].Class)
     {
       case ORDBUTCLASS_FACTORY:
-        NumButs = countAssignableFactories(static_cast<UBYTE>(selectedPlayer),FACTORY_FLAG);
+        NumButs = countAssignableFactories(static_cast<uint8_t>(selectedPlayer),FACTORY_FLAG);
         break;
       case ORDBUTCLASS_CYBORGFACTORY:
-        NumButs = countAssignableFactories(static_cast<UBYTE>(selectedPlayer),CYBORG_FLAG);
+        NumButs = countAssignableFactories(static_cast<uint8_t>(selectedPlayer),CYBORG_FLAG);
         break;
       case ORDBUTCLASS_VTOLFACTORY:
-        NumButs = countAssignableFactories(static_cast<UBYTE>(selectedPlayer),VTOL_FLAG);
+        NumButs = countAssignableFactories(static_cast<uint8_t>(selectedPlayer),VTOL_FLAG);
         break;
     }
 
@@ -1178,13 +1178,13 @@ static BOOL intRefreshOrderButtons(void)
     switch (OrderButtons[OrdIndex].Class)
     {
       case ORDBUTCLASS_FACTORY:
-        NumButs = countAssignableFactories(static_cast<UBYTE>(selectedPlayer),FACTORY_FLAG);
+        NumButs = countAssignableFactories(static_cast<uint8_t>(selectedPlayer),FACTORY_FLAG);
         break;
       case ORDBUTCLASS_CYBORGFACTORY:
-        NumButs = countAssignableFactories(static_cast<UBYTE>(selectedPlayer),CYBORG_FLAG);
+        NumButs = countAssignableFactories(static_cast<uint8_t>(selectedPlayer),CYBORG_FLAG);
         break;
       case ORDBUTCLASS_VTOLFACTORY:
-        NumButs = countAssignableFactories(static_cast<UBYTE>(selectedPlayer),VTOL_FLAG);
+        NumButs = countAssignableFactories(static_cast<uint8_t>(selectedPlayer),VTOL_FLAG);
         break;
     }
 

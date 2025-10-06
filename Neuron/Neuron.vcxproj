@@ -97,7 +97,6 @@
     <ClCompile Include="Track.cpp" />
     <ClCompile Include="Treap.cpp" />
     <ClCompile Include="Trig.cpp" />
-    <ClCompile Include="W95trace.cpp" />
     <ClCompile Include="Widget.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -203,7 +202,6 @@
     <ClInclude Include="Trig.h" />
     <ClInclude Include="types.h" />
     <ClInclude Include="vid.h" />
-    <ClInclude Include="w95trace.h" />
     <ClInclude Include="WidgBase.h" />
     <ClInclude Include="Widget.h" />
     <ClInclude Include="WidgInt.h" />

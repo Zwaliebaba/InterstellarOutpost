@@ -34,17 +34,17 @@ static BOOL bTilesPCXLoaded = FALSE;
 
 // whether a save game is currently being loaded
 static BOOL saveFlag = FALSE;
-extern STRING aCurrResDir[255]; // Arse
+extern char aCurrResDir[255]; // Arse
 
 UDWORD cheatHash[CHEAT_MAXCHEAT];
 
-static void calcCheatHash(UBYTE* pBuffer, UDWORD size, UDWORD cheat)
+static void calcCheatHash(const char* pBuffer, UDWORD size, UDWORD cheat)
 {
   if (!bMultiPlayer)
     return;
 
   // create the hash for that data block.
-  cheatHash[cheat] = cheatHash[cheat] ^ NEThashBuffer(pBuffer, size);
+  cheatHash[cheat] = cheatHash[cheat] ^ NEThashBuffer((uint8_t*)pBuffer, size);
 }
 
 void resetCheatHash()
@@ -57,10 +57,10 @@ void dataSetSaveFlag(void) { saveFlag = TRUE; }
 void dataClearSaveFlag(void) { saveFlag = FALSE; }
 
 /* Load the body stats */
-static BOOL bufferSBODYLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSBODYLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SBODY);
-  if (!loadBodyStats((SBYTE*)pBuffer, size))
+  if (!loadBodyStats(pBuffer, size))
     return FALSE;
 
   if (!allocComponentList(COMP_BODY, numBodyStats))
@@ -80,10 +80,10 @@ static void dataReleaseStats(const void* pData)
 }
 
 /* Load the weapon stats */
-static BOOL bufferSWEAPONLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSWEAPONLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size, CHEAT_SWEAPON);
-  if (!loadWeaponStats((SBYTE*)pBuffer, size))
+  if (!loadWeaponStats(pBuffer, size))
     return FALSE;
 
   if (!allocComponentList(COMP_WEAPON, numWeaponStats))
@@ -95,10 +95,10 @@ static BOOL bufferSWEAPONLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the constructor stats */
-static BOOL bufferSCONSTRLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSCONSTRLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SCONSTR);
-  if (!loadConstructStats((SBYTE*)pBuffer, size))
+  if (!loadConstructStats(pBuffer, size))
     return FALSE;
 
   if (!allocComponentList(COMP_CONSTRUCT, numConstructStats))
@@ -110,11 +110,11 @@ static BOOL bufferSCONSTRLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the ECM stats */
-static BOOL bufferSECMLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSECMLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SECM);
 
-  if (!loadECMStats((SBYTE*)pBuffer, size))
+  if (!loadECMStats(pBuffer, size))
     return FALSE;
 
   if (!allocComponentList(COMP_ECM, numECMStats))
@@ -126,11 +126,11 @@ static BOOL bufferSECMLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the Propulsion stats */
-static BOOL bufferSPROPLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSPROPLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SPROP);
 
-  if (!loadPropulsionStats((SBYTE*)pBuffer, size))
+  if (!loadPropulsionStats(pBuffer, size))
     return FALSE;
 
   if (!allocComponentList(COMP_PROPULSION, numPropulsionStats))
@@ -142,11 +142,11 @@ static BOOL bufferSPROPLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the Sensor stats */
-static BOOL bufferSSENSORLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSSENSORLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SSENSOR);
 
-  if (!loadSensorStats((SBYTE*)pBuffer, size))
+  if (!loadSensorStats(pBuffer, size))
     return FALSE;
 
   if (!allocComponentList(COMP_SENSOR, numSensorStats))
@@ -158,11 +158,11 @@ static BOOL bufferSSENSORLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the Repair stats */
-static BOOL bufferSREPAIRLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSREPAIRLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SREPAIR);
 
-  if (!loadRepairStats((SBYTE*)pBuffer, size))
+  if (!loadRepairStats(pBuffer, size))
     return FALSE;
 
   if (!allocComponentList(COMP_REPAIRUNIT, numRepairStats))
@@ -174,11 +174,11 @@ static BOOL bufferSREPAIRLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the Brain stats */
-static BOOL bufferSBRAINLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSBRAINLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SBRAIN);
 
-  if (!loadBrainStats((SBYTE*)pBuffer, size))
+  if (!loadBrainStats(pBuffer, size))
     return FALSE;
 
   if (!allocComponentList(COMP_BRAIN, numBrainStats))
@@ -190,11 +190,11 @@ static BOOL bufferSBRAINLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the PropulsionType stats */
-static BOOL bufferSPROPTYPESLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSPROPTYPESLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SPROPTY);
 
-  if (!loadPropulsionTypes((SBYTE*)pBuffer, size))
+  if (!loadPropulsionTypes(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -203,9 +203,9 @@ static BOOL bufferSPROPTYPESLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the propulsion type sound stats */
-static BOOL bufferSPROPSNDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSPROPSNDLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-  if (!loadPropulsionSounds((SBYTE*)pBuffer, size))
+  if (!loadPropulsionSounds(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -214,9 +214,9 @@ static BOOL bufferSPROPSNDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the SSPECABIL stats */
-static BOOL bufferSSPECABILLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSSPECABILLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-  if (!loadSpecialAbility((SBYTE*)pBuffer, size))
+  if (!loadSpecialAbility(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -225,11 +225,11 @@ static BOOL bufferSSPECABILLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the STERRTABLE stats */
-static BOOL bufferSTERRTABLELoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSTERRTABLELoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_STERRT);
 
-  if (!loadTerrainTable((SBYTE*)pBuffer, size))
+  if (!loadTerrainTable(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -238,9 +238,9 @@ static BOOL bufferSTERRTABLELoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the body/propulsion IMDs stats */
-static BOOL bufferSBPIMDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSBPIMDLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-  if (!loadBodyPropulsionIMDs((SBYTE*)pBuffer, size))
+  if (!loadBodyPropulsionIMDs(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -249,9 +249,9 @@ static BOOL bufferSBPIMDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the weapon sound stats */
-static BOOL bufferSWEAPSNDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSWEAPSNDLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-  if (!loadWeaponSounds((SBYTE*)pBuffer, size))
+  if (!loadWeaponSounds(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -260,11 +260,11 @@ static BOOL bufferSWEAPSNDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the Weapon Effect modifier stats */
-static BOOL bufferSWEAPMODLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSWEAPMODLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SWEAPMOD);
 
-  if (!loadWeaponModifiers((SBYTE*)pBuffer, size))
+  if (!loadWeaponModifiers(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -273,11 +273,11 @@ static BOOL bufferSWEAPMODLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the Template stats */
-static BOOL bufferSTEMPLLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSTEMPLLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_STEMP);
 
-  if (!loadDroidTemplates((SBYTE*)pBuffer, size))
+  if (!loadDroidTemplates(pBuffer, size))
     return FALSE;
 
   // set a dummy value so the release function gets called
@@ -295,11 +295,11 @@ static void dataSTEMPLRelease(const void* pData)
 }
 
 /* Load the Template weapons stats */
-static BOOL bufferSTEMPWEAPLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSTEMPWEAPLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_STEMPWEAP);
 
-  if (!loadDroidWeapons((SBYTE*)pBuffer, size))
+  if (!loadDroidWeapons(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -308,11 +308,11 @@ static BOOL bufferSTEMPWEAPLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the Structure stats */
-static BOOL bufferSSTRUCTLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSSTRUCTLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SSTRUCT);
 
-  if (!loadStructureStats((SBYTE*)pBuffer, size))
+  if (!loadStructureStats(pBuffer, size))
     return FALSE;
 
   if (!allocStructLists())
@@ -333,11 +333,11 @@ static void dataSSTRUCTRelease(const void* pData)
 }
 
 /* Load the Structure Weapons stats */
-static BOOL bufferSSTRWEAPLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSSTRWEAPLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SSTRWEAP);
 
-  if (!loadStructureWeapons((SBYTE*)pBuffer, size))
+  if (!loadStructureWeapons(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -346,11 +346,11 @@ static BOOL bufferSSTRWEAPLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the Structure Functions stats */
-static BOOL bufferSSTRFUNCLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSSTRFUNCLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_STRFUNC);
 
-  if (!loadStructureFunctions((SBYTE*)pBuffer, size))
+  if (!loadStructureFunctions(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -359,11 +359,11 @@ static BOOL bufferSSTRFUNCLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the Structure strength modifier stats */
-static BOOL bufferSSTRMODLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSSTRMODLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SSTRMOD);
 
-  if (!loadStructureStrengthModifiers((SBYTE*)pBuffer, size))
+  if (!loadStructureStrengthModifiers(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -372,11 +372,11 @@ static BOOL bufferSSTRMODLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the Feature stats */
-static BOOL bufferSFEATLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSFEATLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SFEAT);
 
-  if (!loadFeatureStats((SBYTE*)pBuffer, size))
+  if (!loadFeatureStats(pBuffer, size))
     return FALSE;
 
   // set a dummy value so the release function gets called
@@ -393,11 +393,11 @@ static void dataSFEATRelease(const void* pData)
 }
 
 /* Load the Functions stats */
-static BOOL bufferSFUNCLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSFUNCLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   calcCheatHash(pBuffer, size,CHEAT_SFUNC);
 
-  if (!loadFunctionStats((SBYTE*)pBuffer, size))
+  if (!loadFunctionStats(pBuffer, size))
     return FALSE;
 
   //adjust max values of stats used in the design screen due to any possible upgrades
@@ -426,7 +426,7 @@ static void dataRESCHRelease(const void* pData)
 }
 
 /* Load the Research stats */
-static BOOL bufferRESCHLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferRESCHLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
 #ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RESCH);
@@ -437,7 +437,7 @@ static BOOL bufferRESCHLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
     //release previous data before loading in the new
     dataRESCHRelease(nullptr);
 
-  if (!loadResearch((SBYTE*)pBuffer, size))
+  if (!loadResearch(pBuffer, size))
     return FALSE;
 
   // pass back NULL so that can load the same name file for the next campaign
@@ -446,13 +446,13 @@ static BOOL bufferRESCHLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the research pre-requisites */
-static BOOL bufferRPREREQLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferRPREREQLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
 #ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RPREREQ);
 #endif
 
-  if (!loadResearchPR((SBYTE*)pBuffer, size))
+  if (!loadResearchPR(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -460,29 +460,14 @@ static BOOL bufferRPREREQLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
   return TRUE;
 }
 
-/* Load the research components required */
-/*BOOL bufferRCOMPREQLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	//DON'T DO ANYTHING WITH IT SINCE SHOULDN'T BE LOADING ANYMORE - AB 20/04/98
-	if (!loadResearchArtefacts((SBYTE*)pBuffer, size, REQ_LIST))
-	{
-		return FALSE;
-	}
-
-
-	//not interested in this value
-	*ppData = NULL;
-	return TRUE;
-}*/
-
 /* Load the research components made redundant */
-static BOOL bufferRCOMPREDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferRCOMPREDLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
 #ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RCOMPRED);
 #endif
 
-  if (!loadResearchArtefacts((SBYTE*)pBuffer, size, RED_LIST))
+  if (!loadResearchArtefacts(pBuffer, size, RED_LIST))
     return FALSE;
 
   //not interested in this value
@@ -491,13 +476,13 @@ static BOOL bufferRCOMPREDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the research component results */
-static BOOL bufferRCOMPRESLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferRCOMPRESLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
 #ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RCOMPRES);
 #endif
 
-  if (!loadResearchArtefacts((SBYTE*)pBuffer, size, RES_LIST))
+  if (!loadResearchArtefacts(pBuffer, size, RES_LIST))
     return FALSE;
 
   //not interested in this value
@@ -506,13 +491,13 @@ static BOOL bufferRCOMPRESLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the research structures required */
-static BOOL bufferRSTRREQLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferRSTRREQLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
 #ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RSTRREQ);
 #endif
 
-  if (!loadResearchStructures((SBYTE*)pBuffer, size, REQ_LIST))
+  if (!loadResearchStructures(pBuffer, size, REQ_LIST))
     return FALSE;
 
   //not interested in this value
@@ -521,13 +506,13 @@ static BOOL bufferRSTRREQLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the research structures made redundant */
-static BOOL bufferRSTRREDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferRSTRREDLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
 #ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RSTRRED);
 #endif
 
-  if (!loadResearchStructures((SBYTE*)pBuffer, size, RED_LIST))
+  if (!loadResearchStructures(pBuffer, size, RED_LIST))
     return FALSE;
 
   //not interested in this value
@@ -536,13 +521,11 @@ static BOOL bufferRSTRREDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the research structure results */
-static BOOL bufferRSTRRESLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferRSTRRESLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RSTRRES);
-#endif
 
-  if (!loadResearchStructures((SBYTE*)pBuffer, size, RES_LIST))
+  if (!loadResearchStructures(pBuffer, size, RES_LIST))
     return FALSE;
 
   //not interested in this value
@@ -551,13 +534,11 @@ static BOOL bufferRSTRRESLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the research functions */
-static BOOL bufferRFUNCLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferRFUNCLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RFUNC);
-#endif
 
-  if (!loadResearchFunctions((SBYTE*)pBuffer, size))
+  if (!loadResearchFunctions(pBuffer, size))
     return FALSE;
 
   //not interested in this value
@@ -566,9 +547,9 @@ static BOOL bufferRFUNCLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load the message viewdata */
-static BOOL bufferSMSGLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferSMSGLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-  VIEWDATA* pViewData = loadViewData((SBYTE*)pBuffer, size);
+  VIEWDATA* pViewData = loadViewData(pBuffer, size);
   if (!pViewData)
     return FALSE;
 
@@ -581,12 +562,12 @@ static BOOL bufferSMSGLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 static void dataSMSGRelease(const void* pData) { viewDataShutDown(static_cast<const VIEWDATA*>(pData)); }
 
 /* Load an imd */
-static BOOL dataIMDBufferLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL dataIMDBufferLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   iIMDShape* psIMD;
   char BinaryPieLetters[] = {"BPIE"}; // Header for binary pie files
 
-  UBYTE* pBufferPosition;
+  const char* pBufferPosition;
 
   pBufferPosition = pBuffer;
 
@@ -605,7 +586,7 @@ static BOOL dataIMDBufferLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 
   if (BinaryPIE == FALSE)
   {
-    psIMD = iV_ProcessIMD(&pBufferPosition, pBuffer + size, (UBYTE*)"", (UBYTE*)"",FALSE);
+    psIMD = iV_ProcessIMD(&pBufferPosition, pBuffer + size, "", "",FALSE);
 #ifndef FINALBUILD
     tpAddPIE(GetLastResourceFilename(), psIMD);
 #endif
@@ -630,10 +611,8 @@ static BOOL dataIMDBufferLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
   return TRUE;
 }
 
-BOOL dataIMGPAGELoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+BOOL dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-  UNUSEDPARAMETER(size);
-
   auto psSprite = static_cast<iSprite*>(MALLOC(sizeof(iSprite)));
   if (!psSprite)
     return FALSE;
@@ -658,64 +637,9 @@ void dataIMGPAGERelease(const void* pData)
 }
 
 // Tertiles loader. This version for software renderer.
-static BOOL dataTERTILESLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL dataTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-  UNUSEDPARAMETER(size);
-
-  if (pie_Hardware())
-  {
-    *ppData = nullptr;
-    return TRUE;
-  }
-
-  // tile loader.
-  if (bTilesPCXLoaded)
-  {
-    DBPRINTF(("Reloading terrain tiles\n"));
-
-    if (!pie_PCXLoadMemToBuffer((int8*)pBuffer, &tilesPCX, nullptr))
-    {
-      DBERROR(("TERTILES reload failed"));
-      return FALSE;
-    }
-  }
-  else
-  {
-    DBPRINTF(("Loading terrain tiles\n"));
-    if (!iV_PCXLoadMem((int8*)pBuffer, &tilesPCX, nullptr))
-    {
-      DBERROR(("TERTILES load failed"));
-      return FALSE;
-    }
-  }
-
-  /* Squirt the tiles into a nice long thin bitmap */
-  if (bTilesPCXLoaded)
-  {
-    if (!remakeTileTextures())
-    {
-      DBERROR(("Problem converting the terrain graphics file"));
-      return (FALSE);
-    }
-  }
-  else
-  {
-    if (!makeTileTextures())
-    {
-      DBERROR(("Problem converting the terrain graphics file"));
-      return (FALSE);
-    }
-  }
-  //	}
-
-  if (bTilesPCXLoaded)
-    *ppData = nullptr;
-  else
-  {
-    bTilesPCXLoaded = TRUE;
-    *ppData = &tilesPCX;
-  }
-  DBPRINTF(("Tiles loaded\n"));
+  *ppData = nullptr;
   return TRUE;
 }
 
@@ -729,16 +653,8 @@ static void dataTERTILESRelease(const void* pData)
 }
 
 // Tertiles loader. This version for hardware renderer.
-static BOOL dataHWTERTILESLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL dataHWTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-  UNUSEDPARAMETER(size);
-
-  if (!pie_Hardware())
-  {
-    *ppData = nullptr;
-    return TRUE;
-  }
-
   // tile loader.
   if (bTilesPCXLoaded)
   {
@@ -791,9 +707,9 @@ static void dataHWTERTILESRelease(const void* pData)
   pie_TexShutDown();
 }
 
-static BOOL dataIMGLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL dataIMGLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-  IMAGEFILE* ImageFile = iV_LoadImageFile(pBuffer, size);
+  IMAGEFILE* ImageFile = iV_LoadImageFile((uint8_t*)pBuffer, size);
   if (ImageFile == nullptr)
     return FALSE;
 
@@ -809,12 +725,10 @@ static void dataIMGRelease(const void* pData) { iV_FreeImageFile(static_cast<con
 
 /* Load a texturepage into memory */
 
-static BOOL bufferTexPageLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL bufferTexPageLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-  STRING texfile[255];
+  char texfile[255];
   SDWORD i;
-
-  size; // why?
 
   // generate a texture page name in "page-xx" format
   strncpy(texfile, GetLastResourceFilename(), 254);
@@ -862,7 +776,7 @@ static BOOL bufferTexPageLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
   if (resPresent("TEXPAGE", texfile))
   {
     // replace the old texture page with the new one
-    SDWORD id = pie_ReloadTexPage(texfile, pBuffer);
+    SDWORD id = pie_ReloadTexPage(texfile, (uint8_t*)pBuffer);
     ASSERT_TEXT(id >=0,"pie_ReloadTexPage failed");
     *ppData = nullptr;
   }
@@ -936,7 +850,7 @@ static void dataTexPageRelease(const void* pData)
 }
 
 /* Load an audio file */
-static BOOL dataAudioLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL dataAudioLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   TRACK* psTrack;
 
@@ -945,7 +859,7 @@ static BOOL dataAudioLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
     *ppData = nullptr;
     return TRUE;
   }
-  if ((psTrack = static_cast<TRACK*>(audio_LoadTrackFromBuffer(pBuffer, size))) == nullptr)
+  if ((psTrack = static_cast<TRACK*>(audio_LoadTrackFromBuffer((uint8_t*)pBuffer, size))) == nullptr)
     return FALSE;
 
   /* save track data */
@@ -969,7 +883,7 @@ static void dataAudioRelease(const void* pData)
 }
 
 /* Load an audio file */
-static BOOL dataAudioCfgLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL dataAudioCfgLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   *ppData = nullptr;
 
@@ -979,7 +893,7 @@ static BOOL dataAudioCfgLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load an anim file */
-static BOOL dataAnimLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL dataAnimLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   BASEANIM* psAnim;
 
@@ -995,7 +909,7 @@ static BOOL dataAnimLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 /* Load an audio config file */
-static BOOL dataAnimCfgLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL dataAnimCfgLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   *ppData = nullptr;
 
@@ -1011,7 +925,7 @@ static void dataAnimRelease(const void* pData)
 }
 
 /* Load a string resource file */
-static BOOL dataStrResLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL dataStrResLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   // recreate the string resource if it was freed by a WRF release
   if (psStringRes == nullptr)
@@ -1038,7 +952,7 @@ static void dataStrResRelease([[maybe_unused]] const void* pData)
 
 /* Load a script file */
 // All scripts, binary or otherwise are now passed through this routine
-static BOOL dataScriptLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL dataScriptLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   SCRIPT_CODE* psProg = nullptr;
   BLOCK_HEAP* psHeap;
@@ -1068,7 +982,7 @@ static BOOL dataScriptLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 }
 
 // Load a script variable values file
-static BOOL dataScriptLoadVals(UBYTE* pBuffer, UDWORD size, void** ppData)
+static BOOL dataScriptLoadVals(const char* pBuffer, UDWORD size, void** ppData)
 {
   *ppData = nullptr;
 
@@ -1078,7 +992,7 @@ static BOOL dataScriptLoadVals(UBYTE* pBuffer, UDWORD size, void** ppData)
   if (saveFlag)
     return TRUE;
 
-  DBPRINTF(("Loading script data %s\n",GetLastResourceFilename()));
+  DBPRINTF(("Loading script data {}\n",GetLastResourceFilename()));
 
   if (!scrvLoad(pBuffer, size))
     return FALSE;
@@ -1087,7 +1001,7 @@ static BOOL dataScriptLoadVals(UBYTE* pBuffer, UDWORD size, void** ppData)
   return TRUE;
 }
 
-static BOOL dataSaveGameLoad(STRING* pFile, void** ppData)
+static BOOL dataSaveGameLoad(char* pFile, void** ppData)
 {
   if (!stageTwoInitialize())
     return FALSE;
@@ -1110,7 +1024,7 @@ static BOOL dataSaveGameLoad(STRING* pFile, void** ppData)
 // this is also defined in frameresource.c - needs moving to a .h file
 using RES_TYPE_MIN = struct
 {
-  const STRING* aType;     // points to the string defining the type (e.g. SCRIPT) - NULL indicates end of list
+  const char* aType;     // points to the string defining the type (e.g. SCRIPT) - NULL indicates end of list
   RES_BUFFERLOAD buffLoad; // routine to process the data for this type 
   RES_FREE release;        // routine to release the data (NULL indicates none)
   void* ResourceData;      // Linked list of data - set to null initially
@@ -1125,7 +1039,6 @@ static RES_TYPE_MIN ResourceTypes[] = {
   {"SSENSOR", bufferSSENSORLoad, nullptr},
   {"SECM", bufferSECMLoad, nullptr},
   {"SREPAIR", bufferSREPAIRLoad, nullptr},
-  //{"SPROGRAM", bufferSPROGRAMLoad, NULL},
   {"SCONSTR", bufferSCONSTRLoad, nullptr},
   {"SPROPTYPES", bufferSPROPTYPESLoad, nullptr},
   {"SPROPSND", bufferSPROPSNDLoad, nullptr},

@@ -17,11 +17,11 @@
  *	Global ProtoTypes
  */
 
-void bufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer, BOOL b3DFX);
+void bufferTo16Bit(uint8_t* origBuffer, UWORD* newBuffer, BOOL b3DFX);
 
 extern void pie_Line(int x0, int y0, int x1, int y1, uint32 colour);
 extern void pie_Box(int x0, int y0, int x1, int y1, uint32 colour);
-extern void pie_BoxFillIndex(int x0, int y0, int x1, int y1, UBYTE colour);
+extern void pie_BoxFillIndex(int x0, int y0, int x1, int y1, uint8_t colour);
 extern void pie_BoxFill(int x0, int y0, int x1, int y1, uint32 colour);
 extern void pie_DrawImageFileID(IMAGEFILE* ImageFile, UWORD ID, int x, int y);
 extern void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y);

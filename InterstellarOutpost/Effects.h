@@ -124,14 +124,14 @@ using LAND_LIGHT_SPEC = enum
 #define TEST_SCALED(x)			(x->control & EFFECT_SCALED)
 #define TEST_LIT(x)				(x->control & EFFECT_LIT)
 
-#define	SET_FLIPPED_X(x)		((x->control) = (UBYTE)(x->control | EFFECT_X_FLIP))
-#define	SET_FLIPPED_Y(x)		((x->control) = (UBYTE)(x->control | EFFECT_Y_FLIP))
-#define SET_ESSENTIAL(x)		((x->control) = (UBYTE)(x->control | EFFECT_ESSENTIAL))
-#define SET_FACING(x)			((x->control) = (UBYTE)(x->control | EFFECT_FACING))
-#define SET_CYCLIC(x)			((x->control) = (UBYTE)(x->control | EFFECT_CYCLIC))
-#define SET_SCALED(x)			((x->control) = (UBYTE)(x->control | EFFECT_SCALED))
-#define SET_LIT(x)				((x->control) = (UBYTE)(x->control | EFFECT_LIT))
-#define SET_LITABS(x)			((x.control) = (UBYTE)(x.control | EFFECT_LIT))
+#define	SET_FLIPPED_X(x)		((x->control) = (uint8_t)(x->control | EFFECT_X_FLIP))
+#define	SET_FLIPPED_Y(x)		((x->control) = (uint8_t)(x->control | EFFECT_Y_FLIP))
+#define SET_ESSENTIAL(x)		((x->control) = (uint8_t)(x->control | EFFECT_ESSENTIAL))
+#define SET_FACING(x)			((x->control) = (uint8_t)(x->control | EFFECT_FACING))
+#define SET_CYCLIC(x)			((x->control) = (uint8_t)(x->control | EFFECT_CYCLIC))
+#define SET_SCALED(x)			((x->control) = (uint8_t)(x->control | EFFECT_SCALED))
+#define SET_LIT(x)				((x->control) = (uint8_t)(x->control | EFFECT_LIT))
+#define SET_LITABS(x)			((x.control) = (uint8_t)(x.control | EFFECT_LIT))
 
 #define MINIMUM_IMPACT_VELOCITY		(16)
 #define	NORMAL_SMOKE_LIFESPAN		(6000 + rand()%3000)
@@ -183,14 +183,14 @@ using LAND_LIGHT_SPEC = enum
 
 using EFFECT = struct _effect_def
 {
-  UBYTE status;			// what status is the present effect - active/inactive/dormant
-  UBYTE control;		// Controls the bits above - essential,flips etc
-  UBYTE group;			// what	group is it - explosion, building effect etc....
-  UBYTE type;			// what type is it within the group?
-  UBYTE frameNumber;	// what frame number is the imd on?
+  uint8_t status;			// what status is the present effect - active/inactive/dormant
+  uint8_t control;		// Controls the bits above - essential,flips etc
+  uint8_t group;			// what	group is it - explosion, building effect etc....
+  uint8_t type;			// what type is it within the group?
+  uint8_t frameNumber;	// what frame number is the imd on?
   UWORD size;			// Size in terms of percent of original imd.
-  UBYTE baseScale;		// if scaled, what's bottom line?
-  UBYTE specific;		// how many times has it bounced?
+  uint8_t baseScale;		// if scaled, what's bottom line?
+  uint8_t specific;		// how many times has it bounced?
   PIEVECTORF position;		// world coordinates of the effect - floats on the PC.
   PIEVECTORF velocity;		// movement values per update
   iVector rotation;		// current rotation - only for gravitons
@@ -204,7 +204,7 @@ using EFFECT = struct _effect_def
 };
 
 #define KILL_EFFECT(x)	(x)->status = ES_INACTIVE; \
-						(x)->control = (UBYTE) 0
+						(x)->control = (uint8_t) 0
 
 /* Maximum number of effects in the world - need to investigate what this should be */
 /* EXTERNAL REFERENCES */
@@ -237,8 +237,8 @@ extern void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z);
 #define SKY_MULT	1
 #define SKY_SHIMMY_BASE	((DEG(1)*SKY_MULT)/2)
 #define SKY_SHIMMY (SKY_SHIMMY_BASE - (rand()%(2*SKY_SHIMMY_BASE)))
-extern BOOL readFXData(UBYTE* pFileData, UDWORD fileSize);
-extern BOOL writeFXData(STRING* pFileName);
+extern BOOL readFXData(uint8_t* pFileData, UDWORD fileSize);
+extern BOOL writeFXData(char* pFileName);
 extern void effectSetSize(UDWORD size);
 extern void effectSetLandLightSpec(LAND_LIGHT_SPEC spec);
 

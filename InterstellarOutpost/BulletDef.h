@@ -24,12 +24,12 @@ using PROJ_OBJECT = struct PROJ_OBJECT
   /* Use only simple object elements */
   SIMPLE_ELEMENTS(struct PROJ_OBJECT);
 
-  UBYTE state;			/* current projectile state */
-  UBYTE airTarget;		/* whether the projectile was fired at an airborn target */
+  uint8_t state;			/* current projectile state */
+  uint8_t airTarget;		/* whether the projectile was fired at an airborn target */
 
-  UBYTE player;			/* needed because damage and radDamage vary 
+  uint8_t player;			/* needed because damage and radDamage vary 
 									from base stat per player because of upgrades*/
-  UBYTE bVisible;		// whether the selected player should see the projectile
+  uint8_t bVisible;		// whether the selected player should see the projectile
 
   WEAPON_STATS* psWStats;		/* firing weapon stats */
 

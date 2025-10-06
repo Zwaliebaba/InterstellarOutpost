@@ -211,15 +211,15 @@ static int fprintf(FILE* f,char* c,...)
 #define YYLMAX	255
 
 /* Store for any string values */
-static STRING aText[TEXT_BUFFERS][YYLMAX];
+static char aText[TEXT_BUFFERS][YYLMAX];
 static UDWORD currText = 0;
 
 // Note if we are in a comment
 static BOOL inComment = FALSE;
 
 /* Pointer to the input buffer */
-static UBYTE* pInputBuffer = nullptr;
-static UBYTE* pEndBuffer = nullptr;
+static const char* pInputBuffer = nullptr;
+static const char* pEndBuffer = nullptr;
 
 #undef scrv_getc
 #define scrv_getc() (pInputBuffer != pEndBuffer ? *(pInputBuffer++) : EOF)
@@ -809,7 +809,7 @@ void scrv__reset()
 }
 
 /* Set the current input buffer for the lexer */
-void scrvSetInputBuffer(UBYTE* pBuffer, UDWORD size)
+void scrvSetInputBuffer(const char* pBuffer, UDWORD size)
 {
   pInputBuffer = pBuffer;
   pEndBuffer = pBuffer + size;

@@ -105,10 +105,10 @@ static BOOL giftsUp[MAX_PLAYERS] = {TRUE};		//gift buttons for player are up.
 // enumerates maps in the gamedesc file.
 // returns only maps that are valid the right 'type'
 
-BOOL enumerateMultiMaps(STRING* found, UDWORD* players, BOOL first, UBYTE camToUse)
+BOOL enumerateMultiMaps(char* found, UDWORD* players, BOOL first, uint8_t camToUse)
 {
   static LEVEL_DATASET* lev;
-  UBYTE cam;
+  uint8_t cam;
 
   if (first)
     lev = psLevels;
@@ -185,7 +185,7 @@ void displayRequestOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWO
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
   UDWORD count;
-  STRING butString[255];
+  char butString[255];
   UNUSEDPARAMETER(pColours);
 
   strcpy(butString, ((W_BUTTON*)psWidget)->pTip);
@@ -220,15 +220,15 @@ void displayCamTypeBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   pie_DrawText((const char*)&(psWidget->UserData), x + 2, y + 12);
 }
 
-void addMultiRequest(const STRING* ToFindb, UDWORD mode, UBYTE mapCam)
+void addMultiRequest(const char* ToFindb, UDWORD mode, uint8_t mapCam)
 {
   W_FORMINIT sFormInit;
   W_BUTINIT sButInit;
   UDWORD players, numButtons, butPerForm, i;
   WIN32_FIND_DATAA found;
   HANDLE dir;
-  STRING ToFind[255], sTemp[64];
-  static STRING tips[40][MAX_STR_SIZE];
+  char ToFind[255], sTemp[64];
+  static char tips[40][MAX_STR_SIZE];
   UDWORD count;
 
   numButtons = 0;
@@ -456,7 +456,7 @@ void closeMultiRequester()
   widgReleaseScreen(psRScreen);		// move this to the frontend shutdown...
 }
 
-BOOL runMultiRequester(UDWORD id, UDWORD* mode, STRING* chosen, UDWORD* chosenValue)
+BOOL runMultiRequester(UDWORD id, UDWORD* mode, char* chosen, UDWORD* chosenValue)
 {
   if (id == M_REQUEST_CLOSE)							// close
   {
@@ -930,9 +930,9 @@ BOOL intRunMultiMenu(void) { return TRUE; }
 
 // ////////////////////////////////////////////////////////////////////////////
 
-BOOL intCheckAllianceValid(UBYTE player1, UBYTE player2)
+BOOL intCheckAllianceValid(uint8_t player1, uint8_t player2)
 {
-  UBYTE i, iAlliances, iHumanPlayers;
+  uint8_t i, iAlliances, iHumanPlayers;
 
   /* only interested in teamplay */
   if (bMultiPlayer && game.type != TEAMPLAY)
@@ -966,7 +966,7 @@ BOOL intCheckAllianceValid(UBYTE player1, UBYTE player2)
 // process clicks made by user.
 void intProcessMultiMenu(UDWORD id)
 {
-  UBYTE i;
+  uint8_t i;
 
   //close
   if (id == MULTIMENU_CLOSE)
@@ -975,25 +975,25 @@ void intProcessMultiMenu(UDWORD id)
   //alliance button
   if (id >= MULTIMENU_ALLIANCE_BASE && id < MULTIMENU_ALLIANCE_BASE + MAX_PLAYERS)
   {
-    i = static_cast<UBYTE>(id - MULTIMENU_ALLIANCE_BASE);
+    i = static_cast<uint8_t>(id - MULTIMENU_ALLIANCE_BASE);
 
     switch (alliances[selectedPlayer][i])
     {
       case ALLIANCE_BROKEN:
-        if (intCheckAllianceValid(static_cast<UBYTE>(selectedPlayer), i))
-          requestAlliance(static_cast<UBYTE>(selectedPlayer), i,TRUE,TRUE);			// request an alliance
+        if (intCheckAllianceValid(static_cast<uint8_t>(selectedPlayer), i))
+          requestAlliance(static_cast<uint8_t>(selectedPlayer), i,TRUE,TRUE);			// request an alliance
         break;
       case ALLIANCE_INVITATION:
-        if (intCheckAllianceValid(static_cast<UBYTE>(selectedPlayer), i))
-          formAlliance(static_cast<UBYTE>(selectedPlayer), i,TRUE,TRUE);			// form an alliance
+        if (intCheckAllianceValid(static_cast<uint8_t>(selectedPlayer), i))
+          formAlliance(static_cast<uint8_t>(selectedPlayer), i,TRUE,TRUE);			// form an alliance
         break;
       case ALLIANCE_REQUESTED:
-        breakAlliance(static_cast<UBYTE>(selectedPlayer), i,TRUE,TRUE);		// break an alliance
+        breakAlliance(static_cast<uint8_t>(selectedPlayer), i,TRUE,TRUE);		// break an alliance
         break;
 
       case ALLIANCE_FORMED:
         if (game.type != TEAMPLAY)									// cant break state in teamplay..
-          breakAlliance(static_cast<UBYTE>(selectedPlayer), i,TRUE,TRUE);		// break an alliance
+          breakAlliance(static_cast<uint8_t>(selectedPlayer), i,TRUE,TRUE);		// break an alliance
         break;
       default:
         break;
@@ -1003,7 +1003,7 @@ void intProcessMultiMenu(UDWORD id)
   //channel opens.
   if (id >= MULTIMENU_CHANNEL && id < MULTIMENU_CHANNEL + MAX_PLAYERS)
   {
-    i = static_cast<UBYTE>(id - MULTIMENU_CHANNEL);
+    i = static_cast<uint8_t>(id - MULTIMENU_CHANNEL);
     if (openchannels[i])
       openchannels[i] = FALSE;// close channel
     else

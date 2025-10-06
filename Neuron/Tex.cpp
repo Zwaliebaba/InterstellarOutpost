@@ -18,7 +18,7 @@
 #endif
 
 #ifdef PSX
-void UploadPCXClut(UBYTE *Pal,UWORD VRAMx, UWORD VRAMy);
+void UploadPCXClut(uint8_t *Pal,UWORD VRAMx, UWORD VRAMy);
 #endif
 
 //*************************************************************************
@@ -248,7 +248,7 @@ int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bCo
 #endif
 }
 
-int pie_ReloadTexPage(char* filename, UBYTE* pBuffer)
+int pie_ReloadTexPage(char* filename, uint8_t* pBuffer)
 {
 #ifndef PSX
   char fname[MAX_FILE_PATH];
@@ -428,11 +428,11 @@ BOOL FindTextureNumber(UDWORD TexNum,int* TexPage)
 
 #endif
 
-SBYTE GetTextureNumber(char* Name)
+int8_t GetTextureNumber(char* Name)
 {
   char Letter, NextLetter;
   // find first digit
-  SBYTE Num = -1;
+  int8_t Num = -1;
 
   do
   {

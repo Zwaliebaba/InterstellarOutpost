@@ -113,7 +113,7 @@ enum KEY_CODE
 #endif
 
 /* Converts the key code into an ascii string */
-extern void keyScanToString(KEY_CODE code, STRING* ascii, UDWORD maxStringSize);
+extern void keyScanToString(KEY_CODE code, char* ascii, UDWORD maxStringSize);
 
 /* Initialize the input module */
 extern void inputInitialize(void);

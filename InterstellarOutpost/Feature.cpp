@@ -11,7 +11,6 @@
 #include "MiscImd.h"
 #include "Objects.h"
 #include "Scores.h"
-#include "text.h"
 #include "Visibility.h"
 #include "AdvVis.h"
 #include "MultiPlay.h"
@@ -27,7 +26,6 @@ UDWORD numFeatureStats;
 #define NO_DRIVE_OVER_RUBBLE_TILE	67
 
 //Value is stored for easy access to this feature in destroyDroid()/destroyStruct()
-//UDWORD			droidFeature;
 UDWORD structFeature;
 UDWORD oilResFeature;
 
@@ -118,15 +116,11 @@ void featureType(FEATURE_STATS* psFeature, char* pType)
 }
 
 /* Load the feature stats */
-BOOL loadFeatureStats(SBYTE* pFeatureData, UDWORD bufferSize)
+BOOL loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
 {
-  STRING featureName[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], type[MAX_NAME_SIZE];
-  //compName[MAX_NAME_SIZE], compType[MAX_NAME_SIZE];
+  char featureName[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], type[MAX_NAME_SIZE];
 
-  //keep the start so we release it at the end
-  SBYTE* pData = pFeatureData;
-
-  numFeatureStats = numCR((UBYTE*)pFeatureData, bufferSize);
+  numFeatureStats = numCR((uint8_t*)pFeatureData, bufferSize);
 
   asFeatureStats = static_cast<FEATURE_STATS*>(MALLOC(sizeof(FEATURE_STATS)* numFeatureStats));
 
@@ -291,7 +285,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
   UDWORD width, breadth;
   MAPTILE* psTile;
   UDWORD max, min;
-  UBYTE vis;
+  uint8_t vis;
 
   //try and create the Feature
   if (!createFeature(&psFeature))
@@ -433,7 +427,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
       }
 
       if ((!psStats->tileDraw) && (FromSave == FALSE))
-        psTile->height = static_cast<UBYTE>(height / ELEVATION_SCALE);
+        psTile->height = static_cast<uint8_t>(height / ELEVATION_SCALE);
       // This sets the gourad shading to give 'as the artist drew it' levels
 
       //				psTile->illumination = ILLUMINATION_NONE;		// set the tile so that there is no illumination connecting to feature ... this value works on both psx & pc
@@ -518,7 +512,7 @@ void removeFeature(FEATURE* psDel)
     {
       //psor		mapTile(mapX+width, mapY+breadth)->psObject = NULL;
       psTile = mapTile(mapX + width, mapY + breadth);
-      //	psTile->tileInfoBits = (UBYTE)(psTile->tileInfoBits & BITS_STRUCTURE_MASK);
+      //	psTile->tileInfoBits = (uint8_t)(psTile->tileInfoBits & BITS_STRUCTURE_MASK);
       /* Don't need to worry about clearing structure bits - they should not be there! */
       SET_TILE_EMPTY(psTile);
       CLEAR_TILE_NODRAW(psTile);
@@ -678,7 +672,7 @@ void destroyFeature(FEATURE* psDel)
   removeFeature(psDel);
 }
 
-SDWORD getFeatureStatFromName(STRING* pName)
+SDWORD getFeatureStatFromName(char* pName)
 {
   FEATURE_STATS* psStat;
 

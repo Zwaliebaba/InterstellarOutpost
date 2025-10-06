@@ -212,7 +212,7 @@ GAMECODE gameLoop(void)
         updatePlayerPower(i);
 
         //this is a check cos there is a problem with the power but not sure where!!
-        powerCheck(TRUE, static_cast<UBYTE>(i));
+        powerCheck(TRUE, static_cast<uint8_t>(i));
 
         //set the flag for each player
         //setPowerGenExists(FALSE, i);
@@ -335,7 +335,7 @@ GAMECODE gameLoop(void)
             setLasSatExists(TRUE, i);
         }
         //this is a check cos there is a problem with the power but not sure where!!
-        powerCheck(FALSE, static_cast<UBYTE>(i));
+        powerCheck(FALSE, static_cast<uint8_t>(i));
       }
 
       pwrcUpdate();

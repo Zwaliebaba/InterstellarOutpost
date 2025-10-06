@@ -112,7 +112,7 @@ REARM_UPGRADE asReArmUpgrade[MAX_PLAYERS];
 //used to hold the modifiers cross refd by weapon effect and structureStrength
 STRUCTSTRENGTH_MODIFIER asStructStrengthModifier[WE_NUMEFFECTS][NUM_STRUCT_STRENGTH];
 
-UBYTE factoryNumFlag[MAX_PLAYERS][NUM_FLAG_TYPES];
+uint8_t factoryNumFlag[MAX_PLAYERS][NUM_FLAG_TYPES];
 
 //the number of different (types of) droids that can be put into a production run
 
@@ -121,7 +121,7 @@ UBYTE factoryNumFlag[MAX_PLAYERS][NUM_FLAG_TYPES];
 //the list of what to build - only for selectedPlayer
 PRODUCTION_RUN asProductionRun[NUM_FACTORY_TYPES][MAX_FACTORY][MAX_PROD_RUN];
 //stores which player the production list has been set up for
-SBYTE productionPlayer;
+int8_t productionPlayer;
 
 /* destroy building construction droid stat pointer */
 static STRUCTURE_STATS* g_psStatDestroyStruct = nullptr;
@@ -130,23 +130,23 @@ static STRUCTURE_STATS* g_psStatDestroyStruct = nullptr;
 STRUCTURE* psLastStructHit;
 
 //flag for drawing radar
-static UBYTE hqExists[MAX_PLAYERS];
+static uint8_t hqExists[MAX_PLAYERS];
 //flag for drawing all sat uplink sees
-static UBYTE satUplinkExists[MAX_PLAYERS];
+static uint8_t satUplinkExists[MAX_PLAYERS];
 //flag for when the player has one built - either completely or partially
-static UBYTE lasSatExists[MAX_PLAYERS];
+static uint8_t lasSatExists[MAX_PLAYERS];
 
 static BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType);
-static void setFlagPositionInc(void* pFunctionality, UDWORD player, UBYTE factoryType);
+static void setFlagPositionInc(void* pFunctionality, UDWORD player, uint8_t factoryType);
 static void informPowerGen(STRUCTURE* psStruct);
-static BOOL electronicReward(STRUCTURE* psStructure, UBYTE attackPlayer);
-static void factoryReward(UBYTE losingPlayer, UBYTE rewardPlayer);
-static void repairFacilityReward(UBYTE losingPlayer, UBYTE rewardPlayer);
+static BOOL electronicReward(STRUCTURE* psStructure, uint8_t attackPlayer);
+static void factoryReward(uint8_t losingPlayer, uint8_t rewardPlayer);
+static void repairFacilityReward(uint8_t losingPlayer, uint8_t rewardPlayer);
 static void findAssemblyPointPosition(UDWORD* pX, UDWORD* pY, UDWORD player);
 static void removeStructFromMap(STRUCTURE* psStruct);
 static void structUpdateRecoil(STRUCTURE* psStruct);
 static void resetResistanceLag(STRUCTURE* psBuilding);
-static void revealAll(UBYTE player);
+static void revealAll(uint8_t player);
 
 // last time the maximum units message was displayed
 static UDWORD lastMaxUnitMessage;
@@ -217,7 +217,7 @@ void structureInitVars(void)
   {
     asStructLimits[i] = nullptr;
     for (int j = 0; j < NUM_FLAG_TYPES; j++)
-      factoryNumFlag[i][j] = static_cast<UBYTE>(0);
+      factoryNumFlag[i][j] = static_cast<uint8_t>(0);
   }
   for (i = 0; i < MAX_PLAYERS; i++)
   {
@@ -228,11 +228,11 @@ void structureInitVars(void)
   //initialise the selectedPlayer's production run
   memset(&asProductionRun, 0, sizeof(PRODUCTION_RUN) * NUM_FACTORY_TYPES * MAX_FACTORY * MAX_PROD_RUN);
   //set up at beginning of game which player will have a production list
-  productionPlayer = static_cast<SBYTE>(selectedPlayer);
+  productionPlayer = static_cast<int8_t>(selectedPlayer);
 }
 
 /*Initialize the production list and set up the production player*/
-void changeProductionPlayer(UBYTE player)
+void changeProductionPlayer(uint8_t player)
 {
   //clear the production run
   memset(&asProductionRun, 0, sizeof(PRODUCTION_RUN) * NUM_FACTORY_TYPES * MAX_FACTORY * MAX_PROD_RUN);
@@ -247,14 +247,14 @@ void initFactoryNumFlag(void)
   {
     //initialise the flag
     for (UDWORD j = 0; j < NUM_FLAG_TYPES; j++)
-      factoryNumFlag[i][j] = static_cast<UBYTE>(0);
+      factoryNumFlag[i][j] = static_cast<uint8_t>(0);
   }
 }
 
 //called at start of missions
 void resetFactoryNumFlag(void)
 {
-  UBYTE mask;
+  uint8_t mask;
   FACTORY* psFactory;
 
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
@@ -267,7 +267,7 @@ void resetFactoryNumFlag(void)
         psFactory = (FACTORY*)psStruct->pFunctionality;
         if (psFactory->psAssemblyPoint)
         {
-          mask = static_cast<UBYTE>(1 << psFactory->psAssemblyPoint->factoryInc);
+          mask = static_cast<uint8_t>(1 << psFactory->psAssemblyPoint->factoryInc);
           factoryNumFlag[i][FACTORY_FLAG] |= mask;
         }
       }
@@ -276,7 +276,7 @@ void resetFactoryNumFlag(void)
         psFactory = (FACTORY*)psStruct->pFunctionality;
         if (psFactory->psAssemblyPoint)
         {
-          mask = static_cast<UBYTE>(1 << psFactory->psAssemblyPoint->factoryInc);
+          mask = static_cast<uint8_t>(1 << psFactory->psAssemblyPoint->factoryInc);
           factoryNumFlag[i][CYBORG_FLAG] |= mask;
         }
       }
@@ -285,7 +285,7 @@ void resetFactoryNumFlag(void)
         psFactory = (FACTORY*)psStruct->pFunctionality;
         if (psFactory->psAssemblyPoint)
         {
-          mask = static_cast<UBYTE>(1 << psFactory->psAssemblyPoint->factoryInc);
+          mask = static_cast<uint8_t>(1 << psFactory->psAssemblyPoint->factoryInc);
           factoryNumFlag[i][VTOL_FLAG] |= mask;
         }
       }
@@ -409,7 +409,7 @@ char* getStructName(STRUCTURE_STATS* psStruct)
 }
 
 /*returns the structure strength based on the string name passed in */
-UBYTE getStructStrength(const STRING* pStrength)
+uint8_t getStructStrength(const char* pStrength)
 {
   if (!strcmp(pStrength, "SOFT"))
     return STRENGTH_SOFT;
@@ -426,8 +426,8 @@ UBYTE getStructStrength(const STRING* pStrength)
 
 void initModulePIEs(const char* PIEName, UDWORD i, STRUCTURE_STATS* psStructure)
 {
-  STRING GfxFile[MAX_NAME_SIZE];
-  STRING charNum[2];
+  char GfxFile[MAX_NAME_SIZE];
+  char charNum[2];
   UDWORD module = 0;
 
   strcpy(GfxFile, PIEName);
@@ -503,14 +503,13 @@ void initModulePIEs(const char* PIEName, UDWORD i, STRUCTURE_STATS* psStructure)
 }
 
 /* load the Structure stats from the Access database */
-BOOL loadStructureStats(SBYTE* pStructData, UDWORD bufferSize)
+BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
 {
-  SBYTE* pData;
   UDWORD NumStructures = 0, inc, numWeaps, weapSlots;
-  STRING StructureName[MAX_NAME_SIZE], foundation[MAX_NAME_SIZE], type[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], strength[
+  char StructureName[MAX_NAME_SIZE], foundation[MAX_NAME_SIZE], type[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], strength[
            MAX_NAME_SIZE];
-  STRING GfxFile[MAX_NAME_SIZE], baseIMD[MAX_NAME_SIZE];
-  STRING ecmType[MAX_NAME_SIZE], sensorType[MAX_NAME_SIZE];
+  char GfxFile[MAX_NAME_SIZE], baseIMD[MAX_NAME_SIZE];
+  char ecmType[MAX_NAME_SIZE], sensorType[MAX_NAME_SIZE];
   STRUCTURE_STATS *psStructure, *pStartStats;
   ECM_STATS* pECMType;
   SENSOR_STATS* pSensorType;
@@ -539,10 +538,7 @@ BOOL loadStructureStats(SBYTE* pStructData, UDWORD bufferSize)
   for (module = 0; module < NUM_POWER_MODULES; module++)
     powerModuleIMDs[module] = nullptr;
 
-  //keep the start so we release it at the end
-  pData = pStructData;
-
-  NumStructures = numCR((UBYTE*)pStructData, bufferSize);
+  NumStructures = numCR((uint8_t*)pStructData, bufferSize);
 
   //#ifdef DEMO
   //	asStructureStats = (STRUCTURE_STATS *)MALLOC(sizeof(STRUCTURE_STATS)*
@@ -592,33 +588,10 @@ BOOL loadStructureStats(SBYTE* pStructData, UDWORD bufferSize)
            //&baseIMD, &psStructure->numFuncs, &psStructure->numWeaps);
            &baseIMD, &psStructure->numFuncs, &numWeaps);
 
-    //		DBPRINTF(("%s: height %d\n", StructureName, psStructure->height));
-
 #if (MAX_PLAYERS!=4 && MAX_PLAYERS!=8)
 #error Invalid number of players
 #endif
 
-    //#ifdef FILTER_WALLS
-    //		if(strcmp(type,"WALL") == 0) {
-    //			DBPRINTF(("Filtered out WALL : %s\n",StructureName));
-    //			pStructData = strchr(pStructData,'\n') + 1;
-    //			continue;
-    //		}
-    //		if(strcmp(type,"CORNER WALL") == 0) {
-    //			DBPRINTF(("Filtered out CORNER WALL : %s\n",StructureName));
-    //			pStructData = strchr(pStructData,'\n') + 1;
-    //			continue;
-    //		}
-    //#endif
-
-    //allocate storage for the name
-    /*psStructure->pName = (STRING *)MALLOC((strlen(StructureName))+1);
-		if (psStructure->pName == NULL)
-		{
-			DBERROR(("Structure Stats Name - Out of memory"));
-			return FALSE;
-		}	
-		strcpy(psStructure->pName,StructureName);*/
 #ifdef HASH_NAMES
     psStructure->NameHash = HashString(StructureName);
 #else
@@ -881,11 +854,10 @@ void setCurrentStructQuantity(BOOL displayError)
 }
 
 //Load the weapons assigned to Structure in the Access database
-BOOL loadStructureWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
+BOOL loadStructureWeapons(const char* pWeaponData, UDWORD bufferSize)
 {
-  SBYTE* pStartWeaponData;
   UDWORD NumToAlloc = 0;
-  STRING StructureName[MAX_NAME_SIZE], WeaponName[MAX_NAME_SIZE];
+  char StructureName[MAX_NAME_SIZE], WeaponName[MAX_NAME_SIZE];
   STRUCTURE_STATS* pStructure = asStructureStats;
   WEAPON_STATS* pWeapon = asWeaponStats;
   BOOL weaponFound, structureFound;
@@ -894,9 +866,7 @@ BOOL loadStructureWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
   UDWORD StructureHash; UDWORD WeaponHash;
 #endif
 
-  pStartWeaponData = pWeaponData;
-
-  NumToAlloc = numCR((UBYTE*)pWeaponData, bufferSize);
+  NumToAlloc = numCR((uint8_t*)pWeaponData, bufferSize);
 
   for (UDWORD i = 0; i < NumToAlloc; i++)
   {
@@ -973,11 +943,10 @@ BOOL loadStructureWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
 }
 
 //Load the programs assigned to Droids in the Access database
-BOOL loadStructureFunctions(SBYTE* pFunctionData, UDWORD bufferSize)
+BOOL loadStructureFunctions(const char* pFunctionData, UDWORD bufferSize)
 {
-  SBYTE* pStartFunctionData;
   UDWORD NumToAlloc = 0, i, incF;
-  STRING StructureName[MAX_NAME_SIZE], FunctionName[MAX_NAME_SIZE];
+  char StructureName[MAX_NAME_SIZE], FunctionName[MAX_NAME_SIZE];
   STRUCTURE_STATS* pStructure = asStructureStats;
   FUNCTION *pFunction, **pStartFunctions = asFunctions;
   BOOL functionFound, structureFound;
@@ -985,9 +954,7 @@ BOOL loadStructureFunctions(SBYTE* pFunctionData, UDWORD bufferSize)
   UDWORD StructureHash; UDWORD FunctionHash;
 #endif
 
-  pStartFunctionData = pFunctionData;
-
-  NumToAlloc = numCR((UBYTE*)pFunctionData, bufferSize);
+  NumToAlloc = numCR((uint8_t*)pFunctionData, bufferSize);
 
   for (i = 0; i < NumToAlloc; i++)
   {
@@ -1105,10 +1072,10 @@ BOOL loadStructureFunctions(SBYTE* pFunctionData, UDWORD bufferSize)
 }
 
 /*Load the Structure Strength Modifiers from the file exported from Access*/
-BOOL loadStructureStrengthModifiers(SBYTE* pStrengthModData, UDWORD bufferSize)
+BOOL loadStructureStrengthModifiers(const char* pStrengthModData, UDWORD bufferSize)
 {
   UDWORD i, modifier;
-  STRING weaponEffectName[MAX_NAME_SIZE], strengthName[MAX_NAME_SIZE];
+  char weaponEffectName[MAX_NAME_SIZE], strengthName[MAX_NAME_SIZE];
 
   //memset(asStructStrengthModifier, 0, (sizeof(STRUCTSTRENGTH_MODIFIER) *
   //	WE_NUMEFFECTS * NUM_STRUCT_STRENGTH));
@@ -1119,7 +1086,7 @@ BOOL loadStructureStrengthModifiers(SBYTE* pStrengthModData, UDWORD bufferSize)
       asStructStrengthModifier[i][j] = 100;
   }
 
-  UDWORD NumRecords = numCR((UBYTE*)pStrengthModData, bufferSize);
+  UDWORD NumRecords = numCR((uint8_t*)pStrengthModData, bufferSize);
 
   for (i = 0; i < NumRecords; i++)
   {
@@ -1273,7 +1240,7 @@ BOOL structureDamage(STRUCTURE* psStructure, UDWORD damage, UDWORD weaponClass, 
 }
 
 /* Set the type of droid for a factory to build */
-BOOL structSetManufacture(STRUCTURE* psStruct, DROID_TEMPLATE* psTempl, UBYTE quantity)
+BOOL structSetManufacture(STRUCTURE* psStruct, DROID_TEMPLATE* psTempl, uint8_t quantity)
 {
   //assign it to the Factory
   auto psFact = (FACTORY*)psStruct->pFunctionality;
@@ -1476,9 +1443,9 @@ void buildFlatten(STRUCTURE_STATS* pStructureType, UDWORD atx, UDWORD aty, UDWOR
   UDWORD y = aty >> TILE_SHIFT;
   //STRUCTURE           *psStruct;
 
-  for (UBYTE breadth = 0; breadth <= static_cast<UBYTE>(pStructureType->baseBreadth/* + 1*/); breadth++)
+  for (uint8_t breadth = 0; breadth <= static_cast<uint8_t>(pStructureType->baseBreadth/* + 1*/); breadth++)
   {
-    for (UBYTE width = 0; width <= static_cast<UBYTE>(pStructureType->baseWidth /*+ 1*/); width++)
+    for (uint8_t width = 0; width <= static_cast<uint8_t>(pStructureType->baseWidth /*+ 1*/); width++)
     //			while((x+width-1)<0)width++;
     //			while((y+breadth-1)<0)breadth++;
 
@@ -1690,14 +1657,14 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
     //set up the sensor stats
     if (psBuilding->pStructureType->pSensor)
     {
-      psBuilding->sensorRange = static_cast<UWORD>(sensorRange(psBuilding->pStructureType->pSensor, static_cast<UBYTE>(player)));
-      psBuilding->sensorPower = static_cast<UWORD>(sensorPower(psBuilding->pStructureType->pSensor, static_cast<UBYTE>(player)));
+      psBuilding->sensorRange = static_cast<UWORD>(sensorRange(psBuilding->pStructureType->pSensor, static_cast<uint8_t>(player)));
+      psBuilding->sensorPower = static_cast<UWORD>(sensorPower(psBuilding->pStructureType->pSensor, static_cast<uint8_t>(player)));
     }
     else
     {
       //give them the default sensor for droids if not
-      psBuilding->sensorRange = static_cast<UWORD>(sensorRange(asSensorStats + aDefaultSensor[player], static_cast<UBYTE>(player)));
-      psBuilding->sensorPower = static_cast<UWORD>(sensorPower(asSensorStats + aDefaultSensor[player], static_cast<UBYTE>(player)));
+      psBuilding->sensorRange = static_cast<UWORD>(sensorRange(asSensorStats + aDefaultSensor[player], static_cast<uint8_t>(player)));
+      psBuilding->sensorPower = static_cast<UWORD>(sensorPower(asSensorStats + aDefaultSensor[player], static_cast<uint8_t>(player)));
     }
     //set up the ecm stat
     if (psBuilding->pStructureType->pECM)
@@ -1724,11 +1691,11 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
     }
 
     //psBuilding->baseBodyPoints = psBuilding->body;
-    psBuilding->armour = static_cast<UWORD>(structureArmour(pStructureType, static_cast<UBYTE>(player)));
-    psBuilding->resistance = static_cast<UWORD>(structureResistance(pStructureType, static_cast<UBYTE>(player)));
+    psBuilding->armour = static_cast<UWORD>(structureArmour(pStructureType, static_cast<uint8_t>(player)));
+    psBuilding->resistance = static_cast<UWORD>(structureResistance(pStructureType, static_cast<uint8_t>(player)));
     psBuilding->lastResistance = ACTION_START_TIME;
 
-    memset(psBuilding->visible, 0, sizeof(UBYTE) * MAX_PLAYERS);
+    memset(psBuilding->visible, 0, sizeof(uint8_t) * MAX_PLAYERS);
 
     /* Structure is trivially visible to the builder (owner) */
     psBuilding->visible[player] = UBYTE_MAX;
@@ -2070,10 +2037,10 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       memset(psBuilding->pFunctionality, 0, sizeof(FUNCTIONALITY));
 
       auto psFactory = (FACTORY*)psBuilding->pFunctionality;
-      psFactory->capacity = static_cast<UBYTE>(((PRODUCTION_FUNCTION*)psBuilding->pStructureType->asFuncList[0])->capacity);
+      psFactory->capacity = static_cast<uint8_t>(((PRODUCTION_FUNCTION*)psBuilding->pStructureType->asFuncList[0])->capacity);
       //psFactory->propulsionType = ((PRODUCTION_FUNCTION*)psBuilding->
       //	pStructureType->asFuncList[0])->propulsionType;
-      psFactory->productionOutput = static_cast<UBYTE>(((PRODUCTION_FUNCTION*)psBuilding->pStructureType->asFuncList[0])->
+      psFactory->productionOutput = static_cast<uint8_t>(((PRODUCTION_FUNCTION*)psBuilding->pStructureType->asFuncList[0])->
         productionOutput);
       psFactory->psSubject = nullptr;
       //default the secondary order - AB 22/04/99
@@ -2660,7 +2627,7 @@ static void structPlaceDroid(STRUCTURE* psStructure, DROID_TEMPLATE* psTempl, DR
   FLAG_POSITION* psFlag;
   //	UDWORD			i;
   iVector iVecEffect;
-  UBYTE factoryType;
+  uint8_t factoryType;
   BOOL assignCommander;
   //STRUCTURE       *psReArmPad;
 
@@ -3005,7 +2972,7 @@ void aiUpdateStructure(STRUCTURE* psStructure)
   UDWORD structureMode = 0;
   DROID* psDroid;
   BASE_OBJECT* psChosenObj = nullptr;
-  UBYTE Quantity;
+  uint8_t Quantity;
   SDWORD iDt;
   FACTORY* psFactory;
   REPAIR_FACILITY* psRepairFac = nullptr;
@@ -5050,7 +5017,7 @@ BOOL removeStruct(STRUCTURE* psDel, BOOL bDestroy)
 {
   //UDWORD		i,j;
   BOOL resourceFound = FALSE;
-  UBYTE mask;
+  uint8_t mask;
   FACTORY* psFactory;
   SDWORD cluster;
   //UDWORD		mapX, mapY;
@@ -5147,7 +5114,7 @@ BOOL removeStruct(STRUCTURE* psDel, BOOL bDestroy)
 
   if (psAssemblyPoint != nullptr)
   {
-    mask = static_cast<UBYTE>(1 << psAssemblyPoint->factoryInc);
+    mask = static_cast<uint8_t>(1 << psAssemblyPoint->factoryInc);
     factoryNumFlag[psDel->player][psAssemblyPoint->factoryType] ^= mask;
 
     //need to cancel the repositioning of the DP if selectedPlayer and currently moving
@@ -5423,7 +5390,7 @@ SWORD buildFoundation(STRUCTURE_STATS* psStructStats, UDWORD x, UDWORD y)
 /* gets a structure stat from its name - relies on the name being unique (or it will 
    return the first one it finds!! */
 #ifdef HASH_NAMES
-SDWORD getStructStatFromName(const STRING* pName)
+SDWORD getStructStatFromName(const char* pName)
 {
   UDWORD inc;
   STRUCTURE_STATS* psStat;
@@ -5440,7 +5407,7 @@ SDWORD getStructStatFromName(const STRING* pName)
 }
 
 #else
-SDWORD getStructStatFromName(const STRING* pName)
+SDWORD getStructStatFromName(const char* pName)
 {
   STRUCTURE_STATS* psStat;
 
@@ -5692,10 +5659,10 @@ void setAssemblyPoint(FLAG_POSITION* psAssemblyPoint, UDWORD x, UDWORD y, UDWORD
 }
 
 /*sets the factory Inc for the Assembly Point*/
-void setFlagPositionInc(void* pFunctionality, UDWORD player, UBYTE factoryType)
+void setFlagPositionInc(void* pFunctionality, UDWORD player, uint8_t factoryType)
 {
-  UBYTE inc;
-  UBYTE mask = 1;
+  uint8_t inc;
+  uint8_t mask = 1;
   REPAIR_FACILITY* psRepair;
 #ifdef _DEBUG
 #endif
@@ -5711,7 +5678,7 @@ void setFlagPositionInc(void* pFunctionality, UDWORD player, UBYTE factoryType)
 
   if (inc >= MAX_FACTORY)
   {
-    const STRING* pType;
+    const char* pType;
     //this may happen now with electronic warfare
 #ifdef _DEBUG
     switch (factoryType)
@@ -5761,7 +5728,7 @@ void processDeliveryPoint(UDWORD player, UDWORD x, UDWORD y)
   //,*psFlag;//,*psNewFlag
   //	STRUCTURE		*psStruct;
   //	FACTORY			*psFactory = NULL;
-  //	UBYTE			factoryFlag = 0;
+  //	uint8_t			factoryFlag = 0;
 
   //	if(bInTutorial)
   //	{
@@ -5814,7 +5781,7 @@ void processDeliveryPoint(UDWORD player, UDWORD x, UDWORD y)
           psNewFlag->factoryInc = psCurrFlag->factoryInc;			// factory to bind to.
           psNewFlag->factoryType = factoryFlag;
           psNewFlag->primary	  = TRUE;							// set primary.
-          psNewFlag->factorySub = (UBYTE)(psFactory->psAssemblyPoint->factorySub + 1);// number of fact points.
+          psNewFlag->factorySub = (uint8_t)(psFactory->psAssemblyPoint->factorySub + 1);// number of fact points.
           setAssemblyPoint(psNewFlag,x,y);
           psFactory->psAssemblyPoint = psNewFlag;					//update factory to point to new point.
         }
@@ -5890,7 +5857,7 @@ STRUCTURE_STATS* structGetDemolishStat(void)
 /*sets the flag to indicate a Power Generator Exists - so do Oil Derrick anim*/
 /*void setPowerGenExists(BOOL state, UDWORD player)
 {
-  powerGenExists[player] = (UBYTE)state;
+  powerGenExists[player] = (uint8_t)state;
 }*/
 
 /*returns the status of the flag*/
@@ -5900,7 +5867,7 @@ STRUCTURE_STATS* structGetDemolishStat(void)
 }*/
 
 /*sets the flag to indicate a HQ Exists - so draw Radar*/
-void setHQExists(BOOL state, UDWORD player) { hqExists[player] = static_cast<UBYTE>(state); }
+void setHQExists(BOOL state, UDWORD player) { hqExists[player] = static_cast<uint8_t>(state); }
 
 /*returns the status of the flag*/
 BOOL getHQExists(UDWORD player)
@@ -5916,13 +5883,13 @@ BOOL getHQExists(UDWORD player)
 }
 
 /*sets the flag to indicate a SatUplink Exists - so draw everything!*/
-void setSatUplinkExists(BOOL state, UDWORD player) { satUplinkExists[player] = static_cast<UBYTE>(state); }
+void setSatUplinkExists(BOOL state, UDWORD player) { satUplinkExists[player] = static_cast<uint8_t>(state); }
 
 /*returns the status of the flag*/
 BOOL getSatUplinkExists(UDWORD player) { return satUplinkExists[player]; }
 
 /*sets the flag to indicate a Las Sat Exists - ONLY EVER WANT ONE*/
-void setLasSatExists(BOOL state, UDWORD player) { lasSatExists[player] = static_cast<UBYTE>(state); }
+void setLasSatExists(BOOL state, UDWORD player) { lasSatExists[player] = static_cast<uint8_t>(state); }
 
 /*returns the status of the flag*/
 BOOL getLasSatExists(UDWORD player) { return lasSatExists[player]; }
@@ -6343,7 +6310,7 @@ STRUCTURE_STATS* getModuleStat(STRUCTURE* psStruct)
 //print some info at the top of the screen dependant on the structure
 void printStructureInfo(STRUCTURE* psStructure)
 {
-  UBYTE numConnected, i;
+  uint8_t numConnected, i;
   POWER_GEN* psPowerGen;
 
   
@@ -6446,9 +6413,9 @@ BOOL validTemplateForFactory(DROID_TEMPLATE* psTemplate, STRUCTURE* psFactory)
 
 /*calculates the damage caused to the resistance levels of structures - returns
 TRUE when captured*/
-//BOOL electronicDamage(STRUCTURE *psStructure, UDWORD damage, UBYTE attackPlayer)
+//BOOL electronicDamage(STRUCTURE *psStructure, UDWORD damage, uint8_t attackPlayer)
 //electronic damage can be targetted at droids as well as structures now - AB 5/11/98
-BOOL electronicDamage(BASE_OBJECT* psTarget, UDWORD damage, UBYTE attackPlayer)
+BOOL electronicDamage(BASE_OBJECT* psTarget, UDWORD damage, uint8_t attackPlayer)
 {
   STRUCTURE* psStructure;
   DROID* psDroid;
@@ -6643,7 +6610,7 @@ UDWORD structureBody(STRUCTURE* psStructure)
   //, i;
 
   STRUCTURE_STATS* psStats = psStructure->pStructureType;
-  UBYTE player = psStructure->player;
+  uint8_t player = psStructure->player;
 
   switch (psStats->type)
   {
@@ -6668,7 +6635,7 @@ UDWORD structureBaseBody(STRUCTURE* psStructure)
 
   
   STRUCTURE_STATS* psStats = psStructure->pStructureType;
-  UBYTE player = psStructure->player;
+  uint8_t player = psStructure->player;
 
   switch (psStats->type)
   {
@@ -6678,7 +6645,7 @@ UDWORD structureBaseBody(STRUCTURE* psStructure)
       if (((FACTORY*)psStructure->pFunctionality)->capacity > 0)
       {
         body = 0;
-        UBYTE capacity = ((FACTORY*)psStructure->pFunctionality)->capacity;
+        uint8_t capacity = ((FACTORY*)psStructure->pFunctionality)->capacity;
         while (capacity)
         {
           body += asStructureStats[factoryModuleStat].bodyPoints;
@@ -6722,7 +6689,7 @@ UDWORD structureBaseBody(STRUCTURE* psStructure)
   }
 }
 
-UDWORD structureArmour(STRUCTURE_STATS* psStats, UBYTE player)
+UDWORD structureArmour(STRUCTURE_STATS* psStats, uint8_t player)
 {
   switch (psStats->type)
   {
@@ -6738,7 +6705,7 @@ UDWORD structureArmour(STRUCTURE_STATS* psStats, UBYTE player)
   }
 }
 
-UDWORD structureResistance(STRUCTURE_STATS* psStats, UBYTE player)
+UDWORD structureResistance(STRUCTURE_STATS* psStats, uint8_t player)
 {
   switch (psStats->type)
   {
@@ -6773,7 +6740,7 @@ UDWORD structureSensorPower(STRUCTURE_STATS* psStats)
 
 /*gives the attacking player a reward based on the type of structure that has 
 been attacked*/
-BOOL electronicReward(STRUCTURE* psStructure, UBYTE attackPlayer)
+BOOL electronicReward(STRUCTURE* psStructure, uint8_t attackPlayer)
 {
   BOOL bRewarded = FALSE;
 
@@ -6810,7 +6777,7 @@ BOOL electronicReward(STRUCTURE* psStructure, UBYTE attackPlayer)
 
 /*find the 'best' prop/body/weapon component the losing player has and 
 'give' it to the reward player*/
-void factoryReward(UBYTE losingPlayer, UBYTE rewardPlayer)
+void factoryReward(uint8_t losingPlayer, uint8_t rewardPlayer)
 {
   UDWORD inc, comp = 0;
 
@@ -6885,7 +6852,7 @@ void factoryReward(UBYTE losingPlayer, UBYTE rewardPlayer)
 
 /*find the 'best' repair component the losing player has and 
 'give' it to the reward player*/
-void repairFacilityReward(UBYTE losingPlayer, UBYTE rewardPlayer)
+void repairFacilityReward(uint8_t losingPlayer, uint8_t rewardPlayer)
 {
   UDWORD comp = 0;
 
@@ -6915,7 +6882,7 @@ void repairFacilityReward(UBYTE losingPlayer, UBYTE rewardPlayer)
 }
 
 /*makes the losing players tiles/structures/features visible to the reward player*/
-void hqReward(UBYTE losingPlayer, UBYTE rewardPlayer)
+void hqReward(uint8_t losingPlayer, uint8_t rewardPlayer)
 {
   //tiles
   for (UDWORD x = 0; x < mapWidth; x++)
@@ -7321,9 +7288,9 @@ UDWORD getProductionBuilt(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate)
 
 /*looks through a players production list to see how many command droids 
 are being built*/
-UBYTE checkProductionForCommand(UBYTE player)
+uint8_t checkProductionForCommand(uint8_t player)
 {
-  UBYTE mask = 1, quantity = 0;
+  uint8_t mask = 1, quantity = 0;
 
   //ASSERT_TEXT(player == selectedPlayer, 
   //	"checkProductionForCommand: should only be called for selectedPlayer"));
@@ -7331,20 +7298,20 @@ UBYTE checkProductionForCommand(UBYTE player)
   if (player == productionPlayer)
   {
     //assumes Cyborg or VTOL droids are not Command types!
-    UBYTE factoryType = FACTORY_FLAG;
+    uint8_t factoryType = FACTORY_FLAG;
 
-    for (UBYTE factoryInc = 0; factoryInc < MAX_FACTORY; factoryInc++)
+    for (uint8_t factoryInc = 0; factoryInc < MAX_FACTORY; factoryInc++)
     {
       //check to see if there is a factory
       if ((factoryNumFlag[player][factoryType] & mask) == mask)
       {
-        for (UBYTE inc = 0; inc < MAX_PROD_RUN; inc++)
+        for (uint8_t inc = 0; inc < MAX_PROD_RUN; inc++)
         {
           if (asProductionRun[factoryType][factoryInc][inc].psTemplate)
           {
             if (asProductionRun[factoryType][factoryInc][inc].psTemplate->droidType == DROID_COMMAND)
             {
-              quantity = static_cast<UBYTE>(quantity + (asProductionRun[factoryType][factoryInc][inc].quantity - asProductionRun[
+              quantity = static_cast<uint8_t>(quantity + (asProductionRun[factoryType][factoryInc][inc].quantity - asProductionRun[
                 factoryType][factoryInc][inc].built));
             }
           }
@@ -7358,9 +7325,9 @@ UBYTE checkProductionForCommand(UBYTE player)
 
 // Count number of factories assignable to a command droid.
 //
-UWORD countAssignableFactories(UBYTE player, UWORD factoryType)
+UWORD countAssignableFactories(uint8_t player, UWORD factoryType)
 {
-  UBYTE mask = 1, quantity = 0;
+  uint8_t mask = 1, quantity = 0;
 
   ASSERT_TEXT(player == selectedPlayer, "countAssignableFactories: should only be called for selectedPlayer");
 
@@ -7388,7 +7355,7 @@ BOOL checkFactoryExists(UDWORD player, UDWORD factoryType, UDWORD inc)
 void checkDeliveryPoints(UDWORD version)
 {
   //find any factories
-  for (UBYTE inc = 0; inc < MAX_PLAYERS; inc++)
+  for (uint8_t inc = 0; inc < MAX_PLAYERS; inc++)
   {
     //don't bother checking selectedPlayer's - causes problems when try and use
     //validLocation since it finds that the DP is on itself! And validLocation
@@ -7482,7 +7449,7 @@ void factoryLoopAdjust(STRUCTURE* psStruct, BOOL add)
 that are active are initialised for when to start*/
 void checkResExtractorsActive(void)
 {
-  for (UBYTE inc = 0; inc < MAX_PLAYERS; inc++)
+  for (uint8_t inc = 0; inc < MAX_PLAYERS; inc++)
   {
     for (STRUCTURE* psStruct = apsStructLists[inc]; psStruct != nullptr; psStruct = psStruct->psNext)
     {
@@ -7700,12 +7667,12 @@ BOOL structIsDamaged(STRUCTURE* psStruct)
 
 // give a structure from one player to another - used in Electronic Warfare
 //returns pointer to the new structure
-STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, UBYTE attackPlayer, BOOL bFromScript)
+STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, uint8_t attackPlayer, BOOL bFromScript)
 {
   STRUCTURE* psNewStruct;
   STRUCTURE_STATS *psType, *psModule;
   UDWORD x, y;
-  UBYTE capacity = 0, originalPlayer;
+  uint8_t capacity = 0, originalPlayer;
   SWORD buildPoints = 0;
   BOOL bPowerOn;
   UWORD direction;
@@ -7823,10 +7790,10 @@ STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, UBYTE attackPlayer, BOOL 
     switch (psType->type)
     {
       case REF_POWER_GEN:
-        capacity = static_cast<UBYTE>(((POWER_GEN*)psStructure->pFunctionality)->capacity);
+        capacity = static_cast<uint8_t>(((POWER_GEN*)psStructure->pFunctionality)->capacity);
         break;
       case REF_RESEARCH:
-        capacity = static_cast<UBYTE>(((RESEARCH_FACILITY*)psStructure->pFunctionality)->capacity);
+        capacity = static_cast<uint8_t>(((RESEARCH_FACILITY*)psStructure->pFunctionality)->capacity);
         break;
       case REF_FACTORY:
       case REF_VTOL_FACTORY:
@@ -7969,15 +7936,15 @@ UDWORD structPowerToBuild(STRUCTURE* psStruct)
   STRUCTURE_STATS* psStat = getModuleStat(psStruct);
   if (psStat)
   {
-    UBYTE capacity = 0;
+    uint8_t capacity = 0;
     //are we building the module or the base structure?
     switch (psStruct->pStructureType->type)
     {
       case REF_POWER_GEN:
-        capacity = static_cast<UBYTE>(((POWER_GEN*)psStruct->pFunctionality)->capacity);
+        capacity = static_cast<uint8_t>(((POWER_GEN*)psStruct->pFunctionality)->capacity);
         break;
       case REF_RESEARCH:
-        capacity = static_cast<UBYTE>(((RESEARCH_FACILITY*)psStruct->pFunctionality)->capacity);
+        capacity = static_cast<uint8_t>(((RESEARCH_FACILITY*)psStruct->pFunctionality)->capacity);
         break;
       case REF_FACTORY:
       case REF_VTOL_FACTORY:
@@ -8039,7 +8006,7 @@ void resetResistanceLag(STRUCTURE* psBuilding)
 }
 
 /*reveals all the terrain in the map*/
-void revealAll(UBYTE player)
+void revealAll(uint8_t player)
 {
   //reveal all tiles
   for (UWORD i = 0; i < mapWidth; i++)

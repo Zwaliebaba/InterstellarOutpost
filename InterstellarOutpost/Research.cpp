@@ -28,7 +28,7 @@ UDWORD numResearch;
 RESEARCH* psCBLastResearch;
 
 //research is now loaded per campaign - this hopefully is the max there will be in any one campaign!
-//changing above a UBYTE size will require changes throughout research - put the designers off if you can!
+//changing above a uint8_t size will require changes throughout research - put the designers off if you can!
 //PC and PSX are different because of the multiplayer research trees
 #ifdef _WIN32
 //#define MAX_RESEARCH        (216 + 20)
@@ -72,7 +72,7 @@ RESEARCH* psCBLastResearch;
 //need corresponding arrays for the above 
 //needs to be a UWORD* for the Patches
 UWORD* pResearchPR;
-//UBYTE               *pResearchPR;
+//uint8_t               *pResearchPR;
 UWORD* pResearchStructPR;
 FUNCTION** pResearchFunc;
 UWORD* pResearchStructRed;
@@ -84,16 +84,16 @@ COMP_BASE_STATS** pResearchArteRep;
 #ifdef _WIN32
 UWORD numResearchPR;
 #else
-UBYTE               numResearchPR;
+uint8_t               numResearchPR;
 #endif
 
 UWORD numResearchStructPR;
-UBYTE numResearchFunc;
+uint8_t numResearchFunc;
 UWORD numResearchStructRed;
-UBYTE numResearchArteRed;
+uint8_t numResearchArteRed;
 UWORD numResearchStructRes;
-UBYTE numResearchArteRes;
-UBYTE numResearchArteRep;
+uint8_t numResearchArteRes;
+uint8_t numResearchArteRep;
 
 //List of pointers to arrays of PLAYER_RESEARCH[numResearch] for each player
 PLAYER_RESEARCH* asPlayerResList[MAX_PLAYERS];
@@ -104,16 +104,16 @@ UDWORD aDefaultECM[MAX_PLAYERS];
 UDWORD aDefaultRepair[MAX_PLAYERS];
 
 #ifdef HASH_NAMES
-static UWORD setIconIDFromHashedName(STRING *pIconName, UDWORD NameHash);
+static UWORD setIconIDFromHashedName(char *pIconName, UDWORD NameHash);
 #else
 //set the iconID based on the name read in in the stats
-static UWORD setIconID(STRING* pIconName, STRING* pName);
+static UWORD setIconID(char* pIconName, char* pName);
 #endif
 
-static COMP_BASE_STATS* getComponentDetails(const STRING* pName, STRING* pCompName);
-static void replaceComponent(COMP_BASE_STATS* pNewComponent, COMP_BASE_STATS* pOldComponent, UBYTE player);
+static COMP_BASE_STATS* getComponentDetails(const char* pName, char* pCompName);
+static void replaceComponent(COMP_BASE_STATS* pNewComponent, COMP_BASE_STATS* pOldComponent, uint8_t player);
 static BOOL checkResearchName(RESEARCH* psRes, UDWORD numStats);
-//static void enableSelfRepair(UBYTE player);
+//static void enableSelfRepair(uint8_t player);
 
 char* getResearchName(RESEARCH* pResearch)
 {
@@ -125,9 +125,9 @@ char* getResearchName(RESEARCH* pResearch)
 }
 
 //flag that indicates whether the player can self repair
-static UBYTE bSelfRepair[MAX_PLAYERS];
+static uint8_t bSelfRepair[MAX_PLAYERS];
 static void replaceDroidComponent(DROID* pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc);
-static void replaceStructureComponent(STRUCTURE* pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc, UBYTE player);
+static void replaceStructureComponent(STRUCTURE* pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc, uint8_t player);
 static void switchComponent(DROID* psDroid, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc);
 static void replaceTransDroidComponents(DROID* psTransporter, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc);
 
@@ -163,7 +163,7 @@ BOOL researchInitVars(void)
   //and deal with all the other arrays for research
   //needs to be UWORD sized for the Patches
   pResearchPR = static_cast<UWORD*>(MALLOC(sizeof(UWORD) * MAX_RESEARCH_PR));
-  //pResearchPR = (UBYTE *) MALLOC(sizeof(UBYTE) * MAX_RESEARCH_PR);
+  //pResearchPR = (uint8_t *) MALLOC(sizeof(uint8_t) * MAX_RESEARCH_PR);
   if (pResearchPR == nullptr)
   {
     DBERROR(("Research Stats - Out of memory"));
@@ -171,7 +171,7 @@ BOOL researchInitVars(void)
   }
   //needs to be UWORD sized for the Patches
   memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(UWORD)));
-  //memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(UBYTE)));
+  //memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(uint8_t)));
 
   pResearchStructPR = static_cast<UWORD*>(MALLOC(sizeof(UWORD) * MAX_RESEARCH_STRUCT_PR));
   if (pResearchStructPR == nullptr)
@@ -237,28 +237,18 @@ BOOL researchInitVars(void)
 }
 
 /*Load the research stats from the file exported from Access*/
-BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
+BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
 {
-  SBYTE* pStartResearchData;
   RESEARCH* pResearch;
   COMP_BASE_STATS* psComp;
   SDWORD structID;
   UDWORD researchCount = 0, i, keyTopic, techCode, resPoints;
-  STRING ResearchName[MAX_NAME_SIZE];
-  STRING msgName[MAX_STR_SIZE], iconID[MAX_NAME_SIZE];
-  STRING imdName[MAX_NAME_SIZE], imdName2[MAX_NAME_SIZE];
-  STRING structName[MAX_NAME_SIZE], compName[MAX_NAME_SIZE], compType[MAX_STR_SIZE];
+  char ResearchName[MAX_NAME_SIZE];
+  char msgName[MAX_STR_SIZE], iconID[MAX_NAME_SIZE];
+  char imdName[MAX_NAME_SIZE], imdName2[MAX_NAME_SIZE];
+  char structName[MAX_NAME_SIZE], compName[MAX_NAME_SIZE], compType[MAX_STR_SIZE];
 
-  //reserve the start of the data
-  pStartResearchData = pResearchData;
-
-  researchCount = numCR((UBYTE*)pResearchData, bufferSize);
-  /*asResearch = (RESEARCH *)MALLOC(sizeof(RESEARCH)*researchCount);
-  if (asResearch == NULL)
-  {
-    DBERROR(("Research Stats - Out of memory"));
-    return FALSE;
-  }*/
+  researchCount = numCR((uint8_t*)pResearchData, bufferSize);
 
   numResearch = researchCount;
   //ASSERT_TEXT((numResearch) < REF_RANGE, "Too many ResearchStats!!"));
@@ -384,14 +374,14 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
              &resPoints, &keyTopic, &numPRRequired, &numFunctions, &numStructures, &numRedStructs, &numStructResults, &numRedArtefacts,
              &numArteResults);
 
-      pResearch->numPRRequired = static_cast<UBYTE>(numPRRequired);
-      pResearch->numFunctions = static_cast<UBYTE>(numFunctions);
-      pResearch->numStructures = static_cast<UBYTE>(numStructures);
-      pResearch->numRedStructs = static_cast<UBYTE>(numRedStructs);
+      pResearch->numPRRequired = static_cast<uint8_t>(numPRRequired);
+      pResearch->numFunctions = static_cast<uint8_t>(numFunctions);
+      pResearch->numStructures = static_cast<uint8_t>(numStructures);
+      pResearch->numRedStructs = static_cast<uint8_t>(numRedStructs);
 
-      pResearch->numStructResults = static_cast<UBYTE>(numStructResults);
-      pResearch->numRedArtefacts = static_cast<UBYTE>(numRedArtefacts);
-      pResearch->numArteResults = static_cast<UBYTE>(numArteResults);
+      pResearch->numStructResults = static_cast<uint8_t>(numStructResults);
+      pResearch->numRedArtefacts = static_cast<uint8_t>(numRedArtefacts);
+      pResearch->numArteResults = static_cast<uint8_t>(numArteResults);
     }
 
     //set keytopic flag
@@ -497,7 +487,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
       pResearch->pRedArtefacts = pResearchArteRed + numResearchArteRed;
       //pResearchArteRed += pResearch->numRedArtefacts;
       //keep track on how many are being allocated
-      numResearchArteRed = static_cast<UBYTE>(numResearchArteRed + pResearch->numRedArtefacts);
+      numResearchArteRed = static_cast<uint8_t>(numResearchArteRed + pResearch->numRedArtefacts);
     }
     //results
     if (pResearch->numArteResults > 0)
@@ -510,7 +500,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pArtefactResults = pResearchArteRes + numResearchArteRes;
       //keep track on how many are being allocated
-      numResearchArteRes = static_cast<UBYTE>(numResearchArteRes + pResearch->numArteResults);
+      numResearchArteRes = static_cast<uint8_t>(numResearchArteRes + pResearch->numArteResults);
     }
 
     //replacements
@@ -524,7 +514,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pReplacedArtefacts = pResearchArteRep + numResearchArteRep;
       //keep track on how many are being allocated
-      numResearchArteRep = static_cast<UBYTE>(numResearchArteRep + pResearch->numArteResults);
+      numResearchArteRep = static_cast<uint8_t>(numResearchArteRep + pResearch->numArteResults);
     }
 
     //allocate storage for the functions
@@ -539,7 +529,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
       pResearch->pFunctionList = pResearchFunc + numResearchFunc;
       //pResearchFunc += pResearch->numFunctions;
       //keep track on how many are being allocated
-      numResearchFunc = static_cast<UBYTE>(numResearchFunc + pResearch->numFunctions);
+      numResearchFunc = static_cast<uint8_t>(numResearchFunc + pResearch->numFunctions);
     }
 
     //allocate storage for the pre-requisities
@@ -557,7 +547,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
 #ifdef _WIN32
       numResearchPR = static_cast<UWORD>(numResearchPR + pResearch->numPRRequired);
 #else
-            numResearchPR = (UBYTE)(numResearchPR + pResearch->numPRRequired);
+            numResearchPR = (uint8_t)(numResearchPR + pResearch->numPRRequired);
 #endif
     }
 
@@ -573,7 +563,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pStructList = pResearchStructPR + numResearchStructPR;
       //keep track on how many are being allocated
-      numResearchStructPR = static_cast<UBYTE>(numResearchStructPR + pResearch->numStructures);
+      numResearchStructPR = static_cast<uint8_t>(numResearchStructPR + pResearch->numStructures);
     }
 
     //redundancies
@@ -588,7 +578,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
       pResearch->pRedStructs = pResearchStructRed + numResearchStructRed;
       //pResearchStructRed += pResearch->numRedStructs;
       //keep track on how many are being allocated
-      numResearchStructRed = static_cast<UBYTE>(numResearchStructRed + pResearch->numRedStructs);
+      numResearchStructRed = static_cast<uint8_t>(numResearchStructRed + pResearch->numRedStructs);
     }
     //results
     if (pResearch->numStructResults > 0)
@@ -609,7 +599,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
       pResearch->pStructureResults = pResearchStructRes + numResearchStructRes;
       //pResearchStructRes += pResearch->numStructResults;
       //keep track on how many are being allocated
-      numResearchStructRes = static_cast<UBYTE>(numResearchStructRes + pResearch->numStructResults);
+      numResearchStructRes = static_cast<uint8_t>(numResearchStructRes + pResearch->numStructResults);
     }
 
     //set the researchPoints
@@ -651,12 +641,11 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
 }
 
 //Load the pre-requisites for a research list
-BOOL loadResearchPR(SBYTE* pPRData, UDWORD bufferSize)
+BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize)
 {
-  SBYTE* pStartPRData;
   UDWORD NumToAlloc = 0, i;
-  STRING ResearchName[MAX_NAME_SIZE], PRName[MAX_NAME_SIZE];
-  //UBYTE				incR, incPR;
+  char ResearchName[MAX_NAME_SIZE], PRName[MAX_NAME_SIZE];
+  //uint8_t				incR, incPR;
   UWORD incR, incPR;
   RESEARCH* pResearch = asResearch,* pPRResearch = asResearch;
   BOOL recFound;
@@ -666,9 +655,7 @@ BOOL loadResearchPR(SBYTE* pPRData, UDWORD bufferSize)
 	UDWORD				HashedPRName;
 #endif
 
-  pStartPRData = pPRData;
-
-  NumToAlloc = numCR((UBYTE*)pPRData, bufferSize);
+  NumToAlloc = numCR((uint8_t*)pPRData, bufferSize);
 
   //check not going to go over max
   ASSERT_TEXT(NumToAlloc <= MAX_RESEARCH_PR, "loadResearchPR: too many!");
@@ -751,25 +738,22 @@ BOOL loadResearchPR(SBYTE* pPRData, UDWORD bufferSize)
 }
 
 //Load the artefacts for a research list
-BOOL loadResearchArtefacts(SBYTE* pArteData, UDWORD bufferSize, UDWORD listNumber)
+BOOL loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD listNumber)
 {
-  SBYTE* pStartArteData;
   UDWORD NumToAlloc = 0, i;
-  STRING ResearchName[MAX_NAME_SIZE], ArteName[MAX_NAME_SIZE], TypeName[MAX_NAME_SIZE];
+  char ResearchName[MAX_NAME_SIZE], ArteName[MAX_NAME_SIZE], TypeName[MAX_NAME_SIZE];
   UDWORD incR;
   RESEARCH* pResearch = asResearch;
   COMP_BASE_STATS* pArtefact;
   UDWORD newType;
-  UBYTE maxArtefacts;
+  uint8_t maxArtefacts;
 
   //initialise the storage flags
   for (incR = 0; incR < numResearch; incR++)
     pResearch[incR].storeCount = 0;
   pResearch = asResearch;
 
-  pStartArteData = pArteData;
-
-  NumToAlloc = numCR((UBYTE*)pArteData, bufferSize);
+  NumToAlloc = numCR((uint8_t*)pArteData, bufferSize);
 
   //check not going to go over max
   switch (listNumber)
@@ -882,12 +866,10 @@ BOOL loadResearchArtefacts(SBYTE* pArteData, UDWORD bufferSize, UDWORD listNumbe
 }
 
 //Load the Structures for a research list
-BOOL loadResearchStructures(SBYTE* pStructData, UDWORD bufferSize, UDWORD listNumber)
+BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD listNumber)
 {
-  SBYTE* pStartStructData;
   UDWORD NumToAlloc = 0, i;
-  STRING ResearchName[MAX_NAME_SIZE], StructureName[MAX_NAME_SIZE];
-  //UBYTE				incR;
+  char ResearchName[MAX_NAME_SIZE], StructureName[MAX_NAME_SIZE];
   UWORD incR;
   UWORD incS;
   RESEARCH* pResearch = asResearch;
@@ -905,9 +887,7 @@ BOOL loadResearchStructures(SBYTE* pStructData, UDWORD bufferSize, UDWORD listNu
     pResearch[incR].storeCount = 0;
   pResearch = asResearch;
 
-  pStartStructData = pStructData;
-
-  NumToAlloc = numCR((UBYTE*)pStructData, bufferSize);
+  NumToAlloc = numCR((uint8_t*)pStructData, bufferSize);
   switch (listNumber)
   {
     case REQ_LIST:
@@ -1031,11 +1011,10 @@ BOOL loadResearchStructures(SBYTE* pStructData, UDWORD bufferSize, UDWORD listNu
 }
 
 //Load the pre-requisites for a research list
-BOOL loadResearchFunctions(SBYTE* pFunctionData, UDWORD bufferSize)
+BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
 {
-  SBYTE* pStartFunctionData;
   UDWORD NumToAlloc = 0, i;
-  STRING ResearchName[MAX_NAME_SIZE], FunctionName[MAX_NAME_SIZE];
+  char ResearchName[MAX_NAME_SIZE], FunctionName[MAX_NAME_SIZE];
   UDWORD incR, incF;
   RESEARCH* pResearch = asResearch;
   FUNCTION** pFunction = asFunctions;
@@ -1050,9 +1029,7 @@ BOOL loadResearchFunctions(SBYTE* pFunctionData, UDWORD bufferSize)
     pResearch[incR].storeCount = 0;
   pResearch = asResearch;
 
-  pStartFunctionData = pFunctionData;
-
-  NumToAlloc = numCR((UBYTE*)pFunctionData, bufferSize);
+  NumToAlloc = numCR((uint8_t*)pFunctionData, bufferSize);
   //check not going to go over max
   ASSERT_TEXT(NumToAlloc <= MAX_RESEARCH_FUNC, "loadResearchFunctions: too many");
   numResearchFunc = 0;
@@ -1150,13 +1127,13 @@ There can only be 'limit' number of entries
 'topic' is the currently researched topic
 */
 //needs to be UWORD sized for Patches
-//UBYTE fillResearchList(UBYTE *plist, UDWORD playerID, UWORD topic, UWORD limit)
+//uint8_t fillResearchList(uint8_t *plist, UDWORD playerID, UWORD topic, UWORD limit)
 
 // NOTE by AJL may 99 - skirmish now has it's own version of this, skTopicAvail.
 
 UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit)
 {
-  //UBYTE				inc, count=0;
+  //uint8_t				inc, count=0;
   UWORD inc, count = 0;
   UDWORD incPR, incS;
   PLAYER_RESEARCH* pPlayerRes = asPlayerResList[playerID];
@@ -1165,7 +1142,7 @@ UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit)
   //needs to be UWORD sized for Patches
   ASSERT_TEXT(numResearch < UWORD_MAX, "fillResearchList: only using a UWORD for storage - need more!");
   //ASSERT_TEXT(numResearch < UBYTE_MAX, 
-  //	"fillResearchList: only using a UBYTE for storage - need more!"));
+  //	"fillResearchList: only using a uint8_t for storage - need more!"));
   for (inc = 0; inc < numResearch; inc++)
   {
     //if the inc matches the 'topic' - automatically add to the list
@@ -1234,7 +1211,7 @@ UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit)
 }
 
 /* process the results of a completed research topic */
-void researchResult(UDWORD researchIndex, UBYTE player, BOOL bDisplay)
+void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
 {
   RESEARCH* pResearch = asResearch + researchIndex;
   UDWORD type, inc;//, upgrade;
@@ -1673,7 +1650,7 @@ void researchResult(UDWORD researchIndex, UBYTE player, BOOL bDisplay)
     /*This function is called when the research files are reloaded*/
     BOOL ResearchShutDown(void)
     {
-      UBYTE i;
+      uint8_t i;
 
       //don't allocate the memory now - done in initResearch, so just initialise it
       memset(asResearch, 0, (MAX_RESEARCH * sizeof(RESEARCH)));
@@ -1698,7 +1675,7 @@ void researchResult(UDWORD researchIndex, UBYTE player, BOOL bDisplay)
     /*This function is called when a game finishes*/
     BOOL ResearchRelease(void)
     {
-      UBYTE i;
+      uint8_t i;
 
       //free all the pre-defined arrays for research
       FREE(asResearch);
@@ -1838,7 +1815,7 @@ void researchResult(UDWORD researchIndex, UBYTE player, BOOL bDisplay)
 
 #ifdef HASH_NAMES
 
-static UWORD setIconIDFromHashedName(STRING *pIconName, UDWORD NameHash)
+static UWORD setIconIDFromHashedName(char *pIconName, UDWORD NameHash)
 {
 	IMAGEDEF *Image;
 	UWORD i;
@@ -1865,7 +1842,7 @@ static UWORD setIconIDFromHashedName(STRING *pIconName, UDWORD NameHash)
 #else
 
     //set the iconID based on the name read in in the stats
-    static UWORD setIconID(STRING* pIconName, STRING* pName)
+    static UWORD setIconID(char* pIconName, char* pName)
     {
       //compare the names with those created in 'Framer'
       if (!strcmp(pIconName, "IMAGE_ROCKET"))
@@ -2073,7 +2050,7 @@ static UWORD setIconIDFromHashedName(STRING *pIconName, UDWORD NameHash)
     }
 
     /* returns a pointer to a component based on the name - used to load in the research */
-    COMP_BASE_STATS* getComponentDetails(const STRING* pName, STRING* pCompName)
+    COMP_BASE_STATS* getComponentDetails(const char* pName, char* pCompName)
     {
       UDWORD stat, size, quantity, address, inc;
       COMP_BASE_STATS* pArtefact;
@@ -2178,7 +2155,7 @@ static UWORD setIconIDFromHashedName(STRING *pIconName, UDWORD NameHash)
         }
 
         //return a pointer to a research topic based on the name
-        RESEARCH* getResearch(const STRING* pName, BOOL resName)
+        RESEARCH* getResearch(const char* pName, BOOL resName)
         {
           UDWORD inc;
 
@@ -2206,7 +2183,7 @@ static UWORD setIconIDFromHashedName(STRING *pIconName, UDWORD NameHash)
 
         /* looks through the players lists of structures and droids to see if any are using
          the old component - if any then replaces them with the new component */
-        void replaceComponent(COMP_BASE_STATS* pNewComponent, COMP_BASE_STATS* pOldComponent, UBYTE player)
+        void replaceComponent(COMP_BASE_STATS* pNewComponent, COMP_BASE_STATS* pOldComponent, uint8_t player)
         {
           //DROID			*psDroid;
           DROID_TEMPLATE* psTemplates;
@@ -2241,7 +2218,7 @@ static UWORD setIconIDFromHashedName(STRING *pIconName, UDWORD NameHash)
               case COMP_CONSTRUCT:
                 if (psDroid->asBits[oldType].nStat == oldCompInc)
                 {
-                  psDroid->asBits[oldType].nStat = (UBYTE)newCompInc;
+                  psDroid->asBits[oldType].nStat = (uint8_t)newCompInc;
                 }
                 break;
               //case COMP_PROGRAM:
@@ -2433,7 +2410,7 @@ static BOOL checkResearchName(RESEARCH *psResearch, UDWORD numStats)
 
         /*find the last research topic of importance that the losing player did and 
         'give' the results to the reward player*/
-        void researchReward(UBYTE losingPlayer, UBYTE rewardPlayer)
+        void researchReward(uint8_t losingPlayer, uint8_t rewardPlayer)
         {
           UDWORD topicIndex, researchPoints, rewardID;
           STRUCTURE* psStruct;
@@ -2584,10 +2561,10 @@ static BOOL checkResearchName(RESEARCH *psResearch, UDWORD numStats)
         }
 
         /*flag self repair so droids can start when idle*/
-        void enableSelfRepair(UBYTE player) { bSelfRepair[player] = TRUE; }
+        void enableSelfRepair(uint8_t player) { bSelfRepair[player] = TRUE; }
 
         /*check to see if any research has been completed that enables self repair*/
-        BOOL selfRepairEnabled(UBYTE player)
+        BOOL selfRepairEnabled(uint8_t player)
         {
           if (bSelfRepair[player])
             return TRUE;
@@ -2629,7 +2606,7 @@ static BOOL checkResearchName(RESEARCH *psResearch, UDWORD numStats)
               switchComponent(psCurr, oldType, oldCompInc, newCompInc);
         }
 
-        void replaceStructureComponent(STRUCTURE* pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc, UBYTE player)
+        void replaceStructureComponent(STRUCTURE* pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc, uint8_t player)
         {
           STRUCTURE* psStructure;
 
@@ -2685,7 +2662,7 @@ static BOOL checkResearchName(RESEARCH *psResearch, UDWORD numStats)
                       case COMP_SENSOR:
                       case COMP_CONSTRUCT:
                         if (psDroid->asBits[oldType].nStat == oldCompInc)
-                          psDroid->asBits[oldType].nStat = static_cast<UBYTE>(newCompInc);
+                          psDroid->asBits[oldType].nStat = static_cast<uint8_t>(newCompInc);
                         break;
                       /*case COMP_PROGRAM:
                         for (inc=0; inc < psDroid->numProgs; inc++)

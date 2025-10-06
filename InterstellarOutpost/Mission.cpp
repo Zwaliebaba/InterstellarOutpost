@@ -138,19 +138,19 @@ static BOOL g_bMissionResult;
 POINT asVTOLReturnPos[MAX_PLAYERS];
 
 #ifdef _WIN32
-static UBYTE missionCountDown;
+static uint8_t missionCountDown;
 //flag to indicate whether the coded mission countdown is played
-static UBYTE bPlayCountDown;
+static uint8_t bPlayCountDown;
 #endif
 
 //FUNCTIONS**************
 static void addLandingLights(UDWORD x, UDWORD y);
-static BOOL startMissionOffClear(STRING* pGame);
-static BOOL startMissionOffKeep(STRING* pGame);
-static BOOL startMissionCampaignStart(STRING* pGame);
-static BOOL startMissionCampaignChange(STRING* pGame);
-static BOOL startMissionCampaignExpand(STRING* pGame);
-static BOOL startMissionCampaignExpandLimbo(STRING* pGame);
+static BOOL startMissionOffClear(char* pGame);
+static BOOL startMissionOffKeep(char* pGame);
+static BOOL startMissionCampaignStart(char* pGame);
+static BOOL startMissionCampaignChange(char* pGame);
+static BOOL startMissionCampaignExpand(char* pGame);
+static BOOL startMissionCampaignExpandLimbo(char* pGame);
 static BOOL startMissionBetween(void);
 static void endMissionCamChange(void);
 static void endMissionOffClear(void);
@@ -175,7 +175,7 @@ static void saveMissionPower(void);
 static UDWORD getHomeLandingX(void);
 static UDWORD getHomeLandingY(void);
 void swapMissionPointers(void);
-static void fillTimeDisplay(STRING* psText, UDWORD time, BOOL bHours);
+static void fillTimeDisplay(char* psText, UDWORD time, BOOL bHours);
 static void processPreviousCampDroids(void);
 static BOOL intAddTransporterTimer(void);
 static void clearCampaignUnits(void);
@@ -409,8 +409,7 @@ void setMissionCountDown(void)
 }
 #endif
 
-//BOOL startMission(MISSION_TYPE missionType, STRING *pGame)
-BOOL startMission(LEVEL_TYPE missionType, STRING* pGame)
+BOOL startMission(LEVEL_TYPE missionType, char* pGame)
 {
   BOOL loaded = TRUE;
 
@@ -1321,7 +1320,7 @@ void saveCampaignData(void)
   }
 
   //clear all other droids
-  for (UBYTE inc = 0; inc < MAX_PLAYERS; inc++)
+  for (uint8_t inc = 0; inc < MAX_PLAYERS; inc++)
   {
     psDroid = apsDroidLists[inc];
 
@@ -1342,7 +1341,7 @@ void saveCampaignData(void)
 }
 
 //start an off world mission - clearing the object lists
-BOOL startMissionOffClear(STRING* pGame)
+BOOL startMissionOffClear(char* pGame)
 {
   saveMissionData();
 
@@ -1366,7 +1365,7 @@ BOOL startMissionOffClear(STRING* pGame)
 }
 
 //start an off world mission - keeping the object lists
-BOOL startMissionOffKeep(STRING* pGame)
+BOOL startMissionOffKeep(char* pGame)
 {
   saveMissionData();
 
@@ -1389,7 +1388,7 @@ BOOL startMissionOffKeep(STRING* pGame)
   return TRUE;
 }
 
-BOOL startMissionCampaignStart(STRING* pGame)
+BOOL startMissionCampaignStart(char* pGame)
 {
   //clear out all intelligence screen messages
   freeMessages();
@@ -1409,7 +1408,7 @@ BOOL startMissionCampaignStart(STRING* pGame)
   return TRUE;
 }
 
-BOOL startMissionCampaignChange(STRING* pGame)
+BOOL startMissionCampaignChange(char* pGame)
 {
   //clear out all intelligence screen messages
   freeMessages();
@@ -1418,7 +1417,7 @@ BOOL startMissionCampaignChange(STRING* pGame)
   clearCampaignUnits();
 
   //clear out the production run between campaigns
-  changeProductionPlayer(static_cast<UBYTE>(selectedPlayer));
+  changeProductionPlayer(static_cast<uint8_t>(selectedPlayer));
 
   saveCampaignData();
 
@@ -1432,7 +1431,7 @@ BOOL startMissionCampaignChange(STRING* pGame)
   return TRUE;
 }
 
-BOOL startMissionCampaignExpand(STRING* pGame)
+BOOL startMissionCampaignExpand(char* pGame)
 {
   //load in the new game details
   if (!loadGame(pGame, KEEPOBJECTS, !FREEMEM, FALSE))
@@ -1445,7 +1444,7 @@ BOOL startMissionCampaignExpand(STRING* pGame)
   return TRUE;
 }
 
-BOOL startMissionCampaignExpandLimbo(STRING* pGame)
+BOOL startMissionCampaignExpandLimbo(char* pGame)
 {
   saveMissionLimboData();
 
@@ -1604,19 +1603,19 @@ void swapMissionPointers(void)
   mission.psGateways = static_cast<_gateway*>(pVoid);
   void** ppVoid = (void**)apRLEZones;
   apRLEZones = mission.apRLEZones;
-  mission.apRLEZones = (UBYTE**)ppVoid;
+  mission.apRLEZones = (uint8_t**)ppVoid;
   udwTemp = static_cast<UDWORD>(gwNumZones);
   gwNumZones = mission.gwNumZones;
   mission.gwNumZones = static_cast<SDWORD>(udwTemp);
   pVoid = static_cast<void*>(aNumEquiv);
   aNumEquiv = mission.aNumEquiv;
-  mission.aNumEquiv = static_cast<UBYTE*>(pVoid);
+  mission.aNumEquiv = static_cast<uint8_t*>(pVoid);
   ppVoid = (void**)apEquivZones;
   apEquivZones = mission.apEquivZones;
-  mission.apEquivZones = (UBYTE**)ppVoid;
+  mission.apEquivZones = (uint8_t**)ppVoid;
   pVoid = static_cast<void*>(aZoneReachable);
   aZoneReachable = mission.aZoneReachable;
-  mission.aZoneReachable = static_cast<UBYTE*>(pVoid);
+  mission.aZoneReachable = static_cast<uint8_t*>(pVoid);
   //swap scroll limits
   udwTemp = scrollMinX;
   scrollMinX = mission.scrollMinX;
@@ -1859,7 +1858,7 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
   PLAYER_RESEARCH* pPlayerRes = asPlayerResList[psStructure->player];
   UDWORD structureMode = 0;
   DROID* psNewDroid;
-  UBYTE Quantity;
+  uint8_t Quantity;
   FACTORY* psFactory;
   RESEARCH_FACILITY* psResFacility;
 #ifdef INCLUDE_FACTORYLISTS
@@ -2606,7 +2605,7 @@ void missionSetReinforcementTime(UDWORD iTime) { g_iReinforceTime = iTime; }
 UDWORD missionGetReinforcementTime(void) { return g_iReinforceTime; }
 
 //fills in a hours(if bHours = TRUE), minutes and seconds display for a given time in 1000th sec
-void fillTimeDisplay(STRING* psText, UDWORD time, BOOL bHours)
+void fillTimeDisplay(char* psText, UDWORD time, BOOL bHours)
 {
   UDWORD calcTime;
 
@@ -2615,12 +2614,12 @@ void fillTimeDisplay(STRING* psText, UDWORD time, BOOL bHours)
   //this is only for the transporter timer - never have hours!
   if (time == LZ_COMPROMISED_TIME)
   {
-    psText[inc++] = static_cast<UBYTE>('-');
-    psText[inc++] = static_cast<UBYTE>('-');
+    psText[inc++] = static_cast<uint8_t>('-');
+    psText[inc++] = static_cast<uint8_t>('-');
     //seperator
-    psText[inc++] = static_cast<UBYTE>(':');
-    psText[inc++] = static_cast<UBYTE>('-');
-    psText[inc++] = static_cast<UBYTE>('-');
+    psText[inc++] = static_cast<uint8_t>(':');
+    psText[inc++] = static_cast<uint8_t>('-');
+    psText[inc++] = static_cast<uint8_t>('-');
     //terminate the timer text
     psText[inc] = '\0';
   }
@@ -2628,14 +2627,14 @@ void fillTimeDisplay(STRING* psText, UDWORD time, BOOL bHours)
   {
 #ifdef PSX
 		if(bHours && (time == 0) ) {
-	        psText[inc++] = (UBYTE)('-');
-	        psText[inc++] = (UBYTE)('-');
-		    psText[inc++] = (UBYTE)(':');
-	        psText[inc++] = (UBYTE)('-');
-	        psText[inc++] = (UBYTE)('-');
-		    psText[inc++] = (UBYTE)(':');
-	        psText[inc++] = (UBYTE)('-');
-	        psText[inc++] = (UBYTE)('-');
+	        psText[inc++] = (uint8_t)('-');
+	        psText[inc++] = (uint8_t)('-');
+		    psText[inc++] = (uint8_t)(':');
+	        psText[inc++] = (uint8_t)('-');
+	        psText[inc++] = (uint8_t)('-');
+		    psText[inc++] = (uint8_t)(':');
+	        psText[inc++] = (uint8_t)('-');
+	        psText[inc++] = (uint8_t)('-');
 		    //terminate the timer text
 		    psText[inc] = '\0';
 		} else {
@@ -2644,23 +2643,23 @@ void fillTimeDisplay(STRING* psText, UDWORD time, BOOL bHours)
     {
       //hours
       calcTime = time / (60 * 60 * GAME_TICKS_PER_SEC);
-      psText[inc++] = static_cast<UBYTE>('0' + calcTime / 10);
-      psText[inc++] = static_cast<UBYTE>('0' + calcTime % 10);
+      psText[inc++] = static_cast<uint8_t>('0' + calcTime / 10);
+      psText[inc++] = static_cast<uint8_t>('0' + calcTime % 10);
       time -= (calcTime * (60 * 60 * GAME_TICKS_PER_SEC));
       //seperator
-      psText[inc++] = static_cast<UBYTE>(':');
+      psText[inc++] = static_cast<uint8_t>(':');
     }
     //minutes
     calcTime = time / (60 * GAME_TICKS_PER_SEC);
-    psText[inc++] = static_cast<UBYTE>('0' + calcTime / 10);
-    psText[inc++] = static_cast<UBYTE>('0' + calcTime % 10);
+    psText[inc++] = static_cast<uint8_t>('0' + calcTime / 10);
+    psText[inc++] = static_cast<uint8_t>('0' + calcTime % 10);
     time -= (calcTime * (60 * GAME_TICKS_PER_SEC));
     //seperator
-    psText[inc++] = static_cast<UBYTE>(':');
+    psText[inc++] = static_cast<uint8_t>(':');
     //seconds
     calcTime = time / GAME_TICKS_PER_SEC;
-    psText[inc++] = static_cast<UBYTE>('0' + calcTime / 10);
-    psText[inc++] = static_cast<UBYTE>('0' + calcTime % 10);
+    psText[inc++] = static_cast<uint8_t>('0' + calcTime / 10);
+    psText[inc++] = static_cast<uint8_t>('0' + calcTime % 10);
     //terminate the timer text
     psText[inc] = '\0';
 #ifdef PSX
@@ -2808,15 +2807,15 @@ void intUpdateTransporterTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
 
   //minutes
   /*calcTime = timeRemaining / (60*GAME_TICKS_PER_SEC);
-  Label->aText[0] = (UBYTE)('0'+ calcTime / 10);
-  Label->aText[1] = (UBYTE)('0'+ calcTime % 10);
+  Label->aText[0] = (uint8_t)('0'+ calcTime / 10);
+  Label->aText[1] = (uint8_t)('0'+ calcTime % 10);
   timeElapsed -= calcTime * (60*GAME_TICKS_PER_SEC);
   //seperator
-  Label->aText[3] = (UBYTE)(':');
+  Label->aText[3] = (uint8_t)(':');
   //seconds
   calcTime = timeRemaining / GAME_TICKS_PER_SEC;
-  Label->aText[3] = (UBYTE)('0'+ calcTime / 10);
-  Label->aText[4] = (UBYTE)('0'+ calcTime % 10);*/
+  Label->aText[3] = (uint8_t)('0'+ calcTime / 10);
+  Label->aText[4] = (uint8_t)('0'+ calcTime % 10);*/
 
   Label->style &= ~WIDG_HIDDEN;
 }
@@ -3416,13 +3415,13 @@ LANDING_ZONE* getLandingZone(SDWORD i)
 have to set this up in the mission BEFORE*/
 void initNoGoAreas(void)
 {
-  for (UBYTE i = 0; i < MAX_NOGO_AREAS; i++)
+  for (uint8_t i = 0; i < MAX_NOGO_AREAS; i++)
     if (i != LIMBO_LANDING)
       sLandingZone[i].x1 = sLandingZone[i].y1 = sLandingZone[i].x2 = sLandingZone[i].y2 = 0;
 }
 
 //sets the coords for the Transporter to land (for player 0 - selectedPlayer)
-void setLandingZone(UBYTE x1, UBYTE y1, UBYTE x2, UBYTE y2)
+void setLandingZone(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2)
 {
   //quick check that x2 > x1 and y2 > y1
   if (x2 < x1)
@@ -3455,7 +3454,7 @@ void setLandingZone(UBYTE x1, UBYTE y1, UBYTE x2, UBYTE y2)
 }
 
 //sets the coords for a no go area
-void setNoGoArea(UBYTE x1, UBYTE y1, UBYTE x2, UBYTE y2, UBYTE area)
+void setNoGoArea(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, uint8_t area)
 {
   //quick check that x2 > x1 and y2 > y1
   if (x2 < x1)
@@ -3663,7 +3662,7 @@ void missionTimerUpdate(void)
 void missionDestroyObjects(void)
 {
   DBPRINTF(("missionDestroyObjects\n"));
-  for (UBYTE Player = 0; Player < MAX_PLAYERS; Player++)
+  for (uint8_t Player = 0; Player < MAX_PLAYERS; Player++)
     if (Player != selectedPlayer)
     {
       DROID* psDroid = apsDroidLists[Player];
@@ -3773,7 +3772,7 @@ BOOL getDroidsToSafetyFlag(void) { return bDroidsToSafety; }
 
 #ifdef _WIN32
 //access functions for bPlayCountDown flag - TRUE = play coded mission count down
-void setPlayCountDown(UBYTE set) { bPlayCountDown = set; }
+void setPlayCountDown(uint8_t set) { bPlayCountDown = set; }
 BOOL getPlayCountDown(void) { return bPlayCountDown; }
 #endif
 

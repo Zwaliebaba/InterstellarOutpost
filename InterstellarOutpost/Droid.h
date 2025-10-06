@@ -70,9 +70,9 @@ extern void removeDroidBase(DROID* psDel);
 // this only does anything if the naybor list is out of date
 extern void droidGetNaybors(DROID* psDroid);
 
-extern BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize);
-extern BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize);
-//extern BOOL loadDroidPrograms(SBYTE *pProgramData, UDWORD bufferSize);
+extern BOOL loadDroidTemplates(const char* pDroidData, UDWORD bufferSize);
+extern BOOL loadDroidWeapons(const char* pWeaponData, UDWORD bufferSize);
+//extern BOOL loadDroidPrograms(int8_t *pProgramData, UDWORD bufferSize);
 
 /*initialise the template build and power points */
 extern void initTemplatePoints(void);
@@ -93,13 +93,13 @@ extern UDWORD calcDroidWeight(DROID_TEMPLATE* psTemplate);
 extern UDWORD calcDroidPower(DROID* psDroid);
 
 /* Calculate the body points of a droid from it's template */
-extern UDWORD calcTemplateBody(DROID_TEMPLATE* psTemplate, UBYTE player);
+extern UDWORD calcTemplateBody(DROID_TEMPLATE* psTemplate, uint8_t player);
 
 /* Calculate the base body points of a droid without upgrades*/
 extern UDWORD calcDroidBaseBody(DROID* psDroid);
 
 /* Calculate the base speed of a droid from it's template */
-extern UDWORD calcDroidBaseSpeed(DROID_TEMPLATE* psTemplate, UDWORD weight, UBYTE player);
+extern UDWORD calcDroidBaseSpeed(DROID_TEMPLATE* psTemplate, UDWORD weight, uint8_t player);
 
 /* Calculate the speed of a droid over a terrain */
 extern UDWORD calcDroidSpeed(UDWORD baseSpeed, UDWORD terrainType, UDWORD propIndex);
@@ -217,7 +217,7 @@ extern BOOL activateGroupAndMove(UDWORD playerNumber, UDWORD groupNumber);
 extern BOOL calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle);
 
 /* gets a template from its name - relies on the name being unique */
-extern DROID_TEMPLATE* getTemplateFromName(const STRING* pName);
+extern DROID_TEMPLATE* getTemplateFromName(const char* pName);
 /*getTemplateFromSinglePlayerID gets template for unique ID  searching one players list */
 extern DROID_TEMPLATE* getTemplateFromSinglePlayerID(UDWORD multiPlayerID, UDWORD player);
 /*getTemplateFromMultiPlayerID gets template for unique ID  searching all lists */
@@ -228,31 +228,31 @@ extern BOOL selectDroidByID(UDWORD id, UDWORD player);
 
 /* Droid experience stuff */
 extern UDWORD getDroidLevel(DROID* psDroid);
-STRING* getDroidLevelName(DROID* psDroid);
+char* getDroidLevelName(DROID* psDroid);
 
 // Get a droid's name.
-extern STRING* droidGetName(DROID* psDroid);
+extern char* droidGetName(DROID* psDroid);
 
 // Set a droid's name.
-extern void droidSetName(DROID* psDroid, const STRING* pName);
+extern void droidSetName(DROID* psDroid, const char* pName);
 
 // Delete the name from a droid structure.
 extern void droidDeleteName(DROID* psDroid);
 
 // Set a templates name.
-extern void templateSetName(DROID_TEMPLATE* psTemplate, STRING* pName);
+extern void templateSetName(DROID_TEMPLATE* psTemplate, char* pName);
 
 // returns true when no droid on x,y square.
 extern BOOL noDroid(UDWORD x, UDWORD y);				// true if no droid at x,y
 // returns true if it's a sensible place to put that droid.
 extern BOOL sensiblePlace(SDWORD x, SDWORD y);				// true if x,y is an ok place
 // returns an x/y coord to place a droid
-extern BOOL pickATile(UDWORD* x0, UDWORD* y0, UBYTE numIterations);
-extern PICKTILE pickHalfATile(UDWORD* x, UDWORD* y, UBYTE numIterations);
+extern BOOL pickATile(UDWORD* x0, UDWORD* y0, uint8_t numIterations);
+extern PICKTILE pickHalfATile(UDWORD* x, UDWORD* y, uint8_t numIterations);
 extern BOOL pickATile2(UDWORD* x, UDWORD* y, UDWORD numIterations);
 extern BOOL normalPAT(UDWORD x, UDWORD y);
 extern BOOL zonedPAT(UDWORD x, UDWORD y);
-extern BOOL pickATileGen(UDWORD* x, UDWORD* y, UBYTE numIterations, BOOL (*function)(UDWORD x, UDWORD y));
+extern BOOL pickATileGen(UDWORD* x, UDWORD* y, uint8_t numIterations, BOOL (*function)(UDWORD x, UDWORD y));
 
 //initialises the droid movement model
 extern void initDroidMovement(DROID* psDroid);
@@ -274,11 +274,11 @@ extern BOOL buildModule(DROID* psDroid, STRUCTURE* psStruct, BOOL bCheckPower);
 extern void setUpBuildModule(DROID* psDroid);
 
 /*return the name to display for the interface given a DROID structure*/
-extern STRING* getDroidName(DROID* psDroid);
+extern char* getDroidName(DROID* psDroid);
 
 /*return the name to display for the interface - we don't know if this is 
 a string ID or something the user types in*/
-extern STRING* getTemplateName(DROID_TEMPLATE* psTemplate);
+extern char* getTemplateName(DROID_TEMPLATE* psTemplate);
 
 /* Just returns true if the droid's present body points aren't as high as the original*/
 extern BOOL droidIsDamaged(DROID* psDroid);
@@ -290,7 +290,7 @@ extern UDWORD getSelectedCommander(void);
 extern void setSelectedCommander(UDWORD commander);
 
 #ifdef _WIN32
-extern BOOL getDroidResourceName(STRING* pName);
+extern BOOL getDroidResourceName(char* pName);
 #endif
 
 /*checks to see if an electronic warfare weapon is attached to the droid*/
@@ -300,7 +300,7 @@ extern BOOL electronicDroid(DROID* psDroid);
 extern BOOL droidUnderRepair(DROID* psDroid);
 
 //count how many Command Droids exist in the world at any one moment
-extern UBYTE checkCommandExist(UBYTE player);
+extern uint8_t checkCommandExist(uint8_t player);
 
 /* Set up a droid to clear a wrecked building feature - returns true if successful */
 extern BOOL droidStartClearing(DROID* psDroid);
@@ -358,10 +358,10 @@ direct fire. Also check numVTOLattackRuns for the weapon is not zero - return
 TRUE if valid weapon*/
 extern BOOL checkValidWeaponForProp(DROID_TEMPLATE* psTemplate);
 
-extern STRING* getDroidNameForRank(UDWORD rank);
+extern char* getDroidNameForRank(UDWORD rank);
 
 /*called when a Template is deleted in the Design screen*/
-extern void deleteTemplateFromProduction(DROID_TEMPLATE* psTemplate, UBYTE player);
+extern void deleteTemplateFromProduction(DROID_TEMPLATE* psTemplate, uint8_t player);
 
 // Select a droid and do any necessary housekeeping.
 extern void SelectDroid(DROID* psDroid);

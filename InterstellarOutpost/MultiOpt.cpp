@@ -43,10 +43,8 @@ void sendOptions(DPID dest, UDWORD player);
 void recvOptions(NETMSG* pMsg);
 static BOOL dMatchInit(void);
 static BOOL campInit(void);
-BOOL hostCampaign(STRING* sGame, STRING* sPlayer);
-BOOL joinCampaign(UDWORD gameNumber, STRING* playername);
-//BOOL		hostArena			(STRING *sGame,		STRING *sPlayer);
-//BOOL		joinArena			(UDWORD gameNumber, STRING *playername);
+BOOL hostCampaign(char* sGame, char* sPlayer);
+BOOL joinCampaign(UDWORD gameNumber, char* playername);
 BOOL LobbyLaunched(void);
 void playerResponding(void);
 BOOL multiInitialize(void);		//only once.
@@ -67,7 +65,7 @@ BOOL multiGameShutdown(void);
 void sendOptions(DPID dest, UDWORD play)
 {
   NETMSG m;
-  UBYTE checkval;
+  uint8_t checkval;
 
   NetAdd(m, 0, game);
   m.size = sizeof(game);
@@ -98,8 +96,8 @@ void sendOptions(DPID dest, UDWORD play)
   m.size += sizeof(ingame.numStructureLimits);
   if (ingame.numStructureLimits)
   {
-    memcpy(&(m.body[m.size]), ingame.pStructureLimits, ingame.numStructureLimits * (sizeof(UBYTE) + sizeof(UDWORD)));
-    m.size = static_cast<UWORD>(m.size + ingame.numStructureLimits * (sizeof(UBYTE) + sizeof(UDWORD)));
+    memcpy(&(m.body[m.size]), ingame.pStructureLimits, ingame.numStructureLimits * (sizeof(uint8_t) + sizeof(UDWORD)));
+    m.size = static_cast<UWORD>(m.size + ingame.numStructureLimits * (sizeof(uint8_t) + sizeof(UDWORD)));
   }
 
   //
@@ -140,7 +138,7 @@ void recvOptions(NETMSG* pMsg)
 {
   UDWORD pos = 0, play, id;
   DPID newPl;
-  UBYTE checkval;
+  uint8_t checkval;
 
   NetGet(pMsg, 0, game);									// get details.
   pos += sizeof(game);
@@ -193,8 +191,8 @@ void recvOptions(NETMSG* pMsg)
   pos += sizeof(ingame.numStructureLimits);
   if (ingame.numStructureLimits)
   {
-    ingame.pStructureLimits = static_cast<UBYTE*>(MALLOC(ingame.numStructureLimits*(sizeof(UDWORD)+sizeof(UBYTE))));	// malloc some room
-    memcpy(ingame.pStructureLimits, &(pMsg->body[pos]), ingame.numStructureLimits * (sizeof(UDWORD) + sizeof(UBYTE)));
+    ingame.pStructureLimits = static_cast<uint8_t*>(MALLOC(ingame.numStructureLimits*(sizeof(UDWORD)+sizeof(uint8_t))));	// malloc some room
+    memcpy(ingame.pStructureLimits, &(pMsg->body[pos]), ingame.numStructureLimits * (sizeof(UDWORD) + sizeof(uint8_t)));
   }
 
   // process
@@ -233,7 +231,7 @@ void recvOptions(NETMSG* pMsg)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Host Campaign.
-BOOL hostCampaign(STRING* sGame, STRING* sPlayer)
+BOOL hostCampaign(char* sGame, char* sPlayer)
 {
   PLAYERSTATS playerStats;
   UDWORD pl, numpl, i, j;
@@ -288,7 +286,7 @@ BOOL hostCampaign(STRING* sGame, STRING* sPlayer)
 // ////////////////////////////////////////////////////////////////////////////
 // Join Campaign 
 
-BOOL joinCampaign(UDWORD gameNumber, STRING* sPlayer)
+BOOL joinCampaign(UDWORD gameNumber, char* sPlayer)
 {
   PLAYERSTATS playerStats;
 
@@ -390,7 +388,7 @@ BOOL sendLeavingMsg(void)
   // send a leaving message, This resolves a problem with tcpip which
   // occasionally doesn't automatically notice a player leaving.
   NetAdd(m, 0, player2dpid[selectedPlayer]);
-  NetAdd(m, 4, ((UBYTE)NetPlay.bHost));
+  NetAdd(m, 4, ((uint8_t)NetPlay.bHost));
   m.size = 5;
   m.type = NET_LEAVING;
   NETbcast(&m,TRUE);
@@ -614,7 +612,7 @@ BOOL cleanMap(UDWORD player)
               if (((FACTORY*)psStruct->pFunctionality)->capacity != 0)
               {
                 ((FACTORY*)psStruct->pFunctionality)->capacity = 0;
-                ((FACTORY*)psStruct->pFunctionality)->productionOutput = static_cast<UBYTE>(((PRODUCTION_FUNCTION*)psStruct->pStructureType->
+                ((FACTORY*)psStruct->pFunctionality)->productionOutput = static_cast<uint8_t>(((PRODUCTION_FUNCTION*)psStruct->pStructureType->
                   asFuncList[0])->productionOutput);
 
                 psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
@@ -750,7 +748,7 @@ static BOOL dMatchInit()
 static BOOL campInit()
 {
   UDWORD player;
-  UBYTE newPlayerArray[MAX_PLAYERS];
+  uint8_t newPlayerArray[MAX_PLAYERS];
   UDWORD i, j;
 
   // if this is from a savegame, stop here!

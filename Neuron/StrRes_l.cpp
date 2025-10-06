@@ -203,15 +203,15 @@ extern int strres_mapch YY_ARGS((int delim, int escape));
 #define YYLMAX	255
 
 /* Store for any string values */
-extern STRING aText[TEXT_BUFFERS][YYLMAX];
+extern char aText[TEXT_BUFFERS][YYLMAX];
 static UDWORD currText = 0;
 
 // Note if in a comment
 static BOOL inComment;
 
 /* Pointer to the input buffer */
-static UBYTE* pInputBuffer = nullptr;
-static UBYTE* pEndBuffer = nullptr;
+static const char* pInputBuffer = nullptr;
+static const char* pEndBuffer = nullptr;
 
 #undef strres_getc
 #define strres_getc() (pInputBuffer != pEndBuffer ? *(pInputBuffer++) : EOF)
@@ -719,7 +719,7 @@ void strres__reset()
 }
 
 /* Set the current input buffer for the lexer */
-void strresSetInputBuffer(UBYTE* pBuffer, UDWORD size)
+void strresSetInputBuffer(const char* pBuffer, UDWORD size)
 {
   pInputBuffer = pBuffer;
   pEndBuffer = pBuffer + size;

@@ -167,7 +167,7 @@ BOOL sound_AddTrack(TRACK* pTrack)
   return FALSE;
 }
 
-void* sound_LoadTrackFromBuffer(UBYTE* pBuffer, UDWORD udwSize)
+void* sound_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize)
 {
 #ifdef _WIN32
 
@@ -180,7 +180,7 @@ void* sound_LoadTrackFromBuffer(UBYTE* pBuffer, UDWORD udwSize)
     return nullptr;
   }
   pTrack->bMemBuffer = TRUE;
-  pTrack->pName = static_cast<STRING*>(MALLOC(strlen(GetLastResourceFilename()) + 1));
+  pTrack->pName = static_cast<char*>(MALLOC(strlen(GetLastResourceFilename()) + 1));
   if (pTrack->pName == nullptr)
   {
     DBERROR(("sound_LoadTrackFromBuffer: couldn't allocate memory\n"));
@@ -211,7 +211,7 @@ BOOL sound_LoadTrackFromFile(char szFileName[])
   if (pTrack != nullptr)
   {
     pTrack->bMemBuffer = FALSE;
-    pTrack->pName = static_cast<STRING*>(MALLOC(strlen(szFileName)+1));
+    pTrack->pName = static_cast<char*>(MALLOC(strlen(szFileName)+1));
     if (pTrack->pName == nullptr)
     {
       DBERROR(("sound_LoadTrackFromFile: Out of memory"));

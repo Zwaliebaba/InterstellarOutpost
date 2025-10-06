@@ -62,7 +62,7 @@ using TREAP = struct _treap
   TREAP_NODE* psRoot;	// root of the tree
 
 #if DEBUG_TREAP
-  STRING* pFile;		// file the treap was created in
+  char* pFile;		// file the treap was created in
   SDWORD line;		// line the treap was created at
 #endif
 };

@@ -53,7 +53,7 @@ STAT_BAR infoBars[] = {
 };
 
 // --------------------------------------------------------------------
-void constructTime(STRING* psText, UDWORD hours, UDWORD minutes, UDWORD seconds);
+void constructTime(char* psText, UDWORD hours, UDWORD minutes, UDWORD seconds);
 void drawDroidBars(void);
 void drawUnitBars(void);
 void drawStatBars(void);
@@ -140,7 +140,7 @@ void scoreDataToScreen(void) { drawStatBars(); }
 
 // --------------------------------------------------------------------
 /* Builds an ascii string for the passed in components 04:02:23 for example */
-void constructTime(STRING* psText, UDWORD hours, UDWORD minutes, UDWORD seconds)
+void constructTime(char* psText, UDWORD hours, UDWORD minutes, UDWORD seconds)
 {
   UDWORD index;
   UDWORD div;
@@ -151,36 +151,36 @@ void constructTime(STRING* psText, UDWORD hours, UDWORD minutes, UDWORD seconds)
   {
     if (hours < 10)
       // Less than 10 hours
-      psText[index++] = static_cast<UBYTE>('0' + hours % 10);
+      psText[index++] = static_cast<uint8_t>('0' + hours % 10);
     else if (hours < 100)
     {
       // Over ten hours
-      psText[index++] = static_cast<UBYTE>('0' + hours / 10);
-      psText[index++] = static_cast<UBYTE>('0' + hours % 10);
+      psText[index++] = static_cast<uint8_t>('0' + hours / 10);
+      psText[index++] = static_cast<uint8_t>('0' + hours % 10);
     }
     else
     {
       // Over 100 hours - go outside people!!!!
       // build hours
-      psText[index++] = static_cast<UBYTE>('0' + (hours / 100));		// hmmmmmm....
+      psText[index++] = static_cast<uint8_t>('0' + (hours / 100));		// hmmmmmm....
       div = hours / 100;
-      psText[index++] = static_cast<UBYTE>('0' + (hours - (div * 100)) / 10);	// nice
-      psText[index++] = static_cast<UBYTE>('0' + hours % 10);
+      psText[index++] = static_cast<uint8_t>('0' + (hours - (div * 100)) / 10);	// nice
+      psText[index++] = static_cast<uint8_t>('0' + hours % 10);
     }
     // Put in the hrs/mins separator - only for non-zero hours
-    psText[index++] = static_cast<UBYTE>(':');
+    psText[index++] = static_cast<uint8_t>(':');
   }
 
   // put in the minutes
-  psText[index++] = static_cast<UBYTE>('0' + minutes / 10);
-  psText[index++] = static_cast<UBYTE>('0' + minutes % 10);
+  psText[index++] = static_cast<uint8_t>('0' + minutes / 10);
+  psText[index++] = static_cast<uint8_t>('0' + minutes % 10);
 
   // mins/secs separator
-  psText[index++] = static_cast<UBYTE>(':');
+  psText[index++] = static_cast<uint8_t>(':');
 
   // Put in the seconds
-  psText[index++] = static_cast<UBYTE>('0' + seconds / 10);
-  psText[index++] = static_cast<UBYTE>('0' + seconds % 10);
+  psText[index++] = static_cast<uint8_t>('0' + seconds / 10);
+  psText[index++] = static_cast<uint8_t>('0' + seconds % 10);
 
   // terminate the string
   psText[index] = '\0';
@@ -188,7 +188,7 @@ void constructTime(STRING* psText, UDWORD hours, UDWORD minutes, UDWORD seconds)
 
 // --------------------------------------------------------------------
 /* Builds an ascii string for the passed in time */
-void getAsciiTime(STRING* psText, UDWORD time)
+void getAsciiTime(char* psText, UDWORD time)
 {
   UDWORD hours, minutes, seconds;
 
@@ -271,7 +271,7 @@ void drawStatBars(void)
           iV_BoxFill(x + 1, y + 3, x + MAKEINT(length) - 1, y + height - 1, 1);
           /* Solid coloured bit */
           //				pie_UniTransBoxFill(x+1,y+2,x+MAKEINT(length)-3,y+height-3,0x00ffff00,255);
-          iV_BoxFill(x + 1, y + 2, x + MAKEINT(length) - 4, y + height - 4, static_cast<UBYTE>(infoBars[index].colour));
+          iV_BoxFill(x + 1, y + 2, x + MAKEINT(length) - 4, y + height - 4, static_cast<uint8_t>(infoBars[index].colour));
         }
       }
       /* Now render the text by the bar */
@@ -400,9 +400,9 @@ void fillUpStats(void)
 
 // -----------------------------------------------------------------------------------
 /* This will save out the score data */
-BOOL writeScoreData(STRING* pFileName)
+BOOL writeScoreData(char* pFileName)
 {
-  UBYTE* pFileData;		// Pointer to the necessary allocated memory
+  uint8_t* pFileData;		// Pointer to the necessary allocated memory
   MISSION_DATA* pScoreData;
   UDWORD fileSize;		// How many bytes we need - depends on compression
   FILE* pFile;			// File pointer
@@ -412,7 +412,7 @@ BOOL writeScoreData(STRING* pFileName)
   fileSize = (sizeof(struct _score_save_header) + sizeof(struct mission_data));
 
   /* Try and allocate it - freed up in same function */
-  pFileData = static_cast<UBYTE*>(MALLOC(fileSize));
+  pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
 
   /* Did we get it? */
   if (!pFileData)
@@ -470,7 +470,7 @@ BOOL writeScoreData(STRING* pFileName)
 
 // -----------------------------------------------------------------------------------
 /* This will read in the score data */
-BOOL readScoreData(UBYTE* pFileData, UDWORD fileSize)
+BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize)
 {
   UDWORD expectedFileSize;
   SCORE_SAVEHEADER* psHeader;

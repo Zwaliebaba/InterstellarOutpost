@@ -89,7 +89,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   iIMDPoly imdPoly;
   VERTEXID* index;
   PIELIGHT colour, specular;
-  UBYTE alpha;
+  uint8_t alpha;
 
   pieCount++;
 
@@ -102,9 +102,9 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   if (col <= MAX_UB_LIGHT)
   {
       colour.byte.a = 255;//no fog
-    colour.byte.r = static_cast<UBYTE>(col);
-    colour.byte.g = static_cast<UBYTE>(col);
-    colour.byte.b = static_cast<UBYTE>(col);
+    colour.byte.r = static_cast<uint8_t>(col);
+    colour.byte.g = static_cast<uint8_t>(col);
+    colour.byte.b = static_cast<uint8_t>(col);
   }
   else
     colour.argb = col;
@@ -135,7 +135,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
     pie_SetFogStatus(FALSE);
     pie_SetRendMode(REND_ADDITIVE_TEX);
     alpha = 255 - specular.byte.a;
-    alpha = pie_ByteScale(alpha, static_cast<UBYTE>(pieFlagData));//scale transparency by fog value
+    alpha = pie_ByteScale(alpha, static_cast<uint8_t>(pieFlagData));//scale transparency by fog value
     colour.byte.a = alpha;
     colour.byte.r = pie_ByteScale(alpha, colour.byte.r);
     colour.byte.g = pie_ByteScale(alpha, colour.byte.g);
@@ -148,7 +148,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
     pie_SetFogStatus(FALSE);
     pie_SetRendMode(REND_ALPHA_TEX);
     alpha = 255 - specular.byte.a;
-    alpha = pie_ByteScale(alpha, static_cast<UBYTE>(pieFlagData));//scale transparency by fog value
+    alpha = pie_ByteScale(alpha, static_cast<uint8_t>(pieFlagData));//scale transparency by fog value
     colour.byte.a = alpha;
     specular.argb = 0;
     pie_SetBilinear(FALSE);//never bilinear with constant alpha, gives black edges 
@@ -591,7 +591,7 @@ void pie_DrawTriangle(iVertex* pv, iTexture* texPage, UDWORD renderFlags, iPoint
 
 void pie_DrawFastTriangle(PIEVERTEX* v1, PIEVERTEX* v2, PIEVERTEX* v3, iTexture* texPage, int pieFlag, int pieFlagData)
 {
-  UBYTE alpha;
+  uint8_t alpha;
 
   if (((v2->sy - v1->sy) * (v3->sx - v2->sx)) <= ((v2->sx - v1->sx) * (v3->sy - v2->sy)))
     BOOL bClockwise = TRUE;
@@ -611,14 +611,14 @@ void pie_DrawFastTriangle(PIEVERTEX* v1, PIEVERTEX* v2, PIEVERTEX* v3, iTexture*
   {
     pie_SetFogStatus(FALSE);
     pie_SetRendMode(REND_ADDITIVE_TEX);
-    alpha = static_cast<UBYTE>(pieFlagData);
+    alpha = static_cast<uint8_t>(pieFlagData);
     pie_SetBilinear(TRUE);
   }
   else if (pieFlag & pie_TRANSLUCENT)
   {
     pie_SetFogStatus(FALSE);
     pie_SetRendMode(REND_ALPHA_TEX);
-    alpha = static_cast<UBYTE>(pieFlagData);
+    alpha = static_cast<uint8_t>(pieFlagData);
     pie_SetBilinear(FALSE);//never bilinear with constant alpha, gives black edges 
   }
   else
@@ -675,8 +675,8 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
     }
     else
     {
-      UBYTE* psAlpha = static_cast<UBYTE*>(psEffects);
-      UBYTE alpha = *psAlpha;//dont scale transparency by fog value
+      uint8_t* psAlpha = static_cast<uint8_t*>(psEffects);
+      uint8_t alpha = *psAlpha;//dont scale transparency by fog value
       clippedVrts[i].light.byte.a = alpha;
       d3dVrts[i].color = clippedVrts[i].light.argb;
       d3dVrts[i].specular = clippedVrts[i].specular.argb;

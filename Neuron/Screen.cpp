@@ -800,17 +800,17 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
         for (UDWORD k = 0; k <= 4; k++)
         {
           index = i * 25 + j * 5 + k;
-          asPalEntries[index].peRed = static_cast<UBYTE>(i * 63);
-          asPalEntries[index].peGreen = static_cast<UBYTE>(j * 63);
-          asPalEntries[index].peBlue = static_cast<UBYTE>(k * 63);
+          asPalEntries[index].peRed = static_cast<uint8_t>(i * 63);
+          asPalEntries[index].peGreen = static_cast<uint8_t>(j * 63);
+          asPalEntries[index].peBlue = static_cast<uint8_t>(k * 63);
         }
 
     /* Fill in a grey scale */
     for (i = 0; i < 64; i++)
     {
-      asPalEntries[i + 125].peRed = static_cast<UBYTE>(i << 2);
-      asPalEntries[i + 125].peGreen = static_cast<UBYTE>(i << 2);
-      asPalEntries[i + 125].peBlue = static_cast<UBYTE>(i << 2);
+      asPalEntries[i + 125].peRed = static_cast<uint8_t>(i << 2);
+      asPalEntries[i + 125].peGreen = static_cast<uint8_t>(i << 2);
+      asPalEntries[i + 125].peBlue = static_cast<uint8_t>(i << 2);
     }
 
     /* Colour 0 is always black */
@@ -1032,9 +1032,9 @@ void screen_Upload(UWORD* newBackDropBmp)
 {
   DDSURFACEDESC2 ddsdBack;
   UDWORD y;
-  UBYTE* p8Src;
+  uint8_t* p8Src;
   UWORD* p16Src;
-  UBYTE* p8Dest;
+  uint8_t* p8Dest;
   UWORD* p16Dest;
 
   if (newBackDropBmp == nullptr)
@@ -1053,8 +1053,8 @@ void screen_Upload(UWORD* newBackDropBmp)
   {
     case 8: //assume src bmp is palettised to same palette
 
-      p8Src = static_cast<UBYTE*>(ddsdBack.lpSurface);
-      p8Dest = (UBYTE*)newBackDropBmp;
+      p8Src = static_cast<uint8_t*>(ddsdBack.lpSurface);
+      p8Dest = (uint8_t*)newBackDropBmp;
       for (y = 0; (y < screenHeight); y++)
       {
         memcpy(p8Dest, p8Src, screenWidth);
@@ -1063,7 +1063,7 @@ void screen_Upload(UWORD* newBackDropBmp)
       }
       break;
     case 16:
-      p16Src = (UWORD*)static_cast<UBYTE*>(ddsdBack.lpSurface);
+      p16Src = (UWORD*)static_cast<uint8_t*>(ddsdBack.lpSurface);
       p16Dest = newBackDropBmp;
       for (y = 0; (y < screenHeight); y++)
       {
@@ -1127,11 +1127,11 @@ void screenFlip(BOOL clearBackBuffer)
   DDSURFACEDESC2 ddsdFront, ddsdBack;
   UDWORD x, y;
   UDWORD xStart, xEnd, yStart, yEnd;
-  UBYTE* p8Src;
+  uint8_t* p8Src;
   UWORD* p16Src;
-  UBYTE* p8Dest;
+  uint8_t* p8Dest;
   UWORD* p16Dest;
-  UBYTE* p24Dest;
+  uint8_t* p24Dest;
   UDWORD* p32Dest;
 
   // note that we have started a flip
@@ -1203,8 +1203,8 @@ void screenFlip(BOOL clearBackBuffer)
       case 16:
         for (y = yStart; (y < yEnd); y++)
         {
-          p8Src = (static_cast<UBYTE*>(ddsdBack.lpSurface) + ddsdBack.lPitch * y + xStart);
-          p16Dest = (UWORD*)(static_cast<UBYTE*>(ddsdFront.lpSurface) + ddsdFront.lPitch * (y + sWinOrigin.y)) + sWinOrigin.x + xStart;
+          p8Src = (static_cast<uint8_t*>(ddsdBack.lpSurface) + ddsdBack.lPitch * y + xStart);
+          p16Dest = (UWORD*)(static_cast<uint8_t*>(ddsdFront.lpSurface) + ddsdFront.lPitch * (y + sWinOrigin.y)) + sWinOrigin.x + xStart;
           for (x = xStart; (x < xEnd); x++)
             *p16Dest++ = static_cast<UWORD>(aWinPalette[*p8Src++]);
         }
@@ -1212,8 +1212,8 @@ void screenFlip(BOOL clearBackBuffer)
       case 24:
         for (y = yStart; (y < yEnd); y++)
         {
-          p8Src = (static_cast<UBYTE*>(ddsdBack.lpSurface) + ddsdBack.lPitch * y + xStart);
-          p24Dest = (static_cast<UBYTE*>(ddsdFront.lpSurface) + ddsdFront.lPitch * (y + sWinOrigin.y)) + sWinOrigin.x * 3 + xStart * 3;
+          p8Src = (static_cast<uint8_t*>(ddsdBack.lpSurface) + ddsdBack.lPitch * y + xStart);
+          p24Dest = (static_cast<uint8_t*>(ddsdFront.lpSurface) + ddsdFront.lPitch * (y + sWinOrigin.y)) + sWinOrigin.x * 3 + xStart * 3;
           for (x = xStart; (x < xEnd); x++)
           {
             *((UDWORD*)p24Dest) = aWinPalette[*p8Src++];
@@ -1226,8 +1226,8 @@ void screenFlip(BOOL clearBackBuffer)
       case 32:
         for (y = yStart; (y < yEnd); y++)
         {
-          p8Src = (static_cast<UBYTE*>(ddsdBack.lpSurface) + ddsdBack.lPitch * y + xStart);
-          p32Dest = (UDWORD*)(static_cast<UBYTE*>(ddsdFront.lpSurface) + ddsdFront.lPitch * (y + sWinOrigin.y)) + sWinOrigin.x + xStart;
+          p8Src = (static_cast<uint8_t*>(ddsdBack.lpSurface) + ddsdBack.lPitch * y + xStart);
+          p32Dest = (UDWORD*)(static_cast<uint8_t*>(ddsdFront.lpSurface) + ddsdFront.lPitch * (y + sWinOrigin.y)) + sWinOrigin.x + xStart;
           for (x = xStart; (x < xEnd); x++)
             *p32Dest++ = aWinPalette[*p8Src++];
         }
@@ -1361,9 +1361,9 @@ void screenFlip(BOOL clearBackBuffer)
     switch (ddsdBack.ddpfPixelFormat.dwRGBBitCount)
     {
       case 8: //assume src bmp is palettised to same palette
-        p8Dest = (static_cast<UBYTE*>(ddsdBack.lpSurface) + (screenWidth - backDropWidth) / 2 + ddsdBack.lPitch * (screenHeight - backDropHeight) /
+        p8Dest = (static_cast<uint8_t*>(ddsdBack.lpSurface) + (screenWidth - backDropWidth) / 2 + ddsdBack.lPitch * (screenHeight - backDropHeight) /
           2);
-        p8Src = (UBYTE*)pBackDropData;
+        p8Src = (uint8_t*)pBackDropData;
         for (y = 0; (y < backDropHeight); y++)
         {
           memcpy(p8Dest, p8Src, backDropWidth);
@@ -1372,7 +1372,7 @@ void screenFlip(BOOL clearBackBuffer)
         }
         break;
       case 16:
-        p16Dest = (UWORD*)(static_cast<UBYTE*>(ddsdBack.lpSurface) + (screenWidth - backDropWidth) + ddsdBack.lPitch * (screenHeight - backDropHeight)
+        p16Dest = (UWORD*)(static_cast<uint8_t*>(ddsdBack.lpSurface) + (screenWidth - backDropWidth) + ddsdBack.lPitch * (screenHeight - backDropHeight)
           / 2);
         p16Src = pBackDropData;
         for (y = 0; (y < backDropHeight); y++)
@@ -1712,12 +1712,12 @@ void screenSetPalette(UDWORD first, UDWORD count, PALETTEENTRY* psEntries)
 }
 
 /* Return the best colour match when in a palettised mode */
-UBYTE screenGetPalEntry(UBYTE red, UBYTE green, UBYTE blue)
+uint8_t screenGetPalEntry(uint8_t red, uint8_t green, uint8_t blue)
 {
   ASSERT_TEXT(sBackBufferPixelFormat.dwRGBBitCount == 8, "screenSetPalette: not in a palettised mode");
 
   UDWORD minDist = 0xff * 0xff * 0xff;
-  UBYTE colour = 0;
+  uint8_t colour = 0;
   for (UDWORD i = 0; i < PAL_MAX; i++)
   {
     UDWORD redDiff = asPalEntries[i].peRed - red;
@@ -1727,7 +1727,7 @@ UBYTE screenGetPalEntry(UBYTE red, UBYTE green, UBYTE blue)
     if (dist < minDist)
     {
       minDist = dist;
-      colour = static_cast<UBYTE>(i);
+      colour = static_cast<uint8_t>(i);
     }
     if (minDist == 0)
       break;
@@ -1737,7 +1737,7 @@ UBYTE screenGetPalEntry(UBYTE red, UBYTE green, UBYTE blue)
 }
 
 /* Set the colour for text */
-void screenSetTextColour(UBYTE red, UBYTE green, UBYTE blue)
+void screenSetTextColour(uint8_t red, uint8_t green, uint8_t blue)
 {
   SDWORD rShift, rPalShift;
   SDWORD gShift, gPalShift;
@@ -1926,7 +1926,7 @@ void screenBlitTile(SDWORD destX, SDWORD destY,	// The location on screen
  * given an RGB value.  The value is padded with zeros up to a
  * UDWORD but is based on the bit depth of the screen mode.
  */
-UDWORD screenGetCacheColour(UBYTE red, UBYTE green, UBYTE blue)
+UDWORD screenGetCacheColour(uint8_t red, uint8_t green, uint8_t blue)
 {
   SDWORD rShift, rPalShift;
   SDWORD gShift, gPalShift;
@@ -1980,7 +1980,7 @@ UDWORD screenGetCacheColour(UBYTE red, UBYTE green, UBYTE blue)
  * current screen mode's video memory.  There is some overhead to this
  * call so all lines of the same colour should be drawn at the same time.
  */
-void screenSetLineColour(UBYTE red, UBYTE green, UBYTE blue) { lineColour = screenGetCacheColour(red, green, blue); }
+void screenSetLineColour(uint8_t red, uint8_t green, uint8_t blue) { lineColour = screenGetCacheColour(red, green, blue); }
 
 /* Set the value to be poked into screen memory for line drawing.
  * The colour value used should be one returned by screenGetCacheColour.
@@ -2019,7 +2019,7 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
   SDWORD lineChange;
   //	SDWORD			dx,dy, accX, currY;
   //	SDWORD			xDir, yDir, endX, endY;
-  UBYTE* pOffset;
+  uint8_t* pOffset;
   HRESULT ddrval;
   DDSURFACEDESC2 ddsd;
   BOOL clipped;
@@ -2119,15 +2119,15 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
 
       x = x0;
       y = y0;
-      pOffset = static_cast<UBYTE*>(ddsd.lpSurface) + ddsd.lPitch * y0 + x0;
+      pOffset = static_cast<uint8_t*>(ddsd.lpSurface) + ddsd.lPitch * y0 + x0;
       lineChange = dy < 0 ? -static_cast<SDWORD>(ddsd.lPitch) : static_cast<SDWORD>(ddsd.lPitch);
       if (ax > ay)
       {
         /* x dominant */
         d = ay - ax / 2;
-        FOREVER
+        while (true)
         {
-          *pOffset = static_cast<UBYTE>(lineColour);
+          *pOffset = static_cast<uint8_t>(lineColour);
           if (x == x1)
             /* Finished line - end loop */
             break;
@@ -2146,9 +2146,9 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
       {
         /* y dominant */
         d = ax - ay / 2;
-        FOREVER
+        while (true)
         {
-          *pOffset = static_cast<UBYTE>(lineColour);
+          *pOffset = static_cast<uint8_t>(lineColour);
           if (y == y1)
             /* Finished line - end loop */
             break;
@@ -2175,13 +2175,13 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
 
       x = x0;
       y = y0;
-      pOffset = static_cast<UBYTE*>(ddsd.lpSurface) + ddsd.lPitch * y0 + (x0 << 1);
+      pOffset = static_cast<uint8_t*>(ddsd.lpSurface) + ddsd.lPitch * y0 + (x0 << 1);
       lineChange = dy < 0 ? -static_cast<SDWORD>(ddsd.lPitch) : static_cast<SDWORD>(ddsd.lPitch);
       if (ax > ay)
       {
         /* x dominant */
         d = ay - ax / 2;
-        FOREVER
+        while (true)
         {
           *((UWORD*)pOffset) = static_cast<UWORD>(lineColour);
           if (x == x1)
@@ -2203,7 +2203,7 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
       {
         /* y dominant */
         d = ax - ay / 2;
-        FOREVER
+        while (true)
         {
           *((UWORD*)pOffset) = static_cast<UWORD>(lineColour);
           if (y == y1)
@@ -2246,7 +2246,7 @@ void screenDrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
 }
 
 /* Set the colour for fill operations */
-void screenSetFillColour(UBYTE red, UBYTE green, UBYTE blue) { fillColour = screenGetCacheColour(red, green, blue); }
+void screenSetFillColour(uint8_t red, uint8_t green, uint8_t blue) { fillColour = screenGetCacheColour(red, green, blue); }
 
 /* Set the value to be poked into screen memory for filling.
  * The colour value used should be one returned by screenGetCacheColour.

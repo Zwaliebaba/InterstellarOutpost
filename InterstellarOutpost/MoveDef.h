@@ -9,17 +9,17 @@
 using PATH_POINT = struct _path_point
 {
   //	SDWORD		XCoordinate,YCoordinate;
-  UBYTE x, y;
+  uint8_t x, y;
 };
 
 using MOVE_CONTROL = struct _move_control
 {
-  UBYTE Status;						// Inactive, Navigating or moving point to point status
-  UBYTE Mask;						// Mask used for the creation of this path	
-  //	SBYTE	Direction;					// Direction object should be moving (0-7) 0=Up,1=Up-Right
+  uint8_t Status;						// Inactive, Navigating or moving point to point status
+  uint8_t Mask;						// Mask used for the creation of this path	
+  //	int8_t	Direction;					// Direction object should be moving (0-7) 0=Up,1=Up-Right
   //	SDWORD	Speed;						// Speed at which object moves along the movement list
-  UBYTE Position;	   				// Position in asPath
-  UBYTE numPoints;					// number of points in asPath
+  uint8_t Position;	   				// Position in asPath
+  uint8_t numPoints;					// number of points in asPath
   //	PATH_POINT	MovementList[TRAVELSIZE];
   PATH_POINT asPath[TRAVELSIZE];		// Pointer to list of block X,Y coordinates.
   // When initialised list is terminated by (0xffff,0xffff)

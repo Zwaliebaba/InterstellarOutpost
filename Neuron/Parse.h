@@ -52,16 +52,16 @@ using ACCESS_TYPE = enum _access_type
 // function pointer for script variable saving
 // if pBuffer is NULL the script system is just asking how much space the saved variable will require
 // otherwise pBuffer points to an array to store the value in
-using SCR_VAL_SAVE = BOOL(*)(INTERP_TYPE type, UDWORD data, UBYTE* pBuffer, UDWORD* pSize);
+using SCR_VAL_SAVE = BOOL(*)(INTERP_TYPE type, UDWORD data, uint8_t* pBuffer, UDWORD* pSize);
 // function pointer for script variable loading
-using SCR_VAL_LOAD = BOOL(*)(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size, UDWORD* pData);
+using SCR_VAL_LOAD = BOOL(*)(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD size, UDWORD* pData);
 
 /* Type for a user type symbol */
 struct TYPE_SYMBOL
 {
   SWORD typeID;		// The type id to use in the type field of values
   SWORD accessType;	// Whether the type is an object or a simple value
-  const STRING* pIdent;	// Type identifier
+  const char* pIdent;	// Type identifier
   SCR_VAL_SAVE saveFunc;	// load and save functions
   SCR_VAL_LOAD loadFunc;	// 
 };
@@ -69,7 +69,7 @@ struct TYPE_SYMBOL
 /* Type for a variable identifier declaration */
 struct VAR_IDENT_DECL
 {
-  STRING* pIdent;						// variable identifier
+  char* pIdent;						// variable identifier
   SDWORD dimensions;						// number of dimensions of an array - 0 for normal var
   SDWORD elements[VAR_MAX_DIMENSIONS];	// number of elements in an array 
 };
@@ -77,7 +77,7 @@ struct VAR_IDENT_DECL
 /* Type for a variable symbol */
 struct VAR_SYMBOL
 {
-  const STRING* pIdent;	// variable's identifier
+  const char* pIdent;	// variable's identifier
   INTERP_TYPE type;		// variable type
   STORAGE_TYPE storage;	// Where the variable is stored
   INTERP_TYPE objType;	// The object type if this is an object variable
@@ -104,7 +104,7 @@ using ARRAY_BLOCK = struct _array_block
 /* Type for a constant symbol */
 using CONST_SYMBOL = struct _const_symbol
 {
-  const STRING* pIdent;	// variable's identifier
+  const char* pIdent;	// variable's identifier
   INTERP_TYPE type;		// variable type
 
   /* The actual value of the constant. 
@@ -133,7 +133,7 @@ using OBJVAR_BLOCK = struct _objvar_block
 using FUNC_SYMBOL = struct _func_symbol
 {
 #ifndef NOSCRIPT
-  const STRING* pIdent;	// function's identifier
+  const char* pIdent;	// function's identifier
 #endif
   SCRIPT_FUNC pFunc;		// Pointer to the instinct function
 #ifndef NOSCRIPT
@@ -172,7 +172,7 @@ using TRIGGER_DECL = struct _trigger_decl
 /* Type for a trigger symbol */
 using TRIGGER_SYMBOL = struct _trigger_symbol
 {
-  STRING* pIdent;	// Trigger's identifier
+  char* pIdent;	// Trigger's identifier
   UDWORD index;		// The triggers index number
   TRIGGER_TYPE type;		// Trigger type
   UDWORD size;		// Code size for the trigger
@@ -188,7 +188,7 @@ using TRIGGER_SYMBOL = struct _trigger_symbol
 /* The type for a callback trigger symbol */
 using CALLBACK_SYMBOL = struct _callback_symbol
 {
-  const STRING* pIdent;	// Callback identifier
+  const char* pIdent;	// Callback identifier
   TRIGGER_TYPE type;		// user defined callback id >= TR_CALLBACKSTART
   SCRIPT_FUNC pFunc;		// Pointer to the instinct function
   UDWORD numParams;	// Number of parameters to the function
@@ -199,7 +199,7 @@ using CALLBACK_SYMBOL = struct _callback_symbol
 /* Type for an event symbol */
 using EVENT_SYMBOL = struct _event_symbol
 {
-  STRING* pIdent;	// Event's identifier
+  char* pIdent;	// Event's identifier
   UDWORD index;		// the events index number
   UDWORD size;		// Code size for the event
   UDWORD* pCode;		// Event code
@@ -230,7 +230,7 @@ extern CONST_SYMBOL* asScrConstantTab;
 extern CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Set the current input buffer for the lexer */
-extern void scriptSetInputBuffer(UBYTE* pBuffer, UDWORD size);
+extern void scriptSetInputBuffer(const char* pBuffer, UDWORD size);
 
 /* Initialize the parser ready for a new script */
 extern BOOL scriptInitParser(void);
@@ -248,7 +248,7 @@ void scr_error(const char* pMessage, ...);
 extern void scriptGetErrorData(int* pLine, char** ppText);
 
 /* Look up a type symbol */
-extern BOOL scriptLookUpType(STRING* pIdent, INTERP_TYPE* pType);
+extern BOOL scriptLookUpType(char* pIdent, INTERP_TYPE* pType);
 
 /* Add a new variable symbol */
 extern BOOL scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent);
@@ -257,31 +257,31 @@ extern BOOL scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent);
 extern BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line);
 
 /* Add a new event symbol */
-extern BOOL scriptDeclareEvent(STRING* pIdent, EVENT_SYMBOL** ppsEvent);
+extern BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
 
 // Add the code to a defined event
 extern BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger);
 
 /* Look up a variable symbol */
-extern BOOL scriptLookUpVariable(STRING* pIdent, VAR_SYMBOL** ppsSym);
+extern BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym);
 
 /* Look up a constant variable symbol */
-extern BOOL scriptLookUpConstant(STRING* pIdent, CONST_SYMBOL** ppsSym);
+extern BOOL scriptLookUpConstant(char* pIdent, CONST_SYMBOL** ppsSym);
 
 /* Lookup a trigger symbol */
-extern BOOL scriptLookUpTrigger(STRING* pIdent, TRIGGER_SYMBOL** ppsTrigger);
+extern BOOL scriptLookUpTrigger(char* pIdent, TRIGGER_SYMBOL** ppsTrigger);
 
 /* Lookup a callback trigger symbol */
-extern BOOL scriptLookUpCallback(STRING* pIdent, CALLBACK_SYMBOL** ppsCallback);
+extern BOOL scriptLookUpCallback(char* pIdent, CALLBACK_SYMBOL** ppsCallback);
 
 /* Lookup an event symbol */
-extern BOOL scriptLookUpEvent(STRING* pIdent, EVENT_SYMBOL** ppsEvent);
+extern BOOL scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
 
 /* Reset the local variable symbol table */
 extern void scriptClearLocalVariables(void);
 
 /* Add a new function symbol */
-extern BOOL scriptStartFunctionDef(STRING* pIdent,	// Functions name
+extern BOOL scriptStartFunctionDef(char* pIdent,	// Functions name
                                    INTERP_TYPE type);		// return type
 
 /* Store the parameter types for the current script function definition  */
@@ -294,5 +294,5 @@ extern BOOL scriptSetParameters(UDWORD numParams,	// number of parameters
 extern BOOL scriptSetCode(CODE_BLOCK* psBlock);	// The code block
 
 /* Look up a function symbol */
-extern BOOL scriptLookUpFunction(STRING* pIdent, FUNC_SYMBOL** ppsSym);
+extern BOOL scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym);
 

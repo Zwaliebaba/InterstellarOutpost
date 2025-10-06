@@ -118,17 +118,17 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 #define SET_TILE_NOTBLOCKING(x)	(x->texture |= TILE_NOTBLOCKING)
 #define CLEAR_TILE_NOTBLOCKING(x)	(x->texture &= ~TILE_NOTBLOCKING)
 
-#define SET_TILE_STRUCTURE(x)	(x->tileInfoBits = (UBYTE)(((x->tileInfoBits & (~BITS_OCCUPIED))) | BITS_STRUCTURE))
-#define SET_TILE_FEATURE(x)		(x->tileInfoBits = (UBYTE)(((x->tileInfoBits & (~BITS_OCCUPIED))) | BITS_FEATURE))
-#define SET_TILE_EMPTY(x)		(x->tileInfoBits = (UBYTE) (x->tileInfoBits & (~BITS_OCCUPIED)) )
-#define SET_TILE_NODRAW(x)		(x->tileInfoBits = (UBYTE)((x)->tileInfoBits | BITS_NODRAWTILE))
-#define CLEAR_TILE_NODRAW(x)	(x->tileInfoBits = (UBYTE)((x)->tileInfoBits & (~BITS_NODRAWTILE)))
+#define SET_TILE_STRUCTURE(x)	(x->tileInfoBits = (uint8_t)(((x->tileInfoBits & (~BITS_OCCUPIED))) | BITS_STRUCTURE))
+#define SET_TILE_FEATURE(x)		(x->tileInfoBits = (uint8_t)(((x->tileInfoBits & (~BITS_OCCUPIED))) | BITS_FEATURE))
+#define SET_TILE_EMPTY(x)		(x->tileInfoBits = (uint8_t) (x->tileInfoBits & (~BITS_OCCUPIED)) )
+#define SET_TILE_NODRAW(x)		(x->tileInfoBits = (uint8_t)((x)->tileInfoBits | BITS_NODRAWTILE))
+#define CLEAR_TILE_NODRAW(x)	(x->tileInfoBits = (uint8_t)((x)->tileInfoBits & (~BITS_NODRAWTILE)))
 #define SET_TILE_HIGHLIGHT(x)	(x->texture = (UWORD)((x)->texture | TILE_HILIGHT))
 #define CLEAR_TILE_HIGHLIGHT(x)	(x->texture = (UWORD)((x)->texture & (~TILE_HILIGHT)))
-#define SET_TILE_TALLSTRUCTURE(x)	(x->tileInfoBits = (UBYTE)((x)->tileInfoBits | BITS_TALLSTRUCTURE))
-#define CLEAR_TILE_TALLSTRUCTURE(x)	(x->tileInfoBits = (UBYTE)((x)->tileInfoBits & (~BITS_TALLSTRUCTURE)))
-#define SET_TILE_SMALLSTRUCTURE(x)	(x->tileInfoBits = (UBYTE)((x)->tileInfoBits | BITS_SMALLSTRUCTURE))
-#define CLEAR_TILE_SMALLSTRUCTURE(x)	(x->tileInfoBits = (UBYTE)((x)->tileInfoBits & (~BITS_SMALLSTRUCTURE)))
+#define SET_TILE_TALLSTRUCTURE(x)	(x->tileInfoBits = (uint8_t)((x)->tileInfoBits | BITS_TALLSTRUCTURE))
+#define CLEAR_TILE_TALLSTRUCTURE(x)	(x->tileInfoBits = (uint8_t)((x)->tileInfoBits & (~BITS_TALLSTRUCTURE)))
+#define SET_TILE_SMALLSTRUCTURE(x)	(x->tileInfoBits = (uint8_t)((x)->tileInfoBits | BITS_SMALLSTRUCTURE))
+#define CLEAR_TILE_SMALLSTRUCTURE(x)	(x->tileInfoBits = (uint8_t)((x)->tileInfoBits & (~BITS_SMALLSTRUCTURE)))
 
 // Multiplier for the tile height
 #define	ELEVATION_SCALE	2
@@ -142,11 +142,11 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 #define TEST_TILE_VISIBLE(p,t)	( (t->tileVisBits) & (1<<p) )
 
 /* Set a tile to be visible for a player */
-#define SET_TILE_VISIBLE(p,t) t->tileVisBits = (UBYTE)(t->tileVisBits | (1<<p))
+#define SET_TILE_VISIBLE(p,t) t->tileVisBits = (uint8_t)(t->tileVisBits | (1<<p))
 
 #define MAX_TILE_TEXTURES	255
 
-extern UBYTE terrainTypes[MAX_TILE_TEXTURES];
+extern uint8_t terrainTypes[MAX_TILE_TEXTURES];
 
 #define TERRAIN_TYPE(x) terrainTypes[x->texture & TILE_NUMMASK]
 
@@ -155,16 +155,16 @@ extern UBYTE terrainTypes[MAX_TILE_TEXTURES];
 
 using MAPTILE = struct _maptile
 {
-  UBYTE tileInfoBits;
-  UBYTE tileVisBits;	// COMPRESSED - bit per player
-  UBYTE height;			// The height at the top left of the tile
-  UBYTE illumination;	// How bright is this tile?
+  uint8_t tileInfoBits;
+  uint8_t tileVisBits;	// COMPRESSED - bit per player
+  uint8_t height;			// The height at the top left of the tile
+  uint8_t illumination;	// How bright is this tile?
   UWORD texture;		// Which graphics texture is on this tile
 #ifdef _WIN32
-  UBYTE bMaxed;
-  UBYTE level;
+  uint8_t bMaxed;
+  uint8_t level;
 
-  UBYTE inRange;		// sensor range display.
+  uint8_t inRange;		// sensor range display.
 #endif
 };
 
@@ -215,10 +215,10 @@ extern BOOL mapShutdown(void);
 extern BOOL mapNew(UDWORD width, UDWORD height);
 
 /* Load the map data */
-extern BOOL mapLoad(UBYTE* pFileData, UDWORD fileSize);
+extern BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize);
 
 /* Save the map data */
-extern BOOL mapSave(UBYTE** ppFileData, UDWORD* pFileSize);
+extern BOOL mapSave(uint8_t** ppFileData, UDWORD* pFileSize);
 
 /* Load map texture info */
 extern void mapLoadTexture(void);
@@ -269,7 +269,7 @@ FUNCINLINE void setTileHeight(UDWORD x, UDWORD y, UDWORD height)
 {
   ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
   ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
-  psMapTiles[x + (y * mapWidth)].height = static_cast<UBYTE>(height / ELEVATION_SCALE);
+  psMapTiles[x + (y * mapWidth)].height = static_cast<uint8_t>(height / ELEVATION_SCALE);
 }
 
 /* Return whether a tile coordinate is on the map */
@@ -317,8 +317,8 @@ extern void getTileMaxMin(UDWORD x, UDWORD y, UDWORD* pMax, UDWORD* pMin);
 MAPTILE* GetCurrentMap(void);	// returns a pointer to the current loaded map data
 UDWORD GetHeightOfMap(void);
 UDWORD GetWidthOfMap(void);
-extern BOOL readVisibilityData(UBYTE* pFileData, UDWORD fileSize);
-extern BOOL writeVisibilityData(STRING* pFileName);
+extern BOOL readVisibilityData(uint8_t* pFileData, UDWORD fileSize);
+extern BOOL writeVisibilityData(char* pFileName);
 extern void mapFreeTilesAndStrips(void);
 
 //scroll min and max values

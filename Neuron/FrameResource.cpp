@@ -7,7 +7,7 @@
 // Local prototypes
 void ResetBinaryResourceTypeCount(void);
 
-static void ReleaseWRF(UBYTE** pBuffer);
+static void ReleaseWRF(uint8_t** pBuffer);
 
 static RES_TYPE* psResTypes = nullptr;
 
@@ -21,14 +21,14 @@ static RES_TYPE* psResTypes = nullptr;
 #define resGetResBlockID(psRes) (psRes->blockID)
 
 /* The initial resource directory and the current resource directory */
-STRING aResDir[FILE_MAXCHAR];
-STRING aCurrResDir[FILE_MAXCHAR];
+char aResDir[FILE_MAXCHAR];
+char aCurrResDir[FILE_MAXCHAR];
 
 // the current resource block ID
 static SDWORD resBlockID;
 
 // buffer to load file data into
-static UBYTE* pFileBuffer = nullptr;
+static uint8_t* pFileBuffer = nullptr;
 static SDWORD fileBufferSize = 0;
 
 void ResetResourceFile(void);
@@ -78,12 +78,12 @@ void resShutDown(void)
 }
 
 // set the base resource directory
-void resSetBaseDir(STRING* pResDir) { strncpy(aResDir, pResDir, FILE_MAXCHAR - 1); }
+void resSetBaseDir(char* pResDir) { strncpy(aResDir, pResDir, FILE_MAXCHAR - 1); }
 
 /* Parse the res file */
-BOOL resLoad(const STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD bufferSize)
+BOOL resLoad(const char* pResFile, SDWORD blockID, uint8_t* pLoadBuffer, SDWORD bufferSize)
 {
-  UBYTE* pBuffer;
+  uint8_t* pBuffer;
   UDWORD size;
 
   strcpy(aCurrResDir, aResDir);
@@ -183,12 +183,12 @@ BOOL resAddFileLoad(const char* pType, RES_FILELOAD fileLoad, RES_FREE release)
 #endif
 
 // Make a string lower case
-void resToLower(STRING* pStr)
+void resToLower(char* pStr)
 {
   while (*pStr != 0)
   {
     if (isupper(*pStr))
-      *pStr = static_cast<STRING>(*pStr - static_cast<STRING>('A' - 'a'));
+      *pStr = static_cast<char>(*pStr - static_cast<char>('A' - 'a'));
     pStr += 1;
   }
 }
@@ -214,14 +214,14 @@ UDWORD GetLastHashName(void) { return (LastHashName); }
 void SetLastHashName(UDWORD HashName) { LastHashName = HashName; }
 
 // load a file from disk into a fixed memory buffer
-BOOL resLoadFromDisk(STRING* pFileName, UBYTE** ppBuffer, UDWORD* pSize)
+BOOL resLoadFromDisk(char* pFileName, uint8_t** ppBuffer, UDWORD* pSize)
 {
   DWORD bytesRead;
 
   *ppBuffer = pFileBuffer;
 
   // try and open the file
-  std::string fullname = to_string(FileSys::GetSubDirectoryA()) + pFileName;
+  std::string fullname = to_string(FileSys::GetHomeDirectory()) + pFileName;
   HANDLE hFile = CreateFileA(fullname.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
   if (hFile == INVALID_HANDLE_VALUE)
   {
@@ -255,9 +255,9 @@ BOOL resLoadFromDisk(STRING* pFileName, UBYTE** ppBuffer, UDWORD* pSize)
 // Structure for each file currently in use in the resource  ... probably only going to be one ... but we will handle upto MAXLOADEDRESOURCE
 struct RESOURCEFILE
 {
-  UBYTE* pBuffer;	// a pointer to the data
+  uint8_t* pBuffer;	// a pointer to the data
   UDWORD size;	// number of bytes
-  UBYTE type;	// what type of resource is it
+  uint8_t type;	// what type of resource is it
 };
 
 #define RESFILETYPE_EMPTY (0)			// empty entry
@@ -288,7 +288,7 @@ SDWORD FindEmptyResourceFile(void)
 BOOL RetreiveResourceFile(char* ResourceName, RESOURCEFILE** NewResource)
 {
   UDWORD size;
-  UBYTE* pBuffer;
+  uint8_t* pBuffer;
 
   SDWORD ResID = FindEmptyResourceFile();
   if (ResID == -1)
@@ -381,14 +381,14 @@ void resDataInit(RES_DATA* psRes, const char* DebugName, UDWORD DataIDHash, void
 #ifndef FINALBUILD		// dont want this in final psx version
 
 /* Call the load function for a file */
-BOOL resLoadFile(const char* pType, STRING* pFile)
+BOOL resLoadFile(const char* pType, char* pFile)
 {
   RES_TYPE* psT;
-  //	UBYTE		*pBuffer;
+  //	uint8_t		*pBuffer;
   //	UDWORD		size;
   void* pData;
   RES_DATA* psRes;
-  STRING aFileName[FILE_MAXCHAR];
+  char aFileName[FILE_MAXCHAR];
 
   BOOL loadresource = TRUE;
   if (resPreLoadCallback)
@@ -455,7 +455,7 @@ BOOL resLoadFile(const char* pType, STRING* pFile)
       }
 
       // Now process the buffer data
-      if (!psT->buffLoad(Resource->pBuffer, Resource->size, &pData))
+      if (!psT->buffLoad((const char*)Resource->pBuffer, Resource->size, &pData))
         return FALSE;
 
       FreeResourceFile(Resource);
@@ -533,7 +533,7 @@ void* resGetDataFromHash(const char* pType, UDWORD HashedID)
 }
 
 /* Return the resource for a type and ID */
-void* resGetData(const char* pType, const STRING* pID)
+void* resGetData(const char* pType, const char* pID)
 {
   RES_TYPE* psT;
   RES_DATA* psRes;
@@ -601,7 +601,7 @@ BOOL resGetHashfromData(const char* pType, void* pData, UDWORD* pHash)
 }
 
 /* Simply returns true if a resource is present */
-BOOL resPresent(const char* pType, const STRING* pID)
+BOOL resPresent(const char* pType, const char* pID)
 {
   RES_TYPE* psT;
   RES_DATA* psRes;
@@ -741,12 +741,12 @@ void resReleaseAllData(void)
 
 #define MAXWRFSIZE (64000)	// the max size of a wrf file (this amount is taken out of the cache space)
 
-BOOL LoadWRF(const char* pResFile, UBYTE** pBuffer, UDWORD* size)
+BOOL LoadWRF(const char* pResFile, uint8_t** pBuffer, UDWORD* size)
 {
   return (loadFile2(pResFile, pBuffer, size,TRUE));		// on the PC (and now the PSX) we just allocate the memory 
 }
 
-static void ReleaseWRF(UBYTE** pBuffer)
+static void ReleaseWRF(uint8_t** pBuffer)
 {
   // now free up the memory for the .wrf file
   FREE(*pBuffer);

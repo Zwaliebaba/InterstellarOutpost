@@ -38,7 +38,7 @@ using CONSOLE = struct _console
 /* Definition of a message */
 using CONSOLE_MESSAGE = struct _console_message
 {
-  STRING text[MAX_CONSOLE_STRING_LENGTH];		// Text of the message
+  char text[MAX_CONSOLE_STRING_LENGTH];		// Text of the message
   UDWORD timeAdded;								// When was it added to our list?
   //UDWORD	screenIndex;							// Info for justification
   UDWORD JustifyType;
@@ -50,8 +50,8 @@ using CONSOLE_MESSAGE = struct _console_message
 
 extern char ConsoleString[MAX_CONSOLE_TMP_STRING_LENGTH];
 
-extern void consolePrintf(SBYTE* layout, ...);
-extern BOOL addConsoleMessage(const STRING* messageText, CONSOLE_TEXT_JUSTIFICATION jusType);
+extern void consolePrintf(const char* layout, ...);
+extern BOOL addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType);
 extern void updateConsoleMessages(void);
 extern void initConsoleMessages(void);
 extern void setConsoleMessageDuration(UDWORD time);

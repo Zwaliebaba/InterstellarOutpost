@@ -47,13 +47,13 @@ enum
 
 using TOKENID = struct
 {
-  STRING* Token;
+  char* Token;
   SWORD ID;
 };
 
 using RESEARCHICON = struct
 {
-  STRING* Token;
+  char* Token;
   SWORD ID;
   SWORD IMD;
 };
@@ -79,7 +79,7 @@ using BUTTON_SURFACE = struct
 #define IsBufferInUse(x) ((x)->flags&RENDERED_BUTTON_InUse==RENDERED_BUTTON_InUse)
 
 typedef struct {
-	UBYTE flags;		// see RENDERED_BUTTON flags above
+	uint8_t flags;		// see RENDERED_BUTTON flags above
 	UWORD ImdRotation;		
 	UDWORD State;		// Copy of widget's state so we know if state has changed.
 	void *Data;			// Any data we want to attach.

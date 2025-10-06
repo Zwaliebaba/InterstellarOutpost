@@ -13,7 +13,7 @@ static PIEPIXEL scrPoints[pie_MAX_POLYS];
 static PIEVERTEX pieVrts[pie_MAX_POLY_VERTS];
 static PIEVERTEX clippedVrts[pie_MAX_POLY_VERTS];
 static D3DTLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
-static UBYTE aByteScale[256][256];
+static uint8_t aByteScale[256][256];
 
 void pie_DownLoadBufferToScreen(void* pSrcData, UDWORD destX, UDWORD destY, UDWORD srcWidth, UDWORD srcHeight, UDWORD srcStride)
 {
@@ -29,7 +29,7 @@ void pie_RectFilter(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour)
     iV_TransBoxFill(x0, y0, x1, y1);
 }
 
-void pie_CornerBox(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, UBYTE a, UBYTE b, UBYTE c, UBYTE d) {}
+void pie_CornerBox(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, uint8_t a, uint8_t b, uint8_t c, uint8_t d) {}
 
 #define D3D_VIEW_WINDOW
 #ifndef D3D_VIEW_WINDOW
@@ -394,12 +394,12 @@ void pie_InitMaths(void)
       UDWORD bigC = a * b;
       bigC /= UBYTE_MAX;
       ASSERT_TEXT(bigC <= UBYTE_MAX,"light_InitMaths; rounding error");
-      UBYTE c = static_cast<UBYTE>(bigC);
+      uint8_t c = static_cast<uint8_t>(bigC);
       aByteScale[a][b] = c;
     }
 }
 
-UBYTE pie_ByteScale(UBYTE a, UBYTE b) { return aByteScale[a][b]; }
+uint8_t pie_ByteScale(uint8_t a, uint8_t b) { return aByteScale[a][b]; }
 
 void pie_doWeirdBoxFX(UDWORD x, UDWORD y, UDWORD x2, UDWORD y2, UDWORD trans)
 {

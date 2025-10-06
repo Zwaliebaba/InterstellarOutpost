@@ -18,22 +18,22 @@
 #define CLUSTER_STRUCTURE		0x10
 
 // Indirect the cluster ID to an actual cluster number
-UBYTE aClusterMap[CLUSTER_MAX];
+uint8_t aClusterMap[CLUSTER_MAX];
 
 // flag to note when a cluster needs the cluster empty callback
-UBYTE aClusterEmpty[CLUSTER_MAX];
+uint8_t aClusterEmpty[CLUSTER_MAX];
 
 // number of droids in a cluster
 UWORD aClusterUsage[CLUSTER_MAX];
 
 // whether a cluster can be seen by a player
-UBYTE aClusterVisibility[CLUSTER_MAX];
+uint8_t aClusterVisibility[CLUSTER_MAX];
 
 // when a cluster was last attacked
 UDWORD aClusterAttacked[CLUSTER_MAX];
 
 // information about the cluster
-UBYTE aClusterInfo[CLUSTER_MAX];
+uint8_t aClusterInfo[CLUSTER_MAX];
 
 // initialise the cluster system
 void clustInitialize(void)
@@ -44,12 +44,12 @@ void clustInitialize(void)
 
   ASSERT_TEXT(CLUSTER_MAX <= UBYTE_MAX, "clustInitialse: invalid CLUSTER_MAX, this is a BUILD error");
 
-  memset(aClusterMap, 0, sizeof(UBYTE) * CLUSTER_MAX);
-  memset(aClusterEmpty, 0, sizeof(UBYTE) * CLUSTER_MAX);
+  memset(aClusterMap, 0, sizeof(uint8_t) * CLUSTER_MAX);
+  memset(aClusterEmpty, 0, sizeof(uint8_t) * CLUSTER_MAX);
   memset(aClusterUsage, 0, sizeof(UWORD) * CLUSTER_MAX);
-  memset(aClusterVisibility, 0, sizeof(UBYTE) * CLUSTER_MAX);
+  memset(aClusterVisibility, 0, sizeof(uint8_t) * CLUSTER_MAX);
   memset(aClusterAttacked, 0, sizeof(UDWORD) * CLUSTER_MAX);
-  memset(aClusterInfo, 0, sizeof(UBYTE) * CLUSTER_MAX);
+  memset(aClusterInfo, 0, sizeof(uint8_t) * CLUSTER_MAX);
 
   for (player = 0; player < MAX_PLAYERS; player++)
   {
@@ -185,14 +185,14 @@ void _clustAddDroid(DROID* psDroid, SDWORD cluster)
   clustRemoveObject((BASE_OBJECT*)psDroid);
 
   aClusterUsage[cluster] += 1;
-  psDroid->cluster = static_cast<UBYTE>(cluster);
+  psDroid->cluster = static_cast<uint8_t>(cluster);
   for (player = 0; player < MAX_PLAYERS; player++)
     if (psDroid->visible[player])
       aClusterVisibility[cluster] |= (1 << player);
 
   for (psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
   {
-    if (psCurr->cluster == static_cast<UBYTE>(cluster))
+    if (psCurr->cluster == static_cast<uint8_t>(cluster))
       continue;
 
     xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psCurr->x);
@@ -237,14 +237,14 @@ void _clustAddStruct(STRUCTURE* psStruct, SDWORD cluster)
   clustRemoveObject((BASE_OBJECT*)psStruct);
 
   aClusterUsage[cluster] += 1;
-  psStruct->cluster = static_cast<UBYTE>(cluster);
+  psStruct->cluster = static_cast<uint8_t>(cluster);
   for (player = 0; player < MAX_PLAYERS; player++)
     if (psStruct->visible[player])
       aClusterVisibility[cluster] |= (1 << player);
 
   for (psCurr = apsStructLists[psStruct->player]; psCurr; psCurr = psCurr->psNext)
   {
-    if (psCurr->cluster == static_cast<UBYTE>(cluster))
+    if (psCurr->cluster == static_cast<uint8_t>(cluster))
       continue;
 
     xdiff = static_cast<SDWORD>(psStruct->x) - static_cast<SDWORD>(psCurr->x);
@@ -302,7 +302,7 @@ void clustDisplay(void)
   SDWORD cluster, map, player;
   DROID* psDroid;
   STRUCTURE* psStruct;
-  STRING aBuff[255];
+  char aBuff[255];
   BOOL found;
   SDWORD numUsed;
 
@@ -385,7 +385,7 @@ void clustUpdateObject(BASE_OBJECT* psObj)
       if (aClusterMap[i] == oldCluster)
       {
         // found the old cluster - change it to the new one
-        aClusterMap[i] = static_cast<UBYTE>(newCluster);
+        aClusterMap[i] = static_cast<uint8_t>(newCluster);
         aClusterAttacked[newCluster] = aClusterAttacked[oldCluster];
         //				aClusterVisibility[newCluster] = aClusterVisibility[oldCluster];
         aClusterVisibility[newCluster] = 0;
@@ -403,12 +403,12 @@ void clustUpdateObject(BASE_OBJECT* psObj)
       if (aClusterMap[i] == 0)
       {
         // found a free cluster
-        aClusterMap[i] = static_cast<UBYTE>(newCluster);
+        aClusterMap[i] = static_cast<uint8_t>(newCluster);
         break;
       }
 
   // store the information about this cluster
-  aClusterInfo[newCluster] = static_cast<UBYTE>(psObj->player & CLUSTER_PLAYER_MASK);
+  aClusterInfo[newCluster] = static_cast<uint8_t>(psObj->player & CLUSTER_PLAYER_MASK);
   switch (psObj->type)
   {
     case OBJ_DROID:

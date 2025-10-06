@@ -9,18 +9,18 @@
 GATEWAY* psGateways;
 
 // the RLE map zones for each tile
-UBYTE** apRLEZones;
+uint8_t** apRLEZones;
 
 // the number of map zones
 SDWORD gwNumZones;
 
 // The zone equivalence tables - shows which land zones
 // border on a water zone
-UBYTE* aNumEquiv;
-UBYTE** apEquivZones;
+uint8_t* aNumEquiv;
+uint8_t** apEquivZones;
 
 // note which zones have a gateway to them and can therefore be reached
-UBYTE* aZoneReachable;
+uint8_t* aZoneReachable;
 
 // link all the gateways together
 BOOL gwLinkGateways(void);
@@ -112,10 +112,10 @@ BOOL gwNewGateway(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
   }
 
   // initialise the gateway
-  psNew->x1 = static_cast<UBYTE>(x1);
-  psNew->y1 = static_cast<UBYTE>(y1);
-  psNew->x2 = static_cast<UBYTE>(x2);
-  psNew->y2 = static_cast<UBYTE>(y2);
+  psNew->x1 = static_cast<uint8_t>(x1);
+  psNew->y1 = static_cast<uint8_t>(y1);
+  psNew->x2 = static_cast<uint8_t>(x2);
+  psNew->y2 = static_cast<uint8_t>(y2);
   psNew->zone1 = 0;
   psNew->zone2 = 0;
   psNew->psLinks = nullptr;
@@ -155,10 +155,10 @@ BOOL gwNewLinkGateway(SDWORD x, SDWORD y)
   }
 
   // initialise the gateway
-  psNew->x1 = static_cast<UBYTE>(x);
-  psNew->y1 = static_cast<UBYTE>(y);
-  psNew->x2 = static_cast<UBYTE>(x);
-  psNew->y2 = static_cast<UBYTE>(y);
+  psNew->x1 = static_cast<uint8_t>(x);
+  psNew->y1 = static_cast<uint8_t>(y);
+  psNew->x2 = static_cast<uint8_t>(x);
+  psNew->y2 = static_cast<uint8_t>(y);
   psNew->zone1 = 0;
   psNew->zone2 = 0;
   psNew->psLinks = nullptr;
@@ -374,19 +374,19 @@ void gwFreeGateway(GATEWAY* psDel)
 }
 
 // load a gateway list
-BOOL gwLoadGateways(UBYTE* pFileBuffer, UDWORD fileSize)
+BOOL gwLoadGateways(uint8_t* pFileBuffer, UDWORD fileSize)
 {
   SDWORD numGW, x1, y1, x2, y2;
 
   // get the number of gateways
-  UBYTE* pPos = pFileBuffer;
-  sscanf((STRING*)pPos, "%d", &numGW);
+  uint8_t* pPos = pFileBuffer;
+  sscanf((char*)pPos, "%d", &numGW);
   for (; *pPos != '\n' && pPos < (pFileBuffer + fileSize); pPos += 1);
   pPos += 1;
 
   while ((pPos < (pFileBuffer + fileSize)) && (numGW > 0))
   {
-    sscanf((STRING*)pPos, "%d %d %d %d", &x1, &y1, &x2, &y2);
+    sscanf((char*)pPos, "%d %d %d %d", &x1, &y1, &x2, &y2);
 
     if (!gwNewGateway(x1, y1, x2, y2))
       return FALSE;
@@ -533,19 +533,19 @@ BOOL gwLinkGateways(void)
   BOOL bZone1, bAddLink;
 
   // note which zones have a gateway
-  aZoneReachable = static_cast<UBYTE*>(MALLOC(sizeof(UBYTE) * gwNumZones));
+  aZoneReachable = static_cast<uint8_t*>(MALLOC(sizeof(uint8_t) * gwNumZones));
   if (aZoneReachable == nullptr)
   {
     DBERROR(("gwLinkGateways: out of memory"));
     return FALSE;
   }
-  memset(aZoneReachable, 0, sizeof(UBYTE) * gwNumZones);
+  memset(aZoneReachable, 0, sizeof(uint8_t) * gwNumZones);
 
   // initialise the zones for the gateways
   for (psCurr = psGateways; psCurr; psCurr = psCurr->psNext)
   {
     // a gateway is always in it's own zone1
-    psCurr->zone1 = static_cast<UBYTE>(gwGetZone(psCurr->x1, psCurr->y1));
+    psCurr->zone1 = static_cast<uint8_t>(gwGetZone(psCurr->x1, psCurr->y1));
 
     if (psCurr->flags & GWR_WATERLINK)
     {
@@ -565,7 +565,7 @@ BOOL gwLinkGateways(void)
       x = (psCurr->x2 - psCurr->x1) / 2 + psCurr->x1;
       y = psCurr->y1 + 1;
     }
-    psCurr->zone2 = static_cast<UBYTE>(gwGetZone(x, y));
+    psCurr->zone2 = static_cast<uint8_t>(gwGetZone(x, y));
 
     ASSERT_TEXT(psCurr->flags & GWR_WATERLINK || gwCheckFloodTiles(psCurr),
              "gwLinkGateways: Gateway at (%d,%d)->(%d,%d) is too close to a blocking tile. Zones %d, %d", psCurr->x1,psCurr->y1, psCurr->x2,psCurr->y2
@@ -617,8 +617,8 @@ BOOL gwLinkGateways(void)
     }
     else
       psCurr->psLinks = nullptr;
-    psCurr->zone1Links = static_cast<UBYTE>(zone1Links);
-    psCurr->zone2Links = static_cast<UBYTE>(zone2Links);
+    psCurr->zone1Links = static_cast<uint8_t>(zone1Links);
+    psCurr->zone2Links = static_cast<uint8_t>(zone2Links);
 
     // generate the links starting with all those through zone1
     link = 0;
@@ -689,7 +689,7 @@ UDWORD gwZoneLineSize(UDWORD Line)
   ASSERT_TEXT(Line < static_cast<UDWORD>(gwMapHeight()),"gwNewZoneLine : Invalid line requested");
   ASSERT_TEXT(apRLEZones != NULL,"gwNewZoneLine : NULL Zone map");
 
-  UBYTE* pCode = apRLEZones[Line];
+  uint8_t* pCode = apRLEZones[Line];
 
   while (x < static_cast<UDWORD>(gwMapWidth()))
   {
@@ -707,7 +707,7 @@ BOOL gwNewZoneMap(void)
   if (apRLEZones != nullptr)
     gwFreeZoneMap();
 
-  apRLEZones = static_cast<UBYTE**>(MALLOC(sizeof(UBYTE *) * gwMapHeight()));
+  apRLEZones = static_cast<uint8_t**>(MALLOC(sizeof(uint8_t *) * gwMapHeight()));
   if (apRLEZones == nullptr)
   {
     DBERROR(("gwNewZoneMap: Out of memory"));
@@ -722,7 +722,7 @@ BOOL gwNewZoneMap(void)
 
 // Create a new empty zone map line in the zone map.
 //
-UBYTE* gwNewZoneLine(UDWORD Line, UDWORD Size)
+uint8_t* gwNewZoneLine(UDWORD Line, UDWORD Size)
 {
   ASSERT_TEXT(Line < static_cast<UDWORD>(gwMapHeight()),"gwNewZoneLine : Invalid line requested");
   ASSERT_TEXT(apRLEZones != NULL,"gwNewZoneLine : NULL Zone map");
@@ -730,7 +730,7 @@ UBYTE* gwNewZoneLine(UDWORD Line, UDWORD Size)
   if (apRLEZones[Line] != nullptr)
     FREE(apRLEZones[Line]);
 
-  apRLEZones[Line] = static_cast<UBYTE*>(MALLOC(Size));
+  apRLEZones[Line] = static_cast<uint8_t*>(MALLOC(Size));
   if (apRLEZones[Line] == nullptr)
   {
     DBERROR(("gwNewZoneLine: Out of memory"));
@@ -748,10 +748,10 @@ BOOL gwCreateNULLZoneMap(void)
 
   for (SDWORD y = 0; y < gwMapHeight(); y++)
   {
-    UBYTE* pBuf = gwNewZoneLine(y, 2);
+    uint8_t* pBuf = gwNewZoneLine(y, 2);
     if (!pBuf)
       return FALSE;
-    pBuf[0] = static_cast<UBYTE>(gwMapWidth());
+    pBuf[0] = static_cast<uint8_t>(gwMapWidth());
     pBuf[1] = 0;
   }
 
@@ -802,7 +802,7 @@ BOOL gwNewEquivTable(SDWORD numZones)
   ASSERT_TEXT(numZones < UBYTE_MAX, "gwNewEquivTable: invalid number of zones");
 
   gwNumZones = numZones;
-  aNumEquiv = static_cast<UBYTE*>(MALLOC(sizeof(UBYTE) * numZones));
+  aNumEquiv = static_cast<uint8_t*>(MALLOC(sizeof(uint8_t) * numZones));
   if (aNumEquiv == nullptr)
   {
     DBERROR(("gwNewEquivTable: out of memory"));
@@ -811,7 +811,7 @@ BOOL gwNewEquivTable(SDWORD numZones)
   for (i = 0; i < numZones; i += 1)
     aNumEquiv[i] = 0;
 
-  apEquivZones = static_cast<UBYTE**>(MALLOC(sizeof(UBYTE *) * numZones));
+  apEquivZones = static_cast<uint8_t**>(MALLOC(sizeof(uint8_t *) * numZones));
   if (apEquivZones == nullptr)
   {
     DBERROR(("gwNewEquivTable: out of memory"));
@@ -839,20 +839,20 @@ void gwFreeEquivTable(void)
 }
 
 // set the zone equivalence for a zone
-BOOL gwSetZoneEquiv(SDWORD zone, SDWORD numEquiv, UBYTE* pEquiv)
+BOOL gwSetZoneEquiv(SDWORD zone, SDWORD numEquiv, uint8_t* pEquiv)
 {
   ASSERT_TEXT(aNumEquiv != NULL && apEquivZones != NULL, "gwSetZoneEquiv: equivalence arrays not initialised");
   ASSERT_TEXT(zone < gwNumZones, "gwSetZoneEquiv: invalid zone");
   ASSERT_TEXT(numEquiv <= gwNumZones, "gwSetZoneEquiv: invalid number of zone equivalents");
 
-  apEquivZones[zone] = static_cast<UBYTE*>(MALLOC(sizeof(UBYTE) * numEquiv));
+  apEquivZones[zone] = static_cast<uint8_t*>(MALLOC(sizeof(uint8_t) * numEquiv));
   if (apEquivZones[zone] == nullptr)
   {
     DBERROR(("gwSetZoneEquiv: out of memory"));
     return FALSE;
   }
 
-  aNumEquiv[zone] = static_cast<UBYTE>(numEquiv);
+  aNumEquiv[zone] = static_cast<uint8_t>(numEquiv);
   for (SDWORD i = 0; i < numEquiv; i += 1)
     apEquivZones[zone][i] = pEquiv[i];
 

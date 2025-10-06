@@ -16,9 +16,10 @@
 #define RESID_MAXCHAR		40
 
 /* Function pointer for a function that loads from a memory buffer */
-using RES_BUFFERLOAD = BOOL(*)(UBYTE* pBuffer, UDWORD size, void** pData);
+using RES_BUFFERLOAD = BOOL(*)(const char* pBuffer, UDWORD size, void** pData);
+
 /* Function pointer for a function that loads from a filename */
-using RES_FILELOAD = BOOL(*)(STRING* pFile, void** pData);
+using RES_FILELOAD = BOOL(*)(char* pFile, void** pData);
 
 /* Function pointer for releasing a resource loaded by the above functions */
 using RES_FREE = void(*)(const void* pData);
@@ -31,7 +32,7 @@ struct RES_DATA
   // aID[]  is not initialised ... but for debug reasons it should be valid for PC WRF loading .... PLEASE WRITE THE CODE SOON !!!!
   // This is for debug use only !!!!!!!!!!
 #ifdef _DEBUG
-  STRING aID[RESID_MAXCHAR];	// ID of the resource - filename from the .wrf - e.g. "TRON.PIE"
+  char aID[RESID_MAXCHAR];	// ID of the resource - filename from the .wrf - e.g. "TRON.PIE"
 #endif
   void* pData;				// pointer to the acutal data
   SDWORD blockID;			// which of the blocks is it in (so we can clear some of them...)
@@ -47,7 +48,7 @@ struct RES_DATA
 struct RES_TYPE
 {
   // type is still needed on psx ... strings are defined in source - data.c (yak!)
-  STRING aType[RESTYPE_MAXCHAR];		// type string (e.g. "PIE"	 - just for debug use only, only aplicable when loading from wrf (not wdg)
+  char aType[RESTYPE_MAXCHAR];		// type string (e.g. "PIE"	 - just for debug use only, only aplicable when loading from wrf (not wdg)
 
   RES_BUFFERLOAD buffLoad;	// routine to process the data for this type 
   RES_FREE release;			// routine to release the data (NULL indicates none)
@@ -75,11 +76,11 @@ extern BOOL resInitialize(void);
 extern void resShutDown(void);
 
 // set the base resource directory
-extern void resSetBaseDir(STRING* pResDir);
+extern void resSetBaseDir(char* pResDir);
 
 /* Parse the res file */
 struct BLOCK_HEAP;
-extern BOOL resLoad(const STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD bufferSize);
+extern BOOL resLoad(const char* pResFile, SDWORD blockID, uint8_t* pLoadBuffer, SDWORD bufferSize);
 
 /* Release all the resources currently loaded and the resource load functions */
 extern void resReleaseAll(void);
@@ -97,16 +98,16 @@ extern BOOL resAddBufferLoad(const char* pType, RES_BUFFERLOAD buffLoad, RES_FRE
 extern BOOL resAddFileLoad(const char* pType, RES_FILELOAD fileLoad, RES_FREE release);
 
 /* Call the load function for a file */
-extern BOOL resLoadFile(const char* pType, STRING* pFile);
+extern BOOL resLoadFile(const char* pType, char* pFile);
 
 // Add data to the resource system
-extern BOOL resAddData(const char* pType, STRING* pID, void* pData);
+extern BOOL resAddData(const char* pType, char* pID, void* pData);
 
 /* Return the resource for a type and ID */
 extern void* resGetDataFromHash(const char* pType, UDWORD HashedID);
-extern void* resGetData(const char* pType, const STRING* pID);
-extern BOOL resPresent(const char* pType, const STRING* pID);
-void resToLower(STRING* pStr);
+extern void* resGetData(const char* pType, const char* pID);
+extern BOOL resPresent(const char* pType, const char* pID);
+void resToLower(char* pStr);
 
 // return the ID string for a piece of data
 //extern BOOL resGetIDfromData(const char* pType, void *pData, STRING **ppID); // no longer valid use the function below
@@ -126,8 +127,8 @@ UDWORD GetLastHashName(void);
 // Set the resource name of the last resource file loaded
 void SetLastHashName(UDWORD HashName);
 
-BOOL LoadWRF(const char* pResFile, UBYTE** pBuffer, UDWORD* size);
-UDWORD ReadWDGData(UDWORD WDGoffset, UBYTE* DestinationAddress, UDWORD BytesToLoad);
+BOOL LoadWRF(const char* pResFile, uint8_t** pBuffer, UDWORD* size);
+UDWORD ReadWDGData(UDWORD WDGoffset, uint8_t* DestinationAddress, UDWORD BytesToLoad);
 BOOL OpenWDG(char* WDGname);
 BOOL IsWDGopen(void);
 void CloseWDG(void);

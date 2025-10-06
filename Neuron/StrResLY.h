@@ -10,7 +10,7 @@
 extern STR_RES* psCurrRes;
 
 /* Set the current input buffer for the lexer - used by strresLoad */
-extern void strresSetInputBuffer(UBYTE* pBuffer, UDWORD size);
+extern void strresSetInputBuffer(const char* pBuffer, UDWORD size);
 
 /* Give access to the line number and current text for error messages */
 extern void strresGetErrorData(int* pLine, char** ppText);
@@ -18,4 +18,4 @@ extern void strresGetErrorData(int* pLine, char** ppText);
 int strres_parse(void);
 
 /* Store a string */
-extern BOOL strresStoreString(STR_RES* psRes, STRING* pID, STRING* pString);
+extern BOOL strresStoreString(STR_RES* psRes, char* pID, char* pString);

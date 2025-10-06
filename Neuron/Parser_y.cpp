@@ -61,7 +61,7 @@ static int g_iCurAnimID = 0;
 static int g_iDummy;
 static VECTOR3D vecPos, vecRot, vecScale;
 
-using YYSTYPE = union
+union YYSTYPE
 {
   float fval;
   long ival;
@@ -469,7 +469,7 @@ int audp_parse();
 
 /* Read a resource file */
 
-BOOL ParseResourceFile(UBYTE* pData, UDWORD fileSize)
+BOOL ParseResourceFile(const char* pData, UDWORD fileSize)
 {
   // Tell lex about the input buffer
   parserSetInputBuffer(pData, fileSize);

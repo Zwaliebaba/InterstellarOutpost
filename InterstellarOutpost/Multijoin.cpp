@@ -32,7 +32,7 @@ extern BOOL multiRequestUp;
 // Local Functions
 BOOL sendVersionCheck();
 BOOL recvVersionCheck(NETMSG* pMsg);
-BOOL intDisplayMultiJoiningStatus(UBYTE joinCount);
+BOOL intDisplayMultiJoiningStatus(uint8_t joinCount);
 void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil);// what to do when a arena player leaves.
 BOOL MultiPlayerLeave(DPID dp);								// remote player has left.
 BOOL MultiPlayerJoin(DPID dp);								// remote player has just joined.
@@ -59,7 +59,7 @@ BOOL sendVersionCheck()
 BOOL recvVersionCheck(NETMSG* pMsg)
 {
   UDWORD extCheat[CHEAT_MAXCHEAT];
-  UBYTE pl;
+  uint8_t pl;
   CHAR sTmp[128];
   NetGet(pMsg, 1, extCheat);
 
@@ -86,7 +86,7 @@ FAILURE:
 
 // Wait For Players
 
-BOOL intDisplayMultiJoiningStatus(UBYTE joinCount)
+BOOL intDisplayMultiJoiningStatus(uint8_t joinCount)
 {
   UDWORD x, y, w, h;
   CHAR sTmp[6];

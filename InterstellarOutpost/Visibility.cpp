@@ -815,14 +815,14 @@ void processVisibility(BASE_OBJECT* psObj)
       if (psObj->visible[i] <= visLevelDec)
         psObj->visible[i] = 0;
       else
-        psObj->visible[i] = static_cast<UBYTE>(psObj->visible[i] - visLevelDec);
+        psObj->visible[i] = static_cast<uint8_t>(psObj->visible[i] - visLevelDec);
     }
     else if (visLevel > psObj->visible[i])
     {
       if (psObj->visible[i] + visLevelInc >= UBYTE_MAX)
         psObj->visible[i] = UBYTE_MAX;
       else
-        psObj->visible[i] = static_cast<UBYTE>(psObj->visible[i] + visLevelInc);
+        psObj->visible[i] = static_cast<uint8_t>(psObj->visible[i] + visLevelInc);
     }
   }
 

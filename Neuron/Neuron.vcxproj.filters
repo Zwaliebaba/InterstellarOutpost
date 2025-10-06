@@ -42,7 +42,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp" />
-    <ClCompile Include="W95trace.cpp" />
     <ClCompile Include="Bar.cpp">
       <Filter>Widget</Filter>
     </ClCompile>
@@ -289,7 +288,6 @@
     <ClInclude Include="Neuron.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="types.h" />
-    <ClInclude Include="w95trace.h" />
     <ClInclude Include="Bar.h">
       <Filter>Widget</Filter>
     </ClInclude>

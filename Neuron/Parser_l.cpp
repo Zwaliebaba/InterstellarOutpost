@@ -186,10 +186,8 @@ static BOOL g_bParsingSubFile;
 static FILE* g_fpOld;
 
 /* Pointer to the input buffer */
-static UBYTE* pInputBuffer = nullptr;
-static UBYTE* pEndBuffer = nullptr;
-
-static int audp_GetChar(void);
+static const char* pInputBuffer = nullptr;
+static const char* pEndBuffer = nullptr;
 
 #undef audp_getc
 #define audp_getc() ( pInputBuffer != pEndBuffer ? *(pInputBuffer++) : EOF )
@@ -687,7 +685,7 @@ int audp_wrap(void)
 
 /* Set the current input buffer for the lexer */
 
-void parserSetInputBuffer(UBYTE* pBuffer, UDWORD size)
+void parserSetInputBuffer(const char* pBuffer, UDWORD size)
 {
   pInputBuffer = pBuffer;
   pEndBuffer = pBuffer + size;

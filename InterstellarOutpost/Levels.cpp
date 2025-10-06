@@ -29,7 +29,7 @@ LEVEL_DATASET* psCurrLevel;
 LEVEL_DATASET sSingleWRF;
 
 // return values from the lexer
-STRING* pLevToken;
+char* pLevToken;
 SDWORD levVal;
 SDWORD levelLoadType;
 
@@ -46,19 +46,6 @@ enum
   LP_DATA,		// data token received
   LP_GAME,		// game token received
 };
-
-/*// the current data file to parse
-static UBYTE	*pDataFile;
-static SDWORD	dataFileSize;
-
-// the current position in the data file
-static UBYTE	*pDataPtr;
-static SDWORD	levLine;
-
-// the token buffer
-#define TOKEN_MAX	255
-static STRING	aTokenBuff[TOKEN_MAX];
-*/
 
 // initialise the level system
 BOOL levInitialize(void)
@@ -99,7 +86,7 @@ void levError(const char* pError)
 }
 
 // find the level dataset
-BOOL levFindDataSet(const STRING* pName, LEVEL_DATASET** ppsDataSet)
+BOOL levFindDataSet(const char* pName, LEVEL_DATASET** ppsDataSet)
 {
   for (LEVEL_DATASET* psNewLevel = psLevels; psNewLevel; psNewLevel = psNewLevel->psNext)
     if (psNewLevel->pName != nullptr)
@@ -113,7 +100,7 @@ BOOL levFindDataSet(const STRING* pName, LEVEL_DATASET** ppsDataSet)
 }
 
 // parse a level description data file
-BOOL levParse(UBYTE* pBuffer, SDWORD size)
+BOOL levParse(uint8_t* pBuffer, SDWORD size)
 {
   SDWORD currData = 0;
   LEVEL_DATASET* psDataSet = nullptr;
@@ -299,7 +286,7 @@ BOOL levParse(UBYTE* pBuffer, SDWORD size)
           }
 #endif
           // store the level name
-          psDataSet->pName = static_cast<STRING*>(MALLOC(strlen(pLevToken) + 1));
+          psDataSet->pName = static_cast<char*>(MALLOC(strlen(pLevToken) + 1));
           if (!psDataSet->pName)
           {
             levError("Out of memory");
@@ -338,7 +325,7 @@ BOOL levParse(UBYTE* pBuffer, SDWORD size)
             psDataSet->game = static_cast<SWORD>(currData);
 
           // store the data name
-          psDataSet->apDataFiles[currData] = static_cast<STRING*>(MALLOC(strlen(pLevToken) + 1));
+          psDataSet->apDataFiles[currData] = static_cast<char*>(MALLOC(strlen(pLevToken) + 1));
           if (!psDataSet->apDataFiles[currData])
           {
             levError("Out of memory");
@@ -435,14 +422,14 @@ BOOL levReleaseAll(void)
 }
 
 // load up a single wrf file
-BOOL levLoadSingleWRF(const STRING* pName)
+BOOL levLoadSingleWRF(const char* pName)
 {
   // free the old data
   levReleaseAll();
 
   // create the dummy level data
   memset(&sSingleWRF, 0, sizeof(LEVEL_DATASET));
-  sSingleWRF.pName = (STRING*)pName;
+  sSingleWRF.pName = (char*)pName;
 
   // load up the WRF
   if (!stageOneInitialize())
@@ -466,7 +453,7 @@ BOOL levLoadSingleWRF(const STRING* pName)
 }
 
 // load up the base data set for a level (used by savegames)
-BOOL levLoadBaseData(const STRING* pName)
+BOOL levLoadBaseData(const char* pName)
 {
   LEVEL_DATASET* psNewLevel;
 
@@ -519,7 +506,7 @@ BOOL levLoadBaseData(const STRING* pName)
 const char* getLevelName(void) { return currentLevelName; }
 
 // load up the data for a level
-BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
+BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
 {
   LEVEL_DATASET* psNewLevel,* psBaseData;
   SDWORD i;

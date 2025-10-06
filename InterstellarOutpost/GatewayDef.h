@@ -27,19 +27,19 @@ enum _gw_link_flags
 
 using GATEWAY = struct _gateway
 {
-  UBYTE x1, y1, x2, y2;
+  uint8_t x1, y1, x2, y2;
 
-  UBYTE zone1;		// zone to the left/above the gateway
-  UBYTE zone2;		// zone to the right/below the gateway
+  uint8_t zone1;		// zone to the left/above the gateway
+  uint8_t zone2;		// zone to the right/below the gateway
 
   struct _gateway* psNext;
 
   GATEWAY_LINK* psLinks;	// array of links to other zones
-  UBYTE zone1Links;	// number of links
-  UBYTE zone2Links;
+  uint8_t zone1Links;	// number of links
+  uint8_t zone2Links;
 
   // Data for the gateway router
-  UBYTE flags;		// open or closed node
+  uint8_t flags;		// open or closed node
   SWORD dist, est;	// distance so far and estimate to end
 
   struct _gateway* psOpen;

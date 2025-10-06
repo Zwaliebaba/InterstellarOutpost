@@ -79,8 +79,8 @@ SDWORD memBlockCmp(UDWORD key1, UDWORD key2)
   UDWORD start1, start2, end1, end2;
 
   // Calculate the edges of the memory blocks
-  start1 = (UDWORD)(static_cast<UBYTE*>(((MEM_NODE*)key1)->pObj) + sizeof(MEM_NODE) + SAFETY_ZONE_SIZE);
-  start2 = (UDWORD)(static_cast<UBYTE*>(((MEM_NODE*)key2)->pObj) + sizeof(MEM_NODE) + SAFETY_ZONE_SIZE);
+  start1 = (UDWORD)(static_cast<uint8_t*>(((MEM_NODE*)key1)->pObj) + sizeof(MEM_NODE) + SAFETY_ZONE_SIZE);
+  start2 = (UDWORD)(static_cast<uint8_t*>(((MEM_NODE*)key2)->pObj) + sizeof(MEM_NODE) + SAFETY_ZONE_SIZE);
   end1 = start1 + ((MEM_NODE*)key1)->size;
   end2 = start2 + ((MEM_NODE*)key2)->size;
 

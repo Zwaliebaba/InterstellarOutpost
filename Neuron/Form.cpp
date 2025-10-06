@@ -23,14 +23,14 @@ using TAB_POS = struct _tab_pos
 static void formSetDefaultColours(W_FORM* psForm)
 {
   static BOOL bDefaultsSet = FALSE;
-  static UBYTE wcol_bkgrnd;
+  static uint8_t wcol_bkgrnd;
   static SDWORD wcol_text;
-  static UBYTE wcol_light;
-  static UBYTE wcol_dark;
-  static UBYTE wcol_hilite;
-  static UBYTE wcol_cursor;
-  static UBYTE wcol_tipbkgrnd;
-  static UBYTE wcol_disable;
+  static uint8_t wcol_light;
+  static uint8_t wcol_dark;
+  static uint8_t wcol_hilite;
+  static uint8_t wcol_cursor;
+  static uint8_t wcol_tipbkgrnd;
+  static uint8_t wcol_disable;
 
   if (bDefaultsSet)
   {
@@ -523,7 +523,7 @@ void widgGetTabs(W_SCREEN* psScreen, UDWORD id, UWORD* pMajor, UWORD* pMinor)
 }
 
 /* Set a colour on a form */
-void widgSetColour(W_SCREEN* psScreen, UDWORD id, UDWORD colour, UBYTE red, UBYTE green, UBYTE blue)
+void widgSetColour(W_SCREEN* psScreen, UDWORD id, UDWORD colour, uint8_t red, uint8_t green, uint8_t blue)
 {
   W_TABFORM* psForm;
 
@@ -835,7 +835,7 @@ void formRun(W_FORM* psWidget, W_CONTEXT* psContext)
 {
   SDWORD mx, my;
   TAB_POS sTabPos;
-  STRING* pTip;
+  char* pTip;
   W_TABFORM* psTabForm;
 
   if (psWidget->style & WFORM_CLICKABLE)
@@ -1234,7 +1234,7 @@ static void formDisplayRTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD wid
       if (i == selected)
       {
         /* Fill in the tab */
-        pie_BoxFillIndex(x0, y + 1, x1 - 1, y1 - 1, static_cast<UBYTE>(*(pColours + WCOL_BKGRND)));
+        pie_BoxFillIndex(x0, y + 1, x1 - 1, y1 - 1, static_cast<uint8_t>(*(pColours + WCOL_BKGRND)));
         /* Draw the outline */
         iV_Line(x0, y, x1 - 1, y, *(pColours + WCOL_LIGHT));
         iV_Line(x1, y, x1, y1 - 2, *(pColours + WCOL_DARK));
@@ -1244,7 +1244,7 @@ static void formDisplayRTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD wid
       else
       {
         /* Fill in the tab */
-        pie_BoxFillIndex(x0 + 1, y + 1, x1 - 2, y1 - 1, static_cast<UBYTE>(*(pColours + WCOL_BKGRND)));
+        pie_BoxFillIndex(x0 + 1, y + 1, x1 - 2, y1 - 1, static_cast<uint8_t>(*(pColours + WCOL_BKGRND)));
         /* Draw the outline */
         iV_Line(x0 + 1, y, x1 - 1, y, *(pColours + WCOL_LIGHT));
         iV_Line(x1 - 1, y, x1 - 1, y1 - 2, *(pColours + WCOL_DARK));

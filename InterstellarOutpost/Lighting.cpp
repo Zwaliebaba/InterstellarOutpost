@@ -14,12 +14,12 @@ UDWORD fogStatus = 0;
 /*	Module function Prototypes */
 
 UDWORD calcDistToTile(UDWORD tileX, UDWORD tileY, iVector* pos);
-void colourTile(SDWORD xIndex, SDWORD yIndex, LIGHT_COLOUR colour, UBYTE percent);
+void colourTile(SDWORD xIndex, SDWORD yIndex, LIGHT_COLOUR colour, uint8_t percent);
 //void	initLighting( void );
 void normalsOnTile(UDWORD tileX, UDWORD tileY, UDWORD quadrant);
 UDWORD numNormals;		// How many normals have we got?
 iVector normals[8];		// Maximum 8 possible normals
-extern void draw3dLine(iVector* src, iVector* dest, UBYTE col);
+extern void draw3dLine(iVector* src, iVector* dest, uint8_t col);
 
 /*****************************************************************************/
 /*
@@ -196,17 +196,17 @@ void calcTileIllum(UDWORD tileX, UDWORD tileY)
       val = 1;
     if (val > 254)
       val = 254;
-    mapTile(tileX, tileY)->illumination = static_cast<UBYTE>(val);
+    mapTile(tileX, tileY)->illumination = static_cast<uint8_t>(val);
   }
   else
   {
-    //	mapTile(tileX,tileY)->illumination = (UBYTE)(((fabs(dotProduct))/256)%16);
+    //	mapTile(tileX,tileY)->illumination = (uint8_t)(((fabs(dotProduct))/256)%16);
     val = ((fabs(dotProduct)) / 256);
     if (val == 0)
       val = 1;
     if (val > 15)
       val = 15;
-    mapTile(tileX, tileY)->illumination = static_cast<UBYTE>(val);
+    mapTile(tileX, tileY)->illumination = static_cast<uint8_t>(val);
   }
 }
 
@@ -428,7 +428,7 @@ void processLight(LIGHT* psLight)
         // Might go off the grid for light ranges > one tile
         //					if(i<visibleXTiles AND j<visibleYTiles AND i>=0 AND j>=0)
         if (xIndex >= 0 AND yIndex >= 0 AND xIndex < static_cast<SDWORD>(visibleXTiles) AND yIndex < static_cast<SDWORD>(visibleYTiles))
-          colourTile(xIndex, yIndex, static_cast<LIGHT_COLOUR>(psLight->colour), static_cast<UBYTE>(2 * percent));
+          colourTile(xIndex, yIndex, static_cast<LIGHT_COLOUR>(psLight->colour), static_cast<uint8_t>(2 * percent));
       }
     }
 }
@@ -453,7 +453,7 @@ UDWORD calcDistToTile(UDWORD tileX, UDWORD tileY, iVector* pos)
   return static_cast<UDWORD>(sqrt(total));
 }
 
-void colourTile(SDWORD xIndex, SDWORD yIndex, LIGHT_COLOUR colour, UBYTE percent)
+void colourTile(SDWORD xIndex, SDWORD yIndex, LIGHT_COLOUR colour, uint8_t percent)
 {
   ASSERT_TEXT(xIndex<LAND_XGRD,"X Colour Value out of range (above) for lighting");
   ASSERT_TEXT(yIndex<LAND_YGRD,"Y Colour Value out of range (above)for lighting");
@@ -562,12 +562,12 @@ void calcDroidIllumination(DROID* psDroid)
   UDWORD retVal = presVal + MAKEINT(adjust);
   if (retVal > 255)
     retVal = 255;
-  psDroid->illumination = static_cast<UBYTE>(retVal);
+  psDroid->illumination = static_cast<uint8_t>(retVal);
 }
 
 //#define EDGE_FOG
 
-UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, SDWORD dz, UDWORD* pSpecular)
+UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWORD* pSpecular)
 {
   SDWORD umbra;
   SDWORD cosA, sinA;
@@ -622,7 +622,7 @@ UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, SDWORD dz, UDWORD*
     //no fog
     //software version so return an 8 bit light value
     *pSpecular = 0;
-    return pie_ByteScale(brightness, static_cast<UBYTE>(umbra));
+    return pie_ByteScale(brightness, static_cast<uint8_t>(umbra));
   }
 
   if ((distance) < 32)
@@ -705,12 +705,12 @@ UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, SDWORD dz, UDWORD*
 #endif
   }
   else
-    brightness = pie_ByteScale(brightness, static_cast<UBYTE>(umbra));
+    brightness = pie_ByteScale(brightness, static_cast<uint8_t>(umbra));
 
   if (pie_GetRenderEngine() == ENGINE_GLIDE)//glide
   {
     *pSpecular = 0;
-    lighting.byte.a = static_cast<UBYTE>(fog);
+    lighting.byte.a = static_cast<uint8_t>(fog);
     lighting.byte.r = brightness;
     lighting.byte.g = brightness;
     lighting.byte.b = brightness;
@@ -726,15 +726,15 @@ UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, SDWORD dz, UDWORD*
   else
   {
     fogColour.argb = pie_GetFogColour();
-    specular.byte.a = static_cast<UBYTE>(fog);
-    specular.byte.r = pie_ByteScale(static_cast<UBYTE>(fog), fogColour.byte.r);
-    specular.byte.g = pie_ByteScale(static_cast<UBYTE>(fog), fogColour.byte.g);
-    specular.byte.b = pie_ByteScale(static_cast<UBYTE>(fog), fogColour.byte.b);
+    specular.byte.a = static_cast<uint8_t>(fog);
+    specular.byte.r = pie_ByteScale(static_cast<uint8_t>(fog), fogColour.byte.r);
+    specular.byte.g = pie_ByteScale(static_cast<uint8_t>(fog), fogColour.byte.g);
+    specular.byte.b = pie_ByteScale(static_cast<uint8_t>(fog), fogColour.byte.b);
     *pSpecular = specular.argb;
 
     //calculate new brightness
     colour = 256 - fog;
-    brightness = pie_ByteScale(static_cast<UBYTE>(colour), brightness);
+    brightness = pie_ByteScale(static_cast<uint8_t>(colour), brightness);
     lighting.byte.a = UBYTE_MAX;
     lighting.byte.r = brightness;
     lighting.byte.g = brightness;

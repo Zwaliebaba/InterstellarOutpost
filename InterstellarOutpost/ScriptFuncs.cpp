@@ -645,7 +645,7 @@ BOOL scrAddDroidToMissionList(void)
   if (!stackPopParams(2, ST_TEMPLATE, &psTemplate, VAL_INT, &player))
     return FALSE;
 
-  /*	if ((UBYTE)player == selectedPlayer )
+  /*	if ((uint8_t)player == selectedPlayer )
 	{
 		ASSERT( (FALSE, "scrAddDroidToMissionList: can't add own player to list") );
 		return FALSE;
@@ -2136,9 +2136,9 @@ BOOL scrSetStructureLimits(void)
   }
 
   STRUCTURE_LIMITS* psStructLimits = asStructLimits[player];
-  psStructLimits[structInc].limit = static_cast<UBYTE>(limit);
+  psStructLimits[structInc].limit = static_cast<uint8_t>(limit);
 #ifdef _WIN32
-  psStructLimits[structInc].globalLimit = static_cast<UBYTE>(limit);
+  psStructLimits[structInc].globalLimit = static_cast<uint8_t>(limit);
 #endif
   return TRUE;
 }
@@ -2200,7 +2200,7 @@ BOOL scrPlaySoundPos(void)
 /* add a text message to the top of the screen for the selected player*/
 BOOL scrShowConsoleText(void)
 {
-  STRING* pText;
+  char* pText;
   SDWORD player;
 
   if (!stackPopParams(2, ST_TEXTSTRING, &pText, VAL_INT, &player))
@@ -2224,7 +2224,7 @@ BOOL scrShowConsoleText(void)
 /* add a text message to the top of the screen for the selected player*/
 BOOL scrAddConsoleText(void)
 {
-  STRING* pText;
+  char* pText;
   SDWORD player;
 
   if (!stackPopParams(2, ST_TEXTSTRING, &pText, VAL_INT, &player))
@@ -2252,7 +2252,7 @@ BOOL scrAddConsoleText(void)
 /* add a text message to the top of the screen for the selected player - without clearing whats there*/
 BOOL scrTagConsoleText(void)
 {
-  STRING* pText;
+  char* pText;
   SDWORD player;
 
   if (!stackPopParams(2, ST_TEXTSTRING, &pText, VAL_INT, &player))
@@ -2501,7 +2501,7 @@ BOOL scrSetRetreatForce(void)
   for (DROID* psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
     numDroids += 1;
 
-  asRunData[player].forceLevel = static_cast<UBYTE>(level * numDroids / 100);
+  asRunData[player].forceLevel = static_cast<uint8_t>(level * numDroids / 100);
 
   return TRUE;
 }
@@ -2526,7 +2526,7 @@ BOOL scrSetRetreatLeadership(void)
     return FALSE;
   }
 
-  asRunData[player].leadership = static_cast<UBYTE>(level);
+  asRunData[player].leadership = static_cast<uint8_t>(level);
 
   return TRUE;
 }
@@ -2571,7 +2571,7 @@ BOOL scrSetGroupRetreatForce(void)
   for (DROID* psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
     numDroids += 1;
 
-  psGroup->sRunData.forceLevel = static_cast<UBYTE>(level * numDroids / 100);
+  psGroup->sRunData.forceLevel = static_cast<uint8_t>(level * numDroids / 100);
 
   return TRUE;
 }
@@ -2596,7 +2596,7 @@ BOOL scrSetRetreatHealth(void)
     return FALSE;
   }
 
-  asRunData[player].healthLevel = static_cast<UBYTE>(health);
+  asRunData[player].healthLevel = static_cast<uint8_t>(health);
 
   return TRUE;
 }
@@ -2615,7 +2615,7 @@ BOOL scrSetGroupRetreatHealth(void)
     return FALSE;
   }
 
-  psGroup->sRunData.healthLevel = static_cast<UBYTE>(health);
+  psGroup->sRunData.healthLevel = static_cast<uint8_t>(health);
 
   return TRUE;
 }
@@ -2635,7 +2635,7 @@ BOOL scrSetGroupRetreatLeadership(void)
     return FALSE;
   }
 
-  psGroup->sRunData.leadership = static_cast<UBYTE>(level);
+  psGroup->sRunData.leadership = static_cast<uint8_t>(level);
 
   return TRUE;
 }
@@ -2643,7 +2643,7 @@ BOOL scrSetGroupRetreatLeadership(void)
 //start a Mission - the missionType is ignored now - gets it from the level data ***********
 BOOL scrStartMission(void)
 {
-  STRING* pGame;
+  char* pGame;
   SDWORD missionType;
   LEVEL_DATASET* psNewLevel;
 
@@ -2933,7 +2933,7 @@ BOOL scrCreateAlliance(void)
   #ifdef _DEBUG
         CONPRINTF(ConsoleString,(ConsoleString,"%d and %d form an alliance.",player1,player2));
   #endif
-        sendAlliance((UBYTE)player1,(UBYTE)player2,ALLIANCE_FORMED,0);
+        sendAlliance((uint8_t)player1,(uint8_t)player2,ALLIANCE_FORMED,0);
       }
     }
   #endif
@@ -2984,7 +2984,7 @@ BOOL scrBreakAlliance(void)
       if(alliances[player1][player2] != ALLIANCE_BROKEN)
       {
         CONPRINTF(ConsoleString,(ConsoleString,"%d and %d break alliance.",player1,player2));
-        sendAlliance((UBYTE)player1,(UBYTE)player2,ALLIANCE_BROKEN,0);
+        sendAlliance((uint8_t)player1,(uint8_t)player2,ALLIANCE_BROKEN,0);
       }
   }
   */
@@ -3677,9 +3677,9 @@ BOOL scrSetAllStructureLimits(void)
   STRUCTURE_LIMITS* psStructLimits = asStructLimits[player];
   for (UDWORD i = 0; i < numStructureStats; i++)
   {
-    psStructLimits[i].limit = static_cast<UBYTE>(limit);
+    psStructLimits[i].limit = static_cast<uint8_t>(limit);
 #ifdef _WIN32
-    psStructLimits[i].globalLimit = static_cast<UBYTE>(limit);
+    psStructLimits[i].globalLimit = static_cast<uint8_t>(limit);
 #endif
   }
 
@@ -4227,7 +4227,7 @@ BOOL scrAddTemplate(void)
 BOOL structDoubleCheck(BASE_STATS* psStat, UDWORD xx, UDWORD yy)
 {
   UDWORD x;
-  UBYTE count = 0;
+  uint8_t count = 0;
 
   auto psBuilding = (STRUCTURE_STATS*)psStat;
 
@@ -4984,7 +4984,7 @@ BOOL scrIsVtol(void)
 BOOL scrTutorialTemplates(void)
 {
   DROID_TEMPLATE* psCurr,* psPrev;
-  STRING pName[MAX_NAME_SIZE];
+  char pName[MAX_NAME_SIZE];
 
   // find ViperLtMGWheels
   strcpy(pName, "ViperLtMGWheels");

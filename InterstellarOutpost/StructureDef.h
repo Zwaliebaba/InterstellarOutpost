@@ -64,8 +64,8 @@ struct FLAG_POSITION : OBJECT_POSITION
 {
   iVector coords;							//the world coords of the Position
   //Position is to be highlighted
-  UBYTE factoryInc;						//indicates whether the first, second etc factory
-  UBYTE factoryType;					//indicates whether standard, cyborg or vtol factory
+  uint8_t factoryInc;						//indicates whether the first, second etc factory
+  uint8_t factoryType;					//indicates whether standard, cyborg or vtol factory
   FLAG_POSITION* psNext;
 };
 
@@ -124,7 +124,7 @@ enum STRUCT_STATES
 //this is sizeof(FACTORY) the largest at present 11-2-99 - increased AB 22-04-99
 #define	MAX_FUNCTIONALITY_SIZE	40
 
-using FUNCTIONALITY = std::array<UBYTE, MAX_FUNCTIONALITY_SIZE>;
+using FUNCTIONALITY = std::array<uint8_t, MAX_FUNCTIONALITY_SIZE>;
 
 struct RESEARCH_FACILITY
 {
@@ -140,10 +140,10 @@ struct RESEARCH_FACILITY
 
 struct FACTORY
 {
-  UBYTE capacity;			/* The max size of body the factory can produce*/
-  UBYTE quantity;			/* The number of droids to produce OR for selectedPlayer, how many loops to perform*/
-  UBYTE loopsPerformed;		/* how many times the loop has been performed*/
-  UBYTE productionOutput;	/* Droid Build Points Produced Per  Build Cycle*/
+  uint8_t capacity;			/* The max size of body the factory can produce*/
+  uint8_t quantity;			/* The number of droids to produce OR for selectedPlayer, how many loops to perform*/
+  uint8_t loopsPerformed;		/* how many times the loop has been performed*/
+  uint8_t productionOutput;	/* Droid Build Points Produced Per  Build Cycle*/
   UDWORD powerAccrued;		/* used to keep track of power before building a droid*/
   BASE_STATS* psSubject;			/* the subject the structure is working on */
   UDWORD timeStarted;		/* The time the building started on the subject*/
@@ -209,7 +209,7 @@ using STRUCTURE = struct STRUCTURE
   //	UDWORD		ref;
   STRUCTURE_STATS* pStructureType;		/* pointer to the structure stats for this 
 											   type of building */
-  UBYTE status;						/* defines whether the structure is being 
+  uint8_t status;						/* defines whether the structure is being 
 											   built, doing nothing or performing a function*/
   //SDWORD		currentBuildPts;			/* the build points currently assigned to this 
   SWORD currentBuildPts;			/* the build points currently assigned to this 
@@ -257,7 +257,7 @@ using STRUCTURE = struct STRUCTURE
 											   necessary for functionality */
   /* The weapons on the structure */
   //UWORD		numWeaps;
-  UBYTE targetted;
+  uint8_t targetted;
   WEAPON asWeaps[STRUCT_MAXWEAPS];
   BASE_OBJECT* psTarget;
 
@@ -269,11 +269,11 @@ using STRUCTURE = struct STRUCTURE
 
 using STRUCTURE_LIMITS = struct _structure_limits
 {
-  UBYTE limit;				/* the number allowed to be built */
-  UBYTE currentQuantity;	/* the number of the type currently 
+  uint8_t limit;				/* the number allowed to be built */
+  uint8_t currentQuantity;	/* the number of the type currently 
 												   built per player*/
 #ifdef _WIN32
-  UBYTE globalLimit;		// multiplayer only. sets the max value selectable (limits changed by player)
+  uint8_t globalLimit;		// multiplayer only. sets the max value selectable (limits changed by player)
 #endif
 };
 
@@ -292,8 +292,8 @@ using STRUCTURE_LIMITS = struct _structure_limits
 
 using PRODUCTION_RUN = struct _production_run
 {
-  UBYTE quantity;			//number to build
-  UBYTE built;				//number built on current run
+  uint8_t quantity;			//number to build
+  uint8_t built;				//number built on current run
   struct DROID_TEMPLATE* psTemplate;		//template to build
 };
 

@@ -9,9 +9,9 @@
 struct BLOCK_HEAP_MEM
 {
   SDWORD size;		// size of block
-  UBYTE* pFree;		// pointer to the start of the free memory section
-  UBYTE* pMem;		// pointer to the base of the memory block
-  UBYTE* pLastAllocated;	// The start of the last allocated block (so that it can be freed by blkSpecialFree
+  uint8_t* pFree;		// pointer to the start of the free memory section
+  uint8_t* pMem;		// pointer to the base of the memory block
+  uint8_t* pLastAllocated;	// The start of the last allocated block (so that it can be freed by blkSpecialFree
 
   struct BLOCK_HEAP_MEM* psNext;
 };

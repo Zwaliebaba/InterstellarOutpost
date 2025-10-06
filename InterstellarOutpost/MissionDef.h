@@ -11,10 +11,10 @@
 
 using LANDING_ZONE = struct _landing_zone
 {
-  UBYTE x1;
-  UBYTE y1;
-  UBYTE x2;
-  UBYTE y2;
+  uint8_t x1;
+  uint8_t y1;
+  uint8_t x2;
+  uint8_t y2;
 };
 
 //storage structure for values that need to be kept between missions
@@ -27,11 +27,11 @@ using MISSION = struct _mission
   UDWORD mapWidth;						//the original mapWidth
   UDWORD mapHeight;						//the original mapHeight
   struct _gateway* psGateways;					//the gateway list
-  UBYTE** apRLEZones;					//the RLE map zones
+  uint8_t** apRLEZones;					//the RLE map zones
   SDWORD gwNumZones;						//the number of map zones
-  UBYTE* aNumEquiv;						//zone equivalence data
-  UBYTE** apEquivZones;
-  UBYTE* aZoneReachable;
+  uint8_t* aNumEquiv;						//zone equivalence data
+  uint8_t** apEquivZones;
+  uint8_t* aZoneReachable;
   UDWORD scrollMinX;						//scroll coords for original map
   UDWORD scrollMinY;
   UDWORD scrollMaxX;

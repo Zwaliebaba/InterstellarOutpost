@@ -170,15 +170,15 @@ extern int res_mapch YY_ARGS((int delim, int escape));
 #define YYLMAX	255
 
 /* Store for any string values */
-STRING aText[TEXT_BUFFERS][YYLMAX];		// No longer static ... lets use this area globally
+char aText[TEXT_BUFFERS][YYLMAX];		// No longer static ... lets use this area globally
 static UDWORD currText = 0;
 
 // Note if we are in a comment
 static BOOL inComment = FALSE;
 
 /* Pointer to the input buffer */
-static UBYTE* pInputBuffer = nullptr;
-static UBYTE* pEndBuffer = nullptr;
+static uint8_t* pInputBuffer = nullptr;
+static uint8_t* pEndBuffer = nullptr;
 
 #undef res_getc
 #define res_getc() (pInputBuffer != pEndBuffer ? *(pInputBuffer++) : EOF)
@@ -698,7 +698,7 @@ void res__reset()
 }
 
 /* Set the current input buffer for the lexer */
-void resSetInputBuffer(UBYTE* pBuffer, UDWORD size)
+void resSetInputBuffer(uint8_t* pBuffer, UDWORD size)
 {
   pInputBuffer = pBuffer;
   pEndBuffer = pBuffer + size;

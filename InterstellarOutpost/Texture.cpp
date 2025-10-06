@@ -44,7 +44,7 @@ TILE_TEX_INFO tileTexInfo[MAX_TILES];
 
 TEXTURE_PAGE_3DFX allPages[MAX_TEXTURE_PAGES];
 
-void pcxBufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer);
+void pcxBufferTo16Bit(uint8_t* origBuffer, UWORD* newBuffer);
 void getRectFromPage(UDWORD width, UDWORD height, unsigned char* src, UDWORD bufWidth, unsigned char* dest);
 void putRectIntoPage(UDWORD width, UDWORD height, unsigned char* dest, UDWORD bufWidth, unsigned char* src);
 
@@ -180,7 +180,7 @@ void makeTileTexturePages(UDWORD srcWidth, UDWORD srcHeight, UDWORD tileWidth, U
 
   /* Get enough memory to store one tile */
   pageNumber = 0;
-  tileStorage = (UBYTE*)MALLOC(tileWidth*tileHeight);
+  tileStorage = (uint8_t*)MALLOC(tileWidth*tileHeight);
   sprite.bmp = (iBitmap*)MALLOC(TEXTURE_PAGE_SIZE);
   sprite.width = PAGE_WIDTH;
   sprite.height = PAGE_HEIGHT;
@@ -252,7 +252,7 @@ void remakeTileTexturePages(UDWORD srcWidth, UDWORD srcHeight, UDWORD tileWidth,
 
   /* Get enough memory to store one tile */
   pageNumber = 0;
-  tileStorage = (UBYTE*)MALLOC(tileWidth*tileHeight);
+  tileStorage = (uint8_t*)MALLOC(tileWidth*tileHeight);
   //	texturePage = MALLOC(TEXTURE_PAGE_SIZE);
   sprite.width = PAGE_WIDTH;
   sprite.height = PAGE_HEIGHT;
@@ -334,7 +334,7 @@ BOOL getTileRadarColours(void)
 {
   UDWORD x, y, i, j, w, h, t;
   iBitmap* b,* s;
-  UBYTE tempBMP[TILE_WIDTH * TILE_HEIGHT];
+  uint8_t tempBMP[TILE_WIDTH * TILE_HEIGHT];
 
   w = tilesPCX.width / TILE_WIDTH;
   h = tilesPCX.height / TILE_HEIGHT;
@@ -442,9 +442,9 @@ void buildTileIndexes(void)
 /*	Converts an 8 bit raw (palettised) source image to
 	a 16 bit argb destination image 
 */
-void pcxBufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer)
+void pcxBufferTo16Bit(uint8_t* origBuffer, UWORD* newBuffer)
 {
-  UBYTE paletteIndex;
+  uint8_t paletteIndex;
   UWORD newColour;
   UWORD mask;
   UDWORD i;

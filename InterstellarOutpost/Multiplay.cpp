@@ -26,18 +26,18 @@
 
 // globals.
 BOOL bMultiPlayer = FALSE;	// true when more than 1 player.
-STRING sForceName[256] = "Default";
+char sForceName[256] = "Default";
 DPID player2dpid[MAX_PLAYERS] = {0, 0, 0, 0, 0, 0, 0, 0};		//stores dpids of each player. FILTHY HACK (ASSUMES 8playerS)
 //UDWORD						arenaPlayersReceived=0;
 BOOL openchannels[MAX_PLAYERS] = {TRUE};
-UBYTE bDisplayMultiJoiningStatus;
+uint8_t bDisplayMultiJoiningStatus;
 
 GAMESPY gameSpy;
 
 MULTIPLAYERGAME game;									//info to describe game.
 MULTIPLAYERINGAME ingame;
 
-STRING tempString[12];
+char tempString[12];
 
 // Remote Prototypes
 extern BOOL MultiPlayValidTemplate(DROID_TEMPLATE* psTempl);	// for templates.
@@ -57,7 +57,7 @@ FEATURE* IdToFeature(UDWORD id, UDWORD player);
 DROID_TEMPLATE* IdToTemplate(UDWORD tempId, UDWORD player);
 DROID_TEMPLATE* NameToTemplate(CHAR* sName, UDWORD player);
 
-STRING* getPlayerName(UDWORD player);
+char* getPlayerName(UDWORD player);
 BOOL isHumanPlayer(UDWORD player);				// determine if human
 BOOL myResponsibility(UDWORD player);				// this pc has comms responsibility 
 BOOL responsibleFor(UDWORD player, UDWORD player2);	// has player responsibility for player2
@@ -65,7 +65,7 @@ UDWORD whosResponsible(UDWORD player);				// returns player responsible for 'pla
 iVector cameraToHome(UDWORD player, BOOL scroll);
 BOOL DirectPlaySystemMessageHandler(LPVOID msg);			// interpret DP messages
 BOOL recvMessage(void);							// process an incoming message
-BOOL SendResearch(UBYTE player, UDWORD index);	// send/recv Research issues
+BOOL SendResearch(uint8_t player, UDWORD index);	// send/recv Research issues
 BOOL recvResearch(NETMSG* pMsg);
 BOOL sendTextMessage(char* pStr, BOOL bcast);		// send/recv a text message
 BOOL recvTextMessage(NETMSG* pMsg);
@@ -173,7 +173,7 @@ BOOL multiplayerWinSequence(BOOL firstCall)
 BOOL multiPlayerLoop(void)
 {
   UDWORD i;
-  UBYTE joinCount;
+  uint8_t joinCount;
 
   sendCheck();						// send some checking info if possible	
   processMultiPlayerArtifacts();		// process artifacts
@@ -355,10 +355,9 @@ BASE_OBJECT* IdToPointer(UDWORD id, UDWORD player)
 }
 
 // return a players name.
-STRING* getPlayerName(UDWORD player)
+char* getPlayerName(UDWORD player)
 {
   UDWORD i;
-  //	STRING tempString[2];
   for (i = 0; i < MAX_PLAYERS; i++)
     if (player2dpid[player] == NetPlay.players[i].dpid)
     {
@@ -396,7 +395,7 @@ STRING* getPlayerName(UDWORD player)
         return tempString;
       }
 
-      return (STRING*)&NetPlay.players[i].name;
+      return (char*)&NetPlay.players[i].name;
     }
 
   return NetPlay.players[0].name;
@@ -738,10 +737,10 @@ BOOL recvMessage(void)
 
 // Research Stuff. Nat games only send the result of research procedures.
 
-BOOL SendResearch(UBYTE player, UDWORD index)
+BOOL SendResearch(uint8_t player, UDWORD index)
 {
   NETMSG m;
-  UBYTE i;
+  uint8_t i;
   PLAYER_RESEARCH* pPlayerRes;
 
   NetAdd(m, 0, player);						// player researching
@@ -775,7 +774,7 @@ BOOL SendResearch(UBYTE player, UDWORD index)
 // recv a research topic that is now complete.
 BOOL recvResearch(NETMSG* m)
 {
-  UBYTE player, i;
+  uint8_t player, i;
   UDWORD index;
   PLAYER_RESEARCH* pPlayerRes;
   RESEARCH* pResearch;
@@ -816,7 +815,7 @@ BOOL recvResearch(NETMSG* m)
 
 // inform others, I'm researching this.
 
-BOOL sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, UBYTE player, BOOL bStart)
+BOOL sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, uint8_t player, BOOL bStart)
 {
   NETMSG m;
   UDWORD nil = 0;
@@ -824,7 +823,7 @@ BOOL sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, UBYTE player, BOOL b
     return TRUE;
 
   NetAdd(m, 0, player);				// player researching
-  UBYTE start = static_cast<UBYTE>(bStart);
+  uint8_t start = static_cast<uint8_t>(bStart);
   NetAdd(m, 1, start);	// start stop..	
   if (psBuilding)
     NetAdd(m, 2, psBuilding->id);	// res lab.
@@ -844,7 +843,7 @@ BOOL recvResearchStatus(NETMSG* pMsg)
   PLAYER_RESEARCH* pPlayerRes;
   RESEARCH_FACILITY* psResFacilty;
   RESEARCH* pResearch;
-  UBYTE player, bStart;
+  uint8_t player, bStart;
   UDWORD index, buildingId;
 
   NetGet(pMsg, 0, player);				// player researching
@@ -960,7 +959,7 @@ BOOL recvTextMessage(NETMSG* pMsg)
 {
   DPID dpid;
   UDWORD i;
-  STRING msg[MAX_CONSOLE_STRING_LENGTH];
+  char msg[MAX_CONSOLE_STRING_LENGTH];
 
   NetGet(pMsg, 0, dpid);
   for (i = 0; NetPlay.players[i].dpid != dpid; i++);		//findplayer
@@ -994,7 +993,7 @@ BOOL sendTemplate(DROID_TEMPLATE* pTempl)
     return TRUE;
   }
 
-  m.body[0] = static_cast<UBYTE>(selectedPlayer);						//player to attach template to
+  m.body[0] = static_cast<uint8_t>(selectedPlayer);						//player to attach template to
   memcpy(&(m.body[1]), pTempl, sizeof(DROID_TEMPLATE));			//the template itself
   m.size = static_cast<UWORD>(sizeof(DROID_TEMPLATE) + 1);
   m.type = NET_TEMPLATE;
@@ -1004,11 +1003,11 @@ BOOL sendTemplate(DROID_TEMPLATE* pTempl)
 // receive a template created by another player
 BOOL recvTemplate(NETMSG* m)
 {
-  UBYTE player;
+  uint8_t player;
   DROID_TEMPLATE* psTempl;
   DROID_TEMPLATE t;
 
-  player = static_cast<UBYTE>(m->body[0]);
+  player = static_cast<uint8_t>(m->body[0]);
 
   ASSERT_TEXT(player < MAX_PLAYERS, "recvtemplate: invalid player size:%d");
 

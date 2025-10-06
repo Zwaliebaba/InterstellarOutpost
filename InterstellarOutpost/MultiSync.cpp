@@ -552,19 +552,19 @@ static BOOL sendStructureCheck(void)
     // functionality.
     if (pS->pStructureType->type == REF_RESEARCH)
     {
-      NetAdd(m, 19, ((UBYTE)((RESEARCH_FACILITY*)pS->pFunctionality)->capacity ));
+      NetAdd(m, 19, ((uint8_t)((RESEARCH_FACILITY*)pS->pFunctionality)->capacity ));
       m.size += 1;
     }
     if (pS->pStructureType->type == REF_FACTORY OR
       //			pS->pStructureType->type == REF_CYBORG_FACTORY OR
       pS->pStructureType->type == REF_VTOL_FACTORY)
     {
-      NetAdd(m, 19, ((UBYTE)((FACTORY*)pS->pFunctionality)->capacity ));
+      NetAdd(m, 19, ((uint8_t)((FACTORY*)pS->pFunctionality)->capacity ));
       m.size += 1;
     }
     if (pS->pStructureType->type == REF_POWER_GEN)
     {
-      NetAdd(m, 19, ((UBYTE)((POWER_GEN*)pS->pFunctionality)->capacity));
+      NetAdd(m, 19, ((uint8_t)((POWER_GEN*)pS->pFunctionality)->capacity));
       m.size += 1;
     }
 
@@ -578,8 +578,8 @@ BOOL recvStructureCheck(NETMSG* m)
 {
   UWORD x, y, z, dir;
   UDWORD ref, type, j;
-  UBYTE i, player;
-  UBYTE cap;
+  uint8_t i, player;
+  uint8_t cap;
   STRUCTURE* pS;
   STRUCTURE_STATS* psStats;
 
@@ -686,7 +686,7 @@ BOOL recvStructureCheck(NETMSG* m)
       switch (pS->pStructureType->type)				// current capacity
       {
         case REF_RESEARCH:
-          cap = static_cast<UBYTE>(((RESEARCH_FACILITY*)pS->pFunctionality)->capacity);
+          cap = static_cast<uint8_t>(((RESEARCH_FACILITY*)pS->pFunctionality)->capacity);
           break;
         case REF_FACTORY:
         case REF_VTOL_FACTORY:
@@ -694,7 +694,7 @@ BOOL recvStructureCheck(NETMSG* m)
           cap = ((FACTORY*)pS->pFunctionality)->capacity;
           break;
         case REF_POWER_GEN:
-          cap = static_cast<UBYTE>(((POWER_GEN*)pS->pFunctionality)->capacity);
+          cap = static_cast<uint8_t>(((POWER_GEN*)pS->pFunctionality)->capacity);
           break;
         default:
           NETlogEntry("unknown upgrade error in recv struct check", 0, 0);
@@ -730,7 +730,7 @@ BOOL recvStructureCheck(NETMSG* m)
             break;
         }
 
-        i = static_cast<UBYTE>(i - cap);
+        i = static_cast<uint8_t>(i - cap);
         while (i > 0)
         {
           buildStructure(&asStructureStats[j], pS->x, pS->y, pS->player,FALSE);
@@ -740,7 +740,7 @@ BOOL recvStructureCheck(NETMSG* m)
             pS->status = SS_BUILT;
             buildingComplete(pS);
           }
-          i = static_cast<UBYTE>(i - 1);
+          i = static_cast<uint8_t>(i - 1);
         }
       }
     }
@@ -829,7 +829,7 @@ BOOL sendScoreCheck(void)
         stats = getMultiStats(i,TRUE);
         if (stats.killsToAdd || stats.scoreToAdd)
         {
-          m.body[m.size] = static_cast<UBYTE>(i);
+          m.body[m.size] = static_cast<uint8_t>(i);
           m.size += 1;
           NetAdd(m, m.size, stats.killsToAdd);
           m.size += sizeof(stats.killsToAdd);

@@ -18,10 +18,10 @@
 #define	CALC_DROID_SMOKE_INTERVAL(x) ((((100-x)+10)/10) * DROID_DAMAGE_SCALING)
 
 //defines how many times to perform the iteration on looking for a blank location
-constexpr UBYTE LOOK_FOR_EMPTY_TILE = 20;
+constexpr uint8_t LOOK_FOR_EMPTY_TILE = 20;
 
 //used to get a location next to a droid - withinh one tile
-constexpr UBYTE LOOK_NEXT_TO_DROID = 8;
+constexpr uint8_t LOOK_NEXT_TO_DROID = 8;
 
 /* The different types of droid */
 // NOTE, if you add to, or change this list then you'll need
@@ -48,7 +48,7 @@ enum DROID_TYPE
 
 struct COMPONENT
 {
-  UBYTE nStat;				// Allowing a maximum of 255 stats per file
+  uint8_t nStat;				// Allowing a maximum of 255 stats per file
 };
 
 // maximum number of queued orders
@@ -67,9 +67,9 @@ struct ORDER_LIST
 struct DROID_TEMPLATE : BASE_STATS
 {
   // this contains the full editable ascii name of the template
-  STRING aName[DROID_MAXNAME];
+  char aName[DROID_MAXNAME];
 
-  UBYTE NameVersion;			// Version number used in name (e.g. Viper Mk "I" would be stored as 1 - Viper Mk "X" as 10)  - copied to droid structure
+  uint8_t NameVersion;			// Version number used in name (e.g. Viper Mk "I" would be stored as 1 - Viper Mk "X" as 10)  - copied to droid structure
 
   /* The droid components.  This array is indexed by COMPONENT_TYPE
    * so the ECM would be accessed using asParts[COMP_ECM].
@@ -96,7 +96,7 @@ struct DROID
   BASE_ELEMENTS(DROID);
 
   //Ascii name of the droid - This is generated from the droid template and can not be changed by the game player after creation.
-  STRING aName[DROID_MAXNAME];
+  char aName[DROID_MAXNAME];
 
   DROID_TYPE droidType;			// The type of droid
 
@@ -121,9 +121,9 @@ struct DROID
   UWORD numKills;
   UWORD turretRotation;
   UWORD turretPitch;	//*
-  UBYTE
+  uint8_t
   NameVersion;			// Version number used for generating on-the-fly names (e.g. Viper Mk "I" would be stored as 1 - Viper Mk "X" as 10)  - copied from droid template
-  UBYTE currRayAng;
+  uint8_t currRayAng;
 
   SWORD resistance;             //used in Electronic Warfare
 
@@ -164,8 +164,8 @@ struct DROID
   UDWORD actionPoints;		// number of points done by action since start
   UWORD powerAccrued;       // renamed the above variable since this is what its used for now!
 
-  UBYTE illumination;
-  UBYTE updateFlags;
+  uint8_t illumination;
+  uint8_t updateFlags;
 
   /* Movement control data */
   MOVE_CONTROL sMove;

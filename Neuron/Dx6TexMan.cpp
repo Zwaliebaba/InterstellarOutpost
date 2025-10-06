@@ -61,7 +61,7 @@ UWORD texPal16Bit[PALETTE_SIZE];
 
 static HRESULT CALLBACK TextureSearchCallback(DDPIXELFORMAT* pddpf, void* param);
 static BOOL dtm_CreateTextureSurface(LPDIRECTDRAWSURFACE4* ppsSurface4, SDWORD size, DWORD dwCaps);
-static BOOL dtm_surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf4, UDWORD width, UDWORD height, UBYTE* pImageData, BOOL b8Bit);
+static BOOL dtm_surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf4, UDWORD width, UDWORD height, uint8_t* pImageData, BOOL b8Bit);
 static BOOL dtm_Build16BitTexturePalette(const DDPIXELFORMAT* DDPixelFormat);
 static void SetTextureStageStates(void);
 static void SetMaterial(void);
@@ -691,7 +691,7 @@ SDWORD dtm_GetRadarTexImageSize(void)
   return 128;//the radar is in the top left of the image
 }
 
-BOOL dtm_surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf4, UDWORD width, UDWORD height, UBYTE* pImageData, BOOL b8Bit)
+BOOL dtm_surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf4, UDWORD width, UDWORD height, uint8_t* pImageData, BOOL b8Bit)
 {
   UDWORD x, y;
   DDSURFACEDESC2 ddsd;
@@ -700,10 +700,10 @@ BOOL dtm_surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf4, UDWORD width, UDWORD hei
   ddsd.dwSize = sizeof(DDSURFACEDESC2);
   while (psSurf4->Lock(nullptr, &ddsd, 0, nullptr) == DDERR_WASSTILLDRAWING);
 
-  UBYTE* s8 = pImageData;
+  uint8_t* s8 = pImageData;
   if (b8Bit)
   {
-    auto d8 = static_cast<UBYTE*>(ddsd.lpSurface);
+    auto d8 = static_cast<uint8_t*>(ddsd.lpSurface);
     for (y = 0; y < height; y++)
     {
       for (x = 0; x < width; x++)
@@ -720,7 +720,7 @@ BOOL dtm_surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf4, UDWORD width, UDWORD hei
       for (x = 0; x < width; x++)
         d16[x] = texPal16Bit[s8[x]];
       s8 += width;
-      d16 = (UWORD*)((UBYTE*)d16 + ddsd.lPitch);
+      d16 = (UWORD*)((uint8_t*)d16 + ddsd.lPitch);
     }
   }
 

@@ -20,7 +20,7 @@ using QUAD = struct _t_quad
   POINT coords[4];
 };
 
-extern void processImpact(UDWORD worldX, UDWORD worldY, UBYTE severity, UDWORD tilesAcross);
+extern void processImpact(UDWORD worldX, UDWORD worldY, uint8_t severity, UDWORD tilesAcross);
 extern UDWORD getTileOwner(UDWORD x, UDWORD y);
 extern BASE_OBJECT* getTileOccupier(UDWORD x, UDWORD y);
 extern STRUCTURE* getTileStructure(UDWORD x, UDWORD y);
@@ -34,7 +34,7 @@ extern void initBulletTable(void);
 extern int inQuad(POINT* pt, QUAD* quad);
 extern DROID* getNearestDroid(UDWORD x, UDWORD y, BOOL bSelected);
 
-extern UBYTE sineHeightTable[SIZE_SINE_TABLE];
+extern uint8_t sineHeightTable[SIZE_SINE_TABLE];
 extern BOOL droidOnScreen(DROID* psDroid, SDWORD tolerance);
 
 #define BOTLEFT		11

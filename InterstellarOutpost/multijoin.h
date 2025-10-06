@@ -5,7 +5,7 @@
 
 extern BOOL sendVersionCheck();
 extern BOOL recvVersionCheck(NETMSG* pMsg);
-extern BOOL intDisplayMultiJoiningStatus(UBYTE joinCount);
+extern BOOL intDisplayMultiJoiningStatus(uint8_t joinCount);
 extern BOOL MultiPlayerLeave(DPID dp);						// A player has left the game.
 extern BOOL MultiPlayerJoin(DPID dp);						// A Player has joined the game.
 extern void setupNewPlayer(DPID dpid, UDWORD player);		// stuff to do when player joins.

@@ -12,16 +12,16 @@
 // the list of gateways on the current map
 extern GATEWAY* psGateways;
 // the RLE map zones for each tile
-extern UBYTE** apRLEZones;
+extern uint8_t** apRLEZones;
 
 // the number of map zones
 extern SDWORD gwNumZones;
 
 // The zone equivalence tables
-extern UBYTE* aNumEquiv;
-extern UBYTE** apEquivZones;
+extern uint8_t* aNumEquiv;
+extern uint8_t** apEquivZones;
 
-extern UBYTE* aZoneReachable;
+extern uint8_t* aZoneReachable;
 
 // Initialize the gateway system
 BOOL gwInitialize(void);
@@ -42,7 +42,7 @@ BOOL gwGenerateLinkGates(void);
 void gwFreeGateway(GATEWAY* psDel);
 
 // load a gateway list
-BOOL gwLoadGateways(UBYTE* pFileBuffer, UDWORD fileSize);
+BOOL gwLoadGateways(uint8_t* pFileBuffer, UDWORD fileSize);
 
 // Process the map to create all the map zones
 BOOL gwProcessMap(void);
@@ -69,7 +69,7 @@ SDWORD gwGetZone(SDWORD x, SDWORD y);
 BOOL gwNewZoneMap(void);
 
 // Create a new empty zone map line in the zone map.
-UBYTE* gwNewZoneLine(UDWORD Line, UDWORD Size);
+uint8_t* gwNewZoneLine(UDWORD Line, UDWORD Size);
 
 // Create a NULL zone map for when there is no zone info loaded
 BOOL gwCreateNULLZoneMap(void);
@@ -108,7 +108,7 @@ BOOL gwNewEquivTable(SDWORD numZones);
 void gwFreeEquivTable(void);
 
 // set the zone equivalence for a zone
-BOOL gwSetZoneEquiv(SDWORD zone, SDWORD numEquiv, UBYTE* pEquiv);
+BOOL gwSetZoneEquiv(SDWORD zone, SDWORD numEquiv, uint8_t* pEquiv);
 
 // see if a zone is reachable
 BOOL gwZoneReachable(SDWORD zone);

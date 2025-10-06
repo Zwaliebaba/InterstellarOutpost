@@ -12,9 +12,9 @@ struct W_BARGRAPH : public WIDGET
   UWORD minorSize;			// Percentage of the minor bar if there is one
   UWORD iRange;				// Maximum range
   UWORD iValue;				// Current value
-  UBYTE majorCol;			// Colour for the major bar
-  UBYTE minorCol;			// Colour for the minor bar
-  STRING* pTip;				// The tool tip for the graph
+  uint8_t majorCol;			// Colour for the major bar
+  uint8_t minorCol;			// Colour for the minor bar
+  char* pTip;				// The tool tip for the graph
 };
 
 /* Create a barGraph widget data structure */

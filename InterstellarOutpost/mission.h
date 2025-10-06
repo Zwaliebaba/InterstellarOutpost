@@ -37,8 +37,7 @@ extern void releaseMission(void);
 extern void setMissionCountDown(void);
 #endif
 
-//extern BOOL startMission(MISSION_TYPE missionType, STRING *pGame);
-extern BOOL startMission(UDWORD missionType, STRING* pGame);
+extern BOOL startMission(UDWORD missionType, char* pGame);
 extern void endMission(void);
 // initialise the mission stuff for a save game
 extern BOOL startMissionSave(SDWORD missionType);
@@ -113,7 +112,7 @@ extern void intRemoveMissionTimer(void);
 
 #ifdef _WIN32
 //access functions for bPlayCountDown flag
-extern void setPlayCountDown(UBYTE set);
+extern void setPlayCountDown(uint8_t set);
 extern BOOL getPlayCountDown(void);
 #endif
 
@@ -121,13 +120,13 @@ extern BOOL getPlayCountDown(void);
 	x and y in tile coords */
 extern BOOL withinLandingZone(UDWORD x, UDWORD y);
 //sets the coords for the Transporter to land
-extern void setLandingZone(UBYTE x1, UBYTE y1, UBYTE x2, UBYTE y2);
+extern void setLandingZone(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2);
 extern LANDING_ZONE* getLandingZone(SDWORD i);
 
 /*Initializes all the nogo areas to 0*/
 extern void initNoGoAreas(void);
 //sets the coords for a no go area
-extern void setNoGoArea(UBYTE x1, UBYTE y1, UBYTE x2, UBYTE y2, UBYTE area);
+extern void setNoGoArea(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, uint8_t area);
 /* fly in transporters at start of level */
 extern void missionFlyTransportersIn(SDWORD iPlayer, BOOL bTrackTransporter);
 /* move transporter offworld */

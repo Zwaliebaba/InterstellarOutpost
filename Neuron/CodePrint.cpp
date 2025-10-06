@@ -68,9 +68,6 @@ void cpPrintVal(INTERP_VAL* psVal)
       break;
     case VAL_INT: DBPRINTF(("type: INT     value: %d", psVal->v.ival ));
       break;
-    /*	case VAL_FLOAT:
-        DBPRINTF(("type: FLOAT   value: %f", psVal->v.fval ));
-        break;*/
     case VAL_STRING: DBPRINTF(("type: STRING  value: %s", psVal->v.sval ));
       break;
     case VAL_TRIGGER: DBPRINTF(("type: TRIGGER value: %d", psVal->v.ival ));
@@ -114,7 +111,7 @@ void cpPrintPackedVal(UDWORD* ip)
     /*	case VAL_FLOAT:
         DBPRINTF(("FLOAT   : %f", (float)data ));
         break;*/
-    case VAL_STRING: DBPRINTF(("STRING  : %s", (STRING *)data ));
+    case VAL_STRING: DBPRINTF(("STRING  : %s", (char *)data ));
       break;
     case VAL_TRIGGER: DBPRINTF(("TRIGGER : %d", static_cast<SDWORD>(data) ));
       break;
@@ -238,7 +235,7 @@ void cpPrintVarFunc(SCRIPT_VARFUNC pFunc, UDWORD index)
 void cpPrintArrayInfo(UDWORD** pip, SCRIPT_CODE* psProg)
 {
   //	SDWORD		elementDWords;
-  //	UBYTE		*pElem;
+  //	uint8_t		*pElem;
   UDWORD* ip = *pip;
 
   // get the base index of the array
@@ -248,7 +245,7 @@ void cpPrintArrayInfo(UDWORD** pip, SCRIPT_CODE* psProg)
   SDWORD dimensions = ((*ip) & ARRAY_DIMENSION_MASK) >> ARRAY_DIMENSION_SHIFT;
 
   // get the number of elements for each dimension
-  /*	pElem = (UBYTE *) (ip + 1);
+  /*	pElem = (uint8_t *) (ip + 1);
     for(i=0; i<dimensions; i+=1)
     {
       elements[i] = *pElem;
@@ -322,7 +319,7 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
 
   ip = psProg->pCode;
   BOOL triggerCode = psProg->numTriggers > 0 ? TRUE : FALSE;
-  auto end = (UDWORD*)(((UBYTE*)ip) + psProg->size);
+  auto end = (UDWORD*)(((uint8_t*)ip) + psProg->size);
   auto opcode = static_cast<OPCODE>((*ip) >> OPCODE_SHIFT);
   UDWORD data = (*ip) & OPCODE_DATAMASK;
   while (ip < end)

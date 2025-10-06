@@ -36,7 +36,7 @@
 //		multidemo	- used with covermount to make a multiplayer demo.
 //
 
-UDWORD gameStatus = GS_TITLE_SCREEN;	// Start game in title mode.
+UDWORD gameStatus = GS_TITLE_SCREEN; // Start game in title mode.
 UDWORD lastStatus = GS_TITLE_SCREEN;
 //flag to indicate when initialisation is complete
 BOOL videoInitialized = FALSE;
@@ -46,42 +46,47 @@ BOOL reInit = FALSE;
 BOOL bGlideFound = FALSE;
 BOOL bDisableLobby;
 
-int WINAPI WinMain(HINSTANCE hInstance,		 
-                   HINSTANCE hPrevInstance, 
-                   LPSTR lpCmdLine,			 
-                   int nShowCmd)		 	 
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
   FRAME_STATUS frameRet;
-  BOOL paused = FALSE;//, firstTime = TRUE;
+  BOOL paused = FALSE; //, firstTime = TRUE;
   BOOL bVidMem;
   SDWORD dispBitDepth;
   GAMECODE loopStatus = {};
-  iColour* psPaletteBuffer;
   SDWORD pSize;
+
+  wchar_t filename[MAX_PATH];
+  GetModuleFileNameW(nullptr, filename, MAX_PATH);
+  auto path = std::wstring(filename);
+  path = path.substr(0, path.find_last_of('\\'));
+
+  FileSys::SetHomeDirectory(path);
 
   war_SetDefaultStates();
 
   war_SetRendMode(REND_MODE_HAL);
 
-init://jump here from the end if re_initialising
+init: //jump here from the end if re_initialising
 
   if (!blkInitialize())
     return FALSE;
 
-  loadRenderMode();//get the registry entry for clRendMode
+  loadRenderMode(); //get the registry entry for clRendMode
 
   bDisableLobby = FALSE;
 
   // parse the command line
   if (!reInit)
+  {
     if (!ParseCommandLine(lpCmdLine, bGlideFound))
       return -1;
+  }
 
   // find out if the lobby stuff has been disabled
-  if (!bDisableLobby && !lobbyInitialize())			// ajl. Init net stuff. Lobby can modify startup conditions like commandline.
+  if (!bDisableLobby && !lobbyInitialize()) // ajl. Init net stuff. Lobby can modify startup conditions like commandline.
     return -1;
 
-  reInit = FALSE;//just so we dont restart again
+  reInit = FALSE; //just so we dont restart again
 
   //always start windowed toggle to fullscreen later
   if (war_GetRendMode() == REND_MODE_HAL)
@@ -112,18 +117,16 @@ init://jump here from the end if re_initialising
   pie_ScreenFlip(CLEAR_BLACK);
 
   if (gameStatus == GS_VIDEO_MODE)
-  {
     gameStatus = GS_TITLE_SCREEN;
-  }
 
   //load palette
-  psPaletteBuffer = static_cast<iColour*>(MALLOC(256 * sizeof(iColour)+1));
+  iColour* psPaletteBuffer = static_cast<iColour*>(MALLOC(256 * sizeof(iColour)+1));
   if (psPaletteBuffer == nullptr)
   {
     DBERROR(("Out of memory"));
     return -1;
   }
-  if (!loadFileToBuffer("palette.bin", (UBYTE*)psPaletteBuffer, (256 * sizeof(iColour) + 1), (UDWORD*)&pSize))
+  if (!loadFileToBuffer("palette.bin", (uint8_t*)psPaletteBuffer, (256 * sizeof(iColour) + 1), (UDWORD*)&pSize))
   {
     DBERROR(("Couldn't load palette data"));
     return -1;
@@ -147,48 +150,46 @@ init://jump here from the end if re_initialising
     // Do the game mode specific initialisation.
     switch (gameStatus)
     {
-      case GS_TITLE_SCREEN:
-        screen_RestartBackDrop();
+    case GS_TITLE_SCREEN:
+      screen_RestartBackDrop();
 
-        if (!frontendInitialize("wrf\\frontend.wrf"))
-          goto exit;
+      if (!frontendInitialize("wrf\\frontend.wrf"))
+        goto exit;
 
-        frontendInitialized = TRUE;
-        frontendInitVars();
-        break;
+      frontendInitialized = TRUE;
+      frontendInitVars();
+      break;
 
-      case GS_SAVEGAMELOAD:
-        screen_RestartBackDrop();
-        gameStatus = GS_NORMAL;
+    case GS_SAVEGAMELOAD:
+      screen_RestartBackDrop();
+      gameStatus = GS_NORMAL;
       // load up a save game
-        if (!loadGameInit(saveGameName,FALSE))
-          goto exit;
-        screen_StopBackDrop();
-        break;
-      case GS_NORMAL:
-        if (!levLoadData(pLevelName, nullptr, 0))
-          goto exit;
+      if (!loadGameInit(saveGameName,FALSE))
+        goto exit;
+      screen_StopBackDrop();
+      break;
+    case GS_NORMAL:
+      if (!levLoadData(pLevelName, nullptr, 0))
+        goto exit;
       //after data is loaded check the research stats are valid
-        if (!checkResearchStats())
-        {
-          DBERROR(("Invalid Research Stats"));
-          goto exit;
-        }
+      if (!checkResearchStats())
+      {
+        DBERROR(("Invalid Research Stats"));
+        goto exit;
+      }
       //and check the structure stats are valid
-        if (!checkStructureStats())
-        {
-          DBERROR(("Invalid Structure Stats"));
-        }
+      if (!checkStructureStats())
+        DBERROR(("Invalid Structure Stats"));
 
       //set a flag for the trigger/event system to indicate initialisation is complete
-        gameInitialized = TRUE;
-        screen_StopBackDrop();
-        break;
-      case GS_VIDEO_MODE:
-      Fatal ("Video_mode no longer valid");
-        break;
+      gameInitialized = TRUE;
+      screen_StopBackDrop();
+      break;
+    case GS_VIDEO_MODE:
+      Fatal("Video_mode no longer valid");
+      break;
 
-      default: DBERROR(("Unknown game status on startup!"));
+    default: DBERROR(("Unknown game status on startup!"));
     }
 
     DBPRINTF(("Entering main loop\n"));
@@ -209,29 +210,29 @@ init://jump here from the end if re_initialising
 
       switch (frameRet)
       {
-        case FRAME_KILLFOCUS:
-          paused = TRUE;
-          gameTimeStop();
-          mixer_SaveIngameVols();
-          mixer_RestoreWinVols();
-          audio_StopAll();
-          break;
-        case FRAME_SETFOCUS:
-          paused = FALSE;
-          gameTimeStart();
-          if (!dispModeChange())
-          {
-            quit = TRUE;
-            Restart = TRUE;
-          }
-            dtm_RestoreTextures();
-          mixer_SaveWinVols();
-          mixer_RestoreIngameVols();
-          break;
-        case FRAME_QUIT:
+      case FRAME_KILLFOCUS:
+        paused = TRUE;
+        gameTimeStop();
+        mixer_SaveIngameVols();
+        mixer_RestoreWinVols();
+        audio_StopAll();
+        break;
+      case FRAME_SETFOCUS:
+        paused = FALSE;
+        gameTimeStart();
+        if (!dispModeChange())
+        {
           quit = TRUE;
           Restart = TRUE;
-          break;
+        }
+        dtm_RestoreTextures();
+        mixer_SaveWinVols();
+        mixer_RestoreIngameVols();
+        break;
+      case FRAME_QUIT:
+        quit = TRUE;
+        Restart = TRUE;
+        break;
       }
 
       lastStatus = gameStatus;
@@ -240,110 +241,110 @@ init://jump here from the end if re_initialising
       {
         switch (gameStatus)
         {
-          case GS_TITLE_SCREEN:
-            pie_SetSwirlyBoxes(TRUE);
-              switch (titleLoop())
-              {
-                case TITLECODE_QUITGAME: DBPRINTF(("TITLECODE_QUITGAME\n"));
-                  Restart = TRUE;
-                  quit = TRUE;
-                  break;
-
-                case TITLECODE_SAVEGAMELOAD: DBPRINTF(("TITLECODE_SAVEGAMELOAD\n"));
-                  gameStatus = GS_SAVEGAMELOAD;
-                  Restart = TRUE;
-                  break;
-                case TITLECODE_STARTGAME: DBPRINTF(("TITLECODE_STARTGAME\n"));
-                  gameStatus = GS_NORMAL;
-                  Restart = TRUE;
-                  break;
-
-                case TITLECODE_SHOWINTRO: DBPRINTF(("TITLECODE_SHOWINTRO\n"));
-                  break;
-
-                case TITLECODE_CONTINUE:
-                  break;
-
-                default: DBERROR(("Unknown code returned by titleLoop"));
-              }
-            pie_SetSwirlyBoxes(FALSE);
+        case GS_TITLE_SCREEN:
+          pie_SetSwirlyBoxes(TRUE);
+          switch (titleLoop())
+          {
+          case TITLECODE_QUITGAME: DBPRINTF(("TITLECODE_QUITGAME\n"));
+            Restart = TRUE;
+            quit = TRUE;
             break;
 
-          case GS_NORMAL:
-            loopStatus = gameLoop();
-            switch (loopStatus)
-            {
-            case GAMECODE_QUITGAME: DBPRINTF(("GAMECODE_QUITGAME\n"));
-              gameStatus = GS_TITLE_SCREEN;
-              Restart = TRUE;
-              if (NetPlay.bLobbyLaunched)
-                quit = TRUE;
-              break;
-            case GAMECODE_FASTEXIT: DBPRINTF(("GAMECODE_FASTEXIT\n"));
-              Restart = TRUE;
+          case TITLECODE_SAVEGAMELOAD: DBPRINTF(("TITLECODE_SAVEGAMELOAD\n"));
+            gameStatus = GS_SAVEGAMELOAD;
+            Restart = TRUE;
+            break;
+          case TITLECODE_STARTGAME: DBPRINTF(("TITLECODE_STARTGAME\n"));
+            gameStatus = GS_NORMAL;
+            Restart = TRUE;
+            break;
+
+          case TITLECODE_SHOWINTRO: DBPRINTF(("TITLECODE_SHOWINTRO\n"));
+            break;
+
+          case TITLECODE_CONTINUE:
+            break;
+
+          default: DBERROR(("Unknown code returned by titleLoop"));
+          }
+          pie_SetSwirlyBoxes(FALSE);
+          break;
+
+        case GS_NORMAL:
+          loopStatus = gameLoop();
+          switch (loopStatus)
+          {
+          case GAMECODE_QUITGAME: DBPRINTF(("GAMECODE_QUITGAME\n"));
+            gameStatus = GS_TITLE_SCREEN;
+            Restart = TRUE;
+            if (NetPlay.bLobbyLaunched)
               quit = TRUE;
-              break;
-
-            case GAMECODE_LOADGAME: DBPRINTF(("GAMECODE_LOADGAME\n"));
-              Restart = TRUE;
-              gameStatus = GS_SAVEGAMELOAD;
-              break;
-
-            case GAMECODE_NEWLEVEL: DBPRINTF(("GAMECODE_NEWLEVEL\n"));
-              // gameStatus is unchanged, just loading additional data
-              Restart = TRUE;
-              break;
-
-            case GAMECODE_RESTARTGAME: DBPRINTF(("GAMECODE_RESTARTGAME\n"));
-              Restart = TRUE;
-              break;
-
-            case GAMECODE_CONTINUE:
-              break;
-
-            default: DBERROR(("Unknown code returned by gameLoop"));
-            }
+            break;
+          case GAMECODE_FASTEXIT: DBPRINTF(("GAMECODE_FASTEXIT\n"));
+            Restart = TRUE;
+            quit = TRUE;
             break;
 
-          case GS_VIDEO_MODE:
-          Fatal ("Video_mode no longer valid");
-
-          default: DBERROR(("Weirdy game status I'm afraid!!"));
+          case GAMECODE_LOADGAME: DBPRINTF(("GAMECODE_LOADGAME\n"));
+            Restart = TRUE;
+            gameStatus = GS_SAVEGAMELOAD;
             break;
+
+          case GAMECODE_NEWLEVEL: DBPRINTF(("GAMECODE_NEWLEVEL\n"));
+            // gameStatus is unchanged, just loading additional data
+            Restart = TRUE;
+            break;
+
+          case GAMECODE_RESTARTGAME: DBPRINTF(("GAMECODE_RESTARTGAME\n"));
+            Restart = TRUE;
+            break;
+
+          case GAMECODE_CONTINUE:
+            break;
+
+          default: DBERROR(("Unknown code returned by gameLoop"));
+          }
+          break;
+
+        case GS_VIDEO_MODE:
+          Fatal("Video_mode no longer valid");
+
+        default: DBERROR(("Weirdy game status I'm afraid!!"));
+          break;
         }
 
         gameTimeUpdate();
       }
-    }	// End of !Restart loop.
+    } // End of !Restart loop.
 
     // Do game mode specific shutdown.	
     switch (lastStatus)
     {
-      case GS_TITLE_SCREEN:
-        if (!frontendShutdown())
-          goto exit;
-        frontendInitialized = FALSE;
-        break;
+    case GS_TITLE_SCREEN:
+      if (!frontendShutdown())
+        goto exit;
+      frontendInitialized = FALSE;
+      break;
 
-      case GS_NORMAL:
-        if (loopStatus != GAMECODE_NEWLEVEL)
-        {
-          initLoadingScreen(TRUE,FALSE);	// returning to f.e. do a loader.render not active
-          pie_EnableFog(FALSE);//dont let the normal loop code set status on
-          fogStatus = 0;
-          if (loopStatus != GAMECODE_LOADGAME)
-            levReleaseAll();
-        }
-        gameInitialized = FALSE;
-        break;
+    case GS_NORMAL:
+      if (loopStatus != GAMECODE_NEWLEVEL)
+      {
+        initLoadingScreen(TRUE,FALSE); // returning to f.e. do a loader.render not active
+        pie_EnableFog(FALSE); //dont let the normal loop code set status on
+        fogStatus = 0;
+        if (loopStatus != GAMECODE_LOADGAME)
+          levReleaseAll();
+      }
+      gameInitialized = FALSE;
+      break;
 
-      case GS_VIDEO_MODE: DBERROR(("Video_mode no longer valid"));
-        if (videoInitialized)
-          videoInitialized = FALSE;
-        break;
+    case GS_VIDEO_MODE: DBERROR(("Video_mode no longer valid"));
+      if (videoInitialized)
+        videoInitialized = FALSE;
+      break;
 
-      default: DBERROR(("Unknown game status on shutdown!"));
-        break;
+    default: DBERROR(("Unknown game status on shutdown!"));
+      break;
     }
   } // End of !quit loop.
 
@@ -379,8 +380,9 @@ UDWORD GetGameMode(void) { return gameStatus; }
 
 void SetGameMode(UDWORD status)
 {
-  ASSERT_TEXT(status == GS_TITLE_SCREEN || status == GS_MISSION_SCREEN || status == GS_NORMAL || status == GS_VIDEO_MODE || status == GS_SAVEGAMELOAD,
-           "SetGameMode: invalid game mode");
+  ASSERT_TEXT(
+    status == GS_TITLE_SCREEN || status == GS_MISSION_SCREEN || status == GS_NORMAL || status == GS_VIDEO_MODE || status == GS_SAVEGAMELOAD,
+    "SetGameMode: invalid game mode");
 
   gameStatus = status;
 }

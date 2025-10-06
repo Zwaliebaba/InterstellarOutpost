@@ -376,7 +376,7 @@ BOOL initMessage(void)
   return TRUE;
 }
 
-BOOL addToViewDataList(VIEWDATA* psViewData, UBYTE numData)
+BOOL addToViewDataList(VIEWDATA* psViewData, uint8_t numData)
 {
   VIEWDATA_LIST* psAdd = new VIEWDATA_LIST();
   psAdd->psViewData = psViewData;
@@ -388,16 +388,16 @@ BOOL addToViewDataList(VIEWDATA* psViewData, UBYTE numData)
 }
 
 /*load the view data for the messages from the file */
-VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
+VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
 {
   UDWORD id, numFrames;
   VIEW_RESEARCH* psViewRes;
-  STRING name[MAX_STR_LENGTH], imdName[MAX_NAME_SIZE], string[MAX_STR_LENGTH], imdName2[MAX_NAME_SIZE];
-  STRING audioName[MAX_STR_LENGTH];
+  char name[MAX_STR_LENGTH], imdName[MAX_NAME_SIZE], string[MAX_STR_LENGTH], imdName2[MAX_NAME_SIZE];
+  char audioName[MAX_STR_LENGTH];
   SDWORD LocX, LocY, LocZ, proxType, audioID;
   int cnt;
 
-  UDWORD numData = numCR((UBYTE*)pViewMsgData, bufferSize);
+  UDWORD numData = numCR((uint8_t*)pViewMsgData, bufferSize);
   if (numData > UBYTE_MAX)
   {
     DBERROR(("loadViewData: Didn't expect 256 viewData messages!"));
@@ -412,7 +412,7 @@ VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
   }
 
   //add to array list
-  addToViewDataList(psViewData, static_cast<UBYTE>(numData));
+  addToViewDataList(psViewData, static_cast<uint8_t>(numData));
 
   //save so can pass the value back
   VIEWDATA* pData = psViewData;
@@ -435,10 +435,10 @@ VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
       DBERROR(("loadViewData: too many text strings for %s", psViewData->pName));
       return nullptr;
     }
-    psViewData->numText = static_cast<UBYTE>(numText);
+    psViewData->numText = static_cast<uint8_t>(numText);
 
     //allocate storage for the name
-    psViewData->pName = static_cast<STRING*>(MALLOC((strlen(name)) + 1));
+    psViewData->pName = static_cast<char*>(MALLOC((strlen(name)) + 1));
     if (psViewData->pName == nullptr)
     {
       DBERROR(("ViewData Name - Out of memory"));
@@ -448,7 +448,7 @@ VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
 
     //allocate space for text strings
     if (psViewData->numText)
-      psViewData->ppTextMsg = static_cast<STRING**>(MALLOC(psViewData->numText * sizeof(STRING*)));
+      psViewData->ppTextMsg = static_cast<char**>(MALLOC(psViewData->numText * sizeof(char*)));
 
     //read in the data for the text strings
     for (UDWORD dataInc = 0; dataInc < psViewData->numText; dataInc++)
@@ -513,7 +513,7 @@ VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
       if (strcmp(audioName, "0"))
       {
         //allocate space
-        psViewRes->pAudio = static_cast<STRING*>(MALLOC(strlen(audioName) + 1));
+        psViewRes->pAudio = static_cast<char*>(MALLOC(strlen(audioName) + 1));
         if (psViewRes->pAudio == nullptr)
         {
           DBERROR(("loadViewData - Out of memory"));
@@ -616,13 +616,13 @@ VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
 }
 
 /*get the view data identified by the name */
-VIEWDATA* getViewData(const STRING* pName)
+VIEWDATA* getViewData(const char* pName)
 {
   ASSERT_TEXT(strlen(pName) < MAX_STR_SIZE, "getViewData: verbose message name");
 
   for (VIEWDATA_LIST* psList = apsViewData; psList != nullptr; psList = psList->psNext)
   {
-    for (UBYTE i = 0; i < psList->numViewData; i++)
+    for (uint8_t i = 0; i < psList->numViewData; i++)
     {
       //compare the strings
       if (!strcmp(psList->psViewData[i].pName, pName))
@@ -652,7 +652,7 @@ void viewDataShutDown(const VIEWDATA* psViewData)
   {
     if (psList->psViewData == psViewData)
     {
-      for (UBYTE i = 0; i < psList->numViewData; i++)
+      for (uint8_t i = 0; i < psList->numViewData; i++)
       {
         psViewData = &psList->psViewData[i];
 

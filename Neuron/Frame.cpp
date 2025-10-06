@@ -142,10 +142,10 @@ UDWORD frameGetFrameNumber(void) { return Frames; }
 HWND frameGetWinHandle(void) { return hWndMain; }
 
 // string buffer for windows error string
-static STRING winErrorString[255];
+static char winErrorString[255];
 
 // Return a string for a windows error code
-STRING* winErrorToString(SDWORD error)
+char* winErrorToString(SDWORD error)
 {
 #ifdef _WIN32
   char* lpMsgBuf;
@@ -352,11 +352,11 @@ static long FAR PASCAL Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lP
   return DefWindowProc(hWnd, message, wParam, lParam);
 }
 
-static BOOL winInitApp(HINSTANCE hInstance, const STRING* pWindowName, UDWORD width, UDWORD height)
+static BOOL winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD width, UDWORD height)
 {
   WNDCLASSA wc;
   RECT sWinSize;
-  STRING* pMsgBuf;
+  char* pMsgBuf;
 
   /* Create the default cursor for the app - a simple arrow */
   hInternalCursor = CreateCursor(hInstance, DEF_CURSOR_X, DEF_CURSOR_Y, DEF_CURSOR_WIDTH, DEF_CURSOR_HEIGHT, aCursorMask, aCursorData);
@@ -365,7 +365,7 @@ static BOOL winInitApp(HINSTANCE hInstance, const STRING* pWindowName, UDWORD wi
     FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM, nullptr, GetLastError(),
                   MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), // Default language
                   (LPTSTR)&pMsgBuf, 0, nullptr);
-    DBERROR(("Create Cursor failed:\n%s", pMsgBuf));
+    DBERROR(("Create Cursor failed:\n{}", pMsgBuf));
     // Free the message buffer.
     LocalFree(pMsgBuf);
 
@@ -423,7 +423,7 @@ static BOOL winInitApp(HINSTANCE hInstance, const STRING* pWindowName, UDWORD wi
   return TRUE;
 }
 
-BOOL frameInitialize(HINSTANCE hInst, const STRING* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen,
+BOOL frameInitialize(HINSTANCE hInst, const char* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen,
                      BOOL bVidMem)
 {
   HWND hWndPrev;
@@ -564,12 +564,12 @@ void frameShutDown(void)
   UnregisterClassA(WINDOW_CLASS_NAME, hInstance);
 }
 
-BOOL loadFile(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize) { return loadFile2(pFileName, ppFileData, pFileSize, TRUE); }
+BOOL loadFile(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize) { return loadFile2(pFileName, ppFileData, pFileSize, TRUE); }
 
 /* Load the file with name pointed to by pFileName into a memory buffer. */
 // if allocate mem is true then the memory is allocated ... else it is already in ppFileData, and the max size is in pFileSize ... this is adjusted to the actual loaded file size
 //   
-BOOL loadFile2(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, BOOL AllocateMem)
+BOOL loadFile2(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize, BOOL AllocateMem)
 {
   FILE* pFileHandle;
   UDWORD FileSize;
@@ -581,21 +581,21 @@ BOOL loadFile2(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, B
   DBPRINTF(("FOPEN ! {}\n", pFileName));
 #endif
 
-  std::string fullname = to_string(FileSys::GetSubDirectoryA()) + pFileName;
+  std::string fullname = to_string(FileSys::GetHomeDirectory()) + pFileName;
   pFileHandle = fopen(fullname.c_str(), "rb");
   if (pFileHandle == nullptr)
     DBERROR(("Couldn't open {}", pFileName));
 
   /* Get the length of the file */
   if (fseek(pFileHandle, 0, SEEK_END) != 0)
-    DBERROR(("SEEK_END failed for %s", pFileName));
+    DBERROR(("SEEK_END failed for {}", pFileName));
   FileSize = ftell(pFileHandle);
   if (fseek(pFileHandle, 0, SEEK_SET) != 0)
-    DBERROR(("SEEK_SET failed for %s", pFileName));
+    DBERROR(("SEEK_SET failed for {}", pFileName));
 
   if (AllocateMem == TRUE)
   {
-    *ppFileData = static_cast<UBYTE*>(malloc(FileSize+1));
+    *ppFileData = static_cast<uint8_t*>(malloc(FileSize+1));
     if (*ppFileData == nullptr)
       DBERROR(("Out of memory"));
   }
@@ -607,10 +607,10 @@ BOOL loadFile2(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, B
   }
   /* Load the file data */
   if (fread(*ppFileData, 1, FileSize, pFileHandle) != FileSize)
-    DBERROR(("Read failed for %s", pFileName));
+    DBERROR(("Read failed for {}", pFileName));
 
   if (fclose(pFileHandle) != 0)
-    DBERROR(("Close failed for %s", pFileName));
+    DBERROR(("Close failed for {}", pFileName));
 
   // Add the terminating zero
   *(*ppFileData + FileSize) = 0;
@@ -619,30 +619,30 @@ BOOL loadFile2(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, B
 }
 
 // load a file from disk into a fixed memory buffer
-BOOL loadFileToBuffer(const STRING* pFileName, UBYTE* pFileBuffer, UDWORD bufferSize, UDWORD* pSize)
+BOOL loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, UDWORD bufferSize, UDWORD* pSize)
 {
   DWORD bytesRead;
 
   // try and open the file
-  const std::string fullname = to_string(FileSys::GetSubDirectoryA()) + pFileName;
+  const std::string fullname = to_string(FileSys::GetHomeDirectory()) + pFileName;
   HANDLE hFile = CreateFileA(fullname.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
   if (hFile == INVALID_HANDLE_VALUE)
-    DBERROR(("Couldn't open %s\n%s", pFileName, winErrorToString(GetLastError())));
+    DBERROR(("Couldn't open {}\n{}", pFileName, winErrorToString(GetLastError())));
 
   // get the size of the file
   *pSize = GetFileSize(hFile, nullptr);
   if (*pSize >= bufferSize)
-    DBERROR(("file too big !!:%s size %d\n", pFileName, *pSize));
+    DBERROR(("file too big !!:{} size %d\n", pFileName, *pSize));
 
   // load the file into the buffer
   BOOL retVal = ReadFile(hFile, pFileBuffer, *pSize, &bytesRead, nullptr);
   if (!retVal || *pSize != bytesRead)
-    DBERROR(("Couldn't read data from %s\n%s", pFileName, winErrorToString(GetLastError())));
+    DBERROR(("Couldn't read data from {}\n{}", pFileName, winErrorToString(GetLastError())));
   pFileBuffer[*pSize] = 0;
 
   retVal = CloseHandle(hFile);
   if (!retVal)
-    DBERROR(("Couldn't close {}\n%s", pFileName, winErrorToString(GetLastError())));
+    DBERROR(("Couldn't close {}\n{}", pFileName, winErrorToString(GetLastError())));
 
   return TRUE;
 }
@@ -650,18 +650,18 @@ BOOL loadFileToBuffer(const STRING* pFileName, UBYTE* pFileBuffer, UDWORD buffer
 // as above but returns quietly if no file found
 
 /* Save the data in the buffer into the given file */
-BOOL saveFile(STRING* pFileName, UBYTE* pFileData, UDWORD fileSize)
+BOOL saveFile(char* pFileName, uint8_t* pFileData, UDWORD fileSize)
 {
   /* open the file */
   FILE* pFile = fopen(pFileName, "wb");
   if (!pFile)
-    DBERROR(("Couldn't open %s", pFileName));
+    DBERROR(("Couldn't open {}", pFileName));
 
   if (fwrite(pFileData, fileSize, 1, pFile) != 1)
-    DBERROR(("Write failed for %s: %s", pFileName, winErrorToString(GetLastError())));
+    DBERROR(("Write failed for {}: {}", pFileName, winErrorToString(GetLastError())));
 
   if (fclose(pFile) != 0)
-    DBERROR(("Close failed for %s", pFileName));
+    DBERROR(("Close failed for {}", pFileName));
 
   return TRUE;
 }
@@ -727,7 +727,7 @@ SDWORD PercentFunc(const char* File, UDWORD Line, SDWORD a, SDWORD b)
 {
   if (b)
     return a * 100 / b;
-  DBPRINTF(("Divide by 0 (PERCENT) in %s,line %d\n", File, Line));
+  DBPRINTF(("Divide by 0 (PERCENT) in {},line %d\n", File, Line));
 
   return 100;
 }
@@ -737,7 +737,7 @@ SDWORD PerNumFunc(const char* File, UDWORD Line, SDWORD range, SDWORD a, SDWORD 
   if (b)
     return a * range / b;
 
-  DBPRINTF(("Divide by 0 (PERNUM) in %s,line %d\n", File, Line));
+  DBPRINTF(("Divide by 0 (PERNUM) in {},line %d\n", File, Line));
 
   return range;
 }

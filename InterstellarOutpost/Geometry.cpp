@@ -10,15 +10,15 @@
 void testAngles(void);
 
 /* The arc over which bullets fly */
-UBYTE sineHeightTable[SIZE_SINE_TABLE];
+uint8_t sineHeightTable[SIZE_SINE_TABLE];
 
 void initBulletTable(void)
 {
   UDWORD i;
-  UBYTE height;
+  uint8_t height;
   for (i = 0; i < SIZE_SINE_TABLE; i++)
   {
-    height = static_cast<UBYTE>((AMPLITUDE_HEIGHT * sin(i * deg)));
+    height = static_cast<uint8_t>((AMPLITUDE_HEIGHT * sin(i * deg)));
     sineHeightTable[i] = height;
   }
 }
@@ -388,7 +388,7 @@ BOOL droidOnScreen(DROID* psDroid, SDWORD tolerance)
   return (FALSE);
 }
 
-void processImpact(UDWORD worldX, UDWORD worldY, UBYTE severity, UDWORD tilesAcross)
+void processImpact(UDWORD worldX, UDWORD worldY, uint8_t severity, UDWORD tilesAcross)
 {
   //MAPTILE	*psTile;
   UDWORD height;

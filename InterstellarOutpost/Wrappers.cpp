@@ -40,7 +40,7 @@ static BOOL firstcall;
 static UDWORD loadScreenCallNo = 0;
 static BOOL bPlayerHasLost = FALSE;
 static BOOL bPlayerHasWon = FALSE;
-static UBYTE scriptWinLoseVideo = PLAY_NONE;
+static uint8_t scriptWinLoseVideo = PLAY_NONE;
 
 UDWORD lastTick = 0;
 
@@ -322,6 +322,6 @@ BOOL testPlayerHasWon(void) { return (bPlayerHasWon); }
 void setPlayerHasWon(BOOL val) { bPlayerHasWon = val; }
 
 /*access functions for scriptWinLoseVideo - used to indicate when the script is playing the win/lose video*/
-void setScriptWinLoseVideo(UBYTE val) { scriptWinLoseVideo = val; }
+void setScriptWinLoseVideo(uint8_t val) { scriptWinLoseVideo = val; }
 
-UBYTE getScriptWinLoseVideo(void) { return scriptWinLoseVideo; }
+uint8_t getScriptWinLoseVideo(void) { return scriptWinLoseVideo; }

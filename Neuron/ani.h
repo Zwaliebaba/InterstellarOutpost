@@ -2,4 +2,4 @@
 
 #include "anim.h"
 
-void* anim_GetShapeFunc(const STRING* pStr);
+void* anim_GetShapeFunc(const char* pStr);

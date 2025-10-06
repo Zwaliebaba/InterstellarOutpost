@@ -273,15 +273,15 @@ HRESULT DDSetColorKey(IDirectDrawSurface4* pdds, COLORREF rgb)
 /* Load image data into a Direct Draw surface */
 BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
                       UDWORD width, UDWORD height,			// The size of the image data
-                      UBYTE* pImageData,			// The image data
+                      uint8_t* pImageData,			// The image data
                       PALETTEENTRY* psPalette)			// The image palette data
 {
   UDWORD i, j;					// Loop counters
   UDWORD surfWidth, surfHeight;	// actual size of surface
   DWORD palFlags;				// Flags for creating the palette
-  UBYTE* pImageSrc;				// Pointer into the image data
-  UBYTE* pImageEnd;				// End of the image data
-  UBYTE* pSurf8Dest;
+  uint8_t* pImageSrc;				// Pointer into the image data
+  uint8_t* pImageEnd;				// End of the image data
+  uint8_t* pSurf8Dest;
   UWORD* pSurf16Dest;			// Pointers into the image surface
   UDWORD* pSurf32Dest;
   HRESULT ddrval;					// DD or D3D return value
@@ -446,7 +446,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
       pImageSrc = pImageData;
       for (j = 0; (j < surfHeight) && (j < height); j++)
       {
-        pSurf8Dest = static_cast<UBYTE*>(ddsd.lpSurface) + ddsd.lPitch * j;
+        pSurf8Dest = static_cast<uint8_t*>(ddsd.lpSurface) + ddsd.lPitch * j;
         for (i = 0; (i < surfWidth) && (i < width); i++)
           *(pSurf8Dest++) = *(pImageSrc++);
       }
@@ -456,7 +456,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
       if (((surfHeight * 2) == height) && ((surfHeight * 2) == height))//half scale
         for (j = 0; (j < surfHeight) && (j < height); j++)
         {
-          pSurf16Dest = (UWORD*)(static_cast<UBYTE*>(ddsd.lpSurface) + ddsd.lPitch * j);
+          pSurf16Dest = (UWORD*)(static_cast<uint8_t*>(ddsd.lpSurface) + ddsd.lPitch * j);
           for (i = 0; (i < surfWidth) && (i < width); i++)
           {
             /*lint -save -e644 */
@@ -488,7 +488,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
       else
         for (j = 0; (j < surfHeight) && (j < height); j++)
         {
-          pSurf16Dest = (UWORD*)(static_cast<UBYTE*>(ddsd.lpSurface) + ddsd.lPitch * j);
+          pSurf16Dest = (UWORD*)(static_cast<uint8_t*>(ddsd.lpSurface) + ddsd.lPitch * j);
           for (i = 0; (i < surfWidth) && (i < width); i++)
           {
             /*lint -save -e644 */
@@ -505,7 +505,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
       pImageSrc = pImageData;
       for (j = 0; (j < surfHeight) && (j < height); j++)
       {
-        pSurf32Dest = (UDWORD*)(static_cast<UBYTE*>(ddsd.lpSurface) + ddsd.lPitch * j);
+        pSurf32Dest = (UDWORD*)(static_cast<uint8_t*>(ddsd.lpSurface) + ddsd.lPitch * j);
         for (i = 0; (i < surfWidth) && (i < width); i++)
         {
           /*lint -save -e644 */
@@ -514,7 +514,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
           *pSurf32Dest |= static_cast<UDWORD>((psPalette[*pImageSrc].peBlue >> bPalShift) << bShift);
           /*lint -restore */
           pImageSrc++;
-          pSurf32Dest = (UDWORD*)(((UBYTE*)pSurf32Dest) + 3);
+          pSurf32Dest = (UDWORD*)(((uint8_t*)pSurf32Dest) + 3);
         }
       }
       break;
@@ -522,7 +522,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
       pImageSrc = pImageData;
       for (j = 0; (j < surfHeight) && (j < height); j++)
       {
-        pSurf32Dest = (UDWORD*)(static_cast<UBYTE*>(ddsd.lpSurface) + ddsd.lPitch * j);
+        pSurf32Dest = (UDWORD*)(static_cast<uint8_t*>(ddsd.lpSurface) + ddsd.lPitch * j);
         for (i = 0; (i < surfWidth) && (i < width); i++)
         {
           /*lint -save -e644 */

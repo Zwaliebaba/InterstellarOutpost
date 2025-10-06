@@ -17,7 +17,7 @@ extern OBJ_HEAP* psEdbHeap;
 struct W_EDITBOX : public WIDGET
 {
   UDWORD state;						// The current edit box state
-  STRING aText[WIDG_MAXSTR];			// The text in the edit box
+  char aText[WIDG_MAXSTR];			// The text in the edit box
   //	PROP_FONT	*psFont;					// The font for the edit box
   int FontID;
   UWORD insPos;						// The insertion point in the buffer
@@ -41,7 +41,7 @@ extern void editBoxFree(W_EDITBOX* psWidget);
 extern void editBoxInitialize(W_EDITBOX* psWidget);
 
 /* Set the current string for the edit box */
-extern void editBoxSetString(W_EDITBOX* psWidget, const STRING* pText);
+extern void editBoxSetString(W_EDITBOX* psWidget, const char* pText);
 
 /* Respond to loss of focus */
 extern void editBoxFocusLost(W_EDITBOX* psWidget);

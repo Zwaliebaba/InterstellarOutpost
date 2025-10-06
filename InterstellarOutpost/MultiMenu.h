@@ -8,10 +8,10 @@
 #define __INCLUDED_MULTIMENU__
 
 // requester
-extern void addMultiRequest(const STRING* ToFind, UDWORD id, UBYTE mapCam);
+extern void addMultiRequest(const char* ToFind, UDWORD id, uint8_t mapCam);
 extern BOOL multiRequestUp;
 extern W_SCREEN* psRScreen;			// requester stuff.
-extern BOOL runMultiRequester(UDWORD id, UDWORD* contextmode, STRING* chosen, UDWORD* chosenValue);
+extern BOOL runMultiRequester(UDWORD id, UDWORD* contextmode, char* chosen, UDWORD* chosenValue);
 extern void displayRequestOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 // multimenu

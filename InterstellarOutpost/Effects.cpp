@@ -205,7 +205,7 @@ void initEffectsSystem(void)
     /* Get a pointer - just cos our macro requires it, speeds not an issue here */
     EFFECT* psEffect = &asEffectsList[i];
     /* Clear all the control bits */
-    psEffect->control = static_cast<UBYTE>(0);
+    psEffect->control = static_cast<uint8_t>(0);
     /* All effects are initially inactive */
     asEffectsList[i].status = ES_INACTIVE;
   }
@@ -327,8 +327,8 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
   asEffectsList[freeEffect].position.z = MAKEFRACT(pos->z);
 
   /* Now, note group and type */
-  asEffectsList[freeEffect].group = static_cast<UBYTE>(group);
-  asEffectsList[freeEffect].type = static_cast<UBYTE>(type);
+  asEffectsList[freeEffect].group = static_cast<uint8_t>(group);
+  asEffectsList[freeEffect].type = static_cast<uint8_t>(type);
 
   /* Set when it entered the world */
   asEffectsList[freeEffect].birthTime = asEffectsList[freeEffect].lastFrame = gameTime;
@@ -1769,7 +1769,7 @@ void renderConstructionEffect(EFFECT* psEffect)
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
                                                 getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
-  pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<UBYTE>(translucency));
+  pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<uint8_t>(translucency));
 
   /* Pop the matrix */
   iV_MatrixEnd();
@@ -1828,13 +1828,13 @@ void renderSmokeEffect(EFFECT* psEffect)
   /* Make imds be transparent on 3dfx */
   if (psEffect->type == SMOKE_TYPE_STEAM)
     pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT,
-                    static_cast<UBYTE>((EFFECT_STEAM_TRANSPARENCY)) / 2);
+                    static_cast<uint8_t>((EFFECT_STEAM_TRANSPARENCY)) / 2);
   else
   {
     if (psEffect->type == SMOKE_TYPE_TRAIL)
-      pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<UBYTE>((2 * transparency) / 3));
+      pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<uint8_t>((2 * transparency) / 3));
     else
-      pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<UBYTE>(transparency) / 2);
+      pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<uint8_t>(transparency) / 2);
   }
 
   /* Pop the matrix */
@@ -2024,27 +2024,27 @@ void effectSetupExplosion(EFFECT* psEffect)
     {
       case EXPLOSION_TYPE_SMALL:
         psEffect->imd = getImdFromIndex(MI_EXPLOSION_SMALL);
-        psEffect->size = static_cast<UBYTE>((6 * EXPLOSION_SIZE) / 5);
+        psEffect->size = static_cast<uint8_t>((6 * EXPLOSION_SIZE) / 5);
         break;
       case EXPLOSION_TYPE_VERY_SMALL:
         psEffect->imd = getImdFromIndex(MI_EXPLOSION_SMALL);
-        psEffect->size = static_cast<UBYTE>((BASE_FLAME_SIZE + auxVar));
+        psEffect->size = static_cast<uint8_t>((BASE_FLAME_SIZE + auxVar));
         break;
       case EXPLOSION_TYPE_MEDIUM:
         psEffect->imd = getImdFromIndex(MI_EXPLOSION_MEDIUM);
-        psEffect->size = static_cast<UBYTE>(EXPLOSION_SIZE);
+        psEffect->size = static_cast<uint8_t>(EXPLOSION_SIZE);
         break;
       case EXPLOSION_TYPE_LARGE:
         psEffect->imd = getImdFromIndex(MI_EXPLOSION_MEDIUM);
-        psEffect->size = static_cast<UBYTE>(EXPLOSION_SIZE) * 2;
+        psEffect->size = static_cast<uint8_t>(EXPLOSION_SIZE) * 2;
         break;
       case EXPLOSION_TYPE_FLAMETHROWER:
         psEffect->imd = getImdFromIndex(MI_FLAME);
-        psEffect->size = static_cast<UBYTE>((BASE_FLAME_SIZE + auxVar));
+        psEffect->size = static_cast<uint8_t>((BASE_FLAME_SIZE + auxVar));
         break;
       case EXPLOSION_TYPE_LASER:
         psEffect->imd = getImdFromIndex(MI_FLAME);	// change this
-        psEffect->size = static_cast<UBYTE>((BASE_LASER_SIZE + auxVar));
+        psEffect->size = static_cast<uint8_t>((BASE_LASER_SIZE + auxVar));
         break;
       case EXPLOSION_TYPE_DISCOVERY:
         psEffect->imd = getImdFromIndex(MI_TESLA);	// change this
@@ -2213,7 +2213,7 @@ void effectSetupBlood(EFFECT* psEffect)
   psEffect->frameDelay = BLOOD_FRAME_DELAY;
   psEffect->velocity.y = MAKEFRACT(BLOOD_FALL_SPEED);
   psEffect->imd = getImdFromIndex(MI_BLOOD);
-  psEffect->size = static_cast<UBYTE>(BLOOD_SIZE);
+  psEffect->size = static_cast<uint8_t>(BLOOD_SIZE);
 }
 
 void effectSetupDestruction(EFFECT* psEffect)
@@ -2571,7 +2571,7 @@ BOOL fireOnLocation(UDWORD x, UDWORD y)
 }
 
 /* This will save out the effects data */
-BOOL writeFXData(STRING* pFileName)
+BOOL writeFXData(char* pFileName)
 {
   UDWORD fxEntries;		// Effectively, how many tiles are there?
   UDWORD i;
@@ -2586,7 +2586,7 @@ BOOL writeFXData(STRING* pFileName)
   UDWORD fileSize = (sizeof(struct _fx_save_header) + (fxEntries * sizeof(struct _effect_def)));
 
   /* Try and allocate it - freed up in same function */
-  auto pFileData = static_cast<UBYTE*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
 
   /* Did we get it? */
   if (!pFileData)
@@ -2653,7 +2653,7 @@ BOOL writeFXData(STRING* pFileName)
 }
 
 /* This will read in the effects data */
-BOOL readFXData(UBYTE* pFileData, UDWORD fileSize)
+BOOL readFXData(uint8_t* pFileData, UDWORD fileSize)
 {
   UDWORD i;
 

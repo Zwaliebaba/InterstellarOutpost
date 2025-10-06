@@ -63,7 +63,7 @@ void orderClearDroidList(DROID* psDroid);
 //call this *AFTER* every mission so it gets reset
 void initRunData()
 {
-  for (UBYTE i = 0; i < MAX_PLAYERS; i++)
+  for (uint8_t i = 0; i < MAX_PLAYERS; i++)
     memset(&asRunData[i], 0, sizeof(RUN_DATA));
 }
 
@@ -2160,7 +2160,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           return;
 
 #ifdef _WIN32
-        if (!add && bMultiPlayer && SendGroupOrderSelected(static_cast<UBYTE>(player), x, y, nullptr))
+        if (!add && bMultiPlayer && SendGroupOrderSelected(static_cast<uint8_t>(player), x, y, nullptr))
           // turn off multiplay messages,since we've send a group one instead.
           turnOffMultiMsg(TRUE);
 #endif
@@ -2434,7 +2434,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             DROID_ORDER order;
 
 #ifdef _WIN32
-            if (!add && bMultiPlayer && SendGroupOrderSelected(static_cast<UBYTE>(player), 0, 0, psObj))
+            if (!add && bMultiPlayer && SendGroupOrderSelected(static_cast<uint8_t>(player), 0, 0, psObj))
               // turn off multiplay messages,since we've send a group one instead.
               turnOffMultiMsg(TRUE);
 #endif
@@ -2669,21 +2669,21 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
 
 #ifdef _DEBUG
-            STRING* secondaryPrintFactories(UDWORD state)
+            char* secondaryPrintFactories(UDWORD state)
             {
-              static STRING aBuff[255];
+              static char aBuff[255];
 
               memset(aBuff, 0, sizeof(aBuff));
               for (SDWORD i = 0; i < 5; i++)
               {
                 if (state & (1 << (i + DSS_ASSPROD_SHIFT)))
-                  aBuff[i] = static_cast<STRING>('0' + i);
+                  aBuff[i] = static_cast<char>('0' + i);
                 else
                   aBuff[i] = ' ';
                 if (state & (1 << (i + DSS_ASSPROD_CYBORG_SHIFT)))
                 {
                   aBuff[i * 2 + 5] = 'c';
-                  aBuff[i * 2 + 6] = static_cast<STRING>('0' + i);
+                  aBuff[i * 2 + 6] = static_cast<char>('0' + i);
                 }
                 else
                 {
@@ -3188,7 +3188,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             {
               DROID		*psCurr;
               RUN_DATA	*psRunData;
-                SBYTE       healthLevel;
+                int8_t       healthLevel;
             
               psRunData = &psGroup->sRunData;
             
@@ -3237,7 +3237,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             // do a health check for a droid
             void orderHealthCheck(DROID* psDroid)
             {
-              SBYTE healthLevel = 0;
+              int8_t healthLevel = 0;
               UDWORD retreatX = 0, retreatY = 0;
 
               if (psDroid->droidType == DROID_TRANSPORTER)
@@ -3394,7 +3394,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                 if (lasSatStructSelected(psStruct))
                 {
                   //there will only be the one!
-                  UDWORD firePause = weaponFirePause(&asWeaponStats[psStruct->asWeaps[0].nStat], static_cast<UBYTE>(player));
+                  UDWORD firePause = weaponFirePause(&asWeaponStats[psStruct->asWeaps[0].nStat], static_cast<uint8_t>(player));
                   UDWORD damLevel = PERCENT(psStruct->body, structureBody(psStruct));
                   if (damLevel < HEAVY_DAMAGE_LEVEL)
                     firePause += firePause;

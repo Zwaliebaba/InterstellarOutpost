@@ -51,14 +51,14 @@ extern void intDisplayTemplateButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yO
 extern BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, UDWORD butWidth, UDWORD butHeight, UDWORD gap,
                                   DROID_TEMPLATE* psSelected);
 
-extern BOOL plotStructurePreview(iSprite* backDropSprite, UBYTE scale, UDWORD offX, UDWORD offY);
+extern BOOL plotStructurePreview(iSprite* backDropSprite, uint8_t scale, UDWORD offX, UDWORD offY);
 
 BOOL bHosted = FALSE;				//we have set up a game
 char sPlayer[128];							// player name (to be used)
 char buildTime[9] = __TIME__;
 static BOOL bColourChooserUp = FALSE;
 static SWORD SettingsUp = 0;
-static UBYTE InitialProto = 0;
+static uint8_t InitialProto = 0;
 static W_SCREEN* psConScreen;
 static DWORD dwSelectedGame = 0;						//player[] and games[] indexes
 static UDWORD gameNumber;								// index to games icons
@@ -74,7 +74,7 @@ static BOOL safeSearch = FALSE;				// allow auto game finding.
 static W_SCREEN* psWhiteScreen;
 static BOOL bWhiteBoardUp;
 UWORD whiteBoard[MAX_PLAYERS][NUMWHITE];
-static UBYTE curWhite = 0;
+static uint8_t curWhite = 0;
 
 static UDWORD hideTime = 0;
 
@@ -86,8 +86,8 @@ static UDWORD hideTime = 0;
 extern int FEFont;
 
 // widget functions
-BOOL addMultiEditBox(UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD tip, STRING tipres[128], UDWORD icon, UDWORD iconid);
-static void addBlueForm(UDWORD parent, UDWORD id, const STRING* txt, UDWORD x, UDWORD y, UDWORD w, UDWORD h);
+BOOL addMultiEditBox(UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD tip, char tipres[128], UDWORD icon, UDWORD iconid);
+static void addBlueForm(UDWORD parent, UDWORD id, const char* txt, UDWORD x, UDWORD y, UDWORD w, UDWORD h);
 
 // Drawing Functions
 void displayChatEdit(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
@@ -134,7 +134,7 @@ static UDWORD bestPlayer(UDWORD);
 static void decideWRF(void);
 
 static void closeColourChooser(void);
-static BOOL SendColourRequest(UDWORD player, UBYTE col, UBYTE chosenPlayer);
+static BOOL SendColourRequest(UDWORD player, uint8_t col, uint8_t chosenPlayer);
 static BOOL safeToUseColour(UDWORD player, UDWORD col);
 BOOL chooseColour(UDWORD);
 BOOL recvColourRequest(NETMSG* pMsg);
@@ -148,12 +148,12 @@ extern UWORD backDropBmp[];
 
 void loadMapPreview(void)
 {
-  STRING aFileName[256];
+  char aFileName[256];
   UDWORD fileSize;
   LEVEL_DATASET* psLevel;
 
   iBitmap tempBmp[BACKDROP_WIDTH * BACKDROP_HEIGHT];
-  UBYTE col, coltab[16], bitDepth = 8;
+  uint8_t col, coltab[16], bitDepth = 8;
   iSprite backDropSprite;
 
   if (psMapTiles)
@@ -164,7 +164,7 @@ void loadMapPreview(void)
   aFileName[strlen(aFileName) - 4] = '\0';
   strcat(aFileName, "\\game.map");
 
-  UBYTE* pFileData = DisplayBuffer;
+  uint8_t* pFileData = DisplayBuffer;
   if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     DBPRINTF(("loadgame: Fail5\n"));
   if (!mapLoad(pFileData, fileSize))
@@ -188,14 +188,14 @@ void loadMapPreview(void)
   backDropSprite.height = BACKDROP_HEIGHT;
 
   if (bitDepth == 8)
-    backDropSprite.bmp = (UBYTE*)backDropBmp;
+    backDropSprite.bmp = (uint8_t*)backDropBmp;
   else
     backDropSprite.bmp = tempBmp;
 
   // plot the image
   memset(backDropSprite.bmp, 0,BACKDROP_HEIGHT * BACKDROP_WIDTH);
 
-  UBYTE scale = 1;
+  uint8_t scale = 1;
   if ((mapHeight < 240) && (mapWidth < 320))
     scale = 2;
   if ((mapHeight < 120) && (mapWidth < 160))
@@ -859,7 +859,7 @@ void startGameFind(void)
 
 // Game Options Screen.
 
-static void addBlueForm(UDWORD parent, UDWORD id, const STRING* txt, UDWORD x, UDWORD y, UDWORD w, UDWORD h)
+static void addBlueForm(UDWORD parent, UDWORD id, const char* txt, UDWORD x, UDWORD y, UDWORD w, UDWORD h)
 {
   W_FORMINIT sFormInit;
   W_LABINIT sLabInit;
@@ -1245,11 +1245,11 @@ static void closeColourChooser(void)
   widgDelete(psWScreen,MULTIOP_COLCHOOSER_FORM);
 }
 
-static BOOL SendColourRequest(UDWORD player, UBYTE col, UBYTE chosenPlayer)
+static BOOL SendColourRequest(UDWORD player, uint8_t col, uint8_t chosenPlayer)
 {
   NETMSG m;
 
-  m.body[0] = static_cast<UBYTE>(player);
+  m.body[0] = static_cast<uint8_t>(player);
   m.body[1] = col;
   m.body[2] = chosenPlayer;
   m.type = NET_COLOURREQUEST;
@@ -1270,7 +1270,7 @@ BOOL recvColourRequest(NETMSG* pMsg)
 
   UDWORD player = static_cast<UDWORD>(pMsg->body[0]);
   UDWORD col = static_cast<UDWORD>(pMsg->body[1]);
-  UBYTE chosenPlayer = static_cast<UDWORD>(pMsg->body[2]);
+  uint8_t chosenPlayer = static_cast<UDWORD>(pMsg->body[2]);
 
   if (chosenPlayer == UBYTE_MAX)
   {	// colour change.
@@ -1642,7 +1642,7 @@ static void chooseSkirmishColours()
 static void processMultiopWidgets(UDWORD id)
 {
   PLAYERSTATS playerStats;
-  STRING tmp[255];
+  char tmp[255];
 
   // host, who is setting up the game
   if ((ingame.bHostSetup && !bHosted))
@@ -2063,7 +2063,7 @@ void frontendMultiMessages(void)
   NETMSG msg;			// a blank msg.
   UDWORD i;
   DPID dp;
-  UBYTE bTemp;
+  uint8_t bTemp;
 
   while (NETrecv(&msg))
     switch (msg.type)
@@ -2161,11 +2161,11 @@ void runMultiOptions(void)
 {
   static UDWORD lastrefresh = 0;
   UDWORD id, value;//,i;
-  STRING sTemp[128];
+  char sTemp[128];
   PLAYERSTATS playerStats;
   W_CONTEXT context;
 
-  STRING str[3];
+  char str[3];
 
   frontendMultiMessages();
 
@@ -2291,7 +2291,7 @@ void runMultiOptions(void)
           break;
         case MULTIOP_MAP:
           strcpy(game.map, sTemp);
-          game.maxPlayers = static_cast<UBYTE>(value);
+          game.maxPlayers = static_cast<uint8_t>(value);
           loadMapPreview();
 
           widgSetString(psWScreen,MULTIOP_MAP, sTemp);
@@ -2350,7 +2350,7 @@ BOOL startMultiOptions(BOOL bReenter)
     loadConfig(TRUE);				 // get favourite options
     initPlayerColours();			 // force a colour clearout.
 
-    for (UBYTE i = 0; i < MAX_PLAYERS; i++)
+    for (uint8_t i = 0; i < MAX_PLAYERS; i++)
       game.skDiff[i] = 10;
 
     // set the encrypt key.	
@@ -2420,7 +2420,7 @@ static void CurrentForce(void)
   FORCE_MEMBER* pF;
 
   W_FORMINIT sButInit;
-  STRING aButText[6]; //???
+  char aButText[6]; //???
   SDWORD BufferID;
 
   widgDelete(psWScreen,FORCE_CURRENT);
@@ -2595,7 +2595,7 @@ void runForceSelect(void)
 {
   UDWORD currID;
   DROID_TEMPLATE* psTempl;
-  STRING dir[256];
+  char dir[256];
 
   if (bLoadSaveUp)
   {
@@ -2719,7 +2719,7 @@ BOOL startForceSelect(void)
 {
   W_FORMINIT sFormInit;
   W_BARINIT sBarInit;
-  STRING dir[256];
+  char dir[256];
 
   copyTemplateSet(DEATHMATCHTEMPLATES,FORCEEDITPLAYER);
 
@@ -2858,7 +2858,7 @@ BOOL runWhiteBoard()
     lastSent = gameTime;
 
     m.type = NET_WHITEBOARD;
-    m.body[0] = static_cast<UBYTE>(selectedPlayer);
+    m.body[0] = static_cast<uint8_t>(selectedPlayer);
     memcpy(&(m.body[1]), &whiteBoard[selectedPlayer], (NUMWHITE * 2));
     m.size = (2 * NUMWHITE) + 1;
     NETbcast(&m,FALSE);
@@ -2871,7 +2871,7 @@ void displayWhiteBoard(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 {
   UDWORD x = D_W + xOffset + psWidget->x;
   UDWORD y = D_H + yOffset + psWidget->y;
-  UBYTE col;
+  uint8_t col;
 
   UNUSEDPARAMETER(pColours);
 
@@ -2915,7 +2915,7 @@ void displayWhiteBoard(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
       UWORD oldy = static_cast<UWORD>(d.quot);
       UWORD oldx = static_cast<UWORD>(d.rem);
 
-      for (UBYTE j = 1; j < NUMWHITE; j++)
+      for (uint8_t j = 1; j < NUMWHITE; j++)
       {
         UWORD newPoint = whiteBoard[i][j];
 
@@ -2974,7 +2974,7 @@ void displayRemoteGame(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 {
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
-  STRING tmp[8];
+  char tmp[8];
 
   UNUSEDPARAMETER(pColours);
   UDWORD i = (int)psWidget->pUserData;
@@ -3355,7 +3355,7 @@ void displayMultiBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* p
 /////////////////////////////////////////////////////////////////////////////////////////
 // common widgets
 
-BOOL addMultiEditBox(UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD tip, STRING tipres[128], UDWORD icon, UDWORD iconid)
+BOOL addMultiEditBox(UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD tip, char tipres[128], UDWORD icon, UDWORD iconid)
 {
   W_EDBINIT sEdInit;
 

@@ -57,7 +57,7 @@ using MORGUE = struct _morgue
   SDWORD type;
   UDWORD id;
   UDWORD player;
-  STRING aName[50];
+  char aName[50];
   UDWORD died;
 };
 
@@ -83,7 +83,7 @@ void embalm(BASE_OBJECT* psDead)
   psSlot->player = psDead->player;
   psSlot->died = psDead->died;
 
-  STRING* pName = nullptr;
+  char* pName = nullptr;
 #ifndef HASH_NAMES
   switch (psDead->type)
   {
@@ -251,7 +251,7 @@ void objmemUpdate(void)
 	(*(new))->type = objType; \
 	(*(new))->id = ((objID<<3)|plyr); \
 	objID++; \
-	(*(new))->player = (UBYTE)plyr; \
+	(*(new))->player = (uint8_t)plyr; \
 	(*(new))->died = 0; \
 	return TRUE
 
@@ -368,7 +368,7 @@ BOOL createDroid(UDWORD player, DROID** ppsNew)
   (*ppsNew)->type = OBJ_DROID;
   (*ppsNew)->id = objID << 3 | player;
   objID++;
-  (*ppsNew)->player = static_cast<UBYTE>(player);
+  (*ppsNew)->player = static_cast<uint8_t>(player);
   (*ppsNew)->died = 0;
   return TRUE;
 }
@@ -482,7 +482,7 @@ BOOL createStruct(UDWORD player, STRUCTURE** ppsNew)
   (*ppsNew)->type = OBJ_STRUCTURE;
   (*ppsNew)->id = objID << 3 | player;
   objID++;
-  (*ppsNew)->player = static_cast<UBYTE>(player);
+  (*ppsNew)->player = static_cast<uint8_t>(player);
   (*ppsNew)->died = 0;
   return TRUE;
 }
@@ -555,7 +555,7 @@ BOOL createFeature(FEATURE** ppsNew)
   (*ppsNew)->type = OBJ_FEATURE;
   (*ppsNew)->id = objID << 3 | 0;
   objID++;
-  (*ppsNew)->player = static_cast<UBYTE>(0);
+  (*ppsNew)->player = static_cast<uint8_t>(0);
   (*ppsNew)->died = 0;
   return TRUE;
 }

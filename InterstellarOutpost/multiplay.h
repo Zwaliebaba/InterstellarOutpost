@@ -78,23 +78,23 @@ extern GAMESPY gameSpy;
 // Game Options Structure. Enough info to completely describe the static stuff in amultiplay game.
 typedef struct
 {
-  UBYTE type;						// DMATCH/CAMPAIGN/SKIRMISH/TEAMPLAY etc...
-  STRING map[128];					// name of multiplayer map being used.
-  UBYTE version[8];					// version of warzone
-  UBYTE maxPlayers;					// max players to allow
-  STRING name[128];					// game name   (to be used)
+  uint8_t type;						// DMATCH/CAMPAIGN/SKIRMISH/TEAMPLAY etc...
+  char map[128];					// name of multiplayer map being used.
+  uint8_t version[8];					// version of warzone
+  uint8_t maxPlayers;					// max players to allow
+  char name[128];					// game name   (to be used)
   BOOL bComputerPlayers;			// Allow computer players
   BOOL fog;
   UDWORD power;						// power level for arena game
   //	UDWORD		techLevel;					// tech levels to use . 0= all levels.
-  UBYTE base;						// clean/base/base&defence
-  UBYTE alliance;					// none/groupwin/nogroupwin.
-  UBYTE limit;						// limit no/time/frag
+  uint8_t base;						// clean/base/base&defence
+  uint8_t alliance;					// none/groupwin/nogroupwin.
+  uint8_t limit;						// limit no/time/frag
   UWORD bytesPerSec;				// maximum bitrate achieved before dropping checks.
-  UBYTE packetsPerSec;				// maximum packets to send before dropping checks.
-  UBYTE encryptKey;					// key to use for encryption.
-  //	UBYTE		skirmishPlayers[MAX_PLAYERS];// players to use in skirmish game.
-  UBYTE skDiff[MAX_PLAYERS];			// skirmish game difficulty settings.
+  uint8_t packetsPerSec;				// maximum packets to send before dropping checks.
+  uint8_t encryptKey;					// key to use for encryption.
+  //	uint8_t		skirmishPlayers[MAX_PLAYERS];// players to use in skirmish game.
+  uint8_t skDiff[MAX_PLAYERS];			// skirmish game difficulty settings.
 } MULTIPLAYERGAME,* LPMULTIPLAYERGAME;
 
 // info used inside games.
@@ -108,7 +108,7 @@ typedef struct
   UDWORD startTime;
   UDWORD modem;								// modem to use.
   UDWORD numStructureLimits;					// number of limits
-  UBYTE* pStructureLimits;					// limits chunk.
+  uint8_t* pStructureLimits;					// limits chunk.
 
   UDWORD skScores[MAX_PLAYERS][2];			// score+kills for local skirmish players.
 
@@ -124,7 +124,7 @@ extern BOOL bMultiPlayer;				// true when more than 1 player.
 extern UDWORD selectedPlayer;
 extern DWORD player2dpid[MAX_PLAYERS];	// note this is of type DPID, not DWORD
 extern BOOL openchannels[MAX_PLAYERS];
-extern UBYTE bDisplayMultiJoiningStatus;	// draw load progress?
+extern uint8_t bDisplayMultiJoiningStatus;	// draw load progress?
 
 // ////////////////////////////////////////////////////////////////////////////
 // defines
@@ -212,7 +212,7 @@ extern FEATURE* IdToFeature(UDWORD id, UDWORD player);
 extern DROID_TEMPLATE* IdToTemplate(UDWORD tempId, UDWORD player);
 extern DROID_TEMPLATE* NameToTemplate(CHAR* sName, UDWORD player);
 
-extern STRING* getPlayerName(UDWORD player);
+extern char* getPlayerName(UDWORD player);
 extern BOOL isHumanPlayer(UDWORD player);				//to tell if the player is a computer or not.
 extern BOOL myResponsibility(UDWORD player);
 extern BOOL responsibleFor(UDWORD player, UDWORD playerinquestion);
@@ -224,7 +224,7 @@ extern BOOL multiPlayerLoop(void);							// for loop.c
 extern BOOL recvMessage(void);
 extern BOOL sendTemplate(DROID_TEMPLATE* t);
 extern BOOL SendDestroyTemplate(DROID_TEMPLATE* t);
-extern BOOL SendResearch(UBYTE player, UDWORD index);
+extern BOOL SendResearch(uint8_t player, UDWORD index);
 extern BOOL SendDestroyFeature(FEATURE* pF);					// send a destruct feature message.      
 extern BOOL sendTextMessage(const char* pStr, BOOL cast);			// send a text message
 
@@ -239,15 +239,15 @@ extern BOOL multiplayerWinSequence(BOOL firstCall);
 extern BOOL sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid);
 extern BOOL SendDestroyStructure(STRUCTURE* s);
 extern BOOL SendBuildFinished(STRUCTURE* psStruct);
-extern BOOL sendLasSat(UBYTE player, STRUCTURE* psStruct, BASE_OBJECT* psObj);
+extern BOOL sendLasSat(uint8_t player, STRUCTURE* psStruct, BASE_OBJECT* psObj);
 
 // droids . multibot
-extern BOOL SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UBYTE player, UDWORD id);
+extern BOOL SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, uint8_t player, UDWORD id);
 extern BOOL SendDestroyDroid(DROID* d);
 extern BOOL SendDemolishFinished(STRUCTURE* psS, DROID* psD);
 extern BOOL SendDroidInfo(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
 extern BOOL SendDroidMove(DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation);
-extern BOOL SendGroupOrderSelected(UBYTE player, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
+extern BOOL SendGroupOrderSelected(uint8_t player, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
 extern BOOL SendCmdGroup(DROID_GROUP* psGroup, UWORD x, UWORD y, BASE_OBJECT* psObj);
 
 extern BOOL SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
@@ -258,7 +258,7 @@ extern BOOL sendDroidEmbark(DROID* psDroid);
 extern BOOL sendDroidDisEmbark(DROID* psDroid);
 extern BOOL sendDestroyExtra(BASE_OBJECT* psKilled, BASE_OBJECT* psKiller);
 extern BOOL sendHappyVtol(DROID* psDroid);
-extern BOOL sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, UBYTE chosen);
+extern BOOL sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, uint8_t chosen);
 
 // Startup. mulitopt
 extern BOOL multiTemplateSetup(void);
@@ -267,8 +267,8 @@ extern BOOL lobbyInitialize(void);							// for Init.c
 extern BOOL multiShutdown(void);
 extern BOOL sendLeavingMsg(void);
 
-extern BOOL hostCampaign(STRING* sGame, STRING* sPlayer);
-extern BOOL joinCampaign(UDWORD gameNumber, STRING* playername);
+extern BOOL hostCampaign(char* sGame, char* sPlayer);
+extern BOOL joinCampaign(UDWORD gameNumber, char* playername);
 
 extern void playerResponding(void);
 extern BOOL multiGameInit(void);
@@ -287,4 +287,4 @@ extern UDWORD averagePing(void);
 // multijoin
 extern void modifyResources(POWER_GEN_FUNCTION* psFunction);
 
-extern BOOL sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, UBYTE player, BOOL bStart);
+extern BOOL sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, uint8_t player, BOOL bStart);

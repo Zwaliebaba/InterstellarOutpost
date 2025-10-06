@@ -1,71 +1,67 @@
 #include "pch.h"
 #include "FileSys.h"
 
-using namespace Windows::Storage;
-using namespace Streams;
-using namespace Windows::ApplicationModel;
-using namespace Windows::Foundation;
-
-IAsyncOperation<byte_buffer_t> BinaryFile::ReadFileAsync(const hstring _fileName)
+byte_buffer_t BinaryFile::ReadFile(const std::wstring& _fileName)
 {
-  try
-  {
-    if (sm_folder == nullptr)
-#if (defined(WINAPI_FAMILY) && (WINAPI_FAMILY == WINAPI_FAMILY_DESKTOP_APP))
-      sm_folder = {co_await Package::Current().InstalledLocation().GetFolderAsync(sm_directory)};
-#else
-      sm_folder = {co_await StorageFolder::GetFolderFromPathAsync(sm_directory)};
-#endif
+  byte_buffer_t data;
 
-    const auto file = co_await sm_folder.GetFileAsync(_fileName.data());
-    co_return co_await FileIO::ReadBufferAsync(file);
-  }
-  catch (const hresult_error& ex) { Fatal(L"Read File Error {:s} on {:s}", ex.message(), _fileName); }
+	std::wstring fullName = FileSys::GetHomeDirectory() + _fileName;
+  ScopedHandle hFile(safe_handle(CreateFile2(fullName.c_str(), GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, nullptr)));
+  if (!hFile)
+    return {};
+
+  // Get the file size.
+  FILE_STANDARD_INFO fileInfo;
+  if (!GetFileInformationByHandleEx(hFile.get(), FileStandardInfo, &fileInfo, sizeof(fileInfo)))
+    return {};
+
+  // File is too big for 32-bit allocation, so reject read.
+  if (fileInfo.EndOfFile.HighPart > 0)
+    return {};
+
+  // Create enough space for the file data.
+  data.resize(fileInfo.EndOfFile.LowPart);
+
+  // Read the data in.
+  DWORD bytesRead = 0;
+
+  if (!::ReadFile(hFile.get(), data.data(), fileInfo.EndOfFile.LowPart, &bytesRead, nullptr))
+    return {};
+
+  if (bytesRead < fileInfo.EndOfFile.LowPart)
+    return {};
+
+  return data;
 }
 
-IAsyncOperation<hstring> TextFile::ReadFileAsync(const hstring _fileName)
+std::wstring TextFile::ReadFile(const std::wstring& _fileName)
 {
-  try
-  {
-    if (sm_folder == nullptr)
-#if (defined(WINAPI_FAMILY) && (WINAPI_FAMILY == WINAPI_FAMILY_APP))
-      sm_folder = { co_await Package::Current().InstalledLocation().GetFolderAsync(m_directory) };
-#else
-      sm_folder = {co_await StorageFolder::GetFolderFromPathAsync(sm_directory)};
-#endif
+  std::wstring data;
 
-    const auto file{co_await sm_folder.GetFileAsync(_fileName)};
-    co_return co_await FileIO::ReadTextAsync(file);
-  }
-  catch (const hresult_error& ex) { Fatal(L"Read File Error {:s} on {:s}", ex.message(), _fileName); }
-}
+  ScopedHandle hFile(safe_handle(CreateFile2(_fileName.c_str(), GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, nullptr)));
+  if (!hFile)
+    return {};
 
-IAsyncAction TextFile::WriteFileAsync(hstring _fileName, const std::wstring& _data)
-{
-  // make a local copy
-  const hstring data{_data};
+  // Get the file size.
+  FILE_STANDARD_INFO fileInfo;
+  if (!GetFileInformationByHandleEx(hFile.get(), FileStandardInfo, &fileInfo, sizeof(fileInfo)))
+    return {};
 
-  try
-  {
-    if (sm_folder == nullptr)
-#if (defined(WINAPI_FAMILY) && (WINAPI_FAMILY == WINAPI_FAMILY_DESKTOP_APP))
-      sm_folder = {co_await Package::Current().InstalledLocation().GetFolderAsync(sm_directory)};
-#else
-      sm_folder = {co_await StorageFolder::GetFolderFromPathAsync(sm_directory)};
-#endif
+  // File is too big for 32-bit allocation, so reject read.
+  if (fileInfo.EndOfFile.HighPart > 0)
+    return {};
 
-    const auto file{co_await sm_folder.CreateFileAsync(_fileName, CreationCollisionOption::ReplaceExisting)};
-    co_await FileIO::WriteTextAsync(file, data);
-  }
-  catch (const hresult_error& ex) { Fatal(L"Write File Error {:s} on {:s}", ex.message(), _fileName); }
-}
+  // Create enough space for the file data.
+  data.resize(fileInfo.EndOfFile.LowPart);
 
-void FileSys::SetSubdirectory(const hstring& _subdir)
-{
-  if (_subdir.empty())
-    sm_directory = BaseDirectory;
-  else
-    sm_directory = BaseDirectory + L"\\" + _subdir;
+  // Read the data in.
+  DWORD bytesRead = 0;
 
-  sm_folder = nullptr;
+  if (!::ReadFile(hFile.get(), data.data(), fileInfo.EndOfFile.LowPart, &bytesRead, nullptr))
+    return {};
+
+  if (bytesRead < fileInfo.EndOfFile.LowPart)
+    return {};
+
+  return data;
 }

@@ -32,8 +32,8 @@ extern void setPlayerHasLost(BOOL val);
 extern BOOL testPlayerHasLost(void);
 extern BOOL testPlayerHasWon(void);
 extern void setPlayerHasWon(BOOL val);
-extern void setScriptWinLoseVideo(UBYTE val);
-extern UBYTE getScriptWinLoseVideo(void);
+extern void setScriptWinLoseVideo(uint8_t val);
+extern uint8_t getScriptWinLoseVideo(void);
 
 #ifdef _WIN32
 // PC version calls the loading bar code directly.

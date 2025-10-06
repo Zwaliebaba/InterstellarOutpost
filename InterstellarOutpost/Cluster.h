@@ -15,19 +15,19 @@
 #define CLUSTER_STRUCTURE		0x10
 
 // Indirect the cluster ID to an actual cluster number
-extern UBYTE aClusterMap[CLUSTER_MAX];
+extern uint8_t aClusterMap[CLUSTER_MAX];
 
 // number of droids in a cluster
 extern UWORD aClusterUsage[CLUSTER_MAX];
 
 // whether a cluster can be seen by a player
-extern UBYTE aClusterVisibility[CLUSTER_MAX];
+extern uint8_t aClusterVisibility[CLUSTER_MAX];
 
 // when a cluster was last attacked
 extern UDWORD aClusterAttacked[CLUSTER_MAX];
 
 // information about the cluster
-extern UBYTE aClusterInfo[CLUSTER_MAX];
+extern uint8_t aClusterInfo[CLUSTER_MAX];
 
 // initialise the cluster system
 extern void clustInitialize(void);

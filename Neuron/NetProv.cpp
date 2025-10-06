@@ -7,7 +7,7 @@ BOOL NETsetupTCPIP(LPVOID* addr, const char* machine);
 BOOL NETsetupSerial(LPVOID* addr, DWORD ComPort, DWORD BaudRate, DWORD StopBits, DWORD Parity, DWORD FlowControl);
 
 BOOL NETsetupModem(LPVOID* addr, char* Phoneno, UDWORD modemToUse);
-BOOL NETchooseModem(UBYTE mod);
+BOOL NETchooseModem(uint8_t mod);
 
 BOOL NETsetupGeneric(LPDPCOMPOUNDADDRESSELEMENT LPelements, DWORD count, LPVOID* LPaddr)
 {

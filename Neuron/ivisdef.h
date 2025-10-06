@@ -95,7 +95,7 @@ struct iIMDShape
 
 struct CLUTHEADER
 {
-  UBYTE Type[4];
+  uint8_t Type[4];
   UWORD Version;
   UWORD ClutSize;
   UWORD NumCluts;
@@ -104,13 +104,13 @@ struct CLUTHEADER
 
 struct IMAGEHEADER
 {
-  UBYTE Type[4];
+  uint8_t Type[4];
   UWORD Version;
   UWORD NumImages;
   UWORD BitDepth;
   UWORD NumTPages;
-  UBYTE TPageFiles[16][16];
-  UBYTE PalFile[16];
+  uint8_t TPageFiles[16][16];
+  uint8_t PalFile[16];
 };
 
 struct IMAGEDEF

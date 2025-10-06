@@ -55,7 +55,7 @@ extern UDWORD researchModuleStat;
 extern STRUCTURE* psLastStructHit;
 
 //stores which player the production list has been set up for
-extern SBYTE productionPlayer;
+extern int8_t productionPlayer;
 
 //holder for all StructureStats
 extern STRUCTURE_STATS* asStructureStats;
@@ -78,18 +78,18 @@ extern BOOL IsPlayerDroidLimitReached(UDWORD PlayerNumber);
 extern BOOL IsPlayerStructureLimitReached(UDWORD PlayerNumber);
 extern BOOL CheckHaltOnMaxUnitsReached(STRUCTURE* psStructure);
 
-extern BOOL loadStructureStats(SBYTE* pStructData, UDWORD bufferSize);
-extern BOOL loadStructureWeapons(SBYTE* pWeaponData, UDWORD bufferSize);
-extern BOOL loadStructureFunctions(SBYTE* pFunctionData, UDWORD bufferSize);
+extern BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize);
+extern BOOL loadStructureWeapons(const char* pWeaponData, UDWORD bufferSize);
+extern BOOL loadStructureFunctions(const char* pFunctionData, UDWORD bufferSize);
 /*Load the Structure Strength Modifiers from the file exported from Access*/
-extern BOOL loadStructureStrengthModifiers(SBYTE* pStrengthModData, UDWORD bufferSize);
+extern BOOL loadStructureStrengthModifiers(const char* pStrengthModData, UDWORD bufferSize);
 
 extern BOOL structureStatsShutDown(void);
 
 extern BOOL structureDamage(STRUCTURE* psStructure, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass);
 
 /* Set the type of droid for a factory to build */
-extern BOOL structSetManufacture(STRUCTURE* psStruct, DROID_TEMPLATE* psTempl, UBYTE quantity);
+extern BOOL structSetManufacture(STRUCTURE* psStruct, DROID_TEMPLATE* psTempl, uint8_t quantity);
 
 //temp test function for creating structures at the start of the game
 extern void createTestStructures(void);
@@ -140,7 +140,7 @@ extern void initStructLimits(void);
 /* set the current number of structures of each type built */
 extern void setCurrentStructQuantity(BOOL displayError);
 /* get a stat inc based on the name */
-extern SDWORD getStructStatFromName(const STRING* pName);
+extern SDWORD getStructStatFromName(const char* pName);
 /*check to see if the structure is 'doing' anything  - return TRUE if idle*/
 extern BOOL structureIdle(STRUCTURE* psBuilding);
 /*checks to see if any structure exists of a specified type with a specified status */
@@ -225,9 +225,9 @@ if not a good combination!*/
 extern BOOL validTemplateForFactory(DROID_TEMPLATE* psTemplate, STRUCTURE* psFactory);
 
 /*calculates the damage caused to the resistance levels of structures*/
-//extern BOOL electronicDamage(STRUCTURE *psStructure, UDWORD damage, UBYTE attackPlayer);
+//extern BOOL electronicDamage(STRUCTURE *psStructure, UDWORD damage, uint8_t attackPlayer);
 //electronic damage can be targetted at droids as well as structures now - AB 5/11/98
-extern BOOL electronicDamage(BASE_OBJECT* psTarget, UDWORD damage, UBYTE attackPlayer);
+extern BOOL electronicDamage(BASE_OBJECT* psTarget, UDWORD damage, uint8_t attackPlayer);
 
 /* EW works differently in multiplayer mode compared with single player.*/
 extern BOOL validStructResistance(STRUCTURE* psStruct);
@@ -238,12 +238,12 @@ extern BOOL checkSpecificStructExists(UDWORD structInc, UDWORD player);
 
 /*Access functions for the upgradeable stats of a structure*/
 extern UDWORD structureBody(STRUCTURE* psStruct);
-extern UDWORD structureArmour(STRUCTURE_STATS* psStats, UBYTE player);
-extern UDWORD structureResistance(STRUCTURE_STATS* psStats, UBYTE player);
+extern UDWORD structureArmour(STRUCTURE_STATS* psStats, uint8_t player);
+extern UDWORD structureResistance(STRUCTURE_STATS* psStats, uint8_t player);
 /*this returns the Base Body points of a structure - regardless of upgrade*/
 extern UDWORD structureBaseBody(STRUCTURE* psStructure);
 
-extern void hqReward(UBYTE losingPlayer, UBYTE rewardPlayer);
+extern void hqReward(uint8_t losingPlayer, uint8_t rewardPlayer);
 
 // Is a structure a factory of somekind?
 extern BOOL StructIsFactory(STRUCTURE* Struct);
@@ -271,7 +271,7 @@ have already been built*/
 extern UDWORD getProductionBuilt(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate);
 
 //looks through a players production list to see if a command droid is being built
-extern UBYTE checkProductionForCommand(UBYTE player);
+extern uint8_t checkProductionForCommand(uint8_t player);
 
 //check that delivery points haven't been put down in invalid location
 extern void checkDeliveryPoints(UDWORD version);
@@ -294,7 +294,7 @@ that are active are initialised for when to start*/
 extern void checkResExtractorsActive(void);
 
 // Count number of factories assignable to a command droid.
-extern UWORD countAssignableFactories(UBYTE player, UWORD FactoryType);
+extern UWORD countAssignableFactories(uint8_t player, UWORD FactoryType);
 
 /*Used for determining how much of the structure to draw as being built or demolished*/
 extern FRACT structHeightScale(STRUCTURE* psStruct);
@@ -337,10 +337,10 @@ BOOL vtolOnRearmPad(STRUCTURE* psStruct, DROID* psDroid);
 extern BOOL structIsDamaged(STRUCTURE* psStruct);
 
 // give a structure from one player to another - used in Electronic Warfare
-extern STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, UBYTE attackPlayer, BOOL bFromScript);
+extern STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, uint8_t attackPlayer, BOOL bFromScript);
 
 /*Initialize the production list and set up the production player*/
-extern void changeProductionPlayer(UBYTE player);
+extern void changeProductionPlayer(uint8_t player);
 
 // La!
 extern BOOL IsStatExpansionModule(STRUCTURE_STATS* psStats);

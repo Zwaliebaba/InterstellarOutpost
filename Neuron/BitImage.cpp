@@ -41,11 +41,11 @@ SWORD iV_GetImageYOffset(const IMAGEFILE* ImageFile, UWORD ID)
   return ImageFile->ImageDefs[ID].YOffset;
 }
 
-IMAGEFILE* iV_LoadImageFile(UBYTE* FileData, UDWORD FileSize)
+IMAGEFILE* iV_LoadImageFile(uint8_t* FileData, UDWORD FileSize)
 {
   int i;
 
-  UBYTE* Ptr = FileData;
+  uint8_t* Ptr = FileData;
 
   auto Header = (IMAGEHEADER*)Ptr;
   Ptr += sizeof(IMAGEHEADER);

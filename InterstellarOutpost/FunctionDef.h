@@ -33,8 +33,8 @@ enum FUNCTION_TYPES
 struct FUNCTION
 {
   UDWORD ref;
-  STRING* pName;
-  UBYTE type;
+  char* pName;
+  uint8_t type;
 };
 
 /*To repair droids that enter the repair facility*/
@@ -61,7 +61,7 @@ struct POWER_GEN_FUNCTION : FUNCTION
 /*function used by walls to define which corner to use*/
 struct WALL_FUNCTION : FUNCTION
 {
-  STRING* pStructName;		//storage space for the name so can work out
+  char* pStructName;		//storage space for the name so can work out
   //which stat when structs are loaded in
   struct STRUCTURE_STATS* pCornerStat;		//pointer to which stat to use as a corner wall
 };
@@ -75,11 +75,11 @@ using RESOURCE_FUNCTION = struct _resource_function : FUNCTION
 /*To increase a production facilities output*/
 struct PRODUCTION_UPGRADE_FUNCTION : FUNCTION
 {
-  UBYTE outputModifier;		/*The amount added to a facility's Output*/
+  uint8_t outputModifier;		/*The amount added to a facility's Output*/
 
-  UBYTE factory;			/*flag to indicate upgrades standard factories*/
-  UBYTE cyborgFactory;		/*flag to indicate upgrades cyborg factories*/
-  UBYTE vtolFactory;		/*flag to indicate upgrades vtol factories*/
+  uint8_t factory;			/*flag to indicate upgrades standard factories*/
+  uint8_t cyborgFactory;		/*flag to indicate upgrades cyborg factories*/
+  uint8_t vtolFactory;		/*flag to indicate upgrades vtol factories*/
 };
 
 /*To manufacture droids designed previously*/
@@ -119,7 +119,7 @@ struct WEAPON_UPGRADE_FUNCTION : FUNCTION
   //	enum WEAPON_CLASS	subClass;		/*which weapons are affected */
   // So need to do it this way...
   WEAPON_CLASS subClass;			/*which weapons are affected */
-  UBYTE firePause;			/*The % to decrease the fire pause */
+  uint8_t firePause;			/*The % to decrease the fire pause */
   UWORD shortHit;			/*The % to increase the  short range accuracy */
   UWORD longHit;			/*The % to increase the long range accuracy */
   UWORD damage;				/*The % to increase the damage*/
@@ -151,8 +151,8 @@ struct DROIDBODY_UPGRADE_FUNCTION : UPGRADE_FUNCTION
 {
   UWORD body;		//The % to increase the whole vehicle body points by*/
   UWORD armourValue[NUM_WEAPON_CLASS];
-  UBYTE cyborg;		//flag to specify the upgrade is valid for cyborgs
-  UBYTE droid;		/*flag to specify the upgrade is valid 
+  uint8_t cyborg;		//flag to specify the upgrade is valid for cyborgs
+  uint8_t droid;		/*flag to specify the upgrade is valid 
 										  for droids (non cyborgs!)*/
 };
 

@@ -35,8 +35,8 @@ struct VIEW_RESEARCH
 {
   struct iIMDShape* pIMD;
   struct iIMDShape* pIMD2;				//allows base plates and turrets to be drawn as well
-  STRING sequenceName[MAX_STR_LENGTH];	//which windowed flic to display
-  STRING* pAudio;						/*name of audio track to play (for this seq)*/
+  char sequenceName[MAX_STR_LENGTH];	//which windowed flic to display
+  char* pAudio;						/*name of audio track to play (for this seq)*/
   UWORD numFrames;					
 };
 
@@ -52,10 +52,10 @@ struct VIEW_PROXIMITY
 
 struct VIEWDATA
 {
-  STRING* pName;		//name ID of the message - used for loading in and identifying
+  char* pName;		//name ID of the message - used for loading in and identifying
   VIEW_TYPE type;		//the type of view
-  UBYTE numText;	//the number of textmessages associated with this data
-  STRING** ppTextMsg;	//Pointer to text messages - if any
+  uint8_t numText;	//the number of textmessages associated with this data
+  char** ppTextMsg;	//Pointer to text messages - if any
   void* pData;		/*the data required to view - either a VIEW_RESEARCH, VIEW_PROXIMITY*/
 };
 
@@ -92,13 +92,13 @@ struct TEXT_DISPLAY
   UDWORD startTime;				//time started text display
   UDWORD font;					//id of which font to use
   UWORD fontColour;				//colour number
-  STRING text[MAX_STR_LENGTH - 1];	//storage to hold the currently displayed text
+  char text[MAX_STR_LENGTH - 1];	//storage to hold the currently displayed text
 };
 
 struct VIEWDATA_LIST
 {
   VIEWDATA* psViewData;	//array of data
-  UBYTE numViewData;	//number in array
+  uint8_t numViewData;	//number in array
   struct VIEWDATA_LIST* psNext;		//next array of data
 };
 

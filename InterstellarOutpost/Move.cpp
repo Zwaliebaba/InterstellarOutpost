@@ -3649,7 +3649,7 @@ void moveUpdateVtolModel(DROID* psDroid, SDWORD speed, SDWORD direction)
 
 #ifndef FINALBUILD
 
-void moveGetStatusStr(UBYTE status, char* szStr)
+void moveGetStatusStr(uint8_t status, char* szStr)
 {
   switch (status)
   {
@@ -3738,7 +3738,7 @@ void moveUpdateJumpCyborgModel(DROID* psDroid, SDWORD speed, SDWORD direction)
   moveUpdateDroidPos(psDroid, dx, dy);
 }
 
-void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, UBYTE oldStatus)
+void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, uint8_t oldStatus)
 {
   PROPULSION_STATS* psPropStats;
   auto psObj = (BASE_OBJECT*)psDroid;
@@ -3909,7 +3909,7 @@ void movePlayDroidMoveAudio(DROID* psDroid)
 {
   SDWORD iAudioID = NO_SOUND;
   PROPULSION_TYPES* psPropType;
-  UBYTE iPropType = 0;
+  uint8_t iPropType = 0;
 
   
   if ((psDroid != nullptr) && (psDroid->visible[selectedPlayer] OR godMode))
@@ -3955,7 +3955,7 @@ BOOL moveDroidStartCallback(AUDIO_SAMPLE* psSample)
 #ifdef _WIN32
 void movePlayAudio(DROID* psDroid, BOOL bStarted, BOOL bStoppedBefore, SDWORD iMoveSpeed)
 {
-  UBYTE propType;
+  uint8_t propType;
   PROPULSION_STATS* psPropStats;
   PROPULSION_TYPES* psPropType;
   BOOL bStoppedNow;
@@ -4068,7 +4068,7 @@ void moveUpdateDroid(DROID* psDroid)
   // doesn't matter - they're still shit names...! :-)
   SDWORD fx, fy;
   UDWORD oldx, oldy, iZ;
-  UBYTE oldStatus = psDroid->sMove.Status;
+  uint8_t oldStatus = psDroid->sMove.Status;
   SDWORD moveSpeed, moveDir;
   PROPULSION_STATS* psPropStats;
   iVector pos;

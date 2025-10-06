@@ -24,12 +24,12 @@ enum OBJECT_TYPE
 
 #define BASE_ELEMENTS2(pointerType) \
 	SCREEN_DISP_DATA	sDisplay;	/* screen coordinate details */ \
-	UBYTE				player;		/* Which player the object belongs to */ \
-	UBYTE				group;		/* Which group selection is the droid currently in? */ \
-	UBYTE				selected;	/* Whether the object is selected */ \
+	uint8_t				player;		/* Which player the object belongs to */ \
+	uint8_t				group;		/* Which group selection is the droid currently in? */ \
+	uint8_t				selected;	/* Whether the object is selected */ \
 									/* might want this elsewhere */ \
-	UBYTE				cluster;	/* Which cluster the object is a member of */ \
-	UBYTE				visible[MAX_PLAYERS];	/* Whether object is visible to specific player */	\
+	uint8_t				cluster;	/* Which cluster the object is a member of */ \
+	uint8_t				visible[MAX_PLAYERS];	/* Whether object is visible to specific player */	\
 	UDWORD				died;		/* When an object was destroyed, if 0 still alive */ \
 	UDWORD				lastEmission;	/* when did it last puff out smoke? */ \
 	/* Data for fire damage */ \

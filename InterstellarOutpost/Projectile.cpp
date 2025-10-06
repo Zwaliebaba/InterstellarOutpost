@@ -240,9 +240,9 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   psObj->psSource = psAttacker;
   psObj->psDest = psTarget;
   psObj->born = gameTime;
-  psObj->player = static_cast<UBYTE>(player);
+  psObj->player = static_cast<uint8_t>(player);
   psObj->bVisible = FALSE;
-  psObj->airTarget = static_cast<UBYTE>(((psTarget != nullptr) && (psTarget->type == OBJ_DROID) && (vtolDroid((DROID*)psTarget))) || ((psTarget ==
+  psObj->airTarget = static_cast<uint8_t>(((psTarget != nullptr) && (psTarget->type == OBJ_DROID) && (vtolDroid((DROID*)psTarget))) || ((psTarget ==
     nullptr) && (static_cast<SDWORD>(tarZ) > map_Height(tarX, tarY))));
 
   if (psTarget)

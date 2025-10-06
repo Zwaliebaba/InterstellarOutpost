@@ -65,7 +65,7 @@ extern void scriptSetTypeEquiv(TYPE_EQUIV* psTypeTab);
  */
 
 /* Compile a script program */
-extern BOOL scriptCompile(UBYTE* pData, UDWORD fileSize, SCRIPT_CODE** ppsProg, SCR_DEBUGTYPE debugType);
+extern BOOL scriptCompile(const char* pData, UDWORD fileSize, SCRIPT_CODE** ppsProg, SCR_DEBUGTYPE debugType);
 
 /* Free a SCRIPT_CODE structure */
 extern void scriptFreeCode(SCRIPT_CODE* psCode);
@@ -74,13 +74,13 @@ extern void scriptFreeCode(SCRIPT_CODE* psCode);
 extern void cpPrintProgram(SCRIPT_CODE* psProg);
 
 // Save a binary version of a program
-extern BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, UBYTE** ppData);
+extern BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, uint8_t** ppData);
 
 // Load a binary version of a program
-extern BOOL scriptLoadProg(UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg);
+extern BOOL scriptLoadProg(UDWORD size, uint8_t* pData, SCRIPT_CODE** ppsProg);
 
 /* Lookup a script variable */
-extern BOOL scriptGetVarIndex(SCRIPT_CODE* psCode, STRING* pID, UDWORD* pIndex);
+extern BOOL scriptGetVarIndex(SCRIPT_CODE* psCode, char* pID, UDWORD* pIndex);
 
 /* Run a compiled script */
 extern BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD index, UDWORD offset);

@@ -13,7 +13,7 @@
 #include "multiplay.h"
 
 // alliances
-UBYTE alliances[MAX_PLAYERS][MAX_PLAYERS];
+uint8_t alliances[MAX_PLAYERS][MAX_PLAYERS];
 
 /* alliance code for ai. return true if an alliance has formed. */
 BOOL aiCheckAlliances(UDWORD s1, UDWORD s2)
@@ -537,7 +537,7 @@ can fire on the propulsion type of the target*/
 BOOL validTarget(BASE_OBJECT* psObject, BASE_OBJECT* psTarget)
 {
   BOOL bTargetInAir;
-  UBYTE surfaceToAir;
+  uint8_t surfaceToAir;
 
   BOOL bValidTarget = FALSE;
 

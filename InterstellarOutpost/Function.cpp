@@ -14,11 +14,11 @@ UDWORD numFunctions;
 
 /*Returns the Function type based on the string - used for reading in data */
 static UDWORD functionType(char* pType);
-static BOOL storeName(FUNCTION* pFunction, STRING* pNameToStore);
-static BOOL loadUpgradeFunction(SBYTE* pData, UBYTE type);
+static BOOL storeName(FUNCTION* pFunction, char* pNameToStore);
+static BOOL loadUpgradeFunction(const char* pData, uint8_t type);
 
 //array of functions pointers for each load function
-BOOL (*pLoadFunction[NUMFUNCTIONS])(SBYTE* pData) = //, UDWORD functionType) = 
+BOOL (*pLoadFunction[NUMFUNCTIONS])(const char* pData) = //, UDWORD functionType) = 
 {
   loadProduction, loadProductionUpgradeFunction, loadResearchFunction, loadResearchUpgradeFunction, loadPowerGenFunction, loadResourceFunction,
   loadRepairDroidFunction, loadWeaponUpgradeFunction, loadWallFunction, loadStructureUpgradeFunction, loadWallDefenceUpgradeFunction,
@@ -27,15 +27,12 @@ BOOL (*pLoadFunction[NUMFUNCTIONS])(SBYTE* pData) = //, UDWORD functionType) =
 };
 
 //BOOL loadFunctionStats(void)
-BOOL loadFunctionStats(SBYTE* pFunctionData, UDWORD bufferSize)
+BOOL loadFunctionStats(const char* pFunctionData, UDWORD bufferSize)
 {
   //, player;
-  STRING FunctionType[MAX_NAME_SIZE];
+  char FunctionType[MAX_NAME_SIZE];
 
-  //keep the start so we release it at the end
-  SBYTE* pStartFunctionData = pFunctionData;
-
-  UDWORD totalFunctions = numCR((UBYTE*)pFunctionData, bufferSize);
+  UDWORD totalFunctions = numCR((uint8_t*)pFunctionData, bufferSize);
 
   //allocate storage for the Function pointer array
   asFunctions = static_cast<FUNCTION**>(MALLOC(totalFunctions*sizeof(FUNCTION*)));
@@ -68,12 +65,12 @@ BOOL loadFunctionStats(SBYTE* pFunctionData, UDWORD bufferSize)
 }
 
 // Allocate storage for the name
-BOOL storeName(FUNCTION* pFunction, STRING* pNameToStore)
+BOOL storeName(FUNCTION* pFunction, char* pNameToStore)
 {
 #ifdef HASH_NAMES
 	pFunction->NameHash=HashString(pNameToStore);
 #else
-  pFunction->pName = static_cast<STRING*>(MALLOC(strlen(pNameToStore)+1));
+  pFunction->pName = static_cast<char*>(MALLOC(strlen(pNameToStore)+1));
   if (pFunction->pName == nullptr)
   {
     DBERROR(("Function Name - Out of memory"));
@@ -84,9 +81,9 @@ BOOL storeName(FUNCTION* pFunction, STRING* pNameToStore)
   return TRUE;
 }
 
-BOOL loadProduction(SBYTE* pData)
+BOOL loadProduction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE], bodySize[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE], bodySize[MAX_NAME_SIZE];
   UDWORD productionOutput;
   //allocate storage
   PRODUCTION_FUNCTION* psFunction = static_cast<PRODUCTION_FUNCTION*>(MALLOC(sizeof(PRODUCTION_FUNCTION)));
@@ -115,7 +112,7 @@ BOOL loadProduction(SBYTE* pData)
   //allocate storage for the name
   storeName((FUNCTION*)psFunction, functionName);
 
-  if (!getBodySize(bodySize, (UBYTE*)&psFunction->capacity))
+  if (!getBodySize(bodySize, (uint8_t*)&psFunction->capacity))
   {
     Fatal("loadProduction: unknown body size for %s",psFunction->pName);
   }
@@ -131,9 +128,9 @@ BOOL loadProduction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadProductionUpgradeFunction(SBYTE* pData)
+BOOL loadProductionUpgradeFunction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE];
   UDWORD factory, cyborg, vtol;
   UDWORD outputModifier;
 
@@ -159,7 +156,7 @@ BOOL loadProductionUpgradeFunction(SBYTE* pData)
   functionName[0] = '\0';
   sscanf(pData, "%[^','],%d,%d,%d,%d", &functionName, &factory, &cyborg, &vtol, &outputModifier);
 
-  psFunction->outputModifier = static_cast<UBYTE>(outputModifier);
+  psFunction->outputModifier = static_cast<uint8_t>(outputModifier);
   //allocate storage for the name
   storeName((FUNCTION*)psFunction, functionName);
 
@@ -182,9 +179,9 @@ BOOL loadProductionUpgradeFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadResearchFunction(SBYTE* pData)
+BOOL loadResearchFunction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE];
 
   //allocate storage
   RESEARCH_FUNCTION* psFunction = static_cast<RESEARCH_FUNCTION*>(MALLOC(sizeof(RESEARCH_FUNCTION)));
@@ -214,9 +211,9 @@ BOOL loadResearchFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadReArmFunction(SBYTE* pData)
+BOOL loadReArmFunction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE];
 
   //allocate storage
   REARM_FUNCTION* psFunction = static_cast<REARM_FUNCTION*>(MALLOC(sizeof(REARM_FUNCTION)));
@@ -246,8 +243,8 @@ BOOL loadReArmFunction(SBYTE* pData)
   return TRUE;
 }
 
-//BOOL loadResearchUpgradeFunction(SBYTE *pData, UDWORD functionType)
-BOOL loadResearchUpgradeFunction(SBYTE* pData)
+//BOOL loadResearchUpgradeFunction(int8_t *pData, UDWORD functionType)
+BOOL loadResearchUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, RESEARCH_UPGRADE_TYPE))
     return FALSE;
@@ -255,7 +252,7 @@ BOOL loadResearchUpgradeFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadPowerUpgradeFunction(SBYTE* pData)
+BOOL loadPowerUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, POWER_UPGRADE_TYPE))
     return FALSE;
@@ -263,7 +260,7 @@ BOOL loadPowerUpgradeFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadRepairUpgradeFunction(SBYTE* pData)
+BOOL loadRepairUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, REPAIR_UPGRADE_TYPE))
     return FALSE;
@@ -271,7 +268,7 @@ BOOL loadRepairUpgradeFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadDroidRepairUpgradeFunction(SBYTE* pData)
+BOOL loadDroidRepairUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, DROIDREPAIR_UPGRADE_TYPE))
     return FALSE;
@@ -279,7 +276,7 @@ BOOL loadDroidRepairUpgradeFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadDroidECMUpgradeFunction(SBYTE* pData)
+BOOL loadDroidECMUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, DROIDECM_UPGRADE_TYPE))
     return FALSE;
@@ -287,7 +284,7 @@ BOOL loadDroidECMUpgradeFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadDroidConstUpgradeFunction(SBYTE* pData)
+BOOL loadDroidConstUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, DROIDCONST_UPGRADE_TYPE))
     return FALSE;
@@ -295,7 +292,7 @@ BOOL loadDroidConstUpgradeFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadReArmUpgradeFunction(SBYTE* pData)
+BOOL loadReArmUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, REARM_UPGRADE_TYPE))
     return FALSE;
@@ -304,9 +301,9 @@ BOOL loadReArmUpgradeFunction(SBYTE* pData)
 }
 
 //generic load function for upgrade type
-BOOL loadUpgradeFunction(SBYTE* pData, UBYTE type)
+BOOL loadUpgradeFunction(const char* pData, uint8_t type)
 {
-  STRING functionName[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE];
   UDWORD modifier;
 
   //allocate storage
@@ -346,9 +343,9 @@ BOOL loadUpgradeFunction(SBYTE* pData, UBYTE type)
   return TRUE;
 }
 
-BOOL loadDroidBodyUpgradeFunction(SBYTE* pData)
+BOOL loadDroidBodyUpgradeFunction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE];
   UDWORD modifier, armourKinetic, armourHeat, body, droid, cyborg;
 
   //allocate storage
@@ -399,9 +396,9 @@ BOOL loadDroidBodyUpgradeFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadDroidSensorUpgradeFunction(SBYTE* pData)
+BOOL loadDroidSensorUpgradeFunction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE];
   UDWORD modifier, range;
 
   //allocate storage
@@ -443,9 +440,9 @@ BOOL loadDroidSensorUpgradeFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadWeaponUpgradeFunction(SBYTE* pData)
+BOOL loadWeaponUpgradeFunction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE], weaponSubClass[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE], weaponSubClass[MAX_NAME_SIZE];
   UDWORD firePause, shortHit, longHit, damage, radiusDamage, incenDamage, radiusHit;
 
   //allocate storage
@@ -479,7 +476,7 @@ BOOL loadWeaponUpgradeFunction(SBYTE* pData)
   if (psFunction->subClass == INVALID_SUBCLASS)
     return FALSE;
 
-  //check none of the %increases are over UBYTE max
+  //check none of the %increases are over uint8_t max
   if (firePause > UBYTE_MAX OR shortHit > UWORD_MAX OR longHit > UWORD_MAX OR damage > UWORD_MAX OR radiusDamage > UWORD_MAX OR incenDamage >
     UWORD_MAX OR radiusHit > UWORD_MAX)
   {
@@ -488,7 +485,7 @@ BOOL loadWeaponUpgradeFunction(SBYTE* pData)
   }
 
   //copy the data across
-  psFunction->firePause = static_cast<UBYTE>(firePause);
+  psFunction->firePause = static_cast<uint8_t>(firePause);
   psFunction->shortHit = static_cast<UWORD>(shortHit);
   psFunction->longHit = static_cast<UWORD>(longHit);
   psFunction->damage = static_cast<UWORD>(damage);
@@ -502,9 +499,9 @@ BOOL loadWeaponUpgradeFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadStructureUpgradeFunction(SBYTE* pData)
+BOOL loadStructureUpgradeFunction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE];
   UDWORD armour, body, resistance;
 
   //allocate storage
@@ -547,9 +544,9 @@ BOOL loadStructureUpgradeFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadWallDefenceUpgradeFunction(SBYTE* pData)
+BOOL loadWallDefenceUpgradeFunction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE];
   UDWORD armour, body;
 
   //allocate storage
@@ -592,9 +589,9 @@ BOOL loadWallDefenceUpgradeFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadPowerGenFunction(SBYTE* pData)
+BOOL loadPowerGenFunction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE];
 
   //allocate storage
   POWER_GEN_FUNCTION* psFunction = static_cast<POWER_GEN_FUNCTION*>(MALLOC(sizeof (POWER_GEN_FUNCTION)));
@@ -630,9 +627,9 @@ BOOL loadPowerGenFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadResourceFunction(SBYTE* pData)
+BOOL loadResourceFunction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE];
 
   //allocate storage
   RESOURCE_FUNCTION* psFunction = static_cast<RESOURCE_FUNCTION*>(MALLOC(sizeof (RESOURCE_FUNCTION)));
@@ -662,9 +659,9 @@ BOOL loadResourceFunction(SBYTE* pData)
   return TRUE;
 }
 
-BOOL loadRepairDroidFunction(SBYTE* pData)
+BOOL loadRepairDroidFunction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE];
 
   //allocate storage
   REPAIR_DROID_FUNCTION* psFunction = static_cast<REPAIR_DROID_FUNCTION*>(MALLOC(sizeof (REPAIR_DROID_FUNCTION)));
@@ -695,10 +692,10 @@ BOOL loadRepairDroidFunction(SBYTE* pData)
 }
 
 /*loads the corner stat to use for a particular wall stat */
-BOOL loadWallFunction(SBYTE* pData)
+BOOL loadWallFunction(const char* pData)
 {
-  STRING functionName[MAX_NAME_SIZE];
-  STRING structureName[MAX_NAME_SIZE];
+  char functionName[MAX_NAME_SIZE];
+  char structureName[MAX_NAME_SIZE];
 
   //allocate storage
   WALL_FUNCTION* psFunction = static_cast<WALL_FUNCTION*>(MALLOC(sizeof(WALL_FUNCTION)));
@@ -748,7 +745,7 @@ BOOL loadWallFunction(SBYTE* pData)
   return TRUE;
 }
 
-void productionUpgrade(FUNCTION* pFunction, UBYTE player)
+void productionUpgrade(FUNCTION* pFunction, uint8_t player)
 {
   PRODUCTION_UPGRADE_FUNCTION* pUpgrade = (PRODUCTION_UPGRADE_FUNCTION*)pFunction;
 
@@ -764,7 +761,7 @@ void productionUpgrade(FUNCTION* pFunction, UBYTE player)
       asProductionUpgrade[player][VTOL_FLAG].modifier = pUpgrade->outputModifier;
 }
 
-void researchUpgrade(FUNCTION* pFunction, UBYTE player)
+void researchUpgrade(FUNCTION* pFunction, uint8_t player)
 {
   RESEARCH_UPGRADE_FUNCTION* pUpgrade = (RESEARCH_UPGRADE_FUNCTION*)pFunction;
 
@@ -773,7 +770,7 @@ void researchUpgrade(FUNCTION* pFunction, UBYTE player)
     asResearchUpgrade[player].modifier = pUpgrade->upgradePoints;
 }
 
-void repairFacUpgrade(FUNCTION* pFunction, UBYTE player)
+void repairFacUpgrade(FUNCTION* pFunction, uint8_t player)
 {
   REPAIR_UPGRADE_FUNCTION* pUpgrade = (REPAIR_UPGRADE_FUNCTION*)pFunction;
 
@@ -782,7 +779,7 @@ void repairFacUpgrade(FUNCTION* pFunction, UBYTE player)
     asRepairFacUpgrade[player].modifier = pUpgrade->upgradePoints;
 }
 
-void powerUpgrade(FUNCTION* pFunction, UBYTE player)
+void powerUpgrade(FUNCTION* pFunction, uint8_t player)
 {
   POWER_UPGRADE_FUNCTION* pUpgrade = (POWER_UPGRADE_FUNCTION*)pFunction;
 
@@ -791,7 +788,7 @@ void powerUpgrade(FUNCTION* pFunction, UBYTE player)
     asPowerUpgrade[player].modifier = pUpgrade->upgradePoints;
 }
 
-void reArmUpgrade(FUNCTION* pFunction, UBYTE player)
+void reArmUpgrade(FUNCTION* pFunction, uint8_t player)
 {
   REARM_UPGRADE_FUNCTION* pUpgrade = (REARM_UPGRADE_FUNCTION*)pFunction;
 
@@ -895,7 +892,7 @@ void structureProductionUpgrade(STRUCTURE* psBuilding)
     for (UDWORD i = 0; i < pFact->capacity; i++)
       baseOutput += ((PRODUCTION_FUNCTION*)psStat->asFuncList[0])->productionOutput;
 
-  pFact->productionOutput = static_cast<UBYTE>(baseOutput + (pFactFunc->productionOutput * asProductionUpgrade[psBuilding->player][type].modifier) /
+  pFact->productionOutput = static_cast<uint8_t>(baseOutput + (pFactFunc->productionOutput * asProductionUpgrade[psBuilding->player][type].modifier) /
     100);
 }
 
@@ -1010,7 +1007,7 @@ void droidBodyUpgrade(FUNCTION* pFunction, DROID* psDroid)
 }
 
 //upgrade the weapon stats for the correct subclass
-void weaponUpgrade(FUNCTION* pFunction, UBYTE player)
+void weaponUpgrade(FUNCTION* pFunction, uint8_t player)
 {
   WEAPON_UPGRADE_FUNCTION* pUpgrade = (WEAPON_UPGRADE_FUNCTION*)pFunction;
 
@@ -1037,7 +1034,7 @@ void weaponUpgrade(FUNCTION* pFunction, UBYTE player)
 }
 
 //upgrade the sensor stats 
-void sensorUpgrade(FUNCTION* pFunction, UBYTE player)
+void sensorUpgrade(FUNCTION* pFunction, uint8_t player)
 {
   DROIDSENSOR_UPGRADE_FUNCTION* pUpgrade = (DROIDSENSOR_UPGRADE_FUNCTION*)pFunction;
 
@@ -1049,7 +1046,7 @@ void sensorUpgrade(FUNCTION* pFunction, UBYTE player)
 }
 
 //upgrade the repair stats 
-void repairUpgrade(FUNCTION* pFunction, UBYTE player)
+void repairUpgrade(FUNCTION* pFunction, uint8_t player)
 {
   DROIDREPAIR_UPGRADE_FUNCTION* pUpgrade = (DROIDREPAIR_UPGRADE_FUNCTION*)pFunction;
 
@@ -1059,7 +1056,7 @@ void repairUpgrade(FUNCTION* pFunction, UBYTE player)
 }
 
 //upgrade the repair stats 
-void ecmUpgrade(FUNCTION* pFunction, UBYTE player)
+void ecmUpgrade(FUNCTION* pFunction, uint8_t player)
 {
   DROIDECM_UPGRADE_FUNCTION* pUpgrade = (DROIDECM_UPGRADE_FUNCTION*)pFunction;
 
@@ -1069,7 +1066,7 @@ void ecmUpgrade(FUNCTION* pFunction, UBYTE player)
 }
 
 //upgrade the repair stats 
-void constructorUpgrade(FUNCTION* pFunction, UBYTE player)
+void constructorUpgrade(FUNCTION* pFunction, uint8_t player)
 {
   DROIDCONSTR_UPGRADE_FUNCTION* pUpgrade = (DROIDCONSTR_UPGRADE_FUNCTION*)pFunction;
 
@@ -1079,9 +1076,9 @@ void constructorUpgrade(FUNCTION* pFunction, UBYTE player)
 }
 
 //upgrade the body stats 
-void bodyUpgrade(FUNCTION* pFunction, UBYTE player)
+void bodyUpgrade(FUNCTION* pFunction, uint8_t player)
 {
-  UBYTE inc;
+  uint8_t inc;
 
   DROIDBODY_UPGRADE_FUNCTION* pUpgrade = (DROIDBODY_UPGRADE_FUNCTION*)pFunction;
 
@@ -1109,7 +1106,7 @@ void bodyUpgrade(FUNCTION* pFunction, UBYTE player)
 }
 
 //upgrade the structure stats for the correct player
-void structureUpgrade(FUNCTION* pFunction, UBYTE player)
+void structureUpgrade(FUNCTION* pFunction, uint8_t player)
 {
   STRUCTURE_UPGRADE_FUNCTION* pUpgrade = (STRUCTURE_UPGRADE_FUNCTION*)pFunction;
 
@@ -1123,7 +1120,7 @@ void structureUpgrade(FUNCTION* pFunction, UBYTE player)
 }
 
 //upgrade the wall/Defence structure stats for the correct player
-void wallDefenceUpgrade(FUNCTION* pFunction, UBYTE player)
+void wallDefenceUpgrade(FUNCTION* pFunction, uint8_t player)
 {
   WALLDEFENCE_UPGRADE_FUNCTION* pUpgrade = (WALLDEFENCE_UPGRADE_FUNCTION*)pFunction;
 

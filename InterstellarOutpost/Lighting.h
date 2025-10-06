@@ -22,7 +22,7 @@ using LIGHT_COLOUR = enum _lightcols
 using LIGHT = struct _light
 {
   iVector position;
-  UBYTE type;
+  uint8_t type;
   UDWORD range;
   UDWORD colour;
 };
@@ -34,7 +34,7 @@ extern void lightValueForTile(UDWORD tileX, UDWORD tileY);
 extern void calcTileIllum(UDWORD tileX, UDWORD tileY);
 extern void doBuildingLights(void);
 extern iVector theSun;
-extern UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, SDWORD dz, UDWORD* pSpecular);
+extern UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWORD* pSpecular);
 extern void calcDroidIllumination(DROID* psDroid);
 //darkens down the tiles that are outside the scroll limits
 extern void setScrollLimitLighting(void);

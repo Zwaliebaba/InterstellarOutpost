@@ -146,7 +146,7 @@ void toggleConsoleDrop(void)
 }
 
 /* Adds a string to the console. */
-static BOOL _addConsoleMessage(const STRING* messageText, CONSOLE_TEXT_JUSTIFICATION jusType)
+static BOOL _addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType)
 {
   UDWORD textLength;
   CONSOLE_MESSAGE* psMessage;
@@ -237,7 +237,7 @@ static BOOL _addConsoleMessage(const STRING* messageText, CONSOLE_TEXT_JUSTIFICA
   return (TRUE);
 }
 
-BOOL addConsoleMessage(const STRING* messageText, CONSOLE_TEXT_JUSTIFICATION jusType)
+BOOL addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType)
 {
   return _addConsoleMessage(messageText, jusType);
 }
@@ -576,9 +576,9 @@ void setConsoleLineInfo(UDWORD vis)
 /* get how many lines are allowed and how many are visible */
 UDWORD getConsoleLineInfo(void) { return consoleVisibleLines; }
 
-void consolePrintf(SBYTE* layout, ...)
+void consolePrintf(const char* layout, ...)
 {
-  STRING consoleString[MAX_CONSOLE_STRING_LENGTH];
+  char consoleString[MAX_CONSOLE_STRING_LENGTH];
   va_list arguments;		// Formatting info
 
   /* Boot off the argument List */

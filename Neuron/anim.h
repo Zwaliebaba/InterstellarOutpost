@@ -28,7 +28,7 @@ struct BASEANIM;
 	UWORD				uwStates;				\
 	UWORD				uwObj;					\
 	UWORD				uwAnimTime;				\
-	UBYTE				ubType;					\
+	uint8_t				ubType;					\
 	struct ANIM_STATE	*psStates;				\
 	struct BASEANIM		*psNext;
 
@@ -83,9 +83,9 @@ using ANIMGLOBALS = struct ANIMGLOBALS
 
 BOOL anim_Init(GETSHAPEFUNC);
 BOOL anim_Shutdown(void);
-BASEANIM* anim_LoadFromBuffer(UBYTE* pBuffer, UDWORD size);
+BASEANIM* anim_LoadFromBuffer(const char* pBuffer, UDWORD size);
 void anim_ReleaseAnim(const BASEANIM* psAnim);
-BOOL anim_Create3D(char szPieFileName[], UWORD uwFrames, UWORD uwFrameRate, UWORD uwObj, UBYTE ubType, UWORD uwID);
+BOOL anim_Create3D(char szPieFileName[], UWORD uwFrames, UWORD uwFrameRate, UWORD uwObj, uint8_t ubType, UWORD uwID);
 void anim_BeginScript(void);
 BOOL anim_EndScript(void);
 BOOL anim_AddFrameToAnim(int iFrame, VECTOR3D vecPos, VECTOR3D vecRot, VECTOR3D vecScale);

@@ -1125,8 +1125,8 @@ void intSetTransCapacityLabel(char* Label)
     //change round the way the remaining capacity is displayed - show 0/10 when empty now
     capacity = TRANSPORTER_CAPACITY - capacity;
 
-    Label[0] = static_cast<UBYTE>('0' + capacity / 10);
-    Label[1] = static_cast<UBYTE>('0' + capacity % 10);
+    Label[0] = static_cast<uint8_t>('0' + capacity / 10);
+    Label[1] = static_cast<uint8_t>('0' + capacity % 10);
   }
 }
 

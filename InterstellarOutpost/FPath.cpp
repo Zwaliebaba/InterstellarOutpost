@@ -332,8 +332,8 @@ void fpathSetDirectRoute(BASE_OBJECT* psObj, SDWORD targetX, SDWORD targetY)
     //		psMoveCntl->MovementList[1].XCoordinate = -1;
     //		psMoveCntl->MovementList[1].YCoordinate = -1;
     psMoveCntl->numPoints = 1;
-    psMoveCntl->asPath[0].x = static_cast<UBYTE>(targetX >> TILE_SHIFT);
-    psMoveCntl->asPath[0].y = static_cast<UBYTE>(targetY >> TILE_SHIFT);
+    psMoveCntl->asPath[0].x = static_cast<uint8_t>(targetX >> TILE_SHIFT);
+    psMoveCntl->asPath[0].y = static_cast<uint8_t>(targetY >> TILE_SHIFT);
   }
 }
 
@@ -351,11 +351,11 @@ void fpathAppendRoute(MOVE_CONTROL* psMoveCntl, ASTAR_ROUTE* psAStarRoute)
   while ((mi < TRAVELSIZE) && (ai < psAStarRoute->numPoints))
   {
     //		psMoveCntl->MovementList[mi].XCoordinate =
-    psMoveCntl->asPath[mi].x = static_cast<UBYTE>(psAStarRoute->asPos[ai].x);
-    //			(UBYTE)(psAStarRoute->asPos[ai].x >> TILE_SHIFT);
+    psMoveCntl->asPath[mi].x = static_cast<uint8_t>(psAStarRoute->asPos[ai].x);
+    //			(uint8_t)(psAStarRoute->asPos[ai].x >> TILE_SHIFT);
     //		psMoveCntl->MovementList[mi].YCoordinate =
-    psMoveCntl->asPath[mi].y = static_cast<UBYTE>(psAStarRoute->asPos[ai].y);
-    //			(UBYTE)(psAStarRoute->asPos[ai].y >> TILE_SHIFT);
+    psMoveCntl->asPath[mi].y = static_cast<uint8_t>(psAStarRoute->asPos[ai].y);
+    //			(uint8_t)(psAStarRoute->asPos[ai].y >> TILE_SHIFT);
 
     ai += 1;
     mi += 1;
@@ -363,7 +363,7 @@ void fpathAppendRoute(MOVE_CONTROL* psMoveCntl, ASTAR_ROUTE* psAStarRoute)
 
   //	psMoveCntl->MovementList[mi].XCoordinate = -1;
   //	psMoveCntl->MovementList[mi].YCoordinate = -1;
-  psMoveCntl->numPoints = static_cast<UBYTE>(psMoveCntl->numPoints + ai);
+  psMoveCntl->numPoints = static_cast<uint8_t>(psMoveCntl->numPoints + ai);
   psMoveCntl->DestinationX = (psAStarRoute->finalX << TILE_SHIFT) + TILE_UNITS / 2;
   psMoveCntl->DestinationY = (psAStarRoute->finalY << TILE_SHIFT) + TILE_UNITS / 2;
 }
@@ -826,7 +826,7 @@ SDWORD fpathGatewayRoute(BASE_OBJECT* psObj, SDWORD routeMode, SDWORD GWTerrain,
       //			if (!fpathCheckRouteMatch(psMoveCntl, &matchPoints, gwx,gwy))
       //			if (1)
       {
-        //				psMoveCntl->numPoints = (UBYTE)matchPoints;
+        //				psMoveCntl->numPoints = (uint8_t)matchPoints;
 
         DBP2(("   astar route : (%d,%d) -> (%d,%d) zone %d\n", linkx>>TILE_SHIFT, linky>>TILE_SHIFT, gwx>>TILE_SHIFT, gwy>>
           TILE_SHIFT, zone));
@@ -926,7 +926,7 @@ exit:
 void fpathSetCurrentObject(BASE_OBJECT* psObj) { g_psObjRoute = psObj; }
 
 // set the correct blocking tile function
-void fpathSetBlockingTile(UBYTE ubPropulsionType)
+void fpathSetBlockingTile(uint8_t ubPropulsionType)
 {
 #ifndef TEST_BED
   switch (ubPropulsionType)

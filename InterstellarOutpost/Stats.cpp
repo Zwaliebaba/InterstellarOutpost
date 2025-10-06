@@ -62,12 +62,12 @@ UDWORD maxWeaponDamage;
 UDWORD maxPropulsionSpeed;
 
 //stores for each players component states - can be either UNAVAILABLE, FOUND or AVAILABLE
-UBYTE* apCompLists[MAX_PLAYERS][COMP_NUMCOMPONENTS];
+uint8_t* apCompLists[MAX_PLAYERS][COMP_NUMCOMPONENTS];
 
 //store for each players Structure states
-UBYTE* apStructTypeLists[MAX_PLAYERS];
+uint8_t* apStructTypeLists[MAX_PLAYERS];
 
-static BOOL compareYes(const STRING* strToCompare, const STRING* strOwner);
+static BOOL compareYes(const char* strToCompare, const char* strOwner);
 static SDWORD getMovementModel(const char* pMovement);
 
 //Access functions for the max values to be used in the Design Screen
@@ -215,7 +215,7 @@ BOOL statsShutDown(void)
 	memcpy((list) + (index), (stats), sizeof(type))
 
 /* Return the number of newlines in a file buffer */
-UDWORD numCR(const UBYTE* pFileBuffer, UDWORD fileSize)
+UDWORD numCR(const uint8_t* pFileBuffer, UDWORD fileSize)
 {
   UDWORD lines = 0;
 
@@ -283,7 +283,7 @@ BOOL statsAllocConstruct(UDWORD numStats)
   ALLOC_STATS(numStats, asConstructStats, numConstructStats, CONSTRUCT_STATS);
 }
 
-STRING* getStatName(void* Stat)
+char* getStatName(void* Stat)
 {
   auto psStats = static_cast<BASE_STATS*>(Stat);
 
@@ -298,16 +298,16 @@ STRING* getStatName(void* Stat)
 *		Load stats functions
 *******************************************************************************/
 /*Load the weapon stats from the file exported from Access*/
-BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
+BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
 {
-  //SBYTE			*pData;
+  //int8_t			*pData;
   WEAPON_STATS sStats,* psStats,* psStartStats;
   UDWORD NumWeapons = 0, i, rotate, maxElevation, surfaceToAir;
   SDWORD minElevation;
-  STRING WeaponName[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE];
-  STRING mountGfx[MAX_NAME_SIZE], flightGfx[MAX_NAME_SIZE], hitGfx[MAX_NAME_SIZE], missGfx[MAX_NAME_SIZE], waterGfx[MAX_NAME_SIZE], muzzleGfx[
+  char WeaponName[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE];
+  char mountGfx[MAX_NAME_SIZE], flightGfx[MAX_NAME_SIZE], hitGfx[MAX_NAME_SIZE], missGfx[MAX_NAME_SIZE], waterGfx[MAX_NAME_SIZE], muzzleGfx[
            MAX_NAME_SIZE], trailGfx[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE];
-  STRING fireOnMove[MAX_NAME_SIZE], weaponClass[MAX_NAME_SIZE], weaponSubClass[MAX_NAME_SIZE], weaponEffect[MAX_NAME_SIZE], movement[MAX_NAME_SIZE],
+  char fireOnMove[MAX_NAME_SIZE], weaponClass[MAX_NAME_SIZE], weaponSubClass[MAX_NAME_SIZE], weaponEffect[MAX_NAME_SIZE], movement[MAX_NAME_SIZE],
          facePlayer[MAX_NAME_SIZE], faceInFlight[MAX_NAME_SIZE], lightWorld[MAX_NAME_SIZE];
   UDWORD longRange, effectSize, numAttackRuns, designable;
   UDWORD numRounds;
@@ -327,7 +327,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
   //reserve the start of the data
   psStartStats = psStats;
 
-  NumWeapons = numCR((UBYTE*)pWeaponData, bufferSize);
+  NumWeapons = numCR((uint8_t*)pWeaponData, bufferSize);
   if (!statsAllocWeapons(NumWeapons))
     return FALSE;
 
@@ -370,7 +370,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
              &minElevation, (char*)&facePlayer, _countof(facePlayer), (char*)&faceInFlight,_countof(faceInFlight), &psStats->recoilValue,
              &psStats->minRange, (char*)&lightWorld, _countof(lightWorld), &effectSize, &surfaceToAir, &numAttackRuns, &designable);
 
-    psStats->numRounds = static_cast<UBYTE>(numRounds);
+    psStats->numRounds = static_cast<uint8_t>(numRounds);
 
     //#ifdef _DEBUG
     // Hack to get the current stats working... a zero flight speed value will cause an assert in projectile.c line 957
@@ -570,7 +570,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
       Fatal("loadWeaponStats: effectSize is greater than 255 for weapon %s", getStatName(psStats));
       return FALSE;
     }
-    psStats->effectSize = static_cast<UBYTE>(effectSize);
+    psStats->effectSize = static_cast<uint8_t>(effectSize);
 
     //set the rotate angle
     if (rotate > UBYTE_MAX)
@@ -578,7 +578,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
       Fatal("loadWeaponStats: rotate is greater than 255 for weapon %s", getStatName(psStats));
       return FALSE;
     }
-    psStats->rotate = static_cast<UBYTE>(rotate);
+    psStats->rotate = static_cast<uint8_t>(rotate);
 
     //set the minElevation
     if (minElevation > SBYTE_MAX OR minElevation < SBYTE_MIN)
@@ -586,7 +586,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
       Fatal("loadWeaponStats: minElevation is outside of limits for weapon %s", getStatName(psStats));
       return FALSE;
     }
-    psStats->minElevation = static_cast<SBYTE>(minElevation);
+    psStats->minElevation = static_cast<int8_t>(minElevation);
 
     //set the maxElevation
     if (maxElevation > UBYTE_MAX)
@@ -594,7 +594,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
       Fatal("loadWeaponStats: maxElevation is outside of limits for weapon %s", getStatName(psStats));
       return FALSE;
     }
-    psStats->maxElevation = static_cast<UBYTE>(maxElevation);
+    psStats->maxElevation = static_cast<uint8_t>(maxElevation);
 
     //set the surfaceAir 
     if (surfaceToAir > UBYTE_MAX)
@@ -603,11 +603,11 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
       return FALSE;
     }
     if (surfaceToAir == 0)
-      psStats->surfaceToAir = static_cast<UBYTE>(SHOOT_ON_GROUND);
+      psStats->surfaceToAir = static_cast<uint8_t>(SHOOT_ON_GROUND);
     else if (surfaceToAir <= 50)
-      psStats->surfaceToAir = static_cast<UBYTE>(SHOOT_IN_AIR);
+      psStats->surfaceToAir = static_cast<uint8_t>(SHOOT_IN_AIR);
     else
-      psStats->surfaceToAir = static_cast<UBYTE>((SHOOT_ON_GROUND | SHOOT_IN_AIR));
+      psStats->surfaceToAir = static_cast<uint8_t>((SHOOT_ON_GROUND | SHOOT_IN_AIR));
 
     //set the attackRuns for VTOLs
     if (numAttackRuns > UBYTE_MAX)
@@ -615,7 +615,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
       Fatal("loadWeaponStats: num of attack runs is outside of limits for weapon %s", getStatName(psStats));
       return FALSE;
     }
-    psStats->vtolAttackRuns = static_cast<UBYTE>(numAttackRuns);
+    psStats->vtolAttackRuns = static_cast<uint8_t>(numAttackRuns);
 
     //set design flag
     if (designable)
@@ -652,117 +652,22 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pWeaponData = strchr(pWeaponData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
-
   return TRUE;
 }
-
-/*Load the Armour stats from the file exported from Access*/
-/*BOOL loadArmourStats(void)
-{
-  SBYTE *pArmourData, *pStartArmourData;
-  UDWORD fileSize;
-  ARMOUR_STATS	*psStats, *psStartStats;
-  UDWORD	NumArmour = 0,i;
-  STRING  ArmourName[50];
-  BOOL EndOfFile;
-
-
-  if (!loadFile("Armour.txt", (UBYTE**)&pArmourData, &fileSize))
-  {
-    return FALSE;
-  }
-  pStartArmourData = pArmourData;
-
-  psStats = (ARMOUR_STATS *)MALLOC(sizeof(ARMOUR_STATS));
-  if (psStats == NULL)
-  {
-    DBERROR(("Armour Stats - Out of memory"));
-    return FALSE;
-  }
-  //reserve the start of the data
-  psStartStats = psStats;
-
-  EndOfFile = FALSE;
-  //determine the number of records to add by counting the number of '\n'
-  while (!EndOfFile)
-  {
-    pArmourData = strchr(pArmourData,'\n');
-    if (pArmourData == NULL)
-    {
-      EndOfFile = TRUE;
-    }
-    else
-    {
-      pArmourData++;
-      NumArmour++;
-    }
-  }
-  //return to the start of the data
-  pArmourData = pStartArmourData;
-
-  if (!statsAllocArmour(NumArmour))
-  {
-    return FALSE;
-  }
-
-  for (i=0; i < NumArmour; i++)
-  {
-    memset(psStats, 0, sizeof(ARMOUR_STATS));
-
-    //read the data into the storage - the data is delimeted using comma's
-    sscanf(pArmourData,"%[^','],%d,%d,%d,%d,%d,%d",
-      &ArmourName, &psStats->buildPower,&psStats->buildPoints,
-      &psStats->weight, &psStats->hitPoints, &psStats->systemPoints,
-      &psStats->strength);
-
-    //allocate storage for the name
-    psStats->pName = (STRING *)MALLOC((strlen(ArmourName))+1);
-    if (psStats->pName == NULL)
-    {
-      DBERROR(("Armour Stats Name - Out of memory"));
-      return FALSE;
-    }
-    strcpy(psStats->pName,ArmourName);
-
-    psStats->ref = REF_ARMOUR_START + i;
-
-    //save the stats
-    statsSetArmour(psStats, i);
-
-    psStats = psStartStats;
-    //increment the pointer to the start of the next record
-    pArmourData = strchr(pArmourData,'\n') + 1;
-  }
-  FREE(pStartArmourData);
-  FREE(psStats);
-  return TRUE;
-}
-*/
 
 /*Load the Body stats from the file exported from Access*/
-BOOL loadBodyStats(SBYTE* pBodyData, UDWORD bufferSize)
+BOOL loadBodyStats(const char* pBodyData, UDWORD bufferSize)
 {
-  //SBYTE			*pData;
   BODY_STATS sStats;
   UDWORD designable;
-  STRING BodyName[MAX_NAME_SIZE], size[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], flameIMD[MAX_NAME_SIZE];
-
-  //keep the start so we can release it at the end
-  //pData = pBodyData;
+  char BodyName[MAX_NAME_SIZE], size[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], flameIMD[MAX_NAME_SIZE];
 
   BODY_STATS* psStats = &sStats;
-  /*	psStats = (BODY_STATS *)MALLOC(sizeof(BODY_STATS));
-    if (psStats == NULL)
-    {
-      DBERROR(("Body Stats - Out of memory"));
-      return FALSE;
-    }*/
+
   //reserve the start of the data
   BODY_STATS* psStartStats = psStats;
 
-  UDWORD NumBody = numCR((UBYTE*)pBodyData, bufferSize);
+  UDWORD NumBody = numCR((uint8_t*)pBodyData, bufferSize);
 
   if (!statsAllocBody(NumBody))
     return FALSE;
@@ -865,11 +770,11 @@ BOOL loadBodyStats(SBYTE* pBodyData, UDWORD bufferSize)
 }
 
 /*Load the Brain stats from the file exported from Access*/
-BOOL loadBrainStats(SBYTE* pBrainData, UDWORD bufferSize)
+BOOL loadBrainStats(const char* pBrainData, UDWORD bufferSize)
 {
-  //SBYTE		*pData;
+  //int8_t		*pData;
   BRAIN_STATS sStats;
-  STRING BrainName[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], weaponName[MAX_NAME_SIZE];
+  char BrainName[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], weaponName[MAX_NAME_SIZE];
 
   //keep the start so we can release it at the end
   //pData = pBrainData;
@@ -884,7 +789,7 @@ BOOL loadBrainStats(SBYTE* pBrainData, UDWORD bufferSize)
   //reserve the start of the data
   BRAIN_STATS* psStartStats = psStats;
 
-  UDWORD NumBrain = numCR((UBYTE*)pBrainData, bufferSize);
+  UDWORD NumBrain = numCR((uint8_t*)pBrainData, bufferSize);
 
   if (!statsAllocBrain(NumBrain))
     return FALSE;
@@ -947,91 +852,8 @@ BOOL loadBrainStats(SBYTE* pBrainData, UDWORD bufferSize)
   return TRUE;
 }
 
-/*Load the Power stats from the file exported from Access*/
-/*BOOL loadPowerStats(void)
-{
-  SBYTE *pPowerData, *pStartPowerData;
-  UDWORD fileSize;
-  POWER_STATS	*psStats, *psStartStats;
-  UDWORD	NumPower = 0,i;
-  STRING  PowerName[50];
-  BOOL EndOfFile;
-
-
-  if (!loadFile("PowerPlant.txt", (UBYTE**)&pPowerData, &fileSize))
-  {
-    return FALSE;
-  }
-  pStartPowerData = pPowerData;
-
-  psStats = (POWER_STATS *)MALLOC(sizeof(POWER_STATS));
-  if (psStats == NULL)
-  {
-    DBERROR(("Power Stats - Out of memory"));
-    return FALSE;
-  }
-  //reserve the start of the data
-  psStartStats = psStats;
-
-  EndOfFile = FALSE;
-  //determine the number of records to add by counting the number of '\n'
-  while (!EndOfFile)
-  {
-    pPowerData = strchr(pPowerData,'\n');
-    if (pPowerData == NULL)
-    {
-      EndOfFile = TRUE;
-    }
-    else
-    {
-      pPowerData++;
-      NumPower++;
-    }
-  }
-  //return to the start of the data
-  pPowerData = pStartPowerData;
-
-  if (!statsAllocPower(NumPower))
-  {
-    return FALSE;
-  }
-
-  for (i=0; i < NumPower; i++)
-  {
-    memset(psStats, 0, sizeof(POWER_STATS));
-
-    //read the data into the storage - the data is delimeted using comma's
-    sscanf(pPowerData,"%[^','],%d,%d,%d,%d,%d,%d",
-      &PowerName, &psStats->buildPower,&psStats->buildPoints,
-      &psStats->weight, &psStats->hitPoints, &psStats->systemPoints,
-      &psStats->output);
-
-    //allocate storage for the name
-    psStats->pName = (STRING *)MALLOC((strlen(PowerName))+1);
-    if (psStats->pName == NULL)
-    {
-      DBERROR(("Power Stats Name - Out of memory"));
-      return FALSE;
-    }
-    strcpy(psStats->pName,PowerName);
-
-    psStats->ref = REF_POWER_START + i;
-
-    //save the stats
-    statsSetPower(psStats, i);
-
-    psStats = psStartStats;
-    //increment the pointer to the start of the next record
-    pPowerData = strchr(pPowerData,'\n') + 1;
-  }
-  FREE(pStartPowerData);
-  FREE(psStats);
-  return TRUE;
-}
-*/
-
 /*returns the propulsion type based on the string name passed in */
-UBYTE getPropulsionType(STRING* pType)
+uint8_t getPropulsionType(char* pType)
 {
   if (!strcmp(pType, "Wheeled"))
     return WHEELED;
@@ -1056,12 +878,12 @@ UBYTE getPropulsionType(STRING* pType)
 }
 
 /*Load the Propulsion stats from the file exported from Access*/
-BOOL loadPropulsionStats(SBYTE* pPropulsionData, UDWORD bufferSize)
+BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize)
 {
-  //SBYTE				*pData;
+  //int8_t				*pData;
   PROPULSION_STATS sStats;
   UDWORD i, designable;
-  STRING PropulsionName[MAX_NAME_SIZE], imdName[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], type[MAX_NAME_SIZE];
+  char PropulsionName[MAX_NAME_SIZE], imdName[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], type[MAX_NAME_SIZE];
 
   //keep the start so we release it at the end
   //pData = pPropulsionData;
@@ -1076,7 +898,7 @@ BOOL loadPropulsionStats(SBYTE* pPropulsionData, UDWORD bufferSize)
   //reserve the start of the data
   PROPULSION_STATS* psStartStats = psStats;
 
-  UDWORD NumPropulsion = numCR((UBYTE*)pPropulsionData, bufferSize);
+  UDWORD NumPropulsion = numCR((uint8_t*)pPropulsionData, bufferSize);
   if (!statsAllocPropulsion(NumPropulsion))
     return FALSE;
 
@@ -1166,28 +988,22 @@ BOOL loadPropulsionStats(SBYTE* pPropulsionData, UDWORD bufferSize)
 }
 
 /*Load the Sensor stats from the file exported from Access*/
-BOOL loadSensorStats(SBYTE* pSensorData, UDWORD bufferSize)
+BOOL loadSensorStats(const char* pSensorData, UDWORD bufferSize)
 {
-  //SBYTE			*pData;
   SENSOR_STATS sStats;
   UDWORD designable;
-  STRING SensorName[MAX_NAME_SIZE], location[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], type[MAX_NAME_SIZE];
-  STRING mountGfx[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE];
+  char SensorName[MAX_NAME_SIZE], location[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], type[MAX_NAME_SIZE];
+  char mountGfx[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE];
 
   //keep the start so we release it at the end
   //pData = pSensorData;
 
   SENSOR_STATS* psStats = &sStats;
-  /*	psStats = (SENSOR_STATS *)MALLOC(sizeof(SENSOR_STATS));
-    if (psStats == NULL)
-    {
-      DBERROR(("Sensor Stats - Out of memory"));
-      return FALSE;
-    }*/
+
   //reserve the start of the data
   SENSOR_STATS* psStartStats = psStats;
 
-  UDWORD NumSensor = numCR((UBYTE*)pSensorData, bufferSize);
+  UDWORD NumSensor = numCR((uint8_t*)pSensorData, bufferSize);
   if (!statsAllocSensor(NumSensor))
     return FALSE;
 
@@ -1295,13 +1111,13 @@ BOOL loadSensorStats(SBYTE* pSensorData, UDWORD bufferSize)
 }
 
 /*Load the ECM stats from the file exported from Access*/
-BOOL loadECMStats(SBYTE* pECMData, UDWORD bufferSize)
+BOOL loadECMStats(const char* pECMData, UDWORD bufferSize)
 {
-  //SBYTE		*pData;
+  //int8_t		*pData;
   ECM_STATS sStats;
   UDWORD designable;
-  STRING ECMName[MAX_NAME_SIZE], location[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE];
-  STRING mountGfx[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE];
+  char ECMName[MAX_NAME_SIZE], location[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE];
+  char mountGfx[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE];
 
   //keep the start so we release it at the end
   //pData = pECMData;
@@ -1316,7 +1132,7 @@ BOOL loadECMStats(SBYTE* pECMData, UDWORD bufferSize)
   //reserve the start of the data
   ECM_STATS* psStartStats = psStats;
 
-  UDWORD NumECM = numCR((UBYTE*)pECMData, bufferSize);
+  UDWORD NumECM = numCR((uint8_t*)pECMData, bufferSize);
 
   if (!statsAllocECM(NumECM))
     return FALSE;
@@ -1410,26 +1226,19 @@ BOOL loadECMStats(SBYTE* pECMData, UDWORD bufferSize)
 }
 
 /*Load the Repair stats from the file exported from Access*/
-BOOL loadRepairStats(SBYTE* pRepairData, UDWORD bufferSize)
+BOOL loadRepairStats(const char* pRepairData, UDWORD bufferSize)
 {
-  //SBYTE			*pData;
+  //int8_t			*pData;
   REPAIR_STATS sStats;
   UDWORD designable;
-  STRING RepairName[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], mountGfx[MAX_NAME_SIZE], location[MAX_NAME_SIZE];
-  //keep the start so we can release it at the end
-  //pData = pRepairData;
+  char RepairName[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], mountGfx[MAX_NAME_SIZE], location[MAX_NAME_SIZE];
 
   REPAIR_STATS* psStats = &sStats;
-  /*	psStats = (REPAIR_STATS *)MALLOC(sizeof(REPAIR_STATS));
-    if (psStats == NULL)
-    {
-      DBERROR(("Repair Stats - Out of memory"));
-      return FALSE;
-    }*/
+
   //reserve the start of the data
   REPAIR_STATS* psStartStats = psStats;
 
-  UDWORD NumRepair = numCR((UBYTE*)pRepairData, bufferSize);
+  UDWORD NumRepair = numCR((uint8_t*)pRepairData, bufferSize);
 
   if (!statsAllocRepair(NumRepair))
     return FALSE;
@@ -1526,97 +1335,23 @@ BOOL loadRepairStats(SBYTE* pRepairData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pRepairData = strchr(pRepairData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
   return TRUE;
 }
 
-/*Load the Program stats from the file exported from Access*/
-/*BOOL loadProgramStats(SBYTE *pProgramData, UDWORD bufferSize)
-{
-  //SBYTE			*pData;
-  PROGRAM_STATS	sStats, *psStats, *psStartStats;
-  UDWORD			NumProgram = 0,i;
-  STRING			ProgramName[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE];
-
-  //keep the start so we can release it at the end
-  //pData = pProgramData;
-
-  psStats = &sStats;
-//	psStats = (PROGRAM_STATS *)MALLOC(sizeof(PROGRAM_STATS));
-//	if (psStats == NULL)
-//	{
-//		DBERROR(("Program Stats - Out of memory"));
-//		return FALSE;
-//	}
-  //reserve the start of the data
-  psStartStats = psStats;
-
-  NumProgram = numCR((UBYTE *)pProgramData, bufferSize);
-  if (!statsAllocProgram(NumProgram))
-  {
-    return FALSE;
-  }
-
-  for (i=0; i < NumProgram; i++)
-  {
-    memset(psStats, 0, sizeof(PROGRAM_STATS));
-
-    ProgramName[0] = '\0';
-    techLevel[0] = '\0';
-    //read the data into the storage - the data is delimeted using comma's
-    sscanf(pProgramData,"%[^','],%[^','],%d,%d,%d,%d,%d",
-      &ProgramName, &techLevel, &psStats->buildPower,&psStats->buildPoints,
-      &psStats->slots, &psStats->order, &psStats->special);
-
-    if (!allocateStatName((BASE_STATS *)psStats, ProgramName))
-    {
-      return FALSE;
-    }
-
-    psStats->ref = REF_PROGRAM_START + i;
-
-    //determine the tech level
-    if (!setTechLevel((BASE_STATS *)psStats, techLevel))
-    {
-      return FALSE;
-    }
-
-    //save the stats
-    statsSetProgram(psStats, i);
-
-    psStats = psStartStats;
-    //increment the pointer to the start of the next record
-    pProgramData = strchr(pProgramData,'\n') + 1;
-  }
-//	FREE(pData);
-//	FREE(psStats);
-  return TRUE;
-}*/
-
 /*Load the Construct stats from the file exported from Access*/
-BOOL loadConstructStats(SBYTE* pConstructData, UDWORD bufferSize)
+BOOL loadConstructStats(const char* pConstructData, UDWORD bufferSize)
 {
-  //SBYTE			*pData;
   CONSTRUCT_STATS sStats;
   UDWORD designable;
-  STRING ConstructName[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE];
-  STRING mountGfx[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE];
-
-  //keep the start so we release it at the end
-  //pData = pConstructData;
+  char ConstructName[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE];
+  char mountGfx[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE];
 
   CONSTRUCT_STATS* psStats = &sStats;
-  /*	psStats = (CONSTRUCT_STATS *)MALLOC(sizeof(CONSTRUCT_STATS));
-    if (psStats == NULL)
-    {
-      DBERROR(("Construct Stats - Out of memory"));
-      return FALSE;
-    }*/
+
   //reserve the start of the data
   CONSTRUCT_STATS* psStartStats = psStats;
 
-  UDWORD NumConstruct = numCR((UBYTE*)pConstructData, bufferSize);
+  UDWORD NumConstruct = numCR((uint8_t*)pConstructData, bufferSize);
   if (!statsAllocConstruct(NumConstruct))
     return FALSE;
 
@@ -1698,18 +1433,18 @@ BOOL loadConstructStats(SBYTE* pConstructData, UDWORD bufferSize)
 }
 
 /*Load the Propulsion Types from the file exported from Access*/
-BOOL loadPropulsionTypes(SBYTE* pPropTypeData, UDWORD bufferSize)
+BOOL loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize)
 {
-  //SBYTE				*pData;
+  //int8_t				*pData;
   UDWORD multiplier;
-  STRING PropulsionName[MAX_NAME_SIZE], flightName[MAX_NAME_SIZE];
+  char PropulsionName[MAX_NAME_SIZE], flightName[MAX_NAME_SIZE];
 
   UNUSEDPARAMETER(bufferSize);
 
   //keep the start so we can release it at the end
   //pData = pPropTypeData;
 
-  //NumTypes = numCR((UBYTE *)pPropTypeData, bufferSize);
+  //NumTypes = numCR((uint8_t *)pPropTypeData, bufferSize);
   UDWORD NumTypes = NUM_PROP_TYPES;
 
   //allocate storage for the stats
@@ -1786,16 +1521,16 @@ BOOL loadPropulsionTypes(SBYTE* pPropTypeData, UDWORD bufferSize)
 }
 
 /*Load the Terrain Table from the file exported from Access*/
-BOOL loadTerrainTable(SBYTE* pTerrainTableData, UDWORD bufferSize)
+BOOL loadTerrainTable(const char* pTerrainTableData, UDWORD bufferSize)
 {
-  //SBYTE			*pData;
+  //int8_t			*pData;
   TERRAIN_TABLE* pTerrainTable;
   UDWORD i, j;
   UDWORD terrainType, propulsionType, speedFactor;
 
   //pData = pTerrainTableData;
 
-  UDWORD NumEntries = numCR((UBYTE*)pTerrainTableData, bufferSize);
+  UDWORD NumEntries = numCR((uint8_t*)pTerrainTableData, bufferSize);
 
   //allocate storage for the stats
   asTerrainTable = static_cast<TERRAIN_TABLE*>(MALLOC(sizeof(TERRAIN_TABLE) *
@@ -1849,16 +1584,16 @@ BOOL loadTerrainTable(SBYTE* pTerrainTableData, UDWORD bufferSize)
 }
 
 /*Load the Special Ability stats from the file exported from Access*/
-BOOL loadSpecialAbility(SBYTE* pSAbilityData, UDWORD bufferSize)
+BOOL loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize)
 {
-  //SBYTE			*pData;
+  //int8_t			*pData;
   UDWORD accessID;
-  STRING SAbilityName[MAX_NAME_SIZE];
+  char SAbilityName[MAX_NAME_SIZE];
 
   //keep the start so we can release it at the end
   //pData = pSAbilityData;
 
-  UDWORD NumTypes = numCR((UBYTE*)pSAbilityData, bufferSize);
+  UDWORD NumTypes = numCR((uint8_t*)pSAbilityData, bufferSize);
 
   //allocate storage for the stats
   asSpecialAbility = static_cast<SPECIAL_ABILITY*>(MALLOC(sizeof(SPECIAL_ABILITY) * NumTypes));
@@ -1887,7 +1622,7 @@ BOOL loadSpecialAbility(SBYTE* pSAbilityData, UDWORD bufferSize)
       return FALSE;
     }
     //allocate storage for the name
-    asSpecialAbility->pName = static_cast<STRING*>(MALLOC((strlen(SAbilityName)) + 1));
+    asSpecialAbility->pName = static_cast<char*>(MALLOC((strlen(SAbilityName)) + 1));
     if (asSpecialAbility->pName == nullptr)
     {
       DBERROR(("Special Ability Name - Out of memory"));
@@ -1907,13 +1642,13 @@ BOOL loadSpecialAbility(SBYTE* pSAbilityData, UDWORD bufferSize)
 }
 
 /* load the IMDs to use for each body-propulsion combination */
-BOOL loadBodyPropulsionIMDs(SBYTE* pData, UDWORD bufferSize)
+BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
 {
-  //	SBYTE				*pStartData;
+  //	int8_t				*pStartData;
   BODY_STATS* psBodyStat;
   PROPULSION_STATS* psPropulsionStat;
   UDWORD NumTypes = 0, numStats;
-  STRING bodyName[MAX_NAME_SIZE], propulsionName[MAX_NAME_SIZE], leftIMD[MAX_NAME_SIZE], rightIMD[MAX_NAME_SIZE];
+  char bodyName[MAX_NAME_SIZE], propulsionName[MAX_NAME_SIZE], leftIMD[MAX_NAME_SIZE], rightIMD[MAX_NAME_SIZE];
   iIMDShape** startIMDs;
   BOOL found;
 #ifdef HASH_NAMES
@@ -1941,7 +1676,7 @@ BOOL loadBodyPropulsionIMDs(SBYTE* pData, UDWORD bufferSize)
   //keep the start so we can release it at the end
   //pStartData = pData;
 
-  NumTypes = numCR((UBYTE*)pData, bufferSize);
+  NumTypes = numCR((uint8_t*)pData, bufferSize);
 
   for (UDWORD i = 0; i < NumTypes; i++)
   {
@@ -2049,7 +1784,7 @@ BOOL loadBodyPropulsionIMDs(SBYTE* pData, UDWORD bufferSize)
 }
 
 #ifdef _WIN32
-static BOOL statsGetAudioIDFromString(STRING* szStatName, STRING* szWavName, SDWORD* piWavID)
+static BOOL statsGetAudioIDFromString(char* szStatName, char* szWavName, SDWORD* piWavID)
 {
   if (strcmp(szWavName, "-1") == 0)
     *piWavID = NO_SOUND;
@@ -2072,17 +1807,12 @@ static BOOL statsGetAudioIDFromString(STRING* szStatName, STRING* szWavName, SDW
 #endif
 
 /*Load the weapon sounds from the file exported from Access*/
-BOOL loadWeaponSounds(SBYTE* pSoundData, UDWORD bufferSize)
+BOOL loadWeaponSounds(const char* pSoundData, UDWORD bufferSize)
 {
-  //#ifdef PSX
-  //#warning "loadWeaponSounds : NOT IMPLEMENTED ON PSX"
-  //	return TRUE;
-  //#else
-  //SBYTE			*pData;
   SDWORD NumRecords = 0, weaponSoundID, explosionSoundID, inc, iDum;
-  STRING WeaponName[MAX_NAME_SIZE];
+  char WeaponName[MAX_NAME_SIZE];
 #ifdef _WIN32
-  STRING szWeaponWav[MAX_NAME_SIZE], szExplosionWav[MAX_NAME_SIZE];
+  char szWeaponWav[MAX_NAME_SIZE], szExplosionWav[MAX_NAME_SIZE];
 #endif
 
 #ifdef HASH_NAMES
@@ -2090,7 +1820,7 @@ BOOL loadWeaponSounds(SBYTE* pSoundData, UDWORD bufferSize)
 #endif
   BOOL Ok = TRUE;
 
-  NumRecords = numCR((UBYTE*)pSoundData, bufferSize);
+  NumRecords = numCR((uint8_t*)pSoundData, bufferSize);
 
   ASSERT_TEXT(asWeaponStats != NULL, "loadWeaponSounds: Weapon stats not loaded");
 
@@ -2172,10 +1902,10 @@ BOOL loadWeaponSounds(SBYTE* pSoundData, UDWORD bufferSize)
 }
 
 /*Load the Weapon Effect Modifiers from the file exported from Access*/
-BOOL loadWeaponModifiers(SBYTE* pWeapModData, UDWORD bufferSize)
+BOOL loadWeaponModifiers(const char* pWeapModData, UDWORD bufferSize)
 {
   UDWORD i, modifier;
-  STRING weaponEffectName[MAX_NAME_SIZE], propulsionName[MAX_NAME_SIZE];
+  char weaponEffectName[MAX_NAME_SIZE], propulsionName[MAX_NAME_SIZE];
 
   //memset(asWeaponModifier, 0, (sizeof(WEAPON_MODIFIER)*WE_NUMEFFECTS*NUM_PROP_TYPES));
   //initialise to 100%
@@ -2183,7 +1913,7 @@ BOOL loadWeaponModifiers(SBYTE* pWeapModData, UDWORD bufferSize)
     for (UDWORD j = 0; j < NUM_PROP_TYPES; j++)
       asWeaponModifier[i][j] = 100;
 
-  UDWORD NumRecords = numCR((UBYTE*)pWeapModData, bufferSize);
+  UDWORD NumRecords = numCR((uint8_t*)pWeapModData, bufferSize);
 
   for (i = 0; i < NumRecords; i++)
   {
@@ -2222,15 +1952,15 @@ BOOL loadWeaponModifiers(SBYTE* pWeapModData, UDWORD bufferSize)
 }
 
 /*Load the propulsion type sounds from the file exported from Access*/
-BOOL loadPropulsionSounds(SBYTE* pPropSoundData, UDWORD bufferSize)
+BOOL loadPropulsionSounds(const char* pPropSoundData, UDWORD bufferSize)
 {
   SDWORD startID, idleID, moveOffID, moveID, hissID, shutDownID, iDum;
-  STRING propulsionName[MAX_NAME_SIZE], szStart[MAX_NAME_SIZE], szIdle[MAX_NAME_SIZE], szMoveOff[MAX_NAME_SIZE], szMove[MAX_NAME_SIZE], szHiss[
+  char propulsionName[MAX_NAME_SIZE], szStart[MAX_NAME_SIZE], szIdle[MAX_NAME_SIZE], szMoveOff[MAX_NAME_SIZE], szMove[MAX_NAME_SIZE], szHiss[
            MAX_NAME_SIZE], szShutDown[MAX_NAME_SIZE];
   UDWORD type;
   PROPULSION_TYPES* pPropType;
 
-  SDWORD NumRecords = numCR((UBYTE*)pPropSoundData, bufferSize);
+  SDWORD NumRecords = numCR((uint8_t*)pPropSoundData, bufferSize);
 
   ASSERT_TEXT(asPropulsionTypes != NULL, "loadPropulsionSounds: Propulsion type stats not loaded");
 
@@ -2500,7 +2230,7 @@ CONSTRUCT_STATS* statsGetConstruct(UDWORD ref)
 //Deallocate the storage assigned for the Propulsion Types table
 void deallocPropulsionTypes(void)
 {
-  //UBYTE inc;
+  //uint8_t inc;
   //	PROPULSION_TYPES* pList = asPropulsionTypes;
 
   /*#ifndef HASH_NAMES
@@ -2523,7 +2253,7 @@ void deallocSpecialAbility(void)
 {
   SPECIAL_ABILITY* pList = asSpecialAbility;
 
-  for (UBYTE inc = 0; inc < numSpecialAbility; inc++, pList++)
+  for (uint8_t inc = 0; inc < numSpecialAbility; inc++, pList++)
     FREE(pList->pName);
   FREE(asSpecialAbility);
 }
@@ -2542,7 +2272,7 @@ void storeSpeedFactor(UDWORD terrainType, UDWORD propulsionType, UDWORD speedFac
 //get the speed factor for a given terrain type and propulsion type
 UDWORD getSpeedFactor(UDWORD type, UDWORD propulsionType)
 {
-  //	UBYTE	type;
+  //	uint8_t	type;
   TERRAIN_TABLE* pTerrainTable = asTerrainTable;
 
   ASSERT_TEXT(propulsionType < NUM_PROP_TYPES, "The propulsion type is too large");
@@ -2678,7 +2408,7 @@ UDWORD componentType(const char* pType)
 }
 
 //function to compare a value with yes/no - if neither warns player!
-BOOL compareYes(const STRING* strToCompare, const STRING* strOwner)
+BOOL compareYes(const char* strToCompare, const char* strOwner)
 {
   if (!strcmp(strToCompare, "YES"))
     return TRUE;
@@ -2693,7 +2423,7 @@ BOOL compareYes(const STRING* strToCompare, const STRING* strOwner)
 //get the component Inc for a stat based on the Resource name and type
 //returns -1 if record not found
 //used in Scripts
-SDWORD getCompFromResName(UDWORD compType, STRING* pName)
+SDWORD getCompFromResName(UDWORD compType, char* pName)
 {
 #ifdef RESOURCE_NAMES
   if (!getResourceName(pName))
@@ -2761,7 +2491,7 @@ void getStatsDetails(UDWORD compType, BASE_STATS** ppsStats, UDWORD* pnumStats, 
     }
 
 #ifdef PSX
-SDWORD	getCompFromName(UDWORD compType, STRING* pName)
+SDWORD	getCompFromName(UDWORD compType, char* pName)
 {
   //	DBPRINTF(("getcompfromname [%s]\n",pName));
   return(getCompFromHash(compType, HashString(pName)));
@@ -2770,7 +2500,7 @@ SDWORD	getCompFromName(UDWORD compType, STRING* pName)
 
     //get the component Inc for a stat based on the name and type
     //returns -1 if record not found
-    SDWORD getCompFromName(UDWORD compType, STRING* pName)
+    SDWORD getCompFromName(UDWORD compType, char* pName)
     {
       BASE_STATS* psStats = nullptr;
       UDWORD numStats = 0, statSize = 0;
@@ -2796,23 +2526,23 @@ SDWORD	getCompFromName(UDWORD compType, STRING* pName)
 #endif
 
     //converts the name read in from Access into the name which is used in the Stat lists
-    BOOL getResourceName(const STRING* pName)
+    BOOL getResourceName(const char* pName)
     {
       UNUSEDPARAMETER(pName);
       return TRUE;
     }
 
-    STRING* getNameFromStat(BASE_STATS* pStat)
+    char* getNameFromStat(BASE_STATS* pStat)
     {
       return (getName(pStat->pName));
     }
 
     /*return the name to display for the interface - valid for OBJECTS and STATS*/
-    STRING* getName(const STRING* pNameID)
+    char* getName(const char* pNameID)
     {
 #ifdef STORE_RESOURCE_ID
       UDWORD id;
-      static STRING Unknown[] = "Name Unknown";
+      static char Unknown[] = "Name Unknown";
 
       /*see if the name has a resource associated with it by trying to get
       the ID for the string*/
@@ -2822,7 +2552,7 @@ SDWORD	getCompFromName(UDWORD compType, STRING* pName)
         return Unknown;
       }
       //get the string from the id
-      STRING* pName = strresGetString(psStringRes, id);
+      char* pName = strresGetString(psStringRes, id);
       if (pName)
         return pName;
       return Unknown;
@@ -2833,7 +2563,7 @@ SDWORD	getCompFromName(UDWORD compType, STRING* pName)
     }
 
     /*sets the tech level for the stat passed in - returns TRUE if set OK*/
-    BOOL setTechLevel(BASE_STATS* psStats, STRING* pLevel)
+    BOOL setTechLevel(BASE_STATS* psStats, char* pLevel)
     {
       TECH_LEVEL techLevel = MAX_TECH_LEVELS;
 
@@ -2875,7 +2605,7 @@ SDWORD	getCompFromName(UDWORD compType, STRING* pName)
 
     /*sets the store to the body size based on the name passed in - returns FALSE
     if doesn't compare with any*/
-    BOOL getBodySize(STRING* pSize, UBYTE* pStore)
+    BOOL getBodySize(char* pSize, uint8_t* pStore)
     {
       if (!strcmp(pSize, "LIGHT"))
         *pStore = SIZE_LIGHT;
@@ -2891,7 +2621,7 @@ SDWORD	getCompFromName(UDWORD compType, STRING* pName)
     }
 
     /*returns the weapon sub class based on the string name passed in */
-    SDWORD getWeaponSubClass(STRING* pSubClass)
+    SDWORD getWeaponSubClass(char* pSubClass)
     {
       if (!strcmp(pSubClass, "CANNON"))
         return WSC_CANNON;
@@ -2952,7 +2682,7 @@ SDWORD	getCompFromName(UDWORD compType, STRING* pName)
     }
 
     /*returns the weapon effect based on the string name passed in */
-    UBYTE getWeaponEffect(const STRING* pWeaponEffect)
+    uint8_t getWeaponEffect(const char* pWeaponEffect)
     {
       if (!strcmp(pWeaponEffect, "ANTI PERSONNEL"))
         return WE_ANTI_PERSONNEL;
@@ -2973,7 +2703,7 @@ SDWORD	getCompFromName(UDWORD compType, STRING* pName)
     looks up the name to get the resource associated with it - or allocates space
     and stores the name. Eventually ALL names will be 'resourced' for translation
     */
-    BOOL allocateName(STRING** ppStore, STRING* pName)
+    BOOL allocateName(char** ppStore, char* pName)
     {
       //checks the name has been loaded as a resource and gets the storage pointer
       if (!strresGetIDString(psStringRes, pName, ppStore))
@@ -2984,77 +2714,77 @@ SDWORD	getCompFromName(UDWORD compType, STRING* pName)
     }
 
     /*Access functions for the upgradeable stats of a weapon*/
-    UDWORD weaponFirePause(const WEAPON_STATS* psStats, UBYTE player)
+    UDWORD weaponFirePause(const WEAPON_STATS* psStats, uint8_t player)
     {
       return (psStats->firePause - (psStats->firePause * asWeaponUpgrade[player][psStats->weaponSubClass].firePause) / 100);
     }
 
-    UDWORD weaponShortHit(const WEAPON_STATS* psStats, UBYTE player)
+    UDWORD weaponShortHit(const WEAPON_STATS* psStats, uint8_t player)
     {
       return (psStats->shortHit + (psStats->shortHit * asWeaponUpgrade[player][psStats->weaponSubClass].shortHit) / 100);
     }
 
-    UDWORD weaponLongHit(WEAPON_STATS* psStats, UBYTE player)
+    UDWORD weaponLongHit(WEAPON_STATS* psStats, uint8_t player)
     {
       return (psStats->longHit + (psStats->longHit * asWeaponUpgrade[player][psStats->weaponSubClass].longHit) / 100);
     }
 
-    UDWORD weaponDamage(WEAPON_STATS* psStats, UBYTE player)
+    UDWORD weaponDamage(WEAPON_STATS* psStats, uint8_t player)
     {
       return (psStats->damage + (psStats->damage * asWeaponUpgrade[player][psStats->weaponSubClass].damage) / 100);
     }
 
-    UDWORD weaponRadDamage(WEAPON_STATS* psStats, UBYTE player)
+    UDWORD weaponRadDamage(WEAPON_STATS* psStats, uint8_t player)
     {
       return (psStats->radiusDamage + (psStats->radiusDamage * asWeaponUpgrade[player][psStats->weaponSubClass].radiusDamage) / 100);
     }
 
-    UDWORD weaponIncenDamage(WEAPON_STATS* psStats, UBYTE player)
+    UDWORD weaponIncenDamage(WEAPON_STATS* psStats, uint8_t player)
     {
       return (psStats->incenDamage + (psStats->incenDamage * asWeaponUpgrade[player][psStats->weaponSubClass].incenDamage) / 100);
     }
 
-    UDWORD weaponRadiusHit(WEAPON_STATS* psStats, UBYTE player)
+    UDWORD weaponRadiusHit(WEAPON_STATS* psStats, uint8_t player)
     {
       return (psStats->radiusHit + (psStats->radiusHit * asWeaponUpgrade[player][psStats->weaponSubClass].radiusHit) / 100);
     }
 
     /*Access functions for the upgradeable stats of a sensor*/
-    UDWORD sensorPower(SENSOR_STATS* psStats, UBYTE player)
+    UDWORD sensorPower(SENSOR_STATS* psStats, uint8_t player)
     {
       return static_cast<UWORD>(psStats->power + (psStats->power * asSensorUpgrade[player].power) / 100);
     }
 
-    UDWORD sensorRange(SENSOR_STATS* psStats, UBYTE player)
+    UDWORD sensorRange(SENSOR_STATS* psStats, uint8_t player)
     {
       return static_cast<UWORD>(psStats->range + (psStats->range * asSensorUpgrade[player].range) / 100);
     }
 
     /*Access functions for the upgradeable stats of a ECM*/
-    UDWORD ecmPower(ECM_STATS* psStats, UBYTE player)
+    UDWORD ecmPower(ECM_STATS* psStats, uint8_t player)
     {
       return static_cast<UWORD>(psStats->power + (psStats->power * asECMUpgrade[player].power) / 100);
     }
 
     /*Access functions for the upgradeable stats of a repair*/
-    UDWORD repairPoints(REPAIR_STATS* psStats, UBYTE player)
+    UDWORD repairPoints(REPAIR_STATS* psStats, uint8_t player)
     {
       return (psStats->repairPoints + (psStats->repairPoints * asRepairUpgrade[player].repairPoints) / 100);
     }
 
     /*Access functions for the upgradeable stats of a constructor*/
-    UDWORD constructorPoints(CONSTRUCT_STATS* psStats, UBYTE player)
+    UDWORD constructorPoints(CONSTRUCT_STATS* psStats, uint8_t player)
     {
       return (psStats->constructPoints + (psStats->constructPoints * asConstUpgrade[player].constructPoints) / 100);
     }
 
     /*Access functions for the upgradeable stats of a body*/
-    UDWORD bodyPower(BODY_STATS* psStats, UBYTE player, UBYTE bodyType)
+    UDWORD bodyPower(BODY_STATS* psStats, uint8_t player, uint8_t bodyType)
     {
       return (psStats->powerOutput + (psStats->powerOutput * asBodyUpgrade[player][bodyType].powerOutput) / 100);
     }
 
-    UDWORD bodyArmour(BODY_STATS* psStats, UBYTE player, UBYTE bodyType, WEAPON_CLASS weaponClass)
+    UDWORD bodyArmour(BODY_STATS* psStats, uint8_t player, uint8_t bodyType, WEAPON_CLASS weaponClass)
     {
       switch (weaponClass)
       {

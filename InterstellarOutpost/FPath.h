@@ -49,7 +49,7 @@ extern BOOL fpathLiftBlockingTile(SDWORD x, SDWORD y);
 extern BOOL fpathLiftSlideBlockingTile(SDWORD x, SDWORD y);
 
 /* set the correct blocking tile function */
-extern void fpathSetBlockingTile(UBYTE ubPropulsionType);
+extern void fpathSetBlockingTile(uint8_t ubPropulsionType);
 
 /* set pointer for current fpath object - GJ hack */
 extern void fpathSetCurrentObject(BASE_OBJECT* psDroid);

@@ -1,6 +1,6 @@
 using YYSTYPE = union
 {
-  STRING* sval;
+  char* sval;
 };
 #define TEXT_TOKEN	257
 #define QTEXT	258

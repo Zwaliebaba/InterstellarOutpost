@@ -50,7 +50,7 @@ extern iIMDShape* shockImd;
 using MISC_IMD = struct _misc_imd
 {
   iIMDShape* pImd;
-  const STRING* pName;
+  const char* pName;
 };
 
 enum

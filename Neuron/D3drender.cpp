@@ -1100,8 +1100,8 @@ exit_with_error: RELEASE(g_sD3DGlob.psD3DDevice3);
 BOOL ChooseDriver(void)
 {
   BOOL bDriverFound = FALSE;
-  SBYTE seps[] = " ,\t\n";
-  //	SBYTE		*token;
+  int8_t seps[] = " ,\t\n";
+  //	int8_t		*token;
 
   /* zero drivers */
   g_sD3DGlob.uwNumDrivers = 0;

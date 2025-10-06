@@ -14,10 +14,9 @@
 #include "surface.h"
 #include "Treap.h"
 #include "Trig.h"
-#include "w95trace.h"
 
 /* Initialize the frame work library */
-extern BOOL frameInitialize(HINSTANCE hInstance, const STRING* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen,
+extern BOOL frameInitialize(HINSTANCE hInstance, const char* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen,
                             BOOL bVidMem);
 
 /* Shut down the framework library.
@@ -69,7 +68,7 @@ extern SDWORD frameGetNumDDDevices(void);
 extern char* frameGetDDDeviceName(SDWORD);
 
 // Return a string for a windows error code
-extern STRING* winErrorToString(SDWORD error);
+extern char* winErrorToString(SDWORD error);
 
 /* The default window procedure for the library.
  * This is initially set to the standard DefWindowProc, but can be changed
@@ -79,20 +78,20 @@ extern STRING* winErrorToString(SDWORD error);
 using DEFWINPROCTYPE = LRESULT(*)(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam);
 
 /* Load the file with name pointed to by pFileName into a memory buffer. */
-extern BOOL loadFile(const STRING* pFileName,		// The filename
-                     UBYTE** ppFileData,	// A buffer containing the file contents
+extern BOOL loadFile(const char* pFileName,		// The filename
+                     uint8_t** ppFileData,	// A buffer containing the file contents
                      UDWORD* pFileSize);	// The size of this buffer
 
 /* Load the file with name pointed to by pFileName into a memory buffer. */
 // if allocate mem is true then the memory is allocated ... else it is already in ppFileData, and the max size is in pFileSize ... this is adjusted to the actual loaded file size
 //   
-BOOL loadFile2(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, BOOL AllocateMem);
+BOOL loadFile2(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize, BOOL AllocateMem);
 
 /* Save the data in the buffer into the given file */
-extern BOOL saveFile(STRING* pFileName, UBYTE* pFileData, UDWORD fileSize);
+extern BOOL saveFile(char* pFileName, uint8_t* pFileData, UDWORD fileSize);
 
 // load a file from disk into a fixed memory buffer
-extern BOOL loadFileToBuffer(const STRING* pFileName, UBYTE* pFileBuffer, UDWORD bufferSize, UDWORD* pSize);
+extern BOOL loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, UDWORD bufferSize, UDWORD* pSize);
 
 UINT HashString(const char* String);
 UINT HashStringIgnoreCase(const char* String);

@@ -59,7 +59,7 @@ UDWORD lightLastChanged;
 SDWORD lightSpeed = 2;
 extern UDWORD selectedPlayer;
 
-UBYTE PlayerColour[MAX_PLAYERS];// = {0,1,2,3,4,5,6,7}
+uint8_t PlayerColour[MAX_PLAYERS];// = {0,1,2,3,4,5,6,7}
 
 // Colour Lookups
 // use col = MAX_PLAYERS for anycolour (see multiint.c)
@@ -69,15 +69,15 @@ BOOL setPlayerColour(UDWORD player, UDWORD col)
   {
     Fatal ("setplayercolour: wrong values");
   }
-  PlayerColour[static_cast<UBYTE>(player)] = static_cast<UBYTE>(col);
+  PlayerColour[static_cast<uint8_t>(player)] = static_cast<uint8_t>(col);
   return TRUE;
 }
 
-UBYTE getPlayerColour(UDWORD pl) { return PlayerColour[pl]; }
+uint8_t getPlayerColour(UDWORD pl) { return PlayerColour[pl]; }
 
 void initPlayerColours(void)
 {
-  for (UBYTE i = 0; i < MAX_PLAYERS; i++)
+  for (uint8_t i = 0; i < MAX_PLAYERS; i++)
     PlayerColour[i] = i;
 }
 
@@ -487,7 +487,7 @@ void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotatio
     leftFirst = TRUE;
 
   droidSetBits(psTemplate, &Droid);
-  Droid.player = static_cast<UBYTE>(selectedPlayer);
+  Droid.player = static_cast<uint8_t>(selectedPlayer);
 
   Droid.x = Droid.y = Droid.z = 0;	// important for psx stuff ...
 

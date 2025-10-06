@@ -18,7 +18,7 @@ enum TECH_CODE
 
 struct RESEARCH : BASE_STATS
 {
-  UBYTE techCode;
+  uint8_t techCode;
   //STRING			*pTechnologyName;	/* Text name of the group the research is a 
   //									   member of */
   TECH_LEVEL techLevel;			/* technology level of the research topic */
@@ -28,31 +28,31 @@ struct RESEARCH : BASE_STATS
   UWORD researchPoints;		/* Number of research points required to 
 										   complete the research */
   UDWORD researchPower;		/* Power cost to research */
-  UBYTE keyTopic;			/* Flag to indicate whether in single player 
+  uint8_t keyTopic;			/* Flag to indicate whether in single player 
 										   this topic must be explicitly enabled*/
-  UBYTE storeCount;			/* used to load in the following lists*/
-  UBYTE numPRRequired;
+  uint8_t storeCount;			/* used to load in the following lists*/
+  uint8_t numPRRequired;
   //UDWORD			*pPRList;			/* List of research pre-requisites */
   //needs to be UWORD sized for Patches
   UWORD* pPRList;			/* List of research pre-requisites */
-  //UBYTE			*pPRList;			/* List of research pre-requisites */
-  UBYTE numStructures;
+  //uint8_t			*pPRList;			/* List of research pre-requisites */
+  uint8_t numStructures;
   //UDWORD			*pStructList;		/* List of structures that when built would 
   UWORD* pStructList;		/* List of structures that when built would 
 										   enable this research */
-  UBYTE numFunctions;
+  uint8_t numFunctions;
   struct FUNCTION** pFunctionList; /* List of functions that can be performed 
 										   on completion of research */
-  UBYTE numRedStructs;
+  uint8_t numRedStructs;
   //UDWORD			*pRedStructs;		/* List of Structures that become redundant */
   UWORD* pRedStructs;		/* List of Structures that become redundant */
-  UBYTE numRedArtefacts;
+  uint8_t numRedArtefacts;
   COMP_BASE_STATS** pRedArtefacts;	/*List of Artefacts that become redundant */
-  UBYTE numStructResults;
+  uint8_t numStructResults;
   //UDWORD			*pStructureResults;	/*List of Structures that are possible after
   UWORD* pStructureResults;	/*List of Structures that are possible after
 										  this research */
-  UBYTE numArteResults;
+  uint8_t numArteResults;
   COMP_BASE_STATS** pArtefactResults;	/*List of Artefacts that are possible after
 										  this research*/
   COMP_BASE_STATS** pReplacedArtefacts;/*List of artefacts that are replaced by the above 
@@ -73,11 +73,11 @@ using PLAYER_RESEARCH = struct _player_research
   UDWORD currentPoints;			// If the research has been suspended then this value contains the number of points generated at the suspension/cancel point
   // normally it is null  ... on the PSX if we cancel we lose all research so far... so it's not needed
 #endif
-  UBYTE ResearchStatus;			// Bit flags   ...  see below
+  uint8_t ResearchStatus;			// Bit flags   ...  see below
 
-  //	UBYTE		possible;				/* Flag to specify whether the research is possible - so
+  //	uint8_t		possible;				/* Flag to specify whether the research is possible - so
   //										   can enable topics vis scripts */
-  //	UBYTE		researched;				/* Flag to specify whether the research is 
+  //	uint8_t		researched;				/* Flag to specify whether the research is 
   //										   complete	*/
 };
 

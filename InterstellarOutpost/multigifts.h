@@ -3,10 +3,10 @@
 #include "Netplay.h"
 #include "StructureDef.h"
 
-extern void requestAlliance(UBYTE from, UBYTE to, BOOL prop, BOOL allowAudio);
-extern void breakAlliance(UBYTE p1, UBYTE p2, BOOL prop, BOOL allowAudio);
-extern void formAlliance(UBYTE p1, UBYTE p2, BOOL prop, BOOL allowAudio);
-extern void sendAlliance(UBYTE from, UBYTE to, UBYTE state, SDWORD value);
+extern void requestAlliance(uint8_t from, uint8_t to, BOOL prop, BOOL allowAudio);
+extern void breakAlliance(uint8_t p1, uint8_t p2, BOOL prop, BOOL allowAudio);
+extern void formAlliance(uint8_t p1, uint8_t p2, BOOL prop, BOOL allowAudio);
+extern void sendAlliance(uint8_t from, uint8_t to, uint8_t state, SDWORD value);
 extern BOOL recvAlliance(NETMSG* pMsg, BOOL allowAudio);
 
 extern BOOL sendGift(UDWORD type, UDWORD to);

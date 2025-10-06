@@ -25,7 +25,7 @@ void heapSetCallPos(const char* pFileName, SDWORD lineNumber)
   cPos = lineNumber;
 
 #if COPY_FILE_STRING
-	pCFile = (STRING *)MALLOC(strlen(pFileName) + 1);
+	pCFile = (char *)MALLOC(strlen(pFileName) + 1);
 	if (!pCFile)
 	{
 		return;
@@ -44,7 +44,7 @@ static void heapCreateFreeList(OBJ_HEAP* psHeap)
   UDWORD ext = psHeap->extAlloc;
   UDWORD i, extSize;
   FREE_OBJECT* psCurr = nullptr;
-  UBYTE* pBase;
+  uint8_t* pBase;
 
 #ifdef PSX
 	ASSERT_TEXT(size&3) == 0);	// The size MUST be on a 4 byte boundry
@@ -100,7 +100,7 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, UDWORD init, UDWORD ext)
 {
   /*	UDWORD		i;
     FREE_OBJECT	*psCurr;
-    UBYTE		*pBase;*/
+    uint8_t		*pBase;*/
 
 #if DEBUG_HEAP
   int Heap;
@@ -120,7 +120,7 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, UDWORD init, UDWORD ext)
     DBERROR(("heapCreate: Out of memory"));
     return FALSE;
   }
-  (*ppsHeap)->pMemory = static_cast<UBYTE*>(MALLOC(size * init));
+  (*ppsHeap)->pMemory = static_cast<uint8_t*>(MALLOC(size * init));
 
   if ((*ppsHeap)->pMemory == nullptr)
   {
@@ -166,7 +166,7 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
 {
   HEAP_EXTENSION* psNew;
   FREE_OBJECT* psCurr = nullptr;
-  UBYTE* pBase;
+  uint8_t* pBase;
   BLOCK_HEAP* psCurrBlk;
 #if DEBUG_HEAP
   HEAP_OBJHDR* psHdr;
@@ -196,7 +196,7 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
       /* Out of memory */
       return FALSE;
     }
-    psNew->pMemory = static_cast<UBYTE*>(MALLOC(psHeap->objSize * psHeap->extAlloc));
+    psNew->pMemory = static_cast<uint8_t*>(MALLOC(psHeap->objSize * psHeap->extAlloc));
     if (psNew->pMemory == nullptr)
     {
 #ifdef PSX
@@ -223,7 +223,7 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
     for (UDWORD i = 0; i < psHeap->extAlloc; i++)
     {
       psCurr = (FREE_OBJECT*)(pBase + i * psHeap->objSize);
-      psCurr->psNext = (FREE_OBJECT*)((UBYTE*)psCurr + psHeap->objSize);
+      psCurr->psNext = (FREE_OBJECT*)((uint8_t*)psCurr + psHeap->objSize);
     }
     psCurr->psNext = nullptr;
   }
@@ -241,17 +241,17 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
   /* Check the object we're giving out hasn't been scribbled over by anything */
   if (psHeap->objSize > sizeof(FREE_OBJECT))
   {
-    for (pBase = static_cast<UBYTE*>(*ppObject) + sizeof(FREE_OBJECT); pBase < static_cast<UBYTE*>(*ppObject) + psHeap->objSize; pBase++)
+    for (pBase = static_cast<uint8_t*>(*ppObject) + sizeof(FREE_OBJECT); pBase < static_cast<uint8_t*>(*ppObject) + psHeap->objSize; pBase++)
       if (*pBase != FREE_BYTE)
         break;
-    ASSERT_TEXT(pBase == static_cast<UBYTE*>(*ppObject) + psHeap->objSize, "heapAlloc: unallocated object memory has been overwritten");
+    ASSERT_TEXT(pBase == static_cast<uint8_t*>(*ppObject) + psHeap->objSize, "heapAlloc: unallocated object memory has been overwritten");
   }
 
   /* Store the call position */
   psHdr = static_cast<HEAP_OBJHDR*>(*ppObject);
   psHdr->pFile = pCFile;
   psHdr->line = cPos;
-  *ppObject = static_cast<UBYTE*>(*ppObject) + sizeof(HEAP_OBJHDR);
+  *ppObject = static_cast<uint8_t*>(*ppObject) + sizeof(HEAP_OBJHDR);
 
   /* Add the object to the in use list */
   psHdr->psNext = psHeap->psInUse;
@@ -273,7 +273,7 @@ BOOL heapFree(OBJ_HEAP* psHeap, void* pObject)
   
 #if DEBUG_HEAP
   /* Adjust the pointer to include the call position */
-  pObject = static_cast<UBYTE*>(pObject) - sizeof(HEAP_OBJHDR);
+  pObject = static_cast<uint8_t*>(pObject) - sizeof(HEAP_OBJHDR);
   /* Free the string memory for the file name */
   psHdr = static_cast<HEAP_OBJHDR*>(pObject);
 #if COPY_FILE_STRING
@@ -342,7 +342,7 @@ void heapDestroy(OBJ_HEAP* psHeap)
 {
   HEAP_EXTENSION* psNext;
 #if DEBUG_HEAP
-  UBYTE* pEnd;
+  uint8_t* pEnd;
   BOOL clean;
 #endif
 
@@ -368,8 +368,8 @@ void heapDestroy(OBJ_HEAP* psHeap)
   clean = TRUE;
   for (FREE_OBJECT* psFree = psHeap->psFree; psFree != nullptr; psFree = psFree->psNext)
   {
-    pEnd = (UBYTE*)psFree + psHeap->objSize;
-    for (UBYTE* pStart = (UBYTE*)psFree + sizeof(FREE_OBJECT); pStart < pEnd; pStart++)
+    pEnd = (uint8_t*)psFree + psHeap->objSize;
+    for (uint8_t* pStart = (uint8_t*)psFree + sizeof(FREE_OBJECT); pStart < pEnd; pStart++)
       if (*pStart != FREE_BYTE)
         clean = FALSE;
   }
@@ -412,7 +412,7 @@ void heapDestroy(OBJ_HEAP* psHeap)
 BOOL heapIntegrityCheck(OBJ_HEAP* psHeap)
 {
 #if DEBUG_HEAP
-  UBYTE* pBase;
+  uint8_t* pBase;
 
   if (psHeap->objSize < sizeof(FREE_OBJECT))
     // too small to check
@@ -421,10 +421,10 @@ BOOL heapIntegrityCheck(OBJ_HEAP* psHeap)
   for (FREE_OBJECT* psCurr = psHeap->psFree; psCurr; psCurr = psCurr->psNext)
   {
     // Check each object hasn't been scribbled over by anything
-    for (pBase = (UBYTE*)psCurr + sizeof(FREE_OBJECT); pBase < (UBYTE*)psCurr + psHeap->objSize; pBase++)
+    for (pBase = (uint8_t*)psCurr + sizeof(FREE_OBJECT); pBase < (uint8_t*)psCurr + psHeap->objSize; pBase++)
       if (*pBase != FREE_BYTE)
         break;
-    ASSERT_TEXT(pBase == (UBYTE *)psCurr + psHeap->objSize, "heapIntegrityCheck: unallocated object memory has been overwritten");
+    ASSERT_TEXT(pBase == (uint8_t *)psCurr + psHeap->objSize, "heapIntegrityCheck: unallocated object memory has been overwritten");
   }
 #else
 	psHeap = psHeap;

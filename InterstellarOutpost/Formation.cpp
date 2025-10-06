@@ -88,7 +88,7 @@ BOOL formationNew(FORMATION** ppsFormation, FORMATION_TYPE type, SDWORD x, SDWOR
   psNew->iSpeed = FORMATION_SPEED_INIT;
   memset(psNew->asMembers, 0, sizeof(psNew->asMembers));
   for (SDWORD i = 0; i < F_MAXMEMBERS; i++)
-    psNew->asMembers[i].next = static_cast<SBYTE>(i + 1);
+    psNew->asMembers[i].next = static_cast<int8_t>(i + 1);
   psNew->asMembers[F_MAXMEMBERS - 1].next = -1;
 
   // add the formation lines based on the formation type
@@ -223,7 +223,7 @@ void formationLeave(FORMATION* psFormation, BASE_OBJECT* psObj)
       asMembers[prev].next = asMembers[unit].next;
     asMembers[unit].next = psFormation->free;
     asMembers[unit].psObj = nullptr;
-    psFormation->free = static_cast<SBYTE>(unit);
+    psFormation->free = static_cast<int8_t>(unit);
 
     /* update formation speed */
     formationUpdateSpeed(psFormation, nullptr);
@@ -377,7 +377,7 @@ void formationFindFree(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, S
   // initialise the member
   unit = psFormation->free;
   psFormation->free = asMembers[unit].next;
-  asMembers[unit].line = static_cast<SBYTE>(chosenLine);
+  asMembers[unit].line = static_cast<int8_t>(chosenLine);
   asMembers[unit].dist = static_cast<SWORD>(chosenDist);
   asMembers[unit].psObj = psObj;
 
@@ -385,12 +385,12 @@ void formationFindFree(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, S
   if (chosenPrev == -1)
   {
     asMembers[unit].next = asLines[chosenLine].member;
-    asLines[chosenLine].member = static_cast<SBYTE>(unit);
+    asLines[chosenLine].member = static_cast<int8_t>(unit);
   }
   else
   {
     asMembers[unit].next = asMembers[chosenPrev].next;
-    asMembers[chosenPrev].next = static_cast<SBYTE>(unit);
+    asMembers[chosenPrev].next = static_cast<int8_t>(unit);
   }
 }
 
@@ -439,13 +439,13 @@ void formationReorder(FORMATION* psFormation)
       if (prev == -1)
       {
         // insert at the start of the list
-        asObjects[i].next = static_cast<SBYTE>(insert);
+        asObjects[i].next = static_cast<int8_t>(insert);
         insert = i;
       }
       else
       {
         asObjects[i].next = asObjects[prev].next;
-        asObjects[prev].next = static_cast<SBYTE>(i);
+        asObjects[prev].next = static_cast<int8_t>(i);
       }
     }
 
@@ -453,7 +453,7 @@ void formationReorder(FORMATION* psFormation)
   psFormation->free = 0;
   memset(psFormation->asMembers, 0, sizeof(psFormation->asMembers));
   for (i = 0; i < F_MAXMEMBERS; i++)
-    psFormation->asMembers[i].next = static_cast<SBYTE>(i + 1);
+    psFormation->asMembers[i].next = static_cast<int8_t>(i + 1);
   psFormation->asMembers[F_MAXMEMBERS - 1].next = -1;
   for (i = 0; i < psFormation->numLines; i++)
     psFormation->asLines[i].member = -1;

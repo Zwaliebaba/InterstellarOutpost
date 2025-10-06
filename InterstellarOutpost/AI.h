@@ -20,7 +20,7 @@
 //#define GROUP_WINS		2
 
 // alliances
-extern UBYTE alliances[MAX_PLAYERS][MAX_PLAYERS];
+extern uint8_t alliances[MAX_PLAYERS][MAX_PLAYERS];
 
 /* Check no alliance has formed*/
 extern BOOL aiCheckAlliances(UDWORD s1, UDWORD s2);

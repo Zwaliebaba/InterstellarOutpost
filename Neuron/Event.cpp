@@ -158,7 +158,7 @@ void eventShutDown(void)
 // get the trigger id string
 const char* eventGetTriggerID(SCRIPT_CODE* psCode, SDWORD trigger)
 {
-  static STRING aIDNum[255];
+  static char aIDNum[255];
   TRIGGER_TYPE type;
 
   if ((trigger >= 0) && (trigger < psCode->numTriggers))
@@ -210,7 +210,7 @@ const char* eventGetTriggerID(SCRIPT_CODE* psCode, SDWORD trigger)
 // get the event id string
 const char* eventGetEventID(SCRIPT_CODE* psCode, SDWORD event)
 {
-  static STRING aIDNum[255];
+  static char aIDNum[255];
 
   if ((psCode->psDebug == nullptr) || (event < 0) || (event > psCode->numEvents))
   {

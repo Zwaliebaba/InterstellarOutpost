@@ -32,7 +32,7 @@ extern void scroll(void);
 
 extern BOOL DrawnInLastFrame(SDWORD Frame);
 
-BOOL LoadLevelGraphics(UBYTE LevelNumber);
+BOOL LoadLevelGraphics(uint8_t LevelNumber);
 
 // Clear all selections.
 extern void clearSel(void);

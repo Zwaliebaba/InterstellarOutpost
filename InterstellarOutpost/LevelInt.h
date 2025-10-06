@@ -29,7 +29,7 @@ enum LTOKEN_TYPE
 };
 
 // return values from the lexer
-extern STRING* pLevToken;
+extern char* pLevToken;
 extern SDWORD levVal;
 
 // error report function for the level parser
@@ -39,7 +39,7 @@ extern void levError(const char* pError);
 extern int lev_lex(void);
 
 /* Set the current input buffer for the lexer */
-extern void levSetInputBuffer(UBYTE* pBuffer, UDWORD size);
+extern void levSetInputBuffer(uint8_t* pBuffer, UDWORD size);
 
 extern void levGetErrorData(int* pLine, char** ppText);
 

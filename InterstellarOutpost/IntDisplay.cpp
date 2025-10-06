@@ -365,13 +365,13 @@ void intUpdateQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
     /*Quantity = StructureGetFactory(Structure)->quantity;
     if (Quantity == NON_STOP_PRODUCTION)
     {
-      Label->aText[0] = (UBYTE)('*');
-      Label->aText[1] = (UBYTE)('\0');
+      Label->aText[0] = (uint8_t)('*');
+      Label->aText[1] = (uint8_t)('\0');
     }
     else
     {
-      Label->aText[0] = (UBYTE)('0'+Quantity / 10);
-      Label->aText[1] = (UBYTE)('0'+Quantity % 10);
+      Label->aText[0] = (uint8_t)('0'+Quantity / 10);
+      Label->aText[1] = (uint8_t)('0'+Quantity % 10);
     }*/
 
     DROID_TEMPLATE* psTemplate = (DROID_TEMPLATE*)StructureGetFactory(Structure)->psSubject;
@@ -385,8 +385,8 @@ void intUpdateQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
       Quantity = 0;
     if (Quantity)
     {
-      Label->aText[0] = static_cast<UBYTE>('0' + Quantity / 10);
-      Label->aText[1] = static_cast<UBYTE>('0' + Quantity % 10);
+      Label->aText[0] = static_cast<uint8_t>('0' + Quantity / 10);
+      Label->aText[1] = static_cast<uint8_t>('0' + Quantity % 10);
     }
     Label->style &= ~WIDG_HIDDEN;
   }
@@ -413,13 +413,13 @@ void intAddFactoryInc(WIDGET* psWidget, struct W_CONTEXT* psContext)
     ASSERT_TEXT((Structure->pStructureType->type == REF_FACTORY OR Structure->pStructureType->type == REF_CYBORG_FACTORY OR Structure->pStructureType->
              type == REF_VTOL_FACTORY), "intAddFactoryInc: structure is not a factory");
 
-    Label->aText[0] = static_cast<UBYTE>('0' + (((FACTORY*)Structure->pFunctionality)->psAssemblyPoint->factoryInc + 1));
-    Label->aText[1] = static_cast<UBYTE>('\0');
+    Label->aText[0] = static_cast<uint8_t>('0' + (((FACTORY*)Structure->pFunctionality)->psAssemblyPoint->factoryInc + 1));
+    Label->aText[1] = static_cast<uint8_t>('\0');
     Label->style &= ~WIDG_HIDDEN;
   }
   else
   {
-    Label->aText[0] = static_cast<UBYTE>(0);
+    Label->aText[0] = static_cast<uint8_t>(0);
     Label->style |= WIDG_HIDDEN;
   }
 }
@@ -449,13 +449,13 @@ void intAddProdQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
 
     if (quantity != 0)
     {
-      Label->aText[0] = static_cast<UBYTE>('0' + quantity);
-      Label->aText[1] = static_cast<UBYTE>('\0');
+      Label->aText[0] = static_cast<uint8_t>('0' + quantity);
+      Label->aText[1] = static_cast<uint8_t>('\0');
       Label->style &= ~WIDG_HIDDEN;
     }
     else
     {
-      Label->aText[0] = static_cast<UBYTE>(0);
+      Label->aText[0] = static_cast<uint8_t>(0);
       Label->style |= WIDG_HIDDEN;
     }
   }
@@ -477,29 +477,29 @@ void intAddLoopQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
     {
       if (psFactory->quantity == INFINITE_PRODUCTION)
       {
-        Label->aText[0] = static_cast<UBYTE>(7);
-        Label->aText[1] = static_cast<UBYTE>('\0');
+        Label->aText[0] = static_cast<uint8_t>(7);
+        Label->aText[1] = static_cast<uint8_t>('\0');
       }
       else
       {
-        Label->aText[0] = static_cast<UBYTE>('0' + psFactory->quantity / 10);
-        Label->aText[1] = static_cast<UBYTE>('0' + (psFactory->quantity + DEFAULT_LOOP) % 10);
-        Label->aText[2] = static_cast<UBYTE>('\0');
+        Label->aText[0] = static_cast<uint8_t>('0' + psFactory->quantity / 10);
+        Label->aText[1] = static_cast<uint8_t>('0' + (psFactory->quantity + DEFAULT_LOOP) % 10);
+        Label->aText[2] = static_cast<uint8_t>('\0');
       }
     }
     else
     {
       //set to default loop quantity
-      Label->aText[0] = static_cast<UBYTE>('0');
-      Label->aText[1] = static_cast<UBYTE>('0' + DEFAULT_LOOP);
-      Label->aText[2] = static_cast<UBYTE>('\0');
+      Label->aText[0] = static_cast<uint8_t>('0');
+      Label->aText[1] = static_cast<uint8_t>('0' + DEFAULT_LOOP);
+      Label->aText[2] = static_cast<uint8_t>('\0');
     }
     Label->style &= ~WIDG_HIDDEN;
   }
   else
   {
     //hide the label if no factory
-    Label->aText[0] = static_cast<UBYTE>(0);
+    Label->aText[0] = static_cast<uint8_t>(0);
     Label->style |= WIDG_HIDDEN;
   }
 }
@@ -527,7 +527,7 @@ void intUpdateCommandSize(WIDGET* psWidget, struct W_CONTEXT* psContext)
   }
   else
   {
-    Label->aText[0] = static_cast<UBYTE>(0);
+    Label->aText[0] = static_cast<uint8_t>(0);
     Label->style |= WIDG_HIDDEN;
   }
 }
@@ -560,7 +560,7 @@ void intUpdateCommandExp(WIDGET* psWidget, struct W_CONTEXT* psContext)
   }
   else
   {
-    Label->aText[0] = static_cast<UBYTE>(0);
+    Label->aText[0] = static_cast<uint8_t>(0);
     Label->style |= WIDG_HIDDEN;
   }
 }
@@ -596,7 +596,7 @@ void intUpdateCommandFact(WIDGET* psWidget, struct W_CONTEXT* psContext)
     for (SDWORD i = 0; i < MAX_FACTORY; i++)
       if (psDroid->secondaryOrder & (1 << (i + start)))
       {
-        Label->aText[cIndex] = static_cast<STRING>('0' + i + 1);
+        Label->aText[cIndex] = static_cast<char>('0' + i + 1);
         cIndex += 1;
       }
     Label->aText[cIndex] = '\0';
@@ -604,7 +604,7 @@ void intUpdateCommandFact(WIDGET* psWidget, struct W_CONTEXT* psContext)
   }
   else
   {
-    Label->aText[0] = static_cast<UBYTE>(0);
+    Label->aText[0] = static_cast<uint8_t>(0);
     Label->style |= WIDG_HIDDEN;
   }
 }
@@ -771,8 +771,8 @@ void intDisplayPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 #ifdef PSX
 #if DRAW_POWER_BAR_TEXT
 	{
-		UBYTE Num[8];
-		UBYTE *Ptr = Num;
+		uint8_t Num[8];
+		uint8_t *Ptr = Num;
 
 		iY += 9;
 
@@ -1922,10 +1922,10 @@ void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
 {
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
-  UBYTE DownTime = static_cast<UBYTE>(UNPACKDWORD_QUAD_C((UDWORD)psWidget->pUserData));
-  UBYTE Index = static_cast<UBYTE>(UNPACKDWORD_QUAD_D((UDWORD)psWidget->pUserData));
-  UBYTE flashing = static_cast<UBYTE>(UNPACKDWORD_QUAD_A((UDWORD)psWidget->pUserData));
-  UBYTE flashTime = static_cast<UBYTE>(UNPACKDWORD_QUAD_B((UDWORD)psWidget->pUserData));
+  uint8_t DownTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_C((UDWORD)psWidget->pUserData));
+  uint8_t Index = static_cast<uint8_t>(UNPACKDWORD_QUAD_D((UDWORD)psWidget->pUserData));
+  uint8_t flashing = static_cast<uint8_t>(UNPACKDWORD_QUAD_A((UDWORD)psWidget->pUserData));
+  uint8_t flashTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_B((UDWORD)psWidget->pUserData));
   UWORD ImageID;
   UNUSEDPARAMETER(pColours);
 
@@ -1949,7 +1949,7 @@ void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
       ImageID = static_cast<UWORD>(Index + 1);					// It's down.
     DownTime++;
     //stop the reticule from flashing if it was
-    flashing = static_cast<UBYTE>(FALSE);
+    flashing = static_cast<uint8_t>(FALSE);
   }
   else
   {
@@ -2100,7 +2100,7 @@ void intDisplayButtonPressed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
   else
     ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)));
 
-  UBYTE Hilight = static_cast<UBYTE>(buttonIsHilite(psButton));
+  uint8_t Hilight = static_cast<uint8_t>(buttonIsHilite(psButton));
   //	if (psButton->state & WBUTS_HILITE) 
   //	{
   //		Hilight = 1;
@@ -2133,7 +2133,7 @@ void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   auto psButton = (W_BUTTON*)psWidget;
   UDWORD x = xOffset + psButton->x;
   UDWORD y = yOffset + psButton->y;
-  UBYTE down = 0;
+  uint8_t down = 0;
   UWORD imageID;
 
   UNUSEDPARAMETER(pColours);
@@ -2146,7 +2146,7 @@ void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
     if (psButton->state & (WBUTS_DOWN | WBUTS_LOCKED | WBUTS_CLICKLOCK))
       down = TRUE;
 
-    UBYTE hilight = static_cast<UBYTE>(buttonIsHilite(psButton));
+    uint8_t hilight = static_cast<uint8_t>(buttonIsHilite(psButton));
     //		if (psButton->state & WBUTS_HILITE) 
     //		{
     //			hilight = TRUE;
@@ -2272,7 +2272,7 @@ void intDisplayEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 #ifdef PSX
 
 
-UDWORD intDisplaySmallChar(UDWORD x,UDWORD y,UBYTE Char)
+UDWORD intDisplaySmallChar(UDWORD x,UDWORD y,uint8_t Char)
 {
 	if(Char == '/') {
 		iV_DrawTransImage(IntImages,(UWORD)(IMAGE_SMALLSLASH),x,y);
@@ -2303,7 +2303,7 @@ void intDisplayTime(WIDGET *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pC
 	W_LABEL *Label = (W_LABEL*)psWidget;
 	UDWORD x = Label->x + xOffset;
 	UDWORD y;
-	UBYTE *Ptr;
+	uint8_t *Ptr;
 	UNUSEDPARAMETER(pColours);
 
   	y = yOffset + Label->y + iV_GetImageHeight(IntImages,(UWORD)(IMAGE_SMALLCOLON))+4;
@@ -2323,7 +2323,7 @@ void intDisplayNum(WIDGET *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pCo
 	W_LABEL *Label = (W_LABEL*)psWidget;
 	UDWORD x = Label->x + xOffset;
 	UDWORD y;
-	UBYTE *Ptr;
+	uint8_t *Ptr;
 	UNUSEDPARAMETER(pColours);
 
   	y = yOffset + Label->y + iV_GetImageHeight(IntImages,(UWORD)(IMAGE_SMALL0));
@@ -2377,8 +2377,8 @@ void intDisplayNumber(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
     iV_DrawTransImage(IntImages, IMAGE_SLIDER_INFINITY, x + 4, y);
   else
   {
-    Label->aText[0] = static_cast<UBYTE>('0' + Quantity / 10);
-    Label->aText[1] = static_cast<UBYTE>('0' + Quantity % 10);
+    Label->aText[0] = static_cast<uint8_t>('0' + Quantity / 10);
+    Label->aText[1] = static_cast<uint8_t>('0' + Quantity % 10);
     Label->aText[2] = 0;
 
     while (Label->aText[i])
@@ -3427,7 +3427,7 @@ void intDisplayDesignPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
                x0 + psWidget->width - iV_GetImageWidth(IntImages, IMAGE_DES_POWERBAR_RIGHT), y0);
 
   //increment for the position of the bars within the background image
-  UBYTE arbitaryOffset = 3;
+  uint8_t arbitaryOffset = 3;
   x0 += arbitaryOffset;
   y0 += arbitaryOffset;
 

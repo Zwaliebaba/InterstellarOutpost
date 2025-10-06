@@ -287,7 +287,7 @@ void keyInitMappings(BOOL bForceDefaults)
 // ----------------------------------------------------------------------------------
 /* Adds a new mapping to the list */
 //BOOL	keyAddMapping(KEY_CODE metaCode, KEY_CODE subCode, KEY_ACTION action,void *function, STRING *name)
-KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subCode, KEY_ACTION action, void (*pKeyMapFunc)(void), const STRING* name)
+KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subCode, KEY_ACTION action, void (*pKeyMapFunc)(void), const char* name)
 {
   KEY_MAPPING* newMapping;
   BLOCK_HEAP* psHeap;
@@ -312,7 +312,7 @@ KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subCod
 
 #ifdef _WIN32
 
-  newMapping->pName = static_cast<STRING*>(MALLOC(strlen(name) + 1));
+  newMapping->pName = static_cast<char*>(MALLOC(strlen(name) + 1));
   ASSERT_TEXT((int)newMapping->pName, "Couldn't allocate the memory for the string in a mapping");
 
 #else
@@ -322,7 +322,7 @@ KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subCod
     newMapping->pName = NULL;
   } else
   {
-    newMapping->pName = (STRING*)MALLOC(strlen(name) + 1);
+    newMapping->pName = (char*)MALLOC(strlen(name) + 1);
   }
 
 #endif
@@ -605,17 +605,17 @@ void keyShowMappings(void)
 /* Sends a particular key mapping to the console */
 void keyShowMapping(KEY_MAPPING* psMapping)
 {
-  STRING asciiSub[20], asciiMeta[20];
+  char asciiSub[20], asciiMeta[20];
   BOOL onlySub;
 
   onlySub = TRUE;
   if (psMapping->metaKeyCode != KEY_IGNORE)
   {
-    keyScanToString(psMapping->metaKeyCode, (STRING*)&asciiMeta, 20);
+    keyScanToString(psMapping->metaKeyCode, (char*)&asciiMeta, 20);
     onlySub = FALSE;
   }
 
-  keyScanToString(psMapping->subKeyCode, (STRING*)&asciiSub, 20);
+  keyScanToString(psMapping->subKeyCode, (char*)&asciiSub, 20);
   if (onlySub) { CONPRINTF(ConsoleString, (ConsoleString, "%s - %s", asciiSub, psMapping->pName)); }
   else { CONPRINTF(ConsoleString, (ConsoleString, "%s and %s - %s", asciiMeta, asciiSub, psMapping->pName)); }
 }
@@ -746,39 +746,8 @@ BOOL keyReAssignMapping(KEY_CODE origMetaCode, KEY_CODE origSubCode, KEY_CODE ne
   return (bFound);
 }
 
-/*
-BOOL	keyReAssignMappingName(const STRING *pName, KEY_CODE newMetaCode, KEY_CODE newSubCode)
-                 )
-{
-KEY_MAPPING	*psMapping;
-KEY_CODE	origMetaCode,origSubCode;
-BOOL	bReplaced;
-
-    for(psMapping = keyMappings,bReplaced = FALSE; psMapping AND !bReplaced;
-    psMapping = psMapping->psNext)
-  {
-    if(strcmp(psMapping->pName,pName) == FALSE)	//negative
-    {
-      if(psMapping->status==KEYMAP_ASSIGNABLE)
-      {
-        (void)keyAddMapping(psMapping->status,newMetaCode,
-          newSubCode, psMapping->action,psMapping->function,psMapping->pName);
-        bReplaced = TRUE;
-        origMetaCode = psMapping->metaKeyCode;
-        origSubCode = psMapping->subKeyCode;
-      }
-    }
-  }
-
-  if(bReplaced)
-  {
-    keyRemoveMapping(origMetaCode, origSubCode);
-  }
-  return(bReplaced);
-}
-*/
 // ----------------------------------------------------------------------------------
-KEY_MAPPING* getKeyMapFromName(const STRING* pName)
+KEY_MAPPING* getKeyMapFromName(const char* pName)
 {
   KEY_MAPPING* psMapping;
   for (psMapping = keyMappings; psMapping; psMapping = psMapping->psNext)
@@ -788,7 +757,7 @@ KEY_MAPPING* getKeyMapFromName(const STRING* pName)
 }
 
 // ----------------------------------------------------------------------------------
-BOOL keyReAssignMappingName(const STRING* pName, KEY_CODE newMetaCode, KEY_CODE newSubCode)
+BOOL keyReAssignMappingName(const char* pName, KEY_CODE newMetaCode, KEY_CODE newSubCode)
 {
   KEY_MAPPING* psMapping;
 

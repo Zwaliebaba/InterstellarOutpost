@@ -4,34 +4,22 @@
 #define			ENCRYPTSTRENGTH 16		// 32=ample, 16=sufficient, 8=maybe ok, good dispersion after 6.
 #define			NIBBLELENGTH	8		// bytes done per encrypt step.
 
-// Prototypes
-UDWORD NEThashFile(STRING* pFileName);
-UDWORD NEThashBuffer(UBYTE* pData, UDWORD size);
-
-BOOL NETsetKey(UDWORD c1, UDWORD c2, UDWORD c3, UDWORD c4);
-NETMSG* NETmanglePacket(NETMSG* msg);
-void NETunmanglePacket(NETMSG* msg);
-
-BOOL NETmangleData(long* input, long* result, UDWORD dataSize);
-BOOL NETunmangleData(long* input, long* result, UDWORD dataSize);
-
 // make a hash value from an exe name.
-UDWORD NEThashFile(STRING* pFileName)
+UDWORD NEThashFile(char* pFileName)
 {
-  UDWORD hashval, c,* val;
-  FILE* pFileHandle;
-  STRING fileName[255];
+  UDWORD c;
+  char fileName[255];
 
-  UBYTE inBuff[2048];		// must be multiple of 4 bytes.
+  uint8_t inBuff[2048];		// must be multiple of 4 bytes.
 
   strcpy(fileName, pFileName);
 
-  hashval = 0;
+  UDWORD hashval = 0;
 
   DBPRINTF(("NEThashFile: Hashing File\n"));
 
   // open the file.
-  pFileHandle = fopen(fileName, "rb");									// check file exists
+  FILE* pFileHandle = fopen(fileName, "rb");									// check file exists
   if (pFileHandle == nullptr)
   {
     DBPRINTF(("NEThashFile: Failed\n"));
@@ -42,7 +30,7 @@ UDWORD NEThashFile(STRING* pFileName)
   while (fread(&inBuff, sizeof(inBuff), 1, pFileHandle) == 1)				// get number of droids in force	
     for (c = 0; c < 2048; c += 4)
     {
-      val = (UDWORD*)&inBuff[c];
+      UDWORD* val = (UDWORD*)&inBuff[c];
       hashval = hashval ^ *val;
     }
 
@@ -63,17 +51,14 @@ UDWORD NEThashFile(STRING* pFileName)
 
 // return a hash from a data buffer.
 
-UDWORD NEThashBuffer(UBYTE* pData, UDWORD size)
+UDWORD NEThashBuffer(const uint8_t* pData, UDWORD size)
 {
-  UDWORD hashval,* val;
-  UDWORD pt;
-
-  hashval = 0;
-  pt = 0;
+  UDWORD hashval = 0;
+  UDWORD pt = 0;
 
   while (pt < size)
   {
-    val = (UDWORD*)(pData + pt);
+    UDWORD* val = (UDWORD*)(pData + pt);
     hashval = hashval ^ *val;
     pt += 4;
   }
@@ -82,7 +67,7 @@ UDWORD NEThashBuffer(UBYTE* pData, UDWORD size)
 }
 
 // return a ubyte hash from a UDWORD value.
-UBYTE NEThashVal(UDWORD value) { return (value ^ 13416564) % 246; }
+uint8_t NEThashVal(UDWORD value) { return (value ^ 13416564) % 246; }
 
 // set the key for the encrypter.
 BOOL NETsetKey(UDWORD c1, UDWORD c2, UDWORD c3, UDWORD c4)
@@ -116,9 +101,9 @@ static BOOL mangle(long* v, long* w)
 // decrypt a byte sequence of nibblelength 
 static BOOL unmangle(long* v, long* w)
 {
-  unsigned long y = v[0], z = v[1], sum, delta = 0x9E3779B9, n = ENCRYPTSTRENGTH;
+  unsigned long y = v[0], z = v[1], delta = 0x9E3779B9, n = ENCRYPTSTRENGTH;
 
-  sum = delta * n;/* (generally sum =delta*n )*/
+  unsigned long sum = delta * n;/* (generally sum =delta*n )*/
   while (n-- > 0)
   {
     z -= (y << 4) + NetPlay.cryptKey[2] ^ y + sum ^ (y >> 5) + NetPlay.cryptKey[3];
@@ -204,9 +189,7 @@ void NETunmanglePacket(NETMSG* msg)
 // encrypt any datastream.
 BOOL NETmangleData(long* input, long* result, UDWORD dataSize)
 {
-  long offset;
-
-  offset = 0;
+  long offset = 0;
 
   if (dataSize % 8 != 0)		//if message not multiple of 8 bytes,
   {
@@ -226,10 +209,8 @@ BOOL NETmangleData(long* input, long* result, UDWORD dataSize)
 // decrypt any datastream.
 BOOL NETunmangleData(long* input, long* result, UDWORD dataSize)
 {
-  long offset;
-
   memset(result, 0, dataSize);
-  offset = 0;
+  long offset = 0;
 
   if (dataSize % 8 != 0)		//if message not multiple of 8 bytes,
   {

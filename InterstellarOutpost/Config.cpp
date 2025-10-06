@@ -20,10 +20,10 @@
 #define DEFAULTSCROLL	800
 #define DEFAULTMAPNAME	"Rush"
 
-BOOL getWarzoneKeyNumeric(const STRING* pName, DWORD* val);
-BOOL getWarzoneKeyString(const STRING* pName, STRING* pString);
-BOOL setWarzoneKeyNumeric(const STRING* pName, DWORD val);
-BOOL setWarzoneKeyString(const STRING* pName, STRING* pString);
+BOOL getWarzoneKeyNumeric(const char* pName, DWORD* val);
+BOOL getWarzoneKeyString(const char* pName, char* pString);
+BOOL setWarzoneKeyNumeric(const char* pName, DWORD val);
+BOOL setWarzoneKeyString(const char* pName, char* pString);
 BOOL loadRenderMode(void);
 BOOL loadConfig(BOOL bResourceAvailable);
 BOOL saveConfig(void);
@@ -38,7 +38,7 @@ BOOL bAllowSubtitles = FALSE;
 BOOL loadConfig(BOOL bResourceAvailable)
 {
   DWORD val;
-  STRING sBuf[255];
+  char sBuf[255];
 
   //  options screens.
   // //////////////////////////
@@ -247,7 +247,7 @@ BOOL loadConfig(BOOL bResourceAvailable)
 
   //type
   if (getWarzoneKeyNumeric("type", &val))
-    game.type = static_cast<UBYTE>(val);
+    game.type = static_cast<uint8_t>(val);
   else
   {
     game.type = CAMPAIGN;
@@ -256,7 +256,7 @@ BOOL loadConfig(BOOL bResourceAvailable)
 
   //base
   if (getWarzoneKeyNumeric("base", &val))
-    game.base = static_cast<UBYTE>(val);
+    game.base = static_cast<uint8_t>(val);
   else
   {
     game.base = CAMP_BASE;
@@ -265,7 +265,7 @@ BOOL loadConfig(BOOL bResourceAvailable)
 
   //limit
   if (getWarzoneKeyNumeric("limit", &val))
-    game.limit = static_cast<UBYTE>(val);
+    game.limit = static_cast<uint8_t>(val);
   else
   {
     game.limit = NOLIMIT;
@@ -274,7 +274,7 @@ BOOL loadConfig(BOOL bResourceAvailable)
 
   //maxplay
   if (getWarzoneKeyNumeric("maxPlay", &val))
-    game.maxPlayers = static_cast<UBYTE>(val);
+    game.maxPlayers = static_cast<uint8_t>(val);
   else
   {
     game.maxPlayers = 4;
@@ -292,7 +292,7 @@ BOOL loadConfig(BOOL bResourceAvailable)
 
   //alliance
   if (getWarzoneKeyNumeric("alliance", &val))
-    game.alliance = static_cast<UBYTE>(val);
+    game.alliance = static_cast<uint8_t>(val);
   else
   {
     game.alliance = NO_ALLIANCES;
@@ -486,7 +486,7 @@ BOOL saveConfig()
     return true;
 }
 
-BOOL getWarzoneKeyNumeric(const STRING* pName, DWORD* val)
+BOOL getWarzoneKeyNumeric(const char* pName, DWORD* val)
 {
   UCHAR result[16];      // buffer
   DWORD resultsize = 16; // buffersize
@@ -503,7 +503,7 @@ BOOL getWarzoneKeyNumeric(const STRING* pName, DWORD* val)
   return FALSE;
 }
 
-BOOL getWarzoneKeyString(const STRING* pName, STRING* pString)
+BOOL getWarzoneKeyString(const char* pName, char* pString)
 {
   UCHAR result[255];      // buffer
   DWORD resultsize = 255; // buffersize
@@ -521,14 +521,14 @@ BOOL getWarzoneKeyString(const STRING* pName, STRING* pString)
   return FALSE;
 }
 
-BOOL setWarzoneKeyNumeric(const STRING* pName, DWORD val)
+BOOL setWarzoneKeyNumeric(const char* pName, DWORD val)
 {
-  RegSetValueExA(ghWarzoneKey, pName, 0,REG_DWORD, (UBYTE*)&val, sizeof(val));
+  RegSetValueExA(ghWarzoneKey, pName, 0,REG_DWORD, (uint8_t*)&val, sizeof(val));
   return TRUE;
 }
 
-BOOL setWarzoneKeyString(const STRING* pName, STRING* pString)
+BOOL setWarzoneKeyString(const char* pName, char* pString)
 {
-  RegSetValueExA(ghWarzoneKey, pName, 0, REG_SZ, (UBYTE*)pString, strlen(pString));
+  RegSetValueExA(ghWarzoneKey, pName, 0, REG_SZ, (uint8_t*)pString, strlen(pString));
   return TRUE;
 }

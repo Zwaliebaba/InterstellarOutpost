@@ -216,7 +216,7 @@ void runLimitScreen(void)
   {
     UDWORD statid = (UDWORD)widgGetFromID(psWScreen, id - 1)->pUserData;
     if (statid)
-      asStructLimits[0][statid].limit = static_cast<UBYTE>(((W_SLIDER*)(widgGetFromID(psWScreen, id)))->pos);
+      asStructLimits[0][statid].limit = static_cast<uint8_t>(((W_SLIDER*)(widgGetFromID(psWScreen, id)))->pos);
   }
   else
   // icons that are always about.
@@ -267,21 +267,21 @@ void createLimitSet(void)
       numchanges++;
 
   //close your eyes now
-  void* pChanges = MALLOC(numchanges*(sizeof(UDWORD)+sizeof(UBYTE)));	// allocate some mem for this.
-  auto pEntry = static_cast<UBYTE*>(pChanges);
+  void* pChanges = MALLOC(numchanges*(sizeof(UDWORD)+sizeof(uint8_t)));	// allocate some mem for this.
+  auto pEntry = static_cast<uint8_t*>(pChanges);
 
   for (i = 0; i < numStructureStats; i++)								// prepare chunk.
     if (asStructLimits[0][i].limit != LOTS_OF)
     {
       memcpy(pEntry, &i, sizeof(UDWORD));
       pEntry += sizeof(UDWORD);
-      memcpy(pEntry, &asStructLimits[0][i].limit, sizeof(UBYTE));
-      pEntry += sizeof(UBYTE);
+      memcpy(pEntry, &asStructLimits[0][i].limit, sizeof(uint8_t));
+      pEntry += sizeof(uint8_t);
     }
   // you can open them again.
 
   ingame.numStructureLimits = numchanges;
-  ingame.pStructureLimits = static_cast<UBYTE*>(pChanges);
+  ingame.pStructureLimits = static_cast<uint8_t*>(pChanges);
 
   sendOptions(0, 0);
 }
@@ -289,7 +289,7 @@ void createLimitSet(void)
 // ////////////////////////////////////////////////////////////////////////////
 void applyLimitSet(void)
 {
-  UBYTE val;
+  uint8_t val;
   UDWORD id;
 
   if (ingame.numStructureLimits == 0)
@@ -297,13 +297,13 @@ void applyLimitSet(void)
 
   // get the limits
   // decode and apply
-  UBYTE* pEntry = ingame.pStructureLimits;
+  uint8_t* pEntry = ingame.pStructureLimits;
   for (UDWORD i = 0; i < ingame.numStructureLimits; i++)								// prepare chunk.
   {
     memcpy(&id, pEntry, sizeof(UDWORD));
     pEntry += sizeof(UDWORD);
-    memcpy(&val, pEntry, sizeof(UBYTE));
-    pEntry += sizeof(UBYTE);
+    memcpy(&val, pEntry, sizeof(uint8_t));
+    pEntry += sizeof(uint8_t);
 
     if (id < numStructureStats)
     {

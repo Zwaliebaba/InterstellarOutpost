@@ -175,7 +175,7 @@ void useTheForce(BOOL bAddTempl)//Luke
 
 BOOL saveForce(char* name, FORCE* pfForce)
 {
-  STRING fileName[255] = "";
+  char fileName[255] = "";
   UDWORD count = 0;
 
   strcpy(fileName, name);
@@ -250,7 +250,7 @@ BOOL saveForce(char* name, FORCE* pfForce)
 // load a force from a file.
 BOOL loadForce(char* name)
 {
-  STRING fileName[255] = "";
+  char fileName[255] = "";
   UDWORD tcount, fcount = 0, ref;
   DROID_TEMPLATE* psTempl;
 
@@ -387,9 +387,9 @@ BOOL setMultiStats(DWORD dp, PLAYERSTATS plStats, BOOL bLocal)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Load Player Stats
-BOOL loadMultiStats(STRING* sPlayerName, PLAYERSTATS* playerStats)
+BOOL loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats)
 {
-  UBYTE* pFileData;
+  uint8_t* pFileData;
   PLAYERSTATS blankstats = {0};
   SAVEDPLAYERSTATS st;
   UDWORD tmp[4];
@@ -427,7 +427,7 @@ BOOL loadMultiStats(STRING* sPlayerName, PLAYERSTATS* playerStats)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Save Player Stats
-SAVEDPLAYERSTATS defaultMultiStats(STRING* sFileName, STRING* sPlayerName, PLAYERSTATS* playerStats)
+SAVEDPLAYERSTATS defaultMultiStats(char* sFileName, char* sPlayerName, PLAYERSTATS* playerStats)
 {
   SAVEDPLAYERSTATS codedst, st;
   UDWORD tmp[4];
@@ -448,7 +448,7 @@ SAVEDPLAYERSTATS defaultMultiStats(STRING* sFileName, STRING* sPlayerName, PLAYE
   //strcpy(fileName, "multiplay\\Players\\");
   //strcat(fileName, sFileName);
   //strcat(fileName, ".sta");
-  //saveFile(fileName, (UBYTE*)&codedst, sizeof(SAVEDPLAYERSTATS));
+  //saveFile(fileName, (uint8_t*)&codedst, sizeof(SAVEDPLAYERSTATS));
 
   return codedst;
 }

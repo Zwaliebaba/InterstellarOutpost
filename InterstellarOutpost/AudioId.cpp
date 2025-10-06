@@ -823,7 +823,7 @@ static AUDIO_ID asAudioID[] = {
   "LasStrk.wav",
 };
 
-BOOL audioID_GetIDFromStr(STRING* pWavStr, SDWORD* piID)
+BOOL audioID_GetIDFromStr(char* pWavStr, SDWORD* piID)
 {
   for (SDWORD i = 0; i < ID_MAX_SOUND; i++)
   {

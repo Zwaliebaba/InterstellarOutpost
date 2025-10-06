@@ -323,9 +323,9 @@ BOOL scrGroupObjGet(UDWORD index)
 }
 
 // get the name from a stat pointer
-STRING* scrGetStatName(INTERP_TYPE type, UDWORD data)
+char* scrGetStatName(INTERP_TYPE type, UDWORD data)
 {
-  STRING* pName = nullptr;
+  char* pName = nullptr;
 
   switch ((SCR_USER_TYPES)type)
   {
@@ -382,10 +382,10 @@ STRING* scrGetStatName(INTERP_TYPE type, UDWORD data)
 }
 
 // default value save routine
-BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, UBYTE* pBuffer, UDWORD* pSize)
+BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, uint8_t* pBuffer, UDWORD* pSize)
 {
   VIEWDATA* psIntMessage;
-  STRING* pName;
+  char* pName;
   RESEARCH* psResearch;
   SDWORD members;
   BASE_OBJECT* psObj;
@@ -465,7 +465,7 @@ BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, UBYTE* pBuffer, UDWORD* pSize)
         if (data == 0)
           *(UDWORD*)pBuffer = UDWORD_MAX;
         else
-          *(UDWORD*)pBuffer = strresGetIDfromString(psStringRes, (STRING*)data);
+          *(UDWORD*)pBuffer = strresGetIDfromString(psStringRes, (char*)data);
       }
       *pSize = sizeof(UDWORD);
       break;
@@ -473,8 +473,8 @@ BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, UBYTE* pBuffer, UDWORD* pSize)
       if (data != 0)
       {
         if (pBuffer)
-          strcpy((char*)pBuffer, (STRING*)data);
-        *pSize = strlen((STRING*)data) + 1;
+          strcpy((char*)pBuffer, (char*)data);
+        *pSize = strlen((char*)data) + 1;
       }
       else
       {
@@ -505,7 +505,7 @@ BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, UBYTE* pBuffer, UDWORD* pSize)
         members = 0;
       if (pBuffer != nullptr)
       {
-        UBYTE* pPos = pBuffer;
+        uint8_t* pPos = pBuffer;
         DROID_GROUP* psGroup = (DROID_GROUP*)data;
 
         // store the run data
@@ -547,9 +547,9 @@ BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, UBYTE* pBuffer, UDWORD* pSize)
 }
 
 // default value load routine
-BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size, UDWORD* pData)
+BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD size, UDWORD* pData)
 {
-  UBYTE* pPos;
+  uint8_t* pPos;
   DROID* psCDroid;
   SDWORD index, members;
   UDWORD id;
@@ -563,7 +563,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
         *pData = 0;
       else
       {
-        *pData = (UDWORD)getViewData((const STRING*)pBuffer);
+        *pData = (UDWORD)getViewData((const char*)pBuffer);
         if (*pData == 0)
           return FALSE;
       }
@@ -694,7 +694,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
       {
         if (!levFindDataSet((char*)pBuffer, &psLevel))
           DBERROR(("scrValDefLoad: couldn't find level dataset %s", (char*)pBuffer));
-        *(STRING**)pData = psLevel->pName;
+        *(char**)pData = psLevel->pName;
       }
       break;
     case ST_RESEARCH:
@@ -734,9 +734,9 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
         pPos += sizeof(SDWORD);
         psGroup->sRunData.sPos.y = *(SDWORD*)pPos;
         pPos += sizeof(SDWORD);
-        psGroup->sRunData.forceLevel = static_cast<UBYTE>(*(SDWORD*)pPos);
+        psGroup->sRunData.forceLevel = static_cast<uint8_t>(*(SDWORD*)pPos);
         pPos += sizeof(SDWORD);
-        psGroup->sRunData.leadership = static_cast<UBYTE>(*(SDWORD*)pPos);
+        psGroup->sRunData.leadership = static_cast<uint8_t>(*(SDWORD*)pPos);
         pPos += sizeof(SDWORD);
       }
       else
@@ -750,11 +750,11 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
         pPos += sizeof(SDWORD);
         psGroup->sRunData.sPos.y = *(SDWORD*)pPos;
         pPos += sizeof(SDWORD);
-        psGroup->sRunData.forceLevel = static_cast<UBYTE>(*(SDWORD*)pPos);
+        psGroup->sRunData.forceLevel = static_cast<uint8_t>(*(SDWORD*)pPos);
         pPos += sizeof(SDWORD);
-        psGroup->sRunData.leadership = static_cast<UBYTE>(*(SDWORD*)pPos);
+        psGroup->sRunData.leadership = static_cast<uint8_t>(*(SDWORD*)pPos);
         pPos += sizeof(SDWORD);
-        psGroup->sRunData.healthLevel = static_cast<UBYTE>(*(SDWORD*)pPos);
+        psGroup->sRunData.healthLevel = static_cast<uint8_t>(*(SDWORD*)pPos);
         pPos += sizeof(SDWORD);
       }
 

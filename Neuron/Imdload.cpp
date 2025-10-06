@@ -22,7 +22,7 @@ static char imagePath[MAX_FILE_PATH] = {""};
 
 // local prototypes
 
-static iIMDShape* _imd_load_level(UBYTE** FileData, UBYTE* FileDataEnd, int nlevels, int texpage);
+static iIMDShape* _imd_load_level(uint8_t** FileData, uint8_t* FileDataEnd, int nlevels, int texpage);
 static char* _imd_get_path(char* filename, char* path);
 BOOL CheckColourKey(iIMDShape* psShape);
 
@@ -74,9 +74,9 @@ static char texfile[64];	//Last loaded texture page filename
 char* GetLastLoadedTexturePage(void) { return texfile; }
 
 // ppFileData is incremented to the end of the file on exit!
-iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath, UBYTE* PCXpath, iBool palkeep)
+iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const char* IMDpath, const char* PCXpath, iBool palkeep)
 {
-  auto pFileData = (char*)*ppFileData;
+  auto pFileData = *ppFileData;
   int cnt;
   char buffer[MAX_FILE_PATH], texType[MAX_FILE_PATH], ch; //, *str;
   int i, nlevels, ptype, pwidth, pheight, texpage;
@@ -224,7 +224,7 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
   }
 #endif
 
-  s = _imd_load_level((UBYTE**)&pFileData, FileDataEnd, nlevels, texpage);
+  s = _imd_load_level((uint8_t**)&pFileData, (uint8_t*)FileDataEnd, nlevels, texpage);
 
 #ifdef POST_LEVEL_TEXTURELOAD
   // load texture page if specified
@@ -253,7 +253,7 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
   }
 #endif
 
-  *ppFileData = (UBYTE*)pFileData;
+  *ppFileData = pFileData;
   return (s);
 }
 
@@ -272,7 +272,7 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
 //*
 //******
 
-static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
+static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
 {
   auto pFileData = (char*)*ppFileData;
   int cnt;
@@ -436,7 +436,7 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
   else
     return FALSE;
 
-  *ppFileData = (UBYTE*)pFileData;
+  *ppFileData = (uint8_t*)pFileData;
   return TRUE;
 }
 
@@ -447,7 +447,7 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
 
 #define GETBSPTRIANGLE(polyid) (&(s->polys[(polyid)]))
 
-static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s, UWORD BSPNodeCount)
+static iBool _imd_load_bsp(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s, UWORD BSPNodeCount)
 {
   auto pFileData = (char*)*ppFileData;
   int cnt;
@@ -583,12 +583,12 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
 
   iV_DEBUG0("BSP Loaded AOK\n");
 
-  *ppFileData = (UBYTE*)pFileData;
+  *ppFileData = (uint8_t*)pFileData;
   return TRUE;
 }
 #endif
 
-BOOL ReadPoints(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
+BOOL ReadPoints(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
 {
   auto pFileData = (char*)*ppFileData;
   int cnt;
@@ -646,7 +646,7 @@ BOOL ReadPoints(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
 
   s->npoints = lastPoint;
 
-  *ppFileData = (UBYTE*)pFileData;
+  *ppFileData = (uint8_t*)pFileData;
   return (TRUE);
 }
 
@@ -666,7 +666,7 @@ BOOL ReadPoints(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
 
 // I'll put in an alternative version for the PSX - this whole routine probably won't be needed anyway
 #ifndef PIEPSX
-static iBool _imd_load_points(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
+static iBool _imd_load_points(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
 
 {
   int i;
@@ -892,7 +892,7 @@ static iBool _imd_load_points(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape*
 // Yo! Heres the PlayStation version - this should work on either, but is untested on the PC, and as it uses floating point code...
 //  ... I have included it just as a PSX version
 
-static iBool _imd_load_points(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
+static iBool _imd_load_points(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
 {
   iVector* p;
   int i;
@@ -1034,7 +1034,7 @@ s->ocen.x= MAKEINT(cen.x); s->ocen.y= MAKEINT(cen.y); s->ocen.z= MAKEINT(cen.z);
 return TRUE;}
 #endif
 
-static iBool _imd_load_connectors(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
+static iBool _imd_load_connectors(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
 {
   auto pFileData = (char*)*ppFileData;
   int cnt;
@@ -1063,7 +1063,7 @@ static iBool _imd_load_connectors(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDSh
     p->z = newZ;
   }
 
-  *ppFileData = (UBYTE*)pFileData;
+  *ppFileData = (uint8_t*)pFileData;
   return TRUE;
 }
 
@@ -1081,7 +1081,7 @@ static iBool _imd_load_connectors(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDSh
 //*
 //******
 
-static iIMDShape* _imd_load_level(UBYTE** ppFileData, UBYTE* FileDataEnd, int nlevels, int texpage)
+static iIMDShape* _imd_load_level(uint8_t** ppFileData, uint8_t* FileDataEnd, int nlevels, int texpage)
 {
   auto pFileData = (char*)*ppFileData;
   int cnt;
@@ -1126,7 +1126,7 @@ static iIMDShape* _imd_load_level(UBYTE** ppFileData, UBYTE* FileDataEnd, int nl
 
     s->npoints = n;
 
-    _imd_load_points((UBYTE**)&pFileData, FileDataEnd, s);
+    _imd_load_points((uint8_t**)&pFileData, FileDataEnd, s);
 
     if (sscanf(pFileData, "%s %d%n", buffer, &npolys, &cnt) != 2)
       Fatal("(_load_level) file corrupt");
@@ -1140,7 +1140,7 @@ static iIMDShape* _imd_load_level(UBYTE** ppFileData, UBYTE* FileDataEnd, int nl
       return nullptr;
     }
 
-    _imd_load_polys((UBYTE**)&pFileData, FileDataEnd, s);
+    _imd_load_polys((uint8_t**)&pFileData, FileDataEnd, s);
 
     s->BSPNode = nullptr;	// Zero the bsp node pointer to zero as a default
     s->nconnectors = 0;	// Default number of connectors must be 0 ( this was'nt being done PBD. )
@@ -1161,21 +1161,21 @@ static iIMDShape* _imd_load_level(UBYTE** ppFileData, UBYTE* FileDataEnd, int nl
       if (strcmp(buffer, "LEVEL") == 0)
       {
         iV_DEBUG2("imd[_load_level] = npoints %d, npolys %d\n", s->npoints, s->npolys);
-        s->next = _imd_load_level((UBYTE**)&pFileData, FileDataEnd, nlevels - 1, texpage);
+        s->next = _imd_load_level((uint8_t**)&pFileData, FileDataEnd, nlevels - 1, texpage);
       }
       else if (strcmp(buffer, "BSP") == 0)
-        _imd_load_bsp((UBYTE**)&pFileData, FileDataEnd, s, static_cast<UWORD>(n));
+        _imd_load_bsp((uint8_t**)&pFileData, FileDataEnd, s, static_cast<UWORD>(n));
       else if (strcmp(buffer, "CONNECTORS") == 0)
       {
         //load connector stuff
         s->nconnectors = n;
-        _imd_load_connectors((UBYTE**)&pFileData, FileDataEnd, s);
+        _imd_load_connectors((uint8_t**)&pFileData, FileDataEnd, s);
       }
       else
         Fatal("(_load_level) unexpected directive %s %d", buffer, n);
     }
   }
-  *ppFileData = (UBYTE*)pFileData;
+  *ppFileData = (uint8_t*)pFileData;
   return s;
 }
 

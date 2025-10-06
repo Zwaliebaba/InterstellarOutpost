@@ -22,7 +22,7 @@ using HEAP_OBJHDR = struct _heap_objhdr
 /* structure used to store the extra space allocated for the heap */
 using HEAP_EXTENSION = struct _heap_extension
 {
-  UBYTE* pMemory;
+  uint8_t* pMemory;
 
   struct _heap_extension* psNext;
 };
@@ -37,7 +37,7 @@ using OBJ_HEAP = struct _obj_heap
 
   FREE_OBJECT* psFree;	// The currently free objects
 
-  UBYTE* pMemory;		// The main memory heap
+  uint8_t* pMemory;		// The main memory heap
   HEAP_EXTENSION* psExt;		// Extension memory for the heap
 
 #if DEBUG_HEAP

@@ -90,7 +90,7 @@ void gridReset(void)
   STRUCTURE* psStruct;
   DROID* psDroid;
   FEATURE* psFeature;
-  UBYTE inc;
+  uint8_t inc;
 
   // Setup the grid dimensions.
   gridWidth = (mapWidth + GRID_SIZE - 1) / GRID_SIZE;

@@ -49,8 +49,8 @@ using LEVEL_DATASET = struct _level_dataset
   SWORD type;							// type of map
   SWORD players;						// number of players for the map
   SWORD game;							// index of WRF/WDG that loads the scenario file
-  STRING* pName;							// title for the level
-  STRING* apDataFiles[LEVEL_MAXFILES];	// the WRF/WDG files for the level
+  char* pName;							// title for the level
+  char* apDataFiles[LEVEL_MAXFILES];	// the WRF/WDG files for the level
   // in load order
   struct _level_dataset* psBaseData;		// LEVEL_DATASET that must be loaded for this level to load
   struct _level_dataset* psChange;		// LEVEL_DATASET used when changing to this level from another
@@ -65,13 +65,13 @@ using LEVEL_DATASET = struct _level_dataset
 
 typedef struct _level_dataset
 {
-	SBYTE	type;							// type of map
-	UBYTE	MissionNum;						// Mission number within the campaign
-	UBYTE	Flags;							// control flags.
-	SBYTE	BaseData;						// Which entry in levelinfo[] must be loaded for the level to load	(-1 for none)
-	STRING	*pName;							// title for the level
-	STRING	*DataFile; 					// the WRF/WDG files for the level - ONLY 1 allowed on PSX
-	STRING  *GameDataFile;					// used for loaded the game - or NULL for none
+	int8_t	type;							// type of map
+	uint8_t	MissionNum;						// Mission number within the campaign
+	uint8_t	Flags;							// control flags.
+	int8_t	BaseData;						// Which entry in levelinfo[] must be loaded for the level to load	(-1 for none)
+	char	*pName;							// title for the level
+	char	*DataFile; 					// the WRF/WDG files for the level - ONLY 1 allowed on PSX
+	char  *GameDataFile;					// used for loaded the game - or NULL for none
 
 
 } LEVEL_DATASET;
@@ -82,7 +82,7 @@ typedef struct _level_dataset
 extern LEVEL_DATASET* psLevels;
 
 // parse a level description data file
-extern BOOL levParse(UBYTE* pBuffer, SDWORD size);
+extern BOOL levParse(uint8_t* pBuffer, SDWORD size);
 
 BOOL levInitialize(void);
 
@@ -90,13 +90,13 @@ BOOL levInitialize(void);
 extern void levShutDown(void);
 
 // load up the base data set for a level (used by savegames)
-extern BOOL levLoadBaseData(const STRING* pName);
+extern BOOL levLoadBaseData(const char* pName);
 
 // load up the data for a level
-extern BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType);
+extern BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType);
 
 // find the level dataset
-extern BOOL levFindDataSet(const STRING* pName, LEVEL_DATASET** ppsDataSet);
+extern BOOL levFindDataSet(const char* pName, LEVEL_DATASET** ppsDataSet);
 
 // free the currently loaded dataset
 extern BOOL levReleaseAll(void);

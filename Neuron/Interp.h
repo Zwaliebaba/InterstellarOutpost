@@ -32,7 +32,7 @@ struct INTERP_VAL
     BOOL bval;		// VAL_BOOL
     SDWORD ival;		// VAL_INT
     //		float		fval;		// VAL_FLOAT
-    STRING* sval;		// VAL_STRING
+    char* sval;		// VAL_STRING
     void* oval;		// VAL_OBJECT
     void* pVoid;		// VAL_VOIDPTR
   } v;
@@ -129,12 +129,12 @@ using enum_STORAGE_TYPE = enum _storage_type
   ST_EXTERN,		// An external value accessed by function call
 };
 
-using STORAGE_TYPE = UBYTE;
+using STORAGE_TYPE = uint8_t;
 
 /* Variable debugging info for a script */
 using VAR_DEBUG = struct _var_debug
 {
-  STRING* pIdent;
+  char* pIdent;
   STORAGE_TYPE storage;
 };
 
@@ -142,16 +142,16 @@ using VAR_DEBUG = struct _var_debug
 using ARRAY_DATA = struct _array_data
 {
   UDWORD base;			// the base index of the array values
-  UBYTE type;			// the array data type
-  UBYTE dimensions;
-  UBYTE elements[VAR_MAX_DIMENSIONS];
+  uint8_t type;			// the array data type
+  uint8_t dimensions;
+  uint8_t elements[VAR_MAX_DIMENSIONS];
 };
 
 /* Array debug info for a script */
 using ARRAY_DEBUG = struct _array_debug
 {
-  STRING* pIdent;
-  UBYTE storage;
+  char* pIdent;
+  uint8_t storage;
 };
 
 /* Line debugging information for a script */
@@ -159,7 +159,7 @@ using SCRIPT_DEBUG = struct _script_debug
 {
   UDWORD offset;		// Offset in the compiled script that corresponds to
   UDWORD line;		// this line in the original script.
-  STRING* pLabel;	// the trigger/event that starts at this line
+  char* pLabel;	// the trigger/event that starts at this line
 };
 
 /* Different types of triggers */

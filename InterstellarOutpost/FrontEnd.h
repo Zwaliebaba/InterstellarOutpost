@@ -52,8 +52,8 @@ extern BOOL runOptionsMenu(void);
 extern void addTopForm(void);
 extern void addBottomForm(void);
 extern void addBackdrop(void);
-extern void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const STRING* txt, BOOL bAlignLeft, BOOL bGrey);
-extern void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const STRING* txt);
+extern void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, BOOL bAlignLeft, BOOL bGrey);
+extern void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt);
 extern void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDWORD pos, UDWORD attachID);
 
 extern void displayLogo(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);

@@ -76,20 +76,20 @@ enum
 
 using VIS_SAVEHEADER = struct _vis_save_header
 {
-  STRING aFileType[4];
+  char aFileType[4];
   UDWORD version;
 };
 
 using FX_SAVEHEADER = struct _fx_save_header
 {
-  STRING aFileType[4];
+  char aFileType[4];
   UDWORD version;
   UDWORD entries;
 };
 
 using SCORE_SAVEHEADER = struct _score_save_header
 {
-  STRING aFileType[4];
+  char aFileType[4];
   UDWORD version;
   UDWORD entries;	// should always be one for this?
 };
@@ -99,28 +99,28 @@ using SCORE_SAVEHEADER = struct _score_save_header
  */
 
 extern BOOL
-loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem,
+loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem,
          BOOL UserSaveGame);	// UserSaveGame is TRUE when the save game is not a new level (User Save Game)
 /*This just loads up the .gam file to determine which level data to set up - split up
 so can be called in levLoadData when starting a game from a load save game*/
 // GameIsLevelStart is TRUE when we are starting a new level from the game data (i.e. WDG data not memcard on PSX)
-extern BOOL loadGameInit(STRING* pGameToLoad, BOOL GameIsLevelStart);
+extern BOOL loadGameInit(char* pGameToLoad, BOOL GameIsLevelStart);
 
-extern BOOL loadMissionExtras(STRING* pGameToLoad, SWORD levelType);
+extern BOOL loadMissionExtras(char* pGameToLoad, SWORD levelType);
 
 // load the script state given a .gam name
-extern BOOL loadScriptState(STRING* pFileName);
+extern BOOL loadScriptState(char* pFileName);
 
 //direct access for forceloader
-extern BOOL gameLoad(UBYTE* pFileData, UDWORD filesize);
+extern BOOL gameLoad(uint8_t* pFileData, UDWORD filesize);
 
-extern BOOL saveGame(STRING* aFileName, SDWORD saveType);
+extern BOOL saveGame(char* aFileName, SDWORD saveType);
 
 // Get the campaign number for loadGameInit game
-extern UDWORD getCampaign(STRING* pGameToLoad, BOOL* bSkipCDCheck);
+extern UDWORD getCampaign(char* pGameToLoad, BOOL* bSkipCDCheck);
 
 /*calls windows find file tree*/
-extern BOOL getSaveGameName(const STRING* pName);
+extern BOOL getSaveGameName(const char* pName);
 
 /*set validty keys for save game debugging*/
 extern void game_SetValidityKey(UDWORD keys);

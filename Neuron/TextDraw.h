@@ -56,7 +56,7 @@ enum
 extern void pie_SetFormattedTextFlags(UDWORD Flags);
 extern UDWORD pie_GetFormattedTextFlags(void);
 extern void pie_StartTextExtents(void);
-extern void pie_FillTextExtents(int BorderThickness, UBYTE r, UBYTE g, UBYTE b, BOOL Alpha);
+extern void pie_FillTextExtents(int BorderThickness, uint8_t r, uint8_t g, uint8_t b, BOOL Alpha);
 extern UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Width, UDWORD Justify, BOOL DrawBack);
 
 extern void pie_DrawText(const char* string, UDWORD x, UDWORD y);

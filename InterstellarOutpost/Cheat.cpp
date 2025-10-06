@@ -55,7 +55,7 @@ char* xorString(char* string)
   while (*pReturn)
   {
     if (*pReturn > 32)
-      *pReturn = static_cast<UBYTE>(*pReturn ^ 0x3f);
+      *pReturn = static_cast<uint8_t>(*pReturn ^ 0x3f);
     pReturn++;
   }
   return (string);
@@ -65,10 +65,10 @@ void setCheatCodeStatus(BOOL val) { bAllowCheatCodes = val; }
 
 BOOL getCheatCodeStatus(void) { return (bAllowCheatCodes); }
 
-BOOL attemptCheatCode(STRING* pName)
+BOOL attemptCheatCode(char* pName)
 {
   UDWORD index;
-  STRING errorString[255];
+  char errorString[255];
   char* xored;
 
   index = 0;

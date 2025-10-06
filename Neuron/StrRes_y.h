@@ -1,6 +1,6 @@
 using YYSTYPE = union
 {
-  STRING* sval;
+  char* sval;
 };
 #undef TEXT
 #define TEXT	257

@@ -80,7 +80,7 @@ BOOL blkCreate(BLOCK_HEAP** ppsHeap, SDWORD init, SDWORD ext)
     DBERROR(("blkCreate: Out of memory"));
     return FALSE;
   }
-  (*ppsHeap)->psBlocks->pMem = static_cast<UBYTE*>(RMALLOC(init));
+  (*ppsHeap)->psBlocks->pMem = static_cast<uint8_t*>(RMALLOC(init));
   if (!(*ppsHeap)->psBlocks->pMem)
   {
     DBERROR(("blkCreate: Out of memory"));
@@ -94,7 +94,7 @@ BOOL blkCreate(BLOCK_HEAP** ppsHeap, SDWORD init, SDWORD ext)
   (*ppsHeap)->psBlocks->psNext = nullptr;
 
 #ifdef DEBUG_BLOCK
-  (*ppsHeap)->pFileName = (STRING*)pCallFileName; (*ppsHeap)->line = callLine; (*ppsHeap)->psMemTreap = nullptr; (*ppsHeap)->free =
+  (*ppsHeap)->pFileName = (char*)pCallFileName; (*ppsHeap)->line = callLine; (*ppsHeap)->psMemTreap = nullptr; (*ppsHeap)->free =
     FALSE; (*ppsHeap)->TotalAllocated = 0;
 #endif
 
@@ -252,12 +252,12 @@ void* blkAlloc(BLOCK_HEAP* psHeap, SDWORD size)
     }
     if (size < psHeap->ext)
     {
-      psNew->pMem = static_cast<UBYTE*>(RMALLOC(psHeap->ext));
+      psNew->pMem = static_cast<uint8_t*>(RMALLOC(psHeap->ext));
       psNew->size = psHeap->ext;
     }
     else
     {
-      psNew->pMem = static_cast<UBYTE*>(RMALLOC(size));
+      psNew->pMem = static_cast<uint8_t*>(RMALLOC(size));
       psNew->size = size;
     }
     if (!psNew->pMem)
@@ -277,7 +277,7 @@ void* blkAlloc(BLOCK_HEAP* psHeap, SDWORD size)
     psCurr->psNext = psNew;
   }
 
-  psCurr->pLastAllocated = static_cast<UBYTE*>(pAlloc);
+  psCurr->pLastAllocated = static_cast<uint8_t*>(pAlloc);
   ///* - error trapping an out-of-mem allocation !!!
 
   return pAlloc;
@@ -325,7 +325,7 @@ BLOCK_HEAP* blkFind(void* pPtr)
   {
     for (BLOCK_HEAP_MEM* psMem = psHeap->psBlocks; psMem; psMem = psMem->psNext)
     {
-      if (static_cast<UBYTE*>(pPtr) >= psMem->pMem && static_cast<UBYTE*>(pPtr) < psMem->pMem + psMem->size)
+      if (static_cast<uint8_t*>(pPtr) >= psMem->pMem && static_cast<uint8_t*>(pPtr) < psMem->pMem + psMem->size)
         return psHeap;
     }
   }
@@ -342,7 +342,7 @@ BOOL blkPointerValid(BLOCK_HEAP* psHeap, void* pData, SDWORD size)
 
   // Create a dummy node for the search
   // This is only looked at by memBlockCmp so only need to set the object and size
-  sNode.pObj = static_cast<UBYTE*>(pData) - sizeof(MEM_NODE) - SAFETY_ZONE_SIZE; sNode.size = size;
+  sNode.pObj = static_cast<uint8_t*>(pData) - sizeof(MEM_NODE) - SAFETY_ZONE_SIZE; sNode.size = size;
 
   // See if the block is in the treap
   Tmp = treapFindRec((TREAP_NODE*)psHeap->psMemTreap, (UDWORD)&sNode, memBlockCmp); if (Tmp != nullptr)

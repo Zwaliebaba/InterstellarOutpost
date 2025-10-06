@@ -4,7 +4,7 @@ using YYSTYPE = union
   BOOL bval;
   /*	float			fval; */
   SDWORD ival;
-  STRING* sval;
+  char* sval;
   INTERP_TYPE tval;
   STORAGE_TYPE stype;
   VAR_SYMBOL* vSymbol;

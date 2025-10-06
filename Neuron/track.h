@@ -61,7 +61,7 @@ struct TRACK
   BOOL bMemBuffer;				/* memory buffer flag       */
   BOOL bCompressed;			/* compression data flag    */
   void* pMem;					/* pointer to audio data    */
-  STRING* pName;					// resource name of the track
+  char* pName;					// resource name of the track
   UDWORD resID;					// hashed name of the WAV
 };
 
@@ -72,7 +72,7 @@ BOOL sound_Init(HWND hWnd, SDWORD iMaxSameSamples);
 BOOL sound_Shutdown();
 
 BOOL sound_LoadTrackFromFile(char szFileName[]);
-void* sound_LoadTrackFromBuffer(UBYTE* pBuffer, UDWORD udwSize);
+void* sound_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize);
 BOOL sound_SetTrackVals(TRACK* psTrack, BOOL bLoop, SDWORD iTrack, SDWORD iVol, SDWORD iPriority, SDWORD iAudibleRadius, SDWORD VagID);
 BOOL sound_ReleaseTrack(const TRACK* psTrack);
 

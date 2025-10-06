@@ -38,9 +38,9 @@ static void updateCurrentPower(POWER_GEN* psPowerGen, UDWORD player);
 //static void accruePower(STRUCTURE *psStructure);
 
 //returns the relevant list based on OffWorld or OnWorld
-static STRUCTURE* powerStructList(UBYTE player);
+static STRUCTURE* powerStructList(uint8_t player);
 //returns the relevant list based on OffWorld or OnWorld for the accruePower function
-//static STRUCTURE* powerUpdateStructList(UBYTE player);
+//static STRUCTURE* powerUpdateStructList(uint8_t player);
 
 PLAYER_POWER* asPower[MAX_PLAYERS];
 
@@ -180,7 +180,7 @@ UDWORD updateExtractedPower(STRUCTURE* psBuilding)
 {
   RES_EXTRACTOR* pResExtractor;
   UDWORD pointsToAdd, extractedPoints, timeDiff;
-  UBYTE modifier;
+  uint8_t modifier;
 
   pResExtractor = (RES_EXTRACTOR*)psBuilding->pFunctionality;
   extractedPoints = 0;
@@ -269,7 +269,7 @@ UDWORD updateExtractedPower(STRUCTURE* psBuilding)
 }*/
 
 //returns the relevant list based on OffWorld or OnWorld
-STRUCTURE* powerStructList(UBYTE player)
+STRUCTURE* powerStructList(uint8_t player)
 {
   if (offWorldKeepLists)
     return (mission.apsStructLists[player]);
@@ -282,7 +282,7 @@ void updatePlayerPower(UDWORD player)
   STRUCTURE* psStruct;//, *psList;
 
   //for (psStruct = psList; psStruct != NULL; psStruct = psStruct->psNext)
-  for (psStruct = powerStructList(static_cast<UBYTE>(player)); psStruct != nullptr; psStruct = psStruct->psNext)
+  for (psStruct = powerStructList(static_cast<uint8_t>(player)); psStruct != nullptr; psStruct = psStruct->psNext)
     if (psStruct->pStructureType->type == REF_POWER_GEN AND psStruct->status == SS_BUILT)
       updateCurrentPower((POWER_GEN*)psStruct->pFunctionality, player);
   //check that the psLastPowered hasn't died
@@ -614,7 +614,7 @@ BOOL getLastPowered(BASE_OBJECT* psObject)
 }
 
 /*inform the players power struct that the last object to receive power has changed*/
-void updateLastPowered(BASE_OBJECT* psObject, UBYTE player) { asPower[player]->psLastPowered = psObject; }
+void updateLastPowered(BASE_OBJECT* psObject, uint8_t player) { asPower[player]->psLastPowered = psObject; }
 
 STRUCTURE* getRExtractor(STRUCTURE* psStruct)
 {
@@ -687,7 +687,7 @@ BOOL droidUsesPower(DROID* psDroid)
 //won't bother with this on PSX unless starts being used too much!
 #ifdef _WIN32
 //this is a check cos there is a problem with the power but not sure where!!
-void powerCheck(BOOL bBeforePowerUsed, UBYTE player)
+void powerCheck(BOOL bBeforePowerUsed, uint8_t player)
 {
   static BASE_OBJECT* psLastPowered = nullptr;
   static BOOL bPowerBefore = FALSE;

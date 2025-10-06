@@ -46,7 +46,7 @@ static UDWORD g_iDynamicChannel = QS_2D_CHANNELS;
 using RIFFDATA = struct RIFFDATA
 {
   LPCWAVEFORMATEX pWaveFormat;
-  UBYTE* pubData;
+  uint8_t* pubData;
   LPMIXWAVE psMixWave;
 };
 
@@ -164,7 +164,7 @@ static void sound_SaveTrackData(TRACK* psTrack, QMIXWAVEPARAMS* psQMixParams, LP
   /* add to riff data list */
   RIFFDATA* psRiffData = static_cast<RIFFDATA*>(MALLOC(sizeof(RIFFDATA)));
   psRiffData->pWaveFormat = psQMixParams->Resident.Format;
-  psRiffData->pubData = (UBYTE*)psQMixParams->Resident.Data;
+  psRiffData->pubData = (uint8_t*)psQMixParams->Resident.Data;
   psRiffData->psMixWave = psMixWave;
 
   /* save data pointer in track */

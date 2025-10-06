@@ -72,7 +72,7 @@ void pie_Box(int x0, int y0, int x1, int y1, uint32 colour)
   pie_DrawLine(x0, y1, x0, y0, light.argb, FALSE);
 }
 
-void pie_BoxFillIndex(int x0, int y0, int x1, int y1, UBYTE colour)
+void pie_BoxFillIndex(int x0, int y0, int x1, int y1, uint8_t colour)
 {
   PIELIGHT light;
 
@@ -402,7 +402,7 @@ void pie_RenderRadarRotated(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x
 /*	Converts an 8 bit raw (palettised) source image to
 	a 16 bit argb destination image 
 */
-void bufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer, BOOL b3DFX)
+void bufferTo16Bit(uint8_t* origBuffer, UWORD* newBuffer, BOOL b3DFX)
 {
   BYTE ap = 0, ac = 0, rp = 0, rc = 0, gp = 0, gc = 0, bp = 0, bc = 0;
 
@@ -500,7 +500,7 @@ void bufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer, BOOL b3DFX)
   {
     iColour* psPalette = pie_GetGamePal();
     /* Get the next colour */
-    UBYTE paletteIndex = *origBuffer++;
+    uint8_t paletteIndex = *origBuffer++;
     /* Flush out destination word (and alpha bits) */
     UWORD newColour = 0;
     /* Get red bits - 5 */
@@ -549,7 +549,7 @@ void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX)
   backDropSprite.width = BACKDROP_WIDTH;
   backDropSprite.height = BACKDROP_HEIGHT;
   if (bitDepth == 8)
-    backDropSprite.bmp = (UBYTE*)backDropBmp;
+    backDropSprite.bmp = (uint8_t*)backDropBmp;
   else
     backDropSprite.bmp = tempBmp;
 

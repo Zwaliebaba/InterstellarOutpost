@@ -48,7 +48,7 @@ static KEY_MAPPING* selectedKeyMap;
 // protos
 
 BOOL runKeyMapEditor(void);
-static BOOL keyMapToString(STRING* pStr, KEY_MAPPING* psMapping);
+static BOOL keyMapToString(char* pStr, KEY_MAPPING* psMapping);
 void displayKeyMap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 BOOL startKeyMapEditor(BOOL first);
 BOOL saveKeyMap(void);
@@ -173,17 +173,17 @@ BOOL runKeyMapEditor(void)
 
 // ////////////////////////////////////////////////////////////////////////////
 // returns key to press given a mapping.
-static BOOL keyMapToString(STRING* pStr, KEY_MAPPING* psMapping)
+static BOOL keyMapToString(char* pStr, KEY_MAPPING* psMapping)
 {
   BOOL onlySub = TRUE;
-  STRING asciiSub[20], asciiMeta[20];
+  char asciiSub[20], asciiMeta[20];
 
   if (psMapping->metaKeyCode != KEY_IGNORE)
   {
-    keyScanToString(psMapping->metaKeyCode, (STRING*)&asciiMeta, 20);
+    keyScanToString(psMapping->metaKeyCode, (char*)&asciiMeta, 20);
     onlySub = FALSE;
   }
-  keyScanToString(psMapping->subKeyCode, (STRING*)&asciiSub, 20);
+  keyScanToString(psMapping->subKeyCode, (char*)&asciiSub, 20);
 
   if (onlySub)
     sprintf(pStr, "%s", asciiSub);
@@ -201,7 +201,7 @@ void displayKeyMap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
   UDWORD w = psWidget->width;
   UDWORD h = psWidget->height;
   auto psMapping = static_cast<KEY_MAPPING*>(psWidget->pUserData);
-  STRING sKey[MAX_NAME_SIZE];// was just 40
+  char sKey[MAX_NAME_SIZE];// was just 40
   UNUSEDPARAMETER(pColours);
 
   if (psMapping == selectedKeyMap)
@@ -363,7 +363,7 @@ BOOL saveKeyMap(void)
 {
   KEY_MAPPING* psMapping;
   SDWORD count;
-  STRING name[128];
+  char name[128];
 
   FILE* pFileHandle = fopen("keymap.map", "wb");								// open the file
   if (!pFileHandle)
@@ -458,7 +458,7 @@ BOOL loadKeyMap(void)
   KEY_CODE metaCode;
   KEY_CODE subCode;
   KEY_ACTION action;
-  STRING name[128];
+  char name[128];
   SDWORD count;
   UDWORD funcmap;
   char ver[8];

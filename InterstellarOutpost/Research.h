@@ -60,25 +60,25 @@ extern UDWORD aDefaultECM[MAX_PLAYERS];
 extern UDWORD aDefaultRepair[MAX_PLAYERS];
 
 //extern BOOL loadResearch(void);
-extern BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize);
+extern BOOL loadResearch(const char* pResearchData, UDWORD bufferSize);
 //Load the pre-requisites for a research list
-extern BOOL loadResearchPR(SBYTE* pPRData, UDWORD bufferSize);
+extern BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize);
 //Load the artefacts for a research list
-extern BOOL loadResearchArtefacts(SBYTE* pArteData, UDWORD bufferSize, UDWORD listNumber);
+extern BOOL loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD listNumber);
 //Load the pre-requisites for a research list
-extern BOOL loadResearchFunctions(SBYTE* pFunctionData, UDWORD bufferSize);
+extern BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize);
 //Load the Structures for a research list
-extern BOOL loadResearchStructures(SBYTE* pStructData, UDWORD bufferSize, UDWORD listNumber);
+extern BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD listNumber);
 
 /*function to check what can be researched for a particular player at any one 
   instant. Returns the number to research*/
-//extern UBYTE fillResearchList(UBYTE *plist, UDWORD playerID, UWORD topic, 
+//extern uint8_t fillResearchList(uint8_t *plist, UDWORD playerID, UWORD topic, 
 //							   UWORD limit);
 //needs to be UWORD sized for Patches
 extern UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit);
 
 /* process the results of a completed research topic */
-extern void researchResult(UDWORD researchIndex, UBYTE player, BOOL bDisplay);
+extern void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay);
 
 //this just inits all the research arrays
 extern BOOL ResearchShutDown(void);
@@ -86,7 +86,7 @@ extern BOOL ResearchShutDown(void);
 extern BOOL ResearchRelease(void);
 
 /* For a given view data get the research this is related to */
-extern RESEARCH* getResearch(const STRING* pName, BOOL resName);
+extern RESEARCH* getResearch(const char* pName, BOOL resName);
 
 /* sets the status of the topic to cancelled and stores the current research
    points accquired */
@@ -101,10 +101,10 @@ extern BOOL enableResearch(RESEARCH* psResearch, UDWORD player);
 
 /*find the last research topic of importance that the losing player did and 
 'give' the results to the reward player*/
-extern void researchReward(UBYTE losingPlayer, UBYTE rewardPlayer);
+extern void researchReward(uint8_t losingPlayer, uint8_t rewardPlayer);
 
 /*check to see if any research has been completed that enables self repair*/
-extern BOOL selfRepairEnabled(UBYTE player);
+extern BOOL selfRepairEnabled(uint8_t player);
 
 extern SDWORD mapRIDToIcon(UDWORD rid);
 extern SDWORD mapIconToRID(UDWORD iconID);
@@ -118,7 +118,7 @@ extern void releaseResearch(STRUCTURE* psBuilding);
 /*checks the stat to see if its of type wall or defence*/
 extern BOOL wallDefenceStruct(STRUCTURE_STATS* psStats);
 
-extern void enableSelfRepair(UBYTE player);
+extern void enableSelfRepair(uint8_t player);
 
 void CancelAllResearch(UDWORD pl);
 

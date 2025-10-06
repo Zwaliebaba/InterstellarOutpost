@@ -102,9 +102,9 @@ __inline INTERP_VAL* interpGetVarData(VAL_CHUNK* psGlobals, UDWORD index)
 BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psProg, INTERP_VAL** ppsVal)
 {
   SDWORD i, dimensions, vals[VAR_MAX_DIMENSIONS];
-  UBYTE* elements; //[VAR_MAX_DIMENSIONS]
+  uint8_t* elements; //[VAR_MAX_DIMENSIONS]
   SDWORD size, val;//, elementDWords;
-  //	UBYTE		*pElem;
+  //	uint8_t		*pElem;
   UDWORD* ip = *pip;
   UDWORD base, index;
 
@@ -127,7 +127,7 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
 
   // get the number of elements for each dimension
   elements = psProg->psArrayInfo[base].elements;
-  /*	pElem = (UBYTE *) (ip + 1);
+  /*	pElem = (uint8_t *) (ip + 1);
     for(i=0; i<dimensions; i+=1)
     {
       elements[i] = *pElem;

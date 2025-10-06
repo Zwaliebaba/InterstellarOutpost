@@ -211,14 +211,14 @@ typedef int FILE;	// in stdio.h ?
 #define YYLMAX	255
 
 /* Store for any string values */
-static STRING aText[YYLMAX];
+static char aText[YYLMAX];
 
 // Note if we are in a comment
 static BOOL inComment = FALSE;
 
 /* Pointer to the input buffer */
-static UBYTE* pInputBuffer = nullptr;
-static UBYTE* pEndBuffer = nullptr;
+static uint8_t* pInputBuffer = nullptr;
+static uint8_t* pEndBuffer = nullptr;
 
 #undef lev_getc
 #define lev_getc() (pInputBuffer != pEndBuffer ? *(pInputBuffer++) : EOF)
@@ -729,7 +729,7 @@ void lev__reset()
 }
 
 /* Set the current input buffer for the lexer */
-void levSetInputBuffer(UBYTE* pBuffer, UDWORD size)
+void levSetInputBuffer(uint8_t* pBuffer, UDWORD size)
 {
   pInputBuffer = pBuffer;
   pEndBuffer = pBuffer + size;

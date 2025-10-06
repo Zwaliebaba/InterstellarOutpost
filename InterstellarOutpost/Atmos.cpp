@@ -217,7 +217,7 @@ void atmosAddParticle(iVector* pos, AP_TYPE type)
   freeParticle = i;
 
   /* Record it's type */
-  asAtmosParts[freeParticle].type = static_cast<UBYTE>(type);
+  asAtmosParts[freeParticle].type = static_cast<uint8_t>(type);
 
   /* Make it active */
   asAtmosParts[freeParticle].status = APS_ACTIVE;

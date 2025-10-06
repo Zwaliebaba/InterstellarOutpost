@@ -43,10 +43,36 @@ namespace Neuron
   template <typename T>
   constexpr size_t I(T _value) noexcept { return static_cast<size_t>(_value); }
 
+  class BaseException : public std::exception
+  {
+  public:
+    BaseException(std::string s) noexcept : m_s(std::move(s)) {}
+    ~BaseException() noexcept override = default;
+
+    [[nodiscard]] const char* what() const noexcept override
+    {
+      return m_s.c_str();
+    }
+  protected:
+    std::string m_s;
+  };
+
   struct NonCopyable
   {
     NonCopyable() = default;
     NonCopyable(const NonCopyable&) = delete;
     NonCopyable& operator=(const NonCopyable&) = delete;
   };
+
+  struct handle_closer
+  {
+    void operator()(HANDLE h) const noexcept
+    {
+      if (h)
+        CloseHandle(h);
+    }
+  };
+
+  using ScopedHandle = std::unique_ptr<void, handle_closer>;
+  inline HANDLE safe_handle(HANDLE h) noexcept { return (h == INVALID_HANDLE_VALUE) ? nullptr : h; }
 }

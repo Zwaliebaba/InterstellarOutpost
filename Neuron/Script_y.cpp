@@ -152,7 +152,7 @@ static UDWORD numEvents;
 static BOOL localVariableDef = FALSE;
 
 /* The identifier for the current script function being defined */
-static STRING* pCurrFuncIdent = nullptr;
+static char* pCurrFuncIdent = nullptr;
 
 /* A temporary store for a line number - used when
  * generating debugging info for functions, conditionals and loops.
@@ -500,7 +500,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	} \
 	if ((ident) != NULL) \
 	{ \
-		(psDcl)->pIdent=(STRING*)MALLOC(strlen(ident)+1); \
+		(psDcl)->pIdent=(char*)MALLOC(strlen(ident)+1); \
 		if ((psDcl)->pIdent == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -596,7 +596,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 /* Macro to copy a code block into another code block */
 #define PUT_BLOCK(ip, psBlock) \
 	memcpy(ip, (psBlock)->pCode, (psBlock)->size); \
-	ip = (UDWORD *)(((UBYTE *)ip) + (psBlock)->size)
+	ip = (UDWORD *)(((uint8_t *)ip) + (psBlock)->size)
 
 /***********************************************************************************
  *
@@ -675,7 +675,7 @@ static UDWORD _baseOffset;
 #define DEBUG_LABEL(psBlock, offset, pString) \
 	if (genDebugInfo) \
 	{ \
-		(psBlock)->psDebug[offset].pLabel = (STRING*)MALLOC(strlen(pString)+1); \
+		(psBlock)->psDebug[offset].pLabel = (char*)MALLOC(strlen(pString)+1); \
 		if (!(psBlock)->psDebug[offset].pLabel) \
 		{ \
 			scr_error("Out of memory"); \
@@ -715,7 +715,7 @@ CODE_ERROR scriptCodeFunction(FUNC_SYMBOL* psFSymbol,		// The function being cal
 {
   UDWORD size, i,* ip;
   BOOL typeError = FALSE;
-  STRING aErrorString[255];
+  char aErrorString[255];
 
   ASSERT_TEXT(psFSymbol != NULL, "ais_CodeFunction: Invalid function symbol pointer");
   ASSERT_TEXT(ppsCBlock != NULL, "scriptCodeFunction: Invalid generated code block pointer");
@@ -791,7 +791,7 @@ CODE_ERROR scriptCodeCallbackParams(CALLBACK_SYMBOL* psCBSymbol,	// The callback
 {
   UDWORD size, i,* ip;
   BOOL typeError = FALSE;
-  STRING aErrorString[255];
+  char aErrorString[255];
 
   ASSERT_TEXT(ppsTDecl != NULL, "scriptCodeCallbackParams: Invalid generated code block pointer");
   ASSERT_TEXT(psCBSymbol->pFunc != NULL, "scriptCodeCallbackParams: Expected function pointer for callback symbol");
@@ -968,7 +968,7 @@ CODE_ERROR scriptCodeArrayAssignment(ARRAY_BLOCK* psVariable,// The variable to 
                                      CODE_BLOCK** ppsBlock)	// Generated code
 {
   //	SDWORD		elementDWords, i;
-  //	UBYTE		*pElement;
+  //	uint8_t		*pElement;
 
       ASSERT_TEXT(psVariable->psArrayVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
       ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
@@ -1000,10 +1000,10 @@ CODE_ERROR scriptCodeArrayAssignment(ARRAY_BLOCK* psVariable,// The variable to 
                  ARRAY_BASE_MASK));
 
   // store the size of each dimension
-  /*	pElement = (UBYTE *)ip;
+  /*	pElement = (uint8_t *)ip;
     for(i=0; i<psVariable->psArrayVar->dimensions; i++)
     {
-      *pElement = (UBYTE)psVariable->psArrayVar->elements[i];
+      *pElement = (uint8_t)psVariable->psArrayVar->elements[i];
       pElement += 1;
     }*/
 
@@ -1018,7 +1018,7 @@ CODE_ERROR scriptCodeArrayGet(ARRAY_BLOCK* psVariable,// The variable to get fro
                               CODE_BLOCK** ppsBlock)	// Generated code
 {
   //	SDWORD		elementDWords, i;
-  //	UBYTE		*pElement;
+  //	uint8_t		*pElement;
 
       ASSERT_TEXT(psVariable->psArrayVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
   ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
@@ -1047,10 +1047,10 @@ CODE_ERROR scriptCodeArrayGet(ARRAY_BLOCK* psVariable,// The variable to get fro
                  ARRAY_BASE_MASK));
 
   // store the size of each dimension
-  /*	pElement = (UBYTE *)ip;
+  /*	pElement = (uint8_t *)ip;
     for(i=0; i<psVariable->psArrayVar->dimensions; i++)
     {
-      *pElement = (UBYTE)psVariable->psArrayVar->elements[i];
+      *pElement = (uint8_t)psVariable->psArrayVar->elements[i];
       pElement += 1;
     }*/
 
@@ -1306,11 +1306,11 @@ CODE_ERROR scriptCodeVarRef(VAR_SYMBOL* psVariable,	// The object variable symbo
 }
 
 /* Generate the code for a trigger and store it in the trigger list */
-CODE_ERROR scriptCodeTrigger(STRING* pIdent, CODE_BLOCK* psCode)
+CODE_ERROR scriptCodeTrigger(char* pIdent, CODE_BLOCK* psCode)
 {
   CODE_BLOCK* psNewBlock;
   UDWORD line;
-  STRING* pDummy;
+  char* pDummy;
 
   pIdent = pIdent;
 
@@ -1347,7 +1347,7 @@ CODE_ERROR scriptCodeEvent(EVENT_SYMBOL* psEvent, TRIGGER_SYMBOL* psTrig, CODE_B
 {
   CODE_BLOCK* psNewBlock;
   UDWORD line;
-  STRING* pDummy;
+  char* pDummy;
 
   // Have to add the exit code to the end of the event
   ALLOC_BLOCK(psNewBlock, psCode->size + sizeof(OPCODE));
@@ -1408,7 +1408,7 @@ using YYSTYPE = union YYSTYPE
   BOOL bval;
   /*	float			fval; */
   SDWORD ival;
-  STRING* sval;
+  char* sval;
   INTERP_TYPE tval;
   STORAGE_TYPE stype;
   VAR_SYMBOL* vSymbol;
@@ -2318,7 +2318,7 @@ static void scriptResetTables(void)
 }
 
 /* Compile a script program */
-BOOL scriptCompile(UBYTE* pData, UDWORD fileSize, SCRIPT_CODE** ppsProg, SCR_DEBUGTYPE debugType)
+BOOL scriptCompile(const char* pData, UDWORD fileSize, SCRIPT_CODE** ppsProg, SCR_DEBUGTYPE debugType)
 {
   // Tell lex about the input buffer
   scriptSetInputBuffer(pData, fileSize);
@@ -2346,7 +2346,7 @@ void scr_error(const char* pMessage, ...)
   int line;
   char* text;
   va_list args;
-  STRING aBuff[1024];
+  char aBuff[1024];
 
   va_start(args, pMessage);
   vsprintf(aBuff, pMessage, args);
@@ -2361,7 +2361,7 @@ void scr_error(const char* pMessage, ...)
 }
 
 /* Look up a type symbol */
-BOOL scriptLookUpType(STRING* pIdent, INTERP_TYPE* pType)
+BOOL scriptLookUpType(char* pIdent, INTERP_TYPE* pType)
 {
   UDWORD i;
 
@@ -2446,7 +2446,7 @@ BOOL scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent)
 }
 
 /* Look up a variable symbol */
-BOOL scriptLookUpVariable(STRING* pIdent, VAR_SYMBOL** ppsSym)
+BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
 {
   VAR_SYMBOL* psCurr;
 
@@ -2513,7 +2513,7 @@ BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
     scr_error("Out of memory");
     return FALSE;
   }
-  psTrigger->pIdent = static_cast<STRING*>(MALLOC(strlen(pIdent) + 1));
+  psTrigger->pIdent = static_cast<char*>(MALLOC(strlen(pIdent) + 1));
   if (!psTrigger->pIdent)
   {
     scr_error("Out of memory");
@@ -2565,7 +2565,7 @@ BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
 }
 
 /* Lookup a trigger symbol */
-BOOL scriptLookUpTrigger(STRING* pIdent, TRIGGER_SYMBOL** ppsTrigger)
+BOOL scriptLookUpTrigger(char* pIdent, TRIGGER_SYMBOL** ppsTrigger)
 {
   TRIGGER_SYMBOL* psCurr;
 
@@ -2580,7 +2580,7 @@ BOOL scriptLookUpTrigger(STRING* pIdent, TRIGGER_SYMBOL** ppsTrigger)
 }
 
 /* Lookup a callback trigger symbol */
-BOOL scriptLookUpCallback(STRING* pIdent, CALLBACK_SYMBOL** ppsCallback)
+BOOL scriptLookUpCallback(char* pIdent, CALLBACK_SYMBOL** ppsCallback)
 {
   CALLBACK_SYMBOL* psCurr;
 
@@ -2597,7 +2597,7 @@ BOOL scriptLookUpCallback(STRING* pIdent, CALLBACK_SYMBOL** ppsCallback)
 }
 
 /* Add a new event symbol */
-BOOL scriptDeclareEvent(STRING* pIdent, EVENT_SYMBOL** ppsEvent)
+BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
 {
   EVENT_SYMBOL* psEvent,* psCurr,* psPrev;
 
@@ -2608,7 +2608,7 @@ BOOL scriptDeclareEvent(STRING* pIdent, EVENT_SYMBOL** ppsEvent)
     scr_error("Out of memory");
     return FALSE;
   }
-  psEvent->pIdent = static_cast<STRING*>(MALLOC(strlen(pIdent) + 1));
+  psEvent->pIdent = static_cast<char*>(MALLOC(strlen(pIdent) + 1));
   if (!psEvent->pIdent)
   {
     scr_error("Out of memory");
@@ -2672,7 +2672,7 @@ BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger
 }
 
 /* Lookup an event symbol */
-BOOL scriptLookUpEvent(STRING* pIdent, EVENT_SYMBOL** ppsEvent)
+BOOL scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
 {
   EVENT_SYMBOL* psCurr;
 
@@ -2687,7 +2687,7 @@ BOOL scriptLookUpEvent(STRING* pIdent, EVENT_SYMBOL** ppsEvent)
 }
 
 /* Look up a constant variable symbol */
-BOOL scriptLookUpConstant(STRING* pIdent, CONST_SYMBOL** ppsSym)
+BOOL scriptLookUpConstant(char* pIdent, CONST_SYMBOL** ppsSym)
 {
   CONST_SYMBOL* psCurr;
 
@@ -2704,7 +2704,7 @@ BOOL scriptLookUpConstant(STRING* pIdent, CONST_SYMBOL** ppsSym)
 }
 
 /* Look up a function symbol */
-BOOL scriptLookUpFunction(STRING* pIdent, FUNC_SYMBOL** ppsSym)
+BOOL scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym)
 {
   UDWORD i;
   FUNC_SYMBOL* psCurr;
@@ -3269,7 +3269,7 @@ yyEncore:
 
           if (genDebugInfo)
           {
-            psFinalProg->psVarDebug[i].pIdent = static_cast<STRING*>(MALLOC(strlen(psCurr->pIdent) + 1));
+            psFinalProg->psVarDebug[i].pIdent = static_cast<char*>(MALLOC(strlen(psCurr->pIdent) + 1));
             if (psFinalProg->psVarDebug[i].pIdent == nullptr)
             {
               scr_error("Out of memory");
@@ -3285,14 +3285,14 @@ yyEncore:
         {
           i = psCurr->index;
 
-          psFinalProg->psArrayInfo[i].type = static_cast<UBYTE>(psCurr->type);
-          psFinalProg->psArrayInfo[i].dimensions = static_cast<UBYTE>(psCurr->dimensions);
+          psFinalProg->psArrayInfo[i].type = static_cast<uint8_t>(psCurr->type);
+          psFinalProg->psArrayInfo[i].dimensions = static_cast<uint8_t>(psCurr->dimensions);
           for (dimension = 0; dimension < psCurr->dimensions; dimension += 1)
-            psFinalProg->psArrayInfo[i].elements[dimension] = static_cast<UBYTE>(psCurr->elements[dimension]);
+            psFinalProg->psArrayInfo[i].elements[dimension] = static_cast<uint8_t>(psCurr->elements[dimension]);
 
           if (genDebugInfo)
           {
-            psFinalProg->psArrayDebug[i].pIdent = static_cast<STRING*>(MALLOC(strlen(psCurr->pIdent) + 1));
+            psFinalProg->psArrayDebug[i].pIdent = static_cast<char*>(MALLOC(strlen(psCurr->pIdent) + 1));
             if (psFinalProg->psArrayDebug[i].pIdent == nullptr)
             {
               scr_error("Out of memory");
@@ -3431,7 +3431,7 @@ yyEncore:
     case YYr17:
       {	/* variable_ident :  IDENT array_sub_decl_list */
 
-        yypvt[0].videcl->pIdent = static_cast<STRING*>(MALLOC(strlen(yypvt[-1].sval)+1));
+        yypvt[0].videcl->pIdent = static_cast<char*>(MALLOC(strlen(yypvt[-1].sval)+1));
         if (yypvt[0].videcl->pIdent == nullptr)
         {
           scr_error("Out of memory");
@@ -3533,7 +3533,7 @@ yyEncore:
       {	/* trigger_decl :  TRIGGER IDENT '(' trigger_subdecl ')' ';' */
 
         SDWORD line;
-        STRING* pDummy;
+        char* pDummy;
 
         scriptGetErrorData(&line, &pDummy);
         if (!scriptAddTrigger(yypvt[-4].sval, yypvt[-2].tdecl, static_cast<UDWORD>(line))) { YYABORT; }
@@ -3572,7 +3572,7 @@ yyEncore:
       {	/* event_decl :  event_subdecl '(' trigger_subdecl ')' */
 
         // Get the line for the implicit trigger declaration
-        STRING* pDummy;
+        char* pDummy;
         scriptGetErrorData((SDWORD*)&debugLine, &pDummy);
       }
       break;
@@ -3643,7 +3643,7 @@ yyEncore:
       {	/* statement :  assignment ';' */
 
         UDWORD line;
-        STRING* pDummy;
+        char* pDummy;
 
         if (genDebugInfo)
         {
@@ -3661,7 +3661,7 @@ yyEncore:
       {	/* statement :  func_call ';' */
 
         UDWORD line;
-        STRING* pDummy;
+        char* pDummy;
 
         DBP0(("[compile] func_call\n"));
 
@@ -3695,7 +3695,7 @@ yyEncore:
       {	/* statement :  EXIT ';' */
 
         UDWORD line;
-        STRING* pDummy;
+        char* pDummy;
 
         ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE));
         ALLOC_DEBUG(psCurrBlock, 1);
@@ -3718,7 +3718,7 @@ yyEncore:
       {	/* statement :  PAUSE '(' INTEGER ')' ';' */
 
         UDWORD line;
-        STRING* pDummy;
+        char* pDummy;
 
         // can only have a positive pause
         if (yypvt[-2].ival < 0)
@@ -4174,7 +4174,7 @@ yyEncore:
     case YYr82:
       {	/* cond_clause :  IF '(' boolexp ')' */
 
-        STRING* pDummy;
+        char* pDummy;
 
         scriptGetErrorData((SDWORD*)&debugLine, &pDummy);
       }
@@ -4215,7 +4215,7 @@ yyEncore:
     case YYr84:
       {	/* loop :  WHILE '(' boolexp ')' */
 
-        STRING* pDummy;
+        char* pDummy;
 
         scriptGetErrorData((SDWORD*)&debugLine, &pDummy);
       }

@@ -126,7 +126,7 @@ union YYSTYPE
 {
   BOOL bval;
   INTERP_TYPE tval;
-  STRING* sval;
+  char* sval;
   UDWORD vindex;
   SDWORD ival;
   VAR_INIT sInit;
@@ -389,7 +389,7 @@ static int yynerrs;
 #define yyassert(condition, msg, arg)
 
 // Lookup a type
-BOOL scrvLookUpType(STRING* pIdent, INTERP_TYPE* pType)
+BOOL scrvLookUpType(char* pIdent, INTERP_TYPE* pType)
 {
   for (TYPE_SYMBOL* psCurr = asTypeTable; psCurr->typeID != 0; psCurr++)
     if (strcmp(psCurr->pIdent, pIdent) == 0)
@@ -402,7 +402,7 @@ BOOL scrvLookUpType(STRING* pIdent, INTERP_TYPE* pType)
 }
 
 // Lookup a variable identifier
-BOOL scrvLookUpVar(STRING* pIdent, UDWORD* pIndex)
+BOOL scrvLookUpVar(char* pIdent, UDWORD* pIndex)
 {
   if (!psCurrScript || psCurrScript->psDebug == nullptr)
     return FALSE;
@@ -418,7 +418,7 @@ BOOL scrvLookUpVar(STRING* pIdent, UDWORD* pIndex)
 }
 
 // Lookup an array identifier
-BOOL scrvLookUpArray(STRING* pIdent, UDWORD* pIndex)
+BOOL scrvLookUpArray(char* pIdent, UDWORD* pIndex)
 {
   if (!psCurrScript || psCurrScript->psDebug == nullptr)
     return FALSE;
@@ -434,7 +434,7 @@ BOOL scrvLookUpArray(STRING* pIdent, UDWORD* pIndex)
 }
 
 // Load a script value file
-BOOL scrvLoad(UBYTE* pData, UDWORD size)
+BOOL scrvLoad(const char* pData, UDWORD size)
 {
   scrvSetInputBuffer(pData, size);
 
@@ -896,7 +896,7 @@ yyEncore:
         SDWORD compIndex;
         DROID_TEMPLATE* psTemplate;
         VIEWDATA* psViewData;
-        STRING* pString;
+        char* pString;
         RESEARCH* psResearch;
 
         switch (yypvt[-1].tval)

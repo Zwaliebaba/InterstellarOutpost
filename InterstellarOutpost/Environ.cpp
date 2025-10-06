@@ -31,10 +31,10 @@ using ET_TYPE = enum
 // -------------------------------------------------------------------------------
 struct ENVIRON_DATA
 {
-  UBYTE bProcess;
-  UBYTE type;
+  uint8_t bProcess;
+  uint8_t type;
   FRACT val;
-  UBYTE data;
+  uint8_t data;
   FRACT vec;
 };
 

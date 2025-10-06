@@ -10,7 +10,7 @@
 /* A string block */
 using STR_BLOCK = struct _str_block
 {
-  STRING** apStrings;
+  char** apStrings;
   UDWORD idStart, idEnd;
 
 #ifdef _DEBUG
@@ -24,7 +24,7 @@ using STR_BLOCK = struct _str_block
 using STR_ID = struct _str_id
 {
   UDWORD id;
-  STRING* pIDStr;
+  char* pIDStr;
 };
 
 /* A String Resource */
@@ -54,24 +54,24 @@ extern void strresReleaseIDStrings(STR_RES* psRes);
 extern BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID);
 
 /* Return the ID number for an ID string */
-extern BOOL strresGetIDNum(STR_RES* psRes, const STRING* pIDStr, UDWORD* pIDNum);
+extern BOOL strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum);
 
 /* Return the stored ID string that matches the string passed in */
-extern BOOL strresGetIDString(STR_RES* psRes, STRING* pIDStr, STRING** ppStoredID);
+extern BOOL strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID);
 
 /* Get the string from an ID number */
-extern STRING* strresGetString(STR_RES* psRes, UDWORD id);
+extern char* strresGetString(STR_RES* psRes, UDWORD id);
 
 /* Load a string resource file */
-extern BOOL strresLoad(STR_RES* psRes, UBYTE* pData, UDWORD size);
+extern BOOL strresLoad(STR_RES* psRes, const char* pData, UDWORD size);
 
 /* Return the the length of a STRING */
-extern UDWORD stringLen(STRING * pStr);
+extern UDWORD stringLen(const char * pStr);
 
 /* Copy a STRING */
-extern void stringCpy(STRING * pDest, STRING * pSrc);
+extern void stringCpy(char * pDest, const char * pSrc);
 
 /* Get the ID number for a string*/
-extern UDWORD strresGetIDfromString(STR_RES * psRes, STRING * pString);
+extern UDWORD strresGetIDfromString(const STR_RES * psRes, const char * pString);
 
 #endif

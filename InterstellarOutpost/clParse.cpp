@@ -212,7 +212,7 @@ BOOL ParseCommandLine(LPSTR psCmdLine, BOOL bGlideDllPresent)
 
 BOOL scanGameSpyFlags(LPSTR gflag, LPSTR value)
 {
-  static UBYTE count = 0;
+  static uint8_t count = 0;
   LPVOID finalconnection;
 
   count++;

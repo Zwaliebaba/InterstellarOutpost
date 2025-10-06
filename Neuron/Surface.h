@@ -23,7 +23,7 @@ extern BOOL surfRecreate(LPDIRECTDRAWSURFACE4* ppsSurface);
 /* Load image data into a Direct Draw surface */
 extern BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
                              UDWORD width, UDWORD height,			// The size of the image data
-                             UBYTE* pImageData,		// The image data
+                             uint8_t* pImageData,		// The image data
                              PALETTEENTRY* psPalette);		// The image palette data
 
 /* Copy the data from one surface to another - useful for loading

@@ -62,7 +62,7 @@ struct RENDER_STATE
   UDWORD colour;
 #ifdef STATES
 	BOOL				textured;
-	UBYTE				lightLevel;
+	uint8_t				lightLevel;
 #endif
   char DDrawDriverName[256];
   char D3DDriverName[256];

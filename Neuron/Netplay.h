@@ -165,7 +165,7 @@ extern BOOL NETmangleData(long* input, long* result, UDWORD dataSize);
 extern BOOL NETunmangleData(long* input, long* result, UDWORD dataSize);
 extern UDWORD NEThashFile(char* pFileName);
 extern UCHAR NEThashVal(UDWORD value);
-extern UDWORD NEThashBuffer(unsigned char* pData, UDWORD size);
+extern UDWORD NEThashBuffer(const uint8_t* pData, UDWORD size);
 
 // YOU MUST PROVIDE THIS FUNCTION!!!!
 extern BOOL DirectPlaySystemMessageHandler(LPVOID);						// what to do with system messages.

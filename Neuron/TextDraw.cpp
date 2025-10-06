@@ -136,7 +136,7 @@ int iV_GetTextWidth(const char* String)
   return MaxX;
 }
 
-BOOL iV_GetTextDetails(char Char, UWORD* Width, UWORD* Height, SWORD* YOffset, UBYTE* U, UBYTE* V, UWORD* TpageID)
+BOOL iV_GetTextDetails(char Char, UWORD* Width, UWORD* Height, SWORD* YOffset, uint8_t* U, uint8_t* V, UWORD* TpageID)
 {
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
 
@@ -247,9 +247,9 @@ RENDERTEXT_CALLBACK GetIndirectDrawTextCallback(void) { return Indirect_pie_Draw
 
 #define EXTENTS_USEMAXWIDTH (0)
 #define EXTENTS_USELASTX (1)
-//UBYTE ExtentsMode=EXTENTS_USEMAXWIDTH;
+//uint8_t ExtentsMode=EXTENTS_USEMAXWIDTH;
 
-UBYTE ExtentsMode = EXTENTS_USEMAXWIDTH;
+uint8_t ExtentsMode = EXTENTS_USEMAXWIDTH;
 
 void SetExtentsMode_USELAST(void) { ExtentsMode = EXTENTS_USELASTX; }
 

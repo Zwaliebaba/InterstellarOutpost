@@ -241,12 +241,12 @@ BOOL gwProcessMap(void)
     // set the gateway zone
     if (psCurr->zone1 == 0)
     {
-      psCurr->zone1 = static_cast<UBYTE>(gatewayZone);
+      psCurr->zone1 = static_cast<uint8_t>(gatewayZone);
       // the gateway is always in it's own zone1
       gwSetGatewayZone(psCurr, gatewayZone);
     }
     else
-      psCurr->zone2 = static_cast<UBYTE>(gatewayZone);
+      psCurr->zone2 = static_cast<uint8_t>(gatewayZone);
 
     // see if there are any gateways left to process
     for (psCurr = psGateways; psCurr; psCurr = psCurr->psNext)
@@ -302,9 +302,9 @@ BOOL gwProcessMap(void)
 #ifdef DEBUG_GROUP4
 	{
 		SDWORD	x,y, size, pos;
-		UBYTE	*pCode;
+		uint8_t	*pCode;
 
-		size = gwMapHeight() * sizeof(UBYTE *);
+		size = gwMapHeight() * sizeof(uint8_t *);
 		for(y=0; y<gwMapHeight(); y+=1)
 		{
 			pCode = apRLEZones[y];
@@ -330,7 +330,7 @@ BOOL gwProcessMap(void)
 }
 
 // see if a zone is already in the equivalence array
-static BOOL gwEquivZonePresent(UBYTE* aEquiv, SDWORD numEquiv, SDWORD zone)
+static BOOL gwEquivZonePresent(uint8_t* aEquiv, SDWORD numEquiv, SDWORD zone)
 {
   SDWORD i;
 
@@ -350,7 +350,7 @@ static void gwCheckNeighbourEquiv(SDWORD zone, SDWORD x, SDWORD y)
   if (nZone != zone && !gwFloodBlock(x, y) && !gwEquivZonePresent(apEquivZones[zone], aNumEquiv[zone], nZone))
   {
     DBP5(("zone %d equivalent to zone %d\n", zone, nZone));
-    apEquivZones[zone][aNumEquiv[zone]] = static_cast<UBYTE>(nZone);
+    apEquivZones[zone][aNumEquiv[zone]] = static_cast<uint8_t>(nZone);
     aNumEquiv[zone] += 1;
   }
 }
@@ -359,7 +359,7 @@ static void gwCheckNeighbourEquiv(SDWORD zone, SDWORD x, SDWORD y)
 BOOL gwGenerateZoneEquiv(SDWORD numZones)
 {
   SDWORD x, y, i;
-  UBYTE aEquiv[UBYTE_MAX];
+  uint8_t aEquiv[UBYTE_MAX];
   SDWORD numEquiv, localZone;
 
   if (apEquivZones == nullptr)
@@ -405,7 +405,7 @@ BOOL gwCreateBlankZoneMap(void)
   if (apRLEZones != nullptr)
     gwFreeZoneMap();
 
-  apRLEZones = static_cast<UBYTE**>(MALLOC(sizeof(UBYTE *) * gwMapHeight()));
+  apRLEZones = static_cast<uint8_t**>(MALLOC(sizeof(uint8_t *) * gwMapHeight()));
   if (apRLEZones == nullptr)
   {
     DBERROR(("gwCreateBlankZoneMap: Out of memory"));
@@ -414,7 +414,7 @@ BOOL gwCreateBlankZoneMap(void)
   for (i = 0; i < gwMapHeight(); i++)
   {
 #ifdef _WIN32
-    apRLEZones[i] = static_cast<UBYTE*>(MALLOC(gwMapWidth() * 2));
+    apRLEZones[i] = static_cast<uint8_t*>(MALLOC(gwMapWidth() * 2));
 #else
 		apRLEZones[i] = MALLOC(1 * 2);		// we need to get some memory back
 #endif
@@ -428,7 +428,7 @@ BOOL gwCreateBlankZoneMap(void)
   // set all the zones to zero
   for (i = 0; i < gwMapHeight(); i++)
   {
-    *apRLEZones[i] = static_cast<UBYTE>(gwMapWidth());
+    *apRLEZones[i] = static_cast<uint8_t>(gwMapWidth());
     *(apRLEZones[i] + 1) = 0;
   }
 
@@ -437,7 +437,7 @@ BOOL gwCreateBlankZoneMap(void)
 
 // Decompress a line of the zone map
 // pBuffer should point to a buffer of gwMapWidth() bytes
-void gwDecompressLine(SDWORD line, UBYTE* pBuffer)
+void gwDecompressLine(SDWORD line, uint8_t* pBuffer)
 {
   SDWORD rlePos, bufPos, count, zone, store;
 
@@ -453,7 +453,7 @@ void gwDecompressLine(SDWORD line, UBYTE* pBuffer)
     {
       ASSERT_TEXT(bufPos < gwMapWidth(), "gwDecompressLine: Invalid RLE code");
 
-      pBuffer[bufPos] = static_cast<UBYTE>(zone);
+      pBuffer[bufPos] = static_cast<uint8_t>(zone);
       bufPos += 1;
     }
   }
@@ -461,7 +461,7 @@ void gwDecompressLine(SDWORD line, UBYTE* pBuffer)
 
 // Compress a line of the zone map
 // pBuffer should point to a buffer of gwMapWidth() bytes
-void gwCompressLine(SDWORD line, UBYTE* pBuffer)
+void gwCompressLine(SDWORD line, uint8_t* pBuffer)
 {
   SDWORD rlePos, bufPos, count, zone;
 
@@ -477,8 +477,8 @@ void gwCompressLine(SDWORD line, UBYTE* pBuffer)
       bufPos += 1;
     }
 
-    *(apRLEZones[line] + rlePos) = static_cast<UBYTE>(count);
-    *(apRLEZones[line] + rlePos + 1) = static_cast<UBYTE>(zone);
+    *(apRLEZones[line] + rlePos) = static_cast<uint8_t>(count);
+    *(apRLEZones[line] + rlePos + 1) = static_cast<uint8_t>(zone);
 
     rlePos += 2;
   }
@@ -487,13 +487,13 @@ void gwCompressLine(SDWORD line, UBYTE* pBuffer)
 // Set the zone for a coordinate
 void gwSetZone(SDWORD x, SDWORD y, SDWORD zone)
 {
-  UBYTE aBuffer[GW_MAP_MAXWIDTH];
+  uint8_t aBuffer[GW_MAP_MAXWIDTH];
 
   ASSERT_TEXT((x >= 0) && (x < gwMapWidth()) && (y >= 0) && (y < gwMapHeight()), "gwSetZone: invalid coordinates");
 
   gwDecompressLine(y, aBuffer);
 
-  aBuffer[x] = static_cast<UBYTE>(zone);
+  aBuffer[x] = static_cast<uint8_t>(zone);
 
   gwCompressLine(y, aBuffer);
 }

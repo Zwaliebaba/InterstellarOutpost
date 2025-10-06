@@ -13,7 +13,7 @@
 // Header on a binary save file
 using BINARY_HDR = struct _binary_hdr
 {
-  UBYTE aType[4];
+  uint8_t aType[4];
   UDWORD version;
   UDWORD size;
   UWORD debugInfo;		// number of debug entries in the file
@@ -99,12 +99,12 @@ void scriptShutDown(void)
 }
 
 // Save a binary version of a program
-BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, UBYTE** ppData)
+BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, uint8_t** ppData)
 {
   BOOL debugInfo;
   UDWORD i;
   BINARY_HDR* psHdr;
-  UBYTE* pPos;
+  uint8_t* pPos;
   UDWORD* ip;
   UDWORD alignVars, TabSize;
   FUNC_SYMBOL* psFunc;
@@ -137,7 +137,7 @@ BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, UBYTE** ppData)
   }
 
   // Allocate the save buffer
-  *ppData = static_cast<UBYTE*>(MALLOC(*pSize));
+  *ppData = static_cast<uint8_t*>(MALLOC(*pSize));
   if (!*ppData)
   {
     DBERROR(("scriptSaveProg: out of memory"));
@@ -210,7 +210,7 @@ BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, UBYTE** ppData)
   DbgSize += (sizeof(SWORD) * (psProg->numEvents));
 
   //	DBPRINTF(("Align [%d] ",pPos));
-  pPos = (UBYTE*)((((UDWORD)pPos) + 3) & (~3));	// align up me landlord !
+  pPos = (uint8_t*)((((UDWORD)pPos) + 3) & (~3));	// align up me landlord !
   //	DBPRINTF((" [%d]\n",pPos));
 
   // Save the code
@@ -220,7 +220,7 @@ BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, UBYTE** ppData)
   // Now search the code for function pointers and replace
   // them with their position in the array
   ip = (UDWORD*)pPos;
-  while (((UBYTE*)ip) < pPos + psProg->size)
+  while (((uint8_t*)ip) < pPos + psProg->size)
   {
     BOOL MatchFound;
 
@@ -343,7 +343,7 @@ BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, UBYTE** ppData)
       }
       else
       {
-        strcpy((STRING*)pPos, psProg->psVarDebug[i].pIdent);
+        strcpy((char*)pPos, psProg->psVarDebug[i].pIdent);
         pPos += (strlen(psProg->psVarDebug[i].pIdent) + 1);
         DbgISize += (strlen(psProg->psVarDebug[i].pIdent) + 1);
         //				DBPRINTF(("%d) storage=%d size=%d [%s]\n",i,psProg->psVarDebug[i].storage,strlen(psProg->psVarDebug[i].pIdent)+1+sizeof(STORAGE_TYPE),psProg->psVarDebug[i].pIdent));
@@ -367,7 +367,7 @@ BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, UBYTE** ppData)
       }
       else
       {
-        strcpy((STRING*)pPos, psProg->psArrayDebug[i].pIdent);
+        strcpy((char*)pPos, psProg->psArrayDebug[i].pIdent);
         pPos += (strlen(psProg->psArrayDebug[i].pIdent) + 1);
         DbgISize += (strlen(psProg->psArrayDebug[i].pIdent) + 1);
         //				DBPRINTF(("%d) storage=%d size=%d [%s]\n",i,psProg->psVarDebug[i].storage,strlen(psProg->psVarDebug[i].pIdent)+1+sizeof(STORAGE_TYPE),psProg->psVarDebug[i].pIdent));
@@ -386,13 +386,13 @@ BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, UBYTE** ppData)
 #define DBG1() ({DBPRINTF(("DbgSize=%d MemUsed=%d\n",DbgSize,pPos - pData));     })
 
 // Load a binary version of a program
-BOOL scriptLoadProg(UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
+BOOL scriptLoadProg(UDWORD size, uint8_t* pData, SCRIPT_CODE** ppsProg)
 {
   SCRIPT_CODE* psProg;
   BOOL debugInfo;
   UDWORD i;
   BINARY_HDR* psHdr;
-  UBYTE* pPos;
+  uint8_t* pPos;
   UDWORD* ip;
   //	UDWORD		alignTriggers;
   OPCODE opcode;
@@ -523,7 +523,7 @@ BOOL scriptLoadProg(UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
   DbgSize += (sizeof(SWORD) * psProg->numEvents);
 
   //	DBPRINTF(("ALIGNMENT PHASE: old=%p ",pPos));
-  pPos = (UBYTE*)((((UDWORD)pPos) + 3) & (~3));	// align up me landlord !
+  pPos = (uint8_t*)((((UDWORD)pPos) + 3) & (~3));	// align up me landlord !
   //	DBPRINTF(("new=%p\n",pPos));
 
   // Load the code
@@ -540,7 +540,7 @@ BOOL scriptLoadProg(UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
   // Now search the code for function pointers and replace
   // them with their position in the array
   ip = psProg->pCode;
-  while (((UBYTE*)ip) < ((UBYTE*)psProg->pCode) + psProg->size)
+  while (((uint8_t*)ip) < ((uint8_t*)psProg->pCode) + psProg->size)
   {
     opcode = static_cast<OPCODE>((*ip) >> OPCODE_SHIFT);
     data = (*ip) & OPCODE_DATAMASK;
@@ -642,23 +642,21 @@ BOOL scriptLoadProg(UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
       // Special check for null string
       if (*pPos == 0)
       {
-        //				DBPRINTF(("String %d) is NULL\n",i));
         psProg->psVarDebug[i].pIdent = nullptr;
         StringSize = 1;
       }
       else
       {
-        StringSize = strlen((STRING*)pPos) + 1;
+        StringSize = strlen((char*)pPos) + 1;
 
-        //				DBPRINTF(("String %d) size=%d [%s]\n",i,StringSize+sizeof(STORAGE_TYPE),(STRING *)pPos));
 
-        psProg->psVarDebug[i].pIdent = static_cast<STRING*>(MALLOC(StringSize));
+        psProg->psVarDebug[i].pIdent = static_cast<char*>(MALLOC(StringSize));
         if (!psProg->psVarDebug[i].pIdent)
         {
           DBERROR(("scriptLoadProg: out of memory"));
           return FALSE;
         }
-        strcpy(psProg->psVarDebug[i].pIdent, (STRING*)pPos);
+        strcpy(psProg->psVarDebug[i].pIdent, (char*)pPos);
       }
       pPos += StringSize;
       DbgSize += StringSize;
@@ -684,17 +682,17 @@ BOOL scriptLoadProg(UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
       }
       else
       {
-        StringSize = strlen((STRING*)pPos) + 1;
+        StringSize = strlen((char*)pPos) + 1;
 
         //				DBPRINTF(("String %d) size=%d [%s]\n",i,StringSize+sizeof(STORAGE_TYPE),(STRING *)pPos));
 
-        psProg->psArrayDebug[i].pIdent = static_cast<STRING*>(MALLOC(StringSize));
+        psProg->psArrayDebug[i].pIdent = static_cast<char*>(MALLOC(StringSize));
         if (!psProg->psArrayDebug[i].pIdent)
         {
           DBERROR(("scriptLoadProg: out of memory"));
           return FALSE;
         }
-        strcpy(psProg->psArrayDebug[i].pIdent, (STRING*)pPos);
+        strcpy(psProg->psArrayDebug[i].pIdent, (char*)pPos);
       }
       pPos += StringSize;
       DbgSize += StringSize;
@@ -764,7 +762,7 @@ void scriptFreeCode(SCRIPT_CODE* psCode)
 }
 
 /* Lookup a script variable */
-BOOL scriptGetVarIndex(SCRIPT_CODE* psCode, STRING* pID, UDWORD* pIndex)
+BOOL scriptGetVarIndex(SCRIPT_CODE* psCode, char* pID, UDWORD* pIndex)
 {
   UDWORD index;
 

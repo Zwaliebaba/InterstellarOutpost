@@ -74,14 +74,14 @@ void newGameInitPower(void);
 //informs the power array that a Object has been destroyed
 extern void powerDestroyObject(BASE_OBJECT* psObject);
 
-//extern void spreadPower(UBYTE player);
+//extern void spreadPower(uint8_t player);
 /*accrue the power in the facilities that require it*/
 extern BOOL accruePower(BASE_OBJECT* psObject);
 //returns the relevant list based on OffWorld or OnWorld for the accruePower function
-//extern STRUCTURE* powerUpdateStructList(UBYTE player);
+//extern STRUCTURE* powerUpdateStructList(uint8_t player);
 
 /*inform the players power struct that the last Object to receive power has changed*/
-extern void updateLastPowered(BASE_OBJECT* psObject, UBYTE player);
+extern void updateLastPowered(BASE_OBJECT* psObject, uint8_t player);
 
 /*	Returns the next res. Ext. in the list from the one passed in. returns 1st one
 	in list if passed in is NULL and NULL if there's none?
@@ -99,7 +99,7 @@ extern BOOL droidUsesPower(DROID* psDroid);
 //won't bother with this on PSX unless starts being used too much!
 #ifdef _WIN32
 //this is a check cos there is a problem with the power but not sure where!!
-extern void powerCheck(BOOL bBeforePowerUsed, UBYTE player);
+extern void powerCheck(BOOL bBeforePowerUsed, uint8_t player);
 #endif
 
 extern PLAYER_POWER* asPower[MAX_PLAYERS];

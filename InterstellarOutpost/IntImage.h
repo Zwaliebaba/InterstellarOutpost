@@ -45,7 +45,7 @@ using FRAMERECT = struct
   UWORD Type;					// One of the FR_... values.
   SWORD TLXOffset, TLYOffset;	// Offsets for the rect fill.
   SWORD BRXOffset, BRYOffset;
-  UBYTE ColourIndex;
+  uint8_t ColourIndex;
 };
 
 // Frame definition structure.

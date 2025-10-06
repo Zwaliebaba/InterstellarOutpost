@@ -144,6 +144,6 @@ BOOL audio_ClusterEmpty(void* psClusterObj)
 
 SDWORD audio_GetClusterIDFromObj(void* psClusterObj) { return clustGetClusterID(static_cast<BASE_OBJECT*>(psClusterObj)); }
 
-BOOL audio_GetIDFromStr(STRING* pWavStr, SDWORD* piID) { return audioID_GetIDFromStr(pWavStr, piID); }
+BOOL audio_GetIDFromStr(char* pWavStr, SDWORD* piID) { return audioID_GetIDFromStr(pWavStr, piID); }
 
 UDWORD sound_GetGameTime(void) { return gameTime; }

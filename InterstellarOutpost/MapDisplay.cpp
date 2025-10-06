@@ -88,7 +88,7 @@ void releaseMapSurface(iSurface* pSurface)
 /*fills the map buffer with a bitmap*/
 void fillMapBufferWithBitmap(iSurface* surface)
 {
-  UBYTE* toFill = surface->buffer;
+  uint8_t* toFill = surface->buffer;
   UDWORD extraWidth = MSG_BUFFER_WIDTH - surface->width;
 
   IMAGEDEF* pImageDef = &IntImages->ImageDefs[IMAGE_BUT0_UP];

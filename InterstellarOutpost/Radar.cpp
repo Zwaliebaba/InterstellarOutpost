@@ -42,7 +42,7 @@
 #define RADAR_TRIANGLE_WIDTH	(RADAR_TRIANGLE_SIZE/2)
 
 static UDWORD sweep;
-static UBYTE colBlack, colWhite, colRadarBorder, colGrey;
+static uint8_t colBlack, colWhite, colRadarBorder, colGrey;
 
 // colours for each clan on the radar map.
 #ifdef _WIN32
@@ -78,10 +78,10 @@ static UDWORD		flashColours[CAMPAIGNS][MAX_PLAYERS] =
 //static UDWORD		clanColours[MAX_PLAYERS] = {255,255,255,255}; // nb black is white on radar.
 #endif
 
-static UBYTE tileColours[NUM_TILES];
+static uint8_t tileColours[NUM_TILES];
 static BOOL radarStrobe;
 static UDWORD radarStrobeX, radarStrobeY, radarStrobeIndex, sweepStrobeIndex;
-static UBYTE* radarBuffer;
+static uint8_t* radarBuffer;
 
 static SDWORD RadarScrollX;
 static SDWORD RadarScrollY;
@@ -101,9 +101,9 @@ static SDWORD RadarMapHeight;
 
 static void CalcRadarPixelSize(UWORD* SizeH, UWORD* SizeV);
 static void CalcRadarScroll(UWORD boxSizeH, UWORD boxSizeV);
-static void ClearRadar(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
-static void DrawRadarTiles(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
-static void DrawRadarObjects(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
+static void ClearRadar(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
+static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
+static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
 static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV);
 static void UpdateRadar(UWORD boxSizeH, UWORD boxSizeV);
 
@@ -131,7 +131,7 @@ void AllocateRadarArea(void)
 	radarBuffer=MALLOC(RADWIDTH*RADHEIGHT);
 }
 
-UBYTE *getRadarBuffer(void)
+uint8_t *getRadarBuffer(void)
 {
 	return radarBuffer;
 }
@@ -141,7 +141,7 @@ UBYTE *getRadarBuffer(void)
 BOOL InitRadar(void)
 {
 #ifdef _WIN32
-  radarBuffer = static_cast<UBYTE*>(MALLOC(RADWIDTH*RADHEIGHT));
+  radarBuffer = static_cast<uint8_t*>(MALLOC(RADWIDTH*RADHEIGHT));
   if (radarBuffer == nullptr)
     return FALSE;
   memset(radarBuffer, 0,RADWIDTH * RADHEIGHT);
@@ -446,9 +446,9 @@ static void UpdateRadar(UWORD boxSizeH, UWORD boxSizeV)
 
 // Clear the radar buffer.
 //
-static void ClearRadar(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
+static void ClearRadar(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
 {
-  UBYTE* Scr,* WScr;
+  uint8_t* Scr,* WScr;
   SDWORD RadWidth, RadHeight;
   UNUSEDPARAMETER(boxSizeH);
   UNUSEDPARAMETER(boxSizeV);
@@ -477,22 +477,22 @@ static void ClearRadar(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxS
 
 // Draw the map tiles on the radar.
 //
-static void DrawRadarTiles(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
+static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
 {
   SDWORD i, j, EndY;
   MAPTILE* psTile;
   MAPTILE* WTile;
-  UBYTE* Scr;
-  UBYTE* WScr;
+  uint8_t* Scr;
+  uint8_t* WScr;
   UDWORD c, d;
-  UBYTE* Ptr,* WPtr;
+  uint8_t* Ptr,* WPtr;
   UWORD SizeH, SizeV;
   SDWORD SweepPos;
   SDWORD VisWidth;
   SDWORD VisHeight;
   SDWORD OffsetX;
   SDWORD OffsetY;
-  UBYTE ShadeDiv = 0;
+  uint8_t ShadeDiv = 0;
 
 #ifdef PSX
 	Modulus /= 2;
@@ -574,7 +574,7 @@ static void DrawRadarTiles(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWORD 
         /* Only draw if discovered or in GOD mode */
         if (TEST_TILE_VISIBLE(selectedPlayer, WTile) OR godMode)
         {
-          UBYTE Val = tileColours[(WTile->texture & TILE_NUMMASK)];
+          uint8_t Val = tileColours[(WTile->texture & TILE_NUMMASK)];
           Val = iV_SHADE_TABLE[(Val * iV_PALETTE_SHADE_LEVEL + (WTile->illumination >> ShadeDiv))];
 
           Ptr = Scr + j + i * Modulus;
@@ -620,16 +620,16 @@ static void DrawRadarTiles(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWORD 
 
 // Draw the droids and structure positions on the radar.
 //
-static void DrawRadarObjects(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
+static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
 {
   SDWORD c, d;
-  UBYTE clan;
+  uint8_t clan;
   SDWORD x, y;
   DROID* psDroid;
   STRUCTURE* psStruct;
   PROXIMITY_DISPLAY* psProxDisp;
   VIEW_PROXIMITY* psViewProx;
-  UBYTE* Ptr,* WPtr;
+  uint8_t* Ptr,* WPtr;
   SDWORD SizeH, SizeV;
   SDWORD bw, bh;
   SDWORD SSizeH, SSizeV;
@@ -638,9 +638,9 @@ static void DrawRadarObjects(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
   SDWORD VisHeight;
   SDWORD OffsetX;
   SDWORD OffsetY;
-  UBYTE playerCol, col;
-  UBYTE flashCol;
-  UBYTE camNum;
+  uint8_t playerCol, col;
+  uint8_t flashCol;
+  uint8_t camNum;
 
 #ifdef PSX
 	Modulus = Modulus / 2;
@@ -1059,11 +1059,11 @@ BOOL CoordInRadar(int x, int y)
 }
 
 #ifdef _WIN32
-void calcRadarColour(UBYTE* tileBitmap, UDWORD tileNumber)
+void calcRadarColour(uint8_t* tileBitmap, UDWORD tileNumber)
 {
-  UBYTE penNumber;
-  UBYTE fRed, fGreen, fBlue;
-  UBYTE red, green, blue;
+  uint8_t penNumber;
+  uint8_t fRed, fGreen, fBlue;
+  uint8_t red, green, blue;
   UDWORD tGreen, tBlue;
   iColour* psPalette;
   UDWORD tRed = tGreen = tBlue = 0;
@@ -1074,7 +1074,7 @@ void calcRadarColour(UBYTE* tileBitmap, UDWORD tileNumber)
 	for(i=0; i<TILE_SIZE; i++)
 	{
 		/* Get pixel colour index */
-		penNumber = (UBYTE) tileBitmap[i];
+		penNumber = (uint8_t) tileBitmap[i];
 		/* Get the r,g,b components */
 		red		=	_iVPALETTE[penNumber].r;			  
 		green	=	_iVPALETTE[penNumber].g;
@@ -1085,9 +1085,9 @@ void calcRadarColour(UBYTE* tileBitmap, UDWORD tileNumber)
 		tBlue	+=	blue;
 	}
 	/* Get average of each component */
-	fRed	=	(UBYTE) (tRed/TILE_SIZE);
-	fGreen	=	(UBYTE) (tGreen/TILE_SIZE);
-	fBlue	=	(UBYTE) (tBlue/TILE_SIZE);
+	fRed	=	(uint8_t) (tRed/TILE_SIZE);
+	fGreen	=	(uint8_t) (tGreen/TILE_SIZE);
+	fBlue	=	(uint8_t) (tBlue/TILE_SIZE);
 #else
   //this routine only checks 64 pixels
   //offset half a step at the start
@@ -1113,9 +1113,9 @@ void calcRadarColour(UBYTE* tileBitmap, UDWORD tileNumber)
     tileBitmap += ((TILE_HEIGHT / (SAMPLES)) * TILE_WIDTH);
   }
   /* Get average of each component */
-  fRed = static_cast<UBYTE>(tRed / (SAMPLES * SAMPLES));
-  fGreen = static_cast<UBYTE>(tGreen / (SAMPLES * SAMPLES));
-  fBlue = static_cast<UBYTE>(tBlue / (SAMPLES * SAMPLES));
+  fRed = static_cast<uint8_t>(tRed / (SAMPLES * SAMPLES));
+  fGreen = static_cast<uint8_t>(tGreen / (SAMPLES * SAMPLES));
+  fBlue = static_cast<uint8_t>(tBlue / (SAMPLES * SAMPLES));
 #endif
   tileColours[tileNumber] = iV_PaletteNearestColour(fRed, fGreen, fBlue);
 }
@@ -1127,12 +1127,12 @@ void calcRadarColour(UBYTE* tileBitmap, UDWORD tileNumber)
 //
 // Assumes tile is even number of pixels wide.
 //
-void	calcRadarColour(UBYTE *tileBitmap,UWORD *tileClut, UDWORD tileNumber)
+void	calcRadarColour(uint8_t *tileBitmap,UWORD *tileClut, UDWORD tileNumber)
 {
 	UDWORD	i;
-	UBYTE	penNumber;
-	UBYTE	fRed,fGreen,fBlue;
-	UBYTE	red,green,blue;
+	uint8_t	penNumber;
+	uint8_t	fRed,fGreen,fBlue;
+	uint8_t	red,green,blue;
 	UDWORD	tRed,tGreen,tBlue;
 
 	/* Zero all totals */
@@ -1142,7 +1142,7 @@ void	calcRadarColour(UBYTE *tileBitmap,UWORD *tileClut, UDWORD tileNumber)
 	for(i=0; i<TILE_SIZE/8; i++)
 	{
 		/* Get pixel colour index */
-		penNumber = (UBYTE)(tileBitmap[i] & 0xf0)>>4;
+		penNumber = (uint8_t)(tileBitmap[i] & 0xf0)>>4;
 
 		/* Get the r,g,b components */
 		red		=	(tileClut[penNumber]&0x1f) << 3;
@@ -1154,7 +1154,7 @@ void	calcRadarColour(UBYTE *tileBitmap,UWORD *tileClut, UDWORD tileNumber)
 		tBlue	+=	blue;
 
 		/* Get pixel colour index */
-		penNumber = (UBYTE)(tileBitmap[i] & 0x0f);
+		penNumber = (uint8_t)(tileBitmap[i] & 0x0f);
 
 		/* Get the r,g,b components */
 		red		=	(tileClut[penNumber]&0x1f) << 3;
@@ -1167,11 +1167,11 @@ void	calcRadarColour(UBYTE *tileBitmap,UWORD *tileClut, UDWORD tileNumber)
 	}
 
 	/* Get average of each component */
-	fRed	=	(UBYTE) (tRed/(TILE_SIZE/4));
-	fGreen	=	(UBYTE) (tGreen/(TILE_SIZE/4));
-	fBlue	=	(UBYTE) (tBlue/(TILE_SIZE/4));
+	fRed	=	(uint8_t) (tRed/(TILE_SIZE/4));
+	fGreen	=	(uint8_t) (tGreen/(TILE_SIZE/4));
+	fBlue	=	(uint8_t) (tBlue/(TILE_SIZE/4));
 
-	tileColours[tileNumber] = (UBYTE)iV_PaletteNearestColour(fRed,fGreen,fBlue);
+	tileColours[tileNumber] = (uint8_t)iV_PaletteNearestColour(fRed,fGreen,fBlue);
 }
 #endif // End of psx version (calcRadarColour).
 
@@ -1319,7 +1319,7 @@ static void radUpdate_PSX(UWORD mapWidth,UWORD mapHeight)
 }
 
 
-extern void TransBoxFillRGB_psx(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1,UBYTE Red,UBYTE Green,UBYTE Blue);
+extern void TransBoxFillRGB_psx(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1,uint8_t Red,uint8_t Green,uint8_t Blue);
 
 void DrawRadar_PSX(void)
 {

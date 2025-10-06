@@ -249,7 +249,7 @@ static void orderDroids(void);
 #define STAT_BUTHEIGHT 46
 
 /* Close strings */
-static STRING pCloseText[] = "X";
+static char pCloseText[] = "X";
 
 /* Player button strings */
 static const char *apPlayerText[] = {
@@ -403,8 +403,8 @@ static FEATURE_STATS **apsFeatureList;
 // needs to be UWORD sized for Patches
 static UWORD *pList;
 static UWORD *pSList;
-// static UBYTE			*pList;
-// static UBYTE			*pSList;
+// static uint8_t			*pList;
+// static uint8_t			*pSList;
 
 /* Store a list of component stats pointers for the design screen */
 UDWORD numComponent;
@@ -441,7 +441,7 @@ static BASE_OBJECT *psStatsScreenOwner = nullptr;
 
 #ifdef INCLUDE_PRODSLIDER
 // Size of a production run for manufacturing.
-static UBYTE ProductionRun = 1;
+static uint8_t ProductionRun = 1;
 #endif
 
 // Buffer to hold the 3D view for the Intelligence Screen
@@ -1861,7 +1861,7 @@ static void intRunStats(void)
 #ifdef INCLUDE_PRODSLIDER
   UDWORD statID;
   UDWORD Power = 0;
-  UBYTE Quantity;
+  uint8_t Quantity;
   BASE_OBJECT *psOwner;
   STRUCTURE *psStruct;
   FACTORY *psFactory;
@@ -1892,7 +1892,7 @@ static void intRunStats(void)
       }
       else
       {
-        Quantity = (UBYTE)(widgGetSliderPos(psWScreen, IDSTAT_SLIDER) + 1);
+        Quantity = (uint8_t)(widgGetSliderPos(psWScreen, IDSTAT_SLIDER) + 1);
         // Quantity = widgGetSliderPos(psWScreen,IDSTAT_SLIDER);
       }
     }
@@ -1911,7 +1911,7 @@ static void intRunStats(void)
         }*/
         if (Power * Quantity > asPower[selectedPlayer]->currentPower)
         {
-          Quantity = (UBYTE)(asPower[selectedPlayer]->currentPower / Power);
+          Quantity = (uint8_t)(asPower[selectedPlayer]->currentPower / Power);
         }
       }
     }
@@ -2399,7 +2399,7 @@ static void intProcessStats(UDWORD id)
       {
         // get the stats
         psStats = ppsStatsList[id - IDSTAT_START];
-                        if (productionPlayer == static_cast<SBYTE>(selectedPlayer))
+                        if (productionPlayer == static_cast<int8_t>(selectedPlayer))
         {
           auto psFactory = (FACTORY *)((STRUCTURE *)psObjSelected)->pFunctionality;
 
@@ -3012,7 +3012,7 @@ int PulseRGB(iRGB8 *rgb, int *Dir, int Min, int Max)
   return Negd;
 }
 
-void ClearWashColour(UBYTE r, UBYTE g, UBYTE b)
+void ClearWashColour(uint8_t r, uint8_t g, uint8_t b)
 {
   int i;
 
@@ -5295,10 +5295,10 @@ void intUpdateManufactureLimits(WIDGET *psWidget, struct W_CONTEXT *psContext)
   if (CurDroids > MaxDroids)
     CurDroids = MaxDroids;
 
-  Label->aText[0] = static_cast<UBYTE>('0' + CurDroids / 10);
-  Label->aText[1] = static_cast<UBYTE>('0' + CurDroids % 10);
-  Label->aText[3] = static_cast<UBYTE>('0' + MaxDroids / 10);
-  Label->aText[4] = static_cast<UBYTE>('0' + MaxDroids % 10);
+  Label->aText[0] = static_cast<uint8_t>('0' + CurDroids / 10);
+  Label->aText[1] = static_cast<uint8_t>('0' + CurDroids % 10);
+  Label->aText[3] = static_cast<uint8_t>('0' + MaxDroids / 10);
+  Label->aText[4] = static_cast<uint8_t>('0' + MaxDroids % 10);
 }
 
 /* Add the stats widgets to the widget screen */
@@ -5774,7 +5774,7 @@ static BOOL _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
       if (bMultiPlayer)
       {
         STRUCTURE *psOtherStruct;
-        UBYTE ii;
+        uint8_t ii;
         for (ii = 0; ii < MAX_PLAYERS; ii++)
           if (ii != selectedPlayer && aiCheckAlliances(selectedPlayer, ii))
             // check each research facility to see if they are doing this topic.
@@ -6499,7 +6499,7 @@ static void intStatsRMBPressed(UDWORD id)
     // this now causes the production run to be decreased by one
 #ifdef INCLUDE_FACTORYLISTS
 
-            if (productionPlayer == static_cast<SBYTE>(selectedPlayer))
+            if (productionPlayer == static_cast<int8_t>(selectedPlayer))
     {
       auto psFactory = (FACTORY *)((STRUCTURE *)psObjSelected)->pFunctionality;
 
@@ -6760,7 +6760,7 @@ void flashReticuleButton(UDWORD buttonID)
   if (psButton)
   {
     // set flashing byte to true
-    UDWORD flash = (static_cast<UBYTE>(TRUE) & 0xff) << 24;
+    UDWORD flash = (static_cast<uint8_t>(TRUE) & 0xff) << 24;
     psButton->pUserData = (void *)(flash | (UDWORD)psButton->pUserData);
   }
 #endif
@@ -6775,12 +6775,12 @@ void stopReticuleButtonFlash(UDWORD buttonID)
   if (psButton)
   {
     // clear flashing byte
-    UBYTE DownTime = static_cast<UBYTE>(UNPACKDWORD_QUAD_C((UDWORD)psButton->pUserData));
-    UBYTE Index = static_cast<UBYTE>(UNPACKDWORD_QUAD_D((UDWORD)psButton->pUserData));
-    UBYTE flashing = static_cast<UBYTE>(UNPACKDWORD_QUAD_A((UDWORD)psButton->pUserData));
-    UBYTE flashTime = static_cast<UBYTE>(UNPACKDWORD_QUAD_B((UDWORD)psButton->pUserData));
+    uint8_t DownTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_C((UDWORD)psButton->pUserData));
+    uint8_t Index = static_cast<uint8_t>(UNPACKDWORD_QUAD_D((UDWORD)psButton->pUserData));
+    uint8_t flashing = static_cast<uint8_t>(UNPACKDWORD_QUAD_A((UDWORD)psButton->pUserData));
+    uint8_t flashTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_B((UDWORD)psButton->pUserData));
 
-    flashing = static_cast<UBYTE>(FALSE);
+    flashing = static_cast<uint8_t>(FALSE);
     flashTime = 0;
     psButton->pUserData = (void *)(PACKDWORD_QUAD(flashTime, flashing, DownTime, Index));
     // psButton->pUserData = (void *)(((UDWORD)psButton->pUserData) & 0x00ffffff);
@@ -7110,7 +7110,7 @@ void intCheckResearchButton(void)
     // set to value that won't be reached in fillResearchList
     // needs to be UWORD sized for the Patches
     UWORD index = static_cast<UWORD>(numResearch + 1);
-    // index = (UBYTE)(numResearch + 1);
+    // index = (uint8_t)(numResearch + 1);
     // calculate the list
     UWORD count = fillResearchList(pList, selectedPlayer, index, MAXRESEARCH);
     if (count)

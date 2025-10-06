@@ -123,8 +123,8 @@ using SVMESH = struct
   // Extra data for water.
   SDWORD wx, wy, wz;
   PIELIGHT wlight;
-  UBYTE drawInfo;
-  UBYTE bWater;
+  uint8_t drawInfo;
+  uint8_t bWater;
 };
 
 extern SVMESH tileScreenInfo[LAND_YGRD][LAND_XGRD];

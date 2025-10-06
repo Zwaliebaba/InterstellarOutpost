@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "StrRes.h"
 #include "LegacyDebug.h"
-#include "heap.h"
 #include "Mem.h"
 #include "StrResLY.h"
 #include "Treap.h"
@@ -19,17 +18,14 @@ static BOOL strresAllocBlock(STR_BLOCK** ppsBlock, UDWORD size)
   if (!*ppsBlock)
   {
     DBERROR(("strresAllocBlock: Out of memory - 1"));
-    return FALSE;
   }
 
-  (*ppsBlock)->apStrings = static_cast<STRING**>(MALLOC(sizeof(STRING *) * size));
+  (*ppsBlock)->apStrings = static_cast<char**>(MALLOC(sizeof(char *) * size));
   if (!(*ppsBlock)->apStrings)
   {
     DBERROR(("strresAllocBlock: Out of memory - 2"));
-    FREE(*ppsBlock);
-    return FALSE;
   }
-  memset((*ppsBlock)->apStrings, 0, sizeof(STRING*) * size);
+  memset((*ppsBlock)->apStrings, 0, sizeof(char*) * size);
 
 #ifdef _DEBUG
   (*ppsBlock)->aUsage = static_cast<UDWORD*>(MALLOC(sizeof(UDWORD) * size));
@@ -42,9 +38,7 @@ static BOOL strresAllocBlock(STR_BLOCK** ppsBlock, UDWORD size)
 /* Initialize the string system */
 BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext)
 {
-  STR_RES* psRes;
-
-  psRes = static_cast<STR_RES*>(MALLOC(sizeof(STR_RES)));
+  STR_RES* psRes = static_cast<STR_RES*>(MALLOC(sizeof(STR_RES)));
   if (!psRes)
   {
     DBERROR(("strresCreate: Out of memory"));
@@ -81,10 +75,7 @@ BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext)
  */
 void strresReleaseIDStrings(STR_RES* psRes)
 {
-  STR_ID* psID;
-
-  
-  for (psID = static_cast<STR_ID*>(TREAP_GETSMALLEST(psRes->psIDTreap)); psID; psID = static_cast<STR_ID*>(TREAP_GETSMALLEST(psRes->psIDTreap)))
+  for (STR_ID* psID = static_cast<STR_ID*>(TREAP_GETSMALLEST(psRes->psIDTreap)); psID; psID = static_cast<STR_ID*>(TREAP_GETSMALLEST(psRes->psIDTreap)))
   {
     TREAP_DEL(psRes->psIDTreap, (UDWORD)psID->pIDStr);
     if (psID->id & ID_ALLOC)
@@ -98,17 +89,15 @@ void strresReleaseIDStrings(STR_RES* psRes)
 /* Shutdown the string system */
 void strresDestroy(STR_RES* psRes)
 {
-  STR_BLOCK* psBlock,* psNext = nullptr;
-  UDWORD i;
+  STR_BLOCK* psNext = nullptr;
 
-  
   // Free the string id's
   strresReleaseIDStrings(psRes);
 
   // Free the strings themselves
-  for (psBlock = psRes->psStrings; psBlock; psBlock = psNext)
+  for (STR_BLOCK* psBlock = psRes->psStrings; psBlock; psBlock = psNext)
   {
-    for (i = psBlock->idStart; i <= psBlock->idEnd; i++)
+    for (UDWORD i = psBlock->idStart; i <= psBlock->idEnd; i++)
     {
 #ifdef DEBUG_GROUP0
 			if (psBlock->aUsage[i - psBlock->idStart] == 0
@@ -142,9 +131,7 @@ void strresDestroy(STR_RES* psRes)
 /* Load a list of string ID's from a memory buffer */
 BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
 {
-  UDWORD i;
-
-  for (i = 0; i < numID; i++)
+  for (UDWORD i = 0; i < numID; i++)
   {
     ASSERT_TEXT(psID->id == psRes->nextID, "strresLoadFixedID: id out of sequence");
 
@@ -163,12 +150,9 @@ BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
 }
 
 /* Return the ID number for an ID string */
-BOOL strresGetIDNum(STR_RES* psRes, const STRING* pIDStr, UDWORD* pIDNum)
+BOOL strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum)
 {
-  STR_ID* psID;
-
-  
-  psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, (UDWORD)pIDStr));
+  STR_ID* psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, (UDWORD)pIDStr));
   if (!psID)
   {
     *pIDNum = 0;
@@ -183,12 +167,9 @@ BOOL strresGetIDNum(STR_RES* psRes, const STRING* pIDStr, UDWORD* pIDNum)
 }
 
 /* Return the ID stored ID string that matches the string passed in */
-BOOL strresGetIDString(STR_RES* psRes, STRING* pIDStr, STRING** ppStoredID)
+BOOL strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID)
 {
-  STR_ID* psID;
-
-  
-  psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, (UDWORD)pIDStr));
+  STR_ID* psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, (UDWORD)pIDStr));
   if (!psID)
   {
     *ppStoredID = nullptr;
@@ -201,16 +182,12 @@ BOOL strresGetIDString(STR_RES* psRes, STRING* pIDStr, STRING** ppStoredID)
 }
 
 /* Store a string */
-BOOL strresStoreString(STR_RES* psRes, STRING* pID, STRING* pString)
+BOOL strresStoreString(STR_RES* psRes, char* pID, char* pString)
 {
-  STR_ID* psID;
-  STRING* pNew;
   STR_BLOCK* psBlock;
-  UDWORD id;
 
-  
   // Find the id for the string
-  psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, (UDWORD)pID));
+  STR_ID* psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, (UDWORD)pID));
   if (!psID)
   {
     // No ID yet so generate a new one
@@ -220,7 +197,7 @@ BOOL strresStoreString(STR_RES* psRes, STRING* pID, STRING* pString)
       DBERROR(("strresStoreString: Out of memory"));
       return FALSE;
     }
-    psID->pIDStr = static_cast<STRING*>(MALLOC(sizeof(STRING) * (stringLen(pID) + 1)));
+    psID->pIDStr = static_cast<char*>(MALLOC(sizeof(char) * (stringLen(pID) + 1)));
     if (!psID->pIDStr)
     {
       DBERROR(("strresStoreString: Out of memory"));
@@ -232,7 +209,7 @@ BOOL strresStoreString(STR_RES* psRes, STRING* pID, STRING* pString)
     psRes->nextID += 1;
     TREAP_ADD(psRes->psIDTreap, (UDWORD)psID->pIDStr, psID);
   }
-  id = psID->id & ~ID_ALLOC;
+  UDWORD id = psID->id & ~ID_ALLOC;
 
   // Find the block to store the string in
   for (psBlock = psRes->psStrings; psBlock->idEnd < id; psBlock = psBlock->psNext)
@@ -254,7 +231,7 @@ BOOL strresStoreString(STR_RES* psRes, STRING* pID, STRING* pString)
   }
 
   // Allocate a copy of the string
-  pNew = static_cast<STRING*>(MALLOC(sizeof(STRING) * (stringLen(pString) + 1)));
+  char* pNew = static_cast<char*>(MALLOC(sizeof(char) * (stringLen(pString) + 1)));
   if (!pNew)
   {
     DBERROR(("strresStoreString: Out of memory"));
@@ -267,7 +244,7 @@ BOOL strresStoreString(STR_RES* psRes, STRING* pID, STRING* pString)
 }
 
 /* Get the string from an ID number */
-STRING* strresGetString(STR_RES* psRes, UDWORD id)
+char* strresGetString(STR_RES* psRes, UDWORD id)
 {
   STR_BLOCK* psBlock;
 
@@ -296,7 +273,7 @@ STRING* strresGetString(STR_RES* psRes, UDWORD id)
 }
 
 /* Load a string resource file */
-BOOL strresLoad(STR_RES* psRes, UBYTE* pData, UDWORD size)
+BOOL strresLoad(STR_RES* psRes, const char* pData, UDWORD size)
 {
   psCurrRes = psRes;
   strresSetInputBuffer(pData, size);
@@ -307,7 +284,7 @@ BOOL strresLoad(STR_RES* psRes, UBYTE* pData, UDWORD size)
 }
 
 /* Return the the length of a STRING */
-UDWORD stringLen(STRING* pStr)
+UDWORD stringLen(const char* pStr)
 {
   UDWORD count = 0;
 
@@ -318,23 +295,21 @@ UDWORD stringLen(STRING* pStr)
 }
 
 /* Copy a STRING */
-void stringCpy(STRING* pDest, STRING* pSrc)
+void stringCpy(char* pDest, const char* pSrc)
 {
   do { *pDest++ = *pSrc; }
   while (*pSrc++);
 }
 
 /* Get the ID number for a string*/
-UDWORD strresGetIDfromString(STR_RES* psRes, STRING* pString)
+UDWORD strresGetIDfromString(const STR_RES* psRes, const char* pString)
 {
-  STR_BLOCK* psBlock,* psNext = nullptr;
-  UDWORD i;
+  STR_BLOCK* psNext;
 
-  
   // Search through all the blocks to find the string
-  for (psBlock = psRes->psStrings; psBlock; psBlock = psNext)
+  for (STR_BLOCK* psBlock = psRes->psStrings; psBlock; psBlock = psNext)
   {
-    for (i = psBlock->idStart; i <= psBlock->idEnd; i++)
+    for (UDWORD i = psBlock->idStart; i <= psBlock->idEnd; i++)
       if (psBlock->apStrings[i - psBlock->idStart])
         if (!strcmp(psBlock->apStrings[i - psBlock->idStart], pString))
           return i;

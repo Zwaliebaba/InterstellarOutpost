@@ -17,7 +17,7 @@ using VAR_INIT = struct _var_init
 {
   INIT_TYPE type;
   SDWORD index;
-  STRING* pString;
+  char* pString;
 };
 
 // store array access data
@@ -28,7 +28,7 @@ using ARRAY_INDEXES = struct _array_indexes
 };
 
 /* Set the current input buffer for the lexer */
-extern void scrvSetInputBuffer(UBYTE* pBuffer, UDWORD size);
+extern void scrvSetInputBuffer(const char* pBuffer, UDWORD size);
 
 extern void scrvGetErrorData(int* pLine, char** ppText);
 
@@ -39,13 +39,13 @@ extern void scrv_error(const char* pMessage, ...);
 extern int scrv_parse(void);
 
 // Lookup a type
-extern BOOL scrvLookUpType(STRING* pIdent, INTERP_TYPE* pType);
+extern BOOL scrvLookUpType(char* pIdent, INTERP_TYPE* pType);
 
 // Lookup a variable identifier
-extern BOOL scrvLookUpVar(STRING* pIdent, UDWORD* pIndex);
+extern BOOL scrvLookUpVar(char* pIdent, UDWORD* pIndex);
 
 // Lookup an array identifier
-extern BOOL scrvLookUpArray(STRING* pIdent, UDWORD* pIndex);
+extern BOOL scrvLookUpArray(char* pIdent, UDWORD* pIndex);
 
 // Whether the script is run immediately or stored for later use
 using SCRV_TYPE = enum _scrv_type
@@ -55,10 +55,10 @@ using SCRV_TYPE = enum _scrv_type
 };
 
 // Add a new context to the list
-extern BOOL scrvAddContext(STRING* pID, SCRIPT_CONTEXT* psContext, SCRV_TYPE type);
+extern BOOL scrvAddContext(char* pID, SCRIPT_CONTEXT* psContext, SCRV_TYPE type);
 
 // Get a context from the list
-extern BOOL scrvGetContext(STRING* pID, SCRIPT_CONTEXT** ppsContext);
+extern BOOL scrvGetContext(char* pID, SCRIPT_CONTEXT** ppsContext);
 
 // Add a new base pointer variable
 extern BOOL scrvAddBasePointer(struct INTERP_VAL* psVal);
@@ -85,7 +85,7 @@ extern void scrvShutDown(void);
 extern void scrvReset(void);
 
 // Load a script value file
-extern BOOL scrvLoad(UBYTE* pData, UDWORD size);
+extern BOOL scrvLoad(const char* pData, UDWORD size);
 
 // Link any object types to the actual pointer values
 //extern BOOL scrvLinkValues(void);
@@ -94,4 +94,4 @@ extern BOOL scrvLoad(UBYTE* pData, UDWORD size);
 extern BOOL scrvGetBaseObj(UDWORD id, BASE_OBJECT** ppsObj);
 
 // Find a string from it's (string)id
-extern BOOL scrvGetString(STRING* pStringID, STRING** ppString);
+extern BOOL scrvGetString(char* pStringID, char** ppString);

@@ -5,8 +5,8 @@
 
 struct ATPART
 {
-  UBYTE status;
-  UBYTE type;
+  uint8_t status;
+  uint8_t type;
   UDWORD size;
   PIEVECTORF position;
   PIEVECTORF velocity;
@@ -29,10 +29,10 @@ extern WT_CLASS atmosGetWeatherType(void);
 
 struct MISTAREA
 {
-  UBYTE type;
-  UBYTE val;
-  UBYTE base;
-  SBYTE vec;
+  uint8_t type;
+  uint8_t val;
+  uint8_t base;
+  int8_t vec;
 };
 
 extern MISTAREA* pMistValues;
