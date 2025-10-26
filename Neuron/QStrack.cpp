@@ -535,18 +535,6 @@ void sound_SetObjectPosition(SDWORD iSample, SDWORD iX, SDWORD iY, SDWORD iZ)
   }
 }
 
-void sound_PauseSample(AUDIO_SAMPLE* psSample)
-{
-  g_uiRet = QSOUND(PauseChannel( g_hQMixer, 0, psSample->iSample ));
-
-  if (g_uiRet != 0)
-  {
-    g_iError = QSOUND(GetLastError());
-    QSOUND(GetErrorText( g_iError, g_szErrMsg, MAX_STR ));
-    DBPRINTF(("sound_PauseSample: %s", g_szErrMsg));
-  }
-}
-
 void sound_ResumeSample(AUDIO_SAMPLE* psSample)
 {
   g_uiRet = QSOUND(RestartChannel( g_hQMixer, 0, psSample->iSample ));

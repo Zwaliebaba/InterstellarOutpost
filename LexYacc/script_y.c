@@ -5611,19 +5611,6 @@ BOOL scriptLookUpType(STRING *pIdent, INTERP_TYPE *pType)
 }
 
 
-/* Reset the local variable symbol table at the end of a function */
-void scriptClearLocalVariables(void)
-{
-	VAR_SYMBOL	*psCurr, *psNext;
-
-	for(psCurr = psLocalVars; psCurr != NULL; psCurr = psNext)
-	{
-		psNext = psCurr->psNext;
-		FREE(psCurr->pIdent);
-		FREE(psCurr);
-	}
-}
-
 /* Add a new variable symbol.
  * If localVariableDef is true a local variable symbol is defined,
  * otherwise a global variable symbol is defined.

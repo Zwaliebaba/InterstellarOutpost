@@ -23,9 +23,6 @@ void cpPrintType(INTERP_TYPE type)
       break;
     case VAL_INT: DBPRINTF(("INT"));
       break;
-    /*	case VAL_FLOAT:
-        DBPRINTF(("FLOAT"));
-        break;*/
     case VAL_STRING: DBPRINTF(("STRING"));
       break;
     case VAL_TRIGGER: DBPRINTF(("TRIGGER"));
@@ -108,9 +105,6 @@ void cpPrintPackedVal(UDWORD* ip)
       break;
     case VAL_INT: DBPRINTF(("INT     : %d", static_cast<SDWORD>(data) ));
       break;
-    /*	case VAL_FLOAT:
-        DBPRINTF(("FLOAT   : %f", (float)data ));
-        break;*/
     case VAL_STRING: DBPRINTF(("STRING  : %s", (char *)data ));
       break;
     case VAL_TRIGGER: DBPRINTF(("TRIGGER : %d", static_cast<SDWORD>(data) ));

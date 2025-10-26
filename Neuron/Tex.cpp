@@ -380,30 +380,6 @@ int iV_TexLoad(char* path, char* filename, int type, iBool palkeep, iBool bColou
 //
 //  currently only for PSX but would make sense for the PC (?)
 //
-BOOL GenerateTEXPAGE(char* Filename, RECT* VramArea, UDWORD Mode, UWORD Clut)
-{
-#ifdef PSX
-		int i;
-		UWORD TPage;
-
-		i=_TEX_INDEX;
-
-		/* Have we used up too many? */
-		if (++_TEX_INDEX > iV_TEX_MAX) 
-		{
-			iV_DEBUG0("Resource TexPageLoad ... too many texture pages\n");
-			return FALSE;
-		}
-
-		/* Store away all the info */
-	 	TPage = GetTPage(Mode,0,VramArea->x,VramArea->y);
-		memcpy(&_TEX_PAGE[i].tex.VRAMpos,VramArea,sizeof(RECT));
-		_TEX_PAGE[i].tex.num	= GetTextureNumber(Filename);		// base on the name e.g.     Page-16-  will return 16
-		_TEX_PAGE[i].tex.tpage = TPage;
-		_TEX_PAGE[i].tex.clut = Clut;		// Not really used ...
-#endif
-  return (TRUE);
-}
 
 #ifdef PSX
 // Scan through the loaded tex pages to see if this one is loaded. Returns TRUE and TexPage points to the loaded entry
@@ -503,20 +479,6 @@ void pie_TexInit(void)
 
 // Check that a texture is  <= 256x256 and 2^n x 2^n in size.
 //
-BOOL iV_TexSizeIsLegal(UDWORD Width, UDWORD Height)
-{
-  if ((Width > 256) || (Height > 256))
-    return FALSE;
-
-  if (!iV_IsPower2(Width))
-    return FALSE;
-
-  //  For now don't limit height to 2^n.
-  if (!iV_IsPower2(Height))
-    return FALSE;
-
-  return TRUE;
-}
 
 // Return TRUE if the given value is 2^n.
 //

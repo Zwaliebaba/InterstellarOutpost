@@ -35,29 +35,6 @@ BOOL sendLasSat(uint8_t player, STRUCTURE* psStruct, BASE_OBJECT* psObj);
 BOOL recvLasSat(NETMSG* pMsg);
 
 // ////////////////////////////////////////////////////////////////////////////
-// Level ground. A small function for updating the ground below a structure.
-// if and when this gets broken the code was pinched from droidupdatefoundation();
-/*BOOL levelGround(UDWORD atx, UDWORD aty, UDWORD atz, UDWORD baseWidth,UDWORD baseBreadth)
-{
-	UDWORD				x = atx >> TILE_SHIFT;
-	UDWORD				y = aty >> TILE_SHIFT;
-	uint8_t				width, breadth;
-
-	for (breadth=0; breadth < (uint8_t)(baseBreadth + 1); breadth++)
-	{
-		for (width=0; width < (uint8_t)(baseWidth + 1); width++)
-		{	
-			while((x+width-1)<0)width++;
-			while((y+breadth-1)<0)breadth++;
-
-			setTileHeight(x + width-1, y + breadth-1, atz);
-		}
-	}
-	return TRUE;
-}
-*/
-
-// ////////////////////////////////////////////////////////////////////////////
 // structures
 
 // ////////////////////////////////////////////////////////////////////////////

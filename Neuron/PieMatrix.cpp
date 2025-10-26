@@ -275,27 +275,6 @@ int32 pie_RotProj(iVector* v3d, iPoint* v2d)
 //*
 //******
 
-void pie_MatCreate(iVector* r, SDMATRIX* m)
-
-{
-  int crx = COS(r->x);
-  int cry = COS(r->y);
-  int crz = COS(r->z);
-  int srx = SIN(r->x);
-  int sry = SIN(r->y);
-  int srz = SIN(r->z);
-
-  m->a = (((cry * crz) - (((sry * srx) >> FP12_SHIFT) * srz)) >> FP12_SHIFT);
-  m->b = (((cry * srz) + (((sry * srx) >> FP12_SHIFT) * crz)) >> FP12_SHIFT);
-  m->c = ((-sry * crx) >> FP12_SHIFT);
-  m->d = ((-crx * srz) >> FP12_SHIFT);
-  m->e = ((crx * crz) >> FP12_SHIFT);
-  m->f = srx;
-  m->g = (((sry * crz) + (((cry * srx) >> FP12_SHIFT) * srz)) >> FP12_SHIFT);
-  m->h = (((sry * srz) - (((cry * srx) >> FP12_SHIFT) * crz)) >> FP12_SHIFT);
-  m->i = ((cry * crx) >> FP12_SHIFT);
-}
-
 //*************************************************************************
 
 void pie_SetGeometricOffset(int x, int y)
@@ -309,8 +288,6 @@ void pie_SetGeometricOffset(int x, int y)
 // all these routines use the PC format of iVertex ... and are not used on the PSX
 //*************************************************************************
 
-BOOL pie_Clockwise(iVertex* s) { return (((s[1].y - s[0].y) * (s[2].x - s[1].x)) <= ((s[1].x - s[0].x) * (s[2].y - s[1].y))); }
-
 BOOL pie_PieClockwise(PIEVERTEX* s) { return (((s[1].sy - s[0].sy) * (s[2].sx - s[1].sx)) <= ((s[1].sx - s[0].sx) * (s[2].sy - s[1].sy))); }
 #endif
 
@@ -323,17 +300,6 @@ BOOL pie_PieClockwise(PIEVERTEX* s) { return (((s[1].sy - s[0].sy) * (s[2].sx - 
 //* on exit	v2 = inverse-rotated vector
 //*
 //******
-
-void pie_VectorInverseRotate0(iVector* v1, iVector* v2)
-{
-  int32 x = v1->x;
-  int32 y = v1->y;
-  int32 z = v1->z;
-
-  v2->x = (x * psMatrix->a + y * psMatrix->b + z * psMatrix->c) >> FP12_SHIFT;
-  v2->y = (x * psMatrix->d + y * psMatrix->e + z * psMatrix->f) >> FP12_SHIFT;
-  v2->z = (x * psMatrix->g + y * psMatrix->h + z * psMatrix->i) >> FP12_SHIFT;
-}
 
 //*************************************************************************
 //*** setup transformation matrices/quaternions and trig tables

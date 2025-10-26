@@ -8,6 +8,7 @@
 #include "rendfunc.h"
 #include "Script.h"
 #include "ScriptTabs.h"
+#include "Stack.h"
 #include "WinMain.h"
 
 // current game level
@@ -131,14 +132,13 @@ BOOL scrGenExternGet(UDWORD index)
 BOOL scrGenExternSet(UDWORD index)
 {
   INTERP_VAL sVal;
-  INTERP_TYPE type;
-  SDWORD val;
 
   // Get the value and store it in type,val
   if (!stackPop(&sVal))
     return FALSE;
-  type = sVal.type;
-  val = sVal.v.ival;
+
+  INTERP_TYPE type = sVal.type;
+  SDWORD val = sVal.v.ival;
 
   switch (index)
   {

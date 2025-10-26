@@ -6,8 +6,6 @@
 #include <dsound.h>
 #pragma warning (default : 4201 4214 4115)
 
-#define IDIRECTPLAY2_OR_GREATER
-
 // Constants
 #define MaxNumberOfPlayers	8					// max number of players in a game.
 #define MaxMsgSize			8000				// max size of a message in bytes.
@@ -103,9 +101,6 @@ extern BOOL NETsend(NETMSG* msg, DPID player, BOOL guarantee);		// send to playe
 extern BOOL NETbcast(NETMSG* msg, BOOL guarantee);			// broadcast to everyone, possibly guaranteed
 extern BOOL NETrecv(NETMSG* msg);							// recv a message if possible
 
-extern UCHAR NETsendFile(BOOL newFile, CHAR* fileName, DPID player);	// send file chunk.
-extern UCHAR NETrecvFile(NETMSG* pMsg);							// recv file chunk
-
 extern HRESULT NETclose(void);							// close current game
 extern HRESULT NETshutdown(void);							// leave the game in play.
 
@@ -116,10 +111,8 @@ extern UDWORD NETgetPacketsRecvd(void);							// return packets sent/recv.  call
 extern UDWORD NETgetRecentBytesSent(void);							// more immediate functions.
 extern UDWORD NETgetRecentPacketsSent(void);
 extern UDWORD NETgetRecentBytesRecvd(void);
-extern UDWORD NETgetRecentPacketsRecvd(void);
 
-// from netjoin.c
-extern DWORD NETgetGameFlags(UDWORD flag);					// return one of the four flags(dword) about the game.
+// return one of the four flags(dword) about the game.
 extern DWORD NETgetGameFlagsUnjoined(UDWORD gameid, UDWORD flag);	// return one of the four flags(dword) about the game.
 extern BOOL NETsetGameFlags(UDWORD flag, DWORD value);		// set game flag(1-4) to value.		
 extern BOOL NEThaltJoining(void);							// stop new players joining this game
@@ -137,8 +130,8 @@ extern BOOL NETgetGlobalPlayerData(DPID dpid,void* pData, DWORD* pSize);
 extern BOOL NETsetLocalPlayerData(DPID dpid,void* pData, DWORD size);
 extern BOOL NETsetGlobalPlayerData(DPID dpid,void* pData, DWORD size);
 
-extern BOOL NETspectate(GUID guidSessionInstance);		// create a spectator
-extern BOOL NETisSpectator(DPID dpid);					// check for spectator staus.
+// create a spectator
+// check for spectator staus.
 
 //from netsupp
 extern BOOL NETlogEntry(const char* str, UDWORD a, UDWORD b);
@@ -183,5 +176,3 @@ extern BOOL DirectPlaySystemMessageHandler(LPVOID);						// what to do with syst
 #define NetAddSt(m,pos,stri) \
 	strcpy(&(m.body[pos]),stri)
 
-#define NetGetSt(m,pos,stri) \
-	strcpy(stri,&(m->body[pos]))

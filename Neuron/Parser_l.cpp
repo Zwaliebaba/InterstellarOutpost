@@ -151,16 +151,12 @@ extern int	yt_getc YY_ARGS((void));
 
 #define	BEGIN		audp__start =
 #define	REJECT		goto audp__reject
-#define	NLSTATE		(audp__lastc = YYNEWLINE)
 #define	YY_INIT \
 	(audp__start = audp_leng = audp__end = 0, audp__lastc = YYNEWLINE)
-#define	audp_more()	goto audp__more
-#define	audp_less(n)	if ((n) < 0 || (n) > audp__end) ; \
-			else { YY_SCANNER; audp_leng = (n); YY_USER; }
 
 YY_DECL void audp__reset YY_ARGS((void));
 YY_DECL int input YY_ARGS((void));
-YY_DECL int unput YY_ARGS((int c));
+YY_DECL
 
 /* functions defined in libl.lib */
 extern int audp_wrap ();
@@ -605,29 +601,7 @@ YY_DECL int input()
 /*f
  * pushback char
  */
-YY_DECL int unput(int c)
-{
-#ifndef YY_PRESERVE
-  if (audp__end >= YYLMAX) { YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E")); }
-  if (audp__end > audp_leng)
-  {
-    audp_text[audp_leng] = audp__save;
-    memmove(audp_text + audp_leng + 1, audp_text + audp_leng, static_cast<size_t>(audp__end - audp_leng));
-    audp_text[audp_leng] = 0;
-  }
-  audp__end++;
-  audp__save = static_cast<char>(c);
-#else
-	if (audp__push <= audp__save) {
-		YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E"));
-	} else {
-		*--audp__push = c;
-#endif
-  if (c == YYNEWLINE)
-    audp_lineno--;
-  /* endif */
-  return c;
-}
+YY_DECL
 
 
 BOOL ParseFile(char szFileName[])

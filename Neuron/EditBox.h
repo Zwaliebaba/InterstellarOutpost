@@ -25,7 +25,7 @@ struct W_EDITBOX : public WIDGET
   UWORD printChars;					// The number of characters appearing in the box
   UWORD printWidth;					// The pixel width of the characters in the box
   WIDGET_DISPLAY pBoxDisplay;			// Optional callback to display the edit box background.
-  FONT_DISPLAY pFontDisplay;				// Optional callback to display a string.
+    // Optional callback to display a string.
   SWORD HilightAudioID;					// Audio ID for form clicked sound
   SWORD ClickedAudioID;					// Audio ID for form hilighted sound
   WIDGET_AUDIOCALLBACK AudioCallback;		// Pointer to audio callback function

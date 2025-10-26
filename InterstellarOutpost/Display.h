@@ -32,8 +32,6 @@ extern void scroll(void);
 
 extern BOOL DrawnInLastFrame(SDWORD Frame);
 
-BOOL LoadLevelGraphics(uint8_t LevelNumber);
-
 // Clear all selections.
 extern void clearSel(void);
 // Clear all selections and stop driver mode.

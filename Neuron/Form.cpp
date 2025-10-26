@@ -1314,7 +1314,6 @@ void formDisplayTabbed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
     psForm->pFormDisplay((WIDGET*)psForm, xOffset, yOffset, (UDWORD*)psForm->aColours);
   else
   {
-    //	screenSetLineColour(0,0,0);
     /* Draw the form outline */
     if (!(psForm->style & WFORM_INVISIBLE))
     {

@@ -215,41 +215,6 @@ BASEANIM* anim_LoadFromBuffer(const char* pBuffer, UDWORD size)
   return g_animGlobals.psAnimList;
 }
 
-UWORD anim_GetAnimID(char* szName)
-{
-  char* cPos = strstr(szName, ".ani");
-
-  if (cPos == nullptr)
-  {
-    DBERROR(("anim_GetAnimID: %s isn't .ani file\n"));
-    return NO_ANIM;
-  }
-
-  /* find matching anim string in list */
-  BASEANIM* psAnim = g_animGlobals.psAnimList;
-  while (psAnim != nullptr && _stricmp(psAnim->szFileName, szName) != 0)
-    psAnim = psAnim->psNext;
-
-  if (psAnim != nullptr)
-    return psAnim->uwID;
-  return NO_ANIM;
-}
-
-iIMDShape* anim_GetShapeFromID(UWORD uwID)
-{
-  /* find matching anim id in list */
-  BASEANIM* psAnim = g_animGlobals.psAnimList;
-  while (psAnim != nullptr && psAnim->uwID != uwID)
-    psAnim = psAnim->psNext;
-
-  if (psAnim == nullptr)
-    return nullptr;
-  ANIM3D* psAnim3D = (ANIM3D*)psAnim;
-
-  
-  return psAnim3D->psFrames;
-}
-
 UWORD anim_GetFrame3D(ANIM3D* psAnim, UWORD uwObj, UDWORD udwGameTime, UDWORD udwStartTime, UDWORD udwStartDelay, VECTOR3D* psVecPos,
                       VECTOR3D* psVecRot, VECTOR3D* psVecScale)
 {

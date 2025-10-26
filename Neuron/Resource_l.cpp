@@ -149,13 +149,11 @@ extern int	yt_getc YY_ARGS((void));
 
 YY_DECL void res__reset YY_ARGS((void));
 YY_DECL int input YY_ARGS((void));
-YY_DECL int unput YY_ARGS((int c));
+YY_DECL
 
 /* functions defined in libl.lib */
 extern int res_wrap YY_ARGS((void));
 extern void res_error YY_ARGS((const char *fmt, ...));
-extern void res_comment YY_ARGS((char *term));
-extern int res_mapch YY_ARGS((int delim, int escape));
 
 #include "LegacyDebug.h"
 #include "ResLY.h"
@@ -645,48 +643,6 @@ using YY_SAVED = struct res__save_block_tag
   char savetext[YYLMAX + 1];
   res__state_t savestate[YYLMAX + 1];
 };
-
-YY_SAVED* res_SaveScan(FILE* fp)
-{
-  YY_SAVED* p;
-
-  if ((p = static_cast<YY_SAVED*>(malloc(sizeof(*p)))) == nullptr)
-    return p;
-
-  p->oldfp = res_in;
-  p->oldline = res_lineno;
-  p->oldend = res__end;
-  p->oldstart = res__start;
-  p->oldlastc = res__lastc;
-  p->oldleng = res_leng;
-  (void)memcpy(p->savetext, res_text, sizeof res_text);
-  (void)memcpy(p->savestate, res__sbuf, sizeof res__sbuf);
-
-  res_in = fp;
-  res_lineno = 1;
-  YY_INIT;
-
-  return p;
-}
-
-/*f
- * Restore previous LEX state
- */
-void res_RestoreScan(YY_SAVED* p)
-{
-  if (p == nullptr)
-    return;
-  res_in = p->oldfp;
-  res_lineno = p->oldline;
-  res__end = p->oldend;
-  res__start = p->oldstart;
-  res__lastc = p->oldlastc;
-  res_leng = p->oldleng;
-
-  (void)memcpy(res_text, p->savetext, sizeof res_text);
-  (void)memcpy(res__sbuf, p->savestate, sizeof res__sbuf);
-  free(p);
-}
 
 /*
  * User-callable re-initialization of res_lex()

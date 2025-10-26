@@ -5,7 +5,6 @@
 
 extern void runConnectionScreen(void);
 extern BOOL startConnectionScreen(void);
-extern void intProcessConnection(UDWORD id);
 
 extern void runGameFind(void);
 extern void startGameFind(void);

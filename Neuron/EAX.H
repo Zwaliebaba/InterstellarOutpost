@@ -23,15 +23,8 @@ extern "C"
 #define EAX_NUM_STANDARD_PROPERTIES (DSPROPERTY_EAX_DAMPING + 1)
 
   // use this structure for get/set all properties...
-  using EAX_REVERBPROPERTIES = struct
-  {
-    unsigned long environment;          // 0 to EAX_ENVIRONMENT_COUNT-1
-    float fVolume;                      // 0 to 1
-    float fDecayTime_sec;               // seconds, 0.1 to 100
-    float fDamping;                     // 0 to 1
-  };
 
-  enum
+enum
   {
     EAX_ENVIRONMENT_GENERIC,                // factory default
     EAX_ENVIRONMENT_PADDEDCELL,
@@ -103,10 +96,6 @@ extern "C"
   };
 
   // use this structure for get/set all properties...
-  using EAXBUFFER_REVERBPROPERTIES = struct
-  {
-    float fMix;                          // linear factor, 0.0F to 1.0F
-  };
 
 #define EAX_REVERBMIX_USEDISTANCE -1.0F // out of normal range
   // signifies the reverb engine should
@@ -114,7 +103,7 @@ extern "C"
   // based on distance
 
 #ifdef __cplusplus
-}
+} ;;
 #endif // __cplusplus
 
 #endif

@@ -138,15 +138,6 @@ FRACT trigCos(SDWORD angle)
   return aCos[angle % TRIG_DEGREES];
 }
 
-FRACT trigInvSin(FRACT val)
-{
-  SDWORD index;
-
-  index = MAKEINT(FRACTmul(val, MAKEFRACT((TRIG_ACCURACY-1)/2))) + (TRIG_ACCURACY - 1) / 2;
-
-  return aInvSin[index & TRIG_ACCMASK];
-}
-
 FRACT trigInvCos(FRACT val)
 {
   SDWORD index;

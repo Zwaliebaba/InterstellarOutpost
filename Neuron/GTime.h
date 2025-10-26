@@ -25,9 +25,6 @@ extern BOOL gameTimeInit(void);
 /* Call this each loop to update the game timer */
 extern void gameTimeUpdate(void);
 
-/* Returns TRUE if gameTime is stopped. */
-extern BOOL gameTimeIsStopped(void);
-
 /* Call this to stop the game timer */
 extern void gameTimeStop(void);
 
@@ -43,9 +40,6 @@ void gameTimeResetMod(void);
 void gameTimeSetMod(FRACT mod);
 // get the current time modifier
 void gameTimeGetMod(FRACT* pMod);
-
-// get the current time modifier
-void gameTimeGetModifier(UDWORD* pMod, UDWORD* pFactor);
 
 /* Useful for periodical stuff */
 /* Will return a number that climbs over tickFrequency game ticks and ends up in the required range. */

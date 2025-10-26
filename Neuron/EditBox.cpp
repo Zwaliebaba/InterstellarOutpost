@@ -59,8 +59,7 @@ BOOL editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
   (*ppsWidget)->pUserData = psInit->pUserData;
   (*ppsWidget)->UserData = psInit->UserData;
   (*ppsWidget)->pBoxDisplay = psInit->pBoxDisplay;
-  (*ppsWidget)->pFontDisplay = psInit->pFontDisplay;
-  (*ppsWidget)->AudioCallback = WidgGetAudioCallback();
+    (*ppsWidget)->AudioCallback = WidgGetAudioCallback();
   (*ppsWidget)->HilightAudioID = WidgGetHilightAudioID();
   (*ppsWidget)->ClickedAudioID = WidgGetClickedAudioID();
 

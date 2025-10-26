@@ -391,19 +391,3 @@ void blockUnsuspendUsage(void)
   psSuspendedHeap = nullptr;
 }
 
-void blockCurrentBlockInfo()
-{
-#ifdef _DEBUG
-
-  BLOCK_HEAP* psCurHeap = memGetBlockHeap();
-  if (psCurHeap == nullptr)
-    DBPRINTF(("*** No current block defined\n"));
-  else
-  {
-    UDWORD Left = static_cast<UDWORD>((psCurHeap->psBlocks->pMem) + (psCurHeap->psBlocks->size) - (psCurHeap->psBlocks->pFree));
-
-    DBPRINTF(("ptr={} init={} ext={} (Start=${:x} Free=${:x} Left={})\n",(void*)psCurHeap,psCurHeap->init,psCurHeap->ext,
-      (void*)psCurHeap->psBlocks->pMem,(void*)psCurHeap->psBlocks->pFree,Left));
-  }
-#endif
-}

@@ -738,34 +738,6 @@ void displayProximityMessage(PROXIMITY_DISPLAY* psProxDisp)
   psProxDisp->psMessage->read = TRUE;
 }
 
-/*void storeProximityScreenCoords(MESSAGE *psMessage, SDWORD x, SDWORD y)
-{
-  PROXIMITY_DISPLAY		*psProxDisp = NULL;
-
-  psProxDisp = getProximityDisplay(psMessage);
-  if (psProxDisp)
-  {
-    psProxDisp->screenX = x;
-    psProxDisp->screenY = y;
-  }
-  else
-  {
-    Fatal("Unable to find proximity display"));
-  }
-}*/
-
-PROXIMITY_DISPLAY* getProximityDisplay(MESSAGE* psMessage)
-{
-  if (apsProxDisp[psMessage->player]->psMessage == psMessage)
-    return apsProxDisp[psMessage->player];
-  for (PROXIMITY_DISPLAY* psCurr = apsProxDisp[psMessage->player]; psCurr != nullptr; psCurr = psCurr->psNext)
-  {
-    if (psCurr->psMessage == psMessage)
-      return psCurr;
-  }
-  return nullptr;
-}
-
 //check for any messages using this viewdata and remove them
 //void checkMessages(VIEWDATA *psViewData)
 void checkMessages(MSG_VIEWDATA* psViewData)

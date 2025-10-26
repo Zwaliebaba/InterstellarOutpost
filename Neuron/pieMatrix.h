@@ -37,9 +37,6 @@ extern SDWORD aSinTable[];
 #define COS(X)				   rcos(angle_IVIS2PSX(X))
 
 #endif
-#define pie_INVTRANSX(X)		psMatrix->j = (X)<<FP12_SHIFT
-#define pie_INVTRANSY(Y)		psMatrix->k = (Y)<<FP12_SHIFT
-#define pie_INVTRANSZ(Z)		psMatrix->l = (Z)<<FP12_SHIFT
 #define pie_MATTRANS(X,Y,Z)		{	psMatrix->j = (X)<<FP12_SHIFT;				\
 									psMatrix->k = (Y)<<FP12_SHIFT;				\
 									psMatrix->l = (Z)<<FP12_SHIFT;	}
@@ -122,9 +119,9 @@ extern int32 pie_RotProj(iVector* v3d, iPoint* v2d);
 //*************************************************************************
 
 extern void pie_VectorNormalise(iVector* v);
-extern void pie_VectorInverseRotate0(iVector* v1, iVector* v2);
+
 extern void pie_SurfaceNormal(iVector* p1, iVector* p2, iVector* p3, iVector* v);
-extern BOOL pie_Clockwise(iVertex* s);
+
 extern void pie_SetGeometricOffset(int x, int y);
 
 #ifdef _WIN32

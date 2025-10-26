@@ -13,7 +13,6 @@
 #define MEMORY_SET		TRUE
 
 /* Number of bytes after which memory amounts are displayed in Kb */
-#define SHOW_KB_LIMIT	(0x400)
 
 /* What functions to use for the real malloc and free */
 #ifdef _WIN32
@@ -32,16 +31,6 @@ static BLOCK_HEAP* psCurrBlockHeap;
 void memMemoryDump(MEM_NODE* Node);
 
 /* Initialize the memory system */
-BOOL memInitialize(void)
-{
-  if (psMemRoot != nullptr)
-    DBPRINTF(("memInitialize: *** WARNING *** : memory still allocated??\n"));
-  psMemRoot = nullptr;
-
-  psCurrBlockHeap = nullptr;
-
-  return TRUE;
-}
 
 /* Release the memory treap */
 static void memTreapDestroy(TREAP_NODE* psRoot)

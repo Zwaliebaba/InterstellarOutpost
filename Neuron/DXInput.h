@@ -9,10 +9,6 @@ extern LPDIRECTINPUT8 psDI;
 extern LPDIRECTINPUTDEVICE8 psDIMouse;
 
 // Initialize the Direct X Input system
-BOOL DInpInitialize(void);
-
-// Shut down the DX input system
-void DInpShutDown(void);
 
 // Aquire or release the mouse
 #define DINP_MOUSEACQUIRE       0

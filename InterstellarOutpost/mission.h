@@ -84,7 +84,6 @@ extern void swapMissionPointers(void);
 extern BOOL MissionResUp;
 extern BOOL ClosingMissionRes;
 
-extern void intRemoveMissionResult(void);
 extern void intRemoveMissionResultNoAnim(void);
 extern void intProcessMissionResult(UDWORD id);
 extern void intRunMissionResult(void);
@@ -131,8 +130,7 @@ extern void setNoGoArea(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, uint8_t 
 extern void missionFlyTransportersIn(SDWORD iPlayer, BOOL bTrackTransporter);
 /* move transporter offworld */
 extern void missionMoveTransporterOffWorld(DROID* psTransporter);
-/* pick nearest map edge to point */
-extern void missionGetNearestCorner(UWORD iX, UWORD iY, UWORD* piOffX, UWORD* piOffY);
+
 extern void missionSetReinforcementTime(UDWORD iTime);
 extern UDWORD missionGetReinforcementTime(void);
 

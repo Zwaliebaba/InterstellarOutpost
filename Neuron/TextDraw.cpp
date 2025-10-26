@@ -235,15 +235,7 @@ static int ExtentsStartY;
 static int ExtentsEndX;
 static int ExtentsEndY;
 
-void pie_SetFormattedTextFlags(UDWORD Flags) { FFlags = Flags; }
-
-UDWORD pie_GetFormattedTextFlags(void) { return FFlags; }
-
 static RENDERTEXT_CALLBACK Indirect_pie_DrawText = pie_DrawText;
-
-void SetIndirectDrawTextCallback(const RENDERTEXT_CALLBACK routine) { Indirect_pie_DrawText = routine; }
-
-RENDERTEXT_CALLBACK GetIndirectDrawTextCallback(void) { return Indirect_pie_DrawText; }
 
 #define EXTENTS_USEMAXWIDTH (0)
 #define EXTENTS_USELASTX (1)
@@ -586,55 +578,6 @@ void pie_RenderCharToSurface(UDWORD* lpSurface, SDWORD pitch, IMAGEFILE* ImageFi
   }
 }
 
-void pie_DrawTextToSurface(LPDIRECTDRAWSURFACE4 lpDDSF, char* String, int XPos, int YPos)
-{
-  IVIS_FONT* Font = &iVFonts[ActiveFontID];
-  DDSURFACEDESC2 DD_sd;
-
-  //	pie_BeginTextRender(Font->FontColourIndex);
-  // We lock the surface before blitting video to it.
-  DD_sd.dwSize = sizeof(DD_sd);
-  if (lpDDSF->GetSurfaceDesc(&DD_sd) != DD_OK)
-  {
-    DBERROR(("Sequence player text GetSurfaceDesc failed:"));
-    return;
-  }
-
-  HRESULT hRes = lpDDSF->Lock(nullptr, &DD_sd,DDLOCK_WAIT, nullptr);
-  if (hRes != DD_OK)
-  {
-    DBERROR(("Sequence player text draw buffer lock failed:({})", hRes));
-    return;
-  }
-
-  if (DD_sd.ddpfPixelFormat.dwRGBBitCount != 16)
-  {
-    // We can unlock the suurface now as we have finished with it, 
-    // until the next decode is required
-    lpDDSF->Unlock(nullptr);
-    return;
-  }
-
-  auto lpSurface = static_cast<UDWORD*>(DD_sd.lpSurface);
-
-  while (*String != 0)
-  {
-    int Index = *String;
-    if (Index != ASCII_SPACE)
-    {
-      UWORD ImageID = Font->AsciiTable[Index];
-      pie_RenderCharToSurface(lpSurface, DD_sd.lPitch, Font->FontFile, ImageID, XPos, YPos, 0xffff);
-      XPos += iV_GetImageWidth(Font->FontFile, ImageID) + 1;
-    }
-    else
-      XPos += Font->FontSpaceSize;
-
-    String++;
-  }
-  // We can unlock the suurface now as we have finished with it, 
-  // until the next decode is required
-  lpDDSF->Unlock(nullptr);
-}
 #endif
 
 #if defined(_WIN32) || defined(ROTATEDTEXT)

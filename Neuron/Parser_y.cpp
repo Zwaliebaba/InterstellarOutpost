@@ -183,8 +183,6 @@ static short yyrlen[] = {
 };
 #define YYS0	0
 #define YYDELTA	44
-#define YYNPACT	47
-#define YYNDEF	5
 
 #define YYr39	0
 #define YYr40	1
@@ -203,7 +201,6 @@ static short yyrlen[] = {
 #define YYr12	14
 #define YYrACCEPT	YYr39
 #define YYrERROR	YYr40
-#define YYrLR2	YYr41
 #if YYDEBUG
 char * yysvar[] = {
 	"$accept",
@@ -487,18 +484,13 @@ BOOL ParseResourceFile(const char* pData, UDWORD fileSize)
 
 int audp_parse()
 {
-#ifdef YACC_WINDOWS
-	register short far	*yyp;	/* for table lookup */
-	register short far	*yyq;
-#else
-  register short* yyp;	/* for table lookup */
-  register short* yyq;
-#endif	/* YACC_WINDOWS */
-  register short yyi;
-  register short* yyps;		/* top of state stack */
-  register short yystate;	/* current state */
-  register YYSTYPE* yypv;		/* top of value stack */
-  register int yyj;
+  short* yyp;	/* for table lookup */
+  short* yyq;
+  short yyi;
+  short* yyps;		/* top of state stack */
+  short yystate;	/* current state */
+  YYSTYPE* yypv;		/* top of value stack */
+  int yyj;
 #if YYDEBUG
 	yyTraceItems	yyx;			/* trace block */
 	short	* yytp;

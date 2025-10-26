@@ -18,64 +18,6 @@ static BOOL DIMouseAcquired = FALSE;
 static SDWORD mickeyX, mickeyY, mickeyScale;
 
 // Initialize the DXInput system
-BOOL DInpInitialize(void)
-{
-  // Create the direct input object;
-  HRESULT hr = DirectInput8Create(hInstance, DIRECTINPUT_VERSION,IID_IDirectInput8, (LPVOID*)&psDI, nullptr);
-  if (FAILED(hr))
-  {
-    DBERROR(("DXInpInitialize: couldn't create DI object"));
-    return FALSE;
-  }
-
-  hr = psDI->CreateDevice(GUID_SysMouse, &psDIMouse, nullptr);
-  if (FAILED(hr))
-  {
-    DBERROR(("DXInpInitialize: couldn't create mouse object"));
-    return FALSE;
-  }
-
-  /*	memcpy(&sDataFormat, &c_dfDIMouse, sizeof(DIDATAFORMAT));
-    sDataFormat.dwFlags = DIDF_ABSAXIS;
-    sDataFormat.dwSize = sizeof(DIDATAFORMAT);
-    sDataFormat.dwObjSize = sizeof(DIOBJECTDATAFORMAT);
-    sDataFormat.dwDataSize = 0;
-    sDataFormat.dwNumObjs = 0;
-    sDataFormat.rgodf = NULL;*/
-  hr = psDIMouse->SetDataFormat(&c_dfDIMouse);//&sDataFormat);
-  if (FAILED(hr))
-  {
-    DBERROR(("DXInpInitialize: couldn't set mouse format"));
-    return FALSE;
-  }
-
-  hr = psDIMouse->SetCooperativeLevel(hWndMain, DISCL_EXCLUSIVE | DISCL_FOREGROUND);
-  if (FAILED(hr))
-  {
-    DBERROR(("DXInpInitialize: couldn't set mouse cooperative level"));
-    return FALSE;
-  }
-
-  DIMouseAcquired = FALSE;
-  if (!DInpMouseAcc(DINP_MOUSEACQUIRE))
-  {
-    DBERROR(("DXInpInitialize: couldn't acquire mouse"));
-    return FALSE;
-  }
-
-  mickeyScale = DINP_MOUSESCALE;
-  mickeyX = static_cast<SDWORD>(screenWidth) * mickeyScale / 2;
-  mickeyY = static_cast<SDWORD>(screenHeight) * mickeyScale / 2;
-
-  return TRUE;
-}
-
-// Shut down the DX input system
-void DInpShutDown(void)
-{
-  RELEASE(psDIMouse);
-  RELEASE(psDI);
-}
 
 // Aquire or release input for the mouse
 BOOL DInpMouseAcc(UDWORD aquireType)

@@ -206,22 +206,16 @@ extern int	yt_getc YY_ARGS((void));
 
 #define	BEGIN		scr__start =
 #define	REJECT		goto scr__reject
-#define	NLSTATE		(scr__lastc = YYNEWLINE)
 #define	YY_INIT \
 	(scr__start = scr_leng = scr__end = 0, scr__lastc = YYNEWLINE)
-#define	scr_more()	goto scr__more
-#define	scr_less(n)	if ((n) < 0 || (n) > scr__end) ; \
-			else { YY_SCANNER; scr_leng = (n); YY_USER; }
 
 YY_DECL void scr__reset YY_ARGS((void));
 YY_DECL int input YY_ARGS((void));
-YY_DECL int unput YY_ARGS((int c));
+YY_DECL
 
 /* functions defined in libl.lib */
 extern int scr_wrap YY_ARGS((void));
 extern void scr_error YY_ARGS((char *fmt, ...));
-extern void scr_comment YY_ARGS((char *term));
-extern int scr_mapch YY_ARGS((int delim, int escape));
 
 
 #include "Interp.h"
@@ -872,48 +866,6 @@ using YY_SAVED = struct scr__save_block_tag
   char savetext[YYLMAX + 1];
   scr__state_t savestate[YYLMAX + 1];
 };
-
-YY_SAVED* scr_SaveScan(FILE* fp)
-{
-  YY_SAVED* p;
-
-  if ((p = static_cast<YY_SAVED*>(malloc(sizeof(*p)))) == nullptr)
-    return p;
-
-  p->oldfp = scr_in;
-  p->oldline = scr_lineno;
-  p->oldend = scr__end;
-  p->oldstart = scr__start;
-  p->oldlastc = scr__lastc;
-  p->oldleng = scr_leng;
-  (void)memcpy(p->savetext, scr_text, sizeof scr_text);
-  (void)memcpy(p->savestate, scr__sbuf, sizeof scr__sbuf);
-
-  scr_in = fp;
-  scr_lineno = 1;
-  YY_INIT;
-
-  return p;
-}
-
-/*f
- * Restore previous LEX state
- */
-void scr_RestoreScan(YY_SAVED* p)
-{
-  if (p == nullptr)
-    return;
-  scr_in = p->oldfp;
-  scr_lineno = p->oldline;
-  scr__end = p->oldend;
-  scr__start = p->oldstart;
-  scr__lastc = p->oldlastc;
-  scr_leng = p->oldleng;
-
-  (void)memcpy(scr_text, p->savetext, sizeof scr_text);
-  (void)memcpy(scr__sbuf, p->savestate, sizeof scr__sbuf);
-  free(p);
-}
 
 /*
  * User-callable re-initialization of scr_lex()

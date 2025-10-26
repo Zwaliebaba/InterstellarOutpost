@@ -15,16 +15,6 @@ HRESULT CreateDirectPlayInterface(LPDIRECTPLAY4A* lplpDirectPlay4A)
 }
 
 // ////////////////////////////////////////////////////////////////////////
-// Shutdown the DPLAY interface
-HRESULT DestroyDirectPlayInterface(HWND hWnd, LPDIRECTPLAY4A lpDirectPlay4A)
-{
-  HRESULT hr = DP_OK;
-  if (lpDirectPlay4A)
-    hr = IDirectPlayX_Release(glpDP);
-  return (hr);
-}
-
-// ////////////////////////////////////////////////////////////////////////
 // Create a new DPLAY game
 HRESULT HostSession(LPDIRECTPLAY4A lpDirectPlay4A, LPSTR lpszSessionName, LPSTR lpszPlayerName, LPNETPLAY lpNetPlay, DWORD one, DWORD two,
                     DWORD three, DWORD four, UDWORD mplayers)

@@ -38,7 +38,6 @@ UDWORD ShapeFrame;
 
 // This is a BSP routine that draws a linked list of polygon
 // .. Its in here becuase it uses in inline function "DrawPoly"
-#define IMD_POLYGON(poly) (	&BSPimd->polys[(poly)])
 
 // BSP object position
 static iVector BSPObject;
@@ -589,50 +588,6 @@ void pie_DrawTriangle(iVertex* pv, iTexture* texPage, UDWORD renderFlags, iPoint
   UDWORD n = pie_PolyClipTex2D(3, pv, &clip[0]);
 }
 
-void pie_DrawFastTriangle(PIEVERTEX* v1, PIEVERTEX* v2, PIEVERTEX* v3, iTexture* texPage, int pieFlag, int pieFlagData)
-{
-  uint8_t alpha;
-
-  if (((v2->sy - v1->sy) * (v3->sx - v2->sx)) <= ((v2->sx - v1->sx) * (v3->sy - v2->sy)))
-    BOOL bClockwise = TRUE;
-  else
-    return;
-
-  tileCount++;
-
-  UDWORD n = pie_ClipTexturedTriangleFast(v1, v2, v3, &clippedVrts[0], FALSE);//no specular for glide
-
-  if (n < 3)
-    /* Offscreen, so do one */
-    return;
-
-  /* Set tranlucency */
-  if (pieFlag & pie_ADDITIVE)//Assume also translucent
-  {
-    pie_SetFogStatus(FALSE);
-    pie_SetRendMode(REND_ADDITIVE_TEX);
-    alpha = static_cast<uint8_t>(pieFlagData);
-    pie_SetBilinear(TRUE);
-  }
-  else if (pieFlag & pie_TRANSLUCENT)
-  {
-    pie_SetFogStatus(FALSE);
-    pie_SetRendMode(REND_ALPHA_TEX);
-    alpha = static_cast<uint8_t>(pieFlagData);
-    pie_SetBilinear(FALSE);//never bilinear with constant alpha, gives black edges 
-  }
-  else
-  {
-    pie_SetFogStatus(TRUE);
-    pie_SetRendMode(REND_GOURAUD_TEX);
-    alpha = MAX_UB_LIGHT;
-    if (pieFlag & pie_NO_BILINEAR)
-      pie_SetBilinear(FALSE);
-    else
-      pie_SetBilinear(TRUE);
-  }
-}
-
 void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffects)
 {
   PIED3DPOLY renderPoly;
@@ -684,48 +639,6 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
   }
   if (renderPoly.nVrts >= 3)
     pie_D3DPoly(&renderPoly);	   // draw the polygon ... this is an inline function
-}
-
-void pie_DrawTile(PIEVERTEX* pv0, PIEVERTEX* pv1, PIEVERTEX* pv2, PIEVERTEX* pv3, SDWORD texPage)
-{
-  SDWORD i;
-  PIED3DPOLY renderPoly;
-  PIEVERTEX* pv;
-
-  tileCount++;
-
-  pie_SetRendMode(static_cast<REND_MODE>(TRANS_DECAL));
-  pie_SetTexturePage(texPage);
-  pie_SetBilinear(TRUE);
-
-  memcpy(&pieVrts[0], pv0, sizeof(PIEVERTEX));
-  memcpy(&pieVrts[1], pv1, sizeof(PIEVERTEX));
-  memcpy(&pieVrts[2], pv2, sizeof(PIEVERTEX));
-  memcpy(&pieVrts[3], pv3, sizeof(PIEVERTEX));
-  renderPoly.nVrts = pie_ClipTextured(4, &pieVrts[0], &clippedVrts[0], TRUE);
-  renderPoly.flags = 0x08;
-  renderPoly.pVrts = &d3dVrts[0];
-  for (i = 0; i < renderPoly.nVrts; i++)
-  {
-    DWORD colour = (clippedVrts[i].light.byte.a << 24) + (clippedVrts[i].light.byte.r << 16) + (clippedVrts[i].light.byte.g << 8) +
-      clippedVrts[i].light.byte.b;
-    DWORD specular = (clippedVrts[i].specular.byte.a << 24) + (clippedVrts[i].specular.byte.r << 16) + (clippedVrts[i].specular.byte.g
-      << 8) + clippedVrts[i].specular.byte.b;
-
-    d3dVrts[i].sx = static_cast<float>(clippedVrts[i].sx);
-    d3dVrts[i].sy = static_cast<float>(clippedVrts[i].sy);
-    //cull triangles with off screen points
-    if (d3dVrts[i].sy > static_cast<float>(LONG_TEST))
-      renderPoly.flags = 0;
-    d3dVrts[i].sz = static_cast<float>(clippedVrts[i].sz) * INV_MAX_Z;
-    d3dVrts[i].rhw = static_cast<float>(1.0) / d3dVrts[i].sz;
-    d3dVrts[i].tu = static_cast<float>(clippedVrts[i].tu) * INV_TEX_SIZE;
-    d3dVrts[i].tv = static_cast<float>(clippedVrts[i].tv) * INV_TEX_SIZE;
-    d3dVrts[i].color = colour;
-    d3dVrts[i].specular = specular;
-  }
-
-  pie_D3DPoly(&renderPoly);	   // draw the polygon ... this is an inline function
 }
 
 void pie_GetResetCounts(SDWORD* pPieCount, SDWORD* pTileCount, SDWORD* pPolyCount, SDWORD* pStateCount)

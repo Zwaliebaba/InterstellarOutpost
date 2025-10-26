@@ -208,8 +208,6 @@ void gameTimeSetMod(FRACT mod)
 void gameTimeGetMod(FRACT* pMod) { *pMod = modifier; }
 #endif
 
-BOOL gameTimeIsStopped(void) { return (stopCount != 0); }
-
 /* Call this to stop the game timer */
 void gameTimeStop(void)
 {

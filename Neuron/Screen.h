@@ -32,8 +32,7 @@ extern void screenFlip(BOOL clearBackBuffer);
 extern void screen_SetBackDrop(UWORD* newBackDropBmp, UDWORD width, UDWORD height);
 extern void screen_StopBackDrop(void);
 extern void screen_RestartBackDrop(void);
-extern UWORD* screen_GetBackDrop(void);
-extern UDWORD screen_GetBackDropWidth(void);
+
 extern void screen_Upload(UWORD* newBackDropBmp);
 
 /* fog */
@@ -42,21 +41,12 @@ void screen_SetFogColour(UDWORD newFogColour);
 /* Toggle the display between full screen or windowed */
 extern void screenToggleMode(void);
 
-/* Toggle the display between 8 bit and 16 bit */
-extern BOOL screenToggleVideoPlaybackMode(void);
-
 using SCREEN_MODE = enum _screen_mode
 {
   SCREEN_FULLSCREEN,
   SCREEN_WINDOWED,
   SCREEN_FULLSCREEN_VIDEO
 };
-
-/* get screen window handle */
-extern HWND screenGetHWnd(void);
-
-/* Set whether the display is windowed or full screen */
-extern void screenSetMode(SCREEN_MODE mode);
 
 /* Get display mode (windowed or full screen) */
 extern SCREEN_MODE screenGetMode(void);
@@ -70,9 +60,6 @@ extern void screenSetPalette(UDWORD first, UDWORD count, PALETTEENTRY* psPalette
 /* Return the best colour match when in a palettised mode */
 extern uint8_t screenGetPalEntry(uint8_t red, uint8_t green, uint8_t blue);
 
-/* Set the colour for text */
-extern void screenSetTextColour(uint8_t red, uint8_t green, uint8_t blue);
-
 /* Blit the source rectangle of the surface
  * to the back buffer at the given location.
  * The blit is clipped to the screen size.
@@ -81,24 +68,7 @@ extern void screenBlit(SDWORD destX, SDWORD destY,		// The location on screen
                        LPDIRECTDRAWSURFACE4 psSurf,		// The surface to blit from
                        UDWORD srcX, UDWORD srcY, UDWORD width, UDWORD height);	// The source rectangle from the surface
 
-/*
- * Blit the source rectangle to the back buffer scaling it to
- * the size of the destination rectangle.
- * This clips to the size of the back buffer.
- */
-extern void screenScaleBlit(SDWORD destX, SDWORD destY, SDWORD destWidth, SDWORD destHeight, LPDIRECTDRAWSURFACE4 psSurf, SDWORD srcX, SDWORD srcY,
-                            SDWORD srcWidth, SDWORD srcHeight);
-
-/* Blit a tile (rectangle) from the surface
- * to the back buffer at the given location.
- * The tile is specified by it's size and number, numbering
- * across from top left to bottom right.
- * The blit is clipped to the screen size.
- */
-extern void screenBlitTile(SDWORD destX, SDWORD destY,	// The location on screen
-                           LPDIRECTDRAWSURFACE4 psSurf,		// The surface to blit from
-                           UDWORD width, UDWORD height,	// The size of the tile
-                           UDWORD tile);					// The tile number
+// The tile number
 
 /* Return the actual value that will be poked into screen memory
  * given an RGB value.  The value is padded with zeros up to a
@@ -106,42 +76,6 @@ extern void screenBlitTile(SDWORD destX, SDWORD destY,	// The location on screen
  */
 extern UDWORD screenGetCacheColour(uint8_t red, uint8_t green, uint8_t blue);
 
-/* Set the colour for drawing lines.
- *
- * This caches a colour value that can be poked directly into the
- * current screen mode's video memory.  There is some overhead to this
- * call so all lines of the same colour should be drawn at the same time.
- */
-extern void screenSetLineColour(uint8_t red, uint8_t green, uint8_t blue);
-
-/* Set the value to be poked into screen memory for line drawing.
- * The colour value used should be one returned by screenGetCacheColour.
- */
-extern void screenSetLineCacheColour(UDWORD colour);
-
-/* Draw a line to the display in the current colour. */
-extern void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
-
-/* Draw a rectangle (unfilled) */
-extern void screenDrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
-
-/* Set the colour for fill operations */
-extern void screenSetFillColour(uint8_t red, uint8_t green, uint8_t blue);
-
-/* Set the value to be poked into screen memory for filling.
- * The colour value used should be one returned by screenGetCacheColour.
- */
-extern void screenSetFillCacheColour(UDWORD colour);
-
-/* Draw a filled rectangle */
-extern void screenFillRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
-
 /* Draw an ellipse, and therefore circles too by specifying bounding box */
-/* x0,y0 - top left, x1,y1 - bottom right */
-extern void screenDrawEllipse(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
-
-extern BOOL screenInitializeGlide(UDWORD width, UDWORD height, HANDLE hWindow);
-
-extern BOOL screenReInit(void);
 
 #endif

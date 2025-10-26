@@ -45,7 +45,7 @@ UDWORD NETgetPacketsRecvd(void);
 UDWORD NETgetRecentBytesSent(void);
 UDWORD NETgetRecentPacketsSent(void);
 UDWORD NETgetRecentBytesRecvd(void);
-UDWORD NETgetRecentPacketsRecvd(void);
+
 BOOL NETsend(NETMSG* msg, DPID player, BOOL guarantee);
 BOOL NETbcast(NETMSG* msg, BOOL guarantee);
 BOOL NETrecv(NETMSG* msg);
@@ -218,8 +218,6 @@ UDWORD NETgetPacketsRecvd(void)
   }
   return lastsec;
 }
-
-UDWORD NETgetRecentPacketsRecvd(void) { return nStats.packetsRecvd; }
 
 // ////////////////////////////////////////////////////////////////////////
 // Send a message to a player, option to guarantee message

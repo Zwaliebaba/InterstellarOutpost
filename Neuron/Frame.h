@@ -63,10 +63,6 @@ extern HWND frameGetWinHandle(void);
 //enumerate all available direct draw devices
 extern BOOL frameDDEnumerate(void);
 
-extern SDWORD frameGetNumDDDevices(void);
-
-extern char* frameGetDDDeviceName(SDWORD);
-
 // Return a string for a windows error code
 extern char* winErrorToString(SDWORD error);
 

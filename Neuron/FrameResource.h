@@ -66,9 +66,6 @@ extern void resSetLoadCallback(RESLOAD_CALLBACK funcToCall);
 /* callback type for res pre-load callback*/
 using RESPRELOAD_CALLBACK = BOOL(*)(const char* type, char* name, char* directory);
 
-/* set the function to call when loading files with resloadfile*/
-extern void resSetPreLoadCallback(RESPRELOAD_CALLBACK funcToCall);
-
 /* Initialize the resource module */
 extern BOOL resInitialize(void);
 
@@ -100,9 +97,6 @@ extern BOOL resAddFileLoad(const char* pType, RES_FILELOAD fileLoad, RES_FREE re
 /* Call the load function for a file */
 extern BOOL resLoadFile(const char* pType, char* pFile);
 
-// Add data to the resource system
-extern BOOL resAddData(const char* pType, char* pID, void* pData);
-
 /* Return the resource for a type and ID */
 extern void* resGetDataFromHash(const char* pType, UDWORD HashedID);
 extern void* resGetData(const char* pType, const char* pID);
@@ -128,10 +122,6 @@ UDWORD GetLastHashName(void);
 void SetLastHashName(UDWORD HashName);
 
 BOOL LoadWRF(const char* pResFile, uint8_t** pBuffer, UDWORD* size);
-UDWORD ReadWDGData(UDWORD WDGoffset, uint8_t* DestinationAddress, UDWORD BytesToLoad);
-BOOL OpenWDG(char* WDGname);
-BOOL IsWDGopen(void);
-void CloseWDG(void);
 
 void SetLastResourceHash(const char* fname);
 

@@ -19,9 +19,8 @@ using VAL_CHUNK = struct _val_chunk
 /* One chunk of event links for a script context */
 struct LINK_CHUNK
 {
-  SWORD aLinks[CONTEXT_LINKS];
 
-  struct _link_chunk* psNext;
+    struct _link_chunk* psNext;
 };
 
 /* The data needed within an object to run a script */

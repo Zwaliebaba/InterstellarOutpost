@@ -86,9 +86,7 @@ BOOL interpProcessorActive(void) { return bInterpRunning; }
 /* Find the value store for a global variable */
 __inline INTERP_VAL* interpGetVarData(VAL_CHUNK* psGlobals, UDWORD index)
 {
-  VAL_CHUNK* psChunk;
-
-  psChunk = psGlobals;
+  VAL_CHUNK* psChunk = psGlobals;
   while (index >= CONTEXT_VALS)
   {
     index -= CONTEXT_VALS;
@@ -101,18 +99,15 @@ __inline INTERP_VAL* interpGetVarData(VAL_CHUNK* psGlobals, UDWORD index)
 // get the array data for an array operation
 BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psProg, INTERP_VAL** ppsVal)
 {
-  SDWORD i, dimensions, vals[VAR_MAX_DIMENSIONS];
-  uint8_t* elements; //[VAR_MAX_DIMENSIONS]
-  SDWORD size, val;//, elementDWords;
-  //	uint8_t		*pElem;
+  SDWORD i, vals[VAR_MAX_DIMENSIONS];
+  SDWORD val;//, elementDWords;
   UDWORD* ip = *pip;
-  UDWORD base, index;
 
   // get the base index of the array
-  base = (*ip) & ARRAY_BASE_MASK;
+  UDWORD base = (*ip) & ARRAY_BASE_MASK;
 
   // get the number of dimensions
-  dimensions = ((*ip) & ARRAY_DIMENSION_MASK) >> ARRAY_DIMENSION_SHIFT;
+  SDWORD dimensions = ((*ip) & ARRAY_DIMENSION_MASK) >> ARRAY_DIMENSION_SHIFT;
 
   if (base >= psProg->numArrays)
   {
@@ -126,7 +121,7 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
   }
 
   // get the number of elements for each dimension
-  elements = psProg->psArrayInfo[base].elements;
+  uint8_t* elements = psProg->psArrayInfo[base].elements;
   /*	pElem = (uint8_t *) (ip + 1);
     for(i=0; i<dimensions; i+=1)
     {
@@ -136,8 +131,8 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
     }*/
 
   // calculate the index of the array element
-  size = 1;
-  index = 0;
+  SDWORD size = 1;
+  UDWORD index = 0;
   for (i = dimensions - 1; i >= 0; i -= 1)
   {
     if (!stackPopParams(1, VAL_INT, &val))
@@ -193,23 +188,17 @@ BOOL interpInitialize(void)
 /* Run a compiled script */
 BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD index, UDWORD offset)
 {
-  UDWORD* ip, opcode, data;
+  UDWORD* ip, data;
   INTERP_VAL sVal,* psVar;
-  VAL_CHUNK* psGlobals;
-  UDWORD numGlobals;
   UDWORD* pCodeStart,* pCodeEnd,* pCodeBase;
   SCRIPT_FUNC scriptFunc;
   SCRIPT_VARFUNC scriptVarFunc;
-  SCRIPT_CODE* psProg;
-  //	SDWORD			arrayIndex, dimensions, arrayElements[VAR_MAX_DIMENSIONS];
-  SDWORD instructionCount = 0;
 
-    psProg = psContext->psCode;
+  SCRIPT_CODE* psProg = psContext->psCode;
   
   if (bInterpRunning)
   {
     Fatal("interpRunScript: interpreter already running" "                 - callback being called from within a script function?");
-    goto exit_with_error;
   }
 
   // note that the interpreter is running to stop recursive script calls
@@ -222,8 +211,8 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
   interpTrace = FALSE;
 
   /* Get the global variables */
-  numGlobals = psProg->numGlobals;
-  psGlobals = psContext->psGlobals;
+  UDWORD numGlobals = psProg->numGlobals;
+  VAL_CHUNK* psGlobals = psContext->psGlobals;
 
   // Find the code range
   switch (runType)
@@ -232,7 +221,6 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
       if (index > psProg->numTriggers)
       {
         Fatal("interpRunScript: trigger index out of range");
-        return FALSE;
       }
       pCodeBase = psProg->pCode + psProg->pTriggerTab[index];
       pCodeStart = pCodeBase;
@@ -242,7 +230,6 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
       if (index > psProg->numEvents)
       {
         Fatal("interpRunScript: trigger index out of range");
-        return FALSE;
       }
       pCodeBase = psProg->pCode + psProg->pEventTab[index];
       pCodeStart = pCodeBase + offset;
@@ -254,8 +241,8 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
 
   // Get the first opcode
   ip = pCodeStart;
-  opcode = (*ip) >> OPCODE_SHIFT;
-  instructionCount = 0;
+  UDWORD opcode = (*ip) >> OPCODE_SHIFT;
+  SDWORD instructionCount = 0;
 
   // Run the code
   while (ip < pCodeEnd)// && opcode != OP_EXIT)
@@ -263,7 +250,6 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
     if (instructionCount > INTERP_MAXINSTRUCTIONS)
     {
       Fatal("interpRunScript: max instruction count exceeded - infinite loop ?");
-      goto exit_with_error;
     }
     instructionCount += 1;
 
@@ -341,25 +327,6 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
         ip += aOpSize[opcode];
         break;
       case OP_PUSHARRAYGLOBAL:
-        // get the number of array elements
-        //			arrayElements = (data & ARRAY_ELEMENT_MASK) >> ARRAY_ELEMENT_SHIFT;
-        //			data = data & ARRAY_INDEX_MASK;
-        // get the array index
-        //			if (!stackPopParams(1, VAL_INT, &arrayIndex))
-        //			{
-        //				goto exit_with_error;
-        //			}
-        //			TRCPRINTF(("PUSHARRAYGLOBAL  [%d] %d(+%d)\n", arrayIndex, data, arrayElements));
-        //			if (data + arrayElements > numGlobals)
-        //			{
-        //				Fatal("interpRunScript: variable index out of range"));
-        //				goto exit_with_error;
-        //			}
-        //			if (arrayIndex < 0 || arrayIndex >= arrayElements)
-        //			{
-        //				Fatal("interpRunScript: array index out of range"));
-        //				goto exit_with_error;
-        //			}
         TRCPRINTF(("PUSHARRAYGLOBAL  "));
         if (!interpGetArrayVarData(&ip, psGlobals, psProg, &psVar))
           goto exit_with_error;
@@ -368,32 +335,6 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
           goto exit_with_error;
         break;
       case OP_POPARRAYGLOBAL:
-        // get the number of array elements
-        //			arrayElements = (data & ARRAY_ELEMENT_MASK) >> ARRAY_ELEMENT_SHIFT;
-        //			data = data & ARRAY_INDEX_MASK;
-        // get the array index
-        /*			if (!stackPopParams(1, VAL_INT, &arrayIndex))
-              {
-                goto exit_with_error;
-              }
-              TRCPRINTF(("POPARRAYGLOBAL   [%d] %d(+%d) ", arrayIndex, data, arrayElements));
-              TRCPRINTSTACKTOP();
-              TRCPRINTF(("\n"));
-              if (data + arrayElements > numGlobals)
-              {
-                Fatal("interpRunScript: variable index out of range"));
-                goto exit_with_error;
-              }
-              if (arrayIndex < 0 || arrayIndex >= arrayElements)
-              {
-                Fatal("interpRunScript: array index out of range"));
-                goto exit_with_error;
-              }
-              if (!stackPopType(interpGetVarData(psGlobals, data + arrayIndex)))
-              {
-                goto exit_with_error;
-              }
-              ip += aOpSize[opcode];*/
         TRCPRINTF(("POPARRAYGLOBAL   "));
         if (!interpGetArrayVarData(&ip, psGlobals, psProg, &psVar))
           goto exit_with_error;
@@ -413,7 +354,6 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
           if (ip < pCodeStart || ip > pCodeEnd)
           {
             Fatal("interpRunScript: jump out of range");
-            goto exit_with_error;
           }
         }
         else
@@ -479,9 +419,8 @@ exit_with_error:
 void scriptSetTypeEquiv(TYPE_EQUIV* psTypeTab)
 {
 #ifdef _DEBUG
-  SDWORD i;
 
-  for (i = 0; psTypeTab[i].base != 0; i++)
+  for (SDWORD i = 0; psTypeTab[i].base != 0; i++)
     ASSERT_TEXT(psTypeTab[i].base >= VAL_USERTYPESTART, "scriptSetTypeEquiv: can only set type equivalence for user types");
 #endif
 
@@ -491,7 +430,6 @@ void scriptSetTypeEquiv(TYPE_EQUIV* psTypeTab)
 /* Check if two types are equivalent */
 BOOL interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from)
 {
-  SDWORD i, j;
   BOOL toRef = FALSE, fromRef = FALSE;
 
   // check for the VAL_REF flag
@@ -511,9 +449,9 @@ BOOL interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from)
   if (to == from)
     return TRUE;
   if (asInterpTypeEquiv)
-    for (i = 0; asInterpTypeEquiv[i].base != 0; i++)
+    for (SDWORD i = 0; asInterpTypeEquiv[i].base != 0; i++)
       if (asInterpTypeEquiv[i].base == to)
-        for (j = 0; j < asInterpTypeEquiv[i].numEquiv; j++)
+        for (SDWORD j = 0; j < asInterpTypeEquiv[i].numEquiv; j++)
           if (asInterpTypeEquiv[i].aEquivTypes[j] == from)
             return TRUE;
 

@@ -42,7 +42,6 @@ BOOL gwGenerateLinkGates(void);
 void gwFreeGateway(GATEWAY* psDel);
 
 // load a gateway list
-BOOL gwLoadGateways(uint8_t* pFileBuffer, UDWORD fileSize);
 
 // Process the map to create all the map zones
 BOOL gwProcessMap(void);
@@ -88,9 +87,6 @@ void gwClearGatewayFlag(SDWORD x, SDWORD y);
 
 // check whether a tile is water
 BOOL gwTileIsWater(UDWORD x, UDWORD y);
-
-// Get number of gateways.
-UDWORD gwNumGateways(void);
 
 // Get the gateway list.
 GATEWAY* gwGetGateways(void);

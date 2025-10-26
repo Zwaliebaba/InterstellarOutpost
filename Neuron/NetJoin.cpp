@@ -8,7 +8,7 @@ BOOL NETfindGame(BOOL async);
 BOOL NETjoinGame(GUID guidSessionInstance, LPSTR playername);
 BOOL NEThostGame(LPSTR SessionName, LPSTR PlayerName, DWORD one, DWORD two, DWORD three, DWORD four, UDWORD plyrs);
 HRESULT NETclose();
-DWORD NETgetGameFlags(UDWORD flag);
+
 DWORD NETgetGameFlagsUnjoined(UDWORD gameid, UDWORD flag);
 BOOL NETsetGameFlags(UDWORD flag, DWORD value);
 
@@ -193,84 +193,6 @@ HRESULT NETclose(void)
   if (glpDP)
     IDirectPlayX_Close(glpDP);
   return (DP_OK);
-}
-
-// ////////////////////////////////////////////////////////////////////////
-// return one of the four user flags in the current sessiondescription.
-DWORD NETgetGameFlags(UDWORD flag)
-{
-  DWORD size = 1;
-  HRESULT hr;
-  //	LPVOID				mempointer;
-  DWORD result;
-
-  if (NetPlay.bLobbyLaunched)
-  {
-    hr = IDirectPlayLobby_GetConnectionSettings(glpDPL, 0, NULL, &size);		// get the size 
-
-    permMalloc(size);
-
-    hr = IDirectPlayLobby_GetConnectionSettings(glpDPL, 0, lpPermDescription, &size);// get it.
-
-    if (hr != DP_OK)
-    {
-      DBPRINTF(("NETPLAY:  couldn't get lobby game flags.\n"));
-      return 0;
-    }
-
-    auto lobDesc = static_cast<LPDPLCONNECTION>(lpPermDescription);
-
-    switch (flag)
-    {
-      case 1:
-        result = lobDesc->lpSessionDesc->dwUser1;
-        break;
-      case 2:
-        result = lobDesc->lpSessionDesc->dwUser2;
-        break;
-      case 3:
-        result = lobDesc->lpSessionDesc->dwUser3;
-        break;
-      case 4:
-        result = lobDesc->lpSessionDesc->dwUser4;
-        break;
-      default: DBERROR(("Invalid flag for getgameflags in netplay lib"));
-        break;
-    }
-  }
-  else
-  {
-    hr = IDirectPlayX_GetSessionDesc(glpDP, NULL, &size);
-    permMalloc(size);
-    hr = IDirectPlayX_GetSessionDesc(glpDP, lpPermDescription, &size);
-
-    if (hr != DP_OK)
-    {
-      DBPRINTF(("NETPLAY: couldn't get game flags\n"));
-      return 0;
-    }
-
-    auto sessionDesc = static_cast<LPDPSESSIONDESC2>(lpPermDescription);
-
-    switch (flag)
-    {
-      case 1:
-        result = sessionDesc->dwUser1;
-        break;
-      case 2:
-        result = sessionDesc->dwUser2;
-        break;
-      case 3:
-        result = sessionDesc->dwUser3;
-        break;
-      case 4:
-        result = sessionDesc->dwUser4;
-        break;
-      default: DBERROR(("Invalid flag for getgameflags in netplay lib"));
-        break;
-    }
-  }
-  return result;
 }
 
 DWORD NETgetGameFlagsUnjoined(UDWORD gameid, UDWORD flag)

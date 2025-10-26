@@ -8,8 +8,7 @@ struct D3DINFO
 {
   BOOL bZBufferOn;
   BOOL bHardware;
-  BOOL bReference;
-  BOOL bAlphaKey;
+    BOOL bAlphaKey;
 };
 
 extern BOOL InitD3D(D3DINFO* psD3Dinfo);

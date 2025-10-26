@@ -232,9 +232,6 @@ extern CALLBACK_SYMBOL* asScrCallbackTab;
 /* Set the current input buffer for the lexer */
 extern void scriptSetInputBuffer(const char* pBuffer, UDWORD size);
 
-/* Initialize the parser ready for a new script */
-extern BOOL scriptInitParser(void);
-
 /* Set off the scenario file parser */
 #ifdef __cplusplus
 extern "C" int scr_parse(void);
@@ -277,21 +274,11 @@ extern BOOL scriptLookUpCallback(char* pIdent, CALLBACK_SYMBOL** ppsCallback);
 /* Lookup an event symbol */
 extern BOOL scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
 
-/* Reset the local variable symbol table */
-extern void scriptClearLocalVariables(void);
+// return type
 
-/* Add a new function symbol */
-extern BOOL scriptStartFunctionDef(char* pIdent,	// Functions name
-                                   INTERP_TYPE type);		// return type
+// parameter types
 
-/* Store the parameter types for the current script function definition  */
-extern BOOL scriptSetParameters(UDWORD numParams,	// number of parameters
-                                INTERP_TYPE* pParams);	// parameter types
-
-/* Store the code for a script function definition.
- * Clean up the local variable list for this function definition.
- */
-extern BOOL scriptSetCode(CODE_BLOCK* psBlock);	// The code block
+// The code block
 
 /* Look up a function symbol */
 extern BOOL scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym);

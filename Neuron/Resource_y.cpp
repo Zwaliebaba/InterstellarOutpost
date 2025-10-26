@@ -84,8 +84,6 @@ static short yyrlen[] = {0, 0, 0, 3, 2, 1, 2, 1, 1, 2};
 
 #define YYS0	4
 #define YYDELTA	2
-#define YYNPACT	5
-#define YYNDEF	1
 
 #define YYr7	0
 #define YYr8	1
@@ -94,7 +92,6 @@ static short yyrlen[] = {0, 0, 0, 3, 2, 1, 2, 1, 1, 2};
 #define YYr5	4
 #define YYrACCEPT	YYr7
 #define YYrERROR	YYr8
-#define YYrLR2	YYr9
 
 
 /*
@@ -235,14 +232,14 @@ void res_error(const char* pMessage, ...)
 
 int res_parse()
 {
-  register short* yyp;	/* for table lookup */
-  register short* yyq;
+  short* yyp;	/* for table lookup */
+  short* yyq;
 
-	register short yyi;
-  register short* yyps;		/* top of state stack */
-  register short yystate;	/* current state */
-  register YYSTYPE* yypv;		/* top of value stack */
-  register int yyj;
+	short yyi;
+  short* yyps;		/* top of state stack */
+  short yystate;	/* current state */
+  YYSTYPE* yypv;		/* top of value stack */
+  int yyj;
 #if YYDEBUG
 	yyTraceItems	yyx;			/* trace block */
 	short	* yytp;

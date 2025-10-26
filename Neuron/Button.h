@@ -28,9 +28,6 @@ struct W_BUTTON : public WIDGET
   int FontID;
 };
 
-/* Initialize the button module */
-extern BOOL buttonStartUp(void);
-
 /* Create a button widget data structure */
 extern BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit);
 

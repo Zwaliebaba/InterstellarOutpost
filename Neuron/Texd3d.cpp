@@ -4,26 +4,6 @@
 #include "d3drender.h"
 
 /*
- * d3dCreateSurface
- * Create a DirectDraw Surface of the given description.  Using this function
- * ensures that all surfaces end up in system memory if that option was set.
- * Returns the result of the CreateSurface call.
- */
-
-HRESULT d3dCreateSurface(LPDDSURFACEDESC2 lpDDSurfDesc, LPDIRECTDRAWSURFACE4 FAR * lpDDSurface, BOOL bHardware)
-{
-  /* get local copy of DirectDraw object pointer from framework */
-  LPDIRECTDRAW4 psDD = screenGetDDObject();
-
-  if (bHardware)
-    lpDDSurfDesc->ddsCaps.dwCaps |= DDSCAPS_SYSTEMMEMORY;
-
-  HRESULT hRes = psDD->CreateSurface(lpDDSurfDesc, lpDDSurface, nullptr);
-
-  return hRes;
-}
-
-/*
  * d3dGetSurfDesc
  * Get the description of the given surface.  Returns the result of the
  * GetSurfaceDesc call.
@@ -38,23 +18,6 @@ HRESULT d3dGetSurfDesc(LPDDSURFACEDESC2 lpDDSurfDesc, LPDIRECTDRAWSURFACE4 lpDDS
   return result;
 }
 
-/*
- * NearestPowerOf2
- *
- * Calculates next power of 2 up from current value
- * (used because D3D textures need to be power of 2 wide and high).
- */
-
-UWORD NearestPowerOf2(UDWORD i)
-{
-  SWORD lShift = 0;
-
-  while (i < static_cast<UDWORD>(1 << lShift))
-    lShift ++;
-  ASSERT_TEXT((lShift < 11),"NearestPowerOf2: value %i out of bounds\n", i);
-  return (1 << lShift);
-}
-
 UWORD NearestPowerOf2withShift(UDWORD i, SWORD* shift)
 {
   SWORD lShift = 0;
@@ -62,7 +25,7 @@ UWORD NearestPowerOf2withShift(UDWORD i, SWORD* shift)
   while (i > static_cast<UDWORD>(1 << lShift))
     lShift ++;
   *shift = lShift;
-  ASSERT_TEXT((lShift < 11),"NearestPowerOf2: value %i out of bounds\n", i);
+  ASSERT_TEXT((lShift < 11),"Neare stPowerOf2: value %i out of bounds\n", i);
   return (1 << lShift);
 }
 

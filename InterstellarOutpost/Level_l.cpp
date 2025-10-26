@@ -170,7 +170,7 @@ extern int	yt_getc YY_ARGS((void));
 
 YY_DECL void lev__reset YY_ARGS((void));
 YY_DECL int input YY_ARGS((void));
-YY_DECL int unput YY_ARGS((int c));
+YY_DECL
 
 /* functions defined in libl.lib */
 extern int lev_wrap YY_ARGS((void));

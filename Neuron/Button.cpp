@@ -11,7 +11,6 @@
 OBJ_HEAP* psButHeap;
 
 /* Initialize the button module */
-BOOL buttonStartUp(void) { return TRUE; }
 
 /* Create a button widget data structure */
 BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)

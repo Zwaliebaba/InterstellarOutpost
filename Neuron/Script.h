@@ -1,31 +1,17 @@
 #pragma once
 
-#include "CodePrint.h"
 #include "Event.h"
-#include "EvntSave.h"
 #include "Interp.h"
 #include "Parse.h"
-#include "Stack.h"
 
 /* Whether to include debug info when compiling */
-using SCR_DEBUGTYPE = enum _scr_debugtype
+enum SCR_DEBUGTYPE
 {
   SCR_DEBUGINFO,		// Generate debug info
   SCR_NODEBUG,		// Do not generate debug info
 };
 
-// If this is defined we save out the compiled scripts
-#ifdef PSX
-#define SAVECOMPILEDSCRIPTS
-#define LOADCOMPILEDSCRIPTS
-// currently all versions MUST use mode SCR_DEBUGINFO, to get the variable names
 #define SCRIPTTYPE SCR_DEBUGINFO
-
-#else
-
-#define SCRIPTTYPE SCR_DEBUGINFO
-
-#endif
 
 // Initialize the script library
 extern BOOL scriptInitialize(EVENT_INIT* psInit);
@@ -72,12 +58,6 @@ extern void scriptFreeCode(SCRIPT_CODE* psCode);
 
 /* Display the contents of a program in readable form */
 extern void cpPrintProgram(SCRIPT_CODE* psProg);
-
-// Save a binary version of a program
-extern BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, uint8_t** ppData);
-
-// Load a binary version of a program
-extern BOOL scriptLoadProg(UDWORD size, uint8_t* pData, SCRIPT_CODE** ppsProg);
 
 /* Lookup a script variable */
 extern BOOL scriptGetVarIndex(SCRIPT_CODE* psCode, char* pID, UDWORD* pIndex);

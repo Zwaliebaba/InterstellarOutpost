@@ -185,24 +185,6 @@ extern uint8_t bDisplayMultiJoiningStatus;	// draw load progress?
 #define LEV_HI					700
 
 // ////////////////////////////////////////////////////////////////////////////
-// macros For handling net messages, just copy things in & out of the msg buffer
-/*
-#define NetAdd(m,pos,thing) \
-	memcpy(&(m.body[pos]),&(thing),sizeof(thing)) 
-
-#define NetAdd2(m,pos,thing) \
-	memcpy( &((*m).body[pos]), &(thing), sizeof(thing)) 
-
-#define NetAddSt(m,pos,stri) \
-	strcpy(&(m.body[pos]),stri)
-
-#define NetGet(m,pos,thing) \
-	memcpy(&(thing),&(m->body[pos]),sizeof(thing))
-
-#define NetGetSt(m,pos,stri) \
-	strcpy(stri,&(m->body[pos]))
-*/
-// ////////////////////////////////////////////////////////////////////////////
 // functions
 
 extern BASE_OBJECT* IdToPointer(UDWORD id, UDWORD player);

@@ -16,8 +16,7 @@
 extern void iV_ClearFonts(void);
 extern void iV_SetFont(int FontID);
 extern int iV_CreateFontIndirect(IMAGEFILE* ImageFile, UWORD* AsciiTable, int SpaceSize);
-extern int iV_CreateFont(IMAGEFILE* ImageFile, UWORD StartID, UWORD EndID, int SpaceSize, BOOL bInGame);
-extern void iV_GetTextExtents(char* String, int* Width, int* y0, int* y1);
+
 extern int iV_GetTextAboveBase(void);
 extern int iV_GetTextBelowBase(void);
 extern int iV_GetTextLineSize(void);
@@ -43,7 +42,7 @@ enum
   FTEXT_LEFTJUSTIFYAPPEND,	// Start from end of last print and then left justify.
 };
 
-// Valid values for paramaters for pie_SetFormattedTextFlags().
+// Valid values for paramaters for pie_StFormattedTextFlags().
 
 // Skip leading spaces at the start of each line of text. Improves centre justification
 // but may result in unwanted word breaks.
@@ -53,22 +52,12 @@ enum
 // Inserts a space before the first word in the string, usefull when use FTEXT_LEFTJUSTIFYAPPEND
 #define	FTEXTF_INSERT_SPACE_ON_APPEND	4
 
-extern void pie_SetFormattedTextFlags(UDWORD Flags);
-extern UDWORD pie_GetFormattedTextFlags(void);
-extern void pie_StartTextExtents(void);
-extern void pie_FillTextExtents(int BorderThickness, uint8_t r, uint8_t g, uint8_t b, BOOL Alpha);
 extern UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Width, UDWORD Justify, BOOL DrawBack);
 
 extern void pie_DrawText(const char* string, UDWORD x, UDWORD y);
-extern void pie_DrawTextToSurface(LPDIRECTDRAWSURFACE4 lpDDSF, char* String, int XPos, int YPos);
+
 extern void pie_DrawText270(const char* String, int XPos, int YPos);
 
-void InitClut24(UWORD* InputClut);
-
 using RENDERTEXT_CALLBACK = void(*)(const char* String, UDWORD X, UDWORD Y);
-
-// routines used for textdraw
-void SetIndirectDrawTextCallback(RENDERTEXT_CALLBACK routine);
-RENDERTEXT_CALLBACK GetIndirectDrawTextCallback(void);
 
 #endif

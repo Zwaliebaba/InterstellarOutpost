@@ -32,8 +32,6 @@
 
 /* Function Prototypes */
 
-/* Initialize the memory system */
-extern BOOL memInitialize(void);
 /* Shutdown the memory system */
 extern void memShutDown(void);
 

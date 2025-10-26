@@ -2,8 +2,6 @@
 #include "FrameResource.h"
 #include "ResLY.h"
 
-#define SINGLE_BUFFER_LOAD
-
 // Local prototypes
 void ResetBinaryResourceTypeCount(void);
 
@@ -36,8 +34,6 @@ void ResetResourceFile(void);
 // callback to resload screen.
 static RESLOAD_CALLBACK resLoadCallback = nullptr;
 static RESPRELOAD_CALLBACK resPreLoadCallback = nullptr;
-
-void resSetPreLoadCallback(RESPRELOAD_CALLBACK funcToCall) { resPreLoadCallback = funcToCall; }
 
 /* set the callback function for the res loader*/
 void resSetLoadCallback(RESLOAD_CALLBACK funcToCall) { resLoadCallback = funcToCall; }
@@ -263,7 +259,6 @@ struct RESOURCEFILE
 #define RESFILETYPE_EMPTY (0)			// empty entry
 #define RESFILETYPE_PC_SBL (1)			// Johns SBL stuff
 #define RESFILETYPE_LOADED (2)			// Loaded from a file (!)
-#define RESFILETYPE_WDGPTR (3)			// A pointer from the WDG cache
 
 #define MAXLOADEDRESOURCES (6)
 static RESOURCEFILE LoadedResourceFiles[MAXLOADEDRESOURCES];
@@ -739,8 +734,6 @@ void resReleaseAllData(void)
 
 #ifndef FINALBUILD	// don't allow wrfs in final build
 
-#define MAXWRFSIZE (64000)	// the max size of a wrf file (this amount is taken out of the cache space)
-
 BOOL LoadWRF(const char* pResFile, uint8_t** pBuffer, UDWORD* size)
 {
   return (loadFile2(pResFile, pBuffer, size,TRUE));		// on the PC (and now the PSX) we just allocate the memory 
@@ -754,6 +747,4 @@ static void ReleaseWRF(uint8_t** pBuffer)
 
 #endif
 
-static UDWORD CurrentFileNameHash;
-
-void SetLastResourceHash(const char* fname) { CurrentFileNameHash = HashStringIgnoreCase(fname); }
+void SetLastResourceHash(const char* fname) { HashStringIgnoreCase(fname); }

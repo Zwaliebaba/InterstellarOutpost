@@ -18,7 +18,7 @@ void sound_FreeTrack(const TRACK* psTrack);
 BOOL sound_Play2DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample, BOOL bQueued);
 BOOL sound_Play3DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample);
 void sound_StopSample(SDWORD iSample);
-void sound_PauseSample(AUDIO_SAMPLE* psSample);
+
 void sound_ResumeSample(AUDIO_SAMPLE* psSample);
 
 BOOL sound_PlayStream(AUDIO_SAMPLE* psSample, const char szFileName[], SDWORD iVol);

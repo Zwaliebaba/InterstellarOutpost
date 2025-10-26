@@ -44,10 +44,7 @@ extern VIEWDATA* getViewData(const char* pTextMsg);
 /* Release the viewdata memory */
 extern void viewDataShutDown(const VIEWDATA* psViewData);
 
-//extern void storeProximityScreenCoords(MESSAGE *psMessage, SDWORD x, SDWORD y);
-extern PROXIMITY_DISPLAY* getProximityDisplay(MESSAGE* psMessage);
-
-/* Looks through the players list of messages to find one with the same viewData 
+/* Looks through the players list of messages to find one with the same viewData
 pointer and which is the same type of message - used in scriptFuncs */
 extern MESSAGE* findMessage(MSG_VIEWDATA* pViewdata, MESSAGE_TYPE type, UDWORD player);
 

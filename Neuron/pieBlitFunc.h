@@ -26,7 +26,7 @@ extern void pie_BoxFill(int x0, int y0, int x1, int y1, uint32 colour);
 extern void pie_DrawImageFileID(IMAGEFILE* ImageFile, UWORD ID, int x, int y);
 extern void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y);
 extern void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, int y0, int Width, int Height);
-extern void pie_ImageFileIDStretch(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int Width, int Height);
+
 extern void pie_ImageDef(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, BOOL bBilinear);
 
 extern void pie_TransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
@@ -36,15 +36,12 @@ extern void pie_DrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colo
 
 extern void pie_DownLoadRadar(unsigned char* buffer, UDWORD texPageID);
 extern void pie_RenderRadar(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y);
-extern void pie_RenderRadarRotated(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, int angle);
 
 extern void pie_UploadDisplayBuffer(const char* DisplayBuffer);
 
 extern void pie_D3DSetupRenderForFlip(SDWORD surfaceOffsetX, SDWORD surfaceOffsetY, UWORD* pSrcData, SDWORD srcWidth, SDWORD srcHeight,
                                       SDWORD srcStride);
 extern void pie_D3DRenderForFlip(void);
-extern void pie_SetAdditiveSprites(BOOL val);
-extern void pie_SetAdditiveSpriteLevel(UDWORD val);
 
 using SCREENTYPE = enum _screenType
 {

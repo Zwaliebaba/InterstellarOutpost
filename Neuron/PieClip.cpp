@@ -190,37 +190,6 @@ int pie_ClipTexturedTriangleFast(PIEVERTEX* v1, PIEVERTEX* v2, PIEVERTEX* v3, PI
 
 //*************************************************************************
 
-int iV_PolyClip2D(int npoints, iVertex* points, iVertex* clip)
-
-{
-  static iVertex xclip[iV_POLY_MAX_POINTS + 4];
-  iVertex* p0,* p1;
-  int n1, n, i;
-
-  p0 = &points[0];
-  p1 = &points[1];
-
-  for (i = 0, n1 = 0; i < npoints; i++, p0++, p1++)
-  {
-    if (i == (npoints - 1))
-      p1 = &points[0];
-
-    n1 += _xclip_edge2d(p0, p1, &xclip[n1]);
-  }
-
-  p0 = &xclip[0];
-  p1 = &xclip[1];
-
-  for (i = 0, n = 0; i < n1; p0++, p1++, i++)
-  {
-    if (i == (n1 - 1))
-      p1 = &xclip[0];
-    n += _yclip_edge2d(p0, p1, &clip[n]);
-  }
-
-  return n;
-}
-
 static int _xtclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 
 {

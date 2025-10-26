@@ -10,8 +10,6 @@
 
 #define DEG_360	65536
 #define DEG_1	(DEG_360/360)
-#define DEG_2	(DEG_360/180)
-#define DEG_60	(DEG_360/6)
 #define DEG(X)	(DEG_1 * (X))
 
 #define FP12_SHIFT				12
@@ -23,8 +21,6 @@
 #define	LONG_WAY				(1<<15)
 #define	LONG_TEST				(1<<14)
 #define INTERFACE_DEPTH			(MAX_Z - 1.0f)
-#define INTERFACE_DEPTH_3DFX	(65535)
-#define INV_INTERFACE_DEPTH_3DFX	(1.0f/65535.0f)
 #define BUTTON_DEPTH			(2000) //will be stretched to 16000
 
 #define TEXTURE_SIZE			(256.0f)
@@ -37,13 +33,10 @@
 
 //Effects
 #define pie_MAX_BRIGHT_LEVEL 255
-#define pie_BRIGHT_LEVEL_200 200
-#define pie_BRIGHT_LEVEL_180 180
 #define pie_DROID_BRIGHT_LEVEL 192
 
 //Render style flags for all pie draw functions
 #define pie_FLAG_MASK			0xffff
-#define pie_FLAT				0x1
 #define pie_TRANSLUCENT			0x2
 #define pie_ADDITIVE			0x4
 #define pie_NO_BILINEAR			0x8
@@ -53,10 +46,6 @@
 
 #define pie_RAISE_SCALE			256
 
-#define pie_BAND				0x80
-#define pie_BAND_RED			0x90
-#define pie_BAND_GREEN			0xa0
-#define pie_BAND_YELLOW			0xb0
 #define pie_BAND_BLUE			0xc0
 
 #define pie_DRAW_DISC			0x800
@@ -98,11 +87,6 @@
 (((l)->byte.g > (MAX_UB_LIGHT - (x))) ? ((l)->byte.g = MAX_UB_LIGHT) : ((l)->byte.g +=(x)));		\
 (((l)->byte.b > (MAX_UB_LIGHT - (x))) ? ((l)->byte.b = MAX_UB_LIGHT) : ((l)->byte.b +=(x)));
 
-#define pie_SUBTRACTLIGHT(l,x)						\
-(((l->byte.r) < (x)) ? ((l->byte.r) = MIN_UB_LIGHT) : ((l->byte.r) -=(x)));		\
-(((l->byte.g) < (x)) ? ((l->byte.g) = MIN_UB_LIGHT) : ((l->byte.g) -=(x)));		\
-(((l->byte.b) < (x)) ? ((l->byte.b) = MIN_UB_LIGHT) : ((l->byte.b) -=(x)));
-
 /*
  *	Global Definitions (STRUCTURES)
  */
@@ -115,11 +99,6 @@ using PIELIGHT = union
 {
   PIELIGHTBYTES byte;
   UDWORD argb;
-};
-
-using PIEVERTLIGHT = struct
-{
-  uint8_t r, g, b, a;
 };
 
 using PIEVERTEX = struct
@@ -150,11 +129,6 @@ using PIESTYLE = struct
   uint8_t light, trans, scale, height;
 }; //render style for pie draw functions
 
-using iError = struct
-{
-  long n;
-  char msge[240];
-};
 using fixed = int32;
 
 // This is the new resource loaded structure (TEXPAGE)
@@ -207,20 +181,14 @@ extern void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colo
 extern void pie_DrawTriangle(iVertex* pv, iTexture* texPage, UDWORD renderFlags, iPoint* offset);
 //PIEVERTEX poly draw for all hardware modes
 extern void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffects);
-//PIEVERTEX triangle draw (glide specific)
-extern void pie_DrawFastTriangle(PIEVERTEX* v1, PIEVERTEX* v2, PIEVERTEX* v3, iTexture* texPage, int pieFlag, int pieFlagData);
 
 extern void pie_GetResetCounts(SDWORD* pPieCount, SDWORD* pTileCount, SDWORD* pPolyCount, SDWORD* pStateCount);
-extern int pie_Num3dfxBuffersPending(void);
 
 extern void SetBSPObjectPos(SDWORD x, SDWORD y, SDWORD z);
 extern void SetBSPCameraPos(SDWORD x, SDWORD y, SDWORD z);
 
 //piedraw functions used in piefunc.c 
 extern void pie_D3DPoly(PIED3DPOLY* poly);
-
-//necromancer
-extern void pie_DrawTile(PIEVERTEX* pv0, PIEVERTEX* pv1, PIEVERTEX* pv2, PIEVERTEX* pv3, SDWORD texPage);
 
 #else	// heres the psx stuff
 

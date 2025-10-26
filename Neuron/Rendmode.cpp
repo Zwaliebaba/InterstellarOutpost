@@ -39,6 +39,3 @@ void iV_SurfaceDestroy(iSurface* s)
   delete s;
 }
 
-int iV_GetDisplayWidth(void) { return rendSurface.width; }
-
-int iV_GetDisplayHeight(void) { return rendSurface.height; }

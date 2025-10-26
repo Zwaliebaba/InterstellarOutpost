@@ -17,8 +17,6 @@
 
 /* The character used to initialise malloc'ed memory, or to trash memory before
    freeing it */
-#define SAFETY_ZONE_BYTE	(0xac)
-#define INITIALISE_BYTE		(0xcd)
 #define FREE_BYTE			(0xdd)
 #include "Treap.h"
 

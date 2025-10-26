@@ -1,10 +1,10 @@
 #include "pch.h"
-#include <direct.h>
 #include "CmdDroid.h"
 #include "Component.h"
 #include "Display.h"
 #include "Display3d.h"
 #include "Effects.h"
+#include "EvntSave.h"
 #include "Formation.h"
 #include "FormationDef.h"
 #include "FrontEnd.h"
@@ -30,7 +30,6 @@
 #include "design.h"
 #include "droid.h"
 #include "game.h"
-#include "init.h"
 #include "ivis02.h"
 #include "lighting.h"
 #include "message.h"
@@ -1853,29 +1852,6 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       DBPRINTF(("loadgame: Fail7\n"));
       return (FALSE);
     }
-
-#ifdef JOHN
-    // load in the gateway map
-    /*		aFileName[fileExten] = '\0';
-        strcat(aFileName, "gates.txt");
-        // Load in the chosen file data
-    #ifdef _WIN32
-        pFileData = DisplayBuffer;
-        if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
-        {
-          DBPRINTF(("loadgame: Failed to load gates.txt\n"));
-          goto error;
-        }
-    #else
-        if (!LoadGameLoad(aFileName,&pFileData,&fileSize,UserSaveGame)) goto error;
-    #endif
-    
-        if (!gwLoadGateways(pFileData, fileSize))
-        {
-          DBPRINTF(("loadgame: failed to parse gates.txt"));
-          return FALSE;
-        }*/
-#endif
   }
 
   //save game stuff added after map load

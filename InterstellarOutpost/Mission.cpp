@@ -184,10 +184,6 @@ static void emptyTransporters(BOOL bOffWorld);
 
 //result screen functions
 BOOL intAddMissionResult(BOOL result, BOOL bPlaySucess);
-//void intRemoveMissionResult			(void);
-//void intRemoveMissionResultNoAnim	(void);
-//void intRunMissionResult			(void);
-//void intProcessMissionResult		(UDWORD id);
 
 BOOL MissionResUp = FALSE;
 BOOL ClosingMissionRes = FALSE;
@@ -704,21 +700,6 @@ void missionGetOffScreenPoint(UWORD iX, UWORD iY, UWORD* piOffX, UWORD* piOffY, 
 }
 
 #define	EDGE_SIZE	1
-
-/* pick nearest map edge to point */
-void missionGetNearestCorner(UWORD iX, UWORD iY, UWORD* piOffX, UWORD* piOffY)
-{
-  UDWORD iMidX = (scrollMinX + scrollMaxX) / 2, iMidY = (scrollMinY + scrollMaxY) / 2;
-
-  if (static_cast<UDWORD>(iX >> TILE_SHIFT) < iMidX)
-    *piOffX = static_cast<UWORD>((scrollMinX << TILE_SHIFT) + (EDGE_SIZE * TILE_UNITS));
-  else
-    *piOffX = static_cast<UWORD>((scrollMaxX << TILE_SHIFT) - (EDGE_SIZE * TILE_UNITS));
-  if (static_cast<UDWORD>(iY >> TILE_SHIFT) < iMidY)
-    *piOffY = static_cast<UWORD>((scrollMinY << TILE_SHIFT) + (EDGE_SIZE * TILE_UNITS));
-  else
-    *piOffY = static_cast<UWORD>((scrollMaxY << TILE_SHIFT) - (EDGE_SIZE * TILE_UNITS));
-}
 
 /* fly in transporters at start of level */
 void missionFlyTransportersIn(SDWORD iPlayer, BOOL bTrackTransporter)
@@ -2848,8 +2829,6 @@ void intDisplayMissionBackDrop(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
   UNUSEDPARAMETER(pColours);
   if (pie_GetRenderEngine() == ENGINE_GLIDE)
   {
-    // need to do some funky rejigging of the buffer to get upto 16bit+alpha
-    //		pie_DownLoadBufferToScreen( pMissionBackDrop->bmp,psWidget->x+xOffset,psWidget->y+yOffset,psWidget->width, psWidget->height,1280);
   }
   else
   {

@@ -45,15 +45,6 @@ extern iSurface rendSurface;
 extern void iV_SurfaceDestroy(iSurface* s);
 extern iSurface* iV_SurfaceCreate(uint32 flags, int width, int height, int xp, int yp, uint8* buffer);
 
-extern int iV_GetDisplayWidth(void);
-extern int iV_GetDisplayHeight(void);
-
-/* Blit a transparent rectangle to the back buffer */
-extern void iVBlitTransRect(UDWORD x0, UDWORD x1, UDWORD y0, UDWORD y1);
-
-/* Optimised DWORD read/write to memory */
-extern void iVFBlitTransRect(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
-
 /* Possible filter colours for the transparency rectangle blit */
 #define TRANS_GREY	1
 

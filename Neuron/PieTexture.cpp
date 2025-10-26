@@ -2,11 +2,7 @@
 #include "pieTexture.h"
 #include "dx6TexMan.h"
 #include "piedef.h"
-#include "pieState.h"
 #include "tex.h"
-#ifdef INC_GLIDE
-	#include "3dfxText.h"
-#endif
 
 /*
  *	Local Definitions
@@ -17,12 +13,6 @@ using TEXTURE_STATE = struct _textureState
   UDWORD lastPageDownloaded;
   UDWORD texPage;
 };
-
-/*
- *	Local Variables
- */
-
-TEXTURE_STATE textureStates;
 
 /*
  *	Local ProtoTypes

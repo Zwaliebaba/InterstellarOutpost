@@ -200,10 +200,6 @@ BOOL frameDDEnumerate(void)
   return TRUE;
 }
 
-SDWORD frameGetNumDDDevices(void) { return numDevices; }
-
-char* frameGetDDDeviceName(SDWORD deviceId) { return aDDDeviceInfo[numDevices].szDriver; }
-
 /*********************************************************/
 /*********************************************************/
 /*********************************************************/
@@ -713,18 +709,6 @@ static BOOL releaseDDFullScreen(void)
   return TRUE;
 }
 
-/* get screen window handle */
-HWND screenGetHWnd(void) { return hWndMain; }
-
-BOOL screenInitializeGlide(UDWORD width, UDWORD height, HANDLE hWindow)
-{
-  /* Store the screen information */
-  screenWidth = width;
-  screenHeight = height;
-  screenMode = SCREEN_FULLSCREEN;
-  return (TRUE);
-}
-
 /* Initialize the double buffered display */
 BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen, BOOL bVidMem, BOOL bDDraw, HWND hWindow)
 {
@@ -921,20 +905,6 @@ void screenShutDown(void)
   RELEASE(psDD1);
 }
 
-BOOL screenReInit(void)
-{
-  BOOL bFullScreen;
-
-  if (screenMode == SCREEN_FULLSCREEN)
-    bFullScreen = TRUE;
-  else
-    bFullScreen = FALSE;
-
-  screenShutDown();
-
-  return screenInitialize(screenWidth, screenHeight, screenDepth, bFullScreen, g_bVidMem, TRUE, hWndMain);
-}
-
 /* Return a pointer to the Direct Draw 2 object */
 LPDIRECTDRAW4 screenGetDDObject(void) { return psDD; }
 
@@ -1013,20 +983,6 @@ void screen_SetBackDrop(UWORD* newBackDropBmp, UDWORD width, UDWORD height)
 void screen_StopBackDrop(void) { bBackDrop = FALSE; }
 
 void screen_RestartBackDrop(void) { bBackDrop = TRUE; }
-
-UWORD* screen_GetBackDrop(void)
-{
-  if (bBackDrop == TRUE)
-    return pBackDropData;
-  return nullptr;
-}
-
-UDWORD screen_GetBackDropWidth(void)
-{
-  if (bBackDrop == TRUE)
-    return backDropWidth;
-  return 0;
-}
 
 void screen_Upload(UWORD* newBackDropBmp)
 {
@@ -1455,169 +1411,8 @@ void screenToggleMode(void)
 }
 
 /* Swap between windowed and full screen mode */
-BOOL screenToggleVideoPlaybackMode(void)
-{
-  HRESULT ddrval;
-  DDSURFACEDESC2 ddsd;		// Direct Draw surface description
-#if !FULL_SCREEN_SYSTEM
-	DDSCAPS				ddscaps;
-#endif
-
-  if ((displayMode == MODE_WINDOWED) || (displayMode == MODE_FULLSCREEN))
-    /* The framework can only run in the current screen mode */
-    return TRUE;
-
-  if (screenMode == SCREEN_WINDOWED)
-    return TRUE;
-
-  if (screenMode == SCREEN_FULLSCREEN)
-  {
-    screenDepth = 16;
-    screenMode = SCREEN_FULLSCREEN_VIDEO;
-    RELEASE(psPalette);
-  }
-  else if (screenMode == SCREEN_FULLSCREEN_VIDEO)
-  {
-    screenDepth = 8;
-    screenMode = SCREEN_FULLSCREEN;
-  }
-
-  RELEASE(psBack);
-  RELEASE(psFront);
-
-  /* Set the display mode */
-  ddrval = psDD->SetDisplayMode(screenWidth, screenHeight, screenDepth, 0, 0);		// Set these so the DD1 version is used
-  if (ddrval != DD_OK)
-  {
-    DBERROR(("Set display mode failed"));
-    return FALSE;
-  }
-
-#if FULL_SCREEN_SYSTEM
-  /* Create the Primary Surface. */
-  memset(&ddsd, 0, sizeof(DDSURFACEDESC2));
-  ddsd.dwSize = sizeof(DDSURFACEDESC2);
-  ddsd.dwFlags = DDSD_CAPS;
-  ddsd.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
-  ddrval = psDD->CreateSurface(&ddsd, &psFront, nullptr);
-  if (ddrval != DD_OK)
-  {
-    DBERROR(("Create Primary Surface failed"));
-    return FALSE;
-  }
-
-  //copy the palette
-  memset(&sFrontBufferPixelFormat, 0, sizeof(DDPIXELFORMAT));
-  sFrontBufferPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
-  ddrval = psFront->GetPixelFormat(&sFrontBufferPixelFormat);
-  if (ddrval != DD_OK)
-  {
-    DBERROR(("Couldn't get pixel format"));
-    return FALSE;
-  }
-
-  /* Create the back buffer */
-  memset(&ddsd, 0, sizeof(DDSURFACEDESC2));
-  ddsd.dwSize = sizeof(DDSURFACEDESC2);
-  ddsd.dwFlags = DDSD_WIDTH | DDSD_HEIGHT | DDSD_CAPS;
-  ddsd.dwWidth = screenWidth;
-  ddsd.dwHeight = screenHeight;
-  ddsd.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_3DDEVICE;
-  /* Force the back buffer into system memory unless flag set */
-  if (!g_bVidMem)
-    ddsd.ddsCaps.dwCaps |= DDSCAPS_SYSTEMMEMORY;
-  ddrval = psDD->CreateSurface(&ddsd, &psBack, nullptr);
-  if (ddrval != DD_OK)
-  {
-    DBERROR(("Create Back surface failed"));
-    return FALSE;
-  }
-#else
-	/* Create the Primary Surface. */
-	memset(&ddsd, 0, sizeof(DDSURFACEDESC2));
-	ddsd.dwSize = sizeof(DDSURFACEDESC2);
-	ddsd.dwFlags = DDSD_CAPS | DDSD_BACKBUFFERCOUNT;
-	ddsd.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE | DDSCAPS_COMPLEX | DDSCAPS_FLIP;
-
-	ddsd.dwBackBufferCount = 1;	// Use 2 for triple buffering, 1 for double
-
-	ddrval = psDD->CreateSurface(
-					psDD,
-					&ddsd,
-					&psFront,
-					NULL);
-	if (ddrval != DD_OK)
-	{
-		DBERROR(("Create Primary Surface failed"));
-		return FALSE;
-	}
-	
-	//copy the palette
-	memset(&sFrontBufferPixelFormat, 0, sizeof(DDPIXELFORMAT));
-	sFrontBufferPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
-	ddrval = psFront->GetPixelFormat(
-				psFront,
-				&sFrontBufferPixelFormat);
-	if (ddrval != DD_OK)
-	{
-		DBERROR(("Couldn't get pixel format:\n%s",
-					DDErrorToString(ddrval)));
-		return FALSE;
-	}
-
-	/* Get the back buffer */
-	memset(&ddscaps, 0, sizeof(DDSCAPS));
-	ddscaps.dwCaps = DDSCAPS_BACKBUFFER;
-	ddrval = psFront->GetAttachedSurface(
-				psFront,
-				&ddscaps,
-				&psBack);
-	if (ddrval != DD_OK)
-	{
-		DBERROR(("Get Back surface failed"));
-		return FALSE;
-	}
-#endif
-  /* If we are in a palettised mode, create a palette */
-  if (screenDepth == PALETTISED_BITDEPTH)
-  {
-    /* Create the palette from the stored palette entries */
-    ddrval = psDD->CreatePalette(DDPCAPS_8BIT, asPalEntries, &psPalette, nullptr);
-    if (ddrval != DD_OK)
-    {
-      DBERROR(("Failed to create palette"));
-      return FALSE;
-    }
-
-    /* Assign the palette to the front buffer */
-    ddrval = psFront->SetPalette(psPalette);
-    if (ddrval != DD_OK)
-      DBERROR(("Couldn't set palette for front buffer"));
-
-    /* Assign the palette to the back buffer */
-    ddrval = psFront->SetPalette(psPalette);
-    if (ddrval != DD_OK)
-      DBERROR(("Couldn't set palette for back buffer"));
-  }
-
-  return TRUE;
-}
 
 SCREEN_MODE screenGetMode(void) { return screenMode; }
-
-/* Set screen mode */
-void screenSetMode(SCREEN_MODE mode)
-{
-  // disable this if there isn't any direct draw
-  if (psDD == nullptr)
-    return;
-
-  /* If the mode is the same as the current one, don't have to do
-	 * anything.  Otherwise toggle the mode.
-	 */
-  if (mode != screenMode)
-    screenToggleMode();
-}
 
 /* In full screen mode flip to the GDI buffer.
  * Use this if you want the user to see any GDI output.
@@ -1736,48 +1531,6 @@ uint8_t screenGetPalEntry(uint8_t red, uint8_t green, uint8_t blue)
   return colour;
 }
 
-/* Set the colour for text */
-void screenSetTextColour(uint8_t red, uint8_t green, uint8_t blue)
-{
-  SDWORD rShift, rPalShift;
-  SDWORD gShift, gPalShift;
-  SDWORD bShift, bPalShift;
-
-  if (sBackBufferPixelFormat.dwRGBBitCount >= 16)
-  {
-    UDWORD currMask = sBackBufferPixelFormat.dwRBitMask;
-    for (rShift = 0; !(currMask & 1); currMask >>= 1, rShift++);
-    for (rPalShift = 0; (currMask & 1); currMask >>= 1, rPalShift++);
-    rPalShift = PALETTEENTRY_BITS - rPalShift;
-
-    currMask = sBackBufferPixelFormat.dwGBitMask;
-    for (gShift = 0; !(currMask & 1); currMask >>= 1, gShift++);
-    for (gPalShift = 0; (currMask & 1); currMask >>= 1, gPalShift++);
-    gPalShift = PALETTEENTRY_BITS - gPalShift;
-
-    currMask = sBackBufferPixelFormat.dwBBitMask;
-    for (bShift = 0; !(currMask & 1); currMask >>= 1, bShift++);
-    for (bPalShift = 0; (currMask & 1); currMask >>= 1, bPalShift++);
-    bPalShift = PALETTEENTRY_BITS - bPalShift;
-  }
-
-  switch (sBackBufferPixelFormat.dwRGBBitCount)
-  {
-    case 8:
-      textColour = screenGetPalEntry(red, green, blue);
-      break;
-    case 16:
-    case 24:
-    case 32:
-      textColour = (red >> rPalShift) << rShift;
-      textColour |= (green >> gPalShift) << gShift;
-      textColour |= (blue >> bPalShift) << bShift;
-      break;
-    default: ASSERT_TEXT(FALSE,"Unknown display pixel format");
-      break;
-  }
-}
-
 /* Blit the source rectangle of the surface
  * to the back buffer at the given location.
  * The blit is clipped to the screen size.
@@ -1834,94 +1587,6 @@ void screenBlit(SDWORD destX, SDWORD destY,		// The location on screen
     ASSERT_TEXT(FALSE,"Blit failed");
 }
 
-/*
- * Blit the source rectangle to the back buffer scaling it to
- * the size of the destination rectangle.
- * This clips to the size of the back buffer.
- */
-void screenScaleBlit(SDWORD destX, SDWORD destY, SDWORD destWidth, SDWORD destHeight, LPDIRECTDRAWSURFACE4 psSurf, SDWORD srcX, SDWORD srcY,
-                     SDWORD srcWidth, SDWORD srcHeight)
-{
-  RECT sSrcRect, sDestRect;
-  SDWORD lowShrink;
-  SDWORD highShrink;
-  DDBLTFX sBltFX;
-
-  /* Do clipping on the destination rect */
-  if ((destX + destWidth <= 0) || (destY + destHeight <= 0) || (destX >= static_cast<SDWORD>(screenWidth)) || (destY >= static_cast<SDWORD>(
-    screenHeight)))
-    /* completely off screen */
-    return;
-
-  /* do the horizontal clipping */
-  if ((destX < 0) || (destX + destWidth > static_cast<SDWORD>(screenWidth)))
-  {
-    lowShrink = destX < 0 ? -destX : 0;
-    srcX += srcWidth * lowShrink / destWidth;
-
-    highShrink = destX + destWidth > static_cast<SDWORD>(screenWidth) ? destX + destWidth - static_cast<SDWORD>(screenWidth) + 1 : 0;
-    srcWidth -= srcWidth * (lowShrink + highShrink) / destWidth;
-
-    destX = destX < 0 ? 0 : destX;
-    destWidth -= lowShrink + highShrink;
-  }
-
-  /* do the vertical clipping */
-  if ((destY < 0) || (destY + destHeight > static_cast<SDWORD>(screenHeight)))
-  {
-    lowShrink = destY < 0 ? -destY : 0;
-    srcY += srcHeight * lowShrink / destHeight;
-
-    highShrink = destY + destHeight > static_cast<SDWORD>(screenHeight) ? destY + destHeight - static_cast<SDWORD>(screenHeight) + 1 : 0;
-    srcHeight -= srcHeight * (lowShrink + highShrink) / destHeight;
-
-    destY = destY < 0 ? 0 : destY;
-    destHeight -= lowShrink + highShrink;
-  }
-
-  ASSERT_TEXT((destX >= 0) && (destX + destWidth < static_cast<SDWORD>(screenWidth)) && (destY >= 0) && (destY + destHeight < static_cast<SDWORD>(
-           screenHeight)), "screenScaleBlit: Clip failed");
-
-  /* now do the blit */
-  (void)SetRect(&sSrcRect, srcX, srcY, srcX + srcWidth, srcY + srcHeight);
-  (void)SetRect(&sDestRect, destX, destY, destX + destWidth, destY + destHeight);
-  memset(&sBltFX, 0, sizeof(DDBLTFX));
-  sBltFX.dwSize = sizeof(DDBLTFX);
-  sBltFX.ddckSrcColorkey.dwColorSpaceLowValue = 0;
-  sBltFX.ddckSrcColorkey.dwColorSpaceHighValue = 0;
-  HRESULT ddrval = psBack->Blt(&sDestRect, psSurf, &sSrcRect, DDBLT_WAIT | DDBLT_KEYSRCOVERRIDE, &sBltFX);
-  if (ddrval != DD_OK)
-    ASSERT_TEXT(FALSE,"scaleBlit failed ({})", ddrval);
-}
-
-/* Blit a tile (rectangle) from the surface
- * to the back buffer at the given location.
- * The tile is specified by it's size and number, numbering
- * across from top left to bottom right.
- * The blit is clipped to the screen size.
- */
-void screenBlitTile(SDWORD destX, SDWORD destY,	// The location on screen
-                    LPDIRECTDRAWSURFACE4 psSurf,		// The surface to blit from
-                    UDWORD width, UDWORD height,	// The size of the tile
-                    UDWORD tile)					// The tile number
-{
-  DDSURFACEDESC2 ddsd;
-
-  /* Get the surface size */
-  ddsd.dwSize = sizeof(DDSURFACEDESC2);
-  HRESULT ddrval = psSurf->GetSurfaceDesc(&ddsd);
-
-  /* Calculate where the tile is on the surface */
-  UDWORD tilesPerLine = ddsd.dwWidth / width;
-  UDWORD srcX = (tile % tilesPerLine) * width;
-  UDWORD srcY = (tile / tilesPerLine) * height;
-
-  ASSERT_TEXT(((srcX + width) <= ddsd.dwWidth) && ((srcY + height) <= ddsd.dwHeight), "screenBlitTile: Tile off source surface");
-
-  /* blit the tile */
-  screenBlit(destX, destY, psSurf, srcX, srcY, width, height);
-}
-
 /* Return the actual value that will be poked into screen memory
  * given an RGB value.  The value is padded with zeros up to a
  * UDWORD but is based on the bit depth of the screen mode.
@@ -1973,19 +1638,6 @@ UDWORD screenGetCacheColour(uint8_t red, uint8_t green, uint8_t blue)
 
   return colour;
 }
-
-/* Set the colour for drawing lines.
- *
- * This caches a colour value that can be poked directly into the
- * current screen mode's video memory.  There is some overhead to this
- * call so all lines of the same colour should be drawn at the same time.
- */
-void screenSetLineColour(uint8_t red, uint8_t green, uint8_t blue) { lineColour = screenGetCacheColour(red, green, blue); }
-
-/* Set the value to be poked into screen memory for line drawing.
- * The colour value used should be one returned by screenGetCacheColour.
- */
-void screenSetLineCacheColour(UDWORD colour) { lineColour = colour; }
 
 enum OUTCODE
 {
@@ -2039,7 +1691,7 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
   /* Loop until the line is accepted. return if the line is rejected */
   do
   {
-    ASSERT_TEXT(loops++ < 20, "screenDrawLine: clipping loop reached 20 iterations\n" "                 - possible infinite loop ?");
+    ASSERT_TEXT(loops++ < 20, "screenDrwLine: clipping loop reached 20 iterations\n" "                 - possible infinite loop ?");
     if ((code0 == 0) && (code1 == 0))
       /* trivial acceptance */
       clipped = TRUE;
@@ -2092,7 +1744,7 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
   while (!clipped);
 
   ASSERT_TEXT((x0 >= 0) && (x0 < static_cast<SDWORD>(screenWidth)) && (x1 >= 0) && (x1 < static_cast<SDWORD>(screenWidth)) && (y0 >= 0) && (y0 <
-           static_cast<SDWORD>(screenHeight)) && (y1 >= 0) && (y1 < static_cast<SDWORD>(screenHeight)), "screenDrawLine: Failed to clip to screen");
+           static_cast<SDWORD>(screenHeight)) && (y1 >= 0) && (y1 < static_cast<SDWORD>(screenHeight)), "sceenDrawLine: Failed to clip to screen");
 
   /* Lock the texture surface to draw the line */
   memset(&ddsd, 0, sizeof(DDSURFACEDESC2));

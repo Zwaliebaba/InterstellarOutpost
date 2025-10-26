@@ -16,5 +16,5 @@ extern void trigShutDown();
 /* Lookup trig functions: CAREFULL, THEY ARE ON DEGREES, NOT RAD like std::cos and std::sin */
 extern FRACT trigSin(SDWORD angle);
 extern FRACT trigCos(SDWORD angle);
-extern FRACT trigInvSin(FRACT val);
+
 extern FRACT trigInvCos(FRACT val);

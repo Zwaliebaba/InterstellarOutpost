@@ -186,14 +186,6 @@ UWORD animObj_GetFrame3D(ANIM_OBJECT* psObj, UWORD uwObj, VECTOR3D* psVecPos, VE
   return anim_GetFrame3D(psAnim, uwObj, gameTime, psObj->udwStartTime, psObj->udwStartDelay, psVecPos, psVecRot, psVecScale);
 }
 
-ANIM_OBJECT* animObj_GetFirst(void)
-{
-  ANIM_OBJECT* psObj = static_cast<ANIM_OBJECT*>(hashTable_GetFirst(g_pAnimObjTable));
-  return psObj;
-}
-
-ANIM_OBJECT* animObj_GetNext(void) { return static_cast<ANIM_OBJECT*>(hashTable_GetNext(g_pAnimObjTable)); }
-
 ANIM_OBJECT* animObj_Find(void* pParentObj, int iAnimID)
 {
   return static_cast<ANIM_OBJECT*>(hashTable_FindElement(g_pAnimObjTable, (int)pParentObj, iAnimID));

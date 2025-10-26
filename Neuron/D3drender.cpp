@@ -399,10 +399,6 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   dwAlphaOpLast = dwAlphaOp;
   dwAlphaArg1Last = dwAlphaArg1;
   dwAlphaArg2Last = dwAlphaArg2;
-
-  return;
-
-exit_with_error: DBERROR(("D3DSetTranslucencyMode:\n%s\n", DDErrorToString(hResult)));
 }
 
 BOOL D3DGetAlphaKey(void) { return g_sD3Dinfo.bAlphaKey; }
@@ -546,42 +542,7 @@ BOOL SetRenderState(void)
   }
 
   return TRUE;
-
-exit_with_error: DBERROR(("Error in SetRenderState ({})", hResult));
-
-  return FALSE;
 }
-
-#if 0
-void
-RestoreAllD3DTextures(void)
-{
-  int				i;
-  TEXPAGE_D3D* psTexPage;
-  LPDDPIXELFORMAT	psCurTexSurfDesc;
-
-  psCurTexSurfDesc =
-    &g_sD3DGlob.TextureFormat[g_sD3DGlob.uwCurrTextureFormat].ddsd;
-
-  /* free and reload D3D texture pages */
-  for (i = 0; i < iV_TEX_MAX; i++)
-  {
-    /* reload D3D texture if ivis texture loaded */
-    if (_TEX_PAGE[i].tex.width > 0)
-    {
-      psTexPage = _TEX_PAGE[i].tex.pTex;
-
-      if (psTexPage != NULL)
-      {
-        D3DFreeTexturePage(psTexPage);
-      }
-
-      D3DGetD3DTexturePage(&_TEX_PAGE[i].tex,
-        _TEX_PAGE[i].tex.pPal);
-    }
-  }
-}
-#endif
 
 void D3DFreeTexturePage(TEXPAGE_D3D* psTexPage)
 {

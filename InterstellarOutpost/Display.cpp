@@ -323,11 +323,6 @@ void shakeUpdate(void)
   }
 }
 
-BOOL LoadLevelGraphics(uint8_t LevelNumber)
-{
-  return TRUE;
-}
-
 /* Initialize the display system */
 BOOL dispInitialize(void)
 {

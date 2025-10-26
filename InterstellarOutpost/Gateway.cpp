@@ -335,17 +335,6 @@ BOOL gwGenerateLinkGates(void)
   return TRUE;
 }
 
-// Return the number of gateways.
-UDWORD gwNumGateways(void)
-{
-  UDWORD NumGateways = 0;
-
-  for (GATEWAY* psCurr = psGateways; psCurr; psCurr = psCurr->psNext)
-    NumGateways++;
-
-  return NumGateways;
-}
-
 GATEWAY* gwGetGateways(void) { return psGateways; }
 
 // Release a gateway
@@ -374,30 +363,6 @@ void gwFreeGateway(GATEWAY* psDel)
 }
 
 // load a gateway list
-BOOL gwLoadGateways(uint8_t* pFileBuffer, UDWORD fileSize)
-{
-  SDWORD numGW, x1, y1, x2, y2;
-
-  // get the number of gateways
-  uint8_t* pPos = pFileBuffer;
-  sscanf((char*)pPos, "%d", &numGW);
-  for (; *pPos != '\n' && pPos < (pFileBuffer + fileSize); pPos += 1);
-  pPos += 1;
-
-  while ((pPos < (pFileBuffer + fileSize)) && (numGW > 0))
-  {
-    sscanf((char*)pPos, "%d %d %d %d", &x1, &y1, &x2, &y2);
-
-    if (!gwNewGateway(x1, y1, x2, y2))
-      return FALSE;
-
-    for (; *pPos != '\n' && pPos < (pFileBuffer + fileSize); pPos += 1);
-    pPos += 1;
-    numGW -= 1;
-  }
-
-  return TRUE;
-}
 
 // check if a zone is in the equivalence table for a water zone
 BOOL gwZoneInEquiv(SDWORD mainZone, SDWORD checkZone)

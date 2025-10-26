@@ -8,8 +8,6 @@
 // ////////////////////////////////////////////////////////////////////////
 // Prototypes.
 BOOL NETconnectToLobby(LPNETPLAY lpNetPlay);
-BOOL NETsetRegistryEntries(char* name, char* guid, char* file, char* cline, char* path, char* cdir);
-BOOL NETcheckRegistryEntries(char* name, char* guid);
 
 // ////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////////////////////
@@ -20,105 +18,6 @@ BOOL NETcheckRegistryEntries(char* name, char* guid);
 // cline = command line params when launching.
 // path  = path the app resides in
 // cdir  = directory to set as current dir, once lauched.
-BOOL NETsetRegistryEntries(char* name, char* guid, char* file, char* cline, char* path, char* cdir)
-{
-  char keyname[256] = "SOFTWARE\\MICROSOFT\\DirectPlay\\Applications\\";
-  HKEY ghGameKey = nullptr;							// duel registry key handle
-  DWORD ghGameDisp;								// key created or opened
-
-  strcat(keyname, name);							// add the app name to the key
-
-  RegCreateKeyExA(									// create/open key.
-                 HKEY_LOCAL_MACHINE,							// handle of an open key 
-                 keyname,									// address of subkey name 
-                 0,											// reserved 
-                 nullptr,										// address of class string 
-                 REG_OPTION_NON_VOLATILE,					// special options flag 
-                 KEY_ALL_ACCESS,								// desired security access 
-                 nullptr,										// address of key security structure 
-                 &ghGameKey,									// address of buffer for opened handle  
-                 &ghGameDisp									// address of disposition value buffer 
-                );
-
-  if (ghGameDisp == REG_CREATED_NEW_KEY)			// set the key values.
-  {
-    RegSetValueExA(ghGameKey, "Guid", 0, REG_SZ, (const BYTE*)guid, strlen(guid) + 1);	//guid
-    RegSetValueExA(ghGameKey, "File", 0, REG_SZ, (const BYTE*)file, strlen(file) + 1);	//file
-    RegSetValueExA(ghGameKey, "CommandLine", 0, REG_SZ, (const BYTE*)cline, strlen(cline) + 1);	//commandline
-    RegSetValueExA(ghGameKey, "Path", 0, REG_SZ, (const BYTE*)path, strlen(path) + 1);	//path
-    RegSetValueExA(ghGameKey, "CurrentDirectory", 0, REG_SZ, (const BYTE*)cdir, strlen(cdir) + 1);	//currentdir
-  }
-
-  RegCloseKey(ghGameKey);
-  return TRUE;
-}
-
-BOOL NETcheckRegistryEntries(char* name, char* guid)
-{
-  char basekey[256] = "SOFTWARE\\MICROSOFT\\DirectPlay\\Applications\\";
-  HKEY key;
-  DWORD type, resultsize;
-  char result[256];
-  char path[256];
-
-  strcat(basekey, name);		// form base path
-
-  // check app exists in registry
-  if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, basekey, 0,KEY_ALL_ACCESS, &key) != ERROR_SUCCESS)
-  {
-    DBERROR(("NETPLAY: DirectPlay Registry Key Does Not Exist. No Lobby Support"));
-    RegCloseKey(key);
-    return FALSE;
-  }
-
-  // check guid exists
-  resultsize = 256;
-  if (RegQueryValueExA(key, "Guid", nullptr, &type, (LPBYTE)&result, &resultsize) != ERROR_SUCCESS)
-  {
-    DBERROR(("NETPLAY: DirectPlay Registry Key Does Not Have Guid Entry. No Lobby Support"));
-    RegCloseKey(key);
-    return FALSE;
-  }
-
-  // check guid matches.
-  if (strcmp(guid, result) != 0)
-  {
-    DBERROR(("NETPLAY: DirectPlay guid does not match game guid. No Lobby Support"));
-    RegCloseKey(key);
-    return FALSE;
-  }
-
-  // check File exists on disk
-  resultsize = 256;
-  if (RegQueryValueExA(key, "Path", nullptr, &type, (LPBYTE)&result, &resultsize) != ERROR_SUCCESS)
-  {
-    DBERROR(("NETPLAY: DirectPlay Registry Key Does Not Have An Path Entry. No Lobby Support"));
-    RegCloseKey(key);
-    return FALSE;
-  }
-  strcpy(path, result);
-  resultsize = 256;
-  if (RegQueryValueExA(key, "File", nullptr, &type, (LPBYTE)&result, &resultsize) != ERROR_SUCCESS)
-  {
-    DBERROR(("NETPLAY: DirectPlay Registry Key Does Not Have An File Entry. No Lobby Support"));
-    RegCloseKey(key);
-    return FALSE;
-  }
-  strcat(path, result);
-
-  FILE* pFileHandle = fopen(path, "rb");
-  if (pFileHandle == nullptr)										// doesn't exist..
-  {
-    DBERROR(("NETPLAY: DirectPlay Registry FileName Does Not Match Your Game Installation. No Lobby Support"));
-    RegCloseKey(key);
-    return FALSE;
-  }
-  fclose(pFileHandle);
-
-  // success..
-  RegCloseKey(key);
-  return TRUE;
-}
 
 // ////////////////////////////////////////////////////////////////////////
 // connect to a given lobby.

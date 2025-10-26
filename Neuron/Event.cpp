@@ -2,6 +2,7 @@
 #include "Event.h"
 #include "Interp.h"
 #include "Script.h"
+#include "Stack.h"
 
 // event tracing printf's
 #define DEBUG_GROUP0
@@ -843,7 +844,7 @@ static BOOL eventFireTrigger(ACTIVE_TRIGGER* psTrigger)
     // Run the trigger
     if (!interpRunScript(psTrigger->psContext, IRT_TRIGGER, psTrigger->trigger, 0))
     {
-      Fatal("eventFireTrigger: trigger %s: code failed", eventGetTriggerID(psTrigger->psContext->psCode, psTrigger->trigger));
+      Fatal("eventFireTrigger: trigger {}: code failed", eventGetTriggerID(psTrigger->psContext->psCode, psTrigger->trigger));
       return FALSE;
     }
     // Get the result

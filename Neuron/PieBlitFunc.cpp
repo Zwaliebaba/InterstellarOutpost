@@ -165,10 +165,6 @@ void pie_DrawImageFileID(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
 BOOL bAddSprites = FALSE;
 UDWORD addSpriteLevel;
 
-void pie_SetAdditiveSprites(BOOL val) { bAddSprites = val; }
-
-void pie_SetAdditiveSpriteLevel(UDWORD val) { addSpriteLevel = val; }
-
 BOOL pie_GetAdditiveSprites(void) { return (bAddSprites); }
 
 void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y)
@@ -289,32 +285,6 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, i
   }
 }
 
-void pie_ImageFileIDStretch(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int Width, int Height)
-{
-  PIEIMAGE pieImage;
-  PIERECT dest;
-  ASSERT(ID < ImageFile->Header.NumImages);
-
-  IMAGEDEF* Image = &ImageFile->ImageDefs[ID];
-
-  pie_SetBilinear(FALSE);
-  pie_SetRendMode(REND_GOURAUD_TEX);
-  pie_SetColour(COLOURINTENSITY);
-  pie_SetColourKeyedBlack(TRUE);
-
-  pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
-  pieImage.tu = Image->Tu;
-  pieImage.tv = Image->Tv;
-  pieImage.tw = Image->Width;
-  pieImage.th = Image->Height;
-
-  dest.x = x + Image->XOffset;
-  dest.y = y + Image->YOffset;
-  dest.w = Width;
-  dest.h = Height;
-  pie_DrawImage(&pieImage, &dest, &rendStyle);
-}
-
 void pie_ImageDef(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, BOOL bBilinear)
 {
   PIEIMAGE pieImage;
@@ -339,11 +309,6 @@ void pie_ImageDef(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, B
   pie_SetBilinear(FALSE);
 }
 
-void pie_ImageDefTrans(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, int TransRate)
-{
-  pie_ImageDef(Image, Bmp, Modulus, x, y,FALSE);
-}
-
 void pie_UploadDisplayBuffer(const char* DisplayBuffer)
 {
   //only call inside D3D render
@@ -356,28 +321,6 @@ void pie_UploadDisplayBuffer(const char* DisplayBuffer)
 void pie_DownLoadRadar(unsigned char* buffer, UDWORD texPageID) { dtm_LoadRadarSurface(buffer); }
 
 void pie_RenderRadar(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y)
-{
-  PIEIMAGE pieImage;
-  PIERECT dest;
-
-  pie_SetBilinear(TRUE);
-  pie_SetRendMode(REND_GOURAUD_TEX);
-  pie_SetColour(COLOURINTENSITY);
-  pie_SetColourKeyedBlack(TRUE);
-  //special case function because texture is held outside of texture list
-  pieImage.texPage = RADAR_TEXPAGE_D3D;
-  pieImage.tu = 0;
-  pieImage.tv = 0;
-  pieImage.tw = dtm_GetRadarTexImageSize();
-  pieImage.th = dtm_GetRadarTexImageSize();
-  dest.x = x;
-  dest.y = y;
-  dest.w = 128;
-  dest.h = 128;
-  pie_DrawImage(&pieImage, &dest, &rendStyle);
-}
-
-void pie_RenderRadarRotated(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, int angle)
 {
   PIEIMAGE pieImage;
   PIERECT dest;

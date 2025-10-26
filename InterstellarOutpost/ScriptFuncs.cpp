@@ -18,6 +18,7 @@
 #include "Script.h"
 #include "ScriptExtern.h"
 #include "ScriptTabs.h"
+#include "Stack.h"
 #include "Transporter.h"
 #include "Visibility.h"
 #include "Widget.h"
@@ -88,7 +89,6 @@ BOOL scrObjectInRange(void)
   if (player < 0 || player >= MAX_PLAYERS)
   {
     Fatal("scrObjectInRange: invalid player number");
-    return FALSE;
   }
 
   BOOL found = objectInRange((BASE_OBJECT*)apsDroidLists[player], x, y, range) || objectInRange((BASE_OBJECT*)apsStructLists[player], x, y, range);
@@ -2872,7 +2872,7 @@ BOOL scrRefTest(void)
 {
   SDWORD Num = 0;
 
-  if (!stackPopParams(1, VAL_INT, Num));
+  if (!stackPopParams(1, VAL_INT, Num))
   {
     return FALSE;
   }

@@ -166,22 +166,16 @@ extern int	yt_getc YY_ARGS((void));
 
 #define	BEGIN		strres__start =
 #define	REJECT		goto strres__reject
-#define	NLSTATE		(strres__lastc = YYNEWLINE)
 #define	YY_INIT \
 	(strres__start = strres_leng = strres__end = 0, strres__lastc = YYNEWLINE)
-#define	strres_more()	goto strres__more
-#define	strres_less(n)	if ((n) < 0 || (n) > strres__end) ; \
-			else { YY_SCANNER; strres_leng = (n); YY_USER; }
 
 YY_DECL void strres__reset YY_ARGS((void));
 YY_DECL int input YY_ARGS((void));
-YY_DECL int unput YY_ARGS((int c));
+YY_DECL
 
 /* functions defined in libl.lib */
 extern int strres_wrap YY_ARGS((void));
 extern void strres_error YY_ARGS((const char *fmt, ...));
-extern void strres_comment YY_ARGS((char *term));
-extern int strres_mapch YY_ARGS((int delim, int escape));
 
 
 /*
@@ -666,48 +660,6 @@ using YY_SAVED = struct strres__save_block_tag
   char savetext[YYLMAX + 1];
   strres__state_t savestate[YYLMAX + 1];
 };
-
-YY_SAVED* strres_SaveScan(FILE* fp)
-{
-  YY_SAVED* p;
-
-  if ((p = static_cast<YY_SAVED*>(malloc(sizeof(*p)))) == nullptr)
-    return p;
-
-  p->oldfp = strres_in;
-  p->oldline = strres_lineno;
-  p->oldend = strres__end;
-  p->oldstart = strres__start;
-  p->oldlastc = strres__lastc;
-  p->oldleng = strres_leng;
-  (void)memcpy(p->savetext, strres_text, sizeof strres_text);
-  (void)memcpy(p->savestate, strres__sbuf, sizeof strres__sbuf);
-
-  strres_in = fp;
-  strres_lineno = 1;
-  YY_INIT;
-
-  return p;
-}
-
-/*f
- * Restore previous LEX state
- */
-void strres_RestoreScan(YY_SAVED* p)
-{
-  if (p == nullptr)
-    return;
-  strres_in = p->oldfp;
-  strres_lineno = p->oldline;
-  strres__end = p->oldend;
-  strres__start = p->oldstart;
-  strres__lastc = p->oldlastc;
-  strres_leng = p->oldleng;
-
-  (void)memcpy(strres_text, p->savetext, sizeof strres_text);
-  (void)memcpy(strres__sbuf, p->savestate, sizeof strres__sbuf);
-  free(p);
-}
 
 /*
  * User-callable re-initialization of strres_lex()

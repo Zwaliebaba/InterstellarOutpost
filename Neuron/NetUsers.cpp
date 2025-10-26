@@ -10,9 +10,6 @@ BOOL NETgetGlobalPlayerData(DPID dpid,void* pData, DWORD* pSize);
 BOOL NETsetLocalPlayerData(DPID dpid,void* pData, DWORD size);
 BOOL NETsetGlobalPlayerData(DPID dpid,void* pData, DWORD size);
 
-BOOL NETspectate(GUID guidSessionInstance);
-BOOL NETisSpectator(DPID dpid);
-
 void* pSingleUserData;		// single player mode. a local copy...
 DWORD userDataSize = 0;
 
@@ -207,48 +204,4 @@ BOOL NETchangePlayerName(UDWORD dpid, char* newName)
 // ////////////////////////////////////////////////////////////////////////
 // Functions for spectators.
 
-BOOL NETspectate(GUID guidSessionInstance)
-{
-  DPID dpidPlayer;
-  DPSESSIONDESC2 sessionDesc;
-  HRESULT hr;
-
-  ZeroMemory(&sessionDesc, sizeof(DPSESSIONDESC2));					// join existing session
-  sessionDesc.dwSize = sizeof(DPSESSIONDESC2);
-  sessionDesc.guidInstance = guidSessionInstance;
-  hr = IDirectPlayX_Open(glpDP, &sessionDesc, DPOPEN_JOIN);
-
-  if FAILED(hr)
-    goto FAILURE;
-
-  hr = IDirectPlayX_CreatePlayer(glpDP, &dpidPlayer, NULL, NetPlay.hPlayerEvent, NULL, 0, DPPLAYER_SPECTATOR);
-
-  if FAILED(hr)
-    goto FAILURE;
-
-  NetPlay.lpDirectPlay4A = glpDP;								// return connection info
-  NetPlay.dpidPlayer = dpidPlayer;
-  NetPlay.bHost = FALSE;
-  NetPlay.bSpectator = TRUE;
-  return (DP_OK);
-
-FAILURE: IDirectPlayX_Close(glpDP);
-  return (hr);
-}
-
 // ////////////////////////////////////////////////////////////////////////
-BOOL NETisSpectator(DPID dpid)
-{
-  uint8_t i;
-
-  if (dpid = NetPlay.dpidPlayer == dpid)	// checking ourselves
-    return NetPlay.bSpectator;
-
-  // could enumerate the spectators and check if he's there!
-  // bugger it, just check that dpid isn't a player instead!
-  for (i = 0; i < MaxNumberOfPlayers; i++)
-    if (NetPlay.players[i].dpid == dpid)
-      return FALSE;
-
-  return TRUE;	//not found, must be spectating
-}
