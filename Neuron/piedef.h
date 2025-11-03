@@ -2,7 +2,6 @@
 
 #include "d3d.h"
 #include "ivisdef.h"
-#include "ivispatch.h"
 
 /*
  *	Global Definitions (CONSTANTS)
@@ -25,8 +24,6 @@
 
 #define TEXTURE_SIZE			(256.0f)
 #define INV_TEX_SIZE			(0.00390625f)
-
-#ifdef _WIN32
 
 #define MAX_FILE_PATH		256
 #define pie_MAX_POLY_SIZE	16
@@ -91,38 +88,41 @@
  *	Global Definitions (STRUCTURES)
  */
 
-using PIELIGHTBYTES = struct
+struct PIELIGHTBYTES
 {
   uint8_t b, g, r, a;
 }; //for byte fields in a DWORD
-using PIELIGHT = union
+
+union PIELIGHT
 {
   PIELIGHTBYTES byte;
   UDWORD argb;
 };
 
-using PIEVERTEX = struct
+struct PIEVERTEX
 {
   SDWORD sx, sy, sz;
   UWORD tu, tv;
   PIELIGHT light, specular;
 };
-#ifdef _WIN32
-using PIEPIXEL = struct
+
+struct PIEPIXEL
 {
   float d3dx, d3dy, d3dz;
 };
-#endif
-using PIERECT = struct
+
+struct PIERECT
 {
   SWORD x, y, w, h;
 }; //screen rectangle
-using PIEIMAGE = struct
+
+struct PIEIMAGE
 {
   SDWORD texPage;
   SWORD tu, tv, tw, th;
 }; //an area of texture
-using PIESTYLE = struct
+
+struct PIESTYLE
 {
   UDWORD pieFlag;
   PIELIGHT colour, specular;
@@ -132,14 +132,13 @@ using PIESTYLE = struct
 using fixed = int32;
 
 // This is the new resource loaded structure (TEXPAGE)
-using TEXTUREPAGE = struct
+struct TEXTUREPAGE
 {
   iSprite* Texture;
   iPalette* Palette;
 };
 
-#ifdef _WIN32
-using PIED3DPOLY = struct
+struct PIED3DPOLY
 {
   UDWORD flags;
   SDWORD nVrts;
@@ -147,19 +146,13 @@ using PIED3DPOLY = struct
   iTexAnim* pTexAnim;
 };
 
-using PIEPOLY = struct
+struct PIEPOLY
 {
   UDWORD flags;
   SDWORD nVrts;
   PIEVERTEX* pVrts;
   iTexAnim* pTexAnim;
 };
-#else		// playstation poly structure ... slimline version of memory saving
-	//piePoly undefined for playstation
-	typedef struct {
-		UDWORD flags;
-	} PIEPOLY;
-#endif
 
 /*
  *	Global Variables
@@ -170,8 +163,6 @@ using PIEPOLY = struct
  */
 
 extern void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD colour, UDWORD specular, int pieFlag, int pieData);
-//extern void pie_Draw3DIntelShape(iIMDShape *shape, int frame, int team, UDWORD colour, UDWORD specular, int pieFlag, int pieData);
-//extern void pie_Draw3DNowShape(iIMDShape *shape, int frame, int team, UDWORD col, UDWORD spec, int pieFlag, int pieFlagData);
 extern void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 extern void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 
@@ -189,68 +180,3 @@ extern void SetBSPCameraPos(SDWORD x, SDWORD y, SDWORD z);
 
 //piedraw functions used in piefunc.c 
 extern void pie_D3DPoly(PIED3DPOLY* poly);
-
-#else	// heres the psx stuff
-
-// This is the new resource loaded structure (TEXPAGE)
-typedef struct
-{
-	iSprite *Texture;
-	iPalette *Palette;
-} TEXTUREPAGE;
-
-#define pie_MIN(a,b)	(((a) < (b)) ? (a) : (b))
-#define pie_MAX(a,b)	(((a) > (b)) ? (a) : (b))
-#define pie_ABS(a)		(((a) < 0) ? (-(a)) : (a))
-
-#define MAX_FILE_PATH		256
-
-// Valid bit flags for the Flags member in the PIE structure.
-#define PIE_HEIGHTSCALE (1)		// Scale heights, the HeightScale member is valid.
-#define PIE_LIGHTMODEL (2)		// ? Not used.
-#define PIE_HEIGHTALIGNED (4)	// Morph to height, the CornerHeight member is valid.
-#define PIE_PALETTEID (8)		// Render using specified clut, the PaletteID is valid.
-#define PIE_COLOURED	(16)	// Render using shading, the ColourRGB member is valid.
-#define PIE_TRANSPARENT (32)	// Render transparent, the TransMode member is valid.
-#define PIE_CULLBLACK (64)		// Don't draw if black.
-#define PIE_OTZ (128)			// Render at fixed OTZ, the OtZ member is valid.
-
-// Possible values for the TransMode member in the PIE structure.
-#define TRANSMODE_TRANSLUCENT 0
-#define TRANSMODE_ADDITIVE 1
-#define TRANSMODE_WEIRDY1 2
-#define TRANSMODE_WEIRDY2 3
-
-// Parameter structure for render control.
-typedef struct	  
-{
-	UDWORD Flags;			// see PIE_??? above
-
-	uint8_t HeightScale;		// 0->100 for scale of height of the IMD
-	uint8_t LightValue;		// Lighting value (128 is normal) ( not used )
-	uint8_t PaletteID;		// Palette ID ( needed for PSX ).
-	uint8_t Pad0;
-
-	UWORD CornerHeight[5];	// [0] is height of pie at the centre [1]->[4] are at the corner
-	UWORD TransMode;		// if PIE_TRANSPARENT then one of TRANSMODE_?
-	uint8_t ColourRGB[4];		// rgb values to use when pie_COLOURED. [0..2] = rgb, [3] = pad. (DWORD aligned)
-	UWORD OtZ;				// Fixed OTZ location for rendering.
-} PIE;
-
-
-// These are a hangover from the PC and should'nt be used.
-#define pie_TRANSLUCENT			0x1
-#define pie_HEIGHT_SCALED		0x2
-#define pie_RAISE				0x4
-#define pie_NO_BILINEAR			0x8
-#define pie_ADDITIVE			0x10
-#define pie_RAISE_SCALE			256
-
-extern void SetBSPObjectPos(SDWORD x,SDWORD y,SDWORD z);
-extern void SetBSPCameraPos(SDWORD x,SDWORD y,SDWORD z);
-
-BOOL DrawPie(iIMDShape *shape, PIE *PieOptions);
-
-
-
-#endif

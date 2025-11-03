@@ -41,6 +41,9 @@
 #include "TextDraw.h"
 #include "vid.h"
 #include "Widget.h"
+#include "ivispatch.h"
+#include "pieBlitFunc.h"
+#include "piePalette.h"
 
 DEFINE_GUID(SpguidMplayer, 0xd8d29744, 0x208a, 0x11d0, 0xbc, 0x9d, 0x0, 0xa0, 0x24, 0x29, 0x67, 0xb6);
 
@@ -2957,10 +2960,6 @@ BOOL addWhiteBoard()
   bWhiteBoardUp = TRUE;
   return TRUE;
 }
-
-/////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////////////////////
-// Drawing functions
 
 void displayChatEdit(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {

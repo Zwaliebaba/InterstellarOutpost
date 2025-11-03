@@ -3,6 +3,7 @@
 #include "Vid.h"
 #include "Widget.h"
 #include "WidgInt.h"
+#include "pieBlitFunc.h"
 
 /* The widget heaps */
 OBJ_HEAP* psSldHeap;

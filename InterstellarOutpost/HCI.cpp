@@ -42,11 +42,13 @@
 #include "game.h"
 #include "inGameOp.h" // ingame options screen.
 #include "intOrder.h"
+#include "ivispatch.h"
 #include "keyMap.h"
 #include "label.h"
 #include "loadsave.h"
 #include "mission.h"
 #include "multiMenu.h"
+#include "pieBlitFunc.h"
 #include "piedef.h"
 #include "power.h"
 #include "vid.h"
@@ -685,11 +687,11 @@ BOOL intInitialize(void)
   }
 #endif
 
-  LOADBARCALLBACK(); //	loadingScreenCallback();
+  
 
   intInitializeGraphics();
 
-  LOADBARCALLBACK(); //	loadingScreenCallback();
+  
 
   WFont = iV_CreateFontIndirect(IntImages, AsciiLookup, 4);
 
@@ -728,12 +730,12 @@ BOOL intInitialize(void)
   outlineOK = iV_PaletteNearestColour(0xff, 0xff, 0xff);
   outlineNotOK = iV_PaletteNearestColour(0xff, 0x00, 0x00);
 
-  LOADBARCALLBACK(); 
+   
 
   /*initialise the messages 3D view buffer */
   pIntelMapSurface = setUpMapSurface(MSG_BUFFER_WIDTH, MSG_BUFFER_HEIGHT);
 
-  LOADBARCALLBACK(); 
+   
 
   // reset the previous objects
   intResetPreviousObj();
@@ -6702,32 +6704,8 @@ void addIntelScreen(void)
 #endif
 
   // add all the intelligence screen interface
-  //(void)intAddIntelMap(playImmediate);
   (void)intAddIntelMap();
   intMode = INT_INTELMAP;
-
-  /*if (psCurrentMsg AND psCurrentMsg->type == MSG_TUTORIAL)
-  {
-    //just display the message
-    if (psCurrentMsg->pViewData)
-    {
-      intAddMessageView(psCurrentMsg->type);
-      if (psCurrentMsg->pViewData->audioID != NO_AUDIO_MSG)
-      {
-        audio_PlayTrack(psCurrentMsg->pViewData->audioID);
-      }
-      intMode = INT_TUTORIAL;
-    }
-  }
-  else
-  {
-    widgSetButtonState(psWScreen, IDRET_INTEL_MAP, WBUT_CLICKLOCK);
-    //add the power bar - for looks!
-    (void)intAddPower();
-    intelMapView(TRUE);
-    (void)intAddIntelMap(playImmediate);
-    intMode = INT_INTELMAP;
-  }*/
 }
 
 // sets up the Transporter Screen as far as the interface is concerned

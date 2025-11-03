@@ -21,6 +21,7 @@
 #include "Projectile.h"
 #include "Stats.h"
 #include "Transporter.h"
+#include "ivispatch.h"
 
 #define TESTLOWPOLY
 #define GetRadius(x) ((x)->sradius)

@@ -43,8 +43,10 @@
 #include "bucket3d.h"
 #include "drive.h"
 #include "fractions.h"
+#include "ivispatch.h"
 #include "messageDef.h"
 #include "multiplay.h"
+#include "pieBlitFunc.h"
 #include "pieMatrix.h"
 #include "pieMode.h"
 #include "piePalette.h"
@@ -413,7 +415,7 @@ void draw3DScene(void)
     displayMultiChat();
   else
   {
-    if (!gamePaused)
+    if (!gamePaused())
     {
       iV_DrawText("Developed by Pumpkin Studios",RET_X + 3, 467 + E_H);
       iV_DrawText("Published by EIDOS Interactive", pie_GetVideoBufferWidth() - 196, 467 + E_H);

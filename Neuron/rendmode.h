@@ -1,7 +1,6 @@
 #pragma once
 
 #include "ivisdef.h"
-#include "pieBlitFunc.h"
 
 //patch
 

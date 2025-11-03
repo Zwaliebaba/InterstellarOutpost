@@ -4,6 +4,7 @@
 #include "pcx.h"
 #include "pieBlitFunc.h"
 #include "pieMode.h"
+#include "piePalette.h"
 #include "pieState.h"
 #include "pieclip.h"
 #include "piedef.h"

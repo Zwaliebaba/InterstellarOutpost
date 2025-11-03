@@ -17,7 +17,9 @@
 #include "Widget.h"
 #include "audio.h"
 #include "intfac.h"
+#include "ivispatch.h"
 #include "multiplay.h"
+#include "pieBlitFunc.h"
 #include "piedef.h"
 #include "rendmode.h"
 

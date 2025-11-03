@@ -26,6 +26,7 @@
 #include "multilimit.h"
 #include "multiplay.h"
 #include "netplay.h"
+#include "pieBlitFunc.h"
 #include "pieFunc.h"
 #include "text.h"					 
 #include "vid.h"

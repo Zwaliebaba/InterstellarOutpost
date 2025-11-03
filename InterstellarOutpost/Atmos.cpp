@@ -11,6 +11,7 @@
 #include "Loop.h"
 #include "Map.h"
 #include "MiscImd.h"
+#include "ivispatch.h"
 #include "piedef.h"
 
 // -----------------------------------------------------------------------------

@@ -365,15 +365,15 @@ UWORD FEAsciiLookup[256] = {
 //#else
 //// We can use bytes as long as we ensure the font images are the 1st 256 in the image file.
 UWORD AsciiLookup[256] =
-  //#endif
-  {
-    IMAGE_ASCII63,	//0		0..32 are all mapped to question marks
-    IMAGE_ASCII63,	//1
-    IMAGE_ASCII63,	//2
-    IMAGE_ASCII63,	//3
-    IMAGE_ASCII63,	//4
-    IMAGE_ASCII63,	//5
-    IMAGE_ASCII63,	//6
+//#endif
+{
+  IMAGE_ASCII63,	//0		0..32 are all mapped to question marks
+  IMAGE_ASCII63,	//1
+  IMAGE_ASCII63,	//2
+  IMAGE_ASCII63,	//3
+  IMAGE_ASCII63,	//4
+  IMAGE_ASCII63,	//5
+  IMAGE_ASCII63,	//6
 #ifdef _WIN32
     IMAGE_ASCII42,	//7		//weird mapping - an asterisk mapping
 #else
@@ -631,7 +631,7 @@ UWORD AsciiLookup[256] =
     IMAGE_ASCII253,	//253   
     IMAGE_ASCII63,	//254   
     IMAGE_ASCII63	//255
-  };
+};
 
 IMAGEFILE* FrontImages;
 BOOL DirectControl = FALSE;
@@ -694,34 +694,9 @@ BOOL systemInitialize()
     return FALSE;
   FREE(pBuffer);
 
-  //initialize render engine
-  switch (war_GetRendMode())
-  {
-    case REND_MODE_GLIDE:
-      if (!pie_Initialize(REND_GLIDE_3DFX))
-        Fatal("Unable to initialise 3DFX hardware");
-      break;
-    case REND_MODE_HAL:
-      pie_SetDirect3DDeviceName("Direct3D HAL");
-      if (!pie_Initialize(REND_D3D_HAL))
-        Fatal("Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected");
-      break;
-    case REND_MODE_RGB:
-      pie_SetDirect3DDeviceName("RGB Emulation");
-      if (!pie_Initialize(REND_D3D_RGB))
-        Fatal("Unable to initialise DirectX RGB Renderer");
-      break;
-    case REND_MODE_REF:
-      pie_SetDirect3DDeviceName("Reference Rasterizer");
-      if (!pie_Initialize(REND_D3D_REF))
-        Fatal("Unable to initialise DirectX Reference Renderer");
-      break;
-    case REND_MODE_SOFTWARE: default:
-      war_SetFog(FALSE);
-      if (!pie_Initialize(iV_MODE_4101))
-        Fatal("Unable to initialise software renderer");
-      break;
-  }
+  pie_SetDirect3DDeviceName("Direct3D HAL");
+  if (!pie_Initialize(REND_D3D_HAL))
+    Fatal("Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected");
 
   pie_SetTranslucent(war_GetTranslucent());
   pie_SetAdditive(war_GetAdditive());
@@ -771,7 +746,7 @@ BOOL systemInitialize()
   if (!BLOCK_CREATE(&psMissionHeap, MISSIONBLOCK_INIT, MISSIONBLOCK_EXT))
     return FALSE;
 
-        iV_Reset(); 
+  iV_Reset();
   initLoadingScreen(TRUE, FALSE);
 
   return TRUE;
@@ -833,17 +808,17 @@ BOOL init_ObjectDead(void* psObj)
   {
     switch (psBaseObj->type)
     {
-      case OBJ_DROID:
-        psDroid = (DROID*)psBaseObj;
-        psDroid->psCurAnim = nullptr;
-        break;
+    case OBJ_DROID:
+      psDroid = (DROID*)psBaseObj;
+      psDroid->psCurAnim = nullptr;
+      break;
 
-      case OBJ_STRUCTURE:
-        psStructure = (STRUCTURE*)psBaseObj;
-        psStructure->psCurAnim = nullptr;
-        break;
+    case OBJ_STRUCTURE:
+      psStructure = (STRUCTURE*)psBaseObj;
+      psStructure->psCurAnim = nullptr;
+      break;
 
-      default: DBERROR(("init_ObjectAnimRemoved: unrecognised object type"));
+    default: DBERROR(("init_ObjectAnimRemoved: unrecognised object type"));
     }
   }
 
@@ -852,7 +827,7 @@ BOOL init_ObjectDead(void* psObj)
 
 BOOL frontendInitialize(const char* ResourceFile)
 {
-  DBPRINTF(("Initialising frontend : %s\n",ResourceFile));
+  DBPRINTF(("Initialising frontend : %s\n", ResourceFile));
 
   // allocate memory from the pre data heap
   memSetBlockHeap(psGameHeap);
@@ -860,7 +835,7 @@ BOOL frontendInitialize(const char* ResourceFile)
   if (!InitializeGlobals())				// Initialize all globals and statics everywhere.
     return FALSE;
 
-        iV_Reset(); 
+  iV_Reset();
 
   if (!scrTabInitialize())				// Initialize the script system
     return FALSE;
@@ -975,7 +950,7 @@ BOOL stageOneInitialize(void)
   if (!InitializeGlobals())
     return FALSE;
 
-  iV_Reset();			
+  iV_Reset();
 
   if (!stringsInitialize())	/* Initialize the string system */
     return FALSE;
@@ -1108,12 +1083,8 @@ BOOL stageTwoInitialize(void)
   if (!dispInitialize())		/* Initialize the display system */
     return FALSE;
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
-
   if (!InitRadar()) 	// After resLoad cause it needs the game palette initialised.
     return FALSE;
-
-  LOADBARCALLBACK();	//	loadingScreenCallback();
 
   if (!initMiscImds())			/* Set up the explosions */
   {
@@ -1124,7 +1095,7 @@ BOOL stageTwoInitialize(void)
   if (!cmdDroidInit())
     return FALSE;
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
 #ifdef BUCKET
   if (!bucketSetupList())	/* reset object list */
@@ -1134,12 +1105,12 @@ BOOL stageTwoInitialize(void)
   /* Shift the interface initialisation here temporarily so that it
      can pick up the stats after they have been loaded */
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   if (!intInitialize())
     return FALSE;
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   if (!initMessage())			/* Initialize the message heaps */
     return FALSE;
@@ -1148,10 +1119,10 @@ BOOL stageTwoInitialize(void)
     return FALSE;
 
   // keymappings
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
   keyClearMappings();
   keyInitMappings(FALSE);
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);	// Set the default cursor shape.
   frameSetCursorFromRes(IDC_DEFAULT);
@@ -1232,7 +1203,7 @@ BOOL stageThreeInitialize(void)
     cmdDroidMultiExpBoost(TRUE);
   }
   else
-  //ensure single player games do not have this set
+    //ensure single player games do not have this set
     game.maxPlayers = 0;
 
   preProcessVisibility();
@@ -1306,8 +1277,8 @@ BOOL stageThreeShutDown(void)
     return FALSE;
 
   /*
-		When this line wasn't at this point. The PSX version always failed on the next script after the tutorial ... unexplained why?
-	*/
+    When this line wasn't at this point. The PSX version always failed on the next script after the tutorial ... unexplained why?
+  */
   //	bInTutorial=FALSE;
   scrExternReset();
 
@@ -1333,14 +1304,14 @@ BOOL stageThreeShutDown(void)
 
 BOOL gameReset(void)
 {
-  DebugTrace ("gameReset\n");
+  DebugTrace("gameReset\n");
   return TRUE;
 }
 
 // Reset the game between campaigns
 BOOL campaignReset(void)
 {
-  DebugTrace ("campaignReset\n");
+  DebugTrace("campaignReset\n");
   gwShutDown();
   mapShutdown();
   return TRUE;
@@ -1349,7 +1320,7 @@ BOOL campaignReset(void)
 // Reset the game when loading a save game
 BOOL saveGameReset(void)
 {
-  DebugTrace ("saveGameReset\n");
+  DebugTrace("saveGameReset\n");
 
   freeAllStructs();
   freeAllDroids();

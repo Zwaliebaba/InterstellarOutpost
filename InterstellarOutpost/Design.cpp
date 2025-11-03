@@ -28,6 +28,7 @@
 #include "Widget.h"
 #include "WinMain.h"
 #include "multiplay.h"
+#include "pieBlitFunc.h"
 
 #define FLASH_BUTTONS		// Enable flashing body part buttons.
 

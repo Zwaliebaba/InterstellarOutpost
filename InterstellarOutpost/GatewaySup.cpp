@@ -136,12 +136,10 @@ void gwSetGatewayZone(GATEWAY* psGate, SDWORD zone)
 // find the first zone on a line
 SDWORD gwFindFirstZone(SDWORD y)
 {
-  SDWORD x, zone;
-
-  zone = 0;
+  SDWORD zone = 0;
   while (zone == 0 && y < gwMapHeight())
   {
-    for (x = 0; x < gwMapWidth() && zone == 0; x += 1)
+    for (SDWORD x = 0; x < gwMapWidth() && zone == 0; x += 1)
       zone = gwGetZone(x, y);
     y++;
   }
@@ -153,10 +151,9 @@ SDWORD gwFindFirstZone(SDWORD y)
 BOOL gwProcessMap(void)
 {
   GATEWAY* psCurr;
-  SDWORD currZone, zoneTest;
   SDWORD floodX, floodY;
   SDWORD gatewayZone;
-  SDWORD prevZone, nextZone, x, y;
+  SDWORD x, y;
 
   // create the blank zone map
   if (!gwCreateBlankZoneMap())
@@ -175,7 +172,7 @@ BOOL gwProcessMap(void)
 
   // flood fill from all the gateways
   psCurr = psGateways;
-  currZone = 1;
+  SDWORD currZone = 1;
   do
   {
     DBP3(("Processing gateway (%d,%d)->(%d,%d)\n", psCurr->x1,psCurr->y1, psCurr->x2,psCurr->y2));
@@ -215,7 +212,7 @@ BOOL gwProcessMap(void)
     }
 
     // see if a previous flood fill reached this gateway
-    zoneTest = gwGetZone(floodX, floodY);
+    SDWORD zoneTest = gwGetZone(floodX, floodY);
     if (zoneTest != 0)
     // simple case just have to link the gateway to the zone
       gatewayZone = zoneTest;
@@ -288,10 +285,10 @@ BOOL gwProcessMap(void)
   // now average out the zones so that blocking tiles are in the same zone as their neighbour
   for (y = 0; y < gwMapHeight(); y += 1)
   {
-    prevZone = gwFindFirstZone(y);
+    SDWORD prevZone = gwFindFirstZone(y);
     for (x = 0; x < gwMapWidth(); x += 1)
     {
-      nextZone = gwGetZone(x, y);
+      SDWORD nextZone = gwGetZone(x, y);
       if (gwFloodBlock(x, y) && nextZone == 0)
         gwSetZone(x, y, prevZone);
       else if (nextZone != 0)
@@ -332,9 +329,7 @@ BOOL gwProcessMap(void)
 // see if a zone is already in the equivalence array
 static BOOL gwEquivZonePresent(uint8_t* aEquiv, SDWORD numEquiv, SDWORD zone)
 {
-  SDWORD i;
-
-  for (i = 0; i < numEquiv; i++)
+  for (SDWORD i = 0; i < numEquiv; i++)
     if (aEquiv[i] == zone)
       return TRUE;
 
@@ -344,9 +339,7 @@ static BOOL gwEquivZonePresent(uint8_t* aEquiv, SDWORD numEquiv, SDWORD zone)
 // check a neighbour tile for equivalence
 static void gwCheckNeighbourEquiv(SDWORD zone, SDWORD x, SDWORD y)
 {
-  SDWORD nZone;
-
-  nZone = gwGetZone(x, y);
+  SDWORD nZone = gwGetZone(x, y);
   if (nZone != zone && !gwFloodBlock(x, y) && !gwEquivZonePresent(apEquivZones[zone], aNumEquiv[zone], nZone))
   {
     DBP5(("zone %d equivalent to zone %d\n", zone, nZone));
@@ -358,9 +351,7 @@ static void gwCheckNeighbourEquiv(SDWORD zone, SDWORD x, SDWORD y)
 // generate the zone equivalence tables
 BOOL gwGenerateZoneEquiv(SDWORD numZones)
 {
-  SDWORD x, y, i;
   uint8_t aEquiv[UBYTE_MAX];
-  SDWORD numEquiv, localZone;
 
   if (apEquivZones == nullptr)
     if (!gwNewEquivTable(numZones))
@@ -368,7 +359,7 @@ BOOL gwGenerateZoneEquiv(SDWORD numZones)
 
   // just allocate the maximum space when generating the table
   memset(aEquiv, 0, sizeof(aEquiv));
-  for (i = 0; i < gwNumZones; i += 1)
+  for (SDWORD i = 0; i < gwNumZones; i += 1)
   {
     if (!gwSetZoneEquiv(i, gwNumZones, aEquiv))
       return FALSE;
@@ -377,13 +368,13 @@ BOOL gwGenerateZoneEquiv(SDWORD numZones)
 
   // go over the map - skipping edge tiles to avoid going over the
   // edge of the map
-  numEquiv = 0;
-  for (y = 1; y < gwMapHeight() - 1; y += 1)
-    for (x = 1; x < gwMapWidth() - 1; x += 1)
+  SDWORD numEquiv = 0;
+  for (SDWORD y = 1; y < gwMapHeight() - 1; y += 1)
+    for (SDWORD x = 1; x < gwMapWidth() - 1; x += 1)
       if (gwTileIsWater(x, y))
       {
         // found a water tile - see if it is next to a different zone
-        localZone = gwGetZone(x, y);
+        SDWORD localZone = gwGetZone(x, y);
 
         gwCheckNeighbourEquiv(localZone, x - 1, y);
         gwCheckNeighbourEquiv(localZone, x, y - 1);
@@ -439,17 +430,15 @@ BOOL gwCreateBlankZoneMap(void)
 // pBuffer should point to a buffer of gwMapWidth() bytes
 void gwDecompressLine(SDWORD line, uint8_t* pBuffer)
 {
-  SDWORD rlePos, bufPos, count, zone, store;
-
-  rlePos = 0;
-  bufPos = 0;
+  SDWORD rlePos = 0;
+  SDWORD bufPos = 0;
   while (bufPos < gwMapWidth())
   {
-    count = *(apRLEZones[line] + rlePos);
-    zone = *(apRLEZones[line] + rlePos + 1);
+    SDWORD count = *(apRLEZones[line] + rlePos);
+    SDWORD zone = *(apRLEZones[line] + rlePos + 1);
     rlePos += 2;
 
-    for (store = 0; store < count; store ++)
+    for (SDWORD store = 0; store < count; store ++)
     {
       ASSERT_TEXT(bufPos < gwMapWidth(), "gwDecompressLine: Invalid RLE code");
 
@@ -463,14 +452,12 @@ void gwDecompressLine(SDWORD line, uint8_t* pBuffer)
 // pBuffer should point to a buffer of gwMapWidth() bytes
 void gwCompressLine(SDWORD line, uint8_t* pBuffer)
 {
-  SDWORD rlePos, bufPos, count, zone;
-
-  rlePos = 0;
-  bufPos = 0;
+  SDWORD rlePos = 0;
+  SDWORD bufPos = 0;
   while (bufPos < gwMapWidth())
   {
-    zone = pBuffer[bufPos];
-    count = 0;
+    SDWORD zone = pBuffer[bufPos];
+    SDWORD count = 0;
     while ((pBuffer[bufPos] == zone) && (bufPos < gwMapWidth()))
     {
       count += 1;
@@ -498,52 +485,15 @@ void gwSetZone(SDWORD x, SDWORD y, SDWORD zone)
   gwCompressLine(y, aBuffer);
 }
 
-/******************************************************************************************************/
-/*                   Gateway data access functions                                                    */
-
-#ifdef EDITORWORLD
-
-BOOL gwFloodBlock(SDWORD x, SDWORD y)
-{
-//	MAPTILE		*psTile;
-//	SDWORD		type;
-//	BOOL		gateway;
-
-	if ((x < 0) || (x >= gwMapWidth()) ||
-		(y < 0) || (y >= gwMapHeight()))
-	{
-		return TRUE;
-	}
-
-//	psTile = mapTile(x,y);
-//	type = TERRAIN_TYPE(psTile);
-//	gateway = (psTile->tileInfoBits & BITS_GATEWAY) != 0;
-
-//	return (type == TER_CLIFFFACE) || (type == TER_WATER) || gateway;
-
-	return giIsGateway(x,y) ||
-		   ( !bGwWaterFlood && (giIsClifface(x,y) || giIsWater(x,y))) ||
-		   ( bGwWaterFlood && !giIsWater(x,y) );
-//	return giIsClifface(x,y) || giIsWater(x,y) || giIsGateway(x,y);
-}
-
-#else
-
 // check for a blocking tile for the flood fill
 BOOL gwFloodBlock(SDWORD x, SDWORD y)
 {
-  MAPTILE* psTile;
-  SDWORD type;
-  BOOL gateway;
-
   if ((x < 0) || (x >= gwMapWidth()) || (y < 0) || (y >= gwMapHeight()))
     return TRUE;
 
-  psTile = mapTile(x, y);
-  type = TERRAIN_TYPE(psTile);
-  gateway = (psTile->tileInfoBits & BITS_GATEWAY) != 0;
+  MAPTILE* psTile = mapTile(x, y);
+  SDWORD type = TERRAIN_TYPE(psTile);
+  BOOL gateway = (psTile->tileInfoBits & BITS_GATEWAY) != 0;
 
   return gateway || (!bGwWaterFlood && ((type == TER_CLIFFFACE) || (type == TER_WATER))) || (bGwWaterFlood && (type != TER_WATER));
 }
-
-#endif

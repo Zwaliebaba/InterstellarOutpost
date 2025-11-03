@@ -21,11 +21,12 @@
 #include "Objects.h"
 #include "pieMode.h"
 #include "pieState.h"
-#include "RendMode.h"
 #include "Screen.h"
 #include "research.h"
 #include "warzoneConfig.h"
 #include "Wrappers.h"
+#include "pieBlitFunc.h"
+#include "piePalette.h"
 
 // Warzone 2100 . Pumpkin Studios
 

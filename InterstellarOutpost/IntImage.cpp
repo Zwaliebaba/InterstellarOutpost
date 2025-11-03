@@ -2,10 +2,8 @@
 #include "IntImage.h"
 #include "BitImage.h"
 #include "ivisdef.h"
-#include "pieMode.h"
-#include "pieState.h"
 #include "vid.h"
-#include "WinMain.h"
+#include "pieBlitFunc.h"
 
 #define TRANSRECT
 

@@ -482,18 +482,18 @@ BOOL mapLoadV3(uint8_t* pFileData, UDWORD fileSize)
   }
   //#endif
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   if ((apEquivZones != nullptr) && !gwGenerateLinkGates())
     return FALSE;
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   //add new map initialise
   if (!gwLinkGateways())
     return FALSE;
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
 #if defined(_DEBUG) && defined(_WIN32)
   gwCheckZoneSizes();

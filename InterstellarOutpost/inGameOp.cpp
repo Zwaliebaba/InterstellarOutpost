@@ -38,7 +38,6 @@ void ResetMaxStringWidth(void);
 static BOOL addQuitOptions(void)
 {
   W_FORMINIT sFormInit;
-  UWORD WindowWidth;
 
   if (widgGetFromID(psWScreen,INTINGAMEOP))
     widgDelete(psWScreen, INTINGAMEOP);		// get rid of the old stuff.

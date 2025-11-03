@@ -32,7 +32,6 @@
 #include "PowerCrypt.h"
 #include "projectile.h"
 #include "Radar.h"
-#include "rendmode.h"
 #include "Resource.h"
 #include "Screen.h"
 #include "Script.h"
@@ -43,6 +42,7 @@
 #include "Visibility.h"
 #include "WarCam.h"
 #include "objMem.h"
+#include "pieBlitFunc.h"
 
 #define MISSION_COMPLETE_DELAY	4000
 

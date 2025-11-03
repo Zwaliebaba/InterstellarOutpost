@@ -23,6 +23,8 @@
 #include "Scores.h"
 #include "text.h"
 #include "TextDraw.h"
+#include "ivispatch.h"
+#include "pieBlitFunc.h"
 #include "vid.h"
 #include "widget.h"
 

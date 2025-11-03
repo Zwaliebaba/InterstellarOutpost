@@ -6,6 +6,7 @@
 #include "Vid.h"
 #include "Widget.h"
 #include "WidgInt.h"
+#include "pieBlitFunc.h"
 
 /* The widget heap */
 OBJ_HEAP* psBarHeap;
@@ -16,24 +17,20 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
   if (psInit->style & ~(WBAR_PLAIN | WBAR_TROUGH | WBAR_DOUBLE | WIDG_HIDDEN))
   {
     Fatal("Unknown bar graph style");
-    return FALSE;
   }
 
   if (psInit->orientation < WBAR_LEFT || psInit->orientation > WBAR_BOTTOM)
   {
     Fatal("barGraphCreate: Unknown orientation");
-    return FALSE;
   }
 
   if (psInit->size > WBAR_SCALE)
   {
     Fatal("barGraphCreate: Bar size out of range");
-    return FALSE;
   }
   if ((psInit->style & WBAR_DOUBLE) && (psInit->minorSize > WBAR_SCALE))
   {
     Fatal("barGraphCreate: Minor bar size out of range");
-    return FALSE;
   }
 
   /* Allocate the required memory */

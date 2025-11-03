@@ -115,10 +115,8 @@
     <ClInclude Include="Cursor.h" />
     <ClInclude Include="d3dmode.h" />
     <ClInclude Include="d3drender.h" />
-    <ClInclude Include="d3dx12.h" />
     <ClInclude Include="Dderror.h" />
     <ClInclude Include="Debug.h" />
-    <ClInclude Include="DirectXHelper.h" />
     <ClInclude Include="dx6TexMan.h" />
     <ClInclude Include="DXInput.h" />
     <ClInclude Include="EAX.H" />
@@ -172,7 +170,6 @@
     <ClInclude Include="pieState.h" />
     <ClInclude Include="pieTexture.h" />
     <ClInclude Include="pieTypes.h" />
-    <ClInclude Include="PixProfiler.h" />
     <ClInclude Include="PQueue.h" />
     <ClInclude Include="priority.h" />
     <ClInclude Include="Ptrlist.h" />

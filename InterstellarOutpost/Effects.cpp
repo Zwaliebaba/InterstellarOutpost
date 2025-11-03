@@ -18,6 +18,7 @@
 #include "MiscImd.h"
 #include "MultiPlay.h"
 #include "Game.h"
+#include "ivispatch.h"
 
 #ifdef _WIN32
 #define DOLIGHTS
@@ -1438,10 +1439,8 @@ void renderEffect(EFFECT* psEffect)
 /* drawing func for wapypoints . AJL. */
 void renderWaypointEffect(EFFECT* psEffect)
 {
-#ifdef _WIN32
   iVector dv;
   UDWORD specular;
-  //SDWORD centreX, centreZ;
 
   dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
@@ -1453,24 +1452,11 @@ void renderWaypointEffect(EFFECT* psEffect)
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
 
   // set up lighting
-  //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-  //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
                                                 getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
   pie_Draw3DShape(psEffect->imd, 0, 0, brightness, specular, 0, 0);
-  //	pie_Draw3DShape(psEffect->imd, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_NO_BILINEAR, 0);
   iV_MatrixEnd();
-#else
-	PIE PieParams;
-
-	PieParams.Flags = PIE_COLOURED | PIE_TRANSPARENT;
-	PieParams.ColourRGB[0] = 
-	PieParams.ColourRGB[1] = 
-	PieParams.ColourRGB[2] = 64;
-	PieParams.TransMode = TRANSMODE_ADDITIVE;
-	rendEffect(psEffect,100,&PieParams);
-#endif
 }
 
 void renderFirework(EFFECT* psEffect)

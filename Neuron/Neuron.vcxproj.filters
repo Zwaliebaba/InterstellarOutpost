@@ -339,12 +339,6 @@
     <ClInclude Include="tracklib.h">
       <Filter>Sound</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXHelper.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="d3dx12.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
     <ClInclude Include="MathCommon.h">
       <Filter>GameMath</Filter>
     </ClInclude>
@@ -464,9 +458,6 @@
     </ClInclude>
     <ClInclude Include="GameMath.h">
       <Filter>GameMath</Filter>
-    </ClInclude>
-    <ClInclude Include="PixProfiler.h">
-      <Filter>Graphics</Filter>
     </ClInclude>
     <ClInclude Include="BitImage.h">
       <Filter>ivis02</Filter>

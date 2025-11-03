@@ -1201,10 +1201,6 @@ BOOL recvAudioMsg(NETMSG* pMsg)
 // Network File packet processor.
 BOOL recvMapFileRequested(NETMSG* pMsg)
 {
-  char mapStr[128], mapName[128];
-
-  pMsg;
-
   // another player is requesting the map
   if (!NetPlay.bHost)
     return TRUE;

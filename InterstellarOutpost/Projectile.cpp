@@ -20,6 +20,7 @@
 #include "objects.h"
 #include "pieMatrix.h"
 #include "Scores.h"
+#include "ivispatch.h"
 
 /* max number of slots in hash table - prime numbers are best because hash
  * function used here is modulous of object pointer with table size -

@@ -1057,7 +1057,6 @@ void kf_ChooseOptions(void)
   intAddOptions();
 }
 
-#ifdef _WIN32
 // --------------------------------------------------------------------------
 void kf_ToggleBlips(void)
 {
@@ -1280,7 +1279,6 @@ void kf_SelectNextCyborgFactory(void) { selNextSpecifiedBuilding(REF_CYBORG_FACT
 void kf_KillEnemy(void)
 {
   DROID*psNDroid;
-  STRUCTURE *psCStruct, *psNStruct;
 
   for (UDWORD player = 0; player < MAX_PLAYERS AND !bMultiPlayer; player++)
   {
@@ -1294,12 +1292,6 @@ void kf_KillEnemy(void)
       }
     }
   }
-  // wipe out all their structures
-  //	for(psCStruct=apsStructLists[player]; psCStruct; psCStruct=psNStruct)
-  //	{
-  //		psNStruct = psCStruct->psNext;
-  //		destroyStruct(psCStruct);
-  //	}
 }
 
 // kill all the selected objects
@@ -1307,12 +1299,6 @@ void kf_KillSelected(void)
 {
   DROID*psNDroid;
   STRUCTURE*psNStruct;
-
-#ifdef _WIN32
-#ifndef _DEBUG
-  if (bMultiPlayer) { return; }
-#endif
-#endif
 
   for (DROID* psCDroid = apsDroidLists[selectedPlayer]; psCDroid; psCDroid = psNDroid)
   {
@@ -1328,7 +1314,6 @@ void kf_KillSelected(void)
       destroyStruct(psCStruct);
   }
 }
-#endif
 
 // --------------------------------------------------------------------------
 // display the grid info for all the selected objects

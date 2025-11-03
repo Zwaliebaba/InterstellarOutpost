@@ -13,6 +13,8 @@
 #include "message.h"
 #include "MiscImd.h"
 #include "ObjectDef.h"
+#include "ivispatch.h"
+#include "pieBlitFunc.h"
 
 #define NUM_BUCKETS		8000
 #define NUM_OBJECTS		4000
@@ -48,7 +50,6 @@ UDWORD rejected;
 /* function prototypes */
 SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject);
 SDWORD bucketCalculateState(RENDER_TYPE objectType, void* pObject);
-void testRender(void);
 
 /* code */
 #ifdef _DEBUG
@@ -705,69 +706,4 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 
       z *= (BUCKET_RANGE / NUM_BUCKETS);//stretch the dummy depth so its right when its compressed into the bucket array
       return z;
-    }
-
-    void testRender(void)
-    {
-      pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_OFF);
-      //render test line
-      pie_Line(CLIP_LEFT, CLIP_TOP, CLIP_RIGHT, CLIP_TOP, 2);
-      pie_Line(CLIP_RIGHT, CLIP_TOP, CLIP_RIGHT, CLIP_BOTTOM, 2);
-      pie_Line(CLIP_RIGHT, CLIP_BOTTOM, CLIP_LEFT, CLIP_BOTTOM, 2);
-      pie_Line(CLIP_LEFT, CLIP_BOTTOM, CLIP_LEFT, CLIP_TOP, 2);
-
-      /*	pie_Line(320, 200, 320, 100, 2);
-        pie_Line(301, 100, 319, 100, 2);
-        pie_Line(319, 200, 301, 200, 2);
-        pie_Line(300, 100, 300, 200, 2);
-      
-        pie_Box(520, 450, 540, 470, 2);
-        pie_BoxFillIndex(560, 450, 580, 470, 2);
-        pie_UniTransBoxFill(600, 450, 620, 470, 0x0000007f, 0x0f);
-      
-      
-        pie_Box(400, 100, 463, 163, 2);
-      
-        pie_SetBilinear(FALSE);
-      
-        image.texPage = 0;
-        image.tu = 0;
-        image.tv = 0;
-        image.tw = 63;
-        image.th = 63;
-        dest.x = 400;
-        dest.y = 100;
-        dest.w = 63;
-        dest.h = 63;
-        
-        
-        pie_DrawImage(&image, &dest, &style);
-      
-        image.texPage = 0;
-        image.tu = 0;
-        image.tv = 0;
-        image.tw = 63;
-        image.th = 31;
-        dest.x = 500;
-        dest.y = 100;
-        dest.w = 63;
-        dest.h = 31;
-        
-        
-        pie_DrawImage(&image, &dest, &style);
-      
-        image.texPage = 0;
-        image.tu = 0;
-        image.tv = 0;
-        image.tw = 31;
-        image.th = 63;
-        dest.x = 400;
-        dest.y = 200;
-        dest.w = 31;
-        dest.h = 63;
-        
-        
-        pie_DrawImage(&image, &dest, &style);
-      */
-      pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
     }

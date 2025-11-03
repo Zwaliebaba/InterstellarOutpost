@@ -11,6 +11,7 @@
 #include "loadsave.h"
 #include "multiint.h"
 #include "pieBlitFunc.h"
+#include "piePalette.h"
 #include "text.h"
 #include "textdraw.h"
 #include "widget.h"

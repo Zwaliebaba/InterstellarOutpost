@@ -5,6 +5,7 @@
 #include "TextDraw.h"
 #include "audio.h"
 #include "audio_id.h"
+#include "pieBlitFunc.h"
 #include "pieState.h"
 #include "piedef.h"
 #include "rendmode.h"
@@ -148,7 +149,6 @@ void toggleConsoleDrop(void)
 /* Adds a string to the console. */
 static BOOL _addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType)
 {
-  UDWORD textLength;
   CONSOLE_MESSAGE* psMessage;
 
   /* Just don't add it if there's too many already */
@@ -160,7 +160,7 @@ static BOOL _addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATI
     return (FALSE);
 
   /* Is the string too long? */
-  textLength = strlen(messageText);
+  UDWORD textLength = strlen(messageText);
 
 #ifdef _WIN32
   ASSERT_TEXT(textLength<MAX_CONSOLE_STRING_LENGTH,
@@ -347,12 +347,6 @@ void flushConsoleMessages(void)
 void displayConsoleMessages(void)
 {
   CONSOLE_MESSAGE* psMessage;
-  UDWORD numProcessed;
-  UDWORD linePitch;
-  UDWORD boxDepth;
-  UDWORD drop;
-  UDWORD MesY;
-  UDWORD clipDepth;
   UDWORD exceed;
 
   /* Are there any to display? */
@@ -367,16 +361,16 @@ void displayConsoleMessages(void)
     return;
 
   /* Haven't done any yet */
-  numProcessed = 0;
+  UDWORD numProcessed = 0;
 
   /* Get the travel to the next line */
-  linePitch = iV_GetTextLineSize();
+  UDWORD linePitch = iV_GetTextLineSize();
 
   pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
   pie_SetFogStatus(FALSE);
   iV_SetTextColour(-1);
 
-  drop = 0;
+  UDWORD drop = 0;
   if (bConsoleDropped)
     drop = displayOldMessages();
   if (consoleMessages == nullptr)
@@ -392,11 +386,11 @@ void displayConsoleMessages(void)
         exceed++;
 
     /* How big a box is necessary? */
-    boxDepth = (numActiveMessages > consoleVisibleLines ? consoleVisibleLines - 1 : numActiveMessages - 1);
+    UDWORD boxDepth = (numActiveMessages > consoleVisibleLines ? consoleVisibleLines - 1 : numActiveMessages - 1);
     /* Add on the extra - hope it doesn't exceed two lines! */
     boxDepth += exceed;
     /* GET RID OF THE MAGIC NUMBERS BELOW */
-    clipDepth = (mainConsole.topY + (boxDepth * linePitch) + CON_BORDER_HEIGHT + drop);
+    UDWORD clipDepth = (mainConsole.topY + (boxDepth * linePitch) + CON_BORDER_HEIGHT + drop);
     if (clipDepth > (DISP_HEIGHT - linePitch))
       clipDepth = (DISP_HEIGHT - linePitch);
     iV_TransBoxFill(mainConsole.topX - CON_BORDER_WIDTH, mainConsole.topY - mainConsole.textDepth - CON_BORDER_HEIGHT + drop + 1,
@@ -404,7 +398,7 @@ void displayConsoleMessages(void)
   }
 
   /* Stop when we've drawn enough or we're at the end */
-  MesY = mainConsole.topY + drop;
+  UDWORD MesY = mainConsole.topY + drop;
   for (psMessage = consoleMessages, numProcessed = 0; psMessage AND numProcessed < consoleVisibleLines AND MesY < (DISP_HEIGHT -
          linePitch); psMessage = psMessage->psNext)
   {
@@ -419,24 +413,20 @@ void displayConsoleMessages(void)
 /* Do up to the last 8 messages.... Returns how many it did... */
 UDWORD displayOldMessages(void)
 {
-  UDWORD thisIndex;
   UDWORD i;
-  UDWORD count;
   BOOL bGotIt;
-  BOOL bQuit;
   UDWORD marker;
   UDWORD linePitch;
-  UDWORD MesY;
   //UDWORD	buildWidth;
   //STRING	buildData[255];
 
   /* Check there actually are any messages */
-  thisIndex = messageId;
-  count = 0;
+  UDWORD thisIndex = messageId;
+  UDWORD count = 0;
 
   if (thisIndex)
   {
-    bQuit = FALSE;
+    BOOL bQuit = FALSE;
     while (!bQuit)
     {
       for (i = 0, bGotIt = FALSE; i < MAX_CONSOLE_MESSAGES AND !bGotIt; i++)
@@ -480,7 +470,7 @@ UDWORD displayOldMessages(void)
                     mainConsole.topX + mainConsole.width, mainConsole.topY + ((count) * linePitch) + CON_BORDER_HEIGHT - linePitch);
   }
 
-  MesY = mainConsole.topY;
+  UDWORD MesY = mainConsole.topY;
   /* Render what we found */
   for (i = count - 1; i > 0; i--)
   {

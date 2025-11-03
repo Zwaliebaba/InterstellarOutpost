@@ -7,6 +7,7 @@
 #define _CRTDBG_MAP_ALLOC
 #define _CRT_SECURE_NO_WARNINGS
 
+#pragma warning(disable:4018) // signed/unsigned mismatch
 #pragma warning(disable:4201) // nonstandard extension used : nameless struct/union
 #pragma warning(disable:4238) // nonstandard extension used : class rvalue used as lvalue
 #pragma warning(disable:4244) // conversion from 'x' to 'y', possible loss of data
@@ -89,10 +90,8 @@
 using namespace winrt;
 
 #include "Debug.h"
-#include "DirectXHelper.h"
 #include "GameMath.h"
 #include "NeuronHelper.h"
-#include "PixProfiler.h"
 #include "TimerCore.h"
 
 using namespace Neuron;

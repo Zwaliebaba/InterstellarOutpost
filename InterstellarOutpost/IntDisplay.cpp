@@ -28,6 +28,7 @@
 #include "mission.h"
 #include "pieBlitFunc.h"
 #include "pieMatrix.h"
+#include "piePalette.h"
 #include "pieState.h"
 #include "pieclip.h"			
 #include "power.h"

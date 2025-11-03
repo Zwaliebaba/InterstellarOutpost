@@ -2,11 +2,12 @@
 #include "Pieclip.h"
 #include "Screen.h"
 #include "d3dmode.h"
+#include "pieBlitFunc.h"
 #include "pieFunc.h"
 #include "pieMatrix.h"
 #include "pieMode.h"
+#include "piePalette.h"
 #include "pieState.h"
-#include "piedef.h"
 #include "rendmode.h"
 #include "tex.h"
 

@@ -1,5 +1,7 @@
 #include "pch.h"
 
+#pragma warning(disable: 4309 4838) 
+
 /* yacc -v -D Resource_y.h -p res_ -o Resource_y.c Resource.y */
 #ifdef YYTRACE
 #define YYDEBUG 1

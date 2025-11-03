@@ -77,11 +77,10 @@ int pie_PolyClipTex2D(int npoints, iVertex* points, iVertex* clip)
 {
 #ifndef PIEPSX
   static iVertex xclip[iV_POLY_MAX_POINTS + 4];
-  iVertex* p0,* p1;
   int n1, n, i;
 
-  p0 = &points[0];
-  p1 = &points[1];
+  iVertex* p0 = &points[0];
+  iVertex* p1 = &points[1];
 
   for (i = 0, n1 = 0; i < npoints; i++, p0++, p1++)
   {
@@ -114,13 +113,12 @@ int pie_ClipTextured(int npoints, PIEVERTEX* points, PIEVERTEX* clip, BOOL bSpec
 
 {
   static PIEVERTEX xclip[iV_POLY_MAX_POINTS + 4];
-  PIEVERTEX* p0,* p1;
   int n1, n, i;
 
   bClipSpecular = bSpecular;
 
-  p0 = &points[0];
-  p1 = &points[1];
+  PIEVERTEX* p0 = &points[0];
+  PIEVERTEX* p1 = &points[1];
 
   for (i = 0, n1 = 0; i < npoints; i++, p0++, p1++)
   {
@@ -152,12 +150,12 @@ int pie_ClipTexturedTriangleFast(PIEVERTEX* v1, PIEVERTEX* v2, PIEVERTEX* v3, PI
 {
   static PIEVERTEX xClip[iV_POLY_MAX_POINTS + 4];	// plus 4 hopefully is limit?
   static PIEVERTEX* p0,* p1;
-  UDWORD numPreY, numAll;
+  UDWORD numAll;
   UDWORD i;
 
   bClipSpecular = bSpecular;
 
-  numPreY = 0;
+  UDWORD numPreY = 0;
   if ((v1->sx > LONG_TEST) OR (v1->sy > LONG_TEST))
     /* bomb out for out of range points */
     return (0);
@@ -194,10 +192,10 @@ static int _xtclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 
 {
 #ifndef PIEPSX
-  int n, dx;
+  int dx;
   int32 t;
 
-  n = 1;
+  int n = 1;
 
   if (s2->x >= s1->x)
   {
@@ -311,10 +309,10 @@ static int _xtclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 static int pie_ClipXT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
 
 {
-  int n, dx;
+  int dx;
   int32 t;
 
-  n = 1;
+  int n = 1;
 
   if (s2->sx >= s1->sx)
   {
@@ -469,10 +467,10 @@ static int _ytclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 
 {
 #ifndef PIEPSX
-  int n, dy;
+  int dy;
   int32 t;
 
-  n = 1;
+  int n = 1;
 
   if (s2->y >= s1->y)
   {
@@ -587,10 +585,10 @@ static int _ytclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 static int pie_ClipYT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
 
 {
-  int n, dy;
+  int dy;
   int32 t;
 
-  n = 1;
+  int n = 1;
 
   if (s2->sy >= s1->sy)
   {
@@ -743,9 +741,9 @@ static int _xclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 
 {
 #ifndef PIEPSX
-  int n, dx;
+  int dx;
 
-  n = 1;
+  int n = 1;
 
   if (s2->x >= s1->x)
   {
@@ -832,9 +830,9 @@ static int _yclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 
 {
 #ifndef PIEPSX
-  int n, dy;
+  int dy;
 
-  n = 1;
+  int n = 1;
 
   if (s2->y >= s1->y)
   {

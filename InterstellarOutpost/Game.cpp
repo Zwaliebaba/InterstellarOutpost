@@ -35,6 +35,8 @@
 #include "message.h"
 #include "mission.h"
 #include "multistat.h"
+#include "pieBlitFunc.h"
+#include "piePalette.h"
 #include "pieState.h"
 #include "power.h"
 #include "projectile.h"
@@ -1616,7 +1618,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   //if (freeMem) - this now works for Cam Start and Cam Change
   if ((gameType != GTYPE_SCENARIO_EXPAND) || UserSaveGame)
   {
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     //load in the terrain type map
     aFileName[fileExten] = '\0';
     strcat(aFileName, "TTypes.ttp");
@@ -1638,7 +1640,6 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   }
 
   //load up the Droid Templates BEFORE any structures are loaded
-  LOADBARCALLBACK();	
   if (IsScenario == FALSE)
   {
 #ifndef ALLOW_ACCESS_TEMPLATES
@@ -1665,7 +1666,6 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         }
 
     //load in the templates
-    LOADBARCALLBACK();	
     aFileName[fileExten] = '\0';
     strcat(aFileName, "templ.bjo");
     /* Load in the chosen file data */
@@ -1686,8 +1686,6 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
   if (saveGameOnMission && UserSaveGame)
   {
-    LOADBARCALLBACK();	
-
     //the scroll limits for the mission map have already been written
     if (saveGameVersion >= VERSION_29)
     {
@@ -1723,7 +1721,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
           goto error;
         }
 
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     //load in the features -do before the structures
     aFileName[fileExten] = '\0';
     strcat(aFileName, "mFeat.bjo");
@@ -1760,14 +1758,14 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       goto error;
     }
 
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
 
     if (bMultiPlayer)
       for (pl = 0; pl < MAX_PLAYERS; pl++)// ajl. must do for every player to stop multiplay/pc players going gaga.
         //reverse the structure lists so the Research Facilities are in the same order as when saved
         reverseObjectList((BASE_OBJECT**)&apsStructLists[pl]);
 
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     //load in the mission droids
     aFileName[fileExten] = '\0';
 
@@ -1797,7 +1795,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
           if (psCurr->x != INVALID_XY)
             updateDroidOrientation(psCurr);
 
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     //load in the flag list file
     aFileName[fileExten] = '\0';
     strcat(aFileName, "mFlagState.bjo");
@@ -1831,7 +1829,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   //if Campaign Expand then don't load in another map
   if (gameType != GTYPE_SCENARIO_EXPAND)
   {
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     psMapTiles = nullptr;
     aMapLinePoints = nullptr;
     //load in the map file 
@@ -1856,7 +1854,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
   //save game stuff added after map load
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
   if (saveGameVersion >= VERSION_16)
     for (inc = 0; inc < MAX_NOGO_AREAS; inc++)
       setNoGoArea(saveGameData.sLandingZone[inc].x1, saveGameData.sLandingZone[inc].y1, saveGameData.sLandingZone[inc].x2,
@@ -1871,7 +1869,6 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   //if user save game then load up the research BEFORE any droids or structures are loaded
   if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
   {
-    LOADBARCALLBACK();	//		loadingScreenCallback();
     //load in the research list file
     aFileName[fileExten] = '\0';
     strcat(aFileName, "resState.bjo");
@@ -1883,9 +1880,6 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       DBPRINTF(("loadgame: Fail32\n"));
       goto error;
     }
-    //#else
-    //		if (!LoadGameLoad(aFileName,&pFileData,&fileSize,UserSaveGame)) goto error;
-    //#endif
 
     //load the research status data
     if (pFileData)
@@ -1898,7 +1892,6 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
   if (IsScenario == TRUE)
   {
-    LOADBARCALLBACK();	//		loadingScreenCallback();
     //load in the droid initialisation file
     aFileName[fileExten] = '\0';
     strcat(aFileName, "dinit.bjo");
@@ -1918,7 +1911,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   }
   else
   {
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     //load in the droids
     aFileName[fileExten] = '\0';
     if (saveGameVersion < VERSION_27)//V27
@@ -1952,7 +1945,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
           if (psCurr->x != INVALID_XY)
             updateDroidOrientation(psCurr);
 
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     if (saveGameVersion >= 12)
       if (!saveGameOnMission)
       {
@@ -1975,7 +1968,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       }
   }
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
   //21feb	if (saveGameOnMission && UserSaveGame)
   //21feb	{
   if (saveGameVersion >= VERSION_23)
@@ -1995,7 +1988,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       }
   }
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
   //load in the features -do before the structures
   aFileName[fileExten] = '\0';
   strcat(aFileName, "feat.bjo");
@@ -2017,7 +2010,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   //load droid templates moved from here to BEFORE any structures loaded in
 
   //load in the structures
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
   aFileName[fileExten] = '\0';
   strcat(aFileName, "struct.bjo");
   /* Load in the chosen file data */
@@ -2034,7 +2027,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     goto error;
   }
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
   if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
     for (pl = 0; pl < MAX_PLAYERS; pl++)	// ajl. must do for every player to stop multiplay/pc players going gaga.
       //reverse the structure lists so the Research Facilities are in the same order as when saved
@@ -2043,7 +2036,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   //if user save game then load up the current level for structs and components
   if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
   {
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     //load in the component list file
     aFileName[fileExten] = '\0';
     strcat(aFileName, "compL.bjo");
@@ -2062,7 +2055,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         DBPRINTF(("loadgame: Fail28\n"));
         goto error;
       }
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     //load in the structure type list file
     aFileName[fileExten] = '\0';
     strcat(aFileName, "strType.bjo");
@@ -2083,7 +2076,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       }
   }
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   //#ifdef NEW_SAVE //V11 Save	
   if (saveGameVersion >= VERSION_11)
@@ -2106,7 +2099,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     }
   //#endif
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   //#ifdef NEW_SAVE_V13 //V13 Save	
   if (saveGameVersion > VERSION_12)
@@ -2128,7 +2121,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
           }
     }
   //#endif
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   if (saveGameVersion > VERSION_12)
     //if user save game then load up the FX
@@ -2149,7 +2142,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
           }
     }
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   if (saveGameVersion >= VERSION_16)
     //if user save game then load up the FX
@@ -2170,7 +2163,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
           }
     }
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   //#endif
   //#ifdef NEW_SAVE_V12 //v12 Save
@@ -2198,7 +2191,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         }
     }
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   if (saveGameVersion >= VERSION_21)
     //rebuild the apsCommandDesignation AFTER all droids and structures are loaded
@@ -2224,7 +2217,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         }
     }
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   if ((saveGameVersion >= VERSION_15) && UserSaveGame)
   {
@@ -2259,44 +2252,44 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     setCurrentStructQuantity(TRUE);
   }
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   //check that delivery points haven't been put down in invalid location
   checkDeliveryPoints(saveGameVersion);
 
   if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
   {
-    LOADBARCALLBACK();	//	loadingScreenCallback();
+    
     for (pl = 0; pl < MAX_PLAYERS; pl++)	// ajl. must do for every player to stop multiplay/pc players going gaga.
       //reverse the structure lists so the Research Facilities are in the same order as when saved
       reverseTemplateList(&apsDroidTemplates[pl]);
 
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
       reverseObjectList((BASE_OBJECT**)&apsLimboDroids[pl]);
 
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
       reverseObjectList((BASE_OBJECT**)&apsDroidLists[pl]);
 
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
       reverseObjectList((BASE_OBJECT**)&mission.apsDroidLists[pl]);
 
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the struct lists so selections occur in the same order
       reverseObjectList((BASE_OBJECT**)&mission.apsStructLists[pl]);
 
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
       reverseObjectList((BASE_OBJECT**)&apsFeatureLists[pl]);
 
-    LOADBARCALLBACK();	//		loadingScreenCallback();
+
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
       reverseObjectList((BASE_OBJECT**)&mission.apsFeatureLists[pl]);
@@ -2308,14 +2301,14 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   //turn power on for rest of game
   powerCalculated = TRUE;
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   if (saveGameVersion > VERSION_12)
     if (!keepObjects)//only reset the pointers if they were set
       //reset the object pointers in the droid target lists
       loadDroidSetPointers();
 
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  
 
   if (saveGameVersion > VERSION_20)
     if (!keepObjects)//only reset the pointers if they were set

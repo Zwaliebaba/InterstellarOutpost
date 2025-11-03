@@ -5,6 +5,7 @@
 #include "Vid.h"
 #include "Widget.h"
 #include "WidgInt.h"
+#include "pieBlitFunc.h"
 
 /* Control whether single tabs are displayed */
 #define NO_DISPLAY_SINGLE_TABS 1

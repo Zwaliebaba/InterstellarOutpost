@@ -6,6 +6,7 @@
 #include "vid.h"
 #include "Widget.h"
 #include "WidgInt.h"
+#include "pieBlitFunc.h"
 
 /* The widget heap */
 OBJ_HEAP* psButHeap;
@@ -214,9 +215,6 @@ void buttonDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
   {
     /* Display the button down */
     pie_BoxFillIndex(x0, y0, x1, y1, WCOL_BKGRND);
-#ifdef PSX
-		iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
-#endif
     iV_Line(x0, y0, x1, y0, *(pColours + WCOL_DARK));
     iV_Line(x0, y0, x0, y1, *(pColours + WCOL_DARK));
     iV_Line(x0, y1, x1, y1, *(pColours + WCOL_LIGHT));

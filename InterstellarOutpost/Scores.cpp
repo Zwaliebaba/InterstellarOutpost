@@ -15,6 +15,7 @@
 #include "RendMode.h"
 #include "Text.h"
 #include "TextDraw.h"
+#include "pieBlitFunc.h"
 
 #define	BAR_CRAWL_TIME	(GAME_TICKS_PER_SEC*3)
 

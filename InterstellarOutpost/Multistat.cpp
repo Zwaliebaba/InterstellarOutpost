@@ -389,7 +389,6 @@ BOOL setMultiStats(DWORD dp, PLAYERSTATS plStats, BOOL bLocal)
 // Load Player Stats
 BOOL loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats)
 {
-  uint8_t* pFileData;
   PLAYERSTATS blankstats = {0};
   SAVEDPLAYERSTATS st;
   UDWORD tmp[4];

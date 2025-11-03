@@ -1,5 +1,7 @@
 #include "pch.h"
 
+#pragma warning(disable: 4309 4838) 
+
 /* yacc -v -D StrRes_y.h -p strres_ -o StrRes_y.c StrRes.y */
 #ifdef YYTRACE
 #define YYDEBUG 1
@@ -60,6 +62,7 @@ using YYSTYPE = union
 {
   char* sval;
 };
+#undef TEXT
 #define TEXT	257
 #define QTEXT	258
 extern int strres_char;
@@ -338,13 +341,13 @@ void strres_error(const char* pMessage, ...)
 
 int strres_parse()
 {
-  register short* yyp;	/* for table lookup */
-  register short* yyq;
-  register short yyi;
-  register short* yyps;		/* top of state stack */
-  register short yystate;	/* current state */
-  register YYSTYPE* yypv;		/* top of value stack */
-  register int yyj;
+  short* yyp;	/* for table lookup */
+  short* yyq;
+  short yyi;
+  short* yyps;		/* top of state stack */
+  short yystate;	/* current state */
+  YYSTYPE* yypv;		/* top of value stack */
+  int yyj;
 	static short	yys[YYSSIZE + 1];
 	static YYSTYPE	yyv[YYSSIZE + 1];
 

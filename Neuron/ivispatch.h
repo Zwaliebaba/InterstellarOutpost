@@ -5,7 +5,6 @@
 #define iV_POLY_MAX_POINTS pie_MAX_POLY_SIZE
 
 //palette definitions
-#define iV_PALETTE_SIZE				PALETTE_SIZE
 #define iV_PALETTE_SHADE_LEVEL		PALETTE_SHADE_LEVEL
 
 #define iV_COL_TRANS				COL_TRANS

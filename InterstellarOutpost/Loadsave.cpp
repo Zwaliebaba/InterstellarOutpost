@@ -22,6 +22,7 @@
 #include "TextDraw.h"
 #include "Widget.h"
 #include "WinMain.h"
+#include "pieBlitFunc.h"
 
 #define LOADSAVE_X				(130	+ D_W)
 #define LOADSAVE_Y				(170	+ D_H)

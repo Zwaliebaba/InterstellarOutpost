@@ -3,7 +3,6 @@
 #include "Display.h"
 #include "Display3D.h"
 #include "component.h"
-
 #include "GTime.h"
 #include "Hci.h"
 #include "IntImage.h"
@@ -11,7 +10,9 @@
 #include "Map.h"
 #include "Mission.h"
 #include "Objects.h"
+#include "ivispatch.h"
 #include "multiplay.h"
+#include "pieBlitFunc.h"
 #include "pieFunc.h"
 #include "piePalette.h"
 #include "pieState.h"
@@ -522,13 +523,7 @@ static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
   psTile += RadarMapOriginX + RadarMapOriginY * mapWidth;
 
   Scr = screen + OffsetX + OffsetY * Modulus;
-
-#ifdef _WIN32
-  if (pie_Hardware())//was  == ENGINE_GLIDE)
-    ShadeDiv = 4;
-#else
-	ShadeDiv = 4;
-#endif
+  ShadeDiv = 4;
 
   if (RadarRedraw)
     EndY = VisHeight;
@@ -549,10 +544,6 @@ static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
       WTile = psTile;
       for (j = 0; j < VisWidth; j += SizeV)
       {
-#ifdef CHECKBUFFER
-				ASSERT_TEXT( ((UDWORD)WScr) >= radarBuffer , "WScr Onderflow"));
-				ASSERT_TEXT( ((UDWORD)WScr) < ((UDWORD)radarBuffer)+RADWIDTH*RADHEIGHT , "WScr Overrun"));
-#endif
         if (TEST_TILE_VISIBLE(selectedPlayer, WTile) OR godMode)
           *WScr = iV_SHADE_TABLE[(tileColours[(WTile->texture & TILE_NUMMASK)] * iV_PALETTE_SHADE_LEVEL + (WTile->illumination >> ShadeDiv))];
         else
@@ -939,10 +930,6 @@ void drawViewingWindow(UDWORD x, UDWORD y, UDWORD boxSizeH, UDWORD boxSizeV)
   centre.y = RADTLY + y + (visibleYTiles * boxSizeV) / 2;
 
   RotateVector2D(v, tv, &centre, g_player.r.y, 4);
-  //	iV_Line(tv[0].x,tv[0].y,tv[1].x,tv[1].y,colWhite);
-  //	iV_Line(tv[1].x,tv[1].y,tv[3].x,tv[3].y,colWhite);
-  //	iV_Line(tv[3].x,tv[3].y,tv[2].x,tv[2].y,colWhite);
-  //	iV_Line(tv[2].x,tv[2].y,tv[0].x,tv[0].y,colWhite);
 
   UDWORD camNumber = getCampaignNumber();
   switch (camNumber)
@@ -969,10 +956,6 @@ static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV)
   //	UDWORD	viewX,viewY;
   SDWORD viewX, viewY;
 
-#ifdef PSX
-	iV_SetOTIndex_PSX(OT2D_FARFORE);
-#endif
-
   viewX = ((g_player.p.x / TILE_UNITS) - RadarScrollX - RadarMapOriginX) * boxSizeH;
   viewY = ((g_player.p.z / TILE_UNITS) - RadarScrollY - RadarMapOriginY) * boxSizeV;
   viewX += RadarOffsetX;
@@ -981,70 +964,10 @@ static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV)
   viewX = viewX & (~(boxSizeH - 1));
   viewY = viewY & (~(boxSizeV - 1));
 
-  //don't update the strobe whilst the game is paused
-  if (!gameUpdatePaused())
-  {
-    /*
-    if(radarStrobe)
-    {
-      iV_Line(RADTLX+radarStrobeX,RADTLY,RADTLX+radarStrobeX,RADBRY,boxPulseColours[radarStrobeIndex]);
-      iV_Line(RADTLX,RADTLY+radarStrobeY,RADBRX,RADTLY+radarStrobeY,boxPulseColours[radarStrobeIndex++]);
-
-      sweep = viewY;
-      if(radarStrobeIndex >= BOX_PULSE_SIZE)
-      {
-        radarStrobe = FALSE;
-        radarStrobeIndex = 0;
-      }	
-    }
-    */
-#ifndef _WIN32
-		// Draw the sweep line.
-		iV_Line(RADTLX,RADTLY+sweep,
-			RADTLX+RadarWidth,RADTLY+sweep,
-			boxPulseColours[sweepStrobeIndex]);
-#endif
-  }
-
-#ifndef _WIN32
-		// Make sure box stays within radar window.
-		if(viewX < 0) viewX = 0;
-		if(viewY < 0) viewY = 0;
-		if(viewX+(visibleXTiles*boxSizeH) > RADWIDTH) viewX = RADWIDTH-(visibleXTiles*boxSizeH);
-		if(viewY+(visibleYTiles*boxSizeV) > RADHEIGHT) viewY = RADHEIGHT-(visibleYTiles*boxSizeV);
-#endif
-
-#ifdef _WIN32
   drawViewingWindow(viewX, viewY, boxSizeH, boxSizeV);
   DrawEnableLocks(FALSE);
   RenderWindowFrame(&FrameRadar,RADTLX - 1,RADTLY - 1,RADWIDTH + 2,RADHEIGHT + 2);
   DrawEnableLocks(TRUE);
-
-#else
-		// Nicely tidied(NOT) ,deleted the bloody PSX radar view box! ffs am
-	 	iV_Box(	RADTLX+viewX,RADTLY+viewY,
-			RADTLX+viewX+(visibleXTiles*boxSizeH)-1,RADTLY+viewY+(visibleYTiles*boxSizeV)-1,
-			COL_WHITE);
-
-		ov.x = RADTLX+viewX+(visibleXTiles*boxSizeH)/2;       
-		ov.y = RADTLY+viewY+(visibleYTiles*boxSizeV)/2;       
-
-		v[0].x = 0;
-		v[0].y = -boxSizeV*RADAR_TRIANGLE_HEIGHT/2;
-
-		v[1].x = boxSizeH*RADAR_TRIANGLE_WIDTH/2;
-		v[1].y = boxSizeV*RADAR_TRIANGLE_HEIGHT/2;
-
-		v[2].x = -boxSizeH*RADAR_TRIANGLE_WIDTH/2;
-		v[2].y = boxSizeV*RADAR_TRIANGLE_HEIGHT/2;
-
-		RotateVector2D(v,tv,&ov,g_player.r.y,3);
-
-   		iV_Line(tv[0].x,tv[0].y,tv[1].x,tv[1].y,colWhite);
-		iV_Line(tv[1].x,tv[1].y,tv[2].x,tv[2].y,colWhite);
-		iV_Line(tv[2].x,tv[2].y,tv[0].x,tv[0].y,colWhite);
-		RenderBorder(RADTLX-1,RADTLY-1,RADWIDTH+2,RADHEIGHT+2);
-#endif
   // Draw the radar border.
 }
 
@@ -1058,52 +981,28 @@ BOOL CoordInRadar(int x, int y)
   return FALSE;
 }
 
-#ifdef _WIN32
+#define SAMPLES 8
+
 void calcRadarColour(uint8_t* tileBitmap, UDWORD tileNumber)
 {
-  uint8_t penNumber;
-  uint8_t fRed, fGreen, fBlue;
-  uint8_t red, green, blue;
   UDWORD tGreen, tBlue;
-  iColour* psPalette;
   UDWORD tRed = tGreen = tBlue = 0;
-#define SAMPLES 8
-#if 0
-	/* Got through every pixel */
-	//what all 4096 of them
-	for(i=0; i<TILE_SIZE; i++)
-	{
-		/* Get pixel colour index */
-		penNumber = (uint8_t) tileBitmap[i];
-		/* Get the r,g,b components */
-		red		=	_iVPALETTE[penNumber].r;			  
-		green	=	_iVPALETTE[penNumber].g;
-		blue	=	_iVPALETTE[penNumber].b;
-		/* Add them to totals */
-		tRed	+=	red;
-		tGreen	+=	green;
-		tBlue	+=	blue;
-	}
-	/* Get average of each component */
-	fRed	=	(uint8_t) (tRed/TILE_SIZE);
-	fGreen	=	(uint8_t) (tGreen/TILE_SIZE);
-	fBlue	=	(uint8_t) (tBlue/TILE_SIZE);
-#else
+
   //this routine only checks 64 pixels
   //offset half a step at the start
   tileBitmap += ((TILE_HEIGHT / (2 * SAMPLES)) * TILE_WIDTH);
   tileBitmap += (TILE_WIDTH / (2 * SAMPLES));
-  psPalette = pie_GetGamePal();
+  iColour* psPalette = pie_GetGamePal();
   for (UDWORD i = 0; i < SAMPLES; i++)
   {
     for (UDWORD j = 0; j < SAMPLES; j++)
     {
       /* Get pixel colour index */
-      penNumber = tileBitmap[j * (TILE_WIDTH / SAMPLES)];//stepping across a few steps
+      uint8_t penNumber = tileBitmap[j * (TILE_WIDTH / SAMPLES)];//stepping across a few steps
       /* Get the r,g,b components */
-      red = psPalette[penNumber].r;
-      green = psPalette[penNumber].g;
-      blue = psPalette[penNumber].b;
+      uint8_t red = psPalette[penNumber].r;
+      uint8_t green = psPalette[penNumber].g;
+      uint8_t blue = psPalette[penNumber].b;
       /* Add them to totals */
       tRed += red;
       tGreen += green;
@@ -1113,240 +1012,8 @@ void calcRadarColour(uint8_t* tileBitmap, UDWORD tileNumber)
     tileBitmap += ((TILE_HEIGHT / (SAMPLES)) * TILE_WIDTH);
   }
   /* Get average of each component */
-  fRed = static_cast<uint8_t>(tRed / (SAMPLES * SAMPLES));
-  fGreen = static_cast<uint8_t>(tGreen / (SAMPLES * SAMPLES));
-  fBlue = static_cast<uint8_t>(tBlue / (SAMPLES * SAMPLES));
-#endif
+  uint8_t fRed = static_cast<uint8_t>(tRed / (SAMPLES * SAMPLES));
+  uint8_t fGreen = static_cast<uint8_t>(tGreen / (SAMPLES * SAMPLES));
+  uint8_t fBlue = static_cast<uint8_t>(tBlue / (SAMPLES * SAMPLES));
   tileColours[tileNumber] = iV_PaletteNearestColour(fRed, fGreen, fBlue);
 }
-
-#else	// Start of PSX version.
-
-// Take a 4bit PSX tile texture and calculate a radar colour to
-// represent it.
-//
-// Assumes tile is even number of pixels wide.
-//
-void	calcRadarColour(uint8_t *tileBitmap,UWORD *tileClut, UDWORD tileNumber)
-{
-	UDWORD	i;
-	uint8_t	penNumber;
-	uint8_t	fRed,fGreen,fBlue;
-	uint8_t	red,green,blue;
-	UDWORD	tRed,tGreen,tBlue;
-
-	/* Zero all totals */
-	tRed = tGreen = tBlue = 0;
-
-	/* Got through every pixel */
-	for(i=0; i<TILE_SIZE/8; i++)
-	{
-		/* Get pixel colour index */
-		penNumber = (uint8_t)(tileBitmap[i] & 0xf0)>>4;
-
-		/* Get the r,g,b components */
-		red		=	(tileClut[penNumber]&0x1f) << 3;
-		green	=	((tileClut[penNumber]>>5)&0x1f) << 3;
-		blue	=	((tileClut[penNumber]>>10)&0x1f) << 3;
-		/* Add them to totals */
-		tRed	+=	red;
-		tGreen	+=	green;
-		tBlue	+=	blue;
-
-		/* Get pixel colour index */
-		penNumber = (uint8_t)(tileBitmap[i] & 0x0f);
-
-		/* Get the r,g,b components */
-		red		=	(tileClut[penNumber]&0x1f) << 3;
-		green	=	((tileClut[penNumber]>>5)&0x1f) << 3;
-		blue	=	((tileClut[penNumber]>>10)&0x1f) << 3;
-		/* Add them to totals */
-		tRed	+=	red;
-		tGreen	+=	green;
-		tBlue	+=	blue;
-	}
-
-	/* Get average of each component */
-	fRed	=	(uint8_t) (tRed/(TILE_SIZE/4));
-	fGreen	=	(uint8_t) (tGreen/(TILE_SIZE/4));
-	fBlue	=	(uint8_t) (tBlue/(TILE_SIZE/4));
-
-	tileColours[tileNumber] = (uint8_t)iV_PaletteNearestColour(fRed,fGreen,fBlue);
-}
-#endif // End of psx version (calcRadarColour).
-
-#ifdef PSX
-
-static void radUpdate_PSX(UWORD mapWidth,UWORD mapHeight);
-static RECT RadarVRAM;
-
-// Allocate system memory and vram areas for radar.
-//
-// If this is defined we hardwire the radars vram location to the bottom right corner of VRAM
-#define HARDWIRE_RADARVRAM
-
-
-BOOL InitRadar_PSX(UWORD Width,UWORD Height)
-{
-	AREA *VRAMArea;
-	UWORD Palette[256];
-	UWORD i,r,g,b;
-	RECT ClutVRAM;
-	iColour *RGBTab;
-
-// Allocate a Width x Height x 8 texture.
-#ifdef HARDWIRE_RADARVRAM
-//	AREA HardWire={1024-(64/2),512-64-32,32,64};
-	AREA HardWire={1024-64,512-64-32,32,64};
-
-	VRAMArea=&HardWire;
-
-#else
-
-	VRAMArea = AllocTexture(Width,Height, 1,0);
-	if (VRAMArea==NULL)	{
-		DBPRINTF(("Unable to allocate radar VRAM!\n"));
-	 	return FALSE;
-	}
-#endif
-
-	RadarVRAM.x = VRAMArea->area_x0;
-	RadarVRAM.y = VRAMArea->area_y0;
-	RadarVRAM.w = Width/2;
-	RadarVRAM.h = Height;
-
-	RadarImage.Tu = 0;
-//	RadarImage.Tu = (VRAMArea->area_x0&0x7f)*2;
-	RadarImage.Tv = VRAMArea->area_y0&0xff;
-
-
-	DBPRINTF(("vram (%d,%d) uv=(%d,%d)\n",
-		VRAMArea->area_x0,
-		VRAMArea->area_y0,
-		RadarImage.Tu,
-		RadarImage.Tv));
-
-	RadarImage.Width = Width;
-	RadarImage.Height = Height;
-#ifdef ALPHABLEND_RADAR
-	RadarImage.TPageID = GetTPage(1,BLEND_RATE,VRAMArea->area_x0,VRAMArea->area_y0);
-#else
-	RadarImage.TPageID = GetTPage(1,0,VRAMArea->area_x0,VRAMArea->area_y0);
-#endif
-
-	DBPRINTF(("Radar VRAM allocated at x %d y %d TPageID %04x\n",VRAMArea->area_x0,VRAMArea->area_y0,RadarImage.TPageID));
-
-	VRAMArea = AllocCLUT(256);
-	if (VRAMArea==NULL)	{
-		DBPRINTF(("Unable to allocate radar CLUT!\n"));
-	 	return FALSE;
-	}
-
-	RadarImage.PalID = GetClut(VRAMArea->area_x0,VRAMArea->area_y0);
-	RadarImage.XOffset = 0;
-	RadarImage.YOffset = 0;
-
-DBPRINTF(("Radar Pal = (%d,%d) = %d\n",VRAMArea->area_x0,VRAMArea->area_y0,RadarImage.PalID));
-
-	RGBTab = gamePal;
-	for(i=0; i<256; i++) {
-		r = RGBTab[i].r;
-		g = RGBTab[i].g;
-		b = RGBTab[i].b;
-		Palette[i] = ((r>>3)&0x1f) | (((g>>3)&0x1f)<<5) | (((b>>3)&0x1f)<<10);
-#ifdef ALPHABLEND_RADAR
-		if(i!=0) {
-			Palette[i] |= 0x8000;
-		} else {
-			Palette[i] = 0;
-		}
-		
-#else
-//		if(Palette[i] == 0) Palette[i] |= 0x8000;
-#endif
-	}
-
-	ClutVRAM.x = VRAMArea->area_x0;
-	ClutVRAM.y = VRAMArea->area_y0;
-	ClutVRAM.w = 256;
-	ClutVRAM.h = 1;
-
-	DrawSync(0);
-	LoadImage(&ClutVRAM,(void*)Palette);
-
-//PD	UpdateRadar_PSX(64,64);
-
-	return TRUE;
-}
-
-
-void ReleaseRadar_PSX(void)
-{
-}
-
-
-
-void UpdateRadar_PSX(UWORD mapWidth,UWORD mapHeight)
-{
-	// Stack in the DCache.
-//	SetSpDCache();
-	radUpdate_PSX(0,0);
-//	SetSpNormal();
-}
-
-static void radUpdate_PSX(UWORD mapWidth,UWORD mapHeight)
-{
-	UDWORD	boxSizeH,boxSizeV;
-
-	CalcRadarPixelSize(&boxSizeH,&boxSizeV);
-	CalcRadarScroll(boxSizeH,boxSizeV);
-
-	if(RadarRedraw) {
-		if((RadVisWidth != RadarWidth) || (RadVisHeight != RadarHeight)) {
-			ClearRadar(radarBuffer,RADWIDTH,boxSizeH,boxSizeV);
-		}
-	}
-
-	DrawRadarTiles(radarBuffer,RadarWidth,boxSizeH,boxSizeV);
-	DrawRadarObjects(radarBuffer,RadarWidth,boxSizeH,boxSizeV);
-
-	RadarRedraw = FALSE;
-
-	DrawSync(0);
-	LoadImage(&RadarVRAM,(void*)radarBuffer);
-
-	UpdateRadar(boxSizeH,boxSizeV);
-}
-
-
-extern void TransBoxFillRGB_psx(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1,uint8_t Red,uint8_t Green,uint8_t Blue);
-
-void DrawRadar_PSX(void)
-{
-	UDWORD	boxSizeH,boxSizeV;
-
-
-
-	iV_SetOTIndex_PSX(OT2D_FORE);
-
-#ifdef ALPHABLEND_RADAR
-	iV_EnableSemiTrans_PSX(TRUE);
-#endif
-
-//  Display the radar (twice to give the right amount of transparency cause crappy old
-//  Playstation dos'nt do vairable transparency rates).
-	DrawImageFitDef_PSX(&RadarImage,RADTLX,RADTLY,RADWIDTH,RADHEIGHT);
-#ifdef ALPHABLEND_RADAR
-	DrawImageFitDef_PSX(&RadarImage,RADTLX,RADTLY,RADWIDTH,RADHEIGHT);
-	iV_EnableSemiTrans_PSX(FALSE);
-#endif
-
-	iV_TransBoxFill( RADTLX,RADTLY,
-						RADTLX+RADWIDTH+2,RADTLY+RADHEIGHT+2);
-
-	CalcRadarPixelSize(&boxSizeH,&boxSizeV);
-	CalcRadarScroll(boxSizeH,boxSizeV);
-	DrawRadarExtras(boxSizeH,boxSizeV);
-}
-
-#endif

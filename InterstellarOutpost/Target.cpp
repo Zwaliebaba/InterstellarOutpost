@@ -1,10 +1,11 @@
 #include "pch.h"
 #include "target.h"
-#include <animobj.h>
 #include <gtime.h>
 #include "base.h"
 #include "pieMatrix.h"
 #include "ObjectDef.h"
+#include "pieBlitFunc.h"
+#include "piePalette.h"
 #include "vid.h"
 
 extern UDWORD selectedPlayer;

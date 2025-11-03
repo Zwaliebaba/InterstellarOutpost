@@ -1,5 +1,7 @@
 #include "pch.h"
 
+#pragma warning(disable: 4309 4838) 
+
 #ifdef YYTRACE
 #define YYDEBUG 1
 #else
@@ -2879,18 +2881,13 @@ int scr_parse()
 #endif /* YACC_WINDOWS */
 
 {
-#ifdef YACC_WINDOWS
-	register short far	*yyp;	/* for table lookup */
-	register short far	*yyq;
-#else
-  register short* yyp;	/* for table lookup */
-  register short* yyq;
-#endif	/* YACC_WINDOWS */
-  register short yyi;
-  register short* yyps;		/* top of state stack */
-  register short yystate;	/* current state */
-  register YYSTYPE* yypv;		/* top of value stack */
-  register int yyj;
+  short* yyp;	/* for table lookup */
+  short* yyq;
+  short yyi;
+  short* yyps;		/* top of state stack */
+  short yystate;	/* current state */
+  YYSTYPE* yypv;		/* top of value stack */
+  int yyj;
 #if YYDEBUG
 	yyTraceItems	yyx;			/* trace block */
 	short	* yytp;

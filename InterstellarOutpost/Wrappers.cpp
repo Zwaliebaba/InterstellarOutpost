@@ -14,6 +14,7 @@
 #include "multiplay.h"
 #include "multistat.h"
 #include "netPlay.h"	
+#include "pieBlitFunc.h"
 #include "pieFunc.h"
 #include "pieState.h"
 #include "piemode.h"

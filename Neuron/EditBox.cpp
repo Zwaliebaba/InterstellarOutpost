@@ -4,6 +4,7 @@
 #include "vid.h"
 #include "Widget.h"
 #include "WidgInt.h"
+#include "pieBlitFunc.h"
 
 /* Pixel gap between edge of edit box and text */
 #define WEDB_XGAP	4
@@ -543,8 +544,7 @@ void editBoxDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pC
     iV_Line(x1, y1, x1, y0, *(pColours + WCOL_LIGHT));
   }
 
-  fx = x0 + WEDB_XGAP;// + (psEdBox->width - fw) / 2;
-  //	fy = y0 + (psEdBox->height - psCurrFont->height + psCurrFont->baseLine) / 2;
+  fx = x0 + WEDB_XGAP;
 
   iV_SetFont(CurrFontID);
   //	fontSet(psCurrFont);

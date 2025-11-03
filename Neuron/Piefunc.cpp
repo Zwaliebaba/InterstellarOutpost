@@ -1,11 +1,10 @@
 #include "pch.h"
 #include "d3d.h"
 #include "d3drender.h"
-#include "GTime.h"
+#include "pieBlitFunc.h"
 #include "pieClip.h"
 #include "piedef.h"
 #include "pieFunc.h"
-#include "pieMatrix.h"
 #include "pieState.h"
 #include "rendMode.h"
 

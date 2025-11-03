@@ -63,11 +63,7 @@ UWORD aDroidExperience[MAX_PLAYERS][MAX_RECYCLED_DROIDS];
 UDWORD selectedGroup = UBYTE_MAX;
 UDWORD selectedCommander = UBYTE_MAX;
 /*Height the transporter hovers at above the terrain*/
-#ifdef _WIN32
 #define TRANSPORTER_HOVER_HEIGHT	10
-#else
-#define TRANSPORTER_HOVER_HEIGHT	64
-#endif
 
 //how far round a repair droid looks for a damaged droid
 #define REPAIR_DIST		(TILE_UNITS * 4)//8)
@@ -96,11 +92,8 @@ BOOL pickATile2(UDWORD* x, UDWORD* y, UDWORD numIterations);
 UDWORD getBound(UDWORD level);
 char* getDroidNameForRank(UDWORD rank);
 
-/*time to move to a new location (when building foundation) */
-//static void moveToNewTile(DROID *psDroid);
-
 // initialise droid module
-BOOL droidInit(void)
+BOOL droidInit()
 {
   memset(aDroidExperience, 0, sizeof(UWORD) * MAX_PLAYERS * MAX_RECYCLED_DROIDS);
   //	memset(aLastDroidHit, 0, sizeof(UDWORD) * MAX_PLAYERS);
@@ -113,13 +106,10 @@ BOOL droidInit(void)
 
 BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass)
 {
-  UDWORD penDamage, armourDamage;
   BOOL penetrated = FALSE;
   UDWORD armour = 0;
   SECONDARY_STATE state;
-  SDWORD cmdLevel;
 
-  
   DBP1(("unitDamage(%d): body %d armour %d damage: %d\n", psDroid->id, psDroid->body, psDroid->armour[WC_KINETIC], damage));
 
   //EMP cannons do not do body damage
@@ -132,14 +122,12 @@ BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weapo
     return FALSE;
   }
 
-#ifdef _WIN32
   //only overwrite if the last weapon to hit was not an EMP - need the time value for this
   if (psDroid->lastHitWeapon != WSC_EMP)
   {
     psDroid->timeLastHit = gameTime;
     psDroid->lastHitWeapon = weaponSubClass;
   }
-#endif
 
   //	if(selectedPlayer==0)
   if (psDroid->player != selectedPlayer)
@@ -176,20 +164,16 @@ BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weapo
 
   clustObjectAttacked((BASE_OBJECT*)psDroid);
 
-  //	if (damage > psDroid->armour[WC_KINETIC])
   if (penetrated)
   {
     /* Damage has penetrated - reduce armour and body points */
-    //penDamage = damage - psDroid->armour;
-    penDamage = damage - armour;
+    UDWORD penDamage = damage - armour;
 
     SDWORD level = getDroidLevel(psDroid);
-    cmdLevel = cmdGetCommanderLevel(psDroid);
+    SDWORD cmdLevel = cmdGetCommanderLevel(psDroid);
     if (level > cmdLevel)
-      //penDamage = (penDamage * (100 - 5 * level)) / 100;
       penDamage = (penDamage * (100 - 6 * level)) / 100;
     else
-      //penDamage = (penDamage * (100 - 5 * cmdLevel)) / 100;
       penDamage = (penDamage * (100 - 6 * cmdLevel)) / 100;
 
     DBP1(("        penetrated: %d\n", penDamage));
@@ -591,14 +575,6 @@ BOOL droidRemove(DROID* psDroid, DROID* pList[MAX_PLAYERS])
     // droid has already been killed, quit
     return FALSE;
 
-  /* remove animation if present  - do this when the droid is destroyed*/
-  /*if ( psDroid->psCurAnim != NULL )
-  {
-    bRet = animObj_Remove( psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID );
-    ASSERT( (bRet == TRUE, "droidRemove: animObj_Remove failed") );
-    psDroid->psCurAnim = NULL;
-  }*/
-
   // leave the current formation if any
   if (psDroid->sMove.psFormation)
   {
@@ -652,8 +628,7 @@ void droidBurntCallback(ANIM_OBJECT* psObj)
   psDroid->psCurAnim = animObj_Add(psDroid, ID_ANIM_DROIDFLAMEFALL, 0, 1);
   if (psDroid->psCurAnim == nullptr)
   {
-    DBERROR(("unitBurntCallback: couldn't add fall over anim\n"));
-    return;
+    Fatal ("unitBurntCallback: couldn't add fall over anim\n");
   }
 
   animObj_SetDoneFunc(psDroid->psCurAnim, droidFlameFallCallback);
@@ -663,8 +638,7 @@ void droidBurn(DROID* psDroid)
 {
   if (psDroid->droidType != DROID_PERSON)
   {
-    DBERROR(("unitBurn: can't burn anything except babarians currently!\n"));
-    return;
+    Fatal ("unitBurn: can't burn anything except babarians currently!\n");
   }
 
   /* if already burning return else remove currently-attached anim if present */
@@ -2584,19 +2558,10 @@ void droidSetBits(DROID_TEMPLATE* pTemplate, DROID* psDroid)
   // This is done by the Command droid stuff - John.
   // Not any more - John.
   psDroid->asBits[COMP_BRAIN].nStat = static_cast<uint8_t>(pTemplate->asParts[COMP_BRAIN]);
-  //	psDroid->asBits[COMP_BRAIN].hitPoints = 
-  //		(asBrainStats + pTemplate->asParts[COMP_BRAIN])->hitPoints;
-
-  /*psDroid->asBits[COMP_POWERPLANT].hitPoints =
-    (asPowerStats + pTemplate->asParts[COMP_POWERPLANT])->hitPoints;*/
 
   psDroid->asBits[COMP_PROPULSION].nStat = static_cast<uint8_t>(pTemplate->asParts[COMP_PROPULSION]);
-  //psDroid->asBits[COMP_PROPULSION].hitPoints = 
-  //	(asPropulsionStats + pTemplate->asParts[COMP_PROPULSION])->hitPoints;
 
   psDroid->asBits[COMP_SENSOR].nStat = static_cast<uint8_t>(pTemplate->asParts[COMP_SENSOR]);
-  //psDroid->asBits[COMP_SENSOR].hitPoints = 
-  //	(asSensorStats + pTemplate->asParts[COMP_SENSOR])->hitPoints;
 
   psDroid->asBits[COMP_ECM].nStat = static_cast<uint8_t>(pTemplate->asParts[COMP_ECM]);
   //psDroid->asBits[COMP_ECM].hitPoints = 
@@ -2606,22 +2571,13 @@ void droidSetBits(DROID_TEMPLATE* pTemplate, DROID* psDroid)
     (asArmourStats + pTemplate->asParts[COMP_ARMOUR])->hitPoints; */
 
   psDroid->asBits[COMP_REPAIRUNIT].nStat = static_cast<uint8_t>(pTemplate->asParts[COMP_REPAIRUNIT]);
-  //psDroid->asBits[COMP_REPAIRUNIT].hitPoints = 
-  //	(asRepairStats + pTemplate->asParts[COMP_REPAIRUNIT])->hitPoints;
 
   psDroid->asBits[COMP_CONSTRUCT].nStat = static_cast<uint8_t>(pTemplate->asParts[COMP_CONSTRUCT]);
-  //psDroid->asBits[COMP_CONSTRUCT].hitPoints = 
-  //	(asConstructStats + pTemplate->asParts[COMP_CONSTRUCT])->hitPoints;
 }
 
 // Sets the parts array in a template given a droid.
 void templateSetParts(DROID* psDroid, DROID_TEMPLATE* psTemplate)
 {
-  //	UDWORD inc;
-
-#ifdef PSX
-  psTemplate->NameHash = 0;
-#endif
   psTemplate->droidType = psDroid->droidType;
 
   //can only have one weapon now
@@ -2708,219 +2664,6 @@ UDWORD fillTemplateList(DROID_TEMPLATE** ppList, STRUCTURE* psFactory, UDWORD li
 #define DROIDPLAYER1 (3)
 #define DROIDPLAYER2 (4)	// not used on psx
 #endif
-//determines the best IMD to draw for the droid - A TEMP MEASURE!
-/*void setDroidIMD(DROID *psDroid)
-{
-  UDWORD	imdNum;
-
-  //Big droid for end of Demo
-  if (psDroid->player == 1)
-  {
-    imdNum = BARBARIANS + 3;
-  }
-  else
-  {
-    //Barbarian droids!!
-    if (psDroid->player == DROIDPLAYER1 OR psDroid->player == DROIDPLAYER2)
-    {
-      imdNum = BARBARIANS;
-      if (!strcmp(asBodyStats[psDroid->asBits[COMP_BODY].nStat].pName,
-        "BaBa Body"))
-      {
-        imdNum = BARBARIANS + 1;
-      }
-      else if (!strcmp(asBodyStats[psDroid->asBits[COMP_BODY].nStat].pName,
-        "Buggy Body"))
-      {
-        imdNum = BARBARIANS + 2;
-      }
-    }
-    else
-    {
-      if(psDroid->numWeaps)
-      {
-        if(asWeaponStats[psDroid->asWeaps[0].nStat].direct)
-        {
-          //either a light or heavy cannon or a machine gun
-          if (!strcmp(asWeaponStats[psDroid->asWeaps[0].nStat].pName,
-            "Light Cannon"))
-          {
-            imdNum = CANNON_DROIDS;
-          }
-          else if (!strcmp(asWeaponStats[psDroid->asWeaps[0].nStat].pName,
-            "Heavy Cannon"))
-          {
-            imdNum = CANNON_HEAVY_DROIDS;
-          }
-          else
-          {
-            imdNum = MACHGUN_DROIDS;
-          }
-        }
-        else
-        {
-          //either  rocket1 or rocket2
-          if (!strcmp(asWeaponStats[psDroid->asWeaps[0].nStat].pName,
-            "Single Rocket"))
-          {
-            imdNum = ROCKET_DROIDS;
-          }
-          else
-          {
-            imdNum = ROCKET2_DROIDS;
-          }
-        }
-      }
-      else
-      // No weapon droid
-      {
-        if(psDroid->asBits[COMP_CONSTRUCT].nStat)
-        {
-          // Constructor droid
-          imdNum = CONST_DROIDS;
-        }
-        else
-        {
-          imdNum = RADAR_DROIDS;
-        }
-      }
-
-      //sub group droids by body type and propulsion
-      if (asBodyStats[psDroid->asBits[COMP_BODY].nStat].size == SIZE_MEDIUM)
-      {
-        imdNum += 3;
-      }
-      //propulsion types 0=wheeled, 1=tracked, 3=hover
-      if (asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat].
-        propulsionType == 1)
-      {
-        imdNum += 1;
-      }
-      else if (asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat].
-        propulsionType == 3)
-      {
-        imdNum +=2;
-      }
-    }
-  }
-  //fail safe in case haven't managed to work out a valid number!
-#ifdef _WIN32		// currently psx only has 2 droid imds .. so this check will not work
-  if (imdNum > NUM_DROID_TYPES - 1)
-  {
-    imdNum = 0;
-  }
-#endif
-  psDroid->sDisplay.imd = BODY_IMD(psDroid, psDroid->player);
-  psDroid->imdNum = imdNum; // use the imdnum to define which body and which turret
-}*/
-
-// Determine the best IMD to draw for the droid - A TEMP MEASURE!
-//
-// Same as setDroidIMD() but uses a template structure instead
-// of a droid structure.
-//
-/*UDWORD GetIMDFromTemplate(DROID_TEMPLATE *Template,UDWORD Player)
-{
-  UDWORD	imdNum;
-
-  //Big droid for end of Demo
-  if (Player == 1)
-  {
-    imdNum = BARBARIANS + 3;
-  }
-  else
-  {
-    //Barbarian droids!!
-    if (Player == 6 OR Player == 7)
-    {
-      imdNum = BARBARIANS;
-      if (!strcmp(asBodyStats[Template->asParts[COMP_BODY]].pName,
-        "BaBa Body"))
-      {
-        imdNum = BARBARIANS + 1;
-      }
-      else if (!strcmp(asBodyStats[Template->asParts[COMP_BODY]].pName,
-        "Buggy Body"))
-      {
-        imdNum = BARBARIANS + 2;
-      }
-    }
-    else
-    {
-      if(Template->numWeaps)
-      {
-        if(asWeaponStats[Template->asWeaps[0]].direct)
-        {
-          //either a light or heavy cannon or a machine gun
-          if (!strcmp(asWeaponStats[Template->asWeaps[0]].pName,
-            "Light Cannon"))
-          {
-            imdNum = CANNON_DROIDS;
-          }
-          else if (!strcmp(asWeaponStats[Template->asWeaps[0]].pName,
-            "Heavy Cannon"))
-          {
-            imdNum = CANNON_HEAVY_DROIDS;
-          }
-          else
-          {
-            imdNum = MACHGUN_DROIDS;
-          }
-        }
-        else
-        {
-          //either  rocket1 or rocket2
-          if (!strcmp(asWeaponStats[Template->asWeaps[0]].pName,
-            "Single Rocket"))
-          {
-            imdNum = ROCKET_DROIDS;
-          }
-          else
-          {
-            imdNum = ROCKET2_DROIDS;
-          }
-        }
-      }
-      else
-      // No weapon droid
-      {
-        if(Template->asParts[COMP_CONSTRUCT])
-        {
-          // Constructor droid
-          imdNum = CONST_DROIDS;
-        }
-        else
-        {
-          imdNum = RADAR_DROIDS;
-        }
-      }
-
-      //sub group droids by body type and propulsion
-      if (asBodyStats[Template->asParts[COMP_BODY]].size == SIZE_MEDIUM)
-      {
-        imdNum += 3;
-      }
-      //propulsion types 0=wheeled, 1=tracked, 3=hover
-      if (asPropulsionStats[Template->asParts[COMP_PROPULSION]].
-        propulsionType == 1)
-      {
-        imdNum += 1;
-      }
-      else if (asPropulsionStats[Template->asParts[COMP_PROPULSION]].
-        propulsionType == 3)
-      {
-        imdNum +=2;
-      }
-    }
-  }
-  //fail safe in case haven't managed to work out a valid number!
-  if (imdNum > NUM_DROID_TYPES - 1)
-  {
-    imdNum = 0;
-  }
-
-  return imdNum;
-}*/
 
 // set the keyboard group for a droid
 
@@ -2967,12 +2710,10 @@ BOOL activateGroupAndMove(UDWORD playerNumber, UDWORD groupNumber)
     {
       /* Wipe out the ones in the wrong group */
       if (psDroid->selected AND psDroid->group != groupNumber)
-        //				psDroid->selected = FALSE;
         DeSelectDroid(psDroid);
       /* Get the right ones */
       if (psDroid->group == groupNumber)
       {
-        //				psDroid->selected = TRUE;
         SelectDroid(psDroid);
         psCentreDroid = psDroid;
       }
@@ -2988,28 +2729,14 @@ BOOL activateGroupAndMove(UDWORD playerNumber, UDWORD groupNumber)
       Selected = TRUE;
       if (!driveModeActive())
       {
-#ifdef _WIN32
         if (getWarCamStatus())
         {
           camToggleStatus();			 // messy - fix this
-          //		setViewPos(psCentreDroid->x>>TILE_SHIFT,psCentreDroid->y>>TILE_SHIFT);
           processWarCam(); //odd, but necessary
           camToggleStatus();				// messy - FIXME
         }
         else if (!getWarCamStatus())
-          //				camToggleStatus();
-          /* Centre display on him if warcam isn't active */
-          //#ifdef _WIN32
           setViewPos(psCentreDroid->x >> TILE_SHIFT, psCentreDroid->y >> TILE_SHIFT, TRUE);
-        //#else
-        //					camPanToLocation(psCentreDroid->x, psCentreDroid->y);
-        //#endif
-#else
-        if (!getWarCamStatus() || camGetMode() == CAMMODE_PANTOLOCATION)
-        {
-          setViewPos(psCentreDroid->x >> TILE_SHIFT, psCentreDroid->y >> TILE_SHIFT, TRUE);
-        }
-#endif
       }
     }
   }
@@ -3047,10 +2774,6 @@ BOOL activateGroup(UDWORD playerNumber, UDWORD groupNumber)
 
   if (Selected)
   {
-    //		if(getWarCamStatus())
-    //		{
-    //			camToggleStatus();
-    //		}
     setSelectedGroup(groupNumber);
     //clear the Deliv Point if one
     for (FLAG_POSITION* psFlagPos = apsFlagPosLists[selectedPlayer]; psFlagPos; psFlagPos = psFlagPos->psNext)
@@ -3066,11 +2789,8 @@ void groupConsoleInformOfSelection(UDWORD groupNumber)
 {
 #ifdef _WIN32		// ffs am
   char groupInfo[255];
-  //	if(!getWarCamStatus())
-  //	{
   sprintf(groupInfo, strresGetString(psStringRes, STR_GP_SELECTED), groupNumber, selNumSelected(selectedPlayer));
   addConsoleMessage(groupInfo, RIGHT_JUSTIFY);
-  //	}
 #endif
 }
 

@@ -3,7 +3,6 @@
 #include "Astar.h"
 #include "FPath.h"
 #include "Map.h"
-#include "Wrappers.h"
 
 // the list of gateways on the current map
 GATEWAY* psGateways;
@@ -28,33 +27,9 @@ BOOL gwLinkGateways(void);
 // Initialize the gateway system
 BOOL gwInitialize(void)
 {
-#ifdef EDITORWORLD
-	int i;
-#endif
-
   ASSERT_TEXT(psGateways == NULL, "gwInitialize: gatway list has not been reset");
 
   psGateways = nullptr;
-
-#ifdef EDITORWORLD
-	for(i=0; i<giGetNumGateways(); i++) {
-		SDWORD x0,y0,x1,y1;
-
-		if(!giGetGateway(i,&x0,&y0,&x1,&y1)) {
-			return FALSE;
-		}
-
-		if(!gwNewGateway(x0,y0,x1,y1)) {
-			return FALSE;
-		}
-	}
-
-	// need to handle FALSE.
-	if(!gwProcessMap()) {
-		return FALSE;
-	}
-#endif
-  //	if (!gwLinkGateways()) return FALSE;
 
   return TRUE;
 }
@@ -171,7 +146,6 @@ BOOL gwNewLinkGateway(SDWORD x, SDWORD y)
   return TRUE;
 }
 
-#ifndef EDITORWORLD
 BOOL gwBlockingTile(SDWORD x, SDWORD y)
 {
   if (x < 1 || y < 1 || x >= static_cast<SDWORD>(mapWidth) - 1 || y >= static_cast<SDWORD>(mapHeight) - 1)
@@ -184,7 +158,6 @@ BOOL gwBlockingTile(SDWORD x, SDWORD y)
 
   return FALSE;
 }
-#endif
 
 // scan for a particular zone on the map
 // given a start point
@@ -319,9 +292,6 @@ BOOL gwGenerateLinkGates(void)
   for (SDWORD zone = 1; zone < gwNumZones; zone += 1)
     if (aNumEquiv[zone] > 0)
     {
-#ifndef		EDITORWORLD
-      LOADBARCALLBACK();	//			loadingScreenCallback();
-#endif
       // got a water zone that borders on land
       // find it's center
       gwCalcZoneCenter(zone, &cx, &cy);
@@ -383,13 +353,9 @@ BOOL gwZoneInEquiv(SDWORD mainZone, SDWORD checkZone)
 // its length
 SDWORD gwRouteLength(GATEWAY* psStart, GATEWAY* psEnd)
 {
-#ifndef EDITORWORLD
   SDWORD ret, sx, sy, ex, ey, xdiff, ydiff;
   ASTAR_ROUTE sRoute;
   SDWORD routeMode, dist;
-#ifdef _DEBUG
-  SDWORD zone;
-#endif
 
   fpathBlockingTile = gwBlockingTile;
 
@@ -417,7 +383,7 @@ SDWORD gwRouteLength(GATEWAY* psStart, GATEWAY* psEnd)
 #ifdef _DEBUG
   if (ret == ASR_NEAREST)
   {
-    zone = (psStart->zone1 == psEnd->zone1) || (psStart->zone1 == psEnd->zone2) ? psStart->zone1 : psStart->zone2;
+    SDWORD zone = (psStart->zone1 == psEnd->zone1) || (psStart->zone1 == psEnd->zone2) ? psStart->zone1 : psStart->zone2;
     DBPRINTF(("gwRouteLength: warning only partial route between gateways at %s(%d,%d) and %s(%d,%d) zone %d\n", psStart->flags & GWR_WATERLINK ? "W"
                : "", sx,sy, psStart->flags & GWR_WATERLINK ? "W" : "", ex,ey, zone));
   }
@@ -440,9 +406,6 @@ SDWORD gwRouteLength(GATEWAY* psStart, GATEWAY* psEnd)
   fpathBlockingTile = fpathGroundBlockingTile;
 
   return dist;
-#else
-	return 0;
-#endif
 }
 
 #ifdef _DEBUG
@@ -493,16 +456,13 @@ BOOL gwCheckFloodTiles(const GATEWAY* psGate)
 BOOL gwLinkGateways(void)
 {
   GATEWAY* psCurr,* psLink;
-  SDWORD x, y, gwX, gwY, zone1Links, zone2Links, link, zone, otherZone;
-  SDWORD zoneLinks;
-  BOOL bZone1, bAddLink;
+  SDWORD x, y;
 
   // note which zones have a gateway
   aZoneReachable = static_cast<uint8_t*>(MALLOC(sizeof(uint8_t) * gwNumZones));
   if (aZoneReachable == nullptr)
   {
-    DBERROR(("gwLinkGateways: out of memory"));
-    return FALSE;
+    Fatal ("gwLinkGateways: out of memory");
   }
   memset(aZoneReachable, 0, sizeof(uint8_t) * gwNumZones);
 
@@ -543,16 +503,9 @@ BOOL gwLinkGateways(void)
   // now link all the gateways together
   for (psCurr = psGateways; psCurr; psCurr = psCurr->psNext)
   {
-#ifndef	EDITORWORLD
-    LOADBARCALLBACK();	//		loadingScreenCallback();
-#endif
-
-    gwX = (psCurr->x1 + psCurr->x2) / 2;
-    gwY = (psCurr->y1 + psCurr->y2) / 2;
-
     // count the number of links
-    zone1Links = 0;
-    zone2Links = 0;
+    SDWORD zone1Links = 0;
+    SDWORD zone2Links = 0;
     for (psLink = psGateways; psLink; psLink = psLink->psNext)
     {
       if (psLink == psCurr)
@@ -576,8 +529,7 @@ BOOL gwLinkGateways(void)
       psCurr->psLinks = static_cast<GATEWAY_LINK*>(MALLOC(sizeof(GATEWAY_LINK) * (zone1Links+zone2Links)));
       if (psCurr->psLinks == nullptr)
       {
-        DBERROR(("gwLinkGateways: out of memory"));
-        return FALSE;
+        Fatal ("gwLinkGateways: out of memory");
       }
     }
     else
@@ -586,11 +538,11 @@ BOOL gwLinkGateways(void)
     psCurr->zone2Links = static_cast<uint8_t>(zone2Links);
 
     // generate the links starting with all those through zone1
-    link = 0;
-    zone = psCurr->zone1;
-    otherZone = psCurr->zone2;
-    zoneLinks = zone1Links;
-    bZone1 = TRUE;
+    SDWORD link = 0;
+    SDWORD zone = psCurr->zone1;
+    SDWORD otherZone = psCurr->zone2;
+    SDWORD zoneLinks = zone1Links;
+    BOOL bZone1 = TRUE;
     while (link < (zone1Links + zone2Links))
     {
       for (psLink = psGateways; psLink && (link < zoneLinks); psLink = psLink->psNext)
@@ -598,7 +550,7 @@ BOOL gwLinkGateways(void)
         if (psLink == psCurr)
           // don't link a gateway to itself
           continue;
-        bAddLink = FALSE;
+        BOOL bAddLink = FALSE;
         if (!bZone1 && (psCurr->flags & GWR_WATERLINK))
         {
           // calculating links for a water link gateway
@@ -615,15 +567,7 @@ BOOL gwLinkGateways(void)
                  ->x1,psCurr->y1, psCurr->x2,psCurr->y2, bZone1 ? "zone1" : "zone2", psLink->x1,psLink->y1, psLink->x2,psLink->y2));
           psCurr->psLinks[link].psGateway = psLink;
           psCurr->psLinks[link].flags = 0;
-#ifdef _WIN32
           psCurr->psLinks[link].dist = static_cast<SWORD>(gwRouteLength(psCurr, psLink));
-#else
-					x = (psLink->x1 + psLink->x2)/2;
-					y = (psLink->y1 + psLink->y2)/2;
-					xdiff = x - gwX;
-					ydiff = y - gwY;
-					psCurr->psLinks[link].dist = iSQRT(xdiff*xdiff + ydiff*ydiff);
-#endif
           link += 1;
         }
       }
@@ -698,8 +642,7 @@ uint8_t* gwNewZoneLine(UDWORD Line, UDWORD Size)
   apRLEZones[Line] = static_cast<uint8_t*>(MALLOC(Size));
   if (apRLEZones[Line] == nullptr)
   {
-    DBERROR(("gwNewZoneLine: Out of memory"));
-    return nullptr;
+    Fatal ("gwNewZoneLine: Out of memory");
   }
 
   return apRLEZones[Line];
@@ -770,8 +713,7 @@ BOOL gwNewEquivTable(SDWORD numZones)
   aNumEquiv = static_cast<uint8_t*>(MALLOC(sizeof(uint8_t) * numZones));
   if (aNumEquiv == nullptr)
   {
-    DBERROR(("gwNewEquivTable: out of memory"));
-    return FALSE;
+    Fatal ("gwNewEquivTable: out of memory");
   }
   for (i = 0; i < numZones; i += 1)
     aNumEquiv[i] = 0;
@@ -779,8 +721,7 @@ BOOL gwNewEquivTable(SDWORD numZones)
   apEquivZones = static_cast<uint8_t**>(MALLOC(sizeof(uint8_t *) * numZones));
   if (apEquivZones == nullptr)
   {
-    DBERROR(("gwNewEquivTable: out of memory"));
-    return FALSE;
+    Fatal ("gwNewEquivTable: out of memory");
   }
   for (i = 0; i < numZones; i += 1)
     apEquivZones[i] = nullptr;
@@ -813,8 +754,7 @@ BOOL gwSetZoneEquiv(SDWORD zone, SDWORD numEquiv, uint8_t* pEquiv)
   apEquivZones[zone] = static_cast<uint8_t*>(MALLOC(sizeof(uint8_t) * numEquiv));
   if (apEquivZones[zone] == nullptr)
   {
-    DBERROR(("gwSetZoneEquiv: out of memory"));
-    return FALSE;
+    Fatal ("gwSetZoneEquiv: out of memory");
   }
 
   aNumEquiv[zone] = static_cast<uint8_t>(numEquiv);
@@ -823,43 +763,6 @@ BOOL gwSetZoneEquiv(SDWORD zone, SDWORD numEquiv, uint8_t* pEquiv)
 
   return TRUE;
 }
-
-/******************************************************************************************************/
-/*                   Gateway data access functions                                                    */
-
-#ifdef EDITORWORLD
-
-// get the size of the map
-SDWORD gwMapWidth(void)
-{
-	return giGetMapWidth();
-}
-
-SDWORD gwMapHeight(void)
-{
-	return giGetMapHeight();
-}
-
-
-// set the gateway flag on a tile
-void gwSetGatewayFlag(SDWORD x, SDWORD y)
-{
-	giSetGatewayFlag(x,y,TRUE);
-}
-
-// clear the gateway flag on a tile
-void gwClearGatewayFlag(SDWORD x, SDWORD y)
-{
-	giSetGatewayFlag(x,y,FALSE);
-}
-
-// check whether a gateway is on water
-BOOL gwTileIsWater(UDWORD x, UDWORD y)
-{
-	return giIsWater(x, y);
-}
-
-#else
 
 // get the size of the map
 SDWORD gwMapWidth(void) { return static_cast<SDWORD>(mapWidth); }
@@ -880,5 +783,3 @@ BOOL gwZoneReachable(SDWORD zone)
 
   return aZoneReachable[zone];
 }
-
-#endif

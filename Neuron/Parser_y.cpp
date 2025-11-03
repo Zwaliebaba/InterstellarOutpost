@@ -1,5 +1,7 @@
 #include "pch.h"
 
+#pragma warning(disable: 4309 4838) 
+
 /* d:\mks-ly\mksnt\yacc -p audp_ -o parser_y.c -D parser_y.h .\parser.y */
 #ifdef YYTRACE
 #define YYDEBUG 1
@@ -70,6 +72,7 @@ union YYSTYPE
 };
 #define FLOAT	257
 #define INTEGER	258
+#undef TEXT
 #define TEXT	259
 #define text	260
 #define QTEXT	261
