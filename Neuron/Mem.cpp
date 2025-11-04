@@ -15,13 +15,8 @@
 /* Number of bytes after which memory amounts are displayed in Kb */
 
 /* What functions to use for the real malloc and free */
-#ifdef _WIN32
 #define RMALLOC		malloc
 #define RFREE		free
-#else
-#define RMALLOC		malloc3
-#define RFREE		free3
-#endif
 
 /* The root of the memory treap */
 static MEM_NODE* psMemRoot = nullptr;

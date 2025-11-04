@@ -68,18 +68,6 @@ BASE_STATS* CurrentStatsTemplate = nullptr;
 #define BUT_TRANSPORTER_SCALE (20)
 #define BUT_TRANSPORTER_ALT (-50)
 
-#ifdef PSX
-
-SDWORD ButDistances[] = {
-	-1,		//IMDTYPE_NONE,
-	2000,	//IMDTYPE_DROID,
-	2000,	//IMDTYPE_DROIDTEMPLATE,
-	-1,		//IMDTYPE_COMPONENT,
-	-1,		//IMDTYPE_STRUCTURE,
-	-1,		//IMDTYPE_RESEARCH,
-	-1,		//IMDTYPE_STRUCTURESTAT,
-};
-#endif
 
 // Token look up table for matching IMD's to droid components.
 //
@@ -135,13 +123,11 @@ SDWORD ButDistances[] = {
 
 UDWORD ManuPower = 0;	// Power required to manufacture the current item.
 
-#ifdef _WIN32
 // Display surfaces for rendered buttons.
 BUTTON_SURFACE TopicSurfaces[NUM_TOPICSURFACES];
 BUTTON_SURFACE ObjectSurfaces[NUM_OBJECTSURFACES];
 BUTTON_SURFACE StatSurfaces[NUM_STATSURFACES];
 BUTTON_SURFACE System0Surfaces[NUM_SYSTEM0SURFACES];
-#endif
 
 // Working buffers for rendered buttons.
 RENDERED_BUTTON System0Buffers[NUM_SYSTEM0BUFFERS];	// References ObjectSurfaces.
@@ -151,11 +137,6 @@ RENDERED_BUTTON ObjectBuffers[NUM_OBJECTBUFFERS];	// References ObjectSurfaces.
 RENDERED_BUTTON TopicBuffers[NUM_TOPICBUFFERS];		// References TopicSurfaces.
 RENDERED_BUTTON StatBuffers[NUM_STATBUFFERS];		// References StatSurfaces.
 
-#ifdef PSX
-void StartButtonRendering(void);
-void FinishButtonRendering(void);
-void SetButtonToRender(RENDERED_BUTTON *Button);
-#endif
 
 // Get the first factory assigned to a command droid
 STRUCTURE* droidGetCommandFactory(DROID* psDroid);
@@ -321,16 +302,12 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
             BuildPoints = ((RESEARCH_FACILITY*)Structure->pFunctionality)->researchPoints * (gameTime - (Research->timeStarted + (gameTime - Research
               ->timeStartHold))) / GAME_TICKS_PER_SEC;
 
-#ifdef _WIN32
             BuildPoints += pPlayerRes->currentPoints;
-#endif
           }
           else
           {
             BuildPoints = ((RESEARCH_FACILITY*)Structure->pFunctionality)->researchPoints * (gameTime - Research->timeStarted) / GAME_TICKS_PER_SEC;
-#ifdef _WIN32
             BuildPoints += pPlayerRes->currentPoints;
-#endif
           }
         }
         if (BuildPoints > Range)
@@ -637,23 +614,12 @@ void intDisplayPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   ManPow = ManuPower / POWERBAR_SCALE;
   Avail = asPower[selectedPlayer]->currentPower / POWERBAR_SCALE;
   realPower = asPower[selectedPlayer]->currentPower - ManuPower;
-#ifdef PSX
-#if DRAW_POWER_BAR_TEXT
-	BarWidth = WidthToPSX(BarGraph->width - BARXOFFSET);
-#else
-	BarWidth = WidthToPSX(BarGraph->width);
-#endif
-	Avail = WidthToPSX(Avail) & 0xfffe;
-	//Used =WidthToPSX(Used) & 0xfffe;
-	ManPow = WidthToPSX(ManPow) & 0xfffe;
-#else
   BarWidth = BarGraph->width;
 #if	DRAW_POWER_BAR_TEXT && !defined(PSX)
   iV_SetFont(WFont);
   _itoa(realPower, szVal, 10);
   textWidth = iV_GetTextWidth(szVal);
   BarWidth -= textWidth;
-#endif
 #endif
 
   //Empty = BarGraph->width - Total;
@@ -683,30 +649,10 @@ void intDisplayPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   x0 = xOffset + BarGraph->x;
   y0 = yOffset + BarGraph->y;
 
-#ifdef PSX
-	iX = x0;
-	iY = y0;
-#if DRAW_POWER_BAR_TEXT
-	x0 +=  BARXOFFSET;
-#endif
 
-// We only wan't to scale the position and width here as the height's being pulled straight from
-// the image definition which is already PSX correct.
-	iV_SetScaleFlags_PSX(IV_SCALE_NONE);
-	x0 = XToPSX(x0);
-	y0 = YToPSX(y0);
-
-//	Avail = WidthToPSX(Avail) & 0xfffe;
-//	//Used =WidthToPSX(Used) & 0xfffe;
-//	ManPow = WidthToPSX(ManPow) & 0xfffe;
-//	Empty = WidthToPSX(Empty) & 0xfffe;
-#endif
-
-#ifdef _WIN32
   //	pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_OFF);
   pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
   pie_SetFogStatus(FALSE);
-#endif
 
   iV_DrawTransImage(IntImages, IMAGE_PBAR_TOP, x0, y0);
 
@@ -714,10 +660,8 @@ void intDisplayPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   iX = x0 + 3;
   iY = y0 + 9;
 #else
-#ifdef _WIN32
  	iX = x0;
  	iY = y0;
-#endif
 #endif
 
   x0 += iV_GetImageWidthNoCC(IntImages, IMAGE_PBAR_TOP);
@@ -764,31 +708,7 @@ void intDisplayPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   iV_DrawTransImage(IntImages, IMAGE_PBAR_BOTTOM, x0, y0);
   /* draw text value */
 
-#ifdef PSX
-// Reset the scale flags to scale x,y,width and height.
-	iV_SetScaleFlags_PSX(IV_SCALE_POSITION | IV_SCALE_SIZE);
-#endif
 
-#ifdef PSX
-#if DRAW_POWER_BAR_TEXT
-	{
-		uint8_t Num[8];
-		uint8_t *Ptr = Num;
-
-		iY += 9;
-
-		iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
-
-		sprintf(Num,"%d",realPower);
-		while(*Ptr) {
-			iX = intDisplaySmallChar(iX,iY,*Ptr);
-			Ptr++;
-		}
-
-		iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()+1);
-	}
-#endif
-#endif
 
 #if	DRAW_POWER_BAR_TEXT && !defined(PSX)
   iV_SetTextColour(-1);
@@ -819,17 +739,9 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
   BOOL Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
-#ifdef _WIN32
   //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State) ) {
   if (pie_Hardware() || (IsBufferInitialized(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
   {
-#else
-#ifndef BUTTONS_ALWAYS
-	if( (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
-#else
-	if(1) {
-#endif
-#endif
     Hilight = Form->state & WCLICK_HILITE;
 
     if (Hilight)
@@ -992,15 +904,6 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
     ButtonDrawXOffset = ButtonDrawYOffset = 0;
 
-#ifdef PSX
-		if(formIsFlashing(psWidget)) {
-			SetImagePalMode(PALMODE_NORMAL);
-		} else if(Down) {
-			SetImagePalMode(PALMODE_NORMAL);
-		} else {
-			SetImagePalMode(PALMODE_DARKER);
-		}
-#endif
     // Render the object into the button.
     if (Object)
     {
@@ -1055,17 +958,9 @@ void intDisplayObjectButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
   BOOL Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
-#ifdef _WIN32
   //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
   if (pie_Hardware() || (IsBufferInitialized(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
   {
-#else
-#ifndef BUTTONS_ALWAYS
-	if( (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
-#else
-	if(1) {
-#endif
-#endif
     Hilight = Form->state & WCLICK_HILITE;
 
     if (Hilight)
@@ -1106,23 +1001,11 @@ void intDisplayObjectButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
     ButtonDrawXOffset = ButtonDrawYOffset = 0;
 
-#ifdef PSX
-		if(formIsFlashing(psWidget)) {
-			SetImagePalMode(PALMODE_NORMAL);
-		} else if(Down) {
-			SetImagePalMode(PALMODE_NORMAL);
-		} else {
-			SetImagePalMode(PALMODE_DARKER);
-		}
-#endif
     if (Object)
       RenderToButton(nullptr, 0, Object, selectedPlayer, Buffer, Down, IMDType,BTMBUTTON);	// ajl, changed from 0 to selectedPlayer
     else
       RenderBlankToButton(Buffer, Down,BTMBUTTON);
 
-#ifdef PSX
-		SetImagePalMode(PALMODE_NORMAL);
-#endif
     RENDERBUTTON_INITIALISED(Buffer);
   }
 
@@ -1155,17 +1038,9 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
 
   BOOL Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
-#ifdef _WIN32
   //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State) ) {
   if (pie_Hardware() || (IsBufferInitialized(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
   {
-#else
-#ifndef BUTTONS_ALWAYS
-	if( (IsBufferInitialized(Buffer)==FALSEd) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
-#else
-	if(1) {
-#endif
-#endif
 
     Hilight = Form->state & WCLICK_HILITE;
 
@@ -1280,15 +1155,6 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
       //			CurrentStatsIndex = -1;
     }
 
-#ifdef PSX
-		if(formIsFlashing(psWidget)) {
-			SetImagePalMode(PALMODE_NORMAL);
-		} else if(Down) {
-			SetImagePalMode(PALMODE_NORMAL);
-		} else {
-			SetImagePalMode(PALMODE_DARKER);
-		}
-#endif
     if (Object)
     {
       if (Image >= 0)
@@ -1301,9 +1167,6 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
     else
       RenderBlankToButton(Buffer, Down,TOPBUTTON);
 
-#ifdef PSX
-		SetImagePalMode(PALMODE_NORMAL);
-#endif
 
     RENDERBUTTON_INITIALISED(Buffer);
   }
@@ -1319,7 +1182,6 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
   }
 }
 
-#ifdef _WIN32
 
 void RenderToButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD Player, RENDERED_BUTTON* Buffer, BOOL Down, UDWORD IMDType,
                     UDWORD buttonType) { CreateIMDButton(ImageFile, ImageID, Object, Player, Buffer, Down, IMDType, buttonType); }
@@ -1331,76 +1193,6 @@ void RenderImageToButton(IMAGEFILE* ImageFile, UWORD ImageID, RENDERED_BUTTON* B
 
 void RenderBlankToButton(RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType) { CreateBlankButton(Buffer, Down, buttonType); }
 
-#else
-
-void RenderToButton(IMAGEFILE *ImageFile,UWORD ImageID,void *Object,UDWORD Player,RENDERED_BUTTON *Buffer,BOOL Down,
-					 UDWORD IMDType, UDWORD buttonType)
-{
-	SWORD			OldBias;
-
-#ifndef BUTTONS_ALWAYS
-	StartButtonRendering();					// Call this at the start of all the button rendering
-	SetButtonToRender(Buffer);		// This sets which button to render to
-#else
-	SetIMDRenderingMode(USE_FIXEDZ,0);			// Render to a fixed OtZ.
-	setComponentButtonOTIndex(iV_GetOTIndex_PSX());	// Set OtZ to render to.
-	OldBias = psxiv_GetZBias();		// Store the current Z Bias.
-	psxiv_SetZBias(0);				// Don't want the renderer to add anything to the OtZ.
-	psxiv_EnableZCheck(FALSE);		// Rendering over the 2d so don't check for this in the renderer.
-#endif
-	CreateIMDButton(ImageFile,ImageID,Object,Player,Buffer,Down,IMDType,buttonType);
-
-//	DrawDefaultButtonBackground();
-
-#ifndef BUTTONS_ALWAYS
-	FinishButtonRendering();				// Call this when we have finished all button rendering
-#else
-	psxiv_SetZBias(OldBias);			// Restore the renderers z bias.
-	psxiv_EnableZCheck(TRUE);			// And re-enable OtZ range checks
-	SetIMDRenderingMode(USE_MAXZ,0); 	// Set OT position calculation back to using the max Z value
-	setComponentButtonOTIndex(ORDERING_BUTTONRENDERING);	// Restore draw depth for button rendering.
-#endif
-}
-
-
-void RenderImageToButton(IMAGEFILE *ImageFile,UWORD ImageID,RENDERED_BUTTON *Buffer,BOOL Down, UDWORD buttonType)
-{
-#ifndef BUTTONS_ALWAYS
-	StartButtonRendering();					// Call this at the start of all the button rendering
-	SetButtonToRender(Buffer);		// This sets which button to render to
-#else
-	SetIMDRenderingMode(USE_FIXEDZ,iV_GetOTIndex_PSX());		// When rendering buttons we need to write to a constant entry in the OT ... this is set by the second param
-#endif
-
-	CreateImageButton(ImageFile,ImageID,Buffer,Down,buttonType);
-
-#ifndef BUTTONS_ALWAYS
-	FinishButtonRendering();				// Call this when we have finished all button rendering
-#else
-	SetIMDRenderingMode(USE_MAXZ,0);		// Set OT position calculation back to using the maz Z value
-#endif
-}
-
-
-void RenderBlankToButton(RENDERED_BUTTON *Buffer,BOOL Down, UDWORD buttonType)
-{
-#ifndef BUTTONS_ALWAYS
-	StartButtonRendering();					// Call this at the start of all the button rendering
-	SetButtonToRender(Buffer);		// This sets which button to render to
-#else
-	SetIMDRenderingMode(USE_FIXEDZ,iV_GetOTIndex_PSX());		// When rendering buttons we need to write to a constant entry in the OT ... this is set by the second param
-#endif
-
-	CreateBlankButton(Buffer,Down,buttonType);
-
-#ifndef BUTTONS_ALWAYS
-	FinishButtonRendering();				// Call this when we have finished all button rendering
-#else
-	SetIMDRenderingMode(USE_MAXZ,0);		// Set OT position calculation back to using the maz Z value
-#endif
-}
-
-#endif
 
 void AdjustTabFormSize(W_TABFORM* Form, UDWORD* x0, UDWORD* y0, UDWORD* x1, UDWORD* y1)
 {
@@ -1592,7 +1384,6 @@ void intDisplayImage(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* p
   iV_DrawTransImage(IntImages, static_cast<UWORD>((UDWORD)psWidget->pUserData), x, y);
 }
 
-#ifdef _WIN32
 //draws the mission clock - flashes when below a predefined time
 void intDisplayMissionClock(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
@@ -1608,7 +1399,6 @@ void intDisplayMissionClock(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
   if (flash AND ((gameTime2 / 250) % 2) == 0)
     iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)), x, y);
 }
-#endif
 
 // Display one of two images depending on if the widget is hilighted by the mouse.
 //
@@ -1651,7 +1441,6 @@ void intDisplayImageHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
   UWORD ImageID = static_cast<UWORD>(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData));
 
-#ifdef _WIN32
   //need to flash the button if Full Transporter
   flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
   if (flash AND psWidget->id == IDTRANS_LAUNCH)
@@ -1667,15 +1456,6 @@ void intDisplayImageHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
     if (Hilight)
       iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)), x, y);
   }
-#else
-	if(Hilight) {
-		iV_DrawTransImage(IntImages,(UWORD)UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData),x,y);
-	}
-
-
-	iV_DrawTransImage(IntImages,ImageID,x,y);
-
-#endif
 }
 
 void GetButtonState(WIDGET* psWidget, BOOL* Hilight, UDWORD* Down, BOOL* Grey)
@@ -1779,7 +1559,6 @@ void intDisplayButtonHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
   //			Hilight = FALSE;
   //	}
 
-#ifdef _WIN32
   if (Grey)
   {
     ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData)));
@@ -1791,31 +1570,6 @@ void intDisplayButtonHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
   iV_DrawTransImage(IntImages, ImageID, x, y);
   if (Hilight)
     iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)), x, y);
-#else
-	if(Grey) {
-		ImageID = (UWORD)(UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData));
-		Hilight = FALSE;
-	} else {
-		ImageID = (UWORD)(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData));
-	}
-
-	if(Hilight) {
-		iV_DrawTransImage(IntImages,(UWORD)UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData),x,y);
-	}
-
-	if(buttonIsFlashing(psWidget)) {
-		SetImagePalMode(PALMODE_NORMAL);
-		iV_DrawTransImage(IntImages,ImageID,x,y);
-	} else if(Down) {
-		SetImagePalMode(PALMODE_NORMAL);
-		iV_DrawTransImage(IntImages,ImageID,x,y);
-	} else {
-		SetImagePalMode(PALMODE_DARKER);
-		iV_DrawTransImage(IntImages,ImageID,x,y);
-	}
-	SetImagePalMode(PALMODE_NORMAL);
-
-#endif
 }
 
 // Display one of two images depending on if the widget is hilighted by the mouse.
@@ -1832,7 +1586,6 @@ void intDisplayAltButtonHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset
 
   GetButtonState(psWidget, &Hilight, &Down, &Grey);
 
-#ifdef _WIN32
   if (Grey)
   {
     ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData)));
@@ -1844,31 +1597,6 @@ void intDisplayAltButtonHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset
   iV_DrawTransImage(IntImages, ImageID, x, y);
   if (Hilight)
     iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)), x, y);
-#else
-	if(Grey) {
-		ImageID = (UWORD)(UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData));
-		Hilight = FALSE;
-	} else {
-		ImageID = (UWORD)(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData));
-	}
-
-	if(Hilight) {
-		iV_DrawTransImage(IntImages,(UWORD)UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData),x,y);
-	}
-
-
-	if(buttonIsFlashing(psWidget)) {
-		SetImagePalMode(PALMODE_NORMAL);
-		iV_DrawTransImage(IntImages,ImageID,x,y);
-	} else if(Down) {
-		SetImagePalMode(PALMODE_NORMAL);
-		iV_DrawTransImage(IntImages,ImageID,x,y);
-	} else {
-		SetImagePalMode(PALMODE_DARKER);
-		iV_DrawTransImage(IntImages,ImageID,x,y);
-	}
-	SetImagePalMode(PALMODE_NORMAL);
-#endif
 }
 
 // Flash one of two images depending on if the widget is hilighted by the mouse.
@@ -1891,7 +1619,6 @@ void intDisplayButtonFlash(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
   if (((W_BUTTON*)psWidget)->state & (WBUTS_DOWN | WBUTS_LOCKED | WBUTS_CLICKLOCK))
     Down = 1;
 
-#ifdef _WIN32
   if (Down && ((gameTime2 / 250) % 2 == 0))
   {
     ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)));
@@ -1901,22 +1628,6 @@ void intDisplayButtonFlash(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
     ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)));
 
   iV_DrawTransImage(IntImages, ImageID, x, y);
-#else
-	if ( Down && ((gameTime2/250) % 2 == 0) )
-	{
-		ImageID = (UWORD)(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)+1);
-//		Hilight = FALSE;
-	}
-	else
-	{
-		ImageID = (UWORD)(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData));
-	}
-
-	if(Hilight) {
-		iV_DrawTransImage(IntImages,(UWORD)UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData),x,y);
-	}
-	iV_DrawTransImage(IntImages,ImageID,x,y);
-#endif
 }
 
 void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
@@ -1974,7 +1685,6 @@ void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
     }
   }
 
-#ifdef _WIN32
   iV_DrawTransImage(IntImages, ImageID, x, y);
 
   if (Hilight)
@@ -1984,33 +1694,6 @@ void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
     else
       iV_DrawTransImage(IntImages, IMAGE_RETICULE_HILIGHT, x, y);
   }
-#else
-	if(Hilight) 
-	{
-//		if (Index == IMAGE_CANCEL_UP)
-//		{
-//			iV_DrawTransImage(IntImages,IMAGE_CANCEL_HILIGHT,x,y);
-//		}
-//		else
-//		{
-			SetImagePalMode(PALMODE_NORMAL);
-			iV_DrawTransImage(IntImages,IMAGE_RETICULE_HILIGHT,x,y);
-//		}
-	}
-
-	if(buttonIsFlashing(psWidget)) {
-		SetImagePalMode(PALMODE_DARKER);
-		iV_DrawTransImage(IntImages,ImageID,x,y);
-		SetImagePalMode(PALMODE_NORMAL);
-	} else {
-		if(((W_BUTTON*)psWidget)->state & WBUTS_GREY) {
-			SetImagePalMode(PALMODE_GREY);
-		}
-		iV_DrawTransImage(IntImages,ImageID,x,y);
-	}
-
-	SetImagePalMode(PALMODE_NORMAL);
-#endif
 
   psWidget->pUserData = (void*)(PACKDWORD_QUAD(flashTime, flashing, DownTime, Index));
 }
@@ -2019,9 +1702,6 @@ void intDisplayTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Num
                    UDWORD Height)
 {
   auto Tab = static_cast<TABDEF*>(psWidget->pUserData);
-#ifdef PSX
-	UWORD ImageID;
-#endif
 
   UNUSEDPARAMETER(Position);
   UNUSEDPARAMETER(Width);
@@ -2034,7 +1714,6 @@ void intDisplayTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Num
     Number = 3;
   }*/
 
-#ifdef _WIN32
   if (TabType == TAB_MAJOR)
   {
     //iV_DrawTransImage(IntImages,(UWORD)(Tab->MajorUp+Number),x,y);
@@ -2055,34 +1734,6 @@ void intDisplayTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Num
     else if (Selected)
       iV_DrawTransImage(IntImages, Tab->MinorSelected, x, y);
   }
-#else
-	if(TabType == TAB_MAJOR) {
-		if(Hilight) {
-			iV_DrawTransImage(IntImages,(UWORD)Tab->MajorHilight,x,y);
-		}
-		
-		if(Selected) {
-			iV_DrawTransImage(IntImages,(UWORD)Tab->MajorSelected,x,y);
-		} else {
-			iV_DrawTransImage(IntImages,(UWORD)Tab->MajorUp,x,y);
-		}
-
-		ImageID = (UWORD)(Tab->MajorUp);
-	} else {
-		if(Hilight) {
-			iV_DrawTransImage(IntImages,Tab->MinorHilight,x,y);
-		}
-		
-		if(Selected) {
-			iV_DrawTransImage(IntImages,Tab->MinorSelected,x,y);
-		} else {
-			iV_DrawTransImage(IntImages,Tab->MinorUp,x,y);
-		}
-
-		ImageID = (UWORD)(Tab->MinorUp);
-	}
-
-#endif
 }
 
 // Display one of three images depending on if the widget is currently depressed (ah!).
@@ -2107,25 +1758,9 @@ void intDisplayButtonPressed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
   //		Hilight = 1;
   //	}
 
-#ifdef _WIN32
   iV_DrawTransImage(IntImages, ImageID, x, y);
   if (Hilight)
     iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget-> pUserData)), x, y);
-#else
-	if (Hilight) 
-	{
-		iV_DrawTransImage(IntImages,(UWORD)UNPACKDWORD_TRI_B((UDWORD)psWidget->
-			pUserData),x,y);
-	}
-
-	if(buttonIsFlashing(psWidget)) {
-		SetImagePalMode(PALMODE_DARKER);
-		iV_DrawTransImage(IntImages,ImageID,x,y);
-		SetImagePalMode(PALMODE_NORMAL);
-	} else {
-		iV_DrawTransImage(IntImages,ImageID,x,y);
-	}
-#endif
 }
 
 // Display DP images depending on factory and if the widget is currently depressed
@@ -2168,7 +1803,6 @@ void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
         return;
     }
 
-#ifdef _WIN32
     iV_DrawTransImage(IntImages, imageID, x, y);
     if (hilight)
     {
@@ -2180,24 +1814,9 @@ void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
       imageID--;
       iV_DrawTransImage(IntImages, imageID, x, y);
     }
-#else
-		if (hilight) 
-		{
-			iV_DrawTransImage(IntImages,imageID+hilight,x,y);
-		}
-
-		if(buttonIsFlashing(psWidget)) {
-			SetImagePalMode(PALMODE_DARKER);
-			iV_DrawTransImage(IntImages,imageID,x,y);
-			SetImagePalMode(PALMODE_NORMAL);
-		} else {
-			iV_DrawTransImage(IntImages,imageID,x,y);
-		}
-#endif
   }
 }
 
-#ifdef _WIN32
 void intDisplaySlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto Slider = (W_SLIDER*)psWidget;
@@ -2212,12 +1831,10 @@ void intDisplaySlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
 
   iV_DrawTransImage(IntImages, IMAGE_SLIDER_BUT, x + sx, y - 2);
 }
-#endif
 
 /* display highlighted edit box from left, middle and end edit box graphics */
 void intDisplayEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
-#ifdef _WIN32
   auto psEditBox = (W_EDITBOX*)psWidget;
   UWORD iImageIDLeft, iImageIDMid, iImageIDRight;
   UDWORD iXLeft = xOffset + psWidget->x, iYLeft = yOffset + psWidget->y;
@@ -2254,86 +1871,9 @@ void intDisplayEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 
   /* draw right side of bar */
   iV_DrawTransImage(IntImages, iImageIDRight, iXRight, iY);
-#endif
-}
-
-#ifdef PSX
-
-
-UDWORD intDisplaySmallChar(UDWORD x,UDWORD y,uint8_t Char)
-{
-	if(Char == '/') {
-		iV_DrawTransImage(IntImages,(UWORD)(IMAGE_SMALLSLASH),x,y);
-		x += iV_GetImageWidth(IntImages,(UWORD)(IMAGE_SMALLSLASH))+2;
-	} else 	if(Char == ':') {
-		iV_DrawTransImage(IntImages,(UWORD)(IMAGE_SMALLCOLON),x,y);
-		x += iV_GetImageWidth(IntImages,(UWORD)(IMAGE_SMALLCOLON))+2;
-	} else if(Char == '-') {
-		iV_DrawTransImage(IntImages,(UWORD)(IMAGE_SMALLDASH),x,y);
-		x += iV_GetImageWidth(IntImages,(UWORD)(IMAGE_SMALLDASH))+2;
-	} else {
-		if( (Char >= '0') && (Char <= '9') ) {
-			iV_DrawTransImage(IntImages,(UWORD)(IMAGE_SMALL0 + (Char-'0')),x,y);
-			x += iV_GetImageWidth(IntImages,(UWORD)(IMAGE_SMALL0 + (Char-'0')))+2;
-		} else {
-			DBPRINTF(("intDrawSmallChar : Bad char (%c)\n",Char));
-		}
-	}
-
-	return x;
 }
 
 
-// Display a number in the form mm:ss
-//
-void intDisplayTime(WIDGET *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours)
-{
-	W_LABEL *Label = (W_LABEL*)psWidget;
-	UDWORD x = Label->x + xOffset;
-	UDWORD y;
-	uint8_t *Ptr;
-	UNUSEDPARAMETER(pColours);
-
-  	y = yOffset + Label->y + iV_GetImageHeight(IntImages,(UWORD)(IMAGE_SMALLCOLON))+4;
-
-	Ptr = Label->aText;
-	while(*Ptr) {
-		x = intDisplaySmallChar(x,y,*Ptr);
-		Ptr++;
-	}
-}
-
-
-// Display a number in the form mm:ss
-//
-void intDisplayNum(WIDGET *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours)
-{
-	W_LABEL *Label = (W_LABEL*)psWidget;
-	UDWORD x = Label->x + xOffset;
-	UDWORD y;
-	uint8_t *Ptr;
-	UNUSEDPARAMETER(pColours);
-
-  	y = yOffset + Label->y + iV_GetImageHeight(IntImages,(UWORD)(IMAGE_SMALL0));
-
-	Ptr = Label->aText;
-	while(*Ptr) {
-		x = intDisplaySmallChar(x,y,*Ptr);
-//		if(*Ptr == '/') {
-//			iV_DrawTransImage(IntImages,(UWORD)(IMAGE_SMALLSLASH),x,y);
-//			x += iV_GetImageWidth(IntImages,(UWORD)(IMAGE_SMALLSLASH))+2;
-//		} else if( (*Ptr >= '0') && (*Ptr <= '9') ) {
-//			iV_DrawTransImage(IntImages,(UWORD)(IMAGE_SMALL0 + (*Ptr-'0')),x,y);
-//			x += iV_GetImageWidth(IntImages,(UWORD)(IMAGE_SMALL0 + (*Ptr-'0')))+2;
-//		} else {
-//			DBPRINTF(("intDisplayNum : (%c)\n",*Ptr));
-//		}
-		Ptr++;
-	}
-}
-#endif
-
-#ifdef _WIN32
 void intDisplayNumber(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto Label = (W_LABEL*)psWidget;
@@ -2371,18 +1911,12 @@ void intDisplayNumber(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
 
     while (Label->aText[i])
     {
-#ifdef _WIN32
       iV_DrawTransImage(IntImages, static_cast<UWORD>(IMAGE_0 + (Label->aText[i] - '0')), x, y);
       x += iV_GetImageWidth(IntImages, static_cast<UWORD>(IMAGE_0 + (Label->aText[i] - '0'))) + 1;
-#else
-				iV_DrawTransImage(IntImages,(UWORD)(IMAGE_0 + (Label->aText[i]-'0')),x,y);
-				x += iV_GetImageWidth(IntImages,(UWORD)(IMAGE_0 + (Label->aText[i]-'0')))+2;
-#endif
       i++;
     }
   }
 }
-#endif
 
 // Initialize all the surfaces,graphics etc. used by the interface.
 //
@@ -2416,57 +1950,7 @@ void intDeleteGraphics(void)
 
 static RENDERED_BUTTON* CurrentOpenButton = nullptr;
 
-#ifdef PSX
 
-void StartButtonRendering(void)
-{
-#ifndef BUTTONS_ALWAYS
-	ASSERT(CurrentOpenButton==NULL);
-	CurrentOpenButton=NULL;
-
-	SetIMDRenderingMode(USE_FIXEDZ,ORDERING_BUTTONRENDERING);		// When rendering buttons we need to write to a constant entry in the OT ... this is set by the second param
-
-	SetRenderingArea(NULL,ORDERING_BUTTONRENDERING);	// null indicates using the current display area
-#else
-	SetIMDRenderingMode(USE_FIXEDZ,iV_GetOTIndex_PSX());		// When rendering buttons we need to write to a constant entry in the OT ... this is set by the second param
-#endif
-}
-
-
-void FinishButtonRendering(void)
-{
-#ifndef BUTTONS_ALWAYS
-	if (CurrentOpenButton!=NULL)
-		SetRenderingArea(&CurrentOpenButton->ButSurf->Surface->VRAMLocation,ORDERING_BUTTONRENDERING);
-
-	SetRenderingDimensions(GetDisplayWidth()/2,GetDisplayHeight()/2);
-	SetIMDRenderingMode(USE_MAXZ,0);		// Set OT position calculation back to using the maz Z value
-	CurrentOpenButton=NULL;
-#else
-	SetRenderingDimensions(GetDisplayWidth()/2,GetDisplayHeight()/2);
-	SetIMDRenderingMode(USE_MAXZ,0);		// Set OT position calculation back to using the maz Z value
-	CurrentOpenButton=NULL;
-#endif
-}
-
-
-void SetButtonToRender(RENDERED_BUTTON *Button)
-{
-#ifndef BUTTONS_ALWAYS
-	if (CurrentOpenButton!=NULL)
-		SetRenderingArea(&CurrentOpenButton->ButSurf->Surface->VRAMLocation,ORDERING_BUTTONRENDERING);
-
-	CurrentOpenButton=Button;
-	SetRenderingDimensions( (Button->ButSurf->Surface->width)/2,
-							(Button->ButSurf->Surface->height)/2 );	// Tell the GTE about the button sizes (for the maths)
-#endif
-//	DBPRINTF(("Width %d Height %d\n",Button->ButSurf->Surface->width,Button->ButSurf->Surface->height);
-
-}
-
-#endif
-
-#ifdef _WIN32
 
 // Initialize data for interface buttons.
 //
@@ -2537,70 +2021,6 @@ void InitializeButtonData(void)
   }
 }
 
-#else
-
-// Initialize data for interface buttons.
-//
-void InitializeButtonData(void)
-{
-#ifndef BUTTONS_ALWAYS
-	// Allocate surfaces for rendered buttons.
-	UDWORD Width = WidthToPSX(iV_GetImageWidth(IntImages,IMAGE_BUT0_UP));
-	UDWORD Height = HeightToPSX(iV_GetImageHeight(IntImages,IMAGE_BUT0_UP));
-	UDWORD WidthTopic = WidthToPSX(iV_GetImageWidth(IntImages,IMAGE_BUTB0_UP));
-	UDWORD HeightTopic = HeightToPSX(iV_GetImageHeight(IntImages,IMAGE_BUTB0_UP));
-	UDWORD i;
-
-//	DBPRINTF(("Width %d Height %d\n",Width,Height);
-
-
-	for(i=0; i<NUM_OBJECTSURFACES; i++) {
-		ObjectSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR,Width,Height,0,0,NULL);
-		ASSERT_TEXT(ObjectSurfaces[i].Surface!=NULL,"intInitialize : Failed to create Object surface"));
-	}
-
-	for(i=0; i<NUM_OBJECTBUFFERS; i++) {
-		RENDERBUTTON_NOTINUSE(&ObjectBuffers[i]);
-		ObjectBuffers[i].ButSurf = &ObjectSurfaces[i%NUM_OBJECTSURFACES];
-	}
-
-	for(i=0; i<NUM_SYSTEM0SURFACES; i++) {
-		RENDERBUTTON_NOTINUSE(&System0Buffers[i]);
-		System0Buffers[i].ButSurf = &System0Surfaces[i%NUM_SYSTEM0SURFACES];
-	}
-
-	/*for(i=0; i<NUM_SYSTEM1BUFFERS; i++) {
-		RENDERBUTTON_NOTINUSE(&System1Buffers[i]);
-		System1Buffers[i].ButSurf = &ObjectSurfaces[i%NUM_OBJECTSURFACES];
-	}
-
-	for(i=0; i<NUM_SYSTEM2BUFFERS; i++) {
-		RENDERBUTTON_NOTINUSE(&System2Buffers[i]);
-		System2Buffers[i].ButSurf = &ObjectSurfaces[i%NUM_OBJECTSURFACES];
-	}*/
-
-	for(i=0; i<NUM_TOPICSURFACES; i++) {
-		TopicSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR,WidthTopic,HeightTopic,0,0,NULL);
-		ASSERT_TEXT(TopicSurfaces[i].Surface!=NULL,"intInitialize : Failed to create Topic surface"));
-	}
-
-	for(i=0; i<NUM_TOPICBUFFERS; i++) {
-		RENDERBUTTON_NOTINUSE(&TopicBuffers[i]);
-		TopicBuffers[i].ButSurf = &TopicSurfaces[i%NUM_TOPICSURFACES];
-	}
-
-	for(i=0; i<NUM_STATSURFACES; i++) {
-		StatSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR,Width,Height,0,0,NULL);
-		ASSERT_TEXT(StatSurfaces[i].Surface!=NULL,"intInitialize : Failed to create Stat surface"));
-	}
-
-	for(i=0; i<NUM_STATBUFFERS; i++) {
-		RENDERBUTTON_NOTINUSE(&StatBuffers[i]);
-		StatBuffers[i].ButSurf = &StatSurfaces[i%NUM_STATSURFACES];
-	}
-#endif
-}
-#endif
 
 void RefreshObjectButtons(void)
 {
@@ -3660,7 +3080,6 @@ void intDisplayProximityBlips(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
   }
 }
 
-#ifdef _WIN32
 
 static UDWORD sliderMousePos(W_SLIDER* Slider)
 {
@@ -3712,185 +3131,6 @@ void intUpdateOptionText(WIDGET* psWidget, struct W_CONTEXT* psContext)
   UNUSEDPARAMETER(psContext);
 }
 
-#else
-
-void intUpdateQuantitySlider(WIDGET *psWidget, struct W_CONTEXT *psContext)
-{
-	W_SLIDER *Slider = (W_SLIDER*)psWidget;
-
-	if(InterfaceSnapEnabled()) {
-		if(Slider->state & SLD_HILITE) {
-			if(VPadPressed(VPAD_DRAGLEFT)) {
-				if(Slider->pos > 0) {
-					Slider->pos--;
-				}
-			} else if(VPadPressed(VPAD_DRAGRIGHT)) {
-				if(Slider->pos < Slider->numStops) {
-					Slider->pos++;
-				}
-			} else if(VPadPressed(VPAD_DRAGUP)) {
-				Slider->pos = Slider->numStops;
-			} else if(VPadPressed(VPAD_DRAGDOWN)) {
-				Slider->pos = 0;
-			}
-		}
-	}
-}
-
-void intUpdateOptionSlider(WIDGET *psWidget, struct W_CONTEXT *psContext)
-{
-	W_SLIDER *Slider = (W_SLIDER*)psWidget;
-	W_BUTTON *Button = (W_BUTTON*)widgGetFromID(psWScreen,Slider->UserData);
-	static BOOL Down = FALSE;
-
-	if(Button->state & WBUTS_HILITE) {
-		if(Slider->numStops > 16) {
-			// Continuous movement if pad down.
-			if(VPadDown(VPAD_MOUSELEFT)) {
-				if(Slider->pos > 0) {
-					Slider->pos--;
-					Down = TRUE;
-				}
-			} else if(VPadDown(VPAD_MOUSERIGHT)) {
-				if(Slider->pos < Slider->numStops) {
-					Slider->pos++;
-					Down = TRUE;
-				}
-			} else if(Down) {
-				Down = FALSE;
-				widgSetReturn(psWidget);
-			}
-		} else {
-			// One step per pad press.
-			if(VPadPressed(VPAD_MOUSELEFT)) {
-				if(Slider->pos > 0) {
-					Slider->pos--;
-					widgSetReturn(psWidget);
-				}
-			} else if(VPadPressed(VPAD_MOUSERIGHT)) {
-				if(Slider->pos < Slider->numStops) {
-					Slider->pos++;
-					widgSetReturn(psWidget);
-				}
-			}
-		}
-	}
-}
-
-
-static UDWORD VibroOnId;
-
-void intSetVibroOnID(UDWORD id)
-{
-	VibroOnId = id;
-}
-
-
-void intUpdateOptionText(WIDGET *psWidget, struct W_CONTEXT *psContext)
-{
-	W_LABEL *Label = (W_LABEL*)psWidget;
-//	W_BUTTON *Button = (W_BUTTON*)widgGetFromID(psWScreen,Label->UserData);
-	BOOL *State = (BOOL*)Label->pUserData;
-
-/*
-	if(Button->state & WBUTS_HILITE) {
-		if(VPadPressed(VPAD_MOUSELEFT)) {
-			strcpy(Label->aText,strresGetString(psStringRes, STR_FE_OFF));
-			if(*State == TRUE) {
-				*State = FALSE;
-			}
-		} else if(VPadPressed(VPAD_MOUSERIGHT)) {
-			strcpy(Label->aText,strresGetString(psStringRes, STR_FE_ON));
-			if(*State == FALSE) {
-				*State = TRUE;
-				if(Button->id == VibroOnId) {
-					SetVibro1(0,100,512);
-				}
-			}
-		}
-	}
-*/
-
-	if(*State) {
-		strcpy(Label->aText,strresGetString(psStringRes, STR_FE_ON));
-	} else {
-		strcpy(Label->aText,strresGetString(psStringRes, STR_FE_OFF));
-	}
-}
-
-
-//// Handle different pads being pressed while a widget is hilighted.
-////
-//void intUpdateReticuleButtonNoSB(WIDGET *psWidget, struct W_CONTEXT *psContext)
-//{
-//	W_BUTTON *Button = (W_BUTTON*)psWidget;
-//
-//	if(Button->state & WBUTS_HILITE) {
-//		if(MouseRightPressed()) {
-//			Button->UserData = VPAD_MOUSERB;
-//			buttonClicked(Button,WKEY_PRIMARY);
-//			widgSetReturn(psWidget);
-//		} else if(MouseLeftPressed()) {
-//			Button->UserData = VPAD_MOUSELB;
-//			buttonClicked(Button,WKEY_PRIMARY);
-//			widgSetReturn(psWidget);
-//		} else {
-//			buttonReleased(psWidget, WKEY_PRIMARY);
-//			Button->UserData = 0;
-//		}
-//	} else {
-//		Button->UserData = 0;
-//	}
-//}
-
-// Handle different pads being pressed while a widget is hilighted.
-//
-void intUpdateReticuleButton(WIDGET *psWidget, struct W_CONTEXT *psContext)
-{
-	W_BUTTON *Button = (W_BUTTON*)psWidget;
-
-	if(Button->state & WBUTS_HILITE) {
-		if(MouseRightPressed()) {
-			Button->UserData = VPAD_MOUSERB;
-			buttonClicked(Button,WKEY_PRIMARY);
-			widgSetReturn(psWidget);
-		} else if(MouseLeftPressed()) {
-			Button->UserData = VPAD_MOUSELB;
-			buttonClicked(Button,WKEY_PRIMARY);
-			widgSetReturn(psWidget);
-		} else {
-			buttonReleased(psWidget, WKEY_PRIMARY);
-			Button->UserData = 0;
-		}
-	} else {
-		Button->UserData = 0;
-	}
-
-/*
-	if(Button->state & WBUTS_HILITE) {
-		if(VPadPressed(VPAD_MOUSERB)) {
-			Button->UserData = VPAD_MOUSERB;
-			buttonClicked(Button,WKEY_PRIMARY);
-			widgSetReturn(psWidget);
-//		} else if(VPadPressed(VPAD_MOUSESB)) {
-//			Button->UserData = VPAD_MOUSESB;
-//			buttonClicked(Button,WKEY_PRIMARY);
-//			widgSetReturn(psWidget);
-		} else if(VPadPressed(VPAD_MOUSELB)) {
-			Button->UserData = VPAD_MOUSELB;
-			buttonClicked(Button,WKEY_PRIMARY);
-			widgSetReturn(psWidget);
-		} else {
-			buttonReleased(psWidget, WKEY_PRIMARY);
-			Button->UserData = 0;
-		}
-	} else {
-		Button->UserData = 0;
-	}
-*/
-}
-
-#endif
 
 void intDisplayResSubGroup(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {

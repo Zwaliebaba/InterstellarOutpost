@@ -81,7 +81,6 @@
 #define		MISSION_TEXT_H			16
 
 //these are used for mission countdown
-#ifdef _WIN32
 #define TEN_MINUTES         (10 * 60 * GAME_TICKS_PER_SEC)
 #define FIVE_MINUTES        (5 * 60 * GAME_TICKS_PER_SEC)
 #define FOUR_MINUTES        (4 * 60 * GAME_TICKS_PER_SEC)
@@ -94,7 +93,6 @@
 #define NOT_PLAYED_FIVE         0x08
 #define NOT_PLAYED_TEN          0x10
 #define NOT_PLAYED_ACTIVATED    0x20
-#endif
 
 //EXTERNALS*************
 MISSION mission;
@@ -109,11 +107,6 @@ only be selectedPlayer's droids but have possibility for MAX_PLAYERS -
 also saves writing out list functions to cater for just one player*/
 DROID* apsLimboDroids[MAX_PLAYERS];
 
-#ifdef PSX
-UDWORD getLevelLoadFlags(void);
-BOOL	bDisplayScores;
-static BOOL BackdropActive = FALSE;
-#endif
 
 /**********TEST************/
 static UDWORD addCount = 0;
@@ -137,11 +130,9 @@ static BOOL g_bMissionResult;
 // return positions for vtols
 POINT asVTOLReturnPos[MAX_PLAYERS];
 
-#ifdef _WIN32
 static uint8_t missionCountDown;
 //flag to indicate whether the coded mission countdown is played
 static uint8_t bPlayCountDown;
-#endif
 
 //FUNCTIONS**************
 static void addLandingLights(UDWORD x, UDWORD y);
@@ -196,24 +187,6 @@ static UDWORD camNumber = 1;
 
 //static iSprite *pMissionBackDrop; //pointer to backdrop piccy
 
-#ifdef PSX
-
-void HideMissionTimer(void)
-{
-	if(widgGetFromID(psWScreen,IDTIMER_FORM)) {
-		widgHide(psWScreen,IDTIMER_FORM);
-	}
-}
-
-
-void RevealMissionTimer(void)
-{
-	if(widgGetFromID(psWScreen,IDTIMER_FORM)) {
-		widgReveal(psWScreen,IDTIMER_FORM);
-	}
-}
-
-#endif
 
 //returns TRUE if on an off world mission
 BOOL missionIsOffworld(void)
@@ -280,9 +253,7 @@ void initMission(void)
   }
   offWorldKeepLists = FALSE;
   mission.time = -1;
-#ifdef _WIN32			// ffs ab
   setMissionCountDown();
-#endif
   mission.ETA = -1;
   mission.startTime = 0;
   mission.psGateways = nullptr;
@@ -303,9 +274,7 @@ void initMission(void)
 
   bDroidsToSafety = FALSE;
 
-#ifdef _WIN32
   setPlayCountDown(TRUE);
-#endif
 
   //start as not cheating!
   mission.cheatTime = 0;
@@ -381,7 +350,6 @@ BOOL missionShutDown(void)
   return TRUE;
 }
 
-#ifdef _WIN32
 /*on the PC - sets the countdown played flag*/
 void setMissionCountDown(void)
 {
@@ -403,7 +371,6 @@ void setMissionCountDown(void)
   if (timeRemaining < ONE_MINUTE - 1)
     missionCountDown &= ~NOT_PLAYED_ONE;
 }
-#endif
 
 BOOL startMission(LEVEL_TYPE missionType, char* pGame)
 {
@@ -614,9 +581,7 @@ void addTransporterTimerInterface(void)
 {
   DROID* psDroid,* psTransporter;
   BOOL bAddInterface = FALSE;
-#ifdef _WIN32
   W_CLICKFORM* psForm;
-#endif
 
   //check if reinforcements are allowed
   if (mission.ETA >= 0)
@@ -645,20 +610,11 @@ void addTransporterTimerInterface(void)
             if (psDroid)*/
     {
       bAddInterface = TRUE;
-#ifdef _WIN32
       //check timer is not already on the screen
       if (!widgGetFromID(psWScreen, IDTRANTIMER_BUTTON))
         intAddTransporterTimer();
-#else
-	    		//check timer is not already on the screen
-		    	if (!widgGetFromID(psWScreen, IDTIMER_FORM))
-    			{
-	    			intAddMissionTimer();
-		    	}
-#endif
       //set the data for the transporter timer
       widgSetUserData(psWScreen, IDTRANTIMER_DISPLAY, psTransporter);
-#ifdef _WIN32
       //lock the button if necessary
       if (transporterFlying(psTransporter))
       {
@@ -667,7 +623,6 @@ void addTransporterTimerInterface(void)
         if (psForm)
           formSetClickState(psForm, WBUT_LOCK);
       }
-#endif
     }
   }
   //if criteria not met
@@ -737,19 +692,10 @@ void missionFlyTransportersIn(SDWORD iPlayer, BOOL bTrackTransporter)
         SDWORD iDx = iLandX - iX;
         SDWORD iDy = iLandY - iY;
 
-#ifdef _WIN32
         fR = static_cast<FRACT_D>(atan2(iDx, iDy));
         if (fR < 0.0)
           fR += static_cast<FRACT_D>(2 * PI);
         psTransporter->direction = static_cast<UWORD>((RAD_TO_DEG(fR)));
-#else
-			    {
-			    	SWORD direction;
-			    	direction = angle_PSX2World(ratan2(iDx, iDy));
-			    	if (direction < 0) direction+=360;
-			    	psTransporter->direction = (UWORD) direction;
-			    }
-#endif
 
         // Camera track requested and it's the selected player.
         if ((bTrackTransporter == TRUE) && (iPlayer == static_cast<SDWORD>(selectedPlayer)))
@@ -770,9 +716,7 @@ void missionFlyTransportersIn(SDWORD iPlayer, BOOL bTrackTransporter)
 
         /* set fly-in order */
         orderDroidLoc(psTransporter, DORDER_TRANSPORTIN, iLandX, iLandY);
-#ifdef _WIN32
         audio_PlayObjDynamicTrack(psTransporter, ID_SOUND_BLIMP_FLIGHT, moveCheckDroidMovingAndVisible);
-#endif
         //only want to fly one transporter in at a time now - AB 14/01/99
         break;
       }
@@ -896,13 +840,6 @@ void saveMissionData(void)
 
   resetRadarRedraw();
 
-#ifdef PSX
-	intInitObjectCycle();
-
-	// Ensure drive GUI disabled and control enabled.
-	driveEnableControl();
-	driveDisableInterface();
-#endif
 }
 
 /*
@@ -965,16 +902,7 @@ void restoreMissionData(void)
   }
   //swap mission data over
 
-#ifdef PSX
-	// if we are at the end of a campaign we don't want to restore anything !
-	if((getLevelLoadFlags() & LDF_CAMEND) == 0)
-	{ 
-
-		psMapTiles = mission.psMapTiles;
-	}
-#else
   psMapTiles = mission.psMapTiles;
-#endif
   aMapLinePoints = mission.aMapLinePoints;
   mapWidth = mission.mapWidth;
   mapHeight = mission.mapHeight;
@@ -1021,10 +949,8 @@ void restoreMissionData(void)
 
   resetRadarRedraw();
 
-#ifdef _WIN32
   //reset the environ map back to the homebase settings
   environReset();
-#endif
 
   //intSetMapPos(mission.playerX, mission.playerY);
 }
@@ -1099,13 +1025,6 @@ void saveMissionLimboData(void)
     else if (psStruct->pStructureType->type == REF_RESEARCH)
       holdResearch(psStruct);
 
-#ifdef PSX
-	intInitObjectCycle();
-
-	// Ensure drive GUI disabled and control enabled.
-	driveEnableControl();
-	driveDisableInterface();
-#endif
 }
 
 //this is called via a script function to place the Limbo droids once the mission has started
@@ -1338,10 +1257,8 @@ BOOL startMissionOffClear(char* pGame)
 
   //this gets set when the timer is added in scriptFuncs
   //mission.startTime = gameTime;
-#ifdef _WIN32			// ffs ab
   //the message should have been played at the between stage
   missionCountDown &= ~NOT_PLAYED_ACTIVATED;
-#endif
   return TRUE;
 }
 
@@ -1362,10 +1279,8 @@ BOOL startMissionOffKeep(char* pGame)
 
   //this gets set when the timer is added in scriptFuncs
   //mission.startTime = gameTime;
-#ifdef _WIN32		// ffs ab
   //the message should have been played at the between stage
   missionCountDown &= ~NOT_PLAYED_ACTIVATED;
-#endif
   return TRUE;
 }
 
@@ -1519,11 +1434,7 @@ void processMission()
   }
 }
 
-#ifdef _WIN32
 #define MAXLIMBODROIDS (999)
-#else
-#define MAXLIMBODROIDS (10)
-#endif
 
 /*This deals with droids at the end of an offworld Limbo mission*/
 void processMissionLimbo(void)
@@ -1685,9 +1596,6 @@ void endMission(void)
         /*
           This is called at the end of every campaign mission
         */
-#ifdef PSX
-			SetScrollLimitsTilesVisible();
-#endif
         break;
       }
     case LDS_MKEEP:
@@ -1705,9 +1613,6 @@ void endMission(void)
         /*
           This is called at the end of every campaign mission
         */
-#ifdef PSX
-			SetScrollLimitsTilesVisible();
-#endif
         break;
       }
 #ifndef COVERMOUNT
@@ -1761,10 +1666,8 @@ void endMission(void)
   //make sure the cheat time is not set for the next mission
   mission.cheatTime = 0;
 
-#ifdef _WIN32
   //reset the bSetPlayCountDown flag
   setPlayCountDown(TRUE);
-#endif
 
   //mission.type = MISSION_NONE;
   mission.type = LDS_NONE;
@@ -1912,14 +1815,9 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
         pointsToAdd = (psResFacility->researchPoints * (gameTime - psResFacility->timeStarted)) / GAME_TICKS_PER_SEC;
 
         //check if Research is complete
-#ifdef _WIN32
         //if ((pointsToAdd + pPlayerRes->currentPoints) > psResFacility->
         //	timeToResearch)
         if ((pointsToAdd + pPlayerRes->currentPoints) > ((RESEARCH*)pSubject)->researchPoints)
-#else
-				//if (pointsToAdd > psResFacility->timeToResearch)
-                if (pointsToAdd > ((RESEARCH *)pSubject)->researchPoints)
-#endif
         {
           //store the last topic researched - if its the best
           if (psResFacility->psBestTopic == nullptr)
@@ -2416,12 +2314,10 @@ void missionMoveTransporterOffWorld(DROID* psTransporter)
       addTransporterTimerInterface();
       //set the data for the transporter timer label
       widgSetUserData(psWScreen, IDTRANTIMER_DISPLAY, psTransporter);
-#ifdef _WIN32
       //make sure the button is enabled
       psForm = (W_CLICKFORM*)widgGetFromID(psWScreen,IDTRANTIMER_BUTTON);
       if (psForm)
         formSetClickState(psForm, WCLICK_NORMAL);
-#endif
     }
     //need a callback for when all the selectedPlayers' reinforcements have been delivered
     if (psTransporter->player == selectedPlayer)
@@ -2489,31 +2385,9 @@ BOOL intAddMissionTimer(void)
   sLabInit.pText = "00:00:00";
   sLabInit.FontID = WFont;
   sLabInit.pCallback = intUpdateMissionTimer;
-#ifdef PSX
-	sLabInit.pDisplay = intDisplayTime;
-#endif
   if (!widgAddLabel(psWScreen, &sLabInit))
     return FALSE;
 
-#ifdef PSX
-	//add labels for the time display
-	memset(&sLabInit,0,sizeof(W_LABINIT));
-	sLabInit.formID = IDTIMER_FORM;
-	sLabInit.id = IDTRANTIMER_DISPLAY;
-	sLabInit.style = WLAB_PLAIN | WIDG_HIDDEN;
-	sLabInit.x = TIMER_LABELX+44+32+22;
-	sLabInit.y = TIMER_LABELY;
-	sLabInit.width = TRAN_TIMER_WIDTH;
-	sLabInit.height = sFormInit.height;//TRAN_TIMER_HEIGHT;
-	sLabInit.pText = "00:00:00";
-	sLabInit.FontID = WFont;
-	sLabInit.pCallback = intUpdateTransporterTimer;
-	sLabInit.pDisplay = intDisplayTime;
-	if (!widgAddLabel(psWScreen, &sLabInit))
-	{
-		return FALSE;
-	}
-#endif
 
   return TRUE;
 }
@@ -2521,7 +2395,6 @@ BOOL intAddMissionTimer(void)
 //add the Transporter timer into the top left hand corner of the screen
 BOOL intAddTransporterTimer(void)
 {
-#ifdef _WIN32
   W_FORMINIT sFormInit;
   W_LABINIT sLabInit;
 
@@ -2577,7 +2450,6 @@ BOOL intAddTransporterTimer(void)
   if (!widgAddLabel(psWScreen, &sLabInit))
     return FALSE;
 
-#endif
   return TRUE;
 }
 
@@ -2606,20 +2478,6 @@ void fillTimeDisplay(char* psText, UDWORD time, BOOL bHours)
   }
   else
   {
-#ifdef PSX
-		if(bHours && (time == 0) ) {
-	        psText[inc++] = (uint8_t)('-');
-	        psText[inc++] = (uint8_t)('-');
-		    psText[inc++] = (uint8_t)(':');
-	        psText[inc++] = (uint8_t)('-');
-	        psText[inc++] = (uint8_t)('-');
-		    psText[inc++] = (uint8_t)(':');
-	        psText[inc++] = (uint8_t)('-');
-	        psText[inc++] = (uint8_t)('-');
-		    //terminate the timer text
-		    psText[inc] = '\0';
-		} else {
-#endif
     if (bHours)
     {
       //hours
@@ -2643,9 +2501,6 @@ void fillTimeDisplay(char* psText, UDWORD time, BOOL bHours)
     psText[inc++] = static_cast<uint8_t>('0' + calcTime % 10);
     //terminate the timer text
     psText[inc] = '\0';
-#ifdef PSX
-		}
-#endif
   }
 }
 
@@ -2684,7 +2539,6 @@ void intUpdateMissionTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
   //make sure its visible
   Label->style &= ~WIDG_HIDDEN;
 
-#ifdef _WIN32
   //make timer flash if time remaining < 5 minutes
   if (timeRemaining < FIVE_MINUTES)
     flashMissionButton(IDTIMER_FORM);
@@ -2727,7 +2581,6 @@ void intUpdateMissionTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
     }
   }
 
-#endif
 }
 
 #define	TRANSPORTER_REINFORCE_LEADIN	10*GAME_TICKS_PER_SEC
@@ -2778,11 +2631,7 @@ void intUpdateTransporterTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
       fillTimeDisplay(Label->aText, ETA, FALSE);
     else
     {
-#ifdef _WIN32
       fillTimeDisplay(Label->aText, 0, FALSE);
-#else
-			fillTimeDisplay(Label->aText, LZ_COMPROMISED_TIME, FALSE);
-#endif
     }
   }
 
@@ -2813,11 +2662,9 @@ void intRemoveMissionTimer(void)
 /* Remove the Transporter Timer widgets from the screen*/
 void intRemoveTransporterTimer(void)
 {
-#ifdef _WIN32
   //remove main screen
   if (widgGetFromID(psWScreen,IDTRANTIMER_BUTTON) != nullptr)
     widgDelete(psWScreen, IDTRANTIMER_BUTTON);
-#endif
 }
 
 // ////////////////////////////////////////////////////////////
@@ -2855,16 +2702,6 @@ void missionResetInGameState(void)
   intRemoveReticule();
   intRemoveMissionTimer();
 
-#ifdef PSX
-	if(GetControllerType(0) == CON_MOUSE) {
-		// If were using a mouse then set the cursor to arrow
-		pie_SetMouse(IntImages,IMAGE_CURSOR_DEFAULT);
-	} else {
-		// Otherwise, ensure the cursor is hidden and mouse movement is disabled.
-		EnableMouseDraw(FALSE);
-		MouseMovement(FALSE);
-	}
-#endif
 }
 
 static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
@@ -3011,11 +2848,9 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
   intMode = INT_MISSIONRES;
   MissionResUp = TRUE;
 
-#ifdef _WIN32
   /* play result audio */
   if (result == TRUE AND bPlaySuccess)
     audio_QueueTrack(ID_SOUND_OBJECTIVE_ACCOMPLISHED);
-#endif
 
   return TRUE;
 }
@@ -3103,7 +2938,6 @@ void intProcessMissionResult(UDWORD id)
 
     switch (id)
     {
-#ifdef _WIN32
       case IDMISSIONRES_LOAD:
         // throw up some filerequester
         addLoadSave(LOAD_MISSIONEND, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_LOAD_GAME)/*"Load Game"*/);
@@ -3129,36 +2963,8 @@ void intProcessMissionResult(UDWORD id)
           widgAddButton(psWScreen, &sButInit);
         }
         break;
-#else
-//	case IDMISSIONRES_LOAD:
-//		// throw up some filerequester
-//		addLoadSave(TRUE,"savegame\\","gam",strresGetString(psStringRes,STR_MR_LOAD_GAME)/*"Load Game"*/);
-//		break;
-	case IDMISSIONRES_SAVE:
-#if(1)
-		widgDelete(psWScreen, IDMISSIONRES_TITLE);
-		widgDelete(psWScreen, IDMISSIONRES_FORM);
-		widgDelete(psWScreen, IDMISSIONRES_BACKFORM);		
-		StopBackdropDisplay();
-		UnloadBackdrop();
-		MissionResUp	 	= FALSE;
-		ClosingMissionRes   = FALSE;
-		intMode				= INT_NORMAL;
-
-		intDoLoadSave(TRUE);
-
-		resetMissionPauseState();		// Don't ask.
-		intAddMissionResult(TRUE, TRUE);
-#else
-		addLoadSave(FALSE,"savegame\\","gam",strresGetString(psStringRes,STR_MR_SAVE_GAME)/*"Save Game"*/);
-#endif
-		break;
-#endif
 
       case IDMISSIONRES_QUIT:
-#ifdef PSX
-	bDisplayScores = FALSE;
-#endif
         // catered for by hci.c.
         break;
 
@@ -3209,7 +3015,6 @@ void launchMission(void)
     DBMB(("Start Mission has not been called"));
 }
 
-#ifdef _WIN32
 void intCDOK(void)
 {
   //#ifdef PSX
@@ -3227,7 +3032,6 @@ void intCDCancel(void)
 {
   /* do nothing - dealt with in HCI */
 }
-#endif
 
 //sets up the game to start a new mission
 //BOOL setUpMission(MISSION_TYPE type)
@@ -3256,11 +3060,6 @@ BOOL setUpMission(UDWORD type)
   //if (type == MISSION_OFFCLEAR OR type == MISSION_OFFKEEP)
   if (type == LDS_CAMSTART)
   {
-#ifdef PSX
-//		intCDOK();
-		intAddMissionResult(TRUE, TRUE);	// Assume you've succeded if you get here.
-		loopMissionState = LMS_SAVECONTINUE;
-#else
     //this cannot be called here since we need to be able to save the game at the end of cam1 and cam2
     /*CDrequired = getCDForCampaign( getCampaignNumber() );
     if ( cdspan_CheckCDPresent(CDrequired) )*/
@@ -3277,7 +3076,6 @@ BOOL setUpMission(UDWORD type)
       loopMissionState = LMS_SAVECONTINUE;
       //intCDOK(); - do this later - in missionContineButtonPressed() to be exact
     }
-#endif
   }
   else if (type == LDS_MKEEP
 #ifndef COVERMOUNT
@@ -3285,15 +3083,6 @@ BOOL setUpMission(UDWORD type)
 #endif
   )
   {
-#ifdef PSX
-    // Clear the screen.
-#ifdef LOADINGBACKDROPS
-	AddLoadingBackdrop(TRUE);
-#else
-	initLoadingScreen(FALSE,FALSE);
-#endif
-    //		ClearDisplayBuffers();
-#endif
     launchMission();
   }
   else
@@ -3348,10 +3137,8 @@ void adjustMissionPower(void)
 game needs to be paused*/
 void setMissionPauseState(void)
 {
-#ifdef _WIN32
   if (!bMultiPlayer)
   {
-#endif
 
     gameTimeStop();
     setGameUpdatePause(TRUE);
@@ -3359,18 +3146,14 @@ void setMissionPauseState(void)
     setScriptPause(TRUE);
     setConsolePause(TRUE);
 
-#ifdef _WIN32
   }
-#endif
 }
 
 /*resets the pause states */
 void resetMissionPauseState(void)
 {
-#ifdef _WIN32
   if (!bMultiPlayer)
   {
-#endif
 
     setGameUpdatePause(FALSE);
     setAudioPause(FALSE);
@@ -3378,9 +3161,7 @@ void resetMissionPauseState(void)
     setConsolePause(FALSE);
     gameTimeStart();
 
-#ifdef _WIN32
   }
-#endif
 }
 
 //gets the coords for a no go area
@@ -3424,12 +3205,8 @@ void setLandingZone(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2)
     sLandingZone[0].y2 = y2;
   }
 
-#ifdef _WIN32
   if (pie_Hardware())
     addLandingLights(getLandingX(0) + 64, getLandingY(0) + 64);
-#else
-		addLandingLights(getLandingX(0)+64,getLandingY(0)+64);
-#endif
 }
 
 //sets the coords for a no go area
@@ -3457,14 +3234,8 @@ void setNoGoArea(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, uint8_t area)
     sLandingZone[area].y2 = y2;
   }
 
-#ifdef _WIN32
   if (area == 0 AND pie_Hardware())
     addLandingLights(getLandingX(area) + 64, getLandingY(area) + 64);
-#else
-		if(area == 0) {
-			addLandingLights(getLandingX(area)+64,getLandingY(area)+64);
-		}
-#endif
 }
 
 void addLandingLights(UDWORD x, UDWORD y)
@@ -3749,11 +3520,9 @@ void processPreviousCampDroids(void)
 void setDroidsToSafetyFlag(BOOL set) { bDroidsToSafety = set; }
 BOOL getDroidsToSafetyFlag(void) { return bDroidsToSafety; }
 
-#ifdef _WIN32
 //access functions for bPlayCountDown flag - TRUE = play coded mission count down
 void setPlayCountDown(uint8_t set) { bPlayCountDown = set; }
 BOOL getPlayCountDown(void) { return bPlayCountDown; }
-#endif
 
 //checks to see if the player has any droids (except Transporters left)
 BOOL missionDroidsRemaining(UDWORD player)
@@ -3802,10 +3571,8 @@ void clearMissionWidgets(void)
   //remove any widgets that are up due to the missions
   if (mission.time > 0)
     intRemoveMissionTimer();
-#ifdef _WIN32
   if (missionCanReEnforce())
     intRemoveTransporterTimer();
-#endif
   intRemoveTransporterLaunch();
 }
 
@@ -3820,7 +3587,6 @@ void resetMissionWidgets(void)
     //make sure its not flashing when added
     stopMissionButtonFlash(IDTIMER_FORM);
   }
-#ifdef _WIN32
   if (missionCanReEnforce())
     addTransporterTimerInterface();
     //if not a reinforceable mission and a transporter exists, then add the launch button
@@ -3844,7 +3610,6 @@ void resetMissionWidgets(void)
           break;
         }
   }
-#endif
 }
 
 void setCampaignNumber(UDWORD number)

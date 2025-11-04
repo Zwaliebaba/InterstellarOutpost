@@ -177,9 +177,6 @@ static BOOL _addLoadSave(BOOL bLoad, const CHAR* sSearchPath, const CHAR* sExten
   sFormInit.pUserData = (void*)bLoad;
   widgAddForm(psRequestScreen, &sFormInit);
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FARFORE);
-#endif
   // Add Banner Label
   memset(&sLabInit, 0, sizeof(W_LABINIT));
   sLabInit.formID = LOADSAVE_BANNER;
@@ -302,18 +299,6 @@ void loadSaveCDCancel(void)
 
 BOOL runLoadSave(BOOL bResetMissionWidgets)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static BOOL ret;
-
-		SetSpAlt();
-		ret = _runLoadSave(bResetMissionWidgets);
-		SetSpAltNormal();
-
-		return ret;
-	}
-#endif
   return _runLoadSave(bResetMissionWidgets);
 }
 
@@ -520,13 +505,8 @@ static void displayLoadBanner(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
   else
     col = COL_RED;
 
-#ifdef _WIN32
   iV_BoxFill(x, y, x + psWidget->width, y + psWidget->height, col);
   iV_BoxFill(x + 2, y + 2, x + psWidget->width - 2, y + psWidget->height - 2,COL_BLUE);
-#else
-	iV_BoxFill(x+2,y+2,x+psWidget->width-2,y+psWidget->height-2,COL_BLUE);
-	iV_BoxFill(x,y,x+psWidget->width,y+psWidget->height,col);
-#endif
 }
 
 static void displayLoadSlot(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
@@ -538,16 +518,7 @@ static void displayLoadSlot(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
   char butString[64];
 
   UNUSEDPARAMETER(pColours);
-#ifdef PSX
-	if(((W_BUTTON*)psWidget)->state & WBUTS_HILITE)	{
-		iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
-		displayHilightPulseBox(x-4,y-4,x+psWidget->width+4,y+psWidget->height+4);
-		iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()+1);
-	}
-#endif
-#ifdef _WIN32
   drawBlueBox(x, y, psWidget->width, psWidget->height);	//draw box
-#endif
   if (((W_BUTTON*)psWidget)->pTip)
   {
     strcpy(butString, ((W_BUTTON*)psWidget)->pTip);
@@ -572,13 +543,8 @@ static void displayLoadSaveEdit(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset
   UDWORD h = psWidget->height;
   UNUSEDPARAMETER(pColours);
 
-#ifdef _WIN32
   iV_BoxFill(x, y, x + w, y + h,COL_RED);
   iV_BoxFill(x + 1, y + 1, x + w - 1, y + h - 1,COL_BLUE);
-#else
-	iV_BoxFill(x+1,y+1,x+w-1,y+h-1,COL_BLUE);
-	iV_BoxFill(x,y,x+w,y+h,COL_RED);
-#endif
 }
 
 void drawBlueBox(UDWORD x, UDWORD y, UDWORD w, UDWORD h)

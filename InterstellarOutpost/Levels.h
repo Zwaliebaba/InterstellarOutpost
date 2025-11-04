@@ -8,11 +8,7 @@
 #define _levels_h
 
 // maximum number of WRF/WDG files
-#ifdef _WIN32
 #define LEVEL_MAXFILES	9
-#else
-#define LEVEL_MAXFILES	8
-#endif
 
 // types of level datasets
 
@@ -43,7 +39,6 @@ using LEVEL_TYPE = UDWORD;
 // the WRF/WDG files needed for a particular level
 // the WRF/WDG files needed for a particular level
 
-#ifdef _WIN32
 using LEVEL_DATASET = struct _level_dataset
 {
   SWORD type;							// type of map
@@ -58,25 +53,6 @@ using LEVEL_DATASET = struct _level_dataset
   struct _level_dataset* psNext;
 };
 
-#else
-
-// Values for LEVEL_DATASET->Flags.
-#define LDF_CAMEND	1		// Offworld mission is last map in campaign and can overwrite the main campaign map.
-
-typedef struct _level_dataset
-{
-	int8_t	type;							// type of map
-	uint8_t	MissionNum;						// Mission number within the campaign
-	uint8_t	Flags;							// control flags.
-	int8_t	BaseData;						// Which entry in levelinfo[] must be loaded for the level to load	(-1 for none)
-	char	*pName;							// title for the level
-	char	*DataFile; 					// the WRF/WDG files for the level - ONLY 1 allowed on PSX
-	char  *GameDataFile;					// used for loaded the game - or NULL for none
-
-
-} LEVEL_DATASET;
-
-#endif
 
 // the current level descriptions
 extern LEVEL_DATASET* psLevels;

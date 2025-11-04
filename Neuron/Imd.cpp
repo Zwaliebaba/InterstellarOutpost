@@ -31,9 +31,7 @@
 //*************************************************************************
 
 //*************************************************************************
-#ifdef _WIN32
 
-#endif
 
 // Output BSP Tree to a file
 
@@ -409,7 +407,6 @@ iBool iV_IMDSave(char *filename, iIMDShape *s, BOOL PieIMD)
 
 void iV_IMDDebug(iIMDShape* s)
 {
-#ifdef _WIN32
   iIMDShape* sp;
   iIMDPoly* poly;
   int nlevel, i, j, d;
@@ -462,7 +459,6 @@ void iV_IMDDebug(iIMDShape* s)
       iV_DEBUG0("\n");
     }
   }
-#endif
 }
 
 //*************************************************************************

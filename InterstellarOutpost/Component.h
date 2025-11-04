@@ -47,12 +47,7 @@ extern void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector*
 extern void displayResearchButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
 extern void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
 extern void displayComponentButtonObject(DROID* psDroid, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-#ifdef _WIN32
 extern void displayComponentObject(BASE_OBJECT* psObj);
-#else
-// Returns false if nothing rendered.
-extern BOOL	displayComponentObject(BASE_OBJECT *psObj);
-#endif
 
 extern void compPersonToBits(DROID* psDroid);
 

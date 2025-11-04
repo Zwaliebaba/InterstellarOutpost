@@ -21,9 +21,7 @@ PALETTEENTRY* psWinPal = nullptr;
 uint8 palShades[PALETTE_SIZE * PALETTE_SHADE_LEVEL];
 int bPaletteInitialized = FALSE;
 uint8 colours[16];
-#ifdef _WIN32
 uint8 transLookup[PALETTE_SIZE][PALETTE_SIZE];
-#endif
 UWORD palette16Bit[PALETTE_SIZE];	//16 bit version of the present palette
 
 BOOL pal_Make16BitPalette(void)
@@ -304,8 +302,6 @@ uint8 pal_GetNearestColour(uint8 r, uint8 g, uint8 b)
   return static_cast<uint8>(best_colour);
 }
 
-#ifdef _WIN32
-#endif
 
 void pal_BuildAdjustedShadeTable(void)
 {

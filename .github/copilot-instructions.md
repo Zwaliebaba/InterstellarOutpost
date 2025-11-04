@@ -1,81 +1,39 @@
-# InterstellarOutpost.dx12 – AI agent working notes
+# InterstellarOutpost Copilot Brief
 
-These instructions make AI coding agents productive in this Windows/MSVC C++23 game project. They distill the repo’s architecture, workflows, and conventions; stick to these patterns and file locations.
+## Architecture & Flow
+- Solution splits into `InterstellarOutpost/` (gameplay, UI, AI) and `Neuron/` (engine: rendering, audio, input, networking).
+- Startup path: `WinMain.cpp` → `systemInitialize()` / `frontendInitialize()` → staged init in `Init.cpp` → per-frame loop in `Loop.cpp`.
+- Game mode FSM (`GS_*` in `WinMain.h`) drives transitions between frontend menus, missions, and save/load screens.
+- Shared object model via `BASE_OBJECT` (`Droid.h`, `Structure.h`, `Feature.h`); type logic depends on `objType` plus per-player lists.
 
-## Context
-Project Type: Game
-Project Name: Interstellar Outpost 
-Language: C++
-Framework / Libraries: STL / CMake / CTest
-Architecture: Modular / RAII / OOP
+## Graphics Modernization (Main Focus)
+- Legacy renderer is DirectX 7: surface management in `Neuron/Screen.cpp`, draw calls in `Neuron/D3drender.cpp`, display entry in `Display3D.cpp`.
+- Render state orchestration is in `Neuron/pieState.cpp`; texture atlas paging in `Neuron/pieTexture.cpp`; PIE mesh schema in `Neuron/imd.h` and `pieTypes.h`.
+- Device/window management lives in `Neuron/Frame.cpp`; rework swap chain or device reset paths through `frameUpdate()` and `dispModeChange()`.
+- Maintain PIE asset compatibility and fog/lighting toggles (`pie_SetFogStatus`, `ENGINE_D3D`) while porting toward DX9/DX12.
 
-## General guidelines
-- Code Style: The project uses an .editorconfig file to enforce coding standards. Follow the rules defined in .editorconfig for indentation, line endings, and other formatting. Additional information can be found on the wiki at Implementation. The code requires C++23 features.
-- Error Handling: Use C++ exceptions for error handling and uses RAII smart pointers to ensure resources are properly managed. For some functions that return HRESULT error codes, they are marked noexcept, use std::nothrow for memory allocation, and should not throw exceptions.
+## Memory & Lifecycle Rules
+- Use custom heaps: `memSetBlockHeap(psGameHeap|psMissionHeap|psMapHeap)` before `MALLOC`; avoid mixing with `new/delete`.
+- Every init stage in `Init.cpp` has a matching shutdown; add cleanup alongside new allocations.
+- Resources load through the WRF system (`resLoad`, `DisplayBuffer`); new assets should register there to keep pack files coherent.
 
-## Patterns
+## Build & Runtime Workflow
+- Build command: `msbuild InterstellarOutpost.sln /p:Configuration=Debug /p:Platform=x86` (links against `Lib/QMixer.lib` and SDK libs under `DX9/`).
+- Executable sets its working directory in `WinMain.cpp` via `FileSys::SetHomeDirectory`; keep relative asset paths intact.
+- Logging and assertions rely on `DBPRINTF` and `ASSERT`; they integrate with the existing debug console.
+- Timing/frame pacing handled by `Neuron/GTime.*`; suspend/resume hooks come from `FRAME_*` states returned by `frameUpdate()`.
 
-### Patterns to Follow
-Use RAII for all resource ownership (memory, file handles, etc.).
-Many classes utilize the pImpl idiom to hide implementation details, and to enable optimized memory alignment in the implementation.
-Use std::unique_ptr for exclusive ownership and std::shared_ptr for shared ownership.
-Use winrt::com_ptr for COM object management.
-Make use of anonymous namespaces to limit scope of functions and variables.
-Make use of DEBUG_ASSERT for debugging checks, but be sure to validate input parameters in release builds.
-Make use of the DebugTrace helper to log diagnostic messages, particularly at the point of throwing an exception.
+## Gameplay & Systems Touchpoints
+- AI stack spans `AI.cpp`, `CmdDroid.cpp`, `Group.cpp`; alliances persist in the `alliances` matrix.
+- Mission and UI orchestration: campaign scripts (compiled via `LexYacc/`), mission flow in `Mission.cpp`, frontend screens in `Wrappers.cpp` and `FrontEnd.cpp`.
+- HUD/radar rendering lives in `Display.cpp`, `MapDisplay.cpp`, and widget framework under `Neuron/Widget*.{h,cpp}`.
 
-### Patterns to Avoid
+## Asset Pipeline Quick Notes
+- Textures authored as PCX and batch processed per `conv.cmd` (mirrors into both `Debug/Assets` and shipped assets).
+- 3D models use PIE files in `Assets/Components`; loading implemented in `Neuron/ImdLoad.cpp`.
+- Audio references resolved through `audio_id.h`; playback pipeline sits in `Neuron/Mixer.cpp` and requires QMixer runtime.
 
-- Don’t use raw pointers for ownership.
-- Avoid macros for constants—prefer `constexpr` or `inline` `const`.
-- Don’t put implementation logic in header files unless using templates.
-- Avoid using `using namespace` in header files to prevent polluting the global namespace.
-
-## No speculation
-
-When creating documentation:
-
-### Document Only What Exists
-
-- Only document features, patterns, and decisions that are explicitly present in the source code.
-- Only include configurations and requirements that are clearly specified.
-- Do not make assumptions about implementation details.
-
-### Handle Missing Information
-
-- Ask the user questions to gather missing information.
-- Document gaps in current implementation or specifications.
-- List open questions that need to be addressed.
-
-### Source Material
-
-- Always cite the specific source file and line numbers for documented features.
-- Link directly to relevant source code when possible.
-- Indicate when information comes from requirements vs. implementation.
-
-### Verification Process
-
-- Review each documented item against source code whenever related to the task.
-- Remove any speculative content.
-- Ensure all documentation is verifiable against the current state of the codebase.
-
-## Data and assets
-- `gamedata/` is auto‑mirrored to `bin/<Config>/gamedata` by a root custom target (`copy_gamedata`). If assets are “missing,” check that mirror path exists.
-
-## CMake patterns to follow
-- Link only via alias targets. Example from `src/CMakeLists.txt`:
-	- `target_link_libraries(InterstellarOutpost PRIVATE InterstellarOutpost::NeuronCore InterstellarOutpost::NeuronClient InterstellarOutpost::GameLogic)`
-- Tests are simple executables registered with CTest (no external framework required). Use the helper in `tests/CMakeLists.txt`:
-	- `add_project_test(test_name SOURCES test_xyz.cpp LIBRARIES InterstellarOutpost::GameLogic ... TIMEOUT 30)`
-	- Working dir is forced to the test’s target output folder so `gamedata` resolves.
-
-## Source layout highlights
-- App: `src/` (entry in `main.cpp`, app wiring, rendering, input, state). Key files: `GameApp.cpp/.h`, `Renderer.*`, `camera.*`, `user_input.*`, `taskmanager*`, `location*`, `global_world*`.
-- Engine libs: `libs/NeuronCore` (core utilities, JSON, PIX), `libs/NeuronClient` (client subsystems), `libs/GameLogic` (entities, world rules). Each has its own `CMakeLists.txt` and exposes a namespaced alias.
-
-### Pointers to read first
-- `README.md` (quickstart + architecture), `CMakePresets.json` (presets), root `CMakeLists.txt` (enforced policies and `copy_gamedata`).
-- `src/main.cpp` for the game loops and timing; `tests/CMakeLists.txt` for adding tests; `libs/*/CMakeLists.txt` for alias/visibility patterns.
+Be concise in changes, follow heap/teardown patterns, and document any rendering edits that affect the DX7→DX9/DX12 migration plan.
 
 ## Code Review Instructions
 

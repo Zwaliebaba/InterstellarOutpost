@@ -1,9 +1,7 @@
 #include "pch.h"
 #include "ivisdef.h"
 #include "pieState.h"
-#ifdef _WIN32
 #include "dx6TexMan.h"
-#endif
 #include "bug.h"
 #include "ivispatch.h"
 #include "pcx.h"
@@ -13,13 +11,8 @@
 #ifdef INC_GLIDE
 #include "3dfxText.h"
 #endif
-#ifdef _WIN32
 #include "d3drender.h"
-#endif
 
-#ifdef PSX
-void UploadPCXClut(uint8_t *Pal,UWORD VRAMx, UWORD VRAMy);
-#endif
 
 //*************************************************************************
 
@@ -100,7 +93,6 @@ int pie_AddBMPtoTexPages(iSprite* s, const char* filename, int type, iBool bColo
 {
   int i3d = 0;
   int i;
-#ifdef _WIN32
   /* Get next available texture page */
   i = _TEX_INDEX;
   /* Have we used up too many? */
@@ -148,9 +140,6 @@ int pie_AddBMPtoTexPages(iSprite* s, const char* filename, int type, iBool bColo
     return (i3d);
 #endif
   return (i);
-#else
-	ASSERT(2+2==5);
-#endif
 }
 
 int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bColourKeyed)
@@ -165,33 +154,14 @@ int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bCo
 	return pie_AddBMPtoTexPages(NULL, filename, type, bColourKeyed, TRUE);
 #endif
 
-#ifdef _WIN32
   /* If it's not a resource - use old way!  - PSX does not need this check because it MUST have been loaded allready by the resource loader */
   if (!resPresent("TEXPAGE", filename))
   {
     DBERROR(("Texture not in resources; %s.\n", filename));
     return (iV_TexLoad(path, filename, type, palkeep, bColourKeyed));
   }
-#endif
 
-#ifdef PSX
-	{
-		UDWORD TexNum;
-		BOOL TextureLoaded;
 
-		TexNum=GetTextureNumber(filename);		// which texture number does this page use
-		TextureLoaded=FindTextureNumber(TexNum,&i);
-		if(TextureLoaded==FALSE)
-		{
-			DBERROR(("iV_TexLoadNew : Texture was not in resources; %s.\n",	filename));
-			return (-1);
-		}
-//	DBPRINTF(("Matched [%s] (%d) @ %d\n",filename,TexNum,i));
-		return(i);
-	}
-#endif
-
-#ifdef _WIN32
   /* Ensure upper case for tex file names */
   ASSERT_TEXT(strlen(filename)<MAX_FILE_PATH,"Texture file path too long");
 
@@ -200,11 +170,7 @@ int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bCo
 
   for (i = 0; i < static_cast<int>(strlen(filename)); i++)
   {
-#ifdef PSX
-		fname[i] = tolower(filename[i]);	// PSX MUST convert to lower case to match .wrf entry names (all lower) to .pie names (some upper, some lower)
-#else
     fname[i] = filename[i];
-#endif
   }
 
   /* Terminate it */
@@ -216,11 +182,7 @@ int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bCo
   /* Have we already loaded this one then? */
   while (i < _TEX_INDEX)
   {
-#ifdef PSX
-		if (strcmp(fname,_TEX_PAGE[i].name) == 0)
-#else
     if (_stricmp(fname, _TEX_PAGE[i].name) == 0)
-#endif
     {
       /* Send back 3dfx texpage number if we're on 3dfx - they're NOT the same */
       if (rendSurface.usr == REND_GLIDE_3DFX)
@@ -245,12 +207,10 @@ int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bCo
 
 #endif
 
-#endif
 }
 
 int pie_ReloadTexPage(char* filename, uint8_t* pBuffer)
 {
-#ifndef PSX
   char fname[MAX_FILE_PATH];
   int i;
   iSprite s;
@@ -262,11 +222,7 @@ int pie_ReloadTexPage(char* filename, uint8_t* pBuffer)
   // if we convert it to upper case ... the resource loading will not work
   for (i = 0; i < static_cast<int>(strlen(filename)); i++)
   {
-#ifdef PSX
-		fname[i] = tolower(filename[i]);	// PSX MUST convert to lower case to match .wrf entry names (all lower) to .pie names (some upper, some lower)
-#else
     fname[i] = filename[i];
-#endif
   }
   /* Terminate it */
   fname[i] = '\0';
@@ -274,17 +230,6 @@ int pie_ReloadTexPage(char* filename, uint8_t* pBuffer)
   /* Back to beginning */
   i = 0;
   /* Have we already loaded this one then? */
-#ifdef PSX
-	while (strcmp(fname,_TEX_PAGE[i].name) != 0)
-	{
-		i++;
-		if (i>=_TEX_INDEX) 
-		{
-				DBPRINTF(("pie_TexReload [%s] was not found in texpage list\n",filename));
-				return -1;
-		}
-	}
-#else
   while (_stricmp(fname, _TEX_PAGE[i].name) != 0)
   {
     i++;
@@ -294,7 +239,6 @@ int pie_ReloadTexPage(char* filename, uint8_t* pBuffer)
       return -1;
     }
   }
-#endif
   //got the old texture page so load bmp straight in
   s.width = _TEX_PAGE[i].tex.width;
   s.height = _TEX_PAGE[i].tex.height;
@@ -302,19 +246,15 @@ int pie_ReloadTexPage(char* filename, uint8_t* pBuffer)
 
   pie_PCXLoadMemToBuffer((int8*)pBuffer, &s, nullptr);
 
-#ifndef PSX
   if (pie_GetRenderEngine() == ENGINE_D3D)
     dtm_LoadTexSurface(&_TEX_PAGE[i].tex, i);
 
-#endif
 
   return i;
-#endif
 }
 
 int iV_TexLoad(char* path, char* filename, int type, iBool palkeep, iBool bColourKeyed)
 {
-#ifndef PSX
   int i;
   char buffer[MAX_FILE_PATH], fname[MAX_FILE_PATH];
   iSprite s;
@@ -370,7 +310,6 @@ int iV_TexLoad(char* path, char* filename, int type, iBool palkeep, iBool bColou
     default: iV_DEBUG1("tex[TexLoad] = unrecognised texture page type %d\n", type);
       return -1;
   }
-#endif
   return -1;
 }
 
@@ -381,28 +320,6 @@ int iV_TexLoad(char* path, char* filename, int type, iBool palkeep, iBool bColou
 //  currently only for PSX but would make sense for the PC (?)
 //
 
-#ifdef PSX
-// Scan through the loaded tex pages to see if this one is loaded. Returns TRUE and TexPage points to the loaded entry
-BOOL FindTextureNumber(UDWORD TexNum,int* TexPage)
-{
-	int i;
-
-	i = 0;
-
-	while (i < _TEX_INDEX) 
-	{
-		if(_TEX_PAGE[i].tex.num==TexNum)
-		{
-			*TexPage=i;
-//			*TexPage=&_TEX_PAGE[i];
-			return TRUE;
-		}
-		i++;
-	}
-	return FALSE;	
-}
-
-#endif
 
 int8_t GetTextureNumber(char* Name)
 {
@@ -436,7 +353,6 @@ int8_t GetTextureNumber(char* Name)
 void pie_TexShutDown(void)
 
 {
-#ifdef _WIN32
   int i, j;
 
   i = 0;
@@ -456,12 +372,10 @@ void pie_TexShutDown(void)
   }
 
   DBPRINTF(("pie_TexShutDown successful - freed %d texture pages\n",j));
-#endif
 }
 
 void pie_TexInit(void)
 {
-#ifdef _WIN32
   int i;
 
   i = 0;
@@ -474,7 +388,6 @@ void pie_TexInit(void)
     _TEX_PAGE[i].tex.xshift = 0;
     i++;
   }
-#endif
 }
 
 // Check that a texture is  <= 256x256 and 2^n x 2^n in size.

@@ -27,7 +27,6 @@ KEY_MAPPING* keyGetMappingFromFunction(void* function)
 
 // ----------------------------------------------------------------------------------
 /* Some win32 specific stuff allowing the user to add key mappings themselves */
-#ifdef _WIN32
 #define	NUM_QWERTY_KEYS	26
 
 using KEYMAP_MARKER = struct _keymap_Marker
@@ -37,7 +36,6 @@ using KEYMAP_MARKER = struct _keymap_Marker
   SDWORD spin;
 };
 static KEYMAP_MARKER qwertyKeyMappings[NUM_QWERTY_KEYS];
-#endif
 
 static BOOL bDoingDebugMappings = FALSE; // PSX needs this too...
 // ----------------------------------------------------------------------------------
@@ -310,22 +308,10 @@ KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subCod
 
   /* Plus one for the terminator */
 
-#ifdef _WIN32
 
   newMapping->pName = static_cast<char*>(MALLOC(strlen(name) + 1));
   ASSERT_TEXT((int)newMapping->pName, "Couldn't allocate the memory for the string in a mapping");
 
-#else
-
-  if (strlen(name) == 0)
-  {
-    newMapping->pName = NULL;
-  } else
-  {
-    newMapping->pName = (char*)MALLOC(strlen(name) + 1);
-  }
-
-#endif
   memSetBlockHeap(psHeap);
 
   /* Copy over the name */
@@ -459,12 +445,10 @@ void keyProcessMappings(BOOL bExclude)
   if (!keyMappings OR !numActiveMappings OR !bKeyProcessing)
     return;
 
-#ifdef _WIN32
 
   /* Jump out if we've got a new mapping */
   (void)checkQwertyKeys();
 
-#endif
   /* Check for the meta keys */
   if (keyDown(KEY_LCTRL) OR keyDown(KEY_RCTRL) OR keyDown(KEY_LALT) OR keyDown(KEY_RALT) OR keyDown(KEY_LSHIFT) OR keyDown(KEY_RSHIFT))
     bMetaKeyDown = TRUE;
@@ -482,10 +466,8 @@ void keyProcessMappings(BOOL bExclude)
     /* Skip innappropriate ones when necessary */
     if (bExclude AND keyToProcess->status != KEYMAP_ALWAYS_PROCESS)
       break;
-#ifdef _WIN32
     if (keyToProcess->subKeyCode == KEY_MAXSCAN)
       continue;
-#endif
 
     if (keyToProcess->metaKeyCode == KEY_IGNORE AND !bMetaKeyDown AND !(keyToProcess->status == KEYMAP__DEBUG AND bDoingDebugMappings == FALSE))
       switch (keyToProcess->action)
@@ -555,7 +537,6 @@ void keyProcessMappings(BOOL bExclude)
 }
 
 // ----------------------------------------------------------------------------------
-#ifdef _WIN32
 /* Allows _new_ mappings to be made at runtime */
 BOOL checkQwertyKeys(void)
 {
@@ -589,9 +570,7 @@ BOOL checkQwertyKeys(void)
   }
   return (aquired);
 }
-#endif
 
-#ifdef _WIN32
 // ----------------------------------------------------------------------------------
 // this function isn't really module static - should be removed - debug only
 void keyShowMappings(void)
@@ -619,7 +598,6 @@ void keyShowMapping(KEY_MAPPING* psMapping)
   if (onlySub) { CONPRINTF(ConsoleString, (ConsoleString, "%s - %s", asciiSub, psMapping->pName)); }
   else { CONPRINTF(ConsoleString, (ConsoleString, "%s and %s - %s", asciiMeta, asciiSub, psMapping->pName)); }
 }
-#endif
 // ----------------------------------------------------------------------------------
 /* Returns the key code of the last sub key pressed - allows called functions to have a simple stack */
 KEY_CODE getLastSubKey(void) { return (lastSubKey); }
@@ -655,7 +633,6 @@ void keyAllMappingsActive(void)
 /* Allows us to make active/inactive specific mappings */
 void keySetMappingStatus(KEY_MAPPING* psMapping, BOOL state) { psMapping->active = state; }
 
-#ifdef _WIN32
 /* Returns the key code of the first ascii key that its finds has been PRESSED */
 KEY_CODE getQwertyKey(void)
 {
@@ -718,7 +695,6 @@ SDWORD getMarkerSpin(KEY_CODE code)
   return (qwertyKeyMappings[entry].spin);
 }
 
-#endif
 // ----------------------------------------------------------------------------------
 /* Defines whether we process debug key mapping stuff */
 void processDebugMappings(BOOL val) { bDoingDebugMappings = val; }

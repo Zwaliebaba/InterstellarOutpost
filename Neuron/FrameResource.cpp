@@ -104,7 +104,6 @@ BOOL resLoad(const char* pResFile, SDWORD blockID, uint8_t* pLoadBuffer, SDWORD 
   return TRUE;
 }
 
-#ifdef _WIN32
 
 /* Allocate a RES_TYPE structure */
 static BOOL resAlloc(const char* pType, RES_TYPE** ppsFunc)
@@ -136,9 +135,7 @@ static BOOL resAlloc(const char* pType, RES_TYPE** ppsFunc)
 
   return TRUE;
 }
-#endif
 
-#ifdef _WIN32
 
 /* Add a buffer load function for a file type */
 BOOL resAddBufferLoad(const char* pType, RES_BUFFERLOAD buffLoad, RES_FREE release)
@@ -176,7 +173,6 @@ BOOL resAddFileLoad(const char* pType, RES_FILELOAD fileLoad, RES_FREE release)
   return TRUE;
 }
 
-#endif
 
 // Make a string lower case
 void resToLower(char* pStr)
@@ -292,7 +288,6 @@ BOOL RetreiveResourceFile(char* ResourceName, RESOURCEFILE** NewResource)
   RESOURCEFILE* ResData = &LoadedResourceFiles[ResID];
   *NewResource = ResData;
 
-#ifdef _WIN32
 
   if (pFileBuffer && resLoadFromDisk(ResourceName, &pBuffer, &size))
   {
@@ -302,7 +297,6 @@ BOOL RetreiveResourceFile(char* ResourceName, RESOURCEFILE** NewResource)
     return (TRUE);
   }
 
-#endif
 
   blockSuspendUsage();
 
@@ -351,24 +345,14 @@ void ResetBinaryResourceTypeCount(void) { BinaryResourceTypeCount = 0; }
 
 void resDataInit(RES_DATA* psRes, const char* DebugName, UDWORD DataIDHash, void* pData, UDWORD BlockID)
 {
-#ifdef _WIN32
 
   psRes->pData = pData;
   psRes->blockID = resBlockID;
 
-#else
-	UDWORD PackedDataID=0;
-	PackedDataID=((UDWORD)pData)&0x00ffffff;		// Just get lower 24 bits
-	PackedDataID|=(BlockID<<24);					// Mask in the block ID
-	psRes->PackedDataID=PackedDataID;
-
-#endif
   psRes->HashedID = DataIDHash;
 
 #ifdef _DEBUG
-#ifdef _WIN32
   strcpy(psRes->aID, DebugName);
-#endif
   psRes->usage = 0;
 #endif
 }
@@ -649,9 +633,7 @@ void resReleaseAll(void)
       FREE(psRes);
     }
     psNT = resNextType(psT);
-#ifdef _WIN32
     FREE(psT);
-#endif
   }
 
   psResTypes = nullptr;

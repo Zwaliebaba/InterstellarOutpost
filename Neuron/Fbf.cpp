@@ -7,8 +7,6 @@
 #define BUFFERSIZE			1024
 #define CMASK					0377
 
-
-
 static struct
 {
   int open;
@@ -19,7 +17,6 @@ static struct
   FILE* fp;
   int buffersize;
 } fbf[MAXBUFFERS];
-
 
 //*** (internal)
 //* find free file descriptor block
@@ -40,11 +37,13 @@ static int _fbf_getslot(void)
   return (-1);
 }
 
-int iV_FileOpen(char* fname, int mode, int buffersize)
+int iV_FileOpen(const char* fname, int mode, int buffersize)
 
 {
   int s;
   FILE* fp;
+
+  auto fullName = FileSys::GetHomeDirectoryA() + fname;
 
   if ((s = _fbf_getslot()) == -1)
     return (iV_FBF_TOOMANYOPEN);
@@ -52,12 +51,12 @@ int iV_FileOpen(char* fname, int mode, int buffersize)
   switch (mode)
   {
     case iV_FBF_MODE_R:
-      if ((fp = fopen(fname, "rb")) == nullptr)
+      if ((fp = fopen(fullName.c_str(), "rb")) == nullptr)
         return (iV_FBF_OPENFAILED);
       break;
 
     case iV_FBF_MODE_W:
-      if ((fp = fopen(fname, "wb")) == nullptr)
+      if ((fp = fopen(fullName.c_str(), "wb")) == nullptr)
         return (iV_FBF_OPENFAILED);
       break;
 

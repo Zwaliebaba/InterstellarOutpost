@@ -242,7 +242,6 @@ static void gwCalcZoneCenter(SDWORD zone, SDWORD* px, SDWORD* py)
 }
 
 // check all the zones are of reasonable sizes
-#ifdef _WIN32
 void gwCheckZoneSizes(void)
 {
   SDWORD ysum, numtiles, inzone;
@@ -278,7 +277,6 @@ void gwCheckZoneSizes(void)
     }
   }
 }
-#endif
 
 // add the land/water link gateways
 BOOL gwGenerateLinkGates(void)

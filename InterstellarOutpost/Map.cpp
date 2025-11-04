@@ -26,13 +26,9 @@ using MAP_SAVEHEADER = struct _map_save_header
   UDWORD height;
 };
 
-#ifdef _WIN32
 #define SAVE_MAP_V2 \
 	UWORD		texture; \
 	uint8_t		height
-#else
-#define SAVE_MAP_V2		uint8_t textureByte[2];	uint8_t height
-#endif
 
 using MAP_SAVETILEV2 = struct _map_save_tilev2
 {
@@ -81,11 +77,7 @@ using ZONEMAP_SAVEHEADER = struct _zonemap_save_header
 //
 // - I couldn't bring myself to rewrite John's execellent fixed/floating point code
 //
-#ifdef _WIN32
 using AAFLOAT = float;
-#elif defined(PSX)
-typedef SDWORD AAFLOAT;
-#endif
 
 /* Sanity check definitions for the save struct file sizes */
 #define SAVE_HEADER_SIZE	16
@@ -94,7 +86,6 @@ typedef SDWORD AAFLOAT;
 #define SAVE_TILE_SIZEV2	3
 
 /* Floating point constants for aaLine */
-#ifdef _WIN32
 /* Windows fpu version */
 #define AA_ZERO				0.0F
 #define AA_ONE				1.0F
@@ -108,25 +99,6 @@ typedef SDWORD AAFLOAT;
 /* Access the root table */
 #define AARTFUNC(x) (aAARootTbl[ (UDWORD)((x) * ROOT_TABLE_SIZE) ])
 
-#elif defined (PSX)
-/* Playstation fixed point version */
-#define AA_FRACBITS			12		// Number of fractional bits in the fixed point number
-#define AA_DIVACCBITS 		8		// pre-multiply for fixed point divide
-
-#define AA_ZERO				(0)
-#define AA_ONE				(1<<AA_FRACBITS)
-#define AA_NINES			((999<<AA_FRACBITS)/1000)
-
-#define AA_HALF     		((5<<AA_FRACBITS)/10)
-#define AA_PMAX				(1<<AA_FRACBITS)	// Maximum perpendicular distance from line center
-
-#define AADIV(a,b)  		( ((a<<AA_DIVACCBITS)/b) << (AA_FRACBITS-AA_DIVACCBITS)  )	// fixed point divide
-#define AAMUL(a,b)  		( (a*b) >> AA_FRACBITS )	// multiply two fixed point numbers
-
-/* Access the root table */
-#define AARTFUNC(x)			(aAARootTbl[ (x) >> aaRootShift])
-
-#endif
 
 // Maximun expected return value from get height
 #define	MAX_HEIGHT			(256 * ELEVATION_SCALE)
@@ -156,9 +128,6 @@ static UDWORD maxLinePoints = 0;
 
 /* The sqrt(1/(1+x*x)) table for aaLine */
 AAFLOAT* aAARootTbl;
-#ifdef PSX
-UDWORD		aaRootShift;			// Shift on input values to the root table
-#endif
 
 /* pixel increment values for aaLine                        */
 /*   -- assume PIXINC(dx,dy) is a macro such that:          */
@@ -176,17 +145,9 @@ static int orth_pixinc[4];
 /* Look up table that returns the terrain type of a given tile texture */
 uint8_t terrainTypes[MAX_TILE_TEXTURES];
 
-#ifdef _WIN32
 #define GETTILE_TEXTURE(tile) (tile->texture)
-#else
-#define GETTILE_TEXTURE(tile) (GetDword(&tile->texture))
-#endif
 
-#ifdef _WIN32
 #define GETTILE_TEXTURE2(tile) (tile->texture)
-#else
-#define GETTILE_TEXTURE2(tile) (GetWord(&tile->texture))
-#endif
 
 /* pointer to a load map function - depends on version */
 BOOL (*pLoadMapFunc)(uint8_t* pFileData, UDWORD fileSize);
@@ -246,9 +207,6 @@ BOOL mapNew(UDWORD width, UDWORD height)
   }
   */
 
-#ifdef PSX
-	DBPRINTF(("mapNew: width=%d height=%d\n",width,height));
-#endif
   psMapTiles = static_cast<MAPTILE*>(MALLOC(sizeof(MAPTILE) * width*height));
   if (psMapTiles == nullptr)
   {
@@ -268,12 +226,7 @@ BOOL mapNew(UDWORD width, UDWORD height)
   /* Initialize the map terrain type */
   psTile = psMapTiles;
 
-#ifdef _WIN32
   environReset();
-#else
-	//initLighting();
-    initLighting(0, 0, mapWidth, mapHeight);
-#endif
   /*set up the scroll mins and maxs - set values to valid ones for a new map*/
   scrollMinX = scrollMinY = 0;
   scrollMaxX = mapWidth;
@@ -323,18 +276,7 @@ BOOL mapLoadV2(uint8_t* pFileData, UDWORD fileSize)
   MAP_SAVETILEV2* psTileData = (MAP_SAVETILEV2*)(pFileData + SAVE_HEADER_SIZE);
   for (UDWORD i = 0; i < mapWidth * mapHeight; i++)
   {
-#ifdef _WIN32
     psMapTiles[i].texture = GETTILE_TEXTURE2(psTileData);
-#else
-		{
-			UWORD Texture;
-
-			Texture= (((UWORD)(psTileData->textureByte[1]))<<8);
-			Texture|= ((UWORD)(psTileData->textureByte[0]));
-			psMapTiles[i].texture=Texture;
-		}
-
-#endif
 
     //		psMapTiles[i].type = psTileData->type;
     psMapTiles[i].height = psTileData->height;
@@ -370,18 +312,7 @@ BOOL mapLoadV3(uint8_t* pFileData, UDWORD fileSize)
   MAP_SAVETILEV2* psTileData = (MAP_SAVETILEV2*)(pFileData + SAVE_HEADER_SIZE);
   for (i = 0; i < mapWidth * mapHeight; i++)
   {
-#ifdef _WIN32
     psMapTiles[i].texture = GETTILE_TEXTURE2(psTileData);
-#else
-		{
-			UWORD Texture;
-
-			Texture= (((UWORD)(psTileData->textureByte[1]))<<8);
-			Texture|= ((UWORD)(psTileData->textureByte[0]));
-			psMapTiles[i].texture=Texture;
-		}
-
-#endif
 
     //		psMapTiles[i].type = psTileData->type;
     psMapTiles[i].height = psTileData->height;
@@ -593,31 +524,6 @@ BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize)
   /* Allocate the memory for the map */
   if (mapAlloc)
   {
-#ifdef PSX
-		DBPRINTF(("\nmapLoad: width=%d height=%d\n",width,height));
-		DBPRINTF(("psMapTiles == %p\n",psMapTiles));
-
-		// If it's an offworld mission and were not going back to the main campaign map
-		// ie SUB_1_D then don't allocate more memory for the mission map, just load it
-		// in over the existing one.
-		if(getLevelLoadFlags() & LDF_CAMEND) 
-		{
-			psMapTiles = mission.psMapTiles;
-			DBPRINTF(("Overwriting existing map @ %p\n",psMapTiles));
-			memset(psMapTiles, 0, sizeof(MAPTILE) * width*height);
-		} else {
-			DBPRINTF(("Allocating new map\n"));
-			psMapTiles = (MAPTILE *)MALLOC(sizeof(MAPTILE) * width*height);
-			if (psMapTiles == NULL)
-			{
-				DBERROR(("mapLoad: Out of memory"));
-				return FALSE;
-			}
-			memset(psMapTiles, 0, sizeof(MAPTILE) * width*height);
-		}
-
-		DBPRINTF(("psMapTiles == %p\n\n",psMapTiles));
-#else
 
     psMapTiles = static_cast<MAPTILE*>(MALLOC(sizeof(MAPTILE) * width*height));
     if (psMapTiles == nullptr)
@@ -626,7 +532,6 @@ BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize)
       return FALSE;
     }
     memset(psMapTiles, 0, sizeof(MAPTILE) * width * height);
-#endif
 
     mapWidth = width;
     mapHeight = height;
@@ -693,16 +598,8 @@ BOOL mapSave(uint8_t** ppFileData, UDWORD* pFileSize)
   MAPTILE* psTile = psMapTiles;
   for (i = 0; i < mapWidth * mapHeight; i++)
   {
-#ifdef _WIN32
     // don't save the noblock flag as it gets set again when the objects are loaded
     psTileData->texture = static_cast<UWORD>(psTile->texture & static_cast<UWORD>(~TILE_NOTBLOCKING));
-#else
-		{
-			UWORD Texture=psTile->texture;
-			psTileData->textureByte[0]=(uint8_t)(Texture&0xff);			
-			psTileData->textureByte[1]=(uint8_t)((Texture&0xff00)>>8);			
-		}
-#endif
     psTileData->height = psTile->height;
 
     psTileData = (MAP_SAVETILE*)((uint8_t*)psTileData + SAVE_TILE_SIZE);
@@ -826,7 +723,6 @@ extern SWORD map_Height(UDWORD x, UDWORD y)
   SDWORD ox = (x & (TILE_UNITS - 1));
   SDWORD oy = (y & (TILE_UNITS - 1));
 
-#ifdef _WIN32
   if (TERRAIN_TYPE(mapTile(tileX,tileY)) == TER_WATER)
   {
     bWaterTile = TRUE;
@@ -844,7 +740,6 @@ extern SWORD map_Height(UDWORD x, UDWORD y)
     return((SEA_LEVEL + (dy*ELEVATION_SCALE)));
     */
   }
-#endif
 
   tileYOffset = (tileY * mapWidth);
 
@@ -977,7 +872,6 @@ UDWORD GetWidthOfMap(void) { return mapWidth; }
 
 UDWORD GetHeightOfMap(void) { return mapHeight; }
 
-#ifdef _WIN32
 // -----------------------------------------------------------------------------------
 /* This will save out the visibility data */
 BOOL writeVisibilityData(char* pFileName)
@@ -1089,4 +983,3 @@ BOOL readVisibilityData(uint8_t* pFileData, UDWORD fileSize)
 }
 
 // -----------------------------------------------------------------------------------
-#endif

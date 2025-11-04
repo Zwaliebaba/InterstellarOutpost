@@ -346,7 +346,7 @@ void pie_RenderRadar(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y
 /*	Converts an 8 bit raw (palettised) source image to
 	a 16 bit argb destination image 
 */
-void bufferTo16Bit(uint8_t* origBuffer, UWORD* newBuffer, BOOL b3DFX)
+void bufferTo16Bit(const uint8_t* origBuffer, UWORD* newBuffer, BOOL b3DFX)
 {
   BYTE ap = 0, ac = 0, rp = 0, rc = 0, gp = 0, gc = 0, bp = 0, bc = 0;
 
@@ -439,7 +439,7 @@ void bufferTo16Bit(uint8_t* origBuffer, UWORD* newBuffer, BOOL b3DFX)
     640*480, 8 bit colour source image 
     640*480, 16 bit colour destination image
   */
-  UDWORD size = BACKDROP_WIDTH * BACKDROP_HEIGHT;//pie_GetVideoBufferWidth()*pie_GetVideoBufferHeight();
+  UDWORD size = BACKDROP_WIDTH * BACKDROP_HEIGHT;
   for (UDWORD i = 0; i < size; i++)
   {
     iColour* psPalette = pie_GetGamePal();
@@ -492,10 +492,7 @@ void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX)
 
   backDropSprite.width = BACKDROP_WIDTH;
   backDropSprite.height = BACKDROP_HEIGHT;
-  if (bitDepth == 8)
-    backDropSprite.bmp = (uint8_t*)backDropBmp;
-  else
-    backDropSprite.bmp = tempBmp;
+  backDropSprite.bmp = tempBmp;
 
   switch (screenType)
   {

@@ -53,11 +53,7 @@ UDWORD getTargetType(void);
 extern void displayWorld(void);
 
 // Illumination value for standard light level "as the artist drew it" ... not darker, not lighter
-#ifdef _WIN32
 #define ILLUMINATION_NONE (13)
-#else
-#define ILLUMINATION_NONE (128)
-#endif
 
 //#define MAX_SCROLL_SPEED	1600
 //#define SCROLL_SPEED_ACCEL	800

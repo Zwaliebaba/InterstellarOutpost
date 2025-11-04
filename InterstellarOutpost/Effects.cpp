@@ -20,9 +20,7 @@
 #include "Game.h"
 #include "ivispatch.h"
 
-#ifdef _WIN32
 #define DOLIGHTS
-#endif
 
 extern UWORD OffScreenEffects;
 
@@ -269,12 +267,6 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
   BOOL bSmoke;
 
   aeCalls++;
-#ifdef PSX
-#warning "EXPLOSION_TYPE_SHOCKWAVE NOT IMPLEMENTED YET"
-	if(type == EXPLOSION_TYPE_SHOCKWAVE) {
-		return;
-	}
-#endif
 
   if (gamePaused())
     return;
@@ -435,12 +427,6 @@ BOOL validatePie(EFFECT_GROUP group, EFFECT_TYPE type, iIMDShape* pie)
     if (group == EFFECT_DESTRUCTION OR group == EFFECT_FIRE OR group == EFFECT_SAT_LASER)
       /* Ok in these cases */
       return (TRUE);
-#ifdef PSX
-		if(type == EXPLOSION_TYPE_POWERMODULE OR type == EXPLOSION_TYPE_RESEARCHMODULE)
-		{
-			return(TRUE);
-		}
-#endif
     return (FALSE);
   }
   return (TRUE);
@@ -510,15 +496,6 @@ void drawEffects(void)
         bucketAddTypeToList(RENDER_EFFECT, &asEffectsList[i]);
 #endif
       }
-#ifdef PSX
-			else
-			{
-				if(!essentialEffect(asEffectsList[i].group,asEffectsList[i].type)) {
-					Reject1++;
-					KILL_EFFECT(&(asEffectsList[i]));
-				}
-			}
-#endif
     }
 }
 
@@ -593,7 +570,6 @@ void updateWaypoint(EFFECT* psEffect)
 
 void updateFirework(EFFECT* psEffect)
 {
-#ifdef _WIN32
   iVector dv;
   UDWORD drop;
 
@@ -702,7 +678,6 @@ void updateFirework(EFFECT* psEffect)
       }
   }
 
-#endif
 }
 
 void updateSatLaser(EFFECT* psEffect)
@@ -745,21 +720,11 @@ void updateSatLaser(EFFECT* psEffect)
     addEffect(&dv, EFFECT_EXPLOSION, EXPLOSION_TYPE_SHOCKWAVE,FALSE, nullptr, 0);
 
     /* Now, add the column of light */
-#ifdef _WIN32
     for (i = startHeight; i < endHeight; i += 56)
-#else
-		for(i=startHeight; i<endHeight; i+=56*4)
-#endif
     {
-#ifdef _WIN32
       radius = 80;
       /* Add 36 around in a circle..! */
       for (UDWORD val = 0; val <= 180; val += 30)
-#else
-			radius = 40;
-//			for(val = 0; val<=180; val+=180)
-			val = 0;
-#endif
       {
         xDif = radius * (SIN(DEG(val)));
         yDif = radius * (COS(DEG(val)));
@@ -1113,10 +1078,8 @@ void updateDestruction(EFFECT* psEffect)
   FRACT div;
   UDWORD height;
 
-#ifdef _WIN32
   if (pie_Hardware())//pc only on hardware, always on PSX
   {
-#endif
     percent = PERCENT(gameTime-psEffect->birthTime, psEffect->lifeSpan);
     if (percent > 100)
       percent = 100;
@@ -1138,9 +1101,7 @@ void updateDestruction(EFFECT* psEffect)
       light.colour = LIGHT_RED;
     processLight(&light);
 #endif
-#ifdef _WIN32
   }
-#endif
 
   if (gameTime > (psEffect->birthTime + psEffect->lifeSpan))
   {
@@ -1284,15 +1245,9 @@ void updateConstruction(EFFECT* psEffect)
   }
 
   /* Move it about in the world */
-#ifdef _WIN32
   psEffect->position.x += (psEffect->velocity.x * fraction);
   psEffect->position.y += (psEffect->velocity.y * fraction);
   psEffect->position.z += (psEffect->velocity.z * fraction);
-#else
-	psEffect->position.x += (MAKEINT(psEffect->velocity.x) * fraction);
-	psEffect->position.y += (MAKEINT(psEffect->velocity.y) * fraction);
-	psEffect->position.z += (MAKEINT(psEffect->velocity.z) * fraction);
-#endif
 
   /* If it doesn't get killed by frame number, then by height */
   if (TEST_CYCLIC(psEffect))
@@ -1316,10 +1271,8 @@ void updateFire(EFFECT* psEffect)
   LIGHT light;
   UDWORD percent;
 
-#ifdef _WIN32
   if (pie_Hardware())//pc only on hardware, always on PSX
   {
-#endif
     percent = PERCENT(gameTime-psEffect->birthTime, psEffect->lifeSpan);
     if (percent > 100)
       percent = 100;
@@ -1331,9 +1284,7 @@ void updateFire(EFFECT* psEffect)
     light.colour = LIGHT_RED;
     processLight(&light);
 #endif
-#ifdef _WIN32
   }
-#endif
 
   /* Time to update the frame number on the construction sprite */
   if (gameTime - psEffect->lastFrame > psEffect->frameDelay)
@@ -1491,7 +1442,6 @@ void renderFirework(EFFECT* psEffect)
 /* drawing func for blood. */
 void renderBloodEffect(EFFECT* psEffect)
 {
-#ifdef _WIN32
   iVector dv;
   UDWORD specular;
 
@@ -1515,18 +1465,10 @@ void renderBloodEffect(EFFECT* psEffect)
 
   pie_Draw3DShape(getImdFromIndex(MI_BLOOD), psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, EFFECT_BLOOD_TRANSPARENCY);
   iV_MatrixEnd();
-#else
-	PIE PieParams;
-
-	PieParams.Flags = PIE_TRANSPARENT;
-	PieParams.TransMode = TRANSMODE_TRANSLUCENT;
-	rendEffect(psEffect,psEffect->size,&PieParams);
-#endif
 }
 
 void renderDestructionEffect(EFFECT* psEffect)
 {
-#ifdef _WIN32
   iVector dv;
   SDWORD percent;
   //SDWORD	centreX,centreZ;
@@ -1567,9 +1509,6 @@ void renderDestructionEffect(EFFECT* psEffect)
   pie_Draw3DShape(psEffect->imd, 0, 0, brightness, 0,pie_RAISE, percent);
 
   iV_MatrixEnd();
-#else
-#warning destruction effect not implemented on PSX yet.
-#endif
 }
 
 BOOL rejectLandLight(LAND_LIGHT_SPEC type)
@@ -1831,7 +1770,6 @@ void renderSmokeEffect(EFFECT* psEffect)
 
 void effectSetUpFirework(EFFECT* psEffect)
 {
-#ifdef _WIN32
   if (psEffect->type == FIREWORK_TYPE_LAUNCHER)
   {
     psEffect->velocity.x = 200 - rand() % 400;
@@ -1874,7 +1812,6 @@ void effectSetUpFirework(EFFECT* psEffect)
   }
 
   psEffect->frameDelay = (EXPLOSION_FRAME_DELAY * 2);
-#endif
 }
 
 void effectSetupSmoke(EFFECT* psEffect)
@@ -2045,18 +1982,6 @@ void effectSetupExplosion(EFFECT* psEffect)
         psEffect->size = TESLA_SIZE;
         psEffect->velocity.y = MAKEFRACT(TESLA_SPEED);
         break;
-#ifdef PSX
-		case EXPLOSION_TYPE_POWERMODULE:
-			psEffect->imd = getImdFromIndex(MI_MODULE);
-			psEffect->size = TESLA_SIZE;
-			psEffect->velocity.y = MAKEFRACT(TESLA_SPEED);
-			break;
-		case EXPLOSION_TYPE_RESEARCHMODULE:
-			psEffect->imd = getImdFromIndex(MI_MODULE);
-			psEffect->size = TESLA_SIZE;
-			psEffect->velocity.y = MAKEFRACT(TESLA_SPEED);
-			break;
-#endif
       case EXPLOSION_TYPE_KICKUP:
         psEffect->imd = getImdFromIndex(MI_KICK);
         psEffect->size = 100;
@@ -2090,18 +2015,6 @@ void effectSetupExplosion(EFFECT* psEffect)
   else if (psEffect->type == EXPLOSION_TYPE_TESLA)
     psEffect->frameDelay = EXPLOSION_TESLA_FRAME_DELAY;
   else
-#ifdef PSX
-	if(psEffect->type==EXPLOSION_TYPE_POWERMODULE)
-	{
-		psEffect->frameDelay = EXPLOSION_POWERMODULE_FRAME_DELAY;
-	}
-	else
-	if(psEffect->type==EXPLOSION_TYPE_RESEARCHMODULE)
-	{
-		psEffect->frameDelay = EXPLOSION_RESEARCHMODULE_FRAME_DELAY;
-	}
-	else
-#endif
     if (psEffect->type == EXPLOSION_TYPE_PLASMA)
       psEffect->frameDelay = EXPLOSION_PLASMA_FRAME_DELAY;
     else if (psEffect->type == EXPLOSION_TYPE_LAND_LIGHT)
@@ -2109,14 +2022,10 @@ void effectSetupExplosion(EFFECT* psEffect)
     else
       psEffect->frameDelay = static_cast<UWORD>(EXPLOSION_FRAME_DELAY);
 
-#ifdef _WIN32
   if (psEffect->type == EXPLOSION_TYPE_SHOCKWAVE)
     psEffect->lifeSpan = GAME_TICKS_PER_SEC;
   else
     psEffect->lifeSpan = (psEffect->frameDelay * psEffect->imd->numFrames);
-#else
-	psEffect->lifeSpan = (psEffect->frameDelay *  EffectGetNumFrames(psEffect));
-#endif
 
   if ((psEffect->type != EXPLOSION_TYPE_NOT_FACING) AND (psEffect->type != EXPLOSION_TYPE_SHOCKWAVE))
     SET_FACING(psEffect);
@@ -2249,21 +2158,12 @@ void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z)
   base.y = y;
   base.z = z;
 
-#ifdef _WIN32
   varStart = pImd->xmin - 16;
   varEnd = pImd->xmax + 16;
   varStride = 24;//(varEnd-varStart)/FX_PER_EDGE;
 
   inStart = pImd->zmin - 16;
   inEnd = pImd->zmax + 16;
-#else
-	varStart = -((SWORD)pImd->xmax) -16;
-	varEnd = pImd->xmax + 16;
-	varStride = 24;//(varEnd-varStart)/FX_PER_EDGE;
-
-	inStart = -((SWORD)pImd->zmax) - 16;
-	inEnd = pImd->zmax + 16;
-#endif
 
   for (i = varStart; i < varEnd; i += varStride)
   {
@@ -2285,21 +2185,12 @@ void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z)
       addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_BILLOW,FALSE, nullptr, 0);
   }
 
-#ifdef _WIN32
   varStart = pImd->zmin - 16;
   varEnd = pImd->zmax + 16;
   varStride = 24;//(varEnd-varStart)/FX_PER_EDGE;
 
   inStart = pImd->xmin - 16;
   inEnd = pImd->xmax + 16;
-#else
-	varStart = -((SWORD)pImd->zmax) -16;
-	varEnd = pImd->zmax + 16;
-	varStride = 24;//(varEnd-varStart)/FX_PER_EDGE;
-
-	inStart = -((SWORD)pImd->xmax) - 16;
-	inEnd = pImd->xmax + 16;
-#endif
 
   for (i = varStart; i < varEnd; i += varStride)
   {
@@ -2386,11 +2277,6 @@ void effectStructureUpdates(void)
   iVector eventPos;
   UDWORD capacity;
   POWER_GEN* psPowerGen;
-#ifdef PSX
-RESEARCH_FACILITY *psResearch;
-int j;
-iVector	secPos;
-#endif
   BOOL active;
 
   /* Go thru' all players */
@@ -2408,15 +2294,8 @@ iVector	secPos;
           lastUpdateStructures[partition] = gameTime;
           // -------------------------------------------------------------------------------
           /* Factories puff out smoke, power stations puff out tesla stuff */
-#ifdef _WIN32
           if ((psStructure->pStructureType->type == REF_FACTORY) OR (psStructure->pStructureType->type == REF_POWER_GEN))
             if ((bMultiPlayer && isHumanPlayer(psStructure->player)) || (psStructure->player == 0))
-#else
-				 	if( (psStructure->pStructureType->type == REF_FACTORY) OR
-						(psStructure->pStructureType->type == REF_POWER_GEN) OR
-						(psStructure->pStructureType->type == REF_RESEARCH) )
-					if(psStructure->player == 0)
-#endif
               if (psStructure->status == SS_BUILT)
                 if (psStructure->visible[selectedPlayer])
                 {
@@ -2431,11 +2310,9 @@ iVector	secPos;
                       eventPos.z = psStructure->y - psStructure->sDisplay.imd->connectors->y;
                       eventPos.y = psStructure->z + psStructure->sDisplay.imd->connectors->z;
                       addEffect(&eventPos, EFFECT_SMOKE, SMOKE_TYPE_STEAM,FALSE, nullptr, 0);
-#ifdef _WIN32
 
                       if (selectedPlayer == psStructure->player)
                         audio_PlayObjStaticTrack(psStructure, ID_SOUND_STEAM);
-#endif
                     }
                   }
                   else if (psStructure->pStructureType->type == REF_POWER_GEN)
@@ -2472,57 +2349,14 @@ iVector	secPos;
                     {
                       eventPos.y = psStructure->z + 48;
                       addEffect(&eventPos, EFFECT_EXPLOSION, EXPLOSION_TYPE_TESLA,FALSE, nullptr, 0);
-#ifdef _WIN32
                       if (selectedPlayer == psStructure->player)
                         audio_PlayObjStaticTrack(psStructure, ID_SOUND_POWER_SPARK);
-#endif
                     }
                     /*	Work out how many spires it has. This is a particularly unpleasant
 								hack and I'm not proud of it, but it needs to done. Honest. AM
 							*/
                     //if(capacity)
-#ifdef _WIN32
                   }
-#endif
-#ifdef PSX
-							if (capacity)
-							{
-								eventPos.y = psStructure->z;
-
-								/* Now add effects over the other spires - for connected (and 
-									active) ones - always add effect now 9/6/98 AB*/
-								for(j=0; j<capacity; j++)
-								{
-									secPos.x = eventPos.x + powerHack[j].x;
-									secPos.z = eventPos.z + powerHack[j].y;
-									secPos.y = eventPos.y;
-										addEffect(&secPos,EFFECT_EXPLOSION,
-													EXPLOSION_TYPE_POWERMODULE,FALSE,NULL,0);
-								}
-							}
-						}
-						else if(psStructure->pStructureType->type == REF_RESEARCH)
-						{
-							psResearch = (RESEARCH_FACILITY*)psStructure->pFunctionality; 
-							eventPos.x = psStructure->x;
-							eventPos.z = psStructure->y;
-							eventPos.y = psStructure->z;	//+psStructure->sDisplay.imd->connectors->z;
-							capacity = psResearch->capacity;
-							if (capacity)
-							{
-								/* Now add effects over the other spires - for connected (and 
-									active) ones - always add effect now 9/6/98 AB*/
-								for(j=0; j<capacity; j++)
-								{
-									secPos.x = eventPos.x + powerHack[j].x;
-									secPos.z = eventPos.z + powerHack[j].y;
-									secPos.y = eventPos.y;
-									addEffect(&secPos,EFFECT_EXPLOSION,
-												EXPLOSION_TYPE_RESEARCHMODULE,FALSE,NULL,0);
-								}
-							}
-						}
-#endif
                 }
         }
     }

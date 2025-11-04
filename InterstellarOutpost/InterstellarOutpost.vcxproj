@@ -5917,9 +5917,6 @@
     <Image Include="Assets\Images\Intfac4.dds">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </Image>
-    <Image Include="Assets\Texpages\Bdrops\WARZONE2120.BMP">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </Image>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="InterstellarOutpost.rc" />

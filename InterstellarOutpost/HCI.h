@@ -114,13 +114,8 @@
 #define OBJ_STATSTARTY	0
 
 //slider bar positions
-#ifdef PSX
-#define STAT_SLDX			4	// Slider x.
-#define STAT_SLDY			8	// Slider y.
-#else
 #define STAT_SLDX			8	// Slider x.
 #define STAT_SLDY			4	// Slider y.
-#endif
 #define STAT_SLDWIDTH		70	// Slider width.
 #define STAT_SLDHEIGHT		12	//4	// Slider height.
 
@@ -180,11 +175,7 @@
 
 #define OBJ_BUTWIDTH		60		// Button width.
 #define OBJ_BUTHEIGHT		46		// Button height.
-#ifdef _WIN32
 #define OBJ_TEXTX			2
-#else
-#define OBJ_TEXTX			4
-#endif
 #define OBJ_T1TEXTY			2
 #define OBJ_T2TEXTY			14
 #define OBJ_T3TEXTY			26
@@ -193,7 +184,6 @@
 #define STAT_SLD_OX	(0)			// Stat window slider offset.
 #define STAT_SLD_OY	(0)
 #define STAT_SLDSTOPS		10	// Slider number of stops.
-#ifdef _WIN32
 #define STAT_PROGBARX			3
 #define STAT_PROGBARY			36
 #define STAT_PROGBARWIDTH		(OBJ_BUTWIDTH-8)
@@ -202,16 +192,6 @@
 #define STAT_TIMEBARY			(OBJ_BUTHEIGHT-STAT_PROGBARHEIGHT-3)
 #define STAT_POWERBARX			3
 #define STAT_POWERBARY			(OBJ_BUTHEIGHT-STAT_PROGBARHEIGHT-6)
-#else
-#define STAT_PROGBARX			4
-#define STAT_PROGBARY			34
-#define STAT_PROGBARWIDTH		(OBJ_BUTWIDTH-12)
-#define STAT_PROGBARHEIGHT		4
-#define STAT_TIMEBARX			4
-#define STAT_TIMEBARY			(OBJ_BUTHEIGHT-STAT_PROGBARHEIGHT-8)
-#define STAT_POWERBARX			4
-#define STAT_POWERBARY			(OBJ_BUTHEIGHT-STAT_PROGBARHEIGHT-6)
-#endif
 #define STAT_PROGBARMAJORRED	255//0xcc
 #define STAT_PROGBARMAJORGREEN	235//0
 #define STAT_PROGBARMAJORBLUE	19//0
@@ -309,10 +289,8 @@ as big as Pie View in Research Msg now*/
 /* pointer to hold the imd to use for a new template in the design screen */
 extern iIMDShape* pNewDesignIMD;
 
-#ifdef _WIN32
 extern uint8_t* DisplayBuffer;
 extern SDWORD displayBufferSize;
-#endif
 
 extern BOOL ClosingMessageView;
 extern BOOL ClosingIntelMap;

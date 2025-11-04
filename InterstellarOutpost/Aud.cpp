@@ -48,10 +48,8 @@ void audio_Get3DPlayerPos(SDWORD* piX, SDWORD* piY, SDWORD* piZ)
   *piY = g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT);
   *piZ = g_player.p.y;
 
-#ifdef _WIN32		// What a drag !
   /* invert y to match QSOUND axes */
   *piY = (GetHeightOfMap() << TILE_SHIFT) - *piY;
-#endif
 }
 
 /*

@@ -49,7 +49,5 @@ BOOL saveInMissionRes(void);
 // return whether the save screen was displayed in the middle of a mission
 BOOL saveMidMission(void);
 
-#ifdef _WIN32
 extern void deleteSaveGame(char* saveGameName);
-#endif
 #endif/_loadsave_h

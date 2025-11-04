@@ -24,9 +24,6 @@ static WIDGET* psMouseOverWidget;
 
 static UDWORD pressed, released;
 
-#ifdef PSX
-static UWORD widgCurrentOTIndex = 1;
-#endif
 
 static WIDGET_AUDIOCALLBACK AudioCallback = nullptr;
 static SWORD HilightAudioID = -1;
@@ -1262,13 +1259,6 @@ static void _widgDisplayForm(W_FORM* psForm, UDWORD xOffset, UDWORD yOffset)
   WIDGET* psCurr;
   SDWORD xOrigin, yOrigin;
 
-#ifdef PSX
-	if(psForm->OTIndex >= OT2D_SIZE) {
-		DBPRINTF(("widgDisplayForm : OTIndex %d, MaxOTIndex %d\n",psForm->OTIndex,OT2D_SIZE));
-		DBPRINTF(("Type : %d\n", psForm->type));
-	}
-	iV_SetOTIndex_PSX(psForm->OTIndex);
-#endif
 
   /* Display the form */
   psForm->display((WIDGET*)psForm, xOffset, yOffset, (UDWORD*)psForm->aColours);
@@ -1299,12 +1289,6 @@ static void _widgDisplayForm(W_FORM* psForm, UDWORD xOffset, UDWORD yOffset)
       widgDisplayForm((W_FORM*)psCurr, xOffset, yOffset);
     else
     {
-#ifdef PSX
-			if(psCurr->OTIndex >= OT2D_SIZE) {
-				DBPRINTF(("widgDisplayForm 2 : OTIndex %d, MaxOTIndex %d\n",psCurr->OTIndex,OT2D_SIZE));
-			}
-			iV_SetOTIndex_PSX(psCurr->OTIndex);
-#endif
       psCurr->display(psCurr, xOffset, yOffset, (UDWORD*)psForm->aColours);
     }
   }
@@ -1312,16 +1296,6 @@ static void _widgDisplayForm(W_FORM* psForm, UDWORD xOffset, UDWORD yOffset)
 
 static void widgDisplayForm(W_FORM* psForm, UDWORD xOffset, UDWORD yOffset)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		_widgDisplayForm(psForm,xOffset,yOffset);
-		SetSpAltNormal();
-		return;
-	}
-#endif
   _widgDisplayForm(psForm, xOffset, yOffset);
 }
 

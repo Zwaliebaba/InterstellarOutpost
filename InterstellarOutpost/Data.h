@@ -15,7 +15,6 @@ extern void dataIMGPAGERelease(const void* pData);
 extern void dataSetSaveFlag(void);
 extern void dataClearSaveFlag(void);
 
-#ifdef _WIN32
 // multiplayer cheat code.
 #define CHEAT_SWEAPON	0
 #define CHEAT_SBODY		1
@@ -52,6 +51,5 @@ extern void dataClearSaveFlag(void);
 extern void resetCheatHash();
 
 extern UDWORD cheatHash[CHEAT_MAXCHEAT];
-#endif
 
 #endif

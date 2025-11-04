@@ -68,9 +68,7 @@ static int allowNewMessages;
 /* What's the default justification */
 static CONSOLE_TEXT_JUSTIFICATION defJustification;
 
-#ifdef _WIN32
 static UDWORD messageId;	// unique ID
-#endif
 
 // Global string for new console messages.
 char ConsoleString[MAX_CONSOLE_TMP_STRING_LENGTH];
@@ -162,16 +160,8 @@ static BOOL _addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATI
   /* Is the string too long? */
   UDWORD textLength = strlen(messageText);
 
-#ifdef _WIN32
   ASSERT_TEXT(textLength<MAX_CONSOLE_STRING_LENGTH,
               "Attempt to add a message to the console that exceeds MAX_CONSOLE_STRING_LENGTH");
-#else
-  if (textLength >= MAX_CONSOLE_STRING_LENGTH)
-  {
-    addConsoleMessage("bad length", jusType);
-    return TRUE;
-  }
-#endif
 
   /* Are we using a defualt justification? */
   if (jusType == DEFAULT_JUSTIFY)
@@ -210,9 +200,7 @@ static BOOL _addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATI
   /* This is the present newest message */
   consoleStorage[messageIndex].psNext = nullptr;
 
-#ifdef _WIN32
   consoleStorage[messageIndex].id = 0;
-#endif
 
   /* Are there no messages? */
   if (consoleMessages == nullptr)
@@ -282,9 +270,7 @@ void updateConsoleMessages(void)
   /* Time to kill the top one ?*/
   if (gameTime2 - consoleMessages->timeAdded > messageDuration)
   {
-#ifdef _WIN32
     consoleMessages->id = messageId++;
-#endif
     /* Is this the only message? */
     if (consoleMessages->psNext == nullptr)
     {
@@ -338,9 +324,7 @@ void flushConsoleMessages(void)
 {
   consoleMessages = nullptr;
   numActiveMessages = 0;
-#ifdef _WIN32
   messageId = 0;
-#endif
 }
 
 /* Displays all the console messages */
@@ -409,7 +393,6 @@ void displayConsoleMessages(void)
   }
 }
 
-#ifdef _WIN32
 /* Do up to the last 8 messages.... Returns how many it did... */
 UDWORD displayOldMessages(void)
 {
@@ -487,7 +470,6 @@ UDWORD displayOldMessages(void)
     return ((count) * linePitch);
   return (0);
 }
-#endif
 
 /* Allows toggling of the box under the console text */
 void setConsoleBackdropStatus(BOOL state) { bTextBoxActive = state; }

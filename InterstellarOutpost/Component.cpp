@@ -41,12 +41,7 @@ void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, BOOL Ro
 UDWORD droidScale = 100;
 void displayComponentTemplate(DROID_TEMPLATE* psTemplate);
 //void displayComponentObject(BASE_OBJECT *psObj);
-#ifdef _WIN32
 static void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton);
-#else
-// Returns false if nothing rendered.
-static BOOL displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton);
-#endif
 static iIMDShape* getLeftPropulsionIMD(DROID* psDroid);
 static iIMDShape* getRightPropulsionIMD(DROID* psDroid);
 
@@ -837,14 +832,12 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
                 {
                   if (gameTime < (psDroid->asWeaps->lastFired + BASE_MUZZLE_FLASH_DURATION))
                     pie_Draw3DShape(psShape, 0, 0, brightness, 0, pieFlag | pie_ADDITIVE, EFFECT_MUZZLE_ADDITIVE);//muzzle flash
-                  //								pie_Draw3DShape(psShape, 0, 0, brightness, 0, pieFlag, 0);//muzzle flash
                 }
                 else
                 {
                   SDWORD frame = (gameTime - psDroid->asWeaps->lastFired) / psShape->animInterval;
                   if (frame < psShape->numFrames)
                     pie_Draw3DShape(psShape, frame, 0, brightness, 0, pieFlag | pie_ADDITIVE, EFFECT_MUZZLE_ADDITIVE);//muzzle flash
-                  //								pie_Draw3DShape(psShape, frame, 0, brightness, 0, pieFlag, 0);//muzzle flash
                 }
               }
             }
@@ -858,8 +851,6 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
           psShape = SENSOR_MOUNT_IMD(psDroid, psDroid->player);
           /* Draw it */
           if (psShape)
-            //					pie_MatRotY(DEG(getStaticTimeValueRange(7920,360)));
-            //					pie_MatRotY(DEG(psDroid->turretRotation));
             pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
 
           /* Get the sensor graphic, assuming it's there */

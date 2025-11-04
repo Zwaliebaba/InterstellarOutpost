@@ -243,14 +243,12 @@ BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weapo
   /* now check for scripted run-away based on health */
   orderHealthCheck(psDroid);
 
-#ifdef _WIN32
   //only overwrite if the last weapon to hit was not an EMP - need the time value for this
   if (psDroid->lastHitWeapon != WSC_EMP)
   {
     psDroid->timeLastHit = gameTime;
     psDroid->lastHitWeapon = weaponSubClass;
   }
-#endif
   return FALSE;
 }
 
@@ -350,12 +348,10 @@ void removeDroidBase(DROID* psDel)
     // droid has already been killed, quit
     return;
 
-#ifdef _WIN32
   //ajl, inform others of destruction.
   if (bMultiPlayer)
     if (!((psDel->player != selectedPlayer) && (psDel->order == DORDER_RECYCLE)))
       SendDestroyDroid(psDel);
-#endif
 
   /* remove animation if present */
   if (psDel->psCurAnim != nullptr)
@@ -504,23 +500,7 @@ void removeDroidFX(DROID* psDel)
       if (psDel->visible[selectedPlayer])
       {
         // The babarian has been run over ...
-#ifdef _WIN32
         audio_PlayStaticTrack(psDel->x, psDel->y, ID_SOUND_BARB_SQUISH);
-#else
-        // Play the squish 80%
-        if ((rand() & 0xf) < 12)
-        {
-          DBPRINTF(("baba squish\n"));
-          audio_PlayStaticTrack(psDel->x, psDel->y, ID_SOUND_BARB_SQUISH);
-        }
-#define SCREAMRANGE (511)
-        // Play the scream 50%
-        if ((rand() & 0xf) < 6)
-        {
-          SDWORD ScreamPitch = (rand() & SCREAMRANGE);
-          audio_PlayStaticTrackPitch(psDel->x, psDel->y, ID_SOUND_BARB_SCREAM, ScreamPitch - (SCREAMRANGE / 2));
-        }
-#endif
       }
   }
   else if (psDel->visible[selectedPlayer])
@@ -665,11 +645,7 @@ void droidBurn(DROID* psDroid)
 
   /* add scream */
   DBPRINTF(("baba burn\n"));
-#ifdef _WIN32
   audio_PlayObjDynamicTrack(psDroid, ID_SOUND_BARB_SCREAM + (rand() % 3), nullptr);
-#else
-  audio_PlayObjDynamicTrack(psDroid, ID_SOUND_BARB_SCREAM, NULL);
-#endif
 
   /* set droid running */
   orderDroid(psDroid, DORDER_RUNBURN);
@@ -852,7 +828,6 @@ void droidUpdate(DROID* psDroid)
           /* Highlight the structure in question */
           ((STRUCTURE*)psBeingTargetted)->targetted = 1;
       }
-#ifdef _WIN32	// ffs AM
       else if (psBeingTargetted->type == OBJ_DROID)
       {
         /* And it's your  your droid... */
@@ -862,7 +837,6 @@ void droidUpdate(DROID* psDroid)
       else if (psBeingTargetted->type == OBJ_FEATURE)
         if (psDroid->player == selectedPlayer)
           ((FEATURE*)psBeingTargetted)->bTargetted = TRUE;
-#endif
     }
   }
   // -----------------
@@ -893,11 +867,7 @@ void droidUpdate(DROID* psDroid)
         {
           psDroid->burnDamage += damageToDo;
           //psDroid->damage(psDroid, damageToDo, WC_HEAT);
-#ifdef _WIN32
           (void)droidDamage(psDroid, damageToDo, WC_HEAT, WSC_FLAME);
-#else
-          (void)droidDamage(psDroid, damageToDo, WC_HEAT);
-#endif
         }
       }
     }
@@ -912,9 +882,7 @@ void droidUpdate(DROID* psDroid)
 
   droidUpdateRecoil(psDroid);
 
-#ifdef _WIN32	// on the psx version, we do this in DisplayCompObj() in component.c
   calcDroidIllumination(psDroid);
-#endif
 
   //check the resistance level of the droid
   if (psDroid->id % 50 == frameGetFrameNumber() % 50)
@@ -968,7 +936,6 @@ BOOL droidStartFoundation(DROID* psDroid)
   return FALSE;
 }
 
-#ifdef _WIN32
 BOOL droidCheckBuildStillInProgress(AUDIO_SAMPLE* psSample)
 {
   if (psSample->psObj == nullptr)
@@ -993,7 +960,6 @@ static BOOL droidBuildStartAudioCallback(AUDIO_SAMPLE* psSample)
 
   return TRUE;
 }
-#endif
 
 /* Set up a droid to build a structure - returns true if successful */
 BOOL droidStartBuild(DROID* psDroid)
@@ -1055,13 +1021,11 @@ BOOL droidStartBuild(DROID* psDroid)
     //ASSERT_TEXT(droidNextToStruct(psDroid, (BASE_OBJECT *)psStruct),
     //	"droidStartBuild: did not build structure next to droid"));
 
-#ifdef _WIN32
     if (bMultiPlayer)
       //			psStruct->id = psDroid->buildingId;// Change the id to the constructor droids required id. 
 
       if (myResponsibility(psDroid->player))
         sendBuildStarted(psStruct, psDroid);
-#endif
   }
   else
   {
@@ -1081,10 +1045,8 @@ BOOL droidStartBuild(DROID* psDroid)
     psDroid->psActionTarget = (BASE_OBJECT*)psStruct;
   }
 
-#ifdef _WIN32
   if (psStruct->visible[selectedPlayer])
     audio_PlayObjStaticTrackCallback(psDroid, ID_SOUND_CONSTRUCTION_START, droidBuildStartAudioCallback);
-#endif
 
   return TRUE;
 }
@@ -1093,17 +1055,7 @@ static void droidAddWeldSound(iVector iVecEffect)
 {
   SDWORD iAudioID;
 
-#if _WIN32
   iAudioID = ID_SOUND_CONSTRUCTION_1 + (rand() % 4);
-#else
-  if (ONEINTWO)
-  {
-    iAudioID = ID_SOUND_WELD_1;
-  } else
-  {
-    iAudioID = ID_SOUND_WELD_2;
-  }
-#endif
 
   audio_PlayStaticTrack(iVecEffect.x, iVecEffect.z, iAudioID);
 }
@@ -2052,10 +2004,8 @@ BOOL loadDroidWeapons(const char* pWeaponData, UDWORD bufferSize)
 
     player = RemapPlayerNumber(player);	// for psx ...
 
-#ifdef _WIN32
     if (!getDroidResourceName(TemplateName))
       return FALSE;
-#endif
     if (!getResourceName(WeaponName))
       return FALSE;
 
@@ -2388,13 +2338,11 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
   psDroid->actionY = 0;
   psDroid->psActionTarget = nullptr;
 
-#ifdef _WIN32		// ffs je 
   psDroid->listSize = 0;
   memset(psDroid->asOrderList, 0, sizeof(ORDER_LIST) * ORDER_LIST_MAX);
 
   psDroid->iAudioID = NO_SOUND;
   psDroid->lastSync = 0;
-#endif
 
   psDroid->psCurAnim = nullptr;
   psDroid->group = UBYTE_MAX;
@@ -2435,11 +2383,9 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
   psDroid->turretPitch = 0;
   psDroid->selected = FALSE;
   psDroid->lastEmission = 0;
-#ifdef _WIN32		// ffs AM
   psDroid->bTargetted = FALSE;
   psDroid->timeLastHit = UDWORD_MAX;
   psDroid->lastHitWeapon = UDWORD_MAX;	// no such weapon
-#endif
   psDroid->sensorRange = sensorRange((asSensorStats + pTemplate->asParts[COMP_SENSOR]), static_cast<uint8_t>(player));
   psDroid->sensorPower = sensorPower((asSensorStats + pTemplate->asParts[COMP_SENSOR]), static_cast<uint8_t>(player));
 
@@ -2657,13 +2603,8 @@ UDWORD fillTemplateList(DROID_TEMPLATE** ppList, STRUCTURE* psFactory, UDWORD li
   return count;
 }
 
-#ifdef _WIN32
 #define DROIDPLAYER1 (6)
 #define DROIDPLAYER2 (7)
-#else
-#define DROIDPLAYER1 (3)
-#define DROIDPLAYER2 (4)	// not used on psx
-#endif
 
 // set the keyboard group for a droid
 
@@ -2787,35 +2728,29 @@ BOOL activateGroup(UDWORD playerNumber, UDWORD groupNumber)
 
 void groupConsoleInformOfSelection(UDWORD groupNumber)
 {
-#ifdef _WIN32		// ffs am
   char groupInfo[255];
   sprintf(groupInfo, strresGetString(psStringRes, STR_GP_SELECTED), groupNumber, selNumSelected(selectedPlayer));
   addConsoleMessage(groupInfo, RIGHT_JUSTIFY);
-#endif
 }
 
 void groupConsoleInformOfCreation(UDWORD groupNumber)
 {
-#ifdef _WIN32
   char groupInfo[255];
   if (!getWarCamStatus())
   {
     sprintf(groupInfo, strresGetString(psStringRes, STR_GP_ASSIGNED), selNumSelected(selectedPlayer), groupNumber);
     addConsoleMessage(groupInfo, RIGHT_JUSTIFY);
   }
-#endif
 }
 
 void groupConsoleInformOfCentering(UDWORD groupNumber)
 {
-#ifdef _WIN32
   char groupInfo[255];
   if (!getWarCamStatus())
     sprintf(groupInfo, strresGetString(psStringRes, STR_GP_CENTERED), groupNumber, selNumSelected(selectedPlayer));
   else
     sprintf(groupInfo, strresGetString(psStringRes, STR_GP_ALLIGN), groupNumber, selNumSelected(selectedPlayer));
   addConsoleMessage(groupInfo, RIGHT_JUSTIFY);
-#endif
 }
 
 UDWORD getSelectedGroup(void) { return (selectedGroup); }
@@ -2904,11 +2839,9 @@ DROID_TEMPLATE* getTemplateFromName(const char* pName)
   }
 
 #endif
-#ifdef _WIN32
   /*all droid and template names are now stored as the translated
   name regardless of RESOURCE_NAMES and STORE_RESOURCE_ID! - AB 26/06/98*/
   getDroidResourceName((char*)pName);
-#endif
 
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
     //OK so we want selectedPlayer's CYBORG templates since they cannot be edited
@@ -2927,9 +2860,7 @@ DROID_TEMPLATE* getTemplateFromName(const char* pName)
 #endif
       {
         //if template is selectedPlayers' it must be a CYBORG or we ignore it
-#ifdef _WIN32
         if (!bMultiPlayer)
-#endif
           //if (player == selectedPlayer AND psCurr->droidType != DROID_CYBORG)
           if (player == selectedPlayer AND !(psCurr->droidType == DROID_CYBORG OR psCurr->droidType == DROID_CYBORG_SUPER OR psCurr->droidType ==
             DROID_CYBORG_CONSTRUCT OR psCurr->droidType == DROID_CYBORG_REPAIR))
@@ -3006,7 +2937,6 @@ UDWORD getDroidLevel(DROID* psDroid)
 
 char* getDroidNameForRank(UDWORD rank)
 {
-#ifdef _WIN32
   switch (rank)
   {
     case 0:
@@ -3028,16 +2958,6 @@ char* getDroidNameForRank(UDWORD rank)
     case 8:
       return strresGetString(psStringRes, STR_DL_LEVEL_ACE);
   }
-#else
-  // Return rank string, assumes strings are in accending order of rank from rookie thro to ace.
-  if (rank <= 8)
-  {
-    return strresGetString(psStringRes, STR_DL_LEVEL_ROOKIE + rank);
-  } else
-  {
-    return strresGetString(psStringRes, STR_DL_LEVEL_ACE);
-  }
-#endif
   return nullptr;
 }
 
@@ -3197,7 +3117,6 @@ UDWORD calcDroidSystemPoints(DROID* psDroid)
   return system;
 }
 
-#ifdef _WIN32
 // Get the name of a droid from it's DROID structure.
 //
 char* droidGetName(DROID* psDroid)
@@ -3221,24 +3140,6 @@ char* droidGetName(DROID* psDroid)
 #endif
 }
 
-#else
-
-char* droidGetName(DROID* psDroid)
-{
-  char* ret;
-  DROID_TEMPLATE sTemplate;
-
-  templateSetParts(psDroid, &sTemplate);
-
-  // This line was put here to pick up the name for droid that have the name passed through (like cyborgs)
-  // 
-//	sTemplate.NameHash = psDroid->HashedDroidName;
-  ret = getTemplateName(&sTemplate);
-  //	DBPRINTF(("droidGetName : %s\n",ret));
-  return ret;
-}
-
-#endif
 
 //
 // Set the name of a droid in it's DROID structure.
@@ -4126,7 +4027,6 @@ DROID* giftSingleDroid(DROID* psD, UDWORD to)
   bMultiPlayer = TRUE;
 #endif
 
-#ifdef _WIN32
   if (bMultiPlayer)
   {
     //reset order
@@ -4192,15 +4092,12 @@ DROID* giftSingleDroid(DROID* psD, UDWORD to)
 #endif
     return nullptr;
   }
-#endif
   //got to destroy the droid and build another since there are too many complications re order/action!
 
   //create a template based on the droid
   templateSetParts(psD, &sTemplate);
-#ifdef _WIN32
   //copy the name across
   strcpy(sTemplate.aName, psD->aName);
-#endif
   x = psD->x;
   y = psD->y;
   body = psD->body;
@@ -4214,11 +4111,7 @@ DROID* giftSingleDroid(DROID* psD, UDWORD to)
   if ((psD->player == selectedPlayer) AND(to != selectedPlayer))
   {
     scoreUpdateVar(WD_UNITS_LOST);
-#ifdef _WIN32
     audio_QueueTrackPos(ID_SOUND_NEXUS_UNIT_ABSORBED, x, y, psD->z);
-#else
-      BeepMessage(STR_GAM_UNITABSORBED);
-#endif
   }
   //make the old droid vanish
   vanishDroid(psD);
@@ -4403,7 +4296,6 @@ UWORD repairPowerPoint(DROID* psDroid)
   return static_cast<UWORD>(((POWER_FACTOR * calcDroidPower(psDroid)) / psDroid->originalBody) * REPAIR_POWER_FACTOR);
 }
 
-#ifdef _WIN32
 BOOL droidAudioTrackStopped(AUDIO_SAMPLE* psSample)
 {
   if (psSample->psObj != nullptr)
@@ -4418,7 +4310,6 @@ BOOL droidAudioTrackStopped(AUDIO_SAMPLE* psSample)
 
   return TRUE;
 }
-#endif
 
 /*returns TRUE if droid type is one of the Cyborg types*/
 BOOL cyborgDroid(DROID* psDroid)

@@ -16,11 +16,7 @@
 #define NUM_OBJECTBUFFERS		(NUM_OBJECTSURFACES*4)
 #define NUM_STATBUFFERS			(NUM_STATSURFACES*4)
 #define NUM_TOPICBUFFERS		(NUM_TOPICSURFACES*4)
-#ifdef _WIN32
 #define NUM_SYSTEM0BUFFERS		(NUM_SYSTEM0SURFACES*8)
-#else
-#define NUM_SYSTEM0BUFFERS		(NUM_SYSTEM0SURFACES*4)
-#endif
 
 /* Power levels are divided by this for power bar display. The extra factor has 
 been included so that the levels appear the same for the power bar as for the
@@ -64,31 +60,6 @@ using BUTTON_SURFACE = struct
   struct iSurface* Surface;	// Ivis surface definition.
 };
 
-#ifdef PSX
-
-#define RENDERED_BUTTON_InUse (1)
-#define RENDERED_BUTTON_Initialized (2)
-
-#define RENDERBUTTON_INUSE(x)  ((x)->flags|=RENDERED_BUTTON_InUse)
-#define RENDERBUTTON_NOTINUSE(x)  ((x)->flags&=(~RENDERED_BUTTON_InUse))
-
-#define RENDERBUTTON_INITIALISED(x)  ((x)->flags|=RENDERED_BUTTON_Initialized)
-#define RENDERBUTTON_NOTINITIALISED(x)  ((x)->flags&=(~RENDERED_BUTTON_Initialized))
-
-#define IsBufferInitialized(x) ((x)->flags&RENDERED_BUTTON_Initialized==RENDERED_BUTTON_Initialized)
-#define IsBufferInUse(x) ((x)->flags&RENDERED_BUTTON_InUse==RENDERED_BUTTON_InUse)
-
-typedef struct {
-	uint8_t flags;		// see RENDERED_BUTTON flags above
-	UWORD ImdRotation;		
-	UDWORD State;		// Copy of widget's state so we know if state has changed.
-	void *Data;			// Any data we want to attach.
-	void *Data2;		// Any data we want to attach.
-} RENDERED_BUTTON;
-
-
-
-#else
 
 // I tried to get the PC code working with the above PSX structure but it was having none of it
 //  ... sorry about that ... TC
@@ -114,7 +85,6 @@ using RENDERED_BUTTON = struct
   //	iSurface *Surface;	// Ivis surface definition.
 };
 
-#endif
 
 extern RENDERED_BUTTON TopicBuffers[NUM_TOPICBUFFERS];
 extern RENDERED_BUTTON ObjectBuffers[NUM_OBJECTBUFFERS];

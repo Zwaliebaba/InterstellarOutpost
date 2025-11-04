@@ -98,7 +98,7 @@ static BOOL bFullInfo = FALSE;
 static BOOL bRadarTrackingRequested = FALSE;
 
 /* World coordinates for a radar track/jump */
-//static  SDWORD	 radarX,radarY;	
+	
 static FRACT radarX, radarY;
 
 /*	Where we were up to (pos and rot) last update - allows us to see whether
@@ -194,9 +194,7 @@ BOOL processWarCam(void)
         else
           trackingCamera.status = CAM_RESET;
       }
-#ifdef _WIN32
       processLeaderSelection();
-#endif
       break;
     case CAM_RESET:
       /* Reset camera to pre-droid tracking status */
@@ -377,7 +375,7 @@ void updateCameraAcceleration(uint8_t update)
       getTrackingConcerns(&xConcern, &yConcern, &zConcern);
     else
       getGroupTrackingConcerns(&xConcern, &yConcern, &zConcern, trackingCamera.target->group,TRUE);
-    //		getBestPitchToEdgeOfGrid(xConcern,zConcern,360-((getAverageTrackAngle(TRUE)+180)%360),&pitch);
+
     yConcern += angle * 5;
   }
   else
@@ -436,7 +434,7 @@ void updateCameraVelocity(uint8_t update)
     it may be an idea to calculate these higher up and store them in a static but 
     I've left them in for clarity for now */
 
-  //	frameTime = gameTime - trackingCamera.lastUpdate;
+
   FRACT fraction = (MAKEFRACT(frameTime2) / static_cast<FRACT>(GAME_TICKS_PER_SEC));
 
   if (update & X_UPDATE)
@@ -462,7 +460,7 @@ void updateCameraPosition(uint8_t update)
       bFlying = TRUE;
   }
   /* See above */
-  //	frameTime = gameTime - trackingCamera.lastUpdate;
+
   FRACT fraction = (MAKEFRACT(frameTime2) / static_cast<FRACT>(GAME_TICKS_PER_SEC));
 
   if (update & X_UPDATE)
@@ -617,9 +615,9 @@ void updateCameraRotationVelocity(uint8_t update)
 /* Move the camera around by adding the velocity */
 void updateCameraRotationPosition(uint8_t update)
 {
-  //UDWORD	frameTime;
 
-  //	frameTime = gameTime - trackingCamera.lastUpdate;
+
+
   FRACT fraction = (MAKEFRACT(frameTime2) / static_cast<FRACT>(GAME_TICKS_PER_SEC));
 
   if (update & Y_UPDATE)

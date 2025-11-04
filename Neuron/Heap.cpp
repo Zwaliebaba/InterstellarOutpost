@@ -46,9 +46,6 @@ static void heapCreateFreeList(OBJ_HEAP* psHeap)
   FREE_OBJECT* psCurr = nullptr;
   uint8_t* pBase;
 
-#ifdef PSX
-	ASSERT_TEXT(size&3) == 0);	// The size MUST be on a 4 byte boundry
-#endif
 
   // Set up the main memory block
 #if DEBUG_HEAP
@@ -199,9 +196,6 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
     psNew->pMemory = static_cast<uint8_t*>(MALLOC(psHeap->objSize * psHeap->extAlloc));
     if (psNew->pMemory == nullptr)
     {
-#ifdef PSX
-			prnt(1,"OOM (ha3)\n",0,0);
-#endif
       /* Out of memory */
       FREE(psNew);
       return FALSE;

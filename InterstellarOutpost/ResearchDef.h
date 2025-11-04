@@ -69,10 +69,8 @@ struct RESEARCH : BASE_STATS
 
 using PLAYER_RESEARCH = struct _player_research
 {
-#ifdef _WIN32
   UDWORD currentPoints;			// If the research has been suspended then this value contains the number of points generated at the suspension/cancel point
   // normally it is null  ... on the PSX if we cancel we lose all research so far... so it's not needed
-#endif
   uint8_t ResearchStatus;			// Bit flags   ...  see below
 
   //	uint8_t		possible;				/* Flag to specify whether the research is possible - so

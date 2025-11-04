@@ -802,9 +802,7 @@ void initStructLimits(void)
     {
       psStructLimits[i].limit = LOTS_OF;
       psStructLimits[i].currentQuantity = 0;
-#ifdef _WIN32
       psStructLimits[i].globalLimit = LOTS_OF;
-#endif
     }
   }
 }
@@ -1826,13 +1824,11 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
           productionOutput;
         //need to change which IMD is used for player 0
         //Need to do a check its not Barbarian really!
-#ifdef _WIN32
         if ((bMultiPlayer && isHumanPlayer(psBuilding->player)) OR (bMultiPlayer && game.type == SKIRMISH && psBuilding->player <
           game.maxPlayers) OR !bMultiPlayer)
         //|| (psBuilding->player ==0) )
         //#else
         //				if (psBuilding->player == 0)
-#endif
         {
           capacity = ((FACTORY*)psBuilding->pFunctionality)->capacity;
           if (capacity < NUM_FACTORY_MODULES)
@@ -1878,10 +1874,8 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
 
         //need to change which IMD is used for player 0
         //Need to do a check its not Barbarian really!
-#ifdef _WIN32
         if ((bMultiPlayer && isHumanPlayer(psBuilding->player)) OR (bMultiPlayer && game.type == SKIRMISH && psBuilding->player <
           game.maxPlayers) OR !bMultiPlayer)
-#endif
         {
           capacity = ((RESEARCH_FACILITY*)psBuilding->pFunctionality)->capacity;
           if (capacity < NUM_RESEARCH_MODULES)
@@ -1919,12 +1913,10 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
 
         //need to change which IMD is used for player 0
         //Need to do a check its not Barbarian really!
-#ifdef _WIN32
         if ((bMultiPlayer && isHumanPlayer(psBuilding->player)) OR (bMultiPlayer && game.type == SKIRMISH && psBuilding->player <
           game.maxPlayers) OR !bMultiPlayer)
         //#else
         //				if (psBuilding->player == 0)
-#endif
         {
           capacity = ((POWER_GEN*)psBuilding->pFunctionality)->capacity;
           if (capacity < NUM_POWER_MODULES)
@@ -2650,10 +2642,8 @@ static void structPlaceDroid(STRUCTURE* psStructure, DROID_TEMPLATE* psTempl, DR
 
     //set the droids order to that of the factory - AB 22/04/99
     psNewDroid->secondaryOrder = ((FACTORY*)psStructure->pFunctionality)->secondaryOrder;
-#ifdef _WIN32
     if (bMultiPlayer)
       sendDroidSecondaryAll(psNewDroid);
-#endif
     if (psStructure->visible[selectedPlayer])
     {
       /* add smoke effect to cover the droid's emergence from the factory */
@@ -2858,65 +2848,36 @@ static BOOL IsFactoryCommanderGroupFull(FACTORY* psFactory)
 // Disallow manufacture of units once these limits are reached,
 // dos'nt mean that these numbers can't be exceeded if units are
 // put down in the editor or by the scripts.
-#ifdef PSX
-static UWORD MaxDroidsAllowedPerPlayer[MAX_PLAYERS] = {40, 50, 50, 50};static UWORD MaxStructsAllowedPerPlayer[MAX_PLAYERS] = {
-  100,
-  150,
-  150,
-  150
-};
-#else
 static UWORD MaxDroidsAllowedPerPlayer[MAX_PLAYERS] = {100, 999, 999, 999, 999, 999, 999, 999};
 static UWORD MaxDroidsAllowedPerPlayerMultiPlayer[MAX_PLAYERS] = {100, 100, 100, 100, 100, 100, 100, 100};
 //static UWORD MaxDroidsAllowedPerPlayerMultiPlayer[MAX_PLAYERS]={10,10,10,10,10,10,10,10};
 
-#endif
 
 UDWORD getMaxStructures(UDWORD PlayerNumber)
 {
-#ifdef PSX
-  return MaxStructsAllowedPerPlayer[PlayerNumber];
-#else
   UNUSEDPARAMETER(PlayerNumber);
   // PC currently doesn't limit number of structures a player can build, so just
   // return an absurdly large number.
   return 99999;
-#endif
 }
 
 BOOL IsPlayerStructureLimitReached(UDWORD PlayerNumber)
 {
-#ifdef PSX
-  // For capping number of structures were only worried about the current strucure
-  // list since we wan't to be able to build structures off world, which will vanish
-  // as soon as weve done the offworld mission.
-  if (getNumStructures(PlayerNumber) >= MaxStructsAllowedPerPlayer[PlayerNumber]) { return TRUE; } return FALSE;
-#else
   UNUSEDPARAMETER(PlayerNumber);
   // PC currently doesn't limit number of structures a player can build.
   return FALSE;
-#endif
 }
 
 UDWORD getMaxDroids(UDWORD PlayerNumber)
 {
-#ifdef _WIN32
   return bMultiPlayer ? MaxDroidsAllowedPerPlayerMultiPlayer[PlayerNumber] : MaxDroidsAllowedPerPlayer[PlayerNumber];
-#else
-  return MaxDroidsAllowedPerPlayer[PlayerNumber];
-#endif
 }
 
 BOOL IsPlayerDroidLimitReached(UDWORD PlayerNumber)
 {
-#ifdef _WIN32
   if (getNumDroids(PlayerNumber) + getNumMissionDroids(PlayerNumber) + getNumTransporterDroids(PlayerNumber) >= (bMultiPlayer
     ? MaxDroidsAllowedPerPlayerMultiPlayer[PlayerNumber]
     : MaxDroidsAllowedPerPlayer[PlayerNumber]))
-#else
-  if (getNumDroids(PlayerNumber) + getNumMissionDroids(PlayerNumber) + getNumTransporterDroids(PlayerNumber) >= (
-    MaxDroidsAllowedPerPlayer[PlayerNumber]))
-#endif
     return TRUE;
 
   return FALSE;
@@ -3294,14 +3255,9 @@ void aiUpdateStructure(STRUCTURE* psStructure)
         pointsToAdd = psResFacility->researchPoints * (gameTime - psResFacility->timeStarted) / GAME_TICKS_PER_SEC;
 
         //check if Research is complete
-#ifdef _WIN32
         //if ((pointsToAdd + pPlayerRes->currentPoints) > psResFacility->
         //	timeToResearch)
         if (pointsToAdd + pPlayerRes->currentPoints > ((RESEARCH*)pSubject)->researchPoints)
-#else
-        //if (pointsToAdd  > psResFacility->timeToResearch)
-        if (pointsToAdd > ((RESEARCH*)pSubject)->researchPoints)
-#endif
         {
           /*Done in research Result now - AB 31/1/98
           gameTimeStop();
@@ -3309,10 +3265,8 @@ void aiUpdateStructure(STRUCTURE* psStructure)
           gameTimeStart();*/
           //pPlayerRes->researched = RESEARCHED;
 
-#ifdef _WIN32
           if (bMultiPlayer)
             SendResearch(psStructure->player, pSubject->ref - REF_RESEARCH_START);
-#endif
 
           //store the last topic researched - if its the best
           if (psResFacility->psBestTopic == nullptr)
@@ -3711,9 +3665,7 @@ if (psRepairFac->powerAccrued < iPower)
 
         bFinishAction = FALSE;
 
-#ifdef _WIN32
         if (!bMultiPlayer || myResponsibility(psDroid->player))
-#endif
         // dont rearm on remote pcs.
 
         {
@@ -3811,10 +3763,8 @@ if (psRepairFac->powerAccrued < iPower)
                             psStructure->y);
                     }*/
 
-#ifdef _WIN32
           if (bMultiPlayer)
             sendHappyVtol(psDroid);
-#endif
           //clear the rearm pad
           psDroid->action = DACTION_NONE;
           bFinishAction = TRUE;
@@ -4217,9 +4167,6 @@ BOOL validLocation(BASE_STATS* psStats, UDWORD x, UDWORD y, UDWORD player, BOOL 
             site.xTL = dx;
           }
 
-#ifdef PSX
-          site.yBR = (UWORD)wallDrag.y1;		//??
-#endif
         }
         else if (dx < dy)
         {
@@ -4238,9 +4185,6 @@ BOOL validLocation(BASE_STATS* psStats, UDWORD x, UDWORD y, UDWORD player, BOOL 
             site.yTL = dy;
           }
 
-#ifdef PSX
-          site.xBR = (UWORD)wallDrag.x1;		//??
-#endif
         }
       }
     }
@@ -4314,13 +4258,8 @@ map has been edited this hack can be removed*/
       //don't check tile is visible for placement of a delivery point
       if (psStats->ref >= REF_STRUCTURE_START && psStats->ref < REF_STRUCTURE_START + REF_RANGE)
       {
-#ifdef _WIN32
         //allow us to do so in debug mode!
         if (!getDebugMappingStatus() && !bMultiPlayer)
-#else
-        //allow us to do so in debug mode!
-        if (QACheatMode == FALSE)
-#endif
         {
           // Can't build where we haven't been yet.
           if (!TEST_TILE_VISIBLE(player, mapTile(i,j)))
@@ -4482,30 +4421,11 @@ map has been edited this hack can be removed*/
         //don't bother checking if already found a problem
         if (valid)
         {
-#ifdef PSX
-          if (psBuilding->type == REF_WALL)
-          {
-            valid = validWallLocation(&site);
-            printf("wv %d\n", valid);
-          }
-          else if (psBuilding->type == REF_DEFENSE)
-          {
-            valid = validDefenceLocation(&site);
-            printf("dv %d\n", valid);
-          }
-          else
-          {
-            valid = validStructureLocation(&site);
-            printf("sv %d\n", valid);
-          }
-#else
 
-#ifdef _WIN32
           //on PC - defence structures can be built next to anything now- AB 22/09/98
           //and the Missile_Silo (special case) - AB 01/03/99
           if (!(psBuilding->type == REF_DEFENSE OR psBuilding->type == REF_WALL OR psBuilding->type == REF_WALLCORNER OR psBuilding
             ->type == REF_MISSILE_SILO))
-#endif
           {
             /*need to check there is one tile between buildings*/
             for (i = static_cast<UWORD>(site.xTL - 1); i <= static_cast<UWORD>(site.xBR + 1); i++)
@@ -4584,7 +4504,6 @@ map has been edited this hack can be removed*/
               }
             }
           }
-#endif
         }
         //don't bother checking if already found a problem
         if (valid)
@@ -4735,12 +4654,8 @@ failed:
     // Only set the hilight colour if it's the selected player.
     if (player == selectedPlayer)
     {
-#ifdef PSX
-      SetHilightColourNotOK();
-#else
       outlineColour = outlineNotOK;
       outlineColour3D = outlineNotOK3D;
-#endif
     }
 
     return FALSE;
@@ -4749,12 +4664,8 @@ failed:
   // Only set the hilight colour if it's the selected player.
   if (player == selectedPlayer)
   {
-#ifdef PSX
-    SetHilightColourOK();
-#else
     outlineColour = outlineOK;
     outlineColour3D = outlineOK3D;
-#endif
   }
 
   return TRUE;
@@ -5024,9 +4935,6 @@ BOOL removeStruct(STRUCTURE* psDel, BOOL bDestroy)
   FLAG_POSITION* psAssemblyPoint = nullptr;
 
   
-#ifdef PSX
-  intDestroyStructure(psDel);	// Tell the interface it's gone
-#endif
 
   if (bDestroy)
     removeStructFromMap(psDel);
@@ -5166,11 +5074,7 @@ BOOL destroyStruct(STRUCTURE* psDel)
 
   BOOL bMinor = FALSE;
   
-#ifdef PSX
-  intDestroyStructure(psDel);	// Tell the interface it's gone
-#endif
 
-#ifdef _WIN32
   if (bMultiPlayer)
     //		if(!myResponsibility(psDel->player) )
     //			&& (psDel->body != 0)) // can blow up utterly shagged structs.
@@ -5178,7 +5082,6 @@ BOOL destroyStruct(STRUCTURE* psDel)
     //			return FALSE; // cant blow this up!
     //		}
     SendDestroyStructure(psDel);
-#endif
 
   if (psDel->pStructureType->type == REF_HQ) {}
 
@@ -5271,7 +5174,6 @@ BOOL destroyStruct(STRUCTURE* psDel)
   //---------------------------------------------------------------------------------------
 
   resourceFound = removeStruct(psDel, TRUE);
-#ifdef _WIN32	// No wrecks on PSX at the mo cause they look crap.
   //once a struct is destroyed - it leaves a wrecked struct FEATURE in its place
   // Wall's don't leave wrecked features
   if (psDel->visible[selectedPlayer])
@@ -5304,7 +5206,6 @@ BOOL destroyStruct(STRUCTURE* psDel)
       }
     }
   }
-#endif
 
   /* remove animation if present */
   if (psDel->psCurAnim != nullptr)
@@ -5909,7 +5810,6 @@ BOOL calcStructureMuzzleLocation(STRUCTURE* psStructure, iVector* muzzle)
 
   if (psShape AND psShape->nconnectors)
   {
-#ifdef _WIN32
     // This code has not been translated to the PSX Yet !!!!                                     (sorry)
     pie_MatBegin();
 
@@ -5944,31 +5844,6 @@ BOOL calcStructureMuzzleLocation(STRUCTURE* psStructure, iVector* muzzle)
 
     pie_MatEnd();
 
-#else
-
-    // psx version of the code
-    psxiV_MatrixBegin(); psxiV_TRANSLATE(psStructure->x, psStructure->y, psStructure->z); geomRotateMatrixYXZ(
-      DEG(psStructure->roll), DEG(psStructure->pitch), DEG(-(SDWORD)psStructure->direction));
-    //		psxiV_MatrixRotateY(DEG(psStructure->pitch));
-    //		psxiV_MatrixRotateX(DEG(psStructure->roll));
-    //		psxiV_MatrixRotateZ(DEG(- (SDWORD) psStructure->direction));
-
-    psxiV_TRANSLATE(psShape->connectors->x, psShape->connectors->y, psShape->connectors->z); geomRotateMatrixYXZ(
-      DEG(psStructure->turretPitch), DEG(-(SDWORD)psStructure->turretRotation), DEG(0));
-    //		psxiV_MatrixRotateY(DEG(-(SDWORD)psStructure->turretRotation));
-    //		psxiV_MatrixRotateX(DEG(psStructure->turretPitch));
-    //		psxiV_MatrixRotateZ(DEG(0));
-
-    psxIV_GetTranslate(&muzzle->x, &muzzle->y, &muzzle->z);
-
-    /*	// hmm
-        barrel.x = 0;
-        barrel.y = 0;
-        barrel.z = 0;
-        psxiV_ROTATE_TRANSLATE(barrel.x, barrel.y, barrel.z, muzzle->x, muzzle->y, muzzle->z);
-        psxiV_MatrixEnd();
-    */
-#endif
   }
   else
   {
@@ -6197,10 +6072,8 @@ void buildingComplete(STRUCTURE* psBuilding)
   {
     case REF_POWER_GEN:
       checkForResExtractors(psBuilding);
-#ifdef _WIN32
       if (selectedPlayer == psBuilding->player)
         audio_PlayObjStaticTrack(psBuilding, ID_SOUND_POWER_HUM);
-#endif
       break;
     case REF_RESOURCE_EXTRACTOR:
       checkForPowerGen(psBuilding);
@@ -6420,10 +6293,8 @@ BOOL electronicDamage(BASE_OBJECT* psTarget, UDWORD damage, uint8_t attackPlayer
   STRUCTURE* psStructure;
   DROID* psDroid;
   BOOL bCompleted = TRUE;
-#ifdef _WIN32
   NETMSG m;
   iVector pos;
-#endif
 
   ASSERT_TEXT(attackPlayer < MAX_PLAYERS, "electronicDamage: invalid player id");
 
@@ -6444,9 +6315,7 @@ BOOL electronicDamage(BASE_OBJECT* psTarget, UDWORD damage, uint8_t attackPlayer
     {
       //store the time it was hit
       psStructure->timeLastHit = gameTime;
-#ifdef _WIN32
       psStructure->lastHitWeapon = WSC_ELECTRONIC;
-#endif
       // tell the cluster system it has been attacked
       clustObjectAttacked((BASE_OBJECT*)psStructure);
 
@@ -6515,7 +6384,6 @@ BOOL electronicDamage(BASE_OBJECT* psTarget, UDWORD damage, uint8_t attackPlayer
         bCompleted = TRUE;
 
         //give the droid to the attacking player
-#ifdef _WIN32		// ffs am
         if (psDroid->visible[selectedPlayer])
         {
           for (UDWORD i = 0; i < 5; i++)
@@ -6527,7 +6395,6 @@ BOOL electronicDamage(BASE_OBJECT* psTarget, UDWORD damage, uint8_t attackPlayer
             addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_FLAMETHROWER,FALSE, nullptr, 0);
           }
         }
-#endif
 
         (void)giftSingleDroid(psDroid, attackPlayer);
 
@@ -6894,13 +6761,11 @@ void hqReward(uint8_t losingPlayer, uint8_t rewardPlayer)
       if (TEST_TILE_VISIBLE(losingPlayer, psTile))
       {
         SET_TILE_VISIBLE(rewardPlayer, psTile);
-#ifdef _WIN32
         if (getRevealStatus())
         {
           if (rewardPlayer == selectedPlayer)
             avInformOfChange(x, y);
         }
-#endif
       }
     }
   }
@@ -7030,7 +6895,6 @@ void cancelProduction(STRUCTURE* psBuilding)
 /*set a factory's production run to hold*/
 void holdProduction(STRUCTURE* psBuilding)
 {
-#ifdef _WIN32
 
   ASSERT_TEXT(StructIsFactory(psBuilding), "holdProduction: structure not a factory");
 
@@ -7044,9 +6908,6 @@ void holdProduction(STRUCTURE* psBuilding)
     if (psBuilding->player == selectedPlayer)
       audio_PlayTrack(ID_SOUND_WINDOWCLOSE);
   }
-#else
-  cancelProduction(psBuilding);
-#endif
 }
 
 /*release a factory's production run from hold*/
@@ -7465,15 +7326,10 @@ void checkResExtractorsActive(void)
 /*Used for determining how much of the structure to draw as being built or demolished*/
 FRACT structHeightScale(STRUCTURE* psStruct)
 {
-#ifdef _WIN32
   FRACT retVal = MAKEFRACT(psStruct->currentBuildPts) / psStruct->pStructureType->buildPoints;
   if (retVal < 0.05f)
     retVal = 0.05f;
   return retVal;
-#else
-  FRACT retVal; retVal = (MAKEFRACT(psStruct->currentBuildPts) / psStruct->pStructureType->buildPoints); if (retVal <
-    FRACTCONST(5, 100)) { retVal = FRACTCONST(5, 100); } return (retVal);
-#endif
 }
 
 /*compares the structure sensor type with the droid weapon type to see if the 
@@ -7695,7 +7551,6 @@ STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, uint8_t attackPlayer, BOO
 
   //don't want the hassle in multiplayer either
   //and now we do! - AB 13/05/99
-#ifdef _WIN32
   if (bMultiPlayer)
   {
     //certain structures give specific results - the rest swap sides!
@@ -7772,7 +7627,6 @@ STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, uint8_t attackPlayer, BOO
     //    "giftSingleStructure: EW attack in multiplayer"));
     return nullptr;
   }
-#endif
 
   //save info about the structure
   psType = psStructure->pStructureType;
@@ -7843,28 +7697,18 @@ STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, uint8_t attackPlayer, BOO
       psNewStruct->status = SS_BUILT;
       buildingComplete(psNewStruct);
     }
-#ifdef _WIN32
     if (!bMultiPlayer)
-#endif
     {
       //inform selectedPlayer that takeover has happened
       if (originalPlayer == selectedPlayer)
       {
         if (wallDefenceStruct(psNewStruct->pStructureType))
         {
-#ifdef _WIN32
           audio_QueueTrackPos(ID_SOUND_NEXUS_DEFENCES_ABSORBED, psNewStruct->x, psNewStruct->y, psNewStruct->z);
-#else
-          BeepMessage(STR_GAM_DEFABSORBED);
-#endif
         }
         else
         {
-#ifdef _WIN32
           audio_QueueTrackPos(ID_SOUND_NEXUS_STRUCTURE_ABSORBED, psNewStruct->x, psNewStruct->y, psNewStruct->z);
-#else
-          BeepMessage(STR_GAM_STRUCTABSORBED);
-#endif
         }
         //make sure this structure is visible to selectedPlayer if the structure used to be selectedPlayers'
         psNewStruct->visible[selectedPlayer] = UBYTE_MAX;

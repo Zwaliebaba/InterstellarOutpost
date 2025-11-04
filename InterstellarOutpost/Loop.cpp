@@ -374,7 +374,6 @@ GAMECODE gameLoop(void)
     intRetVal = INT_NONE;
     if (dragBox3D.status != DRAG_DRAGGING)
       scroll();
-#ifdef _WIN32
     if (InGameOpUp)		// ingame options menu up, run it!
     {
       intRunInGameOptions();
@@ -425,7 +424,6 @@ GAMECODE gameLoop(void)
               Fatal("Attempt to save game with incorrect load/save mode");
           }
         }
-#endif
   }
 
   /* Check for quit */
@@ -489,14 +487,12 @@ GAMECODE gameLoop(void)
       pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
       pie_SetFogStatus(FALSE);
 
-#ifdef _WIN32
       if (bMultiPlayer)
         if (bDisplayMultiJoiningStatus)
         {
           intDisplayMultiJoiningStatus(bDisplayMultiJoiningStatus);
           setWidgetsStatus(FALSE);
         }
-#endif
       if (getWidgetsStatus())
         intDisplayWidgets();
       pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);

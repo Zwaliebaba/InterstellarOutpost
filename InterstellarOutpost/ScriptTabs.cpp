@@ -757,12 +757,8 @@ CONST_SYMBOL asConstantTable[] = {
   {"IMAGE_CURSOR_SELECT", VAL_INT, 0, IMAGE_CURSOR_SELECT, nullptr},
   {"IMAGE_CURSOR_ATTACK", VAL_INT, 0, IMAGE_CURSOR_ATTACK, nullptr},
   {"IMAGE_CURSOR_MOVE", VAL_INT, 0, IMAGE_CURSOR_MOVE, nullptr},
-#ifdef _WIN32
   {"IMAGE_CURSOR_ECM", VAL_INT, 0, IMAGE_CURSOR_ECM, nullptr},
   {"IMAGE_CURSOR_REPAIR", VAL_INT, 0, IMAGE_CURSOR_REPAIR, nullptr},
-#else
-  {"IMAGE_CURSOR_ECM", VAL_INT, 0, IMAGE_CURSOR_JAM, 0}, {"IMAGE_CURSOR_REPAIR", VAL_INT, 0, IMAGE_CURSOR_SEEKREPAIR, 0},
-#endif
   {"IMAGE_CURSOR_PICKUP", VAL_INT, 0, IMAGE_CURSOR_PICKUP, nullptr},
   {"IMAGE_CURSOR_DEFAULT", VAL_INT, 0, IMAGE_CURSOR_DEFAULT, nullptr},
   {"IMAGE_CURSOR_BUILD", VAL_INT, 0, IMAGE_CURSOR_BUILD, nullptr},
@@ -775,13 +771,9 @@ CONST_SYMBOL asConstantTable[] = {
 
   // game mode types  (possible values for intMode)
   {"INT_NORMAL", VAL_INT, 0, INT_NORMAL, nullptr},		// Standard mode (just the reticule)
-#ifdef _WIN32
   {"INT_OPTION", VAL_INT, 0, INT_OPTION, nullptr},	// Option screen
-#endif
   {"INT_EDITSTAT", VAL_INT, 0, INT_EDITSTAT, nullptr},	// Stat screen up for placing objects
-#ifdef _WIN32
   {"INT_EDIT", VAL_INT, 0, INT_EDIT, nullptr},		// Edit mode
-#endif
   {"INT_OBJECT", VAL_INT, 0, INT_OBJECT, nullptr},	// Object screen
   {"INT_STAT", VAL_INT, 0, INT_STAT, nullptr},		// Object screen with stat screen
   {"INT_CMDORDER", VAL_INT, 0, INT_CMDORDER, nullptr},	// Object screen with command droids and orders screen
@@ -871,7 +863,6 @@ CONST_SYMBOL asConstantTable[] = {
   {"DT_HOVER", VAL_INT, 0, SCR_DT_HOVER, nullptr},
 
   // multiplayer
-#ifdef _WIN32
   //	{ "DMATCH",				VAL_INT,	0,		DMATCH,					0 },
   {"CAMPAIGN", VAL_INT, 0, CAMPAIGN, nullptr},
   {"TEAMPLAY", VAL_INT, 0, TEAMPLAY, nullptr},
@@ -879,7 +870,6 @@ CONST_SYMBOL asConstantTable[] = {
   {"CAMP_CLEAN", VAL_INT, 0, CAMP_CLEAN, nullptr},
   {"CAMP_BASE", VAL_INT, 0, CAMP_BASE, nullptr},
   {"CAMP_WALLS", VAL_INT, 0, CAMP_WALLS, nullptr},
-#endif
 
   /* This entry marks the end of the constant list */
   {"CONSTANT LIST END", VAL_VOID}

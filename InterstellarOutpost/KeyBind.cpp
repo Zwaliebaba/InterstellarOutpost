@@ -60,9 +60,7 @@ STRUCTURE* psOldRE = nullptr;
 extern void shakeStop(void);
 char sTextToSend[MAX_CONSOLE_STRING_LENGTH];
 
-#ifdef _WIN32
 int fogCol = 0;//start in nicks mode
-#endif
 
 /* Support functions to minimise code size */
 void kfsf_SelectAllSameProp(PROPULSION_TYPE propType);
@@ -172,9 +170,7 @@ void kf_BuildInfo(void) { CONPRINTF(ConsoleString, (ConsoleString,"Built at %s o
 /* Toggles whether the windows surface gets updated */
 void kf_UpdateWindow(void)
 {
-#ifdef _WIN32
   updateVideoCard = !updateVideoCard;
-#endif
   addConsoleMessage("Windows surface update toggled", DEFAULT_JUSTIFY);
 }
 
@@ -260,7 +256,6 @@ void kf_SetToughUnitsLevel(void)
 /* Writes out the frame rate */
 void kf_FrameRate(void)
 {
-#ifdef _WIN32
 
   CONPRINTF(ConsoleString, (ConsoleString,"DIRECT3D fps %d; PIEs %d; polys %d; Terr. polys %d; States %d", frameGetFrameRate(),loopPieCount, loopPolyCount, loopTileCount,loopStateChanges));
 
@@ -274,7 +269,6 @@ void kf_FrameRate(void)
 
   CONPRINTF(ConsoleString, (ConsoleString,"Built at %s on %s",__TIME__,__DATE__));
   //		addConsoleMessage("Game statistics display toggled",DEFAULT_JUSTIFY);
-#endif
 }
 
 // --------------------------------------------------------------------------
@@ -326,10 +320,8 @@ void kf_ToggleOutline(void)
 /* Toggles infinite power on/off */
 void kf_TogglePower(void)
 {
-#ifdef _WIN32
 #ifndef _DEBUG
   if (bMultiPlayer) { return; }
-#endif
 #endif
   powerCalculated = !powerCalculated;
   if (powerCalculated)
@@ -356,7 +348,6 @@ void kf_RecalcLighting(void)
 /* Raises the 3dfx gamma value */
 void kf_RaiseGamma(void)
 {
-#ifdef _WIN32
   if (pie_GetRenderEngine() == ENGINE_GLIDE)
   {
     if (gamma < static_cast<float>(5.0))
@@ -368,7 +359,6 @@ void kf_RaiseGamma(void)
     else
       gamma = static_cast<float>(0.2);
   }
-#endif
 }
 
 // --------------------------------------------------------------------------
@@ -376,7 +366,6 @@ void kf_RaiseGamma(void)
 /* Lowers the threedfx gamma value */
 void kf_LowerGamma(void)
 {
-#ifdef _WIN32
   if (pie_GetRenderEngine() == ENGINE_GLIDE)
   {
     if (gamma > static_cast<float>(0.2))
@@ -388,7 +377,6 @@ void kf_LowerGamma(void)
     else
       addConsoleMessage("Gamma correction at MINIMUM", DEFAULT_JUSTIFY);
   }
-#endif
 }
 
 // --------------------------------------------------------------------------
@@ -422,7 +410,6 @@ void kf_TriFlip(void)
 // --------------------------------------------------------------------------
 void kf_ToggleBackgroundFog(void)
 {
-#ifdef _WIN32
   static BOOL bEnabled = TRUE;//start in nicks mode
 
   if (bEnabled)//true, so go to false
@@ -442,12 +429,10 @@ void kf_ToggleBackgroundFog(void)
       pie_EnableFog(TRUE);
     fogStatus |= FOG_BACKGROUND;//set lowest bit of 3
   }
-#endif
 }
 
 extern void kf_ToggleDistanceFog(void)
 {
-#ifdef _WIN32
   static BOOL bEnabled = TRUE;//start in nicks mode
 
   if (bEnabled)//true, so go to false
@@ -467,12 +452,10 @@ extern void kf_ToggleDistanceFog(void)
       pie_EnableFog(TRUE);
     fogStatus |= FOG_DISTANCE;//set lowest bit of 3
   }
-#endif
 }
 
 void kf_ToggleMistFog(void)
 {
-#ifdef _WIN32
   static BOOL bEnabled = TRUE;//start in nicks mode
 
   if (bEnabled)//true, so go to false
@@ -492,12 +475,10 @@ void kf_ToggleMistFog(void)
       pie_EnableFog(TRUE);
     fogStatus |= FOG_GROUND;//set highest bit of 3
   }
-#endif
 }
 
 void kf_ToggleFogColour(void)
 {
-#ifdef _WIN32
   fogCol++;
   if (fogCol > 4)
     fogCol = 0;
@@ -520,12 +501,10 @@ void kf_ToggleFogColour(void)
       //pie_SetFogColour(0x0078684f);//(nicks colour + 404040)/2
       break;
   }
-#endif
 }
 
 void kf_ToggleFog(void)
 {
-#ifdef _WIN32
   static BOOL fogEnabled = FALSE;
 
   if (fogEnabled)
@@ -541,7 +520,6 @@ void kf_ToggleFog(void)
     pie_EnableFog(fogEnabled);
     //			addConsoleMessage("Fog On",DEFAULT_JUSTIFY);
   }
-#endif
 }
 
 // --------------------------------------------------------------------------
@@ -573,11 +551,9 @@ void kf_ToggleCamera(void)
 /* Toggles on/off gouraud shading */
 void kf_ToggleGouraud(void)
 {
-#ifdef _WIN32
   gouraudShading = !gouraudShading;
   addConsoleMessage("Gouraud shading toggled", DEFAULT_JUSTIFY);
   texPage++;
-#endif
 }
 
 // --------------------------------------------------------------------------
@@ -599,10 +575,8 @@ void kf_LowerTile(void)
 /* Quick game exit */
 void kf_SystemClose(void)
 {
-#ifdef _WIN32
   //	ExitProcess(4);
   loopFastExit();
-#endif
 }
 
 // --------------------------------------------------------------------------
@@ -859,7 +833,6 @@ void kf_addMultiMenu(void)
 
 // --------------------------------------------------------------------------
 // start/stop capturing audio for multiplayer
-#ifdef _WIN32
 void kf_multiAudioStart(void)
 {
   if (bMultiPlayer							// multiplayer game
@@ -873,12 +846,10 @@ void kf_multiAudioStop(void)
   if (bMultiPlayer && game.bytesPerSec == IPXBYTESPERSEC)
     NETstopAudioCapture();
 }
-#endif
 // --------------------------------------------------------------------------
 
 void kf_JumpToMapMarker(void)
 {
-#ifdef _WIN32
   if (!getRadarTrackingStatus())
   {
     KEY_CODE entry = getLastSubKey();
@@ -890,25 +861,20 @@ void kf_JumpToMapMarker(void)
     if (getWarCamStatus())
       camToggleStatus();
   }
-#endif
 }
 
 // --------------------------------------------------------------------------
 /* Raises the G Offset */
 void kf_UpGeoOffset(void)
 {
-#ifdef _WIN32
   geoOffset++;
-#endif
 }
 
 // --------------------------------------------------------------------------
 /* Lowers the geoOffset */
 void kf_DownGeoOffset(void)
 {
-#ifdef _WIN32
   geoOffset--;
-#endif
 }
 
 // --------------------------------------------------------------------------
@@ -929,10 +895,8 @@ void kf_TogglePowerBar(void) { togglePowerBar(); }
 /* Toggles whether we process debug key mappings */
 void kf_ToggleDebugMappings(void)
 {
-#ifdef _WIN32
 #ifndef _DEBUG
   if (bMultiPlayer && (NetPlay.bComms != 0)) { return; }
-#endif
 #endif
 
 #ifndef _DEBUG
@@ -951,10 +915,8 @@ void kf_ToggleDebugMappings(void)
       CONPRINTF(ConsoleString, (ConsoleString,"ALL Debug Key Mappings - PERMITTED"));
       CONPRINTF(ConsoleString, (ConsoleString,"DISCLAIMER: YOU HAVE NOW CHEATED"));
     }
-#ifdef _WIN32
     if (bMultiPlayer)
       sendTextMessage("Presses Debug. CHEAT",TRUE);
-#endif
   }
 }
 
@@ -977,10 +939,8 @@ void kf_SeekNorth(void)
 // --------------------------------------------------------------------------
 void kf_TogglePauseMode(void)
 {
-#ifdef _WIN32
   if (bMultiPlayer && (NetPlay.bComms != 0))
     return;
-#endif
 
   /* Is the game running? */
   if (gamePaused() == FALSE)
@@ -1033,19 +993,15 @@ void kf_FinishResearch(void)
 // --------------------------------------------------------------------------
 void kf_ToggleEnergyBars(void)
 {
-#ifdef _WIN32
   toggleEnergyBars();
   CONPRINTF(ConsoleString, (ConsoleString, strresGetString(psStringRes,STR_GAM_ENERGY ) ));
-#endif
 }
 
 // --------------------------------------------------------------------------
 void kf_ToggleReloadBars(void)
 {
-#ifdef _WIN32
   toggleReloadBarDisplay();
   CONPRINTF(ConsoleString, (ConsoleString, strresGetString(psStringRes,STR_GAM_ENERGY ) ));
-#endif
 }
 
 // --------------------------------------------------------------------------
@@ -1339,19 +1295,16 @@ void kf_ShowGridInfo(void)
 // --------------------------------------------------------------------------
 void kf_GiveTemplateSet(void)
 {
-#ifdef _WIN32
   addTemplateSet(4, 0);
   addTemplateSet(4, 1);
   addTemplateSet(4, 2);
   addTemplateSet(4, 3);
-#endif
 }
 
 // --------------------------------------------------------------------------
 // Chat message. NOTE THIS FUNCTION CAN DISABLE ALL OTHER KEYPRESSES
 void kf_SendTextMessage(void)
 {
-#ifdef _WIN32
 
   if (/*bMultiPlayer || */!bAllowOtherKeyPresses OR getCheatCodeStatus())
   {
@@ -1462,7 +1415,6 @@ void kf_SendTextMessage(void)
       }
     }
   }
-#endif
 }
 
 // --------------------------------------------------------------------------
@@ -1736,10 +1688,8 @@ void kf_CentreOnBase(void)
 
 void kf_ToggleFormationSpeedLimiting(void)
 {
-#ifdef _WIN32
   if (bMultiPlayer)
     return;
-#endif
   if (moveFormationSpeedLimitingOn())
     addConsoleMessage(strresGetString(psStringRes, STR_GAM_FORMATION_OFF), LEFT_JUSTIFY);
   else

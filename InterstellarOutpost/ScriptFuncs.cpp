@@ -829,7 +829,6 @@ BOOL scrEnableStructure(void)
   return TRUE;
 }
 
-#ifdef _WIN32
 
 // Check if a structure can be built.
 // currently PC skirmish only.
@@ -849,7 +848,6 @@ BOOL scrIsStructureAvailable(void)
     return FALSE;
   return TRUE;
 }
-#endif
 
 //make the droid with the matching id the currently selected droid
 BOOL scrSelectDroidByID(void)
@@ -932,7 +930,6 @@ BOOL scrAddReticuleButton(void)
 	return(TRUE);
 #endif
 
-#ifdef _WIN32
   //set the appropriate flag to 'draw' the button
   switch (val)
   {
@@ -964,9 +961,6 @@ BOOL scrAddReticuleButton(void)
     default: Fatal("scrAddReticuleButton: Invalid reticule Button ID");
       return FALSE;
   }
-#else
-	intShowReticuleButton(val,TRUE);
-#endif
   return TRUE;
 }
 
@@ -974,20 +968,10 @@ BOOL scrAddReticuleButton(void)
 BOOL scrRemoveReticuleButton(void)
 {
   SDWORD val;
-#ifdef _WIN32
   BOOL bReset;
-#endif
 
-#ifdef _WIN32
   if (!stackPopParams(2, VAL_INT, &val, VAL_BOOL, &bReset))
     return FALSE;
-#else
-	// SCARY HUH?!
-	if (!stackPopParams(1, VAL_INT, &val))
-	{
-		return FALSE;
-	}
-#endif
 
   if (bInTutorial)
     if (bReset)	// not always desirable
@@ -1561,7 +1545,6 @@ BOOL scrStructureBeingBuilt(void)
   return TRUE;
 }
 
-#ifdef _WIN32
 
 // multiplayer skirmish only for now.
 // returns TRUE if a specific struct is complete. I know it's like the previous func, 
@@ -1581,7 +1564,6 @@ BOOL scrStructureComplete(void)
   return TRUE;
 }
 
-#endif
 
 /*looks to see if a structure (specified by type) exists and built*/
 BOOL scrStructureBuilt(void)
@@ -2137,13 +2119,10 @@ BOOL scrSetStructureLimits(void)
 
   STRUCTURE_LIMITS* psStructLimits = asStructLimits[player];
   psStructLimits[structInc].limit = static_cast<uint8_t>(limit);
-#ifdef _WIN32
   psStructLimits[structInc].globalLimit = static_cast<uint8_t>(limit);
-#endif
   return TRUE;
 }
 
-#ifdef _WIN32
 
 // multiplayer limit handler.
 BOOL scrApplyLimitSet()
@@ -2151,7 +2130,6 @@ BOOL scrApplyLimitSet()
   applyLimitSet();
   return TRUE;
 }
-#endif
 
 // plays a sound for the specified player - only plays the sound if the 
 // specified player = selectedPlayer
@@ -2247,7 +2225,6 @@ BOOL scrAddConsoleText(void)
   return TRUE;
 }
 
-#ifdef _WIN32
 
 /* add a text message to the top of the screen for the selected player - without clearing whats there*/
 BOOL scrTagConsoleText(void)
@@ -2274,15 +2251,12 @@ BOOL scrTagConsoleText(void)
 
   return TRUE;
 }
-#endif
 
-#ifdef _WIN32
 BOOL scrClearConsole(void)
 {
   flushConsoleMessages();
   return (TRUE);
 }
-#endif
 
 //demo functions for turning the power on
 BOOL scrTurnPowerOff(void)
@@ -2705,12 +2679,10 @@ BOOL scrSetRain(void)
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return FALSE;
 
-#ifdef _WIN32
   if (bState)
     atmosSetWeatherType(WT_RAINING);
   else
     atmosSetWeatherType(WT_NONE);
-#endif
   return TRUE;
 }
 
@@ -2721,7 +2693,6 @@ BOOL scrSetBackgroundFog(void)
 
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return FALSE;
-#ifdef _WIN32
   //jps 17 feb 99 just set the status let other code worry about fogEnable/reveal
   if (bState)//true, so go to false
   {
@@ -2776,7 +2747,6 @@ BOOL scrSetBackgroundFog(void)
       }
     }
   */
-#endif
   return TRUE;
 }
 
@@ -2787,7 +2757,6 @@ BOOL scrSetDepthFog(void)
 
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return FALSE;
-#ifdef _WIN32		// ffs am
   //jps 17 feb 99 just set the status let other code worry about fogEnable/reveal
   if (bState)//true, so go to false
   {
@@ -2841,7 +2810,6 @@ BOOL scrSetDepthFog(void)
       }
     }
   */
-#endif
   return TRUE;
 }
 
@@ -2854,7 +2822,6 @@ BOOL scrSetFogColour(void)
   if (!stackPopParams(3, VAL_INT, &red, VAL_INT, &green, VAL_INT, &blue))
     return FALSE;
 
-#ifdef _WIN32
   //	if (pie_GetRenderEngine() == ENGINE_GLIDE)
   //	{
   red &= 0xff;
@@ -2863,7 +2830,6 @@ BOOL scrSetFogColour(void)
   scrFogColour = ((red << 16) + (green << 8) + blue);
   pie_SetFogColour(scrFogColour);
   //	}
-#endif
   return TRUE;
 }
 
@@ -2883,7 +2849,6 @@ BOOL scrRefTest(void)
 }
 
 // is player a human or computer player? (multiplayer only)
-#ifdef _WIN32
 BOOL scrIsHumanPlayer(void)
 {
   SDWORD player;
@@ -2896,7 +2861,6 @@ BOOL scrIsHumanPlayer(void)
 
   return TRUE;
 }
-#endif
 
 // Set an alliance between two players
 BOOL scrCreateAlliance(void)
@@ -2944,7 +2908,6 @@ BOOL scrCreateAlliance(void)
   return TRUE;
 }
 
-#ifdef _WIN32
 
 // offer an alliance
 BOOL scrOfferAlliance(void)
@@ -2961,7 +2924,6 @@ BOOL scrOfferAlliance(void)
   requestAlliance(player1, player2,TRUE,TRUE);
   return TRUE;
 }
-#endif
 
 // Break an alliance between two players
 BOOL scrBreakAlliance(void)
@@ -3008,7 +2970,6 @@ BOOL scrBreakAlliance(void)
 // returns true if 2 or more players are in alliance.
 BOOL scrAllianceExists(void)
 {
-#ifdef _WIN32
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
     for (UDWORD j = 0; j < MAX_PLAYERS; j++)
       if (alliances[i][j] == ALLIANCE_FORMED)
@@ -3018,7 +2979,6 @@ BOOL scrAllianceExists(void)
         return TRUE;
       }
 
-#endif
 
   if (!stackPushResult(VAL_BOOL, FALSE))
     return FALSE;
@@ -3068,7 +3028,6 @@ BOOL scrPlayerInAlliance(void)
 // returns true if a single alliance is dominant.
 BOOL scrDominatingAlliance(void)
 {
-#ifdef _WIN32
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
     for (UDWORD j = 0; j < MAX_PLAYERS; j++)
       if (isHumanPlayer(j) && isHumanPlayer(i) && i != j && alliances[i][j] != ALLIANCE_FORMED)
@@ -3078,7 +3037,6 @@ BOOL scrDominatingAlliance(void)
         return TRUE;
       }
 
-#endif
 
   if (!stackPushResult(VAL_BOOL, TRUE))
     return FALSE;
@@ -3092,7 +3050,6 @@ BOOL scrMyResponsibility(void)
 
   if (!stackPopParams(1, VAL_INT, &player))
     return FALSE;
-#ifdef _WIN32
   if (myResponsibility(player))
   {
     if (!stackPushResult(VAL_BOOL, TRUE))
@@ -3103,12 +3060,6 @@ BOOL scrMyResponsibility(void)
     if (!stackPushResult(VAL_BOOL, FALSE))
       return FALSE;
   }
-#else
-	if (!stackPushResult(VAL_BOOL, TRUE))
-	{
-		return FALSE;
-	}
-#endif
 
   return TRUE;
 }
@@ -3262,10 +3213,8 @@ BOOL scrCompleteResearch(void)
 
   researchResult(researchIndex, player, FALSE);
 
-#ifdef _WIN32
   if (bMultiPlayer && (gameTime > 2))
     SendResearch(player, researchIndex);
-#endif
 
   return TRUE;
 }
@@ -3278,14 +3227,12 @@ BOOL scrFlashOn(void)
 
   if (!stackPopParams(1, VAL_INT, &button))
     return FALSE;
-#ifdef _WIN32
   // For the time being ... we will perform the old code for the reticule ...
   if (button >= IDRET_OPTIONS && button <= IDRET_CANCEL)
   {
     flashReticuleButton(button);
     return TRUE;
   }
-#endif
 
   if (widgGetFromID(psWScreen, button) != nullptr)
     widgSetButtonFlash(psWScreen, button);
@@ -3299,13 +3246,11 @@ BOOL scrFlashOff(void)
 
   if (!stackPopParams(1, VAL_INT, &button))
     return FALSE;
-#ifdef _WIN32
   if (button >= IDRET_OPTIONS && button <= IDRET_CANCEL)
   {
     stopReticuleButtonFlash(button);
     return TRUE;
   }
-#endif
 
   if (widgGetFromID(psWScreen, button) != nullptr)
     widgClearButtonFlash(psWScreen, button);
@@ -3525,12 +3470,6 @@ BOOL scrSetRadarZoom(void)
     return FALSE;
   }
 
-#ifdef PSX
-	if (level == 2)
-	{
-		level = 1;
-	}
-#endif
 
   SetRadarZoom(level);
 
@@ -3558,9 +3497,7 @@ BOOL scrSetMissionTime(void)
   }
   //store the value
   mission.time = time;
-#ifdef _WIN32		// ffs ab    ... but shouldn't this be on the psx ?
   setMissionCountDown();
-#endif
 
   //add the timer to the interface
   if (mission.time >= 0)
@@ -3630,9 +3567,7 @@ BOOL scrSetReinforcementTime(void)
   //make sure the timer is not there if the reinforcement time has been set to < 0
   if (time < 0)
   {
-#ifdef _WIN32
     intRemoveTransporterTimer();
-#endif
     /*only remove the launch if haven't got a transporter droid since the 
     scripts set the time to -1 at the between stage if there are not going 
     to be reinforcements on the submap  */
@@ -3678,9 +3613,7 @@ BOOL scrSetAllStructureLimits(void)
   for (UDWORD i = 0; i < numStructureStats; i++)
   {
     psStructLimits[i].limit = static_cast<uint8_t>(limit);
-#ifdef _WIN32
     psStructLimits[i].globalLimit = static_cast<uint8_t>(limit);
-#endif
   }
 
   return TRUE;
@@ -3935,7 +3868,6 @@ BOOL scrSetWaterTile(void)
     return (FALSE);
   }
 
-#ifdef _WIN32
   if (tileNum > 96)
   {
     ASSERT_TEXT(FALSE,"SCRIPT : Water tile number too high in scrSetWaterTile");
@@ -3943,7 +3875,6 @@ BOOL scrSetWaterTile(void)
   }
 
   setUnderwaterTile(tileNum);
-#endif
   return (TRUE);
 }
 
@@ -3957,7 +3888,6 @@ BOOL scrSetRubbleTile(void)
     return (FALSE);
   }
 
-#ifdef _WIN32
   if (tileNum > 96)
   {
     ASSERT_TEXT(FALSE,"SCRIPT : Rubble tile number too high in scrSetWaterTile");
@@ -3965,7 +3895,6 @@ BOOL scrSetRubbleTile(void)
   }
 
   setRubbleTile(tileNum);
-#endif
   return (TRUE);
 }
 
@@ -3979,16 +3908,12 @@ BOOL scrSetCampaignNumber(void)
     return (FALSE);
   }
 
-#ifdef _WIN32
   setCampaignNumber(campaignNumber);
-#endif
   return (TRUE);
 }
 
-#ifdef _WIN32
 BOOL scrGetUnitCount(void) { return TRUE; }
 
-#endif
 
 // Tests whether a structure has a certain module for a player. Tests whether any structure
 // has this module if structure is null
@@ -4198,10 +4123,6 @@ BOOL scrAddTemplate(void)
 
   if (!stackPopParams(2, ST_TEMPLATE, &psTemplate, VAL_INT, &player))
     return FALSE;
-#ifdef PSX
-	ASSERT_TEXT(FALSE,"ScrAddTemplate: Not on PSX"));
-	stackPushResult(VAL_BOOL,FALSE);
-#else
   if (player >= MAX_PLAYERS)
   {
     Fatal("scrAddTemplate:player number is too high");
@@ -4219,7 +4140,6 @@ BOOL scrAddTemplate(void)
     if (!stackPushResult(VAL_BOOL,FALSE))
       return FALSE;
   }
-#endif
   return TRUE;
 }
 
@@ -4430,9 +4350,6 @@ BOOL scrGetGameStatus(void)
 
     case STATUS_BattleMapViewEnabled:
       //			if (driveTacticalActive()==TRUE) result=TRUE;
-#ifdef PSX
-			if (driveWasDriving()==TRUE) result=TRUE;
-#endif
 
       if (result == TRUE)
         DBPRINTF(("battle map active"));
@@ -4798,9 +4715,7 @@ BOOL scrSetPlayCountDown(void)
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return FALSE;
 
-#ifdef _WIN32
   setPlayCountDown(bState);
-#endif
 
   return TRUE;
 }
@@ -4959,7 +4874,6 @@ BOOL scrResetLimboMission(void)
   return TRUE;
 }
 
-#ifdef _WIN32
 // skirmish only.
 BOOL scrIsVtol(void)
 {
@@ -4977,9 +4891,7 @@ BOOL scrIsVtol(void)
   return TRUE;
 }
 
-#endif
 
-#ifdef _WIN32
 // do the setting up of the template list for the tutorial.
 BOOL scrTutorialTemplates(void)
 {
@@ -5020,4 +4932,3 @@ BOOL scrTutorialTemplates(void)
   }
   return TRUE;
 }
-#endif

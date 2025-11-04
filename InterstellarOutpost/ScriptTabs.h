@@ -10,13 +10,8 @@
 // How many game ticks for one event tick
 #define SCR_TICKRATE	100
 
-#ifdef _WIN32
 #define BARB1		6
 #define BARB2		7
-#else
-#define BARB1		2
-#define BARB2		3
-#endif
 #include "Interp.h"
 #include "Parse.h"
 

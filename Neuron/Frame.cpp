@@ -147,7 +147,6 @@ static char winErrorString[255];
 // Return a string for a windows error code
 char* winErrorToString(SDWORD error)
 {
-#ifdef _WIN32
   char* lpMsgBuf;
 
   FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM, nullptr, error, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
@@ -160,9 +159,6 @@ char* winErrorToString(SDWORD error)
 
   // Free the buffer.
   LocalFree(lpMsgBuf);
-#else
-  winErrorString[0] = '0';
-#endif
 
   return winErrorString;
 }

@@ -242,14 +242,10 @@ void orderUpdateDroid(DROID* psDroid)
         psObj = checkForRepairRange(psDroid, nullptr);
         if (psObj)
         {
-#ifdef _WIN32
           if (!bMultiPlayer || myResponsibility(psDroid->player))
           {
-#endif
             orderDroidObj(psDroid, DORDER_DROIDREPAIR, psObj);
-#ifdef _WIN32
           }
-#endif
         }
       }
 
@@ -261,14 +257,10 @@ void orderUpdateDroid(DROID* psDroid)
         psObj = checkForDamagedStruct(psDroid, nullptr);
         if (psObj)
         {
-#ifdef _WIN32
           if (!bMultiPlayer || myResponsibility(psDroid->player))
           {
-#endif
             orderDroidObj(psDroid, DORDER_REPAIR, psObj);
-#ifdef _WIN32
           }
-#endif
         }
       }
 
@@ -889,11 +881,9 @@ void orderCmdGroupBase(DROID_GROUP* psGroup, DROID_ORDER_DATA* psData)
   SDWORD xdiff, ydiff, currdist, mindist;
 
   
-#ifdef _WIN32
   if (bMultiPlayer && SendCmdGroup(psGroup, psData->x, psData->y, psData->psObj))
     // turn off multiplay messages,since we've send a group one instead.
     turnOffMultiMsg(TRUE);
-#endif
 
   if (psData->order == DORDER_RECOVER)
   {
@@ -923,7 +913,6 @@ void orderCmdGroupBase(DROID_GROUP* psGroup, DROID_ORDER_DATA* psData)
 
 // check the position of units giving fire support to this unit and tell
 // them to pull back if the sensor is going to move through them
-#ifdef _WIN32
 void orderCheckFireSupportPos(DROID* psSensor, DROID_ORDER_DATA* psOrder)
 {
   SDWORD fsy, fsnum;
@@ -1034,7 +1023,6 @@ static void orderPlayFireSupportAudio(BASE_OBJECT* psObj)
 #endif
 }
 
-#endif
 
 /* The base order function */
 void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
@@ -1338,10 +1326,8 @@ case DORDER_FIRESUPPORT:
 // let the order update deal with vtol droids
   if (!vtolDroid(psDroid))
     actionDroidObj(psDroid, DACTION_FIRESUPPORT, psOrder->psObj);
-#ifdef _WIN32
   if (psDroid->player == selectedPlayer)
     orderPlayFireSupportAudio(psOrder->psObj);
-#endif
   break;
 case DORDER_RETREAT:
 case DORDER_RUNBURN:
@@ -1365,11 +1351,7 @@ case DORDER_DESTRUCT:
   break;
 case DORDER_RTB:
   // send vtols back to their return pos
-#ifdef _WIN32
   if (vtolDroid(psDroid) && !bMultiPlayer && psDroid->player != selectedPlayer)
-#else
-    if (vtolDroid(psDroid) && psDroid->player != selectedPlayer)
-#endif
   {
     iDX = asVTOLReturnPos[psDroid->player].x;
     iDY = asVTOLReturnPos[psDroid->player].y;
@@ -1490,11 +1472,7 @@ if (psRepairFac != nullptr)
 else
 {
   // no repair facility or HQ go to the landing zone
-#ifdef _WIN32
   if (!bMultiPlayer && selectedPlayer == 0)
-#else
-      if (selectedPlayer == 0)
-#endif
     orderDroid(psDroid, DORDER_RTB);
   /*				orderDroidLoc(psDroid, DORDER_MOVE, getLandingX(psDroid->player),
           getLandingY(psDroid->player));*/
@@ -1629,10 +1607,8 @@ void orderDroid(DROID* psDroid, DROID_ORDER order)
   sOrder.order = order;
   orderDroidBase(psDroid, &sOrder);
 
-#ifdef _WIN32
   if (bMultiPlayer)
     SendDroidInfo(psDroid, order, 0, 0, nullptr);
-#endif
 }
 
 /* Check the order state of a droid */
@@ -1662,13 +1638,11 @@ void orderDroidLoc(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y)
 
   orderClearDroidList(psDroid);
 
-#ifdef _WIN32
   if (bMultiPlayer) //ajl
   {
     SendDroidInfo(psDroid, order, x, y, nullptr);
     turnOffMultiMsg(TRUE);	// msgs off.
   }
-#endif
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
@@ -1715,10 +1689,8 @@ void orderDroidObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj)
 
   orderClearDroidList(psDroid);
 
-#ifdef _WIN32
   if (bMultiPlayer) //ajl
     SendDroidInfo(psDroid, order, 0, 0, psObj);
-#endif
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
@@ -1923,7 +1895,6 @@ BOOL bOrderEffectDisplayed = FALSE;
 // add an order to a droids order list
 void orderDroidAdd(DROID* psDroid, DROID_ORDER_DATA* psOrder)
 {
-#ifdef _WIN32
   iVector position;
 
   
@@ -1961,13 +1932,11 @@ void orderDroidAdd(DROID* psDroid, DROID_ORDER_DATA* psOrder)
     addEffect(&position, EFFECT_WAYPOINT, WAYPOINT_TYPE, FALSE, nullptr, 0);
     bOrderEffectDisplayed = TRUE;
   }
-#endif
 }
 
 // do the next order from a droids order list
 BOOL orderDroidList(DROID* psDroid)
 {
-#ifdef _WIN32
   DROID_ORDER_DATA sOrder;
 
   if (psDroid->listSize > 0)
@@ -2018,23 +1987,19 @@ BOOL orderDroidList(DROID* psDroid)
 
     return TRUE;
   }
-#endif
   return FALSE;
 }
 
 // clear all the orders from the list
 void orderClearDroidList(DROID* psDroid)
 {
-#ifdef _WIN32		// ffs je
   psDroid->listSize = 0;
   memset(psDroid->asOrderList, 0, sizeof(ORDER_LIST) * ORDER_LIST_MAX);
-#endif
 }
 
 // check all the orders in the list for died objects
 void orderCheckList(DROID* psDroid)
 {
-#ifdef _WIN32
 
   SDWORD i = 0;
   while (i < psDroid->listSize)
@@ -2060,7 +2025,6 @@ void orderCheckList(DROID* psDroid)
     }
     else
       i++;
-#endif
 }
 
 // add a location order to a droids order list
@@ -2159,11 +2123,9 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
         if (intBuildSelectMode())
           return;
 
-#ifdef _WIN32
         if (!add && bMultiPlayer && SendGroupOrderSelected(static_cast<uint8_t>(player), x, y, nullptr))
           // turn off multiplay messages,since we've send a group one instead.
           turnOffMultiMsg(TRUE);
-#endif
 
         // remove any units from their command group
         for (psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
@@ -2433,11 +2395,9 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             DROID* psCurr,* psDemolish;
             DROID_ORDER order;
 
-#ifdef _WIN32
             if (!add && bMultiPlayer && SendGroupOrderSelected(static_cast<uint8_t>(player), 0, 0, psObj))
               // turn off multiplay messages,since we've send a group one instead.
               turnOffMultiMsg(TRUE);
-#endif
 
             // remove any units from their command group
             for (psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
@@ -2740,7 +2700,6 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               BOOL retVal, bMultiPlayGame;
               DROID* psTransport,* psNext;
 
-#ifdef _WIN32
 
               if (bMultiPlayer)
               {
@@ -2749,7 +2708,6 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                 sendDroidSecondary(psDroid, sec, State);
                 turnOffMultiMsg(TRUE);		// msgs off.
               }
-#endif
 
               // set the state for any droids in the command group
               if ((sec != DSO_RECYCLE) && psDroid->droidType == DROID_COMMAND && psDroid->psGroup != nullptr && psDroid->psGroup->type ==
@@ -2982,9 +2940,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
 
               psDroid->secondaryOrder = CurrState;
 
-#ifdef _WIN32
               turnOffMultiMsg(FALSE);
-#endif
 
               return retVal;
             }

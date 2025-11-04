@@ -470,11 +470,9 @@ void aiUpdateDroid(DROID* psDroid)
   // don't look for a target if doing something else
   if (!orderState(psDroid, DORDER_NONE) && !orderState(psDroid, DORDER_GUARD))
     lookForTarget = FALSE;
-#ifdef _WIN32		// ffs je
   // don't look for a target if there are any queued orders
   if (psDroid->listSize > 0)
     lookForTarget = FALSE;
-#endif
   // horrible check to stop droids looking for a target if
   // they would switch to the guard order in the order update loop
   if ((psDroid->order == DORDER_NONE) && (psDroid->player == selectedPlayer) && !vtolDroid(psDroid) &&
@@ -485,10 +483,8 @@ void aiUpdateDroid(DROID* psDroid)
   if (psDroid->droidType != DROID_COMMAND && psDroid->psGroup != nullptr && psDroid->psGroup->type == GT_COMMAND)
     lookForTarget = FALSE;
 
-#ifdef _WIN32
   if (bMultiPlayer && vtolDroid(psDroid) && isHumanPlayer(psDroid->player))
     lookForTarget = FALSE;
-#endif
 
   // do not choose another target if doing anything while guarding
   if (orderState(psDroid, DORDER_GUARD) && (psDroid->action != DACTION_NONE))
@@ -505,9 +501,7 @@ void aiUpdateDroid(DROID* psDroid)
 
   // only computer senosr droids in the single player game aquire targets
   if ((psDroid->droidType == DROID_SENSOR && psDroid->player == selectedPlayer)
-#ifdef _WIN32
     && !bMultiPlayer
-#endif
   )
     lookForTarget = FALSE;
 

@@ -97,10 +97,8 @@ extern BOOL structUsesPower(STRUCTURE* psStruct);
 extern BOOL droidUsesPower(DROID* psDroid);
 
 //won't bother with this on PSX unless starts being used too much!
-#ifdef _WIN32
 //this is a check cos there is a problem with the power but not sure where!!
 extern void powerCheck(BOOL bBeforePowerUsed, uint8_t player);
-#endif
 
 extern PLAYER_POWER* asPower[MAX_PLAYERS];
 

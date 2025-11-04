@@ -21,7 +21,6 @@ HIGHLIGHT buildSite;
 //
 void Edit3DInitVars(void) { buildState = BUILD3D_NONE; }
 
-#ifdef _WIN32
 /* Raises a tile by a #defined height */
 void raiseTile(UDWORD tile3dX, UDWORD tile3dY)
 {
@@ -67,7 +66,6 @@ void adjustTileHeight(MAPTILE* psTile, SDWORD adjust)
   if (newHeight >= MIN_TILE_HEIGHT AND newHeight <= MAX_TILE_HEIGHT)
     psTile->height = static_cast<unsigned char>(newHeight);
 }
-#endif
 
 BOOL inHighlight(UDWORD realX, UDWORD realY)
 {

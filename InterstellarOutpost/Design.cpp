@@ -95,10 +95,8 @@ using DES_PROPMODE = enum _des_propmode
 };
 DES_PROPMODE desPropMode;
 
-#ifdef _WIN32
 #define STRING_BUFFER_SIZE (32 * MAX_NAME_SIZE)
 char StringBuffer[STRING_BUFFER_SIZE];
-#endif
 
 /* Design screen positions */
 #define DESIGN_Y				(59 + D_H)	//the top left y value for all forms on the design screen
@@ -219,30 +217,15 @@ char StringBuffer[STRING_BUFFER_SIZE];
 #define DES_SYSTEMBUTTON_Y		10
 
 // Stat bar y positions.
-#ifdef _WIN32
 #define	DES_STATBAR_Y1	(DES_CLICKBARY)
 #define	DES_STATBAR_Y2	(DES_CLICKBARY+DES_CLICKBARHEIGHT + DES_CLICKGAP)
 #define	DES_STATBAR_Y3	(DES_CLICKBARY+(DES_CLICKBARHEIGHT + DES_CLICKGAP)*2)
 #define	DES_STATBAR_Y4	(DES_CLICKBARY+(DES_CLICKBARHEIGHT + DES_CLICKGAP)*3)
-#else
-#ifdef DISPLAYMODE_PAL
-	#define	DES_STATBAR_Y1	(DES_CLICKBARY)
-	#define	DES_STATBAR_Y2	(DES_CLICKBARY+DES_CLICKBARHEIGHT + DES_CLICKGAP-1)
-	#define	DES_STATBAR_Y3	(DES_CLICKBARY+(DES_CLICKBARHEIGHT + DES_CLICKGAP)*2)-2
-	#define	DES_STATBAR_Y4	(DES_CLICKBARY+(DES_CLICKBARHEIGHT + DES_CLICKGAP)*3)-4
-#else
-	#define	DES_STATBAR_Y1	(DES_CLICKBARY)
-	#define	DES_STATBAR_Y2	(DES_CLICKBARY+DES_CLICKBARHEIGHT + DES_CLICKGAP)
-	#define	DES_STATBAR_Y3	(DES_CLICKBARY+(DES_CLICKBARHEIGHT + DES_CLICKGAP)*2)
-	#define	DES_STATBAR_Y4	(DES_CLICKBARY+(DES_CLICKBARHEIGHT + DES_CLICKGAP)*3)
-#endif
-#endif
 
 /* the widget screen */
 extern W_SCREEN* psWScreen;
 
 /* the widget font */
-//extern PROP_FONT	*psWFont;
 extern int WFont;
 
 extern UDWORD objID;					// unique ID creation thing..
@@ -1157,9 +1140,7 @@ char* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
 static void intSetEditBoxTextFromTemplate(DROID_TEMPLATE* psTemplate)
 {
 #if SHOWTEMPLATENAME
-#ifdef _WIN32
 	widgSetString(psWScreen, IDDES_NAMEBOX, getStatName(psTemplate));
-#endif
 #else
 
   strcpy(aCurrName, "");
@@ -2935,10 +2916,8 @@ static BOOL intValidTemplate(DROID_TEMPLATE* psTempl)
   return TRUE;
 }
 
-#ifdef _WIN32
 // ajl. above function is static. A quick wrapper for the net stuff
 BOOL MultiPlayValidTemplate(DROID_TEMPLATE* psTempl) { return (intValidTemplate(psTempl)); }
-#endif
 
 void desCreateDefaultTemplate(void)
 {
@@ -2961,9 +2940,7 @@ void intRemoveDesign(void)
   newTemplate = FALSE;
 
   widgDelete(psWScreen, IDDES_POWERFORM);
-#ifdef _WIN32
   widgDelete(psWScreen, IDDES_NAMEBOX);
-#endif
   widgDelete(psWScreen, IDDES_TEMPLFORM);
   widgDelete(psWScreen, IDDES_TEMPLBASE);
   widgDelete(psWScreen, IDDES_COMPFORM);
@@ -3407,10 +3384,8 @@ void intProcessDesign(UDWORD id)
           /* remove template if found */
             if (psTempl)
             {
-#ifdef _WIN32
               if (bMultiPlayer)		//ajl. inform others of template destruction.
                 SendDestroyTemplate(psTempl);
-#endif
 
               /*CAN'T ASSUME THIS - there are some templates that don't get passed 
             into the design screen*/
@@ -3778,13 +3753,8 @@ void intProcessDesign(UDWORD id)
 
                 if (CurrentStatsTemplate)
                 {
-#ifdef _WIN32
                   pie_SetGeometricOffset((DES_CENTERFORMX + DES_3DVIEWX) + (DES_3DVIEWWIDTH / 2),
                                          (DES_CENTERFORMY + DES_3DVIEWY) + (DES_3DVIEWHEIGHT / 4) + 32);
-#else
-		SetGeomOffset( XToPSX( ((DES_CENTERFORMX+DES_3DVIEWX) + (DES_3DVIEWWIDTH/2)) ),
-					   YToPSX( ((DES_CENTERFORMY+DES_3DVIEWY) + (DES_3DVIEWHEIGHT/2) + 32)) );
-#endif
 
                   Rotation.x = -30;
                   Rotation.y = iRY;

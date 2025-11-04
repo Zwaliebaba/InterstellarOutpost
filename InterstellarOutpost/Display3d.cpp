@@ -1203,10 +1203,8 @@ void renderAnimComponent(COMPONENT_OBJECT* psObj)
     else
       brightness = pie_MAX_BRIGHT_LEVEL;
 
-#ifdef _WIN32
     if (getRevealStatus() && !godMode)
       brightness = avGetObjLightLevel(psParentObj, brightness);
-#endif
     brightness = lightDoFogAndIllumination(brightness, getCentreX() - posX, getCentreZ() - posY, &specular);
 
     pie_Draw3DShape(psObj->psShape, 0, iPlayer, brightness, specular, pie_NO_BILINEAR, 0);
@@ -1448,18 +1446,14 @@ void displayStaticObjects(void)
               else if (((RES_EXTRACTOR*)psStructure->pFunctionality)->active)
               {
                 displayAnimation(psAnimObj, FALSE);
-#ifdef _WIN32
                 if (selectedPlayer == psStructure->player)
                   audio_PlayObjStaticTrack(psStructure, ID_SOUND_OIL_PUMP_2);
-#endif
               }
               else
               {
                 /* hold anim on first frame */
                 displayAnimation(psAnimObj, TRUE);
-#ifdef _WIN32
                 audio_StopObjTrack(psStructure, ID_SOUND_OIL_PUMP_2);
-#endif
               }
             }
           }
@@ -1720,12 +1714,10 @@ void renderFeature(FEATURE* psFeature)
     if (psFeature->psStats->subType == FEAT_SKYSCRAPER)
       objectShimmy((BASE_OBJECT*)psFeature);
 
-#ifdef _WIN32
     if (godMode OR bForceDraw)
       brightness = 200;
     else if (getRevealStatus())
       brightness = avGetObjLightLevel((BASE_OBJECT*)psFeature, brightness);
-#endif
 
     brightness = lightDoFogAndIllumination(brightness, getCentreX() - featX, getCentreZ() - featY, &specular);
     if (psFeature->psStats->subType == FEAT_OIL_RESOURCE)
@@ -1900,7 +1892,6 @@ void renderStructure(STRUCTURE* psStructure)
 
   // -------------------------------------------------------------------------------
   /* Power stations and factories have pulsing lights  */
-#ifdef _WIN32	// not on the playstation they dont
   if (psStructure->sDisplay.imd->numFrames > 0)
   {
     /*OK, so we've got a hack for a new structure - its a 2x2 wall but 
@@ -1915,8 +1906,6 @@ void renderStructure(STRUCTURE* psStructure)
   }
   else
     animFrame = 0;
-#else
-#endif
   playerFrame = getPlayerColour(psStructure->player);// psStructure->player
 
   // -------------------------------------------------------------------------------
@@ -1972,12 +1961,10 @@ void renderStructure(STRUCTURE* psStructure)
       buildingBrightness = 200 + brightVar;
     }
 
-#ifdef _WIN32
     if (godMode)
       buildingBrightness = buildingBrightness;
     else if (getRevealStatus())
       buildingBrightness = avGetObjLightLevel((BASE_OBJECT*)psStructure, buildingBrightness);
-#endif
     buildingBrightness = lightDoFogAndIllumination(buildingBrightness, getCentreX() - structX, getCentreZ() - structY, &specular);
 
     /* Draw the building's base first */
@@ -2286,12 +2273,10 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
 
       buildingBrightness = 200 + brightVar;
     }
-#ifdef _WIN32
     if (godMode)
       buildingBrightness = buildingBrightness;
     else if (getRevealStatus())
       buildingBrightness = avGetObjLightLevel((BASE_OBJECT*)psStructure, buildingBrightness);
-#endif
     brightness = lightDoFogAndIllumination(buildingBrightness, getCentreX() - structX, getCentreZ() - structY, &specular);
 
     //first check if partially built - ANOTHER HACK!
@@ -2566,14 +2551,12 @@ BOOL renderWallSection(STRUCTURE* psStructure)
       buildingBrightness = 200 + brightVar;
     }
 
-#ifdef _WIN32
     if (godMode)
     {
       /* NOP */
     }
     else if (getRevealStatus())
       buildingBrightness = avGetObjLightLevel((BASE_OBJECT*)psStructure, buildingBrightness);
-#endif
 
     brightness = lightDoFogAndIllumination(buildingBrightness, getCentreX() - structX, getCentreZ() - structY, &specular);
 

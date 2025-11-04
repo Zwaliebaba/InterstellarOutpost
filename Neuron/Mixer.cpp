@@ -7,9 +7,6 @@ static BOOL bMixerOK = FALSE;
 
 static BOOL mixer_GetVolumeControlID(DWORD dwComponentType, DWORD* pdwControlID, DWORD* piVolRange)
 {
-#ifndef _WIN32
-	return TRUE;
-#else
   MMRESULT mmRes;
   UINT i;
   MIXERLINE mixerLine;
@@ -62,47 +59,35 @@ static BOOL mixer_GetVolumeControlID(DWORD dwComponentType, DWORD* pdwControlID,
   FREE(aMixerControl);
 
   return bControlFound;
-#endif
 }
 
 void mixer_SaveWinVols()
 {
-#ifdef _WIN32
   g_iWinVolWav = mixer_GetWavVolume();
   g_iWinVolCD = mixer_GetCDVolume();
-#endif
 }
 
 void mixer_RestoreWinVols()
 {
-#ifdef _WIN32
   /* restore Windows volumes */
   mixer_SetWavVolume(g_iWinVolWav);
   mixer_SetCDVolume(g_iWinVolCD);
-#endif
 }
 
 void mixer_SaveIngameVols()
 {
-#ifdef _WIN32
   g_iInGameVolWav = mixer_GetWavVolume();
   g_iInGameVolCD = mixer_GetCDVolume();
-#endif
 }
 
 void mixer_RestoreIngameVols()
 {
-#ifdef _WIN32
   mixer_SetWavVolume(g_iInGameVolWav);
   mixer_SetCDVolume(g_iInGameVolCD);
-#endif
 }
 
 BOOL mixer_Open(void)
 {
-#ifndef _WIN32
-	return TRUE;
-#else
   MIXERCAPS mixerCaps;
   MMRESULT mmRes;
 
@@ -135,24 +120,18 @@ BOOL mixer_Open(void)
   mixer_SaveWinVols();
 
   return TRUE;
-#endif
 }
 
 void mixer_Close(void)
 {
-#ifdef _WIN32
   mixer_RestoreWinVols();
 
   if (bMixerOK == TRUE)
     mixerClose(g_hMixer);
-#endif
 }
 
 static SDWORD mixer_GetVolume(DWORD dwControlID, DWORD iVolRange)
 {
-#ifndef _WIN32
-	return 100;
-#else
   SDWORD iVol = 0;
   MMRESULT mmRes;
   MIXERCONTROLDETAILS mixerCntlDetails;
@@ -174,14 +153,10 @@ static SDWORD mixer_GetVolume(DWORD dwControlID, DWORD iVolRange)
   }
 
   return iVol;
-#endif
 }
 
 static void mixer_SetVolume(DWORD dwControlID, DWORD iVolRange, SDWORD iVol)
 {
-#ifndef _WIN32
-	return;
-#else
   MMRESULT mmRes;
   MIXERCONTROLDETAILS mixerCntlDetails;
   MIXERCONTROLDETAILS_UNSIGNED mxCntrlDetUnSigned;
@@ -202,33 +177,24 @@ static void mixer_SetVolume(DWORD dwControlID, DWORD iVolRange, SDWORD iVol)
     if ((mmRes = mixerSetControlDetails((HMIXEROBJ)g_hMixer, &mixerCntlDetails, MIXER_GETCONTROLDETAILSF_VALUE)) != MMSYSERR_NOERROR)
       return;
   }
-#endif
 }
 
 SDWORD mixer_GetCDVolume(void)
 {
-#ifdef _WIN32
   return mixer_GetVolume(g_dwCDControlID, g_iVolRangeCD);
-#endif
 }
 
 void mixer_SetCDVolume(SDWORD iVol)
 {
-#ifdef _WIN32
   mixer_SetVolume(g_dwCDControlID, g_iVolRangeCD, iVol);
-#endif
 }
 
 SDWORD mixer_GetWavVolume(void)
 {
-#ifdef _WIN32
   return mixer_GetVolume(g_dwWavControlID, g_iVolRangeWav);
-#endif
 }
 
 void mixer_SetWavVolume(SDWORD iVol)
 {
-#ifdef _WIN32
   mixer_SetVolume(g_dwWavControlID, g_iVolRangeWav, iVol);
-#endif
 }

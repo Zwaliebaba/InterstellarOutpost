@@ -148,22 +148,9 @@ BOOL iV_GetTextDetails(char Char, UWORD* Width, UWORD* Height, SWORD* YOffset, u
     {
       UWORD ImageID = Font->AsciiTable[Index];
 
-#ifdef _WIN32
       *Width = iV_GetImageWidth(Font->FontFile, ImageID);
       *Height = iV_GetImageHeight(Font->FontFile, ImageID);
       *YOffset = iV_GetImageYOffset(Font->FontFile, ImageID);
-#else
-      {
-        IMAGEDEF* Image;
-        Image = &(Font->FontFile->ImageDefs[ImageID]);
-        *Width = Image->Width;
-        *Height = Image->Height;
-        *YOffset = Image->YOffset;
-        *U = Image->Tu;
-        *V = Image->Tv;
-        *TpageID = Image->TPageID;
-      }
-#endif
       return TRUE;
     }
     *Width = Font->FontSpaceSize;
@@ -191,19 +178,11 @@ int iV_GetCharWidth(char Char)
     {
       UWORD ImageID = Font->AsciiTable[Index];
 
-#ifdef _WIN32
       Width = iV_GetImageWidth(Font->FontFile, ImageID) + 1;
-#else
-      Width = iV_GetImageWidth(Font->FontFile, ImageID) + 2;
-#endif
     }
     else
     {
-#ifdef _WIN32
       Width = Font->FontSpaceSize;
-#else
-      Width = PSXToWidth(Font->FontSpaceSize);
-#endif
     }
   }
 
@@ -500,28 +479,18 @@ void pie_DrawText(const char* string, UDWORD x, UDWORD y)
     }
     else if (Index == ASCII_SPACE)
     {
-#ifdef _WIN32
       x += Font->FontSpaceSize;
-#else
-      x += PSXToWidth(Font->FontSpaceSize);
-
-#endif
     }
     else
     {
       UWORD ImageID = Font->AsciiTable[Index];
       pie_TextRender(Font->FontFile, ImageID, x, y);
 
-#ifdef _WIN32
       x += iV_GetImageWidth(Font->FontFile, ImageID) + 1;
-#else
-      x += iV_GetImageWidth(Font->FontFile, ImageID) + 2;
-#endif
     }
 
     // Don't use this any more, If the text needs to wrap then use
     // pie_DrawFormattedText() defined above.
-#ifdef _WIN32
     /* New bit to make text wrap */
     if (x > (pie_GetVideoBufferWidth() - Font->FontSpaceSize))
     {
@@ -529,7 +498,6 @@ void pie_DrawText(const char* string, UDWORD x, UDWORD y)
       x = 0;
       y += iV_GetTextLineSize();
     }
-#endif
     string++;
   }
 }
@@ -580,7 +548,6 @@ void pie_RenderCharToSurface(UDWORD* lpSurface, SDWORD pitch, IMAGEFILE* ImageFi
 
 #endif
 
-#if defined(_WIN32) || defined(ROTATEDTEXT)
 
 void pie_DrawText270(const char* String, int XPos, int YPos)
 {
@@ -588,9 +555,7 @@ void pie_DrawText270(const char* String, int XPos, int YPos)
   UWORD ImageID;
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
 
-#ifdef _WIN32
   if (pie_Hardware())
-#endif
     YPos += iV_GetImageWidth(Font->FontFile, Font->AsciiTable[33]) + 1;
 
   pie_BeginTextRender(Font->FontColourIndex);
@@ -604,11 +569,7 @@ void pie_DrawText270(const char* String, int XPos, int YPos)
       ImageID = Font->AsciiTable[Index];
       pie_TextRender270(Font->FontFile, ImageID, XPos, YPos);
 
-#ifdef _WIN32
       YPos -= (iV_GetImageWidth(Font->FontFile, ImageID) + 1);
-#else
-      YPos -= (iV_GetImageWidth(Font->FontFile, ImageID) + 2);
-#endif
     }
     else
       YPos -= (Font->FontSpaceSize);
@@ -616,7 +577,6 @@ void pie_DrawText270(const char* String, int XPos, int YPos)
   }
 }
 
-#endif
 
 void pie_BeginTextRender(SWORD ColourIndex)
 {

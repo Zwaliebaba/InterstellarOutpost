@@ -42,12 +42,7 @@ void tipInitialize(void) { tipState = TIP_NONE; }
 // Set the global toop tip text colour.
 void widgSetTipColour(W_SCREEN* psScreen, uint8_t red, uint8_t green, uint8_t blue)
 {
-#ifdef _WIN32
   TipColour = -1;					// use bitmap colourings.
-#else
-//	TipColour = screenGetCacheColour(red,green,blue);
-	TipColour = (uint8_t)pal_GetNearestColour(red,green,blue);
-#endif
 }
 
 /*
@@ -91,13 +86,8 @@ void tipStop(WIDGET* psSource)
     tipState = TIP_NONE;
 }
 
-#ifdef _WIN32
 #define RIGHTBORDER		(0)
 #define BOTTOMBORDER	(0)
-#else
-#define RIGHTBORDER		(24)
-#define BOTTOMBORDER	(16)
-#endif
 
 /* Update and possibly display the tip */
 void tipDisplay(void)
@@ -144,12 +134,7 @@ void tipDisplay(void)
 
         /* Position the text */
         fx = tx + TIP_HGAP;
-#ifdef PSX
-			ty = (ty + 1) & 0xfffe;
-			fy = ty + (th - iV_GetTextLineSize())/2 - iV_GetTextAboveBase();
-#else
         fy = ty + (th - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
-#endif
 
         /* Note the time */
         startTime = GetTickCount();

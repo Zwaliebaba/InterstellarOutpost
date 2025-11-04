@@ -17,7 +17,7 @@
 
 //*************************************************************************
 
-extern int iV_FileOpen(char* fname, int mode, int buffersize);
+extern int iV_FileOpen(const char* fname, int mode, int buffersize);
 extern int iV_FileGet(int fd);
 extern void iV_FileClose(int fd);
 extern int iV_FilePut(int fd, int8 c);

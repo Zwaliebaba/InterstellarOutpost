@@ -75,11 +75,9 @@ void releaseMapSurface(iSurface* pSurface)
   /* Free up old alloaction if necessary */
   if (pSurface != nullptr)
   {
-#ifdef _WIN32
     /* Free up old buffer if necessary */
     if (pSurface->buffer != nullptr)
       FREE(pSurface->buffer);
-#endif
     FREE(pSurface);
   }
 }

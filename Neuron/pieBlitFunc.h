@@ -17,7 +17,7 @@
  *	Global ProtoTypes
  */
 
-void bufferTo16Bit(uint8_t* origBuffer, UWORD* newBuffer, BOOL b3DFX);
+void bufferTo16Bit(const uint8_t* origBuffer, UWORD* newBuffer, BOOL b3DFX);
 
 extern void pie_Line(int x0, int y0, int x1, int y1, uint32 colour);
 extern void pie_Box(int x0, int y0, int x1, int y1, uint32 colour);

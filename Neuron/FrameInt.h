@@ -20,7 +20,6 @@ extern HWND hWndMain;
 
 /* Initialize the double buffered display */
 
-#ifdef _WIN32
 extern BOOL screenInitialize(UDWORD width,			// Display width
                              UDWORD height,			// Display height
                              UDWORD bitDepth,		// Display bit depth
@@ -31,16 +30,6 @@ extern BOOL screenInitialize(UDWORD width,			// Display width
                              BOOL bDDraw,			// Whether to create ddraw surfaces												// video memory
                              HWND hWindow);		// The main windows handle
 
-#else
-							 // ffs js
-extern BOOL screenInitialize(UDWORD		width,			// Display width
-							 UDWORD		height,			// Display height
-							 UDWORD		bitDepth,		// Display bit depth
-							 BOOL		fullScreen,		// Whether to start windowed
-														// or full screen.
-							 HANDLE		hWindow);		// The main windows handle
-
-#endif
 
 /* Release the DD objects */
 extern void screenShutDown(void);
@@ -115,10 +104,8 @@ using FLIP_STATE = enum _flip_state
 };
 extern FLIP_STATE screenFlipState;
 
-#ifdef _WIN32
 // The critical section for the screen flipping
 extern CRITICAL_SECTION sScreenFlipCritical;
 
 // The semaphore for the screen flipping
 extern HANDLE hScreenFlipSemaphore;
-#endif

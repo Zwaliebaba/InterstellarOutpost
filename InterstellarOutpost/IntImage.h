@@ -7,7 +7,6 @@
 #define FILLBLUE 128
 #define FILLTRANS 128
 
-#ifdef _WIN32
 // Sprite image structure.
 using IMAGE = struct
 {
@@ -19,10 +18,6 @@ using IMAGE = struct
   SDWORD XOffset;	// X offset for drawing.
   SDWORD YOffset;	// Y offset for drawing.
 };
-#else
-#include "ImagePSX.h"
-#include "gamefx.h"
-#endif
 
 enum
 {
@@ -96,15 +91,9 @@ extern IMAGEFRAME FrameText;
 // A few useful defined tabs.
 extern TABDEF StandardTab;
 extern TABDEF SystemTab;
-#ifdef _WIN32
 extern TABDEF SmallTab;
-#endif
 
-#ifdef _WIN32
 #include "intfac.h"		// Interface image id's.
-#else
-#include "intpsx.h"
-#endif
 
 extern BOOL imageInitBitmaps(void);
 

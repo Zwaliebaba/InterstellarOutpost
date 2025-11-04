@@ -101,11 +101,7 @@
 #define HEAVY_DROID					1//3
 
 //max that can be available from home
-#ifdef _WIN32
 #define MAX_DROIDS					80
-#else
-#define MAX_DROIDS					40
-#endif
 
 /* the widget screen */
 extern W_SCREEN* psWScreen;
@@ -153,19 +149,6 @@ void initTransporters(void)
 BOOL intRefreshTransporter(void)
 {
   //printf("intRefreshTransporter\n");
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-	   static BOOL res;
-
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		res = _intRefreshTransporter();
-		SetSpAltNormal();
-
-		return res;
-	}
-#endif
   return _intRefreshTransporter();
 }
 
@@ -186,25 +169,6 @@ static BOOL _intRefreshTransporter(void)
 
 BOOL intAddTransporter(DROID* psSelected, BOOL offWorld)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-
-	   static 	DROID *_psSelected;
-	   static  BOOL _offWorld;
-	   static BOOL res;
-
-		_psSelected=psSelected;
-		_offWorld=offWorld;
-
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		res = _intAddTransporter(_psSelected,_offWorld);
-		SetSpAltNormal();
-
-		return res;
-	}
-#endif
   return (_intAddTransporter(psSelected, offWorld));
 }
 
@@ -235,18 +199,11 @@ static BOOL _intAddTransporter(DROID* psSelected, BOOL offWorld)
     Animate = FALSE;
   }
 
-#ifdef _WIN32
   if (intIsRefreshing())
     Animate = FALSE;
-#else
-	Animate = FALSE;
-#endif
 
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_BACK);
-#endif
   sFormInit.formID = 0;
   sFormInit.id = IDTRANS_FORM;
   sFormInit.style = WFORM_PLAIN;
@@ -272,7 +229,6 @@ static BOOL _intAddTransporter(DROID* psSelected, BOOL offWorld)
   ////	SetMouseFormPosition(&sFormInit);
   //#endif
 
-#ifdef _WIN32
   /* Add the close button */
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDTRANS_FORM;
@@ -288,7 +244,6 @@ static BOOL _intAddTransporter(DROID* psSelected, BOOL offWorld)
   sButInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_CLOSEHILIGHT, IMAGE_CLOSE);
   if (!widgAddButton(psWScreen, &sButInit))
     return FALSE;
-#endif
 
   if (!intAddTransButtonForm())
     return FALSE;
@@ -309,9 +264,6 @@ static BOOL _intAddTransporter(DROID* psSelected, BOOL offWorld)
 BOOL intAddTransporterContents(void)
 {
   W_FORMINIT sFormInit;
-#ifdef PSX
-	W_LABINIT		sLabInit;
-#endif
   W_BUTINIT sButInit;
   W_FORMINIT sButFInit;
   BOOL Animate = TRUE;
@@ -325,18 +277,11 @@ BOOL intAddTransporterContents(void)
     AlreadyUp = TRUE;
   }
 
-#ifdef _WIN32
   if (intIsRefreshing())
     Animate = FALSE;
-#else
-	Animate = FALSE;
-#endif
 
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_BACK);
-#endif
   sFormInit.formID = 0;
   sFormInit.id = IDTRANS_CONTENTFORM;
   sFormInit.style = WFORM_PLAIN;
@@ -362,7 +307,6 @@ BOOL intAddTransporterContents(void)
   ////	SetMouseFormPosition(&sFormInit);
   //#endif
 
-#ifdef _WIN32
   /* Add the close button */
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDTRANS_CONTENTFORM;
@@ -378,7 +322,6 @@ BOOL intAddTransporterContents(void)
   sButInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_CLOSEHILIGHT, IMAGE_CLOSE);
   if (!widgAddButton(psWScreen, &sButInit))
     return FALSE;
-#endif
 
   //	Now done further down.
   //	if (!intAddTransContentsForm())
@@ -412,9 +355,7 @@ BOOL intAddTransporterContents(void)
   }*/
 
   //add the Launch button - if on a mission, or all the time on the PSX
-#ifdef _WIN32
   if (onMission)
-#endif
   {
     memset(&sButFInit, 0, sizeof(W_FORMINIT));
     sButFInit.formID = IDTRANS_CONTENTFORM;
@@ -443,7 +384,6 @@ BOOL intAddTransporterContents(void)
 /*This is used to display the transporter button and capacity when at the home base ONLY*/
 BOOL intAddTransporterLaunch(DROID* psDroid)
 {
-#ifdef _WIN32
   //W_BUTINIT		sButInit;
   W_FORMINIT sButInit;		//needs to be a clickable form now
   W_LABINIT sLabInit;
@@ -504,11 +444,6 @@ BOOL intAddTransporterLaunch(DROID* psDroid)
       flashMissionButton(IDTRANS_LAUNCH);
   }
 
-#else
-	//set up the static transporter
-	psCurrTransporter = psDroid;
-
-#endif
 
   return TRUE;
 }
@@ -572,9 +507,6 @@ BOOL intAddTransButtonForm(void)
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FARFORE);
-#endif
   /* Add the transporter and status buttons */
   memset(&sBFormInit, 0, sizeof(W_FORMINIT));
   memset(&sBFormInit2, 0, sizeof(W_FORMINIT));
@@ -705,9 +637,6 @@ BOOL intAddTransContentsForm(void)
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FARFORE);
-#endif
 
   /* Add the transporter contents buttons */
   memset(&sBFormInit, 0, sizeof(W_FORMINIT));
@@ -783,16 +712,9 @@ BOOL intAddDroidsAvailForm(void)
     Animate = FALSE;
   }
 
-#ifdef _WIN32
   if (intIsRefreshing())
     Animate = FALSE;
-#else
-	Animate = FALSE;
-#endif
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_BACK);
-#endif
 
   /* Add the droids available form */
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -822,7 +744,6 @@ BOOL intAddDroidsAvailForm(void)
   ////	SetMouseFormPosition(&sFormInit);
   //#endif
 
-#ifdef _WIN32
   /* Add the close button */
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDTRANS_DROIDS;
@@ -838,7 +759,6 @@ BOOL intAddDroidsAvailForm(void)
   sButInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_CLOSEHILIGHT, IMAGE_CLOSE);
   if (!widgAddButton(psWScreen, &sButInit))
     return FALSE;
-#endif
 
   //now add the tabbed droids available form
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -852,11 +772,7 @@ BOOL intAddDroidsAvailForm(void)
 
   sFormInit.majorPos = WFORM_TABTOP;
   sFormInit.minorPos = WFORM_TABNONE;
-#ifdef _WIN32
   sFormInit.majorSize = (OBJ_TABWIDTH / 2);
-#else
-	sFormInit.majorSize = OBJ_TABWIDTH;
-#endif
   sFormInit.majorOffset = OBJ_TABOFFSET;
   sFormInit.tabVertOffset = (OBJ_TABHEIGHT / 2);
   sFormInit.tabMajorThickness = OBJ_TABHEIGHT;
@@ -884,19 +800,12 @@ BOOL intAddDroidsAvailForm(void)
     sFormInit.aNumMinors[i] = 1;
 
   sFormInit.pFormDisplay = intDisplayObjectForm;
-#ifdef _WIN32
   sFormInit.pUserData = static_cast<void*>(&SmallTab);
-#else
-	sFormInit.pUserData = (void*)&StandardTab;
-#endif
   sFormInit.pTabDisplay = intDisplayTab;
 
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FARFORE);
-#endif
 
   /* Add the droids available buttons */
   memset(&sBFormInit, 0, sizeof(W_FORMINIT));
@@ -1220,9 +1129,6 @@ static void _intProcessTransporter(UDWORD id)
 /* Remove the Transporter widgets from the screen */
 void intRemoveTrans(void)
 {
-#ifdef PSX
-	intRemoveTransNoAnim();
-#else
   W_TABFORM* Form;
 
   // Start the window close animation.
@@ -1235,7 +1141,6 @@ void intRemoveTrans(void)
   intRemoveTransContent();
   intRemoveTransDroidsAvail();
   intMode = INT_NORMAL;
-#endif
 }
 
 /* Remove the Transporter Content widgets from the screen w/o animation!*/
@@ -1251,9 +1156,6 @@ void intRemoveTransNoAnim(void)
 /* Remove the Transporter Content widgets from the screen */
 void intRemoveTransContent(void)
 {
-#ifdef PSX
-	intRemoveTransContentNoAnim();
-#else
   W_TABFORM* Form;
 
   // Start the window close animation.
@@ -1265,7 +1167,6 @@ void intRemoveTransContent(void)
     Form->pUserData = static_cast<void*>(0);	// Used to signal when the close anim has finished.
     ClosingTransCont = TRUE;
   }
-#endif
 }
 
 /* Remove the Transporter Content widgets from the screen w/o animation!*/
@@ -1278,9 +1179,6 @@ void intRemoveTransContentNoAnim(void)
 /* Remove the Transporter Droids Avail widgets from the screen */
 void intRemoveTransDroidsAvail(void)
 {
-#ifdef PSX
-	intRemoveTransDroidsAvailNoAnim();
-#else
   W_TABFORM* Form;
 
   // Start the window close animation.
@@ -1294,7 +1192,6 @@ void intRemoveTransDroidsAvail(void)
     //remember which tab we were on
     widgGetTabs(psWScreen, IDTRANS_DROIDTAB, &objMajor, &objMinor);
   }
-#endif
 }
 
 /* Remove the Transporter Droids Avail widgets from the screen w/o animation!*/
@@ -1537,9 +1434,6 @@ BOOL launchTransporter(DROID* psTransporter)
     //deselect all droids/structs etc
     //clearSelection(); - we're deselecting 3 lines below!?
 
-#ifdef PSX
-		CancelTacticalScroll();	// Cancel tactical view if active.
-#endif
 
     //automatic from the script call to startMission now AB 12/05/97
     //launchMission();
@@ -1691,12 +1585,10 @@ void processLaunchTransporter(void)
       psForm = (W_CLICKFORM*)widgGetFromID(psWScreen,IDTRANS_LAUNCH);
       if (psForm)
         formSetClickState(psForm, WBUT_LOCK);
-#ifdef _WIN32
       //disable the form so can't add any more droids into the transporter
       psForm = (W_CLICKFORM*)widgGetFromID(psWScreen,IDTRANTIMER_BUTTON);
       if (psForm)
         formSetClickState(psForm, WBUT_LOCK);
-#endif
       launchTransporter(psCurrTransporter);
       //set the data for the transporter timer
       widgSetUserData(psWScreen, IDTRANTIMER_DISPLAY, psCurrTransporter);
@@ -1718,15 +1610,9 @@ SDWORD bobTransporterHeight(void)
   // it will not 'bounce' off the top _and_ bottom of
   // it's movemment arc.
 
-#ifdef _WIN32
   angle = gameTime % 4320;
   val = angle / 12;
   val = 10 * (SIN(DEG(val)));
-#else
-	angle = gameTime%4320;
-	val = angle/12;
-	val = 5 * (SIN(DEG(val)));
-#endif
 
   return (val / 4096);
 }
@@ -1734,7 +1620,6 @@ SDWORD bobTransporterHeight(void)
 /*causes one of the mission buttons (Launch Button or Mission Timer) to start flashing*/
 void flashMissionButton(UDWORD buttonID)
 {
-#ifdef _WIN32
   W_TABFORM* psForm;
 
   //get the button from the id
@@ -1753,13 +1638,11 @@ void flashMissionButton(UDWORD buttonID)
         Fatal("flashMissionButton: Unknown button ID");
         break;
     }
-#endif
 }
 
 /*stops one of the mission buttons (Launch Button or Mission Timer) flashing*/
 void stopMissionButtonFlash(UDWORD buttonID)
 {
-#ifdef _WIN32
   W_TABFORM* psForm;
 
   //get the button from the id
@@ -1778,7 +1661,6 @@ void stopMissionButtonFlash(UDWORD buttonID)
         Fatal("stopMissionButtonFlash: Unknown button ID");
         break;
     }
-#endif
 }
 
 /* set current transporter (for script callbacks) */

@@ -74,9 +74,7 @@ BOOL audio_Shutdown()
   if (g_bAudioEnabled == FALSE)
     return TRUE;
 
-#ifdef _WIN32
   sound_StopAll();
-#endif
 
   bOK = sound_Shutdown();
 
@@ -456,7 +454,6 @@ void* audio_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize)
 //
 BOOL audio_SetTrackVals(char szFileName[], BOOL bLoop, int* piID, int iVol, int iPriority, int iAudibleRadius, int VagID)
 {
-#ifdef _WIN32		// F.F.S.
 
   /* if audio not enabled return TRUE to carry on game without audio */
   if (g_bAudioEnabled == FALSE)
@@ -480,14 +477,6 @@ BOOL audio_SetTrackVals(char szFileName[], BOOL bLoop, int* piID, int iVol, int 
     return FALSE;
   }
   return sound_SetTrackVals(psTrack, bLoop, *piID, iVol, iPriority, iAudibleRadius, VagID);
-#else
-  {
-    UDWORD TrackID;
-
-    sscanf(szFileName, "%d", &TrackID);
-    printf("audio_SetTrackVals [%s] TrackNum=%d VagID=%d\n", szFileName, TrackID);
-  } return (TRUE);
-#endif
 }
 
 BOOL audio_SetTrackValsHashName(UDWORD hash, BOOL bLoop, int iTrack, int iVol, int iPriority, int iAudibleRadius, int VagID)
@@ -643,7 +632,6 @@ BOOL audio_PlayObjDynamicTrack(void* psObj, int iTrack, AUDIO_CALLBACK pUserCall
 
 BOOL audio_PlayStream(const char szFileName[], SDWORD iVol, AUDIO_CALLBACK pUserCallback)
 {
-#ifdef _WIN32
   AUDIO_SAMPLE* psSample;
 
   /* if audio not enabled return TRUE to carry on game without audio */
@@ -664,9 +652,6 @@ BOOL audio_PlayStream(const char szFileName[], SDWORD iVol, AUDIO_CALLBACK pUser
   }
 
   return FALSE;
-#else
-  return TRUE;
-#endif
 }
 
 void audio_StopObjTrack(void* psObj, int iTrack)
@@ -704,9 +689,6 @@ void audio_PlayTrack(int iTrack)
   if (g_bAudioEnabled == FALSE || g_bAudioPaused == TRUE || g_bStopAll == TRUE)
     return;
 
-#ifdef PSX
-  KeyOnSFX(iTrack, 0);	// play sfx to try it out
-#else
 
   HEAP_ALLOC(g_psSampleHeap, (void**)&psSample);
   if (psSample != nullptr)
@@ -725,7 +707,6 @@ void audio_PlayTrack(int iTrack)
       HEAP_FREE(g_psSampleHeap, psSample);
     }
   }
-#endif
 }
 
 void audio_StopTrack(int iTrack)
@@ -780,9 +761,7 @@ void audio_ResumeAll(void)
 
   g_bAudioPaused = FALSE;
 
-#ifdef _WIN32
   sound_ResumeAll();
-#endif
 }
 
 void audio_StopAll(void)
@@ -793,7 +772,6 @@ void audio_StopAll(void)
   if (g_bAudioEnabled == FALSE)
     return;
 
-#ifdef _WIN32
   DBPRINTF(("audio_StopAll called\n"));
 
   g_bStopAll = TRUE;
@@ -821,12 +799,10 @@ void audio_StopAll(void)
   g_bStopAll = FALSE;
 
   DBPRINTF(("audio_StopAll done\n"));
-#endif
 }
 
 void audio_CheckAllUnloaded() { sound_CheckAllUnloaded(); }
 
-#ifdef _WIN32
 LPDIRECTSOUND audio_GetDirectSoundObj(void)
 {
   /* return if audio not enabled */
@@ -835,7 +811,6 @@ LPDIRECTSOUND audio_GetDirectSoundObj(void)
 
   return sound_GetDirectSoundObj();
 }
-#endif
 
 SDWORD audio_GetTrackID(char szFileName[])
 {

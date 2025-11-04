@@ -374,11 +374,7 @@ UWORD AsciiLookup[256] =
   IMAGE_ASCII63,	//4
   IMAGE_ASCII63,	//5
   IMAGE_ASCII63,	//6
-#ifdef _WIN32
     IMAGE_ASCII42,	//7		//weird mapping - an asterisk mapping
-#else
-    IMAGE_ASCII63,	//8
-#endif
     IMAGE_ASCII63,	//8
     IMAGE_ASCII63,	//9
     IMAGE_ASCII63,	//10
@@ -413,11 +409,7 @@ UWORD AsciiLookup[256] =
     IMAGE_ASCII39,	//39	'
     IMAGE_ASCII40,	//40	(
     IMAGE_ASCII41,	//41	)
-#ifdef _WIN32
     IMAGE_ASTERISK,	//42	*
-#else
-    IMAGE_ASCII42,	//42	*
-#endif
     IMAGE_ASCII43,	//43	+
     IMAGE_ASCII44,	//44	,
     IMAGE_ASCII45,	//45	-
@@ -769,23 +761,17 @@ BOOL systemShutdown(void)
   BLOCK_DESTROY(psMapHeap);
   BLOCK_DESTROY(psMissionHeap);
 
-#ifdef _WIN32
   if (!bDisableLobby && !multiShutdown())		// ajl. init net stuff
     return FALSE;
-#endif
 
-#ifdef _WIN32
   if (audio_Disabled() == FALSE && !audio_Shutdown())
     return FALSE;
-#endif
 
 #if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
   mixer_Close();
 #endif
 
-#ifdef _WIN32
   FREE(DisplayBuffer);
-#endif
 
   iV_ShutDown();
 
@@ -996,14 +982,10 @@ BOOL stageOneInitialize(void)
   if (!gridInitialize())
     return FALSE;
 
-#ifdef _WIN32
   if (!environInit())
     return FALSE;
   // reset speed limiter
   moveSetFormationSpeedLimiting(TRUE);
-#else
-  moveSetFormationSpeedLimiting(FALSE);
-#endif
 
   initMission();
   initTransporters();
@@ -1153,10 +1135,8 @@ BOOL stageTwoShutDown(void)
   if (!mechShutdown())
     return FALSE;
 
-#ifdef _WIN32
   if (!ShutdownRadar())
     return FALSE;
-#endif
 
   intShutDown();
 
@@ -1183,10 +1163,8 @@ BOOL stageThreeInitialize(void)
 
   loopMissionState = LMS_NORMAL;
 
-#ifdef _WIN32
   // reset the clock to normal speed
   gameTimeResetMod();
-#endif
 
   if (!init3DView())	// Initialize 3d view stuff. After resLoad cause it needs the game palette initialised.
     return FALSE;
@@ -1195,7 +1173,6 @@ BOOL stageThreeInitialize(void)
   //initLighting();
   initLighting(0, 0, mapWidth, mapHeight);
 
-#ifdef _WIN32
 
   if (bMultiPlayer)
   {
@@ -1209,7 +1186,6 @@ BOOL stageThreeInitialize(void)
   preProcessVisibility();
   atmosInitSystem();
   closeLoadingScreen();			// reset the loading screen.
-#endif
 
   if (!fpathInitialize())
     return FALSE;
@@ -1240,9 +1216,7 @@ BOOL stageThreeInitialize(void)
 
   setAllPauseStates(FALSE);
 
-#ifdef _WIN32		// ffs JS   (and its a global!)
   if (getLevelLoadType() != GTYPE_SAVE_MIDMISSION)
-#endif
     eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_GAMEINIT));
 
   return TRUE;

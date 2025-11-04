@@ -349,7 +349,6 @@ void updateCurrentPower(POWER_GEN* psPowerGen, UDWORD player)
 	}
 }*/
 
-#ifdef _WIN32
 // only used in multiplayer games.
 void setPower(UDWORD player, UDWORD avail)
 {
@@ -361,7 +360,6 @@ void setPower(UDWORD player, UDWORD avail)
   pwrcSetPlayerCryptPower(player, asPower[player]->currentPower);
 }
 
-#endif
 
 /*sets the initial value for the power*/
 void setPlayerPower(UDWORD power, UDWORD player)
@@ -685,7 +683,6 @@ BOOL droidUsesPower(DROID* psDroid)
 }
 
 //won't bother with this on PSX unless starts being used too much!
-#ifdef _WIN32
 //this is a check cos there is a problem with the power but not sure where!!
 void powerCheck(BOOL bBeforePowerUsed, uint8_t player)
 {
@@ -714,4 +711,3 @@ void powerCheck(BOOL bBeforePowerUsed, uint8_t player)
     }
   }
 }
-#endif

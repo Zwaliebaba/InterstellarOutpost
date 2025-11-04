@@ -305,12 +305,7 @@ UDWORD rayPointsToAngle(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
   xdiff = x2 - x1;
   ydiff = y1 - y2;
 
-#ifdef _WIN32
   angle = static_cast<SDWORD>((NUM_RAYS / 2) * atan2(xdiff, ydiff) / PI);
-#else
-	angle = (SDWORD)ratan2(xdiff, ydiff);
-	angle = angle_PSX2WORLD(angle);
-#endif
 
   angle += NUM_RAYS / 2;
   angle = angle % NUM_RAYS;
@@ -445,11 +440,7 @@ iVector	pos;
         heightDif = height - gHeight;
 
       /* Work out the angle to this point from start point */
-#ifdef _WIN32
       newPitch = RAD_TO_DEG(atan2(MAKEFRACT(heightDif),MAKEFRACT(dist)));
-#else
-			newPitch = MAKEFRACT((SDWORD)angle_PSX2World( ratan2(heightDif, dist) ));
-#endif
 
       /* Is this the steepest we've found? */
       if (newPitch > gPitch)

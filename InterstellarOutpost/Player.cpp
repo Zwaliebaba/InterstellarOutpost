@@ -84,18 +84,11 @@ void playerUpdate(UDWORD player)
   //	DROID		*psCurr;
   //	STRUCTURE	*psStruct;
 
-#ifdef _WIN32
   if ((!bMultiPlayer) && (player == 0))		// this'll have to come out to allow p1 AI
     // currently stops the whole thing crashing. 
     return;
   if (bMultiPlayer && (isHumanPlayer(player)))
     return;
-#else
-	if (player == 0) 
-	{
-		return;
-	}
-#endif
 }
 
 /* deal with a new droid being built by a factory */

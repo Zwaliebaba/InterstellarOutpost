@@ -131,12 +131,10 @@ extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
     else if (objectType == RENDER_PROXMSG)
       z = bucketCalculateZ(objectType, pObject);
 
-#ifdef _WIN32
       //		else if(objectType == RENDER_PARTICLE)
       //		{
       //			z = bucketCalculateZ(objectType, pObject);
       //		}
-#endif
     else if (objectType == RENDER_WATERTILE)
       z = bucketCalculateZ(objectType, pObject);
       /*		else if(objectType == RENDER_PROJECTILE)//rendered solid so sort by state
@@ -208,11 +206,9 @@ extern BOOL bucketRenderCurrentList(void)
     {
       switch (thisTag->objectType)
       {
-#ifdef _WIN32
         case RENDER_PARTICLE:
           renderParticle(static_cast<ATPART*>(thisTag->pObject));
           break;
-#endif
         case RENDER_EFFECT:
           renderEffect(static_cast<EFFECT*>(thisTag->pObject));
           break;
@@ -237,11 +233,9 @@ extern BOOL bucketRenderCurrentList(void)
 #endif
           break;
         case RENDER_TILE:
-#ifdef _WIN32
           if (pie_Hardware())
             drawTerrainTile(static_cast<TILE_BUCKET*>(thisTag->pObject)->i, static_cast<TILE_BUCKET*>(thisTag->pObject)->j);
           else
-#endif
             drawTexturedTile(static_cast<TILE_BUCKET*>(thisTag->pObject)->i, static_cast<TILE_BUCKET*>(thisTag->pObject)->j);
           break;
 
@@ -305,7 +299,6 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 
   switch (objectType)
   {
-#ifdef _WIN32
     case RENDER_PARTICLE:
       px = g_player.p.x & (TILE_UNITS - 1);
       pz = g_player.p.z & (TILE_UNITS - 1);
@@ -336,7 +329,6 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       }
 #endif
       break;
-#endif
     case RENDER_PROJECTILE://not depth sorted 
     case RENDER_PROJECTILE_TRANSPARENT:
       static_cast<PROJ_OBJECT*>(pObject)->psWStats;

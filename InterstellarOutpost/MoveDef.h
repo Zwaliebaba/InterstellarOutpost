@@ -1,10 +1,6 @@
 #pragma once
 
-#ifdef PSX
-#define TRAVELSIZE			70
-#else
 #define TRAVELSIZE			100
-#endif
 
 using PATH_POINT = struct _path_point
 {
@@ -61,9 +57,7 @@ using MOVE_CONTROL = struct _move_control
   UWORD iAttackRuns;
 
   // added for vtol movement
-#ifdef _WIN32
   FRACT fz;
-#endif
 
   /* Only needed for Alex's movement update ? */
   //	UDWORD	timeStarted;

@@ -779,9 +779,7 @@ extern "C"
   //
   // Structure for a wave that will get audio from user callback function.
   //
-#if defined(_WIN32)
   using LPQMIXSTREAMCALLBACK = void(__cdecl*)(void* buffer, DWORD bytes, void* user);
-#endif
 #if defined(MACINTOSH)
     typedef void (* LPQMIXSTREAMCALLBACK)(void* buffer, DWORD bytes, void* user);
 #endif

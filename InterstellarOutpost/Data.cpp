@@ -428,9 +428,7 @@ static void dataRESCHRelease(const void* pData)
 /* Load the Research stats */
 static BOOL bufferRESCHLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RESCH);
-#endif
 
   //check to see if already loaded
   if (numResearch > 0)
@@ -448,9 +446,7 @@ static BOOL bufferRESCHLoad(const char* pBuffer, UDWORD size, void** ppData)
 /* Load the research pre-requisites */
 static BOOL bufferRPREREQLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RPREREQ);
-#endif
 
   if (!loadResearchPR(pBuffer, size))
     return FALSE;
@@ -463,9 +459,7 @@ static BOOL bufferRPREREQLoad(const char* pBuffer, UDWORD size, void** ppData)
 /* Load the research components made redundant */
 static BOOL bufferRCOMPREDLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RCOMPRED);
-#endif
 
   if (!loadResearchArtefacts(pBuffer, size, RED_LIST))
     return FALSE;
@@ -478,9 +472,7 @@ static BOOL bufferRCOMPREDLoad(const char* pBuffer, UDWORD size, void** ppData)
 /* Load the research component results */
 static BOOL bufferRCOMPRESLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RCOMPRES);
-#endif
 
   if (!loadResearchArtefacts(pBuffer, size, RES_LIST))
     return FALSE;
@@ -493,9 +485,7 @@ static BOOL bufferRCOMPRESLoad(const char* pBuffer, UDWORD size, void** ppData)
 /* Load the research structures required */
 static BOOL bufferRSTRREQLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RSTRREQ);
-#endif
 
   if (!loadResearchStructures(pBuffer, size, REQ_LIST))
     return FALSE;
@@ -508,9 +498,7 @@ static BOOL bufferRSTRREQLoad(const char* pBuffer, UDWORD size, void** ppData)
 /* Load the research structures made redundant */
 static BOOL bufferRSTRREDLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RSTRRED);
-#endif
 
   if (!loadResearchStructures(pBuffer, size, RED_LIST))
     return FALSE;
@@ -620,8 +608,6 @@ BOOL dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData)
   if (!iV_PCXLoadMem((int8*)pBuffer, psSprite, nullptr))
   {
     DBERROR(("IMGPAGE load failed"));
-    FREE(psSprite);
-    return FALSE;
   }
 
   *ppData = psSprite;
@@ -1089,7 +1075,7 @@ static RES_TYPE_MIN ResourceTypes[] = {
 /* Pass all the data loading functions to the framework library */
 BOOL dataInitLoadFuncs(void)
 {
-  // init the cheat system;
+  // init the cheat system
   resetCheatHash();
 
   RES_TYPE_MIN* CurrentType = ResourceTypes; // point to the first entry

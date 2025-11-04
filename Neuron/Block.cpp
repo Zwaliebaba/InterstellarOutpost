@@ -11,13 +11,8 @@
 #define DEBUG_GROUP0
 
 /* What functions to use for the real malloc and free */
-#ifdef _WIN32
 #define RMALLOC		malloc
 #define RFREE		free
-#else
-#define RMALLOC		malloc3
-#define RFREE		free3
-#endif
 
 /* Whether allocated memory is initialised to a value and whether the memory
  * is trashed before it is freed.
@@ -148,34 +143,6 @@ void blkPrintDetails(BLOCK_HEAP* psHeap)
 // report on the blocks
 void blkReport(void)
 {
-#ifdef PSX
-#ifdef FINALBUILD
-  {
-    BLOCK_HEAP* psCurHeap;
-    char Buffer[256];
-    psCurHeap = psBlockList;
-
-    sprintf(Buffer, "BlockReport (MISSIONBLOCK) -used %d of %d\n",
-            ((UDWORD)psCurHeap->psBlocks->pFree) - (UDWORD)psCurHeap->psBlocks->pMem,
-            psCurHeap->psBlocks->size);	// out of mem in block area ... increase in init.c
-    prnt(1, Buffer, 0, 0);
-
-    psCurHeap = psCurHeap->psNext;
-
-    sprintf(Buffer, "BlockReport (MAPBLOCK) -used %d of %d\n",
-            ((UDWORD)psCurHeap->psBlocks->pFree) - (UDWORD)psCurHeap->psBlocks->pMem,
-            psCurHeap->psBlocks->size);	// out of mem in block area ... increase in init.c
-    prnt(1, Buffer, 0, 0);
-
-    psCurHeap = psCurHeap->psNext;
-
-    sprintf(Buffer, "BlockReport (GAMEBLOCK) -used %d of %d\n",
-            ((UDWORD)psCurHeap->psBlocks->pFree) - (UDWORD)psCurHeap->psBlocks->pMem,
-            psCurHeap->psBlocks->size);	// out of mem in block area ... increase in init.c
-    prnt(1, Buffer, 0, 0);
-  }
-#endif
-#endif
 
 #ifdef _DEBUG
   UDWORD BlockNumber = 0;

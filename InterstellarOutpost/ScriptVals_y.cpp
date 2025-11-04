@@ -1284,19 +1284,6 @@ yyEncore:
             }
             break;
           case ST_SOUND:
-#ifdef PSX
-						if (yypvt[0].sInit.type != IT_INDEX)
-						{
-							scrv_error("Typemismatch for variable %d", yypvt[-2].vindex);
-							YYABORT;
-						}
-						if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (UDWORD) yypvt[0].sInit.index))
-						{
-							scrv_error("Set Value Failed for %s", yypvt[-2].vindex );
-							YYABORT;
-						}
-		
-#else
 
             if (yypvt[0].sInit.type != IT_STRING)
             {
@@ -1313,7 +1300,6 @@ yyEncore:
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
             }
-#endif
             break;
           case ST_RESEARCH:
             if (yypvt[0].sInit.type != IT_STRING)

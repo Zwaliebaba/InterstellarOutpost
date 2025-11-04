@@ -47,10 +47,6 @@ using EFFECT_TYPE = enum
   EXPLOSION_TYPE_KICKUP,
   EXPLOSION_TYPE_LAND_LIGHT,
   EXPLOSION_TYPE_SHOCKWAVE,
-#ifdef PSX
-EXPLOSION_TYPE_POWERMODULE,
-EXPLOSION_TYPE_RESEARCHMODULE,
-#endif
   //EXPLOSION_TYPE_SKYSCRAPER,
 
   GRAVITON_TYPE_STANDARD,
@@ -102,11 +98,7 @@ using LAND_LIGHT_SPEC = enum
   LL_OUTER
 };
 
-#ifdef _WIN32
 #define MAX_EFFECTS	2500
-#else
-#define MAX_EFFECTS	150
-#endif
 #define	GRAVITON_GRAVITY	((FRACT)-800)
 #define	EFFECT_X_FLIP		0x1
 #define	EFFECT_Y_FLIP		0x2
@@ -146,10 +138,6 @@ using LAND_LIGHT_SPEC = enum
 #define	BLOOD_FRAME_DELAY			(150)
 #define DESTRUCTION_FRAME_DELAY		(200)
 
-#ifdef PSX
-#define EXPLOSION_POWERMODULE_FRAME_DELAY	(32)
-#define EXPLOSION_RESEARCHMODULE_FRAME_DELAY		(32)
-#endif
 #define SHOCK_WAVE_HEIGHT	(64)
 
 #define	TESLA_SPEED					(170)// + (30 - rand()%60))
@@ -242,10 +230,5 @@ extern BOOL writeFXData(char* pFileName);
 extern void effectSetSize(UDWORD size);
 extern void effectSetLandLightSpec(LAND_LIGHT_SPEC spec);
 
-#ifdef PSX	// PSX specific prototypes.
-extern void rendEffect(EFFECT *psEffect,UDWORD Scale,PIE *Params);
-extern void rendMultiPIERot(iIMDShape *Shape,UWORD frameNumber,
-				iVector *Position,iVector *Rotation,iVector *Offset,UDWORD Scale,PIE *Params);
-#endif
 
 #endif

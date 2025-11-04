@@ -160,24 +160,16 @@ using MAPTILE = struct _maptile
   uint8_t height;			// The height at the top left of the tile
   uint8_t illumination;	// How bright is this tile?
   UWORD texture;		// Which graphics texture is on this tile
-#ifdef _WIN32
   uint8_t bMaxed;
   uint8_t level;
 
   uint8_t inRange;		// sensor range display.
-#endif
 };
 
 /* The maximum map size */
-#ifdef _WIN32
 #define MAP_MAXWIDTH	256
 #define MAP_MAXHEIGHT	256
 #define MAP_MAXAREA		(256*256)
-#else
-#define MAP_MAXWIDTH	256			// Maximum value for map width.
-#define MAP_MAXHEIGHT	256			// Maximum value for map height.
-#define MAP_MAXAREA		(192*128)	// Maximum value for map width * map height
-#endif
 #define TILE_MAX_HEIGHT		(255 * ELEVATION_SCALE)
 #define TILE_MIN_HEIGHT		  0
 
@@ -229,18 +221,7 @@ extern void mapSaveTexture(void);
 /* A post process for the water tiles in map to ensure height integrity */
 extern void mapWaterProcess(void);
 
-#ifdef _WIN32
 #define FUNCINLINE _inline
-#else
-
-#undef FUNCINLINE
-#ifdef DEFINE_MAPINLINE
-#define FUNCINLINE 
-#else
-#define FUNCINLINE __inline extern
-#endif
-
-#endif
 
 /* Return a pointer to the tile structure at x,y */
 FUNCINLINE MAPTILE* mapTile(UDWORD x, UDWORD y)

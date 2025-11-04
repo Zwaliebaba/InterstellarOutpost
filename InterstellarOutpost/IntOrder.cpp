@@ -21,11 +21,7 @@
 #define ORDER_BUTGAP	4
 #define ORDER_BOTTOMY	318	+ E_H
 
-#ifdef _WIN32
 #define MAX_SELECTED_DROIDS	100	// Max size of selected droids list.
-#else
-#define MAX_SELECTED_DROIDS	16	// Max size of selected droids list.
-#endif
 #define MAX_AVAILABLE_ORDERS 16	// Max available orders list.
 #define MAX_DISPLAYABLE_ORDERS 11	// Max number of displayable orders.
 #define MAX_ORDER_BUTS 5		// Max number of buttons for a given order.
@@ -137,13 +133,11 @@ ORDERBUTTONS OrderButtons[NUM_ORDERS] = {
     {IMAGE_ORD_FIREDES_UP, 0, 0}, {IMAGE_ORD_FIREDES_UP, 0, 0}, {IMAGE_DES_HILIGHT, 0, 0}, {STR_DORD_FIREDES, 0, 0},
     {DSS_FIREDES_SET, static_cast<SECONDARY_STATE>(0), static_cast<SECONDARY_STATE>(0)}
   },
-#ifdef _WIN32	// No patrol button on PSX.
   {
     ORDBUTCLASS_NORMAL, DSO_PATROL, DSS_PATROL_MASK, ORD_BTYPE_BOOLEAN, ORD_JUSTIFY_COMBINE, IDORDER_PATROL, 1, 0, {IMAGE_ORD_PATROLUP, 0, 0},
     {IMAGE_ORD_PATROLUP, 0, 0}, {IMAGE_DES_HILIGHT, 0, 0}, {STR_DORD_PATROL, 0, 0},
     {DSS_PATROL_SET, static_cast<SECONDARY_STATE>(0), static_cast<SECONDARY_STATE>(0)}
   },
-#endif
   {
     ORDBUTCLASS_NORMAL, DSO_HALTTYPE, DSS_HALT_MASK, ORD_BTYPE_RADIO, static_cast<ORDBUTTONJUSTIFY>(ORD_JUSTIFY_CENTER | ORD_JUSTIFY_NEWLINE),
     IDORDER_HALT_TYPE, 3, 0, {IMAGE_ORD_PERSUEUP, IMAGE_ORD_GUARDUP, IMAGE_ORD_HALTUP}, {IMAGE_ORD_PERSUEUP, IMAGE_ORD_GUARDUP, IMAGE_ORD_HALTUP},
@@ -153,12 +147,7 @@ ORDERBUTTONS OrderButtons[NUM_ORDERS] = {
   {
     ORDBUTCLASS_NORMAL, DSO_RETURN_TO_LOC, DSS_RTL_MASK, ORD_BTYPE_RADIO, static_cast<ORDBUTTONJUSTIFY>(ORD_JUSTIFY_CENTER | ORD_JUSTIFY_NEWLINE),
     IDORDER_RETURN, 3, 0,
-#ifdef _WIN32
     {IMAGE_ORD_RTRUP, IMAGE_ORD_GOTOHQUP, IMAGE_ORD_EMBARKUP}, {IMAGE_ORD_RTRUP, IMAGE_ORD_GOTOHQUP, IMAGE_ORD_EMBARKUP},
-#else
-		{IMAGE_ORD_GOTOREPAIR,	IMAGE_ORD_GOTOHQUP,	IMAGE_ORD_EMBARK},
-		{IMAGE_ORD_GOTOREPAIR,	IMAGE_ORD_GOTOHQUP,	IMAGE_ORD_EMBARK},
-#endif
     {IMAGE_DES_HILIGHT, IMAGE_DES_HILIGHT, IMAGE_DES_HILIGHT}, {STR_DORD_RETREPAIR, STR_DORD_RETBASE, STR_DORD_EMBARK},
     {DSS_RTL_REPAIR, DSS_RTL_BASE, DSS_RTL_TRANSPORT},
   },
@@ -270,11 +259,9 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
   DROID* Droid;
   STRUCTURE* psStructure;
 
-#ifdef _WIN32
   if (bInTutorial)
     // No RMB orders in tutorial!!
     return (FALSE);
-#endif
   // Is the form already up?
   if (widgGetFromID(psWScreen,IDORDER_FORM) != nullptr)
   {
@@ -314,9 +301,6 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
     psStructure = nullptr;
   }
 
-#ifdef PSX
-	Animate = FALSE;
-#endif
 
   //	intResetScreen(TRUE);
   setWidgetsStatus(TRUE);
@@ -356,9 +340,6 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
   widgEndScreen(psWScreen);
 
   /* Create the basic form */
-#ifdef PSX
-	WidgSetOTIndex(OT2D_BACK);
-#endif
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
   sFormInit.formID = 0;
   sFormInit.id = IDORDER_FORM;
@@ -378,13 +359,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
     sFormInit.pDisplay = intDisplayPlainForm;
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
-#ifdef PSX
-//	// Position the mouse in the center of this form.
-//	SetCurrentSnapFormID(&InterfaceSnap,sFormInit.id);
-	WidgSetOTIndex(OT2D_FARFORE);
-#endif
 
-#ifdef _WIN32
   // Add the close button.
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDORDER_FORM;
@@ -400,7 +375,6 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
   sButInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_CLOSEHILIGHT, IMAGE_CLOSE);
   if (!widgAddButton(psWScreen, &sButInit))
     return FALSE;
-#endif
 
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDORDER_FORM;
@@ -577,13 +551,6 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
 
       if (!bHidden)
       {
-#ifdef PSX
-				// bit of a hack this, don't want to set the recycle confirm
-				// button as the current snap since it's greyed out to start with.
-				if(sButInit.id != IDORDER_RECYCLE+1) {
-					intSetCurrentCursorPosition(&InterfaceSnap,sButInit.id);
-				}
-#endif
         sButInit.x = static_cast<SWORD>(sButInit.x + sButInit.width + ORDER_BUTGAP);
       }
       sButInit.id++;
@@ -602,10 +569,6 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
   Form->height = static_cast<UWORD>(Height + CLOSE_HEIGHT + ORDER_BUTGAP);
   Form->y = static_cast<SWORD>((ORDER_BOTTOMY - Form->height));
 
-#ifdef PSX
-	OrderCenterX = Form->x + Form->width/2;
-	OrderCenterY = Form->y + Form->height/2;
-#endif
 
   OrderUp = TRUE;
 
@@ -812,19 +775,6 @@ static BOOL _intRefreshOrder(void)
 BOOL intRefreshOrder(void)
 {
   //	DBPRINTF(("intRefreshOrder\n"));
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-	   static BOOL res;
-
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		res = _intRefreshOrder();
-		SetSpAltNormal();
-
-		return res;
-	}
-#endif
   return _intRefreshOrder();
 }
 
@@ -832,21 +782,6 @@ BOOL intRefreshOrder(void)
 //BOOL intAddOrder(DROID *Droid)
 BOOL intAddOrder(BASE_OBJECT* psObj)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static DROID *_Droid;
-		static BOOL ret;
-
-		_Droid = Droid;
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		ret = _intAddOrder(_Droid);
-		SetSpAltNormal();
-
-		return ret;
-	}
-#endif
   //changed to a BASE_OBJECT to accomodate the factories - AB 21/04/99
   //return _intAddOrder(Droid);
   return _intAddOrder(psObj);
@@ -854,20 +789,6 @@ BOOL intAddOrder(BASE_OBJECT* psObj)
 
 void intProcessOrder(UDWORD id)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static UWORD _id;
-
-		_id = id;
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		_intProcessOrder(_id);
-		SetSpAltNormal();
-
-		return;
-	}
-#endif
   _intProcessOrder(id);
 }
 
@@ -875,9 +796,6 @@ void intProcessOrder(UDWORD id)
 //
 void intRemoveOrder(void)
 {
-#ifdef PSX
-	intRemoveOrderNoAnim();
-#else
   W_TABFORM* Form;
 
   widgDelete(psWScreen, IDORDER_CLOSE);
@@ -894,7 +812,6 @@ void intRemoveOrder(void)
     NumSelectedDroids = 0;
     psSelectedFactory = nullptr;
   }
-#endif
 }
 
 // Remove the droids order screen without animation.

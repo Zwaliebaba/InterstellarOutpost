@@ -535,7 +535,6 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
         return nullptr;
       }
 
-#ifndef PSX
       audioName[0] = '\0';
       sscanf(pViewMsgData, ",%d,%d,%d,%[^','],%d%n", &LocX, &LocY, &LocZ, &audioName, &proxType, &cnt);
       pViewMsgData += cnt;
@@ -557,20 +556,6 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
           return nullptr;
         }
       }
-#else
-      sscanf(pViewMsgData, ",%d,%d,%d,%d,%d%n", &LocX, &LocY, &LocZ,
-        &audioID, &proxType, &cnt);
-      pViewMsgData += cnt;
-#ifdef _DEBUG
-      if (((audioID < 0) || (audioID >= ID_MAX_SOUND)) &&
-        (audioID != NO_SOUND))
-      {
-        DBERROR(("Invalid Proximity message Sound ID - %d for message %s",
-          audioID, audioName));
-        return FALSE;
-      }
-#endif
-#endif
 
       static_cast<VIEW_PROXIMITY*>(psViewData->pData)->audioID = audioID;
 

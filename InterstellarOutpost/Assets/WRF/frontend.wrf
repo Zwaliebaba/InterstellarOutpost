@@ -61,6 +61,5 @@ file		AUDIOCFG	"frontaud.cfg"
 
 directory	"messages\strings"
 file		STR_RES		"Strings.txt"
-// NOTE THE NEW LOCATION FOLKS - ALEXM
 file		STR_RES		"Names.txt"
 

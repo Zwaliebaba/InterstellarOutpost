@@ -66,7 +66,6 @@ void clustInitialize(void)
 }
 
 // check the cluster usage
-#ifdef _WIN32
 void clustValidateUsage()
 {
   SDWORD cluster, player, droidUsage, structUsage;
@@ -107,7 +106,6 @@ void clustValidateUsage()
     }
   }
 }
-#endif
 
 // update routine for the cluster system
 void clusterUpdate(void)
@@ -298,7 +296,6 @@ SDWORD clustFindUnused(void)
 // display the current clusters
 void clustDisplay(void)
 {
-#ifdef _WIN32
   SDWORD cluster, map, player;
   DROID* psDroid;
   STRUCTURE* psStruct;
@@ -362,7 +359,6 @@ void clustDisplay(void)
       if (found) { CONPRINTF(ConsoleString, (ConsoleString, "%s", aBuff)); }
     }
   }
-#endif
 }
 
 // update the cluster information for an object

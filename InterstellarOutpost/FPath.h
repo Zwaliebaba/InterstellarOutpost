@@ -5,16 +5,12 @@
 
 // limit the number of iterations for astar
 #define FPATH_MAX_ROUTE_INIT	400
-#ifdef _WIN32
 extern SDWORD astarMaxRoute;
 #  ifdef _DEBUG
 #    define FPATH_LOOP_LIMIT	(astarMaxRoute / 2)
 #  else
 #    define FPATH_LOOP_LIMIT	astarMaxRoute
 #  endif
-#else
-#  define FPATH_LOOP_LIMIT	100
-#endif
 
 // return values for routing
 using FPATH_RETVAL = enum _fpath_retval

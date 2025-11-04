@@ -46,7 +46,6 @@ static UDWORD sweep;
 static uint8_t colBlack, colWhite, colRadarBorder, colGrey;
 
 // colours for each clan on the radar map.
-#ifdef _WIN32
 #define CAMPAIGNS	3
 static UDWORD clanColours[CAMPAIGNS][MAX_PLAYERS] = {
   {81, 243, 231, 1, 182, 187, 207, 195}, {81, 243, 231, 1, 182, 187, 207, 195}, {81, 243, 231, 1, 182, 187, 207, 195},
@@ -57,27 +56,6 @@ static UDWORD flashColours[CAMPAIGNS][MAX_PLAYERS] = {
   {165, 165, 165, 165, 255, 165, 165, 165}, {165, 165, 165, 165, 255, 165, 165, 165},
 };
 
-#else
-#define CAMPAIGNS	4	// Cams 1,2,3 and fastplay.
-static UDWORD		clanColours[CAMPAIGNS][MAX_PLAYERS] = 
-{
-//Player 0 Player (GREEN) 48 236 104
-//Player 1 New Paradigm (YELLOW) 255 255 0 (if bleeds, make G = 200)
-//Player 2 Collective (RED) 223 62 98
-//Player 3 Nexus (BLUE) 47 62 238
-	{81,245,207,197},
-	{81,245,207,197},
-	{81,245,207,197},
-	{81,245,207,197},
-};
-static UDWORD		flashColours[CAMPAIGNS][MAX_PLAYERS] = 
-{
-{165,165,165,165}, // everything flashes red when attacked.
-{165,165,165,165}, 
-{165,165,165,165}, 
-};
-//static UDWORD		clanColours[MAX_PLAYERS] = {255,255,255,255}; // nb black is white on radar.
-#endif
 
 static uint8_t tileColours[NUM_TILES];
 static BOOL radarStrobe;
@@ -125,31 +103,13 @@ void radarInitVars(void)
 //called for when a new mission is started
 void resetRadarRedraw(void) { RadarRedraw = TRUE; }
 
-#ifdef PSX
-// Now allocated in system initialise 
-void AllocateRadarArea(void)
-{
-	radarBuffer=MALLOC(RADWIDTH*RADHEIGHT);
-}
-
-uint8_t *getRadarBuffer(void)
-{
-	return radarBuffer;
-}
-
-#endif
 
 BOOL InitRadar(void)
 {
-#ifdef _WIN32
   radarBuffer = static_cast<uint8_t*>(MALLOC(RADWIDTH*RADHEIGHT));
   if (radarBuffer == nullptr)
     return FALSE;
   memset(radarBuffer, 0,RADWIDTH * RADHEIGHT);
-#else
-	if(radarBuffer==NULL) return FALSE;
-	memset(radarBuffer,0,(RADWIDTH/2)*(RADHEIGHT/2));
-#endif
 
   RadarImage.TPageID = RADAR_3DFX_TPAGEID;	// 3dfx only,radar is hard coded to texture page 31 - sort this out?
   RadarImage.Tu = 0;
@@ -177,24 +137,16 @@ void SetRadarZoom(UWORD ZoomLevel)
 {
   ASSERT_TEXT(ZoomLevel <= MAX_RADARZOOM,"SetRadarZoom: Max radar zoom exceeded");
 
-#ifdef _WIN32
   if (ZoomLevel != RadarZoom)
   {
     RadarZoom = ZoomLevel;
     RadarRedraw = TRUE;
   }
-#else
-	ZoomLevel = 1;
-#endif
 }
 
 UDWORD GetRadarZoom(void)
 {
-#ifdef _WIN32
   return RadarZoom;
-#else
-	return 1;
-#endif
 }
 
 // Given a position within the radar, return a world coordinate.
@@ -264,11 +216,7 @@ void SetRadarStrobe(UDWORD x, UDWORD y)
 //
 static void CalcRadarPixelSize(UWORD* SizeH, UWORD* SizeV)
 {
-#ifdef _WIN32
   UWORD Size = 1 << RadarZoom;
-#else
-	UWORD Size = (UWORD)(1<<(RadarZoom+1));
-#endif
   *SizeH = Size;
   *SizeV = Size;
 
@@ -397,9 +345,6 @@ void drawRadar(void)
 	scrollMaxY = scrollMinY+127;
 #endif
 
-#ifdef PSX
-	DrawRadar_PSX();
-#else
 
   CalcRadarPixelSize(&boxSizeH, &boxSizeV);
   CalcRadarScroll(boxSizeH, boxSizeV);
@@ -424,7 +369,6 @@ void drawRadar(void)
   UpdateRadar(boxSizeH, boxSizeV);
 
   RadarRedraw = FALSE;
-#endif // End of #ifdef PSX ... else
 }
 
 void downloadAtStartOfFrame(void) { pie_DownLoadRadar(radarBuffer,RADAR_3DFX_TPAGEID); }
@@ -454,14 +398,8 @@ static void ClearRadar(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD bo
   UNUSEDPARAMETER(boxSizeH);
   UNUSEDPARAMETER(boxSizeV);
 
-#ifdef PSX
-	Modulus /= 2;
-	RadWidth = RadarWidth/2;
-	RadHeight = RadarHeight/2;
-#else
   RadWidth = RadarWidth;
   RadHeight = RadarHeight;
-#endif
 
   Scr = screen;
   for (SDWORD i = 0; i < RadWidth; i++)
@@ -495,16 +433,6 @@ static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
   SDWORD OffsetY;
   uint8_t ShadeDiv = 0;
 
-#ifdef PSX
-	Modulus /= 2;
-	SizeH = boxSizeH / 2;
-	SizeV = boxSizeV / 2;
-	VisWidth = RadVisWidth / 2;
-	VisHeight = RadVisHeight / 2;
-	SweepPos = (sweep - RadarOffsetY) / 2;
-	OffsetX = RadarOffsetX / 2;
-	OffsetY = RadarOffsetY / 2;
-#else
   SizeH = boxSizeH;
   SizeV = boxSizeV;
   VisWidth = RadVisWidth;
@@ -512,7 +440,6 @@ static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
   SweepPos = sweep - RadarOffsetY;
   OffsetX = RadarOffsetX;
   OffsetY = RadarOffsetY;
-#endif
 
   ASSERT_TEXT( (SizeV!=0) && (SizeV!=0) ,"Zero pixel size" );
 
@@ -633,16 +560,6 @@ static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UW
   uint8_t flashCol;
   uint8_t camNum;
 
-#ifdef PSX
-	Modulus = Modulus / 2;
-	SizeH = boxSizeH / 2 ;
-	SizeV = boxSizeV / 2;
-	VisWidth = RadVisWidth / 2;
-	VisHeight = RadVisHeight / 2;
-//	SweepPos = (sweep - RadarOffsetY) / 2;
-	OffsetX = RadarOffsetX / 2;
-	OffsetY = RadarOffsetY / 2;
-#else
   SizeH = boxSizeH;
   SizeV = boxSizeV;
   VisWidth = RadVisWidth;
@@ -650,18 +567,13 @@ static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UW
   //	SweepPos = sweep - RadarOffsetY;
   OffsetX = RadarOffsetX;
   OffsetY = RadarOffsetY;
-#endif
 
   SweepPos = sweep - RadarOffsetY;
 
   if ((SweepPos < 0) || (SweepPos >= RadVisHeight))
     return;
 
-#ifdef _WIN32
   camNum = getCampaignNumber() - 1;
-#else
-	camNum = getLevelDataSetNum();
-#endif
 
   /* Show droids on map - go through all players */
   for (clan = 0; clan < MAX_PLAYERS; clan++)
@@ -682,14 +594,9 @@ static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UW
 
         if constexpr (TRUE || (RadarRedraw))
         {
-#ifdef PSX
-					x = x >> 1;
-					y = y >> 1;
-#endif
           if ((x < VisWidth) && (y < VisHeight) && (x >= 0) && (y >= 0))
           {
             Ptr = screen + x + y * Modulus + OffsetX + OffsetY * Modulus;
-#ifdef _WIN32	// 	
             if ((clan == selectedPlayer) AND (gameTime - psDroid->timeLastHit < HIT_NOTIFICATION))
               /*
             if(gameTime%250<125)
@@ -703,7 +610,6 @@ static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UW
             */
               col = flashCol;
             else
-#endif
               col = playerCol;
 
             for (c = 0; c < SizeV; c++)
@@ -824,10 +730,6 @@ static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UW
 
     if constexpr (TRUE)
     {
-#ifdef PSX
-			x = x >> 1;
-			y = y >> 1;
-#endif
       psProxDisp->radarX = 0;
       psProxDisp->radarY = 0;
       if ((x < VisWidth) && (y < VisHeight) && (x >= 0) && (y >= 0))
@@ -900,7 +802,6 @@ SDWORD getLengthAdjust(void)
   return (dif / 2);
 }
 
-#ifdef _WIN32
 /* Draws a Myth/FF7 style viewing window */
 void drawViewingWindow(UDWORD x, UDWORD y, UDWORD boxSizeH, UDWORD boxSizeV)
 {
@@ -949,7 +850,6 @@ void drawViewingWindow(UDWORD x, UDWORD y, UDWORD boxSizeH, UDWORD boxSizeV)
   /* Send the four points to the draw routine and the clip box params */
   pie_DrawViewingWindow(tv,RADTLX,RADTLY,RADTLX + RADWIDTH,RADTLY + RADHEIGHT, colour);
 }
-#endif
 
 static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV)
 {

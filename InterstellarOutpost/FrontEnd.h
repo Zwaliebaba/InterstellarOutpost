@@ -27,11 +27,7 @@ inline tMode titleMode;
 
 #define DEFAULT_LEVEL	"CAM_1A"
 
-#ifdef _WIN32
 #define MAX_LEVEL_NAME_SIZE	(256)
-#else
-#define MAX_LEVEL_NAME_SIZE	(22)
-#endif
 
 extern char pLevelName[MAX_LEVEL_NAME_SIZE + 1];	//256];			// vital! the wrf file to use.
 
@@ -62,18 +58,11 @@ extern void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
 
 extern void loadOK(void);
 extern BOOL CancelPressed(void);
-#ifdef _WIN32
 BOOL runGameOptions2Menu(void);
-#endif
 
 extern BOOL GetInFastPlay(void);
 
 BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
-#ifdef PSX
-BOOL addCentreScreen(UDWORD FormID,UDWORD x,UDWORD y);
-void processToggleOptions(UDWORD id);
-void processCentreScreen(UDWORD id);
-#endif
 
 // ////////////////////////////////////////////////////////////////////////////
 // defines.
@@ -81,17 +70,10 @@ void processCentreScreen(UDWORD id);
 #define FRONTEND_BACKDROP		20000
 
 #define FRONTEND_TOPFORM		20001
-#ifdef _WIN32
 #define FRONTEND_TOPFORMX		80
 #define FRONTEND_TOPFORMY		10
 #define FRONTEND_TOPFORMW		480
 #define FRONTEND_TOPFORMH		150
-#else
-#define FRONTEND_TOPFORMX		80
-#define FRONTEND_TOPFORMY		(10+20)
-#define FRONTEND_TOPFORMW		480
-#define FRONTEND_TOPFORMH		(150-8-6)
-#endif
 
 #define FRONTEND_TOPFORM_WIDEX	28
 #define FRONTEND_TOPFORM_WIDEY	10
@@ -99,22 +81,14 @@ void processCentreScreen(UDWORD id);
 #define FRONTEND_TOPFORM_WIDEH	150
 
 #define FRONTEND_BOTFORM		20002
-#ifdef _WIN32
 #define FRONTEND_BOTFORMX		80
 #define FRONTEND_BOTFORMY		170
 #define FRONTEND_BOTFORMW		480
 #define FRONTEND_BOTFORMH		300
-#else
-#define FRONTEND_BOTFORMX		80
-#define FRONTEND_BOTFORMY		170
-#define FRONTEND_BOTFORMW		480
-#define FRONTEND_BOTFORMH		(300-8)
-#endif
 
 #define FRONTEND_BUTWIDTH		FRONTEND_BOTFORMW-40 // text button sizes.
 #define FRONTEND_BUTHEIGHT		30
 
-#ifdef _WIN32
 #define FRONTEND_POS1X			20				// button positions
 #define FRONTEND_POS1Y			10
 #define FRONTEND_POS1M			290
@@ -143,39 +117,6 @@ void processCentreScreen(UDWORD id);
 #define FRONTEND_POS7Y			250
 #define FRONTEND_POS7M			290
 
-#else	// PSX version.
-
-#define FRONTEND_YSPACE			40	//50
-
-#define FRONTEND_POS1X			20				// button positions
-#define FRONTEND_POS1Y			20
-#define FRONTEND_POS1M			(265+16)
-
-#define FRONTEND_POS2X			20			
-#define FRONTEND_POS2Y			(FRONTEND_POS1Y+FRONTEND_YSPACE)
-#define FRONTEND_POS2M			(265+16)
-
-#define FRONTEND_POS3X			20		
-#define FRONTEND_POS3Y			(FRONTEND_POS1Y+FRONTEND_YSPACE*2)
-#define FRONTEND_POS3M			(265+16)
-
-#define FRONTEND_POS4X			20
-#define FRONTEND_POS4Y			(FRONTEND_POS1Y+FRONTEND_YSPACE*3)
-#define FRONTEND_POS4M			(265+16)
-
-#define FRONTEND_POS5X			20
-#define FRONTEND_POS5Y			(FRONTEND_POS1Y+FRONTEND_YSPACE*4)
-#define FRONTEND_POS5M			(265+16)
-
-#define FRONTEND_POS6X			20
-#define FRONTEND_POS6Y			(FRONTEND_POS1Y+FRONTEND_YSPACE*5)
-#define FRONTEND_POS6M			(265+16)
-
-#define FRONTEND_POS7X			20
-#define FRONTEND_POS7Y			(FRONTEND_POS1Y+FRONTEND_YSPACE*6)
-#define FRONTEND_POS7M			(265+16)
-
-#endif	// End of PSX version.
 
 #define FRONTEND_SINGLEPLAYER	20003		// title screen
 #define FRONTEND_MULTIPLAYER	20004

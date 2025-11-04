@@ -3,9 +3,7 @@
 
 extern void* g_ElementToBeRemoved;
 
-#ifdef _WIN32	// ffs 
 static CRITICAL_SECTION critSecAudio;
-#endif
 
 static void ptrList_Init(PTRLIST* ptrList);
 
@@ -27,9 +25,7 @@ BOOL ptrList_Create(PTRLIST** ppsList, UDWORD udwInitElements, UDWORD udwExtElem
   (*ppsList)->udwElementSize = udwElementSize;
 
   ptrList_Init(*ppsList);
-#ifdef _WIN32	//ffs
   InitializeCriticalSection(&critSecAudio);
-#endif
   return TRUE;
 }
 
@@ -44,9 +40,7 @@ void ptrList_Destroy(PTRLIST* ptrList)
 
   /* free struct */
   FREE(ptrList);
-#ifdef _WIN32		// ffs
   DeleteCriticalSection(&critSecAudio);
-#endif
 }
 
 static void ptrList_Init(PTRLIST* ptrList)
@@ -216,9 +210,7 @@ BOOL ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
 void* ptrList_GetNext(PTRLIST* ptrList)
 {
   void* pElement = nullptr;
-#ifdef _WIN32	// ffs 
   EnterCriticalSection(&critSecAudio);
-#endif
   if (ptrList == nullptr)
     pElement = nullptr;
 
@@ -236,18 +228,14 @@ void* ptrList_GetNext(PTRLIST* ptrList)
     else
       pElement = ptrList->psCurNode->psElement;
   }
-#ifdef _WIN32	// ffs 
   LeaveCriticalSection(&critSecAudio);
-#endif
   return pElement;
 }
 
 void* ptrList_GetFirst(PTRLIST* ptrList)
 {
   void* pElement = nullptr;
-#ifdef _WIN32	// ffs 
   EnterCriticalSection(&critSecAudio);
-#endif
   ptrList->bDontGetNext = FALSE;
   ptrList->psCurNode = ptrList->psNode;
 
@@ -255,8 +243,6 @@ void* ptrList_GetFirst(PTRLIST* ptrList)
     pElement = nullptr;
   else
     pElement = ptrList->psCurNode->psElement;
-#ifdef _WIN32	// ffs 
   LeaveCriticalSection(&critSecAudio);
-#endif
   return pElement;
 }

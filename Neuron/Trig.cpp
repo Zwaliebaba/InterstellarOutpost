@@ -15,35 +15,21 @@
 #define SQRT_ACCBITS	12
 
 /* The trig functions */
-#ifdef _WIN32
 #define SINFUNC		(FRACT)sin
 #define COSFUNC		(FRACT)cos
 #define ASINFUNC	(FRACT)asin
 #define ACOSFUNC	(FRACT)acos
-#else
-// for PSX
-#define SINFUNC		_mathstub
-#define COSFUNC		_mathstub
-#define ASINFUNC	_mathstub
-#define ACOSFUNC	_mathstub
 
-FRACT ArcCos(FRACT Input);
-
-#endif
-
-#ifdef _WIN32
 static FRACT* aSin;
 static FRACT* aCos;
 static FRACT* aInvCos;
 /* Square root table - not needed on PSX cos there is a fast hardware sqrt */
 static FRACT* aSqrt;
 static FRACT* aInvSin;
-#endif
 
 /* Initialize the Trig tables */
 BOOL trigInitialize(void)
 {
-#ifdef _WIN32
   FRACT val, inc;
   UDWORD count;
 
@@ -95,22 +81,17 @@ BOOL trigInitialize(void)
   }
   //#endif
 
-#else
-
-#endif
   return TRUE;
 }
 
 /* Shutdown the trig tables */
 void trigShutDown(void)
 {
-#ifdef _WIN32
   FREE(aSin);
   FREE(aCos);
   FREE(aInvSin);
   FREE(aInvCos);
   FREE(aSqrt);
-#endif
 }
 
 /* Access the trig tables */

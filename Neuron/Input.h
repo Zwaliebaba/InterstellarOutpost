@@ -106,11 +106,7 @@ enum KEY_CODE
 
 /* The largest possible scan code (probably a lot less than this but ...) */
 //      but ...    it's not as if it's got to fit into 2meg of mem or anything is it ...
-#ifdef _WIN32
 #define KEY_MAXSCAN  (KEY_CODE)512
-#else
-#define KEY_MAXSCAN  (0x5b)		// see input.h for the max value
-#endif
 
 /* Converts the key code into an ascii string */
 extern void keyScanToString(KEY_CODE code, char* ascii, UDWORD maxStringSize);

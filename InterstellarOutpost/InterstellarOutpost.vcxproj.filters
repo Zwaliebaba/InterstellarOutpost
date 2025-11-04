@@ -6314,9 +6314,6 @@
     </Text>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="Assets\Texpages\Bdrops\WARZONE2120.BMP">
-      <Filter>Assets\Texpages\Bdrops</Filter>
-    </Image>
     <Image Include="Assets\Images\frend0.dds">
       <Filter>Assets\Images</Filter>
     </Image>

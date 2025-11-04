@@ -244,9 +244,7 @@ using STRUCTURE = struct STRUCTURE
   UWORD turretPitch;				// weapon, ECM and sensor direction and pitch
 
   UDWORD timeLastHit;				//the time the structure was last attacked
-#ifdef _WIN32
   UDWORD lastHitWeapon;
-#endif
   UWORD radarX;
   UWORD radarY;
   //the ecm power needs to be stored since the actual ecm stat can change with research
@@ -272,9 +270,7 @@ using STRUCTURE_LIMITS = struct _structure_limits
   uint8_t limit;				/* the number allowed to be built */
   uint8_t currentQuantity;	/* the number of the type currently 
 												   built per player*/
-#ifdef _WIN32
   uint8_t globalLimit;		// multiplayer only. sets the max value selectable (limits changed by player)
-#endif
 };
 
 //the three different types of factory (currently) - FACTORY, CYBORG_FACTORY, VTOL_FACTORY

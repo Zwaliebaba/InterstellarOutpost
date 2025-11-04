@@ -89,15 +89,8 @@ static void displayBigSlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
 //
 BOOL CancelPressed(void)
 {
-#ifdef PSX
-  // If close button pressed then return from this menu.
-  //	if(VPadPressed(VPAD_CLOSE)) {
-  //	if(VPadPressed(VPAD_CANCEL)) {
-  if (VPadTriggered(VPAD_CANCEL)) { return TRUE; }
-#else
   if (keyPressed(KEY_ESC))
     return TRUE;
-#endif
 
   return FALSE;
 }
@@ -174,9 +167,6 @@ void changeTitleMode(tMode mode)
 // Title Screen
 BOOL startTitleMenu(void)
 {
-#ifdef PSX
-  bInFastPlay = FALSE;
-#endif
 
   //	widgDelete(psWScreen,1);	// close reticule if it's open. MAGIC NUMBERS?
   intRemoveReticule();
@@ -845,13 +835,9 @@ void addTopForm(void)
   W_FORMINIT sFormInit;
 
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
-#ifdef PSX
-  WidgSetOTIndex(OT2D_FORE);
-#endif
   sFormInit.formID = FRONTEND_BACKDROP;
   sFormInit.id = FRONTEND_TOPFORM;
   sFormInit.style = WFORM_PLAIN;
-#ifdef _WIN32
   if (titleMode == MULTIOPTION)
   {
     sFormInit.x = FRONTEND_TOPFORM_WIDEX;
@@ -860,7 +846,6 @@ void addTopForm(void)
     sFormInit.height = FRONTEND_TOPFORM_WIDEH;
   }
   else
-#endif
   {
     sFormInit.x = FRONTEND_TOPFORMX;
     sFormInit.y = FRONTEND_TOPFORMY;
@@ -889,9 +874,6 @@ void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, BOOL bA
 {
   W_BUTINIT sButInit;
   memset(&sButInit, 0, sizeof(W_BUTINIT));
-#ifdef PSX
-  WidgSetOTIndex(OT2D_FARFORE);
-#endif
   sButInit.formID = FRONTEND_BOTFORM;
   sButInit.id = id;
   sButInit.x = static_cast<short>(PosX);
@@ -901,9 +883,7 @@ void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, BOOL bA
   {
     sButInit.style = WBUT_PLAIN;
     sButInit.width = static_cast<short>(iV_GetTextWidth(txt) + 10);//FRONTEND_BUTWIDTH;
-#ifdef _WIN32
     sButInit.x += 35;
-#endif
   }
   else
   {
@@ -927,7 +907,6 @@ void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, BOOL bA
 void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDWORD pos, UDWORD attachID)
 {
   W_SLDINIT sSldInit;
-#ifdef _WIN32
   attachID;
 
   memset(&sSldInit, 0, sizeof(W_SLDINIT));
@@ -945,32 +924,13 @@ void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDW
   sSldInit.pDisplay = displayBigSlider;
   sSldInit.pCallback = intUpdateQuantitySlider;
   widgAddSlider(psWScreen, &sSldInit);
-#else
-  memset(&sSldInit, 0, sizeof(W_SLDINIT)); sSldInit.formID = parent; sSldInit.id = id; sSldInit.style = WSLD_PLAIN; sSldInit.x = (
-    short)x; sSldInit.y = (short)y; sSldInit.width = iV_GetImageWidth(IntImages, IMAGE_SLIDER_BIG);	//*2;
-  sSldInit.height = iV_GetImageHeight(IntImages, IMAGE_SLIDER_BIG);	//*2;
-  sSldInit.orientation = WSLD_LEFT; sSldInit.numStops = (uint8_t)stops; sSldInit.barSize = iV_GetImageHeight(
-    IntImages, IMAGE_SLIDER_BIG);	//*2;
-  sSldInit.pos = (uint8_t)pos; sSldInit.pDisplay = displayBigSlider; sSldInit.pCallback = intUpdateOptionSlider;
-  // On the PSX we need to tell the slider which text item it's attached to so it can decide
-  // if it's selected.
-  sSldInit.UserData = attachID; if (!widgAddSlider(psWScreen, &sSldInit))
-  {
-    DBPRINTF(("%d %d\n", sSldInit.width, stops));
-    DBPRINTF(("Error adding slider\n"));
-  }
-#endif
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt)
 {
-#if defined(_WIN32) || defined(ROTATEDTEXT)
   W_LABINIT sLabInit;
   memset(&sLabInit, 0, sizeof(W_LABINIT));
-#ifdef PSX
-  WidgSetOTIndex(OT2D_FARFORE);
-#endif
   sLabInit.formID = FRONTEND_BACKDROP;
   sLabInit.id = id;
   sLabInit.style = WLAB_PLAIN;
@@ -978,16 +938,10 @@ void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt)
   sLabInit.y = static_cast<short>(PosY);
   sLabInit.width = 30;
   sLabInit.height = FRONTEND_BOTFORMH;
-#ifdef _WIN32
   sLabInit.FontID = FEFont;
-#else
-  sLabInit.FontID = FEFont;
-  //	sLabInit.FontID = FEBigFont;
-#endif
   sLabInit.pDisplay = displayTextAt270;
   sLabInit.pText = txt;
   widgAddLabel(psWScreen, &sLabInit);
-#endif
 }
 
 void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, char* txt, UDWORD attachID, BOOL* State)
@@ -996,9 +950,6 @@ void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, cha
 
   DBPRINTF(("addText : %s\n",txt));
   memset(&sLabInit, 0, sizeof(W_LABINIT));
-#ifdef PSX
-  WidgSetOTIndex(OT2D_FARFARFORE);
-#endif
   sLabInit.formID = FormID;
   sLabInit.id = id;
   sLabInit.style = WLAB_PLAIN;

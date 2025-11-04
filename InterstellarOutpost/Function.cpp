@@ -616,10 +616,8 @@ BOOL loadPowerGenFunction(const char* pData)
   sscanf(pData, "%[^','],%d,%d,%d,%d,%d,%d", &functionName, &psFunction->powerOutput, &psFunction->powerMultiplier, &psFunction->criticalMassChance,
          &psFunction->criticalMassRadius, &psFunction->criticalMassDamage, &psFunction->radiationDecayTime);
 
-#ifdef _WIN32
   if (bMultiPlayer)
     modifyResources(psFunction);
-#endif
 
   //allocate storage for the name
   storeName((FUNCTION*)psFunction, functionName);

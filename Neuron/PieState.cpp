@@ -570,18 +570,12 @@ void pie_SetGammaValue(float val) { pieStateCount++; }
 
 void pie_DrawMouse(SDWORD x, SDWORD y)
 {
-#ifdef PSX
-	iV_DrawMousePointer(x, y);
-#endif
 }
 
 UWORD presentMouseID;
 
 void pie_SetMouse(IMAGEFILE* psImageFile, UWORD ImageID)
 {
-#ifdef PSX
-	iV_SetMousePointer(psImageFile,ImageID);		// Let's not forget the Playstation eh.
-#endif
   presentMouseID = ImageID;
 }
 

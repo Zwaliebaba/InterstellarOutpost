@@ -159,7 +159,6 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const
       }
     }
 
-#ifndef PSX
 #ifndef PIETOOL		// The BSP tool should not reduce the texture page name down (please)
     // Super scrummy hack to reduce texture page names down to the page id
     if (bTextured)
@@ -175,7 +174,6 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const
         texfile[i] = 0;
       }
     }
-#endif
 #endif
   }
 

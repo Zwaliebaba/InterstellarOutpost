@@ -83,7 +83,6 @@ void pie_SurfaceNormal(iVector* p1, iVector* p2, iVector* p3, iVector* v)
   pie_VectorNormalise(v);
 }
 
-#ifdef _WIN32
 
 #define SC_TABLESIZE	4096
 
@@ -306,7 +305,6 @@ BOOL pie_PieClockwise(PIEVERTEX* s) { return (((s[1].sy - s[0].sy) * (s[2].sx - 
 //*
 //******
 
-#ifdef _WIN32
 void pie_MatInit(void)
 {
   // sin/cos table
@@ -331,36 +329,4 @@ void pie_MatInit(void)
   iV_DEBUG0("geo[_geo_setup] = setup successful\n");
 }
 
-#else
 
-void _iv_geo_setup(void)
-
-{
-	unsigned i, scsize;
-	FRACT conv,v;
-
-	// sin/cos table
-
-	scsize = SC_TABLESIZE + (SC_TABLESIZE / 4);
-
-  	conv = (PSX360 / SC_TABLESIZE);
-	for (i=0; i<scsize; i++) {
-		v = rsin(i * conv) * FP12_MULTIPLIER;
-
-		if (v >= 0)
-			_iVSIN_TABLE[i] = (int32)((v + (FIXEDVAL/2))/FIXEDVAL);
-		else
-			_iVSIN_TABLE[i] = (int32)((v - (FIXEDVAL/2))/FIXEDVAL);
-	}
-
-	// init matrix/quat stack
-
-	pie_MatReset();
-
-
-	iV_DEBUG0("geo[_geo_setup] = setup successful\n");
-}
-
-#endif
-
-#endif

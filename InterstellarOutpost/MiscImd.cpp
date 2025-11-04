@@ -32,37 +32,23 @@ MISC_IMD miscImds[] = {						// Previous imd pointer names
   {nullptr, "mirain"},	// rainImd				MI_RAIN                  
   {nullptr, "misnow"},	// snowImd				MI_SNOW                  
   {nullptr, "fxssplsh"},	// splashImd			MI_SPLASH                
-#ifdef _WIN32
   {nullptr, "fxexpdrt"},	// kickImd				MI_KICK                  
   {nullptr, "fxlightr"},	// landingImd			MI_LANDING               
   {nullptr, "fxl3dshk"},	// shockImd				MI_SHOCK  
-#else
-	{NULL,"fxblip"},	// kickImd				MI_KICK                  
-	{NULL,"fxlightr"},	// landingImd			MI_LANDING               
-//	{NULL,"fxblip"},	// landingImd			MI_LANDING               
-	{NULL,"fxblip"},	// shockImd				MI_SHOCK  
-#endif
   {nullptr, "blipenm"},	// proximityImds[0]	   	MI_BLIP_ENEMY    
   {nullptr, "blipres"},	// proximityImds[1]	   	MI_BLIP_RESOURCE 
   {nullptr, "blipart"},	// proximityImds[2]	   	MI_BLIP_ARTEFACT 
-#ifdef _WIN32
   {nullptr, "miwrek1"},	// wreckageImds[0]		MI_WRECK0 
   {nullptr, "miwrek2"},	// wreckageImds[1]		MI_WRECK1 
   {nullptr, "miwrek3"},	// wreckageImds[2]		MI_WRECK2 
   {nullptr, "miwrek4"},	// wreckageImds[3]		MI_WRECK3 
   {nullptr, "miwrek5"},	// wreckageImds[4]		MI_WRECK4 
-#endif
   {nullptr, "midebr1"},	// debrisImds[0]		MI_DEBRIS0  
   {nullptr, "midebr2"},	// debrisImds[1]		MI_DEBRIS1  
   {nullptr, "midebr3"},	// debrisImds[2]		MI_DEBRIS2  
   {nullptr, "midebr4"},	// debrisImds[3]		MI_DEBRIS3  
   {nullptr, "midebr5"},	// debrisImds[4]		MI_DEBRIS4  
-#ifdef _WIN32
   {nullptr, "fxflecht"},	// met hit - for repair centre MI_FIREWORK
-#endif
-#ifdef PSX
-	{NULL,"fxmodule"},	// 						MI_MODULE  
-#endif
 
   {nullptr, "END_OF_IMD_LIST"}
 };
@@ -108,7 +94,6 @@ iIMDShape* getImdFromIndex(UDWORD index)
 }
 
 // -------------------------------------------------------------------------------
-#ifdef _WIN32
 iIMDShape* getRandomWreckageImd(void)
 {
   iIMDShape* WreckageIMD;
@@ -124,7 +109,6 @@ iIMDShape* getRandomWreckageImd(void)
 
   return (WreckageIMD);
 }
-#endif
 // -------------------------------------------------------------------------------
 iIMDShape* getRandomDebrisImd(void)
 {

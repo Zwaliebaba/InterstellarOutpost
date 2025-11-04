@@ -597,7 +597,6 @@ BOOL sound_SampleIsFinished(AUDIO_SAMPLE* psSample)
   return FALSE;
 }
 
-#ifdef _WIN32
 LPDIRECTSOUND sound_GetDirectSoundObj(void)
 {
   LPDIRECTSOUND pDirectSound;
@@ -613,4 +612,3 @@ LPDIRECTSOUND sound_GetDirectSoundObj(void)
   }
   return pDirectSound;
 }
-#endif

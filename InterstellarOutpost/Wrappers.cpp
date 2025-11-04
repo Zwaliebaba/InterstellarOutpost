@@ -156,11 +156,9 @@ TITLECODE titleLoop(void)
       runGameOptionsMenu();
       break;
 
-#ifdef _WIN32
     case GAME2:
       runGameOptions2Menu();
       break;
-#endif
 
     case QUIT:
       RetCode = TITLECODE_QUITGAME;

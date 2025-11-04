@@ -39,7 +39,6 @@ static SDWORD dragX, dragY;
 /* The current mouse button state */
 static KEY_STATE aMouseState[3];
 
-#ifdef _WIN32
 /* The size of the input buffer */
 #define INPUT_MAXSTR	512
 
@@ -128,7 +127,6 @@ UDWORD inputGetKey(void)
 
   return retVal;
 }
-#endif
 /* Deal with windows messages to maintain the state of the keyboard and mouse */
 void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -182,14 +180,9 @@ void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
       }
       if (repeat > 0)
       {
-#ifdef PSX
-			DBPRINTF(("WM_KEYDOWN %x %x\n",vk,repeat));
-#endif
 
-#ifdef _WIN32
         DBP1(("Code: %x\n", vk));
         inputAddBuffer(vk, repeat);
-#endif
       }
 
     /*************************************************************/
@@ -293,12 +286,7 @@ void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
       repeat = lParam & 0xf;
     /* Store the repeat count number of characters
        while there is space in the buffer */
-#ifdef _WIN32
       inputAddBuffer(wParam, repeat);
-#endif
-#ifdef PSX
-		DBPRINTF(("WM_CHAR  %d %d\n",wParam,repeat));
-#endif
       break;
     default:
       break;
@@ -312,20 +300,12 @@ void inputNewFrame(void)
 {
   UDWORD i;
 
-#ifdef _WIN32
   /* Do the keyboard */
   for (i = 0; i < KEY_MAXSCAN; i++)
     if (aKeyState[i] == KEY_PRESSED)
       aKeyState[i] = KEY_DOWN;
     else if (aKeyState[i] == KEY_RELEASED || aKeyState[i] == KEY_PRESSRELEASE)
       aKeyState[i] = KEY_UP;
-#else
-	/* Do the keyboard */
-	for (i=0; i< KEY_MAXSCAN; i++)
-	{
-		aKeyState[i] = KEY_UP;
-	}
-#endif
 
   /* Do the mouse */
   for (i = 0; i < 3; i++)

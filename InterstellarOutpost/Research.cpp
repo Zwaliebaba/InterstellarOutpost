@@ -30,18 +30,13 @@ RESEARCH* psCBLastResearch;
 //research is now loaded per campaign - this hopefully is the max there will be in any one campaign!
 //changing above a uint8_t size will require changes throughout research - put the designers off if you can!
 //PC and PSX are different because of the multiplayer research trees
-#ifdef _WIN32
 //#define MAX_RESEARCH        (216 + 20)
 //#define MAX_RESEARCH        (255)
 //new levels required for Patch
 #define MAX_RESEARCH        (450)
-#else
-#define MAX_RESEARCH        (211 + 20)
-#endif
 
 //need to define max's for each of the lists associated with the research - these 
 //values have been chosen based on the current research stats - 21/12/98
-#ifdef _WIN32
 //#define MAX_RESEARCH_PR             (280 + 20)
 /*#define MAX_RESEARCH_PR             (400)
 #define MAX_RESEARCH_STRUCT_PR      (24 + 5)
@@ -58,16 +53,6 @@ RESEARCH* psCBLastResearch;
 #define MAX_RESEARCH_ARTE_RED       (40 + 5)
 #define MAX_RESEARCH_STRUCT_RES     (84 + 5)
 #define MAX_RESEARCH_ARTE_RES       (125 + 5)
-#else
-#define MAX_RESEARCH_PR             (180 + 20 + 4)
-#define MAX_RESEARCH_STRUCT_PR      (24 + 5)
-#define MAX_RESEARCH_FUNC           (150 + 25)
-#define MAX_RESEARCH_STRUCT_RED     (10 + 2)
-#define MAX_RESEARCH_ARTE_RED       (20 + 5)
-//#define MAX_RESEARCH_STRUCT_RES     (28 + 5)
-#define MAX_RESEARCH_STRUCT_RES     (44 + 5)
-#define MAX_RESEARCH_ARTE_RES       (50 + 5)
-#endif
 
 //need corresponding arrays for the above 
 //needs to be a UWORD* for the Patches
@@ -81,11 +66,7 @@ UWORD* pResearchStructRes;
 COMP_BASE_STATS** pResearchArteRes;
 COMP_BASE_STATS** pResearchArteRep;
 
-#ifdef _WIN32
 UWORD numResearchPR;
-#else
-uint8_t               numResearchPR;
-#endif
 
 UWORD numResearchStructPR;
 uint8_t numResearchFunc;
@@ -544,11 +525,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       pResearch->pPRList = pResearchPR + numResearchPR;
       //pResearchPR += pResearch->numPRRequired;
       //keep track on how many are being allocated
-#ifdef _WIN32
       numResearchPR = static_cast<UWORD>(numResearchPR + pResearch->numPRRequired);
-#else
-            numResearchPR = (uint8_t)(numResearchPR + pResearch->numPRRequired);
-#endif
     }
 
     //allocate storage for the structures
@@ -1156,10 +1133,8 @@ UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit)
       if ((IsResearchCompleted(&pPlayerRes[inc]) == FALSE) && (IsResearchStarted(&pPlayerRes[inc]) == FALSE))
         goto add_research;
 
-#ifdef _WIN32
     //if single player mode and key topic, then ignore cos can't do it!
     if (!bMultiPlayer)
-#endif
       if (asResearch[inc].keyTopic)
         continue;
 
@@ -1777,12 +1752,10 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
         }
         else
         {
-#ifdef _WIN32		// only PC version saves these
           /*store the points - need to keep this so can add points after the topic 
           has been cancelled and restarted*/
           pPlayerRes->currentPoints += (psResFac->researchPoints * (gameTime - psResFac->timeStarted)) / GAME_TICKS_PER_SEC;
 
-#endif
           //set the researched flag
           MakeResearchCancelled(pPlayerRes);
         }

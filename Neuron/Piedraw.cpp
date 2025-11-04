@@ -85,7 +85,6 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   PIEPIXEL* pPixels;
   iIMDPoly* pPolys;
   PIEPOLY piePoly;
-  iIMDPoly imdPoly;
   VERTEXID* index;
   PIELIGHT colour, specular;
   uint8_t alpha;

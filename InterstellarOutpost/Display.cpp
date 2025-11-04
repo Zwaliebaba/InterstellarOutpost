@@ -248,9 +248,7 @@ SDWORD screenShakeTable[100] = {
   4, 5, 3, 3, 2, 1, 1, 0, -1, -1, -2, -1, 1, 0, 1, 0
 };
 
-#ifdef _WIN32
 PALETTEENTRY gamePalette[255];		// another game palette (yawn)
-#endif
 
 #define TESTLEVEL_ID (0)
 
@@ -499,13 +497,9 @@ void CheckFinishedDrag(void)
           }
         }
 
-#ifdef _WIN32
       /* Only clear if shift isn't down - this is for the drag selection box for units*/
       if (!keyDown(KEY_LCTRL) AND !keyDown(KEY_RCTRL) AND !keyDown(KEY_LSHIFT) AND !keyDown(KEY_RSHIFT) AND wallDrag.status == DRAG_INACTIVE)
         clearSelection();
-#else
-			clearSelection();
-#endif
       dragBox3D.status = DRAG_RELEASED;
       dragBox3D.x2 = mX;
       dragBox3D.y2 = mY;
@@ -594,11 +588,7 @@ void HandleDrag(void)
     if (mouseDown(MOUSE_LMB))
       if (buildState == BUILD3D_VALID)
       {
-#ifdef _WIN32
         if (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_WALL || (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_DEFENSE))
-#else
-				if( ((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_WALL)
-#endif
         {
           int dx, dy;
 
@@ -848,7 +838,6 @@ void processMouseClickInput(void)
   CurrentItemUnderMouse = item;
 }
 
-#ifdef _WIN32	// playstation version is handled differently in display3d_psx.c
 void scroll(void)
 {
   float radians;
@@ -1034,7 +1023,6 @@ void scroll(void)
   mouseAtTop = FALSE;
   mouseAtBottom = FALSE;
 }
-#endif
 
 // Check a coordinate is within the scroll limits, uses object type coords ie UWORDs.
 // Returns TRUE if edge hit.
@@ -2015,7 +2003,6 @@ void dealWithRMB(void)
           }
         }
       }
-#ifdef _WIN32
       else
       {
         if (bMultiPlayer)
@@ -2025,7 +2012,6 @@ void dealWithRMB(void)
             FeedbackClickedOn();
           }
       }
-#endif
     }
     // end if its a droid
     else if (psClickedOn->type == OBJ_STRUCTURE)
@@ -2047,14 +2033,12 @@ void dealWithRMB(void)
           // We don't actually wan't to select structures, just inform the interface weve clicked on it,
           // might wan't to do this on PC as well as it fixes the problem with the interface locking multiple
           // buttons in the object window.
-#ifdef _WIN32
           //					clearSelection();
           /* Clear old building selection(s) - should only be one */
           for (psSLoop = apsStructLists[selectedPlayer]; psSLoop; psSLoop = psSLoop->psNext)
             psSLoop->selected = FALSE;
 
           //					psStructure->selected = TRUE;
-#endif
           //if a factory go to deliv point rather than setting up the interface
           if (StructIsFactory(psStructure))
           {
