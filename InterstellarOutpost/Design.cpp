@@ -425,18 +425,14 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   if (psCurrTemplate != nullptr)
   {
     memcpy(&sCurrDesign, psCurrTemplate, sizeof(DROID_TEMPLATE));
-#ifndef HASH_NAMES
     strncpy(aCurrName, getStatName(psCurrTemplate), WIDG_MAXSTR - 1);
     strcpy(sCurrDesign.aName, aCurrName);
-#endif
   }
   else
   {
     memcpy(&sCurrDesign, &sDefaultDesignTemplate, sizeof(DROID_TEMPLATE));
     strcpy(aCurrName, strresGetString(psStringRes, STR_DES_NEWVEH));
-#ifndef HASH_NAMES
     strcpy(sCurrDesign.aName, aCurrName);
-#endif
   }
 
   /* Add the design templates form */
@@ -493,11 +489,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sButInit.height = iV_GetImageHeight(IntImages, IMAGE_DES_PROPULSION);
   sButInit.pTip = strresGetString(psStringRes, STR_DES_PROPULSION);
   sButInit.FontID = WFont;
-#ifdef FLASH_BUTTONS
   sButInit.pDisplay = intDisplayButtonFlash;
-#else
-	sButInit.pDisplay = intDisplayButtonHilight;
-#endif
   sButInit.pUserData = (void*)PACKDWORD_TRI(1, IMAGE_DES_PROPULSIONH, IMAGE_DES_PROPULSION);
   if (!widgAddButton(psWScreen, &sButInit))
     return FALSE;
@@ -513,11 +505,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sButInit.height = iV_GetImageHeight(IntImages, IMAGE_DES_TURRET);
   sButInit.pTip = strresGetString(psStringRes, STR_DES_TURRET);
   sButInit.FontID = WFont;
-#ifdef FLASH_BUTTONS
   sButInit.pDisplay = intDisplayButtonFlash;
-#else
-	sButInit.pDisplay = intDisplayButtonHilight;
-#endif
   sButInit.pUserData = (void*)PACKDWORD_TRI(1, IMAGE_DES_TURRETH, IMAGE_DES_TURRET);
   if (!widgAddButton(psWScreen, &sButInit))
     return FALSE;
@@ -2904,9 +2892,7 @@ static BOOL intValidTemplate(DROID_TEMPLATE* psTempl)
   psTempl->droidType = droidTemplateType(psTempl);
 
   /* copy current name into template */
-#ifndef HASH_NAMES
   strcpy(sCurrDesign.aName, aCurrName);
-#endif
 
   return TRUE;
 }
@@ -2954,7 +2940,6 @@ void intRemoveDesign(void)
 /* set flashing flag for button */
 void intSetButtonFlash(UDWORD id, BOOL bFlash)
 {
-#ifdef FLASH_BUTTONS
   WIDGET* psWidget = widgGetFromID(psWScreen, id);
 
   ASSERT_TEXT(psWidget->type == WIDG_BUTTON,"intSetButtonFlash : Not a button");
@@ -2963,10 +2948,8 @@ void intSetButtonFlash(UDWORD id, BOOL bFlash)
     psWidget->display = intDisplayButtonFlash;
   else
     psWidget->display = intDisplayButtonHilight;
-#endif
 }
 
-#ifndef HASH_NAMES
 /*
  * desTemplateNameCustomised
  *
@@ -2979,7 +2962,6 @@ BOOL desTemplateNameCustomised(DROID_TEMPLATE* psTemplate)
     return FALSE;
   return TRUE;
 }
-#endif
 
 /* checks whether to update name or has user already changed it */
 void desUpdateDesignName(DROID_TEMPLATE* psTemplate, char* szCurrName) {}
@@ -2990,9 +2972,7 @@ void intProcessDesign(UDWORD id)
   DROID_TEMPLATE* psTempl = nullptr,* psCurr,* psPrev;
   UDWORD currID;
   UDWORD i;
-#ifndef HASH_NAMES
   BOOL bTemplateNameCustomised;
-#endif
 
   /* check template button pressed */
   if (id >= IDDES_TEMPLSTART && id <= IDDES_TEMPLEND)
@@ -3003,12 +2983,7 @@ void intProcessDesign(UDWORD id)
       desCreateDefaultTemplate();
 
       strncpy(aCurrName, strresGetString(psStringRes, STR_DES_NEWVEH), WIDG_MAXSTR - 1);
-#ifdef HASH_NAMES
-//			sCurrDesign.NameHash=HashString(aCurrName);
-			sCurrDesign.NameHash=0;	// As we are creating a new design the name must be NULL - This is needed for the save games
-#else
       strcpy(sCurrDesign.aName, aCurrName);
-#endif
 
       /* hide body and system component buttons */
       widgHide(psWScreen, IDDES_SYSTEMBUTTON);
@@ -3039,12 +3014,8 @@ void intProcessDesign(UDWORD id)
       {
         /* Set the new template */
         memcpy(&sCurrDesign, psTempl, sizeof(DROID_TEMPLATE));
-#ifdef HASH_NAMES
-				strncpy(aCurrName, strresGetString(NULL,psTempl->NameHash), WIDG_MAXSTR-1);
-#else
         //strcpy( sCurrDesign.aName, aCurrName );
         strncpy(aCurrName, getTemplateName(psTempl), WIDG_MAXSTR - 1);
-#endif
         /* reveal body and propulsion component buttons */
         widgReveal(psWScreen, IDDES_BODYBUTTON);
         widgReveal(psWScreen, IDDES_PROPBUTTON);
@@ -3067,9 +3038,7 @@ void intProcessDesign(UDWORD id)
     /* reveal and flash body component button */
     widgReveal(psWScreen, IDDES_BODYBUTTON);
 
-#ifdef FLASH_BUTTONS
     widgSetButtonState(psWScreen, IDDES_BODYBUTTON, WBUT_CLICKLOCK);
-#endif
     /* reveal design form if not already on-screen */
     widgReveal(psWScreen, IDDES_FORM);
 
@@ -3104,9 +3073,7 @@ void intProcessDesign(UDWORD id)
   else if (id >= IDDES_COMPSTART && id <= IDDES_COMPEND)
   {
     /* check whether can change template name */
-#ifndef HASH_NAMES
     bTemplateNameCustomised = desTemplateNameCustomised(&sCurrDesign);
-#endif
 
     /* Component stats button has been pressed - clear the old button */
     if (desCompID != 0)
@@ -3192,10 +3159,8 @@ void intProcessDesign(UDWORD id)
     intSetBodyPoints(&sCurrDesign);
 
     /* update name if not customised */
-#ifndef HASH_NAMES
     if (bTemplateNameCustomised == FALSE)
       strcpy(sCurrDesign.aName, GetDefaultTemplateName(&sCurrDesign));
-#endif
 
     /* Update the name in the edit box */
     intSetEditBoxTextFromTemplate(&sCurrDesign);
@@ -3208,7 +3173,6 @@ void intProcessDesign(UDWORD id)
       widgSetButtonState(psWScreen, IDDES_BODYBUTTON, 0);
       widgSetButtonState(psWScreen, IDDES_PROPBUTTON, 0);
 
-#ifdef FLASH_BUTTONS
       switch (desCompMode)
       {
         case IDES_BODY:
@@ -3223,15 +3187,12 @@ void intProcessDesign(UDWORD id)
           widgSetButtonState(psWScreen, IDDES_BODYBUTTON, WBUT_CLICKLOCK);
           break;
       }
-#endif
     }
   }
   else if (id >= IDDES_EXTRASYSSTART && id <= IDDES_EXTRASYSEND)
   {
     /* check whether can change template name */
-#ifndef HASH_NAMES
     bTemplateNameCustomised = desTemplateNameCustomised(&sCurrDesign);
-#endif
 
     // Extra component stats button has been pressed - clear the old button
     if (desCompID != 0)
@@ -3323,10 +3284,8 @@ void intProcessDesign(UDWORD id)
       intSetBodyPoints(&sCurrDesign);
 
       /* update name if not customised */
-#ifndef HASH_NAMES
       if (bTemplateNameCustomised == FALSE)
         strcpy(sCurrDesign.aName, GetDefaultTemplateName(&sCurrDesign));
-#endif
       /* Update the name in the edit box */
       intSetEditBoxTextFromTemplate(&sCurrDesign);
 
@@ -3357,11 +3316,8 @@ void intProcessDesign(UDWORD id)
             break;
           /* The name edit box */
           case IDDES_NAMEBOX:
-#ifdef HASH_NAMES
-#else
             strncpy(sCurrDesign.aName, widgGetString(psWScreen, IDDES_NAMEBOX), DROID_MAXNAME);
             strncpy(aCurrName, sCurrDesign.aName,WIDG_MAXSTR - 1);
-#endif
             break;
           case IDDES_BIN:
             /* Find the template for the current button */
@@ -3431,12 +3387,8 @@ void intProcessDesign(UDWORD id)
 
               /* Set the new template */
               memcpy(&sCurrDesign, psTempl, sizeof(DROID_TEMPLATE));
-#ifdef HASH_NAMES
-				strncpy(aCurrName, strresGetString(NULL,psTempl->NameHash), WIDG_MAXSTR-1);
-#else
               //strcpy( sCurrDesign.aName, aCurrName );
               strncpy(aCurrName, getTemplateName(psTempl), WIDG_MAXSTR - 1);
-#endif
               intSetEditBoxTextFromTemplate(psTempl);
 
               intSetDesignStats(&sCurrDesign);
@@ -3485,7 +3437,6 @@ void intProcessDesign(UDWORD id)
               widgHide(psWScreen, IDDES_BODYFORM);
               widgHide(psWScreen, IDDES_PROPFORM);
 
-#ifdef FLASH_BUTTONS
             /* lock button if design complete */
               if (intValidTemplate(&sCurrDesign) == TRUE)
               {
@@ -3493,7 +3444,6 @@ void intProcessDesign(UDWORD id)
                 widgSetButtonState(psWScreen, IDDES_BODYBUTTON, 0);
                 widgSetButtonState(psWScreen, IDDES_PROPBUTTON, 0);
               }
-#endif
 
               break;
             case IDDES_BODYBUTTON:
@@ -3506,7 +3456,6 @@ void intProcessDesign(UDWORD id)
               widgReveal(psWScreen, IDDES_BODYFORM);
               widgHide(psWScreen, IDDES_PROPFORM);
 
-#ifdef FLASH_BUTTONS
             /* lock button if design complete */
               if (intValidTemplate(&sCurrDesign) == TRUE)
               {
@@ -3514,7 +3463,6 @@ void intProcessDesign(UDWORD id)
                 widgSetButtonState(psWScreen, IDDES_BODYBUTTON, WBUT_CLICKLOCK);
                 widgSetButtonState(psWScreen, IDDES_PROPBUTTON, 0);
               }
-#endif
               break;
             case IDDES_PROPBUTTON:
               /* reveal components if not already onscreen */
@@ -3525,7 +3473,6 @@ void intProcessDesign(UDWORD id)
               widgHide(psWScreen, IDDES_BODYFORM);
               widgReveal(psWScreen, IDDES_PROPFORM);
 
-#ifdef FLASH_BUTTONS
             /* lock button if design complete */
               if (intValidTemplate(&sCurrDesign) == TRUE)
               {
@@ -3533,7 +3480,6 @@ void intProcessDesign(UDWORD id)
                 widgSetButtonState(psWScreen, IDDES_BODYBUTTON, 0);
                 widgSetButtonState(psWScreen, IDDES_PROPBUTTON, WBUT_CLICKLOCK);
               }
-#endif
               break;
               }
 
@@ -3888,12 +3834,8 @@ void intProcessDesign(UDWORD id)
 
                   /* Copy the template */
                   memcpy(psTempl, &sCurrDesign, sizeof(DROID_TEMPLATE));
-#ifdef HASH_NAMES
-                  // NameHash already copied
-#else
                   strncpy(psTempl->aName, aCurrName, DROID_MAXNAME);
                   psTempl->aName[DROID_MAXNAME - 1] = 0;
-#endif
 
                   /* Now update the droid template form */
                   widgDelete(psWScreen, IDDES_TEMPLFORM);

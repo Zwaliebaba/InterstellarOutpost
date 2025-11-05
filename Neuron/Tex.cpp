@@ -8,9 +8,6 @@
 #include "piePalette.h"
 #include "rendmode.h"
 #include "tex.h"
-#ifdef INC_GLIDE
-#include "3dfxText.h"
-#endif
 #include "d3drender.h"
 
 
@@ -90,13 +87,11 @@ int pie_AddBMPtoTexPages(iSprite* s, const char* filename, int type, iBool bColo
   _TEX_PAGE[i].tex.bColourKeyed = bColourKeyed;
   _TEX_PAGE[i].type = type;
 
-#ifndef PIEPSX
   if (rendSurface.usr >= REND_D3D_RGB && rendSurface.usr <= REND_D3D_REF)
     /* set pie texture pointer */
     if (dtm_LoadTexSurface(&_TEX_PAGE[i].tex, i) == FALSE)
       return -1;
 
-#endif
   /* Send back the texpage number so we can store it in the IMD */
 
   _TEX_INDEX++;
@@ -237,18 +232,8 @@ int iV_TexLoad(const char* path, const char* filename, int type, iBool palkeep, 
       {
         iV_DEBUG1("WARNING: tex[TexLoad] = failed to load pcx file '{}' \n", buffer);
         // the bspimd tool just needs to return a warning if the texture is not found
-#ifdef PIETOOL
-				_TEX_PAGE[i].tex.bmp = NULL;
-				_TEX_PAGE[i].tex.width = 0;
-				_TEX_PAGE[i].tex.height = 0;
-				_TEX_PAGE[i].tex.xshift = 0;
-
-				_TEX_PAGE[i].type = type;
-				return i;
-#else
         // otherwise return an error					
         return -1;
-#endif
       }
       return pie_AddBMPtoTexPages(&s, fname, type, bColourKeyed, FALSE);
       break;

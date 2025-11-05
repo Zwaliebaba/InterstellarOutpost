@@ -3111,13 +3111,11 @@ BOOL intReticuleIsUp(void) { return ReticuleUp; }
 
 void intRemoveReticule(void)
 {
-#ifndef NON_INTERACT
   if (ReticuleUp == TRUE)
   {
     widgDelete(psWScreen, IDRET_FORM); // remove reticule
     ReticuleUp = FALSE;
   }
-#endif
 }
 
 // toggles the Power Bar display on and off
@@ -3137,9 +3135,6 @@ BOOL intAddPower(void)
 {
   W_BARINIT sBarInit;
 
-#ifdef NON_INTERACT
-  return (TRUE);
-#endif
 
   memset(&sBarInit, 0, sizeof(W_BARINIT));
 
@@ -3899,19 +3894,11 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
           Fatal("intAddObject: invalid structure type");
         }
 
-#ifdef HASH_NAMES
-        sBFormInit.pTip = strresGetString(NULL, (((STRUCTURE *)psObj)->pStructureType->NameHash));
-#else
         sBFormInit.pTip = getName(((STRUCTURE *)psObj)->pStructureType->pName);
-#endif
         break;
 
       case OBJ_FEATURE:
-#ifdef HASH_NAMES
-        sBFormInit.pTip = strresGetString(NULL, (((FEATURE *)psObj)->psStats->NameHash));
-#else
         sBFormInit.pTip = getName(((FEATURE *)psObj)->psStats->pName);
-#endif
         break;
 
       default:
@@ -3983,11 +3970,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
         // printf("Tip %s\n",sBFormInit2.pTip);
         else
         {
-#ifdef HASH_NAMES
-          sBFormInit2.pTip = strresGetString(NULL, psStats->NameHash);
-#else
           sBFormInit2.pTip = getName(psStats->pName);
-#endif
         }
 
         BufferID = (sBFormInit2.id - IDOBJ_STATSTART) * 2 + 1;
@@ -4588,11 +4571,7 @@ static void _intSetStats(UDWORD id, BASE_STATS *psStats)
     // printf("Tip2 %s\n",sFormInit.pTip);
     else
     {
-#ifdef HASH_NAMES
-      sFormInit.pTip = strresGetString(NULL, psStats->NameHash);
-#else
       sFormInit.pTip = getName(psStats->pName);
-#endif
     }
 
     BufferID = (sFormInit.id - IDOBJ_STATSTART) * 2 + 1;
@@ -5004,11 +4983,7 @@ static BOOL _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
     // printf("Tip3 %s\n",sBFormInit.pTip);
     else
     {
-#ifdef HASH_NAMES
-      sBFormInit.pTip = strresGetString(NULL, _ppsStatsList[i]->NameHash);
-#else
       sBFormInit.pTip = getName(_ppsStatsList[i]->pName);
-#endif
     }
     BufferID = i;
     ASSERT_TEXT(BufferID < NUM_STATBUFFERS, "BufferID > NUM_STATBUFFERS");
@@ -6771,9 +6746,6 @@ BOOL intAddOptions(void)
 
 BOOL intAddReticule(void)
 {
-#ifdef NON_INTERACT
-  return TRUE;
-#endif
   return _intAddReticule();
 }
 

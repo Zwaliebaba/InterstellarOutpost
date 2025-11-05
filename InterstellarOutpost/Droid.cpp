@@ -1982,9 +1982,6 @@ BOOL loadDroidWeapons(const char* pWeaponData, UDWORD bufferSize)
   BOOL recFound;
   UWORD SkippedWeaponCount = 0;
   SDWORD incW;
-#ifdef HASH_NAMES
-  UDWORD				HashedName;
-#endif
   //initialise the store count variable
   for (player = 0; player < MAX_PLAYERS; player++)
     for (pTemplate = apsDroidTemplates[player]; pTemplate != nullptr; pTemplate = pTemplate->psNext)
@@ -2009,19 +2006,12 @@ BOOL loadDroidWeapons(const char* pWeaponData, UDWORD bufferSize)
     if (!getResourceName(WeaponName))
       return FALSE;
 
-#ifdef HASH_NAMES
-    HashedName = HashString(TemplateName);
-#endif
 
     if (player < MAX_PLAYERS)
     {
       for (pTemplate = apsDroidTemplates[player]; pTemplate != nullptr; pTemplate = pTemplate->psNext)
       {
-#ifdef HASH_NAMES
-        if (pTemplate->NameHash == HashedName)
-#else
         if (!(strcmp(TemplateName, pTemplate->aName)))
-#endif
         {
           //Template found
           recFound = TRUE;
@@ -2032,12 +2022,8 @@ BOOL loadDroidWeapons(const char* pWeaponData, UDWORD bufferSize)
       if (!recFound)
       {
         pTemplate = &sDefaultDesignTemplate;
-#ifdef HASH_NAMES
-        if (pTemplate->NameHash != HashedName)
-#else
         //if ( strcmp(TemplateName, pTemplate->pName) )
         if (strcmp(TemplateName, pTemplate->aName))
-#endif
         {
           DBERROR(("Unable to find Template - %s", TemplateName));
           return FALSE;
@@ -2296,12 +2282,7 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
     return nullptr;
   }
 
-#ifdef HASH_NAMES
-  psDroid->HashedDroidName = pTemplate->NameHash;
-  droidSetName(psDroid, strresGetString(NULL, pTemplate->NameHash));
-#else
   droidSetName(psDroid, pTemplate->aName);
-#endif
   // Set the droids type
   psDroid->droidType = droidTemplateType(pTemplate);
 
@@ -2827,18 +2808,7 @@ BOOL calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle)
    return the first one it finds!! */
 DROID_TEMPLATE* getTemplateFromName(const char* pName)
 {
-#ifdef HASH_NAMES
-  UDWORD			HashedName = HashString(pName);
-#endif
 
-#ifdef RESOURCE_NAMES
-
-  if (!getResourceName(pName))
-  {
-    return NULL;
-  }
-
-#endif
   /*all droid and template names are now stored as the translated
   name regardless of RESOURCE_NAMES and STORE_RESOURCE_ID! - AB 26/06/98*/
   getDroidResourceName((char*)pName);
@@ -2852,12 +2822,8 @@ DROID_TEMPLATE* getTemplateFromName(const char* pName)
 
     for (DROID_TEMPLATE* psCurr = apsDroidTemplates[player]; psCurr != nullptr; psCurr = psCurr->psNext)
     {
-#ifdef HASH_NAMES
-      if (psCurr->NameHash == HashedName)
-#else
       //if (!strcmp(psCurr->pName, pName))
       if (!strcmp(psCurr->aName, pName))
-#endif
       {
         //if template is selectedPlayers' it must be a CYBORG or we ignore it
         if (!bMultiPlayer)
@@ -3121,23 +3087,7 @@ UDWORD calcDroidSystemPoints(DROID* psDroid)
 //
 char* droidGetName(DROID* psDroid)
 {
-#ifndef HASH_NAMES
   return (psDroid->aName);
-#else
-  const char ConstructedName[] = "Body Mk XXIV";	// dummy name
-
-  // if the hashed name is 0 - it must be a user created droid so we construct its name
-  if (psDroid->HashedDroidName != 0x0)
-  {
-    char* DroidName;
-    DroidName = strresGetString(NULL, psDroid->HashedDroidName);
-    if (DroidName != NULL) return(DroidName);	// if we found a name then return it...  other wise build the name
-  }
-
-  BuildNameFromDroid(psDroid, ConstructedName);
-  return(ConstructedName);
-
-#endif
 }
 
 
@@ -3148,10 +3098,8 @@ char* droidGetName(DROID* psDroid)
 //
 void droidSetName(DROID* psDroid, const char* pName)
 {
-#ifndef HASH_NAMES
   strncpy(psDroid->aName, pName, DROID_MAXNAME);
   psDroid->aName[DROID_MAXNAME - 1] = 0;
-#endif
 }
 
 // ////////////////////////////////////////////////////////////////////////////

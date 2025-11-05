@@ -67,9 +67,6 @@ BOOL loadFunctionStats(const char* pFunctionData, UDWORD bufferSize)
 // Allocate storage for the name
 BOOL storeName(FUNCTION* pFunction, char* pNameToStore)
 {
-#ifdef HASH_NAMES
-	pFunction->NameHash=HashString(pNameToStore);
-#else
   pFunction->pName = static_cast<char*>(MALLOC(strlen(pNameToStore)+1));
   if (pFunction->pName == nullptr)
   {
@@ -77,7 +74,6 @@ BOOL storeName(FUNCTION* pFunction, char* pNameToStore)
     return FALSE;
   }
   strcpy(pFunction->pName, pNameToStore);
-#endif
   return TRUE;
 }
 
@@ -729,15 +725,11 @@ BOOL loadWallFunction(const char* pData)
     return FALSE;
   }	
   strcpy(psFunction->pStructName,structureName);*/
-#ifdef HASH_NAMES
-	psFunction->StructNameHash=HashString(structureName);
-#else
   if (!allocateName(&psFunction->pStructName, structureName))
   {
     DBERROR(("Structure Stats Invalid for function - %s", functionName));
     return FALSE;
   }
-#endif
   psFunction->pCornerStat = nullptr;
 
   return TRUE;
@@ -1149,9 +1141,7 @@ BOOL FunctionShutDown()
   for (UDWORD inc = 0; inc < numFunctions; inc++)
   {
     FUNCTION* pFunction = *asFunctions;
-#ifndef HASH_NAMES
     FREE(pFunction->pName);
-#endif
 
 #if !defined (RESOURCE_NAMES) && !defined(STORE_RESOURCE_ID)
 		if (pFunction->type == WALL_TYPE)

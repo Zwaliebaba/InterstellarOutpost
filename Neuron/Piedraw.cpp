@@ -526,7 +526,6 @@ static void pie_PiePolyFrame(PIEPOLY* poly, int frame, BOOL bClip)
 
   if ((poly->flags & iV_IMD_TEXANIM) && (frame != 0))
   {
-#ifndef PIEPSX   // was #ifdef _WIN32
     if (poly->pTexAnim != nullptr)
     {
       if (poly->pTexAnim->nFrames >= 0)
@@ -553,7 +552,6 @@ static void pie_PiePolyFrame(PIEPOLY* poly, int frame, BOOL bClip)
         }
       }
     }
-#endif
   }
 #ifndef NO_RENDER
   //draw with new texture data

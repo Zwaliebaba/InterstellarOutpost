@@ -13,7 +13,6 @@
 extern void pie_DrawTextNew(unsigned char* string, int x, int y);
 extern SDWORD DisplayXFactor;
 
-#ifndef PIETOOL	// if we are in the pie tool then don't compile any of this
 
 #define MAX_IVIS_FONTS	8
 
@@ -546,7 +545,6 @@ void pie_RenderCharToSurface(UDWORD* lpSurface, SDWORD pitch, IMAGEFILE* ImageFi
   }
 }
 
-#endif
 
 
 void pie_DrawText270(const char* String, int XPos, int YPos)

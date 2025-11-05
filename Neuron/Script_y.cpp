@@ -2,13 +2,7 @@
 
 #pragma warning(disable: 4309 4838) 
 
-#ifdef YYTRACE
-#define YYDEBUG 1
-#else
-#ifndef YYDEBUG
 #define YYDEBUG 0
-#endif
-#endif
 /*
  * Portable way of defining ANSI C prototypes
  */
@@ -20,36 +14,7 @@
 #endif
 #endif
 
-#ifdef YACC_WINDOWS
 
-#include <windows.h>
-
-/*
- * the following is the handle to the current
- * instance of a windows program. The user
- * program calling scr_parse must supply this!
- */
-
-#ifdef STRICT
-extern HINSTANCE hInst;	
-#else
-extern HANDLE hInst;	
-#endif
-
-#endif	/* YACC_WINDOWS */
-
-#if YYDEBUG
-typedef struct yyNamedType_tag {	/* Tokens */
-	char	* name;		/* printable name */
-	short	token;		/* token # */
-	short	type;		/* token type */
-} yyNamedType;
-typedef struct yyTypedRules_tag {	/* Typed rule table */
-	char	* name;		/* compressed rule string */
-	short	type;		/* rule result type */
-} yyTypedRules;
-
-#endif
 
 /*
  * script.y
@@ -1479,233 +1444,6 @@ extern int scr_char;
 static int yyerrflag;
 
 extern YYSTYPE scr_lval;
-#if YYDEBUG
-enum YY_Types { YY_t_NoneDefined, YY_t_bval, YY_t_ival, YY_t_sval, YY_t_tval, YY_t_stype, YY_t_vSymbol, YY_t_cSymbol, YY_t_fSymbol, YY_t_tSymbol, YY_t_eSymbol, YY_t_cbSymbol, YY_t_cblock, YY_t_objVarBlock, YY_t_arrayBlock, YY_t_pblock, YY_t_condBlock, YY_t_videcl, YY_t_vdecl, YY_t_tdecl
-};
-#endif
-#if YYDEBUG
-yyTypedRules yyRules[] = {
-	{ "&00: %35 &00",  0},
-	{ "%38:",  0},
-	{ "%35: %36 %37 %38 %39 %40",  0},
-	{ "%36:",  0},
-	{ "%36: %41",  0},
-	{ "%36: %36 %41",  0},
-	{ "%41: &09 &33 &60",  0},
-	{ "%37:",  0},
-	{ "%37: %32 &60",  0},
-	{ "%37: %37 %32 &60",  0},
-	{ "%31: &34 &33",  18},
-	{ "%31: &34 &03",  18},
-	{ "%31: &34 &04",  18},
-	{ "%28: &61 &31 &62",  17},
-	{ "%29: %28",  17},
-	{ "%29: %29 &61 &31 &62",  17},
-	{ "%30: &35",  17},
-	{ "%30: &35 %29",  17},
-	{ "%32: %31 %30",  18},
-	{ "%32: %32 &63 %30",  18},
-	{ "%39:",  0},
-	{ "%39: %42",  0},
-	{ "%39: %39 %42",  0},
-	{ "%33: %02 &63 &31",  19},
-	{ "%33: &05 &63 &31",  19},
-	{ "%33: &06 &63 &31",  19},
-	{ "%33: &08",  19},
-	{ "%33: &59",  19},
-	{ "%33: &59 &63 %20",  19},
-	{ "%42: &03 &35 &64 %33 &65 &60",  0},
-	{ "%40: %43",  0},
-	{ "%40: %40 %43",  0},
-	{ "%34: &04 &35",  10},
-	{ "%34: &04 &58",  10},
-	{ "%43: %34 &60",  0},
-	{ "%43: %34 &64 &57 &65 &66 %16 &67",  0},
-	{ "%44:",  0},
-	{ "%43: %34 &64 %33 &65 %44 &66 %16 &67",  0},
-	{ "%43: %34 &64 &07 &65 &66 %16 &67",  0},
-	{ "%16:",  12},
-	{ "%16: %17",  12},
-	{ "%16: %16 %17",  12},
-	{ "%17: %18 &60",  12},
-	{ "%17: %19 &60",  12},
-	{ "%17: %23",  12},
-	{ "%17: %27",  12},
-	{ "%17: &14 &60",  12},
-	{ "%17: &15 &64 &31 &65 &60",  12},
-	{ "%18: &38 &68 %01",  12},
-	{ "%18: &37 &68 %02",  12},
-	{ "%18: &39 &68 %03",  12},
-	{ "%18: &36 &68 %05",  12},
-	{ "%18: %06 &68 %01",  12},
-	{ "%18: %07 &68 %02",  12},
-	{ "%18: %08 &68 %05",  12},
-	{ "%18: %09 &68 %03",  12},
-	{ "%18: %12 &68 %01",  12},
-	{ "%18: %13 &68 %02",  12},
-	{ "%18: %14 &68 %05",  12},
-	{ "%18: %15 &68 %03",  12},
-	{ "%19: &54 &64 %20 &65",  12},
-	{ "%19: &53 &64 %20 &65",  12},
-	{ "%19: &55 &64 %20 &65",  12},
-	{ "%19: &56 &64 %20 &65",  12},
-	{ "%19: &52 &64 %20 &65",  12},
-	{ "%20:",  15},
-	{ "%20: %21",  15},
-	{ "%20: %20 &63 %21",  15},
-	{ "%21: %01",  15},
-	{ "%21: %02",  15},
-	{ "%21: %05",  15},
-	{ "%21: %03",  15},
-	{ "%21: %22",  15},
-	{ "%22: &10 &38",  15},
-	{ "%22: &10 &37",  15},
-	{ "%22: &10 &36",  15},
-	{ "%22: &10 &39",  15},
-	{ "%23: %26",  12},
-	{ "%23: %26 &13 %25",  12},
-	{ "%26: %24",  16},
-	{ "%26: %26 &13 %24",  16},
-	{ "%25: &66 %16 &67",  16},
-	{ "%45:",  0},
-	{ "%24: &12 &64 %02 &65 %45 &66 %16 &67",  16},
-	{ "%46:",  0},
-	{ "%27: &11 &64 %02 &65 %46 &66 %16 &67",  12},
-	{ "%01: %01 &26 %01",  12},
-	{ "%01: %01 &25 %01",  12},
-	{ "%01: %01 &27 %01",  12},
-	{ "%01: %01 &28 %01",  12},
-	{ "%01: &25 %01",  12},
-	{ "%01: &64 %01 &65",  12},
-	{ "%01: &54 &64 %20 &65",  12},
-	{ "%01: &38",  12},
-	{ "%01: &49",  12},
-	{ "%01: %06",  12},
-	{ "%01: %12",  12},
-	{ "%01: &31",  12},
-	{ "%02: %02 &22 %02",  12},
-	{ "%02: %02 &23 %02",  12},
-	{ "%02: %02 &16 %02",  12},
-	{ "%02: %02 &17 %02",  12},
-	{ "%02: &24 %02",  12},
-	{ "%02: &64 %02 &65",  12},
-	{ "%02: &53 &64 %20 &65",  12},
-	{ "%02: &37",  12},
-	{ "%02: &48",  12},
-	{ "%02: %07",  12},
-	{ "%02: %13",  12},
-	{ "%02: &30",  12},
-	{ "%02: %01 &16 %01",  12},
-	{ "%02: %05 &16 %05",  12},
-	{ "%02: %03 &16 %03",  12},
-	{ "%02: %01 &17 %01",  12},
-	{ "%02: %05 &17 %05",  12},
-	{ "%02: %03 &17 %03",  12},
-	{ "%02: %01 &19 %01",  12},
-	{ "%02: %01 &18 %01",  12},
-	{ "%02: %01 &20 %01",  12},
-	{ "%02: %01 &21 %01",  12},
-	{ "%05: &36",  12},
-	{ "%05: &50",  12},
-	{ "%05: %08",  12},
-	{ "%05: %14",  12},
-	{ "%05: &55 &64 %20 &65",  12},
-	{ "%05: &57",  12},
-	{ "%05: &07",  12},
-	{ "%05: &58",  12},
-	{ "%03: &39",  12},
-	{ "%03: &51",  12},
-	{ "%03: &56 &64 %20 &65",  12},
-	{ "%03: %09",  12},
-	{ "%03: %15",  12},
-	{ "%04: %03 &69",  12},
-	{ "%06: %04 &45",  13},
-	{ "%07: %04 &44",  13},
-	{ "%08: %04 &46",  13},
-	{ "%09: %04 &47",  13},
-	{ "%10: &61 %01 &62",  14},
-	{ "%11: %10",  14},
-	{ "%11: %11 &61 %01 &62",  14},
-	{ "%12: &42 %11",  14},
-	{ "%13: &41 %11",  14},
-	{ "%15: &43 %11",  14},
-	{ "%14: &40 %11",  14},
-{ "$accept",  0},{ "error",  0}
-};
-yyNamedType yyTokenTypes[] = {
-	{ "$end",  0,  0},
-	{ "error",  256,  0},
-	{ "FUNCTION",  257,  0},
-	{ "TRIGGER",  258,  0},
-	{ "EVENT",  259,  0},
-	{ "WAIT",  260,  0},
-	{ "EVERY",  261,  0},
-	{ "INACTIVE",  262,  0},
-	{ "INITIALISE",  263,  0},
-	{ "LINK",  264,  0},
-	{ "REF",  265,  0},
-	{ "WHILE",  266,  0},
-	{ "IF",  267,  0},
-	{ "ELSE",  268,  0},
-	{ "EXIT",  269,  0},
-	{ "PAUSE",  270,  0},
-	{ "BOOLEQUAL",  271,  0},
-	{ "NOTEQUAL",  272,  0},
-	{ "GREATEQUAL",  273,  0},
-	{ "LESSEQUAL",  274,  0},
-	{ "GREATER",  275,  0},
-	{ "LESS",  276,  0},
-	{ "_AND",  277,  0},
-	{ "_OR",  278,  0},
-	{ "_NOT",  279,  0},
-	{ "'-'",  45,  0},
-	{ "'+'",  43,  0},
-	{ "'*'",  42,  0},
-	{ "'/'",  47,  0},
-	{ "UMINUS",  280,  0},
-	{ "BOOLEAN",  281,  1},
-	{ "INTEGER",  282,  2},
-	{ "QTEXT",  283,  3},
-	{ "TYPE",  284,  4},
-	{ "STORAGE",  285,  5},
-	{ "IDENT",  286,  3},
-	{ "VAR",  287,  6},
-	{ "BOOL_VAR",  288,  6},
-	{ "NUM_VAR",  289,  6},
-	{ "OBJ_VAR",  290,  6},
-	{ "VAR_ARRAY",  291,  6},
-	{ "BOOL_ARRAY",  292,  6},
-	{ "NUM_ARRAY",  293,  6},
-	{ "OBJ_ARRAY",  294,  6},
-	{ "BOOL_OBJVAR",  295,  6},
-	{ "NUM_OBJVAR",  296,  6},
-	{ "USER_OBJVAR",  297,  6},
-	{ "OBJ_OBJVAR",  298,  6},
-	{ "BOOL_CONSTANT",  299,  7},
-	{ "NUM_CONSTANT",  300,  7},
-	{ "USER_CONSTANT",  301,  7},
-	{ "OBJ_CONSTANT",  302,  7},
-	{ "FUNC",  303,  8},
-	{ "BOOL_FUNC",  304,  8},
-	{ "NUM_FUNC",  305,  8},
-	{ "USER_FUNC",  306,  8},
-	{ "OBJ_FUNC",  307,  8},
-	{ "TRIG_SYM",  308,  9},
-	{ "EVENT_SYM",  309,  10},
-	{ "CALLBACK_SYM",  310,  11},
-	{ "';'",  59,  0},
-	{ "'['",  91,  0},
-	{ "']'",  93,  0},
-	{ "','",  44,  0},
-	{ "'('",  40,  0},
-	{ "')'",  41,  0},
-	{ "'{'",  123,  0},
-	{ "'}'",  125,  0},
-	{ "'='",  61,  0},
-	{ "'.'",  46,  0}
-
-};
-#endif
 static short yydef[] = {
   65535, 65527, 65521, 65517, 5, 65511, 6, 4, 7, 56, 57, 41, 40, 39, 38, 65507, 65501, 65495, 65489, 65483, 24, 23, 22, 21, 33, 31, 37, 36, 35, 34,
   32, 30, 27, 26, 8, 29, 28, 65477, 65473, 25, 50, 51, 54, 65469, 65465, 65459, 65453, 65447, 65441, 65435, 18, 17, 16, 15, 14, 13, 12, 11, 10, 65431,
@@ -1945,128 +1683,7 @@ static short yyrlen[] = {
 #define YYrACCEPT	YYr145
 #define YYrERROR	YYr146
 #define YYrLR2	YYr147
-#if YYDEBUG
-char * yysvar[] = {
-	"$accept",
-	"expression",
-	"boolexp",
-	"objexp",
-	"objexp_dot",
-	"userexp",
-	"num_objvar",
-	"bool_objvar",
-	"user_objvar",
-	"obj_objvar",
-	"array_index",
-	"array_index_list",
-	"num_array_var",
-	"bool_array_var",
-	"user_array_var",
-	"obj_array_var",
-	"statement_list",
-	"statement",
-	"assignment",
-	"func_call",
-	"param_list",
-	"parameter",
-	"var_ref",
-	"conditional",
-	"cond_clause",
-	"terminal_cond",
-	"cond_clause_list",
-	"loop",
-	"array_sub_decl",
-	"array_sub_decl_list",
-	"variable_ident",
-	"variable_decl_head",
-	"variable_decl",
-	"trigger_subdecl",
-	"event_subdecl",
-	"script",
-	"header",
-	"var_list",
-	"$1",
-	"trigger_list",
-	"event_list",
-	"header_decl",
-	"trigger_decl",
-	"event_decl",
-	"$36",
-	"$82",
-	"$84",
-	0
-};
-short yyrmap[] = {
 
-	 145,  146,  147,    1,    2,   16,   17,   27,   28,   39, 
-	  48,   49,   50,   52,   53,   55,   56,   57,   59,   63, 
-	  65,   68,   69,   70,   71,   77,   86,   87,   98,   99, 
-	 110,  112,  113,  115,  116,  117,  118,  119,  141,  142, 
-	 143,  144,  140,  139,  138,  137,  136,  135,  134,  133, 
-	 132,  131,  130,  129,  128,  127,  126,  125,  124,  123, 
-	 122,  121,  120,  114,  111,  109,  108,  107,  106,  105, 
-	 104,  103,  102,  101,  100,   97,   96,   95,   94,   93, 
-	  92,   91,   90,   89,   88,   85,   84,   83,   82,   81, 
-	  80,   79,   78,   76,   75,   74,   73,   72,   67,   66, 
-	  64,   62,   61,   60,   58,   54,   51,   47,   46,   45, 
-	  44,   43,   42,   41,   40,   38,   37,   36,   35,   33, 
-	  32,   29,   26,   25,   24,   23,   19,   18,   15,   14, 
-	  13,   12,   11,   10,    9,    8,    6,    4,    5,   21, 
-	  22,   30,   31,   34,   20,    7,    3,    0
-};
-short yysmap[] = {
-
-	   0,    3,    4,   10,   13,   20,   21,   36,   83,   88, 
-	  90,   91,   94,   95,   96,  101,  102,  108,  110,  128, 
-	 143,  144,  145,  146,  151,  152,  161,  162,  163,  164, 
-	 165,  166,  169,  170,  172,  177,  178,  180,  182,  197, 
-	 203,  207,  212,  223,  230,  231,  232,  233,  234,  257, 
-	 265,  267,  268,  269,  271,  272,  274,  275,  276,  283, 
-	 292,  293,  295,  294,  289,  288,  287,  281,  277,  264, 
-	 263,  262,  261,  260,  256,  255,  253,  247,  246,  245, 
-	 244,  243,  242,  241,  240,  239,  238,  237,  236,  235, 
-	 229,  228,  227,  224,  222,  220,  219,  216,  215,  214, 
-	 213,  211,  210,  209,  208,  206,  205,  204,  202,  201, 
-	 200,  199,  198,  195,  194,  190,  183,  181,  160,  157, 
-	 156,  153,  150,  149,  147,  141,  140,  139,  138,  136, 
-	 135,  134,  133,  132,  131,  130,  129,  127,  126,  125, 
-	 124,  123,  122,  121,  120,  119,  118,  117,  115,  114, 
-	 113,  112,  111,  107,  106,  105,  104,   93,   89,   87, 
-	  86,   85,   82,   81,   80,   79,   78,   72,   71,   65, 
-	  64,   59,   53,   50,   49,   48,   47,   46,   40,   39, 
-	  37,   33,   32,   31,   30,   29,   28,   26,   23,   19, 
-	  17,    8,    7,    6,    5,    1,  225,   92,  184,   97, 
-	  98,   99,  100,  103,   51,   52,  189,   54,   55,   56, 
-	  57,   58,  191,   60,   61,   62,   63,  154,  155,   66, 
-	  67,   68,   69,   70,  192,  158,  109,  175,  176,   73, 
-	  74,   75,   76,   77,  193,  159,  116,  167,  168,  296, 
-	 279,  297,  280,  290,  258,  196,  259,  185,  186,  187, 
-	 188,  142,  226,  148,  282,  284,  285,  286,  266,  270, 
-	 273,  291,  248,  217,  218,  249,  250,  251,  221,  252, 
-	 278,  137,  254,   42,   43,  171,   84,  173,  174,  179, 
-	  24,   12,   45,   22,   38,   14,   15,   16,   25,   18, 
-	  11,    2,    9,   27,   35,   34,   44,   41
-};
-int yyntoken = 70;
-int yynvar = 47;
-int yynstate = 298;
-int yynrule = 148;
-#endif
-
-#if YYDEBUG
-/*
- * Package up YACC context for tracing
- */
-typedef struct yyTraceItems_tag {
-	int	state, lookahead, errflag, done;
-	int	rule, npop;
-	short	* states;
-	int	nstates;
-	YYSTYPE * values;
-	int	nvalues;
-	short	* types;
-} yyTraceItems;
-#endif
 
 /*
  * Copyright 1985, 1990 by Mortice Kern Systems Inc.  All rights reserved.
@@ -2117,21 +1734,6 @@ typedef struct yyTraceItems_tag {
 extern int scr_lex YY_ARGS((void));
 extern void scr_error YY_ARGS((char *, ...));
 
-#if YYDEBUG
-
-#include <stdlib.h>		/* common prototypes */
-#include <string.h>
-
-extern char *	yyValue YY_ARGS((YYSTYPE, int));	/* print scr_lval */
-extern void yyShowState YY_ARGS((yyTraceItems *));
-extern void yyShowReduce YY_ARGS((yyTraceItems *));
-extern void yyShowGoto YY_ARGS((yyTraceItems *));
-extern void yyShowShift YY_ARGS((yyTraceItems *));
-extern void yyShowErrRecovery YY_ARGS((yyTraceItems *));
-extern void yyShowErrDiscard YY_ARGS((yyTraceItems *));
-
-extern void yyShowRead YY_ARGS((int));
-#endif
 
 /*
  * If YYDEBUG defined and scr_debug set,
@@ -2166,43 +1768,20 @@ int atoi();
 int yysinc = -1; /* stack size increment, <0 = double, 0 = none, >0 = fixed */
 #endif
 
-#ifdef YYALLOC
-int yyssize = YYSSIZE;
-#endif
 
 #define YYERROR		goto yyerrlabel
 #define yyerrok		yyerrflag = 0
-#if YYDEBUG
-#define yyclearin	{ if (scr_debug) yyShowRead(-1); scr_char = -1; }
-#else
 #define yyclearin	scr_char = -1
-#endif
 #define YYACCEPT	YYRETURN(0)
 #define YYABORT		YYRETURN(1)
 #define YYRECOVERING()	(yyerrflag != 0)
-#ifdef YYALLOC
-#define YYRETURN(val)	{ retval = (val); goto yyReturn; }
-#else
 #define YYRETURN(val)	return(val);
-#endif
-#if YYDEBUG
-/* The if..else makes this macro behave exactly like a statement */
-# define YYREAD	if (scr_char < 0) {					\
-			if ((scr_char = scr_lex()) < 0)	{		\
-				if (scr_char == -2) YYABORT; \
-				scr_char = 0;				\
-			}	/* endif */			\
-			if (scr_debug)					\
-				yyShowRead(scr_char);			\
-		} else
-#else
 # define YYREAD	if (scr_char < 0) {					\
 			if ((scr_char = scr_lex()) < 0) {			\
 				if (scr_char == -2) YYABORT; \
 				scr_char = 0;				\
 			}	/* endif */			\
 		} else
-#endif
 
 #define YYERRCODE	82		/* value of `error' */
 #define YYTOKEN_BASE	256
@@ -2222,27 +1801,7 @@ YYSTYPE scr_lval;				/* scr_lex() sets this */
 int scr_char;
 static int yynerrs;
 
-#if YYDEBUG
-int scr_debug = 0;		/* debug if this flag is set */
-extern char	*yysvar[];	/* table of non-terminals (aka 'variables') */
-extern yyNamedType yyTokenTypes[];	/* table of terminals & their types */
-extern short	yyrmap[], yysmap[];	/* map internal rule/states */
-extern int	yynstate, yynvar, yyntoken, yynrule;
-
-extern int	yyGetType YY_ARGS((int));	/* token type */
-extern char	*yyptok YY_ARGS((int));	/* printable token string */
-extern int	yyExpandName YY_ARGS((int, int, char *, int));
-				  /* expand yyRules[] or yyStates[] */
-static char *	yygetState YY_ARGS((int));
-
-#define yyassert(condition, msg, arg) \
-	if (!(condition)) { \
-		printf(m_textmsg(2824, "\nyacc bug: ", "E")); \
-		printf(msg, arg); \
-		YYABORT; }
-#else /* !YYDEBUG */
 #define yyassert(condition, msg, arg)
-#endif
 
 // Reset all the symbol tables
 static void scriptResetTables(void)
@@ -2756,109 +2315,6 @@ void scriptSetCallbackTab(CALLBACK_SYMBOL* psCallTab)
   asScrCallbackTab = psCallTab;
 }
 
-#ifdef YACC_WINDOWS
-
-/*
- * the following is the scr_parse() function that will be
- * callable by a windows type program. It in turn will
- * load all needed resources, obtain pointers to these
- * resources, and call a statically defined function
- * win_yyparse(), which is the original scr_parse() fn
- * When win_yyparse() is complete, it will return a
- * value to the new scr_parse(), where it will be stored
- * away temporarily, all resources will be freed, and
- * that return value will be given back to the caller
- * scr_parse(), as expected.
- */
-
-static int win_yyparse();			/* prototype */
-
-scr_parse() 
-{
-	int wReturnValue;
-	HANDLE hRes_table;		/* handle of resource after loading */
-	short far *old_yydef;		/* the following are used for saving */
-	short far *old_yyex;		/* the current pointers */
-	short far *old_yyact;
-	short far *old_yypact;
-	short far *old_yygo;
-	short far *old_yypgo;
-	short far *old_yyrlen;
-
-	/*
-	 * the following code will load the required
-	 * resources for a Windows based parser.
-	 */
-
-	hRes_table = LoadResource (hInst, 
-		FindResource (hInst, "UD_RES_yyYACC", "yyYACCTBL"));
-	
-	/*
-	 * return an error code if any
-	 * of the resources did not load
-	 */
-
-	if (hRes_table == NULL)
-		return (1);
-	
-	/*
-	 * the following code will lock the resources
-	 * into fixed memory locations for the parser
-	 * (also, save the current pointer values first)
-	 */
-
-	old_yydef = yydef;
-	old_yyex = yyex;
-	old_yyact = yyact;
-	old_yypact = yypact;
-	old_yygo = yygo;
-	old_yypgo = yypgo;
-	old_yyrlen = yyrlen;
-
-	yydef = (short far *)LockResource (hRes_table);
-	yyex = (short far *)(yydef + Sizeof_yydef);
-	yyact = (short far *)(yyex + Sizeof_yyex);
-	yypact = (short far *)(yyact + Sizeof_yyact);
-	yygo = (short far *)(yypact + Sizeof_yypact);
-	yypgo = (short far *)(yygo + Sizeof_yygo);
-	yyrlen = (short far *)(yypgo + Sizeof_yypgo);
-
-	/*
-	 * call the official scr_parse() function
-	 */
-
-	wReturnValue = win_yyparse();
-
-	/*
-	 * unlock the resources
-	 */
-
-	UnlockResource (hRes_table);
-
-	/*
-	 * and now free the resource
-	 */
-
-	FreeResource (hRes_table);
-
-	/*
-	 * restore previous pointer values
-	 */
-
-	yydef = old_yydef;
-	yyex = old_yyex;
-	yyact = old_yyact;
-	yypact = old_yypact;
-	yygo = old_yygo;
-	yypgo = old_yypgo;
-	yyrlen = old_yyrlen;
-
-	return (wReturnValue);
-}	/* end scr_parse */
-
-static int win_yyparse() 
-
-#else /* YACC_WINDOWS */
 
 /*
  * we are not compiling a windows resource
@@ -2868,7 +2324,6 @@ static int win_yyparse()
 
 int scr_parse()
 
-#endif /* YACC_WINDOWS */
 
 {
   short* yyp;	/* for table lookup */
@@ -2878,36 +2333,12 @@ int scr_parse()
   short yystate;	/* current state */
   YYSTYPE* yypv;		/* top of value stack */
   int yyj;
-#if YYDEBUG
-	yyTraceItems	yyx;			/* trace block */
-	short	* yytp;
-	int	yyruletype = 0;
-#endif
 #ifdef YYSTATIC
 	static short	yys[YYSSIZE + 1];
 	static YYSTYPE	yyv[YYSSIZE + 1];
-#if YYDEBUG
-	static short	yytypev[YYSSIZE+1];	/* type assignments */
-#endif
 #else /* ! YYSTATIC */
-#ifdef YYALLOC
-	YYSTYPE *yyv;
-	short	*yys;
-#if YYDEBUG
-	short	*yytypev;
-#endif
-	YYSTYPE save_yylval;
-	YYSTYPE save_yyval;
-	YYSTYPE *save_yypvt;
-	int save_yychar, save_yyerrflag, save_yynerrs;
-	int retval; 			/* return value holder */
-#else
   short yys[YYSSIZE + 1];
   static YYSTYPE yyv[YYSSIZE + 1];	/* historically static */
-#if YYDEBUG
-	short	yytypev[YYSSIZE+1];		/* mirror type table */
-#endif
-#endif /* ! YYALLOC */
 #endif /* ! YYSTATIC */
 #ifdef YYDYNAMIC
 	char *envp;
@@ -2922,28 +2353,6 @@ int scr_parse()
 	if ((envp = getenv("YYSTACKINC")) != (char *)0)
 		yysinc = atoi(envp);
 #endif
-#ifdef YYALLOC
-	yys = (short *) malloc((yyssize + 1) * sizeof(short));
-	yyv = (YYSTYPE *) malloc((yyssize + 1) * sizeof(YYSTYPE));
-#if YYDEBUG
-	yytypev = (short *) malloc((yyssize + 1) * sizeof(short));
-#endif
-	if (yys == (short *)0 || yyv == (YYSTYPE *)0
-#if YYDEBUG
-		|| yytypev == (short *) 0
-#endif
-	) {
-		scr_error(m_textmsg(4967, "Not enough space for parser stacks",
-				  "E"));
-		return 1;
-	}
-	save_yylval = scr_lval;
-	save_yyval = yyval;
-	save_yypvt = yypvt;
-	save_yychar = scr_char;
-	save_yyerrflag = yyerrflag;
-	save_yynerrs = yynerrs;
-#endif
 
   yynerrs = 0;
   yyerrflag = 0;
@@ -2951,10 +2360,6 @@ int scr_parse()
   yyps = yys;
   yypv = yyv;
   *yyps = yystate = YYS0;		/* start state */
-#if YYDEBUG
-	yytp = yytypev;
-	yyi = yyj = 0;			/* silence compiler warnings */
-#endif
 
 yyStack: yyassert((unsigned)yystate < yynstate, m_textmsg(587, "state %d\n", ""), yystate);
 #ifdef YYDYNAMIC
@@ -2962,9 +2367,6 @@ yyStack: yyassert((unsigned)yystate < yynstate, m_textmsg(587, "state %d\n", "")
 		int yynewsize;
 		int yysindex = yyps - yys;
 		int yyvindex = yypv - yyv;
-#if YYDEBUG
-		int yytindex = yytp - yytypev;
-#endif
 		if (yysinc == 0) {		/* no increment */
 			scr_error(m_textmsg(4968, "Parser stack overflow", "E"));
 			YYABORT;
@@ -2983,14 +2385,7 @@ yyStack: yyassert((unsigned)yystate < yynstate, m_textmsg(587, "state %d\n", "")
 		yyps = yys + yysindex;
 		yyv = (YYSTYPE *) realloc(yyv, (yyssize + 1) * sizeof(YYSTYPE));
 		yypv = yyv + yyvindex;
-#if YYDEBUG
-		yytypev = (short *)realloc(yytypev,(yyssize + 1)*sizeof(short));
-		yytp = yytypev + yytindex;
-#endif
 		if (yys == (short *)0 || yyv == (YYSTYPE *)0
-#if YYDEBUG
-			|| yytypev == (short *) 0
-#endif
 		) {
 			scr_error(m_textmsg(4967, 
 					  "Not enough space for parser stacks",
@@ -3007,12 +2402,6 @@ yyStack: yyassert((unsigned)yystate < yynstate, m_textmsg(587, "state %d\n", "")
 #endif /* !YYDYNAMIC */
   *yyps = yystate;	/* stack current state */
   *++yypv = yyval;	/* ... and value */
-#if YYDEBUG
-	*++yytp = yyruletype;	/* ... and type */
-
-	if (scr_debug)
-		YY_TRACE(yyShowState)
-#endif
 
   /*
    *	Look up next action in action table.
@@ -3022,11 +2411,7 @@ yyEncore:
 	YYREAD;
 #endif
 
-#ifdef YACC_WINDOWS
-	if (yystate >= Sizeof_yypact) 	/* simple state */
-#else /* YACC_WINDOWS */
   if (yystate >= sizeof yypact / sizeof yypact[0]) 	/* simple state */
-#endif /* YACC_WINDOWS */
     yyi = yystate - YYDELTA;	/* reduce in any case */
   else
   {
@@ -3042,12 +2427,6 @@ yyEncore:
       if (yyi == yyp[-1])
       {
         yystate = yyneg(YYQYYP);
-#if YYDEBUG
-				if (scr_debug) {
-					yyruletype = yyGetType(scr_char);
-					YY_TRACE(yyShowShift)
-				}
-#endif
         yyval = scr_lval;	/* stack what scr_lex() set */
         yyclearin;		/* clear token */
         if (yyerrflag)
@@ -3060,21 +2439,12 @@ yyEncore:
       *	Fell through - take default action
       */
 
-#ifdef YACC_WINDOWS
-		if (yystate >= Sizeof_yydef)
-#else /* YACC_WINDOWS */
     if (yystate >= sizeof yydef / sizeof yydef[0])
-#endif /* YACC_WINDOWS */
       goto yyError;
     if ((yyi = yydef[yystate]) < 0)
     { /* default == reduce? */
       /* Search exception table */
-#ifdef YACC_WINDOWS
-			yyassert((unsigned)yyneg(yyi) < Sizeof_yyex,
-				m_textmsg(2825, "exception %d\n", "I num"), yystate);
-#else /* YACC_WINDOWS */
       yyassert((unsigned)yyneg(yyi) < sizeof yyex/sizeof yyex[0], m_textmsg(2825, "exception %d\n", "I num"), yystate);
-#endif /* YACC_WINDOWS */
       yyp = &yyex[yyneg(yyi)];
 #ifndef YYSYNC
       YYREAD;
@@ -3088,18 +2458,10 @@ yyEncore:
 
   yyassert((unsigned)yyi < yynrule, m_textmsg(2827, "reduce %d\n", "I num"), yyi);
   yyj = yyrlen[yyi];
-#if YYDEBUG
-	if (scr_debug)
-		YY_TRACE(yyShowReduce)
-	yytp -= yyj;
-#endif
   yyps -= yyj;		/* pop stacks */
   yypvt = yypv;		/* save top */
   yypv -= yyj;
   yyval = yypv[1];	/* default action $ = $1 */
-#if YYDEBUG
-	yyruletype = yyRules[yyrmap[yyi]].type;
-#endif
 
   switch (yyi)
   {		/* perform semantic action */
@@ -4892,10 +4254,6 @@ yyEncore:
   while (yyi < *yyp++);
 
   yystate = yyneg(yyi == *--yyp? YYQYYP: *yyq);
-#if YYDEBUG
-	if (scr_debug)
-		YY_TRACE(yyShowGoto)
-#endif
   goto yyStack;
 
 yyerrlabel: ;		/* come here from YYERROR	*/
@@ -4907,9 +4265,6 @@ yyerrlabel: ;		/* come here from YYERROR	*/
   {
     yyps--;
     yypv--;
-#if YYDEBUG
-		yytp--;
-#endif
   }
 
 yyError: switch (yyerrflag)
@@ -4936,16 +4291,9 @@ yyError: switch (yyerrflag)
      */
 
       for (; yyps > yys; yyps--, yypv--
-#if YYDEBUG
-					, yytp--
-#endif
       )
       {
-#ifdef YACC_WINDOWS
-			if (*yyps >= Sizeof_yypact)
-#else /* YACC_WINDOWS */
         if (*yyps >= sizeof yypact / sizeof yypact[0])
-#endif /* YACC_WINDOWS */
           continue;
         yyp = &yyact[yypact[*yyps]];
         yyq = yyp;
@@ -4961,10 +4309,6 @@ yyError: switch (yyerrflag)
         while (*yyp++ > YYTOKEN_BASE);
 
         /* no shift in this state */
-#if YYDEBUG
-			if (scr_debug && yyps > yys+1)
-				YY_TRACE(yyShowErrRecovery)
-#endif
         /* pop stacks; try again */
       }
     /* no shift on error - abort */
@@ -4978,223 +4322,10 @@ yyError: switch (yyerrflag)
 
       if (scr_char == 0)  /* but not EOF */
         break;
-#if YYDEBUG
-		if (scr_debug)
-			YY_TRACE(yyShowErrDiscard)
-#endif
       yyclearin;
       goto yyEncore;	/* try again in same state */
   }
   YYABORT;
 
-#ifdef YYALLOC
-yyReturn:
-	scr_lval = save_yylval;
-	yyval = save_yyval;
-	yypvt = save_yypvt;
-	scr_char = save_yychar;
-	yyerrflag = save_yyerrflag;
-	yynerrs = save_yynerrs;
-	free((char *)yys);
-	free((char *)yyv);
-#if YYDEBUG
-	free((char *)yytypev);
-#endif
-	return(retval);
-#endif
 }
 
-#if YYDEBUG
-/*
- * Return type of token
- */
-int
-yyGetType(tok)
-int tok;
-{
-	yyNamedType * tp;
-	for (tp = &yyTokenTypes[yyntoken-1]; tp > yyTokenTypes; tp--)
-		if (tp->token == tok)
-			return tp->type;
-	return 0;
-}
-/*
- * Print a token legibly.
- */
-char *
-yyptok(tok)
-int tok;
-{
-	yyNamedType * tp;
-	for (tp = &yyTokenTypes[yyntoken-1]; tp > yyTokenTypes; tp--)
-		if (tp->token == tok)
-			return tp->name;
-	return "";
-}
-
-/*
- * Read state 'num' from YYStatesFile
- */
-#ifdef YYTRACE
-
-static char *
-yygetState(num)
-int num;
-{
-	int	size;
-	static FILE *yyStatesFile = (FILE *) 0;
-	static char yyReadBuf[YYMAX_READ+1];
-
-	if (yyStatesFile == (FILE *) 0
-	 && (yyStatesFile = fopen(YYStatesFile, "r")) == (FILE *) 0)
-		return "yyExpandName: cannot open states file";
-
-	if (num < yynstate - 1)
-		size = (int)(yyStates[num+1] - yyStates[num]);
-	else {
-		/* length of last item is length of file - ptr(last-1) */
-		if (fseek(yyStatesFile, 0L, 2) < 0)
-			goto cannot_seek;
-		size = (int) (ftell(yyStatesFile) - yyStates[num]);
-	}
-	if (size < 0 || size > YYMAX_READ)
-		return "yyExpandName: bad read size";
-	if (fseek(yyStatesFile, yyStates[num], 0) < 0) {
-	cannot_seek:
-		return "yyExpandName: cannot seek in states file";
-	}
-
-	(void) fread(yyReadBuf, 1, size, yyStatesFile);
-	yyReadBuf[size] = '\0';
-	return yyReadBuf;
-}
-#endif /* YYTRACE */
-/*
- * Expand encoded string into printable representation
- * Used to decode yyStates and yyRules strings.
- * If the expansion of 's' fits in 'buf', return 1; otherwise, 0.
- */
-int
-yyExpandName(num, isrule, buf, len)
-int num, isrule;
-char * buf;
-int len;
-{
-	int	i, n, cnt, type;
-	char	* endp, * cp;
-	char	*s;
-
-	if (isrule)
-		s = yyRules[num].name;
-	else
-#ifdef YYTRACE
-		s = yygetState(num);
-#else
-		s = "*no states*";
-#endif
-
-	for (endp = buf + len - 8; *s; s++) {
-		if (buf >= endp) {		/* too large: return 0 */
-		full:	(void) strcpy(buf, " ...\n");
-			return 0;
-		} else if (*s == '%') {		/* nonterminal */
-			type = 0;
-			cnt = yynvar;
-			goto getN;
-		} else if (*s == '&') {		/* terminal */
-			type = 1;
-			cnt = yyntoken;
-		getN:
-			if (cnt < 100)
-				i = 2;
-			else if (cnt < 1000)
-				i = 3;
-			else
-				i = 4;
-			for (n = 0; i-- > 0; )
-				n = (n * 10) + *++s - '0';
-			if (type == 0) {
-				if (n >= yynvar)
-					goto too_big;
-				cp = yysvar[n];
-			} else if (n >= yyntoken) {
-			    too_big:
-				cp = "<range err>";
-			} else
-				cp = yyTokenTypes[n].name;
-
-			if ((i = strlen(cp)) + buf > endp)
-				goto full;
-			(void) strcpy(buf, cp);
-			buf += i;
-		} else
-			*buf++ = *s;
-	}
-	*buf = '\0';
-	return 1;
-}
-#ifndef YYTRACE
-/*
- * Show current state of scr_parse
- */
-void
-yyShowState(tp)
-yyTraceItems * tp;
-{
-	short * p;
-	YYSTYPE * q;
-
-	printf(
-	    m_textmsg(2828, "state %d (%d), char %s (%d)\n", "I num1 num2 char num3"),
-	      yysmap[tp->state], tp->state,
-	      yyptok(tp->lookahead), tp->lookahead);
-}
-/*
- * show results of reduction
- */
-void
-yyShowReduce(tp)
-yyTraceItems * tp;
-{
-	printf("reduce %d (%d), pops %d (%d)\n",
-		yyrmap[tp->rule], tp->rule,
-		tp->states[tp->nstates - tp->npop],
-		yysmap[tp->states[tp->nstates - tp->npop]]);
-}
-void
-yyShowRead(val)
-int val;
-{
-	printf(m_textmsg(2829, "read %s (%d)\n", "I token num"), yyptok(val), val);
-}
-void
-yyShowGoto(tp)
-yyTraceItems * tp;
-{
-	printf(m_textmsg(2830, "goto %d (%d)\n", "I num1 num2"), yysmap[tp->state], tp->state);
-}
-void
-yyShowShift(tp)
-yyTraceItems * tp;
-{
-	printf(m_textmsg(2831, "shift %d (%d)\n", "I num1 num2"), yysmap[tp->state], tp->state);
-}
-void
-yyShowErrRecovery(tp)
-yyTraceItems * tp;
-{
-	short	* top = tp->states + tp->nstates - 1;
-
-	printf(
-	m_textmsg(2832, "Error recovery pops state %d (%d), uncovers %d (%d)\n", "I num1 num2 num3 num4"),
-		yysmap[*top], *top, yysmap[*(top-1)], *(top-1));
-}
-void
-yyShowErrDiscard(tp)
-yyTraceItems * tp;
-{
-	printf(m_textmsg(2833, "Error recovery discards %s (%d), ", "I token num"),
-		yyptok(tp->lookahead), tp->lookahead);
-}
-#endif	/* ! YYTRACE */
-#endif	/* YYDEBUG */

@@ -67,8 +67,7 @@ BOOL audio_Init(HWND hWnd, BOOL bEnabled, AUDIO_CALLBACK pStopTrackCallback)
 
 BOOL audio_Shutdown()
 {
-  AUDIO_SAMPLE *psSample = nullptr, *psSampleTemp = nullptr;
-  BOOL bOK;
+  AUDIO_SAMPLE *psSampleTemp = nullptr;
 
   /* if audio not enabled return TRUE to carry on game without audio */
   if (g_bAudioEnabled == FALSE)
@@ -76,13 +75,13 @@ BOOL audio_Shutdown()
 
   sound_StopAll();
 
-  bOK = sound_Shutdown();
+  BOOL bOK = sound_Shutdown();
 
   /* empty sample heap */
   EnterCriticalSection(&critSecAudio);
 
   /* empty sample list */
-  psSample = g_psSampleList;
+  AUDIO_SAMPLE* psSample = g_psSampleList;
   while (psSample != nullptr)
   {
     psSampleTemp = psSample->psNext;
@@ -224,7 +223,6 @@ static BOOL audio_CheckSameQueueTracksPlaying(SDWORD iTrack)
 AUDIO_SAMPLE* audio_QueueSample(SDWORD iTrack)
 {
   AUDIO_SAMPLE* psSample = nullptr;
-  SDWORD iSameSamples = 0;
 
   printf("audio_queuesample called - track=%d\n", iTrack);
 
@@ -728,26 +726,16 @@ void audio_SetTrackPan(int iTrack, int iPan)
   iPan;
 }
 
-void audio_SetTrackVol(int iTrack, int iVol)
+void audio_SetTrackVol(int _iTrack, int _iVol)
 {
-  /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE)
-    return;
 }
 
 void audio_SetTrackFreq(int iTrack, int iFreq)
 {
-  /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE)
-    return;
 }
 
 void audio_PauseAll(void)
 {
-  /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE)
-    return;
-
   g_bAudioPaused = TRUE;
 
   sound_PauseAll();
@@ -766,20 +754,18 @@ void audio_ResumeAll(void)
 
 void audio_StopAll(void)
 {
-  AUDIO_SAMPLE *psSample, *psSampleTemp;
-
   /* return if audio not enabled */
   if (g_bAudioEnabled == FALSE)
     return;
 
-  DBPRINTF(("audio_StopAll called\n"));
+  DebugTrace ("audio_StopAll called\n");
 
   g_bStopAll = TRUE;
 
   /* empty list - audio_Update will free samples
    * because callbacks have to come in first
    */
-  psSample = g_psSampleList;
+  AUDIO_SAMPLE* psSample = g_psSampleList;
   while (psSample != nullptr)
   {
     sound_StopTrack(psSample);
@@ -790,7 +776,7 @@ void audio_StopAll(void)
   psSample = g_psSampleQueue;
   while (psSample != nullptr)
   {
-    psSampleTemp = psSample->psNext;
+    AUDIO_SAMPLE* psSampleTemp = psSample->psNext;
     HEAP_FREE(g_psSampleHeap, psSample);
     psSample = psSampleTemp;
   }

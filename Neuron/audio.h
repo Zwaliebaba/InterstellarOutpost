@@ -33,7 +33,7 @@ extern BOOL audio_GetPreviousQueueTrackPos(SDWORD* iX, SDWORD* iY, SDWORD* iZ);
 extern void audio_StopTrack(int iTrack);
 
 extern void audio_SetTrackPan(int iTrack, int iPan);
-extern void audio_SetTrackVol(int iTrack, int iVol);
+extern void audio_SetTrackVol(int _iTrack, int _iVol);
 extern void audio_SetTrackFreq(int iTrack, int iFreq);
 
 extern void audio_PauseAll(void);

@@ -3577,7 +3577,7 @@ void movePlayAudio(DROID* psDroid, BOOL bStarted, BOOL bStoppedBefore, SDWORD iM
 
   /* get prop stats */
   psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
-    propType = psPropStats->propulsionType;
+  propType = psPropStats->propulsionType;
   psPropType = &asPropulsionTypes[propType];
 
   /* get current droid motion status */
@@ -3616,6 +3616,7 @@ void movePlayAudio(DROID* psDroid, BOOL bStarted, BOOL bStoppedBefore, SDWORD iM
   if ((iAudioID != NO_SOUND) && (psDroid->visible[selectedPlayer] OR godMode))
     if (audio_PlayObjDynamicTrack(psDroid, iAudioID, pAudioCallback))
       psDroid->iAudioID = iAudioID;
+}
 
 // called when a droid moves to a new tile.
 // use to pick up oil, etc..

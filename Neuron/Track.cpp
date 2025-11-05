@@ -53,9 +53,6 @@ BOOL sound_CheckDevice(void)
 
 BOOL sound_Init(HWND hWnd, SDWORD iMaxSameSamples)
 {
-#if USE_COMPRESSED_SPEECH
-	LPVOID	lpMsgBuf;
-#endif
 
   hWnd;
   g_iMaxSameSamples = iMaxSameSamples;
@@ -64,23 +61,6 @@ BOOL sound_Init(HWND hWnd, SDWORD iMaxSameSamples)
 
   g_bDevVolume = sound_CheckDevice();
 
-#if USE_COMPRESSED_SPEECH
-	if ( !LoadLibrary( "MSACM32.DLL" ) )
-	{
-		FormatMessage( FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM,
-			NULL, GetLastError(), MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-			(LPTSTR) &lpMsgBuf, 0, NULL );
-		DBPRINTF( ("sound_Init: couldn't load compression manager MSACM32.DLL\n") );
-	}
-
-	if ( !LoadLibrary( "MSADP32.ACM" ) )
-	{
-		FormatMessage( FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM,
-			NULL, GetLastError(), MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-			(LPTSTR) &lpMsgBuf, 0, NULL );
-		DBPRINTF( ("sound_Init: couldn't load ADPCM codec MSADP32.ACM\n") );
-	}
-#endif
 
   if (sound_InitLibrary() == FALSE)
   {
@@ -191,11 +171,9 @@ void* sound_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize)
 
   if (sound_ReadTrackFromBuffer(pTrack, pBuffer, udwSize) == FALSE)
     return nullptr;
-#if !USE_COMPRESSED_SPEECH
   /* flag compressed audio load */
   if (pTrack->bCompressed == TRUE)
     DBPRINTF(("sound_LoadTrackFromBuffer: %s is compressed!\n", pTrack->pName ));
-#endif
   return pTrack;
 }
 
@@ -333,26 +311,11 @@ BOOL sound_Play2DTrack(AUDIO_SAMPLE* psSample, BOOL bQueued)
   TRACK* psTrack = g_apTrack[psSample->iTrack];
 
   /* check only playing compressed audio on queue channel */
-#if USE_COMPRESSED_SPEECH
-	if ( bQueued && !psTrack->bCompressed )
-	{
-		DBPRINTF( ("sound_PlayTrack: trying to play uncompressed speech %s!\n",
-					psTrack->pName) );
-		return FALSE;
-	}
-	if ( !bQueued && psTrack->bCompressed )
-	{
-		DBPRINTF( ("sound_PlayTrack: trying to play compressed audio %s!\n",
-					psTrack->pName) );
-		return FALSE;
-	}
-#else
   if (psTrack->bCompressed)
   {
     DBPRINTF(("sound_PlayTrack: trying to play compressed speech %s!\n", psTrack->pName));
     return FALSE;
   }
-#endif
 
   return sound_Play2DSample(psTrack, psSample, bQueued);
 }

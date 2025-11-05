@@ -287,11 +287,7 @@ char* getStatName(void* Stat)
 {
   auto psStats = static_cast<BASE_STATS*>(Stat);
 
-#ifdef HASH_NAMES
-  return(strresGetString(NULL, psStats->NameHash));
-#else
   return (getName(psStats->pName));
-#endif
 }
 
 /*******************************************************************************
@@ -524,11 +520,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
       return FALSE;
     }
 
-#ifdef HASH_NAMES
-      StatsName = NULL;
-#else
     StatsName = psStats->pName;
-#endif
 
     //covered by the movement model now - AB 15/06/98
     //set the homing round
@@ -1642,9 +1634,6 @@ BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
   char bodyName[MAX_NAME_SIZE], propulsionName[MAX_NAME_SIZE], leftIMD[MAX_NAME_SIZE], rightIMD[MAX_NAME_SIZE];
   iIMDShape** startIMDs;
   BOOL found;
-#ifdef HASH_NAMES
-  UDWORD				HashedName;
-#endif
   //check that the body and propulsion stats have already been read in
 
   ASSERT_TEXT(asBodyStats != NULL, "Body Stats have not been set up");
@@ -1684,18 +1673,11 @@ BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
     found = FALSE;
     if (!getResourceName(bodyName))
       return FALSE;
-#ifdef HASH_NAMES
-    HashedName = HashString(bodyName);
-#endif
 
     for (numStats = 0; numStats < numBodyStats; numStats++)
     {
       psBodyStat = &asBodyStats[numStats];
-#ifdef HASH_NAMES
-      if (psBodyStat->NameHash == HashedName)
-#else
       if (!strcmp(psBodyStat->pName, bodyName))
-#endif
       {
         found = TRUE;
         break;
@@ -1712,18 +1694,11 @@ BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
     if (!getResourceName(propulsionName))
       return FALSE;
 
-#ifdef HASH_NAMES
-    HashedName = HashString(propulsionName);
-#endif
 
     for (numStats = 0; numStats < numPropulsionStats; numStats++)
     {
       psPropulsionStat = &asPropulsionStats[numStats];
-#ifdef HASH_NAMES
-      if (psPropulsionStat->NameHash == HashedName)
-#else
       if (!strcmp(psPropulsionStat->pName, propulsionName))
-#endif
       {
         found = TRUE;
         break;
@@ -1802,9 +1777,6 @@ BOOL loadWeaponSounds(const char* pSoundData, UDWORD bufferSize)
   char WeaponName[MAX_NAME_SIZE];
   char szWeaponWav[MAX_NAME_SIZE], szExplosionWav[MAX_NAME_SIZE];
 
-#ifdef HASH_NAMES
-  UDWORD			HashedName;
-#endif
   BOOL Ok = TRUE;
 
   NumRecords = numCR((uint8_t*)pSoundData, bufferSize);
@@ -1828,17 +1800,10 @@ BOOL loadWeaponSounds(const char* pSoundData, UDWORD bufferSize)
     if (!getResourceName(WeaponName))
       return FALSE;
 
-#ifdef HASH_NAMES
-    HashedName = HashString(WeaponName);
-#endif
 
     for (inc = 0; inc < static_cast<SDWORD>(numWeaponStats); inc++)
     {
-#ifdef HASH_NAMES
-      if (asWeaponStats[inc].NameHash == HashedName)
-#else
       if (!strcmp(asWeaponStats[inc].pName, WeaponName))
-#endif
       {
         asWeaponStats[inc].iAudioFireID = weaponSoundID;
         asWeaponStats[inc].iAudioImpactID = explosionSoundID;
@@ -2369,12 +2334,6 @@ BOOL compareYes(const char* strToCompare, const char* strOwner)
 //used in Scripts
 SDWORD getCompFromResName(UDWORD compType, char* pName)
 {
-#ifdef RESOURCE_NAMES
-  if (!getResourceName(pName))
-  {
-    return -1;
-  }
-#endif
 
   return getCompFromName(compType, pName);
 }

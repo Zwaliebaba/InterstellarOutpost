@@ -46,13 +46,6 @@ static char aStringRetBuffer[WIDG_MAXSTR];
 /* Initialize the widget module */
 BOOL widgInitialize(W_HEAPINIT* psInit)
 {
-#if W_USE_STRHEAP
-	// Create the string heap
-	if (!HEAP_CREATE(&psStrHeap, WIDG_MAXSTR, WIDG_STRINIT, WIDG_STREXT))
-	{
-		return FALSE;
-	}
-#endif
 
   tipInitialize();
 
@@ -997,18 +990,7 @@ void widgSetString(W_SCREEN* psScreen, UDWORD id, const char* pText)
         widgCopyString(((W_LABEL*)psWidget)->aText, pText);
         break;
       case WIDG_BUTTON:
-#if W_USE_STRHEAP
-			if (((W_BUTTON *)psWidget)->pText)
-			{
-				widgCopyString(((W_BUTTON *)psWidget)->pText, pText);
-			}
-			else
-			{
-				widgAllocCopyString(&((W_BUTTON *)psWidget)->pText, pText);
-			}
-#else
         ((W_BUTTON*)psWidget)->pText = pText;
-#endif
         break;
       case WIDG_EDITBOX:
         if (psScreen->psFocus == psWidget)

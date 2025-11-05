@@ -110,33 +110,19 @@ extern	char* m_textmsg YY_ARGS((int id, const char* str, char* cls));
  * declared by the lex scanner. It must be set with a -DYY_STATIC
  * option to the compiler (it cannot be defined in the lex program).
  */
-#ifdef	YY_STATIC
-/* define all variables as static to allow more than one lex scanner */
-#define	YY_DECL	static
-#else
 /* define all variables as global to allow other modules to access them */
 #define	YY_DECL	
-#endif
 
 /*
  * You can redefine lev_getc. For YACC Tracing, compile this code
  * with -DYYTRACE to get input from yt_getc
  */
-#ifdef YYTRACE
-extern int	yt_getc YY_ARGS((void));
-#define lev_getc()	yt_getc()
-#else
 #define	lev_getc()	getc(lev_in) 	/* lev_lex input source */
-#endif
 
 /*
  * the following can be redefined by the user.
  */
-#ifdef YYEXIT
-#define	YY_FATAL(msg)	{ fprintf(lev_out, "lev_lex: %s\n", msg); lev_LexFatal = 1; }
-#else /* YYEXIT */
 #define	YY_FATAL(msg)	{ fprintf(stderr, "lev_lex: %s\n", msg); exit(1); }
-#endif /* YYEXIT */
 
 #undef ECHO
 #define	ECHO		fputs(lev_text, lev_out)
@@ -230,17 +216,10 @@ YY_DECL char lev_text[YYLMAX + 1];
  * #define YY_STATIC_STDIO 1 in this file or on the commandline when
  * compiling this file
  */
-#ifndef YY_STATIC_STDIO
 #define YY_STATIC_STDIO	0
-#endif
 
-#if YY_STATIC_STDIO
-YY_DECL	FILE   *lev_in = stdin;
-YY_DECL	FILE   *lev_out = stdout;
-#else
 YY_DECL FILE* lev_in = nullptr;
 YY_DECL FILE* lev_out = nullptr;
-#endif
 YY_DECL int lev_lineno = 1;		/* line number */
 
 /* lev__sbuf[0:lev_leng-1] contains the states corresponding to lev_text.
@@ -255,9 +234,6 @@ static int lev__end = 0;		/* end of pushback */
 static int lev__start = 0;		/* start state */
 static int lev__lastc = YYNEWLINE;	/* previous char */
 YY_DECL int lev_leng = 0;		/* lev_text token length */
-#ifdef YYEXIT
-static	int lev_LexFatal;
-#endif /* YYEXIT */
 
 #ifndef YY_PRESERVE	/* the efficient default push-back scheme */
 
@@ -410,22 +386,17 @@ YYDECL
 {
 #endif /* LEX_WINDOWS */
 
-  register int c, i, lev_base;
+  int c, i, lev_base;
   unsigned lev_st;	/* state */
   int lev_fmin, lev_fmax;	/* lev__la_act indices of final states */
   int lev_oldi, lev_oleng;	/* base i, lev_leng before look-ahead */
   int lev_eof;		/* 1 if eof has already been read */
 
-#if !YY_STATIC_STDIO
   if (lev_in == static_cast<FILE*>(0))
     lev_in = stdin;
   if (lev_out == static_cast<FILE*>(0))
     lev_out = stdout;
-#endif
 
-#ifdef YYEXIT
-	lev_LexFatal = 0;
-#endif /* YYEXIT */
 
   lev_eof = 0;
   i = lev_leng;
@@ -456,10 +427,6 @@ lev__contin: lev_oldi = i;
     if (i >= YYLMAX)
     {
       YY_FATAL(m_textmsg(1548, "Token buffer overflow", "E"));
-#ifdef YYEXIT
-			if (lev_LexFatal)
-				return -2;
-#endif /* YYEXIT */
     }	/* endif */
 
     /* get input char */

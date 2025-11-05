@@ -588,34 +588,6 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
     umbra = 0;
   else
     umbra = 255 - (((distance - umbraRadius) * 255) / (UMBRA_RADIUS));
-#ifdef EDGE_FOG
-	if(g_player.p.x < penumbraRadius)//fog lefthand edge
-	{
-		if (pie_GetFogEnabled())
-		{
-			if (g_player.p.x - dx + penumbraRadius < 0)
-			{
-				edge = 0;
-			}
-			else if (g_player.p.x - dx + penumbraRadius > UMBRA_RADIUS)
-			{
-				edge = 255;
-			}
-			else 
-			{
-				edge = (((g_player.p.x - dx + penumbraRadius)*255)/(UMBRA_RADIUS));
-			}
-		}
-		else
-		{
-			edge = 255;
-		}
-	}
-	else
-	{
-		edge = 255;
-	}
-#endif
   if (!pie_Hardware())
   {
     //no fog
@@ -666,17 +638,6 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
       if (fog < 0)
         fog = 0;
     }
-#ifdef EDGE_FOG
-		fog = fog + (255 - edge);
-		if (fog > 255)
-		{
-			fog = 255;
-		}
-		if (fog < 0)
-		{
-			fog = 0;
-		}
-#endif
   }
   else
     brightness = pie_ByteScale(brightness, static_cast<uint8_t>(umbra));

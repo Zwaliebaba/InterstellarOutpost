@@ -443,9 +443,7 @@ GAMECODE gameLoop(void)
           if ( 
             (dragBox3D.status != DRAG_DRAGGING) && (wallDrag.status != DRAG_DRAGGING))
           {
-#ifndef NON_INTERACT
             ProcessRadarInput();
-#endif
           }
           processInput();
 

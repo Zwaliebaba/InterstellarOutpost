@@ -104,33 +104,19 @@ extern	char* m_textmsg YY_ARGS((int id, const char* str, char* cls));
  * declared by the lex scanner. It must be set with a -DYY_STATIC
  * option to the compiler (it cannot be defined in the lex program).
  */
-#ifdef	YY_STATIC
-/* define all variables as static to allow more than one lex scanner */
-#define	YY_DECL	static
-#else
 /* define all variables as global to allow other modules to access them */
 #define	YY_DECL	
-#endif
 
 /*
  * You can redefine res_getc. For YACC Tracing, compile this code
  * with -DYYTRACE to get input from yt_getc
  */
-#ifdef YYTRACE
-extern int	yt_getc YY_ARGS((void));
-#define res_getc()	yt_getc()
-#else
 #define	res_getc()	getc(res_in) 	/* res_lex input source */
-#endif
 
 /*
  * the following can be redefined by the user.
  */
-#ifdef YYEXIT
-#define	YY_FATAL(msg)	{ fprintf(res_out, "res_lex: %s\n", msg); res_LexFatal = 1; }
-#else /* YYEXIT */
 #define	YY_FATAL(msg)	{ fprintf(stderr, "res_lex: %s\n", msg); exit(1); }
-#endif /* YYEXIT */
 
 #undef ECHO
 #define	ECHO		fputs(res_text, res_out)
@@ -218,17 +204,10 @@ YY_DECL char res_text[YYLMAX + 1];
  * #define YY_STATIC_STDIO 1 in this file or on the commandline when
  * compiling this file
  */
-#ifndef YY_STATIC_STDIO
 #define YY_STATIC_STDIO	0
-#endif
 
-#if YY_STATIC_STDIO
-YY_DECL	FILE   *res_in = stdin;
-YY_DECL	FILE   *res_out = stdout;
-#else
 YY_DECL FILE* res_in = nullptr;
 YY_DECL FILE* res_out = nullptr;
-#endif
 YY_DECL int res_lineno = 1;		/* line number */
 
 /* res__sbuf[0:res_leng-1] contains the states corresponding to res_text.
@@ -243,9 +222,6 @@ static int res__end = 0;		/* end of pushback */
 static int res__start = 0;		/* start state */
 static int res__lastc = YYNEWLINE;	/* previous char */
 YY_DECL int res_leng = 0;		/* res_text token length */
-#ifdef YYEXIT
-static	int res_LexFatal;
-#endif /* YYEXIT */
 
 #ifndef YY_PRESERVE	/* the efficient default push-back scheme */
 
@@ -280,114 +256,6 @@ static	char *res__push = res__save+YYLMAX;
 
 #endif
 
-#ifdef LEX_WINDOWS
-
-/*
- * When using the windows features of lex,
- * it is necessary to load in the resources being
- * used, and when done with them, the resources must
- * be freed up, otherwise we have a windows app that
- * is not following the rules. Thus, to make res_lex()
- * behave in a windows environment, create a new
- * res_lex() which will call the original res_lex() as
- * another function call. Observe ...
- */
-
-/*
- * The actual lex scanner (usually res_lex(void)).
- * NOTE: you should invoke res__init() if you are calling res_lex()
- * with new input; otherwise old lookaside will get in your way
- * and res_lex() will die horribly.
- */
-static int win_res_lex();			/* prototype for windows res_lex handler */
-
-YYDECL {
-	int wReturnValue;
-	HANDLE hRes_table;
-	unsigned short far *old_res__la_act;	/* remember previous pointer values */
-	short far *old_res__final;
-	res__state_t far *old_res__begin;
-	res__state_t far *old_res__next;
-	res__state_t far *old_res__check;
-	res__state_t far *old_res__default;
-	short far *old_res__base;
-
-	/*
-	 * the following code will load the required
-	 * resources for a Windows based parser.
-	 */
-
-	hRes_table = LoadResource (hInst,
-		FindResource (hInst, "UD_RES_res_LEX", "res_LEXTBL"));
-	
-	/*
-	 * return an error code if any
-	 * of the resources did not load
-	 */
-
-	if (hRes_table == NULL)
-		return (0);
-	
-	/*
-	 * the following code will lock the resources
-	 * into fixed memory locations for the scanner
-	 * (and remember previous pointer locations)
-	 */
-
-	old_res__la_act = res__la_act;
-	old_res__final = res__final;
-	old_res__begin = res__begin;
-	old_res__next = res__next;
-	old_res__check = res__check;
-	old_res__default = res__default;
-	old_res__base = res__base;
-
-	res__la_act = (unsigned short far *)LockResource (hRes_table);
-	res__final = (short far *)(res__la_act + Sizeof_res__la_act);
-	res__begin = (res__state_t far *)(res__final + Sizeof_res__final);
-	res__next = (res__state_t far *)(res__begin + Sizeof_res__begin);
-	res__check = (res__state_t far *)(res__next + Sizeof_res__next);
-	res__default = (res__state_t far *)(res__check + Sizeof_res__check);
-	res__base = (res__state_t far *)(res__default + Sizeof_res__default);
-
-
-	/*
-	 * call the standard res_lex() code
-	 */
-
-	wReturnValue = win_res_lex();
-
-	/*
-	 * unlock the resources
-	 */
-
-	UnlockResource (hRes_table);
-
-	/*
-	 * and now free the resource
-	 */
-
-	FreeResource (hRes_table);
-
-	/*
-	 * restore previously saved pointers
-	 */
-
-	res__la_act = old_res__la_act;
-	res__final = old_res__final;
-	res__begin = old_res__begin;
-	res__next = old_res__next;
-	res__check = old_res__check;
-	res__default = old_res__default;
-	res__base = old_res__base;
-
-	return (wReturnValue);
-}	/* end function */
-
-static int win_res_lex() {
-
-#else /* LEX_WINDOWS */
-
 /*
  * The actual lex scanner (usually res_lex(void)).
  * NOTE: you should invoke res__init() if you are calling res_lex()
@@ -396,25 +264,18 @@ static int win_res_lex() {
  */
 YYDECL
 {
-#endif /* LEX_WINDOWS */
-
-  register int c, i, res_base;
+  int c, i, res_base;
   unsigned res_st;	/* state */
   int res_fmin, res_fmax;	/* res__la_act indices of final states */
   int res_oldi, res_oleng;	/* base i, res_leng before look-ahead */
   int res_eof;		/* 1 if eof has already been read */
 
 
-#if !YY_STATIC_STDIO
   if (res_in == static_cast<FILE*>(nullptr))
     res_in = stdin;
   if (res_out == static_cast<FILE*>(nullptr))
     res_out = stdout;
-#endif
 
-#ifdef YYEXIT
-	res_LexFatal = 0;
-#endif /* YYEXIT */
 
   res_eof = 0;
   i = res_leng;
@@ -445,10 +306,6 @@ res__contin: res_oldi = i;
     if (i >= YYLMAX)
     {
       YY_FATAL(m_textmsg(1548, "Token buffer overflow", "E"));
-#ifdef YYEXIT
-			if (res_LexFatal)
-				return -2;
-#endif /* YYEXIT */
     }	/* endif */
 
     /* get input char */

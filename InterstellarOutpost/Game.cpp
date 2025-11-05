@@ -8322,7 +8322,6 @@ UDWORD getSaveGameType(void) { return gameType; }
 
 SDWORD getCompFromNamePreV7(UDWORD compType, char *pName)
 {
-#ifndef RESOURCE_NAMES
 
   BASE_STATS *psStats;
   UDWORD numStats, statSize, id;
@@ -8393,16 +8392,10 @@ SDWORD getCompFromNamePreV7(UDWORD compType, char *pName)
   //return -1 if record not found or an invalid component type is passed in
   return -1;
 
-#else
-
-  UNUSEDPARAMETER(compType); UNUSEDPARAMETER(pName); return getCompFromName(compType, pName);
-
-#endif
 }
 
 SDWORD getStatFromNamePreV7(BOOL isFeature, char *pName)
 {
-#ifndef RESOURCE_NAMES
 
   BASE_STATS *psStats;
   UDWORD numStats = 0, statSize, id;
@@ -8440,11 +8433,6 @@ SDWORD getStatFromNamePreV7(BOOL isFeature, char *pName)
   //return -1 if record not found or an invalid component type is passed in
   return -1;
 
-#else
-
-  UNUSEDPARAMETER(compType); UNUSEDPARAMETER(pName); return getCompFromName(compType, pName);
-
-#endif
 }
 
 //copies a Stat name into a destination string for a given stat type and index

@@ -71,8 +71,6 @@ static UINT animObj_HashFunction(int iKey1, int iKey2) { return (iKey1 + iKey2) 
 
 static void animObj_HashFreeElementFunc(void* psElement)
 {
-  auto psObj = static_cast<ANIM_OBJECT*>(psElement);
-
   }
 
 void animObj_Update(void)

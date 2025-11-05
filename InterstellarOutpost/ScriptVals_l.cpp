@@ -119,33 +119,19 @@ extern	char* m_textmsg YY_ARGS((int id, const char* str, char* cls));
  * declared by the lex scanner. It must be set with a -DYY_STATIC
  * option to the compiler (it cannot be defined in the lex program).
  */
-#ifdef	YY_STATIC
-/* define all variables as static to allow more than one lex scanner */
-#define	YY_DECL	static
-#else
 /* define all variables as global to allow other modules to access them */
 #define	YY_DECL	
-#endif
 
 /*
  * You can redefine scrv_getc. For YACC Tracing, compile this code
  * with -DYYTRACE to get input from yt_getc
  */
-#ifdef YYTRACE
-extern int	yt_getc YY_ARGS((void));
-#define scrv_getc()	yt_getc()
-#else
 #define	scrv_getc()	getc(scrv_in) 	/* scrv_lex input source */
-#endif
 
 /*
  * the following can be redefined by the user.
  */
-#ifdef YYEXIT
-#define	YY_FATAL(msg)	{ fprintf(scrv_out, "scrv_lex: %s\n", msg); scrv_LexFatal = 1; }
-#else /* YYEXIT */
 #define	YY_FATAL(msg)	{ fprintf(stderr, "scrv_lex: %s\n", msg); exit(1); }
-#endif /* YYEXIT */
 
 #undef ECHO
 #define	ECHO		fputs(scrv_text, scrv_out)
@@ -243,17 +229,10 @@ YY_DECL char scrv_text[YYLMAX + 1];
  * #define YY_STATIC_STDIO 1 in this file or on the commandline when
  * compiling this file
  */
-#ifndef YY_STATIC_STDIO
 #define YY_STATIC_STDIO	0
-#endif
 
-#if YY_STATIC_STDIO
-YY_DECL	FILE   *scrv_in = stdin;
-YY_DECL	FILE   *scrv_out = stdout;
-#else
 YY_DECL FILE* scrv_in = nullptr;
 YY_DECL FILE* scrv_out = nullptr;
-#endif
 YY_DECL int scrv_lineno = 1;		/* line number */
 
 /* scrv__sbuf[0:scrv_leng-1] contains the states corresponding to scrv_text.
@@ -268,9 +247,6 @@ static int scrv__end = 0;		/* end of pushback */
 static int scrv__start = 0;		/* start state */
 static int scrv__lastc = YYNEWLINE;	/* previous char */
 YY_DECL int scrv_leng = 0;		/* scrv_text token length */
-#ifdef YYEXIT
-static	int scrv_LexFatal;
-#endif /* YYEXIT */
 
 #ifndef YY_PRESERVE	/* the efficient default push-back scheme */
 
@@ -423,23 +399,18 @@ YYDECL
 {
 #endif /* LEX_WINDOWS */
 
-  register int c, i, scrv_base;
+  int c, i, scrv_base;
   unsigned scrv_st;	/* state */
   int scrv_fmin, scrv_fmax;	/* scrv__la_act indices of final states */
   int scrv_oldi, scrv_oleng;	/* base i, scrv_leng before look-ahead */
   int scrv_eof;		/* 1 if eof has already been read */
 
 
-#if !YY_STATIC_STDIO
   if (scrv_in == static_cast<FILE*>(nullptr))
     scrv_in = stdin;
   if (scrv_out == static_cast<FILE*>(nullptr))
     scrv_out = stdout;
-#endif
 
-#ifdef YYEXIT
-	scrv_LexFatal = 0;
-#endif /* YYEXIT */
 
   scrv_eof = 0;
   i = scrv_leng;
@@ -470,10 +441,6 @@ scrv__contin: scrv_oldi = i;
     if (i >= YYLMAX)
     {
       YY_FATAL(m_textmsg(1548, "Token buffer overflow", "E"));
-#ifdef YYEXIT
-			if (scrv_LexFatal)
-				return -2;
-#endif /* YYEXIT */
     }	/* endif */
 
     /* get input char */

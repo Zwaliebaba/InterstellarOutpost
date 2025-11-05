@@ -84,7 +84,6 @@ void embalm(BASE_OBJECT* psDead)
   psSlot->died = psDead->died;
 
   char* pName = nullptr;
-#ifndef HASH_NAMES
   switch (psDead->type)
   {
     case OBJ_DROID:
@@ -97,7 +96,6 @@ void embalm(BASE_OBJECT* psDead)
       pName = ((FEATURE*)psDead)->psStats->pName;
       break;
   }
-#endif
 
   if (pName != nullptr)
   {

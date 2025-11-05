@@ -48,10 +48,6 @@ using TREAP_CMP = SDWORD(*)(UDWORD key1, UDWORD key2);
 using TREAP_NODE = struct _treap_node
 {
   TREAP_NODE_BASE;
-
-#if DEBUG_TREAP
-  TREAP_NODE_DEBUG;
-#endif
 };
 
 /* Treap data structure */
@@ -61,10 +57,6 @@ using TREAP = struct _treap
   OBJ_HEAP* psNodes;	// node heap
   TREAP_NODE* psRoot;	// root of the tree
 
-#if DEBUG_TREAP
-  char* pFile;		// file the treap was created in
-  SDWORD line;		// line the treap was created at
-#endif
 };
 
 /****************************************************************************************/
@@ -119,36 +111,6 @@ extern SDWORD treapStringCmp(UDWORD key1, UDWORD key2);
 /****************************************************************************************/
 /*                            Macro definitions                                         */
 
-#if DEBUG_TREAP
-
-// debugging versions of the TREAP calls
-#define TREAP_CREATE(ppsTreap, cmp, init, ext) \
-	(treapSetCallPos(__FILE__, __LINE__), \
-	 treapCreate(ppsTreap, cmp, init, ext))
-
-#define TREAP_ADD(psTreap, key, pObject) \
-	(treapSetCallPos(__FILE__, __LINE__), \
-	 treapAdd(psTreap, key, pObject))
-
-#define TREAP_DEL(psTreap, key) \
-	treapDel(psTreap, key)
-
-#define TREAP_FIND(psTreap, key) \
-	treapFind(psTreap, key)
-
-#define TREAP_RESET(psTreap) \
-	treapReset(psTreap)
-
-#define TREAP_DESTROY(psTreap) \
-	treapDestroy(psTreap)
-
-#define TREAP_DISPLAY(psTreap) \
-	treapDisplay(psTreap)
-
-#define TREAP_GETSMALLEST(psTreap) \
-	treapGetSmallest(psTreap)
-
-#else
 
 // release versions of the TREAP calls
 #define TREAP_CREATE(ppsTreap, cmp, init, ext) \
@@ -174,6 +136,5 @@ extern SDWORD treapStringCmp(UDWORD key1, UDWORD key2);
 #define TREAP_GETSMALLEST(psTreap) \
 	treapGetSmallest(psTreap)
 
-#endif
 
 #endif

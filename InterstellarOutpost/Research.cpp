@@ -84,12 +84,8 @@ UDWORD aDefaultSensor[MAX_PLAYERS];
 UDWORD aDefaultECM[MAX_PLAYERS];
 UDWORD aDefaultRepair[MAX_PLAYERS];
 
-#ifdef HASH_NAMES
-static UWORD setIconIDFromHashedName(char *pIconName, UDWORD NameHash);
-#else
 //set the iconID based on the name read in in the stats
 static UWORD setIconID(char* pIconName, char* pName);
-#endif
 
 static COMP_BASE_STATS* getComponentDetails(const char* pName, char* pCompName);
 static void replaceComponent(COMP_BASE_STATS* pNewComponent, COMP_BASE_STATS* pOldComponent, uint8_t player);
@@ -98,11 +94,7 @@ static BOOL checkResearchName(RESEARCH* psRes, UDWORD numStats);
 
 char* getResearchName(RESEARCH* pResearch)
 {
-#ifdef HASH_NAMES
-	return(strresGetString(NULL,pResearch->NameHash));
-#else
   return (getName(pResearch->pName));
-#endif
 }
 
 //flag that indicates whether the player can self repair
@@ -251,12 +243,8 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
     sscanf(pResearchData, "%[^','],", &ResearchName);
     //allocate storage for the name
 
-#ifdef HASH_NAMES
-		pResearch->NameHash=HashString(ResearchName);
-#else
     if (!allocateName(&pResearch->pName, ResearchName))
       return FALSE;
-#endif
 
     //check the name hasn't been used already
     if (!checkResearchName(pResearch, i))
@@ -322,11 +310,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
     }*/
     if (strcmp(ResearchName, "0"))
     {
-#ifdef HASH_NAMES
-			pResearch->subGroup = setIconIDFromHashedName(ResearchName, pResearch->NameHash);
-#else
       pResearch->subGroup = setIconID(ResearchName, pResearch->pName);
-#endif
     }
     else
       pResearch->subGroup = NO_RESEARCH_ICON;
@@ -386,11 +370,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
     //set the iconID
     if (strcmp(iconID, "0"))
     {
-#ifdef HASH_NAMES
-			pResearch->iconID = setIconIDFromHashedName(iconID, pResearch->NameHash);
-#else
       pResearch->iconID = setIconID(iconID, pResearch->pName);
-#endif
     }
     else
       pResearch->iconID = NO_RESEARCH_ICON;
@@ -627,10 +607,6 @@ BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize)
   RESEARCH* pResearch = asResearch,* pPRResearch = asResearch;
   BOOL recFound;
 
-#ifdef HASH_NAMES
-	UDWORD				HashedResearchName;
-	UDWORD				HashedPRName;
-#endif
 
   NumToAlloc = numCR((uint8_t*)pPRData, bufferSize);
 
@@ -650,28 +626,16 @@ BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize)
       return FALSE;
     if (!getResourceName(PRName))
       return FALSE;
-#ifdef HASH_NAMES
-		HashedResearchName=HashString(ResearchName);
-		HashedPRName=HashString(PRName);
-#endif
 
     //loop through each Research to compare the name
     for (incR = 0; incR < numResearch; incR++)
     {
-#ifdef HASH_NAMES
-			if ( pResearch[incR].NameHash == HashedResearchName)
-#else
       if (!(strcmp(ResearchName, pResearch[incR].pName)))
-#endif
       {
         //Research found
         for (incPR = 0; incPR < numResearch; incPR++)
         {
-#ifdef HASH_NAMES
-					if ( pPRResearch[incPR].NameHash == HashedPRName )
-#else
           if (!(strcmp(PRName, pPRResearch[incPR].pName)))
-#endif
           {
             //check not allocating more than allowed
             if ((pResearch[incR].storeCount + 1) > static_cast<SDWORD>(pResearch[incR].numPRRequired))
@@ -854,10 +818,6 @@ BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
   BOOL recFound;
   UDWORD numToFind;
 
-#ifdef HASH_NAMES
-	UDWORD				HashedResearchName;
-	UDWORD				HashedStructureName;
-#endif
 
   //initialise the storage flags
   for (incR = 0; incR < numResearch; incR++)
@@ -899,28 +859,16 @@ BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
     if (!getResourceName(StructureName))
       return FALSE;
 
-#ifdef HASH_NAMES
-		HashedResearchName=HashString(ResearchName);
-		HashedStructureName=HashString(StructureName);
-#endif
 
     //loop through each Research to compare the name
     for (incR = 0; incR < numResearch; incR++)
     {
-#ifdef HASH_NAMES
-			if (pResearch[incR].NameHash==HashedResearchName)
-#else
       if (!(strcmp(ResearchName, pResearch[incR].pName)))
-#endif
       {
         //Research found
         for (incS = 0; incS < numStructureStats; incS++)
         {
-#ifdef HASH_NAMES
-					if (pStructure[incS].NameHash==HashedStructureName)
-#else
           if (!(strcmp(StructureName, pStructure[incS].pName)))
-#endif
           {
             //Structure found - alloc this to the current Research
             switch (listNumber)
@@ -996,10 +944,6 @@ BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
   RESEARCH* pResearch = asResearch;
   FUNCTION** pFunction = asFunctions;
   BOOL recFound;
-#ifdef HASH_NAMES
-	UDWORD				HashedResearchName;
-	UDWORD				HashedFunctionName;
-#endif
 
   //initialise the storage flags
   for (incR = 0; incR < numResearch; incR++)
@@ -1022,28 +966,16 @@ BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
     if (!getResourceName(ResearchName))
       return FALSE;
 
-#ifdef HASH_NAMES
-		HashedResearchName=HashString(ResearchName);
-		HashedFunctionName=HashString(FunctionName);
-#endif
 
     //loop through each Research to compare the name
     for (incR = 0; incR < numResearch; incR++)
     {
-#ifdef HASH_NAMES
-			if (pResearch[incR].NameHash==HashedResearchName)
-#else
       if (!(strcmp(ResearchName, pResearch[incR].pName)))
-#endif
       {
         //Research found
         for (incF = 0; incF < numFunctions; incF++)
         {
-#ifdef HASH_NAMES
-					if ((*pFunction[incF]).NameHash==HashedFunctionName)
-#else
           if (!(strcmp(FunctionName, (*pFunction[incF]).pName)))
-#endif
           {
             //Function found alloc this to the current Research
             pResearch[incR].pFunctionList[pResearch[incR].storeCount] = pFunction[incF];
@@ -1786,33 +1718,6 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
       return nullptr;
     }
 
-#ifdef HASH_NAMES
-
-static UWORD setIconIDFromHashedName(char *pIconName, UDWORD NameHash)
-{
-	IMAGEDEF *Image;
-	UWORD i;
-	UDWORD IconHash = HashString(pIconName);
-  	IMAGEFILE *Images = (IMAGEFILE*)resGetData("IMG","intfac.img");
-
-	Image = Images->ImageDefs;
-	for(i=0; i<Images->Header.NumImages; i++) {
-		if(IconHash == Image->HashValue) {
-//			DBPRINTF(("Matched research icon #%d\n",IconHash));
-			return i;
-		}
-
-		Image++;
-	}
-
-    //add more names as images are created
-//	Fatal("Invalid icon graphic %s for topic %s", pIconName, pName));
-	DBPRINTF(("Failed to matched research icon  %s #%d\n",pIconName,IconHash));
-
-	return 0;	// Should never get here.
-}
-
-#else
 
     //set the iconID based on the name read in in the stats
     static UWORD setIconID(char* pIconName, char* pName)
@@ -1879,7 +1784,6 @@ static UWORD setIconIDFromHashedName(char *pIconName, UDWORD NameHash)
       return 0;	// Should never get here.
     }
 
-#endif
 
     SDWORD mapRIDToIcon(UDWORD rid)
     {
@@ -2027,9 +1931,6 @@ static UWORD setIconIDFromHashedName(char *pIconName, UDWORD NameHash)
     {
       UDWORD stat, size, quantity, address, inc;
       COMP_BASE_STATS* pArtefact;
-#ifdef HASH_NAMES
-	UDWORD				HashedName;
-#endif
 
       stat = componentType(pName);
       //get the stat list
@@ -2107,17 +2008,10 @@ static UWORD setIconIDFromHashedName(char *pIconName, UDWORD NameHash)
         }
         address = (UDWORD)pArtefact;
 
-#ifdef HASH_NAMES
-	HashedName=HashString(pCompName);
-#endif
 
         for (inc = 0; inc < quantity; inc++)
         {
-#ifdef HASH_NAMES
-		if (pArtefact->NameHash==HashedName)
-#else
           if (!strcmp(pArtefact->pName, pCompName))
-#endif
             return pArtefact;
           address += size;
           pArtefact = (COMP_BASE_STATS*)address;
@@ -2132,9 +2026,6 @@ static UWORD setIconIDFromHashedName(char *pIconName, UDWORD NameHash)
         {
           UDWORD inc;
 
-#ifdef HASH_NAMES
-	UDWORD	HashedName=HashString(pName);
-#endif
           //need to get the in game name if a resource name has been passed in
           if (resName)
             if (!getResourceName(pName))
@@ -2142,11 +2033,7 @@ static UWORD setIconIDFromHashedName(char *pIconName, UDWORD NameHash)
 
           for (inc = 0; inc < numResearch; inc++)
           {
-#ifdef HASH_NAMES
-		if (asResearch[inc].NameHash==HashedName)
-#else
             if (!strcmp(asResearch[inc].pName, pName))
-#endif
               return &asResearch[inc];
           }
 
@@ -2308,7 +2195,6 @@ static UWORD setIconIDFromHashedName(char *pIconName, UDWORD NameHash)
 
         /*Looks through all the currently allocated stats to check the name is not 
         a duplicate*/
-#ifndef HASH_NAMES
         static BOOL checkResearchName(RESEARCH* psResearch, UDWORD numStats)
         {
           UDWORD inc;
@@ -2325,25 +2211,6 @@ static UWORD setIconIDFromHashedName(char *pIconName, UDWORD NameHash)
           return TRUE;
         }
 
-#else
-
-static BOOL checkResearchName(RESEARCH *psResearch, UDWORD numStats)
-{
-	UDWORD inc;
-
-	for (inc = 0; inc < numStats; inc++)
-	{
-		if (asResearch[inc].NameHash==psResearch->NameHash)		
-		{
-			//oops! found the name
-			Fatal("Research name has already been used - %x", psResearch->NameHash));
-			return FALSE;
-		}
-	}
-	return TRUE;
-}
-
-#endif
 
         /* Sets the 'possible' flag for a player's research so the topic will appear in 
         the research list next time the Research Facilty is selected */
@@ -2429,11 +2296,7 @@ static BOOL checkResearchName(RESEARCH *psResearch, UDWORD numStats)
           }*/
         }
 
-#ifdef HASH_NAMES
-#define	getResearchName(res) (strresGetString(NULL,res.NameHash))
-#else
 #define	getResearchName(res) (res.pName)
-#endif
 
         /*checks that the research has loaded up as expected - must be done after 
         all research parts have been loaded*/

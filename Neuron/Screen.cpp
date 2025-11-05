@@ -267,28 +267,6 @@ static BOOL getWindowsPixelFormat(void)
 
   return TRUE;
 }
-#if 0
-/*
- * enumModesCallback
- *
- * Callback used by the Direct Draw EnumDisplayModes
- * function.
- * This is used to check a mode exists that matches the
- * requested mode.
- */
-static HRESULT WINAPI enumModesCallback(LPDDSURFACEDESC2 psSurfaceDesc, LPVOID pModeAvailable)
-{
-  /* This function only gets called if the size matches -
-   * only need to check the bit depth.
-   */
-  if (psSurfaceDesc->ddpfPixelFormat.dwRGBBitCount == screenDepth)
-  {
-    *((BOOL*)pModeAvailable) = TRUE;
-    return DDENUMRET_OK;
-  }
-  else { return DDENUMRET_OK; }
-}
-#endif
 
 /* Convert the display palette to a set of true colour entries of
  * the same pixel format as the windows display
@@ -505,9 +483,6 @@ static BOOL createDDFullScreen(void)
 {
   HRESULT ddrval;
   DDSURFACEDESC2 ddsd;		// Direct Draw surface description
-#if !FULL_SCREEN_SYSTEM
-  DDSCAPS ddscaps;
-#endif
 
   ASSERT_TEXT(psDD != NULL, "createDDFullScreen: No Direct Draw Object");
   ASSERT_TEXT((psFront == NULL) && (psBack == NULL) && (psClipper == NULL),

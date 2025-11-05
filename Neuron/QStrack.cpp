@@ -93,20 +93,10 @@ BOOL sound_InitLibrary(void)
   if (g_uiRet == -1)
     goto initError;
 
-# if USE_COMPRESSED_SPEECH
-	/* configure fixed 2D speech queue channel */
-	g_uiRet = QSOUND(ConfigureChannel( g_hQMixer, QS_CHANNEL_QUEUE,
-		 QMIX_CHANNELTYPE_2D, &wFormatMonoADPCM11, 0 ));
-	if ( g_uiRet < 0 )
-	{
-		goto initError;
-	}
-#else
   /* configure fixed 2D speech queue channel */
   g_uiRet = QSOUND(ConfigureChannel( g_hQMixer, QS_CHANNEL_QUEUE, QMIX_CHANNELTYPE_2D, &wFormatMonoPCM16, 0 ));
   if (g_uiRet < 0)
     goto initError;
-#endif
 
   /* configure fixed 2D streaming channel */
   g_uiRet = QSOUND(ConfigureChannel( g_hQMixer, QS_CHANNEL_STREAM, QMIX_CHANNELTYPE_2D, &wFormatStereoPCM16, 0 ));

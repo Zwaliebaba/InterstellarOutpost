@@ -1100,7 +1100,6 @@ void displayWorld(void)
   iVector pos;
   shakeUpdate();
 
-#ifndef NON_INTERACT
   if (mouseDown(MOUSE_RMB) AND rotActive)
   {
     if ((fabs(mX - rotX) > 8) OR xMoved > 8)
@@ -1136,9 +1135,7 @@ void displayWorld(void)
       setDesiredPitch(g_player.r.x / DEG_1);
     }
   }
-#endif
 
-#ifndef NON_INTERACT
   if (mouseReleased(MOUSE_RMB) AND rotActive)
   {
     rotActive = FALSE;
@@ -1150,7 +1147,6 @@ void displayWorld(void)
     camInformOfRotation(&pos);
     bRadarDragging = FALSE;
   }
-#endif
 
   draw3DScene();
 }

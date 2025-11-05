@@ -159,7 +159,6 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const
       }
     }
 
-#ifndef PIETOOL		// The BSP tool should not reduce the texture page name down (please)
     // Super scrummy hack to reduce texture page names down to the page id
     if (bTextured)
     {
@@ -174,7 +173,6 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const
         texfile[i] = 0;
       }
     }
-#endif
   }
 
   if (sscanf(pFileData, "%s %d%n", buffer, &nlevels, &cnt) != 2)
@@ -267,10 +265,8 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
   points = s->points;
 
   IMDPolycount += s->npolys;
-#ifndef PIEPSX
   s->numFrames = 0;
   s->animInterval = 0;
-#endif
   s->polys = static_cast<iIMDPoly*>(iV_HeapAlloc(sizeof(iIMDPoly) * s->npolys));
 
   if (s->polys)
@@ -350,13 +346,11 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
       if (poly->flags & iV_IMD_TEXANIM)
       {
         IMDTexAnims++;
-#ifndef PIEPSX   // was #ifndef PSX
         if ((poly->pTexAnim = static_cast<iTexAnim*>(iV_HeapAlloc(sizeof(iTexAnim)))) == nullptr)
         {
           Fatal("(_load_polys) [poly %d] memory alloc fail (iTexAnim struct)", i);
           return FALSE;
         }
-#endif
         // even the psx needs to skip the data
         if (sscanf(pFileData, "%d %d %d %d%n", &nFrames, &pbRate, &tWidth, &tHeight, &cnt) != 4)
         {
@@ -365,7 +359,6 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
         }
         pFileData += cnt;
 
-#ifndef PIEPSX   // was #ifndef PSX
         ASSERT_TEXT(tWidth>0, "_imd_load_polys: texture width = %i", tWidth);
         ASSERT_TEXT(tHeight>0, "_imd_load_polys: texture height = %i", tHeight);
 
@@ -380,17 +373,11 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
         s->animInterval = pbRate;
         poly->pTexAnim->textureWidth = tWidth;
         poly->pTexAnim->textureHeight = tHeight;
-#else
-        poly->flags &= (~iV_IMD_TEXANIM);		// remove the flag on the psx ... cause it won't be saved out
-#endif
       }
       else
       {
-#ifndef PIEPSX   // was #ifndef PSX
         poly->pTexAnim = nullptr;
-#endif
       }
-#ifndef PIEPSX		// PC texture coord routine
       if (poly->vrt && (poly->flags & (iV_IMD_TEX | iV_IMD_PSXTEX)))
       {
         for (j = 0; j < poly->npnts; j++)
@@ -408,7 +395,6 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
           poly->vrt[j].g = 255;
         }
       }
-#endif
 
 #ifdef BSPIMD
       poly->BSP_NextPoly = BSPPOLYID_TERMINATE;	// make it end end of the BSP chain by default
@@ -647,7 +633,6 @@ BOOL ReadPoints(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
 //******
 
 // I'll put in an alternative version for the PSX - this whole routine probably won't be needed anyway
-#ifndef PIEPSX
 static iBool _imd_load_points(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
 
 {
@@ -869,152 +854,6 @@ static iBool _imd_load_points(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSh
   return TRUE;
 }
 
-#else
-
-// Yo! Heres the PlayStation version - this should work on either, but is untested on the PC, and as it uses floating point code...
-//  ... I have included it just as a PSX version
-
-static iBool _imd_load_points(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
-{
-  iVector* p;
-  int i;
-
-  FRACT dx, dy, dz, rad_sq, rad, old_to_p_sq, old_to_p, old_to_new;
-  FRACT xspan, yspan, zspan, maxspan;
-  SWORD xmax, ymax, zmax;
-  SWORD xmin, ymin, zmin;
-
-  iVectorf dia1, dia2, vxmin, vymin, vzmin, vxmax, vymax, vzmax, cen;
-
-  IMDPoints += s->npoints;
-
-  s->points = p = (iVector*)iV_HeapAlloc(sizeof(iVector) * s->npoints);
-
-  if (p == NULL)
-    return FALSE;
-
-  // Read in points and remove duplicates (!)
-  if (ReadPoints(ppFileData, FileDataEnd, s) == FALSE)
-    return FALSE;
-
-#define MAXPOINTVAL (32767)
-
-  vxmax.x = vymax.y = vzmax.z = MAKEFRACT(-MAXPOINTVAL);
-  vxmin.x = vymin.y = vzmin.z = MAKEFRACT(MAXPOINTVAL);
-
-  xmax = ymax = zmax = -MAXPOINTVAL;
-  xmin = ymin = zmin = MAXPOINTVAL;
-
-  for (i = 0; i < s->npoints; i++, p++)
-  {
-    if (p->x > xmax)
-      xmax = p->x;
-    if (p->y > ymax)
-      ymax = p->y;
-    if (p->z > zmax)
-      zmax = p->z;
-
-    if (p->x < xmin)
-      xmin = p->x;
-    if (p->y < ymin)
-      ymin = p->y;
-    if (p->z < zmin)
-      zmin = p->z;
-
-#ifndef PIEPSX
-// for tight sphere calculations
-if (MAKEFRACT(p->x) < vxmin.x) {
-
-				vxmin.x = MAKEFRACT(p->x); vxmin.y = MAKEFRACT(p->y); vxmin.z = MAKEFRACT(p->z);
-			}
-
-			if (MAKEFRACT(p->x) > vxmax.x) {
-				vxmax.x = MAKEFRACT(p->x); vxmax.y = MAKEFRACT(p->y); vxmax.z = MAKEFRACT(p->z);
-			}
-
-			if (MAKEFRACT(p->y) < vymin.y) {
-				vymin.x = MAKEFRACT(p->x); vymin.y = MAKEFRACT(p->y); vymin.z = MAKEFRACT(p->z);
-			}
-
-			if (MAKEFRACT(p->y) > vymax.y) {
-				vymax.x = MAKEFRACT(p->x); vymax.y = MAKEFRACT(p->y); vymax.z = MAKEFRACT(p->z);
-			}
-
-			if (MAKEFRACT(p->z) < vzmin.z) {
-				vzmin.x = MAKEFRACT(p->x); vzmin.y = MAKEFRACT(p->y); vzmin.z = MAKEFRACT(p->z);
-			}
-
-			if (MAKEFRACT(p->z) > vzmax.z) {
-				vzmax.x = MAKEFRACT(p->x); vzmax.y = MAKEFRACT(p->y); vzmax.z = MAKEFRACT(p->z);
-			}
-#endif
-
-#ifdef FAT_N_FAST_IMD
-p->y=-p->y;	// Playstation uses y coord +ve down ... pc uses y coord +ve up
-#endif
-}
-
-// no need to scale an IMD shape (only FSD)
-
-xmax= pie_MAX(xmax,-xmin); ymax= pie_MAX(ymax,-ymin); zmax= pie_MAX(zmax,-zmin);
-
-//		s->radius = pie_MAX(xmax,(pie_MAX(ymax,zmax)));
-
-// the radius on the psx 
-s->radius= iSQRT(xmax*xmax+ ymax* ymax+ zmax* zmax); s->xmax=xmax; s->ymax=ymax; s->zmax=zmax;
-
-#ifndef PIEPSX
-s->sradius= iSQRT(xmax*xmax+ ymax* ymax+ zmax* zmax); s->xmin=xmin; s->ymin=ymin; s->zmin=zmin;
-
-// START: tight bounding sphere
-
-// set xspan = distance between 2 points xmin & xmax (squared)
-
-dx= vxmax.x- vxmin.x; dy= vxmax.y- vxmin.y; dz= vxmax.z- vxmin.z; xspan= FRACTmul(dx,dx) + FRACTmul(dy, dy)+ FRACTmul(dz, dz);
-
-// same for yspan
-
-dx= vymax.x- vymin.x; dy= vymax.y- vymin.y; dz= vymax.z- vymin.z; yspan= FRACTmul(dx,dx) + FRACTmul(dy, dy)+ FRACTmul(dz, dz);
-
-// and ofcourse zspan
-
-dx= vzmax.x- vzmin.x; dy= vzmax.y- vzmin.y; dz= vzmax.z- vzmin.z; zspan= FRACTmul(dx,dx) + FRACTmul(dy, dy)+ FRACTmul(dz, dz);
-
-// set points dia1 & dia2 to maximally seperated pair
-
-// assume xspan biggest
-
-dia1= vxmin; dia2= vxmax; maxspan= xspan;if (yspan>maxspan) {
-			maxspan = yspan;
-			dia1 = vymin;
-			dia2 = vymax;
-		}
-
-		if (zspan>maxspan) {
-			maxspan = zspan;
-			dia1 = vzmin;
-			dia2 = vzmax;
-		}
-
-// dia1, dia2 diameter of initial sphere
-cen.x= (dia1.x+ dia2.x)/2; cen.y= (dia1.y+ dia2.y)/2; cen.z= (dia1.z+ dia2.z)/2;
-
-// calc initial radius
-
-dx= dia2.x- cen.x; dy= dia2.y- cen.y; dz= dia2.z- cen.z; rad_sq= FRACTmul(dx,dx)+FRACTmul(dy, dy)+FRACTmul(dz, dz); rad= fSQRT(
-  rad_sq);
-
-// second pass (find tight sphere)
-s->ocen.x= MAKEINT(cen.x); s->ocen.y= MAKEINT(cen.y); s->ocen.z= MAKEINT(cen.z); s->oradius= MAKEINT(rad); iV_DEBUG2 (
-"radius, sradius, %d, %d\n",s->radius,s->sradius); iV_DEBUG4 ("SPHERE: cen,rad = %d %d %d,  %d\n",s->ocen.x,s->ocen.y,s->ocen.z,s
-->oradius);
-
-#endif
-
-// END: tight bounding sphere
-
-return TRUE;}
-#endif
 
 static iBool _imd_load_connectors(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
 {
@@ -1084,9 +923,7 @@ static iIMDShape* _imd_load_level(uint8_t** ppFileData, uint8_t* FileDataEnd, in
     s->polys = nullptr;
     s->connectors = nullptr;
 
-#ifndef PIEPSX
     s->texanims = nullptr;
-#endif
     s->next = nullptr;
 
     s->flags = _IMD_FLAGS;

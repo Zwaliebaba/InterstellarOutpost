@@ -115,33 +115,19 @@ extern	char* m_textmsg YY_ARGS((int id, const char* str, char* cls));
  * declared by the lex scanner. It must be set with a -DYY_STATIC
  * option to the compiler (it cannot be defined in the lex program).
  */
-#ifdef	YY_STATIC
-/* define all variables as static to allow more than one lex scanner */
-#define	YY_DECL	static
-#else
 /* define all variables as global to allow other modules to access them */
 #define	YY_DECL	
-#endif
 
 /*
  * You can redefine audp_getc. For YACC Tracing, compile this code
  * with -DYYTRACE to get input from yt_getc
  */
-#ifdef YYTRACE
-extern int	yt_getc YY_ARGS((void));
-#define audp_getc()	yt_getc()
-#else
 #define	audp_getc()	getc(audp_in) 	/* audp_lex input source */
-#endif
 
 /*
  * the following can be redefined by the user.
  */
-#ifdef YYEXIT
-#define	YY_FATAL(msg)	{ fprintf(audp_out, "audp_lex: %s\n", msg); audp_LexFatal = 1; }
-#else /* YYEXIT */
 #define	YY_FATAL(msg)	{ fprintf(stderr, "audp_lex: %s\n", msg); exit(1); }
-#endif /* YYEXIT */
 
 #undef ECHO
 #define	ECHO		fputs(audp_text, audp_out)
@@ -224,17 +210,10 @@ YY_DECL char audp_text[YYLMAX + 1];
  * #define YY_STATIC_STDIO 1 in this file or on the commandline when
  * compiling this file
  */
-#ifndef YY_STATIC_STDIO
 #define YY_STATIC_STDIO	0
-#endif
 
-#if YY_STATIC_STDIO
-YY_DECL	FILE   *audp_in = stdin;
-YY_DECL	FILE   *audp_out = stdout;
-#else
 YY_DECL FILE* audp_in = nullptr;
 YY_DECL FILE* audp_out = nullptr;
-#endif
 YY_DECL int audp_lineno = 1;		/* line number */
 
 /* audp__sbuf[0:audp_leng-1] contains the states corresponding to audp_text.
@@ -249,9 +228,6 @@ static int audp__end = 0;		/* end of pushback */
 static int audp__start = 0;		/* start state */
 static int audp__lastc = YYNEWLINE;	/* previous char */
 YY_DECL int audp_leng = 0;		/* audp_text token length */
-#ifdef YYEXIT
-static	int audp_LexFatal;
-#endif /* YYEXIT */
 
 static char audp__save;	/* saved audp_text[audp_leng] */
 
@@ -277,16 +253,11 @@ YYDECL
   int audp_oldi, audp_oleng;	/* base i, audp_leng before look-ahead */
   int audp_eof;		/* 1 if eof has already been read */
 
-#if !YY_STATIC_STDIO
   if (audp_in == static_cast<FILE*>(nullptr))
     audp_in = stdin;
   if (audp_out == static_cast<FILE*>(nullptr))
     audp_out = stdout;
-#endif
 
-#ifdef YYEXIT
-	audp_LexFatal = 0;
-#endif /* YYEXIT */
 
   audp_eof = 0;
   i = audp_leng;
@@ -317,10 +288,6 @@ audp__contin: audp_oldi = i;
     if (i >= YYLMAX)
     {
       YY_FATAL(m_textmsg(1548, "Token buffer overflow", "E"));
-#ifdef YYEXIT
-			if (audp_LexFatal)
-				return -2;
-#endif /* YYEXIT */
     }	/* endif */
 
     /* get input char */

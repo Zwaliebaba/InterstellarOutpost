@@ -202,7 +202,6 @@ char* pie_GetDirect3DDeviceName(void) { return rendStates.D3DDriverName; }
 
 void pie_SetDepthBufferStatus(DEPTH_MODE depthMode)
 {
-#ifndef PIETOOL
   if (rendStates.depthBuffer != depthMode)
   {
     rendStates.depthBuffer = depthMode;
@@ -227,7 +226,6 @@ void pie_SetDepthBufferStatus(DEPTH_MODE depthMode)
           break;
       }
   }
-#endif
 }
 
 //***************************************************************************
@@ -346,7 +344,6 @@ UDWORD pie_GetFogColour(void) { return rendStates.fogColour; }
 
 void pie_SetTexturePage(SDWORD num)
 {
-#ifndef PIETOOL
   if (num != rendStates.texPage)
   {
     rendStates.texPage = num;
@@ -361,7 +358,6 @@ void pie_SetTexturePage(SDWORD num)
         dtm_SetTexturePage(num);
     }
   }
-#endif
 }
 
 void pie_SetRendMode(REND_MODE rendMode)
@@ -450,7 +446,6 @@ BOOL pie_GetTranslucent(void)
 
 void pie_SetColourKeyedBlack(BOOL keyingOn)
 {
-#ifndef PIETOOL
   if (keyingOn != rendStates.keyingOn)
   {
     rendStates.keyingOn = keyingOn;
@@ -458,12 +453,10 @@ void pie_SetColourKeyedBlack(BOOL keyingOn)
     if (rendStates.rendEngine == ENGINE_D3D)
       D3DSetColourKeying(keyingOn);
   }
-#endif
 }
 
 void pie_SetBilinear(BOOL bilinearOn)
 {
-#ifndef PIETOOL
   if (bilinearOn != rendStates.bilinearOn)
   {
     rendStates.bilinearOn = bilinearOn;
@@ -471,21 +464,15 @@ void pie_SetBilinear(BOOL bilinearOn)
     if (pie_GetRenderEngine() == ENGINE_D3D)
       dx6_SetBilinear(bilinearOn);
   }
-#endif
 }
 
 BOOL pie_GetBilinear(void)
 {
-#ifndef PIETOOL
   return rendStates.bilinearOn;
-#else
-	return FALSE;
-#endif
 }
 
 static void pie_SetColourCombine(COLOUR_MODE colCombMode)
 {
-#ifndef PIETOOL	//ffs
 
   if (colCombMode != rendStates.colourCombine)
   {
@@ -504,12 +491,10 @@ static void pie_SetColourCombine(COLOUR_MODE colCombMode)
           break;
       }
   }
-#endif
 }
 
 static void pie_SetTexCombine(TEX_MODE texCombMode)
 {
-#ifndef PIETOOL	//ffs
   if (texCombMode != rendStates.texCombine)
   {
     rendStates.texCombine = texCombMode;
@@ -521,23 +506,19 @@ static void pie_SetTexCombine(TEX_MODE texCombMode)
         break;
     }
   }
-#endif
 }
 
 static void pie_SetAlphaCombine(ALPHA_MODE alphaCombMode)
 {
-#ifndef PIETOOL	//ffs
   if (alphaCombMode != rendStates.alphaCombine)
   {
     rendStates.alphaCombine = alphaCombMode;
     pieStateCount++;
   }
-#endif
 }
 
 static void pie_SetTranslucencyMode(TRANSLUCENCY_MODE transMode)
 {
-#ifndef PIETOOL
   if (transMode != rendStates.transMode)
   {
     rendStates.transMode = transMode;
@@ -548,7 +529,6 @@ static void pie_SetTranslucencyMode(TRANSLUCENCY_MODE transMode)
       rendStates.transMode = transMode;
     }
   }
-#endif
 }
 
 // set the constant colour used in text and flat render modes

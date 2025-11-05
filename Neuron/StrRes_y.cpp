@@ -3,13 +3,7 @@
 #pragma warning(disable: 4309 4838) 
 
 /* yacc -v -D StrRes_y.h -p strres_ -o StrRes_y.c StrRes.y */
-#ifdef YYTRACE
-#define YYDEBUG 1
-#else
-#ifndef YYDEBUG
 #define YYDEBUG 0
-#endif
-#endif
 /*
  * Portable way of defining ANSI C prototypes
  */
@@ -21,36 +15,7 @@
 #endif
 #endif
 
-#ifdef YACC_WINDOWS
 
-#include <windows.h>
-
-/*
- * the following is the handle to the current
- * instance of a windows program. The user
- * program calling strres_parse must supply this!
- */
-
-#ifdef STRICT
-extern HINSTANCE hInst;	
-#else
-extern HANDLE hInst;	
-#endif
-
-#endif	/* YACC_WINDOWS */
-
-#if YYDEBUG
-typedef struct yyNamedType_tag {	/* Tokens */
-	char	* name;		/* printable name */
-	short	token;		/* token # */
-	short	type;		/* token type */
-} yyNamedType;
-typedef struct yyTypedRules_tag {	/* Typed rule table */
-	char	* name;		/* compressed rule string */
-	short	type;		/* rule result type */
-} yyTypedRules;
-
-#endif
 
 #include "LegacyDebug.h"
 #include "StrResLY.h"
@@ -58,7 +23,7 @@ typedef struct yyTypedRules_tag {	/* Typed rule table */
 /* Turn off a couple of warnings that the yacc generated code gives */
 #pragma warning ( disable : 4305 4102)
 
-using YYSTYPE = union
+union YYSTYPE
 {
   char* sval;
 };
@@ -67,26 +32,6 @@ using YYSTYPE = union
 #define QTEXT	258
 extern int strres_char;
 extern YYSTYPE strres_lval;
-#if YYDEBUG
-enum YY_Types { YY_t_NoneDefined, YY_t_sval
-};
-#endif
-#if YYDEBUG
-yyTypedRules yyRules[] = {
-	{ "&00: %01 &00",  0},
-	{ "%01: %02",  0},
-	{ "%01: %01 %02",  0},
-	{ "%02: &02 &03",  0},
-{ "$accept",  0},{ "error",  0}
-};
-yyNamedType yyTokenTypes[] = {
-	{ "$end",  0,  0},
-	{ "error",  256,  0},
-	{ "TEXT",  257,  1},
-	{ "QTEXT",  258,  1}
-
-};
-#endif
 static short yydef[] = {-1};
 static short yyex[] = {0, 0, 65535, 1};
 static short yyact[] = {65534, 257, 65532, 258, -1};
@@ -106,41 +51,7 @@ static short yyrlen[] = {0, 0, 0, 2, 1, 2, 2};
 #define YYrACCEPT	YYr4
 #define YYrERROR	YYr5
 #define YYrLR2	YYr6
-#if YYDEBUG
-char * yysvar[] = {
-	"$accept",
-	"file",
-	"line",
-	0
-};
-short yyrmap[] = {
 
-	   4,    5,    6,    3,    1,    2,    0
-};
-short yysmap[] = {
-
-	   3,    1,    0,    4,    2,    5
-};
-int yyntoken = 4;
-int yynvar = 3;
-int yynstate = 6;
-int yynrule = 7;
-#endif
-
-#if YYDEBUG
-/*
- * Package up YACC context for tracing
- */
-typedef struct yyTraceItems_tag {
-	int	state, lookahead, errflag, done;
-	int	rule, npop;
-	short	* states;
-	int	nstates;
-	YYSTYPE * values;
-	int	nvalues;
-	short	* types;
-} yyTraceItems;
-#endif
 
 
 /*
@@ -192,21 +103,6 @@ typedef struct yyTraceItems_tag {
 extern int strres_lex YY_ARGS((void));
 extern void strres_error YY_ARGS((const char *, ...));
 
-#if YYDEBUG
-
-#include <stdlib.h>		/* common prototypes */
-#include <string.h>
-
-extern char *	yyValue YY_ARGS((YYSTYPE, int));	/* print strres_lval */
-extern void yyShowState YY_ARGS((yyTraceItems *));
-extern void yyShowReduce YY_ARGS((yyTraceItems *));
-extern void yyShowGoto YY_ARGS((yyTraceItems *));
-extern void yyShowShift YY_ARGS((yyTraceItems *));
-extern void yyShowErrRecovery YY_ARGS((yyTraceItems *));
-extern void yyShowErrDiscard YY_ARGS((yyTraceItems *));
-
-extern void yyShowRead YY_ARGS((int));
-#endif
 
 /*
  * If YYDEBUG defined and strres_debug set,
@@ -241,43 +137,20 @@ int atoi();
 int yysinc = -1; /* stack size increment, <0 = double, 0 = none, >0 = fixed */
 #endif
 
-#ifdef YYALLOC
-int yyssize = YYSSIZE;
-#endif
 
 #define YYERROR		goto yyerrlabel
 #define yyerrok		yyerrflag = 0
-#if YYDEBUG
-#define yyclearin	{ if (strres_debug) yyShowRead(-1); strres_char = -1; }
-#else
 #define yyclearin	strres_char = -1
-#endif
 #define YYACCEPT	YYRETURN(0)
 #define YYABORT		YYRETURN(1)
 #define YYRECOVERING()	(yyerrflag != 0)
-#ifdef YYALLOC
-#define YYRETURN(val)	{ retval = (val); goto yyReturn; }
-#else
 #define YYRETURN(val)	return(val);
-#endif
-#if YYDEBUG
-/* The if..else makes this macro behave exactly like a statement */
-# define YYREAD	if (strres_char < 0) {					\
-			if ((strres_char = strres_lex()) < 0)	{		\
-				if (strres_char == -2) YYABORT; \
-				strres_char = 0;				\
-			}	/* endif */			\
-			if (strres_debug)					\
-				yyShowRead(strres_char);			\
-		} else
-#else
 # define YYREAD	if (strres_char < 0) {					\
 			if ((strres_char = strres_lex()) < 0) {			\
 				if (strres_char == -2) YYABORT; \
 				strres_char = 0;				\
 			}	/* endif */			\
 		} else
-#endif
 
 #define YYERRCODE	256		/* value of `error' */
 #define YYTOKEN_BASE	256
@@ -298,27 +171,7 @@ int strres_char;
 static int yyerrflag;
 static int yynerrs;
 
-#if YYDEBUG
-int strres_debug = 0;		/* debug if this flag is set */
-extern char	*yysvar[];	/* table of non-terminals (aka 'variables') */
-extern yyNamedType yyTokenTypes[];	/* table of terminals & their types */
-extern short	yyrmap[], yysmap[];	/* map internal rule/states */
-extern int	yynstate, yynvar, yyntoken, yynrule;
-
-extern int	yyGetType YY_ARGS((int));	/* token type */
-extern char	*yyptok YY_ARGS((int));	/* printable token string */
-extern int	yyExpandName YY_ARGS((int, int, char *, int));
-				  /* expand yyRules[] or yyStates[] */
-static char *	yygetState YY_ARGS((int));
-
-#define yyassert(condition, msg, arg) \
-	if (!(condition)) { \
-		printf(m_textmsg(2824, "\nyacc bug: ", "E")); \
-		printf(msg, arg); \
-		YYABORT; }
-#else /* !YYDEBUG */
 #define yyassert(condition, msg, arg)
-#endif
 
 /*
  * A simple error reporting routine
@@ -387,12 +240,6 @@ yyEncore:
       if (yyi == yyp[-1])
       {
         yystate = yyneg(YYQYYP);
-#if YYDEBUG
-				if (strres_debug) {
-					yyruletype = yyGetType(strres_char);
-					YY_TRACE(yyShowShift)
-				}
-#endif
         yyval = strres_lval;	/* stack what strres_lex() set */
         yyclearin;		/* clear token */
         if (yyerrflag)
@@ -405,21 +252,12 @@ yyEncore:
       *	Fell through - take default action
       */
 
-#ifdef YACC_WINDOWS
-		if (yystate >= Sizeof_yydef)
-#else /* YACC_WINDOWS */
     if (yystate >= sizeof yydef / sizeof yydef[0])
-#endif /* YACC_WINDOWS */
       goto yyError;
     if ((yyi = yydef[yystate]) < 0)
     { /* default == reduce? */
       /* Search exception table */
-#ifdef YACC_WINDOWS
-			yyassert((unsigned)yyneg(yyi) < Sizeof_yyex,
-				m_textmsg(2825, "exception %d\n", "I num"), yystate);
-#else /* YACC_WINDOWS */
       yyassert((unsigned)yyneg(yyi) < sizeof yyex/sizeof yyex[0], m_textmsg(2825, "exception %d\n", "I num"), yystate);
-#endif /* YACC_WINDOWS */
       yyp = &yyex[yyneg(yyi)];
 #ifndef YYSYNC
       YYREAD;
@@ -433,18 +271,10 @@ yyEncore:
 
   yyassert((unsigned)yyi < yynrule, m_textmsg(2827, "reduce %d\n", "I num"), yyi);
   yyj = yyrlen[yyi];
-#if YYDEBUG
-	if (strres_debug)
-		YY_TRACE(yyShowReduce)
-	yytp -= yyj;
-#endif
   yyps -= yyj;		/* pop stacks */
   yypvt = yypv;		/* save top */
   yypv -= yyj;
   yyval = yypv[1];	/* default action $ = $1 */
-#if YYDEBUG
-	yyruletype = yyRules[yyrmap[yyi]].type;
-#endif
 
   switch (yyi)
   {		/* perform semantic action */
@@ -470,10 +300,6 @@ yyEncore:
   while (yyi < *yyp++);
 
   yystate = yyneg(yyi == *--yyp? YYQYYP: *yyq);
-#if YYDEBUG
-	if (strres_debug)
-		YY_TRACE(yyShowGoto)
-#endif
   goto yyStack;
 
 yyerrlabel: ;		/* come here from YYERROR	*/
@@ -485,9 +311,6 @@ yyerrlabel: ;		/* come here from YYERROR	*/
   {
     yyps--;
     yypv--;
-#if YYDEBUG
-		yytp--;
-#endif
   }
 
 yyError: switch (yyerrflag)
@@ -514,16 +337,9 @@ yyError: switch (yyerrflag)
      */
 
       for (; yyps > yys; yyps--, yypv--
-#if YYDEBUG
-					, yytp--
-#endif
       )
       {
-#ifdef YACC_WINDOWS
-			if (*yyps >= Sizeof_yypact)
-#else /* YACC_WINDOWS */
         if (*yyps >= sizeof yypact / sizeof yypact[0])
-#endif /* YACC_WINDOWS */
           continue;
         yyp = &yyact[yypact[*yyps]];
         yyq = yyp;
@@ -539,10 +355,6 @@ yyError: switch (yyerrflag)
         while (*yyp++ > YYTOKEN_BASE);
 
         /* no shift in this state */
-#if YYDEBUG
-			if (strres_debug && yyps > yys+1)
-				YY_TRACE(yyShowErrRecovery)
-#endif
         /* pop stacks; try again */
       }
     /* no shift on error - abort */
@@ -556,10 +368,6 @@ yyError: switch (yyerrflag)
 
       if (strres_char == 0)  /* but not EOF */
         break;
-#if YYDEBUG
-		if (strres_debug)
-			YY_TRACE(yyShowErrDiscard)
-#endif
       yyclearin;
       goto yyEncore;	/* try again in same state */
   }

@@ -35,11 +35,10 @@ static SDWORD defaultCmp(UDWORD key1, UDWORD key2)
 /* A useful comparison function - keys are string pointers */
 SDWORD treapStringCmp(UDWORD key1, UDWORD key2)
 {
-  SDWORD result;
   auto pStr1 = (char*)key1;
   auto pStr2 = (char*)key2;
 
-  result = strcmp(pStr1, pStr2);
+  SDWORD result = strcmp(pStr1, pStr2);
   if (result < 0)
     return -1;
   if (result > 0)
@@ -77,11 +76,6 @@ BOOL treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext)
   // Initialize the tree to nothing
   (*ppsTreap)->psRoot = nullptr;
 
-#if DEBUG_TREAP
-  // Store the call location
-  (*ppsTreap)->pFile = pCFile;
-  (*ppsTreap)->line = cLine;
-#endif
   return TRUE;
 }
 
@@ -90,9 +84,8 @@ BOOL treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext)
  */
 static void treapRotRight(TREAP_NODE** ppsRoot)
 {
-  TREAP_NODE* psNewRoot;
 
-  psNewRoot = (*ppsRoot)->psLeft;
+  TREAP_NODE* psNewRoot = (*ppsRoot)->psLeft;
   (*ppsRoot)->psLeft = psNewRoot->psRight;
   psNewRoot->psRight = *ppsRoot;
   *ppsRoot = psNewRoot;
@@ -103,9 +96,8 @@ static void treapRotRight(TREAP_NODE** ppsRoot)
  */
 static void treapRotLeft(TREAP_NODE** ppsRoot)
 {
-  TREAP_NODE* psNewRoot;
 
-  psNewRoot = (*ppsRoot)->psRight;
+  TREAP_NODE* psNewRoot = (*ppsRoot)->psRight;
   (*ppsRoot)->psRight = psNewRoot->psLeft;
   psNewRoot->psLeft = *ppsRoot;
   *ppsRoot = psNewRoot;
@@ -152,11 +144,6 @@ BOOL treapAdd(TREAP* psTreap, UDWORD key, void* pObj)
   psNew->pObj = pObj;
   psNew->psLeft = nullptr;
   psNew->psRight = nullptr;
-#if DEBUG_TREAP
-  // Store the call location
-  psNew->pFile = pCFile;
-  psNew->line = cLine;
-#endif
 
   treapAddNode(&psTreap->psRoot, psNew, psTreap->cmp);
 
@@ -227,17 +214,12 @@ TREAP_NODE* treapDelRec(TREAP_NODE** ppsRoot, UDWORD key, TREAP_CMP cmp)
 /* Remove an object from the treap */
 BOOL treapDel(TREAP* psTreap, UDWORD key)
 {
-  TREAP_NODE* psDel;
-
   // Find the node to remove
-  psDel = treapDelRec(&psTreap->psRoot, key, psTreap->cmp);
+  TREAP_NODE* psDel = treapDelRec(&psTreap->psRoot, key, psTreap->cmp);
   if (!psDel)
     return FALSE;
 
   // Release the node
-#ifdef _DEBUG
-  FREE((void*)psDel->pFile);
-#endif
   HEAP_FREE(psTreap->psNodes, psDel);
 
   return TRUE;
@@ -269,18 +251,6 @@ void* treapFindRec(TREAP_NODE* psRoot, UDWORD key, TREAP_CMP cmp)
 /* Find an object in a treap */
 void* treapFind(TREAP* psTreap, UDWORD key) { return treapFindRec(psTreap->psRoot, key, psTreap->cmp); }
 
-#if DEBUG_TREAP
-/* Recursively print out where the nodes were allocated */
-static void treapReportRec(TREAP_NODE* psRoot)
-{
-  if (psRoot)
-  {
-    DBPRINTF(("   %s, line %d\n", psRoot->pFile, psRoot->line));
-    treapReportRec(psRoot->psLeft);
-    treapReportRec(psRoot->psRight);
-  }
-}
-#endif
 
 /* Recursively free a treap */
 static void treapDestroyRec(TREAP_NODE* psRoot, OBJ_HEAP* psHeap)
@@ -306,14 +276,6 @@ void treapReset(TREAP* psTreap)
 /* Destroy a treap and release all the memory associated with it */
 void treapDestroy(TREAP* psTreap)
 {
-#if DEBUG_TREAP
-  if (psTreap->psRoot)
-  {
-    DBPRINTF(("treapDestroy: %s, line %d : nodes still in the tree\n", psTreap->pFile, psTreap->line));
-    treapReportRec(psTreap->psRoot);
-  }
-  FREE(psTreap->pFile);
-#endif
 
   treapDestroyRec(psTreap->psRoot, psTreap->psNodes);
   HEAP_DESTROY(psTreap->psNodes);
@@ -326,11 +288,7 @@ void treapDisplayRec(TREAP_NODE* psRoot, UDWORD indent)
   UDWORD i;
 
   // Display the root
-#if DEBUG_TREAP
-  DBPRINTF(("%s, line %d : %d,%d\n", psRoot->pFile, psRoot->line, psRoot->key, psRoot->priority));
-#else
 	DBPRINTF(("%d,%d\n", psRoot->key, psRoot->priority));
-#endif
 
   // Display the left of the tree
   if (psRoot->psLeft)

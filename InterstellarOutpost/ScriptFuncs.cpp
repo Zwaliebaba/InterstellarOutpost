@@ -926,9 +926,6 @@ BOOL scrAddReticuleButton(void)
   if (!stackPopParams(1, VAL_INT, &val))
     return FALSE;
 
-#ifdef NON_INTERACT
-	return(TRUE);
-#endif
 
   //set the appropriate flag to 'draw' the button
   switch (val)
@@ -3112,11 +3109,7 @@ BOOL scrStructureBuiltInRange(void)
     SDWORD ydiff = static_cast<SDWORD>(psCurr->y) - y;
     if (xdiff * xdiff + ydiff * ydiff <= rangeSquared)
     {
-#ifdef HASH_NAMES
-			if( psCurr->pStructureType->NameHash == psTarget->NameHash ) 
-#else
       if (strcmp(psCurr->pStructureType->pName, psTarget->pName) == 0)
-#endif
         if (psCurr->status == SS_BUILT)
         {
           found = TRUE;

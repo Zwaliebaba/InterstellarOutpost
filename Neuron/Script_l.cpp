@@ -122,9 +122,7 @@ static int scr__base[] = {
  * without resorting to calling exit();
  */
 
-#ifndef YYEXIT
 #define YYEXIT	1
-#endif
 
 /*
  * the following is the handle to the current
@@ -170,33 +168,19 @@ extern	char* m_textmsg YY_ARGS((int id, const char* str, char* cls));
  * declared by the lex scanner. It must be set with a -DYY_STATIC
  * option to the compiler (it cannot be defined in the lex program).
  */
-#ifdef	YY_STATIC
-/* define all variables as static to allow more than one lex scanner */
-#define	YY_DECL	static
-#else
 /* define all variables as global to allow other modules to access them */
 #define	YY_DECL	
-#endif
 
 /*
  * You can redefine scr_getc. For YACC Tracing, compile this code
  * with -DYYTRACE to get input from yt_getc
  */
-#ifdef YYTRACE
-extern int	yt_getc YY_ARGS((void));
-#define scr_getc()	yt_getc()
-#else
 #define	scr_getc()	getc(scr_in) 	/* scr_lex input source */
-#endif
 
 /*
  * the following can be redefined by the user.
  */
-#ifdef YYEXIT
-#define	YY_FATAL(msg)	{ fprintf(scr_out, "scr_lex: %s\n", msg); scr_LexFatal = 1; }
-#else /* YYEXIT */
 #define	YY_FATAL(msg)	{ fprintf(stderr, "scr_lex: %s\n", msg); exit(1); }
-#endif /* YYEXIT */
 
 #undef ECHO
 #define	ECHO		fputs(scr_text, scr_out)
@@ -406,17 +390,10 @@ YY_DECL char scr_text[YYLMAX + 1];
  * #define YY_STATIC_STDIO 1 in this file or on the commandline when
  * compiling this file
  */
-#ifndef YY_STATIC_STDIO
 #define YY_STATIC_STDIO	0
-#endif
 
-#if YY_STATIC_STDIO
-YY_DECL	FILE   *scr_in = stdin;
-YY_DECL	FILE   *scr_out = stdout;
-#else
 YY_DECL FILE* scr_in = nullptr;
 YY_DECL FILE* scr_out = nullptr;
-#endif
 YY_DECL int scr_lineno = 1;		/* line number */
 
 /* scr__sbuf[0:scr_leng-1] contains the states corresponding to scr_text.
@@ -431,9 +408,6 @@ static int scr__end = 0;		/* end of pushback */
 static int scr__start = 0;		/* start state */
 static int scr__lastc = YYNEWLINE;	/* previous char */
 YY_DECL int scr_leng = 0;		/* scr_text token length */
-#ifdef YYEXIT
-static	int scr_LexFatal;
-#endif /* YYEXIT */
 
 #ifndef YY_PRESERVE	/* the efficient default push-back scheme */
 
@@ -476,23 +450,18 @@ static	char *scr__push = scr__save+YYLMAX;
  */
 YYDECL
 {
-  register int c, i, scr_base;
+  int c, i, scr_base;
   unsigned scr_st;	/* state */
   int scr_fmin, scr_fmax;	/* scr__la_act indices of final states */
   int scr_oldi, scr_oleng;	/* base i, scr_leng before look-ahead */
   int scr_eof;		/* 1 if eof has already been read */
 
 
-#if !YY_STATIC_STDIO
   if (scr_in == static_cast<FILE*>(nullptr))
     scr_in = stdin;
   if (scr_out == static_cast<FILE*>(nullptr))
     scr_out = stdout;
-#endif
 
-#ifdef YYEXIT
-	scr_LexFatal = 0;
-#endif /* YYEXIT */
 
   scr_eof = 0;
   i = scr_leng;
@@ -523,10 +492,6 @@ scr__contin: scr_oldi = i;
     if (i >= YYLMAX)
     {
       YY_FATAL(m_textmsg(1548, "Token buffer overflow", "E"));
-#ifdef YYEXIT
-			if (scr_LexFatal)
-				return -2;
-#endif /* YYEXIT */
     }	/* endif */
 
     /* get input char */

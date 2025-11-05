@@ -153,12 +153,8 @@ BOOL loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
     psFeature->baseWidth = static_cast<UWORD>(Width);
     psFeature->baseBreadth = static_cast<UWORD>(Breadth);
 
-#ifdef HASH_NAMES
-		psFeature->NameHash=HashString(featureName);
-#else
     if (!allocateName(&psFeature->pName, featureName))
       return FALSE;
-#endif
 
     //determine the feature type
     featureType(psFeature, type);
@@ -180,11 +176,7 @@ BOOL loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
     psFeature->psImd = static_cast<iIMDShape*>(resGetData("IMD", GfxFile));
     if (psFeature->psImd == nullptr)
     {
-#ifdef HASH_NAMES
-			DBERROR(("Cannot find the feature PIE for record %s",  strresGetString(NULL,psFeature->NameHash)));
-#else
       DBERROR(("Cannot find the feature PIE for record %s", getName(psFeature->pName)));
-#endif
       return FALSE;
     }
 
@@ -648,27 +640,12 @@ SDWORD getFeatureStatFromName(const char* pName)
 {
   FEATURE_STATS* psStat;
 
-#ifdef HASH_NAMES
-	UDWORD		HashedName=HashString(pName);
-#endif
 
-#ifdef RESOURCE_NAMES
-	
-	if (!getResourceName(pName))
-	{
-		return -1;
-	}
-
-#endif
 
   for (UDWORD inc = 0; inc < numFeatureStats; inc++)
   {
     psStat = &asFeatureStats[inc];
-#ifdef HASH_NAMES
-		if (psStat->NameHash==HashedName)
-#else
     if (!strcmp(psStat->pName, pName))
-#endif
       return inc;
   }
   return -1;

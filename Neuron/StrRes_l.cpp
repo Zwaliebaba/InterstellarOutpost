@@ -130,33 +130,19 @@ extern	char* m_textmsg YY_ARGS((int id, const char* str, char* cls));
  * declared by the lex scanner. It must be set with a -DYY_STATIC
  * option to the compiler (it cannot be defined in the lex program).
  */
-#ifdef	YY_STATIC
-/* define all variables as static to allow more than one lex scanner */
-#define	YY_DECL	static
-#else
 /* define all variables as global to allow other modules to access them */
 #define	YY_DECL	
-#endif
 
 /*
  * You can redefine strres_getc. For YACC Tracing, compile this code
  * with -DYYTRACE to get input from yt_getc
  */
-#ifdef YYTRACE
-extern int	yt_getc YY_ARGS((void));
-#define strres_getc()	yt_getc()
-#else
 #define	strres_getc()	getc(strres_in) 	/* strres_lex input source */
-#endif
 
 /*
  * the following can be redefined by the user.
  */
-#ifdef YYEXIT
-#define	YY_FATAL(msg)	{ fprintf(strres_out, "strres_lex: %s\n", msg); strres_LexFatal = 1; }
-#else /* YYEXIT */
 #define	YY_FATAL(msg)	{ fprintf(stderr, "strres_lex: %s\n", msg); exit(1); }
-#endif /* YYEXIT */
 
 #undef ECHO
 #define	ECHO		fputs(strres_text, strres_out)
@@ -247,17 +233,10 @@ YY_DECL char strres_text[YYLMAX + 1];
  * #define YY_STATIC_STDIO 1 in this file or on the commandline when
  * compiling this file
  */
-#ifndef YY_STATIC_STDIO
 #define YY_STATIC_STDIO	0
-#endif
 
-#if YY_STATIC_STDIO
-YY_DECL	FILE   *strres_in = stdin;
-YY_DECL	FILE   *strres_out = stdout;
-#else
 YY_DECL FILE* strres_in = nullptr;
 YY_DECL FILE* strres_out = nullptr;
-#endif
 YY_DECL int strres_lineno = 1;		/* line number */
 
 /* strres__sbuf[0:strres_leng-1] contains the states corresponding to strres_text.
@@ -272,9 +251,6 @@ static int strres__end = 0;		/* end of pushback */
 static int strres__start = 0;		/* start state */
 static int strres__lastc = YYNEWLINE;	/* previous char */
 YY_DECL int strres_leng = 0;		/* strres_text token length */
-#ifdef YYEXIT
-static	int strres_LexFatal;
-#endif /* YYEXIT */
 
 #ifndef YY_PRESERVE	/* the efficient default push-back scheme */
 
@@ -309,114 +285,6 @@ static	char *strres__push = strres__save+YYLMAX;
 
 #endif
 
-#ifdef LEX_WINDOWS
-
-/*
- * When using the windows features of lex,
- * it is necessary to load in the resources being
- * used, and when done with them, the resources must
- * be freed up, otherwise we have a windows app that
- * is not following the rules. Thus, to make strres_lex()
- * behave in a windows environment, create a new
- * strres_lex() which will call the original strres_lex() as
- * another function call. Observe ...
- */
-
-/*
- * The actual lex scanner (usually strres_lex(void)).
- * NOTE: you should invoke strres__init() if you are calling strres_lex()
- * with new input; otherwise old lookaside will get in your way
- * and strres_lex() will die horribly.
- */
-static int win_strres_lex();			/* prototype for windows strres_lex handler */
-
-YYDECL {
-	int wReturnValue;
-	HANDLE hRes_table;
-	unsigned short far *old_strres__la_act;	/* remember previous pointer values */
-	short far *old_strres__final;
-	strres__state_t far *old_strres__begin;
-	strres__state_t far *old_strres__next;
-	strres__state_t far *old_strres__check;
-	strres__state_t far *old_strres__default;
-	short far *old_strres__base;
-
-	/*
-	 * the following code will load the required
-	 * resources for a Windows based parser.
-	 */
-
-	hRes_table = LoadResource (hInst,
-		FindResource (hInst, "UD_RES_strres_LEX", "strres_LEXTBL"));
-	
-	/*
-	 * return an error code if any
-	 * of the resources did not load
-	 */
-
-	if (hRes_table == NULL)
-		return (0);
-	
-	/*
-	 * the following code will lock the resources
-	 * into fixed memory locations for the scanner
-	 * (and remember previous pointer locations)
-	 */
-
-	old_strres__la_act = strres__la_act;
-	old_strres__final = strres__final;
-	old_strres__begin = strres__begin;
-	old_strres__next = strres__next;
-	old_strres__check = strres__check;
-	old_strres__default = strres__default;
-	old_strres__base = strres__base;
-
-	strres__la_act = (unsigned short far *)LockResource (hRes_table);
-	strres__final = (short far *)(strres__la_act + Sizeof_strres__la_act);
-	strres__begin = (strres__state_t far *)(strres__final + Sizeof_strres__final);
-	strres__next = (strres__state_t far *)(strres__begin + Sizeof_strres__begin);
-	strres__check = (strres__state_t far *)(strres__next + Sizeof_strres__next);
-	strres__default = (strres__state_t far *)(strres__check + Sizeof_strres__check);
-	strres__base = (strres__state_t far *)(strres__default + Sizeof_strres__default);
-
-
-	/*
-	 * call the standard strres_lex() code
-	 */
-
-	wReturnValue = win_strres_lex();
-
-	/*
-	 * unlock the resources
-	 */
-
-	UnlockResource (hRes_table);
-
-	/*
-	 * and now free the resource
-	 */
-
-	FreeResource (hRes_table);
-
-	/*
-	 * restore previously saved pointers
-	 */
-
-	strres__la_act = old_strres__la_act;
-	strres__final = old_strres__final;
-	strres__begin = old_strres__begin;
-	strres__next = old_strres__next;
-	strres__check = old_strres__check;
-	strres__default = old_strres__default;
-	strres__base = old_strres__base;
-
-	return (wReturnValue);
-}	/* end function */
-
-static int win_strres_lex() {
-
-#else /* LEX_WINDOWS */
-
 /*
  * The actual lex scanner (usually strres_lex(void)).
  * NOTE: you should invoke strres__init() if you are calling strres_lex()
@@ -425,25 +293,18 @@ static int win_strres_lex() {
  */
 YYDECL
 {
-#endif /* LEX_WINDOWS */
-
-  register int c, i, strres_base;
+  int c, i, strres_base;
   unsigned strres_st;	/* state */
   int strres_fmin, strres_fmax;	/* strres__la_act indices of final states */
   int strres_oldi, strres_oleng;	/* base i, strres_leng before look-ahead */
   int strres_eof;		/* 1 if eof has already been read */
 
 
-#if !YY_STATIC_STDIO
   if (strres_in == static_cast<FILE*>(nullptr))
     strres_in = stdin;
   if (strres_out == static_cast<FILE*>(nullptr))
     strres_out = stdout;
-#endif
 
-#ifdef YYEXIT
-	strres_LexFatal = 0;
-#endif /* YYEXIT */
 
   strres_eof = 0;
   i = strres_leng;
@@ -474,10 +335,6 @@ strres__contin: strres_oldi = i;
     if (i >= YYLMAX)
     {
       YY_FATAL(m_textmsg(1548, "Token buffer overflow", "E"));
-#ifdef YYEXIT
-			if (strres_LexFatal)
-				return -2;
-#endif /* YYEXIT */
     }	/* endif */
 
     /* get input char */
