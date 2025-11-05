@@ -1420,7 +1420,6 @@ void displayStaticObjects(void)
       /* Worth rendering the structure? */
       if (clipXY(psStructure->x, psStructure->y))
       {
-        //don't use #ifndef BUCKET for now - need to do it this way for renderMapToBuffer
         if (!doBucket)
         //over-ride the BUCKET def
           renderStructure(psStructure);

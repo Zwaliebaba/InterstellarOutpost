@@ -39,19 +39,6 @@ extern HANDLE hInst;
 
 #endif	/* YACC_WINDOWS */
 
-#if YYDEBUG
-typedef struct yyNamedType_tag {	/* Tokens */
-	char	* name;		/* printable name */
-	short	token;		/* token # */
-	short	type;		/* token type */
-} yyNamedType;
-typedef struct yyTypedRules_tag {	/* Typed rule table */
-	char	* name;		/* compressed rule string */
-	short	type;		/* rule result type */
-} yyTypedRules;
-
-#endif
-
 /* Turn off a couple of warnings that the lex generated code gives */
 #pragma warning ( disable : 4102 4305 )
 
@@ -90,76 +77,7 @@ union YYSTYPE
 int audp_char;
 static int yyerrflag;
 extern YYSTYPE audp_lval;
-#if YYDEBUG
-enum YY_Types { YY_t_NoneDefined, YY_t_fval, YY_t_ival, YY_t_sval
-};
-#endif
-#if YYDEBUG
-yyTypedRules yyRules[] = {
-	{ "&00: %01 &00",  0},
-	{ "%01: %02",  0},
-	{ "%01: %03",  0},
-	{ "%02: %02 %04",  0},
-	{ "%02: %04",  0},
-	{ "%04: %05",  0},
-	{ "%04: %06",  0},
-	{ "%07: &14 &17",  0},
-	{ "%05: %07 %08 &18",  0},
-	{ "%05: %07 &18",  0},
-	{ "%08: %08 %09",  0},
-	{ "%08: %09",  0},
-	{ "%09: &09 &06 &07 &03 &03 &03",  0},
-	{ "%09: &09 &06 &08 &03 &03 &03",  0},
-	{ "%10: &15 &17",  0},
-	{ "%06: %10 %11 &18",  0},
-	{ "%06: %10 %12 &18",  0},
-	{ "%06:",  0},
-	{ "%12: %12 %13",  0},
-	{ "%12: %13",  0},
-	{ "%12:",  0},
-	{ "%11: %11 %03",  0},
-	{ "%11: %03",  0},
-	{ "%11:",  0},
-	{ "%03: %14",  0},
-	{ "%03: %15",  0},
-	{ "%13: &06 &03",  0},
-	{ "%16:",  0},
-	{ "%14: &12 &06 &03 &03 &03 %16 &17 %17 &18",  0},
-	{ "%18:",  0},
-	{ "%19:",  0},
-	{ "%15: &11 &06 &03 &03 %18 &17 %19 %20 &18",  0},
-	{ "%17: %21 %17",  0},
-	{ "%17: %21",  0},
-	{ "%22:",  0},
-	{ "%21: &16 &03 &06 &17 %22 %20 &18",  0},
-	{ "%20: %20 %23",  0},
-	{ "%20: %23",  0},
-	{ "%23: &03 &03 &03 &03 &03 &03 &03 &03 &03 &03",  0},
-{ "$accept",  0},{ "error",  0}
-};
-yyNamedType yyTokenTypes[] = {
-	{ "$end",  0,  0},
-	{ "error",  256,  0},
-	{ "FLOAT",  257,  1},
-	{ "INTEGER",  258,  2},
-	{ "TEXT",  259,  3},
-	{ "text",  260,  3},
-	{ "QTEXT",  261,  3},
-	{ "LOOP",  262,  2},
-	{ "ONESHOT",  263,  2},
-	{ "AUDIO",  264,  0},
-	{ "ANIM2D",  265,  0},
-	{ "ANIM3DFRAMES",  266,  0},
-	{ "ANIM3DTRANS",  267,  0},
-	{ "ANIM3DFILE",  268,  0},
-	{ "AUDIO_MODULE",  269,  0},
-	{ "ANIM_MODULE",  270,  0},
-	{ "ANIMOBJECT",  271,  0},
-	{ ""{"",  123,  0},
-	{ ""}"",  125,  0}
 
-};
-#endif
 static short yydef[] = {65535, 65531, 40, 65527, 36};
 static short yyex[] = {0, 39, 65535, 1, 125, 38, 65535, 1, 0, 0, 65535, 1};
 static short yyact[] = {
@@ -204,73 +122,6 @@ static short yyrlen[] = {
 #define YYr12	14
 #define YYrACCEPT	YYr39
 #define YYrERROR	YYr40
-#if YYDEBUG
-char * yysvar[] = {
-	"$accept",
-	"data_file",
-	"module_file",
-	"anim_file",
-	"data_list",
-	"audio_module",
-	"anim_module",
-	"audio_header",
-	"audio_list",
-	"audio_track",
-	"anim_module_header",
-	"anim_file_list",
-	"anim_config_list",
-	"anim_config",
-	"anim_trans",
-	"anim_frames",
-	"$27",
-	"anim_obj_list",
-	"$29",
-	"$30",
-	"anim_script",
-	"anim_obj",
-	"$34",
-	"anim_state",
-	0
-};
-short yyrmap[] = {
-
-	  39,   40,   41,   38,   35,   34,   31,   30,   29,   28, 
-	  27,   26,   14,   13,   12,    2,    3,    4,    5,    6, 
-	   7,    8,    9,   10,   11,   15,   16,   18,   19,   21, 
-	  22,   24,   25,   32,   36,   37,   33,   23,   20,   17, 
-	   1,    0
-};
-short yysmap[] = {
-
-	   0,    5,   13,   14,   59,   78,   77,   75,   74,   73, 
-	  72,   71,   69,   68,   67,   64,   61,   60,   58,   57, 
-	  55,   52,   51,   50,   49,   48,   46,   45,   43,   42, 
-	  41,   40,   36,   30,   29,   26,   23,   21,   20,   17, 
-	  16,   15,    8,    7,    6,    2,    1,   79,   76,   70, 
-	  63,   47,   39,   66,   44,   31,   22,   53,   54,   12, 
-	  28,   11,   10,    9,   27,   38,   25,   37,   24,   35, 
-	  33,   32,   19,   34,   18,    4,    3,   65,   62,   56
-};
-int yyntoken = 19;
-int yynvar = 24;
-int yynstate = 80;
-int yynrule = 42;
-#endif
-
-#if YYDEBUG
-/*
- * Package up YACC context for tracing
- */
-typedef struct yyTraceItems_tag {
-	int	state, lookahead, errflag, done;
-	int	rule, npop;
-	short	* states;
-	int	nstates;
-	YYSTYPE * values;
-	int	nvalues;
-	short	* types;
-} yyTraceItems;
-#endif
 
 /*
  * Copyright 1985, 1990 by Mortice Kern Systems Inc.  All rights reserved.
@@ -320,22 +171,6 @@ typedef struct yyTraceItems_tag {
 
 extern int audp_lex YY_ARGS((void));
 extern void audp_error YY_ARGS((char *, ...));
-
-#if YYDEBUG
-
-#include <stdlib.h>		/* common prototypes */
-#include <string.h>
-
-extern char *	yyValue YY_ARGS((YYSTYPE, int));	/* print audp_lval */
-extern void yyShowState YY_ARGS((yyTraceItems *));
-extern void yyShowReduce YY_ARGS((yyTraceItems *));
-extern void yyShowGoto YY_ARGS((yyTraceItems *));
-extern void yyShowShift YY_ARGS((yyTraceItems *));
-extern void yyShowErrRecovery YY_ARGS((yyTraceItems *));
-extern void yyShowErrDiscard YY_ARGS((yyTraceItems *));
-
-extern void yyShowRead YY_ARGS((int));
-#endif
 
 /*
  * If YYDEBUG defined and audp_debug set,

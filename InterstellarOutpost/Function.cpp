@@ -1153,7 +1153,6 @@ BOOL FunctionShutDown()
     FREE(pFunction->pName);
 #endif
 
-    //#ifndef RESOURCE_NAMES
 #if !defined (RESOURCE_NAMES) && !defined(STORE_RESOURCE_ID)
 		if (pFunction->type == WALL_TYPE)
 		{

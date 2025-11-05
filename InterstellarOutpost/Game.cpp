@@ -30,7 +30,6 @@
 #include "design.h"
 #include "droid.h"
 #include "game.h"
-#include "ivis02.h"
 #include "lighting.h"
 #include "message.h"
 #include "mission.h"
@@ -217,7 +216,7 @@ using SAVE_COMPONENT = struct _save_component
 using SAVE_WEAPON_V19 = struct _save_weapon_v19
 {
   char name[MAX_SAVE_NAME_SIZE_V19];
-  UDWORD hitPoints;  //- remove at some point
+  UDWORD hitPoints;//- remove at some point
   UDWORD ammo;
   UDWORD lastFired;
 };
@@ -225,7 +224,7 @@ using SAVE_WEAPON_V19 = struct _save_weapon_v19
 using SAVE_WEAPON = struct _save_weapon
 {
   char name[MAX_SAVE_NAME_SIZE];
-  UDWORD hitPoints;  //- remove at some point
+  UDWORD hitPoints;//- remove at some point
   UDWORD ammo;
   UDWORD lastFired;
 };
@@ -508,19 +507,19 @@ using SAVE_GAME = struct save_game
 
 using SAVE_MOVE_CONTROL = struct _save_move_control
 {
-  uint8_t Status;						// Inactive, Navigating or moving point to point status
-  uint8_t Mask;						// Mask used for the creation of this path	
+  uint8_t Status;// Inactive, Navigating or moving point to point status
+  uint8_t Mask;// Mask used for the creation of this path	
   //	int8_t	Direction;					// Direction object should be moving (0-7) 0=Up,1=Up-Right
   //	SDWORD	Speed;						// Speed at which object moves along the movement list
-  uint8_t Position;	   				// Position in asPath
-  uint8_t numPoints;					// number of points in asPath
+  uint8_t Position;// Position in asPath
+  uint8_t numPoints;// number of points in asPath
   //	PATH_POINT	MovementList[TRAVELSIZE];
-  PATH_POINT asPath[TRAVELSIZE];		// Pointer to list of block X,Y coordinates.
+  PATH_POINT asPath[TRAVELSIZE];// Pointer to list of block X,Y coordinates.
   // When initialised list is terminated by (0xffff,0xffff)
   // Values prefixed by 0x8000 are pixel coordinates instead of
   // block coordinates
-  SDWORD DestinationX;				// DestinationX,Y should match objects current X,Y
-  SDWORD DestinationY;				//		location for this movement to be complete.
+  SDWORD DestinationX;// DestinationX,Y should match objects current X,Y
+  SDWORD DestinationY;//		location for this movement to be complete.
   //   	UDWORD	Direction3D;				// *** not necessary
   //	UDWORD	TargetDir;					// *** not necessary Direction the object should be facing
   //	SDWORD	Gradient;					// Gradient of line
@@ -533,22 +532,22 @@ using SAVE_MOVE_CONTROL = struct _save_move_control
   SDWORD srcX, srcY, targetX, targetY;
 
   /* Stuff for John's movement update */
-  FRACT fx, fy;						// droid location as a fract
+  FRACT fx, fy;// droid location as a fract
   //	FRACT	dx,dy;						// x and y change for current direction
   // NOTE: this is supposed to replace Speed
-  FRACT speed;						// Speed of motion
-  SWORD boundX, boundY;				// Vector for the end of path boundary
-  SWORD dir;						// direction of motion (not the direction the droid is facing)
+  FRACT speed;// Speed of motion
+  SWORD boundX, boundY;// Vector for the end of path boundary
+  SWORD dir;// direction of motion (not the direction the droid is facing)
 
-  SWORD bumpDir;					// direction at last bump
-  UDWORD bumpTime;					// time of first bump with something
-  UWORD lastBump;					// time of last bump with a droid - relative to bumpTime
-  UWORD pauseTime;					// when MOVEPAUSE started - relative to bumpTime
-  UWORD bumpX, bumpY;				// position of last bump
+  SWORD bumpDir;// direction at last bump
+  UDWORD bumpTime;// time of first bump with something
+  UWORD lastBump;// time of last bump with a droid - relative to bumpTime
+  UWORD pauseTime;// when MOVEPAUSE started - relative to bumpTime
+  UWORD bumpX, bumpY;// position of last bump
 
-  UDWORD shuffleStart;				// when a shuffle started
+  UDWORD shuffleStart;// when a shuffle started
 
-  struct FORMATION* psFormation;			// formation the droid is currently a member of
+  struct FORMATION *psFormation;// formation the droid is currently a member of
 
   /* vtol movement - GJ */
   SWORD iVertSpeed;
@@ -1002,60 +1001,60 @@ using SAVE_RESEARCH = struct _save_research
 
 using SAVE_MESSAGE = struct _save_message
 {
-  MESSAGE_TYPE type;			//The type of message 
+  MESSAGE_TYPE type;//The type of message 
   BOOL bObj;
   CHAR name[MAX_STR_SIZE];
-  UDWORD objId;					//Id for Proximity messages!
-  BOOL read;					//flag to indicate whether message has been read
-  UDWORD player;					//which player this message belongs to
+  UDWORD objId;//Id for Proximity messages!
+  BOOL read;//flag to indicate whether message has been read
+  UDWORD player;//which player this message belongs to
 };
 
 using SAVE_PROXIMITY = struct _save_proximity
 {
-  POSITION_TYPE type;				/*the type of position obj - FlagPos or ProxDisp*/
-  UDWORD frameNumber;		/*when the Position was last drawn*/
-  UDWORD screenX;			/*screen coords and radius of Position imd */
+  POSITION_TYPE type;/*the type of position obj - FlagPos or ProxDisp*/
+  UDWORD frameNumber;/*when the Position was last drawn*/
+  UDWORD screenX;/*screen coords and radius of Position imd */
   UDWORD screenY;
   UDWORD screenR;
-  UDWORD player;				/*which player the Position belongs to*/
-  BOOL selected;			/*flag to indicate whether the Position */
-  UDWORD objId;					//Id for Proximity messages!
-  UDWORD radarX;					//Used to store the radar coords - if to be drawn
+  UDWORD player;/*which player the Position belongs to*/
+  BOOL selected;/*flag to indicate whether the Position */
+  UDWORD objId;//Id for Proximity messages!
+  UDWORD radarX;//Used to store the radar coords - if to be drawn
   UDWORD radarY;
-  UDWORD timeLastDrawn;			//stores the time the 'button' was last drawn for animation
-  UDWORD strobe;					//id of image last used
-  UDWORD buttonID;				//id of the button for the interface
+  UDWORD timeLastDrawn;//stores the time the 'button' was last drawn for animation
+  UDWORD strobe;//id of image last used
+  UDWORD buttonID;//id of the button for the interface
 };
 
 using SAVE_FLAG_V18 = struct _save_flag_v18
 {
-  POSITION_TYPE type;				/*the type of position obj - FlagPos or ProxDisp*/
-  UDWORD frameNumber;		/*when the Position was last drawn*/
-  UDWORD screenX;			/*screen coords and radius of Position imd */
+  POSITION_TYPE type;/*the type of position obj - FlagPos or ProxDisp*/
+  UDWORD frameNumber;/*when the Position was last drawn*/
+  UDWORD screenX;/*screen coords and radius of Position imd */
   UDWORD screenY;
   UDWORD screenR;
-  UDWORD player;				/*which player the Position belongs to*/
-  BOOL selected;			/*flag to indicate whether the Position */
-  iVector coords;							//the world coords of the Position
-  uint8_t factoryInc;						//indicates whether the first, second etc factory
-  uint8_t factoryType;					//indicates whether standard, cyborg or vtol factory
-  uint8_t dummyNOTUSED;						//sub value. needed to order production points.
+  UDWORD player;/*which player the Position belongs to*/
+  BOOL selected;/*flag to indicate whether the Position */
+  iVector coords;//the world coords of the Position
+  uint8_t factoryInc;//indicates whether the first, second etc factory
+  uint8_t factoryType;//indicates whether standard, cyborg or vtol factory
+  uint8_t dummyNOTUSED;//sub value. needed to order production points.
   uint8_t dummyNOTUSED2;
 };
 
 using SAVE_FLAG = struct _save_flag
 {
-  POSITION_TYPE type;				/*the type of position obj - FlagPos or ProxDisp*/
-  UDWORD frameNumber;		/*when the Position was last drawn*/
-  UDWORD screenX;			/*screen coords and radius of Position imd */
+  POSITION_TYPE type;/*the type of position obj - FlagPos or ProxDisp*/
+  UDWORD frameNumber;/*when the Position was last drawn*/
+  UDWORD screenX;/*screen coords and radius of Position imd */
   UDWORD screenY;
   UDWORD screenR;
-  UDWORD player;				/*which player the Position belongs to*/
-  BOOL selected;			/*flag to indicate whether the Position */
-  iVector coords;							//the world coords of the Position
-  uint8_t factoryInc;						//indicates whether the first, second etc factory
-  uint8_t factoryType;					//indicates whether standard, cyborg or vtol factory
-  uint8_t dummyNOTUSED;						//sub value. needed to order production points.
+  UDWORD player;/*which player the Position belongs to*/
+  BOOL selected;/*flag to indicate whether the Position */
+  iVector coords;//the world coords of the Position
+  uint8_t factoryInc;//indicates whether the first, second etc factory
+  uint8_t factoryType;//indicates whether standard, cyborg or vtol factory
+  uint8_t dummyNOTUSED;//sub value. needed to order production points.
   uint8_t dummyNOTUSED2;
   UDWORD repairId;
 };
@@ -1063,9 +1062,9 @@ using SAVE_FLAG = struct _save_flag
 //PRODUCTION_RUN		asProductionRun[NUM_FACTORY_TYPES][MAX_FACTORY][MAX_PROD_RUN];
 using SAVE_PRODUCTION = struct _save_production
 {
-  uint8_t quantity;			//number to build
-  uint8_t built;				//number built on current run
-  UDWORD multiPlayerID;		//template to build
+  uint8_t quantity;//number to build
+  uint8_t built;//number built on current run
+  UDWORD multiPlayerID;//template to build
 };
 
 #define STRUCTLIMITS_SAVE_V2 \
@@ -1109,7 +1108,8 @@ using SAVE_COMMAND = struct _save_command
 /* The different types of droid */
 using DROID_SAVE_TYPE = enum _droid_save_type
 {
-  DROID_NORMAL,	// Weapon droid
+  DROID_NORMAL,
+  // Weapon droid
   DROID_ON_TRANSPORT,
 };
 
@@ -1117,7 +1117,7 @@ using DROID_SAVE_TYPE = enum _droid_save_type
  *	Local Variables
  */
 
-extern UDWORD objID;					// unique ID creation thing..
+extern UDWORD objID;// unique ID creation thing..
 
 static UDWORD saveGameVersion = 0;
 static BOOL saveGameOnMission = FALSE;
@@ -1129,9 +1129,9 @@ static UDWORD savedGameTime;
 static UDWORD savedObjId;
 
 static UDWORD HashedName;
-static STRUCTURE* psStructList;
-static FEATURE* psFeatureList;
-static FLAG_POSITION** ppsCurrentFlagPosLists;
+static STRUCTURE *psStructList;
+static FEATURE *psFeatureList;
+static FLAG_POSITION **ppsCurrentFlagPosLists;
 static SDWORD startX, startY;
 static UDWORD width, height;
 static UDWORD gameType;
@@ -1142,100 +1142,98 @@ static BOOL LoadGameFromWDG;
  *	Local ProtoTypes
  */
 
-BOOL gameLoad(uint8_t* pFileData, UDWORD filesize);
-static BOOL gameLoadV7(uint8_t* pFileData, UDWORD filesize);
-static BOOL gameLoadV(uint8_t* pFileData, UDWORD filesize, UDWORD version);
-static BOOL writeGameFile(char* pFileName, SDWORD saveType);
-static BOOL writeMapFile(char* pFileName);
+BOOL gameLoad(uint8_t *pFileData, UDWORD filesize);
+static BOOL gameLoadV7(uint8_t *pFileData, UDWORD filesize);
+static BOOL gameLoadV(uint8_t *pFileData, UDWORD filesize, UDWORD version);
+static BOOL writeGameFile(char *pFileName, SDWORD saveType);
+static BOOL writeMapFile(char *pFileName);
 
-static BOOL loadSaveDroidInitV2(uint8_t* pFileData, UDWORD filesize, UDWORD quantity);
+static BOOL loadSaveDroidInitV2(uint8_t *pFileData, UDWORD filesize, UDWORD quantity);
 
-static BOOL loadSaveDroidInit(uint8_t* pFileData, UDWORD filesize);
-static DROID_TEMPLATE* FindDroidTemplate(char* name, UDWORD player);
+static BOOL loadSaveDroidInit(uint8_t *pFileData, UDWORD filesize);
+static DROID_TEMPLATE *FindDroidTemplate(char *name, UDWORD player);
 
-static BOOL loadSaveDroid(uint8_t* pFileData, UDWORD filesize, DROID** ppsCurrentDroidLists);
-static BOOL loadSaveDroidV11(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID** ppsCurrentDroidLists);
-static BOOL loadSaveDroidV19(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID** ppsCurrentDroidLists);
-static BOOL loadSaveDroidV(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID** ppsCurrentDroidLists);
+static BOOL loadSaveDroid(uint8_t *pFileData, UDWORD filesize, DROID **ppsCurrentDroidLists);
+static BOOL loadSaveDroidV11(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID **ppsCurrentDroidLists);
+static BOOL loadSaveDroidV19(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID **ppsCurrentDroidLists);
+static BOOL loadSaveDroidV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID **ppsCurrentDroidLists);
 static BOOL loadDroidSetPointers(void);
-static BOOL writeDroidFile(char* pFileName, DROID** ppsCurrentDroidLists);
+static BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists);
 
-static BOOL loadSaveStructure(uint8_t* pFileData, UDWORD filesize);
-static BOOL loadSaveStructureV7(uint8_t* pFileData, UDWORD filesize, UDWORD numStructures);
-static BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructures, UDWORD version);
-static BOOL loadSaveStructureV(uint8_t* pFileData, UDWORD filesize, UDWORD numStructures, UDWORD version);
+static BOOL loadSaveStructure(uint8_t *pFileData, UDWORD filesize);
+static BOOL loadSaveStructureV7(uint8_t *pFileData, UDWORD filesize, UDWORD numStructures);
+static BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructures, UDWORD version);
+static BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructures, UDWORD version);
 static BOOL loadStructSetPointers(void);
-static BOOL writeStructFile(char* pFileName);
+static BOOL writeStructFile(char *pFileName);
 
-static BOOL loadSaveTemplate(uint8_t* pFileData, UDWORD filesize);
-static BOOL loadSaveTemplateV7(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates);
-static BOOL loadSaveTemplateV14(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates);
-static BOOL loadSaveTemplateV(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates);
-static BOOL writeTemplateFile(char* pFileName);
+static BOOL loadSaveTemplate(uint8_t *pFileData, UDWORD filesize);
+static BOOL loadSaveTemplateV7(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates);
+static BOOL loadSaveTemplateV14(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates);
+static BOOL loadSaveTemplateV(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates);
+static BOOL writeTemplateFile(char *pFileName);
 
-static BOOL loadSaveFeature(uint8_t* pFileData, UDWORD filesize);
-static BOOL loadSaveFeatureV14(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures, UDWORD version);
-static BOOL loadSaveFeatureV(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures, UDWORD version);
-static BOOL writeFeatureFile(char* pFileName);
+static BOOL loadSaveFeature(uint8_t *pFileData, UDWORD filesize);
+static BOOL loadSaveFeatureV14(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures, UDWORD version);
+static BOOL loadSaveFeatureV(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures, UDWORD version);
+static BOOL writeFeatureFile(char *pFileName);
 
-BOOL loadTerrainTypeMap(uint8_t* pFileData, UDWORD filesize);		// now used in gamepsx.c aswell
-static BOOL writeTerrainTypeMapFile(char* pFileName);
+BOOL loadTerrainTypeMap(uint8_t *pFileData, UDWORD filesize);// now used in gamepsx.c aswell
+static BOOL writeTerrainTypeMapFile(char *pFileName);
 
-static BOOL loadSaveCompList(uint8_t* pFileData, UDWORD filesize);
-static BOOL loadSaveCompListV9(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords, UDWORD version);
-static BOOL loadSaveCompListV(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords, UDWORD version);
-static BOOL writeCompListFile(char* pFileName);
+static BOOL loadSaveCompList(uint8_t *pFileData, UDWORD filesize);
+static BOOL loadSaveCompListV9(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, UDWORD version);
+static BOOL loadSaveCompListV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, UDWORD version);
+static BOOL writeCompListFile(char *pFileName);
 
-static BOOL loadSaveStructTypeList(uint8_t* pFileData, UDWORD filesize);
-static BOOL loadSaveStructTypeListV7(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords);
-static BOOL loadSaveStructTypeListV(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords);
-static BOOL writeStructTypeListFile(char* pFileName);
+static BOOL loadSaveStructTypeList(uint8_t *pFileData, UDWORD filesize);
+static BOOL loadSaveStructTypeListV7(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords);
+static BOOL loadSaveStructTypeListV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords);
+static BOOL writeStructTypeListFile(char *pFileName);
 
-static BOOL loadSaveResearch(uint8_t* pFileData, UDWORD filesize);
-static BOOL loadSaveResearchV8(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords);
-static BOOL loadSaveResearchV(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords);
-static BOOL writeResearchFile(char* pFileName);
+static BOOL loadSaveResearch(uint8_t *pFileData, UDWORD filesize);
+static BOOL loadSaveResearchV8(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords);
+static BOOL loadSaveResearchV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords);
+static BOOL writeResearchFile(char *pFileName);
 
-static BOOL loadSaveMessage(uint8_t* pFileData, UDWORD filesize, SWORD levelType);
-static BOOL loadSaveMessageV(uint8_t* pFileData, UDWORD filesize, UDWORD numMessages, UDWORD version, SWORD levelType);
-static BOOL writeMessageFile(char* pFileName);
+static BOOL loadSaveMessage(uint8_t *pFileData, UDWORD filesize, SWORD levelType);
+static BOOL loadSaveMessageV(uint8_t *pFileData, UDWORD filesize, UDWORD numMessages, UDWORD version, SWORD levelType);
+static BOOL writeMessageFile(char *pFileName);
 
 #ifdef SAVE_PROXIMITY
-static BOOL loadSaveProximity(uint8_t *pFileData, UDWORD filesize);
-static BOOL loadSaveProximityV(uint8_t *pFileData, UDWORD filesize, UDWORD numMessages, UDWORD version);
-static BOOL writeProximityFile(char *pFileName);
+static BOOL loadSaveProximity(uint8_t *pFileData, UDWORD filesize);static BOOL loadSaveProximityV(uint8_t *pFileData, UDWORD filesize, UDWORD numMessages, UDWORD version);static BOOL writeProximityFile(char *pFileName);
 #endif
 
-static BOOL loadSaveFlag(uint8_t* pFileData, UDWORD filesize);
-static BOOL loadSaveFlagV(uint8_t* pFileData, UDWORD filesize, UDWORD numFlags, UDWORD version);
-static BOOL writeFlagFile(char* pFileName);
+static BOOL loadSaveFlag(uint8_t *pFileData, UDWORD filesize);
+static BOOL loadSaveFlagV(uint8_t *pFileData, UDWORD filesize, UDWORD numFlags, UDWORD version);
+static BOOL writeFlagFile(char *pFileName);
 
-static BOOL loadSaveProduction(uint8_t* pFileData, UDWORD filesize);
-static BOOL loadSaveProductionV(uint8_t* pFileData, UDWORD filesize, UDWORD version);
-static BOOL writeProductionFile(char* pFileName);
+static BOOL loadSaveProduction(uint8_t *pFileData, UDWORD filesize);
+static BOOL loadSaveProductionV(uint8_t *pFileData, UDWORD filesize, UDWORD version);
+static BOOL writeProductionFile(char *pFileName);
 
-static BOOL loadSaveStructLimits(uint8_t* pFileData, UDWORD filesize);
-static BOOL loadSaveStructLimitsV19(uint8_t* pFileData, UDWORD filesize, UDWORD numLimits);
-static BOOL loadSaveStructLimitsV(uint8_t* pFileData, UDWORD filesize, UDWORD numLimits);
-static BOOL writeStructLimitsFile(char* pFileName);
+static BOOL loadSaveStructLimits(uint8_t *pFileData, UDWORD filesize);
+static BOOL loadSaveStructLimitsV19(uint8_t *pFileData, UDWORD filesize, UDWORD numLimits);
+static BOOL loadSaveStructLimitsV(uint8_t *pFileData, UDWORD filesize, UDWORD numLimits);
+static BOOL writeStructLimitsFile(char *pFileName);
 
-static BOOL loadSaveCommandLists(uint8_t* pFileData, UDWORD filesize);
-static BOOL loadSaveCommandListsV(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids);
-static BOOL writeCommandLists(char* pFileName);
+static BOOL loadSaveCommandLists(uint8_t *pFileData, UDWORD filesize);
+static BOOL loadSaveCommandListsV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids);
+static BOOL writeCommandLists(char *pFileName);
 
-static BOOL writeScriptState(char* pFileName);
+static BOOL writeScriptState(char *pFileName);
 
-static BOOL getNameFromComp(UDWORD compType, char* pDest, UDWORD compIndex);
+static BOOL getNameFromComp(UDWORD compType, char *pDest, UDWORD compIndex);
 
 //adjust the name depending on type of save game and whether resourceNames are used
-static BOOL getSaveObjectName(const char* pName);
+static BOOL getSaveObjectName(const char *pName);
 
 /* set the global scroll values to use for the save game */
 static void setMapScroll();
 
-char* getSaveStructNameV19(SAVE_STRUCTURE_V17* psSaveStructure) { return (psSaveStructure->name); }
+char *getSaveStructNameV19(SAVE_STRUCTURE_V17 *psSaveStructure) { return (psSaveStructure->name); }
 
-char* getSaveStructNameV(SAVE_STRUCTURE* psSaveStructure) { return (psSaveStructure->name); }
+char *getSaveStructNameV(SAVE_STRUCTURE *psSaveStructure) { return (psSaveStructure->name); }
 
 /*This just loads up the .gam file to determine which level data to set up - split up
 so can be called in levLoadData when starting a game from a load save game*/
@@ -1246,7 +1244,7 @@ so can be called in levLoadData when starting a game from a load save game*/
 // GameIsLevelStart is always TRUE on both PC & PSX versions !!!
 //
 
-BOOL loadGameInit(char* pGameToLoad, BOOL GameIsLevelStart)
+BOOL loadGameInit(char *pGameToLoad, BOOL GameIsLevelStart)
 {
   UDWORD fileSize;
 
@@ -1254,7 +1252,7 @@ BOOL loadGameInit(char* pGameToLoad, BOOL GameIsLevelStart)
 
   UNUSEDPARAMETER(GameIsLevelStart);
 
-  uint8_t* pFileData = DisplayBuffer;
+  uint8_t *pFileData = DisplayBuffer;
   if (!loadFileToBuffer(pGameToLoad, pFileData, displayBufferSize, &fileSize))
   {
     DBPRINTF(("loadgame: Fail2\n"));
@@ -1288,13 +1286,13 @@ error: DBPRINTF(("loadgame: ERROR\n"));
 //
 // if it is a level loaded up from CD then UserSaveGame will by false
 // UserSaveGame ... Extra stuff to load after scripts
-BOOL loadMissionExtras(char* pGameToLoad, SWORD levelType)
+BOOL loadMissionExtras(char *pGameToLoad, SWORD levelType)
 {
   char aFileName[256];
 
   UDWORD fileSize;
 
-  uint8_t* pFileData = nullptr;
+  uint8_t *pFileData = nullptr;
 
   strcpy(aFileName, pGameToLoad);
   UDWORD fileExten = strlen(pGameToLoad) - 3;
@@ -1302,38 +1300,38 @@ BOOL loadMissionExtras(char* pGameToLoad, SWORD levelType)
   strcat(aFileName, "\\");
 
 #ifdef SAVE_PROXIMITY
-	if (saveGameVersion >= VERSION_11)
-	{
-		//if user save game then load up the proximity messages AFTER any droids or structures are loaded
-		//if ((gameType == GTYPE_SAVE_START) ||
-		//	(gameType == GTYPE_SAVE_MIDMISSION))
-        //only do proximity messages is a mid-save game
-		if (gameType == GTYPE_SAVE_MIDMISSION)
-		{
-			//load in the proximity list file
-			aFileName[fileExten] = '\0';
-			strcat(aFileName, "proxState.bjo");
-			// Load in the chosen file data 
-			pFileData = DisplayBuffer;
-			if (loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
-			{
-				//load the proximity status data
-				if (pFileData)
-				{
-					if (!loadSaveProximity(pFileData, fileSize))
-					{
-						DBPRINTF(("loadMissionExtras: Fail 2\n"));
-						return FALSE;
-					}
-				}
-			}
-	
-		}
-}
+  if (saveGameVersion >= VERSION_11)
+  {
+    //if user save game then load up the proximity messages AFTER any droids or structures are loaded
+    //if ((gameType == GTYPE_SAVE_START) ||
+    //	(gameType == GTYPE_SAVE_MIDMISSION))
+    //only do proximity messages is a mid-save game
+    if (gameType == GTYPE_SAVE_MIDMISSION)
+    {
+      //load in the proximity list file
+      aFileName[fileExten] = '\0';
+      strcat(aFileName, "proxState.bjo");
+      // Load in the chosen file data 
+      pFileData = DisplayBuffer;
+      if (loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
+      {
+        //load the proximity status data
+        if (pFileData)
+        {
+          if (!loadSaveProximity(pFileData, fileSize))
+          {
+            DBPRINTF(("loadMissionExtras: Fail 2\n"));
+            return FALSE;
+          }
+        }
+      }
+    }
+  }
 #endif
 
   //#ifdef NEW_SAVE //V11 Save
   if (saveGameVersion >= VERSION_11)
+  {
     //if user save game then load up the messages AFTER any droids or structures are loaded
     if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
     {
@@ -1343,28 +1341,33 @@ BOOL loadMissionExtras(char* pGameToLoad, SWORD levelType)
       // Load in the chosen file data 
       pFileData = DisplayBuffer;
       if (loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
+      {
         //load the message status data
         if (pFileData)
+        {
           if (!loadSaveMessage(pFileData, fileSize, levelType))
           {
             DBPRINTF(("loadMissionExtras: Fail 2\n"));
             return FALSE;
           }
+        }
+      }
     }
+  }
   //#endif
 
   return TRUE;
 }
 
 // UserSaveGame ... this is true when you are loading a players save game
-BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGame)
+BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGame)
 {
   char aFileName[256];
   //OPENFILENAME		sOFN;
   UDWORD fileExten, fileSize, pl;
-  uint8_t* pFileData = nullptr;
+  uint8_t *pFileData = nullptr;
   UDWORD player, inc, i, j;
-  DROID* psCurr;
+  DROID *psCurr;
   UWORD missionScrollMinX, missionScrollMinY, missionScrollMaxX, missionScrollMaxY;
 
   DBPRINTF(("loadGame\n"));
@@ -1380,7 +1383,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   }
 
   /* Clear all the objects off the map and free up the map memory */
-  proj_FreeAllProjectiles();	//always clear this
+  proj_FreeAllProjectiles();//always clear this
   if (freeMem)
   {
     //clear out the audio
@@ -1456,8 +1459,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       //camera position
       disp3d_setView(&(saveGameData.currentPlayerPos));
 
-    if (saveGameVersion >= VERSION_12)
-      mission.startTime = saveGameData.missionTime;
+    if (saveGameVersion >= VERSION_12) mission.startTime = saveGameData.missionTime;
 
     //set the scroll varaibles
     startX = saveGameData.ScrollMinX;
@@ -1486,8 +1488,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         aDefaultECM[player] = saveGameData.aDefaultECM[player];
         aDefaultRepair[player] = saveGameData.aDefaultRepair[player];
         //check for self repair having been set
-        if (aDefaultRepair[player] != 0 AND asRepairStats[aDefaultRepair[player]].location == LOC_DEFAULT)
-          enableSelfRepair(static_cast<uint8_t>(player));
+        if (aDefaultRepair[player] != 0 AND asRepairStats[aDefaultRepair[player]].location == LOC_DEFAULT) enableSelfRepair(static_cast<uint8_t>(player));
         mission.iTranspEntryTileX[player] = saveGameData.iTranspEntryTileX[player];
         mission.iTranspEntryTileY[player] = saveGameData.iTranspEntryTileY[player];
         mission.iTranspExitTileX[player] = saveGameData.iTranspExitTileX[player];
@@ -1507,18 +1508,14 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       }
       else if (saveGameData.fogState == 1)//fog using old code assume background and depth
       {
-        if (war_GetFog())
-          pie_EnableFog(TRUE);
-        else
-          pie_EnableFog(FALSE);
+        if (war_GetFog()) pie_EnableFog(TRUE);
+        else pie_EnableFog(FALSE);
         fogStatus = FOG_BACKGROUND + FOG_DISTANCE;
       }
       else//version 18+ fog
       {
-        if (war_GetFog())
-          pie_EnableFog(TRUE);
-        else
-          pie_EnableFog(FALSE);
+        if (war_GetFog()) pie_EnableFog(TRUE);
+        else pie_EnableFog(FALSE);
         fogStatus = saveGameData.fogState;
         fogStatus &= FOG_FLAGS;
       }
@@ -1526,45 +1523,36 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     }
     if (saveGameVersion >= VERSION_19)//V21
     {
-      for (i = 0; i < MAX_PLAYERS; i++)
-        for (j = 0; j < MAX_PLAYERS; j++)
-          alliances[i][j] = saveGameData.alliances[i][j];
-      for (i = 0; i < MAX_PLAYERS; i++)
-        setPlayerColour(i, saveGameData.playerColour[i]);
+      for (i = 0; i < MAX_PLAYERS; i++) { for (j = 0; j < MAX_PLAYERS; j++) alliances[i][j] = saveGameData.alliances[i][j]; }
+      for (i = 0; i < MAX_PLAYERS; i++) setPlayerColour(i, saveGameData.playerColour[i]);
       SetRadarZoom(saveGameData.radarZoom);
     }
 
     if (saveGameVersion >= VERSION_20)//V21
     {
       setDroidsToSafetyFlag(saveGameData.bDroidsToSafetyFlag);
-      for (inc = 0; inc < MAX_PLAYERS; inc++)
-        memcpy(&asVTOLReturnPos[inc], &(saveGameData.asVTOLReturnPos[inc]), sizeof(POINT));
+      for (inc = 0; inc < MAX_PLAYERS; inc++) memcpy(&asVTOLReturnPos[inc], &(saveGameData.asVTOLReturnPos[inc]), sizeof(POINT));
     }
 
     if (saveGameVersion >= VERSION_22)//V22
-      for (inc = 0; inc < MAX_PLAYERS; inc++)
-        memcpy(&asRunData[inc], &(saveGameData.asRunData[inc]), sizeof(RUN_DATA));
+    {
+      for (inc = 0; inc < MAX_PLAYERS; inc++) memcpy(&asRunData[inc], &(saveGameData.asRunData[inc]), sizeof(RUN_DATA));
+    }
 
     if (saveGameVersion >= VERSION_24)//V24
     {
       missionSetReinforcementTime(saveGameData.reinforceTime);
       // horrible hack to catch savegames that were saving garbage into these fields
-      if (saveGameData.bPlayCountDown <= 1)
-        setPlayCountDown(saveGameData.bPlayCountDown);
-      if (saveGameData.bPlayerHasWon <= 1)
-        setPlayerHasWon(saveGameData.bPlayerHasWon);
-      if (saveGameData.bPlayerHasLost <= 1)
-        setPlayerHasLost(saveGameData.bPlayerHasLost);
+      if (saveGameData.bPlayCountDown <= 1) setPlayCountDown(saveGameData.bPlayCountDown);
+      if (saveGameData.bPlayerHasWon <= 1) setPlayerHasWon(saveGameData.bPlayerHasWon);
+      if (saveGameData.bPlayerHasLost <= 1) setPlayerHasLost(saveGameData.bPlayerHasLost);
     }
 
     if (saveGameVersion >= VERSION_27)//V27
-      for (player = 0; player < MAX_PLAYERS; player++)
-        for (inc = 0; inc < MAX_RECYCLED_DROIDS; inc++)
-          aDroidExperience[player][inc] = saveGameData.awDroidExperience[player][inc];
-    else
-      for (player = 0; player < MAX_PLAYERS; player++)
-        for (inc = 0; inc < MAX_RECYCLED_DROIDS; inc++)
-          aDroidExperience[player][inc] = saveGameData.aDroidExperience[player][inc];
+    {
+      for (player = 0; player < MAX_PLAYERS; player++) { for (inc = 0; inc < MAX_RECYCLED_DROIDS; inc++) aDroidExperience[player][inc] = saveGameData.awDroidExperience[player][inc]; }
+    }
+    else { for (player = 0; player < MAX_PLAYERS; player++) { for (inc = 0; inc < MAX_RECYCLED_DROIDS; inc++) aDroidExperience[player][inc] = saveGameData.aDroidExperience[player][inc]; } }
     if (saveGameVersion >= VERSION_30)
     {
       scrGameLevel = saveGameData.scrGameLevel;
@@ -1589,12 +1577,11 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       productionPlayer = selectedPlayer;
       bMultiPlayer = saveGameData.multiPlayer;
       cmdDroidMultiExpBoost(TRUE);
-      for (inc = 0; inc < MAX_PLAYERS; inc++)
-        player2dpid[inc] = saveGameData.sPlayer2dpid[inc];
+      for (inc = 0; inc < MAX_PLAYERS; inc++) player2dpid[inc] = saveGameData.sPlayer2dpid[inc];
       if (bMultiPlayer)
       {
         blockSuspendUsage();
-        loadMultiStats(saveGameData.sPName, &playerStats);				// stats stuff
+        loadMultiStats(saveGameData.sPName, &playerStats);// stats stuff
         setMultiStats(NetPlay.dpidPlayer, playerStats,FALSE);
         setMultiStats(NetPlay.dpidPlayer, playerStats,TRUE);
         blockUnsuspendUsage();
@@ -1603,14 +1590,13 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   }
 
   //clear the player Power structs
-  if ((gameType != GTYPE_SAVE_START) AND (gameType != GTYPE_SAVE_MIDMISSION) AND (!keepObjects))
-    clearPlayerPower();
+  if ((gameType != GTYPE_SAVE_START) AND (gameType != GTYPE_SAVE_MIDMISSION) AND (!keepObjects)) clearPlayerPower();
 
   //before loading the data - turn power off so don't get any power low warnings
   powerCalculated = FALSE;
 
   strcpy(aFileName, pGameToLoad);
-  fileExten = strlen(aFileName) - 3;			// hack - !
+  fileExten = strlen(aFileName) - 3;// hack - !
   aFileName[fileExten - 1] = '\0';
   strcat(aFileName, "\\");
 
@@ -1632,11 +1618,13 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
     //load the terrain type data
     if (pFileData)
+    {
       if (!loadTerrainTypeMap(pFileData, fileSize))
       {
         DBPRINTF(("loadgame: Fail25\n"));
         goto error;
       }
+    }
   }
 
   //load up the Droid Templates BEFORE any structures are loaded
@@ -1644,7 +1632,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   {
 #ifndef ALLOW_ACCESS_TEMPLATES
     {
-      DROID_TEMPLATE* pTemplate,* pNext;
+      DROID_TEMPLATE *pTemplate, *pNext;
       for (pTemplate = apsDroidTemplates[0]; pTemplate != nullptr; pTemplate = pNext)
       {
         pNext = pTemplate->psNext;
@@ -1656,14 +1644,18 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
     // In Multiplayer, clear templates out first.....
     if (bMultiPlayer)
+    {
       for (inc = 0; inc < MAX_PLAYERS; inc++)
-        while (apsDroidTemplates[inc])				// clear the old template out.
+      {
+        while (apsDroidTemplates[inc])// clear the old template out.
         {
-          DROID_TEMPLATE* psTempl;
+          DROID_TEMPLATE *psTempl;
           psTempl = apsDroidTemplates[inc]->psNext;
           delete apsDroidTemplates[inc];
           apsDroidTemplates[inc] = psTempl;
         }
+      }
+    }
 
     //load in the templates
     aFileName[fileExten] = '\0';
@@ -1701,11 +1693,13 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     /* Load in the chosen file data */
     pFileData = DisplayBuffer;
     if (loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
+    {
       if (!mapLoad(pFileData, fileSize))
       {
         DBPRINTF(("loadgame: Fail7\n"));
         return (FALSE);
       }
+    }
 
     //load in the visibility file 
     aFileName[fileExten] = '\0';
@@ -1713,14 +1707,17 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     /* Load in the chosen file data */
     pFileData = DisplayBuffer;
     if (loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
+    {
       //load the visibility data
       if (pFileData)
+      {
         if (!readVisibilityData(pFileData, fileSize))
         {
           DBPRINTF(("loadgame: Fail33\n"));
           goto error;
         }
-
+      }
+    }
 
     //load in the features -do before the structures
     aFileName[fileExten] = '\0';
@@ -1758,24 +1755,23 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       goto error;
     }
 
-
-
     if (bMultiPlayer)
+    {
       for (pl = 0; pl < MAX_PLAYERS; pl++)// ajl. must do for every player to stop multiplay/pc players going gaga.
         //reverse the structure lists so the Research Facilities are in the same order as when saved
-        reverseObjectList((BASE_OBJECT**)&apsStructLists[pl]);
-
+        reverseObjectList((BASE_OBJECT **) &apsStructLists[pl]);
+    }
 
     //load in the mission droids
     aFileName[fileExten] = '\0';
 
     if (saveGameVersion < VERSION_27)//V27
       strcat(aFileName, "mDroid.bjo");
-    else
-      strcat(aFileName, "mUnit.bjo");
+    else strcat(aFileName, "mUnit.bjo");
     /* Load in the chosen file data */
     pFileData = DisplayBuffer;
     if (loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
+    {
       //load the data into mission.apsDroidLists
       //ppsCurrentDroidLists = mission.apsDroidLists;
       if (!loadSaveDroid(pFileData, fileSize, apsDroidLists))
@@ -1783,18 +1779,20 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         DBPRINTF(("loadgame: Fail12\n"));
         goto error;
       }
+    }
 
     /*after we've loaded in the units we need to redo the orientation because 
         the direction may have been saved - we need to do it outside of the loop
         whilst the current map is valid for the units*/
     for (player = 0; player < MAX_PLAYERS; player++)
+    {
       for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+      {
         if (!(psCurr->droidType == DROID_PERSON OR
-          //psCurr->droidType == DROID_CYBORG OR
-          cyborgDroid(psCurr) OR psCurr->droidType == DROID_TRANSPORTER))
-          if (psCurr->x != INVALID_XY)
-            updateDroidOrientation(psCurr);
-
+              //psCurr->droidType == DROID_CYBORG OR
+              cyborgDroid(psCurr) OR psCurr->droidType == DROID_TRANSPORTER)) { if (psCurr->x != INVALID_XY) updateDroidOrientation(psCurr); }
+      }
+    }
 
     //load in the flag list file
     aFileName[fileExten] = '\0';
@@ -1809,11 +1807,13 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
     //load the flag status data
     if (pFileData)
+    {
       if (!loadSaveFlag(pFileData, fileSize))
       {
         DBPRINTF(("loadMissionExtras: Fail 4\n"));
         return FALSE;
       }
+    }
     swapMissionPointers();
 
     //once the mission map has been loaded reset the mission scroll limits
@@ -1829,7 +1829,6 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   //if Campaign Expand then don't load in another map
   if (gameType != GTYPE_SCENARIO_EXPAND)
   {
-
     psMapTiles = nullptr;
     aMapLinePoints = nullptr;
     //load in the map file 
@@ -1854,11 +1853,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
   //save game stuff added after map load
 
-  
-  if (saveGameVersion >= VERSION_16)
-    for (inc = 0; inc < MAX_NOGO_AREAS; inc++)
-      setNoGoArea(saveGameData.sLandingZone[inc].x1, saveGameData.sLandingZone[inc].y1, saveGameData.sLandingZone[inc].x2,
-                  saveGameData.sLandingZone[inc].y2, static_cast<uint8_t>(inc));
+  if (saveGameVersion >= VERSION_16) { for (inc = 0; inc < MAX_NOGO_AREAS; inc++) { setNoGoArea(saveGameData.sLandingZone[inc].x1, saveGameData.sLandingZone[inc].y1, saveGameData.sLandingZone[inc].x2, saveGameData.sLandingZone[inc].y2, static_cast<uint8_t>(inc)); } }
 
   //adjust the scroll range for the new map or the expanded map
   setMapScroll();
@@ -1883,11 +1878,13 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
     //load the research status data
     if (pFileData)
+    {
       if (!loadSaveResearch(pFileData, fileSize))
       {
         DBPRINTF(("loadgame: Fail33\n"));
         goto error;
       }
+    }
   }
 
   if (IsScenario == TRUE)
@@ -1916,8 +1913,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     aFileName[fileExten] = '\0';
     if (saveGameVersion < VERSION_27)//V27
       strcat(aFileName, "droid.bjo");
-    else
-      strcat(aFileName, "unit.bjo");
+    else strcat(aFileName, "unit.bjo");
     /* Load in the chosen file data */
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
@@ -1938,26 +1934,28 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     the direction may have been saved - we need to do it outside of the loop
     whilst the current map is valid for the units*/
     for (player = 0; player < MAX_PLAYERS; player++)
+    {
       for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+      {
         if (!(psCurr->droidType == DROID_PERSON OR
-          //psCurr->droidType == DROID_CYBORG OR
-          cyborgDroid(psCurr) OR psCurr->droidType == DROID_TRANSPORTER))
-          if (psCurr->x != INVALID_XY)
-            updateDroidOrientation(psCurr);
-
+              //psCurr->droidType == DROID_CYBORG OR
+              cyborgDroid(psCurr) OR psCurr->droidType == DROID_TRANSPORTER)) { if (psCurr->x != INVALID_XY) updateDroidOrientation(psCurr); }
+      }
+    }
 
     if (saveGameVersion >= 12)
+    {
       if (!saveGameOnMission)
       {
         //load in the mission droids
         aFileName[fileExten] = '\0';
         if (saveGameVersion < VERSION_27)//V27
           strcat(aFileName, "mDroid.bjo");
-        else
-          strcat(aFileName, "mUnit.bjo");
+        else strcat(aFileName, "mUnit.bjo");
         /* Load in the chosen file data */
         pFileData = DisplayBuffer;
         if (loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
+        {
           //load the data into mission.apsDroidLists
           //ppsCurrentDroidLists = mission.apsDroidLists;
           if (!loadSaveDroid(pFileData, fileSize, mission.apsDroidLists))
@@ -1965,10 +1963,11 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
             DBPRINTF(("loadgame: Fail12\n"));
             goto error;
           }
+        }
       }
+    }
   }
 
-  
   //21feb	if (saveGameOnMission && UserSaveGame)
   //21feb	{
   if (saveGameVersion >= VERSION_23)
@@ -1979,6 +1978,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     /* Load in the chosen file data */
     pFileData = DisplayBuffer;
     if (loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
+    {
       //load the data into apsDroidLists
       //ppsCurrentDroidLists = apsLimboDroids;
       if (!loadSaveDroid(pFileData, fileSize, apsLimboDroids))
@@ -1986,9 +1986,9 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         DBPRINTF(("loadgame: Fail12\n"));
         goto error;
       }
+    }
   }
 
-  
   //load in the features -do before the structures
   aFileName[fileExten] = '\0';
   strcat(aFileName, "feat.bjo");
@@ -2010,7 +2010,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   //load droid templates moved from here to BEFORE any structures loaded in
 
   //load in the structures
-  
+
   aFileName[fileExten] = '\0';
   strcat(aFileName, "struct.bjo");
   /* Load in the chosen file data */
@@ -2027,11 +2027,12 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     goto error;
   }
 
-  
   if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
-    for (pl = 0; pl < MAX_PLAYERS; pl++)	// ajl. must do for every player to stop multiplay/pc players going gaga.
+  {
+    for (pl = 0; pl < MAX_PLAYERS; pl++)// ajl. must do for every player to stop multiplay/pc players going gaga.
       //reverse the structure lists so the Research Facilities are in the same order as when saved
-      reverseObjectList((BASE_OBJECT**)&apsStructLists[pl]);
+      reverseObjectList((BASE_OBJECT **) &apsStructLists[pl]);
+  }
 
   //if user save game then load up the current level for structs and components
   if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
@@ -2050,11 +2051,13 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
     //load the component list data
     if (pFileData)
+    {
       if (!loadSaveCompList(pFileData, fileSize))
       {
         DBPRINTF(("loadgame: Fail28\n"));
         goto error;
       }
+    }
 
     //load in the structure type list file
     aFileName[fileExten] = '\0';
@@ -2069,17 +2072,18 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
     //load the structure type list data
     if (pFileData)
+    {
       if (!loadSaveStructTypeList(pFileData, fileSize))
       {
         DBPRINTF(("loadgame: Fail31\n"));
         goto error;
       }
+    }
   }
-
-  
 
   //#ifdef NEW_SAVE //V11 Save	
   if (saveGameVersion >= VERSION_11)
+  {
     //if user save game then load up the Visibility
     if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
     {
@@ -2089,20 +2093,22 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       // Load in the chosen file data 
       pFileData = DisplayBuffer;
       if (loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
+      {
         //load the visibility data
         if (pFileData)
+        {
           if (!readVisibilityData(pFileData, fileSize))
           {
             DBPRINTF(("loadgame: Fail33\n"));
             goto error;
           }
+        }
+      }
     }
-  //#endif
+  }
 
-  
-
-  //#ifdef NEW_SAVE_V13 //V13 Save	
   if (saveGameVersion > VERSION_12)
+  {
     //if user save game then load up the Visibility
     if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
     {
@@ -2112,18 +2118,23 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       // Load in the chosen file data 
       pFileData = DisplayBuffer;
       if (loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
+      {
         //load the visibility data
         if (pFileData)
+        {
           if (!loadSaveProduction(pFileData, fileSize))
           {
             DBPRINTF(("loadgame: Fail33\n"));
             goto error;
           }
+        }
+      }
     }
+  }
   //#endif
-  
 
   if (saveGameVersion > VERSION_12)
+  {
     //if user save game then load up the FX
     if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
     {
@@ -2133,18 +2144,22 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       // Load in the chosen file data 
       pFileData = DisplayBuffer;
       if (loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
+      {
         //load the fx data
         if (pFileData)
+        {
           if (!readFXData(pFileData, fileSize))
           {
             DBPRINTF(("loadgame: Fail33\n"));
             goto error;
           }
+        }
+      }
     }
-
-  
+  }
 
   if (saveGameVersion >= VERSION_16)
+  {
     //if user save game then load up the FX
     if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
     {
@@ -2154,20 +2169,24 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       // Load in the chosen file data 
       pFileData = DisplayBuffer;
       if (loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
+      {
         //load the fx data
         if (pFileData)
+        {
           if (!readScoreData(pFileData, fileSize))
           {
             DBPRINTF(("loadgame: Fail33\n"));
             goto error;
           }
+        }
+      }
     }
-
-  
+  }
 
   //#endif
   //#ifdef NEW_SAVE_V12 //v12 Save
   if (saveGameVersion >= VERSION_12)
+  {
     //if user save game then load up the flags AFTER any droids or structures are loaded
     if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
     {
@@ -2184,16 +2203,18 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
       //load the flag status data
       if (pFileData)
+      {
         if (!loadSaveFlag(pFileData, fileSize))
         {
           DBPRINTF(("loadMissionExtras: Fail 4\n"));
           return FALSE;
         }
+      }
     }
-
-  
+  }
 
   if (saveGameVersion >= VERSION_21)
+  {
     //rebuild the apsCommandDesignation AFTER all droids and structures are loaded
     if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
     {
@@ -2210,14 +2231,15 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
       //load the command list data
       if (pFileData)
+      {
         if (!loadSaveCommandLists(pFileData, fileSize))
         {
           DBPRINTF(("loadMissionExtras: Fail 6\n"));
           return FALSE;
         }
+      }
     }
-
-  
+  }
 
   if ((saveGameVersion >= VERSION_15) && UserSaveGame)
   {
@@ -2252,47 +2274,38 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     setCurrentStructQuantity(TRUE);
   }
 
-  
-
   //check that delivery points haven't been put down in invalid location
   checkDeliveryPoints(saveGameVersion);
 
   if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
   {
-    
-    for (pl = 0; pl < MAX_PLAYERS; pl++)	// ajl. must do for every player to stop multiplay/pc players going gaga.
+    for (pl = 0; pl < MAX_PLAYERS; pl++)// ajl. must do for every player to stop multiplay/pc players going gaga.
       //reverse the structure lists so the Research Facilities are in the same order as when saved
       reverseTemplateList(&apsDroidTemplates[pl]);
 
+    for (pl = 0; pl < MAX_PLAYERS; pl++)
+      //reverse the droid lists so selections occur in the same order
+      reverseObjectList((BASE_OBJECT **) &apsLimboDroids[pl]);
 
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
-      reverseObjectList((BASE_OBJECT**)&apsLimboDroids[pl]);
-
-
-    for (pl = 0; pl < MAX_PLAYERS; pl++)
-      //reverse the droid lists so selections occur in the same order
-      reverseObjectList((BASE_OBJECT**)&apsDroidLists[pl]);
-
+      reverseObjectList((BASE_OBJECT **) &apsDroidLists[pl]);
 
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
-      reverseObjectList((BASE_OBJECT**)&mission.apsDroidLists[pl]);
-
+      reverseObjectList((BASE_OBJECT **) &mission.apsDroidLists[pl]);
 
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the struct lists so selections occur in the same order
-      reverseObjectList((BASE_OBJECT**)&mission.apsStructLists[pl]);
-
-
-    for (pl = 0; pl < MAX_PLAYERS; pl++)
-      //reverse the droid lists so selections occur in the same order
-      reverseObjectList((BASE_OBJECT**)&apsFeatureLists[pl]);
-
+      reverseObjectList((BASE_OBJECT **) &mission.apsStructLists[pl]);
 
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
-      reverseObjectList((BASE_OBJECT**)&mission.apsFeatureLists[pl]);
+      reverseObjectList((BASE_OBJECT **) &apsFeatureLists[pl]);
+
+    for (pl = 0; pl < MAX_PLAYERS; pl++)
+      //reverse the droid lists so selections occur in the same order
+      reverseObjectList((BASE_OBJECT **) &mission.apsFeatureLists[pl]);
   }
 
   /* Reset the player AI */
@@ -2301,19 +2314,19 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   //turn power on for rest of game
   powerCalculated = TRUE;
 
-  
-
   if (saveGameVersion > VERSION_12)
+  {
     if (!keepObjects)//only reset the pointers if they were set
       //reset the object pointers in the droid target lists
       loadDroidSetPointers();
-
-  
+  }
 
   if (saveGameVersion > VERSION_20)
+  {
     if (!keepObjects)//only reset the pointers if they were set
       //reset the object pointers in the structure lists
       loadStructSetPointers();
+  }
   //don't need to do this anymore - AB 22/04/98
   //set up the power levels for each player if not
   /*if (!keepObjects)
@@ -2331,14 +2344,13 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   //if user save game then reset the time - THIS SETS BOTH TIMERS - BEWARE IF YOU USE IT
   if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
   {
-    ASSERT_TEXT(gameTime == savedGameTime,"loadGame; game time modified during load");
+    ASSERT_TEXT(gameTime == savedGameTime, "loadGame; game time modified during load");
     gameTimeReset(savedGameTime);//added 14 may 98 JPS to solve kev's problem with no firing droids
     //need to reset the event timer too - AB 14/01/99
     eventTimeReset(savedGameTime / SCR_TICKRATE);
 
     //reset the objId for new objects
-    if (saveGameVersion >= VERSION_17)
-      objID = savedObjId;
+    if (saveGameVersion >= VERSION_17) objID = savedObjId;
   }
 
   //check the research button isn't flashing unnecessarily
@@ -2370,6 +2382,7 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 #ifndef COVERMOUNT
   //check if limbo_expand mission has changed to an expand mission for user save game (mid-mission)
   if (gameType == GTYPE_SAVE_MIDMISSION AND missionLimboExpand())
+  {
     /*when all the units have moved from the mission.apsDroidList then the 
       campaign has been reset to an EXPAND type - OK so there should have
       been another flag to indicate this state has changed but its late in 
@@ -2377,11 +2390,11 @@ BOOL loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     if (mission.apsDroidLists[selectedPlayer] == nullptr)
       //set the mission type
       startMissionSave(LDS_EXPAND);
+  }
 #endif
 
   //set this if come into a save game mid mission
-  if (gameType == GTYPE_SAVE_MIDMISSION)
-    setScriptWinLoseVideo(PLAY_NONE);
+  if (gameType == GTYPE_SAVE_MIDMISSION) setScriptWinLoseVideo(PLAY_NONE);
 
   //need to clear before setting up
   clearMissionWidgets();
@@ -2436,19 +2449,18 @@ error: DBPRINTF(("loadgame: ERROR\n"));
 
 #ifdef ALLOWSAVE
 // Modified by AlexL , now takes a filename, with no popup....
-BOOL saveGame(char* aFileName, SDWORD saveType)
+BOOL saveGame(char *aFileName, SDWORD saveType)
 {
-  DROID* psNext;
+  DROID *psNext;
 
-  BLOCK_HEAP* psHeap = memGetBlockHeap();
+  BLOCK_HEAP *psHeap = memGetBlockHeap();
   memSetBlockHeap(nullptr);
 
   UDWORD fileExtension = strlen(aFileName) - 3;
   gameTimeStop();
 
   /* Write the data to the file */
-  if (!writeGameFile(aFileName, saveType))
-    goto error;
+  if (!writeGameFile(aFileName, saveType)) goto error;
 
   //remove the file extension
   aFileName[strlen(aFileName) - 4] = '\0';
@@ -2458,23 +2470,20 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
   //save the map file
   strcat(aFileName, "\\game.map");
   /* Write the data to the file */
-  if (!writeMapFile(aFileName))
-    goto error;
+  if (!writeMapFile(aFileName)) goto error;
 
   //create the droids filename
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "unit.bjo");
   /*Write the current droid lists to the file*/
   //ppsCurrentDroidLists = apsDroidLists;
-  if (!writeDroidFile(aFileName, apsDroidLists))
-    goto error;
+  if (!writeDroidFile(aFileName, apsDroidLists)) goto error;
 
   //create the structures filename
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "struct.bjo");
   /*Write the data to the file*/
-  if (!writeStructFile(aFileName))
-    goto error;
+  if (!writeStructFile(aFileName)) goto error;
 
   //we do this later on!!!!
   //create the production filename
@@ -2490,57 +2499,49 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "templ.bjo");
   /*Write the data to the file*/
-  if (!writeTemplateFile(aFileName))
-    goto error;
+  if (!writeTemplateFile(aFileName)) goto error;
 
   //create the features filename
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "feat.bjo");
   /*Write the data to the file*/
-  if (!writeFeatureFile(aFileName))
-    goto error;
+  if (!writeFeatureFile(aFileName)) goto error;
 
   //create the terrain types filename
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "TTypes.ttp");
   /*Write the data to the file*/
-  if (!writeTerrainTypeMapFile(aFileName))
-    goto error;
+  if (!writeTerrainTypeMapFile(aFileName)) goto error;
 
   //create the strucutLimits filename
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "limits.bjo");
   /*Write the data to the file*/
-  if (!writeStructLimitsFile(aFileName))
-    goto error;
+  if (!writeStructLimitsFile(aFileName)) goto error;
 
   //create the component lists filename
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "CompL.bjo");
   /*Write the data to the file*/
-  if (!writeCompListFile(aFileName))
-    goto error;
+  if (!writeCompListFile(aFileName)) goto error;
   //create the structure type lists filename
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "StrType.bjo");
   /*Write the data to the file*/
-  if (!writeStructTypeListFile(aFileName))
-    goto error;
+  if (!writeStructTypeListFile(aFileName)) goto error;
 
   //create the research filename
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "ResState.bjo");
   /*Write the data to the file*/
-  if (!writeResearchFile(aFileName))
-    goto error;
+  if (!writeResearchFile(aFileName)) goto error;
 
   //#ifdef NEW_SAVE //V11 Save	
   //create the message filename
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "MesState.bjo");
   /*Write the data to the file*/
-  if (!writeMessageFile(aFileName))
-    goto error;
+  if (!writeMessageFile(aFileName)) goto error;
   //#endif
 
   //#ifdef NEW_SAVE //V14 Save	
@@ -2548,8 +2549,7 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "ProxState.bjo");
   /*Write the data to the file*/
-  if (!writeMessageFile(aFileName))
-    goto error;
+  if (!writeMessageFile(aFileName)) goto error;
   //#endif
 
   //#ifdef NEW_SAVE //V11 Save	
@@ -2557,8 +2557,7 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "VisState.bjo");
   /*Write the data to the file*/
-  if (!writeVisibilityData(aFileName))
-    goto error;
+  if (!writeVisibilityData(aFileName)) goto error;
   //#endif
 
   //#ifdef NEW_SAVE_V13 //V13 Save	
@@ -2566,8 +2565,7 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "ProdState.bjo");
   /*Write the data to the file*/
-  if (!writeProductionFile(aFileName))
-    goto error;
+  if (!writeProductionFile(aFileName)) goto error;
 
   //#endif
 
@@ -2576,8 +2574,7 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "FXState.bjo");
   /*Write the data to the file*/
-  if (!writeFXData(aFileName))
-    goto error;
+  if (!writeFXData(aFileName)) goto error;
   //#endif
 
   //added at V15 save	
@@ -2585,8 +2582,7 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "Score.bjo");
   /*Write the data to the file*/
-  if (!writeScoreData(aFileName))
-    goto error;
+  if (!writeScoreData(aFileName)) goto error;
   //#endif
 
   //#ifdef NEW_SAVE //V12 Save	
@@ -2594,8 +2590,7 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "FlagState.bjo");
   /*Write the data to the file*/
-  if (!writeFlagFile(aFileName))
-    goto error;
+  if (!writeFlagFile(aFileName)) goto error;
   //#endif
 
   //#ifdef NEW_SAVE //V21 Save	
@@ -2603,8 +2598,7 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "command.bjo");
   /*Write the data to the file*/
-  if (!writeCommandLists(aFileName))
-    goto error;
+  if (!writeCommandLists(aFileName)) goto error;
   //#endif
 
   //create the structLimits filename
@@ -2622,8 +2616,7 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
     aFileName[fileExtension - 1] = '\0';
     strcat(aFileName, ".es");
     /*Write the data to the file*/
-    if (!writeScriptState(aFileName))
-      goto error;
+    if (!writeScriptState(aFileName)) goto error;
   }
 
   //create the droids filename
@@ -2631,14 +2624,14 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
   strcat(aFileName, "\\mUnit.bjo");
   /*Write the swapped droid lists to the file*/
   //ppsCurrentDroidLists = mission.apsDroidLists;
-  if (!writeDroidFile(aFileName, mission.apsDroidLists))
-    goto error;
+  if (!writeDroidFile(aFileName, mission.apsDroidLists)) goto error;
 
   //21feb now done always
   //create the limbo filename
   //clear the list
   if (saveGameVersion < VERSION_25)
-    for (DROID* psDroid = apsLimboDroids[selectedPlayer]; psDroid != nullptr; psDroid = psNext)
+  {
+    for (DROID *psDroid = apsLimboDroids[selectedPlayer]; psDroid != nullptr; psDroid = psNext)
     {
       psNext = psDroid->psNext;
       //limbo list invalidate XY
@@ -2649,13 +2642,13 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
       psDroid->cluster = 0;
       orderDroid(psDroid, DORDER_STOP);
     }
+  }
 
   aFileName[fileExtension] = '\0';
   strcat(aFileName, "limbo.bjo");
   /*Write the swapped droid lists to the file*/
   //ppsCurrentDroidLists = apsLimboDroids;
-  if (!writeDroidFile(aFileName, apsLimboDroids))
-    goto error;
+  if (!writeDroidFile(aFileName, apsLimboDroids)) goto error;
 
   if (saveGameOnMission)
   {
@@ -2667,36 +2660,31 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
     aFileName[fileExtension] = '\0';
     strcat(aFileName, "mission.map");
     /* Write the data to the file */
-    if (!writeMapFile(aFileName))
-      goto error;
+    if (!writeMapFile(aFileName)) goto error;
 
     //save the map file
     aFileName[fileExtension] = '\0';
     strcat(aFileName, "misvis.bjo");
     /* Write the data to the file */
-    if (!writeVisibilityData(aFileName))
-      goto error;
+    if (!writeVisibilityData(aFileName)) goto error;
 
     //create the structures filename
     aFileName[fileExtension] = '\0';
     strcat(aFileName, "mStruct.bjo");
     /*Write the data to the file*/
-    if (!writeStructFile(aFileName))
-      goto error;
+    if (!writeStructFile(aFileName)) goto error;
 
     //create the features filename
     aFileName[fileExtension] = '\0';
     strcat(aFileName, "mFeat.bjo");
     /*Write the data to the file*/
-    if (!writeFeatureFile(aFileName))
-      goto error;
+    if (!writeFeatureFile(aFileName)) goto error;
 
     //create the message filename
     aFileName[fileExtension] = '\0';
     strcat(aFileName, "mFlagState.bjo");
     /*Write the data to the file*/
-    if (!writeFlagFile(aFileName))
-      goto error;
+    if (!writeFlagFile(aFileName)) goto error;
 
     //mission save swap back so we can restart the game
     swapMissionPointers();
@@ -2708,24 +2696,24 @@ BOOL saveGame(char* aFileName, SDWORD saveType)
   gameTimeStart();
   return TRUE;
 
-error: memSetBlockHeap(psHeap);
+error:
+  memSetBlockHeap(psHeap);
   /* Start the game clock */
   gameTimeStart();
 
   return FALSE;
 }
 
-BOOL writeMapFile(char* pFileName)
+BOOL writeMapFile(char *pFileName)
 {
-  uint8_t* pFileData = nullptr;
+  uint8_t *pFileData = nullptr;
   UDWORD fileSize;
 
   /* Get the save data */
-  if (!mapSave(&pFileData, &fileSize))
-    goto error;
+  if (!mapSave(&pFileData, &fileSize)) goto error;
 
   /* Write the data to the file */
-  FILE* pFile = fopen(pFileName, "wb");
+  FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
     DBERROR(("Couldn't open file %s", pFileName));
@@ -2746,17 +2734,18 @@ BOOL writeMapFile(char* pFileName)
     FREE(pFileData);
   return TRUE;
 
-error: if (pFileData != nullptr)
+error:
+  if (pFileData != nullptr)
     FREE(pFileData);
   return FALSE;
 }
 
 #endif
 
-BOOL gameLoad(uint8_t* pFileData, UDWORD filesize)
+BOOL gameLoad(uint8_t *pFileData, UDWORD filesize)
 {
   /* Check the file type */
-  auto psHeader = (GAME_SAVEHEADER*)pFileData;
+  auto psHeader = (GAME_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'g' || psHeader->aFileType[1] != 'a' || psHeader->aFileType[2] != 'm' || psHeader->aFileType[3] != 'e')
   {
     DBERROR(("gameLoad: Incorrect file type"));
@@ -2776,16 +2765,8 @@ BOOL gameLoad(uint8_t* pFileData, UDWORD filesize)
     DBERROR(("gameLoad: unsupported save format version %d",psHeader->version));
     return FALSE;
   }
-  if (psHeader->version < VERSION_9)
-  {
-    if (!gameLoadV7(pFileData, filesize))
-      return FALSE;
-  }
-  else if (psHeader->version <= CURRENT_VERSION_NUM)
-  {
-    if (!gameLoadV(pFileData, filesize, psHeader->version))
-      return FALSE;
-  }
+  if (psHeader->version < VERSION_9) { if (!gameLoadV7(pFileData, filesize)) return FALSE; }
+  else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!gameLoadV(pFileData, filesize, psHeader->version)) return FALSE; }
   else
   {
     DBERROR(("gameLoad: undefined save format version %d",psHeader->version));
@@ -2798,39 +2779,26 @@ BOOL gameLoad(uint8_t* pFileData, UDWORD filesize)
 }
 
 // Get campaign number stuff is not needed in this form on the PSX (thank you very much)
-BOOL getCampaignV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
+BOOL getCampaignV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
 {
   UDWORD sizeOfSaveGame = 0;
 
-  auto psSaveGame = (SAVE_GAME*)pFileData;
+  auto psSaveGame = (SAVE_GAME *) pFileData;
 
   //size is now variable so only check old save games
-  if (version < VERSION_14)
-    return 0;
-  if (version <= VERSION_16)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V16);
-  else if (version <= VERSION_17)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V17);
-  else if (version <= VERSION_18)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V18);
-  else if (version <= VERSION_19)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V19);
-  else if (version <= VERSION_21)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V20);
-  else if (version <= VERSION_23)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V22);
-  else if (version <= VERSION_26)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V24);
-  else if (version <= VERSION_28)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V27);
-  else if (version <= VERSION_29)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V29);
-  else if (version <= VERSION_30)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V30);
-  else if (version <= VERSION_32)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V31);
-  else if (version <= CURRENT_VERSION_NUM)
-    sizeOfSaveGame = sizeof(SAVE_GAME);
+  if (version < VERSION_14) return 0;
+  if (version <= VERSION_16) sizeOfSaveGame = sizeof(SAVE_GAME_V16);
+  else if (version <= VERSION_17) sizeOfSaveGame = sizeof(SAVE_GAME_V17);
+  else if (version <= VERSION_18) sizeOfSaveGame = sizeof(SAVE_GAME_V18);
+  else if (version <= VERSION_19) sizeOfSaveGame = sizeof(SAVE_GAME_V19);
+  else if (version <= VERSION_21) sizeOfSaveGame = sizeof(SAVE_GAME_V20);
+  else if (version <= VERSION_23) sizeOfSaveGame = sizeof(SAVE_GAME_V22);
+  else if (version <= VERSION_26) sizeOfSaveGame = sizeof(SAVE_GAME_V24);
+  else if (version <= VERSION_28) sizeOfSaveGame = sizeof(SAVE_GAME_V27);
+  else if (version <= VERSION_29) sizeOfSaveGame = sizeof(SAVE_GAME_V29);
+  else if (version <= VERSION_30) sizeOfSaveGame = sizeof(SAVE_GAME_V30);
+  else if (version <= VERSION_32) sizeOfSaveGame = sizeof(SAVE_GAME_V31);
+  else if (version <= CURRENT_VERSION_NUM) sizeOfSaveGame = sizeof(SAVE_GAME);
 
   if ((sizeOfSaveGame + GAME_HEADER_SIZE) > filesize)
   {
@@ -2847,12 +2815,12 @@ BOOL getCampaignV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
 
 // Returns the campaign number  --- apparently this is does alot less than it look like
 /// it now does even less than it looks like on the psx ... cause its pc only
-UDWORD getCampaign(char* pGameToLoad, BOOL* bSkipCDCheck)
+UDWORD getCampaign(char *pGameToLoad, BOOL *bSkipCDCheck)
 {
   UDWORD fileSize;
 
   /* Load in the chosen file data */
-  uint8_t* pFileData = DisplayBuffer;
+  uint8_t *pFileData = DisplayBuffer;
   if (!loadFileToBuffer(pGameToLoad, pFileData, displayBufferSize, &fileSize))
   {
     DBPRINTF(("loadgame: Fail2\n"));
@@ -2861,7 +2829,7 @@ UDWORD getCampaign(char* pGameToLoad, BOOL* bSkipCDCheck)
 
   // loaded the .gam file so parse the data
   /* Check the file type */
-  auto psHeader = (GAME_SAVEHEADER*)pFileData;
+  auto psHeader = (GAME_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'g' || psHeader->aFileType[1] != 'a' || psHeader->aFileType[2] != 'm' || psHeader->aFileType[3] != 'e')
   {
     DBERROR(("getCampaign: Incorrect file type"));
@@ -2876,8 +2844,7 @@ UDWORD getCampaign(char* pGameToLoad, BOOL* bSkipCDCheck)
   saveGameVersion = psHeader->version;
 
   /* Check the file version */
-  if (psHeader->version < VERSION_14)
-    return 0;
+  if (psHeader->version < VERSION_14) return 0;
 
   // what the arse bollocks is this
   // the campaign number is fine prior to saving
@@ -2886,12 +2853,13 @@ UDWORD getCampaign(char* pGameToLoad, BOOL* bSkipCDCheck)
   // when loading so it screws loads of stuff?!?
   // dont check skirmish saves.
   if (psHeader->version >= VERSION_33)
-    if (((SAVE_GAME*)pFileData)->multiPlayer == 1)
+  {
+    if (((SAVE_GAME *) pFileData)->multiPlayer == 1)
       //			return 0;
       *bSkipCDCheck = TRUE;
+  }
 
-  if (psHeader->version <= CURRENT_VERSION_NUM)
-    return getCampaignV(pFileData, fileSize, psHeader->version);
+  if (psHeader->version <= CURRENT_VERSION_NUM) return getCampaignV(pFileData, fileSize, psHeader->version);
   DBERROR(("getCampaign: undefined save format version %d",psHeader->version));
   return 0;
 }
@@ -2899,13 +2867,13 @@ UDWORD getCampaign(char* pGameToLoad, BOOL* bSkipCDCheck)
 void game_SetValidityKey(UDWORD keys) { validityKey = validityKey | keys; }
 
 /* code specific to version 7 of a save game */
-BOOL gameLoadV7(uint8_t* pFileData, UDWORD filesize)
+BOOL gameLoadV7(uint8_t *pFileData, UDWORD filesize)
 {
-  LEVEL_DATASET* psNewLevel;
+  LEVEL_DATASET *psNewLevel;
 
   //	DBERROR(("gameLoadV7: this is and outdated save game"));
 
-  auto psSaveGame = (SAVE_GAME_V7*)pFileData;
+  auto psSaveGame = (SAVE_GAME_V7 *) pFileData;
 
   if ((sizeof(SAVE_GAME_V7) + GAME_HEADER_SIZE) > filesize)
   {
@@ -2928,8 +2896,7 @@ BOOL gameLoadV7(uint8_t* pFileData, UDWORD filesize)
     //copy the level name across
     strcpy(pLevelName, psSaveGame->levelName);
     //load up the level dataset
-    if (!levLoadData(pLevelName, saveGameName, gameType))
-      return FALSE;
+    if (!levLoadData(pLevelName, saveGameName, gameType)) return FALSE;
     // find the level dataset
     if (!levFindDataSet(pLevelName, &psNewLevel))
     {
@@ -2940,19 +2907,18 @@ BOOL gameLoadV7(uint8_t* pFileData, UDWORD filesize)
     //shouldn't be able to be any other value at the moment!
     if (psNewLevel->type == LDS_CAMSTART OR psNewLevel->type == LDS_BETWEEN
 #ifndef COVERMOUNT
-      OR psNewLevel->type == LDS_EXPAND OR psNewLevel->type == LDS_EXPAND_LIMBO
+        OR psNewLevel->type == LDS_EXPAND OR psNewLevel->type == LDS_EXPAND_LIMBO
 #endif
     )
       launchMission();
   }
-  else
-    IsScenario = TRUE;
+  else IsScenario = TRUE;
 
   return TRUE;
 }
 
 /* non specific version of a save game */
-BOOL gameLoadV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
+BOOL gameLoadV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
 {
   //	LEVEL_DATASET	*psNewLevel;
   uint8_t inc;
@@ -2962,47 +2928,30 @@ BOOL gameLoadV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
   UDWORD player;
   char date[MAX_STR_LENGTH];
 
-  SAVE_GAME* psSaveGame = &saveGameData;
+  SAVE_GAME *psSaveGame = &saveGameData;
 
   memcpy(psSaveGame, pFileData, sizeof(SAVE_GAME));
 
   //VERSION_7 AND EARLIER LOADED SEPARATELY
 
   //size is now variable so only check old save games
-  if (version <= VERSION_10)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V10);
-  else if (version == VERSION_11)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V11);
-  else if (version <= VERSION_12)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V12);
-  else if (version <= VERSION_14)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V14);
-  else if (version <= VERSION_15)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V15);
-  else if (version <= VERSION_16)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V16);
-  else if (version <= VERSION_17)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V17);
-  else if (version <= VERSION_18)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V18);
-  else if (version <= VERSION_19)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V19);
-  else if (version <= VERSION_21)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V20);
-  else if (version <= VERSION_23)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V22);
-  else if (version <= VERSION_26)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V24);
-  else if (version <= VERSION_28)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V27);
-  else if (version <= VERSION_29)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V29);
-  else if (version <= VERSION_30)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V30);
-  else if (version <= VERSION_32)
-    sizeOfSaveGame = sizeof(SAVE_GAME_V31);
-  else if (version <= CURRENT_VERSION_NUM)
-    sizeOfSaveGame = sizeof(SAVE_GAME);
+  if (version <= VERSION_10) sizeOfSaveGame = sizeof(SAVE_GAME_V10);
+  else if (version == VERSION_11) sizeOfSaveGame = sizeof(SAVE_GAME_V11);
+  else if (version <= VERSION_12) sizeOfSaveGame = sizeof(SAVE_GAME_V12);
+  else if (version <= VERSION_14) sizeOfSaveGame = sizeof(SAVE_GAME_V14);
+  else if (version <= VERSION_15) sizeOfSaveGame = sizeof(SAVE_GAME_V15);
+  else if (version <= VERSION_16) sizeOfSaveGame = sizeof(SAVE_GAME_V16);
+  else if (version <= VERSION_17) sizeOfSaveGame = sizeof(SAVE_GAME_V17);
+  else if (version <= VERSION_18) sizeOfSaveGame = sizeof(SAVE_GAME_V18);
+  else if (version <= VERSION_19) sizeOfSaveGame = sizeof(SAVE_GAME_V19);
+  else if (version <= VERSION_21) sizeOfSaveGame = sizeof(SAVE_GAME_V20);
+  else if (version <= VERSION_23) sizeOfSaveGame = sizeof(SAVE_GAME_V22);
+  else if (version <= VERSION_26) sizeOfSaveGame = sizeof(SAVE_GAME_V24);
+  else if (version <= VERSION_28) sizeOfSaveGame = sizeof(SAVE_GAME_V27);
+  else if (version <= VERSION_29) sizeOfSaveGame = sizeof(SAVE_GAME_V29);
+  else if (version <= VERSION_30) sizeOfSaveGame = sizeof(SAVE_GAME_V30);
+  else if (version <= VERSION_32) sizeOfSaveGame = sizeof(SAVE_GAME_V31);
+  else if (version <= CURRENT_VERSION_NUM) sizeOfSaveGame = sizeof(SAVE_GAME);
 
   if ((sizeOfSaveGame + GAME_HEADER_SIZE) > filesize)
   {
@@ -3015,13 +2964,10 @@ BOOL gameLoadV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
   if (version >= VERSION_12)
   {
     mission.startTime = psSaveGame->missionTime;
-    if (psSaveGame->saveKey & SAVEKEY_ONMISSION)
-      saveGameOnMission = TRUE;
-    else
-      saveGameOnMission = FALSE;
+    if (psSaveGame->saveKey & SAVEKEY_ONMISSION) saveGameOnMission = TRUE;
+    else saveGameOnMission = FALSE;
   }
-  else
-    saveGameOnMission = FALSE;
+  else saveGameOnMission = FALSE;
   //set the scroll varaibles
   startX = psSaveGame->ScrollMinX;
   startY = psSaveGame->ScrollMinY;
@@ -3068,18 +3014,14 @@ BOOL gameLoadV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
     }
     else if (psSaveGame->fogState == 1)//fog using old code assume background and depth
     {
-      if (war_GetFog())
-        pie_EnableFog(TRUE);
-      else
-        pie_EnableFog(FALSE);
+      if (war_GetFog()) pie_EnableFog(TRUE);
+      else pie_EnableFog(FALSE);
       fogStatus = FOG_BACKGROUND + FOG_DISTANCE;
     }
     else//version 18+ fog
     {
-      if (war_GetFog())
-        pie_EnableFog(TRUE);
-      else
-        pie_EnableFog(FALSE);
+      if (war_GetFog()) pie_EnableFog(TRUE);
+      else pie_EnableFog(FALSE);
       fogStatus = psSaveGame->fogState;
       fogStatus &= FOG_FLAGS;
     }
@@ -3101,18 +3043,16 @@ BOOL gameLoadV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
       oldestSaveGameVersion = version;
       validityKey = validityKey | VALIDITYKEY_VERSION;
     }
-    else if (oldestSaveGameVersion < version)
-      validityKey = validityKey | VALIDITYKEY_VERSION;
+    else if (oldestSaveGameVersion < version) validityKey = validityKey | VALIDITYKEY_VERSION;
 
     strcpy(date,__DATE__);
-    ASSERT_TEXT(strlen(date)<MAX_STR_LENGTH,"BuildDate; String error");
+    ASSERT_TEXT(strlen(date)<MAX_STR_LENGTH, "BuildDate; String error");
     if (strcmp(psSaveGame->buildDate, date) != 0)
     {
       //			ASSERT_TEXT(gameType != GTYPE_SAVE_MIDMISSION,"Mid-game save out of date. Continue with caution."));
       DBPRINTF(("saveGame build date differs;/nsavegame %s/n build    %s/n",psSaveGame->buildDate,date));
       validityKey = validityKey | VALIDITYKEY_DATE;
-      if (gameType == GTYPE_SAVE_MIDMISSION)
-        validityKey = validityKey | VALIDITYKEY_MID_GAME;
+      if (gameType == GTYPE_SAVE_MIDMISSION) validityKey = validityKey | VALIDITYKEY_MID_GAME;
     }
   }
   else
@@ -3124,36 +3064,30 @@ BOOL gameLoadV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
 
   if (version >= VERSION_19)//version 19
   {
-    for (i = 0; i < MAX_PLAYERS; i++)
-      for (SDWORD j = 0; j < MAX_PLAYERS; j++)
-        alliances[i][j] = psSaveGame->alliances[i][j];
-    for (i = 0; i < MAX_PLAYERS; i++)
-      setPlayerColour(i, psSaveGame->playerColour[i]);
+    for (i = 0; i < MAX_PLAYERS; i++) { for (SDWORD j = 0; j < MAX_PLAYERS; j++) alliances[i][j] = psSaveGame->alliances[i][j]; }
+    for (i = 0; i < MAX_PLAYERS; i++) setPlayerColour(i, psSaveGame->playerColour[i]);
     SetRadarZoom(psSaveGame->radarZoom);
   }
 
   if (version >= VERSION_20)//version 20
   {
     setDroidsToSafetyFlag(psSaveGame->bDroidsToSafetyFlag);
-    for (inc = 0; inc < MAX_PLAYERS; inc++)
-      memcpy(&asVTOLReturnPos[inc], &(psSaveGame->asVTOLReturnPos[inc]), sizeof(POINT));
+    for (inc = 0; inc < MAX_PLAYERS; inc++) memcpy(&asVTOLReturnPos[inc], &(psSaveGame->asVTOLReturnPos[inc]), sizeof(POINT));
   }
 
   if (version >= VERSION_22)//version 22
-    for (inc = 0; inc < MAX_PLAYERS; inc++)
-      memcpy(&asRunData[inc], &(psSaveGame->asRunData[inc]), sizeof(RUN_DATA));
+  {
+    for (inc = 0; inc < MAX_PLAYERS; inc++) memcpy(&asRunData[inc], &(psSaveGame->asRunData[inc]), sizeof(RUN_DATA));
+  }
 
   if (saveGameVersion >= VERSION_24)//V24
   {
     missionSetReinforcementTime(psSaveGame->reinforceTime);
 
     // horrible hack to catch savegames that were saving garbage into these fields
-    if (psSaveGame->bPlayCountDown <= 1)
-      setPlayCountDown(psSaveGame->bPlayCountDown);
-    if (psSaveGame->bPlayerHasWon <= 1)
-      setPlayerHasWon(psSaveGame->bPlayerHasWon);
-    if (psSaveGame->bPlayerHasLost <= 1)
-      setPlayerHasLost(psSaveGame->bPlayerHasLost);
+    if (psSaveGame->bPlayCountDown <= 1) setPlayCountDown(psSaveGame->bPlayCountDown);
+    if (psSaveGame->bPlayerHasWon <= 1) setPlayerHasWon(psSaveGame->bPlayerHasWon);
+    if (psSaveGame->bPlayerHasLost <= 1) setPlayerHasLost(psSaveGame->bPlayerHasLost);
   }
 
   if (saveGameVersion >= VERSION_29)
@@ -3172,12 +3106,12 @@ BOOL gameLoadV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
     bTrackTransporter = psSaveGame->bTrackTransporter;
   }
 
-  if (saveGameVersion >= VERSION_31)
-    mission.cheatTime = psSaveGame->missionCheatTime;
+  if (saveGameVersion >= VERSION_31) mission.cheatTime = psSaveGame->missionCheatTime;
 
   for (player = 0; player < MAX_PLAYERS; player++)
-    for (inc = 0; inc < MAX_RECYCLED_DROIDS; inc++)
-      aDroidExperience[player][inc] = 0;//clear experience before 
+  {
+    for (inc = 0; inc < MAX_RECYCLED_DROIDS; inc++) aDroidExperience[player][inc] = 0;//clear experience before 
+  }
 
   //set IsScenario to TRUE if not a user saved game
   if ((gameType == GTYPE_SAVE_START) || (gameType == GTYPE_SAVE_MIDMISSION))
@@ -3189,15 +3123,15 @@ BOOL gameLoadV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
     }
 
     for (player = 0; player < MAX_PLAYERS; player++)
-      for (inc = 0; inc < MAX_RECYCLED_DROIDS; inc++)
-        aDroidExperience[player][inc] = 0;//clear experience before building saved units
+    {
+      for (inc = 0; inc < MAX_RECYCLED_DROIDS; inc++) aDroidExperience[player][inc] = 0;//clear experience before building saved units
+    }
 
     IsScenario = FALSE;
     //copy the level name across
     strcpy(pLevelName, psSaveGame->levelName);
     //load up the level dataset
-    if (!levLoadData(pLevelName, saveGameName, gameType))
-      return FALSE;
+    if (!levLoadData(pLevelName, saveGameName, gameType)) return FALSE;
     // find the level dataset
     /*		if (!levFindDataSet(pLevelName, &psNewLevel))
         {
@@ -3224,23 +3158,22 @@ BOOL gameLoadV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
       productionPlayer = selectedPlayer;
       game = psSaveGame->sGame;
       cmdDroidMultiExpBoost(TRUE);
-      for (inc = 0; inc < MAX_PLAYERS; inc++)
-        player2dpid[inc] = psSaveGame->sPlayer2dpid[inc];
+      for (inc = 0; inc < MAX_PLAYERS; inc++) player2dpid[inc] = psSaveGame->sPlayer2dpid[inc];
       if (bMultiPlayer)
       {
         blockSuspendUsage();
-        loadMultiStats(psSaveGame->sPName, &playerStats);				// stats stuff
+        loadMultiStats(psSaveGame->sPName, &playerStats);// stats stuff
         setMultiStats(NetPlay.dpidPlayer, playerStats,FALSE);
         setMultiStats(NetPlay.dpidPlayer, playerStats,TRUE);
         blockUnsuspendUsage();
       }
     }
   }
-  else
-    IsScenario = TRUE;
+  else IsScenario = TRUE;
 
   //don't adjust any power if a camStart (gameType is set to GTYPE_SCENARIO_START when a camChange saveGame is loaded)
   if (gameType != GTYPE_SCENARIO_START)
+  {
     //set the players power
     for (inc = 0; inc < MAX_PLAYERS; inc++)
     {
@@ -3253,6 +3186,7 @@ BOOL gameLoadV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
       //init the last structure
       asPower[inc]->psLastPowered = nullptr;
     }
+  }
 
   return TRUE;
 }
@@ -3260,7 +3194,7 @@ BOOL gameLoadV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
 /*
 Writes the game specifics to a file
 */
-BOOL writeGameFile(char* pFileName, SDWORD saveType)
+BOOL writeGameFile(char *pFileName, SDWORD saveType)
 {
   UDWORD inc;
   SDWORD i;
@@ -3270,7 +3204,7 @@ BOOL writeGameFile(char* pFileName, SDWORD saveType)
 
   /* Allocate the data buffer */
   UDWORD fileSize = GAME_HEADER_SIZE + sizeof(SAVE_GAME);
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
     DBERROR(("Out of memory"));
@@ -3278,14 +3212,14 @@ BOOL writeGameFile(char* pFileName, SDWORD saveType)
   }
 
   /* Put the file header on the file */
-  auto psHeader = (GAME_SAVEHEADER*)pFileData;
+  auto psHeader = (GAME_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 'g';
   psHeader->aFileType[1] = 'a';
   psHeader->aFileType[2] = 'm';
   psHeader->aFileType[3] = 'e';
   psHeader->version = CURRENT_VERSION_NUM;
 
-  auto psSaveGame = (SAVE_GAME*)(pFileData + GAME_HEADER_SIZE);
+  auto psSaveGame = (SAVE_GAME *) (pFileData + GAME_HEADER_SIZE);
 
   // saveKeymissionIsOffworld
   psSaveGame->saveKey = getCampaignNumber();
@@ -3294,8 +3228,7 @@ BOOL writeGameFile(char* pFileName, SDWORD saveType)
     psSaveGame->saveKey |= SAVEKEY_ONMISSION;
     saveGameOnMission = TRUE;
   }
-  else
-    saveGameOnMission = FALSE;
+  else saveGameOnMission = FALSE;
 
   /* Put the save game data into the buffer */
   psSaveGame->gameTime = gameTime;
@@ -3346,8 +3279,7 @@ BOOL writeGameFile(char* pFileName, SDWORD saveType)
   psSaveGame->WaterTile = getWaterTileNum();
   psSaveGame->fogColour = pie_GetFogColour();
   psSaveGame->fogState = fogStatus;
-  if (pie_GetFogEnabled())
-    psSaveGame->fogState = fogStatus | FOG_ENABLED;
+  if (pie_GetFogEnabled()) psSaveGame->fogState = fogStatus | FOG_ENABLED;
 
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
   {
@@ -3358,13 +3290,12 @@ BOOL writeGameFile(char* pFileName, SDWORD saveType)
     psSaveGame->aDefaultSensor[player] = aDefaultSensor[player];
     psSaveGame->aDefaultECM[player] = aDefaultECM[player];
     psSaveGame->aDefaultRepair[player] = aDefaultRepair[player];
-    for (inc = 0; inc < MAX_RECYCLED_DROIDS; inc++)
-      psSaveGame->awDroidExperience[player][inc] = aDroidExperience[player][inc];
+    for (inc = 0; inc < MAX_RECYCLED_DROIDS; inc++) psSaveGame->awDroidExperience[player][inc] = aDroidExperience[player][inc];
   }
 
   for (inc = 0; inc < MAX_NOGO_AREAS; inc++)
   {
-    LANDING_ZONE* psLandingZone = getLandingZone(inc);
+    LANDING_ZONE *psLandingZone = getLandingZone(inc);
     psSaveGame->sLandingZone[inc].x1 = psLandingZone->x1;//incase struct changes
     psSaveGame->sLandingZone[inc].x2 = psLandingZone->x2;
     psSaveGame->sLandingZone[inc].y1 = psLandingZone->y1;
@@ -3376,27 +3307,22 @@ BOOL writeGameFile(char* pFileName, SDWORD saveType)
 
   //version 18
   strcpy(date,__DATE__);
-  ASSERT_TEXT(strlen(date)<MAX_STR_LENGTH,"BuildDate; String error");
+  ASSERT_TEXT(strlen(date)<MAX_STR_LENGTH, "BuildDate; String error");
   strcpy(psSaveGame->buildDate, date);
   psSaveGame->oldestVersion = oldestSaveGameVersion;
   psSaveGame->validityKey = validityKey;
 
   //version 19
-  for (i = 0; i < MAX_PLAYERS; i++)
-    for (SDWORD j = 0; j < MAX_PLAYERS; j++)
-      psSaveGame->alliances[i][j] = alliances[i][j];
-  for (i = 0; i < MAX_PLAYERS; i++)
-    psSaveGame->playerColour[i] = getPlayerColour(i);
+  for (i = 0; i < MAX_PLAYERS; i++) { for (SDWORD j = 0; j < MAX_PLAYERS; j++) psSaveGame->alliances[i][j] = alliances[i][j]; }
+  for (i = 0; i < MAX_PLAYERS; i++) psSaveGame->playerColour[i] = getPlayerColour(i);
   psSaveGame->radarZoom = static_cast<uint8_t>(GetRadarZoom());
 
   //version 20
   psSaveGame->bDroidsToSafetyFlag = static_cast<uint8_t>(getDroidsToSafetyFlag());
-  for (i = 0; i < MAX_PLAYERS; i++)
-    memcpy(&(psSaveGame->asVTOLReturnPos[i]), &asVTOLReturnPos[i], sizeof(POINT));
+  for (i = 0; i < MAX_PLAYERS; i++) memcpy(&(psSaveGame->asVTOLReturnPos[i]), &asVTOLReturnPos[i], sizeof(POINT));
 
   //version 22
-  for (i = 0; i < MAX_PLAYERS; i++)
-    memcpy(&(psSaveGame->asRunData[i]), &asRunData[i], sizeof(RUN_DATA));
+  for (i = 0; i < MAX_PLAYERS; i++) memcpy(&(psSaveGame->asRunData[i]), &asRunData[i], sizeof(RUN_DATA));
 
   //version 24
   psSaveGame->reinforceTime = missionGetReinforcementTime();
@@ -3416,10 +3342,9 @@ BOOL writeGameFile(char* pFileName, SDWORD saveType)
   psSaveGame->multiPlayer = bMultiPlayer;
   psSaveGame->sNetPlay = NetPlay;
   strcpy(psSaveGame->sPName, getPlayerName(selectedPlayer));
-  for (inc = 0; inc < MAX_PLAYERS; inc++)
-    psSaveGame->sPlayer2dpid[inc] = player2dpid[inc];
+  for (inc = 0; inc < MAX_PLAYERS; inc++) psSaveGame->sPlayer2dpid[inc] = player2dpid[inc];
   /* Write the data to the file */
-  FILE* pFile = fopen(pFileName, "wb");
+  FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
     DBERROR(("Couldn't open file %s", pFileName));
@@ -3440,7 +3365,8 @@ BOOL writeGameFile(char* pFileName, SDWORD saveType)
     FREE(pFileData);
   return TRUE;
 
-error: if (pFileData != nullptr)
+error:
+  if (pFileData != nullptr)
     FREE(pFileData);
   return FALSE;
 }
@@ -3448,10 +3374,10 @@ error: if (pFileData != nullptr)
 // Process the droid initialisation file (dinit.bjo). Creates droids for
 // the scenario being loaded. This is *NEVER* called for a user save game
 //
-BOOL loadSaveDroidInit(uint8_t* pFileData, UDWORD filesize)
+BOOL loadSaveDroidInit(uint8_t *pFileData, UDWORD filesize)
 {
   /* Check the file type */
-  auto psHeader = (DROIDINIT_SAVEHEADER*)pFileData;
+  auto psHeader = (DROIDINIT_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'd' || psHeader->aFileType[1] != 'i' || psHeader->aFileType[2] != 'n' || psHeader->aFileType[3] != 't')
   {
     DBERROR(("loadSaveUnitInit: Incorrect file type"));
@@ -3467,11 +3393,7 @@ BOOL loadSaveDroidInit(uint8_t* pFileData, UDWORD filesize)
     DBERROR(("UnitInit; unsupported save format version %d",psHeader->version));
     return FALSE;
   }
-  if (psHeader->version <= CURRENT_VERSION_NUM)
-  {
-    if (!loadSaveDroidInitV2(pFileData, filesize, psHeader->quantity))
-      return FALSE;
-  }
+  if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveDroidInitV2(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else
   {
     DBERROR(("UnitInit: undefined save format version %d",psHeader->version));
@@ -3482,13 +3404,13 @@ BOOL loadSaveDroidInit(uint8_t* pFileData, UDWORD filesize)
 }
 
 // Used for all droids
-BOOL loadSaveDroidInitV2(uint8_t* pFileData, UDWORD filesize, UDWORD quantity)
+BOOL loadSaveDroidInitV2(uint8_t *pFileData, UDWORD filesize, UDWORD quantity)
 {
   UDWORD NumberOfSkippedDroids = 0;
 
   UNUSEDPARAMETER(filesize);
 
-  auto pDroidInit = (SAVE_DROIDINIT*)pFileData;
+  auto pDroidInit = (SAVE_DROIDINIT *) pFileData;
 
   for (UDWORD i = 0; i < quantity; i++)
   {
@@ -3496,20 +3418,17 @@ BOOL loadSaveDroidInitV2(uint8_t* pFileData, UDWORD filesize, UDWORD quantity)
 
     if (pDroidInit->player >= MAX_PLAYERS)
     {
-      pDroidInit->player = MAX_PLAYERS - 1;	// now don't lose any droids ... force them to be the last player
+      pDroidInit->player = MAX_PLAYERS - 1;// now don't lose any droids ... force them to be the last player
       NumberOfSkippedDroids++;
     }
 
     auto psTemplate = FindDroidTemplate(pDroidInit->name, pDroidInit->player);
 
     if (psTemplate == nullptr)
-    {
       DBMB(("loadSaveUnitInitV2:\nUnable to find template for {} player {}\n", pDroidInit->name,pDroidInit->player));
-    }
     else
     {
-      DROID* psDroid = buildDroid(psTemplate, (pDroidInit->x & (~TILE_MASK)) + TILE_UNITS / 2, (pDroidInit->y & (~TILE_MASK)) + TILE_UNITS / 2,
-                                  pDroidInit->player, FALSE);
+      DROID *psDroid = buildDroid(psTemplate, (pDroidInit->x & (~TILE_MASK)) + TILE_UNITS / 2, (pDroidInit->y & (~TILE_MASK)) + TILE_UNITS / 2, pDroidInit->player, FALSE);
       if (psDroid)
       {
         psDroid->id = pDroidInit->id;
@@ -3527,26 +3446,23 @@ BOOL loadSaveDroidInitV2(uint8_t* pFileData, UDWORD filesize, UDWORD quantity)
   return TRUE;
 }
 
-DROID_TEMPLATE* FindDroidTemplate(char* name, UDWORD player)
+DROID_TEMPLATE *FindDroidTemplate(char *name, UDWORD player)
 {
   UDWORD id;
 
   //get the name from the resource associated with it 
   if (!strresGetIDNum(psStringRes, name, &id))
-  {
     DBERROR(("Cannot find resource for template - %s", name));
-  }
   //get the string from the id
   name = strresGetString(psStringRes, id);
 
   for (UDWORD TempPlayer = 0; TempPlayer < MAX_PLAYERS; TempPlayer++)
   {
-    DROID_TEMPLATE* Template = apsDroidTemplates[TempPlayer];
+    DROID_TEMPLATE *Template = apsDroidTemplates[TempPlayer];
 
     while (Template)
     {
-      if (strcmp(name, Template->aName) == 0)
-        return Template;
+      if (strcmp(name, Template->aName) == 0) return Template;
       Template = Template->psNext;
     }
   }
@@ -3557,14 +3473,12 @@ DROID_TEMPLATE* FindDroidTemplate(char* name, UDWORD player)
 UDWORD RemapPlayerNumber(UDWORD OldNumber) { return (OldNumber); }
 
 /*This is *ALWAYS* called by a User Save Game */
-BOOL loadSaveDroid(uint8_t* pFileData, UDWORD filesize, DROID** ppsCurrentDroidLists)
+BOOL loadSaveDroid(uint8_t *pFileData, UDWORD filesize, DROID **ppsCurrentDroidLists)
 {
   /* Check the file type */
-  auto psHeader = (DROID_SAVEHEADER*)pFileData;
+  auto psHeader = (DROID_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'd' || psHeader->aFileType[1] != 'r' || psHeader->aFileType[2] != 'o' || psHeader->aFileType[3] != 'd')
-  {
     DBERROR(("loadSaveUnit: Incorrect file type"));
-  }
 
   //increment to the start of the data
   pFileData += DROID_HEADER_SIZE;
@@ -3575,35 +3489,24 @@ BOOL loadSaveDroid(uint8_t* pFileData, UDWORD filesize, DROID** ppsCurrentDroidL
     DBERROR(("UnitLoad; unsupported save format version %d",psHeader->version));
     return FALSE;
   }
-  if (psHeader->version == VERSION_11)
-  {
-    if (!loadSaveDroidV11(pFileData, filesize, psHeader->quantity, psHeader->version, ppsCurrentDroidLists))
-      return FALSE;
-  }
+  if (psHeader->version == VERSION_11) { if (!loadSaveDroidV11(pFileData, filesize, psHeader->quantity, psHeader->version, ppsCurrentDroidLists)) return FALSE; }
   else if (psHeader->version <= VERSION_19)//old save name size
   {
-    if (!loadSaveDroidV19(pFileData, filesize, psHeader->quantity, psHeader->version, ppsCurrentDroidLists))
-      return FALSE;
+    if (!loadSaveDroidV19(pFileData, filesize, psHeader->quantity, psHeader->version, ppsCurrentDroidLists)) return FALSE;
   }
-  else if (psHeader->version <= CURRENT_VERSION_NUM)
-  {
-    if (!loadSaveDroidV(pFileData, filesize, psHeader->quantity, psHeader->version, ppsCurrentDroidLists))
-      return FALSE;
-  }
+  else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveDroidV(pFileData, filesize, psHeader->quantity, psHeader->version, ppsCurrentDroidLists)) return FALSE; }
   else
-  {
     DBERROR(("UnitLoad: undefined save format version %d",psHeader->version));
-  }
 
   return TRUE;
 }
 
-DROID* buildDroidFromSaveDroidV11(SAVE_DROID_V11* psSaveDroid)
+DROID *buildDroidFromSaveDroidV11(SAVE_DROID_V11 *psSaveDroid)
 {
   DROID_TEMPLATE sTemplate;
   UDWORD i;
 
-  DROID_TEMPLATE* psTemplate = &sTemplate;
+  DROID_TEMPLATE *psTemplate = &sTemplate;
 
   //set up the template
   //copy the values across
@@ -3652,7 +3555,7 @@ DROID* buildDroidFromSaveDroidV11(SAVE_DROID_V11* psSaveDroid)
   // ignore brains for now
   psTemplate->asParts[COMP_BRAIN] = 0;
 
-  DROID* psDroid = buildDroid(psTemplate, psSaveDroid->x, psSaveDroid->y, psSaveDroid->player, FALSE);
+  DROID *psDroid = buildDroid(psTemplate, psSaveDroid->x, psSaveDroid->y, psSaveDroid->player, FALSE);
 
   //copy the droid's weapon stats
   if (psDroid->asWeaps[0].nStat > 0)
@@ -3688,13 +3591,13 @@ DROID* buildDroidFromSaveDroidV11(SAVE_DROID_V11* psSaveDroid)
   return psDroid;
 }
 
-DROID* buildDroidFromSaveDroidV19(SAVE_DROID_V18* psSaveDroid, UDWORD version)
+DROID *buildDroidFromSaveDroidV19(SAVE_DROID_V18 *psSaveDroid, UDWORD version)
 {
   DROID_TEMPLATE sTemplate;
-  DROID* psDroid;
+  DROID *psDroid;
   UDWORD i, id;
 
-  DROID_TEMPLATE* psTemplate = &sTemplate;
+  DROID_TEMPLATE *psTemplate = &sTemplate;
 
   psTemplate->pName = nullptr;
 
@@ -3722,7 +3625,7 @@ DROID* buildDroidFromSaveDroidV19(SAVE_DROID_V18* psSaveDroid, UDWORD version)
   if (!found)
   {
     //ignore this record
-    ASSERT_TEXT(found,"buildUnitFromSavedUnit; failed to find weapon");
+    ASSERT_TEXT(found, "buildUnitFromSavedUnit; failed to find weapon");
     return nullptr;
   }
   psTemplate->numWeaps = psSaveDroid->numWeaps;
@@ -3740,7 +3643,7 @@ DROID* buildDroidFromSaveDroidV19(SAVE_DROID_V18* psSaveDroid, UDWORD version)
   if (!found)
   {
     //ignore this record
-    ASSERT_TEXT(found,"buildUnitFromSavedUnit; failed to find weapon");
+    ASSERT_TEXT(found, "buildUnitFromSavedUnit; failed to find weapon");
     return nullptr;
   }
 
@@ -3754,16 +3657,13 @@ DROID* buildDroidFromSaveDroidV19(SAVE_DROID_V18* psSaveDroid, UDWORD version)
   // not any *$�&!!! more - JOHN
   //	psTemplate->asParts[COMP_BRAIN] = 0;
 
-  if (psSaveDroid->x == INVALID_XY)
-    psDroid = buildDroid(psTemplate, psSaveDroid->x, psSaveDroid->y, psSaveDroid->player, TRUE);
-  else if (psSaveDroid->saveType == DROID_ON_TRANSPORT)
-    psDroid = buildDroid(psTemplate, 0, 0, psSaveDroid->player, TRUE);
-  else
-    psDroid = buildDroid(psTemplate, psSaveDroid->x, psSaveDroid->y, psSaveDroid->player, FALSE);
+  if (psSaveDroid->x == INVALID_XY) psDroid = buildDroid(psTemplate, psSaveDroid->x, psSaveDroid->y, psSaveDroid->player, TRUE);
+  else if (psSaveDroid->saveType == DROID_ON_TRANSPORT) psDroid = buildDroid(psTemplate, 0, 0, psSaveDroid->player, TRUE);
+  else psDroid = buildDroid(psTemplate, psSaveDroid->x, psSaveDroid->y, psSaveDroid->player, FALSE);
 
   if (psDroid == nullptr)
   {
-    ASSERT_TEXT(FALSE,"buildUnitFromSavedUnit; failed to build unit");
+    ASSERT_TEXT(FALSE, "buildUnitFromSavedUnit; failed to build unit");
     return nullptr;
   }
 
@@ -3782,8 +3682,7 @@ DROID* buildDroidFromSaveDroidV19(SAVE_DROID_V18* psSaveDroid, UDWORD version)
 
   psDroid->direction = static_cast<UWORD>(psSaveDroid->direction);
   psDroid->body = psSaveDroid->body;
-  if (psDroid->body > psDroid->originalBody)
-    psDroid->body = psDroid->originalBody;
+  if (psDroid->body > psDroid->originalBody) psDroid->body = psDroid->originalBody;
 
   psDroid->inFire = psSaveDroid->inFire;
   psDroid->burnDamage = psSaveDroid->burnDamage;
@@ -3808,13 +3707,13 @@ DROID* buildDroidFromSaveDroidV19(SAVE_DROID_V18* psSaveDroid, UDWORD version)
     psDroid->orderY2 = psSaveDroid->orderY2;
     psDroid->timeLastHit = psSaveDroid->timeLastHit;
     //rebuild the object pointer from the ID
-    *(UDWORD*)(&psDroid->psTarget) = psSaveDroid->targetID;
+    *(UDWORD *) (&psDroid->psTarget) = psSaveDroid->targetID;
     psDroid->secondaryOrder = psSaveDroid->secondaryOrder;
     psDroid->action = psSaveDroid->action;
     psDroid->actionX = psSaveDroid->actionX;
     psDroid->actionY = psSaveDroid->actionY;
     //rebuild the object pointer from the ID
-    *(UDWORD*)(&psDroid->psActionTarget) = psSaveDroid->actionTargetID;
+    *(UDWORD *) (&psDroid->psActionTarget) = psSaveDroid->actionTargetID;
     psDroid->actionStarted = psSaveDroid->actionStarted;
     psDroid->actionPoints = psSaveDroid->actionPoints;
     //actionHeight has been renamed to powerAccrued - AB 7/1/99
@@ -3830,73 +3729,67 @@ DROID* buildDroidFromSaveDroidV19(SAVE_DROID_V18* psSaveDroid, UDWORD version)
     //warning V14 - v17 only		
     //current Save Droid V18+ uses larger tarStatName
     //subsequent structure elements are not aligned between the two
-    auto psSaveDroidV14 = (SAVE_DROID_V14*)psSaveDroid;
-    if (psSaveDroidV14->tarStatName[0] == 0)
-      psDroid->psTarStats = nullptr;
+    auto psSaveDroidV14 = (SAVE_DROID_V14 *) psSaveDroid;
+    if (psSaveDroidV14->tarStatName[0] == 0) psDroid->psTarStats = nullptr;
     else
     {
       id = getStructStatFromName(psSaveDroidV14->tarStatName);
-      if (id != -1)
-        psDroid->psTarStats = (BASE_STATS*)&asStructureStats[id];
+      if (id != -1) psDroid->psTarStats = static_cast<BASE_STATS *>(&asStructureStats[id]);
       else
       {
-        ASSERT_TEXT(FALSE,"loadUnit TargetStat not found");
+        ASSERT_TEXT(FALSE, "loadUnit TargetStat not found");
         psDroid->psTarStats = nullptr;
         orderDroid(psDroid, DORDER_STOP);
       }
     }
     //warning V14 - v17 only		
     //rebuild the object pointer from the ID
-    *(UDWORD*)(&psDroid->psBaseStruct) = psSaveDroidV14->baseStructID;
+    *(UDWORD *) (&psDroid->psBaseStruct) = psSaveDroidV14->baseStructID;
     psDroid->group = psSaveDroidV14->group;
     psDroid->selected = psSaveDroidV14->selected;
     //20feb		psDroid->cluster = psSaveDroidV14->cluster;		
     psDroid->died = psSaveDroidV14->died;
     psDroid->lastEmission = psSaveDroidV14->lastEmission;
     //warning V14 - v17 only		
-    for (i = 0; i < MAX_PLAYERS; i++)
-      psDroid->visible[i] = psSaveDroidV14->visible[i];
+    for (i = 0; i < MAX_PLAYERS; i++) psDroid->visible[i] = psSaveDroidV14->visible[i];
     //end warning V14 - v17 only		
   }
   else if (version >= VERSION_18)//version 18
   {
-    if (psSaveDroid->tarStatName[0] == 0)
-      psDroid->psTarStats = nullptr;
+    if (psSaveDroid->tarStatName[0] == 0) psDroid->psTarStats = nullptr;
     else
     {
       id = getStructStatFromName(psSaveDroid->tarStatName);
-      if (id != -1)
-        psDroid->psTarStats = (BASE_STATS*)&asStructureStats[id];
+      if (id != -1) psDroid->psTarStats = static_cast<BASE_STATS *>(&asStructureStats[id]);
       else
       {
-        ASSERT_TEXT(FALSE,"loadUnit TargetStat not found");
+        ASSERT_TEXT(FALSE, "loadUnit TargetStat not found");
         psDroid->psTarStats = nullptr;
       }
     }
     //rebuild the object pointer from the ID
-    *(UDWORD*)(&psDroid->psBaseStruct) = psSaveDroid->baseStructID;
+    *(UDWORD *) (&psDroid->psBaseStruct) = psSaveDroid->baseStructID;
     psDroid->group = psSaveDroid->group;
     psDroid->selected = psSaveDroid->selected;
     //20feb		psDroid->cluster = psSaveDroid->cluster;		
     psDroid->died = psSaveDroid->died;
     psDroid->lastEmission = psSaveDroid->lastEmission;
-    for (i = 0; i < MAX_PLAYERS; i++)
-      psDroid->visible[i] = psSaveDroid->visible[i];
+    for (i = 0; i < MAX_PLAYERS; i++) psDroid->visible[i] = psSaveDroid->visible[i];
   }
 
   return psDroid;
 }
 
 //version 20 + after names change
-DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, UDWORD version)
+DROID *buildDroidFromSaveDroid(SAVE_DROID *psSaveDroid, UDWORD version)
 {
   DROID_TEMPLATE sTemplate;
-  DROID* psDroid;
+  DROID *psDroid;
   UDWORD i;
 
   version;
 
-  DROID_TEMPLATE* psTemplate = &sTemplate;
+  DROID_TEMPLATE *psTemplate = &sTemplate;
 
   psTemplate->pName = nullptr;
 
@@ -3915,12 +3808,9 @@ DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, UDWORD version)
     if (compInc < 0 AND (i == COMP_ECM OR i == COMP_SENSOR OR i == COMP_REPAIRUNIT))
     {
       //set the ECM to be the defaultECM ...
-      if (i == COMP_ECM)
-        compInc = aDefaultECM[psSaveDroid->player];
-      else if (i == COMP_SENSOR)
-        compInc = aDefaultSensor[psSaveDroid->player];
-      else if (i == COMP_REPAIRUNIT)
-        compInc = aDefaultRepair[psSaveDroid->player];
+      if (i == COMP_ECM) compInc = aDefaultECM[psSaveDroid->player];
+      else if (i == COMP_SENSOR) compInc = aDefaultSensor[psSaveDroid->player];
+      else if (i == COMP_REPAIRUNIT) compInc = aDefaultRepair[psSaveDroid->player];
     }
     else if (compInc < 0)
     {
@@ -3934,7 +3824,7 @@ DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, UDWORD version)
   if (!found)
   {
     //ignore this record
-    ASSERT_TEXT(found,"buildUnitFromSavedUnit; failed to find weapon");
+    ASSERT_TEXT(found, "buildUnitFromSavedUnit; failed to find weapon");
     return nullptr;
   }
   psTemplate->numWeaps = psSaveDroid->numWeaps;
@@ -3952,7 +3842,7 @@ DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, UDWORD version)
   if (!found)
   {
     //ignore this record
-    ASSERT_TEXT(found,"buildUnitFromSavedUnit; failed to find weapon");
+    ASSERT_TEXT(found, "buildUnitFromSavedUnit; failed to find weapon");
     return nullptr;
   }
 
@@ -3968,16 +3858,13 @@ DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, UDWORD version)
 
   turnOffMultiMsg(TRUE);
 
-  if (psSaveDroid->x == INVALID_XY)
-    psDroid = buildDroid(psTemplate, psSaveDroid->x, psSaveDroid->y, psSaveDroid->player, TRUE);
-  else if (psSaveDroid->saveType == DROID_ON_TRANSPORT)
-    psDroid = buildDroid(psTemplate, 0, 0, psSaveDroid->player, TRUE);
-  else
-    psDroid = buildDroid(psTemplate, psSaveDroid->x, psSaveDroid->y, psSaveDroid->player, FALSE);
+  if (psSaveDroid->x == INVALID_XY) psDroid = buildDroid(psTemplate, psSaveDroid->x, psSaveDroid->y, psSaveDroid->player, TRUE);
+  else if (psSaveDroid->saveType == DROID_ON_TRANSPORT) psDroid = buildDroid(psTemplate, 0, 0, psSaveDroid->player, TRUE);
+  else psDroid = buildDroid(psTemplate, psSaveDroid->x, psSaveDroid->y, psSaveDroid->player, FALSE);
 
   if (psDroid == nullptr)
   {
-    ASSERT_TEXT(FALSE,"buildUnitFromSavedUnit; failed to build unit");
+    ASSERT_TEXT(FALSE, "buildUnitFromSavedUnit; failed to build unit");
     return nullptr;
   }
 
@@ -3998,8 +3885,7 @@ DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, UDWORD version)
 
   psDroid->direction = static_cast<UWORD>(psSaveDroid->direction);
   psDroid->body = psSaveDroid->body;
-  if (psDroid->body > psDroid->originalBody)
-    psDroid->body = psDroid->originalBody;
+  if (psDroid->body > psDroid->originalBody) psDroid->body = psDroid->originalBody;
 
   psDroid->inFire = psSaveDroid->inFire;
   psDroid->burnDamage = psSaveDroid->burnDamage;
@@ -4022,13 +3908,13 @@ DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, UDWORD version)
   psDroid->orderY2 = psSaveDroid->orderY2;
   psDroid->timeLastHit = psSaveDroid->timeLastHit;
   //rebuild the object pointer from the ID
-  *(UDWORD*)(&psDroid->psTarget) = psSaveDroid->targetID;
+  *(UDWORD *) (&psDroid->psTarget) = psSaveDroid->targetID;
   psDroid->secondaryOrder = psSaveDroid->secondaryOrder;
   psDroid->action = psSaveDroid->action;
   psDroid->actionX = psSaveDroid->actionX;
   psDroid->actionY = psSaveDroid->actionY;
   //rebuild the object pointer from the ID
-  *(UDWORD*)(&psDroid->psActionTarget) = psSaveDroid->actionTargetID;
+  *(UDWORD *) (&psDroid->psActionTarget) = psSaveDroid->actionTargetID;
   psDroid->actionStarted = psSaveDroid->actionStarted;
   psDroid->actionPoints = psSaveDroid->actionPoints;
   //actionHeight has been renamed to powerAccrued - AB 7/1/99
@@ -4037,36 +3923,33 @@ DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, UDWORD version)
   //added for V14
 
   //version 18
-  if (psSaveDroid->tarStatName[0] == 0)
-    psDroid->psTarStats = nullptr;
+  if (psSaveDroid->tarStatName[0] == 0) psDroid->psTarStats = nullptr;
   else
   {
     UDWORD id = getStructStatFromName(psSaveDroid->tarStatName);
-    if (id != -1)
-      psDroid->psTarStats = (BASE_STATS*)&asStructureStats[id];
+    if (id != -1) psDroid->psTarStats = static_cast<BASE_STATS *>(&asStructureStats[id]);
     else
     {
-      ASSERT_TEXT(FALSE,"loadUnit TargetStat not found");
+      ASSERT_TEXT(FALSE, "loadUnit TargetStat not found");
       psDroid->psTarStats = nullptr;
     }
   }
   //rebuild the object pointer from the ID
-  *(UDWORD*)(&psDroid->psBaseStruct) = psSaveDroid->baseStructID;
+  *(UDWORD *) (&psDroid->psBaseStruct) = psSaveDroid->baseStructID;
   psDroid->group = psSaveDroid->group;
   psDroid->selected = psSaveDroid->selected;
   //20feb	psDroid->cluster = psSaveDroid->cluster;		
   psDroid->died = psSaveDroid->died;
   psDroid->lastEmission = psSaveDroid->lastEmission;
-  for (i = 0; i < MAX_PLAYERS; i++)
-    psDroid->visible[i] = psSaveDroid->visible[i];
+  for (i = 0; i < MAX_PLAYERS; i++) psDroid->visible[i] = psSaveDroid->visible[i];
 
   if (version >= VERSION_21)//version 21
   {
     if ((psDroid->droidType != DROID_TRANSPORTER) && (psDroid->droidType != DROID_COMMAND))
     {
       //rebuild group from command id in loadDroidSetPointers
-      *(UDWORD*)(&psDroid->psGroup) = psSaveDroid->commandId;
-      *(UDWORD*)(&psDroid->psGrpNext) = UDWORD_MAX;
+      *(UDWORD *) (&psDroid->psGroup) = psSaveDroid->commandId;
+      *(UDWORD *) (&psDroid->psGrpNext) = UDWORD_MAX;
     }
   }
   else
@@ -4091,13 +3974,11 @@ DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, UDWORD version)
       psSaveDroid->formationX;
       psSaveDroid->formationY;
       // join a formation if it exists at the destination
-      if (formationFind(&psDroid->sMove.psFormation, psSaveDroid->formationX, psSaveDroid->formationY))
-        formationJoin(psDroid->sMove.psFormation, (BASE_OBJECT*)psDroid);
+      if (formationFind(&psDroid->sMove.psFormation, psSaveDroid->formationX, psSaveDroid->formationY)) formationJoin(psDroid->sMove.psFormation, (BASE_OBJECT *) psDroid);
       else
       {
         // no formation so create a new one
-        if (formationNew(&psDroid->sMove.psFormation, FT_LINE, psSaveDroid->formationX, psSaveDroid->formationY, psSaveDroid->formationDir))
-          formationJoin(psDroid->sMove.psFormation, (BASE_OBJECT*)psDroid);
+        if (formationNew(&psDroid->sMove.psFormation, FT_LINE, psSaveDroid->formationX, psSaveDroid->formationY, psSaveDroid->formationDir)) formationJoin(psDroid->sMove.psFormation, (BASE_OBJECT *) psDroid);
       }
     }
   }
@@ -4106,7 +3987,7 @@ DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, UDWORD version)
 
 BOOL loadDroidSetPointers(void)
 {
-  DROID** ppsDroidLists[3];
+  DROID **ppsDroidLists[3];
 
   ppsDroidLists[0] = apsDroidLists;
   ppsDroidLists[1] = mission.apsDroidLists;
@@ -4121,53 +4002,48 @@ BOOL loadDroidSetPointers(void)
       while (psDroid)
       {
         //Target rebuild the object pointer from the ID
-        UDWORD id = (UDWORD)(psDroid->psTarget);
+        UDWORD id = (UDWORD) (psDroid->psTarget);
         if (id != UDWORD_MAX)
         {
           psDroid->psTarget = getBaseObjFromId(id);
-          ASSERT_TEXT(psDroid->psTarget != NULL,"Saved Droid psTarget getBaseObjFromId() failed");
-          if (psDroid->psTarget == nullptr)
-            psDroid->order = DORDER_NONE;
+          ASSERT_TEXT(psDroid->psTarget != NULL, "Saved Droid psTarget getBaseObjFromId() failed");
+          if (psDroid->psTarget == nullptr) psDroid->order = DORDER_NONE;
         }
-        else
-          psDroid->psTarget = nullptr;//psSaveDroid->targetID		
+        else psDroid->psTarget = nullptr;//psSaveDroid->targetID		
         //ActionTarget rebuild the object pointer from the ID
-        id = (UDWORD)(psDroid->psActionTarget);
+        id = (UDWORD) (psDroid->psActionTarget);
         if (id != UDWORD_MAX)
         {
           psDroid->psActionTarget = getBaseObjFromId(id);
-          ASSERT_TEXT(psDroid->psActionTarget != NULL,"Saved Droid psActionTarget getBaseObjFromId() failed");
-          if (psDroid->psActionTarget == nullptr)
-            psDroid->action = DACTION_NONE;
+          ASSERT_TEXT(psDroid->psActionTarget != NULL, "Saved Droid psActionTarget getBaseObjFromId() failed");
+          if (psDroid->psActionTarget == nullptr) psDroid->action = DACTION_NONE;
         }
-        else
-          psDroid->psActionTarget = nullptr;//psSaveDroid->targetID		
+        else psDroid->psActionTarget = nullptr;//psSaveDroid->targetID		
         //BaseStruct rebuild the object pointer from the ID
-        id = (UDWORD)(psDroid->psBaseStruct);
+        id = (UDWORD) (psDroid->psBaseStruct);
         if (id != UDWORD_MAX)
         {
-          psDroid->psBaseStruct = (STRUCTURE*)getBaseObjFromId(id);
-          ASSERT_TEXT(psDroid->psBaseStruct != NULL,"Saved Droid psBaseStruct getBaseObjFromId() failed");
-          if (psDroid->psBaseStruct == nullptr)
-            psDroid->action = DACTION_NONE;
+          psDroid->psBaseStruct = (STRUCTURE *) getBaseObjFromId(id);
+          ASSERT_TEXT(psDroid->psBaseStruct != NULL, "Saved Droid psBaseStruct getBaseObjFromId() failed");
+          if (psDroid->psBaseStruct == nullptr) psDroid->action = DACTION_NONE;
         }
-        else
-          psDroid->psBaseStruct = nullptr;//psSaveDroid->targetID		
+        else psDroid->psBaseStruct = nullptr;//psSaveDroid->targetID		
         if (saveGameVersion > VERSION_20)
+        {
           //rebuild group for droids in command group from the commander ID
-          if (((UDWORD)psDroid->psGrpNext) == UDWORD_MAX)
+          if (((UDWORD) psDroid->psGrpNext) == UDWORD_MAX)
           {
-            id = (UDWORD)(psDroid->psGroup);
+            id = (UDWORD) (psDroid->psGroup);
             psDroid->psGroup = nullptr;
             psDroid->psGrpNext = nullptr;
             if (id != UDWORD_MAX)
             {
-              auto psCommander = (DROID*)getBaseObjFromId(id);
-              ASSERT_TEXT(psCommander != NULL,"Saved Droid psCommander getBaseObjFromId() failed");
-              if (psCommander != nullptr)
-                cmdDroidAddDroid(psCommander, psDroid);
+              auto psCommander = (DROID *) getBaseObjFromId(id);
+              ASSERT_TEXT(psCommander != NULL, "Saved Droid psCommander getBaseObjFromId() failed");
+              if (psCommander != nullptr) cmdDroidAddDroid(psCommander, psDroid);
             }
           }
+        }
         psDroid = psDroid->psNext;
       }
     }
@@ -4176,22 +4052,19 @@ BOOL loadDroidSetPointers(void)
 }
 
 /* code specific to version 11 of a save droid */
-BOOL loadSaveDroidV11(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID** ppsCurrentDroidLists)
+BOOL loadSaveDroidV11(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID **ppsCurrentDroidLists)
 {
   SAVE_DROID_V11 sSaveDroid;
   UDWORD NumberOfSkippedDroids = 0;
   UDWORD sizeOfSaveDroid = 0;
-  DROID_GROUP* psGrp;
+  DROID_GROUP *psGrp;
 
-  DROID_GROUP* psCurrentTransGroup = nullptr;
+  DROID_GROUP *psCurrentTransGroup = nullptr;
 
-  SAVE_DROID_V11* psSaveDroid = &sSaveDroid;
-  if (version <= VERSION_10)
-    sizeOfSaveDroid = sizeof(SAVE_DROID_V9);
-  else if (version == VERSION_11)
-    sizeOfSaveDroid = sizeof(SAVE_DROID_V11);
-  else if (version <= CURRENT_VERSION_NUM)
-    sizeOfSaveDroid = sizeof(SAVE_DROID_V12);
+  SAVE_DROID_V11 *psSaveDroid = &sSaveDroid;
+  if (version <= VERSION_10) sizeOfSaveDroid = sizeof(SAVE_DROID_V9);
+  else if (version == VERSION_11) sizeOfSaveDroid = sizeof(SAVE_DROID_V11);
+  else if (version <= CURRENT_VERSION_NUM) sizeOfSaveDroid = sizeof(SAVE_DROID_V12);
 
   if ((sizeOfSaveDroid * numDroids + DROID_HEADER_SIZE) > filesize)
   {
@@ -4200,7 +4073,7 @@ BOOL loadSaveDroidV11(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDW
   }
 
   /* Load in the droid data */
-  for (UDWORD count = 0; count < numDroids; count ++, pFileData += sizeOfSaveDroid)
+  for (UDWORD count = 0; count < numDroids; count++, pFileData += sizeOfSaveDroid)
   {
     memcpy(psSaveDroid, pFileData, sizeOfSaveDroid);
 
@@ -4209,20 +4082,20 @@ BOOL loadSaveDroidV11(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDW
     if (psSaveDroid->player >= MAX_PLAYERS)
     {
       NumberOfSkippedDroids++;
-      psSaveDroid->player = MAX_PLAYERS - 1;	// now don't lose any droids ... force them to be the last player
+      psSaveDroid->player = MAX_PLAYERS - 1;// now don't lose any droids ... force them to be the last player
     }
 
-    DROID* psDroid = buildDroidFromSaveDroidV11(psSaveDroid);
+    DROID *psDroid = buildDroidFromSaveDroidV11(psSaveDroid);
 
     if (psDroid == nullptr)
       DBERROR(("unitLoad: Template not found for unit\n"));
-    else if (psSaveDroid->saveType == DROID_ON_TRANSPORT)
+    if (psSaveDroid->saveType == DROID_ON_TRANSPORT)
     {
       //add the droid to the list
       psDroid->psTarget = nullptr;
       psDroid->psActionTarget = nullptr;
       psDroid->psBaseStruct = nullptr;
-      ASSERT_TEXT(psCurrentTransGroup != NULL,"loadSaveUnitV9; Transporter unit without group ");
+      ASSERT_TEXT(psCurrentTransGroup != NULL, "loadSaveUnitV9; Transporter unit without group ");
       grpJoin(psCurrentTransGroup, psDroid);
     }
     else
@@ -4230,6 +4103,7 @@ BOOL loadSaveDroidV11(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDW
       addDroid(psDroid, ppsCurrentDroidLists);
 
     if (psDroid != nullptr)
+    {
       if (psDroid->droidType == DROID_TRANSPORTER)
       {
         //set current TransPorter group
@@ -4241,6 +4115,7 @@ BOOL loadSaveDroidV11(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDW
         grpJoin(psGrp, psDroid);
         psCurrentTransGroup = psDroid->psGroup;
       }
+    }
   }
   if (NumberOfSkippedDroids > 0)
     DBERROR(("unitLoad: Bad Player number in %d unit(s)... assigned to the last player!\n", NumberOfSkippedDroids));
@@ -4251,26 +4126,21 @@ BOOL loadSaveDroidV11(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDW
 }
 
 /* code specific all versions upto from 12 to 19*/
-BOOL loadSaveDroidV19(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID** ppsCurrentDroidLists)
+BOOL loadSaveDroidV19(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID **ppsCurrentDroidLists)
 {
   SAVE_DROID_V18 sSaveDroid;
   UDWORD NumberOfSkippedDroids = 0;
   UDWORD sizeOfSaveDroid = 0;
-  DROID_GROUP* psGrp;
+  DROID_GROUP *psGrp;
 
-  DROID_GROUP* psCurrentTransGroup = nullptr;
+  DROID_GROUP *psCurrentTransGroup = nullptr;
 
-  SAVE_DROID_V18* psSaveDroid = &sSaveDroid;
-  if (version <= VERSION_10)
-    sizeOfSaveDroid = sizeof(SAVE_DROID_V9);
-  else if (version == VERSION_11)
-    sizeOfSaveDroid = sizeof(SAVE_DROID_V11);
-  else if (version == VERSION_12)
-    sizeOfSaveDroid = sizeof(SAVE_DROID_V12);
-  else if (version < VERSION_18)
-    sizeOfSaveDroid = sizeof(SAVE_DROID_V14);
-  else if (version <= CURRENT_VERSION_NUM)
-    sizeOfSaveDroid = sizeof(SAVE_DROID_V18);
+  SAVE_DROID_V18 *psSaveDroid = &sSaveDroid;
+  if (version <= VERSION_10) sizeOfSaveDroid = sizeof(SAVE_DROID_V9);
+  else if (version == VERSION_11) sizeOfSaveDroid = sizeof(SAVE_DROID_V11);
+  else if (version == VERSION_12) sizeOfSaveDroid = sizeof(SAVE_DROID_V12);
+  else if (version < VERSION_18) sizeOfSaveDroid = sizeof(SAVE_DROID_V14);
+  else if (version <= CURRENT_VERSION_NUM) sizeOfSaveDroid = sizeof(SAVE_DROID_V18);
 
   if ((sizeOfSaveDroid * numDroids + DROID_HEADER_SIZE) > filesize)
   {
@@ -4279,7 +4149,7 @@ BOOL loadSaveDroidV19(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDW
   }
 
   /* Load in the droid data */
-  for (UDWORD count = 0; count < numDroids; count ++, pFileData += sizeOfSaveDroid)
+  for (UDWORD count = 0; count < numDroids; count++, pFileData += sizeOfSaveDroid)
   {
     memcpy(psSaveDroid, pFileData, sizeOfSaveDroid);
 
@@ -4288,13 +4158,13 @@ BOOL loadSaveDroidV19(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDW
     if (psSaveDroid->player >= MAX_PLAYERS)
     {
       NumberOfSkippedDroids++;
-      psSaveDroid->player = MAX_PLAYERS - 1;	// now don't lose any droids ... force them to be the last player
+      psSaveDroid->player = MAX_PLAYERS - 1;// now don't lose any droids ... force them to be the last player
     }
 
-    DROID* psDroid = buildDroidFromSaveDroidV19(psSaveDroid, version);
+    DROID *psDroid = buildDroidFromSaveDroidV19(psSaveDroid, version);
 
     if (psDroid == nullptr)
-      ASSERT_TEXT(psDroid != NULL,"unitLoad: Failed to build new unit\n");
+      ASSERT_TEXT(psDroid != NULL, "unitLoad: Failed to build new unit\n");
     else if (psSaveDroid->saveType == DROID_ON_TRANSPORT)
     {
       //add the droid to the list
@@ -4304,7 +4174,7 @@ BOOL loadSaveDroidV19(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDW
       psDroid->psActionTarget = nullptr;
       psDroid->psBaseStruct = nullptr;
       //add the droid to the list
-      ASSERT_TEXT(psCurrentTransGroup != NULL,"loadSaveUnitV9; Transporter unit without group ");
+      ASSERT_TEXT(psCurrentTransGroup != NULL, "loadSaveUnitV9; Transporter unit without group ");
       grpJoin(psCurrentTransGroup, psDroid);
     }
     else
@@ -4312,6 +4182,7 @@ BOOL loadSaveDroidV19(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDW
       addDroid(psDroid, ppsCurrentDroidLists);
 
     if (psDroid != nullptr)
+    {
       if (psDroid->droidType == DROID_TRANSPORTER)
       {
         //set current TransPorter group
@@ -4323,6 +4194,7 @@ BOOL loadSaveDroidV19(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDW
         grpJoin(psGrp, psDroid);
         psCurrentTransGroup = psDroid->psGroup;
       }
+    }
   }
   if (NumberOfSkippedDroids > 0)
     DBERROR(("unitLoad: Bad Player number in %d unit(s)... assigned to the last player!\n", NumberOfSkippedDroids));
@@ -4333,11 +4205,11 @@ BOOL loadSaveDroidV19(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDW
 }
 
 /* code for all versions after save name change v19*/
-BOOL loadSaveDroidV(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID** ppsCurrentDroidLists)
+BOOL loadSaveDroidV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID **ppsCurrentDroidLists)
 {
-  SAVE_DROID* psSaveDroid, sSaveDroid;
-  DROID* psDroid;
-  DROID_GROUP* psCurrentTransGroup;
+  SAVE_DROID *psSaveDroid, sSaveDroid;
+  DROID *psDroid;
+  DROID_GROUP *psCurrentTransGroup;
   UDWORD count;
   UDWORD NumberOfSkippedDroids = 0;
   UDWORD sizeOfSaveDroid;
@@ -4345,20 +4217,15 @@ BOOL loadSaveDroidV(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDWOR
   psCurrentTransGroup = nullptr;
 
   psSaveDroid = &sSaveDroid;
-  if (version <= VERSION_20)
-    sizeOfSaveDroid = sizeof(SAVE_DROID_V20);
-  else if (version <= VERSION_23)
-    sizeOfSaveDroid = sizeof(SAVE_DROID_V21);
-  else if (version <= CURRENT_VERSION_NUM)
-    sizeOfSaveDroid = sizeof(SAVE_DROID);
+  if (version <= VERSION_20) sizeOfSaveDroid = sizeof(SAVE_DROID_V20);
+  else if (version <= VERSION_23) sizeOfSaveDroid = sizeof(SAVE_DROID_V21);
+  else if (version <= CURRENT_VERSION_NUM) sizeOfSaveDroid = sizeof(SAVE_DROID);
 
   if ((sizeOfSaveDroid * numDroids + DROID_HEADER_SIZE) > filesize)
-  {
     DBERROR(("unitLoad: unexpected end of file"));
-  }
 
   /* Load in the droid data */
-  for (count = 0; count < numDroids; count ++, pFileData += sizeOfSaveDroid)
+  for (count = 0; count < numDroids; count++, pFileData += sizeOfSaveDroid)
   {
     memcpy(psSaveDroid, pFileData, sizeOfSaveDroid);
 
@@ -4367,13 +4234,13 @@ BOOL loadSaveDroidV(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDWOR
     if (psSaveDroid->player >= MAX_PLAYERS)
     {
       NumberOfSkippedDroids++;
-      psSaveDroid->player = MAX_PLAYERS - 1;	// now don't lose any droids ... force them to be the last player
+      psSaveDroid->player = MAX_PLAYERS - 1;// now don't lose any droids ... force them to be the last player
     }
 
     psDroid = buildDroidFromSaveDroid(psSaveDroid, version);
 
     if (psDroid == nullptr)
-      ASSERT_TEXT(psDroid != NULL,"unitLoad: Failed to build new unit\n");
+      ASSERT_TEXT(psDroid != NULL, "unitLoad: Failed to build new unit\n");
     else if (psSaveDroid->saveType == DROID_ON_TRANSPORT)
     {
       //add the droid to the list
@@ -4385,7 +4252,7 @@ BOOL loadSaveDroidV(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDWOR
       //add the droid to the list
       psDroid->psGroup = nullptr;
       psDroid->psGrpNext = nullptr;
-      ASSERT_TEXT(psCurrentTransGroup != NULL,"loadSaveUnitV9; Transporter unit without group ");
+      ASSERT_TEXT(psCurrentTransGroup != NULL, "loadSaveUnitV9; Transporter unit without group ");
       grpJoin(psCurrentTransGroup, psDroid);
     }
     else if (psDroid->droidType == DROID_TRANSPORTER)
@@ -4415,7 +4282,7 @@ BOOL loadSaveDroidV(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids, UDWOR
   return TRUE;
 }
 
-BOOL buildSaveDroidFromDroid(SAVE_DROID* psSaveDroid, DROID* psCurr, DROID_SAVE_TYPE saveType)
+BOOL buildSaveDroidFromDroid(SAVE_DROID *psSaveDroid, DROID *psCurr, DROID_SAVE_TYPE saveType)
 {
   UDWORD i;
 
@@ -4443,10 +4310,12 @@ BOOL buildSaveDroidFromDroid(SAVE_DROID* psSaveDroid, DROID* psCurr, DROID_SAVE_
   psSaveDroid->saveType = static_cast<uint8_t>(saveType);//identifies special load cases
   //for (i=0; i < DROID_MAXCOMP; i++) not interested in first comp - COMP_UNKNOWN
   for (i = 1; i < DROID_MAXCOMP; i++)
+  {
     if (!getNameFromComp(i, psSaveDroid->asBits[i].name, psCurr->asBits[i].nStat))
 
       //ignore this record
       break;
+  }
   psSaveDroid->body = psCurr->body;
   //			psSaveDroid->activeWeapon = psCurr->activeWeapon;
   //psSaveDroid->numWeaps = psCurr->numWeaps;
@@ -4480,8 +4349,7 @@ BOOL buildSaveDroidFromDroid(SAVE_DROID* psSaveDroid, DROID* psCurr, DROID_SAVE_
       psSaveDroid->asWeaps[i].lastFired = psCurr->asWeaps[i].lastFired;
     }
   }
-  else
-    psSaveDroid->asWeaps[0].name[0] = '\0';
+  else psSaveDroid->asWeaps[0].name[0] = '\0';
 
   //save out experience level
   psSaveDroid->numKills = psCurr->numKills;
@@ -4497,36 +4365,30 @@ BOOL buildSaveDroidFromDroid(SAVE_DROID* psSaveDroid, DROID* psCurr, DROID_SAVE_
   psSaveDroid->timeLastHit = psCurr->timeLastHit;
   if (psCurr->psTarget != nullptr)
   {
-    ASSERT_TEXT(psCurr->psTarget->id != 0xdddddddd,"SaveUnit found freed target");
+    ASSERT_TEXT(psCurr->psTarget->id != 0xdddddddd, "SaveUnit found freed target");
     if (psCurr->psTarget->died <= 1)
     {
       psSaveDroid->targetID = psCurr->psTarget->id;
-      if (!checkValidId(psSaveDroid->targetID))
-        psSaveDroid->targetID = UDWORD_MAX;
+      if (!checkValidId(psSaveDroid->targetID)) psSaveDroid->targetID = UDWORD_MAX;
     }
-    else
-      psSaveDroid->targetID = UDWORD_MAX;
+    else psSaveDroid->targetID = UDWORD_MAX;
   }
-  else
-    psSaveDroid->targetID = UDWORD_MAX;
+  else psSaveDroid->targetID = UDWORD_MAX;
   psSaveDroid->secondaryOrder = psCurr->secondaryOrder;
   psSaveDroid->action = psCurr->action;
   psSaveDroid->actionX = psCurr->actionX;
   psSaveDroid->actionY = psCurr->actionY;
   if (psCurr->psActionTarget != nullptr)
   {
-    ASSERT_TEXT(psCurr->psActionTarget->id != 0xdddddddd,"SaveUnit found freed action target");
+    ASSERT_TEXT(psCurr->psActionTarget->id != 0xdddddddd, "SaveUnit found freed action target");
     if (psCurr->psActionTarget->died <= 1)
     {
       psSaveDroid->actionTargetID = psCurr->psActionTarget->id;
-      if (!checkValidId(psSaveDroid->actionTargetID))
-        psSaveDroid->actionTargetID = UDWORD_MAX;
+      if (!checkValidId(psSaveDroid->actionTargetID)) psSaveDroid->actionTargetID = UDWORD_MAX;
     }
-    else
-      psSaveDroid->actionTargetID = UDWORD_MAX;
+    else psSaveDroid->actionTargetID = UDWORD_MAX;
   }
-  else
-    psSaveDroid->actionTargetID = UDWORD_MAX;
+  else psSaveDroid->actionTargetID = UDWORD_MAX;
   psSaveDroid->actionStarted = psCurr->actionStarted;
   psSaveDroid->actionPoints = psCurr->actionPoints;
   //actionHeight has been renamed to powerAccrued - AB 7/1/99
@@ -4536,31 +4398,26 @@ BOOL buildSaveDroidFromDroid(SAVE_DROID* psSaveDroid, DROID* psCurr, DROID_SAVE_
   //version 14
   if (psCurr->psTarStats != nullptr)
   {
-    ASSERT_TEXT(strlen(psCurr->psTarStats->pName) < MAX_NAME_SIZE,"writeUnitFile; psTarStat pName Error");
+    ASSERT_TEXT(strlen(psCurr->psTarStats->pName) < MAX_NAME_SIZE, "writeUnitFile; psTarStat pName Error");
     strcpy(psSaveDroid->tarStatName, psCurr->psTarStats->pName);
   }
-  else
-    strcpy(psSaveDroid->tarStatName, "");
-  if ((psCurr->psBaseStruct != nullptr) && ((UDWORD)(psCurr->psBaseStruct) != UDWORD_MAX))
+  else strcpy(psSaveDroid->tarStatName, "");
+  if ((psCurr->psBaseStruct != nullptr) && ((UDWORD) (psCurr->psBaseStruct) != UDWORD_MAX))
   {
     if (psCurr->psBaseStruct->died <= 1)
     {
       psSaveDroid->baseStructID = psCurr->psBaseStruct->id;
-      if (!checkValidId(psSaveDroid->baseStructID))
-        psSaveDroid->baseStructID = UDWORD_MAX;
+      if (!checkValidId(psSaveDroid->baseStructID)) psSaveDroid->baseStructID = UDWORD_MAX;
     }
-    else
-      psSaveDroid->baseStructID = UDWORD_MAX;
+    else psSaveDroid->baseStructID = UDWORD_MAX;
   }
-  else
-    psSaveDroid->baseStructID = UDWORD_MAX;
+  else psSaveDroid->baseStructID = UDWORD_MAX;
   psSaveDroid->group = psCurr->group;
   psSaveDroid->selected = psCurr->selected;
   //20feb			psSaveDroid->cluster = psCurr->cluster;
   psSaveDroid->died = psCurr->died;
   psSaveDroid->lastEmission = psCurr->lastEmission;
-  for (i = 0; i < MAX_PLAYERS; i++)
-    psSaveDroid->visible[i] = psCurr->visible[i];
+  for (i = 0; i < MAX_PLAYERS; i++) psSaveDroid->visible[i] = psCurr->visible[i];
 
   //version 21
   if ((psCurr->psGroup) && (psCurr->droidType != DROID_COMMAND))
@@ -4570,19 +4427,17 @@ BOOL buildSaveDroidFromDroid(SAVE_DROID* psSaveDroid, DROID* psCurr, DROID_SAVE_
       if (psCurr->psGroup->psCommander->died <= 1)
       {
         psSaveDroid->commandId = psCurr->psGroup->psCommander->id;
-        ASSERT_TEXT(checkValidId(psSaveDroid->commandId),"SaveUnit pcCommander not found");
+        ASSERT_TEXT(checkValidId(psSaveDroid->commandId), "SaveUnit pcCommander not found");
       }
       else
       {
         psSaveDroid->commandId = UDWORD_MAX;
-        ASSERT_TEXT(FALSE,"SaveUnit pcCommander died");
+        ASSERT_TEXT(FALSE, "SaveUnit pcCommander died");
       }
     }
-    else
-      psSaveDroid->commandId = UDWORD_MAX;
+    else psSaveDroid->commandId = UDWORD_MAX;
   }
-  else
-    psSaveDroid->commandId = UDWORD_MAX;
+  else psSaveDroid->commandId = UDWORD_MAX;
 
   //version 24
   psSaveDroid->resistance = psCurr->resistance;
@@ -4657,14 +4512,15 @@ BOOL buildSaveDroidFromDroid(SAVE_DROID* psSaveDroid, DROID* psCurr, DROID_SAVE_
 /*
 Writes the linked list of droids for each player to a file
 */
-BOOL writeDroidFile(char* pFileName, DROID** ppsCurrentDroidLists)
+BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists)
 {
   UDWORD player, totalDroids = 0;
-  DROID* psCurr;
-  DROID* psTrans;
+  DROID *psCurr;
+  DROID *psTrans;
 
   //total all the droids in the world
   for (player = 0; player < MAX_PLAYERS; player++)
+  {
     for (psCurr = ppsCurrentDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
     {
       totalDroids++;
@@ -4672,17 +4528,16 @@ BOOL writeDroidFile(char* pFileName, DROID** ppsCurrentDroidLists)
       if (psCurr->droidType == DROID_TRANSPORTER)
       {
         psTrans = psCurr->psGroup->psList;
-        if (((UDWORD)psTrans->psGrpNext) == 0xcdcdcdcd)
+        if (((UDWORD) psTrans->psGrpNext) == 0xcdcdcdcd)
           DBERROR(("transporter ->psGrpNext not reset"));
-        else
-          for (psTrans = psTrans->psGrpNext; psTrans != nullptr; psTrans = psTrans->psGrpNext)
-            totalDroids++;
+        for (psTrans = psTrans->psGrpNext; psTrans != nullptr; psTrans = psTrans->psGrpNext) totalDroids++;
       }
     }
+  }
 
   /* Allocate the data buffer */
   UDWORD fileSize = DROID_HEADER_SIZE + totalDroids * sizeof(SAVE_DROID);
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
     DBERROR(("Out of memory"));
@@ -4690,7 +4545,7 @@ BOOL writeDroidFile(char* pFileName, DROID** ppsCurrentDroidLists)
   }
 
   /* Put the file header on the file */
-  auto psHeader = (DROID_SAVEHEADER*)pFileData;
+  auto psHeader = (DROID_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 'd';
   psHeader->aFileType[1] = 'r';
   psHeader->aFileType[2] = 'o';
@@ -4698,10 +4553,11 @@ BOOL writeDroidFile(char* pFileName, DROID** ppsCurrentDroidLists)
   psHeader->version = CURRENT_VERSION_NUM;
   psHeader->quantity = totalDroids;
 
-  auto psSaveDroid = (SAVE_DROID*)(pFileData + DROID_HEADER_SIZE);
+  auto psSaveDroid = (SAVE_DROID *) (pFileData + DROID_HEADER_SIZE);
 
   /* Put the droid data into the buffer */
   for (player = 0; player < MAX_PLAYERS; player++)
+  {
     for (psCurr = ppsCurrentDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
     {
       //always save transporter droids that are in the mission list with an INVALID_XY
@@ -4713,22 +4569,25 @@ BOOL writeDroidFile(char* pFileName, DROID** ppsCurrentDroidLists)
 
       buildSaveDroidFromDroid(psSaveDroid, psCurr, DROID_NORMAL);
 
-      psSaveDroid = (SAVE_DROID*)((uint8_t*)psSaveDroid + sizeof(SAVE_DROID));
+      psSaveDroid = (SAVE_DROID *) ((uint8_t *) psSaveDroid + sizeof(SAVE_DROID));
       // if transporter save any droids in the grp
       if (psCurr->droidType == DROID_TRANSPORTER)
       {
         psTrans = psCurr->psGroup->psList;
         for (psTrans = psCurr->psGroup->psList; psTrans != nullptr; psTrans = psTrans->psGrpNext)
+        {
           if (psTrans->droidType != DROID_TRANSPORTER)
           {
             buildSaveDroidFromDroid(psSaveDroid, psTrans, DROID_ON_TRANSPORT);
-            psSaveDroid = (SAVE_DROID*)((uint8_t*)psSaveDroid + sizeof(SAVE_DROID));
+            psSaveDroid = (SAVE_DROID *) ((uint8_t *) psSaveDroid + sizeof(SAVE_DROID));
           }
+        }
       }
     }
+  }
 
   /* Write the data to the file */
-  FILE* pFile = fopen(pFileName, "wb");
+  FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
     DBERROR(("Couldn't open file %s", pFileName));
@@ -4752,15 +4611,16 @@ BOOL writeDroidFile(char* pFileName, DROID** ppsCurrentDroidLists)
 
   return TRUE;
 
-error: if (pFileData != nullptr)
+error:
+  if (pFileData != nullptr)
     FREE(pFileData);
   return FALSE;
 }
 
-BOOL loadSaveStructure(uint8_t* pFileData, UDWORD filesize)
+BOOL loadSaveStructure(uint8_t *pFileData, UDWORD filesize)
 {
   /* Check the file type */
-  auto psHeader = (STRUCT_SAVEHEADER*)pFileData;
+  auto psHeader = (STRUCT_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 's' || psHeader->aFileType[1] != 't' || psHeader->aFileType[2] != 'r' || psHeader->aFileType[3] != 'u')
   {
     DBERROR(("loadSaveStructure: Incorrect file type"));
@@ -4776,21 +4636,9 @@ BOOL loadSaveStructure(uint8_t* pFileData, UDWORD filesize)
     DBERROR(("StructLoad: unsupported save format version %d",psHeader->version));
     return FALSE;
   }
-  if (psHeader->version < VERSION_9)
-  {
-    if (!loadSaveStructureV7(pFileData, filesize, psHeader->quantity))
-      return FALSE;
-  }
-  else if (psHeader->version <= VERSION_19)
-  {
-    if (!loadSaveStructureV19(pFileData, filesize, psHeader->quantity, psHeader->version))
-      return FALSE;
-  }
-  else if (psHeader->version <= CURRENT_VERSION_NUM)
-  {
-    if (!loadSaveStructureV(pFileData, filesize, psHeader->quantity, psHeader->version))
-      return FALSE;
-  }
+  if (psHeader->version < VERSION_9) { if (!loadSaveStructureV7(pFileData, filesize, psHeader->quantity)) return FALSE; }
+  else if (psHeader->version <= VERSION_19) { if (!loadSaveStructureV19(pFileData, filesize, psHeader->quantity, psHeader->version)) return FALSE; }
+  else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveStructureV(pFileData, filesize, psHeader->quantity, psHeader->version)) return FALSE; }
   else
   {
     DBERROR(("StructLoad: undefined save format version %d",psHeader->version));
@@ -4801,15 +4649,15 @@ BOOL loadSaveStructure(uint8_t* pFileData, UDWORD filesize)
 }
 
 /* code specific to version 7 of a save structure */
-BOOL loadSaveStructureV7(uint8_t* pFileData, UDWORD filesize, UDWORD numStructures)
+BOOL loadSaveStructureV7(uint8_t *pFileData, UDWORD filesize, UDWORD numStructures)
 {
   SAVE_STRUCTURE_V2 sSaveStructure;
-  STRUCTURE* psStructure;
-  REPAIR_FACILITY* psRepair;
-  STRUCTURE_STATS* psStats = nullptr;
+  STRUCTURE *psStructure;
+  REPAIR_FACILITY *psRepair;
+  STRUCTURE_STATS *psStats = nullptr;
   UDWORD NumberOfSkippedStructures = 0;
 
-  SAVE_STRUCTURE_V2* psSaveStructure = &sSaveStructure;
+  SAVE_STRUCTURE_V2 *psSaveStructure = &sSaveStructure;
 
   if ((sizeof(SAVE_STRUCTURE_V2) * numStructures + STRUCT_HEADER_SIZE) > filesize)
   {
@@ -4818,7 +4666,7 @@ BOOL loadSaveStructureV7(uint8_t* pFileData, UDWORD filesize, UDWORD numStructur
   }
 
   /* Load in the structure data */
-  for (UDWORD count = 0; count < numStructures; count ++, pFileData += sizeof(SAVE_STRUCTURE_V2))
+  for (UDWORD count = 0; count < numStructures; count++, pFileData += sizeof(SAVE_STRUCTURE_V2))
   {
     memcpy(psSaveStructure, pFileData, sizeof(SAVE_STRUCTURE_V2));
 
@@ -4832,8 +4680,7 @@ BOOL loadSaveStructureV7(uint8_t* pFileData, UDWORD filesize, UDWORD numStructur
     //get the stats for this structure
     BOOL found = FALSE;
 
-    if (!getSaveObjectName(psSaveStructure->name))
-      continue;
+    if (!getSaveObjectName(psSaveStructure->name)) continue;
 
     for (UDWORD statInc = 0; statInc < numStructureStats; statInc++)
     {
@@ -4863,8 +4710,7 @@ BOOL loadSaveStructureV7(uint8_t* pFileData, UDWORD filesize, UDWORD numStructur
       psStructure = getTileStructure(psSaveStructure->x >> TILE_SHIFT, psSaveStructure->y >> TILE_SHIFT);
       if (psStructure == nullptr)
       {
-        DBERROR(("No owning structure for module - %s for player - %d", getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure),
-                  psSaveStructure->player));
+        DBERROR(("No owning structure for module - %s for player - %d", getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure), psSaveStructure->player));
         //ignore this module
         continue;
       }
@@ -4878,18 +4724,14 @@ BOOL loadSaveStructureV7(uint8_t* pFileData, UDWORD filesize, UDWORD numStructur
     }*/
 
     //check not trying to build too near the edge
-    if (((psSaveStructure->x >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->x >> TILE_SHIFT) > static_cast<SDWORD>(mapWidth -
-      TOO_NEAR_EDGE)))
+    if (((psSaveStructure->x >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->x >> TILE_SHIFT) > static_cast<SDWORD>(mapWidth - TOO_NEAR_EDGE)))
     {
-      DBERROR(("Structure %s, x coord too near the edge of the map. id - %d", getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure),
-                psSaveStructure->id));
+      DBERROR(("Structure %s, x coord too near the edge of the map. id - %d", getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure), psSaveStructure->id));
       continue;
     }
-    if (((psSaveStructure->y >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->y >> TILE_SHIFT) > static_cast<SDWORD>(mapHeight -
-      TOO_NEAR_EDGE)))
+    if (((psSaveStructure->y >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->y >> TILE_SHIFT) > static_cast<SDWORD>(mapHeight - TOO_NEAR_EDGE)))
     {
-      DBERROR(("Structure %s, y coord too near the edge of the map. id - %d", getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure),
-                psSaveStructure->id));
+      DBERROR(("Structure %s, y coord too near the edge of the map. id - %d", getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure), psSaveStructure->id));
       continue;
     }
 
@@ -4919,12 +4761,10 @@ BOOL loadSaveStructureV7(uint8_t* pFileData, UDWORD filesize, UDWORD numStructur
     psStructure->burnStart = burnTime;
 
     psStructure->status = psSaveStructure->status;
-    if (psStructure->status == SS_BUILT)
-      buildingComplete(psStructure);
+    if (psStructure->status == SS_BUILT) buildingComplete(psStructure);
 
     //if not a save game, don't want to overwrite any of the stats so continue
-    if (gameType != GTYPE_SAVE_START)
-      continue;
+    if (gameType != GTYPE_SAVE_START) continue;
 
     psStructure->currentBuildPts = static_cast<SWORD>(psSaveStructure->currentBuildPts);
     //		psStructure->body = psSaveStructure->body;
@@ -4935,37 +4775,34 @@ BOOL loadSaveStructureV7(uint8_t* pFileData, UDWORD filesize, UDWORD numStructur
     {
       case REF_FACTORY:
         //NOT DONE AT PRESENT
-        ((FACTORY*)psStructure->pFunctionality)->capacity = static_cast<uint8_t>(psSaveStructure->capacity);
-      //((FACTORY *)psStructure->pFunctionality)->productionOutput = psSaveStructure->
-      //	output;
-      //((FACTORY *)psStructure->pFunctionality)->quantity = psSaveStructure->
-      //	quantity;
-      //((FACTORY *)psStructure->pFunctionality)->timeStarted = gameTime -
-      //	savedGameTime - (psSaveStructure->timeStarted);
-      //((FACTORY*)psStructure->pFunctionality)->timeToBuild = ((DROID_TEMPLATE *)
-      //	psSaveStructure->subjectInc)->buildPoints / ((FACTORY *)psStructure->pFunctionality)->
-      //	productionOutput;
+        ((FACTORY *) psStructure->pFunctionality)->capacity = static_cast<uint8_t>(psSaveStructure->capacity);
+        //((FACTORY *)psStructure->pFunctionality)->productionOutput = psSaveStructure->
+        //	output;
+        //((FACTORY *)psStructure->pFunctionality)->quantity = psSaveStructure->
+        //	quantity;
+        //((FACTORY *)psStructure->pFunctionality)->timeStarted = gameTime -
+        //	savedGameTime - (psSaveStructure->timeStarted);
+        //((FACTORY*)psStructure->pFunctionality)->timeToBuild = ((DROID_TEMPLATE *)
+        //	psSaveStructure->subjectInc)->buildPoints / ((FACTORY *)psStructure->pFunctionality)->
+        //	productionOutput;
 
-      //adjust the module structures IMD
-        if (psSaveStructure->capacity)
-          psStructure->sDisplay.imd = factoryModuleIMDs[psSaveStructure->capacity - 1][0];
+        //adjust the module structures IMD
+        if (psSaveStructure->capacity) psStructure->sDisplay.imd = factoryModuleIMDs[psSaveStructure->capacity - 1][0];
         break;
       case REF_RESEARCH:
-        ((RESEARCH_FACILITY*)psStructure->pFunctionality)->capacity = psSaveStructure->capacity;
-        ((RESEARCH_FACILITY*)psStructure->pFunctionality)->researchPoints = psSaveStructure->output;
-        ((RESEARCH_FACILITY*)psStructure->pFunctionality)->timeStarted = (psSaveStructure->timeStarted);
+        ((RESEARCH_FACILITY *) psStructure->pFunctionality)->capacity = psSaveStructure->capacity;
+        ((RESEARCH_FACILITY *) psStructure->pFunctionality)->researchPoints = psSaveStructure->output;
+        ((RESEARCH_FACILITY *) psStructure->pFunctionality)->timeStarted = (psSaveStructure->timeStarted);
         if (psSaveStructure->subjectInc != -1)
         {
-          ((RESEARCH_FACILITY*)psStructure->pFunctionality)->psSubject = (BASE_STATS*)(asResearch + psSaveStructure->subjectInc);
-          ((RESEARCH_FACILITY*)psStructure->pFunctionality)->timeToResearch = (asResearch + psSaveStructure->subjectInc)->researchPoints / ((
-            RESEARCH_FACILITY*)psStructure->pFunctionality)->researchPoints;
+          ((RESEARCH_FACILITY *) psStructure->pFunctionality)->psSubject = static_cast<BASE_STATS *>(asResearch + psSaveStructure->subjectInc);
+          ((RESEARCH_FACILITY *) psStructure->pFunctionality)->timeToResearch = (asResearch + psSaveStructure->subjectInc)->researchPoints / ((RESEARCH_FACILITY *) psStructure->pFunctionality)->researchPoints;
         }
-      //adjust the module structures IMD
-        if (psSaveStructure->capacity)
-          psStructure->sDisplay.imd = researchModuleIMDs[psSaveStructure->capacity - 1];
+        //adjust the module structures IMD
+        if (psSaveStructure->capacity) psStructure->sDisplay.imd = researchModuleIMDs[psSaveStructure->capacity - 1];
         break;
       case REF_REPAIR_FACILITY: //CODE THIS SOMETIME
-        psRepair = ((REPAIR_FACILITY*)psStructure->pFunctionality);
+        psRepair = ((REPAIR_FACILITY *) psStructure->pFunctionality);
         psRepair->psDeliveryPoint = nullptr;
         psRepair->psObj = nullptr;
         psRepair->currentPtsAdded = 0;
@@ -4980,41 +4817,34 @@ BOOL loadSaveStructureV7(uint8_t* pFileData, UDWORD filesize, UDWORD numStructur
 }
 
 //return id of a research topic based on the name
-UDWORD getResearchIdFromName(const char* pName)
+UDWORD getResearchIdFromName(const char *pName)
 {
-  for (UDWORD inc = 0; inc < numResearch; inc++)
-    if (!strcmp(asResearch[inc].pName, pName))
-      return inc;
+  for (UDWORD inc = 0; inc < numResearch; inc++) { if (!strcmp(asResearch[inc].pName, pName)) return inc; }
 
   DBERROR(("Unknown research - %s", pName));
   return UDWORD_MAX;
 }
 
 /* code for version upto 19of a save structure */
-BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructures, UDWORD version)
+BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructures, UDWORD version)
 {
   SAVE_STRUCTURE_V17 sSaveStructure;
-  STRUCTURE* psStructure;
-  RESEARCH_FACILITY* psResearch;
-  REPAIR_FACILITY* psRepair;
-  STRUCTURE_STATS* psStats = nullptr;
-  STRUCTURE_STATS* psModule;
+  STRUCTURE *psStructure;
+  RESEARCH_FACILITY *psResearch;
+  REPAIR_FACILITY *psRepair;
+  STRUCTURE_STATS *psStats = nullptr;
+  STRUCTURE_STATS *psModule;
   UDWORD capacity;
   UDWORD NumberOfSkippedStructures = 0;
   UDWORD sizeOfSaveStruture;
 
-  if (version < VERSION_12)
-    sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V2);
-  else if (version < VERSION_14)
-    sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V12);
-  else if (version <= VERSION_14)
-    sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V14);
-  else if (version <= VERSION_16)
-    sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V15);
-  else
-    sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V17);
+  if (version < VERSION_12) sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V2);
+  else if (version < VERSION_14) sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V12);
+  else if (version <= VERSION_14) sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V14);
+  else if (version <= VERSION_16) sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V15);
+  else sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V17);
 
-  SAVE_STRUCTURE_V17* psSaveStructure = &sSaveStructure;
+  SAVE_STRUCTURE_V17 *psSaveStructure = &sSaveStructure;
 
   if ((sizeOfSaveStruture * numStructures + STRUCT_HEADER_SIZE) > filesize)
   {
@@ -5023,7 +4853,7 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
   }
 
   /* Load in the structure data */
-  for (UDWORD count = 0; count < numStructures; count ++, pFileData += sizeOfSaveStruture)
+  for (UDWORD count = 0; count < numStructures; count++, pFileData += sizeOfSaveStruture)
   {
     memcpy(psSaveStructure, pFileData, sizeOfSaveStruture);
 
@@ -5037,8 +4867,7 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
     //get the stats for this structure
     BOOL found = FALSE;
 
-    if (!getSaveObjectName(psSaveStructure->name))
-      continue;
+    if (!getSaveObjectName(psSaveStructure->name)) continue;
 
     for (UDWORD statInc = 0; statInc < numStructureStats; statInc++)
     {
@@ -5076,14 +4905,12 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
         continue;
     }*/
     //check not trying to build too near the edge
-    if (((psSaveStructure->x >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->x >> TILE_SHIFT) > static_cast<SDWORD>(mapWidth -
-      TOO_NEAR_EDGE)))
+    if (((psSaveStructure->x >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->x >> TILE_SHIFT) > static_cast<SDWORD>(mapWidth - TOO_NEAR_EDGE)))
     {
       DBERROR(("Structure %s, x coord too near the edge of the map. id - %d", getSaveStructNameV19(psSaveStructure), psSaveStructure->id));
       continue;
     }
-    if (((psSaveStructure->y >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->y >> TILE_SHIFT) > static_cast<SDWORD>(mapHeight -
-      TOO_NEAR_EDGE)))
+    if (((psSaveStructure->y >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->y >> TILE_SHIFT) > static_cast<SDWORD>(mapHeight - TOO_NEAR_EDGE)))
     {
       DBERROR(("Structure %s, y coord too near the edge of the map. id - %d", getSaveStructNameV19(psSaveStructure), psSaveStructure->id));
       continue;
@@ -5114,20 +4941,19 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
     UDWORD burnTime = psSaveStructure->burnStart;
     psStructure->burnStart = burnTime;
     if (version >= VERSION_14)
+    {
       for (UDWORD i = 0; i < MAX_PLAYERS; i++)
       {
         psStructure->visible[i] = psSaveStructure->visible[i];
         //set the Tile flag if visible for the selectedPlayer
-        if ((i == selectedPlayer) AND (psStructure->visible[i] == UBYTE_MAX))
-          setStructTileDraw(psStructure);
+        if ((i == selectedPlayer) AND (psStructure->visible[i] == UBYTE_MAX)) setStructTileDraw(psStructure);
       }
+    }
     psStructure->status = psSaveStructure->status;
-    if (psStructure->status == SS_BUILT)
-      buildingComplete(psStructure);
+    if (psStructure->status == SS_BUILT) buildingComplete(psStructure);
 
     //if not a save game, don't want to overwrite any of the stats so continue
-    if ((gameType != GTYPE_SAVE_START) AND (gameType != GTYPE_SAVE_MIDMISSION))
-      continue;
+    if ((gameType != GTYPE_SAVE_START) AND (gameType != GTYPE_SAVE_MIDMISSION)) continue;
 
     if (version <= VERSION_16)
     {
@@ -5150,7 +4976,7 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
         //if factory save the current build info
         if (version >= VERSION_12)
         {
-          auto psFactory = ((FACTORY*)psStructure->pFunctionality);
+          auto psFactory = ((FACTORY *) psStructure->pFunctionality);
           psFactory->capacity = 0;//capacity reset during module build (uint8_t)psSaveStructure->capacity;
           //this is set up during module build - if the stats have changed it will also set up with the latest value
           //psFactory->productionOutput = (uint8_t)psSaveStructure->output;
@@ -5178,31 +5004,29 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
           //if factory reset the delivery points
           //this trashes the flag pos pointer but flag pos list is cleared when flags load
           //assemblyCheck
-          *(UDWORD*)(&psFactory->psAssemblyPoint) = psSaveStructure->factoryInc;
+          *(UDWORD *) (&psFactory->psAssemblyPoint) = psSaveStructure->factoryInc;
           //if factory was building find the template from the unique ID
-          if (psSaveStructure->subjectInc == UDWORD_MAX)
-            psFactory->psSubject = nullptr;
+          if (psSaveStructure->subjectInc == UDWORD_MAX) psFactory->psSubject = nullptr;
           else
           {
-            psFactory->psSubject = (BASE_STATS*)getTemplateFromMultiPlayerID(psSaveStructure->subjectInc);
+            psFactory->psSubject = static_cast<BASE_STATS *>(getTemplateFromMultiPlayerID(psSaveStructure->subjectInc));
             //if the build has started set the powerAccrued = 
             //powerRequired to sync the interface
-            if (psFactory->timeStarted != ACTION_START_TIME AND psFactory->psSubject)
-              psFactory->powerAccrued = ((DROID_TEMPLATE*)psFactory->psSubject)->powerPoints;
+            if (psFactory->timeStarted != ACTION_START_TIME AND psFactory->psSubject) psFactory->powerAccrued = static_cast<DROID_TEMPLATE *>(psFactory->psSubject)->powerPoints;
           }
         }
         break;
       case REF_RESEARCH:
-        psResearch = ((RESEARCH_FACILITY*)psStructure->pFunctionality);
+        psResearch = ((RESEARCH_FACILITY *) psStructure->pFunctionality);
         psResearch->capacity = 0;//capacity set when module loaded psSaveStructure->capacity;
-      //this is set up during module build - if the stats have changed it will also set up with the latest value
-      //psResearch->researchPoints = psSaveStructure->output;
+        //this is set up during module build - if the stats have changed it will also set up with the latest value
+        //psResearch->researchPoints = psSaveStructure->output;
         psResearch->powerAccrued = psSaveStructure->powerAccrued;
-      //clear subject
+        //clear subject
         psResearch->psSubject = nullptr;
         psResearch->timeToResearch = 0;
         psResearch->timeStarted = 0;
-      //set the subject
+        //set the subject
         if (saveGameVersion >= VERSION_15)
         {
           if (psSaveStructure->subjectInc != UDWORD_MAX)
@@ -5210,7 +5034,7 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
             UDWORD researchId = getResearchIdFromName(psSaveStructure->researchName);
             if (researchId != UDWORD_MAX)
             {
-              psResearch->psSubject = (BASE_STATS*)(asResearch + researchId);
+              psResearch->psSubject = static_cast<BASE_STATS *>(asResearch + researchId);
               psResearch->timeToResearch = (asResearch + researchId)->researchPoints / psResearch->researchPoints;
               psResearch->timeStarted = psSaveStructure->timeStarted;
             }
@@ -5227,14 +5051,13 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
           psResearch->timeStarted = (psSaveStructure->timeStarted);
           if (psSaveStructure->subjectInc != UDWORD_MAX)
           {
-            psResearch->psSubject = (BASE_STATS*)(asResearch + psSaveStructure->subjectInc);
+            psResearch->psSubject = static_cast<BASE_STATS *>(asResearch + psSaveStructure->subjectInc);
             psResearch->timeToResearch = (asResearch + psSaveStructure->subjectInc)->researchPoints / psResearch->researchPoints;
           }
         }
-      //if started research, set powerAccrued = powerRequired
-        if (psResearch->timeStarted != ACTION_START_TIME AND psResearch->psSubject)
-          psResearch->powerAccrued = ((RESEARCH*)psResearch->psSubject)->researchPower;
-      //adjust the module structures IMD
+        //if started research, set powerAccrued = powerRequired
+        if (psResearch->timeStarted != ACTION_START_TIME AND psResearch->psSubject) psResearch->powerAccrued = static_cast<RESEARCH *>(psResearch->psSubject)->researchPower;
+        //adjust the module structures IMD
         if (psSaveStructure->capacity)
         {
           psModule = getModuleStat(psStructure);
@@ -5256,17 +5079,16 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
         }
         break;
       case REF_RESOURCE_EXTRACTOR:
-        ((RES_EXTRACTOR*)psStructure->pFunctionality)->power = psSaveStructure->output;
-      //if run out of power, then the res_extractor should be inactive
-        if (psSaveStructure->output == 0)
-          ((RES_EXTRACTOR*)psStructure->pFunctionality)->active = FALSE;
+        ((RES_EXTRACTOR *) psStructure->pFunctionality)->power = psSaveStructure->output;
+        //if run out of power, then the res_extractor should be inactive
+        if (psSaveStructure->output == 0) ((RES_EXTRACTOR *) psStructure->pFunctionality)->active = FALSE;
         break;
       case REF_REPAIR_FACILITY: //CODE THIS SOMETIME
         if (version >= VERSION_19)
         {
-          psRepair = ((REPAIR_FACILITY*)psStructure->pFunctionality);
+          psRepair = ((REPAIR_FACILITY *) psStructure->pFunctionality);
 
-          psRepair->power = ((REPAIR_DROID_FUNCTION*)psStructure->pStructureType->asFuncList[0])->repairPoints;
+          psRepair->power = static_cast<REPAIR_DROID_FUNCTION *>(psStructure->pStructureType->asFuncList[0])->repairPoints;
           psRepair->timeStarted = psSaveStructure->droidTimeStarted;
           psRepair->powerAccrued = psSaveStructure->powerAccrued;
           psRepair->currentPtsAdded = 0;
@@ -5276,20 +5098,18 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
           //assemblyCheck
           psRepair->psDeliveryPoint = nullptr;
           //if factory was building find the template from the unique ID
-          if (psSaveStructure->subjectInc == UDWORD_MAX)
-            psRepair->psObj = nullptr;
+          if (psSaveStructure->subjectInc == UDWORD_MAX) psRepair->psObj = nullptr;
           else
           {
             psRepair->psObj = getBaseObjFromId(psSaveStructure->subjectInc);
             //if the build has started set the powerAccrued = 
             //powerRequired to sync the interface
-            if (psRepair->timeStarted != ACTION_START_TIME AND psRepair->psObj)
-              psRepair->powerAccrued = powerReqForDroidRepair((DROID*)psRepair->psObj);
+            if (psRepair->timeStarted != ACTION_START_TIME AND psRepair->psObj) psRepair->powerAccrued = powerReqForDroidRepair((DROID *) psRepair->psObj);
           }
         }
         else
         {
-          psRepair = ((REPAIR_FACILITY*)psStructure->pFunctionality);
+          psRepair = ((REPAIR_FACILITY *) psStructure->pFunctionality);
           //init so setAssemplyPoint check will re-allocate one
           psRepair->psObj = nullptr;
           psRepair->psDeliveryPoint = nullptr;
@@ -5298,8 +5118,7 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
     }
     //get the base body points
     psStructure->body = static_cast<UWORD>(structureBody(psStructure));
-    if (psSaveStructure->body < psStructure->body)
-      psStructure->body = static_cast<UWORD>(psSaveStructure->body);
+    if (psSaveStructure->body < psStructure->body) psStructure->body = static_cast<UWORD>(psSaveStructure->body);
     //set the build status from the build points
     psStructure->currentBuildPts = static_cast<SWORD>(psStructure->pStructureType->buildPoints);
     if (psSaveStructure->currentBuildPts < psStructure->currentBuildPts)
@@ -5315,17 +5134,15 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
       {
         case REF_POWER_GEN:
           checkForResExtractors(psStructure);
-          if (selectedPlayer == psStructure->player)
-            audio_PlayObjStaticTrack(psStructure, ID_SOUND_POWER_HUM);
+          if (selectedPlayer == psStructure->player) audio_PlayObjStaticTrack(psStructure, ID_SOUND_POWER_HUM);
           break;
         case REF_RESOURCE_EXTRACTOR:
           //only try and connect if power left in
-          if (((RES_EXTRACTOR*)psStructure->pFunctionality)->power != 0)
+          if (((RES_EXTRACTOR *) psStructure->pFunctionality)->power != 0)
           {
             checkForPowerGen(psStructure);
             /* GJ HACK! - add anim to deriks */
-            if (psStructure->psCurAnim == nullptr)
-              psStructure->psCurAnim = animObj_Add(psStructure, ID_ANIM_DERIK, 0, 0);
+            if (psStructure->psCurAnim == nullptr) psStructure->psCurAnim = animObj_Add(psStructure, ID_ANIM_DERIK, 0, 0);
           }
 
           break;
@@ -5346,26 +5163,24 @@ BOOL loadSaveStructureV19(uint8_t* pFileData, UDWORD filesize, UDWORD numStructu
 }
 
 /* code for versions after version 20 of a save structure */
-BOOL loadSaveStructureV(uint8_t* pFileData, UDWORD filesize, UDWORD numStructures, UDWORD version)
+BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructures, UDWORD version)
 {
   SAVE_STRUCTURE sSaveStructure;
-  STRUCTURE* psStructure;
-  FACTORY* psFactory;
-  RESEARCH_FACILITY* psResearch;
-  REPAIR_FACILITY* psRepair;
-  REARM_PAD* psReArmPad;
-  STRUCTURE_STATS* psStats = nullptr;
-  STRUCTURE_STATS* psModule;
+  STRUCTURE *psStructure;
+  FACTORY *psFactory;
+  RESEARCH_FACILITY *psResearch;
+  REPAIR_FACILITY *psRepair;
+  REARM_PAD *psReArmPad;
+  STRUCTURE_STATS *psStats = nullptr;
+  STRUCTURE_STATS *psModule;
   UDWORD capacity;
   UDWORD NumberOfSkippedStructures = 0;
   UDWORD sizeOfSaveStruture = 0;
 
-  if (version <= VERSION_20)
-    sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V20);
-  else if (version <= CURRENT_VERSION_NUM)
-    sizeOfSaveStruture = sizeof(SAVE_STRUCTURE);
+  if (version <= VERSION_20) sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V20);
+  else if (version <= CURRENT_VERSION_NUM) sizeOfSaveStruture = sizeof(SAVE_STRUCTURE);
 
-  SAVE_STRUCTURE* psSaveStructure = &sSaveStructure;
+  SAVE_STRUCTURE *psSaveStructure = &sSaveStructure;
 
   if ((sizeOfSaveStruture * numStructures + STRUCT_HEADER_SIZE) > filesize)
   {
@@ -5374,7 +5189,7 @@ BOOL loadSaveStructureV(uint8_t* pFileData, UDWORD filesize, UDWORD numStructure
   }
 
   /* Load in the structure data */
-  for (UDWORD count = 0; count < numStructures; count ++, pFileData += sizeOfSaveStruture)
+  for (UDWORD count = 0; count < numStructures; count++, pFileData += sizeOfSaveStruture)
   {
     memcpy(psSaveStructure, pFileData, sizeOfSaveStruture);
 
@@ -5388,8 +5203,7 @@ BOOL loadSaveStructureV(uint8_t* pFileData, UDWORD filesize, UDWORD numStructure
     //get the stats for this structure
     BOOL found = FALSE;
 
-    if (!getSaveObjectName(psSaveStructure->name))
-      continue;
+    if (!getSaveObjectName(psSaveStructure->name)) continue;
 
     for (UDWORD statInc = 0; statInc < numStructureStats; statInc++)
     {
@@ -5427,14 +5241,12 @@ BOOL loadSaveStructureV(uint8_t* pFileData, UDWORD filesize, UDWORD numStructure
         continue;
     }*/
     //check not trying to build too near the edge
-    if (((psSaveStructure->x >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->x >> TILE_SHIFT) > static_cast<SDWORD>(mapWidth -
-      TOO_NEAR_EDGE)))
+    if (((psSaveStructure->x >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->x >> TILE_SHIFT) > static_cast<SDWORD>(mapWidth - TOO_NEAR_EDGE)))
     {
       DBERROR(("Structure %s, x coord too near the edge of the map. id - %d", getSaveStructNameV(psSaveStructure), psSaveStructure->id));
       continue;
     }
-    if (((psSaveStructure->y >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->y >> TILE_SHIFT) > static_cast<SDWORD>(mapHeight -
-      TOO_NEAR_EDGE)))
+    if (((psSaveStructure->y >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->y >> TILE_SHIFT) > static_cast<SDWORD>(mapHeight - TOO_NEAR_EDGE)))
     {
       DBERROR(("Structure %s, y coord too near the edge of the map. id - %d", getSaveStructNameV(psSaveStructure), psSaveStructure->id));
       continue;
@@ -5468,17 +5280,14 @@ BOOL loadSaveStructureV(uint8_t* pFileData, UDWORD filesize, UDWORD numStructure
     {
       psStructure->visible[i] = psSaveStructure->visible[i];
       //set the Tile flag if visible for the selectedPlayer
-      if ((i == selectedPlayer) AND (psStructure->visible[i] == UBYTE_MAX))
-        setStructTileDraw(psStructure);
+      if ((i == selectedPlayer) AND (psStructure->visible[i] == UBYTE_MAX)) setStructTileDraw(psStructure);
     }
 
     psStructure->status = psSaveStructure->status;
-    if (psStructure->status == SS_BUILT)
-      buildingComplete(psStructure);
+    if (psStructure->status == SS_BUILT) buildingComplete(psStructure);
 
     //if not a save game, don't want to overwrite any of the stats so continue
-    if ((gameType != GTYPE_SAVE_START) AND (gameType != GTYPE_SAVE_MIDMISSION))
-      continue;
+    if ((gameType != GTYPE_SAVE_START) AND (gameType != GTYPE_SAVE_MIDMISSION)) continue;
 
     psStructure->currentBuildPts = static_cast<SWORD>(psSaveStructure->currentBuildPts);
     psStructure->currentPowerAccrued = psSaveStructure->currentPowerAccrued;
@@ -5492,17 +5301,17 @@ BOOL loadSaveStructureV(uint8_t* pFileData, UDWORD filesize, UDWORD numStructure
       case REF_VTOL_FACTORY:
       case REF_CYBORG_FACTORY:
         //if factory save the current build info
-        psFactory = ((FACTORY*)psStructure->pFunctionality);
+        psFactory = ((FACTORY *) psStructure->pFunctionality);
         psFactory->capacity = 0;//capacity reset during module build (uint8_t)psSaveStructure->capacity;
-      //this is set up during module build - if the stats have changed it will also set up with the latest value
-      //psFactory->productionOutput = (uint8_t)psSaveStructure->output;
+        //this is set up during module build - if the stats have changed it will also set up with the latest value
+        //psFactory->productionOutput = (uint8_t)psSaveStructure->output;
         psFactory->quantity = static_cast<uint8_t>(psSaveStructure->quantity);
         psFactory->timeStarted = psSaveStructure->droidTimeStarted;
         psFactory->powerAccrued = psSaveStructure->powerAccrued;
         psFactory->timeToBuild = psSaveStructure->timeToBuild;
         psFactory->timeStartHold = psSaveStructure->timeStartHold;
 
-      //adjust the module structures IMD
+        //adjust the module structures IMD
         if (psSaveStructure->capacity)
         {
           psModule = getModuleStat(psStructure);
@@ -5514,35 +5323,32 @@ BOOL loadSaveStructureV(uint8_t* pFileData, UDWORD filesize, UDWORD numStructure
             capacity--;
           }
         }
-      // imd set by building modules
-      //	psStructure->sDisplay.imd = factoryModuleIMDs[psSaveStructure->capacity-1][0];
+        // imd set by building modules
+        //	psStructure->sDisplay.imd = factoryModuleIMDs[psSaveStructure->capacity-1][0];
 
-      //if factory reset the delivery points
-      //this trashes the flag pos pointer but flag pos list is cleared when flags load
-      //assemblyCheck
-        *(UDWORD*)(&psFactory->psAssemblyPoint) = psSaveStructure->factoryInc;
-      //if factory was building find the template from the unique ID
-        if (psSaveStructure->subjectInc == UDWORD_MAX)
-          psFactory->psSubject = nullptr;
+        //if factory reset the delivery points
+        //this trashes the flag pos pointer but flag pos list is cleared when flags load
+        //assemblyCheck
+        *(UDWORD *) (&psFactory->psAssemblyPoint) = psSaveStructure->factoryInc;
+        //if factory was building find the template from the unique ID
+        if (psSaveStructure->subjectInc == UDWORD_MAX) psFactory->psSubject = nullptr;
         else
         {
-          psFactory->psSubject = (BASE_STATS*)getTemplateFromMultiPlayerID(psSaveStructure->subjectInc);
+          psFactory->psSubject = static_cast<BASE_STATS *>(getTemplateFromMultiPlayerID(psSaveStructure->subjectInc));
           //if the build has started set the powerAccrued = 
           //powerRequired to sync the interface
-          if (psFactory->timeStarted != ACTION_START_TIME AND psFactory->psSubject)
-            psFactory->powerAccrued = ((DROID_TEMPLATE*)psFactory->psSubject)->powerPoints;
+          if (psFactory->timeStarted != ACTION_START_TIME AND psFactory->psSubject) psFactory->powerAccrued = static_cast<DROID_TEMPLATE *>(psFactory->psSubject)->powerPoints;
         }
         if (version >= VERSION_21)//version 21
           //reset command id in loadStructSetPointers
-          *(UDWORD*)(&psFactory->psCommander) = psSaveStructure->commandId;
-      //secondary order added - AB 22/04/99
-        if (version >= VERSION_32)
-          psFactory->secondaryOrder = psSaveStructure->dummy2;
+          *(UDWORD *) (&psFactory->psCommander) = psSaveStructure->commandId;
+        //secondary order added - AB 22/04/99
+        if (version >= VERSION_32) psFactory->secondaryOrder = psSaveStructure->dummy2;
         break;
       case REF_RESEARCH:
-        psResearch = ((RESEARCH_FACILITY*)psStructure->pFunctionality);
+        psResearch = ((RESEARCH_FACILITY *) psStructure->pFunctionality);
         psResearch->capacity = 0;//capacity set when module loaded psSaveStructure->capacity;
-      //adjust the module structures IMD
+        //adjust the module structures IMD
         if (psSaveStructure->capacity)
         {
           psModule = getModuleStat(psStructure);
@@ -5550,29 +5356,27 @@ BOOL loadSaveStructureV(uint8_t* pFileData, UDWORD filesize, UDWORD numStructure
           //build the appropriate number of modules
           buildStructure(psModule, psStructure->x, psStructure->y, psStructure->player, FALSE);
         }
-      //this is set up during module build - if the stats have changed it will also set up with the latest value
+        //this is set up during module build - if the stats have changed it will also set up with the latest value
         psResearch->powerAccrued = psSaveStructure->powerAccrued;
-      //clear subject
+        //clear subject
         psResearch->psSubject = nullptr;
         psResearch->timeToResearch = 0;
         psResearch->timeStarted = 0;
         psResearch->timeStartHold = 0;
-      //set the subject
+        //set the subject
         if (psSaveStructure->subjectInc != UDWORD_MAX)
         {
           UDWORD researchId = getResearchIdFromName(psSaveStructure->researchName);
           if (researchId != UDWORD_MAX)
           {
-            psResearch->psSubject = (BASE_STATS*)(asResearch + researchId);
+            psResearch->psSubject = static_cast<BASE_STATS *>(asResearch + researchId);
             psResearch->timeToResearch = (asResearch + researchId)->researchPoints / psResearch->researchPoints;
             psResearch->timeStarted = psSaveStructure->timeStarted;
-            if (saveGameVersion >= VERSION_20)
-              psResearch->timeStartHold = psSaveStructure->timeStartHold;
+            if (saveGameVersion >= VERSION_20) psResearch->timeStartHold = psSaveStructure->timeStartHold;
           }
         }
-      //if started research, set powerAccrued = powerRequired
-        if (psResearch->timeStarted != ACTION_START_TIME AND psResearch->psSubject)
-          psResearch->powerAccrued = ((RESEARCH*)psResearch->psSubject)->researchPower;
+        //if started research, set powerAccrued = powerRequired
+        if (psResearch->timeStarted != ACTION_START_TIME AND psResearch->psSubject) psResearch->powerAccrued = static_cast<RESEARCH *>(psResearch->psSubject)->researchPower;
         break;
       case REF_POWER_GEN:
         //adjust the module structures IMD
@@ -5586,53 +5390,47 @@ BOOL loadSaveStructureV(uint8_t* pFileData, UDWORD filesize, UDWORD numStructure
         }
         break;
       case REF_RESOURCE_EXTRACTOR:
-        ((RES_EXTRACTOR*)psStructure->pFunctionality)->power = psSaveStructure->output;
-      //if run out of power, then the res_extractor should be inactive
-        if (psSaveStructure->output == 0)
-          ((RES_EXTRACTOR*)psStructure->pFunctionality)->active = FALSE;
+        ((RES_EXTRACTOR *) psStructure->pFunctionality)->power = psSaveStructure->output;
+        //if run out of power, then the res_extractor should be inactive
+        if (psSaveStructure->output == 0) ((RES_EXTRACTOR *) psStructure->pFunctionality)->active = FALSE;
         break;
       case REF_REPAIR_FACILITY: //CODE THIS SOMETIME
-        psRepair = ((REPAIR_FACILITY*)psStructure->pFunctionality);
+        psRepair = ((REPAIR_FACILITY *) psStructure->pFunctionality);
 
-        psRepair->power = ((REPAIR_DROID_FUNCTION*)psStructure->pStructureType->asFuncList[0])->repairPoints;
+        psRepair->power = static_cast<REPAIR_DROID_FUNCTION *>(psStructure->pStructureType->asFuncList[0])->repairPoints;
         psRepair->timeStarted = psSaveStructure->droidTimeStarted;
         psRepair->powerAccrued = psSaveStructure->powerAccrued;
 
-      //if repair facility reset the delivery points
-      //this trashes the flag pos pointer but flag pos list is cleared when flags load
-      //assemblyCheck
+        //if repair facility reset the delivery points
+        //this trashes the flag pos pointer but flag pos list is cleared when flags load
+        //assemblyCheck
         psRepair->psDeliveryPoint = nullptr;
-      //if  repair facility was  repairing find the object later
-        *(UDWORD*)(&psRepair->psObj) = psSaveStructure->subjectInc;
-        if (version < VERSION_27)
-          psRepair->currentPtsAdded = 0;
-        else
-          psRepair->currentPtsAdded = psSaveStructure->dummy2;
+        //if  repair facility was  repairing find the object later
+        *(UDWORD *) (&psRepair->psObj) = psSaveStructure->subjectInc;
+        if (version < VERSION_27) psRepair->currentPtsAdded = 0;
+        else psRepair->currentPtsAdded = psSaveStructure->dummy2;
         break;
       case REF_REARM_PAD:
         if (version >= VERSION_26)//version 26
         {
-          psReArmPad = ((REARM_PAD*)psStructure->pFunctionality);
+          psReArmPad = ((REARM_PAD *) psStructure->pFunctionality);
           psReArmPad->reArmPoints = psSaveStructure->output;//set in build structure ?
           psReArmPad->timeStarted = psSaveStructure->droidTimeStarted;
           //if  ReArm Pad was  rearming find the object later
-          *(UDWORD*)(&psReArmPad->psObj) = psSaveStructure->subjectInc;
-          if (version < VERSION_28)
-            psReArmPad->currentPtsAdded = 0;
-          else
-            psReArmPad->currentPtsAdded = psSaveStructure->dummy2;
+          *(UDWORD *) (&psReArmPad->psObj) = psSaveStructure->subjectInc;
+          if (version < VERSION_28) psReArmPad->currentPtsAdded = 0;
+          else psReArmPad->currentPtsAdded = psSaveStructure->dummy2;
         }
         else
         {
-          psReArmPad = ((REARM_PAD*)psStructure->pFunctionality);
+          psReArmPad = ((REARM_PAD *) psStructure->pFunctionality);
           psReArmPad->timeStarted = 0;
         }
         break;
     }
     //get the base body points
     psStructure->body = static_cast<UWORD>(structureBody(psStructure));
-    if (psSaveStructure->body < psStructure->body)
-      psStructure->body = static_cast<UWORD>(psSaveStructure->body);
+    if (psSaveStructure->body < psStructure->body) psStructure->body = static_cast<UWORD>(psSaveStructure->body);
     //set the build status from the build points
     psStructure->currentPowerAccrued = psSaveStructure->currentPowerAccrued;//22feb
     psStructure->currentBuildPts = static_cast<SWORD>(psStructure->pStructureType->buildPoints);
@@ -5649,17 +5447,15 @@ BOOL loadSaveStructureV(uint8_t* pFileData, UDWORD filesize, UDWORD numStructure
       {
         case REF_POWER_GEN:
           checkForResExtractors(psStructure);
-          if (selectedPlayer == psStructure->player)
-            audio_PlayObjStaticTrack(psStructure, ID_SOUND_POWER_HUM);
+          if (selectedPlayer == psStructure->player) audio_PlayObjStaticTrack(psStructure, ID_SOUND_POWER_HUM);
           break;
         case REF_RESOURCE_EXTRACTOR:
           //only try and connect if power left in
-          if (((RES_EXTRACTOR*)psStructure->pFunctionality)->power != 0)
+          if (((RES_EXTRACTOR *) psStructure->pFunctionality)->power != 0)
           {
             checkForPowerGen(psStructure);
             /* GJ HACK! - add anim to deriks */
-            if (psStructure->psCurAnim == nullptr)
-              psStructure->psCurAnim = animObj_Add(psStructure, ID_ANIM_DERIK, 0, 0);
+            if (psStructure->psCurAnim == nullptr) psStructure->psCurAnim = animObj_Add(psStructure, ID_ANIM_DERIK, 0, 0);
           }
 
           break;
@@ -5683,23 +5479,21 @@ BOOL loadSaveStructureV(uint8_t* pFileData, UDWORD filesize, UDWORD numStructure
 /*
 Writes the linked list of structure for each player to a file
 */
-BOOL writeStructFile(char* pFileName)
+BOOL writeStructFile(char *pFileName)
 {
   UDWORD player, totalStructs = 0;
-  STRUCTURE* psCurr;
-  FACTORY* psFactory;
-  REPAIR_FACILITY* psRepair;
-  REARM_PAD* psReArmPad;
-  FLAG_POSITION* psFlag;
+  STRUCTURE *psCurr;
+  FACTORY *psFactory;
+  REPAIR_FACILITY *psRepair;
+  REARM_PAD *psReArmPad;
+  FLAG_POSITION *psFlag;
 
   //total all the structures in the world
-  for (player = 0; player < MAX_PLAYERS; player++)
-    for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
-      totalStructs++;
+  for (player = 0; player < MAX_PLAYERS; player++) { for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext) totalStructs++; }
 
   /* Allocate the data buffer */
   UDWORD fileSize = STRUCT_HEADER_SIZE + totalStructs * sizeof(SAVE_STRUCTURE);
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
     DBERROR(("Out of memory"));
@@ -5707,7 +5501,7 @@ BOOL writeStructFile(char* pFileName)
   }
 
   /* Put the file header on the file */
-  auto psHeader = (STRUCT_SAVEHEADER*)pFileData;
+  auto psHeader = (STRUCT_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 's';
   psHeader->aFileType[1] = 't';
   psHeader->aFileType[2] = 'r';
@@ -5715,10 +5509,11 @@ BOOL writeStructFile(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
   psHeader->quantity = totalStructs;
 
-  auto psSaveStruct = (SAVE_STRUCTURE*)(pFileData + STRUCT_HEADER_SIZE);
+  auto psSaveStruct = (SAVE_STRUCTURE *) (pFileData + STRUCT_HEADER_SIZE);
 
   /* Put the structure data into the buffer */
   for (player = 0; player < MAX_PLAYERS; player++)
+  {
     for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
     {
       strcpy(psSaveStruct->name, psCurr->pStructureType->pName);
@@ -5735,20 +5530,15 @@ BOOL writeStructFile(char* pFileName)
       psSaveStruct->burnStart = psCurr->burnStart;
       psSaveStruct->burnDamage = psCurr->burnDamage;
       //version 14
-      for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-        psSaveStruct->visible[i] = psCurr->visible[i];
+      for (UDWORD i = 0; i < MAX_PLAYERS; i++) psSaveStruct->visible[i] = psCurr->visible[i];
       //psSaveStruct->structureInc = psCurr->pStructureType - asStructureStats;
       psSaveStruct->status = psCurr->status;
       //check if body at max
-      if (psCurr->body >= structureBody(psCurr))
-        psSaveStruct->body = MAX_BODY;
-      else
-        psSaveStruct->body = psCurr->body;
+      if (psCurr->body >= structureBody(psCurr)) psSaveStruct->body = MAX_BODY;
+      else psSaveStruct->body = psCurr->body;
       //check if buildpts at max
-      if (psCurr->currentBuildPts >= static_cast<SWORD>(psCurr->pStructureType->buildPoints))
-        psSaveStruct->currentBuildPts = MAX_BODY;
-      else
-        psSaveStruct->currentBuildPts = psCurr->currentBuildPts;
+      if (psCurr->currentBuildPts >= static_cast<SWORD>(psCurr->pStructureType->buildPoints)) psSaveStruct->currentBuildPts = MAX_BODY;
+      else psSaveStruct->currentBuildPts = psCurr->currentBuildPts;
       // no need to check power at max because it would be being built
       psSaveStruct->currentPowerAccrued = psCurr->currentPowerAccrued;
 
@@ -5760,15 +5550,16 @@ BOOL writeStructFile(char* pFileName)
       psSaveStruct->capacity = 0;
       psSaveStruct->quantity = 0;
       if (psCurr->pFunctionality)
+      {
         switch (psCurr->pStructureType->type)
         {
           case REF_FACTORY:
           case REF_CYBORG_FACTORY:
           case REF_VTOL_FACTORY:
-            psFactory = ((FACTORY*)psCurr->pFunctionality);
+            psFactory = ((FACTORY *) psCurr->pFunctionality);
             psSaveStruct->capacity = psFactory->capacity;
-          //don't need to save this - it gets set up
-          //psSaveStruct->output			= psFactory->productionOutput;	
+            //don't need to save this - it gets set up
+            //psSaveStruct->output			= psFactory->productionOutput;	
             psSaveStruct->quantity = psFactory->quantity;
             psSaveStruct->droidTimeStarted = psFactory->timeStarted;
             psSaveStruct->powerAccrued = psFactory->powerAccrued;
@@ -5777,40 +5568,35 @@ BOOL writeStructFile(char* pFileName)
 
             if (psFactory->psSubject != nullptr)
             {
-              auto psSubjectTemplate = (DROID_TEMPLATE*)psFactory->psSubject;
+              auto psSubjectTemplate = static_cast<DROID_TEMPLATE *>(psFactory->psSubject);
               psSaveStruct->subjectInc = psSubjectTemplate->multiPlayerID;
             }
-            else
-              psSaveStruct->subjectInc = UDWORD_MAX;
+            else psSaveStruct->subjectInc = UDWORD_MAX;
 
-            psFlag = ((FACTORY*)psCurr->pFunctionality)->psAssemblyPoint;
-            if (psFlag != nullptr)
-              psSaveStruct->factoryInc = psFlag->factoryInc;
-            else
-              psSaveStruct->factoryInc = UDWORD_MAX;
-          //version 21
-            if (psFactory->psCommander)
-              psSaveStruct->commandId = psFactory->psCommander->id;
-            else
-              psSaveStruct->commandId = UDWORD_MAX;
-          //secondary order added - AB 22/04/99
+            psFlag = ((FACTORY *) psCurr->pFunctionality)->psAssemblyPoint;
+            if (psFlag != nullptr) psSaveStruct->factoryInc = psFlag->factoryInc;
+            else psSaveStruct->factoryInc = UDWORD_MAX;
+            //version 21
+            if (psFactory->psCommander) psSaveStruct->commandId = psFactory->psCommander->id;
+            else psSaveStruct->commandId = UDWORD_MAX;
+            //secondary order added - AB 22/04/99
             psSaveStruct->dummy2 = psFactory->secondaryOrder;
 
             break;
           case REF_RESEARCH:
-            psSaveStruct->capacity = ((RESEARCH_FACILITY*)psCurr->pFunctionality)->capacity;
-          //don't need to save this - it gets set up
-          //psSaveStruct->output = ((RESEARCH_FACILITY *)psCurr->
-          //	pFunctionality)->researchPoints;
-            psSaveStruct->powerAccrued = ((RESEARCH_FACILITY*)psCurr->pFunctionality)->powerAccrued;
-            psSaveStruct->timeStartHold = ((RESEARCH_FACILITY*)psCurr->pFunctionality)->timeStartHold;
-            if (((RESEARCH_FACILITY*)psCurr->pFunctionality)->psSubject)
+            psSaveStruct->capacity = ((RESEARCH_FACILITY *) psCurr->pFunctionality)->capacity;
+            //don't need to save this - it gets set up
+            //psSaveStruct->output = ((RESEARCH_FACILITY *)psCurr->
+            //	pFunctionality)->researchPoints;
+            psSaveStruct->powerAccrued = ((RESEARCH_FACILITY *) psCurr->pFunctionality)->powerAccrued;
+            psSaveStruct->timeStartHold = ((RESEARCH_FACILITY *) psCurr->pFunctionality)->timeStartHold;
+            if (((RESEARCH_FACILITY *) psCurr->pFunctionality)->psSubject)
             {
               psSaveStruct->subjectInc = 0;
-              UDWORD researchId = ((RESEARCH_FACILITY*)psCurr->pFunctionality)->psSubject->ref - REF_RESEARCH_START;
-              ASSERT_TEXT(strlen(asResearch[researchId].pName)<MAX_NAME_SIZE,"writeStructData: research name too long");
+              UDWORD researchId = ((RESEARCH_FACILITY *) psCurr->pFunctionality)->psSubject->ref - REF_RESEARCH_START;
+              ASSERT_TEXT(strlen(asResearch[researchId].pName)<MAX_NAME_SIZE, "writeStructData: research name too long");
               strcpy(psSaveStruct->researchName, asResearch[researchId].pName);
-              psSaveStruct->timeStarted = ((RESEARCH_FACILITY*)psCurr->pFunctionality)->timeStarted;
+              psSaveStruct->timeStarted = ((RESEARCH_FACILITY *) psCurr->pFunctionality)->timeStarted;
             }
             else
             {
@@ -5821,47 +5607,43 @@ BOOL writeStructFile(char* pFileName)
             psSaveStruct->timeToBuild = 0;
             break;
           case REF_POWER_GEN:
-            psSaveStruct->capacity = ((POWER_GEN*)psCurr->pFunctionality)->capacity;
+            psSaveStruct->capacity = ((POWER_GEN *) psCurr->pFunctionality)->capacity;
             break;
           case REF_RESOURCE_EXTRACTOR:
-            psSaveStruct->output = ((RES_EXTRACTOR*)psCurr->pFunctionality)->power;
+            psSaveStruct->output = ((RES_EXTRACTOR *) psCurr->pFunctionality)->power;
             break;
           case REF_REPAIR_FACILITY: //CODE THIS SOMETIME
-            psRepair = ((REPAIR_FACILITY*)psCurr->pFunctionality);
+            psRepair = ((REPAIR_FACILITY *) psCurr->pFunctionality);
             psSaveStruct->droidTimeStarted = psRepair->timeStarted;
             psSaveStruct->powerAccrued = psRepair->powerAccrued;
             psSaveStruct->dummy2 = psRepair->currentPtsAdded;
 
-            if (psRepair->psObj != nullptr)
-              psSaveStruct->subjectInc = psRepair->psObj->id;
-            else
-              psSaveStruct->subjectInc = UDWORD_MAX;
+            if (psRepair->psObj != nullptr) psSaveStruct->subjectInc = psRepair->psObj->id;
+            else psSaveStruct->subjectInc = UDWORD_MAX;
 
             psFlag = psRepair->psDeliveryPoint;
-            if (psFlag != nullptr)
-              psSaveStruct->factoryInc = psFlag->factoryInc;
-            else
-              psSaveStruct->factoryInc = UDWORD_MAX;
+            if (psFlag != nullptr) psSaveStruct->factoryInc = psFlag->factoryInc;
+            else psSaveStruct->factoryInc = UDWORD_MAX;
             break;
           case REF_REARM_PAD:
-            psReArmPad = ((REARM_PAD*)psCurr->pFunctionality);
+            psReArmPad = ((REARM_PAD *) psCurr->pFunctionality);
             psSaveStruct->output = psReArmPad->reArmPoints;
             psSaveStruct->droidTimeStarted = psReArmPad->timeStarted;
             psSaveStruct->dummy2 = psReArmPad->currentPtsAdded;
-            if (psReArmPad->psObj != nullptr)
-              psSaveStruct->subjectInc = psReArmPad->psObj->id;
-            else
-              psSaveStruct->subjectInc = UDWORD_MAX;
+            if (psReArmPad->psObj != nullptr) psSaveStruct->subjectInc = psReArmPad->psObj->id;
+            else psSaveStruct->subjectInc = UDWORD_MAX;
             break;
           default: //CODE THIS SOMETIME
-            ASSERT_TEXT(FALSE,"Structure facility not saved");
+            ASSERT_TEXT(FALSE, "Structure facility not saved");
             break;
         }
-      psSaveStruct = (SAVE_STRUCTURE*)((uint8_t*)psSaveStruct + sizeof(SAVE_STRUCTURE));
+      }
+      psSaveStruct = (SAVE_STRUCTURE *) ((uint8_t *) psSaveStruct + sizeof(SAVE_STRUCTURE));
     }
+  }
 
   /* Write the data to the file */
-  FILE* pFile = fopen(pFileName, "wb");
+  FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
     DBERROR(("Couldn't open file %s", pFileName));
@@ -5882,94 +5664,91 @@ BOOL writeStructFile(char* pFileName)
     FREE(pFileData);
   return TRUE;
 
-error: if (pFileData != nullptr)
+error:
+  if (pFileData != nullptr)
     FREE(pFileData);
   return FALSE;
 }
 
 BOOL loadStructSetPointers(void)
 {
-  FACTORY* psFactory;
-  REPAIR_FACILITY* psRepair;
-  REARM_PAD* psReArmPad;
-  STRUCTURE** ppsStructLists[2];
+  FACTORY *psFactory;
+  REPAIR_FACILITY *psRepair;
+  REARM_PAD *psReArmPad;
+  STRUCTURE **ppsStructLists[2];
 
   ppsStructLists[0] = apsStructLists;
   ppsStructLists[1] = mission.apsStructLists;
 
   for (UDWORD list = 0; list < 2; list++)
+  {
     for (UDWORD player = 0; player < MAX_PLAYERS; player++)
     {
       auto psStruct = ppsStructLists[list][player];
       while (psStruct)
       {
         if (psStruct->pFunctionality)
+        {
           switch (psStruct->pStructureType->type)
           {
             case REF_FACTORY:
             case REF_CYBORG_FACTORY:
             case REF_VTOL_FACTORY:
-              psFactory = ((FACTORY*)psStruct->pFunctionality);
-            //there is a commander then has been temporarily removed
-            //so put it back
-              if ((UDWORD)psFactory->psCommander != UDWORD_MAX)
+              psFactory = ((FACTORY *) psStruct->pFunctionality);
+              //there is a commander then has been temporarily removed
+              //so put it back
+              if ((UDWORD) psFactory->psCommander != UDWORD_MAX)
               {
-                auto psCommander = (DROID*)getBaseObjFromId((UDWORD)psFactory->psCommander);
+                auto psCommander = (DROID *) getBaseObjFromId((UDWORD) psFactory->psCommander);
                 psFactory->psCommander = nullptr;
-                ASSERT_TEXT(psCommander != NULL,"loadStructSetPointers psCommander getBaseObjFromId() failed");
-                if (psCommander == nullptr)
-                  psFactory->psCommander = nullptr;
+                ASSERT_TEXT(psCommander != NULL, "loadStructSetPointers psCommander getBaseObjFromId() failed");
+                if (psCommander == nullptr) psFactory->psCommander = nullptr;
                 else
                 {
-                  if (list == 1) //ie offWorld
+                  if (list == 1)//ie offWorld
                     //don't need to worry about the Flag
-                    ((FACTORY*)psStruct->pFunctionality)->psCommander = psCommander;
-                  else
-                    assignFactoryCommandDroid(psStruct, psCommander);
+                    ((FACTORY *) psStruct->pFunctionality)->psCommander = psCommander;
+                  else assignFactoryCommandDroid(psStruct, psCommander);
                 }
               }
-              else
-                psFactory->psCommander = nullptr;
+              else psFactory->psCommander = nullptr;
               break;
             case REF_REPAIR_FACILITY:
-              psRepair = ((REPAIR_FACILITY*)psStruct->pFunctionality);
-              if ((UDWORD)psRepair->psObj == UDWORD_MAX)
-                psRepair->psObj = nullptr;
+              psRepair = ((REPAIR_FACILITY *) psStruct->pFunctionality);
+              if ((UDWORD) psRepair->psObj == UDWORD_MAX) psRepair->psObj = nullptr;
               else
               {
-                psRepair->psObj = getBaseObjFromId((UDWORD)psRepair->psObj);
+                psRepair->psObj = getBaseObjFromId((UDWORD) psRepair->psObj);
                 //if the build has started set the powerAccrued = 
                 //powerRequired to sync the interface
-                if (psRepair->timeStarted != ACTION_START_TIME AND psRepair->psObj)
-                  psRepair->powerAccrued = powerReqForDroidRepair((DROID*)psRepair->psObj);
+                if (psRepair->timeStarted != ACTION_START_TIME AND psRepair->psObj) psRepair->powerAccrued = powerReqForDroidRepair((DROID *) psRepair->psObj);
               }
               break;
             case REF_REARM_PAD:
-              psReArmPad = ((REARM_PAD*)psStruct->pFunctionality);
+              psReArmPad = ((REARM_PAD *) psStruct->pFunctionality);
               if (saveGameVersion >= VERSION_26)//version 26
               {
-                if ((UDWORD)psReArmPad->psObj == UDWORD_MAX)
-                  psReArmPad->psObj = nullptr;
-                else
-                  psReArmPad->psObj = getBaseObjFromId((UDWORD)psReArmPad->psObj);
+                if ((UDWORD) psReArmPad->psObj == UDWORD_MAX) psReArmPad->psObj = nullptr;
+                else psReArmPad->psObj = getBaseObjFromId((UDWORD) psReArmPad->psObj);
               }
-              else
-                psReArmPad->psObj = nullptr;
+              else psReArmPad->psObj = nullptr;
             default:
               break;
           }
+        }
         psStruct = psStruct->psNext;
       }
     }
+  }
   return TRUE;
 }
 
 #endif
 
-BOOL loadSaveFeature(uint8_t* pFileData, UDWORD filesize)
+BOOL loadSaveFeature(uint8_t *pFileData, UDWORD filesize)
 {
   /* Check the file type */
-  auto psHeader = (FEATURE_SAVEHEADER*)pFileData;
+  auto psHeader = (FEATURE_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'f' || psHeader->aFileType[1] != 'e' || psHeader->aFileType[2] != 'a' || psHeader->aFileType[3] != 't')
   {
     DBERROR(("loadSaveFeature: Incorrect file type"));
@@ -5985,16 +5764,8 @@ BOOL loadSaveFeature(uint8_t* pFileData, UDWORD filesize)
     DBERROR(("FeatLoad: unsupported save format version %d",psHeader->version));
     return FALSE;
   }
-  if (psHeader->version <= VERSION_19)
-  {
-    if (!loadSaveFeatureV14(pFileData, filesize, psHeader->quantity, psHeader->version))
-      return FALSE;
-  }
-  else if (psHeader->version <= CURRENT_VERSION_NUM)
-  {
-    if (!loadSaveFeatureV(pFileData, filesize, psHeader->quantity, psHeader->version))
-      return FALSE;
-  }
+  if (psHeader->version <= VERSION_19) { if (!loadSaveFeatureV14(pFileData, filesize, psHeader->quantity, psHeader->version)) return FALSE; }
+  else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveFeatureV(pFileData, filesize, psHeader->quantity, psHeader->version)) return FALSE; }
   else
   {
     DBERROR(("FeatLoad: undefined save format version %d",psHeader->version));
@@ -6008,110 +5779,101 @@ BOOL loadSaveFeature(uint8_t* pFileData, UDWORD filesize)
 /* code specific to version 2 of a save feature */
 BOOL loadSaveFeatureV2(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures)
 {
-	SAVE_FEATURE_V2			*psSaveFeature;
-	FEATURE					*pFeature;
-	UDWORD					count, statInc;
-	FEATURE_STATS			*psStats = NULL;
-	BOOL					found;
+  SAVE_FEATURE_V2 *psSaveFeature;
+  FEATURE *pFeature;
+  UDWORD count, statInc;
+  FEATURE_STATS *psStats = NULL;
+  BOOL found;
 
+  if ((sizeof(SAVE_FEATURE_V2) * numFeatures + FEATURE_HEADER_SIZE) > filesize)
+  {
+    DBERROR(("featureLoad: unexpected end of file"));
+    return FALSE;
+  }
 
-	if ((sizeof(SAVE_FEATURE_V2) * numFeatures + FEATURE_HEADER_SIZE) > 
-		filesize)
-	{
-		DBERROR(("featureLoad: unexpected end of file"));
-		return FALSE;
-	}
+  /* Load in the feature data */
+  for (count = 0; count < numFeatures; count++, pFileData += sizeof(SAVE_FEATURE_V2))
+  {
+    psSaveFeature = (SAVE_FEATURE_V2 *) pFileData;
 
-	/* Load in the feature data */
-	for (count = 0; count < numFeatures; count ++, 
-									pFileData += sizeof(SAVE_FEATURE_V2))
-	{
-		psSaveFeature = (SAVE_FEATURE_V2 *) pFileData;
+    //'old' user save games have the translated name saved as a stat
+    if (gameType == GTYPE_SAVE_START)
+    {
+      statInc = getStatFromNamePreV7(TRUE, psSaveFeature->name);
 
-		//'old' user save games have the translated name saved as a stat
-		if (gameType == GTYPE_SAVE_START)
-		{
+      if (statInc < 0 OR statInc
+      >
+      numFeatureStats
+      )
+      {
 
-			statInc = getStatFromNamePreV7(TRUE, psSaveFeature->name);
+        DBERROR(("This feature no longer exists - %s, it will be deleted", psSaveFeature->name));
 
-			if (statInc < 0 OR statInc > numFeatureStats)
-			{
+        continue;
+      }
+      psStats = asFeatureStats + statInc;
+    }
+    else
+    {
+      //get the stats for this feature
+      found = FALSE;
 
-				DBERROR(("This feature no longer exists - %s, it will be deleted", 	psSaveFeature->name));
+      if (!getSaveObjectName(psSaveFeature->name)) { continue; }
 
-				continue;
-			}
-			psStats = asFeatureStats + statInc;
-		}
-		else
-		{
-			//get the stats for this feature
-			found = FALSE;
+      for (statInc = 0; statInc < numFeatureStats; statInc++)
+      {
+        psStats = asFeatureStats + statInc;
 
+        //loop until find the same name
 
+        if (!strcmp(psStats->pName, psSaveFeature->name))
+        {
+          found = TRUE;
+          break;
+        }
+      }
+      //if haven't found the feature - ignore this record!
+      if (!found)
+      {
+        DBERROR(("This feature no longer exists - %s", psSaveFeature->name));
 
-			if (!getSaveObjectName(psSaveFeature->name))
-			{
-				continue;
-			}
+        continue;
+      }
+    }
 
+    //create the Feature
+    //buildFeature(asFeatureStats + psSaveFeature->featureInc, 
+    //	psSaveFeature->x, psSaveFeature->y);
+    pFeature = buildFeature(psStats, psSaveFeature->x, psSaveFeature->y, TRUE);
+    //will be added to the top of the linked list
+    //pFeature = apsFeatureLists[0];
+    if (!pFeature)
+    {
+      Fatal("loadSaveFeature:Unable to create feature")
+      )
+      ;
+      return FALSE;
+    }
 
-			for (statInc = 0; statInc < numFeatureStats; statInc++)
-			{
-				psStats = asFeatureStats + statInc;
+    //restore values
+    pFeature->id = psSaveFeature->id;
+    pFeature->direction = (UWORD) psSaveFeature->direction;
+    pFeature->inFire = psSaveFeature->inFire;
+    pFeature->burnDamage = psSaveFeature->burnDamage;
+  }
 
-				//loop until find the same name
-
-				if (!strcmp(psStats->pName, psSaveFeature->name))
-
-				{
-					found = TRUE;
-					break;
-				}
-			}
-			//if haven't found the feature - ignore this record!
-			if (!found)
-			{
-
-				DBERROR(("This feature no longer exists - %s",psSaveFeature->name));
-
-				continue;
-			}
-		}
-
-		//create the Feature
-		//buildFeature(asFeatureStats + psSaveFeature->featureInc, 
-		//	psSaveFeature->x, psSaveFeature->y);
-		pFeature = buildFeature(psStats, psSaveFeature->x, psSaveFeature->y,TRUE);
-		//will be added to the top of the linked list
-		//pFeature = apsFeatureLists[0];
-		if (!pFeature)
-		{
-			Fatal("loadSaveFeature:Unable to create feature"));
-			return FALSE;
-		}
-
-		//restore values
-		pFeature->id = psSaveFeature->id;
-		pFeature->direction = (UWORD)psSaveFeature->direction;
-		pFeature->inFire = psSaveFeature->inFire;
-		pFeature->burnDamage = psSaveFeature->burnDamage;
-	}
-
-	return TRUE;
+  return TRUE;
 }
 #endif //ALLOWOLDSAVEGAMES
 
 /* code for all version 8 - 14 save features */
-BOOL loadSaveFeatureV14(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures, UDWORD version)
+BOOL loadSaveFeatureV14(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures, UDWORD version)
 {
-  FEATURE_STATS* psStats = nullptr;
+  FEATURE_STATS *psStats = nullptr;
   UDWORD sizeOfSaveFeature;
 
-  if (version < VERSION_14)
-    sizeOfSaveFeature = sizeof(SAVE_FEATURE_V2);
-  else
-    sizeOfSaveFeature = sizeof(SAVE_FEATURE_V14);
+  if (version < VERSION_14) sizeOfSaveFeature = sizeof(SAVE_FEATURE_V2);
+  else sizeOfSaveFeature = sizeof(SAVE_FEATURE_V14);
 
   if ((sizeOfSaveFeature * numFeatures + FEATURE_HEADER_SIZE) > filesize)
   {
@@ -6120,9 +5882,9 @@ BOOL loadSaveFeatureV14(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures,
   }
 
   /* Load in the feature data */
-  for (UDWORD count = 0; count < numFeatures; count ++, pFileData += sizeOfSaveFeature)
+  for (UDWORD count = 0; count < numFeatures; count++, pFileData += sizeOfSaveFeature)
   {
-    auto psSaveFeature = (SAVE_FEATURE_V14*)pFileData;
+    auto psSaveFeature = (SAVE_FEATURE_V14 *) pFileData;
 
     /*if (psSaveFeature->featureInc > numFeatureStats)
     {
@@ -6132,8 +5894,7 @@ BOOL loadSaveFeatureV14(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures,
     //get the stats for this feature
     BOOL found = FALSE;
 
-    if (!getSaveObjectName(psSaveFeature->name))
-      continue;
+    if (!getSaveObjectName(psSaveFeature->name)) continue;
 
     for (UDWORD statInc = 0; statInc < numFeatureStats; statInc++)
     {
@@ -6156,7 +5917,7 @@ BOOL loadSaveFeatureV14(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures,
     //create the Feature
     //buildFeature(asFeatureStats + psSaveFeature->featureInc, 
     //	psSaveFeature->x, psSaveFeature->y);
-    FEATURE* pFeature = buildFeature(psStats, psSaveFeature->x, psSaveFeature->y,TRUE);
+    FEATURE *pFeature = buildFeature(psStats, psSaveFeature->x, psSaveFeature->y,TRUE);
     //will be added to the top of the linked list
     //pFeature = apsFeatureLists[0];
     if (!pFeature)
@@ -6171,22 +5932,23 @@ BOOL loadSaveFeatureV14(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures,
     pFeature->inFire = psSaveFeature->inFire;
     pFeature->burnDamage = psSaveFeature->burnDamage;
     if (version >= VERSION_14)
+    {
       for (UDWORD i = 0; i < MAX_PLAYERS; i++)
       {
         pFeature->visible[i] = psSaveFeature->visible[i];
         //set the Tile flag if visible for the selectedPlayer
-        if ((i == selectedPlayer) AND (pFeature->visible[i] == UBYTE_MAX))
-          setFeatTileDraw(pFeature);
+        if ((i == selectedPlayer) AND (pFeature->visible[i] == UBYTE_MAX)) setFeatTileDraw(pFeature);
       }
+    }
   }
 
   return TRUE;
 }
 
 /* code for all post version 7 save features */
-BOOL loadSaveFeatureV(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures, UDWORD version)
+BOOL loadSaveFeatureV(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures, UDWORD version)
 {
-  FEATURE_STATS* psStats = nullptr;
+  FEATURE_STATS *psStats = nullptr;
 
   version;
 
@@ -6199,9 +5961,9 @@ BOOL loadSaveFeatureV(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures, U
   }
 
   /* Load in the feature data */
-  for (UDWORD count = 0; count < numFeatures; count ++, pFileData += sizeOfSaveFeature)
+  for (UDWORD count = 0; count < numFeatures; count++, pFileData += sizeOfSaveFeature)
   {
-    auto psSaveFeature = (SAVE_FEATURE*)pFileData;
+    auto psSaveFeature = (SAVE_FEATURE *) pFileData;
 
     /*if (psSaveFeature->featureInc > numFeatureStats)
     {
@@ -6211,8 +5973,7 @@ BOOL loadSaveFeatureV(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures, U
     //get the stats for this feature
     BOOL found = FALSE;
 
-    if (!getSaveObjectName(psSaveFeature->name))
-      continue;
+    if (!getSaveObjectName(psSaveFeature->name)) continue;
 
     for (UDWORD statInc = 0; statInc < numFeatureStats; statInc++)
     {
@@ -6232,12 +5993,9 @@ BOOL loadSaveFeatureV(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures, U
 
       continue;
     }
-    FEATURE* pFeature = buildFeature(psStats, psSaveFeature->x, psSaveFeature->y,TRUE);
+    FEATURE *pFeature = buildFeature(psStats, psSaveFeature->x, psSaveFeature->y,TRUE);
     //will be added to the top of the linked list
-    if (!pFeature)
-    {
-      Fatal("loadSaveFeature:Unable to create feature");
-    }
+    if (!pFeature) Fatal("loadSaveFeature:Unable to create feature");
     //restore values
     pFeature->id = psSaveFeature->id;
     pFeature->direction = static_cast<UWORD>(psSaveFeature->direction);
@@ -6247,8 +6005,7 @@ BOOL loadSaveFeatureV(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures, U
     {
       pFeature->visible[i] = psSaveFeature->visible[i];
       //set the Tile flag if visible for the selectedPlayer
-      if ((i == selectedPlayer) AND (pFeature->visible[i] == UBYTE_MAX))
-        setFeatTileDraw(pFeature);
+      if ((i == selectedPlayer) AND (pFeature->visible[i] == UBYTE_MAX)) setFeatTileDraw(pFeature);
     }
   }
   return TRUE;
@@ -6257,18 +6014,17 @@ BOOL loadSaveFeatureV(uint8_t* pFileData, UDWORD filesize, UDWORD numFeatures, U
 /*
 Writes the linked list of features to a file
 */
-BOOL writeFeatureFile(char* pFileName)
+BOOL writeFeatureFile(char *pFileName)
 {
   UDWORD totalFeatures = 0;
-  FEATURE* psCurr;
+  FEATURE *psCurr;
 
   //total all the features in the world
-  for (psCurr = apsFeatureLists[0]; psCurr != nullptr; psCurr = psCurr->psNext)
-    totalFeatures++;
+  for (psCurr = apsFeatureLists[0]; psCurr != nullptr; psCurr = psCurr->psNext) totalFeatures++;
 
   /* Allocate the data buffer */
   UDWORD fileSize = FEATURE_HEADER_SIZE + totalFeatures * sizeof(SAVE_FEATURE);
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
     DBERROR(("Out of memory"));
@@ -6276,7 +6032,7 @@ BOOL writeFeatureFile(char* pFileName)
   }
 
   /* Put the file header on the file */
-  auto psHeader = (FEATURE_SAVEHEADER*)pFileData;
+  auto psHeader = (FEATURE_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 'f';
   psHeader->aFileType[1] = 'e';
   psHeader->aFileType[2] = 'a';
@@ -6284,7 +6040,7 @@ BOOL writeFeatureFile(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
   psHeader->quantity = totalFeatures;
 
-  auto psSaveFeature = (SAVE_FEATURE*)(pFileData + FEATURE_HEADER_SIZE);
+  auto psSaveFeature = (SAVE_FEATURE *) (pFileData + FEATURE_HEADER_SIZE);
 
   /* Put the feature data into the buffer */
   for (psCurr = apsFeatureLists[0]; psCurr != nullptr; psCurr = psCurr->psNext)
@@ -6304,15 +6060,14 @@ BOOL writeFeatureFile(char* pFileName)
     psSaveFeature->direction = psCurr->direction;
     psSaveFeature->inFire = psCurr->inFire;
     psSaveFeature->burnDamage = psCurr->burnDamage;
-    for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-      psSaveFeature->visible[i] = psCurr->visible[i];
+    for (UDWORD i = 0; i < MAX_PLAYERS; i++) psSaveFeature->visible[i] = psCurr->visible[i];
 
     //		psSaveFeature->featureInc = psCurr->psStats - asFeatureStats;
-    psSaveFeature = (SAVE_FEATURE*)((uint8_t*)psSaveFeature + sizeof(SAVE_FEATURE));
+    psSaveFeature = (SAVE_FEATURE *) ((uint8_t *) psSaveFeature + sizeof(SAVE_FEATURE));
   }
 
   /* Write the data to the file */
-  FILE* pFile = fopen(pFileName, "wb");
+  FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
     DBERROR(("Couldn't open file %s", pFileName));
@@ -6333,15 +6088,16 @@ BOOL writeFeatureFile(char* pFileName)
     FREE(pFileData);
   return TRUE;
 
-error: if (pFileData != nullptr)
+error:
+  if (pFileData != nullptr)
     FREE(pFileData);
   return FALSE;
 }
 
-BOOL loadSaveTemplate(uint8_t* pFileData, UDWORD filesize)
+BOOL loadSaveTemplate(uint8_t *pFileData, UDWORD filesize)
 {
   /* Check the file type */
-  auto psHeader = (TEMPLATE_SAVEHEADER*)pFileData;
+  auto psHeader = (TEMPLATE_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 't' || psHeader->aFileType[1] != 'e' || psHeader->aFileType[2] != 'm' || psHeader->aFileType[3] != 'p')
   {
     DBERROR(("loadSaveTemplate: Incorrect file type"));
@@ -6357,21 +6113,9 @@ BOOL loadSaveTemplate(uint8_t* pFileData, UDWORD filesize)
     DBERROR(("TemplateLoad: unsupported save format version %d",psHeader->version));
     return FALSE;
   }
-  if (psHeader->version < VERSION_14)
-  {
-    if (!loadSaveTemplateV7(pFileData, filesize, psHeader->quantity))
-      return FALSE;
-  }
-  else if (psHeader->version <= VERSION_19)
-  {
-    if (!loadSaveTemplateV14(pFileData, filesize, psHeader->quantity))
-      return FALSE;
-  }
-  else if (psHeader->version <= CURRENT_VERSION_NUM)
-  {
-    if (!loadSaveTemplateV(pFileData, filesize, psHeader->quantity))
-      return FALSE;
-  }
+  if (psHeader->version < VERSION_14) { if (!loadSaveTemplateV7(pFileData, filesize, psHeader->quantity)) return FALSE; }
+  else if (psHeader->version <= VERSION_19) { if (!loadSaveTemplateV14(pFileData, filesize, psHeader->quantity)) return FALSE; }
+  else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveTemplateV(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else
   {
     DBERROR(("TemplateLoad: undefined save format version %d",psHeader->version));
@@ -6381,13 +6125,13 @@ BOOL loadSaveTemplate(uint8_t* pFileData, UDWORD filesize)
 }
 
 /* code specific to version 7 of a save template */
-BOOL loadSaveTemplateV7(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates)
+BOOL loadSaveTemplateV7(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates)
 {
   SAVE_TEMPLATE_V2 sSaveTemplate;
   UDWORD i;
   SDWORD compInc;
 
-  SAVE_TEMPLATE_V2* psSaveTemplate = &sSaveTemplate;
+  SAVE_TEMPLATE_V2 *psSaveTemplate = &sSaveTemplate;
 
   if ((sizeof(SAVE_TEMPLATE_V2) * numTemplates + TEMPLATE_HEADER_SIZE) > filesize)
   {
@@ -6396,7 +6140,7 @@ BOOL loadSaveTemplateV7(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates
   }
 
   /* Load in the template data */
-  for (UDWORD count = 0; count < numTemplates; count ++, pFileData += sizeof(SAVE_TEMPLATE_V2))
+  for (UDWORD count = 0; count < numTemplates; count++, pFileData += sizeof(SAVE_TEMPLATE_V2))
   {
     memcpy(psSaveTemplate, pFileData, sizeof(SAVE_TEMPLATE_V2));
 
@@ -6405,7 +6149,7 @@ BOOL loadSaveTemplateV7(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates
       continue;
 
     //create the Template
-    DROID_TEMPLATE* psTemplate = NEW DROID_TEMPLATE();
+    auto psTemplate = NEW DROID_TEMPLATE();
     //copy the values across
 
     psTemplate->pName = nullptr;
@@ -6418,8 +6162,7 @@ BOOL loadSaveTemplateV7(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates
     for (i = 1; i < DROID_MAXCOMP; i++)
     {
       //DROID_MAXCOMP has changed to remove COMP_PROGRAM so hack here to load old save games!
-      if (i == SAVE_COMP_PROGRAM)
-        break;
+      if (i == SAVE_COMP_PROGRAM) break;
 
       compInc = getCompFromName(i, psSaveTemplate->asParts[i]);
 
@@ -6458,7 +6201,7 @@ BOOL loadSaveTemplateV7(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates
     if (!found)
     {
       //ignore this record
-     delete psTemplate;
+      delete psTemplate;
       continue;
     }
 
@@ -6476,18 +6219,19 @@ BOOL loadSaveTemplateV7(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates
 
   return TRUE;
 
-error: droidTemplateShutDown();
+error:
+  droidTemplateShutDown();
   return FALSE;
 }
 
 /* none specific version of a save template */
-BOOL loadSaveTemplateV14(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates)
+BOOL loadSaveTemplateV14(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates)
 {
   SAVE_TEMPLATE_V14 sSaveTemplate;
   UDWORD i;
   SDWORD compInc;
 
-  SAVE_TEMPLATE_V14* psSaveTemplate = &sSaveTemplate;
+  SAVE_TEMPLATE_V14 *psSaveTemplate = &sSaveTemplate;
 
   if ((sizeof(SAVE_TEMPLATE_V14) * numTemplates + TEMPLATE_HEADER_SIZE) > filesize)
   {
@@ -6496,7 +6240,7 @@ BOOL loadSaveTemplateV14(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplate
   }
 
   /* Load in the template data */
-  for (UDWORD count = 0; count < numTemplates; count ++, pFileData += sizeof(SAVE_TEMPLATE_V14))
+  for (UDWORD count = 0; count < numTemplates; count++, pFileData += sizeof(SAVE_TEMPLATE_V14))
   {
     memcpy(psSaveTemplate, pFileData, sizeof(SAVE_TEMPLATE_V14));
 
@@ -6507,7 +6251,7 @@ BOOL loadSaveTemplateV14(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplate
       continue;
 
     //create the Template
-    DROID_TEMPLATE* psTemplate = NEW DROID_TEMPLATE();
+    auto psTemplate = NEW DROID_TEMPLATE();
     //copy the values across
 
     psTemplate->pName = nullptr;
@@ -6522,8 +6266,7 @@ BOOL loadSaveTemplateV14(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplate
     for (i = 1; i < DROID_MAXCOMP; i++)
     {
       //DROID_MAXCOMP has changed to remove COMP_PROGRAM so hack here to load old save games!
-      if (i == SAVE_COMP_PROGRAM)
-        break;
+      if (i == SAVE_COMP_PROGRAM) break;
 
       compInc = getCompFromName(i, psSaveTemplate->asParts[i]);
 
@@ -6576,7 +6319,7 @@ BOOL loadSaveTemplateV14(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplate
     //store it in the apropriate player' list
     //if a template with the same multiplayerID exists overwrite it
     //else add this template to the top of the list
-    DROID_TEMPLATE* psDestTemplate = apsDroidTemplates[psSaveTemplate->player];
+    DROID_TEMPLATE *psDestTemplate = apsDroidTemplates[psSaveTemplate->player];
     while (psDestTemplate != nullptr)
     {
       if (psTemplate->multiPlayerID == psDestTemplate->multiPlayerID)
@@ -6600,19 +6343,20 @@ BOOL loadSaveTemplateV14(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplate
 
   return TRUE;
 
-error: droidTemplateShutDown();
+error:
+  droidTemplateShutDown();
   return FALSE;
 }
 
 /* none specific version of a save template */
-BOOL loadSaveTemplateV(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates)
+BOOL loadSaveTemplateV(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates)
 {
   SAVE_TEMPLATE sSaveTemplate;
-  DROID_TEMPLATE* psDestTemplate;
+  DROID_TEMPLATE *psDestTemplate;
   UDWORD i;
   SDWORD compInc;
 
-  SAVE_TEMPLATE* psSaveTemplate = &sSaveTemplate;
+  SAVE_TEMPLATE *psSaveTemplate = &sSaveTemplate;
 
   if ((sizeof(SAVE_TEMPLATE) * numTemplates + TEMPLATE_HEADER_SIZE) > filesize)
   {
@@ -6621,7 +6365,7 @@ BOOL loadSaveTemplateV(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates)
   }
 
   /* Load in the template data */
-  for (UDWORD count = 0; count < numTemplates; count ++, pFileData += sizeof(SAVE_TEMPLATE))
+  for (UDWORD count = 0; count < numTemplates; count++, pFileData += sizeof(SAVE_TEMPLATE))
   {
     memcpy(psSaveTemplate, pFileData, sizeof(SAVE_TEMPLATE));
 
@@ -6632,7 +6376,7 @@ BOOL loadSaveTemplateV(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates)
       continue;
 
     //create the Template
-    DROID_TEMPLATE* psTemplate = NEW DROID_TEMPLATE();
+    auto psTemplate = NEW DROID_TEMPLATE();
     //copy the values across
 
     psTemplate->pName = nullptr;
@@ -6647,8 +6391,7 @@ BOOL loadSaveTemplateV(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates)
     for (i = 1; i < DROID_MAXCOMP; i++)
     {
       //DROID_MAXCOMP has changed to remove COMP_PROGRAM so hack here to load old save games!
-      if (i == SAVE_COMP_PROGRAM)
-        break;
+      if (i == SAVE_COMP_PROGRAM) break;
 
       compInc = getCompFromName(i, psSaveTemplate->asParts[i]);
 
@@ -6656,12 +6399,9 @@ BOOL loadSaveTemplateV(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates)
       if (compInc < 0 AND (i == COMP_ECM OR i == COMP_SENSOR OR i == COMP_REPAIRUNIT))
       {
         //set the ECM to be the defaultECM ...
-        if (i == COMP_ECM)
-          compInc = aDefaultECM[psSaveTemplate->player];
-        else if (i == COMP_SENSOR)
-          compInc = aDefaultSensor[psSaveTemplate->player];
-        else if (i == COMP_REPAIRUNIT)
-          compInc = aDefaultRepair[psSaveTemplate->player];
+        if (i == COMP_ECM) compInc = aDefaultECM[psSaveTemplate->player];
+        else if (i == COMP_SENSOR) compInc = aDefaultSensor[psSaveTemplate->player];
+        else if (i == COMP_REPAIRUNIT) compInc = aDefaultRepair[psSaveTemplate->player];
       }
       else if (compInc < 0)
       {
@@ -6733,27 +6473,26 @@ BOOL loadSaveTemplateV(uint8_t* pFileData, UDWORD filesize, UDWORD numTemplates)
 
   return TRUE;
 
-error: droidTemplateShutDown();
+error:
+  droidTemplateShutDown();
   return FALSE;
 }
 
 /*
 Writes the linked list of templates for each player to a file
 */
-BOOL writeTemplateFile(char* pFileName)
+BOOL writeTemplateFile(char *pFileName)
 {
   UDWORD player, totalTemplates = 0;
-  DROID_TEMPLATE* psCurr;
+  DROID_TEMPLATE *psCurr;
   UDWORD i;
 
   //total all the droids in the world
-  for (player = 0; player < MAX_PLAYERS; player++)
-    for (psCurr = apsDroidTemplates[player]; psCurr != nullptr; psCurr = psCurr->psNext)
-      totalTemplates++;
+  for (player = 0; player < MAX_PLAYERS; player++) { for (psCurr = apsDroidTemplates[player]; psCurr != nullptr; psCurr = psCurr->psNext) totalTemplates++; }
 
   /* Allocate the data buffer */
   UDWORD fileSize = TEMPLATE_HEADER_SIZE + totalTemplates * sizeof(SAVE_TEMPLATE);
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
     DBERROR(("Out of memory"));
@@ -6761,7 +6500,7 @@ BOOL writeTemplateFile(char* pFileName)
   }
 
   /* Put the file header on the file */
-  auto psHeader = (TEMPLATE_SAVEHEADER*)pFileData;
+  auto psHeader = (TEMPLATE_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 't';
   psHeader->aFileType[1] = 'e';
   psHeader->aFileType[2] = 'm';
@@ -6769,10 +6508,11 @@ BOOL writeTemplateFile(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
   psHeader->quantity = totalTemplates;
 
-  auto psSaveTemplate = (SAVE_TEMPLATE*)(pFileData + TEMPLATE_HEADER_SIZE);
+  auto psSaveTemplate = (SAVE_TEMPLATE *) (pFileData + TEMPLATE_HEADER_SIZE);
 
   /* Put the template data into the buffer */
   for (player = 0; player < MAX_PLAYERS; player++)
+  {
     for (psCurr = apsDroidTemplates[player]; psCurr != nullptr; psCurr = psCurr->psNext)
     {
       //strcpy(psSaveTemplate->name, psCurr->pName);
@@ -6790,23 +6530,28 @@ BOOL writeTemplateFile(char* pFileName)
 #endif
       //for (i=0; i < DROID_MAXCOMP; i++) not interested in first comp - COMP_UNKNOWN
       for (i = 1; i < DROID_MAXCOMP; i++)
+      {
         if (!getNameFromComp(i, psSaveTemplate->asParts[i], psCurr->asParts[i]))
 
           //ignore this record
           break;
+      }
       //continue;
       psSaveTemplate->numWeaps = psCurr->numWeaps;
       for (i = 0; i < psCurr->numWeaps; i++)
+      {
         if (!getNameFromComp(COMP_WEAPON, psSaveTemplate->asWeaps[i], psCurr->asWeaps[i]))
 
           //ignore this record
           //continue;
           break;
-      psSaveTemplate = (SAVE_TEMPLATE*)((uint8_t*)psSaveTemplate + sizeof(SAVE_TEMPLATE));
+      }
+      psSaveTemplate = (SAVE_TEMPLATE *) ((uint8_t *) psSaveTemplate + sizeof(SAVE_TEMPLATE));
     }
+  }
 
   /* Write the data to the file */
-  FILE* pFile = fopen(pFileName, "wb");
+  FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
     DBERROR(("Couldn't open file %s", pFileName));
@@ -6827,13 +6572,14 @@ BOOL writeTemplateFile(char* pFileName)
     FREE(pFileData);
   return TRUE;
 
-error: if (pFileData != nullptr)
+error:
+  if (pFileData != nullptr)
     FREE(pFileData);
   return FALSE;
 }
 
 // load up a terrain tile type map file
-BOOL loadTerrainTypeMap(uint8_t* pFileData, UDWORD filesize)
+BOOL loadTerrainTypeMap(uint8_t *pFileData, UDWORD filesize)
 {
   if (filesize < TILETYPE_HEADER_SIZE)
   {
@@ -6842,7 +6588,7 @@ BOOL loadTerrainTypeMap(uint8_t* pFileData, UDWORD filesize)
   }
 
   // Check the header
-  auto psHeader = (TILETYPE_SAVEHEADER*)pFileData;
+  auto psHeader = (TILETYPE_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 't' || psHeader->aFileType[1] != 't' || psHeader->aFileType[2] != 'y' || psHeader->aFileType[3] != 'p')
   {
     DBERROR(("loadTerrainTypeMap: Incorrect file type"));
@@ -6859,7 +6605,7 @@ BOOL loadTerrainTypeMap(uint8_t* pFileData, UDWORD filesize)
   memset(terrainTypes, 0, sizeof(terrainTypes));
 
   // Load the terrain type mapping
-  auto pType = (UWORD*)(pFileData + TILETYPE_HEADER_SIZE);
+  auto pType = (UWORD *) (pFileData + TILETYPE_HEADER_SIZE);
   for (UDWORD i = 0; i < psHeader->quantity; i++)
   {
     if (i >= MAX_TILE_TEXTURES)
@@ -6881,11 +6627,11 @@ BOOL loadTerrainTypeMap(uint8_t* pFileData, UDWORD filesize)
 }
 
 // Write out the terrain type map
-static BOOL writeTerrainTypeMapFile(char* pFileName)
+static BOOL writeTerrainTypeMapFile(char *pFileName)
 {
   // Calculate the file size
   UDWORD fileSize = TILETYPE_HEADER_SIZE + sizeof(UWORD) * MAX_TILE_TEXTURES;
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
     DBERROR(("writeTerrainTypeMapFile: Out of memory"));
@@ -6893,7 +6639,7 @@ static BOOL writeTerrainTypeMapFile(char* pFileName)
   }
 
   // Put the file header on the file
-  auto psHeader = (TILETYPE_SAVEHEADER*)pFileData;
+  auto psHeader = (TILETYPE_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 't';
   psHeader->aFileType[1] = 't';
   psHeader->aFileType[2] = 'y';
@@ -6901,25 +6647,24 @@ static BOOL writeTerrainTypeMapFile(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
   psHeader->quantity = MAX_TILE_TEXTURES;
 
-  auto pType = (UWORD*)(pFileData + TILETYPE_HEADER_SIZE);
+  auto pType = (UWORD *) (pFileData + TILETYPE_HEADER_SIZE);
   for (UDWORD i = 0; i < MAX_TILE_TEXTURES; i++)
   {
     *pType = terrainTypes[i];
     pType += 1;
   }
 
-  if (!saveFile(pFileName, pFileData, fileSize))
-    return FALSE;
+  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
   FREE(pFileData);
 
   return TRUE;
 }
 
 // load up component list file
-BOOL loadSaveCompList(uint8_t* pFileData, UDWORD filesize)
+BOOL loadSaveCompList(uint8_t *pFileData, UDWORD filesize)
 {
   /* Check the file type */
-  auto psHeader = (COMPLIST_SAVEHEADER*)pFileData;
+  auto psHeader = (COMPLIST_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'c' || psHeader->aFileType[1] != 'm' || psHeader->aFileType[2] != 'p' || psHeader->aFileType[3] != 'l')
   {
     DBERROR(("loadSaveCompList: Incorrect file type"));
@@ -6935,16 +6680,8 @@ BOOL loadSaveCompList(uint8_t* pFileData, UDWORD filesize)
     DBERROR(("CompLoad: unsupported save format version %d", psHeader->version));
     return FALSE;
   }
-  if (psHeader->version <= VERSION_19)
-  {
-    if (!loadSaveCompListV9(pFileData, filesize, psHeader->quantity, psHeader->version))
-      return FALSE;
-  }
-  else if (psHeader->version <= CURRENT_VERSION_NUM)
-  {
-    if (!loadSaveCompListV(pFileData, filesize, psHeader->quantity, psHeader->version))
-      return FALSE;
-  }
+  if (psHeader->version <= VERSION_19) { if (!loadSaveCompListV9(pFileData, filesize, psHeader->quantity, psHeader->version)) return FALSE; }
+  else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveCompListV(pFileData, filesize, psHeader->quantity, psHeader->version)) return FALSE; }
   else
   {
     DBERROR(("CompLoad: undefined save format version %d",psHeader->version));
@@ -6954,7 +6691,7 @@ BOOL loadSaveCompList(uint8_t* pFileData, UDWORD filesize)
   return TRUE;
 }
 
-BOOL loadSaveCompListV9(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords, UDWORD version)
+BOOL loadSaveCompListV9(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, UDWORD version)
 {
   if ((sizeof(SAVE_COMPLIST_V6) * numRecords + COMPLIST_HEADER_SIZE) > filesize)
   {
@@ -6965,7 +6702,7 @@ BOOL loadSaveCompListV9(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords, 
   // Load the data
   for (UDWORD i = 0; i < numRecords; i++, pFileData += sizeof(SAVE_COMPLIST_V6))
   {
-    auto psSaveCompList = (SAVE_COMPLIST_V6*)pFileData;
+    auto psSaveCompList = (SAVE_COMPLIST_V6 *) pFileData;
 
     if (version < VERSION_9)
     {
@@ -7000,7 +6737,7 @@ BOOL loadSaveCompListV9(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords, 
   return TRUE;
 }
 
-BOOL loadSaveCompListV(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords, UDWORD version)
+BOOL loadSaveCompListV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, UDWORD version)
 {
   version;
 
@@ -7013,7 +6750,7 @@ BOOL loadSaveCompListV(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords, U
   // Load the data
   for (UDWORD i = 0; i < numRecords; i++, pFileData += sizeof(SAVE_COMPLIST))
   {
-    auto psSaveCompList = (SAVE_COMPLIST*)pFileData;
+    auto psSaveCompList = (SAVE_COMPLIST *) pFileData;
 
     if (psSaveCompList->type < 0 OR psSaveCompList->type > COMP_NUMCOMPONENTS)
       //ignore this record
@@ -7038,17 +6775,16 @@ BOOL loadSaveCompListV(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords, U
 }
 
 // Write out the current state of the Comp lists per player
-static BOOL writeCompListFile(char* pFileName)
+static BOOL writeCompListFile(char *pFileName)
 {
   UDWORD i;
-  COMP_BASE_STATS* psStats;
+  COMP_BASE_STATS *psStats;
 
   // Calculate the file size
-  UDWORD totalComp = (numBodyStats + numWeaponStats + numConstructStats + numECMStats + numPropulsionStats + numSensorStats + numRepairStats +
-    numBrainStats + numProgramStats) * MAX_PLAYERS;
+  UDWORD totalComp = (numBodyStats + numWeaponStats + numConstructStats + numECMStats + numPropulsionStats + numSensorStats + numRepairStats + numBrainStats + numProgramStats) * MAX_PLAYERS;
   UDWORD fileSize = COMPLIST_HEADER_SIZE + (sizeof(SAVE_COMPLIST) * totalComp);
   //allocate the buffer space
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
     DBERROR(("writeCompListFile: Out of memory"));
@@ -7056,7 +6792,7 @@ static BOOL writeCompListFile(char* pFileName)
   }
 
   // Put the file header on the file
-  auto psHeader = (COMPLIST_SAVEHEADER*)pFileData;
+  auto psHeader = (COMPLIST_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 'c';
   psHeader->aFileType[1] = 'm';
   psHeader->aFileType[2] = 'p';
@@ -7064,98 +6800,98 @@ static BOOL writeCompListFile(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
   psHeader->quantity = totalComp;
 
-  auto psSaveCompList = (SAVE_COMPLIST*)(pFileData + COMPLIST_HEADER_SIZE);
+  auto psSaveCompList = (SAVE_COMPLIST *) (pFileData + COMPLIST_HEADER_SIZE);
 
   //save each type of comp
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
   {
     for (i = 0; i < numBodyStats; i++)
     {
-      psStats = (COMP_BASE_STATS*)(asBodyStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(asBodyStats + i);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
       psSaveCompList->type = COMP_BODY;
       psSaveCompList->player = static_cast<uint8_t>(player);
       psSaveCompList->state = apCompLists[player][COMP_BODY][i];
-      psSaveCompList = (SAVE_COMPLIST*)((uint8_t*)psSaveCompList + sizeof(SAVE_COMPLIST));
+      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
     }
     for (i = 0; i < numWeaponStats; i++)
     {
-      psStats = (COMP_BASE_STATS*)(asWeaponStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(asWeaponStats + i);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
       psSaveCompList->type = COMP_WEAPON;
       psSaveCompList->player = static_cast<uint8_t>(player);
       psSaveCompList->state = apCompLists[player][COMP_WEAPON][i];
-      psSaveCompList = (SAVE_COMPLIST*)((uint8_t*)psSaveCompList + sizeof(SAVE_COMPLIST));
+      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
     }
     for (i = 0; i < numConstructStats; i++)
     {
-      psStats = (COMP_BASE_STATS*)(asConstructStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(asConstructStats + i);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
       psSaveCompList->type = COMP_CONSTRUCT;
       psSaveCompList->player = static_cast<uint8_t>(player);
       psSaveCompList->state = apCompLists[player][COMP_CONSTRUCT][i];
-      psSaveCompList = (SAVE_COMPLIST*)((uint8_t*)psSaveCompList + sizeof(SAVE_COMPLIST));
+      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
     }
     for (i = 0; i < numECMStats; i++)
     {
-      psStats = (COMP_BASE_STATS*)(asECMStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(asECMStats + i);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
       psSaveCompList->type = COMP_ECM;
       psSaveCompList->player = static_cast<uint8_t>(player);
       psSaveCompList->state = apCompLists[player][COMP_ECM][i];
-      psSaveCompList = (SAVE_COMPLIST*)((uint8_t*)psSaveCompList + sizeof(SAVE_COMPLIST));
+      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
     }
     for (i = 0; i < numPropulsionStats; i++)
     {
-      psStats = (COMP_BASE_STATS*)(asPropulsionStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(asPropulsionStats + i);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
       psSaveCompList->type = COMP_PROPULSION;
       psSaveCompList->player = static_cast<uint8_t>(player);
       psSaveCompList->state = apCompLists[player][COMP_PROPULSION][i];
-      psSaveCompList = (SAVE_COMPLIST*)((uint8_t*)psSaveCompList + sizeof(SAVE_COMPLIST));
+      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
     }
     for (i = 0; i < numSensorStats; i++)
     {
-      psStats = (COMP_BASE_STATS*)(asSensorStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(asSensorStats + i);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
       psSaveCompList->type = COMP_SENSOR;
       psSaveCompList->player = static_cast<uint8_t>(player);
       psSaveCompList->state = apCompLists[player][COMP_SENSOR][i];
-      psSaveCompList = (SAVE_COMPLIST*)((uint8_t*)psSaveCompList + sizeof(SAVE_COMPLIST));
+      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
     }
     for (i = 0; i < numRepairStats; i++)
     {
-      psStats = (COMP_BASE_STATS*)(asRepairStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(asRepairStats + i);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
       psSaveCompList->type = COMP_REPAIRUNIT;
       psSaveCompList->player = static_cast<uint8_t>(player);
       psSaveCompList->state = apCompLists[player][COMP_REPAIRUNIT][i];
-      psSaveCompList = (SAVE_COMPLIST*)((uint8_t*)psSaveCompList + sizeof(SAVE_COMPLIST));
+      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
     }
     for (i = 0; i < numBrainStats; i++)
     {
-      psStats = (COMP_BASE_STATS*)(asBrainStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(asBrainStats + i);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
       psSaveCompList->type = COMP_BRAIN;
       psSaveCompList->player = static_cast<uint8_t>(player);
       psSaveCompList->state = apCompLists[player][COMP_BRAIN][i];
-      psSaveCompList = (SAVE_COMPLIST*)((uint8_t*)psSaveCompList + sizeof(SAVE_COMPLIST));
+      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
     }
     /*for(i = 0; i < numProgramStats; i++)
     {
@@ -7172,18 +6908,17 @@ static BOOL writeCompListFile(char* pFileName)
     }*/
   }
 
-  if (!saveFile(pFileName, pFileData, fileSize))
-    return FALSE;
+  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
   FREE(pFileData);
 
   return TRUE;
 }
 
 // load up structure type list file
-BOOL loadSaveStructTypeList(uint8_t* pFileData, UDWORD filesize)
+BOOL loadSaveStructTypeList(uint8_t *pFileData, UDWORD filesize)
 {
   /* Check the file type */
-  auto psHeader = (STRUCTLIST_SAVEHEADER*)pFileData;
+  auto psHeader = (STRUCTLIST_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 's' || psHeader->aFileType[1] != 't' || psHeader->aFileType[2] != 'r' || psHeader->aFileType[3] != 'l')
   {
     DBERROR(("loadSaveStructTypeList: Incorrect file type"));
@@ -7199,16 +6934,8 @@ BOOL loadSaveStructTypeList(uint8_t* pFileData, UDWORD filesize)
     DBERROR(("StructTypeLoad: unsupported save format version %d",psHeader->version));
     return FALSE;
   }
-  if (psHeader->version <= VERSION_19)
-  {
-    if (!loadSaveStructTypeListV7(pFileData, filesize, psHeader->quantity))
-      return FALSE;
-  }
-  else if (psHeader->version <= CURRENT_VERSION_NUM)
-  {
-    if (!loadSaveStructTypeListV(pFileData, filesize, psHeader->quantity))
-      return FALSE;
-  }
+  if (psHeader->version <= VERSION_19) { if (!loadSaveStructTypeListV7(pFileData, filesize, psHeader->quantity)) return FALSE; }
+  else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveStructTypeListV(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else
   {
     DBERROR(("StructTypeLoad: undefined save format version %d",psHeader->version));
@@ -7218,7 +6945,7 @@ BOOL loadSaveStructTypeList(uint8_t* pFileData, UDWORD filesize)
   return TRUE;
 }
 
-BOOL loadSaveStructTypeListV7(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords)
+BOOL loadSaveStructTypeListV7(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords)
 {
   UDWORD statInc;
 
@@ -7231,13 +6958,13 @@ BOOL loadSaveStructTypeListV7(uint8_t* pFileData, UDWORD filesize, UDWORD numRec
   // Load the data
   for (UDWORD i = 0; i < numRecords; i++, pFileData += sizeof(SAVE_STRUCTLIST_V6))
   {
-    auto psSaveStructList = (SAVE_STRUCTLIST_V6*)pFileData;
+    auto psSaveStructList = (SAVE_STRUCTLIST_V6 *) pFileData;
 
     BOOL found = FALSE;
 
     for (statInc = 0; statInc < numStructureStats; statInc++)
     {
-      STRUCTURE_STATS* psStats = asStructureStats + statInc;
+      STRUCTURE_STATS *psStats = asStructureStats + statInc;
       //loop until find the same name
 
       if (!strcmp(psStats->pName, psSaveStructList->name))
@@ -7262,7 +6989,7 @@ BOOL loadSaveStructTypeListV7(uint8_t* pFileData, UDWORD filesize, UDWORD numRec
   return TRUE;
 }
 
-BOOL loadSaveStructTypeListV(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords)
+BOOL loadSaveStructTypeListV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords)
 {
   UDWORD statInc;
 
@@ -7275,13 +7002,13 @@ BOOL loadSaveStructTypeListV(uint8_t* pFileData, UDWORD filesize, UDWORD numReco
   // Load the data
   for (UDWORD i = 0; i < numRecords; i++, pFileData += sizeof(SAVE_STRUCTLIST))
   {
-    auto psSaveStructList = (SAVE_STRUCTLIST*)pFileData;
+    auto psSaveStructList = (SAVE_STRUCTLIST *) pFileData;
 
     BOOL found = FALSE;
 
     for (statInc = 0; statInc < numStructureStats; statInc++)
     {
-      STRUCTURE_STATS* psStats = asStructureStats + statInc;
+      STRUCTURE_STATS *psStats = asStructureStats + statInc;
       //loop until find the same name
 
       if (!strcmp(psStats->pName, psSaveStructList->name))
@@ -7307,13 +7034,13 @@ BOOL loadSaveStructTypeListV(uint8_t* pFileData, UDWORD filesize, UDWORD numReco
 }
 
 // Write out the current state of the Struct Type List per player
-static BOOL writeStructTypeListFile(char* pFileName)
+static BOOL writeStructTypeListFile(char *pFileName)
 {
   // Calculate the file size
   UDWORD fileSize = STRUCTLIST_HEADER_SIZE + (sizeof(SAVE_STRUCTLIST) * numStructureStats * MAX_PLAYERS);
 
   //allocate the buffer space
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
     DBERROR(("writeStructTypeListFile: Out of memory"));
@@ -7321,7 +7048,7 @@ static BOOL writeStructTypeListFile(char* pFileName)
   }
 
   // Put the file header on the file
-  auto psHeader = (STRUCTLIST_SAVEHEADER*)pFileData;
+  auto psHeader = (STRUCTLIST_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 's';
   psHeader->aFileType[1] = 't';
   psHeader->aFileType[2] = 'r';
@@ -7329,32 +7056,31 @@ static BOOL writeStructTypeListFile(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
   psHeader->quantity = numStructureStats * MAX_PLAYERS;
 
-  auto psSaveStructList = (SAVE_STRUCTLIST*)(pFileData + STRUCTLIST_HEADER_SIZE);
+  auto psSaveStructList = (SAVE_STRUCTLIST *) (pFileData + STRUCTLIST_HEADER_SIZE);
   //save each type of struct type
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
   {
-    STRUCTURE_STATS* psStats = asStructureStats;
+    STRUCTURE_STATS *psStats = asStructureStats;
     for (UDWORD i = 0; i < numStructureStats; i++, psStats++)
     {
       strcpy(psSaveStructList->name, psStats->pName);
       psSaveStructList->state = apStructTypeLists[player][i];
       psSaveStructList->player = static_cast<uint8_t>(player);
-      psSaveStructList = (SAVE_STRUCTLIST*)((uint8_t*)psSaveStructList + sizeof(SAVE_STRUCTLIST));
+      psSaveStructList = (SAVE_STRUCTLIST *) ((uint8_t *) psSaveStructList + sizeof(SAVE_STRUCTLIST));
     }
   }
 
-  if (!saveFile(pFileName, pFileData, fileSize))
-    return FALSE;
+  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
   FREE(pFileData);
 
   return TRUE;
 }
 
 // load up saved research file
-BOOL loadSaveResearch(uint8_t* pFileData, UDWORD filesize)
+BOOL loadSaveResearch(uint8_t *pFileData, UDWORD filesize)
 {
   /* Check the file type */
-  auto psHeader = (RESEARCH_SAVEHEADER*)pFileData;
+  auto psHeader = (RESEARCH_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'r' || psHeader->aFileType[1] != 'e' || psHeader->aFileType[2] != 's' || psHeader->aFileType[3] != 'h')
   {
     DBERROR(("loadSaveResearch: Incorrect file type"));
@@ -7370,16 +7096,8 @@ BOOL loadSaveResearch(uint8_t* pFileData, UDWORD filesize)
     DBERROR(("ResearchLoad: unsupported save format version %d",psHeader->version));
     return FALSE;
   }
-  if (psHeader->version <= VERSION_19)
-  {
-    if (!loadSaveResearchV8(pFileData, filesize, psHeader->quantity))
-      return FALSE;
-  }
-  else if (psHeader->version <= CURRENT_VERSION_NUM)
-  {
-    if (!loadSaveResearchV(pFileData, filesize, psHeader->quantity))
-      return FALSE;
-  }
+  if (psHeader->version <= VERSION_19) { if (!loadSaveResearchV8(pFileData, filesize, psHeader->quantity)) return FALSE; }
+  else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveResearchV(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else
   {
     DBERROR(("ResearchLoad: undefined save format version %d",psHeader->version));
@@ -7389,7 +7107,7 @@ BOOL loadSaveResearch(uint8_t* pFileData, UDWORD filesize)
   return TRUE;
 }
 
-BOOL loadSaveResearchV8(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords)
+BOOL loadSaveResearchV8(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords)
 {
   UDWORD statInc;
 
@@ -7402,13 +7120,13 @@ BOOL loadSaveResearchV8(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords)
   // Load the data
   for (UDWORD i = 0; i < numRecords; i++, pFileData += sizeof(SAVE_RESEARCH_V8))
   {
-    auto psSaveResearch = (SAVE_RESEARCH_V8*)pFileData;
+    auto psSaveResearch = (SAVE_RESEARCH_V8 *) pFileData;
 
     BOOL found = FALSE;
 
     for (statInc = 0; statInc < numResearch; statInc++)
     {
-      RESEARCH* psStats = asResearch + statInc;
+      RESEARCH *psStats = asResearch + statInc;
       //loop until find the same name
 
       if (!strcmp(psStats->pName, psSaveResearch->name))
@@ -7423,7 +7141,7 @@ BOOL loadSaveResearchV8(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords)
 
     for (uint8_t playerInc = 0; playerInc < MAX_PLAYERS; playerInc++)
     {
-      PLAYER_RESEARCH* psPlRes = &asPlayerResList[playerInc][statInc];
+      PLAYER_RESEARCH *psPlRes = &asPlayerResList[playerInc][statInc];
 
       // Copy the research status
       psPlRes->ResearchStatus = static_cast<uint8_t>(psSaveResearch->researched[playerInc] & RESBITS);
@@ -7434,15 +7152,14 @@ BOOL loadSaveResearchV8(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords)
       psPlRes->currentPoints = psSaveResearch->currentPoints[playerInc];
 
       //for any research that has been completed - perform so that upgrade values are set up
-      if (psSaveResearch->researched[playerInc] == RESEARCHED)
-        researchResult(statInc, playerInc, FALSE);
+      if (psSaveResearch->researched[playerInc] == RESEARCHED) researchResult(statInc, playerInc, FALSE);
     }
   }
 
   return TRUE;
 }
 
-BOOL loadSaveResearchV(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords)
+BOOL loadSaveResearchV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords)
 {
   UDWORD statInc;
 
@@ -7455,13 +7172,13 @@ BOOL loadSaveResearchV(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords)
   // Load the data
   for (UDWORD i = 0; i < numRecords; i++, pFileData += sizeof(SAVE_RESEARCH))
   {
-    auto psSaveResearch = (SAVE_RESEARCH*)pFileData;
+    auto psSaveResearch = (SAVE_RESEARCH *) pFileData;
 
     BOOL found = FALSE;
 
     for (statInc = 0; statInc < numResearch; statInc++)
     {
-      RESEARCH* psStats = asResearch + statInc;
+      RESEARCH *psStats = asResearch + statInc;
       //loop until find the same name
 
       if (!strcmp(psStats->pName, psSaveResearch->name))
@@ -7476,7 +7193,7 @@ BOOL loadSaveResearchV(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords)
 
     for (uint8_t playerInc = 0; playerInc < MAX_PLAYERS; playerInc++)
     {
-      PLAYER_RESEARCH* psPlRes = &asPlayerResList[playerInc][statInc];
+      PLAYER_RESEARCH *psPlRes = &asPlayerResList[playerInc][statInc];
 
       // Copy the research status
       psPlRes->ResearchStatus = static_cast<uint8_t>(psSaveResearch->researched[playerInc] & RESBITS);
@@ -7487,8 +7204,7 @@ BOOL loadSaveResearchV(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords)
       psPlRes->currentPoints = psSaveResearch->currentPoints[playerInc];
 
       //for any research that has been completed - perform so that upgrade values are set up
-      if (psSaveResearch->researched[playerInc] == RESEARCHED)
-        researchResult(statInc, playerInc, FALSE);
+      if (psSaveResearch->researched[playerInc] == RESEARCHED) researchResult(statInc, playerInc, FALSE);
     }
   }
 
@@ -7496,13 +7212,13 @@ BOOL loadSaveResearchV(uint8_t* pFileData, UDWORD filesize, UDWORD numRecords)
 }
 
 // Write out the current state of the Research per player
-static BOOL writeResearchFile(char* pFileName)
+static BOOL writeResearchFile(char *pFileName)
 {
   // Calculate the file size
   UDWORD fileSize = RESEARCH_HEADER_SIZE + (sizeof(SAVE_RESEARCH) * numResearch);
 
   //allocate the buffer space
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
     DBERROR(("writeResearchFile: Out of memory"));
@@ -7510,7 +7226,7 @@ static BOOL writeResearchFile(char* pFileName)
   }
 
   // Put the file header on the file
-  auto psHeader = (RESEARCH_SAVEHEADER*)pFileData;
+  auto psHeader = (RESEARCH_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 'r';
   psHeader->aFileType[1] = 'e';
   psHeader->aFileType[2] = 's';
@@ -7518,9 +7234,9 @@ static BOOL writeResearchFile(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
   psHeader->quantity = numResearch;
 
-  auto psSaveResearch = (SAVE_RESEARCH*)(pFileData + RESEARCH_HEADER_SIZE);
+  auto psSaveResearch = (SAVE_RESEARCH *) (pFileData + RESEARCH_HEADER_SIZE);
   //save each type of reesearch
-  RESEARCH* psStats = asResearch;
+  RESEARCH *psStats = asResearch;
   for (UDWORD i = 0; i < numResearch; i++, psStats++)
   {
     strcpy(psSaveResearch->name, psStats->pName);
@@ -7531,11 +7247,10 @@ static BOOL writeResearchFile(char* pFileName)
       psSaveResearch->researched[player] = static_cast<uint8_t>(asPlayerResList[player][i].ResearchStatus & RESBITS);
       psSaveResearch->currentPoints[player] = asPlayerResList[player][i].currentPoints;
     }
-    psSaveResearch = (SAVE_RESEARCH*)((uint8_t*)psSaveResearch + sizeof(SAVE_RESEARCH));
+    psSaveResearch = (SAVE_RESEARCH *) ((uint8_t *) psSaveResearch + sizeof(SAVE_RESEARCH));
   }
 
-  if (!saveFile(pFileName, pFileData, fileSize))
-    return FALSE;
+  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
   FREE(pFileData);
 
   return TRUE;
@@ -7543,10 +7258,10 @@ static BOOL writeResearchFile(char* pFileName)
 
 //#ifdef NEW_SAVE //V11 Save
 // load up saved message file
-BOOL loadSaveMessage(uint8_t* pFileData, UDWORD filesize, SWORD levelType)
+BOOL loadSaveMessage(uint8_t *pFileData, UDWORD filesize, SWORD levelType)
 {
   /* Check the file type */
-  auto psHeader = (MESSAGE_SAVEHEADER*)pFileData;
+  auto psHeader = (MESSAGE_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'm' || psHeader->aFileType[1] != 'e' || psHeader->aFileType[2] != 's' || psHeader->aFileType[3] != 's')
   {
     DBERROR(("loadSaveMessage: Incorrect file type"));
@@ -7557,15 +7272,14 @@ BOOL loadSaveMessage(uint8_t* pFileData, UDWORD filesize, SWORD levelType)
   pFileData += MESSAGE_HEADER_SIZE;
 
   /* Check the file version */
-  if (!loadSaveMessageV(pFileData, filesize, psHeader->quantity, psHeader->version, levelType))
-    return FALSE;
+  if (!loadSaveMessageV(pFileData, filesize, psHeader->quantity, psHeader->version, levelType)) return FALSE;
   return TRUE;
 }
 
-BOOL loadSaveMessageV(uint8_t* pFileData, UDWORD filesize, UDWORD numMessages, UDWORD version, SWORD levelType)
+BOOL loadSaveMessageV(uint8_t *pFileData, UDWORD filesize, UDWORD numMessages, UDWORD version, SWORD levelType)
 {
-  MESSAGE* psMessage;
-  VIEWDATA* psViewData = nullptr;
+  MESSAGE *psMessage;
+  VIEWDATA *psViewData = nullptr;
 
   UNUSEDPARAMETER(version);
 
@@ -7573,8 +7287,7 @@ BOOL loadSaveMessageV(uint8_t* pFileData, UDWORD filesize, UDWORD numMessages, U
   //freeMessages();
 
   //only clear the messages if its a mid save game
-  if (gameType == GTYPE_SAVE_MIDMISSION)
-    freeMessages();
+  if (gameType == GTYPE_SAVE_MIDMISSION) freeMessages();
   else if (gameType == GTYPE_SAVE_START)
   {
 #ifndef COVERMOUNT
@@ -7594,7 +7307,7 @@ BOOL loadSaveMessageV(uint8_t* pFileData, UDWORD filesize, UDWORD numMessages, U
   // Load the data
   for (UDWORD i = 0; i < numMessages; i++, pFileData += sizeof(SAVE_MESSAGE))
   {
-    auto psSaveMessage = (SAVE_MESSAGE*)pFileData;
+    auto psSaveMessage = (SAVE_MESSAGE *) pFileData;
     if (psSaveMessage->type == MSG_PROXIMITY)
     {
       //only load proximity if a mid-mission save game
@@ -7604,8 +7317,7 @@ BOOL loadSaveMessageV(uint8_t* pFileData, UDWORD filesize, UDWORD numMessages, U
         {
           //proximity object so create get the obj from saved idy
           psMessage = addMessage(psSaveMessage->type, TRUE, psSaveMessage->player);
-          if (psMessage)
-            psMessage->pViewData = (MSG_VIEWDATA*)getBaseObjFromId(psSaveMessage->objId);
+          if (psMessage) psMessage->pViewData = (MSG_VIEWDATA *) getBaseObjFromId(psSaveMessage->objId);
         }
         else
         {
@@ -7617,12 +7329,11 @@ BOOL loadSaveMessageV(uint8_t* pFileData, UDWORD filesize, UDWORD numMessages, U
             if (psViewData == nullptr)
               //skip this message
               continue;
-            psMessage->pViewData = (MSG_VIEWDATA*)psViewData;
+            psMessage->pViewData = (MSG_VIEWDATA *) psViewData;
           }
           //check the z value is at least the height of the terrain
-          UDWORD height = map_Height(static_cast<VIEW_PROXIMITY*>(psViewData->pData)->x, static_cast<VIEW_PROXIMITY*>(psViewData->pData)->y);
-          if (static_cast<VIEW_PROXIMITY*>(psViewData->pData)->z < height)
-            static_cast<VIEW_PROXIMITY*>(psViewData->pData)->z = height;
+          UDWORD height = map_Height(static_cast<VIEW_PROXIMITY *>(psViewData->pData)->x, static_cast<VIEW_PROXIMITY *>(psViewData->pData)->y);
+          if (static_cast<VIEW_PROXIMITY *>(psViewData->pData)->z < height) static_cast<VIEW_PROXIMITY *>(psViewData->pData)->z = height;
         }
       }
     }
@@ -7635,16 +7346,14 @@ BOOL loadSaveMessageV(uint8_t* pFileData, UDWORD filesize, UDWORD numMessages, U
         {
           // Research message // Campaign message // Mission Report messages
           psMessage = addMessage(psSaveMessage->type, FALSE, psSaveMessage->player);
-          if (psMessage)
-            psMessage->pViewData = (MSG_VIEWDATA*)getViewData(psSaveMessage->name);
+          if (psMessage) psMessage->pViewData = (MSG_VIEWDATA *) getViewData(psSaveMessage->name);
         }
       }
       else
       {
         // Research message
         psMessage = addMessage(psSaveMessage->type, FALSE, psSaveMessage->player);
-        if (psMessage)
-          psMessage->pViewData = (MSG_VIEWDATA*)getViewData(psSaveMessage->name);
+        if (psMessage) psMessage->pViewData = (MSG_VIEWDATA *) getViewData(psSaveMessage->name);
       }
     }
   }
@@ -7653,23 +7362,21 @@ BOOL loadSaveMessageV(uint8_t* pFileData, UDWORD filesize, UDWORD numMessages, U
 }
 
 // Write out the current messages per player
-static BOOL writeMessageFile(char* pFileName)
+static BOOL writeMessageFile(char *pFileName)
 {
   UDWORD player;
-  MESSAGE* psMessage;
-  PROXIMITY_DISPLAY* psProx;
+  MESSAGE *psMessage;
+  PROXIMITY_DISPLAY *psProx;
   UDWORD numMessages = 0;
-  VIEWDATA* pViewData;
+  VIEWDATA *pViewData;
 
   // Calculate the file size
-  for (player = 0; player < MAX_PLAYERS; player++)
-    for (psMessage = apsMessages[player]; psMessage != nullptr; psMessage = psMessage->psNext)
-      numMessages++;
+  for (player = 0; player < MAX_PLAYERS; player++) { for (psMessage = apsMessages[player]; psMessage != nullptr; psMessage = psMessage->psNext) numMessages++; }
 
   UDWORD fileSize = MESSAGE_HEADER_SIZE + (sizeof(SAVE_MESSAGE) * numMessages);
 
   //allocate the buffer space
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
     DBERROR(("writeMessageFile: Out of memory"));
@@ -7677,7 +7384,7 @@ static BOOL writeMessageFile(char* pFileName)
   }
 
   // Put the file header on the file
-  auto psHeader = (MESSAGE_SAVEHEADER*)pFileData;
+  auto psHeader = (MESSAGE_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 'm';
   psHeader->aFileType[1] = 'e';
   psHeader->aFileType[2] = 's';
@@ -7685,54 +7392,54 @@ static BOOL writeMessageFile(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
   psHeader->quantity = numMessages;
 
-  auto psSaveMessage = (SAVE_MESSAGE*)(pFileData + MESSAGE_HEADER_SIZE);
+  auto psSaveMessage = (SAVE_MESSAGE *) (pFileData + MESSAGE_HEADER_SIZE);
   //save each type of reesearch
   for (player = 0; player < MAX_PLAYERS; player++)
   {
     psMessage = apsMessages[player];
     for (psMessage = apsMessages[player]; psMessage != nullptr; psMessage = psMessage->psNext)
     {
-      psSaveMessage->type = psMessage->type;	//The type of message
+      psSaveMessage->type = psMessage->type;//The type of message
       if (psMessage->type == MSG_PROXIMITY)
       {
         //get the matching proximity message
         for (psProx = apsProxDisp[player]; psProx != nullptr; psProx = psProx->psNext)
+        {
           //compare the pointers
-          if (psProx->psMessage == psMessage)
-            break;
-        ASSERT_TEXT(psProx != NULL,"Save message; proximity display not found for message");
+          if (psProx->psMessage == psMessage) break;
+        }
+        ASSERT_TEXT(psProx != NULL, "Save message; proximity display not found for message");
 
         if (psProx->type == POS_PROXDATA)
         {
           //message has viewdata so store the name
           psSaveMessage->bObj = FALSE;
-          pViewData = (VIEWDATA*)psMessage->pViewData;
-          ASSERT_TEXT(strlen(pViewData->pName) < MAX_STR_SIZE,"writeMessageFile; viewdata pName Error");
-          strcpy(psSaveMessage->name, pViewData->pName);	//Pointer to view data - if any - should be some!
+          pViewData = (VIEWDATA *) psMessage->pViewData;
+          ASSERT_TEXT(strlen(pViewData->pName) < MAX_STR_SIZE, "writeMessageFile; viewdata pName Error");
+          strcpy(psSaveMessage->name, pViewData->pName);//Pointer to view data - if any - should be some!
         }
         else
         {
           //message has object so store ObjectId
           psSaveMessage->bObj = TRUE;
-          auto psObj = (BASE_OBJECT*)psMessage->pViewData;
+          auto psObj = (BASE_OBJECT *) psMessage->pViewData;
           psSaveMessage->objId = psObj->id;//should be unique for these objects
         }
       }
       else
       {
         psSaveMessage->bObj = FALSE;
-        pViewData = (VIEWDATA*)psMessage->pViewData;
-        ASSERT_TEXT(strlen(pViewData->pName) < MAX_STR_SIZE,"writeMessageFile; viewdata pName Error");
-        strcpy(psSaveMessage->name, pViewData->pName);	//Pointer to view data - if any - should be some!
+        pViewData = (VIEWDATA *) psMessage->pViewData;
+        ASSERT_TEXT(strlen(pViewData->pName) < MAX_STR_SIZE, "writeMessageFile; viewdata pName Error");
+        strcpy(psSaveMessage->name, pViewData->pName);//Pointer to view data - if any - should be some!
       }
-      psSaveMessage->read = psMessage->read;			//flag to indicate whether message has been read
-      psSaveMessage->player = psMessage->player;		//which player this message belongs to
-      psSaveMessage = (SAVE_MESSAGE*)((uint8_t*)psSaveMessage + sizeof(SAVE_MESSAGE));
+      psSaveMessage->read = psMessage->read;//flag to indicate whether message has been read
+      psSaveMessage->player = psMessage->player;//which player this message belongs to
+      psSaveMessage = (SAVE_MESSAGE *) ((uint8_t *) psSaveMessage + sizeof(SAVE_MESSAGE));
     }
   }
 
-  if (!saveFile(pFileName, pFileData, fileSize))
-    return FALSE;
+  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
   FREE(pFileData);
 
   return TRUE;
@@ -7744,152 +7451,132 @@ static BOOL writeMessageFile(char* pFileName)
 // load up saved proximity file
 BOOL loadSaveProximity(uint8_t *pFileData, UDWORD filesize)
 {
-	PROXIMITY_SAVEHEADER		*psHeader;
+  PROXIMITY_SAVEHEADER *psHeader;
 
-	/* Check the file type */
-	psHeader = (PROXIMITY_SAVEHEADER*)pFileData;
-	if (psHeader->aFileType[0] != 'm' || psHeader->aFileType[1] != 'e' ||
-		psHeader->aFileType[2] != 's' || psHeader->aFileType[3] != 's')
-	{
-		DBERROR(("loadSaveProximity: Incorrect file type"));
-		return FALSE;
-	}
+  /* Check the file type */
+  psHeader = (PROXIMITY_SAVEHEADER *) pFileData;
+  if (psHeader->aFileType[0] != 'm' || psHeader->aFileType[1] != 'e' || psHeader->aFileType[2] != 's' || psHeader->aFileType[3] != 's')
+  {
+    DBERROR(("loadSaveProximity: Incorrect file type"));
+    return FALSE;
+  }
 
-	//increment to the start of the data
-	pFileData += PROXIMITY_HEADER_SIZE;
+  //increment to the start of the data
+  pFileData += PROXIMITY_HEADER_SIZE;
 
-	/* Check the file version */
-	if (!loadSaveProximityV(pFileData, filesize, psHeader->quantity, psHeader->version))
-	{
-		return FALSE;
-	}
-	return TRUE;
-}
-
-
-BOOL loadSaveProximityV(uint8_t *pFileData, UDWORD filesize, UDWORD numProximitys, UDWORD version)
+  /* Check the file version */
+  if (!loadSaveProximityV(pFileData, filesize, psHeader->quantity, psHeader->version)) { return FALSE; }
+  return TRUE;
+}BOOL loadSaveProximityV(uint8_t *pFileData, UDWORD filesize, UDWORD numProximitys, UDWORD version)
 {
-	SAVE_PROXIMITY	*psSaveProximity;
-	PROXIMITY_DISPLAY	*psProximity;
-	UDWORD i;
+  SAVE_PROXIMITY *psSaveProximity;
+  PROXIMITY_DISPLAY *psProximity;
+  UDWORD i;
 
-    UNUSEDPARAMETER(version);
+  UNUSEDPARAMETER(version);
 
-	//clear any proximitys put in during level loads	
-	freeProximitys();
+  //clear any proximitys put in during level loads	
+  freeProximitys();
 
-	//check file
-	if ((sizeof(SAVE_PROXIMITY) * numProximitys + PROXIMITY_HEADER_SIZE) > 
-		filesize)
-	{
-		DBERROR(("loadSaveProximity: unexpected end of file"));
-		return FALSE;
-	}
+  //check file
+  if ((sizeof(SAVE_PROXIMITY) * numProximitys + PROXIMITY_HEADER_SIZE) > filesize)
+  {
+    DBERROR(("loadSaveProximity: unexpected end of file"));
+    return FALSE;
+  }
 
-	// Load the data
-	for (i = 0; i < numProximitys; i++, pFileData += sizeof(SAVE_PROXIMITY))
-	{
-		psSaveProximity = (SAVE_PROXIMITY *) pFileData;
-		if (psSaveProximity->type == MSG_PROXIMITY)
-		{
-//			addProximity(psSaveProximity->type, psSaveProximity->proxPos, psSaveProximity->player);
-		}
-		else
-		{
-//			psProximity = addProximity(psSaveProximity->type, FALSE, psSaveProximity->player);
-			if (psProximity)
-			{
-	//			psProximity->pViewData = getViewData(psSaveProximity->name);
-			}
-		}
-	}
+  // Load the data
+  for (i = 0; i < numProximitys; i++, pFileData += sizeof(SAVE_PROXIMITY))
+  {
+    psSaveProximity = (SAVE_PROXIMITY *) pFileData;
+    if (psSaveProximity->type == MSG_PROXIMITY)
+    {
+      //			addProximity(psSaveProximity->type, psSaveProximity->proxPos, psSaveProximity->player);
+    }
+    else
+    {
+      //			psProximity = addProximity(psSaveProximity->type, FALSE, psSaveProximity->player);
+      if (psProximity)
+      {
+        //			psProximity->pViewData = getViewData(psSaveProximity->name);
+      }
+    }
+  }
 
-	return TRUE;
+  return TRUE;
 }
 
 // Write out the current proximitys per player
 static BOOL writeProximityFile(char *pFileName)
 {
-	PROXIMITY_SAVEHEADER		*psHeader;
-	SAVE_PROXIMITY			*psSaveProximity;
-	uint8_t					*pFileData;
-	UDWORD					fileSize, player;
-	PROXIMITY_DISPLAY		*psProximity;
-	UDWORD					numProximitys = 0;
-	VIEWDATA				*pViewData;
+  PROXIMITY_SAVEHEADER *psHeader;
+  SAVE_PROXIMITY *psSaveProximity;
+  uint8_t *pFileData;
+  UDWORD fileSize, player;
+  PROXIMITY_DISPLAY *psProximity;
+  UDWORD numProximitys = 0;
+  VIEWDATA *pViewData;
 
-	// Calculate the file size
-	for (player = 0; player < MAX_PLAYERS; player++)
-	{
-		for(psProximity = apsProxDisp[player]; psProximity != NULL;psProximity = psProximity->psNext)
-		{
-			numProximitys++;
-		}
-	
-	}
+  // Calculate the file size
+  for (player = 0; player < MAX_PLAYERS; player++) { for (psProximity = apsProxDisp[player]; psProximity != NULL; psProximity = psProximity->psNext) { numProximitys++; } }
 
-	fileSize = PROXIMITY_HEADER_SIZE + (sizeof(SAVE_PROXIMITY) * 
-		numProximitys);
+  fileSize = PROXIMITY_HEADER_SIZE + (sizeof(SAVE_PROXIMITY) * numProximitys);
 
+  //allocate the buffer space
+  pFileData = MALLOC(fileSize);
+  if (!pFileData)
+  {
+    DBERROR(("writeProximityFile: Out of memory"));
+    return FALSE;
+  }
 
-	//allocate the buffer space
-	pFileData = MALLOC(fileSize);
-	if (!pFileData)
-	{
-		DBERROR(("writeProximityFile: Out of memory"));
-		return FALSE;
-	}
+  // Put the file header on the file
+  psHeader = (PROXIMITY_SAVEHEADER *) pFileData;
+  psHeader->aFileType[0] = 'm';
+  psHeader->aFileType[1] = 'e';
+  psHeader->aFileType[2] = 's';
+  psHeader->aFileType[3] = 's';
+  psHeader->version = CURRENT_VERSION_NUM;
+  psHeader->quantity = numProximitys;
 
-	// Put the file header on the file
-	psHeader = (PROXIMITY_SAVEHEADER *)pFileData;
-	psHeader->aFileType[0] = 'm';
-	psHeader->aFileType[1] = 'e';
-	psHeader->aFileType[2] = 's';
-	psHeader->aFileType[3] = 's';
-	psHeader->version = CURRENT_VERSION_NUM;
-	psHeader->quantity = numProximitys;
+  psSaveProximity = (SAVE_PROXIMITY *) (pFileData + PROXIMITY_HEADER_SIZE);
+  //save each type of reesearch
+  for (player = 0; player < MAX_PLAYERS; player++)
+  {
+    psProximity = apsProxDisp[player];
+    for (psProximity = apsProxDisp[player]; psProximity != NULL; psProximity = psProximity->psNext)
+    {
+      psSaveProximity->type = psProximity->type;//The type of proximity
+      psSaveProximity->frameNumber = psProximity->frameNumber;
+      psSaveProximity->screenX = psProximity->screenX;
+      psSaveProximity->screenY = psProximity->screenY;
+      psSaveProximity->screenR = psProximity->screenR;
+      psSaveProximity->player = psProximity->player;
+      psSaveProximity->selected = psProximity->selected;
+      psSaveProximity->objId = psProximity->psMessage->id;
+      psSaveProximity->radarX = psProximity->radarX;
+      psSaveProximity->radarY = psProximity->radarY;
+      psSaveProximity->timeLastDrawn = psProximity->timeLastDrawn;
+      psSaveProximity->strobe = psProximity->strobe;
+      psSaveProximity->buttonID = psProximity->buttonID;
+      psSaveProximity->player = psProximity->player;
+      psSaveProximity = (SAVE_PROXIMITY *) ((uint8_t *) psSaveProximity + sizeof(SAVE_PROXIMITY));
+    }
+  }
 
-	psSaveProximity = (SAVE_PROXIMITY *) (pFileData + PROXIMITY_HEADER_SIZE);
-	//save each type of reesearch
-	for (player = 0; player < MAX_PLAYERS; player++)
-	{
-		psProximity = apsProxDisp[player];
-		for(psProximity = apsProxDisp[player]; psProximity != NULL;psProximity = psProximity->psNext)
-		{
-			psSaveProximity->type		 = psProximity->type;	//The type of proximity
-			psSaveProximity->frameNumber = psProximity->frameNumber;
-			psSaveProximity->screenX	 = psProximity->screenX;	
-			psSaveProximity->screenY	 = psProximity->screenY;
-			psSaveProximity->screenR	 = psProximity->screenR;
-			psSaveProximity->player		 = psProximity->player;		
-			psSaveProximity->selected	 = psProximity->selected;	
-			psSaveProximity->objId		 = psProximity->psMessage->id;			
-			psSaveProximity->radarX		 = psProximity->radarX;			
-			psSaveProximity->radarY		 = psProximity->radarY;
-			psSaveProximity->timeLastDrawn = psProximity->timeLastDrawn;	
-			psSaveProximity->strobe		 = psProximity->strobe;			
-			psSaveProximity->buttonID	 = psProximity->buttonID;		
-			psSaveProximity->player		 = psProximity->player;
-			psSaveProximity = (SAVE_PROXIMITY *)((uint8_t *)psSaveProximity + sizeof(SAVE_PROXIMITY));
-		}
-	}
+  if (!saveFile(pFileName, pFileData, fileSize)) { return FALSE; }
+  FREE(pFileData);
 
-	if (!saveFile(pFileName, pFileData, fileSize))
-	{
-		return FALSE;
-	}
-	FREE(pFileData);
-
-	return TRUE;
+  return TRUE;
 }
 #endif
 
 //#ifdef NEW_SAVE //V11 Save
 // load up saved flag file
-BOOL loadSaveFlag(uint8_t* pFileData, UDWORD filesize)
+BOOL loadSaveFlag(uint8_t *pFileData, UDWORD filesize)
 {
   /* Check the file type */
-  auto psHeader = (FLAG_SAVEHEADER*)pFileData;
+  auto psHeader = (FLAG_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'f' || psHeader->aFileType[1] != 'l' || psHeader->aFileType[2] != 'a' || psHeader->aFileType[3] != 'g')
   {
     DBERROR(("loadSaveflag: Incorrect file type"));
@@ -7900,15 +7587,14 @@ BOOL loadSaveFlag(uint8_t* pFileData, UDWORD filesize)
   pFileData += FLAG_HEADER_SIZE;
 
   /* Check the file version */
-  if (!loadSaveFlagV(pFileData, filesize, psHeader->quantity, psHeader->version))
-    return FALSE;
+  if (!loadSaveFlagV(pFileData, filesize, psHeader->quantity, psHeader->version)) return FALSE;
   return TRUE;
 }
 
-BOOL loadSaveFlagV(uint8_t* pFileData, UDWORD filesize, UDWORD numflags, UDWORD version)
+BOOL loadSaveFlagV(uint8_t *pFileData, UDWORD filesize, UDWORD numflags, UDWORD version)
 {
-  FLAG_POSITION* psflag;
-  STRUCTURE* psStruct;
+  FLAG_POSITION *psflag;
+  STRUCTURE *psStruct;
   UDWORD factoryToFind;
   UDWORD sizeOfSaveFlag;
   version;//unreferenced
@@ -7918,10 +7604,8 @@ BOOL loadSaveFlagV(uint8_t* pFileData, UDWORD filesize, UDWORD numflags, UDWORD 
   initFactoryNumFlag();//clear the factory masks, we will find the factories from their assembly points 
 
   //check file
-  if (version <= VERSION_18)
-    sizeOfSaveFlag = sizeof(SAVE_FLAG_V18);
-  else
-    sizeOfSaveFlag = sizeof(SAVE_FLAG);
+  if (version <= VERSION_18) sizeOfSaveFlag = sizeof(SAVE_FLAG_V18);
+  else sizeOfSaveFlag = sizeof(SAVE_FLAG);
 
   if ((sizeOfSaveFlag * numflags + FLAG_HEADER_SIZE) > filesize)
   {
@@ -7932,57 +7616,61 @@ BOOL loadSaveFlagV(uint8_t* pFileData, UDWORD filesize, UDWORD numflags, UDWORD 
   // Load the data
   for (UDWORD i = 0; i < numflags; i++, pFileData += sizeOfSaveFlag)
   {
-    auto psSaveflag = (SAVE_FLAG*)pFileData;
+    auto psSaveflag = (SAVE_FLAG *) pFileData;
     createFlagPosition(&psflag, psSaveflag->player);
-    psflag->type = psSaveflag->type;				//The type of flag
-    psflag->frameNumber = psSaveflag->frameNumber;	//when the Position was last drawn
-    psflag->screenX = psSaveflag->screenX;			//screen coords and radius of Position imd
+    psflag->type = psSaveflag->type;//The type of flag
+    psflag->frameNumber = psSaveflag->frameNumber;//when the Position was last drawn
+    psflag->screenX = psSaveflag->screenX;//screen coords and radius of Position imd
     psflag->screenY = psSaveflag->screenY;
     psflag->screenR = psSaveflag->screenR;
-    psflag->player = psSaveflag->player;			//which player the Position belongs to
-    psflag->selected = psSaveflag->selected;		//flag to indicate whether the Position
-    psflag->coords = psSaveflag->coords;			//the world coords of the Position
-    psflag->factoryInc = psSaveflag->factoryInc;	//indicates whether the first, second etc factory
-    psflag->factoryType = psSaveflag->factoryType;	//indicates whether standard, cyborg or vtol factory
+    psflag->player = psSaveflag->player;//which player the Position belongs to
+    psflag->selected = psSaveflag->selected;//flag to indicate whether the Position
+    psflag->coords = psSaveflag->coords;//the world coords of the Position
+    psflag->factoryInc = psSaveflag->factoryInc;//indicates whether the first, second etc factory
+    psflag->factoryType = psSaveflag->factoryType;//indicates whether standard, cyborg or vtol factory
 
     if (psflag->factoryInc == UDWORD_MAX)
       DBERROR(("loadSaveFlag flag data error"));
-    else if ((psflag->type == POS_DELIVERY) || (psflag->type == POS_TEMPDELIVERY))
+    if ((psflag->type == POS_DELIVERY) || (psflag->type == POS_TEMPDELIVERY))
     {
-      if (psflag->factoryType == FACTORY_FLAG)
-        factoryToFind = REF_FACTORY;
-      else if (psflag->factoryType == CYBORG_FLAG)
-        factoryToFind = REF_CYBORG_FACTORY;
-      else if (psflag->factoryType == VTOL_FLAG)
-        factoryToFind = REF_VTOL_FACTORY;
-      else if (psflag->factoryType == REPAIR_FLAG)
-        factoryToFind = REF_REPAIR_FACILITY;
+      if (psflag->factoryType == FACTORY_FLAG) factoryToFind = REF_FACTORY;
+      else if (psflag->factoryType == CYBORG_FLAG) factoryToFind = REF_CYBORG_FACTORY;
+      else if (psflag->factoryType == VTOL_FLAG) factoryToFind = REF_VTOL_FACTORY;
+      else if (psflag->factoryType == REPAIR_FLAG) factoryToFind = REF_REPAIR_FACILITY;
       else
-        ASSERT_TEXT(FALSE,"loadSaveFlagV delivery flag type not recognised?");
+        ASSERT_TEXT(FALSE, "loadSaveFlagV delivery flag type not recognised?");
 
       if (factoryToFind == REF_REPAIR_FACILITY)
       {
         if (version > VERSION_18)
         {
-          psStruct = (STRUCTURE*)getBaseObjFromId(psSaveflag->repairId);
+          psStruct = (STRUCTURE *) getBaseObjFromId(psSaveflag->repairId);
           if (psStruct != nullptr)
           {
             if (psStruct->type != OBJ_STRUCTURE)
-              ASSERT_TEXT(FALSE,"loadFlag found duplicate Id for repair facility");
-            else if (psStruct->pStructureType->type == REF_REPAIR_FACILITY)
+              ASSERT_TEXT(FALSE, "loadFlag found duplicate Id for repair facility");
+            if (psStruct->pStructureType->type == REF_REPAIR_FACILITY)
+            {
               if (psStruct->pFunctionality != nullptr)
                 //this is the one so set it
-                ((REPAIR_FACILITY*)psStruct->pFunctionality)->psDeliveryPoint = psflag;
+                ((REPAIR_FACILITY *) psStruct->pFunctionality)->psDeliveryPoint = psflag;
+            }
           }
         }
       }
       else
-      //okay find the player factory with this inc and set this as the assembly point
+      {
+        //okay find the player factory with this inc and set this as the assembly point
         for (psStruct = apsStructLists[psflag->player]; psStruct != nullptr; psStruct = psStruct->psNext)
+        {
           if (psStruct->pStructureType->type == factoryToFind)
-            if ((UDWORD)((FACTORY*)psStruct->pFunctionality)->psAssemblyPoint == psflag->factoryInc)
+          {
+            if ((UDWORD) ((FACTORY *) psStruct->pFunctionality)->psAssemblyPoint == psflag->factoryInc)
               //this is the one so set it
-              ((FACTORY*)psStruct->pFunctionality)->psAssemblyPoint = psflag;
+              ((FACTORY *) psStruct->pFunctionality)->psAssemblyPoint = psflag;
+          }
+        }
+      }
     }
 
     if (psflag->type == POS_DELIVERY)//dont add POS_TEMPDELIVERYs
@@ -7997,45 +7685,48 @@ BOOL loadSaveFlagV(uint8_t* pFileData, UDWORD filesize, UDWORD numflags, UDWORD 
 }
 
 // Write out the current flags per player
-static BOOL writeFlagFile(char* pFileName)
+static BOOL writeFlagFile(char *pFileName)
 {
-  STRUCTURE* psStruct;
-  FACTORY* psFactory;
+  STRUCTURE *psStruct;
+  FACTORY *psFactory;
   UDWORD player;
-  FLAG_POSITION* psflag;
+  FLAG_POSITION *psflag;
   UDWORD numflags = 0;
 
   // Calculate the file size
-  for (player = 0; player < MAX_PLAYERS; player++)
-    for (psflag = apsFlagPosLists[player]; psflag != nullptr; psflag = psflag->psNext)
-      numflags++;
+  for (player = 0; player < MAX_PLAYERS; player++) { for (psflag = apsFlagPosLists[player]; psflag != nullptr; psflag = psflag->psNext) numflags++; }
   //and add the delivery points not in the list
   for (player = 0; player < MAX_PLAYERS; player++)
+  {
     for (psStruct = apsStructLists[player]; psStruct != nullptr; psStruct = psStruct->psNext)
+    {
       if (psStruct->pFunctionality)
+      {
         switch (psStruct->pStructureType->type)
         {
           case REF_FACTORY:
           case REF_CYBORG_FACTORY:
           case REF_VTOL_FACTORY:
-            psFactory = ((FACTORY*)psStruct->pFunctionality);
-          //if there is a commander then has been temporarily removed
-          //so put it back
+            psFactory = ((FACTORY *) psStruct->pFunctionality);
+            //if there is a commander then has been temporarily removed
+            //so put it back
             if (psFactory->psCommander)
             {
               psflag = psFactory->psAssemblyPoint;
-              if (psflag != nullptr)
-                numflags++;
+              if (psflag != nullptr) numflags++;
             }
             break;
           default:
             break;
         }
+      }
+    }
+  }
 
   UDWORD fileSize = FLAG_HEADER_SIZE + (sizeof(SAVE_FLAG) * numflags);
 
   //allocate the buffer space
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
     DBERROR(("writeflagFile: Out of memory"));
@@ -8043,7 +7734,7 @@ static BOOL writeFlagFile(char* pFileName)
   }
 
   // Put the file header on the file
-  auto psHeader = (FLAG_SAVEHEADER*)pFileData;
+  auto psHeader = (FLAG_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 'f';
   psHeader->aFileType[1] = 'l';
   psHeader->aFileType[2] = 'a';
@@ -8051,69 +7742,74 @@ static BOOL writeFlagFile(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
   psHeader->quantity = numflags;
 
-  auto psSaveflag = (SAVE_FLAG*)(pFileData + FLAG_HEADER_SIZE);
+  auto psSaveflag = (SAVE_FLAG *) (pFileData + FLAG_HEADER_SIZE);
   //save each type of reesearch
   for (player = 0; player < MAX_PLAYERS; player++)
   {
     psflag = apsFlagPosLists[player];
     for (psflag = apsFlagPosLists[player]; psflag != nullptr; psflag = psflag->psNext)
     {
-      psSaveflag->type = psflag->type;				//The type of flag
-      psSaveflag->frameNumber = psflag->frameNumber;	//when the Position was last drawn
-      psSaveflag->screenX = psflag->screenX;			//screen coords and radius of Position imd
+      psSaveflag->type = psflag->type;//The type of flag
+      psSaveflag->frameNumber = psflag->frameNumber;//when the Position was last drawn
+      psSaveflag->screenX = psflag->screenX;//screen coords and radius of Position imd
       psSaveflag->screenY = psflag->screenY;
       psSaveflag->screenR = psflag->screenR;
-      psSaveflag->player = psflag->player;			//which player the Position belongs to
-      psSaveflag->selected = psflag->selected;		//flag to indicate whether the Position
-      psSaveflag->coords = psflag->coords;			//the world coords of the Position
-      psSaveflag->factoryInc = psflag->factoryInc;	//indicates whether the first, second etc factory
-      psSaveflag->factoryType = psflag->factoryType;	//indicates whether standard, cyborg or vtol factory
+      psSaveflag->player = psflag->player;//which player the Position belongs to
+      psSaveflag->selected = psflag->selected;//flag to indicate whether the Position
+      psSaveflag->coords = psflag->coords;//the world coords of the Position
+      psSaveflag->factoryInc = psflag->factoryInc;//indicates whether the first, second etc factory
+      psSaveflag->factoryType = psflag->factoryType;//indicates whether standard, cyborg or vtol factory
       if (psflag->factoryType == REPAIR_FLAG)
         //get repair facility id
         psSaveflag->repairId = getRepairIdFromFlag(psflag);
-      psSaveflag = (SAVE_FLAG*)((uint8_t*)psSaveflag + sizeof(SAVE_FLAG));
+      psSaveflag = (SAVE_FLAG *) ((uint8_t *) psSaveflag + sizeof(SAVE_FLAG));
     }
   }
   //and add the delivery points not in the list
   for (player = 0; player < MAX_PLAYERS; player++)
+  {
     for (psStruct = apsStructLists[player]; psStruct != nullptr; psStruct = psStruct->psNext)
+    {
       if (psStruct->pFunctionality)
+      {
         switch (psStruct->pStructureType->type)
         {
           case REF_FACTORY:
           case REF_CYBORG_FACTORY:
           case REF_VTOL_FACTORY:
-            psFactory = ((FACTORY*)psStruct->pFunctionality);
-          //if there is a commander then has been temporarily removed
-          //so put it back
+            psFactory = ((FACTORY *) psStruct->pFunctionality);
+            //if there is a commander then has been temporarily removed
+            //so put it back
             if (psFactory->psCommander)
             {
               psflag = psFactory->psAssemblyPoint;
               if (psflag != nullptr)
               {
-                psSaveflag->type = POS_TEMPDELIVERY;				//The type of flag
-                psSaveflag->frameNumber = psflag->frameNumber;	//when the Position was last drawn
-                psSaveflag->screenX = psflag->screenX;			//screen coords and radius of Position imd
+                psSaveflag->type = POS_TEMPDELIVERY;//The type of flag
+                psSaveflag->frameNumber = psflag->frameNumber;//when the Position was last drawn
+                psSaveflag->screenX = psflag->screenX;//screen coords and radius of Position imd
                 psSaveflag->screenY = psflag->screenY;
                 psSaveflag->screenR = psflag->screenR;
-                psSaveflag->player = psflag->player;			//which player the Position belongs to
-                psSaveflag->selected = psflag->selected;		//flag to indicate whether the Position
-                psSaveflag->coords = psflag->coords;			//the world coords of the Position
-                psSaveflag->factoryInc = psflag->factoryInc;	//indicates whether the first, second etc factory
-                psSaveflag->factoryType = psflag->factoryType;	//indicates whether standard, cyborg or vtol factory
+                psSaveflag->player = psflag->player;//which player the Position belongs to
+                psSaveflag->selected = psflag->selected;//flag to indicate whether the Position
+                psSaveflag->coords = psflag->coords;//the world coords of the Position
+                psSaveflag->factoryInc = psflag->factoryInc;//indicates whether the first, second etc factory
+                psSaveflag->factoryType = psflag->factoryType;//indicates whether standard, cyborg or vtol factory
                 if (psflag->factoryType == REPAIR_FLAG)
                   //get repair facility id
                   psSaveflag->repairId = getRepairIdFromFlag(psflag);
-                psSaveflag = (SAVE_FLAG*)((uint8_t*)psSaveflag + sizeof(SAVE_FLAG));
+                psSaveflag = (SAVE_FLAG *) ((uint8_t *) psSaveflag + sizeof(SAVE_FLAG));
               }
             }
             break;
           default:
             break;
         }
+      }
+    }
+  }
 
-  if (!saveFile(pFileName, pFileData, fileSize))
-    return FALSE;
+  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
   FREE(pFileData);
 
   return TRUE;
@@ -8122,10 +7818,10 @@ static BOOL writeFlagFile(char* pFileName)
 //#endif
 
 //#ifdef PRODUCTION
-BOOL loadSaveProduction(uint8_t* pFileData, UDWORD filesize)
+BOOL loadSaveProduction(uint8_t *pFileData, UDWORD filesize)
 {
   /* Check the file type */
-  auto psHeader = (PRODUCTION_SAVEHEADER*)pFileData;
+  auto psHeader = (PRODUCTION_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'p' || psHeader->aFileType[1] != 'r' || psHeader->aFileType[2] != 'o' || psHeader->aFileType[3] != 'd')
   {
     DBERROR(("loadSaveProduction: Incorrect file type"));
@@ -8136,12 +7832,11 @@ BOOL loadSaveProduction(uint8_t* pFileData, UDWORD filesize)
   pFileData += PRODUCTION_HEADER_SIZE;
 
   /* Check the file version */
-  if (!loadSaveProductionV(pFileData, filesize, psHeader->version))
-    return FALSE;
+  if (!loadSaveProductionV(pFileData, filesize, psHeader->version)) return FALSE;
   return TRUE;
 }
 
-BOOL loadSaveProductionV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
+BOOL loadSaveProductionV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
 {
   version;//unreferenced
 
@@ -8154,32 +7849,34 @@ BOOL loadSaveProductionV(uint8_t* pFileData, UDWORD filesize, UDWORD version)
 
   //save each production run
   for (UDWORD factoryType = 0; factoryType < NUM_FACTORY_TYPES; factoryType++)
+  {
     for (UDWORD factoryNum = 0; factoryNum < MAX_FACTORY; factoryNum++)
+    {
       for (UDWORD runNum = 0; runNum < MAX_PROD_RUN; runNum++)
       {
-        auto psSaveProduction = (SAVE_PRODUCTION*)pFileData;
-        PRODUCTION_RUN* psCurrentProd = &asProductionRun[factoryType][factoryNum][runNum];
+        auto psSaveProduction = (SAVE_PRODUCTION *) pFileData;
+        PRODUCTION_RUN *psCurrentProd = &asProductionRun[factoryType][factoryNum][runNum];
         psCurrentProd->quantity = psSaveProduction->quantity;
         psCurrentProd->built = psSaveProduction->built;
-        if (psSaveProduction->multiPlayerID != UDWORD_MAX)
-          psCurrentProd->psTemplate = getTemplateFromMultiPlayerID(psSaveProduction->multiPlayerID);
-        else
-          psCurrentProd->psTemplate = nullptr;
+        if (psSaveProduction->multiPlayerID != UDWORD_MAX) psCurrentProd->psTemplate = getTemplateFromMultiPlayerID(psSaveProduction->multiPlayerID);
+        else psCurrentProd->psTemplate = nullptr;
         pFileData += sizeof(SAVE_PRODUCTION);
       }
+    }
+  }
 
   return TRUE;
 }
 
 // Write out the current production figures for factories
-static BOOL writeProductionFile(char* pFileName)
+static BOOL writeProductionFile(char *pFileName)
 {
   //PRODUCTION_RUN		asProductionRun[NUM_FACTORY_TYPES][MAX_FACTORY][MAX_PROD_RUN];
 
   UDWORD fileSize = PRODUCTION_HEADER_SIZE + (sizeof(SAVE_PRODUCTION) * NUM_FACTORY_TYPES * MAX_FACTORY * MAX_PROD_RUN);
 
   //allocate the buffer space
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
     DBERROR(("writeProductionFile: Out of memory"));
@@ -8187,30 +7884,32 @@ static BOOL writeProductionFile(char* pFileName)
   }
 
   // Put the file header on the file
-  auto psHeader = (PRODUCTION_SAVEHEADER*)pFileData;
+  auto psHeader = (PRODUCTION_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 'p';
   psHeader->aFileType[1] = 'r';
   psHeader->aFileType[2] = 'o';
   psHeader->aFileType[3] = 'd';
   psHeader->version = CURRENT_VERSION_NUM;
 
-  auto psSaveProduction = (SAVE_PRODUCTION*)(pFileData + PRODUCTION_HEADER_SIZE);
+  auto psSaveProduction = (SAVE_PRODUCTION *) (pFileData + PRODUCTION_HEADER_SIZE);
   //save each production run
   for (UDWORD factoryType = 0; factoryType < NUM_FACTORY_TYPES; factoryType++)
+  {
     for (UDWORD factoryNum = 0; factoryNum < MAX_FACTORY; factoryNum++)
+    {
       for (UDWORD runNum = 0; runNum < MAX_PROD_RUN; runNum++)
       {
-        PRODUCTION_RUN* psCurrentProd = &asProductionRun[factoryType][factoryNum][runNum];
+        PRODUCTION_RUN *psCurrentProd = &asProductionRun[factoryType][factoryNum][runNum];
         psSaveProduction->quantity = psCurrentProd->quantity;
         psSaveProduction->built = psCurrentProd->built;
         psSaveProduction->multiPlayerID = UDWORD_MAX;
-        if (psCurrentProd->psTemplate != nullptr)
-          psSaveProduction->multiPlayerID = psCurrentProd->psTemplate->multiPlayerID;
-        psSaveProduction = (SAVE_PRODUCTION*)((uint8_t*)psSaveProduction + sizeof(SAVE_PRODUCTION));
+        if (psCurrentProd->psTemplate != nullptr) psSaveProduction->multiPlayerID = psCurrentProd->psTemplate->multiPlayerID;
+        psSaveProduction = (SAVE_PRODUCTION *) ((uint8_t *) psSaveProduction + sizeof(SAVE_PRODUCTION));
       }
+    }
+  }
 
-  if (!saveFile(pFileName, pFileData, fileSize))
-    return FALSE;
+  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
   FREE(pFileData);
 
   return TRUE;
@@ -8218,12 +7917,12 @@ static BOOL writeProductionFile(char* pFileName)
 
 //#endif
 
-BOOL loadSaveStructLimits(uint8_t* pFileData, UDWORD filesize)
+BOOL loadSaveStructLimits(uint8_t *pFileData, UDWORD filesize)
 {
 #ifdef ALLOWSAVE
 
   // Check the file type 
-  auto psHeader = (STRUCTLIMITS_SAVEHEADER*)pFileData;
+  auto psHeader = (STRUCTLIMITS_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'l' || psHeader->aFileType[1] != 'm' || psHeader->aFileType[2] != 't' || psHeader->aFileType[3] != 's')
   {
     DBERROR(("loadSaveStructLimits: Incorrect file type"));
@@ -8234,16 +7933,8 @@ BOOL loadSaveStructLimits(uint8_t* pFileData, UDWORD filesize)
   pFileData += STRUCTLIMITS_HEADER_SIZE;
 
   // Check the file version
-  if ((psHeader->version >= VERSION_15) && (psHeader->version <= VERSION_19))
-  {
-    if (!loadSaveStructLimitsV19(pFileData, filesize, psHeader->quantity))
-      return FALSE;
-  }
-  else if (psHeader->version <= CURRENT_VERSION_NUM)
-  {
-    if (!loadSaveStructLimitsV(pFileData, filesize, psHeader->quantity))
-      return FALSE;
-  }
+  if ((psHeader->version >= VERSION_15) && (psHeader->version <= VERSION_19)) { if (!loadSaveStructLimitsV19(pFileData, filesize, psHeader->quantity)) return FALSE; }
+  else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveStructLimitsV(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else
 #endif
   {
@@ -8255,12 +7946,12 @@ BOOL loadSaveStructLimits(uint8_t* pFileData, UDWORD filesize)
 
 #ifdef ALLOWSAVE	  // !?**@?!
 /* code specific to version 2 of saveStructLimits */
-BOOL loadSaveStructLimitsV19(uint8_t* pFileData, UDWORD filesize, UDWORD numLimits)
+BOOL loadSaveStructLimitsV19(uint8_t *pFileData, UDWORD filesize, UDWORD numLimits)
 {
   UDWORD statInc;
   int SkippedRecords = 0;
 
-  auto psSaveLimits = static_cast<SAVE_STRUCTLIMITS_V2*>(MALLOC(sizeof(SAVE_STRUCTLIMITS_V2)));
+  auto psSaveLimits = static_cast<SAVE_STRUCTLIMITS_V2 *>(MALLOC(sizeof(SAVE_STRUCTLIMITS_V2)));
   if (!psSaveLimits)
   {
     DBERROR(("Out of memory"));
@@ -8274,7 +7965,7 @@ BOOL loadSaveStructLimitsV19(uint8_t* pFileData, UDWORD filesize, UDWORD numLimi
   }
 
   // Load in the data
-  for (UDWORD count = 0; count < numLimits; count ++, pFileData += sizeof(SAVE_STRUCTLIMITS_V2))
+  for (UDWORD count = 0; count < numLimits; count++, pFileData += sizeof(SAVE_STRUCTLIMITS_V2))
   {
     memcpy(psSaveLimits, pFileData, sizeof(SAVE_STRUCTLIMITS_V2));
 
@@ -8282,7 +7973,7 @@ BOOL loadSaveStructLimitsV19(uint8_t* pFileData, UDWORD filesize, UDWORD numLimi
     BOOL found = FALSE;
     for (statInc = 0; statInc < numStructureStats; statInc++)
     {
-      STRUCTURE_STATS* psStats = asStructureStats + statInc;
+      STRUCTURE_STATS *psStats = asStructureStats + statInc;
       //loop until find the same name
       if (!strcmp(psStats->pName, psSaveLimits->name))
       {
@@ -8297,10 +7988,8 @@ BOOL loadSaveStructLimitsV19(uint8_t* pFileData, UDWORD filesize, UDWORD numLimi
       continue;
     }
 
-    if (psSaveLimits->player < MAX_PLAYERS)
-      asStructLimits[psSaveLimits->player][statInc].limit = psSaveLimits->limit;
-    else
-      SkippedRecords++;
+    if (psSaveLimits->player < MAX_PLAYERS) asStructLimits[psSaveLimits->player][statInc].limit = psSaveLimits->limit;
+    else SkippedRecords++;
   }
 
   if (SkippedRecords > 0)
@@ -8309,12 +7998,12 @@ BOOL loadSaveStructLimitsV19(uint8_t* pFileData, UDWORD filesize, UDWORD numLimi
   return TRUE;
 }
 
-BOOL loadSaveStructLimitsV(uint8_t* pFileData, UDWORD filesize, UDWORD numLimits)
+BOOL loadSaveStructLimitsV(uint8_t *pFileData, UDWORD filesize, UDWORD numLimits)
 {
   UDWORD statInc;
   int SkippedRecords = 0;
 
-  auto psSaveLimits = static_cast<SAVE_STRUCTLIMITS*>(MALLOC(sizeof(SAVE_STRUCTLIMITS)));
+  auto psSaveLimits = static_cast<SAVE_STRUCTLIMITS *>(MALLOC(sizeof(SAVE_STRUCTLIMITS)));
   if (!psSaveLimits)
   {
     DBERROR(("Out of memory"));
@@ -8328,7 +8017,7 @@ BOOL loadSaveStructLimitsV(uint8_t* pFileData, UDWORD filesize, UDWORD numLimits
   }
 
   // Load in the data
-  for (UDWORD count = 0; count < numLimits; count ++, pFileData += sizeof(SAVE_STRUCTLIMITS))
+  for (UDWORD count = 0; count < numLimits; count++, pFileData += sizeof(SAVE_STRUCTLIMITS))
   {
     memcpy(psSaveLimits, pFileData, sizeof(SAVE_STRUCTLIMITS));
 
@@ -8336,7 +8025,7 @@ BOOL loadSaveStructLimitsV(uint8_t* pFileData, UDWORD filesize, UDWORD numLimits
     BOOL found = FALSE;
     for (statInc = 0; statInc < numStructureStats; statInc++)
     {
-      STRUCTURE_STATS* psStats = asStructureStats + statInc;
+      STRUCTURE_STATS *psStats = asStructureStats + statInc;
       //loop until find the same name
       if (!strcmp(psStats->pName, psSaveLimits->name))
       {
@@ -8351,10 +8040,8 @@ BOOL loadSaveStructLimitsV(uint8_t* pFileData, UDWORD filesize, UDWORD numLimits
       continue;
     }
 
-    if (psSaveLimits->player < MAX_PLAYERS)
-      asStructLimits[psSaveLimits->player][statInc].limit = psSaveLimits->limit;
-    else
-      SkippedRecords++;
+    if (psSaveLimits->player < MAX_PLAYERS) asStructLimits[psSaveLimits->player][statInc].limit = psSaveLimits->limit;
+    else SkippedRecords++;
   }
 
   if (SkippedRecords > 0)
@@ -8366,13 +8053,13 @@ BOOL loadSaveStructLimitsV(uint8_t* pFileData, UDWORD filesize, UDWORD numLimits
 /*
 Writes the list of structure limits to a file
 */
-BOOL writeStructLimitsFile(char* pFileName)
+BOOL writeStructLimitsFile(char *pFileName)
 {
   UDWORD totalLimits = numStructureStats * MAX_PLAYERS;
 
   // Allocate the data buffer 
   UDWORD fileSize = STRUCTLIMITS_HEADER_SIZE + (totalLimits * (sizeof(SAVE_STRUCTLIMITS)));
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
     DBERROR(("Out of memory"));
@@ -8380,7 +8067,7 @@ BOOL writeStructLimitsFile(char* pFileName)
   }
 
   // Put the file header on the file 
-  auto psHeader = (STRUCTLIMITS_SAVEHEADER*)pFileData;
+  auto psHeader = (STRUCTLIMITS_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 'l';
   psHeader->aFileType[1] = 'm';
   psHeader->aFileType[2] = 't';
@@ -8388,23 +8075,23 @@ BOOL writeStructLimitsFile(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
   psHeader->quantity = totalLimits;
 
-  auto psSaveLimit = (SAVE_STRUCTLIMITS*)(pFileData + STRUCTLIMITS_HEADER_SIZE);
+  auto psSaveLimit = (SAVE_STRUCTLIMITS *) (pFileData + STRUCTLIMITS_HEADER_SIZE);
 
   // Put the data into the buffer 
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
   {
-    STRUCTURE_STATS* psStructStats = asStructureStats;
+    STRUCTURE_STATS *psStructStats = asStructureStats;
     for (UDWORD i = 0; i < numStructureStats; i++, psStructStats++)
     {
       strcpy(psSaveLimit->name, psStructStats->pName);
       psSaveLimit->limit = asStructLimits[player][i].limit;
       psSaveLimit->player = static_cast<uint8_t>(player);
-      psSaveLimit = (SAVE_STRUCTLIMITS*)((uint8_t*)psSaveLimit + sizeof(SAVE_STRUCTLIMITS));
+      psSaveLimit = (SAVE_STRUCTLIMITS *) ((uint8_t *) psSaveLimit + sizeof(SAVE_STRUCTLIMITS));
     }
   }
 
   // Write the data to the file 
-  FILE* pFile = fopen(pFileName, "wb");
+  FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
     DBERROR(("Couldn't open file %s", pFileName));
@@ -8425,15 +8112,16 @@ BOOL writeStructLimitsFile(char* pFileName)
     FREE(pFileData);
   return TRUE;
 
-error: if (pFileData != nullptr)
+error:
+  if (pFileData != nullptr)
     FREE(pFileData);
   return FALSE;
 }
 
-BOOL loadSaveCommandLists(uint8_t* pFileData, UDWORD filesize)
+BOOL loadSaveCommandLists(uint8_t *pFileData, UDWORD filesize)
 {
   // Check the file type 
-  auto psHeader = (COMMAND_SAVEHEADER*)pFileData;
+  auto psHeader = (COMMAND_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'c' || psHeader->aFileType[1] != 'm' || psHeader->aFileType[2] != 'n' || psHeader->aFileType[3] != 'd')
   {
     DBERROR(("loadSaveCommandList: Incorrect file type"));
@@ -8444,11 +8132,7 @@ BOOL loadSaveCommandLists(uint8_t* pFileData, UDWORD filesize)
   pFileData += COMMAND_HEADER_SIZE;
 
   // Check the file version
-  if (psHeader->version <= CURRENT_VERSION_NUM)
-  {
-    if (!loadSaveCommandListsV(pFileData, filesize, psHeader->quantity))
-      return FALSE;
-  }
+  if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveCommandListsV(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else
   {
     DBERROR(("loadSaveCommandLists: Incorrect file format version"));
@@ -8457,7 +8141,7 @@ BOOL loadSaveCommandLists(uint8_t* pFileData, UDWORD filesize)
   return TRUE;
 }
 
-BOOL loadSaveCommandListsV(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids)
+BOOL loadSaveCommandListsV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids)
 {
   if ((sizeof(SAVE_COMMAND) * numDroids + COMMAND_HEADER_SIZE) > filesize)
   {
@@ -8465,14 +8149,16 @@ BOOL loadSaveCommandListsV(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids
     return FALSE;
   }
 
-  auto psSaveCommand = (SAVE_COMMAND*)pFileData;
+  auto psSaveCommand = (SAVE_COMMAND *) pFileData;
   // Load in the data
   for (UDWORD count = 0; count < numDroids; count++)
+  {
     if (psSaveCommand[count].droidID != UDWORD_MAX)
     {
-      auto psDroid = (DROID*)getBaseObjFromId(psSaveCommand[count].droidID);
+      auto psDroid = (DROID *) getBaseObjFromId(psSaveCommand[count].droidID);
       cmdDroidSetDesignator(psDroid);
     }
+  }
 
   return TRUE;
 }
@@ -8480,7 +8166,7 @@ BOOL loadSaveCommandListsV(uint8_t* pFileData, UDWORD filesize, UDWORD numDroids
 /*
 Writes the command lists to a file
 */
-BOOL writeCommandLists(char* pFileName)
+BOOL writeCommandLists(char *pFileName)
 {
   /*not list
   //total all the droids in the commndlists
@@ -8496,7 +8182,7 @@ BOOL writeCommandLists(char* pFileName)
 
   // Allocate the data buffer 
   UDWORD fileSize = COMMAND_HEADER_SIZE + (totalDroids * (sizeof(SAVE_COMMAND)));
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
     DBERROR(("Out of memory"));
@@ -8504,7 +8190,7 @@ BOOL writeCommandLists(char* pFileName)
   }
 
   // Put the file header on the file 
-  auto psHeader = (COMMAND_SAVEHEADER*)pFileData;
+  auto psHeader = (COMMAND_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 'c';
   psHeader->aFileType[1] = 'm';
   psHeader->aFileType[2] = 'n';
@@ -8512,7 +8198,7 @@ BOOL writeCommandLists(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
   psHeader->quantity = totalDroids;
 
-  auto psSaveCommand = (SAVE_COMMAND*)(pFileData + COMMAND_HEADER_SIZE);
+  auto psSaveCommand = (SAVE_COMMAND *) (pFileData + COMMAND_HEADER_SIZE);
 
   // Put the data into the buffer 
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
@@ -8524,16 +8210,14 @@ BOOL writeCommandLists(char* pFileName)
           psSaveCommand = (SAVE_COMMAND*)((uint8_t *)psSaveCommand + sizeof(SAVE_COMMAND));
         }
     */
-    DROID* psDroid = cmdDroidGetDesignator(player);
-    if (psDroid != nullptr)
-      psSaveCommand->droidID = psDroid->id;
-    else
-      psSaveCommand->droidID = UDWORD_MAX;
-    psSaveCommand = (SAVE_COMMAND*)((uint8_t*)psSaveCommand + sizeof(SAVE_COMMAND));
+    DROID *psDroid = cmdDroidGetDesignator(player);
+    if (psDroid != nullptr) psSaveCommand->droidID = psDroid->id;
+    else psSaveCommand->droidID = UDWORD_MAX;
+    psSaveCommand = (SAVE_COMMAND *) ((uint8_t *) psSaveCommand + sizeof(SAVE_COMMAND));
   }
 
   // Write the data to the file 
-  FILE* pFile = fopen(pFileName, "wb");
+  FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
     DBERROR(("Couldn't open file %s", pFileName));
@@ -8554,22 +8238,21 @@ BOOL writeCommandLists(char* pFileName)
     FREE(pFileData);
   return TRUE;
 
-error: if (pFileData != nullptr)
+error:
+  if (pFileData != nullptr)
     FREE(pFileData);
   return FALSE;
 }
 
 // write the event state to a file on disk
-static BOOL writeScriptState(char* pFileName)
+static BOOL writeScriptState(char *pFileName)
 {
-  uint8_t* pBuffer;
+  uint8_t *pBuffer;
   UDWORD fileSize;
 
-  if (!eventSaveState(3, &pBuffer, &fileSize))
-    return FALSE;
+  if (!eventSaveState(3, &pBuffer, &fileSize)) return FALSE;
 
-  if (!saveFile(pFileName, pBuffer, fileSize))
-    return FALSE;
+  if (!saveFile(pFileName, pBuffer, fileSize)) return FALSE;
   FREE(pBuffer);
   return TRUE;
 }
@@ -8577,7 +8260,7 @@ static BOOL writeScriptState(char* pFileName)
 #endif
 
 // load the script state given a .gam name
-BOOL loadScriptState(char* pFileName)
+BOOL loadScriptState(char *pFileName)
 {
   UDWORD fileSize;
   BOOL bHashed = FALSE;
@@ -8586,18 +8269,16 @@ BOOL loadScriptState(char* pFileName)
   pFileName[strlen(pFileName) - 4] = static_cast<char>(0);
   strcat(pFileName, ".es");
 
-  uint8_t* pFileData = DisplayBuffer;
+  uint8_t *pFileData = DisplayBuffer;
   if (!loadFileToBuffer(pFileName, pFileData, displayBufferSize, &fileSize))
   {
     DBERROR(("loadScriptState: couldn't load %s", pFileName));
     return FALSE;
   }
 
-  if (saveGameVersion > VERSION_12)
-    bHashed = TRUE;
+  if (saveGameVersion > VERSION_12) bHashed = TRUE;
 
-  if (!eventLoadState(pFileData, fileSize, bHashed))
-    return FALSE;
+  if (!eventLoadState(pFileData, fileSize, bHashed)) return FALSE;
 
   return TRUE;
 }
@@ -8631,323 +8312,279 @@ void setMapScroll()
   }
 }
 
-BOOL getSaveObjectName(const char* pName)
+BOOL getSaveObjectName(const char *pName)
 {
-#ifdef RESOURCE_NAMES
-	
-	UDWORD		id;
-
-	//check not a user save game
-	if (IsScenario)
-	{
-		//see if the name has a resource associated with it by trying to get the ID for the string
-		if (!strresGetIDNum(psStringRes, pName, &id))
-		{
-			DBERROR(("Cannot find string resource %s", pName));
-			return FALSE;
-		}
-
-		//get the string from the id if one exists
-		strcpy(pName, strresGetString(psStringRes, id));
-	}
-#else
-
-  //don't do anything with the name
-  UNUSEDPARAMETER(pName);
-
-#endif
-
   return TRUE;
 }
 
 /*returns the current type of save game being loaded*/
 UDWORD getSaveGameType(void) { return gameType; }
 
-SDWORD getCompFromNamePreV7(UDWORD compType, char* pName)
+SDWORD getCompFromNamePreV7(UDWORD compType, char *pName)
 {
 #ifndef RESOURCE_NAMES
 
-  BASE_STATS* psStats = nullptr;
-  UDWORD numStats = 0, statSize = 0, id;
+  BASE_STATS *psStats;
+  UDWORD numStats, statSize, id;
 
   switch (compType)
   {
     case COMP_BODY:
-      psStats = (BASE_STATS*)asBodyStats;
+      psStats = static_cast<BASE_STATS *>(asBodyStats);
       numStats = numBodyStats;
       statSize = sizeof(BODY_STATS);
       break;
     case COMP_BRAIN:
-      psStats = (BASE_STATS*)asBrainStats;
+      psStats = static_cast<BASE_STATS *>(asBrainStats);
       numStats = numBrainStats;
       statSize = sizeof(BRAIN_STATS);
       break;
     case COMP_PROPULSION:
-      psStats = (BASE_STATS*)asPropulsionStats;
+      psStats = static_cast<BASE_STATS *>(asPropulsionStats);
       numStats = numPropulsionStats;
       statSize = sizeof(PROPULSION_STATS);
       break;
     case COMP_REPAIRUNIT:
-      psStats = (BASE_STATS*)asRepairStats;
+      psStats = static_cast<BASE_STATS *>(asRepairStats);
       numStats = numRepairStats;
       statSize = sizeof(REPAIR_STATS);
       break;
     case COMP_ECM:
-      psStats = (BASE_STATS*)asECMStats;
+      psStats = static_cast<BASE_STATS *>(asECMStats);
       numStats = numECMStats;
       statSize = sizeof(ECM_STATS);
       break;
     case COMP_SENSOR:
-      psStats = (BASE_STATS*)asSensorStats;
+      psStats = static_cast<BASE_STATS *>(asSensorStats);
       numStats = numSensorStats;
       statSize = sizeof(SENSOR_STATS);
       break;
     case COMP_CONSTRUCT:
-      psStats = (BASE_STATS*)asConstructStats;
+      psStats = static_cast<BASE_STATS *>(asConstructStats);
       numStats = numConstructStats;
       statSize = sizeof(CONSTRUCT_STATS);
       break;
-    /*case COMP_PROGRAM:
-      psStats = (BASE_STATS*)asProgramStats;
-      numStats = numProgramStats;
-      statSize = sizeof(PROGRAM_STATS);
-      break;*/
-  case COMP_WEAPON:
-    psStats = (BASE_STATS*)asWeaponStats;
-    numStats = numWeaponStats;
-    statSize = sizeof(WEAPON_STATS);
-    break;
-  default:
-    //COMP_UNKNOWN should be an error
-    DBERROR(("Invalid component type - game.c"));
-    }
+    case COMP_WEAPON:
+      psStats = static_cast<BASE_STATS *>(asWeaponStats);
+      numStats = numWeaponStats;
+      statSize = sizeof(WEAPON_STATS);
+      break;
+    default:
+      //COMP_UNKNOWN should be an error
+      DBERROR(("Invalid component type - game.c"));
+  }
 
-    //find the stat with the same name
-    for (UDWORD count = 0; count < numStats; count++)
+  //find the stat with the same name
+  for (UDWORD count = 0; count < numStats; count++)
+  {
+    //get the translated name from the stat
+    if (!strresGetIDNum(psStringRes, psStats->pName, &id))
     {
-      //get the translated name from the stat
-      if (!strresGetIDNum(psStringRes, psStats->pName, &id))
-      {
-        DBERROR(("Unable to find string resource for %s", getStatName(psStats) ));
-        return -1;
-      }
-      //get the string from the id
-      char* pTranslatedName = strresGetString(psStringRes, id);
-
-      if (!strcmp(pTranslatedName, pName))
-        return count;
-      psStats = (BASE_STATS*)((UDWORD)psStats + statSize);
+      DBERROR(("Unable to find string resource for %s", getStatName(psStats) ));
+      return -1;
     }
+    //get the string from the id
+    char *pTranslatedName = strresGetString(psStringRes, id);
 
-    //return -1 if record not found or an invalid component type is passed in
-    return -1;
+    if (!strcmp(pTranslatedName, pName)) return count;
+    psStats = (BASE_STATS *) ((UDWORD) psStats + statSize);
+  }
+
+  //return -1 if record not found or an invalid component type is passed in
+  return -1;
 
 #else
 
-	UNUSEDPARAMETER(compType);
-	UNUSEDPARAMETER(pName);
-	return getCompFromName(compType, pName);
+  UNUSEDPARAMETER(compType); UNUSEDPARAMETER(pName); return getCompFromName(compType, pName);
 
 #endif
-    }
+}
 
-    SDWORD getStatFromNamePreV7(BOOL isFeature, char* pName)
-    {
+SDWORD getStatFromNamePreV7(BOOL isFeature, char *pName)
+{
 #ifndef RESOURCE_NAMES
 
-      BASE_STATS* psStats;
-      UDWORD numStats = 0, statSize, id;
+  BASE_STATS *psStats;
+  UDWORD numStats = 0, statSize, id;
 
-      if (isFeature)
-      {
-        psStats = (BASE_STATS*)asFeatureStats;
-        numStats = numFeatureStats;
-        statSize = sizeof(FEATURE_STATS);
-      }
-      else
-      {
-        psStats = (BASE_STATS*)asStructureStats;
-        numStats = numStructureStats;
-        statSize = sizeof(STRUCTURE_STATS);
-      }
+  if (isFeature)
+  {
+    psStats = static_cast<BASE_STATS *>(asFeatureStats);
+    numStats = numFeatureStats;
+    statSize = sizeof(FEATURE_STATS);
+  }
+  else
+  {
+    psStats = static_cast<BASE_STATS *>(asStructureStats);
+    numStats = numStructureStats;
+    statSize = sizeof(STRUCTURE_STATS);
+  }
 
-      //find the stat with the same name
-      for (UDWORD count = 0; count < numStats; count++)
-      {
-        //get the translated name from the stat
-        if (!strresGetIDNum(psStringRes, psStats->pName, &id))
-        {
-          DBERROR(("Unable to find string resource for %s", getStatName(psStats) ));
-          return -1;
-        }
-
-        //get the string from the id
-        char* pTranslatedName = strresGetString(psStringRes, id);
-
-        if (!strcmp(pTranslatedName, pName))
-          return count;
-        psStats = (BASE_STATS*)((UDWORD)psStats + statSize);
-      }
-
-      //return -1 if record not found or an invalid component type is passed in
+  //find the stat with the same name
+  for (UDWORD count = 0; count < numStats; count++)
+  {
+    //get the translated name from the stat
+    if (!strresGetIDNum(psStringRes, psStats->pName, &id))
+    {
+      DBERROR(("Unable to find string resource for %s", getStatName(psStats) ));
       return -1;
+    }
+
+    //get the string from the id
+    char *pTranslatedName = strresGetString(psStringRes, id);
+
+    if (!strcmp(pTranslatedName, pName)) return count;
+    psStats = (BASE_STATS *) ((UDWORD) psStats + statSize);
+  }
+
+  //return -1 if record not found or an invalid component type is passed in
+  return -1;
 
 #else
 
-	UNUSEDPARAMETER(compType);
-	UNUSEDPARAMETER(pName);
-	return getCompFromName(compType, pName);
+  UNUSEDPARAMETER(compType); UNUSEDPARAMETER(pName); return getCompFromName(compType, pName);
 
 #endif
+}
+
+//copies a Stat name into a destination string for a given stat type and index
+static BOOL getNameFromComp(UDWORD compType, char *pDest, UDWORD compIndex)
+{
+  BASE_STATS *psStats;
+
+  //allocate the stats pointer
+  switch (compType)
+  {
+    case COMP_BODY:
+      psStats = static_cast<BASE_STATS *>(asBodyStats + compIndex);
+      break;
+    case COMP_BRAIN:
+      psStats = static_cast<BASE_STATS *>(asBrainStats + compIndex);
+      break;
+    case COMP_PROPULSION:
+      psStats = static_cast<BASE_STATS *>(asPropulsionStats + compIndex);
+      break;
+    case COMP_REPAIRUNIT:
+      psStats = static_cast<BASE_STATS *>(asRepairStats + compIndex);
+      break;
+    case COMP_ECM:
+      psStats = static_cast<BASE_STATS *>(asECMStats + compIndex);
+      break;
+    case COMP_SENSOR:
+      psStats = static_cast<BASE_STATS *>(asSensorStats + compIndex);
+      break;
+    case COMP_CONSTRUCT:
+      psStats = static_cast<BASE_STATS *>(asConstructStats + compIndex);
+      break;
+    /*case COMP_PROGRAM:
+      psStats = (BASE_STATS*)(asProgramStats + compIndex);
+      break;*/
+    case COMP_WEAPON:
+      psStats = static_cast<BASE_STATS *>(asWeaponStats + compIndex);
+      break;
+    default: DBERROR(("Invalid component type - game.c"));
+      return FALSE;
+  }
+
+  //copy the name into the destination string
+  strcpy(pDest, psStats->pName);
+  return TRUE;
+}
+
+// END
+
+// draws the structures onto a completed map preview sprite.
+BOOL plotStructurePreview(iSprite *backDropSprite, uint8_t scale, UDWORD offX, UDWORD offY)
+{
+  SAVE_STRUCTURE sSave;// close eyes now.
+  SAVE_STRUCTURE *psSaveStructure = &sSave;// assumes save_struct is larger than all previous ones...
+  auto psSaveStructure2 = (SAVE_STRUCTURE_V2 *) &sSave;
+  auto psSaveStructure12 = (SAVE_STRUCTURE_V12 *) &sSave;
+  auto psSaveStructure14 = (SAVE_STRUCTURE_V14 *) &sSave;
+  auto psSaveStructure15 = (SAVE_STRUCTURE_V15 *) &sSave;
+  auto psSaveStructure17 = (SAVE_STRUCTURE_V17 *) &sSave;
+  auto psSaveStructure20 = (SAVE_STRUCTURE_V20 *) &sSave;
+  // ok you can open them again..
+
+  char aFileName[256];
+  UDWORD xx, yy, fileSize, sizeOfSaveStruture;
+  LEVEL_DATASET *psLevel;
+
+  levFindDataSet(game.map, &psLevel);
+  strcpy(aFileName, psLevel->apDataFiles[0]);
+  aFileName[strlen(aFileName) - 4] = '\0';
+  strcat(aFileName, "\\struct.bjo");
+
+  uint8_t *pFileData = DisplayBuffer;
+  if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
+    DBPRINTF(("plotStructurePreview: Fail1\n"));
+
+  /* Check the file type */
+  auto psHeader = (STRUCT_SAVEHEADER *) pFileData;
+  if (psHeader->aFileType[0] != 's' || psHeader->aFileType[1] != 't' || psHeader->aFileType[2] != 'r' || psHeader->aFileType[3] != 'u')
+  {
+    DBERROR(("plotStructurePreview: Incorrect file type"));
+    return FALSE;
+  }
+
+  //increment to the start of the data
+  pFileData += STRUCT_HEADER_SIZE;
+
+  if (psHeader->version < VERSION_12) sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V2);
+  else if (psHeader->version < VERSION_14) sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V12);
+  else if (psHeader->version <= VERSION_14) sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V14);
+  else if (psHeader->version <= VERSION_16) sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V15);
+  else if (psHeader->version <= VERSION_19) sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V17);
+  else if (psHeader->version <= VERSION_20) sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V20);
+  else sizeOfSaveStruture = sizeof(SAVE_STRUCTURE);
+
+  /* Load in the structure data */
+  for (UDWORD count = 0; count < psHeader->quantity; count++, pFileData += sizeOfSaveStruture)
+  {
+    if (psHeader->version < VERSION_12)
+    {
+      memcpy(psSaveStructure2, pFileData, sizeOfSaveStruture);
+      xx = (psSaveStructure2->x >> TILE_SHIFT);
+      yy = (psSaveStructure2->y >> TILE_SHIFT);
+    }
+    else if (psHeader->version < VERSION_14)
+    {
+      memcpy(psSaveStructure12, pFileData, sizeOfSaveStruture);
+      xx = (psSaveStructure12->x >> TILE_SHIFT);
+      yy = (psSaveStructure12->y >> TILE_SHIFT);
+    }
+    else if (psHeader->version <= VERSION_14)
+    {
+      memcpy(psSaveStructure14, pFileData, sizeOfSaveStruture);
+      xx = (psSaveStructure14->x >> TILE_SHIFT);
+      yy = (psSaveStructure14->y >> TILE_SHIFT);
+    }
+    else if (psHeader->version <= VERSION_16)
+    {
+      memcpy(psSaveStructure15, pFileData, sizeOfSaveStruture);
+      xx = (psSaveStructure15->x >> TILE_SHIFT);
+      yy = (psSaveStructure15->y >> TILE_SHIFT);
+    }
+    else if (psHeader->version <= VERSION_19)
+    {
+      memcpy(psSaveStructure17, pFileData, sizeOfSaveStruture);
+      xx = (psSaveStructure17->x >> TILE_SHIFT);
+      yy = (psSaveStructure17->y >> TILE_SHIFT);
+    }
+    else if (psHeader->version <= VERSION_20)
+    {
+      memcpy(psSaveStructure20, pFileData, sizeOfSaveStruture);
+      xx = (psSaveStructure20->x >> TILE_SHIFT);
+      yy = (psSaveStructure20->y >> TILE_SHIFT);
+    }
+    else
+    {
+      memcpy(psSaveStructure, pFileData, sizeOfSaveStruture);
+      xx = (psSaveStructure->x >> TILE_SHIFT);
+      yy = (psSaveStructure->y >> TILE_SHIFT);
     }
 
-    //copies a Stat name into a destination string for a given stat type and index
-    static BOOL getNameFromComp(UDWORD compType, char* pDest, UDWORD compIndex)
-    {
-      BASE_STATS* psStats;
-
-      //allocate the stats pointer
-      switch (compType)
-      {
-        case COMP_BODY:
-          psStats = (BASE_STATS*)(asBodyStats + compIndex);
-          break;
-        case COMP_BRAIN:
-          psStats = (BASE_STATS*)(asBrainStats + compIndex);
-          break;
-        case COMP_PROPULSION:
-          psStats = (BASE_STATS*)(asPropulsionStats + compIndex);
-          break;
-        case COMP_REPAIRUNIT:
-          psStats = (BASE_STATS*)(asRepairStats + compIndex);
-          break;
-        case COMP_ECM:
-          psStats = (BASE_STATS*)(asECMStats + compIndex);
-          break;
-        case COMP_SENSOR:
-          psStats = (BASE_STATS*)(asSensorStats + compIndex);
-          break;
-        case COMP_CONSTRUCT:
-          psStats = (BASE_STATS*)(asConstructStats + compIndex);
-          break;
-        /*case COMP_PROGRAM:
-          psStats = (BASE_STATS*)(asProgramStats + compIndex);
-          break;*/
-      case COMP_WEAPON:
-        psStats = (BASE_STATS*)(asWeaponStats + compIndex);
-        break;
-      default: DBERROR(("Invalid component type - game.c"));
-        return FALSE;
-        }
-
-        //copy the name into the destination string
-        strcpy(pDest, psStats->pName);
-        return TRUE;
-        }
-
-        // END
-
-        // draws the structures onto a completed map preview sprite.
-        BOOL plotStructurePreview(iSprite* backDropSprite, uint8_t scale, UDWORD offX, UDWORD offY)
-        {
-          SAVE_STRUCTURE sSave;  // close eyes now.
-          SAVE_STRUCTURE* psSaveStructure = &sSave; // assumes save_struct is larger than all previous ones...
-          auto psSaveStructure2 = (SAVE_STRUCTURE_V2*)&sSave;
-          auto psSaveStructure12 = (SAVE_STRUCTURE_V12*)&sSave;
-          auto psSaveStructure14 = (SAVE_STRUCTURE_V14*)&sSave;
-          auto psSaveStructure15 = (SAVE_STRUCTURE_V15*)&sSave;
-          auto psSaveStructure17 = (SAVE_STRUCTURE_V17*)&sSave;
-          auto psSaveStructure20 = (SAVE_STRUCTURE_V20*)&sSave;
-          // ok you can open them again..
-
-          char aFileName[256];
-          UDWORD xx, yy, fileSize, sizeOfSaveStruture;
-          LEVEL_DATASET* psLevel;
-
-          levFindDataSet(game.map, &psLevel);
-          strcpy(aFileName, psLevel->apDataFiles[0]);
-          aFileName[strlen(aFileName) - 4] = '\0';
-          strcat(aFileName, "\\struct.bjo");
-
-          uint8_t* pFileData = DisplayBuffer;
-          if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
-            DBPRINTF(("plotStructurePreview: Fail1\n"));
-
-          /* Check the file type */
-          auto psHeader = (STRUCT_SAVEHEADER*)pFileData;
-          if (psHeader->aFileType[0] != 's' || psHeader->aFileType[1] != 't' || psHeader->aFileType[2] != 'r' || psHeader->aFileType[3] != 'u')
-          {
-            DBERROR(("plotStructurePreview: Incorrect file type"));
-            return FALSE;
-          }
-
-          //increment to the start of the data
-          pFileData += STRUCT_HEADER_SIZE;
-
-          if (psHeader->version < VERSION_12)
-            sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V2);
-          else if (psHeader->version < VERSION_14)
-            sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V12);
-          else if (psHeader->version <= VERSION_14)
-            sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V14);
-          else if (psHeader->version <= VERSION_16)
-            sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V15);
-          else if (psHeader->version <= VERSION_19)
-            sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V17);
-          else if (psHeader->version <= VERSION_20)
-            sizeOfSaveStruture = sizeof(SAVE_STRUCTURE_V20);
-          else
-            sizeOfSaveStruture = sizeof(SAVE_STRUCTURE);
-
-          /* Load in the structure data */
-          for (UDWORD count = 0; count < psHeader->quantity; count ++, pFileData += sizeOfSaveStruture)
-          {
-            if (psHeader->version < VERSION_12)
-            {
-              memcpy(psSaveStructure2, pFileData, sizeOfSaveStruture);
-              xx = (psSaveStructure2->x >> TILE_SHIFT);
-              yy = (psSaveStructure2->y >> TILE_SHIFT);
-            }
-            else if (psHeader->version < VERSION_14)
-            {
-              memcpy(psSaveStructure12, pFileData, sizeOfSaveStruture);
-              xx = (psSaveStructure12->x >> TILE_SHIFT);
-              yy = (psSaveStructure12->y >> TILE_SHIFT);
-            }
-            else if (psHeader->version <= VERSION_14)
-            {
-              memcpy(psSaveStructure14, pFileData, sizeOfSaveStruture);
-              xx = (psSaveStructure14->x >> TILE_SHIFT);
-              yy = (psSaveStructure14->y >> TILE_SHIFT);
-            }
-            else if (psHeader->version <= VERSION_16)
-            {
-              memcpy(psSaveStructure15, pFileData, sizeOfSaveStruture);
-              xx = (psSaveStructure15->x >> TILE_SHIFT);
-              yy = (psSaveStructure15->y >> TILE_SHIFT);
-            }
-            else if (psHeader->version <= VERSION_19)
-            {
-              memcpy(psSaveStructure17, pFileData, sizeOfSaveStruture);
-              xx = (psSaveStructure17->x >> TILE_SHIFT);
-              yy = (psSaveStructure17->y >> TILE_SHIFT);
-            }
-            else if (psHeader->version <= VERSION_20)
-            {
-              memcpy(psSaveStructure20, pFileData, sizeOfSaveStruture);
-              xx = (psSaveStructure20->x >> TILE_SHIFT);
-              yy = (psSaveStructure20->y >> TILE_SHIFT);
-            }
-            else
-            {
-              memcpy(psSaveStructure, pFileData, sizeOfSaveStruture);
-              xx = (psSaveStructure->x >> TILE_SHIFT);
-              yy = (psSaveStructure->y >> TILE_SHIFT);
-            }
-
-            for (UDWORD x = (xx * scale); x < (xx * scale) + scale; x++)
-              for (UDWORD y = (yy * scale); y < (yy * scale) + scale; y++)
-                backDropSprite->bmp[((offY + y) * BACKDROP_WIDTH) + x + offX] = COL_RED;
-          }
-          return TRUE;
-        }
+    for (UDWORD x = (xx * scale); x < (xx * scale) + scale; x++) { for (UDWORD y = (yy * scale); y < (yy * scale) + scale; y++) backDropSprite->bmp[((offY + y) * BACKDROP_WIDTH) + x + offX] = COL_RED; }
+  }
+  return TRUE;
+}

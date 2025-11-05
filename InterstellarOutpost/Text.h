@@ -1,11 +1,4 @@
-/*
- * Text.h (was Strings.h)
- *
- * String management functions
- *
- */
-#ifndef _text_h
-#define _text_h
+#pragma once
 
 //the two defines below are MUTUALLY EXCLUSIVE! don't have both defined...
 //#define RESOURCE_NAMES
@@ -517,5 +510,3 @@ extern BOOL stringsInitialize(void);
 
 /* Shut down the string system */
 extern void stringsShutDown(void);
-
-#endif

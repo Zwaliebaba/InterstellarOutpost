@@ -401,7 +401,7 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   dwAlphaArg2Last = dwAlphaArg2;
 }
 
-BOOL D3DGetAlphaKey(void) { return g_sD3Dinfo.bAlphaKey; }
+BOOL D3DGetAlphaKey() { return g_sD3Dinfo.bAlphaKey; }
 
 void D3DSetColourKeying(BOOL bKeyingOn)
 {

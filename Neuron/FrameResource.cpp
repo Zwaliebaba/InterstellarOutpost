@@ -398,8 +398,6 @@ BOOL resLoadFile(const char* pType, char* pFile)
         return TRUE;
       }
 
-    //	#endif
-
     // Create the file name
     if (strlen(aCurrResDir) + strlen(pFile) + 1 >= FILE_MAXCHAR)
     {

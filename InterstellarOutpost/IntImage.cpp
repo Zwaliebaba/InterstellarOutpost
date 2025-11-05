@@ -10,76 +10,56 @@
 static BOOL EnableLocks = TRUE;
 static SDWORD LockRefs = 0;
 
-IMAGEFILE* IntImages;	// All the 2d graphics for the user interface.
+IMAGEFILE *IntImages;
 
 // Form frame definitions.
-IMAGEFRAME FrameNormal = {
-  0, 0, 0, 0, IMAGE_FRAME_C0, IMAGE_FRAME_C1, IMAGE_FRAME_C3, IMAGE_FRAME_C2, IMAGE_FRAME_HT, FR_SOLID, IMAGE_FRAME_VR, FR_SOLID, IMAGE_FRAME_HB,
-  FR_SOLID, IMAGE_FRAME_VL, FR_SOLID,
-  {{FR_FRAME, 0, 1, 0, -1, 190}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}},
-};
+IMAGEFRAME FrameNormal = {0, 0, 0, 0, IMAGE_FRAME_C0, IMAGE_FRAME_C1, IMAGE_FRAME_C3, IMAGE_FRAME_C2, IMAGE_FRAME_HT, FR_SOLID, IMAGE_FRAME_VR, FR_SOLID, IMAGE_FRAME_HB, FR_SOLID, IMAGE_FRAME_VL, FR_SOLID, {{FR_FRAME, 0, 1, 0, -1, 190}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}},};
 
-IMAGEFRAME FrameRadar = {
-  0, 0, 0, 0, IMAGE_FRAME_C0, IMAGE_FRAME_C1, IMAGE_FRAME_C3, IMAGE_FRAME_C2, IMAGE_FRAME_HT, FR_SOLID, IMAGE_FRAME_VR, FR_SOLID, IMAGE_FRAME_HB,
-  FR_SOLID, IMAGE_FRAME_VL, FR_SOLID,
-  {{FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}},
-};
+IMAGEFRAME FrameRadar = {0, 0, 0, 0, IMAGE_FRAME_C0, IMAGE_FRAME_C1, IMAGE_FRAME_C3, IMAGE_FRAME_C2, IMAGE_FRAME_HT, FR_SOLID, IMAGE_FRAME_VR, FR_SOLID, IMAGE_FRAME_HB, FR_SOLID, IMAGE_FRAME_VL, FR_SOLID, {{FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}},};
 
 // Tab definitions, defines graphics to use for major and minor tabs.
-TABDEF StandardTab = {
-  IMAGE_TAB1,			// Major tab normal.
-  IMAGE_TAB1DOWN,		// Major tab clicked.
-  IMAGE_TABHILIGHT,	// Major tab hilighted by mouse.
-  IMAGE_TABSELECTED,	// Major tab currently selected.
+TABDEF StandardTab = {IMAGE_TAB1,// Major tab normal.
+                      IMAGE_TAB1DOWN,// Major tab clicked.
+                      IMAGE_TABHILIGHT,// Major tab hilighted by mouse.
+                      IMAGE_TABSELECTED,// Major tab currently selected.
 
-  IMAGE_TAB1,			// Minor tab tab Normal.
-  IMAGE_TAB1DOWN,		// Minor tab clicked.
-  IMAGE_TABHILIGHT,	// Minor tab hilighted by mouse.
-  IMAGE_TABSELECTED,	// Minor tab currently selected.
+                      IMAGE_TAB1,// Minor tab tab Normal.
+                      IMAGE_TAB1DOWN,// Minor tab clicked.
+                      IMAGE_TABHILIGHT,// Minor tab hilighted by mouse.
+                      IMAGE_TABSELECTED,// Minor tab currently selected.
 };
-TABDEF SystemTab = {
-  IMAGE_DES_WEAPONS, IMAGE_DES_WEAPONSDOWN, IMAGE_DES_EXTRAHI, IMAGE_DES_WEAPONSDOWN,
+TABDEF SystemTab = {IMAGE_DES_WEAPONS, IMAGE_DES_WEAPONSDOWN, IMAGE_DES_EXTRAHI, IMAGE_DES_WEAPONSDOWN,
 
-  /*IMAGE_TAB1,
-  IMAGE_TAB1DOWN,
-  IMAGE_TABHILIGHT,
-  IMAGE_TABSELECTED,*/
-  IMAGE_SIDETAB, IMAGE_SIDETABDOWN, IMAGE_SIDETABHI, IMAGE_SIDETABSEL,
-};
+                    /*IMAGE_TAB1,
+                    IMAGE_TAB1DOWN,
+                    IMAGE_TABHILIGHT,
+                    IMAGE_TABSELECTED,*/
+                    IMAGE_SIDETAB, IMAGE_SIDETABDOWN, IMAGE_SIDETABHI, IMAGE_SIDETABSEL,};
 
-TABDEF SmallTab = {
-  IMAGE_TAB1_SM,			// Major tab normal.
-  IMAGE_TAB1DOWN_SM,		// Major tab clicked.
-  IMAGE_TABHILIGHT_SM,	// Major tab hilighted by mouse.
-  IMAGE_TAB1SELECTED_SM,	// Major tab currently selected.
+TABDEF SmallTab = {IMAGE_TAB1_SM,// Major tab normal.
+                   IMAGE_TAB1DOWN_SM,// Major tab clicked.
+                   IMAGE_TABHILIGHT_SM,// Major tab hilighted by mouse.
+                   IMAGE_TAB1SELECTED_SM,// Major tab currently selected.
 
-  IMAGE_TAB1_SM,			// Minor tab tab Normal.
-  IMAGE_TAB1DOWN_SM,		// Minor tab clicked.
-  IMAGE_TABHILIGHT_SM,	// Minor tab hilighted by mouse.
-  IMAGE_TAB1SELECTED_SM,	// Minor tab currently selected.
+                   IMAGE_TAB1_SM,// Minor tab tab Normal.
+                   IMAGE_TAB1DOWN_SM,// Minor tab clicked.
+                   IMAGE_TABHILIGHT_SM,// Minor tab hilighted by mouse.
+                   IMAGE_TAB1SELECTED_SM,// Minor tab currently selected.
 };
 
 // Read bitmaps used by the interface.
 //
 BOOL imageInitBitmaps(void)
 {
-  IntImages = static_cast<IMAGEFILE*>(resGetData("IMG", "intfac.img"));
+  IntImages = static_cast<IMAGEFILE *>(resGetData("IMG", "intfac.img"));
   return TRUE;
 }
 
-void imageDeleteBitmaps(void)
-{
-}
+void imageDeleteBitmaps(void) {}
 
 void DrawEnableLocks(BOOL Enable) { EnableLocks = Enable; }
 
-void DrawBegin(void)
-{
-  if (EnableLocks)
-  {
-    LockRefs++;
-  }
-}
+void DrawBegin(void) { if (EnableLocks) LockRefs++; }
 
 void DrawEnd(void)
 {
@@ -87,17 +67,17 @@ void DrawEnd(void)
   {
     LockRefs--;
 
-    ASSERT_TEXT(LockRefs >= 0,"Inbalanced DrawEnd()");
+    ASSERT_TEXT(LockRefs >= 0, "Inbalanced DrawEnd()");
   }
 }
 
-void RenderWindowFrame(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height) { RenderWindow(Frame, x, y, Width, Height,FALSE); }
+void RenderWindowFrame(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height) { RenderWindow(Frame, x, y, Width, Height,FALSE); }
 
-void RenderOpaqueWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height) { RenderWindow(Frame, x, y, Width, Height,TRUE); }
+void RenderOpaqueWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height) { RenderWindow(Frame, x, y, Width, Height,TRUE); }
 
 // Render a window frame.
 //
-void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height, BOOL Opaque)
+void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height, BOOL Opaque)
 {
   SWORD WTopRight = 0;
   SWORD WTopLeft = 0;
@@ -116,7 +96,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
 
   for (UWORD RectI = 0; RectI < 5; RectI++)
   {
-    FRAMERECT* Rect = &Frame->FRect[RectI];
+    FRAMERECT *Rect = &Frame->FRect[RectI];
 
     switch (Rect->Type)
     {
@@ -125,17 +105,13 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
         {
           if (Masked == FALSE)
           {
-            Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
+            Width &= 0xfffc;// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
 
-            iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset);
+          iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset);
         }
-        else
-        {
-          pie_BoxFillIndex(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset,
-                           Rect->ColourIndex);
-        }
+        else { pie_BoxFillIndex(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset, Rect->ColourIndex); }
         break;
 
       case FR_LEFT:
@@ -143,10 +119,10 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
         {
           if (Masked == FALSE)
           {
-            Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
+            Width &= 0xfffc;// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-            iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height + Rect->BRYOffset);
+          iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height + Rect->BRYOffset);
         }
         else
           iV_BoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height + Rect->BRYOffset, Rect->ColourIndex);
@@ -157,15 +133,12 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
         {
           if (Masked == FALSE)
           {
-            Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
+            Width &= 0xfffc;// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-            iV_TransBoxFill(x + Width + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset,
-                            y + Height + Rect->BRYOffset);
+          iV_TransBoxFill(x + Width + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset);
         }
-        else
-          iV_BoxFill(x + Width + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset,
-                     y + Height + Rect->BRYOffset, Rect->ColourIndex);
+        else { iV_BoxFill(x + Width + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset, Rect->ColourIndex); }
         break;
 
       case FR_TOP:
@@ -173,10 +146,10 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
         {
           if (Masked == FALSE)
           {
-            Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
+            Width &= 0xfffc;// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-            iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Rect->BRYOffset);
+          iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Rect->BRYOffset);
         }
         else
           iV_BoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Rect->BRYOffset, Rect->ColourIndex);
@@ -187,15 +160,12 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
         {
           if (Masked == FALSE)
           {
-            Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
+            Width &= 0xfffc;// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-            iV_TransBoxFill(x + Rect->TLXOffset, y + Height + Rect->TLYOffset, x + Width + Rect->BRXOffset,
-                            y + Height + Rect->BRYOffset);
+          iV_TransBoxFill(x + Rect->TLXOffset, y + Height + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset);
         }
-        else
-          iV_BoxFill(x + Rect->TLXOffset, y + Height + Rect->TLYOffset, x + Width + Rect->BRXOffset,
-                     y + Height + Rect->BRYOffset, Rect->ColourIndex);
+        else { iV_BoxFill(x + Rect->TLXOffset, y + Height + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset, Rect->ColourIndex); }
         break;
     }
   }
@@ -232,44 +202,27 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
 
   if (Frame->TopEdge >= 0)
   {
-    if (Frame->TopType == FR_SOLID)
-      iV_DrawImageRect(IntImages, Frame->TopEdge, x + iV_GetImageWidth(IntImages, Frame->TopLeft), y, 0, 0, Width - WTopLeft - WTopRight,
-                       iV_GetImageHeight(IntImages, Frame->TopEdge));
-    else
-      iV_DrawTransImageRect(IntImages, Frame->TopEdge, x + iV_GetImageWidth(IntImages, Frame->TopLeft), y, 0, 0, Width - WTopLeft - WTopRight,
-                            iV_GetImageHeight(IntImages, Frame->TopEdge));
+    if (Frame->TopType == FR_SOLID) { iV_DrawImageRect(IntImages, Frame->TopEdge, x + iV_GetImageWidth(IntImages, Frame->TopLeft), y, 0, 0, Width - WTopLeft - WTopRight, iV_GetImageHeight(IntImages, Frame->TopEdge)); }
+    else { iV_DrawTransImageRect(IntImages, Frame->TopEdge, x + iV_GetImageWidth(IntImages, Frame->TopLeft), y, 0, 0, Width - WTopLeft - WTopRight, iV_GetImageHeight(IntImages, Frame->TopEdge)); }
   }
 
   if (Frame->BottomEdge >= 0)
   {
-    if (Frame->BottomType == FR_SOLID)
-      iV_DrawImageRect(IntImages, Frame->BottomEdge, x + WBottomLeft, y + Height - iV_GetImageHeight(IntImages, Frame->BottomEdge), 0, 0,
-                       Width - WBottomLeft - WBottomRight, iV_GetImageHeight(IntImages, Frame->BottomEdge));
-    else
-      iV_DrawTransImageRect(IntImages, Frame->BottomEdge, x + WBottomLeft, y + Height - iV_GetImageHeight(IntImages, Frame->BottomEdge), 0, 0,
-                            Width - WBottomLeft - WBottomRight, iV_GetImageHeight(IntImages, Frame->BottomEdge));
+    if (Frame->BottomType == FR_SOLID) { iV_DrawImageRect(IntImages, Frame->BottomEdge, x + WBottomLeft, y + Height - iV_GetImageHeight(IntImages, Frame->BottomEdge), 0, 0, Width - WBottomLeft - WBottomRight, iV_GetImageHeight(IntImages, Frame->BottomEdge)); }
+    else { iV_DrawTransImageRect(IntImages, Frame->BottomEdge, x + WBottomLeft, y + Height - iV_GetImageHeight(IntImages, Frame->BottomEdge), 0, 0, Width - WBottomLeft - WBottomRight, iV_GetImageHeight(IntImages, Frame->BottomEdge)); }
   }
 
   if (Frame->LeftEdge >= 0)
   {
-    if (Frame->LeftType == FR_SOLID)
-      iV_DrawImageRect(IntImages, Frame->LeftEdge, x, y + HTopLeft, 0, 0, iV_GetImageWidth(IntImages, Frame->LeftEdge),
-                       Height - HTopLeft - HBottomLeft);
-    else
-      iV_DrawTransImageRect(IntImages, Frame->LeftEdge, x, y + HTopLeft, 0, 0, iV_GetImageWidth(IntImages, Frame->LeftEdge),
-                            Height - HTopLeft - HBottomLeft);
+    if (Frame->LeftType == FR_SOLID) { iV_DrawImageRect(IntImages, Frame->LeftEdge, x, y + HTopLeft, 0, 0, iV_GetImageWidth(IntImages, Frame->LeftEdge), Height - HTopLeft - HBottomLeft); }
+    else { iV_DrawTransImageRect(IntImages, Frame->LeftEdge, x, y + HTopLeft, 0, 0, iV_GetImageWidth(IntImages, Frame->LeftEdge), Height - HTopLeft - HBottomLeft); }
   }
 
   if (Frame->RightEdge >= 0)
   {
-    if (Frame->RightType == FR_SOLID)
-      iV_DrawImageRect(IntImages, Frame->RightEdge, x + Width - iV_GetImageWidth(IntImages, Frame->RightEdge), y + HTopRight, 0, 0,
-                       iV_GetImageWidth(IntImages, Frame->RightEdge), Height - HTopRight - HBottomRight);
-    else
-      iV_DrawTransImageRect(IntImages, Frame->RightEdge, x + Width - iV_GetImageWidth(IntImages, Frame->RightEdge), y + HTopRight, 0, 0,
-                            iV_GetImageWidth(IntImages, Frame->RightEdge), Height - HTopRight - HBottomRight);
+    if (Frame->RightType == FR_SOLID) { iV_DrawImageRect(IntImages, Frame->RightEdge, x + Width - iV_GetImageWidth(IntImages, Frame->RightEdge), y + HTopRight, 0, 0, iV_GetImageWidth(IntImages, Frame->RightEdge), Height - HTopRight - HBottomRight); }
+    else { iV_DrawTransImageRect(IntImages, Frame->RightEdge, x + Width - iV_GetImageWidth(IntImages, Frame->RightEdge), y + HTopRight, 0, 0, iV_GetImageWidth(IntImages, Frame->RightEdge), Height - HTopRight - HBottomRight); }
   }
 
   DrawEnd();
 }
-

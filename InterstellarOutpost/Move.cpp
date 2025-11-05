@@ -3617,17 +3617,6 @@ void movePlayAudio(DROID* psDroid, BOOL bStarted, BOOL bStoppedBefore, SDWORD iM
     if (audio_PlayObjDynamicTrack(psDroid, iAudioID, pAudioCallback))
       psDroid->iAudioID = iAudioID;
 
-#if 0
-if ( oldStatus != newStatus )
-{
-	char	szOldStatus[100], szNewStatus[100];
-	moveGetStatusStr( oldStatus, szOldStatus );
-	moveGetStatusStr( newStatus, szNewStatus );
-	DBPRINTF( ("oldStatus = %s newStatus = %s\n", szOldStatus, szNewStatus) );
-}
-#endif
-}
-
 // called when a droid moves to a new tile.
 // use to pick up oil, etc..
 static void checkLocalFeatures(DROID* psDroid)

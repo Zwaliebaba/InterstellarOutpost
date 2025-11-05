@@ -6,7 +6,6 @@
 #include "GTime.h"
 #include "HCI.h"
 #include "Map.h"
-#include "Objects.h"
 
 #define FADE_IN_TIME	(GAME_TICKS_PER_SEC/10)
 #define	START_DIVIDE	(8)
@@ -15,13 +14,6 @@ UDWORD avConsidered;
 UDWORD avCalculated;
 UDWORD avIgnored;
 
-/*
-#ifdef ALEXM
-static	bRevealActive = TRUE;
-#else
-static	bRevealActive = FALSE;
-#endif
-*/
 BOOL bRevealActive = FALSE;
 
 void avInformOfChange(SDWORD x, SDWORD y);
@@ -34,16 +26,13 @@ void avSetStatus(BOOL var) { bRevealActive = var; }
 
 void avInformOfChange(SDWORD x, SDWORD y)
 {
-  MAPTILE* psTile;
-  SDWORD lowerX, upperX, lowerY, upperY;
-
-  psTile = mapTile(x, y);
+  MAPTILE* psTile = mapTile(x, y);
   if (psTile->level == UBYTE_MAX)
   {
-    lowerX = g_player.p.x / TILE_UNITS;
-    upperX = lowerX + visibleXTiles;
-    lowerY = g_player.p.z / TILE_UNITS;
-    upperY = lowerY + visibleYTiles;
+    SDWORD lowerX = g_player.p.x / TILE_UNITS;
+    SDWORD upperX = lowerX + visibleXTiles;
+    SDWORD lowerY = g_player.p.z / TILE_UNITS;
+    SDWORD upperY = lowerY + visibleYTiles;
     if (lowerX < 0)
       lowerX = 0;
     if (lowerY < 0)
@@ -58,15 +47,11 @@ void avInformOfChange(SDWORD x, SDWORD y)
       psTile->bMaxed = TRUE;
     }
   }
-  else
-  /* Already know about this one - so exit */
-    return;
 }
 
 void avUpdateTiles(void)
 {
-  SDWORD startX, startY, endX, endY;
-  UDWORD i, j;
+  SDWORD startX, startY;
 
   /* Clear stats */
   avConsidered = 0;
@@ -84,8 +69,8 @@ void avUpdateTiles(void)
     startY = 0;
 
   /* Find bottom right */
-  endX = startX + visibleXTiles;
-  endY = startY + visibleYTiles;
+  SDWORD endX = startX + visibleXTiles;
+  SDWORD endY = startY + visibleYTiles;
 
   /* Clip, as we may be off map */
   if (startX < 0)
@@ -98,8 +83,8 @@ void avUpdateTiles(void)
     endY = static_cast<SDWORD>(mapHeight - 1);
 
   /* Go through the grid */
-  for (i = startY; i < static_cast<UDWORD>(endY); i++)
-    for (j = startX; j < static_cast<UDWORD>(endX); j++)
+  for (UDWORD i = startY; i < static_cast<UDWORD>(endY); i++)
+    for (UDWORD j = startX; j < static_cast<UDWORD>(endX); j++)
       processAVTile(j, i);
 
   avConsidered = (visibleXTiles * visibleYTiles);
@@ -107,16 +92,13 @@ void avUpdateTiles(void)
 
 void processAVTile(UDWORD x, UDWORD y)
 {
-  FRACT time;
-  MAPTILE* psTile;
-  UDWORD newLevel;
 
-  psTile = mapTile(x, y);
+  MAPTILE* psTile = mapTile(x, y);
   if (psTile->level == UBYTE_MAX OR psTile->bMaxed)
     return;
 
-  time = (MAKEFRACT(frameTime) / GAME_TICKS_PER_SEC);
-  newLevel = MAKEINT(psTile->level + (time * FADE_IN_TIME));
+  FRACT time = (MAKEFRACT(frameTime) / GAME_TICKS_PER_SEC);
+  UDWORD newLevel = MAKEINT(psTile->level + (time * FADE_IN_TIME));
   if (newLevel >= psTile->illumination)
   {
     psTile->level = psTile->illumination;
@@ -128,12 +110,10 @@ void processAVTile(UDWORD x, UDWORD y)
 
 UDWORD avGetObjLightLevel(BASE_OBJECT* psObj, UDWORD origLevel)
 {
-  FRACT div;
-  UDWORD lowest, newLevel;
 
-  div = MAKEFRACT(psObj->visible[selectedPlayer]) / 255;
-  lowest = origLevel / START_DIVIDE;
-  newLevel = static_cast<UDWORD>(div * origLevel);
+  FRACT div = MAKEFRACT(psObj->visible[selectedPlayer]) / 255;
+  UDWORD lowest = origLevel / START_DIVIDE;
+  UDWORD newLevel = static_cast<UDWORD>(div * origLevel);
   if (newLevel < lowest)
     newLevel = lowest;
   return (newLevel);
@@ -152,13 +132,10 @@ void setRevealStatus(BOOL val) { bRevealActive = val; }
 
 void preProcessVisibility(void)
 {
-  UDWORD i, j;
-  MAPTILE* psTile;
-
-  for (i = 0; i < mapWidth; i++)
-    for (j = 0; j < mapHeight; j++)
+  for (UDWORD i = 0; i < mapWidth; i++)
+    for (UDWORD j = 0; j < mapHeight; j++)
     {
-      psTile = mapTile(i, j);
+      MAPTILE* psTile = mapTile(i, j);
       if (TEST_TILE_VISIBLE(selectedPlayer, psTile))
       {
         psTile->bMaxed = TRUE;

@@ -28,24 +28,4 @@
 - Mission and UI orchestration: campaign scripts (compiled via `LexYacc/`), mission flow in `Mission.cpp`, frontend screens in `Wrappers.cpp` and `FrontEnd.cpp`.
 - HUD/radar rendering lives in `Display.cpp`, `MapDisplay.cpp`, and widget framework under `Neuron/Widget*.{h,cpp}`.
 
-## Asset Pipeline Quick Notes
-- Textures authored as PCX and batch processed per `conv.cmd` (mirrors into both `Debug/Assets` and shipped assets).
-- 3D models use PIE files in `Assets/Components`; loading implemented in `Neuron/ImdLoad.cpp`.
-- Audio references resolved through `audio_id.h`; playback pipeline sits in `Neuron/Mixer.cpp` and requires QMixer runtime.
-
 Be concise in changes, follow heap/teardown patterns, and document any rendering edits that affect the DX7→DX9/DX12 migration plan.
-
-## Code Review Instructions
-
-When reviewing code, focus on the following aspects:
-
-- Adherence to coding standards defined in `.editorconfig`.
-- Make coding recommendations based on the *C++ Core Guidelines*.
-- Proper use of RAII and smart pointers.
-- Correct error handling practices and C++ Exception safety.
-- Clarity and maintainability of the code.
-- Adequate comments where necessary.
-- Compliance with the project's architecture and design patterns.
-- Ensure that all public functions and classes are covered by unit tests located on tests\ where applicable. Report any gaps in test coverage.
-- Check for performance implications, especially in geometry processing algorithms.
-- Provide brutally honest feedback on code quality, design, and potential improvements as needed.

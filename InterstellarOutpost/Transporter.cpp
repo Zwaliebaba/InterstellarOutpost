@@ -148,7 +148,6 @@ void initTransporters(void)
 //
 BOOL intRefreshTransporter(void)
 {
-  //printf("intRefreshTransporter\n");
   return _intRefreshTransporter();
 }
 
@@ -224,11 +223,6 @@ static BOOL _intAddTransporter(DROID* psSelected, BOOL offWorld)
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-  //#ifdef PSX
-  //	SetCurrentSnapFormID(&InterfaceSnap,sFormInit.id);
-  ////	SetMouseFormPosition(&sFormInit);
-  //#endif
-
   /* Add the close button */
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDTRANS_FORM;
@@ -302,11 +296,6 @@ BOOL intAddTransporterContents(void)
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-  //#ifdef PSX
-  //	SetCurrentSnapFormID(&InterfaceSnap,sFormInit.id);
-  ////	SetMouseFormPosition(&sFormInit);
-  //#endif
-
   /* Add the close button */
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDTRANS_CONTENTFORM;
@@ -323,52 +312,18 @@ BOOL intAddTransporterContents(void)
   if (!widgAddButton(psWScreen, &sButInit))
     return FALSE;
 
-  //	Now done further down.
-  //	if (!intAddTransContentsForm())
-  //	{
-  //		return FALSE;
-  //	}
-
-  //add the capacity label - if not yet on the mission
-  /*if (!onMission)
-  {
-    memset(&sLabInit,0,sizeof(W_LABINIT));
-    sLabInit.formID = IDTRANS_CONTENTFORM;
-    sLabInit.id = IDTRANS_CAPACITY;
-    sLabInit.style = WLAB_PLAIN | WIDG_HIDDEN;
-  #ifdef _WIN32
-    sLabInit.x = STAT_SLDX + STAT_SLDWIDTH + 4;
-    sLabInit.y = STAT_SLDY + 3;
-  #else
-    sLabInit.x = STAT_SLDX + STAT_SLDWIDTH + 4;
-    sLabInit.y = STAT_SLDY - 4;
-  #endif
-    sLabInit.width = 16;
-    sLabInit.height = 16;
-    sLabInit.pText = "10";
-    sLabInit.FontID = WFont;
-    sLabInit.pCallback = intUpdateTransCapacity;
-    if (!widgAddLabel(psWScreen, &sLabInit))
-    {
-      return FALSE;
-    }
-  }*/
-
   //add the Launch button - if on a mission, or all the time on the PSX
   if (onMission)
   {
     memset(&sButFInit, 0, sizeof(W_FORMINIT));
     sButFInit.formID = IDTRANS_CONTENTFORM;
     sButFInit.id = IDTRANS_LAUNCH;
-    //		sButFInit.style = WBUT_PLAIN;
     sButFInit.style = WFORM_CLICKABLE | WFORM_NOCLICKMOVE;
     sButFInit.x = OBJ_STARTX;
     sButFInit.y = static_cast<UWORD>((STAT_SLDY - 1));
     sButFInit.width = iV_GetImageWidth(IntImages, IMAGE_LAUNCHUP);
     sButFInit.height = iV_GetImageHeight(IntImages, IMAGE_LAUNCHUP);
     sButFInit.pTip = strresGetString(psStringRes, STR_INT_TRANSLAUNCH);
-    //sButInit.pText = "Launch";
-    //		sButFInit.FontID = WFont;
     sButFInit.pDisplay = intDisplayImageHilight;
     sButFInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_LAUNCHDOWN, IMAGE_LAUNCHUP);
     if (!widgAddForm(psWScreen, &sButFInit))

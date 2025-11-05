@@ -570,7 +570,6 @@ void calcDroidIllumination(DROID* psDroid)
 UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWORD* pSpecular)
 {
   SDWORD umbra;
-  SDWORD cosA, sinA;
   PIELIGHT lighting, specular, fogColour;
   SDWORD depth = 0;
   SDWORD colour;
@@ -632,6 +631,8 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
     //add fog
     if (pie_GetFogEnabled())
     {
+      SDWORD cosA;
+      SDWORD sinA;
       cosA = COS(g_player.r.y);
       sinA = SIN(g_player.r.y);
       depth = sinA * dx + cosA * dz;
@@ -654,33 +655,6 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
         fog = 255;
     }
 
-  /*
-	if ((fogStatus & FOG_GROUND) && (pie_GetFogStatus()))
-	{
-		//add mist
-		centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-		centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
-		mist = map_MistValue(centreX-dx,centreZ-dz);
-		if (!(fogStatus & FOG_BACKGROUND))//black penumbra so fade fog effect
-		{
-			mist = mist - (255 - umbra);
-		}
-		if (mist < 0)
-		{
-			mist = 0;
-		}
-		else if (mist > 255)
-		{
-			mist = 255;
-		}
-	}
-
-	fog = fog + mist;
-	if (fog > 255)
-	{
-		fog = 255;
-	}
-	*/
   if ((fogStatus & FOG_BACKGROUND) && (pie_GetFogEnabled()))
   {
     //fog the umbra but only for distant points
@@ -742,69 +716,3 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
   }
   return lighting.argb;
 }
-
-/*
-void	doBuildingLights( void )
-{
-STRUCTURE	*psStructure;
-UDWORD	i;
-LIGHT	light;
-
-	for(i=0; i<MAX_PLAYERS; i++)
-	{
-		for(psStructure = apsStructLists[i]; psStructure; psStructure = psStructure->psNext)
-		{
-			light.range = psStructure->pStructureType->baseWidth * TILE_UNITS;
-			light.position.x = psStructure->x;
-			light.position.z = psStructure->y;
-			light.position.y = map_Height(light.position.x,light.position.z);
-			light.range = psStructure->pStructureType->baseWidth * TILE_UNITS;
-			light.colour = LIGHT_WHITE;
-			processLight(&light);
-		}
-	}
-}
-*/
-#ifdef ALEXM
-void	findSunVector( void )
-{
-SDWORD	val,val2,val3;
-UDWORD	i;
-
-	val = getStaticTimeValueRange(16384,8192);
-	val = 4096 - val;
-	val2 = getStaticTimeValueRange(16384,4096);
-	val2 = 0-val2;
-	val3 = getStaticTimeValueRange(49152,8192);
-	val3 = 4096 - val3;
-
-	theSun.x = val;
-	theSun.y = val2;
-	theSun.z = val3;
-	flushConsoleMessages();
-	DBCONPRINTF(ConsoleString,(ConsoleString,"Sun X Vector : %d",theSun.x));
-	DBCONPRINTF(ConsoleString,(ConsoleString,"Sun Y Vector : %d",theSun.y));
-	DBCONPRINTF(ConsoleString,(ConsoleString,"Sun Z Vector : %d",theSun.z));
-   }
-
-void	showSunOnTile(UDWORD x, UDWORD y)
-{
-iVector	a,b;
-
- 
-	{
-		a.x = (x<<TILE_SHIFT)+(TILE_UNITS/2);
-		a.z = (y<<TILE_SHIFT)+(TILE_UNITS/2);
-		a.y = map_Height(a.x,a.z);
-
-		b.x = a.x + theSun.x/64;
-		b.y = a.y + theSun.y/64;
-		b.z = a.z + theSun.z/64;
-  
-		pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-		pie_SetFogStatus(FALSE);
-		draw3dLine(&a,&b,mapTile(x,y)->illumination);
-  		pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
-	}
-}
-#endif

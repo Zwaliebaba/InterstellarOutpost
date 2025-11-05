@@ -36,7 +36,7 @@ extern iTexPage _TEX_PAGE[iV_TEX_MAX];
 
 //*************************************************************************
 
-extern int iV_TexLoad(char* path, char* filename, int type, iBool palkeep, iBool bColourKeyed);
+extern int iV_TexLoad(const char* path, const char* filename, int type, iBool palkeep, iBool bColourKeyed);
 extern int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bColourKeyed);
 extern int pie_ReloadTexPage(char* filename, uint8_t* pBuffer);
 extern int pie_AddBMPtoTexPages(iSprite* s, const char* filename, int type, iBool bColourKeyed, iBool bResource);

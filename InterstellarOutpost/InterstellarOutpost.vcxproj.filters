@@ -6341,6 +6341,201 @@
     <Image Include="Assets\Images\Intfac4.dds">
       <Filter>Assets\Images</Filter>
     </Image>
+    <Image Include="Assets\Texpages\Bdrops\00-bdrop.dds">
+      <Filter>Assets\Texpages\Bdrops</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Bdrops\01-bdrop.dds">
+      <Filter>Assets\Texpages\Bdrops</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Bdrops\02-bdrop.dds">
+      <Filter>Assets\Texpages\Bdrops</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Bdrops\03-bdrop.dds">
+      <Filter>Assets\Texpages\Bdrops</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Bdrops\04-bdrop.dds">
+      <Filter>Assets\Texpages\Bdrops</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Bdrops\05-bdrop.dds">
+      <Filter>Assets\Texpages\Bdrops</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Bdrops\06-bdrop.dds">
+      <Filter>Assets\Texpages\Bdrops</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Bdrops\credits.dds">
+      <Filter>Assets\Texpages\Bdrops</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Bdrops\demo-bdrop.dds">
+      <Filter>Assets\Texpages\Bdrops</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Bdrops\missionend.dds">
+      <Filter>Assets\Texpages\Bdrops</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Slides\slide1.dds">
+      <Filter>Assets\Texpages\Slides</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Slides\slide2.dds">
+      <Filter>Assets\Texpages\Slides</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Slides\slide3.dds">
+      <Filter>Assets\Texpages\Slides</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Slides\slide4.dds">
+      <Filter>Assets\Texpages\Slides</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-6-Features-Arizona.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-6-Features-Rockies.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-6-Features-Urban Area.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-7-Barbarians-Arizona.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-7-Barbarians-Kevlar.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-7-Barbarians-Urban.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-8-Player Buildings-Bases Urban.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-8-Player Buildings-Bases.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-8-Player Buildings-Bases-Rockies.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases-Rockies.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases-Urban.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player-hard Buildings-Bases.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player-hard Buildings-Bases-Rockies.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player-hard Buildings-Bases-Urban.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player-soft Buildings-Bases.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player-soft Buildings-Bases-Rockies.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player-soft Buildings-Bases-Urban.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-10-Laboratories.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-10-Laboratories-hard.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-10-Laboratories-Soft.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-11-Player Buildings.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-11-Player Buildings-Hard.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-11-Player Buildings-soft.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-12-Player Buildings.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-13-Player Buildings.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-14-Droid Hubs.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-15-Droid Hubs.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-16-Droid Drives.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-17-Droid Weapons.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-18-FX`s-hard.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-18-FX`s-soft.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-19-FX`s-hard.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-19-FX`s-soft.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-20-FX`s-hard.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-20-FX`s-soft.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-21-FX`s-hard.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-21-FX`s-soft.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-22-FX`s.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-23-FX`s-hard.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-23-FX`s-soft.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-24-FX`s.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-25-Sky.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-26-Sky.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-27-FX.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\sky.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\tertilesC1.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\tertilesC1HW.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\tertilesC2.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\tertilesC2HW.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\tertilesC3.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\tertilesC3HW.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="InterstellarOutpost.rc" />

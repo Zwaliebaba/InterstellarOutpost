@@ -402,9 +402,6 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
         SET_TILE_FEATURE(psTile);
         // if it's a tall feature then flag it in the map.
         if (psFeature->sDisplay.imd->ymax > TALLOBJECT_YMAX)
-          //#ifdef PSX
-          //DBPRINTF(("Tall feature %d, (%d x %d)\n",psFeature->sDisplay.imd->ymax,psStats->baseWidth,psStats->baseBreadth));
-          //#endif
           SET_TILE_TALLSTRUCTURE(psTile);
 
         if (psStats->subType == FEAT_GEN_ARTE OR psStats->subType == FEAT_OIL_DRUM OR psStats->subType ==
@@ -647,7 +644,7 @@ void destroyFeature(FEATURE* psDel)
   removeFeature(psDel);
 }
 
-SDWORD getFeatureStatFromName(char* pName)
+SDWORD getFeatureStatFromName(const char* pName)
 {
   FEATURE_STATS* psStat;
 

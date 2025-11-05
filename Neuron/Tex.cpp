@@ -35,39 +35,6 @@ static int _tex_get_top_bit(uint32 n)
   return i;
 }
 
-#ifdef PIEPSX
-/*
-	When a binary PIE is loaded the texture page field contains just a number that the PieBin utility assigned it
-	generally this number is the numeric part of the texture page file name. For example if the texture page was
-	"Page-11-Player Buildings.pcx" the texture page field will contain 11. 
-	When the texture pages are loaded up (from the WRF) the .num field contains a matching number which matchs up
-	with the binary pie texture page. This will allow the texture page id field in the PIE to be replaced with the
-	valid ID from the texturepage structure.
-
-*/
-BOOL MapTexturePage(iIMDShape *Pie)
-{
-		// Scan through all the loaded texture pages and find a match for the num.
-	UDWORD Page=0;
-	
-	while (Page<_TEX_INDEX)
-	{
-		if (_TEX_PAGE[Page].tex.num==Pie->tpage)
-		{
-//			DBPRINTF(("PIE texture num %d mapped to ",Pie->tpage));
-			Pie->tpage=_TEX_PAGE[Page].tex.tpage;
-//			DBPRINTF(("%d\n",Pie->tpage));
-			return(TRUE);
-		}
-		Page++;
-	}		
-	// no match found
-	DBPRINTF(("No match for PIE texture num %d\n",Pie->tpage));
-	return(FALSE);
-			
-}
-#endif
-
 //*************************************************************************
 //*** load texture file or return index if already loaded
 //*
@@ -92,9 +59,8 @@ BOOL MapTexturePage(iIMDShape *Pie)
 int pie_AddBMPtoTexPages(iSprite* s, const char* filename, int type, iBool bColourKeyed, iBool bResource)
 {
   int i3d = 0;
-  int i;
   /* Get next available texture page */
-  i = _TEX_INDEX;
+  int i = _TEX_INDEX;
   /* Have we used up too many? */
   if (_TEX_INDEX >= iV_TEX_MAX)
   {
@@ -134,11 +100,6 @@ int pie_AddBMPtoTexPages(iSprite* s, const char* filename, int type, iBool bColo
   /* Send back the texpage number so we can store it in the IMD */
 
   _TEX_INDEX++;
-
-#ifndef PIEPSX
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    return (i3d);
-#endif
   return (i);
 }
 
@@ -146,19 +107,12 @@ int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bCo
 {
   char fname[MAX_FILE_PATH];
   int i;
-  iSprite* s;
-  TEXTUREPAGE* TextPage;		// pointer to the resource texture page structure   ... palette stuff is BACK !!!!!
-
-  // If we are in the BSP or PIEBIN tool, then just added it into the array and exit
-#ifdef PIETOOL
-	return pie_AddBMPtoTexPages(NULL, filename, type, bColourKeyed, TRUE);
-#endif
+  // pointer to the resource texture page structure   ... palette stuff is BACK !!!!!
 
   /* If it's not a resource - use old way!  - PSX does not need this check because it MUST have been loaded allready by the resource loader */
   if (!resPresent("TEXPAGE", filename))
   {
     DBERROR(("Texture not in resources; %s.\n", filename));
-    return (iV_TexLoad(path, filename, type, palkeep, bColourKeyed));
   }
 
 
@@ -193,20 +147,11 @@ int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bCo
     i++;
   }
 
-#ifdef PIEPSX
-
-	DBPRINTF(("Texture page [%s] was not loaded in resource .wrf file! - fatal error\n",filename));
-	return(-1);
-#else
-
   /* Get a pointer to the texpage in memory - we KNOW it's there from the check at start */
-  TextPage = static_cast<TEXTUREPAGE*>(resGetData("TEXPAGE", filename));
-  s = TextPage->Texture;
+  TEXTUREPAGE* TextPage = static_cast<TEXTUREPAGE*>(resGetData("TEXPAGE", filename));
+  iSprite* s = TextPage->Texture;
 
   return pie_AddBMPtoTexPages(s, fname, type, bColourKeyed, TRUE);
-
-#endif
-
 }
 
 int pie_ReloadTexPage(char* filename, uint8_t* pBuffer)
@@ -253,7 +198,7 @@ int pie_ReloadTexPage(char* filename, uint8_t* pBuffer)
   return i;
 }
 
-int iV_TexLoad(char* path, char* filename, int type, iBool palkeep, iBool bColourKeyed)
+int iV_TexLoad(const char* path, const char* filename, int type, iBool palkeep, iBool bColourKeyed)
 {
   int i;
   char buffer[MAX_FILE_PATH], fname[MAX_FILE_PATH];
@@ -290,7 +235,7 @@ int iV_TexLoad(char* path, char* filename, int type, iBool palkeep, iBool bColou
       //			if (!iV_PCXLoad(buffer,&s,&pal[0])) 
       if (!iV_PCXLoad(buffer, &s, nullptr))
       {
-        iV_DEBUG1("WARNING: tex[TexLoad] = failed to load pcx file '%s' \n", buffer);
+        iV_DEBUG1("WARNING: tex[TexLoad] = failed to load pcx file '{}' \n", buffer);
         // the bspimd tool just needs to return a warning if the texture is not found
 #ifdef PIETOOL
 				_TEX_PAGE[i].tex.bmp = NULL;
@@ -307,7 +252,7 @@ int iV_TexLoad(char* path, char* filename, int type, iBool palkeep, iBool bColou
       }
       return pie_AddBMPtoTexPages(&s, fname, type, bColourKeyed, FALSE);
       break;
-    default: iV_DEBUG1("tex[TexLoad] = unrecognised texture page type %d\n", type);
+    default: iV_DEBUG1("tex[TexLoad] = unrecognised texture page type {}\n", type);
       return -1;
   }
   return -1;
@@ -323,7 +268,7 @@ int iV_TexLoad(char* path, char* filename, int type, iBool palkeep, iBool bColou
 
 int8_t GetTextureNumber(char* Name)
 {
-  char Letter, NextLetter;
+  char Letter;
   // find first digit
   int8_t Num = -1;
 
@@ -332,7 +277,7 @@ int8_t GetTextureNumber(char* Name)
     Letter = *Name++;
     if ((Letter >= '0') && (Letter <= '9'))
     {
-      NextLetter = *Name++;
+      char NextLetter = *Name++;
       if ((NextLetter >= '0') && (NextLetter <= '9'))
         Num = ((Letter - '0') * 10) + (NextLetter - '0');	// 2 digit number
       else		// single digit number
@@ -353,10 +298,9 @@ int8_t GetTextureNumber(char* Name)
 void pie_TexShutDown(void)
 
 {
-  int i, j;
 
-  i = 0;
-  j = 0;
+  int i = 0;
+  int j = 0;
 
   while (i < _TEX_INDEX)
   {
@@ -376,9 +320,8 @@ void pie_TexShutDown(void)
 
 void pie_TexInit(void)
 {
-  int i;
 
-  i = 0;
+  int i = 0;
 
   while (i < _TEX_INDEX)
   {

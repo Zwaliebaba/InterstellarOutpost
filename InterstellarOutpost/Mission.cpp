@@ -3017,10 +3017,6 @@ void launchMission(void)
 
 void intCDOK(void)
 {
-  //#ifdef PSX
-  //		// Clear the screen.
-  //		initLoadingScreen(FALSE,FALSE);
-  //#endif
   resetMissionPauseState();
   intAddReticule();
   intShowPowerBar();
@@ -3030,21 +3026,12 @@ void intCDOK(void)
 
 void intCDCancel(void)
 {
-  /* do nothing - dealt with in HCI */
 }
 
 //sets up the game to start a new mission
 //BOOL setUpMission(MISSION_TYPE type)
 BOOL setUpMission(UDWORD type)
 {
-  /*#ifdef _WIN32
-    CD_INDEX	CDrequired;
-  #endif*/
-
-  //MISSION_TYPE	oldMission;
-
-  //UNUSEDPARAMETER(type);
-
   //close the interface
   intResetScreen(TRUE);
 

@@ -1139,10 +1139,6 @@ char* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
 
 static void intSetEditBoxTextFromTemplate(DROID_TEMPLATE* psTemplate)
 {
-#if SHOWTEMPLATENAME
-	widgSetString(psWScreen, IDDES_NAMEBOX, getStatName(psTemplate));
-#else
-
   strcpy(aCurrName, "");
 
   /* show component names if default template else show stat name */
@@ -1152,7 +1148,6 @@ static void intSetEditBoxTextFromTemplate(DROID_TEMPLATE* psTemplate)
     GetDefaultTemplateName(psTemplate);
 
   widgSetString(psWScreen, IDDES_NAMEBOX, aCurrName);
-#endif
 }
 
 /* Set all the design bar graphs from a design template */

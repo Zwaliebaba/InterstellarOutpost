@@ -2074,10 +2074,6 @@ static void intSelectDroid(BASE_OBJECT *psObj)
     clearSel();
     ((DROID *)psObj)->selected = TRUE;
     driveSelectionChanged();
-    //		clearSelection();
-    //		((DROID*)psObj)->selected = TRUE;
-    //		StopDriverMode();
-    //		StartDriverMode();
     driveDisableControl();
   }
   else
@@ -2105,13 +2101,9 @@ static void intResetWindows(BASE_OBJECT *psObj)
       intAddManufacture((STRUCTURE *)psObj);
       break;
     case IOBJ_COMMAND:
-      // #ifdef PSX
-      //			intSelectDroid(psObj);
-      // #endif
       intAddCommand((DROID *)psObj);
       break;
     }
-  // intAddObjectStats(psObj, id);
 }
 
 /* Process return codes from the object screen */
@@ -3070,15 +3062,9 @@ BOOL _intAddReticule(void)
     sButInit.style = WBUT_PLAIN;
     sButInit.id = IDRET_DESIGN;
     SetReticuleButPos(RETBUT_DESIGN, &sButInit);
-    //		sButInit.x = 53+RETXOFFSET;
-    //		sButInit.y = 88+RETYOFFSET;
-    //	sButInit.pText = "D";
     sButInit.pTip = strresGetString(psStringRes, STR_RET_DESIGN);
     sButInit.pDisplay = intDisplayReticuleButton;
     sButInit.pUserData = (void *)IMAGE_DESIGN_UP;
-    // #ifdef PSX
-    //	sButInit.pCallback = intUpdateReticuleButtonNoSB;
-    // #endif
     if (!widgAddButton(psWScreen, &sButInit))
       return FALSE;
 
@@ -3086,9 +3072,6 @@ BOOL _intAddReticule(void)
     sButInit.style = WBUT_PLAIN;
     sButInit.id = IDRET_RESEARCH;
     SetReticuleButPos(RETBUT_RESEARCH, &sButInit);
-    //		sButInit.x = 87+RETXOFFSET;
-    //		sButInit.y = 35+RETYOFFSET;
-    //	sButInit.pText = "R";
     sButInit.pTip = strresGetString(psStringRes, STR_RET_RESEARCH);
     sButInit.pDisplay = intDisplayReticuleButton;
     sButInit.pUserData = (void *)IMAGE_RESEARCH_UP;
@@ -3099,9 +3082,6 @@ BOOL _intAddReticule(void)
     sButInit.style = WBUT_PLAIN;
     sButInit.id = IDRET_BUILD;
     SetReticuleButPos(RETBUT_BUILD, &sButInit);
-    //		sButInit.x = 87+RETXOFFSET;
-    //		sButInit.y = 70+RETYOFFSET;
-    //	sButInit.pText = "B";
     sButInit.pTip = strresGetString(psStringRes, STR_RET_BUILD);
     sButInit.pDisplay = intDisplayReticuleButton;
     sButInit.pUserData = (void *)IMAGE_BUILD_UP;
@@ -3112,23 +3092,13 @@ BOOL _intAddReticule(void)
     sButInit.style = WBUT_PLAIN;
     sButInit.id = IDRET_CANCEL;
     SetReticuleButPos(RETBUT_CANCEL, &sButInit);
-    //		sButInit.x = 48+RETXOFFSET;
-    //		sButInit.y = 49+RETYOFFSET;
     sButInit.width = RET_BUTWIDTH + 10;
     sButInit.height = RET_BUTHEIGHT + 8;
-    //	sButInit.pText = "C";
     sButInit.pTip = strresGetString(psStringRes, STR_RET_CLOSE);
     sButInit.pDisplay = intDisplayReticuleButton;
     sButInit.pUserData = (void *)IMAGE_CANCEL_UP;
-    // #ifdef PSX
-    //	sButInit.pCallback = intUpdateReticuleButton;
-    // #endif
     if (!widgAddButton(psWScreen, &sButInit))
       return FALSE;
-
-
-
-    //	intCheckReticuleButtons();
 
     ReticuleUp = TRUE;
 

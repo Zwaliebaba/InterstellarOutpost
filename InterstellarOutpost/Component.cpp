@@ -176,7 +176,6 @@ UDWORD getResearchRadius(BASE_STATS* Stat)
   return 100;
 }
 
-//#ifdef _WIN32
 UDWORD getStructureSize(STRUCTURE* psStructure)
 {
   //radius based on base plate size
@@ -187,7 +186,6 @@ UDWORD getStructureSize(STRUCTURE* psStructure)
   return (size);
 }
 
-//#else
 UDWORD getStructureRadius(STRUCTURE* psStructure)
 {
   SDWORD Radius = GetRadius(psStructure->sDisplay.imd);

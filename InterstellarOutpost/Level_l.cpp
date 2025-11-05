@@ -106,21 +106,6 @@ extern	char* m_textmsg YY_ARGS((int id, const char* str, char* cls));
 #endif/*I18N*/
 
 /*
- * Include string.h to get definition of memmove() and size_t.
- * If you do not have string.h or it does not declare memmove
- * or size_t, you will have to declare them here.
- */
-#include <string.h>
-/* Uncomment next line if memmove() is not declared in string.h */
-/*extern char * memmove();*/
-/* Uncomment next line if size_t is not available in stdio.h or string.h */
-/*typedef unsigned size_t;*/
-/* Drop this when LATTICE provides memmove */
-#ifdef LATTICE
-#define memmove	memcopy
-#endif
-
-/*
  * YY_STATIC determines the scope of variables and functions
  * declared by the lex scanner. It must be set with a -DYY_STATIC
  * option to the compiler (it cannot be defined in the lex program).
