@@ -84,12 +84,6 @@
     <ClCompile Include="Block.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
-    <ClCompile Include="Cursor.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
-    <ClCompile Include="Dderror.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
     <ClCompile Include="DXInput.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
@@ -114,9 +108,6 @@
     <ClCompile Include="Resource_y.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
-    <ClCompile Include="Screen.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
     <ClCompile Include="StrRes.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
@@ -124,9 +115,6 @@
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="StrRes_y.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
-    <ClCompile Include="Surface.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="Treap.cpp">
@@ -169,12 +157,6 @@
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="D3dmode.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
-    <ClCompile Include="D3drender.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
-    <ClCompile Include="Dx6TexMan.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="Fbf.cpp">
@@ -228,9 +210,6 @@
     <ClCompile Include="Tex.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
-    <ClCompile Include="Texd3d.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
     <ClCompile Include="TextDraw.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -282,7 +261,13 @@
     <ClCompile Include="Stack.cpp">
       <Filter>Script</Filter>
     </ClCompile>
-    <ClCompile Include="D3D9Device.cpp" />
+    <ClCompile Include="Screen.cpp" />
+    <ClCompile Include="D3drender.cpp" />
+    <ClCompile Include="Dx6TexMan.cpp" />
+    <ClCompile Include="Surface.cpp" />
+    <ClCompile Include="Cursor.cpp" />
+    <ClCompile Include="Dderror.cpp" />
+    <ClCompile Include="Texd3d.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />
@@ -583,6 +568,5 @@
     <ClInclude Include="stack.h">
       <Filter>Script</Filter>
     </ClInclude>
-    <ClInclude Include="D3D9Device.h" />
   </ItemGroup>
 </Project>

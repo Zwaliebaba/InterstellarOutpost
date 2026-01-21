@@ -1,11 +1,9 @@
 #include "pch.h"
 #include "ivisdef.h"
-#include "pieState.h"
 #include "dx6TexMan.h"
 #include "bug.h"
 #include "ivispatch.h"
 #include "pcx.h"
-#include "piePalette.h"
 #include "rendmode.h"
 #include "tex.h"
 #include "d3drender.h"
@@ -185,9 +183,7 @@ int pie_ReloadTexPage(char* filename, uint8_t* pBuffer)
   s.bmp = _TEX_PAGE[i].tex.bmp;
 
   pie_PCXLoadMemToBuffer((int8*)pBuffer, &s, nullptr);
-
-  if (pie_GetRenderEngine() == ENGINE_D3D)
-    dtm_LoadTexSurface(&_TEX_PAGE[i].tex, i);
+  dtm_LoadTexSurface(&_TEX_PAGE[i].tex, i);
 
 
   return i;

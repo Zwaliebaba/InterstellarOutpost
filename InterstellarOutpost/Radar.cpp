@@ -15,7 +15,6 @@
 #include "pieBlitFunc.h"
 #include "pieFunc.h"
 #include "piePalette.h"
-#include "pieState.h"
 #include "piedef.h"
 #include "piematrix.h"
 #include "rendmode.h"
@@ -357,9 +356,6 @@ void drawRadar(void)
 
   pie_DownLoadRadar(radarBuffer,RADAR_3DFX_TPAGEID);
 
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    iV_UniTransBoxFill(RADTLX,RADTLY, RADTLX + RADWIDTH,RADTLY + RADHEIGHT, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
-  else
     iV_TransBoxFill(RADTLX,RADTLY, RADTLX + RADWIDTH,RADTLY + RADHEIGHT);
 
   pie_RenderRadar(&RadarImage, radarBuffer, RadarWidth,RADTLX,RADTLY);

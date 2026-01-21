@@ -98,7 +98,8 @@ using namespace Neuron;
 
 #include "FileSys.h"
 
-#include <ddraw.h>
+#include <d3d9.h>
+#include <C:/Program Files (x86)/Microsoft DirectX SDK (June 2010)/Include/d3dx9.h>
 
 #include "types.h"
 
@@ -106,7 +107,8 @@ using namespace Neuron;
 
 #pragma comment(lib, "winmm.lib")
 #pragma comment(lib, "dxguid.lib")
-#pragma comment(lib, "ddraw.lib")
+#pragma comment(lib, "d3d9.lib")
+#pragma comment(lib, "C:/Program Files (x86)/Microsoft DirectX SDK (June 2010)/Lib/x86/d3dx9.lib")
 #pragma comment(lib, "dinput8.lib")
 #pragma comment(lib, "dsound.lib")
 

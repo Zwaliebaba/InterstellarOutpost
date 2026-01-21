@@ -523,7 +523,7 @@ void drawTiles(iView* camera, iView* player)
   iVector BSPCamera;
   UDWORD specular;
   UDWORD tilesRejected;
-  BOOL IsWaterTile;
+  BOOL IsWaterTile = 0;
   BOOL PushedDown;
   uint8_t TileIllum;
   UWORD TextNum;

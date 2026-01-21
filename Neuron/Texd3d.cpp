@@ -1,235 +1,181 @@
+/*
+ * Texd3d.cpp
+ *
+ * DirectX 9 Texture Helper Functions
+ * Handles texture creation and loading for DX9
+ */
 #include "pch.h"
 #include "Screen.h"
 #include "texd3d.h"
 #include "d3drender.h"
+#include "piePalette.h"
+
+/* Radar texture page - global */
+TEXPAGE_D3D* psRadarTexpage = nullptr;
 
 /*
- * d3dGetSurfDesc
- * Get the description of the given surface.  Returns the result of the
- * GetSurfaceDesc call.
+ * NearestPowerOf2withShift
+ *
+ * Calculate nearest power of 2 and the shift value
  */
-
-HRESULT d3dGetSurfDesc(LPDDSURFACEDESC2 lpDDSurfDesc, LPDIRECTDRAWSURFACE4 lpDDSurf)
-{
-  memset(lpDDSurfDesc, 0, sizeof(DDSURFACEDESC2));
-  lpDDSurfDesc->dwSize = sizeof(DDSURFACEDESC2);
-  HRESULT result = lpDDSurf->GetSurfaceDesc(lpDDSurfDesc);
-
-  return result;
-}
-
 UWORD NearestPowerOf2withShift(UDWORD i, SWORD* shift)
 {
   SWORD lShift = 0;
 
   while (i > static_cast<UDWORD>(1 << lShift))
-    lShift ++;
+    lShift++;
   *shift = lShift;
-  ASSERT_TEXT((lShift < 11),"Neare stPowerOf2: value %i out of bounds\n", i);
+  ASSERT_TEXT((lShift < 11), "NearestPowerOf2: value %i out of bounds\n", i);
   return (1 << lShift);
 }
 
-BOOL D3DTexCreateFromIvisTex(TEXPAGE_D3D* psTexPage, iTexture* psIvisTex, iColour* psIvisPal, LPDDPIXELFORMAT pDDSurfDescTexture, PALETTEENTRY* psPal,
-                             BOOL bHardware)
+/*
+ * D3D9CreateTexture
+ *
+ * Create a DX9 texture from parameters
+ */
+static BOOL D3D9CreateTexture(TEXPAGE_D3D* psTexPage, UDWORD width, UDWORD height, D3DFORMAT format)
 {
-  LPDIRECTDRAWSURFACE4 psSurfaceSrc = nullptr;
-  LPDIRECT3DTEXTURE2 psTextureSrc = nullptr;
-  DWORD dwCaps;
-  HRESULT hResult;
-  DDSURFACEDESC2 ddsd;
-  LPDIRECTDRAW4 psDD;
-  DWORD pcaps;
-  UWORD i;
-  HDC hDC;
-  DWORD dwColourKey;
+  IDirect3DDevice9* pDevice = d3d_GetDevice();
+  if (pDevice == nullptr || psTexPage == nullptr)
+    return FALSE;
 
-  psDD = screenGetDDObject();
+  HRESULT hr = D3DXCreateTexture(
+    pDevice,
+    width,
+    height,
+    1,                    /* MipLevels */
+    0,                    /* Usage */
+    format,
+    D3DPOOL_MANAGED,
+    &psTexPage->psTexture);
 
-  ASSERT_TEXT(psDD != NULL, "surfCreateFromPCX: NULL DD object - framework not initialised?");
-
-  /* get next power of 2 for width and height of surface */
-  psTexPage->iWidth = NearestPowerOf2withShift(psIvisTex->width, &(psTexPage->widthShift));
-  psTexPage->iHeight = NearestPowerOf2withShift(psIvisTex->height, &(psTexPage->heightShift));
-
-  if (surfCreate(&psSurfaceSrc, psTexPage->iWidth, psTexPage->iHeight, DDSCAPS_TEXTURE | DDSCAPS_SYSTEMMEMORY, pDDSurfDescTexture,
-                 psTexPage->bColourKeyed, TRUE) == FALSE)
+  if (FAILED(hr))
   {
-    DBERROR(("surfCreateFromPCX: couldn't create sys mem surface.\n"));
+    DBERROR(("D3D9CreateTexture: Failed (0x%x)", hr));
     return FALSE;
   }
 
-  hDC = GetDC(nullptr);
-
-  /* Get the current palette */
-  GetSystemPaletteEntries(hDC, 0, (1 << 8), psPal);
-  ReleaseDC(nullptr, hDC);
-
-  /*
-   * Change the flags on the palette entries to allow D3D to change
-   * some of them.  In the window case, we must not change the top and
-   * bottom ten (system colors), but in a fullscreen mode we can have
-   * all but the first and last.
-   */
-  for (i = 0; i < 256; i++)
-  {
-    psPal[i].peRed = psIvisPal[i].r;
-    psPal[i].peGreen = psIvisPal[i].g;
-    psPal[i].peBlue = psIvisPal[i].b;
-    psPal[i].peFlags = D3DPAL_FREE | PC_RESERVED;
-  }
-
-  if (!surfLoadFrom8Bit(psSurfaceSrc, psIvisTex->width, psIvisTex->height, psIvisTex->bmp, psPal))
-    return FALSE;
-
-  /* Query source surface for a texture interface */
-  hResult = psSurfaceSrc->QueryInterface(IID_IDirect3DTexture2, (LPVOID*)&psTextureSrc);
-  if (hResult != DD_OK)
-  {
-    DBERROR(("Failed to obtain D3D texture interface for src texture ({})", hResult));
-  }
-
-  /* set destination caps */
-  dwCaps = DDSCAPS_TEXTURE | DDSCAPS_ALLOCONLOAD;
-
-  if (!bHardware)
-    dwCaps |= DDSCAPS_SYSTEMMEMORY;
-
-  /*
-	 * Create an empty texture surface to load the source texture into.
-	 * The DDSCAPS_ALLOCONLOAD flag allows the DD driver to wait until the
-	 * load call to allocate the texture in memory because at this point,
-	 * we may not know how much memory the texture will take up (e.g. it
-	 * could be compressed to an unknown size in video memory).
-	 * Make sure SW renderers get textures in system memory
-	 */
-  if (surfCreate(&psTexPage->psSurface, psTexPage->iWidth, psTexPage->iHeight, dwCaps, pDDSurfDescTexture, psTexPage->bColourKeyed, FALSE) == FALSE)
-  {
-    DBERROR(("surfCreateFromPCX: couldn't create surface.\n"));
-    goto exit_with_error;
-  }
-
-  if (pDDSurfDescTexture->dwFlags & DDPF_PALETTEINDEXED8)
-    pcaps = DDPCAPS_8BIT | DDPCAPS_ALLOW256;
-  else if (pDDSurfDescTexture->dwFlags & DDPF_PALETTEINDEXED4)
-    pcaps = DDPCAPS_4BIT;
-  else
-    pcaps = 0;
-
-  /* copy palette from into dest if necessary */
-  if (pcaps)
-  {
-    hResult = psDD->CreatePalette(pcaps, psPal, &psTexPage->psPalette, nullptr);
-    if (hResult != DD_OK)
-    {
-      DBERROR(("Failed to create a palette for the destination texture ({})", hResult));
-      goto exit_with_error;
-    }
-
-    /* copy palette entries from src to dest */
-    psTexPage->psPalette->SetEntries(0, 0, 256, psPal);
-
-    /* set palette to dest surface */
-    hResult = psTexPage->psSurface->SetPalette(psTexPage->psPalette);
-    if (hResult != DD_OK)
-    {
-      DBERROR(("Failed to set the destination texture's palette ({})", hResult));
-      goto exit_with_error;
-    }
-  }
-
-  /* Query destination surface for a texture interface */
-  hResult = psTexPage->psSurface->QueryInterface(IID_IDirect3DTexture2, (LPVOID*)&psTexPage->psTexture);
-  if (hResult != DD_OK)
-  {
-    DBERROR(("Failed to obtain D3D texture interface for a destination texture ({})", hResult));
-    goto exit_with_error;
-  }
-
-  /*
-   * Load the source texture into the destination.  During this call, a
-   * driver could compress or reformat the texture surface and put it in
-   * video memory.
-   */
-  hResult = psTexPage->psTexture->Load(psTextureSrc);
-  if (hResult != DD_OK)
-  {
-    DBERROR(("Could not load a source texture into a destination texture.\n%s", DDErrorToString( hResult )));
-    goto exit_with_error;
-  }
-
-  psTexPage->bColourKeyed = psIvisTex->bColourKeyed;
-
-  /* set dest surface colour key */
-  if (psTexPage->bColourKeyed)
-  {
-    /* set colour key to first entry in palette */
-    dwColourKey = 0;// RGB( psPal[0].peRed, psPal[0].peGreen, psPal[0].peBlue );
-    hResult = DDSetColorKey(psTexPage->psSurface, dwColourKey);
-    if (hResult != DD_OK)
-    {
-      DBERROR(("D3DTexCreateFromIvisTex: couldn't set dest colour key ({})", hResult));
-      goto exit_with_error;
-    }
-  }
-
-  /* Did the texture end up in video memory? */
-  hResult = d3dGetSurfDesc(&ddsd, psTexPage->psSurface);
-  if (hResult != DD_OK)
-  {
-    DBERROR(("D3DTexCreateFromIvisTex: couldn't get dest surface desc ({})", hResult));
-    goto exit_with_error;
-  }
-
-  if (ddsd.ddsCaps.dwCaps & DDSCAPS_VIDEOMEMORY)
-    psTexPage->bInVideo = TRUE;
-  else
-    psTexPage->bInVideo = FALSE;
-
-  if (D3DGetAlphaKey() == TRUE)
-    /* For textures with real alpha (not palettized), set transparent bits */
-    if (ddsd.ddpfPixelFormat.dwRGBAlphaBitMask)
-    {
-      DWORD dwAlphaMask = ddsd.ddpfPixelFormat.dwRGBAlphaBitMask;
-      DWORD dwRGBMask = (ddsd.ddpfPixelFormat.dwRBitMask | ddsd.ddpfPixelFormat.dwGBitMask | ddsd.ddpfPixelFormat.dwBBitMask);
-      DWORD* p32, x, y;
-      WORD* p16;
-
-      // Lock the texture surface
-      while (psTexPage->psSurface->Lock(nullptr, &ddsd, 0, nullptr) == DDERR_WASSTILLDRAWING);
-
-      // Add an opaque alpha value to each non-colorkeyed pixel
-      for (y = 0; y < ddsd.dwHeight; y++)
-      {
-        p16 = (WORD*)(static_cast<BYTE*>(ddsd.lpSurface) + y * ddsd.lPitch);
-        p32 = (DWORD*)(static_cast<BYTE*>(ddsd.lpSurface) + y * ddsd.lPitch);
-
-        for (x = 0; x < ddsd.dwWidth; x++)
-        {
-          DWORD dwColorkey = 0x00000000;
-          if (ddsd.ddpfPixelFormat.dwRGBBitCount == 16)
-          {
-            if ((*p16 &= dwRGBMask) != dwColorkey)
-              *p16 |= dwAlphaMask;
-            p16++;
-          }
-          if (ddsd.ddpfPixelFormat.dwRGBBitCount == 32)
-          {
-            if ((*p32 &= dwRGBMask) != dwColorkey)
-              *p32 |= dwAlphaMask;
-            p32++;
-          }
-        }
-      }
-
-      psTexPage->psSurface->Unlock(nullptr);
-    }
-
-  RELEASE(psTextureSrc);
-  surfRelease(psSurfaceSrc);
+  psTexPage->iWidth = static_cast<UWORD>(width);
+  psTexPage->iHeight = static_cast<UWORD>(height);
+  psTexPage->bInVideo = TRUE;
 
   return TRUE;
+}
 
-exit_with_error: surfRelease(psSurfaceSrc);
+/*
+ * D3D9LoadTextureFromPalettized
+ *
+ * Load 8-bit palettized data into a DX9 texture
+ */
+static BOOL D3D9LoadTextureFromPalettized(IDirect3DTexture9* pTexture, UDWORD width, UDWORD height,
+                                          uint8_t* pImageData, iColour* pPalette, BOOL bColourKeyed)
+{
+  if (pTexture == nullptr || pImageData == nullptr || pPalette == nullptr)
+    return FALSE;
 
-  return FALSE;
+  D3DLOCKED_RECT lockedRect;
+  HRESULT hr = pTexture->LockRect(0, &lockedRect, nullptr, 0);
+  if (FAILED(hr))
+  {
+    DBERROR(("D3D9LoadTextureFromPalettized: LockRect failed (0x%x)", hr));
+    return FALSE;
+  }
+
+  /* Get texture description */
+  D3DSURFACE_DESC desc;
+  pTexture->GetLevelDesc(0, &desc);
+
+  /* Copy and convert data */
+  for (UDWORD y = 0; y < height && y < desc.Height; y++)
+  {
+    DWORD* pDestRow = reinterpret_cast<DWORD*>(static_cast<uint8_t*>(lockedRect.pBits) + y * lockedRect.Pitch);
+    uint8_t* pSrcRow = pImageData + y * width;
+
+    for (UDWORD x = 0; x < width && x < desc.Width; x++)
+    {
+      uint8_t palIndex = pSrcRow[x];
+
+      if (bColourKeyed && palIndex == 0)
+      {
+        /* Transparent */
+        pDestRow[x] = 0x00000000;
+      }
+      else
+      {
+        pDestRow[x] = D3DCOLOR_ARGB(255, pPalette[palIndex].r, pPalette[palIndex].g, pPalette[palIndex].b);
+      }
+    }
+  }
+
+  pTexture->UnlockRect(0);
+  return TRUE;
+}
+
+/*
+ * D3DTexCreateFromIvisTex (DX9 version)
+ *
+ * Creates a TEXPAGE_D3D from an ivis texture
+ * Note: Many parameters are kept for API compatibility but not all are used in DX9
+ */
+BOOL D3DTexCreateFromIvisTex(TEXPAGE_D3D* psTexPage, iTexture* psIvisTex, iColour* psIvisPal)
+{
+  if (psTexPage == nullptr || psIvisTex == nullptr)
+    return FALSE;
+
+  /* Calculate power of 2 dimensions */
+  psTexPage->iWidth = NearestPowerOf2withShift(psIvisTex->width, &psTexPage->widthShift);
+  psTexPage->iHeight = NearestPowerOf2withShift(psIvisTex->height, &psTexPage->heightShift);
+
+  /* Create the texture */
+  if (!D3D9CreateTexture(psTexPage, psTexPage->iWidth, psTexPage->iHeight, D3DFMT_A8R8G8B8))
+    return FALSE;
+
+  /* Get palette - use provided or default */
+  iColour* pPalette = psIvisPal;
+  if (pPalette == nullptr)
+    pPalette = pie_GetGamePal();
+
+  /* Load the texture data */
+  if (!D3D9LoadTextureFromPalettized(psTexPage->psTexture, psIvisTex->width, psIvisTex->height,
+                                     psIvisTex->bmp, pPalette, psTexPage->bColourKeyed))
+  {
+    RELEASE(psTexPage->psTexture);
+    return FALSE;
+  }
+
+  return TRUE;
+}
+
+/*
+ * D3DTexRelease
+ *
+ * Release a TEXPAGE_D3D
+ */
+void D3DTexRelease(TEXPAGE_D3D* psTexPage)
+{
+  if (psTexPage != nullptr)
+  {
+    RELEASE(psTexPage->psTexture);
+    RELEASE(psTexPage->psSurface);
+    psTexPage->psPalette = nullptr;
+    psTexPage->psMaterial = nullptr;
+  }
+}
+
+/*
+ * D3DTexSetTexture
+ *
+ * Set the texture for rendering
+ */
+void D3DTexSetTexture(TEXPAGE_D3D* psTexPage)
+{
+  IDirect3DDevice9* pDevice = d3d_GetDevice();
+  if (pDevice == nullptr)
+    return;
+
+  if (psTexPage != nullptr && psTexPage->psTexture != nullptr)
+    pDevice->SetTexture(0, psTexPage->psTexture);
+  else
+    pDevice->SetTexture(0, nullptr);
 }

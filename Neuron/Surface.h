@@ -1,36 +1,27 @@
 #pragma once
 
-/* Create a DD surface.
+#include <d3d9.h>
+
+/* Create a D3D9 texture.
  *
- * If caps is 0 and psPixFormat is NULL the surface will be created in
- * video memory if there is room (system memory otherwise) and will use
- * the pixel format of the display.
+ * Creates a managed texture for use with Direct3D 9.
  */
-extern BOOL surfCreate(LPDIRECTDRAWSURFACE4* ppsSurface,	// The created surface
-                       UDWORD width, UDWORD height,			// The size of the surface
-                       UDWORD caps,			// The caps bits for the surface
-                       const DDPIXELFORMAT* psPixFormat,	// The pixel format for the surface
-                       BOOL bColourKey,		// Colour key flag
-                       BOOL bAddToList);	// Add pointer to surface list
-/* Release a surface.
- * This should be used for all surfaces allocated with surfCreate.
+extern BOOL surfCreate(IDirect3DTexture9** ppTexture,     // The created texture
+                       UDWORD width, UDWORD height,       // The size of the texture
+                       D3DFORMAT format,                  // The pixel format for the texture
+                       BOOL bColourKey);                  // Colour key flag (use alpha channel)
+
+/* Release a texture.
+ * This should be used for all textures allocated with surfCreate.
  */
-extern void surfRelease(LPDIRECTDRAWSURFACE4 psSurface);
+extern void surfRelease(IDirect3DTexture9* pTexture);
 
-/* Re-create a surface - useful for video surfaces after a mode change */
-extern BOOL surfRecreate(LPDIRECTDRAWSURFACE4* ppsSurface);
+/* Load image data into a Direct3D9 texture */
+extern BOOL surfLoadFrom8Bit(IDirect3DTexture9* pTexture,  // The texture to load to
+                             UDWORD width, UDWORD height,   // The size of the image data
+                             uint8_t* pImageData,           // The image data
+                             PALETTEENTRY* psPalette);      // The image palette data
 
-/* Load image data into a Direct Draw surface */
-extern BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
-                             UDWORD width, UDWORD height,			// The size of the image data
-                             uint8_t* pImageData,		// The image data
-                             PALETTEENTRY* psPalette);		// The image palette data
-
-/* Copy the data from one surface to another - useful for loading
- * a video memory surface from a system memory surface.
- */
-extern BOOL surfLoadFromSurface(LPDIRECTDRAWSURFACE4 psDest,		// The surface to load to
-                                LPDIRECTDRAWSURFACE4 psSrc);		// The surface to load from
-
-/* set surface colour key */
-extern HRESULT DDSetColorKey(IDirectDrawSurface4* pdds, COLORREF rgb);
+/* Copy the data from one texture to another */
+extern BOOL surfLoadFromSurface(IDirect3DTexture9* pDest,   // The texture to load to
+                                IDirect3DTexture9* pSrc);   // The texture to load from

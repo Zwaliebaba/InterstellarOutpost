@@ -642,15 +642,7 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
   else
     brightness = pie_ByteScale(brightness, static_cast<uint8_t>(umbra));
 
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)//glide
-  {
-    *pSpecular = 0;
-    lighting.byte.a = static_cast<uint8_t>(fog);
-    lighting.byte.r = brightness;
-    lighting.byte.g = brightness;
-    lighting.byte.b = brightness;
-  }
-  else if (fog == 0)//(d3d with no fog)
+  if (fog == 0) 
   {
     *pSpecular = 0;
     lighting.byte.a = UBYTE_MAX;

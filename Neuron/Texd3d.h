@@ -1,6 +1,7 @@
 #pragma once
 
 #include "pieTypes.h"
+#include <d3d9.h>
 
 using TEXCOLOURDEPTH = enum TEXCOLOURDEPTH
 {
@@ -12,14 +13,13 @@ using TEXCOLOURDEPTH = enum TEXCOLOURDEPTH
   TCD_32BIT			// 32 bit true colour
 };
 
+/* DX9 texture page structure */
 using TEXPAGE_D3D = struct TEXPAGE_D3D
 {
-  LPDIRECTDRAWSURFACE4 psSurface;		/* DD Surface			*/
-  LPDIRECTDRAWPALETTE psPalette; /* surface palette		*/ //always use system palette
-  LPDIRECT3DTEXTURE2 psTexture;		/* DD Texture			*/
-  D3DTEXTUREHANDLE hTexture;		/* texture handle		*/
-  LPDIRECT3DMATERIAL3 psMaterial;		/* material pointer		*/
-  D3DMATERIALHANDLE hMat;			/* material handle		*/
+  IDirect3DTexture9* psTexture;    /* D3D9 Texture         */
+  IDirect3DSurface9* psSurface;    /* D3D9 Surface         */
+  void* psPalette;                 /* Legacy - not used    */
+  void* psMaterial;                /* Legacy - not used    */
   UWORD iWidth;
   UWORD iHeight;
   SWORD widthShift;
@@ -29,9 +29,3 @@ using TEXPAGE_D3D = struct TEXPAGE_D3D
 };
 
 extern TEXPAGE_D3D* psRadarTexpage;
-
-BOOL d3dLoadTextureSurf(char szFileName[], LPDIRECTDRAWSURFACE4* ppsSurf, LPDIRECT3DTEXTURE2* ppsTexture, PALETTEENTRY pal[], BOOL bHardware,
-                        BOOL* bInVideo);
-
-BOOL D3DTexCreateFromIvisTex(TEXPAGE_D3D* psTexPage, iTexture* psIvisTex, iPalette psIvisPal, LPDDPIXELFORMAT pDDSurfDescTexture, PALETTEENTRY* psPal,
-                             BOOL bHardware);

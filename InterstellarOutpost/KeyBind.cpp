@@ -348,17 +348,6 @@ void kf_RecalcLighting(void)
 /* Raises the 3dfx gamma value */
 void kf_RaiseGamma(void)
 {
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    if (gamma < static_cast<float>(5.0))
-    {
-      gamma = gamma + static_cast<float>(0.1);
-      pie_SetGammaValue(gamma);
-      addConsoleMessage("Gamma correction altered", DEFAULT_JUSTIFY);
-    }
-    else
-      gamma = static_cast<float>(0.2);
-  }
 }
 
 // --------------------------------------------------------------------------
@@ -366,17 +355,6 @@ void kf_RaiseGamma(void)
 /* Lowers the threedfx gamma value */
 void kf_LowerGamma(void)
 {
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    if (gamma > static_cast<float>(0.2))
-    {
-      gamma = gamma - static_cast<float>(0.1);
-      pie_SetGammaValue(gamma);
-      addConsoleMessage("Gamma correction lowered", DEFAULT_JUSTIFY);
-    }
-    else
-      addConsoleMessage("Gamma correction at MINIMUM", DEFAULT_JUSTIFY);
-  }
 }
 
 // --------------------------------------------------------------------------

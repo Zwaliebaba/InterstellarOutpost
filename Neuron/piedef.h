@@ -1,7 +1,18 @@
 #pragma once
 
-#include "d3d.h"
+#include <d3d9.h>
 #include "ivisdef.h"
+
+/* DX9 Transformed and Lit Vertex (replaces D3DTLVERTEX) */
+struct D3D9TLVERTEX
+{
+  float x, y, z, rhw;
+  D3DCOLOR color;
+  D3DCOLOR specular;
+  float tu, tv;
+};
+
+#define D3D9_FVF_TLVERTEX (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)
 
 /*
  *	Global Definitions (CONSTANTS)
@@ -142,7 +153,7 @@ struct PIED3DPOLY
 {
   UDWORD flags;
   SDWORD nVrts;
-  D3DTLVERTEX* pVrts;
+  D3D9TLVERTEX* pVrts;
   iTexAnim* pTexAnim;
 };
 

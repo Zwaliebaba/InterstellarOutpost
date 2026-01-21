@@ -2674,15 +2674,9 @@ void intRemoveTransporterTimer(void)
 void intDisplayMissionBackDrop(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   UNUSEDPARAMETER(pColours);
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-  }
-  else
-  {
-    UNUSEDPARAMETER(yOffset);
-    UNUSEDPARAMETER(xOffset);
-    UNUSEDPARAMETER(psWidget);
-  }
+  UNUSEDPARAMETER(yOffset);
+  UNUSEDPARAMETER(xOffset);
+  UNUSEDPARAMETER(psWidget);
   scoreDataToScreen();
 }
 
@@ -2714,11 +2708,8 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
   missionResetInGameState();
 
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
-
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    pie_LoadBackDrop(SCREEN_MISSIONEND,TRUE);
-  else
-    pie_LoadBackDrop(SCREEN_MISSIONEND,FALSE);
+  
+  pie_LoadBackDrop(SCREEN_MISSIONEND,FALSE);
 
   sFormInit.formID = 0;
   sFormInit.id = IDMISSIONRES_BACKFORM;

@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "d3d.h"
+#include <d3d9.h>
 #include "d3drender.h"
 #include "imd.h"
 #include "ivisdef.h"
@@ -13,10 +13,13 @@
 
 #define MIST
 
+/* D3DVAL macro for DX9 compatibility */
+#define D3DVAL(x) ((float)(x))
+
 static PIEPIXEL scrPoints[pie_MAX_POINTS];
 static PIEVERTEX pieVrts[pie_MAX_POLY_VERTS];
 static PIEVERTEX clippedVrts[pie_MAX_POLY_VERTS];
-static D3DTLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
+static D3D9TLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
 static iVertex imdVrts[pie_MAX_POLY_VERTS];
 static SDWORD pieCount = 0;
 static SDWORD tileCount = 0;
@@ -382,20 +385,20 @@ void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOO
       return;
   }
 
-    d3dVrts[0].sx = static_cast<float>(x0);
-    d3dVrts[0].sy = static_cast<float>(y0);
+    d3dVrts[0].x = static_cast<float>(x0);
+    d3dVrts[0].y = static_cast<float>(y0);
 
-    d3dVrts[0].sz = (INTERFACE_DEPTH) * INV_MAX_Z;
-    d3dVrts[0].rhw = static_cast<float>(1.0) / d3dVrts[0].sz;
+    d3dVrts[0].z = (INTERFACE_DEPTH) * INV_MAX_Z;
+    d3dVrts[0].rhw = static_cast<float>(1.0) / d3dVrts[0].z;
 
     d3dVrts[0].tu = static_cast<float>(0.0);
     d3dVrts[0].tv = static_cast<float>(0.0);
     d3dVrts[0].color = colour;
     d3dVrts[0].specular = 0;
 
-    memcpy(&d3dVrts[1], &d3dVrts[0], sizeof(D3DTLVERTEX));
-    d3dVrts[1].sx = static_cast<float>(x1);
-    d3dVrts[1].sy = static_cast<float>(y1);
+    memcpy(&d3dVrts[1], &d3dVrts[0], sizeof(D3D9TLVERTEX));
+    d3dVrts[1].x = static_cast<float>(x1);
+    d3dVrts[1].y = static_cast<float>(y1);
 
     D3DDrawPoly(2, &d3dVrts[0]);
 }
@@ -442,30 +445,30 @@ void pie_DrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOO
     y0 = y1;
     y1 = swap;
   }
-  d3dVrts[0].sx = static_cast<float>(x0);
-  d3dVrts[0].sy = static_cast<float>(y0);
+  d3dVrts[0].x = static_cast<float>(x0);
+  d3dVrts[0].y = static_cast<float>(y0);
   //cull triangles with off screen points
-  d3dVrts[0].sz = (INTERFACE_DEPTH) * INV_MAX_Z;
-  d3dVrts[0].rhw = static_cast<float>(1.0) / d3dVrts[0].sz;
+  d3dVrts[0].z = (INTERFACE_DEPTH) * INV_MAX_Z;
+  d3dVrts[0].rhw = static_cast<float>(1.0) / d3dVrts[0].z;
 
   d3dVrts[0].tu = static_cast<float>(0.0);
   d3dVrts[0].tv = static_cast<float>(0.0);
   d3dVrts[0].color = colour;
   d3dVrts[0].specular = 0;
 
-  memcpy(&d3dVrts[1], &d3dVrts[0], sizeof(D3DTLVERTEX));
-  memcpy(&d3dVrts[2], &d3dVrts[0], sizeof(D3DTLVERTEX));
-  memcpy(&d3dVrts[3], &d3dVrts[0], sizeof(D3DTLVERTEX));
-  memcpy(&d3dVrts[4], &d3dVrts[0], sizeof(D3DTLVERTEX));
+  memcpy(&d3dVrts[1], &d3dVrts[0], sizeof(D3D9TLVERTEX));
+  memcpy(&d3dVrts[2], &d3dVrts[0], sizeof(D3D9TLVERTEX));
+  memcpy(&d3dVrts[3], &d3dVrts[0], sizeof(D3D9TLVERTEX));
+  memcpy(&d3dVrts[4], &d3dVrts[0], sizeof(D3D9TLVERTEX));
 
-  d3dVrts[1].sx = static_cast<float>(x1) + D3D_RECT_CORRECTION;
-  d3dVrts[1].sy = static_cast<float>(y0);
+  d3dVrts[1].x = static_cast<float>(x1) + D3D_RECT_CORRECTION;
+  d3dVrts[1].y = static_cast<float>(y0);
 
-  d3dVrts[2].sx = static_cast<float>(x1) + D3D_RECT_CORRECTION;
-  d3dVrts[2].sy = static_cast<float>(y1) + D3D_RECT_CORRECTION;
+  d3dVrts[2].x = static_cast<float>(x1) + D3D_RECT_CORRECTION;
+  d3dVrts[2].y = static_cast<float>(y1) + D3D_RECT_CORRECTION;
 
-  d3dVrts[3].sx = static_cast<float>(x0);
-  d3dVrts[3].sy = static_cast<float>(y1) + D3D_RECT_CORRECTION;
+  d3dVrts[3].x = static_cast<float>(x0);
+  d3dVrts[3].y = static_cast<float>(y1) + D3D_RECT_CORRECTION;
 
   D3DDrawPoly(3, &d3dVrts[2]);
   D3DDrawPoly(3, &d3dVrts[0]);
@@ -591,11 +594,12 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
 
   /*	Since this is only used from within source for the terrain draw - we can backface cull the
     polygons.
-
-
+    DX9: Backface culling is now handled by the D3D device cull mode
   */
+#if 0
   if ((aVrts[1].sy - aVrts[0].sy) * (aVrts[2].sx - aVrts[1].sx) > (aVrts[1].sx - aVrts[0].sx) * (aVrts[2].sy - aVrts[1].sy))
     return;
+#endif
 
   tileCount++;
   pie_SetTexturePage(texPage);
@@ -606,17 +610,82 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
     pie_SetRendMode(REND_ALPHA_TEX); 
   pie_SetBilinear(TRUE);
 
+  /* DX9 DEBUG: Try bypassing software clipping to test if D3D draw works */
+#if 1
+  /* Check for obviously invalid vertices first */
+  BOOL bValidPoly = TRUE;
+  for (SDWORD i = 0; i < numVrts; i++)
+  {
+    if (aVrts[i].sx == LONG_WAY || aVrts[i].sy == LONG_WAY || aVrts[i].sz <= 0)
+    {
+      bValidPoly = FALSE;
+      break;
+    }
+  }
+  
+  if (!bValidPoly)
+  {
+    static int invalidCount = 0;
+    if (++invalidCount % 1000 == 1)
+    {
+      DBPRINTF(("pie_DrawPoly: Invalid vertex detected (sx=%d sy=%d sz=%d)\n", 
+        aVrts[0].sx, aVrts[0].sy, aVrts[0].sz));
+    }
+    return;
+  }
+
+  /* Draw directly without software clipping - let D3D handle clipping */
+  renderPoly.nVrts = numVrts;
+  renderPoly.flags = 0x08;
+  renderPoly.pVrts = &d3dVrts[0];
+  for (SDWORD i = 0; i < numVrts; i++)
+  {
+    d3dVrts[i].x = static_cast<float>(aVrts[i].sx);
+    d3dVrts[i].y = static_cast<float>(aVrts[i].sy);
+    d3dVrts[i].z = static_cast<float>(aVrts[i].sz) * INV_MAX_Z;
+    d3dVrts[i].rhw = static_cast<float>(1.0) / static_cast<float>(aVrts[i].sz);
+    d3dVrts[i].tu = static_cast<float>(aVrts[i].tu) * INV_TEX_SIZE;
+    d3dVrts[i].tv = static_cast<float>(aVrts[i].tv) * INV_TEX_SIZE;
+    if (psEffects == nullptr)
+    {
+      d3dVrts[i].color = aVrts[i].light.argb;
+      d3dVrts[i].specular = aVrts[i].specular.argb;
+    }
+    else
+    {
+      uint8_t* psAlpha = static_cast<uint8_t*>(psEffects);
+      d3dVrts[i].color = (aVrts[i].light.argb & 0x00FFFFFF) | (static_cast<DWORD>(*psAlpha) << 24);
+      d3dVrts[i].specular = aVrts[i].specular.argb;
+    }
+  }
+  
+  if (renderPoly.nVrts >= 3)
+    pie_D3DPoly(&renderPoly);
+#else
   renderPoly.nVrts = pie_ClipTextured(numVrts, &aVrts[0], &clippedVrts[0], TRUE);
+  
+  /* Debug: Check if clipping is removing all vertices */
+  if (renderPoly.nVrts < 3)
+  {
+    static int clipRejectCount = 0;
+    if (++clipRejectCount % 1000 == 1)
+    {
+      DBPRINTF(("pie_DrawPoly: Clipping rejected polygon (input verts: %d, output: %d, sx0=%d sy0=%d sz0=%d)\n", 
+        numVrts, renderPoly.nVrts, aVrts[0].sx, aVrts[0].sy, aVrts[0].sz));
+    }
+    return;
+  }
+
   renderPoly.flags = 0x08;
   renderPoly.pVrts = &d3dVrts[0];
   for (SDWORD i = 0; i < renderPoly.nVrts; i++)
   {
-    d3dVrts[i].sx = static_cast<float>(clippedVrts[i].sx);
-    d3dVrts[i].sy = static_cast<float>(clippedVrts[i].sy);
+    d3dVrts[i].x = static_cast<float>(clippedVrts[i].sx);
+    d3dVrts[i].y = static_cast<float>(clippedVrts[i].sy);
     //cull triangles with off screen points
-    if (d3dVrts[i].sy > static_cast<float>(LONG_TEST))
+    if (d3dVrts[i].y > static_cast<float>(LONG_TEST))
       renderPoly.flags = 0;
-    d3dVrts[i].sz = static_cast<float>(clippedVrts[i].sz) * INV_MAX_Z;
+    d3dVrts[i].z = static_cast<float>(clippedVrts[i].sz) * INV_MAX_Z;
     d3dVrts[i].rhw = static_cast<float>(1.0) / static_cast<float>(clippedVrts[i].sz);
     d3dVrts[i].tu = static_cast<float>(clippedVrts[i].tu) * INV_TEX_SIZE;
     d3dVrts[i].tv = static_cast<float>(clippedVrts[i].tv) * INV_TEX_SIZE;
@@ -636,6 +705,7 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
   }
   if (renderPoly.nVrts >= 3)
     pie_D3DPoly(&renderPoly);	   // draw the polygon ... this is an inline function
+#endif
 }
 
 void pie_GetResetCounts(SDWORD* pPieCount, SDWORD* pTileCount, SDWORD* pPolyCount, SDWORD* pStateCount)

@@ -35,6 +35,11 @@ iBool _mode_D3D(void)
   rendSurface.xpshift = 10;
   rendSurface.ypshift = 10;
 
+  DBPRINTF(("_mode_D3D: rendSurface initialized - width=%d height=%d clip=(%d,%d)-(%d,%d)\n",
+    rendSurface.width, rendSurface.height, 
+    rendSurface.clip.left, rendSurface.clip.top,
+    rendSurface.clip.right, rendSurface.clip.bottom));
+
   for (i = 0; i < iV_SCANTABLE_MAX; i++)
     rendSurface.scantable[i] = i * WIDTH_D3D;
 

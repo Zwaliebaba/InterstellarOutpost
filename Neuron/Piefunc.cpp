@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "d3d.h"
+#include <d3d9.h>
 #include "d3drender.h"
 #include "pieBlitFunc.h"
 #include "pieClip.h"
@@ -11,7 +11,7 @@
 static PIEPIXEL scrPoints[pie_MAX_POLYS];
 static PIEVERTEX pieVrts[pie_MAX_POLY_VERTS];
 static PIEVERTEX clippedVrts[pie_MAX_POLY_VERTS];
-static D3DTLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
+static D3D9TLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
 static uint8_t aByteScale[256][256];
 
 void pie_CornerBox(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, uint8_t a, uint8_t b, uint8_t c, uint8_t d) {}
@@ -80,17 +80,14 @@ void pie_DrawViewingWindow(iVector* v, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y
 
 void pie_TransColouredTriangle(PIEVERTEX* vrt, UDWORD rgb, UDWORD trans)
 {
-  if (pie_GetRenderEngine() == ENGINE_D3D)
-  {
-    // Give us a D3D version jezza!
-    UDWORD clip = pie_ClipTexturedTriangleFast(&vrt[0], &vrt[1], &vrt[2], &clippedVrts[0], TRUE);
+  // Give us a D3D version jezza!
+  UDWORD clip = pie_ClipTexturedTriangleFast(&vrt[0], &vrt[1], &vrt[2], &clippedVrts[0], TRUE);
 
-    if (clip >= 3)
-    {
-      pie_SetTexturePage(-1);
-      pie_SetRendMode(REND_ALPHA_ITERATED);
-      D3D_PIEPolygon(clip, &clippedVrts[0]);
-    }
+  if (clip >= 3)
+  {
+    pie_SetTexturePage(-1);
+    pie_SetRendMode(REND_ALPHA_ITERATED);
+    D3D_PIEPolygon(clip, &clippedVrts[0]);
   }
 }
 
@@ -111,44 +108,4 @@ void pie_InitMaths(void)
 
 uint8_t pie_ByteScale(uint8_t a, uint8_t b) { return aByteScale[a][b]; }
 
-//render raw data in system memory to direct draw surface
-//use outside of D3D sceen only
-void pie_RenderImageToSurface(LPDIRECTDRAWSURFACE4 lpDDS4, SDWORD surfaceOffsetX, SDWORD surfaceOffsetY, UWORD* pSrcData, SDWORD srcWidth,
-                              SDWORD srcHeight, SDWORD srcStride)
-{
-  DDSURFACEDESC2 DD_sd;
-
-  // We lock the surface before blitting video to it.
-  DD_sd.dwSize = sizeof(DD_sd);
-  if (lpDDS4->GetSurfaceDesc(&DD_sd) != DD_OK)
-  {
-    DBERROR(("pie_RenderImageToSurface GetSurfaceDesc failed:\n"));
-    return;
-  }
-
-  HRESULT hRes = lpDDS4->Lock(nullptr, &DD_sd,DDLOCK_WAIT, nullptr);
-  if (hRes != DD_OK)
-    DBERROR(("pie_RenderImageToSurface buffer lock failed:({})", hRes));
-
-  auto pSurface = static_cast<WORD*>(DD_sd.lpSurface);
-  UWORD* pSrc = pSrcData;
-
-  //word strides
-  SDWORD surfaceStride = DD_sd.lPitch / 2;
-  srcStride /= 2;
-
-  pSurface += (surfaceOffsetX + surfaceOffsetY * surfaceStride);
-
-  int surfaceSkip = surfaceStride - srcWidth;
-  int srcSkip = srcStride - srcWidth;
-
-  for (int i = 0; i < srcHeight; i++)
-  {
-    for (int j = 0; j < srcWidth; j++)
-      *pSurface++ = *pSrc++;
-    pSurface += surfaceSkip;
-    pSrc += srcSkip;
-  }
-  // We can unlock the surface now as we have finished with it, 
-  lpDDS4->Unlock(nullptr);
-}
+/* DX9: pie_RenderImageToSurface removed - use texture-based rendering instead */

@@ -1,3 +1,9 @@
+/*
+ * D3drender.cpp
+ *
+ * DirectX 9 Rendering Implementation
+ * Handles D3D9 device initialization and rendering
+ */
 #include "pch.h"
 #include "Screen.h"
 #include "d3drender.h"
@@ -9,125 +15,47 @@
 #include "texd3d.h"
 
 /* Defines */
-//set hardware clipping control
-#define CLIP_STATUS				0
-
 #define	MAX_STR					128
-
-#define MAXD3DDRIVERS			10
-#define	MAXDISPLAYMODES			50
-#define	MAXTEXTUREFORMATS		50
-
 #define	TEXEL_OFFSET_256		(1.0f/512.0f)
 
 /* Macros */
-
 #define ATTEMPT(x) if (!(x)) goto exit_with_error
 
-/* local typedefs */
-
-struct D3DDRIVER
+/* DX9 Globals struct */
+struct DISP3D9GLOBALS
 {
-  char szName[30];		/* short name of the driver        */
-  char szAbout[50];	/* short string about the driver   */
-  D3DDEVICEDESC Desc;			/* D3DDEVICEDESC for complete info */
-  GUID Guid;			/* device ID                       */
-  BOOL bIsHardware;	/* hardware device?                */
-  BOOL bDoesZBuffer;	/* can do zBuffering?		       */
-  BOOL bDoesTextures;	/* can do texture mapping?         */
-  BOOL bCanDoWindow;	/* can render to display depth?    */
-};
+  IDirect3D9* pD3D;              /* D3D9 object                 */
+  IDirect3DDevice9* pDevice;     /* D3D9 device                 */
+  D3DCAPS9 caps;                 /* Device capabilities         */
+  D3DVIEWPORT9 viewport;         /* Current viewport            */
 
-/* Describe a display mode */
-struct D3DAPPMODE
-{
-  int w;					/* width */
-  int h;					/* height */
-  int bpp;				/* bits per pixel */
-  BOOL bThisDriverCanDo;	/* can current driver render in this mode? */
-};
-
-/* Describe a texture format */
-struct TEXTUREFORMAT
-{
-  DDPIXELFORMAT ddsd;			/* complete texture information        */
-  BOOL bPalettized;	/* format palettized                   */
-  BOOL bAlphaKeyed;	/* colour keying on alpha texture      */
-  UWORD uwRedBPP;		/* red bits per pixel                  */
-  UWORD uwBlueBPP;		/* blue bits per pixel                 */
-  UWORD uwGreenBPP;		/* green bits per pixel                */
-  UWORD uwIndexBPP;		/* number of bits in palette index     */
-};
-
-struct DISP3DGLOBALS
-{
-  LPDIRECT3D3 psD3D3;			/* D3D object                  */
-  LPDIRECT3DDEVICE3 psD3DDevice3;	/* D3D device                  */
-  LPDIRECT3DVIEWPORT3 psD3DViewport3;	/* D3D viewport                */
-  LPDIRECTDRAW4 psDD4;			/* DD object                   */
-  LPDIRECTDRAWSURFACE4 psBack4;			/* back buffer pointer         */
-  UWORD uwNumDrivers;	/* number of D3D drivers       */
-  UWORD uwCurrDriver;	/* current D3D driver          */
-  D3DDRIVER Driver[MAXD3DDRIVERS];	/* available drivers   */
-  D3DAPPMODE WindowsDisplay;	/* current Windows disply mode */
-  LPDIRECTDRAWSURFACE4 psZBuffer;		/* z-buffer surface            */
-  LPDIRECTDRAWPALETTE psPalette;		/* Front buffer's palette      */
-  LPDIRECT3DLIGHT psD3DLight;		/* pointer to light            */
-
-  //	SIZE					sizeClient;		/* dimensions of client window */
-  POINT posClientOnPrimary;	/* position of client win  */
-
-  UWORD uwNumTextureFormats;/* num. texture formats    */
-  UWORD uwCurrTextureFormat;/* current texture format  */
-
-  /* description of all available texture formats */
-  TEXTUREFORMAT TextureFormat[MAXTEXTUREFORMATS];
-
-  BOOL bHaveTextHandles;
-  DWORD dwNumTextures;
-
-  BOOL bPrimaryPalettized;	/* front buff palettized?  */
-  BOOL bPaletteActivate;	/* front buff's pal valid? */
-  BOOL bBackBufferInVideo;	/* back buf in video mem?  */
-  BOOL bZBufferInVideo;	/* Z-buf in video mem?     */
-  BOOL bIsPrimary;			/* primary DD dev?         */
-
-  //	BOOL					bZBufferOn;			/* Z buffer is on          */
-  //	BOOL					bZBufferCompareOn;	/* Z buffer compare is on  */
-  BOOL bPerspCorrect;		/* persp correction is on  */
-  D3DSHADEMODE ShadeMode;			/* flat, gouraud, phong?   */
-  //	D3DTEXTUREFILTER		TextureFilter;		/* bi/linear text filter   */
-  D3DTEXTUREBLEND TextureBlend;		/* use shade/copy mode?    */
-  BOOL bSubPixel;			/* sub pixel correction    */
-  BOOL bLastPixel;			/* last pixel rendering    */
-  D3DFILLMODE FillMode;			/* solid, lines or points? */
-  BOOL bDithering;			/* dithering is on         */
-  BOOL bSpecular;			/* specular highlights?    */
-  BOOL bAntialiasing;		/* anti-aliasing?          */
-  BOOL bFogEnabled;		/* fog is on               */
-  D3DCOLOR FogColor;			/* fog color               */
-  D3DFOGMODE FogMode;			/* linear, exp. etc.       */
-  D3DVALUE FogStart;			/* begining depth          */
-  D3DVALUE FogEnd;				/* ending depth            */
+  BOOL bPerspCorrect;            /* persp correction is on      */
+  D3DSHADEMODE ShadeMode;        /* flat, gouraud, phong?       */
+  BOOL bSubPixel;                /* sub pixel correction        */
+  D3DFILLMODE FillMode;          /* solid, lines or points?     */
+  BOOL bDithering;               /* dithering is on             */
+  BOOL bSpecular;                /* specular highlights?        */
+  BOOL bAntialiasing;            /* anti-aliasing?              */
+  BOOL bFogEnabled;              /* fog is on                   */
+  D3DCOLOR FogColor;             /* fog color                   */
+  D3DFOGMODE FogMode;            /* linear, exp. etc.           */
+  float FogStart;                /* beginning depth             */
+  float FogEnd;                  /* ending depth                */
+  BOOL bDoesZBuffer;             /* can do zBuffering?          */
 };
 
 extern iColour _PALETTES[PALETTE_MAX][256];
 
 /* local funcs */
-
 static BOOL rend_InitD3D(void);
 static void D3DFreeTexturePage(TEXPAGE_D3D* psTexPage);
-static BOOL CreateDevice(int iDriver);
-static BOOL CreateViewport(DWORD dwWidth, DWORD dwHeight);
 static BOOL SetRenderState(void);
-static BOOL ChooseDriver(void);
 static void D3DSetCulling(BOOL bCullingOn);
 
 /* global variables */
-
 static D3DINFO g_sD3Dinfo;
-static DISP3DGLOBALS g_sD3DGlob;
-static D3DTLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
+static DISP3D9GLOBALS g_sD3DGlob;
+static D3D9TLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
 static float g_fTextureOffset = 0.0f;
 static BOOL g_bTexelOffsetOn;
 
@@ -143,96 +71,98 @@ void ShutDownD3D(void)
 {
   dtm_ReleaseTextures();
 
-  RELEASE(g_sD3DGlob.psD3DDevice3);
-  RELEASE(g_sD3DGlob.psPalette);
-  RELEASE(g_sD3DGlob.psD3DViewport3);
-
-  if (g_sD3Dinfo.bHardware == TRUE)//inc reference renderer
-  {
-    RELEASE(g_sD3DGlob.psZBuffer);
-  }
-
-  RELEASE(g_sD3DGlob.psD3D3);
+  /* DX9: Device and D3D object are managed by Screen.cpp */
+  memset(&g_sD3DGlob, 0, sizeof(DISP3D9GLOBALS));
+  DBPRINTF(("D3D9: ShutDownD3D complete\n"));
 }
 
 void BeginSceneD3D(void)
 {
-  HRESULT hResult;
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
-  D3DRECT rClear;
-  static BOOL bFirstError = FALSE;
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr)
+    return;
 
-  if (g_sD3Dinfo.bHardware == TRUE)//inc reference renderer
+  /* Clear Z-buffer if hardware rendering */
+  if (g_sD3Dinfo.bHardware == TRUE)
   {
-    rClear.x1 = 0;
-    rClear.y1 = 0;
-    rClear.x2 = pie_GetVideoBufferWidth();
-    rClear.y2 = pie_GetVideoBufferHeight();
-
-    hResult = g_sD3DGlob.psD3DViewport3->Clear(1, &rClear, D3DCLEAR_ZBUFFER);
-    if (hResult != D3D_OK)
-      Fatal ("BeginSceneD3D: z buffer clear failed ({})", hResult);
+    HRESULT hr = pDevice->Clear(0, nullptr, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
+    if (FAILED(hr))
+      DBERROR(("BeginSceneD3D: Z buffer clear failed (0x%x)", hr));
   }
 
-  hResult = psDev->BeginScene();
-  if (hResult != D3D_OK)
-    if (!bFirstError)
-    {
-      ASSERT_TEXT(bFirstError, "BeginSceneD3D: BeginScene failed ({})", hResult);
-      bFirstError = TRUE;
-    }
+  HRESULT hr = pDevice->BeginScene();
+  if (FAILED(hr))
+    DBERROR(("BeginSceneD3D: BeginScene failed (0x%x)", hr));
 }
 
 void EndSceneD3D(void)
 {
-  static BOOL bFirstError = FALSE;
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr)
+    return;
 
-  HRESULT hResult = g_sD3DGlob.psD3DDevice3->EndScene();
-  if (hResult != D3D_OK)
-  {
-    ASSERT_TEXT(bFirstError, "EndSceneD3D: EndScene failed ({})", hResult);
-    bFirstError = TRUE;
-  }
+  HRESULT hr = pDevice->EndScene();
+  if (FAILED(hr))
+    DBERROR(("EndSceneD3D: EndScene failed (0x%x)", hr));
 }
 
 /*
- * lowest level poly draw
+ * lowest level poly draw - DX9 version
  */
-
-void D3DDrawPoly(int nVerts, D3DTLVERTEX* psVert)
+void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert)
 {
-  HRESULT hResult;
-  static BOOL bFirstError = FALSE;
-  if (nVerts == 3)//triangle
-    hResult = g_sD3DGlob.psD3DDevice3->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, psVert, nVerts, CLIP_STATUS);
-  else if (nVerts > 3)//poly
-    hResult = g_sD3DGlob.psD3DDevice3->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, psVert, nVerts, CLIP_STATUS);
-  else if (nVerts == 2)//line
-    hResult = g_sD3DGlob.psD3DDevice3->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX, psVert, nVerts, CLIP_STATUS);
-  else//point
-    hResult = g_sD3DGlob.psD3DDevice3->DrawPrimitive(D3DPT_POINTLIST, D3DFVF_TLVERTEX, psVert, nVerts, CLIP_STATUS);
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr || nVerts < 1)
+    return;
 
-  if (hResult != D3D_OK)
+  HRESULT hr;
+  D3DPRIMITIVETYPE primType;
+  UINT primCount;
+
+  if (nVerts >= 3)
   {
-    ASSERT_TEXT(bFirstError, "DrawTriD3D: DrawPrimitive failed ({})", hResult);
-    bFirstError = TRUE;
+    /* Triangle fan for polygons */
+    primType = D3DPT_TRIANGLEFAN;
+    primCount = nVerts - 2;
   }
+  else if (nVerts == 2)
+  {
+    /* Line */
+    primType = D3DPT_LINELIST;
+    primCount = 1;
+  }
+  else
+  {
+    /* Point */
+    primType = D3DPT_POINTLIST;
+    primCount = 1;
+  }
+
+  hr = pDevice->SetFVF(D3D9_FVF_TLVERTEX);
+  if (FAILED(hr))
+  {
+    DBERROR(("D3DDrawPoly: SetFVF failed (0x%x)", hr));
+    return;
+  }
+
+  hr = pDevice->DrawPrimitiveUP(primType, primCount, psVert, sizeof(D3D9TLVERTEX));
+  if (FAILED(hr))
+    DBERROR(("D3DDrawPoly: DrawPrimitiveUP failed (0x%x)", hr));
 }
 
 /*
- * PIEVERTEX poly draw
+ * PIEVERTEX poly draw - DX9 version
  */
-
 void D3D_PIEPolygon(SDWORD numVerts, PIEVERTEX* pVrts)
 {
   for (SDWORD i = 0; i < numVerts; i++)
   {
-    d3dVrts[i].sx = static_cast<float>(pVrts[i].sx);
-    d3dVrts[i].sy = static_cast<float>(pVrts[i].sy);
-    //cull triangles with off screen points
-    if (d3dVrts[i].sy > static_cast<float>(LONG_TEST))
+    d3dVrts[i].x = static_cast<float>(pVrts[i].sx);
+    d3dVrts[i].y = static_cast<float>(pVrts[i].sy);
+    /* cull triangles with off screen points */
+    if (d3dVrts[i].y > static_cast<float>(LONG_TEST))
       return;
-    d3dVrts[i].sz = static_cast<float>(pVrts[i].sz) * INV_MAX_Z;
+    d3dVrts[i].z = static_cast<float>(pVrts[i].sz) * INV_MAX_Z;
     d3dVrts[i].rhw = static_cast<float>(1.0) / pVrts[i].sz;
     d3dVrts[i].tu = static_cast<float>(pVrts[i].tu) * INV_TEX_SIZE + g_fTextureOffset;
     d3dVrts[i].tv = static_cast<float>(pVrts[i].tv) * INV_TEX_SIZE + g_fTextureOffset;
@@ -243,62 +173,48 @@ void D3D_PIEPolygon(SDWORD numVerts, PIEVERTEX* pVrts)
   D3DDrawPoly(numVerts, d3dVrts);
 }
 
-void D3DInitDesc(LPD3DDEVICEDESC psD3DDevDesc)
-{
-  memset(psD3DDevDesc, 0, sizeof(D3DDEVICEDESC));
-  psD3DDevDesc->dwSize = sizeof(D3DDEVICEDESC);
-  psD3DDevDesc->dtcTransformCaps.dwSize = sizeof(D3DTRANSFORMCAPS);
-  psD3DDevDesc->dlcLightingCaps.dwSize = sizeof(D3DLIGHTINGCAPS);
-  psD3DDevDesc->dpcLineCaps.dwSize = sizeof(D3DPRIMCAPS);
-  psD3DDevDesc->dpcTriCaps.dwSize = sizeof(D3DPRIMCAPS);
-}
-
 void D3DGetCaps(void)
 {
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
-  HRESULT hRes;
-  D3DDEVICEDESC sD3DHWDevDesc, sD3DHELDevDesc;
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr)
+    return;
 
-  D3DInitDesc(&sD3DHWDevDesc);
-  D3DInitDesc(&sD3DHELDevDesc);
-  check_hresult(hRes = psDev->GetCaps(&sD3DHWDevDesc, &sD3DHELDevDesc));
+  pDevice->GetDeviceCaps(&g_sD3DGlob.caps);
 
-  if (!(sD3DHWDevDesc.dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_FOGVERTEX))
+  if (!(g_sD3DGlob.caps.RasterCaps & D3DPRASTERCAPS_FOGVERTEX))
     DBPRINTF(("D3DGetCaps: device can't do vertex fog\n"));
 
-  if (!(sD3DHWDevDesc.dpcTriCaps.dwShadeCaps & D3DPSHADECAPS_ALPHAFLATBLEND))
-  {
-    DBPRINTF(("D3DGetCaps: device can't do alpha\n"));
-    /* set stippled alpha */
-    if (sD3DHWDevDesc.dpcTriCaps.dwShadeCaps & D3DPSHADECAPS_ALPHAFLATSTIPPLED)
-    {
-      DBPRINTF(("Enabling stippled alpha"));
-      check_hresult(psDev->SetRenderState(D3DRENDERSTATE_STIPPLEDALPHA, TRUE));
-    }
-  }
+  /* Check alpha blend capability via PrimitiveMiscCaps in DX9 */
+  if (!(g_sD3DGlob.caps.PrimitiveMiscCaps & D3DPMISCCAPS_BLENDOP))
+    DBPRINTF(("D3DGetCaps: device can't do alpha blend\n"));
 }
 
 void D3DEnableFog(BOOL bEnable)
 {
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
-  HRESULT hRes;
-  static BOOL bEnableLast, bFirst = TRUE;
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr)
+    return;
+
+  static BOOL bEnableLast = FALSE, bFirst = TRUE;
 
   if (bFirst || bEnableLast != bEnable)
-    check_hresult(hRes = psDev->SetRenderState(D3DRENDERSTATE_FOGENABLE, bEnable));
+    pDevice->SetRenderState(D3DRS_FOGENABLE, bEnable);
 
   if (bFirst)
     bFirst = FALSE;
 
   bEnableLast = bEnable;
+  g_sD3DGlob.bFogEnabled = bEnable;
 }
 
 void D3DSetFogColour(D3DCOLOR dwColor)
 {
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
-  HRESULT hRes;
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr)
+    return;
 
-  check_hresult(hRes = psDev->SetRenderState(D3DRENDERSTATE_FOGCOLOR, dwColor));
+  pDevice->SetRenderState(D3DRS_FOGCOLOR, dwColor);
+  g_sD3DGlob.FogColor = dwColor;
 }
 
 void D3DSetTexelOffsetState(BOOL bOffsetOn) { g_bTexelOffsetOn = bOffsetOn; }
@@ -306,40 +222,42 @@ void D3DSetTexelOffsetState(BOOL bOffsetOn) { g_bTexelOffsetOn = bOffsetOn; }
 void D3DValidateDevice(void)
 {
   DWORD dwPasses;
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr)
+    return;
 
   D3DSetTranslucencyMode(TRANS_ALPHA);
-  HRESULT hRes = g_sD3DGlob.psD3DDevice3->ValidateDevice(&dwPasses);
-  if (hRes != D3D_OK)
-    DBPRINTF(("D3DValidateDevice: can't do trans_alpha: D3D reported %s\n", DDErrorToString(hRes)));
+  HRESULT hr = pDevice->ValidateDevice(&dwPasses);
+  if (FAILED(hr))
+    DBPRINTF(("D3DValidateDevice: can't do trans_alpha (0x%x)\n", hr));
 
   D3DSetTranslucencyMode(TRANS_ADDITIVE);
-  hRes = g_sD3DGlob.psD3DDevice3->ValidateDevice(&dwPasses);
-  if (hRes != D3D_OK)
-    DBPRINTF(("D3DValidateDevice: can't do trans_additive: D3D reported %s\n", DDErrorToString(hRes)));
+  hr = pDevice->ValidateDevice(&dwPasses);
+  if (FAILED(hr))
+    DBPRINTF(("D3DValidateDevice: can't do trans_additive (0x%x)\n", hr));
 }
 
 void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
 {
-  HRESULT hResult;
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr)
+    return;
+
   static BOOL bFirst = TRUE, bBlendEnableLast;
   BOOL bBlendEnable;
 
   static D3DBLEND srcBlendLast = D3DBLEND_ZERO, destBlendLast = D3DBLEND_ZERO;
   D3DBLEND srcBlend, destBlend;
 
-  static DWORD dwAlphaOpLast = D3DTOP_DISABLE, dwAlphaArg1Last = -1, dwAlphaArg2Last = -1;
-  DWORD dwAlphaOp = D3DTOP_DISABLE, dwAlphaArg1 = -1, dwAlphaArg2 = -1;
+  static DWORD dwAlphaOpLast = D3DTOP_DISABLE, dwAlphaArg1Last = (DWORD)-1, dwAlphaArg2Last = (DWORD)-1;
+  DWORD dwAlphaOp = D3DTOP_DISABLE, dwAlphaArg1 = (DWORD)-1, dwAlphaArg2 = (DWORD)-1;
 
-  //dont write to z buffer if alpha on
-  //controlled by piestates
   switch (transMode)
   {
     case TRANS_ALPHA:
       srcBlend = D3DBLEND_SRCALPHA;
       destBlend = D3DBLEND_INVSRCALPHA;
       bBlendEnable = TRUE;
-
       dwAlphaOp = D3DTOP_MODULATE;
       dwAlphaArg1 = D3DTA_TEXTURE;
       dwAlphaArg2 = D3DTA_DIFFUSE;
@@ -349,7 +267,6 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
       srcBlend = D3DBLEND_ONE;
       destBlend = D3DBLEND_ONE;
       bBlendEnable = TRUE;
-
       dwAlphaOp = D3DTOP_SELECTARG1;
       dwAlphaArg1 = D3DTA_DIFFUSE;
       break;
@@ -358,44 +275,44 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
       srcBlend = D3DBLEND_SRCALPHA;
       destBlend = D3DBLEND_SRCCOLOR;
       bBlendEnable = TRUE;
-
       dwAlphaOp = D3DTOP_SELECTARG1;
       dwAlphaArg1 = D3DTA_DIFFUSE;
       break;
 
-    default: case TRANS_DECAL:
+    default:
+    case TRANS_DECAL:
       srcBlend = D3DBLEND_ONE;
       destBlend = D3DBLEND_ZERO;
       bBlendEnable = FALSE;
-
       dwAlphaOp = D3DTOP_SELECTARG1;
       dwAlphaArg1 = D3DTA_TEXTURE;
       break;
   }
 
   if (bFirst || srcBlend != srcBlendLast)
-    check_hresult(hResult = psDev->SetRenderState(D3DRENDERSTATE_SRCBLEND, srcBlend));
+    pDevice->SetRenderState(D3DRS_SRCBLEND, srcBlend);
 
   if (bFirst || destBlend != destBlendLast)
-    check_hresult(hResult = psDev->SetRenderState(D3DRENDERSTATE_DESTBLEND, destBlend));
+    pDevice->SetRenderState(D3DRS_DESTBLEND, destBlend);
 
   if (bFirst || bBlendEnable != bBlendEnableLast)
-    check_hresult(hResult = psDev->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, bBlendEnable));
+    pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, bBlendEnable);
 
   if (bFirst || dwAlphaOp != dwAlphaOpLast)
-    check_hresult(hResult = psDev->SetTextureStageState(0, D3DTSS_ALPHAOP, dwAlphaOp));
+    pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, dwAlphaOp);
 
-  if ((bFirst || dwAlphaArg1 != dwAlphaArg1Last) && dwAlphaArg1 != -1)
-    check_hresult(hResult = psDev->SetTextureStageState(0, D3DTSS_ALPHAARG1, dwAlphaArg1));
+  if ((bFirst || dwAlphaArg1 != dwAlphaArg1Last) && dwAlphaArg1 != (DWORD)-1)
+    pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, dwAlphaArg1);
 
-  if ((bFirst || dwAlphaArg2 != dwAlphaArg2Last) && dwAlphaArg2 != -1)
-    check_hresult(hResult = psDev->SetTextureStageState(0, D3DTSS_ALPHAARG2, dwAlphaArg2));
+  if ((bFirst || dwAlphaArg2 != dwAlphaArg2Last) && dwAlphaArg2 != (DWORD)-1)
+    pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG2, dwAlphaArg2);
 
   /* update statics */
   if (bFirst == TRUE)
     bFirst = FALSE;
   srcBlendLast = srcBlend;
   destBlendLast = destBlend;
+  bBlendEnableLast = bBlendEnable;
   dwAlphaOpLast = dwAlphaOp;
   dwAlphaArg1Last = dwAlphaArg1;
   dwAlphaArg2Last = dwAlphaArg2;
@@ -405,98 +322,64 @@ BOOL D3DGetAlphaKey() { return g_sD3Dinfo.bAlphaKey; }
 
 void D3DSetColourKeying(BOOL bKeyingOn)
 {
-  HRESULT hResult;
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr)
+    return;
 
   if (D3DGetAlphaKey() == TRUE)
   {
-    hResult = psDev->SetRenderState(D3DRENDERSTATE_ALPHATESTENABLE, bKeyingOn);
-    if (hResult != D3D_OK)
-      DBERROR(("D3DSetColourKeying: alpha test SetRenderState failed ({})", hResult));
+    pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, bKeyingOn);
   }
   else
   {
-    hResult = psDev->SetRenderState(D3DRENDERSTATE_BLENDENABLE, bKeyingOn);
-    if (hResult != D3D_OK)
-      DBERROR(("D3DSetColourKeying: blend enable SetRenderState failed ({})", hResult));
-    hResult = psDev->SetRenderState(D3DRENDERSTATE_COLORKEYENABLE, bKeyingOn);
-    if (hResult != D3D_OK)
-      DBERROR(("D3DSetColourKeying: colour key SetRenderState failed ({})", hResult));
+    pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, bKeyingOn);
+    /* Note: D3DRS_COLORKEYING is not available in DX9 - use alpha test instead */
   }
 }
 
 void D3DSetDepthWrite(BOOL bWriteEnable)
 {
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr)
+    return;
 
-  HRESULT hResult = psDev->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE,
-                                          bWriteEnable && g_sD3DGlob.Driver[g_sD3DGlob.uwCurrDriver].bDoesZBuffer);
-  if (hResult != D3D_OK)
-    DBERROR(("D3DSetDepthWrite: bWriteEnable SetRenderState failed ({})", hResult));
+  pDevice->SetRenderState(D3DRS_ZWRITEENABLE, bWriteEnable && g_sD3DGlob.bDoesZBuffer);
 }
 
 void D3DSetDepthCompare(D3DCMPFUNC depthCompare)
 {
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr)
+    return;
 
-  HRESULT hResult = psDev->SetRenderState(D3DRENDERSTATE_ZFUNC, depthCompare);
-  if (hResult != D3D_OK)
-    DBERROR(("D3DSetDepthCompare: depthCompare SetRenderState failed ({})", hResult));
+  pDevice->SetRenderState(D3DRS_ZFUNC, depthCompare);
 }
 
 void D3DSetCulling(BOOL bCullingOn)
 {
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
-  D3DCULL cullMode;
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr)
+    return;
 
-  if (bCullingOn == TRUE)
-    cullMode = D3DCULL_CCW;
-  else
-    cullMode = D3DCULL_NONE;
-
-  HRESULT hResult = psDev->SetRenderState(D3DRENDERSTATE_CULLMODE, cullMode);
-  if (hResult != D3D_OK)
-    DBERROR(("D3DSetCulling: cull mode SetRenderState failed ({})", hResult));
+  D3DCULL cullMode = bCullingOn ? D3DCULL_CCW : D3DCULL_NONE;
+  pDevice->SetRenderState(D3DRS_CULLMODE, cullMode);
 }
 
 /*
  * SetRenderState
  *
- * Sets the render state and light state for the current viewport.
+ * Sets the render state for the current viewport.
  */
-
 BOOL SetRenderState(void)
 {
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
-  D3DCLIPSTATUS status = {D3DCLIPSTATUS_EXTENTS2, 0, 640.0f, 0.0f, 480.0f, 0.0f, 0.0f, 0.0f};
-
-  //	/* set rendering defaults */
-  //	if ( g_sD3Dinfo.bHardware == TRUE )
-  //	{
-  //		g_sD3DGlob.TextureFilter     = D3DFILTER_NEAREST;//D3DFILTER_LINEAR
-  //	}
-  //	else
-  //	{
-  //		g_sD3DGlob.TextureFilter     = D3DFILTER_NEAREST;
-  //	}
+  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  if (pDevice == nullptr)
+    return FALSE;
 
   /* set rendering defaults */
-  //	if ( g_sD3Dinfo.bZBufferOn == TRUE )
-  //	{
-  //		g_sD3DGlob.bZBufferOn        = TRUE;
-  //		g_sD3DGlob.bZBufferCompareOn = TRUE;
-  //	}
-  //	else
-  //	{
-  //		g_sD3DGlob.bZBufferOn        = FALSE;
-  //		g_sD3DGlob.bZBufferCompareOn = FALSE;
-  //	}
-
   g_sD3DGlob.ShadeMode = D3DSHADE_GOURAUD;
   g_sD3DGlob.bPerspCorrect = FALSE;
-  g_sD3DGlob.TextureBlend = D3DTBLEND_MODULATEALPHA;
   g_sD3DGlob.bSubPixel = TRUE;
-  g_sD3DGlob.bLastPixel = TRUE;
   g_sD3DGlob.FillMode = D3DFILL_SOLID;
   g_sD3DGlob.bDithering = FALSE;
   g_sD3DGlob.bSpecular = TRUE;
@@ -504,42 +387,66 @@ BOOL SetRenderState(void)
   g_sD3DGlob.bFogEnabled = FALSE;
   g_sD3DGlob.FogColor = 0;
 
-  /* If no D3D Viewport, return true because it is not required */
-  if (!g_sD3DGlob.psD3DViewport3)
-    return TRUE;
+  /* Set viewport */
+  g_sD3DGlob.viewport.X = 0;
+  g_sD3DGlob.viewport.Y = 0;
+  g_sD3DGlob.viewport.Width = pie_GetVideoBufferWidth();
+  g_sD3DGlob.viewport.Height = pie_GetVideoBufferHeight();
+  g_sD3DGlob.viewport.MinZ = 0.0f;
+  g_sD3DGlob.viewport.MaxZ = 1.0f;
 
-  HRESULT hResult = psDev->BeginScene();
-  if (hResult != D3D_OK)
+  HRESULT hr = pDevice->SetViewport(&g_sD3DGlob.viewport);
+  if (FAILED(hr))
   {
-    DBERROR(("BeginScene failed in SetRenderState ({})", hResult));
-    return FALSE;
-  }
-
-  hResult = psDev->SetCurrentViewport(g_sD3DGlob.psD3DViewport3);
-  if (hResult != D3D_OK)
-  {
-    DBERROR(("SetViewport failed in SetRenderState ({})", hResult));
-    return FALSE;
-  }
-
-  /* set clip state */
-  check_hresult(psDev->SetClipStatus(&status));
-
-  hResult = psDev->EndScene();
-  if (hResult != D3D_OK)
-  {
-    DBERROR(("EndScene failed in SetRenderState ({})", hResult));
+    DBERROR(("SetRenderState: SetViewport failed (0x%x)", hr));
     return FALSE;
   }
 
   D3DSetCulling(FALSE);
 
+  /* Disable hardware lighting - we use pre-lit vertices */
+  pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
+
   if (D3DGetAlphaKey() == TRUE)
   {
-    check_hresult(hResult = psDev->SetRenderState(D3DRENDERSTATE_ALPHAFUNC, D3DCMP_NOTEQUAL));
-    check_hresult(hResult = psDev->SetRenderState(D3DRENDERSTATE_ALPHAREF, 0x00000000));
-    check_hresult(hResult = psDev->SetRenderState(D3DRENDERSTATE_ALPHATESTENABLE, TRUE));
+    pDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_NOTEQUAL);
+    pDevice->SetRenderState(D3DRS_ALPHAREF, 0x00000000);
+    pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
   }
+
+  /* Set shade mode */
+  pDevice->SetRenderState(D3DRS_SHADEMODE, g_sD3DGlob.ShadeMode);
+
+  /* Set fill mode */
+  pDevice->SetRenderState(D3DRS_FILLMODE, g_sD3DGlob.FillMode);
+
+  /* Enable Z-buffer */
+  if (g_sD3Dinfo.bZBufferOn)
+  {
+    pDevice->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
+    pDevice->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+    pDevice->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+    g_sD3DGlob.bDoesZBuffer = TRUE;
+  }
+  else
+  {
+    pDevice->SetRenderState(D3DRS_ZENABLE, D3DZB_FALSE);
+    g_sD3DGlob.bDoesZBuffer = FALSE;
+  }
+
+  /* Set texture stage states */
+  pDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+  pDevice->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+  pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+
+  /* Disable second texture stage */
+  pDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+  pDevice->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+
+  /* Set sampler states (DX9 uses sampler states instead of texture stage for filtering) */
+  pDevice->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+  pDevice->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+  pDevice->SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
 
   return TRUE;
 }
@@ -548,691 +455,60 @@ void D3DFreeTexturePage(TEXPAGE_D3D* psTexPage)
 {
   if (psTexPage != nullptr)
   {
-    /* release surface created by surfCreate in framework's surface.c */
-    //		surfRelease( psTexPage->psSurface );//surfaces not stored
-    RELEASE(psTexPage->psSurface);
-
-    RELEASE(psTexPage->psPalette);
     RELEASE(psTexPage->psTexture);
-    RELEASE(psTexPage->psMaterial);
+    RELEASE(psTexPage->psSurface);
+    /* psPalette and psMaterial are void* in DX9 - not used */
+    psTexPage->psPalette = nullptr;
+    psTexPage->psMaterial = nullptr;
   }
 }
 
+IDirect3DDevice9* d3d_GetDevice(void)
+{
+  return g_sD3DGlob.pDevice;
+}
+
+IDirect3D9* d3d_GetD3D(void)
+{
+  return g_sD3DGlob.pD3D;
+}
+
 /*
- * BitsPerPixelToBitDepth
- * Convert an integer bit per pixel number to a DirectDraw bit depth flag
+ * rend_InitD3D
+ *
+ * Initialize the 3D display system for DX9
  */
-
-DWORD BitsPerPixelToBitDepth(int iBpp)
-{
-  BOOL bValFound = TRUE;
-
-  switch (iBpp)
-  {
-    case 1:
-      return DDBD_1;
-    case 2:
-      return DDBD_2;
-    case 4:
-      return DDBD_4;
-    case 8:
-      return DDBD_8;
-    case 16:
-      return DDBD_16;
-    case 24:
-      return DDBD_24;
-    case 32:
-      return DDBD_32;
-
-    default:
-      bValFound = FALSE;
-  }
-
-  /* assert if got to here */
-  ASSERT_TEXT(bValFound == TRUE, "BitsPerPixelToBitDepth: Unknown bitsperpixel\n");
-
-  return static_cast<DWORD>(0);
-}
-
-/*
- * GetWindowsMode
- *
- * Record the current display mode in g_sD3DGlob.WindowsDisplay
- */
-
-BOOL GetWindowsMode(void)
-{
-  DDSURFACEDESC2 ddsd;
-
-  /* init structure */
-  memset(&ddsd, 0, sizeof(DDSURFACEDESC2));
-  ddsd.dwSize = sizeof(DDSURFACEDESC2);
-
-  /* get current mode */
-  HRESULT hResult = g_sD3DGlob.psDD4->GetDisplayMode(&ddsd);
-
-  if (hResult != DD_OK)
-  {
-    DBERROR(("GetDisplayMode failed ({})", hResult));
-
-    return FALSE;
-  }
-
-  /* store values */
-  g_sD3DGlob.WindowsDisplay.w = ddsd.dwWidth;
-  g_sD3DGlob.WindowsDisplay.h = ddsd.dwHeight;
-  g_sD3DGlob.WindowsDisplay.bpp = ddsd.ddpfPixelFormat.dwRGBBitCount;
-
-  return TRUE;
-}
-
-/*
- * EnumDeviceFunc
- *
- * Device enumeration callback.  Record information about the D3D device
- * reported by D3D.
- *
- * Returns value showing whether to cancel or continue enumeration.
- */
-
-static HRESULT WINAPI EnumDeviceFunc(LPGUID lpGuid, LPSTR lpDeviceDescription, LPSTR lpDeviceName, LPD3DDEVICEDESC lpHWDesc,
-                                     LPD3DDEVICEDESC lpHELDesc, LPVOID lpContext)
-{
-  lpContext;
-
-  DBPRINTF(("Direct3D device: desc %s, name %s\n", lpDeviceDescription, lpDeviceName));
-
-  /*
-   * Don't accept any hardware D3D devices if emulation only option is set
-   */
-  /*	//always enumerate all devices
-    if (lpHWDesc->dcmColorModel && !g_sD3Dinfo.bHardware)//not for reference renderer either
-    {
-      return D3DENUMRET_OK;
-    }
-  */
-  // reject old renders
-  if (strcmp(lpDeviceName, "Ramp Emulation") == 0)
-    return D3DENUMRET_OK;
-
-  if (strcmp(lpDeviceName, "MMX Emulation") == 0)
-    return D3DENUMRET_OK;
-
-#ifndef JEREMY
-  if (strcmp(lpDeviceName, "Reference Rasterizer") == 0)
-    return D3DENUMRET_OK;
-#endif
-
-  /*
-   * Record the D3D driver's information
-   */
-
-  memcpy(&g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].Guid, lpGuid, sizeof(GUID));
-  lstrcpyA(g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].szAbout, lpDeviceDescription);
-  lstrcpyA(g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].szName, lpDeviceName);
-
-  /*
-   * Is this a hardware device or software emulation?  Checking the color
-   * model for a valid model works.
-   */
-  if (lpHWDesc->dcmColorModel)
-  {
-    g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].bIsHardware = TRUE;
-    memcpy(&g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].Desc, lpHWDesc, sizeof(D3DDEVICEDESC));
-  }
-  else
-  {
-    g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].bIsHardware = FALSE;
-    memcpy(&g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].Desc, lpHELDesc, sizeof(D3DDEVICEDESC));
-  }
-
-  /*
-   * Does this driver do texture mapping?
-   */
-  g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].bDoesTextures =
-      g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].Desc.dpcTriCaps.dwTextureCaps & D3DPTEXTURECAPS_PERSPECTIVE ? TRUE : FALSE;
-
-  /*
-   * Can this driver use a z-buffer?
-   */
-  g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].bDoesZBuffer = g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].Desc.dwDeviceZBufferBitDepth ? TRUE : FALSE;
-
-  /*
-     * Can this driver render to the Windows display depth?
-     */
-  g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].bCanDoWindow = g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].Desc.dwDeviceRenderBitDepth &
-                                                            BitsPerPixelToBitDepth(g_sD3DGlob.WindowsDisplay.bpp)
-                                                              ? TRUE
-                                                              : FALSE;
-  if (!g_sD3DGlob.bIsPrimary)
-    g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].bCanDoWindow = FALSE;
-
-  g_sD3DGlob.uwNumDrivers++;
-
-  if (g_sD3DGlob.uwNumDrivers == MAXD3DDRIVERS)
-    return D3DENUMRET_CANCEL;
-
-  return D3DENUMRET_OK;
-}
-
-/*
- * GetSurfDesc
- *
- * Get the description of the given surface.  Returns the result of the
- * GetSurfaceDesc call.
- */
-
-HRESULT GetSurfDesc(LPDDSURFACEDESC2 lpDDSurfDesc, LPDIRECTDRAWSURFACE4 lpDDSurf)
-{
-  memset(lpDDSurfDesc, 0, sizeof(DDSURFACEDESC2));
-  lpDDSurfDesc->dwSize = sizeof(DDSURFACEDESC2);
-  HRESULT result = lpDDSurf->GetSurfaceDesc(lpDDSurfDesc);
-  return result;
-}
-
-//-------------------------------------------------------------------------
-// Create the z-buffer AFTER creating the back buffer and BEFORE creating
-// the d3ddevice.
-//
-// Note: before creating the z-buffer, apps may want to check the device
-// caps for the D3DPRASTERCAPS_ZBUFFERLESSHSR flag. This flag is true for
-// certain hardware that can do HSR (hidden-surface-removal) without a
-// z-buffer. For those devices, there is no need to create a z-buffer.
-//-------------------------------------------------------------------------
-
-static HRESULT WINAPI EnumZBufferCallback(DDPIXELFORMAT* pddpf, void* pddpfDesired)
-{
-  // If this is ANY type of depth-buffer, stop.
-  if (pddpf->dwFlags == DDPF_ZBUFFER)
-    if (pddpf->dwZBufferBitDepth == static_cast<DDPIXELFORMAT*>(pddpfDesired)->dwZBufferBitDepth)
-    {
-      memcpy(pddpfDesired, pddpf, sizeof(DDPIXELFORMAT));
-
-      // Return with D3DENUMRET_CANCEL to end the search.
-      return D3DENUMRET_CANCEL;
-    }
-
-  // Return with D3DENUMRET_OK to continue the search.
-  return D3DENUMRET_OK;
-}
-
-/*
- * CreateZBuffer
- *
- * Create a Z-Buffer of the appropriate depth and attach it to the back
- * buffer.
- */
-
-BOOL CreateZBuffer(int w, int h, int driver)
-{
-  DDSURFACEDESC2 ddsd;
-  DWORD devDepth;
-  HRESULT hResult;
-  DDPIXELFORMAT ddpfZBuffer;  // destination for callback
-  GUID pDeviceGUID;
-  /*
-   * Release any Z-Buffer that might be around just in case.
-   */
-  RELEASE(g_sD3DGlob.psZBuffer);
-
-  pDeviceGUID = g_sD3DGlob.Driver[g_sD3DGlob.uwCurrDriver].Guid;
-
-  /* get Z buffer bit depth from surface description for current surface */
-  devDepth = 16;
-
-  //set up the desired zBuffer format 
-  memset(&ddpfZBuffer, 0, sizeof(DDPIXELFORMAT));
-  ddpfZBuffer.dwFlags = DDPF_ZBUFFER;
-  ddpfZBuffer.dwZBufferBitDepth = devDepth;
-
-  hResult = g_sD3DGlob.psD3D3->EnumZBufferFormats(pDeviceGUID, EnumZBufferCallback, &ddpfZBuffer);
-
-  if (hResult != DD_OK)
-  {
-    DBERROR(("Enumerate Z-buffer formats failed ({})", hResult));
-
-    goto exit_with_error;
-  }
-
-  /* reset surface description structure */
-  memset(&ddsd, 0, sizeof(DDSURFACEDESC2));
-  ddsd.dwSize = sizeof(ddsd);
-
-  ddsd.dwFlags = DDSD_WIDTH | DDSD_HEIGHT | DDSD_CAPS | DDSD_PIXELFORMAT;
-  ddsd.ddsCaps.dwCaps = DDSCAPS_ZBUFFER;
-  ddsd.dwHeight = h;
-  ddsd.dwWidth = w;
-  memcpy(&ddsd.ddpfPixelFormat, &ddpfZBuffer, sizeof(DDPIXELFORMAT));
-
-  /*
-   * If this is a hardware D3D driver, the Z-Buffer MUST end up in video
-   * memory.  Otherwise, it MUST end up in system memory.
-   */
-  if (g_sD3DGlob.Driver[driver].bIsHardware)
-    ddsd.ddsCaps.dwCaps |= DDSCAPS_VIDEOMEMORY;
-  else
-    ddsd.ddsCaps.dwCaps |= DDSCAPS_SYSTEMMEMORY;
-
-  //create the zBuffer
-  hResult = g_sD3DGlob.psDD4->CreateSurface(&ddsd, &g_sD3DGlob.psZBuffer, nullptr);
-
-  if (hResult != DD_OK)
-  {
-    if (hResult == DDERR_OUTOFMEMORY || hResult == DDERR_OUTOFVIDEOMEMORY)
-    {
-        DBERROR(("There was not enough video memory to create the Z-buffer surface.\nTo run this program in a window of this size, please adjust your display settings for a smaller desktop area or a lower palette size and restart the program."
-              ));
-    }
-    else
-      DBERROR(("CreateSurface for Z-buffer failed ({})", hResult));
-
-    goto exit_with_error;
-  }
-
-  /*
-   * Attach the Z-buffer to the back buffer so D3D will find it
-   */
-  hResult = g_sD3DGlob.psBack4->AddAttachedSurface(g_sD3DGlob.psZBuffer);
-
-  if (hResult != DD_OK)
-  {
-    DBERROR(("AddAttachedBuffer failed for Z-Buffer ({})", hResult));
-    goto exit_with_error;
-  }
-
-  /*
-   * Find out if it ended up in video memory.
-   */
-  hResult = GetSurfDesc(&ddsd, g_sD3DGlob.psZBuffer);
-
-  if (hResult != DD_OK)
-  {
-    DBERROR(("Failed to get surface description of Z buffer ({})", hResult));
-    goto exit_with_error;
-  }
-
-  g_sD3DGlob.bZBufferInVideo = ddsd.ddsCaps.dwCaps & DDSCAPS_VIDEOMEMORY ? TRUE : FALSE;
-
-  if (g_sD3DGlob.Driver[driver].bIsHardware && !g_sD3DGlob.bZBufferInVideo)
-  {
-    DBERROR(("Could not fit the Z-buffer in video memory for this hardware device.\n"));
-    goto exit_with_error;
-  }
-
-  return TRUE;
-
-exit_with_error: RELEASE(g_sD3DGlob.psZBuffer);
-
-  return FALSE;
-}
-
-/*
- * GetClientWin
- *
- * Gets the client window size and sets it in the g_sD3DGlob structure
- */
-
-/*
-void
-GetClientWin( HWND hWnd )
-{
-  RECT	rc;
-
-  g_sD3DGlob.posClientOnPrimary.x = 0;
-  g_sD3DGlob.posClientOnPrimary.y = 0;
-
-  if ( screenGetMode() == SCREEN_WINDOWED )
-  {
-    ClientToScreen( hWnd, &g_sD3DGlob.posClientOnPrimary );
-    GetClientRect( hWnd, &rc );
-    g_sD3DGlob.sizeClient.cx = rc.right;
-    g_sD3DGlob.sizeClient.cy = rc.bottom;
-  }
-  else
-  {
-    // In the fullscreen case, we must be careful because if the window
-    // frame has been drawn, the client size has shrunk and this can
-    // cause problems, so it's best to report the entire screen.
-
-    g_sD3DGlob.sizeClient.cx = 640;
-    g_sD3DGlob.sizeClient.cy = 480;
-  }
-}
-*/
-
-/*
- * EnumTextureFormatsCallback
- *
- * Record information about each texture format the current D3D driver can
- * support. Choose one as the default format (paletted formats are prefered)
- * and return it through lpContext.
- */
-
-static HRESULT CALLBACK EnumTextureFormatsCallback(LPDDPIXELFORMAT lpDDPF, LPVOID lpContext)
-{
-  unsigned long m;
-  int r, g, b;
-  auto lpStartFormat = static_cast<int*>(lpContext);
-
-  /* Record the DDSURFACEDESC2 of this texture format */
-  memset(&g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats], 0, sizeof(TEXTUREFORMAT));
-  memcpy(&g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].ddsd, lpDDPF, sizeof(DDSURFACEDESC2));
-
-  /* Is this format palettized?  How many bits?
-   * Otherwise, how many RGB bits?
-   */
-  if (lpDDPF->dwFlags & DDPF_PALETTEINDEXED8)
-  {
-    g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].bPalettized = TRUE;
-    g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].uwIndexBPP = 8;
-  }
-  else if (lpDDPF->dwFlags & DDPF_PALETTEINDEXED4)
-  {
-    g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].bPalettized = TRUE;
-    g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].uwIndexBPP = 4;
-  }
-  else
-  {
-    if (lpDDPF->dwFlags & DDPF_ALPHAPIXELS)
-    {
-      if (D3DGetAlphaKey() == TRUE)
-        g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].bAlphaKeyed = TRUE;
-      else
-        /* don't enum alphakeyed formats */
-        return DDENUMRET_OK;
-    }
-
-    g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].bPalettized = FALSE;
-    g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].uwIndexBPP = 0;
-    for (r = 0, m = lpDDPF->dwRBitMask; !(m & 1); r++, m >>= 1);
-    for (r = 0; m & 1; r++, m >>= 1);
-    for (g = 0, m = lpDDPF->dwGBitMask; !(m & 1); g++, m >>= 1);
-    for (g = 0; m & 1; g++, m >>= 1);
-    for (b = 0, m = lpDDPF->dwBBitMask; !(m & 1); b++, m >>= 1);
-    for (b = 0; m & 1; b++, m >>= 1);
-
-    g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].uwRedBPP = r;
-    g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].uwGreenBPP = g;
-    g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].uwBlueBPP = b;
-  }
-
-  /*
-   * If lpStartFormat is -1, this is the first format.  Select it.
-   */
-  if (*lpStartFormat == -1)
-    *lpStartFormat = g_sD3DGlob.uwNumTextureFormats;
-
-  if (D3DGetAlphaKey() == TRUE)
-  {
-    BOOL bOK = FALSE;
-
-    /*
-     * If this format is 16-bit alpha keyed, select it.
-     */
-    if (g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].bAlphaKeyed)
-      bOK = TRUE;
-      /*
-     * If this format is paletted, select it.
-     */
-    else if (g_sD3DGlob.TextureFormat[g_sD3DGlob.uwNumTextureFormats].bPalettized)
-      bOK = TRUE;
-
-    if (bOK == TRUE)
-    {
-      *lpStartFormat = g_sD3DGlob.uwNumTextureFormats;
-      g_sD3DGlob.uwCurrTextureFormat = g_sD3DGlob.uwNumTextureFormats;
-      return DDENUMRET_CANCEL;
-    }
-  }
-
-  g_sD3DGlob.uwNumTextureFormats++;
-
-  return DDENUMRET_OK;
-}
-
-LPDIRECT3DDEVICE3 d3d_GetpsD3DDevice3(void)
-{
-  ASSERT_TEXT(g_sD3DGlob.psD3DDevice3 != NULL, "dx6_GetpsD3DDevice3(), Device not set.");
-  return g_sD3DGlob.psD3DDevice3;
-}
-
-LPDIRECT3D3 d3d_GetpsD3D(void) { return g_sD3DGlob.psD3D3; }
-
-LPDIRECTDRAW4 d3d_GetpsDD4(void) { return g_sD3DGlob.psDD4; }
-
-/*
- * CreateDevice
- *
- * Create the D3D device and enumerate the texture formats
- */
-
-BOOL CreateDevice(int iDriver)
-{
-  DDSURFACEDESC2 sDDSurfDesc;
-
-  /* release previous device (if any) */
-  RELEASE(g_sD3DGlob.psD3DDevice3);
-
-  /* init surface description struct */
-  memset(&sDDSurfDesc, 0, sizeof(DDSURFACEDESC2));
-  sDDSurfDesc.dwSize = sizeof(DDSURFACEDESC2);
-
-  /* get back buffer surface description */
-  HRESULT hResult = g_sD3DGlob.psBack4->GetSurfaceDesc(&sDDSurfDesc);
-  if (hResult != DD_OK)
-  {
-    DBERROR(("CreateDevice: GetSurfaceDesc for back buffer failed ({})", hResult));
-    goto exit_with_error;
-  }
-
-  /* check whether back buffer in video memory */
-  g_sD3DGlob.bBackBufferInVideo = sDDSurfDesc.ddsCaps.dwCaps & DDSCAPS_VIDEOMEMORY ? TRUE : FALSE;
-
-  /* check back buffer in video memory for hardware rendering */
-  if (g_sD3DGlob.Driver[g_sD3DGlob.uwCurrDriver].bIsHardware && !g_sD3DGlob.bBackBufferInVideo)
-  {
-    DBERROR(("Back buffer must be in video memory for hardware rendering.\n"));
-    goto exit_with_error;
-  }
-
-  /* create D3D device */
-  hResult = g_sD3DGlob.psD3D3->CreateDevice(g_sD3DGlob.Driver[g_sD3DGlob.uwCurrDriver].Guid, g_sD3DGlob.psBack4, &g_sD3DGlob.psD3DDevice3,
-                                            nullptr);
-
-  if (hResult != DD_OK)
-  {
-    DBERROR(("Create D3D device failed ({})", hResult));
-    goto exit_with_error;
-  }
-
-  return TRUE;
-
-exit_with_error: RELEASE(g_sD3DGlob.psD3DDevice3);
-
-  return FALSE;
-}
-
-/*
- * ChooseDriver
- *
- * Enumerates Direct3D drivers and picks one
- */
-
-BOOL ChooseDriver(void)
-{
-  BOOL bDriverFound = FALSE;
-  int8_t seps[] = " ,\t\n";
-  //	int8_t		*token;
-
-  /* zero drivers */
-  g_sD3DGlob.uwNumDrivers = 0;
-
-  /* get available devices */
-  HRESULT hResult = g_sD3DGlob.psD3D3->EnumDevices(EnumDeviceFunc, nullptr);
-
-  if (hResult != DD_OK)
-  {
-    DBERROR(("ChooseDriver: Error in enumeration of drivers({})", hResult));
-
-    return FALSE;
-  }
-
-  /* init current driver */
-  UWORD uwDriver = 0;
-
-  // choose driver 
-  while (uwDriver < g_sD3DGlob.uwNumDrivers && bDriverFound == FALSE)
-    if (strcmp(g_sD3DGlob.Driver[uwDriver].szName, pie_GetDirect3DDeviceName()) == 0)
-    {
-      bDriverFound = TRUE;
-      g_sD3DGlob.uwCurrDriver = uwDriver;
-    }
-    else
-    /* check next driver */
-      uwDriver++;
-
-  /* if hardware driver not found use driver 0
-   * (assumed to be Microsoft Ramp Driver)
-   */
-  if (bDriverFound == FALSE)
-  {
-    g_sD3DGlob.uwCurrDriver = 0;
-    uwDriver = 0;
-    return TRUE;
-  }
-
-  return TRUE;
-}
-
-/*
- * CreateViewport
- *
- * Creates the D3D viewport object
- */
-
-static BOOL CreateViewport(DWORD dwWidth, DWORD dwHeight)
-{
-  D3DVIEWPORT2 viewData;
-
-  /* release current viewport if assigned */
-  RELEASE(g_sD3DGlob.psD3DViewport3);
-
-  /* Create the D3D viewport object */
-  HRESULT hResult = g_sD3DGlob.psD3D3->CreateViewport(&g_sD3DGlob.psD3DViewport3, nullptr);
-  if (hResult != D3D_OK)
-  {
-    DBERROR(("Create D3D viewport failed ({})", hResult));
-    goto exit_with_error;
-  }
-
-  /* Add the viewport to the D3D device */
-  hResult = g_sD3DGlob.psD3DDevice3->AddViewport(g_sD3DGlob.psD3DViewport3);
-  if (hResult != D3D_OK)
-  {
-    DBERROR(("Add D3D viewport failed ({})", hResult));
-    goto exit_with_error;
-  }
-
-  /* Setup the viewport for a reasonable viewing area */
-  memset(&viewData, 0, sizeof(D3DVIEWPORT));
-  viewData.dwSize = sizeof(D3DVIEWPORT);
-  viewData.dwX = 0;
-  viewData.dwY = 0;
-  viewData.dwWidth = dwWidth;
-  viewData.dwHeight = dwHeight;
-  viewData.dvClipX = D3DVAL(-1.0);
-  viewData.dvClipY = D3DVAL(1.0);
-  viewData.dvClipWidth = D3DVAL(2.0);
-  viewData.dvClipHeight = D3DVAL(2.0);
-  viewData.dvMinZ = D3DVAL(0.0);
-  viewData.dvMaxZ = D3DVAL(1.0);
-
-  hResult = g_sD3DGlob.psD3DViewport3->SetViewport2(&viewData);
-  if (hResult != D3D_OK)
-  {
-    DBERROR(("SetViewport failed ({})", hResult));
-    goto exit_with_error;
-  }
-
-  return TRUE;
-
-exit_with_error: RELEASE(g_sD3DGlob.psD3DViewport3);
-
-  return FALSE;
-}
-
-/*
- * disp3D_Initialize
- *
- * Initialize the 3D display system
- *
- * Returns FALSE on error.
- */
-
 BOOL rend_InitD3D(void)
 {
   /* init globals struct */
-  memset(&g_sD3DGlob, 0, sizeof(DISP3DGLOBALS));
+  memset(&g_sD3DGlob, 0, sizeof(DISP3D9GLOBALS));
 
-  /* get local copy of DirectDraw object pointer from framework */
-  g_sD3DGlob.psDD4 = screenGetDDObject();
+  /* get D3D9 object and device from screen module */
+  g_sD3DGlob.pD3D = screenGetD3D();
+  g_sD3DGlob.pDevice = screenGetDevice();
 
-  /* get local copy of back buffer pointer from framework */
-  g_sD3DGlob.psBack4 = screenGetSurface();
-
-  //no handled in the framework	/* look for 2nd video card (3dfx?) */
-  //	D3DEnumDDrawDevices(); 
-
-  /* Retrieve the Direct3D interface from the DirectDraw object */
-  if (g_sD3DGlob.psD3D3 == nullptr)
+  if (g_sD3DGlob.pD3D == nullptr || g_sD3DGlob.pDevice == nullptr)
   {
-    HRESULT hRes = g_sD3DGlob.psDD4->QueryInterface(IID_IDirect3D3, (LPVOID*)&g_sD3DGlob.psD3D3);
-    if (hRes != D3D_OK)
-    {
-      DBERROR(("InitD3D: couldn't create Direct3D3 driver object"));
-      return FALSE;
-    }
+    DBERROR(("rend_InitD3D: D3D9 not initialized by screen module"));
+    return FALSE;
   }
 
-  /* get current Windows mode data */
-  if (GetWindowsMode() == FALSE)
-  {
-    DBERROR(("disp3D_Initialize: Couldn't get WindowsMode.\n"));
-
-    goto exit_with_error;
-  }
-
-  /* Get the available drivers from Direct3D and pick one */
-  ATTEMPT(ChooseDriver());
-
-  if (g_sD3Dinfo.bHardware == TRUE)
-    /* Create the Z-buffer */
-    ATTEMPT(CreateZBuffer(pie_GetVideoBufferWidth(), pie_GetVideoBufferHeight(), g_sD3DGlob.uwCurrDriver));
-
-  /* create the D3D device */
-  ATTEMPT(CreateDevice(g_sD3DGlob.uwCurrDriver));
+  /* Get device caps */
+  D3DGetCaps();
 
   /* check blending modes */
   D3DValidateDevice();
-  D3DGetCaps();
 
   /* init texture manager */
   dtm_Initialize();
 
-  /* create viewpoint */
-  ATTEMPT(CreateViewport(pie_GetVideoBufferWidth(), pie_GetVideoBufferHeight()));
-
   /* set initial rendering state */
   ATTEMPT(SetRenderState());
 
+  DBPRINTF(("D3D9: rend_InitD3D complete\n"));
   return TRUE;
 
-exit_with_error: RELEASE(g_sD3DGlob.psD3DDevice3);
-  RELEASE(g_sD3DGlob.psPalette);
-  RELEASE(g_sD3DGlob.psD3DViewport3);
-
-  if (g_sD3Dinfo.bHardware == TRUE) { RELEASE(g_sD3DGlob.psZBuffer); }
-
+exit_with_error:
   return FALSE;
 }
 
@@ -1249,14 +525,13 @@ void D3DTestCooperativeLevel(BOOL bGotFocus)
 {
   static BOOL bReInit = FALSE;
 
-  HRESULT hRes = screenGetDDObject()->TestCooperativeLevel();
-
-  if (hRes == DDERR_NOEXCLUSIVEMODE)
+  if (!screenTestCooperativeLevel())
+  {
     bReInit = TRUE;
+  }
   else if (bGotFocus == TRUE && bReInit == TRUE)
   {
     D3DReInit();
     bReInit = FALSE;
   }
 }
-

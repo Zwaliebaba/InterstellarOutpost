@@ -1,7 +1,7 @@
 #pragma once
 
-#include <d3d.h>
-#pragma warning (default : 4201 4214 4115)
+#include <d3d9.h>
 
-/* Turn a DD, D3D, or D3DRM error code into a string */
+/* Turn a D3D9 error code into a string */
 extern const char* DDErrorToString(HRESULT error);
+extern const char* D3D9ErrorToString(HRESULT error);

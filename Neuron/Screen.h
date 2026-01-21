@@ -1,31 +1,34 @@
 /*
  * Screen.h
  *
- * Interface to the Direct Draw double buffered display.
+ * Interface to the DirectX 9 display system.
  *
  */
 #ifndef _screen_h
 #define _screen_h
 
-#include <ddraw.h>
+#include <d3d9.h>
 
 /* Free up a COM object */
 #undef RELEASE
 #define RELEASE(x) if ((x) != NULL) {(void)(x)->Release(); (x) = NULL;}
 
-/* Return a pointer to the Direct Draw objects */
-extern LPDIRECTDRAW4 screenGetDDObject(void);
+/* Return a pointer to the Direct3D9 object */
+extern IDirect3D9* screenGetD3D(void);
 
-/* Return a pointer to the Direct Draw back buffer surface */
-extern LPDIRECTDRAWSURFACE4 screenGetSurface(void);
+/* Return a pointer to the Direct3D9 device */
+extern IDirect3DDevice9* screenGetDevice(void);
 
-/* Return a pointer to the front buffer pixel format */
-extern DDPIXELFORMAT* screenGetFrontBufferPixelFormat(void);
+/* Return a pointer to the back buffer surface */
+extern IDirect3DSurface9* screenGetBackBuffer(void);
 
-/* Return a pointer to the back buffer pixel format */
-extern DDPIXELFORMAT* screenGetBackBufferPixelFormat(void);
+/* Get back buffer format */
+extern D3DFORMAT screenGetBackBufferFormat(void);
 
-/* Flip back and front buffers */
+/* Get depth buffer format */
+extern D3DFORMAT screenGetDepthFormat(void);
+
+/* Flip back and front buffers (Present) */
 extern void screenFlip(BOOL clearBackBuffer);
 
 /* backDrop */
@@ -51,31 +54,21 @@ using SCREEN_MODE = enum _screen_mode
 /* Get display mode (windowed or full screen) */
 extern SCREEN_MODE screenGetMode(void);
 
-/* Set palette entries for the display buffer
- * first specifies the first palette entry. count the number of entries
- * The psPalette should have at least first + count entries in it.
- */
+/* Set palette entries (legacy support) */
 extern void screenSetPalette(UDWORD first, UDWORD count, PALETTEENTRY* psPalette);
 
 /* Return the best colour match when in a palettised mode */
 extern uint8_t screenGetPalEntry(uint8_t red, uint8_t green, uint8_t blue);
 
-/* Blit the source rectangle of the surface
- * to the back buffer at the given location.
- * The blit is clipped to the screen size.
- */
-extern void screenBlit(SDWORD destX, SDWORD destY,		// The location on screen
-                       LPDIRECTDRAWSURFACE4 psSurf,		// The surface to blit from
-                       UDWORD srcX, UDWORD srcY, UDWORD width, UDWORD height);	// The source rectangle from the surface
-
-// The tile number
-
 /* Return the actual value that will be poked into screen memory
- * given an RGB value.  The value is padded with zeros up to a
- * UDWORD but is based on the bit depth of the screen mode.
+ * given an RGB value.
  */
 extern UDWORD screenGetCacheColour(uint8_t red, uint8_t green, uint8_t blue);
 
-/* Draw an ellipse, and therefore circles too by specifying bounding box */
+/* Clear the back buffer */
+extern void screenClear(D3DCOLOR color);
+
+/* Test cooperative level and handle device lost */
+extern BOOL screenTestCooperativeLevel(void);
 
 #endif

@@ -26,7 +26,6 @@
     <ClCompile Include="Button.cpp" />
     <ClCompile Include="CodePrint.cpp" />
     <ClCompile Include="Cursor.cpp" />
-    <ClCompile Include="D3D9Device.cpp" />
     <ClCompile Include="D3dmode.cpp" />
     <ClCompile Include="D3drender.cpp" />
     <ClCompile Include="Dderror.cpp" />
@@ -114,7 +113,6 @@
     <ClInclude Include="Button.h" />
     <ClInclude Include="CodePrint.h" />
     <ClInclude Include="Cursor.h" />
-    <ClInclude Include="D3D9Device.h" />
     <ClInclude Include="d3dmode.h" />
     <ClInclude Include="d3drender.h" />
     <ClInclude Include="Dderror.h" />

@@ -62,12 +62,17 @@ UDWORD pie_GetVideoBufferHeight(void) { return (videoBufferHeight); }
 
 void pie_Set2DClip(int x0, int y0, int x1, int y1)
 {
+  static BOOL bFirstCall = TRUE;
+  if (bFirstCall)
   {
-    rendSurface.clip.left = x0;
-    rendSurface.clip.top = y0;
-    rendSurface.clip.right = x1;
-    rendSurface.clip.bottom = y1;
+    DBPRINTF(("pie_Set2DClip: Initial clip region set to (%d,%d)-(%d,%d)\n", x0, y0, x1, y1));
+    bFirstCall = FALSE;
   }
+
+  rendSurface.clip.left = x0;
+  rendSurface.clip.top = y0;
+  rendSurface.clip.right = x1;
+  rendSurface.clip.bottom = y1;
 }
 
 //*************************************************************************

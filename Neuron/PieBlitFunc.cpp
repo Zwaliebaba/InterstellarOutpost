@@ -345,95 +345,15 @@ void pie_RenderRadar(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y
 
 /*	Converts an 8 bit raw (palettised) source image to
 	a 16 bit argb destination image 
+	DX9 Note: We now use 32-bit ARGB, but keep 16-bit output for compatibility
 */
 void bufferTo16Bit(const uint8_t* origBuffer, UWORD* newBuffer, BOOL b3DFX)
 {
-  BYTE ap = 0, ac = 0, rp = 0, rc = 0, gp = 0, gc = 0, bp = 0, bc = 0;
-
-  if (b3DFX)
-  {
-    // 565 RGB
-    ap = 16;
-    ac = 0;
-    rp = 11;
-    rc = 5;
-    gp = 5;
-    gc = 6;
-    bp = 0;
-    bc = 5;
-  }
-  else
-  {
-    DDPIXELFORMAT* DDPixelFormat = screenGetBackBufferPixelFormat();
-    /*
-    // Cannot playback if not 16bit mode 
-    */
-    if (DDPixelFormat->dwRGBBitCount == 16)
-    {
-      /*
-      // Find out the RGB type of the surface and tell the codec...
-      */
-      ULONG mask = DDPixelFormat->dwRGBAlphaBitMask;
-      if (mask != 0)
-      {
-        while (!(mask & 1))
-        {
-          mask >>= 1;
-          ap++;
-        }
-      }
-      while ((mask & 1))
-      {
-        mask >>= 1;
-        ac++;
-      }
-
-      mask = DDPixelFormat->dwRBitMask;
-      if (mask != 0)
-      {
-        while (!(mask & 1))
-        {
-          mask >>= 1;
-          rp++;
-        }
-      }
-      while ((mask & 1))
-      {
-        mask >>= 1;
-        rc++;
-      }
-
-      mask = DDPixelFormat->dwGBitMask;
-      if (mask != 0)
-      {
-        while (!(mask & 1))
-        {
-          mask >>= 1;
-          gp++;
-        }
-      }
-      while ((mask & 1))
-      {
-        mask >>= 1;
-        gc++;
-      }
-
-      mask = DDPixelFormat->dwBBitMask;
-      if (mask != 0)
-      {
-        while (!(mask & 1))
-        {
-          mask >>= 1;
-          bp++;
-        }
-      }
-      while ((mask & 1))
-      {
-        mask >>= 1;
-        bc++;
-      }
-    }
-  }
+  /* DX9 uses 32-bit color, but for backward compatibility we output 16-bit 565 RGB */
+  BYTE rp = 11, rc = 5, gp = 5, gc = 6, bp = 0, bc = 5;
+  
+  /* 565 RGB format for all cases in DX9 */
+  (void)b3DFX; /* Unused in DX9 */
 
   /*
     640*480, 8 bit colour source image 
@@ -473,16 +393,9 @@ void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX)
   CHAR backd[128];
   SDWORD bitDepth;
 
-  if (b3DFX)
-    bitDepth = 16;
-  else
-  {
-    DDPIXELFORMAT* pDDPixelFormat = screenGetBackBufferPixelFormat();
-    if (pDDPixelFormat->dwRGBBitCount >= 16)
-      bitDepth = 16;
-    else
-      bitDepth = 8;
-  }
+  /* DX9 always uses 16-bit or higher */
+  (void)b3DFX;
+  bitDepth = 16;
 
   //randomly load in a backdrop piccy.
   srand(static_cast<unsigned>(time(nullptr)));
@@ -551,9 +464,11 @@ void pie_D3DSetupRenderForFlip(SDWORD surfaceOffsetX, SDWORD surfaceOffsetY, UWO
 
 void pie_D3DRenderForFlip(void)
 {
+  /* DX9: Rendering to surface is handled differently - through textures */
+  /* This function is kept for compatibility but does nothing in DX9 */
   if (pgSrcData != nullptr)
   {
-    pie_RenderImageToSurface(screenGetSurface(), gSurfaceOffsetX, gSurfaceOffsetY, pgSrcData, gSrcWidth, gSrcHeight, gSrcStride);
+    /* TODO: Implement texture-based rendering if needed */
     pgSrcData = nullptr;
   }
 }

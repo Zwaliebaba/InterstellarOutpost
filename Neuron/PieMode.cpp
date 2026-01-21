@@ -22,7 +22,6 @@ BOOL pie_Initialize(SDWORD mode)
   _TEX_INDEX = 0;
 
   //mode specific initialisation
-  pie_SetRenderEngine(ENGINE_D3D);
   rendSurface.usr = mode;
 
   if (_mode_D3D_HAL())
@@ -41,7 +40,6 @@ BOOL pie_Initialize(SDWORD mode)
 void pie_ShutDown(void)
 {
   _close_D3D();
-  pie_SetRenderEngine(ENGINE_UNDEFINED);
 }
 
 void pie_ScreenFlip(CLEAR_MODE clearMode)

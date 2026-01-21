@@ -536,7 +536,7 @@ void frameShutDown(void)
 
     screenShutDown();
   }
-  else { RELEASE(psDD); }
+  /* DX9: D3D object is managed by screen module */
 
   /* Free the default cursor */
   DestroyCursor(hCursor);

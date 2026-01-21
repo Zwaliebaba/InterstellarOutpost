@@ -26,90 +26,12 @@ UWORD palette16Bit[PALETTE_SIZE];	//16 bit version of the present palette
 
 BOOL pal_Make16BitPalette(void)
 {
-  BYTE ap = 0, ac = 0, rp = 0, rc = 0, gp = 0, gc = 0, bp = 0, bc = 0;
-
-  /*
-	// Cannot convert iof not 16bit mode 
-	*/
-
-  DDPIXELFORMAT* DDPixelFormat = screenGetFrontBufferPixelFormat();
-
-  if (DDPixelFormat == nullptr)
-    return FALSE;
+  /* DX9: Use 565 RGB format for 16-bit palette */
+  BYTE rp = 11, rc = 5, gp = 5, gc = 6, bp = 0, bc = 5;
 
   iColour* psPal = pie_GetGamePal();
-
-  /*
-  // Cannot playback if not 16bit mode 
-  */
-  if (DDPixelFormat->dwRGBBitCount == 16)
-  {
-    /*
-    // Find out the RGB type of the surface and tell the codec...
-    */
-    ULONG mask = DDPixelFormat->dwRGBAlphaBitMask;
-
-    if (mask != 0)
-      while (!(mask & 1))
-      {
-        mask >>= 1;
-        ap++;
-      }
-
-    while ((mask & 1))
-    {
-      mask >>= 1;
-      ac++;
-    }
-
-    mask = DDPixelFormat->dwRBitMask;
-
-    if (mask != 0)
-      while (!(mask & 1))
-      {
-        mask >>= 1;
-        rp++;
-      }
-
-    while ((mask & 1))
-    {
-      mask >>= 1;
-      rc++;
-    }
-
-    mask = DDPixelFormat->dwGBitMask;
-
-    if (mask != 0)
-      while (!(mask & 1))
-      {
-        mask >>= 1;
-        gp++;
-      }
-
-    while ((mask & 1))
-    {
-      mask >>= 1;
-      gc++;
-    }
-
-    mask = DDPixelFormat->dwBBitMask;
-
-    if (mask != 0)
-      while (!(mask & 1))
-      {
-        mask >>= 1;
-        bp++;
-      }
-
-    while ((mask & 1))
-    {
-      mask >>= 1;
-      bc++;
-    }
-  }
-  else
-  //if not 16 bit use blue 5 only so we know the problem
-    bc = 5;
+  if (psPal == nullptr)
+    return FALSE;
 
   UWORD alpha = 0;
 
@@ -120,17 +42,15 @@ BOOL pal_Make16BitPalette(void)
     UWORD green = psPal[i].g;
     UWORD blue = psPal[i].b;
 
-    alpha >>= (8 - ac);
     red >>= (8 - rc);
-    blue >>= (8 - bc);
     green >>= (8 - gc);
+    blue >>= (8 - bc);
 
-    alpha <<= ap;
     red <<= rp;
-    blue <<= bp;
     green <<= gp;
+    blue <<= bp;
 
-    palette16Bit[i] = alpha + red + green + blue;
+    palette16Bit[i] = red + green + blue;
     alpha = 0xff;//alpha = 0xff when i > 0
   }
   return (TRUE);

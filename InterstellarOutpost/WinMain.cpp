@@ -201,13 +201,10 @@ init: //jump here from the end if re_initialising
     {
       frameRet = frameUpdate();
 
-      if (pie_GetRenderEngine() == ENGINE_D3D)
-      {
-        if (frameRet == FRAME_SETFOCUS)
-          D3DTestCooperativeLevel(TRUE);
-        else
-          D3DTestCooperativeLevel(FALSE);
-      }
+      if (frameRet == FRAME_SETFOCUS)
+        D3DTestCooperativeLevel(TRUE);
+      else
+        D3DTestCooperativeLevel(FALSE);
 
       switch (frameRet)
       {

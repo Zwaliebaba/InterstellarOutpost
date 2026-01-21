@@ -181,11 +181,8 @@ void loadMapPreview(void)
   for (col = 0; col < 16; col += 1)
     coltab[col] = pal_GetNearestColour(col * 16, col * 16, col * 16);
 
-  DDPIXELFORMAT* pDDPixelFormat = screenGetBackBufferPixelFormat();
-  if (pDDPixelFormat->dwRGBBitCount >= 16)
-    bitDepth = 16;
-  else
-    bitDepth = 8;
+  /* DX9 always uses 16-bit or higher */
+  bitDepth = 16;
 
   backDropSprite.width = BACKDROP_WIDTH;
   backDropSprite.height = BACKDROP_HEIGHT;
@@ -1600,22 +1597,11 @@ void stopJoining(void)
 
   if (ingame.bHostSetup)
   {
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
 #ifdef COVERMOUNT
-				pie_LoadBackDrop(SCREEN_COVERMOUNT,TRUE);
+    pie_LoadBackDrop(SCREEN_COVERMOUNT,FALSE);
 #else
-      pie_LoadBackDrop(SCREEN_RANDOMBDROP,TRUE);
+    pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
 #endif
-    }
-    else
-    {
-#ifdef COVERMOUNT
-				pie_LoadBackDrop(SCREEN_COVERMOUNT,FALSE);
-#else
-      pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
-#endif
-    }
   }
 }
 
@@ -3339,13 +3325,6 @@ void displayMultiBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* p
 
   if (Grey)																	// disabled, render something over it!
   {
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      pie_SetSwirlyBoxes(FALSE);
-      iV_UniTransBoxFill(x, y, x + psWidget->width, y + psWidget->height, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
-      pie_SetSwirlyBoxes(TRUE);
-    }
-    else
       iV_TransBoxFill(x, y, x + psWidget->width, y + psWidget->height);
   }
 }

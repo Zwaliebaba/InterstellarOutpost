@@ -31,10 +31,10 @@ extern BOOL screenInitialize(UDWORD width,			// Display width
                              HWND hWindow);		// The main windows handle
 
 
-/* Release the DD objects */
+/* Release the D3D objects */
 extern void screenShutDown(void);
 
-/* Restore the direct draw surfaces - internal use only */
+/* Handle device lost/reset */
 extern void screenRestoreSurfaces(void);
 
 /* Deal with windows messages to maintain the state of the keyboard and mouse */
@@ -45,24 +45,15 @@ extern void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam);
  */
 extern void inputNewFrame(void);
 
-/* The list of surfaces structure */
-using SURFACE_LIST = struct _surface_list
-{
-  LPDIRECTDRAWSURFACE4 psSurface;
-  struct _surface_list* psNext;
-};
-
-/* The list of surfaces */
-extern SURFACE_LIST* psSurfaces;
-
 /* Release all the allocated surfaces */
 extern void surfShutDown(void);
 
 /* Free current currently open widget file */
 BOOL FreeCurrentWDG(void);
 
-/* The Direct Draw object */
-extern LPDIRECTDRAW4 psDD;
+/* The Direct3D9 objects */
+extern IDirect3D9* g_pD3D;
+extern IDirect3DDevice9* g_pD3DDevice;
 
 /* The Current screen size and bit depth */
 extern UDWORD screenWidth;
@@ -75,8 +66,7 @@ enum DISPLAY_MODES
   MODE_BOTH,			// Can run both windowed and full screen
   MODE_WINDOWED,		// Can only run windowed, not full screen
   MODE_FULLSCREEN,	// Can only run full screen not windowed
-  MODE_8BITFUDGE,		// Runs 8 bit full screen, then true colour windowed
-  // blitting the 8 bit back buffer to the windows display
+  MODE_8BITFUDGE,		// Legacy - not used in DX9
 };
 
 /* The current screen mode (full screen/windowed) */
@@ -84,16 +74,6 @@ extern SCREEN_MODE screenMode;
 
 /* Which mode (of operation) the library is running in */
 extern DISPLAY_MODES displayMode;
-
-/* The Front and back buffers */
-extern LPDIRECTDRAWSURFACE4 psFront;
-extern LPDIRECTDRAWSURFACE4 psBack;
-
-/* The Pixel format of the back buffer */
-extern DDPIXELFORMAT sBackBufferPixelFormat;
-
-/* Window's Pixel format */
-extern DDPIXELFORMAT sWinPixelFormat;
 
 // The possible flip states
 using FLIP_STATE = enum _flip_state

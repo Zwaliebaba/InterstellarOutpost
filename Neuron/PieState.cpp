@@ -41,7 +41,6 @@ enum ALPHA_MODE
 
 struct RENDER_STATE
 {
-  REND_ENGINE rendEngine;
   BOOL bHardware;
   DEPTH_MODE depthBuffer;
   BOOL translucent;
@@ -90,6 +89,9 @@ static void pie_SetTranslucencyMode(TRANSLUCENCY_MODE transMode);
 
 void pie_SetDefaultStates(void)//Sets all states
 {
+  /* DX9: We always use hardware rendering */
+  rendStates.bHardware = TRUE;
+
   //		pie_SetFogColour(0x00B08f5f);//nicks colour
   //fog off
   rendStates.fogEnabled = FALSE;// enable fog before renderer
@@ -169,17 +171,6 @@ void pie_ResetStates(void)//Sets all states
   pie_SetBilinear(temp);
 }
 
-void pie_SetRenderEngine(REND_ENGINE rendEngine)
-{
-  rendStates.rendEngine = rendEngine;
-  if ((rendEngine == ENGINE_GLIDE) || (rendEngine == ENGINE_D3D))
-    rendStates.bHardware = TRUE;
-  else
-    rendStates.bHardware = FALSE;
-}
-
-REND_ENGINE pie_GetRenderEngine(void) { return rendStates.rendEngine; }
-
 BOOL pie_Hardware(void) { return rendStates.bHardware; }
 
 void pie_SetDirectDrawDeviceName(char* pDDDeviceName)
@@ -205,7 +196,6 @@ void pie_SetDepthBufferStatus(DEPTH_MODE depthMode)
   if (rendStates.depthBuffer != depthMode)
   {
     rendStates.depthBuffer = depthMode;
-    if (rendStates.rendEngine == ENGINE_D3D)
       switch (depthMode)
       {
         case DEPTH_CMP_LEQ_WRT_ON:
@@ -349,12 +339,10 @@ void pie_SetTexturePage(SDWORD num)
     rendStates.texPage = num;
     if (num < 0)
     {
-      if (rendStates.rendEngine == ENGINE_D3D)
         dtm_SetTexturePage(-1);
     }
     else
     {
-      if (rendStates.rendEngine == ENGINE_D3D)
         dtm_SetTexturePage(num);
     }
   }
@@ -450,7 +438,6 @@ void pie_SetColourKeyedBlack(BOOL keyingOn)
   {
     rendStates.keyingOn = keyingOn;
     pieStateCount++;
-    if (rendStates.rendEngine == ENGINE_D3D)
       D3DSetColourKeying(keyingOn);
   }
 }
@@ -461,7 +448,6 @@ void pie_SetBilinear(BOOL bilinearOn)
   {
     rendStates.bilinearOn = bilinearOn;
     pieStateCount++;
-    if (pie_GetRenderEngine() == ENGINE_D3D)
       dx6_SetBilinear(bilinearOn);
   }
 }
@@ -478,7 +464,6 @@ static void pie_SetColourCombine(COLOUR_MODE colCombMode)
   {
     rendStates.colourCombine = colCombMode;
     pieStateCount++;
-    if (pie_GetRenderEngine() == ENGINE_D3D)
       switch (colCombMode)
       {
         case COLOUR_TEX_CONSTANT:
@@ -523,11 +508,8 @@ static void pie_SetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   {
     rendStates.transMode = transMode;
     pieStateCount++;
-    if (rendStates.rendEngine == ENGINE_D3D)
-    {
-      D3DSetTranslucencyMode(transMode);
-      rendStates.transMode = transMode;
-    }
+    D3DSetTranslucencyMode(transMode);
+    rendStates.transMode = transMode;
   }
 }
 

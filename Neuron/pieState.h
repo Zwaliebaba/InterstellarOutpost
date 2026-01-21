@@ -2,20 +2,6 @@
 
 #include "piedef.h"
 
-/*
- *	Global Definitions
- */
-
-using REND_ENGINE = enum REND_ENGINE
-{
-  ENGINE_UNDEFINED,
-  ENGINE_16Bit,
-  ENGINE_4101,
-  ENGINE_SR,
-  ENGINE_GLIDE,
-  ENGINE_D3D
-};
-
 using REND_MODE = enum REND_MODE
 {
   REND_GOURAUD_TEX,
@@ -78,9 +64,6 @@ extern SDWORD pieStateCount;
  */
 
 extern void pie_SetDefaultStates();//Sets all states
-//render engine
-extern void pie_SetRenderEngine(REND_ENGINE rendEngine);
-extern REND_ENGINE pie_GetRenderEngine(void);
 extern BOOL pie_Hardware(void);
 extern void pie_SetDepthBufferStatus(DEPTH_MODE depthMode);
 extern void pie_SetGammaValue(float val);

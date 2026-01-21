@@ -495,29 +495,6 @@ GAMECODE gameLoop(void)
         intDisplayWidgets();
       pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
       pie_SetFogStatus(TRUE);
-      //			}
-
-      if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      {
-        if (!driveModeActive())
-        {
-          pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-          pie_SetFogStatus(FALSE);
-          pie_DrawMouse(mouseX(), mouseY());
-          pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
-          pie_SetFogStatus(TRUE);
-        }
-        else
-        {
-          // If were in driving mode then put the cursor over the current target.
-          BASE_OBJECT* psObj = targetGetCurrent();
-          if (psObj != nullptr)
-          {
-            pie_DrawMouse(psObj->sDisplay.screenX, psObj->sDisplay.screenY);
-          }
-        }
-      }
-      //#endif
     }
 
   DBP1(("loop: key presses\n"));
