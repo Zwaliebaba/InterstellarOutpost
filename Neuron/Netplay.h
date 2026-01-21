@@ -164,6 +164,9 @@ extern UDWORD NEThashBuffer(const uint8_t* pData, UDWORD size);
 extern BOOL DirectPlaySystemMessageHandler(LPVOID);						// what to do with system messages.
 
 // Some shortcuts to help you along!
+#define NetAddByte(m, pos, thing) \
+  memcpy(&(m.body[pos]), &(thing), sizeof(uint8_t))
+
 #define NetAdd(m,pos,thing) \
 	memcpy(&(m.body[pos]),&(thing),sizeof(thing))
 

@@ -2710,34 +2710,35 @@ BOOL writeMapFile(char *pFileName)
   UDWORD fileSize;
 
   /* Get the save data */
-  if (!mapSave(&pFileData, &fileSize)) goto error;
-
-  /* Write the data to the file */
-  FILE *pFile = fopen(pFileName, "wb");
-  if (!pFile)
+  try
   {
-    DBERROR(("Couldn't open file %s", pFileName));
-    goto error;
-  }
-  if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
-  {
-    DBERROR(("Write failed for %s", pFileName));
-    goto error;
-  }
-  if (fclose(pFile) != 0)
-  {
-    DBERROR(("Couldn't close %s", pFileName));
-    goto error;
-  }
+    if (!mapSave(&pFileData, &fileSize)) 
+        throw;
 
-  if (pFileData != nullptr)
-    FREE(pFileData);
-  return TRUE;
+    /* Write the data to the file */
+    FILE *pFile = fopen(pFileName, "wb");
+    if (!pFile)
+    {
+      DBERROR(("Couldn't open file %s", pFileName));
+    }
+    if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
+    {
+      DBERROR(("Write failed for %s", pFileName));
+    }
+    if (fclose(pFile) != 0)
+    {
+      DBERROR(("Couldn't close %s", pFileName));
+    }
 
-error:
-  if (pFileData != nullptr)
-    FREE(pFileData);
-  return FALSE;
+    if (pFileData != nullptr)
+      FREE(pFileData);
+    return TRUE;
+  } catch (...)
+  {
+    if (pFileData != nullptr)
+      FREE(pFileData);
+    return FALSE;
+  }
 }
 
 #endif

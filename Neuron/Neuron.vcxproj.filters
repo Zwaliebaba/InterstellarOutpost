@@ -282,6 +282,7 @@
     <ClCompile Include="Stack.cpp">
       <Filter>Script</Filter>
     </ClCompile>
+    <ClCompile Include="D3D9Device.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />
@@ -582,5 +583,6 @@
     <ClInclude Include="stack.h">
       <Filter>Script</Filter>
     </ClInclude>
+    <ClInclude Include="D3D9Device.h" />
   </ItemGroup>
 </Project>

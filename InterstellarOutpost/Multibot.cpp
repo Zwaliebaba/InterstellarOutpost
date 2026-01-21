@@ -112,7 +112,7 @@ BOOL sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, uint8_t chosen)
   if (!myResponsibility(psDroid->player))
     return FALSE;
 
-  NetAdd(msg, 0, (uint8_t)(psDroid->player));
+  NetAddByte(msg, 0, (psDroid->player));
   NetAdd(msg, 1, psDroid->id);
   NetAdd(msg, 5, chosen);
   if (psStruct)
@@ -465,8 +465,8 @@ BOOL SendDroidMove(DROID* pDroid, UDWORD x, UDWORD y, BOOL bFormation)
     NetAdd(m, 0, pDroid->id);						//droid to move
     NetAdd(m, 4, x);								//x pos
     NetAdd(m, 8, y);								//y pos
-    NetAdd(m, 12, (char)pDroid->player);			//owner of droid(for speed!)
-    NetAdd(m, 13, (char)bFormation);				//use a formation?
+    NetAddByte(m, 12, pDroid->player);//owner of droid(for speed!)
+    NetAddByte(m, 13, bFormation);    //use a formation?
     m.size = 14;
     m.type = NET_DROIDMOVE;
     NETbcast(&m, FALSE);
