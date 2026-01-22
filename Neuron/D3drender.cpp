@@ -83,14 +83,11 @@ void BeginSceneD3D(void)
     return;
 
   /* Clear Z-buffer if hardware rendering */
-  if (g_sD3Dinfo.bHardware == TRUE)
-  {
-    HRESULT hr = pDevice->Clear(0, nullptr, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
-    if (FAILED(hr))
-      DBERROR(("BeginSceneD3D: Z buffer clear failed (0x%x)", hr));
-  }
+  HRESULT hr = pDevice->Clear(0, nullptr, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
+  if (FAILED(hr))
+    DBERROR(("BeginSceneD3D: Z buffer clear failed (0x%x)", hr));
 
-  HRESULT hr = pDevice->BeginScene();
+  hr = pDevice->BeginScene();
   if (FAILED(hr))
     DBERROR(("BeginSceneD3D: BeginScene failed (0x%x)", hr));
 }

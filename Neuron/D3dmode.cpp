@@ -48,25 +48,6 @@ iBool _mode_D3D(void)
   return InitD3D(&g_sD3Dinfo);
 }
 
-iBool _mode_D3D_RGB(void)
-{
-  g_sD3Dinfo.bHardware = FALSE;
-  return _mode_D3D();
-}
-
-iBool _mode_D3D_HAL(void)
-{
-  g_sD3Dinfo.bHardware = TRUE;
-  return _mode_D3D();
-}
-
-iBool _mode_D3D_REF(void)
-{
-  g_sD3Dinfo.bHardware = TRUE;
-
-  return _mode_D3D();
-}
-
 void _close_D3D(void) { ShutDownD3D(); }
 
 void _renderBegin_D3D(void)

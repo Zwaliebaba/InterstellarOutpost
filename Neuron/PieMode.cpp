@@ -24,15 +24,10 @@ BOOL pie_Initialize(SDWORD mode)
   //mode specific initialisation
   rendSurface.usr = mode;
 
-  if (_mode_D3D_HAL())
+  if (_mode_D3D())
   {
     pie_SetDefaultStates();
     pal_Init();
-  }
-  else
-  {
-    iV_ShutDown();
-    DBERROR(("Initialize videomode failed"));
   }
   return TRUE;
 }

@@ -3,9 +3,6 @@
 
 #include "piedef.h"
 
-#ifdef iV_DDX
-#endif
-
 #define iV_DIVSHIFT			15
 
 #define iV_RSHIFT	  	 		12

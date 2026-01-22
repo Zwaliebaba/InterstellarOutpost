@@ -64,7 +64,6 @@ extern SDWORD pieStateCount;
  */
 
 extern void pie_SetDefaultStates();//Sets all states
-extern BOOL pie_Hardware(void);
 extern void pie_SetDepthBufferStatus(DEPTH_MODE depthMode);
 extern void pie_SetGammaValue(float val);
 extern void pie_SetDirectDrawDeviceName(char* pDDDeviceName);

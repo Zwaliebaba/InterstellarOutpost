@@ -1,20 +1,14 @@
-/*
- * Dx6TexMan.cpp
- *
- * DirectX 9 Texture Manager Implementation
- * Handles texture creation, loading, and management
- */
 #include "pch.h"
 #include "d3drender.h"
 #include "dx6TexMan.h"
 #include "piePalette.h"
-#include "pieState.h"
 #include "tex.h"
 #include "Screen.h"
 
 #define MAX_TEX_PAGES 32
 #define BIG_TEXTURE_SIZE 256
 #define SMALL_TEXTURE_SIZE 128
+#define MAX_TEXTURE_DIMENSION 4096
 
 /* DX9 Texture container */
 struct TEXTURECONTAINER_D3D9
@@ -23,10 +17,6 @@ struct TEXTURECONTAINER_D3D9
   UDWORD width;
   UDWORD height;
 };
-
-/*
- *	Local Variables
- */
 
 static TEXTURECONTAINER_D3D9 aTextures[MAX_TEX_PAGES];
 static IDirect3DTexture9* pRadarTexture = nullptr;
@@ -37,18 +27,35 @@ static SDWORD radarTexSize = BIG_TEXTURE_SIZE;
  */
 
 static BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD height, D3DFORMAT format);
-static BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD height, uint8_t* pImageData);
+static BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD height, const uint8_t* pImageData, BOOL bColourKeyed);
 static void SetTextureStageStates(void);
+static BOOL ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height);
 
 /*
  *	Source
  */
 
 /*
+ * ValidateTextureParams
+ *
+ * Validate texture index and dimensions
+ */
+static BOOL ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height)
+{
+  if (index < 0 || index >= MAX_TEX_PAGES)
+    return FALSE;
+  if (width == 0 || height == 0)
+    return FALSE;
+  if (width > MAX_TEXTURE_DIMENSION || height > MAX_TEXTURE_DIMENSION)
+    return FALSE;
+  return TRUE;
+}
+
+/*
  *	BOOL dtm_Initialize(void)
  *
  *	Called after D3D9 device is initialized.
- *	Allocates texture pages.
+ *	Initializes texture array (textures created on demand).
  */
 BOOL dtm_Initialize(void)
 {
@@ -59,22 +66,12 @@ BOOL dtm_Initialize(void)
     return FALSE;
   }
 
-  /* Clear texture pointers */
+  /* Clear texture pointers - textures will be created on demand */
   for (SDWORD i = 0; i < MAX_TEX_PAGES; i++)
   {
     aTextures[i].pTexture = nullptr;
-    aTextures[i].width = BIG_TEXTURE_SIZE;
-    aTextures[i].height = BIG_TEXTURE_SIZE;
-  }
-
-  /* Create texture pages */
-  for (SDWORD i = 0; i < MAX_TEX_PAGES; i++)
-  {
-    if (!dtm_CreateTexture(&aTextures[i].pTexture, BIG_TEXTURE_SIZE, BIG_TEXTURE_SIZE, D3DFMT_A8R8G8B8))
-    {
-      DBERROR(("dtm_Initialize: Failed to create texture page %d", i));
-      /* Continue - we may be able to work with fewer textures */
-    }
+    aTextures[i].width = 0;
+    aTextures[i].height = 0;
   }
 
   /* Create radar texture */
@@ -86,7 +83,7 @@ BOOL dtm_Initialize(void)
 
   SetTextureStageStates();
 
-  DBPRINTF(("D3D9: dtm_Initialize complete - %d texture pages\n", MAX_TEX_PAGES));
+  DBPRINTF(("D3D9: dtm_Initialize complete - %d texture pages available\n", MAX_TEX_PAGES));
   return TRUE;
 }
 
@@ -96,6 +93,8 @@ BOOL dtm_ReleaseTextures(void)
   for (SDWORD i = 0; i < MAX_TEX_PAGES; i++)
   {
     RELEASE(aTextures[i].pTexture);
+    aTextures[i].width = 0;
+    aTextures[i].height = 0;
   }
 
   /* Release radar texture */
@@ -168,44 +167,60 @@ BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD heigh
  * dtm_LoadTextureData
  *
  * Load pixel data into a DX9 texture
+ * Converts 8-bit indexed color to ARGB
  */
-BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD height, uint8_t* pImageData)
+BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD height, const uint8_t* pImageData, BOOL bColourKeyed)
 {
   if (pTexture == nullptr || pImageData == nullptr)
     return FALSE;
 
+  /* Get texture description first to validate dimensions */
+  D3DSURFACE_DESC desc;
+  HRESULT hr = pTexture->GetLevelDesc(0, &desc);
+  if (FAILED(hr))
+  {
+    DBERROR(("dtm_LoadTextureData: GetLevelDesc failed (0x%x)", hr));
+    return FALSE;
+  }
+
+  /* Clamp dimensions to actual texture size to prevent buffer overflow */
+  UDWORD copyWidth = (width < desc.Width) ? width : desc.Width;
+  UDWORD copyHeight = (height < desc.Height) ? height : desc.Height;
+
   D3DLOCKED_RECT lockedRect;
-  HRESULT hr = pTexture->LockRect(0, &lockedRect, nullptr, 0);
+  hr = pTexture->LockRect(0, &lockedRect, nullptr, 0);
   if (FAILED(hr))
   {
     DBERROR(("dtm_LoadTextureData: LockRect failed (0x%x)", hr));
     return FALSE;
   }
 
-  /* Get texture description */
-  D3DSURFACE_DESC desc;
-  pTexture->GetLevelDesc(0, &desc);
-
   /* Copy data - assuming source is 8-bit indexed, convert to ARGB */
-  uint8_t* pSrc = pImageData;
+  const uint8_t* pSrc = pImageData;
   uint8_t* pDest = static_cast<uint8_t*>(lockedRect.pBits);
 
   /* Get palette for conversion */
   iColour* palette = pie_GetGamePal();
+  if (palette == nullptr)
+  {
+    pTexture->UnlockRect(0);
+    DBERROR(("dtm_LoadTextureData: No palette available"));
+    return FALSE;
+  }
 
-  for (UDWORD y = 0; y < height; y++)
+  for (UDWORD y = 0; y < copyHeight; y++)
   {
     DWORD* pDestRow = reinterpret_cast<DWORD*>(pDest + y * lockedRect.Pitch);
-    uint8_t* pSrcRow = pSrc + y * width;
+    const uint8_t* pSrcRow = pSrc + y * width;
 
-    for (UDWORD x = 0; x < width; x++)
+    for (UDWORD x = 0; x < copyWidth; x++)
     {
       uint8_t palIndex = pSrcRow[x];
 
       /* Convert palette index to ARGB */
-      if (palIndex == 0)
+      if (bColourKeyed && palIndex == 0)
       {
-        /* Index 0 is transparent */
+        /* Index 0 is transparent when colour keying is enabled */
         pDestRow[x] = 0x00000000;
       }
       else
@@ -248,32 +263,55 @@ void dtm_SetTexturePage(SDWORD i)
 
 BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
 {
-  if (psIvisTex == nullptr || index < 0 || index >= MAX_TEX_PAGES)
+  if (psIvisTex == nullptr)
     return FALSE;
+
+  if (!ValidateTextureParams(index, psIvisTex->width, psIvisTex->height))
+  {
+    DBERROR(("dtm_LoadTexSurface: Invalid params (index=%d, w=%d, h=%d)", 
+      index, psIvisTex->width, psIvisTex->height));
+    return FALSE;
+  }
 
   if (psIvisTex->bmp == nullptr)
     return FALSE;
 
-  IDirect3DTexture9* pTexture = aTextures[index].pTexture;
-  if (pTexture == nullptr)
+  /* Check if we need to (re)create the texture due to size mismatch */
+  BOOL bNeedCreate = (aTextures[index].pTexture == nullptr) ||
+                     (aTextures[index].width != psIvisTex->width) ||
+                     (aTextures[index].height != psIvisTex->height);
+
+  if (bNeedCreate)
   {
-    /* Create texture if it doesn't exist */
+    /* Release existing texture if size changed */
+    if (aTextures[index].pTexture != nullptr)
+    {
+      DBPRINTF(("dtm_LoadTexSurface: Recreating texture %d (size %dx%d -> %dx%d)\n",
+        index, aTextures[index].width, aTextures[index].height,
+        psIvisTex->width, psIvisTex->height));
+      RELEASE(aTextures[index].pTexture);
+    }
+
+    /* Create texture with correct dimensions */
     if (!dtm_CreateTexture(&aTextures[index].pTexture, psIvisTex->width, psIvisTex->height, D3DFMT_A8R8G8B8))
+    {
+      DBERROR(("dtm_LoadTexSurface: Failed to create texture %d", index));
       return FALSE;
-    pTexture = aTextures[index].pTexture;
+    }
     aTextures[index].width = psIvisTex->width;
     aTextures[index].height = psIvisTex->height;
   }
 
-  return dtm_LoadTextureData(pTexture, psIvisTex->width, psIvisTex->height, psIvisTex->bmp);
+  return dtm_LoadTextureData(aTextures[index].pTexture, psIvisTex->width, psIvisTex->height, 
+                             psIvisTex->bmp, psIvisTex->bColourKeyed);
 }
 
-BOOL dtm_LoadRadarSurface(BYTE* radarBuffer)
+BOOL dtm_LoadRadarSurface(const BYTE* radarBuffer)
 {
   if (radarBuffer == nullptr || pRadarTexture == nullptr)
     return FALSE;
 
-  return dtm_LoadTextureData(pRadarTexture, radarTexSize, radarTexSize, radarBuffer);
+  return dtm_LoadTextureData(pRadarTexture, radarTexSize, radarTexSize, radarBuffer, FALSE);
 }
 
 SDWORD dtm_GetRadarTexImageSize(void)

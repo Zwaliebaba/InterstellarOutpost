@@ -41,7 +41,6 @@ enum ALPHA_MODE
 
 struct RENDER_STATE
 {
-  BOOL bHardware;
   DEPTH_MODE depthBuffer;
   BOOL translucent;
   BOOL additive;
@@ -59,10 +58,6 @@ struct RENDER_STATE
   ALPHA_MODE alphaCombine;
   TRANSLUCENCY_MODE transMode;
   UDWORD colour;
-#ifdef STATES
-	BOOL				textured;
-	uint8_t				lightLevel;
-#endif
   char DDrawDriverName[256];
   char D3DDriverName[256];
 };
@@ -81,7 +76,6 @@ static void pie_SetColourCombine(COLOUR_MODE colCombMode);
 static void pie_SetTexCombine(TEX_MODE texCombMode);
 static void pie_SetAlphaCombine(ALPHA_MODE alphaCombMode);
 static void pie_SetTranslucencyMode(TRANSLUCENCY_MODE transMode);
-//static void pie_SetAlphaCombine(BOOL trans);
 
 /*
  *	Source
@@ -89,10 +83,6 @@ static void pie_SetTranslucencyMode(TRANSLUCENCY_MODE transMode);
 
 void pie_SetDefaultStates(void)//Sets all states
 {
-  /* DX9: We always use hardware rendering */
-  rendStates.bHardware = TRUE;
-
-  //		pie_SetFogColour(0x00B08f5f);//nicks colour
   //fog off
   rendStates.fogEnabled = FALSE;// enable fog before renderer
   rendStates.fog = FALSE;//to force reset to false
@@ -139,10 +129,6 @@ void pie_ResetStates(void)//Sets all states
   rendStates.depthBuffer = DEPTH_UNKNOWN;//to force reset
   pie_SetDepthBufferStatus(static_cast<DEPTH_MODE>(temp));
 
-  //set render mode
-  //	pie_SetTranslucent(TRUE);
-  //	pie_SetAdditive(TRUE);
-
   //basic gouraud textured rendering
   temp = rendStates.texCombine;
   rendStates.texCombine = TEX_UNKNOWN;//to force reset
@@ -170,8 +156,6 @@ void pie_ResetStates(void)//Sets all states
   rendStates.bilinearOn = -1;//to force reset
   pie_SetBilinear(temp);
 }
-
-BOOL pie_Hardware(void) { return rendStates.bHardware; }
 
 void pie_SetDirectDrawDeviceName(char* pDDDeviceName)
 {

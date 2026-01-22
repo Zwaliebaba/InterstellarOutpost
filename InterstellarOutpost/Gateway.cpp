@@ -48,7 +48,10 @@ void gwShutDown(void)
   gwFreeEquivTable();
 
   if (aZoneReachable != nullptr)
+  {
     FREE(aZoneReachable);
+    aZoneReachable = nullptr;
+  }
 }
 
 // Add a gateway to the system

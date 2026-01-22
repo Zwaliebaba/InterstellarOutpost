@@ -8,7 +8,6 @@
 struct D3DINFO
 {
   BOOL bZBufferOn;
-  BOOL bHardware;
   BOOL bAlphaKey;
 };
 
