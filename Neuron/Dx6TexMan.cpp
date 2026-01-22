@@ -244,6 +244,20 @@ void dtm_SetTexturePage(SDWORD i)
   if (pDevice == nullptr)
     return;
 
+  /* Special case: texture page 31 is the radar texture */
+  if (i == 31)
+  {
+    if (pRadarTexture != nullptr)
+    {
+      pDevice->SetTexture(0, pRadarTexture);
+    }
+    else
+    {
+      pDevice->SetTexture(0, nullptr);
+    }
+    return;
+  }
+
   if (i < 0 || i >= MAX_TEX_PAGES)
   {
     /* Disable texturing */
@@ -306,12 +320,53 @@ BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
                              psIvisTex->bmp, psIvisTex->bColourKeyed);
 }
 
+/*
+ * dtm_LoadRadarSurface
+ *
+ * Load radar buffer directly into texture - now expects 32-bit ARGB data
+ */
 BOOL dtm_LoadRadarSurface(const BYTE* radarBuffer)
 {
   if (radarBuffer == nullptr || pRadarTexture == nullptr)
     return FALSE;
 
-  return dtm_LoadTextureData(pRadarTexture, radarTexSize, radarTexSize, radarBuffer, FALSE);
+  /* Get texture description first to validate dimensions */
+  D3DSURFACE_DESC desc;
+  HRESULT hr = pRadarTexture->GetLevelDesc(0, &desc);
+  if (FAILED(hr))
+  {
+    DBERROR(("dtm_LoadRadarSurface: GetLevelDesc failed (0x%x)", hr));
+    return FALSE;
+  }
+
+  D3DLOCKED_RECT lockedRect;
+  hr = pRadarTexture->LockRect(0, &lockedRect, nullptr, 0);
+  if (FAILED(hr))
+  {
+    DBERROR(("dtm_LoadRadarSurface: LockRect failed (0x%x)", hr));
+    return FALSE;
+  }
+
+  /* Copy ARGB data directly - radar buffer is now 32-bit ARGB */
+  const DWORD* pSrc = reinterpret_cast<const DWORD*>(radarBuffer);
+  uint8_t* pDest = static_cast<uint8_t*>(lockedRect.pBits);
+
+  UDWORD copyWidth = (128 < desc.Width) ? 128 : desc.Width;
+  UDWORD copyHeight = (128 < desc.Height) ? 128 : desc.Height;
+
+  for (UDWORD y = 0; y < copyHeight; y++)
+  {
+    DWORD* pDestRow = reinterpret_cast<DWORD*>(pDest + y * lockedRect.Pitch);
+    const DWORD* pSrcRow = pSrc + y * 128;  // Radar buffer is 128 pixels wide
+
+    for (UDWORD x = 0; x < copyWidth; x++)
+    {
+      pDestRow[x] = pSrcRow[x];
+    }
+  }
+
+  pRadarTexture->UnlockRect(0);
+  return TRUE;
 }
 
 SDWORD dtm_GetRadarTexImageSize(void)

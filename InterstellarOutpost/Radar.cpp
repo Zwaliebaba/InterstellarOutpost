@@ -21,8 +21,6 @@
 
 #define HIT_NOTIFICATION	(GAME_TICKS_PER_SEC*2)
 
-//#define CHECKBUFFER		// Do assertions for buffer overun\underun
-
 #define ALPHABLEND_RADAR	// Define this to do semi transparency on PSX radar.
 #define BLEND_RATE	0		// Semi-transparency rate for PSX radar.
 #define RADAR_3DFX_TPAGEID	31
@@ -42,24 +40,27 @@
 #define RADAR_TRIANGLE_WIDTH	(RADAR_TRIANGLE_SIZE/2)
 
 static UDWORD sweep;
-static uint8_t colBlack, colWhite, colRadarBorder, colGrey;
+static DWORD colBlack, colWhite, colRadarBorder, colGrey;
 
-// colours for each clan on the radar map.
+// Direct ARGB colours for each clan on the radar map.
 #define CAMPAIGNS	3
-static UDWORD clanColours[CAMPAIGNS][MAX_PLAYERS] = {
-  {81, 243, 231, 1, 182, 187, 207, 195}, {81, 243, 231, 1, 182, 187, 207, 195}, {81, 243, 231, 1, 182, 187, 207, 195},
+static DWORD clanColours[CAMPAIGNS][MAX_PLAYERS] = {
+  {0xFF00FF00, 0xFFFFFF00, 0xFFFF0000, 0xFF808080, 0xFF0000FF, 0xFFFF00FF, 0xFF00FFFF, 0xFFFFFFFF},  // Green, Yellow, Red, Grey, Blue, Magenta, Cyan, White
+  {0xFF00FF00, 0xFFFFFF00, 0xFFFF0000, 0xFF808080, 0xFF0000FF, 0xFFFF00FF, 0xFF00FFFF, 0xFFFFFFFF},
+  {0xFF00FF00, 0xFFFFFF00, 0xFFFF0000, 0xFF808080, 0xFF0000FF, 0xFFFF00FF, 0xFF00FFFF, 0xFFFFFFFF},
 };
 
-static UDWORD flashColours[CAMPAIGNS][MAX_PLAYERS] = {
-  {165, 165, 165, 165, 255, 165, 165, 165}, // everything flashes red when attacked except red - it goes white!
-  {165, 165, 165, 165, 255, 165, 165, 165}, {165, 165, 165, 165, 255, 165, 165, 165},
+static DWORD flashColours[CAMPAIGNS][MAX_PLAYERS] = {
+  {0xFFFF0000, 0xFFFF0000, 0xFFFF0000, 0xFFFF0000, 0xFFFFFFFF, 0xFFFF0000, 0xFFFF0000, 0xFFFF0000}, // flash red when attacked, except red goes white
+  {0xFFFF0000, 0xFFFF0000, 0xFFFF0000, 0xFFFF0000, 0xFFFFFFFF, 0xFFFF0000, 0xFFFF0000, 0xFFFF0000},
+  {0xFFFF0000, 0xFFFF0000, 0xFFFF0000, 0xFFFF0000, 0xFFFFFFFF, 0xFFFF0000, 0xFFFF0000, 0xFFFF0000},
 };
 
 
-static uint8_t tileColours[NUM_TILES];
+static DWORD tileColours[NUM_TILES];  // Now stores direct ARGB colors
 static BOOL radarStrobe;
 static UDWORD radarStrobeX, radarStrobeY, radarStrobeIndex, sweepStrobeIndex;
-static uint8_t* radarBuffer;
+static DWORD* radarBuffer;  // Now 32-bit ARGB buffer
 
 static SDWORD RadarScrollX;
 static SDWORD RadarScrollY;
@@ -79,9 +80,9 @@ static SDWORD RadarMapHeight;
 
 static void CalcRadarPixelSize(UWORD* SizeH, UWORD* SizeV);
 static void CalcRadarScroll(UWORD boxSizeH, UWORD boxSizeV);
-static void ClearRadar(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
-static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
-static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
+static void ClearRadar(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
+static void DrawRadarTiles(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
+static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
 static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV);
 static void UpdateRadar(UWORD boxSizeH, UWORD boxSizeV);
 
@@ -105,10 +106,10 @@ void resetRadarRedraw(void) { RadarRedraw = TRUE; }
 
 BOOL InitRadar(void)
 {
-  radarBuffer = static_cast<uint8_t*>(MALLOC(RADWIDTH*RADHEIGHT));
+  radarBuffer = static_cast<DWORD*>(MALLOC(RADWIDTH*RADHEIGHT*sizeof(DWORD)));
   if (radarBuffer == nullptr)
     return FALSE;
-  memset(radarBuffer, 0,RADWIDTH * RADHEIGHT);
+  memset(radarBuffer, 0, RADWIDTH * RADHEIGHT * sizeof(DWORD));
 
   RadarImage.TPageID = RADAR_3DFX_TPAGEID;	// 3dfx only,radar is hard coded to texture page 31 - sort this out?
   RadarImage.Tu = 0;
@@ -118,10 +119,11 @@ BOOL InitRadar(void)
   RadarImage.XOffset = 0;
   RadarImage.YOffset = 0;
 
-  colRadarBorder = COL_GREY;
-  colBlack = 0;
-  colGrey = COL_DARKGREY;
-  colWhite = COL_WHITE;
+  // Direct ARGB colors
+  colRadarBorder = 0xFF808080;  // Grey
+  colBlack = 0xFF000000;        // Black (with full alpha)
+  colGrey = 0xFF404040;         // Dark grey
+  colWhite = 0xFFFFFFFF;        // White
 
   return TRUE;
 }
@@ -387,9 +389,9 @@ static void UpdateRadar(UWORD boxSizeH, UWORD boxSizeV)
 
 // Clear the radar buffer.
 //
-static void ClearRadar(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
+static void ClearRadar(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
 {
-  uint8_t* Scr,* WScr;
+  DWORD* Scr,* WScr;
   SDWORD RadWidth, RadHeight;
   UNUSEDPARAMETER(boxSizeH);
   UNUSEDPARAMETER(boxSizeV);
@@ -410,17 +412,37 @@ static void ClearRadar(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD bo
   }
 }
 
+// Apply shading to an ARGB color based on illumination
+static DWORD ApplyShadeToColor(DWORD color, uint8_t illumination, uint8_t shadeDiv)
+{
+  // Extract RGB components
+  uint8_t r = (color >> 16) & 0xFF;
+  uint8_t g = (color >> 8) & 0xFF;
+  uint8_t b = color & 0xFF;
+  
+  // Apply illumination (0-255 range, divide by shadeDiv to scale)
+  float shade = static_cast<float>(illumination >> shadeDiv) / 16.0f;
+  if (shade > 1.0f) shade = 1.0f;
+  if (shade < 0.2f) shade = 0.2f;  // Minimum brightness
+  
+  r = static_cast<uint8_t>(r * shade);
+  g = static_cast<uint8_t>(g * shade);
+  b = static_cast<uint8_t>(b * shade);
+  
+  return 0xFF000000 | (r << 16) | (g << 8) | b;
+}
+
 // Draw the map tiles on the radar.
 //
-static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
+static void DrawRadarTiles(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
 {
   SDWORD i, j, EndY;
   MAPTILE* psTile;
   MAPTILE* WTile;
-  uint8_t* Scr;
-  uint8_t* WScr;
+  DWORD* Scr;
+  DWORD* WScr;
   UDWORD c, d;
-  uint8_t* Ptr,* WPtr;
+  DWORD* Ptr,* WPtr;
   UWORD SizeH, SizeV;
   SDWORD SweepPos;
   SDWORD VisWidth;
@@ -468,9 +490,9 @@ static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
       for (j = 0; j < VisWidth; j += SizeV)
       {
         if (TEST_TILE_VISIBLE(selectedPlayer, WTile) OR godMode)
-          *WScr = iV_SHADE_TABLE[(tileColours[(WTile->texture & TILE_NUMMASK)] * iV_PALETTE_SHADE_LEVEL + (WTile->illumination >> ShadeDiv))];
+          *WScr = ApplyShadeToColor(tileColours[(WTile->texture & TILE_NUMMASK)], WTile->illumination, ShadeDiv);
         else
-          *WScr = colBlack;//colGrey;
+          *WScr = colBlack;
         /* Next pixel, next tile */
         WScr++;
         WTile++;
@@ -488,8 +510,7 @@ static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
         /* Only draw if discovered or in GOD mode */
         if (TEST_TILE_VISIBLE(selectedPlayer, WTile) OR godMode)
         {
-          uint8_t Val = tileColours[(WTile->texture & TILE_NUMMASK)];
-          Val = iV_SHADE_TABLE[(Val * iV_PALETTE_SHADE_LEVEL + (WTile->illumination >> ShadeDiv))];
+          DWORD Val = ApplyShadeToColor(tileColours[(WTile->texture & TILE_NUMMASK)], WTile->illumination, ShadeDiv);
 
           Ptr = Scr + j + i * Modulus;
           for (c = 0; c < SizeV; c++)
@@ -497,11 +518,6 @@ static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
             WPtr = Ptr;
             for (d = 0; d < SizeH; d++)
             {
-#ifdef CHECKBUFFER
-							ASSERT_TEXT( ((UDWORD)WPtr) >= (UDWORD)radarBuffer , "WPtr Onderflow"));
-							ASSERT_TEXT( ((UDWORD)WPtr) < ((UDWORD)radarBuffer)+RADWIDTH*RADHEIGHT , "WPtr Overrun"));
-#endif
-
               *WPtr = Val;
               WPtr++;
             }
@@ -516,11 +532,7 @@ static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
             WPtr = Ptr;
             for (d = 0; d < SizeH; d++)
             {
-#ifdef CHECKBUFFER
-							ASSERT_TEXT( ((UDWORD)WPtr) >= (UDWORD)radarBuffer , "WPtr Onderflow"));
-							ASSERT_TEXT( ((UDWORD)WPtr) < ((UDWORD)radarBuffer)+RADWIDTH*RADHEIGHT , "WPtr Overrun"));
-#endif
-              *WPtr = colBlack;//colGrey;
+              *WPtr = colBlack;
               WPtr++;
             }
             Ptr += Modulus;
@@ -534,7 +546,7 @@ static void DrawRadarTiles(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
 
 // Draw the droids and structure positions on the radar.
 //
-static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
+static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
 {
   SDWORD c, d;
   uint8_t clan;
@@ -543,7 +555,7 @@ static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UW
   STRUCTURE* psStruct;
   PROXIMITY_DISPLAY* psProxDisp;
   VIEW_PROXIMITY* psViewProx;
-  uint8_t* Ptr,* WPtr;
+  DWORD* Ptr,* WPtr;
   SDWORD SizeH, SizeV;
   SDWORD bw, bh;
   SDWORD SSizeH, SSizeV;
@@ -552,8 +564,8 @@ static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UW
   SDWORD VisHeight;
   SDWORD OffsetX;
   SDWORD OffsetY;
-  uint8_t playerCol, col;
-  uint8_t flashCol;
+  DWORD playerCol, col;
+  DWORD flashCol;
   uint8_t camNum;
 
   SizeH = boxSizeH;
@@ -594,16 +606,6 @@ static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UW
           {
             Ptr = screen + x + y * Modulus + OffsetX + OffsetY * Modulus;
             if ((clan == selectedPlayer) AND (gameTime - psDroid->timeLastHit < HIT_NOTIFICATION))
-              /*
-            if(gameTime%250<125)
-            {
-              col = playerCol;
-            }
-            else
-            {
-              col = 165;//COL_RED;
-            }
-            */
               col = flashCol;
             else
               col = playerCol;
@@ -613,10 +615,6 @@ static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UW
               WPtr = Ptr;
               for (d = 0; d < SizeH; d++)
               {
-#ifdef CHECKBUFFER
-								ASSERT_TEXT( ((UDWORD)WPtr) >= (UDWORD)radarBuffer , "WPtr Onderflow"));
-								ASSERT_TEXT( ((UDWORD)WPtr) < ((UDWORD)radarBuffer)+RADWIDTH*RADHEIGHT , "WPtr Overrun"));
-#endif
                 *WPtr = col;
                 WPtr++;
               }
@@ -689,10 +687,6 @@ static void DrawRadarObjects(uint8_t* screen, UDWORD Modulus, UWORD boxSizeH, UW
             WPtr = Ptr;
             for (d = 0; d < SSizeH; d++)
             {
-#ifdef CHECKBUFFER
-								ASSERT_TEXT( ((UDWORD)WPtr) >= (UDWORD)radarBuffer , "WPtr Onderflow"));
-								ASSERT_TEXT( ((UDWORD)WPtr) < ((UDWORD)radarBuffer)+RADWIDTH*RADHEIGHT , "WPtr Overrun"));
-#endif
               *WPtr = col;
               WPtr++;
             }
@@ -907,9 +901,10 @@ void calcRadarColour(uint8_t* tileBitmap, UDWORD tileNumber)
     //step down a few lines
     tileBitmap += ((TILE_HEIGHT / (SAMPLES)) * TILE_WIDTH);
   }
-  /* Get average of each component */
+  /* Get average of each component and store as direct ARGB color */
   uint8_t fRed = static_cast<uint8_t>(tRed / (SAMPLES * SAMPLES));
   uint8_t fGreen = static_cast<uint8_t>(tGreen / (SAMPLES * SAMPLES));
   uint8_t fBlue = static_cast<uint8_t>(tBlue / (SAMPLES * SAMPLES));
-  tileColours[tileNumber] = iV_PaletteNearestColour(fRed, fGreen, fBlue);
+  // Store as direct ARGB color (0xAARRGGBB format)
+  tileColours[tileNumber] = 0xFF000000 | (fRed << 16) | (fGreen << 8) | fBlue;
 }

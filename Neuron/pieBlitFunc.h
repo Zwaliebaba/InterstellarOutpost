@@ -34,8 +34,8 @@ extern void pie_UniTransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWO
 
 extern void pie_DrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOOL bClip);
 
-extern void pie_DownLoadRadar(unsigned char* buffer, UDWORD texPageID);
-extern void pie_RenderRadar(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y);
+extern void pie_DownLoadRadar(const DWORD* buffer, UDWORD texPageID);
+extern void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, UDWORD Modulus, int x, int y);
 
 extern void pie_UploadDisplayBuffer(const char* DisplayBuffer);
 

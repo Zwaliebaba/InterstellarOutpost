@@ -319,9 +319,9 @@ void pie_UploadDisplayBuffer(const char* DisplayBuffer)
   pie_GlobalRenderBegin();
 }
 
-void pie_DownLoadRadar(unsigned char* buffer, UDWORD texPageID) { dtm_LoadRadarSurface(buffer); }
+void pie_DownLoadRadar(const DWORD* buffer, UDWORD texPageID) { dtm_LoadRadarSurface(reinterpret_cast<const BYTE*>(buffer)); }
 
-void pie_RenderRadar(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y)
+void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, UDWORD Modulus, int x, int y)
 {
   PIEIMAGE pieImage;
   PIERECT dest;
@@ -334,8 +334,9 @@ void pie_RenderRadar(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y
   pieImage.texPage = RADAR_TEXPAGE_D3D;
   pieImage.tu = 0;
   pieImage.tv = 0;
-  pieImage.tw = dtm_GetRadarTexImageSize();
-  pieImage.th = dtm_GetRadarTexImageSize();
+  // Radar data is 128x128 pixels within the larger texture
+  pieImage.tw = 128;
+  pieImage.th = 128;
   dest.x = x;
   dest.y = y;
   dest.w = 128;
