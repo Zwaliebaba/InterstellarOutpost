@@ -1,6 +1,8 @@
 #ifndef _texture_h
 #define _texture_h
 
+#include "pieTypes.h"
+
 extern iSprite tilesPCX;
 
 extern int makeTileTextures(void);

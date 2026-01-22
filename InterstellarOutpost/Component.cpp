@@ -524,7 +524,6 @@ void displayComponentObject(BASE_OBJECT* psObj)
   iVector position, rotation, mountRotation;	//,null;
 
   auto psDroid = (DROID*)psObj;
-  PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
 
   UDWORD worldAngle = static_cast<UDWORD>(g_player.r.y) / DEG_1 % 360;
   SDWORD difference = (worldAngle - psObj->direction);
@@ -629,7 +628,6 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
   if ((gameTime - psDroid->timeLastHit < GAME_TICKS_PER_SEC / 4) AND psDroid->lastHitWeapon == WSC_ELECTRONIC AND !gamePaused())
   {
     colour = getPlayerColour(rand() % MAX_PLAYERS);
-    UDWORD bDarkSide = TRUE;
   }
   else
     colour = getPlayerColour(psDroid->player);
@@ -652,7 +650,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
   null.x = null.y = null.z = 0;
 
   /* We've got a z value here _and_ screen coords of origin */
-  SDWORD dummyZ = pie_RotProj(&null, &screenCoords);
+  pie_RotProj(&null, &screenCoords);
 
   /* set default components transparent */
   if (psDroid->asBits[COMP_PROPULSION].nStat == 0)
@@ -1079,7 +1077,6 @@ void compPersonToBits(DROID* psDroid)
   /* Get where he's at */
   position.x = psDroid->x;
   position.y = psDroid->z + 1;
-  UDWORD groundHeight = psDroid->z;
   position.z = psDroid->y;
 
   /* Tell about player colour */

@@ -115,10 +115,7 @@ void initLighting(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2)
       //always make the edge tiles dark
       if (i == 0 OR j == 0 OR i >= mapWidth - 1 OR j >= mapHeight - 1)
       {
-        if (pie_Hardware())
           psTile->illumination = 16;
-        else
-          psTile->illumination = 2;
 
         //give water tiles at edge of map a border
         if (TERRAIN_TYPE(psTile) == TER_WATER)
@@ -138,7 +135,6 @@ void initLighting(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2)
 void calcTileIllum(UDWORD tileX, UDWORD tileY)
 {
   iVector finalVector;
-  UDWORD val;
 
   numNormals = 0;
   /* Quadrants look like:-
@@ -180,34 +176,14 @@ void calcTileIllum(UDWORD tileX, UDWORD tileY)
   pie_VectorNormalise(&finalVector);
   pie_VectorNormalise(&theSun);
 
-  //	iV_NumberOut(theSun.x,100,100,255);
-  //	iV_NumberOut(theSun.y,100,110,255);
-  //	iV_NumberOut(theSun.z,100,120,255);
-
-  //	iV_NumberOut(numNormals,100,140,255);
-
   SDWORD dotProduct = (finalVector.x * theSun.x + finalVector.y * theSun.y + finalVector.z * theSun.z) >> FP12_SHIFT;
 
-  /* iV_NumberOut(dotProduct,100,150,255);*/
-  if (pie_Hardware())
-  {
-    val = ((fabs(dotProduct)) / 16);
-    if (val == 0)
-      val = 1;
-    if (val > 254)
-      val = 254;
-    mapTile(tileX, tileY)->illumination = static_cast<uint8_t>(val);
-  }
-  else
-  {
-    //	mapTile(tileX,tileY)->illumination = (uint8_t)(((fabs(dotProduct))/256)%16);
-    val = ((fabs(dotProduct)) / 256);
-    if (val == 0)
-      val = 1;
-    if (val > 15)
-      val = 15;
-    mapTile(tileX, tileY)->illumination = static_cast<uint8_t>(val);
-  }
+  UDWORD val = ((fabs(dotProduct)) / 16);
+  if (val == 0)
+    val = 1;
+  if (val > 254)
+    val = 254;
+  mapTile(tileX, tileY)->illumination = static_cast<uint8_t>(val);
 }
 
 void normalsOnTile(UDWORD tileX, UDWORD tileY, UDWORD quadrant)
@@ -572,7 +548,6 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
   SDWORD umbra;
   PIELIGHT lighting, specular, fogColour;
   SDWORD depth = 0;
-  SDWORD colour;
   SDWORD fog = 0;
   SDWORD mist = 0;
 
@@ -588,13 +563,6 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
     umbra = 0;
   else
     umbra = 255 - (((distance - umbraRadius) * 255) / (UMBRA_RADIUS));
-  if (!pie_Hardware())
-  {
-    //no fog
-    //software version so return an 8 bit light value
-    *pSpecular = 0;
-    return pie_ByteScale(brightness, static_cast<uint8_t>(umbra));
-  }
 
   if ((distance) < 32)
     depth = 1;
@@ -603,10 +571,8 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
     //add fog
     if (pie_GetFogEnabled())
     {
-      SDWORD cosA;
-      SDWORD sinA;
-      cosA = COS(g_player.r.y);
-      sinA = SIN(g_player.r.y);
+      SDWORD cosA = COS(g_player.r.y);
+      SDWORD sinA = SIN(g_player.r.y);
       depth = sinA * dx + cosA * dz;
       depth >>= FP12_SHIFT;
       depth += FOG_START;
@@ -660,7 +626,7 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
     *pSpecular = specular.argb;
 
     //calculate new brightness
-    colour = 256 - fog;
+    SDWORD colour = 256 - fog;
     brightness = pie_ByteScale(static_cast<uint8_t>(colour), brightness);
     lighting.byte.a = UBYTE_MAX;
     lighting.byte.r = brightness;

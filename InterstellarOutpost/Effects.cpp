@@ -683,8 +683,6 @@ void updateFirework(EFFECT* psEffect)
 void updateSatLaser(EFFECT* psEffect)
 {
   iVector dv;
-  UDWORD radius;
-  UDWORD xDif, yDif;
   UDWORD i;
   LIGHT light;
 
@@ -722,12 +720,12 @@ void updateSatLaser(EFFECT* psEffect)
     /* Now, add the column of light */
     for (i = startHeight; i < endHeight; i += 56)
     {
-      radius = 80;
+      UDWORD radius = 80;
       /* Add 36 around in a circle..! */
       for (UDWORD val = 0; val <= 180; val += 30)
       {
-        xDif = radius * (SIN(DEG(val)));
-        yDif = radius * (COS(DEG(val)));
+        UDWORD xDif = radius * (SIN(DEG(val)));
+        UDWORD yDif = radius * (COS(DEG(val)));
         xDif = xDif / 4096;	 // cos it's fixed point
         yDif = yDif / 4096;
         dv.x = xPos + xDif + i / 64;
@@ -772,43 +770,38 @@ void updateExplosion(EFFECT* psEffect)
 {
   LIGHT light;
   UDWORD percent;
-  UDWORD range;
-  FRACT scaling;
 
-  if (pie_Hardware())
+  if (TEST_LIT(psEffect))
   {
-    if (TEST_LIT(psEffect))
+    if (psEffect->lifeSpan)
     {
-      if (psEffect->lifeSpan)
-      {
-        percent = PERCENT(gameTime-psEffect->birthTime, psEffect->lifeSpan);
-        if (percent > 100)
-          percent = 100;
-        else
-        {
-          if (percent > 50)
-            percent = 100 - percent;
-        }
-      }
-      else
+      percent = PERCENT(gameTime-psEffect->birthTime, psEffect->lifeSpan);
+      if (percent > 100)
         percent = 100;
-
-      range = percent;
-      //#ifdef DOLIGHTS
-      light.position.x = MAKEINT(psEffect->position.x);
-      light.position.y = MAKEINT(psEffect->position.y);
-      light.position.z = MAKEINT(psEffect->position.z);
-      light.range = (3 * range) / 2;
-      light.colour = LIGHT_RED;
-      processLight(&light);
-      //#endif
+      else
+      {
+        if (percent > 50)
+          percent = 100 - percent;
+      }
     }
+    else
+      percent = 100;
+
+    UDWORD range = percent;
+    //#ifdef DOLIGHTS
+    light.position.x = MAKEINT(psEffect->position.x);
+    light.position.y = MAKEINT(psEffect->position.y);
+    light.position.z = MAKEINT(psEffect->position.z);
+    light.range = (3 * range) / 2;
+    light.colour = LIGHT_RED;
+    processLight(&light);
+    //#endif
   }
 
   if (psEffect->type == EXPLOSION_TYPE_SHOCKWAVE)
   {
     psEffect->size += MAKEINT((fraction * SHOCKWAVE_SPEED));
-    scaling = MAKEFRACT(psEffect->size) / MAX_SHOCKWAVE_SIZE;
+    FRACT scaling = MAKEFRACT(psEffect->size) / MAX_SHOCKWAVE_SIZE;
     psEffect->frameNumber = MAKEINT(scaling * EffectGetNumFrames(psEffect));
 #ifdef DOLIGHTS
     light.position.x = MAKEINT(psEffect->position.x);
@@ -935,21 +928,18 @@ void updateGraviton(EFFECT* psEffect)
   UDWORD groundHeight;
   MAPTILE* psTile;
 
-  if (pie_Hardware())
-  {
-    LIGHT light;
+  LIGHT light;
 #ifdef DOLIGHTS
-    if (psEffect->type != GRAVITON_TYPE_GIBLET)
-    {
-      light.position.x = MAKEINT(psEffect->position.x);
-      light.position.y = MAKEINT(psEffect->position.y);
-      light.position.z = MAKEINT(psEffect->position.z);
-      light.range = 128;
-      light.colour = LIGHT_YELLOW;
-      processLight(&light);
-    }
-#endif
+  if (psEffect->type != GRAVITON_TYPE_GIBLET)
+  {
+    light.position.x = MAKEINT(psEffect->position.x);
+    light.position.y = MAKEINT(psEffect->position.y);
+    light.position.z = MAKEINT(psEffect->position.z);
+    light.range = 128;
+    light.colour = LIGHT_YELLOW;
+    processLight(&light);
   }
+#endif
 
   if (gamePaused())
     /* Only update the lights if it's paused */
@@ -1073,35 +1063,30 @@ void updateDestruction(EFFECT* psEffect)
   UDWORD widthScatter, breadthScatter, heightScatter;
   SDWORD iX, iY;
   LIGHT light;
-  UDWORD percent;
-  UDWORD range;
   FRACT div;
   UDWORD height;
 
-  if (pie_Hardware())//pc only on hardware, always on PSX
-  {
-    percent = PERCENT(gameTime-psEffect->birthTime, psEffect->lifeSpan);
-    if (percent > 100)
-      percent = 100;
-    range = 50 - fabs(50 - percent);
+  UDWORD percent = PERCENT(gameTime-psEffect->birthTime, psEffect->lifeSpan);
+  if (percent > 100)
+    percent = 100;
+  UDWORD range = 50 - fabs(50 - percent);
 #ifdef DOLIGHTS
-    light.position.x = MAKEINT(psEffect->position.x);
-    light.position.y = MAKEINT(psEffect->position.y);
-    light.position.z = MAKEINT(psEffect->position.z);
-    if (psEffect->type == DESTRUCTION_TYPE_STRUCTURE)
-      light.range = range * 10;
-    else
-      light.range = range * 4;
-    if (psEffect->type == DESTRUCTION_TYPE_POWER_STATION)
-    {
-      light.range *= 3;
-      light.colour = LIGHT_WHITE;
-    }
-    else
-      light.colour = LIGHT_RED;
-    processLight(&light);
-#endif
+  light.position.x = MAKEINT(psEffect->position.x);
+  light.position.y = MAKEINT(psEffect->position.y);
+  light.position.z = MAKEINT(psEffect->position.z);
+  if (psEffect->type == DESTRUCTION_TYPE_STRUCTURE)
+    light.range = range * 10;
+  else
+    light.range = range * 4;
+  if (psEffect->type == DESTRUCTION_TYPE_POWER_STATION)
+  {
+    light.range *= 3;
+    light.colour = LIGHT_WHITE;
   }
+  else
+    light.colour = LIGHT_RED;
+  processLight(&light);
+#endif
 
   if (gameTime > (psEffect->birthTime + psEffect->lifeSpan))
   {
@@ -1269,22 +1254,18 @@ void updateFire(EFFECT* psEffect)
 {
   iVector pos;
   LIGHT light;
-  UDWORD percent;
 
-  if (pie_Hardware())//pc only on hardware, always on PSX
-  {
-    percent = PERCENT(gameTime-psEffect->birthTime, psEffect->lifeSpan);
-    if (percent > 100)
-      percent = 100;
+  UDWORD percent = PERCENT(gameTime-psEffect->birthTime, psEffect->lifeSpan);
+  if (percent > 100)
+    percent = 100;
 #ifdef DOLIGHTS
-    light.position.x = MAKEINT(psEffect->position.x);
-    light.position.y = MAKEINT(psEffect->position.y);
-    light.position.z = MAKEINT(psEffect->position.z);
-    light.range = (percent * psEffect->radius * 3) / 100;
-    light.colour = LIGHT_RED;
-    processLight(&light);
+  light.position.x = MAKEINT(psEffect->position.x);
+  light.position.y = MAKEINT(psEffect->position.y);
+  light.position.z = MAKEINT(psEffect->position.z);
+  light.range = (percent * psEffect->radius * 3) / 100;
+  light.colour = LIGHT_RED;
+  processLight(&light);
 #endif
-  }
 
   /* Time to update the frame number on the construction sprite */
   if (gameTime - psEffect->lastFrame > psEffect->frameDelay)
@@ -1738,8 +1719,7 @@ void renderSmokeEffect(EFFECT* psEffect)
 
   if (TEST_SCALED(psEffect))
   {
-    UDWORD percent;
-    percent = (MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan)));
+    UDWORD percent = (MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan)));
     scaleMatrix(percent + psEffect->baseScale);
     transparency = (EFFECT_SMOKE_TRANSPARENCY * (100 - percent)) / 100;
   }
@@ -2148,8 +2128,6 @@ void effectSetupDestruction(EFFECT* psEffect)
 void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z)
 {
   SDWORD i;
-  SDWORD inStart, inEnd;
-  SDWORD varStart, varEnd, varStride;
   SDWORD shift;
   iVector base;
   iVector pos;
@@ -2158,12 +2136,12 @@ void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z)
   base.y = y;
   base.z = z;
 
-  varStart = pImd->xmin - 16;
-  varEnd = pImd->xmax + 16;
-  varStride = 24;//(varEnd-varStart)/FX_PER_EDGE;
+  SDWORD varStart = pImd->xmin - 16;
+  SDWORD varEnd = pImd->xmax + 16;
+  SDWORD varStride = 24;//(varEnd-varStart)/FX_PER_EDGE;
 
-  inStart = pImd->zmin - 16;
-  inEnd = pImd->zmax + 16;
+  SDWORD inStart = pImd->zmin - 16;
+  SDWORD inEnd = pImd->zmax + 16;
 
   for (i = varStart; i < varEnd; i += varStride)
   {
@@ -2273,18 +2251,14 @@ void effectDroidUpdates(void)
 /* Runs all the structure effect stuff - steam puffing out etc */
 void effectStructureUpdates(void)
 {
-  UDWORD partition;
   iVector eventPos;
-  UDWORD capacity;
-  POWER_GEN* psPowerGen;
-  BOOL active;
 
   /* Go thru' all players */
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
     for (STRUCTURE* psStructure = apsStructLists[i]; psStructure; psStructure = psStructure->psNext)
     {
       /* Find it's group */
-      partition = psStructure->id % EFFECT_STRUCTURE_DIVISION;
+      UDWORD partition = psStructure->id % EFFECT_STRUCTURE_DIVISION;
       /* Is it the right frame? */
       if (partition == frameGetFrameNumber() % EFFECT_STRUCTURE_DIVISION)
         /* Is it the right time? */
@@ -2317,14 +2291,14 @@ void effectStructureUpdates(void)
                   }
                   else if (psStructure->pStructureType->type == REF_POWER_GEN)
                   {
-                    psPowerGen = (POWER_GEN*)psStructure->pFunctionality;
+                    POWER_GEN* psPowerGen = (POWER_GEN*)psStructure->pFunctionality;
                     eventPos.x = psStructure->x;
                     eventPos.z = psStructure->y;
                     if (psStructure->sDisplay.imd->nconnectors > 0)
                       eventPos.y = psStructure->z + psStructure->sDisplay.imd->connectors->z;
                     else
                       eventPos.y = psStructure->z;
-                    capacity = psPowerGen->capacity;
+                    UDWORD capacity = psPowerGen->capacity;
                     /*if(capacity)
 							{
 								eventPos.y = psStructure->z + 48;
@@ -2332,7 +2306,7 @@ void effectStructureUpdates(void)
                     /* Add an effect over the central spire - if 
 							connected to Res Extractor and it is active*/
                     //look through the list to see if any connected Res Extr
-                    active = FALSE;
+                    BOOL active = FALSE;
                     for (i = 0; i < NUM_POWER_MODULES; i++)
                       if (psPowerGen->apResExtractors[i] AND ((RES_EXTRACTOR*)psPowerGen->apResExtractors[i]->pFunctionality)->active)
                       {

@@ -7,11 +7,8 @@
 #include "intelmap.h"
 #include "IntImage.h"
 #include "ivisdef.h"
-#include "Map.h"
 #include "piedef.h"
 #include "pieMatrix.h"
-#include "piestate.h"
-#include "Texture.h"
 #include "vid.h"
 
 #define MAX_MAP_GRID	32
@@ -128,10 +125,7 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
   // Set identity (present) context
   pie_MatBegin();
 
-  if (pie_Hardware())
     pie_SetGeometricOffset(OriginX + 10, OriginY + 10);
-  else
-    pie_SetGeometricOffset(pSurface->width / 2, pSurface->height / 2);
 
   // Pitch down a bit 
   //pie_MatRotX(DEG(-30));

@@ -19,7 +19,6 @@
 #include "parser.h"
 #include "pcx.h"
 #include "piedef.h"
-#include "pieState.h"
 #include "Research.h"
 #include "Script.h"
 #include "ScriptVals.h"
@@ -662,15 +661,12 @@ static BOOL dataHWTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
     }
   }
 
-  if (pie_Hardware())
-  {
-    getTileRadarColours();
-    // make several 256 * 256 pages
-    if (bTilesPCXLoaded)
-      remakeTileTexturePages(tilesPCX.width, tilesPCX.height,TILE_WIDTH, TILE_HEIGHT, tilesPCX.bmp);
-    else
-      makeTileTexturePages(tilesPCX.width, tilesPCX.height,TILE_WIDTH, TILE_HEIGHT, tilesPCX.bmp);
-  }
+  getTileRadarColours();
+  // make several 256 * 256 pages
+  if (bTilesPCXLoaded)
+    remakeTileTexturePages(tilesPCX.width, tilesPCX.height,TILE_WIDTH, TILE_HEIGHT, tilesPCX.bmp);
+  else
+    makeTileTexturePages(tilesPCX.width, tilesPCX.height,TILE_WIDTH, TILE_HEIGHT, tilesPCX.bmp);
 
   if (bTilesPCXLoaded)
     *ppData = nullptr;

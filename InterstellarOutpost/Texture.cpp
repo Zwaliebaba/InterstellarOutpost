@@ -1,11 +1,10 @@
 #include "pch.h"
-#include "pieTypes.h"
-#include "pieState.h"
-#include "dx6TexMan.h"
-#include "pieTexture.h"
-#include "piePalette.h"
-#include "display3Ddef.h"
 #include "Texture.h"
+#include "display3Ddef.h"
+#include "dx6TexMan.h"
+#include "piePalette.h"
+#include "pieTexture.h"
+#include "pieTypes.h"
 #include "Radar.h"
 #include "tex.h"
 
@@ -63,11 +62,11 @@ void putRectIntoPage(UDWORD width, UDWORD height, unsigned char* dest, UDWORD bu
 
 int makeTileTextures(void)
 {
-  UDWORD x, y, i, j, w, h, t;
-  iBitmap* b,* s,* saved;
+  UDWORD i;
+  iBitmap *s;
 
-  w = tilesPCX.width / TILE_WIDTH;
-  h = tilesPCX.height / TILE_HEIGHT;
+  UDWORD w = tilesPCX.width / TILE_WIDTH;
+  UDWORD h = tilesPCX.height / TILE_HEIGHT;
   numPCXTiles = w * h;
 
   tilesRAW = (iBitmap**)MALLOC(sizeof(iBitmap *) * numPCXTiles);
@@ -77,20 +76,20 @@ int makeTileTextures(void)
     ; /* NOP */
   }
 
-  t = 0;
+  UDWORD t = 0;
   if (tilesRAW)
   {
     for (i = 0; i < h; i++)
     {
-      for (j = 0; j < w; j++)
+      for (UDWORD j = 0; j < w; j++)
       {
-        b = tilesPCX.bmp + j * TILE_WIDTH + i * tilesPCX.width * TILE_HEIGHT;
-        saved = s = tilesRAW[t++] = (iBitmap*)MALLOC(sizeof(iBitmap) * TILE_SIZE);
+        iBitmap* b = tilesPCX.bmp + j * TILE_WIDTH + i * tilesPCX.width * TILE_HEIGHT;
+        iBitmap* saved = s = tilesRAW[t++] = (iBitmap*)MALLOC(sizeof(iBitmap) * TILE_SIZE);
         if (s)
         {
-          for (y = 0; y < TILE_HEIGHT; y++)
+          for (UDWORD y = 0; y < TILE_HEIGHT; y++)
           {
-            for (x = 0; x < TILE_WIDTH; *s++ = b[x++])
+            for (UDWORD x = 0; x < TILE_WIDTH; *s++ = b[x++])
             {
               ; /* NOP */
             }
@@ -108,28 +107,27 @@ int makeTileTextures(void)
 
 int remakeTileTextures(void)
 {
-  UDWORD x, y, i, j, w, h, t;
-  iBitmap* b,* s,* saved;
+  iBitmap *s;
 
-  w = tilesPCX.width / TILE_WIDTH;
-  h = tilesPCX.height / TILE_HEIGHT;
-  ASSERT_TEXT(numPCXTiles >= w * h,"remakeTileTextures: New Tertiles larger than existing version");
+  UDWORD w = tilesPCX.width / TILE_WIDTH;
+  UDWORD h = tilesPCX.height / TILE_HEIGHT;
+  ASSERT_TEXT(numPCXTiles >= w * h, "remakeTileTextures: New Tertiles larger than existing version");
 
   //tilesRAW is already set up
-  t = 0;
+  UDWORD t = 0;
   if (tilesRAW)
   {
-    for (i = 0; i < h; i++)
+    for (UDWORD i = 0; i < h; i++)
     {
-      for (j = 0; j < w; j++)
+      for (UDWORD j = 0; j < w; j++)
       {
-        b = tilesPCX.bmp + j * TILE_WIDTH + i * tilesPCX.width * TILE_HEIGHT;
-        saved = s = tilesRAW[t++];
+        iBitmap* b = tilesPCX.bmp + j * TILE_WIDTH + i * tilesPCX.width * TILE_HEIGHT;
+        iBitmap* saved = s = tilesRAW[t++];
         if (s)
         {
-          for (y = 0; y < TILE_HEIGHT; y++)
+          for (UDWORD y = 0; y < TILE_HEIGHT; y++)
           {
-            for (x = 0; x < TILE_WIDTH; *s++ = b[x++])
+            for (UDWORD x = 0; x < TILE_WIDTH; *s++ = b[x++])
             {
               ; /* NOP */
             }
@@ -166,37 +164,30 @@ int remakeTileTextures(void)
 */
 void makeTileTexturePages(UDWORD srcWidth, UDWORD srcHeight, UDWORD tileWidth, UDWORD tileHeight, unsigned char* src)
 {
-  UDWORD i, j;
-  UDWORD pageNumber;
-  UDWORD tilesAcross, tilesDown;
-  UDWORD tilesAcrossPage, tilesDownPage, tilesPerPage, tilesPerSource;
-  UDWORD tilesProcessed;
-  unsigned char* tileStorage;
-  unsigned char* presentLoc;
   iSprite sprite;
 
   /* This is how many pages are already used on hardware */
   firstTexturePage = pie_GetLastPageDownloaded() + 1;
 
   /* Get enough memory to store one tile */
-  pageNumber = 0;
-  tileStorage = (uint8_t*)MALLOC(tileWidth*tileHeight);
+  UDWORD pageNumber = 0;
+  unsigned char* tileStorage = (uint8_t*)MALLOC(tileWidth*tileHeight);
   sprite.bmp = (iBitmap*)MALLOC(TEXTURE_PAGE_SIZE);
   sprite.width = PAGE_WIDTH;
   sprite.height = PAGE_HEIGHT;
   //	memset(sprite.bmp,0,TEXTURE_PAGE_SIZE);
-  tilesProcessed = 0;
-  tilesAcross = srcWidth / tileWidth;
-  tilesDown = srcHeight / tileHeight;
-  tilesPerSource = tilesAcross * tilesDown;
-  tilesAcrossPage = PAGE_WIDTH / tileWidth;
-  tilesDownPage = PAGE_HEIGHT / tileHeight;
-  tilesPerPage = tilesAcrossPage * tilesDownPage;
-  presentLoc = sprite.bmp;
+  UDWORD tilesProcessed = 0;
+  UDWORD tilesAcross = srcWidth / tileWidth;
+  UDWORD tilesDown = srcHeight / tileHeight;
+  UDWORD tilesPerSource = tilesAcross * tilesDown;
+  UDWORD tilesAcrossPage = PAGE_WIDTH / tileWidth;
+  UDWORD tilesDownPage = PAGE_HEIGHT / tileHeight;
+  UDWORD tilesPerPage = tilesAcrossPage * tilesDownPage;
+  unsigned char* presentLoc = sprite.bmp;
 
-  for (i = 0; i < tilesDown; i++)
+  for (UDWORD i = 0; i < tilesDown; i++)
   {
-    for (j = 0; j < tilesAcross; j++)
+    for (UDWORD j = 0; j < tilesAcross; j++)
     {
       getRectFromPage(tileWidth, tileHeight, src, srcWidth, tileStorage);
       putRectIntoPage(tileWidth, tileHeight, presentLoc,PAGE_WIDTH, tileStorage);
@@ -204,7 +195,7 @@ void makeTileTexturePages(UDWORD srcWidth, UDWORD srcHeight, UDWORD tileWidth, U
       presentLoc += tileWidth;
       src += tileWidth;
       /* Have we got all the tiles from the source!? */
-      if ((tilesProcessed == tilesPerSource))	// || (tileStorage[0] == 0))//hack probably causes too many texture pages to be used
+      if ((tilesProcessed == tilesPerSource)) // || (tileStorage[0] == 0))//hack probably causes too many texture pages to be used
       {
         //			   	pie_Download8bitTexturePage(texturePage,PAGE_WIDTH,PAGE_HEIGHT);
         pageId[pageNumber] = pie_AddBMPtoTexPages(&sprite, "terrain", 0, TRUE, FALSE);
@@ -239,38 +230,31 @@ exit: FREE(tileStorage);
 
 void remakeTileTexturePages(UDWORD srcWidth, UDWORD srcHeight, UDWORD tileWidth, UDWORD tileHeight, unsigned char* src)
 {
-  UDWORD i, j;
-  UDWORD pageNumber;
-  UDWORD tilesAcross, tilesDown;
-  UDWORD tilesAcrossPage, tilesDownPage, tilesPerPage, tilesPerSource;
-  UDWORD tilesProcessed;
-  unsigned char* tileStorage;
-  unsigned char* presentLoc;
   iSprite sprite;
   SDWORD index;
   //check enough pages are allocated
 
   /* Get enough memory to store one tile */
-  pageNumber = 0;
-  tileStorage = (uint8_t*)MALLOC(tileWidth*tileHeight);
+  UDWORD pageNumber = 0;
+  unsigned char* tileStorage = (uint8_t*)MALLOC(tileWidth*tileHeight);
   //	texturePage = MALLOC(TEXTURE_PAGE_SIZE);
   sprite.width = PAGE_WIDTH;
   sprite.height = PAGE_HEIGHT;
 
   sprite.bmp = _TEX_PAGE[pageId[pageNumber]].tex.bmp;
   //	memset(sprite.bmp,0,TEXTURE_PAGE_SIZE);
-  tilesProcessed = 0;
-  tilesAcross = srcWidth / tileWidth;
-  tilesDown = srcHeight / tileHeight;
-  tilesPerSource = tilesAcross * tilesDown;
-  tilesAcrossPage = PAGE_WIDTH / tileWidth;
-  tilesDownPage = PAGE_HEIGHT / tileHeight;
-  tilesPerPage = tilesAcrossPage * tilesDownPage;
-  presentLoc = sprite.bmp;
+  UDWORD tilesProcessed = 0;
+  UDWORD tilesAcross = srcWidth / tileWidth;
+  UDWORD tilesDown = srcHeight / tileHeight;
+  UDWORD tilesPerSource = tilesAcross * tilesDown;
+  UDWORD tilesAcrossPage = PAGE_WIDTH / tileWidth;
+  UDWORD tilesDownPage = PAGE_HEIGHT / tileHeight;
+  UDWORD tilesPerPage = tilesAcrossPage * tilesDownPage;
+  unsigned char* presentLoc = sprite.bmp;
 
-  for (i = 0; i < tilesDown; i++)
+  for (UDWORD i = 0; i < tilesDown; i++)
   {
-    for (j = 0; j < tilesAcross; j++)
+    for (UDWORD j = 0; j < tilesAcross; j++)
     {
       getRectFromPage(tileWidth, tileHeight, src, srcWidth, tileStorage);
       putRectIntoPage(tileWidth, tileHeight, presentLoc,PAGE_WIDTH, tileStorage);
@@ -278,7 +262,7 @@ void remakeTileTexturePages(UDWORD srcWidth, UDWORD srcHeight, UDWORD tileWidth,
       presentLoc += tileWidth;
       src += tileWidth;
       /* Have we got all the tiles from the source!? */
-      if ((tilesProcessed == tilesPerSource))// || (tileStorage[0] == 0))//hack probably causes too many texture pages to be used
+      if ((tilesProcessed == tilesPerSource)) // || (tileStorage[0] == 0))//hack probably causes too many texture pages to be used
       {
         dtm_LoadTexSurface(&_TEX_PAGE[pageId[pageNumber]].tex, pageId[pageNumber]);
         goto exit;
@@ -304,7 +288,7 @@ void remakeTileTexturePages(UDWORD srcWidth, UDWORD srcHeight, UDWORD tileWidth,
   }
 
   //check numTexturePages == pageNumber;
-  ASSERT_TEXT(numTexturePages >= (SDWORD)pageNumber,"New Tertiles too large");
+  ASSERT_TEXT(numTexturePages >= (SDWORD)pageNumber, "New Tertiles too large");
 
 exit: FREE(tileStorage);
   buildTileIndexes();
@@ -313,27 +297,25 @@ exit: FREE(tileStorage);
 
 BOOL getTileRadarColours(void)
 {
-  UDWORD x, y, i, j, w, h, t;
-  iBitmap* b,* s;
   uint8_t tempBMP[TILE_WIDTH * TILE_HEIGHT];
 
-  w = tilesPCX.width / TILE_WIDTH;
-  h = tilesPCX.height / TILE_HEIGHT;
+  UDWORD w = tilesPCX.width / TILE_WIDTH;
+  UDWORD h = tilesPCX.height / TILE_HEIGHT;
   numPCXTiles = w * h;
 
-  t = 0;
-  for (i = 0; i < h; i++)
+  UDWORD t = 0;
+  for (UDWORD i = 0; i < h; i++)
   {
-    for (j = 0; j < w; j++)
+    for (UDWORD j = 0; j < w; j++)
     {
-      b = tilesPCX.bmp + j * TILE_WIDTH + i * tilesPCX.width * TILE_HEIGHT;
-      s = &tempBMP[0];
+      iBitmap* b = tilesPCX.bmp + j * TILE_WIDTH + i * tilesPCX.width * TILE_HEIGHT;
+      iBitmap* s = &tempBMP[0];
       if (s)
       {
         //copy the bitmap to temp buffer for colour calc
-        for (y = 0; y < TILE_HEIGHT; y++)
+        for (UDWORD y = 0; y < TILE_HEIGHT; y++)
         {
-          for (x = 0; x < TILE_WIDTH; *s++ = b[x++])
+          for (UDWORD x = 0; x < TILE_WIDTH; *s++ = b[x++])
           {
             ; /* NOP */
           }
@@ -350,36 +332,22 @@ BOOL getTileRadarColours(void)
 
 void freeTileTextures(void)
 {
-  UDWORD i;
-  if (!pie_Hardware())
-  {
-    for (i = 0; i < numPCXTiles; i++) { FREE(tilesRAW[i]); }
-    FREE(tilesRAW);
-  }
-  else { for (i = 0; i < ((UDWORD)numTexturePages); i++) { FREE(_TEX_PAGE[(firstTexturePage+i)].tex.bmp); } }
+  for (UDWORD i = 0; i < ((UDWORD)numTexturePages); i++) { FREE(_TEX_PAGE[(firstTexturePage+i)].tex.bmp); }
 }
 
 UDWORD getTileXIndex(UDWORD tileNumber)
 {
-  UDWORD texPage;
-  UDWORD tileInPage;
-  UDWORD xIndex;
-
-  texPage = tileNumber / 16;
-  tileInPage = tileNumber - (texPage * 16);
-  xIndex = tileInPage % 4;
+  UDWORD texPage = tileNumber / 16;
+  UDWORD tileInPage = tileNumber - (texPage * 16);
+  UDWORD xIndex = tileInPage % 4;
   return (xIndex);
 }
 
 UDWORD getTileYIndex(UDWORD tileNumber)
 {
-  UDWORD texPage;
-  UDWORD tileInPage;
-  UDWORD yIndex;
-
-  texPage = tileNumber / 16;
-  tileInPage = tileNumber - (texPage * 16);
-  yIndex = tileInPage / 4;
+  UDWORD texPage = tileNumber / 16;
+  UDWORD tileInPage = tileNumber - (texPage * 16);
+  UDWORD yIndex = tileInPage / 4;
   return (yIndex);
 }
 
@@ -387,11 +355,9 @@ UDWORD getTileYIndex(UDWORD tileNumber)
    chunk	*/
 void getRectFromPage(UDWORD width, UDWORD height, unsigned char* src, UDWORD bufWidth, unsigned char* dest)
 {
-  UDWORD i, j;
-
-  for (i = 0; i < height; i++)
+  for (UDWORD i = 0; i < height; i++)
   {
-    for (j = 0; j < width; j++) { *dest++ = *src++; }
+    for (UDWORD j = 0; j < width; j++) { *dest++ = *src++; }
     src += (bufWidth - width);
   }
 }
@@ -399,24 +365,20 @@ void getRectFromPage(UDWORD width, UDWORD height, unsigned char* src, UDWORD buf
 /* Inserts a rectangle into a dest rectangle */
 void putRectIntoPage(UDWORD width, UDWORD height, unsigned char* dest, UDWORD bufWidth, unsigned char* src)
 {
-  UDWORD i, j;
-
-  for (i = 0; i < height; i++)
+  for (UDWORD i = 0; i < height; i++)
   {
-    for (j = 0; j < width; j++) { *dest++ = *src++; }
+    for (UDWORD j = 0; j < width; j++) { *dest++ = *src++; }
     dest += (bufWidth - width);
   }
 }
 
 void buildTileIndexes(void)
 {
-  UDWORD i;
-
-  for (i = 0; i < MAX_TILES; i++)
+  for (UDWORD i = 0; i < MAX_TILES; i++)
   {
     tileTexInfo[i].xOffset = getTileXIndex(i);
     tileTexInfo[i].yOffset = getTileYIndex(i);
-    tileTexInfo[i].texPage = pageId[(i / 16)];//(i/16) + firstTexturePage;
+    tileTexInfo[i].texPage = pageId[(i / 16)]; //(i/16) + firstTexturePage;
   }
 }
 
@@ -425,24 +387,18 @@ void buildTileIndexes(void)
 */
 void pcxBufferTo16Bit(uint8_t* origBuffer, UWORD* newBuffer)
 {
-  uint8_t paletteIndex;
-  UWORD newColour;
-  UWORD mask;
-  UDWORD i;
-  iColour* psCurrentPalette;
-
-  psCurrentPalette = pie_GetGamePal();
+  iColour* psCurrentPalette = pie_GetGamePal();
   /*	640*480, 8 bit colour source image 
     640*480, 16 bit colour destination image
   */
-  for (i = 0; i < 640 * 480; i++)
+  for (UDWORD i = 0; i < 640 * 480; i++)
   {
     /* Get the next colour */
-    paletteIndex = *origBuffer++;
+    uint8_t paletteIndex = *origBuffer++;
     /* Flush out destination word (and alpha bits) */
-    newColour = 0;
+    UWORD newColour = 0;
     /* Get red bits - 5 */
-    mask = (UWORD)(psCurrentPalette[paletteIndex].r >> 3);
+    UWORD mask = (UWORD)(psCurrentPalette[paletteIndex].r >> 3);
     newColour = (UWORD)(newColour | mask);
     newColour = (UWORD)(newColour << 6);
     /* Get green bits - 6 */

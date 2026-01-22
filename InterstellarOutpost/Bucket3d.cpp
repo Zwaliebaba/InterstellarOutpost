@@ -1,20 +1,17 @@
 #include "pch.h"
-#include "pieMatrix.h"
-#include "piedef.h"
-#include "pieState.h"
-#include "rendmode.h"
-
 #include "Atmos.h"
 #include "bucket3D.h"
 #include "Component.h"
 #include "Display3D.h"
 #include "Effects.h"
+#include "ivispatch.h"
 #include "map.h"
 #include "message.h"
 #include "MiscImd.h"
 #include "ObjectDef.h"
-#include "ivispatch.h"
-#include "pieBlitFunc.h"
+#include "piedef.h"
+#include "pieMatrix.h"
+#include "rendmode.h"
 
 #define NUM_BUCKETS		8000
 #define NUM_OBJECTS		4000
@@ -83,30 +80,6 @@ extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
   STRUCTURE* psStructure;
   SDWORD z;
 
-  /*	switch (objectType)
-    {
-    case RENDER_STRUCTURE:
-    case RENDER_DROID:
-      return TRUE;
-      break;
-    case RENDER_EFFECT:
-    case RENDER_EXPLOSION:
-    case RENDER_GRAVITON:
-    case RENDER_SMOKE:
-    case RENDER_PROJECTILE:
-    case RENDER_PROJECTILE_TRANSPARENT:
-    case RENDER_PARTICLE:
-    case RENDER_FEATURE:
-    case RENDER_PROXMSG:
-    case RENDER_SHADOW:
-    case RENDER_ANIMATION:
-    case RENDER_WATERTILE:
-    case RENDER_MIST:
-    case RENDER_DELIVPOINT:
-    case RENDER_TILE:
-      break;
-    }*/
-
   //get next Tag
   newTag = &tagResource[resourceCounter];
   if (resourceCounter >= NUM_OBJECTS)
@@ -119,33 +92,28 @@ extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
   //put the object data into the tag
   newTag->objectType = objectType;
   newTag->pObject = pObject;
-  if (pie_Hardware())
-  {
-    if ((objectType == RENDER_EFFECT) && ((static_cast<EFFECT*>(pObject)->group == EFFECT_EXPLOSION) || (static_cast<EFFECT*>(pObject)->group ==
-      EFFECT_CONSTRUCTION) || (static_cast<EFFECT*>(pObject)->group == EFFECT_SMOKE) || (static_cast<EFFECT*>(pObject)->group == EFFECT_FIREWORK)))
-      z = bucketCalculateZ(objectType, pObject);
-    else if (objectType == RENDER_SHADOW)
-      z = bucketCalculateZ(objectType, pObject);
-    else if (objectType == RENDER_PROJECTILE_TRANSPARENT)
-      z = bucketCalculateZ(objectType, pObject);
-    else if (objectType == RENDER_PROXMSG)
-      z = bucketCalculateZ(objectType, pObject);
+  if ((objectType == RENDER_EFFECT) && ((static_cast<EFFECT*>(pObject)->group == EFFECT_EXPLOSION) || (static_cast<EFFECT*>(pObject)->group ==
+    EFFECT_CONSTRUCTION) || (static_cast<EFFECT*>(pObject)->group == EFFECT_SMOKE) || (static_cast<EFFECT*>(pObject)->group == EFFECT_FIREWORK)))
+    z = bucketCalculateZ(objectType, pObject);
+  else if (objectType == RENDER_SHADOW)
+    z = bucketCalculateZ(objectType, pObject);
+  else if (objectType == RENDER_PROJECTILE_TRANSPARENT)
+    z = bucketCalculateZ(objectType, pObject);
+  else if (objectType == RENDER_PROXMSG)
+    z = bucketCalculateZ(objectType, pObject);
 
-      //		else if(objectType == RENDER_PARTICLE)
-      //		{
-      //			z = bucketCalculateZ(objectType, pObject);
-      //		}
-    else if (objectType == RENDER_WATERTILE)
-      z = bucketCalculateZ(objectType, pObject);
-      /*		else if(objectType == RENDER_PROJECTILE)//rendered solid so sort by state
+    //		else if(objectType == RENDER_PARTICLE)
+    //		{
+    //			z = bucketCalculateZ(objectType, pObject);
+    //		}
+  else if (objectType == RENDER_WATERTILE)
+    z = bucketCalculateZ(objectType, pObject);
+    /*		else if(objectType == RENDER_PROJECTILE)//rendered solid so sort by state
       {
         z = bucketCalculateZ(objectType, pObject);
       }
   */ else
-      z = bucketCalculateState(objectType, pObject);
-  }
-  else
-    z = bucketCalculateZ(objectType, pObject);
+    z = bucketCalculateState(objectType, pObject);
 
   if (z < 0)
   {
@@ -228,19 +196,12 @@ extern BOOL bucketRenderCurrentList(void)
           renderProximityMsg(static_cast<PROXIMITY_DISPLAY*>(thisTag->pObject));
           break;
         case RENDER_MIST:
-#ifdef MIST
-					drawTerrainMist(((TILE_BUCKET*)thisTag->pObject)->i,((TILE_BUCKET*)thisTag->pObject)->j);
-#endif
           break;
         case RENDER_TILE:
-          if (pie_Hardware())
             drawTerrainTile(static_cast<TILE_BUCKET*>(thisTag->pObject)->i, static_cast<TILE_BUCKET*>(thisTag->pObject)->j);
-          else
-            drawTexturedTile(static_cast<TILE_BUCKET*>(thisTag->pObject)->i, static_cast<TILE_BUCKET*>(thisTag->pObject)->j);
           break;
 
         case RENDER_WATERTILE:
-          if (pie_Hardware())
             drawTerrainWaterTile(static_cast<TILE_BUCKET*>(thisTag->pObject)->i, static_cast<TILE_BUCKET*>(thisTag->pObject)->j);
           break;
 
@@ -251,12 +212,6 @@ extern BOOL bucketRenderCurrentList(void)
         case RENDER_ANIMATION:
           renderAnimComponent(static_cast<COMPONENT_OBJECT*>(thisTag->pObject));
           break;
-        //				case RENDER_GRAVITON:
-        //					renderGraviton((GRAVITON*)thisTag->pObject);
-        //				break;
-        //				case RENDER_SMOKE:
-        //					renderSmoke((PARTICLE*)thisTag->pObject);
-        //				break;
         case RENDER_DELIVPOINT:
           renderDeliveryPoint(static_cast<FLAG_POSITION*>(thisTag->pObject));
           break;
@@ -268,8 +223,6 @@ extern BOOL bucketRenderCurrentList(void)
     //reset the bucket array as we go
     bucketArray[z] = nullptr;
   }
-
-  //	testRender();
 
   //reset the tag array
   resourceCounter = 0;

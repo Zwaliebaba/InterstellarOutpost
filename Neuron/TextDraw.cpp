@@ -231,7 +231,7 @@ UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Widt
   int jx = x;		// Default to left justify.
   int jy = y;
   int WWidth;
-  BOOL AddLeadingSpace;
+  BOOL AddLeadingSpace = 0;
 
   int si = 0;
 
@@ -553,7 +553,6 @@ void pie_DrawText270(const char* String, int XPos, int YPos)
   UWORD ImageID;
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
 
-  if (pie_Hardware())
     YPos += iV_GetImageWidth(Font->FontFile, Font->AsciiTable[33]) + 1;
 
   pie_BeginTextRender(Font->FontColourIndex);

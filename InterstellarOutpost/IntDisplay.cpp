@@ -722,14 +722,12 @@ void intDisplayPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto Form = (W_CLICKFORM*)psWidget;
-  BASE_OBJECT* psObj;
   STRUCTURE* Structure;
   DROID* Droid;
   SDWORD Image;
-  BOOL Hilight = FALSE;
   BASE_STATS* Stats,* psResGraphic;
   auto Buffer = static_cast<RENDERED_BUTTON*>(Form->pUserData);
-  UDWORD IMDType = 0, compID;
+  UDWORD IMDType = 0;
   UDWORD Player = selectedPlayer;			// changed by AJL for multiplayer.
   void* Object;
   BOOL bOnHold = FALSE;
@@ -739,106 +737,103 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
   BOOL Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
-  //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State) ) {
-  if (pie_Hardware() || (IsBufferInitialized(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
+  BOOL Hilight = Form->state & WCLICK_HILITE;
+
+  if (Hilight)
+    Buffer->ImdRotation += static_cast<UWORD>((BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC);
+
+  Hilight = formIsHilite(Form);	// Hilited or flashing.
+
+  Buffer->State = Form->state;
+
+  //		Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
+
+  Object = nullptr;
+  Image = -1;
+  BASE_OBJECT* psObj = static_cast<BASE_OBJECT*>(Buffer->Data);	// Get the object associated with this widget.
+
+  if (psObj && (psObj->died) AND (psObj->died != NOT_CURRENT_LIST))
   {
-    Hilight = Form->state & WCLICK_HILITE;
+    // this may catch this horrible crash bug we've been having,
+    // who knows?.... Shipping tomorrow, la de da :-)
+    psObj = nullptr;
+    Buffer->Data = nullptr;
+    intRefreshScreen();
+  }
 
-    if (Hilight)
-      Buffer->ImdRotation += static_cast<UWORD>((BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC);
-
-    Hilight = formIsHilite(Form);	// Hilited or flashing.
-
-    Buffer->State = Form->state;
-
-    //		Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
-
-    Object = nullptr;
-    Image = -1;
-    psObj = static_cast<BASE_OBJECT*>(Buffer->Data);	// Get the object associated with this widget.
-
-    if (psObj && (psObj->died) AND (psObj->died != NOT_CURRENT_LIST))
+  if (psObj)
+    //			screenTextOut(64,48,"psObj: %p",psObj);
+    switch (psObj->type)
     {
-      // this may catch this horrible crash bug we've been having,
-      // who knows?.... Shipping tomorrow, la de da :-)
-      psObj = nullptr;
-      Buffer->Data = nullptr;
-      intRefreshScreen();
-    }
+    case OBJ_DROID:						// If it's a droid...
+      Droid = (DROID*)psObj;
 
-    if (psObj)
-      //			screenTextOut(64,48,"psObj: %p",psObj);
-      switch (psObj->type)
+      if (DroidIsBuilding(Droid))
       {
-        case OBJ_DROID:						// If it's a droid...
-          Droid = (DROID*)psObj;
+        Structure = DroidGetBuildStructure(Droid);
+        //						DBPRINTF(("%p : %p",Droid,Structure));
+        if (Structure)
+        {
+          Object = Structure;	//(void*)StructureGetIMD(Structure);
+          IMDType = IMDTYPE_STRUCTURE;
+          RENDERBUTTON_INITIALISED(Buffer);
+        }
+      }
+      else if (DroidGoingToBuild(Droid))
+      {
+        Stats = DroidGetBuildStats(Droid);
+        ASSERT_TEXT(Stats!=NULL,"intDisplayStatusButton : NULL Stats pointer.");
+        Object = static_cast<void*>(Stats);	//StatGetStructureIMD(Stats,selectedPlayer);
+        Player = selectedPlayer;
+        IMDType = IMDTYPE_STRUCTURESTAT;
+        RENDERBUTTON_INITIALISED(Buffer);
+      }
+      else if (orderState(Droid, DORDER_DEMOLISH))
+      {
+        Stats = (BASE_STATS*)structGetDemolishStat();
+        ASSERT_TEXT(Stats!=NULL,"intDisplayStatusButton : NULL Stats pointer.");
+        Object = static_cast<void*>(Stats);
+        Player = selectedPlayer;
+        IMDType = IMDTYPE_STRUCTURESTAT;
+        RENDERBUTTON_INITIALISED(Buffer);
+      }
+      else if (Droid->droidType == DROID_COMMAND)
+      {
+        Structure = droidGetCommandFactory(Droid);
+        if (Structure)
+        {
+          Object = Structure;
+          IMDType = IMDTYPE_STRUCTURE;
+          RENDERBUTTON_INITIALISED(Buffer);
+        }
+      }
+      break;
 
-          if (DroidIsBuilding(Droid))
-          {
-            Structure = DroidGetBuildStructure(Droid);
-            //						DBPRINTF(("%p : %p",Droid,Structure));
-            if (Structure)
-            {
-              Object = Structure;	//(void*)StructureGetIMD(Structure);
-              IMDType = IMDTYPE_STRUCTURE;
-              RENDERBUTTON_INITIALISED(Buffer);
-            }
-          }
-          else if (DroidGoingToBuild(Droid))
-          {
-            Stats = DroidGetBuildStats(Droid);
-            ASSERT_TEXT(Stats!=NULL,"intDisplayStatusButton : NULL Stats pointer.");
-            Object = static_cast<void*>(Stats);	//StatGetStructureIMD(Stats,selectedPlayer);
-            Player = selectedPlayer;
-            IMDType = IMDTYPE_STRUCTURESTAT;
-            RENDERBUTTON_INITIALISED(Buffer);
-          }
-          else if (orderState(Droid, DORDER_DEMOLISH))
-          {
-            Stats = (BASE_STATS*)structGetDemolishStat();
-            ASSERT_TEXT(Stats!=NULL,"intDisplayStatusButton : NULL Stats pointer.");
-            Object = static_cast<void*>(Stats);
-            Player = selectedPlayer;
-            IMDType = IMDTYPE_STRUCTURESTAT;
-            RENDERBUTTON_INITIALISED(Buffer);
-          }
-          else if (Droid->droidType == DROID_COMMAND)
-          {
-            Structure = droidGetCommandFactory(Droid);
-            if (Structure)
-            {
-              Object = Structure;
-              IMDType = IMDTYPE_STRUCTURE;
-              RENDERBUTTON_INITIALISED(Buffer);
-            }
-          }
-          break;
+    case OBJ_STRUCTURE:					// If it's a structure...
+      Structure = (STRUCTURE*)psObj;
+      switch (Structure->pStructureType->type)
+      {
+      case REF_FACTORY:
+      case REF_CYBORG_FACTORY:
+      case REF_VTOL_FACTORY:
+        if (StructureIsManufacturing(Structure))
+        {
+          IMDType = IMDTYPE_DROIDTEMPLATE;
+          Object = static_cast<void*>(FactoryGetTemplate(StructureGetFactory(Structure)));
+          RENDERBUTTON_INITIALISED(Buffer);
+          if (StructureGetFactory(Structure)->timeStartHold)
+            bOnHold = TRUE;
+        }
 
-        case OBJ_STRUCTURE:					// If it's a structure...
-          Structure = (STRUCTURE*)psObj;
-          switch (Structure->pStructureType->type)
+        break;
+
+      case REF_RESEARCH:
+        if (StructureIsResearching(Structure))
+        {
+          Stats = static_cast<BASE_STATS*>(Buffer->Data2);
+          if (Stats)
           {
-            case REF_FACTORY:
-            case REF_CYBORG_FACTORY:
-            case REF_VTOL_FACTORY:
-              if (StructureIsManufacturing(Structure))
-              {
-                IMDType = IMDTYPE_DROIDTEMPLATE;
-                Object = static_cast<void*>(FactoryGetTemplate(StructureGetFactory(Structure)));
-                RENDERBUTTON_INITIALISED(Buffer);
-                if (StructureGetFactory(Structure)->timeStartHold)
-                  bOnHold = TRUE;
-              }
-
-              break;
-
-            case REF_RESEARCH:
-              if (StructureIsResearching(Structure))
-              {
-                Stats = static_cast<BASE_STATS*>(Buffer->Data2);
-                if (Stats)
-                {
-                  /*StatGetResearchImage(Stats,&Image,(iIMDShape**)&Object,FALSE);
+            /*StatGetResearchImage(Stats,&Image,(iIMDShape**)&Object,FALSE);
 									//if Object != NULL the there must be a IMD so set the object to 
 									//equal the Research stat
 									if (Object != NULL)
@@ -846,78 +841,76 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 										Object = (void*)Stats;
 									}
     								IMDType = IMDTYPE_RESEARCH;*/
-                  if (((RESEARCH_FACILITY*)Structure->pFunctionality)->timeStartHold)
-                    bOnHold = TRUE;
-                  StatGetResearchImage(Stats, &Image, (iIMDShape**)&Object, &psResGraphic, FALSE);
-                  if (psResGraphic)
-                  {
-                    //we have a Stat associated with this research topic
-                    if (StatIsStructure(psResGraphic))
-                    {
-                      //overwrite the Object pointer
-                      Object = static_cast<void*>(psResGraphic);
-                      Player = selectedPlayer;
-                      //this defines how the button is drawn
-                      IMDType = IMDTYPE_STRUCTURESTAT;
-                    }
-                    else
-                    {
-                      compID = StatIsComponent(psResGraphic);
-                      if (compID != COMP_UNKNOWN)
-                      {
-                        //this defines how the button is drawn
-                        IMDType = IMDTYPE_COMPONENT;
-                        //overwrite the Object pointer
-                        Object = static_cast<void*>(psResGraphic);
-                      }
-                      else
-                      {
-                        Fatal("intDisplayStatsButton:Invalid Stat for research button");
-                        Object = nullptr;
-                        IMDType = IMDTYPE_RESEARCH;
-                      }
-                    }
-                  }
-                  else
-                  {
-                    //no Stat for this research topic so just use the graphic provided
-                    //if Object != NULL the there must be a IMD so set the object to 
-                    //equal the Research stat
-                    if (Object != nullptr)
-                    {
-                      Object = static_cast<void*>(Stats);
-                      IMDType = IMDTYPE_RESEARCH;
-                    }
-                  }
-                  RENDERBUTTON_INITIALISED(Buffer);
-                }
-                //								Image = ResearchGetImage((RESEARCH_FACILITY*)Structure);
+            if (((RESEARCH_FACILITY*)Structure->pFunctionality)->timeStartHold)
+              bOnHold = TRUE;
+            StatGetResearchImage(Stats, &Image, (iIMDShape**)&Object, &psResGraphic, FALSE);
+            if (psResGraphic)
+            {
+              //we have a Stat associated with this research topic
+              if (StatIsStructure(psResGraphic))
+              {
+                //overwrite the Object pointer
+                Object = static_cast<void*>(psResGraphic);
+                Player = selectedPlayer;
+                //this defines how the button is drawn
+                IMDType = IMDTYPE_STRUCTURESTAT;
               }
-              break;
+              else
+              {
+                UDWORD compID = StatIsComponent(psResGraphic);
+                if (compID != COMP_UNKNOWN)
+                {
+                  //this defines how the button is drawn
+                  IMDType = IMDTYPE_COMPONENT;
+                  //overwrite the Object pointer
+                  Object = static_cast<void*>(psResGraphic);
+                }
+                else
+                {
+                  Fatal("intDisplayStatsButton:Invalid Stat for research button");
+                  Object = nullptr;
+                  IMDType = IMDTYPE_RESEARCH;
+                }
+              }
+            }
+            else
+            {
+              //no Stat for this research topic so just use the graphic provided
+              //if Object != NULL the there must be a IMD so set the object to 
+              //equal the Research stat
+              if (Object != nullptr)
+              {
+                Object = static_cast<void*>(Stats);
+                IMDType = IMDTYPE_RESEARCH;
+              }
+            }
+            RENDERBUTTON_INITIALISED(Buffer);
           }
-          break;
-
-        default: Fatal("intDisplayObjectButton: invalid structure type");
+          //								Image = ResearchGetImage((RESEARCH_FACILITY*)Structure);
+        }
+        break;
       }
-    else
-      RENDERBUTTON_INITIALISED(Buffer);
+      break;
 
-    ButtonDrawXOffset = ButtonDrawYOffset = 0;
-
-    // Render the object into the button.
-    if (Object)
-    {
-      if (Image >= 0)
-        RenderToButton(IntImages, static_cast<UWORD>(Image), Object, Player, Buffer, Down, IMDType,TOPBUTTON);
-      else
-        RenderToButton(nullptr, 0, Object, Player, Buffer, Down, IMDType,TOPBUTTON);
+    default: Fatal("intDisplayObjectButton: invalid structure type");
     }
-    else if (Image >= 0)
-      RenderImageToButton(IntImages, static_cast<UWORD>(Image), Buffer, Down,TOPBUTTON);
-    else
-      RenderBlankToButton(Buffer, Down,TOPBUTTON);
+  else
+    RENDERBUTTON_INITIALISED(Buffer);
 
+  ButtonDrawXOffset = ButtonDrawYOffset = 0;
+
+  // Render the object into the button.
+  if (Object)
+  {
+    if (Image >= 0)
+      RenderToButton(IntImages, static_cast<UWORD>(Image), Object, Player, Buffer, Down, IMDType,TOPBUTTON);
+    else
+      RenderToButton(nullptr, 0, Object, Player, Buffer, Down, IMDType,TOPBUTTON);
   }
+  else if (Image >= 0)
+    RenderImageToButton(IntImages, static_cast<UWORD>(Image), Buffer, Down,TOPBUTTON);
+  else
+    RenderBlankToButton(Buffer, Down,TOPBUTTON);
 
   // Draw the button.
   RenderButton(psWidget, Buffer, xOffset + Form->x, yOffset + Form->y, TOPBUTTON, Down);
@@ -946,68 +939,61 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 void intDisplayObjectButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto Form = (W_CLICKFORM*)psWidget;
-  BASE_OBJECT* psObj;
-  BOOL Hilight = FALSE;
   auto Buffer = static_cast<RENDERED_BUTTON*>(Form->pUserData);
   UDWORD IMDType = 0;
   UDWORD IMDIndex = 0;
-  void* Object;
   UNUSEDPARAMETER(pColours);
 
   OpenButtonRender(static_cast<UWORD>(xOffset + Form->x), static_cast<UWORD>(yOffset + Form->y), Form->width, static_cast<UWORD>(Form->height + 9));
 
   BOOL Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
-  //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
-  if (pie_Hardware() || (IsBufferInitialized(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
+  BOOL Hilight = Form->state & WCLICK_HILITE;
+
+  if (Hilight)
+    Buffer->ImdRotation += static_cast<UWORD>((BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC);
+
+  Hilight = formIsHilite(Form);	// Hilited or flashing.
+
+  Buffer->State = Form->state;
+
+  void* Object = nullptr;
+  BASE_OBJECT* psObj = static_cast<BASE_OBJECT*>(Buffer->Data);	// Get the object associated with this widget.
+
+  if (psObj && psObj->died AND psObj->died != NOT_CURRENT_LIST)
   {
-    Hilight = Form->state & WCLICK_HILITE;
+    // this may catch this horrible crash bug we've been having,
+    // who knows?.... Shipping tomorrow, la de da :-)
+    psObj = nullptr;
+    Buffer->Data = nullptr;
+    intRefreshScreen();
+  }
 
-    if (Hilight)
-      Buffer->ImdRotation += static_cast<UWORD>((BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC);
-
-    Hilight = formIsHilite(Form);	// Hilited or flashing.
-
-    Buffer->State = Form->state;
-
-    Object = nullptr;
-    psObj = static_cast<BASE_OBJECT*>(Buffer->Data);	// Get the object associated with this widget.
-
-    if (psObj && psObj->died AND psObj->died != NOT_CURRENT_LIST)
+  if (psObj)
+    switch (psObj->type)
     {
-      // this may catch this horrible crash bug we've been having,
-      // who knows?.... Shipping tomorrow, la de da :-)
-      psObj = nullptr;
-      Buffer->Data = nullptr;
-      intRefreshScreen();
+    case OBJ_DROID:						// If it's a droid...
+      IMDType = IMDTYPE_DROID;
+      Object = static_cast<void*>(psObj);
+      break;
+
+    case OBJ_STRUCTURE:					// If it's a structure...
+      IMDType = IMDTYPE_STRUCTURE;
+      //					Object = (void*)StructureGetIMD((STRUCTURE*)psObj);
+      Object = static_cast<void*>(psObj);
+      break;
+
+    default: Fatal("intDisplayStatusButton: invalid structure type");
     }
 
-    if (psObj)
-      switch (psObj->type)
-      {
-        case OBJ_DROID:						// If it's a droid...
-          IMDType = IMDTYPE_DROID;
-          Object = static_cast<void*>(psObj);
-          break;
+  ButtonDrawXOffset = ButtonDrawYOffset = 0;
 
-        case OBJ_STRUCTURE:					// If it's a structure...
-          IMDType = IMDTYPE_STRUCTURE;
-        //					Object = (void*)StructureGetIMD((STRUCTURE*)psObj);
-          Object = static_cast<void*>(psObj);
-          break;
+  if (Object)
+    RenderToButton(nullptr, 0, Object, selectedPlayer, Buffer, Down, IMDType,BTMBUTTON);	// ajl, changed from 0 to selectedPlayer
+  else
+    RenderBlankToButton(Buffer, Down,BTMBUTTON);
 
-        default: Fatal("intDisplayStatusButton: invalid structure type");
-      }
-
-    ButtonDrawXOffset = ButtonDrawYOffset = 0;
-
-    if (Object)
-      RenderToButton(nullptr, 0, Object, selectedPlayer, Buffer, Down, IMDType,BTMBUTTON);	// ajl, changed from 0 to selectedPlayer
-    else
-      RenderBlankToButton(Buffer, Down,BTMBUTTON);
-
-    RENDERBUTTON_INITIALISED(Buffer);
-  }
+  RENDERBUTTON_INITIALISED(Buffer);
 
   RenderButton(psWidget, Buffer, xOffset + Form->x, yOffset + Form->y, BTMBUTTON, Down);
 
@@ -1024,9 +1010,8 @@ void intDisplayObjectButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto Form = (W_CLICKFORM*)psWidget;
-  BASE_STATS* Stat,* psResGraphic;
-  SDWORD Image, compID;
-  BOOL Hilight = FALSE;
+  BASE_STATS* psResGraphic;
+  SDWORD Image;
   auto Buffer = static_cast<RENDERED_BUTTON*>(Form->pUserData);
   UDWORD IMDType = 0;
   UDWORD IMDIndex = 0;
@@ -1038,57 +1023,51 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
 
   BOOL Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
-  //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State) ) {
-  if (pie_Hardware() || (IsBufferInitialized(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
+  BOOL Hilight = Form->state & WCLICK_HILITE;
+
+  if (Hilight)
+    Buffer->ImdRotation += static_cast<UWORD>((BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC);
+
+  Hilight = formIsHilite(Form);
+
+  Buffer->State = Form->state;
+
+  Object = nullptr;
+  Image = -1;
+
+  BASE_STATS* Stat = static_cast<BASE_STATS*>(Buffer->Data);
+
+  ButtonDrawXOffset = ButtonDrawYOffset = 0;
+
+  if (Stat)
   {
-
-    Hilight = Form->state & WCLICK_HILITE;
-
-    if (Hilight)
-      Buffer->ImdRotation += static_cast<UWORD>((BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC);
-
-    Hilight = formIsHilite(Form);
-
-    Buffer->State = Form->state;
-
-    Object = nullptr;
-    Image = -1;
-
-    Stat = static_cast<BASE_STATS*>(Buffer->Data);
-
-    ButtonDrawXOffset = ButtonDrawYOffset = 0;
-
-    if (Stat)
+    if (StatIsStructure(Stat))
     {
-      if (StatIsStructure(Stat))
+      Object = static_cast<void*>(Stat);
+      Player = selectedPlayer;
+      IMDType = IMDTYPE_STRUCTURESTAT;
+    }
+    else if (StatIsTemplate(Stat))
+    {
+      IMDType = IMDTYPE_DROIDTEMPLATE;
+      Object = static_cast<void*>(Stat);
+    }
+    else
+    {
+      //if(StatIsComponent(Stat)) 
+      //{
+      //	IMDType = IMDTYPE_COMPONENT;
+      //	Shape = StatGetComponentIMD(Stat);
+      //}
+      SDWORD compID = StatIsComponent(Stat); // This failes for viper body.
+      if (compID != COMP_UNKNOWN)
       {
-        //				IMDType = IMDTYPE_STRUCTURE;
-        //				Object = (void*)StatGetStructureIMD(Stat,selectedPlayer);
-        Object = static_cast<void*>(Stat);
-        Player = selectedPlayer;
-        IMDType = IMDTYPE_STRUCTURESTAT;
+        IMDType = IMDTYPE_COMPONENT;
+        Object = static_cast<void*>(Stat);	//StatGetComponentIMD(Stat, compID);
       }
-      else if (StatIsTemplate(Stat))
+      else if (StatIsResearch(Stat))
       {
-        IMDType = IMDTYPE_DROIDTEMPLATE;
-        Object = static_cast<void*>(Stat);
-      }
-      else
-      {
-        //if(StatIsComponent(Stat)) 
-        //{
-        //	IMDType = IMDTYPE_COMPONENT;
-        //	Shape = StatGetComponentIMD(Stat);
-        //}
-        compID = StatIsComponent(Stat); // This failes for viper body.
-        if (compID != COMP_UNKNOWN)
-        {
-          IMDType = IMDTYPE_COMPONENT;
-          Object = static_cast<void*>(Stat);	//StatGetComponentIMD(Stat, compID);
-        }
-        else if (StatIsResearch(Stat))
-        {
-          /*IMDType = IMDTYPE_RESEARCH;
+        /*IMDType = IMDTYPE_RESEARCH;
           StatGetResearchImage(Stat,&Image,(iIMDShape**)&Object,TRUE);
           //if Object != NULL the there must be a IMD so set the object to 
           //equal the Research stat
@@ -1096,80 +1075,79 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
           {
             Object = (void*)Stat;
           }*/
-          StatGetResearchImage(Stat, &Image, (iIMDShape**)&Object, &psResGraphic, TRUE);
-          if (psResGraphic)
+        StatGetResearchImage(Stat, &Image, (iIMDShape**)&Object, &psResGraphic, TRUE);
+        if (psResGraphic)
+        {
+          //we have a Stat associated with this research topic
+          if (StatIsStructure(psResGraphic))
           {
-            //we have a Stat associated with this research topic
-            if (StatIsStructure(psResGraphic))
-            {
-              //overwrite the Object pointer
-              Object = static_cast<void*>(psResGraphic);
-              Player = selectedPlayer;
-              //this defines how the button is drawn
-              IMDType = IMDTYPE_STRUCTURESTAT;
-            }
-            else
-            {
-              compID = StatIsComponent(psResGraphic);
-              if (compID != COMP_UNKNOWN)
-              {
-                //this defines how the button is drawn
-                IMDType = IMDTYPE_COMPONENT;
-                //overwrite the Object pointer
-                Object = static_cast<void*>(psResGraphic);
-              }
-              else
-              {
-                Fatal("intDisplayStatsButton:Invalid Stat for research button");
-                Object = nullptr;
-                IMDType = IMDTYPE_RESEARCH;
-              }
-            }
+            //overwrite the Object pointer
+            Object = static_cast<void*>(psResGraphic);
+            Player = selectedPlayer;
+            //this defines how the button is drawn
+            IMDType = IMDTYPE_STRUCTURESTAT;
           }
           else
           {
-            //no Stat for this research topic so just use the graphic provided
-            //if Object != NULL the there must be a IMD so set the object to 
-            //equal the Research stat
-            if (Object != nullptr)
+            compID = StatIsComponent(psResGraphic);
+            if (compID != COMP_UNKNOWN)
             {
-              Object = static_cast<void*>(Stat);
+              //this defines how the button is drawn
+              IMDType = IMDTYPE_COMPONENT;
+              //overwrite the Object pointer
+              Object = static_cast<void*>(psResGraphic);
+            }
+            else
+            {
+              Fatal("intDisplayStatsButton:Invalid Stat for research button");
+              Object = nullptr;
               IMDType = IMDTYPE_RESEARCH;
             }
           }
         }
+        else
+        {
+          //no Stat for this research topic so just use the graphic provided
+          //if Object != NULL the there must be a IMD so set the object to 
+          //equal the Research stat
+          if (Object != nullptr)
+          {
+            Object = static_cast<void*>(Stat);
+            IMDType = IMDTYPE_RESEARCH;
+          }
+        }
       }
-
-      if (Down)
-        CurrentStatsTemplate = Stat;
-      //				CurrentStatsShape = Object;
-      //				CurrentStatsIndex = (SWORD)IMDIndex;
-    }
-    else
-    {
-      IMDType = IMDTYPE_COMPONENT;
-      //BLANK button for now - AB 9/1/98
-      Object = nullptr;
-      CurrentStatsTemplate = nullptr;
-      //			CurrentStatsShape = NULL;
-      //			CurrentStatsIndex = -1;
     }
 
-    if (Object)
-    {
-      if (Image >= 0)
-        RenderToButton(IntImages, static_cast<UWORD>(Image), Object, Player, Buffer, Down, IMDType,TOPBUTTON);
-      else
-        RenderToButton(nullptr, 0, Object, Player, Buffer, Down, IMDType,TOPBUTTON);
-    }
-    else if (Image >= 0)
-      RenderImageToButton(IntImages, static_cast<UWORD>(Image), Buffer, Down,TOPBUTTON);
-    else
-      RenderBlankToButton(Buffer, Down,TOPBUTTON);
-
-
-    RENDERBUTTON_INITIALISED(Buffer);
+    if (Down)
+      CurrentStatsTemplate = Stat;
+    //				CurrentStatsShape = Object;
+    //				CurrentStatsIndex = (SWORD)IMDIndex;
   }
+  else
+  {
+    IMDType = IMDTYPE_COMPONENT;
+    //BLANK button for now - AB 9/1/98
+    Object = nullptr;
+    CurrentStatsTemplate = nullptr;
+    //			CurrentStatsShape = NULL;
+    //			CurrentStatsIndex = -1;
+  }
+
+  if (Object)
+  {
+    if (Image >= 0)
+      RenderToButton(IntImages, static_cast<UWORD>(Image), Object, Player, Buffer, Down, IMDType,TOPBUTTON);
+    else
+      RenderToButton(nullptr, 0, Object, Player, Buffer, Down, IMDType,TOPBUTTON);
+  }
+  else if (Image >= 0)
+    RenderImageToButton(IntImages, static_cast<UWORD>(Image), Buffer, Down,TOPBUTTON);
+  else
+    RenderBlankToButton(Buffer, Down,TOPBUTTON);
+
+
+  RENDERBUTTON_INITIALISED(Buffer);
 
   // Draw the button.
   RenderButton(psWidget, Buffer, xOffset + Form->x, yOffset + Form->y, TOPBUTTON, Down);
@@ -1405,7 +1383,7 @@ void intDisplayMissionClock(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 void intDisplayImageHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y, flash;
+  UDWORD y = yOffset + psWidget->y;
   BOOL Hilight = FALSE;
   UNUSEDPARAMETER(pColours);
 
@@ -1442,7 +1420,7 @@ void intDisplayImageHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
   UWORD ImageID = static_cast<UWORD>(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData));
 
   //need to flash the button if Full Transporter
-  flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
+  UDWORD flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
   if (flash AND psWidget->id == IDTRANS_LAUNCH)
   {
     if (((gameTime2 / 250) % 2) == 0)
@@ -2176,19 +2154,11 @@ UWORD ButWidth, ButHeight;
 
 void OpenButtonRender(UWORD XPos, UWORD YPos, UWORD Width, UWORD Height)
 {
-  if (pie_Hardware())
-  {
-    ButXPos = XPos;
-    ButYPos = YPos;
-    ButWidth = Width;
-    ButHeight = Height;
-    pie_Set2DClip(XPos, YPos, static_cast<UWORD>(XPos + Width), static_cast<UWORD>(YPos + Height));
-  }
-  else
-  {
-    ButXPos = 0;
-    ButYPos = 0;
-  }
+  ButXPos = XPos;
+  ButYPos = YPos;
+  ButWidth = Width;
+  ButHeight = Height;
+  pie_Set2DClip(XPos, YPos, static_cast<UWORD>(XPos + Width), static_cast<UWORD>(YPos + Height));
 }
 
 void CloseButtonRender(void)
@@ -2780,7 +2750,6 @@ void StatGetResearchImage(BASE_STATS* psStat, SDWORD* Image, iIMDShape** Shape, 
 void intDisplayStatsBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto BarGraph = (W_BARGRAPH*)psWidget;
-  SDWORD iX, iY;
   static char szVal[6], szCheckWidth[6] = "00000";
 
   UNUSEDPARAMETER(pColours);
@@ -2793,8 +2762,8 @@ void intDisplayStatsBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   y0 += 3;
 
   /* indent to allow text value */
-  iX = x0 + iV_GetTextWidth(szCheckWidth);
-  iY = y0 + (iV_GetImageHeight(IntImages, IMAGE_DES_STATSCURR) - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
+  SDWORD iX = x0 + iV_GetTextWidth(szCheckWidth);
+  SDWORD iY = y0 + (iV_GetImageHeight(IntImages, IMAGE_DES_STATSCURR) - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
 
   //draw current value section
   iV_DrawImageRect(IntImages, IMAGE_DES_STATSCURR, iX, y0, 0, 0, BarGraph->majorSize, iV_GetImageHeight(IntImages, IMAGE_DES_STATSCURR));
@@ -2818,8 +2787,6 @@ void intDisplayStatsBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 void intDisplayDesignPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto BarGraph = (W_BARGRAPH*)psWidget;
-  SDWORD iX, iY;
-  UDWORD width, barWidth;
   static char szVal[6], szCheckWidth[6] = "00000";
 
   UNUSEDPARAMETER(pColours);
@@ -2840,12 +2807,12 @@ void intDisplayDesignPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
   y0 += arbitaryOffset;
 
   /* indent to allow text value */
-  iX = x0 + iV_GetTextWidth(szCheckWidth);
-  iY = y0 + (iV_GetImageHeight(IntImages, IMAGE_DES_STATSCURR) - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
+  SDWORD iX = x0 + iV_GetTextWidth(szCheckWidth);
+  SDWORD iY = y0 + (iV_GetImageHeight(IntImages, IMAGE_DES_STATSCURR) - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
 
   //adjust the width based on the text drawn
-  barWidth = BarGraph->width - (iX - x0 + arbitaryOffset);
-  width = BarGraph->majorSize * barWidth / 100;
+  UDWORD barWidth = BarGraph->width - (iX - x0 + arbitaryOffset);
+  UDWORD width = BarGraph->majorSize * barWidth / 100;
   //quick check that don't go over the end - ensure % is not > 100
   if (width > barWidth)
     width = barWidth;
@@ -2899,9 +2866,7 @@ void WidgetAudioCallback(int AudioID)
 void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto Form = (W_CLICKFORM*)psWidget;
-  BOOL Hilight = FALSE;
   auto Buffer = static_cast<RENDERED_BUTTON*>(Form->pUserData);
-  UDWORD gfxId;
 
   UNUSEDPARAMETER(pColours);
 
@@ -2913,7 +2878,7 @@ void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
   DROID* psDroid = static_cast<DROID*>(Buffer->Data);
   //there should always be a droid associated with the button
 
-  Hilight = Form->state & WCLICK_HILITE;
+  BOOL Hilight = Form->state & WCLICK_HILITE;
 
   if (Hilight)
     Buffer->ImdRotation += static_cast<UWORD>((BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC);
@@ -2940,7 +2905,7 @@ void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
   if (psDroid AND missionForReInforcements())
   {
     //add the experience level for each droid
-    gfxId = getDroidRankGraphic(psDroid);
+    UDWORD gfxId = getDroidRankGraphic(psDroid);
     if (gfxId != UDWORD_MAX)
     {
       /* Render the rank graphic at the correct location */

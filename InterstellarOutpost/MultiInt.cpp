@@ -3400,7 +3400,6 @@ void displayForceDroid(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   pie_BoxFill(tlx, tly, brx, bry, 0x006067a0);
   pie_BoxFill(tlx + 1, tly + 1, brx - 1, bry - 1, 0x002f3050);
 
-  if (pie_Hardware())
     pie_Set2DClip(static_cast<UWORD>(tlx + 1), static_cast<UWORD>(tly + 1), static_cast<UWORD>(brx - 1), static_cast<UWORD>(bry - 1));
 
   pie_SetGeometricOffset(x, y);

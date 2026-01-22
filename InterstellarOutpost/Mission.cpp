@@ -3183,7 +3183,6 @@ void setLandingZone(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2)
     sLandingZone[0].y2 = y2;
   }
 
-  if (pie_Hardware())
     addLandingLights(getLandingX(0) + 64, getLandingY(0) + 64);
 }
 
@@ -3212,7 +3211,7 @@ void setNoGoArea(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, uint8_t area)
     sLandingZone[area].y2 = y2;
   }
 
-  if (area == 0 AND pie_Hardware())
+  if (area == 0)
     addLandingLights(getLandingX(area) + 64, getLandingY(area) + 64);
 }
 

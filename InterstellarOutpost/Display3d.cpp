@@ -597,7 +597,6 @@ void drawTiles(iView* camera, iView* player)
     /* Go through the x's */
     for (j = 0; j < static_cast<SDWORD>(visibleXTiles) + 1; j++)
     {
-      if (pie_Hardware())
         tileScreenInfo[i][j].bWater = FALSE;
       if (playerXTile + j < 0 OR playerZTile + i < 0 OR playerXTile + j > static_cast<SDWORD>(mapWidth - 1) OR playerZTile +
         i > static_cast<SDWORD>(mapHeight - 1))
@@ -620,16 +619,8 @@ void drawTiles(iView* camera, iView* player)
 
         if (pie_GetFogEnabled())
         {
-          if (pie_Hardware())
-          {
-            tileScreenInfo[i][j].light.argb = 0xff030303;
-            tileScreenInfo[i][j].specular.argb = pie_GetFogColour();
-          }
-          else
-          {
-            tileScreenInfo[i][j].light.argb = 0x00000003;
-            tileScreenInfo[i][j].specular.argb = 0;
-          }
+          tileScreenInfo[i][j].light.argb = 0xff030303;
+          tileScreenInfo[i][j].specular.argb = pie_GetFogColour();
         }
         else
         {
@@ -649,11 +640,9 @@ void drawTiles(iView* camera, iView* player)
         MAPTILE* psTile = mapTile(playerXTile + j, playerZTile + i);
         /* Get a pointer to the tile at this location */
         tileXYZ.x = (j - terrainMidX) << TILE_SHIFT;
-        if (pie_Hardware())
-        {
-          if (TERRAIN_TYPE(psTile) == TER_WATER)
-            tileScreenInfo[i][j].bWater = TRUE;
-        }
+        if (TERRAIN_TYPE(psTile) == TER_WATER)
+          tileScreenInfo[i][j].bWater = TRUE;
+
         tileXYZ.y = map_TileHeight(playerXTile + j, playerZTile + i);
         tileXYZ.z = (terrainMidY - i) << TILE_SHIFT;
 
@@ -683,22 +672,19 @@ void drawTiles(iView* camera, iView* player)
           TileIllum = psTile->inRange;
 
 #ifdef ENABLE_WATER
-        if (pie_Hardware())
+        TextNum = static_cast<UWORD>(psTile->texture & TILE_NUMMASK);
+        IsWaterTile = TERRAIN_TYPE(psTile) == TER_WATER;
+        // If it's the main water tile then..
+        PushedDown = FALSE;
+        if (TextNum == WaterTileID AND !bEdgeTile)
         {
-          TextNum = static_cast<UWORD>(psTile->texture & TILE_NUMMASK);
-          IsWaterTile = TERRAIN_TYPE(psTile) == TER_WATER;
-          // If it's the main water tile then..
-          PushedDown = FALSE;
-          if (TextNum == WaterTileID AND !bEdgeTile)
-          {
-            // Push the terrain down for the river bed.
-            PushedDown = TRUE;
-            shiftVal = WATER_DEPTH + 3 * environGetData(playerXTile + j, playerZTile + i) / 2;
-            altVal = 0;//environGetValue(playerXTile+j,playerZTile+i);
-            tileXYZ.y -= shiftVal + altVal;
-            // And darken it.
-            TileIllum = static_cast<uint8_t>(TileIllum * 3 / 4);
-          }
+          // Push the terrain down for the river bed.
+          PushedDown = TRUE;
+          shiftVal = WATER_DEPTH + 3 * environGetData(playerXTile + j, playerZTile + i) / 2;
+          altVal = 0;//environGetValue(playerXTile+j,playerZTile+i);
+          tileXYZ.y -= shiftVal + altVal;
+          // And darken it.
+          TileIllum = static_cast<uint8_t>(TileIllum * 3 / 4);
         }
 #endif
         tileScreenInfo[i][j].sz = pie_RotProj(&tileXYZ, (iPoint*)&tileScreenInfo[i][j].sx);
@@ -768,7 +754,6 @@ void drawTiles(iView* camera, iView* player)
         if (static_cast<UDWORD>(i) > mapHeight OR static_cast<UDWORD>(j) > mapWidth)
           Fatal("Weirdy tile coords");
         bucketAddTypeToList(RENDER_TILE, &tileIJ[i][j]);
-        if (pie_Hardware())
           bucketAddTypeToList(RENDER_WATERTILE, &tileIJ[i][j]);
       }
       else
@@ -2608,9 +2593,6 @@ BOOL renderWallSection(STRUCTURE* psStructure)
       temp = imd->points;
       imd->points = alteredPoints;
       // Actually render it 
-      if (pie_Hardware())
-        pie_Draw3DShape(imd, 0, getPlayerColour(psStructure->player), brightness, specular, 0, 0);
-      else
         pie_Draw3DShape(imd, 0, getPlayerColour(psStructure->player), brightness, specular, 0, 0);
       imd->points = temp;
     }
@@ -2759,16 +2741,9 @@ void drawWeaponReloadBar(BASE_OBJECT* psObj, WEAPON* psWeap)
     firingStage = 2 * scrR * 10000 / 100 * firingStage / 10000;
     if (firingStage >= static_cast<UDWORD>(2 * scrR))
       firingStage = 2 * scrR - 1;
-    if (pie_Hardware())
-    {
-      pie_BoxFill(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 3, 0x00020202);
-      pie_BoxFill(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 2, 0x00ffffff);
-    }
-    else
-    {
-      pie_BoxFillIndex(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 4, 1);
-      pie_BoxFillIndex(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 3, 255);
-    }
+
+    pie_BoxFill(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 3, 0x00020202);
+    pie_BoxFill(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 2, 0x00ffffff);
     return;
   }
   /* ******** ********/
@@ -2846,18 +2821,9 @@ void drawWeaponReloadBar(BASE_OBJECT* psObj, WEAPON* psWeap)
       firingStage = 2 * scrR * 10000 / 100 * firingStage / 10000;
       if (firingStage >= static_cast<UDWORD>(2 * scrR))
         firingStage = 2 * scrR - 1;
-      if (pie_Hardware())
-      {
-        /* Power bars */
-        pie_BoxFill(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 3, 0x00020202);
-        pie_BoxFill(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 2, 0x00ffffff);
-      }
-      else
-      {
-        /* Power bars */
-        pie_BoxFillIndex(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 4, 1);
-        pie_BoxFillIndex(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 3, 255);
-      }
+      /* Power bars */
+      pie_BoxFill(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 3, 0x00020202);
+      pie_BoxFill(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 2, 0x00ffffff);
     }
   }
 }
@@ -2916,41 +2882,23 @@ void drawStructureSelections(void)
         if (health > 100)
           health = 100;
 
-        if (pie_Hardware())
-        {
-          if (health > REPAIRLEV_HIGH)
-            longPowerCol = 0x0000ff00;//green
-          else if (health >= REPAIRLEV_LOW)
-            longPowerCol = 0x00ffff00;//yellow
-          else
-            longPowerCol = 0x00ff0000;//red
-        }
+        if (health > REPAIRLEV_HIGH)
+          longPowerCol = 0x0000ff00;//green
+        else if (health >= REPAIRLEV_LOW)
+          longPowerCol = 0x00ffff00;//yellow
         else
-        {
-          if (health > REPAIRLEV_HIGH)
-            powerCol = COL_GREEN;
-          else if (health > REPAIRLEV_LOW)
-            powerCol = COL_YELLOW;
-          else
-            powerCol = COL_RED;
-        }
+          longPowerCol = 0x00ff0000;//red
+
         mulH = MAKEFRACT(health) / 100;
         mulH *= MAKEFRACT(width);
         health = MAKEINT(mulH);
-        //				health = (((width*10000)/100)*health)/10000;
+
         if (health > width)
           health = width;
         health *= 2;
-        if (pie_Hardware())
-        {
-          pie_BoxFill(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
-          pie_BoxFill(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
-        }
-        else
-        {
-          pie_BoxFillIndex(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 6, 1);
-          pie_BoxFillIndex(scrX - scrR, scrY + scrR + 3, scrX - scrR + health, scrY + scrR + 5, powerCol);
-        }
+
+        pie_BoxFill(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
+        pie_BoxFill(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
 
         drawWeaponReloadBar((BASE_OBJECT*)psStruct, psStruct->asWeaps);
       }
@@ -3034,38 +2982,19 @@ void drawStructureSelections(void)
         else
         //show body points
           health = PERCENT(psStruct->body, structureBody(psStruct));
-        if (pie_Hardware())
-        {
-          if (health > REPAIRLEV_HIGH)
-            longPowerCol = 0x0000ff00;//green
-          else if (health > REPAIRLEV_LOW)
-            longPowerCol = 0x00ffff00;//yellow
-          else
-            longPowerCol = 0x00ff0000;//red
-        }
+
+        if (health > REPAIRLEV_HIGH)
+          longPowerCol = 0x0000ff00;//green
+        else if (health > REPAIRLEV_LOW)
+          longPowerCol = 0x00ffff00;//yellow
         else
-        {
-          if (health > REPAIRLEV_HIGH)
-            powerCol = COL_GREEN;
-          else if (health > REPAIRLEV_LOW)
-            powerCol = COL_YELLOW;
-          else
-            powerCol = COL_RED;
-        }
+          longPowerCol = 0x00ff0000;//red
+
         health = width * 10000 / 100 * health / 10000;
         health *= 2;
-        if (pie_Hardware())
-        {
-          pie_BoxFill(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
-          pie_BoxFill(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
-        }
-        else
-        {
-          //					pie_BoxFillIndex(scrX - scrR-1,scrY + scrR+2,scrX + scrR+1,scrY+scrR+6,1);
-          //					pie_BoxFillIndex(scrX - scrR,scrY + scrR+3,scrX - scrR+health,scrY+scrR+5,powerCol);
-          pie_BoxFillIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
-          pie_BoxFillIndex(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, powerCol);
-        }
+
+        pie_BoxFill(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
+        pie_BoxFill(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
       }
       else if (psStruct->status == SS_BEING_BUILT)
       {
@@ -3169,17 +3098,10 @@ void drawDeliveryPointSelection(void)
       SDWORD scrX = psDelivPoint->screenX;
       SDWORD scrY = psDelivPoint->screenY;
       SDWORD scrR = psDelivPoint->screenR;
-      if (pie_Hardware())
-      {
-        /* Three DFX clips properly right now - not sure if software does */
-        if (scrX + scrR > 0 AND scrY + scrR > 0 AND scrX - scrR < DISP_WIDTH() AND scrY - scrR < DISP_HEIGHT)
-          iV_Box(scrX - scrR, scrY - scrR, scrX + scrR, scrY + scrR, 110);
-      }
-      else
-      {
-        if (scrX - scrR > 0 AND scrX + scrR < DISP_WIDTH() AND scrY - scrR > 0 AND scrY + scrR < DISP_HEIGHT)
-          iV_Box(scrX - scrR, scrY - scrR, scrX + scrR, scrY + scrR, 110);
-      }
+
+      /* Three DFX clips properly right now - not sure if software does */
+      if (scrX + scrR > 0 AND scrY + scrR > 0 AND scrX - scrR < DISP_WIDTH() AND scrY - scrR < DISP_HEIGHT)
+        iV_Box(scrX - scrR, scrY - scrR, scrX + scrR, scrY + scrR, 110);
     }
   }
 }
@@ -3235,24 +3157,12 @@ void drawDroidSelections(void)
     {
       damage = PERCENT(psDroid->body, psDroid->originalBody);
 
-      if (pie_Hardware())
-      {
-        if (damage > REPAIRLEV_HIGH)
-          longPowerCol = 0x0000ff00;//green
-        else if (damage > REPAIRLEV_LOW)
-          longPowerCol = 0x00ffff00;//yellow
-        else
-          longPowerCol = 0x00ff0000;//red
-      }
+      if (damage > REPAIRLEV_HIGH)
+        longPowerCol = 0x0000ff00;//green
+      else if (damage > REPAIRLEV_LOW)
+        longPowerCol = 0x00ffff00;//yellow
       else
-      {
-        if (damage > REPAIRLEV_HIGH)
-          powerCol = defaultColours.green;
-        else if (damage > REPAIRLEV_LOW)
-          powerCol = defaultColours.yellow;
-        else
-          powerCol = defaultColours.red;
-      }
+        longPowerCol = 0x00ff0000;//red
 
       mulH = MAKEFRACT(psDroid->body) / MAKEFRACT(psDroid->originalBody);
 
@@ -3279,71 +3189,34 @@ void drawDroidSelections(void)
       if (psDroid->selected)
       {
         /* Selection Lines */
-        if (pie_Hardware())
+        if (bEnergyBars)
         {
-          if (bEnergyBars)
-          {
-            pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longBoxCol);
-            pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longBoxCol);
-            pie_BoxFill(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longBoxCol);
-            pie_BoxFill(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longBoxCol);
-          }
-          else
-          {
-            if (bTinyBars)
-            {
-              pie_BoxFill(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 0x00010101);
-              pie_BoxFill(scrX - scrR - 2, scrY - 2, scrX - scrR + 2, scrY + 2, longPowerCol);
-            }
-            else
-            {
-              pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longPowerCol);
-              pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longPowerCol);
-              pie_BoxFill(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longPowerCol);
-              pie_BoxFill(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longPowerCol);
-            }
-          }
+          pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longBoxCol);
+          pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longBoxCol);
+          pie_BoxFill(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longBoxCol);
+          pie_BoxFill(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longBoxCol);
         }
         else
         {
-          if (bEnergyBars)
+          if (bTinyBars)
           {
-            pie_BoxFillIndex(scrX - scrR, scrY + scrR - 7, scrX - scrR, scrY + scrR, boxCol);
-            pie_BoxFillIndex(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR, boxCol);
-            pie_BoxFillIndex(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR, boxCol);
-            pie_BoxFillIndex(scrX + scrR, scrY + scrR - 7, scrX + scrR, scrY + scrR + 1, boxCol);
+            pie_BoxFill(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 0x00010101);
+            pie_BoxFill(scrX - scrR - 2, scrY - 2, scrX - scrR + 2, scrY + 2, longPowerCol);
           }
           else
           {
-            if (bTinyBars)
-            {
-              pie_BoxFillIndex(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 1);
-              pie_BoxFillIndex(scrX - scrR - 2, scrY - 2, scrX - scrR + 2, scrY + 2, powerCol);
-            }
-            else
-            {
-              pie_BoxFillIndex(scrX - scrR, scrY + scrR - 7, scrX - scrR, scrY + scrR, powerCol);
-              pie_BoxFillIndex(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR, powerCol);
-              pie_BoxFillIndex(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR, powerCol);
-              pie_BoxFillIndex(scrX + scrR, scrY + scrR - 7, scrX + scrR, scrY + scrR + 1, powerCol);
-            }
+            pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longPowerCol);
+            pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longPowerCol);
+            pie_BoxFill(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longPowerCol);
+            pie_BoxFill(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longPowerCol);
           }
         }
       }
       if (bEnergyBars)
       {
-        if (pie_Hardware())
-        {
-          /* Power bars */
-          pie_BoxFill(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0x00020202);
-          pie_BoxFill(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, longPowerCol);
-        }
-        else
-        {
-          /* Power bars */
-          pie_BoxFillIndex(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 1);
-          pie_BoxFillIndex(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, powerCol);
-        }
+        /* Power bars */
+        pie_BoxFill(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0x00020202);
+        pie_BoxFill(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, longPowerCol);
       }
 
       /* Write the droid rank out */
@@ -3382,24 +3255,13 @@ void drawDroidSelections(void)
         else
           damage = PERCENT(psDroid->body, psDroid->originalBody);
 
-        if (pie_Hardware())
-        {
-          if (damage > REPAIRLEV_HIGH)
-            longPowerCol = 0x0000ff00;//green
-          else if (damage > REPAIRLEV_LOW)
-            longPowerCol = 0x00ffff00;//yellow
-          else
-            longPowerCol = 0x00ff0000;//red
-        }
+        if (damage > REPAIRLEV_HIGH)
+          longPowerCol = 0x0000ff00;//green
+        else if (damage > REPAIRLEV_LOW)
+          longPowerCol = 0x00ffff00;//yellow
         else
-        {
-          if (damage > REPAIRLEV_HIGH)
-            powerCol = defaultColours.green;
-          else if (damage > REPAIRLEV_LOW)
-            powerCol = defaultColours.yellow;
-          else
-            powerCol = defaultColours.red;
-        }
+          longPowerCol = 0x00ff0000;//red
+
         //show resistance values if CTRL/SHIFT depressed
         if (ctrlShiftDown())
         {
@@ -3410,9 +3272,8 @@ void drawDroidSelections(void)
         }
         else
           mulH = MAKEFRACT(psDroid->body) / MAKEFRACT(psDroid->originalBody);
-        damage = MAKEINT(mulH * MAKEFRACT(psDroid->sDisplay.screenR));// (((psDroid->sDisplay.screenR*10000)/100)*damage)/10000;
-        //			    damage = MAKEINT(MAKEFRACT(psDroid->body) / MAKEFRACT(psDroid->originalBody));// (((psDroid->sDisplay.screenR*10000)/100)*damage)/10000;
-        //				damage = (((psDroid->sDisplay.screenR*10000)/100)*damage)/10000;
+        damage = MAKEINT(mulH * MAKEFRACT(psDroid->sDisplay.screenR));
+
         if (damage > psDroid->sDisplay.screenR)
           damage = psDroid->sDisplay.screenR;
         damage *= 2;
@@ -3425,18 +3286,9 @@ void drawDroidSelections(void)
         if (scrX + scrR > 0 AND scrY + scrR > 0 AND scrX - scrR < DISP_WIDTH() AND scrY - scrR < DISP_HEIGHT)
         {
           //we always want to show the enemy health/resistance as energyBar - AB 18/06/99
-          if (pie_Hardware())
-          {
-            /* Power bars */
-            pie_BoxFill(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0x00020202);
-            pie_BoxFill(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, longPowerCol);
-          }
-          else
-          {
-            /* Power bars */
-            pie_BoxFillIndex(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 6, 1);
-            pie_BoxFillIndex(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 5, powerCol);
-          }
+          /* Power bars */
+          pie_BoxFill(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0x00020202);
+          pie_BoxFill(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, longPowerCol);
         }
       }
     }
@@ -4816,8 +4668,8 @@ void testEffect2(UDWORD player)
 
 void testEffect(void)
 {
-  /* Hardware only effect, and then only if you've got additive! */
-  if (pie_Hardware() AND war_GetAdditive())
+  /* effect, only if you've got additive! */
+  if (war_GetAdditive())
   {
     /* Only do for player 0 power stations */
 
