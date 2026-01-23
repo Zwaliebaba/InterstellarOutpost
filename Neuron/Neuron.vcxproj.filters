@@ -156,9 +156,6 @@
     <ClCompile Include="Bug.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
-    <ClCompile Include="D3dmode.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
     <ClCompile Include="Fbf.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -269,6 +266,8 @@
     <ClCompile Include="Dderror.cpp" />
     <ClCompile Include="Texd3d.cpp" />
     <ClCompile Include="Renderer.cpp" />
+    <ClCompile Include="DX9Context.cpp" />
+    <ClCompile Include="TextureManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />

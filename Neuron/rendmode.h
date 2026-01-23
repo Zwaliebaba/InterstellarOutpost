@@ -2,7 +2,10 @@
 
 #include "ivisdef.h"
 
-//patch
+//-----------------------------------------------------------------------------
+// Legacy macro mappings (iV_* -> pie_*)
+// TODO: Phase out in favor of direct Renderer:: calls
+//-----------------------------------------------------------------------------
 
 #define	iV_Line					pie_Line
 #define	iV_Box					pie_Box
@@ -14,12 +17,19 @@
 #define	iV_DrawTransImage		pie_ImageFileID
 #define	iV_DrawTransImageRect	pie_ImageFileIDTile
 
-#define iV_MODE_4101		0x4101			// DDX 640x480x256
-#define REND_D3D_RGB		0x133			// Direct3D 640x480x16bit RGB renderer (mmx)
-#define REND_D3D_HAL		0x143			// Direct3D 640x480x16bit hardware
-#define REND_D3D_REF		0x153			// Direct3D 640x480x16bit hardware
-#define REND_GLIDE_3DFX		0x200			// 3dfx Glide API
-#define REND_UNDEFINED		-1				// undefined mode
+//-----------------------------------------------------------------------------
+// Render modes
+// Note: Only REND_D3D_HAL is actively used. Others kept for compatibility.
+//-----------------------------------------------------------------------------
+
+#define REND_D3D_RGB		0x133			// Direct3D software (legacy, rarely used)
+#define REND_D3D_HAL		0x143			// Direct3D hardware accelerated (primary mode)
+#define REND_D3D_REF		0x153			// Direct3D reference rasterizer (fallback)
+#define REND_GLIDE_3DFX		0x200			// 3dfx Glide API (OBSOLETE - code paths dead)
+#define REND_UNDEFINED		-1				// Undefined mode
+
+// OBSOLETE - This mode is no longer supported:
+// #define iV_MODE_4101     0x4101         // DDX 640x480x256 (removed)
 
 // polygon flags	b0..b7: col, b24..b31: anim index
 

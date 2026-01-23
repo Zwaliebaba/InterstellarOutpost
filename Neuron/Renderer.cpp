@@ -4,7 +4,7 @@
  * Facade implementation for the unified rendering API.
  * This wraps the existing pie_* functions to provide a clean interface.
  *
- * Part of the PIE/DX9 simplification effort - Phase 1: Facade Layer
+ * Part of the PIE/DX9 simplification effort - Phase 3: Consolidation
  */
 #include "pch.h"
 #include "Renderer.h"
@@ -17,6 +17,10 @@
 #include "piedef.h"      // Contains pie_Draw3DShape declaration
 #include "d3drender.h"
 #include "Screen.h"
+
+// Include new consolidated modules
+#include "DX9Context.h"
+#include "TextureManager.h"
 
 namespace Renderer
 {
@@ -261,12 +265,12 @@ void ResetBackdrop()
 
 IDirect3DDevice9* GetDevice()
 {
-    return screenGetDevice();
+    return DX9Context::GetDevice();
 }
 
 IDirect3D9* GetD3D()
 {
-    return screenGetD3D();
+    return DX9Context::GetD3D();
 }
 
 } // namespace Renderer

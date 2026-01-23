@@ -26,10 +26,10 @@
     <ClCompile Include="Button.cpp" />
     <ClCompile Include="CodePrint.cpp" />
     <ClCompile Include="Cursor.cpp" />
-    <ClCompile Include="D3dmode.cpp" />
     <ClCompile Include="D3drender.cpp" />
     <ClCompile Include="Dderror.cpp" />
     <ClCompile Include="Dx6TexMan.cpp" />
+    <ClCompile Include="DX9Context.cpp" />
     <ClCompile Include="DXInput.cpp" />
     <ClCompile Include="EditBox.cpp" />
     <ClCompile Include="Event.cpp" />
@@ -94,6 +94,7 @@
     <ClCompile Include="Tex.cpp" />
     <ClCompile Include="Texd3d.cpp" />
     <ClCompile Include="TextDraw.cpp" />
+    <ClCompile Include="TextureManager.cpp" />
     <ClCompile Include="Tip.cpp" />
     <ClCompile Include="Track.cpp" />
     <ClCompile Include="Treap.cpp" />

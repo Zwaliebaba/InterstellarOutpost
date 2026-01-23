@@ -35,40 +35,70 @@ memSetBlockHeap(nullptr);      // restore default
 - Heaps created in `systemInitialize()`: `psGameHeap` (2MB), `psMapHeap` (1MB), `psMissionHeap` (2MB)
 - Each init stage resets its heap on shutdown (`BLOCK_RESET`, `BLOCK_DESTROY`)
 
-## Graphics System (DX7 → DX9 Migration)
+## Graphics System (DirectX 9)
 
-### Migration Candidates (DX7-specific code to port)
-| File | What to Change |
-|------|----------------|
-| `Neuron/D3drender.cpp` | Replace `LPDIRECT3DDEVICE3`, `LPDIRECT3DVIEWPORT3` with DX9 equivalents; update `BeginScene`/`EndScene`, `DrawPrimitive` calls |
-| `Neuron/Screen.cpp` | Replace `LPDIRECTDRAW4`, `LPDIRECTDRAWSURFACE4` with DX9 device/swap chain; update surface creation and flip logic |
-| `Neuron/Dx6TexMan.cpp` | Replace `LPDIRECT3DTEXTURE2` and `QueryInterface(IID_IDirect3DTexture2)` with `IDirect3DTexture9`; update `SetTexture()` calls |
-| `Neuron/D3dmode.cpp` | Display mode enumeration – adapt to DX9 `EnumAdapterModes()` |
-
-### Stable Abstraction Layer (preserve interfaces)
-| File | Role |
-|------|------|
-| `Neuron/pieState.cpp/.h` | Render state abstraction (`pie_SetFogStatus`, `pie_SetDepthBufferStatus`, `pie_SetRendMode`) – keep API, update internals |
-| `Neuron/Piedraw.cpp` | Shape rendering via `pie_Draw3DShape()` – uses `PIEVERTEX`/`D3DTLVERTEX`; adapt vertex format to DX9 FVF or vertex declarations |
-| `Neuron/pieBlitFunc.cpp` | 2D blitting for UI/radar – calls low-level D3D; port but keep `pie_DrawImageFileID`, `pie_DrawRect` signatures |
-| `Neuron/imd.h`, `Imdload.cpp` | PIE mesh loader – asset format unchanged, no migration needed |
-
-### Key Types to Replace
-```cpp
-// DX7 → DX9 type mappings
-LPDIRECTDRAW4         → IDirect3D9* (via Direct3DCreate9)
-LPDIRECTDRAWSURFACE4  → IDirect3DSurface9* / swap chain
-LPDIRECT3DDEVICE3     → IDirect3DDevice9*
-LPDIRECT3DVIEWPORT3   → D3DVIEWPORT9 struct (no interface)
-LPDIRECT3DTEXTURE2    → IDirect3DTexture9*
-D3DTLVERTEX           → Custom vertex struct + FVF/vertex declaration
+### New Unified Architecture (Phase 4 Complete)
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Game Code (InterstellarOutpost)          │
+│              Display3D.cpp, HCI.cpp, Radar.cpp, etc.        │
+└────────────────────────┬────────────────────────────────────┘
+                         │ calls Renderer::* or legacy pie_*/iV_*
+┌────────────────────────▼────────────────────────────────────┐
+│              Renderer.h / Renderer.cpp (Facade)             │
+│  Renderer::BeginFrame(), EndFrame(), Draw*(), Get*()        │
+└───────────┬─────────────────────────────────┬───────────────┘
+            │                                 │
+┌───────────▼───────────┐       ┌─────────────▼───────────────┐
+│   DX9Context.h/.cpp   │       │   TextureManager.h/.cpp     │
+│  Device management    │       │   Texture loading/binding   │
+│  Render states        │       │   Memory management         │
+│  Mode initialization  │       └─────────────────────────────┘
+└───────────┬───────────┘
+            │
+┌───────────▼─────────────────────────────────────────────────┐
+│              Low-Level Implementation                       │
+│  Screen.cpp (device), D3drender.cpp (draw), pieState.cpp    │
+│  dx6TexMan.cpp (textures), Tex.cpp (loading)                │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-### Migration Strategy
-1. Create DX9 device in `Screen.cpp` alongside existing DX7 code (feature flag)
-2. Port `D3drender.cpp` render calls to DX9 behind abstraction
-3. Update `Dx6TexMan.cpp` texture creation/binding
-4. Remove DX7 code paths once DX9 is stable
+### Key Rendering Files
+| File | Purpose |
+|------|---------|
+| `Neuron/Renderer.h/.cpp` | **New unified API** - use `Renderer::BeginFrame()`, `Renderer::DrawLine()`, etc. |
+| `Neuron/DX9Context.h/.cpp` | Device lifecycle, render states, mode init (consolidated from D3dmode.cpp) |
+| `Neuron/TextureManager.h/.cpp` | Texture loading, binding, memory management |
+| `Neuron/RenderTypes.h` | Simplified types: `BlendMode`, `DepthMode`, `RenderVertex`, `RenderColor` |
+| `Neuron/Screen.cpp` | DX9 device creation, present, swap chain |
+| `Neuron/D3drender.cpp` | Low-level DX9 draw calls, state management |
+| `Neuron/pieState.cpp` | Render state abstraction (fog, depth, blend modes) |
+| `Neuron/Piedraw.cpp` | 3D shape rendering via `pie_Draw3DShape()` |
+| `Neuron/pieBlitFunc.cpp` | 2D blitting for UI/radar |
+
+### Using the New Renderer API
+```cpp
+#include "Renderer.h"
+
+// In game loop:
+Renderer::BeginFrame();
+Renderer::DrawLine(0, 0, 100, 100, COL_WHITE);
+Renderer::Draw3DShape(shape, frame, team, color, specular, flags, flagData);
+Renderer::EndFrame();
+Renderer::Present(ClearMode::Black);
+```
+
+### Legacy Compatibility
+The old `iV_*` and `pie_*` functions still work through macro chains:
+- `iV_Line()` → `pie_Line()` → actual implementation
+- `pie_GlobalRenderBegin()` → `DX9Context::BeginRender()`
+
+### Render Mode Constants
+```cpp
+REND_D3D_HAL    // Primary mode - hardware accelerated
+REND_D3D_REF    // Fallback - reference rasterizer
+// REND_GLIDE_3DFX is obsolete (3dfx Glide removed)
+```
 
 ## Resource Loading
 Assets load through WRF pack system:

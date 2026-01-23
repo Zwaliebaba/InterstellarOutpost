@@ -4,7 +4,7 @@
  * DirectX 9 device and state management interface.
  * This consolidates device-level operations from Screen.cpp and D3drender.cpp.
  *
- * Part of the PIE/DX9 simplification effort - Phase 1: Facade Layer
+ * Part of the PIE/DX9 simplification effort - Phase 3: Consolidation
  *
  * In Phase 2+, this will absorb the implementations from:
  *   - Screen.cpp (device creation, present)
@@ -15,6 +15,7 @@
 
 #include <d3d9.h>
 #include "RenderTypes.h"
+#include "pieState.h"  // For TRANSLUCENCY_MODE enum
 
 namespace DX9Context
 {
@@ -193,5 +194,34 @@ namespace DX9Context
      * @param caps  Output D3DCAPS9 structure
      */
     void GetDeviceCaps(D3DCAPS9* caps);
+
+    //-------------------------------------------------------------------------
+    // Mode Initialization (consolidated from D3dmode.cpp)
+    //-------------------------------------------------------------------------
+
+    /*
+     * Initialize the D3D rendering mode.
+     * Sets up the render surface and initializes D3D.
+     *
+     * @return  TRUE on success
+     */
+    BOOL InitializeMode();
+
+    /*
+     * Shutdown the D3D rendering mode.
+     */
+    void ShutdownMode();
+
+    /*
+     * Begin rendering a frame.
+     * Handles mode changes and calls BeginScene.
+     */
+    void BeginRender();
+
+    /*
+     * End rendering a frame.
+     * Calls EndScene.
+     */
+    void EndRender();
 
 } // namespace DX9Context
