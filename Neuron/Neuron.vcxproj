@@ -100,6 +100,8 @@
     <ClCompile Include="Treap.cpp" />
     <ClCompile Include="Trig.cpp" />
     <ClCompile Include="Widget.cpp" />
+    <ClCompile Include="XAudio2Context.cpp" />
+    <ClCompile Include="XAudio2Track.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ani.h" />
@@ -187,6 +189,7 @@
     <ClInclude Include="Script.h" />
     <ClInclude Include="Script_y.h" />
     <ClInclude Include="Slider.h" />
+    <ClInclude Include="SoundBuffer.h" />
     <ClInclude Include="stack.h" />
     <ClInclude Include="StrRes.h" />
     <ClInclude Include="StrResLY.h" />
@@ -208,6 +211,7 @@
     <ClInclude Include="WidgBase.h" />
     <ClInclude Include="Widget.h" />
     <ClInclude Include="WidgInt.h" />
+    <ClInclude Include="XAudio2Context.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

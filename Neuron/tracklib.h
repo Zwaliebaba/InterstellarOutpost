@@ -1,6 +1,21 @@
 #pragma once
 
+//-----------------------------------------------------------------------------
+// Audio Backend Selection
+// Define USE_XAUDIO2 to use XAudio2 (supports x64)
+// Otherwise uses QMixer (x86 only)
+//-----------------------------------------------------------------------------
+
+// Enable XAudio2 backend (supports x64):
+#define USE_XAUDIO2
+
+// Always need dsound.h for LPDIRECTSOUND type (legacy API compatibility)
 #include <dsound.h>
+
+#ifdef USE_XAUDIO2
+#include <xaudio2.h>
+#endif
+
 #include "track.h"
 
 #define	KHZ22					(22050L)
@@ -50,4 +65,10 @@ void sound_Update(void);
 
 UDWORD sound_GetGameTime(void);
 
+// Returns DirectSound object (nullptr for XAudio2 backend)
 LPDIRECTSOUND sound_GetDirectSoundObj(void);
+
+// Internal functions used by both backends
+BOOL sound_GetSystemActive(void);
+void sound_SetStoppedCallback(AUDIO_CALLBACK pCallBack);
+void sound_FinishedCallback(AUDIO_SAMPLE* psSample);
