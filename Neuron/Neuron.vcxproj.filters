@@ -72,9 +72,6 @@
     <ClCompile Include="Mixer.cpp">
       <Filter>Sound</Filter>
     </ClCompile>
-    <ClCompile Include="QStrack.cpp">
-      <Filter>Sound</Filter>
-    </ClCompile>
     <ClCompile Include="Track.cpp">
       <Filter>Sound</Filter>
     </ClCompile>
@@ -316,9 +313,6 @@
       <Filter>Sound</Filter>
     </ClInclude>
     <ClInclude Include="mixer.h">
-      <Filter>Sound</Filter>
-    </ClInclude>
-    <ClInclude Include="QMIXER.H">
       <Filter>Sound</Filter>
     </ClInclude>
     <ClInclude Include="track.h">

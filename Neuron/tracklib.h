@@ -1,20 +1,11 @@
 #pragma once
 
 //-----------------------------------------------------------------------------
-// Audio Backend Selection
-// Define USE_XAUDIO2 to use XAudio2 (supports x64)
-// Otherwise uses QMixer (x86 only)
+// Audio Backend: XAudio2
+// This is the primary audio system supporting both x86 and x64 builds.
 //-----------------------------------------------------------------------------
 
-// Enable XAudio2 backend (supports x64):
-#define USE_XAUDIO2
-
-// Always need dsound.h for LPDIRECTSOUND type (legacy API compatibility)
-#include <dsound.h>
-
-#ifdef USE_XAUDIO2
-#include <xaudio2.h>
-#endif
+#include <dsound.h>   // For LPDIRECTSOUND type (legacy API compatibility)
 
 #include "track.h"
 

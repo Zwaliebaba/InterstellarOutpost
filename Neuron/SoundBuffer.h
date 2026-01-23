@@ -3,12 +3,8 @@
  *
  * Audio buffer loading and management for XAudio2.
  * Handles WAV and ADPCM format loading.
- *
- * Part of the QMixer to XAudio2 migration.
  */
 #pragma once
-
-#ifdef USE_XAUDIO2
 
 #include <xaudio2.h>
 #include "pieTypes.h"
@@ -179,11 +175,11 @@ inline BOOL LoadFromMemory(const uint8_t* pFileData, UDWORD fileSize, SoundBuffe
                 pBuffer->format.wBitsPerSample = pFmt->bitsPerSample;
                 pBuffer->format.cbSize = 0;
 
-                // Check for extended format data (ADPCM)
-                if (chunkDataSize > sizeof(WAVFormatChunk))
+                // For ADPCM and other compressed formats, just skip - XAudio2 needs special handling
+                // For now, only support PCM
+                if (pFmt->audioFormat != WAVE_FORMAT_PCM)
                 {
-                    uint16_t extraSize = *reinterpret_cast<const uint16_t*>(pChunkData + sizeof(WAVFormatChunk));
-                    pBuffer->format.cbSize = extraSize;
+                    DBPRINTF(("SoundBuffer: Non-PCM format %d - may not play correctly\n", pFmt->audioFormat));
                 }
 
                 pBuffer->isCompressed = (pFmt->audioFormat == WAVE_FORMAT_ADPCM);
@@ -272,5 +268,3 @@ inline BOOL ConvertADPCMtoPCM(const SoundBuffer* pInput, SoundBuffer* pOutput)
 }
 
 } // namespace SoundBufferUtils
-
-#endif // USE_XAUDIO2

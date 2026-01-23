@@ -2,13 +2,11 @@
  * XAudio2Context.h
  *
  * XAudio2 audio device management and voice pool.
- * Replaces QMixer for modern Windows audio support (x86/x64).
+ * This is the primary audio system (QMixer has been removed).
  *
- * Part of the QMixer to XAudio2 migration.
+ * Supports both x86 and x64 builds using the modern Windows audio API.
  */
 #pragma once
-
-#ifdef USE_XAUDIO2
 
 #include <xaudio2.h>
 #include <x3daudio.h>
@@ -22,9 +20,9 @@
 // Constants
 //-----------------------------------------------------------------------------
 
-#define XAUDIO2_MAX_VOICES          200     // Match QMixer channel count
-#define XAUDIO2_3D_VOICES           20      // 3D positioned voices
-#define XAUDIO2_2D_VOICES           3       // Fixed 2D voices (queue, stream, fx)
+#define XAUDIO2_MAX_VOICES          200     // Total voice pool size
+#define XAUDIO2_2D_VOICES           50      // 2D voices (first 50 slots)
+#define XAUDIO2_3D_VOICES           150     // 3D positioned voices (remaining slots)
 #define XAUDIO2_SAMPLE_RATE         22050   // Match QMixer sample rate
 
 // Fixed 2D channel indices (match QMixer QS_CHANNEL_* defines)
@@ -312,5 +310,3 @@ namespace XAudio2Context
     void OnVoiceFinished(SDWORD voiceIndex);
 
 } // namespace XAudio2Context
-
-#endif // USE_XAUDIO2

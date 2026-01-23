@@ -2,14 +2,12 @@
  * XAudio2Track.cpp
  *
  * XAudio2 backend implementation for the track/sound system.
- * Replaces QStrack.cpp when USE_XAUDIO2 is defined.
+ * This is the primary audio backend (QMixer has been removed).
  *
  * Part of the QMixer to XAudio2 migration.
  */
 #include "pch.h"
-
-#ifdef USE_XAUDIO2
-
+#include "GTime.h"
 #include "XAudio2Context.h"
 #include "SoundBuffer.h"
 #include "tracklib.h"
@@ -52,9 +50,6 @@ static BOOL g_bSystemActive = FALSE;
 // Player/listener position
 static float g_playerX = 0.0f, g_playerY = 0.0f, g_playerZ = 0.0f;
 static float g_playerFX = 0.0f, g_playerFY = 0.0f, g_playerFZ = 1.0f;
-
-// Callback function from track.cpp
-static AUDIO_CALLBACK g_stoppedCallback = nullptr;
 
 //-----------------------------------------------------------------------------
 // Internal Helpers
@@ -109,9 +104,9 @@ static void OnVoiceFinished(SDWORD voiceIndex, void* pUserData)
             if (callback != nullptr && pSample != nullptr)
                 callback(pSample);
 
-            // Call the global stopped callback
-            if (g_stoppedCallback != nullptr && pSample != nullptr)
-                g_stoppedCallback(pSample);
+            // Call the global stopped callback (defined in Track.cpp)
+            if (pSample != nullptr)
+                sound_FinishedCallback(pSample);
 
             // Free the sample slot
             FreeSample(i);
@@ -126,12 +121,22 @@ static void OnVoiceFinished(SDWORD voiceIndex, void* pUserData)
 
 BOOL sound_InitLibrary(void)
 {
+    // Initialize XAudio2 engine
+    if (!XAudio2Context::Initialize(nullptr, 2))
+    {
+        DBERROR(("XAudio2Track: Failed to initialize XAudio2Context"));
+        return FALSE;
+    }
+
     // Initialize sample array
     memset(g_samples, 0, sizeof(g_samples));
     g_numSamples = 0;
 
     // Set up voice finished callback
     XAudio2Context::SetVoiceFinishedCallback(OnVoiceFinished);
+
+    // Start the audio engine
+    XAudio2Context::Start();
 
     g_bSystemActive = TRUE;
 
@@ -149,6 +154,9 @@ void sound_ShutdownLibrary(void)
     // Clear sample array
     memset(g_samples, 0, sizeof(g_samples));
     g_numSamples = 0;
+
+    // Shutdown XAudio2 engine
+    XAudio2Context::Shutdown();
 
     DBPRINTF(("XAudio2Track: sound_ShutdownLibrary complete\n"));
 }
@@ -504,11 +512,6 @@ void sound_Update(void)
     XAudio2Context::Update();
 }
 
-UDWORD sound_GetGameTime(void)
-{
-    return gameTime;  // From GTime.h
-}
-
 //-----------------------------------------------------------------------------
 // DirectSound Compatibility (returns nullptr for XAudio2)
 //-----------------------------------------------------------------------------
@@ -518,24 +521,3 @@ LPDIRECTSOUND sound_GetDirectSoundObj(void)
     // XAudio2 doesn't use DirectSound
     return nullptr;
 }
-
-//-----------------------------------------------------------------------------
-// System State
-//-----------------------------------------------------------------------------
-
-BOOL sound_GetSystemActive(void)
-{
-    return g_bSystemActive;
-}
-
-void sound_SetStoppedCallback(AUDIO_CALLBACK pCallBack)
-{
-    g_stoppedCallback = pCallBack;
-}
-
-void sound_FinishedCallback(AUDIO_SAMPLE* psSample)
-{
-    // Called when a sample finishes - handled in OnVoiceFinished
-}
-
-#endif // USE_XAUDIO2

@@ -2,14 +2,11 @@
  * XAudio2Context.cpp
  *
  * XAudio2 audio device management and voice pool implementation.
- * Replaces QMixer for modern Windows audio support (x86/x64).
+ * This is the primary audio system (QMixer has been removed).
  *
  * Part of the QMixer to XAudio2 migration.
  */
 #include "pch.h"
-
-#ifdef USE_XAUDIO2
-
 #include "XAudio2Context.h"
 #include <cmath>
 
@@ -251,6 +248,7 @@ SDWORD AcquireVoice(BOOL is3D, SDWORD priority, const WAVEFORMATEX* pFormat)
 
     const WAVEFORMATEX* format = pFormat ? pFormat : &g_defaultFormat;
 
+
     // First pass: find a free voice
     int startIndex = is3D ? XAUDIO2_2D_VOICES : 0;
     int endIndex = is3D ? XAUDIO2_MAX_VOICES : XAUDIO2_2D_VOICES;
@@ -259,28 +257,37 @@ SDWORD AcquireVoice(BOOL is3D, SDWORD priority, const WAVEFORMATEX* pFormat)
     {
         if (g_voices[i].state == VoiceState::Free)
         {
-            // Create voice if needed
-            if (g_voices[i].pVoice == nullptr)
+            // Destroy existing voice if format might not match
+            // (voices are created on demand with the correct format)
+            if (g_voices[i].pVoice != nullptr)
             {
-                // Create callback
-                g_voiceCallbacks[i] = new XAudio2VoiceCallback(i);
+                g_voices[i].pVoice->DestroyVoice();
+                g_voices[i].pVoice = nullptr;
+            }
+            if (g_voiceCallbacks[i] != nullptr)
+            {
+                delete g_voiceCallbacks[i];
+                g_voiceCallbacks[i] = nullptr;
+            }
 
-                HRESULT hr = g_pXAudio2->CreateSourceVoice(
-                    &g_voices[i].pVoice,
-                    format,
-                    0,
-                    XAUDIO2_DEFAULT_FREQ_RATIO,
-                    g_voiceCallbacks[i],
-                    nullptr,
-                    nullptr);
+            // Create voice with the specified format
+            g_voiceCallbacks[i] = new XAudio2VoiceCallback(i);
 
-                if (FAILED(hr))
-                {
-                    DBERROR(("XAudio2Context::AcquireVoice: CreateSourceVoice failed: 0x%08X", hr));
-                    delete g_voiceCallbacks[i];
-                    g_voiceCallbacks[i] = nullptr;
-                    continue;
-                }
+            HRESULT hr = g_pXAudio2->CreateSourceVoice(
+                &g_voices[i].pVoice,
+                format,
+                0,
+                XAUDIO2_DEFAULT_FREQ_RATIO,
+                g_voiceCallbacks[i],
+                nullptr,
+                nullptr);
+
+            if (FAILED(hr))
+            {
+                DBERROR(("XAudio2Context::AcquireVoice: CreateSourceVoice failed: 0x%08X", hr));
+                delete g_voiceCallbacks[i];
+                g_voiceCallbacks[i] = nullptr;
+                continue;
             }
 
             g_voices[i].state = VoiceState::Playing;
@@ -607,5 +614,3 @@ void OnVoiceFinished(SDWORD voiceIndex)
 }
 
 } // namespace XAudio2Context
-
-#endif // USE_XAUDIO2

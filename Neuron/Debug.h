@@ -36,7 +36,7 @@ namespace Neuron
   {
     const hstring Title = L"Fatal Error";
     const std::string Content{vformat(_fmt.get(), std::make_format_args(_args...))};
-    const Windows::UI::Popups::MessageDialog dialog(to_hstring(Content), Title);
+    const winrt::Windows::UI::Popups::MessageDialog dialog(to_hstring(Content), Title);
     std::ignore = dialog.ShowAsync();
 
     __debugbreak();

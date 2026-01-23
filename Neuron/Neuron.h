@@ -63,6 +63,11 @@
 #endif
 
 #include <Windows.h>
+
+// Include XAudio2 before WinRT headers to avoid namespace conflicts
+#include <x3daudio.h>
+#include <xaudio2.h>
+
 #include <hstring.h>
 #include <restrictederrorinfo.h>
 #include <unknwn.h>
@@ -80,9 +85,9 @@
 #include <winrt/Windows.Networking.Connectivity.h>
 #include <winrt/Windows.Networking.Sockets.h>
 #include <winrt/Windows.Storage.Streams.h>
+#include <winrt/Windows.System.h>
 #include <winrt/Windows.System.Threading.Core.h>
 #include <winrt/Windows.System.UserProfile.h>
-#include <winrt/Windows.System.h>
 #include <winrt/Windows.UI.Core.h>
 #include <winrt/Windows.UI.Input.Core.h>
 #include <winrt/Windows.UI.Popups.h>
