@@ -59,7 +59,8 @@ class VoiceCallback : public IXAudio2VoiceCallback
 {
 public:
     int voiceIndex;
-    VoiceCallback(int idx) : voiceIndex(idx) {}
+    volatile BOOL finished;  // Flag set by audio thread
+    VoiceCallback(int idx) : voiceIndex(idx), finished(FALSE) {}
     
     void STDMETHODCALLTYPE OnStreamEnd() override {}
     void STDMETHODCALLTYPE OnVoiceProcessingPassEnd() override {}
@@ -70,20 +71,8 @@ public:
     
     void STDMETHODCALLTYPE OnBufferEnd(void* pBufferContext) override
     {
-        // Mark voice as finished
-        if (voiceIndex >= 0 && voiceIndex < AUDIO_MAX_VOICES)
-        {
-            AudioVoice& voice = g_voices[voiceIndex];
-            if (voice.inUse)
-            {
-                // Call global callback if set
-                if (g_globalStopCallback)
-                    g_globalStopCallback(voiceIndex, voice.userData);
-                
-                voice.inUse = FALSE;
-                g_numActiveVoices--;
-            }
-        }
+        // Just mark as finished - don't access game state from audio thread
+        finished = TRUE;
     }
 };
 
@@ -222,6 +211,15 @@ void Shutdown()
     {
         if (g_voices[i].pVoice)
         {
+            g_voices[i].pVoice->Stop(0);
+            g_voices[i].pVoice->FlushSourceBuffers();
+            
+            // Wait for the audio thread to finish processing
+            XAUDIO2_VOICE_STATE state;
+            do {
+                g_voices[i].pVoice->GetState(&state, XAUDIO2_VOICE_NOSAMPLESPLAYED);
+            } while (state.BuffersQueued > 0);
+            
             g_voices[i].pVoice->DestroyVoice();
             g_voices[i].pVoice = nullptr;
         }
@@ -337,6 +335,31 @@ void ReleaseTrack(AudioTrackID track)
         return;
     
     AudioTrack& t = g_tracks[track];
+    
+    // Stop all voices using this track and wait for XAudio2 to finish
+    for (int i = 0; i < AUDIO_MAX_VOICES; i++)
+    {
+        if (g_voices[i].inUse && g_voices[i].trackID == track)
+        {
+            if (g_voices[i].pVoice)
+            {
+                g_voices[i].pVoice->Stop(0);
+                g_voices[i].pVoice->FlushSourceBuffers();
+                
+                // Wait for XAudio2 to finish processing this voice
+                XAUDIO2_VOICE_STATE state;
+                do {
+                    g_voices[i].pVoice->GetState(&state, XAUDIO2_VOICE_NOSAMPLESPLAYED);
+                } while (state.BuffersQueued > 0);
+            }
+            
+            // Mark voice as no longer in use
+            g_voices[i].inUse = FALSE;
+            g_numActiveVoices--;
+        }
+    }
+    
+    // Now safe to free the buffer
     if (t.pData) { FREE(t.pData); t.pData = nullptr; }
     if (t.name) { FREE(t.name); t.name = nullptr; }
     memset(&t, 0, sizeof(AudioTrack));
@@ -443,9 +466,18 @@ static AudioVoiceID AcquireVoice(AudioTrackID track, BOOL is3D)
     
     AudioVoice& voice = g_voices[voiceIdx];
     
-    // Destroy old voice if exists (format may differ)
+    // Properly stop and wait for the voice before destroying (format may differ)
     if (voice.pVoice)
     {
+        voice.pVoice->Stop(0);
+        voice.pVoice->FlushSourceBuffers();
+        
+        // Wait for the audio thread to finish processing this voice
+        XAUDIO2_VOICE_STATE state;
+        do {
+            voice.pVoice->GetState(&state, XAUDIO2_VOICE_NOSAMPLESPLAYED);
+        } while (state.BuffersQueued > 0);
+        
         voice.pVoice->DestroyVoice();
         voice.pVoice = nullptr;
     }
@@ -646,6 +678,12 @@ void StopVoice(AudioVoiceID voice)
     {
         v.pVoice->Stop(0);
         v.pVoice->FlushSourceBuffers();
+        
+        // Wait for the audio thread to finish processing this voice
+        XAUDIO2_VOICE_STATE state;
+        do {
+            v.pVoice->GetState(&state, XAUDIO2_VOICE_NOSAMPLESPLAYED);
+        } while (state.BuffersQueued > 0);
     }
     
     AudioTrack* t = GetTrack(v.trackID);
@@ -767,6 +805,29 @@ SDWORD GetMasterVolume()
 
 void Update()
 {
+    // Check for finished voices (from audio thread callbacks)
+    for (int i = 0; i < AUDIO_MAX_VOICES; i++)
+    {
+        if (g_voices[i].inUse && g_voiceCallbacks[i] && g_voiceCallbacks[i]->finished)
+        {
+            // Reset the finished flag
+            g_voiceCallbacks[i]->finished = FALSE;
+            
+            // Get track to update play count
+            AudioTrack* t = GetTrack(g_voices[i].trackID);
+            if (t && t->numPlaying > 0)
+                t->numPlaying--;
+            
+            // Call global callback if set
+            if (g_globalStopCallback)
+                g_globalStopCallback(i, g_voices[i].userData);
+            
+            // Mark voice as free
+            g_voices[i].inUse = FALSE;
+            g_numActiveVoices--;
+        }
+    }
+    
     // Update 3D positions for all 3D voices
     for (int i = 0; i < AUDIO_MAX_VOICES; i++)
     {

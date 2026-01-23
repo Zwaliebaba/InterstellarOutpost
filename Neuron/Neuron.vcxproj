@@ -53,12 +53,9 @@
     <ClCompile Include="Mixer.cpp" />
     <ClCompile Include="NetAudio.cpp" />
     <ClCompile Include="NetCrypt.cpp" />
-    <ClCompile Include="NetJoin.cpp" />
-    <ClCompile Include="NetLobby.cpp" />
-    <ClCompile Include="NetPlay.cpp" />
-    <ClCompile Include="NetProv.cpp" />
+    <ClCompile Include="NetPlayCompat.cpp" />
     <ClCompile Include="NetSupp.cpp" />
-    <ClCompile Include="NetUsers.cpp" />
+    <ClCompile Include="NetSystem.cpp" />
     <ClCompile Include="Parser_l.cpp" />
     <ClCompile Include="Parser_y.cpp" />
     <ClCompile Include="pch.cpp">
@@ -157,6 +154,7 @@
     <ClInclude Include="Netplay.h" />
     <ClInclude Include="netprov.h" />
     <ClInclude Include="netsupp.h" />
+    <ClInclude Include="NetSystem.h" />
     <ClInclude Include="Neuron.h" />
     <ClInclude Include="NeuronHelper.h" />
     <ClInclude Include="Parse.h" />

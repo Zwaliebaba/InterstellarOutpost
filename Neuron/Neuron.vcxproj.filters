@@ -213,22 +213,7 @@
     <ClCompile Include="NetCrypt.cpp">
       <Filter>netplay</Filter>
     </ClCompile>
-    <ClCompile Include="NetJoin.cpp">
-      <Filter>netplay</Filter>
-    </ClCompile>
-    <ClCompile Include="NetLobby.cpp">
-      <Filter>netplay</Filter>
-    </ClCompile>
-    <ClCompile Include="NetPlay.cpp">
-      <Filter>netplay</Filter>
-    </ClCompile>
-    <ClCompile Include="NetProv.cpp">
-      <Filter>netplay</Filter>
-    </ClCompile>
     <ClCompile Include="NetSupp.cpp">
-      <Filter>netplay</Filter>
-    </ClCompile>
-    <ClCompile Include="NetUsers.cpp">
       <Filter>netplay</Filter>
     </ClCompile>
     <ClCompile Include="CodePrint.cpp">
@@ -265,9 +250,10 @@
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="DX9Context.cpp" />
     <ClCompile Include="TextureManager.cpp" />
-    <ClCompile Include="XAudio2Context.cpp" />
     <ClCompile Include="AudioSystem.cpp" />
     <ClCompile Include="XAudio2Track.cpp" />
+    <ClCompile Include="NetPlayCompat.cpp" />
+    <ClCompile Include="NetSystem.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />
@@ -566,8 +552,8 @@
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="DX9Context.h" />
     <ClInclude Include="TextureManager.h" />
-    <ClInclude Include="XAudio2Context.h" />
     <ClInclude Include="SoundBuffer.h" />
     <ClInclude Include="AudioSystem.h" />
+    <ClInclude Include="NetSystem.h" />
   </ItemGroup>
 </Project>

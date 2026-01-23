@@ -62,6 +62,10 @@
 // #define WIN32_LEAN_AND_MEAN
 #endif
 
+// WinSock2 must be included BEFORE Windows.h
+#include <WinSock2.h>
+#include <WS2tcpip.h>
+
 #include <Windows.h>
 
 // Include XAudio2 before WinRT headers to avoid namespace conflicts
