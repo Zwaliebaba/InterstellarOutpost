@@ -1,0 +1,327 @@
+/*
+ * Renderer.h
+ *
+ * Unified rendering API for InterstellarOutpost.
+ * This provides a clean interface to the underlying DX9 rendering system.
+ *
+ * Part of the PIE/DX9 simplification effort - Phase 1: Facade Layer
+ *
+ * Usage:
+ *   Renderer::Initialize(hWnd, 640, 480, false);
+ *   // In game loop:
+ *   Renderer::BeginFrame();
+ *   Renderer::DrawLine(0, 0, 100, 100, 0xFFFFFFFF);
+ *   Renderer::EndFrame();
+ *   Renderer::Present(ClearMode::Black);
+ *   // On shutdown:
+ *   Renderer::Shutdown();
+ */
+#pragma once
+
+#include "RenderTypes.h"
+#include "pieTypes.h"
+#include "pieBlitFunc.h"  // For SCREENTYPE enum
+
+// Forward declarations
+struct iIMDShape;
+struct IMAGEFILE;
+struct IMAGEDEF;
+
+namespace Renderer
+{
+    //-------------------------------------------------------------------------
+    // Lifecycle
+    //-------------------------------------------------------------------------
+
+    /*
+     * Initialize the rendering system.
+     * Must be called before any other Renderer functions.
+     *
+     * @param mode      Render mode (REND_D3D_HAL recommended)
+     * @return          TRUE on success, FALSE on failure
+     */
+    BOOL Initialize(int32_t mode);
+
+    /*
+     * Shutdown the rendering system and release all resources.
+     */
+    void Shutdown();
+
+    //-------------------------------------------------------------------------
+    // Frame Management
+    //-------------------------------------------------------------------------
+
+    /*
+     * Begin a new rendering frame.
+     * Must be called before any drawing operations.
+     */
+    void BeginFrame();
+
+    /*
+     * End the current rendering frame.
+     * Must be called after all drawing operations.
+     */
+    void EndFrame();
+
+    /*
+     * Present the back buffer to the screen and optionally clear.
+     *
+     * @param clearMode     How to clear the back buffer for next frame
+     */
+    void Present(ClearMode clearMode);
+
+    //-------------------------------------------------------------------------
+    // State Management
+    //-------------------------------------------------------------------------
+
+    /*
+     * Set the depth buffer mode.
+     *
+     * @param mode      Depth testing/writing mode
+     */
+    void SetDepthMode(DepthMode mode);
+
+    /*
+     * Set the blend mode for subsequent draw calls.
+     *
+     * @param mode      Blending mode (Opaque, Alpha, Additive, Filter)
+     */
+    void SetBlendMode(BlendMode mode);
+
+    /*
+     * Enable or disable fog rendering.
+     *
+     * @param enable    TRUE to enable fog
+     */
+    void SetFogEnabled(BOOL enable);
+
+    /*
+     * Set the fog color.
+     *
+     * @param color     Fog color in ARGB format
+     */
+    void SetFogColor(uint32_t color);
+
+    /*
+     * Get the current fog color.
+     *
+     * @return          Fog color in ARGB format
+     */
+    uint32_t GetFogColor();
+
+    /*
+     * Check if fog is currently enabled.
+     *
+     * @return          TRUE if fog is enabled
+     */
+    BOOL IsFogEnabled();
+
+    /*
+     * Set the current texture page for rendering.
+     *
+     * @param pageIndex     Texture page index, or -1 for no texture
+     */
+    void SetTexturePage(int32_t pageIndex);
+
+    /*
+     * Enable or disable bilinear texture filtering.
+     *
+     * @param enable    TRUE for bilinear, FALSE for nearest-neighbor
+     */
+    void SetBilinearFilter(BOOL enable);
+
+    /*
+     * Get bilinear filter state.
+     *
+     * @return          TRUE if bilinear filtering is enabled
+     */
+    BOOL GetBilinearFilter();
+
+    /*
+     * Set the current drawing color (for untextured primitives).
+     *
+     * @param color     Color value (palette index or ARGB depending on context)
+     */
+    void SetColor(uint32_t color);
+
+    /*
+     * Get the current drawing color.
+     *
+     * @return          Current color value
+     */
+    uint32_t GetColor();
+
+    //-------------------------------------------------------------------------
+    // 2D Drawing
+    //-------------------------------------------------------------------------
+
+    /*
+     * Draw a line between two points.
+     *
+     * @param x0, y0    Start point
+     * @param x1, y1    End point
+     * @param color     Line color (palette index)
+     */
+    void DrawLine(int x0, int y0, int x1, int y1, uint32_t color);
+
+    /*
+     * Draw a rectangle outline.
+     *
+     * @param x0, y0    Top-left corner
+     * @param x1, y1    Bottom-right corner
+     * @param color     Border color
+     */
+    void DrawBox(int x0, int y0, int x1, int y1, uint32_t color);
+
+    /*
+     * Draw a filled rectangle.
+     *
+     * @param x0, y0    Top-left corner
+     * @param x1, y1    Bottom-right corner
+     * @param color     Fill color (ARGB)
+     */
+    void DrawFilledBox(int x0, int y0, int x1, int y1, uint32_t color);
+
+    /*
+     * Draw a filled rectangle with palette index color.
+     *
+     * @param x0, y0    Top-left corner
+     * @param x1, y1    Bottom-right corner
+     * @param colorIndex Palette index
+     */
+    void DrawFilledBoxIndex(int x0, int y0, int x1, int y1, uint8_t colorIndex);
+
+    /*
+     * Draw a semi-transparent box.
+     *
+     * @param x0, y0    Top-left corner
+     * @param x1, y1    Bottom-right corner
+     */
+    void DrawTransBox(int x0, int y0, int x1, int y1);
+
+    /*
+     * Draw a semi-transparent box with custom color and alpha.
+     *
+     * @param x0, y0        Top-left corner
+     * @param x1, y1        Bottom-right corner
+     * @param rgb           Color (RGB, alpha ignored)
+     * @param transparency  Alpha value (0-255)
+     */
+    void DrawTransBoxColored(int x0, int y0, int x1, int y1, uint32_t rgb, uint32_t transparency);
+
+    /*
+     * Draw an image from an image file at the specified position.
+     *
+     * @param imageFile     Pointer to loaded IMAGEFILE
+     * @param imageID       Image index within the file
+     * @param x, y          Screen position
+     */
+    void DrawImage(IMAGEFILE* imageFile, uint16_t imageID, int x, int y);
+
+    /*
+     * Draw a portion of an image (tiled/clipped).
+     *
+     * @param imageFile     Pointer to loaded IMAGEFILE
+     * @param imageID       Image index within the file
+     * @param x, y          Screen position
+     * @param srcX, srcY    Source rectangle top-left
+     * @param width, height Source rectangle size
+     */
+    void DrawImageTile(IMAGEFILE* imageFile, uint16_t imageID, int x, int y,
+                       int srcX, int srcY, int width, int height);
+
+    //-------------------------------------------------------------------------
+    // 3D Drawing
+    //-------------------------------------------------------------------------
+
+    /*
+     * Draw a 3D shape (IMD model).
+     *
+     * @param shape         Pointer to the IMD shape
+     * @param frame         Animation frame
+     * @param team          Team/player for coloring
+     * @param color         Diffuse color
+     * @param specular      Specular color
+     * @param pieFlag       PIE rendering flags (pie_TRANSLUCENT, etc.)
+     * @param pieFlagData   Additional flag data (e.g., alpha value)
+     */
+    void Draw3DShape(iIMDShape* shape, int frame, int team,
+                     uint32_t color, uint32_t specular,
+                     int pieFlag, int pieFlagData);
+
+    //-------------------------------------------------------------------------
+    // Screen Queries
+    //-------------------------------------------------------------------------
+
+    /*
+     * Get the current video buffer width.
+     *
+     * @return          Width in pixels
+     */
+    uint32_t GetScreenWidth();
+
+    /*
+     * Get the current video buffer height.
+     *
+     * @return          Height in pixels
+     */
+    uint32_t GetScreenHeight();
+
+    /*
+     * Get the resolution scaling factor (100 = 640x480 base).
+     *
+     * @return          Scaling factor percentage
+     */
+    uint32_t GetScalingFactor();
+
+    //-------------------------------------------------------------------------
+    // Backdrop/Background
+    //-------------------------------------------------------------------------
+
+    /*
+     * Load a backdrop image for the specified screen type.
+     *
+     * @param screenType    Type of screen (menu, credits, etc.)
+     */
+    void LoadBackdrop(SCREENTYPE screenType);
+
+    /*
+     * Reset/clear the current backdrop.
+     */
+    void ResetBackdrop();
+
+    //-------------------------------------------------------------------------
+    // Direct DX9 Access (for advanced/legacy use)
+    //-------------------------------------------------------------------------
+
+    /*
+     * Get the Direct3D9 device pointer.
+     * Use sparingly - prefer Renderer API when possible.
+     *
+     * @return          IDirect3DDevice9 pointer, or nullptr if not initialized
+     */
+    IDirect3DDevice9* GetDevice();
+
+    /*
+     * Get the Direct3D9 object pointer.
+     *
+     * @return          IDirect3D9 pointer, or nullptr if not initialized
+     */
+    IDirect3D9* GetD3D();
+
+} // namespace Renderer
+
+//-----------------------------------------------------------------------------
+// Legacy Macro Compatibility
+// These map the old iV_* macros to the new Renderer:: functions.
+// TODO: Remove after migrating all game code to use Renderer:: directly.
+//-----------------------------------------------------------------------------
+
+// Uncomment to enable legacy macro compatibility during transition:
+// #define RENDERER_LEGACY_COMPAT
+#ifdef RENDERER_LEGACY_COMPAT
+    #define iV_Line(x0, y0, x1, y1, c)      Renderer::DrawLine(x0, y0, x1, y1, c)
+    #define iV_Box(x0, y0, x1, y1, c)       Renderer::DrawBox(x0, y0, x1, y1, c)
+    #define iV_BoxFill(x0, y0, x1, y1, c)   Renderer::DrawFilledBoxIndex(x0, y0, x1, y1, c)
+    #define iV_TransBoxFill(x0, y0, x1, y1) Renderer::DrawTransBox(x0, y0, x1, y1)
+#endif

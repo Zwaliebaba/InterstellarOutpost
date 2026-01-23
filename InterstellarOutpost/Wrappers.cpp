@@ -18,6 +18,7 @@
 #include "pieFunc.h"
 #include "pieState.h"
 #include "piemode.h"
+#include "Renderer.h"  // New unified rendering API
 #include "resource.h"
 #include "vid.h"
 
@@ -71,7 +72,7 @@ TITLECODE titleLoop(void)
 {
   TITLECODE RetCode = TITLECODE_CONTINUE;
 
-  pie_GlobalRenderBegin();
+  Renderer::BeginFrame();
   pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
   pie_SetFogStatus(FALSE);
   screen_RestartBackDrop();
@@ -172,7 +173,7 @@ TITLECODE titleLoop(void)
       else
         RetCode = TITLECODE_STARTGAME;
 
-      pie_GlobalRenderEnd();
+      Renderer::EndFrame();
       return RetCode;			// don't flip!
       break;
 
@@ -189,7 +190,7 @@ TITLECODE titleLoop(void)
 
   audio_Update();
 
-  pie_GlobalRenderEnd();
+  Renderer::EndFrame();
   pie_SetFogStatus(FALSE);
   pie_ScreenFlip(CLEAR_BLACK);//title loop
 
@@ -209,7 +210,7 @@ void loadingScreenCallback(void)
     DBPRINTF(("loadingScreenCallback: pause {}\n", currTick));
   }
   lastTick = GetTickCount();
-  pie_GlobalRenderBegin();
+  Renderer::BeginFrame();
   DrawBegin();
 
   pie_UniTransBoxFill(1, 1, 2, 2, 0x00010101, 32);
@@ -233,7 +234,7 @@ void loadingScreenCallback(void)
   }
 
   DrawEnd();
-  pie_GlobalRenderEnd();//force to black
+  Renderer::EndFrame();//force to black
   pie_ScreenFlip(CLEAR_OFF_AND_NO_BUFFER_DOWNLOAD);//loading callback		// dont clear.
 }
 
@@ -252,7 +253,7 @@ void initLoadingScreen(BOOL drawbdrop, BOOL bRenderActive)
     return;
   }
   if (bRenderActive)
-    pie_GlobalRenderEnd();//force to black
+    Renderer::EndFrame();//force to black
 
   pie_ResetBackDrop();
 
@@ -267,7 +268,7 @@ void initLoadingScreen(BOOL drawbdrop, BOOL bRenderActive)
   screen_StopBackDrop();
 
   if (bRenderActive)
-    pie_GlobalRenderBegin();
+    Renderer::BeginFrame();
 }
 
 UDWORD lastChange = 0;

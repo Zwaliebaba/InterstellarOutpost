@@ -27,6 +27,7 @@
 #include "Objects.h"
 #include "pieMode.h"
 #include "pieState.h" //ivis render code
+#include "Renderer.h"  // New unified rendering API
 #include "Player.h"
 #include "Power.h"
 #include "PowerCrypt.h"
@@ -130,7 +131,7 @@ GAMECODE gameLoop(void)
 
   fastExit = FALSE;
 
-  pie_GlobalRenderBegin();
+  Renderer::BeginFrame();
 
   HandleClosingWindows();	// Needs to be done outside the pause case.
 
@@ -505,7 +506,7 @@ GAMECODE gameLoop(void)
 
   if (fogStatus & FOG_BACKGROUND)
   {
-    pie_GlobalRenderEnd();//screen clear to fog colour 3DFX
+    Renderer::EndFrame();//screen clear to fog colour 3DFX
     clearMode = CLEAR_FOG;//screen clear to fog colour D3D
     if (loopMissionState == LMS_SAVECONTINUE)
     {
@@ -515,7 +516,7 @@ GAMECODE gameLoop(void)
   }
   else
   {
-    pie_GlobalRenderEnd();//force to black 3DFX
+    Renderer::EndFrame();//force to black 3DFX
     clearMode = CLEAR_BLACK;//force to black 3DFX
   }
 

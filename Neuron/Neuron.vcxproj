@@ -76,6 +76,7 @@
     <ClCompile Include="PQueue.cpp" />
     <ClCompile Include="Ptrlist.cpp" />
     <ClCompile Include="QStrack.cpp" />
+    <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="Rendfunc.cpp" />
     <ClCompile Include="Rendmode.cpp" />
     <ClCompile Include="Resource_l.cpp" />
@@ -118,6 +119,7 @@
     <ClInclude Include="Dderror.h" />
     <ClInclude Include="Debug.h" />
     <ClInclude Include="dx6TexMan.h" />
+    <ClInclude Include="DX9Context.h" />
     <ClInclude Include="DXInput.h" />
     <ClInclude Include="EAX.H" />
     <ClInclude Include="EditBox.h" />
@@ -174,6 +176,8 @@
     <ClInclude Include="priority.h" />
     <ClInclude Include="Ptrlist.h" />
     <ClInclude Include="QMIXER.H" />
+    <ClInclude Include="Renderer.h" />
+    <ClInclude Include="RenderTypes.h" />
     <ClInclude Include="rendfunc.h" />
     <ClInclude Include="rendmode.h" />
     <ClInclude Include="ResLY.h" />
@@ -190,6 +194,7 @@
     <ClInclude Include="tex.h" />
     <ClInclude Include="Texd3d.h" />
     <ClInclude Include="TextDraw.h" />
+    <ClInclude Include="TextureManager.h" />
     <ClInclude Include="TimerCore.h" />
     <ClInclude Include="Tip.h" />
     <ClInclude Include="track.h" />

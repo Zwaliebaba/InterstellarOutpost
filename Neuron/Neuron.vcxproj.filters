@@ -268,6 +268,7 @@
     <ClCompile Include="Cursor.cpp" />
     <ClCompile Include="Dderror.cpp" />
     <ClCompile Include="Texd3d.cpp" />
+    <ClCompile Include="Renderer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />
@@ -568,5 +569,9 @@
     <ClInclude Include="stack.h">
       <Filter>Script</Filter>
     </ClInclude>
+    <ClInclude Include="RenderTypes.h" />
+    <ClInclude Include="Renderer.h" />
+    <ClInclude Include="DX9Context.h" />
+    <ClInclude Include="TextureManager.h" />
   </ItemGroup>
 </Project>

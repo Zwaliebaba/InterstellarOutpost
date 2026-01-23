@@ -20,48 +20,6 @@ using FRACT_D = float;
 
 #define ROUND(x) ((x)>=0 ? (SDWORD)((x) + 0.5) : (SDWORD)((x) - 0.5))
 
-#ifdef FAST_FRACTS
-
-#define MAKEFRACT(x) ((FRACT)(x))
-#define FRACTmul(x,y) ((x)*(y))
-#define FRACTdiv(x,y) ((x)/(y))
-#define FRACTmul_1(x,y) ((x)*(y))
-#define FRACTdiv_1(x,y) ((x)/(y))
-#define fSQRT(x) ((FRACT)sqrt(x))
-
-// Jeremy ... the usual leg breaking rule aplies if you remove this again
-#define iSQRT(x) ((FRACT)sqrt(x))
-
-#define FRACTCONST(a,b) (((float)(a)) / ((float)(b)))
-#define FRACTabs(a) ((float)fabs(a))
-
-#define MAKEFRACT_D(x) ((FRACT_D)(x))
-#define FRACTmul_D(x,y) ((x)*(y))
-#define FRACTdiv_D(x,y) ((x)/(y))
-#define fSQRT_D(x) ((FRACT)sqrt(x))
-
-//#define MAKEINT_D(x) ((SDWORD)(x))
-__inline SDWORD MAKEINT_D(float f)
-{
-  SDWORD i;
-  __asm fld f;
-  __asm fistp i;
-  return i;
-}
-
-//changed definitions
-__inline SDWORD MAKEINT(float f)
-{
-  SDWORD i;
-  __asm fld f;
-  __asm fistp i;
-  return i;
-}
-
-#define fastRoot(x,y) ((abs(x) > abs(y)) ? (abs(x) + abs(y)/2) : (abs(y) + abs(x)/2))
-
-#else
-
 #define MAKEFRACT(x) ((FRACT)(x))
 #define FRACTmul(x,y) ((x)*(y))
 #define FRACTdiv(x,y) ((x)/(y))
@@ -84,7 +42,3 @@ __inline SDWORD MAKEINT(float f)
 
 #define fastRoot(x,y) (sqrt(x * x + y * y))
 
-//#define iSQRT_D(x) ((UDWORD)sqrt((double)x))
-//#define iSQRT(x) ((UDWORD)sqrt((double)x))
-
-#endif

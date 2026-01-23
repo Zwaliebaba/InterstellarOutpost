@@ -54,6 +54,7 @@
 #include "pieclip.h"
 #include "piedef.h"
 #include "piefunc.h"
+#include "Renderer.h"  // New unified rendering API
 #include "projectile.h"
 #include "rendmode.h"
 #include "resource.h"
@@ -347,7 +348,7 @@ void draw3DScene(void)
   currentGameFrame = frameGetFrameNumber();
 
   /* Lock the surface */
-  pie_GlobalRenderBegin();//only begins scene if it wasn't already begun
+  Renderer::BeginFrame();//only begins scene if it wasn't already begun
 
   /* Build the drag quad */
   if (dragBox3D.status == DRAG_RELEASED)

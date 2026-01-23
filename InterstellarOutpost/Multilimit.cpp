@@ -19,6 +19,7 @@
 #include "pieMode.h"
 #include "piematrix.h"
 #include "piestate.h"
+#include "Renderer.h"  // New unified rendering API
 #include "stats.h"
 #include "text.h"
 #include "textdraw.h"
@@ -95,7 +96,7 @@ BOOL startLimitScreen(void)
     if (!resLoad("wrf\\forcedit2.wrf", 502, DisplayBuffer, displayBufferSize))				//need the object heaps to have been set up before loading 
       return FALSE;
 
-    pie_GlobalRenderBegin();//force to black
+    Renderer::BeginFrame();//force to black
     bForceEditorLoaded = TRUE;
     closeLoadingScreen();
   }

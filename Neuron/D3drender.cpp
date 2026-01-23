@@ -448,18 +448,6 @@ BOOL SetRenderState(void)
   return TRUE;
 }
 
-void D3DFreeTexturePage(TEXPAGE_D3D* psTexPage)
-{
-  if (psTexPage != nullptr)
-  {
-    RELEASE(psTexPage->psTexture);
-    RELEASE(psTexPage->psSurface);
-    /* psPalette and psMaterial are void* in DX9 - not used */
-    psTexPage->psPalette = nullptr;
-    psTexPage->psMaterial = nullptr;
-  }
-}
-
 IDirect3DDevice9* d3d_GetDevice(void)
 {
   return g_sD3DGlob.pDevice;
