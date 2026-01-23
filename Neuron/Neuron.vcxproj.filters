@@ -266,6 +266,7 @@
     <ClCompile Include="DX9Context.cpp" />
     <ClCompile Include="TextureManager.cpp" />
     <ClCompile Include="XAudio2Context.cpp" />
+    <ClCompile Include="AudioSystem.cpp" />
     <ClCompile Include="XAudio2Track.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -303,22 +304,19 @@
     <ClInclude Include="WidgInt.h">
       <Filter>Widget</Filter>
     </ClInclude>
-    <ClInclude Include="aud.h">
+    <ClInclude Include="Aud.h">
       <Filter>Sound</Filter>
     </ClInclude>
-    <ClInclude Include="audio.h">
+    <ClInclude Include="Audio.h">
       <Filter>Sound</Filter>
     </ClInclude>
-    <ClInclude Include="EAX.H">
+    <ClInclude Include="Mixer.h">
       <Filter>Sound</Filter>
     </ClInclude>
-    <ClInclude Include="mixer.h">
+    <ClInclude Include="Track.h">
       <Filter>Sound</Filter>
     </ClInclude>
-    <ClInclude Include="track.h">
-      <Filter>Sound</Filter>
-    </ClInclude>
-    <ClInclude Include="tracklib.h">
+    <ClInclude Include="Tracklib.h">
       <Filter>Sound</Filter>
     </ClInclude>
     <ClInclude Include="MathCommon.h">
@@ -570,5 +568,6 @@
     <ClInclude Include="TextureManager.h" />
     <ClInclude Include="XAudio2Context.h" />
     <ClInclude Include="SoundBuffer.h" />
+    <ClInclude Include="AudioSystem.h" />
   </ItemGroup>
 </Project>
