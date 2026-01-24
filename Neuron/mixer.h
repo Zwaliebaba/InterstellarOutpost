@@ -1,6 +1,6 @@
 #pragma once
 
-#include "audio.h"
+#include "LegacyAudio.h"
 
 BOOL mixer_Open(void);
 void mixer_Close(void);

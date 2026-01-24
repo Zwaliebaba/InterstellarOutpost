@@ -5,7 +5,7 @@
 #include "Geometry.h"
 #include "Group.h"
 #include "Map.h"
-#include "NetPlay.h"
+#include "NetPlayStub.h"
 #include "Objects.h"
 #include "Order.h"
 #include "Projectile.h"

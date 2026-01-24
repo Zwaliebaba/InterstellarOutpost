@@ -15,7 +15,7 @@
 #include "multilimit.h"
 #include "multiplay.h"
 #include "multirecv.h"
-#include "netplay.h"
+#include "NetPlayStub.h"
 #include "pieMode.h"
 #include "piematrix.h"
 #include "Renderer.h"  // New unified rendering API

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Netplay.h"
+#include "NetPlayStub.h"
 
 extern BOOL recvDroid(NETMSG* pMsg);
 extern BOOL recvDroidInfo(NETMSG* pMsg);

@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "WinMain.h"
 #include <direct.h>
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "config.h"
 #include "d3drender.h"
 #include "Display.h"
@@ -16,7 +16,7 @@
 #include "Loop.h"
 #include "mixer.h"
 #include "multiplay.h"
-#include "netplay.h"
+#include "NetPlayStub.h"
 #include "Objects.h"
 #include "Renderer.h"    // New unified API
 #include "pieMode.h"
@@ -74,7 +74,7 @@ init: //jump here from the end if re_initialising
 
   loadRenderMode(); //get the registry entry for clRendMode
 
-  bDisableLobby = FALSE;
+  bDisableLobby = TRUE;
 
   // find out if the lobby stuff has been disabled
   if (!bDisableLobby && !lobbyInitialize()) // ajl. Init net stuff. Lobby can modify startup conditions like commandline.

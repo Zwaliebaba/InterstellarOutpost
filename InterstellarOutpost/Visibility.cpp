@@ -9,7 +9,7 @@
 #include "Objects.h"
 #include "RayCast.h"
 #include "ScriptExtern.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "map.h"
 #include "multiplay.h"

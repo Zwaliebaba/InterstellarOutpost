@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Objects.h"
 #include "ScriptObj.h"
-#include "Audio.h"
+#include "LegacyAudio.h"
 #include "Cluster.h"
 #include "Group.h"
 #include "GTime.h"

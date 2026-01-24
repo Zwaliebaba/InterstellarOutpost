@@ -22,7 +22,7 @@
 #include "Text.h"
 #include "TextDraw.h"
 #include "Transporter.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "fractions.h"
 #include "ivisdef.h"
 #include "mission.h"

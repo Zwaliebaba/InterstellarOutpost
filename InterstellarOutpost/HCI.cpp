@@ -33,7 +33,7 @@
 #include "Widget.h"
 #include "WinMain.h"
 #include "Wrappers.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "deliverance.h"
 #include "drive.h"

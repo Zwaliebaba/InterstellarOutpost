@@ -159,7 +159,6 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
   if (FAILED(hr))
   {
     DBERROR(("surfLoadFromSurface: D3DXLoadSurfaceFromSurface failed (0x%x)", hr));
-    return FALSE;
   }
 
   return TRUE;

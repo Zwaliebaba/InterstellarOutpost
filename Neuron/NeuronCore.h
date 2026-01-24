@@ -1,13 +1,7 @@
 #pragma once
 
-#define DIRECTINPUT_VERSION 0x0800
-
-//@ #define PROFILER_ENABLED
-//@ #define DEBUG_SHADER
-#define _CRTDBG_MAP_ALLOC
 #define _CRT_SECURE_NO_WARNINGS
 
-#pragma warning(disable:4018) // signed/unsigned mismatch
 #pragma warning(disable:4201) // nonstandard extension used : nameless struct/union
 #pragma warning(disable:4238) // nonstandard extension used : class rvalue used as lvalue
 #pragma warning(disable:4244) // conversion from 'x' to 'y', possible loss of data
@@ -15,6 +9,8 @@
 
 #include <algorithm>
 #include <array>
+#include <concurrent_queue.h>
+#include <concurrent_unordered_map.h>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -31,6 +27,7 @@
 #include <queue>
 #include <ranges>
 #include <set>
+#include <shared_mutex>
 #include <stack>
 #include <stdexcept>
 #include <string>
@@ -62,65 +59,50 @@
 // #define WIN32_LEAN_AND_MEAN
 #endif
 
-// WinSock2 must be included BEFORE Windows.h
-#include <WinSock2.h>
-#include <WS2tcpip.h>
+#include <winsock2.h>
+#include <ws2tcpip.h>
 
 #include <Windows.h>
-
-// Include XAudio2 before WinRT headers to avoid namespace conflicts
-#include <x3daudio.h>
-#include <xaudio2.h>
-
 #include <hstring.h>
 #include <restrictederrorinfo.h>
 #include <unknwn.h>
 
-// Undefine GetCurrentTime macro to prevent
-// conflict with Storyboard::GetCurrentTime
-#undef GetCurrentTime
-
-#include <winrt/Windows.ApplicationModel.Core.h>
-#include <winrt/Windows.Data.Json.h>
-#include <winrt/Windows.Devices.Enumeration.h>
-#include <winrt/Windows.Devices.Input.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Globalization.h>
-#include <winrt/Windows.Networking.Connectivity.h>
-#include <winrt/Windows.Networking.Sockets.h>
 #include <winrt/Windows.Storage.Streams.h>
-#include <winrt/Windows.System.h>
 #include <winrt/Windows.System.Threading.Core.h>
 #include <winrt/Windows.System.UserProfile.h>
-#include <winrt/Windows.UI.Core.h>
-#include <winrt/Windows.UI.Input.Core.h>
-#include <winrt/Windows.UI.Popups.h>
+#include <winrt/Windows.System.h>
 
 using namespace winrt;
 
 #include "Debug.h"
 #include "GameMath.h"
+
 #include "NeuronHelper.h"
-#include "TimerCore.h"
 
 using namespace Neuron;
 
 #include "FileSys.h"
+#include "TimerCore.h"
 
-#include <d3d9.h>
-#include <C:/Program Files (x86)/Microsoft DirectX SDK (June 2010)/Include/d3dx9.h>
+namespace Neuron
+{
+  constexpr uint32_t ENGINE_VERSION = 0x00000001;
+
+  class CoreEngine
+  {
+  public:
+    static void Startup();
+    static void Shutdown();
+  };
+
+}
+
+#pragma comment(lib, "Ws2_32.lib")
+
+#pragma comment(lib, "OneCore.lib")
 
 #include "types.h"
 
 #include "Frame.h"
-
-#pragma comment(lib, "winmm.lib")
-#pragma comment(lib, "dxguid.lib")
-#pragma comment(lib, "d3d9.lib")
-#pragma comment(lib, "C:/Program Files (x86)/Microsoft DirectX SDK (June 2010)/Lib/x86/d3dx9.lib")
-#pragma comment(lib, "dinput8.lib")
-#pragma comment(lib, "dsound.lib")
-
-#pragma comment(lib, "Gdi32.lib")
-#pragma comment(lib, "Shell32.lib")
-

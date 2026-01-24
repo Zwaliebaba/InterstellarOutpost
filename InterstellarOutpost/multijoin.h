@@ -1,7 +1,7 @@
 #pragma once
 
 #include "DroidDef.h"
-#include "Netplay.h"
+#include "NetPlayStub.h"
 
 extern BOOL sendVersionCheck();
 extern BOOL recvVersionCheck(NETMSG* pMsg);

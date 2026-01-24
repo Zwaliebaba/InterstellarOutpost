@@ -15,7 +15,7 @@
 #include "Loop.h"
 #include "mission.h"
 #include "multiplay.h"
-#include "Netplay.h"
+#include "NetPlayStub.h"
 #include "piePalette.h"
 #include "rendmode.h"
 #include "Text.h"

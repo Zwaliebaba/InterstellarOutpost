@@ -7,7 +7,7 @@
 #ifndef _move_h
 #define _move_h
 
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "ObjectDef.h"
 
 /* The base movement speed */

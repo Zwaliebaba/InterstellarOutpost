@@ -7,7 +7,7 @@
 #include "pch.h"
 #include "AudioSystem.h"
 #include "tracklib.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "GTime.h"
 
 //-----------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 #include "action.h"
 #include "animobj.h"
 #include "anim_id.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "Cluster.h"
 #include "CmdDroid.h"

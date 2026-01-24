@@ -18,7 +18,7 @@
  *
  */
 
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "droid.h"
 #include "GTime.h"
 #include "levels.h"

@@ -10,7 +10,7 @@
 #include "Map.h"
 #include "multigifts.h"
 #include "multiplay.h"
-#include "Netplay.h"								// the netplay library.					
+#include "NetPlayStub.h"								// the netplay library.					
 #include "Order.h"
 #include "power.h"
 #include "projectile.h"

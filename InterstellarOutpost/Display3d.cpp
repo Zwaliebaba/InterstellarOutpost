@@ -38,7 +38,7 @@
 #include "WarCAM.h"
 #include "anim_id.h"
 #include "animobj.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "bucket3d.h"
 #include "drive.h"

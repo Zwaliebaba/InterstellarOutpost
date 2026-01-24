@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "Console.h"
 #include "HCI.h"

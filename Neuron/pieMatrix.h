@@ -116,4 +116,13 @@ extern void pie_SetGeometricOffset(int x, int y);
 // PIEVERTEX structure contains much infomation that is not required on the playstation ... and hence is not currently used
 extern BOOL pie_PieClockwise(PIEVERTEX* s);
 
+//*************************************************************************
+// DirectXMath Interop - Use GameMath.h for XMMATRIX/XMVECTOR types
+// These helpers allow gradual migration from fixed-point to floating-point.
+//*************************************************************************
+
+// Legacy angle conversion: 65536 = 360 degrees = 2*PI radians
+#define PIE_ANGLE_TO_RADIANS(angle) ((static_cast<float>(angle) / 65536.0f) * 6.28318530718f)
+#define PIE_RADIANS_TO_ANGLE(rad)   (static_cast<int32>((rad / 6.28318530718f) * 65536.0f))
+
 #endif

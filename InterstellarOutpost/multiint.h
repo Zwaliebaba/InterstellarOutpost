@@ -1,6 +1,6 @@
 #pragma once
 
-#include <dplay.h>
+#include "NetPlayStub.h"
 #include "WidgBase.h"
 
 extern void runConnectionScreen(void);

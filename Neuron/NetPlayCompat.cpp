@@ -6,21 +6,19 @@
  */
 #include "pch.h"
 #include "NetSystem.h"
-#include "netplay.h"
-#include "netprov.h"
-#include "netsupp.h"
-#include "time.h"
+#include "NetPlayStub.h"
+#include <ctime>
 
 // ////////////////////////////////////////////////////////////////////////
 // Globals for compatibility with old code
-GUID GAME_GUID;
+NETPLAY_GUID GAME_GUID;
 NETPLAY NetPlay;
 LPNETPLAY lpNetPlay = &NetPlay;
 
 // DirectPlay pointers (set to nullptr - not used with NetSystem)
-LPDIRECTPLAY4 glpDP = nullptr;
-LPDIRECTPLAYLOBBY3 glpDPL3 = nullptr;
-LPDIRECTPLAYLOBBYA glpDPL = nullptr;
+void* glpDP = nullptr;
+void* glpDPL3 = nullptr;
+void* glpDPL = nullptr;
 
 // ////////////////////////////////////////////////////////////////////////
 // Stats tracking
@@ -56,7 +54,7 @@ static void PlayerCallbackBridge(NetPlayerID player, BOOL joined)
 
 // ////////////////////////////////////////////////////////////////////////
 // Initialization
-BOOL NETinit(GUID g, BOOL bFirstCall)
+BOOL NETinit(NETPLAY_GUID g, BOOL bFirstCall)
 {
     if (bFirstCall)
     {
@@ -229,7 +227,7 @@ DWORD NETgetGameFlagsUnjoined(UDWORD gameid, UDWORD flag)
 
 // ////////////////////////////////////////////////////////////////////////
 // Game Hosting/Joining
-BOOL NEThostGame(LPSTR SessionName, LPSTR PlayerName, 
+BOOL NEThostGame(char* SessionName, char* PlayerName, 
                  DWORD one, DWORD two, DWORD three, DWORD four, UDWORD plyrs)
 {
     if (!NetSystem::HostSession(SessionName, PlayerName, plyrs))
@@ -258,7 +256,7 @@ BOOL NEThostGame(LPSTR SessionName, LPSTR PlayerName,
     return TRUE;
 }
 
-BOOL NETjoinGame(GUID guidSessionInstance, LPSTR playername)
+BOOL NETjoinGame(NETPLAY_GUID guidSessionInstance, char* playername)
 {
     // Find the session with matching GUID (stored in first discovered game for now)
     // In reality, we'd search through discovered games
@@ -301,7 +299,7 @@ BOOL NETuseNetwork(BOOL val)
     return TRUE;
 }
 
-UDWORD NETplayerInfo(LPGUID guidinstance)
+UDWORD NETplayerInfo(NETPLAY_GUID* guidinstance)
 {
     return NetSystem::GetPlayerCount();
 }
@@ -387,4 +385,97 @@ BOOL NETsetupSerial(void** lpCon, DWORD baud, DWORD stopBits, DWORD parity, DWOR
 void NETupdate(void)
 {
     NetSystem::Update();
+}
+
+// ////////////////////////////////////////////////////////////////////////
+// Logging functions
+static BOOL g_loggingEnabled = FALSE;
+
+BOOL NETstartLogging(void)
+{
+    g_loggingEnabled = TRUE;
+    NetSystem::EnableLogging(TRUE);
+    return TRUE;
+}
+
+BOOL NETstopLogging(void)
+{
+    g_loggingEnabled = FALSE;
+    NetSystem::EnableLogging(FALSE);
+    return TRUE;
+}
+
+BOOL NETlogEntry(const char* str, UDWORD a, UDWORD b)
+{
+    if (g_loggingEnabled)
+    {
+        DBPRINTF(("NET: %s %u %u\n", str, a, b));
+    }
+    return TRUE;
+}
+
+// ////////////////////////////////////////////////////////////////////////
+// Encryption functions
+// Simple XOR-based encryption for compatibility
+
+BOOL NETsetKey(UDWORD c1, UDWORD c2, UDWORD c3, UDWORD c4)
+{
+    NetPlay.cryptKey[0] = c1;
+    NetPlay.cryptKey[1] = c2;
+    NetPlay.cryptKey[2] = c3;
+    NetPlay.cryptKey[3] = c4;
+    NetSystem::SetEncryptionKey(c1, c2, c3, c4);
+    return TRUE;
+}
+
+NETMSG* NETmanglePacket(NETMSG* msg)
+{
+    if (!NetPlay.bEncryptAllPackets || msg->type == AUDIOMSG)
+        return msg;
+    
+    // Mark as encrypted
+    msg->type = static_cast<unsigned char>(msg->type + ENCRYPTFLAG);
+    
+    // Simple XOR encryption of body
+    UDWORD* data = reinterpret_cast<UDWORD*>(msg->body);
+    UDWORD words = msg->size / sizeof(UDWORD);
+    for (UDWORD i = 0; i < words; i++)
+    {
+        data[i] ^= NetPlay.cryptKey[i % 4];
+    }
+    
+    return msg;
+}
+
+void NETunmanglePacket(NETMSG* msg)
+{
+    if (msg->type < ENCRYPTFLAG)
+        return;
+    
+    // Unmark encryption
+    msg->type = static_cast<unsigned char>(msg->type - ENCRYPTFLAG);
+    
+    // Simple XOR decryption of body
+    UDWORD* data = reinterpret_cast<UDWORD*>(msg->body);
+    UDWORD words = msg->size / sizeof(UDWORD);
+    for (UDWORD i = 0; i < words; i++)
+    {
+        data[i] ^= NetPlay.cryptKey[i % 4];
+    }
+}
+
+BOOL NETmangleData(long* input, long* result, UDWORD dataSize)
+{
+    UDWORD words = dataSize / sizeof(long);
+    for (UDWORD i = 0; i < words; i++)
+    {
+        result[i] = input[i] ^ static_cast<long>(NetPlay.cryptKey[i % 4]);
+    }
+    return TRUE;
+}
+
+BOOL NETunmangleData(long* input, long* result, UDWORD dataSize)
+{
+    // XOR is symmetric
+    return NETmangleData(input, result, dataSize);
 }

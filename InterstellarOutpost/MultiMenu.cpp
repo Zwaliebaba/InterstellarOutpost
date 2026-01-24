@@ -17,7 +17,7 @@
 #include "multimenu.h"
 #include "multiplay.h"
 #include "multistat.h"
-#include "netplay.h"
+#include "NetPlayStub.h"
 #include "objmem.h"		 	//for droid lists.
 #include "Scores.h"
 #include "text.h"

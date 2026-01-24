@@ -35,7 +35,7 @@
 #include "WarCAM.h"
 #include "Widget.h"
 #include "Wrappers.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "game.h"
 #include "loadsave.h"

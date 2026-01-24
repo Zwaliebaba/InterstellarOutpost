@@ -652,18 +652,19 @@ void DX9Backend::SetScissorRect(const ScissorRect& rect)
 }
 
 //=============================================================================
-// Transforms
+// Transforms - DirectXMath XMFLOAT4X4 is compatible with D3DMATRIX layout
 //=============================================================================
 
-void DX9Backend::SetWorldMatrix(const Matrix4x4& matrix)
+void DX9Backend::SetWorldMatrix(const XMFLOAT4X4& matrix)
 {
     if (!m_initialized || !m_pDevice)
         return;
 
+    // XMFLOAT4X4 and D3DMATRIX have identical memory layout (16 floats, row-major)
     m_pDevice->SetTransform(D3DTS_WORLD, reinterpret_cast<const D3DMATRIX*>(&matrix));
 }
 
-void DX9Backend::SetViewMatrix(const Matrix4x4& matrix)
+void DX9Backend::SetViewMatrix(const XMFLOAT4X4& matrix)
 {
     if (!m_initialized || !m_pDevice)
         return;
@@ -671,7 +672,7 @@ void DX9Backend::SetViewMatrix(const Matrix4x4& matrix)
     m_pDevice->SetTransform(D3DTS_VIEW, reinterpret_cast<const D3DMATRIX*>(&matrix));
 }
 
-void DX9Backend::SetProjectionMatrix(const Matrix4x4& matrix)
+void DX9Backend::SetProjectionMatrix(const XMFLOAT4X4& matrix)
 {
     if (!m_initialized || !m_pDevice)
         return;

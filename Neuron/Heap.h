@@ -4,6 +4,7 @@
  * normal or debugging memory management is used.
  */
 #include "Mem.h"
+#include "types.h"
 
 /* structure used to store the list of free heap objects */
 using FREE_OBJECT = struct _free_object

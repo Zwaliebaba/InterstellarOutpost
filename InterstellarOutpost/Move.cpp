@@ -4,7 +4,7 @@
 #include "animobj.h"
 #include "anim_id.h"
 #include "astar.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "Combat.h"
 #include "display.h"	// needed for widgetsOn flag.

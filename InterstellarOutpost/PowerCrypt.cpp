@@ -3,7 +3,7 @@
 #include "Deliverance.h"
 #include "GTime.h"
 #include "Multiplay.h"
-#include "NetPlay.h"
+#include "NetPlayStub.h"
 #include "Objects.h"
 
 // how long to pause between sending cheat messages

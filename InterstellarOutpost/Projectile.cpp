@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "projectile.h"
 #include "action.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "CmdDroid.h"
 #include "combat.h"

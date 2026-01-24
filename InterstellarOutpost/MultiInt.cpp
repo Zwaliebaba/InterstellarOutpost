@@ -1,5 +1,4 @@
 #include "pch.h"
-#include <initguid.h>
 #include "AdvVis.h"
 #include "BitImage.h"
 #include "Button.h"
@@ -27,7 +26,7 @@
 #include "multiplay.h"
 #include "multirecv.h"
 #include "multistat.h"
-#include "Netplay.h"
+#include "NetPlayStub.h"
 #include "netprov.h"
 #include "Objects.h"
 #include "Screen.h"
@@ -46,7 +45,8 @@
 #include "pieBlitFunc.h"
 #include "piePalette.h"
 
-DEFINE_GUID(SpguidMplayer, 0xd8d29744, 0x208a, 0x11d0, 0xbc, 0x9d, 0x0, 0xa0, 0x24, 0x29, 0x67, 0xb6);
+// MPlayer GUID - now stubbed (DirectPlay removed)
+static const NETPLAY_GUID SpguidMplayer = { 0xd8d29744, 0x208a, 0x11d0, {0xbc, 0x9d, 0x0, 0xa0, 0x24, 0x29, 0x67, 0xb6} };
 
 // vars 
 extern IMAGEFILE* FrontImages;

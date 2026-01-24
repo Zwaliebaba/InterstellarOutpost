@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "Feature.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "display.h"
 #include "Effects.h"

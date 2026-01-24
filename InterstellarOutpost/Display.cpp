@@ -26,7 +26,7 @@
 #include "Text.h"
 #include "Transporter.h"
 #include "WarCAM.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "drive.h"
 #include "fractions.h"

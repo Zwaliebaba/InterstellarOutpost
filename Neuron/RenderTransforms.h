@@ -2,20 +2,22 @@
  * RenderTransforms.h
  *
  * Modern transform stack for the rendering system.
- * Wraps legacy pieMatrix operations and provides API-agnostic interface.
+ * Uses DirectXMath for all matrix operations.
  *
- * This layer allows gradual migration from fixed-point matrices to
- * floating-point D3DX/DirectXMath matrices for DX12.
+ * This layer provides both legacy-compatible and modern interfaces,
+ * with the legacy pieMatrix functions still available for gradual migration.
  *
  * Part of the DX12 migration preparation.
  */
 #pragma once
 
-#include "IRenderBackend.h"
-#include "piedef.h"      // For iVector, iPoint
-#include "pieMatrix.h"   // For SDMATRIX, psMatrix
+#include "GameMath.h"    // For DirectXMath types and Neuron::Math helpers
+#include "pieTypes.h"    // For iVector, iPoint (minimal include, no circular deps)
 #include <cstdint>
 #include <cmath>
+
+// Forward declaration
+class IRenderBackend;
 
 /*
  * Transform stack for 3D rendering.
@@ -119,20 +121,30 @@ public:
     void SetGeometricOffset(int32_t x, int32_t y);
 
     //=========================================================================
-    // Modern API (for new code)
+    // Modern API (for new code) - Uses DirectXMath
     //=========================================================================
 
     /*
-     * Get current matrix as Matrix4x4.
+     * Get current matrix as XMFLOAT4X4.
      * Converts from legacy fixed-point to floating-point.
      */
-    Matrix4x4 GetCurrentMatrix() const;
+    XMFLOAT4X4 GetCurrentMatrix() const;
 
     /*
-     * Set current matrix from Matrix4x4.
+     * Get current matrix as XMMATRIX (aligned, SIMD-ready).
+     */
+    XMMATRIX XM_CALLCONV GetCurrentMatrixAligned() const;
+
+    /*
+     * Set current matrix from XMFLOAT4X4.
      * Converts from floating-point to legacy fixed-point.
      */
-    void SetCurrentMatrix(const Matrix4x4& matrix);
+    void SetCurrentMatrix(const XMFLOAT4X4& matrix);
+
+    /*
+     * Set current matrix from XMMATRIX.
+     */
+    void XM_CALLCONV SetCurrentMatrix(FXMMATRIX matrix);
 
     /*
      * Apply current transforms to backend.
@@ -166,14 +178,24 @@ public:
     void SetPerspective(float fovY, float aspect, float nearZ, float farZ);
 
     /*
-     * Get view matrix.
+     * Get view matrix as XMFLOAT4X4.
      */
-    const Matrix4x4& GetViewMatrix() const { return m_viewMatrix; }
+    const XMFLOAT4X4& GetViewMatrix() const { return m_viewMatrix; }
 
     /*
-     * Get projection matrix.
+     * Get view matrix as XMMATRIX.
      */
-    const Matrix4x4& GetProjectionMatrix() const { return m_projMatrix; }
+    XMMATRIX XM_CALLCONV GetViewMatrixAligned() const { return XMLoadFloat4x4(&m_viewMatrix); }
+
+    /*
+     * Get projection matrix as XMFLOAT4X4.
+     */
+    const XMFLOAT4X4& GetProjectionMatrix() const { return m_projMatrix; }
+
+    /*
+     * Get projection matrix as XMMATRIX.
+     */
+    XMMATRIX XM_CALLCONV GetProjectionMatrixAligned() const { return XMLoadFloat4x4(&m_projMatrix); }
 
     //=========================================================================
     // Stack State
@@ -198,9 +220,9 @@ private:
     // Stack tracking
     int32_t m_stackDepth;
 
-    // Modern matrices (for new backend)
-    Matrix4x4 m_viewMatrix;
-    Matrix4x4 m_projMatrix;
+    // Modern matrices (for new backend) - DirectXMath types
+    XMFLOAT4X4 m_viewMatrix;
+    XMFLOAT4X4 m_projMatrix;
 
     // Geometric offset
     int32_t m_offsetX;
@@ -222,8 +244,8 @@ inline RenderTransforms::RenderTransforms()
     , m_offsetX(0)
     , m_offsetY(0)
 {
-    m_viewMatrix = Matrix4x4::Identity();
-    m_projMatrix = Matrix4x4::Identity();
+    XMStoreFloat4x4(&m_viewMatrix, XMMatrixIdentity());
+    XMStoreFloat4x4(&m_projMatrix, XMMatrixIdentity());
 }
 
 inline void RenderTransforms::Initialize()

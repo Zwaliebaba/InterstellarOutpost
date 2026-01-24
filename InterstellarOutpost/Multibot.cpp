@@ -13,7 +13,7 @@
 #include "move.h"						// for ordering droids
 #include "multijoin.h"
 #include "multiplay.h"					// warzone net stuff.
-#include "Netplay.h"					// the netplay library.
+#include "NetPlayStub.h"					// the netplay library.
 #include "Objmem.h"
 #include "Order.h"
 #include "power.h"						// for powercalculated

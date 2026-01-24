@@ -2,7 +2,7 @@
 #include "mpdpxtra.h"
 #include "multiplay.h"
 #include "multistat.h"
-#include "Netplay.h"
+#include "NetPlayStub.h"
 
 // submission fields.
 // obveall stats , based on local store 

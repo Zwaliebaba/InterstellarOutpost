@@ -17,7 +17,10 @@
   <ItemGroup>
     <ClCompile Include="Anim.cpp" />
     <ClCompile Include="AnimObj.cpp" />
-    <ClCompile Include="Audio.cpp" />
+    <ClCompile Include="Legacy.cpp" />
+    <ClCompile Include="AudioEngine.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="AudioSystem.cpp" />
     <ClCompile Include="Bar.cpp" />
     <ClCompile Include="BitImage.cpp" />
@@ -29,6 +32,8 @@
     <ClCompile Include="Cursor.cpp" />
     <ClCompile Include="D3drender.cpp" />
     <ClCompile Include="Dderror.cpp" />
+    <ClCompile Include="DDSTextureLoader.cpp" />
+    <ClCompile Include="DescriptorHeap.cpp" />
     <ClCompile Include="DX12Backend.cpp" />
     <ClCompile Include="Dx6TexMan.cpp" />
     <ClCompile Include="DX9Backend.cpp" />
@@ -42,6 +47,9 @@
     <ClCompile Include="Form.cpp" />
     <ClCompile Include="Frame.cpp" />
     <ClCompile Include="FrameResource.cpp" />
+    <ClCompile Include="GpuBuffer.cpp" />
+    <ClCompile Include="GraphicsCommon.cpp" />
+    <ClCompile Include="GraphicsCore.cpp" />
     <ClCompile Include="GTime.cpp" />
     <ClCompile Include="HashTabl.cpp" />
     <ClCompile Include="Heap.cpp" />
@@ -53,11 +61,14 @@
     <ClCompile Include="Label.cpp" />
     <ClCompile Include="Mem.cpp" />
     <ClCompile Include="Mixer.cpp" />
-    <ClCompile Include="NetAudio.cpp" />
-    <ClCompile Include="NetCrypt.cpp" />
+    <ClCompile Include="NetAudio.cpp"><ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild><ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild></ClCompile>
+    <ClCompile Include="NetCrypt.cpp"><ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild><ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild></ClCompile>
     <ClCompile Include="NetPlayCompat.cpp" />
-    <ClCompile Include="NetSupp.cpp" />
+    <ClCompile Include="NetPlayStub.cpp" />
+    <ClCompile Include="NetSupp.cpp"><ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild><ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild></ClCompile>
     <ClCompile Include="NetSystem.cpp" />
+    <ClCompile Include="NeuronClient.cpp" />
+    <ClCompile Include="NeuronCore.cpp" />
     <ClCompile Include="Parser_l.cpp" />
     <ClCompile Include="Parser_y.cpp" />
     <ClCompile Include="pch.cpp">
@@ -73,19 +84,32 @@
     <ClCompile Include="PiePalette.cpp" />
     <ClCompile Include="PieState.cpp" />
     <ClCompile Include="PieTexture.cpp" />
+    <ClCompile Include="PipelineState.cpp" />
     <ClCompile Include="PQueue.cpp" />
     <ClCompile Include="Ptrlist.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="RenderTransforms.cpp" />
     <ClCompile Include="Rendfunc.cpp" />
     <ClCompile Include="Rendmode.cpp" />
+    <ClCompile Include="ResourceStateTracker.cpp" />
     <ClCompile Include="Resource_l.cpp" />
     <ClCompile Include="Resource_y.cpp" />
+    <ClCompile Include="RootSignature.cpp" />
+    <ClCompile Include="SamplerManager.cpp" />
     <ClCompile Include="Screen.cpp" />
     <ClCompile Include="Script.cpp" />
     <ClCompile Include="Script_l.cpp" />
     <ClCompile Include="Script_y.cpp" />
     <ClCompile Include="Slider.cpp" />
+    <ClCompile Include="SoundCommon.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="SoundEffect.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="SoundEffectInstance.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="Stack.cpp" />
     <ClCompile Include="StrRes.cpp" />
     <ClCompile Include="StrRes_l.cpp" />
@@ -99,15 +123,26 @@
     <ClCompile Include="Track.cpp" />
     <ClCompile Include="Treap.cpp" />
     <ClCompile Include="Trig.cpp" />
+    <ClCompile Include="WAVFileReader.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="Widget.cpp" />
+    <ClCompile Include="WndProcManager.cpp" />
     <ClCompile Include="XAudio2Track.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ani.h" />
     <ClInclude Include="anim.h" />
     <ClInclude Include="animobj.h" />
+    <ClInclude Include="ASyncLoader.h" />
     <ClInclude Include="Aud.h" />
-    <ClInclude Include="Audio.h" />
+    <ClInclude Include="LegacyAudio.h" />
+    <ClInclude Include="AudioDefs.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClInclude>
+    <ClInclude Include="AudioEngine.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClInclude>
     <ClInclude Include="AudioSystem.h" />
     <ClInclude Include="Bar.h" />
     <ClInclude Include="BitImage.h" />
@@ -116,11 +151,19 @@
     <ClInclude Include="bug.h" />
     <ClInclude Include="Button.h" />
     <ClInclude Include="CodePrint.h" />
+    <ClInclude Include="Color.h" />
     <ClInclude Include="Cursor.h" />
     <ClInclude Include="d3dmode.h" />
     <ClInclude Include="d3drender.h" />
+    <ClInclude Include="d3dx12.h" />
+    <ClInclude Include="DataReader.h" />
+    <ClInclude Include="DataWriter.h" />
     <ClInclude Include="Dderror.h" />
+    <ClInclude Include="DDSTextureLoader.h" />
     <ClInclude Include="Debug.h" />
+    <ClInclude Include="DescriptorHeap.h" />
+    <ClInclude Include="DeviceNotify.h" />
+    <ClInclude Include="DirectXHelper.h" />
     <ClInclude Include="DX12Backend.h" />
     <ClInclude Include="dx6TexMan.h" />
     <ClInclude Include="DX9Backend.h" />
@@ -136,8 +179,14 @@
     <ClInclude Include="Frame.h" />
     <ClInclude Include="FrameInt.h" />
     <ClInclude Include="FrameResource.h" />
+    <ClInclude Include="GameMain.h" />
     <ClInclude Include="GameMath.h" />
+    <ClInclude Include="GpuBuffer.h" />
+    <ClInclude Include="GpuResource.h" />
+    <ClInclude Include="GraphicsCommon.h" />
+    <ClInclude Include="GraphicsCore.h" />
     <ClInclude Include="GTime.h" />
+    <ClInclude Include="Hash.h" />
     <ClInclude Include="hashtabl.h" />
     <ClInclude Include="Heap.h" />
     <ClInclude Include="imd.h" />
@@ -158,10 +207,12 @@
     <ClInclude Include="Mixer.h" />
     <ClInclude Include="netlobby.h" />
     <ClInclude Include="Netplay.h" />
+    <ClInclude Include="NetPlayStub.h" />
     <ClInclude Include="netprov.h" />
     <ClInclude Include="netsupp.h" />
     <ClInclude Include="NetSystem.h" />
-    <ClInclude Include="Neuron.h" />
+    <ClInclude Include="NeuronClient.h" />
+    <ClInclude Include="NeuronCore.h" />
     <ClInclude Include="NeuronHelper.h" />
     <ClInclude Include="Parse.h" />
     <ClInclude Include="parser.h" />
@@ -178,6 +229,8 @@
     <ClInclude Include="pieState.h" />
     <ClInclude Include="pieTexture.h" />
     <ClInclude Include="pieTypes.h" />
+    <ClInclude Include="PipelineState.h" />
+    <ClInclude Include="PixProfiler.h" />
     <ClInclude Include="PQueue.h" />
     <ClInclude Include="priority.h" />
     <ClInclude Include="Ptrlist.h" />
@@ -190,12 +243,18 @@
     <ClInclude Include="rendfunc.h" />
     <ClInclude Include="rendmode.h" />
     <ClInclude Include="ResLY.h" />
+    <ClInclude Include="ResourceStateTracker.h" />
     <ClInclude Include="resource_y.h" />
+    <ClInclude Include="RootSignature.h" />
+    <ClInclude Include="SamplerManager.h" />
     <ClInclude Include="Screen.h" />
     <ClInclude Include="Script.h" />
     <ClInclude Include="Script_y.h" />
     <ClInclude Include="Slider.h" />
     <ClInclude Include="SoundBuffer.h" />
+    <ClInclude Include="SoundCommon.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClInclude>
     <ClInclude Include="stack.h" />
     <ClInclude Include="StrRes.h" />
     <ClInclude Include="StrResLY.h" />
@@ -213,10 +272,15 @@
     <ClInclude Include="TreapInt.h" />
     <ClInclude Include="Trig.h" />
     <ClInclude Include="types.h" />
+    <ClInclude Include="VertexTypes.h" />
     <ClInclude Include="vid.h" />
+    <ClInclude Include="WAVFileReader.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClInclude>
     <ClInclude Include="WidgBase.h" />
     <ClInclude Include="Widget.h" />
     <ClInclude Include="WidgInt.h" />
+    <ClInclude Include="WndProcManager.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -260,7 +324,8 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <LanguageStandard>stdcpplatest</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)DX9\Include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>
+      </AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>

@@ -32,7 +32,7 @@
 #include "Visibility.h"
 #include "action.h"
 #include "anim_id.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "console.h"
 #include "display.h"
@@ -49,7 +49,7 @@
 #include "map.h"
 #include "mission.h"
 #include "multigifts.h"
-#include "netplay.h"
+#include "NetPlayStub.h"
 #include "text.h"
 
 #define MODULE_PIES_ENABLED

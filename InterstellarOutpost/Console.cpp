@@ -3,7 +3,7 @@
 #include "Base.h"
 #include "GTime.h"
 #include "TextDraw.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "Renderer.h"    // New unified API
 #include "pieBlitFunc.h" // Still needed for pie_DrawFormattedText

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Netplay.h"
+#include "NetPlayStub.h"
 #include "StructureDef.h"
 
 extern void requestAlliance(uint8_t from, uint8_t to, BOOL prop, BOOL allowAudio);

@@ -23,7 +23,7 @@
 #include "Visibility.h"
 #include "Widget.h"
 #include "atmos.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "component.h"
 #include "console.h"

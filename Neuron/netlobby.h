@@ -1,5 +1,5 @@
 #pragma once
 
-#include "Netplay.h"
+#include "NetPlayStub.h"
 
 extern BOOL NETconnectToLobby(LPNETPLAY lpNetPlay);

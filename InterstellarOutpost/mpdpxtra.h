@@ -150,7 +150,7 @@ using MPPLAYERID = unsigned long;
 
 ----------------------------------------------------------------------------*/
 
-#include "dplay.h"
+#include "NetPlayStub.h"
 
 #ifdef __BORLANDC
 #pragma option -a8					// Pack on 8 byte boundaries for Borland

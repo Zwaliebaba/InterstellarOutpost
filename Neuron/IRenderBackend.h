@@ -22,7 +22,10 @@
 #pragma once
 
 #include "RenderHandles.h"
+#include <DirectXMath.h>
 #include <cstdint>
+
+using namespace DirectX;
 
 // Forward declaration for Windows handle
 struct HWND__;
@@ -92,20 +95,21 @@ struct Vertex3D
 };
 
 /*
- * Simple 4x4 matrix for transforms.
- * Row-major layout, compatible with D3DX and DirectXMath.
+ * 4x4 matrix for transforms.
+ * Uses DirectXMath XMFLOAT4X4 for storage, compatible with XMMATRIX for operations.
+ * Row-major layout, compatible with D3D conventions.
  */
-struct Matrix4x4
-{
-    float m[4][4];
+using Matrix4x4 = XMFLOAT4X4;
 
-    static Matrix4x4 Identity()
+namespace MatrixHelper
+{
+    inline XMFLOAT4X4 Identity()
     {
-        Matrix4x4 mat = {};
-        mat.m[0][0] = mat.m[1][1] = mat.m[2][2] = mat.m[3][3] = 1.0f;
+        XMFLOAT4X4 mat;
+        XMStoreFloat4x4(&mat, XMMatrixIdentity());
         return mat;
     }
-};
+}
 
 /*
  * Abstract render backend interface.
@@ -312,22 +316,23 @@ public:
 
     //=========================================================================
     // Transforms (for backends that support fixed-function or need matrices)
+    // Uses DirectXMath XMFLOAT4X4 for storage compatibility.
     //=========================================================================
 
     /*
      * Set the world transform matrix.
      */
-    virtual void SetWorldMatrix(const Matrix4x4& matrix) = 0;
+    virtual void SetWorldMatrix(const XMFLOAT4X4& matrix) = 0;
 
     /*
      * Set the view transform matrix.
      */
-    virtual void SetViewMatrix(const Matrix4x4& matrix) = 0;
+    virtual void SetViewMatrix(const XMFLOAT4X4& matrix) = 0;
 
     /*
      * Set the projection transform matrix.
      */
-    virtual void SetProjectionMatrix(const Matrix4x4& matrix) = 0;
+    virtual void SetProjectionMatrix(const XMFLOAT4X4& matrix) = 0;
 
     //=========================================================================
     // Drawing - Immediate Mode (for compatibility with existing code)

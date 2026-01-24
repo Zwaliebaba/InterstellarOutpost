@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "multigifts.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"			// for samples.
 #include "console.h"
 #include "effects.h"
@@ -10,7 +10,7 @@
 #include "loop.h"
 #include "map.h"
 #include "multiplay.h"
-#include "netplay.h"
+#include "NetPlayStub.h"
 #include "objmem.h"
 #include "power.h"
 #include "research.h"

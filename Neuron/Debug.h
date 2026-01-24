@@ -1,8 +1,9 @@
+
 #pragma once
 
 #if defined(_DEBUG)
 #include <crtdbg.h>
-#define NEW new( _NORMAL_BLOCK , __FILE__ , __LINE__ )
+#define NEW new ( _NORMAL_BLOCK , __FILE__ , __LINE__ )
 #else
 #define NEW new
 #endif
@@ -32,32 +33,24 @@ namespace Neuron
   }
 
   template <class... Types>
-  void __declspec(noreturn) Fatal(const std::format_string<Types...> _fmt, Types&&... _args)
+  void __declspec(noreturn) Fatal(const std::string_view _fmt, Types&&... _args)
   {
-    const hstring Title = L"Fatal Error";
-    const std::string Content{vformat(_fmt.get(), std::make_format_args(_args...))};
-    const winrt::Windows::UI::Popups::MessageDialog dialog(to_hstring(Content), Title);
-    std::ignore = dialog.ShowAsync();
-
+    std::ignore = vformat(_fmt, std::make_format_args(_args...));
     __debugbreak();
     throw std::exception("Fatal Error");
   }
 
   template <class... Types>
-  void __declspec(noreturn) Fatal(const std::wformat_string<Types...> _fmt, Types&&... _args)
+  void __declspec(noreturn) Fatal(const std::wstring_view _fmt, Types&&... _args)
   {
-    const hstring Title = L"Fatal Error";
-    const hstring Content{vformat(_fmt.get(), std::make_wformat_args(_args...))};
-    const Windows::UI::Popups::MessageDialog dialog(Content, Title);
-    std::ignore = dialog.ShowAsync();
-
+    std::ignore = vformat(_fmt, std::make_wformat_args(_args...));
     __debugbreak();
     throw std::exception("Fatal Error");
   }
 }
 
-#define ASSERT(expression)                   ((void)((!!(expression)) || (Neuron::Fatal(_CRT_WIDE("Assert Failure")), 0)))
-#define ASSERT_TEXT(expression, ...)         ((void)((!!(expression)) || (Neuron::Fatal(__VA_ARGS__), 0)))
+#define ASSERT(expression)                   (void)((!!(expression)) || (Neuron::Fatal(_CRT_WIDE("Assert Failure")), 0))
+#define ASSERT_TEXT(expression, ...)         (void)((!!(expression)) || (Neuron::Fatal(__VA_ARGS__), 0))
 
 #ifdef _DEBUG
 #define DEBUG_ASSERT(expression)             ASSERT(expression)

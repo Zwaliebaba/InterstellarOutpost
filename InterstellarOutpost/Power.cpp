@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "power.h"
 #include "action.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "difficulty.h"
 #include "Frontend.h"
 #include "GTime.h"

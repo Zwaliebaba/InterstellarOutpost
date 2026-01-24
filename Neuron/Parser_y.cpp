@@ -20,7 +20,7 @@
 #pragma warning ( disable : 4102 4305 )
 
 #include "anim.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "parser.h"
 
 static int g_iCurAnimID = 0;

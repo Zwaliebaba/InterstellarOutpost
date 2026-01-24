@@ -8,7 +8,7 @@
 #include "mapgrid.h"								// for move droids directly.
 #include "multiplay.h"
 #include "multistat.h"
-#include "netplay.h"
+#include "NetPlayStub.h"
 #include "Objects.h"
 #include "order.h"
 #include "power.h"									// for power checks

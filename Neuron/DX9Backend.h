@@ -103,10 +103,10 @@ public:
     void SetViewport(const Viewport& viewport) override;
     void SetScissorRect(const ScissorRect& rect) override;
 
-    // Transforms
-    void SetWorldMatrix(const Matrix4x4& matrix) override;
-    void SetViewMatrix(const Matrix4x4& matrix) override;
-    void SetProjectionMatrix(const Matrix4x4& matrix) override;
+    // Transforms - Uses XMFLOAT4X4 (aliased as Matrix4x4 in IRenderBackend.h)
+    void SetWorldMatrix(const XMFLOAT4X4& matrix) override;
+    void SetViewMatrix(const XMFLOAT4X4& matrix) override;
+    void SetProjectionMatrix(const XMFLOAT4X4& matrix) override;
 
     // Drawing - Immediate Mode
     void DrawPrimitivesImmediate(PrimitiveTopology topology,

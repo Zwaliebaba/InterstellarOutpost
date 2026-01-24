@@ -1,5 +1,7 @@
 #pragma once
 
+#include <intrin.h>
+
 namespace Neuron::Math
 {
   __forceinline uint8_t Log2(uint64_t value)
@@ -7,39 +9,41 @@ namespace Neuron::Math
     if (value == 0)
       return 0;
 
-#if (defined(_M_X64) || defined(_M_ARM64))
-    unsigned long mssb; // most significant set bit
-    unsigned long lssb; // least significant set bit
-    _BitScanReverse64(&mssb, value); _BitScanForward64(&lssb, value); return static_cast<uint8_t>(mssb + (
-      mssb == lssb ? 0 : 1));
+    unsigned long mssb = 0; // most significant set bit
+    unsigned long lssb = 0; // least significant set bit
 
-#elif defined(_M_IX86) // 32-bit MSVC target
-    unsigned long mssb;
-    unsigned long lssb;
+#if defined(_M_X64) || defined(_M_ARM64)
+    if (_BitScanReverse64(&mssb, value) == 0 || _BitScanForward64(&lssb, value) == 0)
+      return 0;
+#else
+    const unsigned long hi = static_cast<unsigned long>(value >> 32);
+    const unsigned long lo = static_cast<unsigned long>(value & 0xFFFFFFFFull);
 
-    const uint32_t hi = static_cast<uint32_t>(value >> 32);
-    const uint32_t lo = static_cast<uint32_t>(value);
-
-    // Find MSB
-    if (hi)
+    if (hi != 0)
     {
-      _BitScanReverse(&mssb, hi);
-      mssb += 32; // adjust into 0..63 range
+      if (_BitScanReverse(&mssb, hi) == 0)
+        return 0;
+      mssb += 32;
+    }
+    else if (_BitScanReverse(&mssb, lo) == 0)
+      return 0;
+
+    if (lo != 0)
+    {
+      if (_BitScanForward(&lssb, lo) == 0)
+        return 0;
     }
     else
-      _BitScanReverse(&mssb, lo);
-
-    // Find LSB
-    if (lo)
-      _BitScanForward(&lssb, lo);
-    else
     {
-      _BitScanForward(&lssb, hi);
+      if (_BitScanForward(&lssb, hi) == 0)
+        return 0;
       lssb += 32;
     }
-
-    return static_cast<uint8_t>(mssb + (mssb == lssb ? 0 : 1));
 #endif
+
+    // If perfect power of two (only one set bit), return index of bit. Otherwise round up
+    // fractional log by adding 1 to most significant set bit's index.
+    return static_cast<uint8_t>(mssb + (mssb == lssb ? 0 : 1));
   }
 
   template <typename T>
@@ -67,23 +71,14 @@ namespace Neuron::Math
   constexpr T AlignDown(T value, size_t alignment) { return AlignDownWithMask(value, alignment - 1); }
 
   template <typename T>
-  constexpr bool IsAligned(T value, size_t alignment)
-  {
-    return 0 == (reinterpret_cast<size_t>(value) & (alignment - 1));
-  }
+  constexpr bool IsAligned(T value, size_t alignment) { return 0 == (reinterpret_cast<size_t>(value) & (alignment - 1)); }
 
   template <typename T>
-  constexpr T DivideByMultiple(T value, size_t alignment)
-  {
-    return static_cast<T>((value + alignment - 1) / alignment);
-  }
+  constexpr T DivideByMultiple(T value, size_t alignment) { return static_cast<T>((value + alignment - 1) / alignment); }
 
   template <typename T>
   constexpr bool IsPowerOfTwo(T value) { return 0 == (value & (value - 1)); }
 
   template <typename T>
   constexpr bool IsDivisible(T value, T divisor) { return (value / divisor) * divisor == value; }
-
-  template <typename T>
-  __forceinline T AlignPowerOfTwo(T value) { return value == 0 ? 0 : 1 << Log2(value); }
 }

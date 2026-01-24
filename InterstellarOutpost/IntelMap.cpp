@@ -15,7 +15,7 @@
 #include "Text.h"
 #include "TextDraw.h"
 #include "Widget.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "intfac.h"
 #include "ivispatch.h"
 #include "multiplay.h"

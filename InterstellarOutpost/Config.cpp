@@ -9,7 +9,7 @@
 #include "HCI.h"
 #include "mixer.h"
 #include "multiplay.h"
-#include "netplay.h"
+#include "NetPlayStub.h"
 #include "Renderer.h"  // New unified API
 #include "piestate.h"  // Still needed for pie_SetGammaValue
 #include "text.h"

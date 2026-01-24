@@ -20,11 +20,11 @@ namespace Neuron::Timer
 
       // Get elapsed time since the previous Update call.
       static uint64_t GetElapsedTicks() { return m_elapsedTicks; }
-      static float GetElapsedSeconds() { return TicksToSeconds(m_elapsedTicks); }
+      static float GetElapsedSeconds() { return static_cast<float>(TicksToSeconds(m_elapsedTicks)); }
 
       // Get total time since the start of the program.
       static uint64_t GetTotalTicks() { return m_totalTicks; }
-      static float GetTotalSeconds() { return TicksToSeconds(m_totalTicks); }
+      static double GetTotalSeconds() { return TicksToSeconds(m_totalTicks); }
 
       // Get total number of updates since start of the program.
       static uint32_t GetFrameCount() { return m_frameCount; }
@@ -35,8 +35,8 @@ namespace Neuron::Timer
       // Integer format represents time using 10,000,000 ticks per second.
       static constexpr uint64_t TicksPerSecond = 10000000;
 
-      static float TicksToSeconds(uint64_t ticks) { return static_cast<float>(ticks) / TicksPerSecond; }
-      static uint64_t SecondsToTicks(float seconds) { return seconds * TicksPerSecond; }
+      static double TicksToSeconds(uint64_t ticks) { return static_cast<double>(ticks) / TicksPerSecond; }
+      static uint64_t SecondsToTicks(double seconds) { return static_cast<uint64_t>(seconds * TicksPerSecond); }
 
       // After an intentional timing discontinuity (for instance a blocking IO operation)
       // call this to avoid fixed timestep logic attempting a string of catch-up Update calls.

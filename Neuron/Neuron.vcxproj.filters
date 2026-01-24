@@ -34,6 +34,9 @@
     <Filter Include="Network">
       <UniqueIdentifier>{2829316a-34ab-4f5b-b4f9-002979192577}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Audio">
+      <UniqueIdentifier>{5df98eda-8218-4b99-8ff7-99ae24837a58}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">
@@ -66,7 +69,7 @@
     <ClCompile Include="Widget.cpp">
       <Filter>Widget</Filter>
     </ClCompile>
-    <ClCompile Include="Audio.cpp">
+    <ClCompile Include="Legacy.cpp">
       <Filter>Sound</Filter>
     </ClCompile>
     <ClCompile Include="Mixer.cpp">
@@ -287,10 +290,57 @@
     <ClCompile Include="DX12Backend.cpp">
       <Filter>Graphics</Filter>
     </ClCompile>
+    <ClCompile Include="WndProcManager.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="NeuronCore.cpp" />
+    <ClCompile Include="AudioEngine.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundCommon.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundEffect.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundEffectInstance.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="WAVFileReader.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="DDSTextureLoader.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="DescriptorHeap.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="GpuBuffer.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="GraphicsCommon.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="GraphicsCore.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="PipelineState.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="ResourceStateTracker.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="RootSignature.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="SamplerManager.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="NeuronClient.cpp" />
+    <ClCompile Include="NetPlayStub.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />
-    <ClInclude Include="Neuron.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="types.h" />
     <ClInclude Include="Bar.h">
@@ -326,7 +376,7 @@
     <ClInclude Include="Aud.h">
       <Filter>Sound</Filter>
     </ClInclude>
-    <ClInclude Include="Audio.h">
+    <ClInclude Include="LegacyAudio.h">
       <Filter>Sound</Filter>
     </ClInclude>
     <ClInclude Include="Mixer.h">
@@ -345,9 +395,6 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="FileSys.h">
-      <Filter>Core</Filter>
-    </ClInclude>
-    <ClInclude Include="NeuronHelper.h">
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="TimerCore.h">
@@ -615,5 +662,85 @@
     <ClInclude Include="IRenderBackend.h">
       <Filter>Graphics</Filter>
     </ClInclude>
+    <ClInclude Include="ASyncLoader.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="DataReader.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="DataWriter.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="DeviceNotify.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Hash.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="WndProcManager.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="NeuronCore.h" />
+    <ClInclude Include="NeuronHelper.h" />
+    <ClInclude Include="AudioDefs.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="AudioEngine.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundCommon.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="WAVFileReader.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="d3dx12.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="DDSTextureLoader.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="DescriptorHeap.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectXHelper.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="GpuBuffer.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="GpuResource.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="GraphicsCommon.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="GraphicsCore.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="PipelineState.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="PixProfiler.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="ResourceStateTracker.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="RootSignature.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="SamplerManager.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="VertexTypes.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="GameMain.h" />
+    <ClInclude Include="NeuronClient.h" />
+    <ClInclude Include="Color.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="NetPlayStub.h" />
   </ItemGroup>
 </Project>

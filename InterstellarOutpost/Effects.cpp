@@ -10,7 +10,7 @@
 #include "Mission.h"
 #include "pieMode.h"
 #include "Effects.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "HCI.h"
 #include "Lighting.h"

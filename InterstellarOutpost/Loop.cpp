@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Loop.h"
 #include "animobj.h"
-#include "audio.h"
+#include "LegacyAudio.h"
 #include "Cluster.h"
 #include "cmdDroid.h"
 #include "Console.h"

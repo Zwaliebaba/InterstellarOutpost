@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Effects.h"
 #include "Map.h"
-#include "Netplay.h"
+#include "NetPlayStub.h"
 #include "ObjMem.h"
 #include "multiplay.h"
 #include "multistat.h"
