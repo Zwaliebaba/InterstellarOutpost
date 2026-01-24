@@ -5,8 +5,8 @@
 #include "TextDraw.h"
 #include "audio.h"
 #include "audio_id.h"
-#include "pieBlitFunc.h"
-#include "pieState.h"
+#include "Renderer.h"    // New unified API
+#include "pieBlitFunc.h" // Still needed for pie_DrawFormattedText
 #include "piedef.h"
 #include "rendmode.h"
 
@@ -350,8 +350,8 @@ void displayConsoleMessages(void)
   /* Get the travel to the next line */
   UDWORD linePitch = iV_GetTextLineSize();
 
-  pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-  pie_SetFogStatus(FALSE);
+  Renderer::SetDepthMode(DepthMode::AlwaysWrite);
+  Renderer::SetFogEnabled(FALSE);
   iV_SetTextColour(-1);
 
   UDWORD drop = 0;

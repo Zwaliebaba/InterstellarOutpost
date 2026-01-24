@@ -7,7 +7,7 @@
 #include "Lighting.h"
 #include "ivisdef.h"  
 #include "pieMatrix.h" 
-#include "pieState.h"  
+#include "Renderer.h"    // New unified API
 #include "piedef.h" 
 #include "Display.h"
 #include "Display3d.h"
@@ -242,7 +242,7 @@ void displayIMDButton(iIMDShape* IMDShape, iVector* Rotation, iVector* Position,
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
 
-  pie_SetFogStatus(FALSE);
+  Renderer::SetFogEnabled(FALSE);
   pie_Draw3DShape(IMDShape, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
                   0); // ajl changed 0 to selectedPlayer
   unsetMatrix();

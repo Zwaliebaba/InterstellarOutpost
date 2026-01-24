@@ -19,12 +19,12 @@
 #include "multistat.h"
 #include "netplay.h"
 #include "objmem.h"		 	//for droid lists.
-#include "piedef.h"
 #include "Scores.h"
 #include "text.h"
 #include "TextDraw.h"
 #include "ivispatch.h"
 #include "pieBlitFunc.h"
+#include "Renderer.h"
 #include "vid.h"
 #include "widget.h"
 
@@ -636,7 +636,7 @@ void displayMultiPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   // a droid of theirs.
   if (apsDroidLists[player])
   {
-    pie_SetGeometricOffset(MULTIMENU_FORM_X + MULTIMENU_C1, y + MULTIMENU_PLAYER_H);
+    Renderer::SetGeometricOffset(MULTIMENU_FORM_X + MULTIMENU_C1, y + MULTIMENU_PLAYER_H);
     Rotation.x = -15;
     Rotation.y = 45;
     Rotation.z = 0;

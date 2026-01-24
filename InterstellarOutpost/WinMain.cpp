@@ -2,7 +2,6 @@
 #include "WinMain.h"
 #include <direct.h>
 #include "audio.h"
-#include "clParse.h"
 #include "config.h"
 #include "d3drender.h"
 #include "Display.h"
@@ -19,8 +18,9 @@
 #include "multiplay.h"
 #include "netplay.h"
 #include "Objects.h"
+#include "Renderer.h"    // New unified API
 #include "pieMode.h"
-#include "pieState.h"
+#include "pieState.h"    // Still needed for pie_SetSwirlyBoxes
 #include "Screen.h"
 #include "research.h"
 #include "warzoneConfig.h"
@@ -76,13 +76,6 @@ init: //jump here from the end if re_initialising
 
   bDisableLobby = FALSE;
 
-  // parse the command line
-  if (!reInit)
-  {
-    if (!ParseCommandLine(lpCmdLine, bGlideFound))
-      return -1;
-  }
-
   // find out if the lobby stuff has been disabled
   if (!bDisableLobby && !lobbyInitialize()) // ajl. Init net stuff. Lobby can modify startup conditions like commandline.
     return -1;
@@ -111,11 +104,11 @@ init: //jump here from the end if re_initialising
     dispBitDepth = DISP_BITDEPTH;
   }
 
-  if (!frameInitialize(hInstance, "Warzone 2100", DISP_WIDTH(),DISP_HEIGHT, dispBitDepth, !clStartWindowed, bVidMem))
+  if (!frameInitialize(hInstance, "Warzone 2100", DISP_WIDTH(),DISP_HEIGHT, dispBitDepth, false, bVidMem))
     return -1;
 
-  pie_SetFogStatus(FALSE);
-  pie_ScreenFlip(CLEAR_BLACK);
+  Renderer::SetFogEnabled(FALSE);
+  Renderer::Present(ClearMode::Black);
 
   if (gameStatus == GS_VIDEO_MODE)
     gameStatus = GS_TITLE_SCREEN;
@@ -135,9 +128,9 @@ init: //jump here from the end if re_initialising
   pal_AddNewPalette(psPaletteBuffer);
   FREE(psPaletteBuffer);
 
-  pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
-  pie_SetFogStatus(FALSE);
-  pie_ScreenFlip(CLEAR_BLACK);
+  Renderer::LoadBackdrop(SCREEN_RANDOMBDROP);
+  Renderer::SetFogEnabled(FALSE);
+  Renderer::Present(ClearMode::Black);
 
   if (!systemInitialize())
     return -1;
@@ -328,7 +321,7 @@ init: //jump here from the end if re_initialising
       if (loopStatus != GAMECODE_NEWLEVEL)
       {
         initLoadingScreen(TRUE,FALSE); // returning to f.e. do a loader.render not active
-        pie_EnableFog(FALSE); //dont let the normal loop code set status on
+        Renderer::EnableFog(FALSE); //dont let the normal loop code set status on
         fogStatus = 0;
         if (loopStatus != GAMECODE_LOADGAME)
           levReleaseAll();

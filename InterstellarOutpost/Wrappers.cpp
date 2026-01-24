@@ -73,8 +73,8 @@ TITLECODE titleLoop(void)
   TITLECODE RetCode = TITLECODE_CONTINUE;
 
   Renderer::BeginFrame();
-  pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-  pie_SetFogStatus(FALSE);
+  Renderer::SetDepthMode(DepthMode::AlwaysWrite);
+  Renderer::SetFogEnabled(FALSE);
   screen_RestartBackDrop();
 
   if (firstcall)
@@ -84,7 +84,7 @@ TITLECODE titleLoop(void)
 
     firstcall = FALSE;
 
-    pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);			// reset cursor (hw)
+    Renderer::SetMouseCursor(IntImages, IMAGE_CURSOR_DEFAULT);			// reset cursor (hw)
 
     frameSetCursorFromRes(IDC_DEFAULT);						// reset cursor	(sw)
 
@@ -178,9 +178,9 @@ TITLECODE titleLoop(void)
       break;
 
     case SHOWINTRO:
-      pie_SetFogStatus(FALSE);
-      pie_ScreenFlip(CLEAR_BLACK);//flip to clear screen but not here//reshow intro video.
-      pie_ScreenFlip(CLEAR_BLACK);//flip to clear screen but not here
+      Renderer::SetFogEnabled(FALSE);
+      Renderer::Present(ClearMode::Black);//flip to clear screen but not here//reshow intro video.
+      Renderer::Present(ClearMode::Black);//flip to clear screen but not here
       changeTitleMode(TITLE);
       RetCode = TITLECODE_SHOWINTRO;
       break;
@@ -191,8 +191,8 @@ TITLECODE titleLoop(void)
   audio_Update();
 
   Renderer::EndFrame();
-  pie_SetFogStatus(FALSE);
-  pie_ScreenFlip(CLEAR_BLACK);//title loop
+  Renderer::SetFogEnabled(FALSE);
+  Renderer::Present(ClearMode::Black);//title loop
 
   return RetCode;
 }
@@ -213,7 +213,7 @@ void loadingScreenCallback(void)
   Renderer::BeginFrame();
   DrawBegin();
 
-  pie_UniTransBoxFill(1, 1, 2, 2, 0x00010101, 32);
+  Renderer::DrawTransBoxColored(1, 1, 2, 2, 0x00010101, 32);
   /* Draw the black rectangle at the bottom */
 
   UDWORD topX = 10 + D_W;
@@ -221,7 +221,7 @@ void loadingScreenCallback(void)
   UDWORD botX = 630 + D_W;
   UDWORD botY = 470 + D_H + 1;
 
-  pie_UniTransBoxFill(topX, topY, botX, botY, 0x00010101, 24);
+  Renderer::DrawTransBoxColored(topX, topY, botX, botY, 0x00010101, 24);
 
   for (UDWORD i = 1; i < 19; i++)
   {
@@ -229,13 +229,13 @@ void loadingScreenCallback(void)
       stars[i].xPos = 1;
     else
       stars[i].xPos = static_cast<UWORD>(stars[i].xPos + stars[i].speed);
-      pie_UniTransBoxFill(10 + stars[i].xPos + D_W, 450 + i + D_H, 10 + stars[i].xPos + (2 * stars[i].speed) + D_W, 450 + i + 2 + D_H, 0x00ffffff,
+      Renderer::DrawTransBoxColored(10 + stars[i].xPos + D_W, 450 + i + D_H, 10 + stars[i].xPos + (2 * stars[i].speed) + D_W, 450 + i + 2 + D_H, 0x00ffffff,
                           255);
   }
 
   DrawEnd();
   Renderer::EndFrame();//force to black
-  pie_ScreenFlip(CLEAR_OFF_AND_NO_BUFFER_DOWNLOAD);//loading callback		// dont clear.
+  Renderer::Present(ClearMode::None);//loading callback		// dont clear.
 }
 
 // fill buffers with the static screen
@@ -245,9 +245,9 @@ void initLoadingScreen(BOOL drawbdrop, BOOL bRenderActive)
   {
     //just init the load bar with the current screen
     // setup the callback....
-    pie_SetFogStatus(FALSE);
-    pie_ScreenFlip(CLEAR_BLACK);//init loading
-    pie_ScreenFlip(CLEAR_BLACK);//init loading
+    Renderer::SetFogEnabled(FALSE);
+    Renderer::Present(ClearMode::Black);//init loading
+    Renderer::Present(ClearMode::Black);//init loading
     resSetLoadCallback(loadingScreenCallback);
     loadScreenCallNo = 0;
     return;
@@ -255,11 +255,11 @@ void initLoadingScreen(BOOL drawbdrop, BOOL bRenderActive)
   if (bRenderActive)
     Renderer::EndFrame();//force to black
 
-  pie_ResetBackDrop();
+  Renderer::ResetBackdrop();
 
-  pie_SetFogStatus(FALSE);
-  pie_ScreenFlip(CLEAR_BLACK);//init loading
-  pie_ScreenFlip(CLEAR_BLACK);//init loading
+  Renderer::SetFogEnabled(FALSE);
+  Renderer::Present(ClearMode::Black);//init loading
+  Renderer::Present(ClearMode::Black);//init loading
 
   // setup the callback....
   resSetLoadCallback(loadingScreenCallback);

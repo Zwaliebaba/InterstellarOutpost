@@ -37,7 +37,7 @@
 #include "multilimit.h"
 #include "multiplay.h"
 #include "orderDef.h"
-#include "pieState.h"
+#include "Renderer.h"    // New unified API
 #include "player.h"
 #include "power.h"
 #include "projectile.h"
@@ -2695,7 +2695,7 @@ BOOL scrSetBackgroundFog(void)
   {
     //restart fog if it was off
     if ((fogStatus == 0) && war_GetFog() && !(bMultiPlayer && game.fog))
-      pie_EnableFog(TRUE);
+      Renderer::EnableFog(TRUE);
     fogStatus |= FOG_BACKGROUND;//set lowest bit of 3
   }
   else
@@ -2704,16 +2704,16 @@ BOOL scrSetBackgroundFog(void)
     //disable fog if it longer used
     if (fogStatus == 0)
     {
-      pie_SetFogStatus(FALSE);
-      pie_EnableFog(FALSE);
+      Renderer::SetFogEnabled(FALSE);
+      Renderer::EnableFog(FALSE);
     }
   }
 
   /* jps 17 feb 99
     if(getRevealStatus())		// fog'o war enabled
     {
-      pie_SetFogStatus(FALSE);
-      pie_EnableFog(FALSE);
+      Renderer::SetFogEnabled(FALSE);
+      Renderer::EnableFog(FALSE);
   //		fogStatus = 0;
       return TRUE;
     }
@@ -2725,7 +2725,7 @@ BOOL scrSetBackgroundFog(void)
         //restart fog if it was off
         if (fogStatus == 0)
         {
-          pie_EnableFog(TRUE);
+          Renderer::EnableFog(TRUE);
         }
         fogStatus |= FOG_BACKGROUND;//set lowest bit of 3
       }
@@ -2738,8 +2738,8 @@ BOOL scrSetBackgroundFog(void)
         //disable fog if it longer used
         if (fogStatus == 0)
         {
-          pie_SetFogStatus(FALSE);
-          pie_EnableFog(FALSE);
+          Renderer::SetFogEnabled(FALSE);
+          Renderer::EnableFog(FALSE);
         }
       }
     }
@@ -2759,7 +2759,7 @@ BOOL scrSetDepthFog(void)
   {
     //restart fog if it was off
     if ((fogStatus == 0) && war_GetFog())
-      pie_EnableFog(TRUE);
+      Renderer::EnableFog(TRUE);
     fogStatus |= FOG_DISTANCE;//set lowest bit of 3
   }
   else
@@ -2768,15 +2768,15 @@ BOOL scrSetDepthFog(void)
     //disable fog if it longer used
     if (fogStatus == 0)
     {
-      pie_SetFogStatus(FALSE);
-      pie_EnableFog(FALSE);
+      Renderer::SetFogEnabled(FALSE);
+      Renderer::EnableFog(FALSE);
     }
   }
 
   /* jps 17 feb 99	if(getRevealStatus())		// fog'o war enabled
     {	
-      pie_SetFogStatus(FALSE);
-      pie_EnableFog(FALSE);
+      Renderer::SetFogEnabled(FALSE);
+      Renderer::EnableFog(FALSE);
   //		fogStatus = 0;
       return TRUE;
     }
@@ -2788,7 +2788,7 @@ BOOL scrSetDepthFog(void)
         //restart fog if it was off
         if (fogStatus == 0)
         {
-          pie_EnableFog(TRUE);
+          Renderer::EnableFog(TRUE);
         }
         fogStatus |= FOG_DISTANCE;//set lowest bit of 3
       }
@@ -2801,8 +2801,8 @@ BOOL scrSetDepthFog(void)
         //disable fog if it longer used
         if (fogStatus == 0)
         {
-          pie_SetFogStatus(FALSE);
-          pie_EnableFog(FALSE);
+          Renderer::SetFogEnabled(FALSE);
+          Renderer::EnableFog(FALSE);
         }
       }
     }
@@ -2825,7 +2825,7 @@ BOOL scrSetFogColour(void)
   green &= 0xff;
   blue &= 0xff;
   scrFogColour = ((red << 16) + (green << 8) + blue);
-  pie_SetFogColour(scrFogColour);
+  Renderer::SetFogColor(scrFogColour);
   //	}
   return TRUE;
 }

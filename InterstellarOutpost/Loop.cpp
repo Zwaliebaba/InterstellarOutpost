@@ -112,21 +112,21 @@ GAMECODE gameLoop(void)
   UDWORD i, widgval;
   BOOL quitting = FALSE;
   INT_RETVAL intRetVal;
-  CLEAR_MODE clearMode;
+  ClearMode clearMode;
 
   //JPS 24 feb???
   if (fogStatus & FOG_BACKGROUND)
   {
-    clearMode = CLEAR_FOG;//screen clear to fog colour D3D
+    clearMode = ClearMode::Fog;//screen clear to fog colour D3D
     if (loopMissionState == LMS_SAVECONTINUE)
     {
-      pie_SetFogStatus(FALSE);
-      clearMode = CLEAR_BLACK;
+      Renderer::SetFogEnabled(FALSE);
+      clearMode = ClearMode::Black;
     }
   }
   else
-    clearMode = CLEAR_BLACK;//force to black 3DFX
-  pie_ScreenFlip(clearMode);//gameloopflip
+    clearMode = ClearMode::Black;//force to black 3DFX
+  Renderer::Present(clearMode);//gameloopflip
   //JPS 24 feb???
 
   fastExit = FALSE;
@@ -483,8 +483,8 @@ GAMECODE gameLoop(void)
       /* Display the in game interface */
       //			if(widgetsOn OR forceWidgetsOn)
       //			{
-      pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-      pie_SetFogStatus(FALSE);
+      Renderer::SetDepthMode(DepthMode::AlwaysWrite);
+      Renderer::SetFogEnabled(FALSE);
 
       if (bMultiPlayer)
         if (bDisplayMultiJoiningStatus)
@@ -494,8 +494,8 @@ GAMECODE gameLoop(void)
         }
       if (getWidgetsStatus())
         intDisplayWidgets();
-      pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
-      pie_SetFogStatus(TRUE);
+      Renderer::SetDepthMode(DepthMode::TestAndWrite);
+      Renderer::SetFogEnabled(TRUE);
     }
 
   DBP1(("loop: key presses\n"));
@@ -507,17 +507,17 @@ GAMECODE gameLoop(void)
   if (fogStatus & FOG_BACKGROUND)
   {
     Renderer::EndFrame();//screen clear to fog colour 3DFX
-    clearMode = CLEAR_FOG;//screen clear to fog colour D3D
+    clearMode = ClearMode::Fog;//screen clear to fog colour D3D
     if (loopMissionState == LMS_SAVECONTINUE)
     {
-      pie_SetFogStatus(FALSE);
-      clearMode = CLEAR_BLACK;
+      Renderer::SetFogEnabled(FALSE);
+      clearMode = ClearMode::Black;
     }
   }
   else
   {
     Renderer::EndFrame();//force to black 3DFX
-    clearMode = CLEAR_BLACK;//force to black 3DFX
+    clearMode = ClearMode::Black;//force to black 3DFX
   }
 
   // deal with the mission state
@@ -539,7 +539,7 @@ GAMECODE gameLoop(void)
       break;
     case LMS_SAVECONTINUE:
       // just wait for this to be changed when the new mission starts
-      clearMode = CLEAR_BLACK;
+      clearMode = ClearMode::Black;
       break;
     case LMS_NEWLEVEL:
       //nextMissionType = MISSION_NONE;
@@ -555,16 +555,16 @@ GAMECODE gameLoop(void)
 
   if (fastExit)
   {
-    pie_SetFogStatus(FALSE);
-    pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
-    pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
+    Renderer::SetFogEnabled(FALSE);
+    Renderer::Present(ClearMode::Black);//gameloopflip
+    Renderer::Present(ClearMode::Black);//gameloopflip
     return GAMECODE_FASTEXIT;
   }
   if (quitting)
   {
-    pie_SetFogStatus(FALSE);
-    pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
-    pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
+    Renderer::SetFogEnabled(FALSE);
+    Renderer::Present(ClearMode::Black);//gameloopflip
+    Renderer::Present(ClearMode::Black);//gameloopflip
     return GAMECODE_QUITGAME;
   }
 

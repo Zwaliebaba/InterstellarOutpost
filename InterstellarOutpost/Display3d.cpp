@@ -383,8 +383,8 @@ void draw3DScene(void)
   if (radarOnScreen AND bPlayerHasHQ)
   //#endif
   {
-    pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-    pie_SetFogStatus(FALSE);
+    Renderer::SetDepthMode(DepthMode::AlwaysWrite);
+    Renderer::SetFogEnabled(FALSE);
     drawRadar();
     if (doWeDrawRadarBlips())
     {
@@ -392,20 +392,20 @@ void draw3DScene(void)
       drawRadarBlips();
 #endif
     }
-    pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
-    pie_SetFogStatus(TRUE);
+    Renderer::SetDepthMode(DepthMode::TestAndWrite);
+    Renderer::SetFogEnabled(TRUE);
   }
 
   if (!bRender3DOnly)
   {
 
     /* Ensure that any text messages are displayed at bottom of screen */
-    pie_SetFogStatus(FALSE);
+    Renderer::SetFogEnabled(FALSE);
     displayConsoleMessages();
   }
   //	scoreDataToScreen();
-  pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_OFF);
-  pie_SetFogStatus(FALSE);
+  Renderer::SetDepthMode(DepthMode::Disabled);
+  Renderer::SetFogEnabled(FALSE);
   iV_SetTextColour(-1);
 
   //----------------------------------------------------------
@@ -471,7 +471,7 @@ void displayTerrain(void)
   pie_Set2DClip(xOffset, yOffset, rendSurface.width - xOffset, rendSurface.height - yOffset);
 
   /* Set 3D world origins */
-  pie_SetGeometricOffset(iV_SCREEN_WIDTH >> 1, geoOffset);
+  Renderer::SetGeometricOffset(iV_SCREEN_WIDTH >> 1, geoOffset);
 
   /* We haven't yet located which tile mouse is over */
   mouseLocated = FALSE;
@@ -2703,7 +2703,7 @@ void drawDragBox(void)
         dragBox3D.boxColourIndex = 0;
       dragBox3D.lastTime = gameTime;
     }
-    pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_OFF);
+    Renderer::SetDepthMode(DepthMode::Disabled);
     iV_Box(dragBox3D.x1 + dragBox3D.boxColourIndex / 2, dragBox3D.y1 + dragBox3D.boxColourIndex / 2,
            mX - dragBox3D.boxColourIndex / 2, mY - dragBox3D.boxColourIndex / 2, boxPulseColours[dragBox3D.boxColourIndex]);
     if (war_GetTranslucent())
@@ -2711,7 +2711,7 @@ void drawDragBox(void)
       pie_UniTransBoxFill(dragBox3D.x1 + dragBox3D.boxColourIndex / 2 + 1, dragBox3D.y1 + dragBox3D.boxColourIndex / 2 + 1,
                           mX - dragBox3D.boxColourIndex / 2 - 1, mY - dragBox3D.boxColourIndex / 2 - 1, 0x00ffffff, 16);
     }
-    pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
+    Renderer::SetDepthMode(DepthMode::TestAndWrite);
   }
 }
 
@@ -2743,8 +2743,8 @@ void drawWeaponReloadBar(BASE_OBJECT* psObj, WEAPON* psWeap)
     if (firingStage >= static_cast<UDWORD>(2 * scrR))
       firingStage = 2 * scrR - 1;
 
-    pie_BoxFill(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 3, 0x00020202);
-    pie_BoxFill(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 2, 0x00ffffff);
+    Renderer::DrawFilledBox(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 3, 0x00020202);
+    Renderer::DrawFilledBox(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 2, 0x00ffffff);
     return;
   }
   /* ******** ********/
@@ -2823,8 +2823,8 @@ void drawWeaponReloadBar(BASE_OBJECT* psObj, WEAPON* psWeap)
       if (firingStage >= static_cast<UDWORD>(2 * scrR))
         firingStage = 2 * scrR - 1;
       /* Power bars */
-      pie_BoxFill(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 3, 0x00020202);
-      pie_BoxFill(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 2, 0x00ffffff);
+      Renderer::DrawFilledBox(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 3, 0x00020202);
+      Renderer::DrawFilledBox(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 2, 0x00ffffff);
     }
   }
 }
@@ -2848,8 +2848,8 @@ void drawStructureSelections(void)
     if (psClickedOn->player == selectedPlayer)
       bMouseOverOwnStructure = TRUE;
   }
-  pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-  pie_SetFogStatus(FALSE);
+  Renderer::SetDepthMode(DepthMode::AlwaysWrite);
+  Renderer::SetFogEnabled(FALSE);
   /* Go thru' all the buildings */
   for (psStruct = apsStructLists[selectedPlayer]; psStruct; psStruct = psStruct->psNext)
   {
@@ -2898,8 +2898,8 @@ void drawStructureSelections(void)
           health = width;
         health *= 2;
 
-        pie_BoxFill(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
-        pie_BoxFill(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
+        Renderer::DrawFilledBox(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
+        Renderer::DrawFilledBox(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
 
         drawWeaponReloadBar((BASE_OBJECT*)psStruct, psStruct->asWeaps);
       }
@@ -2925,8 +2925,8 @@ void drawStructureSelections(void)
           if (health > width)
             health = width;
           health *= 2;
-          pie_BoxFillIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
-          pie_BoxFillIndex(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, powerCol);
+          Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
+          Renderer::DrawFilledBoxIndex(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, powerCol);
         }
       }
     }
@@ -2994,8 +2994,8 @@ void drawStructureSelections(void)
         health = width * 10000 / 100 * health / 10000;
         health *= 2;
 
-        pie_BoxFill(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
-        pie_BoxFill(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
+        Renderer::DrawFilledBox(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
+        Renderer::DrawFilledBox(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
       }
       else if (psStruct->status == SS_BEING_BUILT)
       {
@@ -3009,13 +3009,13 @@ void drawStructureSelections(void)
         powerCol = COL_GREEN;
         health = width * 10000 / 100 * health / 10000;
         health *= 2;
-        pie_BoxFillIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
-        pie_BoxFillIndex(scrX - scrR - 1, scrY, scrX - scrR + health, scrY + 1, powerCol);
+        Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
+        Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY, scrX - scrR + health, scrY + 1, powerCol);
       }
     }
   }
 
-  pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
+  Renderer::SetDepthMode(DepthMode::TestAndWrite);
 }
 
 UDWORD getTargettingGfx(void)
@@ -3146,8 +3146,8 @@ void drawDroidSelections(void)
       break;
   }
 
-  pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-  pie_SetFogStatus(FALSE);
+  Renderer::SetDepthMode(DepthMode::AlwaysWrite);
+  Renderer::SetFogEnabled(FALSE);
   for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
   {
     BOOL bBeingTracked = FALSE;
@@ -3192,32 +3192,32 @@ void drawDroidSelections(void)
         /* Selection Lines */
         if (bEnergyBars)
         {
-          pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longBoxCol);
-          pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longBoxCol);
-          pie_BoxFill(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longBoxCol);
-          pie_BoxFill(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longBoxCol);
+          Renderer::DrawFilledBox(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longBoxCol);
+          Renderer::DrawFilledBox(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longBoxCol);
+          Renderer::DrawFilledBox(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longBoxCol);
+          Renderer::DrawFilledBox(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longBoxCol);
         }
         else
         {
           if (bTinyBars)
           {
-            pie_BoxFill(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 0x00010101);
-            pie_BoxFill(scrX - scrR - 2, scrY - 2, scrX - scrR + 2, scrY + 2, longPowerCol);
+            Renderer::DrawFilledBox(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 0x00010101);
+            Renderer::DrawFilledBox(scrX - scrR - 2, scrY - 2, scrX - scrR + 2, scrY + 2, longPowerCol);
           }
           else
           {
-            pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longPowerCol);
-            pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longPowerCol);
-            pie_BoxFill(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longPowerCol);
-            pie_BoxFill(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longPowerCol);
+            Renderer::DrawFilledBox(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longPowerCol);
+            Renderer::DrawFilledBox(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longPowerCol);
+            Renderer::DrawFilledBox(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longPowerCol);
+            Renderer::DrawFilledBox(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longPowerCol);
           }
         }
       }
       if (bEnergyBars)
       {
         /* Power bars */
-        pie_BoxFill(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0x00020202);
-        pie_BoxFill(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, longPowerCol);
+        Renderer::DrawFilledBox(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0x00020202);
+        Renderer::DrawFilledBox(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, longPowerCol);
       }
 
       /* Write the droid rank out */
@@ -3288,8 +3288,8 @@ void drawDroidSelections(void)
         {
           //we always want to show the enemy health/resistance as energyBar - AB 18/06/99
           /* Power bars */
-          pie_BoxFill(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0x00020202);
-          pie_BoxFill(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, longPowerCol);
+          Renderer::DrawFilledBox(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0x00020202);
+          Renderer::DrawFilledBox(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, longPowerCol);
         }
       }
     }
@@ -3329,7 +3329,7 @@ void drawDroidSelections(void)
     }
   }
 
-  pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
+  Renderer::SetDepthMode(DepthMode::TestAndWrite);
 }
 
 /* ---------------------------------------------------------------------------- */
@@ -3339,8 +3339,8 @@ void drawBuildingLines(void)
 
   if (buildState == BUILD3D_VALID OR buildState == BUILD3D_POS)
   {
-    pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-    pie_SetFogStatus(FALSE);
+    Renderer::SetDepthMode(DepthMode::AlwaysWrite);
+    Renderer::SetFogEnabled(FALSE);
     first.x = 1000;//buildSite.xTL * 128;
     first.y = 116;
     first.z = 1000;//buildSite.yTL * 128;
@@ -3351,7 +3351,7 @@ void drawBuildingLines(void)
 
     draw3dLine(&first, &second, rand() % 255);
 
-    pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
+    Renderer::SetDepthMode(DepthMode::TestAndWrite);
   }
 }
 
@@ -4833,8 +4833,8 @@ void drawDroidSensorLock(DROID* psDroid)
 
 static void doConstructionLines(void)
 {
-  //	pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-  //	pie_SetFogStatus(FALSE);
+  //	Renderer::SetDepthMode(DepthMode::AlwaysWrite);
+  //	Renderer::SetFogEnabled(FALSE);
 
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
@@ -4866,7 +4866,7 @@ static void doConstructionLines(void)
       }
     }
   }
-  pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
+  Renderer::SetDepthMode(DepthMode::TestAndWrite);
 }
 
 static void addConstructionLine(DROID* psDroid, STRUCTURE* psStructure)

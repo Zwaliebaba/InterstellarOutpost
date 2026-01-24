@@ -32,7 +32,7 @@
 #include "Order.h"
 #include "Widget.h"
 #include "intorder.h"
-#include "pieState.h"
+#include "Renderer.h"    // New unified API
 #include "Drive.h"
 #include "EvntSave.h"
 #include "KeyMap.h"
@@ -396,15 +396,15 @@ void kf_ToggleBackgroundFog(void)
     fogStatus &= FOG_FLAGS - FOG_BACKGROUND;//clear lowest bit of 3
     if (fogStatus == 0)
     {
-      pie_SetFogStatus(FALSE);
-      pie_EnableFog(FALSE);
+      Renderer::SetFogEnabled(FALSE);
+      Renderer::EnableFog(FALSE);
     }
   }
   else
   {
     bEnabled = TRUE;
     if (fogStatus == 0)
-      pie_EnableFog(TRUE);
+      Renderer::EnableFog(TRUE);
     fogStatus |= FOG_BACKGROUND;//set lowest bit of 3
   }
 }
@@ -419,15 +419,15 @@ extern void kf_ToggleDistanceFog(void)
     fogStatus &= FOG_FLAGS - FOG_DISTANCE;//clear middle bit of 3
     if (fogStatus == 0)
     {
-      pie_SetFogStatus(FALSE);
-      pie_EnableFog(FALSE);
+      Renderer::SetFogEnabled(FALSE);
+      Renderer::EnableFog(FALSE);
     }
   }
   else
   {
     bEnabled = TRUE;
     if (fogStatus == 0)
-      pie_EnableFog(TRUE);
+      Renderer::EnableFog(TRUE);
     fogStatus |= FOG_DISTANCE;//set lowest bit of 3
   }
 }
@@ -442,15 +442,15 @@ void kf_ToggleMistFog(void)
     fogStatus &= FOG_FLAGS - FOG_GROUND;//clear highest bit of 3
     if (fogStatus == 0)
     {
-      pie_SetFogStatus(FALSE);
-      pie_EnableFog(FALSE);
+      Renderer::SetFogEnabled(FALSE);
+      Renderer::EnableFog(FALSE);
     }
   }
   else
   {
     bEnabled = TRUE;
     if (fogStatus == 0)
-      pie_EnableFog(TRUE);
+      Renderer::EnableFog(TRUE);
     fogStatus |= FOG_GROUND;//set highest bit of 3
   }
 }
@@ -463,20 +463,20 @@ void kf_ToggleFogColour(void)
   switch (fogCol)
   {
     case 1:
-      pie_SetFogColour(0x00c9920f);//nicks colour Urban 
+      Renderer::SetFogColor(0x00c9920f);//nicks colour Urban 
       break;
     case 2:
-      pie_SetFogColour(0x00b6e1ec);//nicks colour Rockies 182,225,236
+      Renderer::SetFogColor(0x00b6e1ec);//nicks colour Rockies 182,225,236
       break;
     case 3:
-      pie_SetFogColour(0x00101040);//haze
+      Renderer::SetFogColor(0x00101040);//haze
       break;
     case 4:
-      pie_SetFogColour(0x00000000);//black
+      Renderer::SetFogColor(0x00000000);//black
       break;
     case 0: default:
-      pie_SetFogColour(0x00B08f5f);//nicks colour Arizona 
-      //pie_SetFogColour(0x0078684f);//(nicks colour + 404040)/2
+      Renderer::SetFogColor(0x00B08f5f);//nicks colour Arizona 
+      //Renderer::SetFogColor(0x0078684f);//(nicks colour + 404040)/2
       break;
   }
 }
@@ -488,14 +488,14 @@ void kf_ToggleFog(void)
   if (fogEnabled)
   {
     fogEnabled = FALSE;
-    pie_SetFogStatus(FALSE);
-    pie_EnableFog(fogEnabled);
+    Renderer::SetFogEnabled(FALSE);
+    Renderer::EnableFog(fogEnabled);
     //			addConsoleMessage("Fog Off",DEFAULT_JUSTIFY);
   }
   else
   {
     fogEnabled = TRUE;
-    pie_EnableFog(fogEnabled);
+    Renderer::EnableFog(fogEnabled);
     //			addConsoleMessage("Fog On",DEFAULT_JUSTIFY);
   }
 }

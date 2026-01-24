@@ -143,6 +143,43 @@ namespace Renderer
     BOOL IsFogEnabled();
 
     /*
+     * Set the fog capability level.
+     * Legacy equivalent: pie_SetFogCap()
+     *
+     * @param hasFog    TRUE if fog is supported/desired
+     */
+    void SetFogCapability(BOOL hasFog);
+
+    /*
+     * Enable fog (shortcut for SetFogEnabled with fog availability check).
+     * Legacy equivalent: pie_EnableFog()
+     *
+     * @param enable    TRUE to enable fog
+     */
+    void EnableFog(BOOL enable);
+
+    //-------------------------------------------------------------------------
+    // Mouse Cursor
+    //-------------------------------------------------------------------------
+
+    /*
+     * Set the mouse cursor image.
+     * Legacy equivalent: pie_SetMouse()
+     *
+     * @param imageFile     Image file containing cursor
+     * @param imageID       Image index for cursor
+     */
+    void SetMouseCursor(IMAGEFILE* imageFile, uint16_t imageID);
+
+    /*
+     * Draw the mouse cursor at position.
+     * Legacy equivalent: pie_DrawMouse()
+     *
+     * @param x, y      Screen position
+     */
+    void DrawMouseCursor(int32_t x, int32_t y);
+
+    /*
      * Set the current texture page for rendering.
      *
      * @param pageIndex     Texture page index, or -1 for no texture
@@ -294,11 +331,80 @@ namespace Renderer
     uint32_t GetScreenHeight();
 
     /*
+     * Set the video buffer dimensions.
+     * Used during initialization and resolution changes.
+     *
+     * @param width     Width in pixels
+     * @param height    Height in pixels
+     */
+    void SetScreenSize(uint32_t width, uint32_t height);
+
+    /*
      * Get the resolution scaling factor (100 = 640x480 base).
      *
      * @return          Scaling factor percentage
      */
     uint32_t GetScalingFactor();
+
+    /*
+     * Set the geometric offset (screen center for projection).
+     *
+     * @param x         X offset (typically width/2)
+     * @param y         Y offset (typically height/2)
+     */
+    void SetGeometricOffset(int32_t x, int32_t y);
+
+    //-------------------------------------------------------------------------
+    // Transform Stack (wrapper for RenderTransforms)
+    //-------------------------------------------------------------------------
+
+    /*
+     * Push a copy of current transform matrix onto stack.
+     * Legacy equivalent: pie_MatBegin()
+     */
+    void PushMatrix();
+
+    /*
+     * Pop transform matrix from stack.
+     * Legacy equivalent: pie_MatEnd()
+     */
+    void PopMatrix();
+
+    /*
+     * Translate (move) the current transform.
+     * Legacy equivalent: pie_TRANSLATE(x, y, z)
+     */
+    void Translate(int32_t x, int32_t y, int32_t z);
+
+    /*
+     * Rotate around X axis.
+     * Legacy equivalent: pie_MatRotX(angle)
+     *
+     * @param angle     Angle in legacy units (65536 = 360 degrees)
+     */
+    void RotateX(int32_t angle);
+
+    /*
+     * Rotate around Y axis.
+     * Legacy equivalent: pie_MatRotY(angle)
+     */
+    void RotateY(int32_t angle);
+
+    /*
+     * Rotate around Z axis.
+     * Legacy equivalent: pie_MatRotZ(angle)
+     */
+    void RotateZ(int32_t angle);
+
+    /*
+     * Project a 3D point to 2D screen coordinates.
+     * Legacy equivalent: pie_RotProj()
+     *
+     * @param x, y, z   3D world position
+     * @param outX, outY Output screen position
+     * @return          Z depth for sorting
+     */
+    int32_t RotateProject(int32_t x, int32_t y, int32_t z, int32_t* outX, int32_t* outY);
 
     //-------------------------------------------------------------------------
     // Backdrop/Background (legacy - will be removed)

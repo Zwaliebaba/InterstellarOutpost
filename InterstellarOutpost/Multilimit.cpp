@@ -18,7 +18,6 @@
 #include "netplay.h"
 #include "pieMode.h"
 #include "piematrix.h"
-#include "piestate.h"
 #include "Renderer.h"  // New unified rendering API
 #include "stats.h"
 #include "text.h"
@@ -346,7 +345,7 @@ void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
   drawBlueBox(x, y, w, h);
 
   // draw image
-  pie_SetGeometricOffset(x + 35, y + (psWidget->height / 2) + 9);
+  Renderer::SetGeometricOffset(x + 35, y + (psWidget->height / 2) + 9);
   Rotation.x = -15;
   Rotation.y = ((gameTime2 / 45) % 360); //45
   Rotation.z = 0;
@@ -362,9 +361,9 @@ void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
   else
     scale = LARGE_STRUCT_SCALE;
 
-  pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
+  Renderer::SetDepthMode(DepthMode::TestAndWrite);
   displayStructureStatButton(stat, 0, &Rotation, &Position,TRUE, scale);
-  pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
+  Renderer::SetDepthMode(DepthMode::AlwaysWrite);
 
   // draw name
   iV_SetFont(WFont);											// font

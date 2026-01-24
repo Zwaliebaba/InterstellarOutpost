@@ -9,6 +9,7 @@
 #include "pch.h"
 #include "Renderer.h"
 #include "DX9Backend.h"
+#include "RenderTransforms.h"
 
 // Include existing PIE system headers (for legacy compatibility during transition)
 #include "pieMode.h"
@@ -17,6 +18,7 @@
 #include "pieClip.h"
 #include "piedef.h"
 #include "piePalette.h"
+#include "pieMatrix.h"
 #include "d3drender.h"
 #include "Screen.h"
 
@@ -32,6 +34,9 @@ static uint32_t s_screenWidth = 640;
 static uint32_t s_screenHeight = 480;
 static uint32_t s_fogColor = 0;
 static bool s_fogEnabled = false;
+static bool s_fogCapability = false;
+static IMAGEFILE* s_mouseImageFile = nullptr;
+static uint16_t s_mouseImageID = 0;
 
 //-----------------------------------------------------------------------------
 // Lifecycle
@@ -323,6 +328,38 @@ BOOL IsFogEnabled()
     return s_fogEnabled ? TRUE : FALSE;
 }
 
+void SetFogCapability(BOOL hasFog)
+{
+    s_fogCapability = (hasFog != FALSE);
+    pie_EnableFog(hasFog);
+}
+
+void EnableFog(BOOL enable)
+{
+    // Only enable fog if capability is set
+    if (s_fogCapability)
+    {
+        SetFogEnabled(enable);
+    }
+    pie_EnableFog(enable);
+}
+
+//-----------------------------------------------------------------------------
+// Mouse Cursor
+//-----------------------------------------------------------------------------
+
+void SetMouseCursor(IMAGEFILE* imageFile, uint16_t imageID)
+{
+    s_mouseImageFile = imageFile;
+    s_mouseImageID = imageID;
+    pie_SetMouse(imageFile, imageID);
+}
+
+void DrawMouseCursor(int32_t x, int32_t y)
+{
+    pie_DrawMouse(x, y);
+}
+
 void SetTexturePage(int32_t pageIndex)
 {
     // Legacy texture page system - will be replaced with TextureHandle
@@ -556,10 +593,72 @@ uint32_t GetScreenHeight()
     return pie_GetVideoBufferHeight();
 }
 
+void SetScreenSize(uint32_t width, uint32_t height)
+{
+    s_screenWidth = width;
+    s_screenHeight = height;
+    pie_SetVideoBufferWidth(width);
+    pie_SetVideoBufferHeight(height);
+}
+
 uint32_t GetScalingFactor()
 {
     return pie_GetResScalingFactor();
 }
+
+void SetGeometricOffset(int32_t x, int32_t y)
+{
+    pie_SetGeometricOffset(x, y);
+    RenderTransforms::Get().SetGeometricOffset(x, y);
+}
+
+//-----------------------------------------------------------------------------
+// Transform Stack
+//-----------------------------------------------------------------------------
+
+void PushMatrix()
+{
+    RenderTransforms::Get().PushMatrix();
+}
+
+void PopMatrix()
+{
+    RenderTransforms::Get().PopMatrix();
+}
+
+void Translate(int32_t x, int32_t y, int32_t z)
+{
+    RenderTransforms::Get().Translate(x, y, z);
+}
+
+void RotateX(int32_t angle)
+{
+    RenderTransforms::Get().RotateX(angle);
+}
+
+void RotateY(int32_t angle)
+{
+    RenderTransforms::Get().RotateY(angle);
+}
+
+void RotateZ(int32_t angle)
+{
+    RenderTransforms::Get().RotateZ(angle);
+}
+
+int32_t RotateProject(int32_t x, int32_t y, int32_t z, int32_t* outX, int32_t* outY)
+{
+    iVector v3d;
+    iPoint v2d;
+    v3d.x = x;
+    v3d.y = y;
+    v3d.z = z;
+    int32_t depth = pie_RotProj(&v3d, &v2d);
+    if (outX) *outX = v2d.x;
+    if (outY) *outY = v2d.y;
+    return depth;
+}
+
 
 //-----------------------------------------------------------------------------
 // Backdrop/Background

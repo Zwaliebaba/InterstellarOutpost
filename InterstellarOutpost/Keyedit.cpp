@@ -10,6 +10,7 @@
 #include "keymap.h"
 #include "loadsave.h"
 #include "multiint.h"
+#include "Renderer.h"      // New unified API
 #include "pieBlitFunc.h"
 #include "piePalette.h"
 #include "text.h"
@@ -206,9 +207,9 @@ void displayKeyMap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
   UNUSEDPARAMETER(pColours);
 
   if (psMapping == selectedKeyMap)
-    pie_BoxFillIndex(x, y, x + w, y + h,COL_GREEN);
+    Renderer::DrawFilledBoxIndex(x, y, x + w, y + h,COL_GREEN);
   else if (psMapping->status == KEYMAP_ALWAYS OR psMapping->status == KEYMAP_ALWAYS_PROCESS)
-    pie_BoxFillIndex(x, y, x + w, y + h,COL_RED);
+    Renderer::DrawFilledBoxIndex(x, y, x + w, y + h,COL_RED);
   else
     drawBlueBox(x, y, w, h);
 

@@ -4118,7 +4118,6 @@
     <ClCompile Include="Bridge.cpp" />
     <ClCompile Include="Bucket3d.cpp" />
     <ClCompile Include="Cheat.cpp" />
-    <ClCompile Include="clParse.cpp" />
     <ClCompile Include="Cluster.cpp" />
     <ClCompile Include="CmdDroid.cpp" />
     <ClCompile Include="Combat.cpp" />
@@ -4235,7 +4234,6 @@
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="BulletDef.h" />
     <ClInclude Include="Cheat.h" />
-    <ClInclude Include="clParse.h" />
     <ClInclude Include="Cluster.h" />
     <ClInclude Include="CmdDroid.h" />
     <ClInclude Include="CmdDroidDef.h" />

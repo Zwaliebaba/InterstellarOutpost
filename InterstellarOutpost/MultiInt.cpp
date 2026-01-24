@@ -31,10 +31,11 @@
 #include "netprov.h"
 #include "Objects.h"
 #include "Screen.h"
+#include "Renderer.h"      // New unified API
 #include "pieclip.h"
 #include "piedef.h"
 #include "pieMatrix.h"
-#include "pieState.h"
+#include "pieState.h"      // Still needed for pie_SetSwirlyBoxes
 #include "power.h"
 #include "Script.h"
 #include "Text.h"
@@ -3397,12 +3398,12 @@ void displayForceDroid(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 
   UNUSEDPARAMETER(pColours);
 
-  pie_BoxFill(tlx, tly, brx, bry, 0x006067a0);
-  pie_BoxFill(tlx + 1, tly + 1, brx - 1, bry - 1, 0x002f3050);
+  Renderer::DrawFilledBox(tlx, tly, brx, bry, 0x006067a0);
+  Renderer::DrawFilledBox(tlx + 1, tly + 1, brx - 1, bry - 1, 0x002f3050);
 
     pie_Set2DClip(static_cast<UWORD>(tlx + 1), static_cast<UWORD>(tly + 1), static_cast<UWORD>(brx - 1), static_cast<UWORD>(bry - 1));
 
-  pie_SetGeometricOffset(x, y);
+  Renderer::SetGeometricOffset(x, y);
   Rotation.x = -20;
   Rotation.y = ((gameTime2 / 45) % 360); //45
   Rotation.z = 0;

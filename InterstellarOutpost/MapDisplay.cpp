@@ -8,7 +8,7 @@
 #include "IntImage.h"
 #include "ivisdef.h"
 #include "piedef.h"
-#include "pieMatrix.h"
+#include "Renderer.h"
 #include "vid.h"
 
 #define MAX_MAP_GRID	32
@@ -123,9 +123,9 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
   SDWORD scale;
 
   // Set identity (present) context
-  pie_MatBegin();
+  Renderer::PushMatrix();
 
-    pie_SetGeometricOffset(OriginX + 10, OriginY + 10);
+  Renderer::SetGeometricOffset(OriginX + 10, OriginY + 10);
 
   // Pitch down a bit 
   //pie_MatRotX(DEG(-30));
@@ -219,5 +219,5 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
     Fatal("renderResearchToBuffer: Unknown PIEType");
 
   // close matrix context
-  pie_MatEnd();
+  Renderer::PopMatrix();
 }

@@ -29,7 +29,7 @@
 #include "pieBlitFunc.h"
 #include "pieMatrix.h"
 #include "piePalette.h"
-#include "pieState.h"
+#include "Renderer.h"      // New unified API
 #include "pieclip.h"			
 #include "power.h"
 #include "vid.h"
@@ -651,8 +651,8 @@ void intDisplayPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 
 
   //	pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_OFF);
-  pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-  pie_SetFogStatus(FALSE);
+  Renderer::SetDepthMode(DepthMode::AlwaysWrite);
+  Renderer::SetFogEnabled(FALSE);
 
   iV_DrawTransImage(IntImages, IMAGE_PBAR_TOP, x0, y0);
 
@@ -2205,20 +2205,20 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
     {
       //the top button is smaller than the bottom button
       if (buttonType == TOPBUTTON)
-        pie_SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUT0_DOWN) / 2) + ButtonDrawXOffset + 2,
+        Renderer::SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUT0_DOWN) / 2) + ButtonDrawXOffset + 2,
                                (ButYPos + iV_GetImageHeight(IntImages, IMAGE_BUT0_DOWN) / 2) + 2 + 8 + ButtonDrawYOffset);
       else
-        pie_SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUTB0_DOWN) / 2) + ButtonDrawXOffset + 2,
+        Renderer::SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUTB0_DOWN) / 2) + ButtonDrawXOffset + 2,
                                (ButYPos + iV_GetImageHeight(IntImages, IMAGE_BUTB0_DOWN) / 2) + 2 + 12 + ButtonDrawYOffset);
     }
     else
     {
       //the top button is smaller than the bottom button
       if (buttonType == TOPBUTTON)
-        pie_SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUT0_UP) / 2) + ButtonDrawXOffset,
+        Renderer::SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUT0_UP) / 2) + ButtonDrawXOffset,
                                (ButYPos + iV_GetImageHeight(IntImages, IMAGE_BUT0_UP) / 2) + 8 + ButtonDrawYOffset);
       else
-        pie_SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUT0_UP) / 2) + ButtonDrawXOffset,
+        Renderer::SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUT0_UP) / 2) + ButtonDrawXOffset,
                                (ButYPos + iV_GetImageHeight(IntImages, IMAGE_BUTB0_UP) / 2) + 12 + ButtonDrawYOffset);
     }
 
@@ -2285,19 +2285,19 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
     if (Down)
     {
       if (buttonType == TOPBUTTON)
-        pie_SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUT0_DOWN) / 2) + ButtonDrawXOffset + 2,
+        Renderer::SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUT0_DOWN) / 2) + ButtonDrawXOffset + 2,
                                (ButYPos + iV_GetImageHeight(IntImages, IMAGE_BUT0_DOWN) / 2) + 2 + 8 + ButtonDrawYOffset);
       else
-        pie_SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUTB0_DOWN) / 2) + ButtonDrawXOffset + 2,
+        Renderer::SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUTB0_DOWN) / 2) + ButtonDrawXOffset + 2,
                                (ButYPos + iV_GetImageHeight(IntImages, IMAGE_BUTB0_DOWN) / 2) + 2 + 12 + ButtonDrawYOffset);
     }
     else
     {
       if (buttonType == TOPBUTTON)
-        pie_SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUT0_UP) / 2) + ButtonDrawXOffset,
+        Renderer::SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUT0_UP) / 2) + ButtonDrawXOffset,
                                (ButYPos + iV_GetImageHeight(IntImages, IMAGE_BUT0_UP) / 2) + 8 + ButtonDrawYOffset);
       else
-        pie_SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUTB0_UP) / 2) + ButtonDrawXOffset,
+        Renderer::SetGeometricOffset((ButXPos + iV_GetImageWidth(IntImages, IMAGE_BUTB0_UP) / 2) + ButtonDrawXOffset,
                                (ButYPos + iV_GetImageHeight(IntImages, IMAGE_BUTB0_UP) / 2) + 12 + ButtonDrawYOffset);
     }
 
@@ -2408,7 +2408,7 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
     if (ImageFile)
       iV_DrawTransImage(ImageFile, ImageID, ButXPos + ox, ButYPos + oy);
 
-    pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
+    Renderer::SetDepthMode(DepthMode::TestAndWrite);
 
     /* all non droid buttons */
     if (IMDType == IMDTYPE_COMPONENT)
@@ -2422,7 +2422,7 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
     else
       displayIMDButton(static_cast<iIMDShape*>(Object), &Rotation, &Position,TRUE, scale);
 
-    pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
+    Renderer::SetDepthMode(DepthMode::AlwaysWrite);
   }
 }
 

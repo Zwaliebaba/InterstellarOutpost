@@ -10,7 +10,8 @@
 #include "mixer.h"
 #include "multiplay.h"
 #include "netplay.h"
-#include "piestate.h"
+#include "Renderer.h"  // New unified API
+#include "piestate.h"  // Still needed for pie_SetGammaValue
 #include "text.h"
 #include "warzoneConfig.h"
 
@@ -356,28 +357,22 @@ BOOL loadRenderMode()
     switch (val)
     {
       case 640:
-        pie_SetVideoBufferWidth(640);
-        pie_SetVideoBufferHeight(480);
+        Renderer::SetScreenSize(640, 480);
         break;
       case 800:
-        pie_SetVideoBufferWidth(800);
-        pie_SetVideoBufferHeight(600);
+        Renderer::SetScreenSize(800, 600);
         break;
       case 960:
-        pie_SetVideoBufferWidth(960);
-        pie_SetVideoBufferHeight(720);
+        Renderer::SetScreenSize(960, 720);
         break;
       case 1024:
-        pie_SetVideoBufferWidth(1024);
-        pie_SetVideoBufferHeight(768);
+        Renderer::SetScreenSize(1024, 768);
         break;
       case 1152:
-        pie_SetVideoBufferWidth(1152);
-        pie_SetVideoBufferHeight(864);
+        Renderer::SetScreenSize(1152, 864);
         break;
       case 1280:
-        pie_SetVideoBufferWidth(1280);
-        pie_SetVideoBufferHeight(1024);
+        Renderer::SetScreenSize(1280, 1024);
         break;
     }
   }
@@ -389,28 +384,22 @@ BOOL loadRenderMode()
     switch (val)
     {
       case 640:
-        pie_SetVideoBufferWidth(640);
-        pie_SetVideoBufferHeight(480);
+        Renderer::SetScreenSize(640, 480);
         break;
       case 800:
-        pie_SetVideoBufferWidth(800);
-        pie_SetVideoBufferHeight(600);
+        Renderer::SetScreenSize(800, 600);
         break;
       case 960:
-        pie_SetVideoBufferWidth(960);
-        pie_SetVideoBufferHeight(720);
+        Renderer::SetScreenSize(960, 720);
         break;
       case 1024:
-        pie_SetVideoBufferWidth(1024);
-        pie_SetVideoBufferHeight(768);
+        Renderer::SetScreenSize(1024, 768);
         break;
       case 1152:
-        pie_SetVideoBufferWidth(1152);
-        pie_SetVideoBufferHeight(864);
+        Renderer::SetScreenSize(1152, 864);
         break;
       case 1280:
-        pie_SetVideoBufferWidth(1280);
-        pie_SetVideoBufferHeight(1024);
+        Renderer::SetScreenSize(1280, 1024);
         break;
     }
   }
@@ -442,7 +431,7 @@ BOOL saveConfig()
     setWarzoneKeyNumeric("d3dFog", war_GetFog());
 
   // res.
-  setWarzoneKeyNumeric("resolution", pie_GetVideoBufferWidth());
+  setWarzoneKeyNumeric("resolution", Renderer::GetScreenWidth());
 
   // dont save out the cheat mode.
   if (getDifficultyLevel() == DL_KILLER OR getDifficultyLevel() == DL_TOUGH)

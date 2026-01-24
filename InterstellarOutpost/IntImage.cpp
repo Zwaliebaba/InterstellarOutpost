@@ -3,6 +3,7 @@
 #include "BitImage.h"
 #include "ivisdef.h"
 #include "vid.h"
+#include "Renderer.h"      // New unified API
 #include "pieBlitFunc.h"
 
 #define TRANSRECT
@@ -111,7 +112,7 @@ void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
 
           iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset);
         }
-        else { pie_BoxFillIndex(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset, Rect->ColourIndex); }
+        else { Renderer::DrawFilledBoxIndex(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset, Rect->ColourIndex); }
         break;
 
       case FR_LEFT:

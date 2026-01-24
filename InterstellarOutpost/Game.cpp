@@ -34,9 +34,9 @@
 #include "message.h"
 #include "mission.h"
 #include "multistat.h"
+#include "Renderer.h"      // New unified API
 #include "pieBlitFunc.h"
 #include "piePalette.h"
-#include "pieState.h"
 #include "power.h"
 #include "projectile.h"
 #include "research.h"
@@ -1503,23 +1503,23 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       setUnderwaterTile(saveGameData.WaterTile);
       if (saveGameData.fogState == 0)//no fog
       {
-        pie_EnableFog(FALSE);
+        Renderer::EnableFog(FALSE);
         fogStatus = 0;
       }
       else if (saveGameData.fogState == 1)//fog using old code assume background and depth
       {
-        if (war_GetFog()) pie_EnableFog(TRUE);
-        else pie_EnableFog(FALSE);
+        if (war_GetFog()) Renderer::EnableFog(TRUE);
+        else Renderer::EnableFog(FALSE);
         fogStatus = FOG_BACKGROUND + FOG_DISTANCE;
       }
       else//version 18+ fog
       {
-        if (war_GetFog()) pie_EnableFog(TRUE);
-        else pie_EnableFog(FALSE);
+        if (war_GetFog()) Renderer::EnableFog(TRUE);
+        else Renderer::EnableFog(FALSE);
         fogStatus = saveGameData.fogState;
         fogStatus &= FOG_FLAGS;
       }
-      pie_SetFogColour(saveGameData.fogColour);
+      Renderer::SetFogColor(saveGameData.fogColour);
     }
     if (saveGameVersion >= VERSION_19)//V21
     {
@@ -3010,23 +3010,23 @@ BOOL gameLoadV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
     setUnderwaterTile(psSaveGame->WaterTile);
     if (psSaveGame->fogState == 0)//no fog
     {
-      pie_EnableFog(FALSE);
+      Renderer::EnableFog(FALSE);
       fogStatus = 0;
     }
     else if (psSaveGame->fogState == 1)//fog using old code assume background and depth
     {
-      if (war_GetFog()) pie_EnableFog(TRUE);
-      else pie_EnableFog(FALSE);
+      if (war_GetFog()) Renderer::EnableFog(TRUE);
+      else Renderer::EnableFog(FALSE);
       fogStatus = FOG_BACKGROUND + FOG_DISTANCE;
     }
     else//version 18+ fog
     {
-      if (war_GetFog()) pie_EnableFog(TRUE);
-      else pie_EnableFog(FALSE);
+      if (war_GetFog()) Renderer::EnableFog(TRUE);
+      else Renderer::EnableFog(FALSE);
       fogStatus = psSaveGame->fogState;
       fogStatus &= FOG_FLAGS;
     }
-    pie_SetFogColour(psSaveGame->fogColour);
+    Renderer::SetFogColor(psSaveGame->fogColour);
   }
 
   if (version >= VERSION_17)
@@ -3278,9 +3278,9 @@ BOOL writeGameFile(char *pFileName, SDWORD saveType)
   psSaveGame->offWorldKeepLists = offWorldKeepLists;
   psSaveGame->RubbleTile = getRubbleTileNum();
   psSaveGame->WaterTile = getWaterTileNum();
-  psSaveGame->fogColour = pie_GetFogColour();
+  psSaveGame->fogColour = Renderer::GetFogColor();
   psSaveGame->fogState = fogStatus;
-  if (pie_GetFogEnabled()) psSaveGame->fogState = fogStatus | FOG_ENABLED;
+  if (Renderer::IsFogEnabled()) psSaveGame->fogState = fogStatus | FOG_ENABLED;
 
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
   {
