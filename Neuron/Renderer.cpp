@@ -3,15 +3,12 @@
  *
  * Facade implementation for the unified rendering API.
  * Routes calls to IRenderBackend (DX9 or DX12).
- *
- * Part of the DX12 migration preparation - Phase 4: Facade Consolidation
  */
 #include "pch.h"
 #include "Renderer.h"
 #include "DX9Backend.h"
-#include "RenderTransforms.h"
 
-// Include existing PIE system headers (for legacy compatibility during transition)
+// Include existing PIE system headers
 #include "pieMode.h"
 #include "pieState.h"
 #include "pieBlitFunc.h"
@@ -609,41 +606,40 @@ uint32_t GetScalingFactor()
 void SetGeometricOffset(int32_t x, int32_t y)
 {
     pie_SetGeometricOffset(x, y);
-    RenderTransforms::Get().SetGeometricOffset(x, y);
 }
 
 //-----------------------------------------------------------------------------
-// Transform Stack
+// Transform Stack - Direct calls to pieMatrix
 //-----------------------------------------------------------------------------
 
 void PushMatrix()
 {
-    RenderTransforms::Get().PushMatrix();
+    pie_MatBegin();
 }
 
 void PopMatrix()
 {
-    RenderTransforms::Get().PopMatrix();
+    pie_MatEnd();
 }
 
 void Translate(int32_t x, int32_t y, int32_t z)
 {
-    RenderTransforms::Get().Translate(x, y, z);
+    pie_TRANSLATE(x, y, z);
 }
 
 void RotateX(int32_t angle)
 {
-    RenderTransforms::Get().RotateX(angle);
+    pie_MatRotX(angle);
 }
 
 void RotateY(int32_t angle)
 {
-    RenderTransforms::Get().RotateY(angle);
+    pie_MatRotY(angle);
 }
 
 void RotateZ(int32_t angle)
 {
-    RenderTransforms::Get().RotateZ(angle);
+    pie_MatRotZ(angle);
 }
 
 int32_t RotateProject(int32_t x, int32_t y, int32_t z, int32_t* outX, int32_t* outY)

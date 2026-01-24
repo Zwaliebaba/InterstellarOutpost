@@ -26,9 +26,7 @@
 #define CLIP_RIGHT	((SDWORD)DISP_WIDTH())
 #define CLIP_TOP	(0)
 #define CLIP_BOTTOM ((SDWORD)DISP_HEIGHT)
-// Depth scaling factor for radius calculation
-// Old FP12: z was world*4096, radius*4096/z gave screen radius
-// New float: z is world/4, so we need radius*1/z = radius/z, use scale of 1
+// Depth scaling factor for screen radius calculation
 #define SCALE_DEPTH (1)
 
 using BUCKET_TAG = struct _bucket_tag

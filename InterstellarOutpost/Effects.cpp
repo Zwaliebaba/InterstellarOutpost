@@ -601,22 +601,20 @@ void updateFirework(EFFECT* psEffect)
         //val = getStaticTimeValueRange(720,360);	// grab an angle - 4 seconds cyclic
         for (UDWORD val = 0; val <= 180; val += 20)
         {
-          UDWORD xDif = radius * (SIN(DEG(val)));
-          UDWORD yDif = radius * (COS(DEG(val)));
-          xDif = xDif / 4096;	 // cos it's fixed point
-          yDif = yDif / 4096;
-          dv.x = MAKEINT(psEffect->position.x) + xDif;
-          dv.z = MAKEINT(psEffect->position.z) + yDif;
+          float xDif = radius * (SIN(DEG(val)));
+          float yDif = radius * (COS(DEG(val)));
+          dv.x = MAKEINT(psEffect->position.x) + static_cast<SDWORD>(xDif);
+          dv.z = MAKEINT(psEffect->position.z) + static_cast<SDWORD>(yDif);
           dv.y = MAKEINT(psEffect->position.y) + dif;
           effectGiveAuxVar(100);
           addEffect(&dv, EFFECT_FIREWORK, FIREWORK_TYPE_STARBURST,FALSE, nullptr, 0);
-          dv.x = MAKEINT(psEffect->position.x) - xDif;
-          dv.z = MAKEINT(psEffect->position.z) - yDif;
+          dv.x = MAKEINT(psEffect->position.x) - static_cast<SDWORD>(xDif);
+          dv.z = MAKEINT(psEffect->position.z) - static_cast<SDWORD>(yDif);
           dv.y = MAKEINT(psEffect->position.y) + dif;
           effectGiveAuxVar(100);
           addEffect(&dv, EFFECT_FIREWORK, FIREWORK_TYPE_STARBURST,FALSE, nullptr, 0);
-          dv.x = MAKEINT(psEffect->position.x) + xDif;
-          dv.z = MAKEINT(psEffect->position.z) - yDif;
+          dv.x = MAKEINT(psEffect->position.x) + static_cast<SDWORD>(xDif);
+          dv.z = MAKEINT(psEffect->position.z) - static_cast<SDWORD>(yDif);
           dv.y = MAKEINT(psEffect->position.y) + dif;
           effectGiveAuxVar(100);
           addEffect(&dv, EFFECT_FIREWORK, FIREWORK_TYPE_STARBURST,FALSE, nullptr, 0);
@@ -724,27 +722,25 @@ void updateSatLaser(EFFECT* psEffect)
       /* Add 36 around in a circle..! */
       for (UDWORD val = 0; val <= 180; val += 30)
       {
-        UDWORD xDif = radius * (SIN(DEG(val)));
-        UDWORD yDif = radius * (COS(DEG(val)));
-        xDif = xDif / 4096;	 // cos it's fixed point
-        yDif = yDif / 4096;
-        dv.x = xPos + xDif + i / 64;
-        dv.z = yPos + yDif;
+        float xDif = radius * (SIN(DEG(val)));
+        float yDif = radius * (COS(DEG(val)));
+        dv.x = xPos + static_cast<SDWORD>(xDif) + i / 64;
+        dv.z = yPos + static_cast<SDWORD>(yDif);
         dv.y = startHeight + i;
         effectGiveAuxVar(100);
         addEffect(&dv, EFFECT_EXPLOSION, EXPLOSION_TYPE_MEDIUM,FALSE, nullptr, 0);
-        dv.x = xPos - xDif + i / 64;
-        dv.z = yPos - yDif;
+        dv.x = xPos - static_cast<SDWORD>(xDif) + i / 64;
+        dv.z = yPos - static_cast<SDWORD>(yDif);
         dv.y = startHeight + i;
         effectGiveAuxVar(100);
         addEffect(&dv, EFFECT_EXPLOSION, EXPLOSION_TYPE_MEDIUM,FALSE, nullptr, 0);
-        dv.x = xPos + xDif + i / 64;
-        dv.z = yPos - yDif;
+        dv.x = xPos + static_cast<SDWORD>(xDif) + i / 64;
+        dv.z = yPos - static_cast<SDWORD>(yDif);
         dv.y = startHeight + i;
         effectGiveAuxVar(100);
         addEffect(&dv, EFFECT_EXPLOSION, EXPLOSION_TYPE_MEDIUM,FALSE, nullptr, 0);
-        dv.x = xPos - xDif + i / 64;
-        dv.z = yPos + yDif;
+        dv.x = xPos - static_cast<SDWORD>(xDif) + i / 64;
+        dv.z = yPos + static_cast<SDWORD>(yDif);
         dv.y = startHeight + i;
         effectGiveAuxVar(100);
         addEffect(&dv, EFFECT_EXPLOSION, EXPLOSION_TYPE_MEDIUM,FALSE, nullptr, 0);
@@ -2237,8 +2233,8 @@ void effectDroidUpdates(void)
           if (static_cast<SDWORD>(psDroid->sMove.speed) != 0)
           {
             /* Present direction is important */
-            SDWORD xBehind = static_cast<SDWORD>(50 * iV_SIN(DEG(psDroid->direction)));
-            SDWORD yBehind = static_cast<SDWORD>(50 * iV_COS(DEG(psDroid->direction)));
+            SDWORD xBehind = static_cast<SDWORD>(50 * SIN(DEG(psDroid->direction)));
+            SDWORD yBehind = static_cast<SDWORD>(50 * COS(DEG(psDroid->direction)));
             pos.x = psDroid->x - xBehind;
             pos.z = psDroid->y - yBehind;
             pos.y = map_Height(pos.x, pos.z);

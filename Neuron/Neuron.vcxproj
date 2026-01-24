@@ -61,11 +61,20 @@
     <ClCompile Include="Label.cpp" />
     <ClCompile Include="Mem.cpp" />
     <ClCompile Include="Mixer.cpp" />
-    <ClCompile Include="NetAudio.cpp"><ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild><ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild></ClCompile>
-    <ClCompile Include="NetCrypt.cpp"><ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild><ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild></ClCompile>
+    <ClCompile Include="NetAudio.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="NetCrypt.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="NetPlayCompat.cpp" />
     <ClCompile Include="NetPlayStub.cpp" />
-    <ClCompile Include="NetSupp.cpp"><ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild><ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild></ClCompile>
+    <ClCompile Include="NetSupp.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="NetSystem.cpp" />
     <ClCompile Include="NeuronClient.cpp" />
     <ClCompile Include="NeuronCore.cpp" />
@@ -88,7 +97,6 @@
     <ClCompile Include="PQueue.cpp" />
     <ClCompile Include="Ptrlist.cpp" />
     <ClCompile Include="Renderer.cpp" />
-    <ClCompile Include="RenderTransforms.cpp" />
     <ClCompile Include="Rendfunc.cpp" />
     <ClCompile Include="Rendmode.cpp" />
     <ClCompile Include="ResourceStateTracker.cpp" />
@@ -238,7 +246,6 @@
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="RenderHandles.h" />
     <ClInclude Include="RenderStateCache.h" />
-    <ClInclude Include="RenderTransforms.h" />
     <ClInclude Include="RenderTypes.h" />
     <ClInclude Include="rendfunc.h" />
     <ClInclude Include="rendmode.h" />

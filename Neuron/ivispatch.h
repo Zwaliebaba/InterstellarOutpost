@@ -34,7 +34,7 @@
 #define	iV_PaletteSelect			pal_SelectPalette
 #include "piePalette.h"
 
-//matrixstuff
+// Matrix function aliases
 #define iV_setGeometricOffset		pie_setGeometricOffset
 #define iV_MatrixBegin				pie_MatBegin
 #define iV_MatrixEnd				pie_MatEnd
@@ -42,9 +42,7 @@
 #define iV_MatrixRotateY			pie_MatRotY
 #define iV_MatrixRotateZ			pie_MatRotZ
 #define iV_TRANSLATE				pie_TRANSLATE
-#define iV_SIN						SIN
-#define iV_COS						COS
 
-//heap crash
+// Memory aliases
 #define iV_HeapAlloc(size) MALLOC(size)
 #define iV_HeapFree(pointer,size) FREE(pointer)

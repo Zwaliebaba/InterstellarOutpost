@@ -1,4 +1,12 @@
+/*
+ * fractions.h
+ * 
+ * Floating-point math utilities and type definitions.
+ * All FRACT operations are now standard float arithmetic.
+ */
 #pragma once
+
+#include <cmath>
 
 #ifdef _DEBUG
 
@@ -15,30 +23,34 @@ SDWORD PerNumFunc(const char* File, UDWORD Line, SDWORD range, SDWORD a, SDWORD 
 
 #endif
 
+// Floating-point types
 using FRACT = float;
 using FRACT_D = float;
 
-#define ROUND(x) ((x)>=0 ? (SDWORD)((x) + 0.5) : (SDWORD)((x) - 0.5))
+// Rounding
+#define ROUND(x) ((x)>=0 ? static_cast<SDWORD>((x) + 0.5f) : static_cast<SDWORD>((x) - 0.5f))
 
-#define MAKEFRACT(x) ((FRACT)(x))
+// Type conversion (these are simple casts now)
+#define MAKEFRACT(x) static_cast<float>(x)
+#define MAKEINT(x) static_cast<SDWORD>(x)
+#define MAKEFRACT_D(x) static_cast<float>(x)
+#define MAKEINT_D(x) static_cast<SDWORD>(x)
+
+// Arithmetic operations (standard float operations)
 #define FRACTmul(x,y) ((x)*(y))
 #define FRACTdiv(x,y) ((x)/(y))
 #define FRACTmul_1(x,y) ((x)*(y))
 #define FRACTdiv_1(x,y) ((x)/(y))
-#define fSQRT(x) ((FRACT)sqrt(x))
-
-#define FRACTCONST(a,b) (((float)(a)) / ((float)(b)))
-#define FRACTabs(a) ((float)fabs(a))
-
-#define MAKEFRACT_D(x) ((FRACT_D)(x))
 #define FRACTmul_D(x,y) ((x)*(y))
 #define FRACTdiv_D(x,y) ((x)/(y))
-#define fSQRT_D(x) ((FRACT)sqrt(x))
-// Jeremy ... the usual leg breaking rule aplies if you remove this again
-#define iSQRT(x) ((FRACT)sqrt(x))
 
-#define MAKEINT(x) ((SDWORD)(x))
-#define MAKEINT_D(x) ((SDWORD)(x))
+// Constants
+#define FRACTCONST(a,b) (static_cast<float>(a) / static_cast<float>(b))
+#define FRACTabs(a) std::fabs(a)
 
-#define fastRoot(x,y) (sqrt(x * x + y * y))
+// Square root
+#define fSQRT(x) std::sqrt(static_cast<float>(x))
+#define fSQRT_D(x) std::sqrt(static_cast<float>(x))
+#define iSQRT(x) std::sqrt(static_cast<float>(x))
+#define fastRoot(x,y) std::sqrt((x)*(x) + (y)*(y))
 

@@ -439,10 +439,6 @@ BOOL frameInitialize(HINSTANCE hInst, const char* pWindowName, UDWORD width, UDW
   hInstance = hInst;
   bActiveDDraw = true;
 
-  /* Initialize the trig stuff */
-  if (!trigInitialize())
-    return FALSE;
-
   /* Initialize the windows stuff and open a window */
   if (!winInitApp(hInstance, pWindowName, width, height))
     return FALSE;
@@ -543,9 +539,6 @@ void frameShutDown(void)
 
   /* Destroy the Application window */
   DestroyWindow(hWndMain);
-
-  /* shutdown the trig stuff */
-  trigShutDown();
 
   // Shutdown the resource stuff
   resShutDown();

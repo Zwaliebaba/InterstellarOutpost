@@ -1,6 +1,5 @@
 #pragma once
 
-#include <d3d9.h>
 #include "ivisdef.h"
 
 /* DX9 Transformed and Lit Vertex (replaces D3DTLVERTEX) */

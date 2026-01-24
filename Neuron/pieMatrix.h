@@ -1,89 +1,150 @@
 /*
- * pieMatrix.h
+ * pieMatrix.h - Matrix and transform system
  *
- * Matrix functions for the rendering system.
- * Now uses floating-point math with DirectXMath.
+ * Uses DirectXMath for all matrix operations.
+ * 
+ * Key types:
+ *   Matrix     - DirectXMath-compatible 4x4 matrix (wraps XMFLOAT4X4)
+ *   psMatrix   - Pointer to current matrix in stack
+ * 
+ * Angle format: 65536 = 360 degrees
+ * SIN/COS: Return float [-1, 1]
  */
 
 #ifndef _pieMatrix_h
 #define _pieMatrix_h
 
 #include "pieDef.h"
-#include "MathCommon.h"
-#include <cmath>
+
+using namespace DirectX;
 
 /*
- * Floating-point 3x4 matrix structure (rotation + translation)
- * Layout compatible with DirectXMath for easy conversion.
+ * Matrix - 4x4 transform matrix (DirectXMath compatible)
  * 
- * | a  b  c  0 |   Row 0: X axis
- * | d  e  f  0 |   Row 1: Y axis  
- * | g  h  i  0 |   Row 2: Z axis
- * | j  k  l  1 |   Row 3: Translation
+ * Access patterns:
+ *   m.xm._11, m.xm._12  - XMFLOAT4X4 style
+ *   m.m[row][col]       - Array style
+ * - Array access: m.m[row][col]
+ * - Conversion to/from XMMATRIX
+ * 
+ * Layout (row-major):
+ * | _11 _12 _13 _14 |   Row 0: X axis
+ * | _21 _22 _23 _24 |   Row 1: Y axis  
+ * | _31 _32 _33 _34 |   Row 2: Z axis
+ * | _41 _42 _43 _44 |   Row 3: Translation
  */
-struct FMATRIX
+union Matrix
 {
-    float a, b, c;    // Row 0 (X axis)
-    float d, e, f;    // Row 1 (Y axis)
-    float g, h, i;    // Row 2 (Z axis)
-    float j, k, l;    // Row 3 (Translation)
+    XMFLOAT4X4 xm;      // DirectXMath storage
+    float m[4][4];      // Array access
+    
+    Matrix()
+    {
+        XMStoreFloat4x4(&xm, XMMatrixIdentity());
+    }
+    
+    Matrix(const XMFLOAT4X4& other) : xm(other) {}
+    
+    Matrix(FXMMATRIX other)
+    {
+        XMStoreFloat4x4(&xm, other);
+    }
+    
+    XMMATRIX IsXMMatrix() const
+    {
+        return XMLoadFloat4x4(&xm);
+    }
+    
+    Matrix& operator=(FXMMATRIX other)
+    {
+        XMStoreFloat4x4(&xm, other);
+        return *this;
+    }
+    
+    Matrix& operator=(const XMFLOAT4X4& other)
+    {
+        xm = other;
+        return *this;
+    }
+    
+    void SetIdentity()
+    {
+        XMStoreFloat4x4(&xm, XMMatrixIdentity());
+    }
 };
 
-// Global matrix pointer
+// Legacy typedefs for backward compatibility
+using GameMatrix = Matrix;
+using FMATRIX = Matrix;
+
+// Current matrix pointer (points into matrix stack)
+extern Matrix* psMatrix;
+
+
+
+// Current matrix pointer (points into matrix stack)
 extern FMATRIX* psMatrix;
 
 //*************************************************************************
-// Trigonometry - using std::sin/std::cos
-// Input: Legacy angle (65536 = 360 degrees)
-// Output: Floating-point result [-1, 1]
+// Trigonometry
+// Input: Angle (65536 = 360 degrees)
+// Output: float [-1, 1]
 //*************************************************************************
 
 #define SIN(X) Neuron::Math::SinF(X)
 #define COS(X) Neuron::Math::CosF(X)
 
 //*************************************************************************
-// Matrix operation macros - now use floating-point
+// Matrix Operation Macros - Use XMFLOAT4X4 naming (_11, _12, etc.)
+// 
+// Matrix layout:
+// | _11 _12 _13 _14 |   Row 0: X axis
+// | _21 _22 _23 _24 |   Row 1: Y axis
+// | _31 _32 _33 _34 |   Row 2: Z axis
+// | _41 _42 _43 _44 |   Row 3: Translation (x=_41, y=_42, z=_43)
 //*************************************************************************
 
 // Set translation directly
 #define pie_MATTRANS(X,Y,Z) { \
-    psMatrix->j = static_cast<float>(X); \
-    psMatrix->k = static_cast<float>(Y); \
-    psMatrix->l = static_cast<float>(Z); \
+    psMatrix->xm._41 = static_cast<float>(X); \
+    psMatrix->xm._42 = static_cast<float>(Y); \
+    psMatrix->xm._43 = static_cast<float>(Z); \
 }
 
 // Setup for projection (declares local variables)
 #define pie_SETUP_ROTATE_PROJECT \
-    float _ivx, _ivy, _ivz, _perspX, _perspY
+    XMVECTOR _pt, _tr; float _rx, _ry, _rz, _perspX, _perspY
 
-// Rotate and project to screen coordinates
+// Rotate and project to screen coordinates using DirectXMath
 #define pie_ROTATE_PROJECT(x,y,z,xs,ys) { \
-    _ivx = (x) * psMatrix->a + (y) * psMatrix->d + (z) * psMatrix->g + psMatrix->j; \
-    _ivy = (x) * psMatrix->b + (y) * psMatrix->e + (z) * psMatrix->h + psMatrix->k; \
-    _ivz = (x) * psMatrix->c + (y) * psMatrix->f + (z) * psMatrix->i + psMatrix->l; \
+    _pt = XMVectorSet(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z), 1.0f); \
+    _tr = XMVector3Transform(_pt, psMatrix->IsXMMatrix()); \
+    _rx = XMVectorGetX(_tr); _ry = XMVectorGetY(_tr); _rz = XMVectorGetZ(_tr); \
     _perspX = static_cast<float>(1 << rendSurface.xpshift); \
     _perspY = static_cast<float>(1 << rendSurface.ypshift); \
-    if (_ivz > 1.0f) { \
-        (xs) = rendSurface.xcentre + static_cast<int32>(_ivx * _perspX / _ivz); \
-        (ys) = rendSurface.ycentre - static_cast<int32>(_ivy * _perspY / _ivz); \
+    if (_rz > 1.0f) { \
+        (xs) = rendSurface.xcentre + static_cast<int32>(_rx * _perspX / _rz); \
+        (ys) = rendSurface.ycentre - static_cast<int32>(_ry * _perspY / _rz); \
     } else { \
         (xs) = LONG_WAY; \
         (ys) = LONG_WAY; \
     } \
 }
 
-// Rotate and translate (output as int32)
+// Rotate and translate (output as int32) using DirectXMath
 #define pie_ROTATE_TRANSLATE(x,y,z,xs,ys,zs) { \
-    xs = static_cast<int32>((x) * psMatrix->a + (y) * psMatrix->d + (z) * psMatrix->g + psMatrix->j); \
-    ys = static_cast<int32>((x) * psMatrix->b + (y) * psMatrix->e + (z) * psMatrix->h + psMatrix->k); \
-    zs = static_cast<int32>((x) * psMatrix->c + (y) * psMatrix->f + (z) * psMatrix->i + psMatrix->l); \
+    XMVECTOR _p = XMVectorSet(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z), 1.0f); \
+    XMVECTOR _t = XMVector3Transform(_p, psMatrix->IsXMMatrix()); \
+    xs = static_cast<int32>(XMVectorGetX(_t)); \
+    ys = static_cast<int32>(XMVectorGetY(_t)); \
+    zs = static_cast<int32>(XMVectorGetZ(_t)); \
 }
 
 // Apply translation in object space
 #define pie_TRANSLATE(x, y, z) { \
-    psMatrix->j += (x) * psMatrix->a + (y) * psMatrix->d + (z) * psMatrix->g; \
-    psMatrix->k += (x) * psMatrix->b + (y) * psMatrix->e + (z) * psMatrix->h; \
-    psMatrix->l += (x) * psMatrix->c + (y) * psMatrix->f + (z) * psMatrix->i; \
+    psMatrix->xm._41 += (x) * psMatrix->xm._11 + (y) * psMatrix->xm._21 + (z) * psMatrix->xm._31; \
+    psMatrix->xm._42 += (x) * psMatrix->xm._12 + (y) * psMatrix->xm._22 + (z) * psMatrix->xm._32; \
+    psMatrix->xm._43 += (x) * psMatrix->xm._13 + (y) * psMatrix->xm._23 + (z) * psMatrix->xm._33; \
 }
 
 // Check if polygon is clockwise (backface culling)
@@ -93,6 +154,7 @@ extern FMATRIX* psMatrix;
 //*************************************************************************
 // Matrix Functions
 //*************************************************************************
+
 
 extern void pie_MatInit(void);
 extern void pie_MatReset(void);
@@ -119,5 +181,33 @@ extern BOOL pie_PieClockwise(PIEVERTEX* s);
 // Legacy angle (65536 = 360°) to radians
 #define PIE_ANGLE_TO_RADIANS(angle) Neuron::Math::LegacyAngleToRadians(angle)
 #define PIE_RADIANS_TO_ANGLE(rad)   Neuron::Math::RadiansToLegacyAngle(rad)
+
+//*************************************************************************
+// DirectXMath Helpers
+//*************************************************************************
+
+// Get current matrix as XMMATRIX
+inline XMMATRIX pie_GetCurrentMatrix()
+{
+    return psMatrix->IsXMMatrix();
+}
+
+// Get current matrix as XMFLOAT4X4
+inline const XMFLOAT4X4& pie_GetCurrentMatrixF()
+{
+    return psMatrix->xm;
+}
+
+// Set current matrix from XMMATRIX
+inline void pie_SetCurrentMatrix(FXMMATRIX m)
+{
+    *psMatrix = m;
+}
+
+// Set current matrix from XMFLOAT4X4
+inline void pie_SetCurrentMatrixF(const XMFLOAT4X4& m)
+{
+    psMatrix->xm = m;
+}
 
 #endif

@@ -1567,9 +1567,9 @@ SDWORD bobTransporterHeight(void)
 
   angle = gameTime % 4320;
   val = angle / 12;
-  val = 10 * (SIN(DEG(val)));
+  float sinVal = 10 * (SIN(DEG(val)));
 
-  return (val / 4096);
+  return static_cast<SDWORD>(sinVal);
 }
 
 /*causes one of the mission buttons (Launch Button or Mission Timer) to start flashing*/

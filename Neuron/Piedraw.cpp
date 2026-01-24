@@ -1,5 +1,4 @@
 #include "pch.h"
-#include <d3d9.h>
 #include "d3drender.h"
 #include "imd.h"
 #include "ivisdef.h"
@@ -79,8 +78,6 @@ void SetBSPCameraPos(SDWORD x, SDWORD y, SDWORD z)
 
 void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD spec, int pieFlag, int pieFlagData)
 {
-  int32 rx, ry, rz;
-  int32 tzx, tzy;
   int32 tempY;
 
   int i, n;
@@ -182,6 +179,11 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   pVertices = shape->points;
   pPixels = &scrPoints[0];
 
+  // Get current matrix as XMMATRIX for efficient batch transformation
+  XMMATRIX mat = psMatrix->IsXMMatrix();
+  float perspX = static_cast<float>(1 << rendSurface.xpshift);
+  float perspY = static_cast<float>(1 << rendSurface.ypshift);
+  
   for (i = 0; i < shape->npoints; i++, pVertices++, pPixels++)
   {
     tempY = pVertices->y;
@@ -195,26 +197,30 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
       if (pVertices->y > 0)
         tempY = (pVertices->y * pieFlagData) / pie_RAISE_SCALE;
 
-    // Transform vertex by matrix (now floating-point)
-    float rx = pVertices->x * psMatrix->a + tempY * psMatrix->d + pVertices->z * psMatrix->g + psMatrix->j;
-    float ry = pVertices->x * psMatrix->b + tempY * psMatrix->e + pVertices->z * psMatrix->h + psMatrix->k;
-    float rz = pVertices->x * psMatrix->c + tempY * psMatrix->f + pVertices->z * psMatrix->i + psMatrix->l;
+    // Transform vertex using DirectXMath
+    XMVECTOR point = XMVectorSet(
+        static_cast<float>(pVertices->x), 
+        static_cast<float>(tempY), 
+        static_cast<float>(pVertices->z), 
+        1.0f
+    );
+    XMVECTOR transformed = XMVector3Transform(point, mat);
+    
+    float rx = XMVectorGetX(transformed);
+    float ry = XMVectorGetY(transformed);
+    float rz = XMVectorGetZ(transformed);
 
     // Depth for Z-buffer (scaled for compatibility)
     pPixels->d3dz = D3DVAL(rz / 4.0f);
 
-    // Perspective projection
-    float perspX = static_cast<float>(1 << rendSurface.xpshift);
-    float perspY = static_cast<float>(1 << rendSurface.ypshift);
-
     if (rz <= 1.0f)
     {
-      pPixels->d3dx = static_cast<float>(LONG_WAY);//just along way off screen
+      pPixels->d3dx = static_cast<float>(LONG_WAY);
       pPixels->d3dy = static_cast<float>(LONG_WAY);
     }
     else if (pPixels->d3dz < D3DVAL(MIN_STRETCHED_Z))
     {
-      pPixels->d3dx = static_cast<float>(LONG_WAY);//just along way off screen
+      pPixels->d3dx = static_cast<float>(LONG_WAY);
       pPixels->d3dy = static_cast<float>(LONG_WAY);
     }
     else

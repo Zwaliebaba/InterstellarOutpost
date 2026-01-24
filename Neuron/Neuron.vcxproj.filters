@@ -283,7 +283,6 @@
     <ClCompile Include="NetPlayCompat.cpp">
       <Filter>Network</Filter>
     </ClCompile>
-    <ClCompile Include="RenderTransforms.cpp" />
     <ClCompile Include="DX9Backend.cpp">
       <Filter>Graphics</Filter>
     </ClCompile>
@@ -651,7 +650,6 @@
     </ClInclude>
     <ClInclude Include="RenderHandles.h" />
     <ClInclude Include="RenderStateCache.h" />
-    <ClInclude Include="RenderTransforms.h" />
     <ClInclude Include="RenderCompat.h" />
     <ClInclude Include="DX9Backend.h">
       <Filter>Graphics</Filter>

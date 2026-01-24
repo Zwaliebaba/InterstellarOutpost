@@ -355,7 +355,7 @@ namespace Renderer
     void SetGeometricOffset(int32_t x, int32_t y);
 
     //-------------------------------------------------------------------------
-    // Transform Stack (wrapper for RenderTransforms)
+    // Transform Stack
     //-------------------------------------------------------------------------
 
     /*

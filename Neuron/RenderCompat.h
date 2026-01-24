@@ -22,7 +22,6 @@
 // New unified API
 #include "Renderer.h"
 #include "RenderStateCache.h"
-#include "RenderTransforms.h"
 
 // Legacy PIE headers (for compatibility during transition)
 #include "piedef.h"
@@ -35,7 +34,6 @@
 //=============================================================================
 // Migration Macros
 // Enable these to automatically redirect PIE calls to Renderer API.
-// Uncomment sections as migration progresses.
 //=============================================================================
 
 // Uncomment to redirect 2D drawing:
@@ -61,15 +59,6 @@
 /*
 #define pie_GlobalRenderBegin()      Renderer::BeginFrame()
 #define pie_GlobalRenderEnd()        Renderer::EndFrame()
-*/
-
-// Uncomment to redirect matrix operations:
-/*
-#define pie_MatBegin()               RenderTransforms::Get().PushMatrix()
-#define pie_MatEnd()                 RenderTransforms::Get().PopMatrix()
-#define pie_MatRotX(a)               RenderTransforms::Get().RotateX(a)
-#define pie_MatRotY(a)               RenderTransforms::Get().RotateY(a)
-#define pie_MatRotZ(a)               RenderTransforms::Get().RotateZ(a)
 */
 
 //=============================================================================
@@ -132,56 +121,38 @@ namespace RenderCompat
     }
 
     //=========================================================================
-    // DirectXMath Conversion Helpers for Legacy Code
+    // DirectXMath Conversion Helpers
     //=========================================================================
 
-    // Convert legacy FMATRIX to DirectXMath XMFLOAT4X4
-    inline XMFLOAT4X4 FMatrixToXMFloat4x4(const FMATRIX* pMatrix)
+    // Get XMFLOAT4X4 from Matrix
+    inline const XMFLOAT4X4& MatrixToXMFloat4x4(const Matrix* pMatrix)
     {
-        XMFLOAT4X4 result;
+        static XMFLOAT4X4 identity;
         if (pMatrix)
         {
-            // FMATRIX now uses float directly, no scaling needed
-            result._11 = pMatrix->a; result._12 = pMatrix->b; result._13 = pMatrix->c; result._14 = 0.0f;
-            result._21 = pMatrix->d; result._22 = pMatrix->e; result._23 = pMatrix->f; result._24 = 0.0f;
-            result._31 = pMatrix->g; result._32 = pMatrix->h; result._33 = pMatrix->i; result._34 = 0.0f;
-            result._41 = pMatrix->j; result._42 = pMatrix->k; result._43 = pMatrix->l; result._44 = 1.0f;
+            return pMatrix->xm;
         }
-        else
-        {
-            XMStoreFloat4x4(&result, XMMatrixIdentity());
-        }
-        return result;
+        XMStoreFloat4x4(&identity, XMMatrixIdentity());
+        return identity;
     }
 
-    // Convert DirectXMath XMFLOAT4X4 to legacy FMATRIX
-    inline void XMFloat4x4ToFMatrix(const XMFLOAT4X4& matrix, FMATRIX* pMatrix)
+    // Get XMMATRIX from Matrix
+    inline XMMATRIX MatrixToXMMatrix(const Matrix* pMatrix)
     {
         if (pMatrix)
         {
-            // Direct copy, no scaling needed
-            pMatrix->a = matrix._11;
-            pMatrix->b = matrix._12;
-            pMatrix->c = matrix._13;
-            pMatrix->d = matrix._21;
-            pMatrix->e = matrix._22;
-            pMatrix->f = matrix._23;
-            pMatrix->g = matrix._31;
-            pMatrix->h = matrix._32;
-            pMatrix->i = matrix._33;
-            pMatrix->j = matrix._41;
-            pMatrix->k = matrix._42;
-            pMatrix->l = matrix._43;
+            return pMatrix->IsXMMatrix();
         }
+        return XMMatrixIdentity();
     }
 
-    // Convert legacy iVector to DirectXMath XMVECTOR
+    // Convert iVector to XMVECTOR
     inline XMVECTOR iVectorToXMVector(const iVector& v)
     {
         return XMVectorSet(static_cast<float>(v.x), static_cast<float>(v.y), static_cast<float>(v.z), 0.0f);
     }
 
-    // Convert DirectXMath XMVECTOR to legacy iVector
+    // Convert XMVECTOR to iVector
     inline iVector XMVectorToiVector(FXMVECTOR v)
     {
         iVector result;
@@ -191,13 +162,12 @@ namespace RenderCompat
         return result;
     }
 
-    // Convert legacy angle (0-65536 = 0-360 degrees) to radians
+    // Angle conversion (65536 = 360 degrees)
     inline float LegacyAngleToRadians(int32_t angle)
     {
         return (static_cast<float>(angle) / 65536.0f) * XM_2PI;
     }
 
-    // Convert radians to legacy angle (0-65536 = 0-360 degrees)
     inline int32_t RadiansToLegacyAngle(float radians)
     {
         return static_cast<int32_t>((radians / XM_2PI) * 65536.0f);

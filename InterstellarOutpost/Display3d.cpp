@@ -279,12 +279,11 @@ UDWORD lastDestAssignation = 0;
 
 BOOL bSensorTargetting = FALSE;
 BOOL bDestTargetting = FALSE;
-//DROID	*psSensorDroid = NULL;
+
 BASE_OBJECT* psSensorObj = nullptr;
 UDWORD destTargetX, destTargetY;
 UDWORD destTileX = 0, destTileY = 0;
 
-#define	ONE_PERCENT		41	// 4096/100
 #define	TARGET_TO_SENSOR_TIME	((4*(GAME_TICKS_PER_SEC))/5)
 #define	DEST_TARGET_TIME	(GAME_TICKS_PER_SEC/4)
 
@@ -3844,19 +3843,20 @@ void scaleMatrix(UDWORD percent)
   if (percent == 100)
     return;
 
-  SDWORD scaleFactor = percent * ONE_PERCENT;
+  float scaleFactor = static_cast<float>(percent) / 100.0f;
 
-  psMatrix->a = psMatrix->a * scaleFactor / 4096;
-  psMatrix->b = psMatrix->b * scaleFactor / 4096;
-  psMatrix->c = psMatrix->c * scaleFactor / 4096;
+  // Scale the rotation part of the matrix (3x3 upper-left)
+  psMatrix->xm._11 *= scaleFactor;
+  psMatrix->xm._12 *= scaleFactor;
+  psMatrix->xm._13 *= scaleFactor;
 
-  psMatrix->d = psMatrix->d * scaleFactor / 4096;
-  psMatrix->e = psMatrix->e * scaleFactor / 4096;
-  psMatrix->f = psMatrix->f * scaleFactor / 4096;
+  psMatrix->xm._21 *= scaleFactor;
+  psMatrix->xm._22 *= scaleFactor;
+  psMatrix->xm._23 *= scaleFactor;
 
-  psMatrix->g = psMatrix->g * scaleFactor / 4096;
-  psMatrix->h = psMatrix->h * scaleFactor / 4096;
-  psMatrix->i = psMatrix->i * scaleFactor / 4096;
+  psMatrix->xm._31 *= scaleFactor;
+  psMatrix->xm._32 *= scaleFactor;
+  psMatrix->xm._33 *= scaleFactor;
 }
 
 /* Flattens an imd to the landscape and handles 4 different rotations */
@@ -4610,17 +4610,14 @@ void testEffect2(UDWORD player)
           xDif = radius * SIN(DEG(val));
           yDif = radius * COS(DEG(val));
 
-          xDif = xDif / 4096;	 // cos it's fixed point
-          yDif = yDif / 4096;
-
-          pos.x = psStructure->x + xDif;
-          pos.z = psStructure->y + yDif;
+          pos.x = psStructure->x + static_cast<SDWORD>(xDif);
+          pos.z = psStructure->y + static_cast<SDWORD>(yDif);
           pos.y = map_Height(pos.x, pos.z) + 64 + i * 20;	// 64 up to get to base of spire
           effectGiveAuxVar(50);	// half normal plasma size...
           addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE, nullptr, 0);
 
-          pos.x = psStructure->x - xDif;
-          pos.z = psStructure->y - yDif;
+          pos.x = psStructure->x - static_cast<SDWORD>(xDif);
+          pos.z = psStructure->y - static_cast<SDWORD>(yDif);
           //					pos.y = map_Height(pos.x,pos.z) + 64 + (i*20);	// 64 up to get to base of spire
           effectGiveAuxVar(50);	// half normal plasma size...
 
@@ -4648,15 +4645,13 @@ void testEffect2(UDWORD player)
             radius = psStructure->sDisplay.imd->radius;
             xDif = radius * SIN(DEG(val));
             yDif = radius * COS(DEG(val));
-            xDif = xDif / 4096;	 // cos it's fixed point
-            yDif = yDif / 4096;
-            pos.x = psStructure->x + xDif;
-            pos.z = psStructure->y + yDif;
+            pos.x = psStructure->x + static_cast<SDWORD>(xDif);
+            pos.z = psStructure->y + static_cast<SDWORD>(yDif);
             pos.y = map_Height(pos.x, pos.z) + psStructure->sDisplay.imd->ymax;
             effectGiveAuxVar(30 + bFXSize);	// half normal plasma size...
             addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE, nullptr, 0);
-            pos.x = psStructure->x - xDif;
-            pos.z = psStructure->y - yDif;	// buildings are level!
+            pos.x = psStructure->x - static_cast<SDWORD>(xDif);
+            pos.z = psStructure->y - static_cast<SDWORD>(yDif);	// buildings are level!
             //				pos.y = map_Height(pos.x,pos.z) + psStructure->sDisplay->ymax; 
             effectGiveAuxVar(30 + bFXSize);	// half normal plasma size...
             addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE, nullptr, 0);
@@ -4702,17 +4697,16 @@ void showSensorRange1(DROID* psDroid)
 {
   iVector pos;
 
+
   UDWORD angle = gameTime % 3600;
   SDWORD val = angle / 10;
   UDWORD sensorRange = asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].range;
   SDWORD radius = sensorRange;
-  SDWORD xDif = radius * SIN(DEG(val));
-  SDWORD yDif = radius * COS(DEG(val));
+  float xDif = radius * SIN(DEG(val));
+  float yDif = radius * COS(DEG(val));
 
-  xDif = xDif / 4096;	 // cos it's fixed point
-  yDif = yDif / 4096;
-  pos.x = psDroid->x - xDif;
-  pos.z = psDroid->y - yDif;
+  pos.x = psDroid->x - static_cast<SDWORD>(xDif);
+  pos.z = psDroid->y - static_cast<SDWORD>(yDif);
   pos.y = map_Height(pos.x, pos.z) + 16;	// 64 up to get to base of spire
   effectGiveAuxVar(80);	// half normal plasma size...
   addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE, nullptr, 0);
@@ -4739,13 +4733,11 @@ void showSensorRange2(BASE_OBJECT* psObj)
     }
 
     SDWORD radius = sensorRange;
-    SDWORD xDif = radius * SIN(DEG(i));
-    SDWORD yDif = radius * COS(DEG(i));
+    float xDif = radius * SIN(DEG(i));
+    float yDif = radius * COS(DEG(i));
 
-    xDif = xDif / 4096;	 // cos it's fixed point
-    yDif = yDif / 4096;
-    pos.x = psObj->x - xDif;
-    pos.z = psObj->y - yDif;
+    pos.x = psObj->x - static_cast<SDWORD>(xDif);
+    pos.z = psObj->y - static_cast<SDWORD>(yDif);
     pos.y = map_Height(pos.x, pos.z) + 16;	// 64 up to get to base of spire
     effectGiveAuxVar(80);	// half normal plasma size...
     if (bBuilding)
