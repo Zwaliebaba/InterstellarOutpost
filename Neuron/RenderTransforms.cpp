@@ -1,60 +1,58 @@
-/*
- * RenderTransforms.cpp
- *
- * Implementation of modern transform stack.
- * Uses DirectXMath for all matrix operations.
- * Wraps legacy pieMatrix functions during transition.
- */
 #include "pch.h"
-
-// Include legacy matrix system FIRST (before RenderTransforms.h)
-#include "piedef.h"
-#include "pieMatrix.h"
-#include "rendMode.h"
-
 #include "RenderTransforms.h"
 #include "IRenderBackend.h"
+#include "rendMode.h"
+#include "piedef.h"
 
 //=============================================================================
-// Matrix Stack Operations
+// Internal Matrix Stack (replaces SDMATRIX aMatrixStack)
+//=============================================================================
+
+static XMFLOAT4X4 g_matrixStack[RenderTransforms::MaxStackDepth];
+static int32_t g_matrixIndex = 0;
+
+//=============================================================================
+// RenderTransforms Implementation
 //=============================================================================
 
 void RenderTransforms::Reset()
 {
-    m_stackDepth = 0;
-    m_offsetX = 0;
-    m_offsetY = 0;
-    XMStoreFloat4x4(&m_viewMatrix, XMMatrixIdentity());
-    XMStoreFloat4x4(&m_projMatrix, XMMatrixIdentity());
+  m_stackDepth = 0;
+  g_matrixIndex = 0;
+  m_offsetX = 0;
+  m_offsetY = 0;
 
-    // Reset legacy system - use pie_MatInit which is the public initializer
-    pie_MatInit();
+  // Initialize all stack entries to identity
+  for (int i = 0; i < MaxStackDepth; i++) XMStoreFloat4x4(&g_matrixStack[i], XMMatrixIdentity());
+
+  XMStoreFloat4x4(&m_viewMatrix, XMMatrixIdentity());
+  XMStoreFloat4x4(&m_projMatrix, XMMatrixIdentity());
 }
 
 void RenderTransforms::ResetStack()
 {
-    m_stackDepth = 0;
-    // Push then pop to reset to base state
-    // pie_MatReset is static, so we use MatInit
-    pie_MatInit();
+  m_stackDepth = 0;
+  g_matrixIndex = 0;
+  XMStoreFloat4x4(&g_matrixStack[0], XMMatrixIdentity());
 }
 
 void RenderTransforms::PushMatrix()
 {
-    if (m_stackDepth < MaxStackDepth - 1)
-    {
-        m_stackDepth++;
-        pie_MatBegin();
-    }
+  if (g_matrixIndex < MaxStackDepth - 1)
+  {
+    g_matrixStack[g_matrixIndex + 1] = g_matrixStack[g_matrixIndex];
+    g_matrixIndex++;
+    m_stackDepth++;
+  }
 }
 
 void RenderTransforms::PopMatrix()
 {
-    if (m_stackDepth > 0)
-    {
-        m_stackDepth--;
-        pie_MatEnd();
-    }
+  if (g_matrixIndex > 0)
+  {
+    g_matrixIndex--;
+    m_stackDepth--;
+  }
 }
 
 //=============================================================================
@@ -63,166 +61,163 @@ void RenderTransforms::PopMatrix()
 
 void RenderTransforms::Translate(int32_t x, int32_t y, int32_t z)
 {
-    // Use legacy macro which modifies psMatrix directly
-    pie_TRANSLATE(x, y, z);
+  // Load current matrix
+  XMMATRIX current = XMLoadFloat4x4(&g_matrixStack[g_matrixIndex]);
+
+  // Create translation matrix and multiply
+  XMMATRIX translation = XMMatrixTranslation(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z));
+
+  // Apply translation (post-multiply for consistency with legacy behavior)
+  XMMATRIX result = XMMatrixMultiply(current, translation);
+  XMStoreFloat4x4(&g_matrixStack[g_matrixIndex], result);
 }
 
 void RenderTransforms::Translate(float x, float y, float z)
 {
-    // Convert float to integer for legacy system
-    Translate(static_cast<int32_t>(x), static_cast<int32_t>(y), static_cast<int32_t>(z));
+  XMMATRIX current = XMLoadFloat4x4(&g_matrixStack[g_matrixIndex]);
+  XMMATRIX translation = XMMatrixTranslation(x, y, z);
+  XMMATRIX result = XMMatrixMultiply(current, translation);
+  XMStoreFloat4x4(&g_matrixStack[g_matrixIndex], result);
 }
 
 void RenderTransforms::RotateX(int32_t angle)
 {
-    pie_MatRotX(angle);
+  if (angle == 0) return;
+
+  float radians = LegacyAngleToRadians(angle);
+  XMMATRIX current = XMLoadFloat4x4(&g_matrixStack[g_matrixIndex]);
+  XMMATRIX rotation = XMMatrixRotationX(radians);
+  XMMATRIX result = XMMatrixMultiply(rotation, current);
+  XMStoreFloat4x4(&g_matrixStack[g_matrixIndex], result);
 }
 
 void RenderTransforms::RotateY(int32_t angle)
 {
-    pie_MatRotY(angle);
+  if (angle == 0) return;
+
+  float radians = LegacyAngleToRadians(angle);
+  XMMATRIX current = XMLoadFloat4x4(&g_matrixStack[g_matrixIndex]);
+  XMMATRIX rotation = XMMatrixRotationY(radians);
+  XMMATRIX result = XMMatrixMultiply(rotation, current);
+  XMStoreFloat4x4(&g_matrixStack[g_matrixIndex], result);
 }
 
 void RenderTransforms::RotateZ(int32_t angle)
 {
-    pie_MatRotZ(angle);
+  if (angle == 0) return;
+
+  float radians = LegacyAngleToRadians(angle);
+  XMMATRIX current = XMLoadFloat4x4(&g_matrixStack[g_matrixIndex]);
+  XMMATRIX rotation = XMMatrixRotationZ(radians);
+  XMMATRIX result = XMMatrixMultiply(rotation, current);
+  XMStoreFloat4x4(&g_matrixStack[g_matrixIndex], result);
 }
 
 void RenderTransforms::SetTranslation(int32_t x, int32_t y, int32_t z)
 {
-    pie_MATTRANS(x, y, z);
+  // Set translation component directly (used by pie_MATTRANS)
+  g_matrixStack[g_matrixIndex]._41 = static_cast<float>(x);
+  g_matrixStack[g_matrixIndex]._42 = static_cast<float>(y);
+  g_matrixStack[g_matrixIndex]._43 = static_cast<float>(z);
 }
 
 //=============================================================================
 // Projection
 //=============================================================================
 
-int32_t RenderTransforms::RotateProject(const iVector* v3d, iPoint* v2d)
+int32_t RenderTransforms::RotateProject(const iVector *v3d, iPoint *v2d)
 {
-    return pie_RotProj(const_cast<iVector*>(v3d), v2d);
+  // Transform point by current matrix
+  XMMATRIX mat = XMLoadFloat4x4(&g_matrixStack[g_matrixIndex]);
+  XMVECTOR point = XMVectorSet(static_cast<float>(v3d->x), static_cast<float>(v3d->y), static_cast<float>(v3d->z), 1.0f);
+
+  XMVECTOR transformed = XMVector3Transform(point, mat);
+
+  float x = XMVectorGetX(transformed);
+  float y = XMVectorGetY(transformed);
+  float z = XMVectorGetZ(transformed);
+
+  // Perspective divide using rendSurface parameters
+  int32_t zz = static_cast<int32_t>(z) >> STRETCHED_Z_SHIFT;
+
+  float zfx = z / static_cast<float>(1 << rendSurface.xpshift);
+  float zfy = z / static_cast<float>(1 << rendSurface.ypshift);
+
+  if (zfx <= 0.0f || zfy <= 0.0f || zz < MIN_STRETCHED_Z)
+  {
+    v2d->x = LONG_WAY;
+    v2d->y = LONG_WAY;
+  }
+  else
+  {
+    v2d->x = m_offsetX + static_cast<int32_t>(x / zfx);
+    v2d->y = m_offsetY - static_cast<int32_t>(y / zfy);
+  }
+
+  return zz;
 }
 
 void RenderTransforms::SetGeometricOffset(int32_t x, int32_t y)
 {
-    m_offsetX = x;
-    m_offsetY = y;
-    pie_SetGeometricOffset(x, y);
+  m_offsetX = x;
+  m_offsetY = y;
+  rendSurface.xcentre = x;
+  rendSurface.ycentre = y;
 }
 
 //=============================================================================
-// Modern API - DirectXMath Implementation
+// Modern API - Direct XMMATRIX Access
 //=============================================================================
 
-XMFLOAT4X4 RenderTransforms::GetCurrentMatrix() const
+XMFLOAT4X4 RenderTransforms::GetCurrentMatrix() const { return g_matrixStack[g_matrixIndex]; }
+
+XMMATRIX XM_CALLCONV RenderTransforms::GetCurrentMatrixAligned() const { return XMLoadFloat4x4(&g_matrixStack[g_matrixIndex]); }
+
+void RenderTransforms::SetCurrentMatrix(const XMFLOAT4X4 &matrix) { g_matrixStack[g_matrixIndex] = matrix; }
+
+void XM_CALLCONV RenderTransforms::SetCurrentMatrix(FXMMATRIX matrix) { XMStoreFloat4x4(&g_matrixStack[g_matrixIndex], matrix); }
+
+void RenderTransforms::ApplyToBackend(IRenderBackend *backend)
 {
-    // Convert legacy SDMATRIX to XMFLOAT4X4
-    // Legacy format: 3x3 rotation (a-i) + translation (j,k,l) in fixed-point
-    XMFLOAT4X4 mat;
-    XMStoreFloat4x4(&mat, XMMatrixIdentity());
+  if (!backend) return;
 
-    if (psMatrix)
-    {
-        const float scale = 1.0f / static_cast<float>(FP12_MULT_VAL);
-
-        // Row 0
-        mat._11 = psMatrix->a * scale;
-        mat._12 = psMatrix->b * scale;
-        mat._13 = psMatrix->c * scale;
-        mat._14 = 0.0f;
-
-        // Row 1
-        mat._21 = psMatrix->d * scale;
-        mat._22 = psMatrix->e * scale;
-        mat._23 = psMatrix->f * scale;
-        mat._24 = 0.0f;
-
-        // Row 2
-        mat._31 = psMatrix->g * scale;
-        mat._32 = psMatrix->h * scale;
-        mat._33 = psMatrix->i * scale;
-        mat._34 = 0.0f;
-
-        // Row 3 (translation)
-        mat._41 = psMatrix->j * scale;
-        mat._42 = psMatrix->k * scale;
-        mat._43 = psMatrix->l * scale;
-        mat._44 = 1.0f;
-    }
-
-    return mat;
-}
-
-XMMATRIX XM_CALLCONV RenderTransforms::GetCurrentMatrixAligned() const
-{
-    return XMLoadFloat4x4(&GetCurrentMatrix());
-}
-
-void RenderTransforms::SetCurrentMatrix(const XMFLOAT4X4& matrix)
-{
-    // Convert XMFLOAT4X4 to legacy SDMATRIX
-    if (psMatrix)
-    {
-        const float scale = static_cast<float>(FP12_MULT_VAL);
-
-        psMatrix->a = static_cast<int32_t>(matrix._11 * scale);
-        psMatrix->b = static_cast<int32_t>(matrix._12 * scale);
-        psMatrix->c = static_cast<int32_t>(matrix._13 * scale);
-
-        psMatrix->d = static_cast<int32_t>(matrix._21 * scale);
-        psMatrix->e = static_cast<int32_t>(matrix._22 * scale);
-        psMatrix->f = static_cast<int32_t>(matrix._23 * scale);
-
-        psMatrix->g = static_cast<int32_t>(matrix._31 * scale);
-        psMatrix->h = static_cast<int32_t>(matrix._32 * scale);
-        psMatrix->i = static_cast<int32_t>(matrix._33 * scale);
-
-        psMatrix->j = static_cast<int32_t>(matrix._41 * scale);
-        psMatrix->k = static_cast<int32_t>(matrix._42 * scale);
-        psMatrix->l = static_cast<int32_t>(matrix._43 * scale);
-    }
-}
-
-void XM_CALLCONV RenderTransforms::SetCurrentMatrix(FXMMATRIX matrix)
-{
-    XMFLOAT4X4 mat;
-    XMStoreFloat4x4(&mat, matrix);
-    SetCurrentMatrix(mat);
-}
-
-void RenderTransforms::ApplyToBackend(IRenderBackend* backend)
-{
-    if (!backend)
-        return;
-
-    // Apply world matrix
-    XMFLOAT4X4 worldMatrix = GetCurrentMatrix();
-    backend->SetWorldMatrix(worldMatrix);
-
-    // Apply view and projection
-    backend->SetViewMatrix(m_viewMatrix);
-    backend->SetProjectionMatrix(m_projMatrix);
+  backend->SetWorldMatrix(g_matrixStack[g_matrixIndex]);
+  backend->SetViewMatrix(m_viewMatrix);
+  backend->SetProjectionMatrix(m_projMatrix);
 }
 
 //=============================================================================
-// View/Projection Setup - Using DirectXMath
+// View/Projection Setup
 //=============================================================================
 
-void RenderTransforms::SetViewLookAt(float eyeX, float eyeY, float eyeZ,
-                                     float targetX, float targetY, float targetZ,
-                                     float upX, float upY, float upZ)
+void RenderTransforms::SetViewLookAt(float eyeX, float eyeY, float eyeZ, float targetX, float targetY, float targetZ, float upX, float upY, float upZ)
 {
-    // Use DirectXMath XMMatrixLookAtLH for proper left-handed view matrix
-    XMVECTOR eye = XMVectorSet(eyeX, eyeY, eyeZ, 0.0f);
-    XMVECTOR target = XMVectorSet(targetX, targetY, targetZ, 0.0f);
-    XMVECTOR up = XMVectorSet(upX, upY, upZ, 0.0f);
+  XMVECTOR eye = XMVectorSet(eyeX, eyeY, eyeZ, 0.0f);
+  XMVECTOR target = XMVectorSet(targetX, targetY, targetZ, 0.0f);
+  XMVECTOR up = XMVectorSet(upX, upY, upZ, 0.0f);
 
-    XMMATRIX viewMatrix = XMMatrixLookAtLH(eye, target, up);
-    XMStoreFloat4x4(&m_viewMatrix, viewMatrix);
+  XMMATRIX viewMatrix = XMMatrixLookAtLH(eye, target, up);
+  XMStoreFloat4x4(&m_viewMatrix, viewMatrix);
 }
 
 void RenderTransforms::SetPerspective(float fovY, float aspect, float nearZ, float farZ)
 {
-    // Use DirectXMath XMMatrixPerspectiveFovLH for proper left-handed projection
-    XMMATRIX projMatrix = XMMatrixPerspectiveFovLH(fovY, aspect, nearZ, farZ);
-    XMStoreFloat4x4(&m_projMatrix, projMatrix);
+  XMMATRIX projMatrix = XMMatrixPerspectiveFovLH(fovY, aspect, nearZ, farZ);
+  XMStoreFloat4x4(&m_projMatrix, projMatrix);
+}
+
+//=============================================================================
+// Legacy Compatibility - These expose the internal state for pieMatrix.cpp
+//=============================================================================
+
+// Expose internal matrix for legacy code that needs direct SDMATRIX access
+namespace RenderTransformsInternal
+{
+  XMFLOAT4X4 *GetMatrixStack() { return g_matrixStack; }
+  int32_t *GetMatrixIndex() { return &g_matrixIndex; }
+
+  void EnsureInitialized()
+  {
+    /* No longer needed - sin/cos use std::sin/cos */
+  }
 }

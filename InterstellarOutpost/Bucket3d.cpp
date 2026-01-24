@@ -23,7 +23,6 @@
 #define CLIP_RIGHT	((SDWORD)DISP_WIDTH())
 #define CLIP_TOP	(0)
 #define CLIP_BOTTOM ((SDWORD)DISP_HEIGHT)
-//scale depth = 1<<FP12_SHIFT>>STRETCHED_Z_SHIFT<<xpshift
 #define SCALE_DEPTH (FP12_MULTIPLIER)
 
 using BUCKET_TAG = struct _bucket_tag

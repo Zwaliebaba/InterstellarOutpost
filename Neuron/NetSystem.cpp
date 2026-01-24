@@ -1,13 +1,6 @@
-/*
- * NetSystem.cpp
- *
- * WinSock2 UDP networking implementation.
- * Replaces DirectPlay with modern socket-based networking.
- */
 #include "pch.h"
 #include "NetSystem.h"
 #include "GTime.h"
-#include <algorithm>
 
 #ifdef min
 #undef min

@@ -1,14 +1,4 @@
-/*
- * NetSystem.h
- *
- * Modern UDP networking system replacing DirectPlay.
- * Provides session discovery, player management, and message passing.
- */
 #pragma once
-
-#include "pieTypes.h"
-
-#pragma comment(lib, "Ws2_32.lib")
 
 //-----------------------------------------------------------------------------
 // Network Constants

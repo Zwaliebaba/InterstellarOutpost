@@ -81,4 +81,77 @@ namespace Neuron::Math
 
   template <typename T>
   constexpr bool IsDivisible(T value, T divisor) { return (value / divisor) * divisor == value; }
+
+  //=========================================================================
+  // Angle Conversion Utilities
+  // Legacy system uses integer angles: 65536 = 360 degrees = 2*PI radians
+  // These helpers convert between legacy angles and radians.
+  //=========================================================================
+
+  // Constants
+  constexpr float PI_F = 3.14159265358979323846f;
+  constexpr float TWO_PI_F = 6.28318530717958647692f;
+  constexpr float LEGACY_ANGLE_TO_RAD = TWO_PI_F / 65536.0f;
+  constexpr float RAD_TO_LEGACY_ANGLE = 65536.0f / TWO_PI_F;
+
+  // Fixed-point scale (FP12 = multiply by 4096)
+  constexpr float FP12_SCALE_F = 4096.0f;
+
+  /**
+   * Convert legacy angle (0-65536 = 0-360°) to radians.
+   */
+  [[nodiscard]] constexpr float LegacyAngleToRadians(int32_t angle) noexcept
+  {
+    return static_cast<float>(angle) * LEGACY_ANGLE_TO_RAD;
+  }
+
+  /**
+   * Convert radians to legacy angle (0-65536 = 0-360°).
+   */
+  [[nodiscard]] constexpr int32_t RadiansToLegacyAngle(float radians) noexcept
+  {
+    return static_cast<int32_t>(radians * RAD_TO_LEGACY_ANGLE);
+  }
+
+  /**
+   * Sine of legacy angle, returns floating-point result.
+   * @param angle Legacy angle (65536 = 360 degrees)
+   * @return sin(angle) in range [-1, 1]
+   */
+  [[nodiscard]] inline float SinF(int32_t angle) noexcept
+  {
+    return std::sin(LegacyAngleToRadians(angle));
+  }
+
+  /**
+   * Cosine of legacy angle, returns floating-point result.
+   * @param angle Legacy angle (65536 = 360 degrees)
+   * @return cos(angle) in range [-1, 1]
+   */
+  [[nodiscard]] inline float CosF(int32_t angle) noexcept
+  {
+    return std::cos(LegacyAngleToRadians(angle));
+  }
+
+  /**
+   * Sine of legacy angle, returns FP12 fixed-point result.
+   * Compatible with legacy code expecting integer results.
+   * @param angle Legacy angle (65536 = 360 degrees)
+   * @return sin(angle) * 4096
+   */
+  [[nodiscard]] inline int32_t SinFP12(int32_t angle) noexcept
+  {
+    return static_cast<int32_t>(std::sin(LegacyAngleToRadians(angle)) * FP12_SCALE_F);
+  }
+
+  /**
+   * Cosine of legacy angle, returns FP12 fixed-point result.
+   * Compatible with legacy code expecting integer results.
+   * @param angle Legacy angle (65536 = 360 degrees)
+   * @return cos(angle) * 4096
+   */
+  [[nodiscard]] inline int32_t CosFP12(int32_t angle) noexcept
+  {
+    return static_cast<int32_t>(std::cos(LegacyAngleToRadians(angle)) * FP12_SCALE_F);
+  }
 }

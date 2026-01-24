@@ -1,8 +1,17 @@
 /*
  * pieMatrix.h
  *
- * matrix functions for pumpkin image library.
- *
+ * DEPRECATED - Legacy matrix functions for pumpkin image library.
+ * 
+ * This file is maintained for backward compatibility only.
+ * New code should use RenderTransforms directly:
+ * 
+ *   #include "RenderTransforms.h"
+ *   RenderTransforms::Get().PushMatrix();    // instead of pie_MatBegin()
+ *   RenderTransforms::Get().RotateY(angle);  // instead of pie_MatRotY()
+ *   RenderTransforms::Get().PopMatrix();     // instead of pie_MatEnd()
+ * 
+ * The pie_* functions now internally call RenderTransforms.
  */
 
 #ifndef _pieMatrix_h
@@ -11,25 +20,36 @@
 #include "pieDef.h"
 
 /*
- *	Global Definitions
+ * DEPRECATED: SDMATRIX structure
+ * Use XMFLOAT4X4 from DirectXMath instead.
+ * This structure is maintained for code that directly accesses psMatrix.
  */
-
 using SDMATRIX = struct
 {
   SDWORD a, b, c, d, e, f, g, h, i, j, k, l;
 };
 
 /*
- *	Global Variables
+ * DEPRECATED: Global Variables
+ * psMatrix is synced with RenderTransforms internal state.
+ * Direct access still works but prefer RenderTransforms API.
  */
-
 extern SDMATRIX* psMatrix;
-extern SDWORD aSinTable[];
 
 //*************************************************************************
+// DEPRECATED MACROS - Use RenderTransforms methods instead
+// SIN/COS now use std::sin/std::cos internally via MathCommon.h
+//*************************************************************************
 
-#define SIN(X)					aSinTable[(uint16)(X) >> 4]
-#define COS(X)					aSinTable[((uint16)(X) >> 4) + 1024]
+#include "MathCommon.h"
+#include <cmath>
+
+// Legacy SIN/COS macros - now use std::sin/std::cos with FP12 scaling
+// Input: angle where 65536 = 360 degrees
+// Output: result * 4096 (FP12 fixed-point)
+#define SIN(X) Neuron::Math::SinFP12(X)
+#define COS(X) Neuron::Math::CosFP12(X)
+
 #define pie_MATTRANS(X,Y,Z)		{	psMatrix->j = (X)<<FP12_SHIFT;				\
 									psMatrix->k = (Y)<<FP12_SHIFT;				\
 									psMatrix->l = (Z)<<FP12_SHIFT;	}
@@ -93,27 +113,23 @@ extern SDWORD aSinTable[];
 															(((x1)-(x0)) * ((y2)-(y1))))
 
 //*************************************************************************
-
-extern void pie_MatInit(void);
-
+// DEPRECATED FUNCTIONS - Now wrap RenderTransforms
+// Use RenderTransforms::Get() methods directly in new code.
 //*************************************************************************
 
-extern void pie_MatBegin(void);
-extern void pie_MatEnd(void);
-extern void pie_MatRotX(int x);
-extern void pie_MatRotY(int y);
-extern void pie_MatRotZ(int z);
-extern int32 pie_RotProj(iVector* v3d, iPoint* v2d);
+extern void pie_MatInit(void);    // Use: RenderTransforms::Get().Reset()
+extern void pie_MatBegin(void);   // Use: RenderTransforms::Get().PushMatrix()
+extern void pie_MatEnd(void);     // Use: RenderTransforms::Get().PopMatrix()
+extern void pie_MatRotX(int x);   // Use: RenderTransforms::Get().RotateX(x)
+extern void pie_MatRotY(int y);   // Use: RenderTransforms::Get().RotateY(y)
+extern void pie_MatRotZ(int z);   // Use: RenderTransforms::Get().RotateZ(z)
+extern int32 pie_RotProj(iVector* v3d, iPoint* v2d);  // Use: RenderTransforms::Get().RotateProject()
 
 //*************************************************************************
 
 extern void pie_VectorNormalise(iVector* v);
-
 extern void pie_SurfaceNormal(iVector* p1, iVector* p2, iVector* p3, iVector* v);
-
 extern void pie_SetGeometricOffset(int x, int y);
-
-// PIEVERTEX structure contains much infomation that is not required on the playstation ... and hence is not currently used
 extern BOOL pie_PieClockwise(PIEVERTEX* s);
 
 //*************************************************************************

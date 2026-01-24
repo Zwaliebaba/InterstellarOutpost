@@ -24,8 +24,8 @@
 #include "Mission.h"
 #include "multijoin.h"
 #include "MultiPlay.h" //ajl
+#include "NetSystem.h"
 #include "Objects.h"
-#include "pieMode.h"
 #include "pieState.h" //ivis render code
 #include "Renderer.h"  // New unified rendering API
 #include "Player.h"
@@ -38,7 +38,6 @@
 #include "Script.h"
 #include "ScriptExtern.h"
 #include "ScriptTabs.h"
-#include "target.h"
 #include "text.h"
 #include "Visibility.h"
 #include "WarCam.h"
@@ -136,6 +135,9 @@ GAMECODE gameLoop(void)
   HandleClosingWindows();	// Needs to be done outside the pause case.
 
   audio_Update();
+
+  if (bMultiPlayer)
+    NetSystem::Update();
 
   if (!paused)
   {
