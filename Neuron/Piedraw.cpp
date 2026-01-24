@@ -195,16 +195,19 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
       if (pVertices->y > 0)
         tempY = (pVertices->y * pieFlagData) / pie_RAISE_SCALE;
 
-    rx = pVertices->x * psMatrix->a + tempY * psMatrix->d + pVertices->z * psMatrix->g + psMatrix->j;
-    ry = pVertices->x * psMatrix->b + tempY * psMatrix->e + pVertices->z * psMatrix->h + psMatrix->k;
-    rz = pVertices->x * psMatrix->c + tempY * psMatrix->f + pVertices->z * psMatrix->i + psMatrix->l;
+    // Transform vertex by matrix (now floating-point)
+    float rx = pVertices->x * psMatrix->a + tempY * psMatrix->d + pVertices->z * psMatrix->g + psMatrix->j;
+    float ry = pVertices->x * psMatrix->b + tempY * psMatrix->e + pVertices->z * psMatrix->h + psMatrix->k;
+    float rz = pVertices->x * psMatrix->c + tempY * psMatrix->f + pVertices->z * psMatrix->i + psMatrix->l;
 
-    pPixels->d3dz = D3DVAL((rz>>STRETCHED_Z_SHIFT));
+    // Depth for Z-buffer (scaled for compatibility)
+    pPixels->d3dz = D3DVAL(rz / 4.0f);
 
-    tzx = rz >> rendSurface.xpshift;
-    tzy = rz >> rendSurface.ypshift;
+    // Perspective projection
+    float perspX = static_cast<float>(1 << rendSurface.xpshift);
+    float perspY = static_cast<float>(1 << rendSurface.ypshift);
 
-    if ((tzx <= 0) || (tzy <= 0))
+    if (rz <= 1.0f)
     {
       pPixels->d3dx = static_cast<float>(LONG_WAY);//just along way off screen
       pPixels->d3dy = static_cast<float>(LONG_WAY);
@@ -216,8 +219,8 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
     }
     else
     {
-      pPixels->d3dx = D3DVAL((rendSurface.xcentre + (rx / tzx)));
-      pPixels->d3dy = D3DVAL((rendSurface.ycentre - (ry / tzy)));
+      pPixels->d3dx = D3DVAL(rendSurface.xcentre + (rx * perspX / rz));
+      pPixels->d3dy = D3DVAL(rendSurface.ycentre - (ry * perspY / rz));
     }
   }
 
@@ -628,7 +631,7 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
     static int invalidCount = 0;
     if (++invalidCount % 1000 == 1)
     {
-      DBPRINTF(("pie_DrawPoly: Invalid vertex detected (sx=%d sy=%d sz=%d)\n", 
+      DBPRINTF(("pie_DrawPoly: Invalid vertex detected (sx={} sy={} sz={})\n", 
         aVrts[0].sx, aVrts[0].sy, aVrts[0].sz));
     }
     return;

@@ -137,21 +137,22 @@ int32_t RenderTransforms::RotateProject(const iVector *v3d, iPoint *v2d)
   float y = XMVectorGetY(transformed);
   float z = XMVectorGetZ(transformed);
 
-  // Perspective divide using rendSurface parameters
-  int32_t zz = static_cast<int32_t>(z) >> STRETCHED_Z_SHIFT;
+  // Depth value for sorting (scaled for compatibility with old system)
+  int32_t zz = static_cast<int32_t>(z / 4.0f);
 
-  float zfx = z / static_cast<float>(1 << rendSurface.xpshift);
-  float zfy = z / static_cast<float>(1 << rendSurface.ypshift);
+  // Perspective projection
+  float perspX = static_cast<float>(1 << rendSurface.xpshift);
+  float perspY = static_cast<float>(1 << rendSurface.ypshift);
 
-  if (zfx <= 0.0f || zfy <= 0.0f || zz < MIN_STRETCHED_Z)
+  if (z <= 1.0f || zz < MIN_STRETCHED_Z)
   {
     v2d->x = LONG_WAY;
     v2d->y = LONG_WAY;
   }
   else
   {
-    v2d->x = m_offsetX + static_cast<int32_t>(x / zfx);
-    v2d->y = m_offsetY - static_cast<int32_t>(y / zfy);
+    v2d->x = m_offsetX + static_cast<int32_t>(x * perspX / z);
+    v2d->y = m_offsetY - static_cast<int32_t>(y * perspY / z);
   }
 
   return zz;

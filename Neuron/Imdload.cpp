@@ -656,11 +656,12 @@ static iBool _imd_load_points(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSh
   if (ReadPoints(ppFileData, FileDataEnd, s) == FALSE)
     return FALSE;
 
-  s->xmax = s->ymax = s->zmax = tempXMax = tempZMax = -FP12_MULTIPLIER;
-  s->xmin = s->ymin = s->zmin = tempXMin = tempZMin = FP12_MULTIPLIER;
+  // Initialize bounding box to extreme values (4096 is a reasonable large value)
+  s->xmax = s->ymax = s->zmax = tempXMax = tempZMax = -4096;
+  s->xmin = s->ymin = s->zmin = tempXMin = tempZMin = 4096;
 
-  vxmax.x = vymax.y = vzmax.z = static_cast<double>(-FP12_MULTIPLIER);
-  vxmin.x = vymin.y = vzmin.z = static_cast<double>(FP12_MULTIPLIER);
+  vxmax.x = vymax.y = vzmax.z = -4096.0;
+  vxmin.x = vymin.y = vzmin.z = 4096.0;
 
   // set up bounding data for minimum number of vertices	
   for (i = 0; i < s->npoints; i++, p++)

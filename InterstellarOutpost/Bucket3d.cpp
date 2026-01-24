@@ -18,12 +18,18 @@
 #define BUCKET_OFFSET	0
 #define BUCKET_RANGE	32000
 
+
+
+
 #define BUCKET_CLIP
 #define CLIP_LEFT	(0)
 #define CLIP_RIGHT	((SDWORD)DISP_WIDTH())
 #define CLIP_TOP	(0)
 #define CLIP_BOTTOM ((SDWORD)DISP_HEIGHT)
-#define SCALE_DEPTH (FP12_MULTIPLIER)
+// Depth scaling factor for radius calculation
+// Old FP12: z was world*4096, radius*4096/z gave screen radius
+// New float: z is world/4, so we need radius*1/z = radius/z, use scale of 1
+#define SCALE_DEPTH (1)
 
 using BUCKET_TAG = struct _bucket_tag
 {

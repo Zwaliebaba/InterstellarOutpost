@@ -176,6 +176,8 @@ void calcTileIllum(UDWORD tileX, UDWORD tileY)
   pie_VectorNormalise(&finalVector);
   pie_VectorNormalise(&theSun);
 
+  // Dot product of normalized vectors (both scaled by 4096 from pie_VectorNormalise)
+  // Result needs to be divided by 4096^2 then multiplied by 4096 = divide by 4096
   SDWORD dotProduct = (finalVector.x * theSun.x + finalVector.y * theSun.y + finalVector.z * theSun.z) >> FP12_SHIFT;
 
   UDWORD val = ((fabs(dotProduct)) / 16);
@@ -571,10 +573,9 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
     //add fog
     if (pie_GetFogEnabled())
     {
-      SDWORD cosA = COS(g_player.r.y);
-      SDWORD sinA = SIN(g_player.r.y);
-      depth = sinA * dx + cosA * dz;
-      depth >>= FP12_SHIFT;
+      float cosA = COS(g_player.r.y);
+      float sinA = SIN(g_player.r.y);
+      depth = static_cast<SDWORD>(sinA * dx + cosA * dz);
       depth += FOG_START;
       depth /= FOG_RATE;
     }

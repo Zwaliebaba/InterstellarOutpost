@@ -2232,13 +2232,13 @@ void effectDroidUpdates(void)
           lastUpdateDroids[partition] = gameTime;
 
           /*	Now add some dust at it's arse end if it's moving or skidding. 
-						The check that it's not 0 is probably not sufficient.						
+					The check that it's not 0 is probably not sufficient.						
 					*/
           if (static_cast<SDWORD>(psDroid->sMove.speed) != 0)
           {
             /* Present direction is important */
-            SDWORD xBehind = ((50 * iV_SIN(DEG(psDroid->direction))) >> FP12_SHIFT);
-            SDWORD yBehind = ((50 * iV_COS(DEG(psDroid->direction))) >> FP12_SHIFT);
+            SDWORD xBehind = static_cast<SDWORD>(50 * iV_SIN(DEG(psDroid->direction)));
+            SDWORD yBehind = static_cast<SDWORD>(50 * iV_COS(DEG(psDroid->direction)));
             pos.x = psDroid->x - xBehind;
             pos.z = psDroid->y - yBehind;
             pos.y = map_Height(pos.x, pos.z);

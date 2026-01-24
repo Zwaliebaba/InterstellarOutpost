@@ -104,13 +104,12 @@ static iVectorf* iNormalise(iVectorf* v)
 void GetRealCameraPos(OBJPOS* Camera, SDWORD Distance, iVector* CameraLoc)
 {
   //  as pitch is negative ... we need to subtract the value from y to go up the axis
-  CameraLoc->y = Camera->y - ((SIN(Camera->pitch) * Distance) >> FP12_SHIFT);
-  //	CameraLoc->y = Camera->y + 	((iV_SIN(Camera->pitch) * Distance)>>FP12_SHIFT);
+  CameraLoc->y = Camera->y - static_cast<int>(SIN(Camera->pitch) * Distance);
 
-  int Yinc = ((COS(Camera->pitch) * Distance) >> FP12_SHIFT);
+  int Yinc = static_cast<int>(COS(Camera->pitch) * Distance);
 
-  CameraLoc->x = Camera->x + ((SIN(-Camera->yaw) * (-Yinc)) >> FP12_SHIFT);
-  CameraLoc->z = Camera->z + ((COS(-Camera->yaw) * (Yinc)) >> FP12_SHIFT);
+  CameraLoc->x = Camera->x + static_cast<int>(SIN(-Camera->yaw) * (-Yinc));
+  CameraLoc->z = Camera->z + static_cast<int>(COS(-Camera->yaw) * Yinc);
 }
 
 iIMDPoly* BSPScrVertices = nullptr;

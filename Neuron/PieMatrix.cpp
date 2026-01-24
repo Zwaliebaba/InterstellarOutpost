@@ -2,8 +2,7 @@
  * PieMatrix.cpp
  *
  * Matrix functions for the rendering system.
- * Uses original fixed-point (FP12) math for compatibility.
- * SIN/COS now use std::sin/std::cos via MathCommon.h.
+ * Uses floating-point math with std::sin/std::cos.
  */
 #include "pch.h"
 #include "pieMatrix.h"
@@ -11,78 +10,84 @@
 #include "piedef.h"
 #include "rendMode.h"
 
+#include <cmath>
+
 /*
  * Local Definitions
  */
 
 #define MATRIX_MAX 8
 
-static SDMATRIX aMatrixStack[MATRIX_MAX];
-SDMATRIX* psMatrix = &aMatrixStack[0];
+// Floating-point matrix stack
+static FMATRIX aMatrixStack[MATRIX_MAX];
+FMATRIX* psMatrix = &aMatrixStack[0];
 
-static SDMATRIX _MATRIX_ID = {FP12_MULTIPLIER, 0, 0, 0, FP12_MULTIPLIER, 0, 0, 0, FP12_MULTIPLIER, 0L, 0L, 0L};
-static SDWORD _MATRIX_INDEX;
+// Identity matrix
+static const FMATRIX _MATRIX_ID = {
+    1.0f, 0.0f, 0.0f,   // Row 0 (X axis)
+    0.0f, 1.0f, 0.0f,   // Row 1 (Y axis)
+    0.0f, 0.0f, 1.0f,   // Row 2 (Z axis)
+    0.0f, 0.0f, 0.0f    // Row 3 (Translation)
+};
+
+static int _MATRIX_INDEX = 0;
 
 //*************************************************************************
-// Vector operations
+// Vector operations - now using floating-point
 //*************************************************************************
 
 void pie_VectorNormalise(iVector* v)
 {
-    int32 size;
-    iVector av;
+    float fx = static_cast<float>(v->x);
+    float fy = static_cast<float>(v->y);
+    float fz = static_cast<float>(v->z);
     
-    av.x = pie_ABS(v->x);
-    av.y = pie_ABS(v->y);
-    av.z = pie_ABS(v->z);
+    float length = std::sqrt(fx * fx + fy * fy + fz * fz);
     
-    if (av.x >= av.y)
+    if (length > 0.0001f)
     {
-        if (av.x > av.z)
-            size = av.x + (av.z >> 2) + (av.y >> 2);
-        else
-            size = av.z + (av.x >> 2) + (av.y >> 2);
-    }
-    else
-    {
-        if (av.y > av.z)
-            size = av.y + (av.z >> 2) + (av.x >> 2);
-        else
-            size = av.z + (av.y >> 2) + (av.x >> 2);
-    }
-    
-    if (size > 0)
-    {
-        v->x = (v->x << FP12_SHIFT) / size;
-        v->y = (v->y << FP12_SHIFT) / size;
-        v->z = (v->z << FP12_SHIFT) / size;
+        float invLength = 1.0f / length;
+        v->x = static_cast<int32>(fx * invLength * 4096.0f);  // FP12 output for compatibility
+        v->y = static_cast<int32>(fy * invLength * 4096.0f);
+        v->z = static_cast<int32>(fz * invLength * 4096.0f);
     }
 }
 
 void pie_SurfaceNormal(iVector* p1, iVector* p2, iVector* p3, iVector* v)
 {
-    iVector a, b;
+    // Calculate edge vectors
+    float ax = static_cast<float>(p3->x - p1->x);
+    float ay = static_cast<float>(p3->y - p1->y);
+    float az = static_cast<float>(p3->z - p1->z);
     
-    a.x = p3->x - p1->x;
-    a.y = p3->y - p1->y;
-    a.z = p3->z - p1->z;
-    pie_VectorNormalise(&a);
+    float bx = static_cast<float>(p2->x - p1->x);
+    float by = static_cast<float>(p2->y - p1->y);
+    float bz = static_cast<float>(p2->z - p1->z);
     
-    b.x = p2->x - p1->x;
-    b.y = p2->y - p1->y;
-    b.z = p2->z - p1->z;
-    pie_VectorNormalise(&b);
+    // Cross product
+    float nx = ay * bz - az * by;
+    float ny = az * bx - ax * bz;
+    float nz = ax * by - ay * bx;
     
-    v->x = ((a.y * b.z) - (a.z * b.y)) >> FP12_SHIFT;
-    v->y = ((a.z * b.x) - (a.x * b.z)) >> FP12_SHIFT;
-    v->z = ((a.x * b.y) - (a.y * b.x)) >> FP12_SHIFT;
-    pie_VectorNormalise(v);
+    // Normalize
+    float length = std::sqrt(nx * nx + ny * ny + nz * nz);
+    if (length > 0.0001f)
+    {
+        float invLength = 4096.0f / length;  // FP12 output for compatibility
+        v->x = static_cast<int32>(nx * invLength);
+        v->y = static_cast<int32>(ny * invLength);
+        v->z = static_cast<int32>(nz * invLength);
+    }
+    else
+    {
+        v->x = 0;
+        v->y = 4096;  // Default up vector
+        v->z = 0;
+    }
 }
 
-
 //*************************************************************************
-// Matrix functions - using original fixed-point FP12 math
-// SIN/COS macros use std::sin/std::cos via MathCommon.h
+// Matrix functions - using floating-point math
 //*************************************************************************
 
 void pie_MatReset(void)
@@ -96,10 +101,13 @@ void pie_MatReset(void)
 
 void pie_MatInit(void)
 {
-    // Initialize matrix stack
+    // Initialize all matrices to identity
+    for (int i = 0; i < MATRIX_MAX; i++)
+        aMatrixStack[i] = _MATRIX_ID;
+    
     pie_MatReset();
     
-    iV_DEBUG0("pie_MatInit: setup successful (using std::sin/cos)\n");
+    iV_DEBUG0("pie_MatInit: setup successful (floating-point mode)\n");
 }
 
 void pie_MatBegin(void)
@@ -118,95 +126,111 @@ void pie_MatEnd(void)
     psMatrix--;
 }
 
-
 void pie_MatRotY(int y)
 {
-    if (y != 0)
-    {
-        int cra = COS(y);
-        int sra = SIN(y);
-        
-        int t = ((cra * psMatrix->a) - (sra * psMatrix->g)) >> FP12_SHIFT;
-        psMatrix->g = ((sra * psMatrix->a) + (cra * psMatrix->g)) >> FP12_SHIFT;
-        psMatrix->a = t;
-        
-        t = ((cra * psMatrix->b) - (sra * psMatrix->h)) >> FP12_SHIFT;
-        psMatrix->h = ((sra * psMatrix->b) + (cra * psMatrix->h)) >> FP12_SHIFT;
-        psMatrix->b = t;
-        
-        t = ((cra * psMatrix->c) - (sra * psMatrix->i)) >> FP12_SHIFT;
-        psMatrix->i = ((sra * psMatrix->c) + (cra * psMatrix->i)) >> FP12_SHIFT;
-        psMatrix->c = t;
-    }
+    if (y == 0) return;
+    
+    float c = COS(y);
+    float s = SIN(y);
+    
+    // Rotate around Y axis
+    float t;
+    
+    t = c * psMatrix->a - s * psMatrix->g;
+    psMatrix->g = s * psMatrix->a + c * psMatrix->g;
+    psMatrix->a = t;
+    
+    t = c * psMatrix->b - s * psMatrix->h;
+    psMatrix->h = s * psMatrix->b + c * psMatrix->h;
+    psMatrix->b = t;
+    
+    t = c * psMatrix->c - s * psMatrix->i;
+    psMatrix->i = s * psMatrix->c + c * psMatrix->i;
+    psMatrix->c = t;
 }
 
 void pie_MatRotZ(int z)
 {
-    if (z != 0)
-    {
-        int cra = COS(z);
-        int sra = SIN(z);
-        
-        int t = ((cra * psMatrix->a) + (sra * psMatrix->d)) >> FP12_SHIFT;
-        psMatrix->d = ((cra * psMatrix->d) - (sra * psMatrix->a)) >> FP12_SHIFT;
-        psMatrix->a = t;
-        
-        t = ((cra * psMatrix->b) + (sra * psMatrix->e)) >> FP12_SHIFT;
-        psMatrix->e = ((cra * psMatrix->e) - (sra * psMatrix->b)) >> FP12_SHIFT;
-        psMatrix->b = t;
-        
-        t = ((cra * psMatrix->c) + (sra * psMatrix->f)) >> FP12_SHIFT;
-        psMatrix->f = ((cra * psMatrix->f) - (sra * psMatrix->c)) >> FP12_SHIFT;
-        psMatrix->c = t;
-    }
+    if (z == 0) return;
+    
+    float c = COS(z);
+    float s = SIN(z);
+    
+    // Rotate around Z axis
+    float t;
+    
+    t = c * psMatrix->a + s * psMatrix->d;
+    psMatrix->d = c * psMatrix->d - s * psMatrix->a;
+    psMatrix->a = t;
+    
+    t = c * psMatrix->b + s * psMatrix->e;
+    psMatrix->e = c * psMatrix->e - s * psMatrix->b;
+    psMatrix->b = t;
+    
+    t = c * psMatrix->c + s * psMatrix->f;
+    psMatrix->f = c * psMatrix->f - s * psMatrix->c;
+    psMatrix->c = t;
 }
 
 void pie_MatRotX(int x)
 {
-    if (x != 0)
-    {
-        int cra = COS(x);
-        int sra = SIN(x);
-        
-        int t = ((cra * psMatrix->d) + (sra * psMatrix->g)) >> FP12_SHIFT;
-        psMatrix->g = ((cra * psMatrix->g) - (sra * psMatrix->d)) >> FP12_SHIFT;
-        psMatrix->d = t;
-        
-        t = ((cra * psMatrix->e) + (sra * psMatrix->h)) >> FP12_SHIFT;
-        psMatrix->h = ((cra * psMatrix->h) - (sra * psMatrix->e)) >> FP12_SHIFT;
-        psMatrix->e = t;
-        
-        t = ((cra * psMatrix->f) + (sra * psMatrix->i)) >> FP12_SHIFT;
-        psMatrix->i = ((cra * psMatrix->i) - (sra * psMatrix->f)) >> FP12_SHIFT;
-        psMatrix->f = t;
-    }
+    if (x == 0) return;
+    
+    float c = COS(x);
+    float s = SIN(x);
+    
+    // Rotate around X axis
+    float t;
+    
+    t = c * psMatrix->d + s * psMatrix->g;
+    psMatrix->g = c * psMatrix->g - s * psMatrix->d;
+    psMatrix->d = t;
+    
+    t = c * psMatrix->e + s * psMatrix->h;
+    psMatrix->h = c * psMatrix->h - s * psMatrix->e;
+    psMatrix->e = t;
+    
+    t = c * psMatrix->f + s * psMatrix->i;
+    psMatrix->i = c * psMatrix->i - s * psMatrix->f;
+    psMatrix->f = t;
 }
 
 int32 pie_RotProj(iVector* v3d, iPoint* v2d)
 {
-    int32 x = v3d->x * psMatrix->a + v3d->y * psMatrix->d + v3d->z * psMatrix->g + psMatrix->j;
-    int32 y = v3d->x * psMatrix->b + v3d->y * psMatrix->e + v3d->z * psMatrix->h + psMatrix->k;
-    int32 z = v3d->x * psMatrix->c + v3d->y * psMatrix->f + v3d->z * psMatrix->i + psMatrix->l;
+    // Transform point by matrix
+    float x = v3d->x * psMatrix->a + v3d->y * psMatrix->d + v3d->z * psMatrix->g + psMatrix->j;
+    float y = v3d->x * psMatrix->b + v3d->y * psMatrix->e + v3d->z * psMatrix->h + psMatrix->k;
+    float z = v3d->x * psMatrix->c + v3d->y * psMatrix->f + v3d->z * psMatrix->i + psMatrix->l;
     
-    int32 zz = z >> STRETCHED_Z_SHIFT;
+    // Depth value for sorting (scale to match old FP12 range expectations)
+    // Old system: z was in FP12 scale (world * 4096), then >> STRETCHED_Z_SHIFT
+    // New system: z is in world units, so we just divide by a smaller amount
+    // STRETCHED_Z_SHIFT was 10, FP12_SHIFT was 12, difference is 2, so divide by 4
+    int32 zz = static_cast<int32>(z / 4.0f);
     
-    int32 zfx = z >> rendSurface.xpshift;
-    int32 zfy = z >> rendSurface.ypshift;
+    // Perspective projection
+    // The shift values encode the field of view / perspective factor
+    // screen_x = center + x * perspective_scale / z
+    float perspectiveX = static_cast<float>(1 << rendSurface.xpshift);
+    float perspectiveY = static_cast<float>(1 << rendSurface.ypshift);
     
-    if ((zfx <= 0) || (zfy <= 0))
+    if (z <= 1.0f)
     {
+        // Behind camera or too close
         v2d->x = LONG_WAY;
         v2d->y = LONG_WAY;
     }
     else if (zz < MIN_STRETCHED_Z)
     {
+        // Too close to camera
         v2d->x = LONG_WAY;
         v2d->y = LONG_WAY;
     }
     else
     {
-        v2d->x = rendSurface.xcentre + (x / zfx);
-        v2d->y = rendSurface.ycentre - (y / zfy);
+        // Perspective projection: screen = center + (coord * perspective / depth)
+        v2d->x = rendSurface.xcentre + static_cast<int32>(x * perspectiveX / z);
+        v2d->y = rendSurface.ycentre - static_cast<int32>(y * perspectiveY / z);
     }
     
     return zz;
@@ -217,6 +241,7 @@ void pie_SetGeometricOffset(int x, int y)
     rendSurface.xcentre = x;
     rendSurface.ycentre = y;
 }
+
 
 BOOL pie_PieClockwise(PIEVERTEX* s)
 {
