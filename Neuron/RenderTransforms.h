@@ -213,10 +213,6 @@ private:
     // Convert radians to legacy angle
     static int32_t RadiansToLegacyAngle(float radians);
 
-    // Fixed-point conversion constants
-    enum { FP12_SHIFT_VAL = 12 };
-    enum { FP12_MULT_VAL = (1 << 12) };
-
     // Stack tracking
     int32_t m_stackDepth;
 

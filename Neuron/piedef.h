@@ -22,16 +22,14 @@ struct D3D9TLVERTEX
 #define DEG_1	(DEG_360/360)
 #define DEG(X)	(DEG_1 * (X))
 
-#define FP12_SHIFT				12
-#define FP12_MULTIPLIER				(1<<12)
-#define STRETCHED_Z_SHIFT		10		//stretchs z range for (1000 to 4000) to (8000 to 32000)
-#define	MAX_Z					(32000.0f)			//raised to 32000 from 6000 when stretched
+// Depth/projection constants
+#define	MAX_Z					(32000.0f)
 #define	INV_MAX_Z				(0.00003125f)			//1/32000
 #define MIN_STRETCHED_Z			256
 #define	LONG_WAY				(1<<15)
 #define	LONG_TEST				(1<<14)
 #define INTERFACE_DEPTH			(MAX_Z - 1.0f)
-#define BUTTON_DEPTH			(2000) //will be stretched to 16000
+#define BUTTON_DEPTH			(2000)
 
 #define TEXTURE_SIZE			(256.0f)
 #define INV_TEX_SIZE			(0.00390625f)

@@ -176,11 +176,13 @@ void calcTileIllum(UDWORD tileX, UDWORD tileY)
   pie_VectorNormalise(&finalVector);
   pie_VectorNormalise(&theSun);
 
-  // Dot product of normalized vectors (both scaled by 4096 from pie_VectorNormalise)
-  // Result needs to be divided by 4096^2 then multiplied by 4096 = divide by 4096
-  SDWORD dotProduct = (finalVector.x * theSun.x + finalVector.y * theSun.y + finalVector.z * theSun.z) >> FP12_SHIFT;
+  // Dot product of normalized vectors (both scaled by 1000 from pie_VectorNormalise)
+  // Result is in range [-1000000, 1000000], divide by 1000 to get [-1000, 1000]
+  SDWORD dotProduct = (finalVector.x * theSun.x + finalVector.y * theSun.y + finalVector.z * theSun.z) / 1000;
 
-  UDWORD val = ((fabs(dotProduct)) / 16);
+  // Convert to illumination value (0-255)
+  // dotProduct is now in range [-1000, 1000], take absolute and scale
+  UDWORD val = static_cast<UDWORD>(std::abs(dotProduct)) / 4;
   if (val == 0)
     val = 1;
   if (val > 254)

@@ -135,17 +135,17 @@ namespace RenderCompat
     // DirectXMath Conversion Helpers for Legacy Code
     //=========================================================================
 
-    // Convert legacy SDMATRIX to DirectXMath XMFLOAT4X4
-    inline XMFLOAT4X4 SDMatrixToXMFloat4x4(const SDMATRIX* pMatrix)
+    // Convert legacy FMATRIX to DirectXMath XMFLOAT4X4
+    inline XMFLOAT4X4 FMatrixToXMFloat4x4(const FMATRIX* pMatrix)
     {
         XMFLOAT4X4 result;
         if (pMatrix)
         {
-            const float scale = 1.0f / static_cast<float>(FP12_MULTIPLIER);
-            result._11 = pMatrix->a * scale; result._12 = pMatrix->b * scale; result._13 = pMatrix->c * scale; result._14 = 0.0f;
-            result._21 = pMatrix->d * scale; result._22 = pMatrix->e * scale; result._23 = pMatrix->f * scale; result._24 = 0.0f;
-            result._31 = pMatrix->g * scale; result._32 = pMatrix->h * scale; result._33 = pMatrix->i * scale; result._34 = 0.0f;
-            result._41 = pMatrix->j * scale; result._42 = pMatrix->k * scale; result._43 = pMatrix->l * scale; result._44 = 1.0f;
+            // FMATRIX now uses float directly, no scaling needed
+            result._11 = pMatrix->a; result._12 = pMatrix->b; result._13 = pMatrix->c; result._14 = 0.0f;
+            result._21 = pMatrix->d; result._22 = pMatrix->e; result._23 = pMatrix->f; result._24 = 0.0f;
+            result._31 = pMatrix->g; result._32 = pMatrix->h; result._33 = pMatrix->i; result._34 = 0.0f;
+            result._41 = pMatrix->j; result._42 = pMatrix->k; result._43 = pMatrix->l; result._44 = 1.0f;
         }
         else
         {
@@ -154,24 +154,24 @@ namespace RenderCompat
         return result;
     }
 
-    // Convert DirectXMath XMFLOAT4X4 to legacy SDMATRIX
-    inline void XMFloat4x4ToSDMatrix(const XMFLOAT4X4& matrix, SDMATRIX* pMatrix)
+    // Convert DirectXMath XMFLOAT4X4 to legacy FMATRIX
+    inline void XMFloat4x4ToFMatrix(const XMFLOAT4X4& matrix, FMATRIX* pMatrix)
     {
         if (pMatrix)
         {
-            const float scale = static_cast<float>(FP12_MULTIPLIER);
-            pMatrix->a = static_cast<SDWORD>(matrix._11 * scale);
-            pMatrix->b = static_cast<SDWORD>(matrix._12 * scale);
-            pMatrix->c = static_cast<SDWORD>(matrix._13 * scale);
-            pMatrix->d = static_cast<SDWORD>(matrix._21 * scale);
-            pMatrix->e = static_cast<SDWORD>(matrix._22 * scale);
-            pMatrix->f = static_cast<SDWORD>(matrix._23 * scale);
-            pMatrix->g = static_cast<SDWORD>(matrix._31 * scale);
-            pMatrix->h = static_cast<SDWORD>(matrix._32 * scale);
-            pMatrix->i = static_cast<SDWORD>(matrix._33 * scale);
-            pMatrix->j = static_cast<SDWORD>(matrix._41 * scale);
-            pMatrix->k = static_cast<SDWORD>(matrix._42 * scale);
-            pMatrix->l = static_cast<SDWORD>(matrix._43 * scale);
+            // Direct copy, no scaling needed
+            pMatrix->a = matrix._11;
+            pMatrix->b = matrix._12;
+            pMatrix->c = matrix._13;
+            pMatrix->d = matrix._21;
+            pMatrix->e = matrix._22;
+            pMatrix->f = matrix._23;
+            pMatrix->g = matrix._31;
+            pMatrix->h = matrix._32;
+            pMatrix->i = matrix._33;
+            pMatrix->j = matrix._41;
+            pMatrix->k = matrix._42;
+            pMatrix->l = matrix._43;
         }
     }
 

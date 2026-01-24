@@ -33,7 +33,7 @@ static const FMATRIX _MATRIX_ID = {
 static int _MATRIX_INDEX = 0;
 
 //*************************************************************************
-// Vector operations - now using floating-point
+// Vector operations - using floating-point, outputs true unit vectors
 //*************************************************************************
 
 void pie_VectorNormalise(iVector* v)
@@ -47,9 +47,10 @@ void pie_VectorNormalise(iVector* v)
     if (length > 0.0001f)
     {
         float invLength = 1.0f / length;
-        v->x = static_cast<int32>(fx * invLength * 4096.0f);  // FP12 output for compatibility
-        v->y = static_cast<int32>(fy * invLength * 4096.0f);
-        v->z = static_cast<int32>(fz * invLength * 4096.0f);
+        // Output unit vector scaled by 1000 for integer precision (not FP12)
+        v->x = static_cast<int32>(fx * invLength * 1000.0f);
+        v->y = static_cast<int32>(fy * invLength * 1000.0f);
+        v->z = static_cast<int32>(fz * invLength * 1000.0f);
     }
 }
 
@@ -69,11 +70,11 @@ void pie_SurfaceNormal(iVector* p1, iVector* p2, iVector* p3, iVector* v)
     float ny = az * bx - ax * bz;
     float nz = ax * by - ay * bx;
     
-    // Normalize
+    // Normalize - output unit vector scaled by 1000 for integer precision
     float length = std::sqrt(nx * nx + ny * ny + nz * nz);
     if (length > 0.0001f)
     {
-        float invLength = 4096.0f / length;  // FP12 output for compatibility
+        float invLength = 1000.0f / length;
         v->x = static_cast<int32>(nx * invLength);
         v->y = static_cast<int32>(ny * invLength);
         v->z = static_cast<int32>(nz * invLength);
