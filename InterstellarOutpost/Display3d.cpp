@@ -3844,19 +3844,9 @@ void scaleMatrix(UDWORD percent)
     return;
 
   float scaleFactor = static_cast<float>(percent) / 100.0f;
-
-  // Scale the rotation part of the matrix (3x3 upper-left)
-  psMatrix->xm._11 *= scaleFactor;
-  psMatrix->xm._12 *= scaleFactor;
-  psMatrix->xm._13 *= scaleFactor;
-
-  psMatrix->xm._21 *= scaleFactor;
-  psMatrix->xm._22 *= scaleFactor;
-  psMatrix->xm._23 *= scaleFactor;
-
-  psMatrix->xm._31 *= scaleFactor;
-  psMatrix->xm._32 *= scaleFactor;
-  psMatrix->xm._33 *= scaleFactor;
+  
+  // Use Transform::Scale for clean API
+  Transform::Scale(scaleFactor);
 }
 
 /* Flattens an imd to the landscape and handles 4 different rotations */

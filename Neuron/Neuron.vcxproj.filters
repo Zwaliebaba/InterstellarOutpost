@@ -183,9 +183,6 @@
     <ClCompile Include="Piefunc.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
-    <ClCompile Include="PieMatrix.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
     <ClCompile Include="PieMode.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -337,6 +334,7 @@
     </ClCompile>
     <ClCompile Include="NeuronClient.cpp" />
     <ClCompile Include="NetPlayStub.cpp" />
+    <ClCompile Include="Transform.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />
@@ -740,5 +738,6 @@
       <Filter>Graphics</Filter>
     </ClInclude>
     <ClInclude Include="NetPlayStub.h" />
+    <ClInclude Include="Transform.h" />
   </ItemGroup>
 </Project>

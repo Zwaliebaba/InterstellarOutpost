@@ -180,7 +180,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   pPixels = &scrPoints[0];
 
   // Get current matrix as XMMATRIX for efficient batch transformation
-  XMMATRIX mat = psMatrix->IsXMMatrix();
+  XMMATRIX mat = Transform::GetMatrix();
   float perspX = static_cast<float>(1 << rendSurface.xpshift);
   float perspY = static_cast<float>(1 << rendSurface.ypshift);
   

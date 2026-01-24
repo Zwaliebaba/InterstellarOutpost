@@ -88,7 +88,6 @@
     <ClCompile Include="PieClip.cpp" />
     <ClCompile Include="Piedraw.cpp" />
     <ClCompile Include="Piefunc.cpp" />
-    <ClCompile Include="PieMatrix.cpp" />
     <ClCompile Include="PieMode.cpp" />
     <ClCompile Include="PiePalette.cpp" />
     <ClCompile Include="PieState.cpp" />
@@ -129,6 +128,7 @@
     <ClCompile Include="TextureManager.cpp" />
     <ClCompile Include="Tip.cpp" />
     <ClCompile Include="Track.cpp" />
+    <ClCompile Include="Transform.cpp" />
     <ClCompile Include="Treap.cpp" />
     <ClCompile Include="Trig.cpp" />
     <ClCompile Include="WAVFileReader.cpp">
@@ -275,6 +275,7 @@
     <ClInclude Include="Tip.h" />
     <ClInclude Include="Track.h" />
     <ClInclude Include="Tracklib.h" />
+    <ClInclude Include="Transform.h" />
     <ClInclude Include="Treap.h" />
     <ClInclude Include="TreapInt.h" />
     <ClInclude Include="Trig.h" />
