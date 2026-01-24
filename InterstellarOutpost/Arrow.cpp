@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "arrow.h"
-#include "pieState.h"
-#include "pieTypes.h"
+#include "Renderer.h"      // New unified API
+#include "pieTypes.h"      // For iVector (still needed for legacy types)
 
 struct ARROW
 {
@@ -34,8 +34,8 @@ BOOL arrowAdd(SDWORD iBaseX, SDWORD iBaseY, SDWORD iBaseZ, SDWORD iHeadX, SDWORD
 
 void arrowDrawAll(void)
 {
-  pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-  pie_SetFogStatus(FALSE);
+  Renderer::SetDepthMode(DepthMode::AlwaysWrite);
+  Renderer::SetFogEnabled(FALSE);
 
   /* draw and clear list */
   for (auto& psArrow : g_psArrowList)
@@ -46,5 +46,5 @@ void arrowDrawAll(void)
   /* reset list */
   g_psArrowList.clear();
 
-  pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
+  Renderer::SetDepthMode(DepthMode::TestAndWrite);
 }

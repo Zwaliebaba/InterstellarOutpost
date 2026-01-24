@@ -22,7 +22,8 @@
 #include "TextDraw.h"
 #include "Widget.h"
 #include "WinMain.h"
-#include "pieBlitFunc.h"
+#include "Renderer.h"      // New unified API
+#include "pieBlitFunc.h"   // Still needed for iV_BoxFill macro and pie_UploadDisplayBuffer
 
 #define LOADSAVE_X				(130	+ D_W)
 #define LOADSAVE_Y				(170	+ D_H)
@@ -552,7 +553,7 @@ void drawBlueBox(UDWORD x, UDWORD y, UDWORD w, UDWORD h)
   uint8_t dark = COL_BLUE;
   uint8_t light = COL_LIGHTBLUE;
 
-  // box
-  pie_BoxFillIndex(x - 1, y - 1, x + w + 1, y + h + 1, light);
-  pie_BoxFillIndex(x, y, x + w, y + h, dark);
+  // box - use new Renderer API
+  Renderer::DrawFilledBoxIndex(x - 1, y - 1, x + w + 1, y + h + 1, light);
+  Renderer::DrawFilledBoxIndex(x, y, x + w, y + h, dark);
 }

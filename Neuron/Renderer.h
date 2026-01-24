@@ -2,9 +2,9 @@
  * Renderer.h
  *
  * Unified rendering API for InterstellarOutpost.
- * This provides a clean interface to the underlying DX9 rendering system.
+ * API-agnostic facade - routes to IRenderBackend (DX9 now, DX12 future).
  *
- * Part of the PIE/DX9 simplification effort - Phase 1: Facade Layer
+ * Part of the DX12 migration preparation - Phase 4: Facade Consolidation
  *
  * Usage:
  *   Renderer::Initialize(hWnd, 640, 480, false);
@@ -19,13 +19,16 @@
 #pragma once
 
 #include "RenderTypes.h"
-#include "pieTypes.h"
-#include "pieBlitFunc.h"  // For SCREENTYPE enum
+#include "IRenderBackend.h"
 
-// Forward declarations
+// Forward declarations for legacy types (during transition)
 struct iIMDShape;
 struct IMAGEFILE;
 struct IMAGEDEF;
+
+// Forward declare SCREENTYPE for backdrop functions (temporary, will be removed)
+enum _screenType;
+using SCREENTYPE = enum _screenType;
 
 namespace Renderer
 {
@@ -34,18 +37,41 @@ namespace Renderer
     //-------------------------------------------------------------------------
 
     /*
-     * Initialize the rendering system.
+     * Initialize the rendering system with the specified backend.
      * Must be called before any other Renderer functions.
      *
-     * @param mode      Render mode (REND_D3D_HAL recommended)
+     * @param hwnd      Window handle for rendering
+     * @param width     Back buffer width
+     * @param height    Back buffer height
+     * @param windowed  TRUE for windowed mode
+     * @param useDX12   TRUE to prefer DX12 backend (falls back to DX9 if unavailable)
      * @return          TRUE on success, FALSE on failure
      */
-    BOOL Initialize(int32_t mode);
+    BOOL Initialize(HWND hwnd, uint32_t width, uint32_t height, BOOL windowed, BOOL useDX12 = FALSE);
+
+    /*
+     * Legacy initialization (for compatibility during transition).
+     * @deprecated Use the new Initialize(hwnd, width, height, windowed) instead.
+     */
+    BOOL InitializeLegacy(int32_t mode);
 
     /*
      * Shutdown the rendering system and release all resources.
      */
     void Shutdown();
+
+    /*
+     * Get the active render backend.
+     * Use sparingly - prefer Renderer API when possible.
+     *
+     * @return  Pointer to active backend, or nullptr if not initialized
+     */
+    IRenderBackend* GetBackend();
+
+    /*
+     * Get backend capabilities.
+     */
+    const BackendCaps* GetCaps();
 
     //-------------------------------------------------------------------------
     // Frame Management
@@ -275,11 +301,12 @@ namespace Renderer
     uint32_t GetScalingFactor();
 
     //-------------------------------------------------------------------------
-    // Backdrop/Background
+    // Backdrop/Background (legacy - will be removed)
     //-------------------------------------------------------------------------
 
     /*
      * Load a backdrop image for the specified screen type.
+     * @deprecated Use texture-based backgrounds instead.
      *
      * @param screenType    Type of screen (menu, credits, etc.)
      */
@@ -287,27 +314,70 @@ namespace Renderer
 
     /*
      * Reset/clear the current backdrop.
+     * @deprecated Use texture-based backgrounds instead.
      */
     void ResetBackdrop();
 
     //-------------------------------------------------------------------------
-    // Direct DX9 Access (for advanced/legacy use)
+    // Resource Management (new API)
     //-------------------------------------------------------------------------
 
     /*
-     * Get the Direct3D9 device pointer.
-     * Use sparingly - prefer Renderer API when possible.
+     * Create a texture from descriptor.
      *
-     * @return          IDirect3DDevice9 pointer, or nullptr if not initialized
+     * @param desc      Texture descriptor
+     * @return          Handle to texture, or Invalid if failed
      */
-    IDirect3DDevice9* GetDevice();
+    TextureHandle CreateTexture(const TextureDesc& desc);
 
     /*
-     * Get the Direct3D9 object pointer.
+     * Destroy a texture.
      *
-     * @return          IDirect3D9 pointer, or nullptr if not initialized
+     * @param handle    Texture to destroy
      */
-    IDirect3D9* GetD3D();
+    void DestroyTexture(TextureHandle handle);
+
+    /*
+     * Bind a texture to a slot for rendering.
+     *
+     * @param slot      Texture slot (0-7)
+     * @param handle    Texture to bind, or Invalid to unbind
+     */
+    void BindTexture(uint32_t slot, TextureHandle handle);
+
+    //-------------------------------------------------------------------------
+    // Pipeline State (new API for DX12 compatibility)
+    //-------------------------------------------------------------------------
+
+    /*
+     * Get or create a cached pipeline state.
+     *
+     * @param desc      Pipeline state descriptor
+     * @return          Handle to pipeline state
+     */
+    PipelineStateHandle GetPipelineState(const PipelineStateDesc& desc);
+
+    /*
+     * Set the active pipeline state.
+     *
+     * @param handle    Pipeline state to activate
+     */
+    void SetPipelineState(PipelineStateHandle handle);
+
+    //-------------------------------------------------------------------------
+    // Immediate Drawing (new backend-routed API)
+    //-------------------------------------------------------------------------
+
+    /*
+     * Draw transformed vertices directly.
+     *
+     * @param topology      Primitive type
+     * @param vertices      Vertex data
+     * @param vertexCount   Number of vertices
+     */
+    void DrawVertices(PrimitiveTopology topology,
+                      const TransformedVertex* vertices,
+                      uint32_t vertexCount);
 
 } // namespace Renderer
 

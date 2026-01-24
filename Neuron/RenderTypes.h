@@ -2,12 +2,16 @@
  * RenderTypes.h
  *
  * Simplified type definitions for the rendering system.
- * Part of the PIE/DX9 simplification effort.
+ * API-agnostic - no D3D types in public interface.
+ *
+ * Part of the DX12 migration preparation.
  */
 #pragma once
 
-#include <d3d9.h>
 #include <cstdint>
+
+// Include opaque handles and descriptors
+#include "RenderHandles.h"
 
 /*
  * Blend modes - replaces the complex REND_MODE + TRANSLUCENCY_MODE combinations
@@ -42,19 +46,33 @@ enum class ClearMode
 };
 
 /*
- * Transformed & lit vertex for DX9
- * Replaces D3D9TLVERTEX and PIEVERTEX for final rendering
+ * API-agnostic color type (ARGB format, 32-bit).
+ * Use instead of D3DCOLOR.
+ */
+using ColorValue = uint32_t;
+
+// Color construction macros (ARGB format)
+#define MAKE_COLOR_ARGB(a, r, g, b) \
+    ((ColorValue)(((a) << 24) | ((r) << 16) | ((g) << 8) | (b)))
+#define MAKE_COLOR_RGB(r, g, b) MAKE_COLOR_ARGB(255, r, g, b)
+#define COLOR_GET_A(c) (((c) >> 24) & 0xFF)
+#define COLOR_GET_R(c) (((c) >> 16) & 0xFF)
+#define COLOR_GET_G(c) (((c) >> 8) & 0xFF)
+#define COLOR_GET_B(c) ((c) & 0xFF)
+
+/*
+ * Transformed & lit vertex for 2D/UI rendering.
+ * API-agnostic version of D3D9TLVERTEX/PIEVERTEX.
  */
 struct RenderVertex
 {
-    float x, y, z, rhw;     // Transformed position
-    D3DCOLOR diffuse;       // Diffuse color (ARGB)
-    D3DCOLOR specular;      // Specular color (ARGB)
+    float x, y, z, rhw;     // Transformed position (rhw = 1/w)
+    ColorValue diffuse;     // Diffuse color (ARGB)
+    ColorValue specular;    // Specular color (ARGB)
     float u, v;             // Texture coordinates
 };
 
-// Flexible Vertex Format for RenderVertex
-#define RENDER_FVF (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)
+// Note: FVF definition moved to DX9Backend (D3D9-specific)
 
 /*
  * Color helper union - compatible with existing PIELIGHT

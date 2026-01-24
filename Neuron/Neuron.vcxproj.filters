@@ -22,9 +22,6 @@
     <Filter Include="ivis02">
       <UniqueIdentifier>{22be3388-1e68-4e72-8c8f-664547719a4e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="netplay">
-      <UniqueIdentifier>{2829316a-34ab-4f5b-b4f9-002979192577}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Script">
       <UniqueIdentifier>{3794f28d-db27-4e89-99f1-a2324dff5a17}</UniqueIdentifier>
     </Filter>
@@ -33,6 +30,9 @@
     </Filter>
     <Filter Include="Widget">
       <UniqueIdentifier>{5e7764d2-2b9b-4a44-91f0-faa9dbd2ccf9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Network">
+      <UniqueIdentifier>{2829316a-34ab-4f5b-b4f9-002979192577}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -208,13 +208,13 @@
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="NetAudio.cpp">
-      <Filter>netplay</Filter>
+      <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="NetCrypt.cpp">
-      <Filter>netplay</Filter>
+      <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="NetSupp.cpp">
-      <Filter>netplay</Filter>
+      <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="CodePrint.cpp">
       <Filter>Script</Filter>
@@ -240,20 +240,49 @@
     <ClCompile Include="Stack.cpp">
       <Filter>Script</Filter>
     </ClCompile>
-    <ClCompile Include="Screen.cpp" />
-    <ClCompile Include="D3drender.cpp" />
-    <ClCompile Include="Dx6TexMan.cpp" />
-    <ClCompile Include="Surface.cpp" />
     <ClCompile Include="Cursor.cpp" />
-    <ClCompile Include="Dderror.cpp" />
-    <ClCompile Include="Texd3d.cpp" />
-    <ClCompile Include="Renderer.cpp" />
-    <ClCompile Include="DX9Context.cpp" />
-    <ClCompile Include="TextureManager.cpp" />
-    <ClCompile Include="AudioSystem.cpp" />
-    <ClCompile Include="XAudio2Track.cpp" />
-    <ClCompile Include="NetPlayCompat.cpp" />
-    <ClCompile Include="NetSystem.cpp" />
+    <ClCompile Include="AudioSystem.cpp">
+      <Filter>Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Dx6TexMan.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="DX9Context.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Texd3d.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="TextureManager.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="D3drender.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Dderror.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Screen.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="XAudio2Track.cpp">
+      <Filter>Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Surface.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="NetSystem.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="NetPlayCompat.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="DX9Backend.cpp" />
+    <ClCompile Include="RenderTransforms.cpp" />
+    <ClCompile Include="DX12Backend.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />
@@ -513,16 +542,16 @@
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="netlobby.h">
-      <Filter>netplay</Filter>
+      <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Netplay.h">
-      <Filter>netplay</Filter>
+      <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="netprov.h">
-      <Filter>netplay</Filter>
+      <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="netsupp.h">
-      <Filter>netplay</Filter>
+      <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="CodePrint.h">
       <Filter>Script</Filter>
@@ -548,12 +577,33 @@
     <ClInclude Include="stack.h">
       <Filter>Script</Filter>
     </ClInclude>
-    <ClInclude Include="RenderTypes.h" />
-    <ClInclude Include="Renderer.h" />
-    <ClInclude Include="DX9Context.h" />
-    <ClInclude Include="TextureManager.h" />
-    <ClInclude Include="SoundBuffer.h" />
-    <ClInclude Include="AudioSystem.h" />
-    <ClInclude Include="NetSystem.h" />
+    <ClInclude Include="AudioSystem.h">
+      <Filter>Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="DX9Context.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="TextureManager.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="NetSystem.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundBuffer.h">
+      <Filter>Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderTypes.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderHandles.h" />
+    <ClInclude Include="IRenderBackend.h" />
+    <ClInclude Include="DX9Backend.h" />
+    <ClInclude Include="RenderStateCache.h" />
+    <ClInclude Include="RenderTransforms.h" />
+    <ClInclude Include="RenderCompat.h" />
+    <ClInclude Include="DX12Backend.h" />
   </ItemGroup>
 </Project>
