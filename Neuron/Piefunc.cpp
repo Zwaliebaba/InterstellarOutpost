@@ -18,7 +18,7 @@ void pie_DrawViewingWindow(iVector* v, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y
 {
   {
     pie_SetTexturePage(-1);
-    pie_SetRendMode(REND_ALPHA_FLAT);
+    pie_SetBlendMode(BlendMode::Alpha);
     //PIE verts
     pieVrts[0].sx = v[1].x;
     pieVrts[0].sy = v[1].y;
@@ -73,7 +73,7 @@ void pie_TransColouredTriangle(PIEVERTEX* vrt, UDWORD rgb, UDWORD trans)
   if (clip >= 3)
   {
     pie_SetTexturePage(-1);
-    pie_SetRendMode(REND_ALPHA_ITERATED);
+    pie_SetBlendMode(BlendMode::Additive);
     D3D_PIEPolygon(clip, &clippedVrts[0]);
   }
 }

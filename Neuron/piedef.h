@@ -17,9 +17,37 @@ struct D3D9TLVERTEX
  *	Global Definitions (CONSTANTS)
  */
 
+//=============================================================================
+// Angle System
+// Legacy: 65536 units = 360 degrees (kept for backward compatibility)
+// Modern: Use radians directly with std::sin/std::cos
+//=============================================================================
+
+// Legacy angle constants (65536 = 360°)
 #define DEG_360	65536
 #define DEG_1	(DEG_360/360)
 #define DEG(X)	(DEG_1 * (X))
+
+// Radian constants
+constexpr float PI_F = 3.14159265358979323846f;
+constexpr float TWO_PI_F = 6.28318530717958647692f;
+constexpr float HALF_PI_F = 1.57079632679489661923f;
+
+// Conversion: Legacy angle (65536=360°) <-> Radians
+#define ANGLE_TO_RAD(a)    ((static_cast<float>(a) / 65536.0f) * TWO_PI_F)
+#define RAD_TO_ANGLE(r)    (static_cast<int32>((r) / TWO_PI_F * 65536.0f))
+
+// Conversion: Degrees (360=360°) <-> Radians
+#define DEGREES_TO_RAD(d)  ((d) * (PI_F / 180.0f))
+#define RAD_TO_DEGREES(r)  ((r) * (180.0f / PI_F))
+
+// Direct radian trig (for new code - calls std:: functions directly)
+#define SIN_RAD(r)    std::sin(r)
+#define COS_RAD(r)    std::cos(r)
+#define TAN_RAD(r)    std::tan(r)
+#define ASIN_RAD(v)   std::asin(v)
+#define ACOS_RAD(v)   std::acos(v)
+#define ATAN2_RAD(y,x) std::atan2(y, x)
 
 // Depth/projection constants
 #define	MAX_Z					(32000.0f)

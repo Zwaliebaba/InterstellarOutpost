@@ -605,8 +605,6 @@ void displayComponentObject(BASE_OBJECT* psObj)
         SDWORD frame = gameTime / BLIP_ANIM_DURATION + psDroid->id; //visible[selectedPlayer];
         pie_Draw3DShape(getImdFromIndex(MI_BLIP), frame, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_ADDITIVE,
                         (psDroid->visible[selectedPlayer] / 2));
-        // 	pie_Draw3DShape(blipImd, frame, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_TRANSLUCENT, 128);
-        /* set up all the screen coords stuff - need to REMOVE FROM THIS LOOP */
       }
     }
   }

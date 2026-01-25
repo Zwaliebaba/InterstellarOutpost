@@ -32,7 +32,7 @@ void pie_Line(int x0, int y0, int x1, int y1, uint32 colour)
 {
   PIELIGHT light;
 
-  pie_SetRendMode(REND_FLAT);
+  pie_SetBlendMode(BlendMode::Opaque);
   pie_SetColour(colour);
   pie_SetTexturePage(-1);
 
@@ -49,7 +49,7 @@ void pie_Box(int x0, int y0, int x1, int y1, uint32 colour)
 {
   PIELIGHT light;
 
-  pie_SetRendMode(REND_FLAT);
+  pie_SetBlendMode(BlendMode::Opaque);
   pie_SetColour(colour);
   pie_SetTexturePage(-1);
 
@@ -77,7 +77,7 @@ void pie_BoxFillIndex(int x0, int y0, int x1, int y1, uint8_t colour)
 {
   PIELIGHT light;
 
-  pie_SetRendMode(REND_FLAT);
+  pie_SetBlendMode(BlendMode::Opaque);
   pie_SetTexturePage(-1);
 
   if (x0 > rendSurface.clip.right || x1 < rendSurface.clip.left || y0 > rendSurface.clip.bottom || y1 < rendSurface.clip.top)
@@ -101,7 +101,7 @@ void pie_BoxFill(int x0, int y0, int x1, int y1, uint32 colour)
 {
   PIELIGHT light;
 
-  pie_SetRendMode(REND_FLAT);
+  pie_SetBlendMode(BlendMode::Opaque);
   pie_SetTexturePage(-1);
 
   if (x0 > rendSurface.clip.right || x1 < rendSurface.clip.left || y0 > rendSurface.clip.bottom || y1 < rendSurface.clip.top)
@@ -138,7 +138,7 @@ void pie_UniTransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD rgb,
   if (transparency == 0)
     transparency = 127;
   pie_SetTexturePage(-1);
-  pie_SetRendMode(REND_ALPHA_FLAT);
+  pie_SetBlendMode(BlendMode::Alpha);
   UDWORD light = (rgb & 0x00ffffff) + (transparency << 24);
   pie_DrawRect(x0, y0, x1, y1, light, FALSE);
 }
@@ -179,14 +179,14 @@ void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y)
   if (pie_GetAdditiveSprites())
   {
     pie_SetBilinear(TRUE);
-    pie_SetRendMode(REND_ALPHA_TEX);
+    pie_SetBlendMode(BlendMode::Alpha);
     pie_SetColour(addSpriteLevel);
     pie_SetColourKeyedBlack(TRUE);
   }
   else
   {
     pie_SetBilinear(FALSE);
-    pie_SetRendMode(REND_GOURAUD_TEX);
+    pie_SetBlendMode(BlendMode::Opaque);
     pie_SetColour(COLOURINTENSITY);
     pie_SetColourKeyedBlack(TRUE);
   }
@@ -216,7 +216,7 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, i
   IMAGEDEF* Image = &ImageFile->ImageDefs[ID];
 
   pie_SetBilinear(FALSE);
-  pie_SetRendMode(REND_GOURAUD_TEX);
+  pie_SetBlendMode(BlendMode::Opaque);
   pie_SetColour(COLOURINTENSITY);
   pie_SetColourKeyedBlack(TRUE);
 
@@ -292,7 +292,7 @@ void pie_ImageDef(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, B
   PIERECT dest;
 
   pie_SetBilinear(bBilinear);	//changed by alex 19 oct 98
-  pie_SetRendMode(REND_GOURAUD_TEX);
+  pie_SetBlendMode(BlendMode::Opaque);
   pie_SetColour(COLOURINTENSITY);
   pie_SetColourKeyedBlack(TRUE);
 
@@ -327,7 +327,7 @@ void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, UDWORD Modulus, int x, i
   PIERECT dest;
 
   pie_SetBilinear(TRUE);
-  pie_SetRendMode(REND_GOURAUD_TEX);
+  pie_SetBlendMode(BlendMode::Opaque);
   pie_SetColour(COLOURINTENSITY);
   pie_SetColourKeyedBlack(TRUE);
   //special case function because texture is held outside of texture list

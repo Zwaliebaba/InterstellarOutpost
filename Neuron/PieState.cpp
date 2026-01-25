@@ -534,3 +534,45 @@ void pie_SetSwirlyBoxes(BOOL val) { bSwirls = val; }
 BOOL pie_WaveBlit(void) { return (bWave); }
 
 void pie_SetWaveBlit(BOOL val) { bWave = val; }
+
+//=============================================================================
+// New Simplified Blend Mode API
+//=============================================================================
+
+static BlendMode g_currentBlendMode = BlendMode::Opaque;
+
+void pie_SetBlendMode(BlendMode mode)
+{
+  if (g_currentBlendMode != mode)
+  {
+    g_currentBlendMode = mode;
+    pieStateCount++;
+    
+    // Map to legacy translucency mode for D3D9
+    TRANSLUCENCY_MODE transMode;
+    switch (mode)
+    {
+      case BlendMode::Alpha:
+        transMode = TRANS_ALPHA;
+        break;
+      case BlendMode::Additive:
+        transMode = TRANS_ADDITIVE;
+        break;
+      case BlendMode::Filter:
+        transMode = TRANS_FILTER;
+        break;
+      case BlendMode::Opaque:
+      default:
+        transMode = TRANS_DECAL;
+        break;
+    }
+    
+    D3DSetTranslucencyMode(transMode);
+    rendStates.transMode = transMode;
+  }
+}
+
+BlendMode pie_GetBlendMode(void)
+{
+  return g_currentBlendMode;
+}

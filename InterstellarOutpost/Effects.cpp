@@ -601,8 +601,8 @@ void updateFirework(EFFECT* psEffect)
         //val = getStaticTimeValueRange(720,360);	// grab an angle - 4 seconds cyclic
         for (UDWORD val = 0; val <= 180; val += 20)
         {
-          float xDif = radius * (SIN(DEG(val)));
-          float yDif = radius * (COS(DEG(val)));
+          float xDif = radius * SINd(val);
+          float yDif = radius * COSd(val);
           dv.x = MAKEINT(psEffect->position.x) + static_cast<SDWORD>(xDif);
           dv.z = MAKEINT(psEffect->position.z) + static_cast<SDWORD>(yDif);
           dv.y = MAKEINT(psEffect->position.y) + dif;
@@ -722,8 +722,8 @@ void updateSatLaser(EFFECT* psEffect)
       /* Add 36 around in a circle..! */
       for (UDWORD val = 0; val <= 180; val += 30)
       {
-        float xDif = radius * (SIN(DEG(val)));
-        float yDif = radius * (COS(DEG(val)));
+        float xDif = radius * SINd(val);
+        float yDif = radius * COSd(val);
         dv.x = xPos + static_cast<SDWORD>(xDif) + i / 64;
         dv.z = yPos + static_cast<SDWORD>(yDif);
         dv.y = startHeight + i;
@@ -2233,8 +2233,8 @@ void effectDroidUpdates(void)
           if (static_cast<SDWORD>(psDroid->sMove.speed) != 0)
           {
             /* Present direction is important */
-            SDWORD xBehind = static_cast<SDWORD>(50 * SIN(DEG(psDroid->direction)));
-            SDWORD yBehind = static_cast<SDWORD>(50 * COS(DEG(psDroid->direction)));
+            SDWORD xBehind = static_cast<SDWORD>(50 * SINd(psDroid->direction));
+            SDWORD yBehind = static_cast<SDWORD>(50 * COSd(psDroid->direction));
             pos.x = psDroid->x - xBehind;
             pos.z = psDroid->y - yBehind;
             pos.y = map_Height(pos.x, pos.z);

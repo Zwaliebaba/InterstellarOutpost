@@ -4597,8 +4597,8 @@ void testEffect2(UDWORD player)
         for (i = 0; i < numConnected; i++)
         {
           radius = 32 - i * 2;	// around the spire
-          xDif = radius * SIN(DEG(val));
-          yDif = radius * COS(DEG(val));
+          xDif = radius * SINd(val);
+          yDif = radius * COSd(val);
 
           pos.x = psStructure->x + static_cast<SDWORD>(xDif);
           pos.z = psStructure->y + static_cast<SDWORD>(yDif);
@@ -4633,8 +4633,8 @@ void testEffect2(UDWORD player)
             else
               val = lastSpinVal;
             radius = psStructure->sDisplay.imd->radius;
-            xDif = radius * SIN(DEG(val));
-            yDif = radius * COS(DEG(val));
+            xDif = radius * SINd(val);
+            yDif = radius * COSd(val);
             pos.x = psStructure->x + static_cast<SDWORD>(xDif);
             pos.z = psStructure->y + static_cast<SDWORD>(yDif);
             pos.y = map_Height(pos.x, pos.z) + psStructure->sDisplay.imd->ymax;
@@ -4692,8 +4692,8 @@ void showSensorRange1(DROID* psDroid)
   SDWORD val = angle / 10;
   UDWORD sensorRange = asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].range;
   SDWORD radius = sensorRange;
-  float xDif = radius * SIN(DEG(val));
-  float yDif = radius * COS(DEG(val));
+  float xDif = radius * SINd(val);
+  float yDif = radius * COSd(val);
 
   pos.x = psDroid->x - static_cast<SDWORD>(xDif);
   pos.z = psDroid->y - static_cast<SDWORD>(yDif);
@@ -4723,8 +4723,8 @@ void showSensorRange2(BASE_OBJECT* psObj)
     }
 
     SDWORD radius = sensorRange;
-    float xDif = radius * SIN(DEG(i));
-    float yDif = radius * COS(DEG(i));
+    float xDif = radius * SINd(i);
+    float yDif = radius * COSd(i);
 
     pos.x = psObj->x - static_cast<SDWORD>(xDif);
     pos.z = psObj->y - static_cast<SDWORD>(yDif);
@@ -4815,9 +4815,6 @@ void drawDroidSensorLock(DROID* psDroid)
 
 static void doConstructionLines(void)
 {
-  //	Renderer::SetDepthMode(DepthMode::AlwaysWrite);
-  //	Renderer::SetFogEnabled(FALSE);
-
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
     for (DROID* psDroid = apsDroidLists[i]; psDroid; psDroid = psDroid->psNext)
@@ -4859,7 +4856,6 @@ static void addConstructionLine(DROID* psDroid, STRUCTURE* psStructure)
   iVector null, vec;
   UDWORD specular;
   UDWORD trans = 0;
-  //SDWORD	centreX,centreZ;
 
   null.x = null.y = null.z = 0;
   each.x = psDroid->x;
@@ -4889,14 +4885,7 @@ static void addConstructionLine(DROID* psDroid, STRUCTURE* psStructure)
   if (ONEINEIGHT)
   {
     effectSetSize(30);
-    //	 	if(rand()%2)
-    //		{
     addEffect(&each, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,TRUE, getImdFromIndex(MI_PLASMA), 0);
-    //		}
-    //		else
-    //		{
-    //			addEffect(&each,EFFECT_SMOKE,SMOKE_TYPE_DRIFTING,FALSE,NULL,0);
-    //		}
   }
 
   vec.x = each.x - g_player.p.x - terrainMidX * TILE_UNITS;

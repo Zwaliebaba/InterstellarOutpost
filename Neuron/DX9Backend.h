@@ -170,13 +170,14 @@ private:
     uint32_t CalculatePrimitiveCount(PrimitiveTopology topology, uint32_t vertexOrIndexCount);
 
 private:
-    // Core D3D9 objects
-    IDirect3D9* m_pD3D;
-    IDirect3DDevice9* m_pDevice;
-    D3DPRESENT_PARAMETERS m_presentParams;
-    HWND m_hwnd;
-    bool m_initialized;
-    bool m_inScene;
+// Core D3D9 objects
+IDirect3D9* m_pD3D;
+IDirect3DDevice9* m_pDevice;
+D3DPRESENT_PARAMETERS m_presentParams;
+HWND m_hwnd;
+bool m_initialized;
+bool m_inScene;
+bool m_useSharedDevice;      // TRUE if using DeviceManager's device
 
     // Device capabilities
     BackendCaps m_caps;

@@ -3,9 +3,14 @@
  *
  * DirectX 9 Display System Implementation
  * Handles device creation, present, and screen management
+ *
+ * NOTE: Device ownership has been moved to DeviceManager.
+ * This file now forwards most device operations to DeviceManager
+ * while maintaining backward compatibility with existing code.
  */
 #include "pch.h"
 #include "FrameInt.h"
+#include "DeviceManager.h"
 
 /* The Current screen size and bit depth */
 UDWORD screenWidth = 0;
@@ -21,9 +26,16 @@ DISPLAY_MODES displayMode;
 /* The handle for the main application window */
 extern HWND hWndMain;
 
-/* The Direct3D9 objects */
-IDirect3D9* g_pD3D = nullptr;
-IDirect3DDevice9* g_pD3DDevice = nullptr;
+/*
+ * LEGACY COMPATIBILITY:
+ * These pointers now forward to DeviceManager.
+ * They are kept for code that directly references them.
+ * New code should use DeviceManager::Get().GetDevice() instead.
+ */
+IDirect3D9* g_pD3D = nullptr;           // Updated by screenInitialize
+IDirect3DDevice9* g_pD3DDevice = nullptr;  // Updated by screenInitialize
+
+// These are now managed by DeviceManager
 static IDirect3DSurface9* g_pBackBuffer = nullptr;
 static IDirect3DSurface9* g_pDepthStencil = nullptr;
 static D3DPRESENT_PARAMETERS g_d3dpp;
@@ -284,52 +296,50 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
   hWndMain = hWindow;
   g_bVidMem = bVidMem;
 
-  /* Create the D3D9 object */
-  g_pD3D = Direct3DCreate9(D3D_SDK_VERSION);
-  if (g_pD3D == nullptr)
-  {
-    DBERROR(("D3D9: Direct3DCreate9 failed"));
-    return FALSE;
-  }
-
-  /* Get adapter info */
-  D3DADAPTER_IDENTIFIER9 adapterInfo;
-  g_pD3D->GetAdapterIdentifier(D3DADAPTER_DEFAULT, 0, &adapterInfo);
-  DBPRINTF(("D3D9: Adapter: %s\n", adapterInfo.Description));
-
   /* Setup window for the requested mode */
   SetupWindowForMode(fullScreen, width, height);
 
   screenMode = fullScreen ? SCREEN_FULLSCREEN : SCREEN_WINDOWED;
   displayMode = MODE_BOTH;
 
-  /* Create the D3D device */
-  if (!CreateD3DDevice(fullScreen, width, height))
+  /*
+   * Initialize via DeviceManager (new unified path)
+   */
+  if (!DeviceManager::Get().Initialize(hWindow, width, height, !fullScreen))
   {
     /* Try the other mode if the requested mode failed */
     if (fullScreen)
     {
-      DBPRINTF(("D3D9: Fullscreen failed, trying windowed\n"));
+      DBPRINTF(("D3D9: Fullscreen failed, trying windowed via DeviceManager\n"));
       screenMode = SCREEN_WINDOWED;
       SetupWindowForMode(FALSE, width, height);
-      if (!CreateD3DDevice(FALSE, width, height))
+      if (!DeviceManager::Get().Initialize(hWindow, width, height, TRUE))
       {
-        RELEASE(g_pD3D);
         return FALSE;
       }
     }
     else
     {
-      DBPRINTF(("D3D9: Windowed failed, trying fullscreen\n"));
+      DBPRINTF(("D3D9: Windowed failed, trying fullscreen via DeviceManager\n"));
       screenMode = SCREEN_FULLSCREEN;
       SetupWindowForMode(TRUE, width, height);
-      if (!CreateD3DDevice(TRUE, width, height))
+      if (!DeviceManager::Get().Initialize(hWindow, width, height, FALSE))
       {
-        RELEASE(g_pD3D);
         return FALSE;
       }
     }
   }
+
+  /* Update legacy globals for backward compatibility */
+  g_pD3D = DeviceManager::Get().GetD3D();
+  g_pD3DDevice = DeviceManager::Get().GetDevice();
+  g_pBackBuffer = DeviceManager::Get().GetBackBuffer();
+  g_pDepthStencil = DeviceManager::Get().GetDepthStencil();
+
+  /* Copy present params for legacy code */
+  memcpy(&g_d3dpp, &DeviceManager::Get().GetPresentParams(), sizeof(D3DPRESENT_PARAMETERS));
+
+  /* NOTE: RenderStateManager removed - using direct D3D calls for state management */
 
   /* Initialize synchronization */
   screenFlipState = FLIP_IDLE;
@@ -347,10 +357,14 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
 /* Release the D3D objects */
 void screenShutDown(void)
 {
-  RELEASE(g_pDepthStencil);
-  RELEASE(g_pBackBuffer);
-  RELEASE(g_pD3DDevice);
-  RELEASE(g_pD3D);
+  /* Clear legacy pointers (DeviceManager owns them now) */
+  g_pDepthStencil = nullptr;
+  g_pBackBuffer = nullptr;
+  g_pD3DDevice = nullptr;
+  g_pD3D = nullptr;
+
+  /* Shutdown DeviceManager (releases all D3D resources) */
+  DeviceManager::Get().Shutdown();
 
   DeleteCriticalSection(&sScreenFlipCritical);
   CloseHandle(hScreenFlipSemaphore);
@@ -359,13 +373,13 @@ void screenShutDown(void)
 }
 
 /* Return a pointer to the Direct3D9 object */
-IDirect3D9* screenGetD3D(void) { return g_pD3D; }
+IDirect3D9* screenGetD3D(void) { return DeviceManager::Get().GetD3D(); }
 
 /* Return a pointer to the Direct3D9 device */
-IDirect3DDevice9* screenGetDevice(void) { return g_pD3DDevice; }
+IDirect3DDevice9* screenGetDevice(void) { return DeviceManager::Get().GetDevice(); }
 
 /* Return a pointer to the back buffer surface */
-IDirect3DSurface9* screenGetBackBuffer(void) { return g_pBackBuffer; }
+IDirect3DSurface9* screenGetBackBuffer(void) { return DeviceManager::Get().GetBackBuffer(); }
 
 /* Get back buffer format */
 D3DFORMAT screenGetBackBufferFormat(void) { return g_BackBufferFormat; }
@@ -377,51 +391,11 @@ D3DFORMAT screenGetDepthFormat(void) { return g_DepthFormat; }
  * screenTestCooperativeLevel
  *
  * Test if device is available, handles device lost scenarios
+ * Now delegates to DeviceManager
  */
 BOOL screenTestCooperativeLevel(void)
 {
-  if (g_pD3DDevice == nullptr)
-    return FALSE;
-
-  HRESULT hr = g_pD3DDevice->TestCooperativeLevel();
-
-  if (hr == D3D_OK)
-  {
-    g_bDeviceLost = FALSE;
-    return TRUE;
-  }
-
-  if (hr == D3DERR_DEVICELOST)
-  {
-    /* Device lost, cannot reset yet */
-    g_bDeviceLost = TRUE;
-    return FALSE;
-  }
-
-  if (hr == D3DERR_DEVICENOTRESET)
-  {
-    /* Device can be reset */
-    RELEASE(g_pDepthStencil);
-    RELEASE(g_pBackBuffer);
-
-    hr = g_pD3DDevice->Reset(&g_d3dpp);
-    if (SUCCEEDED(hr))
-    {
-      /* Re-acquire surfaces */
-      g_pD3DDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &g_pBackBuffer);
-      g_pD3DDevice->GetDepthStencilSurface(&g_pDepthStencil);
-      g_bDeviceLost = FALSE;
-      DBPRINTF(("D3D9: Device reset successfully\n"));
-      return TRUE;
-    }
-    else
-    {
-      DBERROR(("D3D9: Device reset failed (0x%x)", hr));
-      return FALSE;
-    }
-  }
-
-  return FALSE;
+  return DeviceManager::Get().CheckDeviceState(TRUE);
 }
 
 /*
@@ -468,23 +442,25 @@ void screen_SetFogColour(UDWORD newFogColour)
 /* Clear the back buffer */
 void screenClear(D3DCOLOR color)
 {
-  if (g_pD3DDevice == nullptr)
+  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
+  if (pDevice == nullptr)
     return;
 
-  g_pD3DDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, color, 1.0f, 0);
+  pDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, color, 1.0f, 0);
 }
 
 /* Flip back and front buffers (Present) */
 void screenFlip(BOOL clearBackBuffer)
 {
-  if (g_pD3DDevice == nullptr || g_bDeviceLost)
+  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
+  if (pDevice == nullptr || DeviceManager::Get().GetState() == DeviceState::Lost)
     return;
 
   EnterCriticalSection(&sScreenFlipCritical);
   screenFlipState = FLIP_STARTED;
 
   /* Present the back buffer */
-  HRESULT hr = g_pD3DDevice->Present(nullptr, nullptr, nullptr, nullptr);
+  HRESULT hr = pDevice->Present(nullptr, nullptr, nullptr, nullptr);
   if (FAILED(hr))
   {
     if (hr == D3DERR_DEVICELOST)
@@ -512,7 +488,7 @@ void screenFlip(BOOL clearBackBuffer)
       /* For now, just clear to fog color */
     }
 
-    g_pD3DDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, clearColor, 1.0f, 0);
+    pDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, clearColor, 1.0f, 0);
   }
 
   LeaveCriticalSection(&sScreenFlipCritical);
@@ -527,26 +503,20 @@ void screenToggleMode(void)
 
   BOOL newFullScreen = (screenMode == SCREEN_WINDOWED);
 
-  /* Release surfaces before mode change */
-  RELEASE(g_pDepthStencil);
-  RELEASE(g_pBackBuffer);
-
   /* Setup for new mode */
   SetupWindowForMode(newFullScreen, screenWidth, screenHeight);
-  SetupPresentParameters(newFullScreen, screenWidth, screenHeight);
 
-  /* Reset device with new parameters */
-  HRESULT hr = g_pD3DDevice->Reset(&g_d3dpp);
-  if (FAILED(hr))
+  /* Use DeviceManager to resize/reset */
+  if (!DeviceManager::Get().Resize(screenWidth, screenHeight))
   {
-    DBERROR(("D3D9: Mode toggle failed (0x%x)", hr));
+    DBERROR(("D3D9: Mode toggle failed via DeviceManager"));
     frameShutDown();
     return;
   }
 
-  /* Re-acquire surfaces */
-  g_pD3DDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &g_pBackBuffer);
-  g_pD3DDevice->GetDepthStencilSurface(&g_pDepthStencil);
+  /* Update legacy pointers */
+  g_pBackBuffer = DeviceManager::Get().GetBackBuffer();
+  g_pDepthStencil = DeviceManager::Get().GetDepthStencil();
 
   screenMode = newFullScreen ? SCREEN_FULLSCREEN : SCREEN_WINDOWED;
   DBPRINTF(("D3D9: Toggled to %s mode\n", newFullScreen ? "fullscreen" : "windowed"));

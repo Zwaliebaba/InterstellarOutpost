@@ -270,22 +270,8 @@ void SetBlendMode(BlendMode mode)
     }
     else
     {
-        // Legacy fallback - Map new BlendMode enum to legacy REND_MODE
-        switch (mode)
-        {
-            case BlendMode::Opaque:
-                pie_SetRendMode(REND_GOURAUD_TEX);
-                break;
-            case BlendMode::Alpha:
-                pie_SetRendMode(REND_ALPHA_TEX);
-                break;
-            case BlendMode::Additive:
-                pie_SetRendMode(REND_ADDITIVE_TEX);
-                break;
-            case BlendMode::Filter:
-                pie_SetRendMode(REND_FILTER_FLAT);
-                break;
-        }
+        // Legacy fallback - call pie_SetBlendMode which handles D3D9 states
+        pie_SetBlendMode(mode);
     }
 }
 

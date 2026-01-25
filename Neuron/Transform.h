@@ -160,18 +160,48 @@ extern XMFLOAT4X4* g_pCurrentMatrix;
 // Shorthand for current matrix access
 #define psMatrix g_pCurrentMatrix
 
-// Trig macros (65536 = 360 degrees, returns float [-1, 1])
+//=============================================================================
+// Trig Macros
+//=============================================================================
+
+// Legacy angle format (65536 = 360 degrees) - converts to radians internally
 #define SIN(X) std::sin(Transform::AngleToRadians(X))
 #define COS(X) std::cos(Transform::AngleToRadians(X))
 
+// Degree-based trig (0-360 degrees) - use instead of SIN(DEG(x))
+#define SINd(d) std::sin(Transform::DegreesToRadians(static_cast<float>(d)))
+#define COSd(d) std::cos(Transform::DegreesToRadians(static_cast<float>(d)))
+#define TANd(d) std::tan(Transform::DegreesToRadians(static_cast<float>(d)))
+
+// Radian-based trig (preferred for new code)
+#define SINr(r) std::sin(r)
+#define COSr(r) std::cos(r)
+#define TANr(r) std::tan(r)
+
+
+//=============================================================================
 // Legacy function mappings
+//=============================================================================
 #define pie_MatInit()           Transform::Initialize()
 #define pie_MatReset()          Transform::Reset()
 #define pie_MatBegin()          Transform::Push()
 #define pie_MatEnd()            Transform::Pop()
+
+// Rotation - legacy angle format (65536 = 360 degrees)
 #define pie_MatRotX(a)          Transform::RotateX(a)
 #define pie_MatRotY(a)          Transform::RotateY(a)
 #define pie_MatRotZ(a)          Transform::RotateZ(a)
+
+// Rotation - radian format (for direct std:: function compatibility)
+#define pie_MatRotXr(r)         Transform::RotateXRadians(r)
+#define pie_MatRotYr(r)         Transform::RotateYRadians(r)
+#define pie_MatRotZr(r)         Transform::RotateZRadians(r)
+
+// Rotation - degree format (0-360) - use instead of pie_MatRotX(DEG(x))
+#define pie_MatRotXd(d)         Transform::RotateXRadians(Transform::DegreesToRadians(static_cast<float>(d)))
+#define pie_MatRotYd(d)         Transform::RotateYRadians(Transform::DegreesToRadians(static_cast<float>(d)))
+#define pie_MatRotZd(d)         Transform::RotateZRadians(Transform::DegreesToRadians(static_cast<float>(d)))
+
 #define pie_SetGeometricOffset(x, y) Transform::SetScreenCenter(x, y)
 #define pie_RotProj(v3d, v2d)   Transform::Project(v3d, v2d)
 #define pie_VectorNormalise(v)  Transform::NormalizeVector(v)

@@ -131,7 +131,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   if (pieFlag & pie_ADDITIVE)//Assume also translucent
   {
     pie_SetFogStatus(FALSE);
-    pie_SetRendMode(REND_ADDITIVE_TEX);
+    pie_SetBlendMode(BlendMode::Additive);
     alpha = 255 - specular.byte.a;
     alpha = pie_ByteScale(alpha, static_cast<uint8_t>(pieFlagData));//scale transparency by fog value
     colour.byte.a = alpha;
@@ -144,7 +144,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   else if (pieFlag & pie_TRANSLUCENT)
   {
     pie_SetFogStatus(FALSE);
-    pie_SetRendMode(REND_ALPHA_TEX);
+    pie_SetBlendMode(BlendMode::Alpha);
     alpha = 255 - specular.byte.a;
     alpha = pie_ByteScale(alpha, static_cast<uint8_t>(pieFlagData));//scale transparency by fog value
     colour.byte.a = alpha;
@@ -160,7 +160,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
     }
     else
       pie_SetFogStatus(TRUE);
-    pie_SetRendMode(REND_GOURAUD_TEX);
+    pie_SetBlendMode(BlendMode::Opaque);
     //if hardware fog then alpha is set else unused in decal mode
     //colour.byte.a = MAX_UB_LIGHT;
     if (pieFlag & pie_NO_BILINEAR)
@@ -614,9 +614,9 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
   pie_SetTexturePage(texPage);
   pie_SetFogStatus(TRUE);
   if (psEffects == nullptr)
-    pie_SetRendMode(REND_GOURAUD_TEX); 
+    pie_SetBlendMode(BlendMode::Opaque); 
   else
-    pie_SetRendMode(REND_ALPHA_TEX); 
+    pie_SetBlendMode(BlendMode::Alpha); 
   pie_SetBilinear(TRUE);
 
   /* DX9 DEBUG: Try bypassing software clipping to test if D3D draw works */

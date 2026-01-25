@@ -578,7 +578,7 @@ void pie_DrawText270(const char* String, int XPos, int YPos)
 void pie_BeginTextRender(SWORD ColourIndex)
 {
   TextColourIndex = ColourIndex;
-  pie_SetRendMode(REND_TEXT);
+  pie_SetBlendMode(BlendMode::Opaque);
   pie_SetBilinear(FALSE);
 }
 
@@ -625,7 +625,7 @@ void pie_TextRender270(IMAGEFILE* ImageFile, UWORD ImageID, int x, int y)
   if (TextColourIndex == PIE_TEXT_WHITE)
   {
     pie_SetColour(PIE_TEXT_WHITE_COLOUR & 0x80ffffff);//special case semi transparent for rotated text
-    pie_SetRendMode(REND_ALPHA_TEXT);
+    pie_SetBlendMode(BlendMode::Alpha);
   }
   else if (TextColourIndex == PIE_TEXT_LIGHTBLUE)
     pie_SetColour(PIE_TEXT_LIGHTBLUE_COLOUR);

@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "d3drender.h"
 #include "dx6TexMan.h"
+#include "DeviceManager.h"
 #include "piePalette.h"
 #include "tex.h"
 #include "Screen.h"
@@ -59,7 +60,7 @@ static BOOL ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height)
  */
 BOOL dtm_Initialize(void)
 {
-  IDirect3DDevice9* pDevice = d3d_GetDevice();
+  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
   if (pDevice == nullptr)
   {
     DBERROR(("dtm_Initialize: D3D9 device not available"));
@@ -140,7 +141,7 @@ BOOL dtm_RestoreTextures(void)
  */
 BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD height, D3DFORMAT format)
 {
-  IDirect3DDevice9* pDevice = d3d_GetDevice();
+  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
   if (pDevice == nullptr || ppTexture == nullptr)
     return FALSE;
 
@@ -240,7 +241,7 @@ BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD heigh
 
 void dtm_SetTexturePage(SDWORD i)
 {
-  IDirect3DDevice9* pDevice = d3d_GetDevice();
+  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
   if (pDevice == nullptr)
     return;
 
@@ -376,7 +377,7 @@ SDWORD dtm_GetRadarTexImageSize(void)
 
 void dx6_SetBilinear(BOOL bBilinearOn)
 {
-  IDirect3DDevice9* pDevice = d3d_GetDevice();
+  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
   if (pDevice == nullptr)
     return;
 
@@ -388,7 +389,7 @@ void dx6_SetBilinear(BOOL bBilinearOn)
 
 void SetTextureStageStates(void)
 {
-  IDirect3DDevice9* pDevice = d3d_GetDevice();
+  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
   if (pDevice == nullptr)
     return;
 

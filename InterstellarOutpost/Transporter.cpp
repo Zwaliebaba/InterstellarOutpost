@@ -1558,6 +1558,7 @@ SDWORD bobTransporterHeight(void)
   SDWORD val;
   UDWORD angle;
 
+
   // Because 4320/12 = 360 degrees
   // this gives us a bob frequency of 4.32 seconds.
   // we scale amplitude to 10 (world coordinate metric).
@@ -1567,7 +1568,7 @@ SDWORD bobTransporterHeight(void)
 
   angle = gameTime % 4320;
   val = angle / 12;
-  float sinVal = 10 * (SIN(DEG(val)));
+  float sinVal = 10 * SINd(val);
 
   return static_cast<SDWORD>(sinVal);
 }

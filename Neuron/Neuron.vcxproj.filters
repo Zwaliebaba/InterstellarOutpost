@@ -335,6 +335,7 @@
     <ClCompile Include="NeuronClient.cpp" />
     <ClCompile Include="NetPlayStub.cpp" />
     <ClCompile Include="Transform.cpp" />
+    <ClCompile Include="DeviceManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />
@@ -739,5 +740,6 @@
     </ClInclude>
     <ClInclude Include="NetPlayStub.h" />
     <ClInclude Include="Transform.h" />
+    <ClInclude Include="DeviceManager.h" />
   </ItemGroup>
 </Project>

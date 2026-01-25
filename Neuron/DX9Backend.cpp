@@ -2,9 +2,14 @@
  * DX9Backend.cpp
  *
  * DirectX 9 implementation of IRenderBackend.
+ *
+ * NOTE: This backend can operate in two modes:
+ * 1. Shared mode: Uses DeviceManager's device (preferred)
+ * 2. Standalone mode: Creates its own device (legacy fallback)
  */
 #include "pch.h"
 #include "DX9Backend.h"
+#include "DeviceManager.h"
 #include <cstring>
 
 // Link D3D9 library
@@ -20,6 +25,7 @@ DX9Backend::DX9Backend()
     , m_hwnd(nullptr)
     , m_initialized(false)
     , m_inScene(false)
+    , m_useSharedDevice(false)
     , m_nextHandle(1)
     , m_currentPipelineState(PipelineStateHandle::Invalid())
     , m_currentVertexBuffer(VertexBufferHandle::Invalid())
@@ -47,6 +53,51 @@ bool DX9Backend::Initialize(HWND hwnd, uint32_t width, uint32_t height, bool win
 {
     if (m_initialized)
         return true;
+
+    m_hwnd = hwnd;
+
+    /*
+     * Check if DeviceManager is already initialized.
+     * If so, use its device instead of creating our own.
+     * This prevents duplicate device ownership.
+     */
+    if (DeviceManager::Get().IsInitialized())
+    {
+        m_pD3D = DeviceManager::Get().GetD3D();
+        m_pDevice = DeviceManager::Get().GetDevice();
+        m_useSharedDevice = true;
+
+        if (m_pD3D && m_pDevice)
+        {
+            // Copy present params from DeviceManager
+            memcpy(&m_presentParams, &DeviceManager::Get().GetPresentParams(), sizeof(m_presentParams));
+            
+            // Get adapter info
+            const DeviceCaps& devCaps = DeviceManager::Get().GetCaps();
+            strncpy_s(m_caps.adapterName, devCaps.adapterName, sizeof(m_caps.adapterName) - 1);
+            
+            // Get device capabilities
+            m_pDevice->GetDeviceCaps(&m_d3dCaps);
+            
+            // Fill capabilities structure
+            m_caps.maxTextureWidth = m_d3dCaps.MaxTextureWidth;
+            m_caps.maxTextureHeight = m_d3dCaps.MaxTextureHeight;
+            m_caps.maxAnisotropy = m_d3dCaps.MaxAnisotropy;
+            m_caps.supportsNPOT = (m_d3dCaps.TextureCaps & D3DPTEXTURECAPS_POW2) == 0;
+            m_caps.supportsDXT = true;
+            m_caps.supportsHardwareTL = (m_d3dCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) != 0;
+
+            m_initialized = true;
+            return true;
+        }
+    }
+
+    /*
+     * Fallback: Create our own device (standalone mode)
+     * This path is used when Renderer::Initialize() is called
+     * before DeviceManager is initialized.
+     */
+    m_useSharedDevice = false;
 
     m_hwnd = hwnd;
 
@@ -176,15 +227,28 @@ void DX9Backend::Shutdown()
 
     m_pipelineStates.clear();
 
-    if (m_pDevice)
+    /*
+     * Only release device/D3D if we created them ourselves.
+     * If using shared device from DeviceManager, just clear pointers.
+     */
+    if (!m_useSharedDevice)
     {
-        m_pDevice->Release();
-        m_pDevice = nullptr;
-    }
+        if (m_pDevice)
+        {
+            m_pDevice->Release();
+            m_pDevice = nullptr;
+        }
 
-    if (m_pD3D)
+        if (m_pD3D)
+        {
+            m_pD3D->Release();
+            m_pD3D = nullptr;
+        }
+    }
+    else
     {
-        m_pD3D->Release();
+        // Just clear pointers - DeviceManager owns these
+        m_pDevice = nullptr;
         m_pD3D = nullptr;
     }
 
