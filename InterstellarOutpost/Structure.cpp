@@ -2234,7 +2234,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       psRepairFac->psObj = nullptr;
 
       if (!grpCreate(&((REPAIR_FACILITY*)psBuilding->pFunctionality)->psGroup))
-        DBPRINTF(("setFunctionality: couldn't create repair facility group"));
+        DebugTrace("setFunctionality: couldn't create repair facility group");
       else
         /* add null droid */
         grpJoin(psRepairFac->psGroup, nullptr);
@@ -3486,7 +3486,7 @@ if (psRepairFac->powerAccrued < iPower)
 
         if (psDroid->body >= psDroid->originalBody)
         {
-          DBPRINTF(("aiUpdateStructure: repair completed\n"));
+          DebugTrace("aiUpdateStructure: repair completed\n");
 
           psRepairFac->psObj = nullptr;
 

@@ -83,7 +83,7 @@ static void NetLog(const char* fmt, ...)
     va_start(args, fmt);
     vsnprintf(buffer, sizeof(buffer), fmt, args);
     va_end(args);
-    DBPRINTF(("NetSystem: %s\n", buffer));
+    DebugTrace("NetSystem: {}\n", buffer);
 }
 
 //-----------------------------------------------------------------------------

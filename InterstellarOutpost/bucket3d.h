@@ -3,8 +3,6 @@
 #ifndef _bucket3d_h
 #define _bucket3d_h
 
-#define		BUCKET
-
 enum RENDER_TYPE
 {
   RENDER_DROID,

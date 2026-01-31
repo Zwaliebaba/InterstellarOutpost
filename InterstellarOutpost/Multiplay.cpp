@@ -90,7 +90,7 @@ BOOL turnOffMultiMsg(BOOL bDoit)
   if (bDoit)	// turn off msgs.
   {
     if (bTemp == TRUE)
-      DBPRINTF(("\nturnoffmultimsg: multiple calls to turn off msging. \n"));
+      DebugTrace("\nturnoffmultimsg: multiple calls to turn off msging. \n");
     if (bMultiPlayer)
     {
       bMultiPlayer = FALSE;
@@ -307,7 +307,7 @@ DROID_TEMPLATE* IdToTemplate(UDWORD tempId, UDWORD player)
   else
   {
     // REALLY DANGEROUS!!! ID's are NOT assumed to be unique for TEMPLATES.
-    DBPRINTF(("Really Dodgy Check performed for a template"));
+    DebugTrace("Really Dodgy Check performed for a template");
     for (i = 0; i < MAX_PLAYERS; i++)
     {
       for (psTempl = apsDroidTemplates[i];			// follow templates
@@ -434,7 +434,7 @@ UDWORD whosResponsible(UDWORD player)
           c = i;
   }
   if (c == ANYPLAYER)
-    DBPRINTF(("failed to find a player for %d \n", player));
+    DebugTrace("failed to find a player for {} \n", player);
   return c;
 }
 

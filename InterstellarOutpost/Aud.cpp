@@ -113,7 +113,7 @@ BOOL audio_GetNewClusterObject(void** psClusterObj, SDWORD iClusterID)
 
   if (iClusterID == 0)
   {
-    DBPRINTF(("audio_GetNewClusterObject: empty cluster!\n"));
+    DebugTrace("audio_GetNewClusterObject: empty cluster!\n");
     return FALSE;
   }
   /* find next undying droid in cluster */

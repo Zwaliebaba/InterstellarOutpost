@@ -79,7 +79,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const
 
   if ((strcmp(IMD_NAME, buffer) != 0) && (strcmp(PIE_NAME, buffer) != 0))
   {
-    DBPRINTF(("(%s %d)\n",buffer,_IMD_VER));
+    DebugTrace("({} {})\n", buffer, _IMD_VER);
     Fatal("(IMDLoad) not an IMD file!");
   }
 
@@ -227,7 +227,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const
     psShape = s;
     while (psShape != nullptr)
     {
-      psShape->texpage = texpage;
+      psShape->m_texpage = texpage;
       psShape = psShape->next;
     }
   }
@@ -308,7 +308,7 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
 
           if (sscanf(pFileData, "%d%n", &NewID, &cnt) != 1)
           {
-            DBPRINTF(("failed poly %d. point %d [%s]\n",i,j,_IMD_NAME));
+            DebugTrace("failed poly {}. point {} [{}]\n", i, j, _IMD_NAME);
 
             Fatal("(_load_polys) [poly %d] error reading poly indices", i);
             return FALSE;
@@ -928,7 +928,7 @@ static iIMDShape* _imd_load_level(uint8_t** ppFileData, uint8_t* FileDataEnd, in
     s->next = nullptr;
 
     s->flags = _IMD_FLAGS;
-    s->texpage = texpage;
+    s->m_texpage = texpage;
 
     if (sscanf(pFileData, "%s %d%n", buffer, &n, &cnt) != 2)
       Fatal("(_load_level) file corrupt");

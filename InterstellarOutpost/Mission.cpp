@@ -239,7 +239,7 @@ void initMission(void)
 {
   UDWORD inc;
 
-  DBPRINTF(("***Init Mission ***\n"));
+  DebugTrace("***Init Mission ***\n");
   //mission.type = MISSION_NONE;
   mission.type = LDS_NONE;
   for (inc = 0; inc < MAX_PLAYERS; inc++)
@@ -2331,7 +2331,7 @@ void missionMoveTransporterOffWorld(DROID* psTransporter)
     }
   }
   else
-    DBPRINTF(("missionMoveTransporterOffWorld: droid type not transporter!\n"));
+    DebugTrace("missionMoveTransporterOffWorld: droid type not transporter!\n");
 }
 
 void intReAddMissionTimer(void)
@@ -2880,7 +2880,7 @@ void intRunMissionResult()
     if (runLoadSave(FALSE))// check for file name.
       if (strlen(sRequestResult))
       {
-        DBPRINTF(("Returned %s",sRequestResult));
+        DebugTrace("Returned {}", sRequestResult);
         if (!bRequestLoad)
         {
           saveGame(sRequestResult, GTYPE_SAVE_START);
@@ -3318,7 +3318,7 @@ void missionSetTransporterEntry(SDWORD iPlayer, SDWORD iEntryTileX, SDWORD iEntr
     mission.iTranspEntryTileX[iPlayer] = static_cast<UWORD>(iEntryTileX);
   else
   {
-    DBPRINTF(("missionSetTransporterEntry: entry point x %i outside scroll limits %i->%i\n", iEntryTileX, scrollMinX, scrollMaxX ));
+    DebugTrace("missionSetTransporterEntry: entry point x {} outside scroll limits {}->{}\n", iEntryTileX, scrollMinX, scrollMaxX);
     mission.iTranspEntryTileX[iPlayer] = static_cast<UWORD>(scrollMinX + EDGE_SIZE);
   }
 
@@ -3326,7 +3326,7 @@ void missionSetTransporterEntry(SDWORD iPlayer, SDWORD iEntryTileX, SDWORD iEntr
     mission.iTranspEntryTileY[iPlayer] = static_cast<UWORD>(iEntryTileY);
   else
   {
-    DBPRINTF(("missionSetTransporterEntry: entry point y %i outside scroll limits %i->%i\n", iEntryTileY, scrollMinY, scrollMaxY ));
+    DebugTrace("missionSetTransporterEntry: entry point y {} outside scroll limits {}->{}\n", iEntryTileY, scrollMinY, scrollMaxY);
     mission.iTranspEntryTileY[iPlayer] = static_cast<UWORD>(scrollMinY + EDGE_SIZE);
   }
 }
@@ -3339,7 +3339,7 @@ void missionSetTransporterExit(SDWORD iPlayer, SDWORD iExitTileX, SDWORD iExitTi
     mission.iTranspExitTileX[iPlayer] = static_cast<UWORD>(iExitTileX);
   else
   {
-    DBPRINTF(("missionSetTransporterExit: entry point x %i outside scroll limits %i->%i\n", iExitTileX, scrollMinX, scrollMaxX ));
+    DebugTrace("missionSetTransporterExit: entry point x {} outside scroll limits {}->{}\n", iExitTileX, scrollMinX, scrollMaxX);
     mission.iTranspExitTileX[iPlayer] = static_cast<UWORD>(scrollMinX + EDGE_SIZE);
   }
 
@@ -3347,7 +3347,7 @@ void missionSetTransporterExit(SDWORD iPlayer, SDWORD iExitTileX, SDWORD iExitTi
     mission.iTranspExitTileY[iPlayer] = static_cast<UWORD>(iExitTileY);
   else
   {
-    DBPRINTF(("missionSetTransporterExit: entry point y %i outside scroll limits %i->%i\n", iExitTileY, scrollMinY, scrollMaxY ));
+    DebugTrace("missionSetTransporterExit: entry point y {} outside scroll limits {}->{}\n", iExitTileY, scrollMinY, scrollMaxY);
     mission.iTranspExitTileY[iPlayer] = static_cast<UWORD>(scrollMinY + EDGE_SIZE);
   }
 }
@@ -3388,7 +3388,7 @@ void missionTimerUpdate(void)
 //
 void missionDestroyObjects(void)
 {
-  DBPRINTF(("missionDestroyObjects\n"));
+  DebugTrace("missionDestroyObjects\n");
   for (uint8_t Player = 0; Player < MAX_PLAYERS; Player++)
     if (Player != selectedPlayer)
     {

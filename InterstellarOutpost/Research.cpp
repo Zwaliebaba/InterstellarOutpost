@@ -1648,7 +1648,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
         if (psCurr->pStructureType->type == REF_RESEARCH)
           if ((((RESEARCH_FACILITY*)psCurr->pFunctionality) != nullptr) && (((RESEARCH_FACILITY*)psCurr->pFunctionality)->psSubject != nullptr))
           {
-            DBPRINTF(("canceling research for {}\n",(uintptr_t)psCurr));
+            DebugTrace("canceling research for {}\n", (uintptr_t)psCurr);
             cancelResearch(psCurr);
           }
     }

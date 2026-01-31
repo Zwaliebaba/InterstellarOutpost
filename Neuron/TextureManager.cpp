@@ -1,162 +1,72 @@
-/*
- * TextureManager.cpp
- *
- * Texture loading and management implementation.
- * This consolidates texture operations from dx6TexMan.cpp and Tex.cpp.
- *
- * Part of the PIE/DX9 simplification effort - Phase 3: Consolidation
- */
 #include "pch.h"
 #include "TextureManager.h"
-#include "dx6TexMan.h"
-#include "tex.h"
-#include "pieState.h"
+#include "DDSTextureLoader.h"
+#include "DX9Backend.h"
+#include "Renderer.h"
 
-namespace TextureManager
+color_t Bitmap::GetPixel(const float _x, const float _y) const
 {
-
-//-----------------------------------------------------------------------------
-// State tracking
-//-----------------------------------------------------------------------------
-
-static int32_t s_currentTexture = -1;
-static BOOL s_bilinearEnabled = TRUE;
-
-//-----------------------------------------------------------------------------
-// Initialization
-//-----------------------------------------------------------------------------
-
-BOOL Initialize()
-{
-    s_currentTexture = -1;
-    s_bilinearEnabled = TRUE;
-    return dtm_Initialize();
+  DEBUG_ASSERT(m_data.size() != 0);
+  const uint8_t *data = GetBitData();
+  const int index = static_cast<int>(_y * static_cast<float>(header->width) + _x) * 4;
+  return Color::FromRGBA(data[index], data[index + 1], data[index + 2], data[index + 3]);
 }
 
-void Shutdown()
+void Bitmap::LoadFromFile(const std::wstring &_filename)
 {
-    dtm_ReleaseTextures();
-    s_currentTexture = -1;
+  m_data = BinaryFile::ReadFile(_filename);
+  check_hresult(LoaderHelpers::LoadTextureDataFromMemory(m_data, &header, &bitData, &bitSize));
 }
 
-//-----------------------------------------------------------------------------
-// Texture Loading
-//-----------------------------------------------------------------------------
-
-int LoadTexture(iSprite* sprite, const char* filename, int type,
-                BOOL colorKeyed, BOOL fromResource)
+void TextureManager::Shutdown()
 {
-    return pie_AddBMPtoTexPages(sprite, filename, type, colorKeyed, fromResource);
+  sm_mutex.lock();
+  sm_textures.clear();
+  sm_mutex.unlock();
 }
 
-int LoadTextureFromFile(const char* path, const char* filename, int type,
-                        BOOL keepPalette, BOOL colorKeyed)
+std::shared_ptr<Texture> TextureManager::LoadTexture(const std::wstring &_name, bool _keepData)
 {
-    return iV_TexLoadNew(const_cast<char*>(path), const_cast<char*>(filename), 
-                         type, keepPalette, colorKeyed);
+  std::shared_ptr<Texture> texture;
+
+  if (const auto it = sm_textures.find(_name); it == sm_textures.end())
+  {
+    texture = std::make_shared<Texture>();
+
+    texture->StartLoading();
+
+    texture->m_bitmap = std::make_unique<Bitmap>();
+    texture->m_bitmap->LoadFromFile(_name);
+
+    sm_mutex.lock();
+    check_hresult(CreateDDSTextureFromBitmap(Renderer::GetDX9Backend()->GetDevice(), texture->m_bitmap.get(), texture->m_texture.put()));
+
+    D3DSURFACE_DESC surfaceDesc;
+    check_hresult(texture->m_texture->GetLevelDesc(0, &surfaceDesc));
+    texture->m_width = static_cast<float>(surfaceDesc.Width);
+    texture->m_height = static_cast<float>(surfaceDesc.Height);
+
+    // Lock should not go around co_await
+    sm_textures.try_emplace(_name, texture);
+    sm_mutex.unlock();
+
+    if (!_keepData) texture->m_bitmap = nullptr;
+
+    texture->FinishLoading();
+  }
+  else texture = it->second;
+
+  return texture;
 }
 
-BOOL ReloadTexture(int pageIndex)
+void TextureManager::RemoveTexture(const Texture *_texture)
 {
-    return dtm_ReLoadTexture(pageIndex);
-}
-
-BOOL ReloadAllTextures()
-{
-    return dtm_ReloadAllTextures();
-}
-
-//-----------------------------------------------------------------------------
-// Texture Binding
-//-----------------------------------------------------------------------------
-
-void BindTexture(int pageIndex)
-{
-    if (pageIndex != s_currentTexture)
+  for (auto it = sm_textures.begin(); it != sm_textures.end(); ++it)
+  {
+    if (it->second.get() == _texture && --it->second->m_referenceCount == 0)
     {
-        s_currentTexture = pageIndex;
-        dtm_SetTexturePage(pageIndex);
+      sm_textures.erase(it);
+      return;
     }
+  }
 }
-
-int GetCurrentTexture()
-{
-    return s_currentTexture;
-}
-
-//-----------------------------------------------------------------------------
-// Texture Queries
-//-----------------------------------------------------------------------------
-
-int FindTexture(const char* filename)
-{
-    // Search through texture pages for matching filename
-    for (int i = 0; i < GetTextureCount(); i++)
-    {
-        if (_TEX_PAGE[i].name[0] != '\0' && 
-            _stricmp(_TEX_PAGE[i].name, filename) == 0)
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
-int GetTextureCount()
-{
-    return _TEX_INDEX;
-}
-
-int GetMaxTextures()
-{
-    return iV_TEX_MAX;
-}
-
-//-----------------------------------------------------------------------------
-// Special Textures
-//-----------------------------------------------------------------------------
-
-BOOL LoadRadarTexture(const uint8_t* radarBuffer)
-{
-    return dtm_LoadRadarSurface(radarBuffer);
-}
-
-int GetRadarTextureSize()
-{
-    return dtm_GetRadarTexImageSize();
-}
-
-//-----------------------------------------------------------------------------
-// Texture Memory Management
-//-----------------------------------------------------------------------------
-
-BOOL ReleaseTextures()
-{
-    s_currentTexture = -1;
-    return dtm_ReleaseTextures();
-}
-
-BOOL RestoreTextures()
-{
-    return dtm_RestoreTextures();
-}
-
-//-----------------------------------------------------------------------------
-// Filtering
-//-----------------------------------------------------------------------------
-
-void SetBilinearFilter(BOOL bilinear)
-{
-    if (s_bilinearEnabled != bilinear)
-    {
-        s_bilinearEnabled = bilinear;
-        dx6_SetBilinear(bilinear);
-    }
-}
-
-BOOL GetBilinearFilter()
-{
-    return s_bilinearEnabled;
-}
-
-} // namespace TextureManager

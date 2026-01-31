@@ -644,7 +644,7 @@ void droidBurn(DROID* psDroid)
   animObj_SetDoneFunc(psDroid->psCurAnim, droidBurntCallback);
 
   /* add scream */
-  DBPRINTF(("baba burn\n"));
+  DebugTrace("baba burn\n");
   audio_PlayObjDynamicTrack(psDroid, ID_SOUND_BARB_SCREAM + (rand() % 3), nullptr);
 
   /* set droid running */
@@ -1033,7 +1033,7 @@ BOOL droidStartBuild(DROID* psDroid)
     psStruct = (STRUCTURE*)psDroid->psTarget;
     if (!droidNextToStruct(psDroid, (BASE_OBJECT*)psStruct))
       /* Nope - stop building */
-      DBPRINTF(("unitStartBuild: not next to structure\n"));
+      DebugTrace("unitStartBuild: not next to structure\n");
   }
 
   //check structure not already built
@@ -2277,7 +2277,7 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
   //allocate memory
   if (!createDroid(player, &psDroid))
   {
-    DBPRINTF(("unit build: unable to create\n"));
+    DebugTrace("unit build: unable to create\n");
     Fatal("Cannot get the memory for the unit");
     return nullptr;
   }
@@ -2300,7 +2300,7 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
   {
     if (!grpCreate(&psGrp))
     {
-      DBPRINTF(("unit build: unable to create group\n"));
+      DebugTrace("unit build: unable to create group\n");
       Fatal("Can't create unit because can't create group");
     }
     grpJoin(psGrp, psDroid);

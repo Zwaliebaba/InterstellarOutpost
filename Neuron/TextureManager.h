@@ -1,182 +1,68 @@
-/*
- * TextureManager.h
- *
- * Texture loading and management interface.
- * This consolidates texture operations from dx6TexMan.cpp and Tex.cpp.
- *
- * Part of the PIE/DX9 simplification effort - Phase 1: Facade Layer
- *
- * In Phase 2+, this will absorb the implementations from:
- *   - dx6TexMan.cpp (DX texture surface management)
- *   - Tex.cpp (texture page loading and lookup)
- */
 #pragma once
 
-#include <d3d9.h>
-#include "pieTypes.h"
+#include <shared_mutex>
+#include "ASyncLoader.h"
+#include "Color.h"
+#include "FileSys.h"
+#include "LoaderHelpers.h"
 
-namespace TextureManager
+class Bitmap
 {
-    //-------------------------------------------------------------------------
-    // Initialization
-    //-------------------------------------------------------------------------
+  friend class Texture;
 
-    /*
-     * Initialize the texture management system.
-     *
-     * @return  TRUE on success
-     */
-    BOOL Initialize();
+  public:
+    Bitmap() = default;
+    color_t GetPixel(float _x, float _y) const;
+    void LoadFromFile(const std::wstring& _filename);
 
-    /*
-     * Shutdown the texture management system and release all textures.
-     */
-    void Shutdown();
+    auto GetHeader() const { return header; }
 
-    //-------------------------------------------------------------------------
-    // Texture Loading
-    //-------------------------------------------------------------------------
+    auto GetBitData() const { return bitData; }
 
-    /*
-     * Load a texture from a bitmap sprite into a texture page slot.
-     *
-     * @param sprite        Source sprite data
-     * @param filename      Texture filename (for lookup/caching)
-     * @param type          Texture type (0 = PCX)
-     * @param colorKeyed    TRUE if texture uses color keying (transparency)
-     * @param fromResource  TRUE if loaded from resource system
-     * @return              Texture page index, or -1 on failure
-     */
-    int LoadTexture(iSprite* sprite, const char* filename, int type, 
-                    BOOL colorKeyed, BOOL fromResource);
+    auto GetBitSize() const { return bitSize; }
 
-    /*
-     * Load a texture from file.
-     *
-     * @param path          Directory path
-     * @param filename      Texture filename
-     * @param type          Texture type
-     * @param keepPalette   TRUE to preserve palette data
-     * @param colorKeyed    TRUE if texture uses color keying
-     * @return              Texture page index, or -1 on failure
-     */
-    int LoadTextureFromFile(const char* path, const char* filename, int type,
-                            BOOL keepPalette, BOOL colorKeyed);
+    auto GetWidth() const { return header->width; }
 
-    /*
-     * Reload a specific texture page (e.g., after device reset).
-     *
-     * @param pageIndex     Texture page to reload
-     * @return              TRUE on success
-     */
-    BOOL ReloadTexture(int pageIndex);
+    auto GetHeight() const { return header->height; }
 
-    /*
-     * Reload all textures (e.g., after device reset).
-     *
-     * @return              TRUE on success
-     */
-    BOOL ReloadAllTextures();
+    byte_buffer_t m_data;
 
-    //-------------------------------------------------------------------------
-    // Texture Binding
-    //-------------------------------------------------------------------------
+  protected:
+    const DDS_HEADER* header = nullptr;
+    const uint8_t* bitData = nullptr;
+    size_t bitSize = 0;
+};
 
-    /*
-     * Bind a texture page for rendering.
-     *
-     * @param pageIndex     Texture page index, or -1 to unbind
-     */
-    void BindTexture(int pageIndex);
+class Texture : public ASyncLoader
+{
+  friend class TextureManager;
 
-    /*
-     * Get the current bound texture page.
-     *
-     * @return              Current texture page index, or -1 if none
-     */
-    int GetCurrentTexture();
+  public:
+    Texture() = default;
+    ~Texture() = default;
 
-    //-------------------------------------------------------------------------
-    // Texture Queries
-    //-------------------------------------------------------------------------
+    com_ptr<IDirect3DTexture9> m_texture = {};
+    std::unique_ptr<Bitmap> m_bitmap;
 
-    /*
-     * Find a texture page by filename.
-     *
-     * @param filename      Texture filename to search for
-     * @return              Texture page index, or -1 if not found
-     */
-    int FindTexture(const char* filename);
+  protected:
+    size_t m_referenceCount;
+    float m_width = {};
+    float m_height = {};
+};
 
-    /*
-     * Get the total number of loaded texture pages.
-     *
-     * @return              Number of texture pages
-     */
-    int GetTextureCount();
+class TextureManager
+{
+  public:
+    static void Startup() {}
+    static void Shutdown();
+    static auto GetTextureMap() { return &TextureManager::sm_textures; }
 
-    /*
-     * Get the maximum number of texture pages supported.
-     *
-     * @return              Maximum texture page count
-     */
-    int GetMaxTextures();
+    static std::shared_ptr<Texture> LoadTexture(const std::wstring& _name, bool _keepData = false);
+    static void RemoveTexture(const Texture* _texture);
 
-    //-------------------------------------------------------------------------
-    // Special Textures
-    //-------------------------------------------------------------------------
+  protected:
+    inline static std::shared_mutex sm_mutex;
+    inline static std::unordered_map<std::wstring, std::shared_ptr<Texture>> sm_textures;
+};
 
-    /*
-     * Load radar data into the radar texture.
-     *
-     * @param radarBuffer   Radar image data
-     * @return              TRUE on success
-     */
-    BOOL LoadRadarTexture(const uint8_t* radarBuffer);
-
-    /*
-     * Get the radar texture image size.
-     *
-     * @return              Radar texture size (width = height)
-     */
-    int GetRadarTextureSize();
-
-    //-------------------------------------------------------------------------
-    // Texture Memory Management
-    //-------------------------------------------------------------------------
-
-    /*
-     * Release all GPU texture resources.
-     * Call before device reset.
-     *
-     * @return              TRUE on success
-     */
-    BOOL ReleaseTextures();
-
-    /*
-     * Restore all GPU texture resources.
-     * Call after device reset.
-     *
-     * @return              TRUE on success
-     */
-    BOOL RestoreTextures();
-
-    //-------------------------------------------------------------------------
-    // Filtering
-    //-------------------------------------------------------------------------
-
-    /*
-     * Set the global texture filtering mode.
-     *
-     * @param bilinear      TRUE for bilinear filtering, FALSE for point
-     */
-    void SetBilinearFilter(BOOL bilinear);
-
-    /*
-     * Get the current texture filtering mode.
-     *
-     * @return              TRUE if bilinear filtering is enabled
-     */
-    BOOL GetBilinearFilter();
-
-} // namespace TextureManager
+inline auto g_textures = TextureManager::GetTextureMap();

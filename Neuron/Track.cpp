@@ -32,7 +32,7 @@ BOOL sound_CheckDevice(void)
   /* check wave out device(s) present */
   if (waveOutGetNumDevs() == 0)
   {
-    DBPRINTF(("sound_CheckDevice: error in waveOutGetNumDevs\n"));
+    DebugTrace("sound_CheckDevice: error in waveOutGetNumDevs\n");
     return FALSE;
   }
 
@@ -40,14 +40,14 @@ BOOL sound_CheckDevice(void)
   MMRESULT mmRes = waveOutGetDevCaps(0, &waveCaps, sizeof(WAVEOUTCAPS));
   if (mmRes != MMSYSERR_NOERROR)
   {
-    DBPRINTF(("sound_CheckDevice: error in waveOutGetDevCaps\n"));
+    DebugTrace("sound_CheckDevice: error in waveOutGetDevCaps\n");
     return FALSE;
   }
 
   /* verify device supports volume changes */
   if (waveCaps.dwSupport & WAVECAPS_VOLUME)
     return TRUE;
-  DBPRINTF(("sound_CheckDevice: wave out device doesn't support volume changes\n"));
+  DebugTrace("sound_CheckDevice: wave out device doesn't support volume changes\n");
   return FALSE;
 }
 
@@ -64,7 +64,7 @@ BOOL sound_Init(HWND hWnd, SDWORD iMaxSameSamples)
 
   if (sound_InitLibrary() == FALSE)
   {
-    DBPRINTF(("Cannot init sound library\n"));
+    DebugTrace("Cannot init sound library\n");
     return FALSE;
   }
 
@@ -173,7 +173,7 @@ void* sound_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize)
     return nullptr;
   /* flag compressed audio load */
   if (pTrack->bCompressed == TRUE)
-    DBPRINTF(("sound_LoadTrackFromBuffer: %s is compressed!\n", pTrack->pName ));
+    DebugTrace("sound_LoadTrackFromBuffer: {} is compressed!\n", pTrack->pName);
   return pTrack;
 }
 
@@ -253,13 +253,13 @@ BOOL sound_CheckTrack(SDWORD iTrack)
 {
   if (iTrack < 0 || iTrack > g_iCurTracks - 1)
   {
-    DBPRINTF(("sound_CheckTrack: track number %i outside max %i\n", iTrack, g_iCurTracks));
+    DebugTrace("sound_CheckTrack: track number {} outside max {}\n", iTrack, g_iCurTracks);
     return FALSE;
   }
 
   if (g_apTrack[iTrack] == nullptr)
   {
-    DBPRINTF(("sound_CheckTrack: track %i NULL\n", iTrack));
+    DebugTrace("sound_CheckTrack: track {} NULL\n", iTrack);
     return FALSE;
   }
 
@@ -313,7 +313,7 @@ BOOL sound_Play2DTrack(AUDIO_SAMPLE* psSample, BOOL bQueued)
   /* check only playing compressed audio on queue channel */
   if (psTrack->bCompressed)
   {
-    DBPRINTF(("sound_PlayTrack: trying to play compressed speech %s!\n", psTrack->pName));
+    DebugTrace("sound_PlayTrack: trying to play compressed speech {}!\n", psTrack->pName);
     return FALSE;
   }
 
@@ -326,7 +326,7 @@ BOOL sound_Play3DTrack(AUDIO_SAMPLE* psSample)
 
   if (psTrack->bCompressed)
   {
-    DBPRINTF(("sound_PlayTrack: trying to play compressed audio %s!\n", psTrack->pName));
+    DebugTrace("sound_PlayTrack: trying to play compressed audio {}!\n", psTrack->pName);
     return FALSE;
   }
 
@@ -410,7 +410,7 @@ SDWORD sound_GetGlobalVolume(void)
     if (mmRes == MMSYSERR_NOERROR)
       iGlobVol = static_cast<SDWORD>(LOWORD(iVol)) * AUDIO_VOL_MAX / 0xFFFF;
     else
-      DBPRINTF(("sound_GetGlobalVolume: waveOutGetVolume failed\n"));
+      DebugTrace("sound_GetGlobalVolume: waveOutGetVolume failed\n");
   }
 
   return iGlobVol;
@@ -425,7 +425,7 @@ void sound_SetGlobalVolume(SDWORD iVol)
 
     MMRESULT mmRes = waveOutSetVolume(nullptr, iNewVol);
     if (mmRes != MMSYSERR_NOERROR)
-      DBPRINTF(("sound_GetGlobalVolume: waveOutSetVolume failed\n"));
+      DebugTrace("sound_GetGlobalVolume: waveOutSetVolume failed\n");
   }
 }
 

@@ -276,7 +276,7 @@ void gwCheckZoneSizes(void)
       }
 
       if (inzone > FPATH_NODEINIT)
-        DBPRINTF(("gwCheckZoneSizes: warning zone %d at (%d,%d) is too large %d tiles (max %d)\n", zone, cx,cy, inzone, FPATH_NODEINIT));
+        DebugTrace("gwCheckZoneSizes: warning zone {} at ({},{}) is too large {} tiles (max {})\n", zone, cx, cy, inzone, FPATH_NODEINIT);
     }
   }
 }
@@ -288,7 +288,7 @@ BOOL gwGenerateLinkGates(void)
 
   ASSERT_TEXT(apEquivZones != NULL, "gwGenerateLinkGates: no zone equivalence table");
 
-  DBPRINTF(("Generating water link Gateways...."));
+  DebugTrace("Generating water link Gateways....");
 
   for (SDWORD zone = 1; zone < gwNumZones; zone += 1)
     if (aNumEquiv[zone] > 0)
@@ -301,7 +301,7 @@ BOOL gwGenerateLinkGates(void)
       DBP1(("\nnew water link gateway at (%d,%d) for zone %d ", cx,cy, zone));
     }
 
-  DBPRINTF(("Done\n"));
+  DebugTrace("Done\n");
 
   return TRUE;
 }
@@ -385,8 +385,8 @@ SDWORD gwRouteLength(GATEWAY* psStart, GATEWAY* psEnd)
   if (ret == ASR_NEAREST)
   {
     SDWORD zone = (psStart->zone1 == psEnd->zone1) || (psStart->zone1 == psEnd->zone2) ? psStart->zone1 : psStart->zone2;
-    DBPRINTF(("gwRouteLength: warning only partial route between gateways at %s(%d,%d) and %s(%d,%d) zone %d\n", psStart->flags & GWR_WATERLINK ? "W"
-               : "", sx,sy, psStart->flags & GWR_WATERLINK ? "W" : "", ex,ey, zone));
+    DebugTrace("gwRouteLength: warning only partial route between gateways at {}({},{}) and {}({},{}) zone {}\n", psStart->flags & GWR_WATERLINK ? "W"
+               : "", sx, sy, psStart->flags & GWR_WATERLINK ? "W" : "", ex, ey, zone);
   }
 #endif
 

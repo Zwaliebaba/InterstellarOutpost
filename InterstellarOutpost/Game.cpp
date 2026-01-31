@@ -1255,18 +1255,18 @@ BOOL loadGameInit(char *pGameToLoad, BOOL GameIsLevelStart)
   uint8_t *pFileData = DisplayBuffer;
   if (!loadFileToBuffer(pGameToLoad, pFileData, displayBufferSize, &fileSize))
   {
-    DBPRINTF(("loadgame: Fail2\n"));
+    DebugTrace("loadgame: Fail2\n");
     goto error;
   }
 
   if (!gameLoad(pFileData, fileSize))
   {
-    DBPRINTF(("loadgame: Fail4\n"));
+    DebugTrace("loadgame: Fail4\n");
     goto error;
   }
   return TRUE;
 
-error: DBPRINTF(("loadgame: ERROR\n"));
+error: DebugTrace("loadgame: ERROR\n");
 
   /* Start the game clock */
   gameTimeStart();
@@ -1320,7 +1320,7 @@ BOOL loadMissionExtras(char *pGameToLoad, SWORD levelType)
         {
           if (!loadSaveProximity(pFileData, fileSize))
           {
-            DBPRINTF(("loadMissionExtras: Fail 2\n"));
+            DebugTrace("loadMissionExtras: Fail 2\n");
             return FALSE;
           }
         }
@@ -1347,7 +1347,7 @@ BOOL loadMissionExtras(char *pGameToLoad, SWORD levelType)
         {
           if (!loadSaveMessage(pFileData, fileSize, levelType))
           {
-            DBPRINTF(("loadMissionExtras: Fail 2\n"));
+            DebugTrace("loadMissionExtras: Fail 2\n");
             return FALSE;
           }
         }
@@ -1370,7 +1370,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   DROID *psCurr;
   UWORD missionScrollMinX, missionScrollMinY, missionScrollMaxX, missionScrollMaxY;
 
-  DBPRINTF(("loadGame\n"));
+  DebugTrace("loadGame\n");
 
   /* Stop the game clock */
   gameTimeStop();
@@ -1612,7 +1612,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
-      DBPRINTF(("loadgame: Fail23\n"));
+      DebugTrace("loadgame: Fail23\n");
       goto error;
     }
 
@@ -1621,7 +1621,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     {
       if (!loadTerrainTypeMap(pFileData, fileSize))
       {
-        DBPRINTF(("loadgame: Fail25\n"));
+        DebugTrace("loadgame: Fail25\n");
         goto error;
       }
     }
@@ -1664,13 +1664,13 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
-      DBPRINTF(("loadgame: Fail20\n"));
+      DebugTrace("loadgame: Fail20\n");
       goto error;
     }
     //load the data into apsTemplates
     if (!loadSaveTemplate(pFileData, fileSize))
     {
-      DBPRINTF(("loadgame: Fail22\n"));
+      DebugTrace("loadgame: Fail22\n");
       goto error;
     }
     //JPS 25 feb (reverse templates moved from here)
@@ -1696,7 +1696,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     {
       if (!mapLoad(pFileData, fileSize))
       {
-        DBPRINTF(("loadgame: Fail7\n"));
+        DebugTrace("loadgame: Fail7\n");
         return (FALSE);
       }
     }
@@ -1713,7 +1713,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       {
         if (!readVisibilityData(pFileData, fileSize))
         {
-          DBPRINTF(("loadgame: Fail33\n"));
+          DebugTrace("loadgame: Fail33\n");
           goto error;
         }
       }
@@ -1726,14 +1726,14 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
-      DBPRINTF(("loadgame: Fail14\n"));
+      DebugTrace("loadgame: Fail14\n");
       goto error;
     }
 
     //load the data into apsFeatureLists
     if (!loadSaveFeature(pFileData, fileSize))
     {
-      DBPRINTF(("loadgame: Fail16\n"));
+      DebugTrace("loadgame: Fail16\n");
       goto error;
     }
 
@@ -1744,14 +1744,14 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
-      DBPRINTF(("loadgame: Fail17\n"));
+      DebugTrace("loadgame: Fail17\n");
       goto error;
     }
 
     //load the data into apsStructLists
     if (!loadSaveStructure(pFileData, fileSize))
     {
-      DBPRINTF(("loadgame: Fail19\n"));
+      DebugTrace("loadgame: Fail19\n");
       goto error;
     }
 
@@ -1776,7 +1776,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       //ppsCurrentDroidLists = mission.apsDroidLists;
       if (!loadSaveDroid(pFileData, fileSize, apsDroidLists))
       {
-        DBPRINTF(("loadgame: Fail12\n"));
+        DebugTrace("loadgame: Fail12\n");
         goto error;
       }
     }
@@ -1801,7 +1801,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
-      DBPRINTF(("loadMissionExtras: Fail 3\n"));
+      DebugTrace("loadMissionExtras: Fail 3\n");
       return FALSE;
     }
 
@@ -1810,7 +1810,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     {
       if (!loadSaveFlag(pFileData, fileSize))
       {
-        DBPRINTF(("loadMissionExtras: Fail 4\n"));
+        DebugTrace("loadMissionExtras: Fail 4\n");
         return FALSE;
       }
     }
@@ -1838,7 +1838,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
-      DBPRINTF(("loadgame: Fail5\n"));
+      DebugTrace("loadgame: Fail5\n");
       goto error;
     }
 
@@ -1846,7 +1846,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     // well if it is good enough for the PSX it's good enough for the PC - John.
     if (!mapLoad(pFileData, fileSize))
     {
-      DBPRINTF(("loadgame: Fail7\n"));
+      DebugTrace("loadgame: Fail7\n");
       return (FALSE);
     }
   }
@@ -1872,7 +1872,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
-      DBPRINTF(("loadgame: Fail32\n"));
+      DebugTrace("loadgame: Fail32\n");
       goto error;
     }
 
@@ -1881,7 +1881,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     {
       if (!loadSaveResearch(pFileData, fileSize))
       {
-        DBPRINTF(("loadgame: Fail33\n"));
+        DebugTrace("loadgame: Fail33\n");
         goto error;
       }
     }
@@ -1896,13 +1896,13 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
-      DBPRINTF(("loadgame: Fail8\n"));
+      DebugTrace("loadgame: Fail8\n");
       goto error;
     }
 
     if (!loadSaveDroidInit(pFileData, fileSize))
     {
-      DBPRINTF(("loadgame: Fail10\n"));
+      DebugTrace("loadgame: Fail10\n");
       goto error;
     }
   }
@@ -1918,7 +1918,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
-      DBPRINTF(("loadgame: Fail11\n"));
+      DebugTrace("loadgame: Fail11\n");
       goto error;
     }
 
@@ -1926,7 +1926,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     //ppsCurrentDroidLists = apsDroidLists;
     if (!loadSaveDroid(pFileData, fileSize, apsDroidLists))
     {
-      DBPRINTF(("loadgame: Fail12\n"));
+      DebugTrace("loadgame: Fail12\n");
       goto error;
     }
 
@@ -1960,7 +1960,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
           //ppsCurrentDroidLists = mission.apsDroidLists;
           if (!loadSaveDroid(pFileData, fileSize, mission.apsDroidLists))
           {
-            DBPRINTF(("loadgame: Fail12\n"));
+            DebugTrace("loadgame: Fail12\n");
             goto error;
           }
         }
@@ -1983,7 +1983,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       //ppsCurrentDroidLists = apsLimboDroids;
       if (!loadSaveDroid(pFileData, fileSize, apsLimboDroids))
       {
-        DBPRINTF(("loadgame: Fail12\n"));
+        DebugTrace("loadgame: Fail12\n");
         goto error;
       }
     }
@@ -1996,14 +1996,14 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   pFileData = DisplayBuffer;
   if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
   {
-    DBPRINTF(("loadgame: Fail14\n"));
+    DebugTrace("loadgame: Fail14\n");
     goto error;
   }
 
   //load the data into apsFeatureLists
   if (!loadSaveFeature(pFileData, fileSize))
   {
-    DBPRINTF(("loadgame: Fail16\n"));
+    DebugTrace("loadgame: Fail16\n");
     goto error;
   }
 
@@ -2017,13 +2017,13 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   pFileData = DisplayBuffer;
   if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
   {
-    DBPRINTF(("loadgame: Fail17\n"));
+    DebugTrace("loadgame: Fail17\n");
     goto error;
   }
   //load the data into apsStructLists
   if (!loadSaveStructure(pFileData, fileSize))
   {
-    DBPRINTF(("loadgame: Fail19\n"));
+    DebugTrace("loadgame: Fail19\n");
     goto error;
   }
 
@@ -2045,7 +2045,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
-      DBPRINTF(("loadgame: Fail26\n"));
+      DebugTrace("loadgame: Fail26\n");
       goto error;
     }
 
@@ -2054,7 +2054,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     {
       if (!loadSaveCompList(pFileData, fileSize))
       {
-        DBPRINTF(("loadgame: Fail28\n"));
+        DebugTrace("loadgame: Fail28\n");
         goto error;
       }
     }
@@ -2066,7 +2066,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
-      DBPRINTF(("loadgame: Fail29\n"));
+      DebugTrace("loadgame: Fail29\n");
       goto error;
     }
 
@@ -2075,7 +2075,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     {
       if (!loadSaveStructTypeList(pFileData, fileSize))
       {
-        DBPRINTF(("loadgame: Fail31\n"));
+        DebugTrace("loadgame: Fail31\n");
         goto error;
       }
     }
@@ -2099,7 +2099,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         {
           if (!readVisibilityData(pFileData, fileSize))
           {
-            DBPRINTF(("loadgame: Fail33\n"));
+            DebugTrace("loadgame: Fail33\n");
             goto error;
           }
         }
@@ -2124,7 +2124,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         {
           if (!loadSaveProduction(pFileData, fileSize))
           {
-            DBPRINTF(("loadgame: Fail33\n"));
+            DebugTrace("loadgame: Fail33\n");
             goto error;
           }
         }
@@ -2150,7 +2150,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         {
           if (!readFXData(pFileData, fileSize))
           {
-            DBPRINTF(("loadgame: Fail33\n"));
+            DebugTrace("loadgame: Fail33\n");
             goto error;
           }
         }
@@ -2175,7 +2175,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         {
           if (!readScoreData(pFileData, fileSize))
           {
-            DBPRINTF(("loadgame: Fail33\n"));
+            DebugTrace("loadgame: Fail33\n");
             goto error;
           }
         }
@@ -2197,7 +2197,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       pFileData = DisplayBuffer;
       if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
       {
-        DBPRINTF(("loadMissionExtras: Fail 3\n"));
+        DebugTrace("loadMissionExtras: Fail 3\n");
         return FALSE;
       }
 
@@ -2206,7 +2206,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       {
         if (!loadSaveFlag(pFileData, fileSize))
         {
-          DBPRINTF(("loadMissionExtras: Fail 4\n"));
+          DebugTrace("loadMissionExtras: Fail 4\n");
           return FALSE;
         }
       }
@@ -2225,7 +2225,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       pFileData = DisplayBuffer;
       if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
       {
-        DBPRINTF(("loadMissionExtras: Fail 5\n"));
+        DebugTrace("loadMissionExtras: Fail 5\n");
         return FALSE;
       }
 
@@ -2234,7 +2234,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       {
         if (!loadSaveCommandLists(pFileData, fileSize))
         {
-          DBPRINTF(("loadMissionExtras: Fail 6\n"));
+          DebugTrace("loadMissionExtras: Fail 6\n");
           return FALSE;
         }
       }
@@ -2250,14 +2250,14 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
-      DBPRINTF(("loadgame: Fail17\n"));
+      DebugTrace("loadgame: Fail17\n");
       goto error;
     }
 
     //load the data into apsStructLists
     if (!loadSaveStructLimits(pFileData, fileSize))
     {
-      DBPRINTF(("loadgame: Fail19\n"));
+      DebugTrace("loadgame: Fail19\n");
       goto error;
     }
 
@@ -2401,11 +2401,11 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   //put any widgets back on for the missions
   resetMissionWidgets();
 
-  DBPRINTF(("loadGame: done\n"));
+  DebugTrace("loadGame: done\n");
 
   return TRUE;
 
-error: DBPRINTF(("loadgame: ERROR\n"));
+error: DebugTrace("loadgame: ERROR\n");
 
   /* Clear all the objects off the map and free up the map memory */
   freeAllDroids();
@@ -2756,7 +2756,7 @@ BOOL gameLoad(uint8_t *pFileData, UDWORD filesize)
   //increment to the start of the data
   pFileData += GAME_HEADER_SIZE;
 
-  DBPRINTF(("gl .gam file is version %d\n",psHeader->version));
+  DebugTrace("gl .gam file is version {}\n", psHeader->version);
   //set main version Id from game file
   saveGameVersion = psHeader->version;
 
@@ -2824,7 +2824,7 @@ UDWORD getCampaign(char *pGameToLoad, BOOL *bSkipCDCheck)
   uint8_t *pFileData = DisplayBuffer;
   if (!loadFileToBuffer(pGameToLoad, pFileData, displayBufferSize, &fileSize))
   {
-    DBPRINTF(("loadgame: Fail2\n"));
+    DebugTrace("loadgame: Fail2\n");
     return 0;
   }
 
@@ -2840,7 +2840,7 @@ UDWORD getCampaign(char *pGameToLoad, BOOL *bSkipCDCheck)
   //increment to the start of the data
   pFileData += GAME_HEADER_SIZE;
 
-  DBPRINTF(("gl .gam file is version %d\n",psHeader->version));
+  DebugTrace("gl .gam file is version {}\n", psHeader->version);
   //set main version Id from game file
   saveGameVersion = psHeader->version;
 
@@ -3051,14 +3051,14 @@ BOOL gameLoadV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
     if (strcmp(psSaveGame->buildDate, date) != 0)
     {
       //			ASSERT_TEXT(gameType != GTYPE_SAVE_MIDMISSION,"Mid-game save out of date. Continue with caution."));
-      DBPRINTF(("saveGame build date differs;/nsavegame %s/n build    %s/n",psSaveGame->buildDate,date));
+      DebugTrace("saveGame build date differs;/nsavegame {}/n build    {}/n", psSaveGame->buildDate, date);
       validityKey = validityKey | VALIDITYKEY_DATE;
       if (gameType == GTYPE_SAVE_MIDMISSION) validityKey = validityKey | VALIDITYKEY_MID_GAME;
     }
   }
   else
   {
-    DBPRINTF(("saveGame build date differs;/nsavegame pre-Version 18/n build    %s/n",psSaveGame->buildDate,date));
+    DebugTrace("saveGame build date differs;/nsavegame pre-Version 18/n build    {}/n", psSaveGame->buildDate, date);
     oldestSaveGameVersion = 1;
     validityKey = VALIDITYKEY_DATE;
   }

@@ -82,7 +82,7 @@ void iV_FreeImageFile(const IMAGEFILE* ImageFile)
 
 static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
 {
-  DebugTrace ("ltf: %s\n",FileName);
+  DebugTrace ("ltf: {}\n",FileName);
 
   if (!resPresent("IMGPAGE", FileName))
   {

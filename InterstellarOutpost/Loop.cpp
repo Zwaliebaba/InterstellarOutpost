@@ -395,7 +395,7 @@ GAMECODE gameLoop(void)
       if (runLoadSave(TRUE))// check for file name.
         if (strlen(sRequestResult))
         {
-          DBPRINTF(("Returned %s",sRequestResult));
+          DebugTrace("Returned {}", sRequestResult);
           if (bRequestLoad)
           {
             loopMissionState = LMS_LOADGAME;

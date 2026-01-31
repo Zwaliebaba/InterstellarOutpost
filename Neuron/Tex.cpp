@@ -296,7 +296,7 @@ void pie_TexShutDown(void)
     i++;
   }
 
-  DBPRINTF(("pie_TexShutDown successful - freed %d texture pages\n",j));
+  DebugTrace("pie_TexShutDown successful - freed {} texture pages\n", j);
 }
 
 void pie_TexInit(void)

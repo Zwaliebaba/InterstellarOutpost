@@ -57,7 +57,7 @@ static BOOL sendAudioBuffer(BOOL bNow)
   if (size > MaxMsgSize)
   {
     size = MaxMsgSize;
-    DBPRINTF(("NETPLAY:lost some audio\n"));
+    DebugTrace("NETPLAY:lost some audio\n");
   }
 
   // lock an area
@@ -115,13 +115,13 @@ BOOL NETinitAudioCapture(void)
   hr = DirectSoundCaptureCreate(nullptr, &lpDirectSoundCapture, nullptr);
   if (hr != DS_OK)
   {
-    DBPRINTF(("NETPLAY:Failed to create capture interface."));
+    DebugTrace("NETPLAY:Failed to create capture interface.");
     if (hr == DSERR_NOAGGREGATION)
-      DBPRINTF(("DSERR_NOAGGREGATION"));
+      DebugTrace("DSERR_NOAGGREGATION");
     if (hr == DSERR_OUTOFMEMORY)
-      DBPRINTF(("DSERR_OUTOFMEMORY"));
+      DebugTrace("DSERR_OUTOFMEMORY");
     if (hr == DSERR_INVALIDPARAM)
-      DBPRINTF(("DSERR_INVALIDPARAM"));
+      DebugTrace("DSERR_INVALIDPARAM");
     return FALSE;
   }
 
@@ -138,24 +138,24 @@ BOOL NETinitAudioCapture(void)
 
   captureBuff.dwSize = sizeof(DSCBUFFERDESC);
   captureBuff.dwFlags = DSCBCAPS_WAVEMAPPED;
-  captureBuff.dwBufferBytes = SAMPLETIME * wfx.nAvgBytesPerSec;		// SAMPLETIME second’s worth of audio
+  captureBuff.dwBufferBytes = SAMPLETIME * wfx.nAvgBytesPerSec;		// SAMPLETIME seconds worth of audio
   captureBuff.lpwfxFormat = &wfx;
 
   hr = IDirectSoundCapture_CreateCaptureBuffer(lpDirectSoundCapture, &captureBuff, &lpDirectSoundCaptureBuffer, NULL);
   if (hr != DS_OK)
   {
     if (hr == DSERR_INVALIDPARAM)
-      DBPRINTF(("NETPLAY:no capturebuffer,inv param"));
+      DebugTrace("NETPLAY:no capturebuffer", inv param");
     if (hr == DSERR_BADFORMAT)
-      DBPRINTF(("NETPLAY:no capturebuffer,badformat"));
+      DebugTrace("NETPLAY:no capturebuffer", badformat");
     if (hr == DSERR_GENERIC)
-      DBPRINTF(("NETPLAY:no capturebuffer,generic"));
+      DebugTrace("NETPLAY:no capturebuffer", generic");
     if (hr == DSERR_NODRIVER)
-      DBPRINTF(("NETPLAY:no capturebuffer,nodriver"));
+      DebugTrace("NETPLAY:no capturebuffer", nodriver");
     if (hr == DSERR_OUTOFMEMORY)
-      DBPRINTF(("NETPLAY:no capturebuffer,memory"));
+      DebugTrace("NETPLAY:no capturebuffer", memory");
     if (hr == DSERR_UNINITIALIZED)
-      DBPRINTF(("NETPLAY:no capturebuffer,uninit"));
+      DebugTrace("NETPLAY:no capturebuffer", uninit");
     return FALSE;
   }
 
@@ -237,14 +237,14 @@ static BOOL setupSoundPlay(void)
   hr = DirectSoundCreate(nullptr, &lpDirectSound, nullptr);							// create dsound object
   if (hr != DS_OK)
   {
-    DBPRINTF(("NETPLAY Failed to create dsound interface.\n"));
+    DebugTrace("NETPLAY Failed to create dsound interface.\n");
     return (FALSE);
   }
 
   hr = IDirectSound_SetCooperativeLevel(lpDirectSound, hwnd, DSSCL_PRIORITY);	// Set coop level
   if (hr != DS_OK)
   {
-    DBPRINTF(("NETPLAY Failed to create playback buffer..\n"));
+    DebugTrace("NETPLAY Failed to create playback buffer..\n");
     return (FALSE);
   }
 
@@ -278,7 +278,7 @@ static BOOL setupPlayBuffer(void)
 
   if (hr != DS_OK)
   {
-    DBPRINTF(("NETPLAY: Failed to create playback buffer.\n"));
+    DebugTrace("NETPLAY: Failed to create playback buffer.\n");
     lpDirectSoundBuffer = nullptr;												// Failed. 
     return FALSE;
   }

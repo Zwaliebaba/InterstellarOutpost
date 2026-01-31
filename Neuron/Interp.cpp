@@ -152,10 +152,10 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
   // print out the debug trace
   if (interpTrace)
   {
-    DBPRINTF(("%d->", base));
+    DebugTrace("{}->", base);
     for (i = 0; i < dimensions; i += 1)
-      DBPRINTF(("[%d/%d]", vals[i], elements[i]));
-    DBPRINTF(("(%d) ", index));
+      DebugTrace("[{}/{}]", vals[i], elements[i]);
+    DebugTrace("({}) ", index);
   }
 
   // check the index is valid

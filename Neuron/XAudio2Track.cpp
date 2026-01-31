@@ -95,7 +95,7 @@ BOOL sound_InitLibrary(void)
     
     AudioSystem::SetGlobalStopCallback(AudioSystemCallback);
     
-    DBPRINTF(("sound_InitLibrary: AudioSystem initialized\n"));
+    DebugTrace("sound_InitLibrary: AudioSystem initialized\n");
     return TRUE;
 }
 
@@ -104,7 +104,7 @@ void sound_ShutdownLibrary(void)
     AudioSystem::Shutdown();
     memset(g_sampleMap, 0, sizeof(g_sampleMap));
     g_numSamples = 0;
-    DBPRINTF(("sound_ShutdownLibrary: complete\n"));
+    DebugTrace("sound_ShutdownLibrary: complete\n");
 }
 
 //-----------------------------------------------------------------------------
@@ -397,7 +397,7 @@ void sound_Update(void)
 
 BOOL sound_PlayStream(AUDIO_SAMPLE* psSample, const char szFileName[], SDWORD iVol)
 {
-    DBPRINTF(("sound_PlayStream: not implemented\n"));
+    DebugTrace("sound_PlayStream: not implemented\n");
     return FALSE;
 }
 

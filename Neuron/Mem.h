@@ -16,12 +16,7 @@
 #define DEBUG_MALLOC	TRUE
 
 /* in fast debugging mode turn off heap and pointer valid checking - GJ */
-#ifdef DEBUG_FAST
 #define DEBUG_HEAP		FALSE
-#define	NO_PTRVALID
-#else
-#define DEBUG_HEAP		TRUE
-#endif
 
 #else
 

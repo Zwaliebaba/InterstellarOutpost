@@ -4,8 +4,6 @@
 #include "Display3d.h"
 #include "HCI.h"
 #include "IntDisplay.h"
-#include "intelmap.h"
-#include "IntImage.h"
 #include "ivisdef.h"
 #include "piedef.h"
 #include "Renderer.h"
@@ -14,29 +12,10 @@
 #define MAX_MAP_GRID	32
 #define ROTATE_ANGLE	5
 
-//only used in software
-/*fills the map buffer with a bitmap prior to drawing in it*/
-static void fillMapBufferWithBitmap(iSurface* surface);
-
-//fill the intelColours array with the colours used for the background
-//static void setUpIntelColours(void);
-/* ----------------------------------------------------------------------------------------- */
-
-static iTexture texturePage = {6, 64, 64, nullptr};
 SDWORD elevation;
 iVector mapPos, mapView;
-static SDWORD mapGridWidth, mapGridHeight, mapGridMidX, mapGridMidY;
-static SDWORD mapGridX, mapGridZ;
-static SDWORD gridDivX, gridDivZ;
-static iVector tileScreenCoords[MAX_MAP_GRID][MAX_MAP_GRID];
 POINT sP1, sP2, sP3, sP4;
 POINT* psP1,* psP2,* psP3,* psP4,* psPTemp;
-
-/*Flag to switch code for bucket sorting in renderFeatures etc 
-  for the renderMapToBuffer code */
-/*This is no longer used but may be useful for testing so I've left it in - maybe
-get rid of it eventually? - AB 1/4/98*/
-BOOL doBucket = TRUE;
 
 #define MAX_INTEL_SHADES		20
 
@@ -76,40 +55,6 @@ void releaseMapSurface(iSurface* pSurface)
     if (pSurface->buffer != nullptr)
       FREE(pSurface->buffer);
     FREE(pSurface);
-  }
-}
-
-//only used in software
-/*fills the map buffer with a bitmap*/
-void fillMapBufferWithBitmap(iSurface* surface)
-{
-  uint8_t* toFill = surface->buffer;
-  UDWORD extraWidth = MSG_BUFFER_WIDTH - surface->width;
-
-  IMAGEDEF* pImageDef = &IntImages->ImageDefs[IMAGE_BUT0_UP];
-  UDWORD Modulus = IntImages->TexturePages[pImageDef->TPageID].width;
-
-  iBitmap* pBitmapBuffer = IntImages->TexturePages[pImageDef->TPageID].bmp;
-  UDWORD x0 = static_cast<UDWORD>(pImageDef->Tu) + 5;
-  UDWORD y0 = static_cast<UDWORD>(pImageDef->Tv) + 5;
-  //pBitmapBuffer += (x0 + y0 * Modulus);
-
-  UDWORD bitmapWidth = pImageDef->Width - 10;
-  UDWORD bitmapHeight = pImageDef->Height - 10;
-  UDWORD surfaceWidth = static_cast<UDWORD>(surface->width);
-  UDWORD surfaceHeight = static_cast<UDWORD>(surface->height);
-
-  for (UDWORD y = 0; y < surfaceHeight; y++)
-  {
-    for (UDWORD x = 0; x < surfaceWidth; x++)
-    {
-      //get the source x/y for this destination
-      UDWORD xSource = x * bitmapWidth / surfaceWidth;
-      UDWORD ySource = y * bitmapHeight / surfaceHeight;
-
-      *toFill++ = pBitmapBuffer[x0 + xSource + (y0 + ySource) * Modulus];
-    }
-    toFill += extraWidth;
   }
 }
 

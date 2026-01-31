@@ -7,7 +7,7 @@
 #include "tex.h"
 #include "Screen.h"
 
-#define MAX_TEX_PAGES 32
+#define MAX_TEX_PAGES iV_TEX_MAX   // Must match tex.h's iV_TEX_MAX (48)
 #define BIG_TEXTURE_SIZE 256
 #define SMALL_TEXTURE_SIZE 128
 #define MAX_TEXTURE_DIMENSION 4096
@@ -89,12 +89,12 @@ BOOL dtm_Initialize(void)
   radarTexSize = BIG_TEXTURE_SIZE;
   if (!dtm_CreateTexture(&pRadarTexture, radarTexSize, radarTexSize, D3DFMT_A8R8G8B8))
   {
-    DBPRINTF(("dtm_Initialize: Failed to create radar texture\n"));
+    DebugTrace("dtm_Initialize: Failed to create radar texture\n");
   }
 
   SetTextureStageStates();
 
-  DBPRINTF(("D3D9: dtm_Initialize complete - %d texture pages available\n", MAX_TEX_PAGES));
+  DebugTrace("D3D9: dtm_Initialize complete - {} texture pages available\n", MAX_TEX_PAGES);
   return TRUE;
 }
 
@@ -111,7 +111,7 @@ BOOL dtm_ReleaseTextures(void)
   /* Release radar texture */
   RELEASE(pRadarTexture);
 
-  DBPRINTF(("D3D9: dtm_ReleaseTextures complete\n"));
+  DebugTrace("D3D9: dtm_ReleaseTextures complete\n");
   return TRUE;
 }
 
@@ -147,7 +147,9 @@ BOOL dtm_RestoreTextures(void)
 /*
  * dtm_CreateTexture
  *
- * Create a DX9 texture
+ * Create a DX9 texture with exact dimensions (no auto-resize)
+ * Using CreateTexture directly instead of D3DXCreateTexture to avoid
+ * automatic power-of-2 resizing which can break texture coordinate mapping.
  */
 BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD height, D3DFORMAT format)
 {
@@ -155,20 +157,44 @@ BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD heigh
   if (pDevice == nullptr || ppTexture == nullptr)
     return FALSE;
 
-  HRESULT hr = D3DXCreateTexture(
-    pDevice,
+  /* Use CreateTexture directly to ensure exact dimensions */
+  HRESULT hr = pDevice->CreateTexture(
     width,
     height,
     1,                    /* MipLevels - 1 for no mipmaps */
     0,                    /* Usage */
     format,
     D3DPOOL_MANAGED,      /* Managed pool - auto restore on device lost */
-    ppTexture);
+    ppTexture,
+    nullptr);             /* Shared handle - not used */
 
   if (FAILED(hr))
   {
-    DBERROR(("dtm_CreateTexture: D3DXCreateTexture failed (0x%x)", hr));
-    return FALSE;
+    /* Fallback to D3DXCreateTexture if CreateTexture fails (e.g., non-power-of-2 not supported) */
+    hr = D3DXCreateTexture(
+      pDevice,
+      width,
+      height,
+      1,
+      0,
+      format,
+      D3DPOOL_MANAGED,
+      ppTexture);
+
+    if (FAILED(hr))
+    {
+      DBERROR(("dtm_CreateTexture: Failed to create texture %dx%d (0x%x)", width, height, hr));
+      return FALSE;
+    }
+
+    /* If D3DX resized the texture, log a warning */
+    D3DSURFACE_DESC desc;
+    (*ppTexture)->GetLevelDesc(0, &desc);
+    if (desc.Width != static_cast<UINT>(width) || desc.Height != static_cast<UINT>(height))
+    {
+      DebugTrace("dtm_CreateTexture: WARNING - Texture resized from {}x{} to {}x{}\n", 
+                 width, height, desc.Width, desc.Height);
+    }
   }
 
   return TRUE;
@@ -206,9 +232,17 @@ BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD heigh
     return FALSE;
   }
 
+  uint8_t* pDest = static_cast<uint8_t*>(lockedRect.pBits);
+
+  /* Clear the entire texture first to avoid garbage data in uninitialized areas */
+  for (UDWORD y = 0; y < desc.Height; y++)
+  {
+    DWORD* pDestRow = reinterpret_cast<DWORD*>(pDest + y * lockedRect.Pitch);
+    memset(pDestRow, 0, desc.Width * sizeof(DWORD));
+  }
+
   /* Copy data - assuming source is 8-bit indexed, convert to ARGB */
   const uint8_t* pSrc = pImageData;
-  uint8_t* pDest = static_cast<uint8_t*>(lockedRect.pBits);
 
   /* Get palette for conversion */
   iColour* palette = pie_GetGamePal();
@@ -311,9 +345,7 @@ BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
     /* Release existing texture if size changed */
     if (aTextures[index].pTexture != nullptr)
     {
-      DBPRINTF(("dtm_LoadTexSurface: Recreating texture %d (size %dx%d -> %dx%d)\n",
-        index, aTextures[index].width, aTextures[index].height,
-        psIvisTex->width, psIvisTex->height));
+      DebugTrace("dtm_LoadTexSurface: Recreating texture {} (size {}x{} -> {}x{})\n", index, aTextures[index].width, aTextures[index].height, psIvisTex->width, psIvisTex->height);
       RELEASE(aTextures[index].pTexture);
     }
 
@@ -423,3 +455,21 @@ void SetTextureStageStates(void)
   pDevice->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
   pDevice->SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
 }
+
+/* Accessor functions for texture dimensions */
+UDWORD dtm_GetTextureWidth(SDWORD index)
+{
+  if (index < 0 || index >= MAX_TEX_PAGES) return 256;
+  if (index == 31 && pRadarTexture) return radarTexSize;
+  if (aTextures[index].pTexture == nullptr) return 256;
+  return aTextures[index].width;
+}
+
+UDWORD dtm_GetTextureHeight(SDWORD index)
+{
+  if (index < 0 || index >= MAX_TEX_PAGES) return 256;
+  if (index == 31 && pRadarTexture) return radarTexSize;
+  if (aTextures[index].pTexture == nullptr) return 256;
+  return aTextures[index].height;
+}
+

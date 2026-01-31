@@ -67,7 +67,7 @@ void gridClear(void)
   GRID_ARRAY* psCurr,* psNext;
   SDWORD x, y;
 
-  DBPRINTF(("gridClear %d %d\n",gridWidth,gridHeight));
+  DebugTrace("gridClear {} {}\n", gridWidth, gridHeight);
   //	for(x=0; x<GRID_WIDTH; x+=1)
   for (x = 0; x < gridWidth; x += 1)
     //		for(y=0; y<GRID_HEIGHT; y+=1)
@@ -295,7 +295,7 @@ void gridAddArrayObject(SDWORD x, SDWORD y, BASE_OBJECT* psObj)
   // allocate a new array chunk
   if (!HEAP_ALLOC(psGridHeap, (void**)&psNew))
   {
-    DBPRINTF(("help - %d\n", psObj->id));
+    DebugTrace("help - {}\n", psObj->id);
     return;
   }
 
@@ -394,7 +394,7 @@ void gridDisplayCoverage(BASE_OBJECT* psObj)
     SDWORD x, y, i;
     GRID_ARRAY* psCurr;
 
-    DBPRINTF(("Grid coverage for object %d (%d,%d) - range %d\n", psObj->id, psObj->x,psObj->y, gridObjRange(psObj)));
+    DebugTrace("Grid coverage for object {} ({},{}) - range {}\n", psObj->id, psObj->x, psObj->y, gridObjRange(psObj));
     //		for (x=0; x<GRID_WIDTH; x++)
     for (x = 0; x < gridWidth; x++)
       for (y = 0; y < gridHeight; y++)
@@ -405,7 +405,7 @@ void gridDisplayCoverage(BASE_OBJECT* psObj)
         while (psCurr != nullptr)
         {
           if (psCurr->apsObjects[i] == psObj)
-            DBPRINTF(("    %d,%d  [ %d,%d -> %d,%d ]\n", x,y, x*GRID_UNITS,y*GRID_UNITS, (x+1)*GRID_UNITS,(y+1)*GRID_UNITS));
+            DebugTrace("    {} {}  [ {}, {} -> {}, {} ]\n", x, y, x*GRID_UNITS, y*GRID_UNITS, (x+1)*GRID_UNITS, (y+1)*GRID_UNITS);
 
           i += 1;
           if (i >= MAX_GRID_ARRAY_CHUNK)

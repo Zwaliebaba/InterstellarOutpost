@@ -377,7 +377,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
 #define DEFAULT_FLIGHTSPEED (500)
     if (psStats->flightSpeed == 0)
     {
-      DBPRINTF(("STATS: Zero Flightspeed for %s - using default of %d\n", WeaponName, DEFAULT_FLIGHTSPEED));
+      DebugTrace("STATS: Zero Flightspeed for {} - using default of {}\n", WeaponName, DEFAULT_FLIGHTSPEED);
       psStats->flightSpeed = DEFAULT_FLIGHTSPEED;
     }
 
@@ -616,9 +616,9 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
     else
       longRange = UDWORD_MAX;
     if (psStats->shortRange > longRange)
-      DBPRINTF(("%s, flight speed is too low to reach short range (max range %d)\n", WeaponName, longRange));
+      DebugTrace("{} flight speed is too low to reach short range (max range {})\n", WeaponName, longRange);
     else if (psStats->longRange > longRange)
-      DBPRINTF(("%s, flight speed is too low to reach long range (max range %d)\n", WeaponName, longRange));
+      DebugTrace("{} flight speed is too low to reach long range (max range {})\n", WeaponName, longRange);
 
     //set the weapon sounds to default value
     psStats->iAudioFireID = NO_SOUND;

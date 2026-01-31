@@ -186,7 +186,7 @@ init: //jump here from the end if re_initialising
     default: DBERROR(("Unknown game status on startup!"));
     }
 
-    DBPRINTF(("Entering main loop\n"));
+    DebugTrace("Entering main loop\n");
 
     bool Restart = FALSE;
 
@@ -236,21 +236,21 @@ init: //jump here from the end if re_initialising
           pie_SetSwirlyBoxes(TRUE);
           switch (titleLoop())
           {
-          case TITLECODE_QUITGAME: DBPRINTF(("TITLECODE_QUITGAME\n"));
+          case TITLECODE_QUITGAME: DebugTrace("TITLECODE_QUITGAME\n");
             Restart = TRUE;
             quit = TRUE;
             break;
 
-          case TITLECODE_SAVEGAMELOAD: DBPRINTF(("TITLECODE_SAVEGAMELOAD\n"));
+          case TITLECODE_SAVEGAMELOAD: DebugTrace("TITLECODE_SAVEGAMELOAD\n");
             gameStatus = GS_SAVEGAMELOAD;
             Restart = TRUE;
             break;
-          case TITLECODE_STARTGAME: DBPRINTF(("TITLECODE_STARTGAME\n"));
+          case TITLECODE_STARTGAME: DebugTrace("TITLECODE_STARTGAME\n");
             gameStatus = GS_NORMAL;
             Restart = TRUE;
             break;
 
-          case TITLECODE_SHOWINTRO: DBPRINTF(("TITLECODE_SHOWINTRO\n"));
+          case TITLECODE_SHOWINTRO: DebugTrace("TITLECODE_SHOWINTRO\n");
             break;
 
           case TITLECODE_CONTINUE:
@@ -265,28 +265,28 @@ init: //jump here from the end if re_initialising
           loopStatus = gameLoop();
           switch (loopStatus)
           {
-          case GAMECODE_QUITGAME: DBPRINTF(("GAMECODE_QUITGAME\n"));
+          case GAMECODE_QUITGAME: DebugTrace("GAMECODE_QUITGAME\n");
             gameStatus = GS_TITLE_SCREEN;
             Restart = TRUE;
             if (NetPlay.bLobbyLaunched)
               quit = TRUE;
             break;
-          case GAMECODE_FASTEXIT: DBPRINTF(("GAMECODE_FASTEXIT\n"));
+          case GAMECODE_FASTEXIT: DebugTrace("GAMECODE_FASTEXIT\n");
             Restart = TRUE;
             quit = TRUE;
             break;
 
-          case GAMECODE_LOADGAME: DBPRINTF(("GAMECODE_LOADGAME\n"));
+          case GAMECODE_LOADGAME: DebugTrace("GAMECODE_LOADGAME\n");
             Restart = TRUE;
             gameStatus = GS_SAVEGAMELOAD;
             break;
 
-          case GAMECODE_NEWLEVEL: DBPRINTF(("GAMECODE_NEWLEVEL\n"));
+          case GAMECODE_NEWLEVEL: DebugTrace("GAMECODE_NEWLEVEL\n");
             // gameStatus is unchanged, just loading additional data
             Restart = TRUE;
             break;
 
-          case GAMECODE_RESTARTGAME: DBPRINTF(("GAMECODE_RESTARTGAME\n"));
+          case GAMECODE_RESTARTGAME: DebugTrace("GAMECODE_RESTARTGAME\n");
             Restart = TRUE;
             break;
 
@@ -339,7 +339,7 @@ init: //jump here from the end if re_initialising
     }
   } // End of !quit loop.
 
-  DBPRINTF(("Shuting down application\n"));
+  DebugTrace("Shuting down application\n");
 
   systemShutdown();
 
@@ -354,7 +354,7 @@ init: //jump here from the end if re_initialising
 
   return 0;
 
-exit: DBPRINTF(("Shutting down after fail\n"));
+exit: DebugTrace("Shutting down after fail\n");
 
   systemShutdown();
 

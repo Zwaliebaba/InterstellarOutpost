@@ -448,7 +448,7 @@ BOOL saveKeyMap(void)
     return FALSE;
   }
 
-  DBPRINTF(("Keymap written ok.\n"));
+  DebugTrace("Keymap written ok.\n");
   return TRUE;	// saved ok.
 }
 

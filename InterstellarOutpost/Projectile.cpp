@@ -485,7 +485,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
   if (worldOnMap(iX, iY) == FALSE)
   {
     psObj->state = PROJ_IMPACT;
-    DBPRINTF(("**** projectile off map - removed ****\n"));
+    DebugTrace("**** projectile off map - removed ****\n");
     return;
   }
   psObj->x = static_cast<UWORD>(iX);
@@ -606,7 +606,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   if (worldOnMap(iX, iY) == FALSE)
   {
     psObj->state = PROJ_IMPACT;
-    DBPRINTF(("**** projectile off map - removed ****\n"));
+    DebugTrace("**** projectile off map - removed ****\n");
     return;
   }
   psObj->x = static_cast<UWORD>(iX);
@@ -1052,7 +1052,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
 
     /* This was just a simple bullet - release it and return */
     if (hashTable_RemoveElement(g_pProjObjTable, psObj, (int)psObj, UNUSED_KEY) == FALSE)
-      DBPRINTF(("proj_ImpactFunc: couldn't remove projectile from table\n"));
+      DebugTrace("proj_ImpactFunc: couldn't remove projectile from table\n");
     return;
   }
 
@@ -1231,7 +1231,7 @@ void proj_PostImpactFunc(PROJ_OBJECT* psObj)
   if (age > static_cast<SDWORD>(psStats->radiusLife) && age > static_cast<SDWORD>(psStats->incenTime))
   {
     if (hashTable_RemoveElement(g_pProjObjTable, psObj, (int)psObj, UNUSED_KEY) == FALSE)
-      DBPRINTF(("proj_PostImpactFunc: couldn't remove projectile from table\n"));
+      DebugTrace("proj_PostImpactFunc: couldn't remove projectile from table\n");
     return;
   }
 

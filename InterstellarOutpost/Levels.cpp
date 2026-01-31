@@ -437,7 +437,7 @@ BOOL levLoadSingleWRF(const char* pName)
   BLOCK_RESET(psGameHeap);
   memSetBlockHeap(psGameHeap);
   // load the data
-  DBPRINTF(("Loading %s ...\n", pName));
+  DebugTrace("Loading {} ...\n", pName);
   if (!resLoad(pName, 0, DisplayBuffer, displayBufferSize))
     return FALSE;
 
@@ -457,7 +457,7 @@ BOOL levLoadBaseData(const char* pName)
 {
   LEVEL_DATASET* psNewLevel;
 
-  DBPRINTF(("Loading base data for level %s\n", pName));
+  DebugTrace("Loading base data for level {}\n", pName);
 
   // find the level dataset
   if (!levFindDataSet(pName, &psNewLevel))
@@ -493,7 +493,7 @@ BOOL levLoadBaseData(const char* pName)
     if (psBaseData->apDataFiles[i])
     {
       // load the data
-      DBPRINTF(("Loading %s ...\n", psBaseData->apDataFiles[i]));
+      DebugTrace("Loading {} ...\n", psBaseData->apDataFiles[i]);
       if (!resLoad(psBaseData->apDataFiles[i], i, DisplayBuffer, displayBufferSize))
         return FALSE;
     }
@@ -608,7 +608,7 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
       if (psBaseData->apDataFiles[i])
       {
         // load the data
-        DBPRINTF(("Loading {} ...\n", psBaseData->apDataFiles[i]));
+        DebugTrace("Loading {} ...\n", psBaseData->apDataFiles[i]);
         if (!resLoad(psBaseData->apDataFiles[i], i, DisplayBuffer, displayBufferSize))
           return FALSE;
       }
@@ -745,49 +745,49 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
       if (pSaveName == nullptr || saveType == GTYPE_SAVE_START)
       {
         // load the game
-        DBPRINTF(("Loading scenario file %s ...", psNewLevel->apDataFiles[i]));
+        DebugTrace("Loading scenario file {} ...", psNewLevel->apDataFiles[i]);
         switch (psNewLevel->type)
         {
           case LDS_COMPLETE:
-          case LDS_CAMSTART: DBPRINTF(("COMPLETE / CAMSTART\n"));
+          case LDS_CAMSTART: DebugTrace("COMPLETE / CAMSTART\n");
             if (!startMission(LDS_CAMSTART, psNewLevel->apDataFiles[i]))
               return FALSE;
             break;
-          case LDS_BETWEEN: DBPRINTF(("BETWEEN\n"));
+          case LDS_BETWEEN: DebugTrace("BETWEEN\n");
             if (!startMission(LDS_BETWEEN, psNewLevel->apDataFiles[i]))
               return FALSE;
             break;
 
-          case LDS_MKEEP: DBPRINTF(("MKEEP\n"));
+          case LDS_MKEEP: DebugTrace("MKEEP\n");
             if (!startMission(LDS_MKEEP, psNewLevel->apDataFiles[i]))
               return FALSE;
             break;
 #ifndef COVERMOUNT
-          case LDS_CAMCHANGE: DBPRINTF(("CAMCHANGE\n"));
+          case LDS_CAMCHANGE: DebugTrace("CAMCHANGE\n");
             if (!startMission(LDS_CAMCHANGE, psNewLevel->apDataFiles[i]))
               return FALSE;
             break;
 
-          case LDS_EXPAND: DBPRINTF(("EXPAND\n"));
+          case LDS_EXPAND: DebugTrace("EXPAND\n");
             if (!startMission(LDS_EXPAND, psNewLevel->apDataFiles[i]))
               return FALSE;
             break;
-          case LDS_EXPAND_LIMBO: DBPRINTF(("EXPAND_LIMBO\n"));
+          case LDS_EXPAND_LIMBO: DebugTrace("EXPAND_LIMBO\n");
             if (!startMission(LDS_EXPAND_LIMBO, psNewLevel->apDataFiles[i]))
               return FALSE;
             break;
 
-          case LDS_MCLEAR: DBPRINTF(("MCLEAR\n"));
+          case LDS_MCLEAR: DebugTrace("MCLEAR\n");
             if (!startMission(LDS_MCLEAR, psNewLevel->apDataFiles[i]))
               return FALSE;
             break;
-          case LDS_MKEEP_LIMBO: DBPRINTF(("MKEEP_LIMBO\n"));
+          case LDS_MKEEP_LIMBO: DebugTrace("MKEEP_LIMBO\n");
             if (!startMission(LDS_MKEEP_LIMBO, psNewLevel->apDataFiles[i]))
               return FALSE;
             break;
 #endif
           default: ASSERT_TEXT(psNewLevel->type >= MULTI_TYPE_START, "levLoadData: Unexpected mission type");
-            DBPRINTF(("MULTIPLAYER\n"));
+            DebugTrace("MULTIPLAYER\n");
             if (!startMission(LDS_CAMSTART, psNewLevel->apDataFiles[i]))
               return FALSE;
             break;
@@ -814,7 +814,7 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
     else if (psNewLevel->apDataFiles[i])
     {
       // load the data
-      DBPRINTF(("Loading %s ...\n", psNewLevel->apDataFiles[i]));
+      DebugTrace("Loading {} ...\n", psNewLevel->apDataFiles[i]);
       if (!resLoad(psNewLevel->apDataFiles[i], i + CURRENT_DATAID, DisplayBuffer, displayBufferSize))
         return FALSE;
     }

@@ -12,6 +12,8 @@
 #include "Renderer.h"
 #include "DX9Backend.h"
 #include "d3drender.h"
+#include "rendmode.h"
+#include "ivisdef.h"
 
 /* The Current screen size and bit depth */
 UDWORD screenWidth = 0;
@@ -117,13 +119,13 @@ static D3DFORMAT FindDepthStencilFormat(D3DFORMAT backBufferFormat)
 
       if (SUCCEEDED(hr))
       {
-        DBPRINTF(("D3D9: Using depth format %d\n", static_cast<int>(depthFormats[i])));
+        DebugTrace("D3D9: Using depth format {}\n", static_cast<int>(depthFormats[i]));
         return depthFormats[i];
       }
     }
   }
 
-  DBPRINTF(("D3D9: No compatible depth format found, using D3DFMT_D16\n"));
+  DebugTrace("D3D9: No compatible depth format found, using D3DFMT_D16\n");
   return D3DFMT_D16;
 }
 
@@ -190,7 +192,7 @@ static BOOL CreateD3DDevice(BOOL fullScreen, UDWORD width, UDWORD height)
   if (caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
   {
     behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
-    DBPRINTF(("D3D9: Using hardware vertex processing\n"));
+    DebugTrace("D3D9: Using hardware vertex processing\n");
   }
 
   hr = g_pD3D->CreateDevice(
@@ -204,7 +206,7 @@ static BOOL CreateD3DDevice(BOOL fullScreen, UDWORD width, UDWORD height)
   if (FAILED(hr))
   {
     /* Fallback to software vertex processing */
-    DBPRINTF(("D3D9: Hardware VP failed (0x%x), trying software\n", hr));
+    DebugTrace("D3D9: Hardware VP failed (0x{:x}) trying software\n", hr);
     behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
 
     hr = g_pD3D->CreateDevice(
@@ -218,7 +220,7 @@ static BOOL CreateD3DDevice(BOOL fullScreen, UDWORD width, UDWORD height)
     if (FAILED(hr))
     {
       /* Try reference rasterizer as last resort */
-      DBPRINTF(("D3D9: HAL failed, trying REF\n"));
+      DebugTrace("D3D9: HAL failed, trying REF\n");
       hr = g_pD3D->CreateDevice(
         D3DADAPTER_DEFAULT,
         D3DDEVTYPE_REF,
@@ -239,19 +241,17 @@ static BOOL CreateD3DDevice(BOOL fullScreen, UDWORD width, UDWORD height)
   hr = g_pD3DDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &g_pBackBuffer);
   if (FAILED(hr))
   {
-    DBPRINTF(("D3D9: GetBackBuffer failed (0x%x)\n", hr));
+    DebugTrace("D3D9: GetBackBuffer failed (0x{:x})\n", hr);
   }
 
   /* Get depth stencil surface */
   hr = g_pD3DDevice->GetDepthStencilSurface(&g_pDepthStencil);
   if (FAILED(hr))
   {
-    DBPRINTF(("D3D9: GetDepthStencilSurface failed (0x%x)\n", hr));
+    DebugTrace("D3D9: GetDepthStencilSurface failed (0x{:x})\n", hr);
   }
 
-  DBPRINTF(("D3D9: Device created - %dx%d %s\n",
-            g_d3dpp.BackBufferWidth, g_d3dpp.BackBufferHeight,
-            fullScreen ? "fullscreen" : "windowed"));
+  DebugTrace("D3D9: Device created - {}x{} {}\n", g_d3dpp.BackBufferWidth, g_d3dpp.BackBufferHeight, fullScreen ? "fullscreen" : "windowed");
 
   g_bDeviceLost = FALSE;
   return TRUE;
@@ -320,7 +320,7 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
     /* Try the other mode if the requested mode failed */
     if (fullScreen)
     {
-      DBPRINTF(("D3D9: Fullscreen failed, trying windowed via Renderer\n"));
+      DebugTrace("D3D9: Fullscreen failed, trying windowed via Renderer\n");
       screenMode = SCREEN_WINDOWED;
       SetupWindowForMode(FALSE, width, height);
       if (!Renderer::Initialize(hWindow, width, height, TRUE, FALSE))
@@ -330,7 +330,7 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
     }
     else
     {
-      DBPRINTF(("D3D9: Windowed failed, trying fullscreen via Renderer\n"));
+      DebugTrace("D3D9: Windowed failed, trying fullscreen via Renderer\n");
       screenMode = SCREEN_FULLSCREEN;
       SetupWindowForMode(TRUE, width, height);
       if (!Renderer::Initialize(hWindow, width, height, FALSE, FALSE))
@@ -379,6 +379,29 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
     return FALSE;
   }
 
+  /* Initialize the render surface (critical for PIE clipping/rendering) */
+  rendSurface.width = width;
+  rendSurface.height = height;
+  rendSurface.xcentre = width / 2;
+  rendSurface.ycentre = height / 2;
+  rendSurface.xpshift = 10;  // Perspective shift for X (1 << 10 = 1024)
+  rendSurface.ypshift = 10;  // Perspective shift for Y (1 << 10 = 1024)
+  rendSurface.clip.left = 0;
+  rendSurface.clip.top = 0;
+  rendSurface.clip.right = width - 1;
+  rendSurface.clip.bottom = height - 1;
+  rendSurface.usr = REND_D3D_RGB;
+  rendSurface.flags = REND_SURFACE_SCREEN;
+  rendSurface.buffer = nullptr;
+  rendSurface.size = width * height;
+  for (int i = 0; i < iV_SCANTABLE_MAX; i++)
+    rendSurface.scantable[i] = i * width;
+
+  DBPRINTF(("rendSurface initialized: {}x{}, clip=({},{})-({},{})\n", 
+            width, height, 
+            rendSurface.clip.left, rendSurface.clip.top,
+            rendSurface.clip.right, rendSurface.clip.bottom));
+
   return TRUE;
 }
 
@@ -400,7 +423,7 @@ void screenShutDown(void)
   DeleteCriticalSection(&sScreenFlipCritical);
   CloseHandle(hScreenFlipSemaphore);
 
-  DBPRINTF(("D3D9: Shutdown complete\n"));
+  DebugTrace("D3D9: Shutdown complete\n");
 }
 
 /* Return a pointer to the Direct3D9 object */
@@ -472,7 +495,7 @@ void screen_Upload(UWORD* newBackDropBmp)
   if (newBackDropBmp == nullptr)
     return;
 
-  DBPRINTF(("screen_Upload: Not yet implemented for DX9\n"));
+  DebugTrace("screen_Upload: Not yet implemented for DX9\n");
 }
 
 void screen_SetFogColour(UDWORD newFogColour)
@@ -618,7 +641,7 @@ void screenFlip(BOOL clearBackBuffer)
   {
     if (hr == D3DERR_DEVICELOST)
     {
-      DBPRINTF(("D3D9: Device lost during present\n"));
+      DebugTrace("D3D9: Device lost during present\n");
       g_bDeviceLost = TRUE;
     }
     else
@@ -674,7 +697,7 @@ void screenToggleMode(void)
   g_pDepthStencil = backend->GetDepthStencil();
 
   screenMode = newFullScreen ? SCREEN_FULLSCREEN : SCREEN_WINDOWED;
-  DBPRINTF(("D3D9: Toggled to %s mode\n", newFullScreen ? "fullscreen" : "windowed"));
+  DebugTrace("D3D9: Toggled to {} mode\n", newFullScreen ? "fullscreen" : "windowed");
 }
 
 SCREEN_MODE screenGetMode(void) { return screenMode; }

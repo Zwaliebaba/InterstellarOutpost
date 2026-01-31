@@ -288,14 +288,14 @@ void treapDisplayRec(TREAP_NODE* psRoot, UDWORD indent)
   UDWORD i;
 
   // Display the root
-	DBPRINTF(("%d,%d\n", psRoot->key, psRoot->priority));
+  DebugTrace("{} {}\n", psRoot->key, psRoot->priority);
 
   // Display the left of the tree
   if (psRoot->psLeft)
   {
     for (i = 0; i < indent; i++)
-      DBPRINTF(("   "));
-    DBPRINTF(("L "));
+      DebugTrace("   ");
+    DebugTrace("L ");
     treapDisplayRec(psRoot->psLeft, indent + 1);
   }
 
@@ -303,8 +303,8 @@ void treapDisplayRec(TREAP_NODE* psRoot, UDWORD indent)
   if (psRoot->psRight)
   {
     for (i = 0; i < indent; i++)
-      DBPRINTF(("   "));
-    DBPRINTF(("R "));
+      DebugTrace("   ");
+    DebugTrace("R ");
     treapDisplayRec(psRoot->psRight, indent + 1);
   }
 }

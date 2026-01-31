@@ -51,7 +51,7 @@ bool DX9Backend::Initialize(HWND hwnd, uint32_t width, uint32_t height, bool win
 {
     if (m_initialized)
     {
-        DBPRINTF(("DX9Backend: Already initialized\n"));
+        DebugTrace("DX9Backend: Already initialized\n");
         return true;
     }
 
@@ -80,7 +80,7 @@ bool DX9Backend::Initialize(HWND hwnd, uint32_t width, uint32_t height, bool win
     if (SUCCEEDED(m_pD3D->GetAdapterIdentifier(D3DADAPTER_DEFAULT, 0, &adapterInfo)))
     {
         strncpy_s(m_caps.adapterName, adapterInfo.Description, sizeof(m_caps.adapterName) - 1);
-        DBPRINTF(("DX9Backend: Adapter: %s\n", m_caps.adapterName));
+        DebugTrace("DX9Backend: Adapter: {}\n", m_caps.adapterName);
     }
 
     // Setup present parameters and create device
@@ -98,8 +98,7 @@ bool DX9Backend::Initialize(HWND hwnd, uint32_t width, uint32_t height, bool win
     m_initialized = true;
     m_deviceState = DX9DeviceState::OK;
 
-    DBPRINTF(("DX9Backend: Initialized successfully (%dx%d, %s)\n",
-              width, height, windowed ? "windowed" : "fullscreen"));
+    DebugTrace("DX9Backend: Initialized successfully ({}x{}, {})\n", width, height, windowed ? "windowed" : "fullscreen");
 
     return true;
 }
@@ -109,7 +108,7 @@ void DX9Backend::Shutdown()
     if (!m_initialized)
         return;
 
-    DBPRINTF(("DX9Backend: Shutting down\n"));
+    DebugTrace("DX9Backend: Shutting down\n");
 
     m_deviceState = DX9DeviceState::Shutdown;
 
@@ -152,7 +151,7 @@ void DX9Backend::Shutdown()
     m_initialized = false;
     m_hwnd = nullptr;
 
-    DBPRINTF(("DX9Backend: Shutdown complete\n"));
+    DebugTrace("DX9Backend: Shutdown complete\n");
 }
 
 const BackendCaps& DX9Backend::GetCaps() const
@@ -192,7 +191,7 @@ bool DX9Backend::CheckDeviceState(bool hasFocus)
     {
         if (m_deviceState != DX9DeviceState::Lost)
         {
-            DBPRINTF(("DX9Backend: Device lost\n"));
+            DebugTrace("DX9Backend: Device lost\n");
             m_deviceState = DX9DeviceState::Lost;
             NotifyDeviceLost();
         }
@@ -202,7 +201,7 @@ bool DX9Backend::CheckDeviceState(bool hasFocus)
     {
         if (m_deviceState != DX9DeviceState::NotReset)
         {
-            DBPRINTF(("DX9Backend: Device ready for reset\n"));
+            DebugTrace("DX9Backend: Device ready for reset\n");
             m_deviceState = DX9DeviceState::NotReset;
         }
         // Attempt automatic reset
@@ -233,7 +232,7 @@ bool DX9Backend::CreateDeviceInternal()
 
     if (FAILED(hr))
     {
-        DBPRINTF(("DX9Backend: Hardware T&L failed (0x%x), trying software\n", hr));
+        DebugTrace("DX9Backend: Hardware T&L failed (0x{:x}, trying software\n", hr);
 
         // Fall back to software vertex processing
         hr = m_pD3D->CreateDevice(
@@ -254,7 +253,7 @@ bool DX9Backend::CreateDeviceInternal()
 
     SetDefaultRenderStates();
 
-    DBPRINTF(("DX9Backend: Device created successfully\n"));
+    DebugTrace("DX9Backend: Device created successfully\n");
     return true;
 }
 
@@ -381,9 +380,7 @@ void DX9Backend::QueryCapabilities()
     m_caps.supportsNPOT = (m_d3dCaps.TextureCaps & D3DPTEXTURECAPS_POW2) == 0;
     m_caps.supportsDXT = true;
 
-    DBPRINTF(("DX9Backend: Max texture: %dx%d, HW T&L: %s\n",
-              m_caps.maxTextureWidth, m_caps.maxTextureHeight,
-              m_caps.supportsHardwareTL ? "Yes" : "No"));
+    DebugTrace("DX9Backend: Max texture: {}x{} HW T&L: %s\n", m_caps.maxTextureWidth, m_caps.maxTextureHeight, m_caps.supportsHardwareTL ? "Yes" : "No");
 }
 
 //=============================================================================
@@ -441,7 +438,7 @@ bool DX9Backend::ResetDevice()
     if (!m_pDevice)
         return false;
 
-    DBPRINTF(("DX9Backend: Resetting device\n"));
+    DebugTrace("DX9Backend: Resetting device\n");
     m_deviceState = DX9DeviceState::Resetting;
 
     // Notify observers to release resources
@@ -467,7 +464,7 @@ bool DX9Backend::ResetDevice()
     // Notify observers to recreate resources
     NotifyDeviceReset();
 
-    DBPRINTF(("DX9Backend: Device reset successful\n"));
+    DebugTrace("DX9Backend: Device reset successful\n");
     return true;
 }
 

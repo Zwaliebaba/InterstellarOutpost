@@ -567,7 +567,7 @@ BOOL loadFile2(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize, B
   // This will never work on the final build of the PSX because we can *ONLY* load files
   // directly from CD, i.e. from the WDG's normal fopen/fread calls will never work!
 #ifdef _DEBUG
-  DBPRINTF(("FOPEN ! {}\n", pFileName));
+  DebugTrace("FOPEN ! {}\n", pFileName);
 #endif
 
   std::string fullname = to_string(FileSys::GetHomeDirectory()) + pFileName;
@@ -716,7 +716,7 @@ SDWORD PercentFunc(const char* File, UDWORD Line, SDWORD a, SDWORD b)
 {
   if (b)
     return a * 100 / b;
-  DBPRINTF(("Divide by 0 (PERCENT) in {},line %d\n", File, Line));
+  DebugTrace("Divide by 0 (PERCENT) in {} line %d\n", File, Line);
 
   return 100;
 }
@@ -726,7 +726,7 @@ SDWORD PerNumFunc(const char* File, UDWORD Line, SDWORD range, SDWORD a, SDWORD 
   if (b)
     return a * range / b;
 
-  DBPRINTF(("Divide by 0 (PERNUM) in {},line %d\n", File, Line));
+  DebugTrace("Divide by 0 (PERNUM) in {} line %d\n", File, Line);
 
   return range;
 }

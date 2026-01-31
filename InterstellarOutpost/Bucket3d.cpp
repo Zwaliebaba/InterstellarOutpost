@@ -58,7 +58,6 @@ UDWORD getBucketRejected(void) { return (rejected); }
 /* reset object list */
 BOOL bucketSetupList(void)
 {
-  UDWORD i;
 
   zMax = SDWORD_MIN;
   zMin = SDWORD_MAX;
@@ -67,7 +66,7 @@ BOOL bucketSetupList(void)
   //reset resource
   resourceCounter = 0;
   //reset buckets
-  for (i = 0; i < NUM_BUCKETS; i++)
+  for (UDWORD i = 0; i < NUM_BUCKETS; i++)
     bucketArray[i] = nullptr;
 #ifdef _DEBUG
   rejected = 0;
@@ -78,15 +77,11 @@ BOOL bucketSetupList(void)
 /* add an object to the current render list */
 extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
 {
-  BUCKET_TAG* newTag;
-  DROID* psDroid;
-  STRUCTURE* psStructure;
   SDWORD z;
 
   //get next Tag
-  newTag = &tagResource[resourceCounter];
+  BUCKET_TAG* newTag = &tagResource[resourceCounter];
   if (resourceCounter >= NUM_OBJECTS)
-    //		DBPRINTF(("bucket sort too many objects"));
     /* Just get out if there's too much to render already...! */
     return (TRUE);
   resourceCounter++;
@@ -104,18 +99,11 @@ extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
     z = bucketCalculateZ(objectType, pObject);
   else if (objectType == RENDER_PROXMSG)
     z = bucketCalculateZ(objectType, pObject);
-
-    //		else if(objectType == RENDER_PARTICLE)
-    //		{
-    //			z = bucketCalculateZ(objectType, pObject);
-    //		}
+  else if (objectType == RENDER_TILE)
+    z = bucketCalculateZ(objectType, pObject);
   else if (objectType == RENDER_WATERTILE)
     z = bucketCalculateZ(objectType, pObject);
-    /*		else if(objectType == RENDER_PROJECTILE)//rendered solid so sort by state
-      {
-        z = bucketCalculateZ(objectType, pObject);
-      }
-  */ else
+  else
     z = bucketCalculateState(objectType, pObject);
 
   if (z < 0)
@@ -124,13 +112,13 @@ extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
     if (objectType == RENDER_DROID)
     {
       /* Won't draw selection boxes */
-      psDroid = static_cast<DROID*>(pObject);
+      DROID* psDroid = static_cast<DROID*>(pObject);
       psDroid->sDisplay.frameNumber = 0;
     }
     else if (objectType == RENDER_STRUCTURE)
     {
       /* Won't draw selection boxes */
-      psStructure = static_cast<STRUCTURE*>(pObject);
+      STRUCTURE* psStructure = static_cast<STRUCTURE*>(pObject);
       psStructure->sDisplay.frameNumber = 0;
     }
 
@@ -167,12 +155,10 @@ extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
 /* render Objects in list */
 extern BOOL bucketRenderCurrentList(void)
 {
-  SDWORD z;
-  BUCKET_TAG* thisTag;
 
-  for (z = NUM_BUCKETS - 1; z >= 0; z--) // render from back to front
+  for (SDWORD z = NUM_BUCKETS - 1; z >= 0; z--) // render from back to front
   {
-    thisTag = bucketArray[z];
+    BUCKET_TAG* thisTag = bucketArray[z];
     while (thisTag != nullptr)
     {
       switch (thisTag->objectType)
@@ -598,7 +584,7 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
             case EFFECT_EXPLOSION:
             case EFFECT_CONSTRUCTION:
               pie = static_cast<EFFECT*>(pObject)->imd;
-              z = NUM_BUCKETS - pie->texpage;
+              z = NUM_BUCKETS - pie->m_texpage;
               break;
 
             case EFFECT_SMOKE:
@@ -615,15 +601,15 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
           break;
         case RENDER_DROID:
           pie = BODY_IMD((static_cast<DROID*>(pObject)), 0);
-          z = NUM_BUCKETS - pie->texpage;
+          z = NUM_BUCKETS - pie->m_texpage;
           break;
         case RENDER_STRUCTURE:
           pie = static_cast<STRUCTURE*>(pObject)->sDisplay.imd;
-          z = NUM_BUCKETS - pie->texpage;
+          z = NUM_BUCKETS - pie->m_texpage;
           break;
         case RENDER_FEATURE:
           pie = static_cast<FEATURE*>(pObject)->sDisplay.imd;
-          z = NUM_BUCKETS - pie->texpage;
+          z = NUM_BUCKETS - pie->m_texpage;
           break;
         case RENDER_PROXMSG:
           z = NUM_BUCKETS - 40;
@@ -638,15 +624,15 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 
         case RENDER_PROJECTILE:
           pie = static_cast<PROJ_OBJECT*>(pObject)->psWStats->pInFlightGraphic;
-          z = NUM_BUCKETS - pie->texpage;
+          z = NUM_BUCKETS - pie->m_texpage;
           break;
         case RENDER_ANIMATION:
           pie = static_cast<COMPONENT_OBJECT*>(pObject)->psShape;
-          z = NUM_BUCKETS - pie->texpage;
+          z = NUM_BUCKETS - pie->m_texpage;
           break;
         case RENDER_DELIVPOINT:
           pie = pAssemblyPointIMDs[static_cast<FLAG_POSITION*>(pObject)->factoryType][static_cast<FLAG_POSITION*>(pObject)->factoryInc];
-          z = NUM_BUCKETS - pie->texpage;
+          z = NUM_BUCKETS - pie->m_texpage;
           break;
         default:
           break;

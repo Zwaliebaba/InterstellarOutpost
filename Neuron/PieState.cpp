@@ -93,6 +93,9 @@ void pie_SetDefaultStates(void)//Sets all states
   rendStates.depthBuffer = DEPTH_CMP_LEQ_WRT_ON;//to force reset to true
   pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
 
+  // Set initial texture page to -1 (none) so that first set (usually 0) is applied
+  rendStates.texPage = -1;
+
   //set render mode
   pie_SetTranslucent(TRUE);
   pie_SetAdditive(TRUE);
@@ -330,6 +333,11 @@ void pie_SetTexturePage(SDWORD num)
         dtm_SetTexturePage(num);
     }
   }
+}
+
+SDWORD pie_GetTexturePage(void)
+{
+  return rendStates.texPage;
 }
 
 void pie_SetRendMode(REND_MODE rendMode)

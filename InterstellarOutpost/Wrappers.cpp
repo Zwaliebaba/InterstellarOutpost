@@ -207,7 +207,7 @@ void loadingScreenCallback(void)
   if ((currTick - lastTick) > 500)
   {
     currTick -= lastTick;
-    DBPRINTF(("loadingScreenCallback: pause {}\n", currTick));
+    DebugTrace("loadingScreenCallback: pause {}\n", currTick);
   }
   lastTick = GetTickCount();
   Renderer::BeginFrame();

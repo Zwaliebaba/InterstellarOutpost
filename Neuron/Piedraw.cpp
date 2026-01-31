@@ -9,6 +9,7 @@
 #include "pieState.h"
 #include "rendmode.h"
 #include "tex.h"
+#include "dx6TexMan.h"
 
 #define MIST
 
@@ -172,7 +173,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   if (pieFlag & pie_RAISE)
     pieFlagData = (shape->ymax * (pie_RAISE_SCALE - pieFlagData)) / pie_RAISE_SCALE;
 
-  pie_SetTexturePage(shape->texpage);
+  pie_SetTexturePage(shape->m_texpage);
 
   //now draw the shape	
   //rotate and project points from shape->points to scrPoints
@@ -619,71 +620,12 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
     pie_SetBlendMode(BlendMode::Alpha); 
   pie_SetBilinear(TRUE);
 
-  /* DX9 DEBUG: Try bypassing software clipping to test if D3D draw works */
-#if 1
-  /* Check for obviously invalid vertices first */
-  BOOL bValidPoly = TRUE;
-  for (SDWORD i = 0; i < numVrts; i++)
-  {
-    if (aVrts[i].sx == LONG_WAY || aVrts[i].sy == LONG_WAY || aVrts[i].sz <= 0)
-    {
-      bValidPoly = FALSE;
-      break;
-    }
-  }
-  
-  if (!bValidPoly)
-  {
-    static int invalidCount = 0;
-    if (++invalidCount % 1000 == 1)
-    {
-      DBPRINTF(("pie_DrawPoly: Invalid vertex detected (sx={} sy={} sz={})\n", 
-        aVrts[0].sx, aVrts[0].sy, aVrts[0].sz));
-    }
-    return;
-  }
-
-  /* Draw directly without software clipping - let D3D handle clipping */
-  renderPoly.nVrts = numVrts;
-  renderPoly.flags = 0x08;
-  renderPoly.pVrts = &d3dVrts[0];
-  for (SDWORD i = 0; i < numVrts; i++)
-  {
-    d3dVrts[i].x = static_cast<float>(aVrts[i].sx);
-    d3dVrts[i].y = static_cast<float>(aVrts[i].sy);
-    d3dVrts[i].z = static_cast<float>(aVrts[i].sz) * INV_MAX_Z;
-    d3dVrts[i].rhw = static_cast<float>(1.0) / static_cast<float>(aVrts[i].sz);
-    d3dVrts[i].tu = static_cast<float>(aVrts[i].tu) * INV_TEX_SIZE;
-    d3dVrts[i].tv = static_cast<float>(aVrts[i].tv) * INV_TEX_SIZE;
-    if (psEffects == nullptr)
-    {
-      d3dVrts[i].color = aVrts[i].light.argb;
-      d3dVrts[i].specular = aVrts[i].specular.argb;
-    }
-    else
-    {
-      uint8_t* psAlpha = static_cast<uint8_t*>(psEffects);
-      d3dVrts[i].color = (aVrts[i].light.argb & 0x00FFFFFF) | (static_cast<DWORD>(*psAlpha) << 24);
-      d3dVrts[i].specular = aVrts[i].specular.argb;
-    }
-  }
-  
-  if (renderPoly.nVrts >= 3)
-    pie_D3DPoly(&renderPoly);
-#else
+  /* Use software clipping to properly handle partially off-screen polygons */
   renderPoly.nVrts = pie_ClipTextured(numVrts, &aVrts[0], &clippedVrts[0], TRUE);
   
-  /* Debug: Check if clipping is removing all vertices */
+  /* Clipping may reduce polygon to less than 3 vertices (completely off-screen) */
   if (renderPoly.nVrts < 3)
-  {
-    static int clipRejectCount = 0;
-    if (++clipRejectCount % 1000 == 1)
-    {
-      DBPRINTF(("pie_DrawPoly: Clipping rejected polygon (input verts: %d, output: %d, sx0=%d sy0=%d sz0=%d)\n", 
-        numVrts, renderPoly.nVrts, aVrts[0].sx, aVrts[0].sy, aVrts[0].sz));
-    }
     return;
-  }
 
   renderPoly.flags = 0x08;
   renderPoly.pVrts = &d3dVrts[0];
@@ -698,23 +640,22 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
     d3dVrts[i].rhw = static_cast<float>(1.0) / static_cast<float>(clippedVrts[i].sz);
     d3dVrts[i].tu = static_cast<float>(clippedVrts[i].tu) * INV_TEX_SIZE;
     d3dVrts[i].tv = static_cast<float>(clippedVrts[i].tv) * INV_TEX_SIZE;
-    if (psEffects == nullptr)//jps 15apr99 translucent water code
+    if (psEffects == nullptr)
     {
-      d3dVrts[i].color = clippedVrts[i].light.argb;//jps 15apr99 old solid water code
-      d3dVrts[i].specular = clippedVrts[i].specular.argb;//jps 15apr99 old solid water code
+      d3dVrts[i].color = clippedVrts[i].light.argb;
+      d3dVrts[i].specular = clippedVrts[i].specular.argb;
     }
     else
     {
       uint8_t* psAlpha = static_cast<uint8_t*>(psEffects);
-      uint8_t alpha = *psAlpha;//dont scale transparency by fog value
+      uint8_t alpha = *psAlpha;
       clippedVrts[i].light.byte.a = alpha;
       d3dVrts[i].color = clippedVrts[i].light.argb;
       d3dVrts[i].specular = clippedVrts[i].specular.argb;
     }
   }
   if (renderPoly.nVrts >= 3)
-    pie_D3DPoly(&renderPoly);	   // draw the polygon ... this is an inline function
-#endif
+    pie_D3DPoly(&renderPoly);
 }
 
 void pie_GetResetCounts(SDWORD* pPieCount, SDWORD* pTileCount, SDWORD* pPolyCount, SDWORD* pStateCount)

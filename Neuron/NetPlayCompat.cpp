@@ -58,7 +58,7 @@ BOOL NETinit(NETPLAY_GUID g, BOOL bFirstCall)
 {
     if (bFirstCall)
     {
-        DBPRINTF(("NETPLAY: Init called, MORNIN' \n "));
+        DebugTrace("NETPLAY: Init called MORNIN' \n ");
         
         memset(&NetPlay, 0, sizeof(NETPLAY));
         NetPlay.bComms = TRUE;
@@ -72,14 +72,14 @@ BOOL NETinit(NETPLAY_GUID g, BOOL bFirstCall)
     
     if (!NetSystem::Initialize())
     {
-        DBPRINTF(("NETPLAY: Failed to initialize NetSystem\n"));
+        DebugTrace("NETPLAY: Failed to initialize NetSystem\n");
         return FALSE;
     }
     
     NetSystem::SetPlayerCallback(PlayerCallbackBridge);
     NetSystem::EnableLogging(TRUE);
     
-    DBPRINTF(("NETPLAY: init success\n "));
+    DebugTrace("NETPLAY: init success\n ");
     return TRUE;
 }
 
@@ -87,7 +87,7 @@ HRESULT NETshutdown(void)
 {
     NetSystem::Shutdown();
     NETstopLogging();
-    DBPRINTF(("NETPLAY: shutdown success\n"));
+    DebugTrace("NETPLAY: shutdown success\n");
     return 0;  // DP_OK equivalent
 }
 
@@ -195,7 +195,7 @@ BOOL NETselectProtocol(LPVOID lpConnection)
     // Just return success if we're initialized
     if (NetSystem::IsInitialized())
     {
-        DBPRINTF(("NETPLAY: Protocol initialised\n"));
+        DebugTrace("NETPLAY: Protocol initialised\n");
         return TRUE;
     }
     return FALSE;
@@ -252,7 +252,7 @@ BOOL NEThostGame(char* SessionName, char* PlayerName,
     
     NetPlay.playercount = 1;
     
-    DBPRINTF(("NETPLAY: hosting game '%s'\n", SessionName));
+    DebugTrace("NETPLAY: hosting game '{}'\n", SessionName);
     return TRUE;
 }
 
@@ -271,7 +271,7 @@ BOOL NETjoinGame(NETPLAY_GUID guidSessionInstance, char* playername)
     NetPlay.dpidPlayer = NetSystem::GetLocalPlayerID();
     NetPlay.playercount = NetSystem::GetPlayerCount();
     
-    DBPRINTF(("NETPLAY: joined game as '%s'\n", playername));
+    DebugTrace("NETPLAY: joined game as '{}'\n", playername);
     return TRUE;
 }
 
@@ -369,14 +369,14 @@ BOOL NETsetupTCPIP(void** lpCon, const char* ipAddress)
 BOOL NETsetupModem(void** lpCon, char* modemName, UDWORD lineNumber)
 {
     // Modem connections not supported in modern implementation
-    DBPRINTF(("NETsetupModem: Modem connections are deprecated\n"));
+    DebugTrace("NETsetupModem: Modem connections are deprecated\n");
     return FALSE;
 }
 
 BOOL NETsetupSerial(void** lpCon, DWORD baud, DWORD stopBits, DWORD parity, DWORD flow, DWORD port)
 {
     // Serial connections not supported in modern implementation
-    DBPRINTF(("NETsetupSerial: Serial connections are deprecated\n"));
+    DebugTrace("NETsetupSerial: Serial connections are deprecated\n");
     return FALSE;
 }
 
@@ -409,7 +409,7 @@ BOOL NETlogEntry(const char* str, UDWORD a, UDWORD b)
 {
     if (g_loggingEnabled)
     {
-        DBPRINTF(("NET: %s %u %u\n", str, a, b));
+        DebugTrace("NET: {} {} {}\n", str, a, b);
     }
     return TRUE;
 }

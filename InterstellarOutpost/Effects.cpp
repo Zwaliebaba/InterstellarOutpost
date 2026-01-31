@@ -1,14 +1,11 @@
 #include "pch.h"
-#include "Bucket3D.h"
 #include "Display3d.h"
-#include "pieMatrix.h" 
+#include "pieMatrix.h"
 #include "GTime.h"
-#include "ivisdef.h" 
+#include "ivisdef.h"
 #include "Map.h"
-#include "piedef.h" 
-#include "pieState.h"
+#include "piedef.h"
 #include "Mission.h"
-#include "pieMode.h"
 #include "Effects.h"
 #include "LegacyAudio.h"
 #include "audio_id.h"
@@ -66,12 +63,12 @@ static UDWORD numEffects;
 static UDWORD activeEffects;
 static UDWORD missCount;
 static UDWORD skipped, skippedEffects, letThrough;
-static UDWORD auxVar; // dirty filthy hack - don't look for what this does.... //FIXME
-static UDWORD auxVarSec; // dirty filthy hack - don't look for what this does.... //FIXME
+static UDWORD auxVar;// dirty filthy hack - don't look for what this does.... //FIXME
+static UDWORD auxVarSec;// dirty filthy hack - don't look for what this does.... //FIXME
 static UDWORD aeCalls;
 static UDWORD specifiedSize;
 static UDWORD ellSpec;
-static POINT powerHack[NUM_POWER_MODULES] = 		 // don't even ask
+static POINT powerHack[NUM_POWER_MODULES] =// don't even ask
     {{-90, 90}, {-90, -90}, {90, -90}, {90, 90}};
 
 /* PROTOTYPES */
@@ -86,58 +83,57 @@ UDWORD getFreeEffect(void);
 void initEffectsSystem(void);
 void drawEffects(void);
 void processEffects(void);
-void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, iIMDShape* imd, BOOL lit);
-void addMultiEffect(iVector* basePos, iVector* scatter, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, iIMDShape* imd, UDWORD number, BOOL lit,
-                    UDWORD size);
+void addEffect(iVector *pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, iIMDShape *imd, BOOL lit);
+void addMultiEffect(iVector *basePos, iVector *scatter, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, iIMDShape *imd, UDWORD number, BOOL lit, UDWORD size);
 UDWORD getNumEffects(void);
-void renderEffect(EFFECT* psEffect);	// MASTER Fn
+void renderEffect(EFFECT *psEffect);// MASTER Fn
 
 //  Update functions - every group type of effect has one of these */
-void updateEffect(EFFECT* psEffect);		//MASTER Fn
-void updateWaypoint(EFFECT* psEffect);
-void updateExplosion(EFFECT* psEffect);
-void updatePolySmoke(EFFECT* psEffect);
-void updateGraviton(EFFECT* psEffect);
-void updateConstruction(EFFECT* psEffect);
-void updateBlood(EFFECT* psEffect);
-void updateDestruction(EFFECT* psEffect);
-void updateFire(EFFECT* psEffect);
-void updateSatLaser(EFFECT* psEffect);
-void updateFirework(EFFECT* psEffect);
+void updateEffect(EFFECT *psEffect);//MASTER Fn
+void updateWaypoint(EFFECT *psEffect);
+void updateExplosion(EFFECT *psEffect);
+void updatePolySmoke(EFFECT *psEffect);
+void updateGraviton(EFFECT *psEffect);
+void updateConstruction(EFFECT *psEffect);
+void updateBlood(EFFECT *psEffect);
+void updateDestruction(EFFECT *psEffect);
+void updateFire(EFFECT *psEffect);
+void updateSatLaser(EFFECT *psEffect);
+void updateFirework(EFFECT *psEffect);
 
 //  The render functions - every group type of effect has a distinct one
-static void renderExplosionEffect(EFFECT* psEffect);
-static void renderSmokeEffect(EFFECT* psEffect);
-static void renderGravitonEffect(EFFECT* psEffect);
-static void renderConstructionEffect(EFFECT* psEffect);
-static void renderWaypointEffect(EFFECT* psEffect);
-static void renderBloodEffect(EFFECT* psEffect);
-static void renderDestructionEffect(EFFECT* psEffect);
-static void renderFirework(EFFECT* psEffect);
+static void renderExplosionEffect(EFFECT *psEffect);
+static void renderSmokeEffect(EFFECT *psEffect);
+static void renderGravitonEffect(EFFECT *psEffect);
+static void renderConstructionEffect(EFFECT *psEffect);
+static void renderWaypointEffect(EFFECT *psEffect);
+static void renderBloodEffect(EFFECT *psEffect);
+static void renderDestructionEffect(EFFECT *psEffect);
+static void renderFirework(EFFECT *psEffect);
 /* There is no render destruction effect! */
 
 //  The set up functions - every type has one
-static void effectSetupSmoke(EFFECT* psEffect);
-static void effectSetupGraviton(EFFECT* psEffect);
-static void effectSetupExplosion(EFFECT* psEffect);
-static void effectSetupConstruction(EFFECT* psEffect);
+static void effectSetupSmoke(EFFECT *psEffect);
+static void effectSetupGraviton(EFFECT *psEffect);
+static void effectSetupExplosion(EFFECT *psEffect);
+static void effectSetupConstruction(EFFECT *psEffect);
 //static void	effectSetupDust			( EFFECT *psEffect );
-static void effectSetupWayPoint(EFFECT* psEffect);
-static void effectSetupBlood(EFFECT* psEffect);
-static void effectSetupDestruction(EFFECT* psEffect);
-static void effectSetupFire(EFFECT* psEffect);
-static void effectSetUpSatLaser(EFFECT* psEffect);
-static void effectSetUpFirework(EFFECT* psEffect);
-BOOL validatePie(EFFECT_GROUP group, EFFECT_TYPE type, iIMDShape* pie);
+static void effectSetupWayPoint(EFFECT *psEffect);
+static void effectSetupBlood(EFFECT *psEffect);
+static void effectSetupDestruction(EFFECT *psEffect);
+static void effectSetupFire(EFFECT *psEffect);
+static void effectSetUpSatLaser(EFFECT *psEffect);
+static void effectSetUpFirework(EFFECT *psEffect);
+BOOL validatePie(EFFECT_GROUP group, EFFECT_TYPE type, iIMDShape *pie);
 
 //void	initPerimeterSmoke			( EFFECT *psEffect );
-void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z);
+void initPerimeterSmoke(iIMDShape *pImd, UDWORD x, UDWORD y, UDWORD z);
 
 void effectStructureUpdates(void);
 void effectDroidUpdates(void);
 
-UDWORD EffectGetNumFrames(EFFECT* psEffect);
-UDWORD IMDGetNumFrames(iIMDShape* Shape);
+UDWORD EffectGetNumFrames(EFFECT *psEffect);
+UDWORD IMDGetNumFrames(iIMDShape *Shape);
 
 /* The fraction of a second that the last game frame took */
 static FRACT fraction;
@@ -154,11 +150,10 @@ BOOL essentialEffect(EFFECT_GROUP group, EFFECT_TYPE type)
       return (TRUE);
       break;
     case EFFECT_EXPLOSION:
-      {
-        if (type == EXPLOSION_TYPE_LAND_LIGHT)
-          return (TRUE);
-        return (FALSE);
-      }
+    {
+      if (type == EXPLOSION_TYPE_LAND_LIGHT) return (TRUE);
+      return (FALSE);
+    }
     default:
       return (FALSE);
       break;
@@ -202,7 +197,7 @@ void initEffectsSystem(void)
   for (UDWORD i = 0; i < MAX_EFFECTS; i++)
   {
     /* Get a pointer - just cos our macro requires it, speeds not an issue here */
-    EFFECT* psEffect = &asEffectsList[i];
+    EFFECT *psEffect = &asEffectsList[i];
     /* Clear all the control bits */
     psEffect->control = static_cast<uint8_t>(0);
     /* All effects are initially inactive */
@@ -214,13 +209,11 @@ void effectSetLandLightSpec(LAND_LIGHT_SPEC spec) { ellSpec = spec; }
 
 void effectSetSize(UDWORD size) { specifiedSize = size; }
 
-void addMultiEffect(iVector* basePos, iVector* scatter, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, iIMDShape* imd, UDWORD number, BOOL lit,
-                    UDWORD size)
+void addMultiEffect(iVector *basePos, iVector *scatter, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, iIMDShape *imd, UDWORD number, BOOL lit, UDWORD size)
 {
   iVector scatPos;
 
-  if (number == 0)
-    return;
+  if (number == 0) return;
   /* Set up the scaling for specified ones */
   specifiedSize = size;
 
@@ -260,7 +253,7 @@ UDWORD getNumEvenEffects(void) { return (letThrough); }
 
 UDWORD Reject1;
 
-void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, iIMDShape* imd, BOOL lit)
+void addEffect(iVector *pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, iIMDShape *imd, BOOL lit)
 {
   UDWORD essentialCount;
   UDWORD i;
@@ -268,8 +261,7 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
 
   aeCalls++;
 
-  if (gamePaused())
-    return;
+  if (gamePaused()) return;
 
   /* Quick optimsation to reject every second non-essential effect if it's off grid */
   //	if(clipXY((UDWORD)MAKEINT(pos->x),(UDWORD)MAKEINT(pos->z)) == FALSE)
@@ -284,10 +276,8 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
         return;
       }
       /* Smoke gets culled more than most off grid effects */
-      if (group == EFFECT_SMOKE)
-        bSmoke = TRUE;
-      else
-        bSmoke = FALSE;
+      if (group == EFFECT_SMOKE) bSmoke = TRUE;
+      else bSmoke = FALSE;
       /* Others intermittently (50/50 for most and 25/100 for smoke */
       if (bSmoke ? (aeCalls & 0x03) : (aeCalls & 0x01))
       {
@@ -326,8 +316,7 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
   /* Set when it entered the world */
   asEffectsList[freeEffect].birthTime = asEffectsList[freeEffect].lastFrame = gameTime;
 
-  if (group == EFFECT_GRAVITON AND (type == GRAVITON_TYPE_GIBLET OR type == GRAVITON_TYPE_EMITTING_DR))
-    asEffectsList[freeEffect].frameNumber = lit;
+  if (group == EFFECT_GRAVITON AND (type == GRAVITON_TYPE_GIBLET OR type == GRAVITON_TYPE_EMITTING_DR)) asEffectsList[freeEffect].frameNumber = lit;
 
   else
     /* Starts off on frame zero */
@@ -389,7 +378,7 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
     case EFFECT_FIREWORK:
       effectSetUpFirework(&asEffectsList[freeEffect]);
       break;
-    default: ASSERT_TEXT(FALSE,"Weirdy group type for an effect");
+    default: ASSERT_TEXT(FALSE, "Weirdy group type for an effect");
       break;
   }
 
@@ -397,8 +386,7 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
   asEffectsList[freeEffect].status = ES_ACTIVE;
 
   /* As of yet, it hasn't bounced (or whatever)... */
-  if (type != EXPLOSION_TYPE_LAND_LIGHT)
-    asEffectsList[freeEffect].specific = 0;
+  if (type != EXPLOSION_TYPE_LAND_LIGHT) asEffectsList[freeEffect].specific = 0;
 
   /* Looks like we didn't establish an imd for the effect */
   /*
@@ -408,7 +396,7 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
 
 #ifdef _DEBUG
   if (validatePie(group, type, asEffectsList[freeEffect].imd) == FALSE)
-    ASSERT_TEXT(FALSE,"No PIE found or specified for an effect");
+    ASSERT_TEXT(FALSE, "No PIE found or specified for an effect");
 #endif
 
   /* No more slots available? */
@@ -419,7 +407,7 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
 
 #ifdef _DEBUG
 
-BOOL validatePie(EFFECT_GROUP group, EFFECT_TYPE type, iIMDShape* pie)
+BOOL validatePie(EFFECT_GROUP group, EFFECT_TYPE type, iIMDShape *pie)
 {
   /* If we haven't got a pie */
   if (pie == nullptr)
@@ -488,19 +476,14 @@ void drawEffects(void)
       /* Is it on the grid */
       if (clipXY(static_cast<UDWORD>(MAKEINT(asEffectsList[i].position.x)), static_cast<UDWORD>(MAKEINT(asEffectsList[i].position.z))))
       {
-#ifndef BUCKET
-				/* Draw it right now */
-				renderEffect(&asEffectsList[i]);
-#else
-        /* Add it to the bucket */
-        bucketAddTypeToList(RENDER_EFFECT, &asEffectsList[i]);
-#endif
+        /* Draw it right now */
+        renderEffect(&asEffectsList[i]);
       }
     }
 }
 
 /* The general update function for all effects - calls a specific one for each */
-void updateEffect(EFFECT* psEffect)
+void updateEffect(EFFECT *psEffect)
 {
   /* What type of effect are we dealing with? */
   switch (psEffect->group)
@@ -510,50 +493,41 @@ void updateEffect(EFFECT* psEffect)
       break;
 
     case EFFECT_WAYPOINT:
-      if (!gamePaused())
-        updateWaypoint(psEffect);
+      if (!gamePaused()) updateWaypoint(psEffect);
       break;
 
     case EFFECT_CONSTRUCTION:
-      if (!gamePaused())
-        updateConstruction(psEffect);
+      if (!gamePaused()) updateConstruction(psEffect);
       break;
 
     case EFFECT_SMOKE:
-      if (!gamePaused())
-        updatePolySmoke(psEffect);
+      if (!gamePaused()) updatePolySmoke(psEffect);
       break;
 
     case EFFECT_STRUCTURE:
       break;
 
     case EFFECT_GRAVITON:
-      if (!gamePaused())
-        updateGraviton(psEffect);
+      if (!gamePaused()) updateGraviton(psEffect);
       break;
 
     case EFFECT_BLOOD:
-      if (!gamePaused())
-        updateBlood(psEffect);
+      if (!gamePaused()) updateBlood(psEffect);
       break;
 
     case EFFECT_DESTRUCTION:
-      if (!gamePaused())
-        updateDestruction(psEffect);
+      if (!gamePaused()) updateDestruction(psEffect);
       break;
 
     case EFFECT_FIRE:
-      if (!gamePaused())
-        updateFire(psEffect);
+      if (!gamePaused()) updateFire(psEffect);
       break;
 
     case EFFECT_SAT_LASER:
-      if (!gamePaused())
-        updateSatLaser(psEffect);
+      if (!gamePaused()) updateSatLaser(psEffect);
       break;
     case EFFECT_FIREWORK:
-      if (!gamePaused())
-        updateFirework(psEffect);
+      if (!gamePaused()) updateFirework(psEffect);
       break;
     default: DBERROR(("Weirdy class of effect passed to updateEffect"));
       break;
@@ -563,12 +537,9 @@ void updateEffect(EFFECT* psEffect)
 // ALL THE UPDATE FUNCTIONS 
 
 /* Update the waypoint effects.*/
-void updateWaypoint(EFFECT* psEffect)
-{
-  if (!(keyDown(KEY_LCTRL) || keyDown(KEY_RCTRL) || keyDown(KEY_LSHIFT) || keyDown(KEY_RSHIFT))) { KILL_EFFECT(psEffect); }
-}
+void updateWaypoint(EFFECT *psEffect) { if (!(keyDown(KEY_LCTRL) || keyDown(KEY_RCTRL) || keyDown(KEY_LSHIFT) || keyDown(KEY_RSHIFT))) { KILL_EFFECT(psEffect); } }
 
-void updateFirework(EFFECT* psEffect)
+void updateFirework(EFFECT *psEffect)
 {
   iVector dv;
   UDWORD drop;
@@ -593,10 +564,8 @@ void updateFirework(EFFECT* psEffect)
       //			stepAngle = psEffect->radius/15;
       for (UDWORD dif = 0; dif < (psEffect->radius * 2); dif += 20)
       {
-        if (dif < psEffect->radius)
-          drop = psEffect->radius - dif;
-        else
-          drop = dif - psEffect->radius;
+        if (dif < psEffect->radius) drop = psEffect->radius - dif;
+        else drop = dif - psEffect->radius;
         UDWORD radius = static_cast<UDWORD>(sqrt((psEffect->radius * psEffect->radius) - (drop * drop)));
         //val = getStaticTimeValueRange(720,360);	// grab an angle - 4 seconds cyclic
         for (UDWORD val = 0; val <= 180; val += 20)
@@ -643,7 +612,7 @@ void updateFirework(EFFECT* psEffect)
       addEffect(&dv, EFFECT_SMOKE, SMOKE_TYPE_TRAIL,FALSE, nullptr, 0);
     }
   }
-  else	// must be a startburst
+  else// must be a startburst
   {
     /* Time to update the frame number on the smoke sprite */
     if (gameTime - psEffect->lastFrame > psEffect->frameDelay)
@@ -655,8 +624,7 @@ void updateFirework(EFFECT* psEffect)
       if (++psEffect->frameNumber >= EffectGetNumFrames(psEffect))
       {
         /* Does the anim wrap around? */
-        if (TEST_CYCLIC(psEffect))
-          psEffect->frameNumber = 0;
+        if (TEST_CYCLIC(psEffect)) psEffect->frameNumber = 0;
         else
         {
           /* Kill it off */
@@ -678,7 +646,7 @@ void updateFirework(EFFECT* psEffect)
 
 }
 
-void updateSatLaser(EFFECT* psEffect)
+void updateSatLaser(EFFECT *psEffect)
 {
   iVector dv;
   UDWORD i;
@@ -694,7 +662,7 @@ void updateSatLaser(EFFECT* psEffect)
   {
     psEffect->baseScale = 0;
 
-    iIMDShape* pie = getImdFromIndex(MI_FLAME);
+    iIMDShape *pie = getImdFromIndex(MI_FLAME);
 
     //printf("%d %d : %d %d : %p\n",xPos,yPos,startHeight,endHeight,pie);
     /* Add some big explosions....! */
@@ -762,7 +730,7 @@ void updateSatLaser(EFFECT* psEffect)
 }
 
 /* The update function for the explosions */
-void updateExplosion(EFFECT* psEffect)
+void updateExplosion(EFFECT *psEffect)
 {
   LIGHT light;
   UDWORD percent;
@@ -772,16 +740,10 @@ void updateExplosion(EFFECT* psEffect)
     if (psEffect->lifeSpan)
     {
       percent = PERCENT(gameTime-psEffect->birthTime, psEffect->lifeSpan);
-      if (percent > 100)
-        percent = 100;
-      else
-      {
-        if (percent > 50)
-          percent = 100 - percent;
-      }
+      if (percent > 100) percent = 100;
+      else { if (percent > 50) percent = 100 - percent; }
     }
-    else
-      percent = 100;
+    else percent = 100;
 
     UDWORD range = percent;
     //#ifdef DOLIGHTS
@@ -836,13 +798,12 @@ void updateExplosion(EFFECT* psEffect)
   if (!gamePaused())
   {
     /* Tesla explosions are the only ones that rise, or indeed move */
-    if (psEffect->type == EXPLOSION_TYPE_TESLA)
-      psEffect->position.y += (MAKEINT(psEffect->velocity.y) * fraction);
+    if (psEffect->type == EXPLOSION_TYPE_TESLA) psEffect->position.y += (MAKEINT(psEffect->velocity.y) * fraction);
   }
 }
 
 /* The update function for blood */
-void updateBlood(EFFECT* psEffect)
+void updateBlood(EFFECT *psEffect)
 {
   /* Time to update the frame number on the blood */
   if (gameTime - psEffect->lastFrame > psEffect->frameDelay)
@@ -864,7 +825,7 @@ void updateBlood(EFFECT* psEffect)
 
 /* Processes all the drifting smoke 
 	Handles the smoke puffing out the factory as well */
-void updatePolySmoke(EFFECT* psEffect)
+void updatePolySmoke(EFFECT *psEffect)
 {
   /* Time to update the frame number on the smoke sprite */
   if (gameTime - psEffect->lastFrame > psEffect->frameDelay)
@@ -917,12 +878,12 @@ void updatePolySmoke(EFFECT* psEffect)
 	Gravitons just fly up for a bit and then drop down and are
 	killed off when they hit the ground
 */
-void updateGraviton(EFFECT* psEffect)
+void updateGraviton(EFFECT *psEffect)
 {
   FRACT accel;
   iVector dv;
   UDWORD groundHeight;
-  MAPTILE* psTile;
+  MAPTILE *psTile;
 
   LIGHT light;
 #ifdef DOLIGHTS
@@ -946,8 +907,7 @@ void updateGraviton(EFFECT* psEffect)
   psEffect->position.z += (psEffect->velocity.z * fraction);
 
   /* If it's bounced/drifted off the map then kill it */
-  if ((static_cast<UDWORD>(MAKEINT(psEffect->position.x)) / TILE_UNITS >= mapWidth) OR static_cast<UDWORD>(MAKEINT(psEffect->position.z)) / TILE_UNITS
-    >= mapHeight)
+  if ((static_cast<UDWORD>(MAKEINT(psEffect->position.x)) / TILE_UNITS >= mapWidth) OR static_cast<UDWORD>(MAKEINT(psEffect->position.z)) / TILE_UNITS >= mapHeight)
   {
     KILL_EFFECT(psEffect);
     return;
@@ -1028,7 +988,7 @@ void updateGraviton(EFFECT* psEffect)
       {
         psEffect->specific++;
         /* Half it's velocity */
-        psEffect->velocity.y /= static_cast<FRACT>(-2); // only y gets flipped
+        psEffect->velocity.y /= static_cast<FRACT>(-2);// only y gets flipped
         /* Set it at ground level - may have gone through */
         psEffect->position.y = MAKEFRACT(groundHeight);
       }
@@ -1052,7 +1012,7 @@ void updateGraviton(EFFECT* psEffect)
 /* updateDestruction
 This isn't really an on-screen effect itself - it just spawns other ones....
   */
-void updateDestruction(EFFECT* psEffect)
+void updateDestruction(EFFECT *psEffect)
 {
   iVector pos;
   UDWORD effectType;
@@ -1063,24 +1023,20 @@ void updateDestruction(EFFECT* psEffect)
   UDWORD height;
 
   UDWORD percent = PERCENT(gameTime-psEffect->birthTime, psEffect->lifeSpan);
-  if (percent > 100)
-    percent = 100;
+  if (percent > 100) percent = 100;
   UDWORD range = 50 - fabs(50 - percent);
 #ifdef DOLIGHTS
   light.position.x = MAKEINT(psEffect->position.x);
   light.position.y = MAKEINT(psEffect->position.y);
   light.position.z = MAKEINT(psEffect->position.z);
-  if (psEffect->type == DESTRUCTION_TYPE_STRUCTURE)
-    light.range = range * 10;
-  else
-    light.range = range * 4;
+  if (psEffect->type == DESTRUCTION_TYPE_STRUCTURE) light.range = range * 10;
+  else light.range = range * 4;
   if (psEffect->type == DESTRUCTION_TYPE_POWER_STATION)
   {
     light.range *= 3;
     light.colour = LIGHT_WHITE;
   }
-  else
-    light.colour = LIGHT_RED;
+  else light.colour = LIGHT_RED;
   processLight(&light);
 #endif
 
@@ -1104,13 +1060,11 @@ void updateDestruction(EFFECT* psEffect)
     }
 
     div = MAKEFRACT(gameTime - psEffect->birthTime) / psEffect->lifeSpan;
-    if (div > MAKEFRACT(1))
-      div = MAKEFRACT(1);
+    if (div > MAKEFRACT(1)) div = MAKEFRACT(1);
     div = MAKEFRACT(1) - div;
     height = MAKEINT(div * psEffect->imd->ymax);
   }
-  else
-    height = 16;
+  else height = 16;
 
   /* Time to add another effect? */
   if ((gameTime - psEffect->lastFrame) > psEffect->frameDelay)
@@ -1138,7 +1092,7 @@ void updateDestruction(EFFECT* psEffect)
         breadthScatter = TILE_UNITS / 6;
         heightScatter = TILE_UNITS / 6;
         break;
-      default: ASSERT_TEXT(FALSE,"Weirdy destruction type effect");
+      default: ASSERT_TEXT(FALSE, "Weirdy destruction type effect");
         break;
     }
 
@@ -1147,8 +1101,7 @@ void updateDestruction(EFFECT* psEffect)
     pos.z = MAKEINT(psEffect->position.z) + breadthScatter - rand() % (2 * breadthScatter);
     pos.y = MAKEINT(psEffect->position.y) + height + rand() % heightScatter;
 
-    if (psEffect->type == DESTRUCTION_TYPE_SKYSCRAPER)
-      pos.y = MAKEINT(psEffect->position.y) + height;
+    if (psEffect->type == DESTRUCTION_TYPE_SKYSCRAPER) pos.y = MAKEINT(psEffect->position.y) + height;
 
     /* Choose an effect */
     effectType = rand() % 15;
@@ -1162,13 +1115,10 @@ void updateDestruction(EFFECT* psEffect)
       case 3:
       case 4:
       case 5:
-        if (psEffect->type == DESTRUCTION_TYPE_SKYSCRAPER)
-          addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LARGE,FALSE, nullptr, 0);
+        if (psEffect->type == DESTRUCTION_TYPE_SKYSCRAPER) addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LARGE,FALSE, nullptr, 0);
           /* Only structures get the big explosions */
-        else if (psEffect->type == DESTRUCTION_TYPE_STRUCTURE)
-          addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_MEDIUM,FALSE, nullptr, 0);
-        else
-          addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
+        else if (psEffect->type == DESTRUCTION_TYPE_STRUCTURE) addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_MEDIUM,FALSE, nullptr, 0);
+        else addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
         break;
       case 6:
       case 7:
@@ -1178,8 +1128,7 @@ void updateDestruction(EFFECT* psEffect)
         if (psEffect->type == DESTRUCTION_TYPE_STRUCTURE)
           //				addEffect(&pos,EFFECT_GRAVITON,GRAVITON_TYPE_EMITTING_ST,TRUE,debrisImds[rand()%MAX_DEBRIS],0);
           addEffect(&pos, EFFECT_GRAVITON, GRAVITON_TYPE_EMITTING_ST,TRUE, getRandomDebrisImd(), 0);
-        else
-          addEffect(&pos, EFFECT_GRAVITON, GRAVITON_TYPE_EMITTING_DR,TRUE, getRandomDebrisImd(), 0);
+        else addEffect(&pos, EFFECT_GRAVITON, GRAVITON_TYPE_EMITTING_DR,TRUE, getRandomDebrisImd(), 0);
         break;
       case 11:
         addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_DRIFTING,FALSE, nullptr, 0);
@@ -1205,7 +1154,7 @@ void updateDestruction(EFFECT* psEffect)
 updateConstruction:-
 Moves the construction graphic about - dust cloud or whatever....
 */
-void updateConstruction(EFFECT* psEffect)
+void updateConstruction(EFFECT *psEffect)
 {
   /* Time to update the frame number on the construction sprite */
   if (gameTime - psEffect->lastFrame > psEffect->frameDelay)
@@ -1215,8 +1164,7 @@ void updateConstruction(EFFECT* psEffect)
     if (++psEffect->frameNumber >= EffectGetNumFrames(psEffect))
     {
       /* Is it a cyclic sprite? */
-      if (TEST_CYCLIC(psEffect))
-        psEffect->frameNumber = 0;
+      if (TEST_CYCLIC(psEffect)) psEffect->frameNumber = 0;
       else
       {
         KILL_EFFECT(psEffect);
@@ -1234,8 +1182,7 @@ void updateConstruction(EFFECT* psEffect)
   if (TEST_CYCLIC(psEffect))
   {
     /* Has it hit the ground */
-    if (static_cast<UDWORD>(MAKEINT(psEffect->position.y)) <= map_Height(static_cast<UDWORD>(MAKEINT(psEffect->position.x)),
-                                                                         static_cast<UDWORD>(MAKEINT(psEffect->position.z))))
+    if (static_cast<UDWORD>(MAKEINT(psEffect->position.y)) <= map_Height(static_cast<UDWORD>(MAKEINT(psEffect->position.x)), static_cast<UDWORD>(MAKEINT(psEffect->position.z))))
     {
       KILL_EFFECT(psEffect);
       return;
@@ -1246,14 +1193,13 @@ void updateConstruction(EFFECT* psEffect)
 }
 
 /* Update fire sequences */
-void updateFire(EFFECT* psEffect)
+void updateFire(EFFECT *psEffect)
 {
   iVector pos;
   LIGHT light;
 
   UDWORD percent = PERCENT(gameTime-psEffect->birthTime, psEffect->lifeSpan);
-  if (percent > 100)
-    percent = 100;
+  if (percent > 100) percent = 100;
 #ifdef DOLIGHTS
   light.position.x = MAKEINT(psEffect->position.x);
   light.position.y = MAKEINT(psEffect->position.y);
@@ -1271,10 +1217,8 @@ void updateFire(EFFECT* psEffect)
     pos.z = (MAKEINT(psEffect->position.z) + ((rand() % psEffect->radius) - (rand() % (2 * psEffect->radius))));
     pos.y = map_Height(pos.x, pos.z);
 
-    if (psEffect->type == FIRE_TYPE_SMOKY_BLUE)
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_FLAMETHROWER,FALSE, nullptr, 0);
-    else
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
+    if (psEffect->type == FIRE_TYPE_SMOKY_BLUE) addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_FLAMETHROWER,FALSE, nullptr, 0);
+    else addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
 
     //		pos.x = (MAKEINT(psEffect->position.x) + ((rand()%psEffect->radius) - (rand()%(2*psEffect->radius))));
     //		pos.z = (MAKEINT(psEffect->position.z) + ((rand()%psEffect->radius) - (rand()%(2*psEffect->radius))));
@@ -1313,7 +1257,7 @@ void updateFire(EFFECT* psEffect)
 renderEffect:-
 Calls the appropriate render routine for each type of effect 
 */
-void renderEffect(EFFECT* psEffect)
+void renderEffect(EFFECT *psEffect)
 {
   /* What type of effect are we dealing with? */
   switch (psEffect->group)
@@ -1365,7 +1309,7 @@ void renderEffect(EFFECT* psEffect)
 }
 
 /* drawing func for wapypoints . AJL. */
-void renderWaypointEffect(EFFECT* psEffect)
+void renderWaypointEffect(EFFECT *psEffect)
 {
   iVector dv;
   UDWORD specular;
@@ -1373,43 +1317,40 @@ void renderWaypointEffect(EFFECT* psEffect)
   dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
   dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
-  iV_MatrixBegin();							/* Push the indentity matrix */
+  iV_MatrixBegin();/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);/* Get the x,z translation components */
   SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
-  iV_TRANSLATE(rx, 0, -rz);						/* Translate */
+  iV_TRANSLATE(rx, 0, -rz);/* Translate */
 
   // set up lighting
-  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
-                                                getCentreZ() - MAKEINT(psEffect->position.z), &specular);
+  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x), getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
   pie_Draw3DShape(psEffect->imd, 0, 0, brightness, specular, 0, 0);
   iV_MatrixEnd();
 }
 
-void renderFirework(EFFECT* psEffect)
+void renderFirework(EFFECT *psEffect)
 {
   iVector dv;
   UDWORD specular;
 
   /* these don't get rendered */
-  if (psEffect->type == FIREWORK_TYPE_LAUNCHER)
-    return;
+  if (psEffect->type == FIREWORK_TYPE_LAUNCHER) return;
 
   dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
   dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
-  iV_MatrixBegin();							/* Push the indentity matrix */
+  iV_MatrixBegin();/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);/* Get the x,z translation components */
   SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
-  iV_TRANSLATE(rx, 0, -rz);						/* Translate */
+  iV_TRANSLATE(rx, 0, -rz);/* Translate */
 
   iV_MatrixRotateY(-g_player.r.y);
   iV_MatrixRotateX(-g_player.r.x);
 
-  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
-                                                getCentreZ() - MAKEINT(psEffect->position.z), &specular);
+  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x), getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
   scaleMatrix(psEffect->size);
   pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, 0, pie_ADDITIVE, EFFECT_EXPLOSION_ADDITIVE);
@@ -1417,7 +1358,7 @@ void renderFirework(EFFECT* psEffect)
 }
 
 /* drawing func for blood. */
-void renderBloodEffect(EFFECT* psEffect)
+void renderBloodEffect(EFFECT *psEffect)
 {
   iVector dv;
   UDWORD specular;
@@ -1425,11 +1366,11 @@ void renderBloodEffect(EFFECT* psEffect)
   dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
   dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
-  iV_MatrixBegin();							/* Push the indentity matrix */
+  iV_MatrixBegin();/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);/* Get the x,z translation components */
   SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
-  iV_TRANSLATE(rx, 0, -rz);						/* Translate */
+  iV_TRANSLATE(rx, 0, -rz);/* Translate */
   iV_MatrixRotateY(-g_player.r.y);
   iV_MatrixRotateX(-g_player.r.x);
   scaleMatrix(psEffect->size);
@@ -1437,35 +1378,32 @@ void renderBloodEffect(EFFECT* psEffect)
   // set up lighting
   //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
   //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
-  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
-                                                getCentreZ() - MAKEINT(psEffect->position.z), &specular);
+  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x), getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
   pie_Draw3DShape(getImdFromIndex(MI_BLOOD), psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, EFFECT_BLOOD_TRANSPARENCY);
   iV_MatrixEnd();
 }
 
-void renderDestructionEffect(EFFECT* psEffect)
+void renderDestructionEffect(EFFECT *psEffect)
 {
   iVector dv;
   SDWORD percent;
   //SDWORD	centreX,centreZ;
   UDWORD specular;
 
-  if (psEffect->type != DESTRUCTION_TYPE_SKYSCRAPER)
-    return;
+  if (psEffect->type != DESTRUCTION_TYPE_SKYSCRAPER) return;
 
   dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
   dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
-  iV_MatrixBegin();							/* Push the indentity matrix */
+  iV_MatrixBegin();/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);/* Get the x,z translation components */
   SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
-  iV_TRANSLATE(rx, 0, -rz);						/* Translate */
+  iV_TRANSLATE(rx, 0, -rz);/* Translate */
 
   FRACT div = MAKEFRACT(gameTime - psEffect->birthTime) / psEffect->lifeSpan;
-  if (div > 1.0)
-    div = 1.0;	//temporary!
+  if (div > 1.0) div = 1.0;//temporary!
   {
     div = 1.0 - div;
     percent = static_cast<SDWORD>(div * pie_RAISE_SCALE);
@@ -1474,8 +1412,7 @@ void renderDestructionEffect(EFFECT* psEffect)
   //get fog value
   //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
   //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
-  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
-                                                getCentreZ() - MAKEINT(psEffect->position.z), &specular);
+  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x), getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
   if (!gamePaused())
   {
@@ -1493,61 +1430,53 @@ BOOL rejectLandLight(LAND_LIGHT_SPEC type)
   UDWORD timeSlice = gameTime % 2000;
   if (timeSlice < 400)
   {
-    if (type == LL_MIDDLE)
-      return (FALSE);
+    if (type == LL_MIDDLE) return (FALSE);
     return (TRUE);
     // reject all expect middle
   }
   if (timeSlice < 800)
   {
-    if (type == LL_OUTER)
-      return (TRUE);
+    if (type == LL_OUTER) return (TRUE);
     return (FALSE);
     // reject only outer
   }
-  if (timeSlice < 1200)
-    return (FALSE);	//reject none
+  if (timeSlice < 1200) return (FALSE);//reject none
   if (timeSlice < 1600)
   {
-    if (type == LL_OUTER)
-      return (TRUE);
+    if (type == LL_OUTER) return (TRUE);
     return (FALSE);
     // reject only outer
   }
-  if (type == LL_MIDDLE)
-    return (FALSE);
+  if (type == LL_MIDDLE) return (FALSE);
   return (TRUE);
   // reject all expect middle
 }
 
 /* Renders the standard explosion effect */
-void renderExplosionEffect(EFFECT* psEffect)
+void renderExplosionEffect(EFFECT *psEffect)
 {
   iVector dv;
   SDWORD percent;
   UDWORD specular;
 
   if (psEffect->type == EXPLOSION_TYPE_LAND_LIGHT)
-    if (rejectLandLight(static_cast<LAND_LIGHT_SPEC>(psEffect->specific)))
-      return;
+    if (rejectLandLight(static_cast<LAND_LIGHT_SPEC>(psEffect->specific))) return;
 
   dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
   dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
-  iV_MatrixBegin();							/* Push the indentity matrix */
+  iV_MatrixBegin();/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);/* Get the x,z translation components */
   SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
-  iV_TRANSLATE(rx, 0, -rz);						/* Translate */
+  iV_TRANSLATE(rx, 0, -rz);/* Translate */
 
   /* Tesla explosions diminish in size */
   if (psEffect->type == EXPLOSION_TYPE_TESLA)
   {
     percent = MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan));
-    if (percent < 0)
-      percent = 0;
-    if (percent > 45)
-      percent = 45;
+    if (percent < 0) percent = 0;
+    if (percent > 45) percent = 45;
     scaleMatrix(psEffect->size - percent);
   }
   else if (psEffect->type == EXPLOSION_TYPE_PLASMA)
@@ -1555,24 +1484,20 @@ void renderExplosionEffect(EFFECT* psEffect)
     percent = (MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan))) / 3;
     scaleMatrix(BASE_PLASMA_SIZE + percent);
   }
-  else
-    scaleMatrix(psEffect->size);
+  else scaleMatrix(psEffect->size);
 
-  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
-                                                getCentreZ() - MAKEINT(psEffect->position.z), &specular);
+  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x), getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
-  if (psEffect->type == EXPLOSION_TYPE_PLASMA)
-    pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, 0, pie_ADDITIVE, EFFECT_PLASMA_ADDITIVE);
+  if (psEffect->type == EXPLOSION_TYPE_PLASMA) pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, 0, pie_ADDITIVE, EFFECT_PLASMA_ADDITIVE);
   else if (psEffect->type == EXPLOSION_TYPE_KICKUP)
     /* not transparent */
     pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, pie_TRANSLUCENT, 128, 0, 0);
-  else
-    pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, 0, pie_ADDITIVE, EFFECT_EXPLOSION_ADDITIVE);
+  else pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, 0, pie_ADDITIVE, EFFECT_EXPLOSION_ADDITIVE);
 
   iV_MatrixEnd();
 }
 
-void renderGravitonEffect(EFFECT* psEffect)
+void renderGravitonEffect(EFFECT *psEffect)
 {
   iVector vec;
   UDWORD specular;
@@ -1603,10 +1528,8 @@ void renderGravitonEffect(EFFECT* psEffect)
   if (psEffect->type == GRAVITON_TYPE_EMITTING_ST)
     /* Twice as big - 150 percent */
     scaleMatrix(psEffect->size);
-  else
-    scaleMatrix(100);
-  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
-                                                getCentreZ() - MAKEINT(psEffect->position.z), &specular);
+  else scaleMatrix(100);
+  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x), getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
   pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, 0, 0);
 
@@ -1614,7 +1537,7 @@ void renderGravitonEffect(EFFECT* psEffect)
   iV_MatrixEnd();
 }
 
-void renderConstructionEffect(EFFECT* psEffect)
+void renderConstructionEffect(EFFECT *psEffect)
 {
   iVector vec, null;
   UDWORD translucency;
@@ -1652,24 +1575,18 @@ void renderConstructionEffect(EFFECT* psEffect)
 
   /* Scale size according to age */
   SDWORD percent = MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan));
-  if (percent < 0)
-    percent = 0;
-  if (percent > 100)
-    percent = 100;
+  if (percent < 0) percent = 0;
+  if (percent > 100) percent = 100;
 
   /* Make imds be transparent on 3dfx */
-  if (percent < 50)
-    translucency = percent * 2;
-  else
-    translucency = (100 - percent) * 2;
+  if (percent < 50) translucency = percent * 2;
+  else translucency = (100 - percent) * 2;
   translucency += 10;
   UDWORD size = 2 * translucency;
-  if (size > 90)
-    size = 90;
+  if (size > 90) size = 90;
   scaleMatrix(size);
 
-  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
-                                                getCentreZ() - MAKEINT(psEffect->position.z), &specular);
+  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x), getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
   pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<uint8_t>(translucency));
 
@@ -1681,7 +1598,7 @@ void renderConstructionEffect(EFFECT* psEffect)
 renderSmokeEffect:-
 Renders the standard smoke effect - it is now scaled in real-time as well 
 */
-void renderSmokeEffect(EFFECT* psEffect)
+void renderSmokeEffect(EFFECT *psEffect)
 {
   UDWORD transparency = 0;
   iVector vec;
@@ -1721,21 +1638,17 @@ void renderSmokeEffect(EFFECT* psEffect)
   }
 
   // set up lighting
-  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
-                                                getCentreZ() - MAKEINT(psEffect->position.z), &specular);
+  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x), getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
-    transparency = (transparency * 3) / 2;
+  transparency = (transparency * 3) / 2;
 
   /* Make imds be transparent on 3dfx */
   if (psEffect->type == SMOKE_TYPE_STEAM)
-    pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT,
-                    static_cast<uint8_t>((EFFECT_STEAM_TRANSPARENCY)) / 2);
+    pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<uint8_t>((EFFECT_STEAM_TRANSPARENCY)) / 2);
   else
   {
-    if (psEffect->type == SMOKE_TYPE_TRAIL)
-      pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<uint8_t>((2 * transparency) / 3));
-    else
-      pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<uint8_t>(transparency) / 2);
+    if (psEffect->type == SMOKE_TYPE_TRAIL) pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<uint8_t>((2 * transparency) / 3));
+    else pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<uint8_t>(transparency) / 2);
   }
 
   /* Pop the matrix */
@@ -1744,26 +1657,25 @@ void renderSmokeEffect(EFFECT* psEffect)
 
 // ALL THE SETUP FUNCTIONS
 
-void effectSetUpFirework(EFFECT* psEffect)
+void effectSetUpFirework(EFFECT *psEffect)
 {
   if (psEffect->type == FIREWORK_TYPE_LAUNCHER)
   {
     psEffect->velocity.x = 200 - rand() % 400;
     psEffect->velocity.z = 200 - rand() % 400;
-    psEffect->velocity.y = 400 + rand() % 200;	//height
+    psEffect->velocity.y = 400 + rand() % 200;//height
     psEffect->lifeSpan = GAME_TICKS_PER_SEC * 3;
     psEffect->radius = 80 + rand() % 150;
     UDWORD camExtra = 0;
-    if (getCampaignNumber() != 1)
-      camExtra += rand() % 200;
-    psEffect->size = 300 + rand() % 300;	//height it goes off
-    psEffect->imd = getImdFromIndex(MI_FIREWORK); // not actually drawn
+    if (getCampaignNumber() != 1) camExtra += rand() % 200;
+    psEffect->size = 300 + rand() % 300;//height it goes off
+    psEffect->imd = getImdFromIndex(MI_FIREWORK);// not actually drawn
   }
   else
   {
     psEffect->velocity.x = 20 - rand() % 40;
     psEffect->velocity.z = 20 - rand() % 40;
-    psEffect->velocity.y = 0 - (20 + rand() % 40);	//height
+    psEffect->velocity.y = 0 - (20 + rand() % 40);//height
     psEffect->lifeSpan = GAME_TICKS_PER_SEC * 4;
 
     /* setup the imds */
@@ -1771,17 +1683,17 @@ void effectSetUpFirework(EFFECT* psEffect)
     {
       case 0:
         psEffect->imd = getImdFromIndex(MI_FIREWORK);
-        psEffect->size = 45;	//size of graphic
+        psEffect->size = 45;//size of graphic
         break;
       case 1:
         psEffect->imd = getImdFromIndex(MI_SNOW);
         SET_CYCLIC(psEffect);
-        psEffect->size = 60;	//size of graphic
+        psEffect->size = 60;//size of graphic
 
         break;
       default:
         psEffect->imd = getImdFromIndex(MI_FLAME);
-        psEffect->size = 40;	//size of graphic
+        psEffect->size = 40;//size of graphic
 
         break;
     }
@@ -1790,7 +1702,7 @@ void effectSetUpFirework(EFFECT* psEffect)
   psEffect->frameDelay = (EXPLOSION_FRAME_DELAY * 2);
 }
 
-void effectSetupSmoke(EFFECT* psEffect)
+void effectSetupSmoke(EFFECT *psEffect)
 {
   /* everything except steam drifts about */
   if (psEffect->type == SMOKE_TYPE_STEAM)
@@ -1853,7 +1765,7 @@ void effectSetupSmoke(EFFECT* psEffect)
       psEffect->velocity.y = MAKEFRACT((5+rand()%10));
       psEffect->baseScale = 25;
       break;
-    default: ASSERT_TEXT(FALSE,"Weird smoke type");
+    default: ASSERT_TEXT(FALSE, "Weird smoke type");
       break;
   }
 
@@ -1868,13 +1780,13 @@ void effectSetupSmoke(EFFECT* psEffect)
     SET_FLIPPED_Y(psEffect);
 }
 
-void effectSetUpSatLaser(EFFECT* psEffect)
+void effectSetUpSatLaser(EFFECT *psEffect)
 {
   /* Does nothing at all..... Runs only for one frame! */
   psEffect->baseScale = 1;
 }
 
-void effectSetupGraviton(EFFECT* psEffect)
+void effectSetupGraviton(EFFECT *psEffect)
 {
   switch (psEffect->type)
   {
@@ -1894,7 +1806,7 @@ void effectSetupGraviton(EFFECT* psEffect)
       psEffect->velocity.z = GRAVITON_INIT_VEL_Z / 2;
       psEffect->velocity.y = GRAVITON_INIT_VEL_Y;
       break;
-    default: ASSERT_TEXT(FALSE,"Weirdy type of graviton");
+    default: ASSERT_TEXT(FALSE, "Weirdy type of graviton");
       break;
   }
 
@@ -1909,13 +1821,11 @@ void effectSetupGraviton(EFFECT* psEffect)
   /* Gravitons are essential */
   SET_ESSENTIAL(psEffect);
 
-  if (psEffect->type == GRAVITON_TYPE_GIBLET)
-    psEffect->frameDelay = static_cast<UWORD>(GRAVITON_BLOOD_DELAY);
-  else
-    psEffect->frameDelay = static_cast<UWORD>(GRAVITON_FRAME_DELAY);
+  if (psEffect->type == GRAVITON_TYPE_GIBLET) psEffect->frameDelay = static_cast<UWORD>(GRAVITON_BLOOD_DELAY);
+  else psEffect->frameDelay = static_cast<UWORD>(GRAVITON_FRAME_DELAY);
 }
 
-void effectSetupExplosion(EFFECT* psEffect)
+void effectSetupExplosion(EFFECT *psEffect)
 {
   /* Get an imd if it's not established */
   if (psEffect->imd == nullptr)
@@ -1942,11 +1852,11 @@ void effectSetupExplosion(EFFECT* psEffect)
         psEffect->size = static_cast<uint8_t>((BASE_FLAME_SIZE + auxVar));
         break;
       case EXPLOSION_TYPE_LASER:
-        psEffect->imd = getImdFromIndex(MI_FLAME);	// change this
+        psEffect->imd = getImdFromIndex(MI_FLAME);// change this
         psEffect->size = static_cast<uint8_t>((BASE_LASER_SIZE + auxVar));
         break;
       case EXPLOSION_TYPE_DISCOVERY:
-        psEffect->imd = getImdFromIndex(MI_TESLA);	// change this
+        psEffect->imd = getImdFromIndex(MI_TESLA);// change this
         psEffect->size = DISCOVERY_SIZE;
         break;
       case EXPLOSION_TYPE_FLARE:
@@ -1972,7 +1882,7 @@ void effectSetupExplosion(EFFECT* psEffect)
         psEffect->size = 120;
         psEffect->specific = ellSpec;
         psEffect->velocity.y = 0.0f;
-        SET_ESSENTIAL(psEffect);		// Landing lights are permanent and cyclic
+        SET_ESSENTIAL(psEffect);// Landing lights are permanent and cyclic
         break;
       case EXPLOSION_TYPE_SHOCKWAVE:
         psEffect->imd = getImdFromIndex(MI_SHOCK);//resGetData("IMD","blbhq.pie");
@@ -1983,25 +1893,16 @@ void effectSetupExplosion(EFFECT* psEffect)
         break;
     }
 
-  if (psEffect->type == EXPLOSION_TYPE_FLAMETHROWER)
-    psEffect->frameDelay = 45;
+  if (psEffect->type == EXPLOSION_TYPE_FLAMETHROWER) psEffect->frameDelay = 45;
     /* Set how long it lasts */
-  else if (psEffect->type == EXPLOSION_TYPE_LASER)
-    psEffect->frameDelay = static_cast<UWORD>((EXPLOSION_FRAME_DELAY / 2));
-  else if (psEffect->type == EXPLOSION_TYPE_TESLA)
-    psEffect->frameDelay = EXPLOSION_TESLA_FRAME_DELAY;
-  else
-    if (psEffect->type == EXPLOSION_TYPE_PLASMA)
-      psEffect->frameDelay = EXPLOSION_PLASMA_FRAME_DELAY;
-    else if (psEffect->type == EXPLOSION_TYPE_LAND_LIGHT)
-      psEffect->frameDelay = 120;
-    else
-      psEffect->frameDelay = static_cast<UWORD>(EXPLOSION_FRAME_DELAY);
+  else if (psEffect->type == EXPLOSION_TYPE_LASER) psEffect->frameDelay = static_cast<UWORD>((EXPLOSION_FRAME_DELAY / 2));
+  else if (psEffect->type == EXPLOSION_TYPE_TESLA) psEffect->frameDelay = EXPLOSION_TESLA_FRAME_DELAY;
+  else if (psEffect->type == EXPLOSION_TYPE_PLASMA) psEffect->frameDelay = EXPLOSION_PLASMA_FRAME_DELAY;
+  else if (psEffect->type == EXPLOSION_TYPE_LAND_LIGHT) psEffect->frameDelay = 120;
+  else psEffect->frameDelay = static_cast<UWORD>(EXPLOSION_FRAME_DELAY);
 
-  if (psEffect->type == EXPLOSION_TYPE_SHOCKWAVE)
-    psEffect->lifeSpan = GAME_TICKS_PER_SEC;
-  else
-    psEffect->lifeSpan = (psEffect->frameDelay * psEffect->imd->numFrames);
+  if (psEffect->type == EXPLOSION_TYPE_SHOCKWAVE) psEffect->lifeSpan = GAME_TICKS_PER_SEC;
+  else psEffect->lifeSpan = (psEffect->frameDelay * psEffect->imd->numFrames);
 
   if ((psEffect->type != EXPLOSION_TYPE_NOT_FACING) AND (psEffect->type != EXPLOSION_TYPE_SHOCKWAVE))
     SET_FACING(psEffect);
@@ -2012,7 +1913,7 @@ void effectSetupExplosion(EFFECT* psEffect)
     SET_FLIPPED_Y(psEffect);
 }
 
-void effectSetupConstruction(EFFECT* psEffect)
+void effectSetupConstruction(EFFECT *psEffect)
 {
   psEffect->velocity.x = MAKEFRACT(0);//(1-rand()%3);
   psEffect->velocity.z = MAKEFRACT(0);//(1-rand()%3);
@@ -2035,43 +1936,37 @@ void effectSetupConstruction(EFFECT* psEffect)
 }
 
 #if (0)
-void	effectSetupDust(EFFECT *psEffect)
+void effectSetupDust(EFFECT *psEffect)
 {
-	psEffect->velocity.x = MAKEFRACT(0);//(1-rand()%3);
-	psEffect->velocity.z = MAKEFRACT(0);//(1-rand()%3);
-	psEffect->velocity.y = MAKEFRACT((0-rand()%3));
-	psEffect->frameDelay = (UWORD)CONSTRUCTION_FRAME_DELAY;
-	psEffect->imd = getImdFromIndex(MI_BLOOD);
-	psEffect->lifeSpan = CONSTRUCTION_LIFESPAN;
+  psEffect->velocity.x = MAKEFRACT(0);//(1-rand()%3);
+  psEffect->velocity.z = MAKEFRACT(0);//(1-rand()%3);
+  psEffect->velocity.y = MAKEFRACT((0 - rand() % 3));
+  psEffect->frameDelay = (UWORD) CONSTRUCTION_FRAME_DELAY;
+  psEffect->imd = getImdFromIndex(MI_BLOOD);
+  psEffect->lifeSpan = CONSTRUCTION_LIFESPAN;
 
-	/* These effects always face you */
-	SET_FACING(psEffect);
+  /* These effects always face you */
+  SET_FACING(psEffect);
 
-	/* It's a cyclic anim - dies on age */
-	SET_CYCLIC(psEffect);
+  /* It's a cyclic anim - dies on age */
+  SET_CYCLIC(psEffect);
 
-	/* Randomly flip the construction graphics in x and y for variation */
-	if(ONEINTWO)
-	{
-		SET_FLIPPED_X(psEffect);
-	}
-	if(ONEINTWO)
-	{
-		SET_FLIPPED_Y(psEffect);
-	}
+  /* Randomly flip the construction graphics in x and y for variation */
+  if (ONEINTWO) { SET_FLIPPED_X(psEffect); }
+  if (ONEINTWO) { SET_FLIPPED_Y(psEffect); }
 }
 #endif
 
-void effectSetupFire(EFFECT* psEffect)
+void effectSetupFire(EFFECT *psEffect)
 {
-  psEffect->frameDelay = 300;	   // needs to be investigated...
-  psEffect->radius = auxVar;	// needs to be investigated
+  psEffect->frameDelay = 300;// needs to be investigated...
+  psEffect->radius = auxVar;// needs to be investigated
   psEffect->lifeSpan = static_cast<UWORD>(auxVarSec);
   psEffect->birthTime = gameTime;
   SET_ESSENTIAL(psEffect);
 }
 
-void effectSetupWayPoint(EFFECT* psEffect)
+void effectSetupWayPoint(EFFECT *psEffect)
 {
   psEffect->imd = pProximityMsgIMD;
 
@@ -2079,7 +1974,7 @@ void effectSetupWayPoint(EFFECT* psEffect)
   SET_ESSENTIAL(psEffect);
 }
 
-void effectSetupBlood(EFFECT* psEffect)
+void effectSetupBlood(EFFECT *psEffect)
 {
   psEffect->frameDelay = BLOOD_FRAME_DELAY;
   psEffect->velocity.y = MAKEFRACT(BLOOD_FALL_SPEED);
@@ -2087,7 +1982,7 @@ void effectSetupBlood(EFFECT* psEffect)
   psEffect->size = static_cast<uint8_t>(BLOOD_SIZE);
 }
 
-void effectSetupDestruction(EFFECT* psEffect)
+void effectSetupDestruction(EFFECT *psEffect)
 {
   if (psEffect->type == DESTRUCTION_TYPE_SKYSCRAPER)
   {
@@ -2121,7 +2016,7 @@ void effectSetupDestruction(EFFECT* psEffect)
 #define FX_PER_EDGE 6
 #define	SMOKE_SHIFT	(16 - (rand()%32))
 
-void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z)
+void initPerimeterSmoke(iIMDShape *pImd, UDWORD x, UDWORD y, UDWORD z)
 {
   SDWORD i;
   SDWORD shift;
@@ -2145,18 +2040,14 @@ void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z)
     pos.x = base.x + i + shift;
     pos.y = base.y;
     pos.z = base.z + inStart + shift;
-    if (rand() % 6 == 1)
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
-    else
-      addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_BILLOW,FALSE, nullptr, 0);
+    if (rand() % 6 == 1) addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
+    else addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_BILLOW,FALSE, nullptr, 0);
 
     pos.x = base.x + i + shift;
     pos.y = base.y;
     pos.z = base.z + inEnd + shift;
-    if (rand() % 6 == 1)
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
-    else
-      addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_BILLOW,FALSE, nullptr, 0);
+    if (rand() % 6 == 1) addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
+    else addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_BILLOW,FALSE, nullptr, 0);
   }
 
   varStart = pImd->zmin - 16;
@@ -2171,37 +2062,24 @@ void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z)
     pos.x = base.x + inStart + shift;
     pos.y = base.y;
     pos.z = base.z + i + shift;
-    if (rand() % 6 == 1)
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
-    else
-      addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_BILLOW,FALSE, nullptr, 0);
+    if (rand() % 6 == 1) addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
+    else addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_BILLOW,FALSE, nullptr, 0);
 
     pos.x = base.x + inEnd + shift;
     pos.y = base.y;
     pos.z = base.z + i + shift;
-    if (rand() % 6 == 1)
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
-    else
-      addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_BILLOW,FALSE, nullptr, 0);
+    if (rand() % 6 == 1) addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
+    else addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_BILLOW,FALSE, nullptr, 0);
   }
 }
 
 UDWORD getNumEffects(void) { return (numEffects); }
 
-UDWORD EffectGetNumFrames(EFFECT* psEffect)
-{
-  return psEffect->imd->numFrames;
-}
+UDWORD EffectGetNumFrames(EFFECT *psEffect) { return psEffect->imd->numFrames; }
 
-UDWORD IMDGetNumFrames(iIMDShape* Shape)
-{
-  return Shape->numFrames;
-}
+UDWORD IMDGetNumFrames(iIMDShape *Shape) { return Shape->numFrames; }
 
-UDWORD IMDGetAnimInterval(iIMDShape* Shape)
-{
-  return Shape->animInterval;
-}
+UDWORD IMDGetAnimInterval(iIMDShape *Shape) { return Shape->animInterval; }
 
 void effectGiveAuxVar(UDWORD var) { auxVar = var; }
 
@@ -2215,7 +2093,7 @@ void effectDroidUpdates(void)
   /* Go through all players */
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
     /* Now go through all their droids */
-    for (DROID* psDroid = apsDroidLists[i]; psDroid; psDroid = psDroid->psNext)
+    for (DROID *psDroid = apsDroidLists[i]; psDroid; psDroid = psDroid->psNext)
     {
       /* Gets it's group number */
       UDWORD partition = psDroid->id % EFFECT_DROID_DIVISION;
@@ -2250,7 +2128,7 @@ void effectStructureUpdates(void)
 
   /* Go thru' all players */
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-    for (STRUCTURE* psStructure = apsStructLists[i]; psStructure; psStructure = psStructure->psNext)
+    for (STRUCTURE *psStructure = apsStructLists[i]; psStructure; psStructure = psStructure->psNext)
     {
       /* Find it's group */
       UDWORD partition = psStructure->id % EFFECT_STRUCTURE_DIVISION;
@@ -2280,19 +2158,16 @@ void effectStructureUpdates(void)
                       eventPos.y = psStructure->z + psStructure->sDisplay.imd->connectors->z;
                       addEffect(&eventPos, EFFECT_SMOKE, SMOKE_TYPE_STEAM,FALSE, nullptr, 0);
 
-                      if (selectedPlayer == psStructure->player)
-                        audio_PlayObjStaticTrack(psStructure, ID_SOUND_STEAM);
+                      if (selectedPlayer == psStructure->player) audio_PlayObjStaticTrack(psStructure, ID_SOUND_STEAM);
                     }
                   }
                   else if (psStructure->pStructureType->type == REF_POWER_GEN)
                   {
-                    POWER_GEN* psPowerGen = (POWER_GEN*)psStructure->pFunctionality;
+                    POWER_GEN *psPowerGen = (POWER_GEN *) psStructure->pFunctionality;
                     eventPos.x = psStructure->x;
                     eventPos.z = psStructure->y;
-                    if (psStructure->sDisplay.imd->nconnectors > 0)
-                      eventPos.y = psStructure->z + psStructure->sDisplay.imd->connectors->z;
-                    else
-                      eventPos.y = psStructure->z;
+                    if (psStructure->sDisplay.imd->nconnectors > 0) eventPos.y = psStructure->z + psStructure->sDisplay.imd->connectors->z;
+                    else eventPos.y = psStructure->z;
                     UDWORD capacity = psPowerGen->capacity;
                     /*if(capacity)
 							{
@@ -2303,7 +2178,7 @@ void effectStructureUpdates(void)
                     //look through the list to see if any connected Res Extr
                     BOOL active = FALSE;
                     for (i = 0; i < NUM_POWER_MODULES; i++)
-                      if (psPowerGen->apResExtractors[i] AND ((RES_EXTRACTOR*)psPowerGen->apResExtractors[i]->pFunctionality)->active)
+                      if (psPowerGen->apResExtractors[i] AND ((RES_EXTRACTOR *) psPowerGen->apResExtractors[i]->pFunctionality)->active)
                       {
                         active = TRUE;
                         break;
@@ -2318,8 +2193,7 @@ void effectStructureUpdates(void)
                     {
                       eventPos.y = psStructure->z + 48;
                       addEffect(&eventPos, EFFECT_EXPLOSION, EXPLOSION_TYPE_TESLA,FALSE, nullptr, 0);
-                      if (selectedPlayer == psStructure->player)
-                        audio_PlayObjStaticTrack(psStructure, ID_SOUND_POWER_SPARK);
+                      if (selectedPlayer == psStructure->player) audio_PlayObjStaticTrack(psStructure, ID_SOUND_POWER_SPARK);
                     }
                     /*	Work out how many spires it has. This is a particularly unpleasant
 								hack and I'm not proud of it, but it needs to done. Honest. AM
@@ -2337,10 +2211,8 @@ void effectResetUpdates(void)
 {
   UDWORD i;
 
-  for (i = 0; i < EFFECT_DROID_DIVISION; i++)
-    lastUpdateDroids[i] = 0;
-  for (i = 0; i < EFFECT_STRUCTURE_DIVISION; i++)
-    lastUpdateStructures[i] = 0;
+  for (i = 0; i < EFFECT_DROID_DIVISION; i++) lastUpdateDroids[i] = 0;
+  for (i = 0; i < EFFECT_STRUCTURE_DIVISION; i++) lastUpdateStructures[i] = 0;
 }
 
 BOOL fireOnLocation(UDWORD x, UDWORD y)
@@ -2353,29 +2225,27 @@ BOOL fireOnLocation(UDWORD x, UDWORD y)
     {
       UDWORD posX = MAKEINT(asEffectsList[i].position.x);
       UDWORD posY = MAKEINT(asEffectsList[i].position.z);
-      if ((posX == x) AND (posY == y))
-        bOnFire = TRUE;
+      if ((posX == x) AND (posY == y)) bOnFire = TRUE;
     }
   return (bOnFire);
 }
 
 /* This will save out the effects data */
-BOOL writeFXData(char* pFileName)
+BOOL writeFXData(char *pFileName)
 {
-  UDWORD fxEntries;		// Effectively, how many tiles are there?
+  UDWORD fxEntries;// Effectively, how many tiles are there?
   UDWORD i;
   UDWORD imdHashedNumber;
 
   /* How many FX do we write out data from? Only write active ones! */
   for (i = 0, fxEntries = 0; i < MAX_EFFECTS; i++)
-    if (asEffectsList[i].status == ES_ACTIVE)
-      fxEntries++;
+    if (asEffectsList[i].status == ES_ACTIVE) fxEntries++;
 
   /* Calculate memory required */
   UDWORD fileSize = (sizeof(struct _fx_save_header) + (fxEntries * sizeof(struct _effect_def)));
 
   /* Try and allocate it - freed up in same function */
-  auto pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
 
   /* Did we get it? */
   if (!pFileData)
@@ -2386,7 +2256,7 @@ BOOL writeFXData(char* pFileName)
   }
 
   /* We got the memory, so put the file header on the file */
-  auto psHeader = (FX_SAVEHEADER*)pFileData;
+  auto psHeader = (FX_SAVEHEADER *) pFileData;
   psHeader->aFileType[0] = 'f';
   psHeader->aFileType[1] = 'x';
   psHeader->aFileType[2] = 'd';
@@ -2397,7 +2267,7 @@ BOOL writeFXData(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
 
   /* Skip past the header to the raw data area */
-  auto pFXData = (EFFECT*)(pFileData + sizeof(struct _fx_save_header));
+  auto pFXData = (EFFECT *) (pFileData + sizeof(struct _fx_save_header));
 
   for (i = 0; i < MAX_EFFECTS; i++)
     if (asEffectsList[i].status == ES_ACTIVE)
@@ -2406,26 +2276,20 @@ BOOL writeFXData(char* pFileName)
       /* Is there an imd? */
       if (asEffectsList[i].imd)
       {
-        iIMDShape* psOrig = asEffectsList[i].imd;
+        iIMDShape *psOrig = asEffectsList[i].imd;
         resGetHashfromData("IMD", psOrig, &imdHashedNumber);
-        pFXData->imd = (iIMDShape*)imdHashedNumber;
+        pFXData->imd = (iIMDShape *) imdHashedNumber;
       }
 
       pFXData++;
     }
 
   /* Have a bash at opening the file to write */
-  FILE* pFile = fopen(pFileName, "wb");
-  if (!pFile)
-  {
-    DBERROR(("Saving FX data : couldn't open file %s", pFileName));
-  }
+  FILE *pFile = fopen(pFileName, "wb");
+  if (!pFile) { DBERROR(("Saving FX data : couldn't open file %s", pFileName)); }
 
   /* Now, try and write it out */
-  if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
-  {
-    DBERROR(("Saving FX data : write failed for %s", pFileName));
-  }
+  if (fwrite(pFileData, 1, fileSize, pFile) != fileSize) { DBERROR(("Saving FX data : write failed for %s", pFileName)); }
 
   /* Finally, try and close it */
   if (fclose(pFile) != 0)
@@ -2442,12 +2306,12 @@ BOOL writeFXData(char* pFileName)
 }
 
 /* This will read in the effects data */
-BOOL readFXData(uint8_t* pFileData, UDWORD fileSize)
+BOOL readFXData(uint8_t *pFileData, UDWORD fileSize)
 {
   UDWORD i;
 
   /* See if we've been given the right file type? */
-  auto psHeader = (FX_SAVEHEADER*)pFileData;
+  auto psHeader = (FX_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'f' || psHeader->aFileType[1] != 'x' || psHeader->aFileType[2] != 'd' || psHeader->aFileType[3] != 'a')
   {
     DBERROR(("Read FX data : Weird file type found? Has header letters \
@@ -2467,7 +2331,7 @@ BOOL readFXData(uint8_t* pFileData, UDWORD fileSize)
   }
 
   /* Skip past the header gubbins - can check version number here too */
-  auto pFXData = (EFFECT*)(pFileData + sizeof(struct _fx_save_header));
+  auto pFXData = (EFFECT *) (pFileData + sizeof(struct _fx_save_header));
 
   /* Clear out anything that's there already! */
   initEffectsSystem();
@@ -2478,7 +2342,7 @@ BOOL readFXData(uint8_t* pFileData, UDWORD fileSize)
     memcpy(&asEffectsList[i], pFXData++, sizeof(struct _effect_def));
     if (asEffectsList[i].imd)
       /* Restore the pointer from the hashed ID */
-      asEffectsList[i].imd = static_cast<iIMDShape*>(resGetDataFromHash("IMD", (UDWORD)asEffectsList[i].imd));
+      asEffectsList[i].imd = static_cast<iIMDShape *>(resGetDataFromHash("IMD", (UDWORD) asEffectsList[i].imd));
   }
 
   /* Ensure free effects kept up to date */
@@ -2488,4 +2352,4 @@ BOOL readFXData(uint8_t* pFileData, UDWORD fileSize)
   return (TRUE);
 }
 
-void addFireworksEffect(void) { }
+void addFireworksEffect(void) {}

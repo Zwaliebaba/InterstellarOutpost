@@ -914,7 +914,7 @@ void resetIntelligencePauseState(void)
 
 void displayImmediateMessage(MESSAGE* psMessage)
 {
-  DBPRINTF(("\n\n\n\n\n\nDisplayImmedMessage\n\n\n\n\n"));
+  DebugTrace("\n\n\n\n\n\nDisplayImmedMessage\n\n\n\n\n");
 
   // Need to unload the research strings because the movies need the memory.
 

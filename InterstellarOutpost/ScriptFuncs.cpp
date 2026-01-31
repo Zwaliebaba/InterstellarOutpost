@@ -662,7 +662,7 @@ BOOL scrAddDroidToMissionList(void)
   // Don't build a new droid if player limit reached, unless it's a transporter.
   if (IsPlayerDroidLimitReached(player) && (psTemplate->droidType != DROID_TRANSPORTER))
   {
-    DBPRINTF(("scrAddUnit : Max units reached ,player %d\n",player));
+    DebugTrace("scrAddUnit : Max units reached for player {}\n", player);
     psDroid = nullptr;
   }
   else
@@ -707,7 +707,7 @@ BOOL scrAddDroid(void)
   // Don't build a new droid if player limit reached, unless it's a transporter.
   if (IsPlayerDroidLimitReached(player) && (psTemplate->droidType != DROID_TRANSPORTER))
   {
-    DBPRINTF(("scrAddUnit : Max units reached ,player %d\n",player));
+    DebugTrace("scrAddUnit : Max units reached for player {}\n", player);
     psDroid = nullptr;
   }
   else
@@ -894,7 +894,7 @@ BOOL scrNumMB(void)
   /*	gameTimeStop();
 	DBERROR(("scrNumMB: called by script with value: %d", val));
 	gameTimeStart();*/
-  DBPRINTF(("scrNumMB: called by script with value: %d\n", val));
+  DebugTrace("scrNumMB: called by script with value: {}\n", val);
 
   return TRUE;
 }
@@ -1255,7 +1255,7 @@ BOOL scrGetFeature(void)
   // check to see if badly called 
   if (psFeatureStatToFind[bucket] == nullptr)
   {
-    DBPRINTF(("invalid feature to find. possibly due to save game\n"));
+    DebugTrace("invalid feature to find. possibly due to save game\n");
     if (!stackPushResult(static_cast<INTERP_TYPE>(ST_FEATURE), NULL))
       return FALSE;
     return TRUE;
@@ -2840,7 +2840,7 @@ BOOL scrRefTest(void)
     return FALSE;
   }
 
-  DBPRINTF(("scrRefTest: num: %d \n", Num));
+  DebugTrace("scrRefTest: num: {} \n", Num);
 
   return TRUE;
 }
@@ -4345,9 +4345,9 @@ BOOL scrGetGameStatus(void)
       //			if (driveTacticalActive()==TRUE) result=TRUE;
 
       if (result == TRUE)
-        DBPRINTF(("battle map active"));
+        DebugTrace("battle map active");
       else
-        DBPRINTF(("battle map notactive"));
+        DebugTrace("battle map notactive");
 
       break;
     case STATUS_DeliveryReposInProgress:
@@ -4587,7 +4587,7 @@ BOOL scrTakeOverSingleStructure(void)
   if (playerToGain == static_cast<SDWORD>(selectedPlayer) AND StructIsFactory(psStructToTake) AND asStructLimits[playerToGain][structureInc].
     currentQuantity >= MAX_FACTORY)
   {
-    DBPRINTF(("scrTakeOverSingleStructure - factory ignored for selectedPlayer\n"));
+    DebugTrace("scrTakeOverSingleStructure - factory ignored for selectedPlayer\n");
     psNewStruct = nullptr;
   }
   else
@@ -4661,7 +4661,7 @@ BOOL scrTakeOverStructsInArea(void)
       UDWORD structureInc = psStruct->pStructureType->ref - REF_STRUCTURE_START;
       if (toPlayer == static_cast<SDWORD>(selectedPlayer) AND StructIsFactory(psStruct) AND asStructLimits[toPlayer][structureInc].currentQuantity >=
         MAX_FACTORY)
-        DBPRINTF(("scrTakeOverStructsInArea - factory ignored for selectedPlayer\n"));
+        DebugTrace("scrTakeOverStructsInArea - factory ignored for selectedPlayer\n");
       else
       {
         //give the structure away

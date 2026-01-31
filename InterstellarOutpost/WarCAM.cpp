@@ -215,7 +215,7 @@ BOOL processWarCam(void)
 /* Flips states for camera active */
 void setWarCamActive(BOOL status)
 {
-  DBPRINTF(("setWarCamActive(%d)\n",status));
+  DebugTrace("setWarCamActive({})\n", status);
 
   /* We're trying to switch it on */
   if (status == TRUE)

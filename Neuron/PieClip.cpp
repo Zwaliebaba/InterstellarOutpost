@@ -63,7 +63,7 @@ void pie_Set2DClip(int x0, int y0, int x1, int y1)
   static BOOL bFirstCall = TRUE;
   if (bFirstCall)
   {
-    DBPRINTF(("pie_Set2DClip: Initial clip region set to ({},{})-({},{})\n", x0, y0, x1, y1));
+    DebugTrace("pie_Set2DClip: Initial clip region set to ({},{})-({},{})\n", x0, y0, x1, y1);
     bFirstCall = FALSE;
   }
 
@@ -115,19 +115,38 @@ int pie_ClipTextured(int npoints, PIEVERTEX* points, PIEVERTEX* clip, BOOL bSpec
 {
   static PIEVERTEX xclip[iV_POLY_MAX_POINTS + 4];
   int n1, n, i;
+  int validPoints = 0;
 
   bClipSpecular = bSpecular;
 
   PIEVERTEX* p0 = &points[0];
   PIEVERTEX* p1 = &points[1];
 
+  // First pass: count valid points and check if polygon is entirely invalid
+  for (i = 0; i < npoints; i++)
+  {
+    // Check for LONG_WAY coordinates (invalid/off-screen vertices)
+    if (points[i].sx != (1 << 15) && points[i].sy != (1 << 15) && 
+        points[i].sx != -(1 << 15) && points[i].sy != -(1 << 15))
+      validPoints++;
+  }
+
+  // If no valid points, reject the entire polygon
+  if (validPoints == 0)
+    return 0;
+
+  // If some points are invalid, reject the polygon (can't properly clip with invalid vertices)
+  // This is safer than trying to clip with LONG_WAY values which would produce garbage
+  if (validPoints < npoints)
+    return 0;
+
+  p0 = &points[0];
+  p1 = &points[1];
+
   for (i = 0, n1 = 0; i < npoints; i++, p0++, p1++)
   {
     if (i == (npoints - 1))
       p1 = &points[0];
-
-    if ((p0->sx == 1 << 15) || (p0->sy == -1 << 15))//check for invalid points jps19aug97
-      return 0;
 
     n1 += pie_ClipXT(p0, p1, &xclip[n1]);
   }

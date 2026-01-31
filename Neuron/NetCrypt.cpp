@@ -16,13 +16,13 @@ UDWORD NEThashFile(char* pFileName)
 
   UDWORD hashval = 0;
 
-  DBPRINTF(("NEThashFile: Hashing File\n"));
+  DebugTrace("NEThashFile: Hashing File\n");
 
   // open the file.
   FILE* pFileHandle = fopen(fileName, "rb");									// check file exists
   if (pFileHandle == nullptr)
   {
-    DBPRINTF(("NEThashFile: Failed\n"));
+    DebugTrace("NEThashFile: Failed\n");
     return 0;															// failed
   }
 
@@ -43,7 +43,7 @@ UDWORD NEThashFile(char* pFileName)
 	fclose(pFileHandle);
 #endif
 
-  DBPRINTF(("NEThashFile: Hash Complete :   *****  %u  ***** is todays magic number.\n",hashval));
+  DebugTrace("NEThashFile: Hash Complete :   *****  {}  ***** is todays magic number.\n", hashval);
   //	DBERROR(("%d",hashval));
 
   return hashval;

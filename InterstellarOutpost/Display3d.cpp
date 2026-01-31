@@ -20,6 +20,7 @@
 #include "IntImage.h"
 #include "KeyBind.h"
 #include "KeyMap.h"
+#include "LegacyAudio.h"
 #include "Levels.h"
 #include "Lighting.h"
 #include "Loop.h"
@@ -30,6 +31,7 @@
 #include "Order.h"
 #include "Radar.h"
 #include "RayCast.h"
+#include "Renderer.h"// New unified rendering API
 #include "Scores.h"
 #include "TextDraw.h"
 #include "Texture.h"
@@ -38,7 +40,6 @@
 #include "WarCAM.h"
 #include "anim_id.h"
 #include "animobj.h"
-#include "LegacyAudio.h"
 #include "audio_id.h"
 #include "bucket3d.h"
 #include "drive.h"
@@ -54,7 +55,6 @@
 #include "pieclip.h"
 #include "piedef.h"
 #include "piefunc.h"
-#include "Renderer.h"  // New unified rendering API
 #include "projectile.h"
 #include "rendmode.h"
 #include "resource.h"
@@ -63,21 +63,21 @@
 
 #define SPOTLIGHT
 
-#define ENABLE_WATER			// Enable transparent water.
-#define WATER_TILE 17			// ID of water tile.
-#define BED_TILE 5				// ID of river bed tile.
+#define ENABLE_WATER // Enable transparent water.
+#define WATER_TILE 17// ID of water tile.
+#define BED_TILE 5   // ID of river bed tile.
 //#define ADDITIVE_WATER	1		// Additive transparency on water ( 1 = YES ).
 
-#if(ADDITIVE_WATER)
-#define WATER_TRANS_MODE pie_ADDITIVE		// Transparency mode for water (pie_TRANSLUCENT or pie_ADDITIVE)
-#define WATER_ALPHA_LEVEL 164 //was 164	// Amount to alpha blend water.
+#if (ADDITIVE_WATER)
+#define WATER_TRANS_MODE pie_ADDITIVE// Transparency mode for water (pie_TRANSLUCENT or pie_ADDITIVE)
+#define WATER_ALPHA_LEVEL 164        //was 164	// Amount to alpha blend water.
 #else
-#define WATER_TRANS_MODE pie_TRANSLUCENT	// Transparency mode for water (pie_TRANSLUCENT or pie_ADDITIVE)
-#define WATER_ALPHA_LEVEL 160	// Amount to alpha blend water.
+#define WATER_TRANS_MODE pie_TRANSLUCENT// Transparency mode for water (pie_TRANSLUCENT or pie_ADDITIVE)
+#define WATER_ALPHA_LEVEL 160           // Amount to alpha blend water.
 #endif
-#define WATER_ZOFFSET 32		// Sorting offset for main water tile.
-#define WATER_EDGE_ZOFFSET 64	// Sorting offset for water edge tiles.
-#define WATER_DEPTH	127			// Amount to push terrain below water.
+#define WATER_ZOFFSET 32     // Sorting offset for main water tile.
+#define WATER_EDGE_ZOFFSET 64// Sorting offset for water edge tiles.
+#define WATER_DEPTH 127      // Amount to push terrain below water.
 
 static UWORD WaterTileID = WATER_TILE;
 static UWORD RiverBedTileID = BED_TILE;
@@ -85,7 +85,7 @@ static FRACT waterRealValue = static_cast<FRACT>(0);
 static SDWORD waterAlphaValue = 168;//jps 15Apr99 for d3d only
 #define WAVE_SPEED 4
 static SWORD vOffset = 1;
-#define	MAX_FIRE_STAGE	32
+#define MAX_FIRE_STAGE 32
 static FRACT separation = static_cast<FRACT>(0);
 static SDWORD acceleration = 0;
 static SDWORD heightSpeed = 0;
@@ -97,7 +97,7 @@ UDWORD barMode = BAR_FULL;
 
 //remove this~!
 UDWORD getTargettingGfx(void);
-void drawDroidGroupNumber(DROID* psDroid);
+void drawDroidGroupNumber(DROID *psDroid);
 void toggleEnergyBars(void);
 void toggleReloadBarDisplay(void);
 void trackHeight(SDWORD desiredHeight);
@@ -110,27 +110,27 @@ void scaleMatrix(UDWORD percent);
 void screenSlideDown(void);
 void locateMouse(void);
 void preprocessTiles(void);
-BOOL renderWallSection(STRUCTURE* psStructure);
+BOOL renderWallSection(STRUCTURE *psStructure);
 void buildTileTextures(void);
-void draw3dLine(iVector* src, iVector* dest, uint8_t col);
+void draw3dLine(iVector *src, iVector *dest, uint8_t col);
 UDWORD getSuggestedPitch(void);
 void drawDragBox(void);
 void setViewPos(UDWORD x, UDWORD y, BOOL Pan);
-void calcScreenCoords(DROID* psDroid);
-void calcFlagPosScreenCoords(SDWORD* pX, SDWORD* pY, SDWORD* pR);
-BOOL clipDroid(DROID* psDroid);
+void calcScreenCoords(DROID *psDroid);
+void calcFlagPosScreenCoords(SDWORD *pX, SDWORD *pY, SDWORD *pR);
+BOOL clipDroid(DROID *psDroid);
 BOOL clipXY(SDWORD x, SDWORD y);
 void moveDroids(void);
-void adjustTileHeight(MAPTILE* psTile, SDWORD adjust);
+void adjustTileHeight(MAPTILE *psTile, SDWORD adjust);
 BOOL init3DView(void);
 int makeTileTextures(void);
 int remakeTileTextures(void);
 void flipsAndRots(int texture);
 void displayTerrain(void);
 void draw3DScene(void);
-iIMDShape* flattenImd(iIMDShape* imd, UDWORD structX, UDWORD structY, UDWORD direction);
-void RenderCompositeDroid(UDWORD Index, iVector* Rotation, iVector* Position, iVector* TurretRotation, DROID* psDroid, BOOL RotXYZ);
-void drawTiles(iView* camera, iView* player);
+iIMDShape *flattenImd(iIMDShape *imd, UDWORD structX, UDWORD structY, UDWORD direction);
+void RenderCompositeDroid(UDWORD Index, iVector *Rotation, iVector *Position, iVector *TurretRotation, DROID *psDroid, BOOL RotXYZ);
+void drawTiles(iView *camera, iView *player);
 void display3DProjectiles(void);
 
 void displaySprites(void);
@@ -138,29 +138,29 @@ void drawDroidSelections(void);
 void drawStructureSelections(void);
 void drawBuildingLines(void);
 
-void displayAnimation(ANIM_OBJECT* psAnimObj, BOOL bHoldOnFirstFrame);
+void displayAnimation(ANIM_OBJECT *psAnimObj, BOOL bHoldOnFirstFrame);
 
 void assignDestTarget(void);
 void processSensorTarget(void);
 void processDestinationTarget(void);
 UDWORD getWaterTileNum(void);
-BOOL eitherSelected(DROID* psDroid);
+BOOL eitherSelected(DROID *psDroid);
 BOOL bRender3DOnly;
 void testEffect(void);
 void showDroidSensorRanges(void);
-void showSensorRange1(DROID* psDroid);
-void showSensorRange2(BASE_OBJECT* psObj);
+void showSensorRange1(DROID *psDroid);
+void showSensorRange2(BASE_OBJECT *psObj);
 void debugToggleSensorDisplay(void);
 BOOL bSensorDisplay = FALSE;
 BOOL doWeDrawRadarBlips(void);
 BOOL doWeDrawProximitys(void);
-void drawDroidRank(DROID* psDroid);
-void drawDroidSensorLock(DROID* psDroid);
-void drawDroidCmndNo(DROID* psDroid);
-static void addConstructionLine(DROID* psDroid, STRUCTURE* psStructure);
+void drawDroidRank(DROID *psDroid);
+void drawDroidSensorLock(DROID *psDroid);
+void drawDroidCmndNo(DROID *psDroid);
+static void addConstructionLine(DROID *psDroid, STRUCTURE *psStructure);
 static void doConstructionLines(void);
-void showDroidSelection(DROID* psDroid);
-void renderDefensiveStructure(STRUCTURE* psStructure);
+void showDroidSelection(DROID *psDroid);
+void renderDefensiveStructure(STRUCTURE *psStructure);
 void drawDeliveryPointSelection(void);
 
 BOOL bDrawBlips = TRUE;
@@ -200,14 +200,14 @@ SDWORD fileSize;
 static iTexture texturePage = {6, 64, 64, nullptr};
 /* Points for flipping the texture around if the tile is flipped or rotated */
 extern POINT sP1, sP2, sP3, sP4;
-extern POINT* psP1;
-extern POINT* psP2;
-extern POINT* psP3;
-extern POINT* psP4;
-extern POINT* psPTemp;
+extern POINT *psP1;
+extern POINT *psP2;
+extern POINT *psP3;
+extern POINT *psP4;
+extern POINT *psPTemp;
 
 /* Pointer to which tile the mouse is currently over */
-MAPTILE* tile3dOver = nullptr;
+MAPTILE *tile3dOver = nullptr;
 /* Records the present X and Y values for the current mouse tile (in tiles */
 SDWORD mouseTileX, mouseTileY;
 /* World coordinates that the mouse is over */
@@ -247,7 +247,7 @@ SDWORD skyShift;
 UDWORD cameraHeight = 400;
 //UDWORD	averageHeight;
 // The maximum number of points for flattenImd
-#define MAX_FLATTEN_POINTS	 255
+#define MAX_FLATTEN_POINTS 255
 static iVector alteredPoints[MAX_FLATTEN_POINTS];
 uint8_t glowValue = 192;
 //number of tiles visible
@@ -280,16 +280,16 @@ UDWORD lastDestAssignation = 0;
 BOOL bSensorTargetting = FALSE;
 BOOL bDestTargetting = FALSE;
 
-BASE_OBJECT* psSensorObj = nullptr;
+BASE_OBJECT *psSensorObj = nullptr;
 UDWORD destTargetX, destTargetY;
 UDWORD destTileX = 0, destTileY = 0;
 
-#define	TARGET_TO_SENSOR_TIME	((4*(GAME_TICKS_PER_SEC))/5)
-#define	DEST_TARGET_TIME	(GAME_TICKS_PER_SEC/4)
+#define TARGET_TO_SENSOR_TIME ((4 * (GAME_TICKS_PER_SEC)) / 5)
+#define DEST_TARGET_TIME (GAME_TICKS_PER_SEC / 4)
 
 //this is used to 'highlight' the tiles when selecting a location for a structure
-#define FOUNDATION_TEXTURE		22
-#define EFFECT_DELIVERY_POINT_TRANSPARENCY		128
+#define FOUNDATION_TEXTURE 22
+#define EFFECT_DELIVERY_POINT_TRANSPARENCY 128
 
 char buildInfo[255];
 UDWORD GetCameraDistance(void) { return distance; }
@@ -314,11 +314,11 @@ void displayMultiChat(void)
   UDWORD pixelHeight = iV_GetTextLineSize();
 
   if (gameTime2 % 500 < 250)
-    iV_BoxFill(RET_X + pixelLength + 3, 474 + E_H - pixelHeight / 4,RET_X + pixelLength + 10, 473 + E_H, 255);
+    iV_BoxFill(RET_X + pixelLength + 3, 474 + E_H - pixelHeight / 4, RET_X + pixelLength + 10, 473 + E_H, 255);
 
-  iV_TransBoxFill(RET_X + 1, 474 + E_H - pixelHeight,RET_X + 1 + pixelLength + 2, 473 + E_H);
+  iV_TransBoxFill(RET_X + 1, 474 + E_H - pixelHeight, RET_X + 1 + pixelLength + 2, 473 + E_H);
 
-  iV_DrawText(sTextToSend,RET_X + 3, 469 + E_H);
+  iV_DrawText(sTextToSend, RET_X + 3, 469 + E_H);
 }
 
 // Optimisation to stop it being calculated every frame
@@ -352,16 +352,16 @@ void draw3DScene(void)
   /* Build the drag quad */
   if (dragBox3D.status == DRAG_RELEASED)
   {
-    dragQuad.coords[0].x = dragBox3D.x1; // TOP LEFT
+    dragQuad.coords[0].x = dragBox3D.x1;// TOP LEFT
     dragQuad.coords[0].y = dragBox3D.y1;
 
-    dragQuad.coords[1].x = dragBox3D.x2; // TOP RIGHT
+    dragQuad.coords[1].x = dragBox3D.x2;// TOP RIGHT
     dragQuad.coords[1].y = dragBox3D.y1;
 
-    dragQuad.coords[2].x = dragBox3D.x2; // BOTTOM RIGHT
+    dragQuad.coords[2].x = dragBox3D.x2;// BOTTOM RIGHT
     dragQuad.coords[2].y = dragBox3D.y2;
 
-    dragQuad.coords[3].x = dragBox3D.x1; // BOTTOM LEFT
+    dragQuad.coords[3].x = dragBox3D.x1;// BOTTOM LEFT
     dragQuad.coords[3].y = dragBox3D.y2;
   }
 
@@ -413,25 +413,22 @@ void draw3DScene(void)
   /* Dont remove this folks!!!! */
   if (!bAllowOtherKeyPresses)
     displayMultiChat();
-  else
+  else if (!gamePaused())
   {
-    if (!gamePaused())
-    {
-      iV_DrawText("Developed by Pumpkin Studios",RET_X + 3, 467 + E_H);
-      iV_DrawText("Published by EIDOS Interactive", pie_GetVideoBufferWidth() - 196, 467 + E_H);
-    }
+    iV_DrawText("Developed by Pumpkin Studios", RET_X + 3, 467 + E_H);
+    iV_DrawText("Published by EIDOS Interactive", pie_GetVideoBufferWidth() - 196, 467 + E_H);
   }
 
   if (getDebugMappingStatus() AND !gamePaused())
-    iV_DrawText("_DEBUG ",RET_X + 134, 440 + E_H);
+    iV_DrawText("_DEBUG ", RET_X + 134, 440 + E_H);
   else
   {
 #ifdef _DEBUG
     if (!gamePaused())
     {
-      iV_DrawText(getLevelName(),RET_X + 134, 420 + E_H);
+      iV_DrawText(getLevelName(), RET_X + 134, 420 + E_H);
       getAsciiTime(buildInfo, gameTime);
-      iV_DrawText(buildInfo,RET_X + 134, 434 + E_H);
+      iV_DrawText(buildInfo, RET_X + 134, 434 + E_H);
     }
 #endif
   }
@@ -492,7 +489,7 @@ void displayTerrain(void)
 }
 
 // Parameter is the vector to store the camera position
-void CalcBSPCameraPos(iVector* NewBSPCamera)
+void CalcBSPCameraPos(iVector *NewBSPCamera)
 {
   OBJPOS Camera;
 
@@ -515,20 +512,21 @@ void setBlipDraw(BOOL val) { bDrawBlips = val; }
 
 void setProximityDraw(BOOL val) { bDrawProximitys = val; }
 
-void drawTiles(iView* camera, iView* player)
+void drawTiles(iView *camera, iView *player)
 {
   SDWORD i, j;
   iVector tileXYZ;
-  SDWORD zMax;
   iVector BSPCamera;
   UDWORD specular;
-  UDWORD tilesRejected;
   BOOL IsWaterTile = 0;
   BOOL PushedDown;
   uint8_t TileIllum;
   UWORD TextNum;
   UDWORD shiftVal;
   UDWORD altVal;
+
+  /* Reset the bucket system for this frame */
+  bucketSetupList();
 
   // Animate the water texture, just cycles the V coordinate through half the tiles height.
 
@@ -597,9 +595,9 @@ void drawTiles(iView* camera, iView* player)
     /* Go through the x's */
     for (j = 0; j < static_cast<SDWORD>(visibleXTiles) + 1; j++)
     {
-        tileScreenInfo[i][j].bWater = FALSE;
-      if (playerXTile + j < 0 OR playerZTile + i < 0 OR playerXTile + j > static_cast<SDWORD>(mapWidth - 1) OR playerZTile +
-        i > static_cast<SDWORD>(mapHeight - 1))
+      tileScreenInfo[i][j].bWater = FALSE;
+      if (playerXTile + j<0 OR playerZTile + i<0 OR playerXTile + j> static_cast<SDWORD>(mapWidth - 1) OR playerZTile +
+                          i> static_cast<SDWORD>(mapHeight - 1))
       {
         UDWORD edgeX = playerXTile + j;
         UDWORD edgeY = playerZTile + i;
@@ -615,7 +613,7 @@ void drawTiles(iView* camera, iView* player)
         tileXYZ.x = (j - terrainMidX) << TILE_SHIFT;
         tileXYZ.y = 0;//map_TileHeight(edgeX,edgeY);
         tileXYZ.z = (terrainMidY - i) << TILE_SHIFT;
-        tileScreenInfo[i][j].sz = pie_RotProj(&tileXYZ, (iPoint*)&tileScreenInfo[i][j].sx);
+        tileScreenInfo[i][j].sz = pie_RotProj(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].sx);
 
         if (pie_GetFogEnabled())
         {
@@ -628,7 +626,7 @@ void drawTiles(iView* camera, iView* player)
                                                                       rz - ((i - terrainMidY) << TILE_SHIFT), &specular);
         }
 
-        if (playerXTile + j < -1 OR playerZTile + i < -1 OR playerXTile + j > static_cast<SDWORD>(mapWidth - 1) OR playerZTile + i > static_cast<SDWORD>(mapHeight - 1))
+        if (playerXTile + j<-1 OR playerZTile + i<-1 OR playerXTile + j> static_cast<SDWORD>(mapWidth - 1) OR playerZTile + i> static_cast<SDWORD>(mapHeight - 1))
           tileScreenInfo[i][j].drawInfo = FALSE;
         else
           tileScreenInfo[i][j].drawInfo = TRUE;
@@ -637,7 +635,7 @@ void drawTiles(iView* camera, iView* player)
       {
         tileScreenInfo[i][j].drawInfo = TRUE;
 
-        MAPTILE* psTile = mapTile(playerXTile + j, playerZTile + i);
+        MAPTILE *psTile = mapTile(playerXTile + j, playerZTile + i);
         /* Get a pointer to the tile at this location */
         tileXYZ.x = (j - terrainMidX) << TILE_SHIFT;
         if (TERRAIN_TYPE(psTile) == TER_WATER)
@@ -647,7 +645,7 @@ void drawTiles(iView* camera, iView* player)
         tileXYZ.z = (terrainMidY - i) << TILE_SHIFT;
 
         /* Is it in the centre and therefore worth averaging height over? */
-        if (i > MIN_TILE_Y AND i < MAX_TILE_Y AND j > MIN_TILE_X AND j < MAX_TILE_X)
+        if (i > MIN_TILE_Y AND i<MAX_TILE_Y AND j> MIN_TILE_X AND j < MAX_TILE_X)
         {
           averageCentreTerrainHeight += tileXYZ.y;
           numTilesAveraged++;
@@ -659,12 +657,10 @@ void drawTiles(iView* camera, iView* player)
           bEdgeTile = TRUE;
 
         if (getRevealStatus())
-        {
           if (godMode)
             TileIllum = psTile->illumination;
           else
             TileIllum = psTile->level == UBYTE_MAX ? 1 : psTile->level;//avGetTileLevel(realX,realY);
-        }
         else
           TileIllum = psTile->illumination;
 
@@ -687,24 +683,24 @@ void drawTiles(iView* camera, iView* player)
           TileIllum = static_cast<uint8_t>(TileIllum * 3 / 4);
         }
 #endif
-        tileScreenInfo[i][j].sz = pie_RotProj(&tileXYZ, (iPoint*)&tileScreenInfo[i][j].sx);
+        tileScreenInfo[i][j].sz = pie_RotProj(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].sx);
 
         tileScreenInfo[i][j].light.argb = lightDoFogAndIllumination(TileIllum, rx - tileXYZ.x,
                                                                     rz - ((i - terrainMidY) << TILE_SHIFT), &specular);
 
-          tileScreenInfo[i][j].specular.argb = specular;
+        tileScreenInfo[i][j].specular.argb = specular;
 
         // If it's any water tile..
         if (IsWaterTile)
         {
           // If it's the main water tile then bring it back up because it was pushed down
           // for the river bed calc.
-          if (PushedDown) //TextNum == WaterTileID) {
+          if (PushedDown)//TextNum == WaterTileID) {
             tileXYZ.y += shiftVal + 2 * altVal;
 
           // Transform it into the wx,wy mesh members.
-          tileScreenInfo[i][j].wz = pie_RotProj(&tileXYZ, (iPoint*)&tileScreenInfo[i][j].wx);
-          tileScreenInfo[i][j].wlight.argb = lightDoFogAndIllumination(TileIllum, rx - tileXYZ.x,		  // cos altval can go to 20
+          tileScreenInfo[i][j].wz = pie_RotProj(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].wx);
+          tileScreenInfo[i][j].wlight.argb = lightDoFogAndIllumination(TileIllum, rx - tileXYZ.x,// cos altval can go to 20
                                                                        rz - ((i - terrainMidY) << TILE_SHIFT), &specular);
         }
         else
@@ -720,24 +716,21 @@ void drawTiles(iView* camera, iView* player)
   }
 
   /* Work out the average height */
-  if (numTilesAveraged)	// might not be if off map
+  if (numTilesAveraged)// might not be if off map
     averageCentreTerrainHeight /= numTilesAveraged;
   else
     averageCentreTerrainHeight = 128 * ELEVATION_SCALE;
   /* This is done here as effects can light the terrain - pause mode problems though */
   processEffects();
   atmosUpdateSystem();
-  if (waterOnMap())
-  {
-  }
+
   if (getRevealStatus())
     avUpdateTiles();
 
-  //	doBuildingLights();
   /* ---------------------------------------------------------------- */
   /* Draw all the tiles or add them to bucket sort                     */
   /* ---------------------------------------------------------------- */
-  tilesRejected = 0;
+  UDWORD tilesRejected = 0;
   for (i = 0; i < static_cast<SDWORD>(visibleYTiles); i++)
   {
     for (j = 0; j < static_cast<SDWORD>(visibleXTiles); j++)
@@ -747,48 +740,44 @@ void drawTiles(iView* camera, iView* player)
         tileIJ[i][j].i = i;
         tileIJ[i][j].j = j;
         //get distance of furthest corner
-        zMax = pie_MAX(tileScreenInfo[i][j].sz, tileScreenInfo[i + 1][j].sz);
+        SDWORD zMax = pie_MAX(tileScreenInfo[i][j].sz, tileScreenInfo[i + 1][j].sz);
         zMax = pie_MAX(zMax, tileScreenInfo[i + 1][j + 1].sz);
         zMax = pie_MAX(zMax, tileScreenInfo[i][j + 1].sz);
         tileIJ[i][j].depth = zMax;
         if (static_cast<UDWORD>(i) > mapHeight OR static_cast<UDWORD>(j) > mapWidth)
           Fatal("Weirdy tile coords");
+
         bucketAddTypeToList(RENDER_TILE, &tileIJ[i][j]);
-          bucketAddTypeToList(RENDER_WATERTILE, &tileIJ[i][j]);
+        bucketAddTypeToList(RENDER_WATERTILE, &tileIJ[i][j]);
       }
       else
         tilesRejected++;
     }
   }
 
-  targetOpenList((BASE_OBJECT*)driveGetDriven());
+  targetOpenList((BASE_OBJECT *) driveGetDriven());
 
   /* ---------------------------------------------------------------- */
   /* Now display all the static objects                               */
   /* ---------------------------------------------------------------- */
-  displayStaticObjects();//bucket render implemented
-  displayFeatures();//bucket render implemented
-  displayDynamicObjects();//bucket render implemented
+  displayStaticObjects(); 
+  displayFeatures();      
+  displayDynamicObjects();
   if (doWeDrawProximitys())
-    displayProximityMsgs(); //bucket render implemented
-  displayDelivPoints();	//bucket render implemented
-  display3DProjectiles();//bucket render implemented
+    displayProximityMsgs();
+  displayDelivPoints();    
+  display3DProjectiles();  
 
   drawEffects();
   atmosDrawParticles();
-#ifdef BUCKET
   bucketRenderCurrentList();
-#endif
-#ifdef ARROWS
-  arrowDrawAll();
-#endif
 
   targetCloseList();
 
   if (driveModeActive())
   {
     // If were in driving mode then mark the current target.
-    BASE_OBJECT* psObj = targetGetCurrent();
+    BASE_OBJECT *psObj = targetGetCurrent();
     if (psObj != nullptr)
       targetMarkCurrent();
   }
@@ -862,10 +851,10 @@ BOOL init3DView(void)
 }
 
 // set the view position from save game
-void disp3d_setView(iView* newView) { memcpy(&g_player, newView, sizeof(iView)); }
+void disp3d_setView(iView *newView) { memcpy(&g_player, newView, sizeof(iView)); }
 
 // get the view position for save game
-void disp3d_getView(iView* newView) { memcpy(newView, &g_player, sizeof(iView)); }
+void disp3d_getView(iView *newView) { memcpy(newView, &g_player, sizeof(iView)); }
 
 /* John's routine - deals with flipping around the vertex ordering for source textures
    when flips and rotations are being done */
@@ -934,11 +923,12 @@ void flipsAndRots(int texture)
 }
 
 /* Establishes whether it's worth trying to render a droid - is it actually on the grid? */
-BOOL clipDroid(DROID* psDroid)
+BOOL clipDroid(DROID *psDroid)
 {
   if (psDroid->x >= static_cast<UDWORD>(g_player.p.x) AND psDroid->x < static_cast<UDWORD>(g_player.p.x) + visibleXTiles * TILE_UNITS
-    AND psDroid->y >= static_cast<UDWORD>(g_player.p.z) AND psDroid->y < static_cast<UDWORD>(g_player.p.z) + visibleYTiles *
-    TILE_UNITS)
+                                                                                                                               AND psDroid->y >=
+      static_cast<UDWORD>(g_player.p.z) AND psDroid->y < static_cast<UDWORD>(g_player.p.z) + visibleYTiles *
+                                                                                                 TILE_UNITS)
     return TRUE;
   return FALSE;
 }
@@ -946,15 +936,15 @@ BOOL clipDroid(DROID* psDroid)
 /* Clips anything - not necessarily a droid */
 BOOL clipXY(SDWORD x, SDWORD y)
 {
-  if (x > g_player.p.x AND x < static_cast<SDWORD>(g_player.p.x + visibleXTiles * TILE_UNITS) AND y > g_player.p.z AND y < static_cast<
-    SDWORD>(g_player.p.z + visibleYTiles * TILE_UNITS))
+  if (x > g_player.p.x AND x<static_cast<SDWORD>(g_player.p.x + visibleXTiles * TILE_UNITS) AND y> g_player.p.z AND y < static_cast<
+                                                                                                                            SDWORD>(g_player.p.z + visibleYTiles * TILE_UNITS))
     return TRUE;
   return FALSE;
 }
 
 /*	Get the onscreen corrdinates of a Object Position so we can draw a 'button' in 
 the Intelligence screen.  VERY similar to above function*/
-void calcFlagPosScreenCoords(SDWORD* pX, SDWORD* pY, SDWORD* pR)
+void calcFlagPosScreenCoords(SDWORD *pX, SDWORD *pY, SDWORD *pR)
 {
   SDWORD centY, centZ;
   SDWORD cX, cY;
@@ -979,37 +969,18 @@ void calcFlagPosScreenCoords(SDWORD* pX, SDWORD* pY, SDWORD* pR)
 /* Renders the bullets and their effects in 3D */
 void display3DProjectiles(void)
 {
-  PROJ_OBJECT* psObj = proj_GetFirst();
+  PROJ_OBJECT *psObj = proj_GetFirst();
 
   while (psObj != nullptr)
   {
     switch (psObj->state)
     {
       case PROJ_INFLIGHT:
-        // if source or destination is visible
-        //			if(   ((psObj->psSource != NULL) && psObj->psSource->visible[selectedPlayer])
-        //			   || ((psObj->psDest != NULL)   && psObj->psDest->visible[selectedPlayer]  )  )
         if (gfxVisible(psObj))
         {
-          //			if(GFX_VISIBLE(psObj))
-          /* don't display first frame of trajectory (projectile on firing object) */
           if (gameTime != psObj->born)
           {
-            /* Draw a bullet at psObj->x for X coord
-										psObj->y for Z coord
-										whatever for Y (height) coord - arcing ? 
-					*/
-#ifndef BUCKET
             renderProjectile(psObj);
-#else
-            /* these guys get drawn last */
-            if (psObj->psWStats->weaponSubClass == WSC_ROCKET OR psObj->psWStats->weaponSubClass == WSC_MISSILE OR psObj->psWStats->
-              weaponSubClass == WSC_COMMAND OR psObj->psWStats->weaponSubClass == WSC_SLOWMISSILE OR psObj->psWStats->weaponSubClass
-              == WSC_SLOWROCKET OR psObj->psWStats->weaponSubClass == WSC_ENERGY OR psObj->psWStats->weaponSubClass == WSC_EMP)
-              bucketAddTypeToList(RENDER_PROJECTILE_TRANSPARENT, psObj);
-            else
-              bucketAddTypeToList(RENDER_PROJECTILE, psObj);
-#endif
           }
         }
         break;
@@ -1022,22 +993,20 @@ void display3DProjectiles(void)
 
       default:
         break;
-    }	/* end switch */
+    } /* end switch */
     psObj = proj_GetNext();
   }
-}	/* end of function display3DProjectiles */
+} /* end of function display3DProjectiles */
 
-void renderProjectile(PROJ_OBJECT* psCurr)
+void renderProjectile(PROJ_OBJECT *psCurr)
 {
   iVector dv;
   UDWORD specular;
-  //	SDWORD		centreX, centreZ;
 
-  WEAPON_STATS* psStats = psCurr->psWStats;
+  WEAPON_STATS *psStats = psCurr->psWStats;
   /* Reject flame or command since they have interim drawn fx */
-  if (psStats->weaponSubClass == WSC_FLAME OR psStats->weaponSubClass == WSC_COMMAND OR // OR psStats->weaponSubClass == WSC_ENERGY)
-    psStats->weaponSubClass == WSC_ELECTRONIC OR psStats->weaponSubClass == WSC_EMP OR (bMultiPlayer AND psStats->weaponSubClass ==
-      WSC_LAS_SAT))
+  if (psStats->weaponSubClass == WSC_FLAME OR psStats->weaponSubClass == WSC_COMMAND OR// OR psStats->weaponSubClass == WSC_ENERGY)
+                                                                             psStats->weaponSubClass == WSC_ELECTRONIC OR psStats->weaponSubClass == WSC_EMP OR(bMultiPlayer AND psStats->weaponSubClass == WSC_LAS_SAT))
     //		OR psStats->weaponSubClass == WSC_ROCKET)
     /* We don't do projectiles from these guys, cos there's an effect instead */
     return;
@@ -1045,7 +1014,7 @@ void renderProjectile(PROJ_OBJECT* psCurr)
   //the weapon stats holds the reference to which graphic to use
   /*Need to draw the graphic depending on what the projectile is doing - hitting target, 
   missing target, in flight etc - JUST DO IN FLIGHT FOR NOW! */
-  iIMDShape* pIMD = psStats->pInFlightGraphic;
+  iIMDShape *pIMD = psStats->pInFlightGraphic;
 
   if (clipXY(psCurr->x, psCurr->y))
   {
@@ -1083,11 +1052,10 @@ void renderProjectile(PROJ_OBJECT* psCurr)
 
     UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - psCurr->x, getCentreZ() - psCurr->y,
                                                   &specular);
-    if (psStats->weaponSubClass == WSC_ROCKET OR psStats->weaponSubClass == WSC_MISSILE OR psStats->weaponSubClass == WSC_SLOWROCKET
-      OR psStats->weaponSubClass == WSC_SLOWMISSILE)
+    if (psStats->weaponSubClass == WSC_ROCKET OR psStats->weaponSubClass == WSC_MISSILE OR psStats->weaponSubClass == WSC_SLOWROCKET OR psStats->weaponSubClass == WSC_SLOWMISSILE)
       pie_Draw3DShape(pIMD, 0, 0, brightness, 0, pie_ADDITIVE, 164);
 
-      //			pie_Draw3DShape(pIMD, 0, 0, brightness, specular, pie_NO_BILINEAR, 0);
+    //			pie_Draw3DShape(pIMD, 0, 0, brightness, specular, pie_NO_BILINEAR, 0);
     else
       pie_Draw3DShape(pIMD, 0, 0, brightness, specular, pie_NO_BILINEAR, 0);
 
@@ -1096,17 +1064,17 @@ void renderProjectile(PROJ_OBJECT* psCurr)
   /* Flush matrices */
 }
 
-void renderAnimComponent(COMPONENT_OBJECT* psObj)
+void renderAnimComponent(COMPONENT_OBJECT *psObj)
 {
   iVector dv;
   SDWORD iPlayer;
-  auto psParentObj = static_cast<BASE_OBJECT*>(psObj->psParent);
+  auto psParentObj = static_cast<BASE_OBJECT *>(psObj->psParent);
   UDWORD brightness, specular;
 
   /* only draw visible bits */
   if (psParentObj->type == OBJ_DROID AND !godMode)
   {
-    if (((DROID*)psParentObj)->visible[selectedPlayer] != UBYTE_MAX)
+    if (((DROID *) psParentObj)->visible[selectedPlayer] != UBYTE_MAX)
       return;
   }
 
@@ -1153,7 +1121,7 @@ void renderAnimComponent(COMPONENT_OBJECT* psObj)
     /* Set frame numbers - look into this later?? FIXME!!!!!!!! */
     if (psParentObj->type == OBJ_DROID)
     {
-      auto psDroid = (DROID*)psParentObj;
+      auto psDroid = (DROID *) psParentObj;
       if (psDroid->droidType == DROID_PERSON)
       {
         iPlayer = psParentObj->player - 6;
@@ -1164,7 +1132,7 @@ void renderAnimComponent(COMPONENT_OBJECT* psObj)
 
       /* Get the onscreen coordinates so we can draw a bounding box */
       calcScreenCoords(psDroid);
-      targetAdd((BASE_OBJECT*)psDroid);
+      targetAdd((BASE_OBJECT *) psDroid);
     }
     else
       iPlayer = getPlayerColour(psParentObj->player);
@@ -1172,7 +1140,7 @@ void renderAnimComponent(COMPONENT_OBJECT* psObj)
     //brightness and fog calculation
     if (psParentObj->type == OBJ_STRUCTURE)
     {
-      auto psStructure = (STRUCTURE*)psParentObj;
+      auto psStructure = (STRUCTURE *) psParentObj;
       brightness = 200 - (100 - PERCENT(psStructure->body,
                                         //		psStructure->baseBodyPoints ));
                                         structureBody(psStructure)));
@@ -1183,7 +1151,7 @@ void renderAnimComponent(COMPONENT_OBJECT* psObj)
         psStructure->sDisplay.screenX = sX;
         psStructure->sDisplay.screenY = sY;
       }
-      targetAdd((BASE_OBJECT*)psStructure);
+      targetAdd((BASE_OBJECT *) psStructure);
     }
     else
       brightness = pie_MAX_BRIGHT_LEVEL;
@@ -1203,12 +1171,10 @@ void renderAnimComponent(COMPONENT_OBJECT* psObj)
 	only drawn once and drawn at the appropriate time so tles aren't drawn over them */
 void drawTexturedTile(UDWORD i, UDWORD j)
 {
-  UDWORD tileNumber;
 
   iVertex p[4];
 
-  MAPTILE* psTile;
-  BOOL tileOutlined = FALSE;
+  MAPTILE *psTile;
   UDWORD topL, botL, topR, botR;
   iPoint offset;
 
@@ -1218,7 +1184,7 @@ void drawTexturedTile(UDWORD i, UDWORD j)
   UDWORD realY = playerZTile + i;
 
   /* Get a pointer to the tile we're going to render */
-  if (realX < 0 OR realY < 0 OR realX > mapWidth - 2 OR realY > mapHeight - 2)
+  if (realX<0 OR realY<0 OR realX> mapWidth - 2 OR realY> mapHeight - 2)
   {
     psTile = &edgeTile;
     bEdgeTile = TRUE;
@@ -1234,6 +1200,8 @@ void drawTexturedTile(UDWORD i, UDWORD j)
   // tiles are always visible for now - john.
   //	if ( TEST_TILE_VISIBLE(selectedPlayer, psTile) OR godMode)
   {
+    BOOL tileOutlined = FALSE;
+    UDWORD tileNumber;
     numTiles++;
 
     if (bEdgeTile)
@@ -1249,7 +1217,7 @@ void drawTexturedTile(UDWORD i, UDWORD j)
     if (TILE_HIGHLIGHT(psTile))
     {
       CLEAR_TILE_HIGHLIGHT(psTile);
-      //tileNumber = psTile->texture; 
+      //tileNumber = psTile->texture;
       tileNumber = FOUNDATION_TEXTURE;
       tileOutlined = TRUE;
     }
@@ -1393,56 +1361,18 @@ void drawTexturedTile(UDWORD i, UDWORD j)
 void displayStaticObjects(void)
 {
   UDWORD test = 0;
-  ANIM_OBJECT* psAnimObj;
+  ANIM_OBJECT *psAnimObj;
 
   /* Go through all the players */
   for (UDWORD clan = 0; clan < MAX_PLAYERS; clan++)
   {
     /* Now go all buildings for that player */
-    for (STRUCTURE* psStructure = apsStructLists[clan]; psStructure != nullptr; psStructure = psStructure->psNext)
+    for (STRUCTURE *psStructure = apsStructLists[clan]; psStructure != nullptr; psStructure = psStructure->psNext)
     {
       test++;
       /* Worth rendering the structure? */
       if (clipXY(psStructure->x, psStructure->y))
-      {
-        if (!doBucket)
-        //over-ride the BUCKET def
-          renderStructure(psStructure);
-        else
-        {
-          if (psStructure->pStructureType->type == REF_RESOURCE_EXTRACTOR && psStructure->psCurAnim == nullptr && psStructure->
-            currentBuildPts > static_cast<SDWORD>(psStructure->pStructureType->buildPoints))
-            psStructure->psCurAnim = animObj_Add(psStructure, ID_ANIM_DERIK, 0, 0);
-
-          if (psStructure->psCurAnim == nullptr || psStructure->psCurAnim->bVisible == FALSE || (psAnimObj = animObj_Find(
-            psStructure, psStructure->psCurAnim->uwID)) == nullptr)
-            bucketAddTypeToList(RENDER_STRUCTURE, psStructure);
-          else
-          {
-            if (psStructure->visible[selectedPlayer] OR godMode)
-            {
-              //check not a resource extractors
-              if (psStructure->pStructureType->type != REF_RESOURCE_EXTRACTOR)
-                displayAnimation(psAnimObj, FALSE);
-                //check that a power gen exists before animationg res extrac
-                //else if (getPowerGenExists(psStructure->player))
-                /*check the building is active*/
-              else if (((RES_EXTRACTOR*)psStructure->pFunctionality)->active)
-              {
-                displayAnimation(psAnimObj, FALSE);
-                if (selectedPlayer == psStructure->player)
-                  audio_PlayObjStaticTrack(psStructure, ID_SOUND_OIL_PUMP_2);
-              }
-              else
-              {
-                /* hold anim on first frame */
-                displayAnimation(psAnimObj, TRUE);
-                audio_StopObjTrack(psStructure, ID_SOUND_OIL_PUMP_2);
-              }
-            }
-          }
-        }
-      }
+        renderStructure(psStructure);
     }
   }
 }
@@ -1452,16 +1382,9 @@ void displayDelivPoints(void)
 {
   //only do the selected players'
   /* go through all DPs for that player */
-  for (FLAG_POSITION* psDelivPoint = apsFlagPosLists[selectedPlayer]; psDelivPoint != nullptr; psDelivPoint = psDelivPoint->psNext)
-  {
+  for (FLAG_POSITION *psDelivPoint = apsFlagPosLists[selectedPlayer]; psDelivPoint != nullptr; psDelivPoint = psDelivPoint->psNext)
     if (clipXY(psDelivPoint->coords.x, psDelivPoint->coords.y))
-    {
-      if (!doBucket)
-        renderDeliveryPoint(psDelivPoint);
-      else
-        bucketAddTypeToList(RENDER_DELIVPOINT, psDelivPoint);
-    }
-  }
+      renderDeliveryPoint(psDelivPoint);
 }
 
 /* Draw the features */
@@ -1471,18 +1394,11 @@ void displayFeatures(void)
   UDWORD clan = 0;
 
   /* Go through all the features */
-  for (FEATURE* psFeature = apsFeatureLists[clan]; psFeature != nullptr; psFeature = psFeature->psNext)
+  for (FEATURE *psFeature = apsFeatureLists[clan]; psFeature != nullptr; psFeature = psFeature->psNext)
   {
     /* Is the feature worth rendering? */
     if (clipXY(psFeature->x, psFeature->y))
-    {
-      //don't use #ifndef BUCKET for now - need to do it this way for renderMapToBuffer
-      if (!doBucket)
-        //over-ride the BUCKET def
-        renderFeature(psFeature);
-      else
-        bucketAddTypeToList(RENDER_FEATURE, psFeature);
-    }
+      renderFeature(psFeature);
   }
 }
 
@@ -1492,40 +1408,33 @@ void displayProximityMsgs(void)
   UDWORD x, y;
 
   /* Go through all the proximity Displays*/
-  for (PROXIMITY_DISPLAY* psProxDisp = apsProxDisp[selectedPlayer]; psProxDisp != nullptr; psProxDisp = psProxDisp->psNext)
+  for (PROXIMITY_DISPLAY *psProxDisp = apsProxDisp[selectedPlayer]; psProxDisp != nullptr; psProxDisp = psProxDisp->psNext)
   {
-    if (!(VIEW_PROXIMITY*)psProxDisp->psMessage->read && psProxDisp->psMessage->pViewData)
+    if (!(VIEW_PROXIMITY *) psProxDisp->psMessage->read && psProxDisp->psMessage->pViewData)
     {
       if (psProxDisp->type == POS_PROXDATA)
       {
-        auto pViewProximity = static_cast<VIEW_PROXIMITY*>(((VIEWDATA*)psProxDisp->psMessage->pViewData)->pData);
+        auto pViewProximity = static_cast<VIEW_PROXIMITY *>(((VIEWDATA *) psProxDisp->psMessage->pViewData)->pData);
         x = pViewProximity->x;
         y = pViewProximity->y;
       }
       else
       {
-        x = ((BASE_OBJECT*)psProxDisp->psMessage->pViewData)->x;
-        y = ((BASE_OBJECT*)psProxDisp->psMessage->pViewData)->y;
+        x = ((BASE_OBJECT *) psProxDisp->psMessage->pViewData)->x;
+        y = ((BASE_OBJECT *) psProxDisp->psMessage->pViewData)->y;
       }
 
       if (clipXY(x, y))
-      {
-        //don't use #ifndef BUCKET for now - need to do it this way for renderMapToBuffer
-        if (!doBucket)
-          //over-ride the BUCKET def
-          renderProximityMsg(psProxDisp);
-        else
-          bucketAddTypeToList(RENDER_PROXMSG, psProxDisp);
-      }
+        renderProximityMsg(psProxDisp);
     }
   }
 }
 
-void displayAnimation(ANIM_OBJECT* psAnimObj, BOOL bHoldOnFirstFrame)
+void displayAnimation(ANIM_OBJECT *psAnimObj, BOOL bHoldOnFirstFrame)
 {
   UWORD uwFrame;
   VECTOR3D vecPos, vecRot, vecScale;
-  COMPONENT_OBJECT* psComp;
+  COMPONENT_OBJECT *psComp;
 
   for (UWORD i = 0; i < psAnimObj->psAnim->uwObj; i++)
   {
@@ -1562,12 +1471,10 @@ void displayAnimation(ANIM_OBJECT* psAnimObj, BOOL bHoldOnFirstFrame)
 /* Draw the droids */
 void displayDynamicObjects(void)
 {
-  ANIM_OBJECT* psAnimObj;
-
   /* Need to go through all the droid lists */
   for (UDWORD clan = 0; clan < MAX_PLAYERS; clan++)
   {
-    for (DROID* psDroid = apsDroidLists[clan]; psDroid != nullptr; psDroid = psDroid->psNext)
+    for (DROID *psDroid = apsDroidLists[clan]; psDroid != nullptr; psDroid = psDroid->psNext)
     {
       /* Find out whether the droid is worth rendering */
       if (clipXY(psDroid->x, psDroid->y))
@@ -1576,22 +1483,7 @@ void displayDynamicObjects(void)
         if (psDroid->visible[selectedPlayer] OR godMode)
         {
           psDroid->sDisplay.frameNumber = currentGameFrame;
-          //don't use #ifndef BUCKET for now - need to do it this way for renderMapToBuffer
-          if (!doBucket)
-          //over-ride the BUCKET def
-            renderDroid(psDroid);
-          else
-          {
-            /* draw droid even if animating (still need to draw weapons) */
-            bucketAddTypeToList(RENDER_DROID, psDroid);
-            //							bucketAddTypeToList(RENDER_SHADOW, psDroid);
-
-            /* draw anim if visible */
-            if (psDroid->psCurAnim != nullptr && psDroid->psCurAnim->bVisible == TRUE && (psAnimObj = animObj_Find(
-              psDroid, psDroid->psCurAnim->uwID)) != nullptr)
-              displayAnimation(psAnimObj, FALSE);
-          }
-          //showDroidSelection(psDroid);
+          renderDroid(psDroid);
         }
       }
     }
@@ -1599,7 +1491,7 @@ void displayDynamicObjects(void)
   // end clipDroid
   // end for
   // end for clan
-} // end Fn
+}// end Fn
 
 /* Sets the player's position and view angle - defaults player rotations as well */
 void setViewPos(UDWORD x, UDWORD y, BOOL Pan)
@@ -1619,7 +1511,7 @@ void setViewPos(UDWORD x, UDWORD y, BOOL Pan)
   scroll();
 }
 
-void getPlayerPos(SDWORD* px, SDWORD* py)
+void getPlayerPos(SDWORD *px, SDWORD *py)
 {
   *px = g_player.p.x + visibleXTiles / 2 * TILE_UNITS;
   *py = g_player.p.z + visibleYTiles / 2 * TILE_UNITS;
@@ -1627,7 +1519,7 @@ void getPlayerPos(SDWORD* px, SDWORD* py)
 
 void setPlayerPos(SDWORD x, SDWORD y)
 {
-  ASSERT_TEXT(x > 0 && (x < (SDWORD)(mapWidth*TILE_UNITS)) && y > 0 && (y < (SDWORD)(mapHeight*TILE_UNITS)),
+  ASSERT_TEXT(x > 0 && (x < (SDWORD) (mapWidth * TILE_UNITS)) && y > 0 && (y < (SDWORD) (mapHeight * TILE_UNITS)),
               "setPlayerPos: position off map");
 
   // Find centre of grid thats actually DRAWN
@@ -1647,16 +1539,15 @@ UDWORD getViewDistance(void) { return distance; }
 
 void setViewDistance(UDWORD dist) { dist = distance; }
 
-void renderFeature(FEATURE* psFeature)
+void renderFeature(FEATURE *psFeature)
 {
   //SDWORD		centreX,centreZ;
   UDWORD specular;
   iVector dv;
-  iVector* vecTemp;
 
   //	if(psFeature->psStats->subType == FEAT_BUILD_WRECK)
   //	{
-  //		return;//don't draw 'em	
+  //		return;//don't draw 'em
   //	}
 
   BOOL bForceDraw = !getRevealStatus() AND psFeature->psStats->visibleAtStart;
@@ -1668,14 +1559,14 @@ void renderFeature(FEATURE* psFeature)
     UDWORD featX = psFeature->x;
     UDWORD featY = psFeature->y;
     /* Daft hack to get around the oild derrick issue */
-    if (!TILE_HAS_FEATURE(mapTile(featX>>TILE_SHIFT,featY>>TILE_SHIFT)))
+    if (!TILE_HAS_FEATURE(mapTile(featX >> TILE_SHIFT, featY >> TILE_SHIFT)))
       return;
     dv.x = featX - g_player.p.x - terrainMidX * TILE_UNITS;
     dv.z = terrainMidY * TILE_UNITS - (featY - g_player.p.z);
 
     /* features sits at the height of the tile it's centre is on */
     dv.y = psFeature->z;
-    SetBSPObjectPos(featX, dv.y, featY);	// world x,y,z coord of structure ... this is needed for the BSP code
+    SetBSPObjectPos(featX, dv.y, featY);// world x,y,z coord of structure ... this is needed for the BSP code
 
     /* Push the indentity matrix */
     iV_MatrixBegin();
@@ -1693,20 +1584,20 @@ void renderFeature(FEATURE* psFeature)
 
     iV_MatrixRotateY(-rotation);
 
-    UDWORD brightness = 200; //? HUH?
+    UDWORD brightness = 200;//? HUH?
 
     if (psFeature->psStats->subType == FEAT_SKYSCRAPER)
-      objectShimmy((BASE_OBJECT*)psFeature);
+      objectShimmy((BASE_OBJECT *) psFeature);
 
     if (godMode OR bForceDraw)
       brightness = 200;
     else if (getRevealStatus())
-      brightness = avGetObjLightLevel((BASE_OBJECT*)psFeature, brightness);
+      brightness = avGetObjLightLevel((BASE_OBJECT *) psFeature, brightness);
 
     brightness = lightDoFogAndIllumination(brightness, getCentreX() - featX, getCentreZ() - featY, &specular);
     if (psFeature->psStats->subType == FEAT_OIL_RESOURCE)
     {
-      vecTemp = psFeature->sDisplay.imd->points;
+      iVector* vecTemp = psFeature->sDisplay.imd->points;
       flattenImd(psFeature->sDisplay.imd, psFeature->x, psFeature->y, 0);
       /* currentGameFrame/2 set anim running - GJ hack */
       pie_Draw3DShape(psFeature->sDisplay.imd, currentGameFrame / 2, 0, brightness, specular, 0, 0);
@@ -1722,20 +1613,20 @@ void renderFeature(FEATURE* psFeature)
       pie_ROTATE_PROJECT(0, 0, 0, sX, sY);
       psFeature->sDisplay.screenX = sX;
       psFeature->sDisplay.screenY = sY;
-      targetAdd((BASE_OBJECT*)psFeature);
+      targetAdd((BASE_OBJECT *) psFeature);
     }
 
     iV_MatrixEnd();
   }
 }
 
-void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
+void renderProximityMsg(PROXIMITY_DISPLAY *psProxDisp)
 {
   UDWORD msgX, msgY;
   iVector dv;
-  VIEW_PROXIMITY* pViewProximity = nullptr;
+  VIEW_PROXIMITY *pViewProximity = nullptr;
   SDWORD x, y, r;
-  iIMDShape* proxImd = nullptr;
+  iIMDShape *proxImd = nullptr;
   //	SDWORD		centreX,centreZ;
   UDWORD specular;
 
@@ -1745,7 +1636,7 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
   /* Get it's x and y coordinates so we don't have to deref. struct later */
   if (psProxDisp->type == POS_PROXDATA)
   {
-    pViewProximity = static_cast<VIEW_PROXIMITY*>(((VIEWDATA*)psProxDisp->psMessage->pViewData)->pData);
+    pViewProximity = static_cast<VIEW_PROXIMITY *>(((VIEWDATA *) psProxDisp->psMessage->pViewData)->pData);
     if (pViewProximity)
     {
       msgX = pViewProximity->x;
@@ -1756,10 +1647,10 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
   }
   else if (psProxDisp->type == POS_PROXOBJ)
   {
-    msgX = ((BASE_OBJECT*)psProxDisp->psMessage->pViewData)->x;
-    msgY = ((BASE_OBJECT*)psProxDisp->psMessage->pViewData)->y;
+    msgX = ((BASE_OBJECT *) psProxDisp->psMessage->pViewData)->x;
+    msgY = ((BASE_OBJECT *) psProxDisp->psMessage->pViewData)->y;
     /* message sits at the height specified at input*/
-    dv.y = ((BASE_OBJECT*)psProxDisp->psMessage->pViewData)->z + 64;
+    dv.y = ((BASE_OBJECT *) psProxDisp->psMessage->pViewData)->z + 64;
   }
   else
     Fatal("Buggered proximity message type");
@@ -1795,16 +1686,17 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
       case PROX_ARTEFACT:
         proxImd = getImdFromIndex(MI_BLIP_ARTEFACT);
         break;
-      default: Fatal("Buggered proximity message type");
+      default:
+        Fatal("Buggered proximity message type");
         break;
     }
   }
   else
   {
     //object Proximity displays are for oil resources and artefacts
-    ASSERT_TEXT(((BASE_OBJECT *)psProxDisp->psMessage->pViewData)->type == OBJ_FEATURE, "renderProximityMsg: invalid feature");
+    ASSERT_TEXT(((BASE_OBJECT *) psProxDisp->psMessage->pViewData)->type == OBJ_FEATURE, "renderProximityMsg: invalid feature");
 
-    if (((FEATURE*)psProxDisp->psMessage->pViewData)->psStats->subType == FEAT_OIL_RESOURCE)
+    if (((FEATURE *) psProxDisp->psMessage->pViewData)->psStats->subType == FEAT_OIL_RESOURCE)
       //resource
       proxImd = getImdFromIndex(MI_BLIP_RESOURCE);
     else
@@ -1833,9 +1725,9 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
 
 #define STRUCTURE_ANIM_RATE 4
 
-#define ELEC_DAMAGE_DURATION	(GAME_TICKS_PER_SEC/5)
+#define ELEC_DAMAGE_DURATION (GAME_TICKS_PER_SEC / 5)
 
-void renderStructure(STRUCTURE* psStructure)
+void renderStructure(STRUCTURE *psStructure)
 {
   //MAPTILE		*psTile;
   SDWORD structX, structY;
@@ -1852,12 +1744,12 @@ void renderStructure(STRUCTURE* psStructure)
   iVector dv;
   SDWORD i;
   iIMDShape *lImd, *imd;
-  iVector* temp = nullptr;
+  iVector *temp = nullptr;
   SDWORD brightVar;
   BOOL bHitByElectronic = FALSE;
   SDWORD yVar;
-  iIMDShape* pRepImd;
-  REPAIR_FACILITY* psRepairFac = nullptr;
+  iIMDShape *pRepImd;
+  REPAIR_FACILITY *psRepairFac = nullptr;
 
   //REF_DEFENSE no longer drawn as sloping wall
   //if(psStructure->pStructureType->type>=REF_WALL AND
@@ -1904,7 +1796,7 @@ void renderStructure(STRUCTURE* psStructure)
     dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
 
     dv.y = map_TileHeight(structX >> TILE_SHIFT, structY >> TILE_SHIFT);
-    SetBSPObjectPos(structX, dv.y, structY);	// world x,y,z coord of structure ... this is needed for the BSP code
+    SetBSPObjectPos(structX, dv.y, structY);// world x,y,z coord of structure ... this is needed for the BSP code
     /* Push the indentity matrix */
     iV_MatrixBegin();
 
@@ -1948,7 +1840,7 @@ void renderStructure(STRUCTURE* psStructure)
     if (godMode)
       buildingBrightness = buildingBrightness;
     else if (getRevealStatus())
-      buildingBrightness = avGetObjLightLevel((BASE_OBJECT*)psStructure, buildingBrightness);
+      buildingBrightness = avGetObjLightLevel((BASE_OBJECT *) psStructure, buildingBrightness);
     buildingBrightness = lightDoFogAndIllumination(buildingBrightness, getCentreX() - structX, getCentreZ() - structY, &specular);
 
     /* Draw the building's base first */
@@ -1965,7 +1857,7 @@ void renderStructure(STRUCTURE* psStructure)
 
     if (imd != nullptr AND bHitByElectronic)
     {
-      // Get a copy of the points 
+      // Get a copy of the points
       memcpy(alteredPoints, imd->points, imd->npoints * sizeof(iVector));
       for (i = 0; i < imd->npoints; i++)
       {
@@ -1978,8 +1870,7 @@ void renderStructure(STRUCTURE* psStructure)
     }
 
     //first check if partially built - ANOTHER HACK!
-    if (psStructure->status == SS_BEING_BUILT OR psStructure->status == SS_BEING_DEMOLISHED OR (psStructure->status ==
-      SS_BEING_BUILT AND psStructure->pStructureType->type == REF_RESOURCE_EXTRACTOR))
+    if (psStructure->status == SS_BEING_BUILT OR psStructure->status == SS_BEING_DEMOLISHED OR(psStructure->status == SS_BEING_BUILT AND psStructure->pStructureType->type == REF_RESOURCE_EXTRACTOR))
     {
       pie_Draw3DShape(imd, 0, playerFrame, buildingBrightness, specular, pie_HEIGHT_SCALED,
                       static_cast<SDWORD>(structHeightScale(psStructure) * pie_RAISE_SCALE));
@@ -2040,11 +1931,11 @@ void renderStructure(STRUCTURE* psStructure)
           pie_MatRotY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
           if (mountImd != nullptr)
           {
-            pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue/3);
+            pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue / 3);
 
             pie_Draw3DShape(mountImd, animFrame, 0, buildingBrightness, specular, 0,
                             0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
-            if (mountImd->nconnectors) { iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y); }
+            if (mountImd->nconnectors) iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y);
           }
           iV_MatrixRotateX(DEG(psStructure->turretPitch));
           pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue);
@@ -2053,12 +1944,11 @@ void renderStructure(STRUCTURE* psStructure)
                           0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
           if (psStructure->pStructureType->type == REF_REPAIR_FACILITY)
           {
-            psRepairFac = (REPAIR_FACILITY*)psStructure->pFunctionality;
+            psRepairFac = (REPAIR_FACILITY *) psStructure->pFunctionality;
             //draw repair flash if the Repair Facility has a target which it has started work on
-            if (weaponImd->nconnectors AND psRepairFac->psObj != nullptr AND psRepairFac->psObj->type == OBJ_DROID AND ((DROID*)
-              psRepairFac->psObj)->action == DACTION_WAITDURINGREPAIR)
+            if (weaponImd->nconnectors AND psRepairFac->psObj != nullptr AND psRepairFac->psObj->type == OBJ_DROID AND((DROID *) psRepairFac->psObj)->action == DACTION_WAITDURINGREPAIR)
             {
-              iV_TRANSLATE(weaponImd->connectors->x, weaponImd->connectors->z-12, weaponImd->connectors->y);
+              iV_TRANSLATE(weaponImd->connectors->x, weaponImd->connectors->z - 12, weaponImd->connectors->y);
               pRepImd = getImdFromIndex(MI_FLAME);
 
               pie_MatRotY(DEG(static_cast<SDWORD>(psStructure->turretRotation)));
@@ -2113,8 +2003,7 @@ void renderStructure(STRUCTURE* psStructure)
           iV_MatrixEnd();
         }
       }
-      else //its a baba machine gun
-      {
+      else//its a baba machine gun
         if (psStructure->asWeaps[0].nStat > 0)
         {
           flashImd = nullptr;
@@ -2157,7 +2046,6 @@ void renderStructure(STRUCTURE* psStructure)
             iV_MatrixEnd();
           }
         }
-      }
     }
     {
       pie_SETUP_ROTATE_PROJECT;
@@ -2167,24 +2055,22 @@ void renderStructure(STRUCTURE* psStructure)
     }
     iV_MatrixEnd();
 
-    targetAdd((BASE_OBJECT*)psStructure);
+    targetAdd((BASE_OBJECT *) psStructure);
   }
 }
 
 //---
-void renderDefensiveStructure(STRUCTURE* psStructure)
+void renderDefensiveStructure(STRUCTURE *psStructure)
 {
   SDWORD sX, sY;
-  iIMDShape *strImd, *mountImd, *weaponImd, *flashImd;
+  iIMDShape *strImd, *flashImd;
   SDWORD frame;
   UDWORD nWeaponStat;
-  UDWORD brightness;
   UDWORD specular;
   //SDWORD			centreX,centreZ;
   iVector dv;
   SDWORD i;
-  iIMDShape* lImd;
-  iVector* temp;
+  iVector *temp;
   SDWORD brightVar;
 
   SDWORD playerFrame = getPlayerColour(psStructure->player);// psStructure->player
@@ -2201,14 +2087,14 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
     //		centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
     //		centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
     // Play with the imd so its flattened
-    iIMDShape* imd = psStructure->sDisplay.imd;
+    iIMDShape *imd = psStructure->sDisplay.imd;
     if (imd != nullptr)
     {
-      // Get a copy of the points 
+      // Get a copy of the points
       memcpy(alteredPoints, imd->points, imd->npoints * sizeof(iVector));
-      // Get the height of the centre point for reference 
+      // Get the height of the centre point for reference
       SDWORD strHeight = psStructure->z;//map_Height(structX,structY) + 64;
-      //	 Now we got through the shape looking for vertices on the edge 
+      //	 Now we got through the shape looking for vertices on the edge
       for (i = 0; i < imd->npoints; i++)
       {
         if (alteredPoints[i].y <= 0)
@@ -2222,9 +2108,9 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
 
     dv.x = structX - g_player.p.x - terrainMidX * TILE_UNITS;
     dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
-    dv.y = psStructure->z;//map_TileHeight(structX>>TILE_SHIFT, structY>>TILE_SHIFT)+64;  
+    dv.y = psStructure->z;//map_TileHeight(structX>>TILE_SHIFT, structY>>TILE_SHIFT)+64;
 
-    SetBSPObjectPos(structX, dv.y, structY);	// world x,y,z coord of structure ... this is needed for the BSP code
+    SetBSPObjectPos(structX, dv.y, structY);// world x,y,z coord of structure ... this is needed for the BSP code
     /* Push the indentity matrix */
     iV_MatrixBegin();
 
@@ -2260,8 +2146,8 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
     if (godMode)
       buildingBrightness = buildingBrightness;
     else if (getRevealStatus())
-      buildingBrightness = avGetObjLightLevel((BASE_OBJECT*)psStructure, buildingBrightness);
-    brightness = lightDoFogAndIllumination(buildingBrightness, getCentreX() - structX, getCentreZ() - structY, &specular);
+      buildingBrightness = avGetObjLightLevel((BASE_OBJECT *) psStructure, buildingBrightness);
+    UDWORD brightness = lightDoFogAndIllumination(buildingBrightness, getCentreX() - structX, getCentreZ() - structY, &specular);
 
     //first check if partially built - ANOTHER HACK!
     if (psStructure->status == SS_BEING_BUILT OR psStructure->status == SS_BEING_DEMOLISHED)
@@ -2282,8 +2168,8 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
       // It might have weapons on it
       if (psStructure->sDisplay.imd->nconnectors == 1)
       {
-        weaponImd = nullptr;//weapon is gun ecm or sensor
-        mountImd = nullptr;
+        iIMDShape* weaponImd = nullptr;//weapon is gun ecm or sensor
+        iIMDShape* mountImd = nullptr;
         flashImd = nullptr;
         strImd = psStructure->sDisplay.imd;
         //get an imd to draw on the connector priority is weapon, ECM, sensor
@@ -2328,10 +2214,10 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
           pie_MatRotY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
           if (mountImd != nullptr)
           {
-            pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue/3);
+            pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue / 3);
 
             pie_Draw3DShape(mountImd, animFrame, 0, brightness, specular, 0, 0);
-            if (mountImd->nconnectors) { iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y); }
+            if (mountImd->nconnectors) iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y);
           }
           iV_MatrixRotateX(DEG(psStructure->turretPitch));
           pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue);
@@ -2371,14 +2257,13 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
           iV_MatrixBegin();
           iV_TRANSLATE(psStructure->sDisplay.imd->connectors->x, psStructure->sDisplay.imd->connectors->z,
                        psStructure->sDisplay.imd->connectors->y);
-          lImd = getImdFromIndex(MI_LANDING);
+          iIMDShape* lImd = getImdFromIndex(MI_LANDING);
           pie_Draw3DShape(lImd, getStaticTimeValueRange(1024, lImd->numFrames), 0, brightness, specular, 0,
                           0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
           iV_MatrixEnd();
         }
       }
-      else //its a baba machine gun
-      {
+      else//its a baba machine gun
         if (psStructure->asWeaps[0].nStat > 0)
         {
           flashImd = nullptr;
@@ -2422,7 +2307,6 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
             iV_MatrixEnd();
           }
         }
-      }
     }
     imd = psStructure->sDisplay.imd;
     temp = imd->points;
@@ -2435,16 +2319,16 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
     }
     iV_MatrixEnd();
 
-    targetAdd((BASE_OBJECT*)psStructure);
+    targetAdd((BASE_OBJECT *) psStructure);
   }
 }
 
 /*draw the delivery points */
-void renderDeliveryPoint(FLAG_POSITION* psPosition)
+void renderDeliveryPoint(FLAG_POSITION *psPosition)
 {
   iVector dv;
   SDWORD x, y, r;
-  iVector* temp = nullptr;
+  iVector *temp = nullptr;
   SDWORD specular;
   //store the frame number for when deciding what has been clicked on
   psPosition->frameNumber = currentGameFrame;
@@ -2474,12 +2358,12 @@ void renderDeliveryPoint(FLAG_POSITION* psPosition)
     flattenImd(pAssemblyPointIMDs[psPosition->factoryType][psPosition->factoryInc], psPosition->coords.x, psPosition->coords.y, 0);
   }
 
-  scaleMatrix(50);				//they are all big now so make this one smaller too
+  scaleMatrix(50);//they are all big now so make this one smaller too
 
   SDWORD buildingBrightness = pie_MAX_BRIGHT_LEVEL;
 
   buildingBrightness = lightDoFogAndIllumination(buildingBrightness, getCentreX() - psPosition->coords.x,
-                                                 getCentreZ() - psPosition->coords.y, (UDWORD*)&specular);
+                                                 getCentreZ() - psPosition->coords.y, (UDWORD *) &specular);
 
   pie_Draw3DShape(pAssemblyPointIMDs[psPosition->factoryType][psPosition->factoryInc], 0, 0, buildingBrightness, specular,
                   pie_NO_BILINEAR, 0);
@@ -2496,17 +2380,11 @@ void renderDeliveryPoint(FLAG_POSITION* psPosition)
   iV_MatrixEnd();
 }
 
-BOOL renderWallSection(STRUCTURE* psStructure)
+BOOL renderWallSection(STRUCTURE *psStructure)
 {
   //	SDWORD			centreX,centreZ;
-  UDWORD brightness;
-  iIMDShape* imd;
-  SDWORD rotation;
   iVector dv;
-  UDWORD centreHeight;
-  UDWORD pointHeight;
-  iVector* temp;
-  SDWORD shift;
+  iVector *temp;
   UDWORD specular;
   SDWORD sX, sY;
   SDWORD brightVar;
@@ -2540,27 +2418,27 @@ BOOL renderWallSection(STRUCTURE* psStructure)
       /* NOP */
     }
     else if (getRevealStatus())
-      buildingBrightness = avGetObjLightLevel((BASE_OBJECT*)psStructure, buildingBrightness);
+      buildingBrightness = avGetObjLightLevel((BASE_OBJECT *) psStructure, buildingBrightness);
 
-    brightness = lightDoFogAndIllumination(buildingBrightness, getCentreX() - structX, getCentreZ() - structY, &specular);
+    UDWORD brightness = lightDoFogAndIllumination(buildingBrightness, getCentreX() - structX, getCentreZ() - structY, &specular);
 
     //	brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL,centreX-structX,centreZ-structY);
     /* 
     Right, now the tricky bit, we need to bugger about with the coordinates of the imd to make it
     fit tightly to the ground and to neighbours. 
     */
-    imd = psStructure->pStructureType->pBaseIMD;
+    iIMDShape* imd = psStructure->pStructureType->pBaseIMD;
     if (imd != nullptr)
     {
-      // Get a copy of the points 
+      // Get a copy of the points
       memcpy(alteredPoints, imd->points, imd->npoints * sizeof(iVector));
-      // Get the height of the centre point for reference 
-      centreHeight = map_Height(structX, structY);
-      //	 Now we got through the shape looking for vertices on the edge 
+      // Get the height of the centre point for reference
+      UDWORD centreHeight = map_Height(structX, structY);
+      //	 Now we got through the shape looking for vertices on the edge
       for (UDWORD i = 0; i < static_cast<UDWORD>(imd->npoints); i++)
       {
-        pointHeight = map_Height(structX + alteredPoints[i].x, structY - alteredPoints[i].z);
-        shift = centreHeight - pointHeight;
+        UDWORD pointHeight = map_Height(structX + alteredPoints[i].x, structY - alteredPoints[i].z);
+        SDWORD shift = centreHeight - pointHeight;
         alteredPoints[i].y -= shift;
       }
     }
@@ -2569,7 +2447,7 @@ BOOL renderWallSection(STRUCTURE* psStructure)
     dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
     dv.y = map_Height(structX, structY);
 
-    SetBSPObjectPos(structX, dv.y, structY);	// world x,y,z coord of structure ... this is needed for the BSP code
+    SetBSPObjectPos(structX, dv.y, structY);// world x,y,z coord of structure ... this is needed for the BSP code
 
     /* Push the indentity matrix */
     iV_MatrixBegin();
@@ -2584,16 +2462,16 @@ BOOL renderWallSection(STRUCTURE* psStructure)
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
 
-    rotation = DEG(psStructure->direction);
+    SDWORD rotation = DEG(psStructure->direction);
     iV_MatrixRotateY(-rotation);
     //	objectShimmy((BASE_OBJECT*)psStructure);
     if (imd != nullptr)
     {
-      // Make the imd pointer to the vertex list point to ours 
+      // Make the imd pointer to the vertex list point to ours
       temp = imd->points;
       imd->points = alteredPoints;
-      // Actually render it 
-        pie_Draw3DShape(imd, 0, getPlayerColour(psStructure->player), brightness, specular, 0, 0);
+      // Actually render it
+      pie_Draw3DShape(imd, 0, getPlayerColour(psStructure->player), brightness, specular, 0, 0);
       imd->points = temp;
     }
 
@@ -2603,12 +2481,9 @@ BOOL renderWallSection(STRUCTURE* psStructure)
     flattenImd(imd, structX, structY, psStructure->direction);
 
     /* Actually render it */
-    if (psStructure->status == SS_BEING_BUILT OR psStructure->status == SS_BEING_DEMOLISHED OR (psStructure->status ==
-      SS_BEING_BUILT AND psStructure->pStructureType->type == REF_RESOURCE_EXTRACTOR))
-    {
+    if (psStructure->status == SS_BEING_BUILT OR psStructure->status == SS_BEING_DEMOLISHED OR(psStructure->status == SS_BEING_BUILT AND psStructure->pStructureType->type == REF_RESOURCE_EXTRACTOR))
       pie_Draw3DShape(psStructure->sDisplay.imd, 0, getPlayerColour(psStructure->player), brightness, specular, pie_HEIGHT_SCALED,
                       static_cast<SDWORD>(structHeightScale(psStructure) * pie_RAISE_SCALE));
-    }
     else if (psStructure->status == SS_BUILT)
       pie_Draw3DShape(imd, 0, getPlayerColour(psStructure->player), brightness, specular, 0, 0);
 
@@ -2628,7 +2503,7 @@ BOOL renderWallSection(STRUCTURE* psStructure)
 }
 
 /* renderShadow: draws shadow under droid */
-void renderShadow(DROID* psDroid, iIMDShape* psShadowIMD)
+void renderShadow(DROID *psDroid, iIMDShape *psShadowIMD)
 {
   iVector dv;
   UDWORD specular;
@@ -2655,7 +2530,7 @@ void renderShadow(DROID* psDroid, iIMDShape* psShadowIMD)
   if (psDroid->droidType == DROID_TRANSPORTER)
     iV_MatrixRotateY(DEG(-psDroid->direction));
 
-  iVector* pVecTemp = psShadowIMD->points;
+  iVector *pVecTemp = psShadowIMD->points;
   if (psDroid->droidType == DROID_TRANSPORTER)
   {
     flattenImd(psShadowIMD, psDroid->x, psDroid->y, 0);
@@ -2684,11 +2559,11 @@ void renderShadow(DROID* psDroid, iIMDShape* psShadowIMD)
 }
 
 /* Draw the droids */
-void renderDroid(DROID* psDroid)
+void renderDroid(DROID *psDroid)
 {
-  displayComponentObject((BASE_OBJECT*)psDroid);
-  targetAdd((BASE_OBJECT*)psDroid);
-} // end Fn
+  displayComponentObject((BASE_OBJECT *) psDroid);
+  targetAdd((BASE_OBJECT *) psDroid);
+}// end Fn
 
 /* Draws the strobing 3D drag box that is used for multiple selection */
 void drawDragBox(void)
@@ -2706,20 +2581,18 @@ void drawDragBox(void)
     iV_Box(dragBox3D.x1 + dragBox3D.boxColourIndex / 2, dragBox3D.y1 + dragBox3D.boxColourIndex / 2,
            mX - dragBox3D.boxColourIndex / 2, mY - dragBox3D.boxColourIndex / 2, boxPulseColours[dragBox3D.boxColourIndex]);
     if (war_GetTranslucent())
-    {
       pie_UniTransBoxFill(dragBox3D.x1 + dragBox3D.boxColourIndex / 2 + 1, dragBox3D.y1 + dragBox3D.boxColourIndex / 2 + 1,
                           mX - dragBox3D.boxColourIndex / 2 - 1, mY - dragBox3D.boxColourIndex / 2 - 1, 0x00ffffff, 16);
-    }
     Renderer::SetDepthMode(DepthMode::TestAndWrite);
   }
 }
 
 // display reload bars for structures and droids
-void drawWeaponReloadBar(BASE_OBJECT* psObj, WEAPON* psWeap)
+void drawWeaponReloadBar(BASE_OBJECT *psObj, WEAPON *psWeap)
 {
   UDWORD firingStage, damLevel;
   SDWORD scrX, scrY, scrR;
-  STRUCTURE* psStruct;
+  STRUCTURE *psStruct;
 
   /* ****************/
   // display unit resistance instead of reload!
@@ -2727,7 +2600,7 @@ void drawWeaponReloadBar(BASE_OBJECT* psObj, WEAPON* psWeap)
 
   if (ctrlShiftDown() && psObj->type == OBJ_DROID)
   {
-    auto psDroid = (DROID*)psObj;
+    auto psDroid = (DROID *) psObj;
     scrX = psObj->sDisplay.screenX;
     scrY = psObj->sDisplay.screenY;
     scrR = psObj->sDisplay.screenR;
@@ -2752,24 +2625,25 @@ void drawWeaponReloadBar(BASE_OBJECT* psObj, WEAPON* psWeap)
     // no weapon
     return;
 
-  WEAPON_STATS* psStats = asWeaponStats + psWeap->nStat;
+  WEAPON_STATS *psStats = asWeaponStats + psWeap->nStat;
 
   /* Justifiable only when greater than a one second reload 
     or intra salvo time  */
   BOOL bSalvo = FALSE;
   if (psStats->numRounds > 1)
     bSalvo = TRUE;
-  if ((bSalvo AND psStats->reloadTime > GAME_TICKS_PER_SEC) OR psStats->firePause > GAME_TICKS_PER_SEC OR (psObj->type ==
-    OBJ_DROID && vtolDroid((DROID*)psObj)))
+  if ((bSalvo AND psStats->reloadTime > GAME_TICKS_PER_SEC) OR psStats->firePause > GAME_TICKS_PER_SEC OR(psObj->type ==
+                                                                                                              OBJ_DROID &&
+                                                                                                          vtolDroid((DROID *) psObj)))
   {
     SDWORD scale;
     UDWORD interval;
-    if (psObj->type == OBJ_DROID && vtolDroid((DROID*)psObj))
+    if (psObj->type == OBJ_DROID && vtolDroid((DROID *) psObj))
     {
       //deal with VTOLs
-      firingStage = getNumAttackRuns((DROID*)psObj) - ((DROID*)psObj)->sMove.iAttackRuns;
+      firingStage = getNumAttackRuns((DROID *) psObj) - ((DROID *) psObj)->sMove.iAttackRuns;
       //compare with max value
-      interval = getNumAttackRuns((DROID*)psObj);
+      interval = getNumAttackRuns((DROID *) psObj);
     }
     else
     {
@@ -2792,11 +2666,11 @@ void drawWeaponReloadBar(BASE_OBJECT* psObj, WEAPON* psWeap)
     switch (psObj->type)
     {
       case OBJ_DROID:
-        damLevel = PERCENT(((DROID *)psObj)->body, ((DROID *)psObj)->originalBody);
+        damLevel = PERCENT(((DROID *) psObj)->body, ((DROID *) psObj)->originalBody);
         scrY += scrR + 2;
         break;
       case OBJ_STRUCTURE:
-        psStruct = (STRUCTURE*)psObj;
+        psStruct = (STRUCTURE *) psObj;
         damLevel = PERCENT(psStruct->body, structureBody(psStruct));
         scale = std::max(psStruct->pStructureType->baseWidth, psStruct->pStructureType->baseBreadth);
         scrY += scale * 10 - 1;
@@ -2830,7 +2704,7 @@ void drawWeaponReloadBar(BASE_OBJECT* psObj, WEAPON* psWeap)
 
 void drawStructureSelections(void)
 {
-  STRUCTURE* psStruct;
+  STRUCTURE *psStruct;
   SDWORD scrX, scrY, scrR;
   UDWORD longPowerCol;
   uint8_t powerCol;
@@ -2840,7 +2714,7 @@ void drawStructureSelections(void)
   BOOL bMouseOverOwnStructure = FALSE;
   FRACT mulH;
 
-  BASE_OBJECT* psClickedOn = mouseTarget();
+  BASE_OBJECT *psClickedOn = mouseTarget();
   if (psClickedOn != nullptr AND psClickedOn->type == OBJ_STRUCTURE)
   {
     bMouseOverStructure = TRUE;
@@ -2855,10 +2729,9 @@ void drawStructureSelections(void)
     if (clipXY(psStruct->x, psStruct->y))
     {
       /* If it's selected */
-      if (psStruct->selected OR bMouseOverOwnStructure AND psStruct == (STRUCTURE*)psClickedOn AND ((STRUCTURE*)psClickedOn)->
-        status == SS_BUILT
-        /* If it was clipped - reject it */
-        AND psStruct->sDisplay.frameNumber == currentGameFrame)
+      if (psStruct->selected OR bMouseOverOwnStructure AND psStruct == (STRUCTURE *) psClickedOn AND((STRUCTURE *) psClickedOn)->status == SS_BUILT
+                                                                                                                                               /* If it was clipped - reject it */
+                                                                                                                                               AND psStruct->sDisplay.frameNumber == currentGameFrame)
       {
         //----
         scale = std::max(psStruct->pStructureType->baseWidth, psStruct->pStructureType->baseBreadth);
@@ -2877,7 +2750,7 @@ void drawStructureSelections(void)
             health = 100;
         }
         else
-        //show body points
+          //show body points
           health = PERCENT(psStruct->body, structureBody(psStruct));
         if (health > 100)
           health = 100;
@@ -2900,33 +2773,30 @@ void drawStructureSelections(void)
         Renderer::DrawFilledBox(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
         Renderer::DrawFilledBox(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
 
-        drawWeaponReloadBar((BASE_OBJECT*)psStruct, psStruct->asWeaps);
+        drawWeaponReloadBar((BASE_OBJECT *) psStruct, psStruct->asWeaps);
       }
-      else
+      else if (psStruct->status == SS_BEING_BUILT AND psStruct->sDisplay.frameNumber == currentGameFrame)
       {
-        if (psStruct->status == SS_BEING_BUILT AND psStruct->sDisplay.frameNumber == currentGameFrame)
-        {
-          scale = std::max(psStruct->pStructureType->baseWidth, psStruct->pStructureType->baseBreadth);
-          width = scale * 20;
-          scrX = psStruct->sDisplay.screenX;
-          scrY = psStruct->sDisplay.screenY + scale * 10;
-          scrR = width;
+        scale = std::max(psStruct->pStructureType->baseWidth, psStruct->pStructureType->baseBreadth);
+        width = scale * 20;
+        scrX = psStruct->sDisplay.screenX;
+        scrY = psStruct->sDisplay.screenY + scale * 10;
+        scrR = width;
 
-          health = PERCENT(psStruct->currentBuildPts, psStruct->pStructureType->buildPoints);
-          if (health >= 100)
-            health = 100;	// belt and braces
+        health = PERCENT(psStruct->currentBuildPts, psStruct->pStructureType->buildPoints);
+        if (health >= 100)
+          health = 100;// belt and braces
 
-          powerCol = COL_YELLOW;
-          mulH = MAKEFRACT(health) / 100;
-          mulH *= MAKEFRACT(width);
-          health = MAKEINT(mulH);
+        powerCol = COL_YELLOW;
+        mulH = MAKEFRACT(health) / 100;
+        mulH *= MAKEFRACT(width);
+        health = MAKEINT(mulH);
 
-          if (health > width)
-            health = width;
-          health *= 2;
-          Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
-          Renderer::DrawFilledBoxIndex(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, powerCol);
-        }
+        if (health > width)
+          health = width;
+        health *= 2;
+        Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
+        Renderer::DrawFilledBoxIndex(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, powerCol);
       }
     }
   }
@@ -2936,7 +2806,7 @@ void drawStructureSelections(void)
     /* Go thru' all the buildings */
     for (psStruct = apsStructLists[i]; psStruct; psStruct = psStruct->psNext)
     {
-      if (i != selectedPlayer)		// only see enemy buildings being targetted, not yours!
+      if (i != selectedPlayer)// only see enemy buildings being targetted, not yours!
       {
         if (clipXY(psStruct->x, psStruct->y))
         {
@@ -2960,7 +2830,7 @@ void drawStructureSelections(void)
   {
     if (mouseDown(MOUSE_RMB))
     {
-      psStruct = (STRUCTURE*)psClickedOn;
+      psStruct = (STRUCTURE *) psClickedOn;
       if (psStruct->status == SS_BUILT)
       {
         //----
@@ -2980,7 +2850,7 @@ void drawStructureSelections(void)
             health = 100;
         }
         else
-        //show body points
+          //show body points
           health = PERCENT(psStruct->body, structureBody(psStruct));
 
         if (health > REPAIRLEV_HIGH)
@@ -3038,9 +2908,9 @@ UDWORD getTargettingGfx(void)
   }
 }
 
-BOOL eitherSelected(DROID* psDroid)
+BOOL eitherSelected(DROID *psDroid)
 {
-  BASE_OBJECT* psObj;
+  BASE_OBJECT *psObj;
 
   BOOL retVal = FALSE;
   if (psDroid->selected)
@@ -3063,15 +2933,15 @@ BOOL eitherSelected(DROID* psDroid)
   return retVal;
 }
 
-void drawDroidPowerBar(DROID* psDroid) {}
+void drawDroidPowerBar(DROID *psDroid) {}
 
-void drawDroidRanking(DROID* psDroid) {}
+void drawDroidRanking(DROID *psDroid) {}
 
-void drawDroidReloadBar(DROID* psDroid) {}
+void drawDroidReloadBar(DROID *psDroid) {}
 
-BOOL doHighlight(DROID* psDroid) { return TRUE; }
+BOOL doHighlight(DROID *psDroid) { return TRUE; }
 
-void showDroidSelection(DROID* psDroid)
+void showDroidSelection(DROID *psDroid)
 {
   /* First, let's see if we need to - Get out if it's not selected and no appropriate to highlight */
   if (!psDroid->selected AND !doHighlight(psDroid))
@@ -3091,7 +2961,7 @@ void showDroidSelection(DROID* psDroid)
 void drawDeliveryPointSelection(void)
 {
   //draw the selected Delivery Point if any
-  for (FLAG_POSITION* psDelivPoint = apsFlagPosLists[selectedPlayer]; psDelivPoint; psDelivPoint = psDelivPoint->psNext)
+  for (FLAG_POSITION *psDelivPoint = apsFlagPosLists[selectedPlayer]; psDelivPoint; psDelivPoint = psDelivPoint->psNext)
   {
     if (psDelivPoint->selected AND psDelivPoint->frameNumber == currentGameFrame)
     {
@@ -3109,7 +2979,7 @@ void drawDeliveryPointSelection(void)
 void drawDroidSelections(void)
 {
   SDWORD scrX, scrY, scrR;
-  DROID* psDroid;
+  DROID *psDroid;
   UDWORD damage;
   uint8_t powerCol;
   UDWORD longPowerCol;
@@ -3119,7 +2989,7 @@ void drawDroidSelections(void)
   BOOL bMouseOverOwnDroid = FALSE;
   FRACT mulH;
 
-  BASE_OBJECT* psClickedOn = mouseTarget();
+  BASE_OBJECT *psClickedOn = mouseTarget();
   if (psClickedOn != nullptr AND psClickedOn->type == OBJ_DROID)
   {
     bMouseOverDroid = TRUE;
@@ -3141,7 +3011,8 @@ void drawDroidSelections(void)
       bEnergyBars = FALSE;
       bTinyBars = TRUE;
       break;
-    default: Fatal("Invalid energy bar display value");
+    default:
+      Fatal("Invalid energy bar display value");
       break;
   }
 
@@ -3152,8 +3023,7 @@ void drawDroidSelections(void)
     BOOL bBeingTracked = FALSE;
     /* If it's selected and on screen or it's the one the mouse is over OR*/
     // ABSOLUTELY MAD LOGICAL EXPRESSION!!! :-)
-    if ((eitherSelected(psDroid) AND psDroid->sDisplay.frameNumber == currentGameFrame) OR (bMouseOverOwnDroid AND psDroid == (
-      DROID*)psClickedOn) OR (droidUnderRepair(psDroid) AND psDroid->sDisplay.frameNumber == currentGameFrame))
+    if ((eitherSelected(psDroid) AND psDroid->sDisplay.frameNumber == currentGameFrame) OR(bMouseOverOwnDroid AND psDroid == (DROID *) psClickedOn) OR(droidUnderRepair(psDroid) AND psDroid->sDisplay.frameNumber == currentGameFrame))
     {
       damage = PERCENT(psDroid->body, psDroid->originalBody);
 
@@ -3196,20 +3066,17 @@ void drawDroidSelections(void)
           Renderer::DrawFilledBox(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longBoxCol);
           Renderer::DrawFilledBox(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longBoxCol);
         }
+        else if (bTinyBars)
+        {
+          Renderer::DrawFilledBox(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 0x00010101);
+          Renderer::DrawFilledBox(scrX - scrR - 2, scrY - 2, scrX - scrR + 2, scrY + 2, longPowerCol);
+        }
         else
         {
-          if (bTinyBars)
-          {
-            Renderer::DrawFilledBox(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 0x00010101);
-            Renderer::DrawFilledBox(scrX - scrR - 2, scrY - 2, scrX - scrR + 2, scrY + 2, longPowerCol);
-          }
-          else
-          {
-            Renderer::DrawFilledBox(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longPowerCol);
-            Renderer::DrawFilledBox(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longPowerCol);
-            Renderer::DrawFilledBox(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longPowerCol);
-            Renderer::DrawFilledBox(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longPowerCol);
-          }
+          Renderer::DrawFilledBox(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longPowerCol);
+          Renderer::DrawFilledBox(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longPowerCol);
+          Renderer::DrawFilledBox(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longPowerCol);
+          Renderer::DrawFilledBox(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longPowerCol);
         }
       }
       if (bEnergyBars)
@@ -3232,7 +3099,7 @@ void drawDroidSelections(void)
       }
 
       if (bReloadBars)
-        drawWeaponReloadBar((BASE_OBJECT*)psDroid, psDroid->asWeaps);
+        drawWeaponReloadBar((BASE_OBJECT *) psDroid, psDroid->asWeaps);
     }
   }
 
@@ -3243,15 +3110,13 @@ void drawDroidSelections(void)
     {
       if (psClickedOn->player != selectedPlayer AND psClickedOn->sDisplay.frameNumber == currentGameFrame)
       {
-        psDroid = (DROID*)psClickedOn;
+        psDroid = (DROID *) psClickedOn;
         //show resistance values if CTRL/SHIFT depressed
         if (ctrlShiftDown())
-        {
           if (psDroid->resistance)
             damage = PERCENT(psDroid->resistance, droidResistance(psDroid));
           else
             damage = 100;
-        }
         else
           damage = PERCENT(psDroid->body, psDroid->originalBody);
 
@@ -3264,12 +3129,10 @@ void drawDroidSelections(void)
 
         //show resistance values if CTRL/SHIFT depressed
         if (ctrlShiftDown())
-        {
           if (psDroid->resistance)
             mulH = MAKEFRACT(psDroid->resistance) / MAKEFRACT(droidResistance(psDroid));
           else
             mulH = 100;
-        }
         else
           mulH = MAKEFRACT(psDroid->body) / MAKEFRACT(psDroid->originalBody);
         damage = MAKEINT(mulH * MAKEFRACT(psDroid->sDisplay.screenR));
@@ -3314,7 +3177,7 @@ void drawDroidSelections(void)
     }
   }
 
-  for (FEATURE* psFeature = apsFeatureLists[0]; psFeature; psFeature = psFeature->psNext)
+  for (FEATURE *psFeature = apsFeatureLists[0]; psFeature; psFeature = psFeature->psNext)
   {
     if (!psFeature->died AND psFeature->sDisplay.frameNumber == currentGameFrame)
     {
@@ -3355,10 +3218,10 @@ void drawBuildingLines(void)
 }
 
 /* ---------------------------------------------------------------------------- */
-#define GN_X_OFFSET	(28)
+#define GN_X_OFFSET (28)
 #define GN_Y_OFFSET (17)
 
-void drawDroidGroupNumber(DROID* psDroid)
+void drawDroidGroupNumber(DROID *psDroid)
 {
   UDWORD id2;
 
@@ -3410,7 +3273,7 @@ void drawDroidGroupNumber(DROID* psDroid)
   }
   if (bDraw)
   {
-    SDWORD xShift = GN_X_OFFSET;  // yeah yeah, I know
+    SDWORD xShift = GN_X_OFFSET;// yeah yeah, I know
     SDWORD yShift = GN_Y_OFFSET;
     xShift = xShift * pie_GetResScalingFactor() / 100;
     yShift = yShift * pie_GetResScalingFactor() / 100;
@@ -3421,7 +3284,7 @@ void drawDroidGroupNumber(DROID* psDroid)
 }
 
 /* ---------------------------------------------------------------------------- */
-void drawDroidCmndNo(DROID* psDroid)
+void drawDroidCmndNo(DROID *psDroid)
 {
   UDWORD id2;
 
@@ -3471,7 +3334,7 @@ void drawDroidCmndNo(DROID* psDroid)
 
   if (bDraw)
   {
-    SDWORD xShift = GN_X_OFFSET;  // yeah yeah, I know
+    SDWORD xShift = GN_X_OFFSET;// yeah yeah, I know
     SDWORD yShift = GN_Y_OFFSET;
     xShift = xShift * pie_GetResScalingFactor() / 100;
     yShift = yShift * pie_GetResScalingFactor() / 100;
@@ -3483,7 +3346,7 @@ void drawDroidCmndNo(DROID* psDroid)
 /* ---------------------------------------------------------------------------- */
 
 /* ---------------------------------------------------------------------------- */
-void draw3dLine(iVector* src, iVector* dest, uint8_t col)
+void draw3dLine(iVector *src, iVector *dest, uint8_t col)
 {
   iVector null, vec;
   iPoint srcS, destS;
@@ -3530,7 +3393,7 @@ void draw3dLine(iVector* src, iVector* dest, uint8_t col)
 
 /*	Get the onscreen corrdinates of a droid - so we can draw a bounding box - this need to be severely
 	speeded up and the accuracy increased to allow variable size bouding boxes */
-void calcScreenCoords(DROID* psDroid)
+void calcScreenCoords(DROID *psDroid)
 {
   //BOOL	setMouse = FALSE;
   SDWORD centY, centZ;
@@ -3542,7 +3405,7 @@ void calcScreenCoords(DROID* psDroid)
   pie_SETUP_ROTATE_PROJECT;
 
   /* which IMD are we using? */
-  iIMDShape* imd = psDroid->sDisplay.imd;
+  iIMDShape *imd = psDroid->sDisplay.imd;
 
   /* Get it's absolute dimensions */
   SDWORD centX = centY = centZ = 0;
@@ -3595,7 +3458,7 @@ void preprocessTiles(void)
   if (wallDrag.status == DRAG_PLACING OR wallDrag.status == DRAG_DRAGGING)
   {
     /* Ensure the start point is always shown */
-    SET_TILE_HIGHLIGHT(mapTile(wallDrag.x1,wallDrag.y1));
+    SET_TILE_HIGHLIGHT(mapTile(wallDrag.x1, wallDrag.y1));
     if (wallDrag.x1 == wallDrag.x2 OR wallDrag.y1 == wallDrag.y2)
     {
       /* First process the ones inside the wall dragging area */
@@ -3605,14 +3468,12 @@ void preprocessTiles(void)
       down = std::max(wallDrag.y1, wallDrag.y2) + 1;
 
       for (i = left; i < right; i++)
-      {
         for (j = up; j < down; j++)
-          SET_TILE_HIGHLIGHT(mapTile(i,j));
-      }
+          SET_TILE_HIGHLIGHT(mapTile(i, j));
     }
   }
   else
-  /* Only bother if we're placing a building */
+    /* Only bother if we're placing a building */
     if (buildState == BUILD3D_VALID OR buildState == BUILD3D_POS)
     {
       /* Now do the ones inside the building highlight */
@@ -3622,15 +3483,13 @@ void preprocessTiles(void)
       down = buildSite.yBR + 1;
 
       for (i = left; i < right; i++)
-      {
         for (j = up; j < down; j++)
-          SET_TILE_HIGHLIGHT(mapTile(i,j));
-      }
+          SET_TILE_HIGHLIGHT(mapTile(i, j));
       //				tileCount++;
       //				averageHeight+=map_TileHeight(i,j);
     }
 
-  //don't display until we're releasing this feature in an update!
+    //don't display until we're releasing this feature in an update!
 #ifndef DISABLE_BUILD_QUEUE
   if (intBuildSelectMode())
   {
@@ -3642,7 +3501,7 @@ void preprocessTiles(void)
 
     {
       //this highlights ALL constructor units' build sites
-      for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+      for (DROID *psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
       {
         //psDroid = (DROID *)psObj;
         if (psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT)
@@ -3668,10 +3527,8 @@ void preprocessTiles(void)
             }
             //hilight the tiles
             for (i = left; i < right; i++)
-            {
               for (j = up; j < down; j++)
-                SET_TILE_HIGHLIGHT(mapTile(i,j));
-            }
+                SET_TILE_HIGHLIGHT(mapTile(i, j));
           }
           //now look thru' the list of orders to see if more building sites
           for (SDWORD order = 0; order < psDroid->listSize; order++)
@@ -3679,18 +3536,16 @@ void preprocessTiles(void)
             if (psDroid->asOrderList[order].order == DORDER_BUILD)
             {
               //set up coords for tiles
-              size = static_cast<STRUCTURE_STATS*>(psDroid->asOrderList[order].psOrderTarget)->baseWidth;
+              size = static_cast<STRUCTURE_STATS *>(psDroid->asOrderList[order].psOrderTarget)->baseWidth;
               left = (psDroid->asOrderList[order].x >> TILE_SHIFT) - size / 2;
               right = left + size;
-              size = static_cast<STRUCTURE_STATS*>(psDroid->asOrderList[order].psOrderTarget)->baseBreadth;
+              size = static_cast<STRUCTURE_STATS *>(psDroid->asOrderList[order].psOrderTarget)->baseBreadth;
               up = (psDroid->asOrderList[order].y >> TILE_SHIFT) - size / 2;
               down = up + size;
               //hilight the tiles
               for (i = left; i < right; i++)
-              {
                 for (j = up; j < down; j++)
-                  SET_TILE_HIGHLIGHT(mapTile(i,j));
-              }
+                  SET_TILE_HIGHLIGHT(mapTile(i, j));
             }
             else if (psDroid->asOrderList[order].order == DORDER_LINEBUILD)
             {
@@ -3713,10 +3568,8 @@ void preprocessTiles(void)
               }
               //hilight the tiles
               for (i = left; i <= right; i++)
-              {
                 for (j = up; j <= down; j++)
-                  SET_TILE_HIGHLIGHT(mapTile(i,j));
-              }
+                  SET_TILE_HIGHLIGHT(mapTile(i, j));
             }
           }
         }
@@ -3725,7 +3578,7 @@ void preprocessTiles(void)
   }
 #endif
   //	if(tileCount)
-  //	{													  
+  //	{
 
   //		averageHeight = averageHeight/tileCount;
   //	}
@@ -3844,13 +3697,13 @@ void scaleMatrix(UDWORD percent)
     return;
 
   float scaleFactor = static_cast<float>(percent) / 100.0f;
-  
+
   // Use Transform::Scale for clean API
   Transform::Scale(scaleFactor);
 }
 
 /* Flattens an imd to the landscape and handles 4 different rotations */
-iIMDShape* flattenImd(iIMDShape* imd, UDWORD structX, UDWORD structY, UDWORD direction)
+iIMDShape *flattenImd(iIMDShape *imd, UDWORD structX, UDWORD structY, UDWORD direction)
 {
   UDWORD i;
   UDWORD pointHeight;
@@ -3919,8 +3772,8 @@ iIMDShape* flattenImd(iIMDShape* imd, UDWORD structX, UDWORD structY, UDWORD dir
       }
       break;
 
-    default: DBERROR(("Weirdy direction for a structure in renderWall"));
-      break;
+    default:
+      Fatal("Weirdy direction for a structure in renderWall");
   }
   imd->points = alteredPoints;
   return imd;
@@ -3948,7 +3801,7 @@ void getDefaultColours(void)
 void drawTerrainTile(UDWORD i, UDWORD j)//hardware only
 {
   SDWORD actualX, actualY;
-  MAPTILE* psTile;
+  MAPTILE *psTile;
   BOOL bOutlined;
   UDWORD tileNumber;
   UDWORD renderFlag;
@@ -3973,7 +3826,7 @@ void drawTerrainTile(UDWORD i, UDWORD j)//hardware only
 #endif
 
   /* Let's just get out now if we're not supposed to draw it */
-  if (actualX < 0 OR actualY < 0 OR actualX > mapWidth - 1 OR actualY > mapHeight - 1)
+  if (actualX<0 OR actualY<0 OR actualX> mapWidth - 1 OR actualY> mapHeight - 1)
   {
     psTile = &edgeTile;
     CLEAR_TILE_HIGHLIGHT(psTile);
@@ -3982,10 +3835,10 @@ void drawTerrainTile(UDWORD i, UDWORD j)//hardware only
   {
     psTile = mapTile(actualX, actualY);
 #ifdef SHOW_ZONES
-    if (!fpathBlockingTile(actualX, actualY) || TERRAIN_TYPE(psTile) == TER_WATER) { zone = gwGetZone(actualX, actualY); }
+    if (!fpathBlockingTile(actualX, actualY) || TERRAIN_TYPE(psTile) == TER_WATER) zone = gwGetZone(actualX, actualY);
 #endif
 #ifdef SHOW_GATEWAYS
-    if (psTile->tileInfoBits & BITS_GATEWAY) { zone = gwGetZone(actualX, actualY); }
+    if (psTile->tileInfoBits & BITS_GATEWAY) zone = gwGetZone(actualX, actualY);
 #endif
   }
 
@@ -4000,12 +3853,10 @@ void drawTerrainTile(UDWORD i, UDWORD j)//hardware only
     tileNumber = RiverBedTileID;
 
 #if defined(SHOW_ZONES)
-  if (zone != 0) { tileNumber = zone; }
+  if (zone != 0) tileNumber = zone;
 #elif defined(SHOW_GATEWAYS)
   if (psTile->tileInfoBits & BITS_GATEWAY)
-  {
     tileNumber = 55;//zone;
-  }
 #endif
 
   /* Is the tile highlighted? Perhaps because there's a building foundation on it */
@@ -4017,7 +3868,7 @@ void drawTerrainTile(UDWORD i, UDWORD j)//hardware only
     bOutlined = TRUE;
     //set tilenumber
     //		tileNumber = FOUNDATION_TEXTURE;
-    if (i < LAND_XGRD - 1 AND j < LAND_YGRD - 1)		// FIXME
+    if (i < LAND_XGRD - 1 AND j < LAND_YGRD - 1)// FIXME
     {
       if (outlineColour3D == outlineOK3D)
       {
@@ -4151,7 +4002,7 @@ void drawTerrainTile(UDWORD i, UDWORD j)//hardware only
 //
 void drawTerrainWEdgeTile(UDWORD i, UDWORD j)
 {
-  MAPTILE* psTile;
+  MAPTILE *psTile;
   iPoint offset;
   PIEVERTEX aVrts[3];
 
@@ -4161,7 +4012,7 @@ void drawTerrainWEdgeTile(UDWORD i, UDWORD j)
   UDWORD actualY = playerZTile + i;
 
   /* Let's just get out now if we're not supposed to draw it */
-  if (actualX < 0 OR actualY < 0 OR actualX > mapWidth - 1 OR actualY > mapHeight - 1)
+  if (actualX<0 OR actualY<0 OR actualX> mapWidth - 1 OR actualY> mapHeight - 1)
   {
     psTile = &edgeTile;
     CLEAR_TILE_HIGHLIGHT(psTile);
@@ -4266,7 +4117,7 @@ void drawTerrainWEdgeTile(UDWORD i, UDWORD j)
 
 // Render a water tile.
 //
-void drawTerrainWaterTile(UDWORD i, UDWORD j)	//hardware only
+void drawTerrainWaterTile(UDWORD i, UDWORD j)//hardware only
 {
   iPoint offset;
   PIEVERTEX aVrts[3];
@@ -4277,10 +4128,10 @@ void drawTerrainWaterTile(UDWORD i, UDWORD j)	//hardware only
   UDWORD actualY = playerZTile + i;
 
   /* Let's just get out now if we're not supposed to draw it */
-  if (actualX < 0 OR actualY < 0 OR actualX > mapWidth - 1 OR actualY > mapHeight - 1)
+  if (actualX<0 OR actualY<0 OR actualX> mapWidth - 1 OR actualY> mapHeight - 1)
     return;
 
-  MAPTILE* psTile = mapTile(actualX, actualY);
+  MAPTILE *psTile = mapTile(actualX, actualY);
 
   // If it's a water tile then draw the water
   if (TERRAIN_TYPE(psTile) == TER_WATER)
@@ -4400,7 +4251,7 @@ void trackHeight(SDWORD desiredHeight)
     UDWORD desPitch = 360 - getDesiredPitch();
 
     /* Do nothing if we're within 2 degrees of optimum */
-    if (fabs(pitch - desPitch) < 2) // near enough
+    if (fabs(pitch - desPitch) < 2)// near enough
     {
       /*NOP*/
     }
@@ -4408,7 +4259,7 @@ void trackHeight(SDWORD desiredHeight)
     /* Force adjust if too low - stops near z clip */
     else if (pitch > desPitch)
     {
-      angConcern = DEG(360-pitch);
+      angConcern = DEG(360 - pitch);
       aSep = static_cast<FRACT>(angConcern - g_player.r.x);
       aAccel = MAKEINT(ACCEL_CONSTANT * aSep - VELOCITY_CONSTANT * static_cast<FRACT>(aSpeed));
       aSpeed += MAKEINT(static_cast<FRACT>(aAccel) * fraction);
@@ -4417,7 +4268,7 @@ void trackHeight(SDWORD desiredHeight)
     else
     {
       /* Else, move towards player's last selected pitch */
-      angConcern = DEG(360-desPitch);
+      angConcern = DEG(360 - desPitch);
       aSep = static_cast<FRACT>(angConcern - g_player.r.x);
       aAccel = MAKEINT(ACCEL_CONSTANT * aSep - VELOCITY_CONSTANT * static_cast<FRACT>(aSpeed));
       aSpeed += MAKEINT(static_cast<FRACT>(aAccel) * fraction);
@@ -4440,7 +4291,7 @@ void toggleEnergyBars(void)
 void toggleReloadBarDisplay(void) { bReloadBars = !bReloadBars; }
 
 //void	assignSensorTarget( DROID *psDroid )
-void assignSensorTarget(BASE_OBJECT* psObj)
+void assignSensorTarget(BASE_OBJECT *psObj)
 {
   bSensorTargetting = TRUE;
   lastTargetAssignation = gameTime2;
@@ -4469,7 +4320,7 @@ void processSensorTarget(void)
       //if(!psSensorDroid->died)
       if (!psSensorObj->died AND psSensorObj->sDisplay.frameNumber == currentGameFrame)
       {
-        SWORD x = /*mouseX();*/psSensorObj->sDisplay.screenX;
+        SWORD x = /*mouseX();*/ psSensorObj->sDisplay.screenX;
         SWORD y = psSensorObj->sDisplay.screenY;
         if (!gamePaused())
           index = IMAGE_BLUE1 + getStaticTimeValueRange(1020, 5);
@@ -4484,17 +4335,17 @@ void processSensorTarget(void)
         SWORD x1 = x + offset;
         SWORD y1 = y + offset;
 
-        iV_Line(x0, y0, x0 + 8, y0,COL_WHITE);
-        iV_Line(x0, y0, x0, y0 + 8,COL_WHITE);
+        iV_Line(x0, y0, x0 + 8, y0, COL_WHITE);
+        iV_Line(x0, y0, x0, y0 + 8, COL_WHITE);
 
-        iV_Line(x1, y0, x1 - 8, y0,COL_WHITE);
-        iV_Line(x1, y0, x1, y0 + 8,COL_WHITE);
+        iV_Line(x1, y0, x1 - 8, y0, COL_WHITE);
+        iV_Line(x1, y0, x1, y0 + 8, COL_WHITE);
 
-        iV_Line(x1, y1, x1 - 8, y1,COL_WHITE);
-        iV_Line(x1, y1, x1, y1 - 8,COL_WHITE);
+        iV_Line(x1, y1, x1 - 8, y1, COL_WHITE);
+        iV_Line(x1, y1, x1, y1 - 8, COL_WHITE);
 
-        iV_Line(x0, y1, x0 + 8, y1,COL_WHITE);
-        iV_Line(x0, y1, x0, y1 - 8,COL_WHITE);
+        iV_Line(x0, y1, x0 + 8, y1, COL_WHITE);
+        iV_Line(x0, y1, x0, y1 - 8, COL_WHITE);
       }
       else
         bSensorTargetting = FALSE;
@@ -4520,16 +4371,16 @@ void processDestinationTarget(void)
       SWORD x1 = x + offset;
       SWORD y1 = y + offset;
 
-      iV_BoxFill(x0, y0, x0 + 2, y0 + 2,COL_WHITE);
+      iV_BoxFill(x0, y0, x0 + 2, y0 + 2, COL_WHITE);
       //		iV_Line(x0,y0,x0,y0+2,COL_WHITE);
 
-      iV_BoxFill(x1 - 2, y0 - 2, x1, y0,COL_WHITE);
+      iV_BoxFill(x1 - 2, y0 - 2, x1, y0, COL_WHITE);
       //		iV_Line(x1,y0,x1,y0+2,COL_WHITE);
 
-      iV_BoxFill(x1 - 2, y1 - 2, x1, y1,COL_WHITE);
+      iV_BoxFill(x1 - 2, y1 - 2, x1, y1, COL_WHITE);
       //		iV_Line(x1,y1,x1,y1-2,COL_WHITE);
 
-      iV_BoxFill(x0, y1, x0 + 2, y1 + 2,COL_WHITE);
+      iV_BoxFill(x0, y1, x0 + 2, y1 + 2, COL_WHITE);
       //		iV_Line(x0,y1,x0,y1-2,COL_WHITE);
     }
     else
@@ -4558,19 +4409,17 @@ void testEffect2(UDWORD player)
   UDWORD gameDiv;
   UDWORD i;
 
-  for (STRUCTURE* psStructure = apsStructLists[player]; psStructure; psStructure = psStructure->psNext)
+  for (STRUCTURE *psStructure = apsStructLists[player]; psStructure; psStructure = psStructure->psNext)
   {
     if (psStructure->status == SS_BUILT)
     {
       if (psStructure->pStructureType->type == REF_POWER_GEN AND psStructure->visible[selectedPlayer])
       {
-        auto psPowerGen = (POWER_GEN*)psStructure->pFunctionality;
+        auto psPowerGen = (POWER_GEN *) psStructure->pFunctionality;
         UDWORD numConnected = 0;
         for (i = 0; i < NUM_POWER_MODULES; i++)
-        {
           if (psPowerGen->apResExtractors[i])
             numConnected++;
-        }
         /* No effect if nothing connected */
         if (!numConnected)
           //return;
@@ -4584,9 +4433,10 @@ void testEffect2(UDWORD player)
             val = 4;
             break;
           case 3:
-          case 4: default:
+          case 4:
+          default:
             gameDiv = 1080;
-            val = 3;	  // really fast!!!
+            val = 3;// really fast!!!
             break;
         }
 
@@ -4596,40 +4446,40 @@ void testEffect2(UDWORD player)
         /* New addition - it shows how many are connected... */
         for (i = 0; i < numConnected; i++)
         {
-          radius = 32 - i * 2;	// around the spire
+          radius = 32 - i * 2;// around the spire
           xDif = radius * SINd(val);
           yDif = radius * COSd(val);
 
           pos.x = psStructure->x + static_cast<SDWORD>(xDif);
           pos.z = psStructure->y + static_cast<SDWORD>(yDif);
-          pos.y = map_Height(pos.x, pos.z) + 64 + i * 20;	// 64 up to get to base of spire
-          effectGiveAuxVar(50);	// half normal plasma size...
-          addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE, nullptr, 0);
+          pos.y = map_Height(pos.x, pos.z) + 64 + i * 20;// 64 up to get to base of spire
+          effectGiveAuxVar(50);                          // half normal plasma size...
+          addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, FALSE, nullptr, 0);
 
           pos.x = psStructure->x - static_cast<SDWORD>(xDif);
           pos.z = psStructure->y - static_cast<SDWORD>(yDif);
           //					pos.y = map_Height(pos.x,pos.z) + 64 + (i*20);	// 64 up to get to base of spire
-          effectGiveAuxVar(50);	// half normal plasma size...
+          effectGiveAuxVar(50);// half normal plasma size...
 
-          addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE, nullptr, 0);
+          addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, FALSE, nullptr, 0);
         }
       }
       /* Might be a re-arm pad! */
       else if (psStructure->pStructureType->type == REF_REARM_PAD AND psStructure->visible[selectedPlayer])
       {
-        auto psReArmPad = (REARM_PAD*)psStructure->pFunctionality;
-        BASE_OBJECT* psChosenObj = psReArmPad->psObj;
+        auto psReArmPad = (REARM_PAD *) psStructure->pFunctionality;
+        BASE_OBJECT *psChosenObj = psReArmPad->psObj;
         if (psChosenObj != nullptr)
         {
-          if (((DROID*)psChosenObj)->visible[selectedPlayer])
+          if (((DROID *) psChosenObj)->visible[selectedPlayer])
           {
             UWORD bFXSize = 0;
-            auto psDroid = (DROID*)psChosenObj;
+            auto psDroid = (DROID *) psChosenObj;
             if (!psDroid->died AND psDroid->action == DACTION_WAITDURINGREARM)
               bFXSize = 30;
             /* Then it's repairing...? */
             if (!gamePaused())
-              val = lastSpinVal = getTimeValueRange(720, 360);	// grab an angle - 4 seconds cyclic
+              val = lastSpinVal = getTimeValueRange(720, 360);// grab an angle - 4 seconds cyclic
             else
               val = lastSpinVal;
             radius = psStructure->sDisplay.imd->radius;
@@ -4638,13 +4488,13 @@ void testEffect2(UDWORD player)
             pos.x = psStructure->x + static_cast<SDWORD>(xDif);
             pos.z = psStructure->y + static_cast<SDWORD>(yDif);
             pos.y = map_Height(pos.x, pos.z) + psStructure->sDisplay.imd->ymax;
-            effectGiveAuxVar(30 + bFXSize);	// half normal plasma size...
-            addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE, nullptr, 0);
+            effectGiveAuxVar(30 + bFXSize);// half normal plasma size...
+            addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, FALSE, nullptr, 0);
             pos.x = psStructure->x - static_cast<SDWORD>(xDif);
-            pos.z = psStructure->y - static_cast<SDWORD>(yDif);	// buildings are level!
-            //				pos.y = map_Height(pos.x,pos.z) + psStructure->sDisplay->ymax; 
-            effectGiveAuxVar(30 + bFXSize);	// half normal plasma size...
-            addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE, nullptr, 0);
+            pos.z = psStructure->y - static_cast<SDWORD>(yDif);// buildings are level!
+            //				pos.y = map_Height(pos.x,pos.z) + psStructure->sDisplay->ymax;
+            effectGiveAuxVar(30 + bFXSize);// half normal plasma size...
+            addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, FALSE, nullptr, 0);
           }
         }
       }
@@ -4662,10 +4512,8 @@ void testEffect(void)
     if (bMultiPlayer)
     {
       for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-      {
         if (isHumanPlayer(i) AND apsStructLists[i])
           testEffect2(i);
-      }
     }
     else if (apsStructLists[0])
       testEffect2(0);
@@ -4674,19 +4522,18 @@ void testEffect(void)
 
 void showDroidSensorRanges(void)
 {
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID *psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
     //		if(psDroid->selected)
-    showSensorRange2((BASE_OBJECT*)psDroid);
+    showSensorRange2((BASE_OBJECT *) psDroid);
 
-  for (STRUCTURE* psStruct = apsStructLists[selectedPlayer]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE *psStruct = apsStructLists[selectedPlayer]; psStruct; psStruct = psStruct->psNext)
     //		if(psStruct->selected)
-    showSensorRange2((BASE_OBJECT*)psStruct);
+    showSensorRange2((BASE_OBJECT *) psStruct);
 }
 
-void showSensorRange1(DROID* psDroid)
+void showSensorRange1(DROID *psDroid)
 {
   iVector pos;
-
 
   UDWORD angle = gameTime % 3600;
   SDWORD val = angle / 10;
@@ -4697,12 +4544,12 @@ void showSensorRange1(DROID* psDroid)
 
   pos.x = psDroid->x - static_cast<SDWORD>(xDif);
   pos.z = psDroid->y - static_cast<SDWORD>(yDif);
-  pos.y = map_Height(pos.x, pos.z) + 16;	// 64 up to get to base of spire
-  effectGiveAuxVar(80);	// half normal plasma size...
-  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE, nullptr, 0);
+  pos.y = map_Height(pos.x, pos.z) + 16;// 64 up to get to base of spire
+  effectGiveAuxVar(80);                 // half normal plasma size...
+  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, FALSE, nullptr, 0);
 }
 
-void showSensorRange2(BASE_OBJECT* psObj)
+void showSensorRange2(BASE_OBJECT *psObj)
 {
   UDWORD sensorRange;
   iVector pos;
@@ -4712,12 +4559,12 @@ void showSensorRange2(BASE_OBJECT* psObj)
   {
     if (psObj->type == OBJ_DROID)
     {
-      auto psDroid = (DROID*)psObj;
+      auto psDroid = (DROID *) psObj;
       sensorRange = asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].range;
     }
     else
     {
-      auto psStruct = (STRUCTURE*)psObj;
+      auto psStruct = (STRUCTURE *) psObj;
       sensorRange = psStruct->sensorRange;
       bBuilding = TRUE;
     }
@@ -4728,12 +4575,12 @@ void showSensorRange2(BASE_OBJECT* psObj)
 
     pos.x = psObj->x - static_cast<SDWORD>(xDif);
     pos.z = psObj->y - static_cast<SDWORD>(yDif);
-    pos.y = map_Height(pos.x, pos.z) + 16;	// 64 up to get to base of spire
-    effectGiveAuxVar(80);	// half normal plasma size...
+    pos.y = map_Height(pos.x, pos.z) + 16;// 64 up to get to base of spire
+    effectGiveAuxVar(80);                 // half normal plasma size...
     if (bBuilding)
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
+      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL, FALSE, nullptr, 0);
     else
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE, nullptr, 0);
+      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, FALSE, nullptr, 0);
   }
 }
 
@@ -4746,7 +4593,7 @@ void debugToggleSensorDisplay(void)
 }
 
 /*returns the graphic ID for a droid rank*/
-UDWORD getDroidRankGraphic(DROID* psDroid)
+UDWORD getDroidRankGraphic(DROID *psDroid)
 {
   /* Not found yet */
   UDWORD gfxId = UDWORD_MAX;
@@ -4792,20 +4639,20 @@ UDWORD getDroidRankGraphic(DROID* psDroid)
 	Will render a graphic depiction of the droid's present rank.
 	BY : Alex McLean.
 */
-void drawDroidRank(DROID* psDroid)
+void drawDroidRank(DROID *psDroid)
 {
   UDWORD gfxId = getDroidRankGraphic(psDroid);
 
   /* Did we get one? - We should have... */
   if (gfxId != UDWORD_MAX)
-    /* Render the rank graphic at the correct location */ // remove hardcoded numbers?!
+    /* Render the rank graphic at the correct location */// remove hardcoded numbers?!
     iV_DrawTransImage(IntImages, gfxId, psDroid->sDisplay.screenX + 20, psDroid->sDisplay.screenY + 8);
 }
 
 /*	DOES : Assumes matrix context set and that z-buffer write is force enabled (Always). 
 	Will render a graphic depiction of the droid's present rank.
 */
-void drawDroidSensorLock(DROID* psDroid)
+void drawDroidSensorLock(DROID *psDroid)
 {
   //if on fire support duty - must be locked to a Sensor Droid/Structure
   if (orderState(psDroid, DORDER_FIRESUPPORT))
@@ -4817,7 +4664,7 @@ static void doConstructionLines(void)
 {
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
-    for (DROID* psDroid = apsDroidLists[i]; psDroid; psDroid = psDroid->psNext)
+    for (DROID *psDroid = apsDroidLists[i]; psDroid; psDroid = psDroid->psNext)
     {
       if (clipXY(psDroid->x, psDroid->y))
       {
@@ -4828,17 +4675,17 @@ static void doConstructionLines(void)
             if (psDroid->psTarget)
             {
               if (psDroid->psTarget->type == OBJ_STRUCTURE)
-                addConstructionLine(psDroid, (STRUCTURE*)psDroid->psTarget);
+                addConstructionLine(psDroid, (STRUCTURE *) psDroid->psTarget);
             }
           }
 
           else if (psDroid->action == DACTION_DEMOLISH OR psDroid->action == DACTION_REPAIR OR psDroid->action ==
-            DACTION_CLEARWRECK OR psDroid->action == DACTION_RESTORE)
+                   DACTION_CLEARWRECK OR psDroid->action == DACTION_RESTORE)
           {
             if (psDroid->psActionTarget)
             {
               if (psDroid->psActionTarget->type == OBJ_STRUCTURE)
-                addConstructionLine(psDroid, (STRUCTURE*)psDroid->psActionTarget);
+                addConstructionLine(psDroid, (STRUCTURE *) psDroid->psActionTarget);
             }
           }
         }
@@ -4848,7 +4695,7 @@ static void doConstructionLines(void)
   Renderer::SetDepthMode(DepthMode::TestAndWrite);
 }
 
-static void addConstructionLine(DROID* psDroid, STRUCTURE* psStructure)
+static void addConstructionLine(DROID *psDroid, STRUCTURE *psStructure)
 {
   PIEVERTEX pts[3];
   iPoint pt1, pt2, pt3;
@@ -4875,7 +4722,7 @@ static void addConstructionLine(DROID* psDroid, STRUCTURE* psStructure)
   pie_MatEnd();
 
   UDWORD pointIndex = rand() % (psStructure->sDisplay.imd->npoints - 1);
-  iVector* point = &psStructure->sDisplay.imd->points[pointIndex];
+  iVector *point = &psStructure->sDisplay.imd->points[pointIndex];
 
   each.x = psStructure->x + point->x;
   SDWORD realY = MAKEINT(structHeightScale(psStructure) * point->y);
@@ -4885,7 +4732,7 @@ static void addConstructionLine(DROID* psDroid, STRUCTURE* psStructure)
   if (ONEINEIGHT)
   {
     effectSetSize(30);
-    addEffect(&each, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,TRUE, getImdFromIndex(MI_PLASMA), 0);
+    addEffect(&each, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED, TRUE, getImdFromIndex(MI_PLASMA), 0);
   }
 
   vec.x = each.x - g_player.p.x - terrainMidX * TILE_UNITS;
@@ -4954,8 +4801,7 @@ static void addConstructionLine(DROID* psDroid, STRUCTURE* psStructure)
   pts[2].specular.argb = 0;
 
   /* Only do if at least one point is on-screen */
-  if ((pts[0].sx > 0 AND pts[0].sx < DISP_WIDTH() AND pts[0].sy > 0 AND pts[0].sy < DISP_HEIGHT) OR (pts[1].sx > 0 AND pts[1].
-    sx < DISP_WIDTH() AND pts[1].sy > 0 AND pts[1].sy < DISP_HEIGHT) OR (pts[2].sx > 0 AND pts[2].sx < DISP_WIDTH() AND pts[2]
-    .sy > 0 AND pts[2].sy < DISP_HEIGHT))
-    pie_TransColouredTriangle((PIEVERTEX*)&pts, colour, trans);
+  if ((pts[0].sx > 0 AND pts[0].sx < DISP_WIDTH() AND pts[0].sy > 0 AND pts[0].sy < DISP_HEIGHT) OR(pts[1].sx > 0 AND pts[1].sx < DISP_WIDTH() AND pts[1].sy > 0 AND pts[1].sy < DISP_HEIGHT) OR(pts[2].sx > 0 AND pts[2].sx < DISP_WIDTH() AND pts[2]
+                                                                                                                                                                                                                                   .sy > 0 AND pts[2].sy < DISP_HEIGHT))
+    pie_TransColouredTriangle((PIEVERTEX *) &pts, colour, trans);
 }

@@ -195,7 +195,7 @@ BOOL Initialize()
     g_listener.OrientTop = { 0, 1, 0 };
     
     g_bInitialized = TRUE;
-    DBPRINTF(("AudioSystem: Initialized successfully\n"));
+    DebugTrace("AudioSystem: Initialized successfully\n");
     return TRUE;
 }
 
@@ -249,7 +249,7 @@ void Shutdown()
     if (g_pXAudio2) { g_pXAudio2->Release(); g_pXAudio2 = nullptr; }
     
     g_bInitialized = FALSE;
-    DBPRINTF(("AudioSystem: Shutdown complete\n"));
+    DebugTrace("AudioSystem: Shutdown complete\n");
 }
 
 BOOL IsInitialized() { return g_bInitialized; }

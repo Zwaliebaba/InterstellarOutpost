@@ -2938,7 +2938,7 @@ void moveUpdateDroidPos(DROID* psDroid, FRACT dx, FRACT dy)
     else
     {
       /* dreadful last-ditch crash-avoiding hack - sort this! - GJ */
-      DBPRINTF(("**** droid about to go off map - fixed ****\n"));
+      DebugTrace("**** droid about to go off map - fixed ****\n");
       destroyDroid(psDroid);
     }
   }
@@ -3150,7 +3150,7 @@ void moveUpdatePersonModel(DROID* psDroid, SDWORD speed, SDWORD direction)
       // Only add the animation if the droid is on screen, saves memory and time.
       if (clipXY(psDroid->x, psDroid->y))
       {
-        DBPRINTF(("Added person run anim\n"));
+        DebugTrace("Added person run anim\n");
         psDroid->psCurAnim = animObj_Add(psDroid, ID_ANIM_DROIDRUN, 0, 0);
       }
     }
@@ -3162,7 +3162,7 @@ void moveUpdatePersonModel(DROID* psDroid, SDWORD speed, SDWORD direction)
         bRet = animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID);
         ASSERT_TEXT(bRet == TRUE, "moveUpdatePersonModel : animObj_Remove failed");
         psDroid->psCurAnim = nullptr;
-        DBPRINTF(("Removed person run anim\n"));
+        DebugTrace("Removed person run anim\n");
       }
     }
   }
@@ -3379,7 +3379,7 @@ void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, uin
     if (psDroid->psCurAnim != nullptr)
     {
       if (animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->uwID) == FALSE)
-        DBPRINTF(("moveUpdateCyborgModel: couldn't remove walk anim\n"));
+        DebugTrace("moveUpdateCyborgModel: couldn't remove walk anim\n");
       psDroid->psCurAnim = nullptr;
     }
 
@@ -3449,7 +3449,7 @@ void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, uin
     if (psDroid->psCurAnim != nullptr)
       if ((psDroid->psCurAnim->uwID == ID_ANIM_CYBORG_RUN || psDroid->psCurAnim->uwID == ID_ANIM_SUPERCYBORG_RUN || psDroid->psCurAnim->uwID ==
         ID_ANIM_CYBORG_PACK_RUN) && (animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->uwID) == FALSE))
-        DBPRINTF(("moveUpdateCyborgModel: couldn't remove walk anim\n"));
+        DebugTrace("moveUpdateCyborgModel: couldn't remove walk anim\n");
 
     /* add jumping or landing anim */
     if ((oldStatus == MOVEPOINTTOPOINT) && (psDroid->sMove.Status == MOVEINACTIVE))
@@ -3790,7 +3790,7 @@ void moveUpdateDroid(DROID* psDroid)
           tangle = vectorToAngle(tx, ty);
 
           if (psDroid->droidType == DROID_TRANSPORTER)
-            DBPRINTF(("a) dir %d,%d (%d)\n",tx,ty,tangle));
+            DebugTrace("a) dir {},{} ({})\n",tx,ty,tangle);
 
           moveSpeed = moveCalcDroidSpeed(psDroid);
           moveDir = MAKEINT(tangle);

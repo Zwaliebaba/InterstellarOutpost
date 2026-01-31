@@ -33,7 +33,6 @@
     <ClCompile Include="Cursor.cpp" />
     <ClCompile Include="D3drender.cpp" />
     <ClCompile Include="Dderror.cpp" />
-    <ClCompile Include="DDSTextureLoader.cpp" />
     <ClCompile Include="DescriptorHeap.cpp" />
     <ClCompile Include="DX12Backend.cpp" />
     <ClCompile Include="Dx6TexMan.cpp" />
@@ -167,7 +166,6 @@
     <ClInclude Include="DataReader.h" />
     <ClInclude Include="DataWriter.h" />
     <ClInclude Include="Dderror.h" />
-    <ClInclude Include="DDSTextureLoader.h" />
     <ClInclude Include="Debug.h" />
     <ClInclude Include="DescriptorHeap.h" />
     <ClInclude Include="DeviceNotify.h" />

@@ -557,7 +557,7 @@ BOOL recvDroid(NETMSG* m)
   if (!pT)
   {
     NETlogEntry("Couldn't find template to build recvd droid. val = player", 0, player);
-    DBPRINTF(("Couldn't find template to build recvd droid"));
+    DebugTrace("Couldn't find template to build recvd droid");
     sendRequestDroid(id);						// request the droid instead.
     return FALSE;
   }
@@ -1213,7 +1213,7 @@ BOOL sendRequestDroid(UDWORD droidId)
   NetAdd(msg, 0, droidId);
   NetAdd(msg, 4, player2dpid[selectedPlayer]);
 
-  DBPRINTF(("multibot: unknown droid %d, requesting info\n"));
+  DebugTrace("multibot: unknown droid {} requesting info\n", droidId);
 
   msg.type = NET_REQUESTDROID;
   msg.size = sizeof(DPID) + sizeof(UDWORD);

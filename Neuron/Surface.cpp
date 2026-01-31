@@ -169,5 +169,5 @@ void surfShutDown(void)
 {
   /* In DX9 with managed pool, textures are cleaned up automatically */
   /* Individual texture releases happen through surfRelease calls */
-  DBPRINTF(("D3D9: surfShutDown complete\n"));
+  DebugTrace("D3D9: surfShutDown complete\n");
 }

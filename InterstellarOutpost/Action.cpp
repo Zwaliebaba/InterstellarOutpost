@@ -191,79 +191,10 @@ BOOL actionInsideMinRange(DROID* psDroid, BASE_OBJECT* psObj)
   return FALSE;
 }
 
-/* Find a new location by a structure when building */
-/*static BOOL actionNewBuildPos(DROID *psDroid, UDWORD *pX, UDWORD *pY)
-{
-	//STRUCTURE_STATS		*psStructStats;
-	BASE_STATS				*psStats;
-
-	// get the structure stats
-	switch (psDroid->action)
-	{
-	case DACTION_MOVETOBUILD:
-	case DACTION_FOUNDATION_WANDER:
-		if ( psDroid->order == DORDER_BUILD || psDroid->order == DORDER_LINEBUILD )
-		{
-			//psStructStats = (STRUCTURE_STATS *)psDroid->psTarStats;
-			psStats = psDroid->psTarStats;
-		}
-		else
-		{
-			ASSERT_TEXT(psDroid->order == DORDER_HELPBUILD,
-				"actionNewBuildPos: invalid order"));
-			//psStructStats = ((STRUCTURE *)psDroid->psTarget)->pStructureType;
-			psStats = (BASE_STATS *)((STRUCTURE *)psDroid->psTarget)->pStructureType;
-		}
-		break;
-	case DACTION_BUILD:
-	case DACTION_BUILDWANDER:
-	case DACTION_MOVETODEMOLISH:
-	//case DACTION_MOVETOREPAIR:
-	case DACTION_MOVETORESTORE:
-		//psStructStats = ((STRUCTURE *)psDroid->psTarget)->pStructureType;
-		psStats = (BASE_STATS *)((STRUCTURE *)psDroid->psTarget)->pStructureType;
-		break;
-	case DACTION_MOVETOREPAIR:
-	case DACTION_MOVETOREARM:
-		psStats = (BASE_STATS *)((STRUCTURE *)psDroid->psActionTarget)->pStructureType;
-		break;
-	case DACTION_MOVETOCLEAR:
-		psStats = (BASE_STATS *)((FEATURE *)psDroid->psTarget)->psStats;
-		break;
-	default:
-		ASSERT_TEXT(FALSE,
-			"actionNewBuildPos: invalid action"));
-		return FALSE;
-		break;
-	}
-	//	//	"actionNewBuildPos: invalid structure stats pointer"));
-
-	// find a new destination
-	//if (getDroidDestination(psStructStats, psDroid->orderX, psDroid->orderY,pX,pY))
-	if (psDroid->action == DACTION_MOVETOREARM OR psDroid->action == DACTION_MOVETOREPAIR)
-	{
-		//use action target
-		if (getDroidDestination(psStats, psDroid->actionX, psDroid->actionY, pX, pY))
-		{
-			return TRUE;
-		}
-	}
-	else
-	{
-		//use order target
-		if (getDroidDestination(psStats, psDroid->orderX, psDroid->orderY, pX, pY))
-		{
-			return TRUE;
-		}
-	}
-
-	return FALSE;
-}*/
-
 // Realign turret
 void actionAlignTurret(BASE_OBJECT* psObj)
 {
-  UWORD tRot, tPitch, nearest;
+  UWORD tRot, tPitch, nearest = 0;
   //get the maximum rotation this frame
 
   //rotation = (psDroid->turretRotRate * frameTime) / (4 * GAME_TICKS_PER_SEC);
@@ -593,7 +524,7 @@ void actionAddVtolAttackRun(DROID* psDroid)
 
   if (iX <= 0 || iY <= 0 || iX > static_cast<SDWORD>(GetWidthOfMap() << TILE_SHIFT) || iY > static_cast<SDWORD>(GetHeightOfMap() <<
     TILE_SHIFT))
-    DBPRINTF(("*** actionAddVtolAttackRun: run off map! ***\n"));
+    DebugTrace("*** actionAddVtolAttackRun: run off map! ***\n");
   else
     moveDroidToDirect(psDroid, iX, iY);
 
@@ -1919,7 +1850,7 @@ void actionUpdateDroid(DROID* psDroid)
       if (!actionVTOLLandingPos(psDroid, &droidX, &droidY))
       {
         // totally bunged up - give up
-        DBPRINTF(("DACTION_MOVETOREARM: couldn't find a clear tile near rearm pad - RTB\n"));
+        DebugTrace("DACTION_MOVETOREARM: couldn't find a clear tile near rearm pad - RTB\n");
         orderDroid(psDroid, DORDER_RTB);
         break;
       }

@@ -417,7 +417,7 @@ BOOL loadRenderMode()
 
 BOOL saveConfig()
 {
-  DBPRINTF(("Writing prefs to registry\n"));
+  DebugTrace("Writing prefs to registry\n");
 
   // //////////////////////////
   // fxvol and cdvol
@@ -451,7 +451,7 @@ BOOL saveConfig()
     setWarzoneKeyNumeric("colour", getPlayerColour(0)); // favourite colour.
   else
   {
-    DBPRINTF(("Writing multiplay prefs to registry\n"));
+    DebugTrace("Writing multiplay prefs to registry\n");
     if (NetPlay.bHost && ingame.localJoiningInProgress)
       setWarzoneKeyString("gameName", game.name);            //  last hosted game
     setWarzoneKeyString("mapName", game.map);                //  map name	

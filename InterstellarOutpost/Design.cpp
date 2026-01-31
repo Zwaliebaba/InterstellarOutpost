@@ -1101,7 +1101,7 @@ char* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
 
     if (strlen(aCurrName) + strlen(pStr) > WIDG_MAXSTR)
     {
-      DBPRINTF(("GetDefaultTemplateName: name string too long %s+%s\n",aCurrName,pStr));
+      DebugTrace("GetDefaultTemplateName: name string too long {}+{}\n", aCurrName, pStr);
       return nullptr;
     }
 
@@ -1116,7 +1116,7 @@ char* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
 
     if (strlen(aCurrName) + strlen(pStr) > WIDG_MAXSTR)
     {
-      DBPRINTF(("GetDefaultTemplateName: name string too long %s+%s\n",aCurrName,pStr));
+      DebugTrace("GetDefaultTemplateName: name string too long {}+{}\n", aCurrName, pStr);
       return nullptr;
     }
 
@@ -1943,7 +1943,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_
         sButInit.majorID += 1;
         if (sButInit.majorID >= WFORM_MAXMAJOR)
         {
-          DBPRINTF(("Too many buttons for component form"));
+          DebugTrace("Too many buttons for component form");
           return FALSE;
         }
       }
@@ -1964,7 +1964,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_
         sButInit.minorID += 1;
         if (sButInit.minorID >= WFORM_MAXMINOR)
         {
-          DBPRINTF(("Too many buttons for component form"));
+          DebugTrace("Too many buttons for component form");
           return FALSE;
         }
       }

@@ -103,7 +103,7 @@ void heapReport(void);
 	heapCreate(ppsHeap, size, init, ext)
 
 #define HEAP_ALLOC(psHeap, ppObject) \
-	heapAlloc(psHeap, ppObject)
+	heapAlloc(psHeap, (void **)ppObject)
 
 #endif
 

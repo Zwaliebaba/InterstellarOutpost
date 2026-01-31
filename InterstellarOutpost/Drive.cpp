@@ -70,7 +70,7 @@ void driveInitVars(BOOL Restart)
 {
   if (WasDriving && !Restart)
   {
-    DBPRINTF(("driveInitVars: WasDriving\n"));
+    DebugTrace("driveInitVars: WasDriving\n");
     DrivingAudioTrack = -1;
     psDrivenDroid = nullptr;
     DoFollowRangeCheck = TRUE;
@@ -84,7 +84,7 @@ void driveInitVars(BOOL Restart)
   }
   else
   {
-    DBPRINTF(("driveInitVars: Driving\n"));
+    DebugTrace("driveInitVars: Driving\n");
     DrivingAudioTrack = -1;
     psDrivenDroid = nullptr;
     DoFollowRangeCheck = TRUE;
@@ -129,7 +129,7 @@ BOOL StartDriverMode(DROID* psOldDroid)
           //					psDroid->sMove.Status = MOVEDRIVE;
         }
         psDrivenDroid = psDroid;
-        DBPRINTF(("New driven droid\n"));
+        DebugTrace("New driven droid\n");
       }
       else if (psDroid != psDrivenDroid)
       {
@@ -167,7 +167,7 @@ BOOL StartDriverMode(DROID* psOldDroid)
 
     if (DriveInterfaceEnabled)
     {
-      DBPRINTF(("Interface enabled1 ! Disabling drive control\n"));
+      DebugTrace("Interface enabled1 ! Disabling drive control\n");
       DriveControlEnabled = FALSE;
     }
     else
@@ -175,7 +175,7 @@ BOOL StartDriverMode(DROID* psOldDroid)
 
     if (psLastDriven != psDrivenDroid)
     {
-      DBPRINTF(("camAllignWithTarget\n"));
+      DebugTrace("camAllignWithTarget\n");
       camAllignWithTarget((BASE_OBJECT*)psDrivenDroid);
     }
 
@@ -196,7 +196,7 @@ void ChangeDriver(void)
 
   if (psDrivenDroid != nullptr)
   {
-    DBPRINTF(("Driver Changed\n"));
+    DebugTrace("Driver Changed\n");
 
     for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
       if ((psDroid->sMove.Status == MOVEDRIVE))
@@ -216,7 +216,7 @@ void StopDriverMode(void)
 
   if (psDrivenDroid != nullptr)
   {
-    DBPRINTF(("Drive mode canceled\n"));
+    DebugTrace("Drive mode canceled\n");
 
     psDrivenDroid = nullptr;
 
@@ -632,7 +632,7 @@ void driveEnableTactical(void)
 {
   StartTacticalScroll(TRUE);
   TacticalActive = TRUE;
-  DBPRINTF(("Tactical Mode Activated\n"));
+  DebugTrace("Tactical Mode Activated\n");
 }
 
 // Disable Tactical order mode.
@@ -646,7 +646,7 @@ void driveDisableTactical(void)
     //	SetMouseRange(0,16,16,639-16,479-16);
     //	SetMousePos(0,320,160);
     TacticalActive = FALSE;
-    DBPRINTF(("Tactical Mode Canceled\n"));
+    DebugTrace("Tactical Mode Canceled\n");
   }
 }
 
@@ -659,7 +659,7 @@ void driveTacticalSelectionChanged(void)
   if (TacticalActive && psDrivenDroid)
   {
     StartTacticalScrollObj(TRUE, (BASE_OBJECT*)psDrivenDroid);
-    DBPRINTF(("driveTacticalSelectionChanged\n"));
+    DebugTrace("driveTacticalSelectionChanged\n");
   }
 }
 

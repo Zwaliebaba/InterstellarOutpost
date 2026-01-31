@@ -105,7 +105,7 @@ void ptrList_FreeElement(PTRLIST* ptrList, void* psElement)
 {
   
   if (HEAP_FREE(ptrList->psElementHeap, psElement) == FALSE)
-    DBPRINTF(("ptrList_FreeElement: couldn't free element\n"));
+    DebugTrace("ptrList_FreeElement: couldn't free element\n");
 }
 
 void ptrList_InsertElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)

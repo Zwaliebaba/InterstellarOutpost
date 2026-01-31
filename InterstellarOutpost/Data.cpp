@@ -643,7 +643,7 @@ static BOOL dataHWTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
   // tile loader.
   if (bTilesPCXLoaded)
   {
-    DBPRINTF(("Reloading terrain tiles\n"));
+    DebugTrace("Reloading terrain tiles\n");
 
     if (!pie_PCXLoadMemToBuffer((int8*)pBuffer, &tilesPCX, nullptr))
     {
@@ -653,7 +653,7 @@ static BOOL dataHWTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
   }
   else
   {
-    DBPRINTF(("Loading terrain tiles\n"));
+    DebugTrace("Loading terrain tiles\n");
     if (!iV_PCXLoadMem((int8*)pBuffer, &tilesPCX, nullptr))
     {
       DBERROR(("HWTERTILES load failed"));
@@ -675,7 +675,7 @@ static BOOL dataHWTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
     bTilesPCXLoaded = TRUE;
     *ppData = &tilesPCX;
   }
-  DBPRINTF(("HW Tiles loaded\n"));
+  DebugTrace("HW Tiles loaded\n");
   return TRUE;
 }
 
@@ -717,7 +717,7 @@ static BOOL bufferTexPageLoad(const char* pBuffer, UDWORD size, void** ppData)
   texfile[254] = 0;
   resToLower(texfile);
 
-  DBPRINTF(("{} texturepage ...\n",texfile));
+  DebugTrace("{} texturepage ...\n", texfile);
 
   if (war_GetAdditive()) //(war_GetTranslucent())
   {
@@ -752,7 +752,7 @@ static BOOL bufferTexPageLoad(const char* pBuffer, UDWORD size, void** ppData)
   SetLastResourceFilename(texfile);
   SetLastResourceHash(texfile);
 
-  DBPRINTF(("{} texturepage added (len=%d)\n",texfile,strlen(texfile)));
+  DebugTrace("{} texturepage added (len={})\n", texfile, strlen(texfile));
 
   // see if this texture page has already been loaded
   if (resPresent("TEXPAGE", texfile))
@@ -943,7 +943,7 @@ static BOOL dataScriptLoad(const char* pBuffer, UDWORD size, void** ppData)
   calcCheatHash(pBuffer, size,CHEAT_SCRIPT);
 
 #ifndef NOSCRIPT
-  DBPRINTF(("COMPILING SCRIPT ...%s\n",GetLastResourceFilename()));
+  DebugTrace("COMPILING SCRIPT ...{}\n", GetLastResourceFilename());
   // make sure the memory system uses normal malloc for a compile
   psHeap = memGetBlockHeap();
   memSetBlockHeap(nullptr);
@@ -974,7 +974,7 @@ static BOOL dataScriptLoadVals(const char* pBuffer, UDWORD size, void** ppData)
   if (saveFlag)
     return TRUE;
 
-  DBPRINTF(("Loading script data {}\n",GetLastResourceFilename()));
+  DebugTrace("Loading script data {}\n", GetLastResourceFilename());
 
   if (!scrvLoad(pBuffer, size))
     return FALSE;

@@ -280,7 +280,7 @@ void stackPrintTop(void)
   if (stackPeek(&sVal, 0))
     cpPrintVal(&sVal);
   else
-    DBPRINTF(("STACK EMPTY"));
+    DebugTrace("STACK EMPTY");
 #endif
 }
 
@@ -467,7 +467,7 @@ void stackShutDown(void)
   STACK_CHUNK* psCurr,* psNext;
 
   if ((psCurrChunk != psStackBase) && (currEntry != 0))
-    DBPRINTF(("stackShutDown: stack is not empty on shutdown"));
+    DebugTrace("stackShutDown: stack is not empty on shutdown");
 
   for (psCurr = psStackBase; psCurr != nullptr; psCurr = psNext)
   {

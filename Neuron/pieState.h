@@ -103,6 +103,7 @@ extern void pie_SetFogColour(UDWORD colour);
 extern UDWORD pie_GetFogColour(void);
 //render states
 extern void pie_SetTexturePage(SDWORD num);
+extern SDWORD pie_GetTexturePage(void);
 extern void pie_SetBilinear(BOOL bilinearOn);
 extern BOOL pie_GetBilinear(void);
 

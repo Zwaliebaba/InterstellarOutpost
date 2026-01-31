@@ -112,7 +112,7 @@ void strresDestroy(STR_RES* psRes)
         FREE(psBlock->apStrings[i - psBlock->idStart]);
 #ifdef _DEBUG
       else if (i < psRes->nextID)
-        DBPRINTF(("strresDestroy: No string loaded for id %d\n", i));
+        DebugTrace("strresDestroy: No string loaded for id {}\n", i);
 #endif
     }
     psNext = psBlock->psNext;

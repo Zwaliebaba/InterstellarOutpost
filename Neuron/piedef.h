@@ -52,7 +52,7 @@ constexpr float HALF_PI_F = 1.57079632679489661923f;
 // Depth/projection constants
 #define	MAX_Z					(32000.0f)
 #define	INV_MAX_Z				(0.00003125f)			//1/32000
-#define MIN_STRETCHED_Z			256
+#define MIN_STRETCHED_Z			4						// Minimum depth before vertex is rejected (d3dz = rz/4, so rz < 16 is rejected)
 #define	LONG_WAY				(1<<15)
 #define	LONG_TEST				(1<<14)
 #define INTERFACE_DEPTH			(MAX_Z - 1.0f)

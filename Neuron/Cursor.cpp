@@ -150,7 +150,7 @@ BOOL cursorInitialise(void)
   cursorY = 0;
   cursorFrames = 0;
   
-  DBPRINTF(("D3D9: Cursor system initialized\n"));
+  DebugTrace("D3D9: Cursor system initialized\n");
   return TRUE;
 }
 
@@ -165,7 +165,7 @@ void cursorShutDown(void)
   RELEASE(psCursorTexture);
   DeleteCriticalSection(&sSurfaceCritical);
   
-  DBPRINTF(("D3D9: Cursor system shutdown\n"));
+  DebugTrace("D3D9: Cursor system shutdown\n");
 }
 
 /*
@@ -238,7 +238,7 @@ BOOL cursorLoad(uint8_t* pData, UDWORD width, UDWORD height, UDWORD frames, PALE
 
   LeaveCriticalSection(&sSurfaceCritical);
   
-  DBPRINTF(("D3D9: Cursor loaded - %dx%d, %d frames\n", width, height, frames));
+  DebugTrace("D3D9: Cursor loaded - {}x{}, {} frames\n", width, height, frames);
   return TRUE;
 }
 
@@ -265,7 +265,7 @@ BOOL cursorStart(void)
   // Set thread priority
   SetThreadPriority(hCursorThread, THREAD_PRIORITY_ABOVE_NORMAL);
 
-  DBPRINTF(("D3D9: Cursor thread started\n"));
+  DebugTrace("D3D9: Cursor thread started\n");
   return TRUE;
 }
 
@@ -287,7 +287,7 @@ void cursorStop(void)
   CloseHandle(hCursorThread);
   hCursorThread = nullptr;
 
-  DBPRINTF(("D3D9: Cursor thread stopped\n"));
+  DebugTrace("D3D9: Cursor thread stopped\n");
 }
 
 /*

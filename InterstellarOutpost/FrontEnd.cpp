@@ -948,7 +948,7 @@ void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, cha
 {
   W_LABINIT sLabInit;
 
-  DBPRINTF(("addText : %s\n",txt));
+  DebugTrace("addText : {}\n", txt);
   memset(&sLabInit, 0, sizeof(W_LABINIT));
   sLabInit.formID = FormID;
   sLabInit.id = id;

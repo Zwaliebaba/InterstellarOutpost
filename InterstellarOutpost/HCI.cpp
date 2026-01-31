@@ -1179,7 +1179,7 @@ INT_RETVAL intRunWidgets(void)
     if (runLoadSave(TRUE)) // check for file name.
       if (strlen(sRequestResult))
       {
-        DBPRINTF(("Returned %s", sRequestResult));
+        DebugTrace("Returned {}", sRequestResult);
         if (bRequestLoad)
         {
           //					loadGame(sRequestResult,TRUE,FALSE,TRUE);
@@ -1347,7 +1347,7 @@ INT_RETVAL intRunWidgets(void)
   case IDMISSIONRES_QUIT:        // mission quit
   case INTINGAMEOP_QUIT_CONFIRM: // esc quit confrim
   case IDOPT_QUIT:               // options screen quit
-    DBPRINTF(("HCI Quit %d\n", retID));
+    DebugTrace("HCI Quit {}\n", retID);
     intResetScreen(FALSE);
     // clearMissionWidgets();
     quitting = TRUE;
@@ -1570,7 +1570,7 @@ INT_RETVAL intRunWidgets(void)
   INT_RETVAL retCode = INT_NONE;
   if (quitting)
   {
-    DBPRINTF(("INT_QUIT 1\n"));
+    DebugTrace("INT_QUIT 1\n");
     retCode = INT_QUIT;
   }
   else if (retID || intMode == INT_EDIT || intMode == INT_MISSIONRES || widgOverID != 0)
@@ -1578,7 +1578,7 @@ INT_RETVAL intRunWidgets(void)
   if ((testPlayerHasLost() OR(testPlayerHasWon() AND !bMultiPlayer))AND // yeah yeah yeah - I know....
       (intMode != INT_MISSIONRES) AND !getDebugMappingStatus())
   {
-    DBPRINTF(("PlayerHasLost Or Won\n"));
+    DebugTrace("PlayerHasLost Or Won\n");
     intResetScreen(TRUE);
     retCode = INT_QUIT;
     quitting = TRUE;
@@ -4165,7 +4165,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
   //	if ((objMode==IOBJ_RESEARCH) && bInTutorial)
   if (bInTutorial)
   {
-    DBPRINTF(("Go with object open callback!\n"));
+    DebugTrace("Go with object open callback!\n");
     eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_OBJECTOPEN));
   }
 
@@ -4220,7 +4220,7 @@ void intRemoveObject(void)
 
   if (bInTutorial)
   {
-    DBPRINTF(("Go with object close callback!\n"));
+    DebugTrace("Go with object close callback!\n");
     eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_OBJECTCLOSE));
   }
 }
@@ -6545,7 +6545,7 @@ BOOL intSelectDroidsInDroidCluster(DROID *psCurDroid)
     SelectDroid(NearDroids[i].psDroid);
 
   //	intRefreshScreen();
-  DBPRINTF(("Selected %d droids\n", NumSelected));
+  DebugTrace("Selected {} droids\n", NumSelected);
 
   return TRUE;
 }
@@ -6709,7 +6709,7 @@ void orderResearch(void)
 // reorder the commanders
 void orderDroids(void)
 {
-  DBPRINTF(("orderUnit\n"));
+  DebugTrace("orderUnit\n");
 
   // bubble sort on the ID - first built will always be first in the list
   for (SDWORD i = 0; i < MAX_OBJECTS; i++)

@@ -159,7 +159,7 @@ UDWORD getComponentRadius(BASE_STATS* psComponent)
 
   /* VTOL bombs are only stats allowed to have NULL ComponentIMD */
   if ((StatIsComponent(psComponent) != COMP_WEAPON) || ((WEAPON_STATS*)psComponent)->weaponSubClass != WSC_BOMB)
-    DBPRINTF(("ComponentPIE == NULL : File : {} Line : {}\n", __FILE__, __LINE__));
+    DebugTrace("ComponentPIE == NULL : File : {} Line : {}\n", __FILE__, __LINE__);
 
   return COMPONENT_RADIUS;
 }
@@ -171,7 +171,7 @@ UDWORD getResearchRadius(BASE_STATS* Stat)
   if (ResearchIMD)
     return GetRadius(ResearchIMD);
 
-  DBPRINTF(("ResearchPIE == NULL : File : {} Line : {}\n", __FILE__, __LINE__));
+  DebugTrace("ResearchPIE == NULL : File : {} Line : {}\n", __FILE__, __LINE__);
 
   return 100;
 }
@@ -428,7 +428,7 @@ void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector* Positi
 
   /* VTOL bombs are only stats allowed to have NULL ComponentIMD */
   if ((ComponentIMD == nullptr) && ((StatIsComponent(Stat) != COMP_WEAPON) || ((WEAPON_STATS*)Stat)->weaponSubClass != WSC_BOMB))
-    DBPRINTF(("ComponentPIE == NULL : File : %s Line : %d\n", __FILE__, __LINE__));
+    DebugTrace("ComponentPIE == NULL : File : {} Line : {}\n", __FILE__, __LINE__);
 
   if (MountIMD)
     pie_Draw3DShape(MountIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,

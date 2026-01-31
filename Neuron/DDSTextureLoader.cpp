@@ -1,227 +1,158 @@
 #include "pch.h"
 #include "DDSTextureLoader.h"
-#include "FileSys.h"
-#include "Debug.h"
+#include "LoaderHelpers.h"
 
-#ifdef _MSC_VER
-#pragma warning(disable : 4061 4062)
-#endif
-
-using namespace Neuron;
-using namespace Neuron::Graphics;
-
-//--------------------------------------------------------------------------------------
-// DDS file structure definitions
-//--------------------------------------------------------------------------------------
 namespace
 {
-#pragma pack(push, 1)
-
-  constexpr uint32_t DDS_MAGIC = 0x20534444;  // "DDS "
-
-  struct DdsPixelFormat
-  {
-    uint32_t size;
-    uint32_t flags;
-    uint32_t fourCC;
-    uint32_t rgbBitCount;
-    uint32_t rBitMask;
-    uint32_t gBitMask;
-    uint32_t bBitMask;
-    uint32_t aBitMask;
-  };
-
-  constexpr uint32_t DDS_FOURCC = 0x00000004;
-  constexpr uint32_t DDS_RGB = 0x00000040;
-  constexpr uint32_t DDS_LUMINANCE = 0x00020000;
-  constexpr uint32_t DDS_ALPHA = 0x00000002;
-  constexpr uint32_t DDS_BUMPDUDV = 0x00080000;
-  constexpr uint32_t DDS_HEADER_FLAGS_VOLUME = 0x00800000;
-  constexpr uint32_t DDS_HEIGHT = 0x00000002;
-  constexpr uint32_t DDS_CUBEMAP = 0x00000200;
-  constexpr uint32_t DDS_CUBEMAP_ALLFACES = 0x0000FC00;
-
-  struct DdsHeader
-  {
-    uint32_t size;
-    uint32_t flags;
-    uint32_t height;
-    uint32_t width;
-    uint32_t pitchOrLinearSize;
-    uint32_t depth;
-    uint32_t mipMapCount;
-    uint32_t reserved1[11];
-    DdsPixelFormat ddspf;
-    uint32_t caps;
-    uint32_t caps2;
-    uint32_t caps3;
-    uint32_t caps4;
-    uint32_t reserved2;
-  };
-
-  struct DdsHeaderDxt10
-  {
-    DXGI_FORMAT dxgiFormat;
-    uint32_t resourceDimension;
-    uint32_t miscFlag;
-    uint32_t arraySize;
-    uint32_t miscFlags2;
-  };
-
-#pragma pack(pop)
-
-  static_assert(sizeof(DdsPixelFormat) == 32, "DDS pixel format size mismatch");
-  static_assert(sizeof(DdsHeader) == 124, "DDS Header size mismatch");
-  static_assert(sizeof(DdsHeaderDxt10) == 20, "DDS DX10 Extended Header size mismatch");
-
-  constexpr size_t DDS_MIN_HEADER_SIZE = sizeof(uint32_t) + sizeof(DdsHeader);
-  constexpr size_t DDS_DX10_HEADER_SIZE = sizeof(uint32_t) + sizeof(DdsHeader) + sizeof(DdsHeaderDxt10);
-
   //--------------------------------------------------------------------------------------
-  uint32_t CountMips(uint32_t _width, uint32_t _height) noexcept
+  HRESULT LoadTextureDataFromMemory(_In_reads_(ddsDataSize) const uint8_t* ddsData, size_t ddsDataSize, const DDS_HEADER** header,
+                                    const uint8_t** bitData, size_t* bitSize) noexcept
   {
-    if (_width == 0 || _height == 0)
-      return 0;
+    if (!header || !bitData || !bitSize)
+      return E_POINTER;
 
-    uint32_t count = 1;
-    while (_width > 1 || _height > 1)
+    *bitSize = 0;
+
+    if (ddsDataSize > UINT32_MAX)
+      return E_FAIL;
+
+    if (ddsDataSize < (sizeof(uint32_t) + sizeof(DDS_HEADER)))
+      return E_FAIL;
+
+    // DDS files always start with the same magic number ("DDS ")
+    const auto dwMagicNumber = *reinterpret_cast<const uint32_t*>(ddsData);
+    if (dwMagicNumber != DDS_MAGIC)
+      return E_FAIL;
+
+    auto hdr = reinterpret_cast<const DDS_HEADER*>(ddsData + sizeof(uint32_t));
+
+    // Verify header to validate DDS file
+    if (hdr->size != sizeof(DDS_HEADER) || hdr->ddspf.size != sizeof(DDS_PIXELFORMAT))
+      return E_FAIL;
+
+    // Check for DX10 extension
+    if ((hdr->ddspf.flags & DDS_FOURCC) && (MAKEFOURCC('D', 'X', '1', '0') == hdr->ddspf.fourCC))
     {
-      _width >>= 1;
-      _height >>= 1;
-      count++;
+      // We don't support the new DX10 header for Direct3D 9
+      return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
     }
-    return count;
+
+    // setup the pointers in the process request
+    *header = hdr;
+    auto offset = sizeof(uint32_t) + sizeof(DDS_HEADER);
+    *bitData = ddsData + offset;
+    *bitSize = ddsDataSize - offset;
+
+    return S_OK;
   }
 
   //--------------------------------------------------------------------------------------
-  size_t BitsPerPixel(DXGI_FORMAT _format) noexcept
+  // Return the BPP for a particular format
+  //--------------------------------------------------------------------------------------
+  size_t BitsPerPixel(_In_ D3DFORMAT fmt) noexcept
   {
-    switch (_format)
+    switch (static_cast<int>(fmt))
     {
-    case DXGI_FORMAT_R32G32B32A32_TYPELESS:
-    case DXGI_FORMAT_R32G32B32A32_FLOAT:
-    case DXGI_FORMAT_R32G32B32A32_UINT:
-    case DXGI_FORMAT_R32G32B32A32_SINT:
-      return 128;
+      case D3DFMT_A32B32G32R32F:
+        return 128;
 
-    case DXGI_FORMAT_R32G32B32_TYPELESS:
-    case DXGI_FORMAT_R32G32B32_FLOAT:
-    case DXGI_FORMAT_R32G32B32_UINT:
-    case DXGI_FORMAT_R32G32B32_SINT:
-      return 96;
+      case D3DFMT_A16B16G16R16:
+      case D3DFMT_Q16W16V16U16:
+      case D3DFMT_A16B16G16R16F:
+      case D3DFMT_G32R32F:
+        return 64;
 
-    case DXGI_FORMAT_R16G16B16A16_TYPELESS:
-    case DXGI_FORMAT_R16G16B16A16_FLOAT:
-    case DXGI_FORMAT_R16G16B16A16_UNORM:
-    case DXGI_FORMAT_R16G16B16A16_UINT:
-    case DXGI_FORMAT_R16G16B16A16_SNORM:
-    case DXGI_FORMAT_R16G16B16A16_SINT:
-    case DXGI_FORMAT_R32G32_TYPELESS:
-    case DXGI_FORMAT_R32G32_FLOAT:
-    case DXGI_FORMAT_R32G32_UINT:
-    case DXGI_FORMAT_R32G32_SINT:
-    case DXGI_FORMAT_R32G8X24_TYPELESS:
-    case DXGI_FORMAT_D32_FLOAT_S8X24_UINT:
-    case DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS:
-    case DXGI_FORMAT_X32_TYPELESS_G8X24_UINT:
-      return 64;
+      case D3DFMT_A8R8G8B8:
+      case D3DFMT_X8R8G8B8:
+      case D3DFMT_A2B10G10R10:
+      case D3DFMT_A8B8G8R8:
+      case D3DFMT_X8B8G8R8:
+      case D3DFMT_G16R16:
+      case D3DFMT_A2R10G10B10:
+      case D3DFMT_Q8W8V8U8:
+      case D3DFMT_V16U16:
+      case D3DFMT_X8L8V8U8:
+      case D3DFMT_A2W10V10U10:
+      case D3DFMT_D32:
+      case D3DFMT_D24S8:
+      case D3DFMT_D24X8:
+      case D3DFMT_D24X4S4:
+      case D3DFMT_D32F_LOCKABLE:
+      case D3DFMT_D24FS8:
+      case D3DFMT_INDEX32:
+      case D3DFMT_G16R16F:
+      case D3DFMT_R32F:
+#if !defined(D3D_DISABLE_9EX)
+      case D3DFMT_D32_LOCKABLE:
+#endif
+        return 32;
 
-    case DXGI_FORMAT_R10G10B10A2_TYPELESS:
-    case DXGI_FORMAT_R10G10B10A2_UNORM:
-    case DXGI_FORMAT_R10G10B10A2_UINT:
-    case DXGI_FORMAT_R11G11B10_FLOAT:
-    case DXGI_FORMAT_R8G8B8A8_TYPELESS:
-    case DXGI_FORMAT_R8G8B8A8_UNORM:
-    case DXGI_FORMAT_R8G8B8A8_UNORM_SRGB:
-    case DXGI_FORMAT_R8G8B8A8_UINT:
-    case DXGI_FORMAT_R8G8B8A8_SNORM:
-    case DXGI_FORMAT_R8G8B8A8_SINT:
-    case DXGI_FORMAT_R16G16_TYPELESS:
-    case DXGI_FORMAT_R16G16_FLOAT:
-    case DXGI_FORMAT_R16G16_UNORM:
-    case DXGI_FORMAT_R16G16_UINT:
-    case DXGI_FORMAT_R16G16_SNORM:
-    case DXGI_FORMAT_R16G16_SINT:
-    case DXGI_FORMAT_R32_TYPELESS:
-    case DXGI_FORMAT_D32_FLOAT:
-    case DXGI_FORMAT_R32_FLOAT:
-    case DXGI_FORMAT_R32_UINT:
-    case DXGI_FORMAT_R32_SINT:
-    case DXGI_FORMAT_R24G8_TYPELESS:
-    case DXGI_FORMAT_D24_UNORM_S8_UINT:
-    case DXGI_FORMAT_R24_UNORM_X8_TYPELESS:
-    case DXGI_FORMAT_X24_TYPELESS_G8_UINT:
-    case DXGI_FORMAT_R9G9B9E5_SHAREDEXP:
-    case DXGI_FORMAT_R8G8_B8G8_UNORM:
-    case DXGI_FORMAT_G8R8_G8B8_UNORM:
-    case DXGI_FORMAT_B8G8R8A8_UNORM:
-    case DXGI_FORMAT_B8G8R8X8_UNORM:
-    case DXGI_FORMAT_R10G10B10_XR_BIAS_A2_UNORM:
-    case DXGI_FORMAT_B8G8R8A8_TYPELESS:
-    case DXGI_FORMAT_B8G8R8A8_UNORM_SRGB:
-    case DXGI_FORMAT_B8G8R8X8_TYPELESS:
-    case DXGI_FORMAT_B8G8R8X8_UNORM_SRGB:
-      return 32;
+      case D3DFMT_R8G8B8:
+        return 24;
 
-    case DXGI_FORMAT_R8G8_TYPELESS:
-    case DXGI_FORMAT_R8G8_UNORM:
-    case DXGI_FORMAT_R8G8_UINT:
-    case DXGI_FORMAT_R8G8_SNORM:
-    case DXGI_FORMAT_R8G8_SINT:
-    case DXGI_FORMAT_R16_TYPELESS:
-    case DXGI_FORMAT_R16_FLOAT:
-    case DXGI_FORMAT_D16_UNORM:
-    case DXGI_FORMAT_R16_UNORM:
-    case DXGI_FORMAT_R16_UINT:
-    case DXGI_FORMAT_R16_SNORM:
-    case DXGI_FORMAT_R16_SINT:
-    case DXGI_FORMAT_B5G6R5_UNORM:
-    case DXGI_FORMAT_B5G5R5A1_UNORM:
-    case DXGI_FORMAT_B4G4R4A4_UNORM:
-      return 16;
+      case D3DFMT_A4R4G4B4:
+      case D3DFMT_X4R4G4B4:
+      case D3DFMT_R5G6B5:
+      case D3DFMT_L16:
+      case D3DFMT_A8L8:
+      case D3DFMT_X1R5G5B5:
+      case D3DFMT_A1R5G5B5:
+      case D3DFMT_A8R3G3B2:
+      case D3DFMT_V8U8:
+      case D3DFMT_CxV8U8:
+      case D3DFMT_L6V5U5:
+      case D3DFMT_G8R8_G8B8:
+      case D3DFMT_R8G8_B8G8:
+      case D3DFMT_D16_LOCKABLE:
+      case D3DFMT_D15S1:
+      case D3DFMT_D16:
+      case D3DFMT_INDEX16:
+      case D3DFMT_R16F:
+      case D3DFMT_YUY2:
+      // From DX docs, reference/d3d/enums/d3dformat.asp
+      // (note how it says that D3DFMT_R8G8_B8G8 is "A 16-bit packed RGB format analogous to UYVY (U0Y0, V0Y1, U2Y2, and so on)")
+      case D3DFMT_UYVY:
+        return 16;
 
-    case DXGI_FORMAT_R8_TYPELESS:
-    case DXGI_FORMAT_R8_UNORM:
-    case DXGI_FORMAT_R8_UINT:
-    case DXGI_FORMAT_R8_SNORM:
-    case DXGI_FORMAT_R8_SINT:
-    case DXGI_FORMAT_A8_UNORM:
-    case DXGI_FORMAT_BC2_TYPELESS:
-    case DXGI_FORMAT_BC2_UNORM:
-    case DXGI_FORMAT_BC2_UNORM_SRGB:
-    case DXGI_FORMAT_BC3_TYPELESS:
-    case DXGI_FORMAT_BC3_UNORM:
-    case DXGI_FORMAT_BC3_UNORM_SRGB:
-    case DXGI_FORMAT_BC5_TYPELESS:
-    case DXGI_FORMAT_BC5_UNORM:
-    case DXGI_FORMAT_BC5_SNORM:
-    case DXGI_FORMAT_BC6H_TYPELESS:
-    case DXGI_FORMAT_BC6H_UF16:
-    case DXGI_FORMAT_BC6H_SF16:
-    case DXGI_FORMAT_BC7_TYPELESS:
-    case DXGI_FORMAT_BC7_UNORM:
-    case DXGI_FORMAT_BC7_UNORM_SRGB:
-      return 8;
+      case D3DFMT_R3G3B2:
+      case D3DFMT_A8:
+      case D3DFMT_A8P8:
+      case D3DFMT_P8:
+      case D3DFMT_L8:
+      case D3DFMT_A4L4:
+      case D3DFMT_DXT2:
+      case D3DFMT_DXT3:
+      case D3DFMT_DXT4:
+      case D3DFMT_DXT5:
+      // http://msdn.microsoft.com/library/default.asp?url=/library/en-us/directshow/htm/directxvideoaccelerationdxvavideosubtypes.asp
+      case MAKEFOURCC('A', 'I', '4', '4'):
+      case MAKEFOURCC('I', 'A', '4', '4'):
+#if !defined(D3D_DISABLE_9EX)
+      case D3DFMT_S8_LOCKABLE:
+#endif
+        return 8;
 
-    case DXGI_FORMAT_R1_UNORM:
-      return 1;
+      case D3DFMT_DXT1:
+        return 4;
 
-    case DXGI_FORMAT_BC1_TYPELESS:
-    case DXGI_FORMAT_BC1_UNORM:
-    case DXGI_FORMAT_BC1_UNORM_SRGB:
-    case DXGI_FORMAT_BC4_TYPELESS:
-    case DXGI_FORMAT_BC4_UNORM:
-    case DXGI_FORMAT_BC4_SNORM:
-      return 4;
+      case MAKEFOURCC('Y', 'V', '1', '2'):
+        return 12;
 
-    default:
-      return 0;
+#if !defined(D3D_DISABLE_9EX)
+      case D3DFMT_A1:
+        return 1;
+#endif
+
+      default:
+        return 0;
     }
   }
 
   //--------------------------------------------------------------------------------------
-  HRESULT GetSurfaceInfo(size_t _width, size_t _height, DXGI_FORMAT _format,
-                         size_t* _outNumBytes, size_t* _outRowBytes, size_t* _outNumRows) noexcept
+  // Get surface information for a particular format
+  //--------------------------------------------------------------------------------------
+  HRESULT GetSurfaceInfo(_In_ size_t width, _In_ size_t height, _In_ D3DFORMAT fmt, size_t* outNumBytes,
+                         _Out_opt_ size_t* outRowBytes, _Out_opt_ size_t* outNumRows) noexcept
   {
     uint64_t numBytes = 0;
     uint64_t rowBytes = 0;
@@ -230,654 +161,699 @@ namespace
     bool bc = false;
     bool packed = false;
     size_t bpe = 0;
-
-    switch (_format)
+    switch (static_cast<int>(fmt))
     {
-    case DXGI_FORMAT_BC1_TYPELESS:
-    case DXGI_FORMAT_BC1_UNORM:
-    case DXGI_FORMAT_BC1_UNORM_SRGB:
-    case DXGI_FORMAT_BC4_TYPELESS:
-    case DXGI_FORMAT_BC4_UNORM:
-    case DXGI_FORMAT_BC4_SNORM:
-      bc = true;
-      bpe = 8;
-      break;
+      case D3DFMT_DXT1:
+        bc = true;
+        bpe = 8;
+        break;
 
-    case DXGI_FORMAT_BC2_TYPELESS:
-    case DXGI_FORMAT_BC2_UNORM:
-    case DXGI_FORMAT_BC2_UNORM_SRGB:
-    case DXGI_FORMAT_BC3_TYPELESS:
-    case DXGI_FORMAT_BC3_UNORM:
-    case DXGI_FORMAT_BC3_UNORM_SRGB:
-    case DXGI_FORMAT_BC5_TYPELESS:
-    case DXGI_FORMAT_BC5_UNORM:
-    case DXGI_FORMAT_BC5_SNORM:
-    case DXGI_FORMAT_BC6H_TYPELESS:
-    case DXGI_FORMAT_BC6H_UF16:
-    case DXGI_FORMAT_BC6H_SF16:
-    case DXGI_FORMAT_BC7_TYPELESS:
-    case DXGI_FORMAT_BC7_UNORM:
-    case DXGI_FORMAT_BC7_UNORM_SRGB:
-      bc = true;
-      bpe = 16;
-      break;
+      case D3DFMT_DXT2:
+      case D3DFMT_DXT3:
+      case D3DFMT_DXT4:
+      case D3DFMT_DXT5:
+        bc = true;
+        bpe = 16;
+        break;
 
-    case DXGI_FORMAT_R8G8_B8G8_UNORM:
-    case DXGI_FORMAT_G8R8_G8B8_UNORM:
-      packed = true;
-      bpe = 4;
-      break;
+      case D3DFMT_R8G8_B8G8:
+      case D3DFMT_G8R8_G8B8:
+      case D3DFMT_UYVY:
+      case D3DFMT_YUY2:
+        packed = true;
+        bpe = 4;
+        break;
 
-    default:
-      break;
+      default:
+        break;
     }
 
     if (bc)
     {
       uint64_t numBlocksWide = 0;
-      if (_width > 0)
-        numBlocksWide = std::max<uint64_t>(1u, (static_cast<uint64_t>(_width) + 3u) / 4u);
+      if (width > 0)
+        numBlocksWide = std::max<uint64_t>(1u, (width + 3u) / 4u);
       uint64_t numBlocksHigh = 0;
-      if (_height > 0)
-        numBlocksHigh = std::max<uint64_t>(1u, (static_cast<uint64_t>(_height) + 3u) / 4u);
+      if (height > 0)
+        numBlocksHigh = std::max<uint64_t>(1u, (height + 3u) / 4u);
       rowBytes = numBlocksWide * bpe;
       numRows = numBlocksHigh;
       numBytes = rowBytes * numBlocksHigh;
     }
     else if (packed)
     {
-      rowBytes = ((static_cast<uint64_t>(_width) + 1u) >> 1) * bpe;
-      numRows = static_cast<uint64_t>(_height);
-      numBytes = rowBytes * _height;
+      rowBytes = ((width + 1u) >> 1) * bpe;
+      numRows = height;
+      numBytes = rowBytes * height;
     }
     else
     {
-      const size_t bpp = BitsPerPixel(_format);
+      const size_t bpp = BitsPerPixel(fmt);
       if (!bpp)
         return E_INVALIDARG;
 
-      rowBytes = (static_cast<uint64_t>(_width) * bpp + 7u) / 8u;
-      numRows = static_cast<uint64_t>(_height);
-      numBytes = rowBytes * _height;
+      rowBytes = (width * bpp + 7u) / 8u; // round up to nearest byte
+      numRows = height;
+      numBytes = rowBytes * height;
     }
 
-    if (_outNumBytes)
-      *_outNumBytes = static_cast<size_t>(numBytes);
-    if (_outRowBytes)
-      *_outRowBytes = static_cast<size_t>(rowBytes);
-    if (_outNumRows)
-      *_outNumRows = static_cast<size_t>(numRows);
+#if defined(_M_IX86) || defined(_M_ARM) || defined(_M_HYBRID_X86_ARM64)
+    static_assert(sizeof(size_t) == 4, "Not a 32-bit platform!");
+    if (numBytes > UINT32_MAX || rowBytes > UINT32_MAX || numRows > UINT32_MAX)
+      return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
+#else
+    static_assert(sizeof(size_t) == 8, "Not a 64-bit platform!");
+#endif
+
+    if (outNumBytes)
+      *outNumBytes = numBytes;
+    if (outRowBytes)
+      *outRowBytes = rowBytes;
+    if (outNumRows)
+      *outNumRows = numRows;
 
     return S_OK;
   }
 
   //--------------------------------------------------------------------------------------
-#define ISBITMASK(r, g, b, a) (ddpf.rBitMask == r && ddpf.gBitMask == g && ddpf.bBitMask == b && ddpf.aBitMask == a)
+#define ISBITMASK( r,g,b,a ) ( ddpf.RBitMask == r && ddpf.GBitMask == g && ddpf.BBitMask == b && ddpf.ABitMask == a )
 
-  DXGI_FORMAT GetDxgiFormat(const DdsPixelFormat& ddpf) noexcept
+  D3DFORMAT GetD3D9Format(const DDS_PIXELFORMAT& ddpf) noexcept
   {
     if (ddpf.flags & DDS_RGB)
     {
-      switch (ddpf.rgbBitCount)
+      switch (ddpf.RGBBitCount)
       {
-      case 32:
-        if (ISBITMASK(0x000000ff, 0x0000ff00, 0x00ff0000, 0xff000000))
-          return DXGI_FORMAT_R8G8B8A8_UNORM;
-        if (ISBITMASK(0x00ff0000, 0x0000ff00, 0x000000ff, 0xff000000))
-          return DXGI_FORMAT_B8G8R8A8_UNORM;
-        if (ISBITMASK(0x00ff0000, 0x0000ff00, 0x000000ff, 0))
-          return DXGI_FORMAT_B8G8R8X8_UNORM;
-        if (ISBITMASK(0x3ff00000, 0x000ffc00, 0x000003ff, 0xc0000000))
-          return DXGI_FORMAT_R10G10B10A2_UNORM;
-        if (ISBITMASK(0x0000ffff, 0xffff0000, 0, 0))
-          return DXGI_FORMAT_R16G16_UNORM;
-        if (ISBITMASK(0xffffffff, 0, 0, 0))
-          return DXGI_FORMAT_R32_FLOAT;
-        break;
+        case 32:
+          if (ISBITMASK(0x00ff0000, 0x0000ff00, 0x000000ff, 0xff000000))
+            return D3DFMT_A8R8G8B8;
+          if (ISBITMASK(0x00ff0000, 0x0000ff00, 0x000000ff, 0))
+            return D3DFMT_X8R8G8B8;
+          if (ISBITMASK(0x000000ff, 0x0000ff00, 0x00ff0000, 0xff000000))
+            return D3DFMT_A8B8G8R8;
+          if (ISBITMASK(0x000000ff, 0x0000ff00, 0x00ff0000, 0))
+            return D3DFMT_X8B8G8R8;
 
-      case 16:
-        if (ISBITMASK(0x7c00, 0x03e0, 0x001f, 0x8000))
-          return DXGI_FORMAT_B5G5R5A1_UNORM;
-        if (ISBITMASK(0xf800, 0x07e0, 0x001f, 0))
-          return DXGI_FORMAT_B5G6R5_UNORM;
-        if (ISBITMASK(0x0f00, 0x00f0, 0x000f, 0xf000))
-          return DXGI_FORMAT_B4G4R4A4_UNORM;
-        if (ISBITMASK(0x00ff, 0, 0, 0xff00))
-          return DXGI_FORMAT_R8G8_UNORM;
-        if (ISBITMASK(0xffff, 0, 0, 0))
-          return DXGI_FORMAT_R16_UNORM;
-        break;
+          // For 'correct' writers this should be 0x3ff00000,0x000ffc00,0x000003ff for BGR data
+          if (ISBITMASK(0x000003ff, 0x000ffc00, 0x3ff00000, 0xc0000000))
+            return D3DFMT_A2R10G10B10;
 
-      case 8:
-        if (ISBITMASK(0xff, 0, 0, 0))
-          return DXGI_FORMAT_R8_UNORM;
-        break;
+          // For 'correct' writers this should be 0x000003ff,0x000ffc00,0x3ff00000 for RGB data
+          if (ISBITMASK(0x3ff00000, 0x000ffc00, 0x000003ff, 0xc0000000))
+            return D3DFMT_A2B10G10R10;
+
+          if (ISBITMASK(0x0000ffff, 0xffff0000, 0x00000000, 0x00000000))
+            return D3DFMT_G16R16;
+          if (ISBITMASK(0xffffffff, 0x00000000, 0x00000000, 0x00000000))
+            return D3DFMT_R32F; // D3DX writes this out as a FourCC of 114
+          break;
+
+        case 24:
+          if (ISBITMASK(0xff0000, 0x00ff00, 0x0000ff, 0))
+            return D3DFMT_R8G8B8;
+          break;
+
+        case 16:
+          if (ISBITMASK(0xf800, 0x07e0, 0x001f, 0x0000))
+            return D3DFMT_R5G6B5;
+          if (ISBITMASK(0x7c00, 0x03e0, 0x001f, 0x8000))
+            return D3DFMT_A1R5G5B5;
+          if (ISBITMASK(0x7c00, 0x03e0, 0x001f, 0))
+            return D3DFMT_X1R5G5B5;
+          if (ISBITMASK(0x0f00, 0x00f0, 0x000f, 0xf000))
+            return D3DFMT_A4R4G4B4;
+          if (ISBITMASK(0x0f00, 0x00f0, 0x000f, 0))
+            return D3DFMT_X4R4G4B4;
+          if (ISBITMASK(0x00e0, 0x001c, 0x0003, 0xff00))
+            return D3DFMT_A8R3G3B2;
+
+          // NVTT versions 1.x wrote these as RGB instead of LUMINANCE
+          if (ISBITMASK(0xffff, 0, 0, 0))
+            return D3DFMT_L16;
+          if (ISBITMASK(0x00ff, 0, 0, 0xff00))
+            return D3DFMT_A8L8;
+          break;
+
+        case 8:
+          if (ISBITMASK(0xe0, 0x1c, 0x03, 0))
+            return D3DFMT_R3G3B2;
+
+          // NVTT versions 1.x wrote these as RGB instead of LUMINANCE
+          if (ISBITMASK(0xff, 0, 0, 0))
+            return D3DFMT_L8;
+
+          // Paletted texture formats are typically not supported on modern video cards aka D3DFMT_P8, D3DFMT_A8P8
+          break;
+
+        default:
+          return D3DFMT_UNKNOWN;
       }
     }
     else if (ddpf.flags & DDS_LUMINANCE)
     {
-      if (16 == ddpf.rgbBitCount)
+      switch (ddpf.RGBBitCount)
       {
-        if (ISBITMASK(0xffff, 0, 0, 0))
-          return DXGI_FORMAT_R16_UNORM;
-        if (ISBITMASK(0x00ff, 0, 0, 0xff00))
-          return DXGI_FORMAT_R8G8_UNORM;
-      }
-      else if (8 == ddpf.rgbBitCount)
-      {
-        if (ISBITMASK(0xff, 0, 0, 0))
-          return DXGI_FORMAT_R8_UNORM;
+        case 16:
+          if (ISBITMASK(0xffff, 0, 0, 0))
+            return D3DFMT_L16;
+          if (ISBITMASK(0x00ff, 0, 0, 0xff00))
+            return D3DFMT_A8L8;
+          break;
+
+        case 8:
+          if (ISBITMASK(0x0f, 0, 0, 0xf0))
+            return D3DFMT_A4L4;
+          if (ISBITMASK(0xff, 0, 0, 0))
+            return D3DFMT_L8;
+          if (ISBITMASK(0x00ff, 0, 0, 0xff00))
+            return D3DFMT_A8L8; // Some DDS writers assume the bitcount should be 8 instead of 16
+          break;
+
+        default:
+          return D3DFMT_UNKNOWN;
       }
     }
     else if (ddpf.flags & DDS_ALPHA)
     {
-      if (8 == ddpf.rgbBitCount)
-        return DXGI_FORMAT_A8_UNORM;
+      if (8 == ddpf.RGBBitCount)
+        return D3DFMT_A8;
+    }
+    else if (ddpf.flags & DDS_BUMPDUDV)
+    {
+      switch (ddpf.RGBBitCount)
+      {
+        case 32:
+          if (ISBITMASK(0x000000ff, 0x0000ff00, 0x00ff0000, 0xff000000))
+            return D3DFMT_Q8W8V8U8;
+          if (ISBITMASK(0x0000ffff, 0xffff0000, 0x00000000, 0x00000000))
+            return D3DFMT_V16U16;
+          if (ISBITMASK(0x3ff00000, 0x000ffc00, 0x000003ff, 0xc0000000))
+            return D3DFMT_A2W10V10U10;
+          break;
+
+        case 16:
+          if (ISBITMASK(0x00ff, 0xff00, 0, 0))
+            return D3DFMT_V8U8;
+          break;
+
+        default:
+          return D3DFMT_UNKNOWN;
+      }
     }
     else if (ddpf.flags & DDS_FOURCC)
     {
       if (MAKEFOURCC('D', 'X', 'T', '1') == ddpf.fourCC)
-        return DXGI_FORMAT_BC1_UNORM;
-      if (MAKEFOURCC('D', 'X', 'T', '3') == ddpf.fourCC)
-        return DXGI_FORMAT_BC2_UNORM;
-      if (MAKEFOURCC('D', 'X', 'T', '5') == ddpf.fourCC)
-        return DXGI_FORMAT_BC3_UNORM;
+        return D3DFMT_DXT1;
       if (MAKEFOURCC('D', 'X', 'T', '2') == ddpf.fourCC)
-        return DXGI_FORMAT_BC2_UNORM;
+        return D3DFMT_DXT2;
+      if (MAKEFOURCC('D', 'X', 'T', '3') == ddpf.fourCC)
+        return D3DFMT_DXT3;
       if (MAKEFOURCC('D', 'X', 'T', '4') == ddpf.fourCC)
-        return DXGI_FORMAT_BC3_UNORM;
-      if (MAKEFOURCC('A', 'T', 'I', '1') == ddpf.fourCC)
-        return DXGI_FORMAT_BC4_UNORM;
-      if (MAKEFOURCC('B', 'C', '4', 'U') == ddpf.fourCC)
-        return DXGI_FORMAT_BC4_UNORM;
-      if (MAKEFOURCC('B', 'C', '4', 'S') == ddpf.fourCC)
-        return DXGI_FORMAT_BC4_SNORM;
-      if (MAKEFOURCC('A', 'T', 'I', '2') == ddpf.fourCC)
-        return DXGI_FORMAT_BC5_UNORM;
-      if (MAKEFOURCC('B', 'C', '5', 'U') == ddpf.fourCC)
-        return DXGI_FORMAT_BC5_UNORM;
-      if (MAKEFOURCC('B', 'C', '5', 'S') == ddpf.fourCC)
-        return DXGI_FORMAT_BC5_SNORM;
+        return D3DFMT_DXT4;
+      if (MAKEFOURCC('D', 'X', 'T', '5') == ddpf.fourCC)
+        return D3DFMT_DXT5;
 
+      if (MAKEFOURCC('R', 'G', 'B', 'G') == ddpf.fourCC)
+        return D3DFMT_R8G8_B8G8;
+      if (MAKEFOURCC('G', 'R', 'G', 'B') == ddpf.fourCC)
+        return D3DFMT_G8R8_G8B8;
+
+      if (MAKEFOURCC('U', 'Y', 'V', 'Y') == ddpf.fourCC)
+        return D3DFMT_UYVY;
+      if (MAKEFOURCC('Y', 'U', 'Y', '2') == ddpf.fourCC)
+        return D3DFMT_YUY2;
+
+      // Check for D3DFORMAT enums being set here
       switch (ddpf.fourCC)
       {
-      case 36:
-        return DXGI_FORMAT_R16G16B16A16_UNORM;
-      case 110:
-        return DXGI_FORMAT_R16G16B16A16_SNORM;
-      case 111:
-        return DXGI_FORMAT_R16_FLOAT;
-      case 112:
-        return DXGI_FORMAT_R16G16_FLOAT;
-      case 113:
-        return DXGI_FORMAT_R16G16B16A16_FLOAT;
-      case 114:
-        return DXGI_FORMAT_R32_FLOAT;
-      case 115:
-        return DXGI_FORMAT_R32G32_FLOAT;
-      case 116:
-        return DXGI_FORMAT_R32G32B32A32_FLOAT;
+        case D3DFMT_A16B16G16R16:
+        case D3DFMT_Q16W16V16U16:
+        case D3DFMT_R16F:
+        case D3DFMT_G16R16F:
+        case D3DFMT_A16B16G16R16F:
+        case D3DFMT_R32F:
+        case D3DFMT_G32R32F:
+        case D3DFMT_A32B32G32R32F:
+        case D3DFMT_CxV8U8:
+          return static_cast<D3DFORMAT>(ddpf.fourCC);
+
+        default:
+          return D3DFMT_UNKNOWN;
       }
     }
 
-    return DXGI_FORMAT_UNKNOWN;
+    return D3DFMT_UNKNOWN;
   }
 
 #undef ISBITMASK
 
   //--------------------------------------------------------------------------------------
-  DXGI_FORMAT MakeSrgb(DXGI_FORMAT _format) noexcept
+  HRESULT CreateTextureFromDDS(_In_ LPDIRECT3DDEVICE9 device, _In_ const DDS_HEADER* header,
+                               _In_reads_bytes_(bitSize) const uint8_t* bitData, _In_ size_t bitSize, _In_ DWORD usage,
+                               _In_ D3DPOOL pool, _Outptr_ LPDIRECT3DBASETEXTURE9* texture) noexcept
   {
-    switch (_format)
+    HRESULT hr = S_OK;
+
+    UINT iWidth = header->width;
+    UINT iHeight = header->height;
+
+    // We could support a subset of 'DX10' extended header DDS files, but we'll assume here we are only
+    // supporting legacy DDS files for a Direct3D9 device
+
+    const D3DFORMAT fmt = GetD3D9Format(header->ddspf);
+    if (fmt == D3DFMT_UNKNOWN || BitsPerPixel(fmt) == 0)
+      return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
+
+    if (header->flags & DDS_HEADER_FLAGS_VOLUME)
     {
-    case DXGI_FORMAT_R8G8B8A8_UNORM:
-      return DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
-    case DXGI_FORMAT_BC1_UNORM:
-      return DXGI_FORMAT_BC1_UNORM_SRGB;
-    case DXGI_FORMAT_BC2_UNORM:
-      return DXGI_FORMAT_BC2_UNORM_SRGB;
-    case DXGI_FORMAT_BC3_UNORM:
-      return DXGI_FORMAT_BC3_UNORM_SRGB;
-    case DXGI_FORMAT_B8G8R8A8_UNORM:
-      return DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
-    case DXGI_FORMAT_B8G8R8X8_UNORM:
-      return DXGI_FORMAT_B8G8R8X8_UNORM_SRGB;
-    case DXGI_FORMAT_BC7_UNORM:
-      return DXGI_FORMAT_BC7_UNORM_SRGB;
-    default:
-      return _format;
-    }
-  }
+      UINT iDepth = header->depth;
 
-  //--------------------------------------------------------------------------------------
-  DXGI_FORMAT MakeLinear(DXGI_FORMAT _format) noexcept
-  {
-    switch (_format)
-    {
-    case DXGI_FORMAT_R8G8B8A8_UNORM_SRGB:
-      return DXGI_FORMAT_R8G8B8A8_UNORM;
-    case DXGI_FORMAT_BC1_UNORM_SRGB:
-      return DXGI_FORMAT_BC1_UNORM;
-    case DXGI_FORMAT_BC2_UNORM_SRGB:
-      return DXGI_FORMAT_BC2_UNORM;
-    case DXGI_FORMAT_BC3_UNORM_SRGB:
-      return DXGI_FORMAT_BC3_UNORM;
-    case DXGI_FORMAT_B8G8R8A8_UNORM_SRGB:
-      return DXGI_FORMAT_B8G8R8A8_UNORM;
-    case DXGI_FORMAT_B8G8R8X8_UNORM_SRGB:
-      return DXGI_FORMAT_B8G8R8X8_UNORM;
-    case DXGI_FORMAT_BC7_UNORM_SRGB:
-      return DXGI_FORMAT_BC7_UNORM;
-    default:
-      return _format;
-    }
-  }
+      if ((iWidth > 2048u /*D3D10_REQ_TEXTURE3D_U_V_OR_W_DIMENSION*/) || (iHeight > 2048u
+        /*D3D10_REQ_TEXTURE3D_U_V_OR_W_DIMENSION*/) || (iDepth > 2048u /*D3D10_REQ_TEXTURE3D_U_V_OR_W_DIMENSION*/))
+        return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
 
-  //--------------------------------------------------------------------------------------
-  HRESULT FillInitData(
-    size_t _width, size_t _height, size_t _depth, size_t _mipCount, size_t _arraySize,
-    DXGI_FORMAT _format, size_t _maxSize, size_t _bitSize, const uint8_t* _bitData,
-    size_t& _outWidth, size_t& _outHeight, size_t& _outDepth, size_t& _outSkipMip,
-    std::vector<D3D12_SUBRESOURCE_DATA>& _outInitData)
-  {
-    if (!_bitData)
-      return E_POINTER;
+      // Create the volume texture (let the runtime do the validation)
+      IDirect3DVolumeTexture9* pTexture;
+      hr = device->CreateVolumeTexture(iWidth, iHeight, iDepth, 1, usage, fmt, pool, &pTexture, nullptr);
+      if (FAILED(hr))
+        return hr;
 
-    _outSkipMip = 0;
-    _outWidth = 0;
-    _outHeight = 0;
-    _outDepth = 0;
-
-    size_t numBytes = 0;
-    size_t rowBytes = 0;
-    const uint8_t* pEndBits = _bitData + _bitSize;
-
-    _outInitData.clear();
-
-    const uint8_t* pSrcBits = _bitData;
-
-    for (size_t j = 0; j < _arraySize; j++)
-    {
-      size_t w = _width;
-      size_t h = _height;
-      size_t d = _depth;
-
-      for (size_t i = 0; i < _mipCount; i++)
+      IDirect3DVolumeTexture9* pStagingTexture;
+      if (pool == D3DPOOL_DEFAULT)
       {
-        HRESULT hr = GetSurfaceInfo(w, h, _format, &numBytes, &rowBytes, nullptr);
+        hr = device->CreateVolumeTexture(iWidth, iHeight, iDepth, 1, 0u, fmt, D3DPOOL_SYSTEMMEM, &pStagingTexture, nullptr);
         if (FAILED(hr))
           return hr;
+      }
+      else
+        pStagingTexture = pTexture;
 
-        if ((_mipCount <= 1) || !_maxSize || (w <= _maxSize && h <= _maxSize && d <= _maxSize))
+      // Lock, fill, unlock
+      size_t NumBytes = 0;
+      size_t RowBytes = 0;
+      size_t NumRows = 0;
+      const uint8_t* pSrcBits = bitData;
+      const uint8_t* pEndBits = bitData + bitSize;
+      D3DLOCKED_BOX LockedBox = {};
+
+      GetSurfaceInfo(iWidth, iHeight, fmt, &NumBytes, &RowBytes, &NumRows);
+
+      if (NumBytes > UINT32_MAX || RowBytes > UINT32_MAX)
+        return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
+
+      if ((pSrcBits + (NumBytes * iDepth)) > pEndBits)
+        return HRESULT_FROM_WIN32(ERROR_HANDLE_EOF);
+
+      if (SUCCEEDED(pStagingTexture->LockBox(0, &LockedBox, nullptr, 0)))
+      {
+        auto pDestBits = static_cast<uint8_t*>(LockedBox.pBits);
+
+        for (UINT j = 0; j < iDepth; ++j)
         {
-          if (!_outWidth)
+          uint8_t* dptr = pDestBits;
+          const uint8_t* sptr = pSrcBits;
+
+          // Copy stride line by line
+          for (size_t h = 0; h < NumRows; h++)
           {
-            _outWidth = w;
-            _outHeight = h;
-            _outDepth = d;
+            memcpy_s(dptr, static_cast<size_t>(LockedBox.RowPitch), sptr, RowBytes);
+            dptr += LockedBox.RowPitch;
+            sptr += RowBytes;
           }
 
-          D3D12_SUBRESOURCE_DATA res = {pSrcBits, static_cast<LONG_PTR>(rowBytes), static_cast<LONG_PTR>(numBytes)};
-          _outInitData.emplace_back(res);
-        }
-        else if (!j)
-        {
-          ++_outSkipMip;
+          pDestBits += LockedBox.SlicePitch;
+          pSrcBits += NumBytes;
         }
 
-        if (pSrcBits + (numBytes * d) > pEndBits)
+        pStagingTexture->UnlockBox(0);
+      }
+
+      iWidth = iWidth >> 1;
+      iHeight = iHeight >> 1;
+      iDepth = iDepth >> 1;
+      if (iWidth == 0)
+        iWidth = 1;
+      if (iHeight == 0)
+        iHeight = 1;
+      if (iDepth == 0)
+        iDepth = 1;
+
+      if (pool == D3DPOOL_DEFAULT)
+      {
+        hr = device->UpdateTexture(pStagingTexture, pTexture);
+        if (FAILED(hr))
+          return hr;
+      }
+
+      *texture = pTexture;
+    }
+    else if (header->caps2 & DDS_CUBEMAP)
+    {
+      if ((iWidth > 8192u /*D3D10_REQ_TEXTURECUBE_DIMENSION*/) || (iHeight > 8192u /*D3D10_REQ_TEXTURECUBE_DIMENSION*/))
+        return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
+
+      // We require at least one face to be defined, and the faces must be square
+      if ((header->caps2 & DDS_CUBEMAP_ALLFACES) == 0 || iHeight != iWidth)
+        return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
+
+      // Create the cubemap (let the runtime do the validation)
+      IDirect3DCubeTexture9* pTexture;
+      hr = device->CreateCubeTexture(iWidth, 1, usage, fmt, pool, &pTexture, nullptr);
+      if (FAILED(hr))
+        return hr;
+
+      IDirect3DCubeTexture9* pStagingTexture;
+      if (pool == D3DPOOL_DEFAULT)
+      {
+        hr = device->CreateCubeTexture(iWidth, 1, 0u, fmt, D3DPOOL_SYSTEMMEM, &pStagingTexture, nullptr);
+        if (FAILED(hr))
+          return hr;
+      }
+      else
+        pStagingTexture = pTexture;
+
+      // Lock, fill, unlock
+      size_t NumBytes = 0;
+      size_t RowBytes = 0;
+      size_t NumRows = 0;
+      const uint8_t* pSrcBits = bitData;
+      const uint8_t* pEndBits = bitData + bitSize;
+      D3DLOCKED_RECT LockedRect = {};
+
+      UINT mask = DDS_CUBEMAP_POSITIVEX & ~DDS_CUBEMAP;
+      for (UINT f = 0; f < 6; ++f, mask <<= 1)
+      {
+        if (!(header->caps2 & mask))
+          continue;
+
+        UINT w = iWidth;
+        UINT h = iHeight;
+
+        GetSurfaceInfo(w, h, fmt, &NumBytes, &RowBytes, &NumRows);
+
+        if (NumBytes > UINT32_MAX || RowBytes > UINT32_MAX)
+          return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
+
+        if ((pSrcBits + NumBytes) > pEndBits)
           return HRESULT_FROM_WIN32(ERROR_HANDLE_EOF);
 
-        pSrcBits += numBytes * d;
+        if (SUCCEEDED(pStagingTexture->LockRect(static_cast<D3DCUBEMAP_FACES>(f), 0, &LockedRect, nullptr, 0)))
+        {
+          auto pDestBits = static_cast<uint8_t*>(LockedRect.pBits);
+
+          // Copy stride line by line
+          for (size_t r = 0; r < NumRows; r++)
+          {
+            memcpy_s(pDestBits, static_cast<size_t>(LockedRect.Pitch), pSrcBits, RowBytes);
+            pDestBits += LockedRect.Pitch;
+            pSrcBits += RowBytes;
+          }
+
+          pStagingTexture->UnlockRect(static_cast<D3DCUBEMAP_FACES>(f), 0);
+        }
 
         w = w >> 1;
         h = h >> 1;
-        d = d >> 1;
         if (w == 0)
           w = 1;
         if (h == 0)
           h = 1;
-        if (d == 0)
-          d = 1;
       }
-    }
 
-    return _outInitData.empty() ? E_FAIL : S_OK;
-  }
-
-  //--------------------------------------------------------------------------------------
-  HRESULT CreateTextureResource(
-    ID3D12Device* _device, D3D12_RESOURCE_DIMENSION _resDim,
-    size_t _width, size_t _height, size_t _depth, size_t _mipCount, size_t _arraySize,
-    DXGI_FORMAT _format, D3D12_RESOURCE_FLAGS _resFlags, DdsLoaderFlags _loadFlags,
-    ID3D12Resource** _outTexture) noexcept
-  {
-    if (!_device)
-      return E_POINTER;
-
-    if (static_cast<uint32_t>(_loadFlags & DdsLoaderFlags::ForceSRGB))
-      _format = MakeSrgb(_format);
-    else if (static_cast<uint32_t>(_loadFlags & DdsLoaderFlags::IgnoreSRGB))
-      _format = MakeLinear(_format);
-
-    D3D12_RESOURCE_DESC desc = {};
-    desc.Width = static_cast<UINT>(_width);
-    desc.Height = static_cast<UINT>(_height);
-    desc.MipLevels = static_cast<UINT16>(_mipCount);
-    desc.DepthOrArraySize = (_resDim == D3D12_RESOURCE_DIMENSION_TEXTURE3D)
-      ? static_cast<UINT16>(_depth)
-      : static_cast<UINT16>(_arraySize);
-    desc.Format = _format;
-    desc.Flags = _resFlags;
-    desc.SampleDesc.Count = 1;
-    desc.SampleDesc.Quality = 0;
-    desc.Dimension = _resDim;
-
-    const CD3DX12_HEAP_PROPERTIES defaultHeapProperties(D3D12_HEAP_TYPE_DEFAULT);
-
-    HRESULT hr = _device->CreateCommittedResource(
-      &defaultHeapProperties, D3D12_HEAP_FLAG_NONE, &desc,
-      D3D12_RESOURCE_STATE_COMMON, nullptr,
-      IID_PPV_ARGS(_outTexture));
-
-    if (SUCCEEDED(hr) && *_outTexture)
-      (*_outTexture)->SetName(L"DDSTexture");
-
-    return hr;
-  }
-
-  //--------------------------------------------------------------------------------------
-  HRESULT CreateTextureFromDds(
-    ID3D12Device* _device, const DdsHeader* _header,
-    const uint8_t* _bitData, size_t _bitSize, size_t _maxSize,
-    D3D12_RESOURCE_FLAGS _resFlags, DdsLoaderFlags _loadFlags,
-    ID3D12Resource** _outTexture, std::vector<D3D12_SUBRESOURCE_DATA>& _outSubresources,
-    bool* _outIsCubeMap)
-  {
-    UINT width = _header->width;
-    UINT height = _header->height;
-    UINT depth = _header->depth;
-
-    D3D12_RESOURCE_DIMENSION resDim = D3D12_RESOURCE_DIMENSION_UNKNOWN;
-    UINT arraySize = 1;
-    DXGI_FORMAT format = DXGI_FORMAT_UNKNOWN;
-    bool isCubeMap = false;
-
-    size_t mipCount = _header->mipMapCount;
-    if (0 == mipCount)
-      mipCount = 1;
-
-    if ((_header->ddspf.flags & DDS_FOURCC) && (MAKEFOURCC('D', 'X', '1', '0') == _header->ddspf.fourCC))
-    {
-      auto d3d10ext = reinterpret_cast<const DdsHeaderDxt10*>(
-        reinterpret_cast<const char*>(_header) + sizeof(DdsHeader));
-
-      arraySize = d3d10ext->arraySize;
-      if (arraySize == 0)
-        return HRESULT_FROM_WIN32(ERROR_INVALID_DATA);
-
-      if (BitsPerPixel(d3d10ext->dxgiFormat) == 0)
-        return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
-
-      format = d3d10ext->dxgiFormat;
-
-      switch (d3d10ext->resourceDimension)
+      if (pool == D3DPOOL_DEFAULT)
       {
-      case D3D12_RESOURCE_DIMENSION_TEXTURE1D:
-        if ((_header->flags & DDS_HEIGHT) && height != 1)
-          return HRESULT_FROM_WIN32(ERROR_INVALID_DATA);
-        height = depth = 1;
-        break;
-
-      case D3D12_RESOURCE_DIMENSION_TEXTURE2D:
-        if (d3d10ext->miscFlag & 0x4)
-        {
-          arraySize *= 6;
-          isCubeMap = true;
-        }
-        depth = 1;
-        break;
-
-      case D3D12_RESOURCE_DIMENSION_TEXTURE3D:
-        if (!(_header->flags & DDS_HEADER_FLAGS_VOLUME))
-          return HRESULT_FROM_WIN32(ERROR_INVALID_DATA);
-        if (arraySize > 1)
-          return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
-        break;
-
-      default:
-        return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
+        hr = device->UpdateTexture(pStagingTexture, pTexture);
+        if (FAILED(hr))
+          return hr;
       }
 
-      resDim = static_cast<D3D12_RESOURCE_DIMENSION>(d3d10ext->resourceDimension);
+      *texture = pTexture;
     }
     else
     {
-      format = GetDxgiFormat(_header->ddspf);
-
-      if (format == DXGI_FORMAT_UNKNOWN)
+      if ((iWidth > 8192u /*D3D10_REQ_TEXTURE2D_U_OR_V_DIMENSION*/) || (iHeight > 8192u
+        /*D3D10_REQ_TEXTURE2D_U_OR_V_DIMENSION*/))
         return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
 
-      if (_header->flags & DDS_HEADER_FLAGS_VOLUME)
+      IDirect3DTexture9* pTexture;
+      hr = device->CreateTexture(iWidth, iHeight, 1, usage, fmt, pool, &pTexture, nullptr);
+      if (FAILED(hr))
+        return hr;
+
+      IDirect3DTexture9* pStagingTexture;
+      if (pool == D3DPOOL_DEFAULT)
       {
-        resDim = D3D12_RESOURCE_DIMENSION_TEXTURE3D;
+        hr = device->CreateTexture(iWidth, iHeight, 1, 0u, fmt, D3DPOOL_SYSTEMMEM, &pStagingTexture, nullptr);
+        if (FAILED(hr))
+          return hr;
       }
       else
-      {
-        if (_header->caps2 & DDS_CUBEMAP)
-        {
-          if ((_header->caps2 & DDS_CUBEMAP_ALLFACES) != DDS_CUBEMAP_ALLFACES)
-            return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
+        pStagingTexture = pTexture;
 
-          arraySize = 6;
-          isCubeMap = true;
+      // Lock, fill, unlock
+      size_t NumBytes = 0;
+      size_t RowBytes = 0;
+      size_t NumRows = 0;
+      const uint8_t* pSrcBits = bitData;
+      const uint8_t* pEndBits = bitData + bitSize;
+      D3DLOCKED_RECT LockedRect = {};
+
+      GetSurfaceInfo(iWidth, iHeight, fmt, &NumBytes, &RowBytes, &NumRows);
+
+      if (NumBytes > UINT32_MAX || RowBytes > UINT32_MAX)
+        return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
+
+      if ((pSrcBits + NumBytes) > pEndBits)
+        return HRESULT_FROM_WIN32(ERROR_HANDLE_EOF);
+
+      if (SUCCEEDED(pStagingTexture->LockRect(0, &LockedRect, nullptr, 0)))
+      {
+        auto pDestBits = static_cast<uint8_t*>(LockedRect.pBits);
+
+        // Copy stride line by line
+        for (UINT h = 0; h < NumRows; h++)
+        {
+          memcpy_s(pDestBits, static_cast<size_t>(LockedRect.Pitch), pSrcBits, RowBytes);
+          pDestBits += LockedRect.Pitch;
+          pSrcBits += RowBytes;
         }
 
-        depth = 1;
-        resDim = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+        pStagingTexture->UnlockRect(0);
       }
+
+      if (pool == D3DPOOL_DEFAULT)
+      {
+        hr = device->UpdateTexture(pStagingTexture, pTexture);
+        if (FAILED(hr))
+          return hr;
+      }
+
+      *texture = pTexture;
     }
-
-    if (mipCount > D3D12_REQ_MIP_LEVELS)
-      return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
-
-    if (_outIsCubeMap)
-      *_outIsCubeMap = isCubeMap;
-
-    size_t numberOfResources = (resDim == D3D12_RESOURCE_DIMENSION_TEXTURE3D) ? 1 : arraySize;
-    numberOfResources *= mipCount;
-
-    if (numberOfResources > D3D12_REQ_SUBRESOURCES)
-      return E_INVALIDARG;
-
-    _outSubresources.reserve(numberOfResources);
-
-    size_t skipMip = 0;
-    size_t twidth = 0;
-    size_t theight = 0;
-    size_t tdepth = 0;
-
-    HRESULT hr = FillInitData(width, height, depth, mipCount, arraySize, format,
-                              _maxSize, _bitSize, _bitData,
-                              twidth, theight, tdepth, skipMip, _outSubresources);
-
-    if (SUCCEEDED(hr))
-    {
-      size_t reservedMips = mipCount;
-      if (static_cast<uint32_t>(_loadFlags & DdsLoaderFlags::MipReserve))
-        reservedMips = std::min<size_t>(D3D12_REQ_MIP_LEVELS, CountMips(static_cast<uint32_t>(width), static_cast<uint32_t>(height)));
-
-      hr = CreateTextureResource(_device, resDim, twidth, theight, tdepth,
-                                 reservedMips - skipMip, arraySize, format,
-                                 _resFlags, _loadFlags, _outTexture);
-    }
-
-    if (FAILED(hr))
-      _outSubresources.clear();
 
     return hr;
   }
-
-  //--------------------------------------------------------------------------------------
-  DdsAlphaMode GetAlphaMode(const DdsHeader* _header) noexcept
-  {
-    if (_header->ddspf.flags & DDS_FOURCC)
-    {
-      if (MAKEFOURCC('D', 'X', '1', '0') == _header->ddspf.fourCC)
-      {
-        auto d3d10ext = reinterpret_cast<const DdsHeaderDxt10*>(
-          reinterpret_cast<const uint8_t*>(_header) + sizeof(DdsHeader));
-        auto mode = static_cast<DdsAlphaMode>(d3d10ext->miscFlags2 & 0x7);
-        switch (mode)
-        {
-        case DdsAlphaMode::Straight:
-        case DdsAlphaMode::Premultiplied:
-        case DdsAlphaMode::Opaque:
-        case DdsAlphaMode::Custom:
-          return mode;
-        default:
-          break;
-        }
-      }
-      else if ((MAKEFOURCC('D', 'X', 'T', '2') == _header->ddspf.fourCC) ||
-               (MAKEFOURCC('D', 'X', 'T', '4') == _header->ddspf.fourCC))
-      {
-        return DdsAlphaMode::Premultiplied;
-      }
-    }
-
-    return DdsAlphaMode::Unknown;
-  }
-}  // anonymous namespace
+} // anonymous namespace
 
 //--------------------------------------------------------------------------------------
-// Public API Implementation
-//--------------------------------------------------------------------------------------
-
-HRESULT DdsTextureLoader::LoadFromMemory(
-  ID3D12Device* _device,
-  const uint8_t* _ddsData,
-  size_t _ddsDataSize,
-  ID3D12Resource** _outTexture,
-  std::vector<D3D12_SUBRESOURCE_DATA>& _outSubresources,
-  size_t _maxSize,
-  DdsAlphaMode* _outAlphaMode,
-  bool* _outIsCubeMap)
+_Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromBitmap(LPDIRECT3DDEVICE9 d3dDevice, const Bitmap* bitmap,
+                                                                   IDirect3DTexture9** texture) noexcept
 {
-  return LoadFromMemoryEx(_device, _ddsData, _ddsDataSize, _maxSize,
-                          D3D12_RESOURCE_FLAG_NONE, DdsLoaderFlags::Default,
-                          _outTexture, _outSubresources, _outAlphaMode, _outIsCubeMap);
+  return CreateDDSTextureFromBitmapEx(d3dDevice, bitmap, 0u, D3DPOOL_DEFAULT, texture);
 }
 
-HRESULT DdsTextureLoader::LoadFromMemoryEx(
-  ID3D12Device* _device,
-  const uint8_t* _ddsData,
-  size_t _ddsDataSize,
-  size_t _maxSize,
-  D3D12_RESOURCE_FLAGS _resourceFlags,
-  DdsLoaderFlags _loaderFlags,
-  ID3D12Resource** _outTexture,
-  std::vector<D3D12_SUBRESOURCE_DATA>& _outSubresources,
-  DdsAlphaMode* _outAlphaMode,
-  bool* _outIsCubeMap)
+HRESULT DirectX::CreateDDSTextureFromBitmapEx(LPDIRECT3DDEVICE9 d3dDevice, const Bitmap* bitmap, DWORD usage, D3DPOOL pool,
+                                              IDirect3DTexture9** texture) noexcept
 {
-  if (_outTexture)
-    *_outTexture = nullptr;
-  if (_outAlphaMode)
-    *_outAlphaMode = DdsAlphaMode::Unknown;
-  if (_outIsCubeMap)
-    *_outIsCubeMap = false;
+  LPDIRECT3DBASETEXTURE9 tex;
+  HRESULT hr = CreateTextureFromDDS(d3dDevice, bitmap->GetHeader(), bitmap->GetBitData(), bitmap->GetBitSize(), usage, pool, &tex);
 
-  if (!_device || !_ddsData || !_outTexture)
-    return E_INVALIDARG;
-
-  if (_ddsDataSize < DDS_MIN_HEADER_SIZE)
-    return E_FAIL;
-
-  // Validate magic number
-  auto dwMagicNumber = *reinterpret_cast<const uint32_t*>(_ddsData);
-  if (dwMagicNumber != DDS_MAGIC)
-    return E_FAIL;
-
-  auto header = reinterpret_cast<const DdsHeader*>(_ddsData + sizeof(uint32_t));
-
-  // Validate header
-  if (header->size != sizeof(DdsHeader) || header->ddspf.size != sizeof(DdsPixelFormat))
-    return E_FAIL;
-
-  // Check for DX10 extension
-  bool hasDxt10Header = false;
-  if ((header->ddspf.flags & DDS_FOURCC) && (MAKEFOURCC('D', 'X', '1', '0') == header->ddspf.fourCC))
+  if (SUCCEEDED(hr))
   {
-    if (_ddsDataSize < DDS_DX10_HEADER_SIZE)
-      return E_FAIL;
-    hasDxt10Header = true;
+    hr = E_FAIL;
+    if (tex->GetType() == D3DRTYPE_TEXTURE)
+    {
+      *texture = static_cast<IDirect3DTexture9*>(tex);
+      return S_OK;
+    }
   }
-
-  auto offset = DDS_MIN_HEADER_SIZE + (hasDxt10Header ? sizeof(DdsHeaderDxt10) : 0u);
-  const uint8_t* bitData = _ddsData + offset;
-  size_t bitSize = _ddsDataSize - offset;
-
-  HRESULT hr = CreateTextureFromDds(_device, header, bitData, bitSize, _maxSize,
-                                    _resourceFlags, _loaderFlags,
-                                    _outTexture, _outSubresources, _outIsCubeMap);
-
-  if (SUCCEEDED(hr) && _outAlphaMode)
-    *_outAlphaMode = GetAlphaMode(header);
 
   return hr;
 }
 
-
-HRESULT DdsTextureLoader::LoadFromFile(
-  ID3D12Device* _device,
-  const std::wstring& _filePath,
-  ID3D12Resource** _outTexture,
-  std::vector<D3D12_SUBRESOURCE_DATA>& _outSubresources,
-  std::vector<uint8_t>& _outFileData,
-  size_t _maxSize,
-  DdsAlphaMode* _outAlphaMode,
-  bool* _outIsCubeMap)
+HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEVICE9 d3dDevice, const uint8_t* ddsData, size_t ddsDataSize,
+                                            LPDIRECT3DBASETEXTURE9* texture) noexcept
 {
-  return LoadFromFileEx(_device, _filePath, _maxSize,
-                        D3D12_RESOURCE_FLAG_NONE, DdsLoaderFlags::Default,
-                        _outTexture, _outSubresources, _outFileData, _outAlphaMode, _outIsCubeMap);
+  return CreateDDSTextureFromMemoryEx(d3dDevice, ddsData, ddsDataSize, 0u, D3DPOOL_DEFAULT, texture);
 }
 
-HRESULT DdsTextureLoader::LoadFromFileEx(
-  ID3D12Device* _device,
-  const std::wstring& _filePath,
-  size_t _maxSize,
-  D3D12_RESOURCE_FLAGS _resourceFlags,
-  DdsLoaderFlags _loaderFlags,
-  ID3D12Resource** _outTexture,
-  std::vector<D3D12_SUBRESOURCE_DATA>& _outSubresources,
-  std::vector<uint8_t>& _outFileData,
-  DdsAlphaMode* _outAlphaMode,
-  bool* _outIsCubeMap)
+_Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DDEVICE9 d3dDevice, const uint8_t* ddsData,
+                                                                     size_t ddsDataSize, _In_ DWORD usage, _In_ D3DPOOL pool,
+                                                                     LPDIRECT3DBASETEXTURE9* texture) noexcept
 {
-  if (_outTexture)
-    *_outTexture = nullptr;
-  if (_outAlphaMode)
-    *_outAlphaMode = DdsAlphaMode::Unknown;
-  if (_outIsCubeMap)
-    *_outIsCubeMap = false;
+  if (texture)
+    *texture = nullptr;
 
-  if (!_device || _filePath.empty() || !_outTexture)
+  if (!d3dDevice || !ddsData || !texture)
     return E_INVALIDARG;
 
-  // Read file into caller's buffer - caller must keep alive until upload completes
-  _outFileData = BinaryFile::ReadFile(_filePath);
+  // Validate DDS file in memory
+  const DDS_HEADER* header = nullptr;
+  const uint8_t* bitData = nullptr;
+  size_t bitSize = 0;
 
-  if (_outFileData.empty())
+  HRESULT hr = LoadTextureDataFromMemory(ddsData, ddsDataSize, &header, &bitData, &bitSize);
+  if (FAILED(hr))
+    return hr;
+
+  return CreateTextureFromDDS(d3dDevice, header, bitData, bitSize, usage, pool, texture);
+}
+
+// Type-specific standard versions
+_Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEVICE9 d3dDevice, const uint8_t* ddsData,
+                                                                   size_t ddsDataSize, LPDIRECT3DTEXTURE9* texture) noexcept
+{
+  if (texture)
+    *texture = nullptr;
+
+  if (!d3dDevice || !ddsData || !ddsDataSize || !texture)
+    return E_INVALIDARG;
+
+  LPDIRECT3DBASETEXTURE9 tex;
+  HRESULT hr = CreateDDSTextureFromMemoryEx(d3dDevice, ddsData, ddsDataSize, 0u, D3DPOOL_DEFAULT, &tex);
+  if (SUCCEEDED(hr))
   {
-    DebugTrace(L"DdsTextureLoader: Failed to load file: {}\n", _filePath);
-    return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
+    hr = E_FAIL;
+    if (tex->GetType() == D3DRTYPE_TEXTURE)
+    {
+      *texture = dynamic_cast<LPDIRECT3DTEXTURE9>(tex);
+      return S_OK;
+    }
   }
 
-  DebugTrace(L"DdsTextureLoader: Loaded {} bytes from {}\n", _outFileData.size(), _filePath);
+  return hr;
+}
 
-  return LoadFromMemoryEx(_device, _outFileData.data(), _outFileData.size(),
-                          _maxSize, _resourceFlags, _loaderFlags,
-                          _outTexture, _outSubresources, _outAlphaMode, _outIsCubeMap);
+_Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEVICE9 d3dDevice, const uint8_t* ddsData,
+                                                                   size_t ddsDataSize, LPDIRECT3DCUBETEXTURE9* texture) noexcept
+{
+  if (texture)
+    *texture = nullptr;
+
+  if (!d3dDevice || !ddsData || !ddsDataSize || !texture)
+    return E_INVALIDARG;
+
+  LPDIRECT3DBASETEXTURE9 tex;
+  HRESULT hr = CreateDDSTextureFromMemoryEx(d3dDevice, ddsData, ddsDataSize, 0u, D3DPOOL_DEFAULT, &tex);
+  if (SUCCEEDED(hr))
+  {
+    hr = E_FAIL;
+    if (tex->GetType() == D3DRTYPE_CUBETEXTURE)
+    {
+      *texture = dynamic_cast<LPDIRECT3DCUBETEXTURE9>(tex);
+      return S_OK;
+    }
+  }
+
+  return hr;
+}
+
+_Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEVICE9 d3dDevice, const uint8_t* ddsData,
+                                                                   size_t ddsDataSize, LPDIRECT3DVOLUMETEXTURE9* texture) noexcept
+{
+  if (texture)
+    *texture = nullptr;
+
+  if (!d3dDevice || !ddsData || !ddsDataSize || !texture)
+    return E_INVALIDARG;
+
+  LPDIRECT3DBASETEXTURE9 tex;
+  HRESULT hr = CreateDDSTextureFromMemoryEx(d3dDevice, ddsData, ddsDataSize, 0u, D3DPOOL_DEFAULT, &tex);
+  if (SUCCEEDED(hr))
+  {
+    hr = E_FAIL;
+    if (tex->GetType() == D3DRTYPE_VOLUMETEXTURE)
+    {
+      *texture = dynamic_cast<LPDIRECT3DVOLUMETEXTURE9>(tex);
+      return S_OK;
+    }
+  }
+
+  return hr;
+}
+
+// Type-specific extended versions
+_Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DDEVICE9 d3dDevice, const uint8_t* ddsData,
+                                                                     size_t ddsDataSize, DWORD usage, D3DPOOL pool,
+                                                                     LPDIRECT3DTEXTURE9* texture) noexcept
+{
+  if (texture)
+    *texture = nullptr;
+
+  if (!d3dDevice || !ddsData || !ddsDataSize || !texture)
+    return E_INVALIDARG;
+
+  IDirect3DBaseTexture9* tex;
+  HRESULT hr = CreateDDSTextureFromMemoryEx(d3dDevice, ddsData, ddsDataSize, usage, pool, &tex);
+  if (SUCCEEDED(hr))
+  {
+    hr = E_FAIL;
+    if (tex->GetType() == D3DRTYPE_TEXTURE)
+    {
+      *texture = dynamic_cast<LPDIRECT3DTEXTURE9>(tex);
+      return S_OK;
+    }
+  }
+
+  return hr;
+}
+
+_Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DDEVICE9 d3dDevice, const uint8_t* ddsData,
+                                                                     size_t ddsDataSize, DWORD usage, D3DPOOL pool,
+                                                                     LPDIRECT3DCUBETEXTURE9* texture) noexcept
+{
+  if (texture)
+    *texture = nullptr;
+
+  if (!d3dDevice || !ddsData || !ddsDataSize || !texture)
+    return E_INVALIDARG;
+
+  IDirect3DBaseTexture9* tex;
+  HRESULT hr = CreateDDSTextureFromMemoryEx(d3dDevice, ddsData, ddsDataSize, usage, pool, &tex);
+  if (SUCCEEDED(hr))
+  {
+    hr = E_FAIL;
+    if (tex->GetType() == D3DRTYPE_CUBETEXTURE)
+    {
+      *texture = dynamic_cast<LPDIRECT3DCUBETEXTURE9>(tex);
+      return S_OK;
+    }
+  }
+
+  return hr;
+}
+
+_Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DDEVICE9 d3dDevice, const uint8_t* ddsData,
+                                                                     size_t ddsDataSize, DWORD usage, D3DPOOL pool,
+                                                                     LPDIRECT3DVOLUMETEXTURE9* texture) noexcept
+{
+  if (texture)
+    *texture = nullptr;
+
+  if (!d3dDevice || !ddsData || !ddsDataSize || !texture)
+    return E_INVALIDARG;
+
+  IDirect3DBaseTexture9* tex;
+  HRESULT hr = CreateDDSTextureFromMemoryEx(d3dDevice, ddsData, ddsDataSize, usage, pool, &tex);
+  if (SUCCEEDED(hr))
+  {
+    hr = E_FAIL;
+    if (tex->GetType() == D3DRTYPE_VOLUMETEXTURE)
+    {
+      *texture = dynamic_cast<LPDIRECT3DVOLUMETEXTURE9>(tex);
+      return S_OK;
+    }
+  }
+
+  return hr;
 }

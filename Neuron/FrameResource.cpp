@@ -68,7 +68,7 @@ void resShutDown(void)
 {
   if (psResTypes != nullptr)
   {
-    DBPRINTF(("resShutDown: warning resources still allocated"));
+    DebugTrace("resShutDown: warning resources still allocated");
     resReleaseAll();
   }
 }
@@ -391,7 +391,7 @@ BOOL resLoadFile(const char* pType, char* pFile)
     for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
       if (psRes->HashedID == HashedName)
       {
-        DBPRINTF(("resLoadFile: Duplicate file name: %s (hash %x) for type %s",pFile, HashedName, psT->aType));
+        DebugTrace("resLoadFile: Duplicate file name: {} (hash {:x}) for type {}", pFile, HashedName, psT->aType);
 
         // assume that they are actually both the same and silently fail
         // lovely little hack to allow some files to be loaded from disk (believe it or not!).
@@ -620,7 +620,7 @@ void resReleaseAll(void)
 #ifdef _DEBUG
       if (psRes->usage == 0)
       {
-        DBPRINTF(("%s resource: %s(%04x) not used\n", psT->aType, psRes->aID,psRes->HashedID));
+        DebugTrace("{} resource: {}(%04x) not used\n", psT->aType, psRes->aID, psRes->HashedID);
       }
 #endif
       if (psT->release != nullptr)
@@ -655,7 +655,7 @@ void resReleaseBlockData(SDWORD blockID)
 #ifdef _DEBUG
         if (psRes->usage == 0)
         {
-          DBPRINTF(("{} resource: {:x} not used\n", psT->aType, psRes->HashedID));
+          DebugTrace("{} resource: {:x} not used\n", psT->aType, psRes->HashedID);
         }
 #endif
         if (psT->release != nullptr)
@@ -695,7 +695,7 @@ void resReleaseAllData(void)
 #ifdef _DEBUG
       if (psRes->usage == 0)
       {
-        DBPRINTF(("%s resource: %x not used\n", psT->aType, psRes->HashedID));
+        DebugTrace("{} resource: {:x} not used\n", psT->aType, psRes->HashedID);
       }
 #endif
 

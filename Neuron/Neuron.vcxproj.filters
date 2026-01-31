@@ -250,9 +250,6 @@
     <ClCompile Include="Texd3d.cpp">
       <Filter>Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="TextureManager.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
     <ClCompile Include="D3drender.cpp">
       <Filter>Graphics</Filter>
     </ClCompile>
@@ -302,9 +299,6 @@
     <ClCompile Include="WAVFileReader.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
-    <ClCompile Include="DDSTextureLoader.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
     <ClCompile Include="DescriptorHeap.cpp">
       <Filter>Graphics</Filter>
     </ClCompile>
@@ -333,6 +327,9 @@
     <ClCompile Include="NetPlayStub.cpp" />
     <ClCompile Include="Transform.cpp" />
     <ClCompile Include="d3dmode.cpp" />
+    <ClCompile Include="TextureManager.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />
@@ -626,9 +623,6 @@
     <ClInclude Include="AudioSystem.h">
       <Filter>Sound</Filter>
     </ClInclude>
-    <ClInclude Include="TextureManager.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
     <ClInclude Include="NetSystem.h">
       <Filter>Network</Filter>
     </ClInclude>
@@ -688,9 +682,6 @@
     <ClInclude Include="d3dx12.h">
       <Filter>Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="DDSTextureLoader.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
     <ClInclude Include="DescriptorHeap.h">
       <Filter>Graphics</Filter>
     </ClInclude>
@@ -734,5 +725,8 @@
     </ClInclude>
     <ClInclude Include="NetPlayStub.h" />
     <ClInclude Include="Transform.h" />
+    <ClInclude Include="TextureManager.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

@@ -185,7 +185,7 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
     psCurrBlk = memGetBlockHeap();
     memSetBlockHeap(psHeap->psBlkHeap);
 #if DEBUG_HEAP
-    DBPRINTF(("Heap {}, line {} extended. Max use: {}\n", psHeap->pFile, psHeap->line, psHeap->maxUsage));
+    DebugTrace("Heap {} line {} extended. Max use: {}\n", psHeap->pFile, psHeap->line, psHeap->maxUsage);
 #endif
     psNew = static_cast<HEAP_EXTENSION*>(MALLOC(sizeof(HEAP_EXTENSION)));
     if (psNew == nullptr)
@@ -344,12 +344,12 @@ void heapDestroy(OBJ_HEAP* psHeap)
 #if DEBUG_HEAP
   /* Warn about any unfreed objects */
   if (psHeap->currUsage > 0)
-    DBPRINTF(("heapDestroy: %s, line %d : %d objects in use\n", psHeap->pFile, psHeap->line, psHeap->currUsage));
+    DebugTrace("heapDestroy: {} line %d : %d objects in use\n", psHeap->pFile, psHeap->line, psHeap->currUsage);
 
   /* Print out where the unfreed objects were allocated */
   for (HEAP_OBJHDR* psCurrHdr = psHeap->psInUse; psCurrHdr; psCurrHdr = psCurrHdr->psNext)
   {
-    DBPRINTF(("             %s, line %d\n", psCurrHdr->pFile, psCurrHdr->line));
+    DebugTrace("             {} line %d\n", psCurrHdr->pFile, psCurrHdr->line);
 #if COPY_FILE_STRING
 		if (psCurrHdr->pFile)
 		{
@@ -370,9 +370,7 @@ void heapDestroy(OBJ_HEAP* psHeap)
   ASSERT_TEXT(clean, "heapDestroy: unallocated memory has been overwritten");
 
 #if HEAP_USAGE_REPORT
-	DBPRINTF(("heapDestory: %s, line %d : Max usage %d (Init %d Ext %d)\n",
-			psHeap->pFile, psHeap->line, psHeap->maxUsage,
-			psHeap->initAlloc, psHeap->extAlloc));
+	DebugTrace("heapDestory: {}", line %d : Max usage %d (Init %d Ext %d)\n", psHeap->pFile, psHeap->line, psHeap->maxUsage, psHeap->initAlloc, psHeap->extAlloc);
 #endif
 
 #if COPY_FILE_STRING
@@ -430,17 +428,17 @@ void heapReport(void)
 {
 #if DEBUG_HEAP
 
-  DBPRINTF(("\nheapReport\n==========\n"));
+  DebugTrace("\nheapReport\n==========\n");
 
   for (int Heap = 0; Heap < MAXDEBUGHEAPS; Heap++)
     if (HeapDebugList[Heap] != nullptr)
     {
       OBJ_HEAP* psHeap = HeapDebugList[Heap];
-      DBPRINTF(("Heap: %s, line %d size=%d mem taken=%d\n", psHeap->pFile, psHeap->line, psHeap->objSize, psHeap->objSize*psHeap->initAlloc));
+      DebugTrace("Heap: {} line %d size=%d mem taken=%d\n", psHeap->pFile, psHeap->line, psHeap->objSize, psHeap->objSize*psHeap->initAlloc);
 
-      DBPRINTF((" Current Usage=%d ",psHeap->currUsage));
+      DebugTrace(" Current Usage={} ", psHeap->currUsage);
 
-      DBPRINTF((" Max usage %d (Init %d Ext %d)\n", psHeap->maxUsage, psHeap->initAlloc, psHeap->extAlloc));
+      DebugTrace(" Max usage {} (Init {} Ext {})\n", psHeap->maxUsage, psHeap->initAlloc, psHeap->extAlloc);
     }
 
 #else

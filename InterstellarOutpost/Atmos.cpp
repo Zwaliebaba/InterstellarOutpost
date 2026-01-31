@@ -273,13 +273,8 @@ void atmosDrawParticles(void)
       /* Is it on the grid */
       if (clipXY(static_cast<UDWORD>(MAKEINT(asAtmosParts[i].position.x)), static_cast<UDWORD>(MAKEINT(asAtmosParts[i].position.z))))
       {
-#ifndef BUCKET
 				/* Draw it right now */
 				renderParticle(&asAtmosParts[i]);
-#else
-        /* Add it to the bucket */
-        bucketAddTypeToList(RENDER_PARTICLE, &asAtmosParts[i]);
-#endif
       }
 }
 

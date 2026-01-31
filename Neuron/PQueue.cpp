@@ -126,7 +126,7 @@ void queue_Enqueue(QUEUE* pQueue, void* psElement, int iPriority)
   /* check list not empty */
   if (pQueue->psFreeNodeList == nullptr)
   {
-    DBPRINTF(("queue_GetFreeElement: all nodes allocated: flushing queue.\n"));
+    DebugTrace("queue_GetFreeElement: all nodes allocated: flushing queue.\n");
     queue_Clear(pQueue);
   }
 

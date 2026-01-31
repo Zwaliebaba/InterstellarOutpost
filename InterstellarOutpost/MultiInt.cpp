@@ -170,10 +170,10 @@ void loadMapPreview(void)
 
   uint8_t* pFileData = DisplayBuffer;
   if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
-    DBPRINTF(("loadgame: Fail5\n"));
+    DebugTrace("loadgame: Fail5\n");
   if (!mapLoad(pFileData, fileSize))
   {
-    DBPRINTF(("loadgame: Fail7\n"));
+    DebugTrace("loadgame: Fail7\n");
     return;
   }
   gwShutDown();
@@ -666,7 +666,7 @@ void runConnectionScreen(void)
       case 1:
         game.bytesPerSec = MODEMBYTESPERSEC;
         game.packetsPerSec = MODEMPACKETS;
-        DBPRINTF(("using modem %d\n",ingame.modem));
+        DebugTrace("using modem {}\n", ingame.modem);
         NETsetupModem(&finalconnection, telno, ingame.modem);	//modem
         break;
       case 2:
@@ -713,7 +713,7 @@ void runConnectionScreen(void)
         FREE(finalconnection);					// cant do it in the lib, since requires protochosen!
     }
     else
-      DBPRINTF(("Protocol Init Failed."));
+      DebugTrace("Protocol Init Failed.");
   }
 
   DrawBegin();
@@ -2592,7 +2592,7 @@ void runForceSelect(void)
     if (runLoadSave(FALSE))// check for file name.
       if (strlen(sRequestResult))
       {
-        DBPRINTF(("Returned %s",sRequestResult));
+        DebugTrace("Returned {}", sRequestResult);
         if (bRequestLoad)
         {
           loadForce(sRequestResult);
@@ -2720,7 +2720,7 @@ BOOL startForceSelect(void)
 
   strcpy(dir, "multiplay\\Forces\\default.FOR");		// start with default force.
   if (!loadForce(dir))
-    DBPRINTF(("Error Loading Force"));
+    DebugTrace("Error Loading Force");
 
   addBackdrop();
   addTopForm();

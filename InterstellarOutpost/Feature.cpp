@@ -302,7 +302,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
 
   // check you can reach an oil resource
   if ((psStats->subType == FEAT_OIL_RESOURCE) && !gwZoneReachable(gwGetZone(startX, startY)))
-    DBPRINTF(("Oil resource at (%d,%d) is unreachable", startX,startY));
+    DebugTrace("Oil resource at ({},{}) is unreachable", startX, startY);
 
   if (FromSave == TRUE)
   {

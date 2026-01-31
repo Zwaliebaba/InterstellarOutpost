@@ -44,7 +44,7 @@ void anim_ReleaseAnim(const BASEANIM* psAnim)
 BOOL anim_Shutdown(void)
 {
   if (g_animGlobals.psAnimList != nullptr)
-    DBPRINTF(("anim_Shutdown: warning anims still allocated"));
+    DebugTrace("anim_Shutdown: warning anims still allocated");
 
   /* empty anim list */
   BASEANIM* psAnim = g_animGlobals.psAnimList;

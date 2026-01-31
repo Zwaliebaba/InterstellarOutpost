@@ -137,7 +137,7 @@ void eventReset(void)
 
 #ifdef _DEBUG
   if (count > 0)
-    DBPRINTF(("eventReset: %d contexts still allocated at shutdown\n", count));
+    DebugTrace("eventReset: {} contexts still allocated at shutdown\n", count);
 #endif
 }
 
@@ -240,9 +240,9 @@ void eventPrintTriggerInfo(ACTIVE_TRIGGER* psTrigger)
   // find the debug info for the event
   const char* pEventLab = eventGetEventID(psCode, psTrigger->event);
 
-  DBPRINTF(("trigger %s at %d -> %s", pTrigLab, psTrigger->testTime, pEventLab));
+  DebugTrace("trigger {} at {} -> {}", pTrigLab, psTrigger->testTime, pEventLab);
   if (psTrigger->offset != 0)
-    DBPRINTF((" %d", psTrigger->offset));
+    DebugTrace(" {}", psTrigger->offset);
 }
 
 // Initialize the create/release function array - specify the maximum value type

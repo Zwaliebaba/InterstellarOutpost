@@ -42,7 +42,7 @@ void blkShutDown(void)
 {
   if (psBlockList)
   {
-    DBPRINTF(("blkShutDown: blocks still allocated:\n"));
+    DebugTrace("blkShutDown: blocks still allocated:\n");
     while (psBlockList)
     {
       BLOCK_HEAP* psNext = psBlockList->psNext;
@@ -62,7 +62,7 @@ void blkCallPos(const char* pFileName, SDWORD line)
 // Create a new block heap
 BOOL blkCreate(BLOCK_HEAP** ppsHeap, SDWORD init, SDWORD ext)
 {
-  DBPRINTF(("BLKCREATE CALLED !!!!!!!!!!!!!!!!!!!!!!\n"));
+  DebugTrace("BLKCREATE CALLED !!!!!!!!!!!!!!!!!!!!!!\n");
   *ppsHeap = static_cast<BLOCK_HEAP*>(RMALLOC(sizeof(BLOCK_HEAP)));
   if (!*ppsHeap)
   {
@@ -106,7 +106,7 @@ void blkDestroy(BLOCK_HEAP* psHeap)
 #ifdef DEBUG_BLOCK
   if (psHeap->psMemTreap != nullptr)
   {
-    DBPRINTF(("blkDestroy: %s at %d: memory allocated :\n", psHeap->pFileName, psHeap->line));
+    DebugTrace("blkDestroy: {} at {}: memory allocated :\n", psHeap->pFileName, psHeap->line);
     memRecReport(psHeap->psMemTreap);
   }
 #endif
@@ -129,15 +129,13 @@ void blkPrintDetails(BLOCK_HEAP* psHeap)
   if (psHeap != nullptr)
   {
 #ifdef DEBUG_BLOCK
-    UDWORD Left = static_cast<UDWORD>((psHeap->psBlocks->pMem) + (psHeap->psBlocks->size) - (psHeap->psBlocks->pFree)); DBPRINTF(
-    ("ptr=%p init=%d ext=%d used=%d (Start=$%x Free=$%x Left=%d)\n", psHeap, psHeap->init, psHeap->ext, psHeap->TotalAllocated,
-      psHeap->psBlocks->pMem, psHeap->psBlocks->pFree, Left)); memMemoryDump(psHeap->psMemTreap);
+    UDWORD Left = static_cast<UDWORD>((psHeap->psBlocks->pMem) + (psHeap->psBlocks->size) - (psHeap->psBlocks->pFree)); DebugTrace("ptr={:p} init={} ext={} used={} (Start=${:x} Free=${:x} Left={})\n", psHeap, psHeap->init, psHeap->ext, psHeap->TotalAllocated, psHeap->psBlocks->pMem, psHeap->psBlocks->pFree, Left); memMemoryDump(psHeap->psMemTreap);
 #else
-    DBPRINTF(("ptr={:x} init={} ext={}\n",static_cast<void*>(psHeap),psHeap->init,psHeap->ext));
+    DebugTrace("ptr={:x} init={} ext={}\n", static_cast<void*>(psHeap), psHeap->init, psHeap->ext);
 #endif
   }
   else
-    DBPRINTF(("NULL POINTER IN BLOCK LIST\n"));
+    DebugTrace("NULL POINTER IN BLOCK LIST\n");
 }
 
 // report on the blocks
@@ -147,18 +145,18 @@ void blkReport(void)
 #ifdef _DEBUG
   UDWORD BlockNumber = 0;
 
-  DBPRINTF(("\n\nBlock Report. Current Block={}:\n",(void*)memGetBlockHeap() ));
+  DebugTrace("\n\nBlock Report. Current Block={}:\n", (void*)memGetBlockHeap());
 
   BLOCK_HEAP* psCurHeap = psBlockList;
 
   while (psCurHeap)
   {
-    DBPRINTF(("Block %d) ",BlockNumber++));
+    DebugTrace("\nBlock {}",BlockNumber++);
     blkPrintDetails(psCurHeap);
 
     psCurHeap = psCurHeap->psNext;
   }
-  DBPRINTF(("\n\n"));
+  DebugTrace("\n\n");
 #endif
 }
 
@@ -186,9 +184,8 @@ void* blkAlloc(BLOCK_HEAP* psHeap, SDWORD size)
   // see if free has been called for this block
   if (psHeap->free)
   {
-    DBPRINTF(
-    ("Block Heap: %s at %d: Alloc after free:\n  free %s at %d\n  alloc %s at %d\n", psHeap->pFileName, psHeap->line, psHeap->
-      pFreeFile, psHeap->freeLine, pCallFileName, callLine));
+    DebugTrace("Block Heap: {} at {}: Alloc after free:\n  free {} at {}\n  alloc {} at {}\n", psHeap->pFileName, psHeap->line, psHeap->
+      pFreeFile, psHeap->freeLine, pCallFileName, callLine);
     psHeap->free = FALSE;
   }
 

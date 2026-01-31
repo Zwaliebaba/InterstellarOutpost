@@ -67,7 +67,7 @@ struct iIMDPoly
 struct iIMDShape
 {
   uint32 flags;
-  int32 texpage;
+  int32 m_texpage;
   int32 oradius, sradius, radius, visRadius, xmin, xmax, ymin, ymax, zmin, zmax;
 
   iVector ocen;

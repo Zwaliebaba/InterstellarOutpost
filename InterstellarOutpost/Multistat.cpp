@@ -139,7 +139,7 @@ void useTheForce(BOOL bAddTempl)//Luke
 
     if (!pickATileGen(&x, &y,LOOK_FOR_EMPTY_TILE, zonedPAT))
       Fatal("UseTheForce: Unable to find a free location");
-    DBPRINTF(("force droid dropping at :%d,%d\n",x,y));
+    DebugTrace("force droid dropping at :{} {}\n", x, y);
 
     // copy template
     psTempl = NameToTemplate(Force.pMembers->pTempl->aName, selectedPlayer);

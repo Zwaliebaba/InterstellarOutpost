@@ -373,7 +373,7 @@ static BOOL _runLoadSave(BOOL bResetMissionWidgets)
       /* check correct CD in drive */
       UDWORD iCampaign = getCampaign(sRequestResult, &bSkipCD);
       if (iCampaign == 0 OR bSkipCD)
-        DBPRINTF(("getCampaign returned 0 or we're loading a skirmish game: assuming correct CD in drive\n"));
+        DebugTrace("getCampaign returned 0 or we're loading a skirmish game: assuming correct CD in drive\n");
 
       goto success;
     }

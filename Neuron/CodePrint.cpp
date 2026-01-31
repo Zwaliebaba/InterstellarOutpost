@@ -19,17 +19,17 @@ void cpPrintType(INTERP_TYPE type)
 
   switch (type)
   {
-    case VAL_BOOL: DBPRINTF(("BOOL"));
+    case VAL_BOOL: DebugTrace("BOOL");
       break;
-    case VAL_INT: DBPRINTF(("INT"));
+    case VAL_INT: DebugTrace("INT");
       break;
-    case VAL_STRING: DBPRINTF(("STRING"));
+    case VAL_STRING: DebugTrace("STRING");
       break;
-    case VAL_TRIGGER: DBPRINTF(("TRIGGER"));
+    case VAL_TRIGGER: DebugTrace("TRIGGER");
       break;
-    case VAL_EVENT: DBPRINTF(("EVENT"));
+    case VAL_EVENT: DebugTrace("EVENT");
       break;
-    case VAL_VOID: DBPRINTF(("void"));
+    case VAL_VOID: DebugTrace("void");
       break;
     default:
       // See if it is a user defined type
@@ -37,7 +37,7 @@ void cpPrintType(INTERP_TYPE type)
         for (UDWORD i = 0; asScrTypeTab[i].typeID != 0; i++)
           if (asScrTypeTab[i].typeID == type)
           {
-            DBPRINTF(("%s", asScrTypeTab[i].pIdent ));
+            DebugTrace("{}", asScrTypeTab[i].pIdent);
             return;
           }
       Fatal("cpPrintType: Unknown type");
@@ -45,7 +45,7 @@ void cpPrintType(INTERP_TYPE type)
   }
 
   if (ref)
-    DBPRINTF((" REF"));
+    DebugTrace(" REF");
 }
 
 /* Display a value  */
@@ -53,23 +53,23 @@ void cpPrintVal(INTERP_VAL* psVal)
 {
   if (psVal->type & VAL_REF)
   {
-    DBPRINTF(("type: "));
+    DebugTrace("type: ");
     cpPrintType(psVal->type);
-    DBPRINTF((" value: %x", psVal->v.ival));
+    DebugTrace(" value: {:x}", psVal->v.ival);
     return;
   }
 
   switch (psVal->type)
   {
-    case VAL_BOOL: DBPRINTF(("type: BOOL    value: %s", psVal->v.bval ? "true" : "false"));
+    case VAL_BOOL: DebugTrace("type: BOOL    value: {}", psVal->v.bval ? "true" : "false");
       break;
-    case VAL_INT: DBPRINTF(("type: INT     value: %d", psVal->v.ival ));
+    case VAL_INT: DebugTrace("type: INT     value: {}", psVal->v.ival);
       break;
-    case VAL_STRING: DBPRINTF(("type: STRING  value: %s", psVal->v.sval ));
+    case VAL_STRING: DebugTrace("type: STRING  value: {}", psVal->v.sval);
       break;
-    case VAL_TRIGGER: DBPRINTF(("type: TRIGGER value: %d", psVal->v.ival ));
+    case VAL_TRIGGER: DebugTrace("type: TRIGGER value: {}", psVal->v.ival);
       break;
-    case VAL_EVENT: DBPRINTF(("type: EVENT   value: %d", psVal->v.ival ));
+    case VAL_EVENT: DebugTrace("type: EVENT   value: {}", psVal->v.ival);
       break;
     default:
       // See if it is a user defined type
@@ -77,7 +77,7 @@ void cpPrintVal(INTERP_VAL* psVal)
         for (UDWORD i = 0; asScrTypeTab[i].typeID != 0; i++)
           if (asScrTypeTab[i].typeID == psVal->type)
           {
-            DBPRINTF(("type: %s value: %x", asScrTypeTab[i].pIdent, psVal->v.ival ));
+            DebugTrace("type: {} value: {:x}", asScrTypeTab[i].pIdent, psVal->v.ival);
             return;
           }
       Fatal("cpPrintVal: Unknown value type");
@@ -93,23 +93,23 @@ void cpPrintPackedVal(UDWORD* ip)
 
   if (type & VAL_REF)
   {
-    DBPRINTF(("type: "));
+    DebugTrace("type: ");
     cpPrintType(type);
-    DBPRINTF((" value: %x", data));
+    DebugTrace(" value: {:x}", data);
     return;
   }
 
   switch (type)
   {
-    case VAL_BOOL: DBPRINTF(("BOOL   : %s", (static_cast<BOOL>(data)) ? "true" : "false"));
+    case VAL_BOOL: DebugTrace("BOOL   : {}", (static_cast<BOOL>(data)) ? "true" : "false");
       break;
-    case VAL_INT: DBPRINTF(("INT     : %d", static_cast<SDWORD>(data) ));
+    case VAL_INT: DebugTrace("INT     : {}", static_cast<SDWORD>(data));
       break;
-    case VAL_STRING: DBPRINTF(("STRING  : %s", (char *)data ));
+    case VAL_STRING: DebugTrace("STRING  : {}", (char *)data);
       break;
-    case VAL_TRIGGER: DBPRINTF(("TRIGGER : %d", static_cast<SDWORD>(data) ));
+    case VAL_TRIGGER: DebugTrace("TRIGGER : {}", static_cast<SDWORD>(data));
       break;
-    case VAL_EVENT: DBPRINTF(("EVENT   : %d", static_cast<SDWORD>(data) ));
+    case VAL_EVENT: DebugTrace("EVENT   : {}", static_cast<SDWORD>(data));
       break;
     default:
       // See if it is a user defined type
@@ -117,7 +117,7 @@ void cpPrintPackedVal(UDWORD* ip)
         for (UDWORD i = 0; asScrTypeTab[i].typeID != 0; i++)
           if (asScrTypeTab[i].typeID == type)
           {
-            DBPRINTF(("type: %s value: %x", asScrTypeTab[i].pIdent, data ));
+            DebugTrace("type: {} value: {:x}", asScrTypeTab[i].pIdent, data);
             return;
           }
       Fatal("cpPrintVal: Unknown value type");
@@ -130,33 +130,33 @@ void cpPrintMathsOp(UDWORD opcode)
 {
   switch (opcode)
   {
-    case OP_ADD: DBPRINTF(("ADD         "));
+    case OP_ADD: DebugTrace("ADD         ");
       break;
-    case OP_SUB: DBPRINTF(("SUB         "));
+    case OP_SUB: DebugTrace("SUB         ");
       break;
-    case OP_MUL: DBPRINTF(("MUL         "));
+    case OP_MUL: DebugTrace("MUL         ");
       break;
-    case OP_DIV: DBPRINTF(("DIV         "));
+    case OP_DIV: DebugTrace("DIV         ");
       break;
-    case OP_NEG: DBPRINTF(("NEG         "));
+    case OP_NEG: DebugTrace("NEG         ");
       break;
-    case OP_AND: DBPRINTF(("AND         "));
+    case OP_AND: DebugTrace("AND         ");
       break;
-    case OP_OR: DBPRINTF(("OR          "));
+    case OP_OR: DebugTrace("OR          ");
       break;
-    case OP_NOT: DBPRINTF(("NOT         "));
+    case OP_NOT: DebugTrace("NOT         ");
       break;
-    case OP_EQUAL: DBPRINTF(("EQUAL       "));
+    case OP_EQUAL: DebugTrace("EQUAL       ");
       break;
-    case OP_NOTEQUAL: DBPRINTF(("NOT_EQUAL   "));
+    case OP_NOTEQUAL: DebugTrace("NOT_EQUAL   ");
       break;
-    case OP_GREATEREQUAL: DBPRINTF(("GRT_EQUAL   "));
+    case OP_GREATEREQUAL: DebugTrace("GRT_EQUAL   ");
       break;
-    case OP_LESSEQUAL: DBPRINTF(("LESS_EQUAL  "));
+    case OP_LESSEQUAL: DebugTrace("LESS_EQUAL  ");
       break;
-    case OP_GREATER: DBPRINTF(("GREATER     "));
+    case OP_GREATER: DebugTrace("GREATER     ");
       break;
-    case OP_LESS: DBPRINTF(("LESS        "));
+    case OP_LESS: DebugTrace("LESS        ");
       break;
     default: Fatal("cpPrintMathsOp: unknown operator");
       break;
@@ -173,7 +173,7 @@ void cpPrintFunc(SCRIPT_FUNC pFunc)
     for (i = 0; asScrInstinctTab[i].pFunc != nullptr; i++)
       if (asScrInstinctTab[i].pFunc == pFunc)
       {
-        DBPRINTF(("%s", asScrInstinctTab[i].pIdent));
+        DebugTrace("{}", asScrInstinctTab[i].pIdent);
         return;
       }
 
@@ -182,7 +182,7 @@ void cpPrintFunc(SCRIPT_FUNC pFunc)
     for (i = 0; asScrCallbackTab[i].type != 0; i++)
       if (asScrCallbackTab[i].pFunc == pFunc)
       {
-        DBPRINTF(("%s", asScrCallbackTab[i].pIdent));
+        DebugTrace("{}", asScrCallbackTab[i].pIdent);
         return;
       }
 }
@@ -198,12 +198,12 @@ void cpPrintVarFunc(SCRIPT_VARFUNC pFunc, UDWORD index)
     {
       if (asScrExternalTab[i].set == pFunc && asScrExternalTab[i].index == index)
       {
-        DBPRINTF(("%s (set)", asScrExternalTab[i].pIdent));
+        DebugTrace("{} (set)", asScrExternalTab[i].pIdent);
         return;
       }
       if (asScrExternalTab[i].get == pFunc && asScrExternalTab[i].index == index)
       {
-        DBPRINTF(("%s (get)", asScrExternalTab[i].pIdent));
+        DebugTrace("{} (get)", asScrExternalTab[i].pIdent);
         return;
       }
     }
@@ -214,12 +214,12 @@ void cpPrintVarFunc(SCRIPT_VARFUNC pFunc, UDWORD index)
     {
       if (asScrObjectVarTab[i].set == pFunc && asScrObjectVarTab[i].index == index)
       {
-        DBPRINTF(("%s (set)", asScrObjectVarTab[i].pIdent));
+        DebugTrace("{} (set)", asScrObjectVarTab[i].pIdent);
         return;
       }
       if (asScrObjectVarTab[i].get == pFunc && asScrObjectVarTab[i].index == index)
       {
-        DBPRINTF(("%s (get)", asScrObjectVarTab[i].pIdent));
+        DebugTrace("{} (get)", asScrObjectVarTab[i].pIdent);
         return;
       }
     }
@@ -247,9 +247,9 @@ void cpPrintArrayInfo(UDWORD** pip, SCRIPT_CODE* psProg)
       pElem += 1;
     }*/
 
-  DBPRINTF(("%d->", base));
+  DebugTrace("{}->", base);
   for (SDWORD i = 0; i < psProg->psArrayInfo[base].dimensions; i += 1)
-    DBPRINTF(("[%d]", psProg->psArrayInfo[base].elements[i]));
+    DebugTrace("[{}]", psProg->psArrayInfo[base].elements[i]);
   // calculate the number of DWORDs needed to store the number of elements for each dimension of the array
   //	elementDWords = (dimensions - 1)/4 + 1;
 
@@ -273,38 +273,37 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
     // Print out the global variables
     if (psProg->numGlobals > 0)
     {
-      DBPRINTF(("index  storage  type variable name\n"));
+      DebugTrace("index  storage  type variable name\n");
       VAR_DEBUG* psCurrVar = psProg->psVarDebug;
       for (i = 0; i < psProg->numGlobals; i++)
       {
-        DBPRINTF(("{:-6x} {}  %-4d %s\n", (uintptr_t)psCurrVar - (uintptr_t)psProg->psVarDebug, psCurrVar->storage == ST_PUBLIC ? "Public " : "Private", 
-          (int)psProg-> pGlobals[i], psCurrVar->pIdent));
+        DebugTrace("{:-6x} {}  %-4d {}\n", (uintptr_t)psCurrVar - (uintptr_t)psProg->psVarDebug, psCurrVar->storage == ST_PUBLIC ? "Public " : "Private", (int)psProg-> pGlobals[i], psCurrVar->pIdent);
         psCurrVar++;
       }
     }
 
     if (psProg->numArrays > 0)
     {
-      DBPRINTF(("\narrays\n"));
+      DebugTrace("\narrays\n");
       ARRAY_DATA* psCurrArray = psProg->psArrayInfo;
       ARRAY_DEBUG* psCurrArrayDebug = psProg->psArrayDebug;
       for (i = 0; i < psProg->numArrays; i++)
       {
-        DBPRINTF(("%-6d %s  %-4d %s", i, psCurrArrayDebug->storage == ST_PUBLIC ? "Public " : "Private", psCurrArray->type, psCurrArrayDebug->
-                   pIdent));
+        DebugTrace("%-6d {}  %-4d {}", i, psCurrArrayDebug->storage == ST_PUBLIC ? "Public " : "Private", psCurrArray->type, psCurrArrayDebug->
+                   pIdent);
         for (UDWORD dim = 0; dim < psCurrArray->dimensions; dim += 1)
-          DBPRINTF(("[%d]", psCurrArray->elements[dim]));
-        DBPRINTF(("\n"));
+          DebugTrace("[{}]", psCurrArray->elements[dim]);
+        DebugTrace("\n");
         psCurrArray++;
         psCurrArrayDebug++;
       }
     }
 
-    DBPRINTF(("\nindex  line   offset\n"));
+    DebugTrace("\nindex  line   offset\n");
     psCurrDebug = psProg->psDebug;
   }
   else
-    DBPRINTF(("index         offset\n"));
+    DebugTrace("index         offset\n");
 
   // Find the first trigger with code
   for (jumpOffset = 0; jumpOffset < psProg->numTriggers; jumpOffset++)
@@ -321,14 +320,14 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
     // display a label if there is one
     if (debugInfo)
       if (static_cast<UDWORD>(ip - psProg->pCode) == psCurrDebug->offset && psCurrDebug->pLabel != nullptr)
-        DBPRINTF(("%s\n", psCurrDebug->pLabel));
+        DebugTrace("{}\n", psCurrDebug->pLabel);
 
     // Display the trigger/event index
     if (triggerCode)
     {
       if (ip - psProg->pCode == psProg->pTriggerTab[jumpOffset])
       {
-        DBPRINTF(("%-6d ", jumpOffset));
+        DebugTrace("%-6d ", jumpOffset);
         jumpOffset += 1;
         // Find the next trigger with code
         while (jumpOffset < psProg->numTriggers)
@@ -345,17 +344,17 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
         }
       }
       else
-        DBPRINTF(("       "));
+        DebugTrace("       ");
     }
     else
     {
       if (ip - psProg->pCode == psProg->pEventTab[jumpOffset])
       {
-        DBPRINTF(("%-6d ", jumpOffset));
+        DebugTrace("%-6d ", jumpOffset);
         jumpOffset += 1;
       }
       else
-        DBPRINTF(("       "));
+        DebugTrace("       ");
     }
 
     // Display the line number
@@ -363,73 +362,73 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
     {
       if (static_cast<UDWORD>(ip - psProg->pCode) == psCurrDebug->offset)
       {
-        DBPRINTF(("%-6d ", psCurrDebug->line));
+        DebugTrace("%-6d ", psCurrDebug->line);
         psCurrDebug++;
       }
       else
-        DBPRINTF(("       "));
+        DebugTrace("       ");
     }
 
     // Display the code offset
-    DBPRINTF(("%-6d  ", ip - psProg->pCode));
+    DebugTrace("%-6d  ", ip - psProg->pCode);
     switch (opcode)
     {
-      case OP_PUSH: DBPRINTF(("PUSH        "));
+      case OP_PUSH: DebugTrace("PUSH        ");
         cpPrintPackedVal(ip);
-        DBPRINTF(("\n"));
+        DebugTrace("\n");
         ip += aOpSize[opcode];
         break;
-      case OP_PUSHREF: DBPRINTF(("PUSHREF     "));
+      case OP_PUSHREF: DebugTrace("PUSHREF     ");
         cpPrintPackedVal(ip);
-        DBPRINTF(("\n"));
+        DebugTrace("\n");
         ip += aOpSize[opcode];
         break;
-      case OP_POP: DBPRINTF(("POP\n"));
+      case OP_POP: DebugTrace("POP\n");
         ip += aOpSize[opcode];
         break;
-      case OP_PUSHGLOBAL: DBPRINTF(("PUSHGLOBAL  %d\n", data));
+      case OP_PUSHGLOBAL: DebugTrace("PUSHGLOBAL  {}\n", data);
         ip += aOpSize[opcode];
         break;
-      case OP_POPGLOBAL: DBPRINTF(("POPGLOBAL   %d\n", data));
+      case OP_POPGLOBAL: DebugTrace("POPGLOBAL   {}\n", data);
         ip += aOpSize[opcode];
         break;
-      case OP_PUSHARRAYGLOBAL: DBPRINTF(("PUSHARRAYGLOBAL  "));
+      case OP_PUSHARRAYGLOBAL: DebugTrace("PUSHARRAYGLOBAL  ");
         cpPrintArrayInfo(&ip, psProg);
-        DBPRINTF(("\n"));
+        DebugTrace("\n");
         break;
-      case OP_POPARRAYGLOBAL: DBPRINTF(("POPARRAYGLOBAL   "));
+      case OP_POPARRAYGLOBAL: DebugTrace("POPARRAYGLOBAL   ");
         cpPrintArrayInfo(&ip, psProg);
-        DBPRINTF(("\n"));
+        DebugTrace("\n");
         break;
-      case OP_CALL: DBPRINTF(("CALL        "));
+      case OP_CALL: DebugTrace("CALL        ");
         cpPrintFunc((SCRIPT_FUNC)(*(ip + 1)));
-        DBPRINTF(("\n"));
+        DebugTrace("\n");
         ip += aOpSize[opcode];
         break;
-      case OP_VARCALL: DBPRINTF(("VARCALL     "));
+      case OP_VARCALL: DebugTrace("VARCALL     ");
         cpPrintVarFunc((SCRIPT_VARFUNC)(*(ip + 1)), data);
-        DBPRINTF(("(%d)\n", data));
+        DebugTrace("({})\n", data);
         ip += aOpSize[opcode];
         break;
-      case OP_JUMP: DBPRINTF(("JUMP        %d (%d)\n", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data)));
+      case OP_JUMP: DebugTrace("JUMP        {} ({})\n", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data));
         ip += aOpSize[opcode];
         break;
-      case OP_JUMPTRUE: DBPRINTF(("JUMPTRUE    %d (%d)\n", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data)));
+      case OP_JUMPTRUE: DebugTrace("JUMPTRUE    {} ({})\n", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data));
         ip += aOpSize[opcode];
         break;
-      case OP_JUMPFALSE: DBPRINTF(("JUMPFALSE   %d (%d)\n", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data)));
+      case OP_JUMPFALSE: DebugTrace("JUMPFALSE   {} ({})\n", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data));
         ip += aOpSize[opcode];
         break;
       case OP_BINARYOP:
       case OP_UNARYOP:
         cpPrintMathsOp(data);
-        DBPRINTF(("\n"));
+        DebugTrace("\n");
         ip += aOpSize[opcode];
         break;
-      case OP_EXIT: DBPRINTF(("EXIT\n"));
+      case OP_EXIT: DebugTrace("EXIT\n");
         ip += aOpSize[opcode];
         break;
-      case OP_PAUSE: DBPRINTF(("PAUSE       %d\n", data));
+      case OP_PAUSE: DebugTrace("PAUSE       {}\n", data);
         ip += aOpSize[opcode];
         break;
       default: ASSERT_TEXT(FALSE,"cpPrintProgram: Unknown opcode: %x", *ip);
