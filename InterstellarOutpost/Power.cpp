@@ -55,7 +55,7 @@ BOOL allocPlayerPower(void)
     asPower[player] = static_cast<PLAYER_POWER*>(MALLOC(sizeof(PLAYER_POWER)));
     if (asPower[player] == nullptr)
     {
-      DBERROR(("Out of memory"));
+      Fatal("Out of memory");
       return FALSE;
     }
   }

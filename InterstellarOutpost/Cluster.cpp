@@ -546,8 +546,6 @@ void clustObjectSeen(BASE_OBJECT* psObj, BASE_OBJECT* psViewer)
   for (player = 0; player < MAX_PLAYERS; player++)
     if ((player != static_cast<SDWORD>(psObj->player)) && psObj->visible[player] && !(aClusterVisibility[psObj->cluster] & (1 << player)))
     {
-      //			DBPRINTF(("cluster %d (player %d) seen by player %d\n",
-      //				clustGetClusterID(psObj), psObj->player, player));
       aClusterVisibility[psObj->cluster] |= 1 << player;
 
       psScrCBObjSeen = psObj;
@@ -579,8 +577,6 @@ void clustObjectAttacked(BASE_OBJECT* psObj)
 {
   if ((aClusterAttacked[psObj->cluster] + ATTACK_CB_PAUSE) < gameTime)
   {
-    //		DBPRINTF(("CALL_ATTACKED player %d, cluster %d\n",
-    //			psObj->player, psObj->cluster));
     psScrCBTarget = psObj;
     eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_ATTACKED));
 

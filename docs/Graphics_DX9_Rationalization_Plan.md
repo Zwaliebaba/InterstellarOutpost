@@ -1,8 +1,8 @@
 ﻿# InterstellarOutpost Graphics Subsystem
 ## DX9-First Cleanup with DX12-Ready Architecture
 
-**Document Version:** 3.0  
-**Date:** Updated after DeviceManager removal  
+**Document Version:** 4.1  
+**Date:** Updated with Agent Execution Guide  
 **Author:** Principal Graphics Engineer Analysis
 
 ---
@@ -10,7 +10,6 @@
 ## Executive Summary
 
 The InterstellarOutpost graphics subsystem has been **rationalized**:
-- ✅ **DeviceManager REMOVED** - DX9Backend is now sole device owner
 - ✅ Active DX9 rendering code (production-ready) via `Renderer` facade
 - DX12 scaffolding/infrastructure (partial implementation, preserved for future)
 - Clean abstraction layer via `IRenderBackend`
@@ -28,15 +27,18 @@ This document provides:
 - ✅ **KEEP** the `IRenderBackend` abstraction - enables future DX12
 - ✅ **KEEP** the `Renderer` facade - API-agnostic game code
 - ✅ **KEEP** DX12 infrastructure files - organized in separate folder
-- ✅ **DX9Backend** is now the SOLE device owner (DeviceManager removed)
+- ✅ **DX9Backend** is now the SOLE device owner 
 - 🔧 **ORGANIZE** code for clear DX9/DX12 separation
 
 ### Completed Work
-- ✅ **DeviceManager.h** - DELETED
-- ✅ **DeviceManager.cpp** - DELETED
 - ✅ **DX9Backend** enhanced with full device management (lost/reset/observers)
 - ✅ **Screen.cpp** updated to use `Renderer::GetDX9Backend()`
 - ✅ **Dx6TexMan.cpp** updated to use `Renderer::GetDX9Backend()`
+- ✅ **Transform system** migrated to DirectXMath (matrix stack now uses `XMFLOAT4X4`/`XMMATRIX`)
+- ✅ **MathCommon.h** created with angle conversion utilities
+- ✅ **DeviceManager** consolidated into DX9Backend (files removed)
+- ✅ **Phase 1** VS Filters organized (DX9/DX12/Renderer/Transform)
+- ✅ **Phase 2** DX9 Backend stabilized (device ownership verified, IRenderBackend complete)
 
 ---
 
@@ -46,12 +48,12 @@ This document provides:
 
 | Category | File Count | Action | Status |
 |----------|-----------|--------|--------|
-| **Core DX9** | 11 | ✅ KEEP & Stabilize | Production rendering |
-| **DX12 Infrastructure** | 20 | ✅ KEEP & Isolate | Future migration path |
+| **Core DX9** | 8 | ✅ KEEP & Stabilize | Production rendering |
+| **DX12 Infrastructure** | 20 | ✅ KEEP & Maintain | Future migration path |
 | **Abstraction Layer** | 8 | ✅ KEEP | Multi-API support |
 | **Legacy PIE System** | 14 | ✅ KEEP | Stable primitives |
 | **Shared Utilities** | 6 | ✅ KEEP | API-agnostic helpers |
-| **REMOVED** | 2 | ❌ DeviceManager | Consolidated into DX9Backend |
+| **Transform System** | 3 | 🔧 CLEANUP | Remove macro compatibility layer |
 
 
 ---
@@ -62,8 +64,8 @@ This document provides:
 
 | File | Lines | Purpose | Dependencies |
 |------|-------|---------|--------------|
-| `DX9Backend.h` | ~280 | DX9 IRenderBackend + device management | d3d9.h, IRenderBackend.h, winrt/base.h |
-| `DX9Backend.cpp` | ~900+ | DX9 device creation, resources, rendering, lost/reset | DX9Backend.h |
+| `DX9Backend.h` | ~280 | DX9 IRenderBackend + full device management | d3d9.h, IRenderBackend.h, winrt/base.h |
+| `DX9Backend.cpp` | ~900+ | Device creation, resources, rendering, lost/reset | DX9Backend.h |
 | `Screen.cpp` | ~600 | Display/present management | Renderer.h, DX9Backend.h |
 | `Screen.h` | ~80 | Screen interface | - |
 | `D3drender.h` | ~40 | Legacy D3D render functions | d3d9.h, pieState.h |
@@ -72,20 +74,13 @@ This document provides:
 | `Texd3d.cpp` | ~600 | Texture management | Texd3d.h |
 | `Dx6TexMan.cpp` | ~420 | Texture manager | Renderer.h, DX9Backend.h |
 
-**Total: ~3,900 lines of core DX9 code**
+**Note:** DeviceManager has been consolidated into DX9Backend - it is now the SOLE device owner.
 
-#### 1.2.1.1 REMOVED Files (Consolidated into DX9Backend)
-
-| File | Lines | Reason |
-|------|-------|--------|
-| ~~`DeviceManager.h`~~ | ~150 | ❌ DELETED - Device ownership moved to DX9Backend |
-| ~~`DeviceManager.cpp`~~ | ~400 | ❌ DELETED - Functionality merged into DX9Backend |
-
-**Reduction: ~550 lines removed, consolidated into DX9Backend**
+**Total: ~3,450 lines of core DX9 code**
 
 ---
 
-#### 1.2.2 DX12 Infrastructure Files (FUTURE - Preserve for Migration)
+#### 1.2.2 DX12 Infrastructure Files (FUTURE - Maintained Alongside DX9)
 
 | File | Lines | Purpose | Migration Status |
 |------|-------|---------|-----------------|
@@ -217,58 +212,56 @@ This document provides:
 4. **Organized Structure**: Clear separation between DX9 and DX12 code
 5. **Stable Foundation**: PIE system and game code unchanged
 
-### 2.2 Target File Structure
+### 2.2 Target File Structure (VS Filters Only)
+
+**Note:** This is a VIRTUAL organization via `.vcxproj.filters` - files remain physically in `Neuron/`.
 
 ```
-Neuron/
-??? Backends/
-?   ??? DX9/                        # ACTIVE - Production rendering
-?   ?   ??? DX9Backend.h/cpp        (IRenderBackend implementation)
-?   ?   ??? DX9Context.h/cpp        (state management)
-?   ?   ??? DeviceManager.h/cpp     (device lifecycle)
-?   ?   ??? Screen.h/cpp            (display management)
-?   ?   ??? D3drender.h/cpp         (legacy render functions)
-?   ?   ??? Texd3d.h/cpp            (texture management)
-?   ?
-?   ??? DX12/                       # FUTURE - Reserved for migration
-?       ??? DX12Backend.h/cpp       (IRenderBackend stub)
-?       ??? GraphicsCore.h/cpp      (device/swapchain)
-?       ??? GraphicsCommon.h/cpp    (state descriptors)
-?       ??? DescriptorHeap.h/cpp    (descriptor management)
-?       ??? GpuResource.h           (resource wrapper)
-?       ??? GpuBuffer.h/cpp         (buffer abstraction)
-?       ??? ResourceStateTracker.h/cpp (barrier management)
-?       ??? SamplerManager.h/cpp    (sampler cache)
-?       ??? RootSignature.h/cpp     (root signature builder)
-?       ??? PipelineState.h/cpp     (PSO management)
-?       ??? d3dx12.h                (Microsoft helper library)
-?
-??? Renderer/                       # API-Agnostic Layer
-?   ??? IRenderBackend.h            (abstract interface)
-?   ??? Renderer.h/cpp              (facade with backend switching)
-?   ??? RenderHandles.h             (opaque handles)
-?   ??? RenderTypes.h               (enums, constants)
-?   ??? RenderStateCache.h          (state optimization)
-?   ??? VertexTypes.h               (vertex structures)
-?
-??? PIE System/                     # Legacy Rendering
-?   ??? Piedraw.cpp
-?   ??? pieState.h/cpp
-?   ??? pieMatrix.h/cpp
-?   ??? pieBlitFunc.h/cpp
-?   ??? pieClip.h/cpp
-?   ??? pieDef.h
-?   ??? piefunc.h/cpp
-?   ??? pieMode.h/cpp
-?   ??? piePalette.h/cpp
-?   ??? pieTexture.h/cpp
-?   ??? pieTypes.h
-?
-??? Utilities/
-    ??? Color.h
-    ??? DirectXHelper.h
-    ??? DDSTextureLoader.h/cpp
-    ??? d3dmode.h
+Graphics (VS Filter)/
++-- Backends/
+|   +-- DX9/                        # ACTIVE - Production rendering
+|   |   +-- DX9Backend.h/cpp        (IRenderBackend + sole device owner)
+|   |   +-- Screen.h/cpp            (display management)
+|   |   +-- D3drender.h/cpp         (legacy render functions)
+|   |   +-- Texd3d.h/cpp            (texture management)
+|   |   +-- Dx6TexMan.cpp           (texture manager)
+|   |
+|   +-- DX12/                       # FUTURE - Maintained alongside DX9
+|       +-- DX12Backend.h/cpp       (IRenderBackend stub)
+|       +-- GraphicsCore.h/cpp      (device/swapchain)
+|       +-- GraphicsCommon.h/cpp    (state descriptors)
+|       +-- DescriptorHeap.h/cpp    (descriptor management)
+|       +-- GpuResource.h           (resource wrapper)
+|       +-- GpuBuffer.h/cpp         (buffer abstraction)
+|       +-- ResourceStateTracker.h/cpp (barrier management)
+|       +-- SamplerManager.h/cpp    (sampler cache)
+|       +-- RootSignature.h/cpp     (root signature builder)
+|       +-- PipelineState.h/cpp     (PSO management)
+|       +-- d3dx12.h                (Microsoft helper library)
+|
++-- Renderer/                       # API-Agnostic Layer
+|   +-- IRenderBackend.h            (abstract interface)
+|   +-- Renderer.h/cpp              (facade with backend switching)
+|   +-- RenderHandles.h             (opaque handles)
+|   +-- RenderTypes.h               (enums, constants)
+|   +-- RenderStateCache.h          (state optimization)
+|   +-- VertexTypes.h               (vertex structures)
+|
++-- Transform/                      # Transform System  
+|   +-- Transform.h/cpp             (DirectXMath matrix stack)
+|   +-- pieMatrix.h                 (compatibility shim - TO REMOVE)
+|
++-- ivis02/                         # Legacy PIE System (existing filter)
+    +-- Piedraw.cpp
+    +-- pieState.h/cpp
+    +-- pieBlitFunc.h/cpp
+    +-- pieClip.h/cpp
+    +-- pieDef.h
+    +-- piefunc.h/cpp
+    +-- pieMode.h/cpp
+    +-- piePalette.h/cpp
+    +-- pieTexture.h/cpp
+    +-- pieTypes.h
 ```
 
 ### 2.3 Backend Selection Model
@@ -323,209 +316,112 @@ namespace Renderer
 
 ---
 
-## 3. Phased Cleanup Plan (DX12-Ready)
+## 3. Phased Cleanup Plan
 
-### Phase 1: Organize File Structure (Week 1)
+### Phase 1: Organize VS Filters (Week 1)
 **Risk: LOW | No code changes, only project organization**
 
-#### 1.1 Create Backend Folder Structure
-```
-Neuron/
-??? Backends/
-?   ??? DX9/     ? Move existing DX9 files here
-?   ??? DX12/    ? Move existing DX12 files here
-```
+#### 1.1 Update .vcxproj.filters
+Reorganize existing files into logical filter groups:
+- Create `Graphics/Backends/DX9` filter
+- Create `Graphics/Backends/DX12` filter  
+- Create `Graphics/Renderer` filter
+- Create `Graphics/Transform` filter (for Transform.h/cpp, pieMatrix.h)
 
-#### 1.2 Move DX9 Files
-- [ ] `DX9Backend.h/cpp` ? `Backends/DX9/`
-- [ ] `DX9Context.h/cpp` ? `Backends/DX9/`
-- [ ] `DeviceManager.h/cpp` ? `Backends/DX9/`
-- [ ] `Screen.h/cpp` ? `Backends/DX9/`
-- [ ] `D3drender.h/cpp` ? `Backends/DX9/`
-- [ ] `Texd3d.h/cpp` ? `Backends/DX9/`
+#### 1.2 DX9 Backend Filter
+Move to `Graphics/Backends/DX9`:
+- [ ] `DX9Backend.h/cpp`
+- [ ] `Screen.h/cpp`
+- [ ] `D3drender.h/cpp`
+- [ ] `Texd3d.h/cpp`
+- [ ] `Dx6TexMan.cpp`
 
-#### 1.3 Move DX12 Files
-- [ ] `DX12Backend.h/cpp` ? `Backends/DX12/`
-- [ ] `GraphicsCore.h/cpp` ? `Backends/DX12/`
-- [ ] `GraphicsCommon.h/cpp` ? `Backends/DX12/`
-- [ ] `DescriptorHeap.h/cpp` ? `Backends/DX12/`
-- [ ] `GpuResource.h` ? `Backends/DX12/`
-- [ ] `GpuBuffer.h/cpp` ? `Backends/DX12/`
-- [ ] `ResourceStateTracker.h/cpp` ? `Backends/DX12/`
-- [ ] `SamplerManager.h/cpp` ? `Backends/DX12/`
-- [ ] `RootSignature.h/cpp` ? `Backends/DX12/`
-- [ ] `PipelineState.h/cpp` ? `Backends/DX12/`
-- [ ] `FrameResource.h/cpp` ? `Backends/DX12/`
-- [ ] `d3dx12.h` ? `Backends/DX12/`
-- [ ] `DeviceNotify.h` ? `Backends/DX12/`
+#### 1.3 DX12 Backend Filter
+Move to `Graphics/Backends/DX12`:
+- [ ] `DX12Backend.h/cpp`
+- [ ] `GraphicsCore.h/cpp`
+- [ ] `GraphicsCommon.h/cpp`
+- [ ] `DescriptorHeap.h/cpp`
+- [ ] `GpuResource.h`
+- [ ] `GpuBuffer.h/cpp`
+- [ ] `ResourceStateTracker.h/cpp`
+- [ ] `SamplerManager.h/cpp`
+- [ ] `RootSignature.h/cpp`
+- [ ] `PipelineState.h/cpp`
+- [ ] `FrameResource.h/cpp`
+- [ ] `d3dx12.h`
+- [ ] `DeviceNotify.h`
 
-**Update .vcxproj.filters to reflect new structure**
-
----
-
-### Phase 2: Isolate DX12 from Build (Week 1-2)
-**Risk: LOW | DX12 code is already non-functional**
-
-#### 2.1 Create Preprocessor Guard
-```cpp
-// In all DX12 files, wrap with:
-#ifdef ENABLE_DX12_BACKEND
-// ... existing code ...
-#endif
-```
-
-#### 2.2 Update Project Configuration
-- Add `ENABLE_DX12_BACKEND` to project defines (disabled by default)
-- DX12 files compile only when flag is enabled
-- Reduces build times for DX9-only development
-
-#### 2.3 Update Backend Factory
-```cpp
-// Renderer.cpp
-IRenderBackend* CreateDX12Backend()
-{
-#ifdef ENABLE_DX12_BACKEND
-    return new DX12Backend();
-#else
-    return nullptr;  // DX12 not available
-#endif
-}
-```
+#### 1.4 Renderer Filter
+Move to `Graphics/Renderer`:
+- [ ] `IRenderBackend.h`
+- [ ] `Renderer.h/cpp`
+- [ ] `RenderHandles.h`
+- [ ] `RenderTypes.h`
+- [ ] `RenderStateCache.h`
+- [ ] `VertexTypes.h`
 
 ---
 
-
-### Phase 3: Stabilize DX9 Backend (Week 2-3)
+### Phase 2: Stabilize DX9 Backend (Week 1-2)
 **Risk: MEDIUM | Core rendering changes**
 
-#### 3.1 Consolidate DX9 Device Ownership
-- Ensure `DeviceManager` is single source of truth
-- Remove duplicate device pointers in `Screen.cpp`, `D3drender.cpp`
-- All DX9 code queries device from `DeviceManager::Get()`
+#### 2.1 Verify DX9Backend Device Ownership
+- DX9Backend is SOLE device owner (already done)
+- Verify all DX9 code queries device from `Renderer::GetDX9Backend()`
+- Remove any remaining duplicate device pointers
 
-#### 3.2 Complete DX9Backend Implementation
+#### 2.2 Complete DX9Backend Implementation
 - Verify all `IRenderBackend` methods are implemented
 - Add missing functionality from `D3drender.cpp`
 - Ensure device lost/reset handling works through abstraction
 
-#### 3.3 Migrate PIE System to Use Renderer Facade
+#### 2.3 Migrate PIE System to Use Renderer Facade
 - Replace direct D3D9 calls with `Renderer::` calls where possible
 - Keep legacy paths for complex PIE rendering
 - Document which PIE functions still need direct D3D9 access
 
 ---
 
-### Phase 4: DirectXMath Migration - Remove Legacy Matrix System (Week 3-5)
-**Risk: HIGH | Core math system changes affecting all 3D rendering**
+### Phase 3: Remove Legacy Macro Compatibility Layer (Week 2-4)
+**Risk: MEDIUM | Many files affected but changes are mechanical**
 
-#### 4.1 Overview
+#### 3.1 Overview
 
-**Files to REMOVE:**
-| File | Lines | Reason |
-|------|-------|--------|
-| `Transform.h` | ~244 | Legacy matrix stack wrapper |
-| `Transform.cpp` | ~200 | Matrix stack implementation |
-| `pieMatrix.h` | ~48 | Compatibility shim |
+The Transform system has ALREADY been migrated to DirectXMath internally. 
+The remaining work is to **eliminate the macro compatibility layer** in `Transform.h` and `pieMatrix.h`.
 
-**Target:** Pure DirectXMath with NO matrix stack - pass matrices explicitly.
+**Current State:**
+- `Transform.h` uses DirectXMath (`XMFLOAT4X4`, `XMMATRIX`, etc.)
+- Legacy macros (`pie_MatBegin`, `pie_MatRotY`, etc.) are #defined to call `Transform::` functions
+- `pieMatrix.h` is a shim that just includes `Transform.h`
 
-#### 4.2 Current Legacy System Analysis
+**Goal:** Replace all legacy macro calls with direct `Transform::` namespace calls.
 
-**Matrix Stack Pattern (TO BE REMOVED):**
+#### 3.2 Macro Compatibility Layer to Remove
+
+From `Transform.h` (lines 183-244):
 ```cpp
-// CURRENT - Global matrix stack (problematic)
-pie_MatBegin();           // Push matrix
-pie_MatRotY(angle);       // Modify global state
-pie_MATTRANS(x, y, z);    // More global state
-// ... render ...
-pie_MatEnd();             // Pop matrix
+// TO BE REMOVED:
+#define pie_MatInit()           Transform::Initialize()
+#define pie_MatBegin()          Transform::Push()
+#define pie_MatEnd()            Transform::Pop()
+#define pie_MatRotX(a)          Transform::RotateX(a)
+#define pie_MatRotY(a)          Transform::RotateY(a)
+#define pie_MatRotZ(a)          Transform::RotateZ(a)
+#define pie_MATTRANS(X, Y, Z)   Transform::SetTranslation(X, Y, Z)
+#define pie_TRANSLATE(x, y, z)  { ... }
+#define pie_ROTATE_PROJECT(...) { ... }
+// etc.
 ```
 
-**Legacy Macros (~121 usages):**
-- `pie_MatBegin()` / `pie_MatEnd()` - 33 call sites
-- `pie_MatRotX/Y/Z()` - Rotation macros
-- `pie_MATTRANS()`, `pie_TRANSLATE()` - Translation macros
-- `pie_ROTATE_PROJECT()` - Transform + project macro
-- `psMatrix` - Global pointer to current matrix
+Also remove:
+- `psMatrix` global pointer alias
+- `pieMatrix.h` file entirely
 
-**Files Using Legacy System (29 files):**
-- Neuron: `Anim.cpp`, `Bspimd.cpp`, `Imdload.cpp`, `Piedraw.cpp`, `PieMode.cpp`, `Renderer.cpp`
-- Game: `Atmos.cpp`, `Bridge.cpp`, `Bucket3d.cpp`, `Component.cpp`, `Design.cpp`, `Display3d.cpp`, `Droid.cpp`, `Effects.cpp`, `Geometry.cpp`, `IntDisplay.cpp`, `Lighting.cpp`, `MultiInt.cpp`, `Multilimit.cpp`, `MultiMenu.cpp`, `Projectile.cpp`, `Radar.cpp`, `Structure.cpp`, `Target.cpp`, `Transporter.cpp`, `WarCAM.cpp`
+#### 3.3 Migration Pattern
 
-#### 4.3 Target: Pure DirectXMath Pattern
-
-```cpp
-// TARGET - Explicit matrix passing (no global state)
-XMMATRIX worldMatrix = XMMatrixIdentity();
-worldMatrix = XMMatrixMultiply(XMMatrixRotationY(angleRadians), worldMatrix);
-worldMatrix = XMMatrixMultiply(XMMatrixTranslation(x, y, z), worldMatrix);
-
-// Pass matrix to rendering functions
-RenderObject(object, worldMatrix, viewMatrix, projMatrix);
-```
-
-**New Math Utilities (in MathCommon.h or similar):**
-```cpp
-namespace Math
-{
-    // Angle conversion (legacy 65536 = 360° format)
-    inline float LegacyAngleToRadians(int32_t angle) 
-    {
-        return (static_cast<float>(angle) / 65536.0f) * XM_2PI;
-    }
-    
-    // Build world matrix from position and rotation
-    inline XMMATRIX BuildWorldMatrix(const XMFLOAT3& pos, const XMFLOAT3& rot)
-    {
-        return XMMatrixRotationRollPitchYaw(rot.x, rot.y, rot.z) *
-               XMMatrixTranslation(pos.x, pos.y, pos.z);
-    }
-}
-```
-
-#### 4.4 Migration Steps
-
-**Step 1: Create New Math Header**
-- [ ] Create `MathCommon.h` with DirectXMath utilities
-- [ ] Add angle conversion functions
-- [ ] Add common matrix building helpers
-- [ ] NO matrix stack - just pure functions
-
-**Step 2: Update Renderer Interface**
-- [ ] Add explicit matrix parameters to draw functions
-- [ ] Remove global matrix state from Renderer
-```cpp
-// NEW Renderer interface
-void DrawShape(iIMDShape* shape, const XMMATRIX& worldMatrix, ...);
-void SetViewMatrix(const XMMATRIX& view);
-void SetProjectionMatrix(const XMMATRIX& proj);
-```
-
-**Step 3: Migrate Neuron Files (6 files)**
-- [ ] `Piedraw.cpp` - Core shape rendering
-- [ ] `Anim.cpp` - Animation transforms
-- [ ] `Bspimd.cpp` - BSP rendering
-- [ ] `Imdload.cpp` - Model loading
-- [ ] `PieMode.cpp` - Mode setup
-- [ ] `Renderer.cpp` - Facade layer
-
-**Step 4: Migrate Game Files (23 files)**
-- [ ] `Display3d.cpp` - Main 3D display (largest file)
-- [ ] `Component.cpp` - Component rendering
-- [ ] `Bucket3d.cpp` - Render bucket system
-- [ ] `Effects.cpp` - Visual effects
-- [ ] `Projectile.cpp` - Projectile rendering
-- [ ] Remaining files...
-
-**Step 5: Remove Legacy Files**
-- [ ] Delete `Transform.h`
-- [ ] Delete `Transform.cpp`
-- [ ] Delete `pieMatrix.h`
-- [ ] Remove from project files
-
-#### 4.5 Migration Pattern for Each Call Site
-
-**Before:**
+**Before (legacy macro):**
 ```cpp
 pie_MatBegin();
 pie_MatRotY(psObj->direction);
@@ -534,30 +430,92 @@ pie_Draw3DShape(shape, ...);
 pie_MatEnd();
 ```
 
-**After:**
+**After (direct namespace calls):**
 ```cpp
-XMMATRIX world = XMMatrixRotationY(Math::LegacyAngleToRadians(psObj->direction)) *
-                 XMMatrixTranslation((float)psObj->x, (float)psObj->y, (float)psObj->z);
-Renderer::DrawShape(shape, world, ...);
+Transform::Push();
+Transform::RotateY(psObj->direction);
+Transform::SetTranslation(psObj->x, psObj->y, psObj->z);
+pie_Draw3DShape(shape, ...);
+Transform::Pop();
 ```
 
-#### 4.6 Risk Mitigation
+#### 3.4 Files Requiring Updates
+
+**Neuron Engine (6 files):**
+| File | Macro Usage | Complexity |
+|------|-------------|------------|
+| `Piedraw.cpp` | Core shape rendering | HIGH |
+| `Anim.cpp` | Animation transforms | MEDIUM |
+| `Bspimd.cpp` | BSP model rendering | MEDIUM |
+| `Imdload.cpp` | Model loading | LOW |
+| `PieMode.cpp` | Mode setup | LOW |
+| `Renderer.cpp` | Facade layer | MEDIUM |
+
+**Game Code (23 files):**
+| File | Complexity | Notes |
+|------|------------|-------|
+| `Display3d.cpp` | HIGH | Main 3D display - largest |
+| `Component.cpp` | HIGH | Component rendering |
+| `Bucket3d.cpp` | HIGH | Render bucket system |
+| `Effects.cpp` | MEDIUM | Visual effects |
+| `Projectile.cpp` | MEDIUM | Projectile rendering |
+| `Bridge.cpp` | MEDIUM | Bridge rendering |
+| `Droid.cpp` | MEDIUM | Droid rendering |
+| `Structure.cpp` | MEDIUM | Structure rendering |
+| `Atmos.cpp` | LOW | Atmospheric effects |
+| `Design.cpp` | LOW | Design screen |
+| `Geometry.cpp` | LOW | Geometry helpers |
+| `IntDisplay.cpp` | LOW | Interface display |
+| `Lighting.cpp` | LOW | Lighting setup |
+| `MapDisplay.cpp` | LOW | Map display |
+| `Environ.cpp` | LOW | Environment rendering |
+| Remaining files... | LOW | Various UI/systems |
+
+#### 3.5 Migration Steps
+
+**Step 1: Update includes**
+- Change `#include "pieMatrix.h"` to `#include "Transform.h"`
+
+**Step 2: Replace macros (mechanical find/replace)**
+| Old Macro | New Call |
+|-----------|----------|
+| `pie_MatInit()` | `Transform::Initialize()` |
+| `pie_MatBegin()` | `Transform::Push()` |
+| `pie_MatEnd()` | `Transform::Pop()` |
+| `pie_MatRotX(a)` | `Transform::RotateX(a)` |
+| `pie_MatRotY(a)` | `Transform::RotateY(a)` |
+| `pie_MatRotZ(a)` | `Transform::RotateZ(a)` |
+| `pie_MATTRANS(x,y,z)` | `Transform::SetTranslation(x,y,z)` |
+| `pie_TRANSLATE(x,y,z)` | `Transform::Translate(x,y,z)` |
+| `pie_SetGeometricOffset(x,y)` | `Transform::SetScreenCenter(x,y)` |
+| `pie_RotProj(v3d,v2d)` | `Transform::Project(v3d,v2d)` |
+| `psMatrix` | `Transform::GetMatrixPtr()` |
+
+**Step 3: Remove global pointer usage**
+- Replace `psMatrix->_41` with `Transform::GetMatrixPtr()->_41` or better abstractions
+
+**Step 4: Delete compatibility files**
+- [ ] Remove macro definitions from `Transform.h` (lines 147-244)
+- [ ] Delete `pieMatrix.h`
+- [ ] Remove `pieMatrix.h` from project files
+
+#### 3.6 Risk Mitigation
 - Migrate one file at a time
-- Keep legacy macros working during transition
-- Add `#ifdef LEGACY_MATRIX_STACK` to allow gradual migration
-- Extensive visual testing after each file
+- Build and test after each file
+- Use consistent search/replace patterns
+- Preserve the Transform:: API (don't change the underlying implementation)
 
 ---
 
-### Phase 5: Strengthen Abstraction Layer (Week 5-6)
+### Phase 4: Strengthen Abstraction Layer (Week 4-5)
 **Risk: LOW | Improving existing code**
 
-#### 5.1 Review IRenderBackend Interface
+#### 4.1 Review IRenderBackend Interface
 - Ensure interface supports both DX9 and DX12 patterns
 - Add any missing methods needed for DX12 (command lists, barriers)
 - Document DX12-specific requirements in comments
 
-#### 5.2 Add Backend Capability Flags
+#### 4.2 Add Backend Capability Flags
 ```cpp
 // IRenderBackend.h
 struct BackendCaps
@@ -571,31 +529,29 @@ struct BackendCaps
 };
 ```
 
-#### 5.3 Document Migration Points
+#### 4.3 Document Migration Points
 - Add `// DX12_MIGRATION:` comments where DX12 will differ
 - Create migration checklist in code comments
 
 ---
 
-### Phase 6: Documentation & Testing (Week 6-7)
+### Phase 5: Documentation & Testing (Week 5-6)
 **Risk: LOW | No code changes**
 
-#### 6.1 Update Documentation
+#### 5.1 Update Documentation
 - [ ] Update `copilot-instructions.md` with new file structure
-- [ ] Add DX12 migration roadmap section
 - [ ] Document backend switching mechanism
-- [ ] Document DirectXMath usage patterns
+- [ ] Document Transform:: API usage patterns
 
-#### 6.2 Verification Testing
-- [ ] Full build with DX9 only (ENABLE_DX12_BACKEND=0)
-- [ ] Full build with DX12 enabled (verify it compiles)
+#### 5.2 Verification Testing
+- [ ] Full build
 - [ ] Runtime testing of all rendering paths
 - [ ] Device lost/reset testing
-- [ ] Visual regression testing for matrix migration
+- [ ] Visual regression testing after macro removal
 
-#### 6.3 Create DX12 Migration Roadmap
+#### 5.3 Create DX12 Migration Roadmap
 - Document what's needed to complete DX12Backend
-- Prioritize DX12 features (basic rendering ? advanced)
+- Prioritize DX12 features (basic rendering → advanced)
 - Estimate effort for full DX12 support
 
 ---
@@ -605,29 +561,28 @@ struct BackendCaps
 ### 4.1 DX9 Files (ACTIVE - Production)
 | File | Action | Priority |
 |------|--------|----------|
-| `DX9Backend.h/cpp` | Move to Backends/DX9/, stabilize | HIGH |
-| `DX9Context.h/cpp` | Move to Backends/DX9/ | HIGH |
-| `DeviceManager.h/cpp` | Move to Backends/DX9/, ensure singleton | HIGH |
-| `Screen.h/cpp` | Move to Backends/DX9/ | MEDIUM |
-| `D3drender.h/cpp` | Move to Backends/DX9/, consolidate | MEDIUM |
-| `Texd3d.h/cpp` | Move to Backends/DX9/ | LOW |
+| `DX9Backend.h/cpp` | Organize in VS filter, stabilize | HIGH |
+| `Screen.h/cpp` | Organize in VS filter | MEDIUM |
+| `D3drender.h/cpp` | Organize in VS filter, consolidate | MEDIUM |
+| `Texd3d.h/cpp` | Organize in VS filter | LOW |
+| `Dx6TexMan.cpp` | Organize in VS filter | LOW |
 
-### 4.2 DX12 Files (FUTURE - Preserved)
+### 4.2 DX12 Files (FUTURE - Maintained)
 | File | Action | Notes |
 |------|--------|-------|
-| `DX12Backend.h/cpp` | Move to Backends/DX12/, add guards | Stub implementation |
-| `GraphicsCore.h/cpp` | Move to Backends/DX12/, add guards | Device management |
-| `GraphicsCommon.h/cpp` | Move to Backends/DX12/, add guards | State descriptors |
-| `DescriptorHeap.h/cpp` | Move to Backends/DX12/, add guards | Heap management |
-| `GpuResource.h` | Move to Backends/DX12/, add guards | Resource wrapper |
-| `GpuBuffer.h/cpp` | Move to Backends/DX12/, add guards | Buffer types |
-| `ResourceStateTracker.h/cpp` | Move to Backends/DX12/, add guards | Barrier batching |
-| `SamplerManager.h/cpp` | Move to Backends/DX12/, add guards | Sampler cache |
-| `RootSignature.h/cpp` | Move to Backends/DX12/, add guards | Signature builder |
-| `PipelineState.h/cpp` | Move to Backends/DX12/, add guards | PSO management |
-| `FrameResource.h/cpp` | Move to Backends/DX12/, add guards | Per-frame resources |
-| `d3dx12.h` | Move to Backends/DX12/ | Microsoft helpers |
-| `DeviceNotify.h` | Move to Backends/DX12/, add guards | Device callbacks |
+| `DX12Backend.h/cpp` | Organize in VS filter | Stub implementation |
+| `GraphicsCore.h/cpp` | Organize in VS filter | Device management |
+| `GraphicsCommon.h/cpp` | Organize in VS filter | State descriptors |
+| `DescriptorHeap.h/cpp` | Organize in VS filter | Heap management |
+| `GpuResource.h` | Organize in VS filter | Resource wrapper |
+| `GpuBuffer.h/cpp` | Organize in VS filter | Buffer types |
+| `ResourceStateTracker.h/cpp` | Organize in VS filter | Barrier batching |
+| `SamplerManager.h/cpp` | Organize in VS filter | Sampler cache |
+| `RootSignature.h/cpp` | Organize in VS filter | Signature builder |
+| `PipelineState.h/cpp` | Organize in VS filter | PSO management |
+| `FrameResource.h/cpp` | Organize in VS filter | Per-frame resources |
+| `d3dx12.h` | Organize in VS filter | Microsoft helpers |
+| `DeviceNotify.h` | Organize in VS filter | Device callbacks |
 
 
 ### 4.3 Abstraction Layer (KEEP - Essential)
@@ -640,23 +595,24 @@ struct BackendCaps
 | `RenderStateCache.h` | **KEEP** - Optimization | State batching |
 | `VertexTypes.h` | **KEEP** - Vertex formats | Shared structures |
 
-### 4.4 Legacy Matrix System (REMOVE - Phase 4)
+### 4.4 Transform System (CLEANUP - Phase 3)
 | File | Lines | Action | Reason |
 |------|-------|--------|--------|
-| `Transform.h` | ~244 | **DELETE** | Legacy matrix stack wrapper |
-| `Transform.cpp` | ~200 | **DELETE** | Matrix stack implementation |
-| `pieMatrix.h` | ~48 | **DELETE** | Compatibility shim |
+| `Transform.h` | ~244 | **CLEANUP** | Remove macro definitions (lines 147-244) |
+| `Transform.cpp` | ~200 | **KEEP** | DirectXMath implementation is good |
+| `pieMatrix.h` | ~48 | **DELETE** | Compatibility shim no longer needed |
 
-**Impact Analysis:**
-- **33** call sites using `pie_MatBegin()`/`pie_MatEnd()`
-- **121** usages of legacy rotation/translation macros
-- **29** files include Transform.h or pieMatrix.h
-- Global `g_pCurrentMatrix` pointer eliminated
-- Global `g_matrixStack[]` array eliminated
+**Current State:**
+- Transform.h/cpp already uses DirectXMath internally ✅
+- Legacy macros (`pie_MatBegin`, etc.) are just #defines to `Transform::` functions
+- `pieMatrix.h` is just an include wrapper
 
-**Replacement:** Pure DirectXMath functions with explicit matrix passing.
+**Cleanup Required:**
+- Remove ~100 lines of macro definitions from Transform.h
+- Delete pieMatrix.h
+- Update 29 files to use `Transform::` directly instead of macros
 
-### 4.5 Files Requiring Matrix Migration (29 files)
+### 4.5 Files Requiring Macro-to-Namespace Migration (29 files)
 
 **Neuron Engine (6 files):**
 | File | Complexity | Matrix Usage |
@@ -699,26 +655,24 @@ struct BackendCaps
 | Risk | Likelihood | Impact | Mitigation |
 |------|-----------|--------|------------|
 | Breaking DX9 rendering | Low | High | Incremental changes, test each phase |
-| File move breaks includes | Medium | Low | Update all #include paths |
-| PIE system regression | Low | High | PIE files unchanged |
-| Build system issues | Medium | Low | Update vcxproj after each move |
-| DX12 code bit-rots | Low | Medium | Periodic compilation checks |
-| **Matrix migration breaks rendering** | **Medium** | **High** | **Migrate one file at a time, visual testing** |
-| **Performance regression from matrix changes** | **Low** | **Medium** | **DirectXMath is faster than legacy** |
+| VS filter changes break solution | Low | Low | Backup filters before changes |
+| PIE system regression | Low | High | PIE implementation unchanged |
+| DX12 code bit-rots | Low | Medium | Maintained alongside, periodic builds |
+| **Macro removal breaks rendering** | **Low** | **Medium** | **Mechanical replacement, test each file** |
+| **Missing macro conversion** | **Medium** | **Low** | **Search for remaining pie_ prefixes** |
 
 ---
 
 ## 6. Success Criteria
 
-1. **Build succeeds** with organized file structure
+1. **Build succeeds** with organized VS filter structure
 2. **DX9 rendering** works identically to current state
-3. **DX12 code** compiles when `ENABLE_DX12_BACKEND` is defined
-4. **Clear separation** between DX9 and DX12 code
+3. **DX12 code** compiles and is maintained alongside DX9
+4. **Clear separation** between DX9 and DX12 code in VS filters
 5. **Abstraction layer** preserved and documented
-6. **Migration path** clearly documented
-7. **Transform.h, Transform.cpp, pieMatrix.h DELETED**
-8. **No global matrix stack** - all matrices passed explicitly
-9. **No legacy matrix macros** remaining in codebase
+6. **pieMatrix.h DELETED**
+7. **All legacy macros removed** from Transform.h
+8. **All code uses `Transform::` namespace** directly (no pie_ macros)
 
 ---
 
@@ -757,48 +711,14 @@ Consider DX12 migration when:
 
 ---
 
-## 8. Appendix: Preprocessor Guard Template
+## 8. Appendix: Macro Migration Examples
 
+### 8.1 Before/After Pattern
+
+**Current (legacy macros):**
 ```cpp
-// Template for DX12 files
-#pragma once
+#include "pieMatrix.h"
 
-#ifdef ENABLE_DX12_BACKEND
-
-// All DX12 code here...
-
-#endif // ENABLE_DX12_BACKEND
-```
-
-```cpp
-// In Renderer.cpp
-#include "DX9Backend.h"
-
-#ifdef ENABLE_DX12_BACKEND
-#include "DX12Backend.h"
-#endif
-
-IRenderBackend* CreateBackend(bool preferDX12)
-{
-#ifdef ENABLE_DX12_BACKEND
-    if (preferDX12 && IsDX12Available())
-    {
-        return new DX12Backend();
-    }
-#endif
-    return new DX9Backend();  // Always available
-}
-```
-
----
-
-## 9. Appendix: DirectXMath Migration Examples
-
-### 9.1 Before/After Pattern
-
-**Legacy Pattern (REMOVE):**
-```cpp
-// Global matrix stack - implicit state
 pie_MatBegin();
 pie_MatRotY(psObj->direction);
 pie_MatRotX(psObj->pitch);
@@ -807,104 +727,550 @@ pie_Draw3DShape(pShape, 0, psDroid->player, WZCOL_WHITE, 0, 0, 0);
 pie_MatEnd();
 ```
 
-**New Pattern (TARGET):**
+**Target (direct namespace calls):**
 ```cpp
-// Explicit matrix - no global state
-float yaw = Math::LegacyAngleToRadians(psObj->direction);
-float pitch = Math::LegacyAngleToRadians(psObj->pitch);
-XMMATRIX world = XMMatrixRotationX(pitch) * 
-                 XMMatrixRotationY(yaw) * 
-                 XMMatrixTranslation((float)psObj->x, (float)psObj->y, (float)psObj->z);
-                 
-Renderer::DrawShape(pShape, world, 0, psDroid->player, WZCOL_WHITE, 0, 0, 0);
+#include "Transform.h"
+
+Transform::Push();
+Transform::RotateY(psObj->direction);
+Transform::RotateX(psObj->pitch);
+Transform::SetTranslation(psObj->x, psObj->y, psObj->z);
+pie_Draw3DShape(pShape, 0, psDroid->player, WZCOL_WHITE, 0, 0, 0);
+Transform::Pop();
 ```
 
-### 9.2 New MathCommon.h Header
+### 8.2 Complete Macro Replacement Table
 
+| Legacy Macro | Replacement |
+|--------------|-------------|
+| `pie_MatInit()` | `Transform::Initialize()` |
+| `pie_MatReset()` | `Transform::Reset()` |
+| `pie_MatBegin()` | `Transform::Push()` |
+| `pie_MatEnd()` | `Transform::Pop()` |
+| `pie_MatRotX(a)` | `Transform::RotateX(a)` |
+| `pie_MatRotY(a)` | `Transform::RotateY(a)` |
+| `pie_MatRotZ(a)` | `Transform::RotateZ(a)` |
+| `pie_MatRotXr(r)` | `Transform::RotateXRadians(r)` |
+| `pie_MatRotYr(r)` | `Transform::RotateYRadians(r)` |
+| `pie_MatRotZr(r)` | `Transform::RotateZRadians(r)` |
+| `pie_MATTRANS(x,y,z)` | `Transform::SetTranslation(x,y,z)` |
+| `pie_TRANSLATE(x,y,z)` | `Transform::Translate(x,y,z)` |
+| `pie_SetGeometricOffset(x,y)` | `Transform::SetScreenCenter(x,y)` |
+| `pie_RotProj(v3d,v2d)` | `Transform::Project(v3d,v2d)` |
+| `pie_VectorNormalise(v)` | `Transform::NormalizeVector(v)` |
+| `pie_SurfaceNormal(...)` | `Transform::SurfaceNormal(...)` |
+| `psMatrix` | `Transform::GetMatrixPtr()` |
+| `psMatrix->_41` | `Transform::GetMatrixPtr()->_41` |
+
+### 8.3 Angle Conversion (Already in Transform.h)
+
+The angle conversion utilities are already available in `Transform.h`:
 ```cpp
-// MathCommon.h - Pure DirectXMath utilities (no matrix stack!)
-#pragma once
-#include <DirectXMath.h>
+// Already available - no changes needed
+Transform::AngleToRadians(int32_t angle)   // 65536 = 2π
+Transform::RadiansToAngle(float radians)
+Transform::DegreesToRadians(float degrees)
+Transform::RadiansToDegrees(float radians)
+```
 
-namespace Math
-{
-    using namespace DirectX;
-    
-    // Legacy angle conversion (65536 = 360 degrees)
-    inline constexpr float LegacyAngleToRadians(int32_t angle)
-    {
-        return (static_cast<float>(angle) / 65536.0f) * XM_2PI;
-    }
-    
-    inline constexpr int32_t RadiansToLegacyAngle(float radians)
-    {
-        return static_cast<int32_t>((radians / XM_2PI) * 65536.0f);
-    }
-    
-    // Common matrix builders
-    inline XMMATRIX BuildWorldMatrix(float x, float y, float z, 
-                                     int32_t yaw, int32_t pitch = 0, int32_t roll = 0)
-    {
-        return XMMatrixRotationRollPitchYaw(
-            LegacyAngleToRadians(pitch),
-            LegacyAngleToRadians(yaw),
-            LegacyAngleToRadians(roll)) *
-            XMMatrixTranslation(x, y, z);
-    }
-    
-    // For objects with position and rotation
-    inline XMMATRIX BuildWorldMatrix(const XMFLOAT3& pos, const XMFLOAT3& rotRadians)
-    {
-        return XMMatrixRotationRollPitchYaw(rotRadians.x, rotRadians.y, rotRadians.z) *
-               XMMatrixTranslation(pos.x, pos.y, pos.z);
-    }
-}
+Trig macros in Transform.h also remain available:
+```cpp
+SIN(X)   // Uses legacy angle format
+COS(X)
+SINd(d)  // Uses degrees
+COSd(d)
 ```
 
 ---
 
-## 10. Appendix: File Line Counts
+## 9. Appendix: File Line Counts
 
 | Category | Current Lines | After Cleanup | Change |
 |----------|--------------|---------------|--------|
-| DX12 Infrastructure | ~4,300 | ~4,300 | Preserved, guarded |
+| DX12 Infrastructure | ~4,300 | ~4,300 | Maintained |
 | Abstraction Layer | ~1,340 | ~1,340 | Preserved |
-| DX9 Core | ~3,850 | ~3,850 | Stabilized |
+| DX9 Core | ~3,450 | ~3,450 | Stabilized |
 | PIE System | ~4,000 | ~4,000 | Unchanged |
-| **Legacy Matrix** | **~492** | **0** | **DELETED** |
-| **Total** | **~13,982** | **~13,490** | **-492 lines** |
+| Transform System | ~492 | ~400 | ~100 lines of macros removed |
+| **pieMatrix.h** | **~48** | **0** | **DELETED** |
 
-### Files Removed
-| File | Lines |
-|------|-------|
-| `Transform.h` | ~244 |
-| `Transform.cpp` | ~200 |
-| `pieMatrix.h` | ~48 |
-| **Total** | **~492** |
+### Files Changed
+| File | Action | Lines Changed |
+|------|--------|---------------|
+| `Transform.h` | Remove macro definitions | -~100 lines |
+| `pieMatrix.h` | Delete file | -48 lines |
+| 29 source files | Replace macros with namespace calls | ~0 net (refactor) |
 
 ---
 
-## 11. Appendix: Estimated Effort Summary
+## 10. Appendix: Estimated Effort Summary
 
 | Phase | Weeks | Effort | Risk |
 |-------|-------|--------|------|
-| Phase 1: File Organization | 1 | Low | Low |
-| Phase 2: Isolate DX12 | 1-2 | Low | Low |
-| Phase 3: Stabilize DX9 | 2-3 | Medium | Medium |
-| **Phase 4: DirectXMath Migration** | **3-5** | **High** | **High** |
-| Phase 5: Strengthen Abstraction | 5-6 | Low | Low |
-| Phase 6: Documentation | 6-7 | Low | Low |
-| **Total** | **6-7 weeks** | - | - |
+| Phase 1: Organize VS Filters | 1 | Low | Low |
+| Phase 2: Stabilize DX9 | 1-2 | Medium | Medium |
+| **Phase 3: Remove Macro Layer** | **2-4** | **Medium** | **Medium** |
+| Phase 4: Strengthen Abstraction | 4-5 | Low | Low |
+| Phase 5: Documentation | 5-6 | Low | Low |
+| **Total** | **5-6 weeks** | - | - |
 
-**Phase 4 Breakdown (DirectXMath Migration):**
+**Phase 3 Breakdown (Macro Removal):**
 | Task | Estimated Hours |
 |------|----------------|
-| Create MathCommon.h | 4 |
-| Update Renderer interface | 8 |
-| Migrate Neuron files (6) | 24 |
-| Migrate Game files (23) | 48-72 |
-| Testing & debugging | 16-24 |
-| **Total Phase 4** | **100-132 hours** |
+| Update 6 Neuron files | 8-12 |
+| Update 23 Game files | 16-24 |
+| Remove macros from Transform.h | 2 |
+| Delete pieMatrix.h | 1 |
+| Testing & debugging | 8-12 |
+| **Total Phase 3** | **35-51 hours** |
+
+---
+
+## 11. Appendix: Agent Execution Guide
+
+This appendix provides structured task definitions for automated execution by a Copilot Agent.
+
+### 11.1 Execution Principles
+
+1. **Atomic Tasks**: Each task modifies ONE file only
+2. **Build Verification**: Every task ends with a build check
+3. **Ordered Execution**: Tasks have explicit dependencies
+4. **Rollback Ready**: Each task can be reverted independently
+5. **No Parallel Execution**: Tasks run sequentially
+
+### 11.2 Global Preconditions
+
+Before starting any phase, verify:
+```
+PRECONDITION: Build succeeds
+COMMAND: msbuild InterstellarOutpost.sln /p:Configuration=Debug /p:Platform=x86 /v:minimal
+EXPECTED: Build succeeded. 0 Error(s)
+```
+
+### 11.3 Phase 3 Task Queue: Remove Macro Compatibility Layer
+
+#### Execution Order (Dependency-Based)
+
+Files are ordered LOW→HIGH complexity. Early files validate the pattern before tackling complex files.
+
+```
+EXECUTION_ORDER:
+  BATCH_1_NEURON_LOW:
+    - TASK-P3-001: Neuron/Renderer.cpp     (validates Transform:: API)
+    - TASK-P3-002: Neuron/PieMode.cpp      (low complexity)
+    - TASK-P3-003: Neuron/Imdload.cpp      (low complexity)
+  
+  BATCH_2_NEURON_MEDIUM:
+    - TASK-P3-004: Neuron/Anim.cpp         (medium)
+    - TASK-P3-005: Neuron/Bspimd.cpp       (medium)
+  
+  BATCH_3_NEURON_HIGH:
+    - TASK-P3-006: Neuron/Piedraw.cpp      (HIGH - core rendering)
+  
+  BATCH_4_GAME_LOW:
+    - TASK-P3-007: InterstellarOutpost/Atmos.cpp
+    - TASK-P3-008: InterstellarOutpost/Design.cpp
+    - TASK-P3-009: InterstellarOutpost/Geometry.cpp
+    - TASK-P3-010: InterstellarOutpost/IntDisplay.cpp
+    - TASK-P3-011: InterstellarOutpost/Lighting.cpp
+    - TASK-P3-012: InterstellarOutpost/MapDisplay.cpp
+    - TASK-P3-013: InterstellarOutpost/Environ.cpp
+    - TASK-P3-014: InterstellarOutpost/MultiInt.cpp
+    - TASK-P3-015: InterstellarOutpost/Multilimit.cpp
+    - TASK-P3-016: InterstellarOutpost/MultiMenu.cpp
+    - TASK-P3-017: InterstellarOutpost/Radar.cpp
+    - TASK-P3-018: InterstellarOutpost/Target.cpp
+    - TASK-P3-019: InterstellarOutpost/Transporter.cpp
+    - TASK-P3-020: InterstellarOutpost/WarCAM.cpp
+  
+  BATCH_5_GAME_MEDIUM:
+    - TASK-P3-021: InterstellarOutpost/Effects.cpp
+    - TASK-P3-022: InterstellarOutpost/Projectile.cpp
+    - TASK-P3-023: InterstellarOutpost/Bridge.cpp
+    - TASK-P3-024: InterstellarOutpost/Droid.cpp
+    - TASK-P3-025: InterstellarOutpost/Structure.cpp
+  
+  BATCH_6_GAME_HIGH:
+    - TASK-P3-026: InterstellarOutpost/Component.cpp
+    - TASK-P3-027: InterstellarOutpost/Bucket3d.cpp
+    - TASK-P3-028: InterstellarOutpost/Display3d.cpp  (LARGEST - do last)
+  
+  BATCH_7_CLEANUP:
+    - TASK-P3-029: Remove macros from Neuron/Transform.h
+    - TASK-P3-030: Delete Neuron/pieMatrix.h
+    - TASK-P3-031: Final verification
+```
+
+---
+
+### 11.4 Task Definitions
+
+#### TASK-P3-001: Migrate Neuron/Renderer.cpp
+
+```yaml
+TASK_ID: P3-001
+FILE: Neuron/Renderer.cpp
+COMPLEXITY: MEDIUM
+DESCRIPTION: Migrate Renderer.cpp from legacy macros to Transform:: namespace
+
+PRECONDITIONS:
+  - File exists: Neuron/Renderer.cpp
+  - Build succeeds before changes
+
+OPERATIONS:
+  1. REPLACE_INCLUDE:
+     OLD: '#include "pieMatrix.h"'
+     NEW: '#include "Transform.h"'
+  
+  2. REPLACE_ALL (in order):
+     - 'pie_MatBegin()'     -> 'Transform::Push()'
+     - 'pie_MatEnd()'       -> 'Transform::Pop()'
+     - 'pie_MatRotX('       -> 'Transform::RotateX('
+     - 'pie_MatRotY('       -> 'Transform::RotateY('
+     - 'pie_MatRotZ('       -> 'Transform::RotateZ('
+     - 'pie_MATTRANS('      -> 'Transform::SetTranslation('
+     - 'pie_TRANSLATE('     -> 'Transform::Translate('
+     - 'pie_SetGeometricOffset(' -> 'Transform::SetScreenCenter('
+     - 'pie_RotProj('       -> 'Transform::Project('
+     - 'psMatrix->'         -> 'Transform::GetMatrixPtr()->'
+     - 'psMatrix'           -> 'Transform::GetMatrixPtr()'
+  
+  3. DO_NOT_CHANGE:
+     - 'pie_Draw3DShape' (not a matrix macro)
+     - 'pie_SetDepthBufferStatus' (not a matrix macro)
+     - Any other 'pie_' functions that are NOT in the macro table
+
+VERIFICATION:
+  COMMAND: msbuild Neuron/Neuron.vcxproj /p:Configuration=Debug /p:Platform=x86 /v:minimal
+  EXPECTED: Build succeeded. 0 Error(s)
+
+POSTCONDITIONS:
+  - No 'pieMatrix.h' include in file
+  - No 'pie_MatBegin', 'pie_MatEnd', 'pie_MatRot*', 'pie_MATTRANS' in file
+  - Build succeeds
+
+ROLLBACK:
+  COMMAND: git checkout -- Neuron/Renderer.cpp
+
+NEXT_TASK: P3-002
+```
+
+---
+
+#### TASK-P3-002: Migrate Neuron/PieMode.cpp
+
+```yaml
+TASK_ID: P3-002
+FILE: Neuron/PieMode.cpp
+COMPLEXITY: LOW
+DESCRIPTION: Migrate PieMode.cpp from legacy macros to Transform:: namespace
+
+PRECONDITIONS:
+  - TASK-P3-001 completed successfully
+  - File exists: Neuron/PieMode.cpp
+
+OPERATIONS:
+  1. REPLACE_INCLUDE:
+     OLD: '#include "pieMatrix.h"'
+     NEW: '#include "Transform.h"'
+     NOTE: May already include Transform.h - check first
+  
+  2. REPLACE_ALL (same pattern as P3-001)
+
+VERIFICATION:
+  COMMAND: msbuild Neuron/Neuron.vcxproj /p:Configuration=Debug /p:Platform=x86 /v:minimal
+  EXPECTED: Build succeeded. 0 Error(s)
+
+ROLLBACK:
+  COMMAND: git checkout -- Neuron/PieMode.cpp
+
+NEXT_TASK: P3-003
+```
+
+---
+
+#### TASK-P3-006: Migrate Neuron/Piedraw.cpp (HIGH COMPLEXITY)
+
+```yaml
+TASK_ID: P3-006
+FILE: Neuron/Piedraw.cpp
+COMPLEXITY: HIGH
+DESCRIPTION: Migrate core rendering file - CRITICAL, test thoroughly
+
+PRECONDITIONS:
+  - TASK-P3-001 through P3-005 completed successfully
+  - File exists: Neuron/Piedraw.cpp
+
+OPERATIONS:
+  1. REPLACE_INCLUDE (if present):
+     OLD: '#include "pieMatrix.h"'
+     NEW: '#include "Transform.h"'
+  
+  2. REPLACE_ALL (same pattern)
+  
+  3. SPECIAL_HANDLING:
+     - This file has heavy matrix usage
+     - 'psMatrix' may appear in complex expressions
+     - Verify each 'psMatrix' replacement contextually
+
+VERIFICATION:
+  COMMAND: msbuild Neuron/Neuron.vcxproj /p:Configuration=Debug /p:Platform=x86 /v:minimal
+  EXPECTED: Build succeeded. 0 Error(s)
+
+ADDITIONAL_VERIFICATION:
+  - Search for remaining 'pie_Mat' patterns: should find 0
+  - Search for remaining 'psMatrix': should find 0
+
+ROLLBACK:
+  COMMAND: git checkout -- Neuron/Piedraw.cpp
+
+NEXT_TASK: P3-007
+```
+
+---
+
+#### TASK-P3-028: Migrate InterstellarOutpost/Display3d.cpp (LARGEST)
+
+```yaml
+TASK_ID: P3-028
+FILE: InterstellarOutpost/Display3d.cpp
+COMPLEXITY: HIGH
+DESCRIPTION: Migrate largest rendering file - do LAST in game files
+
+PRECONDITIONS:
+  - All prior P3 tasks completed successfully
+  - File exists: InterstellarOutpost/Display3d.cpp
+
+OPERATIONS:
+  1. REPLACE_INCLUDE:
+     OLD: '#include "pieMatrix.h"'
+     NEW: '#include "Transform.h"'
+  
+  2. REPLACE_ALL (same pattern)
+  
+  3. SPECIAL_HANDLING:
+     - File is ~3000+ lines
+     - Multiple nested pie_MatBegin/pie_MatEnd blocks
+     - Verify Push/Pop balance after migration
+
+VERIFICATION:
+  COMMAND: msbuild InterstellarOutpost/InterstellarOutpost.vcxproj /p:Configuration=Debug /p:Platform=x86 /v:minimal
+  EXPECTED: Build succeeded. 0 Error(s)
+
+BALANCE_CHECK:
+  - Count 'Transform::Push()' occurrences
+  - Count 'Transform::Pop()' occurrences  
+  - MUST be equal
+
+ROLLBACK:
+  COMMAND: git checkout -- InterstellarOutpost/Display3d.cpp
+
+NEXT_TASK: P3-029
+```
+
+---
+
+#### TASK-P3-029: Remove Macros from Transform.h
+
+```yaml
+TASK_ID: P3-029
+FILE: Neuron/Transform.h
+COMPLEXITY: LOW
+DESCRIPTION: Remove legacy macro definitions (lines 147-244)
+
+PRECONDITIONS:
+  - ALL file migration tasks (P3-001 through P3-028) completed
+  - Full solution build succeeds
+  - No files reference legacy macros
+
+PRE_VERIFICATION:
+  COMMAND: findstr /S /I "pie_MatBegin pie_MatEnd pie_MatRotX pie_MatRotY pie_MatRotZ pie_MATTRANS" *.cpp
+  EXPECTED: No matches found (or only in Transform.h itself)
+
+OPERATIONS:
+  1. REMOVE lines 147-244 from Transform.h containing:
+     - All '#define pie_*' macros
+     - '#define psMatrix' alias
+     - Legacy SIN/COS macros (keep if used elsewhere)
+  
+  2. KEEP:
+     - Transform:: namespace functions (lines 1-145)
+     - Transform::AngleToRadians and related utilities
+     - SIN(X), COS(X) macros if still referenced
+
+VERIFICATION:
+  COMMAND: msbuild InterstellarOutpost.sln /p:Configuration=Debug /p:Platform=x86 /v:minimal
+  EXPECTED: Build succeeded. 0 Error(s)
+
+ROLLBACK:
+  COMMAND: git checkout -- Neuron/Transform.h
+
+NEXT_TASK: P3-030
+```
+
+---
+
+#### TASK-P3-030: Delete pieMatrix.h
+
+```yaml
+TASK_ID: P3-030
+FILE: Neuron/pieMatrix.h
+COMPLEXITY: LOW
+DESCRIPTION: Delete the compatibility shim file
+
+PRECONDITIONS:
+  - TASK-P3-029 completed
+  - No files include pieMatrix.h
+
+PRE_VERIFICATION:
+  COMMAND: findstr /S /I "#include.*pieMatrix" *.cpp *.h
+  EXPECTED: No matches found
+
+OPERATIONS:
+  1. DELETE file: Neuron/pieMatrix.h
+  2. REMOVE from Neuron/Neuron.vcxproj (if listed)
+  3. REMOVE from Neuron/Neuron.vcxproj.filters (if listed)
+
+VERIFICATION:
+  COMMAND: msbuild InterstellarOutpost.sln /p:Configuration=Debug /p:Platform=x86 /v:minimal
+  EXPECTED: Build succeeded. 0 Error(s)
+
+ROLLBACK:
+  COMMAND: git checkout -- Neuron/pieMatrix.h Neuron/Neuron.vcxproj Neuron/Neuron.vcxproj.filters
+
+NEXT_TASK: P3-031
+```
+
+---
+
+#### TASK-P3-031: Final Verification
+
+```yaml
+TASK_ID: P3-031
+COMPLEXITY: VERIFICATION_ONLY
+DESCRIPTION: Verify Phase 3 completion
+
+CHECKS:
+  1. BUILD_CHECK:
+     COMMAND: msbuild InterstellarOutpost.sln /p:Configuration=Debug /p:Platform=x86 /v:minimal
+     EXPECTED: Build succeeded. 0 Error(s)
+  
+  2. NO_LEGACY_MACROS:
+     COMMAND: findstr /S /I "pie_MatBegin pie_MatEnd pie_MATTRANS psMatrix" *.cpp *.h
+     EXPECTED: No matches (except possibly comments)
+  
+  3. NO_PIEMATRIX_INCLUDE:
+     COMMAND: findstr /S /I "#include.*pieMatrix" *.cpp *.h
+     EXPECTED: No matches
+  
+  4. FILE_DELETED:
+     CHECK: Neuron/pieMatrix.h does not exist
+  
+  5. TRANSFORM_USAGE:
+     COMMAND: findstr /S /I "Transform::Push Transform::Pop" *.cpp
+     EXPECTED: Multiple matches in migrated files
+
+SUCCESS_CRITERIA:
+  - All 5 checks pass
+  - Phase 3 is COMPLETE
+
+NEXT_PHASE: Phase 4 (optional - Strengthen Abstraction)
+```
+
+---
+
+### 11.5 Agent Execution Commands
+
+#### Start Phase 3
+```
+AGENT_INSTRUCTION: Execute Phase 3 macro removal
+STARTING_TASK: P3-001
+STOPPING_CONDITION: P3-031 completes successfully OR any task fails verification
+ON_FAILURE: Report failed task, do not proceed, await human guidance
+```
+
+#### Resume After Failure
+```
+AGENT_INSTRUCTION: Resume Phase 3 from task {TASK_ID}
+PRECONDITION: Previous tasks verified manually
+```
+
+#### Skip Completed Tasks
+```
+AGENT_INSTRUCTION: Execute Phase 3, skip tasks P3-001 through P3-005
+STARTING_TASK: P3-006
+```
+
+---
+
+### 11.6 Error Handling
+
+| Error Type | Detection | Action |
+|------------|-----------|--------|
+| Build failure | Non-zero exit code | Rollback current file, report error |
+| Missing file | File not found | Skip task, report warning |
+| Macro still present | Post-replace search finds matches | Re-examine file, may need manual review |
+| Push/Pop imbalance | Count mismatch | Report for manual review |
+
+---
+
+### 11.7 Progress Tracking
+
+After each task, update this checklist:
+
+```markdown
+## Phase 3 Progress
+
+### Batch 1: Neuron Low Complexity
+- [ ] P3-001: Renderer.cpp
+- [ ] P3-002: PieMode.cpp  
+- [ ] P3-003: Imdload.cpp
+
+### Batch 2: Neuron Medium Complexity
+- [ ] P3-004: Anim.cpp
+- [ ] P3-005: Bspimd.cpp
+
+### Batch 3: Neuron High Complexity
+- [ ] P3-006: Piedraw.cpp
+
+### Batch 4: Game Low Complexity
+- [ ] P3-007: Atmos.cpp
+- [ ] P3-008: Design.cpp
+- [ ] P3-009: Geometry.cpp
+- [ ] P3-010: IntDisplay.cpp
+- [ ] P3-011: Lighting.cpp
+- [ ] P3-012: MapDisplay.cpp
+- [ ] P3-013: Environ.cpp
+- [ ] P3-014: MultiInt.cpp
+- [ ] P3-015: Multilimit.cpp
+- [ ] P3-016: MultiMenu.cpp
+- [ ] P3-017: Radar.cpp
+- [ ] P3-018: Target.cpp
+- [ ] P3-019: Transporter.cpp
+- [ ] P3-020: WarCAM.cpp
+
+### Batch 5: Game Medium Complexity
+- [ ] P3-021: Effects.cpp
+- [ ] P3-022: Projectile.cpp
+- [ ] P3-023: Bridge.cpp
+- [ ] P3-024: Droid.cpp
+- [ ] P3-025: Structure.cpp
+
+### Batch 6: Game High Complexity
+- [ ] P3-026: Component.cpp
+- [ ] P3-027: Bucket3d.cpp
+- [ ] P3-028: Display3d.cpp
+
+### Batch 7: Cleanup
+- [ ] P3-029: Remove macros from Transform.h
+- [ ] P3-030: Delete pieMatrix.h
+- [ ] P3-031: Final verification
+
+**Status:** NOT_STARTED | IN_PROGRESS | COMPLETED | BLOCKED
+**Current Task:** None
+**Last Completed:** None
+**Blocker:** None
+```
 
 ---
 

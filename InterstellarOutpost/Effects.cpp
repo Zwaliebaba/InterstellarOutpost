@@ -529,7 +529,7 @@ void updateEffect(EFFECT *psEffect)
     case EFFECT_FIREWORK:
       if (!gamePaused()) updateFirework(psEffect);
       break;
-    default: DBERROR(("Weirdy class of effect passed to updateEffect"));
+    default: Fatal("Weirdy class of effect passed to updateEffect");
       break;
   }
 }
@@ -1303,7 +1303,7 @@ void renderEffect(EFFECT *psEffect)
     case EFFECT_FIREWORK:
       renderFirework(psEffect);
       break;
-    default: DBERROR(("Weirdy class of effect passed to renderEffect"));
+    default: Fatal("Weirdy class of effect passed to renderEffect");
       break;
   }
 }
@@ -2251,7 +2251,7 @@ BOOL writeFXData(char *pFileName)
   if (!pFileData)
   {
     /* Nope, so do one */
-    DBERROR(("Saving FX data : Cannot get the memory! (%d)",fileSize));
+    Fatal("Saving FX data : Cannot get the memory! ({})", fileSize);
     return (FALSE);
   }
 
@@ -2286,15 +2286,15 @@ BOOL writeFXData(char *pFileName)
 
   /* Have a bash at opening the file to write */
   FILE *pFile = fopen(pFileName, "wb");
-  if (!pFile) { DBERROR(("Saving FX data : couldn't open file %s", pFileName)); }
+  if (!pFile) { Fatal("Saving FX data : couldn't open file {}", pFileName); }
 
   /* Now, try and write it out */
-  if (fwrite(pFileData, 1, fileSize, pFile) != fileSize) { DBERROR(("Saving FX data : write failed for %s", pFileName)); }
+  if (fwrite(pFileData, 1, fileSize, pFile) != fileSize) { Fatal("Saving FX data : write failed for {}", pFileName); }
 
   /* Finally, try and close it */
   if (fclose(pFile) != 0)
   {
-    DBERROR(("Saving FX data : couldn't close %s", pFileName));
+    Fatal("Saving FX data : couldn't close {}", pFileName);
     return (FALSE);
   }
 
@@ -2314,8 +2314,8 @@ BOOL readFXData(uint8_t *pFileData, UDWORD fileSize)
   auto psHeader = (FX_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'f' || psHeader->aFileType[1] != 'x' || psHeader->aFileType[2] != 'd' || psHeader->aFileType[3] != 'a')
   {
-    DBERROR(("Read FX data : Weird file type found? Has header letters \
-				  - %s %s %s %s", psHeader->aFileType[0],psHeader->aFileType[1], psHeader->aFileType[2],psHeader->aFileType[3]));
+    Fatal("Read FX data : Weird file type found? Has header letters \
+				  - {} {} {} {}", psHeader->aFileType[0], psHeader->aFileType[1], psHeader->aFileType[2], psHeader->aFileType[3]);
     return FALSE;
   }
 
@@ -2326,7 +2326,7 @@ BOOL readFXData(uint8_t *pFileData, UDWORD fileSize)
   if (fileSize != expectedFileSize)
   {
     /* No, so bomb out */
-    DBERROR(("Read FX data : Weird file size!"));
+    Fatal("Read FX data : Weird file size!");
     return (FALSE);
   }
 

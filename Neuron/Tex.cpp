@@ -105,7 +105,7 @@ int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bCo
   /* If it's not a resource - use old way!  - PSX does not need this check because it MUST have been loaded allready by the resource loader */
   if (!resPresent("TEXPAGE", filename))
   {
-    DBERROR(("Texture not in resources; %s.\n", filename));
+    Fatal("Texture not in resources; {}.\n", filename);
   }
 
 
@@ -173,7 +173,7 @@ int pie_ReloadTexPage(char* filename, uint8_t* pBuffer)
     i++;
     if (i >= _TEX_INDEX)
     {
-      DBERROR(("Texture not in resources\n",filename));
+      Fatal("Texture not in resources\n", filename);
       return -1;
     }
   }

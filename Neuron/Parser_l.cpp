@@ -578,7 +578,7 @@ BOOL ParseFile(char szFileName[])
   /* open input file */
   if ((fp = fopen(szFileName, "rt")) == nullptr)
   {
-    DBERROR(("ParseFile: file not found\n"));
+    Fatal("ParseFile: file not found\n");
     return FALSE;
   }
 
@@ -606,7 +606,7 @@ void IncludeFile(char szFileName[])
     g_bParsingSubFile = TRUE;
   }
   else
-    DBERROR(("Included file %s not found\n", szFileName));
+    Fatal("Included file {} not found\n", szFileName);
 }
 
 int audp_wrap(void)

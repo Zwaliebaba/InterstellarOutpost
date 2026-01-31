@@ -114,14 +114,14 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, UDWORD init, UDWORD ext)
   *ppsHeap = static_cast<OBJ_HEAP*>(MALLOC(sizeof(OBJ_HEAP)));
   if (*ppsHeap == nullptr)
   {
-    DBERROR(("heapCreate: Out of memory"));
+    Fatal("heapCreate: Out of memory");
     return FALSE;
   }
   (*ppsHeap)->pMemory = static_cast<uint8_t*>(MALLOC(size * init));
 
   if ((*ppsHeap)->pMemory == nullptr)
   {
-    DBERROR(("heapCreate: Out of memory"));
+    Fatal("heapCreate: Out of memory");
     return FALSE;
   }
 
@@ -146,7 +146,7 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, UDWORD init, UDWORD ext)
       break;
     }
   if (HeapDebugList[Heap] != *ppsHeap)
-    DBERROR(("heapCreate: MAXDEBUGHEAPS too small"));
+    Fatal("heapCreate: MAXDEBUGHEAPS too small");
 
 #endif
 

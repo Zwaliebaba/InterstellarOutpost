@@ -38,7 +38,7 @@ BOOL loadFunctionStats(const char* pFunctionData, UDWORD bufferSize)
   asFunctions = static_cast<FUNCTION**>(MALLOC(totalFunctions*sizeof(FUNCTION*)));
   if (!asFunctions)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
   }
   FUNCTION** pStartList = asFunctions;
   //initialise the storage
@@ -70,7 +70,7 @@ BOOL storeName(FUNCTION* pFunction, char* pNameToStore)
   pFunction->pName = static_cast<char*>(MALLOC(strlen(pNameToStore)+1));
   if (pFunction->pName == nullptr)
   {
-    DBERROR(("Function Name - Out of memory"));
+    Fatal("Function Name - Out of memory");
     return FALSE;
   }
   strcpy(pFunction->pName, pNameToStore);
@@ -85,7 +85,7 @@ BOOL loadProduction(const char* pData)
   PRODUCTION_FUNCTION* psFunction = static_cast<PRODUCTION_FUNCTION*>(MALLOC(sizeof(PRODUCTION_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("Production Function - Out of memory"));
+    Fatal("Production Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(PRODUCTION_FUNCTION));
@@ -134,7 +134,7 @@ BOOL loadProductionUpgradeFunction(const char* pData)
   PRODUCTION_UPGRADE_FUNCTION* psFunction = static_cast<PRODUCTION_UPGRADE_FUNCTION*>(MALLOC(sizeof (PRODUCTION_UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("Production Upgrade Function - Out of memory"));
+    Fatal("Production Upgrade Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(PRODUCTION_UPGRADE_FUNCTION));
@@ -183,7 +183,7 @@ BOOL loadResearchFunction(const char* pData)
   RESEARCH_FUNCTION* psFunction = static_cast<RESEARCH_FUNCTION*>(MALLOC(sizeof(RESEARCH_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("Research Function - Out of memory"));
+    Fatal("Research Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(RESEARCH_FUNCTION));
@@ -215,7 +215,7 @@ BOOL loadReArmFunction(const char* pData)
   REARM_FUNCTION* psFunction = static_cast<REARM_FUNCTION*>(MALLOC(sizeof(REARM_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("ReArm Function - Out of memory"));
+    Fatal("ReArm Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(REARM_FUNCTION));
@@ -306,7 +306,7 @@ BOOL loadUpgradeFunction(const char* pData, uint8_t type)
   UPGRADE_FUNCTION* psFunction = static_cast<UPGRADE_FUNCTION*>(MALLOC(sizeof(UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("Upgrade Function - Out of memory"));
+    Fatal("Upgrade Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(UPGRADE_FUNCTION));
@@ -348,7 +348,7 @@ BOOL loadDroidBodyUpgradeFunction(const char* pData)
   DROIDBODY_UPGRADE_FUNCTION* psFunction = static_cast<DROIDBODY_UPGRADE_FUNCTION*>(MALLOC(sizeof(DROIDBODY_UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("UnitBody Upgrade Function - Out of memory"));
+    Fatal("UnitBody Upgrade Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(DROIDBODY_UPGRADE_FUNCTION));
@@ -402,7 +402,7 @@ BOOL loadDroidSensorUpgradeFunction(const char* pData)
     MALLOC(sizeof(DROIDSENSOR_UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("UnitSensor Upgrade Function - Out of memory"));
+    Fatal("UnitSensor Upgrade Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(DROIDSENSOR_UPGRADE_FUNCTION));
@@ -445,7 +445,7 @@ BOOL loadWeaponUpgradeFunction(const char* pData)
   WEAPON_UPGRADE_FUNCTION* psFunction = static_cast<WEAPON_UPGRADE_FUNCTION*>(MALLOC(sizeof (WEAPON_UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("Weapon Upgrade Function - Out of memory"));
+    Fatal("Weapon Upgrade Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(WEAPON_UPGRADE_FUNCTION));
@@ -476,7 +476,7 @@ BOOL loadWeaponUpgradeFunction(const char* pData)
   if (firePause > UBYTE_MAX OR shortHit > UWORD_MAX OR longHit > UWORD_MAX OR damage > UWORD_MAX OR radiusDamage > UWORD_MAX OR incenDamage >
     UWORD_MAX OR radiusHit > UWORD_MAX)
   {
-    DBERROR(("A percentage increase for Weapon Upgrade function is too large"));
+    Fatal("A percentage increase for Weapon Upgrade function is too large");
     return FALSE;
   }
 
@@ -504,7 +504,7 @@ BOOL loadStructureUpgradeFunction(const char* pData)
   STRUCTURE_UPGRADE_FUNCTION* psFunction = static_cast<STRUCTURE_UPGRADE_FUNCTION*>(MALLOC(sizeof (STRUCTURE_UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("Structure Upgrade Function - Out of memory"));
+    Fatal("Structure Upgrade Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(STRUCTURE_UPGRADE_FUNCTION));
@@ -528,7 +528,7 @@ BOOL loadStructureUpgradeFunction(const char* pData)
   //check none of the %increases are over UWORD max
   if (armour > UWORD_MAX OR body > UWORD_MAX OR resistance > UWORD_MAX)
   {
-    DBERROR(("A percentage increase for Structure Upgrade function is too large"));
+    Fatal("A percentage increase for Structure Upgrade function is too large");
     return FALSE;
   }
 
@@ -550,7 +550,7 @@ BOOL loadWallDefenceUpgradeFunction(const char* pData)
     sizeof (WALLDEFENCE_UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("WallDefence Upgrade Function - Out of memory"));
+    Fatal("WallDefence Upgrade Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(WALLDEFENCE_UPGRADE_FUNCTION));
@@ -574,7 +574,7 @@ BOOL loadWallDefenceUpgradeFunction(const char* pData)
   //check none of the %increases are over UWORD max
   if (armour > UWORD_MAX OR body > UWORD_MAX)
   {
-    DBERROR(("A percentage increase for WallDefence Upgrade function is too large"));
+    Fatal("A percentage increase for WallDefence Upgrade function is too large");
     return FALSE;
   }
 
@@ -593,7 +593,7 @@ BOOL loadPowerGenFunction(const char* pData)
   POWER_GEN_FUNCTION* psFunction = static_cast<POWER_GEN_FUNCTION*>(MALLOC(sizeof (POWER_GEN_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("Power Gen Function - Out of memory"));
+    Fatal("Power Gen Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(POWER_GEN_FUNCTION));
@@ -629,7 +629,7 @@ BOOL loadResourceFunction(const char* pData)
   RESOURCE_FUNCTION* psFunction = static_cast<RESOURCE_FUNCTION*>(MALLOC(sizeof (RESOURCE_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("Resource Function - Out of memory"));
+    Fatal("Resource Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(RESOURCE_FUNCTION));
@@ -661,7 +661,7 @@ BOOL loadRepairDroidFunction(const char* pData)
   REPAIR_DROID_FUNCTION* psFunction = static_cast<REPAIR_DROID_FUNCTION*>(MALLOC(sizeof (REPAIR_DROID_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("Repair Droid Function - Out of memory"));
+    Fatal("Repair Droid Function - Out of memory");
     return FALSE;
   }
   memset(psFunction, 0, sizeof(REPAIR_DROID_FUNCTION));
@@ -695,7 +695,7 @@ BOOL loadWallFunction(const char* pData)
   WALL_FUNCTION* psFunction = static_cast<WALL_FUNCTION*>(MALLOC(sizeof(WALL_FUNCTION)));
   if (psFunction == nullptr)
   {
-    DBERROR(("Wall Function - Out of memory"));
+    Fatal("Wall Function - Out of memory");
   }
   memset(psFunction, 0, sizeof(WALL_FUNCTION));
 
@@ -727,7 +727,7 @@ BOOL loadWallFunction(const char* pData)
   strcpy(psFunction->pStructName,structureName);*/
   if (!allocateName(&psFunction->pStructName, structureName))
   {
-    DBERROR(("Structure Stats Invalid for function - %s", functionName));
+    Fatal("Structure Stats Invalid for function - {}", functionName);
     return FALSE;
   }
   psFunction->pCornerStat = nullptr;

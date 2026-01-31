@@ -530,6 +530,6 @@ void resGetErrorData(int* pLine, char** ppText)
 int res_wrap(void)
 {
   if (inComment)
-    DBERROR(("Warning: reched end of file in a comment"));
+    Fatal("Warning: reched end of file in a comment");
   return 1;
 }

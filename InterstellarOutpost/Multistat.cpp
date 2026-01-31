@@ -183,7 +183,7 @@ BOOL saveForce(char* name, FORCE* pfForce)
   FILE* pFileHandle = fopen(fileName, "wb");								// open the file
   if (!pFileHandle)
   {
-    DBERROR(("Couldn't open %s", fileName));
+    Fatal("Couldn't open {}", fileName);
     return FALSE;
   }
 
@@ -194,7 +194,7 @@ BOOL saveForce(char* name, FORCE* pfForce)
     count++;			// count templates
   if (fwrite(&count, sizeof(UDWORD), 1, pFileHandle) != 1)
   {
-    DBERROR(("Write failed for %s", fileName));
+    Fatal("Write failed for {}", fileName);
     return FALSE;
   }
 
@@ -203,7 +203,7 @@ BOOL saveForce(char* name, FORCE* pfForce)
     count++;	// count droids
   if (fwrite(&count, sizeof(UDWORD), 1, pFileHandle) != 1)
   {
-    DBERROR(("Write failed for %s", fileName));
+    Fatal("Write failed for {}", fileName);
     return FALSE;
   }
 
@@ -213,7 +213,7 @@ BOOL saveForce(char* name, FORCE* pfForce)
 	{	
 		if (fwrite(pT, sizeof(DROID_TEMPLATE), 1, pFileHandle) != 1)	// template
 		{
-			DBERROR(("Write failed for %s", fileName));
+			Fatal("Write failed for {}", fileName);
 			return FALSE;
 		}
 		fputc(10,pFileHandle);											//seperator.
@@ -224,7 +224,7 @@ BOOL saveForce(char* name, FORCE* pfForce)
 	{
 		if (fwrite(&(pMember->pTempl->ref) ,sizeof(pMember->pTempl->ref), 1, pFileHandle) != 1)
 		{
-			DBERROR(("Write failed for %s", fileName));					// force type
+			Fatal("Write failed for {}", fileName);					// force type
 			return FALSE;
 		}
 	}
@@ -233,14 +233,14 @@ BOOL saveForce(char* name, FORCE* pfForce)
   for (FORCE_MEMBER* pMember = pfForce->pMembers; pMember; pMember = pMember->psNext)
     if (fwrite(&pMember->pTempl->multiPlayerID, sizeof pMember->pTempl->multiPlayerID, 1, pFileHandle) != 1)
     {
-      DBERROR(("Write failed for %s", fileName));					// force type
+      Fatal("Write failed for {}", fileName);					// force type
       return FALSE;
     }
 #endif
 
   if (fclose(pFileHandle) != 0)
   {
-    DBERROR(("Close failed for %s", fileName));
+    Fatal("Close failed for {}", fileName);
     return FALSE;
   }
   return TRUE;
@@ -271,14 +271,14 @@ BOOL loadForce(char* name)
   // load in new force.
   if (fread(&tcount, sizeof(UDWORD), 1, pFileHandle) != 1)				// get number of templates
   {
-    DBERROR(("Read failed for %s", fileName));
+    Fatal("Read failed for {}", fileName);
     fclose(pFileHandle);
     return FALSE;
   }
 
   if (fread(&fcount, sizeof(UDWORD), 1, pFileHandle) != 1)				// get number of droids in force	
   {
-    DBERROR(("read failed for %s", fileName));
+    Fatal("read failed for {}", fileName);
     fclose(pFileHandle);
     return FALSE;
   }
@@ -290,12 +290,12 @@ BOOL loadForce(char* name)
 		psTempl = MALLOC(sizeof(DROID_TEMPLATE));
 		if (psTempl == NULL)	//!HEAP_ALLOC(psTemplateHeap, &psTempl))
 		{
-			DBERROR(("Couldn't allocate template for %s", fileName));
+			Fatal("Couldn't allocate template for {}", fileName);
 			return FALSE;
 		}
 		if (fread(psTempl, sizeof(DROID_TEMPLATE), 1, pFileHandle) != 1)	// read in a template.		
 		{
-			DBERROR(("read failed for %s", fileName));
+			Fatal("read failed for {}", fileName);
 			fclose(pFileHandle);
 			return FALSE;
 		}
@@ -308,7 +308,7 @@ BOOL loadForce(char* name)
 	{
 		if (fread(&ref, sizeof(ref), 1, pFileHandle) != 1)					// read in a template ref code.
 		{
-			DBERROR(("read failed for %s", fileName));
+			Fatal("read failed for {}", fileName);
 			fclose(pFileHandle);
 			return FALSE;
 		}
@@ -319,7 +319,7 @@ BOOL loadForce(char* name)
 	
 		if(!psTempl)
 		{
-			DBERROR(("failed to load. invalid file."));
+			Fatal("failed to load. invalid file.");
 			fclose(pFileHandle);
 			return FALSE;
 		}
@@ -332,7 +332,7 @@ BOOL loadForce(char* name)
   {
     if (fread(&ref, sizeof ref, 1, pFileHandle) != 1)					// read in a template ref code.
     {
-      DBERROR(("read failed for %s", fileName));
+      Fatal("read failed for {}", fileName);
       fclose(pFileHandle);
       return FALSE;
     }
@@ -345,7 +345,7 @@ BOOL loadForce(char* name)
 
   if (fclose(pFileHandle) != 0)
   {
-    DBERROR(("Close failed for %s", fileName));
+    Fatal("Close failed for {}", fileName);
     return FALSE;
   }
   return TRUE;

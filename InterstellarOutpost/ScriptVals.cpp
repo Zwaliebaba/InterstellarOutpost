@@ -68,13 +68,13 @@ BOOL scrvAddContext(char* pID, SCRIPT_CONTEXT* psContext, SCRV_TYPE type)
   auto psNew = static_cast<SCRV_STORE*>(MALLOC(sizeof(SCRV_STORE)));
   if (!psNew)
   {
-    DBERROR(("scrvAddContext: Out of memory"));
+    Fatal("scrvAddContext: Out of memory");
     return FALSE;
   }
   psNew->pIDString = static_cast<char*>(MALLOC(strlen(pID) + 1));
   if (!psNew->pIDString)
   {
-    DBERROR(("scrvAddContext: Out of memory"));
+    Fatal("scrvAddContext: Out of memory");
     return FALSE;
   }
   strcpy(psNew->pIDString, pID);
@@ -163,7 +163,7 @@ BOOL scrvGetContext(char* pID, SCRIPT_CONTEXT** ppsContext)
       return TRUE;
     }
 
-  DBERROR(("scrvGetContext: couldn't find context for id: %s", pID));
+  Fatal("scrvGetContext: couldn't find context for id: {}", pID);
   return FALSE;
 }
 
@@ -186,7 +186,7 @@ BOOL scrvGetString(char* pStringID, char** ppString)
   //get the ID for the string
   if (!strresGetIDNum(psStringRes, pStringID, &id))
   {
-    DBERROR(("Cannot find the string id %s ", pStringID));
+    Fatal("Cannot find the string id {} ", pStringID);
     return FALSE;
   }
   //get the string from the id

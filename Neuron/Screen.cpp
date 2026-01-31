@@ -231,7 +231,7 @@ static BOOL CreateD3DDevice(BOOL fullScreen, UDWORD width, UDWORD height)
 
       if (FAILED(hr))
       {
-        DBERROR(("D3D9: CreateDevice failed (0x%x)", hr));
+        Fatal("D3D9: CreateDevice failed (0x{:x})", hr);
         return FALSE;
       }
     }
@@ -344,7 +344,7 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
   DX9Backend* backend = Renderer::GetDX9Backend();
   if (!backend)
   {
-    DBERROR(("screenInitialize: Failed to get DX9Backend"));
+    Fatal("screenInitialize: Failed to get DX9Backend");
     return FALSE;
   }
 
@@ -363,7 +363,7 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
   d3dInfo.bAlphaKey = TRUE;
   if (!InitD3D(&d3dInfo))
   {
-    DBERROR(("screenInitialize: InitD3D failed"));
+    Fatal("screenInitialize: InitD3D failed");
     return FALSE;
   }
 
@@ -375,7 +375,7 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
   hScreenFlipSemaphore = CreateSemaphore(nullptr, 0, 1, nullptr);
   if (hScreenFlipSemaphore == nullptr)
   {
-    DBERROR(("Couldn't create flip semaphore"));
+    Fatal("Couldn't create flip semaphore");
     return FALSE;
   }
 
@@ -536,8 +536,7 @@ static void UpdateBackDropTexture(IDirect3DDevice9* pDevice)
       &pBackDropTexture, nullptr);
     if (FAILED(hr))
     {
-      DBERROR(("UpdateBackDropTexture: CreateTexture failed (0x%x)", hr));
-      return;
+      Fatal("UpdateBackDropTexture: CreateTexture failed (0x{:x})", hr);
     }
   }
 
@@ -646,7 +645,7 @@ void screenFlip(BOOL clearBackBuffer)
     }
     else
     {
-      DBERROR(("D3D9: Present failed (0x%x)", hr));
+      Fatal("D3D9: Present failed (0x{:x})", hr);
     }
   }
 
@@ -687,7 +686,7 @@ void screenToggleMode(void)
   DX9Backend* backend = Renderer::GetDX9Backend();
   if (!backend || !backend->Resize(screenWidth, screenHeight))
   {
-    DBERROR(("D3D9: Mode toggle failed via DX9Backend"));
+    Fatal("D3D9: Mode toggle failed via DX9Backend");
     frameShutDown();
     return;
   }

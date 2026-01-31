@@ -103,7 +103,7 @@ void animObj_Update(void)
     /* remove object if flagged */
     if (bRemove == TRUE)
       if (hashTable_RemoveElement(g_pAnimObjTable, psObj, (int)psObj->psParent, psObj->psAnim->uwID) == FALSE)
-        DBERROR(("animObj_Update: couldn't remove anim obj\n"));
+        Fatal("animObj_Update: couldn't remove anim obj\n");
 
     psObj = static_cast<ANIM_OBJECT*>(hashTable_GetNext(g_pAnimObjTable));
   }
@@ -127,7 +127,7 @@ ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, UDWORD udwStartDelay, UW
 
   if (psObj == nullptr)
   {
-    DBERROR(("animObj_Add: No room in hash table\n"));
+    Fatal("animObj_Add: No room in hash table\n");
     return (nullptr);
   }
 
@@ -148,7 +148,7 @@ ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, UDWORD udwStartDelay, UW
     uwObj = psAnim->uwStates;
 
   if (uwObj > ANIM_MAX_COMPONENTS)
-    DBERROR(("animObj_Add: number of components too small\n"));
+    Fatal("animObj_Add: number of components too small\n");
 
   /* set parent pointer and shape pointer */
   for (UWORD i = 0; i < uwObj; i++)

@@ -374,7 +374,7 @@ BOOL NETqueueIncomingAudio(LPBYTE lpbSoundData, DWORD dwSoundBytes, BOOL bStream
       IDirectSoundBuffer_Play(lpDirectSoundBuffer, 0, 0, 0); //DSBPLAY_LOOPING );								// now play the sound         
       if (hr == DS_OK)
         return TRUE;
-      DBERROR(("NETPLAY: failed to play incoming sample"));
+      Fatal("NETPLAY: failed to play incoming sample");
     }
   }
   return FALSE;

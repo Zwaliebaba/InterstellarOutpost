@@ -117,12 +117,12 @@ init: //jump here from the end if re_initialising
   iColour* psPaletteBuffer = static_cast<iColour*>(MALLOC(256 * sizeof(iColour)+1));
   if (psPaletteBuffer == nullptr)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return -1;
   }
   if (!loadFileToBuffer("palette.bin", (uint8_t*)psPaletteBuffer, (256 * sizeof(iColour) + 1), (UDWORD*)&pSize))
   {
-    DBERROR(("Couldn't load palette data"));
+    Fatal("Couldn't load palette data");
     return -1;
   }
   pal_AddNewPalette(psPaletteBuffer);
@@ -168,12 +168,12 @@ init: //jump here from the end if re_initialising
       //after data is loaded check the research stats are valid
       if (!checkResearchStats())
       {
-        DBERROR(("Invalid Research Stats"));
+        Fatal("Invalid Research Stats");
         goto exit;
       }
       //and check the structure stats are valid
       if (!checkStructureStats())
-        DBERROR(("Invalid Structure Stats"));
+        Fatal("Invalid Structure Stats");
 
       //set a flag for the trigger/event system to indicate initialisation is complete
       gameInitialized = TRUE;
@@ -183,7 +183,7 @@ init: //jump here from the end if re_initialising
       Fatal("Video_mode no longer valid");
       break;
 
-    default: DBERROR(("Unknown game status on startup!"));
+    default: Fatal("Unknown game status on startup!");
     }
 
     DebugTrace("Entering main loop\n");
@@ -256,7 +256,7 @@ init: //jump here from the end if re_initialising
           case TITLECODE_CONTINUE:
             break;
 
-          default: DBERROR(("Unknown code returned by titleLoop"));
+          default: Fatal("Unknown code returned by titleLoop");
           }
           pie_SetSwirlyBoxes(FALSE);
           break;
@@ -293,14 +293,14 @@ init: //jump here from the end if re_initialising
           case GAMECODE_CONTINUE:
             break;
 
-          default: DBERROR(("Unknown code returned by gameLoop"));
+          default: Fatal("Unknown code returned by gameLoop");
           }
           break;
 
         case GS_VIDEO_MODE:
           Fatal("Video_mode no longer valid");
 
-        default: DBERROR(("Weirdy game status I'm afraid!!"));
+        default: Fatal("Weirdy game status I'm afraid!!");
           break;
         }
 
@@ -329,12 +329,12 @@ init: //jump here from the end if re_initialising
       gameInitialized = FALSE;
       break;
 
-    case GS_VIDEO_MODE: DBERROR(("Video_mode no longer valid"));
+    case GS_VIDEO_MODE: Fatal("Video_mode no longer valid");
       if (videoInitialized)
         videoInitialized = FALSE;
       break;
 
-    default: DBERROR(("Unknown game status on shutdown!"));
+    default: Fatal("Unknown game status on shutdown!");
       break;
     }
   } // End of !quit loop.

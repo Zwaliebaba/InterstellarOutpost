@@ -365,7 +365,7 @@ BOOL initMessage(void)
   pProximityMsgIMD = static_cast<iIMDShape*>(resGetData("IMD", "arrow.pie"));
   if (pProximityMsgIMD == nullptr)
   {
-    DBERROR(("Unable to load Proximity Message PIE"));
+    Fatal("Unable to load Proximity Message PIE");
     return FALSE;
   }
 
@@ -400,14 +400,14 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
   UDWORD numData = numCR((uint8_t*)pViewMsgData, bufferSize);
   if (numData > UBYTE_MAX)
   {
-    DBERROR(("loadViewData: Didn't expect 256 viewData messages!"));
+    Fatal("loadViewData: Didn't expect 256 viewData messages!");
   }
 
   //allocate space for the data
   auto psViewData = static_cast<VIEWDATA*>(MALLOC(numData * sizeof(VIEWDATA)));
   if (psViewData == nullptr)
   {
-    DBERROR(("Unable to allocate memory for viewdata"));
+    Fatal("Unable to allocate memory for viewdata");
     return nullptr;
   }
 
@@ -432,7 +432,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
     //check not loading up too many text strings
     if (numText > MAX_DATA)
     {
-      DBERROR(("loadViewData: too many text strings for %s", psViewData->pName));
+      Fatal("loadViewData: too many text strings for {}", psViewData->pName);
       return nullptr;
     }
     psViewData->numText = static_cast<uint8_t>(numText);
@@ -441,7 +441,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
     psViewData->pName = static_cast<char*>(MALLOC((strlen(name)) + 1));
     if (psViewData->pName == nullptr)
     {
-      DBERROR(("ViewData Name - Out of memory"));
+      Fatal("ViewData Name - Out of memory");
       return nullptr;
     }
     strcpy(psViewData->pName, name);
@@ -461,7 +461,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
       //get the ID for the string
       if (!strresGetIDNum(psStringRes, name, &id))
       {
-        DBERROR(("Cannot find the view data string id {} ", name));
+        Fatal("Cannot find the view data string id {} ", name);
         return nullptr;
       }
       //get the string from the id
@@ -481,7 +481,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
       psViewData->pData = static_cast<VIEW_RESEARCH*>(MALLOC(sizeof(VIEW_RESEARCH)));
       if (psViewData->pData == nullptr)
       {
-        DBERROR(("Unable to allocate memory"));
+        Fatal("Unable to allocate memory");
         return nullptr;
       }
       imdName[0] = '\0';
@@ -495,7 +495,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
       psViewRes->pIMD = static_cast<iIMDShape*>(resGetData("IMD", imdName));
       if (psViewRes->pIMD == nullptr)
       {
-        DBERROR(("Cannot find the PIE for message %s", name));
+        Fatal("Cannot find the PIE for message {}", name);
         return nullptr;
       }
       if (strcmp(imdName2, "0"))
@@ -503,7 +503,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
         psViewRes->pIMD2 = static_cast<iIMDShape*>(resGetData("IMD", imdName2));
         if (psViewRes->pIMD2 == nullptr)
         {
-          DBERROR(("Cannot find the 2nd PIE for message %s", name));
+          Fatal("Cannot find the 2nd PIE for message {}", name);
         }
       }
       else
@@ -516,7 +516,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
         psViewRes->pAudio = static_cast<char*>(MALLOC(strlen(audioName) + 1));
         if (psViewRes->pAudio == nullptr)
         {
-          DBERROR(("loadViewData - Out of memory"));
+          Fatal("loadViewData - Out of memory");
           return nullptr;
         }
         strcpy(psViewRes->pAudio, audioName);
@@ -531,7 +531,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
       psViewData->pData = static_cast<VIEW_PROXIMITY*>(MALLOC(sizeof(VIEW_PROXIMITY)));
       if (psViewData->pData == nullptr)
       {
-        DBERROR(("Unable to allocate memory"));
+        Fatal("Unable to allocate memory");
         return nullptr;
       }
 
@@ -546,13 +546,13 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
       {
         if (audioID_GetIDFromStr(audioName, &audioID) == FALSE)
         {
-          DBERROR(("loadViewData: couldn't get ID %d for weapon sound %s", audioID, audioName));
+          Fatal("loadViewData: couldn't get ID {} for weapon sound {}", audioID, audioName);
           return nullptr;
         }
 
         if (((audioID < 0) || (audioID >= ID_MAX_SOUND)) && (audioID != NO_SOUND))
         {
-          DBERROR(("Invalid Weapon Sound ID - %d for weapon %s", audioID, audioName));
+          Fatal("Invalid Weapon Sound ID - {} for weapon {}", audioID, audioName);
           return nullptr;
         }
       }
@@ -586,7 +586,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
       }
       static_cast<VIEW_PROXIMITY*>(psViewData->pData)->proxType = static_cast<PROX_TYPE>(proxType);
       break;
-    default: DBERROR(("Unknown ViewData type"));
+    default: Fatal("Unknown ViewData type");
       return nullptr;
     }
     //increment the pointer to the start of the next record
@@ -616,7 +616,7 @@ VIEWDATA* getViewData(const char* pName)
     }
   }
 
-  DBERROR(("Unable to find viewdata for message {}", pName));
+  Fatal("Unable to find viewdata for message {}", pName);
 }
 
 /* Release the message heaps */

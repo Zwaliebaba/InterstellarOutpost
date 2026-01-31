@@ -128,7 +128,7 @@ NETMSG* NETmanglePacket(NETMSG* msg)
 
   if (msg->size > MaxMsgSize - NIBBLELENGTH)
   {
-    DBERROR(("NETmanglePacket: can't encrypt huge packets. returning unencrypted packet"));
+    Fatal("NETmanglePacket: can't encrypt huge packets. returning unencrypted packet");
     return msg;
   }
 
@@ -165,7 +165,7 @@ void NETunmanglePacket(NETMSG* msg)
 
   if (msg->size % NIBBLELENGTH != 0)
   {
-    DBERROR(("NETunmanglePacket: Incoming msg wrong length"));
+    Fatal("NETunmanglePacket: Incoming msg wrong length");
     NETlogEntry("NETunmanglePacket failure", msg->type, msg->size);
     return;
   }
@@ -193,7 +193,7 @@ BOOL NETmangleData(long* input, long* result, UDWORD dataSize)
 
   if (dataSize % 8 != 0)		//if message not multiple of 8 bytes,
   {
-    DBERROR(("NETmangleData: msg not a multiple of 8 bytes"));
+    Fatal("NETmangleData: msg not a multiple of 8 bytes");
     return FALSE;
   }
 
@@ -214,7 +214,7 @@ BOOL NETunmangleData(long* input, long* result, UDWORD dataSize)
 
   if (dataSize % 8 != 0)		//if message not multiple of 8 bytes,
   {
-    DBERROR(("NETunmangleData: msg not a multiple of 8 bytes"));
+    Fatal("NETunmangleData: msg not a multiple of 8 bytes");
     return FALSE;
   }
 

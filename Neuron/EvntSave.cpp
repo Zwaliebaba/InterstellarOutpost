@@ -35,7 +35,7 @@ static BOOL eventSaveContext(uint8_t* pBuffer, UDWORD* pSize)
     //nothashed if (!resGetIDfromData("SCRIPT", psCCont->psCode, &hashedName))
     if (!resGetHashfromData("SCRIPT", psCCont->psCode, &hashedName))
     {
-      DBERROR(("eventSaveContext: couldn't find script resource id"));
+      Fatal("eventSaveContext: couldn't find script resource id");
       return FALSE;
     }
     SDWORD numVars = psCCont->psCode->numGlobals + psCCont->psCode->arraySize;
@@ -101,7 +101,7 @@ static BOOL eventSaveContext(uint8_t* pBuffer, UDWORD* pSize)
 
           if (!saveFunc(psVal->type, static_cast<UDWORD>(psVal->v.ival), pPos, &valSize))
           {
-            DBERROR(("eventSaveContext: couldn't get variable value size"));
+            Fatal("eventSaveContext: couldn't get variable value size");
             return FALSE;
           }
 
@@ -158,7 +158,7 @@ static BOOL eventLoadContext(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
     SDWORD numVars = psCode->numGlobals + psCode->arraySize;
     if (numVars != *((SWORD*)pPos))
     {
-      DBERROR(("eventLoadContext: number of context variables does not match the script code"));
+      Fatal("eventLoadContext: number of context variables does not match the script code");
       return FALSE;
     }
     pPos += sizeof(SWORD);
@@ -194,7 +194,7 @@ static BOOL eventLoadContext(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
         // set the value in the context
         if (!eventSetContextVar(psCCont, i, type, data))
         {
-          DBERROR(("eventLoadContext: couldn't set variable value"));
+          Fatal("eventLoadContext: couldn't set variable value");
           return FALSE;
         }
       }
@@ -213,13 +213,13 @@ static BOOL eventLoadContext(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
         // into the variables data space.
         if (!eventGetContextVal(psCCont, i, &psVal))
         {
-          DBERROR(("eventLoadContext: couldn't find variable in context"));
+          Fatal("eventLoadContext: couldn't find variable in context");
           return FALSE;
         }
 
         if (!loadFunc(version, type, pPos, valSize, (UDWORD*)&(psVal->v.ival)))
         {
-          DBERROR(("eventLoadContext: couldn't get variable value"));
+          Fatal("eventLoadContext: couldn't get variable value");
           return FALSE;
         }
 
@@ -260,7 +260,7 @@ static BOOL eventLoadContextHashed(SDWORD version, uint8_t* pBuffer, UDWORD* pSi
     SDWORD numVars = psCode->numGlobals + psCode->arraySize;
     if (numVars != *((SWORD*)pPos))
     {
-      DBERROR(("eventLoadContext: number of context variables does not match the script code"));
+      Fatal("eventLoadContext: number of context variables does not match the script code");
       return FALSE;
     }
     pPos += sizeof(SWORD);
@@ -296,7 +296,7 @@ static BOOL eventLoadContextHashed(SDWORD version, uint8_t* pBuffer, UDWORD* pSi
         // set the value in the context
         if (!eventSetContextVar(psCCont, i, type, data))
         {
-          DBERROR(("eventLoadContext: couldn't set variable value"));
+          Fatal("eventLoadContext: couldn't set variable value");
           return FALSE;
         }
       }
@@ -315,13 +315,13 @@ static BOOL eventLoadContextHashed(SDWORD version, uint8_t* pBuffer, UDWORD* pSi
         // into the variables data space.
         if (!eventGetContextVal(psCCont, i, &psVal))
         {
-          DBERROR(("eventLoadContext: couldn't find variable in context"));
+          Fatal("eventLoadContext: couldn't find variable in context");
           return FALSE;
         }
 
         if (!loadFunc(version, type, pPos, valSize, (UDWORD*)&(psVal->v.ival)))
         {
-          DBERROR(("eventLoadContext: couldn't get variable value"));
+          Fatal("eventLoadContext: couldn't get variable value");
           return FALSE;
         }
 
@@ -390,7 +390,7 @@ BOOL eventSaveTriggerList(ACTIVE_TRIGGER* psList, uint8_t* pBuffer, UDWORD* pSiz
       pPos += sizeof(UDWORD);
       if (!eventGetContextIndex(psCurr->psContext, &context))
       {
-        DBERROR(("eventSaveTriggerList: couldn't find context"));
+        Fatal("eventSaveTriggerList: couldn't find context");
         return FALSE;
       }
       *((SWORD*)pPos) = static_cast<SWORD>(context);
@@ -438,7 +438,7 @@ BOOL eventLoadTriggerList(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
     pPos += sizeof(SWORD);
     if (!eventFindContext(context, &psContext))
     {
-      DBERROR(("eventLoadTriggerList: couldn't find context"));
+      Fatal("eventLoadTriggerList: couldn't find context");
       return FALSE;
     }
 
@@ -491,7 +491,7 @@ BOOL eventSaveState(SDWORD version, uint8_t** ppBuffer, UDWORD* pFileSize)
   auto pBuffer = static_cast<uint8_t*>(MALLOC(totalSize));
   if (pBuffer == nullptr)
   {
-    DBERROR(("eventSaveState: out of memory"));
+    Fatal("eventSaveState: out of memory");
     return FALSE;
   }
   uint8_t* pPos = pBuffer;
@@ -539,7 +539,7 @@ BOOL eventLoadState(uint8_t* pBuffer, UDWORD fileSize, BOOL bHashed)
   auto psHdr = (EVENT_SAVE_HDR*)pPos;
   if (strncmp(psHdr->aFileType, "evnt", 4) != 0)
   {
-    DBERROR(("eventLoadState: invalid file header"));
+    Fatal("eventLoadState: invalid file header");
     return FALSE;
   }
   /*	if ((psHdr->version != 1) &&
@@ -581,7 +581,7 @@ BOOL eventLoadState(uint8_t* pBuffer, UDWORD fileSize, BOOL bHashed)
 
   if (totalSize != fileSize)
   {
-    DBERROR(("eventLoadState: corrupt save file"));
+    Fatal("eventLoadState: corrupt save file");
     return FALSE;
   }
 

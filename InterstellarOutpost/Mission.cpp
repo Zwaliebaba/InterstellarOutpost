@@ -520,14 +520,14 @@ BOOL startMission(LEVEL_TYPE missionType, char* pGame)
     default:
       {
         //error!
-        DBERROR(("Unknown Mission Type"));
+        Fatal("Unknown Mission Type");
         loaded = FALSE;
       }
   }
 
   if (!loaded)
   {
-    DBERROR(("Unable to load mission file"));
+    Fatal("Unable to load mission file");
     return FALSE;
   }
 
@@ -1649,7 +1649,7 @@ void endMission(void)
     default:
       {
         //error!
-        DBERROR(("Unknown Mission Type"));
+        Fatal("Unknown Mission Type");
       }
   }
 

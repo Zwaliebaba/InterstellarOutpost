@@ -636,7 +636,7 @@ void droidBurn(DROID* psDroid)
   psDroid->psCurAnim = animObj_Add(psDroid, ID_ANIM_DROIDBURN, 0, 3);
   if (psDroid->psCurAnim == nullptr)
   {
-    DBERROR(("unitBurn: couldn't add burn anim\n"));
+    Fatal("unitBurn: couldn't add burn anim\n");
     return;
   }
 
@@ -1596,7 +1596,7 @@ BOOL loadDroidTemplates(const char* pDroidData, UDWORD bufferSize)
     of STORE_RESOURCE_ID or RESOURCE_NAMES! - 25/06/98 AB*/
     if (!strresGetIDNum(psStringRes, componentName, &id))
     {
-      DBERROR(("Unable to find string resource for {}", componentName));
+      Fatal("Unable to find string resource for {}", componentName);
     }
 
     //get the string from the id and copy into the Name space
@@ -1635,7 +1635,7 @@ BOOL loadDroidTemplates(const char* pDroidData, UDWORD bufferSize)
       }
       if (!found)
       {
-        DBERROR(("Body component not found for droid %s", getTemplateName(pDroidDesign)));
+        Fatal("Body component not found for droid {}", getTemplateName(pDroidDesign));
       }
     }
 
@@ -1667,7 +1667,7 @@ BOOL loadDroidTemplates(const char* pDroidData, UDWORD bufferSize)
       }
       if (!found)
       {
-        DBERROR(("Brain component not found for droid %s", getTemplateName(pDroidDesign)));
+        Fatal("Brain component not found for droid {}", getTemplateName(pDroidDesign));
       }
     }
 
@@ -1731,7 +1731,7 @@ BOOL loadDroidTemplates(const char* pDroidData, UDWORD bufferSize)
       }
       if (!found)
       {
-        DBERROR(("ECM component not found for droid %s", getTemplateName(pDroidDesign)));
+        Fatal("ECM component not found for droid {}", getTemplateName(pDroidDesign));
       }
     }
 
@@ -1767,7 +1767,7 @@ BOOL loadDroidTemplates(const char* pDroidData, UDWORD bufferSize)
       }
       if (!found)
       {
-        DBERROR(("Propulsion component not found for droid {}", getTemplateName(pDroidDesign)));
+        Fatal("Propulsion component not found for droid {}", getTemplateName(pDroidDesign));
       }
     }
 
@@ -1799,7 +1799,7 @@ BOOL loadDroidTemplates(const char* pDroidData, UDWORD bufferSize)
       }
       if (!found)
       {
-        DBERROR(("Repair component not found for droid %s", getTemplateName(pDroidDesign)));
+        Fatal("Repair component not found for droid {}", getTemplateName(pDroidDesign));
       }
     }
 
@@ -1854,7 +1854,7 @@ BOOL loadDroidTemplates(const char* pDroidData, UDWORD bufferSize)
       }
       if (!found)
       {
-        DBERROR(("Sensor not found for droid Template: %s", pDroidDesign->aName));
+        Fatal("Sensor not found for droid Template: {}", pDroidDesign->aName);
       }
     }
 
@@ -1863,7 +1863,7 @@ BOOL loadDroidTemplates(const char* pDroidData, UDWORD bufferSize)
     //check that not allocating more weapons than allowed
     if (((asBodyStats + pDroidDesign->asParts[COMP_BODY])->weaponSlots < pDroidDesign->numWeaps) || pDroidDesign->numWeaps > DROID_MAXWEAPS)
     {
-      DBERROR(("Too many weapons have been allocated for droid Template: %s", pDroidDesign->aName));
+      Fatal("Too many weapons have been allocated for droid Template: {}", pDroidDesign->aName);
     }
 
     pDroidDesign->ref = REF_TEMPLATE_START + i;
@@ -1885,7 +1885,7 @@ BOOL loadDroidTemplates(const char* pDroidData, UDWORD bufferSize)
 
   if (bDefaultTemplateFound == FALSE)
   {
-    DBERROR(("loadUnitTemplates: default template not found\n"));
+    Fatal("loadUnitTemplates: default template not found\n");
   }
 
   return TRUE;
@@ -2025,7 +2025,7 @@ BOOL loadDroidWeapons(const char* pWeaponData, UDWORD bufferSize)
         //if ( strcmp(TemplateName, pTemplate->pName) )
         if (strcmp(TemplateName, pTemplate->aName))
         {
-          DBERROR(("Unable to find Template - %s", TemplateName));
+          Fatal("Unable to find Template - {}", TemplateName);
           return FALSE;
         }
       }
@@ -2034,7 +2034,7 @@ BOOL loadDroidWeapons(const char* pWeaponData, UDWORD bufferSize)
       //if weapon not found - error
       if (incW == -1)
       {
-        DBERROR(("Unable to find Weapon %s for template %s", WeaponName, TemplateName));
+        Fatal("Unable to find Weapon {} for template {}", WeaponName, TemplateName);
         return FALSE;
       }
       //Weapon found, alloc this to the current Template
@@ -2042,13 +2042,13 @@ BOOL loadDroidWeapons(const char* pWeaponData, UDWORD bufferSize)
       //check not allocating more than allowed
       if (pTemplate->storeCount > static_cast<SDWORD>(pTemplate->numWeaps))
       {
-        DBERROR(("Trying to allocate more weapons than allowed for Template - %s", TemplateName));
+        Fatal("Trying to allocate more weapons than allowed for Template - {}", TemplateName);
         return FALSE;
       }
       //check valid weapon/propulsion
       if (!checkValidWeaponForProp(pTemplate))
       {
-        DBERROR(("Weapon is invalid for air propulsion for template %s", pTemplate->aName));
+        Fatal("Weapon is invalid for air propulsion for template {}", pTemplate->aName);
       }
 
       pTemplate->storeCount++;
@@ -2062,7 +2062,7 @@ BOOL loadDroidWeapons(const char* pWeaponData, UDWORD bufferSize)
 
   if (SkippedWeaponCount > 0)
   {
-    DBERROR(("Illegal player number in %d droid weapons", SkippedWeaponCount));
+    Fatal("Illegal player number in {} droid weapons", SkippedWeaponCount);
   }
 
   //	FREE(pStartWeaponData);
@@ -3639,7 +3639,7 @@ BOOL getDroidResourceName(char* pName)
   //see if the name has a resource associated with it by trying to get the ID for the string
   if (!strresGetIDNum(psStringRes, pName, &id))
   {
-    DBERROR(("Unable to find string resource for %s", pName));
+    Fatal("Unable to find string resource for {}", pName);
     return FALSE;
   }
   //get the string from the id

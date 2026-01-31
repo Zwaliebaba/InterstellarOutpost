@@ -126,7 +126,7 @@ BOOL loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
 
   if (asFeatureStats == nullptr)
   {
-    DBERROR(("Feature Stats - Out of memory"));
+    Fatal("Feature Stats - Out of memory");
     return FALSE;
   }
 
@@ -176,7 +176,7 @@ BOOL loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
     psFeature->psImd = static_cast<iIMDShape*>(resGetData("IMD", GfxFile));
     if (psFeature->psImd == nullptr)
     {
-      DBERROR(("Cannot find the feature PIE for record %s", getName(psFeature->pName)));
+      Fatal("Cannot find the feature PIE for record {}", getName(psFeature->pName));
       return FALSE;
     }
 

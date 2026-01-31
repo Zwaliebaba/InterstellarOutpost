@@ -73,7 +73,7 @@ BOOL pal_AddNewPalette(iColour* pal)
     psGamePal = static_cast<iColour*>(MALLOC(PALETTE_SIZE * sizeof(iColour)));
     if (psGamePal == nullptr)
     {
-      DBERROR(("pal_AddNewPalette - Out of memory"));
+      Fatal("pal_AddNewPalette - Out of memory");
       return FALSE;
     }
   }
@@ -82,7 +82,7 @@ BOOL pal_AddNewPalette(iColour* pal)
     psWinPal = static_cast<PALETTEENTRY*>(MALLOC(PALETTE_SIZE * sizeof(PALETTEENTRY)));
     if (psGamePal == nullptr)
     {
-      DBERROR(("pal_AddNewPalette - Out of memory"));
+      Fatal("pal_AddNewPalette - Out of memory");
       return FALSE;
     }
   }

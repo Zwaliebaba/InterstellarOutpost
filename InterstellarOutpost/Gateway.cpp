@@ -69,7 +69,7 @@ BOOL gwNewGateway(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
   auto psNew = static_cast<GATEWAY*>(MALLOC(sizeof(GATEWAY)));
   if (!psNew)
   {
-    DBERROR(("gwNewGateway: out of memory"));
+    Fatal("gwNewGateway: out of memory");
     return FALSE;
   }
 
@@ -128,7 +128,7 @@ BOOL gwNewLinkGateway(SDWORD x, SDWORD y)
   auto psNew = static_cast<GATEWAY*>(MALLOC(sizeof(GATEWAY)));
   if (!psNew)
   {
-    DBERROR(("gwNewGateway: out of memory"));
+    Fatal("gwNewGateway: out of memory");
     return FALSE;
   }
 
@@ -620,7 +620,7 @@ BOOL gwNewZoneMap(void)
   apRLEZones = static_cast<uint8_t**>(MALLOC(sizeof(uint8_t *) * gwMapHeight()));
   if (apRLEZones == nullptr)
   {
-    DBERROR(("gwNewZoneMap: Out of memory"));
+    Fatal("gwNewZoneMap: Out of memory");
     return FALSE;
   }
 

@@ -253,13 +253,13 @@ BOOL eventInitValueFuncs(SDWORD maxType)
   asCreateFuncs = static_cast<VAL_CREATE_FUNC*>(MALLOC(sizeof(VAL_CREATE_FUNC) * maxType));
   if (!asCreateFuncs)
   {
-    DBERROR(("eventInitValueFuncs: Out of memory"));
+    Fatal("eventInitValueFuncs: Out of memory");
     return FALSE;
   }
   asReleaseFuncs = static_cast<VAL_RELEASE_FUNC*>(MALLOC(sizeof(VAL_RELEASE_FUNC) * maxType));
   if (!asReleaseFuncs)
   {
-    DBERROR(("eventInitValueFuncs: Out of memory"));
+    Fatal("eventInitValueFuncs: Out of memory");
     return FALSE;
   }
 
@@ -275,7 +275,7 @@ BOOL eventAddValueCreate(INTERP_TYPE type, VAL_CREATE_FUNC create)
 {
   if (type >= numFuncs)
   {
-    DBERROR(("eventAddValueCreate: type out of range"));
+    Fatal("eventAddValueCreate: type out of range");
     return FALSE;
   }
 
@@ -289,7 +289,7 @@ BOOL eventAddValueRelease(INTERP_TYPE type, VAL_RELEASE_FUNC release)
 {
   if (type >= numFuncs)
   {
-    DBERROR(("eventAddValueRelease: type out of range"));
+    Fatal("eventAddValueRelease: type out of range");
     return FALSE;
   }
 
@@ -662,7 +662,7 @@ BOOL eventLoadTrigger(UDWORD time, SCRIPT_CONTEXT* psContext, SDWORD type, SDWOR
   // Get a trigger object
   if (!HEAP_ALLOC(psTrigHeap, (void**)&psNewTrig))
   {
-    DBERROR(("eventLoadTrigger: out of memory"));
+    Fatal("eventLoadTrigger: out of memory");
     return FALSE;
   }
 

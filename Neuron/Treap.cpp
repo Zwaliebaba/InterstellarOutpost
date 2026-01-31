@@ -56,13 +56,13 @@ BOOL treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext)
   *ppsTreap = static_cast<TREAP*>(MALLOC(sizeof(TREAP)));
   if (!(*ppsTreap))
   {
-    DBERROR(("treapCreate: Out of memory"));
+    Fatal("treapCreate: Out of memory");
     return FALSE;
   }
 
   if (!HEAP_CREATE(&((*ppsTreap)->psNodes), sizeof(TREAP_NODE), init, ext))
   {
-    DBERROR(("treapCreate: Out of memory"));
+    Fatal("treapCreate: Out of memory");
     FREE(*ppsTreap);
     return FALSE;
   }

@@ -2719,15 +2719,15 @@ BOOL writeMapFile(char *pFileName)
     FILE *pFile = fopen(pFileName, "wb");
     if (!pFile)
     {
-      DBERROR(("Couldn't open file %s", pFileName));
+      Fatal("Couldn't open file {}", pFileName);
     }
     if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
     {
-      DBERROR(("Write failed for %s", pFileName));
+      Fatal("Write failed for {}", pFileName);
     }
     if (fclose(pFile) != 0)
     {
-      DBERROR(("Couldn't close %s", pFileName));
+      Fatal("Couldn't close {}", pFileName);
     }
 
     if (pFileData != nullptr)
@@ -2749,7 +2749,7 @@ BOOL gameLoad(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (GAME_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'g' || psHeader->aFileType[1] != 'a' || psHeader->aFileType[2] != 'm' || psHeader->aFileType[3] != 'e')
   {
-    DBERROR(("gameLoad: Incorrect file type"));
+    Fatal("gameLoad: Incorrect file type");
     return FALSE;
   }
 
@@ -2763,14 +2763,14 @@ BOOL gameLoad(uint8_t *pFileData, UDWORD filesize)
   /* Check the file version */
   if (psHeader->version < VERSION_7)
   {
-    DBERROR(("gameLoad: unsupported save format version %d",psHeader->version));
+    Fatal("gameLoad: unsupported save format version {}", psHeader->version);
     return FALSE;
   }
   if (psHeader->version < VERSION_9) { if (!gameLoadV7(pFileData, filesize)) return FALSE; }
   else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!gameLoadV(pFileData, filesize, psHeader->version)) return FALSE; }
   else
   {
-    DBERROR(("gameLoad: undefined save format version %d",psHeader->version));
+    Fatal("gameLoad: undefined save format version {}", psHeader->version);
     return FALSE;
   }
 
@@ -2803,7 +2803,7 @@ BOOL getCampaignV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
 
   if ((sizeOfSaveGame + GAME_HEADER_SIZE) > filesize)
   {
-    DBERROR(("getCampaign: unexpected end of file"));
+    Fatal("getCampaign: unexpected end of file");
     return FALSE;
   }
 
@@ -2833,7 +2833,7 @@ UDWORD getCampaign(char *pGameToLoad, BOOL *bSkipCDCheck)
   auto psHeader = (GAME_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'g' || psHeader->aFileType[1] != 'a' || psHeader->aFileType[2] != 'm' || psHeader->aFileType[3] != 'e')
   {
-    DBERROR(("getCampaign: Incorrect file type"));
+    Fatal("getCampaign: Incorrect file type");
     return 0;
   }
 
@@ -2861,7 +2861,7 @@ UDWORD getCampaign(char *pGameToLoad, BOOL *bSkipCDCheck)
   }
 
   if (psHeader->version <= CURRENT_VERSION_NUM) return getCampaignV(pFileData, fileSize, psHeader->version);
-  DBERROR(("getCampaign: undefined save format version %d",psHeader->version));
+  Fatal("getCampaign: undefined save format version {}", psHeader->version);
   return 0;
 }
 
@@ -2878,7 +2878,7 @@ BOOL gameLoadV7(uint8_t *pFileData, UDWORD filesize)
 
   if ((sizeof(SAVE_GAME_V7) + GAME_HEADER_SIZE) > filesize)
   {
-    DBERROR(("gameLoad: unexpected end of file"));
+    Fatal("gameLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -2901,7 +2901,7 @@ BOOL gameLoadV7(uint8_t *pFileData, UDWORD filesize)
     // find the level dataset
     if (!levFindDataSet(pLevelName, &psNewLevel))
     {
-      DBERROR(("gameLoadV6: couldn't find level data"));
+      Fatal("gameLoadV6: couldn't find level data");
       return FALSE;
     }
     //check to see whether mission automatically starts
@@ -2956,7 +2956,7 @@ BOOL gameLoadV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
 
   if ((sizeOfSaveGame + GAME_HEADER_SIZE) > filesize)
   {
-    DBERROR(("gameLoad: unexpected end of file"));
+    Fatal("gameLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -3208,7 +3208,7 @@ BOOL writeGameFile(char *pFileName, SDWORD saveType)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
@@ -3348,17 +3348,17 @@ BOOL writeGameFile(char *pFileName, SDWORD saveType)
   FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
-    DBERROR(("Couldn't open file %s", pFileName));
+    Fatal("Couldn't open file {}", pFileName);
     goto error;
   }
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
-    DBERROR(("Write failed for %s", pFileName));
+    Fatal("Write failed for {}", pFileName);
     goto error;
   }
   if (fclose(pFile) != 0)
   {
-    DBERROR(("Couldn't close %s", pFileName));
+    Fatal("Couldn't close {}", pFileName);
     goto error;
   }
 
@@ -3381,7 +3381,7 @@ BOOL loadSaveDroidInit(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (DROIDINIT_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'd' || psHeader->aFileType[1] != 'i' || psHeader->aFileType[2] != 'n' || psHeader->aFileType[3] != 't')
   {
-    DBERROR(("loadSaveUnitInit: Incorrect file type"));
+    Fatal("loadSaveUnitInit: Incorrect file type");
     return FALSE;
   }
 
@@ -3391,13 +3391,13 @@ BOOL loadSaveDroidInit(uint8_t *pFileData, UDWORD filesize)
   /* Check the file version */
   if (psHeader->version < VERSION_7)
   {
-    DBERROR(("UnitInit; unsupported save format version %d",psHeader->version));
+    Fatal("UnitInit; unsupported save format version {}", psHeader->version);
     return FALSE;
   }
   if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveDroidInitV2(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else
   {
-    DBERROR(("UnitInit: undefined save format version %d",psHeader->version));
+    Fatal("UnitInit: undefined save format version {}", psHeader->version);
     return FALSE;
   }
 
@@ -3437,13 +3437,13 @@ BOOL loadSaveDroidInitV2(uint8_t *pFileData, UDWORD filesize, UDWORD quantity)
         addDroid(psDroid, apsDroidLists);
       }
       else
-        DBERROR(("This droid cannot be built - {}", pDroidInit->name));
+        Fatal("This droid cannot be built - {}", pDroidInit->name);
     }
     pDroidInit++;
   }
 
   if (NumberOfSkippedDroids)
-    DBERROR(("unitLoad: Bad Player number in %d unit(s)... assigned to the last player!\n", NumberOfSkippedDroids));
+    Fatal("unitLoad: Bad Player number in {} unit(s)... assigned to the last player!\n", NumberOfSkippedDroids);
   return TRUE;
 }
 
@@ -3453,7 +3453,7 @@ DROID_TEMPLATE *FindDroidTemplate(char *name, UDWORD player)
 
   //get the name from the resource associated with it 
   if (!strresGetIDNum(psStringRes, name, &id))
-    DBERROR(("Cannot find resource for template - %s", name));
+    Fatal("Cannot find resource for template - {}", name);
   //get the string from the id
   name = strresGetString(psStringRes, id);
 
@@ -3479,7 +3479,7 @@ BOOL loadSaveDroid(uint8_t *pFileData, UDWORD filesize, DROID **ppsCurrentDroidL
   /* Check the file type */
   auto psHeader = (DROID_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'd' || psHeader->aFileType[1] != 'r' || psHeader->aFileType[2] != 'o' || psHeader->aFileType[3] != 'd')
-    DBERROR(("loadSaveUnit: Incorrect file type"));
+    Fatal("loadSaveUnit: Incorrect file type");
 
   //increment to the start of the data
   pFileData += DROID_HEADER_SIZE;
@@ -3487,7 +3487,7 @@ BOOL loadSaveDroid(uint8_t *pFileData, UDWORD filesize, DROID **ppsCurrentDroidL
   /* Check the file version */
   if (psHeader->version < VERSION_9)
   {
-    DBERROR(("UnitLoad; unsupported save format version %d",psHeader->version));
+    Fatal("UnitLoad; unsupported save format version {}", psHeader->version);
     return FALSE;
   }
   if (psHeader->version == VERSION_11) { if (!loadSaveDroidV11(pFileData, filesize, psHeader->quantity, psHeader->version, ppsCurrentDroidLists)) return FALSE; }
@@ -3497,7 +3497,7 @@ BOOL loadSaveDroid(uint8_t *pFileData, UDWORD filesize, DROID **ppsCurrentDroidL
   }
   else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveDroidV(pFileData, filesize, psHeader->quantity, psHeader->version, ppsCurrentDroidLists)) return FALSE; }
   else
-    DBERROR(("UnitLoad: undefined save format version %d",psHeader->version));
+    Fatal("UnitLoad: undefined save format version {}", psHeader->version);
 
   return TRUE;
 }
@@ -3521,7 +3521,7 @@ DROID *buildDroidFromSaveDroidV11(SAVE_DROID_V11 *psSaveDroid)
     SDWORD compInc = getCompFromName(i, psSaveDroid->asBits[i].name);
     if (compInc < 0)
     {
-      DBERROR(("This component no longer exists - %s, the droid will be deleted", psSaveDroid->asBits[i].name));
+      Fatal("This component no longer exists - {}", the droid will be deleted", psSaveDroid->asBits[i].name);
       found = FALSE;
       break;//continue;
     }
@@ -3538,7 +3538,7 @@ DROID *buildDroidFromSaveDroidV11(SAVE_DROID_V11 *psSaveDroid)
 
     if (psTemplate->asWeaps[i] < 0)
     {
-      DBERROR(("This component no longer exists - %s, the droid will be deleted", psSaveDroid->asWeaps[i].name));
+      Fatal("This component no longer exists - {}", the droid will be deleted", psSaveDroid->asWeaps[i].name);
       found = FALSE;
       break;
     }
@@ -3616,7 +3616,7 @@ DROID *buildDroidFromSaveDroidV19(SAVE_DROID_V18 *psSaveDroid, UDWORD version)
 
     if (compInc < 0)
     {
-      DBERROR(("This component no longer exists - %s, the droid will be deleted", psSaveDroid->asBits[i].name));
+      Fatal("This component no longer exists - {}", the droid will be deleted", psSaveDroid->asBits[i].name);
 
       found = FALSE;
       break;//continue;
@@ -3637,7 +3637,7 @@ DROID *buildDroidFromSaveDroidV19(SAVE_DROID_V18 *psSaveDroid, UDWORD version)
 
     if (psTemplate->asWeaps[0] < 0)
     {
-      DBERROR(("This component no longer exists - %s, the droid will be deleted", psSaveDroid->asWeaps[0].name));
+      Fatal("This component no longer exists - {}", the droid will be deleted", psSaveDroid->asWeaps[0].name);
       found = FALSE;
     }
   }
@@ -4258,16 +4258,6 @@ BOOL loadSaveDroidV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWOR
     }
     else if (psDroid->droidType == DROID_TRANSPORTER)
     {
-      //set current TransPorter group
-      /*set in build droid
-              if (!grpCreate(&psGrp))
-              {
-                DBPRINTF(("droid build: unable to create group\n"));
-                return FALSE;
-              }
-              psDroid->psGroup = NULL;
-              grpJoin(psGrp, psDroid);
-      */
       psCurrentTransGroup = psDroid->psGroup;
       addDroid(psDroid, ppsCurrentDroidLists);
     }

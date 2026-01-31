@@ -1550,7 +1550,7 @@ BOOL justBeenHitByEW(BASE_OBJECT* psObj)
       if ((gameTime - psStructure->timeLastHit) < HIT_THRESHOLD AND psStructure->lastHitWeapon == WSC_ELECTRONIC)
         return (TRUE);
       break;
-    default: DBERROR(("Weird object type in justBeenHitByEW"));
+    default: Fatal("Weird object type in justBeenHitByEW");
       break;
   }
 

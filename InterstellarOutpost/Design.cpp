@@ -1038,7 +1038,7 @@ static COMP_BASE_STATS* intChooseSystemStats(DROID_TEMPLATE* psTemplate)
     case DROID_DEFAULT:
       psStats = (COMP_BASE_STATS*)(asWeaponStats + psTemplate->asWeaps[0]);
       break;
-    default: DBERROR(("intSetDesignStats: unrecognised droid type"));
+    default: Fatal("intSetDesignStats: unrecognised droid type");
       return nullptr;
   }
 
@@ -3569,18 +3569,14 @@ void intProcessDesign(UDWORD id)
                   /* The mouse is over the selected component - no shadow stats */
                   psStats = nullptr;
                 else if (statID >= IDDES_COMPSTART && statID <= IDDES_COMPEND)
-                  //DBPRINTF(("1 %p\n",psStats);
                   psStats = apsComponentList[statID - IDDES_COMPSTART];
                 else if (statID >= IDDES_EXTRASYSSTART && statID <= IDDES_EXTRASYSEND)
-                  //DBPRINTF(("2 %p\n",psStats);
                   psStats = apsExtraSysList[statID - IDDES_EXTRASYSSTART];
                 else if (statID >= IDDES_TEMPLSTART && statID <= IDDES_TEMPLEND)
                 {
-                  //DBPRINTF(("3 %d\n",statID);
                   runTemplateShadowStats(statID);
                   templateButton = TRUE;
                   psStats = nullptr;
-                  //DBPRINTF(("4 %p\n",psStats);
                 }
                 else
                 /* No component button so reset the stats to nothing */

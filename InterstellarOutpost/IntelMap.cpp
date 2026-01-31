@@ -727,7 +727,7 @@ void intDisplayMessageButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
       image = IMAGE_INTEL_MISSION;
       MovieButton = TRUE;
       break;
-    default: DBERROR(("Unknown message type"));
+    default: Fatal("Unknown message type");
       return;
   }
 

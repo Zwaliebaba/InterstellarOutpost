@@ -442,7 +442,7 @@ void initModulePIEs(const char* PIEName, UDWORD i, STRUCTURE_STATS* psStructure)
       factoryModuleIMDs[module - 1][0] = static_cast<iIMDShape*>(resGetData("IMD", GfxFile));
       if (factoryModuleIMDs[module - 1][0] == nullptr)
       {
-        DBERROR(("Cannot find the PIE for factory module %d - %s", module, GfxFile));
+        Fatal("Cannot find the PIE for factory module {} - {}", module, GfxFile);
         return;// FALSE;
       }
     }
@@ -458,7 +458,7 @@ void initModulePIEs(const char* PIEName, UDWORD i, STRUCTURE_STATS* psStructure)
       factoryModuleIMDs[module - 1][1] = static_cast<iIMDShape*>(resGetData("IMD", GfxFile));
       if (factoryModuleIMDs[module - 1][1] == nullptr)
       {
-        DBERROR(("Cannot find the PIE for vtol factory module %d - %s", module, GfxFile));
+        Fatal("Cannot find the PIE for vtol factory module {} - {}", module, GfxFile);
         return;// FALSE;
       }
     }
@@ -471,7 +471,7 @@ void initModulePIEs(const char* PIEName, UDWORD i, STRUCTURE_STATS* psStructure)
     researchModuleIMDs[0] = static_cast<iIMDShape*>(resGetData("IMD", GfxFile));
     if (researchModuleIMDs[0] == nullptr)
     {
-      DBERROR(("Cannot find the PIE for research module %d - %s", module, GfxFile));
+      Fatal("Cannot find the PIE for research module {} - {}", module, GfxFile);
     }
 
     researchModuleIMDs[1] = researchModuleIMDs[0];
@@ -489,7 +489,7 @@ void initModulePIEs(const char* PIEName, UDWORD i, STRUCTURE_STATS* psStructure)
     powerModuleIMDs[0] = static_cast<iIMDShape*>(resGetData("IMD", GfxFile));
     if (powerModuleIMDs[0] == nullptr)
     {
-      DBERROR(("Cannot find the PIE for power module %d - %s", module, GfxFile));
+      Fatal("Cannot find the PIE for power module {} - {}", module, GfxFile);
     }
 
     powerModuleIMDs[1] = powerModuleIMDs[0];
@@ -548,7 +548,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
 
   if (asStructureStats == nullptr)
   {
-    DBERROR(("Structure Stats - Out of memory"));
+    Fatal("Structure Stats - Out of memory");
     return FALSE;
   }
 
@@ -605,7 +605,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
     psStructure->strength = static_cast<STRUCT_STRENGTH>(getStructStrength(strength));
     if (psStructure->strength == INVALID_STRENGTH)
     {
-      DBERROR(("loadStructureStats: Unknown structure strength for %s", getStatName(psStructure)));	//->pName));
+      Fatal("loadStructureStats: Unknown structure strength for {}", getStatName(psStructure));	//->pName));
       return FALSE;
     }
 
@@ -651,15 +651,15 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
       ASSERT_TEXT(psStructure->pSensor != NULL, "loadStructureStats: should have a sensor attached to %s!", StructureName);
       //if (psStructure->pSensor->location == LOC_TURRET AND psStructure->numWeaps)
       if (psStructure->pSensor->location == LOC_TURRET AND numWeaps)
-        DBERROR(("loadStructureStats: a Turret Sensor and weapon \
-					have been assigned to %s", StructureName));
+        Fatal("loadStructureStats: a Turret Sensor and weapon \
+					have been assigned to {}", StructureName);
     }
 
     //get the IMD for the structure
     psStructure->pIMD = static_cast<iIMDShape*>(resGetData("IMD", GfxFile));
     if (psStructure->pIMD == nullptr)
     {
-      DBERROR(("Cannot find the structure PIE for record %s", getStructName(psStructure) ));
+      Fatal("Cannot find the structure PIE for record {}", getStructName(psStructure));
       return FALSE;
     }
 
@@ -668,7 +668,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
       psStructure->pBaseIMD = static_cast<iIMDShape*>(resGetData("IMD", baseIMD));
       if (psStructure->pIMD == nullptr)
       {
-        DBERROR(("Cannot find the structure base PIE for record %s", getStructName(psStructure) ));
+        Fatal("Cannot find the structure base PIE for record {}", getStructName(psStructure));
         return FALSE;
       }
     }
@@ -689,7 +689,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
     if (weapSlots > STRUCT_MAXWEAPS OR numWeaps > weapSlots)
     {
       //DBERROR(("Allocated more weapons than allowed in Access DB for Structure"));
-      DBERROR(("Allocated more weapons than allowed for Structure"));
+      Fatal("Allocated more weapons than allowed for Structure");
       return FALSE;
     }
     //Don't need to allocate space since thereis only one possible pointer now! AB 24/01/99
@@ -713,7 +713,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
       psStructure->asFuncList = static_cast<FUNCTION**>(MALLOC(psStructure->numFuncs* sizeof(FUNCTION*)));
       if (psStructure->asFuncList == nullptr)
       {
-        DBERROR(("Out of memory assigning structure Functions"));
+        Fatal("Out of memory assigning structure Functions");
         return FALSE;
       }
     }
@@ -737,7 +737,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
   }
   //if ( iID == -1 )
   if (iID > numStructureStats)
-    DBERROR(("intAddObjectStats: destroy structure stat not found\n"));
+    Fatal("intAddObjectStats: destroy structure stat not found\n");
   g_psStatDestroyStruct = asStructureStats + iID;
 
   //#ifdef DEMO
@@ -753,7 +753,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
     asStructLimits[player] = static_cast<STRUCTURE_LIMITS*>(MALLOC(sizeof(STRUCTURE_LIMITS) * numStructureStats));
     if (asStructLimits[player] == nullptr)
     {
-      DBERROR(("Unable to allocate structure limits"));
+      Fatal("Unable to allocate structure limits");
       return FALSE;
     }
   }
@@ -878,7 +878,7 @@ BOOL loadStructureWeapons(const char* pWeaponData, UDWORD bufferSize)
             //see if we have already allocated one
             if (pStructure[incS].psWeapStat != nullptr)
             {
-              DBERROR(("Trying to allocate more weapons than allowed for Structure"));
+              Fatal("Trying to allocate more weapons than allowed for Structure");
               return FALSE;
             }
             pStructure[incS].psWeapStat = &pWeapon[incW];
@@ -888,7 +888,7 @@ BOOL loadStructureWeapons(const char* pWeaponData, UDWORD bufferSize)
         //if weapon not found - error
         if (!weaponFound)
         {
-          DBERROR(("Unable to find stats for weapon %s for structure %s", WeaponName, StructureName));
+          Fatal("Unable to find stats for weapon {} for structure {}", WeaponName, StructureName);
           return FALSE;
         }
       }
@@ -896,7 +896,7 @@ BOOL loadStructureWeapons(const char* pWeaponData, UDWORD bufferSize)
     //if structure not found - error
     if (!structureFound)
     {
-      DBERROR(("Unable to find stats for structure %s", StructureName));
+      Fatal("Unable to find stats for structure {}", StructureName);
     }
     //increment the pointer to the start of the next record
     pWeaponData = strchr(pWeaponData, '\n') + 1;
@@ -950,7 +950,7 @@ BOOL loadStructureFunctions(const char* pFunctionData, UDWORD bufferSize)
             //check not allocating more than allowed
             if (pStructure[incS].defaultFunc > static_cast<SDWORD>(pStructure[incS].numFuncs))
             {
-              DBERROR(("Trying to allocate more functions than allowed for Structure"));
+              Fatal("Trying to allocate more functions than allowed for Structure");
               return FALSE;
             }
             pStructure[incS].asFuncList[pStructure[incS].defaultFunc] = pFunction;
@@ -961,7 +961,7 @@ BOOL loadStructureFunctions(const char* pFunctionData, UDWORD bufferSize)
         //if function not found - error
         if (!functionFound)
         {
-          DBERROR(("Unable to find stats for function %s for structure %s", FunctionName, StructureName));
+          Fatal("Unable to find stats for function {} for structure {}", FunctionName, StructureName);
           return FALSE;
         }
       }
@@ -969,7 +969,7 @@ BOOL loadStructureFunctions(const char* pFunctionData, UDWORD bufferSize)
     //if structure not found - error
     if (!structureFound)
     {
-      DBERROR(("Unable to find stats for structure %s", StructureName));
+      Fatal("Unable to find stats for structure {}", StructureName);
       return FALSE;
     }
     //increment the pointer to the start of the next record
@@ -1002,7 +1002,7 @@ BOOL loadStructureFunctions(const char* pFunctionData, UDWORD bufferSize)
       //if haven't found the STRUCTURE STAT, then problem
       if (!((WALL_FUNCTION*)pFunction)->pCornerStat)
       {
-        DBERROR(("Unknown Corner Wall stat for function %s", pFunction->pName));
+        Fatal("Unknown Corner Wall stat for function {}", pFunction->pName);
         return FALSE;
       }
     }
@@ -1038,20 +1038,20 @@ BOOL loadStructureStrengthModifiers(const char* pStrengthModData, UDWORD bufferS
     auto effectInc = static_cast<WEAPON_EFFECT>(getWeaponEffect(weaponEffectName));
     if (effectInc == INVALID_WEAPON_EFFECT)
     {
-      DBERROR(("loadStructureStrengthModifiers: Invalid Weapon Effect - %s", weaponEffectName));
+      Fatal("loadStructureStrengthModifiers: Invalid Weapon Effect - {}", weaponEffectName);
       return FALSE;
     }
     //get the propulsion inc
     auto strengthInc = static_cast<STRUCT_STRENGTH>(getStructStrength(strengthName));
     if (strengthInc == INVALID_STRENGTH)
     {
-      DBERROR(("loadStructureStrengthModifiers: Invalid Strength type - %s", strengthName));
+      Fatal("loadStructureStrengthModifiers: Invalid Strength type - {}", strengthName);
       return FALSE;
     }
 
     if (modifier > UWORD_MAX)
     {
-      DBERROR(("loadStructureStrengthModifiers: modifier for effect %s, strength %s is too large", weaponEffectName, strengthName));
+      Fatal("loadStructureStrengthModifiers: modifier for effect {}", strength %s is too large", weaponEffectName, strengthName);
       return FALSE;
     }
     //store in the appropriate index
@@ -1740,7 +1740,7 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
     if (psBuilding == nullptr)
     {
       //DBERROR(("No owning structure for this module - %s", pStructureType->pName));
-      DBERROR(("No owning structure for this module - %s", getStructName(pStructureType)));
+      Fatal("No owning structure for this module - {}", getStructName(pStructureType));
       return nullptr;
     }
     if (pStructureType->type == REF_FACTORY_MODULE)
@@ -1950,7 +1950,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       //this structure must have a function assigned to the stat
       if (psBuilding->pStructureType->numFuncs == 0)
       {
-        DBERROR(("There must be a function assigned to this building - %s", getName(psBuilding->pStructureType->pName)));
+        Fatal("There must be a function assigned to this building - {}", getName(psBuilding->pStructureType->pName));
         return FALSE;
       }
       //allocate the necessary space
@@ -1962,7 +1962,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       }*/
       //allocate the necessary space
       if (!createStructFunc(&psBuilding->pFunctionality))
-        DBERROR(("Out of memory"));
+        Fatal("Out of memory");
 
       //initialise the memory
       memset(psBuilding->pFunctionality, 0, sizeof(FUNCTIONALITY));
@@ -2056,7 +2056,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       //this structure must have a function assigned to the stat
       if (psBuilding->pStructureType->numFuncs == 0)
       {
-        DBERROR(("There must be a function assigned to this building - %s", getName(psBuilding->pStructureType->pName)));
+        Fatal("There must be a function assigned to this building - {}", getName(psBuilding->pStructureType->pName));
         return FALSE;
       }
       //allocate the necessary space
@@ -2069,7 +2069,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       //try and create the Structure
       if (!createStructFunc(&psBuilding->pFunctionality))
       {
-        DBERROR(("Out of memory"));
+        Fatal("Out of memory");
         return FALSE;
       }
       //initialise the memory
@@ -2118,7 +2118,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       //this structure must have a function assigned to the stat
       if (psBuilding->pStructureType->numFuncs == 0)
       {
-        DBERROR(("There must be a function assigned to this building - %s", getName(psBuilding->pStructureType->pName)));
+        Fatal("There must be a function assigned to this building - {}", getName(psBuilding->pStructureType->pName));
         return FALSE;
       }
       //allocate the necessary space
@@ -2131,7 +2131,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       //try and create the Structure
       if (!createStructFunc(&psBuilding->pFunctionality))
       {
-        DBERROR(("Out of memory"));
+        Fatal("Out of memory");
         return FALSE;
       }
 
@@ -2151,7 +2151,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       //this structure must have a function assigned to the stat
       if (psBuilding->pStructureType->numFuncs == 0)
       {
-        DBERROR(("There must be a function assigned to this building - %s", getName(psBuilding->pStructureType->pName)));
+        Fatal("There must be a function assigned to this building - {}", getName(psBuilding->pStructureType->pName));
         return FALSE;
       }
       //allocate the necessary space
@@ -2164,7 +2164,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       //try and create the Structure
       if (!createStructFunc(&psBuilding->pFunctionality))
       {
-        DBERROR(("Out of memory"));
+        Fatal("Out of memory");
         return FALSE;
       }
       //initialise the memory
@@ -2187,7 +2187,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       //this structure must have a function assigned to the stat
       if (psBuilding->pStructureType->numFuncs == 0)
       {
-        DBERROR(("There must be a function assigned to this building - %s", getName(psBuilding->pStructureType->pName)));
+        Fatal("There must be a function assigned to this building - {}", getName(psBuilding->pStructureType->pName));
         return FALSE;
       }
       //this function is called once the structure has been built
@@ -2199,7 +2199,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       //this structure must have a function assigned to the stat - this is just a check!
       if (psBuilding->pStructureType->numFuncs == 0)
       {
-        DBERROR(("There must be a function assigned to this building - %s", getName(psBuilding->pStructureType->pName)));
+        Fatal("There must be a function assigned to this building - {}", getName(psBuilding->pStructureType->pName));
       }
       break;
     }
@@ -2208,7 +2208,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       //this structure must have a function assigned to the stat
       if (psBuilding->pStructureType->numFuncs == 0)
       {
-        DBERROR(("There must be a function assigned to this building - %s", getName(psBuilding->pStructureType->pName)));
+        Fatal("There must be a function assigned to this building - {}", getName(psBuilding->pStructureType->pName));
         return FALSE;
       }
 
@@ -2222,7 +2222,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       //try and create the Structure
       if (!createStructFunc(&psBuilding->pFunctionality))
       {
-        DBERROR(("Out of memory"));
+        Fatal("Out of memory");
         return FALSE;
       }
       //initialise the memory
@@ -2260,12 +2260,12 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       //this structure must have a function assigned to the stat
       if (psBuilding->pStructureType->numFuncs == 0)
       {
-        DBERROR(("There must be a function assigned to this building - %s", getName(psBuilding->pStructureType->pName)));
+        Fatal("There must be a function assigned to this building - {}", getName(psBuilding->pStructureType->pName));
       }
       //try and create the Structure
       if (!createStructFunc(&psBuilding->pFunctionality))
       {
-        DBERROR(("Out of memory"));
+        Fatal("Out of memory");
       }
       //initialise the memory
       memset(psBuilding->pFunctionality, 0, sizeof(FUNCTIONALITY));
@@ -5635,7 +5635,7 @@ void structureCompletedCallback(STRUCTURE_STATS* psStructType)
 STRUCTURE_STATS* structGetDemolishStat(void)
 {
   if (g_psStatDestroyStruct == nullptr)
-    DBERROR(("structGetDemolishStat: stat not initialised1\n"));
+    Fatal("structGetDemolishStat: stat not initialised1\n");
 
   return g_psStatDestroyStruct;
 }

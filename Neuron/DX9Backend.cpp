@@ -57,7 +57,7 @@ bool DX9Backend::Initialize(HWND hwnd, uint32_t width, uint32_t height, bool win
 
     if (!hwnd)
     {
-        DBERROR(("DX9Backend: Invalid window handle"));
+        Fatal("DX9Backend: Invalid window handle");
         return false;
     }
 
@@ -70,7 +70,7 @@ bool DX9Backend::Initialize(HWND hwnd, uint32_t width, uint32_t height, bool win
     IDirect3D9* pD3D = Direct3DCreate9(D3D_SDK_VERSION);
     if (!pD3D)
     {
-        DBERROR(("DX9Backend: Failed to create Direct3D9 object"));
+        Fatal("DX9Backend: Failed to create Direct3D9 object");
         return false;
     }
     m_pD3D.attach(pD3D);  // Takes ownership without AddRef
@@ -247,7 +247,7 @@ bool DX9Backend::CreateDeviceInternal()
 
     if (FAILED(hr))
     {
-        DBERROR(("DX9Backend: Failed to create D3D9 device (0x%x)", hr));
+        Fatal("DX9Backend: Failed to create D3D9 device (0x{:x})", hr);
         return false;
     }
 
@@ -451,7 +451,7 @@ bool DX9Backend::ResetDevice()
     HRESULT hr = m_pDevice->Reset(&m_presentParams);
     if (FAILED(hr))
     {
-        DBERROR(("DX9Backend: Device reset failed (0x%x)", hr));
+        Fatal("DX9Backend: Device reset failed (0x{:x})", hr);
         m_deviceState = DX9DeviceState::Lost;
         return false;
     }

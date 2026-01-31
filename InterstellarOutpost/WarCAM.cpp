@@ -204,7 +204,7 @@ BOOL processWarCam(void)
       trackingCamera.status = CAM_INACTIVE;
       Status = FALSE;
       break;
-    default: DBERROR(("Weirdy status for tracking Camera"));
+    default: Fatal("Weirdy status for tracking Camera");
       break;
   }
   return Status;

@@ -603,7 +603,7 @@ BOOL intInitialize(void)
   apsStructStatsList = static_cast<STRUCTURE_STATS **>(MALLOC(sizeof(STRUCTURE_STATS *) * MAXSTRUCTURES));
   if (!apsStructStatsList)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
@@ -611,7 +611,7 @@ BOOL intInitialize(void)
   ppResearchList = static_cast<RESEARCH **>(MALLOC(sizeof(RESEARCH *) * MAXRESEARCH));
   if (ppResearchList == nullptr)
   {
-    DBERROR(("Unable to allocate memory for research list"));
+    Fatal("Unable to allocate memory for research list");
     return FALSE;
   }
 
@@ -622,12 +622,12 @@ BOOL intInitialize(void)
 
   if (pList == nullptr)
   {
-    DBERROR(("Unable to allocate memory for research list"));
+    Fatal("Unable to allocate memory for research list");
     return FALSE;
   }
   if (pSList == nullptr)
   {
-    DBERROR(("Unable to allocate memory for sorted research list"));
+    Fatal("Unable to allocate memory for sorted research list");
     return FALSE;
   }
 
@@ -635,7 +635,7 @@ BOOL intInitialize(void)
   apsTemplateList = static_cast<DROID_TEMPLATE **>(MALLOC(sizeof(DROID_TEMPLATE *) * MAXTEMPLATES));
   if (apsTemplateList == nullptr)
   {
-    DBERROR(("Unable to allocate memory for template list"));
+    Fatal("Unable to allocate memory for template list");
     return FALSE;
   }
 
@@ -643,7 +643,7 @@ BOOL intInitialize(void)
   apsFeatureList = static_cast<FEATURE_STATS **>(MALLOC(sizeof(FEATURE_STATS *) * MAXFEATURES));
   if (apsFeatureList == nullptr)
   {
-    DBERROR(("Unable to allocate memory for feature list"));
+    Fatal("Unable to allocate memory for feature list");
     return FALSE;
   }
 
@@ -651,7 +651,7 @@ BOOL intInitialize(void)
   apsComponentList = static_cast<COMP_BASE_STATS **>(MALLOC(sizeof(COMP_BASE_STATS *) * MAXCOMPONENT));
   if (apsComponentList == nullptr)
   {
-    DBERROR(("Unable to allocate memory for component list"));
+    Fatal("Unable to allocate memory for component list");
     return FALSE;
   }
 
@@ -659,7 +659,7 @@ BOOL intInitialize(void)
   apsExtraSysList = static_cast<COMP_BASE_STATS **>(MALLOC(sizeof(COMP_BASE_STATS *) * MAXEXTRASYS));
   if (apsExtraSysList == nullptr)
   {
-    DBERROR(("Unable to allocate memory for extra systems list"));
+    Fatal("Unable to allocate memory for extra systems list");
     return FALSE;
   }
 
@@ -667,7 +667,7 @@ BOOL intInitialize(void)
   apsObjectList = static_cast<BASE_OBJECT **>(MALLOC(sizeof(BASE_OBJECT *) * MAX_OBJECTS));
   if (!apsObjectList)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
@@ -675,7 +675,7 @@ BOOL intInitialize(void)
   apsListToOrder = static_cast<BASE_OBJECT **>(MALLOC(sizeof(BASE_OBJECT *) * ORDERED_LIST_SIZE));
   if (!apsListToOrder)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
@@ -697,7 +697,7 @@ BOOL intInitialize(void)
 
   if (!widgCreateScreen(&psWScreen))
   {
-    DBERROR(("intInitialize: Couldn't create widget screen (Out of memory ?)"));
+    Fatal("intInitialize: Couldn't create widget screen (Out of memory ?)");
     return FALSE;
   }
 
@@ -707,13 +707,13 @@ BOOL intInitialize(void)
   {
     if (!intAddReticule())
     {
-      DBERROR(("intInitialize: Couldn't create reticule widgets (Out of memory ?)"));
+      Fatal("intInitialize: Couldn't create reticule widgets (Out of memory ?)");
       return FALSE;
     }
 
     if (!intAddPower())
     {
-      DBERROR(("intInitialize: Couldn't create power Bar widget(Out of memory ?)"));
+      Fatal("intInitialize: Couldn't create power Bar widget(Out of memory ?)");
       return FALSE;
     }
   }

@@ -1287,40 +1287,10 @@
     <None Include="Assets\Texpages\Page-9-Player Buildings-Bases-Urban.pcx">
       <Filter>Assets\Texpages</Filter>
     </None>
-    <None Include="Assets\Texpages\Page-9-Player-hard Buildings-Bases.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-9-Player-hard Buildings-Bases-Rockies.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-9-Player-hard Buildings-Bases-Urban.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-9-Player-soft Buildings-Bases.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-9-Player-soft Buildings-Bases-Rockies.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-9-Player-soft Buildings-Bases-Urban.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
     <None Include="Assets\Texpages\Page-10-Laboratories.pcx">
       <Filter>Assets\Texpages</Filter>
     </None>
-    <None Include="Assets\Texpages\Page-10-Laboratories-hard.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-10-Laboratories-Soft.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
     <None Include="Assets\Texpages\Page-11-Player Buildings.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-11-Player Buildings-Hard.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-11-Player Buildings-soft.pcx">
       <Filter>Assets\Texpages</Filter>
     </None>
     <None Include="Assets\Texpages\Page-12-Player Buildings.pcx">
@@ -1341,37 +1311,22 @@
     <None Include="Assets\Texpages\Page-17-Droid Weapons.pcx">
       <Filter>Assets\Texpages</Filter>
     </None>
-    <None Include="Assets\Texpages\Page-18-FX`s-hard.pcx">
+    <None Include="Assets\Texpages\Page-18-FX`s.pcx">
       <Filter>Assets\Texpages</Filter>
     </None>
-    <None Include="Assets\Texpages\Page-18-FX`s-soft.pcx">
+    <None Include="Assets\Texpages\Page-19-FX`s.pcx">
       <Filter>Assets\Texpages</Filter>
     </None>
-    <None Include="Assets\Texpages\Page-19-FX`s-hard.pcx">
+    <None Include="Assets\Texpages\Page-20-FX`s.pcx">
       <Filter>Assets\Texpages</Filter>
     </None>
-    <None Include="Assets\Texpages\Page-19-FX`s-soft.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-20-FX`s-hard.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-20-FX`s-soft.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-21-FX`s-hard.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-21-FX`s-soft.pcx">
+    <None Include="Assets\Texpages\Page-21-FX`s.pcx">
       <Filter>Assets\Texpages</Filter>
     </None>
     <None Include="Assets\Texpages\Page-22-FX`s.pcx">
       <Filter>Assets\Texpages</Filter>
     </None>
-    <None Include="Assets\Texpages\Page-23-FX`s-hard.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-23-FX`s-soft.pcx">
+    <None Include="Assets\Texpages\Page-23-FX`s.pcx">
       <Filter>Assets\Texpages</Filter>
     </None>
     <None Include="Assets\Texpages\Page-24-FX`s.pcx">
@@ -1384,9 +1339,6 @@
       <Filter>Assets\Texpages</Filter>
     </None>
     <None Include="Assets\Texpages\Page-27-FX.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\pspbrwse.jbf">
       <Filter>Assets\Texpages</Filter>
     </None>
     <None Include="Assets\Texpages\sky.pcx">
@@ -6414,40 +6366,10 @@
     <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases-Urban.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
-    <Image Include="Assets\Texpages\Page-9-Player-hard Buildings-Bases.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-9-Player-hard Buildings-Bases-Rockies.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-9-Player-hard Buildings-Bases-Urban.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-9-Player-soft Buildings-Bases.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-9-Player-soft Buildings-Bases-Rockies.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-9-Player-soft Buildings-Bases-Urban.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
     <Image Include="Assets\Texpages\Page-10-Laboratories.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
-    <Image Include="Assets\Texpages\Page-10-Laboratories-hard.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-10-Laboratories-Soft.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
     <Image Include="Assets\Texpages\Page-11-Player Buildings.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-11-Player Buildings-Hard.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-11-Player Buildings-soft.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
     <Image Include="Assets\Texpages\Page-12-Player Buildings.dds">
@@ -6468,37 +6390,22 @@
     <Image Include="Assets\Texpages\Page-17-Droid Weapons.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
-    <Image Include="Assets\Texpages\Page-18-FX`s-hard.dds">
+    <Image Include="Assets\Texpages\Page-18-FX`s.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
-    <Image Include="Assets\Texpages\Page-18-FX`s-soft.dds">
+    <Image Include="Assets\Texpages\Page-19-FX`s.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
-    <Image Include="Assets\Texpages\Page-19-FX`s-hard.dds">
+    <Image Include="Assets\Texpages\Page-20-FX`s.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
-    <Image Include="Assets\Texpages\Page-19-FX`s-soft.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-20-FX`s-hard.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-20-FX`s-soft.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-21-FX`s-hard.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-21-FX`s-soft.dds">
+    <Image Include="Assets\Texpages\Page-21-FX`s.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
     <Image Include="Assets\Texpages\Page-22-FX`s.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
-    <Image Include="Assets\Texpages\Page-23-FX`s-hard.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Page-23-FX`s-soft.dds">
+    <Image Include="Assets\Texpages\Page-23-FX`s.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
     <Image Include="Assets\Texpages\Page-24-FX`s.dds">

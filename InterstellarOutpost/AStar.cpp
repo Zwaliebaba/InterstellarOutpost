@@ -526,14 +526,6 @@ SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, 
 	SDWORD		count, maxuse, hashUse, hashLists;
 #endif
 
-  /*	firstHit=0;
-    secondHit=0;
-    astarInner=0;
-    astarOuter=0;
-    astarRemove=0;*/
-
-  //	DBPRINTF(("Astar start\n");
-
   tileSX = sx >> TILE_SHIFT;
   tileSY = sy >> TILE_SHIFT;
   tileFX = fx >> TILE_SHIFT;
@@ -642,24 +634,9 @@ SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, 
         ASSERT_TEXT(FALSE,"fpathAStarRoute: the open and closed lists are f***ed");
     }
 
-    //		ASSERT_TEXT(fpathValidateTree(psOpen),
-    //			"fpathAStarRoute: Invalid open tree"));
-
-    // add the current point to the closed nodes
-    //		fpathHashRemove(apsOpen, psCurr->x, psCurr->y);
-    //		fpathHashAdd(apsClosed, psCurr);
     psCurr->type = NT_CLOSED;
     DBP0(("HashAdd - closed : %3d,%3d (%d,%d) = %d\n", psCurr->x,psCurr->y, psCurr->dist, psCurr->est, psCurr->dist+psCurr->est));
   }
-
-  //	DBPRINTF(("Astar fin astarOuter=%d astarInner=%d\n",astarOuter,astarInner);
-
-#ifdef TEST_BED
-	for(psCurr=psRoute; psCurr; psCurr = psCurr->psRoute)
-	{
-//		mapTile(psCurr->x, psCurr->y)->tileInfoBits |= ROUTE;
-	}
-#endif
 
   retval = ASR_OK;
 

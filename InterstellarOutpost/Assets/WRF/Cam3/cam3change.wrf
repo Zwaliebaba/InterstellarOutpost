@@ -10,8 +10,6 @@ directory	"texpages"
 file 		TEXPAGE		"page-6-features-rockies.pcx"
 file		TEXPAGE		"page-7-Barbarians-Kevlar.pcx"
 file		TEXPAGE		"page-8-player buildings-bases-Rockies.pcx"
-file		TEXPAGE		"page-9-player-soft buildings-bases-rockies.pcx"	//needs changing**DONE**
-file		TEXPAGE		"page-9-player-hard buildings-bases-rockies.pcx"
 file 		TERTILES	"tertilesC3.pcx"
 file 		HWTERTILES	"tertilesc3hw.pcx"
 

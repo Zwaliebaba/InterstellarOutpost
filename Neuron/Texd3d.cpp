@@ -52,7 +52,7 @@ static BOOL D3D9CreateTexture(TEXPAGE_D3D* psTexPage, UDWORD width, UDWORD heigh
 
   if (FAILED(hr))
   {
-    DBERROR(("D3D9CreateTexture: Failed (0x%x)", hr));
+    Fatal("D3D9CreateTexture: Failed (0x{:x})", hr);
     return FALSE;
   }
 
@@ -78,7 +78,7 @@ static BOOL D3D9LoadTextureFromPalettized(IDirect3DTexture9* pTexture, UDWORD wi
   HRESULT hr = pTexture->LockRect(0, &lockedRect, nullptr, 0);
   if (FAILED(hr))
   {
-    DBERROR(("D3D9LoadTextureFromPalettized: LockRect failed (0x%x)", hr));
+    Fatal("D3D9LoadTextureFromPalettized: LockRect failed (0x{:x})", hr);
     return FALSE;
   }
 

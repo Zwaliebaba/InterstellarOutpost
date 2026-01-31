@@ -331,7 +331,7 @@ void scrv_error(const char* pMessage, ...)
 
   vsprintf(aTxtBuf, pMessage, args);
   scrvGetErrorData(&line, &pText);
-  DBERROR(("VLO file parse error:\n%s at line %d\nToken: %d, Text: '%s'\n", aTxtBuf, line, scrv_char, pText));
+  Fatal("VLO file parse error:\n{} at line {}\nToken: {}", Text: '%s'\n", aTxtBuf, line, scrv_char, pText);
 
   va_end(args);
 }

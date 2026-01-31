@@ -229,7 +229,7 @@ void audp_error(const char* pMessage, ...)
 
   vsprintf(aTxtBuf, pMessage, args);
   parseGetErrorData(&line, &pText);
-  DBERROR(("RES file parse error:\n%s at line %d\nToken: %d, Text: '%s'\n", aTxtBuf, line, audp_char, pText));
+  Fatal("RES file parse error:\n{} at line {}\nToken: {}", Text: '%s'\n", aTxtBuf, line, audp_char, pText);
 
   va_end(args);
 }

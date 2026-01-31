@@ -131,7 +131,7 @@ void scoreUpdateVar(DATA_INDEX var)
     case WD_BARBARIANS_MOWED_DOWN:
       missionData.babasMowedDown++;	// Ran over a barbarian
       break;
-    default: DBERROR(("Weirdy variable request from scoreUpdateVar"));
+    default: Fatal("Weirdy variable request from scoreUpdateVar");
       break;
   }
 }
@@ -419,7 +419,7 @@ BOOL writeScoreData(char* pFileName)
   if (!pFileData)
   {
     /* Nope, so do one */
-    DBERROR(("Saving Score data : Cannot get the memory! (%d)",fileSize));
+    Fatal("Saving Score data : Cannot get the memory! ({})", fileSize);
     return (FALSE);
   }
 
@@ -444,21 +444,21 @@ BOOL writeScoreData(char* pFileName)
   pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
-    DBERROR(("Saving Score data : couldn't open file %s", pFileName));
+    Fatal("Saving Score data : couldn't open file {}", pFileName);
     return (FALSE);
   }
 
   /* Now, try and write it out */
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
-    DBERROR(("Saving Score data : write failed for %s", pFileName));
+    Fatal("Saving Score data : write failed for {}", pFileName);
     return (FALSE);
   }
 
   /* Finally, try and close it */
   if (fclose(pFile) != 0)
   {
-    DBERROR(("Saving Score data : couldn't close %s", pFileName));
+    Fatal("Saving Score data : couldn't close {}", pFileName);
     return (FALSE);
   }
 
@@ -481,8 +481,8 @@ BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize)
   psHeader = (SCORE_SAVEHEADER*)pFileData;
   if (psHeader->aFileType[0] != 's' || psHeader->aFileType[1] != 'c' || psHeader->aFileType[2] != 'd' || psHeader->aFileType[3] != 'a')
   {
-    DBERROR(("Read Score data : Weird file type found? Has header letters \
-				  - %s %s %s %s", psHeader->aFileType[0],psHeader->aFileType[1], psHeader->aFileType[2],psHeader->aFileType[3]));
+    Fatal("Read Score data : Weird file type found? Has header letters \
+				  - {} {} {} {}", psHeader->aFileType[0], psHeader->aFileType[1], psHeader->aFileType[2], psHeader->aFileType[3]);
     return FALSE;
   }
 
@@ -493,7 +493,7 @@ BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize)
   if (fileSize != expectedFileSize)
   {
     /* No, so bomb out */
-    DBERROR(("Read Score data : Weird file size!"));
+    Fatal("Read Score data : Weird file size!");
     return (FALSE);
   }
 

@@ -185,7 +185,7 @@ TITLECODE titleLoop(void)
       RetCode = TITLECODE_SHOWINTRO;
       break;
 
-    default: DBERROR(("unknown title screen mode "));
+    default: Fatal("unknown title screen mode ");
   }
 
   audio_Update();

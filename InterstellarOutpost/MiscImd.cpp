@@ -72,7 +72,7 @@ BOOL multiLoadMiscImds(void)
     if (!miscImds[i].pImd)
     {
       /* Say which one and return FALSE */
-      DBERROR(("Can't find misselaneous PIE file : %s",miscImds[i].pName));
+      Fatal("Can't find misselaneous PIE file : {}", miscImds[i].pName);
       ASSERT_TEXT(0,"NULL PIE");
       return (FALSE);
     }
@@ -144,7 +144,7 @@ BOOL initMiscImds(void)
     pAssemblyPointIMDs[FACTORY_FLAG][i] = static_cast<iIMDShape*>(resGetData("IMD", facName));
     if (!pAssemblyPointIMDs[FACTORY_FLAG][i])
     {
-      DBERROR(("Can't find assembly point graphic for factory"));
+      Fatal("Can't find assembly point graphic for factory");
       return (FALSE);
     }
     //#ifdef _WIN32
@@ -152,20 +152,20 @@ BOOL initMiscImds(void)
     pAssemblyPointIMDs[CYBORG_FLAG][i] = static_cast<iIMDShape*>(resGetData("IMD", cybName));
     if (!pAssemblyPointIMDs[CYBORG_FLAG][i])
     {
-      DBERROR(("Can't find assembly point graphic for cyborg factory"));
+      Fatal("Can't find assembly point graphic for cyborg factory");
       return (FALSE);
     }
     vtolName[6] = *pieNum;
     pAssemblyPointIMDs[VTOL_FLAG][i] = static_cast<iIMDShape*>(resGetData("IMD", vtolName));
     if (!pAssemblyPointIMDs[VTOL_FLAG][i])
     {
-      DBERROR(("Can't find assembly point graphic for vtol factory"));
+      Fatal("Can't find assembly point graphic for vtol factory");
       return (FALSE);
     }
     pAssemblyPointIMDs[REPAIR_FLAG][i] = static_cast<iIMDShape*>(resGetData("IMD", "mirnum1.pie"));
     if (!pAssemblyPointIMDs[REPAIR_FLAG][i])
     {
-      DBERROR(("Can't find assembly point graphic for repair facility"));
+      Fatal("Can't find assembly point graphic for repair facility");
       return (FALSE);
     }
   }

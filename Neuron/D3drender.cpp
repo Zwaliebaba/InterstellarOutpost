@@ -85,11 +85,11 @@ void BeginSceneD3D(void)
   /* Clear Z-buffer if hardware rendering */
   HRESULT hr = pDevice->Clear(0, nullptr, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
   if (FAILED(hr))
-    DBERROR(("BeginSceneD3D: Z buffer clear failed (0x%x)", hr));
+    Fatal("BeginSceneD3D: Z buffer clear failed (0x{:x})", hr);
 
   hr = pDevice->BeginScene();
   if (FAILED(hr))
-    DBERROR(("BeginSceneD3D: BeginScene failed (0x%x)", hr));
+    Fatal("BeginSceneD3D: BeginScene failed (0x{:x})", hr);
 }
 
 void EndSceneD3D(void)
@@ -100,7 +100,7 @@ void EndSceneD3D(void)
 
   HRESULT hr = pDevice->EndScene();
   if (FAILED(hr))
-    DBERROR(("EndSceneD3D: EndScene failed (0x%x)", hr));
+    Fatal("EndSceneD3D: EndScene failed (0x{:x})", hr);
 }
 
 /*
@@ -138,13 +138,13 @@ void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert)
   hr = pDevice->SetFVF(D3D9_FVF_TLVERTEX);
   if (FAILED(hr))
   {
-    DBERROR(("D3DDrawPoly: SetFVF failed (0x%x)", hr));
+    Fatal("D3DDrawPoly: SetFVF failed (0x{:x})", hr);
     return;
   }
 
   hr = pDevice->DrawPrimitiveUP(primType, primCount, psVert, sizeof(D3D9TLVERTEX));
   if (FAILED(hr))
-    DBERROR(("D3DDrawPoly: DrawPrimitiveUP failed (0x%x)", hr));
+    Fatal("D3DDrawPoly: DrawPrimitiveUP failed (0x{:x})", hr);
 }
 
 /*
@@ -433,7 +433,7 @@ BOOL SetRenderState(void)
   HRESULT hr = pDevice->SetViewport(&g_sD3DGlob.viewport);
   if (FAILED(hr))
   {
-    DBERROR(("SetRenderState: SetViewport failed (0x%x)", hr));
+    Fatal("SetRenderState: SetViewport failed (0x{:x})", hr);
     return FALSE;
   }
 
@@ -529,7 +529,7 @@ BOOL rend_InitD3D(void)
 
   if (g_sD3DGlob.pD3D == nullptr || g_sD3DGlob.pDevice == nullptr)
   {
-    DBERROR(("rend_InitD3D: D3D9 not initialized by screen module"));
+    Fatal("rend_InitD3D: D3D9 not initialized by screen module");
     return FALSE;
   }
 

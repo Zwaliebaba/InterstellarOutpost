@@ -107,7 +107,7 @@ BOOL sound_SetTrackVals(TRACK* psTrack, BOOL bLoop, SDWORD iTrack, SDWORD iVol, 
   {
     if (g_apTrack[iTrack] != nullptr)
     {
-      DBERROR(("sound_SetTrackVals: track %i already set\n", iTrack ));
+      Fatal("sound_SetTrackVals: track {} already set\n", iTrack);
     }
 
     /* set track members */
@@ -143,7 +143,7 @@ BOOL sound_AddTrack(TRACK* pTrack)
 
     return TRUE;
   }
-  DBERROR(("sound_AddTrack: all tracks used: increase MAX_TRACKS\n"));
+  Fatal("sound_AddTrack: all tracks used: increase MAX_TRACKS\n");
   return FALSE;
 }
 
@@ -155,14 +155,14 @@ void* sound_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize)
 
   if (pTrack == nullptr)
   {
-    DBERROR(("sound_LoadTrackFromBuffer: couldn't allocate memory\n"));
+    Fatal("sound_LoadTrackFromBuffer: couldn't allocate memory\n");
     return nullptr;
   }
   pTrack->bMemBuffer = TRUE;
   pTrack->pName = static_cast<char*>(MALLOC(strlen(GetLastResourceFilename()) + 1));
   if (pTrack->pName == nullptr)
   {
-    DBERROR(("sound_LoadTrackFromBuffer: couldn't allocate memory\n"));
+    Fatal("sound_LoadTrackFromBuffer: couldn't allocate memory\n");
     FREE(pTrack);
     return nullptr;
   }
@@ -188,7 +188,7 @@ BOOL sound_LoadTrackFromFile(char szFileName[])
     pTrack->pName = static_cast<char*>(MALLOC(strlen(szFileName)+1));
     if (pTrack->pName == nullptr)
     {
-      DBERROR(("sound_LoadTrackFromFile: Out of memory"));
+      Fatal("sound_LoadTrackFromFile: Out of memory");
       return FALSE;
     }
     strcpy(pTrack->pName, szFileName);

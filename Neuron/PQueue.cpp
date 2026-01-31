@@ -14,7 +14,7 @@ BOOL queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR
 
   if ((*ppQueue) == nullptr)
   {
-    DBERROR(("queue_Init: couldn't allocate memory for queue"));
+    Fatal("queue_Init: couldn't allocate memory for queue");
     return FALSE;
   }
 
@@ -27,7 +27,7 @@ BOOL queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR
 
     if ((*ppQueue) == nullptr)
     {
-      DBERROR(("queue_Init: couldn't allocate memory for queue node"));
+      Fatal("queue_Init: couldn't allocate memory for queue node");
       return FALSE;
     }
 

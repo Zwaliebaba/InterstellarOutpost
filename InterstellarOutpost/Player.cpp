@@ -38,7 +38,7 @@ BOOL playerInitialize(void)
   asPlayerAI = static_cast<PLAYER_AI*>(MALLOC(sizeof(PLAYER_AI) * MAX_PLAYERS));
   if (!asPlayerAI)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
   memset(asPlayerAI, 0, sizeof(PLAYER_AI) * MAX_PLAYERS);

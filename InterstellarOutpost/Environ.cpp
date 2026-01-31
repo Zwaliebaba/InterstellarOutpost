@@ -60,7 +60,7 @@ BOOL environInit(void)
   pEnvironData = static_cast<ENVIRON_DATA*>(MALLOC(sizeof(ENVIRON_DATA) * MAP_MAXWIDTH * MAP_MAXHEIGHT));
   if (!pEnvironData)
   {
-    DBERROR(("Can't get memory for the environment data"));
+    Fatal("Can't get memory for the environment data");
     return FALSE;
   }
   return TRUE;
@@ -170,7 +170,7 @@ void environUpdate(void)
             highest = ENVIRON_LAND_HIGHEST;
             increment = ((MAKEFRACT(ENVIRON_LAND_SPEED) * pEnvironData[index].vec) * fraction);
             break;
-          default: DBERROR(("Weird environment type found"));
+          default: Fatal("Weird environment type found");
             break;
         }
 

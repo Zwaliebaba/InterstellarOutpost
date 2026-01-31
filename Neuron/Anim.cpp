@@ -12,7 +12,7 @@ BOOL anim_Init(GETSHAPEFUNC pGetShapeFunc)
 
   /* ensure ANIM2D and ANIM3D structs same size */
   if (iSizeAnim2D != iSizeAnim3D)
-    DBERROR(("anim_Init: ANIM2D and ANIM3D structs not same size in anim.h!"));
+    Fatal("anim_Init: ANIM2D and ANIM3D structs not same size in anim.h!");
 
   /* init globals */
   g_animGlobals.psAnimList = nullptr;
@@ -94,7 +94,7 @@ BOOL anim_Create3D(char szPieFileName[], UWORD uwStates, UWORD uwFrameRate, UWOR
   /* check frame count matches script */
   if (ubType == ANIM_3D_TRANS && uwObj != uwFrames)
   {
-    DBERROR(("anim_Create3D: frames in pie %s != script objects %i\n", szPieFileName, uwObj ));
+    Fatal("anim_Create3D: frames in pie {} != script objects {}\n", szPieFileName, uwObj);
     return FALSE;
   }
 
@@ -134,7 +134,7 @@ BOOL anim_EndScript(void)
 
   if (g_animGlobals.uwCurState != psAnim->uwStates)
   {
-    DBERROR(("anim_End3D: states in current anim not consistent with header\n"));
+    Fatal("anim_End3D: states in current anim not consistent with header\n");
     return FALSE;
   }
 
@@ -197,7 +197,7 @@ void anim_SetVals(char szFileName[], UWORD uwAnimID)
   auto psAnim = static_cast<BASEANIM*>(resGetData("ANI", szFileName));
 
   if (psAnim == nullptr)
-    DBERROR(("anim_SetVals: can't find anim %s\n", szFileName));
+    Fatal("anim_SetVals: can't find anim {}\n", szFileName);
 
   /* set anim vals */
   psAnim->uwID = uwAnimID;
@@ -208,7 +208,7 @@ BASEANIM* anim_LoadFromBuffer(const char* pBuffer, UDWORD size)
 {
   if (ParseResourceFile(pBuffer, size) == FALSE)
   {
-    DBERROR(("anim_LoadFromBuffer: couldn't parse file\n"));
+    Fatal("anim_LoadFromBuffer: couldn't parse file\n");
   }
 
   /* loaded anim is at head of list */

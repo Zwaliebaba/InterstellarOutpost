@@ -73,7 +73,7 @@ BOOL dtm_Initialize(void)
   IDirect3DDevice9* pDevice = GetD3DDevice();
   if (pDevice == nullptr)
   {
-    DBERROR(("dtm_Initialize: D3D9 device not available"));
+    Fatal("dtm_Initialize: D3D9 device not available");
     return FALSE;
   }
 
@@ -183,7 +183,7 @@ BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD heigh
 
     if (FAILED(hr))
     {
-      DBERROR(("dtm_CreateTexture: Failed to create texture %dx%d (0x%x)", width, height, hr));
+      Fatal("dtm_CreateTexture: Failed to create texture {}x{} (0x{:x})", width, height, hr);
       return FALSE;
     }
 
@@ -216,7 +216,7 @@ BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD heigh
   HRESULT hr = pTexture->GetLevelDesc(0, &desc);
   if (FAILED(hr))
   {
-    DBERROR(("dtm_LoadTextureData: GetLevelDesc failed (0x%x)", hr));
+    Fatal("dtm_LoadTextureData: GetLevelDesc failed (0x{:x})", hr);
     return FALSE;
   }
 
@@ -228,7 +228,7 @@ BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD heigh
   hr = pTexture->LockRect(0, &lockedRect, nullptr, 0);
   if (FAILED(hr))
   {
-    DBERROR(("dtm_LoadTextureData: LockRect failed (0x%x)", hr));
+    Fatal("dtm_LoadTextureData: LockRect failed (0x{:x})", hr);
     return FALSE;
   }
 
@@ -249,7 +249,7 @@ BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD heigh
   if (palette == nullptr)
   {
     pTexture->UnlockRect(0);
-    DBERROR(("dtm_LoadTextureData: No palette available"));
+    Fatal("dtm_LoadTextureData: No palette available");
     return FALSE;
   }
 
@@ -327,8 +327,7 @@ BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
 
   if (!ValidateTextureParams(index, psIvisTex->width, psIvisTex->height))
   {
-    DBERROR(("dtm_LoadTexSurface: Invalid params (index=%d, w=%d, h=%d)", 
-      index, psIvisTex->width, psIvisTex->height));
+    Fatal("dtm_LoadTexSurface: Invalid params (index={}, w={}, h={})", index, psIvisTex->width, psIvisTex->height);
     return FALSE;
   }
 
@@ -352,7 +351,7 @@ BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
     /* Create texture with correct dimensions */
     if (!dtm_CreateTexture(&aTextures[index].pTexture, psIvisTex->width, psIvisTex->height, D3DFMT_A8R8G8B8))
     {
-      DBERROR(("dtm_LoadTexSurface: Failed to create texture %d", index));
+      Fatal("dtm_LoadTexSurface: Failed to create texture {}", index);
       return FALSE;
     }
     aTextures[index].width = psIvisTex->width;
@@ -378,7 +377,7 @@ BOOL dtm_LoadRadarSurface(const BYTE* radarBuffer)
   HRESULT hr = pRadarTexture->GetLevelDesc(0, &desc);
   if (FAILED(hr))
   {
-    DBERROR(("dtm_LoadRadarSurface: GetLevelDesc failed (0x%x)", hr));
+    Fatal("dtm_LoadRadarSurface: GetLevelDesc failed (0x{:x})", hr);
     return FALSE;
   }
 
@@ -386,7 +385,7 @@ BOOL dtm_LoadRadarSurface(const BYTE* radarBuffer)
   hr = pRadarTexture->LockRect(0, &lockedRect, nullptr, 0);
   if (FAILED(hr))
   {
-    DBERROR(("dtm_LoadRadarSurface: LockRect failed (0x%x)", hr));
+    Fatal("dtm_LoadRadarSurface: LockRect failed (0x{:x})", hr);
     return FALSE;
   }
 

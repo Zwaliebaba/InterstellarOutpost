@@ -217,7 +217,7 @@ BOOL gwProcessMap(void)
       // check the zones havn't overflowed
       if (currZone > UBYTE_MAX)
       {
-        DBERROR(("gwProcessMap: too many zones\n"));
+        Fatal("gwProcessMap: too many zones\n");
         return FALSE;
       }
 
@@ -256,7 +256,7 @@ BOOL gwProcessMap(void)
         // check the zones havn't overflowed
         if (currZone > UBYTE_MAX)
         {
-          DBERROR(("gwProcessMap: too many zones\n"));
+          Fatal("gwProcessMap: too many zones\n");
           return FALSE;
         }
 
@@ -270,7 +270,7 @@ BOOL gwProcessMap(void)
         // check the zones havn't overflowed
         if (currZone > UBYTE_MAX)
         {
-          DBERROR(("gwProcessMap: too many zones\n"));
+          Fatal("gwProcessMap: too many zones\n");
           return FALSE;
         }
 
@@ -395,7 +395,7 @@ BOOL gwCreateBlankZoneMap(void)
   apRLEZones = static_cast<uint8_t**>(MALLOC(sizeof(uint8_t *) * gwMapHeight()));
   if (apRLEZones == nullptr)
   {
-    DBERROR(("gwCreateBlankZoneMap: Out of memory"));
+    Fatal("gwCreateBlankZoneMap: Out of memory");
     return FALSE;
   }
   for (i = 0; i < gwMapHeight(); i++)
@@ -403,7 +403,7 @@ BOOL gwCreateBlankZoneMap(void)
     apRLEZones[i] = static_cast<uint8_t*>(MALLOC(gwMapWidth() * 2));
     if (apRLEZones[i] == nullptr)
     {
-      DBERROR(("gwCreateBlankZoneMap: Out of memory"));
+      Fatal("gwCreateBlankZoneMap: Out of memory");
       return FALSE;
     }
   }

@@ -24,7 +24,7 @@ BOOL surfCreate(IDirect3DTexture9** ppTexture,
 
   if (pDevice == nullptr || ppTexture == nullptr)
   {
-    DBERROR(("surfCreate: Invalid device or texture pointer"));
+    Fatal("surfCreate: Invalid device or texture pointer");
     return FALSE;
   }
 
@@ -40,7 +40,7 @@ BOOL surfCreate(IDirect3DTexture9** ppTexture,
 
   if (FAILED(hr))
   {
-    DBERROR(("surfCreate: D3DXCreateTexture failed (0x%x)", hr));
+    Fatal("surfCreate: D3DXCreateTexture failed (0x{:x})", hr);
     return FALSE;
   }
 
@@ -66,7 +66,7 @@ BOOL surfLoadFrom8Bit(IDirect3DTexture9* pTexture,
   HRESULT hr = pTexture->LockRect(0, &lockedRect, nullptr, 0);
   if (FAILED(hr))
   {
-    DBERROR(("surfLoadFrom8Bit: LockRect failed (0x%x)", hr));
+    Fatal("surfLoadFrom8Bit: LockRect failed (0x{:x})", hr);
     return FALSE;
   }
 
@@ -138,14 +138,14 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
   HRESULT hr = pSrc->GetSurfaceLevel(0, &pSrcSurf);
   if (FAILED(hr))
   {
-    DBERROR(("surfLoadFromSurface: GetSurfaceLevel(src) failed (0x%x)", hr));
+    Fatal("surfLoadFromSurface: GetSurfaceLevel(src) failed (0x{:x})", hr);
     return FALSE;
   }
 
   hr = pDest->GetSurfaceLevel(0, &pDestSurf);
   if (FAILED(hr))
   {
-    DBERROR(("surfLoadFromSurface: GetSurfaceLevel(dest) failed (0x%x)", hr));
+    Fatal("surfLoadFromSurface: GetSurfaceLevel(dest) failed (0x{:x})", hr);
     pSrcSurf->Release();
     return FALSE;
   }
@@ -158,7 +158,7 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
 
   if (FAILED(hr))
   {
-    DBERROR(("surfLoadFromSurface: D3DXLoadSurfaceFromSurface failed (0x%x)", hr));
+    Fatal("surfLoadFromSurface: D3DXLoadSurfaceFromSurface failed (0x{:x})", hr);
   }
 
   return TRUE;

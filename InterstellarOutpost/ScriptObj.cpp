@@ -376,7 +376,7 @@ char* scrGetStatName(INTERP_TYPE type, UDWORD data)
   }
 
   if (pName == nullptr)
-    DBERROR(("scrGetStatName: cannot get name for a base stat"));
+    Fatal("scrGetStatName: cannot get name for a base stat");
 
   return pName;
 }
@@ -578,7 +578,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       else
       {
         if (!scrvGetBaseObj(*(UDWORD*)pBuffer, (BASE_OBJECT**)pData))
-          DBERROR(("scrValDefLoad: couldn't find object id %d", *(UDWORD*)pBuffer));
+          Fatal("scrValDefLoad: couldn't find object id {}", *(UDWORD*)pBuffer);
       }
       break;
     case ST_BASESTATS:
@@ -588,7 +588,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       index = getStructStatFromName((char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find structure stat {}", (char*)pBuffer));
+        Fatal("scrValDefLoad: couldn't find structure stat {}", (char*)pBuffer);
       }
       *pData = static_cast<UDWORD>(index);
       break;
@@ -596,7 +596,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       index = getFeatureStatFromName((char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find feature stat %s", (char*)pBuffer));
+        Fatal("scrValDefLoad: couldn't find feature stat {}", (char*)pBuffer);
       }
       *pData = static_cast<UDWORD>(index);
       break;
@@ -604,7 +604,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       index = getCompFromResName(COMP_BODY, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find body component %s", (char*)pBuffer));
+        Fatal("scrValDefLoad: couldn't find body component {}", (char*)pBuffer);
       }
       *pData = static_cast<UDWORD>(index);
       break;
@@ -612,7 +612,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       index = getCompFromResName(COMP_PROPULSION, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find propulsion component %s", (char*)pBuffer));
+        Fatal("scrValDefLoad: couldn't find propulsion component {}", (char*)pBuffer);
       }
       *pData = static_cast<UDWORD>(index);
       break;
@@ -620,7 +620,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       index = getCompFromResName(COMP_ECM, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find ECM component %s", (char*)pBuffer));
+        Fatal("scrValDefLoad: couldn't find ECM component {}", (char*)pBuffer);
         index = 0;
       }
       *pData = static_cast<UDWORD>(index);
@@ -629,7 +629,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       index = getCompFromResName(COMP_SENSOR, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find sensor component %s", (char*)pBuffer));
+        Fatal("scrValDefLoad: couldn't find sensor component {}", (char*)pBuffer);
         index = 0;
       }
       *pData = static_cast<UDWORD>(index);
@@ -638,7 +638,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       index = getCompFromResName(COMP_CONSTRUCT, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find constructor component %s", (char*)pBuffer));
+        Fatal("scrValDefLoad: couldn't find constructor component {}", (char*)pBuffer);
         index = 0;
       }
       *pData = static_cast<UDWORD>(index);
@@ -647,7 +647,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       index = getCompFromResName(COMP_WEAPON, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find weapon %s", (char*)pBuffer));
+        Fatal("scrValDefLoad: couldn't find weapon {}", (char*)pBuffer);
         index = 0;
       }
       *pData = static_cast<UDWORD>(index);
@@ -656,7 +656,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       index = getCompFromResName(COMP_REPAIRUNIT, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find repair component %s", (char*)pBuffer));
+        Fatal("scrValDefLoad: couldn't find repair component {}", (char*)pBuffer);
         index = 0;
       }
       *pData = static_cast<UDWORD>(index);
@@ -665,7 +665,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       index = getCompFromResName(COMP_BRAIN, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find repair brain %s", (char*)pBuffer));
+        Fatal("scrValDefLoad: couldn't find repair brain {}", (char*)pBuffer);
         index = 0;
       }
       *pData = static_cast<UDWORD>(index);
@@ -678,7 +678,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       {
         *(DROID_TEMPLATE**)pData = IdToTemplate(id, ANYPLAYER);
         if (*pData == 0)
-          DBERROR(("scrValDefLoad: couldn't find template id %d", *(UDWORD *)pBuffer));
+          Fatal("scrValDefLoad: couldn't find template id {}", *(UDWORD *)pBuffer);
       }
       break;
     case ST_TEXTSTRING:
@@ -693,7 +693,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       else
       {
         if (!levFindDataSet((char*)pBuffer, &psLevel))
-          DBERROR(("scrValDefLoad: couldn't find level dataset %s", (char*)pBuffer));
+          Fatal("scrValDefLoad: couldn't find level dataset {}", (char*)pBuffer);
         *(char**)pData = psLevel->pName;
       }
       break;
@@ -704,7 +704,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       {
         *pData = (UDWORD)getResearch((char*)pBuffer, TRUE);
         if (*pData == 0)
-          DBERROR(("scrValDefLoad: couldn't find research %s", (char*)pBuffer));
+          Fatal("scrValDefLoad: couldn't find research {}", (char*)pBuffer);
       }
       break;
     case ST_GROUP:
@@ -712,7 +712,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       {
         if (!grpCreate((DROID_GROUP**)pData))
         {
-          DBERROR(("scrValDefLoad: out of memory"));
+          Fatal("scrValDefLoad: out of memory");
           break;
         }
         grpJoin(*(DROID_GROUP**)pData, nullptr);
@@ -762,7 +762,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       while (members > 0)
       {
         if (!scrvGetBaseObj(*(UDWORD*)pPos, (BASE_OBJECT**)&psCDroid))
-          DBERROR(("scrValDefLoad: couldn't find object id %d", *(UDWORD*)pBuffer));
+          Fatal("scrValDefLoad: couldn't find object id {}", *(UDWORD*)pBuffer);
         else
           grpJoin(*(DROID_GROUP**)pData, psCDroid);
 
@@ -779,7 +779,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
         index = audio_GetAvailableID();
         if (index == SAMPLE_NOT_ALLOCATED)
         {
-          DBERROR(("Sound ID not available %s not found", (char*)pBuffer));
+          Fatal("Sound ID not available {} not found", (char*)pBuffer);
           break;
         }
         // set track vals

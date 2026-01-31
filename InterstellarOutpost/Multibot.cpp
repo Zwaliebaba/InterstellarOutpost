@@ -913,10 +913,10 @@ static void ProcessDroidOrder(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWOR
         break;
 
       case OBJ_BULLET:												// shouldn't be getting this! 
-        DBERROR(("multibot: order specified destination as a bullet. what am i to do??"));
+        Fatal("multibot: order specified destination as a bullet. what am i to do??");
         break;
 
-      default: DBERROR(("unknown object type"));
+      default: Fatal("unknown object type");
     }
 
     if (!psObj)													// failed to find it;

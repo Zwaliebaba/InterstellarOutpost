@@ -579,7 +579,7 @@ static BOOL dataIMDBufferLoad(const char* pBuffer, UDWORD size, void** ppData)
 #endif
     if (psIMD == nullptr)
     {
-      DBERROR(("IMD load failed - {}", GetLastResourceFilename()));
+      Fatal("IMD load failed - {}", GetLastResourceFilename());
     }
   }
   else
@@ -590,7 +590,7 @@ static BOOL dataIMDBufferLoad(const char* pBuffer, UDWORD size, void** ppData)
 #endif
     if (psIMD == nullptr)
     {
-      DBERROR(("BinaryPIE load failed - %s",GetLastResourceFilename() ));
+      Fatal("BinaryPIE load failed - {}", GetLastResourceFilename());
     }
   }
 
@@ -606,7 +606,7 @@ BOOL dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData)
 
   if (!iV_PCXLoadMem((int8*)pBuffer, psSprite, nullptr))
   {
-    DBERROR(("IMGPAGE load failed"));
+    Fatal("IMGPAGE load failed");
   }
 
   *ppData = psSprite;
@@ -647,7 +647,7 @@ static BOOL dataHWTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
 
     if (!pie_PCXLoadMemToBuffer((int8*)pBuffer, &tilesPCX, nullptr))
     {
-      DBERROR(("HWTERTILES reload failed"));
+      Fatal("HWTERTILES reload failed");
       return FALSE;
     }
   }
@@ -656,7 +656,7 @@ static BOOL dataHWTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
     DebugTrace("Loading terrain tiles\n");
     if (!iV_PCXLoadMem((int8*)pBuffer, &tilesPCX, nullptr))
     {
-      DBERROR(("HWTERTILES load failed"));
+      Fatal("HWTERTILES load failed");
       return FALSE;
     }
   }
@@ -719,7 +719,7 @@ static BOOL bufferTexPageLoad(const char* pBuffer, UDWORD size, void** ppData)
 
   DebugTrace("{} texturepage ...\n", texfile);
 
-  if (war_GetAdditive()) //(war_GetTranslucent())
+  if (war_GetAdditive()) 
   {
     //hardware
     if (strstr(texfile, "soft") != nullptr) //and this is a software textpage
@@ -950,7 +950,7 @@ static BOOL dataScriptLoad(const char* pBuffer, UDWORD size, void** ppData)
 
   if (!scriptCompile(pBuffer, size, &psProg, SCRIPTTYPE)) // see script.h
   {
-    DBERROR(("Script %s did not compile", GetLastResourceFilename()));
+    Fatal("Script {} did not compile", GetLastResourceFilename());
     return FALSE;
   }
   memSetBlockHeap(psHeap);

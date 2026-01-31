@@ -361,7 +361,7 @@ static BOOL winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD widt
     FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM, nullptr, GetLastError(),
                   MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), // Default language
                   (LPTSTR)&pMsgBuf, 0, nullptr);
-    DBERROR(("Create Cursor failed:\n{}", pMsgBuf));
+    Fatal("Create Cursor failed:\n{}", pMsgBuf);
     // Free the message buffer.
     LocalFree(pMsgBuf);
 
@@ -386,7 +386,7 @@ static BOOL winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD widt
   BOOL rc = RegisterClassA(&wc);
   if (!rc)
   {
-    DBERROR(("Failed to register windows class"));
+    Fatal("Failed to register windows class");
     return FALSE;
   }
 
@@ -409,7 +409,7 @@ static BOOL winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD widt
 
   if (!hWndMain)
   {
-    DBERROR(("Couldn't create main window."));
+    Fatal("Couldn't create main window.");
     return FALSE;
   }
 
@@ -573,33 +573,33 @@ BOOL loadFile2(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize, B
   std::string fullname = to_string(FileSys::GetHomeDirectory()) + pFileName;
   pFileHandle = fopen(fullname.c_str(), "rb");
   if (pFileHandle == nullptr)
-    DBERROR(("Couldn't open {}", pFileName));
+    Fatal("Couldn't open {}", pFileName);
 
   /* Get the length of the file */
   if (fseek(pFileHandle, 0, SEEK_END) != 0)
-    DBERROR(("SEEK_END failed for {}", pFileName));
+    Fatal("SEEK_END failed for {}", pFileName);
   FileSize = ftell(pFileHandle);
   if (fseek(pFileHandle, 0, SEEK_SET) != 0)
-    DBERROR(("SEEK_SET failed for {}", pFileName));
+    Fatal("SEEK_SET failed for {}", pFileName);
 
   if (AllocateMem == TRUE)
   {
     *ppFileData = static_cast<uint8_t*>(malloc(FileSize+1));
     if (*ppFileData == nullptr)
-      DBERROR(("Out of memory"));
+      Fatal("Out of memory");
   }
   else
   {
     if (FileSize > *pFileSize)
-      DBERROR(("no room for file"));
+      Fatal("no room for file");
     ASSERT(*ppFileData != NULL);
   }
   /* Load the file data */
   if (fread(*ppFileData, 1, FileSize, pFileHandle) != FileSize)
-    DBERROR(("Read failed for {}", pFileName));
+    Fatal("Read failed for {}", pFileName);
 
   if (fclose(pFileHandle) != 0)
-    DBERROR(("Close failed for {}", pFileName));
+    Fatal("Close failed for {}", pFileName);
 
   // Add the terminating zero
   *(*ppFileData + FileSize) = 0;
@@ -616,22 +616,22 @@ BOOL loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, UDWORD buffer
   const std::string fullname = to_string(FileSys::GetHomeDirectory()) + pFileName;
   HANDLE hFile = CreateFileA(fullname.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
   if (hFile == INVALID_HANDLE_VALUE)
-    DBERROR(("Couldn't open {}\n{}", pFileName, winErrorToString(GetLastError())));
+    Fatal("Couldn't open {}\n{}", pFileName, winErrorToString(GetLastError()));
 
   // get the size of the file
   *pSize = GetFileSize(hFile, nullptr);
   if (*pSize >= bufferSize)
-    DBERROR(("file too big !!:{} size %d\n", pFileName, *pSize));
+    Fatal("file too big !!:{} size {}\n", pFileName, *pSize);
 
   // load the file into the buffer
   BOOL retVal = ReadFile(hFile, pFileBuffer, *pSize, &bytesRead, nullptr);
   if (!retVal || *pSize != bytesRead)
-    DBERROR(("Couldn't read data from {}\n{}", pFileName, winErrorToString(GetLastError())));
+    Fatal("Couldn't read data from {}\n{}", pFileName, winErrorToString(GetLastError()));
   pFileBuffer[*pSize] = 0;
 
   retVal = CloseHandle(hFile);
   if (!retVal)
-    DBERROR(("Couldn't close {}\n{}", pFileName, winErrorToString(GetLastError())));
+    Fatal("Couldn't close {}\n{}", pFileName, winErrorToString(GetLastError()));
 
   return TRUE;
 }
@@ -644,13 +644,13 @@ BOOL saveFile(char* pFileName, uint8_t* pFileData, UDWORD fileSize)
   /* open the file */
   FILE* pFile = fopen(pFileName, "wb");
   if (!pFile)
-    DBERROR(("Couldn't open {}", pFileName));
+    Fatal("Couldn't open {}", pFileName);
 
   if (fwrite(pFileData, fileSize, 1, pFile) != 1)
-    DBERROR(("Write failed for {}: {}", pFileName, winErrorToString(GetLastError())));
+    Fatal("Write failed for {}: {}", pFileName, winErrorToString(GetLastError()));
 
   if (fclose(pFile) != 0)
-    DBERROR(("Close failed for {}", pFileName));
+    Fatal("Close failed for {}", pFileName);
 
   return TRUE;
 }

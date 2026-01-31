@@ -443,13 +443,13 @@ BOOL stackInitialize(void)
   psStackBase = static_cast<STACK_CHUNK*>(MALLOC(sizeof(STACK_CHUNK)));
   if (psStackBase == nullptr)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
   psStackBase->aVals = static_cast<INTERP_VAL*>(MALLOC(sizeof(INTERP_VAL) * INIT_SIZE));
   if (!psStackBase->aVals)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 

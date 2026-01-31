@@ -157,7 +157,7 @@ BOOL Initialize()
     HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
     if (FAILED(hr) && hr != RPC_E_CHANGED_MODE)
     {
-        DBERROR(("AudioSystem: CoInitializeEx failed"));
+        Fatal("AudioSystem: CoInitializeEx failed");
         return FALSE;
     }
     
@@ -165,7 +165,7 @@ BOOL Initialize()
     hr = XAudio2Create(&g_pXAudio2, 0, XAUDIO2_DEFAULT_PROCESSOR);
     if (FAILED(hr))
     {
-        DBERROR(("AudioSystem: XAudio2Create failed: 0x%08X", hr));
+        Fatal("AudioSystem: XAudio2Create failed: 0x%08X", hr);
         return FALSE;
     }
     
@@ -174,7 +174,7 @@ BOOL Initialize()
                                            AUDIO_SAMPLE_RATE);
     if (FAILED(hr))
     {
-        DBERROR(("AudioSystem: CreateMasteringVoice failed: 0x%08X", hr));
+        Fatal("AudioSystem: CreateMasteringVoice failed: 0x%08X", hr);
         g_pXAudio2->Release();
         g_pXAudio2 = nullptr;
         return FALSE;
@@ -276,7 +276,7 @@ AudioTrackID LoadTrack(const uint8_t* pWavData, UDWORD wavSize)
     
     if (id == AUDIO_INVALID_TRACK)
     {
-        DBERROR(("AudioSystem: No free track slots"));
+        Fatal("AudioSystem: No free track slots");
         return AUDIO_INVALID_TRACK;
     }
     
@@ -286,7 +286,7 @@ AudioTrackID LoadTrack(const uint8_t* pWavData, UDWORD wavSize)
     
     if (!ParseWAV(pWavData, wavSize, &track))
     {
-        DBERROR(("AudioSystem: Failed to parse WAV data"));
+        Fatal("AudioSystem: Failed to parse WAV data");
         return AUDIO_INVALID_TRACK;
     }
     
@@ -495,7 +495,7 @@ static AudioVoiceID AcquireVoice(AudioTrackID track, BOOL is3D)
                                                 g_voiceCallbacks[voiceIdx]);
     if (FAILED(hr))
     {
-        DBERROR(("AudioSystem: CreateSourceVoice failed: 0x%08X", hr));
+        Fatal("AudioSystem: CreateSourceVoice failed: 0x%08X", hr);
         delete g_voiceCallbacks[voiceIdx];
         g_voiceCallbacks[voiceIdx] = nullptr;
         return AUDIO_INVALID_VOICE;
@@ -538,14 +538,14 @@ static BOOL StartVoice(AudioVoiceID voiceID)
     HRESULT hr = voice.pVoice->SubmitSourceBuffer(&buffer);
     if (FAILED(hr))
     {
-        DBERROR(("AudioSystem: SubmitSourceBuffer failed: 0x%08X", hr));
+        Fatal("AudioSystem: SubmitSourceBuffer failed: 0x%08X", hr);
         return FALSE;
     }
     
     hr = voice.pVoice->Start(0);
     if (FAILED(hr))
     {
-        DBERROR(("AudioSystem: Start failed: 0x%08X", hr));
+        Fatal("AudioSystem: Start failed: 0x%08X", hr);
         return FALSE;
     }
     

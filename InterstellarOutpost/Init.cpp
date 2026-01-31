@@ -689,14 +689,14 @@ BOOL systemInitialize()
   displayBufferSize = std::max(displayBufferSize, 1500000);
   DisplayBuffer = static_cast<uint8_t *>(MALLOC(displayBufferSize));
   if (DisplayBuffer == nullptr)
-    DBERROR(("Unable to allocate memory for display buffer"));
+    Fatal("Unable to allocate memory for display buffer");
 
 #ifdef AUDIO_DISABLED
   if (!audio_Init(frameGetWinHandle(), FALSE, droidAudioTrackStopped))// audio.
 #else
   if (!audio_Init(frameGetWinHandle(), TRUE, droidAudioTrackStopped))
 #endif
-    DBERROR(("Couldn't initialise audio system: continuing without audio\n"));
+    Fatal("Couldn't initialise audio system: continuing without audio\n");
 
 #if !defined(I_LIKE_LISTENING_TO_CDS)
   mixer_Open();
@@ -791,7 +791,7 @@ BOOL init_ObjectDead(void *psObj)
         psStructure->psCurAnim = nullptr;
         break;
 
-      default: DBERROR(("init_ObjectAnimRemoved: unrecognised object type"));
+      default: Fatal("init_ObjectAnimRemoved: unrecognised object type");
     }
   }
 
@@ -1025,7 +1025,7 @@ BOOL stageTwoInitialize(void)
   if (!initMiscImds())/* Set up the explosions */
   {
     iV_ShutDown();
-    DBERROR(("Can't find all the explosions PCX's"));
+    Fatal("Can't find all the explosions PCX's");
   }
 
   if (!cmdDroidInit()) return FALSE;

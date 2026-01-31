@@ -17,13 +17,13 @@ static BOOL strresAllocBlock(STR_BLOCK** ppsBlock, UDWORD size)
   *ppsBlock = static_cast<STR_BLOCK*>(MALLOC(sizeof(STR_BLOCK)));
   if (!*ppsBlock)
   {
-    DBERROR(("strresAllocBlock: Out of memory - 1"));
+    Fatal("strresAllocBlock: Out of memory - 1");
   }
 
   (*ppsBlock)->apStrings = static_cast<char**>(MALLOC(sizeof(char *) * size));
   if (!(*ppsBlock)->apStrings)
   {
-    DBERROR(("strresAllocBlock: Out of memory - 2"));
+    Fatal("strresAllocBlock: Out of memory - 2");
   }
   memset((*ppsBlock)->apStrings, 0, sizeof(char*) * size);
 
@@ -41,7 +41,7 @@ BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext)
   STR_RES* psRes = static_cast<STR_RES*>(MALLOC(sizeof(STR_RES)));
   if (!psRes)
   {
-    DBERROR(("strresCreate: Out of memory"));
+    Fatal("strresCreate: Out of memory");
     return FALSE;
   }
   psRes->init = init;
@@ -50,7 +50,7 @@ BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext)
 
   if (!TREAP_CREATE(&psRes->psIDTreap, treapStringCmp, init, ext))
   {
-    DBERROR(("strresCreate: Out of memory"));
+    Fatal("strresCreate: Out of memory");
     FREE(psRes);
     return FALSE;
   }
@@ -138,7 +138,7 @@ BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
     // Store the ID string
     if (!TREAP_ADD(psRes->psIDTreap, (UDWORD)psID->pIDStr, psID))
     {
-      DBERROR(("strresLoadFixedID: Out of memory"));
+      Fatal("strresLoadFixedID: Out of memory");
       return FALSE;
     }
 
@@ -194,13 +194,13 @@ BOOL strresStoreString(STR_RES* psRes, char* pID, char* pString)
     psID = static_cast<STR_ID*>(MALLOC(sizeof(STR_ID)));
     if (!psID)
     {
-      DBERROR(("strresStoreString: Out of memory"));
+      Fatal("strresStoreString: Out of memory");
       return FALSE;
     }
     psID->pIDStr = static_cast<char*>(MALLOC(sizeof(char) * (stringLen(pID) + 1)));
     if (!psID->pIDStr)
     {
-      DBERROR(("strresStoreString: Out of memory"));
+      Fatal("strresStoreString: Out of memory");
       FREE(psID);
       return FALSE;
     }
@@ -226,7 +226,7 @@ BOOL strresStoreString(STR_RES* psRes, char* pID, char* pString)
   // Put the new string in the string block
   if (psBlock->apStrings[psID->id - psBlock->idStart] != nullptr)
   {
-    DBERROR(("strresStoreString: Duplicate string for id: %s", psID->pIDStr));
+    Fatal("strresStoreString: Duplicate string for id: {}", psID->pIDStr);
     return FALSE;
   }
 
@@ -234,7 +234,7 @@ BOOL strresStoreString(STR_RES* psRes, char* pID, char* pString)
   char* pNew = static_cast<char*>(MALLOC(sizeof(char) * (stringLen(pString) + 1)));
   if (!pNew)
   {
-    DBERROR(("strresStoreString: Out of memory"));
+    Fatal("strresStoreString: Out of memory");
     return FALSE;
   }
   stringCpy(pNew, pString);

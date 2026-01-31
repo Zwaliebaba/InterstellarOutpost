@@ -182,7 +182,7 @@ BOOL mapNew(UDWORD width, UDWORD height)
   //	if (width > MAP_MAXWIDTH || height > MAP_MAXHEIGHT)
   if (width * height > MAP_MAXAREA)
   {
-    DBERROR(("mapNew: map too large : %d %d\n",width,height));
+    Fatal("mapNew: map too large : {} {}\n", width, height);
     return FALSE;
   }
 
@@ -210,7 +210,7 @@ BOOL mapNew(UDWORD width, UDWORD height)
   psMapTiles = static_cast<MAPTILE*>(MALLOC(sizeof(MAPTILE) * width*height));
   if (psMapTiles == nullptr)
   {
-    DBERROR(("mapNew: Out of memory"));
+    Fatal("mapNew: Out of memory");
     return FALSE;
   }
   memset(psMapTiles, 0, sizeof(MAPTILE) * width * height);
@@ -259,7 +259,7 @@ BOOL mapLoadV1(uint8_t* pFileData, UDWORD fileSize)
   }
   if (((uint8_t*)psTileData) - pFileData > static_cast<SDWORD>(fileSize))
   {
-    DBERROR(("mapLoad: unexpected end of file"));
+    Fatal("mapLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -292,7 +292,7 @@ BOOL mapLoadV2(uint8_t* pFileData, UDWORD fileSize)
 
   if (((uint8_t*)psTileData) - pFileData > static_cast<SDWORD>(fileSize))
   {
-    DBERROR(("mapLoad: unexpected end of file"));
+    Fatal("mapLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -335,7 +335,7 @@ BOOL mapLoadV3(uint8_t* pFileData, UDWORD fileSize)
   {
     if (!gwNewGateway(psGate->x0, psGate->y0, psGate->x1, psGate->y1))
     {
-      DBERROR(("mapLoadV3: Unable to add gateway"));
+      Fatal("mapLoadV3: Unable to add gateway");
       return FALSE;
     }
     psGate++;
@@ -390,7 +390,7 @@ BOOL mapLoadV3(uint8_t* pFileData, UDWORD fileSize)
       // Load in the zone equivelance lists.
       if (!gwNewEquivTable(psZoneHeader->numEquivZones))
       {
-        DBERROR(("gwNewEquivTable failed"));
+        Fatal("gwNewEquivTable failed");
         return FALSE;
       }
 
@@ -399,7 +399,7 @@ BOOL mapLoadV3(uint8_t* pFileData, UDWORD fileSize)
         if (*pZone != 0)
           if (!gwSetZoneEquiv(i, *pZone, pZone + 1))
           {
-            DBERROR(("gwSetZoneEquiv failed"));
+            Fatal("gwSetZoneEquiv failed");
             return FALSE;
           }
         pZone += static_cast<UDWORD>(*pZone) + 1;
@@ -408,7 +408,7 @@ BOOL mapLoadV3(uint8_t* pFileData, UDWORD fileSize)
 
   if (pZone - pFileData > static_cast<SDWORD>(fileSize))
   {
-    DBERROR(("mapLoadV3: unexpected end of file"));
+    Fatal("mapLoadV3: unexpected end of file");
     return FALSE;
   }
   //#endif
@@ -444,7 +444,7 @@ BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize)
   MAP_SAVEHEADER* psHeader = (MAP_SAVEHEADER*)pFileData;
   if (psHeader->aFileType[0] != 'm' || psHeader->aFileType[1] != 'a' || psHeader->aFileType[2] != 'p' || psHeader->aFileType[3] != ' ')
   {
-    DBERROR(("mapLoad: Incorrect file type"));
+    Fatal("mapLoad: Incorrect file type");
     FREE(pFileData);
     return FALSE;
   }
@@ -453,7 +453,7 @@ BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize)
   /* Check the file version */
   if (psHeader->version < VERSION_7)
   {
-    DBERROR(("MapLoad: unsupported save format version %d",psHeader->version));
+    Fatal("MapLoad: unsupported save format version {}", psHeader->version);
     FREE(pFileData);
     return FALSE;
   }
@@ -463,7 +463,7 @@ BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize)
     pLoadMapFunc = mapLoadV3;	// Includes gateway data for routing.
   else
   {
-    DBERROR(("MapLoad: undefined save format version %d",psHeader->version));
+    Fatal("MapLoad: undefined save format version {}", psHeader->version);
     FREE(pFileData);
     return FALSE;
   }
@@ -475,7 +475,7 @@ BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize)
   //	if (width > MAP_MAXWIDTH || height > MAP_MAXHEIGHT)
   if (width * height > MAP_MAXAREA)
   {
-    DBERROR(("mapLoad: map too large : %d %d\n",width,height));
+    Fatal("mapLoad: map too large : {} {}\n", width, height);
     return FALSE;
   }
 
@@ -528,7 +528,7 @@ BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize)
     psMapTiles = static_cast<MAPTILE*>(MALLOC(sizeof(MAPTILE) * width*height));
     if (psMapTiles == nullptr)
     {
-      DBERROR(("mapLoad: Out of memory"));
+      Fatal("mapLoad: Out of memory");
       return FALSE;
     }
     memset(psMapTiles, 0, sizeof(MAPTILE) * width * height);
@@ -579,7 +579,7 @@ BOOL mapSave(uint8_t** ppFileData, UDWORD* pFileSize)
   *ppFileData = static_cast<uint8_t*>(MALLOC(*pFileSize));
   if (*ppFileData == nullptr)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
@@ -896,7 +896,7 @@ BOOL writeVisibilityData(char* pFileName)
   if (!pFileData)
   {
     /* Nope, so do one */
-    DBERROR(("Saving visibility data : Cannot get the memory! (%d)",fileSize));
+    Fatal("Saving visibility data : Cannot get the memory! ({})", fileSize);
     return (FALSE);
   }
 
@@ -920,21 +920,21 @@ BOOL writeVisibilityData(char* pFileName)
   FILE* pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
-    DBERROR(("Saving visibility data : couldn't open file %s", pFileName));
+    Fatal("Saving visibility data : couldn't open file {}", pFileName);
     return (FALSE);
   }
 
   /* Now, try and write it out */
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
-    DBERROR(("Saving visibility data : write failed for %s", pFileName));
+    Fatal("Saving visibility data : write failed for {}", pFileName);
     return (FALSE);
   }
 
   /* Finally, try and close it */
   if (fclose(pFile) != 0)
   {
-    DBERROR(("Saving visibility data : couldn't close %s", pFileName));
+    Fatal("Saving visibility data : couldn't close {}", pFileName);
     return (FALSE);
   }
 
@@ -953,8 +953,8 @@ BOOL readVisibilityData(uint8_t* pFileData, UDWORD fileSize)
   VIS_SAVEHEADER* psHeader = (VIS_SAVEHEADER*)pFileData;
   if (psHeader->aFileType[0] != 'v' || psHeader->aFileType[1] != 'i' || psHeader->aFileType[2] != 's' || psHeader->aFileType[3] != 'd')
   {
-    DBERROR(("Read visibility data : Weird file type found? Has header letters \
-				  - %s %s %s %s", psHeader->aFileType[0],psHeader->aFileType[1], psHeader->aFileType[2],psHeader->aFileType[3]));
+    Fatal("Read visibility data : Weird file type found? Has header letters \
+				  - {} {} {} {}", psHeader->aFileType[0], psHeader->aFileType[1], psHeader->aFileType[2], psHeader->aFileType[3]);
     return FALSE;
   }
 
@@ -966,7 +966,7 @@ BOOL readVisibilityData(uint8_t* pFileData, UDWORD fileSize)
   if (fileSize != expectedFileSize)
   {
     /* No, so bomb out */
-    DBERROR(("Read visibility data : Weird file size for %d by %d sized map?", mapWidth,mapHeight));
+    Fatal("Read visibility data : Weird file size for {} by {} sized map?", mapWidth, mapHeight);
     return (FALSE);
   }
 

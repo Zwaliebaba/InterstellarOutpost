@@ -205,7 +205,7 @@ BOOL cursorLoad(uint8_t* pData, UDWORD width, UDWORD height, UDWORD frames, PALE
 
   if (FAILED(hr))
   {
-    DBERROR(("cursorLoad: Failed to create cursor texture (0x%x)", hr));
+    Fatal("cursorLoad: Failed to create cursor texture (0x{:x})", hr);
     LeaveCriticalSection(&sSurfaceCritical);
     return FALSE;
   }
@@ -258,7 +258,7 @@ BOOL cursorStart(void)
   hCursorThread = CreateThread(nullptr, 0, cursorThreadUpdate, nullptr, 0, &cursorThreadID);
   if (hCursorThread == nullptr)
   {
-    DBERROR(("cursorStart: Failed to create cursor thread"));
+    Fatal("cursorStart: Failed to create cursor thread");
     return FALSE;
   }
 

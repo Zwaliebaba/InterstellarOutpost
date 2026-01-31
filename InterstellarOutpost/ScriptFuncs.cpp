@@ -2642,7 +2642,7 @@ BOOL scrStartMission(void)
   // find the level dataset
   if (!levFindDataSet(pGame, &psNewLevel))
   {
-    DBERROR(("scrStartMission: couldn't find level data"));
+    Fatal("scrStartMission: couldn't find level data");
     return FALSE;
   }
 
@@ -4895,7 +4895,7 @@ BOOL scrTutorialTemplates(void)
   strcpy(pName, "ViperLtMGWheels");
   if (!getResourceName(pName))
   {
-    DBERROR(("tutorial template setup failed"));
+    Fatal("tutorial template setup failed");
     return FALSE;
   }
 
@@ -4920,7 +4920,7 @@ BOOL scrTutorialTemplates(void)
     delete psCurr;
   else
   {
-    DBERROR(("tutorial template setup failed"));
+    Fatal("tutorial template setup failed");
     return FALSE;
   }
   return TRUE;

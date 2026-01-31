@@ -187,7 +187,7 @@ static BOOL _addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATI
       consoleStorage[messageIndex].JustifyType = FTEXT_CENTRE;
       break;
     /* Gone tits up by the looks of it */
-    default: DBERROR(("Weirdy type of text justification for console print"));
+    default: Fatal("Weirdy type of text justification for console print");
       break;
   }
 
@@ -492,7 +492,7 @@ void setDefaultConsoleJust(CONSOLE_TEXT_JUSTIFICATION defJ)
     case CENTRE_JUSTIFY:
       defJustification = defJ;
       break;
-    default: DBERROR(("Weird default text justification for console"));
+    default: Fatal("Weird default text justification for console");
       break;
   }
 }

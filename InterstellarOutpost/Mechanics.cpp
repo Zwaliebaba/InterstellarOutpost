@@ -46,7 +46,7 @@ BOOL allocComponentList(COMPONENT_TYPE type, SDWORD number)
     apCompLists[inc][type] = static_cast<uint8_t*>(MALLOC(sizeof(uint8_t) * number));
     if (apCompLists[inc][type] == nullptr)
     {
-      DBERROR(("Out of memory assigning Player Component Lists"));
+      Fatal("Out of memory assigning Player Component Lists");
       return FALSE;
     }
 
@@ -89,7 +89,7 @@ BOOL allocStructLists(void)
       apStructTypeLists[inc] = static_cast<uint8_t*>(MALLOC(sizeof(uint8_t) * numStructureStats));
       if (apStructTypeLists[inc] == nullptr)
       {
-        DBERROR(("Out of memory assigning Player Structure Lists"));
+        Fatal("Out of memory assigning Player Structure Lists");
         return FALSE;
       }
       for (stat = 0; stat < static_cast<SDWORD>(numStructureStats); stat++)

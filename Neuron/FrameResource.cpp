@@ -120,7 +120,7 @@ static BOOL resAlloc(const char* pType, RES_TYPE** ppsFunc)
   psT = static_cast<RES_TYPE*>(MALLOC(sizeof(RES_TYPE)));
   if (!psT)
   {
-    DBERROR(("resAlloc: Out of memory"));
+    Fatal("resAlloc: Out of memory");
   }
 
   // setup the structure
@@ -217,28 +217,28 @@ BOOL resLoadFromDisk(char* pFileName, uint8_t** ppBuffer, UDWORD* pSize)
   HANDLE hFile = CreateFileA(fullname.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
   if (hFile == INVALID_HANDLE_VALUE)
   {
-    DBERROR(("Couldn't open {}\n{}", pFileName, winErrorToString(GetLastError())));
+    Fatal("Couldn't open {}\n{}", pFileName, winErrorToString(GetLastError()));
   }
 
   // get the size of the file
   *pSize = GetFileSize(hFile, nullptr);
   if (*pSize >= static_cast<UDWORD>(fileBufferSize))
   {
-    DBERROR(("file too big !!:{} size {}n", pFileName, *pSize));
+    Fatal("file too big !!:{} size {}n", pFileName, *pSize);
   }
 
   // load the file into the buffer
   BOOL retVal = ReadFile(hFile, pFileBuffer, *pSize, &bytesRead, nullptr);
   if (!retVal || *pSize != bytesRead)
   {
-    DBERROR(("Couldn't read data from %s\n%s", pFileName, winErrorToString(GetLastError())));
+    Fatal("Couldn't read data from {}\n{}", pFileName, winErrorToString(GetLastError()));
   }
   pFileBuffer[*pSize] = 0;
 
   retVal = CloseHandle(hFile);
   if (!retVal)
   {
-    DBERROR(("Couldn't close %s\n%s", pFileName, winErrorToString(GetLastError())));
+    Fatal("Couldn't close {}\n{}", pFileName, winErrorToString(GetLastError()));
   }
 
   return TRUE;
@@ -383,7 +383,7 @@ BOOL resLoadFile(const char* pType, char* pFile)
 
     if (psT == nullptr)
     {
-      DBERROR(("resLoadFile: Unknown type: %s", pType));
+      Fatal("resLoadFile: Unknown type: {}", pType);
       return FALSE;
     }
 
@@ -401,7 +401,7 @@ BOOL resLoadFile(const char* pType, char* pFile)
     // Create the file name
     if (strlen(aCurrResDir) + strlen(pFile) + 1 >= FILE_MAXCHAR)
     {
-      DBERROR(("resLoadFile: Filename too long!!\n%s%s", aCurrResDir, pFile));
+      Fatal("resLoadFile: Filename too long!!\n{}{}", aCurrResDir, pFile);
     }
     strcpy(aFileName, aCurrResDir);
 
@@ -428,7 +428,7 @@ BOOL resLoadFile(const char* pType, char* pFile)
       BOOL Result = RetreiveResourceFile(aFileName, &Resource);
       if (Result == FALSE)
       {
-        DBERROR(("resLoadFile: Unable to retreive resource - %d",aFileName));
+        Fatal("resLoadFile: Unable to retreive resource - {}", aFileName);
       }
 
       // Now process the buffer data
@@ -450,7 +450,7 @@ BOOL resLoadFile(const char* pType, char* pFile)
 #endif
     else
     {
-      DBERROR(("resLoadFile:  No load functions for this type (%s)\n",pType));
+      Fatal("resLoadFile:  No load functions for this type ({})\n", pType);
       return FALSE;
     }
 
@@ -460,7 +460,7 @@ BOOL resLoadFile(const char* pType, char* pFile)
       psRes = static_cast<RES_DATA*>(MALLOC(sizeof(RES_DATA)));
       if (!psRes)
       {
-        DBERROR(("resLoadFile: Out of memory"));
+        Fatal("resLoadFile: Out of memory");
       }
 
       // LastResourceFilename may have been changed (e.g. by TEXPAGE loading)

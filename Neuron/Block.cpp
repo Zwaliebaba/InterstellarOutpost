@@ -66,19 +66,19 @@ BOOL blkCreate(BLOCK_HEAP** ppsHeap, SDWORD init, SDWORD ext)
   *ppsHeap = static_cast<BLOCK_HEAP*>(RMALLOC(sizeof(BLOCK_HEAP)));
   if (!*ppsHeap)
   {
-    DBERROR(("blkCreate: Out of memory"));
+    Fatal("blkCreate: Out of memory");
     return FALSE;
   }
   (*ppsHeap)->psBlocks = static_cast<BLOCK_HEAP_MEM*>(RMALLOC(sizeof(BLOCK_HEAP_MEM)));
   if (!(*ppsHeap)->psBlocks)
   {
-    DBERROR(("blkCreate: Out of memory"));
+    Fatal("blkCreate: Out of memory");
     return FALSE;
   }
   (*ppsHeap)->psBlocks->pMem = static_cast<uint8_t*>(RMALLOC(init));
   if (!(*ppsHeap)->psBlocks->pMem)
   {
-    DBERROR(("blkCreate: Out of memory"));
+    Fatal("blkCreate: Out of memory");
     return FALSE;
   }
 

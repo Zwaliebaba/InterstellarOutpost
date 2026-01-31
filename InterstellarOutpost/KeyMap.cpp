@@ -499,7 +499,7 @@ void keyProcessMappings(BOOL bExclude)
 
           break;
 
-        default: DBERROR(("Weirdy action on keymap processing"));
+        default: Fatal("Weirdy action on keymap processing");
           break;
       }
     /* Process the combi ones */

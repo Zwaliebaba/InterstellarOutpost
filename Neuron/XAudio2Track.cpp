@@ -113,7 +113,7 @@ void sound_ShutdownLibrary(void)
 
 BOOL sound_ReadTrackFromFile(TRACK* psTrack, char szFileName[])
 {
-    DBERROR(("sound_ReadTrackFromFile: not implemented"));
+    Fatal("sound_ReadTrackFromFile: not implemented");
     return FALSE;
 }
 

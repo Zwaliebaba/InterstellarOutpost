@@ -138,7 +138,7 @@ BOOL NETsend(NETMSG* msg, DPID player, BOOL guarantee)
     
     if (msg->size > MaxMsgSize)
     {
-        DBERROR(("NETPLAY: Message too large passed to NETsend"));
+        Fatal("NETPLAY: Message too large passed to NETsend");
         return FALSE;
     }
     
@@ -158,7 +158,7 @@ BOOL NETbcast(NETMSG* msg, BOOL guarantee)
     
     if (msg->size > MaxMsgSize)
     {
-        DBERROR(("NETPLAY: Message too large passed to NETbcast"));
+        Fatal("NETPLAY: Message too large passed to NETbcast");
         return FALSE;
     }
     

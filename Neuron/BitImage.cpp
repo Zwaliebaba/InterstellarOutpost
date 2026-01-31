@@ -65,7 +65,7 @@ IMAGEFILE* iV_LoadImageFile(uint8_t* FileData, UDWORD FileSize)
     ImageFile->ImageDefs[i] = *ImageDef;
     if ((ImageDef->Width <= 0) || (ImageDef->Height <= 0))
     {
-      DBERROR(("Illegal image size"));
+      Fatal("Illegal image size");
     }
     ImageDef++;
   }

@@ -180,7 +180,7 @@ void res_error(const char* pMessage, ...)
   char* pText;
 
   resGetErrorData(&line, &pText);
-  DBERROR(("RES file parse error:\n%s at line %d\nToken: %d, Text: '%s'\n", pMessage, line, res_char, pText));
+  Fatal("RES file parse error:\n{} at line {}\nToken: {}", Text: '%s'\n", pMessage, line, res_char, pText);
 }
 
 /*

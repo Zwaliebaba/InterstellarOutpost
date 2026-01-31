@@ -3,12 +3,6 @@
 #include "Gateway.h"
 #include "Map.h"
 
-BOOL gwrDoMessage;
-#undef DBP0
-#define DBP0( x ) \
-	if (gwrDoMessage) \
-		DBPRINTF( x )
-
 // the open list
 static GATEWAY* psOpenList;
 
@@ -91,32 +85,6 @@ BOOL gwrBlockedGateway(GATEWAY* psGate, SDWORD player, UDWORD terrain)
     blocked = TRUE;
   if (psGate->flags & GWR_IGNORE)
     blocked = TRUE;
-
-  /*	blocked = TRUE;
-	if (psGate->x1 == psGate->x2)
-	{
-		for(pos = psGate->y1; pos <= psGate->y2; pos += 1)
-		{
-			psTile = mapTile(psGate->x1, pos);
-			if (!fpathBlockingTile(psGate->x1, pos) &&
-				TEST_TILE_VISIBLE(player, psTile))
-			{
-				blocked = FALSE;
-			}
-		}
-	}
-	else
-	{
-		for(pos = psGate->x1; pos <= psGate->x2; pos += 1)
-		{
-			psTile = mapTile(pos, psGate->y1);
-			if (!fpathBlockingTile(pos, psGate->y1) &&
-				TEST_TILE_VISIBLE(player, psTile))
-			{
-				blocked = FALSE;
-			}
-		}
-	}*/
 
   return blocked;
 }

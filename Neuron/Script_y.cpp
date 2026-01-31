@@ -1906,8 +1906,7 @@ void scr_error(const char* pMessage, ...)
 #ifdef _DEBUG
   Fatal("script parse error:\n%s at line %d\nToken: %d, Text: '%s'\n", aBuff, line, scr_char, text);
 #else
-	DBERROR(("script parse error:\n%s at line %d\nToken: %d, Text: '%s'\n",
-			  pMessage, line, scr_char, text));
+	Fatal("script parse error:\n{} at line {}\nToken: {}", Text: '%s'\n", pMessage, line, scr_char, text);
 #endif
 }
 

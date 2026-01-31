@@ -1023,7 +1023,7 @@ BOOL scrSkCanBuildTemplate(void)
     case DROID_CYBORG_REPAIR:		// cyborg-repair thang
     case DROID_TRANSPORTER:	        // guess what this is!
     case DROID_DEFAULT:		        // Default droid
-    case DROID_ANY: default: DBERROR(("scrSkCanBuildTemplate: Unhandled template type"));
+    case DROID_ANY: default: Fatal("scrSkCanBuildTemplate: Unhandled template type");
       break;
   }
 

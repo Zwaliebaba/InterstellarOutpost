@@ -37,6 +37,21 @@
     <Filter Include="Audio">
       <UniqueIdentifier>{5df98eda-8218-4b99-8ff7-99ae24837a58}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Graphics\Backends">
+      <UniqueIdentifier>{c47d224f-acef-42a3-849e-f5e659488ab1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Graphics\Backends\DX9">
+      <UniqueIdentifier>{b1d5bfdf-7664-4f03-880c-4bb765c99a18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Graphics\Backends\DX12">
+      <UniqueIdentifier>{6c98b514-a814-4600-9ea9-9015f9e3c390}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Renderer">
+      <UniqueIdentifier>{fd021565-a03c-4f88-b981-36d8e0168f7f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Transform">
+      <UniqueIdentifier>{0b40a153-3536-4c61-a642-453d159ce57e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">
@@ -244,19 +259,7 @@
     <ClCompile Include="AudioSystem.cpp">
       <Filter>Sound</Filter>
     </ClCompile>
-    <ClCompile Include="Dx6TexMan.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
-    <ClCompile Include="Texd3d.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
-    <ClCompile Include="D3drender.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
     <ClCompile Include="Dderror.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
-    <ClCompile Include="Screen.cpp">
       <Filter>Graphics</Filter>
     </ClCompile>
     <ClCompile Include="XAudio2Track.cpp">
@@ -265,20 +268,11 @@
     <ClCompile Include="Surface.cpp">
       <Filter>Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Renderer.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
     <ClCompile Include="NetSystem.cpp">
       <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="NetPlayCompat.cpp">
       <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="DX9Backend.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
-    <ClCompile Include="DX12Backend.cpp">
-      <Filter>Graphics</Filter>
     </ClCompile>
     <ClCompile Include="WndProcManager.cpp">
       <Filter>Core</Filter>
@@ -299,36 +293,59 @@
     <ClCompile Include="WAVFileReader.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
-    <ClCompile Include="DescriptorHeap.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
-    <ClCompile Include="GpuBuffer.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
-    <ClCompile Include="GraphicsCommon.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
-    <ClCompile Include="GraphicsCore.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
-    <ClCompile Include="PipelineState.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
-    <ClCompile Include="ResourceStateTracker.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
-    <ClCompile Include="RootSignature.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
-    <ClCompile Include="SamplerManager.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
     <ClCompile Include="NeuronClient.cpp" />
     <ClCompile Include="NetPlayStub.cpp" />
-    <ClCompile Include="Transform.cpp" />
     <ClCompile Include="d3dmode.cpp" />
     <ClCompile Include="TextureManager.cpp">
       <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="DX9Backend.cpp">
+      <Filter>Graphics\Backends\DX9</Filter>
+    </ClCompile>
+    <ClCompile Include="Screen.cpp">
+      <Filter>Graphics\Backends\DX9</Filter>
+    </ClCompile>
+    <ClCompile Include="D3drender.cpp">
+      <Filter>Graphics\Backends\DX9</Filter>
+    </ClCompile>
+    <ClCompile Include="Texd3d.cpp">
+      <Filter>Graphics\Backends\DX9</Filter>
+    </ClCompile>
+    <ClCompile Include="Dx6TexMan.cpp">
+      <Filter>Graphics\Backends\DX9</Filter>
+    </ClCompile>
+    <ClCompile Include="DX12Backend.cpp">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClCompile>
+    <ClCompile Include="DescriptorHeap.cpp">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClCompile>
+    <ClCompile Include="GpuBuffer.cpp">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClCompile>
+    <ClCompile Include="GraphicsCommon.cpp">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClCompile>
+    <ClCompile Include="GraphicsCore.cpp">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClCompile>
+    <ClCompile Include="PipelineState.cpp">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClCompile>
+    <ClCompile Include="ResourceStateTracker.cpp">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClCompile>
+    <ClCompile Include="RootSignature.cpp">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClCompile>
+    <ClCompile Include="SamplerManager.cpp">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Transform.cpp">
+      <Filter>Transform</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -435,9 +452,6 @@
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="resource_y.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
-    <ClInclude Include="Screen.h">
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="StrRes.h">
@@ -548,9 +562,6 @@
     <ClInclude Include="piefunc.h">
       <Filter>ivis02</Filter>
     </ClInclude>
-    <ClInclude Include="pieMatrix.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
     <ClInclude Include="pieMode.h">
       <Filter>ivis02</Filter>
     </ClInclude>
@@ -629,24 +640,6 @@
     <ClInclude Include="SoundBuffer.h">
       <Filter>Sound</Filter>
     </ClInclude>
-    <ClInclude Include="Renderer.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="RenderTypes.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="RenderHandles.h" />
-    <ClInclude Include="RenderStateCache.h" />
-    <ClInclude Include="RenderCompat.h" />
-    <ClInclude Include="DX9Backend.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="DX12Backend.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="IRenderBackend.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
     <ClInclude Include="ASyncLoader.h">
       <Filter>Core</Filter>
     </ClInclude>
@@ -679,43 +672,7 @@
     <ClInclude Include="WAVFileReader.h">
       <Filter>Audio</Filter>
     </ClInclude>
-    <ClInclude Include="d3dx12.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="DescriptorHeap.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
     <ClInclude Include="DirectXHelper.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="GpuBuffer.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="GpuResource.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="GraphicsCommon.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="GraphicsCore.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="PipelineState.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="PixProfiler.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="ResourceStateTracker.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="RootSignature.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="SamplerManager.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
-    <ClInclude Include="VertexTypes.h">
       <Filter>Graphics</Filter>
     </ClInclude>
     <ClInclude Include="GameMain.h" />
@@ -724,9 +681,77 @@
       <Filter>Graphics</Filter>
     </ClInclude>
     <ClInclude Include="NetPlayStub.h" />
-    <ClInclude Include="Transform.h" />
     <ClInclude Include="TextureManager.h">
       <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="DX9Backend.h">
+      <Filter>Graphics\Backends\DX9</Filter>
+    </ClInclude>
+    <ClInclude Include="Screen.h">
+      <Filter>Graphics\Backends\DX9</Filter>
+    </ClInclude>
+    <ClInclude Include="DX12Backend.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="DescriptorHeap.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="GpuBuffer.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="GpuResource.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="GraphicsCommon.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="GraphicsCore.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="PipelineState.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="PixProfiler.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="ResourceStateTracker.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="RootSignature.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="SamplerManager.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="d3dx12.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="IRenderBackend.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderTypes.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderCompat.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderHandles.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="RenderStateCache.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="VertexTypes.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Transform.h">
+      <Filter>Transform</Filter>
+    </ClInclude>
+    <ClInclude Include="pieMatrix.h">
+      <Filter>Transform</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -462,7 +462,7 @@ BOOL levLoadBaseData(const char* pName)
   // find the level dataset
   if (!levFindDataSet(pName, &psNewLevel))
   {
-    DBERROR(("levLoadBaseData: couldn't find level data"));
+    Fatal("levLoadBaseData: couldn't find level data");
     return FALSE;
   }
 
@@ -472,7 +472,7 @@ BOOL levLoadBaseData(const char* pName)
 #endif
   )
   {
-    DBERROR(("levLoadBaseData: incorect level type"));
+    Fatal("levLoadBaseData: incorect level type");
     return FALSE;
   }
 
@@ -543,7 +543,7 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
   // ensure the correct dataset is loaded
   if (psNewLevel->type == LDS_CAMPAIGN)
   {
-    DBERROR(("levLoadData: Cannot load a campaign dataset (%s)", psNewLevel->pName));
+    Fatal("levLoadData: Cannot load a campaign dataset ({})", psNewLevel->pName);
   }
   if (psCurrLevel != nullptr)
     if (psCurrLevel->psBaseData != psNewLevel->psBaseData || (psCurrLevel->type < LDS_NONE && psNewLevel->type >= LDS_NONE) || (psCurrLevel->type >=

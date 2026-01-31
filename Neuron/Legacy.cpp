@@ -52,7 +52,7 @@ BOOL audio_Init(HWND hWnd, BOOL bEnabled, AUDIO_CALLBACK pStopTrackCallback)
     /* allocate sample heap */
     if (!HEAP_CREATE(&g_psSampleHeap, AUDIO_SAMPLE_HEAP_INIT, AUDIO_SAMPLE_HEAP_EXT, sizeof(AUDIO_SAMPLE)))
     {
-      DBERROR(("audio_Init: couldn't create sample queue\n"));
+      Fatal("audio_Init: couldn't create sample queue\n");
       return FALSE;
     }
 

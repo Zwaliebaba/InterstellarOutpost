@@ -158,7 +158,7 @@ void changeTitleMode(tMode mode)
     case SHOWINTRO:
       break;
 
-    default: DBERROR(("Unknown title mode requested"));
+    default: Fatal("Unknown title mode requested");
       break;
   }
 }
