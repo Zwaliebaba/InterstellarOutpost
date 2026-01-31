@@ -107,7 +107,7 @@ static	char NotUsedString[50];	// Dummy area for scanf
 	(list) = (type *)MALLOC(sizeof(type) * (numEntries)); \
 	if ((list) == NULL) \
 	{ \
-		DBERROR(("Out of memory")); \
+		Fatal("Out of memory"); \
 		return FALSE; \
 	} \
 	(listSize) = (numEntries); \
@@ -1862,8 +1862,7 @@ BOOL loadWeaponModifiers(const char* pWeapModData, UDWORD bufferSize)
 
     if (modifier > UWORD_MAX)
     {
-      Fatal("loadWeaponModifiers: modifier for effect {}", prop type %s is too large", weaponEffectName, propulsionName);
-      return FALSE;
+      Fatal("loadWeaponModifiers: modifier for effect {} prop type {} is too large", weaponEffectName, propulsionName);
     }
     //store in the appropriate index
     asWeaponModifier[effectInc][propInc] = static_cast<UWORD>(modifier);

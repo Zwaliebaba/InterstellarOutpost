@@ -1281,12 +1281,6 @@
     <None Include="Assets\Texpages\Page-8-Player Buildings-Bases-Rockies.pcx">
       <Filter>Assets\Texpages</Filter>
     </None>
-    <None Include="Assets\Texpages\Page-9-Player Buildings-Bases-Rockies.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
-    <None Include="Assets\Texpages\Page-9-Player Buildings-Bases-Urban.pcx">
-      <Filter>Assets\Texpages</Filter>
-    </None>
     <None Include="Assets\Texpages\Page-10-Laboratories.pcx">
       <Filter>Assets\Texpages</Filter>
     </None>
@@ -6439,6 +6433,18 @@
       <Filter>Assets\Texpages</Filter>
     </Image>
     <Image Include="Assets\Texpages\tertilesC3HW.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases.dds">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases.pcx">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases-Rockies.pcx">
+      <Filter>Assets\Texpages</Filter>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases-Urban.pcx">
       <Filter>Assets\Texpages</Filter>
     </Image>
   </ItemGroup>

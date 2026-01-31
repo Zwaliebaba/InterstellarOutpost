@@ -397,10 +397,10 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
   for (int i = 0; i < iV_SCANTABLE_MAX; i++)
     rendSurface.scantable[i] = i * width;
 
-  DBPRINTF(("rendSurface initialized: {}x{}, clip=({},{})-({},{})\n", 
+  DebugTrace("rendSurface initialized: {}x{}, clip=({},{})-({},{})\n", 
             width, height, 
             rendSurface.clip.left, rendSurface.clip.top,
-            rendSurface.clip.right, rendSurface.clip.bottom));
+            rendSurface.clip.right, rendSurface.clip.bottom);
 
   return TRUE;
 }

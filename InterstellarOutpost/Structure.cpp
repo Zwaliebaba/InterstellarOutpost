@@ -1051,8 +1051,7 @@ BOOL loadStructureStrengthModifiers(const char* pStrengthModData, UDWORD bufferS
 
     if (modifier > UWORD_MAX)
     {
-      Fatal("loadStructureStrengthModifiers: modifier for effect {}", strength %s is too large", weaponEffectName, strengthName);
-      return FALSE;
+      Fatal("loadStructureStrengthModifiers: modifier for effect {} strength {} is too large", weaponEffectName, strengthName);
     }
     //store in the appropriate index
     asStructStrengthModifier[effectInc][strengthInc] = static_cast<UWORD>(modifier);

@@ -9,12 +9,6 @@
 #include "Objects.h"
 #include "RayCast.h"
 
-BOOL fpathDoMessage;
-#undef DBP2
-#define DBP2( x ) \
-	if (fpathDoMessage) \
-		DBPRINTF( x )
-
 #define DEFINE_MAPINLINE
 #include "FPath.h"
 

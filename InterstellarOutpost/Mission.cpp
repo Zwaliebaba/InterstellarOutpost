@@ -423,7 +423,7 @@ BOOL startMission(LEVEL_TYPE missionType, char* pGame)
   {
     /*mission type gets set to none when you have returned from a mission 
     so don't want to go another mission when already on one! - so ignore*/
-    DBMB(("Already on a mission"));
+    DebugTrace("Already on a mission");
     return TRUE;
   }
 
@@ -1581,7 +1581,7 @@ void endMission(void)
   if (mission.type == LDS_NONE)
   {
     //can't go back any further!!
-    DBMB(("Already returned from mission"));
+    DebugTrace("Already returned from mission");
     return;
   }
 
@@ -2164,7 +2164,7 @@ void missionResetDroids()
         if (psDroid->x <= TILE_UNITS || psDroid->x >= (mapWidth * TILE_UNITS) - TILE_UNITS || psDroid->y <= TILE_UNITS || psDroid->y >= (mapHeight *
           TILE_UNITS) - TILE_UNITS)
         {
-          DBMB(("missionResetUnits: unit too close to edge of map - removing"));
+          DebugTrace("missionResetUnits: unit too close to edge of map - removing");
           vanishDroid(psDroid);
           continue;
         }
@@ -3003,7 +3003,7 @@ void launchMission(void)
     // tell the loop that a new level has to be loaded up
     loopMissionState = LMS_NEWLEVEL;
   else
-    DBMB(("Start Mission has not been called"));
+    DebugTrace("Start Mission has not been called");
 }
 
 void intCDOK(void)

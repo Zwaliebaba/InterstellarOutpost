@@ -431,7 +431,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
     {
       //check its a major tech code
       if (pResearch->techCode != TC_MAJOR)
-        Fatal("This research should not have a message associated with it", {} the message will be ignored!", getResearchName(pResearch));
+        Fatal("This research should not have a message associated with it {} the message will be ignored!", getResearchName(pResearch));
       else
         pResearch->pViewData = getViewData(msgName);
     }

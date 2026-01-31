@@ -2774,7 +2774,7 @@ BOOL gameLoad(uint8_t *pFileData, UDWORD filesize)
     return FALSE;
   }
 
-  //	DBMB(("IsScenario = %d\nfor the game that's being loaded.", IsScenario));
+  //	DebugTrace("IsScenario = %d\nfor the game that's being loaded.", IsScenario));
 
   return TRUE;
 }
@@ -2872,7 +2872,7 @@ BOOL gameLoadV7(uint8_t *pFileData, UDWORD filesize)
 {
   LEVEL_DATASET *psNewLevel;
 
-  //	DBERROR(("gameLoadV7: this is and outdated save game"));
+  //	Fatal("gameLoadV7: this is and outdated save game"));
 
   auto psSaveGame = (SAVE_GAME_V7 *) pFileData;
 
@@ -3136,7 +3136,7 @@ BOOL gameLoadV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
     // find the level dataset
     /*		if (!levFindDataSet(pLevelName, &psNewLevel))
         {
-          DBERROR(("gameLoadV6: couldn't find level data"));
+          Fatal("gameLoadV6: couldn't find level data"));
           return FALSE;
         }
         //check to see whether mission automatically starts
@@ -3426,7 +3426,7 @@ BOOL loadSaveDroidInitV2(uint8_t *pFileData, UDWORD filesize, UDWORD quantity)
     auto psTemplate = FindDroidTemplate(pDroidInit->name, pDroidInit->player);
 
     if (psTemplate == nullptr)
-      DBMB(("loadSaveUnitInitV2:\nUnable to find template for {} player {}\n", pDroidInit->name,pDroidInit->player));
+      DebugTrace("loadSaveUnitInitV2:\nUnable to find template for {} player {}\n", pDroidInit->name, pDroidInit->player);
     else
     {
       DROID *psDroid = buildDroid(psTemplate, (pDroidInit->x & (~TILE_MASK)) + TILE_UNITS / 2, (pDroidInit->y & (~TILE_MASK)) + TILE_UNITS / 2, pDroidInit->player, FALSE);
@@ -3521,9 +3521,7 @@ DROID *buildDroidFromSaveDroidV11(SAVE_DROID_V11 *psSaveDroid)
     SDWORD compInc = getCompFromName(i, psSaveDroid->asBits[i].name);
     if (compInc < 0)
     {
-      Fatal("This component no longer exists - {}", the droid will be deleted", psSaveDroid->asBits[i].name);
-      found = FALSE;
-      break;//continue;
+      Fatal("This component no longer exists - {} the droid will be deleted", psSaveDroid->asBits[i].name);
     }
     psTemplate->asParts[i] = static_cast<UDWORD>(compInc);
   }
@@ -3538,7 +3536,7 @@ DROID *buildDroidFromSaveDroidV11(SAVE_DROID_V11 *psSaveDroid)
 
     if (psTemplate->asWeaps[i] < 0)
     {
-      Fatal("This component no longer exists - {}", the droid will be deleted", psSaveDroid->asWeaps[i].name);
+      Fatal("This component no longer exists - {} the droid will be deleted", psSaveDroid->asWeaps[i].name);
       found = FALSE;
       break;
     }
@@ -3616,7 +3614,7 @@ DROID *buildDroidFromSaveDroidV19(SAVE_DROID_V18 *psSaveDroid, UDWORD version)
 
     if (compInc < 0)
     {
-      Fatal("This component no longer exists - {}", the droid will be deleted", psSaveDroid->asBits[i].name);
+      Fatal("This component no longer exists - {} the droid will be deleted", psSaveDroid->asBits[i].name);
 
       found = FALSE;
       break;//continue;
@@ -3637,7 +3635,7 @@ DROID *buildDroidFromSaveDroidV19(SAVE_DROID_V18 *psSaveDroid, UDWORD version)
 
     if (psTemplate->asWeaps[0] < 0)
     {
-      Fatal("This component no longer exists - {}", the droid will be deleted", psSaveDroid->asWeaps[0].name);
+      Fatal("This component no longer exists - {} the droid will be deleted", psSaveDroid->asWeaps[0].name);
       found = FALSE;
     }
   }
@@ -3815,7 +3813,7 @@ DROID *buildDroidFromSaveDroid(SAVE_DROID *psSaveDroid, UDWORD version)
     }
     else if (compInc < 0)
     {
-      DBERROR(("This component no longer exists - %s, the droid will be deleted", psSaveDroid->asBits[i].name));
+      Fatal("This component no longer exists - %s, the droid will be deleted", psSaveDroid->asBits[i].name);
 
       found = FALSE;
       break;//continue;
@@ -3836,7 +3834,7 @@ DROID *buildDroidFromSaveDroid(SAVE_DROID *psSaveDroid, UDWORD version)
 
     if (psTemplate->asWeaps[0] < 0)
     {
-      DBERROR(("This component no longer exists - %s, the droid will be deleted", psSaveDroid->asWeaps[0].name));
+      Fatal("This component no longer exists - %s, the droid will be deleted", psSaveDroid->asWeaps[0].name);
       found = FALSE;
     }
   }
@@ -3996,7 +3994,7 @@ BOOL loadDroidSetPointers(void)
 
   for (UDWORD list = 0; list < 3; list++)
   {
-    DBPRINTF(("List {}\n",list));
+    DebugTrace("List {}\n",list);
     for (UDWORD player = 0; player < MAX_PLAYERS; player++)
     {
       auto psDroid = ppsDroidLists[list][player];
@@ -4069,7 +4067,7 @@ BOOL loadSaveDroidV11(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDW
 
   if ((sizeOfSaveDroid * numDroids + DROID_HEADER_SIZE) > filesize)
   {
-    DBERROR(("unitLoad: unexpected end of file"));
+    Fatal("unitLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -4089,7 +4087,7 @@ BOOL loadSaveDroidV11(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDW
     DROID *psDroid = buildDroidFromSaveDroidV11(psSaveDroid);
 
     if (psDroid == nullptr)
-      DBERROR(("unitLoad: Template not found for unit\n"));
+      Fatal("unitLoad: Template not found for unit\n");
     if (psSaveDroid->saveType == DROID_ON_TRANSPORT)
     {
       //add the droid to the list
@@ -4110,7 +4108,7 @@ BOOL loadSaveDroidV11(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDW
         //set current TransPorter group
         if (!grpCreate(&psGrp))
         {
-          DBPRINTF(("unit build: unable to create group\n"));
+          DebugTrace("unit build: unable to create group\n");
           return FALSE;
         }
         grpJoin(psGrp, psDroid);
@@ -4119,7 +4117,7 @@ BOOL loadSaveDroidV11(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDW
     }
   }
   if (NumberOfSkippedDroids > 0)
-    DBERROR(("unitLoad: Bad Player number in %d unit(s)... assigned to the last player!\n", NumberOfSkippedDroids));
+    Fatal("unitLoad: Bad Player number in %d unit(s)... assigned to the last player!\n", NumberOfSkippedDroids);
 
   ppsCurrentDroidLists = nullptr;//ensure it always gets set
 
@@ -4145,7 +4143,7 @@ BOOL loadSaveDroidV19(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDW
 
   if ((sizeOfSaveDroid * numDroids + DROID_HEADER_SIZE) > filesize)
   {
-    DBERROR(("unitLoad: unexpected end of file"));
+    Fatal("unitLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -4189,7 +4187,7 @@ BOOL loadSaveDroidV19(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDW
         //set current TransPorter group
         if (!grpCreate(&psGrp))
         {
-          DBPRINTF(("unit build: unable to create group\n"));
+          DebugTrace("unit build: unable to create group\n");
           return FALSE;
         }
         grpJoin(psGrp, psDroid);
@@ -4198,7 +4196,7 @@ BOOL loadSaveDroidV19(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDW
     }
   }
   if (NumberOfSkippedDroids > 0)
-    DBERROR(("unitLoad: Bad Player number in %d unit(s)... assigned to the last player!\n", NumberOfSkippedDroids));
+    Fatal("unitLoad: Bad Player number in %d unit(s)... assigned to the last player!\n", NumberOfSkippedDroids);
 
   ppsCurrentDroidLists = nullptr;//ensure it always gets set
 
@@ -4223,7 +4221,7 @@ BOOL loadSaveDroidV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWOR
   else if (version <= CURRENT_VERSION_NUM) sizeOfSaveDroid = sizeof(SAVE_DROID);
 
   if ((sizeOfSaveDroid * numDroids + DROID_HEADER_SIZE) > filesize)
-    DBERROR(("unitLoad: unexpected end of file"));
+    Fatal("unitLoad: unexpected end of file");
 
   /* Load in the droid data */
   for (count = 0; count < numDroids; count++, pFileData += sizeOfSaveDroid)
@@ -4266,7 +4264,7 @@ BOOL loadSaveDroidV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWOR
       addDroid(psDroid, ppsCurrentDroidLists);
   }
   if (NumberOfSkippedDroids > 0)
-    DBERROR(("unitLoad: Bad Player number in %d unit(s)... assigned to the last player!\n", NumberOfSkippedDroids));
+    Fatal("unitLoad: Bad Player number in %d unit(s)... assigned to the last player!\n", NumberOfSkippedDroids);
 
   ppsCurrentDroidLists = nullptr;//ensure it always gets set
 
@@ -4520,7 +4518,7 @@ BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists)
       {
         psTrans = psCurr->psGroup->psList;
         if (((UDWORD) psTrans->psGrpNext) == 0xcdcdcdcd)
-          DBERROR(("transporter ->psGrpNext not reset"));
+          Fatal("transporter ->psGrpNext not reset");
         for (psTrans = psTrans->psGrpNext; psTrans != nullptr; psTrans = psTrans->psGrpNext) totalDroids++;
       }
     }
@@ -4531,7 +4529,7 @@ BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
@@ -4581,17 +4579,17 @@ BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists)
   FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
-    DBERROR(("Couldn't open file %s", pFileName));
+    Fatal("Couldn't open file %s", pFileName);
     goto error;
   }
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
-    DBERROR(("Write failed for %s", pFileName));
+    Fatal("Write failed for %s", pFileName);
     goto error;
   }
   if (fclose(pFile) != 0)
   {
-    DBERROR(("Couldn't close %s", pFileName));
+    Fatal("Couldn't close %s", pFileName);
     goto error;
   }
 
@@ -4614,7 +4612,7 @@ BOOL loadSaveStructure(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (STRUCT_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 's' || psHeader->aFileType[1] != 't' || psHeader->aFileType[2] != 'r' || psHeader->aFileType[3] != 'u')
   {
-    DBERROR(("loadSaveStructure: Incorrect file type"));
+    Fatal("loadSaveStructure: Incorrect file type");
     return FALSE;
   }
 
@@ -4624,7 +4622,7 @@ BOOL loadSaveStructure(uint8_t *pFileData, UDWORD filesize)
   /* Check the file version */
   if (psHeader->version < VERSION_7)
   {
-    DBERROR(("StructLoad: unsupported save format version %d",psHeader->version));
+    Fatal("StructLoad: unsupported save format version %d",psHeader->version);
     return FALSE;
   }
   if (psHeader->version < VERSION_9) { if (!loadSaveStructureV7(pFileData, filesize, psHeader->quantity)) return FALSE; }
@@ -4632,7 +4630,7 @@ BOOL loadSaveStructure(uint8_t *pFileData, UDWORD filesize)
   else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveStructureV(pFileData, filesize, psHeader->quantity, psHeader->version)) return FALSE; }
   else
   {
-    DBERROR(("StructLoad: undefined save format version %d",psHeader->version));
+    Fatal("StructLoad: undefined save format version %d",psHeader->version);
     return FALSE;
   }
 
@@ -4652,7 +4650,7 @@ BOOL loadSaveStructureV7(uint8_t *pFileData, UDWORD filesize, UDWORD numStructur
 
   if ((sizeof(SAVE_STRUCTURE_V2) * numStructures + STRUCT_HEADER_SIZE) > filesize)
   {
-    DBERROR(("structureLoad: unexpected end of file"));
+    Fatal("structureLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -4687,7 +4685,7 @@ BOOL loadSaveStructureV7(uint8_t *pFileData, UDWORD filesize, UDWORD numStructur
     //if haven't found the structure - ignore this record!
     if (!found)
     {
-      DBERROR(("This structure no longer exists - %s",getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure)));
+      Fatal("This structure no longer exists - %s",getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure));
       continue;
     }
     /*create the Structure */
@@ -4701,7 +4699,7 @@ BOOL loadSaveStructureV7(uint8_t *pFileData, UDWORD filesize, UDWORD numStructur
       psStructure = getTileStructure(psSaveStructure->x >> TILE_SHIFT, psSaveStructure->y >> TILE_SHIFT);
       if (psStructure == nullptr)
       {
-        DBERROR(("No owning structure for module - %s for player - %d", getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure), psSaveStructure->player));
+        Fatal("No owning structure for module - %s for player - %d", getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure), psSaveStructure->player);
         //ignore this module
         continue;
       }
@@ -4710,19 +4708,19 @@ BOOL loadSaveStructureV7(uint8_t *pFileData, UDWORD filesize, UDWORD numStructur
     //check not too near the edge
     /*if (psSaveStructure->x <= TILE_UNITS OR psSaveStructure->y <= TILE_UNITS)
     {
-  DBERROR(("Structure being built too near the edge of the map"));
+  Fatal("Structure being built too near the edge of the map"));
         continue;
     }*/
 
     //check not trying to build too near the edge
     if (((psSaveStructure->x >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->x >> TILE_SHIFT) > static_cast<SDWORD>(mapWidth - TOO_NEAR_EDGE)))
     {
-      DBERROR(("Structure %s, x coord too near the edge of the map. id - %d", getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure), psSaveStructure->id));
+      Fatal("Structure %s, x coord too near the edge of the map. id - %d", getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure), psSaveStructure->id);
       continue;
     }
     if (((psSaveStructure->y >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->y >> TILE_SHIFT) > static_cast<SDWORD>(mapHeight - TOO_NEAR_EDGE)))
     {
-      DBERROR(("Structure %s, y coord too near the edge of the map. id - %d", getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure), psSaveStructure->id));
+      Fatal("Structure %s, y coord too near the edge of the map. id - %d", getSaveStructNameV19((SAVE_STRUCTURE_V17*)psSaveStructure), psSaveStructure->id);
       continue;
     }
 
@@ -4802,7 +4800,7 @@ BOOL loadSaveStructureV7(uint8_t *pFileData, UDWORD filesize, UDWORD numStructur
   }
 
   if (NumberOfSkippedStructures > 0)
-    DBERROR(("structureLoad: invalid player number in %d structures ... assigned to the last player!\n\n",NumberOfSkippedStructures));
+    Fatal("structureLoad: invalid player number in %d structures ... assigned to the last player!\n\n",NumberOfSkippedStructures);
 
   return TRUE;
 }
@@ -4812,7 +4810,7 @@ UDWORD getResearchIdFromName(const char *pName)
 {
   for (UDWORD inc = 0; inc < numResearch; inc++) { if (!strcmp(asResearch[inc].pName, pName)) return inc; }
 
-  DBERROR(("Unknown research - %s", pName));
+  Fatal("Unknown research - %s", pName);
   return UDWORD_MAX;
 }
 
@@ -4839,7 +4837,7 @@ BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructu
 
   if ((sizeOfSaveStruture * numStructures + STRUCT_HEADER_SIZE) > filesize)
   {
-    DBERROR(("structureLoad: unexpected end of file"));
+    Fatal("structureLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -4874,7 +4872,7 @@ BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructu
     //if haven't found the structure - ignore this record!
     if (!found)
     {
-      DBERROR(("This structure no longer exists - %s",getSaveStructNameV19(psSaveStructure)));
+      Fatal("This structure no longer exists - %s",getSaveStructNameV19(psSaveStructure));
       continue;
     }
     /*create the Structure */
@@ -4884,7 +4882,7 @@ BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructu
       psStructure = getTileStructure(psSaveStructure->x >> TILE_SHIFT, psSaveStructure->y >> TILE_SHIFT);
       if (psStructure == nullptr)
       {
-        DBERROR(("No owning structure for module - %s for player - %d", getSaveStructNameV19(psSaveStructure), psSaveStructure->player));
+        Fatal("No owning structure for module - %s for player - %d", getSaveStructNameV19(psSaveStructure), psSaveStructure->player);
         //ignore this module
         continue;
       }
@@ -4892,18 +4890,18 @@ BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructu
     //check not too near the edge
     /*if (psSaveStructure->x <= TILE_UNITS OR psSaveStructure->y <= TILE_UNITS)
     {
-  DBERROR(("Structure being built too near the edge of the map"));
+  Fatal("Structure being built too near the edge of the map"));
         continue;
     }*/
     //check not trying to build too near the edge
     if (((psSaveStructure->x >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->x >> TILE_SHIFT) > static_cast<SDWORD>(mapWidth - TOO_NEAR_EDGE)))
     {
-      DBERROR(("Structure %s, x coord too near the edge of the map. id - %d", getSaveStructNameV19(psSaveStructure), psSaveStructure->id));
+      Fatal("Structure %s, x coord too near the edge of the map. id - %d", getSaveStructNameV19(psSaveStructure), psSaveStructure->id);
       continue;
     }
     if (((psSaveStructure->y >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->y >> TILE_SHIFT) > static_cast<SDWORD>(mapHeight - TOO_NEAR_EDGE)))
     {
-      DBERROR(("Structure %s, y coord too near the edge of the map. id - %d", getSaveStructNameV19(psSaveStructure), psSaveStructure->id));
+      Fatal("Structure %s, y coord too near the edge of the map. id - %d", getSaveStructNameV19(psSaveStructure), psSaveStructure->id);
       continue;
     }
 
@@ -5148,7 +5146,7 @@ BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructu
   }
 
   if (NumberOfSkippedStructures > 0)
-    DBERROR(("structureLoad: invalid player number in %d structures ... assigned to the last player!\n\n",NumberOfSkippedStructures));
+    Fatal("structureLoad: invalid player number in %d structures ... assigned to the last player!\n\n",NumberOfSkippedStructures);
 
   return TRUE;
 }
@@ -5175,7 +5173,7 @@ BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructure
 
   if ((sizeOfSaveStruture * numStructures + STRUCT_HEADER_SIZE) > filesize)
   {
-    DBERROR(("structureLoad: unexpected end of file"));
+    Fatal("structureLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -5210,7 +5208,7 @@ BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructure
     //if haven't found the structure - ignore this record!
     if (!found)
     {
-      DBERROR(("This structure no longer exists - %s",getSaveStructNameV(psSaveStructure)));
+      Fatal("This structure no longer exists - %s",getSaveStructNameV(psSaveStructure));
       continue;
     }
     /*create the Structure */
@@ -5220,7 +5218,7 @@ BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructure
       psStructure = getTileStructure(psSaveStructure->x >> TILE_SHIFT, psSaveStructure->y >> TILE_SHIFT);
       if (psStructure == nullptr)
       {
-        DBERROR(("No owning structure for module - %s for player - %d", getSaveStructNameV(psSaveStructure), psSaveStructure->player));
+        Fatal("No owning structure for module - %s for player - %d", getSaveStructNameV(psSaveStructure), psSaveStructure->player);
         //ignore this module
         continue;
       }
@@ -5228,18 +5226,18 @@ BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructure
     //check not too near the edge
     /*if (psSaveStructure->x <= TILE_UNITS OR psSaveStructure->y <= TILE_UNITS)
     {
-  DBERROR(("Structure being built too near the edge of the map"));
+  Fatal("Structure being built too near the edge of the map"));
         continue;
     }*/
     //check not trying to build too near the edge
     if (((psSaveStructure->x >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->x >> TILE_SHIFT) > static_cast<SDWORD>(mapWidth - TOO_NEAR_EDGE)))
     {
-      DBERROR(("Structure %s, x coord too near the edge of the map. id - %d", getSaveStructNameV(psSaveStructure), psSaveStructure->id));
+      Fatal("Structure %s, x coord too near the edge of the map. id - %d", getSaveStructNameV(psSaveStructure), psSaveStructure->id);
       continue;
     }
     if (((psSaveStructure->y >> TILE_SHIFT) < TOO_NEAR_EDGE) || ((psSaveStructure->y >> TILE_SHIFT) > static_cast<SDWORD>(mapHeight - TOO_NEAR_EDGE)))
     {
-      DBERROR(("Structure %s, y coord too near the edge of the map. id - %d", getSaveStructNameV(psSaveStructure), psSaveStructure->id));
+      Fatal("Structure %s, y coord too near the edge of the map. id - %d", getSaveStructNameV(psSaveStructure), psSaveStructure->id);
       continue;
     }
 
@@ -5461,7 +5459,7 @@ BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructure
   }
 
   if (NumberOfSkippedStructures > 0)
-    DBERROR(("structureLoad: invalid player number in %d structures ... assigned to the last player!\n\n",NumberOfSkippedStructures));
+    Fatal("structureLoad: invalid player number in %d structures ... assigned to the last player!\n\n",NumberOfSkippedStructures);
 
   return TRUE;
 }
@@ -5487,7 +5485,7 @@ BOOL writeStructFile(char *pFileName)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
@@ -5637,17 +5635,17 @@ BOOL writeStructFile(char *pFileName)
   FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
-    DBERROR(("Couldn't open file %s", pFileName));
+    Fatal("Couldn't open file %s", pFileName);
     goto error;
   }
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
-    DBERROR(("Write failed for %s", pFileName));
+    Fatal("Write failed for %s", pFileName);
     goto error;
   }
   if (fclose(pFile) != 0)
   {
-    DBERROR(("Couldn't close %s", pFileName));
+    Fatal("Couldn't close %s", pFileName);
     goto error;
   }
 
@@ -5742,7 +5740,7 @@ BOOL loadSaveFeature(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (FEATURE_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'f' || psHeader->aFileType[1] != 'e' || psHeader->aFileType[2] != 'a' || psHeader->aFileType[3] != 't')
   {
-    DBERROR(("loadSaveFeature: Incorrect file type"));
+    Fatal("loadSaveFeature: Incorrect file type");
     return FALSE;
   }
 
@@ -5752,14 +5750,14 @@ BOOL loadSaveFeature(uint8_t *pFileData, UDWORD filesize)
   /* Check the file version */
   if (psHeader->version < VERSION_7)
   {
-    DBERROR(("FeatLoad: unsupported save format version %d",psHeader->version));
+    Fatal("FeatLoad: unsupported save format version %d",psHeader->version);
     return FALSE;
   }
   if (psHeader->version <= VERSION_19) { if (!loadSaveFeatureV14(pFileData, filesize, psHeader->quantity, psHeader->version)) return FALSE; }
   else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveFeatureV(pFileData, filesize, psHeader->quantity, psHeader->version)) return FALSE; }
   else
   {
-    DBERROR(("FeatLoad: undefined save format version %d",psHeader->version));
+    Fatal("FeatLoad: undefined save format version %d",psHeader->version);
     return FALSE;
   }
 
@@ -5778,7 +5776,7 @@ BOOL loadSaveFeatureV2(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures)
 
   if ((sizeof(SAVE_FEATURE_V2) * numFeatures + FEATURE_HEADER_SIZE) > filesize)
   {
-    DBERROR(("featureLoad: unexpected end of file"));
+    Fatal("featureLoad: unexpected end of file"));
     return FALSE;
   }
 
@@ -5798,7 +5796,7 @@ BOOL loadSaveFeatureV2(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures)
       )
       {
 
-        DBERROR(("This feature no longer exists - %s, it will be deleted", psSaveFeature->name));
+        Fatal("This feature no longer exists - %s, it will be deleted", psSaveFeature->name));
 
         continue;
       }
@@ -5826,7 +5824,7 @@ BOOL loadSaveFeatureV2(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures)
       //if haven't found the feature - ignore this record!
       if (!found)
       {
-        DBERROR(("This feature no longer exists - %s", psSaveFeature->name));
+        Fatal("This feature no longer exists - %s", psSaveFeature->name));
 
         continue;
       }
@@ -5868,7 +5866,7 @@ BOOL loadSaveFeatureV14(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures,
 
   if ((sizeOfSaveFeature * numFeatures + FEATURE_HEADER_SIZE) > filesize)
   {
-    DBERROR(("featureLoad: unexpected end of file"));
+    Fatal("featureLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -5879,7 +5877,7 @@ BOOL loadSaveFeatureV14(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures,
 
     /*if (psSaveFeature->featureInc > numFeatureStats)
     {
-      DBERROR(("Invalid Feature Type - unable to load save game"));
+      Fatal("Invalid Feature Type - unable to load save game"));
       goto error;
     }*/
     //get the stats for this feature
@@ -5901,7 +5899,7 @@ BOOL loadSaveFeatureV14(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures,
     //if haven't found the feature - ignore this record!
     if (!found)
     {
-      DBERROR(("This feature no longer exists - %s",psSaveFeature->name));
+      Fatal("This feature no longer exists - %s",psSaveFeature->name);
 
       continue;
     }
@@ -5916,7 +5914,7 @@ BOOL loadSaveFeatureV14(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures,
       Fatal("loadSaveFeature:Unable to create feature");
       return FALSE;
     }
-    //DBPRINTF(("Loaded feature - id = %d @ %p\n",psSaveFeature->id,pFeature);
+    //DebugTrace("Loaded feature - id = %d @ %p\n",psSaveFeature->id,pFeature);
     //restore values
     pFeature->id = psSaveFeature->id;
     pFeature->direction = static_cast<UWORD>(psSaveFeature->direction);
@@ -5947,7 +5945,7 @@ BOOL loadSaveFeatureV(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures, U
 
   if ((sizeOfSaveFeature * numFeatures + FEATURE_HEADER_SIZE) > filesize)
   {
-    DBERROR(("featureLoad: unexpected end of file"));
+    Fatal("featureLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -5958,7 +5956,7 @@ BOOL loadSaveFeatureV(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures, U
 
     /*if (psSaveFeature->featureInc > numFeatureStats)
     {
-      DBERROR(("Invalid Feature Type - unable to load save game"));
+      Fatal("Invalid Feature Type - unable to load save game"));
       goto error;
     }*/
     //get the stats for this feature
@@ -5980,7 +5978,7 @@ BOOL loadSaveFeatureV(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures, U
     //if haven't found the feature - ignore this record!
     if (!found)
     {
-      DBERROR(("This feature no longer exists - %s",psSaveFeature->name));
+      Fatal("This feature no longer exists - %s",psSaveFeature->name);
 
       continue;
     }
@@ -6018,7 +6016,7 @@ BOOL writeFeatureFile(char *pFileName)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
@@ -6061,17 +6059,17 @@ BOOL writeFeatureFile(char *pFileName)
   FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
-    DBERROR(("Couldn't open file %s", pFileName));
+    Fatal("Couldn't open file %s", pFileName);
     goto error;
   }
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
-    DBERROR(("Write failed for %s", pFileName));
+    Fatal("Write failed for %s", pFileName);
     goto error;
   }
   if (fclose(pFile) != 0)
   {
-    DBERROR(("Couldn't close %s", pFileName));
+    Fatal("Couldn't close %s", pFileName);
     goto error;
   }
 
@@ -6091,7 +6089,7 @@ BOOL loadSaveTemplate(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (TEMPLATE_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 't' || psHeader->aFileType[1] != 'e' || psHeader->aFileType[2] != 'm' || psHeader->aFileType[3] != 'p')
   {
-    DBERROR(("loadSaveTemplate: Incorrect file type"));
+    Fatal("loadSaveTemplate: Incorrect file type");
     return FALSE;
   }
 
@@ -6101,7 +6099,7 @@ BOOL loadSaveTemplate(uint8_t *pFileData, UDWORD filesize)
   /* Check the file version */
   if (psHeader->version < VERSION_7)
   {
-    DBERROR(("TemplateLoad: unsupported save format version %d",psHeader->version));
+    Fatal("TemplateLoad: unsupported save format version %d",psHeader->version);
     return FALSE;
   }
   if (psHeader->version < VERSION_14) { if (!loadSaveTemplateV7(pFileData, filesize, psHeader->quantity)) return FALSE; }
@@ -6109,7 +6107,7 @@ BOOL loadSaveTemplate(uint8_t *pFileData, UDWORD filesize)
   else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveTemplateV(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else
   {
-    DBERROR(("TemplateLoad: undefined save format version %d",psHeader->version));
+    Fatal("TemplateLoad: undefined save format version %d",psHeader->version);
     return FALSE;
   }
   return TRUE;
@@ -6126,7 +6124,7 @@ BOOL loadSaveTemplateV7(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates
 
   if ((sizeof(SAVE_TEMPLATE_V2) * numTemplates + TEMPLATE_HEADER_SIZE) > filesize)
   {
-    DBERROR(("templateLoad: unexpected end of file"));
+    Fatal("templateLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -6159,7 +6157,7 @@ BOOL loadSaveTemplateV7(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates
 
       if (compInc < 0)
       {
-        DBERROR(("This component no longer exists - %s, the template will be deleted",psSaveTemplate->asParts[i]));
+        Fatal("This component no longer exists - %s, the template will be deleted",psSaveTemplate->asParts[i]);
 
         found = FALSE;
         //continue;
@@ -6181,7 +6179,7 @@ BOOL loadSaveTemplateV7(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates
 
       if (compInc < 0)
       {
-        DBERROR(("This weapon no longer exists - %s, the template will be deleted", psSaveTemplate->asWeaps[i]));
+        Fatal("This weapon no longer exists - %s, the template will be deleted", psSaveTemplate->asWeaps[i]);
 
         found = FALSE;
         //continue;
@@ -6226,7 +6224,7 @@ BOOL loadSaveTemplateV14(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplate
 
   if ((sizeof(SAVE_TEMPLATE_V14) * numTemplates + TEMPLATE_HEADER_SIZE) > filesize)
   {
-    DBERROR(("templateLoad: unexpected end of file"));
+    Fatal("templateLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -6263,7 +6261,7 @@ BOOL loadSaveTemplateV14(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplate
 
       if (compInc < 0)
       {
-        DBERROR(("This component no longer exists - %s, the template will be deleted",psSaveTemplate->asParts[i]));
+        Fatal("This component no longer exists - %s, the template will be deleted",psSaveTemplate->asParts[i]);
 
         found = FALSE;
         //continue;
@@ -6285,7 +6283,7 @@ BOOL loadSaveTemplateV14(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplate
 
       if (compInc < 0)
       {
-        DBERROR(("This weapon no longer exists - %s, the template will be deleted", psSaveTemplate->asWeaps[i]));
+        Fatal("This weapon no longer exists - %s, the template will be deleted", psSaveTemplate->asWeaps[i]);
 
         found = FALSE;
         //continue;
@@ -6351,7 +6349,7 @@ BOOL loadSaveTemplateV(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates)
 
   if ((sizeof(SAVE_TEMPLATE) * numTemplates + TEMPLATE_HEADER_SIZE) > filesize)
   {
-    DBERROR(("templateLoad: unexpected end of file"));
+    Fatal("templateLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -6396,7 +6394,7 @@ BOOL loadSaveTemplateV(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates)
       }
       else if (compInc < 0)
       {
-        DBERROR(("This component no longer exists - %s, the template will be deleted",psSaveTemplate->asParts[i]));
+        Fatal("This component no longer exists - %s, the template will be deleted",psSaveTemplate->asParts[i]);
 
         found = FALSE;
         //continue;
@@ -6418,7 +6416,7 @@ BOOL loadSaveTemplateV(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates)
 
       if (compInc < 0)
       {
-        DBERROR(("This weapon no longer exists - %s, the template will be deleted", psSaveTemplate->asWeaps[i]));
+        Fatal("This weapon no longer exists - %s, the template will be deleted", psSaveTemplate->asWeaps[i]);
 
         found = FALSE;
         //continue;
@@ -6486,7 +6484,7 @@ BOOL writeTemplateFile(char *pFileName)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
@@ -6516,7 +6514,7 @@ BOOL writeTemplateFile(char *pFileName)
 #ifdef NEW_SAVE_V14
       //			if (player == 0)
       //			{
-      //				DBPRINTF(("saving %s %d \n",psCurr->aName,psCurr->multiPlayerID));
+      //				DebugTrace("saving %s %d \n",psCurr->aName,psCurr->multiPlayerID));
       //			}
 #endif
       //for (i=0; i < DROID_MAXCOMP; i++) not interested in first comp - COMP_UNKNOWN
@@ -6545,17 +6543,17 @@ BOOL writeTemplateFile(char *pFileName)
   FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
-    DBERROR(("Couldn't open file %s", pFileName));
+    Fatal("Couldn't open file %s", pFileName);
     goto error;
   }
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
-    DBERROR(("Write failed for %s", pFileName));
+    Fatal("Write failed for %s", pFileName);
     goto error;
   }
   if (fclose(pFile) != 0)
   {
-    DBERROR(("Couldn't close %s", pFileName));
+    Fatal("Couldn't close %s", pFileName);
     goto error;
   }
 
@@ -6574,7 +6572,7 @@ BOOL loadTerrainTypeMap(uint8_t *pFileData, UDWORD filesize)
 {
   if (filesize < TILETYPE_HEADER_SIZE)
   {
-    DBERROR(("loadTerrainTypeMap: file too small"));
+    Fatal("loadTerrainTypeMap: file too small");
     return FALSE;
   }
 
@@ -6582,13 +6580,13 @@ BOOL loadTerrainTypeMap(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (TILETYPE_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 't' || psHeader->aFileType[1] != 't' || psHeader->aFileType[2] != 'y' || psHeader->aFileType[3] != 'p')
   {
-    DBERROR(("loadTerrainTypeMap: Incorrect file type"));
+    Fatal("loadTerrainTypeMap: Incorrect file type");
     return FALSE;
   }
   /*	Version doesn't matter for now
     if (psHeader->version != VERSION_2)
     {
-      DBERROR(("loadTerrainTypeMap: Incorrect file version"));
+      Fatal("loadTerrainTypeMap: Incorrect file version"));
       return FALSE;
     }*/
 
@@ -6601,12 +6599,12 @@ BOOL loadTerrainTypeMap(uint8_t *pFileData, UDWORD filesize)
   {
     if (i >= MAX_TILE_TEXTURES)
     {
-      DBERROR(("loadTerrainTypeMap: too many types"));
+      Fatal("loadTerrainTypeMap: too many types");
       return FALSE;
     }
     if (*pType > TER_MAX)
     {
-      DBERROR(("loadTerrainTypeMap: terrain type out of range"));
+      Fatal("loadTerrainTypeMap: terrain type out of range");
       return FALSE;
     }
 
@@ -6625,7 +6623,7 @@ static BOOL writeTerrainTypeMapFile(char *pFileName)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
-    DBERROR(("writeTerrainTypeMapFile: Out of memory"));
+    Fatal("writeTerrainTypeMapFile: Out of memory");
     return FALSE;
   }
 
@@ -6658,7 +6656,7 @@ BOOL loadSaveCompList(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (COMPLIST_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'c' || psHeader->aFileType[1] != 'm' || psHeader->aFileType[2] != 'p' || psHeader->aFileType[3] != 'l')
   {
-    DBERROR(("loadSaveCompList: Incorrect file type"));
+    Fatal("loadSaveCompList: Incorrect file type");
     return FALSE;
   }
 
@@ -6668,14 +6666,14 @@ BOOL loadSaveCompList(uint8_t *pFileData, UDWORD filesize)
   /* Check the file version */
   if (psHeader->version < VERSION_7)
   {
-    DBERROR(("CompLoad: unsupported save format version %d", psHeader->version));
+    Fatal("CompLoad: unsupported save format version %d", psHeader->version);
     return FALSE;
   }
   if (psHeader->version <= VERSION_19) { if (!loadSaveCompListV9(pFileData, filesize, psHeader->quantity, psHeader->version)) return FALSE; }
   else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveCompListV(pFileData, filesize, psHeader->quantity, psHeader->version)) return FALSE; }
   else
   {
-    DBERROR(("CompLoad: undefined save format version %d",psHeader->version));
+    Fatal("CompLoad: undefined save format version %d",psHeader->version);
     return FALSE;
   }
 
@@ -6686,7 +6684,7 @@ BOOL loadSaveCompListV9(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, 
 {
   if ((sizeof(SAVE_COMPLIST_V6) * numRecords + COMPLIST_HEADER_SIZE) > filesize)
   {
-    DBERROR(("CompListLoad: unexpected end of file"));
+    Fatal("CompListLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -6734,7 +6732,7 @@ BOOL loadSaveCompListV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, U
 
   if ((sizeof(SAVE_COMPLIST) * numRecords + COMPLIST_HEADER_SIZE) > filesize)
   {
-    DBERROR(("CompListLoad: unexpected end of file"));
+    Fatal("CompListLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -6778,7 +6776,7 @@ static BOOL writeCompListFile(char *pFileName)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
-    DBERROR(("writeCompListFile: Out of memory"));
+    Fatal("writeCompListFile: Out of memory");
     return FALSE;
   }
 
@@ -6912,7 +6910,7 @@ BOOL loadSaveStructTypeList(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (STRUCTLIST_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 's' || psHeader->aFileType[1] != 't' || psHeader->aFileType[2] != 'r' || psHeader->aFileType[3] != 'l')
   {
-    DBERROR(("loadSaveStructTypeList: Incorrect file type"));
+    Fatal("loadSaveStructTypeList: Incorrect file type");
     return FALSE;
   }
 
@@ -6922,14 +6920,14 @@ BOOL loadSaveStructTypeList(uint8_t *pFileData, UDWORD filesize)
   /* Check the file version */
   if (psHeader->version < VERSION_7)
   {
-    DBERROR(("StructTypeLoad: unsupported save format version %d",psHeader->version));
+    Fatal("StructTypeLoad: unsupported save format version %d",psHeader->version);
     return FALSE;
   }
   if (psHeader->version <= VERSION_19) { if (!loadSaveStructTypeListV7(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveStructTypeListV(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else
   {
-    DBERROR(("StructTypeLoad: undefined save format version %d",psHeader->version));
+    Fatal("StructTypeLoad: undefined save format version %d",psHeader->version);
     return FALSE;
   }
 
@@ -6942,7 +6940,7 @@ BOOL loadSaveStructTypeListV7(uint8_t *pFileData, UDWORD filesize, UDWORD numRec
 
   if ((sizeof(SAVE_STRUCTLIST_V6) * numRecords + STRUCTLIST_HEADER_SIZE) > filesize)
   {
-    DBERROR(("StructListLoad: unexpected end of file"));
+    Fatal("StructListLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -6986,7 +6984,7 @@ BOOL loadSaveStructTypeListV(uint8_t *pFileData, UDWORD filesize, UDWORD numReco
 
   if ((sizeof(SAVE_STRUCTLIST) * numRecords + STRUCTLIST_HEADER_SIZE) > filesize)
   {
-    DBERROR(("StructListLoad: unexpected end of file"));
+    Fatal("StructListLoad: unexpected end of file");
     return FALSE;
   }
 
@@ -7034,7 +7032,7 @@ static BOOL writeStructTypeListFile(char *pFileName)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
-    DBERROR(("writeStructTypeListFile: Out of memory"));
+    Fatal("writeStructTypeListFile: Out of memory");
     return FALSE;
   }
 
@@ -7074,7 +7072,7 @@ BOOL loadSaveResearch(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (RESEARCH_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'r' || psHeader->aFileType[1] != 'e' || psHeader->aFileType[2] != 's' || psHeader->aFileType[3] != 'h')
   {
-    DBERROR(("loadSaveResearch: Incorrect file type"));
+    Fatal("loadSaveResearch: Incorrect file type");
     return FALSE;
   }
 
@@ -7084,14 +7082,14 @@ BOOL loadSaveResearch(uint8_t *pFileData, UDWORD filesize)
   /* Check the file version */
   if (psHeader->version < VERSION_8)
   {
-    DBERROR(("ResearchLoad: unsupported save format version %d",psHeader->version));
+    Fatal("ResearchLoad: unsupported save format version %d",psHeader->version);
     return FALSE;
   }
   if (psHeader->version <= VERSION_19) { if (!loadSaveResearchV8(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveResearchV(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else
   {
-    DBERROR(("ResearchLoad: undefined save format version %d",psHeader->version));
+    Fatal("ResearchLoad: undefined save format version %d",psHeader->version);
     return FALSE;
   }
 
@@ -7104,7 +7102,7 @@ BOOL loadSaveResearchV8(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords)
 
   if ((sizeof(SAVE_RESEARCH_V8) * numRecords + RESEARCH_HEADER_SIZE) > filesize)
   {
-    DBERROR(("loadSaveResearch: unexpected end of file"));
+    Fatal("loadSaveResearch: unexpected end of file");
     return FALSE;
   }
 
@@ -7156,7 +7154,7 @@ BOOL loadSaveResearchV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords)
 
   if ((sizeof(SAVE_RESEARCH) * numRecords + RESEARCH_HEADER_SIZE) > filesize)
   {
-    DBERROR(("loadSaveResearch: unexpected end of file"));
+    Fatal("loadSaveResearch: unexpected end of file");
     return FALSE;
   }
 
@@ -7212,7 +7210,7 @@ static BOOL writeResearchFile(char *pFileName)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
-    DBERROR(("writeResearchFile: Out of memory"));
+    Fatal("writeResearchFile: Out of memory");
     return FALSE;
   }
 
@@ -7255,7 +7253,7 @@ BOOL loadSaveMessage(uint8_t *pFileData, UDWORD filesize, SWORD levelType)
   auto psHeader = (MESSAGE_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'm' || psHeader->aFileType[1] != 'e' || psHeader->aFileType[2] != 's' || psHeader->aFileType[3] != 's')
   {
-    DBERROR(("loadSaveMessage: Incorrect file type"));
+    Fatal("loadSaveMessage: Incorrect file type");
     return FALSE;
   }
 
@@ -7291,7 +7289,7 @@ BOOL loadSaveMessageV(uint8_t *pFileData, UDWORD filesize, UDWORD numMessages, U
   //check file
   if ((sizeof(SAVE_MESSAGE) * numMessages + MESSAGE_HEADER_SIZE) > filesize)
   {
-    DBERROR(("loadSaveMessage: unexpected end of file"));
+    Fatal("loadSaveMessage: unexpected end of file");
     return FALSE;
   }
 
@@ -7370,7 +7368,7 @@ static BOOL writeMessageFile(char *pFileName)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
-    DBERROR(("writeMessageFile: Out of memory"));
+    Fatal("writeMessageFile: Out of memory");
     return FALSE;
   }
 
@@ -7448,7 +7446,7 @@ BOOL loadSaveProximity(uint8_t *pFileData, UDWORD filesize)
   psHeader = (PROXIMITY_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'm' || psHeader->aFileType[1] != 'e' || psHeader->aFileType[2] != 's' || psHeader->aFileType[3] != 's')
   {
-    DBERROR(("loadSaveProximity: Incorrect file type"));
+    Fatal("loadSaveProximity: Incorrect file type"));
     return FALSE;
   }
 
@@ -7472,7 +7470,7 @@ BOOL loadSaveProximity(uint8_t *pFileData, UDWORD filesize)
   //check file
   if ((sizeof(SAVE_PROXIMITY) * numProximitys + PROXIMITY_HEADER_SIZE) > filesize)
   {
-    DBERROR(("loadSaveProximity: unexpected end of file"));
+    Fatal("loadSaveProximity: unexpected end of file"));
     return FALSE;
   }
 
@@ -7517,7 +7515,7 @@ static BOOL writeProximityFile(char *pFileName)
   pFileData = MALLOC(fileSize);
   if (!pFileData)
   {
-    DBERROR(("writeProximityFile: Out of memory"));
+    Fatal("writeProximityFile: Out of memory"));
     return FALSE;
   }
 
@@ -7570,7 +7568,7 @@ BOOL loadSaveFlag(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (FLAG_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'f' || psHeader->aFileType[1] != 'l' || psHeader->aFileType[2] != 'a' || psHeader->aFileType[3] != 'g')
   {
-    DBERROR(("loadSaveflag: Incorrect file type"));
+    Fatal("loadSaveflag: Incorrect file type");
     return FALSE;
   }
 
@@ -7600,7 +7598,7 @@ BOOL loadSaveFlagV(uint8_t *pFileData, UDWORD filesize, UDWORD numflags, UDWORD 
 
   if ((sizeOfSaveFlag * numflags + FLAG_HEADER_SIZE) > filesize)
   {
-    DBERROR(("loadSaveflag: unexpected end of file"));
+    Fatal("loadSaveflag: unexpected end of file");
     return FALSE;
   }
 
@@ -7621,7 +7619,7 @@ BOOL loadSaveFlagV(uint8_t *pFileData, UDWORD filesize, UDWORD numflags, UDWORD 
     psflag->factoryType = psSaveflag->factoryType;//indicates whether standard, cyborg or vtol factory
 
     if (psflag->factoryInc == UDWORD_MAX)
-      DBERROR(("loadSaveFlag flag data error"));
+      Fatal("loadSaveFlag flag data error");
     if ((psflag->type == POS_DELIVERY) || (psflag->type == POS_TEMPDELIVERY))
     {
       if (psflag->factoryType == FACTORY_FLAG) factoryToFind = REF_FACTORY;
@@ -7720,7 +7718,7 @@ static BOOL writeFlagFile(char *pFileName)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
-    DBERROR(("writeflagFile: Out of memory"));
+    Fatal("writeflagFile: Out of memory");
     return FALSE;
   }
 
@@ -7815,7 +7813,7 @@ BOOL loadSaveProduction(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (PRODUCTION_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'p' || psHeader->aFileType[1] != 'r' || psHeader->aFileType[2] != 'o' || psHeader->aFileType[3] != 'd')
   {
-    DBERROR(("loadSaveProduction: Incorrect file type"));
+    Fatal("loadSaveProduction: Incorrect file type");
     return FALSE;
   }
 
@@ -7834,7 +7832,7 @@ BOOL loadSaveProductionV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
   //check file
   if ((sizeof(SAVE_PRODUCTION) * NUM_FACTORY_TYPES * MAX_FACTORY * MAX_PROD_RUN + PRODUCTION_HEADER_SIZE) > filesize)
   {
-    DBERROR(("loadSaveProduction: unexpected end of file"));
+    Fatal("loadSaveProduction: unexpected end of file");
     return FALSE;
   }
 
@@ -7870,7 +7868,7 @@ static BOOL writeProductionFile(char *pFileName)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (!pFileData)
   {
-    DBERROR(("writeProductionFile: Out of memory"));
+    Fatal("writeProductionFile: Out of memory");
     return FALSE;
   }
 
@@ -7916,7 +7914,7 @@ BOOL loadSaveStructLimits(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (STRUCTLIMITS_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'l' || psHeader->aFileType[1] != 'm' || psHeader->aFileType[2] != 't' || psHeader->aFileType[3] != 's')
   {
-    DBERROR(("loadSaveStructLimits: Incorrect file type"));
+    Fatal("loadSaveStructLimits: Incorrect file type");
     return FALSE;
   }
 
@@ -7929,7 +7927,7 @@ BOOL loadSaveStructLimits(uint8_t *pFileData, UDWORD filesize)
   else
 #endif
   {
-    DBERROR(("loadSaveStructLimits: Incorrect file format version"));
+    Fatal("loadSaveStructLimits: Incorrect file format version");
     return FALSE;
   }
   return TRUE;
@@ -7945,13 +7943,13 @@ BOOL loadSaveStructLimitsV19(uint8_t *pFileData, UDWORD filesize, UDWORD numLimi
   auto psSaveLimits = static_cast<SAVE_STRUCTLIMITS_V2 *>(MALLOC(sizeof(SAVE_STRUCTLIMITS_V2)));
   if (!psSaveLimits)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
   if ((sizeof(SAVE_STRUCTLIMITS_V2) * numLimits + STRUCTLIMITS_HEADER_SIZE) > filesize)
   {
-    DBERROR(("loadSaveStructLimits: unexpected end of file"));
+    Fatal("loadSaveStructLimits: unexpected end of file");
     return FALSE;
   }
 
@@ -7975,7 +7973,7 @@ BOOL loadSaveStructLimitsV19(uint8_t *pFileData, UDWORD filesize, UDWORD numLimi
     //if haven't found the structure - ignore this record!
     if (!found)
     {
-      DBERROR(("The structure no longer exists. The limits have not been set! - %s", psSaveLimits->name));
+      Fatal("The structure no longer exists. The limits have not been set! - %s", psSaveLimits->name);
       continue;
     }
 
@@ -7984,7 +7982,7 @@ BOOL loadSaveStructLimitsV19(uint8_t *pFileData, UDWORD filesize, UDWORD numLimi
   }
 
   if (SkippedRecords > 0)
-    DBERROR(("Skipped %d records in structure limits due to bad player number\n",SkippedRecords));
+    Fatal("Skipped %d records in structure limits due to bad player number\n",SkippedRecords);
   FREE(psSaveLimits);
   return TRUE;
 }
@@ -7997,13 +7995,13 @@ BOOL loadSaveStructLimitsV(uint8_t *pFileData, UDWORD filesize, UDWORD numLimits
   auto psSaveLimits = static_cast<SAVE_STRUCTLIMITS *>(MALLOC(sizeof(SAVE_STRUCTLIMITS)));
   if (!psSaveLimits)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
   if ((sizeof(SAVE_STRUCTLIMITS) * numLimits + STRUCTLIMITS_HEADER_SIZE) > filesize)
   {
-    DBERROR(("loadSaveStructLimits: unexpected end of file"));
+    Fatal("loadSaveStructLimits: unexpected end of file");
     return FALSE;
   }
 
@@ -8027,7 +8025,7 @@ BOOL loadSaveStructLimitsV(uint8_t *pFileData, UDWORD filesize, UDWORD numLimits
     //if haven't found the structure - ignore this record!
     if (!found)
     {
-      DBERROR(("The structure no longer exists. The limits have not been set! - %s", psSaveLimits->name));
+      Fatal("The structure no longer exists. The limits have not been set! - %s", psSaveLimits->name);
       continue;
     }
 
@@ -8036,7 +8034,7 @@ BOOL loadSaveStructLimitsV(uint8_t *pFileData, UDWORD filesize, UDWORD numLimits
   }
 
   if (SkippedRecords > 0)
-    DBERROR(("Skipped %d records in structure limits due to bad player number\n",SkippedRecords));
+    Fatal("Skipped %d records in structure limits due to bad player number\n",SkippedRecords);
   FREE(psSaveLimits);
   return TRUE;
 }
@@ -8053,7 +8051,7 @@ BOOL writeStructLimitsFile(char *pFileName)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
@@ -8085,17 +8083,17 @@ BOOL writeStructLimitsFile(char *pFileName)
   FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
-    DBERROR(("Couldn't open file %s", pFileName));
+    Fatal("Couldn't open file %s", pFileName);
     goto error;
   }
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
-    DBERROR(("Write failed for %s", pFileName));
+    Fatal("Write failed for %s", pFileName);
     goto error;
   }
   if (fclose(pFile) != 0)
   {
-    DBERROR(("Couldn't close %s", pFileName));
+    Fatal("Couldn't close %s", pFileName);
     goto error;
   }
 
@@ -8115,7 +8113,7 @@ BOOL loadSaveCommandLists(uint8_t *pFileData, UDWORD filesize)
   auto psHeader = (COMMAND_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 'c' || psHeader->aFileType[1] != 'm' || psHeader->aFileType[2] != 'n' || psHeader->aFileType[3] != 'd')
   {
-    DBERROR(("loadSaveCommandList: Incorrect file type"));
+    Fatal("loadSaveCommandList: Incorrect file type");
     return FALSE;
   }
 
@@ -8126,7 +8124,7 @@ BOOL loadSaveCommandLists(uint8_t *pFileData, UDWORD filesize)
   if (psHeader->version <= CURRENT_VERSION_NUM) { if (!loadSaveCommandListsV(pFileData, filesize, psHeader->quantity)) return FALSE; }
   else
   {
-    DBERROR(("loadSaveCommandLists: Incorrect file format version"));
+    Fatal("loadSaveCommandLists: Incorrect file format version");
     return FALSE;
   }
   return TRUE;
@@ -8136,7 +8134,7 @@ BOOL loadSaveCommandListsV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids
 {
   if ((sizeof(SAVE_COMMAND) * numDroids + COMMAND_HEADER_SIZE) > filesize)
   {
-    DBERROR(("loadSaveCommand: unexpected end of file"));
+    Fatal("loadSaveCommand: unexpected end of file");
     return FALSE;
   }
 
@@ -8176,7 +8174,7 @@ BOOL writeCommandLists(char *pFileName)
   auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
   if (pFileData == nullptr)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
@@ -8211,17 +8209,17 @@ BOOL writeCommandLists(char *pFileName)
   FILE *pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
-    DBERROR(("Couldn't open file %s", pFileName));
+    Fatal("Couldn't open file %s", pFileName);
     goto error;
   }
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
-    DBERROR(("Write failed for %s", pFileName));
+    Fatal("Write failed for %s", pFileName);
     goto error;
   }
   if (fclose(pFile) != 0)
   {
-    DBERROR(("Couldn't close %s", pFileName));
+    Fatal("Couldn't close %s", pFileName);
     goto error;
   }
 
@@ -8263,7 +8261,7 @@ BOOL loadScriptState(char *pFileName)
   uint8_t *pFileData = DisplayBuffer;
   if (!loadFileToBuffer(pFileName, pFileData, displayBufferSize, &fileSize))
   {
-    DBERROR(("loadScriptState: couldn't load %s", pFileName));
+    Fatal("loadScriptState: couldn't load %s", pFileName);
     return FALSE;
   }
 
@@ -8294,12 +8292,12 @@ void setMapScroll()
   if (scrollMaxX > static_cast<SDWORD>(mapWidth))
   {
     scrollMaxX = mapWidth;
-    DBMB(("scrollMaxX was too big It has been set to map width"));
+    DebugTrace("scrollMaxX was too big It has been set to map width");
   }
   if (scrollMaxY > static_cast<SDWORD>(mapHeight))
   {
     scrollMaxY = mapHeight;
-    DBMB(("scrollMaxY was too big It has been set to map height"));
+    DebugTrace("scrollMaxY was too big It has been set to map height");
   }
 }
 
@@ -8361,7 +8359,7 @@ SDWORD getCompFromNamePreV7(UDWORD compType, char *pName)
       break;
     default:
       //COMP_UNKNOWN should be an error
-      DBERROR(("Invalid component type - game.c"));
+      Fatal("Invalid component type - game.c");
   }
 
   //find the stat with the same name
@@ -8370,7 +8368,7 @@ SDWORD getCompFromNamePreV7(UDWORD compType, char *pName)
     //get the translated name from the stat
     if (!strresGetIDNum(psStringRes, psStats->pName, &id))
     {
-      DBERROR(("Unable to find string resource for %s", getStatName(psStats) ));
+      Fatal("Unable to find string resource for %s", getStatName(psStats) );
       return -1;
     }
     //get the string from the id
@@ -8410,7 +8408,7 @@ SDWORD getStatFromNamePreV7(BOOL isFeature, char *pName)
     //get the translated name from the stat
     if (!strresGetIDNum(psStringRes, psStats->pName, &id))
     {
-      DBERROR(("Unable to find string resource for %s", getStatName(psStats) ));
+      Fatal("Unable to find string resource for %s", getStatName(psStats) );
       return -1;
     }
 
@@ -8461,7 +8459,7 @@ static BOOL getNameFromComp(UDWORD compType, char *pDest, UDWORD compIndex)
     case COMP_WEAPON:
       psStats = static_cast<BASE_STATS *>(asWeaponStats + compIndex);
       break;
-    default: DBERROR(("Invalid component type - game.c"));
+    default: Fatal("Invalid component type - game.c");
       return FALSE;
   }
 
@@ -8496,14 +8494,13 @@ BOOL plotStructurePreview(iSprite *backDropSprite, uint8_t scale, UDWORD offX, U
 
   uint8_t *pFileData = DisplayBuffer;
   if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
-    DBPRINTF(("plotStructurePreview: Fail1\n"));
+    DebugTrace("plotStructurePreview: Fail1\n");
 
   /* Check the file type */
   auto psHeader = (STRUCT_SAVEHEADER *) pFileData;
   if (psHeader->aFileType[0] != 's' || psHeader->aFileType[1] != 't' || psHeader->aFileType[2] != 'r' || psHeader->aFileType[3] != 'u')
   {
-    DBERROR(("plotStructurePreview: Incorrect file type"));
-    return FALSE;
+    Fatal("plotStructurePreview: Incorrect file type");
   }
 
   //increment to the start of the data

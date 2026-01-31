@@ -52,7 +52,7 @@ static SDWORD eventTraceLevel = 3;
 #ifdef _DEBUG
 #define DB_TRACE(x, level) \
 	if (eventTraceLevel >= (level)) \
-		DBPRINTF(x)
+		DebugTrace x
 #else
 #define DB_TRACE(x,level)
 #endif

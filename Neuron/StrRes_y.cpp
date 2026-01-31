@@ -183,7 +183,7 @@ void strres_error(const char* pMessage, ...)
   char* pText;
 
   strresGetErrorData(&line, &pText);
-  Fatal("RES file parse error:\n{} at line {}\nToken: {}", Text: '%s'\n", pMessage, line, strres_char, pText);
+  Fatal("RES file parse error:\n{} at line {}\nToken: {} Text: '{}'\n", pMessage, line, strres_char, pText);
 }
 
 /*

@@ -46,7 +46,7 @@ BOOL interpTrace;
 /* Print out trace info if tracing is turned on */
 #define TRCPRINTF(x) \
 	if (interpTrace) \
-		DBPRINTF(x)
+		DebugTrace x
 
 #ifndef NOSCRIPT
 

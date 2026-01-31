@@ -2631,12 +2631,18 @@
     <None Include="Assets\Texpages\Page-8-Player Buildings-Bases.pcx">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
-    <None Include="Assets\Texpages\Page-9-Player Buildings-Bases-Rockies.pcx">
+    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases-Rockies.pcx">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Texpages\Page-9-Player Buildings-Bases-Urban.pcx">
+      <FileType>Document</FileType>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases-Urban.pcx">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
+      <FileType>Document</FileType>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases.pcx">
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
+      <FileType>Document</FileType>
+    </Image>
     <None Include="Assets\Texpages\sky.pcx">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
@@ -5904,8 +5910,15 @@
     <Image Include="Assets\Texpages\Page-8-Player Buildings-Bases Urban.dds" />
     <Image Include="Assets\Texpages\Page-8-Player Buildings-Bases-Rockies.dds" />
     <Image Include="Assets\Texpages\Page-8-Player Buildings-Bases.dds" />
-    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases-Rockies.dds" />
-    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases-Urban.dds" />
+    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases-Rockies.dds">
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases-Urban.dds">
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
+    </Image>
+    <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases.dds">
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
+    </Image>
     <Image Include="Assets\Texpages\sky.dds" />
     <Image Include="Assets\Texpages\Slides\slide1.dds" />
     <Image Include="Assets\Texpages\Slides\slide2.dds" />

@@ -4105,7 +4105,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
       if (sBFormInit.id > IDOBJ_OBJEND)
       {
         // can't fit any more on the screen!
-        DBMB(("This is just a Warning!\n Max buttons have been allocated"));
+        DebugTrace("This is just a Warning!\n Max buttons have been allocated");
         break;
       }
     }
@@ -4972,7 +4972,7 @@ static BOOL _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
     if (sBFormInit.id > IDSTAT_END)
     {
       // can't fit any more on the screen!
-      DBMB(("This is just a Warning!\n Max buttons have been allocated"));
+      DebugTrace("This is just a Warning!\n Max buttons have been allocated");
       break;
     }
 

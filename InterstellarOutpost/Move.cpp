@@ -28,15 +28,6 @@
 #include "Scores.h"
 #include "Visibility.h"
 
-//#define DEBUG_DRIVE_SPEED
-#ifdef _DEBUG
-BOOL moveDoMessage;
-#undef DBP6
-#define DBP6( x ) \
-	if (moveDoMessage) \
-		DBPRINTF( x )
-#endif
-
 /* system definitions */
 #define	DROID_RUN_SOUND			1
 
