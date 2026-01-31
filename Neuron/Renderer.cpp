@@ -88,6 +88,7 @@ void Shutdown()
         s_pBackend = nullptr;
     }
 
+
     // Also shutdown legacy PIE system if it was used
     pie_ShutDown();
 }
@@ -95,6 +96,12 @@ void Shutdown()
 IRenderBackend* GetBackend()
 {
     return s_pBackend;
+}
+
+DX9Backend* GetDX9Backend()
+{
+    // Dynamic cast to DX9Backend - returns nullptr if not DX9
+    return dynamic_cast<DX9Backend*>(s_pBackend);
 }
 
 const BackendCaps* GetCaps()
@@ -108,73 +115,41 @@ const BackendCaps* GetCaps()
 // Frame Management
 //-----------------------------------------------------------------------------
 
+
 void BeginFrame()
 {
-    if (s_pBackend)
-    {
-        s_pBackend->BeginFrame();
-    }
-    else
-    {
-        // Legacy fallback
-        pie_GlobalRenderBegin();
-    }
+    // Use legacy path only - it handles BeginScene via pie_GlobalRenderBegin -> BeginSceneD3D
+    // The legacy d3drender.cpp functions use g_sD3DGlob.pDevice which was set by InitD3D()
+    pie_GlobalRenderBegin();
 }
 
 void EndFrame()
 {
-    if (s_pBackend)
-    {
-        s_pBackend->EndFrame();
-    }
-    else
-    {
-        // Legacy fallback
-        pie_GlobalRenderEnd();
-    }
+    // Use legacy path only - it handles EndScene via pie_GlobalRenderEnd -> EndSceneD3D
+    pie_GlobalRenderEnd();
 }
 
 void Present(ClearMode clearMode)
 {
-    if (s_pBackend)
+    // Use legacy path for consistency with BeginFrame/EndFrame
+    // pie_ScreenFlip handles the actual D3D9 Present() call via screenFlip()
+    CLEAR_MODE legacyClear;
+    switch (clearMode)
     {
-        // Clear based on mode
-        switch (clearMode)
-        {
-            case ClearMode::Black:
-                s_pBackend->Clear(true, true, 0x00000000, 1.0f);
-                break;
-            case ClearMode::Fog:
-                s_pBackend->Clear(true, true, s_fogColor, 1.0f);
-                break;
-            case ClearMode::None:
-            default:
-                // No clear
-                break;
-        }
-        s_pBackend->Present(true);
+        case ClearMode::None:
+            legacyClear = CLEAR_OFF;
+            break;
+        case ClearMode::Black:
+            legacyClear = CLEAR_BLACK;
+            break;
+        case ClearMode::Fog:
+            legacyClear = CLEAR_FOG;
+            break;
+        default:
+            legacyClear = CLEAR_BLACK;
+            break;
     }
-    else
-    {
-        // Legacy fallback
-        CLEAR_MODE legacyClear;
-        switch (clearMode)
-        {
-            case ClearMode::None:
-                legacyClear = CLEAR_OFF;
-                break;
-            case ClearMode::Black:
-                legacyClear = CLEAR_BLACK;
-                break;
-            case ClearMode::Fog:
-                legacyClear = CLEAR_FOG;
-                break;
-            default:
-                legacyClear = CLEAR_BLACK;
-                break;
-        }
-        pie_ScreenFlip(legacyClear);
-    }
+    pie_ScreenFlip(legacyClear);
 }
 
 //-----------------------------------------------------------------------------

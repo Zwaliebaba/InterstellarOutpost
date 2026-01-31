@@ -2,15 +2,12 @@
  * DX9Backend.cpp
  *
  * DirectX 9 implementation of IRenderBackend.
- *
- * NOTE: This backend can operate in two modes:
- * 1. Shared mode: Uses DeviceManager's device (preferred)
- * 2. Standalone mode: Creates its own device (legacy fallback)
+ * This is the SOLE OWNER of the D3D9 device.
  */
 #include "pch.h"
 #include "DX9Backend.h"
-#include "DeviceManager.h"
 #include <cstring>
+#include <algorithm>
 
 // Link D3D9 library
 #pragma comment(lib, "d3d9.lib")
@@ -20,12 +17,13 @@
 //=============================================================================
 
 DX9Backend::DX9Backend()
-    : m_pD3D(nullptr)
-    , m_pDevice(nullptr)
-    , m_hwnd(nullptr)
+    : m_hwnd(nullptr)
     , m_initialized(false)
     , m_inScene(false)
-    , m_useSharedDevice(false)
+    , m_deviceState(DX9DeviceState::Shutdown)
+    , m_screenWidth(640)
+    , m_screenHeight(480)
+    , m_windowed(true)
     , m_nextHandle(1)
     , m_currentPipelineState(PipelineStateHandle::Invalid())
     , m_currentVertexBuffer(VertexBufferHandle::Invalid())
@@ -52,147 +50,57 @@ DX9Backend::~DX9Backend()
 bool DX9Backend::Initialize(HWND hwnd, uint32_t width, uint32_t height, bool windowed)
 {
     if (m_initialized)
-        return true;
-
-    m_hwnd = hwnd;
-
-    /*
-     * Check if DeviceManager is already initialized.
-     * If so, use its device instead of creating our own.
-     * This prevents duplicate device ownership.
-     */
-    if (DeviceManager::Get().IsInitialized())
     {
-        m_pD3D = DeviceManager::Get().GetD3D();
-        m_pDevice = DeviceManager::Get().GetDevice();
-        m_useSharedDevice = true;
-
-        if (m_pD3D && m_pDevice)
-        {
-            // Copy present params from DeviceManager
-            memcpy(&m_presentParams, &DeviceManager::Get().GetPresentParams(), sizeof(m_presentParams));
-            
-            // Get adapter info
-            const DeviceCaps& devCaps = DeviceManager::Get().GetCaps();
-            strncpy_s(m_caps.adapterName, devCaps.adapterName, sizeof(m_caps.adapterName) - 1);
-            
-            // Get device capabilities
-            m_pDevice->GetDeviceCaps(&m_d3dCaps);
-            
-            // Fill capabilities structure
-            m_caps.maxTextureWidth = m_d3dCaps.MaxTextureWidth;
-            m_caps.maxTextureHeight = m_d3dCaps.MaxTextureHeight;
-            m_caps.maxAnisotropy = m_d3dCaps.MaxAnisotropy;
-            m_caps.supportsNPOT = (m_d3dCaps.TextureCaps & D3DPTEXTURECAPS_POW2) == 0;
-            m_caps.supportsDXT = true;
-            m_caps.supportsHardwareTL = (m_d3dCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) != 0;
-
-            m_initialized = true;
-            return true;
-        }
+        DBPRINTF(("DX9Backend: Already initialized\n"));
+        return true;
     }
 
-    /*
-     * Fallback: Create our own device (standalone mode)
-     * This path is used when Renderer::Initialize() is called
-     * before DeviceManager is initialized.
-     */
-    m_useSharedDevice = false;
+    if (!hwnd)
+    {
+        DBERROR(("DX9Backend: Invalid window handle"));
+        return false;
+    }
 
     m_hwnd = hwnd;
+    m_screenWidth = width;
+    m_screenHeight = height;
+    m_windowed = windowed;
 
     // Create Direct3D9 object
-    m_pD3D = Direct3DCreate9(D3D_SDK_VERSION);
-    if (!m_pD3D)
+    IDirect3D9* pD3D = Direct3DCreate9(D3D_SDK_VERSION);
+    if (!pD3D)
+    {
+        DBERROR(("DX9Backend: Failed to create Direct3D9 object"));
         return false;
+    }
+    m_pD3D.attach(pD3D);  // Takes ownership without AddRef
 
-    // Get adapter info
+    // Get adapter info for capabilities
     D3DADAPTER_IDENTIFIER9 adapterInfo;
     if (SUCCEEDED(m_pD3D->GetAdapterIdentifier(D3DADAPTER_DEFAULT, 0, &adapterInfo)))
     {
         strncpy_s(m_caps.adapterName, adapterInfo.Description, sizeof(m_caps.adapterName) - 1);
+        DBPRINTF(("DX9Backend: Adapter: %s\n", m_caps.adapterName));
     }
 
-    // Setup present parameters
-    m_presentParams.Windowed = windowed ? TRUE : FALSE;
-    m_presentParams.SwapEffect = D3DSWAPEFFECT_DISCARD;
-    m_presentParams.BackBufferFormat = windowed ? D3DFMT_UNKNOWN : D3DFMT_X8R8G8B8;
-    m_presentParams.BackBufferWidth = width;
-    m_presentParams.BackBufferHeight = height;
-    m_presentParams.BackBufferCount = 1;
-    m_presentParams.EnableAutoDepthStencil = TRUE;
-    m_presentParams.AutoDepthStencilFormat = D3DFMT_D24S8;
-    m_presentParams.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
-    m_presentParams.hDeviceWindow = hwnd;
+    // Setup present parameters and create device
+    SetupPresentParams(!windowed, width, height);
 
-    // Try hardware vertex processing first
-    HRESULT hr = m_pD3D->CreateDevice(
-        D3DADAPTER_DEFAULT,
-        D3DDEVTYPE_HAL,
-        hwnd,
-        D3DCREATE_HARDWARE_VERTEXPROCESSING,
-        &m_presentParams,
-        &m_pDevice
-    );
-
-    if (FAILED(hr))
+    if (!CreateDeviceInternal())
     {
-        // Fall back to software vertex processing
-        hr = m_pD3D->CreateDevice(
-            D3DADAPTER_DEFAULT,
-            D3DDEVTYPE_HAL,
-            hwnd,
-            D3DCREATE_SOFTWARE_VERTEXPROCESSING,
-            &m_presentParams,
-            &m_pDevice
-        );
-    }
-
-    if (FAILED(hr))
-    {
-        m_pD3D->Release();
         m_pD3D = nullptr;
         return false;
     }
 
-    // Get device capabilities
-    m_pDevice->GetDeviceCaps(&m_d3dCaps);
-
-    // Fill capabilities structure
-    m_caps.maxTextureWidth = m_d3dCaps.MaxTextureWidth;
-    m_caps.maxTextureHeight = m_d3dCaps.MaxTextureHeight;
-    m_caps.maxAnisotropy = m_d3dCaps.MaxAnisotropy;
-    m_caps.supportsNPOT = (m_d3dCaps.TextureCaps & D3DPTEXTURECAPS_POW2) == 0;
-    m_caps.supportsDXT = true; // Assume DXT support
-    m_caps.supportsHardwareTL = (m_d3dCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) != 0;
-
-    // Set default render states
-    m_pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
-    m_pDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
-    m_pDevice->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
-    m_pDevice->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
-    m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
-    m_pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
-
-    // Set default texture states
-    m_pDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-    m_pDevice->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-    m_pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-    m_pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-    m_pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-    m_pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
-
-    // Set default sampler states
-    m_pDevice->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
-    m_pDevice->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
-    m_pDevice->SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
-    m_pDevice->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
-    m_pDevice->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
-
-    // Set FVF for transformed vertices
-    m_pDevice->SetFVF(DX9_FVF_TLVERTEX);
+    // Query full device capabilities
+    QueryCapabilities();
 
     m_initialized = true;
+    m_deviceState = DX9DeviceState::OK;
+
+    DBPRINTF(("DX9Backend: Initialized successfully (%dx%d, %s)\n",
+              width, height, windowed ? "windowed" : "fullscreen"));
+
     return true;
 }
 
@@ -200,6 +108,13 @@ void DX9Backend::Shutdown()
 {
     if (!m_initialized)
         return;
+
+    DBPRINTF(("DX9Backend: Shutting down\n"));
+
+    m_deviceState = DX9DeviceState::Shutdown;
+
+    // Notify observers before shutdown
+    NotifyDeviceLost();
 
     // Release all textures
     for (auto& pair : m_textures)
@@ -227,32 +142,17 @@ void DX9Backend::Shutdown()
 
     m_pipelineStates.clear();
 
-    /*
-     * Only release device/D3D if we created them ourselves.
-     * If using shared device from DeviceManager, just clear pointers.
-     */
-    if (!m_useSharedDevice)
-    {
-        if (m_pDevice)
-        {
-            m_pDevice->Release();
-            m_pDevice = nullptr;
-        }
+    // Release surfaces first (they depend on the device)
+    ReleaseSurfaces();
 
-        if (m_pD3D)
-        {
-            m_pD3D->Release();
-            m_pD3D = nullptr;
-        }
-    }
-    else
-    {
-        // Just clear pointers - DeviceManager owns these
-        m_pDevice = nullptr;
-        m_pD3D = nullptr;
-    }
+    // Release device and D3D object (com_ptr handles Release automatically)
+    m_pDevice = nullptr;
+    m_pD3D = nullptr;
 
     m_initialized = false;
+    m_hwnd = nullptr;
+
+    DBPRINTF(("DX9Backend: Shutdown complete\n"));
 }
 
 const BackendCaps& DX9Backend::GetCaps() const
@@ -265,11 +165,12 @@ bool DX9Backend::Resize(uint32_t width, uint32_t height)
     if (!m_initialized || !m_pDevice)
         return false;
 
+    m_screenWidth = width;
+    m_screenHeight = height;
     m_presentParams.BackBufferWidth = width;
     m_presentParams.BackBufferHeight = height;
 
-    HRESULT hr = m_pDevice->Reset(&m_presentParams);
-    return SUCCEEDED(hr);
+    return ResetDevice();
 }
 
 bool DX9Backend::CheckDeviceState(bool hasFocus)
@@ -279,19 +180,338 @@ bool DX9Backend::CheckDeviceState(bool hasFocus)
 
     HRESULT hr = m_pDevice->TestCooperativeLevel();
 
-    if (hr == D3DERR_DEVICELOST)
+    if (hr == D3D_OK)
     {
-        // Device is lost, can't do anything yet
+        if (m_deviceState != DX9DeviceState::OK)
+        {
+            m_deviceState = DX9DeviceState::OK;
+        }
+        return true;
+    }
+    else if (hr == D3DERR_DEVICELOST)
+    {
+        if (m_deviceState != DX9DeviceState::Lost)
+        {
+            DBPRINTF(("DX9Backend: Device lost\n"));
+            m_deviceState = DX9DeviceState::Lost;
+            NotifyDeviceLost();
+        }
         return false;
     }
     else if (hr == D3DERR_DEVICENOTRESET)
     {
-        // Device is ready to be reset
-        hr = m_pDevice->Reset(&m_presentParams);
-        return SUCCEEDED(hr);
+        if (m_deviceState != DX9DeviceState::NotReset)
+        {
+            DBPRINTF(("DX9Backend: Device ready for reset\n"));
+            m_deviceState = DX9DeviceState::NotReset;
+        }
+        // Attempt automatic reset
+        return ResetDevice();
     }
 
+    return false;
+}
+
+//=============================================================================
+// Device Management (Internal)
+//=============================================================================
+
+bool DX9Backend::CreateDeviceInternal()
+{
+    if (!m_pD3D)
+        return false;
+
+    // Try hardware vertex processing first
+    HRESULT hr = m_pD3D->CreateDevice(
+        D3DADAPTER_DEFAULT,
+        D3DDEVTYPE_HAL,
+        m_hwnd,
+        D3DCREATE_HARDWARE_VERTEXPROCESSING,
+        &m_presentParams,
+        m_pDevice.put()
+    );
+
+    if (FAILED(hr))
+    {
+        DBPRINTF(("DX9Backend: Hardware T&L failed (0x%x), trying software\n", hr));
+
+        // Fall back to software vertex processing
+        hr = m_pD3D->CreateDevice(
+            D3DADAPTER_DEFAULT,
+            D3DDEVTYPE_HAL,
+            m_hwnd,
+            D3DCREATE_SOFTWARE_VERTEXPROCESSING,
+            &m_presentParams,
+            m_pDevice.put()
+        );
+    }
+
+    if (FAILED(hr))
+    {
+        DBERROR(("DX9Backend: Failed to create D3D9 device (0x%x)", hr));
+        return false;
+    }
+
+    SetDefaultRenderStates();
+
+    DBPRINTF(("DX9Backend: Device created successfully\n"));
     return true;
+}
+
+void DX9Backend::SetupPresentParams(bool fullScreen, uint32_t width, uint32_t height)
+{
+    memset(&m_presentParams, 0, sizeof(m_presentParams));
+
+    m_presentParams.Windowed = !fullScreen;
+    m_presentParams.SwapEffect = D3DSWAPEFFECT_DISCARD;
+    m_presentParams.BackBufferCount = 1;
+    m_presentParams.hDeviceWindow = m_hwnd;
+    m_presentParams.PresentationInterval = D3DPRESENT_INTERVAL_ONE;  // VSync
+
+    if (fullScreen)
+    {
+        m_presentParams.BackBufferWidth = width;
+        m_presentParams.BackBufferHeight = height;
+        m_presentParams.BackBufferFormat = D3DFMT_X8R8G8B8;
+        m_presentParams.FullScreen_RefreshRateInHz = D3DPRESENT_RATE_DEFAULT;
+    }
+    else
+    {
+        // Windowed mode - use desktop format
+        D3DDISPLAYMODE desktopMode;
+        if (SUCCEEDED(m_pD3D->GetAdapterDisplayMode(D3DADAPTER_DEFAULT, &desktopMode)))
+        {
+            m_presentParams.BackBufferFormat = desktopMode.Format;
+        }
+        else
+        {
+            m_presentParams.BackBufferFormat = D3DFMT_UNKNOWN;
+        }
+        m_presentParams.BackBufferWidth = width;
+        m_presentParams.BackBufferHeight = height;
+    }
+
+    // Enable depth buffer
+    m_presentParams.EnableAutoDepthStencil = TRUE;
+    m_presentParams.AutoDepthStencilFormat = FindDepthStencilFormat(m_presentParams.BackBufferFormat);
+
+    // No multisampling
+    m_presentParams.MultiSampleType = D3DMULTISAMPLE_NONE;
+    m_presentParams.MultiSampleQuality = 0;
+}
+
+D3DFORMAT DX9Backend::FindDepthStencilFormat(D3DFORMAT backBufferFormat)
+{
+    D3DFORMAT depthFormats[] = {
+        D3DFMT_D24S8,    // 24-bit depth, 8-bit stencil
+        D3DFMT_D24X8,    // 24-bit depth, no stencil
+        D3DFMT_D16,      // 16-bit depth
+        D3DFMT_D32,      // 32-bit depth
+    };
+
+    for (int i = 0; i < ARRAYSIZE(depthFormats); i++)
+    {
+        HRESULT hr = m_pD3D->CheckDeviceFormat(
+            D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, backBufferFormat,
+            D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, depthFormats[i]);
+
+        if (SUCCEEDED(hr))
+        {
+            hr = m_pD3D->CheckDepthStencilMatch(
+                D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, backBufferFormat,
+                backBufferFormat, depthFormats[i]);
+
+            if (SUCCEEDED(hr))
+            {
+                return depthFormats[i];
+            }
+        }
+    }
+
+    return D3DFMT_D16;  // Fallback
+}
+
+void DX9Backend::SetDefaultRenderStates()
+{
+    if (!m_pDevice)
+        return;
+
+    // Set default render states
+    m_pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
+    m_pDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+    m_pDevice->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
+    m_pDevice->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+    m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+    m_pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+
+    // IMPORTANT: Explicitly disable fog - D3D9 default may have fog enabled
+    m_pDevice->SetRenderState(D3DRS_FOGENABLE, FALSE);
+    m_pDevice->SetRenderState(D3DRS_FOGCOLOR, 0x00000000);
+
+    // Set default texture states
+    m_pDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+    m_pDevice->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    m_pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    m_pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+    m_pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+    m_pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+
+    // Set default sampler states
+    m_pDevice->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+    m_pDevice->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+    m_pDevice->SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+    m_pDevice->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+    m_pDevice->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
+
+    // Set FVF for transformed vertices
+    m_pDevice->SetFVF(DX9_FVF_TLVERTEX);
+}
+
+void DX9Backend::QueryCapabilities()
+{
+    if (!m_pDevice)
+        return;
+
+    m_pDevice->GetDeviceCaps(&m_d3dCaps);
+
+    m_caps.maxTextureWidth = m_d3dCaps.MaxTextureWidth;
+    m_caps.maxTextureHeight = m_d3dCaps.MaxTextureHeight;
+    m_caps.maxAnisotropy = m_d3dCaps.MaxAnisotropy;
+    m_caps.supportsHardwareTL = (m_d3dCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) != 0;
+    m_caps.supportsNPOT = (m_d3dCaps.TextureCaps & D3DPTEXTURECAPS_POW2) == 0;
+    m_caps.supportsDXT = true;
+
+    DBPRINTF(("DX9Backend: Max texture: %dx%d, HW T&L: %s\n",
+              m_caps.maxTextureWidth, m_caps.maxTextureHeight,
+              m_caps.supportsHardwareTL ? "Yes" : "No"));
+}
+
+//=============================================================================
+// Surface Access
+//=============================================================================
+
+IDirect3DSurface9* DX9Backend::GetBackBuffer()
+{
+    if (!m_pDevice)
+        return nullptr;
+
+    // Refresh back buffer reference if needed
+    if (!m_pBackBuffer)
+    {
+        IDirect3DSurface9* pSurface = nullptr;
+        if (SUCCEEDED(m_pDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pSurface)))
+        {
+            m_pBackBuffer.attach(pSurface);  // Takes ownership
+        }
+    }
+
+    return m_pBackBuffer.get();
+}
+
+IDirect3DSurface9* DX9Backend::GetDepthStencil()
+{
+    if (!m_pDevice)
+        return nullptr;
+
+    // Refresh depth stencil reference if needed
+    if (!m_pDepthStencil)
+    {
+        IDirect3DSurface9* pSurface = nullptr;
+        if (SUCCEEDED(m_pDevice->GetDepthStencilSurface(&pSurface)))
+        {
+            m_pDepthStencil.attach(pSurface);  // Takes ownership
+        }
+    }
+
+    return m_pDepthStencil.get();
+}
+
+void DX9Backend::ReleaseSurfaces()
+{
+    m_pBackBuffer = nullptr;
+    m_pDepthStencil = nullptr;
+}
+
+//=============================================================================
+// Device Reset
+//=============================================================================
+
+bool DX9Backend::ResetDevice()
+{
+    if (!m_pDevice)
+        return false;
+
+    DBPRINTF(("DX9Backend: Resetting device\n"));
+    m_deviceState = DX9DeviceState::Resetting;
+
+    // Notify observers to release resources
+    NotifyDeviceLost();
+
+    // Release surfaces before reset
+    ReleaseSurfaces();
+
+    // Perform the reset
+    HRESULT hr = m_pDevice->Reset(&m_presentParams);
+    if (FAILED(hr))
+    {
+        DBERROR(("DX9Backend: Device reset failed (0x%x)", hr));
+        m_deviceState = DX9DeviceState::Lost;
+        return false;
+    }
+
+    // Restore default render states
+    SetDefaultRenderStates();
+
+    m_deviceState = DX9DeviceState::OK;
+
+    // Notify observers to recreate resources
+    NotifyDeviceReset();
+
+    DBPRINTF(("DX9Backend: Device reset successful\n"));
+    return true;
+}
+
+//=============================================================================
+// Observer Pattern
+//=============================================================================
+
+void DX9Backend::AddObserver(IDX9DeviceObserver* observer)
+{
+    if (observer)
+    {
+        auto it = std::find(m_observers.begin(), m_observers.end(), observer);
+        if (it == m_observers.end())
+        {
+            m_observers.push_back(observer);
+        }
+    }
+}
+
+void DX9Backend::RemoveObserver(IDX9DeviceObserver* observer)
+{
+    auto it = std::find(m_observers.begin(), m_observers.end(), observer);
+    if (it != m_observers.end())
+    {
+        m_observers.erase(it);
+    }
+}
+
+void DX9Backend::NotifyDeviceLost()
+{
+    for (auto* observer : m_observers)
+    {
+        if (observer)
+            observer->OnDeviceLost();
+    }
+}
+
+void DX9Backend::NotifyDeviceReset()
+{
+    for (auto* observer : m_observers)
+    {
+        if (observer)
+            observer->OnDeviceReset();
+    }
 }
 
 //=============================================================================
@@ -300,22 +520,24 @@ bool DX9Backend::CheckDeviceState(bool hasFocus)
 
 void DX9Backend::BeginFrame()
 {
-    if (!m_initialized || !m_pDevice || m_inScene)
+    if (!m_initialized || !m_pDevice)
         return;
 
     m_frameDrawCalls = 0;
     m_frameTriangles = 0;
-
-    m_pDevice->BeginScene();
+    
+    // NOTE: BeginScene is called by legacy path (BeginSceneD3D in d3drender.cpp)
+    // through pie_GlobalRenderBegin(). We don't call it here to avoid double calls.
     m_inScene = true;
 }
 
 void DX9Backend::EndFrame()
 {
-    if (!m_initialized || !m_pDevice || !m_inScene)
+    if (!m_initialized || !m_pDevice)
         return;
 
-    m_pDevice->EndScene();
+    // NOTE: EndScene is called by legacy path (EndSceneD3D in d3drender.cpp)
+    // through pie_GlobalRenderEnd(). We don't call it here to avoid double calls.
     m_inScene = false;
 }
 

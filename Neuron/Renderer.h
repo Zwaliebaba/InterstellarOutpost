@@ -30,6 +30,9 @@ struct IMAGEDEF;
 enum _screenType;
 using SCREENTYPE = enum _screenType;
 
+// Forward declaration for DX9Backend
+class DX9Backend;
+
 namespace Renderer
 {
     //-------------------------------------------------------------------------
@@ -67,6 +70,12 @@ namespace Renderer
      * @return  Pointer to active backend, or nullptr if not initialized
      */
     IRenderBackend* GetBackend();
+
+    /*
+     * Get the DX9 backend (for legacy code that needs direct D3D9 access).
+     * Returns nullptr if backend is not DX9 or not initialized.
+     */
+    DX9Backend* GetDX9Backend();
 
     /*
      * Get backend capabilities.

@@ -1,7 +1,8 @@
 #include "pch.h"
 #include "d3drender.h"
 #include "dx6TexMan.h"
-#include "DeviceManager.h"
+#include "Renderer.h"
+#include "DX9Backend.h"
 #include "piePalette.h"
 #include "tex.h"
 #include "Screen.h"
@@ -22,6 +23,15 @@ struct TEXTURECONTAINER_D3D9
 static TEXTURECONTAINER_D3D9 aTextures[MAX_TEX_PAGES];
 static IDirect3DTexture9* pRadarTexture = nullptr;
 static SDWORD radarTexSize = BIG_TEXTURE_SIZE;
+
+/*
+ * Helper to get D3D device from Renderer
+ */
+static IDirect3DDevice9* GetD3DDevice()
+{
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  return backend ? backend->GetDevice() : nullptr;
+}
 
 /*
  *	Local ProtoTypes
@@ -60,7 +70,7 @@ static BOOL ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height)
  */
 BOOL dtm_Initialize(void)
 {
-  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
+  IDirect3DDevice9* pDevice = GetD3DDevice();
   if (pDevice == nullptr)
   {
     DBERROR(("dtm_Initialize: D3D9 device not available"));
@@ -141,7 +151,7 @@ BOOL dtm_RestoreTextures(void)
  */
 BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD height, D3DFORMAT format)
 {
-  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
+  IDirect3DDevice9* pDevice = GetD3DDevice();
   if (pDevice == nullptr || ppTexture == nullptr)
     return FALSE;
 
@@ -241,7 +251,7 @@ BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD heigh
 
 void dtm_SetTexturePage(SDWORD i)
 {
-  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
+  IDirect3DDevice9* pDevice = GetD3DDevice();
   if (pDevice == nullptr)
     return;
 
@@ -377,7 +387,7 @@ SDWORD dtm_GetRadarTexImageSize(void)
 
 void dx6_SetBilinear(BOOL bBilinearOn)
 {
-  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
+  IDirect3DDevice9* pDevice = GetD3DDevice();
   if (pDevice == nullptr)
     return;
 
@@ -389,7 +399,7 @@ void dx6_SetBilinear(BOOL bBilinearOn)
 
 void SetTextureStageStates(void)
 {
-  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
+  IDirect3DDevice9* pDevice = GetD3DDevice();
   if (pDevice == nullptr)
     return;
 

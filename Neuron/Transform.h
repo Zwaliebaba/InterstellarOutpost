@@ -14,8 +14,6 @@
 #pragma once
 
 #include <DirectXMath.h>
-#include <cstdint>
-#include <cmath>
 #include "pieTypes.h"
 #include "piedef.h"
 

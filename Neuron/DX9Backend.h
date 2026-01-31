@@ -2,7 +2,13 @@
  * DX9Backend.h
  *
  * DirectX 9 implementation of IRenderBackend.
- * Wraps all D3D9 functionality behind the abstract interface.
+ * This is the SOLE OWNER of the D3D9 device - no DeviceManager needed.
+ *
+ * Features:
+ * - Full device lifecycle management (create, lost, reset, shutdown)
+ * - Observer pattern for device state changes
+ * - Resource management (textures, buffers, pipeline states)
+ * - RAII via winrt::com_ptr for D3D objects
  *
  * This is the ONLY file that should include d3d9.h in the rendering system.
  * All D3D9-specific code is isolated here.
@@ -13,9 +19,40 @@
 #include <d3d9.h>
 #include <vector>
 #include <unordered_map>
+#include <winrt/base.h>  // For winrt::com_ptr
+
+using winrt::com_ptr;
 
 // D3D9-specific FVF for transformed vertices
 #define DX9_FVF_TLVERTEX (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)
+
+/*
+ * Device state enumeration
+ */
+enum class DX9DeviceState
+{
+    OK,             // Device is ready for rendering
+    Lost,           // Device is lost, cannot render
+    NotReset,       // Device can be reset
+    Resetting,      // Device is being reset
+    Shutdown        // Device is shutting down
+};
+
+/*
+ * Observer interface for device state changes.
+ * Implement this to receive notifications about device loss/reset.
+ */
+class IDX9DeviceObserver
+{
+public:
+    virtual ~IDX9DeviceObserver() = default;
+
+    // Called before device reset - release D3DPOOL_DEFAULT resources
+    virtual void OnDeviceLost() = 0;
+
+    // Called after successful device reset - recreate resources
+    virtual void OnDeviceReset() = 0;
+};
 
 /*
  * Internal texture resource data.
@@ -60,6 +97,7 @@ struct DX9PipelineStateData
 
 /*
  * DirectX 9 backend implementation.
+ * This class is the SOLE OWNER of the D3D9 device.
  */
 class DX9Backend : public IRenderBackend
 {
@@ -145,8 +183,34 @@ public:
     // DX9-Specific Accessors (for legacy code during transition)
     //=========================================================================
 
-    IDirect3D9* GetD3D() const { return m_pD3D; }
-    IDirect3DDevice9* GetDevice() const { return m_pDevice; }
+    IDirect3D9* GetD3D() const { return m_pD3D.get(); }
+    IDirect3DDevice9* GetDevice() const { return m_pDevice.get(); }
+    IDirect3DSurface9* GetBackBuffer();
+    IDirect3DSurface9* GetDepthStencil();
+    const D3DPRESENT_PARAMETERS& GetPresentParams() const { return m_presentParams; }
+
+    //=========================================================================
+    // Device State Management
+    //=========================================================================
+
+    DX9DeviceState GetDeviceState() const { return m_deviceState; }
+    bool ResetDevice();
+
+    //=========================================================================
+    // Observer Pattern
+    //=========================================================================
+
+    void AddObserver(IDX9DeviceObserver* observer);
+    void RemoveObserver(IDX9DeviceObserver* observer);
+
+    //=========================================================================
+    // Screen Info
+    //=========================================================================
+
+    uint32_t GetScreenWidth() const { return m_screenWidth; }
+    uint32_t GetScreenHeight() const { return m_screenHeight; }
+    bool IsWindowed() const { return m_windowed; }
+    HWND GetHWND() const { return m_hwnd; }
 
 private:
     // D3D9 format conversion helpers
@@ -169,15 +233,32 @@ private:
     // Primitive count calculation
     uint32_t CalculatePrimitiveCount(PrimitiveTopology topology, uint32_t vertexOrIndexCount);
 
+    // Internal device creation helpers
+    bool CreateDeviceInternal();
+    void SetupPresentParams(bool fullScreen, uint32_t width, uint32_t height);
+    D3DFORMAT FindDepthStencilFormat(D3DFORMAT backBufferFormat);
+    void SetDefaultRenderStates();
+    void QueryCapabilities();
+    void ReleaseSurfaces();
+    void NotifyDeviceLost();
+    void NotifyDeviceReset();
+
 private:
-// Core D3D9 objects
-IDirect3D9* m_pD3D;
-IDirect3DDevice9* m_pDevice;
-D3DPRESENT_PARAMETERS m_presentParams;
-HWND m_hwnd;
-bool m_initialized;
-bool m_inScene;
-bool m_useSharedDevice;      // TRUE if using DeviceManager's device
+    // Core D3D9 objects - using com_ptr for RAII
+    com_ptr<IDirect3D9> m_pD3D;
+    com_ptr<IDirect3DDevice9> m_pDevice;
+    com_ptr<IDirect3DSurface9> m_pBackBuffer;
+    com_ptr<IDirect3DSurface9> m_pDepthStencil;
+    D3DPRESENT_PARAMETERS m_presentParams;
+    HWND m_hwnd;
+
+    // State
+    bool m_initialized;
+    bool m_inScene;
+    DX9DeviceState m_deviceState;
+    uint32_t m_screenWidth;
+    uint32_t m_screenHeight;
+    bool m_windowed;
 
     // Device capabilities
     BackendCaps m_caps;
@@ -201,6 +282,9 @@ bool m_useSharedDevice;      // TRUE if using DeviceManager's device
     // Frame statistics
     mutable uint32_t m_frameDrawCalls;
     mutable uint32_t m_frameTriangles;
+
+    // Observers
+    std::vector<IDX9DeviceObserver*> m_observers;
 };
 
 /*

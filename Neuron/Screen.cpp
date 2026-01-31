@@ -4,13 +4,14 @@
  * DirectX 9 Display System Implementation
  * Handles device creation, present, and screen management
  *
- * NOTE: Device ownership has been moved to DeviceManager.
- * This file now forwards most device operations to DeviceManager
- * while maintaining backward compatibility with existing code.
+ * NOTE: Device ownership is in DX9Backend (via Renderer).
+ * This file maintains backward compatibility with existing code.
  */
 #include "pch.h"
 #include "FrameInt.h"
-#include "DeviceManager.h"
+#include "Renderer.h"
+#include "DX9Backend.h"
+#include "d3drender.h"
 
 /* The Current screen size and bit depth */
 UDWORD screenWidth = 0;
@@ -28,14 +29,13 @@ extern HWND hWndMain;
 
 /*
  * LEGACY COMPATIBILITY:
- * These pointers now forward to DeviceManager.
- * They are kept for code that directly references them.
- * New code should use DeviceManager::Get().GetDevice() instead.
+ * These pointers are cached from DX9Backend for legacy code.
+ * New code should use Renderer::GetDX9Backend()->GetDevice() instead.
  */
-IDirect3D9* g_pD3D = nullptr;           // Updated by screenInitialize
-IDirect3DDevice9* g_pD3DDevice = nullptr;  // Updated by screenInitialize
+IDirect3D9* g_pD3D = nullptr;
+IDirect3DDevice9* g_pD3DDevice = nullptr;
 
-// These are now managed by DeviceManager
+// Cached from DX9Backend
 static IDirect3DSurface9* g_pBackBuffer = nullptr;
 static IDirect3DSurface9* g_pDepthStencil = nullptr;
 static D3DPRESENT_PARAMETERS g_d3dpp;
@@ -63,6 +63,16 @@ HANDLE hScreenFlipSemaphore;
 
 static UWORD* pBackDropData = nullptr;
 static BOOL bBackDrop = FALSE;
+static IDirect3DTexture9* pBackDropTexture = nullptr;
+static BOOL bBackDropTextureDirty = TRUE;
+
+// Vertex structure for backdrop quad
+struct BACKDROP_VERTEX
+{
+  float x, y, z, rhw;
+  float u, v;
+};
+#define BACKDROP_FVF (D3DFVF_XYZRHW | D3DFVF_TEX1)
 
 //fog
 D3DCOLOR fogColour = 0;
@@ -303,41 +313,59 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
   displayMode = MODE_BOTH;
 
   /*
-   * Initialize via DeviceManager (new unified path)
+   * Initialize via Renderer (which creates DX9Backend)
    */
-  if (!DeviceManager::Get().Initialize(hWindow, width, height, !fullScreen))
+  if (!Renderer::Initialize(hWindow, width, height, !fullScreen, FALSE))
   {
     /* Try the other mode if the requested mode failed */
     if (fullScreen)
     {
-      DBPRINTF(("D3D9: Fullscreen failed, trying windowed via DeviceManager\n"));
+      DBPRINTF(("D3D9: Fullscreen failed, trying windowed via Renderer\n"));
       screenMode = SCREEN_WINDOWED;
       SetupWindowForMode(FALSE, width, height);
-      if (!DeviceManager::Get().Initialize(hWindow, width, height, TRUE))
+      if (!Renderer::Initialize(hWindow, width, height, TRUE, FALSE))
       {
         return FALSE;
       }
     }
     else
     {
-      DBPRINTF(("D3D9: Windowed failed, trying fullscreen via DeviceManager\n"));
+      DBPRINTF(("D3D9: Windowed failed, trying fullscreen via Renderer\n"));
       screenMode = SCREEN_FULLSCREEN;
       SetupWindowForMode(TRUE, width, height);
-      if (!DeviceManager::Get().Initialize(hWindow, width, height, FALSE))
+      if (!Renderer::Initialize(hWindow, width, height, FALSE, FALSE))
       {
         return FALSE;
       }
     }
   }
 
+  /* Get DX9Backend for legacy pointer access */
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  if (!backend)
+  {
+    DBERROR(("screenInitialize: Failed to get DX9Backend"));
+    return FALSE;
+  }
+
   /* Update legacy globals for backward compatibility */
-  g_pD3D = DeviceManager::Get().GetD3D();
-  g_pD3DDevice = DeviceManager::Get().GetDevice();
-  g_pBackBuffer = DeviceManager::Get().GetBackBuffer();
-  g_pDepthStencil = DeviceManager::Get().GetDepthStencil();
+  g_pD3D = backend->GetD3D();
+  g_pD3DDevice = backend->GetDevice();
+  g_pBackBuffer = backend->GetBackBuffer();
+  g_pDepthStencil = backend->GetDepthStencil();
 
   /* Copy present params for legacy code */
-  memcpy(&g_d3dpp, &DeviceManager::Get().GetPresentParams(), sizeof(D3DPRESENT_PARAMETERS));
+  memcpy(&g_d3dpp, &backend->GetPresentParams(), sizeof(D3DPRESENT_PARAMETERS));
+
+  /* Initialize the D3D render module (sets up g_sD3DGlob for legacy rendering) */
+  D3DINFO d3dInfo = {};
+  d3dInfo.bZBufferOn = TRUE;
+  d3dInfo.bAlphaKey = TRUE;
+  if (!InitD3D(&d3dInfo))
+  {
+    DBERROR(("screenInitialize: InitD3D failed"));
+    return FALSE;
+  }
 
   /* NOTE: RenderStateManager removed - using direct D3D calls for state management */
 
@@ -357,14 +385,17 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
 /* Release the D3D objects */
 void screenShutDown(void)
 {
-  /* Clear legacy pointers (DeviceManager owns them now) */
+  /* Release backdrop texture before shutting down renderer */
+  screen_ReleaseBackDropTexture();
+
+  /* Clear legacy pointers (DX9Backend owns them now) */
   g_pDepthStencil = nullptr;
   g_pBackBuffer = nullptr;
   g_pD3DDevice = nullptr;
   g_pD3D = nullptr;
 
-  /* Shutdown DeviceManager (releases all D3D resources) */
-  DeviceManager::Get().Shutdown();
+  /* Shutdown Renderer (releases all D3D resources via DX9Backend) */
+  Renderer::Shutdown();
 
   DeleteCriticalSection(&sScreenFlipCritical);
   CloseHandle(hScreenFlipSemaphore);
@@ -373,13 +404,25 @@ void screenShutDown(void)
 }
 
 /* Return a pointer to the Direct3D9 object */
-IDirect3D9* screenGetD3D(void) { return DeviceManager::Get().GetD3D(); }
+IDirect3D9* screenGetD3D(void)
+{
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  return backend ? backend->GetD3D() : nullptr;
+}
 
 /* Return a pointer to the Direct3D9 device */
-IDirect3DDevice9* screenGetDevice(void) { return DeviceManager::Get().GetDevice(); }
+IDirect3DDevice9* screenGetDevice(void)
+{
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  return backend ? backend->GetDevice() : nullptr;
+}
 
 /* Return a pointer to the back buffer surface */
-IDirect3DSurface9* screenGetBackBuffer(void) { return DeviceManager::Get().GetBackBuffer(); }
+IDirect3DSurface9* screenGetBackBuffer(void)
+{
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  return backend ? backend->GetBackBuffer() : nullptr;
+}
 
 /* Get back buffer format */
 D3DFORMAT screenGetBackBufferFormat(void) { return g_BackBufferFormat; }
@@ -391,11 +434,12 @@ D3DFORMAT screenGetDepthFormat(void) { return g_DepthFormat; }
  * screenTestCooperativeLevel
  *
  * Test if device is available, handles device lost scenarios
- * Now delegates to DeviceManager
+ * Now delegates to DX9Backend
  */
 BOOL screenTestCooperativeLevel(void)
 {
-  return DeviceManager::Get().CheckDeviceState(TRUE);
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  return backend ? backend->CheckDeviceState(TRUE) : FALSE;
 }
 
 /*
@@ -414,6 +458,7 @@ void screen_SetBackDrop(UWORD* newBackDropBmp, UDWORD width, UDWORD height)
   pBackDropData = newBackDropBmp;
   backDropWidth = width;
   backDropHeight = height;
+  bBackDropTextureDirty = TRUE;  // Mark texture for update
 }
 
 void screen_StopBackDrop(void) { bBackDrop = FALSE; }
@@ -442,18 +487,126 @@ void screen_SetFogColour(UDWORD newFogColour)
 /* Clear the back buffer */
 void screenClear(D3DCOLOR color)
 {
-  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  if (!backend)
+    return;
+
+  IDirect3DDevice9* pDevice = backend->GetDevice();
   if (pDevice == nullptr)
     return;
 
   pDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, color, 1.0f, 0);
 }
 
+/* Update the backdrop texture from pixel data */
+static void UpdateBackDropTexture(IDirect3DDevice9* pDevice)
+{
+  if (!pBackDropData || !bBackDropTextureDirty)
+    return;
+
+  /* Create texture if needed */
+  if (!pBackDropTexture)
+  {
+    HRESULT hr = pDevice->CreateTexture(
+      backDropWidth, backDropHeight, 1,
+      0, D3DFMT_R5G6B5, D3DPOOL_MANAGED,
+      &pBackDropTexture, nullptr);
+    if (FAILED(hr))
+    {
+      DBERROR(("UpdateBackDropTexture: CreateTexture failed (0x%x)", hr));
+      return;
+    }
+  }
+
+  /* Lock and copy pixel data */
+  D3DLOCKED_RECT lockedRect;
+  HRESULT hr = pBackDropTexture->LockRect(0, &lockedRect, nullptr, 0);
+  if (SUCCEEDED(hr))
+  {
+    UWORD* pSrc = pBackDropData;
+    uint8_t* pDst = static_cast<uint8_t*>(lockedRect.pBits);
+    
+    for (UDWORD y = 0; y < backDropHeight; y++)
+    {
+      memcpy(pDst, pSrc, backDropWidth * sizeof(UWORD));
+      pSrc += backDropWidth;
+      pDst += lockedRect.Pitch;
+    }
+    
+    pBackDropTexture->UnlockRect(0);
+    bBackDropTextureDirty = FALSE;
+  }
+}
+
+/* Render the backdrop as a full-screen quad */
+static void RenderBackDrop(IDirect3DDevice9* pDevice)
+{
+  if (!pBackDropTexture)
+    return;
+
+  /* Set up vertices for full-screen quad */
+  float w = static_cast<float>(screenWidth);
+  float h = static_cast<float>(screenHeight);
+  
+  BACKDROP_VERTEX vertices[4] = {
+    { 0.0f - 0.5f, 0.0f - 0.5f, 0.0f, 1.0f, 0.0f, 0.0f },
+    { w - 0.5f,    0.0f - 0.5f, 0.0f, 1.0f, 1.0f, 0.0f },
+    { 0.0f - 0.5f, h - 0.5f,    0.0f, 1.0f, 0.0f, 1.0f },
+    { w - 0.5f,    h - 0.5f,    0.0f, 1.0f, 1.0f, 1.0f }
+  };
+
+  /* Save render states */
+  DWORD oldZEnable, oldLighting, oldAlphaBlend, oldCullMode;
+  pDevice->GetRenderState(D3DRS_ZENABLE, &oldZEnable);
+  pDevice->GetRenderState(D3DRS_LIGHTING, &oldLighting);
+  pDevice->GetRenderState(D3DRS_ALPHABLENDENABLE, &oldAlphaBlend);
+  pDevice->GetRenderState(D3DRS_CULLMODE, &oldCullMode);
+
+  /* Set render states for 2D backdrop */
+  pDevice->SetRenderState(D3DRS_ZENABLE, FALSE);
+  pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
+  pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+  pDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+
+  /* Set texture */
+  pDevice->SetTexture(0, pBackDropTexture);
+  pDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+  pDevice->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+  pDevice->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+  pDevice->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+
+  /* Draw the quad */
+  pDevice->SetFVF(BACKDROP_FVF);
+  pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(BACKDROP_VERTEX));
+
+  /* Restore render states */
+  pDevice->SetRenderState(D3DRS_ZENABLE, oldZEnable);
+  pDevice->SetRenderState(D3DRS_LIGHTING, oldLighting);
+  pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, oldAlphaBlend);
+  pDevice->SetRenderState(D3DRS_CULLMODE, oldCullMode);
+  pDevice->SetTexture(0, nullptr);
+}
+
+/* Release backdrop texture */
+void screen_ReleaseBackDropTexture(void)
+{
+  if (pBackDropTexture)
+  {
+    pBackDropTexture->Release();
+    pBackDropTexture = nullptr;
+  }
+  bBackDropTextureDirty = TRUE;
+}
+
 /* Flip back and front buffers (Present) */
 void screenFlip(BOOL clearBackBuffer)
 {
-  IDirect3DDevice9* pDevice = DeviceManager::Get().GetDevice();
-  if (pDevice == nullptr || DeviceManager::Get().GetState() == DeviceState::Lost)
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  if (!backend || backend->GetDeviceState() == DX9DeviceState::Lost)
+    return;
+
+  IDirect3DDevice9* pDevice = backend->GetDevice();
+  if (pDevice == nullptr)
     return;
 
   EnterCriticalSection(&sScreenFlipCritical);
@@ -476,19 +629,20 @@ void screenFlip(BOOL clearBackBuffer)
 
   screenFlipState = FLIP_FINISHED;
 
-  /* Clear the back buffer if requested */
+  /* Clear the back buffer and optionally render backdrop for next frame */
   if (clearBackBuffer)
   {
     D3DCOLOR clearColor = fogColour;
+    pDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, clearColor, 1.0f, 0);
 
-    /* Handle backdrop rendering */
+    /* Render backdrop texture if enabled - needs BeginScene/EndScene wrapper */
     if (bBackDrop && pBackDropData != nullptr)
     {
-      /* TODO: Render backdrop texture */
-      /* For now, just clear to fog color */
+      pDevice->BeginScene();
+      UpdateBackDropTexture(pDevice);
+      RenderBackDrop(pDevice);
+      pDevice->EndScene();
     }
-
-    pDevice->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, clearColor, 1.0f, 0);
   }
 
   LeaveCriticalSection(&sScreenFlipCritical);
@@ -506,17 +660,18 @@ void screenToggleMode(void)
   /* Setup for new mode */
   SetupWindowForMode(newFullScreen, screenWidth, screenHeight);
 
-  /* Use DeviceManager to resize/reset */
-  if (!DeviceManager::Get().Resize(screenWidth, screenHeight))
+  /* Use DX9Backend to resize/reset */
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  if (!backend || !backend->Resize(screenWidth, screenHeight))
   {
-    DBERROR(("D3D9: Mode toggle failed via DeviceManager"));
+    DBERROR(("D3D9: Mode toggle failed via DX9Backend"));
     frameShutDown();
     return;
   }
 
   /* Update legacy pointers */
-  g_pBackBuffer = DeviceManager::Get().GetBackBuffer();
-  g_pDepthStencil = DeviceManager::Get().GetDepthStencil();
+  g_pBackBuffer = backend->GetBackBuffer();
+  g_pDepthStencil = backend->GetDepthStencil();
 
   screenMode = newFullScreen ? SCREEN_FULLSCREEN : SCREEN_WINDOWED;
   DBPRINTF(("D3D9: Toggled to %s mode\n", newFullScreen ? "fullscreen" : "windowed"));

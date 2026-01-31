@@ -63,7 +63,7 @@ void pie_Set2DClip(int x0, int y0, int x1, int y1)
   static BOOL bFirstCall = TRUE;
   if (bFirstCall)
   {
-    DBPRINTF(("pie_Set2DClip: Initial clip region set to (%d,%d)-(%d,%d)\n", x0, y0, x1, y1));
+    DBPRINTF(("pie_Set2DClip: Initial clip region set to ({},{})-({},{})\n", x0, y0, x1, y1));
     bFirstCall = FALSE;
   }
 

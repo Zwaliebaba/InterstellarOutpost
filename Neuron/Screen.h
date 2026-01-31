@@ -35,6 +35,7 @@ extern void screenFlip(BOOL clearBackBuffer);
 extern void screen_SetBackDrop(UWORD* newBackDropBmp, UDWORD width, UDWORD height);
 extern void screen_StopBackDrop(void);
 extern void screen_RestartBackDrop(void);
+extern void screen_ReleaseBackDropTexture(void);
 
 extern void screen_Upload(UWORD* newBackDropBmp);
 

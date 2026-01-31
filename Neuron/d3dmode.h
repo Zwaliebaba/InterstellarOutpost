@@ -4,12 +4,14 @@
 /*
  * d3dmode.h
  *
- * Legacy D3D mode functions - now implemented in DX9Context.cpp
- * These declarations kept for backward compatibility.
- * New code should use DX9Context:: namespace instead.
+ * Legacy D3D mode functions - implemented in d3dmode.cpp
+ * These functions route to DX9Backend via Renderer facade.
+ * New code should use Renderer:: namespace instead.
  */
 
-// Legacy function declarations (implemented in DX9Context.cpp)
+#include "pieTypes.h"
+
+// Legacy function declarations (implemented in d3dmode.cpp)
 iBool _mode_D3D(void);
 void _close_D3D(void);
 void _renderBegin_D3D(void);
