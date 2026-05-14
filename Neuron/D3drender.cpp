@@ -19,22 +19,14 @@
 /* Defines */
 #define	TEXEL_OFFSET_256		(1.0f/512.0f)
 
-/* DX9 Globals struct */
-struct DISP3D9GLOBALS
-{
-  IDirect3D9* pD3D;              /* D3D9 object                 */
-  IDirect3DDevice9* pDevice;     /* D3D9 device                 */
-  BOOL bDoesZBuffer;             /* can do zBuffering?          */
-};
-
 extern iColour _PALETTES[PALETTE_MAX][256];
 
 /* local funcs */
 static BOOL rend_InitD3D(void);
+static IDirect3DDevice9* GetDevice(void);
 
 /* global variables */
 static D3DINFO g_sD3Dinfo;
-static DISP3D9GLOBALS g_sD3DGlob;
 static D3D9TLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
 static float g_fTextureOffset = 0.0f;
 static BOOL g_bTexelOffsetOn;
@@ -50,7 +42,6 @@ BOOL InitD3D(D3DINFO* psD3Dinfo)
 void ShutDownD3D(void)
 {
   dtm_ReleaseTextures();
-  memset(&g_sD3DGlob, 0, sizeof(DISP3D9GLOBALS));
   DebugTrace("D3D9: ShutDownD3D complete\n");
 }
 
@@ -59,7 +50,7 @@ void ShutDownD3D(void)
  */
 void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert)
 {
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr || nVerts < 1)
     return;
 
@@ -125,7 +116,7 @@ void D3DSetTexelOffsetState(BOOL bOffsetOn) { g_bTexelOffsetOn = bOffsetOn; }
 
 void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
 {
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr)
     return;
 
@@ -190,7 +181,7 @@ BOOL D3DGetAlphaKey() { return g_sD3Dinfo.bAlphaKey; }
 
 void D3DSetColourKeying(BOOL bKeyingOn)
 {
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr)
     return;
 
@@ -207,26 +198,31 @@ void D3DSetColourKeying(BOOL bKeyingOn)
 
 void D3DSetDepthWrite(BOOL bWriteEnable)
 {
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr)
     return;
 
-  pDevice->SetRenderState(D3DRS_ZWRITEENABLE, bWriteEnable && g_sD3DGlob.bDoesZBuffer);
+  pDevice->SetRenderState(D3DRS_ZWRITEENABLE, bWriteEnable && g_sD3Dinfo.bZBufferOn);
 }
 
 void D3DSetDepthCompare(D3DCMPFUNC depthCompare)
 {
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
+  IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr)
     return;
 
   pDevice->SetRenderState(D3DRS_ZFUNC, depthCompare);
 }
 
-IDirect3DDevice9* d3d_GetDevice(void)
+static IDirect3DDevice9* GetDevice(void)
 {
   DX9Backend* backend = Renderer::GetDX9Backend();
   return backend ? backend->GetDevice() : nullptr;
+}
+
+IDirect3DDevice9* d3d_GetDevice(void)
+{
+  return GetDevice();
 }
 
 IDirect3D9* d3d_GetD3D(void)
@@ -243,19 +239,9 @@ IDirect3D9* d3d_GetD3D(void)
 BOOL rend_InitD3D(void)
 {
   DX9Backend* backend = Renderer::GetDX9Backend();
-  if (backend == nullptr)
-  {
-    Fatal("rend_InitD3D: DX9 backend not initialized");
-    return FALSE;
-  }
-
-  memset(&g_sD3DGlob, 0, sizeof(DISP3D9GLOBALS));
-
-  g_sD3DGlob.pD3D = backend->GetD3D();
-  g_sD3DGlob.pDevice = backend->GetDevice();
-  g_sD3DGlob.bDoesZBuffer = g_sD3Dinfo.bZBufferOn;
-
-  if (g_sD3DGlob.pD3D == nullptr || g_sD3DGlob.pDevice == nullptr)
+  IDirect3D9* pD3D = d3d_GetD3D();
+  IDirect3DDevice9* pDevice = GetDevice();
+  if (backend == nullptr || pD3D == nullptr || pDevice == nullptr)
   {
     Fatal("rend_InitD3D: DX9 backend device unavailable");
     return FALSE;
@@ -266,8 +252,8 @@ BOOL rend_InitD3D(void)
 
   if (D3DGetAlphaKey() == TRUE)
   {
-    g_sD3DGlob.pDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_NOTEQUAL);
-    g_sD3DGlob.pDevice->SetRenderState(D3DRS_ALPHAREF, 0x00000000);
+    pDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_NOTEQUAL);
+    pDevice->SetRenderState(D3DRS_ALPHAREF, 0x00000000);
   }
 
   backend->SetFogRange(14000.0f, 56000.0f);

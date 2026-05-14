@@ -29,8 +29,6 @@ namespace Renderer
 static IRenderBackend* s_pBackend = nullptr;
 static uint32_t s_screenWidth = 640;
 static uint32_t s_screenHeight = 480;
-static bool s_fogEnabled = false;
-static bool s_syncingFogColorFromRenderer = false;
 static bool s_fogCapability = false;
 static IMAGEFILE* s_mouseImageFile = nullptr;
 static uint16_t s_mouseImageID = 0;
@@ -155,60 +153,27 @@ void Present(ClearMode clearMode)
 
 void SetDepthMode(DepthMode mode)
 {
-    if (s_pBackend)
+    DEPTH_MODE legacyDepth;
+    switch (mode)
     {
-        // Create pipeline state with depth settings
-        PipelineStateDesc desc;
-        switch (mode)
-        {
-            case DepthMode::TestAndWrite:
-                desc.depthEnable = true;
-                desc.depthWriteEnable = true;
-                desc.depthFunc = CompareFunc::LessEqual;
-                break;
-            case DepthMode::TestOnly:
-                desc.depthEnable = true;
-                desc.depthWriteEnable = false;
-                desc.depthFunc = CompareFunc::LessEqual;
-                break;
-            case DepthMode::AlwaysWrite:
-                desc.depthEnable = true;
-                desc.depthWriteEnable = true;
-                desc.depthFunc = CompareFunc::Always;
-                break;
-            case DepthMode::Disabled:
-            default:
-                desc.depthEnable = false;
-                desc.depthWriteEnable = false;
-                break;
-        }
-        PipelineStateHandle pso = s_pBackend->GetOrCreatePipelineState(desc);
-        s_pBackend->SetPipelineState(pso);
+        case DepthMode::TestAndWrite:
+            legacyDepth = DEPTH_CMP_LEQ_WRT_ON;
+            break;
+        case DepthMode::TestOnly:
+            legacyDepth = DEPTH_CMP_LEQ_WRT_OFF;
+            break;
+        case DepthMode::AlwaysWrite:
+            legacyDepth = DEPTH_CMP_ALWAYS_WRT_ON;
+            break;
+        case DepthMode::Disabled:
+            legacyDepth = DEPTH_CMP_ALWAYS_WRT_OFF;
+            break;
+        default:
+            legacyDepth = DEPTH_CMP_LEQ_WRT_ON;
+            break;
     }
-    else
-    {
-        // Legacy fallback
-        DEPTH_MODE legacyDepth;
-        switch (mode)
-        {
-            case DepthMode::TestAndWrite:
-                legacyDepth = DEPTH_CMP_LEQ_WRT_ON;
-                break;
-            case DepthMode::TestOnly:
-                legacyDepth = DEPTH_CMP_LEQ_WRT_OFF;
-                break;
-            case DepthMode::AlwaysWrite:
-                legacyDepth = DEPTH_CMP_ALWAYS_WRT_ON;
-                break;
-            case DepthMode::Disabled:
-                legacyDepth = DEPTH_CMP_ALWAYS_WRT_OFF;
-                break;
-            default:
-                legacyDepth = DEPTH_CMP_LEQ_WRT_ON;
-                break;
-        }
-        pie_SetDepthBufferStatus(legacyDepth);
-    }
+
+    pie_SetDepthBufferStatus(legacyDepth);
 }
 
 void SetBlendMode(BlendMode mode)
@@ -218,27 +183,25 @@ void SetBlendMode(BlendMode mode)
 
 void SetFogEnabled(BOOL enable)
 {
-    s_fogEnabled = (enable != FALSE);
     if (s_pBackend)
     {
-        s_pBackend->SetFogEnabled(s_fogEnabled);
+        s_pBackend->SetFogEnabled(enable != FALSE);
     }
 }
 
 void SetFogColor(uint32_t color)
 {
-    // Keep PIE fog cache authoritative for legacy fog-cap conversions.
-    if (!s_syncingFogColorFromRenderer && pie_GetFogColour() != color)
+    // Keep PIE authoritative for fog-cap conversion, but let DX9Backend remain
+    // the only hardware fog writer.
+    if (pie_GetFogColour() != color)
     {
-        s_syncingFogColorFromRenderer = true;
         pie_SetFogColour(color);
-        s_syncingFogColorFromRenderer = false;
+        return;
     }
 
-    const uint32_t resolvedFogColor = pie_GetFogColour();
     if (s_pBackend)
     {
-        s_pBackend->SetFogColor(resolvedFogColor);
+        s_pBackend->SetFogColor(color);
     }
 }
 
@@ -249,22 +212,30 @@ uint32_t GetFogColor()
 
 BOOL IsFogEnabled()
 {
-    return s_fogEnabled ? TRUE : FALSE;
+    return pie_GetFogStatus();
 }
 
 void SetFogCapability(BOOL hasFog)
 {
     s_fogCapability = (hasFog != FALSE);
+    if (!s_fogCapability)
+    {
+        SetFogEnabled(FALSE);
+    }
     pie_EnableFog(hasFog);
 }
 
 void EnableFog(BOOL enable)
 {
-    // Only enable fog if capability is set
     if (s_fogCapability)
     {
         SetFogEnabled(enable);
     }
+    else if (!enable)
+    {
+        SetFogEnabled(FALSE);
+    }
+
     pie_EnableFog(enable);
 }
 

@@ -31,16 +31,9 @@ extern HWND hWndMain;
 
 /*
  * LEGACY COMPATIBILITY:
- * These pointers are cached from DX9Backend for legacy code.
- * New code should use Renderer::GetDX9Backend()->GetDevice() instead.
+ * Public Screen.cpp accessors still forward to DX9Backend for older call sites.
+ * Screen.cpp itself no longer caches duplicate D3D objects.
  */
-IDirect3D9* g_pD3D = nullptr;
-IDirect3DDevice9* g_pD3DDevice = nullptr;
-
-// Cached from DX9Backend
-static IDirect3DSurface9* g_pBackBuffer = nullptr;
-static IDirect3DSurface9* g_pDepthStencil = nullptr;
-static D3DPRESENT_PARAMETERS g_d3dpp;
 
 /* Back buffer and depth format */
 static D3DFORMAT g_BackBufferFormat = D3DFMT_X8R8G8B8;
@@ -85,176 +78,14 @@ static BOOL g_bVidMem;
 static UDWORD backDropWidth = BACKDROP_WIDTH;
 static UDWORD backDropHeight = BACKDROP_HEIGHT;
 
-/* Device lost state */
-static BOOL g_bDeviceLost = FALSE;
-
-/*
- * FindDepthStencilFormat
- *
- * Finds a compatible depth/stencil format for the given adapter and back buffer format
- */
-static D3DFORMAT FindDepthStencilFormat(D3DFORMAT backBufferFormat)
+static void SyncPresentFormatsFromBackend(DX9Backend* backend)
 {
-  /* Preferred depth formats in order */
-  D3DFORMAT depthFormats[] = {
-    D3DFMT_D24S8,    /* 24-bit depth, 8-bit stencil */
-    D3DFMT_D24X8,    /* 24-bit depth, no stencil */
-    D3DFMT_D16,      /* 16-bit depth */
-    D3DFMT_D32,      /* 32-bit depth */
-  };
+  if (!backend)
+    return;
 
-  for (int i = 0; i < ARRAYSIZE(depthFormats); i++)
-  {
-    /* Check if depth format is valid for adapter */
-    HRESULT hr = g_pD3D->CheckDeviceFormat(
-      D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, backBufferFormat,
-      D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, depthFormats[i]);
-
-    if (SUCCEEDED(hr))
-    {
-      /* Check if depth/stencil format is compatible with render target */
-      hr = g_pD3D->CheckDepthStencilMatch(
-        D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, backBufferFormat,
-        backBufferFormat, depthFormats[i]);
-
-      if (SUCCEEDED(hr))
-      {
-        DebugTrace("D3D9: Using depth format {}\n", static_cast<int>(depthFormats[i]));
-        return depthFormats[i];
-      }
-    }
-  }
-
-  DebugTrace("D3D9: No compatible depth format found, using D3DFMT_D16\n");
-  return D3DFMT_D16;
-}
-
-/*
- * SetupPresentParameters
- *
- * Configure D3D present parameters for windowed or fullscreen mode
- */
-static void SetupPresentParameters(BOOL fullScreen, UDWORD width, UDWORD height)
-{
-  ZeroMemory(&g_d3dpp, sizeof(g_d3dpp));
-
-  g_d3dpp.Windowed = !fullScreen;
-  g_d3dpp.SwapEffect = D3DSWAPEFFECT_DISCARD;
-  g_d3dpp.BackBufferCount = 1;
-  g_d3dpp.hDeviceWindow = hWndMain;
-  g_d3dpp.PresentationInterval = D3DPRESENT_INTERVAL_ONE; /* VSync */
-
-  if (fullScreen)
-  {
-    g_d3dpp.BackBufferWidth = width;
-    g_d3dpp.BackBufferHeight = height;
-    g_d3dpp.BackBufferFormat = D3DFMT_X8R8G8B8;
-    g_d3dpp.FullScreen_RefreshRateInHz = D3DPRESENT_RATE_DEFAULT;
-  }
-  else
-  {
-    /* Windowed mode - use desktop format */
-    D3DDISPLAYMODE desktopMode;
-    g_pD3D->GetAdapterDisplayMode(D3DADAPTER_DEFAULT, &desktopMode);
-    g_d3dpp.BackBufferFormat = desktopMode.Format;
-    g_d3dpp.BackBufferWidth = width;
-    g_d3dpp.BackBufferHeight = height;
-  }
-
-  g_BackBufferFormat = g_d3dpp.BackBufferFormat;
-
-  /* Enable depth buffer */
-  g_d3dpp.EnableAutoDepthStencil = TRUE;
-  g_d3dpp.AutoDepthStencilFormat = FindDepthStencilFormat(g_d3dpp.BackBufferFormat);
-  g_DepthFormat = g_d3dpp.AutoDepthStencilFormat;
-
-  /* No multisampling for now */
-  g_d3dpp.MultiSampleType = D3DMULTISAMPLE_NONE;
-  g_d3dpp.MultiSampleQuality = 0;
-}
-
-/*
- * CreateD3DDevice
- *
- * Create the Direct3D9 device
- */
-static BOOL CreateD3DDevice(BOOL fullScreen, UDWORD width, UDWORD height)
-{
-  HRESULT hr;
-
-  SetupPresentParameters(fullScreen, width, height);
-
-  /* Try hardware vertex processing first */
-  D3DCAPS9 caps;
-  g_pD3D->GetDeviceCaps(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
-
-  DWORD behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
-  if (caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)
-  {
-    behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
-    DebugTrace("D3D9: Using hardware vertex processing\n");
-  }
-
-  hr = g_pD3D->CreateDevice(
-    D3DADAPTER_DEFAULT,
-    D3DDEVTYPE_HAL,
-    hWndMain,
-    behaviorFlags,
-    &g_d3dpp,
-    &g_pD3DDevice);
-
-  if (FAILED(hr))
-  {
-    /* Fallback to software vertex processing */
-    DebugTrace("D3D9: Hardware VP failed (0x{:x}) trying software\n", hr);
-    behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
-
-    hr = g_pD3D->CreateDevice(
-      D3DADAPTER_DEFAULT,
-      D3DDEVTYPE_HAL,
-      hWndMain,
-      behaviorFlags,
-      &g_d3dpp,
-      &g_pD3DDevice);
-
-    if (FAILED(hr))
-    {
-      /* Try reference rasterizer as last resort */
-      DebugTrace("D3D9: HAL failed, trying REF\n");
-      hr = g_pD3D->CreateDevice(
-        D3DADAPTER_DEFAULT,
-        D3DDEVTYPE_REF,
-        hWndMain,
-        D3DCREATE_SOFTWARE_VERTEXPROCESSING,
-        &g_d3dpp,
-        &g_pD3DDevice);
-
-      if (FAILED(hr))
-      {
-        Fatal("D3D9: CreateDevice failed (0x{:x})", hr);
-        return FALSE;
-      }
-    }
-  }
-
-  /* Get back buffer surface */
-  hr = g_pD3DDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &g_pBackBuffer);
-  if (FAILED(hr))
-  {
-    DebugTrace("D3D9: GetBackBuffer failed (0x{:x})\n", hr);
-  }
-
-  /* Get depth stencil surface */
-  hr = g_pD3DDevice->GetDepthStencilSurface(&g_pDepthStencil);
-  if (FAILED(hr))
-  {
-    DebugTrace("D3D9: GetDepthStencilSurface failed (0x{:x})\n", hr);
-  }
-
-  DebugTrace("D3D9: Device created - {}x{} {}\n", g_d3dpp.BackBufferWidth, g_d3dpp.BackBufferHeight, fullScreen ? "fullscreen" : "windowed");
-
-  g_bDeviceLost = FALSE;
-  return TRUE;
+  const D3DPRESENT_PARAMETERS& presentParams = backend->GetPresentParams();
+  g_BackBufferFormat = presentParams.BackBufferFormat;
+  g_DepthFormat = presentParams.AutoDepthStencilFormat;
 }
 
 /*
@@ -340,7 +171,7 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
     }
   }
 
-  /* Get DX9Backend for legacy pointer access */
+  /* Get DX9Backend for compatibility access */
   DX9Backend* backend = Renderer::GetDX9Backend();
   if (!backend)
   {
@@ -348,16 +179,9 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
     return FALSE;
   }
 
-  /* Update legacy globals for backward compatibility */
-  g_pD3D = backend->GetD3D();
-  g_pD3DDevice = backend->GetDevice();
-  g_pBackBuffer = backend->GetBackBuffer();
-  g_pDepthStencil = backend->GetDepthStencil();
+  SyncPresentFormatsFromBackend(backend);
 
-  /* Copy present params for legacy code */
-  memcpy(&g_d3dpp, &backend->GetPresentParams(), sizeof(D3DPRESENT_PARAMETERS));
-
-  /* Initialize the D3D render module (sets up g_sD3DGlob for legacy rendering) */
+  /* Initialize the D3D render module for legacy rendering helpers */
   D3DINFO d3dInfo = {};
   d3dInfo.bZBufferOn = TRUE;
   d3dInfo.bAlphaKey = TRUE;
@@ -410,12 +234,6 @@ void screenShutDown(void)
 {
   /* Release backdrop texture before shutting down renderer */
   screen_ReleaseBackDropTexture();
-
-  /* Clear legacy pointers (DX9Backend owns them now) */
-  g_pDepthStencil = nullptr;
-  g_pBackBuffer = nullptr;
-  g_pD3DDevice = nullptr;
-  g_pD3D = nullptr;
 
   /* Shutdown Renderer (releases all D3D resources via DX9Backend) */
   Renderer::Shutdown();
@@ -641,7 +459,6 @@ void screenFlip(BOOL clearBackBuffer)
     if (hr == D3DERR_DEVICELOST)
     {
       DebugTrace("D3D9: Device lost during present\n");
-      g_bDeviceLost = TRUE;
     }
     else
     {
@@ -691,9 +508,7 @@ void screenToggleMode(void)
     return;
   }
 
-  /* Update legacy pointers */
-  g_pBackBuffer = backend->GetBackBuffer();
-  g_pDepthStencil = backend->GetDepthStencil();
+  SyncPresentFormatsFromBackend(backend);
 
   screenMode = newFullScreen ? SCREEN_FULLSCREEN : SCREEN_WINDOWED;
   DebugTrace("D3D9: Toggled to {} mode\n", newFullScreen ? "fullscreen" : "windowed");

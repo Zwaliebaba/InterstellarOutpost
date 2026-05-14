@@ -2,7 +2,9 @@
  * DX9Backend.h
  *
  * DirectX 9 implementation of IRenderBackend.
- * This owns the active D3D9 device used by the renderer facade.
+ * This is the primary owner of the active D3D9 device used by the renderer facade.
+ * Legacy compatibility helpers still expose device access in a few places while
+ * the DX9 cleanup is being completed.
  *
  * Features:
  * - Full device lifecycle management (create, lost, reset, shutdown)
