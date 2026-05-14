@@ -76,7 +76,7 @@ Non-goals: a new engine, a DX12 port (covered separately), 64-bit migration
 | 10 | Hand-rolled intrusive `psNext`/`psPrev` object lists | `ObjMem.h:16-19`, `Droid.h`, `Structure.h` | Per-player linked lists | **Keep** — intrusive lists are correct here, just type-safe their iteration with a `for_each_player_obj` helper |
 | 11 | `memset(&s, 0, sizeof(s))` + `W_FORMINIT sFormInit;` | UI code | Zeroing C-style | `W_FORMINIT s = {};` (codebase rule already says this) |
 | 12 | `extern` function prototypes in headers | every header | C style | Implicit external linkage; just delete `extern` on functions |
-| 13 | Lex/Yacc scripting (`Script*.cpp`, `LexYacc/`) | ~6k LOC + generated | Custom VM | Lua 5.4 (one shared interpreter) or sol2-wrapped Lua |
+| 13 | Lex/Yacc scripting (`Script*.cpp`, `LexYacc/`) | ~6k LOC + generated | Custom VM + checked-in generated sources | Keep current VM; remove generated-file churn via project custom build steps |
 | 14 | DirectPlay (`Mplayer.cpp`, `Mpdpxtra.cpp`) | networking | Deprecated since XP | WinSock2 UDP via existing `NetPlayStub` |
 | 15 | Manual COM `Release()` | DX9, DInput | Hand-balanced | `winrt::com_ptr<T>` (rule already in `copilot-instructions.md`) |
 | 16 | `HRESULT` `if (FAILED(hr)) return FALSE;` | rendering/audio | Verbose | `winrt::check_hresult` |
@@ -208,39 +208,36 @@ installed. Removing the dep also removes a class of "won't start" bugs.
 **Expected delta:** −1.5k LOC, +0.8k LOC (WinSock2 transport), net **−700**
 plus one fewer runtime dependency.
 
-### Phase F — Scripting: retire Lex/Yacc
+### Phase F — Scripting: keep Lex/Yacc VM, remove generated-source churn
 
-Today: four hand-written `.l`/`.y` grammars compile to checked-in `_l.c`/
-`_y.c` files (~3k LOC generated). The custom VM (`Script.cpp`, `Interp.cpp`,
-`Stack.cpp`) is another ~2k LOC. The script language is undocumented and
-single-purpose.
+Today: four hand-written `.l`/`.y` grammars exist under `LexYacc/`, while the
+project currently compiles checked-in generated files in `Neuron/` and
+`InterstellarOutpost/` (`Script_l.cpp`, `Script_y.cpp`, `StrRes_l.cpp`,
+`Resource_l.cpp`, `ScriptVals_l.cpp`, `ScriptVals_y.cpp`). The custom VM
+(`Script.cpp`, `Interp.cpp`, `Stack.cpp`) remains the runtime.
 
-**Recommendation: embed Lua 5.4.** Lua is ~17k LOC of self-contained C that
-compiles in any Visual Studio version, has been x86-friendly since 1993, and
-its license is permissive. The Lua interpreter handles parsing, bytecode,
-GC, and error reporting in less code than the current `LexYacc` directory
-generates output.
+**Recommendation: no Lua dependency.** Keep the existing VM and grammar stack,
+but switch to deterministic generation via project custom build steps so the
+repo no longer tracks generated parser/lexer artifacts.
 
 Migration shape:
 
-1. **Add Lua as a thirdparty in `Neuron/lua/`.** Don't use sol2/luabridge yet
-   — keep it minimal so the dependency is auditable.
-2. **Bind game-side script functions** (`scr_*` in `ScriptFuncs.cpp`) by
-   hand. There are ~250 of them; each binding is 6–10 lines.
-3. **Translate maps one campaign mission at a time.** The DSL today looks
-   like `event { ... }`; Lua callbacks (`OnGameStart`, `OnDroidBuilt`)
-   are a near 1:1 map.
-4. **Delete `LexYacc/`, `Interp.cpp`, `Stack.cpp`, `Script_l/y.cpp`,**
-   the `script.l/y`/`parser.l/y`/`StrRes.l/y`/`Resource.l/y` grammars and
-   their generated artifacts. This is the single biggest deletion in this
-   plan.
+1. **Add/verify custom build steps** in `.vcxproj` files to run lex/yacc
+   generation from `LexYacc/*.l` and `LexYacc/*.y` into the current generated
+   `.cpp/.h` targets used by each project.
+2. **Stop checking in generated lex/yacc outputs** once custom build is stable;
+   source-of-truth becomes only `.l/.y` and build metadata.
+3. **Keep script bindings and mission scripts unchanged** (no DSL migration,
+   no content translation risk).
+4. **Retain `LexYacc/`, `Interp.cpp`, `Stack.cpp`, and script runtime**;
+   revisit engine replacement only if future requirements justify it.
 
-**Risk:** Medium. Translating the 47 scripted missions is the long pole; the
-infra change is small. Mitigation: ship Lua alongside the legacy VM and run
-both for one release, then delete.
+**Risk:** Low to medium. Main risk is build reproducibility across developer
+machines; mitigation is pinning tool invocation in custom build metadata and
+verifying x86 Debug/Release builds.
 
-**Expected delta:** −6k LOC project code, +17k LOC vendored Lua. Net is
-positive LOC but **negative** in *project* code — and Lua is read-only.
+**Expected delta:** Remove generated-file churn and reduce merge noise, with no
+new third-party scripting dependency and no mission behavior changes.
 
 ### Phase G — Debug/log macros
 
@@ -256,8 +253,8 @@ positive LOC but **negative** in *project* code — and Lua is read-only.
 
 ### Phase H — Tools and build
 
-1. **Stop checking in generated lex/yacc output** in `LexYacc/` (once Phase F
-   completes, the directory is gone; until then, generate on build).
+1. **Stop checking in generated lex/yacc output** and generate parser/lexer
+   outputs via `.vcxproj` custom build features from `LexYacc/*.l`/`*.y`.
 2. **Delete `Tools/unifdef.exe`, `pcx2dds.exe`, `DirectXTex.dll` and
    `libpng16d.dll`** if no build step references them. Grep
    `*.vcxproj`/`compile.cmd` first.
@@ -304,9 +301,9 @@ first, simplify second":
 6. **Phase G — Debug macros.** Half day. Touches every translation unit.
 7. **Phase E — DirectPlay retirement.** Two weeks. Largest behavior risk;
    wants its own QA cycle.
-8. **Phase F — Lua scripting.** Six to eight weeks. The big bet; do it
-   after the smaller wins land so the team has confidence in the migration
-   process.
+8. **Phase F — Scripting build cleanup (no Lua).** Two to three days.
+   Add/verify custom build generation for lex/yacc outputs, then remove
+   generated artifacts from source control.
 
 At each phase boundary: build x86 Debug + Release, boot to title screen,
 load a campaign mission, save/load a game, host a LAN multiplayer match.
@@ -328,23 +325,22 @@ the sibling plans, included for total context):
 | `HashTabl.cpp` / `Ptrlist.cpp` / `Treap.cpp` / `PQueue.cpp` | ~1.4k | 0 | −1400 |
 | `Mem.h` block-heap shim | 42 | 0 | −42 |
 | DirectPlay (`Mpdpxtra.cpp`, `Mplayer.cpp` net code, headers) | ~1.5k | ~0.8k | −700 |
-| `LexYacc/` + `Script_l/y` + `Interp.cpp` + `Stack.cpp` | ~6k | 0 | −6000 |
+| `LexYacc/` + generated parser/lexer artifacts | ~6k tracked | 0 tracked | −~6k tracked |
 | `DebugTrace`/`Fatal`/`ASSERT` variants | ~120 | ~40 | −80 |
-| **Project subtotal** |  |  | **~−10k LOC** |
-| (Lua vendor drop-in, read-only) | 0 | +17k | (read-only) |
+| **Project subtotal** |  |  | **~−10k LOC tracked legacy/support code** |
 | Graphics plans (`simpleDX.md`, DX9 rationalization) |  |  | −1k–2k (per those plans) |
 
-Roughly **10 000 lines** of legacy infrastructure deleted from the project's
-*own* code, plus a self-contained Lua tree replacing 6 000 lines of bespoke
-parser/VM. The remaining surface area is what gameplay actually needs.
+Roughly **10 000 lines** of legacy/support infrastructure can be removed from
+tracked project code, with scripting kept on the existing VM and lex/yacc
+sources generated through custom build features instead of checked-in outputs.
 
 ---
 
 ## 8. Open questions for the team
 
-1. **Lua vs. AngelScript vs. just deleting scripting?** If the game's scripts
-   are only used by the campaign and no modders depend on the language, the
-   third option is the simplest of all.
+1. **Lex/Yacc toolchain policy.** Do we standardize on specific flex/bison
+   binaries (versions + path) in build docs/CI so custom build output is
+   deterministic across machines?
 2. **Multiplayer scope.** Is LAN multiplayer in-scope for shipping? If not,
    Phase E shrinks to "delete DirectPlay, stub `Mplayer.cpp`" and the
    WinSock2 work disappears.
@@ -367,7 +363,7 @@ not need to learn project-specific:
 - macros (`MALLOC`, `AND`, `ONEINTEN`, `pie_MatBegin`),
 - container APIs (`hashTable_Create`, `queue_Enqueue`),
 - transport (`DirectPlay`),
-- scripting (`Interp.cpp` opcodes).
+- scripting opcodes/runtime internals in day-to-day gameplay code.
 
 Everything in that list is replaced by something a C++ programmer already
 knows. That is the entire point of this plan.
