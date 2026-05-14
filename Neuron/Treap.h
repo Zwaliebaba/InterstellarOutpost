@@ -15,6 +15,7 @@
 #include "LegacyDebug.h"
 #include "Heap.h"
 #include "Mem.h"
+#include <cstdint>
 
 /* Turn on and off the treap debugging */
 #ifdef _DEBUG
@@ -28,14 +29,14 @@
  *         1 for more
  *         0 for equal
  */
-using TREAP_CMP = SDWORD(*)(UDWORD key1, UDWORD key2);
+using TREAP_CMP = SDWORD(*)(uintptr_t key1, uintptr_t key2);
 
 /* The basic elements in the treap node.
  * These are done as macros so that the memory system
  * can use parts of the treap system.
  */
 #define TREAP_NODE_BASE \
-	UDWORD				key;				/* The key to sort the node on */ \
+	uintptr_t			key;				/* The key to sort the node on */ \
 	UDWORD				priority;			/* Treap priority */ \
 	void				*pObj;				/* The object stored in the treap */ \
 	struct _treap_node	*psLeft, *psRight	/* The sub trees */
@@ -79,13 +80,13 @@ extern BOOL treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext
 
 /* Add an object to a treap
  */
-extern BOOL treapAdd(TREAP* psTreap, UDWORD key, void* pObj);
+extern BOOL treapAdd(TREAP* psTreap, uintptr_t key, void* pObj);
 
 /* Remove an object from the treap */
-extern BOOL treapDel(TREAP* psTreap, UDWORD key);
+extern BOOL treapDel(TREAP* psTreap, uintptr_t key);
 
 /* Find an object in a treap */
-extern void* treapFind(TREAP* psTreap, UDWORD key);
+extern void* treapFind(TREAP* psTreap, uintptr_t key);
 
 /* Release all the nodes in the treap */
 extern void treapReset(TREAP* psTreap);
@@ -106,7 +107,7 @@ extern void* treapGetSmallest(TREAP* psTreap);
 /*                            Comparison Functions                                      */
 
 /* A useful comparison function - keys are string pointers */
-extern SDWORD treapStringCmp(UDWORD key1, UDWORD key2);
+extern SDWORD treapStringCmp(uintptr_t key1, uintptr_t key2);
 
 /****************************************************************************************/
 /*                            Macro definitions                                         */

@@ -40,15 +40,15 @@ static BOOL D3D9CreateTexture(TEXPAGE_D3D* psTexPage, UDWORD width, UDWORD heigh
   if (pDevice == nullptr || psTexPage == nullptr)
     return FALSE;
 
-  HRESULT hr = D3DXCreateTexture(
-    pDevice,
+  HRESULT hr = pDevice->CreateTexture(
     width,
     height,
     1,                    /* MipLevels */
     0,                    /* Usage */
     format,
     D3DPOOL_MANAGED,
-    &psTexPage->psTexture);
+    &psTexPage->psTexture,
+    nullptr);             /* Shared handle - unused */
 
   if (FAILED(hr))
   {

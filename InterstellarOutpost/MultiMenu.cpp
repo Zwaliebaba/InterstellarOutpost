@@ -204,7 +204,7 @@ void displayRequestOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWO
   iV_DrawText(butString, x + 8, y + 24);
 
   // if map, then draw no. of players.
-  for (count = 0; count < (UDWORD)psWidget->pUserData; count++)
+  for (count = 0; count < psWidget->UserData; count++)  // Use UserData field for player count
     iV_DrawTransImage(FrontImages, IMAGE_WEE_GUY, (x + (6 * count) + 8), y + 28);
 }
 
@@ -672,7 +672,7 @@ void displayAllianceState(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWO
 {
   UDWORD a, b, c, player;
 
-  player = (UDWORD)psWidget->pUserData;
+  player = psWidget->UserData;  // Use UserData field for player index
   switch (alliances[selectedPlayer][player])
   {
     case ALLIANCE_BROKEN:
@@ -707,7 +707,7 @@ void displayChannelState(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
 {
   UDWORD a, b, c, player;
 
-  player = (UDWORD)psWidget->pUserData;
+  player = psWidget->UserData;  // Use UserData field for player index
   switch (openchannels[player])
   {
     case 1:

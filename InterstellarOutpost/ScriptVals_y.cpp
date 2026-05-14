@@ -946,7 +946,7 @@ yyEncore:
                 scrv_error("Level %s not found", yypvt[0].sInit.pString);
                 YYABORT;
               }
-              if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (UDWORD)psLevel->pName))
+              if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(reinterpret_cast<uintptr_t>(psLevel->pName))))
               {
                 scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
                 YYABORT;

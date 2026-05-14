@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "Treap.h"
-#include "LegacyDebug.h"
 #include "Heap.h"
 #include "Mem.h"
 
@@ -22,7 +21,7 @@ void treapSetCallPos(const char* pFileName, SDWORD lineNumber)
 }
 
 /* Default comparison function - assumes keys are ints */
-static SDWORD defaultCmp(UDWORD key1, UDWORD key2)
+static SDWORD defaultCmp(uintptr_t key1, uintptr_t key2)
 {
   if (key1 < key2)
     return -1;
@@ -33,10 +32,10 @@ static SDWORD defaultCmp(UDWORD key1, UDWORD key2)
 }
 
 /* A useful comparison function - keys are string pointers */
-SDWORD treapStringCmp(UDWORD key1, UDWORD key2)
+SDWORD treapStringCmp(uintptr_t key1, uintptr_t key2)
 {
-  auto pStr1 = (char*)key1;
-  auto pStr2 = (char*)key2;
+  auto pStr1 = reinterpret_cast<const char*>(key1);
+  auto pStr2 = reinterpret_cast<const char*>(key2);
 
   SDWORD result = strcmp(pStr1, pStr2);
   if (result < 0)
@@ -133,7 +132,7 @@ void treapAddNode(TREAP_NODE** ppsRoot, TREAP_NODE* psNew, TREAP_CMP cmp)
 
 /* Add an object to a treap
  */
-BOOL treapAdd(TREAP* psTreap, UDWORD key, void* pObj)
+BOOL treapAdd(TREAP* psTreap, uintptr_t key, void* pObj)
 {
   TREAP_NODE* psNew;
 
@@ -151,7 +150,7 @@ BOOL treapAdd(TREAP* psTreap, UDWORD key, void* pObj)
 }
 
 /* Recursively find and remove a node from the tree */
-TREAP_NODE* treapDelRec(TREAP_NODE** ppsRoot, UDWORD key, TREAP_CMP cmp)
+TREAP_NODE* treapDelRec(TREAP_NODE** ppsRoot, uintptr_t key, TREAP_CMP cmp)
 {
   TREAP_NODE* psFound;
 
@@ -212,7 +211,7 @@ TREAP_NODE* treapDelRec(TREAP_NODE** ppsRoot, UDWORD key, TREAP_CMP cmp)
 }
 
 /* Remove an object from the treap */
-BOOL treapDel(TREAP* psTreap, UDWORD key)
+BOOL treapDel(TREAP* psTreap, uintptr_t key)
 {
   // Find the node to remove
   TREAP_NODE* psDel = treapDelRec(&psTreap->psRoot, key, psTreap->cmp);
@@ -226,7 +225,7 @@ BOOL treapDel(TREAP* psTreap, UDWORD key)
 }
 
 /* Recurisvely find an object in a treap */
-void* treapFindRec(TREAP_NODE* psRoot, UDWORD key, TREAP_CMP cmp)
+void* treapFindRec(TREAP_NODE* psRoot, uintptr_t key, TREAP_CMP cmp)
 {
   if (psRoot == nullptr)
     return nullptr;
@@ -249,7 +248,7 @@ void* treapFindRec(TREAP_NODE* psRoot, UDWORD key, TREAP_CMP cmp)
 }
 
 /* Find an object in a treap */
-void* treapFind(TREAP* psTreap, UDWORD key) { return treapFindRec(psTreap->psRoot, key, psTreap->cmp); }
+void* treapFind(TREAP* psTreap, uintptr_t key) { return treapFindRec(psTreap->psRoot, key, psTreap->cmp); }
 
 
 /* Recursively free a treap */

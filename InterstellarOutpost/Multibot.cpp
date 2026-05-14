@@ -975,7 +975,7 @@ BOOL sendWholeDroid(DROID* pD, DPID dest)
   NETMSG m;
   UDWORD sizecount = 0;
   UDWORD noTarget = 0;
-  SDWORD asParts[DROID_MAXCOMP];
+  SDWORD asParts[DROID_MAXCOMP] = {0};
   UDWORD asWeaps[DROID_MAXWEAPS];
 
   if (pD->asWeaps[0].nStat > 0)									// build some bits for the template.
@@ -983,14 +983,14 @@ BOOL sendWholeDroid(DROID* pD, DPID dest)
   else
     asWeaps[0] = 0;
 
-  asParts[COMP_BODY] = pD->asBits[COMP_BODY].nStat;		//allocate the components
-  asParts[COMP_BRAIN] = pD->asBits[COMP_BRAIN].nStat;
-  asParts[COMP_PROPULSION] = pD->asBits[COMP_PROPULSION].nStat;
-  asParts[COMP_SENSOR] = pD->asBits[COMP_SENSOR].nStat;
-  asParts[COMP_ECM] = pD->asBits[COMP_ECM].nStat;
-  asParts[COMP_REPAIRUNIT] = pD->asBits[COMP_REPAIRUNIT].nStat;
-  asParts[COMP_CONSTRUCT] = pD->asBits[COMP_CONSTRUCT].nStat;
-  asParts[COMP_WEAPON] = pD->asBits[COMP_WEAPON].nStat;
+  asParts[COMP_BODY - 1] = pD->asBits[COMP_BODY - 1].nStat;		//allocate the components
+  asParts[COMP_BRAIN - 1] = pD->asBits[COMP_BRAIN - 1].nStat;
+  asParts[COMP_PROPULSION - 1] = pD->asBits[COMP_PROPULSION - 1].nStat;
+  asParts[COMP_SENSOR - 1] = pD->asBits[COMP_SENSOR - 1].nStat;
+  asParts[COMP_ECM - 1] = pD->asBits[COMP_ECM - 1].nStat;
+  asParts[COMP_REPAIRUNIT - 1] = pD->asBits[COMP_REPAIRUNIT - 1].nStat;
+  asParts[COMP_CONSTRUCT - 1] = pD->asBits[COMP_CONSTRUCT - 1].nStat;
+  asParts[COMP_WEAPON - 1] = pD->asBits[COMP_WEAPON - 1].nStat;
   NetAdd(m, sizecount, asParts);
   sizecount += sizeof(asParts);
   NetAdd(m, sizecount, asWeaps);
@@ -1006,7 +1006,8 @@ BOOL sendWholeDroid(DROID* pD, DPID dest)
   sizecount += sizeof(pD->player);
 
   NetAddSt(m, sizecount, pD->aName);
-  sizecount += strlen(pD->aName) + 1;
+  const UDWORD droidNameLength = static_cast<UDWORD>(strlen(pD->aName));
+  sizecount += droidNameLength + 1;
 
   // that's enough to build a template, now the specific stuff!
   NetAdd(m, sizecount, pD->id);
@@ -1106,7 +1107,8 @@ BOOL receiveWholeDroid(NETMSG* m)
   dt.pName = (CHAR*)&dt.aName;
   strncpy(dt.aName, &(m->body[sizecount]), DROID_MAXNAME - 1);
   dt.aName[DROID_MAXNAME - 1] = 0;		// just in case.
-  sizecount += strlen(dt.pName) + 1;		// name is pointed at directly into the buffer.
+  const UDWORD templateNameLength = static_cast<UDWORD>(strlen(dt.pName));
+  sizecount += templateNameLength + 1;		// name is pointed at directly into the buffer.
 
   if (dt.asWeaps[0] == 0)
     dt.numWeaps = 0;

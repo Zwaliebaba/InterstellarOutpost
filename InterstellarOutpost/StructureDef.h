@@ -122,7 +122,9 @@ enum STRUCT_STATES
 };
 
 //this is sizeof(FACTORY) the largest at present 11-2-99 - increased AB 22-04-99
-#define	MAX_FUNCTIONALITY_SIZE	40
+// NOTE: pointer size is 8 bytes on 64-bit builds, so structs with pointers are larger than on 32-bit.
+// MAX_FUNCTIONALITY_SIZE must be >= sizeof(the largest functionality struct).
+#define	MAX_FUNCTIONALITY_SIZE	128
 
 using FUNCTIONALITY = std::array<uint8_t, MAX_FUNCTIONALITY_SIZE>;
 
@@ -174,6 +176,10 @@ struct POWER_GEN
 																associated with this gen*/
 };
 
+static_assert(sizeof(POWER_GEN)        <= MAX_FUNCTIONALITY_SIZE, "POWER_GEN exceeds MAX_FUNCTIONALITY_SIZE");
+static_assert(sizeof(FACTORY)          <= MAX_FUNCTIONALITY_SIZE, "FACTORY exceeds MAX_FUNCTIONALITY_SIZE");
+static_assert(sizeof(RESEARCH_FACILITY)<= MAX_FUNCTIONALITY_SIZE, "RESEARCH_FACILITY exceeds MAX_FUNCTIONALITY_SIZE");
+
 using REPAIR_FACILITY = struct REPAIR_FACILITY
 {
   UDWORD power;				/* Power used in repairing */
@@ -199,6 +205,9 @@ using REARM_PAD = struct _rearm_pad
   UDWORD currentPtsAdded;    /* stores the amount of body points added to the unit
                                                that is being worked on */
 };
+
+static_assert(sizeof(REPAIR_FACILITY) <= MAX_FUNCTIONALITY_SIZE, "REPAIR_FACILITY exceeds MAX_FUNCTIONALITY_SIZE");
+static_assert(sizeof(REARM_PAD)       <= MAX_FUNCTIONALITY_SIZE, "REARM_PAD exceeds MAX_FUNCTIONALITY_SIZE");
 
 //this structure is used whenever an instance of a building is required in game
 using STRUCTURE = struct STRUCTURE

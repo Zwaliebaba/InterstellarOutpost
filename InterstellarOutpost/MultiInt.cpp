@@ -3230,7 +3230,7 @@ void displayMultiEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
 {
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
-  UWORD im = static_cast<UWORD>((UDWORD)psWidget->pUserData);
+  UWORD im = static_cast<UWORD>(psWidget->UserData);  // Use UserData field for image ID
   UNUSEDPARAMETER(pColours);
 
   drawBlueBox(x, y, psWidget->width, psWidget->height);
@@ -3255,9 +3255,10 @@ void displayMultiBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* p
   UDWORD Down = 0;
   UWORD hiToUse = 0;
   UDWORD Grey = 0;
-  UWORD im = static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData));
-  UWORD im2 = static_cast<UWORD>((UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)));
-  BOOL usehl = static_cast<UWORD>((UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData)));
+  uintptr_t userData = reinterpret_cast<uintptr_t>(psWidget->pUserData);
+  UWORD im = static_cast<UWORD>(UNPACKDWORD_TRI_B(static_cast<UDWORD>(userData)));
+  UWORD im2 = static_cast<UWORD>((UNPACKDWORD_TRI_C(static_cast<UDWORD>(userData))));
+  BOOL usehl = static_cast<UWORD>((UNPACKDWORD_TRI_A(static_cast<UDWORD>(userData))));
   //	BOOL	snap = 1;
 
   UNUSEDPARAMETER(pColours);

@@ -368,7 +368,6 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
         if (ip < pCodeStart || ip > pCodeEnd)
         {
           Fatal("interpRunScript: jump out of range");
-          goto exit_with_error;
         }
         break;
       case OP_CALL: TRCPRINTF(("CALL        "));

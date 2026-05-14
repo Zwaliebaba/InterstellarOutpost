@@ -256,7 +256,7 @@ extern UDWORD statRefStart(UDWORD stat);
 /*Returns the component type based on the string - used for reading in data */
 extern UDWORD componentType(const char* pType);
 //get the component Inc for a stat based on the name
-extern SDWORD getCompFromName(UDWORD compType, char* pName);
+extern SDWORD getCompFromName(UDWORD compType, const char* pName);
 //get the component Inc for a stat based on the Resource name held in Names.txt
 extern SDWORD getCompFromResName(UDWORD compType, char* pName);
 /*sets the tech level for the stat passed in */

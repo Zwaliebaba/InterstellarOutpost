@@ -2376,11 +2376,6 @@ void getStatsDetails(UDWORD compType, BASE_STATS** ppsStats, UDWORD* pnumStats, 
       *pnumStats = numConstructStats;
       *pstatSize = sizeof(CONSTRUCT_STATS);
       break;
-    /*case COMP_PROGRAM:
-      psStats = (BASE_STATS*)asProgramStats;
-      numStats = numProgramStats;
-      statSize = sizeof(PROGRAM_STATS);
-      break;*/
   case COMP_WEAPON:
     *ppsStats = (BASE_STATS*)asWeaponStats;
     *pnumStats = numWeaponStats;
@@ -2395,25 +2390,27 @@ void getStatsDetails(UDWORD compType, BASE_STATS** ppsStats, UDWORD* pnumStats, 
 
     //get the component Inc for a stat based on the name and type
     //returns -1 if record not found
-    SDWORD getCompFromName(UDWORD compType, char* pName)
+    SDWORD getCompFromName(UDWORD compType, const char* pName)
     {
       BASE_STATS* psStats = nullptr;
       UDWORD numStats = 0, statSize = 0;
-      //	DBPRINTF(("getcompfromname type=%d name=[%s]\n",compType,pName));
+
+      if (pName == nullptr)
+        return -1;
 
       getStatsDetails(compType, &psStats, &numStats, &statSize);
+
+      if (psStats == nullptr || statSize == 0 || numStats == 0)
+        return -1;
 
       //find the stat with the same name
 
       for (UDWORD count = 0; count < numStats; count++)
       {
-        //DBPRINTF(("%x ",psStats->NameHash);
         if (!strcmp(pName, psStats->pName))
-          //			DBPRINTF(("found at %d\n",count));
           return count;
-        psStats = (BASE_STATS*)((UDWORD)psStats + statSize);
+        psStats = (BASE_STATS*)((uint8_t*)psStats + statSize);
       }
-      //	DBPRINTF(("not found\n"));
       //return -1 if record not found or an invalid component type is passed in
       return -1;
     }

@@ -193,15 +193,15 @@ BOOL cursorLoad(uint8_t* pData, UDWORD width, UDWORD height, UDWORD frames, PALE
   UDWORD texWidth = width * frames;
   UDWORD texHeight = height;
 
-  HRESULT hr = D3DXCreateTexture(
-    pDevice,
+  HRESULT hr = pDevice->CreateTexture(
     texWidth,
     texHeight,
     1,
     0,
     D3DFMT_A8R8G8B8,
     D3DPOOL_MANAGED,
-    &psCursorTexture);
+    &psCursorTexture,
+    nullptr);
 
   if (FAILED(hr))
   {

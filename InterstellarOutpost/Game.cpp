@@ -4030,9 +4030,9 @@ BOOL loadDroidSetPointers(void)
         if (saveGameVersion > VERSION_20)
         {
           //rebuild group for droids in command group from the commander ID
-          if (((UDWORD) psDroid->psGrpNext) == UDWORD_MAX)
+          if (reinterpret_cast<uintptr_t>(psDroid->psGrpNext) == UDWORD_MAX)
           {
-            id = (UDWORD) (psDroid->psGroup);
+            id = reinterpret_cast<uintptr_t>(psDroid->psGroup);
             psDroid->psGroup = nullptr;
             psDroid->psGrpNext = nullptr;
             if (id != UDWORD_MAX)
@@ -4517,7 +4517,7 @@ BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists)
       if (psCurr->droidType == DROID_TRANSPORTER)
       {
         psTrans = psCurr->psGroup->psList;
-        if (((UDWORD) psTrans->psGrpNext) == 0xcdcdcdcd)
+        if (reinterpret_cast<uintptr_t>(psTrans->psGrpNext) == 0xcdcdcdcd)
           Fatal("transporter ->psGrpNext not reset");
         for (psTrans = psTrans->psGrpNext; psTrans != nullptr; psTrans = psTrans->psGrpNext) totalDroids++;
       }
@@ -5686,9 +5686,9 @@ BOOL loadStructSetPointers(void)
               psFactory = ((FACTORY *) psStruct->pFunctionality);
               //there is a commander then has been temporarily removed
               //so put it back
-              if ((UDWORD) psFactory->psCommander != UDWORD_MAX)
+              if (reinterpret_cast<uintptr_t>(psFactory->psCommander) != UDWORD_MAX)
               {
-                auto psCommander = (DROID *) getBaseObjFromId((UDWORD) psFactory->psCommander);
+                auto psCommander = (DROID *) getBaseObjFromId(reinterpret_cast<uintptr_t>(psFactory->psCommander));
                 psFactory->psCommander = nullptr;
                 ASSERT_TEXT(psCommander != NULL, "loadStructSetPointers psCommander getBaseObjFromId() failed");
                 if (psCommander == nullptr) psFactory->psCommander = nullptr;
@@ -5704,10 +5704,10 @@ BOOL loadStructSetPointers(void)
               break;
             case REF_REPAIR_FACILITY:
               psRepair = ((REPAIR_FACILITY *) psStruct->pFunctionality);
-              if ((UDWORD) psRepair->psObj == UDWORD_MAX) psRepair->psObj = nullptr;
+              if (reinterpret_cast<uintptr_t>(psRepair->psObj) == UDWORD_MAX) psRepair->psObj = nullptr;
               else
               {
-                psRepair->psObj = getBaseObjFromId((UDWORD) psRepair->psObj);
+                psRepair->psObj = getBaseObjFromId(reinterpret_cast<uintptr_t>(psRepair->psObj));
                 //if the build has started set the powerAccrued = 
                 //powerRequired to sync the interface
                 if (psRepair->timeStarted != ACTION_START_TIME && psRepair->psObj) psRepair->powerAccrued = powerReqForDroidRepair((DROID *) psRepair->psObj);
@@ -5717,8 +5717,8 @@ BOOL loadStructSetPointers(void)
               psReArmPad = ((REARM_PAD *) psStruct->pFunctionality);
               if (saveGameVersion >= VERSION_26)//version 26
               {
-                if ((UDWORD) psReArmPad->psObj == UDWORD_MAX) psReArmPad->psObj = nullptr;
-                else psReArmPad->psObj = getBaseObjFromId((UDWORD) psReArmPad->psObj);
+                if (reinterpret_cast<uintptr_t>(psReArmPad->psObj) == UDWORD_MAX) psReArmPad->psObj = nullptr;
+                else psReArmPad->psObj = getBaseObjFromId(reinterpret_cast<uintptr_t>(psReArmPad->psObj));
               }
               else psReArmPad->psObj = nullptr;
             default:

@@ -202,31 +202,8 @@ BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD heigh
 
   if (FAILED(hr))
   {
-    /* Fallback to D3DXCreateTexture if CreateTexture fails (e.g., non-power-of-2 not supported) */
-    hr = D3DXCreateTexture(
-      pDevice,
-      width,
-      height,
-      1,
-      0,
-      format,
-      D3DPOOL_MANAGED,
-      ppTexture);
-
-    if (FAILED(hr))
-    {
-      Fatal("dtm_CreateTexture: Failed to create texture {}x{} (0x{:x})", width, height, hr);
-      return FALSE;
-    }
-
-    /* If D3DX resized the texture, log a warning */
-    D3DSURFACE_DESC desc;
-    (*ppTexture)->GetLevelDesc(0, &desc);
-    if (desc.Width != static_cast<UINT>(width) || desc.Height != static_cast<UINT>(height))
-    {
-      DebugTrace("dtm_CreateTexture: WARNING - Texture resized from {}x{} to {}x{}\n", 
-                 width, height, desc.Width, desc.Height);
-    }
+    Fatal("dtm_CreateTexture: Failed to create texture {}x{} (0x{:x})", width, height, hr);
+    return FALSE;
   }
 
   return TRUE;

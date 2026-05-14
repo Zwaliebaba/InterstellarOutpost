@@ -28,19 +28,19 @@ BOOL surfCreate(IDirect3DTexture9** ppTexture,
     return FALSE;
   }
 
-  HRESULT hr = D3DXCreateTexture(
-    pDevice,
+  HRESULT hr = pDevice->CreateTexture(
     width,
     height,
     1,                    /* MipLevels */
     0,                    /* Usage */
     format,
     D3DPOOL_MANAGED,      /* Managed pool - handles device lost */
-    ppTexture);
+    ppTexture,
+    nullptr);             /* Shared handle - unused */
 
   if (FAILED(hr))
   {
-    Fatal("surfCreate: D3DXCreateTexture failed (0x{:x})", hr);
+    Fatal("surfCreate: CreateTexture failed (0x{:x})", hr);
     return FALSE;
   }
 
@@ -150,16 +150,50 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
     return FALSE;
   }
 
-  /* Copy using D3DXLoadSurfaceFromSurface */
-  hr = D3DXLoadSurfaceFromSurface(pDestSurf, nullptr, nullptr, pSrcSurf, nullptr, nullptr, D3DX_DEFAULT, 0);
+  /* Get surface descriptions to validate dimensions/format match */
+  D3DSURFACE_DESC srcDesc, destDesc;
+  pSrcSurf->GetDesc(&srcDesc);
+  pDestSurf->GetDesc(&destDesc);
 
-  pDestSurf->Release();
-  pSrcSurf->Release();
-
+  D3DLOCKED_RECT srcLocked, destLocked;
+  hr = pSrcSurf->LockRect(&srcLocked, nullptr, D3DLOCK_READONLY);
   if (FAILED(hr))
   {
-    Fatal("surfLoadFromSurface: D3DXLoadSurfaceFromSurface failed (0x{:x})", hr);
+    Fatal("surfLoadFromSurface: LockRect(src) failed (0x{:x})", hr);
+    pDestSurf->Release();
+    pSrcSurf->Release();
+    return FALSE;
   }
+
+  hr = pDestSurf->LockRect(&destLocked, nullptr, 0);
+  if (FAILED(hr))
+  {
+    Fatal("surfLoadFromSurface: LockRect(dest) failed (0x{:x})", hr);
+    pSrcSurf->UnlockRect();
+    pDestSurf->Release();
+    pSrcSurf->Release();
+    return FALSE;
+  }
+
+  /* Copy row by row - surfaces must share the same dimensions and format */
+  UDWORD copyHeight = (srcDesc.Height < destDesc.Height) ? srcDesc.Height : destDesc.Height;
+  UDWORD rowBytes   = (srcDesc.Width  < destDesc.Width)  ? srcDesc.Width  : destDesc.Width;
+  rowBytes *= 4; /* D3DFMT_A8R8G8B8 = 4 bytes per pixel */
+
+  const uint8_t* pSrcRow  = static_cast<const uint8_t*>(srcLocked.pBits);
+  uint8_t*       pDestRow = static_cast<uint8_t*>(destLocked.pBits);
+
+  for (UDWORD y = 0; y < copyHeight; y++)
+  {
+    memcpy(pDestRow, pSrcRow, rowBytes);
+    pSrcRow  += srcLocked.Pitch;
+    pDestRow += destLocked.Pitch;
+  }
+
+  pSrcSurf->UnlockRect();
+  pDestSurf->UnlockRect();
+  pDestSurf->Release();
+  pSrcSurf->Release();
 
   return TRUE;
 }

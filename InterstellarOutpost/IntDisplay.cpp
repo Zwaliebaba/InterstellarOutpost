@@ -1317,7 +1317,7 @@ void intClosePlainForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 
   if ((Form->Ay0 == Ty0) && (Form->Ay1 == Ty1))
   {
-    Form->pUserData = (void*)1;
+    Form->pUserData = reinterpret_cast<void*>(static_cast<uintptr_t>(1));
     Form->animCount = 0;
   }
 }
@@ -1359,7 +1359,7 @@ void intDisplayImage(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* p
   UDWORD y = yOffset + psWidget->y;
   UNUSEDPARAMETER(pColours);
 
-  iV_DrawTransImage(IntImages, static_cast<UWORD>((UDWORD)psWidget->pUserData), x, y);
+  iV_DrawTransImage(IntImages, static_cast<UWORD>(static_cast<UDWORD>(reinterpret_cast<uintptr_t>(psWidget->pUserData))), x, y);
 }
 
 //draws the mission clock - flashes when below a predefined time
@@ -1370,12 +1370,13 @@ void intDisplayMissionClock(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
   UNUSEDPARAMETER(pColours);
 
+  uintptr_t userData = reinterpret_cast<uintptr_t>(psWidget->pUserData);
   //draw the background image
-  iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)), x, y);
+  iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B(static_cast<UDWORD>(userData))), x, y);
   //need to flash the timer when < 5 minutes remaining, but > 4 minutes
-  UDWORD flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
+  UDWORD flash = UNPACKDWORD_TRI_A(static_cast<UDWORD>(userData));
   if (flash && ((gameTime2 / 250) % 2) == 0)
-    iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)), x, y);
+    iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_C(static_cast<UDWORD>(userData))), x, y);
 }
 
 // Display one of two images depending on if the widget is hilighted by the mouse.
@@ -1417,14 +1418,15 @@ void intDisplayImageHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
       Hilight = FALSE;
   }
 
-  UWORD ImageID = static_cast<UWORD>(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData));
+  uintptr_t userData = reinterpret_cast<uintptr_t>(psWidget->pUserData);
+  UWORD ImageID = static_cast<UWORD>(UNPACKDWORD_TRI_C(static_cast<UDWORD>(userData)));
 
   //need to flash the button if Full Transporter
-  UDWORD flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
+  UDWORD flash = UNPACKDWORD_TRI_A(static_cast<UDWORD>(userData));
   if (flash && psWidget->id == IDTRANS_LAUNCH)
   {
     if (((gameTime2 / 250) % 2) == 0)
-      iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)), x, y);
+      iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B(static_cast<UDWORD>(userData))), x, y);
     else
       iV_DrawTransImage(IntImages, ImageID, x, y);
   }
@@ -1432,7 +1434,7 @@ void intDisplayImageHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
   {
     iV_DrawTransImage(IntImages, ImageID, x, y);
     if (Hilight)
-      iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)), x, y);
+      iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B(static_cast<UDWORD>(userData))), x, y);
   }
 }
 
@@ -1537,17 +1539,18 @@ void intDisplayButtonHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
   //			Hilight = FALSE;
   //	}
 
+  uintptr_t userData = reinterpret_cast<uintptr_t>(psWidget->pUserData);
   if (Grey)
   {
-    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData)));
+    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_A(static_cast<UDWORD>(userData))));
     Hilight = FALSE;
   }
   else
-    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData) + Down));
+    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_C(static_cast<UDWORD>(userData)) + Down));
 
   iV_DrawTransImage(IntImages, ImageID, x, y);
   if (Hilight)
-    iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)), x, y);
+    iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B(static_cast<UDWORD>(userData))), x, y);
 }
 
 // Display one of two images depending on if the widget is hilighted by the mouse.
@@ -1564,17 +1567,18 @@ void intDisplayAltButtonHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset
 
   GetButtonState(psWidget, &Hilight, &Down, &Grey);
 
+  uintptr_t userData = reinterpret_cast<uintptr_t>(psWidget->pUserData);
   if (Grey)
   {
-    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData)));
+    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_A(static_cast<UDWORD>(userData))));
     Hilight = FALSE;
   }
   else
-    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData) + Down));
+    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_C(static_cast<UDWORD>(userData)) + Down));
 
   iV_DrawTransImage(IntImages, ImageID, x, y);
   if (Hilight)
-    iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)), x, y);
+    iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B(static_cast<UDWORD>(userData))), x, y);
 }
 
 // Flash one of two images depending on if the widget is hilighted by the mouse.
@@ -1597,13 +1601,14 @@ void intDisplayButtonFlash(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
   if (((W_BUTTON*)psWidget)->state & (WBUTS_DOWN | WBUTS_LOCKED | WBUTS_CLICKLOCK))
     Down = 1;
 
+  uintptr_t userData = reinterpret_cast<uintptr_t>(psWidget->pUserData);
   if (Down && ((gameTime2 / 250) % 2 == 0))
   {
-    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)));
+    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_B(static_cast<UDWORD>(userData))));
     Hilight = FALSE;
   }
   else
-    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)));
+    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_C(static_cast<UDWORD>(userData))));
 
   iV_DrawTransImage(IntImages, ImageID, x, y);
 }
@@ -1612,10 +1617,11 @@ void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
 {
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
-  uint8_t DownTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_C((UDWORD)psWidget->pUserData));
-  uint8_t Index = static_cast<uint8_t>(UNPACKDWORD_QUAD_D((UDWORD)psWidget->pUserData));
-  uint8_t flashing = static_cast<uint8_t>(UNPACKDWORD_QUAD_A((UDWORD)psWidget->pUserData));
-  uint8_t flashTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_B((UDWORD)psWidget->pUserData));
+  uintptr_t userData = reinterpret_cast<uintptr_t>(psWidget->pUserData);
+  uint8_t DownTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_C(static_cast<UDWORD>(userData)));
+  uint8_t Index = static_cast<uint8_t>(UNPACKDWORD_QUAD_D(static_cast<UDWORD>(userData)));
+  uint8_t flashing = static_cast<uint8_t>(UNPACKDWORD_QUAD_A(static_cast<UDWORD>(userData)));
+  uint8_t flashTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_B(static_cast<UDWORD>(userData)));
   UWORD ImageID;
   UNUSEDPARAMETER(pColours);
 
@@ -1725,10 +1731,11 @@ void intDisplayButtonPressed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
 
   UNUSEDPARAMETER(pColours);
 
+  uintptr_t userData = reinterpret_cast<uintptr_t>(psWidget->pUserData);
   if (psButton->state & (WBUTS_DOWN | WBUTS_LOCKED | WBUTS_CLICKLOCK))
-    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData)));
+    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_A(static_cast<UDWORD>(userData))));
   else
-    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)));
+    ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_C(static_cast<UDWORD>(userData))));
 
   uint8_t Hilight = static_cast<uint8_t>(buttonIsHilite(psButton));
   //	if (psButton->state & WBUTS_HILITE) 
@@ -1738,7 +1745,7 @@ void intDisplayButtonPressed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
 
   iV_DrawTransImage(IntImages, ImageID, x, y);
   if (Hilight)
-    iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget-> pUserData)), x, y);
+    iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B(static_cast<UDWORD>(userData))), x, y);
 }
 
 // Display DP images depending on factory and if the widget is currently depressed

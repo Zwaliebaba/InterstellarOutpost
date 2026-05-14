@@ -29,22 +29,10 @@ RESEARCH* psCBLastResearch;
 
 //research is now loaded per campaign - this hopefully is the max there will be in any one campaign!
 //changing above a uint8_t size will require changes throughout research - put the designers off if you can!
-//PC and PSX are different because of the multiplayer research trees
-//#define MAX_RESEARCH        (216 + 20)
-//#define MAX_RESEARCH        (255)
 //new levels required for Patch
 #define MAX_RESEARCH        (450)
 
 //need to define max's for each of the lists associated with the research - these 
-//values have been chosen based on the current research stats - 21/12/98
-//#define MAX_RESEARCH_PR             (280 + 20)
-/*#define MAX_RESEARCH_PR             (400)
-#define MAX_RESEARCH_STRUCT_PR      (24 + 5)
-#define MAX_RESEARCH_FUNC           (150 + 25)
-#define MAX_RESEARCH_STRUCT_RED     (10 + 2)
-#define MAX_RESEARCH_ARTE_RED       (20 + 5)
-#define MAX_RESEARCH_STRUCT_RES     (44 + 5)
-#define MAX_RESEARCH_ARTE_RES       (65 + 5)*/
 //new levels required for Patches
 #define MAX_RESEARCH_PR             (650)
 #define MAX_RESEARCH_STRUCT_PR      (44 + 5)
@@ -57,7 +45,6 @@ RESEARCH* psCBLastResearch;
 //need corresponding arrays for the above 
 //needs to be a UWORD* for the Patches
 UWORD* pResearchPR;
-//uint8_t               *pResearchPR;
 UWORD* pResearchStructPR;
 FUNCTION** pResearchFunc;
 UWORD* pResearchStructRed;
@@ -90,7 +77,6 @@ static UWORD setIconID(char* pIconName, char* pName);
 static COMP_BASE_STATS* getComponentDetails(const char* pName, char* pCompName);
 static void replaceComponent(COMP_BASE_STATS* pNewComponent, COMP_BASE_STATS* pOldComponent, uint8_t player);
 static BOOL checkResearchName(RESEARCH* psRes, UDWORD numStats);
-//static void enableSelfRepair(uint8_t player);
 
 char* getResearchName(RESEARCH* pResearch)
 {
@@ -1978,13 +1964,6 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
             quantity = numSensorStats;
             break;
           }
-        /*case COMP_PROGRAM:
-        {
-          pArtefact = (COMP_BASE_STATS*)asProgramStats;
-          size = sizeof(PROGRAM_STATS);
-          quantity = numProgramStats;
-          break;
-        }*/
       case COMP_WEAPON:
         {
           pArtefact = (COMP_BASE_STATS*)asWeaponStats;
@@ -2003,22 +1982,16 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
         {
           //COMP_UNKNOWN should be an error
           Fatal("Unknown artefact type  - {}", pName);
-          return nullptr;
         }
         }
-        address = (UDWORD)pArtefact;
-
-
         for (inc = 0; inc < quantity; inc++)
         {
           if (!strcmp(pArtefact->pName, pCompName))
             return pArtefact;
-          address += size;
-          pArtefact = (COMP_BASE_STATS*)address;
+          pArtefact = (COMP_BASE_STATS*)((uint8_t*)pArtefact + size);
         }
 
         Fatal("Cannot find component {}", pCompName);
-        return nullptr;
         }
 
         //return a pointer to a research topic based on the name
@@ -2038,16 +2011,13 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
           }
 
           Fatal("Unknown research - {}", pName);
-          return nullptr;
         }
 
         /* looks through the players lists of structures and droids to see if any are using
          the old component - if any then replaces them with the new component */
         void replaceComponent(COMP_BASE_STATS* pNewComponent, COMP_BASE_STATS* pOldComponent, uint8_t player)
         {
-          //DROID			*psDroid;
           DROID_TEMPLATE* psTemplates;
-          //STRUCTURE		*psStructure;
           UDWORD inc, oldType, newType, oldCompInc, newCompInc;
 
           //get the type and index of the old component
@@ -2064,52 +2034,6 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
           replaceDroidComponent(apsDroidLists[player], oldType, oldCompInc, newCompInc);
           replaceDroidComponent(mission.apsDroidLists[player], oldType, oldCompInc, newCompInc);
           replaceDroidComponent(apsLimboDroids[player], oldType, oldCompInc, newCompInc);
-          //check thru the droids
-          /*for (psDroid = apsDroidLists[player]; psDroid != NULL; psDroid = psDroid->psNext)
-          {
-            switch(oldType)
-            {
-              case COMP_BODY:
-              case COMP_BRAIN:
-              case COMP_PROPULSION:
-              case COMP_REPAIRUNIT:
-              case COMP_ECM:
-              case COMP_SENSOR:
-              case COMP_CONSTRUCT:
-                if (psDroid->asBits[oldType].nStat == oldCompInc)
-                {
-                  psDroid->asBits[oldType].nStat = (uint8_t)newCompInc;
-                }
-                break;
-              //case COMP_PROGRAM:
-              //	for (inc=0; inc < psDroid->numProgs; inc++)
-              //	{
-              //		if ((psDroid->asProgs[inc].psStats->ref - REF_PROGRAM_START) == 
-              //			oldCompInc)
-              //		{
-              //			psDroid->asProgs[inc].psStats = (asProgramStats + newCompInc);
-              //		}
-              //	}
-              //	break;
-              case COMP_WEAPON:
-                        //can only be one weapon now
-                //for (inc=0; inc < psDroid->numWeaps; inc++)
-                        if (psDroid->asWeaps[0].nStat > 0)
-                {
-                  //if (psDroid->asWeaps[inc].nStat == oldCompInc)
-                            if (psDroid->asWeaps[0].nStat == oldCompInc)
-                  {
-                    //psDroid->asWeaps[inc].nStat = newCompInc;
-                                psDroid->asWeaps[0].nStat = newCompInc;
-                  }
-                }
-                break;
-              default:
-                //unknown comp type
-                DBERROR(("Unknown component type - invalid droid"));
-                return;
-            }
-          }*/
 
           //check thru the templates
           for (psTemplates = apsDroidTemplates[player]; psTemplates != nullptr; psTemplates = psTemplates->psNext)

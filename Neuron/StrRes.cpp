@@ -4,6 +4,7 @@
 #include "Mem.h"
 #include "StrResLY.h"
 #include "Treap.h"
+#include <cstdint>
 
 /* The string resource currently being loaded */
 STR_RES* psCurrRes;
@@ -77,7 +78,7 @@ void strresReleaseIDStrings(STR_RES* psRes)
 {
   for (STR_ID* psID = static_cast<STR_ID*>(TREAP_GETSMALLEST(psRes->psIDTreap)); psID; psID = static_cast<STR_ID*>(TREAP_GETSMALLEST(psRes->psIDTreap)))
   {
-    TREAP_DEL(psRes->psIDTreap, (UDWORD)psID->pIDStr);
+    TREAP_DEL(psRes->psIDTreap, reinterpret_cast<uintptr_t>(psID->pIDStr));
     if (psID->id & ID_ALLOC)
     {
       FREE(psID->pIDStr);
@@ -136,7 +137,7 @@ BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
     ASSERT_TEXT(psID->id == psRes->nextID, "strresLoadFixedID: id out of sequence");
 
     // Store the ID string
-    if (!TREAP_ADD(psRes->psIDTreap, (UDWORD)psID->pIDStr, psID))
+    if (!TREAP_ADD(psRes->psIDTreap, reinterpret_cast<uintptr_t>(psID->pIDStr), psID))
     {
       Fatal("strresLoadFixedID: Out of memory");
       return FALSE;
@@ -152,7 +153,7 @@ BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
 /* Return the ID number for an ID string */
 BOOL strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum)
 {
-  STR_ID* psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, (UDWORD)pIDStr));
+  STR_ID* psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, reinterpret_cast<uintptr_t>(pIDStr)));
   if (!psID)
   {
     *pIDNum = 0;
@@ -169,7 +170,7 @@ BOOL strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum)
 /* Return the ID stored ID string that matches the string passed in */
 BOOL strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID)
 {
-  STR_ID* psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, (UDWORD)pIDStr));
+  STR_ID* psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, reinterpret_cast<uintptr_t>(pIDStr)));
   if (!psID)
   {
     *ppStoredID = nullptr;
@@ -187,7 +188,7 @@ BOOL strresStoreString(STR_RES* psRes, char* pID, char* pString)
   STR_BLOCK* psBlock;
 
   // Find the id for the string
-  STR_ID* psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, (UDWORD)pID));
+  STR_ID* psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, reinterpret_cast<uintptr_t>(pID)));
   if (!psID)
   {
     // No ID yet so generate a new one
@@ -207,7 +208,7 @@ BOOL strresStoreString(STR_RES* psRes, char* pID, char* pString)
     stringCpy(psID->pIDStr, pID);
     psID->id = psRes->nextID | ID_ALLOC;
     psRes->nextID += 1;
-    TREAP_ADD(psRes->psIDTreap, (UDWORD)psID->pIDStr, psID);
+    TREAP_ADD(psRes->psIDTreap, reinterpret_cast<uintptr_t>(psID->pIDStr), psID);
   }
   UDWORD id = psID->id & ~ID_ALLOC;
 
@@ -224,7 +225,7 @@ BOOL strresStoreString(STR_RES* psRes, char* pID, char* pString)
     }
 
   // Put the new string in the string block
-  if (psBlock->apStrings[psID->id - psBlock->idStart] != nullptr)
+  if (psBlock->apStrings[id - psBlock->idStart] != nullptr)
   {
     Fatal("strresStoreString: Duplicate string for id: {}", psID->pIDStr);
     return FALSE;
@@ -238,7 +239,7 @@ BOOL strresStoreString(STR_RES* psRes, char* pID, char* pString)
     return FALSE;
   }
   stringCpy(pNew, pString);
-  psBlock->apStrings[psID->id - psBlock->idStart] = pNew;
+  psBlock->apStrings[id - psBlock->idStart] = pNew;
 
   return TRUE;
 }

@@ -4297,7 +4297,7 @@ void HandleClosingWindows(void)
     if (Widg)
     {
       // Has the window finished closing?
-      if (((UDWORD)Widg->pUserData))
+      if (Widg->pUserData != nullptr)
       {
         widgDelete(psWScreen, IDOBJ_FORM);
         ClosingObject = FALSE;
@@ -4313,7 +4313,7 @@ void HandleClosingWindows(void)
     if (Widg)
     {
       // Has the window finished closing?
-      if (((UDWORD)Widg->pUserData))
+      if (Widg->pUserData != nullptr)
       {
         widgDelete(psWScreen, IDSTAT_FORM);
         ClosingStats = FALSE;
@@ -4328,7 +4328,7 @@ void HandleClosingWindows(void)
     if (Widg)
     {
       // Has the window finished closing?
-      if (((UDWORD)Widg->pUserData))
+      if (Widg->pUserData != nullptr)
       {
         widgDelete(psWScreen, IDINTMAP_MSGVIEW);
         ClosingMessageView = FALSE;
@@ -4343,7 +4343,7 @@ void HandleClosingWindows(void)
     if (Widg)
     {
       // Has the window finished closing?
-      if (((UDWORD)Widg->pUserData))
+      if (Widg->pUserData != nullptr)
       {
         widgDelete(psWScreen, IDINTMAP_FORM);
         ClosingIntelMap = FALSE;
@@ -4359,7 +4359,7 @@ void HandleClosingWindows(void)
     if (Widg)
     {
       // Has the window finished closing?
-      if (((UDWORD)Widg->pUserData))
+      if (Widg->pUserData != nullptr)
       {
         widgDelete(psWScreen, IDORDER_FORM);
         ClosingOrder = FALSE;
@@ -4374,7 +4374,7 @@ void HandleClosingWindows(void)
     if (Widg)
     {
       // Has the window finished closing?
-      if (((UDWORD)Widg->pUserData))
+      if (Widg->pUserData != nullptr)
       {
         widgDelete(psWScreen, IDTRANS_FORM);
         ClosingTrans = FALSE;
@@ -4389,7 +4389,7 @@ void HandleClosingWindows(void)
     if (Widg)
     {
       // Has the window finished closing?
-      if (((UDWORD)Widg->pUserData))
+      if (Widg->pUserData != nullptr)
       {
         widgDelete(psWScreen, IDTRANS_CONTENTFORM);
         ClosingTransCont = FALSE;
@@ -4404,7 +4404,7 @@ void HandleClosingWindows(void)
     if (Widg)
     {
       // Has the window finished closing?
-      if (((UDWORD)Widg->pUserData))
+      if (Widg->pUserData != nullptr)
       {
         widgDelete(psWScreen, IDTRANS_DROIDS);
         ClosingTransDroids = FALSE;
@@ -4420,7 +4420,7 @@ void HandleClosingWindows(void)
     if (Widg)
     {
       // Has the window finished closing?
-      if (((UDWORD)Widg->pUserData))
+      if (Widg->pUserData != nullptr)
       {
         widgDelete(psWScreen, INTINGAMEOP);
         ClosingInGameOp = FALSE;
@@ -4451,7 +4451,7 @@ void HandleClosingWindows(void)
     if (Widg)
     {
       // Has the window finished closing?
-      if (((UDWORD)Widg->pUserData))
+      if (Widg->pUserData != nullptr)
       {
         widgDelete(psWScreen, MULTIMENU_FORM);
         ClosingMultiMenu = FALSE;
@@ -5936,7 +5936,7 @@ void flashReticuleButton(UDWORD buttonID)
   {
     // set flashing byte to true
     UDWORD flash = (static_cast<uint8_t>(TRUE) & 0xff) << 24;
-    psButton->pUserData = (void *)(flash | (UDWORD)psButton->pUserData);
+    psButton->pUserData = reinterpret_cast<void*>(flash | static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(psButton->pUserData)));
   }
 }
 
@@ -5948,14 +5948,15 @@ void stopReticuleButtonFlash(UDWORD buttonID)
   if (psButton)
   {
     // clear flashing byte
-    uint8_t DownTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_C((UDWORD)psButton->pUserData));
-    uint8_t Index = static_cast<uint8_t>(UNPACKDWORD_QUAD_D((UDWORD)psButton->pUserData));
-    uint8_t flashing = static_cast<uint8_t>(UNPACKDWORD_QUAD_A((UDWORD)psButton->pUserData));
-    uint8_t flashTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_B((UDWORD)psButton->pUserData));
+    uintptr_t userData = reinterpret_cast<uintptr_t>(psButton->pUserData);
+    uint8_t DownTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_C(static_cast<UDWORD>(userData)));
+    uint8_t Index = static_cast<uint8_t>(UNPACKDWORD_QUAD_D(static_cast<UDWORD>(userData)));
+    uint8_t flashing = static_cast<uint8_t>(UNPACKDWORD_QUAD_A(static_cast<UDWORD>(userData)));
+    uint8_t flashTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_B(static_cast<UDWORD>(userData)));
 
     flashing = static_cast<uint8_t>(FALSE);
     flashTime = 0;
-    psButton->pUserData = (void *)(PACKDWORD_QUAD(flashTime, flashing, DownTime, Index));
+    psButton->pUserData = reinterpret_cast<void*>(static_cast<uintptr_t>(PACKDWORD_QUAD(flashTime, flashing, DownTime, Index)));
     // psButton->pUserData = (void *)(((UDWORD)psButton->pUserData) & 0x00ffffff);
   }
 }

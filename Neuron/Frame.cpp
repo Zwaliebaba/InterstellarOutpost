@@ -225,7 +225,7 @@ void frameSetCursorFromRes(WORD resID)
  *
  * The windows message processing function.
  */
-static long FAR PASCAL Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
+static LRESULT CALLBACK Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
   SDWORD res;
 

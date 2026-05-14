@@ -514,8 +514,9 @@ static void displayLoadSlot(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 {
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
-  UWORD im = static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData));
-  UWORD im2 = static_cast<UWORD>((UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)));
+  uintptr_t userData = reinterpret_cast<uintptr_t>(psWidget->pUserData);
+  UWORD im = static_cast<UWORD>(UNPACKDWORD_TRI_B(static_cast<UDWORD>(userData)));
+  UWORD im2 = static_cast<UWORD>((UNPACKDWORD_TRI_C(static_cast<UDWORD>(userData))));
   char butString[64];
 
   UNUSEDPARAMETER(pColours);

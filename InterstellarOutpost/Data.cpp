@@ -199,7 +199,7 @@ static BOOL bufferSBODYLoad(const char* pBuffer, UDWORD size, void** ppData)
     return FALSE;
 
   // set a dummy value so the release function gets called
-  *ppData = (void*)1;
+  *ppData = reinterpret_cast<void*>(static_cast<uintptr_t>(1));
   return TRUE;
 }
 
@@ -413,7 +413,7 @@ static BOOL bufferSTEMPLLoad(const char* pBuffer, UDWORD size, void** ppData)
     return FALSE;
 
   // set a dummy value so the release function gets called
-  *ppData = (void*)1;
+  *ppData = reinterpret_cast<void*>(static_cast<uintptr_t>(1));
   return TRUE;
 }
 
@@ -451,7 +451,7 @@ static BOOL bufferSSTRUCTLoad(const char* pBuffer, UDWORD size, void** ppData)
     return FALSE;
 
   // set a dummy value so the release function gets called
-  *ppData = (void*)1;
+  *ppData = reinterpret_cast<void*>(static_cast<uintptr_t>(1));
   return TRUE;
 }
 
@@ -512,7 +512,7 @@ static BOOL bufferSFEATLoad(const char* pBuffer, UDWORD size, void** ppData)
     return FALSE;
 
   // set a dummy value so the release function gets called
-  *ppData = (void*)1;
+  *ppData = reinterpret_cast<void*>(static_cast<uintptr_t>(1));
   return TRUE;
 }
 
@@ -536,7 +536,7 @@ static BOOL bufferSFUNCLoad(const char* pBuffer, UDWORD size, void** ppData)
   adjustMaxDesignStats();
 
   // set a dummy value so the release function gets called
-  *ppData = (void*)1;
+  *ppData = reinterpret_cast<void*>(static_cast<uintptr_t>(1));
   return TRUE;
 }
 

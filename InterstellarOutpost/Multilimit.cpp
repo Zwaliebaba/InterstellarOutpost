@@ -334,7 +334,7 @@ void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
   UDWORD y = yOffset + psWidget->y;
   UDWORD w = psWidget->width;
   UDWORD h = psWidget->height;
-  STRUCTURE_STATS* stat = asStructureStats + (UDWORD)psWidget->pUserData;
+  STRUCTURE_STATS* stat = asStructureStats + psWidget->UserData;  // Use UserData field for array index
   iVector Rotation, Position;
   CHAR str[3];
 
