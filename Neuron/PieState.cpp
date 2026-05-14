@@ -4,6 +4,7 @@
 #include "dx6TexMan.h"
 #include "piedef.h"
 #include "Renderer.h"
+#include "DX9Backend.h"
 
 /*
  *	Global Variables
@@ -184,25 +185,28 @@ void pie_SetDepthBufferStatus(DEPTH_MODE depthMode)
   if (rendStates.depthBuffer != depthMode)
   {
     rendStates.depthBuffer = depthMode;
-      switch (depthMode)
-      {
-        case DEPTH_CMP_LEQ_WRT_ON:
-          D3DSetDepthCompare(D3DCMP_LESSEQUAL);
-          D3DSetDepthWrite(TRUE);
-          break;
-        case DEPTH_CMP_ALWAYS_WRT_ON:
-          D3DSetDepthCompare(D3DCMP_ALWAYS);
-          D3DSetDepthWrite(TRUE);
-          break;
-        case DEPTH_CMP_LEQ_WRT_OFF:
-          D3DSetDepthCompare(D3DCMP_LESSEQUAL);
-          D3DSetDepthWrite(FALSE);
-          break;
-        case DEPTH_CMP_ALWAYS_WRT_OFF:
-          D3DSetDepthCompare(D3DCMP_ALWAYS);
-          D3DSetDepthWrite(FALSE);
-          break;
-      }
+
+    DX9Backend* backend = Renderer::GetDX9Backend();
+    if (backend == nullptr)
+      return;
+
+    switch (depthMode)
+    {
+      case DEPTH_CMP_LEQ_WRT_ON:
+        backend->SetLegacyDepthState(D3DCMP_LESSEQUAL, true);
+        break;
+      case DEPTH_CMP_ALWAYS_WRT_ON:
+        backend->SetLegacyDepthState(D3DCMP_ALWAYS, true);
+        break;
+      case DEPTH_CMP_LEQ_WRT_OFF:
+        backend->SetLegacyDepthState(D3DCMP_LESSEQUAL, false);
+        break;
+      case DEPTH_CMP_ALWAYS_WRT_OFF:
+        backend->SetLegacyDepthState(D3DCMP_ALWAYS, false);
+        break;
+      default:
+        break;
+    }
   }
 }
 
@@ -406,7 +410,10 @@ void pie_SetColourKeyedBlack(BOOL keyingOn)
   {
     rendStates.keyingOn = keyingOn;
     pieStateCount++;
-      D3DSetColourKeying(keyingOn);
+
+    DX9Backend* backend = Renderer::GetDX9Backend();
+    if (backend != nullptr)
+      backend->SetLegacyColorKeying(keyingOn != FALSE, TRUE);
   }
 }
 

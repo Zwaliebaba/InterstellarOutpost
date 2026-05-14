@@ -190,6 +190,8 @@ public:
     IDirect3DSurface9* GetBackBuffer();
     IDirect3DSurface9* GetDepthStencil();
     const D3DPRESENT_PARAMETERS& GetPresentParams() const { return m_presentParams; }
+    void SetLegacyDepthState(D3DCMPFUNC depthCompare, bool writeEnable);
+    void SetLegacyColorKeying(bool keyingOn, bool alphaKeyEnabled);
 
     //=========================================================================
     // Device State Management

@@ -1280,6 +1280,31 @@ void DX9Backend::DrawIndexedPrimitives(PrimitiveTopology topology,
 // Fog
 //=============================================================================
 
+void DX9Backend::SetLegacyDepthState(D3DCMPFUNC depthCompare, bool writeEnable)
+{
+    if (!m_initialized || !m_pDevice)
+        return;
+
+    m_pDevice->SetRenderState(D3DRS_ZFUNC, depthCompare);
+    m_pDevice->SetRenderState(D3DRS_ZWRITEENABLE,
+        (writeEnable && m_presentParams.EnableAutoDepthStencil) ? TRUE : FALSE);
+}
+
+void DX9Backend::SetLegacyColorKeying(bool keyingOn, bool alphaKeyEnabled)
+{
+    if (!m_initialized || !m_pDevice)
+        return;
+
+    if (alphaKeyEnabled)
+    {
+        m_pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, keyingOn ? TRUE : FALSE);
+    }
+    else
+    {
+        m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, keyingOn ? TRUE : FALSE);
+    }
+}
+
 void DX9Backend::SetFogEnabled(bool enable)
 {
     if (!m_initialized || !m_pDevice)

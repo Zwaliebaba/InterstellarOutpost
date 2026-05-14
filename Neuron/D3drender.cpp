@@ -177,41 +177,6 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, row.colorArg2);
 }
 
-void D3DSetColourKeying(BOOL bKeyingOn)
-{
-  IDirect3DDevice9* pDevice = GetDevice();
-  if (pDevice == nullptr)
-    return;
-
-  if (g_sD3Dinfo.bAlphaKey == TRUE)
-  {
-    pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, bKeyingOn);
-  }
-  else
-  {
-    pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, bKeyingOn);
-    /* Note: D3DRS_COLORKEYING is not available in DX9 - use alpha test instead */
-  }
-}
-
-void D3DSetDepthWrite(BOOL bWriteEnable)
-{
-  IDirect3DDevice9* pDevice = GetDevice();
-  if (pDevice == nullptr)
-    return;
-
-  pDevice->SetRenderState(D3DRS_ZWRITEENABLE, bWriteEnable && g_sD3Dinfo.bZBufferOn);
-}
-
-void D3DSetDepthCompare(D3DCMPFUNC depthCompare)
-{
-  IDirect3DDevice9* pDevice = GetDevice();
-  if (pDevice == nullptr)
-    return;
-
-  pDevice->SetRenderState(D3DRS_ZFUNC, depthCompare);
-}
-
 static IDirect3DDevice9* GetDevice(void)
 {
   DX9Backend* backend = Renderer::GetDX9Backend();
@@ -243,7 +208,11 @@ void D3DReInit(void)
   ShutDownD3D();
   InitD3D(&g_sD3Dinfo);
   dtm_ReloadAllTextures();
-  D3DSetColourKeying(TRUE);
+
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  if (backend != nullptr)
+    backend->SetLegacyColorKeying(true, g_sD3Dinfo.bAlphaKey == TRUE);
+
   dx6_SetBilinear(pie_GetBilinear());
 }
 

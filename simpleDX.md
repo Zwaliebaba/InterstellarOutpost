@@ -29,9 +29,9 @@ The following parts of the original simplification plan are now implemented:
 - **Fog writes flow through `Renderer` into `DX9Backend`.**
   `pie_SetFogStatus()` calls `Renderer::SetFogEnabled()`, and
   `pie_SetFogColour()` calls `Renderer::SetFogColor()`.
-- **`Renderer` no longer keeps a redundant fog-enabled shadow cache.**
+- **`Renderer` no longer keeps redundant fog shadow state.**
   PIE now remains the authoritative logical fog cache for gameplay-facing fog
-  state, while `DX9Backend` remains the hardware fog writer.
+  state and fog capability, while `DX9Backend` remains the hardware fog writer.
 - **Fog range/defaults were moved into `DX9Backend`.**
   `DX9Backend::SetDefaultRenderStates()` now establishes fog defaults and
   `DX9Backend::SetFogRange()` uses `std::bit_cast<DWORD>(...)` instead of the
@@ -54,6 +54,9 @@ The following parts of the original simplification plan are now implemented:
 - **`Renderer::SetDepthMode()` now routes through PIE depth state.**
   DX9 fixed-function depth state now goes through `pie_SetDepthBufferStatus()`
   instead of using a separate Renderer-owned PSO path.
+- **Legacy PIE depth and color-key state now write through `DX9Backend`.**
+  `pie_SetDepthBufferStatus()` and `pie_SetColourKeyedBlack()` no longer depend
+  on `D3drender.cpp` helper exports for those state changes.
 - **`D3drender.cpp` no longer mirrors device ownership via `g_sD3DGlob`.**
   It now fetches the live D3D9 device from `DX9Backend` when it needs to issue
   legacy DX9 calls.
@@ -95,8 +98,8 @@ The main remaining issues are:
   functions still live in `D3drender.cpp`.
 - **Fog ownership is improved but not fully collapsed.**
   Hardware fog state is written by `DX9Backend`, PIE remains the authoritative
-  logical fog cache, and `Renderer` still keeps the fog-capability gate used by
-  existing gameplay paths.
+  logical fog cache and fog-capability owner, and `Renderer` is now closer to a
+  thin bridge.
 - **`Renderer::SetFogColor()` still round-trips through PIE.**
   It intentionally calls back into `pie_SetFogColour()` to preserve legacy fog
   capability behavior before the backend writes the final hardware fog color.
@@ -132,7 +135,8 @@ Several assumptions in the original plan are now stale:
   active. That is no longer true: the legacy DX9 helpers now query the live
   device from `DX9Backend` instead.
 - The document originally described `Renderer` as keeping more fog shadow state
-  than it does now. The fog-enabled shadow cache has been removed.
+  than it does now. The fog-enabled shadow cache has been removed, and the fog
+  capability gate now comes from PIE instead of a duplicate Renderer flag.
 - The document originally assumed `Screen.cpp` still owned a fallback D3D9
   creation/setup path. That dead setup code has now been removed.
 - The document originally treated `rend_InitD3D()` as owning more backend
@@ -178,11 +182,12 @@ but not exclusive.
 
 **Remaining work:**
 
-- Keep PIE authoritative for fog-cap conversion and gameplay-facing fog state.
+- Keep PIE authoritative for fog-cap conversion, gameplay-facing fog state, and
+  fog capability.
 - Continue trimming `Renderer` fog responsibilities so it is only a thin bridge
-  plus the compatibility capability gate.
-- Decide whether the remaining capability gate belongs in `Renderer` or should
-  move fully into legacy PIE-facing code.
+  over PIE logical state and `DX9Backend` hardware state.
+- Reassess whether `Renderer::SetFogCapability()` / `EnableFog()` should remain
+  as compatibility conveniences or move fully into legacy PIE-facing code.
 
 **Recommended direction:** keep legacy fog-cap translation in PIE, but make
 `DX9Backend` the only hardware writer and keep `Renderer` stateless for fog.
@@ -197,8 +202,8 @@ renderer implementation.
 - Keep only low-level draw helpers that are still needed.
 - Continue moving any remaining initialization/default-state responsibilities
   out of `D3drender.cpp`.
-- Re-check whether color keying and depth helpers should stay as free functions
-  or become backend methods.
+- Re-check the remaining lifecycle/reinit helpers and any other state helpers
+  that still belong to `D3drender.cpp` rather than `DX9Backend`.
 
 ### Step 4 — Reconcile fixed-function state and backend PSO state
 
@@ -278,4 +283,4 @@ The biggest wins are already in place:
 What remains is mostly **surface-area reduction and ownership cleanup of the
 remaining legacy helpers**: narrowing the remaining `D3drender.cpp`
 compatibility surface, revisiting any oversized `Screen.cpp` compatibility
-behavior, and finishing the fog-ownership cleanup.
+behavior, and finishing the last fog-ownership simplification work.

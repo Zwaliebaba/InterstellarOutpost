@@ -16,11 +16,6 @@ extern void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert);
 
 extern void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode);
 
-extern void D3DSetColourKeying(BOOL bKeyingOn);
-
-extern void D3DSetDepthWrite(BOOL bWriteEnable);
-extern void D3DSetDepthCompare(D3DCMPFUNC depthCompare);
-
 extern void D3DSetTexelOffsetState(BOOL bOffsetOn);
 
 extern void D3DReInit(void);
