@@ -269,9 +269,9 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
       break;
 
     case TRANS_ADDITIVE:
-      /* Additive blending: source + dest. Black pixels (0,0,0) add nothing naturally.
-         Use ONE/ONE for proper glow effects where the source color represents light intensity. */
-      srcBlend = D3DBLEND_ONE;
+      /* Additive blending with texture alpha weighting.
+        This preserves soft billboard edges from animated atlas textures. */
+      srcBlend = D3DBLEND_SRCALPHA;
       destBlend = D3DBLEND_ONE;
       bBlendEnable = TRUE;
       dwAlphaOp = D3DTOP_SELECTARG1;
@@ -419,8 +419,8 @@ BOOL SetRenderState(void)
   g_sD3DGlob.bAntialiasing = FALSE;
   g_sD3DGlob.bFogEnabled = FALSE;
   g_sD3DGlob.FogColor = 0;
-  g_sD3DGlob.FogStart = 8000.0f;   // Fog starts at this distance (increased from 2000)
-  g_sD3DGlob.FogEnd = 32000.0f;    // Fog fully opaque at this distance (increased from 8000)
+  g_sD3DGlob.FogStart = 14000.0f;   // Push fog onset farther to reduce scene haze.
+  g_sD3DGlob.FogEnd = 56000.0f;     // Stretch fog ramp so full fog is reached much later.
 
   /* Set viewport */
   g_sD3DGlob.viewport.X = 0;

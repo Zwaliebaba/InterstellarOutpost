@@ -612,6 +612,12 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
   else
     brightness = pie_ByteScale(brightness, static_cast<uint8_t>(umbra));
 
+  // Hardware fog path tuning: reduce fog alpha so mission/script fog colours
+  // stay intact while the overall haze intensity is less aggressive.
+  constexpr SDWORD HARDWARE_FOG_ALPHA_SCALE_NUM = 3;
+  constexpr SDWORD HARDWARE_FOG_ALPHA_SCALE_DEN = 5;
+  fog = (fog * HARDWARE_FOG_ALPHA_SCALE_NUM) / HARDWARE_FOG_ALPHA_SCALE_DEN;
+
   if (fog == 0) 
   {
     *pSpecular = 0;

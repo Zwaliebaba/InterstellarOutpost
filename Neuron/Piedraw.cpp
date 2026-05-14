@@ -575,6 +575,11 @@ static void pie_PiePolyFrame(PIEPOLY* poly, int frame, BOOL bClip)
       }
     }
   }
+
+  // Animated billboard-style polys that are drawn with translucent blending
+  // need texture alpha, not binary colour-key rejection.
+  if ((poly->flags & iV_IMD_TEXANIM) && (poly->flags & PIE_ALPHA))
+    poly->flags &= ~PIE_COLOURKEYED;
 #ifndef NO_RENDER
   //draw with new texture data
   pie_PiePoly(poly, bClip);
