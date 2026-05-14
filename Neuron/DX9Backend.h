@@ -2,7 +2,7 @@
  * DX9Backend.h
  *
  * DirectX 9 implementation of IRenderBackend.
- * This is the SOLE OWNER of the D3D9 device - no DeviceManager needed.
+ * This owns the active D3D9 device used by the renderer facade.
  *
  * Features:
  * - Full device lifecycle management (create, lost, reset, shutdown)
@@ -97,7 +97,7 @@ struct DX9PipelineStateData
 
 /*
  * DirectX 9 backend implementation.
- * This class is the SOLE OWNER of the D3D9 device.
+ * This class owns the D3D9 device used by Renderer.
  */
 class DX9Backend : public IRenderBackend
 {
@@ -180,7 +180,7 @@ public:
     void GetFrameStats(uint32_t& outDrawCalls, uint32_t& outTriangles) const override;
 
     //=========================================================================
-    // DX9-Specific Accessors (for legacy code during transition)
+    // DX9-specific accessors for engine interop points.
     //=========================================================================
 
     IDirect3D9* GetD3D() const { return m_pD3D.get(); }
@@ -254,7 +254,6 @@ private:
 
     // State
     bool m_initialized;
-    bool m_inScene;
     DX9DeviceState m_deviceState;
     uint32_t m_screenWidth;
     uint32_t m_screenHeight;
@@ -276,12 +275,24 @@ private:
     // Current state tracking
     PipelineStateHandle m_currentPipelineState;
     TextureHandle m_currentTextures[8];
+    SamplerDesc m_currentSamplerState[8];
+    bool m_samplerStateValid[8];
     VertexBufferHandle m_currentVertexBuffer;
     IndexBufferHandle m_currentIndexBuffer;
+    DWORD m_currentFVF;
+
+    // Fog state cache
+    bool m_fogEnabled;
+    RenderColorValue m_fogColor;
+    float m_fogStart;
+    float m_fogEnd;
 
     // Frame statistics
     mutable uint32_t m_frameDrawCalls;
     mutable uint32_t m_frameTriangles;
+
+    // Scene state
+    bool m_sceneActive;
 
     // Observers
     std::vector<IDX9DeviceObserver*> m_observers;

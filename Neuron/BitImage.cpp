@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "BitImage.h"
+#include "ImgPageDef.h"
 #include "ivispatch.h"
 #include "pcx.h"
 #include "rendmode.h"
@@ -84,29 +85,70 @@ static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
 {
   DebugTrace ("ltf: {}\n",FileName);
 
-  if (!resPresent("IMGPAGE", FileName))
-  {
-    if (!iV_PCXLoad(FileName, pSprite, nullptr))
-    {
-      Fatal ("Unable to load texture file : {}",FileName);
-    }
-  }
-  else
-    *pSprite = *static_cast<iSprite*>(resGetData("IMGPAGE", FileName));
-
-  /* Back to beginning */
+  /* Check whether this texture page has already been registered. */
   SDWORD i = 0;
-  /* Have we already loaded this one then? */
   while (i < _TEX_INDEX)
   {
     if (_stricmp(FileName, _TEX_PAGE[i].name) == 0)
     {
-      /* Otherwise send back the software one */
+      /* Already loaded — copy sprite dims from existing page and return. */
+      if (pSprite && _TEX_PAGE[i].tex.bmp != nullptr)
+      {
+        pSprite->bmp    = _TEX_PAGE[i].tex.bmp;
+        pSprite->width  = _TEX_PAGE[i].tex.width;
+        pSprite->height = _TEX_PAGE[i].tex.height;
+      }
+      DebugTrace("ltf: '{}' already in slot {}\n", FileName, i);
       *texPageID = i;
       return TRUE;
     }
     i++;
   }
-  *texPageID = pie_AddBMPtoTexPages(pSprite, FileName, 1, TRUE, TRUE);
+
+  if (!resPresent("IMGPAGE", FileName))
+  {
+    // No resource registered — fall back to raw PCX file load.
+    DebugTrace("ltf: '{}' not in resources, loading raw PCX\n", FileName);
+    if (!iV_PCXLoad(FileName, pSprite, nullptr))
+    {
+      Fatal ("Unable to load texture file : {}",FileName);
+      return FALSE;
+    }
+    *texPageID = pie_AddBMPtoTexPages(pSprite, FileName, 1, TRUE, TRUE);
+    DebugTrace("ltf: '{}' loaded as PCX fallback -> slot {}\n", FileName, *texPageID);
+    return TRUE;
+  }
+
+  // Resource is present — check what kind it is.
+  auto pPage = static_cast<const IMGPAGE_DATA*>(resGetData("IMGPAGE", FileName));
+  if (pPage == nullptr)
+  {
+    Fatal("LoadTextureFile: IMGPAGE resource data is NULL for {}", FileName);
+    return FALSE;
+  }
+
+  if (pPage->source == IMGPAGE_SOURCE_DDS)
+  {
+    // DDS — register native texture directly; pSprite gets zero-filled dims.
+    if (pSprite)
+    {
+      pSprite->bmp    = nullptr;
+      pSprite->width  = static_cast<UWORD>(pPage->width);
+      pSprite->height = static_cast<UWORD>(pPage->height);
+    }
+    *texPageID = pie_AddNativeTextureToTexPages(pPage->pTexture,
+                                                pPage->width, pPage->height,
+                                                FileName, iV_TEX_TYPE_DDS, FALSE);
+    DebugTrace("ltf: '{}' loaded as DDS IMGPAGE -> slot {} ({}x{})\n", FileName, *texPageID, pPage->width, pPage->height);
+  }
+  else
+  {
+    // PCX — legacy path.
+    if (pSprite && pPage->pSprite)
+      *pSprite = *pPage->pSprite;
+    *texPageID = pie_AddBMPtoTexPages(pSprite, FileName, 1, TRUE, TRUE);
+    DebugTrace("ltf: '{}' loaded as PCX IMGPAGE -> slot {}\n", FileName, *texPageID);
+  }
+
   return TRUE;
 }

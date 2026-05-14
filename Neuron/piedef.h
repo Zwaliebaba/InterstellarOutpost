@@ -172,6 +172,7 @@ struct TEXTUREPAGE
 {
   iSprite* Texture;
   iPalette* Palette;
+  IDirect3DTexture9* NativeTexture;
 };
 
 struct PIED3DPOLY

@@ -83,6 +83,9 @@ widgAddForm(psWScreen, &sFormInit);
 msbuild InterstellarOutpost.sln /p:Configuration=Debug /p:Platform=x86
 ```
 **x86 only** – QMixer audio library is 32-bit.
+- When editing project files (e.g., .vcxproj):
+  - Preserve valid XML structure; avoid introducing stray text nodes or invalid XML.
+  - Before adding any ClCompile or ClInclude entry, check whether that entry already exists in the file (e.g., using Select-String or grep) to avoid duplicate project item errors in Visual Studio.
 
 ## Debugging
 ```cpp

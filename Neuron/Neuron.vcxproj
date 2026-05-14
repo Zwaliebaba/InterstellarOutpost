@@ -33,6 +33,7 @@
     <ClCompile Include="Cursor.cpp" />
     <ClCompile Include="D3drender.cpp" />
     <ClCompile Include="Dderror.cpp" />
+    <ClCompile Include="DDSTextureLoader.cpp" />
     <ClCompile Include="DescriptorHeap.cpp" />
     <ClCompile Include="DX12Backend.cpp" />
     <ClCompile Include="Dx6TexMan.cpp" />
@@ -143,6 +144,7 @@
     <ClInclude Include="animobj.h" />
     <ClInclude Include="ASyncLoader.h" />
     <ClInclude Include="Aud.h" />
+    <ClInclude Include="ImgPageDef.h" />
     <ClInclude Include="LegacyAudio.h" />
     <ClInclude Include="AudioDefs.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
@@ -166,6 +168,7 @@
     <ClInclude Include="DataReader.h" />
     <ClInclude Include="DataWriter.h" />
     <ClInclude Include="Dderror.h" />
+    <ClInclude Include="DDSTextureLoader.h" />
     <ClInclude Include="Debug.h" />
     <ClInclude Include="DescriptorHeap.h" />
     <ClInclude Include="DeviceNotify.h" />
@@ -242,7 +245,6 @@
     <ClInclude Include="RenderCompat.h" />
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="RenderHandles.h" />
-    <ClInclude Include="RenderStateCache.h" />
     <ClInclude Include="RenderTypes.h" />
     <ClInclude Include="rendfunc.h" />
     <ClInclude Include="rendmode.h" />

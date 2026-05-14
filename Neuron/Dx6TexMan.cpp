@@ -42,6 +42,28 @@ static BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWOR
 static void SetTextureStageStates(void);
 static BOOL ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height);
 
+BOOL dtm_SetNativeTexturePage(SDWORD index, IDirect3DTexture9* pTexture, UDWORD width, UDWORD height)
+{
+  if (pTexture == nullptr || !ValidateTextureParams(index, width, height))
+    return FALSE;
+
+  if (aTextures[index].pTexture == pTexture)
+  {
+    aTextures[index].width = width;
+    aTextures[index].height = height;
+    return TRUE;
+  }
+
+  RELEASE(aTextures[index].pTexture);
+  aTextures[index].pTexture = pTexture;
+  aTextures[index].pTexture->AddRef();
+  aTextures[index].width = width;
+  aTextures[index].height = height;
+
+  DebugTrace("dtm_SetNativeTexturePage: Adopted native texture page {} ({}x{})\n", index, width, height);
+  return TRUE;
+}
+
 /*
  *	Source
  */
@@ -120,6 +142,14 @@ BOOL dtm_ReLoadTexture(SDWORD i)
   if (i < 0 || i >= MAX_TEX_PAGES)
     return FALSE;
 
+  if (_TEX_PAGE[i].source == TEXPAGE_SOURCE_DDS)
+  {
+    if (_TEX_PAGE[i].pNativeTexture == nullptr)
+      return FALSE;
+
+    return dtm_SetNativeTexturePage(i, _TEX_PAGE[i].pNativeTexture, _TEX_PAGE[i].tex.width, _TEX_PAGE[i].tex.height);
+  }
+
   /* Check if texture data exists */
   if (_TEX_PAGE[i].tex.bmp == nullptr)
     return FALSE;
@@ -131,7 +161,9 @@ BOOL dtm_ReloadAllTextures(void)
 {
   for (SDWORD i = 0; i < MAX_TEX_PAGES; i++)
   {
-    if (_TEX_PAGE[i].tex.bmp != nullptr)
+    if (_TEX_PAGE[i].source == TEXPAGE_SOURCE_DDS && _TEX_PAGE[i].pNativeTexture != nullptr)
+      dtm_SetNativeTexturePage(i, _TEX_PAGE[i].pNativeTexture, _TEX_PAGE[i].tex.width, _TEX_PAGE[i].tex.height);
+    else if (_TEX_PAGE[i].tex.bmp != nullptr)
       dtm_LoadTexSurface(&_TEX_PAGE[i].tex, i);
   }
   return TRUE;
@@ -211,11 +243,24 @@ BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD heigh
   if (pTexture == nullptr || pImageData == nullptr)
     return FALSE;
 
+  /* Check device state before attempting to lock */
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  if (backend == nullptr || backend->GetDeviceState() != DX9DeviceState::OK)
+  {
+    DebugTrace("dtm_LoadTextureData: Device not ready, skipping texture load\n");
+    return FALSE;
+  }
+
   /* Get texture description first to validate dimensions */
   D3DSURFACE_DESC desc;
   HRESULT hr = pTexture->GetLevelDesc(0, &desc);
   if (FAILED(hr))
   {
+    if (hr == D3DERR_DEVICELOST)
+    {
+      DebugTrace("dtm_LoadTextureData: Device lost during GetLevelDesc\n");
+      return FALSE;
+    }
     Fatal("dtm_LoadTextureData: GetLevelDesc failed (0x{:x})", hr);
     return FALSE;
   }
@@ -228,6 +273,11 @@ BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD heigh
   hr = pTexture->LockRect(0, &lockedRect, nullptr, 0);
   if (FAILED(hr))
   {
+    if (hr == D3DERR_DEVICELOST)
+    {
+      DebugTrace("dtm_LoadTextureData: Device lost during LockRect\n");
+      return FALSE;
+    }
     Fatal("dtm_LoadTextureData: LockRect failed (0x{:x})", hr);
     return FALSE;
   }
@@ -325,6 +375,14 @@ BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
   if (psIvisTex == nullptr)
     return FALSE;
 
+  if (_TEX_PAGE[index].source == TEXPAGE_SOURCE_DDS)
+  {
+    if (_TEX_PAGE[index].pNativeTexture == nullptr)
+      return FALSE;
+
+    return dtm_SetNativeTexturePage(index, _TEX_PAGE[index].pNativeTexture, psIvisTex->width, psIvisTex->height);
+  }
+
   if (!ValidateTextureParams(index, psIvisTex->width, psIvisTex->height))
   {
     Fatal("dtm_LoadTexSurface: Invalid params (index={}, w={}, h={})", index, psIvisTex->width, psIvisTex->height);
@@ -334,10 +392,24 @@ BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
   if (psIvisTex->bmp == nullptr)
     return FALSE;
 
-  /* Check if we need to (re)create the texture due to size mismatch */
+  /* Check if we need to (re)create the texture due to size mismatch or wrong pool type */
   BOOL bNeedCreate = (aTextures[index].pTexture == nullptr) ||
                      (aTextures[index].width != psIvisTex->width) ||
                      (aTextures[index].height != psIvisTex->height);
+
+  /* Also check if existing texture has wrong pool type (must be D3DPOOL_MANAGED for LockRect) */
+  if (!bNeedCreate && aTextures[index].pTexture != nullptr)
+  {
+    D3DSURFACE_DESC desc;
+    if (SUCCEEDED(aTextures[index].pTexture->GetLevelDesc(0, &desc)))
+    {
+      if (desc.Pool != D3DPOOL_MANAGED)
+      {
+        DebugTrace("dtm_LoadTexSurface: Recreating texture {} (wrong pool type: {} -> D3DPOOL_MANAGED)\n", index, (int)desc.Pool);
+        bNeedCreate = TRUE;
+      }
+    }
+  }
 
   if (bNeedCreate)
   {

@@ -21,7 +21,6 @@
 
 // New unified API
 #include "Renderer.h"
-#include "RenderStateCache.h"
 
 // Legacy PIE headers (for compatibility during transition)
 #include "piedef.h"

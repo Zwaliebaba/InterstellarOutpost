@@ -2502,7 +2502,6 @@ static void intSetBodyStats(BODY_STATS* psStats)
 /* Set the shadow bar graphs for the Body stats */
 static void intSetBodyShadowStats(BODY_STATS* psStats)
 {
-  ASSERT_TEXT(psStats == NULL, "intSetBodyShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_BODY_START) && (psStats->ref < REF_BODY_START + REF_RANGE)),
            "intSetBodyShadowStats: stats ref is out of range");
 

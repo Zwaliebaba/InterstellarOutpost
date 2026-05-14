@@ -6,6 +6,8 @@
 #ifndef _data_h
 #define _data_h
 
+#include "ImgPageDef.h"
+
 /* Pass all the data loading functions to the framework library */
 extern BOOL dataInitLoadFuncs(void);
 

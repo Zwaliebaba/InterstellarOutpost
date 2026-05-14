@@ -2,10 +2,11 @@
  * DX9Backend.cpp
  *
  * DirectX 9 implementation of IRenderBackend.
- * This is the SOLE OWNER of the D3D9 device.
+ * Owns the D3D9 device used by Renderer.
  */
 #include "pch.h"
 #include "DX9Backend.h"
+#include <bit>
 #include <cstring>
 #include <algorithm>
 
@@ -19,7 +20,6 @@
 DX9Backend::DX9Backend()
     : m_hwnd(nullptr)
     , m_initialized(false)
-    , m_inScene(false)
     , m_deviceState(DX9DeviceState::Shutdown)
     , m_screenWidth(640)
     , m_screenHeight(480)
@@ -28,13 +28,20 @@ DX9Backend::DX9Backend()
     , m_currentPipelineState(PipelineStateHandle::Invalid())
     , m_currentVertexBuffer(VertexBufferHandle::Invalid())
     , m_currentIndexBuffer(IndexBufferHandle::Invalid())
+    , m_currentFVF(DX9_FVF_TLVERTEX)
+    , m_fogEnabled(false)
+    , m_fogColor(0x00000000)
+    , m_fogStart(14000.0f)
+    , m_fogEnd(56000.0f)
     , m_frameDrawCalls(0)
     , m_frameTriangles(0)
+    , m_sceneActive(false)
 {
     memset(&m_presentParams, 0, sizeof(m_presentParams));
     memset(&m_caps, 0, sizeof(m_caps));
     memset(&m_d3dCaps, 0, sizeof(m_d3dCaps));
     memset(m_currentTextures, 0, sizeof(m_currentTextures));
+    memset(m_samplerStateValid, 0, sizeof(m_samplerStateValid));
     strcpy_s(m_caps.apiName, "DirectX 9");
 }
 
@@ -111,6 +118,7 @@ void DX9Backend::Shutdown()
     DebugTrace("DX9Backend: Shutting down\n");
 
     m_deviceState = DX9DeviceState::Shutdown;
+    m_sceneActive = false;
 
     // Notify observers before shutdown
     NotifyDeviceLost();
@@ -343,9 +351,14 @@ void DX9Backend::SetDefaultRenderStates()
     m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
     m_pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
 
-    // IMPORTANT: Explicitly disable fog - D3D9 default may have fog enabled
-    m_pDevice->SetRenderState(D3DRS_FOGENABLE, FALSE);
-    m_pDevice->SetRenderState(D3DRS_FOGCOLOR, 0x00000000);
+    // Keep fog configuration in one place for the fixed-function TL path.
+    m_pDevice->SetRenderState(D3DRS_FOGENABLE, m_fogEnabled ? TRUE : FALSE);
+    m_pDevice->SetRenderState(D3DRS_FOGCOLOR, m_fogColor);
+    m_pDevice->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
+    m_pDevice->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
+    m_pDevice->SetRenderState(D3DRS_FOGSTART, std::bit_cast<DWORD>(m_fogStart));
+    m_pDevice->SetRenderState(D3DRS_FOGEND, std::bit_cast<DWORD>(m_fogEnd));
+    m_pDevice->SetRenderState(D3DRS_RANGEFOGENABLE, FALSE);
 
     // Set default texture states
     m_pDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
@@ -364,6 +377,7 @@ void DX9Backend::SetDefaultRenderStates()
 
     // Set FVF for transformed vertices
     m_pDevice->SetFVF(DX9_FVF_TLVERTEX);
+    m_currentFVF = DX9_FVF_TLVERTEX;
 }
 
 void DX9Backend::QueryCapabilities()
@@ -440,6 +454,7 @@ bool DX9Backend::ResetDevice()
 
     DebugTrace("DX9Backend: Resetting device\n");
     m_deviceState = DX9DeviceState::Resetting;
+    m_sceneActive = false;
 
     // Notify observers to release resources
     NotifyDeviceLost();
@@ -458,6 +473,10 @@ bool DX9Backend::ResetDevice()
 
     // Restore default render states
     SetDefaultRenderStates();
+    m_currentPipelineState = PipelineStateHandle::Invalid();
+    memset(m_currentTextures, 0, sizeof(m_currentTextures));
+    memset(m_samplerStateValid, 0, sizeof(m_samplerStateValid));
+    m_currentFVF = DX9_FVF_TLVERTEX;
 
     m_deviceState = DX9DeviceState::OK;
 
@@ -520,12 +539,54 @@ void DX9Backend::BeginFrame()
     if (!m_initialized || !m_pDevice)
         return;
 
+    // Prevent nested BeginScene calls in the same frame path.
+    if (m_sceneActive)
+        return;
+
+    // If previously marked lost/not-reset, skip rendering this frame.
+    if (m_deviceState != DX9DeviceState::OK)
+        return;
+
     m_frameDrawCalls = 0;
     m_frameTriangles = 0;
-    
-    // NOTE: BeginScene is called by legacy path (BeginSceneD3D in d3drender.cpp)
-    // through pie_GlobalRenderBegin(). We don't call it here to avoid double calls.
-    m_inScene = true;
+
+    HRESULT hr = m_pDevice->Clear(0, nullptr, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
+    if (FAILED(hr))
+    {
+        if (hr == D3DERR_DEVICELOST)
+        {
+            if (m_deviceState != DX9DeviceState::Lost)
+            {
+                DebugTrace("DX9Backend: Device lost during Clear\n");
+                m_deviceState = DX9DeviceState::Lost;
+                NotifyDeviceLost();
+            }
+            return;
+        }
+
+        Fatal("DX9Backend::BeginFrame: Z buffer clear failed (0x{:x})", hr);
+        return;
+    }
+
+    hr = m_pDevice->BeginScene();
+    if (FAILED(hr))
+    {
+        if (hr == D3DERR_DEVICELOST)
+        {
+            if (m_deviceState != DX9DeviceState::Lost)
+            {
+                DebugTrace("DX9Backend: Device lost during BeginScene\n");
+                m_deviceState = DX9DeviceState::Lost;
+                NotifyDeviceLost();
+            }
+            return;
+        }
+
+        Fatal("DX9Backend::BeginFrame: BeginScene failed (0x{:x})", hr);
+        return;
+    }
+
+    m_sceneActive = true;
 }
 
 void DX9Backend::EndFrame()
@@ -533,9 +594,29 @@ void DX9Backend::EndFrame()
     if (!m_initialized || !m_pDevice)
         return;
 
-    // NOTE: EndScene is called by legacy path (EndSceneD3D in d3drender.cpp)
-    // through pie_GlobalRenderEnd(). We don't call it here to avoid double calls.
-    m_inScene = false;
+    // End only if BeginScene succeeded.
+    if (!m_sceneActive)
+        return;
+
+    HRESULT hr = m_pDevice->EndScene();
+    if (FAILED(hr))
+    {
+        if (hr == D3DERR_DEVICELOST)
+        {
+            if (m_deviceState != DX9DeviceState::Lost)
+            {
+                DebugTrace("DX9Backend: Device lost during EndScene\n");
+                m_deviceState = DX9DeviceState::Lost;
+                NotifyDeviceLost();
+            }
+            m_sceneActive = false;
+            return;
+        }
+
+        Fatal("DX9Backend::EndFrame: EndScene failed (0x{:x})", hr);
+    }
+
+    m_sceneActive = false;
 }
 
 void DX9Backend::Present(bool vsync)
@@ -543,7 +624,27 @@ void DX9Backend::Present(bool vsync)
     if (!m_initialized || !m_pDevice)
         return;
 
-    m_pDevice->Present(nullptr, nullptr, nullptr, nullptr);
+    const UINT desiredInterval = vsync ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_IMMEDIATE;
+    if (m_presentParams.PresentationInterval != desiredInterval)
+    {
+        m_presentParams.PresentationInterval = desiredInterval;
+        if (!ResetDevice())
+        {
+            return;
+        }
+    }
+
+    const HRESULT hr = m_pDevice->Present(nullptr, nullptr, nullptr, nullptr);
+    if (hr == D3DERR_DEVICELOST)
+    {
+        if (m_deviceState != DX9DeviceState::Lost)
+        {
+            DebugTrace("DX9Backend: Device lost during Present\n");
+            m_deviceState = DX9DeviceState::Lost;
+            NotifyDeviceLost();
+        }
+        m_sceneActive = false;
+    }
 }
 
 void DX9Backend::Clear(bool clearColor, bool clearDepth, RenderColorValue color, float depth)
@@ -795,10 +896,30 @@ void DX9Backend::DestroyIndexBuffer(IndexBufferHandle handle)
 
 PipelineStateHandle DX9Backend::GetOrCreatePipelineState(const PipelineStateDesc& desc)
 {
+    auto equalsDesc = [](const PipelineStateDesc& a, const PipelineStateDesc& b) -> bool
+    {
+        return a.blendEnable == b.blendEnable &&
+               a.srcBlend == b.srcBlend &&
+               a.destBlend == b.destBlend &&
+               a.blendOp == b.blendOp &&
+               a.srcBlendAlpha == b.srcBlendAlpha &&
+               a.destBlendAlpha == b.destBlendAlpha &&
+               a.blendOpAlpha == b.blendOpAlpha &&
+               a.depthEnable == b.depthEnable &&
+               a.depthWriteEnable == b.depthWriteEnable &&
+               a.depthFunc == b.depthFunc &&
+               a.cullMode == b.cullMode &&
+               a.fillMode == b.fillMode &&
+               a.scissorEnable == b.scissorEnable &&
+               a.alphaTestEnable == b.alphaTestEnable &&
+               a.alphaFunc == b.alphaFunc &&
+               a.alphaRef == b.alphaRef;
+    };
+
     // Search for existing matching state
     for (size_t i = 0; i < m_pipelineStates.size(); ++i)
     {
-        if (memcmp(&m_pipelineStates[i].desc, &desc, sizeof(PipelineStateDesc)) == 0)
+        if (equalsDesc(m_pipelineStates[i].desc, desc))
         {
             return { static_cast<uint32_t>(i + 1) };
         }
@@ -890,6 +1011,15 @@ void DX9Backend::SetSamplerState(uint32_t slot, const SamplerDesc& desc)
     if (!m_initialized || !m_pDevice || slot >= 8)
         return;
 
+    if (m_samplerStateValid[slot] &&
+        m_currentSamplerState[slot].filter == desc.filter &&
+        m_currentSamplerState[slot].addressU == desc.addressU &&
+        m_currentSamplerState[slot].addressV == desc.addressV &&
+        m_currentSamplerState[slot].maxAnisotropy == desc.maxAnisotropy)
+    {
+        return;
+    }
+
     D3DTEXTUREFILTERTYPE filter = ToD3DFilter(desc.filter);
     m_pDevice->SetSamplerState(slot, D3DSAMP_MINFILTER, filter);
     m_pDevice->SetSamplerState(slot, D3DSAMP_MAGFILTER, filter);
@@ -902,6 +1032,9 @@ void DX9Backend::SetSamplerState(uint32_t slot, const SamplerDesc& desc)
     {
         m_pDevice->SetSamplerState(slot, D3DSAMP_MAXANISOTROPY, desc.maxAnisotropy);
     }
+
+    m_currentSamplerState[slot] = desc;
+    m_samplerStateValid[slot] = true;
 }
 
 void DX9Backend::SetViewport(const Viewport& viewport)
@@ -971,14 +1104,18 @@ void DX9Backend::DrawPrimitivesImmediate(PrimitiveTopology topology,
                                          const TransformedVertex* vertices,
                                          uint32_t vertexCount)
 {
-    if (!m_initialized || !m_pDevice || !m_inScene || !vertices || vertexCount == 0)
+    if (!m_initialized || !m_pDevice || !vertices || vertexCount == 0)
         return;
 
     D3DPRIMITIVETYPE primType = ToD3DPrimitiveType(topology);
     uint32_t primCount = CalculatePrimitiveCount(topology, vertexCount);
 
     // TransformedVertex matches DX9_FVF_TLVERTEX layout
-    m_pDevice->SetFVF(DX9_FVF_TLVERTEX);
+    if (m_currentFVF != DX9_FVF_TLVERTEX)
+    {
+        m_pDevice->SetFVF(DX9_FVF_TLVERTEX);
+        m_currentFVF = DX9_FVF_TLVERTEX;
+    }
     HRESULT hr = m_pDevice->DrawPrimitiveUP(primType, primCount, vertices, sizeof(TransformedVertex));
 
     if (SUCCEEDED(hr))
@@ -994,13 +1131,17 @@ void DX9Backend::DrawIndexedPrimitivesImmediate(PrimitiveTopology topology,
                                                 const uint16_t* indices,
                                                 uint32_t indexCount)
 {
-    if (!m_initialized || !m_pDevice || !m_inScene || !vertices || !indices)
+    if (!m_initialized || !m_pDevice || !vertices || !indices)
         return;
 
     D3DPRIMITIVETYPE primType = ToD3DPrimitiveType(topology);
     uint32_t primCount = CalculatePrimitiveCount(topology, indexCount);
 
-    m_pDevice->SetFVF(DX9_FVF_TLVERTEX);
+    if (m_currentFVF != DX9_FVF_TLVERTEX)
+    {
+        m_pDevice->SetFVF(DX9_FVF_TLVERTEX);
+        m_currentFVF = DX9_FVF_TLVERTEX;
+    }
     HRESULT hr = m_pDevice->DrawIndexedPrimitiveUP(
         primType, 0, vertexCount, primCount,
         indices, D3DFMT_INDEX16,
@@ -1018,7 +1159,7 @@ void DX9Backend::Draw3DPrimitivesImmediate(PrimitiveTopology topology,
                                            const Vertex3D* vertices,
                                            uint32_t vertexCount)
 {
-    if (!m_initialized || !m_pDevice || !m_inScene || !vertices || vertexCount == 0)
+    if (!m_initialized || !m_pDevice || !vertices || vertexCount == 0)
         return;
 
     // Define FVF for Vertex3D
@@ -1027,8 +1168,18 @@ void DX9Backend::Draw3DPrimitivesImmediate(PrimitiveTopology topology,
     D3DPRIMITIVETYPE primType = ToD3DPrimitiveType(topology);
     uint32_t primCount = CalculatePrimitiveCount(topology, vertexCount);
 
-    m_pDevice->SetFVF(fvf3D);
+    if (m_currentFVF != fvf3D)
+    {
+        m_pDevice->SetFVF(fvf3D);
+        m_currentFVF = fvf3D;
+    }
     HRESULT hr = m_pDevice->DrawPrimitiveUP(primType, primCount, vertices, sizeof(Vertex3D));
+
+    if (m_currentFVF != DX9_FVF_TLVERTEX)
+    {
+        m_pDevice->SetFVF(DX9_FVF_TLVERTEX);
+        m_currentFVF = DX9_FVF_TLVERTEX;
+    }
 
     if (SUCCEEDED(hr))
     {
@@ -1079,7 +1230,7 @@ void DX9Backend::DrawPrimitives(PrimitiveTopology topology,
                                 uint32_t startVertex,
                                 uint32_t vertexCount)
 {
-    if (!m_initialized || !m_pDevice || !m_inScene)
+    if (!m_initialized || !m_pDevice)
         return;
 
     D3DPRIMITIVETYPE primType = ToD3DPrimitiveType(topology);
@@ -1099,7 +1250,7 @@ void DX9Backend::DrawIndexedPrimitives(PrimitiveTopology topology,
                                        uint32_t indexCount,
                                        int32_t baseVertex)
 {
-    if (!m_initialized || !m_pDevice || !m_inScene)
+    if (!m_initialized || !m_pDevice)
         return;
 
     D3DPRIMITIVETYPE primType = ToD3DPrimitiveType(topology);
@@ -1132,6 +1283,10 @@ void DX9Backend::SetFogEnabled(bool enable)
     if (!m_initialized || !m_pDevice)
         return;
 
+    if (m_fogEnabled == enable)
+        return;
+
+    m_fogEnabled = enable;
     m_pDevice->SetRenderState(D3DRS_FOGENABLE, enable ? TRUE : FALSE);
 }
 
@@ -1140,6 +1295,10 @@ void DX9Backend::SetFogColor(RenderColorValue color)
     if (!m_initialized || !m_pDevice)
         return;
 
+    if (m_fogColor == color)
+        return;
+
+    m_fogColor = color;
     m_pDevice->SetRenderState(D3DRS_FOGCOLOR, color);
 }
 
@@ -1148,9 +1307,15 @@ void DX9Backend::SetFogRange(float start, float end)
     if (!m_initialized || !m_pDevice)
         return;
 
-    m_pDevice->SetRenderState(D3DRS_FOGSTART, *reinterpret_cast<DWORD*>(&start));
-    m_pDevice->SetRenderState(D3DRS_FOGEND, *reinterpret_cast<DWORD*>(&end));
-    m_pDevice->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_LINEAR);
+    if (m_fogStart == start && m_fogEnd == end)
+        return;
+
+    m_fogStart = start;
+    m_fogEnd = end;
+    m_pDevice->SetRenderState(D3DRS_FOGSTART, std::bit_cast<DWORD>(start));
+    m_pDevice->SetRenderState(D3DRS_FOGEND, std::bit_cast<DWORD>(end));
+    m_pDevice->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
+    m_pDevice->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
 }
 
 //=============================================================================

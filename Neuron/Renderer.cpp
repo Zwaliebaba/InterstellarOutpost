@@ -29,8 +29,8 @@ namespace Renderer
 static IRenderBackend* s_pBackend = nullptr;
 static uint32_t s_screenWidth = 640;
 static uint32_t s_screenHeight = 480;
-static uint32_t s_fogColor = 0;
 static bool s_fogEnabled = false;
+static bool s_syncingFogColorFromRenderer = false;
 static bool s_fogCapability = false;
 static IMAGEFILE* s_mouseImageFile = nullptr;
 static uint16_t s_mouseImageID = 0;
@@ -74,8 +74,6 @@ BOOL Initialize(HWND hwnd, uint32_t width, uint32_t height, BOOL windowed, BOOL 
 
 BOOL InitializeLegacy(int32_t mode)
 {
-    // Legacy path - still uses PIE system
-    // This allows gradual migration
     return pie_Initialize(mode);
 }
 
@@ -88,8 +86,6 @@ void Shutdown()
         s_pBackend = nullptr;
     }
 
-
-    // Also shutdown legacy PIE system if it was used
     pie_ShutDown();
 }
 
@@ -118,21 +114,22 @@ const BackendCaps* GetCaps()
 
 void BeginFrame()
 {
-    // Use legacy path only - it handles BeginScene via pie_GlobalRenderBegin -> BeginSceneD3D
-    // The legacy d3drender.cpp functions use g_sD3DGlob.pDevice which was set by InitD3D()
-    pie_GlobalRenderBegin();
+    if (s_pBackend)
+    {
+        s_pBackend->BeginFrame();
+    }
 }
 
 void EndFrame()
 {
-    // Use legacy path only - it handles EndScene via pie_GlobalRenderEnd -> EndSceneD3D
-    pie_GlobalRenderEnd();
+    if (s_pBackend)
+    {
+        s_pBackend->EndFrame();
+    }
 }
 
 void Present(ClearMode clearMode)
 {
-    // Use legacy path for consistency with BeginFrame/EndFrame
-    // pie_ScreenFlip handles the actual D3D9 Present() call via screenFlip()
     CLEAR_MODE legacyClear;
     switch (clearMode)
     {
@@ -216,44 +213,12 @@ void SetDepthMode(DepthMode mode)
 
 void SetBlendMode(BlendMode mode)
 {
-    if (s_pBackend)
-    {
-        PipelineStateDesc desc;
-        switch (mode)
-        {
-            case BlendMode::Opaque:
-                desc.blendEnable = false;
-                break;
-            case BlendMode::Alpha:
-                desc.blendEnable = true;
-                desc.srcBlend = BlendFactor::SrcAlpha;
-                desc.destBlend = BlendFactor::InvSrcAlpha;
-                break;
-            case BlendMode::Additive:
-                desc.blendEnable = true;
-                desc.srcBlend = BlendFactor::SrcAlpha;
-                desc.destBlend = BlendFactor::One;
-                break;
-            case BlendMode::Filter:
-                desc.blendEnable = true;
-                desc.srcBlend = BlendFactor::DestColor;
-                desc.destBlend = BlendFactor::Zero;
-                break;
-        }
-        PipelineStateHandle pso = s_pBackend->GetOrCreatePipelineState(desc);
-        s_pBackend->SetPipelineState(pso);
-    }
-    else
-    {
-        // Legacy fallback - call pie_SetBlendMode which handles D3D9 states
-        pie_SetBlendMode(mode);
-    }
+    pie_SetBlendMode(mode);
 }
 
 void SetFogEnabled(BOOL enable)
 {
     s_fogEnabled = (enable != FALSE);
-    pie_SyncFogStatusFromRenderer(s_fogEnabled ? TRUE : FALSE);
     if (s_pBackend)
     {
         s_pBackend->SetFogEnabled(s_fogEnabled);
@@ -262,17 +227,24 @@ void SetFogEnabled(BOOL enable)
 
 void SetFogColor(uint32_t color)
 {
-    s_fogColor = color;
-    pie_SyncFogColourFromRenderer(color);
+    // Keep PIE fog cache authoritative for legacy fog-cap conversions.
+    if (!s_syncingFogColorFromRenderer && pie_GetFogColour() != color)
+    {
+        s_syncingFogColorFromRenderer = true;
+        pie_SetFogColour(color);
+        s_syncingFogColorFromRenderer = false;
+    }
+
+    const uint32_t resolvedFogColor = pie_GetFogColour();
     if (s_pBackend)
     {
-        s_pBackend->SetFogColor(color);
+        s_pBackend->SetFogColor(resolvedFogColor);
     }
 }
 
 uint32_t GetFogColor()
 {
-    return s_fogColor;
+    return pie_GetFogColour();
 }
 
 BOOL IsFogEnabled()
@@ -314,7 +286,6 @@ void DrawMouseCursor(int32_t x, int32_t y)
 
 void SetTexturePage(int32_t pageIndex)
 {
-    // Legacy texture page system - will be replaced with TextureHandle
     pie_SetTexturePage(pageIndex);
 }
 
@@ -508,14 +479,12 @@ void DrawTransBoxColored(int x0, int y0, int x1, int y1, uint32_t rgb, uint32_t 
 
 void DrawImage(IMAGEFILE* imageFile, uint16_t imageID, int x, int y)
 {
-    // Images still use legacy system during transition
     pie_ImageFileID(imageFile, imageID, x, y);
 }
 
 void DrawImageTile(IMAGEFILE* imageFile, uint16_t imageID, int x, int y,
                    int srcX, int srcY, int width, int height)
 {
-    // Images still use legacy system during transition
     pie_ImageFileIDTile(imageFile, imageID, x, y, srcX, srcY, width, height);
 }
 
@@ -527,7 +496,6 @@ void Draw3DShape(iIMDShape* shape, int frame, int team,
                  uint32_t color, uint32_t specular,
                  int pieFlag, int pieFlagData)
 {
-    // 3D shapes still use legacy system during transition
     pie_Draw3DShape(shape, frame, team, color, specular, pieFlag, pieFlagData);
 }
 
@@ -617,7 +585,6 @@ int32_t RotateProject(int32_t x, int32_t y, int32_t z, int32_t* outX, int32_t* o
 
 void LoadBackdrop(SCREENTYPE screenType)
 {
-    // Still uses legacy system
     pie_LoadBackDrop(screenType, FALSE);
 }
 

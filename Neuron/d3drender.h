@@ -11,14 +11,10 @@ struct D3DINFO
 
 extern BOOL InitD3D(D3DINFO* psD3Dinfo);
 extern void ShutDownD3D(void);
-extern void BeginSceneD3D(void);
-extern void EndSceneD3D(void);
 extern void D3D_PIEPolygon(SDWORD numVerts, PIEVERTEX* pVrts);
 extern void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert);
 
 extern void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode);
-extern void D3DEnableFog(BOOL bEnable);
-extern void D3DSetFogColour(D3DCOLOR dwColor);
 
 extern void D3DSetColourKeying(BOOL bKeyingOn);
 

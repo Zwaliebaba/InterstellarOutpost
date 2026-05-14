@@ -347,6 +347,7 @@
     <ClCompile Include="Transform.cpp">
       <Filter>Transform</Filter>
     </ClCompile>
+    <ClCompile Include="DDSTextureLoader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />
@@ -741,9 +742,6 @@
     <ClInclude Include="RenderHandles.h">
       <Filter>Renderer</Filter>
     </ClInclude>
-    <ClInclude Include="RenderStateCache.h">
-      <Filter>Renderer</Filter>
-    </ClInclude>
     <ClInclude Include="VertexTypes.h">
       <Filter>Renderer</Filter>
     </ClInclude>
@@ -753,5 +751,7 @@
     <ClInclude Include="pieMatrix.h">
       <Filter>Transform</Filter>
     </ClInclude>
+    <ClInclude Include="DDSTextureLoader.h" />
+    <ClInclude Include="ImgPageDef.h" />
   </ItemGroup>
 </Project>

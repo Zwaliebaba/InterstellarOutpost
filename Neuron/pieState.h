@@ -101,9 +101,6 @@ extern void pie_SetFogStatus(BOOL val);
 extern BOOL pie_GetFogStatus(void);
 extern void pie_SetFogColour(UDWORD colour);
 extern UDWORD pie_GetFogColour(void);
-// Internal sync helpers used by Renderer to keep legacy fog cache aligned.
-extern void pie_SyncFogStatusFromRenderer(BOOL val);
-extern void pie_SyncFogColourFromRenderer(UDWORD colour);
 //render states
 extern void pie_SetTexturePage(SDWORD num);
 extern SDWORD pie_GetTexturePage(void);

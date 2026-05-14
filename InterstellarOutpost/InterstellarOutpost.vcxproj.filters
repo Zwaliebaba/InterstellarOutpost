@@ -3618,34 +3618,7 @@
     <None Include="Assets\Images\frend.img">
       <Filter>Assets\Images</Filter>
     </None>
-    <None Include="Assets\Images\frend0.pcx">
-      <Filter>Assets\Images</Filter>
-    </None>
-    <None Include="Assets\Images\frend1.pcx">
-      <Filter>Assets\Images</Filter>
-    </None>
-    <None Include="Assets\Images\frend2.pcx">
-      <Filter>Assets\Images</Filter>
-    </None>
-    <None Include="Assets\Images\frend3.pcx">
-      <Filter>Assets\Images</Filter>
-    </None>
     <None Include="Assets\Images\intfac.img">
-      <Filter>Assets\Images</Filter>
-    </None>
-    <None Include="Assets\Images\Intfac0.pcx">
-      <Filter>Assets\Images</Filter>
-    </None>
-    <None Include="Assets\Images\Intfac1.pcx">
-      <Filter>Assets\Images</Filter>
-    </None>
-    <None Include="Assets\Images\Intfac2.pcx">
-      <Filter>Assets\Images</Filter>
-    </None>
-    <None Include="Assets\Images\intfac3.pcx">
-      <Filter>Assets\Images</Filter>
-    </None>
-    <None Include="Assets\Images\Intfac4.pcx">
       <Filter>Assets\Images</Filter>
     </None>
     <None Include="Assets\Misc\ResearchIMDs\dpvtol.PIE">

@@ -3,10 +3,15 @@
 
 #include "ivi.h"
 
+struct IDirect3DTexture9;
+
 //*************************************************************************
 
 
 #define iV_TEX_MAX		48
+
+#define iV_TEX_TYPE_PCX		0
+#define iV_TEX_TYPE_DDS		1
 
 
 //*************************************************************************
@@ -19,15 +24,23 @@
 #define iV_TEXNAME(i)	((char *) (&_TEX_PAGE[(i)].name))
 #define iV_TEXTYPE(i)	(_TEX_PAGE[(i)].type)
 
+enum TEXPAGE_SOURCE : uint8_t
+{
+  TEXPAGE_SOURCE_PCX = 0,
+  TEXPAGE_SOURCE_DDS = 1,
+};
+
 //*************************************************************************
 
 using iTexPage = struct
 {
   iTexture tex;
   uint8 type;
+  uint8 source;
   char name[80];
   int textPage3dfx;	// what page number is it on 3dfx - not the same thing
   int bResource;		// Was page provided by resource handler?
+  IDirect3DTexture9* pNativeTexture;
 };
 
 //*************************************************************************
@@ -40,6 +53,7 @@ extern int iV_TexLoad(const char* path, const char* filename, int type, iBool pa
 extern int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bColourKeyed);
 extern int pie_ReloadTexPage(char* filename, uint8_t* pBuffer);
 extern int pie_AddBMPtoTexPages(iSprite* s, const char* filename, int type, iBool bColourKeyed, iBool bResource);
+extern int pie_AddNativeTextureToTexPages(IDirect3DTexture9* pTexture, UDWORD width, UDWORD height, const char* filename, int type, iBool bResource);
 extern void pie_TexInit(void);
 
 //*************************************************************************

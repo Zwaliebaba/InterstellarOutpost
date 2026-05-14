@@ -300,14 +300,6 @@ void pie_SetFogStatus(BOOL val)
 
 BOOL pie_GetFogStatus(void) { return rendStates.fog; }
 
-void pie_SyncFogStatusFromRenderer(BOOL val)
-{
-  if (rendStates.fogEnabled)
-    rendStates.fog = val;
-  else
-    rendStates.fog = FALSE;
-}
-
 void pie_SetFogColour(UDWORD colour)
 {
   UDWORD grey;
@@ -333,11 +325,6 @@ void pie_SetFogColour(UDWORD colour)
 }
 
 UDWORD pie_GetFogColour(void) { return rendStates.fogColour; }
-
-void pie_SyncFogColourFromRenderer(UDWORD colour)
-{
-  rendStates.fogColour = colour;
-}
 
 void pie_SetTexturePage(SDWORD num)
 {
@@ -391,42 +378,11 @@ void pie_SetRendMode(REND_MODE rendMode)
         pie_SetAlphaCombine(ALPHA_CONSTANT);
         pie_SetTranslucencyMode(TRANS_DECAL);
         break;
-      case REND_ALPHA_TEXT:
-        pie_SetColourCombine(COLOUR_TEX_CONSTANT);
-        pie_SetTexCombine(TEX_LOCAL);
-        pie_SetAlphaCombine(ALPHA_CONSTANT);
-        pie_SetTranslucencyMode(TRANS_ALPHA);
-        break;
-      case REND_ALPHA_FLAT:
-        pie_SetColourCombine(COLOUR_FLAT_CONSTANT);
-        pie_SetTexCombine(TEX_LOCAL);
-        pie_SetAlphaCombine(ALPHA_CONSTANT);
-        pie_SetTranslucencyMode(TRANS_ALPHA);
-        break;
-      case REND_ALPHA_ITERATED:
-        pie_SetColourCombine(COLOUR_FLAT_ITERATED);
-        pie_SetTexCombine(TEX_LOCAL);
-        pie_SetAlphaCombine(ALPHA_ITERATED);
-        pie_SetTranslucencyMode(TRANS_ADDITIVE);
-        break;
-      case REND_FILTER_FLAT:
-        pie_SetColourCombine(COLOUR_FLAT_CONSTANT);
-        pie_SetTexCombine(TEX_LOCAL);
-        pie_SetAlphaCombine(ALPHA_CONSTANT);
-        pie_SetTranslucencyMode(TRANS_FILTER);
-        break;
-      case REND_FILTER_ITERATED:
-        pie_SetColourCombine(COLOUR_FLAT_CONSTANT);
-        pie_SetTexCombine(TEX_LOCAL);
-        pie_SetAlphaCombine(ALPHA_ITERATED);
-        pie_SetTranslucencyMode(TRANS_ALPHA);
-        break;
-      case REND_FLAT:
-        pie_SetColourCombine(COLOUR_FLAT_CONSTANT);
+      default:
+        pie_SetColourCombine(COLOUR_TEX_ITERATED);
         pie_SetTexCombine(TEX_LOCAL);
         pie_SetAlphaCombine(ALPHA_CONSTANT);
         pie_SetTranslucencyMode(TRANS_DECAL);
-      default:
         break;
     }
   }

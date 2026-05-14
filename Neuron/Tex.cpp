@@ -8,6 +8,29 @@
 #include "tex.h"
 #include "d3drender.h"
 
+static void texInitPage(iTexPage* psPage, const char* filename, int type, iBool bColourKeyed, iBool bResource)
+{
+  strcpy(psPage->name, filename);
+  psPage->bResource = bResource;
+  psPage->type = static_cast<uint8>(type);
+  psPage->source = TEXPAGE_SOURCE_PCX;
+  psPage->pNativeTexture = nullptr;
+  psPage->tex.bmp = nullptr;
+  psPage->tex.width = 256;
+  psPage->tex.height = 256;
+  psPage->tex.xshift = 0;
+  psPage->tex.bColourKeyed = bColourKeyed;
+}
+
+static int texFindPage(const char* filename)
+{
+  for (int i = 0; i < _TEX_INDEX; i++)
+    if (_stricmp(filename, _TEX_PAGE[i].name) == 0)
+      return i;
+
+  return -1;
+}
+
 
 //*************************************************************************
 
@@ -63,17 +86,7 @@ int pie_AddBMPtoTexPages(iSprite* s, const char* filename, int type, iBool bColo
     return -1;
   }
 
-  /* Stick the name into the tex page structures */
-  strcpy(_TEX_PAGE[i].name, filename);
-
-  /* Store away all the info */
-  /* DID come from a resource */
-  _TEX_PAGE[i].bResource = bResource;
-  // Default values
-  _TEX_PAGE[i].tex.bmp = nullptr;
-  _TEX_PAGE[i].tex.width = 256;
-  _TEX_PAGE[i].tex.height = 256;
-  _TEX_PAGE[i].tex.xshift = 0;
+  texInitPage(&_TEX_PAGE[i], filename, type, bColourKeyed, bResource);
 
   if (s != nullptr)
   {
@@ -82,8 +95,6 @@ int pie_AddBMPtoTexPages(iSprite* s, const char* filename, int type, iBool bColo
     _TEX_PAGE[i].tex.height = s->height;
     _TEX_PAGE[i].tex.xshift = _tex_get_top_bit(s->width);
   }
-  _TEX_PAGE[i].tex.bColourKeyed = bColourKeyed;
-  _TEX_PAGE[i].type = type;
 
   if (rendSurface.usr >= REND_D3D_RGB && rendSurface.usr <= REND_D3D_REF)
     /* set pie texture pointer */
@@ -94,6 +105,44 @@ int pie_AddBMPtoTexPages(iSprite* s, const char* filename, int type, iBool bColo
 
   _TEX_INDEX++;
   return (i);
+}
+
+int pie_AddNativeTextureToTexPages(IDirect3DTexture9* pTexture, UDWORD width, UDWORD height, const char* filename, int type, iBool bResource)
+{
+  int i = texFindPage(filename);
+  const bool bReuse = (i >= 0);
+  if (!bReuse)
+  {
+    i = _TEX_INDEX;
+    if (_TEX_INDEX >= iV_TEX_MAX)
+    {
+      iV_DEBUG1("tex[TexLoad] = too many texture pages '%s'\n", buffer);
+      return -1;
+    }
+  }
+
+  texInitPage(&_TEX_PAGE[i], filename, type, FALSE, bResource);
+  _TEX_PAGE[i].source = TEXPAGE_SOURCE_DDS;
+  _TEX_PAGE[i].pNativeTexture = pTexture;
+  _TEX_PAGE[i].tex.width = width;
+  _TEX_PAGE[i].tex.height = height;
+  _TEX_PAGE[i].tex.xshift = _tex_get_top_bit(width);
+
+  if (rendSurface.usr >= REND_D3D_RGB && rendSurface.usr <= REND_D3D_REF)
+  {
+    if (dtm_SetNativeTexturePage(i, pTexture, width, height) == FALSE)
+    {
+      DebugTrace("pie_AddNativeTextureToTexPages: dtm_SetNativeTexturePage failed for '{}' slot {}\n", filename, i);
+      return -1;
+    }
+  }
+
+  if (!bReuse)
+    _TEX_INDEX++;
+
+  DebugTrace("pie_AddNativeTextureToTexPages: '{}' -> slot {} ({}x{}, {})\n",
+             filename, i, width, height, bReuse ? "reused" : "new");
+  return i;
 }
 
 int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bColourKeyed)
@@ -177,6 +226,13 @@ int pie_ReloadTexPage(char* filename, uint8_t* pBuffer)
       return -1;
     }
   }
+
+  if (_TEX_PAGE[i].source != TEXPAGE_SOURCE_PCX)
+  {
+    DebugTrace("pie_ReloadTexPage: '{}' is not PCX-backed, skipping legacy reload\n", fname);
+    return i;
+  }
+
   //got the old texture page so load bmp straight in
   s.width = _TEX_PAGE[i].tex.width;
   s.height = _TEX_PAGE[i].tex.height;
@@ -293,6 +349,7 @@ void pie_TexShutDown(void)
         j++;
         iV_HeapFree(_TEX_PAGE[i].tex.bmp, _TEX_PAGE[i].tex.width * _TEX_PAGE[i].tex.height);
       }
+    _TEX_PAGE[i].pNativeTexture = nullptr;
     i++;
   }
 
@@ -310,6 +367,8 @@ void pie_TexInit(void)
     _TEX_PAGE[i].tex.width = 0;
     _TEX_PAGE[i].tex.height = 0;
     _TEX_PAGE[i].tex.xshift = 0;
+    _TEX_PAGE[i].source = TEXPAGE_SOURCE_PCX;
+    _TEX_PAGE[i].pNativeTexture = nullptr;
     i++;
   }
 }

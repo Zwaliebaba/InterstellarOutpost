@@ -1,5 +1,7 @@
 #pragma once
 
+class Bitmap;
+
 namespace DirectX
 {
   HRESULT CreateDDSTextureFromBitmap(_In_ LPDIRECT3DDEVICE9 d3dDevice, _In_ const Bitmap* bitmap,

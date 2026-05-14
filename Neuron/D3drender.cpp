@@ -13,34 +13,17 @@
 #include "piePalette.h"
 #include "pieState.h"
 #include "texd3d.h"
+#include "Renderer.h"
+#include "DX9Backend.h"
 
 /* Defines */
-#define	MAX_STR					128
 #define	TEXEL_OFFSET_256		(1.0f/512.0f)
-
-/* Macros */
-#define ATTEMPT(x) if (!(x)) goto exit_with_error
 
 /* DX9 Globals struct */
 struct DISP3D9GLOBALS
 {
   IDirect3D9* pD3D;              /* D3D9 object                 */
   IDirect3DDevice9* pDevice;     /* D3D9 device                 */
-  D3DCAPS9 caps;                 /* Device capabilities         */
-  D3DVIEWPORT9 viewport;         /* Current viewport            */
-
-  BOOL bPerspCorrect;            /* persp correction is on      */
-  D3DSHADEMODE ShadeMode;        /* flat, gouraud, phong?       */
-  BOOL bSubPixel;                /* sub pixel correction        */
-  D3DFILLMODE FillMode;          /* solid, lines or points?     */
-  BOOL bDithering;               /* dithering is on             */
-  BOOL bSpecular;                /* specular highlights?        */
-  BOOL bAntialiasing;            /* anti-aliasing?              */
-  BOOL bFogEnabled;              /* fog is on                   */
-  D3DCOLOR FogColor;             /* fog color                   */
-  D3DFOGMODE FogMode;            /* linear, exp. etc.           */
-  float FogStart;                /* beginning depth             */
-  float FogEnd;                  /* ending depth                */
   BOOL bDoesZBuffer;             /* can do zBuffering?          */
 };
 
@@ -48,9 +31,6 @@ extern iColour _PALETTES[PALETTE_MAX][256];
 
 /* local funcs */
 static BOOL rend_InitD3D(void);
-static void D3DFreeTexturePage(TEXPAGE_D3D* psTexPage);
-static BOOL SetRenderState(void);
-static void D3DSetCulling(BOOL bCullingOn);
 
 /* global variables */
 static D3DINFO g_sD3Dinfo;
@@ -70,37 +50,8 @@ BOOL InitD3D(D3DINFO* psD3Dinfo)
 void ShutDownD3D(void)
 {
   dtm_ReleaseTextures();
-
-  /* DX9: Device and D3D object are managed by Screen.cpp */
   memset(&g_sD3DGlob, 0, sizeof(DISP3D9GLOBALS));
   DebugTrace("D3D9: ShutDownD3D complete\n");
-}
-
-void BeginSceneD3D(void)
-{
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
-  if (pDevice == nullptr)
-    return;
-
-  /* Clear Z-buffer if hardware rendering */
-  HRESULT hr = pDevice->Clear(0, nullptr, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
-  if (FAILED(hr))
-    Fatal("BeginSceneD3D: Z buffer clear failed (0x{:x})", hr);
-
-  hr = pDevice->BeginScene();
-  if (FAILED(hr))
-    Fatal("BeginSceneD3D: BeginScene failed (0x{:x})", hr);
-}
-
-void EndSceneD3D(void)
-{
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
-  if (pDevice == nullptr)
-    return;
-
-  HRESULT hr = pDevice->EndScene();
-  if (FAILED(hr))
-    Fatal("EndSceneD3D: EndScene failed (0x{:x})", hr);
 }
 
 /*
@@ -170,69 +121,7 @@ void D3D_PIEPolygon(SDWORD numVerts, PIEVERTEX* pVrts)
   D3DDrawPoly(numVerts, d3dVrts);
 }
 
-void D3DGetCaps(void)
-{
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
-  if (pDevice == nullptr)
-    return;
-
-  pDevice->GetDeviceCaps(&g_sD3DGlob.caps);
-
-  if (!(g_sD3DGlob.caps.RasterCaps & D3DPRASTERCAPS_FOGVERTEX))
-    DebugTrace("D3DGetCaps: device can't do vertex fog\n");
-
-  /* Check alpha blend capability via PrimitiveMiscCaps in DX9 */
-  if (!(g_sD3DGlob.caps.PrimitiveMiscCaps & D3DPMISCCAPS_BLENDOP))
-    DebugTrace("D3DGetCaps: device can't do alpha blend\n");
-}
-
-void D3DEnableFog(BOOL bEnable)
-{
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
-  if (pDevice == nullptr)
-    return;
-
-  static BOOL bEnableLast = FALSE, bFirst = TRUE;
-
-  if (bFirst || bEnableLast != bEnable)
-    pDevice->SetRenderState(D3DRS_FOGENABLE, bEnable);
-
-  if (bFirst)
-    bFirst = FALSE;
-
-  bEnableLast = bEnable;
-  g_sD3DGlob.bFogEnabled = bEnable;
-}
-
-void D3DSetFogColour(D3DCOLOR dwColor)
-{
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
-  if (pDevice == nullptr)
-    return;
-
-  pDevice->SetRenderState(D3DRS_FOGCOLOR, dwColor);
-  g_sD3DGlob.FogColor = dwColor;
-}
-
 void D3DSetTexelOffsetState(BOOL bOffsetOn) { g_bTexelOffsetOn = bOffsetOn; }
-
-void D3DValidateDevice(void)
-{
-  DWORD dwPasses;
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
-  if (pDevice == nullptr)
-    return;
-
-  D3DSetTranslucencyMode(TRANS_ALPHA);
-  HRESULT hr = pDevice->ValidateDevice(&dwPasses);
-  if (FAILED(hr))
-    DebugTrace("D3DValidateDevice: can't do trans_alpha (0x{:x})\n", hr);
-
-  D3DSetTranslucencyMode(TRANS_ADDITIVE);
-  hr = pDevice->ValidateDevice(&dwPasses);
-  if (FAILED(hr))
-    DebugTrace("D3DValidateDevice: can't do trans_additive (0x{:x})\n", hr);
-}
 
 void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
 {
@@ -240,115 +129,61 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   if (pDevice == nullptr)
     return;
 
-  static BOOL bFirst = TRUE, bBlendEnableLast;
-  BOOL bBlendEnable;
-
-  static D3DBLEND srcBlendLast = D3DBLEND_ZERO, destBlendLast = D3DBLEND_ZERO;
-  D3DBLEND srcBlend, destBlend;
-
-  static DWORD dwAlphaOpLast = D3DTOP_DISABLE, dwAlphaArg1Last = (DWORD)-1, dwAlphaArg2Last = (DWORD)-1;
-  DWORD dwAlphaOp, dwAlphaArg1, dwAlphaArg2 = (DWORD)-1;
-
-  /* Also track color operation state to ensure texture color is read correctly */
-  static DWORD dwColorOpLast = D3DTOP_DISABLE, dwColorArg1Last = (DWORD)-1, dwColorArg2Last = (DWORD)-1;
-  DWORD dwColorOp, dwColorArg1, dwColorArg2;
-
-  switch (transMode)
+  struct BlendStateRow
   {
-    case TRANS_ALPHA:
-      srcBlend = D3DBLEND_SRCALPHA;
-      destBlend = D3DBLEND_INVSRCALPHA;
-      bBlendEnable = TRUE;
-      dwAlphaOp = D3DTOP_MODULATE;
-      dwAlphaArg1 = D3DTA_TEXTURE;
-      dwAlphaArg2 = D3DTA_DIFFUSE;
-      /* Color: texture modulated by diffuse lighting */
-      dwColorOp = D3DTOP_MODULATE;
-      dwColorArg1 = D3DTA_TEXTURE;
-      dwColorArg2 = D3DTA_DIFFUSE;
-      break;
+    D3DBLEND src;
+    D3DBLEND dst;
+    BOOL blendEnable;
+    DWORD alphaOp;
+    DWORD alphaArg1;
+    DWORD alphaArg2;
+    DWORD colorOp;
+    DWORD colorArg1;
+    DWORD colorArg2;
+  };
 
-    case TRANS_ADDITIVE:
-      /* Additive blending with texture alpha weighting.
-        This preserves soft billboard edges from animated atlas textures. */
-      srcBlend = D3DBLEND_SRCALPHA;
-      destBlend = D3DBLEND_ONE;
-      bBlendEnable = TRUE;
-      dwAlphaOp = D3DTOP_SELECTARG1;
-      dwAlphaArg1 = D3DTA_TEXTURE;
-      /* Color: texture modulated by diffuse lighting */
-      dwColorOp = D3DTOP_MODULATE;
-      dwColorArg1 = D3DTA_TEXTURE;
-      dwColorArg2 = D3DTA_DIFFUSE;
-      break;
+  static constexpr BlendStateRow kBlendRows[] = {
+    /* TRANS_DECAL */    { D3DBLEND_ONE, D3DBLEND_ZERO, FALSE, D3DTOP_SELECTARG1, D3DTA_TEXTURE, D3DTA_DIFFUSE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE },
+    /* TRANS_ALPHA */    { D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA, TRUE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE },
+    /* TRANS_ADDITIVE */ { D3DBLEND_SRCALPHA, D3DBLEND_ONE, TRUE, D3DTOP_SELECTARG1, D3DTA_TEXTURE, D3DTA_DIFFUSE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE },
+    /* TRANS_FILTER */   { D3DBLEND_SRCALPHA, D3DBLEND_SRCCOLOR, TRUE, D3DTOP_SELECTARG1, D3DTA_DIFFUSE, D3DTA_TEXTURE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE }
+  };
 
-    case TRANS_FILTER:
-      srcBlend = D3DBLEND_SRCALPHA;
-      destBlend = D3DBLEND_SRCCOLOR;
-      bBlendEnable = TRUE;
-      dwAlphaOp = D3DTOP_SELECTARG1;
-      dwAlphaArg1 = D3DTA_DIFFUSE;
-      /* Color: texture modulated by diffuse */
-      dwColorOp = D3DTOP_MODULATE;
-      dwColorArg1 = D3DTA_TEXTURE;
-      dwColorArg2 = D3DTA_DIFFUSE;
-      break;
+  auto modeIndex = [](TRANSLUCENCY_MODE mode) -> int
+  {
+    switch (mode)
+    {
+      case TRANS_ALPHA:
+        return 1;
+      case TRANS_ADDITIVE:
+        return 2;
+      case TRANS_FILTER:
+        return 3;
+      case TRANS_DECAL_FOG:
+      case TRANS_DECAL:
+      default:
+        return 0;
+    }
+  };
 
-    default:
-    case TRANS_DECAL:
-      srcBlend = D3DBLEND_ONE;
-      destBlend = D3DBLEND_ZERO;
-      bBlendEnable = FALSE;
-      dwAlphaOp = D3DTOP_SELECTARG1;
-      dwAlphaArg1 = D3DTA_TEXTURE;
-      /* Color: texture modulated by diffuse */
-      dwColorOp = D3DTOP_MODULATE;
-      dwColorArg1 = D3DTA_TEXTURE;
-      dwColorArg2 = D3DTA_DIFFUSE;
-      break;
+  const BlendStateRow& row = kBlendRows[modeIndex(transMode)];
+  pDevice->SetRenderState(D3DRS_SRCBLEND, row.src);
+  pDevice->SetRenderState(D3DRS_DESTBLEND, row.dst);
+  pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, row.blendEnable);
+
+  // Blended passes should not inherit alpha-test from color-keyed opaque passes,
+  // or low non-zero border alpha can show a visible quad around effects.
+  if (row.blendEnable)
+  {
+    pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
   }
 
-  if (bFirst || srcBlend != srcBlendLast)
-    pDevice->SetRenderState(D3DRS_SRCBLEND, srcBlend);
-
-  if (bFirst || destBlend != destBlendLast)
-    pDevice->SetRenderState(D3DRS_DESTBLEND, destBlend);
-
-  if (bFirst || bBlendEnable != bBlendEnableLast)
-    pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, bBlendEnable);
-
-  /* Set alpha texture stage states */
-  if (bFirst || dwAlphaOp != dwAlphaOpLast)
-    pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, dwAlphaOp);
-
-  if ((bFirst || dwAlphaArg1 != dwAlphaArg1Last) && dwAlphaArg1 != (DWORD)-1)
-    pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, dwAlphaArg1);
-
-  if ((bFirst || dwAlphaArg2 != dwAlphaArg2Last) && dwAlphaArg2 != (DWORD)-1)
-    pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG2, dwAlphaArg2);
-
-  /* Set color texture stage states - ensures texture color is always read */
-  if (bFirst || dwColorOp != dwColorOpLast)
-    pDevice->SetTextureStageState(0, D3DTSS_COLOROP, dwColorOp);
-
-  if (bFirst || dwColorArg1 != dwColorArg1Last)
-    pDevice->SetTextureStageState(0, D3DTSS_COLORARG1, dwColorArg1);
-
-  if (bFirst || dwColorArg2 != dwColorArg2Last)
-    pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, dwColorArg2);
-
-  /* update statics */
-  if (bFirst == TRUE)
-    bFirst = FALSE;
-  srcBlendLast = srcBlend;
-  destBlendLast = destBlend;
-  bBlendEnableLast = bBlendEnable;
-  dwAlphaOpLast = dwAlphaOp;
-  dwAlphaArg1Last = dwAlphaArg1;
-  dwAlphaArg2Last = dwAlphaArg2;
-  dwColorOpLast = dwColorOp;
-  dwColorArg1Last = dwColorArg1;
-  dwColorArg2Last = dwColorArg2;
+  pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, row.alphaOp);
+  pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, row.alphaArg1);
+  pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG2, row.alphaArg2);
+  pDevice->SetTextureStageState(0, D3DTSS_COLOROP, row.colorOp);
+  pDevice->SetTextureStageState(0, D3DTSS_COLORARG1, row.colorArg1);
+  pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, row.colorArg2);
 }
 
 BOOL D3DGetAlphaKey() { return g_sD3Dinfo.bAlphaKey; }
@@ -388,130 +223,16 @@ void D3DSetDepthCompare(D3DCMPFUNC depthCompare)
   pDevice->SetRenderState(D3DRS_ZFUNC, depthCompare);
 }
 
-void D3DSetCulling(BOOL bCullingOn)
-{
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
-  if (pDevice == nullptr)
-    return;
-
-  D3DCULL cullMode = bCullingOn ? D3DCULL_CCW : D3DCULL_NONE;
-  pDevice->SetRenderState(D3DRS_CULLMODE, cullMode);
-}
-
-/*
- * SetRenderState
- *
- * Sets the render state for the current viewport.
- */
-BOOL SetRenderState(void)
-{
-  IDirect3DDevice9* pDevice = g_sD3DGlob.pDevice;
-  if (pDevice == nullptr)
-    return FALSE;
-
-  /* set rendering defaults */
-  g_sD3DGlob.ShadeMode = D3DSHADE_GOURAUD;
-  g_sD3DGlob.bPerspCorrect = FALSE;
-  g_sD3DGlob.bSubPixel = TRUE;
-  g_sD3DGlob.FillMode = D3DFILL_SOLID;
-  g_sD3DGlob.bDithering = FALSE;
-  g_sD3DGlob.bSpecular = TRUE;
-  g_sD3DGlob.bAntialiasing = FALSE;
-  g_sD3DGlob.bFogEnabled = FALSE;
-  g_sD3DGlob.FogColor = 0;
-  g_sD3DGlob.FogStart = 14000.0f;   // Push fog onset farther to reduce scene haze.
-  g_sD3DGlob.FogEnd = 56000.0f;     // Stretch fog ramp so full fog is reached much later.
-
-  /* Set viewport */
-  g_sD3DGlob.viewport.X = 0;
-  g_sD3DGlob.viewport.Y = 0;
-  g_sD3DGlob.viewport.Width = pie_GetVideoBufferWidth();
-  g_sD3DGlob.viewport.Height = pie_GetVideoBufferHeight();
-  g_sD3DGlob.viewport.MinZ = 0.0f;
-  g_sD3DGlob.viewport.MaxZ = 1.0f;
-
-  HRESULT hr = pDevice->SetViewport(&g_sD3DGlob.viewport);
-  if (FAILED(hr))
-  {
-    Fatal("SetRenderState: SetViewport failed (0x{:x})", hr);
-    return FALSE;
-  }
-
-  D3DSetCulling(FALSE);
-
-  /* Disable hardware lighting - we use pre-lit vertices */
-  pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
-  
-    /* Keep specular RGB disabled. We use specular alpha as the fog factor with hardware fog, and enabling
-      specular RGB would reintroduce legacy software-fog tinting into the color path. */
-  pDevice->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
-
-  if (D3DGetAlphaKey() == TRUE)
-  {
-    pDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_NOTEQUAL);
-    pDevice->SetRenderState(D3DRS_ALPHAREF, 0x00000000);
-    pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
-  }
-
-  /* Set shade mode */
-  pDevice->SetRenderState(D3DRS_SHADEMODE, g_sD3DGlob.ShadeMode);
-
-  /* Set fill mode */
-  pDevice->SetRenderState(D3DRS_FILLMODE, g_sD3DGlob.FillMode);
-
-  /* Enable Z-buffer */
-  if (g_sD3Dinfo.bZBufferOn)
-  {
-    pDevice->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
-    pDevice->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
-    pDevice->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
-    g_sD3DGlob.bDoesZBuffer = TRUE;
-  }
-  else
-  {
-    pDevice->SetRenderState(D3DRS_ZENABLE, D3DZB_FALSE);
-    g_sD3DGlob.bDoesZBuffer = FALSE;
-  }
-
-  /* Initialize fog settings (disabled by default, but set proper distances) */
-  pDevice->SetRenderState(D3DRS_FOGENABLE, FALSE);
-  pDevice->SetRenderState(D3DRS_FOGCOLOR, 0);
-  pDevice->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
-  pDevice->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_NONE);  // Use vertex fog, not table fog
-  pDevice->SetRenderState(D3DRS_FOGSTART, *reinterpret_cast<DWORD*>(&g_sD3DGlob.FogStart));
-  pDevice->SetRenderState(D3DRS_FOGEND, *reinterpret_cast<DWORD*>(&g_sD3DGlob.FogEnd));
-  pDevice->SetRenderState(D3DRS_RANGEFOGENABLE, FALSE);
-
-  /* Set texture stage states */
-  pDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-  pDevice->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-  pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-  pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-  pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-  pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
-
-  /* Disable second texture stage */
-  pDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
-  pDevice->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-
-  /* Set sampler states (DX9 uses sampler states instead of texture stage for filtering) */
-  pDevice->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
-  pDevice->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
-  pDevice->SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
-  pDevice->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
-  pDevice->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
-
-  return TRUE;
-}
-
 IDirect3DDevice9* d3d_GetDevice(void)
 {
-  return g_sD3DGlob.pDevice;
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  return backend ? backend->GetDevice() : nullptr;
 }
 
 IDirect3D9* d3d_GetD3D(void)
 {
-  return g_sD3DGlob.pD3D;
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  return backend ? backend->GetD3D() : nullptr;
 }
 
 /*
@@ -521,36 +242,38 @@ IDirect3D9* d3d_GetD3D(void)
  */
 BOOL rend_InitD3D(void)
 {
-  /* init globals struct */
-  memset(&g_sD3DGlob, 0, sizeof(DISP3D9GLOBALS));
-
-  /* get D3D9 object and device from screen module */
-  g_sD3DGlob.pD3D = screenGetD3D();
-  g_sD3DGlob.pDevice = screenGetDevice();
-
-  if (g_sD3DGlob.pD3D == nullptr || g_sD3DGlob.pDevice == nullptr)
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  if (backend == nullptr)
   {
-    Fatal("rend_InitD3D: D3D9 not initialized by screen module");
+    Fatal("rend_InitD3D: DX9 backend not initialized");
     return FALSE;
   }
 
-  /* Get device caps */
-  D3DGetCaps();
+  memset(&g_sD3DGlob, 0, sizeof(DISP3D9GLOBALS));
 
-  /* check blending modes */
-  D3DValidateDevice();
+  g_sD3DGlob.pD3D = backend->GetD3D();
+  g_sD3DGlob.pDevice = backend->GetDevice();
+  g_sD3DGlob.bDoesZBuffer = g_sD3Dinfo.bZBufferOn;
+
+  if (g_sD3DGlob.pD3D == nullptr || g_sD3DGlob.pDevice == nullptr)
+  {
+    Fatal("rend_InitD3D: DX9 backend device unavailable");
+    return FALSE;
+  }
 
   /* init texture manager */
   dtm_Initialize();
 
-  /* set initial rendering state */
-  ATTEMPT(SetRenderState());
+  if (D3DGetAlphaKey() == TRUE)
+  {
+    g_sD3DGlob.pDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_NOTEQUAL);
+    g_sD3DGlob.pDevice->SetRenderState(D3DRS_ALPHAREF, 0x00000000);
+  }
+
+  backend->SetFogRange(14000.0f, 56000.0f);
 
   DebugTrace("D3D9: rend_InitD3D complete\n");
   return TRUE;
-
-exit_with_error:
-  return FALSE;
 }
 
 void D3DReInit(void)

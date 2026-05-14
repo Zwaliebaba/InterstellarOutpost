@@ -41,9 +41,6 @@ void pie_ShutDown(void)
 void pie_ScreenFlip(CLEAR_MODE clearMode)
 {
   pie_D3DRenderForFlip();
-#if defined(_DEBUG)
-  DEBUG_ASSERT(pie_GetFogColour() == Renderer::GetFogColor(), "PIE and Renderer fog colors are out of sync");
-#endif
 
   switch (clearMode)
   {

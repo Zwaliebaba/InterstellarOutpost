@@ -4,15 +4,15 @@
  */
 
 directory   "images"	// *Note* Must load the IMGPAGE files before the IMG.
-file        IMGPAGE 		"frend0.pcx"
-file        IMGPAGE 		"frend1.pcx"
-file        IMGPAGE 		"frend2.pcx"
-file        IMGPAGE 		"frend3.pcx"
-file        IMGPAGE 		"intfac3.pcx"
-file        IMGPAGE 		"intfac0.pcx"
-file        IMGPAGE 		"intfac1.pcx"
-file        IMGPAGE 		"intfac2.pcx"
-file        IMGPAGE 		"intfac4.pcx"
+file        IMGPAGE 		"frend0.dds"
+file        IMGPAGE 		"frend1.dds"
+file        IMGPAGE 		"frend2.dds"
+file        IMGPAGE 		"frend3.dds"
+file        IMGPAGE 		"intfac3.dds"
+file        IMGPAGE 		"intfac0.dds"
+file        IMGPAGE 		"intfac1.dds"
+file        IMGPAGE 		"intfac2.dds"
+file        IMGPAGE 		"intfac4.dds"
 file		IMG 		"intfac.img"
 file		IMG 		"frend.img"
 

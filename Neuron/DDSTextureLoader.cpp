@@ -1,16 +1,19 @@
 #include "pch.h"
 #include "DDSTextureLoader.h"
 #include "LoaderHelpers.h"
+#include "TextureManager.h"
 
 namespace
 {
   //--------------------------------------------------------------------------------------
-  HRESULT LoadTextureDataFromMemory(_In_reads_(ddsDataSize) const uint8_t* ddsData, size_t ddsDataSize, const DDS_HEADER** header,
+  HRESULT LoadTextureDataFromMemory(_In_reads_(ddsDataSize) const uint8_t* ddsData, size_t ddsDataSize,
+                                    const DDS_HEADER** header, const DDS_HEADER_DXT10** dx10Header,
                                     const uint8_t** bitData, size_t* bitSize) noexcept
   {
-    if (!header || !bitData || !bitSize)
+    if (!header || !dx10Header || !bitData || !bitSize)
       return E_POINTER;
 
+    *dx10Header = nullptr;
     *bitSize = 0;
 
     if (ddsDataSize > UINT32_MAX)
@@ -30,16 +33,20 @@ namespace
     if (hdr->size != sizeof(DDS_HEADER) || hdr->ddspf.size != sizeof(DDS_PIXELFORMAT))
       return E_FAIL;
 
-    // Check for DX10 extension
+    size_t offset = sizeof(uint32_t) + sizeof(DDS_HEADER);
+
+    // Check for DX10 extended header
     if ((hdr->ddspf.flags & DDS_FOURCC) && (MAKEFOURCC('D', 'X', '1', '0') == hdr->ddspf.fourCC))
     {
-      // We don't support the new DX10 header for Direct3D 9
-      return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
+      if (ddsDataSize < (offset + sizeof(DDS_HEADER_DXT10)))
+        return E_FAIL;
+
+      *dx10Header = reinterpret_cast<const DDS_HEADER_DXT10*>(ddsData + offset);
+      offset += sizeof(DDS_HEADER_DXT10);
     }
 
     // setup the pointers in the process request
     *header = hdr;
-    auto offset = sizeof(uint32_t) + sizeof(DDS_HEADER);
     *bitData = ddsData + offset;
     *bitSize = ddsDataSize - offset;
 
@@ -408,7 +415,67 @@ namespace
 #undef ISBITMASK
 
   //--------------------------------------------------------------------------------------
+  // Map a DXGI_FORMAT to the nearest D3DFORMAT supported on DX9 hardware.
+  // Returns D3DFMT_UNKNOWN for formats that cannot be used with a DX9 device.
+  //--------------------------------------------------------------------------------------
+  D3DFORMAT GetD3D9FormatFromDXGI(DXGI_FORMAT fmt) noexcept
+  {
+    switch (fmt)
+    {
+      // Block-compressed — map to legacy FourCC equivalents
+      case DXGI_FORMAT_BC1_TYPELESS:
+      case DXGI_FORMAT_BC1_UNORM:
+      case DXGI_FORMAT_BC1_UNORM_SRGB: return D3DFMT_DXT1;
+
+      case DXGI_FORMAT_BC2_TYPELESS:
+      case DXGI_FORMAT_BC2_UNORM:
+      case DXGI_FORMAT_BC2_UNORM_SRGB: return D3DFMT_DXT3;
+
+      case DXGI_FORMAT_BC3_TYPELESS:
+      case DXGI_FORMAT_BC3_UNORM:
+      case DXGI_FORMAT_BC3_UNORM_SRGB: return D3DFMT_DXT5;
+
+      // Uncompressed RGBA/BGRA 32-bit
+      case DXGI_FORMAT_B8G8R8A8_TYPELESS:
+      case DXGI_FORMAT_B8G8R8A8_UNORM:
+      case DXGI_FORMAT_B8G8R8A8_UNORM_SRGB: return D3DFMT_A8R8G8B8;
+
+      case DXGI_FORMAT_B8G8R8X8_TYPELESS:
+      case DXGI_FORMAT_B8G8R8X8_UNORM:
+      case DXGI_FORMAT_B8G8R8X8_UNORM_SRGB: return D3DFMT_X8R8G8B8;
+
+      case DXGI_FORMAT_R8G8B8A8_TYPELESS:
+      case DXGI_FORMAT_R8G8B8A8_UNORM:
+      case DXGI_FORMAT_R8G8B8A8_UNORM_SRGB: return D3DFMT_A8B8G8R8;
+
+      // 16-bit
+      case DXGI_FORMAT_B5G6R5_UNORM:   return D3DFMT_R5G6B5;
+      case DXGI_FORMAT_B5G5R5A1_UNORM: return D3DFMT_A1R5G5B5;
+      case DXGI_FORMAT_B4G4R4A4_UNORM: return D3DFMT_A4R4G4B4;
+
+      // Floating-point
+      case DXGI_FORMAT_R16_FLOAT:            return D3DFMT_R16F;
+      case DXGI_FORMAT_R32_FLOAT:            return D3DFMT_R32F;
+      case DXGI_FORMAT_R16G16_FLOAT:         return D3DFMT_G16R16F;
+      case DXGI_FORMAT_R32G32_FLOAT:         return D3DFMT_G32R32F;
+      case DXGI_FORMAT_R16G16B16A16_FLOAT:   return D3DFMT_A16B16G16R16F;
+      case DXGI_FORMAT_R32G32B32A32_FLOAT:   return D3DFMT_A32B32G32R32F;
+
+      // Integer / normalised
+      case DXGI_FORMAT_R16G16_UNORM:         return D3DFMT_G16R16;
+      case DXGI_FORMAT_R16G16B16A16_UNORM:   return D3DFMT_A16B16G16R16;
+      case DXGI_FORMAT_A8_UNORM:             return D3DFMT_A8;
+      case DXGI_FORMAT_R8_UNORM:             return D3DFMT_L8;
+      case DXGI_FORMAT_R16_UNORM:            return D3DFMT_L16;
+
+      default:
+        return D3DFMT_UNKNOWN;
+    }
+  }
+
+  //--------------------------------------------------------------------------------------
   HRESULT CreateTextureFromDDS(_In_ LPDIRECT3DDEVICE9 device, _In_ const DDS_HEADER* header,
+                               _In_opt_ const DDS_HEADER_DXT10* dx10Header,
                                _In_reads_bytes_(bitSize) const uint8_t* bitData, _In_ size_t bitSize, _In_ DWORD usage,
                                _In_ D3DPOOL pool, _Outptr_ LPDIRECT3DBASETEXTURE9* texture) noexcept
   {
@@ -417,10 +484,33 @@ namespace
     UINT iWidth = header->width;
     UINT iHeight = header->height;
 
-    // We could support a subset of 'DX10' extended header DDS files, but we'll assume here we are only
-    // supporting legacy DDS files for a Direct3D9 device
+    D3DFORMAT fmt = D3DFMT_UNKNOWN;
+    if (dx10Header != nullptr)
+    {
+      // DX10 extended header — validate constraints not supported by DX9
+      if (dx10Header->arraySize > 1)
+      {
+        DebugTrace("CreateTextureFromDDS: DX10 texture arrays are not supported on DX9 (arraySize={})", dx10Header->arraySize);
+        return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
+      }
+      if (dx10Header->resourceDimension == DDS_DIMENSION_TEXTURE1D)
+      {
+        DebugTrace("CreateTextureFromDDS: 1D DX10 DDS textures are not supported on DX9");
+        return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
+      }
 
-    const D3DFORMAT fmt = GetD3D9Format(header->ddspf);
+      fmt = GetD3D9FormatFromDXGI(dx10Header->dxgiFormat);
+      if (fmt == D3DFMT_UNKNOWN)
+      {
+        DebugTrace("CreateTextureFromDDS: DXGI_FORMAT {} has no DX9 equivalent", static_cast<uint32_t>(dx10Header->dxgiFormat));
+        return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
+      }
+    }
+    else
+    {
+      fmt = GetD3D9Format(header->ddspf);
+    }
+
     if (fmt == D3DFMT_UNKNOWN || BitsPerPixel(fmt) == 0)
       return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
 
@@ -666,7 +756,8 @@ HRESULT DirectX::CreateDDSTextureFromBitmapEx(LPDIRECT3DDEVICE9 d3dDevice, const
                                               IDirect3DTexture9** texture) noexcept
 {
   LPDIRECT3DBASETEXTURE9 tex;
-  HRESULT hr = CreateTextureFromDDS(d3dDevice, bitmap->GetHeader(), bitmap->GetBitData(), bitmap->GetBitSize(), usage, pool, &tex);
+  // Bitmap path never carries a DX10 extended header.
+  HRESULT hr = CreateTextureFromDDS(d3dDevice, bitmap->GetHeader(), nullptr, bitmap->GetBitData(), bitmap->GetBitSize(), usage, pool, &tex);
 
   if (SUCCEEDED(hr))
   {
@@ -699,14 +790,15 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DD
 
   // Validate DDS file in memory
   const DDS_HEADER* header = nullptr;
+  const DDS_HEADER_DXT10* dx10Header = nullptr;
   const uint8_t* bitData = nullptr;
   size_t bitSize = 0;
 
-  HRESULT hr = LoadTextureDataFromMemory(ddsData, ddsDataSize, &header, &bitData, &bitSize);
+  HRESULT hr = LoadTextureDataFromMemory(ddsData, ddsDataSize, &header, &dx10Header, &bitData, &bitSize);
   if (FAILED(hr))
     return hr;
 
-  return CreateTextureFromDDS(d3dDevice, header, bitData, bitSize, usage, pool, texture);
+  return CreateTextureFromDDS(d3dDevice, header, dx10Header, bitData, bitSize, usage, pool, texture);
 }
 
 // Type-specific standard versions
@@ -726,7 +818,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEV
     hr = E_FAIL;
     if (tex->GetType() == D3DRTYPE_TEXTURE)
     {
-      *texture = dynamic_cast<LPDIRECT3DTEXTURE9>(tex);
+      *texture = static_cast<LPDIRECT3DTEXTURE9>(tex);
       return S_OK;
     }
   }
@@ -750,7 +842,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEV
     hr = E_FAIL;
     if (tex->GetType() == D3DRTYPE_CUBETEXTURE)
     {
-      *texture = dynamic_cast<LPDIRECT3DCUBETEXTURE9>(tex);
+      *texture = static_cast<LPDIRECT3DCUBETEXTURE9>(tex);
       return S_OK;
     }
   }
@@ -774,7 +866,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEV
     hr = E_FAIL;
     if (tex->GetType() == D3DRTYPE_VOLUMETEXTURE)
     {
-      *texture = dynamic_cast<LPDIRECT3DVOLUMETEXTURE9>(tex);
+      *texture = static_cast<LPDIRECT3DVOLUMETEXTURE9>(tex);
       return S_OK;
     }
   }
@@ -800,7 +892,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DD
     hr = E_FAIL;
     if (tex->GetType() == D3DRTYPE_TEXTURE)
     {
-      *texture = dynamic_cast<LPDIRECT3DTEXTURE9>(tex);
+      *texture = static_cast<LPDIRECT3DTEXTURE9>(tex);
       return S_OK;
     }
   }
@@ -825,7 +917,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DD
     hr = E_FAIL;
     if (tex->GetType() == D3DRTYPE_CUBETEXTURE)
     {
-      *texture = dynamic_cast<LPDIRECT3DCUBETEXTURE9>(tex);
+      *texture = static_cast<LPDIRECT3DCUBETEXTURE9>(tex);
       return S_OK;
     }
   }
@@ -850,7 +942,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DD
     hr = E_FAIL;
     if (tex->GetType() == D3DRTYPE_VOLUMETEXTURE)
     {
-      *texture = dynamic_cast<LPDIRECT3DVOLUMETEXTURE9>(tex);
+      *texture = static_cast<LPDIRECT3DVOLUMETEXTURE9>(tex);
       return S_OK;
     }
   }

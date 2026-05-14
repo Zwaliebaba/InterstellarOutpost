@@ -1,10 +1,7 @@
 /*
  * d3dmode.cpp
  *
- * Legacy D3D mode function implementations.
- * These functions route to DX9Backend via Renderer facade.
- *
- * Part of DX9Backend activation - connects legacy PIE system to modern backend.
+ * PIE-mode bridge functions that forward into Renderer.
  */
 #include "pch.h"
 #include "d3dmode.h"
@@ -16,7 +13,6 @@
  * _mode_D3D
  *
  * Returns TRUE if DX9 rendering is active and ready.
- * Legacy code calls this to check if D3D is available.
  */
 iBool _mode_D3D(void)
 {
@@ -27,8 +23,8 @@ iBool _mode_D3D(void)
 /*
  * _close_D3D
  *
- * Legacy shutdown function.
- * Cleans up d3drender state. Device shutdown is handled by Renderer::Shutdown().
+ * Releases d3drender-side resources.
+ * Device shutdown itself is handled by Renderer::Shutdown().
  */
 void _close_D3D(void)
 {
@@ -39,33 +35,32 @@ void _close_D3D(void)
  * _renderBegin_D3D
  *
  * Begin a D3D rendering pass.
- * Routes to legacy BeginSceneD3D which uses device from DX9Backend.
+ * Routes through Renderer so DX9Backend owns BeginScene.
  */
 void _renderBegin_D3D(void)
 {
-    BeginSceneD3D();
+    Renderer::BeginFrame();
 }
 
 /*
  * _renderEnd_D3D
  *
  * End a D3D rendering pass.
- * Routes to legacy EndSceneD3D which uses device from DX9Backend.
+ * Routes through Renderer so DX9Backend owns EndScene.
  */
 void _renderEnd_D3D(void)
 {
-    EndSceneD3D();
+    Renderer::EndFrame();
 }
 
 /*
  * TransBoxFill_D3D
  *
- * Obsolete function - kept for link compatibility.
+ * Kept for link compatibility.
  * Does nothing.
  */
 void TransBoxFill_D3D(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1)
 {
-    // Obsolete stub - does nothing
     (void)x0;
     (void)y0;
     (void)x1;
