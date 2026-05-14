@@ -552,10 +552,9 @@ void calcDroidIllumination(DROID* psDroid)
 UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWORD* pSpecular)
 {
   SDWORD umbra;
-  PIELIGHT lighting, specular, fogColour;
+  PIELIGHT lighting, specular;
   SDWORD depth = 0;
   SDWORD fog = 0;
-  SDWORD mist = 0;
 
   SDWORD distance = static_cast<SDWORD>(sqrt(dx * dx + dz * dz));
 
@@ -623,16 +622,15 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
   }
   else
   {
-    fogColour.argb = pie_GetFogColour();
     specular.byte.a = static_cast<uint8_t>(fog);
-    specular.byte.r = pie_ByteScale(static_cast<uint8_t>(fog), fogColour.byte.r);
-    specular.byte.g = pie_ByteScale(static_cast<uint8_t>(fog), fogColour.byte.g);
-    specular.byte.b = pie_ByteScale(static_cast<uint8_t>(fog), fogColour.byte.b);
+    specular.byte.r = 0;
+    specular.byte.g = 0;
+    specular.byte.b = 0;
     *pSpecular = specular.argb;
 
-    //calculate new brightness
-    SDWORD colour = 256 - fog;
-    brightness = pie_ByteScale(static_cast<uint8_t>(colour), brightness);
+    // Hardware fog already blends pixel colour toward D3DRS_FOGCOLOR using
+    // specular alpha as the fog factor. Do not apply an additional per-vertex
+    // brightness fade here, or fog appears excessively strong.
     lighting.byte.a = UBYTE_MAX;
     lighting.byte.r = brightness;
     lighting.byte.g = brightness;

@@ -442,7 +442,8 @@ BOOL SetRenderState(void)
   /* Disable hardware lighting - we use pre-lit vertices */
   pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
   
-  /* Disable specular - the game's software fog via specular doesn't work correctly with DX9 */
+    /* Keep specular RGB disabled. We use specular alpha as the fog factor with hardware fog, and enabling
+      specular RGB would reintroduce legacy software-fog tinting into the color path. */
   pDevice->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
 
   if (D3DGetAlphaKey() == TRUE)

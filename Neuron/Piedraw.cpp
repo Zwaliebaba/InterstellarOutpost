@@ -128,6 +128,9 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
       pieFlag |= pie_NO_BILINEAR;
       pieFlagData /= 2;
     }
+
+  // Keep fog state explicit per draw type: additive/translucent UI-style draws disable
+  // hardware fog, while opaque world geometry re-enables it.
   /* Set tranlucency */
   if (pieFlag & pie_ADDITIVE)//Assume also translucent
   {
@@ -547,9 +550,15 @@ static void pie_PiePolyFrame(PIEPOLY* poly, int frame, BOOL bClip)
         frame %= (-poly->pTexAnim->nFrames);
       if (frame > 0)
       {
-        // HACK - fix this!!!!
-        framesPerLine = 256 / poly->pTexAnim->textureWidth;
-        //should be		framesPerLine = iV_TEXTEX(texPage)->width / poly->pTexAnim->textureWidth;
+        const SDWORD texPage = pie_GetTexturePage();
+        const SDWORD textureWidth = iV_TEXTEX(texPage)->width;
+        if (poly->pTexAnim->textureWidth > 0 && textureWidth > 0)
+          framesPerLine = textureWidth / poly->pTexAnim->textureWidth;
+        else
+          framesPerLine = 1;
+        if (framesPerLine < 1)
+          framesPerLine = 1;
+
         vFrame = 0;
         while (frame >= framesPerLine)
         {

@@ -253,26 +253,20 @@ void SetBlendMode(BlendMode mode)
 void SetFogEnabled(BOOL enable)
 {
     s_fogEnabled = (enable != FALSE);
+    pie_SyncFogStatusFromRenderer(s_fogEnabled ? TRUE : FALSE);
     if (s_pBackend)
     {
         s_pBackend->SetFogEnabled(s_fogEnabled);
-    }
-    else
-    {
-        pie_SetFogStatus(enable);
     }
 }
 
 void SetFogColor(uint32_t color)
 {
     s_fogColor = color;
+    pie_SyncFogColourFromRenderer(color);
     if (s_pBackend)
     {
         s_pBackend->SetFogColor(color);
-    }
-    else
-    {
-        pie_SetFogColour(color);
     }
 }
 

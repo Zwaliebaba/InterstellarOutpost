@@ -9,6 +9,7 @@
 #include "piePalette.h"
 #include "pieState.h"
 #include "rendmode.h"
+#include "Renderer.h"
 #include "tex.h"
 
 static SDWORD d3dActive = 0;
@@ -40,6 +41,9 @@ void pie_ShutDown(void)
 void pie_ScreenFlip(CLEAR_MODE clearMode)
 {
   pie_D3DRenderForFlip();
+#if defined(_DEBUG)
+  DEBUG_ASSERT(pie_GetFogColour() == Renderer::GetFogColor(), "PIE and Renderer fog colors are out of sync");
+#endif
 
   switch (clearMode)
   {

@@ -3,6 +3,7 @@
 #include "d3dRender.h"
 #include "dx6TexMan.h"
 #include "piedef.h"
+#include "Renderer.h"
 
 /*
  *	Global Variables
@@ -292,9 +293,20 @@ void pie_SetFogStatus(BOOL val)
     if (rendStates.fog != FALSE)
       rendStates.fog = FALSE;
   }
+
+  // Keep hardware fog state in sync with the legacy fog status cache.
+  Renderer::SetFogEnabled(rendStates.fog);
 }
 
 BOOL pie_GetFogStatus(void) { return rendStates.fog; }
+
+void pie_SyncFogStatusFromRenderer(BOOL val)
+{
+  if (rendStates.fogEnabled)
+    rendStates.fog = val;
+  else
+    rendStates.fog = FALSE;
+}
 
 void pie_SetFogColour(UDWORD colour)
 {
@@ -315,9 +327,17 @@ void pie_SetFogColour(UDWORD colour)
     rendStates.fogColour = 0;
   else
     rendStates.fogColour = colour;
+
+  // Push fog colour changes to the active backend so fixed-function fog uses the same value.
+  Renderer::SetFogColor(rendStates.fogColour);
 }
 
 UDWORD pie_GetFogColour(void) { return rendStates.fogColour; }
+
+void pie_SyncFogColourFromRenderer(UDWORD colour)
+{
+  rendStates.fogColour = colour;
+}
 
 void pie_SetTexturePage(SDWORD num)
 {
