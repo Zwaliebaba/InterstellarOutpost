@@ -719,27 +719,6 @@ static BOOL bufferTexPageLoad(const char* pBuffer, UDWORD size, void** ppData)
 
   DebugTrace("{} texturepage ...\n", texfile);
 
-  if (war_GetAdditive()) 
-  {
-    //hardware
-    if (strstr(texfile, "soft") != nullptr) //and this is a software textpage
-    {
-      //so dont load it
-      *ppData = nullptr;
-      return TRUE;
-    }
-  }
-  else
-  {
-    //software or old d3d card
-    if (strstr(texfile, "hard") != nullptr) //and this is a hardware textpage
-    {
-      //so dont load it
-      *ppData = nullptr;
-      return TRUE;
-    }
-  }
-
   if (strncmp(texfile, "page-", 5) == 0)
   {
     for (i = 5; i < static_cast<SDWORD>(strlen(texfile)); i++)

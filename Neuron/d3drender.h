@@ -1,8 +1,6 @@
 #pragma once
 
-#include <d3d9.h>
 #include "pieState.h"
-#include "texd3d.h"
 #include "pieDef.h"
 
 struct D3DINFO
