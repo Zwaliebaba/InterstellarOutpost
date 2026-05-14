@@ -369,7 +369,7 @@ BOOL loadDroidBodyUpgradeFunction(const char* pData)
   //allocate storage for the name
   storeName((FUNCTION*)psFunction, functionName);
 
-  if (modifier > UWORD_MAX OR armourKinetic > UWORD_MAX OR armourHeat > UWORD_MAX OR body > UWORD_MAX)
+  if (modifier > UWORD_MAX || armourKinetic > UWORD_MAX || armourHeat > UWORD_MAX || body > UWORD_MAX)
   {
     Fatal("loadUnitBodyUpgradeFunction: one or more modifiers too great");
     return FALSE;
@@ -423,7 +423,7 @@ BOOL loadDroidSensorUpgradeFunction(const char* pData)
   //allocate storage for the name
   storeName((FUNCTION*)psFunction, functionName);
 
-  if (modifier > UWORD_MAX OR range > UWORD_MAX)
+  if (modifier > UWORD_MAX || range > UWORD_MAX)
   {
     Fatal("loadUnitSensorUpgradeFunction: one or more modifiers too great");
     return FALSE;
@@ -473,8 +473,8 @@ BOOL loadWeaponUpgradeFunction(const char* pData)
     return FALSE;
 
   //check none of the %increases are over uint8_t max
-  if (firePause > UBYTE_MAX OR shortHit > UWORD_MAX OR longHit > UWORD_MAX OR damage > UWORD_MAX OR radiusDamage > UWORD_MAX OR incenDamage >
-    UWORD_MAX OR radiusHit > UWORD_MAX)
+  if (firePause > UBYTE_MAX || shortHit > UWORD_MAX || longHit > UWORD_MAX || damage > UWORD_MAX || radiusDamage > UWORD_MAX || incenDamage >
+    UWORD_MAX || radiusHit > UWORD_MAX)
   {
     Fatal("A percentage increase for Weapon Upgrade function is too large");
     return FALSE;
@@ -526,7 +526,7 @@ BOOL loadStructureUpgradeFunction(const char* pData)
   storeName((FUNCTION*)psFunction, functionName);
 
   //check none of the %increases are over UWORD max
-  if (armour > UWORD_MAX OR body > UWORD_MAX OR resistance > UWORD_MAX)
+  if (armour > UWORD_MAX || body > UWORD_MAX || resistance > UWORD_MAX)
   {
     Fatal("A percentage increase for Structure Upgrade function is too large");
     return FALSE;
@@ -572,7 +572,7 @@ BOOL loadWallDefenceUpgradeFunction(const char* pData)
   storeName((FUNCTION*)psFunction, functionName);
 
   //check none of the %increases are over UWORD max
-  if (armour > UWORD_MAX OR body > UWORD_MAX)
+  if (armour > UWORD_MAX || body > UWORD_MAX)
   {
     Fatal("A percentage increase for WallDefence Upgrade function is too large");
     return FALSE;

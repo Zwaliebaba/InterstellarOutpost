@@ -197,7 +197,7 @@ BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weapo
       }
       else
         scoreUpdateVar(WD_UNITS_KILLED);
-      if (psDroid->droidType == DROID_PERSON AND weaponClass == WC_HEAT)
+      if (psDroid->droidType == DROID_PERSON && weaponClass == WC_HEAT)
         droidBurn(psDroid);
       else
         destroyDroid(psDroid);
@@ -209,7 +209,7 @@ BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weapo
   {
     /* Do one point of damage to body */
     DBP1(("        not penetrated - 1 point damage\n"));
-    if (psDroid->droidType == DROID_PERSON AND weaponClass == WC_HEAT)
+    if (psDroid->droidType == DROID_PERSON && weaponClass == WC_HEAT)
       droidBurn(psDroid);
     if (psDroid->body == 1)
     {
@@ -269,7 +269,7 @@ void droidRelease(DROID* psDroid)
   if (psDroid->droidType == DROID_TRANSPORTER)
     if (psDroid->psGroup)
       //free all droids associated with this Transporter
-      for (DROID* psCurr = psDroid->psGroup->psList; psCurr != nullptr AND psCurr != psDroid; psCurr = psNext)
+      for (DROID* psCurr = psDroid->psGroup->psList; psCurr != nullptr && psCurr != psDroid; psCurr = psNext)
       {
         psNext = psCurr->psGrpNext;
         droidRelease(psCurr);
@@ -344,7 +344,7 @@ void removeDroidBase(DROID* psDel)
   //tell the power system its gone
   powerDestroyObject((BASE_OBJECT*)psDel);
 
-  if (psDel->died AND psDel->died != NOT_CURRENT_LIST)
+  if (psDel->died && psDel->died != NOT_CURRENT_LIST)
     // droid has already been killed, quit
     return;
 
@@ -375,7 +375,7 @@ void removeDroidBase(DROID* psDel)
   if (psDel->droidType == DROID_TRANSPORTER)
     if (psDel->psGroup)
       //free all droids associated with this Transporter
-      for (DROID* psCurr = psDel->psGroup->psList; psCurr != nullptr AND psCurr != psDel; psCurr = psNext)
+      for (DROID* psCurr = psDel->psGroup->psList; psCurr != nullptr && psCurr != psDel; psCurr = psNext)
       {
         psNext = psCurr->psGrpNext;
 
@@ -426,8 +426,8 @@ void removeDroidBase(DROID* psDel)
         assignFactoryCommandDroid(psStruct, nullptr);
 
   //check to see if constructor droid currently trying to find a location to build
-  //if (psDel->droidType == DROID_CONSTRUCT AND psDel->player == 
-  if ((psDel->droidType == DROID_CONSTRUCT OR psDel->droidType == DROID_CYBORG_CONSTRUCT) AND psDel->player == selectedPlayer AND psDel->selected)
+  //if (psDel->droidType == DROID_CONSTRUCT && psDel->player == 
+  if ((psDel->droidType == DROID_CONSTRUCT || psDel->droidType == DROID_CYBORG_CONSTRUCT) && psDel->player == selectedPlayer && psDel->selected)
     //if currently trying to build, kill off the placement
     if (tryingToGetLocation())
       kill3DBuilding();
@@ -527,7 +527,7 @@ void destroyDroid(DROID* psDel)
         if (TEST_TILE_VISIBLE(selectedPlayer, psTile))
         {
           psTile->illumination /= 2;
-          if (psTile->bMaxed AND psTile->level != UBYTE_MAX) //only do one's already seen
+          if (psTile->bMaxed && psTile->level != UBYTE_MAX) //only do one's already seen
             psTile->level /= 2;
         }
       }
@@ -551,7 +551,7 @@ BOOL droidRemove(DROID* psDroid, DROID* pList[MAX_PLAYERS])
   //tell the power system its gone
   powerDestroyObject((BASE_OBJECT*)psDroid);
 
-  if (psDroid->died AND psDroid->died != NOT_CURRENT_LIST)
+  if (psDroid->died && psDroid->died != NOT_CURRENT_LIST)
     // droid has already been killed, quit
     return FALSE;
 
@@ -563,7 +563,7 @@ BOOL droidRemove(DROID* psDroid, DROID* pList[MAX_PLAYERS])
   }
 
   // leave the current group if any - not if its a Transporter droid
-  if (psDroid->droidType != DROID_TRANSPORTER AND psDroid->psGroup)
+  if (psDroid->droidType != DROID_TRANSPORTER && psDroid->psGroup)
   {
     grpLeave(psDroid->psGroup, psDroid);
     psDroid->psGroup = nullptr;
@@ -786,7 +786,7 @@ void droidUpdate(DROID* psDroid)
   moveUpdateDroid(psDroid);
 
   /* Only add smoke if they're visible */
-  if ((psDroid->visible[selectedPlayer]) AND psDroid->droidType != DROID_PERSON)
+  if ((psDroid->visible[selectedPlayer]) && psDroid->droidType != DROID_PERSON)
   {
     UDWORD percentDamage = (100 - PERCENT(psDroid->body, psDroid->originalBody));
     // Is there any damage? 
@@ -813,25 +813,25 @@ void droidUpdate(DROID* psDroid)
 
   // -----------------
   /* Are we a sensor droid or a command droid? */
-  if ((psDroid->droidType == DROID_SENSOR) OR(psDroid->droidType == DROID_COMMAND))
+  if ((psDroid->droidType == DROID_SENSOR) ||(psDroid->droidType == DROID_COMMAND))
   {
     /* Nothing yet... */
     psBeingTargetted = nullptr;
     /* If we're attacking or sensing (observing), then... */
-    if ((orderStateObj(psDroid, DORDER_ATTACK, &psBeingTargetted)) OR (orderStateObj(psDroid, DORDER_OBSERVE, &psBeingTargetted)))
+    if ((orderStateObj(psDroid, DORDER_ATTACK, &psBeingTargetted)) || (orderStateObj(psDroid, DORDER_OBSERVE, &psBeingTargetted)))
     {
       /* If it's a structure */
       if (psBeingTargetted->type == OBJ_STRUCTURE)
       {
         /* And it's your structure or your droid... */
-        if ((((STRUCTURE*)psBeingTargetted)->player == selectedPlayer) OR(psDroid->player == selectedPlayer))
+        if ((((STRUCTURE*)psBeingTargetted)->player == selectedPlayer) ||(psDroid->player == selectedPlayer))
           /* Highlight the structure in question */
           ((STRUCTURE*)psBeingTargetted)->targetted = 1;
       }
       else if (psBeingTargetted->type == OBJ_DROID)
       {
         /* And it's your  your droid... */
-        if ((((DROID*)psBeingTargetted)->player == selectedPlayer) OR(psDroid->player == selectedPlayer))
+        if ((((DROID*)psBeingTargetted)->player == selectedPlayer) ||(psDroid->player == selectedPlayer))
           ((DROID*)psBeingTargetted)->bTargetted = TRUE;
       }
       else if (psBeingTargetted->type == OBJ_FEATURE)
@@ -887,7 +887,7 @@ void droidUpdate(DROID* psDroid)
   //check the resistance level of the droid
   if (psDroid->id % 50 == frameGetFrameNumber() % 50)
     //zero resistance means not currently been attacked - ignore these
-    if (psDroid->resistance AND psDroid->resistance < droidResistance(psDroid))
+    if (psDroid->resistance && psDroid->resistance < droidResistance(psDroid))
       //increase over time if low
       psDroid->resistance++;
 
@@ -999,7 +999,7 @@ BOOL droidStartBuild(DROID* psDroid)
       {
         if (psCurr->psStats->subType == FEAT_OIL_RESOURCE)
         {
-          if ((psCurr->x == psStruct->x) AND (psCurr->y == psStruct->y))
+          if ((psCurr->x == psStruct->x) && (psCurr->y == psStruct->y))
           {
             //see if there is a proximity message at this location
             psMessage = findMessage(psCurr, MSG_PROXIMITY, psStruct->player);
@@ -1067,7 +1067,7 @@ static void addConstructorEffect(STRUCTURE* psStruct)
   // We definitly still want this called on the PSX.
 
   //FIXME
-  if ((ONEINTEN)AND(psStruct->visible[selectedPlayer]))
+  if ((rand() % 10 == 0) && (psStruct->visible[selectedPlayer]))
   {
     /* This needs fixing - it's an arse effect! */
     UDWORD widthRange = (psStruct->pStructureType->baseWidth * TILE_UNITS) / 4;
@@ -1511,7 +1511,7 @@ BOOL droidUpdateDroidRepair(DROID* psRepairDroid)
   {
     //just add the points if the power cost is negligable
     //if these points would make the droid healthy again then just add
-    if (!powerCost OR(psDroidToRepair->body + iPointsToAdd >= psDroidToRepair->originalBody))
+    if (!powerCost ||(psDroidToRepair->body + iPointsToAdd >= psDroidToRepair->originalBody))
     {
       //anothe HACK but sorts out all the rounding errors when values get small
       psDroidToRepair->body += iPointsToAdd;
@@ -1545,7 +1545,7 @@ BOOL droidUpdateDroidRepair(DROID* psRepairDroid)
   //psRepairDroid->actionPoints = iPointsToAdd;
 
   /* add plasma repair effect whilst being repaired */
-  if ((ONEINFIVE)AND(psDroidToRepair->visible[selectedPlayer]))
+  if ((rand() % 5 == 0) && (psDroidToRepair->visible[selectedPlayer]))
   {
     iVecEffect.x = psDroidToRepair->x + DROID_REPAIR_SPREAD;
     iVecEffect.y = psDroidToRepair->z + rand() % 8;
@@ -2160,7 +2160,7 @@ UDWORD calcDroidBaseSpeed(DROID_TEMPLATE* psTemplate, UDWORD weight, uint8_t pla
 {
   UDWORD speed;
 
-  if (psTemplate->droidType == DROID_CYBORG OR psTemplate->droidType == DROID_CYBORG_SUPER OR psTemplate->droidType == DROID_CYBORG_CONSTRUCT OR
+  if (psTemplate->droidType == DROID_CYBORG || psTemplate->droidType == DROID_CYBORG_SUPER || psTemplate->droidType == DROID_CYBORG_CONSTRUCT ||
     psTemplate->droidType == DROID_CYBORG_REPAIR)
     speed = (asPropulsionTypes[(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->propulsionType].powerRatioMult *
       bodyPower(asBodyStats + psTemplate->asParts[COMP_BODY], player, CYBORG_BODY_UPGRADE)) / weight;
@@ -2421,7 +2421,7 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
   if (psDroid->droidType == DROID_TRANSPORTER)
   {
     //add transporter launch button if selected player and not a reinforcable situation
-    if (player == selectedPlayer AND !missionCanReEnforce())
+    if (player == selectedPlayer && !missionCanReEnforce())
       (void)intAddTransporterLaunch(psDroid);
 
     //set droid height to be above the terrain
@@ -2569,8 +2569,8 @@ UDWORD fillTemplateList(DROID_TEMPLATE** ppList, STRUCTURE* psFactory, UDWORD li
     {
       //cyborg templates are available when the body has been research
       //-same for Transporter in multiPlayer
-      if (psCurr->droidType == DROID_CYBORG OR psCurr->droidType == DROID_CYBORG_SUPER OR psCurr->droidType == DROID_CYBORG_CONSTRUCT OR psCurr->
-        droidType == DROID_CYBORG_REPAIR OR psCurr->droidType == DROID_TRANSPORTER)
+      if (psCurr->droidType == DROID_CYBORG || psCurr->droidType == DROID_CYBORG_SUPER || psCurr->droidType == DROID_CYBORG_CONSTRUCT || psCurr->
+        droidType == DROID_CYBORG_REPAIR || psCurr->droidType == DROID_TRANSPORTER)
         if (apCompLists[psFactory->player][COMP_BODY][psCurr->asParts[COMP_BODY]] != AVAILABLE)
           //ignore if not research yet
           continue;
@@ -2631,7 +2631,7 @@ BOOL activateGroupAndMove(UDWORD playerNumber, UDWORD groupNumber)
     for (DROID* psDroid = apsDroidLists[playerNumber]; psDroid != nullptr; psDroid = psDroid->psNext)
     {
       /* Wipe out the ones in the wrong group */
-      if (psDroid->selected AND psDroid->group != groupNumber)
+      if (psDroid->selected && psDroid->group != groupNumber)
         DeSelectDroid(psDroid);
       /* Get the right ones */
       if (psDroid->group == groupNumber)
@@ -2682,7 +2682,7 @@ BOOL activateGroup(UDWORD playerNumber, UDWORD groupNumber)
     for (DROID* psDroid = apsDroidLists[playerNumber]; psDroid != nullptr; psDroid = psDroid->psNext)
     {
       /* Wipe out the ones in the wrong group */
-      if (psDroid->selected AND psDroid->group != groupNumber)
+      if (psDroid->selected && psDroid->group != groupNumber)
         //				psDroid->selected = FALSE;
         DeSelectDroid(psDroid);
       /* Get the right ones */
@@ -2758,7 +2758,7 @@ BOOL calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle)
   iIMDShape* psShape = BODY_IMD(psDroid, psDroid->player);
   iIMDShape* psWeapon = WEAPON_IMD(psDroid, psDroid->player);
 
-  if (psShape AND psShape->nconnectors)
+  if (psShape && psShape->nconnectors)
   {
     // This code has not been translated to the PSX Yet !!!!                                     (sorry)
     pie_MatBegin();
@@ -2775,7 +2775,7 @@ BOOL calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle)
     pie_MatRotX(DEG(psDroid->turretPitch));//+ve up
     pie_MatRotZ(DEG(0));
     //matrix = the muzzle mount on turret
-    if (psWeapon AND psWeapon->nconnectors)
+    if (psWeapon && psWeapon->nconnectors)
     {
       barrel.x = psWeapon->connectors->x;
       barrel.y = -psWeapon->connectors->y;
@@ -2827,9 +2827,9 @@ DROID_TEMPLATE* getTemplateFromName(const char* pName)
       {
         //if template is selectedPlayers' it must be a CYBORG or we ignore it
         if (!bMultiPlayer)
-          //if (player == selectedPlayer AND psCurr->droidType != DROID_CYBORG)
-          if (player == selectedPlayer AND !(psCurr->droidType == DROID_CYBORG OR psCurr->droidType == DROID_CYBORG_SUPER OR psCurr->droidType ==
-            DROID_CYBORG_CONSTRUCT OR psCurr->droidType == DROID_CYBORG_REPAIR))
+          //if (player == selectedPlayer && psCurr->droidType != DROID_CYBORG)
+          if (player == selectedPlayer && !(psCurr->droidType == DROID_CYBORG || psCurr->droidType == DROID_CYBORG_SUPER || psCurr->droidType ==
+            DROID_CYBORG_CONSTRUCT || psCurr->droidType == DROID_CYBORG_REPAIR))
             //ignore
             continue;
         return psCurr;
@@ -2978,7 +2978,7 @@ UDWORD getNumDroidsForLevel(UDWORD level)
 
   for (psDroid = apsDroidLists[selectedPlayer], count = 0; psDroid; psDroid = psDroid->psNext)
     /*		numKills = psDroid->numKills;
-        if(level ? (numKills > lower AND numKills <=upper) : (numKills ==0) )*/
+        if(level ? (numKills > lower && numKills <=upper) : (numKills ==0) )*/
     if (getDroidLevel(psDroid) == level)
       count++;
 
@@ -3180,7 +3180,7 @@ BOOL sensiblePlace(SDWORD x, SDWORD y)
 
 BOOL normalPAT(UDWORD x, UDWORD y)
 {
-  if (sensiblePlace(x, y) AND noDroid(x, y))
+  if (sensiblePlace(x, y) && noDroid(x, y))
     return (TRUE);
   return (FALSE);
 }
@@ -3188,14 +3188,14 @@ BOOL normalPAT(UDWORD x, UDWORD y)
 // Should stop things being placed in inaccessible areas?
 BOOL zonedPAT(UDWORD x, UDWORD y)
 {
-  if (sensiblePlace(x, y) AND noDroid(x, y) AND gwZoneReachable(gwGetZone(x, y)))
+  if (sensiblePlace(x, y) && noDroid(x, y) && gwZoneReachable(gwGetZone(x, y)))
     return (TRUE);
   return (FALSE);
 }
 
 BOOL halfPAT(UDWORD x, UDWORD y)
 {
-  if (sensiblePlace(x, y) AND oneDroid(x, y))
+  if (sensiblePlace(x, y) && oneDroid(x, y))
     return (TRUE);
   return (FALSE);
 }
@@ -3204,11 +3204,11 @@ BOOL pickATileGen(UDWORD* x, UDWORD* y, uint8_t numIterations, BOOL (*function)(
 {
   SDWORD endX, endY;
 
-  ASSERT_TEXT(*x >= 0 AND * x < mapWidth, "x coordinate is off-map for pickATileGen");
-  ASSERT_TEXT(*y >= 0 AND * y < mapHeight, "y coordinate is off-map for pickATileGen");
+  ASSERT_TEXT(*x >= 0 && * x < mapWidth, "x coordinate is off-map for pickATileGen");
+  ASSERT_TEXT(*y >= 0 && * y < mapHeight, "y coordinate is off-map for pickATileGen");
 
   /* Exit if they're fine! */
-  if (sensiblePlace(*x, *y) AND noDroid(*x, *y))
+  if (sensiblePlace(*x, *y) && noDroid(*x, *y))
     return (TRUE);
 
   /* Initial box dimensions and set iteration count to zero */
@@ -3223,7 +3223,7 @@ BOOL pickATileGen(UDWORD* x, UDWORD* y, uint8_t numIterations, BOOL (*function)(
     for (SDWORD i = startX; i <= endX; i++)
       for (SDWORD j = startY; j <= endY; j++)
         /* Test only perimeter as internal tested previous iteration */
-        if (i == startX OR i == endX OR j == startY OR j == endY)
+        if (i == startX || i == endX || j == startY || j == endY)
           /* Good enough? */
           if (function(i, j))
           {
@@ -3249,11 +3249,11 @@ BOOL pickATile(UDWORD* x, UDWORD* y, uint8_t numIterations)
 {
   SDWORD endX, endY;
 
-  ASSERT_TEXT(*x >= 0 AND * x < mapWidth, "x coordinate is off-map for pickATile");
-  ASSERT_TEXT(*y >= 0 AND * y < mapHeight, "y coordinate is off-map for pickATile");
+  ASSERT_TEXT(*x >= 0 && * x < mapWidth, "x coordinate is off-map for pickATile");
+  ASSERT_TEXT(*y >= 0 && * y < mapHeight, "y coordinate is off-map for pickATile");
 
   /* Exit if they're fine! */
-  if (sensiblePlace(*x, *y) AND noDroid(*x, *y))
+  if (sensiblePlace(*x, *y) && noDroid(*x, *y))
     return (TRUE);
 
   /* Initial box dimensions and set iteration count to zero */
@@ -3268,9 +3268,9 @@ BOOL pickATile(UDWORD* x, UDWORD* y, uint8_t numIterations)
     for (SDWORD i = startX; i <= endX; i++)
       for (SDWORD j = startY; j <= endY; j++)
         /* Test only perimeter as internal tested previous iteration */
-        if (i == startX OR i == endX OR j == startY OR j == endY)
+        if (i == startX || i == endX || j == startY || j == endY)
           /* Good enough? */
-          if (sensiblePlace(i, j) AND noDroid(i, j))
+          if (sensiblePlace(i, j) && noDroid(i, j))
           {
             /* Set exit conditions and get out NOW */
             *x = i;
@@ -3301,7 +3301,7 @@ PICKTILE pickHalfATile(UDWORD* x, UDWORD* y, uint8_t numIterations)
     return FREE_TILE;
 
   /* Exit if they're fine! */
-  if (sensiblePlace(*x, *y) AND oneDroid(*x, *y))
+  if (sensiblePlace(*x, *y) && oneDroid(*x, *y))
     return (FREE_TILE);
 
   /* Initial box dimensions and set iteration count to zero */
@@ -3316,9 +3316,9 @@ PICKTILE pickHalfATile(UDWORD* x, UDWORD* y, uint8_t numIterations)
     for (SDWORD i = startX; i <= endX; i++)
       for (SDWORD j = startY; j <= endY; j++)
         /* Test only perimeter as internal tested previous iteration */
-        if (i == startX OR i == endX OR j == startY OR j == endY)
+        if (i == startX || i == endX || j == startY || j == endY)
           /* Good enough? */
-          if (sensiblePlace(i, j) AND oneDroid(i, j))
+          if (sensiblePlace(i, j) && oneDroid(i, j))
           {
             /* Set exit conditions and get out NOW */
             *x = i;
@@ -3357,7 +3357,7 @@ location isn't found*/
       y = startY - incY;
       for(x = startX - incX; x < (SDWORD)(startX + incX); x++)
       {
-        if (sensiblePlace(x,y) AND noDroid(x,y) )
+        if (sensiblePlace(x,y) && noDroid(x,y) )
         {
           found = TRUE;
           break;
@@ -3369,7 +3369,7 @@ location isn't found*/
       x = startX + incX;
       for(y = startY - incY; y < (SDWORD)(startY + incY); y++)
       {
-        if (sensiblePlace(x,y) AND noDroid(x,y) )
+        if (sensiblePlace(x,y) && noDroid(x,y) )
         {
           found = TRUE;
           break;
@@ -3381,7 +3381,7 @@ location isn't found*/
       y = startY + incY;
       for(x = startX + incX; x > (SDWORD)(startX - incX); x--)
       {
-        if (sensiblePlace(x,y) AND noDroid(x,y) )
+        if (sensiblePlace(x,y) && noDroid(x,y) )
         {
           found = TRUE;
           break;
@@ -3393,7 +3393,7 @@ location isn't found*/
       x = startX - incX;
       for(y = startY + incY; y > (SDWORD)(startY - incY); y--)
       {
-        if (sensiblePlace(x,y) AND noDroid(x,y) )
+        if (sensiblePlace(x,y) && noDroid(x,y) )
         {
           found = TRUE;
           break;
@@ -3651,11 +3651,11 @@ BOOL getDroidResourceName(char* pName)
 /*checks to see if an electronic warfare weapon is attached to the droid*/
 BOOL electronicDroid(DROID* psDroid)
 {
-  //if (psDroid->numWeaps AND asWeaponStats[psDroid->asWeaps[0].nStat].
-  if (psDroid->asWeaps[0].nStat > 0 AND asWeaponStats[psDroid->asWeaps[0].nStat].weaponSubClass == WSC_ELECTRONIC)
+  //if (psDroid->numWeaps && asWeaponStats[psDroid->asWeaps[0].nStat].
+  if (psDroid->asWeaps[0].nStat > 0 && asWeaponStats[psDroid->asWeaps[0].nStat].weaponSubClass == WSC_ELECTRONIC)
     return TRUE;
 
-  if (psDroid->droidType == DROID_COMMAND AND psDroid->psGroup)
+  if (psDroid->droidType == DROID_COMMAND && psDroid->psGroup)
     // if a commander has EW units attached it is electronic
     for (DROID* psCurr = psDroid->psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
       if (electronicDroid(psCurr))
@@ -3671,8 +3671,8 @@ BOOL droidUnderRepair(DROID* psDroid)
   if (droidIsDamaged(psDroid))
     //look thru the list of players droids to see if any are repairing this droid
     for (DROID* psCurr = apsDroidLists[psDroid->player]; psCurr != nullptr; psCurr = psCurr->psNext)
-      //if (psCurr->droidType == DROID_REPAIR AND psCurr->action == 
-      if ((psCurr->droidType == DROID_REPAIR OR psCurr->droidType == DROID_CYBORG_REPAIR) AND psCurr->action == DACTION_DROIDREPAIR AND psCurr->
+      //if (psCurr->droidType == DROID_REPAIR && psCurr->action == 
+      if ((psCurr->droidType == DROID_REPAIR || psCurr->droidType == DROID_CYBORG_REPAIR) && psCurr->action == DACTION_DROIDREPAIR && psCurr->
         psTarget == (BASE_OBJECT*)psDroid)
         return TRUE;
   return FALSE;
@@ -3692,7 +3692,7 @@ uint8_t checkCommandExist(uint8_t player)
 //access functions for vtols
 BOOL vtolDroid(const DROID* psDroid)
 {
-  return ((asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat].propulsionType == LIFT) AND(psDroid->droidType != DROID_TRANSPORTER));
+  return ((asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat].propulsionType == LIFT) &&(psDroid->droidType != DROID_TRANSPORTER));
 }
 
 /*returns TRUE if a VTOL Weapon Droid which has completed all runs*/
@@ -3742,7 +3742,7 @@ BOOL vtolRearming(DROID* psDroid)
   if (psDroid->droidType != DROID_WEAPON)
     return FALSE;
 
-  if (psDroid->action == DACTION_MOVETOREARM OR psDroid->action == DACTION_WAITFORREARM OR psDroid->action == DACTION_MOVETOREARMPOINT OR psDroid->
+  if (psDroid->action == DACTION_MOVETOREARM || psDroid->action == DACTION_WAITFORREARM || psDroid->action == DACTION_MOVETOREARMPOINT || psDroid->
     action == DACTION_WAITDURINGREARM)
     return TRUE;
 
@@ -3754,7 +3754,7 @@ BOOL droidAttacking(DROID* psDroid)
 {
   //what about cyborgs?
   //if (psDroid->droidType != DROID_WEAPON)
-  if (!(psDroid->droidType == DROID_WEAPON OR psDroid->droidType == DROID_CYBORG OR psDroid->droidType == DROID_CYBORG_SUPER))
+  if (!(psDroid->droidType == DROID_WEAPON || psDroid->droidType == DROID_CYBORG || psDroid->droidType == DROID_CYBORG_SUPER))
     return FALSE;
 
   if (psDroid->action == DACTION_ATTACK || psDroid->action == DACTION_MOVETOATTACK || psDroid->action == DACTION_ROTATETOATTACK || psDroid->action ==
@@ -3904,7 +3904,7 @@ BOOL droidSensorDroidWeapon(BASE_OBJECT* psObj, DROID* psDroid)
 
   //check droid is a weapon droid - or Cyborg!!
   //if (psDroid->droidType != DROID_WEAPON)
-  if (!(psDroid->droidType == DROID_WEAPON OR psDroid->droidType == DROID_CYBORG OR psDroid->droidType == DROID_CYBORG_SUPER))
+  if (!(psDroid->droidType == DROID_WEAPON || psDroid->droidType == DROID_CYBORG || psDroid->droidType == DROID_CYBORG_SUPER))
     return FALSE;
 
   //finally check the right droid/sensor combination
@@ -3913,10 +3913,10 @@ BOOL droidSensorDroidWeapon(BASE_OBJECT* psObj, DROID* psDroid)
     return TRUE;
 
   //check vtol droid with vtol sensor
-  //if (vtolDroid(psDroid) AND psDroid->numWeaps > 0)
-  if (vtolDroid(psDroid) AND psDroid->asWeaps[0].nStat > 0)
+  //if (vtolDroid(psDroid) && psDroid->numWeaps > 0)
+  if (vtolDroid(psDroid) && psDroid->asWeaps[0].nStat > 0)
   {
-    if (psStats->type == VTOL_INTERCEPT_SENSOR OR psStats->type == VTOL_CB_SENSOR OR psStats->type == SUPER_SENSOR)
+    if (psStats->type == VTOL_INTERCEPT_SENSOR || psStats->type == VTOL_CB_SENSOR || psStats->type == SUPER_SENSOR)
       return TRUE;
     return FALSE;
   }
@@ -3925,7 +3925,7 @@ BOOL droidSensorDroidWeapon(BASE_OBJECT* psObj, DROID* psDroid)
   /*Super Sensor works as any type*/
   if (!proj_Direct(asWeaponStats + psDroid->asWeaps[0].nStat))
   {
-    if (psStats->type == STANDARD_SENSOR OR psStats->type == INDIRECT_CB_SENSOR OR psStats->type == SUPER_SENSOR)
+    if (psStats->type == STANDARD_SENSOR || psStats->type == INDIRECT_CB_SENSOR || psStats->type == SUPER_SENSOR)
       return TRUE;
     return FALSE;
   }
@@ -3939,8 +3939,8 @@ BOOL cbSensorDroid(DROID* psDroid)
     return FALSE;
 
   /*Super Sensor works as any type*/
-  if (asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].type == VTOL_CB_SENSOR OR asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].type ==
-    INDIRECT_CB_SENSOR OR asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].type == SUPER_SENSOR)
+  if (asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].type == VTOL_CB_SENSOR || asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].type ==
+    INDIRECT_CB_SENSOR || asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].type == SUPER_SENSOR)
     return TRUE;
 
   return FALSE;
@@ -4011,7 +4011,7 @@ DROID* giftSingleDroid(DROID* psD, UDWORD to)
     //check through the 'to' players list of droids to see if any are targetting it
     for (DROID* psCurr = apsDroidLists[to]; psCurr != nullptr; psCurr = psCurr->psNext)
     {
-      if (psCurr->psTarget == (BASE_OBJECT*)psD OR psCurr->psActionTarget == (BASE_OBJECT*)psD)
+      if (psCurr->psTarget == (BASE_OBJECT*)psD || psCurr->psActionTarget == (BASE_OBJECT*)psD)
         orderDroid(psCurr, DORDER_STOP);
       //check through order list
       for (UWORD i = 0; i < psCurr->listSize; i++)
@@ -4056,7 +4056,7 @@ DROID* giftSingleDroid(DROID* psD, UDWORD to)
   //only play the sound if unit being taken over is selectedPlayer's but not going to the selectedPlayer
   //if ((psD->player == selectedPlayer) &&
   //	(psD->player != to)) 
-  if ((psD->player == selectedPlayer) AND(to != selectedPlayer))
+  if ((psD->player == selectedPlayer) &&(to != selectedPlayer))
   {
     scoreUpdateVar(WD_UNITS_LOST);
     audio_QueueTrackPos(ID_SOUND_NEXUS_UNIT_ABSORBED, x, y, psD->z);
@@ -4073,9 +4073,9 @@ DROID* giftSingleDroid(DROID* psD, UDWORD to)
     psNewDroid->armour[WC_HEAT] = armourH;
     psNewDroid->numKills = numKills;
     psNewDroid->direction = direction;
-    if (!(psNewDroid->droidType == DROID_PERSON OR
-      //psNewDroid->droidType == DROID_CYBORG OR
-      cyborgDroid(psNewDroid) OR psNewDroid->droidType == DROID_TRANSPORTER))
+    if (!(psNewDroid->droidType == DROID_PERSON ||
+      //psNewDroid->droidType == DROID_CYBORG ||
+      cyborgDroid(psNewDroid) || psNewDroid->droidType == DROID_TRANSPORTER))
       updateDroidOrientation(psNewDroid);
   }
   else
@@ -4116,7 +4116,7 @@ BOOL checkValidWeaponForProp(DROID_TEMPLATE* psTemplate)
   {
     //check weapon stat for indirect
     //if (!(asWeaponStats + sCurrDesign.asWeaps[0])->direct)
-    if (!proj_Direct(asWeaponStats + psTemplate->asWeaps[0]) OR !asWeaponStats[psTemplate->asWeaps[0]].vtolAttackRuns)
+    if (!proj_Direct(asWeaponStats + psTemplate->asWeaps[0]) || !asWeaponStats[psTemplate->asWeaps[0]].vtolAttackRuns)
       bValid = FALSE;
   }
   else
@@ -4156,7 +4156,7 @@ void deleteTemplateFromProduction(DROID_TEMPLATE* psTemplate, uint8_t player)
         auto psFactory = (FACTORY*)psStruct->pFunctionality;
 
         //if template belongs to the production player - check thru the production list (if struct is busy)
-        if (player == productionPlayer AND psFactory->psSubject)
+        if (player == productionPlayer && psFactory->psSubject)
         {
           for (UDWORD inc = 0; inc < MAX_PROD_RUN; inc++)
             if (asProductionRun[psFactory->psAssemblyPoint->factoryType][psFactory->psAssemblyPoint->factoryInc][inc].psTemplate == psTemplate)
@@ -4262,7 +4262,7 @@ BOOL droidAudioTrackStopped(AUDIO_SAMPLE* psSample)
 /*returns TRUE if droid type is one of the Cyborg types*/
 BOOL cyborgDroid(DROID* psDroid)
 {
-  if (psDroid->droidType == DROID_CYBORG OR psDroid->droidType == DROID_CYBORG_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_REPAIR OR psDroid->
+  if (psDroid->droidType == DROID_CYBORG || psDroid->droidType == DROID_CYBORG_CONSTRUCT || psDroid->droidType == DROID_CYBORG_REPAIR || psDroid->
     droidType == DROID_CYBORG_SUPER)
     return TRUE;
 

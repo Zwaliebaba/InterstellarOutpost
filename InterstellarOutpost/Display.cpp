@@ -252,7 +252,7 @@ PALETTEENTRY gamePalette[255];		// another game palette (yawn)
 
 #define TESTLEVEL_ID (0)
 
-#define	METAKEY_DOWN	(keyDown(KEY_LALT) OR keyDown(KEY_RALT) OR keyDown(KEY_LSHIFT) OR keyDown(KEY_RSHIFT) )
+#define	METAKEY_DOWN	(keyDown(KEY_LALT) || keyDown(KEY_RALT) || keyDown(KEY_LSHIFT) || keyDown(KEY_RSHIFT) )
 
 static BOOL bScreenShakeActive = FALSE;
 static UDWORD screenShakeStarted;
@@ -350,7 +350,7 @@ void ProcessRadarInput(void)
 
   /* Only allow jump-to-area-of-map if radar is on-screen */
   mouseOverRadar = FALSE;
-  if (radarOnScreen AND getHQExists(selectedPlayer))
+  if (radarOnScreen && getHQExists(selectedPlayer))
     if (CoordInRadar(x, y))
     {
       mouseOverRadar = TRUE;
@@ -374,12 +374,12 @@ void ProcessRadarInput(void)
         }
       }
 
-      if (mouseDrag(MOUSE_RMB, &temp1, &temp2) AND !rotActive)
+      if (mouseDrag(MOUSE_RMB, &temp1, &temp2) && !rotActive)
       {
         CalcRadarPosition(x, y, (UDWORD*)&PosX, (UDWORD*)&PosY);
         setViewPos(PosX, PosY,TRUE);
         bRadarDragging = TRUE;
-        if (keyDown(KEY_LCTRL) OR keyDown(KEY_RCTRL))
+        if (keyDown(KEY_LCTRL) || keyDown(KEY_RCTRL))
           g_player.r.y = 0;
       }
       else if (mousePressed(MOUSE_RMB))
@@ -413,7 +413,7 @@ void processInput(void)
 
   x = mouseX();
   y = mouseY();
-  if (radarOnScreen AND getHQExists(selectedPlayer))
+  if (radarOnScreen && getHQExists(selectedPlayer))
     if (CoordInRadar(x, y))
       mOverR = TRUE;
 
@@ -434,12 +434,12 @@ void processInput(void)
   /* Process all of our key mappings */
   //	keyProcessMappings();	// done later - see below.
 
-  //	if(mousePressed(MOUSE_LMB) AND getRadarTrackingStatus() AND !mOverR)
-  if (mousePressed(MOUSE_LMB) AND !mOverR AND getRadarTrackingStatus())
+  //	if(mousePressed(MOUSE_LMB) && getRadarTrackingStatus() && !mOverR)
+  if (mousePressed(MOUSE_LMB) && !mOverR && getRadarTrackingStatus())
     camToggleStatus();
 
-  //	if(mousePressed(MOUSE_RMB) AND getRadarTrackingStatus() AND !mOverR)
-  if (mousePressed(MOUSE_LMB) AND !mOverR AND getRadarTrackingStatus())
+  //	if(mousePressed(MOUSE_RMB) && getRadarTrackingStatus() && !mOverR)
+  if (mousePressed(MOUSE_LMB) && !mOverR && getRadarTrackingStatus())
     camToggleStatus();
 
   if (intMode != INT_DESIGN)
@@ -456,7 +456,7 @@ void processInput(void)
 
   /* Allow the user to clear the console if need be */
   mouseOverConsole = mouseOverConsoleBox();
-  if (mouseOverConsole AND mousePressed(MOUSE_LMB))
+  if (mouseOverConsole && mousePressed(MOUSE_LMB))
     setConsolePermanence(FALSE,TRUE);
 }
 
@@ -487,7 +487,7 @@ void CheckFinishedDrag(void)
     {
       if (wallDrag.status == DRAG_DRAGGING)
         //if invalid location keep looking for a valid one
-        if (buildState == BUILD3D_VALID OR buildState == BUILD3D_FINISHED)
+        if (buildState == BUILD3D_VALID || buildState == BUILD3D_FINISHED)
         {
           if (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_WALL || (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_DEFENSE))
           {
@@ -498,7 +498,7 @@ void CheckFinishedDrag(void)
         }
 
       /* Only clear if shift isn't down - this is for the drag selection box for units*/
-      if (!keyDown(KEY_LCTRL) AND !keyDown(KEY_RCTRL) AND !keyDown(KEY_LSHIFT) AND !keyDown(KEY_RSHIFT) AND wallDrag.status == DRAG_INACTIVE)
+      if (!keyDown(KEY_LCTRL) && !keyDown(KEY_RCTRL) && !keyDown(KEY_LSHIFT) && !keyDown(KEY_RSHIFT) && wallDrag.status == DRAG_INACTIVE)
         clearSelection();
       dragBox3D.status = DRAG_RELEASED;
       dragBox3D.x2 = mX;
@@ -547,7 +547,7 @@ BOOL CheckFinishedFindPosition(void)
   BOOL OverRadar = OverRadarAndNotDragging();
 
   /* Do not let the player position buildings 'under' the radar */
-  if (mouseReleased(MOUSE_LMB) AND !OverRadar)
+  if (mouseReleased(MOUSE_LMB) && !OverRadar)
     if (buildState == BUILD3D_VALID)
     {
       if (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_WALL || (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_DEFENSE))
@@ -610,7 +610,7 @@ void HandleDrag(void)
     return;
   }
 
-  if (mouseDrag(MOUSE_LMB, &dragX, &dragY) AND !OverRadar AND !mouseDown(MOUSE_RMB))
+  if (mouseDrag(MOUSE_LMB, &dragX, &dragY) && !OverRadar && !mouseDown(MOUSE_RMB))
   {
     dragBox3D.x1 = dragX;
     dragBox3D.x2 = mX;
@@ -664,8 +664,8 @@ void processMouseClickInput(void)
 
   CheckFinishedDrag();
   //
-  if ((mouseReleased(MOUSE_LMB) /*|| keyPressed(KEY_RCTRL)*/) AND !OverRadar AND dragBox3D.status != DRAG_RELEASED AND !ignoreOrder AND !
-    mouseOverConsole AND !bDisplayMultiJoiningStatus)
+  if ((mouseReleased(MOUSE_LMB) /*|| keyPressed(KEY_RCTRL)*/) && !OverRadar && dragBox3D.status != DRAG_RELEASED && !ignoreOrder && !
+    mouseOverConsole && !bDisplayMultiJoiningStatus)
     dealWithLMB();
 
   if (mouseDClicked(MOUSE_LMB))
@@ -677,7 +677,7 @@ void processMouseClickInput(void)
   {
     if (!driveModeActive())
     {
-      if (mouseReleased(MOUSE_RMB) AND !rotActive AND !ignoreRMBC)
+      if (mouseReleased(MOUSE_RMB) && !rotActive && !ignoreRMBC)
       {
         //		clearSelection();
         //		psSelected3D = NULL;
@@ -692,17 +692,17 @@ void processMouseClickInput(void)
           camToggleStatus();
       }
 
-      if (!mouseDrag(MOUSE_RMB, (UDWORD*)&rotX, (UDWORD*)&rotY) AND bRadarDragging)
+      if (!mouseDrag(MOUSE_RMB, (UDWORD*)&rotX, (UDWORD*)&rotY) && bRadarDragging)
         bRadarDragging = FALSE;
 
       /* Right mouse click kills a building placement */
-      if (mouseReleased(MOUSE_RMB) AND (buildState == BUILD3D_POS OR buildState == BUILD3D_VALID))
+      if (mouseReleased(MOUSE_RMB) && (buildState == BUILD3D_POS || buildState == BUILD3D_VALID))
       {
         /* Stop the placement */
         kill3DBuilding();
         bRadarDragging = FALSE;
       }
-      if (mouseDrag(MOUSE_RMB, (UDWORD*)&rotX, (UDWORD*)&rotY) AND !rotActive AND !bRadarDragging)
+      if (mouseDrag(MOUSE_RMB, (UDWORD*)&rotX, (UDWORD*)&rotY) && !rotActive && !bRadarDragging)
       {
         rotInitial = g_player.r.y;
         rotInitialUp = g_player.r.x;
@@ -742,7 +742,7 @@ void processMouseClickInput(void)
           item = MT_ENEMYDROID;
       }
       //in multiPlayer can only put cyborgs onto a Transporter
-      else if (bMultiPlayer AND item == MT_TRANDROID)
+      else if (bMultiPlayer && item == MT_TRANDROID)
       {
         if (!cyborgDroidSelected(selectedPlayer))
           item = MT_BLOCKING;
@@ -769,18 +769,18 @@ void processMouseClickInput(void)
               item = MT_OWNSTROK;
           }
       }
-      else if (item == MT_SENSOR AND selection == SC_DROID_INDIRECT AND (keyDown(KEY_LSHIFT) || keyDown(KEY_RSHIFT)))
+      else if (item == MT_SENSOR && selection == SC_DROID_INDIRECT && (keyDown(KEY_LSHIFT) || keyDown(KEY_RSHIFT)))
         selection = SC_DROID_SENSOR;
 
         // check the type of sensor for indirect weapons
-      else if ((item == MT_SENSOR OR item == MT_SENSORSTRUCT OR item == MT_SENSORSTRUCTDAM) AND selection == SC_DROID_INDIRECT)
+      else if ((item == MT_SENSOR || item == MT_SENSORSTRUCT || item == MT_SENSORSTRUCTDAM) && selection == SC_DROID_INDIRECT)
       {
         if (!droidSensorDroidWeapon(ObjUnderMouse, psDominantSelected))
           item = MT_BLOCKING;
       }
 
       //check for VTOL droids being assigned to a sensor droid/structure
-      else if ((item == MT_SENSOR OR item == MT_SENSORSTRUCT OR item == MT_SENSORSTRUCTDAM) AND selection == SC_DROID_DIRECT AND
+      else if ((item == MT_SENSOR || item == MT_SENSORSTRUCT || item == MT_SENSORSTRUCTDAM) && selection == SC_DROID_DIRECT &&
         vtolDroidSelected(static_cast<uint8_t>(selectedPlayer)))
       {
         // NB. psSelectedVtol was set by vtolDroidSelected - yes I know its horrible, but it
@@ -792,14 +792,14 @@ void processMouseClickInput(void)
       }
 
       //vtols cannot pick up artifacts
-      else if (item == MT_ARTIFACT AND selection == SC_DROID_DIRECT AND vtolDroidSelected(static_cast<uint8_t>(selectedPlayer)))
+      else if (item == MT_ARTIFACT && selection == SC_DROID_DIRECT && vtolDroidSelected(static_cast<uint8_t>(selectedPlayer)))
         item = MT_BLOCKING;
 
       //in multiPlayer Transporters can be moved around the terrain - and repaired
-      if (bMultiPlayer AND selection == SC_DROID_TRANSPORTER AND (item == MT_TERRAIN OR item == MT_REPAIR))
+      if (bMultiPlayer && selection == SC_DROID_TRANSPORTER && (item == MT_TERRAIN || item == MT_REPAIR))
         //change to standard droid selection
         selection = SC_DROID_INDIRECT;
-      else if (item == MT_TERRAIN AND TERRAIN_TYPE(mapTile(mouseTileX,mouseTileY)) == TER_CLIFFFACE)
+      else if (item == MT_TERRAIN && TERRAIN_TYPE(mapTile(mouseTileX,mouseTileY)) == TER_CLIFFFACE)
         item = MT_BLOCKING;
 
       pie_SetMouse(IntImages, MPointerImageIDs[arnMPointers[item][selection] - IDC_DEST]);
@@ -809,13 +809,13 @@ void processMouseClickInput(void)
   else
   {
     //exceptions, exceptions...AB 10/06/99
-    if (bMultiPlayer AND bLasSatStruct)
+    if (bMultiPlayer && bLasSatStruct)
     {
       BASE_OBJECT* ObjUnderMouse;
 
       item = itemUnderMouse(&ObjUnderMouse);
       ASSERT_TEXT(item<POSSIBLE_TARGETS,"Weirdy target!");
-      if (item == MT_ENEMYDROID OR item == MT_ENEMYSTR OR item == MT_DAMFEATURE)
+      if (item == MT_ENEMYDROID || item == MT_ENEMYSTR || item == MT_DAMFEATURE)
       {
         //display attack cursor
         pie_SetMouse(IntImages, IMAGE_CURSOR_ATTACK);
@@ -852,41 +852,41 @@ void scroll(void)
   if (InGameOpUp || bDisplayMultiJoiningStatus)		// cant scroll when menu up. or when over radar
     return;
 
-  if (!keyDown(KEY_LCTRL) AND !keyDown(KEY_RCTRL))
+  if (!keyDown(KEY_LCTRL) && !keyDown(KEY_RCTRL))
   {
     /* Scroll left */
-    if (keyDown(KEY_LEFTARROW) OR (mX < BOUNDARY_X))
+    if (keyDown(KEY_LEFTARROW) || (mX < BOUNDARY_X))
     {
       mouseAtLeft = TRUE;
       mouseAtEdge = TRUE;
-      if (!keyDown(KEY_LEFTARROW) AND mX > BOUNDARY_X / 2)
+      if (!keyDown(KEY_LEFTARROW) && mX > BOUNDARY_X / 2)
         bRetardScroll = TRUE;
     }
 
     /* Scroll right */
-    if (keyDown(KEY_RIGHTARROW) OR (mX > static_cast<SDWORD>(DISP_WIDTH() - BOUNDARY_X)))
+    if (keyDown(KEY_RIGHTARROW) || (mX > static_cast<SDWORD>(DISP_WIDTH() - BOUNDARY_X)))
     {
       mouseAtRight = TRUE;
       mouseAtEdge = TRUE;
-      if (!keyDown(KEY_RIGHTARROW) AND mX < static_cast<SDWORD>(DISP_WIDTH() - (BOUNDARY_X / 2)))
+      if (!keyDown(KEY_RIGHTARROW) && mX < static_cast<SDWORD>(DISP_WIDTH() - (BOUNDARY_X / 2)))
         bRetardScroll = TRUE;
     }
 
     /* Scroll up */
-    if (keyDown(KEY_UPARROW) OR (mY < BOUNDARY_Y))
+    if (keyDown(KEY_UPARROW) || (mY < BOUNDARY_Y))
     {
       mouseAtBottom = TRUE;
       mouseAtEdge = TRUE;
-      if (!keyDown(KEY_UPARROW) AND mY > BOUNDARY_Y / 2)
+      if (!keyDown(KEY_UPARROW) && mY > BOUNDARY_Y / 2)
         bRetardScroll = TRUE;
     }
 
     /* Scroll down */
-    if (keyDown(KEY_DOWNARROW) OR (mY > static_cast<SDWORD>((DISP_HEIGHT - BOUNDARY_Y))))
+    if (keyDown(KEY_DOWNARROW) || (mY > static_cast<SDWORD>((DISP_HEIGHT - BOUNDARY_Y))))
     {
       mouseAtTop = TRUE;
       mouseAtEdge = TRUE;
-      if (!keyDown(KEY_DOWNARROW) AND mY < static_cast<SDWORD>((DISP_HEIGHT - (BOUNDARY_Y / 2))))
+      if (!keyDown(KEY_DOWNARROW) && mY < static_cast<SDWORD>((DISP_HEIGHT - (BOUNDARY_Y / 2))))
         bRetardScroll = TRUE;
     }
   }
@@ -897,7 +897,7 @@ void scroll(void)
     {
       mouseAtLeft = TRUE;
       mouseAtEdge = TRUE;
-      if (!keyDown(KEY_LEFTARROW) AND mX > BOUNDARY_X / 2)
+      if (!keyDown(KEY_LEFTARROW) && mX > BOUNDARY_X / 2)
         bRetardScroll = TRUE;
     }
 
@@ -906,7 +906,7 @@ void scroll(void)
     {
       mouseAtRight = TRUE;
       mouseAtEdge = TRUE;
-      if (!keyDown(KEY_RIGHTARROW) AND mX < static_cast<SDWORD>(DISP_WIDTH() - (BOUNDARY_X / 2)))
+      if (!keyDown(KEY_RIGHTARROW) && mX < static_cast<SDWORD>(DISP_WIDTH() - (BOUNDARY_X / 2)))
         bRetardScroll = TRUE;
     }
 
@@ -915,7 +915,7 @@ void scroll(void)
     {
       mouseAtBottom = TRUE;
       mouseAtEdge = TRUE;
-      if (!keyDown(KEY_UPARROW) AND mY > BOUNDARY_Y / 2)
+      if (!keyDown(KEY_UPARROW) && mY > BOUNDARY_Y / 2)
         bRetardScroll = TRUE;
     }
 
@@ -924,7 +924,7 @@ void scroll(void)
     {
       mouseAtTop = TRUE;
       mouseAtEdge = TRUE;
-      if (!keyDown(KEY_DOWNARROW) AND mY < static_cast<SDWORD>((DISP_HEIGHT - (BOUNDARY_Y / 2))))
+      if (!keyDown(KEY_DOWNARROW) && mY < static_cast<SDWORD>((DISP_HEIGHT - (BOUNDARY_Y / 2))))
         bRetardScroll = TRUE;
     }
   }
@@ -932,7 +932,7 @@ void scroll(void)
   //scrollAccel = (float)SCROLL_SPEED_ACCEL * (float)(gameTime - scrollRefTime)/(float)GAME_TICKS_PER_SEC;
   timeDiff = GetTickCount() - scrollRefTime;
   //WHEN its fixed - you can uncomment it!
-  //if(bRetardScroll AND FALSE)	//temp until fixed
+  //if(bRetardScroll && FALSE)	//temp until fixed
   //{
   //	timeDiff/=2;
   //}
@@ -1100,9 +1100,9 @@ void displayWorld(void)
   iVector pos;
   shakeUpdate();
 
-  if (mouseDown(MOUSE_RMB) AND rotActive)
+  if (mouseDown(MOUSE_RMB) && rotActive)
   {
-    if ((fabs(mX - rotX) > 8) OR xMoved > 8)
+    if ((fabs(mX - rotX) > 8) || xMoved > 8)
     {
       xMoved += (fabs(mX - rotX));
       if (mX < rotX)
@@ -1110,7 +1110,7 @@ void displayWorld(void)
       else
         g_player.r.y = rotInitial - (((mX - rotX) / 2) * DEG(1));
     }
-    if ((fabs(mY - rotY) > 8) OR yMoved > 8)
+    if ((fabs(mY - rotY) > 8) || yMoved > 8)
     {
       yMoved += (fabs(mY - rotY));
       if (bInvertMouse)
@@ -1136,7 +1136,7 @@ void displayWorld(void)
     }
   }
 
-  if (mouseReleased(MOUSE_RMB) AND rotActive)
+  if (mouseReleased(MOUSE_RMB) && rotActive)
   {
     rotActive = FALSE;
     xMoved = yMoved = 0;
@@ -1159,8 +1159,8 @@ void mouseSetMXMY(void)
 
 BOOL mouseInBox(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
 {
-  if (mX > x0 AND mX < x1)
-    if (mY > y0 AND mY < y1)
+  if (mX > x0 && mX < x1)
+    if (mY > y0 && mY < y1)
       return TRUE;
 
   return FALSE;
@@ -1186,7 +1186,7 @@ BASE_OBJECT* mouseTarget(void)
   DROID* psDroid;
   UDWORD dispX, dispY, dispR;
 
-  if ((mouseTileX < 0) OR (mouseTileY < 0) OR (mouseTileX > static_cast<SDWORD>(mapWidth - 1)) OR (mouseTileY > static_cast<SDWORD>(mapHeight - 1)))
+  if ((mouseTileX < 0) || (mouseTileY < 0) || (mouseTileX > static_cast<SDWORD>(mapWidth - 1)) || (mouseTileY > static_cast<SDWORD>(mapHeight - 1)))
     return (nullptr);
 
   /* We haven't found anything yet */
@@ -1207,7 +1207,7 @@ BASE_OBJECT* mouseTarget(void)
       /* Only check droids that're on screen */
 
       // Has the droid been drawn since the start of the last frame
-      if (psDroid->visible[selectedPlayer] AND DrawnInLastFrame(psDroid->sDisplay.frameNumber) == TRUE)
+      if (psDroid->visible[selectedPlayer] && DrawnInLastFrame(psDroid->sDisplay.frameNumber) == TRUE)
         // 			if(psDroid->sDisplay.frameNumber+1 == currentFrame)
         if (mouseInBox(dispX - dispR, dispY - dispR, dispX + dispR, dispY + dispR))
         {
@@ -1380,8 +1380,8 @@ void dealWithDroidSelect(DROID* psDroid, BOOL bDragBox)
     BOOL bGotGroup;
     SDWORD groupNumber;
 
-    for (psD = apsDroidLists[selectedPlayer], bGotGroup = FALSE; psD AND !bGotGroup; psD = psD->psNext)
-      if (psD->selected AND (psD->group != UBYTE_MAX))
+    for (psD = apsDroidLists[selectedPlayer], bGotGroup = FALSE; psD && !bGotGroup; psD = psD->psNext)
+      if (psD->selected && (psD->group != UBYTE_MAX))
       {
         bGotGroup = TRUE;
         groupNumber = psD->group;
@@ -1392,7 +1392,7 @@ void dealWithDroidSelect(DROID* psDroid, BOOL bDragBox)
       secondarySetAverageGroupState(selectedPlayer, static_cast<UDWORD>(groupNumber));
     }
 
-    if (keyDown(KEY_LALT) OR keyDown(KEY_RALT))
+    if (keyDown(KEY_LALT) || keyDown(KEY_RALT))
     {
       /* We only want to select weapon units if ALT is down on a drag */
       if (psDroid->asWeaps[0].nStat > 0)
@@ -1459,7 +1459,7 @@ void dealWithLMB(void)
   SELECTION_TYPE selection;
 
   /* Don't process if in game options are on screen */
-  if (InGameOpUp == TRUE OR widgGetFromID(psWScreen,INTINGAMEOP))
+  if (InGameOpUp == TRUE || widgGetFromID(psWScreen,INTINGAMEOP))
     return;
 
   /* What have we clicked on? */
@@ -1523,7 +1523,7 @@ void dealWithLMB(void)
                   orderDroidObj(psCurr, DORDER_OBSERVE, psClickedOn);
                   FeedbackOrderGiven();
                 }
-                else if (psCurr->droidType == DROID_REPAIR OR psCurr->droidType == DROID_CYBORG_REPAIR)
+                else if (psCurr->droidType == DROID_REPAIR || psCurr->droidType == DROID_CYBORG_REPAIR)
                 {
                   orderDroidObj(psCurr, DORDER_DROIDREPAIR, psClickedOn);
                   FeedbackOrderGiven();
@@ -1531,7 +1531,7 @@ void dealWithLMB(void)
               }
               // Clicked on a commander? Will link to it.
               else if (psDroid->droidType == DROID_COMMAND && selection != SC_INVALID && selection != SC_DROID_COMMAND && selection !=
-                SC_DROID_CONSTRUCT && !(keyDown(KEY_LCTRL) || keyDown(KEY_RCTRL)) AND !(keyDown(KEY_LSHIFT) || keyDown(KEY_RSHIFT)))
+                SC_DROID_CONSTRUCT && !(keyDown(KEY_LCTRL) || keyDown(KEY_RCTRL)) && !(keyDown(KEY_LSHIFT) || keyDown(KEY_RSHIFT)))
               {
                 turnOffMultiMsg(TRUE);
                 orderSelectedObj(selectedPlayer, psClickedOn);
@@ -1542,13 +1542,13 @@ void dealWithLMB(void)
                 turnOffMultiMsg(FALSE);
               }
               // Clicked on a construction unit? Will guard it.
-              else if (((psDroid->droidType == DROID_CONSTRUCT) OR (psDroid->droidType == DROID_SENSOR)) && selection == SC_DROID_DIRECT)
+              else if (((psDroid->droidType == DROID_CONSTRUCT) || (psDroid->droidType == DROID_SENSOR)) && selection == SC_DROID_DIRECT)
               {
                 orderSelectedObj(selectedPlayer, psClickedOn);
                 FeedbackOrderGiven();
               }
               // Clicked on a damaged unit? Will repair it.
-              else if (droidIsDamaged(psDroid) AND repairDroidSelected(selectedPlayer))
+              else if (droidIsDamaged(psDroid) && repairDroidSelected(selectedPlayer))
               {
                 assignDestTarget();
                 orderSelectedObjAdd(selectedPlayer, psClickedOn, ctrlShiftDown());
@@ -1585,9 +1585,9 @@ void dealWithLMB(void)
                   bSensorAssigned = FALSE;
                   for (psCurr = apsDroidLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
                     //must be indirect weapon droid or VTOL weapon droid
-                    if ((psCurr->droidType == DROID_WEAPON) AND (psCurr->selected)
-                      //AND (psCurr->numWeaps) AND 
-                      AND (psCurr->asWeaps[0].nStat > 0) AND ((!proj_Direct(asWeaponStats + psCurr->asWeaps[0].nStat)) OR vtolDroid(psCurr)) AND
+                    if ((psCurr->droidType == DROID_WEAPON) && (psCurr->selected)
+                      //&& (psCurr->numWeaps) && 
+                      && (psCurr->asWeaps[0].nStat > 0) && ((!proj_Direct(asWeaponStats + psCurr->asWeaps[0].nStat)) || vtolDroid(psCurr)) &&
                       droidSensorDroidWeapon((BASE_OBJECT*)psDroid, psCurr))
                     {
                       //bWeapDroidSelected = TRUE;
@@ -1619,7 +1619,7 @@ void dealWithLMB(void)
         orderSelectedObjAdd(selectedPlayer, psClickedOn, ctrlShiftDown());
 
         //lasSat structure can select a target - in multiPlayer only
-        if (bMultiPlayer AND bLasSatStruct)
+        if (bMultiPlayer && bLasSatStruct)
           if (aiCheckAlliances(selectedPlayer, psClickedOn->player) == FALSE)
             orderStructureObj(selectedPlayer, psClickedOn);
 
@@ -1640,7 +1640,7 @@ void dealWithLMB(void)
         printStructureInfo(psStructure);
 
         /* Got to be built. Also, you can't 'select' derricks */
-        if ((psStructure->status == SS_BUILT) AND (psStructure->pStructureType->type != REF_RESOURCE_EXTRACTOR))
+        if ((psStructure->status == SS_BUILT) && (psStructure->pStructureType->type != REF_RESOURCE_EXTRACTOR))
         {
           // now only display interface if nothing selected
           if (!anyDroidSelected(selectedPlayer))
@@ -1664,7 +1664,7 @@ void dealWithLMB(void)
           if (lasSatStructSelected(psStructure))
             bLasSatStruct = TRUE;
         }
-        else if ((psStructure->status == SS_BUILT) AND (psStructure->pStructureType->type == REF_RESOURCE_EXTRACTOR))
+        else if ((psStructure->status == SS_BUILT) && (psStructure->pStructureType->type == REF_RESOURCE_EXTRACTOR))
         {
           if (selection == SC_INVALID)
           {
@@ -1712,7 +1712,7 @@ void dealWithLMB(void)
         //				addConsoleMessage("Clicked on another player's building",DEFAULT_JUSTIFY);
         orderSelectedObjAdd(selectedPlayer, psClickedOn, ctrlShiftDown());
         //lasSat structure can select a target - in multiPlayer only
-        if (bMultiPlayer AND bLasSatStruct)
+        if (bMultiPlayer && bLasSatStruct)
           orderStructureObj(selectedPlayer, psClickedOn);
         FeedbackOrderGiven();
       }
@@ -1727,7 +1727,7 @@ void dealWithLMB(void)
       CONPRINTF(ConsoleString, (ConsoleString,"%s -  ID %d",psFeature->psStats->pName, psFeature->id));
 #endif
       //check for constructor droid trying to remove wrecked building first
-      if (psFeature->psStats->subType == FEAT_BUILD_WRECK AND (constructorDroidSelected(selectedPlayer) != nullptr))
+      if (psFeature->psStats->subType == FEAT_BUILD_WRECK && (constructorDroidSelected(selectedPlayer) != nullptr))
       {
         orderSelectedObjAdd(selectedPlayer, psClickedOn, ctrlShiftDown());
         FeedbackOrderGiven();
@@ -1738,7 +1738,7 @@ void dealWithLMB(void)
       {
         orderSelectedObjAdd(selectedPlayer, psClickedOn, ctrlShiftDown());
         //lasSat structure can select a target - in multiPlayer only
-        if (bMultiPlayer AND bLasSatStruct)
+        if (bMultiPlayer && bLasSatStruct)
           orderStructureObj(selectedPlayer, psClickedOn);
         FeedbackOrderGiven();
       }
@@ -1756,7 +1756,7 @@ void dealWithLMB(void)
           // for each droid
           for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
             //if((droidType(psDroid) == DROID_CONSTRUCT) && (psDroid->selected))
-            if ((droidType(psDroid) == DROID_CONSTRUCT OR droidType(psDroid) == DROID_CYBORG_CONSTRUCT) && (psDroid->selected))
+            if ((droidType(psDroid) == DROID_CONSTRUCT || droidType(psDroid) == DROID_CYBORG_CONSTRUCT) && (psDroid->selected))
             {
               if (!fireOnLocation(psFeature->x, psFeature->y))
               {
@@ -1819,7 +1819,7 @@ void dealWithLMB(void)
     /*Check for a Delivery Point or a Proximity Message*/
     psLocation = nullptr;
     psLocation = checkMouseLoc();
-    if (psLocation && !driveModeActive() AND !selNumSelected(selectedPlayer))
+    if (psLocation && !driveModeActive() && !selNumSelected(selectedPlayer))
       switch (psLocation->type)
       {
         case POS_DELIVERY:
@@ -1884,7 +1884,7 @@ void dealWithLMBDClick(void)
       {
         /* If we've double clicked on a constructor droid, activate build menu */
         //if (psDroid->droidType == DROID_CONSTRUCT)
-        if (psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT)
+        if (psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT)
         {
           intResetScreen(TRUE);
           intConstructorSelected(psDroid);
@@ -2112,7 +2112,7 @@ static MOUSE_TARGET itemUnderMouse(BASE_OBJECT** ppObjectUnderMouse)
   *ppObjectUnderMouse = nullptr;
 
   if (!driveModeActive() || driveTacticalActive())
-    if ((mouseTileX < 0) OR (mouseTileY < 0) OR (mouseTileX > static_cast<SDWORD>(mapWidth - 1)) OR (mouseTileY > static_cast<SDWORD>(mapHeight - 1)))
+    if ((mouseTileX < 0) || (mouseTileY < 0) || (mouseTileX > static_cast<SDWORD>(mapWidth - 1)) || (mouseTileY > static_cast<SDWORD>(mapHeight - 1)))
     {
       retVal = MT_BLOCKING;
       return (retVal);
@@ -2145,7 +2145,7 @@ static MOUSE_TARGET itemUnderMouse(BASE_OBJECT** ppObjectUnderMouse)
               return MT_TRANDROID;
             return MT_BLOCKING;
           }
-          if (psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT)
+          if (psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT)
             return MT_CONSTRUCT;
           if (psDroid->droidType == DROID_COMMAND)
             //	DBPRINTF(("MT_COMMAND\n");
@@ -2191,7 +2191,7 @@ static MOUSE_TARGET itemUnderMouse(BASE_OBJECT** ppObjectUnderMouse)
                 else
                   retVal = MT_BLOCKING;
               }
-              else if (psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT)
+              else if (psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT)
                 return MT_CONSTRUCT;
               else if (psDroid->droidType == DROID_COMMAND)
                 retVal = MT_COMMAND;
@@ -2257,7 +2257,7 @@ static MOUSE_TARGET itemUnderMouse(BASE_OBJECT** ppObjectUnderMouse)
             retVal = MT_REPAIR;
         }
         //sensor tower
-        else if ((psStructure->pStructureType->pSensor) AND (psStructure->pStructureType->pSensor->location == LOC_TURRET))
+        else if ((psStructure->pStructureType->pSensor) && (psStructure->pStructureType->pSensor->location == LOC_TURRET))
         {
           if (buildingDamaged(psStructure))
             retVal = MT_SENSORSTRUCT;
@@ -2269,10 +2269,10 @@ static MOUSE_TARGET itemUnderMouse(BASE_OBJECT** ppObjectUnderMouse)
         else if (buildingDamaged(psStructure))
           retVal = MT_OWNSTRDAM;
           // if factory/powgen/research and not upgraded. make build icon available..
-        else if ((psStructure->pStructureType->type == REF_FACTORY AND ((FACTORY*)psStructure->pFunctionality)->capacity < NUM_FACTORY_MODULES) OR (
-          psStructure->pStructureType->type == REF_VTOL_FACTORY AND ((FACTORY*)psStructure->pFunctionality)->capacity < NUM_FACTORY_MODULES) OR (
-          psStructure->pStructureType->type == REF_POWER_GEN AND ((POWER_GEN*)psStructure->pFunctionality)->capacity < NUM_POWER_MODULES) OR (
-          psStructure->pStructureType->type == REF_RESEARCH AND ((RESEARCH_FACILITY*)psStructure->pFunctionality)->capacity < NUM_RESEARCH_MODULES))
+        else if ((psStructure->pStructureType->type == REF_FACTORY && ((FACTORY*)psStructure->pFunctionality)->capacity < NUM_FACTORY_MODULES) || (
+          psStructure->pStructureType->type == REF_VTOL_FACTORY && ((FACTORY*)psStructure->pFunctionality)->capacity < NUM_FACTORY_MODULES) || (
+          psStructure->pStructureType->type == REF_POWER_GEN && ((POWER_GEN*)psStructure->pFunctionality)->capacity < NUM_POWER_MODULES) || (
+          psStructure->pStructureType->type == REF_RESEARCH && ((RESEARCH_FACILITY*)psStructure->pFunctionality)->capacity < NUM_RESEARCH_MODULES))
           retVal = MT_OWNSTRINCOMP;
 
           // standard buildings.
@@ -2336,7 +2336,7 @@ SELECTION_TYPE establishSelection(UDWORD selectedPlayer)
   selectionClass = SC_INVALID;
   CurrWeight = UBYTE_MAX;
 
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid /*AND !atLeastOne*/; psDroid = psDroid->psNext)
+  for (psDroid = apsDroidLists[selectedPlayer]; psDroid /*&& !atLeastOne*/; psDroid = psDroid->psNext)
     // This works, uses the DroidSelectionWeights[] table to priorities the different
     // droid types and find the dominant selection.
     if (psDroid->selected)
@@ -2386,7 +2386,7 @@ SELECTION_TYPE establishSelection(UDWORD selectedPlayer)
       case DROID_CONSTRUCT:
       case DROID_CYBORG_CONSTRUCT:
         /* Re-written to allow demolish order to be added to the queuing system
-  if ((psDominant->psTarget == NULL AND psDominant->psTarStats == 
+  if ((psDominant->psTarget == NULL && psDominant->psTarStats == 
             (BASE_STATS *) structGetDemolishStat())*/
         if (intDemolishSelectMode())
           selectionClass = SC_DROID_DEMOLISH;			// demolish mode.
@@ -2424,8 +2424,8 @@ BOOL repairDroidSelected(UDWORD player)
   DROID* psCurr;
 
   for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
-    //if (psCurr->selected AND psCurr->droidType == DROID_REPAIR)
-    if (psCurr->selected AND (psCurr->droidType == DROID_REPAIR OR psCurr->droidType == DROID_CYBORG_REPAIR))
+    //if (psCurr->selected && psCurr->droidType == DROID_REPAIR)
+    if (psCurr->selected && (psCurr->droidType == DROID_REPAIR || psCurr->droidType == DROID_CYBORG_REPAIR))
       return TRUE;
 
   //didn't find one...
@@ -2438,8 +2438,8 @@ DROID* constructorDroidSelected(UDWORD player)
   DROID* psCurr;
 
   for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
-    //if (psCurr->selected AND psCurr->droidType == DROID_CONSTRUCT)
-    if (psCurr->selected AND (psCurr->droidType == DROID_CONSTRUCT OR psCurr->droidType == DROID_CYBORG_CONSTRUCT))
+    //if (psCurr->selected && psCurr->droidType == DROID_CONSTRUCT)
+    if (psCurr->selected && (psCurr->droidType == DROID_CONSTRUCT || psCurr->droidType == DROID_CYBORG_CONSTRUCT))
       return psCurr;
 
   //didn't find one...
@@ -2452,7 +2452,7 @@ BOOL vtolDroidSelected(UDWORD player)
   DROID* psCurr;
 
   for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
-    if (psCurr->selected AND vtolDroid(psCurr))
+    if (psCurr->selected && vtolDroid(psCurr))
     {
       // horrible hack to note one of the selected vtols
       psSelectedVtol = psCurr;
@@ -2482,7 +2482,7 @@ BOOL cyborgDroidSelected(UDWORD player)
   DROID* psCurr;
 
   for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
-    if (psCurr->selected AND cyborgDroid(psCurr))
+    if (psCurr->selected && cyborgDroid(psCurr))
       return TRUE;
 
   //didn't find one...

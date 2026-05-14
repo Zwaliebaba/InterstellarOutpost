@@ -1,0 +1,30 @@
+Game.cpp:4033: if (((UDWORD) psDroid->psGrpNext) == UDWORD_MAX)
+Game.cpp:4520: if (((UDWORD) psTrans->psGrpNext) == 0xcdcdcdcd)
+Game.cpp:5689: if ((UDWORD) psFactory->psCommander != UDWORD_MAX)
+Game.cpp:5691: auto psCommander = (DROID *) getBaseObjFromId((UDWORD) psFactory->psCommander);
+Game.cpp:5707: if ((UDWORD) psRepair->psObj == UDWORD_MAX) psRepair->psObj = nullptr;
+Game.cpp:5710: psRepair->psObj = getBaseObjFromId((UDWORD) psRepair->psObj);
+Game.cpp:5720: if ((UDWORD) psReArmPad->psObj == UDWORD_MAX) psReArmPad->psObj = nullptr;
+Game.cpp:5721: else psReArmPad->psObj = getBaseObjFromId((UDWORD) psReArmPad->psObj);
+HCI.cpp:4300: if (((UDWORD)Widg->pUserData))
+HCI.cpp:4316: if (((UDWORD)Widg->pUserData))
+HCI.cpp:4331: if (((UDWORD)Widg->pUserData))
+HCI.cpp:4346: if (((UDWORD)Widg->pUserData))
+HCI.cpp:4362: if (((UDWORD)Widg->pUserData))
+HCI.cpp:4377: if (((UDWORD)Widg->pUserData))
+HCI.cpp:4392: if (((UDWORD)Widg->pUserData))
+HCI.cpp:4407: if (((UDWORD)Widg->pUserData))
+HCI.cpp:4423: if (((UDWORD)Widg->pUserData))
+HCI.cpp:4437: //		if( ((UDWORD)Widg->pUserData) ) {
+HCI.cpp:4454: if (((UDWORD)Widg->pUserData))
+HCI.cpp:5939: psButton->pUserData = (void *)(flash | (UDWORD)psButton->pUserData);
+HCI.cpp:5951: uint8_t DownTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_C((UDWORD)psButton->pUserData));
+HCI.cpp:5952: uint8_t Index = static_cast<uint8_t>(UNPACKDWORD_QUAD_D((UDWORD)psButton->pUserData));
+HCI.cpp:5953: uint8_t flashing = static_cast<uint8_t>(UNPACKDWORD_QUAD_A((UDWORD)psButton->pUserData));
+HCI.cpp:5954: uint8_t flashTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_B((UDWORD)psButton->pUserData));
+HCI.cpp:5959: // psButton->pUserData = (void *)(((UDWORD)psButton->pUserData) & 0x00ffffff);
+IntDisplay.cpp:1362: iV_DrawTransImage(IntImages, static_cast<UWORD>((UDWORD)psWidget->pUserData), x, y);
+IntDisplay.cpp:1374: iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)), x, y);
+IntDisplay.cpp:1376: UDWORD flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
+IntDisplay.cpp:1378: iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)), x, y);
+IntDisplay.cpp:1420: UWORD ImageID = static_cast<UWORD>(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData));

@@ -1488,7 +1488,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         aDefaultECM[player] = saveGameData.aDefaultECM[player];
         aDefaultRepair[player] = saveGameData.aDefaultRepair[player];
         //check for self repair having been set
-        if (aDefaultRepair[player] != 0 AND asRepairStats[aDefaultRepair[player]].location == LOC_DEFAULT) enableSelfRepair(static_cast<uint8_t>(player));
+        if (aDefaultRepair[player] != 0 && asRepairStats[aDefaultRepair[player]].location == LOC_DEFAULT) enableSelfRepair(static_cast<uint8_t>(player));
         mission.iTranspEntryTileX[player] = saveGameData.iTranspEntryTileX[player];
         mission.iTranspEntryTileY[player] = saveGameData.iTranspEntryTileY[player];
         mission.iTranspExitTileX[player] = saveGameData.iTranspExitTileX[player];
@@ -1590,7 +1590,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   }
 
   //clear the player Power structs
-  if ((gameType != GTYPE_SAVE_START) AND (gameType != GTYPE_SAVE_MIDMISSION) AND (!keepObjects)) clearPlayerPower();
+  if ((gameType != GTYPE_SAVE_START) && (gameType != GTYPE_SAVE_MIDMISSION) && (!keepObjects)) clearPlayerPower();
 
   //before loading the data - turn power off so don't get any power low warnings
   powerCalculated = FALSE;
@@ -1788,9 +1788,9 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     {
       for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
       {
-        if (!(psCurr->droidType == DROID_PERSON OR
-              //psCurr->droidType == DROID_CYBORG OR
-              cyborgDroid(psCurr) OR psCurr->droidType == DROID_TRANSPORTER)) { if (psCurr->x != INVALID_XY) updateDroidOrientation(psCurr); }
+        if (!(psCurr->droidType == DROID_PERSON ||
+              //psCurr->droidType == DROID_CYBORG ||
+              cyborgDroid(psCurr) || psCurr->droidType == DROID_TRANSPORTER)) { if (psCurr->x != INVALID_XY) updateDroidOrientation(psCurr); }
       }
     }
 
@@ -1937,9 +1937,9 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     {
       for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
       {
-        if (!(psCurr->droidType == DROID_PERSON OR
-              //psCurr->droidType == DROID_CYBORG OR
-              cyborgDroid(psCurr) OR psCurr->droidType == DROID_TRANSPORTER)) { if (psCurr->x != INVALID_XY) updateDroidOrientation(psCurr); }
+        if (!(psCurr->droidType == DROID_PERSON ||
+              //psCurr->droidType == DROID_CYBORG ||
+              cyborgDroid(psCurr) || psCurr->droidType == DROID_TRANSPORTER)) { if (psCurr->x != INVALID_XY) updateDroidOrientation(psCurr); }
       }
     }
 
@@ -2381,7 +2381,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
 #ifndef COVERMOUNT
   //check if limbo_expand mission has changed to an expand mission for user save game (mid-mission)
-  if (gameType == GTYPE_SAVE_MIDMISSION AND missionLimboExpand())
+  if (gameType == GTYPE_SAVE_MIDMISSION && missionLimboExpand())
   {
     /*when all the units have moved from the mission.apsDroidList then the 
       campaign has been reset to an EXPAND type - OK so there should have
@@ -2906,9 +2906,9 @@ BOOL gameLoadV7(uint8_t *pFileData, UDWORD filesize)
     }
     //check to see whether mission automatically starts
     //shouldn't be able to be any other value at the moment!
-    if (psNewLevel->type == LDS_CAMSTART OR psNewLevel->type == LDS_BETWEEN
+    if (psNewLevel->type == LDS_CAMSTART || psNewLevel->type == LDS_BETWEEN
 #ifndef COVERMOUNT
-        OR psNewLevel->type == LDS_EXPAND OR psNewLevel->type == LDS_EXPAND_LIMBO
+        || psNewLevel->type == LDS_EXPAND || psNewLevel->type == LDS_EXPAND_LIMBO
 #endif
     )
       launchMission();
@@ -2933,7 +2933,7 @@ BOOL gameLoadV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
 
   memcpy(psSaveGame, pFileData, sizeof(SAVE_GAME));
 
-  //VERSION_7 AND EARLIER LOADED SEPARATELY
+  //VERSION_7 && EARLIER LOADED SEPARATELY
 
   //size is now variable so only check old save games
   if (version <= VERSION_10) sizeOfSaveGame = sizeof(SAVE_GAME_V10);
@@ -3179,7 +3179,7 @@ BOOL gameLoadV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
     for (inc = 0; inc < MAX_PLAYERS; inc++)
     {
       //only overwrite selectedPlayer's power on a startMission save game
-      if (gameType == GTYPE_SAVE_MIDMISSION OR inc == selectedPlayer)
+      if (gameType == GTYPE_SAVE_MIDMISSION || inc == selectedPlayer)
       {
         asPower[inc]->currentPower = powerSaved[inc].currentPower;
         asPower[inc]->extractedPower = powerSaved[inc].extractedPower;
@@ -3804,7 +3804,7 @@ DROID *buildDroidFromSaveDroid(SAVE_DROID *psSaveDroid, UDWORD version)
     SDWORD compInc = getCompFromName(i, psSaveDroid->asBits[i].name);
 
     //HACK to get the game to load when ECMs, Sensors or RepairUnits have been deleted
-    if (compInc < 0 AND (i == COMP_ECM OR i == COMP_SENSOR OR i == COMP_REPAIRUNIT))
+    if (compInc < 0 && (i == COMP_ECM || i == COMP_SENSOR || i == COMP_REPAIRUNIT))
     {
       //set the ECM to be the defaultECM ...
       if (i == COMP_ECM) compInc = aDefaultECM[psSaveDroid->player];
@@ -4282,7 +4282,7 @@ BOOL buildSaveDroidFromDroid(SAVE_DROID *psSaveDroid, DROID *psCurr, DROID_SAVE_
   /*want to store the resource ID string for compatibilty with 
   different versions of save game - NOT HAPPENING - the name saved is 
   the translated name - old versions of save games should load because
-  templates are loaded from Access AND the save game so they should all
+  templates are loaded from Access && the save game so they should all
   still exist*/
   strcpy(psSaveDroid->name, psCurr->aName);
 
@@ -4550,7 +4550,7 @@ BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists)
     for (psCurr = ppsCurrentDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
     {
       //always save transporter droids that are in the mission list with an INVALID_XY
-      if (psCurr->droidType == DROID_TRANSPORTER AND ppsCurrentDroidLists[player] == mission.apsDroidLists[player])
+      if (psCurr->droidType == DROID_TRANSPORTER && ppsCurrentDroidLists[player] == mission.apsDroidLists[player])
       {
         psCurr->x = INVALID_XY;
         psCurr->y = INVALID_XY;
@@ -4706,7 +4706,7 @@ BOOL loadSaveStructureV7(uint8_t *pFileData, UDWORD filesize, UDWORD numStructur
     }
 
     //check not too near the edge
-    /*if (psSaveStructure->x <= TILE_UNITS OR psSaveStructure->y <= TILE_UNITS)
+    /*if (psSaveStructure->x <= TILE_UNITS || psSaveStructure->y <= TILE_UNITS)
     {
   Fatal("Structure being built too near the edge of the map"));
         continue;
@@ -4888,7 +4888,7 @@ BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructu
       }
     }
     //check not too near the edge
-    /*if (psSaveStructure->x <= TILE_UNITS OR psSaveStructure->y <= TILE_UNITS)
+    /*if (psSaveStructure->x <= TILE_UNITS || psSaveStructure->y <= TILE_UNITS)
     {
   Fatal("Structure being built too near the edge of the map"));
         continue;
@@ -4935,14 +4935,14 @@ BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructu
       {
         psStructure->visible[i] = psSaveStructure->visible[i];
         //set the Tile flag if visible for the selectedPlayer
-        if ((i == selectedPlayer) AND (psStructure->visible[i] == UBYTE_MAX)) setStructTileDraw(psStructure);
+        if ((i == selectedPlayer) && (psStructure->visible[i] == UBYTE_MAX)) setStructTileDraw(psStructure);
       }
     }
     psStructure->status = psSaveStructure->status;
     if (psStructure->status == SS_BUILT) buildingComplete(psStructure);
 
     //if not a save game, don't want to overwrite any of the stats so continue
-    if ((gameType != GTYPE_SAVE_START) AND (gameType != GTYPE_SAVE_MIDMISSION)) continue;
+    if ((gameType != GTYPE_SAVE_START) && (gameType != GTYPE_SAVE_MIDMISSION)) continue;
 
     if (version <= VERSION_16)
     {
@@ -5001,7 +5001,7 @@ BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructu
             psFactory->psSubject = static_cast<BASE_STATS *>(getTemplateFromMultiPlayerID(psSaveStructure->subjectInc));
             //if the build has started set the powerAccrued = 
             //powerRequired to sync the interface
-            if (psFactory->timeStarted != ACTION_START_TIME AND psFactory->psSubject) psFactory->powerAccrued = static_cast<DROID_TEMPLATE *>(psFactory->psSubject)->powerPoints;
+            if (psFactory->timeStarted != ACTION_START_TIME && psFactory->psSubject) psFactory->powerAccrued = static_cast<DROID_TEMPLATE *>(psFactory->psSubject)->powerPoints;
           }
         }
         break;
@@ -5045,7 +5045,7 @@ BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructu
           }
         }
         //if started research, set powerAccrued = powerRequired
-        if (psResearch->timeStarted != ACTION_START_TIME AND psResearch->psSubject) psResearch->powerAccrued = static_cast<RESEARCH *>(psResearch->psSubject)->researchPower;
+        if (psResearch->timeStarted != ACTION_START_TIME && psResearch->psSubject) psResearch->powerAccrued = static_cast<RESEARCH *>(psResearch->psSubject)->researchPower;
         //adjust the module structures IMD
         if (psSaveStructure->capacity)
         {
@@ -5093,7 +5093,7 @@ BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructu
             psRepair->psObj = getBaseObjFromId(psSaveStructure->subjectInc);
             //if the build has started set the powerAccrued = 
             //powerRequired to sync the interface
-            if (psRepair->timeStarted != ACTION_START_TIME AND psRepair->psObj) psRepair->powerAccrued = powerReqForDroidRepair((DROID *) psRepair->psObj);
+            if (psRepair->timeStarted != ACTION_START_TIME && psRepair->psObj) psRepair->powerAccrued = powerReqForDroidRepair((DROID *) psRepair->psObj);
           }
         }
         else
@@ -5224,7 +5224,7 @@ BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructure
       }
     }
     //check not too near the edge
-    /*if (psSaveStructure->x <= TILE_UNITS OR psSaveStructure->y <= TILE_UNITS)
+    /*if (psSaveStructure->x <= TILE_UNITS || psSaveStructure->y <= TILE_UNITS)
     {
   Fatal("Structure being built too near the edge of the map"));
         continue;
@@ -5269,14 +5269,14 @@ BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructure
     {
       psStructure->visible[i] = psSaveStructure->visible[i];
       //set the Tile flag if visible for the selectedPlayer
-      if ((i == selectedPlayer) AND (psStructure->visible[i] == UBYTE_MAX)) setStructTileDraw(psStructure);
+      if ((i == selectedPlayer) && (psStructure->visible[i] == UBYTE_MAX)) setStructTileDraw(psStructure);
     }
 
     psStructure->status = psSaveStructure->status;
     if (psStructure->status == SS_BUILT) buildingComplete(psStructure);
 
     //if not a save game, don't want to overwrite any of the stats so continue
-    if ((gameType != GTYPE_SAVE_START) AND (gameType != GTYPE_SAVE_MIDMISSION)) continue;
+    if ((gameType != GTYPE_SAVE_START) && (gameType != GTYPE_SAVE_MIDMISSION)) continue;
 
     psStructure->currentBuildPts = static_cast<SWORD>(psSaveStructure->currentBuildPts);
     psStructure->currentPowerAccrued = psSaveStructure->currentPowerAccrued;
@@ -5326,7 +5326,7 @@ BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructure
           psFactory->psSubject = static_cast<BASE_STATS *>(getTemplateFromMultiPlayerID(psSaveStructure->subjectInc));
           //if the build has started set the powerAccrued = 
           //powerRequired to sync the interface
-          if (psFactory->timeStarted != ACTION_START_TIME AND psFactory->psSubject) psFactory->powerAccrued = static_cast<DROID_TEMPLATE *>(psFactory->psSubject)->powerPoints;
+          if (psFactory->timeStarted != ACTION_START_TIME && psFactory->psSubject) psFactory->powerAccrued = static_cast<DROID_TEMPLATE *>(psFactory->psSubject)->powerPoints;
         }
         if (version >= VERSION_21)//version 21
           //reset command id in loadStructSetPointers
@@ -5365,7 +5365,7 @@ BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructure
           }
         }
         //if started research, set powerAccrued = powerRequired
-        if (psResearch->timeStarted != ACTION_START_TIME AND psResearch->psSubject) psResearch->powerAccrued = static_cast<RESEARCH *>(psResearch->psSubject)->researchPower;
+        if (psResearch->timeStarted != ACTION_START_TIME && psResearch->psSubject) psResearch->powerAccrued = static_cast<RESEARCH *>(psResearch->psSubject)->researchPower;
         break;
       case REF_POWER_GEN:
         //adjust the module structures IMD
@@ -5710,7 +5710,7 @@ BOOL loadStructSetPointers(void)
                 psRepair->psObj = getBaseObjFromId((UDWORD) psRepair->psObj);
                 //if the build has started set the powerAccrued = 
                 //powerRequired to sync the interface
-                if (psRepair->timeStarted != ACTION_START_TIME AND psRepair->psObj) psRepair->powerAccrued = powerReqForDroidRepair((DROID *) psRepair->psObj);
+                if (psRepair->timeStarted != ACTION_START_TIME && psRepair->psObj) psRepair->powerAccrued = powerReqForDroidRepair((DROID *) psRepair->psObj);
               }
               break;
             case REF_REARM_PAD:
@@ -5790,7 +5790,7 @@ BOOL loadSaveFeatureV2(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures)
     {
       statInc = getStatFromNamePreV7(TRUE, psSaveFeature->name);
 
-      if (statInc < 0 OR statInc
+      if (statInc < 0 || statInc
       >
       numFeatureStats
       )
@@ -5926,7 +5926,7 @@ BOOL loadSaveFeatureV14(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures,
       {
         pFeature->visible[i] = psSaveFeature->visible[i];
         //set the Tile flag if visible for the selectedPlayer
-        if ((i == selectedPlayer) AND (pFeature->visible[i] == UBYTE_MAX)) setFeatTileDraw(pFeature);
+        if ((i == selectedPlayer) && (pFeature->visible[i] == UBYTE_MAX)) setFeatTileDraw(pFeature);
       }
     }
   }
@@ -5994,7 +5994,7 @@ BOOL loadSaveFeatureV(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures, U
     {
       pFeature->visible[i] = psSaveFeature->visible[i];
       //set the Tile flag if visible for the selectedPlayer
-      if ((i == selectedPlayer) AND (pFeature->visible[i] == UBYTE_MAX)) setFeatTileDraw(pFeature);
+      if ((i == selectedPlayer) && (pFeature->visible[i] == UBYTE_MAX)) setFeatTileDraw(pFeature);
     }
   }
   return TRUE;
@@ -6385,7 +6385,7 @@ BOOL loadSaveTemplateV(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates)
       compInc = getCompFromName(i, psSaveTemplate->asParts[i]);
 
       //HACK to get the game to load when ECMs, Sensors or RepairUnits have been deleted
-      if (compInc < 0 AND (i == COMP_ECM OR i == COMP_SENSOR OR i == COMP_REPAIRUNIT))
+      if (compInc < 0 && (i == COMP_ECM || i == COMP_SENSOR || i == COMP_REPAIRUNIT))
       {
         //set the ECM to be the defaultECM ...
         if (i == COMP_ECM) compInc = aDefaultECM[psSaveTemplate->player];
@@ -6704,7 +6704,7 @@ BOOL loadSaveCompListV9(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, 
         psSaveCompList->type = COMP_WEAPON;
     }
 
-    if (psSaveCompList->type < 0 OR psSaveCompList->type > COMP_NUMCOMPONENTS)
+    if (psSaveCompList->type < 0 || psSaveCompList->type > COMP_NUMCOMPONENTS)
       //ignore this record
       continue;
 
@@ -6713,7 +6713,7 @@ BOOL loadSaveCompListV9(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, 
     if (compInc < 0)
       //ignore this record
       continue;
-    if (psSaveCompList->state != UNAVAILABLE AND psSaveCompList->state != AVAILABLE AND psSaveCompList->state != FOUND)
+    if (psSaveCompList->state != UNAVAILABLE && psSaveCompList->state != AVAILABLE && psSaveCompList->state != FOUND)
       //ignore this record
       continue;
     if (psSaveCompList->player > MAX_PLAYERS)
@@ -6741,7 +6741,7 @@ BOOL loadSaveCompListV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, U
   {
     auto psSaveCompList = (SAVE_COMPLIST *) pFileData;
 
-    if (psSaveCompList->type < 0 OR psSaveCompList->type > COMP_NUMCOMPONENTS)
+    if (psSaveCompList->type < 0 || psSaveCompList->type > COMP_NUMCOMPONENTS)
       //ignore this record
       continue;
 
@@ -6750,7 +6750,7 @@ BOOL loadSaveCompListV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, U
     if (compInc < 0)
       //ignore this record
       continue;
-    if (psSaveCompList->state != UNAVAILABLE AND psSaveCompList->state != AVAILABLE AND psSaveCompList->state != FOUND)
+    if (psSaveCompList->state != UNAVAILABLE && psSaveCompList->state != AVAILABLE && psSaveCompList->state != FOUND)
       //ignore this record
       continue;
     if (psSaveCompList->player > MAX_PLAYERS)
@@ -6965,7 +6965,7 @@ BOOL loadSaveStructTypeListV7(uint8_t *pFileData, UDWORD filesize, UDWORD numRec
     if (!found)
       //ignore this record
       continue;
-    if (psSaveStructList->state != UNAVAILABLE AND psSaveStructList->state != AVAILABLE AND psSaveStructList->state != FOUND)
+    if (psSaveStructList->state != UNAVAILABLE && psSaveStructList->state != AVAILABLE && psSaveStructList->state != FOUND)
       //ignore this record
       continue;
     if (psSaveStructList->player > MAX_PLAYERS)
@@ -7009,7 +7009,7 @@ BOOL loadSaveStructTypeListV(uint8_t *pFileData, UDWORD filesize, UDWORD numReco
     if (!found)
       //ignore this record
       continue;
-    if (psSaveStructList->state != UNAVAILABLE AND psSaveStructList->state != AVAILABLE AND psSaveStructList->state != FOUND)
+    if (psSaveStructList->state != UNAVAILABLE && psSaveStructList->state != AVAILABLE && psSaveStructList->state != FOUND)
       //ignore this record
       continue;
     if (psSaveStructList->player > MAX_PLAYERS)
@@ -7281,7 +7281,7 @@ BOOL loadSaveMessageV(uint8_t *pFileData, UDWORD filesize, UDWORD numMessages, U
   {
 #ifndef COVERMOUNT
     //if we're loading in a CamStart or a CamChange then we're not interested in any saved messages
-    if (levelType == LDS_CAMSTART OR levelType == LDS_CAMCHANGE)
+    if (levelType == LDS_CAMSTART || levelType == LDS_CAMCHANGE)
 #endif
       return TRUE;
   }
@@ -8276,7 +8276,7 @@ BOOL loadScriptState(char *pFileName)
 void setMapScroll()
 {
   //if loading in a pre version5 then scroll values will not have been set up so set to max poss
-  if (width == 0 AND height == 0)
+  if (width == 0 && height == 0)
   {
     scrollMinX = 0;
     scrollMaxX = mapWidth;

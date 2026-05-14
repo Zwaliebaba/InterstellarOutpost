@@ -141,7 +141,7 @@ struct RESEARCH_FACILITY
 struct FACTORY
 {
   uint8_t capacity;			/* The max size of body the factory can produce*/
-  uint8_t quantity;			/* The number of droids to produce OR for selectedPlayer, how many loops to perform*/
+  uint8_t quantity;			/* The number of droids to produce || for selectedPlayer, how many loops to perform*/
   uint8_t loopsPerformed;		/* how many times the loop has been performed*/
   uint8_t productionOutput;	/* Droid Build Points Produced Per  Build Cycle*/
   UDWORD powerAccrued;		/* used to keep track of power before building a droid*/

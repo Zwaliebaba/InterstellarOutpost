@@ -31,7 +31,7 @@ BOOL bridgeValid(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY)
   BOOL yBridge = ((startY == endY) ? TRUE : FALSE);
 
   /* At least one axis must be constant */
-  if (!xBridge AND !yBridge)
+  if (!xBridge && !yBridge)
     /*	Bridge isn't straight - this shouldn't have been passed
 			in, but better safe than sorry! */
     return (FALSE);
@@ -40,7 +40,7 @@ BOOL bridgeValid(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY)
   UDWORD bridgeLength = (xBridge ? fabs(startY - endY) : fabs(startX - endX));
 
   /* check it's not too long or short */
-  if (bridgeLength < MINIMUM_BRIDGE_SPAN OR bridgeLength > MAXIMUM_BRIDGE_SPAN)
+  if (bridgeLength < MINIMUM_BRIDGE_SPAN || bridgeLength > MAXIMUM_BRIDGE_SPAN)
     /* Cry out */
     return (FALSE);
 
@@ -79,7 +79,7 @@ BOOL renderBridgeSection(const STRUCTURE* _psStructure)
   iVector dv;
 
   /* Bomb out if it's not visible and there's no active god mode */
-  if (!_psStructure->visible[selectedPlayer] AND !godMode)
+  if (!_psStructure->visible[selectedPlayer] && !godMode)
     return (FALSE);
 
   /* Get it's x and y coordinates so we don't have to deref. struct later */

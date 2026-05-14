@@ -309,7 +309,7 @@ BOOL _moveDroidToBase(DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation)
 	fpathSetDirectRoute(psDroid, (SDWORD)x, (SDWORD)y);
 #else
   //in multiPlayer make Transporter move like the vtols
-  if (psDroid->droidType == DROID_TRANSPORTER AND game.maxPlayers == 0)
+  if (psDroid->droidType == DROID_TRANSPORTER && game.maxPlayers == 0)
   {
     fpathSetDirectRoute((BASE_OBJECT*)psDroid, static_cast<SDWORD>(x), static_cast<SDWORD>(y));
     psDroid->sMove.Status = MOVENAVIGATE;
@@ -317,7 +317,7 @@ BOOL _moveDroidToBase(DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation)
     psDroid->sMove.psFormation = nullptr;
     return TRUE;
   }
-  if (vtolDroid(psDroid) OR (game.maxPlayers > 0 AND psDroid->droidType == DROID_TRANSPORTER))
+  if (vtolDroid(psDroid) || (game.maxPlayers > 0 && psDroid->droidType == DROID_TRANSPORTER))
   {
     fpathSetDirectRoute((BASE_OBJECT*)psDroid, static_cast<SDWORD>(x), static_cast<SDWORD>(y));
     retVal = FPR_OK;
@@ -688,8 +688,8 @@ void updateDroidOrientation(DROID* psDroid)
   ASSERT_TEXT(psDroid->x < (mapWidth << TILE_SHIFT), "mapHeight: x coordinate bigger than map width");
   ASSERT_TEXT(psDroid->y < (mapHeight<< TILE_SHIFT), "mapHeight: y coordinate bigger than map height");
 
-  //if(psDroid->droidType == DROID_PERSON OR psDroid->droidType == DROID_CYBORG OR
-  if (psDroid->droidType == DROID_PERSON OR cyborgDroid(psDroid) OR psDroid->droidType == DROID_TRANSPORTER)
+  //if(psDroid->droidType == DROID_PERSON || psDroid->droidType == DROID_CYBORG ||
+  if (psDroid->droidType == DROID_PERSON || cyborgDroid(psDroid) || psDroid->droidType == DROID_TRANSPORTER)
     /* These guys always stand upright */
     return;
 
@@ -1396,7 +1396,7 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, SDWORD tarDir
     if (fpathBlockingTile(horizX, horizY) && fpathBlockingTile(vertX, vertY))
     {
       // in a corner - choose an arbitrary slide
-      if (ONEINTWO)
+      if (rand() % 2 == 0)
       {
         *pmx = MAKEFRACT(0);
         *pmy = -*pmy;
@@ -3505,7 +3505,7 @@ BOOL moveCheckDroidMovingAndVisible(AUDIO_SAMPLE* psSample)
   
   /* check for dead, not moving or invisible to player */
   if (psDroid->died || moveDroidStopped(psDroid, 0) || (psDroid->droidType == DROID_TRANSPORTER && psDroid->order == DORDER_NONE) || !(psDroid->
-    visible[selectedPlayer] OR godMode))
+    visible[selectedPlayer] || godMode))
   {
     psDroid->iAudioID = NO_SOUND;
     return FALSE;
@@ -3520,7 +3520,7 @@ void movePlayDroidMoveAudio(DROID* psDroid)
   uint8_t iPropType = 0;
 
   
-  if ((psDroid != nullptr) && (psDroid->visible[selectedPlayer] OR godMode))
+  if ((psDroid != nullptr) && (psDroid->visible[selectedPlayer] || godMode))
   {
     iPropType = asPropulsionStats[(psDroid)->asBits[COMP_PROPULSION].nStat].propulsionType;
     psPropType = &asPropulsionTypes[iPropType];
@@ -3604,7 +3604,7 @@ void movePlayAudio(DROID* psDroid, BOOL bStarted, BOOL bStoppedBefore, SDWORD iM
     return;
   }
 
-  if ((iAudioID != NO_SOUND) && (psDroid->visible[selectedPlayer] OR godMode))
+  if ((iAudioID != NO_SOUND) && (psDroid->visible[selectedPlayer] || godMode))
     if (audio_PlayObjDynamicTrack(psDroid, iAudioID, pAudioCallback))
       psDroid->iAudioID = iAudioID;
 }
@@ -4096,7 +4096,7 @@ void moveUpdateDroid(DROID* psDroid)
   if (TERRAIN_TYPE(mapTile(psDroid->x/TILE_UNITS,psDroid->y/TILE_UNITS)) == TER_WATER)
     updateDroidOrientation(psDroid);
 
-  if ((psDroid->inFire AND psDroid->type != DROID_PERSON) AND psDroid->visible[selectedPlayer])
+  if ((psDroid->inFire && psDroid->type != DROID_PERSON) && psDroid->visible[selectedPlayer])
   {
     pos.x = psDroid->x + (18 - rand() % 36);
     pos.z = psDroid->y + (18 - rand() % 36);

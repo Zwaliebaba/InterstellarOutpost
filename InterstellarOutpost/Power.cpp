@@ -187,7 +187,7 @@ UDWORD updateExtractedPower(STRUCTURE* psBuilding)
 
   //only extracts points whilst its active ie associated with a power gen
   //and has got some power to extract
-  if (pResExtractor->active AND pResExtractor->power)
+  if (pResExtractor->active && pResExtractor->power)
   {
     timeDiff = gameTime - pResExtractor->timeLastUpdated;
     //add modifier according to difficulty level
@@ -283,10 +283,10 @@ void updatePlayerPower(UDWORD player)
 
   //for (psStruct = psList; psStruct != NULL; psStruct = psStruct->psNext)
   for (psStruct = powerStructList(static_cast<uint8_t>(player)); psStruct != nullptr; psStruct = psStruct->psNext)
-    if (psStruct->pStructureType->type == REF_POWER_GEN AND psStruct->status == SS_BUILT)
+    if (psStruct->pStructureType->type == REF_POWER_GEN && psStruct->status == SS_BUILT)
       updateCurrentPower((POWER_GEN*)psStruct->pFunctionality, player);
   //check that the psLastPowered hasn't died
-  if (asPower[player]->psLastPowered AND asPower[player]->psLastPowered->died)
+  if (asPower[player]->psLastPowered && asPower[player]->psLastPowered->died)
     asPower[player]->psLastPowered = nullptr;
 }
 
@@ -473,7 +473,7 @@ BOOL accruePower(BASE_OBJECT* psObject)
           psRepair = (REPAIR_FACILITY*)psStructure->pFunctionality;
           psDroid = (DROID*)psRepair->psObj;
         //check the droid hasn't died in the meantime
-          if (psRepair->psObj AND psRepair->psObj->died)
+          if (psRepair->psObj && psRepair->psObj->died)
             psRepair->psObj = nullptr;
           if (psRepair->psObj)
           {
@@ -512,7 +512,7 @@ BOOL accruePower(BASE_OBJECT* psObject)
         case DROID_CONSTRUCT:
         case DROID_CYBORG_CONSTRUCT:
           //check trying to build something (and that hasn't been blown up)
-          if (DroidIsBuilding(psDroid) AND psDroid->psTarget AND !psDroid->psTarget->died)
+          if (DroidIsBuilding(psDroid) && psDroid->psTarget && !psDroid->psTarget->died)
           {
             //powerDiff = ((STRUCTURE *)psDroid->psTarget)->pStructureType->
             //    powerToBuild - ((STRUCTURE *)psDroid->psTarget)->
@@ -545,11 +545,11 @@ BOOL accruePower(BASE_OBJECT* psObject)
           else
           {
             //might have guard order but action of repair
-            if (orderState(psDroid, DORDER_GUARD) AND psDroid->action == DACTION_DROIDREPAIR)
+            if (orderState(psDroid, DORDER_GUARD) && psDroid->action == DACTION_DROIDREPAIR)
               psTarget = (DROID*)psDroid->psActionTarget;
           }
         //check the droid hasn't died in the meantime
-          if (psTarget AND psTarget->died)
+          if (psTarget && psTarget->died)
           {
             psDroid->psTarget = nullptr;
             psTarget = nullptr;
@@ -628,7 +628,7 @@ STRUCTURE* getRExtractor(STRUCTURE* psStruct)
 
       if (!psStruct)
         return (psCurr);
-      if (psCurr != psStruct AND bGonePastIt)
+      if (psCurr != psStruct && bGonePastIt)
         return (psCurr);
 
       if (psCurr == psStruct)
@@ -703,7 +703,7 @@ void powerCheck(BOOL bBeforePowerUsed, uint8_t player)
     /*check to see if we've been thru the whole list of structures and 
     droids and not reset the lastPowered object in the power structure and
     there was some power at the start of the loop to use*/
-    if (psLastPowered != nullptr AND psLastPowered == asPower[player]->psLastPowered AND bPowerBefore)
+    if (psLastPowered != nullptr && psLastPowered == asPower[player]->psLastPowered && bPowerBefore)
     {
       Fatal("powerCheck: trouble at mill!");
       //initialise so something can have some power next cycle

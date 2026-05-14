@@ -106,7 +106,7 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
         /*HACK HACK HACK! 
         if its a 'tall thin (ie tower)' structure stat with something on 
         the top - offset the position to show the object on top*/
-        if (((STRUCTURE_STATS*)psResearch->psStat)->pIMD->nconnectors AND getStructureStatHeight((STRUCTURE_STATS*)psResearch->psStat) > TOWER_HEIGHT)
+        if (((STRUCTURE_STATS*)psResearch->psStat)->pIMD->nconnectors && getStructureStatHeight((STRUCTURE_STATS*)psResearch->psStat) > TOWER_HEIGHT)
           Position.y -= 30;
       }
       else if (basePlateSize == 2)

@@ -51,7 +51,7 @@ using ORDBUTTONTYPE = enum
   ORD_BTYPE_BOOLEAN_DEPEND,	// Clicking on a button toggles it's state, button
   // is only enabled if previous button is down.
   ORD_BTYPE_BOOLEAN_COMBINE,	// Clicking on a button toggles it's state, all
-  // the buttons states are OR'ed together to get the order state
+  // the buttons states are ||'ed together to get the order state
 };
 
 using ORDBUTTONCLASS = enum
@@ -833,7 +833,7 @@ static BOOL BuildSelectedDroidList(void)
   DROID* psDroid;
 
   for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-    //		if(psDroid->selected AND psDroid->sDisplay.frameNumber == currentGameFrame) {
+    //		if(psDroid->selected && psDroid->sDisplay.frameNumber == currentGameFrame) {
     if (psDroid->selected)
       if (NumSelectedDroids < MAX_SELECTED_DROIDS)
       {
@@ -856,7 +856,7 @@ static BOOL BuildSelectedDroidList(void)
 
     for (psStruct = apsStructLists[selectedPlayer]; psStruct; psStruct = psStruct->psNext)
     {
-        if (psStruct->selected AND StructIsFactory(psStruct))
+        if (psStruct->selected && StructIsFactory(psStruct))
         {
             //found one - set as one to use for the interface
             psSelectedFactory = psStruct;

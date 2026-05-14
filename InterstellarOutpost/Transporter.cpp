@@ -184,7 +184,7 @@ static BOOL _intAddTransporter(DROID* psSelected, BOOL offWorld)
   /*if transporter has died - close the interface - this can only happen in 
   multiPlayer where the transporter can be killed*/
   if (bMultiPlayer)
-    if (psCurrTransporter AND psCurrTransporter->died AND psCurrTransporter->died != NOT_CURRENT_LIST)
+    if (psCurrTransporter && psCurrTransporter->died && psCurrTransporter->died != NOT_CURRENT_LIST)
     {
       intRemoveTransNoAnim();
       return TRUE;
@@ -386,7 +386,7 @@ BOOL intAddTransporterLaunch(DROID* psDroid)
     return FALSE;
 
   //when full flash the transporter button
-  if (psCurrTransporter AND psCurrTransporter->psGroup)
+  if (psCurrTransporter && psCurrTransporter->psGroup)
   {
     capacity = TRANSPORTER_CAPACITY;
     for (psCurr = psCurrTransporter->psGroup->psList; psCurr != nullptr; psCurr = psNext)
@@ -440,7 +440,7 @@ BOOL intAddTransButtonForm(void)
   /*work out the number of buttons */
   for (psDroid = transInterfaceDroidList(); psDroid; psDroid = psDroid->psNext)
     //only interested in Transporter droids
-    if (psDroid->droidType == DROID_TRANSPORTER AND (psDroid->action != DACTION_TRANSPORTOUT && psDroid->action != DACTION_TRANSPORTIN))
+    if (psDroid->droidType == DROID_TRANSPORTER && (psDroid->action != DACTION_TRANSPORTOUT && psDroid->action != DACTION_TRANSPORTIN))
     {
       //set the first Transporter to be the current one if not already set
       if (psCurrTransporter == nullptr)
@@ -485,7 +485,7 @@ BOOL intAddTransButtonForm(void)
   //add each button
   //transID = 0;
   for (psDroid = transInterfaceDroidList(); psDroid; psDroid = psDroid->psNext)
-    if (psDroid->droidType == DROID_TRANSPORTER AND (psDroid->action != DACTION_TRANSPORTOUT && psDroid->action != DACTION_TRANSPORTIN))
+    if (psDroid->droidType == DROID_TRANSPORTER && (psDroid->action != DACTION_TRANSPORTOUT && psDroid->action != DACTION_TRANSPORTIN))
     {
       /* Set the tip and add the button */
       //			sBFormInit.pTip = psDroid->pName;
@@ -610,7 +610,7 @@ BOOL intAddTransContentsForm(void)
   //add each button
   //transID = 0;
   if (psCurrTransporter != nullptr)
-    for (psDroid = psCurrTransporter->psGroup->psList; psDroid != nullptr AND psDroid != psCurrTransporter; psDroid = psNext)
+    for (psDroid = psCurrTransporter->psGroup->psList; psDroid != nullptr && psDroid != psCurrTransporter; psDroid = psNext)
     {
       psNext = psDroid->psGrpNext;
       /* Set the tip and add the button */
@@ -908,7 +908,7 @@ UDWORD calcRemainingCapacity(DROID* psTransporter)
   if ((psTransporter->died) && (psTransporter->died != NOT_CURRENT_LIST))
     return 0;
 
-  for (psDroid = psTransporter->psGroup->psList; psDroid != nullptr AND psDroid != psTransporter; psDroid = psNext)
+  for (psDroid = psTransporter->psGroup->psList; psDroid != nullptr && psDroid != psTransporter; psDroid = psNext)
   {
     psNext = psDroid->psGrpNext;
     capacity -= transporterSpaceRequired(psDroid);
@@ -1021,7 +1021,7 @@ static void _intProcessTransporter(UDWORD id)
   else if (id >= IDTRANS_CONTSTART && id <= IDTRANS_CONTEND)
   {
     //got to have a current transporter for this to work - and can't be flying
-    if (psCurrTransporter != nullptr AND !transporterFlying(psCurrTransporter))
+    if (psCurrTransporter != nullptr && !transporterFlying(psCurrTransporter))
     {
       transporterRemoveDroid(id);
       /*refresh the Contents list */
@@ -1044,7 +1044,7 @@ static void _intProcessTransporter(UDWORD id)
   else if (id >= IDTRANS_DROIDSTART && id <= IDTRANS_DROIDEND)
   {
     //got to have a current transporter for this to work - and can't be flying
-    if (psCurrTransporter != nullptr AND !transporterFlying(psCurrTransporter))
+    if (psCurrTransporter != nullptr && !transporterFlying(psCurrTransporter))
       intTransporterAddDroid(id);
     /*don't need to explicitly refresh here since intRefreshScreen() 
           is called by intTransporterAddDroid()*/
@@ -1173,7 +1173,7 @@ void setCurrentTransporter(UDWORD id)
 
   //loop thru all the droids to find the selected one
   for (psDroid = transInterfaceDroidList(); psDroid != nullptr; psDroid = psDroid->psNext)
-    if (psDroid->droidType == DROID_TRANSPORTER AND (psDroid->action != DACTION_TRANSPORTOUT && psDroid->action != DACTION_TRANSPORTIN))
+    if (psDroid->droidType == DROID_TRANSPORTER && (psDroid->action != DACTION_TRANSPORTOUT && psDroid->action != DACTION_TRANSPORTIN))
     {
       if (currID == id)
         break;
@@ -1198,7 +1198,7 @@ void transporterRemoveDroid(UDWORD id)
   ASSERT_TEXT(psCurrTransporter != NULL, "transporterRemoveUnit:can't remove units");
 
   currID = IDTRANS_CONTSTART;
-  for (psDroid = psCurrTransporter->psGroup->psList; psDroid != nullptr AND psDroid != psCurrTransporter; psDroid = psNext)
+  for (psDroid = psCurrTransporter->psGroup->psList; psDroid != nullptr && psDroid != psCurrTransporter; psDroid = psNext)
   {
     psNext = psDroid->psGrpNext;
     if (currID == id)
@@ -1320,7 +1320,7 @@ BOOL checkTransporterSpace(DROID* psTransporter, DROID* psAssigned)
 
   //work out how much space is currently left
   capacity = TRANSPORTER_CAPACITY;
-  for (psDroid = psTransporter->psGroup->psList; psDroid != nullptr AND psDroid != psTransporter; psDroid = psNext)
+  for (psDroid = psTransporter->psGroup->psList; psDroid != nullptr && psDroid != psTransporter; psDroid = psNext)
   {
     psNext = psDroid->psGrpNext;
     capacity -= transporterSpaceRequired(psDroid);
@@ -1464,7 +1464,7 @@ BOOL updateTransporter(DROID* psTransporter)
   /*if the transporter (selectedPlayer only) is moving droids to safety and 
     all remaining droids are destoyed then we need to flag the end of mission
     as long as we're not flying out*/
-  if (psTransporter->player == selectedPlayer AND getDroidsToSafetyFlag() AND psTransporter->action != DACTION_TRANSPORTOUT)
+  if (psTransporter->player == selectedPlayer && getDroidsToSafetyFlag() && psTransporter->action != DACTION_TRANSPORTOUT)
     //if there aren't any droids left...
     if (!missionDroidsRemaining(selectedPlayer))
     {
@@ -1485,7 +1485,7 @@ BOOL updateTransporter(DROID* psTransporter)
   // if we're coming back for more droids then we want the transporter to 
   // fly to edge of map before turning round again
   if (psTransporter->sMove.Status == MOVEINACTIVE || psTransporter->sMove.Status == MOVEHOVER || (psTransporter->action == DACTION_TRANSPORTOUT && !
-    missionIsOffworld() && (gameTime > transporterGetLaunchTime() + TRANSPORTOUT_TIME) AND !getDroidsToSafetyFlag()))
+    missionIsOffworld() && (gameTime > transporterGetLaunchTime() + TRANSPORTOUT_TIME) && !getDroidsToSafetyFlag()))
   {
     audio_StopObjTrack(psTransporter, ID_SOUND_BLIMP_FLIGHT);
     if (psTransporter->action == DACTION_TRANSPORTIN)
@@ -1494,10 +1494,10 @@ BOOL updateTransporter(DROID* psTransporter)
 
     //DON@T PLAY AUDIO FOR THE FIRST TRANSPORTER LOAD...AB 9/2/99
     //show if selectedPlayer's transporter
-    //if ( onMission && psTransporter->action == DACTION_TRANSPORTIN AND 
+    //if ( onMission && psTransporter->action == DACTION_TRANSPORTIN && 
     //    psTransporter->player == selectedPlayer)
     //changed onMission to missionForReInforcements() to cater for cam2A/cam3A - AB 4/2/99
-    if (!bFirstTransporter AND missionForReInforcements() AND psTransporter->action == DACTION_TRANSPORTIN AND psTransporter->player ==
+    if (!bFirstTransporter && missionForReInforcements() && psTransporter->action == DACTION_TRANSPORTIN && psTransporter->player ==
       selectedPlayer)
     {
       //play reinforcements have arrived message
@@ -1650,13 +1650,13 @@ BOOL transporterFlying(DROID* psTransporter)
 {
     ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "transporterFlying: Droid is not a Transporter");
 
-  if (psTransporter->order == DORDER_TRANSPORTOUT OR psTransporter->order == DORDER_TRANSPORTIN OR psTransporter->order == DORDER_TRANSPORTRETURN OR
+  if (psTransporter->order == DORDER_TRANSPORTOUT || psTransporter->order == DORDER_TRANSPORTIN || psTransporter->order == DORDER_TRANSPORTRETURN ||
     //in multiPlayer mode the Transporter can be moved around
-    (bMultiPlayer AND psTransporter->order == DORDER_MOVE) OR
+    (bMultiPlayer && psTransporter->order == DORDER_MOVE) ||
     //in multiPlayer mode the Transporter can be moved and emptied!
-    (bMultiPlayer AND psTransporter->order == DORDER_DISEMBARK) OR
+    (bMultiPlayer && psTransporter->order == DORDER_DISEMBARK) ||
     //in multiPlayer, cannot select transporter whilst flying
-    (bMultiPlayer AND psTransporter->order == DORDER_NONE AND psTransporter->sMove.iVertSpeed != 0))
+    (bMultiPlayer && psTransporter->order == DORDER_NONE && psTransporter->sMove.iVertSpeed != 0))
     return TRUE;
   return FALSE;
 }

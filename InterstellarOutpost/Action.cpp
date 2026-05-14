@@ -573,7 +573,7 @@ void actionUpdateTransporter(DROID* psDroid)
   }
 
   //check the target hasn't become one the same player ID - Electronic Warfare
-  if (psDroid->psActionTarget != nullptr AND psDroid->player == psDroid->psActionTarget->player)
+  if (psDroid->psActionTarget != nullptr && psDroid->player == psDroid->psActionTarget->player)
     psDroid->psActionTarget = nullptr;
 
   /* check for weapon */
@@ -866,7 +866,7 @@ void actionUpdateDroid(DROID* psDroid)
     break;
   case DACTION_TRANSPORTWAITTOFLYIN:
     //if we're moving droids to safety and currently waiting to fly back in, see if time is up
-    if (psDroid->player == selectedPlayer AND getDroidsToSafetyFlag())
+    if (psDroid->player == selectedPlayer && getDroidsToSafetyFlag())
     {
       if (static_cast<SDWORD>(mission.ETA - (gameTime - missionGetReinforcementTime())) <= 0)
       {
@@ -898,7 +898,7 @@ void actionUpdateDroid(DROID* psDroid)
       psDroid->action = DACTION_NONE;
       //if vtol and offworld and empty - 'magic' it back home!
       /*			alternatively - lets not - John.
-      if (vtolEmpty(psDroid) AND missionIsOffworld())
+      if (vtolEmpty(psDroid) && missionIsOffworld())
       {
         //check has reached LZ
         xdiff = (SDWORD)psDroid->x - (SDWORD)psDroid->actionX;
@@ -1694,7 +1694,7 @@ void actionUpdateDroid(DROID* psDroid)
   case DACTION_FIRESUPPORT:
     //can be either a droid or a structure now - AB 7/10/98
     ASSERT_TEXT(
-      (psDroid->psTarget->type == OBJ_DROID OR psDroid->psTarget->type == OBJ_STRUCTURE) && (psDroid->psTarget->player == psDroid -> player
+      (psDroid->psTarget->type == OBJ_DROID || psDroid->psTarget->type == OBJ_STRUCTURE) && (psDroid->psTarget->player == psDroid -> player
       ), "DACTION_FIRESUPPORT: incorrect target type");
     {
       //don't move VTOL's
@@ -1949,14 +1949,14 @@ static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
     if (electronicDroid(psDroid))
     {
       //check for low or zero resistance - just zero resistance!
-      if (psAction->psObj->type == OBJ_STRUCTURE AND (!validStructResistance((STRUCTURE*)psAction->psObj)))
+      if (psAction->psObj->type == OBJ_STRUCTURE && (!validStructResistance((STRUCTURE*)psAction->psObj)))
       {
         //structure is low resistance already so don't attack
         psDroid->action = DACTION_NONE;
         break;
       }
       //in multiPlayer cannot electronically attack a tranporter
-      if (bMultiPlayer AND psAction->psObj->type == OBJ_DROID AND ((DROID*)psAction->psObj)->droidType == DROID_TRANSPORTER)
+      if (bMultiPlayer && psAction->psObj->type == OBJ_DROID && ((DROID*)psAction->psObj)->droidType == DROID_TRANSPORTER)
       {
         psDroid->action = DACTION_NONE;
         break;
@@ -2337,7 +2337,7 @@ BOOL actionVTOLLandingPos(DROID* psDroid, UDWORD* px, UDWORD* py)
       for (SDWORD j = startY; j <= endY; j++)
       {
         /* Test only perimeter as internal tested previous iteration */
-        if (i == startX OR i == endX OR j == startY OR j == endY)
+        if (i == startX || i == endX || j == startY || j == endY)
         {
           /* Good enough? */
           if (vtolLandingTile(i, j))

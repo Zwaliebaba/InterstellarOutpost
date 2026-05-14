@@ -890,7 +890,7 @@ static void ProcessDroidOrder(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWOR
     {
       case OBJ_DROID:
         psObj = nullptr;
-        for (i = 0; i < MAX_PLAYERS AND !psObj; i++)
+        for (i = 0; i < MAX_PLAYERS && !psObj; i++)
         {
           for (pD = apsDroidLists[i]; (pD) && (pD->id != destid); pD = pD->psNext);
           if (pD)

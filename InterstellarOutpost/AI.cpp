@@ -76,7 +76,7 @@ BOOL aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj)
         if (bMultiPlayer)
         {
           //if not electronic then valid target
-          if (!electronic OR (electronic AND ((DROID*)psObj)->droidType != DROID_TRANSPORTER))
+          if (!electronic || (electronic && ((DROID*)psObj)->droidType != DROID_TRANSPORTER))
           {
             //only a valid target if NOT a transporter
             psTarget = psObj;
@@ -95,7 +95,7 @@ BOOL aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj)
         {
           /*don't want to target structures with resistance of zero if 
                     using electronic warfare*/
-          //					if (((STRUCTURE *)psObj)->pStructureType->resistance != 0)// AND
+          //					if (((STRUCTURE *)psObj)->pStructureType->resistance != 0)// &&
           //((STRUCTURE *)psObj)->resistance >= (SDWORD)(((STRUCTURE *)
           //psObj)->pStructureType->resistance))
           //((STRUCTURE *)psObj)->resistance >= (SDWORD)
@@ -391,7 +391,7 @@ BOOL aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
       radSquared = ((DROID*)psObj)->sensorRange * ((DROID*)psObj)->sensorRange;
       break;
     case OBJ_STRUCTURE:
-      if (!(structStandardSensor((STRUCTURE*)psObj) OR structVTOLSensor((STRUCTURE*)psObj)))
+      if (!(structStandardSensor((STRUCTURE*)psObj) || structVTOLSensor((STRUCTURE*)psObj)))
         // to be used for Standard and VTOL intercept Turret Sensors only
         return FALSE;
       radSquared = ((STRUCTURE*)psObj)->sensorRange * ((STRUCTURE*)psObj)->sensorRange;
@@ -580,11 +580,11 @@ BOOL validTarget(BASE_OBJECT* psObject, BASE_OBJECT* psTarget)
   }
 
   //if target is in the air and you can shoot in the air - OK
-  if (bTargetInAir AND (surfaceToAir & SHOOT_IN_AIR))
+  if (bTargetInAir && (surfaceToAir & SHOOT_IN_AIR))
     bValidTarget = TRUE;
 
   //if target is on the ground and can shoot at it - OK
-  if (!bTargetInAir AND (surfaceToAir & SHOOT_ON_GROUND))
+  if (!bTargetInAir && (surfaceToAir & SHOOT_ON_GROUND))
     bValidTarget = TRUE;
 
   return bValidTarget;

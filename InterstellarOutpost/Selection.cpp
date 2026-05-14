@@ -131,7 +131,7 @@ UDWORD selSelectAllSameProp(UDWORD player, PROPULSION_TYPE propType, BOOL bOnScr
       /* Get the propulsion type */
       psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
             /* Same as that asked for - don't want Transporters*/
-      if (psPropStats->propulsionType == propType AND psDroid->droidType != DROID_TRANSPORTER)
+      if (psPropStats->propulsionType == propType && psDroid->droidType != DROID_TRANSPORTER)
       {
         psDroid->selected = TRUE;
         count++;
@@ -267,7 +267,7 @@ void selNextSpecifiedUnit(UDWORD unitType)
   DROID* psFirst;
   BOOL bLaterInList, bMatch;
 
-  for (psCurr = apsDroidLists[selectedPlayer], psFirst = nullptr, psResult = nullptr, bLaterInList = FALSE; psCurr AND !psResult; psCurr = psCurr->
+  for (psCurr = apsDroidLists[selectedPlayer], psFirst = nullptr, psResult = nullptr, bLaterInList = FALSE; psCurr && !psResult; psCurr = psCurr->
        psNext)
   {
     //if( psCurr->droidType == (SDWORD)unitType )
@@ -275,12 +275,12 @@ void selNextSpecifiedUnit(UDWORD unitType)
     bMatch = FALSE;
     if (unitType == DROID_CONSTRUCT)
     {
-      if (psCurr->droidType == DROID_CONSTRUCT OR psCurr->droidType == DROID_CYBORG_CONSTRUCT)
+      if (psCurr->droidType == DROID_CONSTRUCT || psCurr->droidType == DROID_CYBORG_CONSTRUCT)
         bMatch = TRUE;
     }
     else if (unitType == DROID_REPAIR)
     {
-      if (psCurr->droidType == DROID_REPAIR OR psCurr->droidType == DROID_CYBORG_REPAIR)
+      if (psCurr->droidType == DROID_REPAIR || psCurr->droidType == DROID_CYBORG_REPAIR)
         bMatch = TRUE;
     }
     else if (psCurr->droidType == static_cast<SDWORD>(unitType))
@@ -299,7 +299,7 @@ void selNextSpecifiedUnit(UDWORD unitType)
         psResult = psCurr;
 
         /* Only select is this isn't the old one and it's further on in list */
-      else if (psCurr != psOldRD AND bLaterInList)
+      else if (psCurr != psOldRD && bLaterInList)
         psResult = psCurr;
     }
   }
@@ -310,7 +310,7 @@ void selNextSpecifiedUnit(UDWORD unitType)
     if (psFirst)
       psResult = psFirst;
 
-  if (psResult AND !psResult->died)
+  if (psResult && !psResult->died)
   {
     selDroidDeselect(selectedPlayer);
     //		psResult->selected = TRUE;
@@ -355,9 +355,9 @@ DROID	*psFirst;
 BOOL	bLaterInList;
 	
 	for(psCurr = apsDroidLists[selectedPlayer],psFirst = NULL,psResult = NULL,bLaterInList = FALSE; 
-		psCurr AND !psResult; psCurr = psCurr->psNext)
+		psCurr && !psResult; psCurr = psCurr->psNext)
 	{
-		if( psCurr->droidType == DROID_REPAIR OR
+		if( psCurr->droidType == DROID_REPAIR ||
             psCurr->droidType == DROID_CYBORG_REPAIR )
 		{
 			
@@ -379,7 +379,7 @@ BOOL	bLaterInList;
 			}
 
 			/* Only select is this isn't the old one and it's further on in list */
-			else if(psCurr!=psOldRD AND bLaterInList)
+			else if(psCurr!=psOldRD && bLaterInList)
 			{
 				psResult = psCurr;
 			} 	
@@ -397,7 +397,7 @@ BOOL	bLaterInList;
 		}
 	}
 
-	if(psResult AND !psResult->died)
+	if(psResult && !psResult->died)
 	{
 	 	selDroidDeselect(selectedPlayer);
 //		psResult->selected = TRUE;
@@ -433,7 +433,7 @@ void selNextUnassignedUnit(void)
   DROID* psFirst;
   BOOL bLaterInList;
 
-  for (psCurr = apsDroidLists[selectedPlayer], psFirst = nullptr, psResult = nullptr, bLaterInList = FALSE; psCurr AND !psResult; psCurr = psCurr->
+  for (psCurr = apsDroidLists[selectedPlayer], psFirst = nullptr, psResult = nullptr, bLaterInList = FALSE; psCurr && !psResult; psCurr = psCurr->
        psNext)
     /* Only look at unselected ones */
     if (psCurr->group == UBYTE_MAX)
@@ -450,7 +450,7 @@ void selNextUnassignedUnit(void)
         psResult = psCurr;
 
         /* Dont choose same one again */
-      else if (psCurr != psOldNS AND bLaterInList)
+      else if (psCurr != psOldNS && bLaterInList)
         psResult = psCurr;
     }
 
@@ -459,7 +459,7 @@ void selNextUnassignedUnit(void)
     if (psFirst)
       psResult = psFirst;
 
-  if (psResult AND !psResult->died)
+  if (psResult && !psResult->died)
   {
     selDroidDeselect(selectedPlayer);
     //		psResult->selected = TRUE;
@@ -490,9 +490,9 @@ void selNextSpecifiedBuilding(UDWORD structType)
   BOOL bLaterInList;
 
   /* Firstly, start coughing if the type is invalid */
-  ASSERT_TEXT(structType>=REF_HQ AND structType<=NUM_DIFF_BUILDINGS, "Invalid structure type in selNextSpecifiedBuilding");
+  ASSERT_TEXT(structType>=REF_HQ && structType<=NUM_DIFF_BUILDINGS, "Invalid structure type in selNextSpecifiedBuilding");
 
-  for (psCurr = apsStructLists[selectedPlayer], psFirst = nullptr, psResult = nullptr, bLaterInList = FALSE; psCurr AND !psResult; psCurr = psCurr->
+  for (psCurr = apsStructLists[selectedPlayer], psFirst = nullptr, psResult = nullptr, bLaterInList = FALSE; psCurr && !psResult; psCurr = psCurr->
        psNext)
     if (psCurr->pStructureType->type == structType)
     {
@@ -502,7 +502,7 @@ void selNextSpecifiedBuilding(UDWORD structType)
         bLaterInList = TRUE;
       if (!psOldStruct)
         psResult = psCurr;
-      else if (psCurr != psOldStruct AND bLaterInList)
+      else if (psCurr != psOldStruct && bLaterInList)
         psResult = psCurr;
     }
 
@@ -510,7 +510,7 @@ void selNextSpecifiedBuilding(UDWORD structType)
     if (psFirst)
       psResult = psFirst;
 
-  if (psResult AND !psResult->died)
+  if (psResult && !psResult->died)
   {
     if (getWarCamStatus())
       camToggleStatus();

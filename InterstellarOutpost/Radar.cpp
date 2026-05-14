@@ -489,7 +489,7 @@ static void DrawRadarTiles(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD 
       WTile = psTile;
       for (j = 0; j < VisWidth; j += SizeV)
       {
-        if (TEST_TILE_VISIBLE(selectedPlayer, WTile) OR godMode)
+        if (TEST_TILE_VISIBLE(selectedPlayer, WTile) || godMode)
           *WScr = ApplyShadeToColor(tileColours[(WTile->texture & TILE_NUMMASK)], WTile->illumination, ShadeDiv);
         else
           *WScr = colBlack;
@@ -508,7 +508,7 @@ static void DrawRadarTiles(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD 
       for (j = 0; j < VisWidth; j += SizeH)
       {
         /* Only draw if discovered or in GOD mode */
-        if (TEST_TILE_VISIBLE(selectedPlayer, WTile) OR godMode)
+        if (TEST_TILE_VISIBLE(selectedPlayer, WTile) || godMode)
         {
           DWORD Val = ApplyShadeToColor(tileColours[(WTile->texture & TILE_NUMMASK)], WTile->illumination, ShadeDiv);
 
@@ -591,7 +591,7 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
 
     /* Go through all droids */
     for (psDroid = apsDroidLists[clan]; psDroid != nullptr; psDroid = psDroid->psNext)
-      if (psDroid->visible[selectedPlayer] OR godMode OR (bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(selectedPlayer, psDroid->player)))
+      if (psDroid->visible[selectedPlayer] || godMode || (bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(selectedPlayer, psDroid->player)))
       {
         x = (psDroid->x / TILE_UNITS) - RadarScrollX;
         y = (psDroid->y / TILE_UNITS) - RadarScrollY;
@@ -605,7 +605,7 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
           if ((x < VisWidth) && (y < VisHeight) && (x >= 0) && (y >= 0))
           {
             Ptr = screen + x + y * Modulus + OffsetX + OffsetY * Modulus;
-            if ((clan == selectedPlayer) AND (gameTime - psDroid->timeLastHit < HIT_NOTIFICATION))
+            if ((clan == selectedPlayer) && (gameTime - psDroid->timeLastHit < HIT_NOTIFICATION))
               col = flashCol;
             else
               col = playerCol;
@@ -632,7 +632,7 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
     flashCol = flashColours[camNum][getPlayerColour(clan)];
     /* Go through all structures */
     for (psStruct = apsStructLists[clan]; psStruct != nullptr; psStruct = psStruct->psNext)
-      if (psStruct->visible[selectedPlayer] OR godMode OR (bMultiPlayer && game.type == TEAMPLAY &&
+      if (psStruct->visible[selectedPlayer] || godMode || (bMultiPlayer && game.type == TEAMPLAY &&
         aiCheckAlliances(selectedPlayer, psStruct->player)))
       {
         x = (psStruct->x / TILE_UNITS) - RadarScrollX;
@@ -677,7 +677,7 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
         if ((SSizeV > 0) && (SSizeH > 0))
         {
           Ptr = screen + x + y * Modulus + OffsetX + OffsetY * Modulus;
-          if ((clan == selectedPlayer) AND (gameTime - psStruct->timeLastHit < HIT_NOTIFICATION))
+          if ((clan == selectedPlayer) && (gameTime - psStruct->timeLastHit < HIT_NOTIFICATION))
             col = flashCol;
           else
             col = playerCol;

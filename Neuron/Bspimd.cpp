@@ -5,7 +5,7 @@
 #include "pieTypes.h"
 #include "bspimd.h"
 
-#define BSP_BACKFACECULL	// if defined we perform the backface cull in the BSP (we get this for free (!))
+#define BSP_BACKFACECULL	// if defined we perform the backface cull in the BSP (we get this for free(!))
 
 static iVector* CurrentVertexList = nullptr;
 static int CurrentVertexListCount = 0;

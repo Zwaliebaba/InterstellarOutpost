@@ -526,13 +526,13 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
   strcpy(currentLevelName, pName);
 
   BOOL bCamChangeSaveGame = FALSE;
-  if (pSaveName AND saveType == GTYPE_SAVE_START)
+  if (pSaveName && saveType == GTYPE_SAVE_START)
     if (psNewLevel->psChange != nullptr)
       bCamChangeSaveGame = TRUE;
 
   // select the change dataset if there is one
   LEVEL_DATASET* psChangeLevel = nullptr;
-  if ((psNewLevel->psChange != nullptr && psCurrLevel != nullptr) OR bCamChangeSaveGame)
+  if ((psNewLevel->psChange != nullptr && psCurrLevel != nullptr) || bCamChangeSaveGame)
   {
     //store the level name
     DBP0("levLoadData: Found CAMCHANGE dataset\n");
@@ -695,7 +695,7 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
     if (psNewLevel->game == i)
     {
       // do some more initialising if necessary
-      if (psNewLevel->type == LDS_COMPLETE || psNewLevel->type >= MULTI_TYPE_START || (psBaseData != nullptr AND !bCamChangeSaveGame))
+      if (psNewLevel->type == LDS_COMPLETE || psNewLevel->type >= MULTI_TYPE_START || (psBaseData != nullptr && !bCamChangeSaveGame))
       {
         iV_Reset(); 
         if (!stageTwoInitialize())
@@ -719,7 +719,7 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
       }
 
       // load a savegame if there is one - but not if already done so
-      if (pSaveName != nullptr AND !bCamChangeSaveGame)
+      if (pSaveName != nullptr && !bCamChangeSaveGame)
       {
         // make sure the map gets loaded into the right heap
         DBP0("levLoadData: setting map heap\n");
@@ -851,7 +851,7 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
   //#ifdef _DEBUG
   //this enables us to to start cam2/cam3 without going via a save game and get the extra droids
   //in from the script-controlled Transporters
-  if (!pSaveName AND psNewLevel->type == LDS_CAMSTART)
+  if (!pSaveName && psNewLevel->type == LDS_CAMSTART)
     eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_NO_REINFORCEMENTS_LEFT));
   //#endif
 

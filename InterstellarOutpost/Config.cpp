@@ -434,7 +434,7 @@ BOOL saveConfig()
   setWarzoneKeyNumeric("resolution", Renderer::GetScreenWidth());
 
   // dont save out the cheat mode.
-  if (getDifficultyLevel() == DL_KILLER OR getDifficultyLevel() == DL_TOUGH)
+  if (getDifficultyLevel() == DL_KILLER || getDifficultyLevel() == DL_TOUGH)
     setDifficultyLevel(DL_NORMAL);
   setWarzoneKeyNumeric("allowSubtitles", static_cast<DWORD>(bAllowSubtitles));
   setWarzoneKeyNumeric("gamma", static_cast<DWORD>(gamma * 25));                 // gamma

@@ -183,13 +183,13 @@ static BOOL rayTerrainCallback(SDWORD x, SDWORD y, SDWORD dist)
       psTile->inRange = UBYTE_MAX;
 
     // new - ask alex M
-    if ((selectedPlayer != rayPlayer) AND (bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(selectedPlayer, rayPlayer)))
+    if ((selectedPlayer != rayPlayer) && (bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(selectedPlayer, rayPlayer)))
       SET_TILE_VISIBLE(selectedPlayer, psTile);
 
     // new - ask Alex M
     /* Not true visibility - done on sensor range */
     if (getRevealStatus())
-      if ((static_cast<UDWORD>(rayPlayer) == selectedPlayer) OR
+      if ((static_cast<UDWORD>(rayPlayer) == selectedPlayer) ||
         // new - ask AM
         (bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(selectedPlayer, rayPlayer)) // can see opponent moving
           // new - ask AM
@@ -447,9 +447,9 @@ BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
   /*
   if(bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(psViewer->player,psTarget->player))
   {
-    if( (psViewer->type == OBJ_DROID) OR (psViewer->type == OBJ_STRUCTURE) )
+    if( (psViewer->type == OBJ_DROID) || (psViewer->type == OBJ_STRUCTURE) )
       {
-        if( (psTarget->type == OBJ_DROID) OR (psTarget->type == OBJ_STRUCTURE) )
+        if( (psTarget->type == OBJ_DROID) || (psTarget->type == OBJ_STRUCTURE) )
         {
           return(TRUE);	
         }
@@ -588,7 +588,7 @@ found: *ppsWall = psWall;
 	psTile = mapTile(x,y);
 
 	// Is it anything other than grass or sand? 
-	if (psTile->type != TER_GRASS AND psTile->type!=TER_SAND)
+	if (psTile->type != TER_GRASS && psTile->type!=TER_SAND)
 		return(TRUE);
 	else
 		return(FALSE);
@@ -767,7 +767,7 @@ void processVisibility(BASE_OBJECT* psObj)
 
   /* Make sure all tiles under a feature/structure become visible when you see it */
   for (i = 0; i < MAX_PLAYERS; i++)
-    if ((psObj->type == OBJ_STRUCTURE OR psObj->type == OBJ_FEATURE) AND (!prevVis[i] AND psObj->visible[i]))
+    if ((psObj->type == OBJ_STRUCTURE || psObj->type == OBJ_FEATURE) && (!prevVis[i] && psObj->visible[i]))
       setUnderTilesVis(psObj, i);
 
   // if a feature has just become visible set the tile flags

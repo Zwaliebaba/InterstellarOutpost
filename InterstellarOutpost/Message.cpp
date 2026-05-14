@@ -81,7 +81,7 @@ static void addProximityDisplay(MESSAGE* psMessage, BOOL proxPos, UDWORD player)
                 break; \
             case MSG_MISSION: \
                 /*add it before the first campaign message */ \
-    		    for(psCurr = list[player]; psCurr->psNext != NULL AND psCurr->type == MSG_CAMPAIGN; \
+    		    for(psCurr = list[player]; psCurr->psNext != NULL && psCurr->type == MSG_CAMPAIGN; \
 	    		    psCurr = psCurr->psNext) \
 		        { \
                     psPrev = psCurr; \
@@ -92,7 +92,7 @@ static void addProximityDisplay(MESSAGE* psMessage, BOOL proxPos, UDWORD player)
             case MSG_RESEARCH: \
             case MSG_PROXIMITY: \
                 /*add it before the first mission message */ \
-    		    for(psCurr = list[player]; psCurr->psNext != NULL AND psCurr->type == MSG_MISSION; \
+    		    for(psCurr = list[player]; psCurr->psNext != NULL && psCurr->type == MSG_MISSION; \
 	    		    psCurr = psCurr->psNext) \
 		        { \
                    psPrev = psCurr; \
@@ -121,7 +121,7 @@ void add_msg(MESSAGE* list[MAX_PLAYERS], MESSAGE* msg, UDWORD player)
       /*add it before the first mission/research/prox message */
       for (psCurr = list[player]; psCurr != nullptr; psCurr = psCurr->psNext)
       {
-        if (psCurr->type == MSG_MISSION OR psCurr->type == MSG_RESEARCH OR psCurr->type == MSG_PROXIMITY)
+        if (psCurr->type == MSG_MISSION || psCurr->type == MSG_RESEARCH || psCurr->type == MSG_PROXIMITY)
           break;
         psPrev = psCurr;
       }
@@ -142,7 +142,7 @@ void add_msg(MESSAGE* list[MAX_PLAYERS], MESSAGE* msg, UDWORD player)
       /*add it before the first research/prox message */
       for (psCurr = list[player]; psCurr != nullptr; psCurr = psCurr->psNext)
       {
-        if (psCurr->type == MSG_RESEARCH OR psCurr->type == MSG_PROXIMITY)
+        if (psCurr->type == MSG_RESEARCH || psCurr->type == MSG_PROXIMITY)
           break;
         psPrev = psCurr;
       }
@@ -680,7 +680,7 @@ MESSAGE* findMessage(MSG_VIEWDATA* pViewData, MESSAGE_TYPE type, UDWORD player)
 {
   for (MESSAGE* psCurr = apsMessages[player]; psCurr != nullptr; psCurr = psCurr->psNext)
   {
-    if (psCurr->type == type AND psCurr->pViewData == pViewData)
+    if (psCurr->type == type && psCurr->pViewData == pViewData)
       return psCurr;
   }
 

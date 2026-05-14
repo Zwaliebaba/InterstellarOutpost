@@ -76,7 +76,7 @@ void orderCheckGuardPosition(DROID* psDroid, SDWORD range)
   {
     //if ((psDroid->droidType != DROID_REPAIR) && // repair droids always follow behind - don't want them jumping into the line of fire
     // repair droids always follow behind - don't want them jumping into the line of fire
-    if ((!(psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR)) && psDroid->psTarget->type == OBJ_DROID &&
+    if ((!(psDroid->droidType == DROID_REPAIR || psDroid->droidType == DROID_CYBORG_REPAIR)) && psDroid->psTarget->type == OBJ_DROID &&
       orderStateLoc((DROID*)psDroid->psTarget, DORDER_MOVE, &x, &y))
     {
       // got a moving droid - check against where the unit is going
@@ -116,7 +116,7 @@ BASE_OBJECT* checkForRepairRange(DROID* psDroid, DROID* psTarget)
   //UDWORD		sRange;
   //	UDWORD		sensorDist;
 
-  ASSERT_TEXT(psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR, "checkForRepairRange:Invalid droid type");
+  ASSERT_TEXT(psDroid->droidType == DROID_REPAIR || psDroid->droidType == DROID_CYBORG_REPAIR, "checkForRepairRange:Invalid droid type");
 
   if (psTarget != nullptr && psTarget->died)
     psTarget = nullptr;
@@ -154,7 +154,7 @@ BASE_OBJECT* checkForDamagedStruct(DROID* psDroid, STRUCTURE* psTarget)
   STRUCTURE* psCurr;
 
   //ASSERT_TEXT(psDroid->droidType == DROID_CONSTRUCT, 
-  ASSERT_TEXT(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT, "checkForDamagedStruct:Invalid unit type");
+  ASSERT_TEXT(psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT, "checkForDamagedStruct:Invalid unit type");
 
   if (psTarget != nullptr && psTarget->died)
     psTarget = nullptr;
@@ -214,9 +214,9 @@ void orderUpdateDroid(DROID* psDroid)
       else if (psDroid->droidType == DROID_TRANSPORTER)
       {
         //check transporter isn't sitting there waiting to be filled when nothing exists!
-        if (psDroid->player == selectedPlayer AND getDroidsToSafetyFlag() AND !missionDroidsRemaining(selectedPlayer))
+        if (psDroid->player == selectedPlayer && getDroidsToSafetyFlag() && !missionDroidsRemaining(selectedPlayer))
           //check that nothing is on the transporter (transporter counts as first in group)
-          if (psDroid->psGroup AND psDroid->psGroup->refCount < 2)
+          if (psDroid->psGroup && psDroid->psGroup->refCount < 2)
             //the script can call startMission for this callback for offworld missions
             eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_START_NEXT_LEVEL));
       }
@@ -237,7 +237,7 @@ void orderUpdateDroid(DROID* psDroid)
       }
 
       //repair droids default to repairing droids within a given range
-      else if ((psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR) && !orderState(psDroid, DORDER_GUARD))
+      else if ((psDroid->droidType == DROID_REPAIR || psDroid->droidType == DROID_CYBORG_REPAIR) && !orderState(psDroid, DORDER_GUARD))
       {
         psObj = checkForRepairRange(psDroid, nullptr);
         if (psObj)
@@ -251,7 +251,7 @@ void orderUpdateDroid(DROID* psDroid)
 
       //constructor droids default to repairing structures within a given range
       //else if ((psDroid->droidType == DROID_CONSTRUCT) &&
-      else if ((psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT) && !orderState(psDroid, DORDER_GUARD) && (
+      else if ((psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT) && !orderState(psDroid, DORDER_GUARD) && (
         psDroid->psTarStats != (BASE_STATS*)structGetDemolishStat()))
       {
         psObj = checkForDamagedStruct(psDroid, nullptr);
@@ -280,7 +280,7 @@ void orderUpdateDroid(DROID* psDroid)
       if (psDroid->action == DACTION_NONE)
       {
         //if moving droids to safety and still got some droids left don't do callback
-        if (psDroid->player == selectedPlayer AND getDroidsToSafetyFlag() AND missionDroidsRemaining(selectedPlayer))
+        if (psDroid->player == selectedPlayer && getDroidsToSafetyFlag() && missionDroidsRemaining(selectedPlayer))
         {
           //move droids in Transporter into holding list
           moveDroidsToSafety(psDroid);
@@ -332,7 +332,7 @@ void orderUpdateDroid(DROID* psDroid)
 
         /*don't try the unload if moving droids to safety and still got some
         droids left  - wait until full and then launch again*/
-        if (psDroid->player == selectedPlayer AND getDroidsToSafetyFlag() AND missionDroidsRemaining(selectedPlayer))
+        if (psDroid->player == selectedPlayer && getDroidsToSafetyFlag() && missionDroidsRemaining(selectedPlayer))
           resetTransporter(psDroid);
         else
           unloadTransporter(psDroid, psDroid->x, psDroid->y, FALSE);
@@ -522,7 +522,7 @@ void orderUpdateDroid(DROID* psDroid)
       break;
     case DORDER_EMBARK:
       //only place it can be trapped - in multiPlayer can only put cyborgs onto a Transporter
-      if (bMultiPlayer AND !cyborgDroid(psDroid))
+      if (bMultiPlayer && !cyborgDroid(psDroid))
       {
         psDroid->order = DORDER_NONE;
         actionDroid(psDroid, DACTION_NONE);
@@ -538,7 +538,7 @@ void orderUpdateDroid(DROID* psDroid)
 
         // Wait for the action to finish then assign to Transporter (if not already flying)
         if ((psDroid->psTarget == nullptr) ||
-          //(((DROID *)psDroid->psTarget)->order != DORDER_NONE AND
+          //(((DROID *)psDroid->psTarget)->order != DORDER_NONE &&
           //(((DROID *)psDroid->psTarget)->order != DORDER_GUARD)))
           transporterFlying((DROID*)psDroid->psTarget))
         {
@@ -549,7 +549,7 @@ void orderUpdateDroid(DROID* psDroid)
           fabs(static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psDroid->psTarget->y)) < TILE_UNITS))
         {
           //if in multiPlayer, only want to process if this player's droid
-          if (!bMultiPlayer OR psDroid->player == selectedPlayer)
+          if (!bMultiPlayer || psDroid->player == selectedPlayer)
           {
             //psDroid->order = DORDER_NONE;
             transporterAddDroid((DROID*)psDroid->psTarget, psDroid);
@@ -573,7 +573,7 @@ void orderUpdateDroid(DROID* psDroid)
         if (psDroid->droidType == DROID_TRANSPORTER)
           /*once the Transporter has reached its destination (and landed),
               get all the units to disembark*/
-          if (psDroid->action == DACTION_NONE AND psDroid->sMove.Status == MOVEINACTIVE AND psDroid->sMove.iVertSpeed == 0)
+          if (psDroid->action == DACTION_NONE && psDroid->sMove.Status == MOVEINACTIVE && psDroid->sMove.iVertSpeed == 0)
           {
             //only need to unload if this player's droid
             if (psDroid->player == selectedPlayer)
@@ -777,25 +777,25 @@ void orderUpdateDroid(DROID* psDroid)
           // not doing anything, make sure the droid is close enough
           // to the thing it is defending
           //if ((psDroid->droidType != DROID_REPAIR) &&
-          if ((!(psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR)) && psDroid->psTarget != nullptr && psDroid->
+          if ((!(psDroid->droidType == DROID_REPAIR || psDroid->droidType == DROID_CYBORG_REPAIR)) && psDroid->psTarget != nullptr && psDroid->
             psTarget->type == OBJ_DROID && ((DROID*)psDroid->psTarget)->droidType == DROID_COMMAND)
             // guarding a commander, allow more space
             orderCheckGuardPosition(psDroid, DEFEND_CMD_BASEDIST);
           else
             orderCheckGuardPosition(psDroid, DEFEND_BASEDIST);
         }
-        else if (psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR)
+        else if (psDroid->droidType == DROID_REPAIR || psDroid->droidType == DROID_CYBORG_REPAIR)
           // repairing something, make sure the droid doesn't go too far
           orderCheckGuardPosition(psDroid, REPAIR_MAXDIST);
-        else if (psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT)
+        else if (psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT)
           // repairing something, make sure the droid doesn't go too far
           orderCheckGuardPosition(psDroid, CONSTRUCT_MAXDIST);
         else if (psDroid->droidType == DROID_TRANSPORTER)
         {
           //check transporter isn't sitting there waiting to be filled when nothing exists!
-          if (psDroid->player == selectedPlayer AND getDroidsToSafetyFlag() AND !missionDroidsRemaining(selectedPlayer))
+          if (psDroid->player == selectedPlayer && getDroidsToSafetyFlag() && !missionDroidsRemaining(selectedPlayer))
             //check that nothing is on the transporter (transporter counts as first in group)
-            if (psDroid->psGroup AND psDroid->psGroup->refCount < 2)
+            if (psDroid->psGroup && psDroid->psGroup->refCount < 2)
               //the script can call startMission for this callback for offworld missions
               eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_START_NEXT_LEVEL));
         }
@@ -836,7 +836,7 @@ void orderUpdateDroid(DROID* psDroid)
 
     //repair droids default to repairing droids within a given range
       psObj = nullptr;
-      if ((psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR) && secondaryGetState(psDroid, DSO_HALTTYPE, &state) &&
+      if ((psDroid->droidType == DROID_REPAIR || psDroid->droidType == DROID_CYBORG_REPAIR) && secondaryGetState(psDroid, DSO_HALTTYPE, &state) &&
         (state != DSS_HALT_HOLD))
       {
         if (psDroid->action == DACTION_NONE)
@@ -848,7 +848,7 @@ void orderUpdateDroid(DROID* psDroid)
       }
     //construct droids default to repairing structures within a given range
       psObj = nullptr;
-      if ((psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT) &&
+      if ((psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT) &&
         secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state != DSS_HALT_HOLD))
       {
         if (psDroid->action == DACTION_NONE)
@@ -1092,7 +1092,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
         break;
     //in multiPlayer, cannot move Transporter to blocking tile either
       if (game.maxPlayers > 0)
-        if (psDroid->droidType == DROID_TRANSPORTER AND(fpathGroundBlockingTile(psOrder->x >> TILE_SHIFT, psOrder->y >> TILE_SHIFT) || !
+        if (psDroid->droidType == DROID_TRANSPORTER &&(fpathGroundBlockingTile(psOrder->x >> TILE_SHIFT, psOrder->y >> TILE_SHIFT) || !
           TEST_TILE_VISIBLE(psDroid->player, mapTile(psOrder->x >> TILE_SHIFT, psOrder->y >> TILE_SHIFT))))
           break;
     // move a droid to a location
@@ -1160,7 +1160,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
   else
   {
     //cannot attack a Transporter with EW in multiPlayer
-    if (game.maxPlayers > 0 AND electronicDroid(psDroid) AND psOrder->psObj->type == OBJ_DROID AND((DROID*)psOrder->psObj)->droidType ==
+    if (game.maxPlayers > 0 && electronicDroid(psDroid) && psOrder->psObj->type == OBJ_DROID &&((DROID*)psOrder->psObj)->droidType ==
       DROID_TRANSPORTER)
       break;
     psDroid->psTarget = psOrder->psObj;
@@ -1177,7 +1177,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
 case DORDER_BUILD:
   // build a new structure
   //if (psDroid->droidType != DROID_CONSTRUCT)
-  if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
+  if (!(psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT))
     break;
   #if 0
     // quick hack to get the droid to choose the location itself
@@ -1224,7 +1224,7 @@ case DORDER_BUILD:
 case DORDER_BUILDMODULE:
   //build a module onto the structure
   //if (psDroid->droidType != DROID_CONSTRUCT)
-  if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
+  if (!(psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT))
     break;
 //if (getDroidDestination(((STRUCTURE *)psOrder->psObj)->pStructureType,
 //		if (getDroidDestination((BASE_STATS *)((STRUCTURE *)psOrder->psObj)->pStructureType,
@@ -1243,7 +1243,7 @@ case DORDER_BUILDMODULE:
 case DORDER_LINEBUILD:
   // build a line of structures
   //if (psDroid->droidType != DROID_CONSTRUCT)
-  if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
+  if (!(psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT))
     break;
   //if (getDroidDestination((STRUCTURE_STATS *)psOrder->psStats,
 //		if (getDroidDestination(psOrder->psStats,
@@ -1264,7 +1264,7 @@ case DORDER_LINEBUILD:
 case DORDER_HELPBUILD:
   // help to build a structure that is starting to be built
   //if (psDroid->droidType != DROID_CONSTRUCT)
-  if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
+  if (!(psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT))
     break;
 //if (getDroidDestination(((STRUCTURE *)psOrder->psObj)->pStructureType,
 //		if (getDroidDestination((BASE_STATS *)((STRUCTURE *)psOrder->psObj)->pStructureType,
@@ -1285,7 +1285,7 @@ case DORDER_HELPBUILD:
   break;
 case DORDER_DEMOLISH:
   //if (psDroid->droidType != DROID_CONSTRUCT)
-  if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
+  if (!(psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT))
     break;
   psDroid->order = DORDER_DEMOLISH;
   psDroid->orderX = psOrder->psObj->x;
@@ -1295,7 +1295,7 @@ case DORDER_DEMOLISH:
   break;
 case DORDER_REPAIR:
   //if (psDroid->droidType != DROID_CONSTRUCT)
-  if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
+  if (!(psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT))
     break;
   psDroid->order = DORDER_REPAIR;
   psDroid->orderX = psOrder->psObj->x;
@@ -1305,7 +1305,7 @@ case DORDER_REPAIR:
   break;
 case DORDER_DROIDREPAIR:
   //if (psDroid->droidType != DROID_REPAIR)
-  if (!(psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR))
+  if (!(psDroid->droidType == DROID_REPAIR || psDroid->droidType == DROID_CYBORG_REPAIR))
     break;
   psDroid->order = DORDER_DROIDREPAIR;
   psDroid->psTarget = psOrder->psObj;
@@ -1376,7 +1376,7 @@ case DORDER_RTB:
       droidY = psStruct->y;
       //find a place to land for vtols
       //And Transporters in a multiPlay game
-      if (vtolDroid(psDroid) OR((game.maxPlayers > 0) AND(psDroid->droidType == DROID_TRANSPORTER)))
+      if (vtolDroid(psDroid) ||((game.maxPlayers > 0) &&(psDroid->droidType == DROID_TRANSPORTER)))
         actionVTOLLandingPos(psDroid, &droidX, &droidY);
       actionDroidLoc(psDroid, DACTION_MOVE, droidX, droidY);
       break;
@@ -1392,7 +1392,7 @@ if (psDroid->order != DORDER_RTB)
   //see if the LZ has been set up
   iDX = getLandingX(psDroid->player);
   iDY = getLandingY(psDroid->player);
-  if (iDX AND iDY)
+  if (iDX && iDY)
   {
     psDroid->order = DORDER_RTB;
     //actionDroidLoc(psDroid, DACTION_MOVE, getLandingX(psDroid->player),
@@ -1455,7 +1455,7 @@ if (psRepairFac != nullptr)
     psDroid->psTarget = (BASE_OBJECT*)psRepairFac;
     /*if in multiPlayer, and the Transporter has been sent to be
     repaired, need to find a suitable location to drop down*/
-    if (game.maxPlayers > 0 AND psDroid->droidType == DROID_TRANSPORTER)
+    if (game.maxPlayers > 0 && psDroid->droidType == DROID_TRANSPORTER)
     {
       UDWORD droidX, droidY;
       droidX = psDroid->orderX;
@@ -1510,8 +1510,8 @@ psFactory = nullptr;
 iFactoryDistSq = 0;
 for (psStruct = apsStructLists[psDroid->player]; psStruct; psStruct = psStruct->psNext)
   //look for nearest factory or repair facility
-  if (psStruct->pStructureType->type == REF_FACTORY OR psStruct->pStructureType->type == REF_CYBORG_FACTORY OR psStruct->pStructureType->
-    type == REF_VTOL_FACTORY OR psStruct->pStructureType->type == REF_REPAIR_FACILITY)
+  if (psStruct->pStructureType->type == REF_FACTORY || psStruct->pStructureType->type == REF_CYBORG_FACTORY || psStruct->pStructureType->
+    type == REF_VTOL_FACTORY || psStruct->pStructureType->type == REF_REPAIR_FACILITY)
   {
     /* get droid->facility distance squared */
     iDX = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psStruct->x);
@@ -1572,7 +1572,7 @@ actionDroidObj(psDroid, DACTION_RESTORE, psOrder->psObj);
 break;
 case DORDER_CLEARWRECK:
 //if (psDroid->droidType != DROID_CONSTRUCT)
-if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
+if (!(psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT))
   break;
 psDroid->order = DORDER_CLEARWRECK;
 psDroid->orderX = psOrder->psObj->x;
@@ -1909,7 +1909,7 @@ void orderDroidAdd(DROID* psDroid, DROID_ORDER_DATA* psOrder)
   {
     psDroid->asOrderList[psDroid->listSize].order = psOrder->order;
     //psDroid->asOrderList[psDroid->listSize].psObj = psOrder->psObj;
-    if (psOrder->order == DORDER_BUILD OR psOrder->order == DORDER_LINEBUILD)
+    if (psOrder->order == DORDER_BUILD || psOrder->order == DORDER_LINEBUILD)
       psDroid->asOrderList[psDroid->listSize].psOrderTarget = static_cast<void*>(psOrder->psStats);
     else
       psDroid->asOrderList[psDroid->listSize].psOrderTarget = static_cast<void*>(psOrder->psObj);
@@ -1921,8 +1921,8 @@ void orderDroidAdd(DROID* psDroid, DROID_ORDER_DATA* psOrder)
   }
 
   //don't display the arrow-effects with build orders since unnecessary
-  if (!bOrderEffectDisplayed AND(psOrder->order != DORDER_BUILD OR psOrder->order != DORDER_LINEBUILD OR psOrder->order !=
-    DORDER_BUILDMODULE OR psOrder->order != DORDER_HELPBUILD))
+  if (!bOrderEffectDisplayed &&(psOrder->order != DORDER_BUILD || psOrder->order != DORDER_LINEBUILD || psOrder->order !=
+    DORDER_BUILDMODULE || psOrder->order != DORDER_HELPBUILD))
   {
     position.x = psOrder->x;
     position.z = psOrder->y;
@@ -1982,7 +1982,7 @@ BOOL orderDroidList(DROID* psDroid)
     orderDroidBase(psDroid, &sOrder);
 
     //don't send BUILD orders in multiplayer
-    if (bMultiPlayer AND !(sOrder.order == DORDER_BUILD OR sOrder.order == DORDER_LINEBUILD))
+    if (bMultiPlayer && !(sOrder.order == DORDER_BUILD || sOrder.order == DORDER_LINEBUILD))
       SendDroidInfo(psDroid, static_cast<DROID_ORDER>(sOrder.order), sOrder.x, sOrder.y, sOrder.psObj);
 
     return TRUE;
@@ -2007,10 +2007,10 @@ void orderCheckList(DROID* psDroid)
     //	(psDroid->asOrderList[i].psObj)->died)
 
     //if order requires an object
-    if (psDroid->asOrderList[i].order == DORDER_ATTACK OR psDroid->asOrderList[i].order == DORDER_REPAIR OR psDroid->asOrderList[i].order ==
-      DORDER_OBSERVE OR psDroid->asOrderList[i].order == DORDER_DROIDREPAIR OR psDroid->asOrderList[i].order == DORDER_FIRESUPPORT OR
-      psDroid->asOrderList[i].order == DORDER_CLEARWRECK OR psDroid->asOrderList[i].order == DORDER_DEMOLISH OR psDroid->asOrderList[i].
-      order == DORDER_HELPBUILD OR psDroid->asOrderList[i].order == DORDER_BUILDMODULE)
+    if (psDroid->asOrderList[i].order == DORDER_ATTACK || psDroid->asOrderList[i].order == DORDER_REPAIR || psDroid->asOrderList[i].order ==
+      DORDER_OBSERVE || psDroid->asOrderList[i].order == DORDER_DROIDREPAIR || psDroid->asOrderList[i].order == DORDER_FIRESUPPORT ||
+      psDroid->asOrderList[i].order == DORDER_CLEARWRECK || psDroid->asOrderList[i].order == DORDER_DEMOLISH || psDroid->asOrderList[i].
+      order == DORDER_HELPBUILD || psDroid->asOrderList[i].order == DORDER_BUILDMODULE)
     {
       if (static_cast<BASE_OBJECT*>(psDroid->asOrderList[i].psOrderTarget) && static_cast<BASE_OBJECT*>(psDroid->asOrderList[i].
         psOrderTarget)->died)
@@ -2084,7 +2084,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
   }*/
   //VTOL Droids won't move to a location - only to a target object - 
   //this cope with Transporters as well - not any more! AB 16/11/98
-  //	if (vtolDroid(psDroid) OR psDroid->droidType == DROID_TRANSPORTER)
+  //	if (vtolDroid(psDroid) || psDroid->droidType == DROID_TRANSPORTER)
 
   //and now we want Transporters to fly! - in multiPlayer!!
   if (psDroid->droidType == DROID_TRANSPORTER)
@@ -2180,18 +2180,18 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
         }
 
         //check for transporters first
-        if (psObj->type == OBJ_DROID AND((DROID*)psObj)->droidType == DROID_TRANSPORTER AND psObj->player == psDroid->player)
+        if (psObj->type == OBJ_DROID &&((DROID*)psObj)->droidType == DROID_TRANSPORTER && psObj->player == psDroid->player)
           order = DORDER_EMBARK;
 
           //Cannot test this here since bMultiPlayer will have been set to FALSE
           /*        //in multiPlayer can only put cyborgs onto a Transporter
-              if (bMultiPlayer AND psDroid->droidType != DROID_CYBORG)
+              if (bMultiPlayer && psDroid->droidType != DROID_CYBORG)
               {
                   order = DORDER_NONE;
               }
         */
             // go to recover an artifact/oil drum - don't allow VTOL's to get this order
-          else if (psObj->type == OBJ_FEATURE AND(((FEATURE*)psObj)->psStats->subType == FEAT_GEN_ARTE || ((FEATURE*)psObj)->psStats->
+          else if (psObj->type == OBJ_FEATURE &&(((FEATURE*)psObj)->psStats->subType == FEAT_GEN_ARTE || ((FEATURE*)psObj)->psStats->
             subType == FEAT_OIL_DRUM))
           {
             if (vtolDroid(psDroid))
@@ -2218,8 +2218,8 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             aiCheckAlliances(psObj->player, psDroid->player))
           {
             //check for standard sensor or VTOL intercept sensor
-            if (asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].type == STANDARD_SENSOR OR asSensorStats[psDroid->asBits[COMP_SENSOR].
-              nStat].type == VTOL_INTERCEPT_SENSOR OR asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].type == SUPER_SENSOR)
+            if (asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].type == STANDARD_SENSOR || asSensorStats[psDroid->asBits[COMP_SENSOR].
+              nStat].type == VTOL_INTERCEPT_SENSOR || asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].type == SUPER_SENSOR)
               // a sensor droid observing an object
               order = DORDER_OBSERVE;
             else
@@ -2248,12 +2248,12 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           //repair droid
           else if (psObj->player == psDroid->player && psObj->type == OBJ_DROID &&
             //psDroid->droidType == DROID_REPAIR &&
-            (psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR) && droidIsDamaged((DROID*)psObj))
+            (psDroid->droidType == DROID_REPAIR || psDroid->droidType == DROID_CYBORG_REPAIR) && droidIsDamaged((DROID*)psObj))
             order = DORDER_DROIDREPAIR;
             // guarding constructor droids
-          else if (psObj->player == psDroid->player && psObj->type == OBJ_DROID && (((DROID*)psObj)->droidType == DROID_CONSTRUCT OR((DROID
-            *)psObj)->droidType == DROID_CYBORG_CONSTRUCT OR((DROID*)psObj)->droidType == DROID_SENSOR) && (psDroid->droidType ==
-            DROID_WEAPON OR psDroid->droidType == DROID_CYBORG) && proj_Direct(asWeaponStats + psDroid->asWeaps[0].nStat))
+          else if (psObj->player == psDroid->player && psObj->type == OBJ_DROID && (((DROID*)psObj)->droidType == DROID_CONSTRUCT ||((DROID
+            *)psObj)->droidType == DROID_CYBORG_CONSTRUCT ||((DROID*)psObj)->droidType == DROID_SENSOR) && (psDroid->droidType ==
+            DROID_WEAPON || psDroid->droidType == DROID_CYBORG) && proj_Direct(asWeaponStats + psDroid->asWeaps[0].nStat))
           {
             order = DORDER_GUARD;
             assignSensorTarget(psObj);
@@ -2265,17 +2265,17 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             
             /* check whether construction droid */
             order = DORDER_NONE;
-            if (psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT)
+            if (psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT)
             {
               //check for demolish first
-              //if ((psDroid->psTarget == NULL AND 
+              //if ((psDroid->psTarget == NULL && 
               //    psDroid->psTarStats == (BASE_STATS *) structGetDemolishStat())
               //Re-written to allow demolish order to be added to the queuing system
               if (intDemolishSelectMode())
               {
                 //check to see if anything is currently trying to build the structure
                 //can't build and demolish at the same time!
-                if (psStruct->status != SS_BUILT AND checkDroidsBuilding(psStruct))
+                if (psStruct->status != SS_BUILT && checkDroidsBuilding(psStruct))
                 {
                   order = DORDER_NONE;
                   psDroid->psTarStats = nullptr;
@@ -2318,7 +2318,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               if (psStruct->pStructureType->type == REF_REPAIR_FACILITY && psStruct->status == SS_BUILT)
                 //			((SDWORD)(PERCENT(psDroid->body,psDroid->originalBody)) < 100) )
                 order = DORDER_RTR_SPECIFIED;
-              else if (electronicDroid(psDroid) AND
+              else if (electronicDroid(psDroid) &&
                 //psStruct->resistance < (SDWORD)(psStruct->pStructureType->resistance))
                 psStruct->resistance < static_cast<SDWORD>(structureResistance(psStruct->pStructureType, psStruct->player)))
                 order = DORDER_RESTORE;
@@ -2350,7 +2350,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
           }
           //check for constructor droid clearing up wrecked buildings
-          else if ((psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT) && psObj->type == OBJ_FEATURE)
+          else if ((psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT) && psObj->type == OBJ_FEATURE)
           {
             auto psFeature = (FEATURE*)psObj;
                         if (psFeature->psStats->subType == FEAT_BUILD_WRECK)
@@ -2413,7 +2413,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               if (psCurr->selected)
               {
                 order = chooseOrderObj(psCurr, psObj);
-                if (order == DORDER_DEMOLISH AND player == selectedPlayer)
+                if (order == DORDER_DEMOLISH && player == selectedPlayer)
                   psDemolish = psCurr;
                 // see if the order can be added to the list
                 if (!(add && orderDroidObjAdd(psCurr, order, psObj)))
@@ -2535,16 +2535,16 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                   DSO_ASSIGN_VTOL_PRODUCTION && FindAFactory(psDroid->player, REF_VTOL_FACTORY) == nullptr))
                   supported = FALSE;
               //don't allow factories to be assigned to commanders during a Limbo Expand mission
-                if ((sec == DSO_ASSIGN_PRODUCTION OR sec == DSO_ASSIGN_CYBORG_PRODUCTION OR sec == DSO_ASSIGN_VTOL_PRODUCTION) AND
+                if ((sec == DSO_ASSIGN_PRODUCTION || sec == DSO_ASSIGN_CYBORG_PRODUCTION || sec == DSO_ASSIGN_VTOL_PRODUCTION) &&
                   missionLimboExpand())
                   supported = FALSE;
                 break;
 
               case DSO_ATTACK_RANGE:
               case DSO_ATTACK_LEVEL:
-                if (psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR)
+                if (psDroid->droidType == DROID_REPAIR || psDroid->droidType == DROID_CYBORG_REPAIR)
                   supported = FALSE;
-                if (psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT)
+                if (psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT)
                   supported = FALSE;
                 break;
 
@@ -2900,7 +2900,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                         if (psTransport != nullptr)
                         {
                           //in multiPlayer can only put cyborgs onto a Transporter
-                          if (bMultiPlayGame AND !cyborgDroid(psDroid))
+                          if (bMultiPlayGame && !cyborgDroid(psDroid))
                             retVal = FALSE;
                           else
                           {
@@ -3216,7 +3216,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                 return;
 
               //if pos has not been set for the group - use players'
-              if (retreatX == 0 AND retreatY == 0)
+              if (retreatX == 0 && retreatY == 0)
               {
                 retreatX = asRunData[psDroid->player].sPos.x;
                 retreatY = asRunData[psDroid->player].sPos.y;
@@ -3354,7 +3354,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                   UDWORD damLevel = PERCENT(psStruct->body, structureBody(psStruct));
                   if (damLevel < HEAVY_DAMAGE_LEVEL)
                     firePause += firePause;
-                  if (isHumanPlayer(player) AND(gameTime - psStruct->asWeaps[0].lastFired <= firePause))
+                  if (isHumanPlayer(player) &&(gameTime - psStruct->asWeaps[0].lastFired <= firePause))
                     /* Too soon to fire again */
                     break;
                   //ok to fire - so fire away

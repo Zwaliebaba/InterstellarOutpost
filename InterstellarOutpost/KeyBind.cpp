@@ -712,7 +712,7 @@ void kf_SelectGrouping(void)
   for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
   {
     /* Wipe out the ones in the wrong group */
-    if (psDroid->selected AND psDroid->group != groupNumber)
+    if (psDroid->selected && psDroid->group != groupNumber)
       psDroid->selected = FALSE;
     /* Get the right ones */
     if (psDroid->group == groupNumber)
@@ -730,7 +730,7 @@ void kf_SelectGrouping(void)
   driveSelectionChanged();
 #ifndef COVERMOUNT
   /* play group audio but only if they wern't already selected - AM */
-  if (Selected AND !bAlreadySelected)
+  if (Selected && !bAlreadySelected)
   {
     audio_QueueTrack(ID_SOUND_GROUP_0 + groupNumber);
     audio_QueueTrack(ID_SOUND_REPORTING);
@@ -1214,7 +1214,7 @@ void kf_KillEnemy(void)
 {
   DROID*psNDroid;
 
-  for (UDWORD player = 0; player < MAX_PLAYERS AND !bMultiPlayer; player++)
+  for (UDWORD player = 0; player < MAX_PLAYERS && !bMultiPlayer; player++)
   {
     if (player != selectedPlayer)
     {
@@ -1284,7 +1284,7 @@ void kf_GiveTemplateSet(void)
 void kf_SendTextMessage(void)
 {
 
-  if (/*bMultiPlayer || */!bAllowOtherKeyPresses OR getCheatCodeStatus())
+  if (/*bMultiPlayer || */!bAllowOtherKeyPresses || getCheatCodeStatus())
   {
     if (bAllowOtherKeyPresses)									// just starting.
     {
@@ -1299,7 +1299,7 @@ void kf_SendTextMessage(void)
       // Kill if they hit return - it maxes out console or it's more than one line long
       if ((ch == INPBUF_CR) || (strlen(sTextToSend) >= MAX_CONSOLE_STRING_LENGTH -
           16) // Prefixes with ERROR: and terminates with '?'
-        OR iV_GetTextWidth(sTextToSend) > (DISP_WIDTH() - 64))// sendit
+        || iV_GetTextWidth(sTextToSend) > (DISP_WIDTH() - 64))// sendit
       //	if((ch == INPBUF_CR) || (strlen(sTextToSend)==MAX_TYPING_LENGTH) 
       {
         bAllowOtherKeyPresses = TRUE;
@@ -1419,7 +1419,7 @@ void kf_SelectAllOnScreenUnits(void)
       {
         dX = psDroid->sDisplay.screenX;
         dY = psDroid->sDisplay.screenY;
-        if(dX>0 AND dY>0 AND dX<DISP_WIDTH() AND dY<DISP_HEIGHT)
+        if(dX>0 && dY>0 && dX<DISP_WIDTH() && dY<DISP_HEIGHT)
         {
           psDroid->selected = TRUE;
         }
@@ -1602,7 +1602,7 @@ void kfsf_SetSelectedDroidsState(SECONDARY_ORDER sec, SECONDARY_STATE state)
 void kf_TriggerRayCast(void)
 {
   BOOL found = FALSE;
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid AND !found; psDroid = psDroid->psNext)
+  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid && !found; psDroid = psDroid->psNext)
   {
     if (psDroid->selected)
     {
@@ -1635,7 +1635,7 @@ void kf_CentreOnBase(void)
 
   /* Got through our buildings */
   for (psStruct = apsStructLists[selectedPlayer], bGotHQ = FALSE;	// start
-       psStruct AND !bGotHQ;											// terminate
+       psStruct && !bGotHQ;											// terminate
        psStruct = psStruct->psNext)									// iteration
   {
     /* Have we got a HQ? */
@@ -1688,9 +1688,9 @@ void kf_RightOrderMenu(void)
     return;
   }
 
-  for (psDroid = apsDroidLists[selectedPlayer], bFound = FALSE; psDroid AND !bFound; psDroid = psDroid->psNext)
+  for (psDroid = apsDroidLists[selectedPlayer], bFound = FALSE; psDroid && !bFound; psDroid = psDroid->psNext)
   {
-    if (psDroid->selected)// AND droidOnScreen(psDroid,0))
+    if (psDroid->selected)// && droidOnScreen(psDroid,0))
     {
       bFound = TRUE;
       psGotOne = psDroid;

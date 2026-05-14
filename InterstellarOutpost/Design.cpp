@@ -1704,7 +1704,7 @@ static UDWORD intNumAvailable(uint8_t* aAvailable, UDWORD numEntries, COMP_BASE_
     //if ((aAvailable[i] & AVAILABLE) &&
     //	intGetLocation(psCurrStats) != LOC_DEFAULT)
 
-    if (psCurrStats->design AND (aAvailable[i] & AVAILABLE))
+    if (psCurrStats->design && (aAvailable[i] & AVAILABLE))
       numButtons++;
 
     psCurrStats = (COMP_BASE_STATS*)((uint8_t*)psCurrStats + size);
@@ -1873,7 +1873,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_
       break;
 
     /* Skip unavailable entries and non-design ones*/
-    if (!(aAvailable[i] & AVAILABLE) OR !psCurrStats->design)
+    if (!(aAvailable[i] & AVAILABLE) || !psCurrStats->design)
     {
       /* Update the stats pointer for the next button */
       psCurrStats = (COMP_BASE_STATS*)(((uint8_t*)psCurrStats) + size);
@@ -2540,7 +2540,7 @@ static void intSetTemplatePowerShadowStats(COMP_BASE_STATS* psStats)
   //SDWORD				Avail, Used, Total;
   DROID_TEMPLATE compTempl;
 
-  if (&sCurrDesign != nullptr AND psStats != nullptr)
+  if (&sCurrDesign != nullptr && psStats != nullptr)
   {
     //create the comparison Template
     memcpy(&compTempl, &sCurrDesign, sizeof(DROID_TEMPLATE));
@@ -2611,7 +2611,7 @@ static void intSetTemplateBodyShadowStats(COMP_BASE_STATS* psStats)
 {
   DROID_TEMPLATE compTempl;
 
-  if (&sCurrDesign != nullptr AND psStats != nullptr)
+  if (&sCurrDesign != nullptr && psStats != nullptr)
   {
     //create the comparison Template
     memcpy(&compTempl, &sCurrDesign, sizeof(DROID_TEMPLATE));
@@ -2680,7 +2680,7 @@ static UDWORD intCalcSpeed(TYPE_OF_TERRAIN type, PROPULSION_STATS* psProp)
     return 0;
   //we want the design screen to show zero speed over water for all prop types except Hover and Vtol
   if (type == TER_WATER)
-    if (!(psProp->propulsionType == HOVER OR psProp->propulsionType == LIFT))
+    if (!(psProp->propulsionType == HOVER || psProp->propulsionType == LIFT))
       return 0;
 
   return calcDroidSpeed(calcDroidBaseSpeed(&sCurrDesign, weight, static_cast<uint8_t>(selectedPlayer)), type, psProp - asPropulsionStats);
@@ -3871,7 +3871,7 @@ void intProcessDesign(UDWORD id)
                 }
 
                 //if we're over a different template
-                if (psTempl AND psTempl != &sCurrDesign)
+                if (psTempl && psTempl != &sCurrDesign)
                 {
                   /* Now set the bar graphs for the stats */
                   intSetBodyShadowStats(asBodyStats + psTempl->asParts[COMP_BODY]);

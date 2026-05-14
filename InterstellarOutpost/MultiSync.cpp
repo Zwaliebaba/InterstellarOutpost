@@ -555,8 +555,8 @@ static BOOL sendStructureCheck(void)
       NetAdd(m, 19, ((uint8_t)((RESEARCH_FACILITY*)pS->pFunctionality)->capacity ));
       m.size += 1;
     }
-    if (pS->pStructureType->type == REF_FACTORY OR
-      //			pS->pStructureType->type == REF_CYBORG_FACTORY OR
+    if (pS->pStructureType->type == REF_FACTORY ||
+      //			pS->pStructureType->type == REF_CYBORG_FACTORY ||
       pS->pStructureType->type == REF_VTOL_FACTORY)
     {
       NetAdd(m, 19, ((uint8_t)((FACTORY*)pS->pFunctionality)->capacity ));

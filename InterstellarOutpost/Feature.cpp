@@ -396,7 +396,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
         if (psFeature->sDisplay.imd->ymax > TALLOBJECT_YMAX)
           SET_TILE_TALLSTRUCTURE(psTile);
 
-        if (psStats->subType == FEAT_GEN_ARTE OR psStats->subType == FEAT_OIL_DRUM OR psStats->subType ==
+        if (psStats->subType == FEAT_GEN_ARTE || psStats->subType == FEAT_OIL_DRUM || psStats->subType ==
           FEAT_BUILD_WRECK)// they're there - just can see me
           SET_TILE_NOTBLOCKING(psTile);
       }
@@ -551,7 +551,7 @@ void destroyFeature(FEATURE* psDel)
   
   //---------------------------------------------------------------------------------------
   /* Only add if visible and damageable*/
-  if (psDel->visible[selectedPlayer] AND psDel->psStats->damageable)
+  if (psDel->visible[selectedPlayer] && psDel->psStats->damageable)
   {
     /* Set off a destruction effect */
     /* First Explosions */
@@ -559,9 +559,9 @@ void destroyFeature(FEATURE* psDel)
     UDWORD breadthScatter = TILE_UNITS / 2;
     UDWORD heightScatter = TILE_UNITS / 4;
     //set which explosion to use based on size of feature
-    if (psDel->psStats->baseWidth < 2 AND psDel->psStats->baseBreadth < 2)
+    if (psDel->psStats->baseWidth < 2 && psDel->psStats->baseBreadth < 2)
       explosionSize = EXPLOSION_TYPE_SMALL;
-    else if (psDel->psStats->baseWidth < 3 AND psDel->psStats->baseBreadth < 3)
+    else if (psDel->psStats->baseWidth < 3 && psDel->psStats->baseBreadth < 3)
       explosionSize = EXPLOSION_TYPE_MEDIUM;
     else
       explosionSize = EXPLOSION_TYPE_LARGE;
@@ -671,7 +671,7 @@ FEATURE* checkForWreckage(DROID* psDroid)
       if (TILE_HAS_FEATURE(mapTile(x,y)))
       {
         psFeature = getTileFeature(x, y);
-        if (psFeature AND psFeature->psStats->subType == FEAT_BUILD_WRECK)
+        if (psFeature && psFeature->psStats->subType == FEAT_BUILD_WRECK)
           return psFeature;
       }
     /* the right */
@@ -680,7 +680,7 @@ FEATURE* checkForWreckage(DROID* psDroid)
       if (TILE_HAS_FEATURE(mapTile(x,y)))
       {
         psFeature = getTileFeature(x, y);
-        if (psFeature AND psFeature->psStats->subType == FEAT_BUILD_WRECK)
+        if (psFeature && psFeature->psStats->subType == FEAT_BUILD_WRECK)
           return psFeature;
       }
     /* across the bottom*/
@@ -689,7 +689,7 @@ FEATURE* checkForWreckage(DROID* psDroid)
       if (TILE_HAS_FEATURE(mapTile(x,y)))
       {
         psFeature = getTileFeature(x, y);
-        if (psFeature AND psFeature->psStats->subType == FEAT_BUILD_WRECK)
+        if (psFeature && psFeature->psStats->subType == FEAT_BUILD_WRECK)
           return psFeature;
       }
 
@@ -699,7 +699,7 @@ FEATURE* checkForWreckage(DROID* psDroid)
       if (TILE_HAS_FEATURE(mapTile(x,y)))
       {
         psFeature = getTileFeature(x, y);
-        if (psFeature AND psFeature->psStats->subType == FEAT_BUILD_WRECK)
+        if (psFeature && psFeature->psStats->subType == FEAT_BUILD_WRECK)
           return psFeature;
       }
   }

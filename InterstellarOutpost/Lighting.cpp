@@ -69,7 +69,7 @@ MAPTILE	*psTile;
 	{
 		for(j=0; j<mapHeight; j++)
 		{
-			if(i==0 OR j==0 OR i>=mapWidth-1 OR j>=mapHeight-1)
+			if(i==0 || j==0 || i>=mapWidth-1 || j>=mapHeight-1)
 			{
 //				mapTile(i,j)->height = 0;
 				psTile = mapTile(i,j);
@@ -88,7 +88,7 @@ MAPTILE	*psTile;
 	{
 		for(j=0; j<mapHeight; j++)
 		{
-			if(i<(scrollMinX+4) OR i>(scrollMaxX-4) OR j<(scrollMinY+4) OR j>(scrollMaxY-4))
+			if(i<(scrollMinX+4) || i>(scrollMaxX-4) || j<(scrollMinY+4) || j>(scrollMaxY-4))
 			{
 				mapTile(i,j)->illumination/=3;
 			}
@@ -102,7 +102,7 @@ MAPTILE	*psTile;
 void initLighting(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2)
 {
   //quick check not trying to go off the map - don't need to check for < 0 since UWORD's!!
-  if (x1 > mapWidth OR x2 > mapWidth OR y1 > mapHeight OR y2 > mapHeight)
+  if (x1 > mapWidth || x2 > mapWidth || y1 > mapHeight || y2 > mapHeight)
   {
     Fatal("initLighting: coords off edge of map");
     return;
@@ -113,7 +113,7 @@ void initLighting(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2)
     {
       MAPTILE* psTile = mapTile(i, j);
       //always make the edge tiles dark
-      if (i == 0 OR j == 0 OR i >= mapWidth - 1 OR j >= mapHeight - 1)
+      if (i == 0 || j == 0 || i >= mapWidth - 1 || j >= mapHeight - 1)
       {
           psTile->illumination = 16;
 
@@ -126,7 +126,7 @@ void initLighting(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2)
       // Cheers to paul for this idea - works on PC too 
       //	Basically darkens down the tiles that are outside the scroll
       //	limits - thereby emphasising the cannot-go-there-ness of them 
-      if (static_cast<SDWORD>(i) < (scrollMinX + 4) OR static_cast<SDWORD>(i) > (scrollMaxX - 4) OR static_cast<SDWORD>(j) < (scrollMinY + 4) OR
+      if (static_cast<SDWORD>(i) < (scrollMinX + 4) || static_cast<SDWORD>(i) > (scrollMaxX - 4) || static_cast<SDWORD>(j) < (scrollMinY + 4) ||
         static_cast<SDWORD>(j) > (scrollMaxY - 4))
         psTile->illumination /= 3;
     }
@@ -406,8 +406,8 @@ void processLight(LIGHT* psLight)
         SDWORD xIndex = i - playerXTile;
         SDWORD yIndex = j - playerZTile;
         // Might go off the grid for light ranges > one tile
-        //					if(i<visibleXTiles AND j<visibleYTiles AND i>=0 AND j>=0)
-        if (xIndex >= 0 AND yIndex >= 0 AND xIndex < static_cast<SDWORD>(visibleXTiles) AND yIndex < static_cast<SDWORD>(visibleYTiles))
+        //					if(i<visibleXTiles && j<visibleYTiles && i>=0 && j>=0)
+        if (xIndex >= 0 && yIndex >= 0 && xIndex < static_cast<SDWORD>(visibleXTiles) && yIndex < static_cast<SDWORD>(visibleYTiles))
           colourTile(xIndex, yIndex, static_cast<LIGHT_COLOUR>(psLight->colour), static_cast<uint8_t>(2 * percent));
       }
     }
@@ -519,7 +519,7 @@ void calcDroidIllumination(DROID* psDroid)
   UDWORD tileX = psDroid->x / TILE_UNITS;
   UDWORD tileY = psDroid->y / TILE_UNITS;
   /* Are we at the edge */
-  if (tileX <= 1 OR tileX >= mapWidth - 2 OR tileY <= 1 OR tileY >= mapHeight - 2)
+  if (tileX <= 1 || tileX >= mapWidth - 2 || tileY <= 1 || tileY >= mapHeight - 2)
   {
     lightVal = mapTile(tileX, tileY)->illumination;
     lightVal += MIN_DROID_LIGHT_LEVEL;

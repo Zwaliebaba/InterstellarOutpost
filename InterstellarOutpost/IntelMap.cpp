@@ -595,7 +595,7 @@ void intCleanUpIntelMap(void)
   for (MESSAGE* psMessage = apsMessages[selectedPlayer]; psMessage != nullptr; psMessage = psNext)
   {
     psNext = psMessage->psNext;
-    if (psMessage->type == MSG_RESEARCH AND psMessage->read)
+    if (psMessage->type == MSG_RESEARCH && psMessage->read)
       removeMessage(psMessage, selectedPlayer);
   }
   resetIntelligencePauseState();
@@ -780,7 +780,7 @@ void intDisplayPIEView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   if (psMessage->type == MSG_PROXIMITY)
     return;
 
-  if (psMessage AND psMessage->pViewData)
+  if (psMessage && psMessage->pViewData)
   {
     UDWORD x0 = xOffset + Form->x;
     UDWORD y0 = yOffset + Form->y;
@@ -819,7 +819,7 @@ void intDisplayFLICView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   if (psMessage->type == MSG_PROXIMITY)
     return;
 
-  if (psMessage AND psMessage->pViewData)
+  if (psMessage && psMessage->pViewData)
   {
     OpenButtonRender(static_cast<UWORD>(xOffset + Form->x), static_cast<UWORD>(yOffset + Form->y), Form->width, Form->height);
 

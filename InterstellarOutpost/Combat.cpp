@@ -14,6 +14,8 @@
 #include "Stats.h"
 #include "Visibility.h"
 
+#include <cstdlib>
+
 #define	EXPLOSION_AUDIO	0
 
 /* The buffer to store LOS points */
@@ -64,7 +66,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     return;
 
   /*see if reload-able weapon and out of ammo*/
-  if (psStats->reloadTime AND !psWeap->ammo)
+  if (psStats->reloadTime && !psWeap->ammo)
   {
     if (gameTime - psWeap->lastFired < psStats->reloadTime)
       return;
@@ -256,7 +258,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
   UDWORD yDiff = fabs(psAttacker->y - psTarget->y);
   UDWORD distSquared = xDiff * xDiff + yDiff * yDiff;
   SDWORD longRange = proj_GetLongRange(psStats, static_cast<SDWORD>(psAttacker->z) - static_cast<SDWORD>(psTarget->z));
-  if (distSquared <= (psStats->shortRange * psStats->shortRange) AND distSquared >= (psStats->minRange * psStats->minRange))
+  if (distSquared <= (psStats->shortRange * psStats->shortRange) && distSquared >= (psStats->minRange * psStats->minRange))
   {
     /* note when the weapon fired */
     psWeap->lastFired = gameTime;
@@ -327,8 +329,8 @@ missed:
   DBP3(("Missed shot (%d)\n", dice));
 
   // Approximate the distance between the attacker and target
-  xDiff = ABSDIF(psAttacker->x, psTarget->x);
-  yDiff = ABSDIF(psAttacker->y, psTarget->y);
+  xDiff = std::abs(psAttacker->x - psTarget->x);
+  yDiff = std::abs(psAttacker->y - psTarget->y);
   SDWORD missDist = (xDiff > yDiff ? xDiff + (yDiff >> 1) : yDiff + (xDiff >> 1));
 
   // Calculate where the shot will end up
@@ -375,7 +377,7 @@ void counterBatteryFire(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     {
       auto psStruct = (STRUCTURE*)psViewer;
       //check if have a sensor of correct type
-      if (structCBSensor(psStruct) OR structVTOLCBSensor(psStruct))
+      if (structCBSensor(psStruct) || structVTOLCBSensor(psStruct))
         sensorRange = psStruct->pStructureType->pSensor->range;
     }
     else if (psViewer->type == OBJ_DROID)
@@ -383,7 +385,7 @@ void counterBatteryFire(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
       auto psDroid = (DROID*)psViewer;
       //must be a CB sensor
       /*if (asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].type == 
-        INDIRECT_CB_SENSOR OR asSensorStats[psDroid->asBits[COMP_SENSOR].
+        INDIRECT_CB_SENSOR || asSensorStats[psDroid->asBits[COMP_SENSOR].
         nStat].type == VTOL_CB_SENSOR)*/
       if (cbSensorDroid(psDroid))
         sensorRange = asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].range;

@@ -372,7 +372,7 @@ static BOOL _runLoadSave(BOOL bResetMissionWidgets)
 
       /* check correct CD in drive */
       UDWORD iCampaign = getCampaign(sRequestResult, &bSkipCD);
-      if (iCampaign == 0 OR bSkipCD)
+      if (iCampaign == 0 || bSkipCD)
         DebugTrace("getCampaign returned 0 or we're loading a skirmish game: assuming correct CD in drive\n");
 
       goto success;
@@ -452,7 +452,7 @@ static BOOL _runLoadSave(BOOL bResetMissionWidgets)
     // we're done. saving.
     closeLoadSave();
     bRequestLoad = FALSE;
-    if (bResetMissionWidgets AND widgGetFromID(psWScreen,IDMISSIONRES_FORM) == nullptr)
+    if (bResetMissionWidgets && widgGetFromID(psWScreen,IDMISSIONRES_FORM) == nullptr)
       resetMissionWidgets();			//reset the mission widgets here if necessary
     return TRUE;
   }
@@ -462,7 +462,7 @@ static BOOL _runLoadSave(BOOL bResetMissionWidgets)
   // failed and/or cancelled..
 failure: closeLoadSave();
   bRequestLoad = FALSE;
-  if (bResetMissionWidgets AND widgGetFromID(psWScreen,IDMISSIONRES_FORM) == nullptr)
+  if (bResetMissionWidgets && widgGetFromID(psWScreen,IDMISSIONRES_FORM) == nullptr)
     resetMissionWidgets();
   return TRUE;
 

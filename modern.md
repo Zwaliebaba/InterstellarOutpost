@@ -31,8 +31,6 @@ Concrete legacy signatures found by grep:
   heap (`Neuron/Mem.h:39-40`, `Neuron/Heap.h`).
 - DirectPlay still appears in `Mplayer.cpp`, `MultiInt.cpp`, `Mpdpxtra.cpp`,
   `Wrappers.cpp`, and `mpdpxtra.h` — even though `NetPlayStub.*` already exists.
-- **Four** parallel Lex/Yacc grammars in `LexYacc/` (`parser`, `script`,
-  `resource`, `StrRes`) with generated `_l.c`/`_y.c` sources checked in.
 - Two engines for "list of objects": per-player linked lists with hand-rolled
   `psNext` (`InterstellarOutpost/ObjMem.h:16-19`) *and* a 100% custom container
   set (`PQueue`, `Ptrlist`, `HashTabl`, `Heap`, `Treap`).
@@ -76,14 +74,12 @@ Non-goals: a new engine, a DX12 port (covered separately), 64-bit migration
 | 10 | Hand-rolled intrusive `psNext`/`psPrev` object lists | `ObjMem.h:16-19`, `Droid.h`, `Structure.h` | Per-player linked lists | **Keep** — intrusive lists are correct here, just type-safe their iteration with a `for_each_player_obj` helper |
 | 11 | `memset(&s, 0, sizeof(s))` + `W_FORMINIT sFormInit;` | UI code | Zeroing C-style | `W_FORMINIT s = {};` (codebase rule already says this) |
 | 12 | `extern` function prototypes in headers | every header | C style | Implicit external linkage; just delete `extern` on functions |
-| 13 | Lex/Yacc scripting (`Script*.cpp`, `LexYacc/`) | ~6k LOC + generated | Custom VM + checked-in generated sources | Keep current VM; remove generated-file churn via project custom build steps |
-| 14 | DirectPlay (`Mplayer.cpp`, `Mpdpxtra.cpp`) | networking | Deprecated since XP | WinSock2 UDP via existing `NetPlayStub` |
-| 15 | Manual COM `Release()` | DX9, DInput | Hand-balanced | `winrt::com_ptr<T>` (rule already in `copilot-instructions.md`) |
-| 16 | `HRESULT` `if (FAILED(hr)) return FALSE;` | rendering/audio | Verbose | `winrt::check_hresult` |
-| 17 | `DebugTrace((...))` double-paren macro | engine-wide | Variadic-macro hack | `std::format`-based single-paren `DebugTrace(...)` |
-| 18 | `pch.cpp`/`pch.h` precompiled headers | both projects | Fine | **Keep** |
-| 19 | `using FOO = struct FOO { ... };` C-tag-name pattern | `PQueue.h:5-24`, `Heap.h:10-52` | Half-modernized C struct | `struct FOO { ... };` |
-| 20 | Four lex/yacc grammars, generated files committed | `LexYacc/` | Build leftover | Delete generated `_l.c`/`_y.c`, run only when needed; or remove entirely with item 13 |
+| 13 | DirectPlay (`Mplayer.cpp`, `Mpdpxtra.cpp`) | networking | Deprecated since XP | WinSock2 UDP via existing `NetPlayStub` |
+| 14 | Manual COM `Release()` | DX9, DInput | Hand-balanced | `winrt::com_ptr<T>` (rule already in `copilot-instructions.md`) |
+| 15 | `HRESULT` `if (FAILED(hr)) return FALSE;` | rendering/audio | Verbose | `winrt::check_hresult` |
+| 16 | `DebugTrace((...))` double-paren macro | engine-wide | Variadic-macro hack | `std::format`-based single-paren `DebugTrace(...)` |
+| 17 | `pch.cpp`/`pch.h` precompiled headers | both projects | Fine | **Keep** |
+| 18 | `using FOO = struct FOO { ... };` C-tag-name pattern | `PQueue.h:5-24`, `Heap.h:10-52` | Half-modernized C struct | `struct FOO { ... };` |
 
 ---
 
@@ -208,38 +204,7 @@ installed. Removing the dep also removes a class of "won't start" bugs.
 **Expected delta:** −1.5k LOC, +0.8k LOC (WinSock2 transport), net **−700**
 plus one fewer runtime dependency.
 
-### Phase F — Scripting: keep Lex/Yacc VM, remove generated-source churn
-
-Today: four hand-written `.l`/`.y` grammars exist under `LexYacc/`, while the
-project currently compiles checked-in generated files in `Neuron/` and
-`InterstellarOutpost/` (`Script_l.cpp`, `Script_y.cpp`, `StrRes_l.cpp`,
-`Resource_l.cpp`, `ScriptVals_l.cpp`, `ScriptVals_y.cpp`). The custom VM
-(`Script.cpp`, `Interp.cpp`, `Stack.cpp`) remains the runtime.
-
-**Recommendation: no Lua dependency.** Keep the existing VM and grammar stack,
-but switch to deterministic generation via project custom build steps so the
-repo no longer tracks generated parser/lexer artifacts.
-
-Migration shape:
-
-1. **Add/verify custom build steps** in `.vcxproj` files to run lex/yacc
-   generation from `LexYacc/*.l` and `LexYacc/*.y` into the current generated
-   `.cpp/.h` targets used by each project.
-2. **Stop checking in generated lex/yacc outputs** once custom build is stable;
-   source-of-truth becomes only `.l/.y` and build metadata.
-3. **Keep script bindings and mission scripts unchanged** (no DSL migration,
-   no content translation risk).
-4. **Retain `LexYacc/`, `Interp.cpp`, `Stack.cpp`, and script runtime**;
-   revisit engine replacement only if future requirements justify it.
-
-**Risk:** Low to medium. Main risk is build reproducibility across developer
-machines; mitigation is pinning tool invocation in custom build metadata and
-verifying x86 Debug/Release builds.
-
-**Expected delta:** Remove generated-file churn and reduce merge noise, with no
-new third-party scripting dependency and no mission behavior changes.
-
-### Phase G — Debug/log macros
+### Phase F — Debug/log macros
 
 1. **Replace `DebugTrace((...))` (double-paren) with a single-paren
    `DebugTrace(fmt, ...)` using `std::format`.** The double-paren is a hack
@@ -251,7 +216,7 @@ new third-party scripting dependency and no mission behavior changes.
    (no-op in release). Today there are 6 spellings, all doing the same
    thing.
 
-### Phase H — Tools and build
+### Phase G — Tools and build
 
 1. **Stop checking in generated lex/yacc output** and generate parser/lexer
    outputs via `.vcxproj` custom build features from `LexYacc/*.l`/`*.y`.
@@ -301,9 +266,6 @@ first, simplify second":
 6. **Phase G — Debug macros.** Half day. Touches every translation unit.
 7. **Phase E — DirectPlay retirement.** Two weeks. Largest behavior risk;
    wants its own QA cycle.
-8. **Phase F — Scripting build cleanup (no Lua).** Two to three days.
-   Add/verify custom build generation for lex/yacc outputs, then remove
-   generated artifacts from source control.
 
 At each phase boundary: build x86 Debug + Release, boot to title screen,
 load a campaign mission, save/load a game, host a LAN multiplayer match.
@@ -329,10 +291,6 @@ the sibling plans, included for total context):
 | `DebugTrace`/`Fatal`/`ASSERT` variants | ~120 | ~40 | −80 |
 | **Project subtotal** |  |  | **~−10k LOC tracked legacy/support code** |
 | Graphics plans (`simpleDX.md`, DX9 rationalization) |  |  | −1k–2k (per those plans) |
-
-Roughly **10 000 lines** of legacy/support infrastructure can be removed from
-tracked project code, with scripting kept on the existing VM and lex/yacc
-sources generated through custom build features instead of checked-in outputs.
 
 ---
 
@@ -363,7 +321,6 @@ not need to learn project-specific:
 - macros (`MALLOC`, `AND`, `ONEINTEN`, `pie_MatBegin`),
 - container APIs (`hashTable_Create`, `queue_Enqueue`),
 - transport (`DirectPlay`),
-- scripting opcodes/runtime internals in day-to-day gameplay code.
 
 Everything in that list is replaced by something a C++ programmer already
 knows. That is the entire point of this plan.

@@ -264,7 +264,7 @@ void updateConsoleMessages(void)
   /* Don't do anything for DROP_STATIC */
 
   /* If there are no messages or we're on permanent then exit */
-  if (consoleMessages == nullptr OR mainConsole.permanent)
+  if (consoleMessages == nullptr || mainConsole.permanent)
     return;
 
   /* Time to kill the top one ?*/
@@ -334,7 +334,7 @@ void displayConsoleMessages(void)
   UDWORD exceed;
 
   /* Are there any to display? */
-  if (consoleMessages == nullptr AND !bConsoleDropped)
+  if (consoleMessages == nullptr && !bConsoleDropped)
   {
     /* No point - so get out */
     return;
@@ -363,7 +363,7 @@ void displayConsoleMessages(void)
   /* Do we want a box under it? */
   if (bTextBoxActive)
   {
-    for (psMessage = consoleMessages, exceed = 0; psMessage AND (numProcessed < consoleVisibleLines) AND (exceed < 4)
+    for (psMessage = consoleMessages, exceed = 0; psMessage && (numProcessed < consoleVisibleLines) && (exceed < 4)
          ; // ho ho ho!!! 
          psMessage = psMessage->psNext)
       if (static_cast<UDWORD>(iV_GetTextWidth(psMessage->text)) > mainConsole.width)
@@ -383,7 +383,7 @@ void displayConsoleMessages(void)
 
   /* Stop when we've drawn enough or we're at the end */
   UDWORD MesY = mainConsole.topY + drop;
-  for (psMessage = consoleMessages, numProcessed = 0; psMessage AND numProcessed < consoleVisibleLines AND MesY < (DISP_HEIGHT -
+  for (psMessage = consoleMessages, numProcessed = 0; psMessage && numProcessed < consoleVisibleLines && MesY < (DISP_HEIGHT -
          linePitch); psMessage = psMessage->psNext)
   {
     /* Draw the text string */
@@ -412,7 +412,7 @@ UDWORD displayOldMessages(void)
     BOOL bQuit = FALSE;
     while (!bQuit)
     {
-      for (i = 0, bGotIt = FALSE; i < MAX_CONSOLE_MESSAGES AND !bGotIt; i++)
+      for (i = 0, bGotIt = FALSE; i < MAX_CONSOLE_MESSAGES && !bGotIt; i++)
       {
         if (consoleStorage[i].id == thisIndex - 1)
         {
@@ -512,7 +512,7 @@ void setConsoleSizePos(UDWORD x, UDWORD y, UDWORD width)
 /*	Establishes whether the console messages stay there */
 void setConsolePermanence(BOOL state, BOOL bClearOld)
 {
-  if (mainConsole.permanent == TRUE AND state == FALSE)
+  if (mainConsole.permanent == TRUE && state == FALSE)
   {
     if (bClearOld)
       flushConsoleMessages();
@@ -530,9 +530,9 @@ void setConsolePermanence(BOOL state, BOOL bClearOld)
 BOOL mouseOverConsoleBox(void)
 {
   if ((static_cast<UDWORD>(mouseX()) > mainConsole.topX)	// condition 1
-    AND (static_cast<UDWORD>(mouseY()) > mainConsole.topY)	// condition 2
-    AND (static_cast<UDWORD>(mouseX()) < mainConsole.topX + mainConsole.width)	//condition 3
-    AND (static_cast<UDWORD>(mouseY()) < (mainConsole.topY + iV_GetTextLineSize() * numActiveMessages))	//condition 4
+    && (static_cast<UDWORD>(mouseY()) > mainConsole.topY)	// condition 2
+    && (static_cast<UDWORD>(mouseX()) < mainConsole.topX + mainConsole.width)	//condition 3
+    && (static_cast<UDWORD>(mouseY()) < (mainConsole.topY + iV_GetTextLineSize() * numActiveMessages))	//condition 4
   )
     return (TRUE);
   return (FALSE);

@@ -388,7 +388,7 @@ static BOOL getTileHighestCallback(SDWORD x, SDWORD y, SDWORD dist)
   if (clipXY(x, y))
   {
     height = map_Height(x, y);
-    if ((height > gHighestHeight) AND (dist >= gHMinDist))
+    if ((height > gHighestHeight) && (dist >= gHMinDist))
     {
       heightDif = height - gHOrigHeight;
       gHPitch = RAD_TO_DEG(atan2(MAKEFRACT(heightDif), MAKEFRACT(6*TILE_UNITS)));//MAKEFRACT(dist-(TILE_UNITS*3))));

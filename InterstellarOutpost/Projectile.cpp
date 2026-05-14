@@ -42,8 +42,8 @@
 
 #define NOMINAL_DAMAGE	5
 
-/*#define GFX_VISIBLE(psObj)		 ((psObj->psSource != NULL) AND psObj->psSource->visible[selectedPlayer]) OR \
-								 ((psObj->psDest != NULL) AND psObj->psDest->visible[selectedPlayer] )*/
+/*#define GFX_VISIBLE(psObj)		 ((psObj->psSource != NULL) && psObj->psSource->visible[selectedPlayer]) || \
+								 ((psObj->psDest != NULL) && psObj->psDest->visible[selectedPlayer] )*/
 
 static HASHTABLE* g_pProjObjTable;
 
@@ -82,21 +82,21 @@ BOOL gfxVisible(PROJ_OBJECT* psObj)
     return (TRUE);
 
   // you can see the source
-  if ((psObj->psSource != nullptr) AND (psObj->psSource->visible[selectedPlayer]))
+  if ((psObj->psSource != nullptr) && (psObj->psSource->visible[selectedPlayer]))
     bVisible = TRUE;
 
   // you can see the destination
-  if ((psObj->psDest != nullptr) AND (psObj->psDest->visible[selectedPlayer]))
+  if ((psObj->psDest != nullptr) && (psObj->psDest->visible[selectedPlayer]))
     bVisible = TRUE;
 
   // someone elses structure firing at something you can't see
-  if ((psObj->psSource != nullptr) AND (psObj->psSource->type == OBJ_STRUCTURE) AND (psObj->psSource->player != selectedPlayer) AND ((psObj->psDest ==
-    nullptr) OR (!psObj->psDest->visible[selectedPlayer])))
+  if ((psObj->psSource != nullptr) && (psObj->psSource->type == OBJ_STRUCTURE) && (psObj->psSource->player != selectedPlayer) && ((psObj->psDest ==
+    nullptr) || (!psObj->psDest->visible[selectedPlayer])))
     bVisible = FALSE;
 
   // something you cannot see firing at a structure that isn't yours
-  if ((psObj->psDest != nullptr) AND (psObj->psDest->type == OBJ_STRUCTURE) AND (psObj->psDest->player != selectedPlayer) AND ((psObj->psSource ==
-    nullptr) OR (!psObj->psSource->visible[selectedPlayer])))
+  if ((psObj->psDest != nullptr) && (psObj->psDest->type == OBJ_STRUCTURE) && (psObj->psDest->player != selectedPlayer) && ((psObj->psSource ==
+    nullptr) || (!psObj->psSource->visible[selectedPlayer])))
     bVisible = FALSE;
 
   return (bVisible);
@@ -399,7 +399,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
       else
       {
         //don't play the sound for a LasSat in multiPlayer
-        if (!(bMultiPlayer AND psWeapStats->weaponSubClass == WSC_LAS_SAT))
+        if (!(bMultiPlayer && psWeapStats->weaponSubClass == WSC_LAS_SAT))
           audio_PlayObjStaticTrack(psObj, psObj->psWStats->iAudioFireID);
       }
 
@@ -450,7 +450,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
   //	}
 
   /* If it's homing and it has a target (not a miss)... */
-  if (psStats->movementModel == MM_HOMINGDIRECT AND psObj->psDest)
+  if (psStats->movementModel == MM_HOMINGDIRECT && psObj->psDest)
   {
     dx = static_cast<SDWORD>(psObj->psDest->x) - static_cast<SDWORD>(psObj->startX);
     dy = static_cast<SDWORD>(psObj->psDest->y) - static_cast<SDWORD>(psObj->startY);
@@ -506,7 +506,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
     }
   }
 
-  else if (psStats->weaponSubClass == WSC_COMMAND OR psStats->weaponSubClass == WSC_ELECTRONIC OR psStats->weaponSubClass == WSC_EMP)
+  else if (psStats->weaponSubClass == WSC_COMMAND || psStats->weaponSubClass == WSC_ELECTRONIC || psStats->weaponSubClass == WSC_EMP)
     if (gfxVisible(psObj))
     //		if(GFX_VISIBLE(psObj))
     {
@@ -519,8 +519,8 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
     }
   /*
 	else
-	if(psStats->weaponSubClass == WSC_ROCKET OR psStats->weaponSubClass == WSC_MISSILE OR
-        psStats->weaponSubClass == WSC_SLOWROCKET OR psStats->weaponSubClass == WSC_SLOWMISSILE)
+	if(psStats->weaponSubClass == WSC_ROCKET || psStats->weaponSubClass == WSC_MISSILE ||
+        psStats->weaponSubClass == WSC_SLOWROCKET || psStats->weaponSubClass == WSC_SLOWMISSILE)
 	{
 		if(GFX_VISIBLE(psObj))
 		{
@@ -531,7 +531,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
 		}
 	}
 	*/
-  if (psStats->weaponSubClass == WSC_ROCKET OR psStats->weaponSubClass == WSC_MISSILE OR psStats->weaponSubClass == WSC_SLOWROCKET OR psStats->
+  if (psStats->weaponSubClass == WSC_ROCKET || psStats->weaponSubClass == WSC_MISSILE || psStats->weaponSubClass == WSC_SLOWROCKET || psStats->
     weaponSubClass == WSC_SLOWMISSILE)
     if (gfxVisible(psObj))
     //		if(GFX_VISIBLE(psObj))
@@ -543,7 +543,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
     }
 
   /* See if effect has finished */
-  if ((psStats->movementModel == MM_HOMINGDIRECT) AND psObj->psDest)
+  if ((psStats->movementModel == MM_HOMINGDIRECT) && psObj->psDest)
   {
     xdiff = static_cast<SDWORD>(psObj->x) - static_cast<SDWORD>(psObj->psDest->x);
     ydiff = static_cast<SDWORD>(psObj->y) - static_cast<SDWORD>(psObj->psDest->y);
@@ -568,7 +568,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
 #endif
 
   /* add smoke trail to indirect weapons firing directly */
-  if (!proj_Direct(psStats) AND gfxVisible(psObj))//GFX_VISIBLE(psObj) )
+  if (!proj_Direct(psStats) && gfxVisible(psObj))//GFX_VISIBLE(psObj) )
   {
     pos.x = psObj->x;
     pos.y = psObj->z + 8;
@@ -632,7 +632,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
       addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_FLAMETHROWER,FALSE, nullptr, 0);
     }
   }
-  else if (psStats->weaponSubClass == WSC_COMMAND OR psStats->weaponSubClass == WSC_ELECTRONIC OR psStats->weaponSubClass == WSC_EMP)
+  else if (psStats->weaponSubClass == WSC_COMMAND || psStats->weaponSubClass == WSC_ELECTRONIC || psStats->weaponSubClass == WSC_EMP)
     if (gfxVisible(psObj))
     //		if(GFX_VISIBLE(psObj))
     {
@@ -697,10 +697,10 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   /* Add a trail graphic */
   /* If it's indirect and not a flamethrower - add a smoke trail! */
   /* MAKE IT ADD A 'TRAIL GRAPHIC'? */
-  if (psStats->weaponSubClass != WSC_FLAME AND psStats->weaponSubClass != WSC_ENERGY AND psStats->weaponSubClass != WSC_COMMAND AND psStats->
-    weaponSubClass != WSC_ELECTRONIC AND psStats->weaponSubClass != WSC_EMP AND !bOver)
+  if (psStats->weaponSubClass != WSC_FLAME && psStats->weaponSubClass != WSC_ENERGY && psStats->weaponSubClass != WSC_COMMAND && psStats->
+    weaponSubClass != WSC_ELECTRONIC && psStats->weaponSubClass != WSC_EMP && !bOver)
     if (gfxVisible(psObj))
-    //		if(GFX_VISIBLE(psObj))// AND psStats->pTrailGraphic )
+    //		if(GFX_VISIBLE(psObj))// && psStats->pTrailGraphic )
     {
       pos.x = psObj->x;
       pos.y = psObj->z + 4;
@@ -733,7 +733,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
     {
       // ID_SOUND_RICOCHET_1 is -1 on PSX so code below must be PC only.
       /* play richochet if MG */
-      if (psObj->psDest != nullptr && psObj->psWStats->weaponSubClass == WSC_MGUN && ONEINTHREE)
+      if (psObj->psDest != nullptr && psObj->psWStats->weaponSubClass == WSC_MGUN && (rand() % 3 == 0))
       {
         iAudioImpactID = ID_SOUND_RICOCHET_1 + (rand() % 3);
         audio_PlayStaticTrack(psObj->psDest->x, psObj->psDest->y, iAudioImpactID);
@@ -760,7 +760,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
     //			position.z = psObj->tarY;
     //			position.y = map_Height(position.x, position.z);
     /* Shouldn't need to do this check but the stats aren't all at a value yet... */ // FIXME
-    if (psStats->incenRadius AND psStats->incenTime)
+    if (psStats->incenRadius && psStats->incenTime)
     {
       position.x = psObj->tarX;
       position.z = psObj->tarY;
@@ -890,7 +890,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
     {
       /*Check for Electronic Warfare damage where we know the subclass 
             of the weapon*/
-      if (psStats->weaponSubClass == WSC_ELECTRONIC)// AND psObj->psDest->
+      if (psStats->weaponSubClass == WSC_ELECTRONIC)// && psObj->psDest->
       //type == OBJ_STRUCTURE)
       {
         if (psObj->psSource)
@@ -1154,7 +1154,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
           }
         }
         // Missed by old method, but maybe in landed within the building's footprint(baseplate)
-        else if (ptInStructure(psCurrS, psObj->x, psObj->y) AND (BASE_OBJECT*)psCurrS != psObj->psDest)
+        else if (ptInStructure(psCurrS, psObj->x, psObj->y) && (BASE_OBJECT*)psCurrS != psObj->psDest)
         {
           damage = NOMINAL_DAMAGE;
           if (bMultiPlayer)
@@ -1459,7 +1459,7 @@ UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* ps
     damage = baseDamage * asStructStrengthModifier[weaponEffect][((STRUCTURE*)psTarget)->pStructureType->strength] / 100;
 
     //a little fail safe!
-    if (damage == 0 AND baseDamage != 0)
+    if (damage == 0 && baseDamage != 0)
       damage = 1;
 
 #if(0)
@@ -1483,7 +1483,7 @@ UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* ps
         100;
 
     //a little fail safe!
-    if (damage == 0 AND baseDamage != 0)
+    if (damage == 0 && baseDamage != 0)
       damage = 1;
 
 #if(0)
@@ -1538,7 +1538,7 @@ BOOL justBeenHitByEW(BASE_OBJECT* psObj)
   {
     case OBJ_DROID:
       psDroid = (DROID*)psObj;
-      if ((gameTime - psDroid->timeLastHit) < HIT_THRESHOLD AND psDroid->lastHitWeapon == WSC_ELECTRONIC)
+      if ((gameTime - psDroid->timeLastHit) < HIT_THRESHOLD && psDroid->lastHitWeapon == WSC_ELECTRONIC)
         return (TRUE);
     case OBJ_FEATURE:
       psFeature = (FEATURE*)psObj;
@@ -1547,7 +1547,7 @@ BOOL justBeenHitByEW(BASE_OBJECT* psObj)
       break;
     case OBJ_STRUCTURE:
       psStructure = (STRUCTURE*)psObj;
-      if ((gameTime - psStructure->timeLastHit) < HIT_THRESHOLD AND psStructure->lastHitWeapon == WSC_ELECTRONIC)
+      if ((gameTime - psStructure->timeLastHit) < HIT_THRESHOLD && psStructure->lastHitWeapon == WSC_ELECTRONIC)
         return (TRUE);
       break;
     default: Fatal("Weird object type in justBeenHitByEW");

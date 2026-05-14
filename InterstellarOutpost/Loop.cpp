@@ -160,11 +160,11 @@ GAMECODE gameLoop(void)
       intRetVal = INT_NONE;
 
     //don't process the object lists if paused or about to quit to the front end
-    if (!(gameUpdatePaused() OR intRetVal == INT_QUIT))
+    if (!(gameUpdatePaused() || intRetVal == INT_QUIT))
     {
       DROID* psCurr;
       if ((dragBox3D.status != DRAG_DRAGGING) && (wallDrag.status != DRAG_DRAGGING))
-        if ((intRetVal == INT_INTERCEPT) || (radarOnScreen && CoordInRadar(mouseX(), mouseY()) AND getHQExists(selectedPlayer)))
+        if ((intRetVal == INT_INTERCEPT) || (radarOnScreen && CoordInRadar(mouseX(), mouseY()) && getHQExists(selectedPlayer)))
         {
           pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);
           frameSetCursorFromRes(IDC_DEFAULT);
@@ -310,14 +310,14 @@ GAMECODE gameLoop(void)
           psNBuilding = psCBuilding->psNext;
           structureUpdate(psCBuilding);
           //set animation flag
-          /*if (psCBuilding->pStructureType->type == REF_POWER_GEN AND
+          /*if (psCBuilding->pStructureType->type == REF_POWER_GEN &&
             psCBuilding->status == SS_BUILT)
           {
             setPowerGenExists(TRUE, i);
           }*/
-          if (psCBuilding->pStructureType->type == REF_HQ AND psCBuilding->status == SS_BUILT)
+          if (psCBuilding->pStructureType->type == REF_HQ && psCBuilding->status == SS_BUILT)
             setHQExists(TRUE, i);
-          if (psCBuilding->pStructureType->type == REF_SAT_UPLINK AND psCBuilding->status == SS_BUILT)
+          if (psCBuilding->pStructureType->type == REF_SAT_UPLINK && psCBuilding->status == SS_BUILT)
             setSatUplinkExists(TRUE, i);
           //don't wait for the Las Sat to be built - can't build another if one is partially built
           if (asWeaponStats[psCBuilding->asWeaps[0].nStat].weaponSubClass == WSC_LAS_SAT)
@@ -329,9 +329,9 @@ GAMECODE gameLoop(void)
              but this covers us anyway It shouldn't do since its not even on the map!*/
           psNBuilding = psCBuilding->psNext;
           missionStructureUpdate(psCBuilding);
-          if (psCBuilding->pStructureType->type == REF_HQ AND psCBuilding->status == SS_BUILT)
+          if (psCBuilding->pStructureType->type == REF_HQ && psCBuilding->status == SS_BUILT)
             setHQExists(TRUE, i);
-          if (psCBuilding->pStructureType->type == REF_SAT_UPLINK AND psCBuilding->status == SS_BUILT)
+          if (psCBuilding->pStructureType->type == REF_SAT_UPLINK && psCBuilding->status == SS_BUILT)
             setSatUplinkExists(TRUE, i);
           //don't wait for the Las Sat to be built - can't build another if one is partially built
           if (asWeaponStats[psCBuilding->asWeaps[0].nStat].weaponSubClass == WSC_LAS_SAT)
@@ -452,7 +452,7 @@ GAMECODE gameLoop(void)
 
           //no key clicks or in Intelligence Screen
           //				if (intRetVal == INT_INTELPAUSE)
-          if (intRetVal == INT_NONE && !InGameOpUp)// OR intRetVal == INT_INTELPAUSE)
+          if (intRetVal == INT_NONE && !InGameOpUp)// || intRetVal == INT_INTELPAUSE)
           {
             DBP1(("loop: 3D input\n"));
             //quitting = processInput();
@@ -469,7 +469,7 @@ GAMECODE gameLoop(void)
         else
         {
           //no key clicks or in Intelligence Screen
-          if (intRetVal == INT_NONE)// OR intRetVal == INT_INTELPAUSE)
+          if (intRetVal == INT_NONE)// || intRetVal == INT_INTELPAUSE)
           {
             DBP1(("loop: 2D input\n"));
 #ifdef DISP2D
@@ -483,7 +483,7 @@ GAMECODE gameLoop(void)
         }
       }
       /* Display the in game interface */
-      //			if(widgetsOn OR forceWidgetsOn)
+      //			if(widgetsOn || forceWidgetsOn)
       //			{
       Renderer::SetDepthMode(DepthMode::AlwaysWrite);
       Renderer::SetFogEnabled(FALSE);

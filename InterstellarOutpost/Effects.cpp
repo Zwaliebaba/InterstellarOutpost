@@ -288,7 +288,7 @@ void addEffect(iVector *pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
       letThrough++;
     }
 
-  for (i = freeEffect, essentialCount = 0; (asEffectsList[i].control & EFFECT_ESSENTIAL) AND essentialCount < MAX_EFFECTS; i++)
+  for (i = freeEffect, essentialCount = 0; (asEffectsList[i].control & EFFECT_ESSENTIAL) && essentialCount < MAX_EFFECTS; i++)
   {
     /* Check for wrap around */
     if (i >= (MAX_EFFECTS - 1))
@@ -316,7 +316,7 @@ void addEffect(iVector *pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
   /* Set when it entered the world */
   asEffectsList[freeEffect].birthTime = asEffectsList[freeEffect].lastFrame = gameTime;
 
-  if (group == EFFECT_GRAVITON AND (type == GRAVITON_TYPE_GIBLET OR type == GRAVITON_TYPE_EMITTING_DR)) asEffectsList[freeEffect].frameNumber = lit;
+  if (group == EFFECT_GRAVITON && (type == GRAVITON_TYPE_GIBLET || type == GRAVITON_TYPE_EMITTING_DR)) asEffectsList[freeEffect].frameNumber = lit;
 
   else
     /* Starts off on frame zero */
@@ -390,7 +390,7 @@ void addEffect(iVector *pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
 
   /* Looks like we didn't establish an imd for the effect */
   /*
-  ASSERT_TEXT(asEffectsList[freeEffect].imd != NULL OR group == EFFECT_DESTRUCTION OR group == EFFECT_FIRE OR group == EFFECT_SAT_LASER,
+  ASSERT_TEXT(asEffectsList[freeEffect].imd != NULL || group == EFFECT_DESTRUCTION || group == EFFECT_FIRE || group == EFFECT_SAT_LASER,
     "null effect imd"));
   */
 
@@ -412,7 +412,7 @@ BOOL validatePie(EFFECT_GROUP group, EFFECT_TYPE type, iIMDShape *pie)
   /* If we haven't got a pie */
   if (pie == nullptr)
   {
-    if (group == EFFECT_DESTRUCTION OR group == EFFECT_FIRE OR group == EFFECT_SAT_LASER)
+    if (group == EFFECT_DESTRUCTION || group == EFFECT_FIRE || group == EFFECT_SAT_LASER)
       /* Ok in these cases */
       return (TRUE);
     return (FALSE);
@@ -769,7 +769,7 @@ void updateExplosion(EFFECT *psEffect)
     light.colour = LIGHT_YELLOW;
     processLight(&light);
 #endif
-    if (psEffect->size > MAX_SHOCKWAVE_SIZE OR light.range > 600)
+    if (psEffect->size > MAX_SHOCKWAVE_SIZE || light.range > 600)
     {
       /* Kill it off */
       KILL_EFFECT(psEffect);
@@ -907,7 +907,7 @@ void updateGraviton(EFFECT *psEffect)
   psEffect->position.z += (psEffect->velocity.z * fraction);
 
   /* If it's bounced/drifted off the map then kill it */
-  if ((static_cast<UDWORD>(MAKEINT(psEffect->position.x)) / TILE_UNITS >= mapWidth) OR static_cast<UDWORD>(MAKEINT(psEffect->position.z)) / TILE_UNITS >= mapHeight)
+  if ((static_cast<UDWORD>(MAKEINT(psEffect->position.x)) / TILE_UNITS >= mapWidth) || static_cast<UDWORD>(MAKEINT(psEffect->position.z)) / TILE_UNITS >= mapHeight)
   {
     KILL_EFFECT(psEffect);
     return;
@@ -916,14 +916,14 @@ void updateGraviton(EFFECT *psEffect)
   groundHeight = map_Height(static_cast<UDWORD>(MAKEINT(psEffect->position.x)), static_cast<UDWORD>(MAKEINT(psEffect->position.z)));
 
   /* If it's going up and it's still under the landscape, then remove it... */
-  if (psEffect->position.y < groundHeight AND MAKEINT(psEffect->velocity.y) > 0)
+  if (psEffect->position.y < groundHeight && MAKEINT(psEffect->velocity.y) > 0)
   {
     KILL_EFFECT(psEffect);
     return;
   }
 
   /* Does it emit a trail? And is it high enough? */
-  if ((psEffect->type == GRAVITON_TYPE_EMITTING_DR) OR (psEffect->type == GRAVITON_TYPE_EMITTING_ST) AND (psEffect->position.y > (groundHeight + 10)))
+  if ((psEffect->type == GRAVITON_TYPE_EMITTING_DR) || (psEffect->type == GRAVITON_TYPE_EMITTING_ST) && (psEffect->position.y > (groundHeight + 10)))
   {
     /* Time to add another trail 'thing'? */
     if (gameTime > psEffect->lastFrame + psEffect->frameDelay)
@@ -941,7 +941,7 @@ void updateGraviton(EFFECT *psEffect)
     }
   }
 
-  else if (psEffect->type == GRAVITON_TYPE_GIBLET AND (psEffect->position.y > (groundHeight + 5)))
+  else if (psEffect->type == GRAVITON_TYPE_GIBLET && (psEffect->position.y > (groundHeight + 5)))
     /* Time to add another trail 'thing'? */
     if (gameTime > psEffect->lastFrame + psEffect->frameDelay)
     {
@@ -965,7 +965,7 @@ void updateGraviton(EFFECT *psEffect)
   psEffect->velocity.y += accel;
 
   /* If it's bounced/drifted off the map then kill it */
-  if ((MAKEINT(psEffect->position.x) <= TILE_UNITS) OR MAKEINT(psEffect->position.z) <= TILE_UNITS)
+  if ((MAKEINT(psEffect->position.x) <= TILE_UNITS) || MAKEINT(psEffect->position.z) <= TILE_UNITS)
   {
     KILL_EFFECT(psEffect);
     return;
@@ -984,7 +984,7 @@ void updateGraviton(EFFECT *psEffect)
     if (MAKEINT(psEffect->velocity.y) < 0)
     {
       /* Has it sufficient energy to keep bouncing? */
-      if (fabs(MAKEINT(psEffect->velocity.y)) > 16 AND psEffect->specific <= 2)
+      if (fabs(MAKEINT(psEffect->velocity.y)) > 16 && psEffect->specific <= 2)
       {
         psEffect->specific++;
         /* Half it's velocity */
@@ -1223,7 +1223,7 @@ void updateFire(EFFECT *psEffect)
     //		pos.x = (MAKEINT(psEffect->position.x) + ((rand()%psEffect->radius) - (rand()%(2*psEffect->radius))));
     //		pos.z = (MAKEINT(psEffect->position.z) + ((rand()%psEffect->radius) - (rand()%(2*psEffect->radius))));
     //		pos.y = map_Height(pos.x,pos.z);
-    if (psEffect->type == FIRE_TYPE_SMOKY OR psEffect->type == FIRE_TYPE_SMOKY_BLUE)
+    if (psEffect->type == FIRE_TYPE_SMOKY || psEffect->type == FIRE_TYPE_SMOKY_BLUE)
     {
       pos.x = (MAKEINT(psEffect->position.x) + ((rand() % psEffect->radius / 2) - (rand() % (2 * psEffect->radius / 2))));
       pos.z = (MAKEINT(psEffect->position.z) + ((rand() % psEffect->radius / 2) - (rand() % (2 * psEffect->radius / 2))));
@@ -1774,9 +1774,9 @@ void effectSetupSmoke(EFFECT *psEffect)
 
   psEffect->frameDelay = static_cast<UWORD>(SMOKE_FRAME_DELAY);
   /* Randomly flip gfx for variation */
-  if (ONEINTWO)
+  if (rand() % 2 == 0)
     SET_FLIPPED_X(psEffect);
-  if (ONEINTWO)
+  if (rand() % 2 == 0)
     SET_FLIPPED_Y(psEffect);
 }
 
@@ -1904,12 +1904,12 @@ void effectSetupExplosion(EFFECT *psEffect)
   if (psEffect->type == EXPLOSION_TYPE_SHOCKWAVE) psEffect->lifeSpan = GAME_TICKS_PER_SEC;
   else psEffect->lifeSpan = (psEffect->frameDelay * psEffect->imd->numFrames);
 
-  if ((psEffect->type != EXPLOSION_TYPE_NOT_FACING) AND (psEffect->type != EXPLOSION_TYPE_SHOCKWAVE))
+  if ((psEffect->type != EXPLOSION_TYPE_NOT_FACING) && (psEffect->type != EXPLOSION_TYPE_SHOCKWAVE))
     SET_FACING(psEffect);
   /* Randomly flip x and y for variation */
-  if (ONEINTWO)
+  if (rand() % 2 == 0)
     SET_FLIPPED_X(psEffect);
-  if (ONEINTWO)
+  if (rand() % 2 == 0)
     SET_FLIPPED_Y(psEffect);
 }
 
@@ -1929,9 +1929,9 @@ void effectSetupConstruction(EFFECT *psEffect)
   SET_CYCLIC(psEffect);
 
   /* Randomly flip the construction graphics in x and y for variation */
-  if (ONEINTWO)
+  if (rand() % 2 == 0)
     SET_FLIPPED_X(psEffect);
-  if (ONEINTWO)
+  if (rand() % 2 == 0)
     SET_FLIPPED_Y(psEffect);
 }
 
@@ -1952,8 +1952,8 @@ void effectSetupDust(EFFECT *psEffect)
   SET_CYCLIC(psEffect);
 
   /* Randomly flip the construction graphics in x and y for variation */
-  if (ONEINTWO) { SET_FLIPPED_X(psEffect); }
-  if (ONEINTWO) { SET_FLIPPED_Y(psEffect); }
+  if (rand() % 2 == 0) { SET_FLIPPED_X(psEffect); }
+  if (rand() % 2 == 0) { SET_FLIPPED_Y(psEffect); }
 }
 #endif
 
@@ -1995,7 +1995,7 @@ void effectSetupDestruction(EFFECT *psEffect)
     psEffect->lifeSpan = DROID_DESTRUCTION_DURATION;
     psEffect->frameDelay = DESTRUCTION_FRAME_DELAY;
   }
-  else if (psEffect->type == DESTRUCTION_TYPE_WALL_SECTION OR psEffect->type == DESTRUCTION_TYPE_FEATURE)
+  else if (psEffect->type == DESTRUCTION_TYPE_WALL_SECTION || psEffect->type == DESTRUCTION_TYPE_FEATURE)
   {
     psEffect->lifeSpan = STRUCTURE_DESTRUCTION_DURATION / 4;
     psEffect->frameDelay = DESTRUCTION_FRAME_DELAY / 2;
@@ -2098,7 +2098,7 @@ void effectDroidUpdates(void)
       /* Gets it's group number */
       UDWORD partition = psDroid->id % EFFECT_DROID_DIVISION;
       /* Right frame to process? */
-      if (partition == frameGetFrameNumber() % EFFECT_DROID_DIVISION AND ONEINFOUR)
+      if (partition == frameGetFrameNumber() % EFFECT_DROID_DIVISION && (rand() % 4 == 0))
         /* Sufficent time since last update? - The EQUALS comparison is needed */
         if (gameTime >= (lastUpdateDroids[partition] + DROID_UPDATE_INTERVAL))
         {
@@ -2141,7 +2141,7 @@ void effectStructureUpdates(void)
           lastUpdateStructures[partition] = gameTime;
           // -------------------------------------------------------------------------------
           /* Factories puff out smoke, power stations puff out tesla stuff */
-          if ((psStructure->pStructureType->type == REF_FACTORY) OR (psStructure->pStructureType->type == REF_POWER_GEN))
+          if ((psStructure->pStructureType->type == REF_FACTORY) || (psStructure->pStructureType->type == REF_POWER_GEN))
             if ((bMultiPlayer && isHumanPlayer(psStructure->player)) || (psStructure->player == 0))
               if (psStructure->status == SS_BUILT)
                 if (psStructure->visible[selectedPlayer])
@@ -2178,14 +2178,14 @@ void effectStructureUpdates(void)
                     //look through the list to see if any connected Res Extr
                     BOOL active = FALSE;
                     for (i = 0; i < NUM_POWER_MODULES; i++)
-                      if (psPowerGen->apResExtractors[i] AND ((RES_EXTRACTOR *) psPowerGen->apResExtractors[i]->pFunctionality)->active)
+                      if (psPowerGen->apResExtractors[i] && ((RES_EXTRACTOR *) psPowerGen->apResExtractors[i]->pFunctionality)->active)
                       {
                         active = TRUE;
                         break;
                       }
                     /*
 							if (((POWER_GEN*)psStructure->pFunctionality)->
-								apResExtractors[0] AND ((RES_EXTRACTOR *)((POWER_GEN*)
+								apResExtractors[0] && ((RES_EXTRACTOR *)((POWER_GEN*)
 								psStructure->pFunctionality)->apResExtractors[0]->
 								pFunctionality)->active)
 							*/
@@ -2220,12 +2220,12 @@ BOOL fireOnLocation(UDWORD x, UDWORD y)
   UDWORD i;
   BOOL bOnFire;
 
-  for (i = 0, bOnFire = FALSE; i < MAX_EFFECTS AND !bOnFire; i++)
-    if ((asEffectsList[i].status == ES_ACTIVE) AND asEffectsList[i].group == EFFECT_FIRE)
+  for (i = 0, bOnFire = FALSE; i < MAX_EFFECTS && !bOnFire; i++)
+    if ((asEffectsList[i].status == ES_ACTIVE) && asEffectsList[i].group == EFFECT_FIRE)
     {
       UDWORD posX = MAKEINT(asEffectsList[i].position.x);
       UDWORD posY = MAKEINT(asEffectsList[i].position.z);
-      if ((posX == x) AND (posY == y)) bOnFire = TRUE;
+      if ((posX == x) && (posY == y)) bOnFire = TRUE;
     }
   return (bOnFire);
 }

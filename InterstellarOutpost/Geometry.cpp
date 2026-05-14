@@ -85,7 +85,7 @@ int inQuad(POINT* pt, QUAD* quad)
   int i, j, c = 0;
 
   for (i = 0, j = 3; i < 4; j = i++)
-    if ((((quad->coords[i].y <= pt->y) AND (pt->y < quad->coords[j].y)) OR ((quad->coords[j].y <= pt->y) AND (pt->y < quad->coords[i].y))) AND (pt->x
+    if ((((quad->coords[i].y <= pt->y) && (pt->y < quad->coords[j].y)) || ((quad->coords[j].y <= pt->y) && (pt->y < quad->coords[i].y))) && (pt->x
       < (quad->coords[j].x - quad->coords[i].x) * (pt->y - quad->coords[i].y) / (quad->coords[j].y - quad->coords[i].y) + quad->coords[i].x))
 
       c = !c;
@@ -96,7 +96,7 @@ int inQuad(POINT* pt, QUAD* quad)
 UDWORD adjustDirection(SDWORD present, SDWORD difference)
 {
   SDWORD sum = present + difference;
-  if (sum >= 0 AND sum <= 360)
+  if (sum >= 0 && sum <= 360)
     return static_cast<UDWORD>(sum);
 
   if (sum < 0)
@@ -214,9 +214,9 @@ STRUCTURE* getTileStructure(UDWORD x, UDWORD y)
   UDWORD centreY = (y << TILE_SHIFT) + (TILE_UNITS / 2);
 
   /* Go thru' all players - drop out if match though */
-  for (UDWORD i = 0; i < MAX_PLAYERS AND !psReturn; i++)
+  for (UDWORD i = 0; i < MAX_PLAYERS && !psReturn; i++)
     /* Got thru' all structures for this player - again drop out if match */
-    for (STRUCTURE* psStructure = apsStructLists[i]; psStructure AND !psReturn; psStructure = psStructure->psNext)
+    for (STRUCTURE* psStructure = apsStructLists[i]; psStructure && !psReturn; psStructure = psStructure->psNext)
     {
       /* Get structure coords */
       UDWORD strX = psStructure->x;
@@ -226,8 +226,8 @@ STRUCTURE* getTileStructure(UDWORD x, UDWORD y)
       UDWORD breadth = psStructure->pStructureType->baseBreadth * TILE_UNITS;
       /* Within x boundary? */
 
-      if ((centreX > (strX - (width / 2))) AND (centreX < (strX + (width / 2))))
-        if ((centreY > (strY - (breadth / 2))) AND (centreY < (strY + (breadth / 2))))
+      if ((centreX > (strX - (width / 2))) && (centreX < (strX + (width / 2))))
+        if ((centreY > (strY - (breadth / 2))) && (centreY < (strY + (breadth / 2))))
           psReturn = psStructure;
     }
   /* Send back either NULL or structure */
@@ -248,7 +248,7 @@ FEATURE* getTileFeature(UDWORD x, UDWORD y)
   UDWORD centreY = (y << TILE_SHIFT) + (TILE_UNITS / 2);
 
   /* Go through all features for this player - again drop out if we get one */
-  for (FEATURE* psFeature = apsFeatureLists[0]; psFeature AND !psReturn; psFeature = psFeature->psNext)
+  for (FEATURE* psFeature = apsFeatureLists[0]; psFeature && !psReturn; psFeature = psFeature->psNext)
   {
     /* Get the features coords */
     UDWORD strX = psFeature->x;
@@ -258,9 +258,9 @@ FEATURE* getTileFeature(UDWORD x, UDWORD y)
     UDWORD breadth = psFeature->psStats->baseBreadth * TILE_UNITS;
     /* Does tile centre lie within the area covered by base of feature? */
     /* First check for x */
-    if ((centreX > (strX - (width / 2))) AND (centreX < (strX + (width / 2))))
+    if ((centreX > (strX - (width / 2))) && (centreX < (strX + (width / 2))))
       /* Got a match on the x - now try y */
-      if ((centreY > (strY - (breadth / 2))) AND (centreY < (strY + (breadth / 2))))
+      if ((centreY > (strY - (breadth / 2))) && (centreY < (strY + (breadth / 2))))
         /* Got it! */
         psReturn = psFeature;
   }
@@ -348,7 +348,7 @@ BOOL droidOnScreen(DROID* psDroid, SDWORD tolerance)
     SDWORD dX = psDroid->sDisplay.screenX;
     SDWORD dY = psDroid->sDisplay.screenY;
     /* Is it on screen */
-    if (dX > (0 - tolerance) AND dY > (0 - tolerance) AND dX < static_cast<SDWORD>(DISP_WIDTH() + tolerance) AND dY < static_cast<SDWORD>((DISP_HEIGHT
+    if (dX > (0 - tolerance) && dY > (0 - tolerance) && dX < static_cast<SDWORD>(DISP_WIDTH() + tolerance) && dY < static_cast<SDWORD>((DISP_HEIGHT
       + tolerance)))
       return (TRUE);
   }
@@ -377,7 +377,7 @@ void processImpact(UDWORD worldX, UDWORD worldY, uint8_t severity, UDWORD tilesA
   for (UDWORD i = tileX; i < tileX + tilesAcross - 1; i++)
     for (UDWORD j = tileY; j < tileY + tilesAcross - 1; j++)
       /* Only process tiles that are on the map */
-      if (tileX < static_cast<SDWORD>(mapWidth) AND tileY < static_cast<SDWORD>(mapHeight))
+      if (tileX < static_cast<SDWORD>(mapWidth) && tileY < static_cast<SDWORD>(mapHeight))
       {
         UDWORD xDif = fabs(worldX - (i << TILE_SHIFT));
         UDWORD yDif = fabs(worldY - (j << TILE_SHIFT));

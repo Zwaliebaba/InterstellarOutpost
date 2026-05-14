@@ -37,7 +37,7 @@ void avInformOfChange(SDWORD x, SDWORD y)
       lowerX = 0;
     if (lowerY < 0)
       lowerY = 0;
-    if (x > lowerX AND x < upperX AND y > lowerY AND y < upperY)
+    if (x > lowerX && x < upperX && y > lowerY && y < upperY)
     /* tile is on grid - so initiate fade up */
       psTile->level = 0;
     else
@@ -94,7 +94,7 @@ void processAVTile(UDWORD x, UDWORD y)
 {
 
   MAPTILE* psTile = mapTile(x, y);
-  if (psTile->level == UBYTE_MAX OR psTile->bMaxed)
+  if (psTile->level == UBYTE_MAX || psTile->bMaxed)
     return;
 
   FRACT time = (MAKEFRACT(frameTime) / GAME_TICKS_PER_SEC);

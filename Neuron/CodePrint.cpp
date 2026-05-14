@@ -140,9 +140,9 @@ void cpPrintMathsOp(UDWORD opcode)
       break;
     case OP_NEG: DebugTrace("NEG         ");
       break;
-    case OP_AND: DebugTrace("AND         ");
+    case OP_AND: DebugTrace("&&         ");
       break;
-    case OP_OR: DebugTrace("OR          ");
+    case OP_OR: DebugTrace("||          ");
       break;
     case OP_NOT: DebugTrace("NOT         ");
       break;

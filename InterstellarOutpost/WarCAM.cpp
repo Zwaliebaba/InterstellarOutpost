@@ -164,7 +164,7 @@ BOOL processWarCam(void)
       /* See if we can find the target to follow */
       foundTarget = camFindTarget();
 
-      if (foundTarget AND !foundTarget->died)
+      if (foundTarget && !foundTarget->died)
       {
         /* We've got one, so store away info */
         camAllignWithTarget(foundTarget);
@@ -189,7 +189,7 @@ BOOL processWarCam(void)
           no longer selected, so reset to old values 
         */
         foundTarget = camFindTarget();
-        if (foundTarget AND !foundTarget->died)
+        if (foundTarget && !foundTarget->died)
           trackingCamera.status = CAM_REQUEST;
         else
           trackingCamera.status = CAM_RESET;
@@ -366,7 +366,7 @@ void updateCameraAcceleration(uint8_t update)
   }
 
   /*	Get these new coordinates */
-  if (getNumDroidsSelected() > 2 AND trackingCamera.target->type == OBJ_DROID)
+  if (getNumDroidsSelected() > 2 && trackingCamera.target->type == OBJ_DROID)
   {
     xConcern = trackingCamera.target->x;		  // nb - still NEED to be set
     yConcern = trackingCamera.target->z;
@@ -385,7 +385,7 @@ void updateCameraAcceleration(uint8_t update)
     zConcern = trackingCamera.target->y;
   }
 
-  if (trackingCamera.target->type == OBJ_DROID AND getNumDroidsSelected() <= 2)
+  if (trackingCamera.target->type == OBJ_DROID && getNumDroidsSelected() <= 2)
     yConcern += angle * 5;
 
   if (update & X_UPDATE)
@@ -507,7 +507,7 @@ void updateCameraRotationAcceleration(uint8_t update)
     SDWORD yConcern;
     /* Presently only y rotation being calculated - but same idea for other axes */
     /* Check what we're tracking */
-    if (getNumDroidsSelected() > 2 AND trackingCamera.target->type == OBJ_DROID)
+    if (getNumDroidsSelected() > 2 && trackingCamera.target->type == OBJ_DROID)
     {
       if (trackingCamera.target->selected)
         yConcern = DEG(getAverageTrackAngle(FALSE));//DEG(trackingCamera.target->direction);	
@@ -536,7 +536,7 @@ void updateCameraRotationAcceleration(uint8_t update)
   if (update & X_UPDATE)
   {
     SDWORD xConcern;
-    if (trackingCamera.target->type == OBJ_DROID AND !bGotFlying)
+    if (trackingCamera.target->type == OBJ_DROID && !bGotFlying)
     {
       psDroid = (DROID*)(trackingCamera.target);
       getTrackingConcerns(&xPos, &yPos, &zPos);
@@ -635,7 +635,7 @@ BOOL nearEnough(void)
   SDWORD xPos = g_player.p.x + (VISIBLE_XTILES * TILE_UNITS) / 2;
   SDWORD yPos = g_player.p.z + (VISIBLE_YTILES * TILE_UNITS) / 2;
 
-  if ((fabs(xPos - trackingCamera.target->x) <= 256) AND (fabs(yPos - trackingCamera.target->y) <= 256))
+  if ((fabs(xPos - trackingCamera.target->x) <= 256) && (fabs(yPos - trackingCamera.target->y) <= 256))
     retVal = TRUE;
   return (retVal);
 }
@@ -662,7 +662,7 @@ BOOL camTrackCamera(void)
       bFlying = TRUE;
   }
 
-  if (bRadarAllign OR trackingCamera.target->type == OBJ_DROID)
+  if (bRadarAllign || trackingCamera.target->type == OBJ_DROID)
   {
     if (bFlying)
       updateCameraRotationAcceleration(CAM_ALL);
@@ -723,7 +723,7 @@ BOOL camTrackCamera(void)
 			routine once we're close enough 
 		*/
     if (getRotationMagnitude() < 10000)
-      if (nearEnough() AND getPositionMagnitude() < 60)
+      if (nearEnough() && getPositionMagnitude() < 60)
         camToggleStatus();
   return (TRUE);
 }
@@ -778,7 +778,7 @@ void processLeaderSelection(void)
     case LEADER_LEFT:
       for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
         /* Is it even on the sscreen? */
-        if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) AND psDroid->selected AND psDroid != psPresent)
+        if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) && psDroid->selected && psDroid != psPresent)
           if (psDroid->sDisplay.screenX < psPresent->sDisplay.screenX)
           {
             dif = psPresent->sDisplay.screenX - psDroid->sDisplay.screenX;
@@ -793,7 +793,7 @@ void processLeaderSelection(void)
     case LEADER_RIGHT:
       for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
         /* Is it even on the sscreen? */
-        if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) AND psDroid->selected AND psDroid != psPresent)
+        if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) && psDroid->selected && psDroid != psPresent)
           if (psDroid->sDisplay.screenX > psPresent->sDisplay.screenX)
           {
             dif = psDroid->sDisplay.screenX - psPresent->sDisplay.screenX;
@@ -808,7 +808,7 @@ void processLeaderSelection(void)
     case LEADER_UP:
       for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
         /* Is it even on the sscreen? */
-        if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) AND psDroid->selected AND psDroid != psPresent)
+        if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) && psDroid->selected && psDroid != psPresent)
           if (psDroid->sDisplay.screenY < psPresent->sDisplay.screenY)
           {
             dif = psPresent->sDisplay.screenY - psDroid->sDisplay.screenY;
@@ -823,7 +823,7 @@ void processLeaderSelection(void)
     case LEADER_DOWN:
       for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
         /* Is it even on the sscreen? */
-        if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) AND psDroid->selected AND psDroid != psPresent)
+        if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) && psDroid->selected && psDroid != psPresent)
           if (psDroid->sDisplay.screenY > psPresent->sDisplay.screenY)
           {
             dif = psDroid->sDisplay.screenY - psPresent->sDisplay.screenY;
@@ -1037,7 +1037,7 @@ void setUpRadarTarget(SDWORD x, SDWORD y)
 {
   radarTarget.x = x;
   radarTarget.y = y;
-  if ((x < 0) OR (y < 0) OR (x > static_cast<SDWORD>((mapWidth - 1) * TILE_UNITS)) OR (y > static_cast<SDWORD>((mapHeight - 1) * TILE_UNITS)))
+  if ((x < 0) || (y < 0) || (x > static_cast<SDWORD>((mapWidth - 1) * TILE_UNITS)) || (y > static_cast<SDWORD>((mapHeight - 1) * TILE_UNITS)))
     radarTarget.z = 128 * ELEVATION_SCALE;
   else
     radarTarget.z = map_Height(x, y);

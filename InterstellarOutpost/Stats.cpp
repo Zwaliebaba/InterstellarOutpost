@@ -568,7 +568,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
     psStats->rotate = static_cast<uint8_t>(rotate);
 
     //set the minElevation
-    if (minElevation > SBYTE_MAX OR minElevation < SBYTE_MIN)
+    if (minElevation > SBYTE_MAX || minElevation < SBYTE_MIN)
     {
       Fatal("loadWeaponStats: minElevation is outside of limits for weapon %s", getStatName(psStats));
       return FALSE;
@@ -960,7 +960,7 @@ BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize)
   /*since propulsion weight is a multiple of body weight we may need to
   adjust the max component weight value*/
   //check we've loaded them both in
-  if (asBodyStats AND asPropulsionStats)
+  if (asBodyStats && asPropulsionStats)
     //check against each body stat
     for (i = 0; i < numBodyStats; i++)
       //check stat is designable
@@ -2483,12 +2483,12 @@ void getStatsDetails(UDWORD compType, BASE_STATS** ppsStats, UDWORD* pnumStats, 
       }
 
       //store tech level in the appropriate stat
-      if ((psStats->ref >= REF_BODY_START AND psStats->ref <= (REF_WEAPON_START + REF_RANGE)) OR(psStats->ref >= REF_CONSTRUCT_START AND psStats->ref
+      if ((psStats->ref >= REF_BODY_START && psStats->ref <= (REF_WEAPON_START + REF_RANGE)) ||(psStats->ref >= REF_CONSTRUCT_START && psStats->ref
         <= (REF_CONSTRUCT_START + REF_RANGE)))
         ((COMP_BASE_STATS*)psStats)->techLevel = techLevel;
-      else if (psStats->ref >= REF_STRUCTURE_START AND psStats->ref <= (REF_STRUCTURE_START + REF_RANGE))
+      else if (psStats->ref >= REF_STRUCTURE_START && psStats->ref <= (REF_STRUCTURE_START + REF_RANGE))
         ((STRUCTURE_STATS*)psStats)->techLevel = techLevel;
-      else if (psStats->ref >= REF_RESEARCH_START AND psStats->ref <= (REF_RESEARCH_START + REF_RANGE))
+      else if (psStats->ref >= REF_RESEARCH_START && psStats->ref <= (REF_RESEARCH_START + REF_RANGE))
         ((RESEARCH*)psStats)->techLevel = techLevel;
       else
       {

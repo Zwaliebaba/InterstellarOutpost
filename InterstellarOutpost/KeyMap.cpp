@@ -18,7 +18,7 @@ KEY_MAPPING* keyGetMappingFromFunction(void* function)
 {
   KEY_MAPPING* psMapping,* psReturn;
 
-  for (psMapping = keyMappings, psReturn = nullptr; psMapping AND !psReturn; psMapping = psMapping->psNext)
+  for (psMapping = keyMappings, psReturn = nullptr; psMapping && !psReturn; psMapping = psMapping->psNext)
     if (psMapping->function == function)
       psReturn = psMapping;
 
@@ -364,7 +364,7 @@ KEY_MAPPING* keyFindMapping(KEY_CODE metaCode, KEY_CODE subCode)
 
   /* See if we can find it */
   for (psCurr = keyMappings; psCurr != nullptr; psCurr = psCurr->psNext)
-    if (psCurr->metaKeyCode == metaCode AND psCurr->subKeyCode == subCode)
+    if (psCurr->metaKeyCode == metaCode && psCurr->subKeyCode == subCode)
       return (psCurr);
   return (nullptr);
 }
@@ -386,7 +386,7 @@ BOOL keyRemoveMappingPt(KEY_MAPPING* psToRemove)
   if (psToRemove == nullptr)
     return (FALSE);
 
-  if (psToRemove == keyMappings AND keyMappings->psNext == nullptr)
+  if (psToRemove == keyMappings && keyMappings->psNext == nullptr)
   {
     if (keyMappings->pName)
       FREE(keyMappings->pName);		// ffs
@@ -397,7 +397,7 @@ BOOL keyRemoveMappingPt(KEY_MAPPING* psToRemove)
   }
 
   /* See if we can find it */
-  for (psPrev = nullptr, psCurr = keyMappings; psCurr != nullptr AND psCurr != psToRemove; psPrev = psCurr, psCurr = psCurr->psNext)
+  for (psPrev = nullptr, psCurr = keyMappings; psCurr != nullptr && psCurr != psToRemove; psPrev = psCurr, psCurr = psCurr->psNext)
   {
     /*NOP*/
   }
@@ -436,7 +436,7 @@ void keyProcessMappings(BOOL bExclude)
   BOOL bKeyProcessed;
 
   /* Bomb out if there are none */
-  if (!keyMappings OR !numActiveMappings OR !bKeyProcessing)
+  if (!keyMappings || !numActiveMappings || !bKeyProcessing)
     return;
 
 
@@ -444,7 +444,7 @@ void keyProcessMappings(BOOL bExclude)
   (void)checkQwertyKeys();
 
   /* Check for the meta keys */
-  if (keyDown(KEY_LCTRL) OR keyDown(KEY_RCTRL) OR keyDown(KEY_LALT) OR keyDown(KEY_RALT) OR keyDown(KEY_LSHIFT) OR keyDown(KEY_RSHIFT))
+  if (keyDown(KEY_LCTRL) || keyDown(KEY_RCTRL) || keyDown(KEY_LALT) || keyDown(KEY_RALT) || keyDown(KEY_LSHIFT) || keyDown(KEY_RSHIFT))
     bMetaKeyDown = TRUE;
   else
     bMetaKeyDown = FALSE;
@@ -458,12 +458,12 @@ void keyProcessMappings(BOOL bExclude)
       /* Get out if it's inactive */
       break;
     /* Skip innappropriate ones when necessary */
-    if (bExclude AND keyToProcess->status != KEYMAP_ALWAYS_PROCESS)
+    if (bExclude && keyToProcess->status != KEYMAP_ALWAYS_PROCESS)
       break;
     if (keyToProcess->subKeyCode == KEY_MAXSCAN)
       continue;
 
-    if (keyToProcess->metaKeyCode == KEY_IGNORE AND !bMetaKeyDown AND !(keyToProcess->status == KEYMAP__DEBUG AND bDoingDebugMappings == FALSE))
+    if (keyToProcess->metaKeyCode == KEY_IGNORE && !bMetaKeyDown && !(keyToProcess->status == KEYMAP__DEBUG && bDoingDebugMappings == FALSE))
       switch (keyToProcess->action)
       {
         case KEYMAP_PRESSED:
@@ -503,10 +503,10 @@ void keyProcessMappings(BOOL bExclude)
           break;
       }
     /* Process the combi ones */
-    if ((keyToProcess->metaKeyCode != KEY_IGNORE AND bMetaKeyDown) AND !(keyToProcess->status == KEYMAP__DEBUG AND bDoingDebugMappings == FALSE))
+    if ((keyToProcess->metaKeyCode != KEY_IGNORE && bMetaKeyDown) && !(keyToProcess->status == KEYMAP__DEBUG && bDoingDebugMappings == FALSE))
     {
       /* It's a combo keypress - one held down and the other pressed */
-      if (keyDown(keyToProcess->metaKeyCode) AND keyPressed(keyToProcess->subKeyCode))
+      if (keyDown(keyToProcess->metaKeyCode) && keyPressed(keyToProcess->subKeyCode))
       {
         lastMetaKey = keyToProcess->metaKeyCode;
         lastSubKey = keyToProcess->subKeyCode;
@@ -514,7 +514,7 @@ void keyProcessMappings(BOOL bExclude)
         bKeyProcessed = TRUE;
       }
       else if (keyToProcess->altMetaKeyCode != KEY_IGNORE)
-        if (keyDown(keyToProcess->altMetaKeyCode) AND keyPressed(keyToProcess->subKeyCode))
+        if (keyDown(keyToProcess->altMetaKeyCode) && keyPressed(keyToProcess->subKeyCode))
         {
           lastMetaKey = keyToProcess->metaKeyCode;
           lastSubKey = keyToProcess->subKeyCode;
@@ -523,7 +523,7 @@ void keyProcessMappings(BOOL bExclude)
         }
     }
     if (bKeyProcessed)
-      if (keyToProcess->status == KEYMAP__DEBUG AND bDoingDebugMappings)
+      if (keyToProcess->status == KEYMAP__DEBUG && bDoingDebugMappings)
       {
         CONPRINTF(ConsoleString, (ConsoleString, "_DEBUG MAPPING : %s", keyToProcess->pName));
       }
@@ -702,11 +702,11 @@ BOOL keyReAssignMapping(KEY_CODE origMetaCode, KEY_CODE origSubCode, KEY_CODE ne
   KEY_MAPPING* psMapping;
   BOOL bFound;
 
-  for (psMapping = keyMappings, bFound = FALSE; psMapping AND !bFound; psMapping = psMapping->psNext)
+  for (psMapping = keyMappings, bFound = FALSE; psMapping && !bFound; psMapping = psMapping->psNext)
     /* Find the original */
-    if (psMapping->metaKeyCode == origMetaCode AND psMapping->subKeyCode == origSubCode)
+    if (psMapping->metaKeyCode == origMetaCode && psMapping->subKeyCode == origSubCode)
       /* Not all can be remapped */
-      if (psMapping->status != KEYMAP_ALWAYS OR psMapping->status == KEYMAP_ALWAYS_PROCESS)
+      if (psMapping->status != KEYMAP_ALWAYS || psMapping->status == KEYMAP_ALWAYS_PROCESS)
       {
         psMapping->metaKeyCode = newMetaCode;
         psMapping->subKeyCode = newSubCode;

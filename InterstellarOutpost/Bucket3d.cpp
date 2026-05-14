@@ -275,8 +275,8 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     case RENDER_PROJECTILE_TRANSPARENT:
       static_cast<PROJ_OBJECT*>(pObject)->psWStats;
     /* these guys should never be added to the list anyway */
-      if (static_cast<PROJ_OBJECT*>(pObject)->psWStats->weaponSubClass == WSC_FLAME OR static_cast<PROJ_OBJECT*>(pObject)->psWStats->
-        weaponSubClass == WSC_COMMAND OR static_cast<PROJ_OBJECT*>(pObject)->psWStats->weaponSubClass == WSC_EMP)
+      if (static_cast<PROJ_OBJECT*>(pObject)->psWStats->weaponSubClass == WSC_FLAME || static_cast<PROJ_OBJECT*>(pObject)->psWStats->
+        weaponSubClass == WSC_COMMAND || static_cast<PROJ_OBJECT*>(pObject)->psWStats->weaponSubClass == WSC_EMP)
       /* We don't do projectiles from these guys, cos there's an effect instead */
         z = -1;
       else
@@ -322,11 +322,11 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
       position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - g_player.p.z);
 
-    //if((objectType == RENDER_STRUCTURE) AND (((STRUCTURE*)pObject)->
-    //	pStructureType->type >= REF_DEFENSE) AND
+    //if((objectType == RENDER_STRUCTURE) && (((STRUCTURE*)pObject)->
+    //	pStructureType->type >= REF_DEFENSE) &&
     //	(((STRUCTURE*)pObject)->pStructureType->type<=REF_TOWER4))
-      if ((objectType == RENDER_STRUCTURE) AND ((static_cast<STRUCTURE*>(pObject)->pStructureType->type == REF_DEFENSE) OR (static_cast<
-        STRUCTURE*>(pObject)->pStructureType->type == REF_WALL) OR (static_cast<STRUCTURE*>(pObject)->pStructureType->type == REF_WALLCORNER)))
+      if ((objectType == RENDER_STRUCTURE) && ((static_cast<STRUCTURE*>(pObject)->pStructureType->type == REF_DEFENSE) || (static_cast<
+        STRUCTURE*>(pObject)->pStructureType->type == REF_WALL) || (static_cast<STRUCTURE*>(pObject)->pStructureType->type == REF_WALLCORNER)))
       {
         position.y = psSimpObj->z + 64;
 #ifdef BUCKET_CLIP

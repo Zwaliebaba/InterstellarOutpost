@@ -178,7 +178,7 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
   }
 
   //	ASSERT_TEXT(!psObj->died,"intUpdateProgressBar: object is dead"));
-  if (psObj->died AND psObj->died != NOT_CURRENT_LIST)
+  if (psObj->died && psObj->died != NOT_CURRENT_LIST)
     return;
 
   switch (psObj->type)
@@ -388,7 +388,7 @@ void intAddFactoryInc(WIDGET* psWidget, struct W_CONTEXT* psContext)
 
     STRUCTURE* Structure = (STRUCTURE*)psObj;
 
-    ASSERT_TEXT((Structure->pStructureType->type == REF_FACTORY OR Structure->pStructureType->type == REF_CYBORG_FACTORY OR Structure->pStructureType->
+    ASSERT_TEXT((Structure->pStructureType->type == REF_FACTORY || Structure->pStructureType->type == REF_CYBORG_FACTORY || Structure->pStructureType->
              type == REF_VTOL_FACTORY), "intAddFactoryInc: structure is not a factory");
 
     Label->aText[0] = static_cast<uint8_t>('0' + (((FACTORY*)Structure->pFunctionality)->psAssemblyPoint->factoryInc + 1));
@@ -419,10 +419,10 @@ void intAddProdQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
     DROID_TEMPLATE* psTemplate = (DROID_TEMPLATE*)psStat;
 
     BASE_OBJECT* psObj = getCurrentSelected();
-    if (psObj != nullptr AND psObj->type == OBJ_STRUCTURE)
+    if (psObj != nullptr && psObj->type == OBJ_STRUCTURE)
       psStructure = (STRUCTURE*)psObj;
 
-    if (psStructure != nullptr AND StructIsFactory(psStructure))
+    if (psStructure != nullptr && StructIsFactory(psStructure))
       quantity = getProductionQuantity(psStructure, psTemplate);
 
     if (quantity != 0)
@@ -752,7 +752,7 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
   Image = -1;
   BASE_OBJECT* psObj = static_cast<BASE_OBJECT*>(Buffer->Data);	// Get the object associated with this widget.
 
-  if (psObj && (psObj->died) AND (psObj->died != NOT_CURRENT_LIST))
+  if (psObj && (psObj->died) && (psObj->died != NOT_CURRENT_LIST))
   {
     // this may catch this horrible crash bug we've been having,
     // who knows?.... Shipping tomorrow, la de da :-)
@@ -960,7 +960,7 @@ void intDisplayObjectButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
   void* Object = nullptr;
   BASE_OBJECT* psObj = static_cast<BASE_OBJECT*>(Buffer->Data);	// Get the object associated with this widget.
 
-  if (psObj && psObj->died AND psObj->died != NOT_CURRENT_LIST)
+  if (psObj && psObj->died && psObj->died != NOT_CURRENT_LIST)
   {
     // this may catch this horrible crash bug we've been having,
     // who knows?.... Shipping tomorrow, la de da :-)
@@ -1374,7 +1374,7 @@ void intDisplayMissionClock(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
   iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)), x, y);
   //need to flash the timer when < 5 minutes remaining, but > 4 minutes
   UDWORD flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
-  if (flash AND ((gameTime2 / 250) % 2) == 0)
+  if (flash && ((gameTime2 / 250) % 2) == 0)
     iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)), x, y);
 }
 
@@ -1421,7 +1421,7 @@ void intDisplayImageHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
   //need to flash the button if Full Transporter
   UDWORD flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
-  if (flash AND psWidget->id == IDTRANS_LAUNCH)
+  if (flash && psWidget->id == IDTRANS_LAUNCH)
   {
     if (((gameTime2 / 250) % 2) == 0)
       iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)), x, y);
@@ -2475,7 +2475,7 @@ BOOL DroidIsDemolishing(DROID* Droid)
   UDWORD x, y;
 
   //if(droidType(Droid) != DROID_CONSTRUCT) return FALSE;
-  if (!(droidType(Droid) == DROID_CONSTRUCT OR droidType(Droid) == DROID_CYBORG_CONSTRUCT))
+  if (!(droidType(Droid) == DROID_CONSTRUCT || droidType(Droid) == DROID_CYBORG_CONSTRUCT))
     return FALSE;
 
   if (orderStateStatsLoc(Droid, DORDER_DEMOLISH, &Stats, &x, &y)) // Moving to demolish location?
@@ -2492,7 +2492,7 @@ BOOL DroidIsRepairing(DROID* Droid)
   BASE_OBJECT* psObject;
 
   //if(droidType(Droid) != DROID_REPAIR)
-  if (!(droidType(Droid) == DROID_REPAIR OR droidType(Droid) == DROID_CYBORG_REPAIR))
+  if (!(droidType(Droid) == DROID_REPAIR || droidType(Droid) == DROID_CYBORG_REPAIR))
     return FALSE;
 
   if (orderStateObj(Droid, DORDER_DROIDREPAIR, &psObject))
@@ -2510,7 +2510,7 @@ BOOL DroidIsBuilding(DROID* Droid)
   UDWORD x, y;
 
   //if(droidType(Droid) != DROID_CONSTRUCT) return FALSE;
-  if (!(droidType(Droid) == DROID_CONSTRUCT OR droidType(Droid) == DROID_CYBORG_CONSTRUCT))
+  if (!(droidType(Droid) == DROID_CONSTRUCT || droidType(Droid) == DROID_CYBORG_CONSTRUCT))
     return FALSE;
 
   if (orderStateStatsLoc(Droid, DORDER_BUILD, &Stats, &x, &y)) // Moving to build location?
@@ -2531,7 +2531,7 @@ BOOL DroidGoingToBuild(DROID* Droid)
   UDWORD x, y;
 
   //if(droidType(Droid) != DROID_CONSTRUCT) return FALSE;
-  if (!(droidType(Droid) == DROID_CONSTRUCT OR droidType(Droid) == DROID_CYBORG_CONSTRUCT))
+  if (!(droidType(Droid) == DROID_CONSTRUCT || droidType(Droid) == DROID_CYBORG_CONSTRUCT))
     return FALSE;
 
   if (orderStateStatsLoc(Droid, DORDER_BUILD, &Stats, &x, &y)) // Moving to build location?
@@ -2596,7 +2596,7 @@ iIMDShape* DroidGetIMD(DROID* Droid) { return Droid->sDisplay.imd; }
 
 BOOL StructureIsManufacturing(STRUCTURE* Structure)
 {
-  return ((Structure->pStructureType->type == REF_FACTORY OR Structure->pStructureType->type == REF_CYBORG_FACTORY OR Structure->pStructureType->type
+  return ((Structure->pStructureType->type == REF_FACTORY || Structure->pStructureType->type == REF_CYBORG_FACTORY || Structure->pStructureType->type
     == REF_VTOL_FACTORY) && ((FACTORY*)Structure->pFunctionality)->psSubject);
 }
 
@@ -2901,8 +2901,8 @@ void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
   if (Hilight)
     iV_DrawTransImage(IntImages, IMAGE_BUT_HILITE, xOffset + Form->x, yOffset + Form->y);
 
-  //if (psDroid AND missionIsOffworld()) Want this on all reInforcement missions
-  if (psDroid AND missionForReInforcements())
+  //if (psDroid && missionIsOffworld()) Want this on all reInforcement missions
+  if (psDroid && missionForReInforcements())
   {
     //add the experience level for each droid
     UDWORD gfxId = getDroidRankGraphic(psDroid);
@@ -2928,14 +2928,14 @@ void drawRadarBlips()
   /* Go through all the proximity Displays*/
   for (PROXIMITY_DISPLAY* psProxDisp = apsProxDisp[selectedPlayer]; psProxDisp != nullptr; psProxDisp = psProxDisp->psNext)
     //check it is within the radar coords
-    if (psProxDisp->radarX > 0 AND psProxDisp->radarX < VisWidth AND psProxDisp->radarY > 0 AND psProxDisp->radarY < VisHeight)
+    if (psProxDisp->radarX > 0 && psProxDisp->radarX < VisWidth && psProxDisp->radarY > 0 && psProxDisp->radarY < VisHeight)
     {
       if (psProxDisp->type == POS_PROXDATA)
         proxType = static_cast<VIEW_PROXIMITY*>(((VIEWDATA*)psProxDisp->psMessage->pViewData)->pData)->proxType;
       else
       {
         FEATURE* psFeature = (FEATURE*)psProxDisp->psMessage->pViewData;
-        if (psFeature AND psFeature->psStats->subType == FEAT_OIL_RESOURCE)
+        if (psFeature && psFeature->psStats->subType == FEAT_OIL_RESOURCE)
           proxType = PROX_RESOURCE;
         else
           proxType = PROX_ARTEFACT;

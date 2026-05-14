@@ -738,7 +738,7 @@ BOOL scrAddDroidToTransporter(void)
   if (!stackPopParams(2, ST_DROID, &psTransporter, ST_DROID, &psDroid))
     return FALSE;
 
-  if (psTransporter == nullptr OR psDroid == nullptr)
+  if (psTransporter == nullptr || psDroid == nullptr)
   {
     //ignore!
     Fatal("scrAddUnitToTransporter: null unit passed");
@@ -817,7 +817,7 @@ BOOL scrEnableStructure(void)
     return FALSE;
   }
 
-  if (index < 0 OR index > static_cast<SDWORD>(numStructureStats))
+  if (index < 0 || index > static_cast<SDWORD>(numStructureStats))
   {
     Fatal("scrEnableStructure:invalid structure stat");
     return FALSE;
@@ -1101,7 +1101,7 @@ BOOL scrBuildDroid(void)
     return FALSE;
   }
 
-    ASSERT_TEXT((psFactory->pStructureType->type == REF_FACTORY OR psFactory->pStructureType->type == REF_CYBORG_FACTORY OR psFactory->pStructureType->type
+    ASSERT_TEXT((psFactory->pStructureType->type == REF_FACTORY || psFactory->pStructureType->type == REF_CYBORG_FACTORY || psFactory->pStructureType->type
            == REF_VTOL_FACTORY), "scrBuildUnit: structure is not a factory");
   
   //check building the right sort of droid for the factory
@@ -1130,7 +1130,7 @@ BOOL scrSetAssemblyPoint(void)
     return FALSE;
   }
 
-  if (psBuilding->pStructureType->type != REF_FACTORY AND psBuilding->pStructureType->type != REF_CYBORG_FACTORY AND psBuilding->pStructureType->type
+  if (psBuilding->pStructureType->type != REF_FACTORY && psBuilding->pStructureType->type != REF_CYBORG_FACTORY && psBuilding->pStructureType->type
     != REF_VTOL_FACTORY)
   {
     Fatal("scrSetAssemblyPoint: structure is not a factory");
@@ -2372,8 +2372,8 @@ BOOL scrAnyFactoriesLeft(void)
   BOOL result = FALSE;
   if (apsStructLists[player])
     for (STRUCTURE* psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
-      //			if (psCurr->pStructureType->type	== REF_FACTORY OR
-      //				psCurr->pStructureType->type == REF_CYBORG_FACTORY OR
+      //			if (psCurr->pStructureType->type	== REF_FACTORY ||
+      //				psCurr->pStructureType->type == REF_CYBORG_FACTORY ||
       //				psCurr->pStructureType->type == REF_VTOL_FACTORY )
       if (StructIsFactory(psCurr))
       {
@@ -2409,7 +2409,7 @@ BOOL scrAnyStructButWallsLeft(void)
   {
     structuresLeft = FALSE;
     for (STRUCTURE* psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
-      if (psCurr->pStructureType->type != REF_WALL AND psCurr->pStructureType->type != REF_WALLCORNER)
+      if (psCurr->pStructureType->type != REF_WALL && psCurr->pStructureType->type != REF_WALLCORNER)
       {
         structuresLeft = TRUE;
         break;
@@ -3077,17 +3077,17 @@ BOOL scrStructureBuiltInRange(void)
     return FALSE;
   }
 
-  if (x < 0 OR (x >> TILE_SHIFT) > static_cast<SDWORD>(mapWidth))
+  if (x < 0 || (x >> TILE_SHIFT) > static_cast<SDWORD>(mapWidth))
   {
     Fatal("scrStructureBuiltInRange : invalid X coord");
     return FALSE;
   }
-  if (y < 0 OR (y >> TILE_SHIFT) > static_cast<SDWORD>(mapHeight))
+  if (y < 0 || (y >> TILE_SHIFT) > static_cast<SDWORD>(mapHeight))
   {
     ASSERT_TEXT(FALSE,"scrStructureBuiltInRange : invalid Y coord");
     return FALSE;
   }
-  if (index < 0 OR index > static_cast<SDWORD>(numStructureStats))
+  if (index < 0 || index > static_cast<SDWORD>(numStructureStats))
   {
     Fatal("scrStructureBuiltInRange : Invalid structure stat");
     return FALSE;
@@ -3323,7 +3323,7 @@ BOOL scrSetLandingZone(void)
     return FALSE;
   }
   //check won't overflow!
-  if (x1 > UBYTE_MAX OR y1 > UBYTE_MAX OR x2 > UBYTE_MAX OR y2 > UBYTE_MAX)
+  if (x1 > UBYTE_MAX || y1 > UBYTE_MAX || x2 > UBYTE_MAX || y2 > UBYTE_MAX)
   {
     Fatal("scrSetLandingZone: one coord is greater than %s", UBYTE_MAX);
     return FALSE;
@@ -3369,7 +3369,7 @@ BOOL scrSetLimboLanding(void)
     return FALSE;
   }
   //check won't overflow!
-  if (x1 > UBYTE_MAX OR y1 > UBYTE_MAX OR x2 > UBYTE_MAX OR y2 > UBYTE_MAX)
+  if (x1 > UBYTE_MAX || y1 > UBYTE_MAX || x2 > UBYTE_MAX || y2 > UBYTE_MAX)
   {
     Fatal("scrSetLimboLanding: one coord is greater than %s", UBYTE_MAX);
     return FALSE;
@@ -3431,7 +3431,7 @@ BOOL scrSetNoGoArea(void)
     return FALSE;
   }
   //check won't overflow!
-  if (x1 > UBYTE_MAX OR y1 > UBYTE_MAX OR x2 > UBYTE_MAX OR y2 > UBYTE_MAX)
+  if (x1 > UBYTE_MAX || y1 > UBYTE_MAX || x2 > UBYTE_MAX || y2 > UBYTE_MAX)
   {
     Fatal("scrSetNoGoArea: one coord is greater than %s", UBYTE_MAX);
     return FALSE;
@@ -3536,7 +3536,7 @@ BOOL scrSetReinforcementTime(void)
   time *= 100;
 
   //check not more than one hour - the mission timers cannot cope at present!
-  if (time != LZ_COMPROMISED_TIME AND time > 60 * 60 * GAME_TICKS_PER_SEC)
+  if (time != LZ_COMPROMISED_TIME && time > 60 * 60 * GAME_TICKS_PER_SEC)
   {
     ASSERT_TEXT(FALSE,"The transport timer cannot be set to more than 1 hour!");
     time = -1;
@@ -3544,7 +3544,7 @@ BOOL scrSetReinforcementTime(void)
 
   //not interseted in this check any more -  AB 28/01/99
   //quick check of the value - don't check if time has not been set
-  /*if (mission.time > 0 AND time != LZ_COMPROMISED_TIME AND time > mission.time)
+  /*if (mission.time > 0 && time != LZ_COMPROMISED_TIME && time > mission.time)
   {
     DBMB(("scrSetReinforcementTime: reinforcement time greater than mission time!"));
   }*/
@@ -3552,7 +3552,7 @@ BOOL scrSetReinforcementTime(void)
   mission.ETA = time;
 
   //if offworld or campaign change mission, then add the timer
-  //if (mission.type == LDS_MKEEP OR mission.type == LDS_MCLEAR OR 
+  //if (mission.type == LDS_MKEEP || mission.type == LDS_MCLEAR || 
   //    mission.type == LDS_CAMCHANGE)
   if (missionCanReEnforce())
     addTransporterTimerInterface();
@@ -3698,7 +3698,7 @@ BOOL scrDestroyStructuresInArea(void)
     sY = psStructure->y;
 
     if (psStructure->pStructureType->type == typeRef)
-      if (sX >= x1 AND sX <= x2 AND sY >= y1 AND sY <= y2)
+      if (sX >= x1 && sX <= x2 && sY >= y1 && sY <= y2)
       {
         if (bVisible)
           destroyStruct(psStructure);
@@ -3717,10 +3717,10 @@ BOOL scrDestroyStructuresInArea(void)
       sY = psFeature->y;
 
       if (psFeature->psStats->subType == FEAT_BUILDING)
-        //		(psFeature->psStats->subType != FEAT_OIL_DRUM) AND
+        //		(psFeature->psStats->subType != FEAT_OIL_DRUM) &&
         //		(psFeature->psStats->subType != FEAT_OIL_RESOURCE) )
 
-        if (sX >= x1 AND sX <= x2 AND sY >= y1 AND sY <= y2)
+        if (sX >= x1 && sX <= x2 && sY >= y1 && sY <= y2)
         {
           if (bVisible)
             destroyFeature(psFeature);
@@ -3746,7 +3746,7 @@ BOOL scrThreatInArea(void)
     return (FALSE);
   }
 
-  if (playerLooking >= MAX_PLAYERS OR playerTarget >= MAX_PLAYERS)
+  if (playerLooking >= MAX_PLAYERS || playerTarget >= MAX_PLAYERS)
   {
     ASSERT_TEXT(FALSE,"Player number too high in scrThreatInArea");
     return (FALSE);
@@ -3756,7 +3756,7 @@ BOOL scrThreatInArea(void)
 
   for (DROID* psDroid = apsDroidLists[playerTarget]; psDroid; psDroid = psDroid->psNext)
   {
-    if (psDroid->droidType != DROID_WEAPON AND psDroid->droidType != DROID_PERSON AND psDroid->droidType != DROID_CYBORG AND psDroid->droidType !=
+    if (psDroid->droidType != DROID_WEAPON && psDroid->droidType != DROID_PERSON && psDroid->droidType != DROID_CYBORG && psDroid->droidType !=
       DROID_CYBORG_SUPER)
       continue;
 
@@ -3765,7 +3765,7 @@ BOOL scrThreatInArea(void)
     /* Do we care if the droid is visible or not */
     if (bVisible ? psDroid->visible[playerLooking] : TRUE)
       /* Have we found a droid in this area */
-      if (dX >= x1 AND dX <= x2 AND dY >= y1 AND dY <= y2)
+      if (dX >= x1 && dX <= x2 && dY >= y1 && dY <= y2)
         switch ((asBodyStats + psDroid->asBits[COMP_BODY].nStat)->size)
         {
           case SIZE_LIGHT:
@@ -3804,7 +3804,7 @@ BOOL scrGetNearestGateway(void)
     return (FALSE);
   }
 
-  if (x < 0 OR x > static_cast<SDWORD>(mapWidth) OR y < 0 OR y > static_cast<SDWORD>(mapHeight))
+  if (x < 0 || x > static_cast<SDWORD>(mapWidth) || y < 0 || y > static_cast<SDWORD>(mapHeight))
   {
     ASSERT_TEXT(FALSE,"SCRIPT : Invalid coordinates in getNearestGateway");
     return (FALSE);
@@ -3939,7 +3939,7 @@ BOOL scrTestStructureModule(void)
   /* psStructure was NULL - so test the general case */
   else
   // Search them all, but exit if we get one!!
-    for (psStruct = apsStructLists[player], bFound = FALSE; psStruct AND !bFound; psStruct = psStruct->psNext)
+    for (psStruct = apsStructLists[player], bFound = FALSE; psStruct && !bFound; psStruct = psStruct->psNext)
       if (structHasModule(psStruct))
         bFound = TRUE;
 
@@ -4031,7 +4031,7 @@ BOOL scrDestroyUnitsInArea(void)
   for (DROID* psDroid = apsDroidLists[player]; psDroid; psDroid = psNext)
   {
     psNext = psDroid->psNext;	// get a copy cos pointer will be lost
-    if ((psDroid->x > x1) AND (psDroid->x < x2) AND (psDroid->y > y1) AND (psDroid->y < y2))
+    if ((psDroid->x > x1) && (psDroid->x < x2) && (psDroid->y > y1) && (psDroid->y < y2))
     {
       /* then it's inside the area */
       destroyDroid(psDroid);
@@ -4080,7 +4080,7 @@ BOOL structHasModule(STRUCTURE* psStruct)
   {
     /* Grab a stats pointer */
     STRUCTURE_STATS* psStats = psStruct->pStructureType;
-    if (StructIsFactory(psStruct) OR psStats->type == REF_POWER_GEN OR psStats->type == REF_RESEARCH)
+    if (StructIsFactory(psStruct) || psStats->type == REF_POWER_GEN || psStats->type == REF_RESEARCH)
       switch (psStats->type)
       {
         case REF_POWER_GEN:
@@ -4421,7 +4421,7 @@ BOOL scrTakeOverDroidsInArea(void)
   if (!stackPopParams(6, VAL_INT, &fromPlayer, VAL_INT, &toPlayer, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return FALSE;
 
-  if (fromPlayer >= MAX_PLAYERS OR toPlayer >= MAX_PLAYERS)
+  if (fromPlayer >= MAX_PLAYERS || toPlayer >= MAX_PLAYERS)
   {
     Fatal("scrTakeOverUnitsInArea:player number is too high");
     return FALSE;
@@ -4456,7 +4456,7 @@ BOOL scrTakeOverDroidsInArea(void)
   {
     psNext = psDroid->psNext;
     //check if within area specified
-    if (psDroid->x >= x1 AND psDroid->x <= x2 AND psDroid->y >= y1 AND psDroid->y <= y2)
+    if (psDroid->x >= x1 && psDroid->x <= x2 && psDroid->y >= y1 && psDroid->y <= y2)
       //give the droid away
       if (giftSingleDroid(psDroid, toPlayer))
         numChanged++;
@@ -4508,7 +4508,7 @@ BOOL scrTakeOverDroidsInAreaExp(void)
                       &maxUnits))
     return FALSE;
 
-  if (fromPlayer >= MAX_PLAYERS OR toPlayer >= MAX_PLAYERS)
+  if (fromPlayer >= MAX_PLAYERS || toPlayer >= MAX_PLAYERS)
   {
     Fatal("scrTakeOverUnitsInArea:player number is too high");
     return FALSE;
@@ -4545,8 +4545,8 @@ BOOL scrTakeOverDroidsInAreaExp(void)
     //check if within area specified
     if ((psDroid->droidType != DROID_CONSTRUCT) && (psDroid->droidType != DROID_REPAIR) && (psDroid->droidType != DROID_CYBORG_CONSTRUCT) && (psDroid
         ->droidType != DROID_CYBORG_REPAIR) &&
-      //			((SDWORD)getDroidLevel(psDroid) <= level) AND
-      (static_cast<SDWORD>(psDroid->numKills) <= level) AND psDroid->x >= x1 AND psDroid->x <= x2 AND psDroid->y >= y1 AND psDroid->y <= y2)
+      //			((SDWORD)getDroidLevel(psDroid) <= level) &&
+      (static_cast<SDWORD>(psDroid->numKills) <= level) && psDroid->x >= x1 && psDroid->x <= x2 && psDroid->y >= y1 && psDroid->y <= y2)
       //give the droid away
       if (giftSingleDroid(psDroid, toPlayer))
         numChanged++;
@@ -4584,7 +4584,7 @@ BOOL scrTakeOverSingleStructure(void)
 
   
   UDWORD structureInc = psStructToTake->pStructureType->ref - REF_STRUCTURE_START;
-  if (playerToGain == static_cast<SDWORD>(selectedPlayer) AND StructIsFactory(psStructToTake) AND asStructLimits[playerToGain][structureInc].
+  if (playerToGain == static_cast<SDWORD>(selectedPlayer) && StructIsFactory(psStructToTake) && asStructLimits[playerToGain][structureInc].
     currentQuantity >= MAX_FACTORY)
   {
     DebugTrace("scrTakeOverSingleStructure - factory ignored for selectedPlayer\n");
@@ -4619,7 +4619,7 @@ BOOL scrTakeOverStructsInArea(void)
   if (!stackPopParams(6, VAL_INT, &fromPlayer, VAL_INT, &toPlayer, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return FALSE;
 
-  if (fromPlayer >= MAX_PLAYERS OR toPlayer >= MAX_PLAYERS)
+  if (fromPlayer >= MAX_PLAYERS || toPlayer >= MAX_PLAYERS)
   {
     Fatal("scrTakeOverStructsInArea:player number is too high");
     return FALSE;
@@ -4654,12 +4654,12 @@ BOOL scrTakeOverStructsInArea(void)
   {
     psNext = psStruct->psNext;
     //check if within area specified
-    if (psStruct->x >= x1 AND psStruct->x <= x2 AND psStruct->y >= y1 AND psStruct->y <= y2)
+    if (psStruct->x >= x1 && psStruct->x <= x2 && psStruct->y >= y1 && psStruct->y <= y2)
     {
       //changed this so allows takeOver is have less than 5 factories
       //don't work on factories for the selectedPlayer
       UDWORD structureInc = psStruct->pStructureType->ref - REF_STRUCTURE_START;
-      if (toPlayer == static_cast<SDWORD>(selectedPlayer) AND StructIsFactory(psStruct) AND asStructLimits[toPlayer][structureInc].currentQuantity >=
+      if (toPlayer == static_cast<SDWORD>(selectedPlayer) && StructIsFactory(psStruct) && asStructLimits[toPlayer][structureInc].currentQuantity >=
         MAX_FACTORY)
         DebugTrace("scrTakeOverStructsInArea - factory ignored for selectedPlayer\n");
       else

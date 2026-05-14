@@ -3,6 +3,8 @@
 #include "FrameInt.h"
 #include "LegacyDebug.h"
 
+#include <cstdlib>
+
 /* The possible states for keys */
 enum KEY_STATE
 {
@@ -212,8 +214,8 @@ void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
         mouseYPos = HIWORD(lParam);
 
         /* now see if a drag has started */
-        if ((aMouseState[dragKey] == KEY_PRESSED || aMouseState[dragKey] == KEY_DOWN) && (ABSDIF(dragX, mouseXPos) > DRAG_THRESHOLD ||
-          ABSDIF(dragY, mouseYPos) > DRAG_THRESHOLD))
+        if ((aMouseState[dragKey] == KEY_PRESSED || aMouseState[dragKey] == KEY_DOWN) && (std::abs(dragX - mouseXPos) > DRAG_THRESHOLD ||
+          std::abs(dragY - mouseYPos) > DRAG_THRESHOLD))
           //		DBPRINTF(("dragging\n"));
           aMouseState[dragKey] = KEY_DRAG;
       }

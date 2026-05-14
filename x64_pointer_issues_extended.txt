@@ -1,0 +1,14 @@
+INTEGER_TO_POINTER: Data.cpp:202: *ppData = (void*)1;
+INTEGER_TO_POINTER: Data.cpp:416: *ppData = (void*)1;
+INTEGER_TO_POINTER: Data.cpp:454: *ppData = (void*)1;
+INTEGER_TO_POINTER: Data.cpp:515: *ppData = (void*)1;
+INTEGER_TO_POINTER: Data.cpp:539: *ppData = (void*)1;
+INTEGER_TO_POINTER: IntDisplay.cpp:1320: Form->pUserData = (void*)1;
+SENTINEL_CHECK: Game.cpp:4998: if (psSaveStructure->subjectInc == UDWORD_MAX) psFactory->psSubject = nullptr;
+SENTINEL_CHECK: Game.cpp:5090: if (psSaveStructure->subjectInc == UDWORD_MAX) psRepair->psObj = nullptr;
+SENTINEL_CHECK: Game.cpp:5323: if (psSaveStructure->subjectInc == UDWORD_MAX) psFactory->psSubject = nullptr;
+SENTINEL_CHECK: Game.cpp:5707: if ((UDWORD) psRepair->psObj == UDWORD_MAX) psRepair->psObj = nullptr;
+SENTINEL_CHECK: Game.cpp:5720: if ((UDWORD) psReArmPad->psObj == UDWORD_MAX) psReArmPad->psObj = nullptr;
+SENTINEL_CHECK: Game.cpp:7850: if (psSaveProduction->multiPlayerID != UDWORD_MAX) psCurrentProd->psTemplate = getTemplateFromMultiPlayerID(psSaveProduction->multiPlayerID);
+SENTINEL_CHECK: Geometry.cpp:59: for (psDroid = apsDroidLists[selectedPlayer], psBestUnit = nullptr, bestSoFar = UDWORD_MAX; psDroid; psDroid = psDroid->psNext)
+DEBUG_PATTERN: Game.cpp:4520: if (((UDWORD) psTrans->psGrpNext) == 0xcdcdcdcd)

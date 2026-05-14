@@ -83,7 +83,7 @@ void updateLightLevels(void)
   {
     droidLightLevel += lightSpeed;
     lightLastChanged = gameTime;
-    if (droidLightLevel > 255 OR droidLightLevel < 128)
+    if (droidLightLevel > 255 || droidLightLevel < 128)
     {
       if (lightSpeed > 0)
         lightSpeed = -lightSpeed;
@@ -257,7 +257,7 @@ void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* 
   /*HACK HACK HACK!
   if its a 'tall thin (ie tower)' structure with something on the top - offset the
   position to show the object on top*/
-  if (psStructure->pStructureType->pIMD->nconnectors AND scale == SMALL_STRUCT_SCALE AND getStructureHeight(psStructure) >
+  if (psStructure->pStructureType->pIMD->nconnectors && scale == SMALL_STRUCT_SCALE && getStructureHeight(psStructure) >
     TOWER_HEIGHT)
     Position->y -= 20;
 
@@ -336,7 +336,7 @@ void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* 
   /*HACK HACK HACK!
   if its a 'tall thin (ie tower)' structure stat with something on the top - offset the
   position to show the object on top*/
-  if (Stats->pIMD->nconnectors AND scale == SMALL_STRUCT_SCALE AND getStructureStatHeight(Stats) > TOWER_HEIGHT)
+  if (Stats->pIMD->nconnectors && scale == SMALL_STRUCT_SCALE && getStructureStatHeight(Stats) > TOWER_HEIGHT)
     Position->y -= 20;
 
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
@@ -475,7 +475,7 @@ void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotatio
 
   SDWORD difference = Rotation->y % 360;
 
-  if ((difference > 0 AND difference < 180) OR difference < -180)
+  if ((difference > 0 && difference < 180) || difference < -180)
     leftFirst = FALSE;
   else
     leftFirst = TRUE;
@@ -505,7 +505,7 @@ void displayComponentButtonObject(DROID* psDroid, iVector* Rotation, iVector* Po
   // Decide how to sort it.
   difference = Rotation->y % 360;
 
-  if ((difference > 0 AND difference < 180) OR difference < -180)
+  if ((difference > 0 && difference < 180) || difference < -180)
     leftFirst = FALSE;
   else
     leftFirst = TRUE;
@@ -528,7 +528,7 @@ void displayComponentObject(BASE_OBJECT* psObj)
   UDWORD worldAngle = static_cast<UDWORD>(g_player.r.y) / DEG_1 % 360;
   SDWORD difference = (worldAngle - psObj->direction);
 
-  if ((difference > 0 AND difference < 180) OR difference < -180)
+  if ((difference > 0 && difference < 180) || difference < -180)
     leftFirst = FALSE;
   else
     leftFirst = TRUE;
@@ -573,10 +573,10 @@ void displayComponentObject(BASE_OBJECT* psObj)
   pie_MatRotX(DEG(rotation.x));
   pie_MatRotZ(DEG(rotation.z));
 
-  if ((gameTime - psDroid->timeLastHit < GAME_TICKS_PER_SEC) AND psDroid->lastHitWeapon == WSC_ELECTRONIC)
+  if ((gameTime - psDroid->timeLastHit < GAME_TICKS_PER_SEC) && psDroid->lastHitWeapon == WSC_ELECTRONIC)
     objectShimmy((BASE_OBJECT*)psDroid);
 
-  if (psDroid->lastHitWeapon == WSC_EMP AND(gameTime - psDroid->timeLastHit < EMP_DISABLE_TIME))
+  if (psDroid->lastHitWeapon == WSC_EMP &&(gameTime - psDroid->timeLastHit < EMP_DISABLE_TIME))
   {
     iVector position;
 
@@ -597,7 +597,7 @@ void displayComponentObject(BASE_OBJECT* psObj)
     UDWORD tileX = psDroid->x / TILE_UNITS;
     UDWORD tileY = psDroid->y / TILE_UNITS;
     // double check it's on map
-    if ((tileX >= 0) AND(tileY >= 0) AND(tileX < mapWidth) AND(tileY < mapHeight))
+    if ((tileX >= 0) &&(tileY >= 0) &&(tileX < mapWidth) &&(tileY < mapHeight))
     {
       MAPTILE* psTile = mapTile(tileX, tileY);
       if (TERRAIN_TYPE(psTile) != TER_WATER)
@@ -623,7 +623,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
 
   /* Cast the droid pointer */
   auto psDroid = (DROID*)psObj;
-  if ((gameTime - psDroid->timeLastHit < GAME_TICKS_PER_SEC / 4) AND psDroid->lastHitWeapon == WSC_ELECTRONIC AND !gamePaused())
+  if ((gameTime - psDroid->timeLastHit < GAME_TICKS_PER_SEC / 4) && psDroid->lastHitWeapon == WSC_ELECTRONIC && !gamePaused())
   {
     colour = getPlayerColour(rand() % MAX_PLAYERS);
   }
@@ -775,7 +775,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
           fall on it's arse......*/
           /* Double check that the weapon droid actually has any */
           //if(psDroid->numWeaps)
-          if (psDroid->asWeaps[0].nStat > 0 OR psDroid->droidType == DROID_DEFAULT)
+          if (psDroid->asWeaps[0].nStat > 0 || psDroid->droidType == DROID_DEFAULT)
           {
             psShape = WEAPON_MOUNT_IMD(psDroid, psDroid->player);
             /* Draw it */
@@ -918,7 +918,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
           if (psShape)
           {
             pie_Draw3DShape(psShape, 0, colour /*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
-            if (psShape->nconnectors AND psDroid->action == DACTION_DROIDREPAIR)
+            if (psShape->nconnectors && psDroid->action == DACTION_DROIDREPAIR)
             {
               pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
               pie_TRANSLATE(0, -20, 0);

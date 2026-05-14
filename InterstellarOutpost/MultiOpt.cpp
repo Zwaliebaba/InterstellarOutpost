@@ -575,7 +575,7 @@ BOOL cleanMap(UDWORD player)
       {
         psD2 = psD->psNext;
         //if(psD->droidType != DROID_CONSTRUCT)
-        if (!(psD->droidType == DROID_CONSTRUCT OR psD->droidType == DROID_CYBORG_CONSTRUCT))
+        if (!(psD->droidType == DROID_CONSTRUCT || psD->droidType == DROID_CYBORG_CONSTRUCT))
           killDroid(psD);
         psD = psD2;
       }

@@ -1241,7 +1241,7 @@ INT_RETVAL intRunWidgets(void)
   if (MultiMenuUp)
     intRunMultiMenu();
 
-  if (retID >= IDPROX_START AND retID <= IDPROX_END)
+  if (retID >= IDPROX_START && retID <= IDPROX_END)
   {
     processProximityButtons(retID);
     return INT_NONE;
@@ -1481,7 +1481,7 @@ INT_RETVAL intRunWidgets(void)
 #ifdef DISABLE_BUILD_QUEUE
         if (bReopenBuildMenu)
 #else
-        if (bReopenBuildMenu OR ctrlShiftDown())
+        if (bReopenBuildMenu || ctrlShiftDown())
 #endif
           intAddBuild(nullptr);
         else
@@ -1529,7 +1529,7 @@ INT_RETVAL intRunWidgets(void)
 #ifdef DISABLE_BUILD_QUEUE
         if (bReopenBuildMenu)
 #else
-        if (bReopenBuildMenu OR ctrlShiftDown())
+        if (bReopenBuildMenu || ctrlShiftDown())
 #endif
           intAddBuild(nullptr);
         else
@@ -1575,8 +1575,8 @@ INT_RETVAL intRunWidgets(void)
   }
   else if (retID || intMode == INT_EDIT || intMode == INT_MISSIONRES || widgOverID != 0)
     retCode = INT_INTERCEPT;
-  if ((testPlayerHasLost() OR(testPlayerHasWon() AND !bMultiPlayer))AND // yeah yeah yeah - I know....
-      (intMode != INT_MISSIONRES) AND !getDebugMappingStatus())
+  if ((testPlayerHasLost() ||(testPlayerHasWon() && !bMultiPlayer))&& // yeah yeah yeah - I know....
+      (intMode != INT_MISSIONRES) && !getDebugMappingStatus())
   {
     DebugTrace("PlayerHasLost Or Won\n");
     intResetScreen(TRUE);
@@ -1822,7 +1822,7 @@ static void intRunPower(void)
 
   /* Find out which button was hilited */
   UDWORD statID = widgGetMouseOver(psWScreen);
-  if (statID >= IDSTAT_START AND statID <= IDSTAT_END)
+  if (statID >= IDSTAT_START && statID <= IDSTAT_END)
   {
     BASE_STATS* psStat = ppsStatsList[statID - IDSTAT_START];
     if (psStat->ref >= REF_STRUCTURE_START && psStat->ref < REF_STRUCTURE_START + REF_RANGE)
@@ -1903,7 +1903,7 @@ static void intRunStats(void)
     {
       /* Find out which button was hilited */
       statID = widgGetMouseOver(psWScreen);
-      if (statID >= IDSTAT_START AND statID <= IDSTAT_END)
+      if (statID >= IDSTAT_START && statID <= IDSTAT_END)
       {
         // get the template build points
         Power = calcTemplatePower((DROID_TEMPLATE *)apsTemplateList[statID - IDSTAT_START]);
@@ -1945,7 +1945,7 @@ static void intRunStats(void)
 
     psFactory = (FACTORY *)psStruct->pFunctionality;
     // adjust the loop button if necessary
-    if (psFactory->psSubject AND psFactory->quantity)
+    if (psFactory->psSubject && psFactory->quantity)
       widgSetButtonState(psWScreen, IDSTAT_LOOP_BUTTON, WBUT_CLICKLOCK);
   }
 #endif
@@ -2028,7 +2028,7 @@ static void intAddObjectStats(BASE_OBJECT *psObj, UDWORD id)
     {
       // this can't be assumed cos we've added some more icons and they have higher #define values than QUESTIONMARK!
       // entryIN = asResearch[pList[j]].iconID;
-      // if(entryIN<mapRIDToIcon(RID_ROCKET) OR entryIN>mapRIDToIcon(RID_QUESTIONMARK))
+      // if(entryIN<mapRIDToIcon(RID_ROCKET) || entryIN>mapRIDToIcon(RID_QUESTIONMARK))
       iconNumber = mapIconToRID(asResearch[pList[j]].iconID);
       if (iconNumber < 0)
         pSList[count++] = pList[j];
@@ -2052,7 +2052,7 @@ static void intAddObjectStats(BASE_OBJECT *psObj, UDWORD id)
     // Restore the tab positions.
     if ((!psStats) && (widgGetFromID(psWScreen, IDSTAT_FORM) != nullptr))
       // only restore if we've still got at least that many tabs
-      if (newStatMajor > statMajor AND newStatMinor > statMinor)
+      if (newStatMajor > statMajor && newStatMinor > statMinor)
         widgSetTabs(psWScreen, IDSTAT_TABFORM, statMajor, statMinor);
   }
 
@@ -2131,7 +2131,7 @@ static void intProcessObject(UDWORD id)
     {
       psObj->selected = FALSE;
       widgSetButtonState(psWScreen, statButID, 0);
-      if ((intNumSelectedDroids(DROID_CONSTRUCT) == 0) AND(intNumSelectedDroids(DROID_CYBORG_CONSTRUCT) == 0))
+      if ((intNumSelectedDroids(DROID_CONSTRUCT) == 0) &&(intNumSelectedDroids(DROID_CYBORG_CONSTRUCT) == 0))
         intRemoveStats();
       if (psObjSelected == psObj)
       {
@@ -2165,7 +2165,7 @@ static void intProcessObject(UDWORD id)
         // Only do this if not offworld - only check if a structure
         // if (!offWorldKeepLists)
         {
-          if (psObj->type == OBJ_STRUCTURE AND !offWorldKeepLists)
+          if (psObj->type == OBJ_STRUCTURE && !offWorldKeepLists)
           {
             /* Deselect old buildings */
             for (psStruct = apsStructLists[selectedPlayer]; psStruct; psStruct = psStruct->psNext)
@@ -2176,7 +2176,7 @@ static void intProcessObject(UDWORD id)
           }
           if (!driveModeActive())
             // don't do this if offWorld and a structure object has been selected
-            if (!(psObj->type == OBJ_STRUCTURE AND offWorldKeepLists))
+            if (!(psObj->type == OBJ_STRUCTURE && offWorldKeepLists))
             {
               // set the map position - either the object position, or the position jumped from
               butIndex = id - IDOBJ_OBJSTART;
@@ -2343,7 +2343,7 @@ static void intProcessStats(UDWORD id)
         /* See if this was a click on an already selected stat */
         psStats = objGetStatsFunc(psObjSelected);
         // only do the cancel operation if not trying to add to the build list
-        if (psStats == ppsStatsList[id - IDSTAT_START] AND !(objMode == IOBJ_BUILD AND ctrlShiftDown()))
+        if (psStats == ppsStatsList[id - IDSTAT_START] && !(objMode == IOBJ_BUILD && ctrlShiftDown()))
         {
           // this needs to be done before the topic is cancelled from the structure
           // research works differently now! - AB 5/2/99
@@ -2411,13 +2411,13 @@ static void intProcessStats(UDWORD id)
 
         // Close the object box as well if selecting a location to build- no longer hide/reveal
         // or if selecting a structure to demolish
-        if (objMode == IOBJ_BUILDSEL OR objMode == IOBJ_DEMOLISHSEL)
+        if (objMode == IOBJ_BUILDSEL || objMode == IOBJ_DEMOLISHSEL)
         {
           if (driveModeActive())
           {
             // Make sure weve got a construction droid selected.
             // if(driveGetDriven()->droidType != DROID_CONSTRUCT) {
-            if (driveGetDriven()->droidType != DROID_CONSTRUCT AND driveGetDriven()->droidType != DROID_CYBORG_CONSTRUCT)
+            if (driveGetDriven()->droidType != DROID_CONSTRUCT && driveGetDriven()->droidType != DROID_CYBORG_CONSTRUCT)
               driveDisableControl();
             driveDisableTactical();
             driveStartBuild();
@@ -2487,7 +2487,7 @@ static void intProcessStats(UDWORD id)
       // RMB pressed
       else if (widgGetButtonKey(psWScreen) & WKEY_SECONDARY)
         factoryLoopAdjust(psStruct, FALSE);
-      if (((FACTORY *)psStruct->pFunctionality)->psSubject AND((FACTORY *)psStruct->pFunctionality)->quantity)
+      if (((FACTORY *)psStruct->pFunctionality)->psSubject &&((FACTORY *)psStruct->pFunctionality)->quantity)
         // lock the button
         widgSetButtonState(psWScreen, IDSTAT_LOOP_BUTTON, WBUT_CLICKLOCK);
       else
@@ -2573,7 +2573,7 @@ void intObjectSelected(BASE_OBJECT *psObj)
 
       if (((STRUCTURE *)psObj)->status == SS_BUILT)
       {
-        if (((STRUCTURE *)psObj)->pStructureType->type == REF_FACTORY OR((STRUCTURE *)psObj)->pStructureType->type == REF_CYBORG_FACTORY OR((STRUCTURE *)psObj)->pStructureType->type == REF_VTOL_FACTORY)
+        if (((STRUCTURE *)psObj)->pStructureType->type == REF_FACTORY ||((STRUCTURE *)psObj)->pStructureType->type == REF_CYBORG_FACTORY ||((STRUCTURE *)psObj)->pStructureType->type == REF_VTOL_FACTORY)
         {
           intAddManufacture((STRUCTURE *)psObj);
           // widgHide(psWScreen, IDOBJ_FORM);
@@ -2718,11 +2718,11 @@ static BOOL intGetStructPosition(UDWORD *pX, UDWORD *pY)
 void intDisplayWidgets(void)
 {
   // God only knows...
-  if (ReticuleUp AND !bInTutorial)
+  if (ReticuleUp && !bInTutorial)
     intCheckReticuleButtons();
 
   /*draw the background for the design screen and the Intelligence screen*/
-  if (intMode == INT_DESIGN OR intMode == INT_INTELMAP)
+  if (intMode == INT_DESIGN || intMode == INT_INTELMAP)
   {
     if (!bMultiPlayer)
     {
@@ -3855,7 +3855,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
       case OBJ_DROID:
         // Get the construction power of a construction droid.. Not convinced this is right.
         Droid = (DROID *)psObj;
-        if (Droid->droidType == DROID_CONSTRUCT OR Droid->droidType == DROID_CYBORG_CONSTRUCT)
+        if (Droid->droidType == DROID_CONSTRUCT || Droid->droidType == DROID_CYBORG_CONSTRUCT)
         {
           ASSERT_TEXT(Droid->asBits[COMP_CONSTRUCT].nStat, "intUpdateProgressBar: invalid droid type");
           psStats = (BASE_STATS *)(asConstructStats + Droid->asBits[COMP_CONSTRUCT].nStat);
@@ -3928,7 +3928,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
         sLabIntObjText.id++;
       }
       // Add the power bar.
-      if (psObj->type != OBJ_DROID || (((DROID *)psObj)->droidType == DROID_CONSTRUCT OR((DROID *)psObj)->droidType ==
+      if (psObj->type != OBJ_DROID || (((DROID *)psObj)->droidType == DROID_CONSTRUCT ||((DROID *)psObj)->droidType ==
                                        DROID_CYBORG_CONSTRUCT))
       {
         sBarInit2.formID = sBFormInit.id;
@@ -4013,7 +4013,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
         widgSetButtonState(psWScreen, sBFormInit2.id, WBUT_CLICKLOCK);
 
 
-      if (psObj->type != OBJ_DROID || (((DROID *)psObj)->droidType == DROID_CONSTRUCT OR((DROID *)psObj)->droidType ==
+      if (psObj->type != OBJ_DROID || (((DROID *)psObj)->droidType == DROID_CONSTRUCT ||((DROID *)psObj)->droidType ==
                                        DROID_CYBORG_CONSTRUCT))
       {
         // Set the colour for the production run size text.
@@ -4847,7 +4847,7 @@ static BOOL _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
     if (psOwner != nullptr)
     {
       psFactory = (FACTORY *)((STRUCTURE *)psOwner)->pFunctionality;
-      if (psFactory->psSubject AND psFactory->quantity)
+      if (psFactory->psSubject && psFactory->quantity)
         widgSetButtonState(psWScreen, IDSTAT_LOOP_BUTTON, WBUT_CLICKLOCK);
     }
 
@@ -4926,7 +4926,7 @@ static BOOL _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
   sFormInit.pUserData = static_cast<void *>(&StandardTab);
   sFormInit.pTabDisplay = intDisplayTab;
   // Build menu can have up to 80 stats - so can research now 13/09/99 AB
-  if (((objMode == IOBJ_BUILD) OR(objMode == IOBJ_RESEARCH)) && (sFormInit.numMajor > 4))
+  if (((objMode == IOBJ_BUILD) ||(objMode == IOBJ_RESEARCH)) && (sFormInit.numMajor > 4))
   {
     sFormInit.pUserData = static_cast<void *>(&SmallTab);
     sFormInit.majorSize /= 2;
@@ -5187,7 +5187,7 @@ static BOOL selectConstruction(BASE_OBJECT *psObj)
 
   // check the droid type
   // if ( (psDroid->droidType == DROID_CONSTRUCT) && (psDroid->died == 0) )
-  if ((psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT) && (psDroid->died == 0))
+  if ((psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT) && (psDroid->died == 0))
     return TRUE;
 
   /*for (i=0; i < psDroid->numProgs; i++)
@@ -5210,7 +5210,7 @@ static BASE_STATS *getConstructionStats(BASE_OBJECT *psObj)
     DROID* psDroid = (DROID*)psObj;
 
   // if(droidType(psDroid) != DROID_CONSTRUCT) return NULL;
-  if (!(droidType(psDroid) == DROID_CONSTRUCT OR droidType(psDroid) == DROID_CYBORG_CONSTRUCT))
+  if (!(droidType(psDroid) == DROID_CONSTRUCT || droidType(psDroid) == DROID_CYBORG_CONSTRUCT))
     return nullptr;
 
   if (orderStateStatsLoc(psDroid, DORDER_BUILD, &Stats, &x, &y)) // Moving to build location?
@@ -5324,7 +5324,7 @@ static BOOL selectResearch(BASE_OBJECT *psObj)
 
   /* A Structure is a research facility if its type = REF_RESEARCH and is
      completely built*/
-  if (psResFacility->pStructureType->type == REF_RESEARCH AND(psResFacility->status == SS_BUILT) AND(psResFacility->died == 0))
+  if (psResFacility->pStructureType->type == REF_RESEARCH &&(psResFacility->status == SS_BUILT) &&(psResFacility->died == 0))
     return TRUE;
   return FALSE;
 }
@@ -5399,7 +5399,7 @@ static BOOL selectManufacture(BASE_OBJECT *psObj)
 
   /* A Structure is a Factory if its type = REF_FACTORY or REF_CYBORG_FACTORY or
   REF_VTOL_FACTORY and it is completely built*/
-  if ((psBuilding->pStructureType->type == REF_FACTORY OR psBuilding->pStructureType->type == REF_CYBORG_FACTORY OR psBuilding->pStructureType->type == REF_VTOL_FACTORY) AND(psBuilding->status == SS_BUILT) AND(psBuilding->died == 0))
+  if ((psBuilding->pStructureType->type == REF_FACTORY || psBuilding->pStructureType->type == REF_CYBORG_FACTORY || psBuilding->pStructureType->type == REF_VTOL_FACTORY) &&(psBuilding->status == SS_BUILT) &&(psBuilding->died == 0))
     return TRUE;
 
   return FALSE;
@@ -5529,7 +5529,7 @@ static BOOL intAddBuildScreens(DROID *pSelected)
     for (psCurrDroid = apsDroidLists[selectedPlayer]; psCurrDroid;
          psCurrDroid = psCurrDroid->psNext)
     {
-      if (droidType(psCurrDroid) == DROID_CONSTRUCT OR droidType(psCurrDroid) == DROID_CYBRORG_CONSTRUCT)
+      if (droidType(psCurrDroid) == DROID_CONSTRUCT || droidType(psCurrDroid) == DROID_CYBRORG_CONSTRUCT)
       {
         pSelected = psCurrDroid;
         break;
@@ -5788,10 +5788,10 @@ static void intObjectRMBPressed(UDWORD id)
   BASE_OBJECT* psObj = intGetObject(id);
   if (psObj)
     // don't jump around when offworld
-    if (psObj->type == OBJ_STRUCTURE AND !offWorldKeepLists)
+    if (psObj->type == OBJ_STRUCTURE && !offWorldKeepLists)
     {
       STRUCTURE* psStructure = (STRUCTURE*)psObj;
-      if (psStructure->pStructureType->type == REF_FACTORY OR psStructure->pStructureType->type == REF_CYBORG_FACTORY OR psStructure->pStructureType->type == REF_VTOL_FACTORY)
+      if (psStructure->pStructureType->type == REF_FACTORY || psStructure->pStructureType->type == REF_CYBORG_FACTORY || psStructure->pStructureType->type == REF_VTOL_FACTORY)
         // centre the view on the delivery point
         setViewPos(((FACTORY *)psStructure->pFunctionality)->psAssemblyPoint->coords.x >> TILE_SHIFT,
                    ((FACTORY *)psStructure->pFunctionality)->psAssemblyPoint->coords.y >> TILE_SHIFT, TRUE);
@@ -5910,7 +5910,7 @@ void addIntelScreen(void)
 void addTransporterInterface(DROID *psSelected, BOOL onMission)
 {
   // if psSelected = NULL add interface but if psSelected != NULL make sure its not flying
-  if (!psSelected OR(psSelected AND !transporterFlying(psSelected)))
+  if (!psSelected ||(psSelected && !transporterFlying(psSelected)))
   {
     intResetScreen(FALSE);
     intAddTransporter(psSelected, onMission);
@@ -6077,7 +6077,7 @@ STRUCTURE *intCheckForStructure(UDWORD structType)
 
   //	for (psStruct = apsStructLists[player]; psStruct != NULL; psStruct =
   for (STRUCTURE* psStruct = interfaceStructList(); psStruct != nullptr; psStruct = psStruct->psNext)
-    if (psStruct->selected AND psStruct->pStructureType->type == structType AND psStruct->status == SS_BUILT)
+    if (psStruct->selected && psStruct->pStructureType->type == structType && psStruct->status == SS_BUILT)
     {
       if (psSel != nullptr)
       {
@@ -6101,7 +6101,7 @@ DROID *intCheckForDroid(UDWORD droidType)
 
   //	clearSelection();
   for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
-    if (psDroid->selected AND psDroid->droidType == static_cast<SDWORD>(droidType))
+    if (psDroid->selected && psDroid->droidType == static_cast<SDWORD>(droidType))
     {
       if (psSel != nullptr)
       {
@@ -6109,7 +6109,7 @@ DROID *intCheckForDroid(UDWORD droidType)
         clearSelection();
         SelectDroid(psSel);
 */
-        if (droidType != DROID_CONSTRUCT AND droidType != DROID_CYBORG_CONSTRUCT)
+        if (droidType != DROID_CONSTRUCT && droidType != DROID_CYBORG_CONSTRUCT)
           clearSelection();
         SelectDroid(psSel);
         break;
@@ -6125,7 +6125,7 @@ SDWORD intNumSelectedDroids(UDWORD droidType)
 {
   SDWORD num = 0;
   for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-    if (psDroid->selected AND psDroid->droidType == static_cast<SDWORD>(droidType))
+    if (psDroid->selected && psDroid->droidType == static_cast<SDWORD>(droidType))
       num += 1;
 
   return num;
@@ -6223,7 +6223,7 @@ void intCheckResearchButton(void)
   BOOL resFree = FALSE;
 
   for (STRUCTURE* psStruct = interfaceStructList(); psStruct != nullptr; psStruct = psStruct->psNext)
-    if (psStruct->pStructureType->type == REF_RESEARCH AND psStruct->status == SS_BUILT AND((RESEARCH_FACILITY *)psStruct->pFunctionality)->psSubject == nullptr)
+    if (psStruct->pStructureType->type == REF_RESEARCH && psStruct->status == SS_BUILT &&((RESEARCH_FACILITY *)psStruct->pFunctionality)->psSubject == nullptr)
     {
       resFree = TRUE;
       break;
@@ -6344,7 +6344,7 @@ STRUCTURE *intGotoNextStructureType(UDWORD structType, BOOL JumpTo, BOOL CancelD
     psStruct = interfaceStructList();
 
   for (; psStruct != nullptr; psStruct = psStruct->psNext)
-    if (((psStruct->pStructureType->type == structType) || (structType == REF_ANY)) AND psStruct->status == SS_BUILT)
+    if (((psStruct->pStructureType->type == structType) || (structType == REF_ANY)) && psStruct->status == SS_BUILT)
       if (psStruct != CurrentStruct)
       {
         if (CancelDrive)
@@ -6360,7 +6360,7 @@ STRUCTURE *intGotoNextStructureType(UDWORD structType, BOOL JumpTo, BOOL CancelD
   // Start back at the begining?
   if ((!Found) && (CurrentStruct != nullptr))
     for (psStruct = interfaceStructList(); (psStruct != CurrentStruct) && (psStruct != nullptr); psStruct = psStruct->psNext)
-      if (((psStruct->pStructureType->type == structType) || (structType == REF_ANY)) AND psStruct->status == SS_BUILT)
+      if (((psStruct->pStructureType->type == structType) || (structType == REF_ANY)) && psStruct->status == SS_BUILT)
         if (psStruct != CurrentStruct)
         {
           if (CancelDrive)
@@ -6631,8 +6631,8 @@ void orderObjectInterface(void)
   switch (apsObjectList[0]->type)
   {
   case OBJ_STRUCTURE:
-    // if (((STRUCTURE *)apsObjectList[0])->pStructureType->type == REF_FACTORY OR
-    //	((STRUCTURE *)apsObjectList[0])->pStructureType->type == REF_CYBORG_FACTORY OR
+    // if (((STRUCTURE *)apsObjectList[0])->pStructureType->type == REF_FACTORY ||
+    //	((STRUCTURE *)apsObjectList[0])->pStructureType->type == REF_CYBORG_FACTORY ||
     //	((STRUCTURE *)apsObjectList[0])->pStructureType->type == REF_VTOL_FACTORY)
     if (StructIsFactory((STRUCTURE *)apsObjectList[0]))
       orderFactories();
@@ -6672,7 +6672,7 @@ void orderFactories(void)
 
       ASSERT_TEXT(StructIsFactory(psStruct), "orderFactories: structure is not a factory");
 
-      if (((FACTORY *)psStruct->pFunctionality)->psAssemblyPoint->factoryInc == inc AND((FACTORY *)psStruct->pFunctionality)->psAssemblyPoint->factoryType == type)
+      if (((FACTORY *)psStruct->pFunctionality)->psAssemblyPoint->factoryInc == inc &&((FACTORY *)psStruct->pFunctionality)->psAssemblyPoint->factoryType == type)
       {
         apsObjectList[entry++] = (BASE_OBJECT *)psStruct;
         // quick check that don't end up with more!

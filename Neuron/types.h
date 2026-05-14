@@ -27,21 +27,5 @@ using SDWORD = signed int;
 #define SDWORD_MIN	(0x80000000)
 #define SDWORD_MAX	0x7fffffff
 
-/* locale types */
-
-#define	ONEINTWO				rand()%2==0
-#define ONEINTHREE				rand()%3==0
-#define ONEINFOUR				rand()%4==0
-#define ONEINFIVE				rand()%5==0
-#define ONEINEIGHT				rand()%8==0
-#define ONEINTEN				rand()%10==0
-
-#define	ABSDIF(a,b) ((a)>(b) ? (a)-(b) : (b)-(a))
-
-/* Boolean operators */
-
-#define	AND &&
-#define OR ||
-#define NOT !
 
 #endif
