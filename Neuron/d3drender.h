@@ -21,13 +21,8 @@ extern void D3DSetColourKeying(BOOL bKeyingOn);
 extern void D3DSetDepthWrite(BOOL bWriteEnable);
 extern void D3DSetDepthCompare(D3DCMPFUNC depthCompare);
 
-extern BOOL D3DGetAlphaKey(void);
-
 extern void D3DSetTexelOffsetState(BOOL bOffsetOn);
 
 extern void D3DReInit(void);
 extern void D3DTestCooperativeLevel(BOOL bGotFocus);
-
-extern IDirect3DDevice9* d3d_GetDevice(void);
-extern IDirect3D9* d3d_GetD3D(void);
 

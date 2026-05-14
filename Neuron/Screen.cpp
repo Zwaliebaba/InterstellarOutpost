@@ -181,7 +181,7 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
 
   SyncPresentFormatsFromBackend(backend);
 
-  /* Initialize the D3D render module for legacy rendering helpers */
+  /* Initialize the remaining legacy DX9 helper state */
   D3DINFO d3dInfo = {};
   d3dInfo.bZBufferOn = TRUE;
   d3dInfo.bAlphaKey = TRUE;
@@ -242,27 +242,6 @@ void screenShutDown(void)
   CloseHandle(hScreenFlipSemaphore);
 
   DebugTrace("D3D9: Shutdown complete\n");
-}
-
-/* Return a pointer to the Direct3D9 object */
-IDirect3D9* screenGetD3D(void)
-{
-  DX9Backend* backend = Renderer::GetDX9Backend();
-  return backend ? backend->GetD3D() : nullptr;
-}
-
-/* Return a pointer to the Direct3D9 device */
-IDirect3DDevice9* screenGetDevice(void)
-{
-  DX9Backend* backend = Renderer::GetDX9Backend();
-  return backend ? backend->GetDevice() : nullptr;
-}
-
-/* Return a pointer to the back buffer surface */
-IDirect3DSurface9* screenGetBackBuffer(void)
-{
-  DX9Backend* backend = Renderer::GetDX9Backend();
-  return backend ? backend->GetBackBuffer() : nullptr;
 }
 
 /* Get back buffer format */

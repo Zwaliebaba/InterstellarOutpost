@@ -350,6 +350,8 @@ void DX9Backend::SetDefaultRenderStates()
     m_pDevice->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
     m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
     m_pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+    m_pDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_NOTEQUAL);
+    m_pDevice->SetRenderState(D3DRS_ALPHAREF, 0x00000000);
 
     // Keep fog configuration in one place for the fixed-function TL path.
     m_pDevice->SetRenderState(D3DRS_FOGENABLE, m_fogEnabled ? TRUE : FALSE);

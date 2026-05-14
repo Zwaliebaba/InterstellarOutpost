@@ -177,15 +177,13 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, row.colorArg2);
 }
 
-BOOL D3DGetAlphaKey() { return g_sD3Dinfo.bAlphaKey; }
-
 void D3DSetColourKeying(BOOL bKeyingOn)
 {
   IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr)
     return;
 
-  if (D3DGetAlphaKey() == TRUE)
+  if (g_sD3Dinfo.bAlphaKey == TRUE)
   {
     pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, bKeyingOn);
   }
@@ -220,28 +218,14 @@ static IDirect3DDevice9* GetDevice(void)
   return backend ? backend->GetDevice() : nullptr;
 }
 
-IDirect3DDevice9* d3d_GetDevice(void)
-{
-  return GetDevice();
-}
-
-IDirect3D9* d3d_GetD3D(void)
-{
-  DX9Backend* backend = Renderer::GetDX9Backend();
-  return backend ? backend->GetD3D() : nullptr;
-}
-
 /*
  * rend_InitD3D
  *
- * Initialize the 3D display system for DX9
+ * Initialize the remaining legacy DX9 helpers.
  */
 BOOL rend_InitD3D(void)
 {
-  DX9Backend* backend = Renderer::GetDX9Backend();
-  IDirect3D9* pD3D = d3d_GetD3D();
-  IDirect3DDevice9* pDevice = GetDevice();
-  if (backend == nullptr || pD3D == nullptr || pDevice == nullptr)
+  if (GetDevice() == nullptr)
   {
     Fatal("rend_InitD3D: DX9 backend device unavailable");
     return FALSE;
@@ -249,14 +233,6 @@ BOOL rend_InitD3D(void)
 
   /* init texture manager */
   dtm_Initialize();
-
-  if (D3DGetAlphaKey() == TRUE)
-  {
-    pDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_NOTEQUAL);
-    pDevice->SetRenderState(D3DRS_ALPHAREF, 0x00000000);
-  }
-
-  backend->SetFogRange(14000.0f, 56000.0f);
 
   DebugTrace("D3D9: rend_InitD3D complete\n");
   return TRUE;

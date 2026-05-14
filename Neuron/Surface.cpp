@@ -8,11 +8,19 @@
 #include "FrameInt.h"
 #include "Surface.h"
 #include "piePalette.h"
+#include "Renderer.h"
+#include "DX9Backend.h"
 
 #define NUM_8BIT_PAL_ENTRIES	256
 
 /* The number of bits in one colour gun of the windows PALETTEENTRY struct */
 #define PALETTEENTRY_BITS 8
+
+static IDirect3DDevice9* GetDevice(void)
+{
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  return backend ? backend->GetDevice() : nullptr;
+}
 
 /* Create a D3D9 texture */
 BOOL surfCreate(IDirect3DTexture9** ppTexture,
@@ -20,7 +28,7 @@ BOOL surfCreate(IDirect3DTexture9** ppTexture,
                 D3DFORMAT format,
                 BOOL bColourKey)
 {
-  IDirect3DDevice9* pDevice = screenGetDevice();
+  IDirect3DDevice9* pDevice = GetDevice();
 
   if (pDevice == nullptr || ppTexture == nullptr)
   {
@@ -127,7 +135,7 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
   if (pDest == nullptr || pSrc == nullptr)
     return FALSE;
 
-  IDirect3DDevice9* pDevice = screenGetDevice();
+  IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr)
     return FALSE;
 

@@ -10,7 +10,8 @@
 #include "FrameInt.h"
 #include "LegacyDebug.h"
 #include "Surface.h"
-#include "Screen.h"
+#include "Renderer.h"
+#include "DX9Backend.h"
 
 // The size of the cursor save buffer
 #define CURSOR_SAVEWIDTH		32
@@ -175,7 +176,8 @@ void cursorShutDown(void)
  */
 BOOL cursorLoad(uint8_t* pData, UDWORD width, UDWORD height, UDWORD frames, PALETTEENTRY* psPal, UDWORD animTime)
 {
-  IDirect3DDevice9* pDevice = screenGetDevice();
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  IDirect3DDevice9* pDevice = backend ? backend->GetDevice() : nullptr;
   if (pDevice == nullptr)
     return FALSE;
 
@@ -301,7 +303,8 @@ void cursorDraw(void)
   if (!cursorVisible || psCursorTexture == nullptr || cursorFrames == 0)
     return;
 
-  IDirect3DDevice9* pDevice = screenGetDevice();
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  IDirect3DDevice9* pDevice = backend ? backend->GetDevice() : nullptr;
   if (pDevice == nullptr)
     return;
 

@@ -60,6 +60,25 @@ The following parts of the original simplification plan are now implemented:
 - **`DX9Backend.h` comments were updated to match reality.**
   The header now describes `DX9Backend` as the primary owner while legacy
   compatibility access remains in a few places.
+- **`Screen.cpp` no longer caches duplicate D3D objects.**
+  The dead pre-backend device-creation/setup path was removed, and `Screen.cpp`
+  now keeps only backbuffer/depth format metadata plus the remaining non-device
+  compatibility behavior.
+- **Default alpha-test state now lives in `DX9Backend`.**
+  `DX9Backend::SetDefaultRenderStates()` now owns the default
+  `D3DRS_ALPHAFUNC`/`D3DRS_ALPHAREF` setup.
+- **`rend_InitD3D()` is now a much smaller legacy helper shim.**
+  It now mainly verifies device availability and initializes the legacy texture
+  manager path.
+- **`Screen.cpp` no longer exposes public D3D/device accessors.**
+  The remaining direct device users in `Cursor.cpp` and `Surface.cpp` now query
+  `DX9Backend` through `Renderer` directly.
+- **`Texd3d.cpp` now queries `DX9Backend` directly.**
+  The texture helper path no longer depends on legacy D3D accessors and instead
+  uses `Renderer::GetDX9Backend()->GetDevice()` through a local helper.
+- **The last public legacy device shim was removed.**
+  `d3d_GetDevice()` and the already-unused `d3d_GetD3D()` surface are both now
+  gone.
 
 ### Still not done
 
@@ -71,9 +90,9 @@ The main remaining issues are:
   `D3DSetDepthCompare()`, `D3DReInit()`, and `rend_InitD3D()` are all still in
   use, even though they now fetch the device from `DX9Backend` instead of
   mirroring ownership locally.
-- **Device access is still available outside `DX9Backend`.**
-  `screenGetDevice()` and related helpers remain public in `Neuron/Screen.cpp`.
-  That means `DX9Backend` is not yet the sole owner in practice.
+- **`D3drender.cpp` still owns part of the live DX9 helper surface.**
+  Device ownership is now routed through `DX9Backend`, but several legacy helper
+  functions still live in `D3drender.cpp`.
 - **Fog ownership is improved but not fully collapsed.**
   Hardware fog state is written by `DX9Backend`, PIE remains the authoritative
   logical fog cache, and `Renderer` still keeps the fog-capability gate used by
@@ -83,11 +102,13 @@ The main remaining issues are:
   capability behavior before the backend writes the final hardware fog color.
   This is simpler than before, but it is not yet a pure single-source-of-truth
   model.
-- **`rend_InitD3D()` still performs backend-adjacent initialization.**
-  It still initializes the texture manager, sets alpha-test defaults, and pushes
-  the default fog range.
-- **`screenGetDevice()` is now a backend forwarder, not a true removal.**
-  The duplication is smaller than before, but the public surface area remains.
+- **`rend_InitD3D()` still exists, but it is now much smaller.**
+  It still initializes the legacy texture-manager path, but the alpha-test
+  defaults and fog-range defaults are no longer owned there.
+- **The public/device compatibility surface is now much smaller.**
+  `screenGetDevice()` and `d3d_GetDevice()` have both been removed. The
+  remaining work is about shrinking legacy helper code, not preserving public
+  device access shims.
 
 ---
 
@@ -112,6 +133,16 @@ Several assumptions in the original plan are now stale:
   device from `DX9Backend` instead.
 - The document originally described `Renderer` as keeping more fog shadow state
   than it does now. The fog-enabled shadow cache has been removed.
+- The document originally assumed `Screen.cpp` still owned a fallback D3D9
+  creation/setup path. That dead setup code has now been removed.
+- The document originally treated `rend_InitD3D()` as owning more backend
+  defaults than it does now. It has been reduced to a smaller legacy helper
+  initialization step.
+- The document originally described `screenGetDevice()` as still being part of
+  the live compatibility surface. That accessor has now been removed.
+- The document originally treated `d3d_GetDevice()` as the last required public
+  DX9 device shim. `Texd3d.cpp` has now been modernized off that path, and the
+  shim has been removed.
 
 So the plan below is now a **re-baselined remaining-work plan**, not a full
 from-scratch proposal.
@@ -127,11 +158,10 @@ main wrapper around it.
 
 **Remaining work:**
 
-- Reduce or eliminate public `screenGetDevice()` / `screenGetD3D()` style APIs.
-- Move any backend-default render-state setup that still lives in
-  `rend_InitD3D()` into `DX9Backend` where practical.
-- Revisit `Screen.cpp` legacy compatibility globals once backdrop/present paths
-  are narrowed enough to remove them safely.
+- Revisit the remaining `Screen.cpp` compatibility surface once backdrop/present
+  paths are narrowed enough to remove or internalize more of it safely.
+- Keep reducing legacy helper code that still reaches the device through
+  `D3drender.cpp` internals.
 
 **Why it still matters:** until this is done, ownership is clearer than it was,
 but not exclusive.
@@ -165,7 +195,8 @@ renderer implementation.
 **Remaining work:**
 
 - Keep only low-level draw helpers that are still needed.
-- Move initialization/default-state responsibilities out.
+- Continue moving any remaining initialization/default-state responsibilities
+  out of `D3drender.cpp`.
 - Re-check whether color keying and depth helpers should stay as free functions
   or become backend methods.
 
@@ -200,14 +231,15 @@ other state still has mixed paths depending on the caller.
 
 ## 4. Recommended next order of work
 
-1. **Finish Screen/DX9 ownership cleanup**
-   Trim public device accessors and reduce `Screen.cpp` compatibility globals.
-2. **Collapse the remaining fog compatibility layer**
+1. **Collapse the remaining fog compatibility layer**
    Keep legacy fog-cap behavior, but further narrow `Renderer` to a thin bridge.
-3. **Move remaining init/default-state work out of `rend_InitD3D()`**
-   Let `DX9Backend` own backend defaults completely.
-4. **Audit other `Renderer` state setters for DX9 correctness**
+2. **Reduce the remaining `D3drender.cpp` compatibility layer**
+   Leave only the helpers that are still genuinely needed.
+3. **Audit other `Renderer` state setters for DX9 correctness**
    Especially state that can diverge from the fixed-function path.
+4. **Revisit remaining `Screen.cpp` compatibility behavior**
+   Narrow or internalize any non-device compatibility paths that are still wider
+   than necessary.
 5. **Do a final documentation/comment pass**
    Align source comments and docs with the code that now exists.
 
@@ -243,6 +275,7 @@ The biggest wins are already in place:
 - frame begin/end lives in `DX9Backend`,
 - several backend correctness issues are fixed.
 
-What remains is mostly **ownership cleanup and surface-area reduction**:
-trimming the remaining public device access, narrowing `Screen.cpp`
-compatibility state, and finishing the fog-ownership cleanup.
+What remains is mostly **surface-area reduction and ownership cleanup of the
+remaining legacy helpers**: narrowing the remaining `D3drender.cpp`
+compatibility surface, revisiting any oversized `Screen.cpp` compatibility
+behavior, and finishing the fog-ownership cleanup.

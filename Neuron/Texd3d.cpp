@@ -5,13 +5,19 @@
  * Handles texture creation and loading for DX9
  */
 #include "pch.h"
-#include "Screen.h"
 #include "texd3d.h"
-#include "d3drender.h"
 #include "piePalette.h"
+#include "Renderer.h"
+#include "DX9Backend.h"
 
 /* Radar texture page - global */
 TEXPAGE_D3D* psRadarTexpage = nullptr;
+
+static IDirect3DDevice9* GetDevice(void)
+{
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  return backend ? backend->GetDevice() : nullptr;
+}
 
 /*
  * NearestPowerOf2withShift
@@ -36,7 +42,7 @@ UWORD NearestPowerOf2withShift(UDWORD i, SWORD* shift)
  */
 static BOOL D3D9CreateTexture(TEXPAGE_D3D* psTexPage, UDWORD width, UDWORD height, D3DFORMAT format)
 {
-  IDirect3DDevice9* pDevice = d3d_GetDevice();
+  IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr || psTexPage == nullptr)
     return FALSE;
 
@@ -140,7 +146,11 @@ BOOL D3DTexCreateFromIvisTex(TEXPAGE_D3D* psTexPage, iTexture* psIvisTex, iColou
   if (!D3D9LoadTextureFromPalettized(psTexPage->psTexture, psIvisTex->width, psIvisTex->height,
                                      psIvisTex->bmp, pPalette, psTexPage->bColourKeyed))
   {
-    RELEASE(psTexPage->psTexture);
+    if (psTexPage->psTexture != nullptr)
+    {
+      psTexPage->psTexture->Release();
+      psTexPage->psTexture = nullptr;
+    }
     return FALSE;
   }
 
@@ -156,8 +166,16 @@ void D3DTexRelease(TEXPAGE_D3D* psTexPage)
 {
   if (psTexPage != nullptr)
   {
-    RELEASE(psTexPage->psTexture);
-    RELEASE(psTexPage->psSurface);
+    if (psTexPage->psTexture != nullptr)
+    {
+      psTexPage->psTexture->Release();
+      psTexPage->psTexture = nullptr;
+    }
+    if (psTexPage->psSurface != nullptr)
+    {
+      psTexPage->psSurface->Release();
+      psTexPage->psSurface = nullptr;
+    }
     psTexPage->psPalette = nullptr;
     psTexPage->psMaterial = nullptr;
   }
@@ -170,7 +188,7 @@ void D3DTexRelease(TEXPAGE_D3D* psTexPage)
  */
 void D3DTexSetTexture(TEXPAGE_D3D* psTexPage)
 {
-  IDirect3DDevice9* pDevice = d3d_GetDevice();
+  IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr)
     return;
 

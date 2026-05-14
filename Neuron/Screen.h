@@ -13,21 +13,6 @@
 #undef RELEASE
 #define RELEASE(x) if ((x) != NULL) {(void)(x)->Release(); (x) = NULL;}
 
-/* Return a pointer to the Direct3D9 object.
- * Legacy compatibility only; prefer Renderer::GetDX9Backend()->GetD3D().
- */
-extern IDirect3D9* screenGetD3D(void);
-
-/* Return a pointer to the Direct3D9 device.
- * Legacy compatibility only; prefer Renderer::GetDX9Backend()->GetDevice().
- */
-extern IDirect3DDevice9* screenGetDevice(void);
-
-/* Return a pointer to the back buffer surface.
- * Legacy compatibility only; prefer Renderer::GetDX9Backend()->GetBackBuffer().
- */
-extern IDirect3DSurface9* screenGetBackBuffer(void);
-
 /* Get back buffer format */
 extern D3DFORMAT screenGetBackBufferFormat(void);
 

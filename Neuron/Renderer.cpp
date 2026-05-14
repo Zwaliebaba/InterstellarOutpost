@@ -29,7 +29,6 @@ namespace Renderer
 static IRenderBackend* s_pBackend = nullptr;
 static uint32_t s_screenWidth = 640;
 static uint32_t s_screenHeight = 480;
-static bool s_fogCapability = false;
 static IMAGEFILE* s_mouseImageFile = nullptr;
 static uint16_t s_mouseImageID = 0;
 
@@ -217,8 +216,8 @@ BOOL IsFogEnabled()
 
 void SetFogCapability(BOOL hasFog)
 {
-    s_fogCapability = (hasFog != FALSE);
-    if (!s_fogCapability)
+    pie_SetFogCap(hasFog != FALSE ? FOG_CAP_COLOURED : FOG_CAP_NO);
+    if (hasFog == FALSE)
     {
         SetFogEnabled(FALSE);
     }
@@ -227,7 +226,8 @@ void SetFogCapability(BOOL hasFog)
 
 void EnableFog(BOOL enable)
 {
-    if (s_fogCapability)
+    const BOOL hasFogCapability = (pie_GetFogCap() != FOG_CAP_NO) ? TRUE : FALSE;
+    if (hasFogCapability)
     {
         SetFogEnabled(enable);
     }

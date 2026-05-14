@@ -155,6 +155,9 @@ namespace Renderer
      * Set the fog capability level.
      * Legacy equivalent: pie_SetFogCap()
      *
+     * Renderer forwards this to PIE so PIE remains the logical source of truth
+     * for fog capability, while DX9Backend remains the hardware fog writer.
+     *
      * @param hasFog    TRUE if fog is supported/desired
      */
     void SetFogCapability(BOOL hasFog);
@@ -162,6 +165,9 @@ namespace Renderer
     /*
      * Enable fog (shortcut for SetFogEnabled with fog availability check).
      * Legacy equivalent: pie_EnableFog()
+     *
+     * The capability gate is derived from PIE fog capability state rather than
+     * a separate Renderer-owned shadow flag.
      *
      * @param enable    TRUE to enable fog
      */
