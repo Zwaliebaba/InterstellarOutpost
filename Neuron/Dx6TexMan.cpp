@@ -38,7 +38,6 @@ static IDirect3DDevice9* GetD3DDevice()
  */
 
 static BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD height, D3DFORMAT format);
-static BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD height, const uint8_t* pImageData, BOOL bColourKeyed);
 static void SetTextureStageStates(void);
 static BOOL ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height);
 
@@ -142,29 +141,18 @@ BOOL dtm_ReLoadTexture(SDWORD i)
   if (i < 0 || i >= MAX_TEX_PAGES)
     return FALSE;
 
-  if (_TEX_PAGE[i].source == TEXPAGE_SOURCE_DDS)
-  {
-    if (_TEX_PAGE[i].pNativeTexture == nullptr)
-      return FALSE;
-
-    return dtm_SetNativeTexturePage(i, _TEX_PAGE[i].pNativeTexture, _TEX_PAGE[i].tex.width, _TEX_PAGE[i].tex.height);
-  }
-
-  /* Check if texture data exists */
-  if (_TEX_PAGE[i].tex.bmp == nullptr)
+  if (_TEX_PAGE[i].pNativeTexture == nullptr)
     return FALSE;
 
-  return dtm_LoadTexSurface(&_TEX_PAGE[i].tex, i);
+  return dtm_SetNativeTexturePage(i, _TEX_PAGE[i].pNativeTexture, _TEX_PAGE[i].width, _TEX_PAGE[i].height);
 }
 
 BOOL dtm_ReloadAllTextures(void)
 {
   for (SDWORD i = 0; i < MAX_TEX_PAGES; i++)
   {
-    if (_TEX_PAGE[i].source == TEXPAGE_SOURCE_DDS && _TEX_PAGE[i].pNativeTexture != nullptr)
-      dtm_SetNativeTexturePage(i, _TEX_PAGE[i].pNativeTexture, _TEX_PAGE[i].tex.width, _TEX_PAGE[i].tex.height);
-    else if (_TEX_PAGE[i].tex.bmp != nullptr)
-      dtm_LoadTexSurface(&_TEX_PAGE[i].tex, i);
+    if (_TEX_PAGE[i].pNativeTexture != nullptr)
+      dtm_SetNativeTexturePage(i, _TEX_PAGE[i].pNativeTexture, _TEX_PAGE[i].width, _TEX_PAGE[i].height);
   }
   return TRUE;
 }
@@ -209,107 +197,6 @@ BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD heigh
   return TRUE;
 }
 
-/*
- * dtm_LoadTextureData
- *
- * Load pixel data into a DX9 texture
- * Converts 8-bit indexed color to ARGB
- */
-BOOL dtm_LoadTextureData(IDirect3DTexture9* pTexture, UDWORD width, UDWORD height, const uint8_t* pImageData, BOOL bColourKeyed)
-{
-  if (pTexture == nullptr || pImageData == nullptr)
-    return FALSE;
-
-  /* Check device state before attempting to lock */
-  DX9Backend* backend = Renderer::GetDX9Backend();
-  if (backend == nullptr || backend->GetDeviceState() != DX9DeviceState::OK)
-  {
-    DebugTrace("dtm_LoadTextureData: Device not ready, skipping texture load\n");
-    return FALSE;
-  }
-
-  /* Get texture description first to validate dimensions */
-  D3DSURFACE_DESC desc;
-  HRESULT hr = pTexture->GetLevelDesc(0, &desc);
-  if (FAILED(hr))
-  {
-    if (hr == D3DERR_DEVICELOST)
-    {
-      DebugTrace("dtm_LoadTextureData: Device lost during GetLevelDesc\n");
-      return FALSE;
-    }
-    Fatal("dtm_LoadTextureData: GetLevelDesc failed (0x{:x})", hr);
-    return FALSE;
-  }
-
-  /* Clamp dimensions to actual texture size to prevent buffer overflow */
-  UDWORD copyWidth = (width < desc.Width) ? width : desc.Width;
-  UDWORD copyHeight = (height < desc.Height) ? height : desc.Height;
-
-  D3DLOCKED_RECT lockedRect;
-  hr = pTexture->LockRect(0, &lockedRect, nullptr, 0);
-  if (FAILED(hr))
-  {
-    if (hr == D3DERR_DEVICELOST)
-    {
-      DebugTrace("dtm_LoadTextureData: Device lost during LockRect\n");
-      return FALSE;
-    }
-    Fatal("dtm_LoadTextureData: LockRect failed (0x{:x})", hr);
-    return FALSE;
-  }
-
-  uint8_t* pDest = static_cast<uint8_t*>(lockedRect.pBits);
-
-  /* Clear the entire texture first to avoid garbage data in uninitialized areas */
-  for (UDWORD y = 0; y < desc.Height; y++)
-  {
-    DWORD* pDestRow = reinterpret_cast<DWORD*>(pDest + y * lockedRect.Pitch);
-    memset(pDestRow, 0, desc.Width * sizeof(DWORD));
-  }
-
-  /* Copy data - assuming source is 8-bit indexed, convert to ARGB */
-  const uint8_t* pSrc = pImageData;
-
-  /* Get palette for conversion */
-  iColour* palette = pie_GetGamePal();
-  if (palette == nullptr)
-  {
-    pTexture->UnlockRect(0);
-    Fatal("dtm_LoadTextureData: No palette available");
-    return FALSE;
-  }
-
-  for (UDWORD y = 0; y < copyHeight; y++)
-  {
-    DWORD* pDestRow = reinterpret_cast<DWORD*>(pDest + y * lockedRect.Pitch);
-    const uint8_t* pSrcRow = pSrc + y * width;
-
-    for (UDWORD x = 0; x < copyWidth; x++)
-    {
-      uint8_t palIndex = pSrcRow[x];
-
-      /* Convert palette index to ARGB */
-      if (bColourKeyed && palIndex == 0)
-      {
-        /* Index 0 is transparent when colour keying is enabled */
-        pDestRow[x] = 0x00000000;
-      }
-      else
-      {
-        pDestRow[x] = D3DCOLOR_ARGB(
-          255,
-          palette[palIndex].r,
-          palette[palIndex].g,
-          palette[palIndex].b);
-      }
-    }
-  }
-
-  pTexture->UnlockRect(0);
-  return TRUE;
-}
-
 void dtm_SetTexturePage(SDWORD i)
 {
   IDirect3DDevice9* pDevice = GetD3DDevice();
@@ -345,70 +232,6 @@ void dtm_SetTexturePage(SDWORD i)
   {
     pDevice->SetTexture(0, nullptr);
   }
-}
-
-BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
-{
-  if (psIvisTex == nullptr)
-    return FALSE;
-
-  if (_TEX_PAGE[index].source == TEXPAGE_SOURCE_DDS)
-  {
-    if (_TEX_PAGE[index].pNativeTexture == nullptr)
-      return FALSE;
-
-    return dtm_SetNativeTexturePage(index, _TEX_PAGE[index].pNativeTexture, psIvisTex->width, psIvisTex->height);
-  }
-
-  if (!ValidateTextureParams(index, psIvisTex->width, psIvisTex->height))
-  {
-    Fatal("dtm_LoadTexSurface: Invalid params (index={}, w={}, h={})", index, psIvisTex->width, psIvisTex->height);
-    return FALSE;
-  }
-
-  if (psIvisTex->bmp == nullptr)
-    return FALSE;
-
-  /* Check if we need to (re)create the texture due to size mismatch or wrong pool type */
-  BOOL bNeedCreate = (aTextures[index].pTexture == nullptr) ||
-                     (aTextures[index].width != psIvisTex->width) ||
-                     (aTextures[index].height != psIvisTex->height);
-
-  /* Also check if existing texture has wrong pool type (must be D3DPOOL_MANAGED for LockRect) */
-  if (!bNeedCreate && aTextures[index].pTexture != nullptr)
-  {
-    D3DSURFACE_DESC desc;
-    if (SUCCEEDED(aTextures[index].pTexture->GetLevelDesc(0, &desc)))
-    {
-      if (desc.Pool != D3DPOOL_MANAGED)
-      {
-        DebugTrace("dtm_LoadTexSurface: Recreating texture {} (wrong pool type: {} -> D3DPOOL_MANAGED)\n", index, (int)desc.Pool);
-        bNeedCreate = TRUE;
-      }
-    }
-  }
-
-  if (bNeedCreate)
-  {
-    /* Release existing texture if size changed */
-    if (aTextures[index].pTexture != nullptr)
-    {
-      DebugTrace("dtm_LoadTexSurface: Recreating texture {} (size {}x{} -> {}x{})\n", index, aTextures[index].width, aTextures[index].height, psIvisTex->width, psIvisTex->height);
-      RELEASE(aTextures[index].pTexture);
-    }
-
-    /* Create texture with correct dimensions */
-    if (!dtm_CreateTexture(&aTextures[index].pTexture, psIvisTex->width, psIvisTex->height, D3DFMT_A8R8G8B8))
-    {
-      Fatal("dtm_LoadTexSurface: Failed to create texture {}", index);
-      return FALSE;
-    }
-    aTextures[index].width = psIvisTex->width;
-    aTextures[index].height = psIvisTex->height;
-  }
-
-  return dtm_LoadTextureData(aTextures[index].pTexture, psIvisTex->width, psIvisTex->height, 
-                             psIvisTex->bmp, psIvisTex->bColourKeyed);
 }
 
 /*

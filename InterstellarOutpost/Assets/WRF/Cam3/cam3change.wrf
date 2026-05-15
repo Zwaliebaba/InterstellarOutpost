@@ -7,11 +7,11 @@
 
 
 directory	"texpages"
-file 		TEXPAGE		"page-6-features-rockies.pcx"
-file		TEXPAGE		"page-7-Barbarians-Kevlar.pcx"
-file		TEXPAGE		"page-8-player buildings-bases-Rockies.pcx"
-file 		TERTILES	"tertilesC3.pcx"
-file 		HWTERTILES	"tertilesc3hw.pcx"
+file 		TEXPAGE		"page-6-features-rockies.dds"
+file		TEXPAGE		"page-7-Barbarians-Kevlar.dds"
+file		TEXPAGE		"page-8-player buildings-bases-Rockies.dds"
+file 		TERTILES	"tertilesC3.dds"
+file 		HWTERTILES	"tertilesc3hw.dds"
 
 directory 	"stats\research\cam3"
 file		RESCH		"Research.txt"

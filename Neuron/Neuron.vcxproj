@@ -99,7 +99,6 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Pcx.cpp" />
     <ClCompile Include="PieBlitFunc.cpp" />
     <ClCompile Include="PieClip.cpp" />
     <ClCompile Include="Piedraw.cpp" />
@@ -248,7 +247,6 @@
     <ClInclude Include="parser.h" />
     <ClInclude Include="parser_y.h" />
     <ClInclude Include="pch.h" />
-    <ClInclude Include="pcx.h" />
     <ClInclude Include="pieBlitFunc.h" />
     <ClInclude Include="pieclip.h" />
     <ClInclude Include="piedef.h" />

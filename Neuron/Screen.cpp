@@ -417,6 +417,22 @@ void screen_ReleaseBackDropTexture(void)
   bBackDropTextureDirty = TRUE;
 }
 
+/* Set a pre-created DDS native texture as the backdrop directly */
+void screen_SetBackDropTexture(IDirect3DTexture9* pTex)
+{
+  if (pBackDropTexture)
+  {
+    pBackDropTexture->Release();
+    pBackDropTexture = nullptr;
+  }
+  pBackDropTexture = pTex;
+  if (pBackDropTexture)
+    pBackDropTexture->AddRef();
+  pBackDropData = nullptr;
+  bBackDrop = TRUE;
+  bBackDropTextureDirty = FALSE;
+}
+
 /* Flip back and front buffers (Present) */
 void screenFlip(BOOL clearBackBuffer)
 {

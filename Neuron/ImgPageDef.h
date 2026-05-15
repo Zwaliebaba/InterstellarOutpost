@@ -4,19 +4,10 @@
 
 struct IDirect3DTexture9;
 
-// Source-kind tag for IMGPAGE resources.
-// DDS pages carry a native D3D9 texture; PCX pages carry a legacy iSprite.
-enum IMGPAGE_SOURCE : uint8_t
-{
-  IMGPAGE_SOURCE_PCX = 0,
-  IMGPAGE_SOURCE_DDS = 1,
-};
-
+// DDS-only image page resource. The engine no longer supports PCX image pages.
 struct IMGPAGE_DATA
 {
-  IMGPAGE_SOURCE     source  = IMGPAGE_SOURCE_PCX;
-  iSprite*           pSprite = nullptr; // valid when source == IMGPAGE_SOURCE_PCX
-  IDirect3DTexture9* pTexture = nullptr; // valid when source == IMGPAGE_SOURCE_DDS
-  UDWORD             width   = 0;
-  UDWORD             height  = 0;
+  IDirect3DTexture9* pTexture = nullptr;
+  UDWORD             width    = 0;
+  UDWORD             height   = 0;
 };

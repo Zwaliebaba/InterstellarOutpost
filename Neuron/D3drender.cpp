@@ -120,6 +120,13 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   if (pDevice == nullptr)
     return;
 
+  // Only log when the mode actually changes, otherwise the per-frame
+  // UI toggling floods the trace and hides the additive/alpha events
+  // that matter for diagnosing the billboard alpha bug.
+  static TRANSLUCENCY_MODE s_lastTracedMode = static_cast<TRANSLUCENCY_MODE>(-1);
+  const bool traceThisCall = (transMode != s_lastTracedMode);
+  s_lastTracedMode = transMode;
+
   struct BlendStateRow
   {
     D3DBLEND src;
@@ -177,6 +184,14 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   pDevice->SetTextureStageState(0, D3DTSS_COLOROP, row.colorOp);
   pDevice->SetTextureStageState(0, D3DTSS_COLORARG1, row.colorArg1);
   pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, row.colorArg2);
+
+  if (traceThisCall)
+  {
+    DebugTrace("D3DSetTranslucencyMode: mode={} blendEnable={} src={} dst={} alphaTest={} alphaOp={}\n",
+               static_cast<int>(transMode), row.blendEnable,
+               static_cast<int>(row.src), static_cast<int>(row.dst),
+               row.blendEnable ? 0 : 1, row.alphaOp);
+  }
 }
 
 static IDirect3DDevice9* GetDevice(void)

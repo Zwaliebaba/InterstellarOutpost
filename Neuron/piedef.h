@@ -170,8 +170,6 @@ using fixed = int32;
 // This is the new resource loaded structure (TEXPAGE)
 struct TEXTUREPAGE
 {
-  iSprite* Texture;
-  iPalette* Palette;
   IDirect3DTexture9* NativeTexture;
 };
 
@@ -206,7 +204,7 @@ extern void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 //PIEVERTEX line draw for all hardware modes
 extern void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOOL bclip);
 //iVetrex triangle draw for software modes
-extern void pie_DrawTriangle(iVertex* pv, iTexture* texPage, UDWORD renderFlags, iPoint* offset);
+extern void pie_DrawTriangle(iVertex* pv, UDWORD renderFlags, iPoint* offset);
 //PIEVERTEX poly draw for all hardware modes
 extern void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffects);
 

@@ -74,7 +74,6 @@ extern int32 playerXTile, playerZTile, rx, rz;
 
 extern SDWORD scrollSpeed;
 extern BOOL gouraudShading;
-extern iBitmap** tilesRAW;
 extern UDWORD worldAngle;
 extern UDWORD stepIndex;
 extern iPalette gamePal;

@@ -493,41 +493,46 @@ void pie_SetWaveBlit(BOOL val) { bWave = val; }
 //=============================================================================
 // New Simplified Blend Mode API
 //=============================================================================
+//
+// pie_SetBlendMode and pie_SetRendMode/pie_SetTranslucencyMode are two
+// entry points that ultimately drive the same DX9 blend / alpha-test state
+// in D3DSetTranslucencyMode. Use rendStates.transMode as the single source
+// of truth so the two paths can't desync (a previously cached
+// g_currentBlendMode could early-out and leave alpha-test in the wrong
+// state, which made DDS billboards render as opaque quads).
 
-static BlendMode g_currentBlendMode = BlendMode::Opaque;
+static TRANSLUCENCY_MODE BlendModeToTransMode(BlendMode mode)
+{
+  switch (mode)
+  {
+    case BlendMode::Alpha:    return TRANS_ALPHA;
+    case BlendMode::Additive: return TRANS_ADDITIVE;
+    case BlendMode::Filter:   return TRANS_FILTER;
+    case BlendMode::Opaque:
+    default:                  return TRANS_DECAL;
+  }
+}
 
 void pie_SetBlendMode(BlendMode mode)
 {
-  if (g_currentBlendMode != mode)
+  TRANSLUCENCY_MODE transMode = BlendModeToTransMode(mode);
+  if (transMode != rendStates.transMode)
   {
-    g_currentBlendMode = mode;
-    pieStateCount++;
-    
-    // Map to legacy translucency mode for D3D9
-    TRANSLUCENCY_MODE transMode;
-    switch (mode)
-    {
-      case BlendMode::Alpha:
-        transMode = TRANS_ALPHA;
-        break;
-      case BlendMode::Additive:
-        transMode = TRANS_ADDITIVE;
-        break;
-      case BlendMode::Filter:
-        transMode = TRANS_FILTER;
-        break;
-      case BlendMode::Opaque:
-      default:
-        transMode = TRANS_DECAL;
-        break;
-    }
-    
-    D3DSetTranslucencyMode(transMode);
     rendStates.transMode = transMode;
+    pieStateCount++;
+    D3DSetTranslucencyMode(transMode);
   }
 }
 
 BlendMode pie_GetBlendMode(void)
 {
-  return g_currentBlendMode;
+  switch (rendStates.transMode)
+  {
+    case TRANS_ALPHA:    return BlendMode::Alpha;
+    case TRANS_ADDITIVE: return BlendMode::Additive;
+    case TRANS_FILTER:   return BlendMode::Filter;
+    case TRANS_DECAL:
+    case TRANS_DECAL_FOG:
+    default:             return BlendMode::Opaque;
+  }
 }

@@ -514,6 +514,41 @@ namespace
     if (fmt == D3DFMT_UNKNOWN || BitsPerPixel(fmt) == 0)
       return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
 
+    // Trace the resolved D3D9 format and whether the source DDS reported alpha bits.
+    // If a billboard ends up as e.g. D3DFMT_X8R8G8B8 (no alpha) or DXT1 (1-bit/none),
+    // its alpha channel is being stripped at load time and no render-state change can fix it.
+    DebugTrace("CreateTextureFromDDS: {}x{} -> D3DFORMAT={} (ddspf.flags=0x{:08x}, ABitMask=0x{:08x}, fourCC=0x{:08x})",
+               iWidth, iHeight, static_cast<uint32_t>(fmt),
+               header->ddspf.flags, header->ddspf.ABitMask, header->ddspf.fourCC);
+
+    // Alpha-channel histogram for uncompressed 32-bit ARGB-class formats. This tells us
+    // whether the DDS actually carries meaningful per-texel transparency or is uniformly
+    // opaque (which would explain a "yellow square" artifact under alpha test).
+    if (fmt == D3DFMT_A8R8G8B8 || fmt == D3DFMT_A8B8G8R8)
+    {
+      const size_t pixelCount = static_cast<size_t>(iWidth) * static_cast<size_t>(iHeight);
+      const size_t needed = pixelCount * 4u;
+      if (bitSize >= needed)
+      {
+        uint8_t minA = 255;
+        uint8_t maxA = 0;
+        size_t zeroA = 0;
+        size_t fullA = 0;
+        for (size_t i = 0; i < pixelCount; ++i)
+        {
+          // Both A8R8G8B8 (BGRA in memory) and A8B8G8R8 (RGBA in memory) have A as byte 3.
+          const uint8_t a = bitData[i * 4u + 3u];
+          if (a < minA) minA = a;
+          if (a > maxA) maxA = a;
+          if (a == 0)   ++zeroA;
+          if (a == 255) ++fullA;
+        }
+        DebugTrace("CreateTextureFromDDS: alphaHistogram min={} max={} zero={}/{} full={}/{}",
+                   static_cast<unsigned>(minA), static_cast<unsigned>(maxA),
+                   zeroA, pixelCount, fullA, pixelCount);
+      }
+    }
+
     if (header->flags & DDS_HEADER_FLAGS_VOLUME)
     {
       UINT iDepth = header->depth;

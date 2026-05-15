@@ -183,9 +183,6 @@
     <ClCompile Include="Ivi.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
-    <ClCompile Include="Pcx.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
     <ClCompile Include="PieBlitFunc.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -214,9 +211,6 @@
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="Rendmode.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
-    <ClCompile Include="Tex.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="TextDraw.cpp">
@@ -350,6 +344,7 @@
     <ClCompile Include="DDSTextureLoader.cpp">
       <Filter>Graphics</Filter>
     </ClCompile>
+    <ClCompile Include="Tex.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />
@@ -548,9 +543,6 @@
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="ivispatch.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="pcx.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="pieBlitFunc.h">

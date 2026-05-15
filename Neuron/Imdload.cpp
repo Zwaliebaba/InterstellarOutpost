@@ -65,7 +65,6 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const
   char buffer[MAX_FILE_PATH], texType[MAX_FILE_PATH], ch; //, *str;
   int i, nlevels, ptype, pwidth, pheight, texpage;
   iIMDShape *s, *psShape;
-  BOOL bColourKey = TRUE;
   BOOL bTextured = FALSE;
 #ifdef BSPIMD
   UDWORD level;
@@ -121,24 +120,22 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const
         if (sscanf(pFileData, "%s%n", texType, &cnt) != 1)
         {
           Fatal("(IMDLoad) file corrupt -E");
-          return nullptr;
         }
         pFileData += cnt;
 
-        if (strcmp(texType, "pcx") != 0)
+        if (strcmp(texType, "dds") != 0)
         {
           Fatal("(IMDLoad) file corrupt -F");
-          return nullptr;
         }
 
         texfile[i] = 0;
 
-        strcat(texfile, ".pcx");
+        // Extension was legacy .dds; DDS-only pipeline uses the base name
+        // (resource system registers pages as e.g. "page-7", not "page-7.dds")
 
         if (sscanf(pFileData, "%d %d%n", &pwidth, &pheight, &cnt) != 2)
         {
           Fatal("(IMDLoad) file corrupt -G");
-          return nullptr;
         }
         pFileData += cnt;
         bTextured = TRUE;
@@ -185,7 +182,6 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const
   if (strcmp(buffer, "LEVELS") != 0)
   {
     Fatal("(IMDLoad) expecting 'LEVELS' directive");
-    return nullptr;
   }
 
 #ifdef BSPIMD
@@ -200,7 +196,6 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const
   if (strcmp(buffer, "LEVEL") != 0)
   {
     Fatal("(_load_level) expecting 'LEVEL' directive");
-    return nullptr;
   }
 #endif
 
@@ -210,16 +205,15 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const
   // load texture page if specified
   if ((s != nullptr) && (_IMD_FLAGS & iV_IMD_XTEX))
   {
-    bColourKey = TRUE;
     if (bTextured)
     {
-      /* Note call to new texture page loader that doesn't actually load!!!!!!!!!! */
-      texpage = iV_TexLoadNew((char*)IMDpath, texfile, ptype, palkeep, bColourKey);
+      /* Look up the already-registered DDS texture page by name */
+      texpage = pie_FindTexturePage(texfile);
       if (texpage < 0)
-        texpage = iV_TexLoadNew((char*)PCXpath, texfile, ptype, palkeep, bColourKey);
+        texpage = pie_FindTexturePage(texfile);
 
       if (texpage < 0)
-        Fatal("(IMDLoad) could not load/alloc tex page {} or {}/{}", (char*)IMDpath, (char*)PCXpath, texfile);
+        DebugTrace("(IMDLoad) texture page '{}' not yet registered; will be resolved at render time", texfile);
     }
     else
       texpage = -1;
@@ -257,12 +251,11 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
   auto pFileData = (char*)*ppFileData;
   int cnt;
   int j; //, anim;
-  iVector p0, p1, p2, *points;
-  iIMDPoly* poly;
+  iVector p0, p1, p2;
   int nFrames, pbRate, tWidth, tHeight;
 
   //assumes points already set
-  points = s->points;
+  iVector* points = s->points;
 
   IMDPolycount += s->npolys;
   s->numFrames = 0;
@@ -271,7 +264,7 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
 
   if (s->polys)
   {
-    poly = s->polys;
+    iIMDPoly* poly = s->polys;
 
     for (int i = 0; i < s->npolys; i++, poly++)
     {
@@ -907,7 +900,6 @@ static iIMDShape* _imd_load_level(uint8_t** ppFileData, uint8_t* FileDataEnd, in
 {
   auto pFileData = (char*)*ppFileData;
   int cnt;
-  iIMDShape* s;
   char buffer[MAX_FILE_PATH];
   //	int level;
   int n;
@@ -916,7 +908,7 @@ static iIMDShape* _imd_load_level(uint8_t** ppFileData, uint8_t* FileDataEnd, in
   if (nlevels == 0)
     return nullptr;
 
-  s = static_cast<iIMDShape*>(iV_HeapAlloc(sizeof(iIMDShape)));
+  iIMDShape* s = static_cast<iIMDShape*>(iV_HeapAlloc(sizeof(iIMDShape)));
 
   if (s)
   {

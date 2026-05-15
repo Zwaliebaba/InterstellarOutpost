@@ -197,7 +197,6 @@ TILE_BUCKET tileIJ[LAND_YGRD][LAND_XGRD];
 /* File size - used for any loads. Move to another specific file handling module? */
 SDWORD fileSize;
 /* Stores the texture for a specific tile */
-static iTexture texturePage = {6, 64, 64, nullptr};
 /* Points for flipping the texture around if the tile is flipped or rotated */
 extern POINT sP1, sP2, sP3, sP4;
 extern POINT *psP1;
@@ -1288,7 +1287,7 @@ void drawTexturedTile(UDWORD i, UDWORD j)
 
     UDWORD renderFlag = 0;
 
-    pie_DrawTriangle(p, &texturePage, renderFlag, &offset);
+    pie_DrawTriangle(p, renderFlag, &offset);
 
     if (TRI_FLIPPED(psTile))
     {
@@ -1343,7 +1342,7 @@ void drawTexturedTile(UDWORD i, UDWORD j)
       p[2].g = static_cast<uint8_t>(botL);
     }
 
-    pie_DrawTriangle(p, &texturePage, renderFlag, &offset);
+    pie_DrawTriangle(p, renderFlag, &offset);
     // end tile-draw
 
     // -------------------------------------------------------------------------

@@ -4,7 +4,7 @@
 #include "NetPlayStub.h"
 
 extern BOOL sendVersionCheck();
-extern BOOL recvVersionCheck(NETMSG* pMsg);
+extern BOOL recvVersionCheck(const NETMSG* pMsg);
 extern BOOL intDisplayMultiJoiningStatus(uint8_t joinCount);
 extern BOOL MultiPlayerLeave(DPID dp);						// A player has left the game.
 extern BOOL MultiPlayerJoin(DPID dp);						// A Player has joined the game.

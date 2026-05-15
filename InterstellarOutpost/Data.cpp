@@ -3,8 +3,6 @@
 #include "anim.h"
 #include "LegacyAudio.h"
 #include "BitImage.h"
-#include "Display3D.h"
-#include "Display3Ddef.h"
 #include "Droid.h"
 #include "dx6TexMan.h"
 #include "Feature.h"
@@ -18,7 +16,6 @@
 #include "multiplay.h"
 #include "NetPlayStub.h"
 #include "parser.h"
-#include "pcx.h"
 #include "piedef.h"
 #include "Research.h"
 #include "Renderer.h"
@@ -30,28 +27,18 @@
 #include "tex.h"
 #include "Text.h"
 #include "Texture.h"
-#include "warzoneConfig.h"
 #include "DDSTextureLoader.h"
 
 #ifndef RELEASE
 #define RELEASE(x) if ((x) != nullptr) { (x)->Release(); (x) = nullptr; }
 #endif
 
-static BOOL dataIsDDS(const char* pBuffer, UDWORD size)
-{
-  if (size < 4)
-    return FALSE;
-
-  return memcmp(pBuffer, "DDS ", 4) == 0;
-}
-
-static BOOL dataCreateDDSTexturePage(const char* pBuffer, UDWORD size, TEXTUREPAGE* NewTexturePage, const char* texfile)
+static BOOL dataCreateTexturePage(const char* pBuffer, UDWORD size, TEXTUREPAGE* NewTexturePage, const char* texfile)
 {
   auto backend = Renderer::GetDX9Backend();
   if (backend == nullptr)
   {
     Fatal("bufferTexPageLoad: DX9 backend not available for DDS texture page {}", texfile);
-    return FALSE;
   }
 
   IDirect3DTexture9* pTexture = nullptr;
@@ -71,22 +58,10 @@ static BOOL dataCreateDDSTexturePage(const char* pBuffer, UDWORD size, TEXTUREPA
     return FALSE;
   }
 
-  NewTexturePage->Texture = static_cast<iSprite*>(MALLOC(sizeof(iSprite)));
-  if (NewTexturePage->Texture == nullptr)
-  {
-    RELEASE(pTexture);
-    return FALSE;
-  }
-
-  NewTexturePage->Texture->bmp = nullptr;
-  NewTexturePage->Texture->width = surfaceDesc.Width;
-  NewTexturePage->Texture->height = surfaceDesc.Height;
   NewTexturePage->NativeTexture = pTexture;
 
   if (pie_AddNativeTextureToTexPages(pTexture, surfaceDesc.Width, surfaceDesc.Height, texfile, iV_TEX_TYPE_DDS, TRUE) < 0)
   {
-    FREE(NewTexturePage->Texture);
-    NewTexturePage->Texture = nullptr;
     RELEASE(pTexture);
     NewTexturePage->NativeTexture = nullptr;
     return FALSE;
@@ -96,7 +71,7 @@ static BOOL dataCreateDDSTexturePage(const char* pBuffer, UDWORD size, TEXTUREPA
   return TRUE;
 }
 
-static BOOL dataReloadDDSTexturePage(const char* pBuffer, UDWORD size, const char* texfile)
+static BOOL dataReloadTexturePage(const char* pBuffer, UDWORD size, const char* texfile)
 {
   auto Tpage = static_cast<TEXTUREPAGE*>(resGetData("TEXPAGE", texfile));
   if (Tpage == nullptr)
@@ -106,7 +81,6 @@ static BOOL dataReloadDDSTexturePage(const char* pBuffer, UDWORD size, const cha
   if (backend == nullptr)
   {
     Fatal("bufferTexPageLoad: DX9 backend not available for DDS reload {}", texfile);
-    return FALSE;
   }
 
   IDirect3DTexture9* pTexture = nullptr;
@@ -125,20 +99,6 @@ static BOOL dataReloadDDSTexturePage(const char* pBuffer, UDWORD size, const cha
     return FALSE;
   }
 
-  if (Tpage->Texture == nullptr)
-  {
-    Tpage->Texture = static_cast<iSprite*>(MALLOC(sizeof(iSprite)));
-    if (Tpage->Texture == nullptr)
-    {
-      RELEASE(pTexture);
-      return FALSE;
-    }
-    Tpage->Texture->bmp = nullptr;
-  }
-
-  Tpage->Texture->width = surfaceDesc.Width;
-  Tpage->Texture->height = surfaceDesc.Height;
-
   RELEASE(Tpage->NativeTexture);
   Tpage->NativeTexture = pTexture;
 
@@ -146,12 +106,9 @@ static BOOL dataReloadDDSTexturePage(const char* pBuffer, UDWORD size, const cha
   {
     if (_stricmp(texfile, _TEX_PAGE[i].name) == 0)
     {
-      _TEX_PAGE[i].source = TEXPAGE_SOURCE_DDS;
       _TEX_PAGE[i].pNativeTexture = pTexture;
-      _TEX_PAGE[i].tex.bmp = nullptr;
-      _TEX_PAGE[i].tex.width = surfaceDesc.Width;
-      _TEX_PAGE[i].tex.height = surfaceDesc.Height;
-      _TEX_PAGE[i].tex.xshift = 0;
+      _TEX_PAGE[i].width = surfaceDesc.Width;
+      _TEX_PAGE[i].height = surfaceDesc.Height;
       dtm_SetNativeTexturePage(i, pTexture, surfaceDesc.Width, surfaceDesc.Height);
       DebugTrace("bufferTexPageLoad: reloaded DDS texture page '{}' (slot {}, {}x{})\n", texfile, i, surfaceDesc.Width, surfaceDesc.Height);
       return TRUE;
@@ -161,8 +118,6 @@ static BOOL dataReloadDDSTexturePage(const char* pBuffer, UDWORD size, const cha
   RELEASE(pTexture);
   return FALSE;
 }
-
-static BOOL bTilesPCXLoaded = FALSE;
 
 // whether a save game is currently being loaded
 static BOOL saveFlag = FALSE;
@@ -740,69 +695,40 @@ BOOL dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData)
     return FALSE;
   *pData = {};
 
-  if (dataIsDDS(pBuffer, size))
+  auto backend = Renderer::GetDX9Backend();
+  if (backend == nullptr)
   {
-    // --- DDS path ---
-    auto backend = Renderer::GetDX9Backend();
-    if (backend == nullptr)
-    {
-      FREE(pData);
-      Fatal("dataIMGPAGELoad: DX9 backend not available for DDS IMGPAGE '{}'", resName);
-      return FALSE;
-    }
-
-    IDirect3DTexture9* pTexture = nullptr;
-    HRESULT hr = DirectX::CreateDDSTextureFromMemory(
-      backend->GetDevice(),
-      reinterpret_cast<const uint8_t*>(pBuffer), size,
-      &pTexture);
-    if (FAILED(hr) || pTexture == nullptr)
-    {
-      FREE(pData);
-      DebugTrace("dataIMGPAGELoad: failed to load DDS IMGPAGE '{}' (0x{:x})\n", resName, static_cast<unsigned>(hr));
-      return FALSE;
-    }
-
-    D3DSURFACE_DESC desc = {};
-    hr = pTexture->GetLevelDesc(0, &desc);
-    if (FAILED(hr))
-    {
-      DebugTrace("dataIMGPAGELoad: GetLevelDesc failed for DDS IMGPAGE '{}' (0x{:x})\n", resName, static_cast<unsigned>(hr));
-      RELEASE(pTexture);
-      FREE(pData);
-      return FALSE;
-    }
-
-    pData->source   = IMGPAGE_SOURCE_DDS;
-    pData->pTexture = pTexture;
-    pData->width    = desc.Width;
-    pData->height   = desc.Height;
-    DebugTrace("dataIMGPAGELoad: loaded DDS IMGPAGE '{}' ({}x{})\n", resName, desc.Width, desc.Height);
+    FREE(pData);
+    Fatal("dataIMGPAGELoad: DX9 backend not available for IMGPAGE '{}'", resName);
+    return FALSE;
   }
-  else
+
+  IDirect3DTexture9* pTexture = nullptr;
+  HRESULT hr = DirectX::CreateDDSTextureFromMemory(
+    backend->GetDevice(),
+    reinterpret_cast<const uint8_t*>(pBuffer), size,
+    &pTexture);
+  if (FAILED(hr) || pTexture == nullptr)
   {
-    // --- Legacy PCX path ---
-    auto psSprite = static_cast<iSprite*>(MALLOC(sizeof(iSprite)));
-    if (!psSprite)
-    {
-      FREE(pData);
-      return FALSE;
-    }
-
-    if (!iV_PCXLoadMem((int8*)pBuffer, psSprite, nullptr))
-    {
-      FREE(psSprite);
-      FREE(pData);
-      Fatal("IMGPAGE load failed for '{}'", resName);
-      return FALSE;
-    }
-
-    pData->source  = IMGPAGE_SOURCE_PCX;
-    pData->pSprite = psSprite;
-    pData->width   = psSprite->width;
-    pData->height  = psSprite->height;
-    DebugTrace("dataIMGPAGELoad: loaded PCX IMGPAGE '{}' ({}x{})\n", resName, psSprite->width, psSprite->height);
+    FREE(pData);
+    DebugTrace("dataIMGPAGELoad: failed to load DDS IMGPAGE '{}' (0x{:x})\n", resName, static_cast<unsigned>(hr));
+    return FALSE;
   }
+
+  D3DSURFACE_DESC desc = {};
+  hr = pTexture->GetLevelDesc(0, &desc);
+  if (FAILED(hr))
+  {
+    DebugTrace("dataIMGPAGELoad: GetLevelDesc failed for DDS IMGPAGE '{}' (0x{:x})\n", resName, static_cast<unsigned>(hr));
+    RELEASE(pTexture);
+    FREE(pData);
+    return FALSE;
+  }
+
+  pData->pTexture = pTexture;
+  pData->width    = desc.Width;
+  pData->height   = desc.Height;
+  DebugTrace("dataIMGPAGELoad: loaded DDS IMGPAGE '{}' ({}x{})\n", resName, desc.Width, desc.Height);
 
   *ppData = pData;
   return TRUE;
@@ -814,19 +740,8 @@ void dataIMGPAGERelease(const void* pData)
   if (!pPage)
     return;
 
-  if (pPage->source == IMGPAGE_SOURCE_DDS)
-  {
-    auto pTex = const_cast<IDirect3DTexture9*>(pPage->pTexture);
-    RELEASE(pTex);
-  }
-  else
-  {
-    if (pPage->pSprite)
-    {
-      FREE(pPage->pSprite->bmp);
-      FREE(pPage->pSprite);
-    }
-  }
+  auto pTex = const_cast<IDirect3DTexture9*>(pPage->pTexture);
+  RELEASE(pTex);
 
   FREE((void*)pPage);
 }
@@ -840,62 +755,61 @@ static BOOL dataTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
 
 static void dataTERTILESRelease(const void* pData)
 {
-  auto psSprite = static_cast<const iSprite*>(pData);
-
   freeTileTextures();
-  FREE(psSprite->bmp);
-  bTilesPCXLoaded = FALSE;
 }
 
-// Tertiles loader. This version for hardware renderer.
+// Tertiles loader. This version for hardware renderer — DDS atlas only.
 static BOOL dataHWTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
-  // tile loader.
-  if (bTilesPCXLoaded)
-  {
-    DebugTrace("Reloading terrain tiles\n");
+  DebugTrace("Loading terrain tiles (DDS)\n");
 
-    if (!pie_PCXLoadMemToBuffer((int8*)pBuffer, &tilesPCX, nullptr))
-    {
-      Fatal("HWTERTILES reload failed");
-      return FALSE;
-    }
-  }
-  else
+  auto backend = Renderer::GetDX9Backend();
+  if (backend == nullptr)
   {
-    DebugTrace("Loading terrain tiles\n");
-    if (!iV_PCXLoadMem((int8*)pBuffer, &tilesPCX, nullptr))
-    {
-      Fatal("HWTERTILES load failed");
-      return FALSE;
-    }
+    Fatal("dataHWTERTILESLoad: DX9 backend not available");
   }
 
-  getTileRadarColours();
-  // make several 256 * 256 pages
-  if (bTilesPCXLoaded)
-    remakeTileTexturePages(tilesPCX.width, tilesPCX.height,TILE_WIDTH, TILE_HEIGHT, tilesPCX.bmp);
-  else
-    makeTileTexturePages(tilesPCX.width, tilesPCX.height,TILE_WIDTH, TILE_HEIGHT, tilesPCX.bmp);
-
-  if (bTilesPCXLoaded)
-    *ppData = nullptr;
-  else
+  IDirect3DTexture9* pTexture = nullptr;
+  HRESULT hr = DirectX::CreateDDSTextureFromMemory(
+    backend->GetDevice(),
+    reinterpret_cast<const uint8_t*>(pBuffer), size,
+    &pTexture);
+  if (FAILED(hr) || pTexture == nullptr)
   {
-    bTilesPCXLoaded = TRUE;
-    *ppData = &tilesPCX;
+    Fatal("dataHWTERTILESLoad: failed to load DDS terrain atlas (0x{:x})", static_cast<unsigned>(hr));
   }
-  DebugTrace("HW Tiles loaded\n");
+
+  D3DSURFACE_DESC desc = {};
+  hr = pTexture->GetLevelDesc(0, &desc);
+  if (FAILED(hr))
+  {
+    RELEASE(pTexture);
+    Fatal("dataHWTERTILESLoad: GetLevelDesc failed (0x{:x})", static_cast<unsigned>(hr));
+  }
+
+  int slot = pie_AddNativeTextureToTexPages(pTexture, desc.Width, desc.Height, "terrain", iV_TEX_TYPE_DDS, FALSE);
+  if (slot < 0)
+  {
+    RELEASE(pTexture);
+    Fatal("dataHWTERTILESLoad: pie_AddNativeTextureToTexPages failed");
+  }
+
+  // Compute per-tile offsets from the fixed 256x256 tile atlas layout.
+  buildTileIndexes();
+  // Override texPage to the registered slot for all tiles.
+  for (UDWORD i = 0; i < MAX_TILES; i++)
+    tileTexInfo[i].texPage = slot;
+
+  DebugTrace("HW Tiles loaded (DDS, {}x{}, slot {})\n", desc.Width, desc.Height, slot);
+  *ppData = pTexture; // ownership transferred; released in dataHWTERTILESRelease
   return TRUE;
 }
 
 static void dataHWTERTILESRelease(const void* pData)
 {
-  auto psSprite = static_cast<const iSprite*>(pData);
-
   freeTileTextures();
-  FREE(psSprite->bmp);
-  bTilesPCXLoaded = FALSE;
+  auto pTexture = static_cast<IDirect3DTexture9*>(const_cast<void*>(pData));
+  RELEASE(pTexture);
   pie_TexShutDown();
 }
 
@@ -916,12 +830,10 @@ static void dataIMGRelease(const void* pData) { iV_FreeImageFile(static_cast<con
 #define TEXTUREHEIGHT (256)
 
 /* Load a texturepage into memory */
-
 static BOOL bufferTexPageLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   char texfile[255];
   SDWORD i;
-  const BOOL bIsDDS = dataIsDDS(pBuffer, size);
 
   // generate a texture page name in "page-xx" format
   strncpy(texfile, GetLastResourceFilename(), 254);
@@ -942,22 +854,13 @@ static BOOL bufferTexPageLoad(const char* pBuffer, UDWORD size, void** ppData)
   SetLastResourceFilename(texfile);
   SetLastResourceHash(texfile);
 
-  DebugTrace("{} texturepage added (len={}, format={})\n", texfile, strlen(texfile), bIsDDS ? "dds" : "pcx");
+  DebugTrace("{} texturepage added (len={}, format=dds)\n", texfile, strlen(texfile));
 
   // see if this texture page has already been loaded
   if (resPresent("TEXPAGE", texfile))
   {
-    if (bIsDDS)
-    {
-      if (!dataReloadDDSTexturePage(pBuffer, size, texfile))
-        return FALSE;
-    }
-    else
-    {
-      // replace the old texture page with the new one
-      SDWORD id = pie_ReloadTexPage(texfile, (uint8_t*)pBuffer);
-      ASSERT_TEXT(id >=0,"pie_ReloadTexPage failed");
-    }
+    if (!dataReloadTexturePage(pBuffer, size, texfile))
+      return FALSE;
     *ppData = nullptr;
   }
   else
@@ -966,56 +869,14 @@ static BOOL bufferTexPageLoad(const char* pBuffer, UDWORD size, void** ppData)
     if (!NewTexturePage)
       return FALSE;
 
-    NewTexturePage->Texture = nullptr;
-    NewTexturePage->Palette = nullptr;
     NewTexturePage->NativeTexture = nullptr;
 
-    if (bIsDDS)
+    if (!dataCreateTexturePage(pBuffer, size, NewTexturePage, texfile))
     {
-      if (!dataCreateDDSTexturePage(pBuffer, size, NewTexturePage, texfile))
-      {
-        FREE(NewTexturePage);
-        return FALSE;
-      }
-
-      *ppData = NewTexturePage;
-      return TRUE;
-    }
-
-    auto psPal = static_cast<iPalette*>(MALLOC(sizeof(iPalette)));
-    if (!psPal)
-      return FALSE;
-
-    auto psSprite = static_cast<iSprite*>(MALLOC(sizeof(iSprite)));
-    if (!psSprite)
-      return FALSE;
-
-    if (!iV_PCXLoadMem((int8*)pBuffer, psSprite, nullptr))
-    {
-      FREE(psSprite);
+      FREE(NewTexturePage);
       return FALSE;
     }
 
-    NewTexturePage->Texture = psSprite;
-    NewTexturePage->Palette = psPal;
-
-    //Hack mar8 to load	textures in order	
-    /*	for(i=0;i<_TEX_INDEX;i++)
-      {	
-        if (_stricmp(texfile,_TEX_PAGE[i].name) != 0)
-        {
-          bFound = TRUE;
-          break;
-        }
-      }
-      if (!bFound) 
-    */
-    {
-      pie_AddBMPtoTexPages(psSprite, texfile, 1, FALSE, TRUE);
-    }
-    //Hack end
-
-    DebugTrace("bufferTexPageLoad: loaded PCX texture page '{}' ({}x{})\n", texfile, psSprite->width, psSprite->height);
     *ppData = NewTexturePage;
   }
 
@@ -1027,7 +888,6 @@ static void dataTexPageRelease(const void* pData)
 {
   auto Tpage = static_cast<TEXTUREPAGE*>(const_cast<void*>(pData));
 
-  // We need to handle null texpage data 
   if (Tpage == nullptr)
     return;
 
@@ -1036,14 +896,6 @@ static void dataTexPageRelease(const void* pData)
     DebugTrace("dataTexPageRelease: releasing DDS COM texture {:p}\n", static_cast<void*>(Tpage->NativeTexture));
     RELEASE(Tpage->NativeTexture);
   }
-  if (Tpage->Texture != nullptr)
-  {
-    if (Tpage->Texture->bmp != nullptr)
-      FREE(Tpage->Texture->bmp);
-    FREE(Tpage->Texture);
-  }
-  if (Tpage->Palette != nullptr)
-    FREE(Tpage->Palette);
 
   FREE(Tpage);
 }

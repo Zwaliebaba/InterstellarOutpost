@@ -1,7 +1,10 @@
 #include "pch.h"
 #include "Screen.h"
 #include "dx6TexMan.h"
-#include "pcx.h"
+#include "DDSTextureLoader.h"
+#include "Frame.h"
+#include "Renderer.h"
+#include "DX9Backend.h"
 #include "pieBlitFunc.h"
 #include "pieMode.h"
 #include "piePalette.h"
@@ -389,67 +392,71 @@ void pie_ResetBackDrop(void) { screen_SetBackDrop(backDropBmp, BACKDROP_WIDTH, B
 
 void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX)
 {
-  iSprite backDropSprite;
-  iBitmap tempBmp[BACKDROP_WIDTH * BACKDROP_HEIGHT];
-  CHAR backd[128];
-  SDWORD bitDepth;
-
-  /* DX9 always uses 16-bit or higher */
   (void)b3DFX;
-  bitDepth = 16;
 
-  //randomly load in a backdrop piccy.
   srand(static_cast<unsigned>(time(nullptr)));
-
-  UDWORD chooser0 = 0;
   UDWORD chooser1 = rand() % 7;
 
-  backDropSprite.width = BACKDROP_WIDTH;
-  backDropSprite.height = BACKDROP_HEIGHT;
-  backDropSprite.bmp = tempBmp;
-
+  char backd[128];
   switch (screenType)
   {
     case SCREEN_RANDOMBDROP:
-      sprintf(backd, "texpages\\bdrops\\%d%d-bdrop.pcx", chooser0, chooser1);
+      sprintf(backd, "texpages\\bdrops\\0%u-bdrop.dds", (unsigned)(chooser1));
       break;
     case SCREEN_COVERMOUNT:
-      sprintf(backd, "texpages\\bdrops\\demo-bdrop.pcx");
+      sprintf(backd, "texpages\\bdrops\\demo-bdrop.dds");
       break;
     case SCREEN_MISSIONEND:
-      sprintf(backd, "texpages\\bdrops\\missionend.pcx");
+      sprintf(backd, "texpages\\bdrops\\missionend.dds");
       break;
     case SCREEN_SLIDE1:
-      sprintf(backd, "texpages\\slides\\slide1.pcx");
+      sprintf(backd, "texpages\\slides\\slide1.dds");
       break;
     case SCREEN_SLIDE2:
-      sprintf(backd, "texpages\\slides\\slide2.pcx");
+      sprintf(backd, "texpages\\slides\\slide2.dds");
       break;
     case SCREEN_SLIDE3:
-      sprintf(backd, "texpages\\slides\\slide3.pcx");
+      sprintf(backd, "texpages\\slides\\slide3.dds");
       break;
     case SCREEN_SLIDE4:
-      sprintf(backd, "texpages\\slides\\slide4.pcx");
+      sprintf(backd, "texpages\\slides\\slide4.dds");
       break;
     case SCREEN_SLIDE5:
-      sprintf(backd, "texpages\\slides\\slide5.pcx");
+      sprintf(backd, "texpages\\slides\\slide4.dds");  // no slide5 asset, reuse slide4
       break;
-
     case SCREEN_CREDITS:
-      sprintf(backd, "texpages\\bdrops\\credits.pcx");
-      break;
-
     default:
-      sprintf(backd, "texpages\\bdrops\\credits.pcx");
+      sprintf(backd, "texpages\\bdrops\\credits.dds");
       break;
   }
-  if (!pie_PCXLoadToBuffer(backd, &backDropSprite, nullptr))
+
+  uint8_t* pData = nullptr;
+  UDWORD dataSize = 0;
+  if (!loadFile2(backd, &pData, &dataSize, TRUE))
+  {
+    DebugTrace("pie_LoadBackDrop: failed to load '{}'", backd);
     return;
+  }
 
-  if (bitDepth != 8)
-    bufferTo16Bit(tempBmp, backDropBmp, b3DFX);		// convert
+  DX9Backend* backend = Renderer::GetDX9Backend();
+  if (!backend)
+  {
+    FREE(pData);
+    return;
+  }
 
-  screen_SetBackDrop(backDropBmp, BACKDROP_WIDTH, BACKDROP_HEIGHT);
+  IDirect3DTexture9* pTex = nullptr;
+  HRESULT hr = DirectX::CreateDDSTextureFromMemory(backend->GetDevice(), pData, dataSize, &pTex);
+  FREE(pData);
+
+  if (FAILED(hr) || pTex == nullptr)
+  {
+    DebugTrace("pie_LoadBackDrop: CreateDDSTextureFromMemory failed for '{}' (0x{:x})", backd, hr);
+    return;
+  }
+
+  screen_SetBackDropTexture(pTex);
+  pTex->Release();  // screen_SetBackDropTexture holds its own ref
 }
 
 void pie_D3DSetupRenderForFlip(SDWORD surfaceOffsetX, SDWORD surfaceOffsetY, UWORD* pSrcData, SDWORD srcWidth, SDWORD srcHeight,
