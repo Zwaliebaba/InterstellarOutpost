@@ -10,7 +10,7 @@ directory	"texpages"
 file 		TEXPAGE		"page-6-features-rockies.dds"
 file		TEXPAGE		"page-7-Barbarians-Kevlar.dds"
 file		TEXPAGE		"page-8-player buildings-bases-Rockies.dds"
-file 		TERTILES	"tertilesc3hw.dds"
+file 		TERTILES	"tertilesC3.dds"
 
 directory 	"stats\research\cam3"
 file		RESCH		"Research.txt"

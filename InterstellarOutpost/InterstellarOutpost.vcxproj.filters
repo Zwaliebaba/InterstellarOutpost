@@ -6249,19 +6249,10 @@
     <Image Include="Assets\Texpages\tertilesC1.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
-    <Image Include="Assets\Texpages\tertilesC1HW.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
     <Image Include="Assets\Texpages\tertilesC2.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
-    <Image Include="Assets\Texpages\tertilesC2HW.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
     <Image Include="Assets\Texpages\tertilesC3.dds">
-      <Filter>Assets\Texpages</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\tertilesC3HW.dds">
       <Filter>Assets\Texpages</Filter>
     </Image>
     <Image Include="Assets\Texpages\Page-9-Player Buildings-Bases.dds">
