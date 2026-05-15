@@ -612,35 +612,30 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
   else
     brightness = pie_ByteScale(brightness, static_cast<uint8_t>(umbra));
 
-  // Hardware fog path tuning: reduce fog alpha so mission/script fog colours
-  // stay intact while the overall haze intensity is less aggressive.
-  constexpr SDWORD HARDWARE_FOG_ALPHA_SCALE_NUM = 3;
-  constexpr SDWORD HARDWARE_FOG_ALPHA_SCALE_DEN = 5;
-  fog = (fog * HARDWARE_FOG_ALPHA_SCALE_NUM) / HARDWARE_FOG_ALPHA_SCALE_DEN;
-
-  if (fog == 0) 
+  // D3D9 hardware fog with FOGTABLEMODE=NONE on pre-transformed vertices reads
+  // the fog factor from per-vertex specular alpha, where alpha=255 means the
+  // vertex is fully visible (no fog) and alpha=0 means full fog colour. The
+  // depth-based `fog` value computed above is the opposite convention (0=near,
+  // 255=far), so invert it on the way out.
+  if (fog == 0)
   {
-    *pSpecular = 0;
-    lighting.byte.a = UBYTE_MAX;
-    lighting.byte.r = brightness;
-    lighting.byte.g = brightness;
-    lighting.byte.b = brightness;
-  }
-  else
-  {
-    specular.byte.a = static_cast<uint8_t>(fog);
+    specular.byte.a = 0xFF;
     specular.byte.r = 0;
     specular.byte.g = 0;
     specular.byte.b = 0;
     *pSpecular = specular.argb;
-
-    // Hardware fog already blends pixel colour toward D3DRS_FOGCOLOR using
-    // specular alpha as the fog factor. Do not apply an additional per-vertex
-    // brightness fade here, or fog appears excessively strong.
-    lighting.byte.a = UBYTE_MAX;
-    lighting.byte.r = brightness;
-    lighting.byte.g = brightness;
-    lighting.byte.b = brightness;
   }
+  else
+  {
+    specular.byte.a = static_cast<uint8_t>(255 - fog);
+    specular.byte.r = 0;
+    specular.byte.g = 0;
+    specular.byte.b = 0;
+    *pSpecular = specular.argb;
+  }
+  lighting.byte.a = UBYTE_MAX;
+  lighting.byte.r = brightness;
+  lighting.byte.g = brightness;
+  lighting.byte.b = brightness;
   return lighting.argb;
 }
