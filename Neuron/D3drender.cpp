@@ -162,12 +162,14 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   pDevice->SetRenderState(D3DRS_DESTBLEND, row.dst);
   pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, row.blendEnable);
 
-  // Blended passes should not inherit alpha-test from color-keyed opaque passes,
-  // or low non-zero border alpha can show a visible quad around effects.
-  if (row.blendEnable)
-  {
-    pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
-  }
+  // Alpha test is the inverse of alpha blend in this codebase:
+  //   - opaque (TRANS_DECAL): alpha-test ON  (colour-key / DDS cutout)
+  //   - blended (TRANS_ALPHA/ADDITIVE/FILTER): alpha-test OFF
+  // Keep both directions explicit so the state doesn't leak between draws
+  // (a translucent draw followed by an opaque DDS draw used to render the
+  // entire polygon quad because alpha test was left off).
+  pDevice->SetRenderState(D3DRS_ALPHATESTENABLE,
+                          row.blendEnable ? FALSE : TRUE);
 
   pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, row.alphaOp);
   pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, row.alphaArg1);
