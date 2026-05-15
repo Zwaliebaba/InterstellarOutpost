@@ -11,7 +11,6 @@ file 		TEXPAGE		"page-6-features-urban area.dds"
 file		TEXPAGE		"page-8-player buildings-bases Urban.dds"
 file		TEXPAGE 	"page-7-barbarians-Urban.dds"
 file 		TERTILES	"tertilesC2.dds"
-file 		HWTERTILES	"tertilesc2hw.dds"
 
 directory 	"stats\research\cam2"
 file		RESCH		"Research.txt"
