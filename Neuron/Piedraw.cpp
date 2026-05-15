@@ -665,6 +665,9 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
 
   renderPoly.flags = 0x08;
   renderPoly.pVrts = &d3dVrts[0];
+  // tu/tv are pixel coords in the bound texture; normalize against its real size.
+  const float invW = (iV_TEXWIDTH(texPage) > 0) ? 1.0f / static_cast<float>(iV_TEXWIDTH(texPage)) : INV_TEX_SIZE;
+  const float invH = (iV_TEXHEIGHT(texPage) > 0) ? 1.0f / static_cast<float>(iV_TEXHEIGHT(texPage)) : INV_TEX_SIZE;
   for (SDWORD i = 0; i < renderPoly.nVrts; i++)
   {
     d3dVrts[i].x = static_cast<float>(clippedVrts[i].sx);
@@ -674,8 +677,8 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
       renderPoly.flags = 0;
     d3dVrts[i].z = static_cast<float>(clippedVrts[i].sz) * INV_MAX_Z;
     d3dVrts[i].rhw = static_cast<float>(1.0) / static_cast<float>(clippedVrts[i].sz);
-    d3dVrts[i].tu = static_cast<float>(clippedVrts[i].tu) * INV_TEX_SIZE;
-    d3dVrts[i].tv = static_cast<float>(clippedVrts[i].tv) * INV_TEX_SIZE;
+    d3dVrts[i].tu = static_cast<float>(clippedVrts[i].tu) * invW;
+    d3dVrts[i].tv = static_cast<float>(clippedVrts[i].tv) * invH;
     if (psEffects == nullptr)
     {
       d3dVrts[i].color = clippedVrts[i].light.argb;
