@@ -29,12 +29,6 @@ void buildTileIndexes(void)
   }
 }
 
-/* Radar colours are derived from the DDS atlas by the caller; stub preserved for call sites. */
-BOOL getTileRadarColours(void)
-{
-  return TRUE;
-}
-
 /* Tile textures are owned by the DDS resource system; nothing to free here. */
 void freeTileTextures(void)
 {

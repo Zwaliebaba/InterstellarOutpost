@@ -3,7 +3,7 @@
 
 #include "pieTypes.h"
 
-extern void calcRadarColour(iBitmap* tileBitmap, UDWORD tileNumber);
+extern void setTileRadarColour(UDWORD tileNumber, DWORD argb);
 
 #define RGB_ENTRIES	3
 #define MAX_RADARZOOM 2
