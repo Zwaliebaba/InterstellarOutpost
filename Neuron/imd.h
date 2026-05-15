@@ -65,7 +65,7 @@
 //*************************************************************************
 
 extern BOOL iV_setImagePath(char* path);
-extern iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const char* IMDpath, const char* PCXpath, iBool palkeep);
+extern iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd);
 iIMDShape* iV_ProcessBPIE(iIMDShape*, UDWORD size);
 
 extern void iV_IMDDebug(iIMDShape* s);

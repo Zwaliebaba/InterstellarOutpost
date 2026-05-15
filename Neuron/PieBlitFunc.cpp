@@ -289,30 +289,6 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, i
   }
 }
 
-void pie_ImageDef(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, BOOL bBilinear)
-{
-  PIEIMAGE pieImage;
-  PIERECT dest;
-
-  pie_SetBilinear(bBilinear);	//changed by alex 19 oct 98
-  pie_SetBlendMode(BlendMode::Opaque);
-  pie_SetColour(COLOURINTENSITY);
-  pie_SetColourKeyedBlack(TRUE);
-
-  pieImage.texPage = Image->TPageID;
-  pieImage.tu = Image->Tu;
-  pieImage.tv = Image->Tv;
-  pieImage.tw = Image->Width;
-  pieImage.th = Image->Height;
-  dest.x = x + Image->XOffset;
-  dest.y = y + Image->YOffset;
-  dest.w = Image->Width;
-  dest.h = Image->Height;
-  pie_DrawImage(&pieImage, &dest, &rendStyle);
-
-  pie_SetBilinear(FALSE);
-}
-
 void pie_UploadDisplayBuffer(const char* DisplayBuffer)
 {
   //only call inside D3D render

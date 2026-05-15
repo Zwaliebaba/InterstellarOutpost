@@ -13,39 +13,6 @@ void pie_SetColourDefines(void);
 iColour* psGamePal = nullptr;
 int bPaletteInitialized = FALSE;
 uint8 colours[16];
-UWORD palette16Bit[PALETTE_SIZE];	//16 bit version of the present palette
-
-BOOL pal_Make16BitPalette(void)
-{
-  /* DX9: Use 565 RGB format for 16-bit palette */
-  BYTE rp = 11, rc = 5, gp = 5, gc = 6, bp = 0, bc = 5;
-
-  iColour* psPal = pie_GetGamePal();
-  if (psPal == nullptr)
-    return FALSE;
-
-  UWORD alpha = 0;
-
-  for (UDWORD i = 0; i < PALETTE_SIZE; i++)
-  {
-    //alpha = 0 when i = 0
-    UWORD red = psPal[i].r;
-    UWORD green = psPal[i].g;
-    UWORD blue = psPal[i].b;
-
-    red >>= (8 - rc);
-    green >>= (8 - gc);
-    blue >>= (8 - bc);
-
-    red <<= rp;
-    green <<= gp;
-    blue <<= bp;
-
-    palette16Bit[i] = red + green + blue;
-    alpha = 0xff;//alpha = 0xff when i > 0
-  }
-  return (TRUE);
-}
 
 //*************************************************************************
 //*** add a new palette
@@ -78,7 +45,6 @@ BOOL pal_AddNewPalette(iColour* pal)
   }
 
   pie_SetColourDefines();
-  pal_Make16BitPalette();
   return 0;
 }
 

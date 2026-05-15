@@ -58,7 +58,7 @@ static UDWORD IMDConnectors = 0;
 static char texfile[64];	//Last loaded texture page filename
 
 // ppFileData is incremented to the end of the file on exit!
-iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd, const char* IMDpath, const char* PCXpath, iBool palkeep)
+iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd)
 {
   auto pFileData = *ppFileData;
   int cnt;

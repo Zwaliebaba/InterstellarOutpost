@@ -27,7 +27,6 @@
 //*************************************************************************
 
 extern uint8 colours[];
-extern UWORD palette16Bit[PALETTE_SIZE];	//16 bit version of the present palette
 
 //*************************************************************************
 extern void pal_Init(void);
@@ -35,7 +34,6 @@ extern void pal_ShutDown(void);
 extern uint8 pal_GetNearestColour(uint8 r, uint8 g, uint8 b);
 extern int pal_AddNewPalette(iColour* pal);
 
-extern BOOL pal_Make16BitPalette(void);
 extern iColour* pie_GetGamePal(void);
 
 #endif
