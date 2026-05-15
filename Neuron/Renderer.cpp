@@ -32,11 +32,6 @@ static uint32_t s_screenHeight = 480;
 static IMAGEFILE* s_mouseImageFile = nullptr;
 static uint16_t s_mouseImageID = 0;
 
-// Authoritative cache for hardware fog state. PIE no longer caches these;
-// pie_GetFogColour / pie_GetFogStatus now forward here.
-static uint32_t s_fogColor = 0;
-static bool s_fogEnabled = false;
-
 //-----------------------------------------------------------------------------
 // Lifecycle
 //-----------------------------------------------------------------------------
@@ -187,10 +182,9 @@ void SetBlendMode(BlendMode mode)
 
 void SetFogEnabled(BOOL enable)
 {
-    s_fogEnabled = (enable != FALSE);
     if (s_pBackend)
     {
-        s_pBackend->SetFogEnabled(s_fogEnabled);
+        s_pBackend->SetFogEnabled(enable != FALSE);
     }
 }
 
@@ -217,7 +211,6 @@ void SetFogColor(uint32_t color)
             break;
     }
 
-    s_fogColor = color;
     if (s_pBackend)
     {
         s_pBackend->SetFogColor(color);
@@ -226,12 +219,12 @@ void SetFogColor(uint32_t color)
 
 uint32_t GetFogColor()
 {
-    return s_fogColor;
+    return s_pBackend ? s_pBackend->GetFogColor() : 0;
 }
 
 BOOL IsFogEnabled()
 {
-    return s_fogEnabled ? TRUE : FALSE;
+    return (s_pBackend && s_pBackend->GetFogEnabled()) ? TRUE : FALSE;
 }
 
 void SetFogCapability(BOOL hasFog)

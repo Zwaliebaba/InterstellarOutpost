@@ -425,6 +425,14 @@ public:
   virtual void SetFogColor(RenderColorValue color) = 0;
 
   /*
+   * Get the fog enable/color last set on this backend. The backend's fog
+   * cache is the single source of truth, so the renderer facade does not
+   * keep its own copy.
+   */
+  virtual bool GetFogEnabled() const = 0;
+  virtual RenderColorValue GetFogColor() const = 0;
+
+  /*
    * Set fog parameters.
    *
    * @param start         Fog start distance

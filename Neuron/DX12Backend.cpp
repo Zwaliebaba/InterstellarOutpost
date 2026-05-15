@@ -289,11 +289,13 @@ void DX12Backend::SetFogEnabled(bool enable)
 {
     // TODO: Update shader constant
     // Note: DX12 has no fixed-function fog - must be in shader
+    m_fogEnabled = enable;
 }
 
 void DX12Backend::SetFogColor(RenderColorValue color)
 {
     // TODO: Update shader constant
+    m_fogColor = color;
 }
 
 void DX12Backend::SetFogRange(float start, float end)

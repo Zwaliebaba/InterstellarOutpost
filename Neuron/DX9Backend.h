@@ -177,6 +177,8 @@ public:
     void SetFogEnabled(bool enable) override;
     void SetFogColor(RenderColorValue color) override;
     void SetFogRange(float start, float end) override;
+    bool GetFogEnabled() const override { return m_fogEnabled; }
+    RenderColorValue GetFogColor() const override { return m_fogColor; }
 
     // Debug
     const char* GetBackendName() const override;
