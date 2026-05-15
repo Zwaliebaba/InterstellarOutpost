@@ -662,7 +662,7 @@ static BOOL dataIMDBufferLoad(const char* pBuffer, UDWORD size, void** ppData)
 
   if (BinaryPIE == FALSE)
   {
-    psIMD = iV_ProcessIMD(&pBufferPosition, pBuffer + size, "", "",FALSE);
+    psIMD = iV_ProcessIMD(&pBufferPosition, pBuffer + size);
 #ifndef FINALBUILD
     tpAddPIE(GetLastResourceFilename(), psIMD);
 #endif

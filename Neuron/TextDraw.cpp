@@ -501,51 +501,6 @@ void pie_DrawText(const char* string, UDWORD x, UDWORD y)
   }
 }
 
-void pie_RenderCharToSurface(UDWORD* lpSurface, SDWORD pitch, IMAGEFILE* ImageFile, UWORD ID, int x, int y, UWORD colour)
-{
-  ASSERT(ID < ImageFile->Header.NumImages);
-  IMAGEDEF* Image = &ImageFile->ImageDefs[ID];
-
-  UDWORD Modulus = ImageFile->TexturePages[Image->TPageID].width;
-  iBitmap* bmp = ImageFile->TexturePages[Image->TPageID].bmp;
-
-  bmp += static_cast<UDWORD>(Image->Tu) + static_cast<UDWORD>(Image->Tv) * Modulus;
-
-  x = x + Image->XOffset;
-  y = y + Image->YOffset;
-  int w = Image->Width;
-  int h = Image->Height;
-  int ow = Modulus;
-
-  //word pitch
-  pitch /= 2;
-
-  UWORD* bp = (UWORD*)lpSurface + x + y * pitch;
-
-  int lineb_w = pitch - w;
-  for (int i = 0; i < h; i++)
-  {
-    for (int j = 0; j < w; j++)
-    {
-      /*
-      if(*bmp++)
-      {
-        *bp = colour;
-      }
-      */
-      if (*bmp)
-        *bp = palette16Bit[*bmp];
-      bmp++;
-      bp++;
-      //			bp++;
-    }
-    bmp += (ow - w);
-    bp += lineb_w;
-    //		bp += lineb_w;
-  }
-}
-
-
 
 void pie_DrawText270(const char* String, int XPos, int YPos)
 {

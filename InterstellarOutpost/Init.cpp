@@ -1025,7 +1025,7 @@ BOOL stageTwoInitialize(void)
   if (!initMiscImds())/* Set up the explosions */
   {
     iV_ShutDown();
-    Fatal("Can't find all the explosions PCX's");
+    Fatal("Can't find all the explosion graphics");
   }
 
   if (!cmdDroidInit()) return FALSE;
