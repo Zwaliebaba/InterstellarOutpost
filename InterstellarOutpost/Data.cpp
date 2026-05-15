@@ -746,27 +746,15 @@ void dataIMGPAGERelease(const void* pData)
   FREE((void*)pPage);
 }
 
-// Tertiles loader. This version for software renderer.
+// Terrain tile atlas loader — single DDS page.
 static BOOL dataTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
-{
-  *ppData = nullptr;
-  return TRUE;
-}
-
-static void dataTERTILESRelease(const void* pData)
-{
-  freeTileTextures();
-}
-
-// Tertiles loader. This version for hardware renderer — DDS atlas only.
-static BOOL dataHWTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   DebugTrace("Loading terrain tiles (DDS)\n");
 
   auto backend = Renderer::GetDX9Backend();
   if (backend == nullptr)
   {
-    Fatal("dataHWTERTILESLoad: DX9 backend not available");
+    Fatal("dataTERTILESLoad: DX9 backend not available");
   }
 
   IDirect3DTexture9* pTexture = nullptr;
@@ -776,7 +764,7 @@ static BOOL dataHWTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
     &pTexture);
   if (FAILED(hr) || pTexture == nullptr)
   {
-    Fatal("dataHWTERTILESLoad: failed to load DDS terrain atlas (0x{:x})", static_cast<unsigned>(hr));
+    Fatal("dataTERTILESLoad: failed to load DDS terrain atlas (0x{:x})", static_cast<unsigned>(hr));
   }
 
   D3DSURFACE_DESC desc = {};
@@ -784,28 +772,26 @@ static BOOL dataHWTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
   if (FAILED(hr))
   {
     RELEASE(pTexture);
-    Fatal("dataHWTERTILESLoad: GetLevelDesc failed (0x{:x})", static_cast<unsigned>(hr));
+    Fatal("dataTERTILESLoad: GetLevelDesc failed (0x{:x})", static_cast<unsigned>(hr));
   }
 
   int slot = pie_AddNativeTextureToTexPages(pTexture, desc.Width, desc.Height, "terrain", iV_TEX_TYPE_DDS, FALSE);
   if (slot < 0)
   {
     RELEASE(pTexture);
-    Fatal("dataHWTERTILESLoad: pie_AddNativeTextureToTexPages failed");
+    Fatal("dataTERTILESLoad: pie_AddNativeTextureToTexPages failed");
   }
 
-  // Compute per-tile offsets from the fixed 256x256 tile atlas layout.
   buildTileIndexes();
-  // Override texPage to the registered slot for all tiles.
   for (UDWORD i = 0; i < MAX_TILES; i++)
     tileTexInfo[i].texPage = slot;
 
-  DebugTrace("HW Tiles loaded (DDS, {}x{}, slot {})\n", desc.Width, desc.Height, slot);
-  *ppData = pTexture; // ownership transferred; released in dataHWTERTILESRelease
+  DebugTrace("Tiles loaded (DDS, {}x{}, slot {})\n", desc.Width, desc.Height, slot);
+  *ppData = pTexture; // ownership transferred; released in dataTERTILESRelease
   return TRUE;
 }
 
-static void dataHWTERTILESRelease(const void* pData)
+static void dataTERTILESRelease(const void* pData)
 {
   freeTileTextures();
   auto pTexture = static_cast<IDirect3DTexture9*>(const_cast<void*>(pData));
@@ -1126,7 +1112,6 @@ static RES_TYPE_MIN ResourceTypes[] = {
   {"STR_RES", dataStrResLoad, dataStrResRelease},
   {"IMGPAGE", dataIMGPAGELoad, dataIMGPAGERelease},
   {"TERTILES", dataTERTILESLoad, dataTERTILESRelease},
-  {"HWTERTILES", dataHWTERTILESLoad, dataHWTERTILESRelease},
   {"AUDIOCFG", dataAudioCfgLoad, nullptr},
   {"WAV", dataAudioLoad, dataAudioRelease},
   {"ANI", dataAnimLoad, dataAnimRelease},
