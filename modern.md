@@ -16,6 +16,40 @@ Both are graphics-specific. This document is everything else.
 
 ---
 
+## 0. Validation status (checked against the tree)
+
+The plan below was re-checked against the current codebase. Most of it still
+holds, but a few claims are stale:
+
+- **Phase A.1 is already done.** `Neuron/types.h` is 32 lines long and defines
+  only `UWORD/SWORD/UDWORD/SDWORD` plus the `*_MAX/_MIN` constants. The
+  `AND`/`OR`/`NOT`/`ONEINTWO`/`ONEINTHREE`/`ABSDIF` macros the plan attributes
+  to `types.h:32-45` do not exist anywhere in the tree. Nothing to delete.
+- **The block-heap shim is already collapsed.** `Mem.h` already defines
+  `MALLOC(size)` as `malloc(size)` and `FREE(ptr)` as `free(ptr)` — there is no
+  custom block heap behind them anymore. Phase A.4 / idiom #4 therefore reduces
+  to a cosmetic `MALLOC`→`malloc` rename, not a semantic migration.
+- **Counts drift slightly:** ~162 headers reference `BOOL` (not 165); ~545
+  `MALLOC`/`FREE` call sites (not 619).
+- **Open question 4 is resolved:** both `.vcxproj` files build with
+  `LanguageStandard = stdcpplatest`, so `std::format` / `std::bit_cast` are
+  available — no `{fmt}` fallback needed.
+- **Minor path fix:** `mpdpxtra.h` lives in `InterstellarOutpost/`, not
+  `Neuron/`.
+
+Still accurate: the custom containers (`HashTabl`, `PQueue`, `Ptrlist`,
+`Treap`, `Heap`, `Block`), the DirectPlay surface, the tracked lex/yacc
+output, `pieMatrix.h` + `pie_Mat*`, and the ~129 `using FOO = struct FOO`
+declarations are all still present as described.
+
+**Implementation note:** every code phase here is a whole-tree mechanical
+refactor, and §6 of this plan requires building x86 Debug+Release and running
+four gameplay checkpoints at each phase boundary. Those phases must be done in
+an environment that can compile and run the game; they cannot be landed from a
+build-less environment without risking silent breakage.
+
+---
+
 ## 1. What the codebase looks like today
 
 | Project | LOC (cpp+h) | Role |
