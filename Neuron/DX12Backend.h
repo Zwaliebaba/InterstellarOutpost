@@ -107,6 +107,8 @@ public:
     void SetFogEnabled(bool enable) override;
     void SetFogColor(RenderColorValue color) override;
     void SetFogRange(float start, float end) override;
+    bool GetFogEnabled() const override { return m_fogEnabled; }
+    RenderColorValue GetFogColor() const override { return m_fogColor; }
 
     // Debug
     const char* GetBackendName() const override;
@@ -115,6 +117,8 @@ public:
 private:
     BackendCaps m_caps;
     bool m_initialized;
+    bool m_fogEnabled = false;
+    RenderColorValue m_fogColor = 0;
 
     // TODO: Add DX12 objects when implementing:
     // Microsoft::WRL::ComPtr<ID3D12Device> m_device;

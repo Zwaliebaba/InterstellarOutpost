@@ -1310,26 +1310,25 @@ void DX9Backend::SetLegacyColorKeying(bool keyingOn, bool alphaKeyEnabled)
 
 void DX9Backend::SetFogEnabled(bool enable)
 {
-    if (!m_initialized || !m_pDevice)
-        return;
-
     if (m_fogEnabled == enable)
         return;
 
+    // Cache unconditionally so the backend stays the source of truth even
+    // before the device exists; SetDefaultRenderStates() re-applies it on
+    // device create/reset.
     m_fogEnabled = enable;
-    m_pDevice->SetRenderState(D3DRS_FOGENABLE, enable ? TRUE : FALSE);
+    if (m_initialized && m_pDevice)
+        m_pDevice->SetRenderState(D3DRS_FOGENABLE, enable ? TRUE : FALSE);
 }
 
 void DX9Backend::SetFogColor(RenderColorValue color)
 {
-    if (!m_initialized || !m_pDevice)
-        return;
-
     if (m_fogColor == color)
         return;
 
     m_fogColor = color;
-    m_pDevice->SetRenderState(D3DRS_FOGCOLOR, color);
+    if (m_initialized && m_pDevice)
+        m_pDevice->SetRenderState(D3DRS_FOGCOLOR, color);
 }
 
 void DX9Backend::SetFogRange(float start, float end)
