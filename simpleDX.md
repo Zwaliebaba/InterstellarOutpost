@@ -82,6 +82,11 @@ The following parts of the original simplification plan are now implemented:
 - **The last public legacy device shim was removed.**
   `d3d_GetDevice()` and the already-unused `d3d_GetD3D()` surface are both now
   gone.
+- **Renderer header/source comments were corrected to match reality.**
+  `DX9Backend.h` no longer claims to be the only file that includes `d3d9.h`
+  (seven rendering headers do), and the `D3drender.cpp` banner no longer claims
+  to handle D3D9 device initialization (it does not — the device is owned by
+  `DX9Backend`).
 
 ### Still not done
 
@@ -89,22 +94,21 @@ The renderer is simpler than before, but it is **not yet at the final target**.
 The main remaining issues are:
 
 - **`D3drender.cpp` still owns part of the live DX9 path.**
-  `D3DDrawPoly()`, `D3DSetColourKeying()`, `D3DSetDepthWrite()`,
-  `D3DSetDepthCompare()`, `D3DReInit()`, and `rend_InitD3D()` are all still in
-  use, even though they now fetch the device from `DX9Backend` instead of
-  mirroring ownership locally.
-- **`D3drender.cpp` still owns part of the live DX9 helper surface.**
-  Device ownership is now routed through `DX9Backend`, but several legacy helper
-  functions still live in `D3drender.cpp`.
+  The file still hosts the live legacy helpers `InitD3D()`, `ShutDownD3D()`,
+  `D3DDrawPoly()`, `D3D_PIEPolygon()`, `D3DSetTranslucencyMode()`,
+  `D3DSetTexelOffsetState()`, `D3DReInit()`, and `D3DTestCooperativeLevel()`,
+  plus the smaller `rend_InitD3D()` shim. They now fetch the device from
+  `DX9Backend` instead of mirroring ownership locally, but the helper surface
+  has not yet been folded into `DX9Backend`.
 - **Fog ownership is improved but not fully collapsed.**
   Hardware fog state is written by `DX9Backend`, PIE remains the authoritative
   logical fog cache and fog-capability owner, and `Renderer` is now closer to a
   thin bridge.
-- **`Renderer::SetFogColor()` still round-trips through PIE.**
-  It intentionally calls back into `pie_SetFogColour()` to preserve legacy fog
-  capability behavior before the backend writes the final hardware fog color.
-  This is simpler than before, but it is not yet a pure single-source-of-truth
-  model.
+- **`Renderer` still holds fog shadow state.**
+  `Renderer::SetFogColor()` no longer round-trips through `pie_SetFogColour()`;
+  it only *reads* `pie_GetFogCap()` for the grey/no-fog conversion before
+  writing the backend. But `Renderer` still keeps its own `s_fogColor` /
+  `s_fogEnabled` copies, so it is not yet a pure single-source-of-truth model.
 - **`rend_InitD3D()` still exists, but it is now much smaller.**
   It still initializes the legacy texture-manager path, but the alpha-test
   defaults and fog-range defaults are no longer owned there.
@@ -225,12 +229,16 @@ other state still has mixed paths depending on the caller.
 
 **Goal:** make the code say what it actually does.
 
+**Done:**
+
+- `DX9Backend.h` and the `D3drender.cpp` banner comment have been corrected
+  (the false "only d3d9.h includer" and "handles device initialization"
+  claims are gone).
+
 **Remaining work:**
 
-- Update comments in `DX9Backend.h` and related files so they do not overclaim
-  sole ownership while public device accessors still exist elsewhere.
-- Remove stale references in docs and comments to already-deleted caches or old
-  no-op frame behavior.
+- `docs/Graphics_DX9_Rationalization_Plan.md` still lists `RenderStateCache.h`
+  as a file to keep; that file no longer exists. Update or retire that doc.
 
 ---
 
