@@ -87,6 +87,16 @@ The following parts of the original simplification plan are now implemented:
   (seven rendering headers do), and the `D3drender.cpp` banner no longer claims
   to handle D3D9 device initialization (it does not — the device is owned by
   `DX9Backend`).
+- **`Renderer` is now stateless for fog (Step 2).**
+  `Renderer` no longer keeps `s_fogColor` / `s_fogEnabled`. `IRenderBackend`
+  gained `GetFogEnabled()` / `GetFogColor()`, and the backend's fog cache is
+  the single source of truth. `Renderer::SetFog*` are pure forwards (the
+  fog-cap colour conversion in `SetFogColor` is a stateless pure function);
+  `GetFogColor()` / `IsFogEnabled()` read back from the backend.
+  `DX9Backend::SetFogEnabled` / `SetFogColor` now cache unconditionally and
+  only gate the device write on device readiness, so a fog value set before
+  the device exists is no longer dropped (`SetDefaultRenderStates()` re-applies
+  it on device create and reset).
 
 ### Still not done
 
@@ -100,15 +110,6 @@ The main remaining issues are:
   plus the smaller `rend_InitD3D()` shim. They now fetch the device from
   `DX9Backend` instead of mirroring ownership locally, but the helper surface
   has not yet been folded into `DX9Backend`.
-- **Fog ownership is improved but not fully collapsed.**
-  Hardware fog state is written by `DX9Backend`, PIE remains the authoritative
-  logical fog cache and fog-capability owner, and `Renderer` is now closer to a
-  thin bridge.
-- **`Renderer` still holds fog shadow state.**
-  `Renderer::SetFogColor()` no longer round-trips through `pie_SetFogColour()`;
-  it only *reads* `pie_GetFogCap()` for the grey/no-fog conversion before
-  writing the backend. But `Renderer` still keeps its own `s_fogColor` /
-  `s_fogEnabled` copies, so it is not yet a pure single-source-of-truth model.
 - **`rend_InitD3D()` still exists, but it is now much smaller.**
   It still initializes the legacy texture-manager path, but the alpha-test
   defaults and fog-range defaults are no longer owned there.
@@ -174,27 +175,28 @@ main wrapper around it.
 **Why it still matters:** until this is done, ownership is clearer than it was,
 but not exclusive.
 
-### Step 2 — Make fog ownership explicit
+### Step 2 — Make fog ownership explicit — DONE
 
 **Goal:** one authoritative place for fog state.
 
-**Current situation:**
+**Outcome:**
 
-- PIE owns gameplay-facing fog enable/color state.
-- `Renderer` still owns the fog-capability gate used by existing callers.
-- `DX9Backend` owns actual D3D fog render-state writes and fog range.
+- `DX9Backend`'s fog cache (`m_fogColor` / `m_fogEnabled`) is now the single
+  source of truth. `IRenderBackend` exposes `GetFogEnabled()` / `GetFogColor()`.
+- `Renderer` is stateless for fog: `s_fogColor` / `s_fogEnabled` are gone,
+  `SetFog*` are pure forwards, and `GetFogColor()` / `IsFogEnabled()` read the
+  backend.
+- `DX9Backend::SetFogEnabled` / `SetFogColor` cache unconditionally and gate
+  only the device write on readiness; `SetDefaultRenderStates()` re-applies the
+  cache on device create and reset.
+- PIE keeps fog capability (`pie_SetFogCap` / `pie_GetFogCap` / `pie_EnableFog`)
+  and the gameplay-facing logical gate. `Renderer::SetFogCapability()` /
+  `EnableFog()` are left as thin stateless conveniences over the PIE calls.
 
-**Remaining work:**
-
-- Keep PIE authoritative for fog-cap conversion, gameplay-facing fog state, and
-  fog capability.
-- Continue trimming `Renderer` fog responsibilities so it is only a thin bridge
-  over PIE logical state and `DX9Backend` hardware state.
-- Reassess whether `Renderer::SetFogCapability()` / `EnableFog()` should remain
-  as compatibility conveniences or move fully into legacy PIE-facing code.
-
-**Recommended direction:** keep legacy fog-cap translation in PIE, but make
-`DX9Backend` the only hardware writer and keep `Renderer` stateless for fog.
+**Note:** the fog-cap colour conversion lives in `Renderer::SetFogColor` (moved
+there by an earlier step). It is a stateless pure function, so it does not
+conflict with "`Renderer` stateless for fog"; it was left in place rather than
+moved back into PIE.
 
 ### Step 3 — Shrink `D3drender.cpp` to low-level drawing only
 
@@ -244,8 +246,7 @@ other state still has mixed paths depending on the caller.
 
 ## 4. Recommended next order of work
 
-1. **Collapse the remaining fog compatibility layer**
-   Keep legacy fog-cap behavior, but further narrow `Renderer` to a thin bridge.
+1. ~~**Collapse the remaining fog compatibility layer**~~ — done (Step 2).
 2. **Reduce the remaining `D3drender.cpp` compatibility layer**
    Leave only the helpers that are still genuinely needed.
 3. **Audit other `Renderer` state setters for DX9 correctness**
