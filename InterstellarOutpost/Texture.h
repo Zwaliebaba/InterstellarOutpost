@@ -1,7 +1,6 @@
 #ifndef _texture_h
 #define _texture_h
 
-extern int getTileRadarColours(void);
 extern void freeTileTextures(void);
 extern UDWORD getTileXIndex(UDWORD tileNumber);
 extern UDWORD getTileYIndex(UDWORD tileNumber);

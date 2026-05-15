@@ -27,6 +27,7 @@
 #include "tex.h"
 #include "Text.h"
 #include "Texture.h"
+#include "Radar.h"
 #include "DDSTextureLoader.h"
 
 #ifndef RELEASE
@@ -785,6 +786,57 @@ static BOOL dataTERTILESLoad(const char* pBuffer, UDWORD size, void** ppData)
   buildTileIndexes();
   for (UDWORD i = 0; i < MAX_TILES; i++)
     tileTexInfo[i].texPage = slot;
+
+  // Sample per-tile average colours for the radar. D3DPOOL_DEFAULT textures
+  // are not lockable, so read from the source DDS buffer instead. The atlas
+  // is uncompressed 32-bit BGRA, pixel data starts at byte 128 of the file.
+  if ((desc.Format == D3DFMT_A8R8G8B8 || desc.Format == D3DFMT_X8R8G8B8) &&
+      size >= 128 + desc.Width * desc.Height * 4)
+  {
+    const uint8_t* pixels = reinterpret_cast<const uint8_t*>(pBuffer) + 128;
+    const UDWORD pitch = desc.Width * 4;
+    const UDWORD tw = 64;
+    const UDWORD th = 64;
+    const UDWORD samples = 8;
+    const UDWORD stepX = tw / samples;
+    const UDWORD stepY = th / samples;
+    const UDWORD startX = stepX / 2;
+    const UDWORD startY = stepY / 2;
+    for (UDWORD t = 0; t < MAX_TILES; t++)
+    {
+      const UDWORD col = tileTexInfo[t].xOffset;
+      const UDWORD row = tileTexInfo[t].yOffset;
+      if ((col + 1) * tw > desc.Width || (row + 1) * th > desc.Height)
+      {
+        setTileRadarColour(t, 0xFF000000);
+        continue;
+      }
+      UDWORD rSum = 0, gSum = 0, bSum = 0;
+      for (UDWORD sy = 0; sy < samples; sy++)
+      {
+        const UDWORD y = row * th + startY + sy * stepY;
+        const uint8_t* line = pixels + y * pitch;
+        for (UDWORD sx = 0; sx < samples; sx++)
+        {
+          const UDWORD x = col * tw + startX + sx * stepX;
+          const uint8_t* px = line + x * 4;
+          bSum += px[0];
+          gSum += px[1];
+          rSum += px[2];
+        }
+      }
+      const UDWORD n = samples * samples;
+      const uint8_t r = static_cast<uint8_t>(rSum / n);
+      const uint8_t g = static_cast<uint8_t>(gSum / n);
+      const uint8_t b = static_cast<uint8_t>(bSum / n);
+      setTileRadarColour(t, 0xFF000000u | (r << 16) | (g << 8) | b);
+    }
+  }
+  else
+  {
+    DebugTrace("dataTERTILESLoad: unexpected atlas format/size; radar colours skipped (fmt={}, size={})\n",
+               static_cast<unsigned>(desc.Format), size);
+  }
 
   DebugTrace("Tiles loaded (DDS, {}x{}, slot {})\n", desc.Width, desc.Height, slot);
   *ppData = pTexture; // ownership transferred; released in dataTERTILESRelease

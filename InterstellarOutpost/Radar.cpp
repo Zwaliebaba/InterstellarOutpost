@@ -871,40 +871,8 @@ BOOL CoordInRadar(int x, int y)
   return FALSE;
 }
 
-#define SAMPLES 8
-
-void calcRadarColour(uint8_t* tileBitmap, UDWORD tileNumber)
+void setTileRadarColour(UDWORD tileNumber, DWORD argb)
 {
-  UDWORD tGreen, tBlue;
-  UDWORD tRed = tGreen = tBlue = 0;
-
-  //this routine only checks 64 pixels
-  //offset half a step at the start
-  tileBitmap += ((TILE_HEIGHT / (2 * SAMPLES)) * TILE_WIDTH);
-  tileBitmap += (TILE_WIDTH / (2 * SAMPLES));
-  iColour* psPalette = pie_GetGamePal();
-  for (UDWORD i = 0; i < SAMPLES; i++)
-  {
-    for (UDWORD j = 0; j < SAMPLES; j++)
-    {
-      /* Get pixel colour index */
-      uint8_t penNumber = tileBitmap[j * (TILE_WIDTH / SAMPLES)];//stepping across a few steps
-      /* Get the r,g,b components */
-      uint8_t red = psPalette[penNumber].r;
-      uint8_t green = psPalette[penNumber].g;
-      uint8_t blue = psPalette[penNumber].b;
-      /* Add them to totals */
-      tRed += red;
-      tGreen += green;
-      tBlue += blue;
-    }
-    //step down a few lines
-    tileBitmap += ((TILE_HEIGHT / (SAMPLES)) * TILE_WIDTH);
-  }
-  /* Get average of each component and store as direct ARGB color */
-  uint8_t fRed = static_cast<uint8_t>(tRed / (SAMPLES * SAMPLES));
-  uint8_t fGreen = static_cast<uint8_t>(tGreen / (SAMPLES * SAMPLES));
-  uint8_t fBlue = static_cast<uint8_t>(tBlue / (SAMPLES * SAMPLES));
-  // Store as direct ARGB color (0xAARRGGBB format)
-  tileColours[tileNumber] = 0xFF000000 | (fRed << 16) | (fGreen << 8) | fBlue;
+  if (tileNumber < NUM_TILES)
+    tileColours[tileNumber] = argb;
 }
