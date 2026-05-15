@@ -47,12 +47,6 @@ using SCREEN_MODE = enum _screen_mode
 /* Get display mode (windowed or full screen) */
 extern SCREEN_MODE screenGetMode(void);
 
-/* Set palette entries (legacy support) */
-extern void screenSetPalette(UDWORD first, UDWORD count, PALETTEENTRY* psPalette);
-
-/* Return the best colour match when in a palettised mode */
-extern uint8_t screenGetPalEntry(uint8_t red, uint8_t green, uint8_t blue);
-
 /* Return the actual value that will be poked into screen memory
  * given an RGB value.
  */

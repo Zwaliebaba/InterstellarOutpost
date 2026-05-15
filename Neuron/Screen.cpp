@@ -39,10 +39,6 @@ extern HWND hWndMain;
 static D3DFORMAT g_BackBufferFormat = D3DFMT_X8R8G8B8;
 static D3DFORMAT g_DepthFormat = D3DFMT_D16;
 
-/* The actual palette entries for the display palette (legacy support) */
-#define PAL_MAX				256
-static PALETTEENTRY asPalEntries[PAL_MAX];
-
 // The current flip state
 FLIP_STATE screenFlipState;
 
@@ -510,38 +506,6 @@ void screenToggleMode(void)
 }
 
 SCREEN_MODE screenGetMode(void) { return screenMode; }
-
-/* Legacy palette support (not used in DX9 but kept for compatibility) */
-void screenSetPalette(UDWORD first, UDWORD count, PALETTEENTRY* psPalette)
-{
-  if (psPalette == nullptr || first + count > PAL_MAX)
-    return;
-
-  memcpy(&asPalEntries[first], psPalette, count * sizeof(PALETTEENTRY));
-}
-
-uint8_t screenGetPalEntry(uint8_t red, uint8_t green, uint8_t blue)
-{
-  /* Find best match in palette */
-  UDWORD bestMatch = 0;
-  UDWORD bestDist = UINT_MAX;
-
-  for (UDWORD i = 0; i < PAL_MAX; i++)
-  {
-    SDWORD dr = (SDWORD)red - (SDWORD)asPalEntries[i].peRed;
-    SDWORD dg = (SDWORD)green - (SDWORD)asPalEntries[i].peGreen;
-    SDWORD db = (SDWORD)blue - (SDWORD)asPalEntries[i].peBlue;
-    UDWORD dist = dr * dr + dg * dg + db * db;
-
-    if (dist < bestDist)
-    {
-      bestDist = dist;
-      bestMatch = i;
-    }
-  }
-
-  return static_cast<uint8_t>(bestMatch);
-}
 
 UDWORD screenGetCacheColour(uint8_t red, uint8_t green, uint8_t blue)
 {
