@@ -618,7 +618,11 @@ void drawTiles(iView *camera, iView *player)
         if (pie_GetFogEnabled())
         {
           tileScreenInfo[i][j].light.argb = 0xff030303;
-          tileScreenInfo[i][j].specular.argb = pie_GetFogColour();
+          // Edge tiles fade fully to the fog colour. Hardware fog reads
+          // specular alpha as "amount of vertex visible" (0 = full fog), so
+          // mask the high byte to 0 explicitly even if the stored fog colour
+          // already has alpha=0.
+          tileScreenInfo[i][j].specular.argb = pie_GetFogColour() & 0x00FFFFFF;
         }
         else
         {
