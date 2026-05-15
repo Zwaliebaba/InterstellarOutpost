@@ -48,8 +48,6 @@ struct RENDER_STATE
   BOOL additive;
   FOG_CAP fogCap;
   BOOL fogEnabled;
-  BOOL fog;
-  UDWORD fogColour;
   TEX_CAP texCap;
   SDWORD texPage;
   REND_MODE rendMode;
@@ -86,8 +84,7 @@ static void pie_SetTranslucencyMode(TRANSLUCENCY_MODE transMode);
 void pie_SetDefaultStates(void)//Sets all states
 {
   //fog off
-  rendStates.fogEnabled = FALSE;// enable fog before renderer
-  rendStates.fog = FALSE;//to force reset to false
+  rendStates.fogEnabled = FALSE;// capability gate stays in PIE
   pie_SetFogStatus(FALSE);
   pie_SetFogColour(0x00000000);//nicks colour
 
@@ -125,9 +122,9 @@ void pie_ResetStates(void)//Sets all states
 {
   SDWORD temp;
 
-  //		pie_SetFogColour(0x00B08f5f);//nicks colour
-  rendStates.fog = !rendStates.fog;//to force reset
-  pie_SetFogStatus(!rendStates.fog);
+  // Re-apply current fog status through the Renderer so the hardware state
+  // matches the gameplay-facing capability gate.
+  pie_SetFogStatus(rendStates.fogEnabled);
 
   //depth Buffer on
   temp = rendStates.depthBuffer;
@@ -279,56 +276,23 @@ BOOL pie_GetFogEnabled(void) { return rendStates.fogEnabled; }
 //
 // pie_SetFogStatus(BOOL val)
 //
-// Toggle fog on and off for rendering objects inside or outside the 3D world
+// Toggle fog on and off for rendering objects inside or outside the 3D world.
+// Forwards to Renderer::SetFogEnabled after applying the PIE capability gate.
 //
 //***************************************************************************
 
 void pie_SetFogStatus(BOOL val)
 {
-  if (rendStates.fogEnabled)
-  {
-    //fog enabled so toggle if required 
-    if (rendStates.fog != val)
-      rendStates.fog = val;
-  }
-  else
-  {
-    //fog disabled so turn it off if not off already 
-    if (rendStates.fog != FALSE)
-      rendStates.fog = FALSE;
-  }
-
-  // Keep hardware fog state in sync with the legacy fog status cache.
-  Renderer::SetFogEnabled(rendStates.fog);
+  if (!rendStates.fogEnabled)
+    val = FALSE;
+  Renderer::SetFogEnabled(val);
 }
 
-BOOL pie_GetFogStatus(void) { return rendStates.fog; }
+BOOL pie_GetFogStatus(void) { return Renderer::IsFogEnabled(); }
 
-void pie_SetFogColour(UDWORD colour)
-{
-  UDWORD grey;
-  if (rendStates.fogCap == FOG_CAP_GREY)
-  {
-    grey = colour & 0xff;
-    colour >>= 8;
-    grey += (colour & 0xff);
-    colour >>= 8;
-    grey += (colour & 0xff);
-    grey /= 3;
-    grey &= 0xff;//check only
-    colour = grey + (grey << 8) + (grey << 16);
-    rendStates.fogColour = colour;
-  }
-  else if (rendStates.fogCap == FOG_CAP_NO)
-    rendStates.fogColour = 0;
-  else
-    rendStates.fogColour = colour;
+void pie_SetFogColour(UDWORD colour) { Renderer::SetFogColor(colour); }
 
-  // Push fog colour changes to the active backend so fixed-function fog uses the same value.
-  Renderer::SetFogColor(rendStates.fogColour);
-}
-
-UDWORD pie_GetFogColour(void) { return rendStates.fogColour; }
+UDWORD pie_GetFogColour(void) { return Renderer::GetFogColor(); }
 
 void pie_SetTexturePage(SDWORD num)
 {

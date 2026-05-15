@@ -32,6 +32,11 @@ static uint32_t s_screenHeight = 480;
 static IMAGEFILE* s_mouseImageFile = nullptr;
 static uint16_t s_mouseImageID = 0;
 
+// Authoritative cache for hardware fog state. PIE no longer caches these;
+// pie_GetFogColour / pie_GetFogStatus now forward here.
+static uint32_t s_fogColor = 0;
+static bool s_fogEnabled = false;
+
 //-----------------------------------------------------------------------------
 // Lifecycle
 //-----------------------------------------------------------------------------
@@ -182,22 +187,37 @@ void SetBlendMode(BlendMode mode)
 
 void SetFogEnabled(BOOL enable)
 {
+    s_fogEnabled = (enable != FALSE);
     if (s_pBackend)
     {
-        s_pBackend->SetFogEnabled(enable != FALSE);
+        s_pBackend->SetFogEnabled(s_fogEnabled);
     }
 }
 
 void SetFogColor(uint32_t color)
 {
-    // Keep PIE authoritative for fog-cap conversion, but let DX9Backend remain
-    // the only hardware fog writer.
-    if (pie_GetFogColour() != color)
+    // Apply legacy fog-capability conversion here so PIE no longer has to
+    // round-trip back into this function. PIE still owns the capability flag
+    // itself (pie_SetFogCap / pie_GetFogCap) as gameplay-facing state.
+    switch (pie_GetFogCap())
     {
-        pie_SetFogColour(color);
-        return;
+        case FOG_CAP_GREY:
+        {
+            uint32_t grey = (color & 0xff)
+                          + ((color >> 8) & 0xff)
+                          + ((color >> 16) & 0xff);
+            grey = (grey / 3) & 0xff;
+            color = grey | (grey << 8) | (grey << 16);
+            break;
+        }
+        case FOG_CAP_NO:
+            color = 0;
+            break;
+        default:
+            break;
     }
 
+    s_fogColor = color;
     if (s_pBackend)
     {
         s_pBackend->SetFogColor(color);
@@ -206,12 +226,12 @@ void SetFogColor(uint32_t color)
 
 uint32_t GetFogColor()
 {
-    return pie_GetFogColour();
+    return s_fogColor;
 }
 
 BOOL IsFogEnabled()
 {
-    return pie_GetFogStatus();
+    return s_fogEnabled ? TRUE : FALSE;
 }
 
 void SetFogCapability(BOOL hasFog)
