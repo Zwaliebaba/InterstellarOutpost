@@ -1,8 +1,8 @@
 /*
  * D3drender.cpp
  *
- * DirectX 9 Rendering Implementation
- * Handles D3D9 device initialization and rendering
+ * Legacy DX9 draw helpers and device-lost recovery.
+ * The D3D9 device itself is owned by DX9Backend; this file fetches it.
  */
 #include "pch.h"
 #include "Screen.h"

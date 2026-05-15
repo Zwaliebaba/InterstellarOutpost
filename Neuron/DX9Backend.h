@@ -2,9 +2,9 @@
  * DX9Backend.h
  *
  * DirectX 9 implementation of IRenderBackend.
- * This is the primary owner of the active D3D9 device used by the renderer facade.
- * Legacy compatibility helpers still expose device access in a few places while
- * the DX9 cleanup is being completed.
+ * This is the owner of the active D3D9 device used by the renderer facade.
+ * A few legacy helpers (notably D3drender.cpp) still issue D3D9 calls, but
+ * they fetch the device from here rather than owning it.
  *
  * Features:
  * - Full device lifecycle management (create, lost, reset, shutdown)
@@ -12,8 +12,9 @@
  * - Resource management (textures, buffers, pipeline states)
  * - RAII via winrt::com_ptr for D3D objects
  *
- * This is the ONLY file that should include d3d9.h in the rendering system.
- * All D3D9-specific code is isolated here.
+ * d3d9.h is included by several rendering headers (Screen.h, Texd3d.h,
+ * dx6TexMan.h, Surface.h, Dderror.h, DirectXHelper.h). Device ownership
+ * and lifecycle, however, live only here.
  */
 #pragma once
 
