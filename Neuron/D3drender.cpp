@@ -20,8 +20,6 @@
 /* Defines */
 #define	TEXEL_OFFSET_256		(1.0f/512.0f)
 
-extern iColour _PALETTES[PALETTE_MAX][256];
-
 /* local funcs */
 static BOOL rend_InitD3D(void);
 static IDirect3DDevice9* GetDevice(void);

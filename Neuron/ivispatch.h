@@ -5,8 +5,6 @@
 #define iV_POLY_MAX_POINTS pie_MAX_POLY_SIZE
 
 //palette definitions
-#define iV_PALETTE_SHADE_LEVEL		PALETTE_SHADE_LEVEL
-
 #define iV_COL_TRANS				COL_TRANS
 #define iV_COL_BLACK				COL_BLACK
 #define iV_COL_BLUE					COL_BLUE
@@ -25,13 +23,7 @@
 #define iV_COL_YELLOW				COL_YELLOW
 #define iV_COL_WHITE				COL_WHITE
 
-#define _iVPALETTE					psCurrentPalette
-#define iV_SHADE_TABLE				palShades
-
-#define iV_PaletteShadeTableCreate	pal_BuildAdjustedShadeTable
 #define iV_PaletteNearestColour		pal_GetNearestColour
-#define	iV_PaletteAdd				pal_AddNewPalette
-#define	iV_PaletteSelect			pal_SelectPalette
 #include "piePalette.h"
 
 // Matrix function aliases

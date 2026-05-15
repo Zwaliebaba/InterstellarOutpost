@@ -9,19 +9,10 @@
 
 uint8 pal_GetNearestColour(uint8 r, uint8 g, uint8 b);
 void pie_SetColourDefines(void);
-/*
-	This is how far from the end you want the drawn as the artist intended shades
-	to appear
-*/
-
-#define COLOUR_BALANCE	6		// 3 from the end. (two brighter shades!)
 
 iColour* psGamePal = nullptr;
-PALETTEENTRY* psWinPal = nullptr;
-uint8 palShades[PALETTE_SIZE * PALETTE_SHADE_LEVEL];
 int bPaletteInitialized = FALSE;
 uint8 colours[16];
-uint8 transLookup[PALETTE_SIZE][PALETTE_SIZE];
 UWORD palette16Bit[PALETTE_SIZE];	//16 bit version of the present palette
 
 BOOL pal_Make16BitPalette(void)
@@ -77,66 +68,19 @@ BOOL pal_AddNewPalette(iColour* pal)
       return FALSE;
     }
   }
-  if (psWinPal == nullptr)
-  {
-    psWinPal = static_cast<PALETTEENTRY*>(MALLOC(PALETTE_SIZE * sizeof(PALETTEENTRY)));
-    if (psGamePal == nullptr)
-    {
-      Fatal("pal_AddNewPalette - Out of memory");
-      return FALSE;
-    }
-  }
   iColour* p = psGamePal;
-  PALETTEENTRY* w = psWinPal;
 
   for (int i = 0; i < PALETTE_SIZE; i++)
   {
-#ifdef RED_GREEN
-		rg = pal[i].r + pal[i].g;
-		rg /= 2;
-		//set pie palette
-		p[i].r = rg;
-		p[i].g = rg;
-		p[i].b = pal[i].b;
-		//set copy of windows palette
-		w[i].peRed   = (uint8) rg;
-		w[i].peGreen = (uint8) rg;
-		w[i].peBlue  = (uint8) pal[i].b;
-		w[i].peFlags = 0;
-#elif defined GREEN_BLUE
-		rg = pal[i].g + pal[i].b;
-		rg /= 2;
-		//set pie palette
-		p[i].r = pal[i].r;
-		p[i].g = rg;
-		p[i].b = rg;
-		//set copy of windows palette
-		w[i].peRed   = (uint8) pal[i].r;
-		w[i].peGreen = (uint8) rg;
-		w[i].peBlue  = (uint8) rg;
-		w[i].peFlags = 0;
-#else
-
-    //set pie palette
     p[i].r = pal[i].r;
     p[i].g = pal[i].g;
     p[i].b = pal[i].b;
-    //set copy of windows palette
-    w[i].peRed = pal[i].r;
-    w[i].peGreen = pal[i].g;
-    w[i].peBlue = pal[i].b;
-    w[i].peFlags = 0;
-#endif
   }
-  //set windows palette
-  screenSetPalette(0, PALETTE_SIZE, psWinPal);
 
   pie_SetColourDefines();
   pal_Make16BitPalette();
   return 0;
 }
-
-void pal_SelectPalette(int n) {}
 
 //*************************************************************************
 //***
@@ -184,7 +128,6 @@ void pal_ShutDown(void)
   {
     bPaletteInitialized = FALSE;
     FREE(psGamePal);
-    FREE(psWinPal);
   }
 }
 
@@ -223,43 +166,8 @@ uint8 pal_GetNearestColour(uint8 r, uint8 g, uint8 b)
 }
 
 
-void pal_BuildAdjustedShadeTable(void)
-{
-  ASSERT_TEXT(bPaletteInitialized,"pal_BuildAdjustedShadeTable, palette not initialised.");
-
-  for (int numColours = 0; numColours < 255; numColours++)
-  {
-    float redFraction = static_cast<float>(psGamePal[numColours].r) / static_cast<float>(16);
-    float greenFraction = static_cast<float>(psGamePal[numColours].g) / static_cast<float>(16);
-    float blueFraction = static_cast<float>(psGamePal[numColours].b) / static_cast<float>(16);
-
-    for (int numShades = COLOUR_BALANCE; numShades < 16 + COLOUR_BALANCE; numShades++)
-    {
-      int seekRed = static_cast<int>((float)numShades * redFraction);
-      int seekGreen = static_cast<int>((float)numShades * greenFraction);
-      int seekBlue = static_cast<int>((float)numShades * blueFraction);
-
-      if (seekRed > 255)
-        seekRed = 255;
-      if (seekGreen > 255)
-        seekGreen = 255;
-      if (seekBlue > 255)
-        seekBlue = 255;
-
-      palShades[(numColours * PALETTE_SHADE_LEVEL) + (numShades - COLOUR_BALANCE)] = pal_GetNearestColour(static_cast<uint8>(seekRed),
-        static_cast<uint8>(seekGreen), static_cast<uint8>(seekBlue));
-    }
-  }
-}
-
 iColour* pie_GetGamePal(void)
 {
   ASSERT_TEXT(bPaletteInitialized,"pie_GetGamePal, palette not initialised");
   return psGamePal;
-}
-
-PALETTEENTRY* pie_GetWinPal(void)
-{
-  ASSERT_TEXT(bPaletteInitialized,"pie_GetWinPal, palette not initialised");
-  return psWinPal;
 }

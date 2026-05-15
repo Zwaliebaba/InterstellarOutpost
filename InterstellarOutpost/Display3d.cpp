@@ -836,8 +836,6 @@ BOOL init3DView(void)
   /* Set up the sine table for the bullets */
   initBulletTable();
 
-  /* Build our shade table for gouraud shading - 256*16 values with best match from 256 colour table */
-  iV_PaletteShadeTableCreate();
   getDefaultColours();
 
   /* No initial rotations */
