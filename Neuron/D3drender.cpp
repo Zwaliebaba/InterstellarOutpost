@@ -12,6 +12,7 @@
 #include "pieClip.h"
 #include "piePalette.h"
 #include "pieState.h"
+#include "tex.h"
 #include "texd3d.h"
 #include "Renderer.h"
 #include "DX9Backend.h"
@@ -94,6 +95,10 @@ void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert)
  */
 void D3D_PIEPolygon(SDWORD numVerts, PIEVERTEX* pVrts)
 {
+  // tu/tv are pixel coords in the bound texture; normalize against its real size.
+  const SDWORD curPage = pie_GetTexturePage();
+  const float invW = (curPage >= 0 && iV_TEXWIDTH(curPage) > 0) ? 1.0f / static_cast<float>(iV_TEXWIDTH(curPage)) : INV_TEX_SIZE;
+  const float invH = (curPage >= 0 && iV_TEXHEIGHT(curPage) > 0) ? 1.0f / static_cast<float>(iV_TEXHEIGHT(curPage)) : INV_TEX_SIZE;
   for (SDWORD i = 0; i < numVerts; i++)
   {
     d3dVrts[i].x = static_cast<float>(pVrts[i].sx);
@@ -103,8 +108,8 @@ void D3D_PIEPolygon(SDWORD numVerts, PIEVERTEX* pVrts)
       return;
     d3dVrts[i].z = static_cast<float>(pVrts[i].sz) * INV_MAX_Z;
     d3dVrts[i].rhw = static_cast<float>(1.0) / pVrts[i].sz;
-    d3dVrts[i].tu = static_cast<float>(pVrts[i].tu) * INV_TEX_SIZE + g_fTextureOffset;
-    d3dVrts[i].tv = static_cast<float>(pVrts[i].tv) * INV_TEX_SIZE + g_fTextureOffset;
+    d3dVrts[i].tu = static_cast<float>(pVrts[i].tu) * invW + g_fTextureOffset;
+    d3dVrts[i].tv = static_cast<float>(pVrts[i].tv) * invH + g_fTextureOffset;
     d3dVrts[i].color = pVrts[i].light.argb;
     d3dVrts[i].specular = pVrts[i].specular.argb;
   }
