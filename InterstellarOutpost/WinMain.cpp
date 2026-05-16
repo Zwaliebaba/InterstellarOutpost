@@ -233,9 +233,6 @@ init: //jump here from the end if re_initialising
             Restart = TRUE;
             break;
 
-          case TITLECODE_SHOWINTRO: DebugTrace("TITLECODE_SHOWINTRO\n");
-            break;
-
           case TITLECODE_CONTINUE:
             break;
 

@@ -15,7 +15,6 @@
 #include "config.h"
 #include "difficulty.h"
 #include "display.h"
-#include "display3d.h"
 #include "hci.h"				 
 #include "intdisplay.h"
 #include "ivisdef.h"
@@ -155,7 +154,6 @@ void changeTitleMode(tMode mode)
     case LOADSAVEGAME:
       bUsingKeyboard = FALSE;
       bForceEditorLoaded = FALSE;
-    case SHOWINTRO:
       break;
 
     default: Fatal("Unknown title mode requested");
@@ -177,9 +175,8 @@ BOOL startTitleMenu(void)
 
   addTextButton(FRONTEND_SINGLEPLAYER,FRONTEND_POS2X,FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_SINGLE),FALSE,FALSE);
   addTextButton(FRONTEND_MULTIPLAYER, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_MULTI),FALSE,FALSE);
-  addTextButton(FRONTEND_OPTIONS, FRONTEND_POS5X,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_OPTIONS),FALSE,FALSE);
-  addTextButton(FRONTEND_PLAYINTRO, FRONTEND_POS6X,FRONTEND_POS6Y, strresGetString(psStringRes, STR_FE_INTRO),FALSE,FALSE);
-  addTextButton(FRONTEND_QUIT, FRONTEND_POS7X,FRONTEND_POS7Y, strresGetString(psStringRes, STR_FE_QUIT),FALSE,FALSE);
+  addTextButton(FRONTEND_OPTIONS, FRONTEND_POS4X,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_OPTIONS),FALSE,FALSE);
+  addTextButton(FRONTEND_QUIT, FRONTEND_POS5X,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_QUIT),FALSE,FALSE);
   addSideText(FRONTEND_SIDETEXT, FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDEMAIN));
 
   return TRUE;
@@ -202,9 +199,6 @@ BOOL runTitleMenu(void)
       break;
     case FRONTEND_OPTIONS:
       changeTitleMode(OPTIONS);
-      break;
-    case FRONTEND_PLAYINTRO:
-      changeTitleMode(SHOWINTRO);
       break;
     default:
       break;

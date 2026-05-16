@@ -16,7 +16,6 @@ using tMode = enum _title_mode
   GAMEFIND = 10,					// 10 MULTIPLAYER, gamefinder.
   MULTILIMIT = 11,					// 11 MULTIPLAYER, Limit the multistuff.
   STARTGAME = 12,					// 12 Fire up the game
-  SHOWINTRO = 13,					// 13 reshow the intro
   QUIT = 14,						// 14 leaving game
   LOADSAVEGAME = 15,				// 15 loading a save game
   KEYMAP = 16,						// 16 keymap editor
@@ -130,7 +129,6 @@ BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
 
 #define FRONTEND_NEWGAME		20011		// single player
 #define FRONTEND_LOADGAME		20012
-#define FRONTEND_PLAYINTRO		20013
 
 //#define FRONTEND_MOUSESPEED		20014		// options
 #define FRONTEND_SCROLLSPEED	20015

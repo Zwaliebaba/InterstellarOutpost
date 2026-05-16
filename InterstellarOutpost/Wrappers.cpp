@@ -177,14 +177,6 @@ TITLECODE titleLoop(void)
       return RetCode;			// don't flip!
       break;
 
-    case SHOWINTRO:
-      Renderer::SetFogEnabled(FALSE);
-      Renderer::Present(ClearMode::Black);//flip to clear screen but not here//reshow intro video.
-      Renderer::Present(ClearMode::Black);//flip to clear screen but not here
-      changeTitleMode(TITLE);
-      RetCode = TITLECODE_SHOWINTRO;
-      break;
-
     default: Fatal("unknown title screen mode ");
   }
 

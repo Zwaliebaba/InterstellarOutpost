@@ -190,9 +190,6 @@
     <Filter Include="Assets\Texpages\Bdrops">
       <UniqueIdentifier>{254d3f75-b95d-4e86-b718-93e42a8ed379}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Assets\Texpages\Slides">
-      <UniqueIdentifier>{3e594341-6f97-4550-99a0-1495147add22}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Assets\Stats\Research">
       <UniqueIdentifier>{614868e8-2c34-4ab8-9ec9-b139c3fc9d2a}</UniqueIdentifier>
     </Filter>
@@ -6137,18 +6134,6 @@
     </Image>
     <Image Include="Assets\Texpages\Bdrops\missionend.dds">
       <Filter>Assets\Texpages\Bdrops</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Slides\slide1.dds">
-      <Filter>Assets\Texpages\Slides</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Slides\slide2.dds">
-      <Filter>Assets\Texpages\Slides</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Slides\slide3.dds">
-      <Filter>Assets\Texpages\Slides</Filter>
-    </Image>
-    <Image Include="Assets\Texpages\Slides\slide4.dds">
-      <Filter>Assets\Texpages\Slides</Filter>
     </Image>
     <Image Include="Assets\Texpages\Page-6-Features-Arizona.dds">
       <Filter>Assets\Texpages</Filter>
