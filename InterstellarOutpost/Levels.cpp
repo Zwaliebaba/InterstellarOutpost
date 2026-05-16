@@ -100,14 +100,14 @@ static bool levNeedsDataset(SWORD type)
 }
 
 // parse a level description data file (JSON)
-BOOL levParse(uint8_t* pBuffer, SDWORD size)
+BOOL levParse(const std::wstring& levelData)
 {
   JsonValue root;
-  std::string error;
-  if (!jsonParse(reinterpret_cast<const char*>(pBuffer), static_cast<size_t>(size), root, error))
-    Fatal("Level file parse error: {}", error);
+  std::wstring error;
+  if (!jsonParse(levelData.data(), levelData.size(), root, error))
+    Fatal("Level file parse error: {}", jsonNarrow(error));
 
-  const JsonValue& levels = root["levels"];
+  const JsonValue& levels = root[L"levels"];
   if (!levels.IsArray())
     Fatal("Level file parse error: missing \"levels\" array");
 
@@ -124,12 +124,12 @@ BOOL levParse(uint8_t* pBuffer, SDWORD size)
     psDataSet->game = -1;
     LIST_ADDEND(psLevels, psDataSet, LEVEL_DATASET);
 
-    const std::string& name = level["name"].AsString();
+    std::string name = jsonNarrow(level[L"name"].AsString());
     if (name.empty())
       Fatal("levParse: level entry has no name");
 
     // set the dataset type from the kind
-    const std::string& kind = level["kind"].AsString();
+    std::string kind = jsonNarrow(level[L"kind"].AsString());
     if (!levSetKind(psDataSet, kind))
       Fatal("levParse: unknown level kind '{}' for {}", kind, name);
 
@@ -153,21 +153,21 @@ BOOL levParse(uint8_t* pBuffer, SDWORD size)
     strcpy(psDataSet->pName, name.c_str());
 
     // a multiplayer type number overrides the dataset type
-    if (level.Has("type"))
+    if (level.Has(L"type"))
     {
-      int multiType = level["type"].AsInt();
+      int multiType = level[L"type"].AsInt();
       if (multiType < MULTI_TYPE_START)
         Fatal("levParse: invalid type number {} for {}", multiType, name);
       psDataSet->type = static_cast<SWORD>(multiType);
     }
 
-    if (level.Has("players"))
-      psDataSet->players = static_cast<SWORD>(level["players"].AsInt());
+    if (level.Has(L"players"))
+      psDataSet->players = static_cast<SWORD>(level[L"players"].AsInt());
 
     // the base dataset that must be loaded for this level
-    if (level.Has("dataset"))
+    if (level.Has(L"dataset"))
     {
-      const std::string& dataset = level["dataset"].AsString();
+      std::string dataset = jsonNarrow(level[L"dataset"].AsString());
       if (!levFindDataSet(dataset.c_str(), &psDataSet->psBaseData))
         Fatal("levParse: unknown dataset {} for {}", dataset, name);
     }
@@ -177,7 +177,7 @@ BOOL levParse(uint8_t* pBuffer, SDWORD size)
     }
 
     // the WRF/WDG data files in load order
-    const JsonValue& files = level["files"];
+    const JsonValue& files = level[L"files"];
     SDWORD currData = 0;
     for (size_t f = 0; f < files.Size(); f++)
     {
@@ -186,8 +186,8 @@ BOOL levParse(uint8_t* pBuffer, SDWORD size)
       if (currData >= LEVEL_MAXFILES)
         Fatal("levParse: too many data files for {}", name);
 
-      const bool isGame = entry.Has("game");
-      const std::string& fileName = isGame ? entry["game"].AsString() : entry["data"].AsString();
+      const bool isGame = entry.Has(L"game");
+      std::string fileName = jsonNarrow(isGame ? entry[L"game"].AsString() : entry[L"data"].AsString());
       if (fileName.empty())
         Fatal("levParse: empty data file entry for {}", name);
 

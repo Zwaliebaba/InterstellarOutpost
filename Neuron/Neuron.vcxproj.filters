@@ -153,12 +153,6 @@
     <ClCompile Include="HashTabl.cpp">
       <Filter>GameLib</Filter>
     </ClCompile>
-    <ClCompile Include="Parser_l.cpp">
-      <Filter>GameLib</Filter>
-    </ClCompile>
-    <ClCompile Include="Parser_y.cpp">
-      <Filter>GameLib</Filter>
-    </ClCompile>
     <ClCompile Include="PQueue.cpp">
       <Filter>GameLib</Filter>
     </ClCompile>
@@ -486,12 +480,6 @@
       <Filter>GameLib</Filter>
     </ClInclude>
     <ClInclude Include="maxpidef.h">
-      <Filter>GameLib</Filter>
-    </ClInclude>
-    <ClInclude Include="parser.h">
-      <Filter>GameLib</Filter>
-    </ClInclude>
-    <ClInclude Include="parser_y.h">
       <Filter>GameLib</Filter>
     </ClInclude>
     <ClInclude Include="PQueue.h">

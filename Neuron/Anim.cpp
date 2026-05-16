@@ -2,9 +2,12 @@
 #include "anim.h"
 #include "Transform.h"
 #include "maxpidef.h"
-#include "parser.h"
+#include "Json.h"
 
 ANIMGLOBALS g_animGlobals;
+
+/* running ID assigned to anims as they load; the anim config resets it */
+static int g_iCurAnimID = 0;
 
 BOOL anim_Init(GETSHAPEFUNC pGetShapeFunc)
 {
@@ -204,11 +207,66 @@ void anim_SetVals(char szFileName[], UWORD uwAnimID)
   strcpy(psAnim->szFileName, szFileName);
 }
 
+static VECTOR3D anim_ReadVector(const JsonValue& arr)
+{
+  VECTOR3D vec;
+  vec.x = arr[static_cast<size_t>(0)].AsInt();
+  vec.y = arr[static_cast<size_t>(1)].AsInt();
+  vec.z = arr[static_cast<size_t>(2)].AsInt();
+  return vec;
+}
+
+static void anim_LoadStates(const JsonValue& states)
+{
+  for (size_t i = 0; i < states.Size(); i++)
+  {
+    const JsonValue& state = states[i];
+    VECTOR3D vecPos = anim_ReadVector(state[L"pos"]);
+    VECTOR3D vecRot = anim_ReadVector(state[L"rotation"]);
+    VECTOR3D vecScale = anim_ReadVector(state[L"scale"]);
+    anim_AddFrameToAnim(state[L"frame"].AsInt(), vecPos, vecRot, vecScale);
+  }
+}
+
 BASEANIM* anim_LoadFromBuffer(const char* pBuffer, UDWORD size)
 {
-  if (ParseResourceFile(pBuffer, size) == FALSE)
+  std::wstring text = jsonWiden(pBuffer, size);
+  JsonValue root;
+  std::wstring error;
+  if (!jsonParse(text.data(), text.size(), root, error))
+    Fatal("anim_LoadFromBuffer: {}", jsonNarrow(error));
+
+  std::string model = jsonNarrow(root[L"model"].AsString());
+  std::string type = jsonNarrow(root[L"type"].AsString());
+  UWORD frames = static_cast<UWORD>(root[L"frames"].AsInt());
+  UWORD frameRate = static_cast<UWORD>(root[L"frameRate"].AsInt());
+
+  if (type == "frames")
   {
-    Fatal("anim_LoadFromBuffer: couldn't parse file\n");
+    /* single-object animation: one script of frame states */
+    anim_Create3D(model.data(), frames, frameRate, 1, ANIM_3D_FRAMES, static_cast<UWORD>(g_iCurAnimID));
+    anim_BeginScript();
+    anim_LoadStates(root[L"states"]);
+    anim_EndScript();
+    g_iCurAnimID++;
+  }
+  else if (type == "trans")
+  {
+    /* multi-object animation: one script per object */
+    const JsonValue& objects = root[L"objects"];
+    anim_Create3D(model.data(), frames, frameRate, static_cast<UWORD>(objects.Size()), ANIM_3D_TRANS,
+                  static_cast<UWORD>(g_iCurAnimID));
+    for (size_t i = 0; i < objects.Size(); i++)
+    {
+      anim_BeginScript();
+      anim_LoadStates(objects[i][L"states"]);
+      anim_EndScript();
+    }
+    g_iCurAnimID++;
+  }
+  else
+  {
+    Fatal("anim_LoadFromBuffer: unknown anim type '{}'", type);
   }
 
   /* loaded anim is at head of list */

@@ -971,13 +971,14 @@ static void dataAudioRelease(const void* pData)
   }
 }
 
-/* Copy a JSON string into a fixed-size buffer, truncating if necessary */
-static void jsonCopyString(char* pDest, size_t destSize, const std::string& src)
+/* Narrow a JSON wide string into a fixed-size buffer, truncating if necessary */
+static void jsonCopyString(char* pDest, size_t destSize, const std::wstring& src)
 {
   size_t count = src.size();
   if (count > destSize - 1)
     count = destSize - 1;
-  memcpy(pDest, src.data(), count);
+  for (size_t i = 0; i < count; i++)
+    pDest[i] = static_cast<char>(src[i]);
   pDest[count] = '\0';
 }
 
@@ -990,15 +991,16 @@ static BOOL dataAudioCfgLoad(const char* pBuffer, UDWORD size, void** ppData)
   if (audio_Disabled() == TRUE)
     return TRUE;
 
+  std::wstring text = jsonWiden(pBuffer, size);
   JsonValue root;
-  std::string error;
-  if (!jsonParse(pBuffer, size, root, error))
+  std::wstring error;
+  if (!jsonParse(text.data(), text.size(), root, error))
   {
-    DebugTrace("dataAudioCfgLoad: {}\n", error);
+    DebugTrace("dataAudioCfgLoad: {}\n", jsonNarrow(error));
     return FALSE;
   }
 
-  const JsonValue& tracks = root["tracks"];
+  const JsonValue& tracks = root[L"tracks"];
   if (!tracks.IsArray())
   {
     DebugTrace("dataAudioCfgLoad: missing \"tracks\" array\n");
@@ -1010,12 +1012,12 @@ static BOOL dataAudioCfgLoad(const char* pBuffer, UDWORD size, void** ppData)
     const JsonValue& track = tracks[i];
 
     char szFileName[100];
-    jsonCopyString(szFileName, sizeof(szFileName), track["file"].AsString());
+    jsonCopyString(szFileName, sizeof(szFileName), track[L"file"].AsString());
 
     int iDummyID;
-    BOOL bLoop = track["loop"].AsBool(false) ? TRUE : FALSE;
-    audio_SetTrackVals(szFileName, bLoop, &iDummyID, track["volume"].AsInt(), track["priority"].AsInt(),
-                       track["range"].AsInt(), 0);
+    BOOL bLoop = track[L"loop"].AsBool(false) ? TRUE : FALSE;
+    audio_SetTrackVals(szFileName, bLoop, &iDummyID, track[L"volume"].AsInt(), track[L"priority"].AsInt(),
+                       track[L"range"].AsInt(), 0);
   }
 
   return TRUE;
@@ -1042,15 +1044,16 @@ static BOOL dataAnimCfgLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   *ppData = nullptr;
 
+  std::wstring text = jsonWiden(pBuffer, size);
   JsonValue root;
-  std::string error;
-  if (!jsonParse(pBuffer, size, root, error))
+  std::wstring error;
+  if (!jsonParse(text.data(), text.size(), root, error))
   {
-    DebugTrace("dataAnimCfgLoad: {}\n", error);
+    DebugTrace("dataAnimCfgLoad: {}\n", jsonNarrow(error));
     return FALSE;
   }
 
-  const JsonValue& anims = root["anims"];
+  const JsonValue& anims = root[L"anims"];
   if (!anims.IsArray())
   {
     DebugTrace("dataAnimCfgLoad: missing \"anims\" array\n");
@@ -1062,8 +1065,8 @@ static BOOL dataAnimCfgLoad(const char* pBuffer, UDWORD size, void** ppData)
     const JsonValue& anim = anims[i];
 
     char szFileName[MAX_STR];
-    jsonCopyString(szFileName, sizeof(szFileName), anim["file"].AsString());
-    anim_SetVals(szFileName, static_cast<UWORD>(anim["id"].AsInt()));
+    jsonCopyString(szFileName, sizeof(szFileName), anim[L"file"].AsString());
+    anim_SetVals(szFileName, static_cast<UWORD>(anim[L"id"].AsInt()));
   }
 
   return TRUE;

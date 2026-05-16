@@ -402,34 +402,34 @@
     <None Include="Assets\Anims\anim.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\BLDerik.ani">
+    <None Include="Assets\Anims\BLDerik.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\cybd_run.ani">
+    <None Include="Assets\Anims\cybd_run.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\cybdpjmp.ani">
+    <None Include="Assets\Anims\cybdpjmp.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\cybdplnd.ani">
+    <None Include="Assets\Anims\cybdplnd.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\cybdprun.ani">
+    <None Include="Assets\Anims\cybdprun.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\FireKnee.ani">
+    <None Include="Assets\Anims\FireKnee.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\FlamFall.ani">
+    <None Include="Assets\Anims\FlamFall.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\RunAnim.ani">
+    <None Include="Assets\Anims\RunAnim.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\RunFlame.ani">
+    <None Include="Assets\Anims\RunFlame.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\walkanim.ani">
+    <None Include="Assets\Anims\walkanim.json">
       <Filter>Assets\Anims</Filter>
     </None>
     <None Include="Assets\Audio\audio.json">

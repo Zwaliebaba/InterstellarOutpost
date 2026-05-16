@@ -24,6 +24,6 @@ namespace Neuron
   class TextFile : public FileSys
   {
     public:
-      [[nodiscard]] static std::string ReadFile(const std::wstring& _fileName);
+      [[nodiscard]] static std::wstring ReadFile(const std::wstring& _fileName);
   };
 }
