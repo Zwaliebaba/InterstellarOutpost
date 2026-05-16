@@ -6,9 +6,18 @@ script pipeline with a hand-written, C++23, x64-clean interpreter.
 Scope decisions confirmed with the team:
 
 - **Refreshed syntax** — the language gets a cleaner surface syntax, and the
-  ~202 existing asset files are converted to it (not kept byte-identical).
-- **Full rewrite** — new lexer, parser, IR, interpreter, and event scheduler.
-  Nothing of the lex/yacc pipeline or the `UDWORD`-bytecode VM survives.
+  existing asset files are converted to it (not kept byte-identical).
+- **Full rewrite** — new lexer, parser, typed AST, interpreter, and event
+  scheduler. Nothing of the lex/yacc pipeline or the `UDWORD`-bytecode VM
+  survives.
+- **One unified script file** — the program (`.slo`) and its value/instance
+  file (`.vlo`) are merged into a single common script format with a single
+  parser. The two-format / two-parser split is gone.
+- **No pause/resume** — the `pause`/mid-event-suspend feature is *removed*. The
+  project is moving to an MMO model that does not support pausing; events run
+  start-to-finish each time their trigger fires.
+- **Save-format break is acceptable** — no need to keep old saved games
+  loadable across the rewrite.
 - **Scripts only** — this plan covers `script.l`/`script.y` (`.slo`) and the
   `ScriptVals` value-file parser (`.vlo`). The sibling `Resource.l/.y` and
   `StrRes.l/.y` parsers are noted as related future work but are out of scope.
@@ -28,7 +37,11 @@ The game has two file types, both currently parsed by generated flex/bison C:
 | `.vlo` | A *value file*: names a `.slo`, supplies initial values for its `public` variables, and either `run`s the script or stores it. | `InterstellarOutpost/ScriptVals_l.cpp` + `ScriptVals_y.cpp` (generated) |
 
 Asset inventory: **69 `.slo`** files and **133 `.vlo`** files under
-`InterstellarOutpost/Assets/Script/**` and `Assets/Multiplay/Script/**`.
+`InterstellarOutpost/Assets/Script/**` and `Assets/Multiplay/Script/**`. The
+133 `.vlo` files reference only 69 distinct `.slo` programs — the `.vlo` is an
+*instance* of a program: the same AI script run for several players with
+different parameters. Some programs are shared widely (`genexp.slo` by 21
+`.vlo` files, `genbet.slo` by 12, `vtols.slo` by 10, `skirmishai.slo` by 8).
 
 ### 1.1 The pipeline
 
@@ -75,21 +88,28 @@ The engine receives these via `scriptSetTypeTab`, `scriptSetFuncTab`, etc.
 vocabulary" split** — otherwise every gameplay function table entry has to be
 rewritten too, which is out of scope.
 
-### 1.3 The runtime semantics that must be preserved
+### 1.3 Runtime semantics — kept vs dropped
 
-These behaviours are load-bearing and the new design must reproduce them:
+**Kept** (the new design must reproduce these exactly):
 
-- **Triggers**: `init` (fires once), `wait`/`every` (timed), `code` (a boolean
-  condition checked each tick), and callback triggers fired by game events.
+- **Triggers**: `init` (fires once), `wait`/`every` (timed — `wait` fires once
+  after a delay, `every` repeats), `code` (a boolean condition tested each
+  tick), and callback triggers fired by game events.
 - **Events** bound to triggers; an event runs when its trigger fires.
-- **Pause / resume**: `pause` and `wait` suspend an event *mid-execution*. The
-  VM records an instruction offset (`OP_PAUSE` → `eventAddPauseTrigger`) and the
-  scheduler later resumes the event at that exact offset. This is the single
-  hardest constraint on the new execution model.
 - **Tick scheduling**: `eventProcessTriggers(currTime)` runs on a fixed tick
   (`SCR_TICKRATE = 100`).
-- **Save/load**: `EvntSave.cpp` serialises live contexts and active triggers;
-  `SCR_VAL_SAVE`/`SCR_VAL_LOAD` hooks per user type persist variable values.
+- **Save/load** of live contexts: variable values and which triggers are
+  active. (`EvntSave.cpp` — rewritten, not deleted.)
+
+**Dropped** (per the MMO direction — no pause support):
+
+- The **`pause` statement** and mid-event suspension (`OP_PAUSE`,
+  `eventAddPauseTrigger`, the `TR_PAUSE` trigger type). Events now always run
+  from their first statement to their last within a single tick; there is no
+  "resume an event partway through its code" path.
+- This removes the single hardest constraint on the execution model — see
+  §4.4. `wait`/`every` triggers are unaffected: they *start* an event afresh,
+  they never suspend one.
 
 ---
 
@@ -105,6 +125,8 @@ These behaviours are load-bearing and the new design must reproduce them:
 - The generated code needs `#pragma warning(disable: ...)` and `--no-lines`
   hacks, uses `name-prefix` (`scr_`, `scrv_`) global-namespace mangling, and is
   effectively unreadable/unmaintainable.
+- There are **two** parsers (`script.*` and `ScriptVals.*`) for what is
+  conceptually one script system — double the surface for no benefit.
 
 ### 2.2 x64 is structurally blocked by the current design
 
@@ -124,22 +146,21 @@ including pointers:
   `void* oval`; the VM copies values as `DWORD`.
 
 None of this can be patched incrementally — the "every value is a `UDWORD`"
-assumption is the architecture. A clean x64 build needs a value model and an
-instruction model that are pointer-width-correct by construction. That is the
-rewrite.
+assumption is the architecture. A clean x64 build needs a value model that is
+pointer-width-correct by construction. That is the rewrite.
 
 ### 2.3 C++23 opportunity
 
 A hand-written interpreter in modern C++ lets the value type be a
-`std::variant`, lets diagnostics use `std::format`/`std::expected`, lets the IR
-be a typed `std::vector<Instruction>` instead of bit-packed `UDWORD`s, and
-removes the `BOOL`/`UDWORD`/`MALLOC` legacy idioms that `modern.md` is already
-retiring elsewhere.
+`std::variant`, lets diagnostics use `std::format`/`std::expected`, and removes
+the `BOOL`/`UDWORD`/`MALLOC` legacy idioms that `modern.md` is already retiring
+elsewhere. With pause/resume gone, the runtime can be a direct AST tree-walker —
+no bytecode, no IR, no disassembler — which is both simpler and more extensible.
 
-> **No on-disk binary format is needed.** Scripts are compiled from source at
-> load time; there is no serialized compiled-script file to keep
-> backward-compatible. This removes a whole class of format-versioning concerns
-> and is why the new IR can be a plain in-memory C++ structure.
+> **No on-disk binary format is needed.** Scripts are parsed from source at load
+> time; there is no serialized compiled-script file to keep
+> backward-compatible. This is why the in-memory program can be a plain
+> type-checked AST.
 
 ---
 
@@ -150,14 +171,16 @@ retiring elsewhere.
 1. Delete lex/yacc entirely from the script path: `script.l`, `script.y`, the
    generated `Script_l/_y`, `ScriptVals_l/_y`, and the `LexYacc/` script
    artifacts.
-2. A hand-written lexer + recursive-descent parser, a typed AST, a typed IR,
-   and a pointer-width-correct interpreter — all C++23, x64-clean, x86-clean.
-3. Preserve every runtime semantic in §1.3, including pause/resume and
-   save/load.
+2. A hand-written lexer + recursive-descent parser, a typed AST, a name/type
+   checker, and a pointer-width-correct tree-walking interpreter — all C++23,
+   x64-clean, x86-clean.
+3. Preserve the kept runtime semantics in §1.3; drop pause/resume.
 4. Preserve the engine/game split in §1.2 — the game keeps registering its
    vocabulary; only the *mechanism* of registration is modernized.
-5. A refreshed, cleaner language surface, with all 202 asset files converted.
-6. Make adding a language feature (new operator, new statement, new builtin) a
+5. **One unified script file format** with one parser, replacing the
+   `.slo`+`.vlo` pair.
+6. A refreshed, cleaner language surface, with all asset files converted.
+7. Make adding a language feature (new operator, new statement, new builtin) a
    localized change, not a grammar-file regeneration.
 
 **Non-goals**
@@ -166,6 +189,7 @@ retiring elsewhere.
 - Changing what the gameplay functions in `ScriptFuncs.cpp` *do*.
 - An on-disk compiled-script format.
 - A new scripting *paradigm* (it stays an imperative, event-driven language).
+- Keeping old saved games loadable (a save break is accepted).
 
 ---
 
@@ -173,41 +197,45 @@ retiring elsewhere.
 
 ### 4.1 Module layout
 
-New code lives in a `Neuron/Script/` folder (engine side); the `.vlo` loader
-stays game-side because it depends on game tables.
+New code lives in a `Neuron/Script/` folder (engine side). Because the `.slo`
+and `.vlo` formats are merged into one, there is now **one parser** — the
+separate game-side value-file parser disappears entirely.
 
 | New file | Replaces | Role |
 | --- | --- | --- |
 | `Neuron/Script/ScriptDiag.h` | `scr_error` machinery | `std::expected`-based diagnostics: source location, message, severity. |
-| `Neuron/Script/ScriptLexer.{h,cpp}` | `script.l` / `Script_l.cpp` | Source text → `std::vector<Token>`. |
-| `Neuron/Script/ScriptAst.h` | (new) | AST node structs for declarations, statements, expressions. |
-| `Neuron/Script/ScriptParser.{h,cpp}` | `script.y` / `Script_y.cpp` | Tokens → AST. Recursive-descent + Pratt expression parser. |
-| `Neuron/Script/ScriptSema.{h,cpp}` | type-checking rules embedded in `script.y` | Name resolution, type checking, type-equivalence. |
+| `Neuron/Script/ScriptLexer.{h,cpp}` | `script.l` / `Script_l.cpp` / `ScriptVals_l.cpp` | Source text → `std::vector<Token>`. |
+| `Neuron/Script/ScriptAst.h` | (new) | AST node structs for declarations, statements, expressions, and the instance/value section. |
+| `Neuron/Script/ScriptParser.{h,cpp}` | `script.y` / `Script_y.cpp` / `ScriptVals_y.cpp` | Tokens → AST. Recursive-descent + Pratt expression parser. One parser for the whole unified format. |
+| `Neuron/Script/ScriptSema.{h,cpp}` | type-checking rules embedded in the grammars | Name resolution, type checking, type-equivalence; produces a `ScriptProgram`. |
 | `Neuron/Script/ScriptValue.h` | `INTERP_VAL` | Pointer-width-correct tagged value. |
-| `Neuron/Script/ScriptProgram.h` | `SCRIPT_CODE` / `Interp.h` IR | Typed IR: `std::vector<Instruction>`, trigger/event tables. |
-| `Neuron/Script/ScriptCompiler.{h,cpp}` | codegen macros in `script.y` | AST → IR lowering. |
-| `Neuron/Script/ScriptInterpreter.{h,cpp}` | `Interp.cpp` + `Stack.cpp` | Resumable IR walker + operand stack. |
-| `Neuron/Script/ScriptEvents.{h,cpp}` | `Event.cpp` | Trigger/event scheduler, contexts, pause/resume. |
+| `Neuron/Script/ScriptProgram.h` | `SCRIPT_CODE` | The type-checked program: AST root + global/trigger/event/array tables; the thing a context is created from. |
+| `Neuron/Script/ScriptInterpreter.{h,cpp}` | `Interp.cpp` + `Stack.cpp` | Tree-walking evaluator + native-call argument buffer. |
+| `Neuron/Script/ScriptEvents.{h,cpp}` | `Event.cpp` | Trigger/event scheduler and contexts. |
 | `Neuron/Script/ScriptEngine.{h,cpp}` | `Script.h` / `Script.cpp` | Public facade + game-vocabulary registration API. |
-| `Neuron/Script/ScriptDump.{h,cpp}` | `CodePrint.cpp` | Human-readable IR/AST dump (debug only). |
-| `InterstellarOutpost/ScriptValueFile.{h,cpp}` | `ScriptVals_l/_y.cpp` | Hand-written `.vlo` parser, replaces `scrv_parse`. |
+| `Neuron/Script/ScriptDump.{h,cpp}` | `CodePrint.cpp` | Human-readable AST/program dump (debug only). |
+
+Note there is **no `ScriptCompiler` and no IR**: with pause/resume gone the
+interpreter walks the type-checked AST directly. `ScriptProgram` *is* the
+"compiled" artifact.
 
 `Neuron/Script.h`, `Script.cpp`, `Interp.h`, `Interp.cpp`, `Stack.h`,
 `Stack.cpp`, `Event.h`, `Event.cpp`, `Parse.h`, `CodePrint.h`, `CodePrint.cpp`
 are deleted once callers move to `ScriptEngine.h`. `EvntSave.cpp` is rewritten
-against the new context/trigger structs (it is not deleted — save/load stays).
+against the new context/trigger structs (save/load stays). The game-side
+`ScriptVals.cpp` keeps its runtime bookkeeping (context store, base-pointer
+list, `ST_GROUP` helpers) rewritten against the new types, but loses its
+parser-facing API (`scrv_parse`, `scrvSetInputBuffer`, `scrvLookUp*`).
 
 ### 4.2 Pipeline
 
 ```
-.slo text
-  └─► Lexer ──► tokens ──► Parser ──► AST ──► Sema ──► Compiler ──► ScriptProgram (IR)
-                                                                        │
-.vlo text ─► ScriptValueFile parser ─► instance request ────────────────┤
-                                                                        ▼
-                                              ScriptEngine::createContext()
-                                                                        ▼
-                                  ScriptEvents (scheduler) ─► ScriptInterpreter (IR walker)
+unified .script text
+   └─► Lexer ──► tokens ──► Parser ──► AST ──► Sema ──► ScriptProgram
+                                                             │
+                                          ScriptEngine::createContext()
+                                                             ▼
+                              ScriptEvents (scheduler) ─► ScriptInterpreter (AST walker)
 ```
 
 Every stage returns `std::expected<T, ScriptDiag>` so a parse/type error is a
@@ -231,80 +259,69 @@ struct ScriptValue {
 
 Key property: the object case is `void*` — **native pointer width**. There is
 no path where a pointer is squeezed into 32 bits. References (the old `VAL_REF`)
-become a distinct `ScriptValue*`-carrying variant alternative rather than a
-flag bit smuggled into the type enum.
+become a distinct variant alternative (a pointer to a `ScriptValue`) rather than
+a flag bit smuggled into the type enum.
 
 This replaces `INTERP_VAL` and its 32/64-bit union aliasing. The per-user-type
-`SCR_VAL_SAVE`/`SCR_VAL_LOAD` hooks survive unchanged in spirit — they are
-re-expressed against `ScriptValue`.
+`SCR_VAL_SAVE`/`SCR_VAL_LOAD` hooks survive in spirit — re-expressed against
+`ScriptValue`.
 
-### 4.4 The instruction model — typed IR, no bit-packing
+### 4.4 Execution model — tree-walking interpreter
 
-```cpp
-// ScriptProgram.h
-enum class Op : uint8_t {
-    PushConst, PushGlobal, PopGlobal, PushArray, PopArray, PushRef,
-    Call, VarCall, Jump, JumpIfFalse, JumpIfTrue,
-    BinaryOp, UnaryOp, Exit, Pause
-};
+With the `pause` feature removed, an event always runs to completion in one
+call. The interpreter is therefore a straightforward recursive AST walker:
 
-struct Instruction {
-    Op            op;
-    BinUnOp       subOp;       // for BinaryOp/UnaryOp
-    uint32_t      operand;     // index: const-pool / global / jump target / func table
-    ScriptValue   inlineConst; // for PushConst (typed, pointer-safe)
-};
+- Expressions evaluate by recursion, each returning a `ScriptValue`.
+- Statements (`if`, `while`, assignment, call) execute by recursion over the
+  AST; no instruction pointer, no operand stack for control flow.
+- The infinite-loop guard is kept as a per-run statement/step counter
+  (equivalent to today's `INTERP_MAXINSTRUCTIONS`).
+- **Native function calls** keep the existing contract: `asFuncTable` functions
+  read their parameters off a stack via `stackPopParams` and push results via
+  `stackPushResult`. So the interpreter keeps a small `ScriptValue` *argument
+  buffer* — pointer-correct — that those calls use. This is the only "stack"
+  that remains, and it exists purely so the hundreds of functions in
+  `ScriptFuncs.cpp` need **zero changes**.
 
-struct ScriptProgram {
-    std::vector<Instruction>          code;
-    std::vector<TriggerDesc>          triggers;
-    std::vector<EventDesc>            events;     // each: code range [begin,end)
-    std::vector<TypeId>               globalTypes;
-    std::vector<ArrayDesc>            arrays;
-    std::vector<std::string>          debugNames; // names, line table
-};
-```
+This is simpler than the old bytecode VM and the previously-considered IR: no
+`OPCODE` enum, no `aOpSize`, no bit-packing (`OPCODE_SHIFT`, `VAL_REF`,
+`ARRAY_DIMENSION_SHIFT`), no disassembler. Adding a statement type is "add an
+AST node + a parse function + an `eval`/`exec` case" — see §8.
 
-Crucially: **functions are referenced by index into a registered function
-table**, never by raw pointer in the code stream. `Op::Call`'s `operand` is an
-index; the interpreter resolves it through `ScriptEngine`'s function registry.
-This is what makes the IR x64-clean *and* relocatable/save-safe.
-
-Pause/resume stays trivial: a suspended event stores `{eventIndex,
-instructionIndex}` — both plain integers — exactly as `OP_PAUSE` does today,
-just without pointer hazards.
-
-> **Execution-model note.** A flat IR walker is chosen over a pure AST
-> tree-walker specifically because pause/resume needs a cheap, serialisable
-> "where was I" cursor. An instruction index is that cursor. A tree-walker would
-> need coroutines or an explicit continuation stack to resume mid-event;
-> C++23 coroutines were considered and rejected as heavier than the problem
-> needs and harder to save/restore. The IR is *typed C++ structs*, not
-> bit-packed `UDWORD`s — so it keeps the resumability of bytecode without the
-> x64 hazards.
+> Why a tree-walker is now the right call: the only reason the old design
+> needed a flat instruction stream with a saveable instruction pointer was
+> pause/resume — an event could suspend mid-code and had to remember "where was
+> I." Without that feature there is nothing to resume, so the IR layer earns
+> nothing and is dropped.
 
 ### 4.5 Event scheduler
 
-`ScriptEvents` is a direct re-expression of `Event.cpp` against the new types:
-contexts own a `std::vector<ScriptValue>` of globals (replacing the
-`VAL_CHUNK` linked list), active triggers live in a container keyed by
-next-test-time, callbacks fire by `TriggerType` id. The scheduling *algorithm*
-(init → code/timed triggers → callbacks, on a 100ms tick) is preserved exactly;
-only the data structures are modernized. `eventProcessTriggers`,
-`eventFireCallbackTrigger`, `eventAddPauseTrigger` keep equivalent entry points
-on `ScriptEngine`.
+`ScriptEvents` is a re-expression of `Event.cpp` against the new types:
+contexts own a `std::vector<ScriptValue>` of globals (replacing the `VAL_CHUNK`
+linked list), active triggers live in a container keyed by next-test-time,
+callbacks fire by trigger id. The scheduling *algorithm* (init → code/timed
+triggers → callbacks, on a 100ms tick) is preserved — minus the `TR_PAUSE`
+case, which is deleted outright. `eventProcessTriggers`,
+`eventFireCallbackTrigger`, `eventNewContext` keep equivalent entry points on
+`ScriptEngine`.
 
 ---
 
-## 5. The refreshed language
+## 5. The unified script format
+
+### 5.1 One file, two sections
+
+Today a runnable unit is a `.vlo` + the `.slo` it names. The unified format
+puts both in one file. A script file has an optional **program section**
+(declarations, triggers, events, code) and an optional **instance section**
+(initial values + run/store directive). The new file extension is `.script`
+(final choice in Phase 0; `.slo` could be reused if preferred).
 
 The current language is already C-like; the refresh is about consistency and
-removing the parts that exist only because of lex/yacc, not about a new
-paradigm. Goal: a script reads obviously to anyone who knows C/TypeScript.
+removing the parts that exist only because of lex/yacc, not a new paradigm.
+Goal: a script reads obviously to anyone who knows C/TypeScript.
 
-### 5.1 `.slo` — proposed surface syntax
-
-Old:
+Old `.slo`:
 
 ```
 public  int       player;
@@ -316,20 +333,31 @@ trigger factTrig(every, 100);
 event factEvnt(factTrig)
 {
     if (not (buildingDestroyed(factID[n], player)))
-    {
         buildDroid(build[n], fact[n], player, 1);
-    }
     n = n + 1;
 }
 ```
 
-Refreshed (illustrative — final grammar is a design deliverable of Phase 1):
+Old `.vlo` (separate file):
 
 ```
-// Player 0 factory script
-var player   : int;          // 'var' = public/shared, the common case
-var fact     : Structure[4];
-local n      : int;          // 'local' replaces 'private'
+script "demo_p1.slo"
+run
+{
+    player   INT       1
+    fact[0]  STRUCTURE 36
+    build[0] TEMPLATE  "NP-L-RocketPod-Wheels"
+}
+```
+
+Refreshed, unified (illustrative — final grammar is a Phase 0 deliverable):
+
+```
+// demo_p1.script  — Player 1 factory script
+
+var player : int;          // 'var' = shared/public, the common case
+var fact   : Structure[4];
+local n    : int;          // 'local' replaces 'private'
 
 trigger factTrig = every(100);
 
@@ -340,65 +368,70 @@ on factTrig {
     n += 1;
 }
 
-on init {
-    setPowerLevel(power, player);
+on init { setPowerLevel(power, player); }
+
+// instance section: initial values for this script's run
+instance run {
+    player   = 1;
+    fact[0]  = 36;
+    build[0] = "NP-L-RocketPod-Wheels";
 }
 ```
 
-Refresh decisions to lock down in the Phase 1 grammar doc:
+Refresh decisions to lock down in the Phase 0 grammar doc:
 
-- One comment style decision (keep both `//` and `/* */` — cheap, familiar).
-- `&&` / `||` / `!` as the canonical operators; keep `and`/`or`/`not` as
-  accepted aliases during transition, then drop.
+- Keep both `//` and `/* */` comments (cheap, familiar).
+- `&&` / `||` / `!` canonical; `and`/`or`/`not` accepted as aliases during
+  transition, then dropped.
 - Compound assignment (`+=`, `-=`) — small, high-value addition.
-- `var` / `local` instead of `public` / `private` (the old names were
-  storage-class jargon, not visibility).
-- `on <trigger> { ... }` instead of `event name(trigger) { ... }` — events are
-  rarely referenced by name; where they are (linking), allow `on name@trigger`.
+- `var` / `local` instead of `public` / `private` (storage-class jargon → plain
+  visibility words).
+- `on <trigger> { ... }` instead of `event name(trigger) { ... }`.
 - Type names normalized to `PascalCase` (`Structure`, `Droid`, `Template`).
 - `true`/`false` lowercase canonical; `TRUE`/`FALSE` accepted then dropped.
+- `instance run { ... }` / `instance store "id" { ... }` for the value section,
+  replacing the `.vlo`'s `run` / `store` directives.
 
-The language stays statically typed against the game's type table; the type
-checker (`ScriptSema`) is where `SCR_USER_TYPES` and `TYPE_EQUIV` equivalence
-rules are enforced.
+The language stays statically typed against the game's type table; `ScriptSema`
+is where `SCR_USER_TYPES` and `TYPE_EQUIV` equivalence rules are enforced.
 
-### 5.2 `.vlo` — proposed surface syntax
+### 5.2 Merging the files — the `import` rule
 
-`.vlo` is pure data (bind a script + initial values). Refreshed sketch:
+133 `.vlo` reference only 69 `.slo`; some `.slo` are shared by up to 21 `.vlo`.
+Inlining a shared program into every instance would duplicate it 21×. So the
+unified format supports a one-line **`import`** of a shared program module, and
+the conversion (§5.3) applies this rule:
 
-```
-script "demo_p1.slo"
-run                          // or: store "id"
-{
-    player  : int        = 1;
-    power   : int        = 10000;
-    fact[0] : Structure  = 36;
-    build[0]: Template   = "NP-L-RocketPod-Wheels";
-}
-```
+- A `.slo` referenced by **exactly one** `.vlo` → the two are **fully merged**
+  into a single self-contained `.script` file (program + `instance` section).
+  This is the majority of the long tail.
+- A `.slo` referenced by **several** `.vlo` → the program becomes a shared
+  module `foo.script` (program section only); each former `.vlo` becomes a thin
+  `.script` that does `import "foo.script";` then carries only its `instance`
+  section.
 
-This stays in the same lexer/parser family as `.slo` (shared `Token`/`Lexer`),
-so `ScriptValueFile` reuses `ScriptLexer` rather than carrying its own. JSON was
-considered for `.vlo` since it is data, but rejected to keep one lexer, one
-diagnostic format, and `[index]` array-element syntax that JSON lacks.
+Net result: roughly 59 fully-merged files + ~10 shared module files + ~74 thin
+instance files (~143 files), with **zero program-text duplication** and one
+file format throughout. `import` is a small, well-understood feature and is
+itself a useful extensibility primitive (shared libraries of helper events).
 
-### 5.3 Transition strategy for the 202 asset files
+### 5.3 Conversion of existing assets
 
-To de-risk the asset conversion:
+To de-risk the change:
 
-1. **Phase 1 — dual-accept.** The new parser accepts the *old* `.slo`/`.vlo`
-   syntax first (it must, to validate the parser against real files before any
-   conversion). The old lex/yacc output is deleted only once the new parser
-   round-trips every asset.
-2. **Phase 5 — one-time batch convert.** A `Tools/scriptconv` mode (the parser
-   compiled as a CLI) reads each old-syntax file and emits the refreshed
-   syntax. Run once over all 202 files; commit the converted assets.
-3. **Phase 6 — drop old-syntax support** from the parser. The accepted-alias
-   set (`and`/`TRUE`/`public`/…) is removed; the grammar is the refreshed one
+1. **Phase 1 — dual-accept.** The new parser first accepts the *old*
+   `.slo`+`.vlo` syntax (both forms — it is one parser now). The old lex/yacc
+   output is deleted only once the new parser round-trips every asset.
+2. **Phase 5 — one-time batch convert + merge.** A `scriptconv` mode (the
+   parser compiled as a CLI) reads each old `.slo`/`.vlo` pair and emits the
+   refreshed unified syntax, applying the §5.2 import/inline rule. Run once;
+   commit the converted `.script` assets and delete the old `.slo`/`.vlo`.
+3. **Phase 6 — drop old-syntax support** from the parser; remove the accepted
+   aliases (`and`/`TRUE`/`public`/…). The grammar is the refreshed unified one
    only.
 
-This means at no single commit is the game un-runnable: old syntax works until
-the converted assets land, then only new syntax is needed.
+At no single commit is the game un-runnable: old syntax works until the
+converted assets land, then only the new syntax is needed.
 
 ---
 
@@ -438,18 +471,18 @@ feeds each row to a `registerXxx` call instead of a single `scriptSetXxxTab`
 pointer hand-off. This is a mechanical change to one function and keeps the
 several-hundred-row tables exactly as authored.
 
-The parser/`ScriptSema` query the engine's registries (by name) instead of the
-old `scriptLookUpType`/`scriptLookUpVariable`/`scriptLookUpFunction` globals.
-Name lookup moves from "lexer side-effect" to "explicit symbol-table query in
-the parser" — which also fixes a real fragility: today the *lexer* classifies
+`ScriptSema` queries the engine's registries (by name) instead of the old
+`scriptLookUpType`/`scriptLookUpVariable`/`scriptLookUpFunction` globals. Name
+lookup moves from "lexer side-effect" to "explicit symbol-table query in the
+parser/sema" — which also fixes a real fragility: today the *lexer* classifies
 identifiers, so the grammar depends on table state mid-parse.
 
-`NativeFn` signature: the old `SCRIPT_FUNC = BOOL(*)()` reads parameters by
-side-effect off the global stack (`stackPopParams`). The new `NativeFn` can keep
-that contract initially (`bool(ScriptInterpreter&)`) so `ScriptFuncs.cpp`'s
-~hundreds of functions need not change in this project — only `stackPopParams`/
-`stackPushResult` are re-implemented against `ScriptValue` with pointer-correct
-overloads. Modernizing the function *bodies* is explicitly out of scope.
+`NativeFn` keeps the old `SCRIPT_FUNC` contract — parameters read by
+side-effect off the argument buffer (`stackPopParams`), result pushed
+(`stackPushResult`) — so `ScriptFuncs.cpp`'s functions need no changes. Only
+`stackPopParams`/`stackPushResult` are re-implemented against `ScriptValue`
+with pointer-correct overloads. Modernizing the function *bodies* is out of
+scope.
 
 ---
 
@@ -457,16 +490,15 @@ overloads. Modernizing the function *bodies* is explicitly out of scope.
 
 The rewrite is "done for x64" when all of these hold:
 
-- [ ] No function pointer is ever stored in the IR; `Op::Call` uses a table
-      index (`uint32_t`).
+- [ ] No function pointer is ever stored in script data; native functions are
+      resolved through `ScriptEngine`'s registry / a registered `NativeFn`.
 - [ ] `ScriptValue`'s object case is `void*`; no 32-bit truncation path exists.
 - [ ] `stackPushResult` / `stackPopParams` have pointer-correct overloads and
       no `SDWORD`-carries-a-pointer signature remains.
-- [ ] `eventSetContextVar` / `eventGetContextVal` exchange `ScriptValue`, not
-      `UDWORD data`.
+- [ ] Context variable get/set exchange `ScriptValue`, not `UDWORD data`.
 - [ ] `EvntSave.cpp` serialises indices and typed values, never raw pointers.
-- [ ] No `INTERP_TYPE`/`OPCODE` bit-packing (`OPCODE_SHIFT`, `VAL_REF`,
-      `ARRAY_DIMENSION_SHIFT`) survives — fields are separate struct members.
+- [ ] No `INTERP_TYPE`/`OPCODE` bit-packing survives — AST/program fields are
+      separate, properly-typed struct members.
 - [ ] Builds clean with `/std:c++latest` (already set per `modern.md` §0) for
       **both** x86 and x64 configurations of `Neuron.vcxproj` and
       `InterstellarOutpost.vcxproj`.
@@ -480,19 +512,20 @@ The rewrite is "done for x64" when all of these hold:
 The rewrite should make these one-file changes:
 
 - **New builtin function**: add a row to `asFuncTable[]` in `ScriptTabs.cpp`.
-  No grammar, no engine change. (Already true in spirit; the rewrite keeps it.)
-- **New operator**: add a `BinUnOp` enum value, a Pratt-table row in
-  `ScriptParser`, a `case` in `ScriptInterpreter::binaryOp`. Three localized
-  edits, no codegen tool.
-- **New statement** (e.g. `for`): add an AST node, a parse function, a
-  `compile` case. The recursive-descent parser makes this additive.
+  No grammar, no engine change.
+- **New operator**: add an enum value, a Pratt-table row in `ScriptParser`, and
+  an `eval` case in `ScriptInterpreter`. Three localized edits, no codegen tool.
+- **New statement** (e.g. `for`): add an AST node, a parse function, an `exec`
+  case. The recursive-descent parser makes this additive.
 - **New user type**: add to `SCR_USER_TYPES` and `asTypeTable[]` — unchanged
   from today.
-- **Diagnostics**: every stage already threads `ScriptDiag`; a new check is a
-  new `std::expected` early-return.
+- **Shared script libraries**: `import` (added in §5.2) lets common events live
+  in one module instead of being copy-pasted.
+- **Diagnostics**: every stage threads `ScriptDiag`; a new check is a new
+  `std::expected` early-return.
 
-A short `Neuron/Script/README.md` (or a section appended here) should document
-"to add X, touch Y" once the code lands.
+A short `Neuron/Script/README.md` should document "to add X, touch Y" once the
+code lands.
 
 ---
 
@@ -503,17 +536,17 @@ every phase boundary.
 
 | Phase | Work | Exit criterion |
 | --- | --- | --- |
-| **0. Grammar spec** | Write the refreshed `.slo`/`.vlo` grammar (EBNF) + the old→new mapping table. No code. | Team sign-off on the grammar doc. |
-| **1. Lexer + parser, old syntax** | `ScriptLexer`, `ScriptAst`, `ScriptParser` accepting the **current** syntax. CLI harness. | Parses all 69 `.slo` + 133 `.vlo` with no errors; AST dumps look right. |
-| **2. Sema + compiler + IR** | `ScriptSema`, `ScriptValue`, `ScriptProgram`, `ScriptCompiler`. | Every asset compiles to IR; `ScriptDump` output cross-checked against `CodePrint` for a sample set. |
-| **3. Interpreter + events** | `ScriptInterpreter`, `ScriptEvents`, `ScriptEngine` facade; rewrite `EvntSave` against new structs. | New engine runs a script context start-to-finish, incl. pause/resume and a callback. |
-| **4. Wire into the game** | `ScriptTabs.cpp` `scrTabInitialize` feeds `registerXxx`; `ScriptValueFile` replaces `ScriptVals_l/_y`; `Data.cpp` calls the new facade. Delete `Script_l/_y`, `ScriptVals_l/_y`, `Interp`, `Stack`, `Event`, `CodePrint`, `Parse.h`, `Script.h/.cpp`; update both `.vcxproj`. | Game boots, loads a campaign mission, AI scripts run, save/load works — **old-syntax assets still in place.** |
-| **5. Convert assets** | Run `scriptconv` over all 202 files; commit refreshed-syntax assets. | Game runs identically on converted assets. |
-| **6. Drop old syntax** | Remove transitional aliases from the parser; delete `LexYacc/script.*`, `Script_l.c`, `script_y.*`, `Script_y.output`. | Parser accepts only the refreshed grammar; `git grep` finds no lex/yacc in the script path. |
+| **0. Grammar spec** | Write the refreshed unified grammar (EBNF), the file extension, the `import` semantics, and the old→new mapping. No code. | Team sign-off on the grammar doc. |
+| **1. Lexer + parser** | `ScriptLexer`, `ScriptAst`, `ScriptParser` accepting the **current** `.slo` and `.vlo` syntax. CLI harness. | Parses all 69 `.slo` + 133 `.vlo` with no errors; AST dumps look right. |
+| **2. Sema + program** | `ScriptSema`, `ScriptValue`, `ScriptProgram`. Name resolution and type checking against the game tables. | Every asset type-checks to a `ScriptProgram`. |
+| **3. Interpreter + events** | `ScriptInterpreter` (tree-walker + arg buffer), `ScriptEvents`, `ScriptEngine` facade; rewrite `EvntSave` against new structs. | New engine runs a context start-to-finish, incl. timed triggers and a callback. |
+| **4. Wire into the game** | `ScriptTabs.cpp` `scrTabInitialize` feeds `registerXxx`; `Data.cpp` calls the new facade; `ScriptVals.cpp` bookkeeping ported. Delete `Script_l/_y`, `ScriptVals_l/_y`, `Interp`, `Stack`, `Event`, `CodePrint`, `Parse.h`, `Script.h/.cpp`; update both `.vcxproj`. | Game boots, loads a campaign mission, AI scripts run, save/load works — **old-syntax assets still in place.** |
+| **5. Convert + merge assets** | Run `scriptconv` over all 202 files; emit unified `.script` files per the §5.2 rule; commit them; delete old `.slo`/`.vlo`. | Game runs identically on the converted unified assets. |
+| **6. Drop old syntax** | Remove transitional aliases from the parser; delete `LexYacc/script.*`, `Script_l.c`, `script_y.*`, `Script_y.output`. | Parser accepts only the refreshed unified grammar; `git grep` finds no lex/yacc in the script path. |
 
 Suggested checkpoints at each boundary (mirroring `modern.md` §6): build x86 +
-**x64** Debug/Release, boot to title, load a campaign mission (exercises
-`.slo`+`.vlo`), trigger a scripted callback, save and reload.
+**x64** Debug/Release, boot to title, load a campaign mission (exercises a
+program + its instance values), trigger a scripted callback, save and reload.
 
 > Per `modern.md` §0, phases 3–5 must be done in an environment that can
 > compile and run the game; they cannot be validated from a build-less
@@ -525,26 +558,27 @@ Suggested checkpoints at each boundary (mirroring `modern.md` §6): build x86 +
 
 **Added** — `Neuron/Script/`: `ScriptDiag.h`, `ScriptLexer.{h,cpp}`,
 `ScriptAst.h`, `ScriptParser.{h,cpp}`, `ScriptSema.{h,cpp}`, `ScriptValue.h`,
-`ScriptProgram.h`, `ScriptCompiler.{h,cpp}`, `ScriptInterpreter.{h,cpp}`,
-`ScriptEvents.{h,cpp}`, `ScriptEngine.{h,cpp}`, `ScriptDump.{h,cpp}`;
-`InterstellarOutpost/ScriptValueFile.{h,cpp}`.
+`ScriptProgram.h`, `ScriptInterpreter.{h,cpp}`, `ScriptEvents.{h,cpp}`,
+`ScriptEngine.{h,cpp}`, `ScriptDump.{h,cpp}`, `Neuron/Script/README.md`.
 
 **Changed** — `InterstellarOutpost/ScriptTabs.cpp` (registration loop),
 `ScriptTabs.h` (keeps `SCR_USER_TYPES`/`SCR_CALLBACK_TYPES`),
-`ScriptVals.{h,cpp}` (uses `ScriptValueFile`), `Data.cpp` (new facade calls),
-`Neuron/EvntSave.cpp` (new structs); both `.vcxproj` + `.filters`; the 202
-asset files (Phase 5).
+`ScriptVals.{h,cpp}` (runtime bookkeeping ported, parser API removed),
+`Data.cpp` (new facade calls), `Neuron/EvntSave.cpp` (new structs); both
+`.vcxproj` + `.filters`; the asset files become unified `.script` files
+(Phase 5).
 
 **Deleted** — `Neuron/Script.h`, `Script.cpp`, `Script_l.cpp`, `Script_y.cpp`,
 `Script_y.h`, `Interp.h`, `Interp.cpp`, `Stack.h`, `Stack.cpp`, `Event.h`/`.cpp`
 (folded into `ScriptEvents`), `CodePrint.h`, `CodePrint.cpp`, `Parse.h`;
 `InterstellarOutpost/ScriptVals_l.cpp`, `ScriptVals_y.cpp`, `ScriptVals_y.h`;
 `LexYacc/script.l`, `script.y`, `script_y.c`, `script_y.h`, `Script_l.c`,
-`Script_y.output`.
+`Script_y.output`; the old `.slo`/`.vlo` assets (replaced by `.script`).
 
 Net: removes ~6k lines of generated/tracked parser output plus the legacy VM,
-adds a smaller hand-written interpreter. Final line count is expected to be
-lower, consistent with `modern.md`'s "delete, don't add" principle.
+the IR, and a whole second parser, and adds a smaller hand-written tree-walking
+interpreter. Final line count is expected to be substantially lower, consistent
+with `modern.md`'s "delete, don't add" principle.
 
 ---
 
@@ -552,26 +586,30 @@ lower, consistent with `modern.md`'s "delete, don't add" principle.
 
 | Risk | Mitigation |
 | --- | --- |
-| Behaviour drift in obscure scripts (timing, trigger order). | Phase 4 keeps old-syntax assets unchanged so any drift is *engine*, not *syntax*. `ScriptDump` vs `CodePrint` diff in Phase 2. |
-| Pause/resume regressions. | Resume cursor is an explicit `{event, instruction}` index pair; covered by a dedicated checkpoint. |
-| Save/load incompatibility. | `EvntSave` rewrite lands in Phase 3 with the interpreter; old saves are not a constraint (campaign saves are not cross-version). Confirm with team — see §12. |
-| `stackPopParams` contract subtly different for `ScriptFuncs.cpp`'s hundreds of callers. | Keep the side-effecting stack contract; only re-implement the stack itself. No `ScriptFuncs.cpp` body changes. |
-| Asset conversion mistakes across 202 files. | `scriptconv` is the *same* parser; converted files are re-parsed in Phase 5 and the game is re-run. |
-| x64 audio/other blockers (`modern.md` §11 notes 32-bit QMixer). | Out of scope here — this plan makes the *script* subsystem x64-clean; whole-game x64 is gated separately. |
+| Behaviour drift in obscure scripts (timing, trigger order). | Phase 4 keeps old-syntax assets unchanged so any drift is *engine*, not *syntax*. The dual-accept parser lets old and new be diff-tested. |
+| Asset conversion mistakes across 202 files / the import-merge rule. | `scriptconv` is the *same* parser; converted files are re-parsed in Phase 5 and the game is re-run. Each converted file is type-checked before commit. |
+| `stackPopParams` contract subtly different for `ScriptFuncs.cpp`'s hundreds of callers. | Keep the side-effecting argument-buffer contract; only re-implement the buffer itself. No `ScriptFuncs.cpp` body changes. |
+| Dropping `pause` changes behaviour of any script that used it. | Audit all 69 `.slo` for the `pause` statement during Phase 0; if any rely on it, flag them to design before conversion (the MMO direction says this is acceptable, but the specific scripts should be known). |
+| Save/load regressions from the `EvntSave` rewrite. | Save break is accepted; `EvntSave` is simpler without `TR_PAUSE`. Covered by the save/reload checkpoint. |
+| x64 blockers elsewhere (`modern.md` §11 notes 32-bit QMixer). | Out of scope — this plan makes the *script* subsystem x64-clean; whole-game x64 is gated separately. |
 
 ---
 
 ## 12. Open questions for the team
 
-1. **Save compatibility.** Must existing saved games keep loading after the
-   `EvntSave` rewrite, or is a save-format break acceptable (new game required)?
-   This plan assumes a break is acceptable.
-2. **`.vlo` format.** Confirm the keep-it-in-the-script-lexer-family choice in
-   §5.2, vs. a JSON `.vlo` consistent with the recent `.ani`→JSON migration.
+1. **File extension.** Keep `.slo` for the unified format, or adopt a new
+   extension (`.script`)? This plan assumes `.script`.
+2. **Import vs full inline.** §5.2 proposes `import` for the ~10 widely-shared
+   programs to avoid duplication. Alternative: fully inline every program into
+   its instances (simpler format, no `import` feature, but `genexp` duplicated
+   21×). This plan recommends `import`.
 3. **Transitional alias lifetime.** Keep `and`/`or`/`TRUE`/`public` accepted as
    aliases only through Phase 6, or keep them indefinitely as legal synonyms?
 4. **`scriptconv` placement.** Ship the converter as a `Tools/` CLI, or a hidden
    command-line mode of the game executable? (It is the parser either way.)
-5. **Resource/StrRes.** Out of scope now — but the new `ScriptLexer`/parser
+5. **`pause` usage audit.** Do any shipping `.slo` scripts currently use the
+   `pause` statement, and if so is converting them (drop the pause / restructure
+   as a timed trigger) acceptable? See the §11 risk row.
+6. **Resource/StrRes.** Out of scope now — but the new `ScriptLexer`/parser
    infrastructure could later absorb `Resource.l/.y` and `StrRes.l/.y` to fully
    delete `LexYacc/`. Worth a follow-up plan?
