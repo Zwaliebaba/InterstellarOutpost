@@ -70,12 +70,6 @@
     <ClCompile Include="Label.cpp" />
     <ClCompile Include="Mem.cpp" />
     <ClCompile Include="Mixer.cpp" />
-    <ClCompile Include="NetAudio.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
     <ClCompile Include="NetCrypt.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
@@ -84,12 +78,6 @@
     </ClCompile>
     <ClCompile Include="NetPlayCompat.cpp" />
     <ClCompile Include="NetPlayStub.cpp" />
-    <ClCompile Include="NetSupp.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
     <ClCompile Include="NetSystem.cpp" />
     <ClCompile Include="NeuronClient.cpp" />
     <ClCompile Include="NeuronCore.cpp" />
@@ -234,11 +222,7 @@
     <ClInclude Include="Mem.h" />
     <ClInclude Include="MemInt.h" />
     <ClInclude Include="Mixer.h" />
-    <ClInclude Include="netlobby.h" />
-    <ClInclude Include="Netplay.h" />
     <ClInclude Include="NetPlayStub.h" />
-    <ClInclude Include="netprov.h" />
-    <ClInclude Include="netsupp.h" />
     <ClInclude Include="NetSystem.h" />
     <ClInclude Include="NeuronClient.h" />
     <ClInclude Include="NeuronCore.h" />

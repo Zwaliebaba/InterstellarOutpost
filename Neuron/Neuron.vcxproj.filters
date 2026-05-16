@@ -216,13 +216,7 @@
     <ClCompile Include="TextDraw.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
-    <ClCompile Include="NetAudio.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
     <ClCompile Include="NetCrypt.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="NetSupp.cpp">
       <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="CodePrint.cpp">
@@ -589,18 +583,6 @@
     </ClInclude>
     <ClInclude Include="vid.h">
       <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="netlobby.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="Netplay.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="netprov.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="netsupp.h">
-      <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="CodePrint.h">
       <Filter>Script</Filter>
