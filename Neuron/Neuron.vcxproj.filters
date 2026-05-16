@@ -96,6 +96,9 @@
     <ClCompile Include="FileSys.cpp">
       <Filter>Core</Filter>
     </ClCompile>
+    <ClCompile Include="Json.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
     <ClCompile Include="Block.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
@@ -393,6 +396,9 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="FileSys.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Json.h">
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="TimerCore.h">

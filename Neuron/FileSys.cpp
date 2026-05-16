@@ -34,11 +34,12 @@ byte_buffer_t BinaryFile::ReadFile(const std::wstring& _fileName)
   return data;
 }
 
-std::wstring TextFile::ReadFile(const std::wstring& _fileName)
+std::string TextFile::ReadFile(const std::wstring& _fileName)
 {
-  std::wstring data;
+  std::string data;
 
-  ScopedHandle hFile(safe_handle(CreateFile2(_fileName.c_str(), GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, nullptr)));
+  std::wstring fullName = FileSys::GetHomeDirectory() + _fileName;
+  ScopedHandle hFile(safe_handle(CreateFile2(fullName.c_str(), GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, nullptr)));
   if (!hFile)
     return {};
 

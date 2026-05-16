@@ -119,6 +119,6 @@ file		ANI			"cybdpjmp.ani"
 file		ANI			"cybdplnd.ani"
 file		ANI			"cybdprun.ani"
 
-file		ANIMCFG		"anim.cfg"
+file		ANIMCFG		"anim.json"
 
 

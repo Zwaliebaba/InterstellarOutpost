@@ -393,13 +393,13 @@
     <None Include="packages.config">
       <Filter>Project Files</Filter>
     </None>
-    <None Include="Assets\GameDesc.lev">
+    <None Include="Assets\GameDesc.json">
       <Filter>Assets</Filter>
     </None>
     <None Include="Assets\keymap.map">
       <Filter>Assets</Filter>
     </None>
-    <None Include="Assets\Anims\anim.cfg">
+    <None Include="Assets\Anims\anim.json">
       <Filter>Assets\Anims</Filter>
     </None>
     <None Include="Assets\Anims\BLDerik.ani">
@@ -432,10 +432,10 @@
     <None Include="Assets\Anims\walkanim.ani">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Audio\audio.cfg">
+    <None Include="Assets\Audio\audio.json">
       <Filter>Assets\Audio</Filter>
     </None>
-    <None Include="Assets\Audio\frontaud.cfg">
+    <None Include="Assets\Audio\frontaud.json">
       <Filter>Assets\Audio</Filter>
     </None>
     <None Include="Assets\Audio\ProxMessages\C1PROX.DOC">
@@ -3925,7 +3925,6 @@
     <ClCompile Include="KeyBind.cpp" />
     <ClCompile Include="Keyedit.cpp" />
     <ClCompile Include="KeyMap.cpp" />
-    <ClCompile Include="Level_l.cpp" />
     <ClCompile Include="Levels.cpp" />
     <ClCompile Include="Lighting.cpp" />
     <ClCompile Include="Loadsave.cpp" />
@@ -4051,7 +4050,6 @@
     <ClInclude Include="KeyBind.h" />
     <ClInclude Include="keyedit.h" />
     <ClInclude Include="KeyMap.h" />
-    <ClInclude Include="LevelInt.h" />
     <ClInclude Include="Levels.h" />
     <ClInclude Include="Lighting.h" />
     <ClInclude Include="loadsave.h" />

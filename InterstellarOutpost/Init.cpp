@@ -651,8 +651,6 @@ BOOL InitializeGlobals(void)
 BOOL systemInitialize()
 {
   W_HEAPINIT sWInit;
-  uint8_t *pBuffer;
-  UDWORD size;
 
   // Setup the sizes of the widget heaps , using code to setup a structure that calls a routine that tells a library how much memory it should allocate (hmmm...)
   sWInit.barInit = 40;
@@ -673,11 +671,10 @@ BOOL systemInitialize()
   sWInit.sldExt = 1;
   if (!widgInitialize(&sWInit)) return FALSE;
 
-  // load up the level discription file
-  // used for the script stuff .... !
-  if (!loadFile("GameDesc.lev", &pBuffer, &size)) return FALSE;
-  if (!levParse(pBuffer, size)) return FALSE;
-  FREE(pBuffer);
+  // load up the level description file (used for the script system)
+  std::string levelData = TextFile::ReadFile(L"GameDesc.json");
+  if (levelData.empty()) return FALSE;
+  if (!levParse(reinterpret_cast<uint8_t*>(levelData.data()), static_cast<SDWORD>(levelData.size()))) return FALSE;
 
   pie_SetDirect3DDeviceName("Direct3D HAL");
   if (!pie_Initialize(REND_D3D_HAL)) Fatal("Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected");

@@ -1,0 +1,14 @@
+{
+  "anims": [
+    { "file": "walkanim.ani", "id": 0 },
+    { "file": "fireknee.ani", "id": 1 },
+    { "file": "runanim.ani",  "id": 2 },
+    { "file": "runflame.ani", "id": 3 },
+    { "file": "flamfall.ani", "id": 4 },
+    { "file": "blderik.ani",  "id": 5 },
+    { "file": "cybd_run.ani", "id": 6 },
+    { "file": "cybdpjmp.ani", "id": 7 },
+    { "file": "cybdplnd.ani", "id": 8 },
+    { "file": "cybdprun.ani", "id": 9 }
+  ]
+}

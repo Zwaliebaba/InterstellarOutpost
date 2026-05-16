@@ -20,7 +20,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Assets\Anims\anim.cfg">
+    <None Include="Assets\Anims\anim.json">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
     </None>
@@ -64,11 +64,11 @@
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
     </None>
-    <None Include="Assets\Audio\audio.cfg">
+    <None Include="Assets\Audio\audio.json">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
     </None>
-    <None Include="Assets\Audio\frontaud.cfg">
+    <None Include="Assets\Audio\frontaud.json">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
     </None>
@@ -1688,7 +1688,7 @@
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
     </None>
-    <None Include="Assets\GameDesc.lev">
+    <None Include="Assets\GameDesc.json">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
     </None>
@@ -4647,7 +4647,6 @@
     <ClCompile Include="Keyedit.cpp" />
     <ClCompile Include="KeyMap.cpp" />
     <ClCompile Include="Levels.cpp" />
-    <ClCompile Include="Level_l.cpp" />
     <ClCompile Include="Lighting.cpp" />
     <ClCompile Include="Loadsave.cpp" />
     <ClCompile Include="Loop.cpp" />
@@ -4775,7 +4774,6 @@
     <ClInclude Include="KeyBind.h" />
     <ClInclude Include="keyedit.h" />
     <ClInclude Include="KeyMap.h" />
-    <ClInclude Include="LevelInt.h" />
     <ClInclude Include="Levels.h" />
     <ClInclude Include="Lighting.h" />
     <ClInclude Include="loadsave.h" />
