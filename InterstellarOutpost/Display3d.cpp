@@ -48,7 +48,7 @@
 #include "messageDef.h"
 #include "multiplay.h"
 #include "pieBlitFunc.h"
-#include "pieMatrix.h"
+#include "Transform.h"
 #include "pieMode.h"
 #include "piePalette.h"
 #include "pieState.h"
@@ -568,18 +568,18 @@ void drawTiles(iView *camera, iView *player)
 
   /* ---------------------------------------------------------------- */
   /* Push identity matrix onto stack */
-  pie_MatBegin();
+  Transform::Push();
   // Now, scale the world according to what resolution we're running in
   scaleMatrix(pie_GetResScalingFactor());
   // Now, scale the world according to what resolution we're running in
   /* Set the camera position */
-  pie_MATTRANS(camera->p.x, camera->p.y, camera->p.z);
+  Transform::SetTranslation(camera->p.x, camera->p.y, camera->p.z);
   /* Rotate for the player */
-  pie_MatRotZ(player->r.z);
-  pie_MatRotX(player->r.x);
-  pie_MatRotY(player->r.y);
+  Transform::RotateZ(player->r.z);
+  Transform::RotateX(player->r.x);
+  Transform::RotateY(player->r.y);
   /* Translate */
-  pie_TRANSLATE(-rx, -player->p.y, rz);
+  Transform::Translate(-rx, -player->p.y, rz);
 
   /* ---------------------------------------------------------------- */
   /* Rotate and project all the tiles within the grid                 */
@@ -1929,17 +1929,17 @@ void renderStructure(STRUCTURE *psStructure)
         {
           iV_MatrixBegin();
           iV_TRANSLATE(strImd->connectors->x, strImd->connectors->z, strImd->connectors->y);
-          pie_MatRotY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
+          Transform::RotateY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
           if (mountImd != nullptr)
           {
-            pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue / 3);
+            Transform::Translate(0, 0, psStructure->asWeaps[0].recoilValue / 3);
 
             pie_Draw3DShape(mountImd, animFrame, 0, buildingBrightness, specular, 0,
                             0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
             if (mountImd->nconnectors) iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y);
           }
           iV_MatrixRotateX(DEG(psStructure->turretPitch));
-          pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue);
+          Transform::Translate(0, 0, psStructure->asWeaps[0].recoilValue);
 
           pie_Draw3DShape(weaponImd, playerFrame, 0, buildingBrightness, specular, 0,
                           0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
@@ -1952,7 +1952,7 @@ void renderStructure(STRUCTURE *psStructure)
               iV_TRANSLATE(weaponImd->connectors->x, weaponImd->connectors->z - 12, weaponImd->connectors->y);
               pRepImd = getImdFromIndex(MI_FLAME);
 
-              pie_MatRotY(DEG(static_cast<SDWORD>(psStructure->turretRotation)));
+              Transform::RotateY(DEG(static_cast<SDWORD>(psStructure->turretRotation)));
 
               iV_MatrixRotateY(-g_player.r.y);
               iV_MatrixRotateX(-g_player.r.x);
@@ -1961,14 +1961,14 @@ void renderStructure(STRUCTURE *psStructure)
 
               iV_MatrixRotateX(g_player.r.x);
               iV_MatrixRotateY(g_player.r.y);
-              pie_MatRotY(DEG(static_cast<SDWORD>(psStructure->turretRotation)));
+              Transform::RotateY(DEG(static_cast<SDWORD>(psStructure->turretRotation)));
             }
           }
           //we have a droid weapon so do we draw a muzzle flash
           else if (weaponImd->nconnectors && psStructure->visible[selectedPlayer] > UBYTE_MAX / 2)
           {
             /* Now we need to move to the end fo the barrel */
-            pie_TRANSLATE(weaponImd->connectors[0].x, weaponImd->connectors[0].z, weaponImd->connectors[0].y);
+            Transform::Translate(weaponImd->connectors[0].x, weaponImd->connectors[0].z, weaponImd->connectors[0].y);
             //and draw the muzzle flash
             //animate for the duration of the flash only
             if (flashImd)
@@ -2020,13 +2020,13 @@ void renderStructure(STRUCTURE *psStructure)
             if (strImd->ymax > 80)//babatower
             {
               iV_TRANSLATE(0, 80, 0);
-              pie_MatRotY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
+              Transform::RotateY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
               iV_TRANSLATE(0, 0, -20);
             }
             else//baba bunker
             {
               iV_TRANSLATE(0, 10, 0);
-              pie_MatRotY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
+              Transform::RotateY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
               iV_TRANSLATE(0, 0, -40);
             }
             iV_MatrixRotateX(DEG(psStructure->turretPitch));
@@ -2212,23 +2212,23 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
         {
           iV_MatrixBegin();
           iV_TRANSLATE(strImd->connectors->x, strImd->connectors->z, strImd->connectors->y);
-          pie_MatRotY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
+          Transform::RotateY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
           if (mountImd != nullptr)
           {
-            pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue / 3);
+            Transform::Translate(0, 0, psStructure->asWeaps[0].recoilValue / 3);
 
             pie_Draw3DShape(mountImd, animFrame, 0, brightness, specular, 0, 0);
             if (mountImd->nconnectors) iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y);
           }
           iV_MatrixRotateX(DEG(psStructure->turretPitch));
-          pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue);
+          Transform::Translate(0, 0, psStructure->asWeaps[0].recoilValue);
 
           pie_Draw3DShape(weaponImd, animFrame, 0, brightness, specular, 0, 0);
           //we have a droid weapon so do we draw a muzzle flash
           if (weaponImd->nconnectors && psStructure->visible[selectedPlayer] > UBYTE_MAX / 2)
           {
             /* Now we need to move to the end fo the barrel */
-            pie_TRANSLATE(weaponImd->connectors[0].x, weaponImd->connectors[0].z, weaponImd->connectors[0].y);
+            Transform::Translate(weaponImd->connectors[0].x, weaponImd->connectors[0].z, weaponImd->connectors[0].y);
             //and draw the muzzle flash
             //animate for the duration of the flash only
             if (flashImd)
@@ -2281,13 +2281,13 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
             if (strImd->ymax > 80)//babatower
             {
               iV_TRANSLATE(0, 80, 0);
-              pie_MatRotY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
+              Transform::RotateY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
               iV_TRANSLATE(0, 0, -20);
             }
             else//baba bunker
             {
               iV_TRANSLATE(0, 10, 0);
-              pie_MatRotY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
+              Transform::RotateY(DEG(-static_cast<SDWORD>(psStructure->turretRotation)));
               iV_TRANSLATE(0, 0, -40);
             }
             iV_MatrixRotateX(DEG(psStructure->turretPitch));
@@ -2541,9 +2541,9 @@ void renderShadow(DROID *psDroid, iIMDShape *psShadowIMD)
   }
   else
   {
-    pie_MatRotY(DEG(-psDroid->direction));
-    pie_MatRotX(DEG(psDroid->pitch));
-    pie_MatRotZ(DEG(psDroid->roll));
+    Transform::RotateY(DEG(-psDroid->direction));
+    Transform::RotateX(DEG(psDroid->pitch));
+    Transform::RotateZ(DEG(psDroid->roll));
   }
 
   // set up lighting
@@ -3357,19 +3357,19 @@ void draw3dLine(iVector *src, iVector *dest, uint8_t col)
   vec.z = terrainMidY * TILE_UNITS - (src->z - g_player.p.z);
   vec.y = src->y;
 
-  pie_MatBegin();
+  Transform::Push();
 
   /* Translate */
-  pie_TRANSLATE(vec.x, vec.y, vec.z);
+  Transform::Translate(vec.x, vec.y, vec.z);
   rx = g_player.p.x & TILE_UNITS - 1;
   rz = g_player.p.z & TILE_UNITS - 1;
 
   /* Translate */
-  pie_TRANSLATE(rx, 0, -rz);
+  Transform::Translate(rx, 0, -rz);
 
   /* Project - no rotation being done */
   pie_RotProj(&null, &srcS);
-  pie_MatEnd();
+  Transform::Pop();
 
   vec.x = dest->x - g_player.p.x - terrainMidX * TILE_UNITS;
   vec.z = terrainMidY * TILE_UNITS - (dest->z - g_player.p.z);
@@ -3378,16 +3378,16 @@ void draw3dLine(iVector *src, iVector *dest, uint8_t col)
   iV_MatrixBegin();
 
   /* Translate */
-  pie_TRANSLATE(vec.x, vec.y, vec.z);
+  Transform::Translate(vec.x, vec.y, vec.z);
   rx = g_player.p.x & TILE_UNITS - 1;
   rz = g_player.p.z & TILE_UNITS - 1;
 
   /* Translate */
-  pie_TRANSLATE(rx, 0, -rz);
+  Transform::Translate(rx, 0, -rz);
 
   /* Project - no rotation being done */
   pie_RotProj(&null, &destS);
-  pie_MatEnd();
+  Transform::Pop();
 
   iV_Line(srcS.x, srcS.y, destS.x, destS.y, col);
 }
@@ -4714,13 +4714,13 @@ static void addConstructionLine(DROID *psDroid, STRUCTURE *psStructure)
   vec.z = terrainMidY * TILE_UNITS - (each.z - g_player.p.z);
   vec.y = each.y;
 
-  pie_MatBegin();
-  pie_TRANSLATE(vec.x, vec.y, vec.z);
+  Transform::Push();
+  Transform::Translate(vec.x, vec.y, vec.z);
   SDWORD rx = g_player.p.x & TILE_UNITS - 1;
   SDWORD rz = g_player.p.z & TILE_UNITS - 1;
-  pie_TRANSLATE(rx, 0, -rz);
+  Transform::Translate(rx, 0, -rz);
   UDWORD pt1Z = pie_RotProj(&null, &pt1);
-  pie_MatEnd();
+  Transform::Pop();
 
   UDWORD pointIndex = rand() % (psStructure->sDisplay.imd->npoints - 1);
   iVector *point = &psStructure->sDisplay.imd->points[pointIndex];
@@ -4740,14 +4740,14 @@ static void addConstructionLine(DROID *psDroid, STRUCTURE *psStructure)
   vec.z = terrainMidY * TILE_UNITS - (each.z - g_player.p.z);
   vec.y = each.y;
 
-  pie_MatBegin();
-  pie_TRANSLATE(vec.x, vec.y, vec.z);
+  Transform::Push();
+  Transform::Translate(vec.x, vec.y, vec.z);
   rx = g_player.p.x & TILE_UNITS - 1;
 
   rz = g_player.p.z & TILE_UNITS - 1;
-  pie_TRANSLATE(rx, 0, -rz);
+  Transform::Translate(rx, 0, -rz);
   UDWORD pt2Z = pie_RotProj(&null, &pt2);
-  pie_MatEnd();
+  Transform::Pop();
 
   pointIndex = rand() % (psStructure->sDisplay.imd->npoints - 1);
   point = &psStructure->sDisplay.imd->points[pointIndex];
@@ -4761,13 +4761,13 @@ static void addConstructionLine(DROID *psDroid, STRUCTURE *psStructure)
   vec.z = terrainMidY * TILE_UNITS - (each.z - g_player.p.z);
   vec.y = each.y;
 
-  pie_MatBegin();
-  pie_TRANSLATE(vec.x, vec.y, vec.z);
+  Transform::Push();
+  Transform::Translate(vec.x, vec.y, vec.z);
   rx = g_player.p.x & TILE_UNITS - 1;
   rz = g_player.p.z & TILE_UNITS - 1;
-  pie_TRANSLATE(rx, 0, -rz);
+  Transform::Translate(rx, 0, -rz);
   UDWORD pt3Z = pie_RotProj(&null, &pt3);
-  pie_MatEnd();
+  Transform::Pop();
 
   // set the colour
   UDWORD colour = UBYTE_MAX;

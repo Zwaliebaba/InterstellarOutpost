@@ -5,7 +5,7 @@
 #include "imdLoad.h"
 #include "ivisdef.h"	// for imd structures
 #include "ivispatch.h"
-#include "piematrix.h" //for surface normals
+#include "Transform.h" //for surface normals
 #include "rendmode.h"
 #include "tex.h"		// texture page loading
 
@@ -331,7 +331,7 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
         p2.y = points[poly->pindex[poly->npnts - 1]].y;
         p2.z = points[poly->pindex[poly->npnts - 1]].z;
 
-        pie_SurfaceNormal(&p0, &p1, &p2, &poly->normal);
+        Transform::SurfaceNormal(&p0, &p1, &p2, &poly->normal);
       }
       else
         poly->normal.x = poly->normal.y = poly->normal.z = 0;

@@ -4,7 +4,7 @@
 #include "component.h"		// for disaplycomponentobj.
 #include "Display3d.h"
 #include "frend.h"
-#include "pieMatrix.h"
+#include "Transform.h"
 #include "gtime.h"
 #include "HCI.h"			// for wFont def.& intmode.
 #include "intDisplay.h"

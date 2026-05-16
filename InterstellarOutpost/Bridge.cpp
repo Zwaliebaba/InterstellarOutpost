@@ -2,7 +2,7 @@
 #include "Bridge.h"
 #include "Display3D.h"
 #include "Effects.h"
-#include "pieMatrix.h"
+#include "Transform.h"
 #include "HCI.h"
 #include "ivisdef.h"
 #include "Map.h"
@@ -95,21 +95,21 @@ BOOL renderBridgeSection(const STRUCTURE* _psStructure)
   SetBSPObjectPos(structX, dv.y, structY);	// world x,y,z coord of structure ... this is needed for the BSP code
 
   /* Push the indentity matrix */
-  pie_MatBegin();
+  Transform::Push();
 
   /* Translate */
-  pie_TRANSLATE(dv.x, dv.y, dv.z);
+  Transform::Translate(dv.x, dv.y, dv.z);
 
   /* Get the x,z translation components */
   SDWORD rx = g_player.p.x & (TILE_UNITS - 1);
   SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
-  pie_TRANSLATE(rx, 0, -rz);
+  Transform::Translate(rx, 0, -rz);
 
   pie_Draw3DShape(_psStructure->sDisplay.imd, 0, 0, pie_DROID_BRIGHT_LEVEL, 0, 0, 0);
 
-  pie_MatEnd();
+  Transform::Pop();
   return (TRUE);
 }
 

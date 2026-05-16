@@ -724,9 +724,6 @@
     <ClInclude Include="Transform.h">
       <Filter>Transform</Filter>
     </ClInclude>
-    <ClInclude Include="pieMatrix.h">
-      <Filter>Transform</Filter>
-    </ClInclude>
     <ClInclude Include="ImgPageDef.h" />
     <ClInclude Include="DDSTextureLoader.h">
       <Filter>Graphics</Filter>

@@ -15,7 +15,7 @@
 #include "pieClip.h"
 #include "piedef.h"
 #include "piePalette.h"
-#include "pieMatrix.h"
+#include "Transform.h"
 #include "d3drender.h"
 #include "Screen.h"
 
@@ -505,41 +505,41 @@ uint32_t GetScalingFactor()
 
 void SetGeometricOffset(int32_t x, int32_t y)
 {
-    pie_SetGeometricOffset(x, y);
+    Transform::SetScreenCenter(x, y);
 }
 
 //-----------------------------------------------------------------------------
-// Transform Stack - Direct calls to pieMatrix
+// Transform Stack - Direct calls to Transform
 //-----------------------------------------------------------------------------
 
 void PushMatrix()
 {
-    pie_MatBegin();
+    Transform::Push();
 }
 
 void PopMatrix()
 {
-    pie_MatEnd();
+    Transform::Pop();
 }
 
 void Translate(int32_t x, int32_t y, int32_t z)
 {
-    pie_TRANSLATE(x, y, z);
+    Transform::Translate(x, y, z);
 }
 
 void RotateX(int32_t angle)
 {
-    pie_MatRotX(angle);
+    Transform::RotateX(angle);
 }
 
 void RotateY(int32_t angle)
 {
-    pie_MatRotY(angle);
+    Transform::RotateY(angle);
 }
 
 void RotateZ(int32_t angle)
 {
-    pie_MatRotZ(angle);
+    Transform::RotateZ(angle);
 }
 
 int32_t RotateProject(int32_t x, int32_t y, int32_t z, int32_t* outX, int32_t* outY)
@@ -549,7 +549,7 @@ int32_t RotateProject(int32_t x, int32_t y, int32_t z, int32_t* outX, int32_t* o
     v3d.x = x;
     v3d.y = y;
     v3d.z = z;
-    int32_t depth = pie_RotProj(&v3d, &v2d);
+    int32_t depth = Transform::Project(&v3d, &v2d);
     if (outX) *outX = v2d.x;
     if (outY) *outY = v2d.y;
     return depth;

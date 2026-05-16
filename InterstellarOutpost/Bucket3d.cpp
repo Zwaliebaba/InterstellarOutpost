@@ -10,7 +10,7 @@
 #include "MiscImd.h"
 #include "ObjectDef.h"
 #include "piedef.h"
-#include "pieMatrix.h"
+#include "Transform.h"
 #include "rendmode.h"
 
 #define NUM_BUCKETS		8000
@@ -560,7 +560,7 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     break;
     }
 
-    pie_MatEnd();
+    Transform::Pop();
 
     return z;
     }

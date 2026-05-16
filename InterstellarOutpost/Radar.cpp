@@ -16,7 +16,7 @@
 #include "pieFunc.h"
 #include "piePalette.h"
 #include "piedef.h"
-#include "piematrix.h"
+#include "Transform.h"
 #include "rendmode.h"
 
 #define HIT_NOTIFICATION	(GAME_TICKS_PER_SEC*2)

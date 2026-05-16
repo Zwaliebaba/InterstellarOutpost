@@ -22,7 +22,7 @@
 #include "fractions.h"
 #include "game.h"
 #include "Gateway.h"
-#include "pieMatrix.h"
+#include "Transform.h"
 #include "Geometry.h"
 #include "Group.h"
 #include "GTime.h"
@@ -2761,19 +2761,19 @@ BOOL calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle)
   if (psShape && psShape->nconnectors)
   {
     // This code has not been translated to the PSX Yet !!!!                                     (sorry)
-    pie_MatBegin();
+    Transform::Push();
 
-    pie_TRANSLATE(psDroid->x, -(SDWORD)psDroid->z, psDroid->y);
+    Transform::Translate(psDroid->x, -(SDWORD)psDroid->z, psDroid->y);
     //matrix = the center of droid
-    pie_MatRotY(DEG(static_cast<SDWORD>(psDroid->direction)));
-    pie_MatRotX(DEG(psDroid->pitch));
-    pie_MatRotZ(DEG(-static_cast<SDWORD>(psDroid->roll)));
-    pie_TRANSLATE(psShape->connectors->x, -psShape->connectors->z, -psShape->connectors->y);//note y and z flipped
+    Transform::RotateY(DEG(static_cast<SDWORD>(psDroid->direction)));
+    Transform::RotateX(DEG(psDroid->pitch));
+    Transform::RotateZ(DEG(-static_cast<SDWORD>(psDroid->roll)));
+    Transform::Translate(psShape->connectors->x, -psShape->connectors->z, -psShape->connectors->y);//note y and z flipped
 
     //matrix = the gun and turret mount on the body
-    pie_MatRotY(DEG(static_cast<SDWORD>(psDroid->turretRotation)));//+ve anticlockwise
-    pie_MatRotX(DEG(psDroid->turretPitch));//+ve up
-    pie_MatRotZ(DEG(0));
+    Transform::RotateY(DEG(static_cast<SDWORD>(psDroid->turretRotation)));//+ve anticlockwise
+    Transform::RotateX(DEG(psDroid->turretPitch));//+ve up
+    Transform::RotateZ(DEG(0));
     //matrix = the muzzle mount on turret
     if (psWeapon && psWeapon->nconnectors)
     {
@@ -2791,7 +2791,7 @@ BOOL calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle)
     pie_ROTATE_TRANSLATE(barrel.x, barrel.z, barrel.y, muzzle->x, muzzle->z, muzzle->y);
     muzzle->z = -muzzle->z;
 
-    pie_MatEnd();
+    Transform::Pop();
   }
 
   else

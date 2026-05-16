@@ -114,7 +114,7 @@ namespace Transform
     
     // Calculate surface normal from 3 points
     void SurfaceNormal(const iVector* p1, const iVector* p2, const iVector* p3, iVector* normal);
-    
+
     //=========================================================================
     // Angle Conversion
     //=========================================================================
@@ -143,6 +143,13 @@ namespace Transform
         return radians * (180.0f / XM_PI);
     }
 }
+
+//=============================================================================
+// Rendering Utilities (legacy PIE functions)
+//=============================================================================
+
+// Backface culling check (returns TRUE if clockwise)
+extern BOOL pie_PieClockwise(PIEVERTEX* s);
 
 //=============================================================================
 // Legacy Compatibility Macros
@@ -178,41 +185,39 @@ extern XMFLOAT4X4* g_pCurrentMatrix;
 
 
 //=============================================================================
-// Legacy function mappings
+// Legacy iV_* and pie_* compatibility macros
 //=============================================================================
-#define pie_MatInit()           Transform::Initialize()
-#define pie_MatReset()          Transform::Reset()
+// Matrix stack operations
+#define iV_MatrixBegin()        Transform::Push()
+#define iV_MatrixEnd()          Transform::Pop()
 #define pie_MatBegin()          Transform::Push()
 #define pie_MatEnd()            Transform::Pop()
+#define pie_MatInit()           Transform::Initialize()
+#define pie_MatReset()          Transform::Reset()
 
-// Rotation - legacy angle format (65536 = 360 degrees)
+// Rotation operations
+#define iV_MatrixRotateX(a)     Transform::RotateX(a)
+#define iV_MatrixRotateY(a)     Transform::RotateY(a)
+#define iV_MatrixRotateZ(a)     Transform::RotateZ(a)
 #define pie_MatRotX(a)          Transform::RotateX(a)
 #define pie_MatRotY(a)          Transform::RotateY(a)
 #define pie_MatRotZ(a)          Transform::RotateZ(a)
 
-// Rotation - radian format (for direct std:: function compatibility)
-#define pie_MatRotXr(r)         Transform::RotateXRadians(r)
-#define pie_MatRotYr(r)         Transform::RotateYRadians(r)
-#define pie_MatRotZr(r)         Transform::RotateZRadians(r)
+// Translation operations
+#define iV_TRANSLATE(x, y, z)   Transform::Translate(x, y, z)
+#define pie_TRANSLATE(x, y, z)  Transform::Translate(x, y, z)
+#define pie_MATTRANS(x, y, z)   Transform::SetTranslation(x, y, z)
 
-// Rotation - degree format (0-360) - use instead of pie_MatRotX(DEG(x))
-#define pie_MatRotXd(d)         Transform::RotateXRadians(Transform::DegreesToRadians(static_cast<float>(d)))
-#define pie_MatRotYd(d)         Transform::RotateYRadians(Transform::DegreesToRadians(static_cast<float>(d)))
-#define pie_MatRotZd(d)         Transform::RotateZRadians(Transform::DegreesToRadians(static_cast<float>(d)))
+// Projection and utility
+#define pie_SetGeometricOffset(x, y)        Transform::SetScreenCenter(x, y)
+#define pie_RotProj(v3d, v2d)               Transform::Project(v3d, v2d)
+#define pie_VectorNormalise(v)              Transform::NormalizeVector(v)
+#define pie_SurfaceNormal(p1, p2, p3, n)    Transform::SurfaceNormal(p1, p2, p3, n)
 
-#define pie_SetGeometricOffset(x, y) Transform::SetScreenCenter(x, y)
-#define pie_RotProj(v3d, v2d)   Transform::Project(v3d, v2d)
-#define pie_VectorNormalise(v)  Transform::NormalizeVector(v)
-#define pie_SurfaceNormal(p1, p2, p3, n) Transform::SurfaceNormal(p1, p2, p3, n)
 
-// Matrix operation macros
-#define pie_MATTRANS(X, Y, Z) Transform::SetTranslation(X, Y, Z)
-
-#define pie_TRANSLATE(x, y, z) { \
-    g_pCurrentMatrix->_41 += (x) * g_pCurrentMatrix->_11 + (y) * g_pCurrentMatrix->_21 + (z) * g_pCurrentMatrix->_31; \
-    g_pCurrentMatrix->_42 += (x) * g_pCurrentMatrix->_12 + (y) * g_pCurrentMatrix->_22 + (z) * g_pCurrentMatrix->_32; \
-    g_pCurrentMatrix->_43 += (x) * g_pCurrentMatrix->_13 + (y) * g_pCurrentMatrix->_23 + (z) * g_pCurrentMatrix->_33; \
-}
+//=============================================================================
+// Legacy complex macros (still in use - will be migrated to proper functions)
+//=============================================================================
 
 // Projection setup and execution
 #define pie_SETUP_ROTATE_PROJECT \

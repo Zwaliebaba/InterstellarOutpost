@@ -653,8 +653,12 @@ void gwFreeZoneMap(void)
   if (apRLEZones)
   {
     for (SDWORD i = 0; i < gwMapHeight(); i++)
+    {
       FREE(apRLEZones[i]);
+      apRLEZones[i] = nullptr;
+    }
     FREE(apRLEZones);
+    apRLEZones = nullptr;
   }
 }
 

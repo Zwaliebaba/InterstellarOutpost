@@ -6,7 +6,7 @@
 #include "action.h"
 #include "Lighting.h"
 #include "ivisdef.h"  
-#include "pieMatrix.h" 
+#include "Transform.h" 
 #include "Renderer.h"    // New unified API
 #include "piedef.h" 
 #include "Display.h"
@@ -110,25 +110,25 @@ void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, BOOL Ro
 
   SetBSPObjectRot(DEG(-Rotation->y), 0);								// Droid rotation
 
-  pie_MatBegin();
+  Transform::Push();
 
-  pie_TRANSLATE(Position->x, Position->y, Position->z);
+  Transform::Translate(Position->x, Position->y, Position->z);
 
   if (RotXYZ)
   {
-    pie_MatRotX(DEG(Rotation->x));
-    pie_MatRotY(DEG(Rotation->y));
-    pie_MatRotZ(DEG(Rotation->z));
+    Transform::RotateX(DEG(Rotation->x));
+    Transform::RotateY(DEG(Rotation->y));
+    Transform::RotateZ(DEG(Rotation->z));
   }
   else
   {
-    pie_MatRotY(DEG(Rotation->y));
-    pie_MatRotX(DEG(Rotation->x));
-    pie_MatRotZ(DEG(Rotation->z));
+    Transform::RotateY(DEG(Rotation->y));
+    Transform::RotateX(DEG(Rotation->x));
+    Transform::RotateZ(DEG(Rotation->z));
   }
 }
 
-void unsetMatrix(void) { pie_MatEnd(); }
+void unsetMatrix(void) { Transform::Pop(); }
 
 UDWORD getComponentDroidRadius(DROID* psDroid)
 {
@@ -313,7 +313,7 @@ void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* 
     {
       iV_MatrixBegin();
       iV_TRANSLATE(strImd->connectors->x, strImd->connectors->z, strImd->connectors->y);
-      pie_MatRotY(DEG(-(static_cast<SDWORD>(psStructure->turretRotation))));
+      Transform::RotateY(DEG(-(static_cast<SDWORD>(psStructure->turretRotation))));
       if (mountImd != nullptr)
       {
         pie_Draw3DShape(mountImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
@@ -389,7 +389,7 @@ void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* 
     {
       iV_MatrixBegin();
       iV_TRANSLATE(strImd->connectors->x, strImd->connectors->z, strImd->connectors->y);
-      pie_MatRotY(DEG(0));
+      Transform::RotateY(DEG(0));
       if (mountImd != nullptr)
       {
         pie_Draw3DShape(mountImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
@@ -534,14 +534,14 @@ void displayComponentObject(BASE_OBJECT* psObj)
     leftFirst = TRUE;
 
   /* Push the matrix */
-  pie_MatBegin();
+  Transform::Push();
 
   /* Get internal tile units coordinates */
   int32 xShift = g_player.p.x & (TILE_UNITS - 1);
   int32 zShift = g_player.p.z & (TILE_UNITS - 1);
 
   /* Mask out to tile_units resolution */
-  pie_TRANSLATE(xShift, 0, -zShift);
+  Transform::Translate(xShift, 0, -zShift);
 
   /* Get the real position */
   position.x = (psDroid->x - g_player.p.x) - terrainMidX * TILE_UNITS;
@@ -566,12 +566,12 @@ void displayComponentObject(BASE_OBJECT* psObj)
   mountRotation.z = 0;
 
   /* Translate origin */
-  pie_TRANSLATE(position.x, position.y, position.z);
+  Transform::Translate(position.x, position.y, position.z);
 
   /* Rotate for droid */
-  pie_MatRotY(DEG(rotation.y));
-  pie_MatRotX(DEG(rotation.x));
-  pie_MatRotZ(DEG(rotation.z));
+  Transform::RotateY(DEG(rotation.y));
+  Transform::RotateX(DEG(rotation.x));
+  Transform::RotateZ(DEG(rotation.z));
 
   if ((gameTime - psDroid->timeLastHit < GAME_TICKS_PER_SEC) && psDroid->lastHitWeapon == WSC_ELECTRONIC)
     objectShimmy((BASE_OBJECT*)psDroid);
@@ -608,7 +608,7 @@ void displayComponentObject(BASE_OBJECT* psObj)
       }
     }
   }
-  pie_MatEnd();
+  Transform::Pop();
 }
 
 /* Assumes matrix context is already set */
@@ -741,7 +741,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
   /* Indenting here is only to show new matrix context */
   {
     psShape = BODY_IMD(psDroid, psDroid->player);
-    pie_MatBegin();
+    Transform::Push();
     if (psShape->nconnectors)
     {
       /* vtol weapons attach to connector 2 (underneath);
@@ -752,14 +752,14 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
         iConnector = 0;
 
       /* Now we need to move for the mount point */
-      pie_TRANSLATE(psShape->connectors[iConnector].x, psShape->connectors[iConnector].z, psShape->connectors[iConnector].y);
+      Transform::Translate(psShape->connectors[iConnector].x, psShape->connectors[iConnector].z, psShape->connectors[iConnector].y);
 
       /* Rotate the turret */
-      pie_MatRotY(DEG(mountRotation->y));
+      Transform::RotateY(DEG(mountRotation->y));
 
       /* vtol weapons inverted */
       if (iConnector == 1)
-        pie_MatRotZ(DEG_360 / 2);//this might affect gun rotation
+        Transform::RotateZ(DEG_360 / 2);//this might affect gun rotation
 
       /* Draw it */
       switch (psDroid->droidType)
@@ -781,30 +781,30 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
             /* Draw it */
             //if(psDroid->numWeaps) already done this check above?!
             {
-              pie_TRANSLATE(0, 0, psDroid->asWeaps[0].recoilValue / 3);
+              Transform::Translate(0, 0, psDroid->asWeaps[0].recoilValue / 3);
             }
             if (psShape)
               pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
 
             //if(psDroid->numWeaps) already done this check above?!
             {
-              pie_TRANSLATE(0, 0, psDroid->asWeaps[0].recoilValue);
+              Transform::Translate(0, 0, psDroid->asWeaps[0].recoilValue);
             }
 
             /* translate for weapon mount point if cyborg */
             //if( psDroid->droidType == DROID_CYBORG &&
             if (cyborgDroid(psDroid) && psShape && psShape->nconnectors)
             {
-              pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
+              Transform::Translate(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
             }
 
             /* vtol weapons inverted */
             if (iConnector == 1)
               //pitch the barrel down
-              pie_MatRotX(DEG(-mountRotation->x));
+              Transform::RotateX(DEG(-mountRotation->x));
             else
               //pitch the barrel up
-              pie_MatRotX(DEG(mountRotation->x));
+              Transform::RotateX(DEG(mountRotation->x));
 
             /* Get the weapon (gun?) graphic */
             psShape = WEAPON_IMD(psDroid, psDroid->player);
@@ -815,7 +815,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
             if (psShape && psShape->nconnectors)
             {
               /* Now we need to move to the end fo the barrel */
-              pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
+              Transform::Translate(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
               //and draw the muzzle flash
               //animate for the duration of the flash only
               psShape = MUZZLE_FLASH_PIE(psDroid, psDroid->player);
@@ -851,8 +851,8 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
           psShape = SENSOR_IMD(psDroid, psDroid->player);
           /* Draw it */
           if (psShape)
-            //					pie_MatRotY(DEG(getStaticTimeValueRange(7920,360)));
-            //					pie_MatRotY(DEG(psDroid->turretRotation));
+            //					Transform::RotateY(DEG(getStaticTimeValueRange(7920,360)));
+            //					Transform::RotateY(DEG(psDroid->turretRotation));
             pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
           break;
 
@@ -869,7 +869,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
           /* translate for construct mount point if cyborg */
           if (cyborgDroid(psDroid) && psShape && psShape->nconnectors)
           {
-            pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
+            Transform::Translate(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
           }
 
           /* Get the construct graphic assuming it's there */
@@ -908,7 +908,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
           /* translate for construct mount point if cyborg */
           if (cyborgDroid(psDroid) && psShape && psShape->nconnectors)
           {
-            pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
+            Transform::Translate(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
           }
 
           /* Get the Repair graphic assuming it's there.... */
@@ -920,16 +920,16 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
             pie_Draw3DShape(psShape, 0, colour /*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
             if (psShape->nconnectors && psDroid->action == DACTION_DROIDREPAIR)
             {
-              pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
-              pie_TRANSLATE(0, -20, 0);
+              Transform::Translate(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
+              Transform::Translate(0, -20, 0);
 
               psShape = getImdFromIndex(MI_FLAME);
 
               /* Rotate for droid */
-              pie_MatRotY(DEG(static_cast<SDWORD>(psDroid->direction)));
-              pie_MatRotX(DEG(-psDroid->pitch));
-              pie_MatRotZ(DEG(-psDroid->roll));
-              pie_MatRotY(DEG(-mountRotation->y));
+              Transform::RotateY(DEG(static_cast<SDWORD>(psDroid->direction)));
+              Transform::RotateX(DEG(-psDroid->pitch));
+              Transform::RotateZ(DEG(-psDroid->roll));
+              Transform::RotateY(DEG(-mountRotation->y));
 
               iV_MatrixRotateY(-g_player.r.y);
               iV_MatrixRotateX(-g_player.r.x);
@@ -953,7 +953,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
       muzzle flash attachment points - just grab it from psShape->connectors->[x|y|z] */
 
     /* Pop Matrix */
-    pie_MatEnd();
+    Transform::Pop();
   } // end of illustrative indentation - see above
 
   /* set default components transparent */

@@ -32,7 +32,7 @@
 #include "Renderer.h"      // New unified API
 #include "pieclip.h"
 #include "piedef.h"
-#include "pieMatrix.h"
+#include "Transform.h"
 #include "pieState.h"      // Still needed for pie_SetSwirlyBoxes
 #include "power.h"
 #include "Script.h"

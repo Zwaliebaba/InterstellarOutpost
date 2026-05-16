@@ -235,7 +235,6 @@
     <ClInclude Include="pieclip.h" />
     <ClInclude Include="piedef.h" />
     <ClInclude Include="piefunc.h" />
-    <ClInclude Include="pieMatrix.h" />
     <ClInclude Include="pieMode.h" />
     <ClInclude Include="piePalette.h" />
     <ClInclude Include="pieState.h" />

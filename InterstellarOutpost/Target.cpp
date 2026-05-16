@@ -2,7 +2,7 @@
 #include "target.h"
 #include <gtime.h>
 #include "base.h"
-#include "pieMatrix.h"
+#include "Transform.h"
 #include "ObjectDef.h"
 #include "pieBlitFunc.h"
 #include "piePalette.h"

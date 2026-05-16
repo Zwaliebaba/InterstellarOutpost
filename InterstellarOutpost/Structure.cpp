@@ -20,7 +20,7 @@
 #include "MultiPlay.h"
 #include "Objects.h"
 #include "Order.h"
-#include "PieMatrix.h"
+#include "Transform.h"
 #include "Projectile.h"
 #include "Research.h"
 #include "Scores.h"
@@ -5695,20 +5695,20 @@ BOOL calcStructureMuzzleLocation(STRUCTURE* psStructure, iVector* muzzle)
   if (psShape && psShape->nconnectors)
   {
     // This code has not been translated to the PSX Yet !!!!                                     (sorry)
-    pie_MatBegin();
+    Transform::Push();
 
-    pie_TRANSLATE(psStructure->x, -(SDWORD)psStructure->z, psStructure->y);
+    Transform::Translate(psStructure->x, -(SDWORD)psStructure->z, psStructure->y);
     //matrix = the center of droid
-    pie_MatRotY(DEG(static_cast<SDWORD>(psStructure->direction)));
-    pie_MatRotX(DEG(psStructure->pitch));
-    pie_MatRotZ(DEG(-static_cast<SDWORD>(psStructure->roll)));
+    Transform::RotateY(DEG(static_cast<SDWORD>(psStructure->direction)));
+    Transform::RotateX(DEG(psStructure->pitch));
+    Transform::RotateZ(DEG(-static_cast<SDWORD>(psStructure->roll)));
     //		pie_TRANSLATE(100,0,0);			//	(left,-height,forward)
-    pie_TRANSLATE(psShape->connectors->x, -psShape->connectors->z, -psShape->connectors->y);//note y and z flipped
+    Transform::Translate(psShape->connectors->x, -psShape->connectors->z, -psShape->connectors->y);//note y and z flipped
 
     //matrix = the gun and turret mount on the body
-    pie_MatRotY(DEG(static_cast<SDWORD>(psStructure->turretRotation)));//+ve anticlockwise
-    pie_MatRotX(DEG(psStructure->turretPitch));//+ve up
-    pie_MatRotZ(DEG(0));
+    Transform::RotateY(DEG(static_cast<SDWORD>(psStructure->turretRotation)));//+ve anticlockwise
+    Transform::RotateX(DEG(psStructure->turretPitch));//+ve up
+    Transform::RotateZ(DEG(0));
     //matrix = the muzzle mount on turret
     if (psWeaponImd && psWeaponImd->nconnectors)
     {
@@ -5726,7 +5726,7 @@ BOOL calcStructureMuzzleLocation(STRUCTURE* psStructure, iVector* muzzle)
     pie_ROTATE_TRANSLATE(barrel.x, barrel.z, barrel.y, muzzle->x, muzzle->z, muzzle->y);
     muzzle->z = -muzzle->z;
 
-    pie_MatEnd();
+    Transform::Pop();
 
   }
   else

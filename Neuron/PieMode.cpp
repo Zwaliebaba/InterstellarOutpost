@@ -4,7 +4,7 @@
 #include "d3dmode.h"
 #include "pieBlitFunc.h"
 #include "pieFunc.h"
-#include "pieMatrix.h"
+#include "Transform.h"
 #include "pieMode.h"
 #include "piePalette.h"
 #include "pieState.h"
@@ -18,7 +18,7 @@ BOOL pie_Initialize(SDWORD mode)
 {
   pie_InitMaths();
   pie_TexInit();
-  pie_MatInit();
+  Transform::Initialize();
 
   _TEX_INDEX = 0;
 
