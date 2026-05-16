@@ -17,25 +17,29 @@
 #include "Renderer.h"
 #include "DX9Backend.h"
 
-/* Defines */
-#define	TEXEL_OFFSET_256		(1.0f/512.0f)
-
 /* local funcs */
-static BOOL rend_InitD3D(void);
 static IDirect3DDevice9* GetDevice(void);
 
 /* global variables */
 static D3DINFO g_sD3Dinfo;
 static D3D9TLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
-static float g_fTextureOffset = 0.0f;
-static BOOL g_bTexelOffsetOn;
 
 BOOL InitD3D(D3DINFO* psD3Dinfo)
 {
   /* copy input struct */
   memcpy(&g_sD3Dinfo, psD3Dinfo, sizeof(D3DINFO));
 
-  return rend_InitD3D();
+  if (GetDevice() == nullptr)
+  {
+    Fatal("InitD3D: DX9 backend device unavailable");
+    return FALSE;
+  }
+
+  /* init texture manager */
+  dtm_Initialize();
+
+  DebugTrace("D3D9: InitD3D complete\n");
+  return TRUE;
 }
 
 void ShutDownD3D(void)
@@ -106,8 +110,8 @@ void D3D_PIEPolygon(SDWORD numVerts, PIEVERTEX* pVrts)
       return;
     d3dVrts[i].z = static_cast<float>(pVrts[i].sz) * INV_MAX_Z;
     d3dVrts[i].rhw = static_cast<float>(1.0) / pVrts[i].sz;
-    d3dVrts[i].tu = static_cast<float>(pVrts[i].tu) * invW + g_fTextureOffset;
-    d3dVrts[i].tv = static_cast<float>(pVrts[i].tv) * invH + g_fTextureOffset;
+    d3dVrts[i].tu = static_cast<float>(pVrts[i].tu) * invW;
+    d3dVrts[i].tv = static_cast<float>(pVrts[i].tv) * invH;
     d3dVrts[i].color = pVrts[i].light.argb;
     d3dVrts[i].specular = pVrts[i].specular.argb;
   }
@@ -115,20 +119,11 @@ void D3D_PIEPolygon(SDWORD numVerts, PIEVERTEX* pVrts)
   D3DDrawPoly(numVerts, d3dVrts);
 }
 
-void D3DSetTexelOffsetState(BOOL bOffsetOn) { g_bTexelOffsetOn = bOffsetOn; }
-
 void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
 {
   IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr)
     return;
-
-  // Only log when the mode actually changes, otherwise the per-frame
-  // UI toggling floods the trace and hides the additive/alpha events
-  // that matter for diagnosing the billboard alpha bug.
-  static TRANSLUCENCY_MODE s_lastTracedMode = static_cast<TRANSLUCENCY_MODE>(-1);
-  const bool traceThisCall = (transMode != s_lastTracedMode);
-  s_lastTracedMode = transMode;
 
   struct BlendStateRow
   {
@@ -187,40 +182,12 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   pDevice->SetTextureStageState(0, D3DTSS_COLOROP, row.colorOp);
   pDevice->SetTextureStageState(0, D3DTSS_COLORARG1, row.colorArg1);
   pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, row.colorArg2);
-
-  if (traceThisCall)
-  {
-    DebugTrace("D3DSetTranslucencyMode: mode={} blendEnable={} src={} dst={} alphaTest={} alphaOp={}\n",
-               static_cast<int>(transMode), row.blendEnable,
-               static_cast<int>(row.src), static_cast<int>(row.dst),
-               row.blendEnable ? 0 : 1, row.alphaOp);
-  }
 }
 
 static IDirect3DDevice9* GetDevice(void)
 {
   DX9Backend* backend = Renderer::GetDX9Backend();
   return backend ? backend->GetDevice() : nullptr;
-}
-
-/*
- * rend_InitD3D
- *
- * Initialize the remaining legacy DX9 helpers.
- */
-BOOL rend_InitD3D(void)
-{
-  if (GetDevice() == nullptr)
-  {
-    Fatal("rend_InitD3D: DX9 backend device unavailable");
-    return FALSE;
-  }
-
-  /* init texture manager */
-  dtm_Initialize();
-
-  DebugTrace("D3D9: rend_InitD3D complete\n");
-  return TRUE;
 }
 
 void D3DReInit(void)

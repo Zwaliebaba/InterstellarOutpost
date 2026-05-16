@@ -16,8 +16,6 @@ extern void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert);
 
 extern void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode);
 
-extern void D3DSetTexelOffsetState(BOOL bOffsetOn);
-
 extern void D3DReInit(void);
 extern void D3DTestCooperativeLevel(BOOL bGotFocus);
 

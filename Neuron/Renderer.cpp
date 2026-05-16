@@ -275,16 +275,9 @@ void SetTexturePage(int32_t pageIndex)
 
 void SetBilinearFilter(BOOL enable)
 {
-    if (s_pBackend)
-    {
-        SamplerDesc desc;
-        desc.filter = enable ? FilterMode::Bilinear : FilterMode::Point;
-        s_pBackend->SetSamplerState(0, desc);
-    }
-    else
-    {
-        pie_SetBilinear(enable);
-    }
+    // Route through PIE so the DX9 fixed-function sampler path and
+    // pie_GetBilinear() (read back by GetBilinearFilter()) stay consistent.
+    pie_SetBilinear(enable);
 }
 
 
