@@ -4663,8 +4663,6 @@
     <ClCompile Include="MiscImd.cpp" />
     <ClCompile Include="Mission.cpp" />
     <ClCompile Include="Move.cpp" />
-    <ClCompile Include="Mpdpxtra.cpp" />
-    <ClCompile Include="Mplayer.cpp" />
     <ClCompile Include="Multibot.cpp" />
     <ClCompile Include="Multigifts.cpp" />
     <ClCompile Include="MultiInt.cpp" />
@@ -4797,7 +4795,6 @@
     <ClInclude Include="MissionDef.h" />
     <ClInclude Include="Move.h" />
     <ClInclude Include="MoveDef.h" />
-    <ClInclude Include="mpdpxtra.h" />
     <ClInclude Include="multigifts.h" />
     <ClInclude Include="multiint.h" />
     <ClInclude Include="multijoin.h" />
@@ -7706,7 +7703,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)Neuron;$(SolutionDir)DX9\Include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Neuron</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
@@ -7723,7 +7720,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)Neuron;$(SolutionDir)DX9\Include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Neuron</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>

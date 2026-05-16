@@ -27,7 +27,6 @@
 #include "multirecv.h"
 #include "multistat.h"
 #include "NetPlayStub.h"
-#include "netprov.h"
 #include "Objects.h"
 #include "Screen.h"
 #include "Renderer.h"      // New unified API
