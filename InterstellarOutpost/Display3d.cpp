@@ -292,11 +292,8 @@ UDWORD GetCameraDistance(void) { return distance; }
 
 /* Colour strobe values for the strobing drag selection box */
 UDWORD boxPulseColours[BOX_PULSE_SIZE] = {
-  D3DCOLOR_ARGB(255, 255, 255, 255), D3DCOLOR_ARGB(255, 246, 246, 246),
-  D3DCOLOR_ARGB(255, 237, 237, 237), D3DCOLOR_ARGB(255, 228, 228, 228),
-  D3DCOLOR_ARGB(255, 219, 219, 219), D3DCOLOR_ARGB(255, 210, 210, 210),
-  D3DCOLOR_ARGB(255, 201, 201, 201), D3DCOLOR_ARGB(255, 192, 192, 192),
-  D3DCOLOR_ARGB(255, 183, 183, 183), D3DCOLOR_ARGB(255, 174, 174, 174)};
+  0xFFFFFFFFu, 0xFFEFEFEFu, 0xFFDEDEDEu, 0xFFCECECEu, 0xFFBEBEBEu,
+  0xFFADADADu, 0xFF9D9D9Du, 0xFF8D8D8Du, 0xFF7C7C7Cu, 0xFF6C6C6Cu};
 UDWORD lightLevel = 12;
 UDWORD tCon, tIgn, tCal;
 
@@ -3214,7 +3211,7 @@ void drawBuildingLines(void)
     second.y = 116;
     second.z = 3000;//mouseTileY<<TILE_SHIFT;//buildSite.yBR * 128;
 
-    draw3dLine(&first, &second, D3DCOLOR_ARGB(255, rand() % 256, rand() % 256, rand() % 256));
+    draw3dLine(&first, &second, Color::FromRGBA(rand() % 256, rand() % 256, rand() % 256, 255));
 
     Renderer::SetDepthMode(DepthMode::TestAndWrite);
   }

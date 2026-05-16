@@ -46,14 +46,14 @@ static void formSetDefaultColours(W_FORM* psForm)
   }
   else
   {
-    wcol_bkgrnd = D3DCOLOR_ARGB(255, 0x7f, 0x7f, 0x7f);
+    wcol_bkgrnd = Color::FromRGBA(0x7f, 0x7f, 0x7f, 255);
     wcol_text = -1;
-    wcol_light = D3DCOLOR_ARGB(255, 0xff, 0xff, 0xff);
-    wcol_dark = D3DCOLOR_ARGB(255, 0, 0, 0);
-    wcol_hilite = D3DCOLOR_ARGB(255, 0x40, 0x40, 0x40);
-    wcol_cursor = D3DCOLOR_ARGB(255, 0xff, 0x00, 0x00);
-    wcol_tipbkgrnd = D3DCOLOR_ARGB(255, 0x30, 0x30, 0x60);
-    wcol_disable = D3DCOLOR_ARGB(255, 0xbf, 0xbf, 0xbf);
+    wcol_light = Color::FromRGBA(0xff, 0xff, 0xff, 255);
+    wcol_dark = Color::FromRGBA(0, 0, 0, 255);
+    wcol_hilite = Color::FromRGBA(0x40, 0x40, 0x40, 255);
+    wcol_cursor = Color::FromRGBA(0xff, 0x00, 0x00, 255);
+    wcol_tipbkgrnd = Color::FromRGBA(0x30, 0x30, 0x60, 255);
+    wcol_disable = Color::FromRGBA(0xbf, 0xbf, 0xbf, 255);
 
     bDefaultsSet = TRUE;
 
@@ -540,7 +540,7 @@ void widgSetColour(W_SCREEN* psScreen, UDWORD id, UDWORD colour, uint8_t red, ui
     Fatal("widgSetColour: Colour id out of range");
     return;
   }
-  psForm->aColours[colour] = D3DCOLOR_ARGB(255, red, green, blue);
+  psForm->aColours[colour] = Color::FromRGBA(red, green, blue, 255);
 }
 
 /* Return the origin on the form from which button locations are calculated */
