@@ -121,7 +121,6 @@ This document provides:
 | `Renderer.cpp` | ~400 | Facade routing | **KEEP** - Backend switching logic |
 | `RenderHandles.h` | ~180 | Opaque resource handles | **KEEP** - API-agnostic handles |
 | `RenderTypes.h` | ~120 | API-agnostic types | **KEEP** - Shared enums |
-| `RenderStateCache.h` | ~80 | State deduplication | **KEEP** - Performance optimization |
 | `RenderCompat.h` | ~50 | Compatibility helpers | **KEEP** - Transition helpers |
 | `VertexTypes.h` | ~60 | Vertex structures | **KEEP** - Shared vertex formats |
 
@@ -244,7 +243,6 @@ Graphics (VS Filter)/
 |   +-- Renderer.h/cpp              (facade with backend switching)
 |   +-- RenderHandles.h             (opaque handles)
 |   +-- RenderTypes.h               (enums, constants)
-|   +-- RenderStateCache.h          (state optimization)
 |   +-- VertexTypes.h               (vertex structures)
 |
 +-- Transform/                      # Transform System  
@@ -358,7 +356,6 @@ Move to `Graphics/Renderer`:
 - [ ] `Renderer.h/cpp`
 - [ ] `RenderHandles.h`
 - [ ] `RenderTypes.h`
-- [ ] `RenderStateCache.h`
 - [ ] `VertexTypes.h`
 
 ---
@@ -592,7 +589,6 @@ struct BackendCaps
 | `Renderer.h/cpp` | **KEEP** - Game-facing API | Backend switching |
 | `RenderHandles.h` | **KEEP** - Opaque handles | API agnostic |
 | `RenderTypes.h` | **KEEP** - Shared types | Enums, constants |
-| `RenderStateCache.h` | **KEEP** - Optimization | State batching |
 | `VertexTypes.h` | **KEEP** - Vertex formats | Shared structures |
 
 ### 4.4 Transform System (CLEANUP - Phase 3)

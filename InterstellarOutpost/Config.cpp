@@ -404,14 +404,6 @@ BOOL loadRenderMode()
     }
   }
 
-  // NVidia texel offset hacks
-  if (getWarzoneKeyNumeric("TexelOffsetOn", &val))
-    D3DSetTexelOffsetState(val);
-  else
-  {
-    D3DSetTexelOffsetState(TRUE);
-    setWarzoneKeyNumeric("TexelOffsetOn", 1);
-  }
     return true;
 }
 

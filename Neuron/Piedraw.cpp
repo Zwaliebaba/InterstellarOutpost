@@ -11,8 +11,6 @@
 #include "tex.h"
 #include "dx6TexMan.h"
 
-#include <unordered_set>
-
 #define MIST
 
 /* D3DVAL macro for DX9 compatibility */
@@ -118,8 +116,6 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   {
     if ((pieFlag & pie_ADDITIVE) || (pieFlag & pie_TRANSLUCENT))
     {
-      DebugTrace("pie_Draw3DShape: pie_Translucent()==FALSE - stripping ADDITIVE/TRANSLUCENT flags from tex={} (this forces opaque draw)",
-                 shape ? shape->m_texpage : -1);
       pieFlag &= (pie_FLAG_MASK - pie_TRANSLUCENT - pie_ADDITIVE);
       pieFlag |= pie_NO_BILINEAR;
     }
@@ -127,8 +123,6 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   else if (!pie_Additive())
     if (pieFlag & pie_ADDITIVE)//Assume also translucent
     {
-      DebugTrace("pie_Draw3DShape: pie_Additive()==FALSE - downgrading ADDITIVE to TRANSLUCENT for tex={}",
-                 shape ? shape->m_texpage : -1);
       pieFlag -= pie_ADDITIVE;
       pieFlag |= pie_TRANSLUCENT;
       pieFlag |= pie_NO_BILINEAR;
@@ -137,22 +131,6 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
 
   // Keep fog state explicit per draw type: additive/translucent UI-style draws disable
   // hardware fog, while opaque world geometry re-enables it.
-  // One-shot diagnostic: log (texpage, branch) the first time each combination is seen,
-  // so we can correlate the yellow-billboard artifact to a specific texture page and the
-  // exact draw branch (decal/translucent/additive) that renders it.
-  {
-    static std::unordered_set<uint32_t> s_seenDrawCombo;
-    const int tp = shape ? shape->m_texpage : -1;
-    // branch: 0=opaque/decal, 1=translucent, 2=additive
-    const int branch = (pieFlag & pie_ADDITIVE) ? 2 : ((pieFlag & pie_TRANSLUCENT) ? 1 : 0);
-    const uint32_t key = (static_cast<uint32_t>(tp & 0xFFFF) << 8) | static_cast<uint32_t>(branch);
-    if (s_seenDrawCombo.insert(key).second)
-    {
-      DebugTrace("pie_Draw3DShape FIRST-SEEN: texpage={} branch={} pieFlag=0x{:x} pieFlagData={} specA={}",
-                 tp, branch, static_cast<unsigned>(pieFlag), pieFlagData,
-                 static_cast<unsigned>(specular.byte.a));
-    }
-  }
   /* Set tranlucency */
   if (pieFlag & pie_ADDITIVE)//Assume also translucent
   {
