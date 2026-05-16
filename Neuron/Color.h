@@ -1,5 +1,9 @@
 #pragma once
 
+#include <DirectXMath.h>
+#include <d3d9types.h>
+#include <dxgi.h>
+
 // defined in GDI
 #undef TRANSPARENT
 

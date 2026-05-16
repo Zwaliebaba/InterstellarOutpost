@@ -14,7 +14,6 @@
 #include "pieBlitFunc.h"
 #include "pieClip.h"
 #include "piedef.h"
-#include "piePalette.h"
 #include "Transform.h"
 #include "d3drender.h"
 #include "Screen.h"
@@ -300,25 +299,11 @@ uint32_t GetColor()
 // 2D Drawing
 //-----------------------------------------------------------------------------
 
-// Helper to convert palette color to ARGB
-static uint32_t PaletteToARGB(uint32_t colorIndex)
-{
-    iColour* psPalette = pie_GetGamePal();
-    if (psPalette)
-    {
-        return MAKE_COLOR_ARGB(255,
-            psPalette[colorIndex].r,
-            psPalette[colorIndex].g,
-            psPalette[colorIndex].b);
-    }
-    return 0xFFFFFFFF;
-}
-
 void DrawLine(int x0, int y0, int x1, int y1, uint32_t color)
 {
     if (s_pBackend)
     {
-        uint32_t argbColor = PaletteToARGB(color);
+        uint32_t argbColor = color;
 
         TransformedVertex vertices[2];
         vertices[0].x = static_cast<float>(x0);
@@ -398,16 +383,15 @@ void DrawFilledBox(int x0, int y0, int x1, int y1, uint32_t color)
     }
 }
 
-void DrawFilledBoxIndex(int x0, int y0, int x1, int y1, uint8_t colorIndex)
+void DrawFilledBoxIndex(int x0, int y0, int x1, int y1, uint32_t color)
 {
     if (s_pBackend)
     {
-        uint32_t argbColor = PaletteToARGB(colorIndex);
-        DrawFilledBox(x0, y0, x1, y1, argbColor);
+        DrawFilledBox(x0, y0, x1, y1, color);
     }
     else
     {
-        pie_BoxFillIndex(x0, y0, x1, y1, colorIndex);
+        pie_BoxFillIndex(x0, y0, x1, y1, color);
     }
 }
 

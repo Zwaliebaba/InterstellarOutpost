@@ -218,7 +218,7 @@ namespace Renderer
     /*
      * Set the current drawing color (for untextured primitives).
      *
-     * @param color     Color value (palette index or ARGB depending on context)
+     * @param color     Color value (ARGB)
      */
     void SetColor(uint32_t color);
 
@@ -238,7 +238,7 @@ namespace Renderer
      *
      * @param x0, y0    Start point
      * @param x1, y1    End point
-     * @param color     Line color (palette index)
+     * @param color     Line color (ARGB)
      */
     void DrawLine(int x0, int y0, int x1, int y1, uint32_t color);
 
@@ -261,13 +261,13 @@ namespace Renderer
     void DrawFilledBox(int x0, int y0, int x1, int y1, uint32_t color);
 
     /*
-     * Draw a filled rectangle with palette index color.
+     * Draw a filled rectangle. Retained alias of DrawFilledBox.
      *
      * @param x0, y0    Top-left corner
      * @param x1, y1    Bottom-right corner
-     * @param colorIndex Palette index
+     * @param color     Fill color (ARGB)
      */
-    void DrawFilledBoxIndex(int x0, int y0, int x1, int y1, uint8_t colorIndex);
+    void DrawFilledBoxIndex(int x0, int y0, int x1, int y1, uint32_t color);
 
     /*
      * Draw a semi-transparent box.

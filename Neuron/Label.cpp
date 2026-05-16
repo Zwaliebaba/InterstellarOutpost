@@ -81,7 +81,7 @@ void labelDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCol
 
   iV_SetFont(FontID);
   //	fontSetCacheColour(*(pColours + WCOL_TEXT));
-  iV_SetTextColour(static_cast<UWORD>(*(pColours + WCOL_TEXT)));
+  iV_SetTextColour(*(pColours + WCOL_TEXT));
   if (psLabel->style & WLAB_ALIGNCENTRE)
   {
     fw = iV_GetTextWidth(psLabel->aText);

@@ -16,12 +16,6 @@ extern BOOL surfCreate(IDirect3DTexture9** ppTexture,     // The created texture
  */
 extern void surfRelease(IDirect3DTexture9* pTexture);
 
-/* Load image data into a Direct3D9 texture */
-extern BOOL surfLoadFrom8Bit(IDirect3DTexture9* pTexture,  // The texture to load to
-                             UDWORD width, UDWORD height,   // The size of the image data
-                             uint8_t* pImageData,           // The image data
-                             PALETTEENTRY* psPalette);      // The image palette data
-
 /* Copy the data from one texture to another */
 extern BOOL surfLoadFromSurface(IDirect3DTexture9* pDest,   // The texture to load to
                                 IDirect3DTexture9* pSrc);   // The texture to load from

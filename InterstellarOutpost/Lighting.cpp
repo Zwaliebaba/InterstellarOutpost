@@ -19,7 +19,7 @@ void colourTile(SDWORD xIndex, SDWORD yIndex, LIGHT_COLOUR colour, uint8_t perce
 void normalsOnTile(UDWORD tileX, UDWORD tileY, UDWORD quadrant);
 UDWORD numNormals;		// How many normals have we got?
 iVector normals[8];		// Maximum 8 possible normals
-extern void draw3dLine(iVector* src, iVector* dest, uint8_t col);
+extern void draw3dLine(iVector* src, iVector* dest, UDWORD col);
 
 /*****************************************************************************/
 /*

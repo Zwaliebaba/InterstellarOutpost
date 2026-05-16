@@ -7,7 +7,6 @@
 #include "DX9Backend.h"
 #include "pieBlitFunc.h"
 #include "pieMode.h"
-#include "piePalette.h"
 #include "pieState.h"
 #include "pieclip.h"
 #include "piedef.h"
@@ -39,11 +38,7 @@ void pie_Line(int x0, int y0, int x1, int y1, uint32 colour)
   pie_SetColour(colour);
   pie_SetTexturePage(-1);
 
-  /* Get our colour values from the ivis palette */
-  iColour* psPalette = pie_GetGamePal();
-  light.byte.r = psPalette[colour].r;
-  light.byte.g = psPalette[colour].g;
-  light.byte.b = psPalette[colour].b;
+  light.argb = colour;
   light.byte.a = MAX_UB_LIGHT;
   pie_DrawLine(x0, y0, x1, y1, light.argb, TRUE);
 }
@@ -64,11 +59,7 @@ void pie_Box(int x0, int y0, int x1, int y1, uint32 colour)
   y0 = std::max(y0, rendSurface.clip.top);
   y1 = std::min(y1, rendSurface.clip.bottom);
 
-  iColour* psPalette = pie_GetGamePal();
-  /* Get our colour values from the ivis palette */
-  light.byte.r = psPalette[colour].r;
-  light.byte.g = psPalette[colour].g;
-  light.byte.b = psPalette[colour].b;
+  light.argb = colour;
   light.byte.a = MAX_UB_LIGHT;
   pie_DrawLine(x0, y0, x1, y0, light.argb, FALSE);
   pie_DrawLine(x1, y0, x1, y1, light.argb, FALSE);
@@ -76,7 +67,7 @@ void pie_Box(int x0, int y0, int x1, int y1, uint32 colour)
   pie_DrawLine(x0, y1, x0, y0, light.argb, FALSE);
 }
 
-void pie_BoxFillIndex(int x0, int y0, int x1, int y1, uint8_t colour)
+void pie_BoxFillIndex(int x0, int y0, int x1, int y1, uint32 colour)
 {
   PIELIGHT light;
 
@@ -91,11 +82,7 @@ void pie_BoxFillIndex(int x0, int y0, int x1, int y1, uint8_t colour)
   y0 = std::max(y0, rendSurface.clip.top);
   y1 = std::min(y1, rendSurface.clip.bottom);
 
-  /* Get our colour values from the ivis palette */
-  iColour* psPalette = pie_GetGamePal();
-  light.byte.r = psPalette[colour].r;
-  light.byte.g = psPalette[colour].g;
-  light.byte.b = psPalette[colour].b;
+  light.argb = colour;
   light.byte.a = MAX_UB_LIGHT;
   pie_DrawRect(x0, y0, x1, y1, light.argb, FALSE);
 }
@@ -321,47 +308,6 @@ void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, UDWORD Modulus, int x, i
   dest.w = 128;
   dest.h = 128;
   pie_DrawImage(&pieImage, &dest, &rendStyle);
-}
-
-/*	Converts an 8 bit raw (palettised) source image to
-	a 16 bit argb destination image 
-	DX9 Note: We now use 32-bit ARGB, but keep 16-bit output for compatibility
-*/
-void bufferTo16Bit(const uint8_t* origBuffer, UWORD* newBuffer, BOOL b3DFX)
-{
-  /* DX9 uses 32-bit color, but for backward compatibility we output 16-bit 565 RGB */
-  BYTE rp = 11, rc = 5, gp = 5, gc = 6, bp = 0, bc = 5;
-  
-  /* 565 RGB format for all cases in DX9 */
-  (void)b3DFX; /* Unused in DX9 */
-
-  /*
-    640*480, 8 bit colour source image 
-    640*480, 16 bit colour destination image
-  */
-  UDWORD size = BACKDROP_WIDTH * BACKDROP_HEIGHT;
-  for (UDWORD i = 0; i < size; i++)
-  {
-    iColour* psPalette = pie_GetGamePal();
-    /* Get the next colour */
-    uint8_t paletteIndex = *origBuffer++;
-    /* Flush out destination word (and alpha bits) */
-    UWORD newColour = 0;
-    /* Get red bits - 5 */
-    UWORD gun = static_cast<UWORD>(psPalette[paletteIndex].r >> (8 - rc));
-    gun = gun << rp;
-    newColour += gun;
-    /* Get green bits - 6 */
-    gun = static_cast<UWORD>(psPalette[paletteIndex].g >> (8 - gc));
-    gun = gun << gp;
-    newColour += gun;
-    /* Get blue bits - 5 */
-    gun = static_cast<UWORD>(psPalette[paletteIndex].b >> (8 - bc));
-    gun = gun << bp;
-    newColour += gun;
-    /* Copy over */
-    *newBuffer++ = newColour;
-  }
 }
 
 void pie_ResetBackDrop(void) { screen_SetBackDrop(backDropBmp, BACKDROP_WIDTH, BACKDROP_HEIGHT); }

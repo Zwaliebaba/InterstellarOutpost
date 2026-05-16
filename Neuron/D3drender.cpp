@@ -10,7 +10,6 @@
 #include "dx6TexMan.h"
 #include "ivi.h"
 #include "pieClip.h"
-#include "piePalette.h"
 #include "pieState.h"
 #include "tex.h"
 #include "texd3d.h"

@@ -223,7 +223,7 @@ void buttonDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
     if (psButton->pText)
     {
       iV_SetFont(psButton->FontID);
-      iV_SetTextColour(static_cast<UWORD>(*(pColours + WCOL_TEXT)));
+      iV_SetTextColour(*(pColours + WCOL_TEXT));
       fw = iV_GetTextWidth(psButton->pText);
       if (psButton->style & WBUT_NOCLICKMOVE)
       {
@@ -262,9 +262,9 @@ void buttonDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
       fw = iV_GetTextWidth(psButton->pText);
       fx = x0 + (psButton->width - fw) / 2;
       fy = y0 + (psButton->height - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
-      iV_SetTextColour(static_cast<UWORD>(*(pColours + WCOL_LIGHT)));
+      iV_SetTextColour(*(pColours + WCOL_LIGHT));
       iV_DrawText(psButton->pText, fx + 1, fy + 1);
-      iV_SetTextColour(static_cast<UWORD>(*(pColours + WCOL_DISABLE)));
+      iV_SetTextColour(*(pColours + WCOL_DISABLE));
       iV_DrawText(psButton->pText, fx, fy);
     }
 
@@ -290,7 +290,7 @@ void buttonDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
     if (psButton->pText)
     {
       iV_SetFont(psButton->FontID);
-      iV_SetTextColour(static_cast<UWORD>(*(pColours + WCOL_TEXT)));
+      iV_SetTextColour(*(pColours + WCOL_TEXT));
       fw = iV_GetTextWidth(psButton->pText);
       fx = x0 + (psButton->width - fw) / 2;
       fy = y0 + (psButton->height - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();

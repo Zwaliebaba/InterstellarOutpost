@@ -5,13 +5,9 @@
 #define iV_DrawText			pie_DrawText
 #define iV_DrawText270		pie_DrawText270
 
-#define PIE_TEXT_WHITE				(-1)
-#define PIE_TEXT_LIGHTBLUE			(-2)
-#define PIE_TEXT_DARKBLUE			(-3)
-
-#define PIE_TEXT_WHITE_COLOUR		(0xffffffff)
-#define PIE_TEXT_LIGHTBLUE_COLOUR	(0xffa0a0ff)
-#define PIE_TEXT_DARKBLUE_COLOUR	(0xff6060c0)
+#define PIE_TEXT_WHITE				(0xffffffff)
+#define PIE_TEXT_LIGHTBLUE			(0xffa0a0ff)
+#define PIE_TEXT_DARKBLUE			(0xff6060c0)
 
 extern void iV_ClearFonts(void);
 extern void iV_SetFont(int FontID);
@@ -22,7 +18,7 @@ extern int iV_GetTextBelowBase(void);
 extern int iV_GetTextLineSize(void);
 extern int iV_GetTextWidth(const char* String);
 extern int iV_GetCharWidth(char Char);
-extern void iV_SetTextColour(SWORD Index);
+extern void iV_SetTextColour(uint32 colour);
 
 #define ASCII_SPACE			(32)
 #define ASCII_NEWLINE		('@')

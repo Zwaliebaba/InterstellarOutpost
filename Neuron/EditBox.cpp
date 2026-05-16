@@ -548,7 +548,7 @@ void editBoxDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pC
 
   iV_SetFont(CurrFontID);
   //	fontSet(psCurrFont);
-  iV_SetTextColour(static_cast<uint8_t>(*(pColours + WCOL_TEXT)));
+  iV_SetTextColour(*(pColours + WCOL_TEXT));
 
   fy = y0 + (psEdBox->height - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
 

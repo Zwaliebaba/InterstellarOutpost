@@ -14,7 +14,6 @@
 #include "multiplay.h"
 #include "pieBlitFunc.h"
 #include "pieFunc.h"
-#include "piePalette.h"
 #include "piedef.h"
 #include "Transform.h"
 #include "rendmode.h"

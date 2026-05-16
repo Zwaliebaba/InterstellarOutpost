@@ -2064,11 +2064,11 @@ void moveGetObstVector3(DROID* psDroid, FRACT* pX, FRACT* pY)
   }
 }
 
-/* arrow colours */
-#define	YELLOWARROW		117
-#define	GREENARROW		253
-#define	WHITEARROW		255
-#define REDARROW		179
+/* arrow colours (opaque ARGB) */
+#define	YELLOWARROW		0xFFFFFF00u
+#define	GREENARROW		0xFF00FF00u
+#define	WHITEARROW		0xFFFFFFFFu
+#define REDARROW		0xFFFF0000u
 
 // get an obstacle avoidance vector
 void moveGetObstVector4(DROID* psDroid, FRACT* pX, FRACT* pY)

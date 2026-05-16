@@ -7,12 +7,12 @@ struct ARROW
 {
   iVector vecBase;
   iVector vecHead;
-  uint8_t iColour;
+  UDWORD iColour;
 };
 
 std::vector<ARROW> g_psArrowList;
 
-BOOL arrowAdd(SDWORD iBaseX, SDWORD iBaseY, SDWORD iBaseZ, SDWORD iHeadX, SDWORD iHeadY, SDWORD iHeadZ, uint8_t iColour)
+BOOL arrowAdd(SDWORD iBaseX, SDWORD iBaseY, SDWORD iBaseZ, SDWORD iHeadX, SDWORD iHeadY, SDWORD iHeadZ, UDWORD iColour)
 {
   ARROW psArrow;
 

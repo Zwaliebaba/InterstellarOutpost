@@ -6,7 +6,6 @@
 #include "pieFunc.h"
 #include "Transform.h"
 #include "pieMode.h"
-#include "piePalette.h"
 #include "pieState.h"
 #include "rendmode.h"
 #include "Renderer.h"
@@ -28,7 +27,6 @@ BOOL pie_Initialize(SDWORD mode)
   if (_mode_D3D())
   {
     pie_SetDefaultStates();
-    pal_Init();
   }
   return TRUE;
 }

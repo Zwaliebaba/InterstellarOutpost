@@ -26,7 +26,6 @@
 #include "warzoneConfig.h"
 #include "Wrappers.h"
 #include "pieBlitFunc.h"
-#include "piePalette.h"
 
 // Warzone 2100 . Pumpkin Studios
 
@@ -54,7 +53,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
   BOOL bVidMem;
   SDWORD dispBitDepth;
   GAMECODE loopStatus = {};
-  SDWORD pSize;
 
   wchar_t filename[MAX_PATH];
   GetModuleFileNameW(nullptr, filename, MAX_PATH);
@@ -112,21 +110,6 @@ init: //jump here from the end if re_initialising
 
   if (gameStatus == GS_VIDEO_MODE)
     gameStatus = GS_TITLE_SCREEN;
-
-  //load palette
-  iColour* psPaletteBuffer = static_cast<iColour*>(MALLOC(256 * sizeof(iColour)+1));
-  if (psPaletteBuffer == nullptr)
-  {
-    Fatal("Out of memory");
-    return -1;
-  }
-  if (!loadFileToBuffer("palette.bin", (uint8_t*)psPaletteBuffer, (256 * sizeof(iColour) + 1), (UDWORD*)&pSize))
-  {
-    Fatal("Couldn't load palette data");
-    return -1;
-  }
-  pal_AddNewPalette(psPaletteBuffer);
-  FREE(psPaletteBuffer);
 
   Renderer::LoadBackdrop(SCREEN_RANDOMBDROP);
   Renderer::SetFogEnabled(FALSE);
@@ -343,8 +326,6 @@ init: //jump here from the end if re_initialising
 
   systemShutdown();
 
-  pal_ShutDown();
-
   frameShutDown();
 
   if (reInit)
@@ -357,8 +338,6 @@ init: //jump here from the end if re_initialising
 exit: DebugTrace("Shutting down after fail\n");
 
   systemShutdown();
-
-  pal_ShutDown();
 
   frameShutDown();
 
