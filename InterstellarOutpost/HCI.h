@@ -271,9 +271,9 @@ extern DROID_TEMPLATE** apsTemplateList;
 extern UDWORD outlineOK;
 extern UDWORD outlineNotOK;
 
-//two colours used for drawing the footprint outline for objects in 3D
-#define			outlineOK3D		255
-#define			outlineNotOK3D	 14		//arbitary value!
+//two colours used for drawing the footprint outline for objects in 3D (opaque ARGB)
+#define			outlineOK3D		0xFFFFFFFFu
+#define			outlineNotOK3D	0xFFFF0000u
 
 //value gets set to colour used for drawing
 extern UDWORD outlineColour;

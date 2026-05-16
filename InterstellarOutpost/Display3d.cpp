@@ -50,7 +50,6 @@
 #include "pieBlitFunc.h"
 #include "Transform.h"
 #include "pieMode.h"
-#include "piePalette.h"
 #include "pieState.h"
 #include "pieclip.h"
 #include "piedef.h"
@@ -112,7 +111,7 @@ void locateMouse(void);
 void preprocessTiles(void);
 BOOL renderWallSection(STRUCTURE *psStructure);
 void buildTileTextures(void);
-void draw3dLine(iVector *src, iVector *dest, uint8_t col);
+void draw3dLine(iVector *src, iVector *dest, UDWORD col);
 UDWORD getSuggestedPitch(void);
 void drawDragBox(void);
 void setViewPos(UDWORD x, UDWORD y, BOOL Pan);
@@ -230,8 +229,6 @@ extern SDWORD mX, mY;
 /* Index so we know how to find the tile BEHIND the one currently being processed for any view angle */
 UDWORD stepIndex;
 /* The box used for multiple selection - present screen coordinates */
-/* The game palette */
-iPalette gamePal;
 BOOL done3dfxRadar = FALSE;
 UDWORD currentGameFrame;
 UDWORD numTiles = 0;
@@ -294,13 +291,15 @@ char buildInfo[255];
 UDWORD GetCameraDistance(void) { return distance; }
 
 /* Colour strobe values for the strobing drag selection box */
-uint8_t boxPulseColours[BOX_PULSE_SIZE] = {233, 232, 231, 230, 229, 228, 227, 226, 225, 224};
+UDWORD boxPulseColours[BOX_PULSE_SIZE] = {
+  0xFFFFFFFFu, 0xFFEFEFEFu, 0xFFDEDEDEu, 0xFFCECECEu, 0xFFBEBEBEu,
+  0xFFADADADu, 0xFF9D9D9Du, 0xFF8D8D8Du, 0xFF7C7C7Cu, 0xFF6C6C6Cu};
 UDWORD lightLevel = 12;
 UDWORD tCon, tIgn, tCal;
 
 using DEF_COLOURS = struct _defaultColours
 {
-  uint8_t red, green, blue, yellow, purple, white, black, cyan;
+  UDWORD red, green, blue, yellow, purple, white, black, cyan;
 };
 
 DEF_COLOURS defaultColours;
@@ -2708,7 +2707,7 @@ void drawStructureSelections(void)
   STRUCTURE *psStruct;
   SDWORD scrX, scrY, scrR;
   UDWORD longPowerCol;
-  uint8_t powerCol;
+  UDWORD powerCol;
   UDWORD health, width;
   UDWORD scale;
   BOOL bMouseOverStructure = FALSE;
@@ -2796,7 +2795,7 @@ void drawStructureSelections(void)
         if (health > width)
           health = width;
         health *= 2;
-        Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
+        Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, COL_BLACK);
         Renderer::DrawFilledBoxIndex(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, powerCol);
       }
     }
@@ -2879,7 +2878,7 @@ void drawStructureSelections(void)
         powerCol = COL_GREEN;
         health = width * 10000 / 100 * health / 10000;
         health *= 2;
-        Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
+        Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, COL_BLACK);
         Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY, scrX - scrR + health, scrY + 1, powerCol);
       }
     }
@@ -2982,9 +2981,9 @@ void drawDroidSelections(void)
   SDWORD scrX, scrY, scrR;
   DROID *psDroid;
   UDWORD damage;
-  uint8_t powerCol;
+  UDWORD powerCol;
   UDWORD longPowerCol;
-  uint8_t boxCol;
+  UDWORD boxCol;
   UDWORD longBoxCol;
   BOOL bMouseOverDroid = FALSE;
   BOOL bMouseOverOwnDroid = FALSE;
@@ -3212,7 +3211,7 @@ void drawBuildingLines(void)
     second.y = 116;
     second.z = 3000;//mouseTileY<<TILE_SHIFT;//buildSite.yBR * 128;
 
-    draw3dLine(&first, &second, rand() % 255);
+    draw3dLine(&first, &second, Color::FromRGBA(rand() % 256, rand() % 256, rand() % 256, 255));
 
     Renderer::SetDepthMode(DepthMode::TestAndWrite);
   }
@@ -3347,7 +3346,7 @@ void drawDroidCmndNo(DROID *psDroid)
 /* ---------------------------------------------------------------------------- */
 
 /* ---------------------------------------------------------------------------- */
-void draw3dLine(iVector *src, iVector *dest, uint8_t col)
+void draw3dLine(iVector *src, iVector *dest, UDWORD col)
 {
   iVector null, vec;
   iPoint srcS, destS;

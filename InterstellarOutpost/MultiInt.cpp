@@ -42,7 +42,6 @@
 #include "Widget.h"
 #include "ivispatch.h"
 #include "pieBlitFunc.h"
-#include "piePalette.h"
 
 // MPlayer GUID - now stubbed (DirectPlay removed)
 static const NETPLAY_GUID SpguidMplayer = { 0xd8d29744, 0x208a, 0x11d0, {0xbc, 0x9d, 0x0, 0xa0, 0x24, 0x29, 0x67, 0xb6} };
@@ -54,7 +53,7 @@ extern void intDisplayTemplateButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yO
 extern BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, UDWORD butWidth, UDWORD butHeight, UDWORD gap,
                                   DROID_TEMPLATE* psSelected);
 
-extern BOOL plotStructurePreview(iSprite* backDropSprite, uint8_t scale, UDWORD offX, UDWORD offY);
+extern BOOL plotStructurePreview(UWORD* bmp, uint8_t scale, UDWORD offX, UDWORD offY);
 
 BOOL bHosted = FALSE;				//we have set up a game
 char sPlayer[128];							// player name (to be used)
@@ -155,9 +154,7 @@ void loadMapPreview(void)
   UDWORD fileSize;
   LEVEL_DATASET* psLevel;
 
-  iBitmap tempBmp[BACKDROP_WIDTH * BACKDROP_HEIGHT];
-  uint8_t col, coltab[16], bitDepth = 8;
-  iSprite backDropSprite;
+  UWORD col, coltab[16];
 
   if (psMapTiles)
     mapShutdown();
@@ -177,23 +174,12 @@ void loadMapPreview(void)
   }
   gwShutDown();
 
-  //	build col table;
+  //	build a greyscale height ramp (16-bit 565 colours)
   for (col = 0; col < 16; col += 1)
-    coltab[col] = pal_GetNearestColour(col * 16, col * 16, col * 16);
-
-  /* DX9 always uses 16-bit or higher */
-  bitDepth = 16;
-
-  backDropSprite.width = BACKDROP_WIDTH;
-  backDropSprite.height = BACKDROP_HEIGHT;
-
-  if (bitDepth == 8)
-    backDropSprite.bmp = (uint8_t*)backDropBmp;
-  else
-    backDropSprite.bmp = tempBmp;
+    coltab[col] = pie_PackRGB565(col * 16, col * 16, col * 16);
 
   // plot the image
-  memset(backDropSprite.bmp, 0,BACKDROP_HEIGHT * BACKDROP_WIDTH);
+  memset(backDropBmp, 0, BACKDROP_HEIGHT * BACKDROP_WIDTH * sizeof(UWORD));
 
   uint8_t scale = 1;
   if ((mapHeight < 240) && (mapWidth < 320))
@@ -221,16 +207,13 @@ void loadMapPreview(void)
       // plot the pixel into the array.
       for (UDWORD x = (j * scale); x < (j * scale) + scale; x++)
         for (UDWORD y = (i * scale); y < (i * scale) + scale; y++)
-          backDropSprite.bmp[((offY + y) * BACKDROP_WIDTH) + x + offX] = col;
+          backDropBmp[((offY + y) * BACKDROP_WIDTH) + x + offX] = col;
       WTile += 1;
     }
     psTile += mapWidth;
   }
 
-  plotStructurePreview(&backDropSprite, scale, offX, offY);
-
-  if (bitDepth != 8)
-    bufferTo16Bit(tempBmp, backDropBmp, false);		// convert
+  plotStructurePreview(backDropBmp, scale, offX, offY);
 
   screen_SetBackDrop(backDropBmp, BACKDROP_WIDTH, BACKDROP_HEIGHT);
   hideTime = gameTime;
@@ -2860,7 +2843,7 @@ void displayWhiteBoard(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 {
   UDWORD x = D_W + xOffset + psWidget->x;
   UDWORD y = D_H + yOffset + psWidget->y;
-  uint8_t col;
+  UDWORD col;
 
   UNUSEDPARAMETER(pColours);
 

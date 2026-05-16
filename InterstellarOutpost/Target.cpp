@@ -5,7 +5,7 @@
 #include "Transform.h"
 #include "ObjectDef.h"
 #include "pieBlitFunc.h"
-#include "piePalette.h"
+#include "ivispatch.h"
 #include "vid.h"
 
 extern UDWORD selectedPlayer;

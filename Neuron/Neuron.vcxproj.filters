@@ -198,9 +198,6 @@
     <ClCompile Include="PieMode.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
-    <ClCompile Include="PiePalette.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
     <ClCompile Include="PieState.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -552,9 +549,6 @@
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="pieMode.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="piePalette.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="pieState.h">

@@ -36,7 +36,7 @@
 #include "multistat.h"
 #include "Renderer.h"      // New unified API
 #include "pieBlitFunc.h"
-#include "piePalette.h"
+#include "ivispatch.h"
 #include "power.h"
 #include "projectile.h"
 #include "research.h"
@@ -8471,7 +8471,7 @@ static BOOL getNameFromComp(UDWORD compType, char *pDest, UDWORD compIndex)
 // END
 
 // draws the structures onto a completed map preview sprite.
-BOOL plotStructurePreview(iSprite *backDropSprite, uint8_t scale, UDWORD offX, UDWORD offY)
+BOOL plotStructurePreview(UWORD *bmp, uint8_t scale, UDWORD offX, UDWORD offY)
 {
   SAVE_STRUCTURE sSave;// close eyes now.
   SAVE_STRUCTURE *psSaveStructure = &sSave;// assumes save_struct is larger than all previous ones...
@@ -8560,7 +8560,7 @@ BOOL plotStructurePreview(iSprite *backDropSprite, uint8_t scale, UDWORD offX, U
       yy = (psSaveStructure->y >> TILE_SHIFT);
     }
 
-    for (UDWORD x = (xx * scale); x < (xx * scale) + scale; x++) { for (UDWORD y = (yy * scale); y < (yy * scale) + scale; y++) backDropSprite->bmp[((offY + y) * BACKDROP_WIDTH) + x + offX] = COL_RED; }
+    for (UDWORD x = (xx * scale); x < (xx * scale) + scale; x++) { for (UDWORD y = (yy * scale); y < (yy * scale) + scale; y++) bmp[((offY + y) * BACKDROP_WIDTH) + x + offX] = pie_PackRGB565(255, 0, 0); }
   }
   return TRUE;
 }

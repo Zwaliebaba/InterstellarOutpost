@@ -12,7 +12,7 @@
 #include "multiint.h"
 #include "Renderer.h"      // New unified API
 #include "pieBlitFunc.h"
-#include "piePalette.h"
+#include "ivispatch.h"
 #include "text.h"
 #include "textdraw.h"
 #include "widget.h"

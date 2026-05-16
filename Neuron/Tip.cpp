@@ -149,7 +149,7 @@ void tipDisplay(void)
     case TIP_ACTIVE:
 
       /* Draw the tool tip */
-      pie_BoxFillIndex(tx, ty, tx + tw, ty + th, static_cast<uint8_t>(*(pColours + WCOL_TIPBKGRND)));
+      pie_BoxFillIndex(tx, ty, tx + tw, ty + th, *(pColours + WCOL_TIPBKGRND));
       iV_Box(tx, ty, tx + tw - 1, ty + th - 1, *(pColours + WCOL_LIGHT));
       iV_Line(tx + 1, ty + th - 2, tx + 1, ty + 1, *(pColours + WCOL_DARK));
       iV_Line(tx + 2, ty + 1, tx + tw - 2, ty + 1, *(pColours + WCOL_DARK));
@@ -158,7 +158,7 @@ void tipDisplay(void)
 
       iV_SetFont(FontID);
     //		iV_SetTextColour((UWORD)*(pColours + WCOL_TEXT));
-      iV_SetTextColour(static_cast<UWORD>(TipColour));
+      iV_SetTextColour(static_cast<uint32>(TipColour));
       iV_DrawText(pTip, fx, fy);
       break;
   }

@@ -16,7 +16,7 @@
 #include "mission.h"
 #include "multiplay.h"
 #include "NetPlayStub.h"
-#include "piePalette.h"
+#include "ivispatch.h"
 #include "rendmode.h"
 #include "Text.h"
 #include "TextDraw.h"
@@ -494,8 +494,7 @@ void removeWildcards(char* pStr)
 
 static void displayLoadBanner(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
-  //UDWORD col;
-  uint8_t col;
+  UDWORD col;
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
 
@@ -551,8 +550,8 @@ static void displayLoadSaveEdit(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset
 
 void drawBlueBox(UDWORD x, UDWORD y, UDWORD w, UDWORD h)
 {
-  uint8_t dark = COL_BLUE;
-  uint8_t light = COL_LIGHTBLUE;
+  UDWORD dark = COL_BLUE;
+  UDWORD light = COL_LIGHTBLUE;
 
   // box - use new Renderer API
   Renderer::DrawFilledBoxIndex(x - 1, y - 1, x + w + 1, y + h + 1, light);

@@ -6,7 +6,6 @@
 #include "ivisdef.h"
 #include "ivispatch.h"
 #include "pieBlitFunc.h"
-#include "piePalette.h"
 #include "pieState.h"
 #include "pieclip.h"
 
@@ -23,7 +22,7 @@ using IVIS_FONT = struct
   int FontBelow;			// Max pixels below the base line.
   int FontLineSize;		// Pixel spacing used for new lines.
   int FontSpaceSize;		// Pixel spacing used for spaces.
-  SWORD FontColourIndex;	// The colour index to use.
+  uint32 FontColourIndex;	// The text colour (ARGB).
   UWORD* AsciiTable;
 };
 
@@ -31,12 +30,12 @@ using IVIS_FONT = struct
  *	Local Variables
  */
 
-static SWORD TextColourIndex;
+static uint32 TextColourIndex;
 static int NumFonts;
 static int ActiveFontID;
 static IVIS_FONT iVFonts[MAX_IVIS_FONTS];
 
-void pie_BeginTextRender(SWORD ColourIndex);
+void pie_BeginTextRender(uint32 colour);
 void pie_TextRender(IMAGEFILE* ImageFile, UWORD ID, int x, int y);
 void pie_TextRender270(IMAGEFILE* ImageFile, UWORD ImageID, int x, int y);//prototype
 
@@ -188,10 +187,10 @@ int iV_GetCharWidth(char Char)
   return Width;
 }
 
-void iV_SetTextColour(SWORD Index)
+void iV_SetTextColour(uint32 colour)
 {
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
-  Font->FontColourIndex = Index;
+  Font->FontColourIndex = colour;
 }
 
 enum
@@ -449,7 +448,7 @@ UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Widt
   return jy;
 }
 
-static SWORD OldTextColourIndex = -1;
+static uint32 OldTextColourIndex = PIE_TEXT_WHITE;
 
 void pie_DrawText(const char* string, UDWORD x, UDWORD y)
 {
@@ -462,19 +461,12 @@ void pie_DrawText(const char* string, UDWORD x, UDWORD y)
   {
     int Index = *string;
 
-    // Toggle colour mode?
+    // Toggle colour mode? (swaps the active colour with the saved one)
     if (Index == ASCII_COLOURMODE)
     {
-      if (TextColourIndex >= 0)
-      {
-        OldTextColourIndex = TextColourIndex;
-        TextColourIndex = -1;
-      }
-      else
-      {
-        if (OldTextColourIndex >= 0)
-          TextColourIndex = OldTextColourIndex;
-      }
+      uint32 prev = TextColourIndex;
+      TextColourIndex = OldTextColourIndex;
+      OldTextColourIndex = prev;
     }
     else if (Index == ASCII_SPACE)
     {
@@ -530,70 +522,34 @@ void pie_DrawText270(const char* String, int XPos, int YPos)
 }
 
 
-void pie_BeginTextRender(SWORD ColourIndex)
+void pie_BeginTextRender(uint32 colour)
 {
-  TextColourIndex = ColourIndex;
+  TextColourIndex = colour;
   pie_SetBlendMode(BlendMode::Opaque);
   pie_SetBilinear(FALSE);
 }
 
 void pie_TextRender(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
 {
-  UDWORD Alpha = MAX_UB_LIGHT;
-
-  if ((TextColourIndex == PIE_TEXT_WHITE) || (TextColourIndex == 255))
-  {
-    pie_SetColour(MAX_LIGHT);
-    pie_SetColourKeyedBlack(TRUE);
-    pie_DrawImageFileID(ImageFile, ID, x, y);
-  }
-  else
-  {
-    if (TextColourIndex == PIE_TEXT_WHITE)
-      pie_SetColour(PIE_TEXT_WHITE_COLOUR);
-    else if (TextColourIndex == PIE_TEXT_LIGHTBLUE)
-      pie_SetColour(PIE_TEXT_LIGHTBLUE_COLOUR);
-    else if (TextColourIndex == PIE_TEXT_DARKBLUE)
-      pie_SetColour(PIE_TEXT_DARKBLUE_COLOUR);
-    else
-    {
-      iColour* psPalette = pie_GetGamePal();
-      UDWORD Red = psPalette[TextColourIndex].r;
-      UDWORD Green = psPalette[TextColourIndex].g;
-      UDWORD Blue = psPalette[TextColourIndex].b;
-      pie_SetColour(((Alpha << 24) | (Red << 16) | (Green << 8) | Blue));
-    }
-    pie_SetColourKeyedBlack(TRUE);
-    pie_DrawImageFileID(ImageFile, ID, x, y);
-  }
+  pie_SetColour(TextColourIndex);
+  pie_SetColourKeyedBlack(TRUE);
+  pie_DrawImageFileID(ImageFile, ID, x, y);
 }
 
 void pie_TextRender270(IMAGEFILE* ImageFile, UWORD ImageID, int x, int y)
 {
-  UDWORD Alpha = MAX_UB_LIGHT;
   PIEIMAGE pieImage;
   PIERECT dest;
   PIESTYLE rendStyle;
 
   IMAGEDEF* Image = &(ImageFile->ImageDefs[ImageID]);
-  //not coloured yet
   if (TextColourIndex == PIE_TEXT_WHITE)
   {
-    pie_SetColour(PIE_TEXT_WHITE_COLOUR & 0x80ffffff);//special case semi transparent for rotated text
+    pie_SetColour(PIE_TEXT_WHITE & 0x80ffffff);//special case semi transparent for rotated text
     pie_SetBlendMode(BlendMode::Alpha);
   }
-  else if (TextColourIndex == PIE_TEXT_LIGHTBLUE)
-    pie_SetColour(PIE_TEXT_LIGHTBLUE_COLOUR);
-  else if (TextColourIndex == PIE_TEXT_DARKBLUE)
-    pie_SetColour(PIE_TEXT_DARKBLUE_COLOUR);
   else
-  {
-    iColour* psPalette = pie_GetGamePal();
-    UDWORD Red = psPalette[TextColourIndex].r;
-    UDWORD Green = psPalette[TextColourIndex].g;
-    UDWORD Blue = psPalette[TextColourIndex].b;
-    pie_SetColour(((Alpha << 24) | (Red << 16) | (Green << 8) | Blue));
-  }
+    pie_SetColour(TextColourIndex);
   pie_SetColourKeyedBlack(TRUE);
   pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
   pieImage.tu = Image->Tu;

@@ -15,10 +15,6 @@ using iClip = struct
 };
 using iBitmap = uint8;
 
-using iColour = struct
-{
-  uint8 r, g, b;
-};
 using iBool = int;
 
 using iPoint = struct
@@ -31,7 +27,6 @@ using iSprite = struct
   int width, height;
   iBitmap* bmp;
 };
-using iPalette = iColour[256];
 
 using iRGB8 = struct
 {
@@ -71,14 +66,6 @@ using iVector = struct
 using iVectorf = struct
 {
   double x, y, z;
-};
-
-using iTexture = struct
-{
-  int xshift, width, height;
-  iBitmap* bmp;
-  iColour* pPal;
-  iBool bColourKeyed;
 };
 
 using iVertex = struct

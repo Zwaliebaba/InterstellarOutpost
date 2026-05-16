@@ -1,10 +1,29 @@
 #pragma once
 
 #include "pieTypes.h"
+#include "Color.h"
 
 #define iV_POLY_MAX_POINTS pie_MAX_POLY_SIZE
 
-//palette definitions
+// Named UI colours - ARGB values mapped to the nearest Color.h constant.
+#define COL_TRANS			Color::TRANSPARENT
+#define COL_BLACK			Color::BLACK
+#define COL_BLUE			Color::NAVY
+#define COL_GREEN			Color::GREEN
+#define COL_CYAN			Color::Teal
+#define COL_RED				Color::MAROON
+#define COL_MAGENTA			Color::Purple
+#define COL_BROWN			Color::SaddleBrown
+#define COL_GREY			Color::GRAY
+#define COL_DARKGREY		Color::BLACK
+#define COL_LIGHTBLUE		Color::BLUE
+#define COL_LIGHTGREEN		Color::LIME
+#define COL_LIGHTCYAN		Color::CYAN
+#define COL_LIGHTRED		Color::Red
+#define COL_LIGHTMAGENTA	Color::MAGENTA
+#define COL_YELLOW			Color::YELLOW
+#define COL_WHITE			Color::WHITE
+
 #define iV_COL_TRANS				COL_TRANS
 #define iV_COL_BLACK				COL_BLACK
 #define iV_COL_BLUE					COL_BLUE
@@ -23,8 +42,8 @@
 #define iV_COL_YELLOW				COL_YELLOW
 #define iV_COL_WHITE				COL_WHITE
 
-#define iV_PaletteNearestColour		pal_GetNearestColour
-#include "piePalette.h"
+// Pack an explicit RGB triple into an opaque ARGB colour.
+#define iV_PaletteNearestColour(r, g, b)	Color::FromRGBA((r), (g), (b), 255)
 
 // Matrix function aliases
 #define iV_setGeometricOffset		pie_setGeometricOffset

@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Bar.h"
 #include "Form.h"
-#include "PiePalette.h"
+#include "Color.h"
 #include "Tip.h"
 #include "Vid.h"
 #include "Widget.h"
@@ -71,11 +71,11 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
   else
     (*ppsWidget)->display = barGraphDisplay;
 
-    (*ppsWidget)->majorCol = pal_GetNearestColour(psInit->sCol.red, psInit->sCol.green, psInit->sCol.blue);
+    (*ppsWidget)->majorCol = Color::FromRGBA(psInit->sCol.red, psInit->sCol.green, psInit->sCol.blue, 255);
 
   /* Set the minor colour if necessary */
   if (psInit->style & WBAR_DOUBLE)
-    (*ppsWidget)->majorCol = pal_GetNearestColour(psInit->sMinorCol.red, psInit->sMinorCol.green, psInit->sMinorCol.blue);
+    (*ppsWidget)->majorCol = Color::FromRGBA(psInit->sMinorCol.red, psInit->sMinorCol.green, psInit->sMinorCol.blue, 255);
 
   barGraphInitialize(*ppsWidget);
 

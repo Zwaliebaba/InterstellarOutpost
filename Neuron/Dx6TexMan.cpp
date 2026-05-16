@@ -3,7 +3,6 @@
 #include "dx6TexMan.h"
 #include "Renderer.h"
 #include "DX9Backend.h"
-#include "piePalette.h"
 #include "tex.h"
 #include "Screen.h"
 

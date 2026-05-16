@@ -34,10 +34,10 @@ public:
 
   void SetBorderColor(color_t Border)
   {
-    BorderColor[0] = XMVectorGetX(Border);
-    BorderColor[1] = XMVectorGetY(Border);
-    BorderColor[2] = XMVectorGetZ(Border);
-    BorderColor[3] = XMVectorGetW(Border);
+    BorderColor[0] = ((Border >> 16) & 0xFF) / 255.0f;  // R
+    BorderColor[1] = ((Border >> 8) & 0xFF) / 255.0f;   // G
+    BorderColor[2] = (Border & 0xFF) / 255.0f;          // B
+    BorderColor[3] = ((Border >> 24) & 0xFF) / 255.0f;  // A
   }
 
   // Allocate new descriptor as needed; return handle to existing descriptor when possible

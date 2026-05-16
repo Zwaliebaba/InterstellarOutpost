@@ -28,7 +28,7 @@
 #include "mission.h"
 #include "pieBlitFunc.h"
 #include "Transform.h"
-#include "piePalette.h"
+#include "ivispatch.h"
 #include "Renderer.h"      // New unified API
 #include "pieclip.h"			
 #include "power.h"

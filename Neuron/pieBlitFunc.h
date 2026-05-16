@@ -17,11 +17,15 @@
  *	Global ProtoTypes
  */
 
-void bufferTo16Bit(const uint8_t* origBuffer, UWORD* newBuffer, BOOL b3DFX);
+/* Pack an RGB triple into a 16-bit 565 colour (backdrop buffer format). */
+inline UWORD pie_PackRGB565(uint8_t r, uint8_t g, uint8_t b)
+{
+  return static_cast<UWORD>(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+}
 
 extern void pie_Line(int x0, int y0, int x1, int y1, uint32 colour);
 extern void pie_Box(int x0, int y0, int x1, int y1, uint32 colour);
-extern void pie_BoxFillIndex(int x0, int y0, int x1, int y1, uint8_t colour);
+extern void pie_BoxFillIndex(int x0, int y0, int x1, int y1, uint32 colour);
 extern void pie_BoxFill(int x0, int y0, int x1, int y1, uint32 colour);
 extern void pie_DrawImageFileID(IMAGEFILE* ImageFile, UWORD ID, int x, int y);
 extern void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y);

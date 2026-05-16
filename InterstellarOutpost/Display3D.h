@@ -76,7 +76,6 @@ extern SDWORD scrollSpeed;
 extern BOOL gouraudShading;
 extern UDWORD worldAngle;
 extern UDWORD stepIndex;
-extern iPalette gamePal;
 //extern void	assignSensorTarget( DROID *psDroid );
 extern void assignSensorTarget(BASE_OBJECT* psObj);
 extern void assignDestTarget(void);

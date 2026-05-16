@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "Form.h"
-#include "PiePalette.h"
+#include "Color.h"
 #include "Tip.h"
 #include "Vid.h"
 #include "Widget.h"
@@ -24,14 +24,14 @@ using TAB_POS = struct _tab_pos
 static void formSetDefaultColours(W_FORM* psForm)
 {
   static BOOL bDefaultsSet = FALSE;
-  static uint8_t wcol_bkgrnd;
+  static SDWORD wcol_bkgrnd;
   static SDWORD wcol_text;
-  static uint8_t wcol_light;
-  static uint8_t wcol_dark;
-  static uint8_t wcol_hilite;
-  static uint8_t wcol_cursor;
-  static uint8_t wcol_tipbkgrnd;
-  static uint8_t wcol_disable;
+  static SDWORD wcol_light;
+  static SDWORD wcol_dark;
+  static SDWORD wcol_hilite;
+  static SDWORD wcol_cursor;
+  static SDWORD wcol_tipbkgrnd;
+  static SDWORD wcol_disable;
 
   if (bDefaultsSet)
   {
@@ -46,14 +46,14 @@ static void formSetDefaultColours(W_FORM* psForm)
   }
   else
   {
-    wcol_bkgrnd = pal_GetNearestColour(0x7f, 0x7f, 0x7f);
+    wcol_bkgrnd = Color::FromRGBA(0x7f, 0x7f, 0x7f, 255);
     wcol_text = -1;
-    wcol_light = pal_GetNearestColour(0xff, 0xff, 0xff);
-    wcol_dark = pal_GetNearestColour(0, 0, 0);
-    wcol_hilite = pal_GetNearestColour(0x40, 0x40, 0x40);
-    wcol_cursor = pal_GetNearestColour(0xff, 0x00, 0x00);
-    wcol_tipbkgrnd = pal_GetNearestColour(0x30, 0x30, 0x60);
-    wcol_disable = pal_GetNearestColour(0xbf, 0xbf, 0xbf);
+    wcol_light = Color::FromRGBA(0xff, 0xff, 0xff, 255);
+    wcol_dark = Color::FromRGBA(0, 0, 0, 255);
+    wcol_hilite = Color::FromRGBA(0x40, 0x40, 0x40, 255);
+    wcol_cursor = Color::FromRGBA(0xff, 0x00, 0x00, 255);
+    wcol_tipbkgrnd = Color::FromRGBA(0x30, 0x30, 0x60, 255);
+    wcol_disable = Color::FromRGBA(0xbf, 0xbf, 0xbf, 255);
 
     bDefaultsSet = TRUE;
 
@@ -540,8 +540,7 @@ void widgSetColour(W_SCREEN* psScreen, UDWORD id, UDWORD colour, uint8_t red, ui
     Fatal("widgSetColour: Colour id out of range");
     return;
   }
-  //	psForm->aColours[colour] = screenGetCacheColour(red,green,blue);
-  psForm->aColours[colour] = pal_GetNearestColour(red, green, blue);
+  psForm->aColours[colour] = Color::FromRGBA(red, green, blue, 255);
 }
 
 /* Return the origin on the form from which button locations are calculated */
@@ -1235,7 +1234,7 @@ static void formDisplayRTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD wid
       if (i == selected)
       {
         /* Fill in the tab */
-        pie_BoxFillIndex(x0, y + 1, x1 - 1, y1 - 1, static_cast<uint8_t>(*(pColours + WCOL_BKGRND)));
+        pie_BoxFillIndex(x0, y + 1, x1 - 1, y1 - 1, *(pColours + WCOL_BKGRND));
         /* Draw the outline */
         iV_Line(x0, y, x1 - 1, y, *(pColours + WCOL_LIGHT));
         iV_Line(x1, y, x1, y1 - 2, *(pColours + WCOL_DARK));
@@ -1245,7 +1244,7 @@ static void formDisplayRTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD wid
       else
       {
         /* Fill in the tab */
-        pie_BoxFillIndex(x0 + 1, y + 1, x1 - 2, y1 - 1, static_cast<uint8_t>(*(pColours + WCOL_BKGRND)));
+        pie_BoxFillIndex(x0 + 1, y + 1, x1 - 2, y1 - 1, *(pColours + WCOL_BKGRND));
         /* Draw the outline */
         iV_Line(x0 + 1, y, x1 - 1, y, *(pColours + WCOL_LIGHT));
         iV_Line(x1 - 1, y, x1 - 1, y1 - 2, *(pColours + WCOL_DARK));
