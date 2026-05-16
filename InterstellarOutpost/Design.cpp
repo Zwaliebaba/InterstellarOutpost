@@ -2268,7 +2268,6 @@ static void intSetSensorStats(SENSOR_STATS* psStats)
 /* Set the shadow bar graphs for the sensor stats */
 static void intSetSensorShadowStats(SENSOR_STATS* psStats)
 {
-  ASSERT_TEXT(psStats == NULL, "intSetSensorShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_SENSOR_START) && (psStats->ref < REF_SENSOR_START + REF_RANGE)),
            "intSetSensorShadowStats: stats ref is out of range");
 
@@ -2307,7 +2306,6 @@ static void intSetECMStats(ECM_STATS* psStats)
 /* Set the shadow bar graphs for the ECM stats */
 static void intSetECMShadowStats(ECM_STATS* psStats)
 {
-  ASSERT_TEXT(psStats == NULL, "intSetECMShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_ECM_START) && (psStats->ref < REF_ECM_START + REF_RANGE)),
            "intSetECMShadowStats: stats ref is out of range");
 
@@ -2431,7 +2429,6 @@ static void intSetWeaponStats(WEAPON_STATS* psStats)
 /* Set the shadow bar graphs for the Weapon stats */
 static void intSetWeaponShadowStats(WEAPON_STATS* psStats)
 {
-  ASSERT_TEXT(psStats == NULL, "intSetWeaponShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_WEAPON_START) && (psStats->ref < REF_WEAPON_START + REF_RANGE)),
            "intSetWeaponShadowStats: stats ref is out of range");
 
@@ -2735,7 +2732,6 @@ static void intSetPropulsionShadowStats(PROPULSION_STATS* psStats)
 {
   UDWORD weight;
 
-  ASSERT_TEXT(psStats == NULL, "intSetPropulsionShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_PROPULSION_START) && (psStats->ref < REF_PROPULSION_START + REF_RANGE)),
            "intSetPropulsionShadowStats: stats ref is out of range");
 

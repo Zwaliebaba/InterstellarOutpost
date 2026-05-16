@@ -897,7 +897,6 @@ SDWORD getAverageTrackAngle(BOOL bCheckOnScreen)
 {
   FRACT yTotal;
   FRACT averageAngleFloat;
-  SDWORD retVal;
 
   /* Initialize all the stuff */
   SDWORD droidCount = 0;
@@ -920,12 +919,11 @@ SDWORD getAverageTrackAngle(BOOL bCheckOnScreen)
       }
   if (droidCount)
   {
-    retVal = (averageAngle / droidCount);
     averageAngleFloat = static_cast<float>(RAD_TO_DEG(atan2(xTotal,yTotal)));
   }
   else
-    retVal = 0;
-  presAvAngle = MAKEINT(averageAngleFloat);//retVal;
+    averageAngleFloat = 0;
+  presAvAngle = MAKEINT(averageAngleFloat);
   return (presAvAngle);
 }
 
