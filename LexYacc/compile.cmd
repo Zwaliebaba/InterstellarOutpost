@@ -1,6 +1,3 @@
-"C:\GnuWin32\bin\bison" --warnings=all --report=all --no-lines --name-prefix=audp_ --output=Parser_y.c --defines=Parser_y.h Parser.y
-"C:\GnuWin32\bin\flex" -L -Paudp_ -oParser_l.c Parser.l
-
 "C:\GnuWin32\bin\bison" --warnings=all --report=all --no-lines --name-prefix=res_ --output=Resource_y.c --defines=Resource_y.h Resource.y
 "C:\GnuWin32\bin\flex" -L -Pres_ -oResource_l.c Resource.l
 

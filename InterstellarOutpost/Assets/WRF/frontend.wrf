@@ -51,7 +51,7 @@ file 		WAV	"Beep9.wav"
 file 		WAV	"GmeShtDn.wav"			//Game Shutdown
 
 directory	"audio"
-file		AUDIOCFG	"frontaud.cfg"
+file		AUDIOCFG	"frontaud.json"
 
 directory	"messages\strings"
 file		STR_RES		"Strings.txt"

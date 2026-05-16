@@ -58,7 +58,7 @@ using LEVEL_DATASET = struct _level_dataset
 extern LEVEL_DATASET* psLevels;
 
 // parse a level description data file
-extern BOOL levParse(uint8_t* pBuffer, SDWORD size);
+extern BOOL levParse(const std::wstring& levelData);
 
 BOOL levInitialize(void);
 

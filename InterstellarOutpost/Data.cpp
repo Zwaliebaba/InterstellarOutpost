@@ -15,7 +15,7 @@
 #include "Message.h"
 #include "multiplay.h"
 #include "NetPlayStub.h"
-#include "parser.h"
+#include "Json.h"
 #include "piedef.h"
 #include "Research.h"
 #include "Renderer.h"
@@ -971,13 +971,55 @@ static void dataAudioRelease(const void* pData)
   }
 }
 
-/* Load an audio file */
+/* Narrow a JSON wide string into a fixed-size buffer, truncating if necessary */
+static void jsonCopyString(char* pDest, size_t destSize, const std::wstring& src)
+{
+  size_t count = src.size();
+  if (count > destSize - 1)
+    count = destSize - 1;
+  for (size_t i = 0; i < count; i++)
+    pDest[i] = static_cast<char>(src[i]);
+  pDest[count] = '\0';
+}
+
+/* Load an audio config file (JSON) */
 static BOOL dataAudioCfgLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   *ppData = nullptr;
 
-  if (audio_Disabled() == FALSE && ParseResourceFile(pBuffer, size) == FALSE)
+  /* carry on without audio if it is disabled */
+  if (audio_Disabled() == TRUE)
+    return TRUE;
+
+  std::wstring text = jsonWiden(pBuffer, size);
+  JsonValue root;
+  std::wstring error;
+  if (!jsonParse(text.data(), text.size(), root, error))
+  {
+    DebugTrace("dataAudioCfgLoad: {}\n", jsonNarrow(error));
     return FALSE;
+  }
+
+  const JsonValue& tracks = root[L"tracks"];
+  if (!tracks.IsArray())
+  {
+    DebugTrace("dataAudioCfgLoad: missing \"tracks\" array\n");
+    return FALSE;
+  }
+
+  for (size_t i = 0; i < tracks.Size(); i++)
+  {
+    const JsonValue& track = tracks[i];
+
+    char szFileName[100];
+    jsonCopyString(szFileName, sizeof(szFileName), track[L"file"].AsString());
+
+    int iDummyID;
+    BOOL bLoop = track[L"loop"].AsBool(false) ? TRUE : FALSE;
+    audio_SetTrackVals(szFileName, bLoop, &iDummyID, track[L"volume"].AsInt(), track[L"priority"].AsInt(),
+                       track[L"range"].AsInt(), 0);
+  }
+
   return TRUE;
 }
 
@@ -997,13 +1039,35 @@ static BOOL dataAnimLoad(const char* pBuffer, UDWORD size, void** ppData)
   return TRUE;
 }
 
-/* Load an audio config file */
+/* Load an anim config file (JSON) */
 static BOOL dataAnimCfgLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   *ppData = nullptr;
 
-  if (ParseResourceFile(pBuffer, size) == FALSE)
+  std::wstring text = jsonWiden(pBuffer, size);
+  JsonValue root;
+  std::wstring error;
+  if (!jsonParse(text.data(), text.size(), root, error))
+  {
+    DebugTrace("dataAnimCfgLoad: {}\n", jsonNarrow(error));
     return FALSE;
+  }
+
+  const JsonValue& anims = root[L"anims"];
+  if (!anims.IsArray())
+  {
+    DebugTrace("dataAnimCfgLoad: missing \"anims\" array\n");
+    return FALSE;
+  }
+
+  for (size_t i = 0; i < anims.Size(); i++)
+  {
+    const JsonValue& anim = anims[i];
+
+    char szFileName[MAX_STR];
+    jsonCopyString(szFileName, sizeof(szFileName), anim[L"file"].AsString());
+    anim_SetVals(szFileName, static_cast<UWORD>(anim[L"id"].AsInt()));
+  }
 
   return TRUE;
 }

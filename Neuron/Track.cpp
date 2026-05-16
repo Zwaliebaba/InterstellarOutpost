@@ -220,7 +220,7 @@ BOOL sound_ReleaseTrack(const TRACK* psTrack)
 void sound_CheckAllUnloaded(void)
 {
   for (SDWORD iTrack = 0; iTrack < MAX_TRACKS; iTrack++)
-    ASSERT_TEXT(g_apTrack[iTrack] == NULL, "sound_CheckAllUnloaded: check audio.cfg for duplicate IDs\n");
+    ASSERT_TEXT(g_apTrack[iTrack] == NULL, "sound_CheckAllUnloaded: check audio.json for duplicate IDs\n");
 }
 
 BOOL sound_TrackLooped(SDWORD iTrack)
