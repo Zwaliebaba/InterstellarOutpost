@@ -314,8 +314,11 @@ case, which is deleted outright. `eventProcessTriggers`,
 Today a runnable unit is a `.vlo` + the `.slo` it names. The unified format
 puts both in one file. A script file has an optional **program section**
 (declarations, triggers, events, code) and an optional **instance section**
-(initial values + run/store directive). The new file extension is `.script`
-(final choice in Phase 0; `.slo` could be reused if preferred).
+(initial values + run/store directive). The file extension is `.script`
+(decided — see §12.1). No C++ source hard-codes the old extensions: the data
+system resolves script files by resource-type string (`"SCRIPT"` /
+`"SCRIPTVAL"` in `Data.cpp`), so the change touches only asset filenames and
+the `.wrf` lists that name them.
 
 The current language is already C-like; the refresh is about consistency and
 removing the parts that exist only because of lex/yacc, not a new paradigm.
@@ -422,10 +425,17 @@ To de-risk the change:
 1. **Phase 1 — dual-accept.** The new parser first accepts the *old*
    `.slo`+`.vlo` syntax (both forms — it is one parser now). The old lex/yacc
    output is deleted only once the new parser round-trips every asset.
-2. **Phase 5 — one-time batch convert + merge.** A `scriptconv` mode (the
-   parser compiled as a CLI) reads each old `.slo`/`.vlo` pair and emits the
-   refreshed unified syntax, applying the §5.2 import/inline rule. Run once;
-   commit the converted `.script` assets and delete the old `.slo`/`.vlo`.
+2. **Phase 5 — one-time batch convert + merge.** `scriptconv` is not a
+   compiler — it is the dual-accept parser plus the `ScriptDump` pretty-printer,
+   invoked as a hidden command-line mode of the game executable (see §12.4). It
+   reads each old `.slo`/`.vlo` pair and emits the refreshed unified syntax,
+   applying the §5.2 import/inline rule. Run once; commit the converted
+   `.script` assets and delete the old `.slo`/`.vlo`.
+   *Caveat — `pause`:* syntax conversion is mechanical, but `pause` removal is
+   not. The 24 `.slo` files / 77 call sites that use `pause` (see §12.5) must be
+   **manually restructured** — `scriptconv` cannot rewrite a `pause`, because
+   dropping it collapses a paced sequence into a single tick. Treat the
+   pause-bearing files as a separate, tracked restructuring task within Phase 5.
 3. **Phase 6 — drop old-syntax support** from the parser; remove the accepted
    aliases (`and`/`TRUE`/`public`/…). The grammar is the refreshed unified one
    only.
@@ -589,27 +599,85 @@ with `modern.md`'s "delete, don't add" principle.
 | Behaviour drift in obscure scripts (timing, trigger order). | Phase 4 keeps old-syntax assets unchanged so any drift is *engine*, not *syntax*. The dual-accept parser lets old and new be diff-tested. |
 | Asset conversion mistakes across 202 files / the import-merge rule. | `scriptconv` is the *same* parser; converted files are re-parsed in Phase 5 and the game is re-run. Each converted file is type-checked before commit. |
 | `stackPopParams` contract subtly different for `ScriptFuncs.cpp`'s hundreds of callers. | Keep the side-effecting argument-buffer contract; only re-implement the buffer itself. No `ScriptFuncs.cpp` body changes. |
-| Dropping `pause` changes behaviour of any script that used it. | Audit all 69 `.slo` for the `pause` statement during Phase 0; if any rely on it, flag them to design before conversion (the MMO direction says this is acceptable, but the specific scripts should be known). |
+| Dropping `pause` changes behaviour of any script that used it. | Audit done (§12.5): `pause` is used in **24 `.slo` files / 77 active call sites**, mostly campaign `Text/` scripts pacing audio and messages. Removal is accepted per the MMO direction, but conversion is **not** mechanical — each pause-bearing event is manually restructured into timed `wait`/`every` triggers (or a message/audio queue) as a tracked Phase 5 task. |
 | Save/load regressions from the `EvntSave` rewrite. | Save break is accepted; `EvntSave` is simpler without `TR_PAUSE`. Covered by the save/reload checkpoint. |
 | x64 blockers elsewhere (`modern.md` §11 notes 32-bit QMixer). | Out of scope — this plan makes the *script* subsystem x64-clean; whole-game x64 is gated separately. |
 
 ---
 
-## 12. Open questions for the team
+## 12. Resolved decisions
 
-1. **File extension.** Keep `.slo` for the unified format, or adopt a new
-   extension (`.script`)? This plan assumes `.script`.
-2. **Import vs full inline.** §5.2 proposes `import` for the ~10 widely-shared
-   programs to avoid duplication. Alternative: fully inline every program into
-   its instances (simpler format, no `import` feature, but `genexp` duplicated
-   21×). This plan recommends `import`.
-3. **Transitional alias lifetime.** Keep `and`/`or`/`TRUE`/`public` accepted as
-   aliases only through Phase 6, or keep them indefinitely as legal synonyms?
-4. **`scriptconv` placement.** Ship the converter as a `Tools/` CLI, or a hidden
-   command-line mode of the game executable? (It is the parser either way.)
-5. **`pause` usage audit.** Do any shipping `.slo` scripts currently use the
-   `pause` statement, and if so is converting them (drop the pause / restructure
-   as a timed trigger) acceptable? See the §11 risk row.
-6. **Resource/StrRes.** Out of scope now — but the new `ScriptLexer`/parser
-   infrastructure could later absorb `Resource.l/.y` and `StrRes.l/.y` to fully
-   delete `LexYacc/`. Worth a follow-up plan?
+The §12 open questions have been answered by the team. Each decision and its
+supporting evidence is recorded below.
+
+### 12.1 File extension — **`.script`**
+
+The unified format uses the new `.script` extension; `.slo`/`.vlo` are retired.
+Impact is small: no C++ source hard-codes the old extensions — `Data.cpp` keys
+its loader table on the resource-type strings `"SCRIPT"` / `"SCRIPTVAL"`, and
+the `.slo`/`.vlo` names appear only in `.wrf` asset lists. The change is
+confined to asset filenames and the `.wrf` files that reference them.
+
+### 12.2 Import vs full inline — **`import`**
+
+The §5.2 import/inline rule stands. Confirmed by the asset survey: **10 `.slo`
+programs are shared by two or more `.vlo` files** —
+
+| Program | `.vlo` references |
+| --- | --- |
+| `genexp.slo` | 21 |
+| `genbet.slo` | 12 |
+| `vtols.slo` | 10 |
+| `skirmishai.slo` | 8 |
+| `vtols2.slo` | 6 |
+| `cam3daynight.slo` | 5 |
+| `tech.slo` | 4 |
+| `cam1daynight.slo` | 4 |
+| `setdisk.slo` | 2 |
+| `reinforcement.slo` | 2 |
+
+Full inlining would duplicate `genexp` 21×. Shared programs become `import`-ed
+modules; the remaining ~59 single-reference programs are fully merged with
+their instance.
+
+### 12.3 Transitional alias lifetime — **dropped after Phase 6**
+
+`and`/`or`/`not`, `TRUE`/`FALSE`, `public`/`private` are accepted only as a
+migration convenience. Once the assets are converted (Phase 5) the aliases are
+removed (Phase 6); the refreshed grammar then has exactly one spelling per
+construct — no permanent synonyms.
+
+### 12.4 `scriptconv` placement — **no compiler; a mode of the game exe**
+
+The runtime is a pure tree-walking interpreter over the in-memory AST: there is
+no compile step and no on-disk compiled artifact (§4.4). The text script stays
+resident, so parsing-at-load is not a performance concern. Consequently the
+one-time asset converter is not a separate tool or project — it is the
+dual-accept parser plus the `ScriptDump` pretty-printer, invoked as a hidden
+command-line mode of the existing game executable. No `Tools/` project is
+added; the mode is removed in Phase 6 with the old-syntax parser code.
+
+### 12.5 `pause` usage — **removed; scripts manually restructured**
+
+The MMO direction does not support pausing, so the `pause` statement,
+`OP_PAUSE`, and `TR_PAUSE` are removed (§1.3, §4.4). The audit shows `pause` is
+*not* rare: it is used in **24 `.slo` files across 77 active call sites**
+(plus ~40 commented-out occurrences), almost all in campaign `Text/` scripts
+where it paces audio and on-screen messages inside a single event
+(e.g. `pause(20); //increased to allow all audio before won`).
+
+This is **not** a mechanical conversion. `scriptconv` rewrites syntax but
+cannot rewrite a `pause`: without it the paced segments of an event all run on
+one tick. Each pause-bearing event must be hand-restructured — split the paced
+segments into separate timed `wait`/`every` triggers, or move message/audio
+pacing into a queue. Phase 5 carries this as a dedicated restructuring task for
+the 24 files, tracked separately from the bulk syntax conversion. The
+behaviour change is accepted per the MMO direction.
+
+### 12.6 Resource/StrRes — **out of scope, no follow-up committed**
+
+`Resource.l/.y` and `StrRes.l/.y` (and their generated `Resource_l/_y.c`,
+`StrRes_l/_y.c`) stay as-is. `LexYacc/` is **not** fully deleted by this plan,
+and the flex/bison build dependency remains for those two parsers. Absorbing
+them into the new `ScriptLexer` infrastructure later is technically possible
+but is not committed work.
