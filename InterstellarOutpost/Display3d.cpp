@@ -2787,7 +2787,7 @@ void drawStructureSelections(void)
         if (health >= 100)
           health = 100;// belt and braces
 
-        powerCol = COL_YELLOW;
+        powerCol = Color::YELLOW;
         mulH = MAKEFRACT(health) / 100;
         mulH *= MAKEFRACT(width);
         health = MAKEINT(mulH);
@@ -2795,7 +2795,7 @@ void drawStructureSelections(void)
         if (health > width)
           health = width;
         health *= 2;
-        Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, COL_BLACK);
+        Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, Color::BLACK);
         Renderer::DrawFilledBoxIndex(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, powerCol);
       }
     }
@@ -2875,10 +2875,10 @@ void drawStructureSelections(void)
         scrR = width;
         //				health = PERCENT(psStruct->body, psStruct->baseBodyPoints);
         health = PERCENT(psStruct->currentBuildPts, psStruct->pStructureType->buildPoints);
-        powerCol = COL_GREEN;
+        powerCol = Color::GREEN;
         health = width * 10000 / 100 * health / 10000;
         health *= 2;
-        Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, COL_BLACK);
+        Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, Color::BLACK);
         Renderer::DrawFilledBoxIndex(scrX - scrR - 1, scrY, scrX - scrR + health, scrY + 1, powerCol);
       }
     }
@@ -3211,7 +3211,7 @@ void drawBuildingLines(void)
     second.y = 116;
     second.z = 3000;//mouseTileY<<TILE_SHIFT;//buildSite.yBR * 128;
 
-    draw3dLine(&first, &second, Color::FromRGBA(rand() % 256, rand() % 256, rand() % 256, 255));
+    draw3dLine(&first, &second, Color::FROM_RGBA(rand() % 256, rand() % 256, rand() % 256, 255));
 
     Renderer::SetDepthMode(DepthMode::TestAndWrite);
   }
@@ -4335,17 +4335,17 @@ void processSensorTarget(void)
         SWORD x1 = x + offset;
         SWORD y1 = y + offset;
 
-        iV_Line(x0, y0, x0 + 8, y0, COL_WHITE);
-        iV_Line(x0, y0, x0, y0 + 8, COL_WHITE);
+        iV_Line(x0, y0, x0 + 8, y0, Color::WHITE);
+        iV_Line(x0, y0, x0, y0 + 8, Color::WHITE);
 
-        iV_Line(x1, y0, x1 - 8, y0, COL_WHITE);
-        iV_Line(x1, y0, x1, y0 + 8, COL_WHITE);
+        iV_Line(x1, y0, x1 - 8, y0, Color::WHITE);
+        iV_Line(x1, y0, x1, y0 + 8, Color::WHITE);
 
-        iV_Line(x1, y1, x1 - 8, y1, COL_WHITE);
-        iV_Line(x1, y1, x1, y1 - 8, COL_WHITE);
+        iV_Line(x1, y1, x1 - 8, y1, Color::WHITE);
+        iV_Line(x1, y1, x1, y1 - 8, Color::WHITE);
 
-        iV_Line(x0, y1, x0 + 8, y1, COL_WHITE);
-        iV_Line(x0, y1, x0, y1 - 8, COL_WHITE);
+        iV_Line(x0, y1, x0 + 8, y1, Color::WHITE);
+        iV_Line(x0, y1, x0, y1 - 8, Color::WHITE);
       }
       else
         bSensorTargetting = FALSE;
@@ -4371,17 +4371,17 @@ void processDestinationTarget(void)
       SWORD x1 = x + offset;
       SWORD y1 = y + offset;
 
-      iV_BoxFill(x0, y0, x0 + 2, y0 + 2, COL_WHITE);
-      //		iV_Line(x0,y0,x0,y0+2,COL_WHITE);
+      iV_BoxFill(x0, y0, x0 + 2, y0 + 2, Color::WHITE);
+      //		iV_Line(x0,y0,x0,y0+2,Color::WHITE);
 
-      iV_BoxFill(x1 - 2, y0 - 2, x1, y0, COL_WHITE);
-      //		iV_Line(x1,y0,x1,y0+2,COL_WHITE);
+      iV_BoxFill(x1 - 2, y0 - 2, x1, y0, Color::WHITE);
+      //		iV_Line(x1,y0,x1,y0+2,Color::WHITE);
 
-      iV_BoxFill(x1 - 2, y1 - 2, x1, y1, COL_WHITE);
-      //		iV_Line(x1,y1,x1,y1-2,COL_WHITE);
+      iV_BoxFill(x1 - 2, y1 - 2, x1, y1, Color::WHITE);
+      //		iV_Line(x1,y1,x1,y1-2,Color::WHITE);
 
-      iV_BoxFill(x0, y1, x0 + 2, y1 + 2, COL_WHITE);
-      //		iV_Line(x0,y1,x0,y1-2,COL_WHITE);
+      iV_BoxFill(x0, y1, x0 + 2, y1 + 2, Color::WHITE);
+      //		iV_Line(x0,y1,x0,y1-2,Color::WHITE);
     }
     else
       bDestTargetting = FALSE;

@@ -260,7 +260,7 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
   IMDPolycount += s->npolys;
   s->numFrames = 0;
   s->animInterval = 0;
-  s->polys = static_cast<iIMDPoly*>(iV_HeapAlloc(sizeof(iIMDPoly) * s->npolys));
+  s->polys = static_cast<iIMDPoly*>(MALLOC(sizeof(iIMDPoly) * s->npolys));
 
   if (s->polys)
   {
@@ -285,9 +285,9 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
 
       IMDVertexcount += poly->npnts;
 
-      poly->pindex = static_cast<VERTEXID*>(iV_HeapAlloc(sizeof(VERTEXID) * poly->npnts));
+      poly->pindex = static_cast<VERTEXID*>(MALLOC(sizeof(VERTEXID) * poly->npnts));
 
-      if ((poly->vrt = static_cast<iVertex*>(iV_HeapAlloc(sizeof(iVertex) * poly->npnts))) == nullptr)
+      if ((poly->vrt = static_cast<iVertex*>(MALLOC(sizeof(iVertex) * poly->npnts))) == nullptr)
       {
         Fatal("(_load_polys) [poly %d] memory alloc fail (vertex struct)", i);
         return FALSE;
@@ -339,7 +339,7 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
       if (poly->flags & iV_IMD_TEXANIM)
       {
         IMDTexAnims++;
-        if ((poly->pTexAnim = static_cast<iTexAnim*>(iV_HeapAlloc(sizeof(iTexAnim)))) == nullptr)
+        if ((poly->pTexAnim = static_cast<iTexAnim*>(MALLOC(sizeof(iTexAnim)))) == nullptr)
         {
           Fatal("(_load_polys) [poly %d] memory alloc fail (iTexAnim struct)", i);
           return FALSE;
@@ -641,7 +641,7 @@ static iBool _imd_load_points(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSh
 
   IMDPoints += s->npoints;
 
-  s->points = p = static_cast<iVector*>(iV_HeapAlloc(sizeof(iVector) * s->npoints));
+  s->points = p = static_cast<iVector*>(MALLOC(sizeof(iVector) * s->npoints));
   if (p == nullptr)
     return FALSE;
 
@@ -857,9 +857,9 @@ static iBool _imd_load_connectors(uint8_t** ppFileData, uint8_t* FileDataEnd, iI
 
   IMDConnectors += s->nconnectors;
 
-  if ((s->connectors = static_cast<iVector*>(iV_HeapAlloc(sizeof(iVector) * s->nconnectors))) == nullptr)
+  if ((s->connectors = static_cast<iVector*>(MALLOC(sizeof(iVector) * s->nconnectors))) == nullptr)
   {
-    Fatal("(_load_connectors) iV_HeapAlloc fail");
+    Fatal("(_load_connectors) MALLOC fail");
     return FALSE;
   }
 
@@ -908,7 +908,7 @@ static iIMDShape* _imd_load_level(uint8_t** ppFileData, uint8_t* FileDataEnd, in
   if (nlevels == 0)
     return nullptr;
 
-  iIMDShape* s = static_cast<iIMDShape*>(iV_HeapAlloc(sizeof(iIMDShape)));
+  iIMDShape* s = static_cast<iIMDShape*>(MALLOC(sizeof(iIMDShape)));
 
   if (s)
   {

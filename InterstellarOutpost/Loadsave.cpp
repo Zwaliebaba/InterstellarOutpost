@@ -501,12 +501,12 @@ static void displayLoadBanner(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
   UNUSEDPARAMETER(pColours);
 
   if (psWidget->pUserData)
-    col = COL_GREEN;
+    col = Color::GREEN;
   else
-    col = COL_RED;
+    col = Color::MAROON;
 
   iV_BoxFill(x, y, x + psWidget->width, y + psWidget->height, col);
-  iV_BoxFill(x + 2, y + 2, x + psWidget->width - 2, y + psWidget->height - 2,COL_BLUE);
+  iV_BoxFill(x + 2, y + 2, x + psWidget->width - 2, y + psWidget->height - 2,Color::NAVY);
 }
 
 static void displayLoadSlot(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
@@ -544,14 +544,14 @@ static void displayLoadSaveEdit(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset
   UDWORD h = psWidget->height;
   UNUSEDPARAMETER(pColours);
 
-  iV_BoxFill(x, y, x + w, y + h,COL_RED);
-  iV_BoxFill(x + 1, y + 1, x + w - 1, y + h - 1,COL_BLUE);
+  iV_BoxFill(x, y, x + w, y + h,Color::MAROON);
+  iV_BoxFill(x + 1, y + 1, x + w - 1, y + h - 1,Color::NAVY);
 }
 
 void drawBlueBox(UDWORD x, UDWORD y, UDWORD w, UDWORD h)
 {
-  UDWORD dark = COL_BLUE;
-  UDWORD light = COL_LIGHTBLUE;
+  UDWORD dark = Color::NAVY;
+  UDWORD light = Color::BLUE;
 
   // box - use new Renderer API
   Renderer::DrawFilledBoxIndex(x - 1, y - 1, x + w + 1, y + h + 1, light);

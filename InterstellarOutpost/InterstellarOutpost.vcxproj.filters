@@ -402,9 +402,6 @@
     <None Include="Assets\keymap.map">
       <Filter>Assets</Filter>
     </None>
-    <None Include="Assets\palette.bin">
-      <Filter>Assets</Filter>
-    </None>
     <None Include="Assets\Anims\anim.cfg">
       <Filter>Assets\Anims</Filter>
     </None>

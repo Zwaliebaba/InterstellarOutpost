@@ -9,7 +9,7 @@ color_t Bitmap::GetPixel(const float _x, const float _y) const
   DEBUG_ASSERT(m_data.size() != 0);
   const uint8_t *data = GetBitData();
   const int index = static_cast<int>(_y * static_cast<float>(header->width) + _x) * 4;
-  return Color::FromRGBA(data[index], data[index + 1], data[index + 2], data[index + 3]);
+  return Color::FROM_RGBA(data[index], data[index + 1], data[index + 2], data[index + 3]);
 }
 
 void Bitmap::LoadFromFile(const std::wstring &_filename)

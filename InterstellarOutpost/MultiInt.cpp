@@ -2848,7 +2848,7 @@ void displayWhiteBoard(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   UNUSEDPARAMETER(pColours);
 
   // white poly
-  //	pie_BoxFillIndex(x,y,x+w,y+h,COL_WHITE);
+  //	pie_BoxFillIndex(x,y,x+w,y+h,Color::WHITE);
 
   // each line.
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
@@ -2857,28 +2857,28 @@ void displayWhiteBoard(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
       switch (getPlayerColour(i))
       {
         case 0:
-          col = COL_GREEN;
+          col = Color::GREEN;
           break;
         case 1:
-          col = COL_YELLOW;
+          col = Color::YELLOW;
           break;
         case 2:
-          col = COL_GREY;
+          col = Color::GRAY;
           break;
         case 3:
-          col = COL_BLACK;
+          col = Color::BLACK;
           break;
         case 4:
-          col = COL_LIGHTRED;
+          col = Color::RED;
           break;
         case 5:
-          col = COL_LIGHTBLUE;
+          col = Color::BLUE;
           break;
         case 6:
-          col = COL_LIGHTMAGENTA;
+          col = Color::MAGENTA;
           break;
         default: case 7:
-          col = COL_LIGHTCYAN;
+          col = Color::CYAN;
           break;
       }
 

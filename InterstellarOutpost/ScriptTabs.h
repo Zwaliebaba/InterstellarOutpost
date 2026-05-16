@@ -1,11 +1,4 @@
-/*
- * ScriptTabs.h
- *
- * All the tables for the script compiler
- *
- */
-#ifndef _scripttabs_h
-#define _scripttabs_h
+#pragma once
 
 // How many game ticks for one event tick
 #define SCR_TICKRATE	100
@@ -16,7 +9,7 @@
 #include "Parse.h"
 
 // ID numbers for each user type
-using SCR_USER_TYPES = enum _scr_user_types
+enum SCR_USER_TYPES
 {
   ST_INTMESSAGE = VAL_USERTYPESTART,		// Intelligence message ?? (6)
   ST_BASEOBJECT,							// Base object
@@ -133,5 +126,3 @@ extern BOOL scrTabInitialize(void);
 
 // Shut down the script system
 extern void scrShutDown(void);
-
-#endif

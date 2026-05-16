@@ -71,11 +71,11 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
   else
     (*ppsWidget)->display = barGraphDisplay;
 
-    (*ppsWidget)->majorCol = Color::FromRGBA(psInit->sCol.red, psInit->sCol.green, psInit->sCol.blue, 255);
+    (*ppsWidget)->majorCol = Color::FROM_RGBA(psInit->sCol.red, psInit->sCol.green, psInit->sCol.blue, 255);
 
   /* Set the minor colour if necessary */
   if (psInit->style & WBAR_DOUBLE)
-    (*ppsWidget)->majorCol = Color::FromRGBA(psInit->sMinorCol.red, psInit->sMinorCol.green, psInit->sMinorCol.blue, 255);
+    (*ppsWidget)->majorCol = Color::FROM_RGBA(psInit->sMinorCol.red, psInit->sMinorCol.green, psInit->sMinorCol.blue, 255);
 
   barGraphInitialize(*ppsWidget);
 

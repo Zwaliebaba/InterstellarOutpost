@@ -52,7 +52,7 @@ void atmosUpdateSystem(void);
 void atmosDrawParticles(void);
 void processParticle(ATPART* psPart);
 void atmosAddParticle(iVector* pos, AP_TYPE type);
-void renderParticle(ATPART* psPart);
+void renderParticle(const ATPART* psPart);
 void testParticleWrap(ATPART* psPart);
 void atmosSetWeatherType(WT_CLASS type);
 WT_CLASS atmosGetWeatherType(void);
@@ -60,9 +60,8 @@ WT_CLASS atmosGetWeatherType(void);
 /* Setup all the particles */
 void atmosInitSystem(void)
 {
-  UDWORD i;
 
-  for (i = 0; i < MAX_ATMOS_PARTICLES; i++)
+  for (UDWORD i = 0; i < MAX_ATMOS_PARTICLES; i++)
     /* None are being used initially */
     asAtmosParts[i].status = APS_INACTIVE;
   /* Start at the beginning */
@@ -77,7 +76,6 @@ void atmosInitSystem(void)
 void atmosUpdateSystem(void)
 {
   UDWORD i;
-  UDWORD numberToAdd;
   iVector pos;
 
   /* Establish how long the last game frame took */
@@ -96,7 +94,7 @@ void atmosUpdateSystem(void)
   /* This bit below needs to go into a "precipitation function" */
   if (!gamePaused() && weather != WT_NONE)
   {
-    numberToAdd = ((weather == WT_SNOWING) ? 2 : 4);
+    UDWORD numberToAdd = ((weather == WT_SNOWING) ? 2 : 4);
     /* Temporary stuff - just adds a few particles! */
     for (i = 0; i < numberToAdd; i++)
     {
@@ -131,10 +129,7 @@ void atmosUpdateSystem(void)
 /* Moves one of the particles */
 void processParticle(ATPART* psPart)
 {
-  SDWORD groundHeight;
   iVector pos;
-  UDWORD x, y;
-  MAPTILE* psTile;
 
   /* Only move if the game isn't paused */
   if (!gamePaused())
@@ -160,7 +155,7 @@ void processParticle(ATPART* psPart)
     if (psPart->position.y < 255 * ELEVATION_SCALE)
     {
       /* Get ground height */
-      groundHeight = map_Height(static_cast<UDWORD>(MAKEINT(psPart->position.x)), static_cast<UDWORD>(MAKEINT(psPart->position.z)));
+      SDWORD groundHeight = map_Height(static_cast<UDWORD>(MAKEINT(psPart->position.x)), static_cast<UDWORD>(MAKEINT(psPart->position.z)));
 
       /* Are we below ground? */
       if ((MAKEINT(psPart->position.y) < groundHeight) || (psPart->position.y < 0.0f))
@@ -169,9 +164,9 @@ void processParticle(ATPART* psPart)
         psPart->status = APS_INACTIVE;
         if (psPart->type == AP_RAIN)
         {
-          x = (MAKEINT(psPart->position.x)) >> TILE_SHIFT;
-          y = (MAKEINT(psPart->position.z)) >> TILE_SHIFT;
-          psTile = mapTile(x, y);
+          UDWORD x = (MAKEINT(psPart->position.x)) >> TILE_SHIFT;
+          UDWORD y = (MAKEINT(psPart->position.z)) >> TILE_SHIFT;
+          MAPTILE* psTile = mapTile(x, y);
           if (TERRAIN_TYPE(psTile) == TER_WATER && TEST_TILE_VISIBLE(selectedPlayer, psTile))
           {
             pos.x = MAKEINT(psPart->position.x);
@@ -260,13 +255,12 @@ void atmosAddParticle(iVector* pos, AP_TYPE type)
 // -----------------------------------------------------------------------------
 void atmosDrawParticles(void)
 {
-  UDWORD i;
 
   if (weather == WT_NONE)
     return;
 
   /* Traverse the list */
-  for (i = 0; i < MAX_ATMOS_PARTICLES; i++)
+  for (UDWORD i = 0; i < MAX_ATMOS_PARTICLES; i++)
     /* Don't bother unless it's active */
     if (asAtmosParts[i].status == APS_ACTIVE)
       /* Is it on the grid */
@@ -278,16 +272,14 @@ void atmosDrawParticles(void)
 }
 
 // -----------------------------------------------------------------------------
-void renderParticle(ATPART* psPart)
+void renderParticle(const ATPART* psPart)
 {
   iVector dv;
-  UDWORD brightness, specular;
-  SDWORD centreX, centreZ;
-  SDWORD x, y, z;
+  UDWORD specular;
 
-  x = MAKEINT(psPart->position.x);
-  y = MAKEINT(psPart->position.y);
-  z = MAKEINT(psPart->position.z);
+  SDWORD x = MAKEINT(psPart->position.x);
+  SDWORD y = MAKEINT(psPart->position.y);
+  SDWORD z = MAKEINT(psPart->position.z);
   /* Transform it */
   dv.x = (static_cast<UDWORD>(x) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(y);
@@ -303,9 +295,9 @@ void renderParticle(ATPART* psPart)
   /* Scale it... */
   scaleMatrix(psPart->size);
   /* Draw it... */
-  centreX = (g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
-  centreZ = (g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
-  brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, centreX - x, centreZ - z, &specular);
+  SDWORD centreX = (g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
+  SDWORD centreZ = (g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
+  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, centreX - x, centreZ - z, &specular);
   pie_Draw3DShape(psPart->imd, 0, 0, brightness, 0, pie_NO_BILINEAR, 0);
   iV_MatrixEnd();
 }

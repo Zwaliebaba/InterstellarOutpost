@@ -22,7 +22,7 @@ enum WT_CLASS
 
 extern void atmosInitSystem(void);
 extern void atmosUpdateSystem(void);
-extern void renderParticle(ATPART* psPart);
+extern void renderParticle(const ATPART* psPart);
 extern void atmosDrawParticles(void);
 extern void atmosSetWeatherType(WT_CLASS type);
 extern WT_CLASS atmosGetWeatherType(void);

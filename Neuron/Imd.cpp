@@ -89,22 +89,22 @@ void iV_IMDRelease(iIMDShape* s)
   {
     if (s->flags & iV_IMD_BINARY)
     {
-      iV_HeapFree(s, 0);
+      FREE(s, 0);
       return;
     }
 
     if (s->flags & iV_IMD_XEFFECT)
     {
-      iV_HeapFree(s, sizeof(iIMDShapeEffect));		// free the special effect
+      FREE(s, sizeof(iIMDShapeEffect));		// free the special effect
       return;
     }
 
     {
       if (s->points)
-        iV_HeapFree(s->points, s->npoints * sizeof(iVector));
+        FREE(s->points, s->npoints * sizeof(iVector));
 
       if (s->connectors)
-        iV_HeapFree(s->connectors, s->nconnectors * sizeof(iVector));
+        FREE(s->connectors, s->nconnectors * sizeof(iVector));
 
       if (s->BSPNode)
         FREE(s->BSPNode);	// I used MALLOC() so i'm going to use FREE()
@@ -114,19 +114,19 @@ void iV_IMDRelease(iIMDShape* s)
         for (i = 0; i < s->npolys; i++)
         {
           if (s->polys[i].pindex)
-            iV_HeapFree(s->polys[i].pindex, s->polys[i].npnts * sizeof(int));
+            FREE(s->polys[i].pindex, s->polys[i].npnts * sizeof(int));
           if (s->polys[i].pTexAnim)
-            iV_HeapFree(s->polys[i].pTexAnim, sizeof(iTexAnim));
+            FREE(s->polys[i].pTexAnim, sizeof(iTexAnim));
           if (s->polys[i].vrt)
-            iV_HeapFree(s->polys[i].vrt, s->polys[i].npnts * sizeof(iVertex));
+            FREE(s->polys[i].vrt, s->polys[i].npnts * sizeof(iVertex));
         }
-        iV_HeapFree(s->polys, s->npolys * sizeof(iIMDPoly));
+        FREE(s->polys, s->npolys * sizeof(iIMDPoly));
       }
 
       iV_DEBUG0("imd[IMDRelease] = release successful\n");
 
       d = s->next;
-      iV_HeapFree(s, sizeof(iIMDShape));
+      FREE(s, sizeof(iIMDShape));
 
       iV_IMDRelease(d);
     }

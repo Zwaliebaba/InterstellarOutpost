@@ -203,7 +203,7 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
             Range = BuildPower;
             BuildPoints = Structure->currentPowerAccrued;
             //set the colour of the bar to green
-            BarGraph->majorCol = COL_LIGHTGREEN;
+            BarGraph->majorCol = Color::LIME;
             //and change the tool tip
             BarGraph->pTip = strresGetString(psStringRes, STR_INT_POWERACCRUED);
           }
@@ -213,7 +213,7 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
             Range = Structure->pStructureType->buildPoints;	// And how long it takes to build.
             BuildPoints = Structure->currentBuildPts;			// How near to completion.
             //set the colour of the bar to yellow
-            BarGraph->majorCol = COL_YELLOW;
+            BarGraph->majorCol = Color::YELLOW;
             //and change the tool tip
             BarGraph->pTip = strresGetString(psStringRes, STR_INT_BLDPROGRESS);
           }
@@ -249,7 +249,7 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
           Range = ((DROID_TEMPLATE*)Manufacture->psSubject)->powerPoints;
           BuildPoints = Manufacture->powerAccrued;
           //set the colour of the bar to green
-          BarGraph->majorCol = COL_LIGHTGREEN;
+          BarGraph->majorCol = Color::LIME;
           //and change the tool tip
           BarGraph->pTip = strresGetString(psStringRes, STR_INT_POWERACCRUED);
         }
@@ -257,7 +257,7 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
         {
           Range = Manufacture->timeToBuild;
           //set the colour of the bar to yellow
-          BarGraph->majorCol = COL_YELLOW;
+          BarGraph->majorCol = Color::YELLOW;
           //and change the tool tip
           BarGraph->pTip = strresGetString(psStringRes, STR_INT_BLDPROGRESS);
           //if on hold need to take it into account
@@ -286,14 +286,14 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
           Range = ((RESEARCH*)Research->psSubject)->researchPower;
           BuildPoints = Research->powerAccrued;
           //set the colour of the bar to green
-          BarGraph->majorCol = COL_LIGHTGREEN;
+          BarGraph->majorCol = Color::LIME;
           //and change the tool tip
           BarGraph->pTip = strresGetString(psStringRes, STR_INT_POWERACCRUED);
         }
         else
         {
           //set the colour of the bar to yellow
-          BarGraph->majorCol = COL_YELLOW;
+          BarGraph->majorCol = Color::YELLOW;
           //and change the tool tip
           BarGraph->pTip = strresGetString(psStringRes, STR_INT_BLDPROGRESS);
           //if on hold need to take it into account

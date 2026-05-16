@@ -207,9 +207,9 @@ void displayKeyMap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
   UNUSEDPARAMETER(pColours);
 
   if (psMapping == selectedKeyMap)
-    Renderer::DrawFilledBoxIndex(x, y, x + w, y + h,COL_GREEN);
+    Renderer::DrawFilledBoxIndex(x, y, x + w, y + h,Color::GREEN);
   else if (psMapping->status == KEYMAP_ALWAYS || psMapping->status == KEYMAP_ALWAYS_PROCESS)
-    Renderer::DrawFilledBoxIndex(x, y, x + w, y + h,COL_RED);
+    Renderer::DrawFilledBoxIndex(x, y, x + w, y + h,Color::MAROON);
   else
     drawBlueBox(x, y, w, h);
 

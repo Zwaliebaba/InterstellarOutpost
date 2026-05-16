@@ -112,36 +112,36 @@ namespace Color
   static constexpr uint32_t ORANGE                 = 0xFFFFA500;
   static constexpr uint32_t ORANGE_RED             = 0xFFFF4500;
   static constexpr uint32_t ORCHID                 = 0xFFDA70D6;
-  static constexpr uint32_t PaleGoldenrod          = 0xFFEEE8AA;
-  static constexpr uint32_t PaleGreen              = 0xFF98FB98;
-  static constexpr uint32_t PaleTurquoise          = 0xFFAFEEEE;
-  static constexpr uint32_t PaleVioletRed          = 0xFFDB7093;
-  static constexpr uint32_t PapayaWhip             = 0xFFFFEFD5;
-  static constexpr uint32_t PeachPuff              = 0xFFFFDAB9;
-  static constexpr uint32_t Peru                   = 0xFFCD853F;
-  static constexpr uint32_t Pink                   = 0xFFFFC0CB;
-  static constexpr uint32_t Plum                   = 0xFFDDA0DD;
-  static constexpr uint32_t PowderBlue             = 0xFFB0E0E6;
-  static constexpr uint32_t Purple                 = 0xFF800080;
-  static constexpr uint32_t Red                    = 0xFFFF0000;
-  static constexpr uint32_t RosyBrown              = 0xFFBC8F8F;
-  static constexpr uint32_t RoyalBlue              = 0xFF4169E1;
-  static constexpr uint32_t SaddleBrown            = 0xFF8B4513;
-  static constexpr uint32_t Salmon                 = 0xFFFA8072;
-  static constexpr uint32_t SandyBrown             = 0xFFF4A460;
-  static constexpr uint32_t SeaGreen               = 0xFF2E8B57;
-  static constexpr uint32_t SeaShell               = 0xFFFFF5EE;
-  static constexpr uint32_t Sienna                 = 0xFFA0522D;
-  static constexpr uint32_t Silver                 = 0xFFC0C0C0;
-  static constexpr uint32_t SkyBlue                = 0xFF87CEEB;
-  static constexpr uint32_t SlateBlue              = 0xFF6A5ACD;
-  static constexpr uint32_t SlateGray              = 0xFF708090;
-  static constexpr uint32_t Snow                   = 0xFFFFFAFA;
-  static constexpr uint32_t SpringGreen            = 0xFF00FF7F;
-  static constexpr uint32_t SteelBlue              = 0xFF4682B4;
-  static constexpr uint32_t Tan                    = 0xFFD2B48C;
-  static constexpr uint32_t Teal                   = 0xFF008080;
-  static constexpr uint32_t Thistle                = 0xFFD8BFD8;
+  static constexpr uint32_t PALE_GOLDENROD         = 0xFFEEE8AA;
+  static constexpr uint32_t PALE_GREEN             = 0xFF98FB98;
+  static constexpr uint32_t PALE_TURQUOISE         = 0xFFAFEEEE;
+  static constexpr uint32_t PALE_VIOLET_RED        = 0xFFDB7093;
+  static constexpr uint32_t PAPAYA_WHIP            = 0xFFFFEFD5;
+  static constexpr uint32_t PEACH_PUFF             = 0xFFFFDAB9;
+  static constexpr uint32_t PERU                   = 0xFFCD853F;
+  static constexpr uint32_t PINK                   = 0xFFFFC0CB;
+  static constexpr uint32_t PLUM                   = 0xFFDDA0DD;
+  static constexpr uint32_t POWDER_BLUE            = 0xFFB0E0E6;
+  static constexpr uint32_t PURPLE                 = 0xFF800080;
+  static constexpr uint32_t RED                    = 0xFFFF0000;
+  static constexpr uint32_t ROSY_BROWN             = 0xFFBC8F8F;
+  static constexpr uint32_t ROYAL_BLUE             = 0xFF4169E1;
+  static constexpr uint32_t SADDLE_BROWN           = 0xFF8B4513;
+  static constexpr uint32_t SALMON                 = 0xFFFA8072;
+  static constexpr uint32_t SANDY_BROWN            = 0xFFF4A460;
+  static constexpr uint32_t SEA_GREEN              = 0xFF2E8B57;
+  static constexpr uint32_t SEA_SHELL              = 0xFFFFF5EE;
+  static constexpr uint32_t SIENNA                 = 0xFFA0522D;
+  static constexpr uint32_t SILVER                 = 0xFFC0C0C0;
+  static constexpr uint32_t SKY_BLUE               = 0xFF87CEEB;
+  static constexpr uint32_t SLATE_BLUE             = 0xFF6A5ACD;
+  static constexpr uint32_t SLATE_GRAY             = 0xFF708090;
+  static constexpr uint32_t SNOW                   = 0xFFFFFAFA;
+  static constexpr uint32_t SPRING_GREEN           = 0xFF00FF7F;
+  static constexpr uint32_t STEEL_BLUE             = 0xFF4682B4;
+  static constexpr uint32_t TAN                    = 0xFFD2B48C;
+  static constexpr uint32_t TEAL                   = 0xFF008080;
+  static constexpr uint32_t THISTLE                = 0xFFD8BFD8;
   static constexpr uint32_t TOMATO                 = 0xFFFF6347;
   static constexpr uint32_t TRANSPARENT            = 0x00000000;
   static constexpr uint32_t TURQUOISE              = 0xFF40E0D0;
@@ -153,8 +153,8 @@ namespace Color
   static constexpr uint32_t YELLOW_GREEN           = 0xFF9ACD32;
 
   // Pack an RGBA quad into a 0xAARRGGBB colour.
-  inline constexpr color_t FromRGBA(uint8_t r, uint8_t g, uint8_t b, uint8_t a)
+  constexpr color_t FROM_RGBA(uint8_t r, uint8_t g, uint8_t b, uint8_t a)
   {
-    return (uint32_t(a) << 24) | (uint32_t(r) << 16) | (uint32_t(g) << 8) | uint32_t(b);
+    return (static_cast<uint32_t>(a) << 24) | (static_cast<uint32_t>(r) << 16) | (static_cast<uint32_t>(g) << 8) | static_cast<uint32_t>(b);
   }
 }

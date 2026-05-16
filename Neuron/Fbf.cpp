@@ -67,7 +67,7 @@ int iV_FileOpen(const char* fname, int mode, int buffersize)
   if (buffersize < 0)
     buffersize = BUFFERSIZE;
 
-  if ((fbf[s].buffer = static_cast<int8*>(iV_HeapAlloc(buffersize))) == nullptr)
+  if ((fbf[s].buffer = static_cast<int8*>(MALLOC(buffersize))) == nullptr)
   {
     fclose(fp);
     return (iV_FBF_OUTOFMEMORY);
@@ -112,7 +112,7 @@ void iV_FileClose(int fd)
 
     if (fbf[fd].buffer)
     {
-      iV_HeapFree(fbf[fd].buffer, fbf[fd].buffersize);
+      FREE(fbf[fd].buffer, fbf[fd].buffersize);
       fbf[fd].buffer = nullptr;
     }
 
