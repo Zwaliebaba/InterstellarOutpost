@@ -306,8 +306,9 @@ namespace Renderer
      * @param imageFile     Pointer to loaded IMAGEFILE
      * @param imageID       Image index within the file
      * @param x, y          Screen position
+     * @param color         ARGB modulation colour (default opaque white)
      */
-    void DrawImage(IMAGEFILE* imageFile, uint16_t imageID, int x, int y);
+    void DrawImage(IMAGEFILE* imageFile, uint16_t imageID, int x, int y, uint32_t color = 0xFFFFFFFFu);
 
     /*
      * Draw a portion of an image (tiled/clipped).

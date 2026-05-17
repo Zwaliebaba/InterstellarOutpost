@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Renderer.h"
 #include "EditBox.h"
 #include "TextDraw.h"
 #include "vid.h"
@@ -534,7 +535,7 @@ void editBoxDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32
     psEdBox->pBoxDisplay((WIDGET*)psEdBox, xOffset, yOffset, pColours);
   else
   {
-    pie_BoxFillIndex(x0, y0, x1, y1, WCOL_BKGRND);
+    Renderer::DrawFilledBoxIndex(x0, y0, x1, y1, WCOL_BKGRND);
     iV_Line(x0, y0, x1, y0, *(pColours + WCOL_DARK));
     iV_Line(x0, y0, x0, y1, *(pColours + WCOL_DARK));
     iV_Line(x0, y1, x1, y1, *(pColours + WCOL_LIGHT));

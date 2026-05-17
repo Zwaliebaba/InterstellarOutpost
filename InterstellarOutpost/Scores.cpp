@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Renderer.h"
 #include "Scores.h"
 #include "LegacyAudio.h"
 #include "Audio_id.h"
@@ -218,7 +219,7 @@ void drawStatBars(void)
   fillUpStats();
 
   pie_SetSwirlyBoxes(true);
-  pie_UniTransBoxFill(16 + D_W,MT_Y_POS - 16, DISP_WIDTH() - D_W - 16,MT_Y_POS + 256, 0x00000088, 128);
+  Renderer::DrawTransBoxColored(16 + D_W,MT_Y_POS - 16, DISP_WIDTH() - D_W - 16,MT_Y_POS + 256, 0x00000088, 128);
   iV_Box(16 + D_W,MT_Y_POS - 16, DISP_WIDTH() - D_W - 16,MT_Y_POS + 256, 1);
   pie_SetSwirlyBoxes(false);
 
@@ -248,11 +249,11 @@ void drawStatBars(void)
       iV_Box(x, y, x + width, y + height, 0);
 
       /* Draw the background border box */
-      //	pie_UniTransBoxFill(x-1,y-1,x+width+1,y+height+1,0x00010101,255);
+      //	Renderer::DrawTransBoxColored(x-1,y-1,x+width+1,y+height+1,0x00010101,255);
       iV_BoxFill(x - 1, y - 1, x + width + 1, y + height + 1, 1);
 
       /* Draw the interior grey */
-      //	pie_UniTransBoxFill(x,y,x+width,y+height,0x00888888,96);
+      //	Renderer::DrawTransBoxColored(x,y,x+width,y+height,0x00888888,96);
       iV_BoxFill(x, y, x + width, y + height, 222);
 
       if (((gameTime2 - dispST) > infoBars[index].queTime))
@@ -268,10 +269,10 @@ void drawStatBars(void)
         if (MAKEINT(length) > 4)
         {
           /* Black shadow */
-          //				pie_UniTransBoxFill(x+1,y+3,x+MAKEINT(length)-1,y+height-1,0x00010101,255);
+          //				Renderer::DrawTransBoxColored(x+1,y+3,x+MAKEINT(length)-1,y+height-1,0x00010101,255);
           iV_BoxFill(x + 1, y + 3, x + MAKEINT(length) - 1, y + height - 1, 1);
           /* Solid coloured bit */
-          //				pie_UniTransBoxFill(x+1,y+2,x+MAKEINT(length)-3,y+height-3,0x00ffff00,255);
+          //				Renderer::DrawTransBoxColored(x+1,y+2,x+MAKEINT(length)-3,y+height-3,0x00ffff00,255);
           iV_BoxFill(x + 1, y + 2, x + MAKEINT(length) - 4, y + height - 4, infoBars[index].colour);
         }
       }

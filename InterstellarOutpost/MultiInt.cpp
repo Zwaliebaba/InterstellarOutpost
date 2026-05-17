@@ -2823,7 +2823,7 @@ void displayWhiteBoard(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uin
   UNUSEDPARAMETER(pColours);
 
   // white poly
-  //	pie_BoxFillIndex(x,y,x+w,y+h,Color::WHITE);
+  //	Renderer::DrawFilledBoxIndex(x,y,x+w,y+h,Color::WHITE);
 
   // each line.
   for (uint32_t i = 0; i < MAX_PLAYERS; i++)
@@ -3198,7 +3198,7 @@ void displayMultiEditBox(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, u
   if (((W_EDITBOX*)psWidget)->state & WEDBS_DISABLE)					// disabled
   {
     pie_SetSwirlyBoxes(false);
-    pie_UniTransBoxFill(x, y, x + psWidget->width + psWidget->height, y + psWidget->height, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
+    Renderer::DrawTransBoxColored(x, y, x + psWidget->width + psWidget->height, y + psWidget->height, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
     pie_SetSwirlyBoxes(true);
   }
 }

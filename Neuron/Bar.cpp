@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Renderer.h"
 #include "Bar.h"
 #include "Form.h"
 #include "Color.h"
@@ -180,7 +181,7 @@ void barGraphDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint3
   }
 
   /* Now draw the graph */
-  pie_BoxFillIndex(x0, y0, x1, y1, psBGraph->majorCol);
+  Renderer::DrawFilledBoxIndex(x0, y0, x1, y1, psBGraph->majorCol);
   iV_Line(x0, y1, x0, y0, *(pColours + WCOL_LIGHT));
   iV_Line(x0, y0, x1, y0, *(pColours + WCOL_LIGHT));
   iV_Line(x1, y0, x1, y1, *(pColours + WCOL_DARK));
@@ -255,7 +256,7 @@ void barGraphDisplayDouble(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset,
   /* Draw the minor bar graph */
   if (psBGraph->minorSize > 0)
   {
-    pie_BoxFillIndex(x2, y2, x3, y3, psBGraph->minorCol);
+    Renderer::DrawFilledBoxIndex(x2, y2, x3, y3, psBGraph->minorCol);
     iV_Line(x2, y3, x2, y2, *(pColours + WCOL_LIGHT));
     iV_Line(x2, y2, x3, y2, *(pColours + WCOL_LIGHT));
     iV_Line(x3, y2, x3, y3, *(pColours + WCOL_DARK));
@@ -263,7 +264,7 @@ void barGraphDisplayDouble(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset,
   }
 
   /* Draw the major bar graph */
-  pie_BoxFillIndex(x0, y0, x1, y1, psBGraph->majorCol);
+  Renderer::DrawFilledBoxIndex(x0, y0, x1, y1, psBGraph->majorCol);
   iV_Line(x0, y1, x0, y0, *(pColours + WCOL_LIGHT));
   iV_Line(x0, y0, x1, y0, *(pColours + WCOL_LIGHT));
   iV_Line(x1, y0, x1, y1, *(pColours + WCOL_DARK));
@@ -343,10 +344,10 @@ void barGraphDisplayTrough(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset,
 
   /* Now draw the graph */
   if (showBar)
-    pie_BoxFillIndex(x0, y0, x1, y1, psBGraph->majorCol);
+    Renderer::DrawFilledBoxIndex(x0, y0, x1, y1, psBGraph->majorCol);
   if (showTrough)
   {
-    pie_BoxFillIndex(tx0, ty0, tx1, ty1, WCOL_BKGRND);
+    Renderer::DrawFilledBoxIndex(tx0, ty0, tx1, ty1, WCOL_BKGRND);
     iV_Line(tx0, ty1, tx0, ty0, *(pColours + WCOL_DARK));
     iV_Line(tx0, ty0, tx1, ty0, *(pColours + WCOL_DARK));
     iV_Line(tx1, ty0, tx1, ty1, *(pColours + WCOL_LIGHT));

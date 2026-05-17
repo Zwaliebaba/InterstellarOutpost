@@ -1,21 +1,22 @@
 #pragma once
 
 #include "ivisdef.h"
+#include "Renderer.h"
 
 //-----------------------------------------------------------------------------
 // Legacy macro mappings (iV_* -> pie_*)
 // TODO: Phase out in favor of direct Renderer:: calls
 //-----------------------------------------------------------------------------
 
-#define	iV_Line					pie_Line
-#define	iV_Box					pie_Box
-#define	iV_BoxFill				pie_BoxFillIndex
-#define	iV_TransBoxFill			pie_TransBoxFill
-#define	iV_UniTransBoxFill		pie_UniTransBoxFill
-#define	iV_DrawImage			pie_ImageFileID
-#define	iV_DrawImageRect		pie_ImageFileIDTile
-#define	iV_DrawTransImage		pie_ImageFileID
-#define	iV_DrawTransImageRect	pie_ImageFileIDTile
+#define	iV_Line					Renderer::DrawLine
+#define	iV_Box					Renderer::DrawBox
+#define	iV_BoxFill				Renderer::DrawFilledBoxIndex
+#define	iV_TransBoxFill			Renderer::DrawTransBox
+#define	iV_UniTransBoxFill		Renderer::DrawTransBoxColored
+#define	iV_DrawImage			Renderer::DrawImage
+#define	iV_DrawImageRect		Renderer::DrawImageTile
+#define	iV_DrawTransImage		Renderer::DrawImage
+#define	iV_DrawTransImageRect	Renderer::DrawImageTile
 
 //-----------------------------------------------------------------------------
 // Render modes

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Renderer.h"
 #include "Slider.h"
 #include "Vid.h"
 #include "Widget.h"
@@ -285,7 +286,7 @@ void sliderDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_
       y0 = static_cast<int16_t>(y0 + psSlider->y + yOffset);
       x1 = static_cast<int16_t>(x0 + width);
       y1 = static_cast<int16_t>(y0 + height);
-      pie_BoxFillIndex(x0, y0, x1, y1, WCOL_BKGRND);
+      Renderer::DrawFilledBoxIndex(x0, y0, x1, y1, WCOL_BKGRND);
       iV_Line(x0, y0, x1, y0, *(pColours + WCOL_LIGHT));
       iV_Line(x0, y0, x0, y1, *(pColours + WCOL_LIGHT));
       iV_Line(x1, y0, x1, y1, *(pColours + WCOL_DARK));
@@ -306,7 +307,7 @@ void sliderDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_
       y0 = static_cast<int16_t>(y0 + psSlider->y + yOffset);
       x1 = static_cast<int16_t>(x0 + width);
       y1 = static_cast<int16_t>(y0 + height);
-      pie_BoxFillIndex(x0, y0, x1, y1, WCOL_BKGRND);
+      Renderer::DrawFilledBoxIndex(x0, y0, x1, y1, WCOL_BKGRND);
       iV_Line(x0, y0, x1, y0, *(pColours + WCOL_LIGHT));
       iV_Line(x0, y0, x0, y1, *(pColours + WCOL_LIGHT));
       iV_Line(x1, y0, x1, y1, *(pColours + WCOL_DARK));

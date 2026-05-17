@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Renderer.h"
 #include "Tip.h"
 #include "FrameInt.h"
 #include "TextDraw.h"
@@ -149,7 +150,7 @@ void tipDisplay(void)
     case TIP_ACTIVE:
 
       /* Draw the tool tip */
-      pie_BoxFillIndex(tx, ty, tx + tw, ty + th, *(pColours + WCOL_TIPBKGRND));
+      Renderer::DrawFilledBoxIndex(tx, ty, tx + tw, ty + th, *(pColours + WCOL_TIPBKGRND));
       iV_Box(tx, ty, tx + tw - 1, ty + th - 1, *(pColours + WCOL_LIGHT));
       iV_Line(tx + 1, ty + th - 2, tx + 1, ty + 1, *(pColours + WCOL_DARK));
       iV_Line(tx + 2, ty + 1, tx + tw - 2, ty + 1, *(pColours + WCOL_DARK));

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Renderer.h"
 #include "d3drender.h"
 #include "pieBlitFunc.h"
 #include "pieClip.h"
@@ -57,8 +58,8 @@ void pie_DrawViewingWindow(iVector* v, uint32_t x1, uint32_t y1, uint32_t x2, ui
       else
       {
         for (int32_t i = 0; i < (clip - 1); i++)
-          pie_Line(clippedVrts[i].sx, clippedVrts[i].sy, clippedVrts[i + 1].sx, clippedVrts[i + 1].sy, colour);
-        pie_Line(clippedVrts[clip - 1].sx, clippedVrts[clip - 1].sy, clippedVrts[0].sx, clippedVrts[0].sy, colour);
+          Renderer::DrawLine(clippedVrts[i].sx, clippedVrts[i].sy, clippedVrts[i + 1].sx, clippedVrts[i + 1].sy, colour);
+        Renderer::DrawLine(clippedVrts[clip - 1].sx, clippedVrts[clip - 1].sy, clippedVrts[0].sx, clippedVrts[0].sy, colour);
       }
     }
 #endif

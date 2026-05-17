@@ -4,11 +4,11 @@ Plan for replacing the legacy DirectX 9 renderer with a DirectX 12 renderer
 built on `Neuron::Graphics::Core`. This is the authoritative plan for the
 rendering work; `copilot-instructions.md` links here.
 
-**Status:** Phase 1 complete and verified on Windows. Phase 2 in progress —
-2a/2b/2c-1 done and verified; 2c-2 (running the game's UI under DX12) in
-progress — steps 1–2 done (UV-subrect drawing, texture pages, image routing);
-steps 3–5 (text, caller migration, `pie_*` 3D inert, `WinMain` flip) remain.
-Open questions O1–O5 resolved (see §4).
+**Status:** Phase 1 complete and verified on Windows. Phase 2 — 2a/2b/2c-1
+done and verified; 2c-2 steps 1–5 implemented — `--renderer=dx12` now runs the
+game under DX12 with the 2D UI on the DX12 path. Pending Windows build and
+iterative debugging of any remaining un-guarded DX9 entry points. Open
+questions O1–O5 resolved (see §4).
 
 ---
 
@@ -254,14 +254,37 @@ directly (widgets → `pie_BoxFillIndex`/`pie_Line`; text → `pie_DrawImage`; t
   texture. The facade's DX9 branch is unchanged (`pie_*`) — DX12-path-only,
   per decision. Not harness-verifiable (texture pages need the game's asset
   loader); exercised once the game runs under DX12 (step 5).
-- **2c-2 step 3 — text renderer** drawn through the facade's image path.
-- **2c-2 step 4 — migrate callers off `pie_*`.** Repoint the `iV_*` macros
-  and the direct `pie_BoxFillIndex`/`pie_Line` widget call sites to
-  `Renderer::*`. Open design point: the facade's DX9 path for the 2D
-  primitives currently has two sub-paths (`DrawPrimitivesImmediate` vs
-  `pie_*`); the migration must keep DX9 behaviour identical.
-- **2c-2 step 5 — pie_ 3D inert in DX12 mode; flip `WinMain`** so
-  `--renderer=dx12` runs the actual game.
+- **2c-2 step 3 — text renderer — done.** `pie_TextRender` /
+  `pie_TextRender270` got a DX12 branch that draws each glyph (a sub-image of
+  the font's texture page) through `Renderer::DrawImage`, modulated by the
+  current text colour. `Renderer::DrawImage` gained an ARGB `color` parameter
+  for this. (270-rotated text is drawn upright for now. Open item: glyph and
+  image atlases may rely on black colour-keying for transparency — if so the
+  DX12 image path needs a black-discard; assess once the game renders.)
+- **2c-2 step 4 — migrate callers off `pie_*` — done.** The facade's DX9 2D
+  path now delegates uniformly to `pie_*` (the `DrawPrimitivesImmediate`
+  sub-path is dropped), so moving callers onto the facade is DX9-neutral and
+  the DX12 path is unaffected. The `iV_*` macros in `rendmode.h` are
+  repointed from `pie_*` to `Renderer::*`, and the ~46 direct
+  `pie_Line`/`pie_Box`/`pie_BoxFill*`/`pie_*TransBoxFill` call sites across the
+  widget files (`Bar`/`Button`/`EditBox`/`Form`/`Slider`/`Tip`), `Piefunc`,
+  and `Display3d`/`MultiInt`/`Scores` are migrated to `Renderer::*`. The
+  `pie_*` 2D colour primitives remain only as the facade's DX9 backend.
+- **2c-2 step 5 — `pie_*` 3D inert + `WinMain` flip — done.** `WinMain` now
+  sets the renderer mode to `DX12` for `--renderer=dx12` and runs the actual
+  game (no longer the standalone harness); `screenInitialize` brings up
+  GraphicsCore. `D3drender.cpp`'s DX9 draw/device functions (`D3D_PIEPolygon`,
+  `D3DDrawPoly`, `InitD3D`, `D3DReInit`, `D3DSetTranslucencyMode`,
+  `D3DTestCooperativeLevel`, `ShutDownD3D`) early-out in DX12 mode, so the DX9
+  immediate-mode draw path — the choke point all `pie_*` 3D rendering funnels
+  through — is inert. The `DX12Renderer` standalone harness is now superseded
+  (unreferenced; can be deleted).
+
+  **This is the first runnable point.** `--renderer=dx12` will boot the game
+  under DX12; the 2D UI renders through the DX12 path. Expect iteration:
+  un-guarded DX9 entry points the title screen happens to touch will surface
+  as crashes on first run and get guarded one by one (the DX9 game stays
+  unaffected throughout — every change is mode-guarded).
 
 **Touches:** 2a — DX12 draw layer only. 2b — `Renderer.cpp`. 2c-1 —
 `Screen.cpp`. 2c-2 — DX12 draw layer, `Renderer.cpp`, `rendmode.h`, the widget

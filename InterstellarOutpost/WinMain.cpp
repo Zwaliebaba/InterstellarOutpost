@@ -5,7 +5,6 @@
 #include "LegacyAudio.h"
 #include "config.h"
 #include "d3drender.h"
-#include "DX12Renderer.h"
 #include "Display.h"
 #include "dx6texman.h"
 #include "frontend.h"
@@ -49,10 +48,11 @@ bool bDisableLobby;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
-  // DX12 migration Phase 0: standalone GraphicsCore validation harness.
-  // See dx12-migration.md. The game itself still renders with DirectX 9.
+  // DX12 migration: --renderer=dx12 runs the game with the DirectX 12
+  // renderer; screenInitialize then brings up GraphicsCore instead of the
+  // DX9 device. See dx12-migration.md.
   if (lpCmdLine && strstr(lpCmdLine, "--renderer=dx12"))
-    return DX12Renderer::RunValidation(hInstance, nShowCmd);
+    Renderer::SetRenderMode(Renderer::RenderMode::DX12);
 
   FRAME_STATUS frameRet;
   bool paused = false; //, firstTime = TRUE;

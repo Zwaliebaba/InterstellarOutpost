@@ -7,6 +7,7 @@
 #include "pieBlitFunc.h"
 #include "pieState.h"
 #include "pieclip.h"
+#include "Renderer.h"
 
 extern void pie_DrawTextNew(unsigned char* string, int x, int y);
 extern int32_t DisplayXFactor;
@@ -530,6 +531,14 @@ void pie_BeginTextRender(uint32 colour)
 
 void pie_TextRender(IMAGEFILE* ImageFile, uint16_t ID, int x, int y)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    // Glyphs are sub-images of the font's texture page; draw through the
+    // facade modulated by the current text colour.
+    Renderer::DrawImage(ImageFile, ID, x, y, TextColourIndex);
+    return;
+  }
+
   pie_SetColour(TextColourIndex);
   pie_SetColourKeyedBlack(true);
   pie_DrawImageFileID(ImageFile, ID, x, y);
@@ -537,6 +546,14 @@ void pie_TextRender(IMAGEFILE* ImageFile, uint16_t ID, int x, int y)
 
 void pie_TextRender270(IMAGEFILE* ImageFile, uint16_t ImageID, int x, int y)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    // 270-rotated text is drawn upright for now; rotation is a refinement.
+    const uint32 colour = (TextColourIndex == PIE_TEXT_WHITE) ? (PIE_TEXT_WHITE & 0x80ffffff) : TextColourIndex;
+    Renderer::DrawImage(ImageFile, ImageID, x, y, colour);
+    return;
+  }
+
   PIEIMAGE pieImage;
   PIERECT dest;
   PIESTYLE rendStyle;

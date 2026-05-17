@@ -25,6 +25,9 @@ static D3D9TLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
 
 bool InitD3D(D3DINFO* psD3Dinfo)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    return true; // DX12 mode: GraphicsCore owns the device, not DX9
+
   /* copy input struct */
   memcpy(&g_sD3Dinfo, psD3Dinfo, sizeof(D3DINFO));
 
@@ -43,6 +46,9 @@ bool InitD3D(D3DINFO* psD3Dinfo)
 
 void ShutDownD3D(void)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    return;
+
   dtm_ReleaseTextures();
   DebugTrace("D3D9: ShutDownD3D complete\n");
 }
@@ -52,6 +58,9 @@ void ShutDownD3D(void)
  */
 void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    return; // DX12 mode: the DX9 immediate draw path is inert
+
   IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr || nVerts < 1)
     return;
@@ -96,6 +105,9 @@ void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert)
  */
 void D3D_PIEPolygon(int32_t numVerts, PIEVERTEX* pVrts)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    return; // DX12 mode: the DX9 immediate draw path is inert
+
   // tu/tv are pixel coords in the bound texture; normalize against its real size.
   const int32_t curPage = pie_GetTexturePage();
   const float invW = (curPage >= 0 && iV_TEXWIDTH(curPage) > 0) ? 1.0f / static_cast<float>(iV_TEXWIDTH(curPage)) : INV_TEX_SIZE;
@@ -120,6 +132,9 @@ void D3D_PIEPolygon(int32_t numVerts, PIEVERTEX* pVrts)
 
 void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    return;
+
   IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr)
     return;
@@ -202,6 +217,9 @@ static IDirect3DDevice9* GetDevice(void)
 
 void D3DReInit(void)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    return;
+
   ShutDownD3D();
   InitD3D(&g_sD3Dinfo);
   dtm_ReloadAllTextures();
@@ -215,6 +233,9 @@ void D3DReInit(void)
 
 void D3DTestCooperativeLevel(bool bGotFocus)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    return;
+
   static bool bReInit = false;
 
   if (!screenTestCooperativeLevel())
