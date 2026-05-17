@@ -100,12 +100,11 @@ text below is annotated to match.
 - **Phase F.2 — assert macro consolidation:** down to 3 spellings (`Fatal`
   ~1192, `DEBUG_ASSERT` ~60, `ASSERT` ~33; `MSG_BOX` is gone), not 6, but not
   yet consolidated.
-- **Phase G.1 — generated parser output still checked in:** `LexYacc/` still
-  holds `script.l/.y`, `script_y.c/.h`, `Script_l.c`, `Resource.l/.y` and the
-  generated `.c`; `Neuron/` compiles `Script_l.cpp`, `Script_y.cpp`,
-  `Interp/Stack/Event/CodePrint/Parse`; `InterstellarOutpost/` compiles
-  `ScriptVals_l.cpp`/`ScriptVals_y.cpp`. **This overlaps with `script.md`** —
-  see the note in §4 Phase G.
+- **Phase G.1 — generated resource-parser output still checked in:** `LexYacc/`
+  still holds `Resource.l/.y` and the generated `Resource_l/_y.c`, which
+  `Neuron/` compiles as `Resource_l.cpp`/`Resource_y.cpp`. (The `script.*`
+  lex/yacc toolchain is *not* a Phase G concern — its removal is owned entirely
+  by `script.md`.)
 - **Phase G.3 — no `CMakeLists.txt`** exists anywhere in the tree.
 
 **Implementation note (unchanged and important):** every remaining *code* phase
@@ -291,14 +290,14 @@ LAN multiplayer does nothing until the transport exists.
 
 ### Phase G — Tools and build
 
-1. **Open — stop checking in generated lex/yacc output.** `Script_l/_y`,
-   `ScriptVals_l/_y`, `Resource_l/_y` and the `LexYacc/` originals are still
-   tracked and compiled. **Coordinate with `script.md`:** that plan *deletes*
-   the entire `script.*` toolchain (Phase 6 there). Do **not** spend effort
-   "modernizing" the script lexer/parser build here — it is slated for removal.
-   The `Resource.l/.y` toolchain is the only lex/yacc that this document's
-   Phase G should address (and `script.md` §12.6 explicitly leaves Resource
-   out of scope, so it has no other owner).
+1. **Open — stop checking in generated resource-parser output.** The
+   `Resource.l/.y` grammar and the generated `Resource_l/_y` (compiled as
+   `Resource_l.cpp`/`Resource_y.cpp`) are still tracked. Either generate them
+   via a `.vcxproj` custom build step from `LexYacc/Resource.*`, or fold the
+   parser into hand-written code. The `script.*` lex/yacc toolchain is **out of
+   scope for Phase G** — its removal is owned entirely by `script.md`
+   (`script.md` §12.6 also explicitly leaves `Resource.l/.y` out of *its*
+   scope, so the resource parser has no other owner).
 2. **Done:** stale binary tools removed from `tools/`.
 3. **Open — add a `CMakeLists.txt`** *in addition to* the `.vcxproj` (none
    exists today). Unblocks compile-only CI on Linux runners and Clang-Tools
