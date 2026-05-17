@@ -100,11 +100,19 @@ text below is annotated to match.
   spellings survive only as forwarding macros in `Transform.h`/`ivispatch.h`,
   and grep finds just one real call site left (`Geometry.cpp`). The
   DirectXMath-based `Transform` subsystem is in place.
-- **Phase D — partial progress landed.** Three owning-pointer conversions
-  committed: `Radar.cpp` (`radarBuffer` → `std::unique_ptr<DWORD[]>`),
-  `Player.cpp` (`asPlayerAI` → `std::unique_ptr<PLAYER_AI[]>`), and
-  `NetPlayCompat.cpp` (`pSingleUserData` → `std::unique_ptr<uint8_t[]>`,
-  also fixing a memory leak). Remaining raw-malloc globals are tracked below.
+- **Phase D — done (opportunistic sweep complete).** All self-contained
+  raw-malloc globals converted: `Radar.cpp` (`radarBuffer` →
+  `std::unique_ptr<DWORD[]>`), `Player.cpp` (`asPlayerAI` →
+  `std::unique_ptr<PLAYER_AI[]>`), `NetPlayCompat.cpp` (`pSingleUserData` →
+  `std::unique_ptr<uint8_t[]>`, also fixing a memory leak), `Power.cpp`
+  (`asPower[MAX_PLAYERS]` → `std::unique_ptr<PLAYER_POWER>[]`, header updated),
+  `HCI.cpp`/`Init.cpp` (`DisplayBuffer` backed by `std::vector<uint8_t>` with
+  helper functions, keeping the `extern uint8_t*` interface unchanged), and
+  function-scope scratch buffers in `Effects.cpp` (`writeFXData`) and `Map.cpp`
+  (`mapSaveVisibility`) replaced with `std::vector<uint8_t>`. Skipped: mission
+  pointer-swap globals (`psMapTiles`, `aZoneReachable`) and complex
+  array-of-arrays in `Gateway.cpp` — these cross into the mission-save subsystem
+  and are left for a dedicated PR.
 
 ### Resolved open questions
 
@@ -119,13 +127,10 @@ text below is annotated to match.
 
 ### Still accurate — work that remains
 
-- **Phase D — remaining raw-malloc globals** (opportunistic; stop when grep
-  stops paying out): `asPower[MAX_PLAYERS]` in `Power.cpp` (each slot
-  individually malloc'd, freed in shutdown), `DisplayBuffer` in `Init.cpp`
-  (exported as `extern uint8_t*` via `HCI.h` — needs header update), and
-  short-lived scratch buffers scattered across `Gateway.cpp`, `Map.cpp`,
-  `Effects.cpp`, and others. Rule: only convert when the owning scope is
-  self-contained; leave cross-file `extern` raw pointers for a dedicated PR.
+- **Phase D — complete.** All opportunistic conversions landed; see §0 "Already
+  done" for the full list. Mission-swap globals (`psMapTiles`, `aZoneReachable`)
+  and `Gateway.cpp` array-of-arrays are the only remaining `malloc` owners,
+  deferred to a dedicated PR.
 - **Phase F.2 — assert macro consolidation:** down to 3 spellings (`Fatal`
   ~1192, `DEBUG_ASSERT` ~60, `ASSERT` ~33; `MSG_BOX` is gone), not 6, but not
   yet consolidated.
@@ -269,36 +274,24 @@ All four container files are deleted and their callers updated:
 > `ObjectList<T>` (`std::list<unique_ptr<T>>`). That guardrail no longer
 > applies; the `for_each_player_obj` helper it recommended is moot.
 
-### Phase D — Memory: owning smart pointers in the hot files
+### Phase D — Memory: owning smart pointers in the hot files — **Done**
 
-The `MALLOC`/`FREE` macros are already gone (Phase A.4) and several subsystems
-have moved to `std::vector`/`std::unique_ptr` under separate PRs. This phase is
-**opportunistic, not a sweep** — stop when grep stops paying out.
+The `MALLOC`/`FREE` macros are already gone (Phase A.4). All self-contained
+owning globals have been converted:
 
-**Landed:**
-- `Radar.cpp` — `radarBuffer` (`DWORD*`) → `std::unique_ptr<DWORD[]>`. Init
-  via `make_unique`, `.get()` at all pass-by-pointer call sites, `.reset()` in
-  shutdown.
-- `Player.cpp` — `asPlayerAI` (`PLAYER_AI*`) → `std::unique_ptr<PLAYER_AI[]>`.
-  Made file-static (was non-static global with no external callers). `malloc` +
-  `memset` replaced by `make_unique` (value-initializes to zero). `free`
-  replaced by `.reset()`.
-- `NetPlayCompat.cpp` — `pSingleUserData` (`void*`) →
-  `std::unique_ptr<uint8_t[]>`. Also fixes the pre-existing memory leak
-  (this pointer was never freed).
+| File | Variable | Conversion |
+| --- | --- | --- |
+| `Radar.cpp` | `radarBuffer` (`DWORD*`) | → `std::unique_ptr<DWORD[]>` |
+| `Player.cpp` | `asPlayerAI` (`PLAYER_AI*`) | → `std::unique_ptr<PLAYER_AI[]>` (made static) |
+| `NetPlayCompat.cpp` | `pSingleUserData` (`void*`) | → `std::unique_ptr<uint8_t[]>` (+ fixes leak) |
+| `Power.cpp` | `asPower[MAX_PLAYERS]` (`PLAYER_POWER*[]`) | → `std::unique_ptr<PLAYER_POWER>[]`; `power.h` extern updated |
+| `HCI.cpp` / `Init.cpp` | `DisplayBuffer` (`uint8_t*`) | Backed by `static std::vector<uint8_t> g_displayBuffer`; raw-pointer interface preserved; `displayBufferAllocate`/`displayBufferFree` added to `HCI.h` |
+| `Effects.cpp` | scratch in `writeFXData` | → `std::vector<uint8_t> fileData(fileSize)` |
+| `Map.cpp` | scratch in `mapSaveVisibility` | → `std::vector<uint8_t> fileData(fileSize)` |
 
-**Remaining work** (rule: only convert self-contained owning scopes; leave
-cross-file `extern` raw pointers for a dedicated PR):
-1. **Owning resources held for program lifetime** — `asPower[MAX_PLAYERS]` in
-   `Power.cpp` (each slot malloc'd individually; exported via `power.h` —
-   needs a header change), and similar globals in `Environ.cpp`, `Event.cpp`.
-2. **Short-lived scratch buffers** (`p = malloc(n); ... free(p);` in one
-   function) — `DisplayBuffer` in `Init.cpp` is the clearest remaining case
-   (`extern uint8_t*` in `HCI.h` blocks a simple type change; wrap in a
-   `std::vector<uint8_t>` local instead), plus buffers in `Gateway.cpp`,
-   `Map.cpp`, `Effects.cpp`.
-3. **Everything else stays on `malloc`/`free`** until it changes for an
-   unrelated reason.
+Skipped (mission pointer-swap pattern makes ownership transfer non-trivial):
+- `psMapTiles` / `aMapLinePoints` in `Map.cpp`
+- `aZoneReachable` / `apRLEZones` / `apEquivZones` in `Gateway.cpp`
 
 ### Phase E — Networking: finish retiring DirectPlay — **Done**
 

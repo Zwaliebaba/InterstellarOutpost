@@ -889,16 +889,8 @@ bool writeVisibilityData(char* pFileName)
   /* Calculate memory required */
   uint32_t fileSize = (sizeof(struct VIS_SAVEHEADER) + (mapEntries * sizeof(uint8_t)));
 
-  /* Try and allocate it - freed up in same function */
-  uint8_t* pFileData = static_cast<uint8_t*>(malloc(fileSize));
-
-  /* Did we get it? */
-  if (!pFileData)
-  {
-    /* Nope, so do one */
-    Fatal("Saving visibility data : Cannot get the memory! ({})", fileSize);
-    return (false);
-  }
+  std::vector<uint8_t> fileData(fileSize);
+  uint8_t* pFileData = fileData.data();
 
   /* We got the memory, so put the file header on the file */
   VIS_SAVEHEADER* psHeader = (VIS_SAVEHEADER*)pFileData;
@@ -938,9 +930,6 @@ bool writeVisibilityData(char* pFileName)
     return (false);
   }
 
-  /* And free up the memory we used */
-  if (pFileData != nullptr)
-    free(pFileData);
   /* Everything is just fine! */
   return true;
 }

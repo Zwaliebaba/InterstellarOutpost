@@ -100,7 +100,7 @@ bool droidUsesPower(DROID* psDroid);
 //this is a check cos there is a problem with the power but not sure where!!
 void powerCheck(bool bBeforePowerUsed, uint8_t player);
 
-extern PLAYER_POWER* asPower[MAX_PLAYERS];
+extern std::unique_ptr<PLAYER_POWER> asPower[MAX_PLAYERS];
 
 //flag used to check for power calculations to be done or not
 extern bool powerCalculated;
