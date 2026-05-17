@@ -3126,3 +3126,13 @@ void intDisplayAllyIcon(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 
   iV_DrawTransImage(IntImages, IMAGE_DES_BODYPOINTS, x, y);
 }
+
+// draw a recessed blue interface box
+void drawBlueBox(UDWORD x, UDWORD y, UDWORD w, UDWORD h)
+{
+  UDWORD dark = Color::NAVY;
+  UDWORD light = Color::BLUE;
+
+  Renderer::DrawFilledBoxIndex(x - 1, y - 1, x + w + 1, y + h + 1, light);
+  Renderer::DrawFilledBoxIndex(x, y, x + w, y + h, dark);
+}

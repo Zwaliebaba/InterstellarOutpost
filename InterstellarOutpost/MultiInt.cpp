@@ -18,7 +18,6 @@
 #include "IntImage.h"
 #include "KeyMap.h"
 #include "Levels.h"
-#include "loadsave.h"
 #include "Map.h"
 #include "multiint.h"
 #include "multijoin.h"
@@ -1611,6 +1610,19 @@ static void chooseSkirmishColours()
 }
 
 ////////////////////////////////////////////////////////////////////////////
+// replace any characters that aren't valid in a player/force name with '_'
+#define MAX_FORCE_NAME 60
+static void removeWildcards(char* pStr)
+{
+  for (UDWORD i = 0; i < strlen(pStr); i++)
+    if (!isalnum(pStr[i]) && pStr[i] != ' ' && pStr[i] != '-' && pStr[i] != '+' && pStr[i] != '!')
+      pStr[i] = '_';
+
+  if (strlen(pStr) >= MAX_FORCE_NAME)
+    pStr[MAX_FORCE_NAME - 1] = 0;
+}
+
+////////////////////////////////////////////////////////////////////////////
 static void processMultiopWidgets(UDWORD id)
 {
   PLAYERSTATS playerStats;
@@ -2569,27 +2581,6 @@ void runForceSelect(void)
   DROID_TEMPLATE* psTempl;
   char dir[256];
 
-  if (bLoadSaveUp)
-  {
-    if (runLoadSave(FALSE))// check for file name.
-      if (strlen(sRequestResult))
-      {
-        DebugTrace("Returned {}", sRequestResult);
-        if (bRequestLoad)
-        {
-          loadForce(sRequestResult);
-          AvailableForces();									// update force screen..
-          CurrentForce();
-        }
-        else
-        {
-          saveForce(sRequestResult, &Force);
-          AvailableForces();									// update force screen..
-          CurrentForce();
-        }
-      }
-  }
-  else
   {
     // MouseOver stuff.
     UDWORD id = widgGetMouseOver(psWScreen);
@@ -2667,23 +2658,13 @@ void runForceSelect(void)
         CurrentForce();
         break;
 
-      case FORCE_LOAD:
-        addLoadSave(LOAD_FORCE, "multiplay\\Forces\\", "For", strresGetString(psStringRes, STR_MUL_LOAD));
-        break;
-
-      case FORCE_SAVE:
-        addLoadSave(SAVE_FORCE, "multiplay\\Forces\\", "For", strresGetString(psStringRes, STR_MUL_SAVE));
-        break;
-
       default:
         break;
     }
   }
 
   DrawBegin();
-  widgDisplayScreen(psWScreen);							// show the widgets currently running	
-  if (bLoadSaveUp)
-    displayLoadSave();
+  widgDisplayScreen(psWScreen);							// show the widgets currently running
   DrawEnd();
 }
 
@@ -2764,12 +2745,6 @@ BOOL startForceSelect(void)
 
   addMultiBut(psWScreen,FORCE_STATS,FORCE_PRESETDEFAULT,FORCE_PRESETDEFAULTX,FORCE_PRESETDEFAULTY,FORCE_BUTW,FORCE_BUTH, STR_MUL_DEFAULT,
               IMAGE_DEFAULTFORCE, IMAGE_DEFAULTFORCE,TRUE);	// default.
-
-  addMultiBut(psWScreen,FORCE_STATS,FORCE_LOAD,FORCE_LOADX,FORCE_LOADY,FORCE_BUTW,FORCE_BUTH, STR_MUL_LOAD, IMAGE_LOADFORCE, IMAGE_LOADFORCE,
-              TRUE);				// load
-
-  addMultiBut(psWScreen,FORCE_STATS,FORCE_SAVE,FORCE_SAVEX,FORCE_SAVEY,FORCE_BUTW,FORCE_BUTH, STR_MUL_SAVE, IMAGE_SAVEFORCE, IMAGE_SAVEFORCE,
-              TRUE);				// save
 
   return TRUE;
 }

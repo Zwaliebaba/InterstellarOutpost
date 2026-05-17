@@ -4674,7 +4674,6 @@
     <ClCompile Include="KeyMap.cpp" />
     <ClCompile Include="Levels.cpp" />
     <ClCompile Include="Lighting.cpp" />
-    <ClCompile Include="Loadsave.cpp" />
     <ClCompile Include="Loop.cpp" />
     <ClCompile Include="Map.cpp" />
     <ClCompile Include="MapDisplay.cpp" />
@@ -4802,7 +4801,6 @@
     <ClInclude Include="KeyMap.h" />
     <ClInclude Include="Levels.h" />
     <ClInclude Include="Lighting.h" />
-    <ClInclude Include="loadsave.h" />
     <ClInclude Include="Loop.h" />
     <ClInclude Include="Map.h" />
     <ClInclude Include="MapDisplay.h" />

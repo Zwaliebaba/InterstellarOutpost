@@ -11,7 +11,6 @@
 #include "intfac.h"
 #include "IntImage.h"
 #include "levels.h"
-#include "loadsave.h"		// for drawbluebox
 #include "multigifts.h"
 #include "multiint.h"
 #include "multimenu.h"
