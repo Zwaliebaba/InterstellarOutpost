@@ -185,7 +185,7 @@ extern void droidBurn(DROID* psDroid);
 
 /* Remove a droid from the apsDroidLists so doesn't update or get drawn etc*/
 //returns TRUE if successfully removed from the list
-extern BOOL droidRemove(DROID* psDroid, DROID* pList[MAX_PLAYERS]);
+extern BOOL droidRemove(DROID* psDroid, ObjectList<DROID> pList[MAX_PLAYERS]);
 
 //free the storage for the droid templates
 extern BOOL droidTemplateShutDown();

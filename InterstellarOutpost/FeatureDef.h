@@ -40,10 +40,8 @@ struct FEATURE_STATS : BASE_STATS
   UDWORD armour;				// Feature armour
 };
 
-struct FEATURE
+struct FEATURE : public BASE_OBJECT
 {
-  /* The common structure elements for all objects */
-  BASE_ELEMENTS(FEATURE);
   FEATURE_STATS* psStats;
   UDWORD startTime;		/*time the feature was created - valid for 
 									  wrecked droids and structures */

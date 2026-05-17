@@ -85,8 +85,8 @@ char* getResearchName(RESEARCH* pResearch)
 
 //flag that indicates whether the player can self repair
 static uint8_t bSelfRepair[MAX_PLAYERS];
-static void replaceDroidComponent(DROID* pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc);
-static void replaceStructureComponent(STRUCTURE* pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc, uint8_t player);
+static void replaceDroidComponent(ObjectList<DROID>& pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc);
+static void replaceStructureComponent(ObjectList<STRUCTURE>& pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc, uint8_t player);
 static void switchComponent(DROID* psDroid, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc);
 static void replaceTransDroidComponents(DROID* psTransporter, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc);
 
@@ -1108,8 +1108,6 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
 {
   RESEARCH* pResearch = asResearch + researchIndex;
   UDWORD type, inc;//, upgrade;
-  STRUCTURE* psCurr;
-  DROID* psDroid;
   FUNCTION* pFunction;
   UDWORD compInc;
   MESSAGE* pMessage;
@@ -1189,7 +1187,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
           productionUpgrade(pFunction, player);
 
           //search the list of players structures for a Factory
-          for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : apsStructLists[player])
             /*if (psCurr->pStructureType->type == REF_FACTORY ||
               psCurr->pStructureType->type == REF_CYBORG_FACTORY ||
               psCurr->pStructureType->type == REF_VTOL_FACTORY)
@@ -1214,7 +1212,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
             }
           }*/
           //and the mission structures
-          for (psCurr = mission.apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : mission.apsStructLists[player])
             if ((psCurr->pStructureType->type == REF_FACTORY && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->factory) || (psCurr->pStructureType->type
               == REF_CYBORG_FACTORY && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->cyborgFactory) || (psCurr->pStructureType->type == REF_VTOL_FACTORY
               && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->vtolFactory))
@@ -1228,7 +1226,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
         {
           researchUpgrade(pFunction, player);
           //search the list of players structures for a Research Facility
-          for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : apsStructLists[player])
             if (psCurr->pStructureType->type == REF_RESEARCH)
               //upgrade the research points
               //researchUpgrade(pFunction, psCurr);
@@ -1244,7 +1242,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
             }
           }*/
           //and the mission structures
-          for (psCurr = mission.apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : mission.apsStructLists[player])
             if (psCurr->pStructureType->type == REF_RESEARCH)
               //upgrade the research points
               structureResearchUpgrade(psCurr);
@@ -1255,12 +1253,12 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
         {
           powerUpgrade(pFunction, player);
           //search the list of players structures for a Power Gens
-          for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : apsStructLists[player])
             if (psCurr->pStructureType->type == REF_POWER_GEN)
               //upgrade the power points
               structurePowerUpgrade(psCurr);
           //and the mission structure
-          for (psCurr = mission.apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : mission.apsStructLists[player])
             if (psCurr->pStructureType->type == REF_POWER_GEN)
               //upgrade the power points
               structurePowerUpgrade(psCurr);
@@ -1270,12 +1268,12 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
         {
           reArmUpgrade(pFunction, player);
           //search the list of players structures for a ReArm pad
-          for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : apsStructLists[player])
             if (psCurr->pStructureType->type == REF_REARM_PAD)
               //upgrade the rearm points
               structureReArmUpgrade(psCurr);
           //and the mission structure
-          for (psCurr = mission.apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : mission.apsStructLists[player])
             if (psCurr->pStructureType->type == REF_REARM_PAD)
               //upgrade the rearm points
               structureReArmUpgrade(psCurr);
@@ -1285,12 +1283,12 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
         {
           repairFacUpgrade(pFunction, player);
           //search the list of players structures for a Power Gens
-          for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : apsStructLists[player])
             if (psCurr->pStructureType->type == REF_REPAIR_FACILITY)
               //upgrade the repair points
               structureRepairUpgrade(psCurr);
           //and the mission structure
-          for (psCurr = mission.apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : mission.apsStructLists[player])
             if (psCurr->pStructureType->type == REF_REPAIR_FACILITY)
               //upgrade the repair points
               structureRepairUpgrade(psCurr);
@@ -1308,24 +1306,24 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
           //for the current player, upgrade the sensor stats
           sensorUpgrade(pFunction, player);
           //for each structure in the player's list, upgrade the sensor stat
-          for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : apsStructLists[player])
             structureSensorUpgrade(psCurr);
-          for (psCurr = mission.apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : mission.apsStructLists[player])
             structureSensorUpgrade(psCurr);
           //for each droid in the player's list, upgrade the sensor stat
-          for (psDroid = apsDroidLists[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+          for (DROID* psDroid : apsDroidLists[player])
           {
             droidSensorUpgrade(psDroid);
             if (psDroid->droidType == DROID_TRANSPORTER)
               upgradeTransporterDroids(psDroid, droidSensorUpgrade);
           }
-          for (psDroid = mission.apsDroidLists[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+          for (DROID* psDroid : mission.apsDroidLists[player])
           {
             droidSensorUpgrade(psDroid);
             if (psDroid->droidType == DROID_TRANSPORTER)
               upgradeTransporterDroids(psDroid, droidSensorUpgrade);
           }
-          for (psDroid = apsLimboDroids[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+          for (DROID* psDroid : apsLimboDroids[player])
           {
             droidSensorUpgrade(psDroid);
             if (psDroid->droidType == DROID_TRANSPORTER)
@@ -1339,24 +1337,24 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
           //for the current player, upgrade the ecm stats
           ecmUpgrade(pFunction, player);
           //for each structure in the player's list, upgrade the ecm stat
-          for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : apsStructLists[player])
             structureECMUpgrade(psCurr);
-          for (psCurr = mission.apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : mission.apsStructLists[player])
             structureECMUpgrade(psCurr);
           //for each droid in the player's list, upgrade the ecm stat
-          for (psDroid = apsDroidLists[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+          for (DROID* psDroid : apsDroidLists[player])
           {
             droidECMUpgrade(psDroid);
             if (psDroid->droidType == DROID_TRANSPORTER)
               upgradeTransporterDroids(psDroid, droidECMUpgrade);
           }
-          for (psDroid = mission.apsDroidLists[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+          for (DROID* psDroid : mission.apsDroidLists[player])
           {
             droidECMUpgrade(psDroid);
             if (psDroid->droidType == DROID_TRANSPORTER)
               upgradeTransporterDroids(psDroid, droidECMUpgrade);
           }
-          for (psDroid = apsLimboDroids[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+          for (DROID* psDroid : apsLimboDroids[player])
           {
             droidECMUpgrade(psDroid);
             if (psDroid->droidType == DROID_TRANSPORTER)
@@ -1382,15 +1380,15 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
       case(DROIDBODY_UPGRADE_TYPE):
         {
           //for each droid in the player's list, upgrade the body points
-          for (psDroid = apsDroidLists[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+          for (DROID* psDroid : apsDroidLists[player])
             droidBodyUpgrade(pFunction, psDroid);
-          for (psDroid = mission.apsDroidLists[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+          for (DROID* psDroid : mission.apsDroidLists[player])
           {
             droidBodyUpgrade(pFunction, psDroid);
             if (psDroid->droidType == DROID_TRANSPORTER)
               upgradeTransporterDroids(psDroid, droidSensorUpgrade);
           }
-          for (psDroid = apsLimboDroids[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+          for (DROID* psDroid : apsLimboDroids[player])
           {
             droidBodyUpgrade(pFunction, psDroid);
             if (psDroid->droidType == DROID_TRANSPORTER)
@@ -1406,7 +1404,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
       case(STRUCTURE_UPGRADE_TYPE):
         {
           //for each structure in the player's list, upgrade the stats
-          for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : apsStructLists[player])
           {
             //do this for none wallDefense structs
             if (!wallDefenceStruct(psCurr->pStructureType))
@@ -1419,7 +1417,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
             if (psCurr->pStructureType->type == REF_DEFENSE)
               structureResistanceUpgrade(pFunction, psCurr);
           }
-          for (psCurr = mission.apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : mission.apsStructLists[player])
           {
             //do this for none wallDefense structs
             if (!wallDefenceStruct(psCurr->pStructureType))
@@ -1442,14 +1440,14 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
       case(WALLDEFENCE_UPGRADE_TYPE):
         {
           //for each structure in the player's list, upgrade the stats
-          for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : apsStructLists[player])
             //do this for wallDefense structs
             if (wallDefenceStruct(psCurr->pStructureType))
             {
               structureBodyUpgrade(pFunction, psCurr);
               structureArmourUpgrade(pFunction, psCurr);
             }
-          for (psCurr = mission.apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+          for (STRUCTURE* psCurr : mission.apsStructLists[player])
             //do this for wallDefense structs
             if (wallDefenceStruct(psCurr->pStructureType))
             {
@@ -1628,9 +1626,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
     */
     void CancelAllResearch(UDWORD pl)
     {
-      STRUCTURE* psCurr;
-
-      for (psCurr = apsStructLists[pl]; psCurr != nullptr; psCurr = psCurr->psNext)
+      for (STRUCTURE* psCurr : apsStructLists[pl])
         if (psCurr->pStructureType->type == REF_RESEARCH)
           if ((((RESEARCH_FACILITY*)psCurr->pFunctionality) != nullptr) && (((RESEARCH_FACILITY*)psCurr->pFunctionality)->psSubject != nullptr))
           {
@@ -2142,7 +2138,6 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
         {
           UDWORD inc;
           PLAYER_RESEARCH* pPlayerRes = asPlayerResList[player];
-          STRUCTURE* psStruct;
           BOOL resFree = FALSE;
 
           inc = psResearch - asResearch;
@@ -2158,7 +2153,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
           if (player == selectedPlayer)
           {
             //set the research reticule button to flash if research facility is free
-            for (psStruct = apsStructLists[selectedPlayer]; psStruct != nullptr; psStruct = psStruct->psNext)
+            for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
               if (psStruct->pStructureType->type == REF_RESEARCH && psStruct->status == SS_BUILT && ((RESEARCH_FACILITY*)psStruct->pFunctionality)->
                 psSubject == nullptr)
               {
@@ -2177,12 +2172,11 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
         void researchReward(uint8_t losingPlayer, uint8_t rewardPlayer)
         {
           UDWORD topicIndex, researchPoints, rewardID;
-          STRUCTURE* psStruct;
           RESEARCH_FACILITY* psFacility;
 
           topicIndex = researchPoints = rewardID = 0;
           //look through the losing players structures to find a research facility
-          for (psStruct = apsStructLists[losingPlayer]; psStruct != nullptr; psStruct = psStruct->psNext)
+          for (STRUCTURE* psStruct : apsStructLists[losingPlayer])
             if (psStruct->pStructureType->type == REF_RESEARCH)
             {
               psFacility = (RESEARCH_FACILITY*)psStruct->pFunctionality;
@@ -2340,12 +2334,10 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
         }
 
         /*for a given list of droids, replace the old component if exists*/
-        void replaceDroidComponent(DROID* pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc)
+        void replaceDroidComponent(ObjectList<DROID>& pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc)
         {
-          DROID* psDroid;
-
           //check thru the droids
-          for (psDroid = pList; psDroid != nullptr; psDroid = psDroid->psNext)
+          for (DROID* psDroid : pList)
           {
             switchComponent(psDroid, oldType, oldCompInc, newCompInc);
             //need to replace the units inside the transporter
@@ -2366,16 +2358,14 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
               switchComponent(psCurr, oldType, oldCompInc, newCompInc);
         }
 
-        void replaceStructureComponent(STRUCTURE* pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc, uint8_t player)
+        void replaceStructureComponent(ObjectList<STRUCTURE>& pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc, uint8_t player)
         {
-          STRUCTURE* psStructure;
-
           //if the type is not one we are interested in, then don't bother checking
           if (!(oldType == COMP_ECM || oldType == COMP_SENSOR || oldType == COMP_WEAPON))
             return;
 
           //check thru the structures
-          for (psStructure = pList; psStructure != nullptr; psStructure = psStructure->psNext)
+          for (STRUCTURE* psStructure : pList)
             switch (oldType)
             {
               case COMP_ECM:

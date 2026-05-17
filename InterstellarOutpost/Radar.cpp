@@ -550,8 +550,6 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
   SDWORD c, d;
   uint8_t clan;
   SDWORD x, y;
-  DROID* psDroid;
-  STRUCTURE* psStruct;
   PROXIMITY_DISPLAY* psProxDisp;
   VIEW_PROXIMITY* psViewProx;
   DWORD* Ptr,* WPtr;
@@ -589,7 +587,7 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
     flashCol = flashColours[camNum][getPlayerColour(clan)];
 
     /* Go through all droids */
-    for (psDroid = apsDroidLists[clan]; psDroid != nullptr; psDroid = psDroid->psNext)
+    for (DROID* psDroid : apsDroidLists[clan])
       if (psDroid->visible[selectedPlayer] || godMode || (bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(selectedPlayer, psDroid->player)))
       {
         x = (psDroid->x / TILE_UNITS) - RadarScrollX;
@@ -630,7 +628,7 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
     playerCol = clanColours[camNum][getPlayerColour(clan)];
     flashCol = flashColours[camNum][getPlayerColour(clan)];
     /* Go through all structures */
-    for (psStruct = apsStructLists[clan]; psStruct != nullptr; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[clan])
       if (psStruct->visible[selectedPlayer] || godMode || (bMultiPlayer && game.type == TEAMPLAY &&
         aiCheckAlliances(selectedPlayer, psStruct->player)))
       {

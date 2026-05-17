@@ -9,28 +9,17 @@
 /* Shutdown the mechanics system */
 BOOL mechShutdown(void)
 {
-  BASE_OBJECT* psObj,* psNext;
-
-  for (psObj = psDestroyedObj; psObj; psObj = psNext)
+  for (BASE_OBJECT* psObj : psDestroyedObj)
   {
-    psNext = psObj->psNext;
     if (psObj->type == OBJ_DROID)
-    {
       droidRelease((DROID*)psObj);
-      delete psObj;
-    }
     if (psObj->type == OBJ_STRUCTURE)
-    {
       structureRelease((STRUCTURE*)psObj);
-      delete psObj;
-    }
     if (psObj->type == OBJ_FEATURE)
-    {
       featureRelease((FEATURE*)psObj);
-      delete psObj;
-    }
   }
-  psDestroyedObj = nullptr;
+  // clearing the list destroys each object through BASE_OBJECT's virtual destructor
+  psDestroyedObj.clear();
 
   return TRUE;
 }

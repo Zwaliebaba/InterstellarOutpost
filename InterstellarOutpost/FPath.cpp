@@ -1240,14 +1240,13 @@ BOOL fpathFindFirstRoutePoint(MOVE_CONTROL* psMove, SDWORD* pIndex, SDWORD x1, S
 BOOL fpathFindRoute(DROID* psDroid, SDWORD sX, SDWORD sY, SDWORD tX, SDWORD tY)
 {
   FORMATION* psFormation;
-  DROID* psCurr;
   SDWORD i, startX, startY, index;
 
   if (!formationFind(&psFormation, tX, tY))
     return FALSE;
 
   // now look for a unit in this formation with a route that can be used
-  for (psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psDroid->player])
   {
     if ((psCurr != psDroid) && (psCurr != (DROID*)psPartialRouteObj) && (psCurr->sMove.psFormation == psFormation) && (psCurr->sMove
       .numPoints > 0))

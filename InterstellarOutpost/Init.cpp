@@ -1097,7 +1097,7 @@ BOOL stageThreeInitialize(void)
   if (MissionResUp) intRemoveMissionResultNoAnim();
 
   // determine if to use radar
-  for (STRUCTURE *psStr = apsStructLists[selectedPlayer]; psStr; psStr = psStr->psNext)
+  for (STRUCTURE *psStr : apsStructLists[selectedPlayer])
   {
     if (psStr->pStructureType->type == REF_HQ)
     {

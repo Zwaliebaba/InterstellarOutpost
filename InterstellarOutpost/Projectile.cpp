@@ -22,6 +22,8 @@
 #include "Scores.h"
 #include "ivispatch.h"
 
+#include <vector>
+
 /* max number of slots in hash table - prime numbers are best because hash
  * function used here is modulous of object pointer with table size -
  * prime number nearest 100 is 97.
@@ -60,7 +62,7 @@ static void proj_PostImpactFunc(PROJ_OBJECT* psObj);
 
 static void proj_MachineGunInFlightFunc(PROJ_OBJECT* psObj);
 
-static void proj_checkBurnDamage(BASE_OBJECT* apsList, PROJ_OBJECT* psProj, FIRE_BOX* pFireBox);
+static void proj_checkBurnDamage(const std::vector<BASE_OBJECT*>& apsList, PROJ_OBJECT* psProj, FIRE_BOX* pFireBox);
 static BOOL objectDamage(BASE_OBJECT* psObj, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass);
 
 BOOL gfxVisible(PROJ_OBJECT* psObj)
@@ -709,9 +711,6 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
 {
   WEAPON_STATS* psStats;
   SDWORD i, iAudioImpactID;
-  DROID* psCurrD,* psNextD;
-  STRUCTURE* psCurrS,* psNextS;
-  FEATURE* psCurrF,* psNextF;
   UDWORD dice;
   SDWORD tarX0, tarY0, tarX1, tarY1;
   SDWORD radSquared, xDiff, yDiff;
@@ -1072,11 +1071,9 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
     /* Do damage to everything in range */
     for (i = 0; i < MAX_PLAYERS; i++)
     {
-      for (psCurrD = apsDroidLists[i]; psCurrD; psCurrD = psNextD)
+      std::vector<DROID*> droidSnapshot(apsDroidLists[i].begin(), apsDroidLists[i].end());
+      for (DROID* psCurrD : droidSnapshot)
       {
-        /* have to store the next pointer as psCurrD could be destroyed */
-        psNextD = psCurrD->psNext;
-
         if (vtolDroid(psCurrD) && (psCurrD->sMove.Status != MOVEINACTIVE))
           // skip VTOLs in the air
           continue;
@@ -1119,11 +1116,9 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
           }
         }
       }
-      for (psCurrS = apsStructLists[i]; psCurrS; psCurrS = psNextS)
+      std::vector<STRUCTURE*> structSnapshot(apsStructLists[i].begin(), apsStructLists[i].end());
+      for (STRUCTURE* psCurrS : structSnapshot)
       {
-        /* have to store the next pointer as psCurrD could be destroyed */
-        psNextS = psCurrS->psNext;
-
         /* see if psCurrS is hit (don't hit main target twice) */
         if (((BASE_OBJECT*)psCurrS != psObj->psDest) && (static_cast<SDWORD>(psCurrS->x) >= tarX0) && (static_cast<SDWORD>(psCurrS->x) <= tarX1) && (
           static_cast<SDWORD>(psCurrS->y) >= tarY0) && (static_cast<SDWORD>(psCurrS->y) <= tarY1))
@@ -1164,11 +1159,9 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       }
     }
 
-    for (psCurrF = apsFeatureLists[0]; psCurrF; psCurrF = psNextF)
+    std::vector<FEATURE*> featureSnapshot(apsFeatureLists[0].begin(), apsFeatureLists[0].end());
+    for (FEATURE* psCurrF : featureSnapshot)
     {
-      /* have to store the next pointer as psCurrD could be destroyed */
-      psNextF = psCurrF->psNext;
-
       //ignore features that are not damageable
       if (!psCurrF->psStats->damageable)
         continue;
@@ -1247,8 +1240,10 @@ void proj_PostImpactFunc(PROJ_OBJECT* psObj)
       /* Don't damage your own droids - unrealistic, but better */
       if (i != psObj->player)
       {
-        proj_checkBurnDamage((BASE_OBJECT*)apsDroidLists[i], psObj, &flame);
-        proj_checkBurnDamage((BASE_OBJECT*)apsStructLists[i], psObj, &flame);
+        std::vector<BASE_OBJECT*> burnDroids(apsDroidLists[i].begin(), apsDroidLists[i].end());
+        std::vector<BASE_OBJECT*> burnStructs(apsStructLists[i].begin(), apsStructLists[i].end());
+        proj_checkBurnDamage(burnDroids, psObj, &flame);
+        proj_checkBurnDamage(burnStructs, psObj, &flame);
       }
   }
 }
@@ -1294,9 +1289,8 @@ void proj_UpdateAll(void)
   }
 }
 
-void proj_checkBurnDamage(BASE_OBJECT* apsList, PROJ_OBJECT* psProj, FIRE_BOX* pFireBox)
+void proj_checkBurnDamage(const std::vector<BASE_OBJECT*>& apsList, PROJ_OBJECT* psProj, FIRE_BOX* pFireBox)
 {
-  BASE_OBJECT* psCurr,* psNext;
   SDWORD xDiff, yDiff;
   WEAPON_STATS* psStats;
   UDWORD damageSoFar;
@@ -1308,11 +1302,8 @@ void proj_checkBurnDamage(BASE_OBJECT* apsList, PROJ_OBJECT* psProj, FIRE_BOX* p
   g_pProjLastAttacker = psProj->psSource;
 
   psStats = psProj->psWStats;
-  for (psCurr = apsList; psCurr; psCurr = psNext)
+  for (BASE_OBJECT* psCurr : apsList)
   {
-    /* have to store the next pointer as psCurr could be destroyed */
-    psNext = psCurr->psNext;
-
     if ((psCurr->type == OBJ_DROID) && vtolDroid((DROID*)psCurr) && ((DROID*)psCurr)->sMove.Status != MOVEINACTIVE)
       // can't set flying vtols on fire
       continue;

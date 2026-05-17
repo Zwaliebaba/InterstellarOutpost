@@ -1153,12 +1153,12 @@ static BOOL loadSaveDroidInitV2(uint8_t *pFileData, UDWORD filesize, UDWORD quan
 static BOOL loadSaveDroidInit(uint8_t *pFileData, UDWORD filesize);
 static DROID_TEMPLATE *FindDroidTemplate(char *name, UDWORD player);
 
-static BOOL loadSaveDroid(uint8_t *pFileData, UDWORD filesize, DROID **ppsCurrentDroidLists);
-static BOOL loadSaveDroidV11(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID **ppsCurrentDroidLists);
-static BOOL loadSaveDroidV19(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID **ppsCurrentDroidLists);
-static BOOL loadSaveDroidV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID **ppsCurrentDroidLists);
+static BOOL loadSaveDroid(uint8_t *pFileData, UDWORD filesize, ObjectList<DROID> *ppsCurrentDroidLists);
+static BOOL loadSaveDroidV11(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, ObjectList<DROID> *ppsCurrentDroidLists);
+static BOOL loadSaveDroidV19(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, ObjectList<DROID> *ppsCurrentDroidLists);
+static BOOL loadSaveDroidV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, ObjectList<DROID> *ppsCurrentDroidLists);
 static BOOL loadDroidSetPointers(void);
-static BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists);
+static BOOL writeDroidFile(char *pFileName, ObjectList<DROID> *ppsCurrentDroidLists);
 
 static BOOL loadSaveStructure(uint8_t *pFileData, UDWORD filesize);
 static BOOL loadSaveStructureV7(uint8_t *pFileData, UDWORD filesize, UDWORD numStructures);
@@ -1410,9 +1410,9 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     //initialise the lists
     for (player = 0; player < MAX_PLAYERS; player++)
     {
-      apsDroidLists[player] = nullptr;
-      apsStructLists[player] = nullptr;
-      apsFeatureLists[player] = nullptr;
+      apsDroidLists[player].clear();
+      apsStructLists[player].clear();
+      apsFeatureLists[player].clear();
       apsFlagPosLists[player] = nullptr;
       //clear all the messages?
       apsProxDisp[player] = nullptr;
@@ -1425,10 +1425,10 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     //initialise the lists
     for (player = 0; player < MAX_PLAYERS; player++)
     {
-      apsLimboDroids[player] = nullptr;
-      mission.apsDroidLists[player] = nullptr;
-      mission.apsStructLists[player] = nullptr;
-      mission.apsFeatureLists[player] = nullptr;
+      apsLimboDroids[player].clear();
+      mission.apsDroidLists[player].clear();
+      mission.apsStructLists[player].clear();
+      mission.apsFeatureLists[player].clear();
       mission.apsFlagPosLists[player] = nullptr;
     }
 
@@ -1757,7 +1757,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     {
       for (pl = 0; pl < MAX_PLAYERS; pl++)// ajl. must do for every player to stop multiplay/pc players going gaga.
         //reverse the structure lists so the Research Facilities are in the same order as when saved
-        reverseObjectList((BASE_OBJECT **) &apsStructLists[pl]);
+        reverseObjectList(apsStructLists[pl]);
     }
 
     //load in the mission droids
@@ -1784,7 +1784,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
         whilst the current map is valid for the units*/
     for (player = 0; player < MAX_PLAYERS; player++)
     {
-      for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+      for (DROID* psCurr : apsDroidLists[player])
       {
         if (!(psCurr->droidType == DROID_PERSON ||
               //psCurr->droidType == DROID_CYBORG ||
@@ -1933,7 +1933,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     whilst the current map is valid for the units*/
     for (player = 0; player < MAX_PLAYERS; player++)
     {
-      for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+      for (DROID* psCurr : apsDroidLists[player])
       {
         if (!(psCurr->droidType == DROID_PERSON ||
               //psCurr->droidType == DROID_CYBORG ||
@@ -2029,7 +2029,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
   {
     for (pl = 0; pl < MAX_PLAYERS; pl++)// ajl. must do for every player to stop multiplay/pc players going gaga.
       //reverse the structure lists so the Research Facilities are in the same order as when saved
-      reverseObjectList((BASE_OBJECT **) &apsStructLists[pl]);
+      reverseObjectList(apsStructLists[pl]);
   }
 
   //if user save game then load up the current level for structs and components
@@ -2283,27 +2283,27 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
 
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
-      reverseObjectList((BASE_OBJECT **) &apsLimboDroids[pl]);
+      reverseObjectList(apsLimboDroids[pl]);
 
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
-      reverseObjectList((BASE_OBJECT **) &apsDroidLists[pl]);
+      reverseObjectList(apsDroidLists[pl]);
 
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
-      reverseObjectList((BASE_OBJECT **) &mission.apsDroidLists[pl]);
+      reverseObjectList(mission.apsDroidLists[pl]);
 
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the struct lists so selections occur in the same order
-      reverseObjectList((BASE_OBJECT **) &mission.apsStructLists[pl]);
+      reverseObjectList(mission.apsStructLists[pl]);
 
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
-      reverseObjectList((BASE_OBJECT **) &apsFeatureLists[pl]);
+      reverseObjectList(apsFeatureLists[pl]);
 
     for (pl = 0; pl < MAX_PLAYERS; pl++)
       //reverse the droid lists so selections occur in the same order
-      reverseObjectList((BASE_OBJECT **) &mission.apsFeatureLists[pl]);
+      reverseObjectList(mission.apsFeatureLists[pl]);
   }
 
   /* Reset the player AI */
@@ -2385,7 +2385,7 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       campaign has been reset to an EXPAND type - OK so there should have
       been another flag to indicate this state has changed but its late in 
       the day excuses...excuses...excuses*/
-    if (mission.apsDroidLists[selectedPlayer] == nullptr)
+    if (mission.apsDroidLists[selectedPlayer].empty())
       //set the mission type
       startMissionSave(LDS_EXPAND);
   }
@@ -2449,8 +2449,6 @@ error: DebugTrace("loadgame: ERROR\n");
 // Modified by AlexL , now takes a filename, with no popup....
 BOOL saveGame(char *aFileName, SDWORD saveType)
 {
-  DROID *psNext;
-
   UDWORD fileExtension = strlen(aFileName) - 3;
   gameTimeStop();
 
@@ -2626,9 +2624,8 @@ BOOL saveGame(char *aFileName, SDWORD saveType)
   //clear the list
   if (saveGameVersion < VERSION_25)
   {
-    for (DROID *psDroid = apsLimboDroids[selectedPlayer]; psDroid != nullptr; psDroid = psNext)
+    for (DROID *psDroid : apsLimboDroids[selectedPlayer])
     {
-      psNext = psDroid->psNext;
       //limbo list invalidate XY
       psDroid->x = INVALID_XY;
       psDroid->y = INVALID_XY;
@@ -3464,7 +3461,7 @@ DROID_TEMPLATE *FindDroidTemplate(char *name, UDWORD player)
 UDWORD RemapPlayerNumber(UDWORD OldNumber) { return (OldNumber); }
 
 /*This is *ALWAYS* called by a User Save Game */
-BOOL loadSaveDroid(uint8_t *pFileData, UDWORD filesize, DROID **ppsCurrentDroidLists)
+BOOL loadSaveDroid(uint8_t *pFileData, UDWORD filesize, ObjectList<DROID> *ppsCurrentDroidLists)
 {
   /* Check the file type */
   auto psHeader = (DROID_SAVEHEADER *) pFileData;
@@ -3976,7 +3973,7 @@ DROID *buildDroidFromSaveDroid(SAVE_DROID *psSaveDroid, UDWORD version)
 
 BOOL loadDroidSetPointers(void)
 {
-  DROID **ppsDroidLists[3];
+  ObjectList<DROID> *ppsDroidLists[3];
 
   ppsDroidLists[0] = apsDroidLists;
   ppsDroidLists[1] = mission.apsDroidLists;
@@ -3987,8 +3984,7 @@ BOOL loadDroidSetPointers(void)
     DebugTrace("List {}\n",list);
     for (UDWORD player = 0; player < MAX_PLAYERS; player++)
     {
-      auto psDroid = ppsDroidLists[list][player];
-      while (psDroid)
+      for (DROID* psDroid : ppsDroidLists[list][player])
       {
         //Target rebuild the object pointer from the ID
         UDWORD id = (UDWORD) (psDroid->psTarget);
@@ -4033,7 +4029,6 @@ BOOL loadDroidSetPointers(void)
             }
           }
         }
-        psDroid = psDroid->psNext;
       }
     }
   }
@@ -4041,7 +4036,7 @@ BOOL loadDroidSetPointers(void)
 }
 
 /* code specific to version 11 of a save droid */
-BOOL loadSaveDroidV11(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID **ppsCurrentDroidLists)
+BOOL loadSaveDroidV11(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, ObjectList<DROID> *ppsCurrentDroidLists)
 {
   SAVE_DROID_V11 sSaveDroid;
   UDWORD NumberOfSkippedDroids = 0;
@@ -4115,7 +4110,7 @@ BOOL loadSaveDroidV11(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDW
 }
 
 /* code specific all versions upto from 12 to 19*/
-BOOL loadSaveDroidV19(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID **ppsCurrentDroidLists)
+BOOL loadSaveDroidV19(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, ObjectList<DROID> *ppsCurrentDroidLists)
 {
   SAVE_DROID_V18 sSaveDroid;
   UDWORD NumberOfSkippedDroids = 0;
@@ -4194,7 +4189,7 @@ BOOL loadSaveDroidV19(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDW
 }
 
 /* code for all versions after save name change v19*/
-BOOL loadSaveDroidV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID **ppsCurrentDroidLists)
+BOOL loadSaveDroidV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, ObjectList<DROID> *ppsCurrentDroidLists)
 {
   SAVE_DROID *psSaveDroid, sSaveDroid;
   DROID *psDroid;
@@ -4491,16 +4486,15 @@ BOOL buildSaveDroidFromDroid(SAVE_DROID *psSaveDroid, DROID *psCurr, DROID_SAVE_
 /*
 Writes the linked list of droids for each player to a file
 */
-BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists)
+BOOL writeDroidFile(char *pFileName, ObjectList<DROID> *ppsCurrentDroidLists)
 {
   UDWORD player, totalDroids = 0;
-  DROID *psCurr;
   DROID *psTrans;
 
   //total all the droids in the world
   for (player = 0; player < MAX_PLAYERS; player++)
   {
-    for (psCurr = ppsCurrentDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+    for (DROID* psCurr : ppsCurrentDroidLists[player])
     {
       totalDroids++;
       // if transporter save any droids in the grp
@@ -4537,10 +4531,10 @@ BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists)
   /* Put the droid data into the buffer */
   for (player = 0; player < MAX_PLAYERS; player++)
   {
-    for (psCurr = ppsCurrentDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+    for (DROID* psCurr : ppsCurrentDroidLists[player])
     {
       //always save transporter droids that are in the mission list with an INVALID_XY
-      if (psCurr->droidType == DROID_TRANSPORTER && ppsCurrentDroidLists[player] == mission.apsDroidLists[player])
+      if (psCurr->droidType == DROID_TRANSPORTER && &ppsCurrentDroidLists[player] == &mission.apsDroidLists[player])
       {
         psCurr->x = INVALID_XY;
         psCurr->y = INVALID_XY;
@@ -5461,14 +5455,13 @@ Writes the linked list of structure for each player to a file
 BOOL writeStructFile(char *pFileName)
 {
   UDWORD player, totalStructs = 0;
-  STRUCTURE *psCurr;
   FACTORY *psFactory;
   REPAIR_FACILITY *psRepair;
   REARM_PAD *psReArmPad;
   FLAG_POSITION *psFlag;
 
   //total all the structures in the world
-  for (player = 0; player < MAX_PLAYERS; player++) { for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext) totalStructs++; }
+  for (player = 0; player < MAX_PLAYERS; player++) { for (STRUCTURE* psCurr : apsStructLists[player]) totalStructs++; }
 
   /* Allocate the data buffer */
   UDWORD fileSize = STRUCT_HEADER_SIZE + totalStructs * sizeof(SAVE_STRUCTURE);
@@ -5493,7 +5486,7 @@ BOOL writeStructFile(char *pFileName)
   /* Put the structure data into the buffer */
   for (player = 0; player < MAX_PLAYERS; player++)
   {
-    for (psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+    for (STRUCTURE* psCurr : apsStructLists[player])
     {
       strcpy(psSaveStruct->name, psCurr->pStructureType->pName);
 
@@ -5654,7 +5647,7 @@ BOOL loadStructSetPointers(void)
   FACTORY *psFactory;
   REPAIR_FACILITY *psRepair;
   REARM_PAD *psReArmPad;
-  STRUCTURE **ppsStructLists[2];
+  ObjectList<STRUCTURE> *ppsStructLists[2];
 
   ppsStructLists[0] = apsStructLists;
   ppsStructLists[1] = mission.apsStructLists;
@@ -5663,8 +5656,7 @@ BOOL loadStructSetPointers(void)
   {
     for (UDWORD player = 0; player < MAX_PLAYERS; player++)
     {
-      auto psStruct = ppsStructLists[list][player];
-      while (psStruct)
+      for (STRUCTURE* psStruct : ppsStructLists[list][player])
       {
         if (psStruct->pFunctionality)
         {
@@ -5715,7 +5707,6 @@ BOOL loadStructSetPointers(void)
               break;
           }
         }
-        psStruct = psStruct->psNext;
       }
     }
   }
@@ -5996,10 +5987,9 @@ Writes the linked list of features to a file
 BOOL writeFeatureFile(char *pFileName)
 {
   UDWORD totalFeatures = 0;
-  FEATURE *psCurr;
 
   //total all the features in the world
-  for (psCurr = apsFeatureLists[0]; psCurr != nullptr; psCurr = psCurr->psNext) totalFeatures++;
+  for (FEATURE* psCurr : apsFeatureLists[0]) totalFeatures++;
 
   /* Allocate the data buffer */
   UDWORD fileSize = FEATURE_HEADER_SIZE + totalFeatures * sizeof(SAVE_FEATURE);
@@ -6022,7 +6012,7 @@ BOOL writeFeatureFile(char *pFileName)
   auto psSaveFeature = (SAVE_FEATURE *) (pFileData + FEATURE_HEADER_SIZE);
 
   /* Put the feature data into the buffer */
-  for (psCurr = apsFeatureLists[0]; psCurr != nullptr; psCurr = psCurr->psNext)
+  for (FEATURE* psCurr : apsFeatureLists[0])
   {
     strcpy(psSaveFeature->name, psCurr->psStats->pName);
 
@@ -7640,7 +7630,7 @@ BOOL loadSaveFlagV(uint8_t *pFileData, UDWORD filesize, UDWORD numflags, UDWORD 
       else
       {
         //okay find the player factory with this inc and set this as the assembly point
-        for (psStruct = apsStructLists[psflag->player]; psStruct != nullptr; psStruct = psStruct->psNext)
+        for (STRUCTURE* psStruct : apsStructLists[psflag->player])
         {
           if (psStruct->pStructureType->type == factoryToFind)
           {
@@ -7666,7 +7656,6 @@ BOOL loadSaveFlagV(uint8_t *pFileData, UDWORD filesize, UDWORD numflags, UDWORD 
 // Write out the current flags per player
 static BOOL writeFlagFile(char *pFileName)
 {
-  STRUCTURE *psStruct;
   FACTORY *psFactory;
   UDWORD player;
   FLAG_POSITION *psflag;
@@ -7677,7 +7666,7 @@ static BOOL writeFlagFile(char *pFileName)
   //and add the delivery points not in the list
   for (player = 0; player < MAX_PLAYERS; player++)
   {
-    for (psStruct = apsStructLists[player]; psStruct != nullptr; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[player])
     {
       if (psStruct->pFunctionality)
       {
@@ -7747,7 +7736,7 @@ static BOOL writeFlagFile(char *pFileName)
   //and add the delivery points not in the list
   for (player = 0; player < MAX_PLAYERS; player++)
   {
-    for (psStruct = apsStructLists[player]; psStruct != nullptr; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[player])
     {
       if (psStruct->pFunctionality)
       {

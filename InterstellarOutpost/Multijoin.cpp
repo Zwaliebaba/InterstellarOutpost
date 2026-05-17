@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <vector>
 #include "Component.h"
 #include "Console.h"
 #include "Data.h"
@@ -108,7 +109,6 @@ void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil)
 {
   UDWORD i;
   BOOL bTemp;
-  STRUCTURE *psStruct, *psNext;
 
   player2dpid[player] = 0;// remove player, make computer controlled
   ingame.JoiningInProgress[player] = FALSE;// if they never joined, reset the flag
@@ -121,14 +121,13 @@ void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil)
 
   while (apsDroidLists[player])// delete all droids
   {
-    if (quietly) killDroid(apsDroidLists[player]);
-    else destroyDroid(apsDroidLists[player]);
+    if (quietly) killDroid(apsDroidLists[player].front());
+    else destroyDroid(apsDroidLists[player].front());
   }
 
-  psStruct = apsStructLists[player];
-  while (psStruct)// delete all structs
+  std::vector<STRUCTURE*> snapshot(apsStructLists[player].begin(), apsStructLists[player].end());
+  for (STRUCTURE* psStruct : snapshot)// delete all structs
   {
-    psNext = psStruct->psNext;
     bTemp = FALSE;
 
     if (removeOil) { if (psStruct->pStructureType->type == REF_RESOURCE_EXTRACTOR) bTemp = TRUE; }
@@ -136,8 +135,7 @@ void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil)
     if (quietly) removeStruct(psStruct, TRUE);
     else { if ((psStruct->pStructureType->type != REF_WALL && psStruct->pStructureType->type != REF_WALLCORNER)) destroyStruct(psStruct); }
 
-    if (bTemp) { if (apsFeatureLists[0]->psStats->subType == FEAT_OIL_RESOURCE) removeFeature(apsFeatureLists[0]); }
-    psStruct = psNext;
+    if (bTemp) { if (apsFeatureLists[0].front()->psStats->subType == FEAT_OIL_RESOURCE) removeFeature(apsFeatureLists[0].front()); }
   }
 }
 
@@ -145,18 +143,16 @@ void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil)
 void resetMultiVisibility(UDWORD player)
 {
   UDWORD owned;
-  DROID *pDroid;
-  STRUCTURE *pStruct;
 
   for (owned = 0; owned < MAX_PLAYERS; owned++)// for each player
   {
     if (owned != player)// done reset own stuff..
     {
       //droids
-      for (pDroid = apsDroidLists[owned]; pDroid; pDroid = pDroid->psNext) pDroid->visible[player] = FALSE;
+      for (DROID* pDroid : apsDroidLists[owned]) pDroid->visible[player] = FALSE;
 
       //structures
-      for (pStruct = apsStructLists[owned]; pStruct; pStruct = pStruct->psNext) pStruct->visible[player] = FALSE;
+      for (STRUCTURE* pStruct : apsStructLists[owned]) pStruct->visible[player] = FALSE;
     }
   }
 }

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <vector>
 #include "LegacyAudio.h"
 #include "component.h"
 #include "console.h"
@@ -552,8 +553,6 @@ BOOL multiTemplateSetup()
 // remove structures from map before campaign play.
 BOOL cleanMap(UDWORD player)
 {
-  DROID* psD,* psD2;
-  STRUCTURE* psStruct;
   BOOL firstFact, firstRes;
 
   bMultiPlayer = FALSE;
@@ -566,94 +565,87 @@ BOOL cleanMap(UDWORD player)
 
   switch (game.base)
   {
-    case CAMP_CLEAN:									//clean map		
+    case CAMP_CLEAN:									//clean map
       while (apsStructLists[player])					//strip away structures.
-        removeStruct(apsStructLists[player], TRUE);
-      psD = apsDroidLists[player];					// remove all but construction droids.
-      while (psD)
-      {
-        psD2 = psD->psNext;
-        //if(psD->droidType != DROID_CONSTRUCT)
-        if (!(psD->droidType == DROID_CONSTRUCT || psD->droidType == DROID_CYBORG_CONSTRUCT))
-          killDroid(psD);
-        psD = psD2;
+        removeStruct(apsStructLists[player].front(), TRUE);
+      {													// remove all but construction droids.
+        std::vector<DROID*> snapshot(apsDroidLists[player].begin(), apsDroidLists[player].end());
+        for (DROID* psD : snapshot)
+        {
+          //if(psD->droidType != DROID_CONSTRUCT)
+          if (!(psD->droidType == DROID_CONSTRUCT || psD->droidType == DROID_CYBORG_CONSTRUCT))
+            killDroid(psD);
+        }
       }
       break;
 
     case CAMP_BASE:												//just structs, no walls
-      psStruct = apsStructLists[player];
-      while (psStruct)
-        if ((psStruct->pStructureType->type == REF_WALL) || (psStruct->pStructureType->type == REF_WALLCORNER) || (psStruct->pStructureType->type ==
-          REF_DEFENSE) || (psStruct->pStructureType->type == REF_BLASTDOOR) || (psStruct->pStructureType->type == REF_CYBORG_FACTORY) || (psStruct->
-          pStructureType->type == REF_COMMAND_CONTROL))
-        {
-          removeStruct(psStruct, TRUE);
-          psStruct = apsStructLists[player];			//restart,(list may have changed).
-        }
-
-        else if ((psStruct->pStructureType->type == REF_FACTORY) || (psStruct->pStructureType->type == REF_RESEARCH) || (psStruct->pStructureType->
-          type == REF_POWER_GEN))
-        {
-          if (psStruct->pStructureType->type == REF_FACTORY)
+      {
+        std::vector<STRUCTURE*> snapshot(apsStructLists[player].begin(), apsStructLists[player].end());
+        for (STRUCTURE* psStruct : snapshot)
+          if ((psStruct->pStructureType->type == REF_WALL) || (psStruct->pStructureType->type == REF_WALLCORNER) || (psStruct->pStructureType->type ==
+            REF_DEFENSE) || (psStruct->pStructureType->type == REF_BLASTDOOR) || (psStruct->pStructureType->type == REF_CYBORG_FACTORY) || (psStruct->
+            pStructureType->type == REF_COMMAND_CONTROL))
           {
-            if (firstFact == TRUE)
+            removeStruct(psStruct, TRUE);
+          }
+
+          else if ((psStruct->pStructureType->type == REF_FACTORY) || (psStruct->pStructureType->type == REF_RESEARCH) || (psStruct->pStructureType->
+            type == REF_POWER_GEN))
+          {
+            if (psStruct->pStructureType->type == REF_FACTORY)
             {
-              firstFact = FALSE;
-              removeStruct(psStruct, TRUE);
-              psStruct = apsStructLists[player];
-            }
-            else	// don't delete, just rejig!
-            {
-              if (((FACTORY*)psStruct->pFunctionality)->capacity != 0)
+              if (firstFact == TRUE)
               {
-                ((FACTORY*)psStruct->pFunctionality)->capacity = 0;
-                ((FACTORY*)psStruct->pFunctionality)->productionOutput = static_cast<uint8_t>(((PRODUCTION_FUNCTION*)psStruct->pStructureType->
-                  asFuncList[0])->productionOutput);
+                firstFact = FALSE;
+                removeStruct(psStruct, TRUE);
+              }
+              else	// don't delete, just rejig!
+              {
+                if (((FACTORY*)psStruct->pFunctionality)->capacity != 0)
+                {
+                  ((FACTORY*)psStruct->pFunctionality)->capacity = 0;
+                  ((FACTORY*)psStruct->pFunctionality)->productionOutput = static_cast<uint8_t>(((PRODUCTION_FUNCTION*)psStruct->pStructureType->
+                    asFuncList[0])->productionOutput);
+
+                  psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
+                  psStruct->body = static_cast<UWORD>(structureBody(psStruct));
+                }
+              }
+            }
+            else if (psStruct->pStructureType->type == REF_RESEARCH)
+            {
+              if (firstRes == TRUE)
+              {
+                firstRes = FALSE;
+                removeStruct(psStruct, TRUE);
+              }
+              else
+              {
+                if (((RESEARCH_FACILITY*)psStruct->pFunctionality)->capacity != 0)
+                {	// downgrade research
+                  ((RESEARCH_FACILITY*)psStruct->pFunctionality)->capacity = 0;
+                  ((RESEARCH_FACILITY*)psStruct->pFunctionality)->researchPoints = ((RESEARCH_FUNCTION*)psStruct->pStructureType->asFuncList[0])->
+                      researchPoints;
+                  psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
+                  psStruct->body = static_cast<UWORD>(structureBody(psStruct));
+                }
+              }
+            }
+            else if (psStruct->pStructureType->type == REF_POWER_GEN)
+            {
+              if (((POWER_GEN*)psStruct->pFunctionality)->capacity != 0)
+              {	// downgrade powergen.
+                ((POWER_GEN*)psStruct->pFunctionality)->capacity = 0;
+                ((POWER_GEN*)psStruct->pFunctionality)->power = ((POWER_GEN_FUNCTION*)psStruct->pStructureType->asFuncList[0])->powerOutput;
+                ((POWER_GEN*)psStruct->pFunctionality)->multiplier += ((POWER_GEN_FUNCTION*)psStruct->pStructureType->asFuncList[0])->powerMultiplier;
 
                 psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
                 psStruct->body = static_cast<UWORD>(structureBody(psStruct));
               }
-              psStruct = psStruct->psNext;
             }
           }
-          else if (psStruct->pStructureType->type == REF_RESEARCH)
-          {
-            if (firstRes == TRUE)
-            {
-              firstRes = FALSE;
-              removeStruct(psStruct, TRUE);
-              psStruct = apsStructLists[player];
-            }
-            else
-            {
-              if (((RESEARCH_FACILITY*)psStruct->pFunctionality)->capacity != 0)
-              {	// downgrade research
-                ((RESEARCH_FACILITY*)psStruct->pFunctionality)->capacity = 0;
-                ((RESEARCH_FACILITY*)psStruct->pFunctionality)->researchPoints = ((RESEARCH_FUNCTION*)psStruct->pStructureType->asFuncList[0])->
-                    researchPoints;
-                psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
-                psStruct->body = static_cast<UWORD>(structureBody(psStruct));
-              }
-              psStruct = psStruct->psNext;
-            }
-          }
-          else if (psStruct->pStructureType->type == REF_POWER_GEN)
-          {
-            if (((POWER_GEN*)psStruct->pFunctionality)->capacity != 0)
-            {	// downgrade powergen.
-              ((POWER_GEN*)psStruct->pFunctionality)->capacity = 0;
-              ((POWER_GEN*)psStruct->pFunctionality)->power = ((POWER_GEN_FUNCTION*)psStruct->pStructureType->asFuncList[0])->powerOutput;
-              ((POWER_GEN*)psStruct->pFunctionality)->multiplier += ((POWER_GEN_FUNCTION*)psStruct->pStructureType->asFuncList[0])->powerMultiplier;
-
-              psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
-              psStruct->body = static_cast<UWORD>(structureBody(psStruct));
-            }
-            psStruct = psStruct->psNext;
-          }
-        }
-
-        else
-          psStruct = psStruct->psNext;
+      }
       break;
 
     case CAMP_WALLS:												//everything.
@@ -705,17 +697,17 @@ static BOOL dMatchInit()
 		{
 			while(apsDroidLists[player])
 			{
-				killDroid(apsDroidLists[player]);
+				killDroid(apsDroidLists[player].front());
 			}
-	
+
 			while(apsFeatureLists[player])
 			{
-				removeFeature(apsFeatureLists[player]);	
+				removeFeature(apsFeatureLists[player].front());
 			}
-	
+
 			while(apsStructLists[player])
 			{
-				removeStruct(apsStructLists[player]);
+				removeStruct(apsStructLists[player].front());
 			}
 		}
 

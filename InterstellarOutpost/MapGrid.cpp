@@ -82,9 +82,6 @@ void gridClear(void)
 // reset the grid system
 void gridReset(void)
 {
-  STRUCTURE* psStruct;
-  DROID* psDroid;
-  FEATURE* psFeature;
   uint8_t inc;
 
   // Setup the grid dimensions.
@@ -96,11 +93,11 @@ void gridReset(void)
   //put all the existing objects into the grid
   for (inc = 0; inc < MAX_PLAYERS; inc++)
   {
-    for (psDroid = apsDroidLists[inc]; psDroid != nullptr; psDroid = psDroid->psNext)
+    for (DROID* psDroid : apsDroidLists[inc])
       gridAddObject((BASE_OBJECT*)psDroid);
-    for (psStruct = apsStructLists[inc]; psStruct != nullptr; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[inc])
       gridAddObject((BASE_OBJECT*)psStruct);
-    for (psFeature = apsFeatureLists[inc]; psFeature != nullptr; psFeature = psFeature->psNext)
+    for (FEATURE* psFeature : apsFeatureLists[inc])
       gridAddObject((BASE_OBJECT*)psFeature);
   }
 }

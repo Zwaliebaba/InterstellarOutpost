@@ -25,8 +25,9 @@ extern BOOL objInitialize(void);
 /* Shutdown the object system */
 extern BOOL objShutdown(void);
 
-/*goes thru' the list passed in reversing the order so the first entry becomes 
-the last and the last entry becomes the first!*/
-extern void reverseObjectList(BASE_OBJECT** ppsList);
+/*reverses the order of the list so the first entry becomes the last and the
+last entry becomes the first!*/
+template <typename T>
+inline void reverseObjectList(ObjectList<T>& list) { list.reverse(); }
 
 #endif

@@ -52,11 +52,13 @@ SDWORD calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1)
 
 DROID* getNearestDroid(UDWORD x, UDWORD y, BOOL bSelected)
 {
-  DROID* psDroid,* psBestUnit;
+  DROID* psBestUnit;
   UDWORD bestSoFar;
 
   /* Go thru' all the droids  - how often have we seen this - a MACRO maybe? */
-  for (psDroid = apsDroidLists[selectedPlayer], psBestUnit = nullptr, bestSoFar = UDWORD_MAX; psDroid; psDroid = psDroid->psNext)
+  psBestUnit = nullptr;
+  bestSoFar = UDWORD_MAX;
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if (!vtolDroid(psDroid))
       /* Clever (?) bit that reads whether we're interested in droids being selected or not */
       if ((bSelected ? psDroid->selected : TRUE))
@@ -216,8 +218,10 @@ STRUCTURE* getTileStructure(UDWORD x, UDWORD y)
   /* Go thru' all players - drop out if match though */
   for (UDWORD i = 0; i < MAX_PLAYERS && !psReturn; i++)
     /* Got thru' all structures for this player - again drop out if match */
-    for (STRUCTURE* psStructure = apsStructLists[i]; psStructure && !psReturn; psStructure = psStructure->psNext)
+    for (STRUCTURE* psStructure : apsStructLists[i])
     {
+      if (psReturn)
+        break;
       /* Get structure coords */
       UDWORD strX = psStructure->x;
       UDWORD strY = psStructure->y;
@@ -248,8 +252,10 @@ FEATURE* getTileFeature(UDWORD x, UDWORD y)
   UDWORD centreY = (y << TILE_SHIFT) + (TILE_UNITS / 2);
 
   /* Go through all features for this player - again drop out if we get one */
-  for (FEATURE* psFeature = apsFeatureLists[0]; psFeature && !psReturn; psFeature = psFeature->psNext)
+  for (FEATURE* psFeature : apsFeatureLists[0])
   {
+    if (psReturn)
+      break;
     /* Get the features coords */
     UDWORD strX = psFeature->x;
     UDWORD strY = psFeature->y;

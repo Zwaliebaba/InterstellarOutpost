@@ -540,7 +540,6 @@ SDWORD moveDirDiff(SDWORD start, SDWORD end)
 void moveShuffleDroid(DROID* psDroid, UDWORD shuffleStart, SDWORD sx, SDWORD sy)
 {
   FRACT shuffleDir, droidDir;
-  DROID* psCurr;
   SDWORD xdiff, ydiff, mx, my, shuffleMag, diff;
   BOOL frontClear = TRUE, leftClear = TRUE, rightClear = TRUE;
   SDWORD lvx, lvy, rvx, rvy, svx, svy;
@@ -578,7 +577,7 @@ void moveShuffleDroid(DROID* psDroid, UDWORD shuffleStart, SDWORD sx, SDWORD sy)
     frontClear = FALSE;
 
   // find any droids that could block the shuffle
-  for (psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psDroid->player])
     if (psCurr != psDroid)
     {
       xdiff = static_cast<SDWORD>(psCurr->x) - static_cast<SDWORD>(psDroid->x);

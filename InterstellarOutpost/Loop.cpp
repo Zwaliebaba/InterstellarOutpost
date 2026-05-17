@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <vector>
 #include "Loop.h"
 #include "animobj.h"
 #include "LegacyAudio.h"
@@ -105,9 +106,6 @@ void loopFastExit(void) { fastExit = TRUE; }
 /* The main game loop */
 GAMECODE gameLoop(void)
 {
-  DROID* psNext;
-  STRUCTURE* psCBuilding,* psNBuilding;
-  FEATURE* psCFeat,* psNFeat;
   UDWORD i, widgval;
   BOOL quitting = FALSE;
   INT_RETVAL intRetVal;
@@ -162,7 +160,6 @@ GAMECODE gameLoop(void)
     //don't process the object lists if paused or about to quit to the front end
     if (!(gameUpdatePaused() || intRetVal == INT_QUIT))
     {
-      DROID* psCurr;
       if ((dragBox3D.status != DRAG_DRAGGING) && (wallDrag.status != DRAG_DRAGGING))
         if ((intRetVal == INT_INTERCEPT) || (radarOnScreen && CoordInRadar(mouseX(), mouseY()) && getHQExists(selectedPlayer)))
         {
@@ -227,11 +224,9 @@ GAMECODE gameLoop(void)
         numDroids[i] = 0;
         numTransporterDroids[i] = 0;
 
-        for (psCurr = apsDroidLists[i]; psCurr; psCurr = psNext)
+        std::vector<DROID*> droidSnapshot(apsDroidLists[i].begin(), apsDroidLists[i].end());
+        for (DROID* psCurr : droidSnapshot)
         {
-          /* Copy the next pointer - not 100% sure if the droid could get destroyed
-             but this covers us anyway */
-          psNext = psCurr->psNext;
           droidUpdate(psCurr);
 
           // update the droid counts
@@ -255,11 +250,9 @@ GAMECODE gameLoop(void)
         }
 
         numMissionDroids[i] = 0;
-        for (psCurr = mission.apsDroidLists[i]; psCurr; psCurr = psNext)
+        std::vector<DROID*> missionDroidSnapshot(mission.apsDroidLists[i].begin(), mission.apsDroidLists[i].end());
+        for (DROID* psCurr : missionDroidSnapshot)
         {
-          /* Copy the next pointer - not 100% sure if the droid could
-          get destroyed but this covers us anyway */
-          psNext = psCurr->psNext;
           missionDroidUpdate(psCurr);
           numMissionDroids[i]++;
           switch (psCurr->droidType)
@@ -279,12 +272,9 @@ GAMECODE gameLoop(void)
               break;
           }
         }
-        for (psCurr = apsLimboDroids[i]; psCurr; psCurr = psNext)
+        std::vector<DROID*> limboDroidSnapshot(apsLimboDroids[i].begin(), apsLimboDroids[i].end());
+        for (DROID* psCurr : limboDroidSnapshot)
         {
-          /* Copy the next pointer - not 100% sure if the droid could
-          get destroyed but this covers us anyway */
-          psNext = psCurr->psNext;
-
           // count the type of units
           switch (psCurr->droidType)
           {
@@ -303,11 +293,9 @@ GAMECODE gameLoop(void)
         /*set this up AFTER droidUpdate so that if trying to building a 
         new one, we know whether one exists already*/
         setLasSatExists(FALSE, i);
-        for (psCBuilding = apsStructLists[i]; psCBuilding; psCBuilding = psNBuilding)
+        std::vector<STRUCTURE*> structSnapshot(apsStructLists[i].begin(), apsStructLists[i].end());
+        for (STRUCTURE* psCBuilding : structSnapshot)
         {
-          /* Copy the next pointer - not 100% sure if the structure could get destroyed
-             but this covers us anyway */
-          psNBuilding = psCBuilding->psNext;
           structureUpdate(psCBuilding);
           //set animation flag
           /*if (psCBuilding->pStructureType->type == REF_POWER_GEN &&
@@ -323,11 +311,9 @@ GAMECODE gameLoop(void)
           if (asWeaponStats[psCBuilding->asWeaps[0].nStat].weaponSubClass == WSC_LAS_SAT)
             setLasSatExists(TRUE, i);
         }
-        for (psCBuilding = mission.apsStructLists[i]; psCBuilding; psCBuilding = psNBuilding)
+        std::vector<STRUCTURE*> missionStructSnapshot(mission.apsStructLists[i].begin(), mission.apsStructLists[i].end());
+        for (STRUCTURE* psCBuilding : missionStructSnapshot)
         {
-          /* Copy the next pointer - not 100% sure if the structure could get destroyed
-             but this covers us anyway It shouldn't do since its not even on the map!*/
-          psNBuilding = psCBuilding->psNext;
           missionStructureUpdate(psCBuilding);
           if (psCBuilding->pStructureType->type == REF_HQ && psCBuilding->status == SS_BUILT)
             setHQExists(TRUE, i);
@@ -347,9 +333,9 @@ GAMECODE gameLoop(void)
 
       proj_UpdateAll();
 
-      for (psCFeat = apsFeatureLists[0]; psCFeat; psCFeat = psNFeat)
+      std::vector<FEATURE*> featSnapshot(apsFeatureLists[0].begin(), apsFeatureLists[0].end());
+      for (FEATURE* psCFeat : featSnapshot)
       {
-        psNFeat = psCFeat->psNext;
         featureUpdate(psCFeat);
       }
 

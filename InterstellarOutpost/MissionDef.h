@@ -8,6 +8,7 @@
 //this is used to compare the value passed in from the scripts with which is multiplied by 100
 #define LZ_COMPROMISED_TIME         99999900
 #include "power.h"
+#include "FeatureDef.h"
 
 using LANDING_ZONE = struct _landing_zone
 {
@@ -36,9 +37,9 @@ using MISSION = struct _mission
   UDWORD scrollMinY;
   UDWORD scrollMaxX;
   UDWORD scrollMaxY;
-  STRUCTURE* apsStructLists[MAX_PLAYERS];	//original object lists
-  DROID* apsDroidLists[MAX_PLAYERS];
-  FEATURE* apsFeatureLists[MAX_PLAYERS];
+  ObjectList<STRUCTURE> apsStructLists[MAX_PLAYERS];	//original object lists
+  ObjectList<DROID> apsDroidLists[MAX_PLAYERS];
+  ObjectList<FEATURE> apsFeatureLists[MAX_PLAYERS];
   //struct PROXIMITY_DISPLAY	*apsProxDisp[MAX_PLAYERS];
   FLAG_POSITION* apsFlagPosLists[MAX_PLAYERS];
   PLAYER_POWER asPower[MAX_PLAYERS];
