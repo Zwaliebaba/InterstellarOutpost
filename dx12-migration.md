@@ -6,9 +6,9 @@ rendering work; `copilot-instructions.md` links here.
 
 **Status:** Phase 1 complete and verified on Windows. Phase 2 in progress —
 2a/2b/2c-1 done and verified; 2c-2 (running the game's UI under DX12) in
-progress — steps 1–3 done (UV-subrect drawing, texture pages, image routing,
-text); steps 4–5 (caller migration off `pie_*`, `pie_*` 3D inert, `WinMain`
-flip) remain. Open questions O1–O5 resolved (see §4).
+progress — steps 1–4 done (UV-subrect drawing, texture pages, image routing,
+text, caller migration off `pie_*`); step 5 (`pie_*` 3D made inert + `WinMain`
+flip) remains. Open questions O1–O5 resolved (see §4).
 
 ---
 
@@ -261,11 +261,15 @@ directly (widgets → `pie_BoxFillIndex`/`pie_Line`; text → `pie_DrawImage`; t
   for this. (270-rotated text is drawn upright for now. Open item: glyph and
   image atlases may rely on black colour-keying for transparency — if so the
   DX12 image path needs a black-discard; assess once the game renders.)
-- **2c-2 step 4 — migrate callers off `pie_*`.** Repoint the `iV_*` macros
-  and the direct `pie_BoxFillIndex`/`pie_Line` widget call sites to
-  `Renderer::*`. Open design point: the facade's DX9 path for the 2D
-  primitives currently has two sub-paths (`DrawPrimitivesImmediate` vs
-  `pie_*`); the migration must keep DX9 behaviour identical.
+- **2c-2 step 4 — migrate callers off `pie_*` — done.** The facade's DX9 2D
+  path now delegates uniformly to `pie_*` (the `DrawPrimitivesImmediate`
+  sub-path is dropped), so moving callers onto the facade is DX9-neutral and
+  the DX12 path is unaffected. The `iV_*` macros in `rendmode.h` are
+  repointed from `pie_*` to `Renderer::*`, and the ~46 direct
+  `pie_Line`/`pie_Box`/`pie_BoxFill*`/`pie_*TransBoxFill` call sites across the
+  widget files (`Bar`/`Button`/`EditBox`/`Form`/`Slider`/`Tip`), `Piefunc`,
+  and `Display3d`/`MultiInt`/`Scores` are migrated to `Renderer::*`. The
+  `pie_*` 2D colour primitives remain only as the facade's DX9 backend.
 - **2c-2 step 5 — pie_ 3D inert in DX12 mode; flip `WinMain`** so
   `--renderer=dx12` runs the actual game.
 

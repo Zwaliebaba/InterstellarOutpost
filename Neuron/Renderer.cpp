@@ -338,36 +338,7 @@ void DrawLine(int x0, int y0, int x1, int y1, uint32_t color)
         return;
     }
 
-    if (s_pBackend)
-    {
-        uint32_t argbColor = color;
-
-        TransformedVertex vertices[2];
-        vertices[0].x = static_cast<float>(x0);
-        vertices[0].y = static_cast<float>(y0);
-        vertices[0].z = 0.0f;
-        vertices[0].rhw = 1.0f;
-        vertices[0].diffuse = argbColor;
-        vertices[0].specular = 0;
-        vertices[0].u = 0.0f;
-        vertices[0].v = 0.0f;
-
-        vertices[1].x = static_cast<float>(x1);
-        vertices[1].y = static_cast<float>(y1);
-        vertices[1].z = 0.0f;
-        vertices[1].rhw = 1.0f;
-        vertices[1].diffuse = argbColor;
-        vertices[1].specular = 0;
-        vertices[1].u = 0.0f;
-        vertices[1].v = 0.0f;
-
-        s_pBackend->BindTexture(0, TextureHandle::Invalid());
-        s_pBackend->DrawPrimitivesImmediate(PrimitiveTopology::LineList, vertices, 2);
-    }
-    else
-    {
-        pie_Line(x0, y0, x1, y1, color);
-    }
+    pie_Line(x0, y0, x1, y1, color);
 }
 
 void DrawBox(int x0, int y0, int x1, int y1, uint32_t color)
@@ -379,18 +350,7 @@ void DrawBox(int x0, int y0, int x1, int y1, uint32_t color)
         return;
     }
 
-    if (s_pBackend)
-    {
-        // Draw 4 lines
-        DrawLine(x0, y0, x1, y0, color);
-        DrawLine(x1, y0, x1, y1, color);
-        DrawLine(x1, y1, x0, y1, color);
-        DrawLine(x0, y1, x0, y0, color);
-    }
-    else
-    {
-        pie_Box(x0, y0, x1, y1, color);
-    }
+    pie_Box(x0, y0, x1, y1, color);
 }
 
 void DrawFilledBox(int x0, int y0, int x1, int y1, uint32_t color)
@@ -402,36 +362,7 @@ void DrawFilledBox(int x0, int y0, int x1, int y1, uint32_t color)
         return;
     }
 
-    if (s_pBackend)
-    {
-        TransformedVertex vertices[4];
-        float fx0 = static_cast<float>(x0);
-        float fy0 = static_cast<float>(y0);
-        float fx1 = static_cast<float>(x1);
-        float fy1 = static_cast<float>(y1);
-
-        for (int i = 0; i < 4; ++i)
-        {
-            vertices[i].z = 0.0f;
-            vertices[i].rhw = 1.0f;
-            vertices[i].diffuse = color;
-            vertices[i].specular = 0;
-            vertices[i].u = 0.0f;
-            vertices[i].v = 0.0f;
-        }
-
-        vertices[0].x = fx0; vertices[0].y = fy0;
-        vertices[1].x = fx1; vertices[1].y = fy0;
-        vertices[2].x = fx1; vertices[2].y = fy1;
-        vertices[3].x = fx0; vertices[3].y = fy1;
-
-        s_pBackend->BindTexture(0, TextureHandle::Invalid());
-        s_pBackend->DrawPrimitivesImmediate(PrimitiveTopology::TriangleFan, vertices, 4);
-    }
-    else
-    {
-        pie_BoxFill(x0, y0, x1, y1, color);
-    }
+    pie_BoxFill(x0, y0, x1, y1, color);
 }
 
 void DrawFilledBoxIndex(int x0, int y0, int x1, int y1, uint32_t color)
@@ -442,14 +373,7 @@ void DrawFilledBoxIndex(int x0, int y0, int x1, int y1, uint32_t color)
         return;
     }
 
-    if (s_pBackend)
-    {
-        DrawFilledBox(x0, y0, x1, y1, color);
-    }
-    else
-    {
-        pie_BoxFillIndex(x0, y0, x1, y1, color);
-    }
+    pie_BoxFillIndex(x0, y0, x1, y1, color);
 }
 
 void DrawTransBox(int x0, int y0, int x1, int y1)
@@ -462,24 +386,7 @@ void DrawTransBox(int x0, int y0, int x1, int y1)
         return;
     }
 
-    if (s_pBackend)
-    {
-        // Semi-transparent box with default color
-        uint32_t transColor = MAKE_COLOR_ARGB(128, 16, 16, 128);
-        
-        PipelineStateDesc desc;
-        desc.blendEnable = true;
-        desc.srcBlend = BlendFactor::SrcAlpha;
-        desc.destBlend = BlendFactor::InvSrcAlpha;
-        PipelineStateHandle pso = s_pBackend->GetOrCreatePipelineState(desc);
-        s_pBackend->SetPipelineState(pso);
-        
-        DrawFilledBox(x0, y0, x1, y1, transColor);
-    }
-    else
-    {
-        pie_TransBoxFill(x0, y0, x1, y1);
-    }
+    pie_TransBoxFill(x0, y0, x1, y1);
 }
 
 void DrawTransBoxColored(int x0, int y0, int x1, int y1, uint32_t rgb, uint32_t transparency)
@@ -493,23 +400,7 @@ void DrawTransBoxColored(int x0, int y0, int x1, int y1, uint32_t rgb, uint32_t 
         return;
     }
 
-    if (s_pBackend)
-    {
-        uint32_t transColor = MAKE_COLOR_ARGB(transparency, COLOR_GET_R(rgb), COLOR_GET_G(rgb), COLOR_GET_B(rgb));
-        
-        PipelineStateDesc desc;
-        desc.blendEnable = true;
-        desc.srcBlend = BlendFactor::SrcAlpha;
-        desc.destBlend = BlendFactor::InvSrcAlpha;
-        PipelineStateHandle pso = s_pBackend->GetOrCreatePipelineState(desc);
-        s_pBackend->SetPipelineState(pso);
-        
-        DrawFilledBox(x0, y0, x1, y1, transColor);
-    }
-    else
-    {
-        pie_UniTransBoxFill(x0, y0, x1, y1, rgb, transparency);
-    }
+    pie_UniTransBoxFill(x0, y0, x1, y1, rgb, transparency);
 }
 
 void DrawImage(IMAGEFILE* imageFile, uint16_t imageID, int x, int y, uint32_t color)
