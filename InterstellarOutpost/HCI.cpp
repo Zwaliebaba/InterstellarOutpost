@@ -45,7 +45,6 @@
 #include "ivispatch.h"
 #include "keyMap.h"
 #include "label.h"
-#include "loadsave.h"
 #include "mission.h"
 #include "multiMenu.h"
 #include "pieBlitFunc.h"
@@ -1020,7 +1019,7 @@ void intResetScreen(BOOL NoAnim)
     if (NoAnim)
       intCloseInGameOptionsNoAnim(TRUE);
     else
-      intCloseInGameOptions(FALSE, TRUE);
+      intCloseInGameOptions(TRUE);
     break;
 
   case INT_MISSIONRES:
@@ -1180,46 +1179,13 @@ INT_RETVAL intRunWidgets(void)
   }
   objectsChanged = FALSE;
 
-  if (bLoadSaveUp)
-  {
-    if (runLoadSave(TRUE)) // check for file name.
-      if (strlen(sRequestResult))
-      {
-        DebugTrace("Returned {}", sRequestResult);
-        if (bRequestLoad)
-        {
-          //					loadGame(sRequestResult,TRUE,FALSE,TRUE);
-          loopMissionState = LMS_LOADGAME;
-          strcpy(saveGameName, sRequestResult);
-        }
-        else
-        {
-          if (saveGame(sRequestResult, GTYPE_SAVE_START))
-          {
-            addConsoleMessage(strresGetString(psStringRes, STR_GAME_SAVED), LEFT_JUSTIFY);
-
-            if (widgGetFromID(psWScreen, IDMISSIONRES_SAVE))
-              widgDelete(psWScreen, IDMISSIONRES_SAVE);
-          }
-          else
-          {
-            Fatal("intRunWidgets: saveGame Failed");
-            deleteSaveGame(sRequestResult);
-          }
-        }
-      }
-  }
-
   if (MissionResUp)
   {
     intRunMissionResult();
   }
 
   /* Run the current set of widgets */
-  if (!bLoadSaveUp)
-    retID = widgRunScreen(psWScreen);
-  else
-    retID = 0;
+  retID = widgRunScreen(psWScreen);
   /* We may need to trigger widgets with a key press */
   if (keyButtonMapping)
   {
@@ -2749,9 +2715,6 @@ void intDisplayWidgets(void)
   }
 
   widgDisplayScreen(psWScreen);
-
-  if (bLoadSaveUp)
-    displayLoadSave();
 }
 
 /* Tell the interface when an object is created - it may have to be added to a screen */

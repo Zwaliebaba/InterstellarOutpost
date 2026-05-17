@@ -19,7 +19,6 @@
 #include "keyBind.h"
 #include "Levels.h"
 #include "Lighting.h"
-#include "loadsave.h"
 #include "MapGrid.h"
 #include "Message.h"
 #include "Mission.h"
@@ -372,43 +371,6 @@ GAMECODE gameLoop(void)
       if (widgval == INTINGAMEOP_QUIT_CONFIRM)
         intRetVal = INT_QUIT;
     }
-
-    if (bLoadSaveUp)
-      if (runLoadSave(TRUE))// check for file name.
-        if (strlen(sRequestResult))
-        {
-          DebugTrace("Returned {}", sRequestResult);
-          if (bRequestLoad)
-          {
-            loopMissionState = LMS_LOADGAME;
-            strcpy(saveGameName, sRequestResult);
-          }
-          else
-          {
-            if (saveInMissionRes())
-            {
-              if (saveGame(sRequestResult, GTYPE_SAVE_START))
-                addConsoleMessage(strresGetString(psStringRes, STR_GAME_SAVED), LEFT_JUSTIFY);
-              else
-              {
-                ASSERT_TEXT(FALSE,"Mission Results: saveGame Failed");
-                deleteSaveGame(sRequestResult);
-              }
-            }
-            else if (bMultiPlayer || saveMidMission())
-            {
-              if (saveGame(sRequestResult, GTYPE_SAVE_MIDMISSION))//mid mission from [esc] menu
-                addConsoleMessage(strresGetString(psStringRes, STR_GAME_SAVED), LEFT_JUSTIFY);
-              else
-              {
-                ASSERT_TEXT(FALSE,"Mid Mission: saveGame Failed");
-                deleteSaveGame(sRequestResult);
-              }
-            }
-            else
-              Fatal("Attempt to save game with incorrect load/save mode");
-          }
-        }
   }
 
   /* Check for quit */

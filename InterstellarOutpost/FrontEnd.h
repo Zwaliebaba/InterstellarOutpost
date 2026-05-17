@@ -55,7 +55,6 @@ extern void displayLogo(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 extern void displayTitleBitmap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 extern void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-extern void loadOK(void);
 extern BOOL CancelPressed(void);
 BOOL runGameOptions2Menu(void);
 
@@ -128,7 +127,6 @@ BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
 #define FRONTEND_SKIRMISH		20010
 
 #define FRONTEND_NEWGAME		20011		// single player
-#define FRONTEND_LOADGAME		20012
 
 //#define FRONTEND_MOUSESPEED		20014		// options
 #define FRONTEND_SCROLLSPEED	20015

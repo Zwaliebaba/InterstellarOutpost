@@ -12,7 +12,6 @@
 #include "Geometry.h"
 #include "HCI.h"
 #include "Levels.h"
-#include "LoadSave.h"
 #include "Map.h"
 #include "MultiPlay.h"
 #include "NetPlayStub.h"
@@ -1122,6 +1121,9 @@ extern UDWORD objID;// unique ID creation thing..
 static UDWORD saveGameVersion = 0;
 static BOOL saveGameOnMission = FALSE;
 static SAVE_GAME saveGameData;
+
+// the name of the .gam file the level loader should load data from
+char saveGameName[256];
 static UDWORD oldestSaveGameVersion = CURRENT_VERSION_NUM;
 static UDWORD validityKey = 0;
 
@@ -1145,8 +1147,6 @@ static BOOL LoadGameFromWDG;
 BOOL gameLoad(uint8_t *pFileData, UDWORD filesize);
 static BOOL gameLoadV7(uint8_t *pFileData, UDWORD filesize);
 static BOOL gameLoadV(uint8_t *pFileData, UDWORD filesize, UDWORD version);
-static BOOL writeGameFile(char *pFileName, SDWORD saveType);
-static BOOL writeMapFile(char *pFileName);
 
 static BOOL loadSaveDroidInitV2(uint8_t *pFileData, UDWORD filesize, UDWORD quantity);
 
@@ -1158,47 +1158,38 @@ static BOOL loadSaveDroidV11(uint8_t *pFileData, UDWORD filesize, UDWORD numDroi
 static BOOL loadSaveDroidV19(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, ObjectList<DROID> *ppsCurrentDroidLists);
 static BOOL loadSaveDroidV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, ObjectList<DROID> *ppsCurrentDroidLists);
 static BOOL loadDroidSetPointers(void);
-static BOOL writeDroidFile(char *pFileName, ObjectList<DROID> *ppsCurrentDroidLists);
 
 static BOOL loadSaveStructure(uint8_t *pFileData, UDWORD filesize);
 static BOOL loadSaveStructureV7(uint8_t *pFileData, UDWORD filesize, UDWORD numStructures);
 static BOOL loadSaveStructureV19(uint8_t *pFileData, UDWORD filesize, UDWORD numStructures, UDWORD version);
 static BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructures, UDWORD version);
 static BOOL loadStructSetPointers(void);
-static BOOL writeStructFile(char *pFileName);
 
 static BOOL loadSaveTemplate(uint8_t *pFileData, UDWORD filesize);
 static BOOL loadSaveTemplateV7(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates);
 static BOOL loadSaveTemplateV14(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates);
 static BOOL loadSaveTemplateV(uint8_t *pFileData, UDWORD filesize, UDWORD numTemplates);
-static BOOL writeTemplateFile(char *pFileName);
 
 static BOOL loadSaveFeature(uint8_t *pFileData, UDWORD filesize);
 static BOOL loadSaveFeatureV14(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures, UDWORD version);
 static BOOL loadSaveFeatureV(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures, UDWORD version);
-static BOOL writeFeatureFile(char *pFileName);
 
 BOOL loadTerrainTypeMap(uint8_t *pFileData, UDWORD filesize);// now used in gamepsx.c aswell
-static BOOL writeTerrainTypeMapFile(char *pFileName);
 
 static BOOL loadSaveCompList(uint8_t *pFileData, UDWORD filesize);
 static BOOL loadSaveCompListV9(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, UDWORD version);
 static BOOL loadSaveCompListV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, UDWORD version);
-static BOOL writeCompListFile(char *pFileName);
 
 static BOOL loadSaveStructTypeList(uint8_t *pFileData, UDWORD filesize);
 static BOOL loadSaveStructTypeListV7(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords);
 static BOOL loadSaveStructTypeListV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords);
-static BOOL writeStructTypeListFile(char *pFileName);
 
 static BOOL loadSaveResearch(uint8_t *pFileData, UDWORD filesize);
 static BOOL loadSaveResearchV8(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords);
 static BOOL loadSaveResearchV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords);
-static BOOL writeResearchFile(char *pFileName);
 
 static BOOL loadSaveMessage(uint8_t *pFileData, UDWORD filesize, SWORD levelType);
 static BOOL loadSaveMessageV(uint8_t *pFileData, UDWORD filesize, UDWORD numMessages, UDWORD version, SWORD levelType);
-static BOOL writeMessageFile(char *pFileName);
 
 #ifdef SAVE_PROXIMITY
 static BOOL loadSaveProximity(uint8_t *pFileData, UDWORD filesize);static BOOL loadSaveProximityV(uint8_t *pFileData, UDWORD filesize, UDWORD numMessages, UDWORD version);static BOOL writeProximityFile(char *pFileName);
@@ -1206,22 +1197,17 @@ static BOOL loadSaveProximity(uint8_t *pFileData, UDWORD filesize);static BOOL l
 
 static BOOL loadSaveFlag(uint8_t *pFileData, UDWORD filesize);
 static BOOL loadSaveFlagV(uint8_t *pFileData, UDWORD filesize, UDWORD numFlags, UDWORD version);
-static BOOL writeFlagFile(char *pFileName);
 
 static BOOL loadSaveProduction(uint8_t *pFileData, UDWORD filesize);
 static BOOL loadSaveProductionV(uint8_t *pFileData, UDWORD filesize, UDWORD version);
-static BOOL writeProductionFile(char *pFileName);
 
 static BOOL loadSaveStructLimits(uint8_t *pFileData, UDWORD filesize);
 static BOOL loadSaveStructLimitsV19(uint8_t *pFileData, UDWORD filesize, UDWORD numLimits);
 static BOOL loadSaveStructLimitsV(uint8_t *pFileData, UDWORD filesize, UDWORD numLimits);
-static BOOL writeStructLimitsFile(char *pFileName);
 
 static BOOL loadSaveCommandLists(uint8_t *pFileData, UDWORD filesize);
 static BOOL loadSaveCommandListsV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids);
-static BOOL writeCommandLists(char *pFileName);
 
-static BOOL writeScriptState(char *pFileName);
 
 static BOOL getNameFromComp(UDWORD compType, char *pDest, UDWORD compIndex);
 
@@ -2445,292 +2431,6 @@ error: DebugTrace("loadgame: ERROR\n");
   return FALSE;
 }
 
-#ifdef ALLOWSAVE
-// Modified by AlexL , now takes a filename, with no popup....
-BOOL saveGame(char *aFileName, SDWORD saveType)
-{
-  UDWORD fileExtension = strlen(aFileName) - 3;
-  gameTimeStop();
-
-  /* Write the data to the file */
-  if (!writeGameFile(aFileName, saveType)) goto error;
-
-  //remove the file extension
-  aFileName[strlen(aFileName) - 4] = '\0';
-  //create dir will fail if directory already exists but don't care!
-  CreateDirectoryA(aFileName, nullptr);
-
-  //save the map file
-  strcat(aFileName, "\\game.map");
-  /* Write the data to the file */
-  if (!writeMapFile(aFileName)) goto error;
-
-  //create the droids filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "unit.bjo");
-  /*Write the current droid lists to the file*/
-  //ppsCurrentDroidLists = apsDroidLists;
-  if (!writeDroidFile(aFileName, apsDroidLists)) goto error;
-
-  //create the structures filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "struct.bjo");
-  /*Write the data to the file*/
-  if (!writeStructFile(aFileName)) goto error;
-
-  //we do this later on!!!!
-  //create the production filename
-  /*aFileName[fileExtension] = '\0';
-  strcat(aFileName, "prod.bjo");
-  /*Write the data to the file
-  if (!writeProductionFile(aFileName))
-  {
-    goto error;
-  }*/
-
-  //create the templates filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "templ.bjo");
-  /*Write the data to the file*/
-  if (!writeTemplateFile(aFileName)) goto error;
-
-  //create the features filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "feat.bjo");
-  /*Write the data to the file*/
-  if (!writeFeatureFile(aFileName)) goto error;
-
-  //create the terrain types filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "TTypes.ttp");
-  /*Write the data to the file*/
-  if (!writeTerrainTypeMapFile(aFileName)) goto error;
-
-  //create the strucutLimits filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "limits.bjo");
-  /*Write the data to the file*/
-  if (!writeStructLimitsFile(aFileName)) goto error;
-
-  //create the component lists filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "CompL.bjo");
-  /*Write the data to the file*/
-  if (!writeCompListFile(aFileName)) goto error;
-  //create the structure type lists filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "StrType.bjo");
-  /*Write the data to the file*/
-  if (!writeStructTypeListFile(aFileName)) goto error;
-
-  //create the research filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "ResState.bjo");
-  /*Write the data to the file*/
-  if (!writeResearchFile(aFileName)) goto error;
-
-  //#ifdef NEW_SAVE //V11 Save	
-  //create the message filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "MesState.bjo");
-  /*Write the data to the file*/
-  if (!writeMessageFile(aFileName)) goto error;
-  //#endif
-
-  //#ifdef NEW_SAVE //V14 Save	
-  //create the proximity message filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "ProxState.bjo");
-  /*Write the data to the file*/
-  if (!writeMessageFile(aFileName)) goto error;
-  //#endif
-
-  //#ifdef NEW_SAVE //V11 Save	
-  //create the message filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "VisState.bjo");
-  /*Write the data to the file*/
-  if (!writeVisibilityData(aFileName)) goto error;
-  //#endif
-
-  //#ifdef NEW_SAVE_V13 //V13 Save	
-  //create the message filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "ProdState.bjo");
-  /*Write the data to the file*/
-  if (!writeProductionFile(aFileName)) goto error;
-
-  //#endif
-
-  //#ifdef FX_SAVE //added at V13 save	
-  //create the message filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "FXState.bjo");
-  /*Write the data to the file*/
-  if (!writeFXData(aFileName)) goto error;
-  //#endif
-
-  //added at V15 save	
-  //create the message filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "Score.bjo");
-  /*Write the data to the file*/
-  if (!writeScoreData(aFileName)) goto error;
-  //#endif
-
-  //#ifdef NEW_SAVE //V12 Save	
-  //create the message filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "FlagState.bjo");
-  /*Write the data to the file*/
-  if (!writeFlagFile(aFileName)) goto error;
-  //#endif
-
-  //#ifdef NEW_SAVE //V21 Save	
-  //create the message filename
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "command.bjo");
-  /*Write the data to the file*/
-  if (!writeCommandLists(aFileName)) goto error;
-  //#endif
-
-  //create the structLimits filename
-  /*aFileName[sOFN.nFileExtension] = '\0';
-  strcat(aFileName, "limits.bjo");*/
-  /*Write the data to the file DONE IN SCRIPTS NOW*/
-  /*if (!writeStructLimitsFile(aFileName))
-  {
-    goto error;
-  }*/
-
-  // save the script state if necessary
-  if (saveType == GTYPE_SAVE_MIDMISSION)
-  {
-    aFileName[fileExtension - 1] = '\0';
-    strcat(aFileName, ".es");
-    /*Write the data to the file*/
-    if (!writeScriptState(aFileName)) goto error;
-  }
-
-  //create the droids filename
-  aFileName[fileExtension - 1] = '\0';
-  strcat(aFileName, "\\mUnit.bjo");
-  /*Write the swapped droid lists to the file*/
-  //ppsCurrentDroidLists = mission.apsDroidLists;
-  if (!writeDroidFile(aFileName, mission.apsDroidLists)) goto error;
-
-  //21feb now done always
-  //create the limbo filename
-  //clear the list
-  if (saveGameVersion < VERSION_25)
-  {
-    for (DROID *psDroid : apsLimboDroids[selectedPlayer])
-    {
-      //limbo list invalidate XY
-      psDroid->x = INVALID_XY;
-      psDroid->y = INVALID_XY;
-      //this is mainly for VTOLs
-      psDroid->psBaseStruct = nullptr;
-      psDroid->cluster = 0;
-      orderDroid(psDroid, DORDER_STOP);
-    }
-  }
-
-  aFileName[fileExtension] = '\0';
-  strcat(aFileName, "limbo.bjo");
-  /*Write the swapped droid lists to the file*/
-  //ppsCurrentDroidLists = apsLimboDroids;
-  if (!writeDroidFile(aFileName, apsLimboDroids)) goto error;
-
-  if (saveGameOnMission)
-  {
-    //mission save swap the mission pointers and save the changes
-    swapMissionPointers();
-    //now save the map and droids
-
-    //save the map file
-    aFileName[fileExtension] = '\0';
-    strcat(aFileName, "mission.map");
-    /* Write the data to the file */
-    if (!writeMapFile(aFileName)) goto error;
-
-    //save the map file
-    aFileName[fileExtension] = '\0';
-    strcat(aFileName, "misvis.bjo");
-    /* Write the data to the file */
-    if (!writeVisibilityData(aFileName)) goto error;
-
-    //create the structures filename
-    aFileName[fileExtension] = '\0';
-    strcat(aFileName, "mStruct.bjo");
-    /*Write the data to the file*/
-    if (!writeStructFile(aFileName)) goto error;
-
-    //create the features filename
-    aFileName[fileExtension] = '\0';
-    strcat(aFileName, "mFeat.bjo");
-    /*Write the data to the file*/
-    if (!writeFeatureFile(aFileName)) goto error;
-
-    //create the message filename
-    aFileName[fileExtension] = '\0';
-    strcat(aFileName, "mFlagState.bjo");
-    /*Write the data to the file*/
-    if (!writeFlagFile(aFileName)) goto error;
-
-    //mission save swap back so we can restart the game
-    swapMissionPointers();
-  }
-
-  /* Start the game clock */
-  gameTimeStart();
-  return TRUE;
-
-error:
-  /* Start the game clock */
-  gameTimeStart();
-
-  return FALSE;
-}
-
-BOOL writeMapFile(char *pFileName)
-{
-  uint8_t *pFileData = nullptr;
-  UDWORD fileSize;
-
-  /* Get the save data */
-  try
-  {
-    if (!mapSave(&pFileData, &fileSize)) 
-        throw;
-
-    /* Write the data to the file */
-    FILE *pFile = fopen(pFileName, "wb");
-    if (!pFile)
-    {
-      Fatal("Couldn't open file {}", pFileName);
-    }
-    if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
-    {
-      Fatal("Write failed for {}", pFileName);
-    }
-    if (fclose(pFile) != 0)
-    {
-      Fatal("Couldn't close {}", pFileName);
-    }
-
-    if (pFileData != nullptr)
-      free(pFileData);
-    return TRUE;
-  } catch (...)
-  {
-    if (pFileData != nullptr)
-      free(pFileData);
-    return FALSE;
-  }
-}
-
-#endif
 
 BOOL gameLoad(uint8_t *pFileData, UDWORD filesize)
 {
@@ -3179,185 +2879,6 @@ BOOL gameLoadV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
   return TRUE;
 }
 
-/*
-Writes the game specifics to a file
-*/
-BOOL writeGameFile(char *pFileName, SDWORD saveType)
-{
-  UDWORD inc;
-  SDWORD i;
-  char date[MAX_STR_SIZE];
-
-  ASSERT_TEXT(saveType == GTYPE_SAVE_START || saveType == GTYPE_SAVE_MIDMISSION, "writeGameFile: invalid save type");
-
-  /* Allocate the data buffer */
-  UDWORD fileSize = GAME_HEADER_SIZE + sizeof(SAVE_GAME);
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (pFileData == nullptr)
-  {
-    Fatal("Out of memory");
-    return FALSE;
-  }
-
-  /* Put the file header on the file */
-  auto psHeader = (GAME_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 'g';
-  psHeader->aFileType[1] = 'a';
-  psHeader->aFileType[2] = 'm';
-  psHeader->aFileType[3] = 'e';
-  psHeader->version = CURRENT_VERSION_NUM;
-
-  auto psSaveGame = (SAVE_GAME *) (pFileData + GAME_HEADER_SIZE);
-
-  // saveKeymissionIsOffworld
-  psSaveGame->saveKey = getCampaignNumber();
-  if (missionIsOffworld())
-  {
-    psSaveGame->saveKey |= SAVEKEY_ONMISSION;
-    saveGameOnMission = TRUE;
-  }
-  else saveGameOnMission = FALSE;
-
-  /* Put the save game data into the buffer */
-  psSaveGame->gameTime = gameTime;
-  psSaveGame->missionTime = mission.startTime;
-
-  //put in the scroll data
-  psSaveGame->ScrollMinX = scrollMinX;
-  psSaveGame->ScrollMinY = scrollMinY;
-  psSaveGame->ScrollMaxX = scrollMaxX;
-  psSaveGame->ScrollMaxY = scrollMaxY;
-
-  psSaveGame->GameType = saveType;
-
-  //save the current level so we can load up the STARTING point of the mission
-  if (strlen(pLevelName) > MAX_LEVEL_SIZE)
-  {
-    Fatal("writeGameFile:Unable to save level name - too long (max20) - %s", pLevelName);
-    goto error;
-  }
-  strcpy(psSaveGame->levelName, pLevelName);
-
-  //save out the players power
-  for (inc = 0; inc < MAX_PLAYERS; inc++)
-  {
-    psSaveGame->power[inc].currentPower = asPower[inc]->currentPower;
-    psSaveGame->power[inc].extractedPower = asPower[inc]->extractedPower;
-  }
-
-  //camera position
-  disp3d_getView(&(psSaveGame->currentPlayerPos));
-
-  //mission data
-  //	psSaveGame->missionStartTime =		mission.startTime;		
-  psSaveGame->missionOffTime = mission.time;
-  psSaveGame->missionETA = mission.ETA;
-  psSaveGame->missionCheatTime = mission.cheatTime;
-  psSaveGame->missionHomeLZ_X = mission.homeLZ_X;
-  psSaveGame->missionHomeLZ_Y = mission.homeLZ_Y;
-  psSaveGame->missionPlayerX = mission.playerX;
-  psSaveGame->missionPlayerY = mission.playerY;
-  psSaveGame->missionScrollMinX = static_cast<UWORD>(mission.scrollMinX);
-  psSaveGame->missionScrollMinY = static_cast<UWORD>(mission.scrollMinY);
-  psSaveGame->missionScrollMaxX = static_cast<UWORD>(mission.scrollMaxX);
-  psSaveGame->missionScrollMaxY = static_cast<UWORD>(mission.scrollMaxY);
-
-  psSaveGame->offWorldKeepLists = offWorldKeepLists;
-  psSaveGame->RubbleTile = getRubbleTileNum();
-  psSaveGame->WaterTile = getWaterTileNum();
-  psSaveGame->fogColour = Renderer::GetFogColor();
-  psSaveGame->fogState = fogStatus;
-  if (Renderer::IsFogEnabled()) psSaveGame->fogState = fogStatus | FOG_ENABLED;
-
-  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
-  {
-    psSaveGame->iTranspEntryTileX[player] = mission.iTranspEntryTileX[player];
-    psSaveGame->iTranspEntryTileY[player] = mission.iTranspEntryTileY[player];
-    psSaveGame->iTranspExitTileX[player] = mission.iTranspExitTileX[player];
-    psSaveGame->iTranspExitTileY[player] = mission.iTranspExitTileY[player];
-    psSaveGame->aDefaultSensor[player] = aDefaultSensor[player];
-    psSaveGame->aDefaultECM[player] = aDefaultECM[player];
-    psSaveGame->aDefaultRepair[player] = aDefaultRepair[player];
-    for (inc = 0; inc < MAX_RECYCLED_DROIDS; inc++) psSaveGame->awDroidExperience[player][inc] = aDroidExperience[player][inc];
-  }
-
-  for (inc = 0; inc < MAX_NOGO_AREAS; inc++)
-  {
-    LANDING_ZONE *psLandingZone = getLandingZone(inc);
-    psSaveGame->sLandingZone[inc].x1 = psLandingZone->x1;//incase struct changes
-    psSaveGame->sLandingZone[inc].x2 = psLandingZone->x2;
-    psSaveGame->sLandingZone[inc].y1 = psLandingZone->y1;
-    psSaveGame->sLandingZone[inc].y2 = psLandingZone->y2;
-  }
-
-  //version 17
-  psSaveGame->objId = objID;
-
-  //version 18
-  strcpy(date,__DATE__);
-  ASSERT_TEXT(strlen(date)<MAX_STR_LENGTH, "BuildDate; String error");
-  strcpy(psSaveGame->buildDate, date);
-  psSaveGame->oldestVersion = oldestSaveGameVersion;
-  psSaveGame->validityKey = validityKey;
-
-  //version 19
-  for (i = 0; i < MAX_PLAYERS; i++) { for (SDWORD j = 0; j < MAX_PLAYERS; j++) psSaveGame->alliances[i][j] = alliances[i][j]; }
-  for (i = 0; i < MAX_PLAYERS; i++) psSaveGame->playerColour[i] = getPlayerColour(i);
-  psSaveGame->radarZoom = static_cast<uint8_t>(GetRadarZoom());
-
-  //version 20
-  psSaveGame->bDroidsToSafetyFlag = static_cast<uint8_t>(getDroidsToSafetyFlag());
-  for (i = 0; i < MAX_PLAYERS; i++) memcpy(&(psSaveGame->asVTOLReturnPos[i]), &asVTOLReturnPos[i], sizeof(POINT));
-
-  //version 22
-  for (i = 0; i < MAX_PLAYERS; i++) memcpy(&(psSaveGame->asRunData[i]), &asRunData[i], sizeof(RUN_DATA));
-
-  //version 24
-  psSaveGame->reinforceTime = missionGetReinforcementTime();
-  psSaveGame->bPlayCountDown = static_cast<uint8_t>(getPlayCountDown());
-  psSaveGame->bPlayerHasWon = static_cast<uint8_t>(testPlayerHasWon());
-  psSaveGame->bPlayerHasLost = static_cast<uint8_t>(testPlayerHasLost());
-
-  //version 30
-  psSaveGame->scrGameLevel = scrGameLevel;
-  psSaveGame->bExtraFailFlag = static_cast<uint8_t>(bExtraFailFlag);
-  psSaveGame->bExtraVictoryFlag = static_cast<uint8_t>(bExtraVictoryFlag);
-  psSaveGame->bTrackTransporter = static_cast<uint8_t>(bTrackTransporter);
-
-  // version 33
-  psSaveGame->sGame = game;
-  psSaveGame->savePlayer = selectedPlayer;
-  psSaveGame->multiPlayer = bMultiPlayer;
-  psSaveGame->sNetPlay = NetPlay;
-  strcpy(psSaveGame->sPName, getPlayerName(selectedPlayer));
-  for (inc = 0; inc < MAX_PLAYERS; inc++) psSaveGame->sPlayer2dpid[inc] = player2dpid[inc];
-  /* Write the data to the file */
-  FILE *pFile = fopen(pFileName, "wb");
-  if (!pFile)
-  {
-    Fatal("Couldn't open file {}", pFileName);
-    goto error;
-  }
-  if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
-  {
-    Fatal("Write failed for {}", pFileName);
-    goto error;
-  }
-  if (fclose(pFile) != 0)
-  {
-    Fatal("Couldn't close {}", pFileName);
-    goto error;
-  }
-
-  if (pFileData != nullptr)
-    free(pFileData);
-  return TRUE;
-
-error:
-  if (pFileData != nullptr)
-    free(pFileData);
-  return FALSE;
-}
 
 // Process the droid initialisation file (dinit.bjo). Creates droids for
 // the scenario being loaded. This is *NEVER* called for a user save game
@@ -4483,112 +4004,6 @@ BOOL buildSaveDroidFromDroid(SAVE_DROID *psSaveDroid, DROID *psCurr, DROID_SAVE_
   return TRUE;
 }
 
-/*
-Writes the linked list of droids for each player to a file
-*/
-BOOL writeDroidFile(char *pFileName, ObjectList<DROID> *ppsCurrentDroidLists)
-{
-  UDWORD player, totalDroids = 0;
-  DROID *psTrans;
-
-  //total all the droids in the world
-  for (player = 0; player < MAX_PLAYERS; player++)
-  {
-    for (DROID* psCurr : ppsCurrentDroidLists[player])
-    {
-      totalDroids++;
-      // if transporter save any droids in the grp
-      if (psCurr->droidType == DROID_TRANSPORTER)
-      {
-        psTrans = psCurr->psGroup->psList;
-        if (reinterpret_cast<uintptr_t>(psTrans->psGrpNext) == 0xcdcdcdcd)
-          Fatal("transporter ->psGrpNext not reset");
-        for (psTrans = psTrans->psGrpNext; psTrans != nullptr; psTrans = psTrans->psGrpNext) totalDroids++;
-      }
-    }
-  }
-
-  /* Allocate the data buffer */
-  UDWORD fileSize = DROID_HEADER_SIZE + totalDroids * sizeof(SAVE_DROID);
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (pFileData == nullptr)
-  {
-    Fatal("Out of memory");
-    return FALSE;
-  }
-
-  /* Put the file header on the file */
-  auto psHeader = (DROID_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 'd';
-  psHeader->aFileType[1] = 'r';
-  psHeader->aFileType[2] = 'o';
-  psHeader->aFileType[3] = 'd';
-  psHeader->version = CURRENT_VERSION_NUM;
-  psHeader->quantity = totalDroids;
-
-  auto psSaveDroid = (SAVE_DROID *) (pFileData + DROID_HEADER_SIZE);
-
-  /* Put the droid data into the buffer */
-  for (player = 0; player < MAX_PLAYERS; player++)
-  {
-    for (DROID* psCurr : ppsCurrentDroidLists[player])
-    {
-      //always save transporter droids that are in the mission list with an INVALID_XY
-      if (psCurr->droidType == DROID_TRANSPORTER && &ppsCurrentDroidLists[player] == &mission.apsDroidLists[player])
-      {
-        psCurr->x = INVALID_XY;
-        psCurr->y = INVALID_XY;
-      }
-
-      buildSaveDroidFromDroid(psSaveDroid, psCurr, DROID_NORMAL);
-
-      psSaveDroid = (SAVE_DROID *) ((uint8_t *) psSaveDroid + sizeof(SAVE_DROID));
-      // if transporter save any droids in the grp
-      if (psCurr->droidType == DROID_TRANSPORTER)
-      {
-        psTrans = psCurr->psGroup->psList;
-        for (psTrans = psCurr->psGroup->psList; psTrans != nullptr; psTrans = psTrans->psGrpNext)
-        {
-          if (psTrans->droidType != DROID_TRANSPORTER)
-          {
-            buildSaveDroidFromDroid(psSaveDroid, psTrans, DROID_ON_TRANSPORT);
-            psSaveDroid = (SAVE_DROID *) ((uint8_t *) psSaveDroid + sizeof(SAVE_DROID));
-          }
-        }
-      }
-    }
-  }
-
-  /* Write the data to the file */
-  FILE *pFile = fopen(pFileName, "wb");
-  if (!pFile)
-  {
-    Fatal("Couldn't open file %s", pFileName);
-    goto error;
-  }
-  if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
-  {
-    Fatal("Write failed for %s", pFileName);
-    goto error;
-  }
-  if (fclose(pFile) != 0)
-  {
-    Fatal("Couldn't close %s", pFileName);
-    goto error;
-  }
-
-  if (pFileData != nullptr)
-    free(pFileData);
-
-  ppsCurrentDroidLists = nullptr;//ensure it always gets set
-
-  return TRUE;
-
-error:
-  if (pFileData != nullptr)
-    free(pFileData);
-  return FALSE;
-}
 
 BOOL loadSaveStructure(uint8_t *pFileData, UDWORD filesize)
 {
@@ -5449,198 +4864,6 @@ BOOL loadSaveStructureV(uint8_t *pFileData, UDWORD filesize, UDWORD numStructure
 }
 
 #ifdef ALLOWSAVE
-/*
-Writes the linked list of structure for each player to a file
-*/
-BOOL writeStructFile(char *pFileName)
-{
-  UDWORD player, totalStructs = 0;
-  FACTORY *psFactory;
-  REPAIR_FACILITY *psRepair;
-  REARM_PAD *psReArmPad;
-  FLAG_POSITION *psFlag;
-
-  //total all the structures in the world
-  for (player = 0; player < MAX_PLAYERS; player++) { for (STRUCTURE* psCurr : apsStructLists[player]) totalStructs++; }
-
-  /* Allocate the data buffer */
-  UDWORD fileSize = STRUCT_HEADER_SIZE + totalStructs * sizeof(SAVE_STRUCTURE);
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (pFileData == nullptr)
-  {
-    Fatal("Out of memory");
-    return FALSE;
-  }
-
-  /* Put the file header on the file */
-  auto psHeader = (STRUCT_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 's';
-  psHeader->aFileType[1] = 't';
-  psHeader->aFileType[2] = 'r';
-  psHeader->aFileType[3] = 'u';
-  psHeader->version = CURRENT_VERSION_NUM;
-  psHeader->quantity = totalStructs;
-
-  auto psSaveStruct = (SAVE_STRUCTURE *) (pFileData + STRUCT_HEADER_SIZE);
-
-  /* Put the structure data into the buffer */
-  for (player = 0; player < MAX_PLAYERS; player++)
-  {
-    for (STRUCTURE* psCurr : apsStructLists[player])
-    {
-      strcpy(psSaveStruct->name, psCurr->pStructureType->pName);
-
-      psSaveStruct->id = psCurr->id;
-
-      psSaveStruct->x = psCurr->x;
-      psSaveStruct->y = psCurr->y;
-      psSaveStruct->z = psCurr->z;
-
-      psSaveStruct->direction = psCurr->direction;
-      psSaveStruct->player = psCurr->player;
-      psSaveStruct->inFire = psCurr->inFire;
-      psSaveStruct->burnStart = psCurr->burnStart;
-      psSaveStruct->burnDamage = psCurr->burnDamage;
-      //version 14
-      for (UDWORD i = 0; i < MAX_PLAYERS; i++) psSaveStruct->visible[i] = psCurr->visible[i];
-      //psSaveStruct->structureInc = psCurr->pStructureType - asStructureStats;
-      psSaveStruct->status = psCurr->status;
-      //check if body at max
-      if (psCurr->body >= structureBody(psCurr)) psSaveStruct->body = MAX_BODY;
-      else psSaveStruct->body = psCurr->body;
-      //check if buildpts at max
-      if (psCurr->currentBuildPts >= static_cast<SWORD>(psCurr->pStructureType->buildPoints)) psSaveStruct->currentBuildPts = MAX_BODY;
-      else psSaveStruct->currentBuildPts = psCurr->currentBuildPts;
-      // no need to check power at max because it would be being built
-      psSaveStruct->currentPowerAccrued = psCurr->currentPowerAccrued;
-
-      psSaveStruct->armour = psCurr->armour;
-      psSaveStruct->resistance = psCurr->resistance;
-      psSaveStruct->subjectInc = UDWORD_MAX;
-      psSaveStruct->timeStarted = 0;
-      psSaveStruct->output = 0;
-      psSaveStruct->capacity = 0;
-      psSaveStruct->quantity = 0;
-      if (psCurr->pFunctionality)
-      {
-        switch (psCurr->pStructureType->type)
-        {
-          case REF_FACTORY:
-          case REF_CYBORG_FACTORY:
-          case REF_VTOL_FACTORY:
-            psFactory = ((FACTORY *) psCurr->pFunctionality);
-            psSaveStruct->capacity = psFactory->capacity;
-            //don't need to save this - it gets set up
-            //psSaveStruct->output			= psFactory->productionOutput;	
-            psSaveStruct->quantity = psFactory->quantity;
-            psSaveStruct->droidTimeStarted = psFactory->timeStarted;
-            psSaveStruct->powerAccrued = psFactory->powerAccrued;
-            psSaveStruct->timeToBuild = psFactory->timeToBuild;
-            psSaveStruct->timeStartHold = psFactory->timeStartHold;
-
-            if (psFactory->psSubject != nullptr)
-            {
-              auto psSubjectTemplate = static_cast<DROID_TEMPLATE *>(psFactory->psSubject);
-              psSaveStruct->subjectInc = psSubjectTemplate->multiPlayerID;
-            }
-            else psSaveStruct->subjectInc = UDWORD_MAX;
-
-            psFlag = ((FACTORY *) psCurr->pFunctionality)->psAssemblyPoint;
-            if (psFlag != nullptr) psSaveStruct->factoryInc = psFlag->factoryInc;
-            else psSaveStruct->factoryInc = UDWORD_MAX;
-            //version 21
-            if (psFactory->psCommander) psSaveStruct->commandId = psFactory->psCommander->id;
-            else psSaveStruct->commandId = UDWORD_MAX;
-            //secondary order added - AB 22/04/99
-            psSaveStruct->dummy2 = psFactory->secondaryOrder;
-
-            break;
-          case REF_RESEARCH:
-            psSaveStruct->capacity = ((RESEARCH_FACILITY *) psCurr->pFunctionality)->capacity;
-            //don't need to save this - it gets set up
-            //psSaveStruct->output = ((RESEARCH_FACILITY *)psCurr->
-            //	pFunctionality)->researchPoints;
-            psSaveStruct->powerAccrued = ((RESEARCH_FACILITY *) psCurr->pFunctionality)->powerAccrued;
-            psSaveStruct->timeStartHold = ((RESEARCH_FACILITY *) psCurr->pFunctionality)->timeStartHold;
-            if (((RESEARCH_FACILITY *) psCurr->pFunctionality)->psSubject)
-            {
-              psSaveStruct->subjectInc = 0;
-              UDWORD researchId = ((RESEARCH_FACILITY *) psCurr->pFunctionality)->psSubject->ref - REF_RESEARCH_START;
-              ASSERT_TEXT(strlen(asResearch[researchId].pName)<MAX_NAME_SIZE, "writeStructData: research name too long");
-              strcpy(psSaveStruct->researchName, asResearch[researchId].pName);
-              psSaveStruct->timeStarted = ((RESEARCH_FACILITY *) psCurr->pFunctionality)->timeStarted;
-            }
-            else
-            {
-              psSaveStruct->subjectInc = UDWORD_MAX;
-              psSaveStruct->researchName[0] = 0;
-              psSaveStruct->timeStarted = 0;
-            }
-            psSaveStruct->timeToBuild = 0;
-            break;
-          case REF_POWER_GEN:
-            psSaveStruct->capacity = ((POWER_GEN *) psCurr->pFunctionality)->capacity;
-            break;
-          case REF_RESOURCE_EXTRACTOR:
-            psSaveStruct->output = ((RES_EXTRACTOR *) psCurr->pFunctionality)->power;
-            break;
-          case REF_REPAIR_FACILITY: //CODE THIS SOMETIME
-            psRepair = ((REPAIR_FACILITY *) psCurr->pFunctionality);
-            psSaveStruct->droidTimeStarted = psRepair->timeStarted;
-            psSaveStruct->powerAccrued = psRepair->powerAccrued;
-            psSaveStruct->dummy2 = psRepair->currentPtsAdded;
-
-            if (psRepair->psObj != nullptr) psSaveStruct->subjectInc = psRepair->psObj->id;
-            else psSaveStruct->subjectInc = UDWORD_MAX;
-
-            psFlag = psRepair->psDeliveryPoint;
-            if (psFlag != nullptr) psSaveStruct->factoryInc = psFlag->factoryInc;
-            else psSaveStruct->factoryInc = UDWORD_MAX;
-            break;
-          case REF_REARM_PAD:
-            psReArmPad = ((REARM_PAD *) psCurr->pFunctionality);
-            psSaveStruct->output = psReArmPad->reArmPoints;
-            psSaveStruct->droidTimeStarted = psReArmPad->timeStarted;
-            psSaveStruct->dummy2 = psReArmPad->currentPtsAdded;
-            if (psReArmPad->psObj != nullptr) psSaveStruct->subjectInc = psReArmPad->psObj->id;
-            else psSaveStruct->subjectInc = UDWORD_MAX;
-            break;
-          default: //CODE THIS SOMETIME
-            ASSERT_TEXT(FALSE, "Structure facility not saved");
-            break;
-        }
-      }
-      psSaveStruct = (SAVE_STRUCTURE *) ((uint8_t *) psSaveStruct + sizeof(SAVE_STRUCTURE));
-    }
-  }
-
-  /* Write the data to the file */
-  FILE *pFile = fopen(pFileName, "wb");
-  if (!pFile)
-  {
-    Fatal("Couldn't open file %s", pFileName);
-    goto error;
-  }
-  if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
-  {
-    Fatal("Write failed for %s", pFileName);
-    goto error;
-  }
-  if (fclose(pFile) != 0)
-  {
-    Fatal("Couldn't close %s", pFileName);
-    goto error;
-  }
-
-  if (pFileData != nullptr)
-    free(pFileData);
-  return TRUE;
-
-error:
-  if (pFileData != nullptr)
-    free(pFileData);
-  return FALSE;
-}
 
 BOOL loadStructSetPointers(void)
 {
@@ -5981,87 +5204,6 @@ BOOL loadSaveFeatureV(uint8_t *pFileData, UDWORD filesize, UDWORD numFeatures, U
   return TRUE;
 }
 
-/*
-Writes the linked list of features to a file
-*/
-BOOL writeFeatureFile(char *pFileName)
-{
-  UDWORD totalFeatures = 0;
-
-  //total all the features in the world
-  for (FEATURE* psCurr : apsFeatureLists[0]) totalFeatures++;
-
-  /* Allocate the data buffer */
-  UDWORD fileSize = FEATURE_HEADER_SIZE + totalFeatures * sizeof(SAVE_FEATURE);
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (pFileData == nullptr)
-  {
-    Fatal("Out of memory");
-    return FALSE;
-  }
-
-  /* Put the file header on the file */
-  auto psHeader = (FEATURE_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 'f';
-  psHeader->aFileType[1] = 'e';
-  psHeader->aFileType[2] = 'a';
-  psHeader->aFileType[3] = 't';
-  psHeader->version = CURRENT_VERSION_NUM;
-  psHeader->quantity = totalFeatures;
-
-  auto psSaveFeature = (SAVE_FEATURE *) (pFileData + FEATURE_HEADER_SIZE);
-
-  /* Put the feature data into the buffer */
-  for (FEATURE* psCurr : apsFeatureLists[0])
-  {
-    strcpy(psSaveFeature->name, psCurr->psStats->pName);
-
-    psSaveFeature->id = psCurr->id;
-
-    //		psSaveFeature->x = psCurr->x - psCurr->psStats->baseWidth * TILE_UNITS / 2;
-    //		psSaveFeature->y = psCurr->y - psCurr->psStats->baseBreadth * TILE_UNITS / 2;
-    //		psSaveFeature->z = psCurr->z;
-
-    psSaveFeature->x = psCurr->x;
-    psSaveFeature->y = psCurr->y;
-    psSaveFeature->z = psCurr->z;
-
-    psSaveFeature->direction = psCurr->direction;
-    psSaveFeature->inFire = psCurr->inFire;
-    psSaveFeature->burnDamage = psCurr->burnDamage;
-    for (UDWORD i = 0; i < MAX_PLAYERS; i++) psSaveFeature->visible[i] = psCurr->visible[i];
-
-    //		psSaveFeature->featureInc = psCurr->psStats - asFeatureStats;
-    psSaveFeature = (SAVE_FEATURE *) ((uint8_t *) psSaveFeature + sizeof(SAVE_FEATURE));
-  }
-
-  /* Write the data to the file */
-  FILE *pFile = fopen(pFileName, "wb");
-  if (!pFile)
-  {
-    Fatal("Couldn't open file %s", pFileName);
-    goto error;
-  }
-  if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
-  {
-    Fatal("Write failed for %s", pFileName);
-    goto error;
-  }
-  if (fclose(pFile) != 0)
-  {
-    Fatal("Couldn't close %s", pFileName);
-    goto error;
-  }
-
-  if (pFileData != nullptr)
-    free(pFileData);
-  return TRUE;
-
-error:
-  if (pFileData != nullptr)
-    free(pFileData);
-  return FALSE;
-}
 
 BOOL loadSaveTemplate(uint8_t *pFileData, UDWORD filesize)
 {
@@ -6447,105 +5589,6 @@ error:
   return FALSE;
 }
 
-/*
-Writes the linked list of templates for each player to a file
-*/
-BOOL writeTemplateFile(char *pFileName)
-{
-  UDWORD player, totalTemplates = 0;
-  DROID_TEMPLATE *psCurr;
-  UDWORD i;
-
-  //total all the droids in the world
-  for (player = 0; player < MAX_PLAYERS; player++) { for (psCurr = apsDroidTemplates[player]; psCurr != nullptr; psCurr = psCurr->psNext) totalTemplates++; }
-
-  /* Allocate the data buffer */
-  UDWORD fileSize = TEMPLATE_HEADER_SIZE + totalTemplates * sizeof(SAVE_TEMPLATE);
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (pFileData == nullptr)
-  {
-    Fatal("Out of memory");
-    return FALSE;
-  }
-
-  /* Put the file header on the file */
-  auto psHeader = (TEMPLATE_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 't';
-  psHeader->aFileType[1] = 'e';
-  psHeader->aFileType[2] = 'm';
-  psHeader->aFileType[3] = 'p';
-  psHeader->version = CURRENT_VERSION_NUM;
-  psHeader->quantity = totalTemplates;
-
-  auto psSaveTemplate = (SAVE_TEMPLATE *) (pFileData + TEMPLATE_HEADER_SIZE);
-
-  /* Put the template data into the buffer */
-  for (player = 0; player < MAX_PLAYERS; player++)
-  {
-    for (psCurr = apsDroidTemplates[player]; psCurr != nullptr; psCurr = psCurr->psNext)
-    {
-      //strcpy(psSaveTemplate->name, psCurr->pName);
-      strcpy(psSaveTemplate->name, psCurr->aName);
-
-      psSaveTemplate->ref = psCurr->ref;
-      psSaveTemplate->player = player;
-      psSaveTemplate->droidType = static_cast<uint8_t>(psCurr->droidType);
-      psSaveTemplate->multiPlayerID = psCurr->multiPlayerID;
-#ifdef NEW_SAVE_V14
-      //			if (player == 0)
-      //			{
-      //				DebugTrace("saving %s %d \n",psCurr->aName,psCurr->multiPlayerID));
-      //			}
-#endif
-      //for (i=0; i < DROID_MAXCOMP; i++) not interested in first comp - COMP_UNKNOWN
-      for (i = 1; i < DROID_MAXCOMP; i++)
-      {
-        if (!getNameFromComp(i, psSaveTemplate->asParts[i], psCurr->asParts[i]))
-
-          //ignore this record
-          break;
-      }
-      //continue;
-      psSaveTemplate->numWeaps = psCurr->numWeaps;
-      for (i = 0; i < psCurr->numWeaps; i++)
-      {
-        if (!getNameFromComp(COMP_WEAPON, psSaveTemplate->asWeaps[i], psCurr->asWeaps[i]))
-
-          //ignore this record
-          //continue;
-          break;
-      }
-      psSaveTemplate = (SAVE_TEMPLATE *) ((uint8_t *) psSaveTemplate + sizeof(SAVE_TEMPLATE));
-    }
-  }
-
-  /* Write the data to the file */
-  FILE *pFile = fopen(pFileName, "wb");
-  if (!pFile)
-  {
-    Fatal("Couldn't open file %s", pFileName);
-    goto error;
-  }
-  if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
-  {
-    Fatal("Write failed for %s", pFileName);
-    goto error;
-  }
-  if (fclose(pFile) != 0)
-  {
-    Fatal("Couldn't close %s", pFileName);
-    goto error;
-  }
-
-  if (pFileData != nullptr)
-    free(pFileData);
-  return TRUE;
-
-error:
-  if (pFileData != nullptr)
-    free(pFileData);
-  return FALSE;
-}
 
 // load up a terrain tile type map file
 BOOL loadTerrainTypeMap(uint8_t *pFileData, UDWORD filesize)
@@ -6595,39 +5638,6 @@ BOOL loadTerrainTypeMap(uint8_t *pFileData, UDWORD filesize)
   return TRUE;
 }
 
-// Write out the terrain type map
-static BOOL writeTerrainTypeMapFile(char *pFileName)
-{
-  // Calculate the file size
-  UDWORD fileSize = TILETYPE_HEADER_SIZE + sizeof(UWORD) * MAX_TILE_TEXTURES;
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (!pFileData)
-  {
-    Fatal("writeTerrainTypeMapFile: Out of memory");
-    return FALSE;
-  }
-
-  // Put the file header on the file
-  auto psHeader = (TILETYPE_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 't';
-  psHeader->aFileType[1] = 't';
-  psHeader->aFileType[2] = 'y';
-  psHeader->aFileType[3] = 'p';
-  psHeader->version = CURRENT_VERSION_NUM;
-  psHeader->quantity = MAX_TILE_TEXTURES;
-
-  auto pType = (UWORD *) (pFileData + TILETYPE_HEADER_SIZE);
-  for (UDWORD i = 0; i < MAX_TILE_TEXTURES; i++)
-  {
-    *pType = terrainTypes[i];
-    pType += 1;
-  }
-
-  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  free(pFileData);
-
-  return TRUE;
-}
 
 // load up component list file
 BOOL loadSaveCompList(uint8_t *pFileData, UDWORD filesize)
@@ -6743,145 +5753,6 @@ BOOL loadSaveCompListV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords, U
   return TRUE;
 }
 
-// Write out the current state of the Comp lists per player
-static BOOL writeCompListFile(char *pFileName)
-{
-  UDWORD i;
-  COMP_BASE_STATS *psStats;
-
-  // Calculate the file size
-  UDWORD totalComp = (numBodyStats + numWeaponStats + numConstructStats + numECMStats + numPropulsionStats + numSensorStats + numRepairStats + numBrainStats + numProgramStats) * MAX_PLAYERS;
-  UDWORD fileSize = COMPLIST_HEADER_SIZE + (sizeof(SAVE_COMPLIST) * totalComp);
-  //allocate the buffer space
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (!pFileData)
-  {
-    Fatal("writeCompListFile: Out of memory");
-    return FALSE;
-  }
-
-  // Put the file header on the file
-  auto psHeader = (COMPLIST_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 'c';
-  psHeader->aFileType[1] = 'm';
-  psHeader->aFileType[2] = 'p';
-  psHeader->aFileType[3] = 'l';
-  psHeader->version = CURRENT_VERSION_NUM;
-  psHeader->quantity = totalComp;
-
-  auto psSaveCompList = (SAVE_COMPLIST *) (pFileData + COMPLIST_HEADER_SIZE);
-
-  //save each type of comp
-  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
-  {
-    for (i = 0; i < numBodyStats; i++)
-    {
-      psStats = static_cast<COMP_BASE_STATS *>(&asBodyStats[i]);
-
-      strcpy(psSaveCompList->name, psStats->pName);
-
-      psSaveCompList->type = COMP_BODY;
-      psSaveCompList->player = static_cast<uint8_t>(player);
-      psSaveCompList->state = apCompLists[player][COMP_BODY][i];
-      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
-    }
-    for (i = 0; i < numWeaponStats; i++)
-    {
-      psStats = static_cast<COMP_BASE_STATS *>(&asWeaponStats[i]);
-
-      strcpy(psSaveCompList->name, psStats->pName);
-
-      psSaveCompList->type = COMP_WEAPON;
-      psSaveCompList->player = static_cast<uint8_t>(player);
-      psSaveCompList->state = apCompLists[player][COMP_WEAPON][i];
-      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
-    }
-    for (i = 0; i < numConstructStats; i++)
-    {
-      psStats = static_cast<COMP_BASE_STATS *>(&asConstructStats[i]);
-
-      strcpy(psSaveCompList->name, psStats->pName);
-
-      psSaveCompList->type = COMP_CONSTRUCT;
-      psSaveCompList->player = static_cast<uint8_t>(player);
-      psSaveCompList->state = apCompLists[player][COMP_CONSTRUCT][i];
-      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
-    }
-    for (i = 0; i < numECMStats; i++)
-    {
-      psStats = static_cast<COMP_BASE_STATS *>(&asECMStats[i]);
-
-      strcpy(psSaveCompList->name, psStats->pName);
-
-      psSaveCompList->type = COMP_ECM;
-      psSaveCompList->player = static_cast<uint8_t>(player);
-      psSaveCompList->state = apCompLists[player][COMP_ECM][i];
-      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
-    }
-    for (i = 0; i < numPropulsionStats; i++)
-    {
-      psStats = static_cast<COMP_BASE_STATS *>(&asPropulsionStats[i]);
-
-      strcpy(psSaveCompList->name, psStats->pName);
-
-      psSaveCompList->type = COMP_PROPULSION;
-      psSaveCompList->player = static_cast<uint8_t>(player);
-      psSaveCompList->state = apCompLists[player][COMP_PROPULSION][i];
-      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
-    }
-    for (i = 0; i < numSensorStats; i++)
-    {
-      psStats = static_cast<COMP_BASE_STATS *>(&asSensorStats[i]);
-
-      strcpy(psSaveCompList->name, psStats->pName);
-
-      psSaveCompList->type = COMP_SENSOR;
-      psSaveCompList->player = static_cast<uint8_t>(player);
-      psSaveCompList->state = apCompLists[player][COMP_SENSOR][i];
-      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
-    }
-    for (i = 0; i < numRepairStats; i++)
-    {
-      psStats = static_cast<COMP_BASE_STATS *>(&asRepairStats[i]);
-
-      strcpy(psSaveCompList->name, psStats->pName);
-
-      psSaveCompList->type = COMP_REPAIRUNIT;
-      psSaveCompList->player = static_cast<uint8_t>(player);
-      psSaveCompList->state = apCompLists[player][COMP_REPAIRUNIT][i];
-      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
-    }
-    for (i = 0; i < numBrainStats; i++)
-    {
-      psStats = static_cast<COMP_BASE_STATS *>(&asBrainStats[i]);
-
-      strcpy(psSaveCompList->name, psStats->pName);
-
-      psSaveCompList->type = COMP_BRAIN;
-      psSaveCompList->player = static_cast<uint8_t>(player);
-      psSaveCompList->state = apCompLists[player][COMP_BRAIN][i];
-      psSaveCompList = (SAVE_COMPLIST *) ((uint8_t *) psSaveCompList + sizeof(SAVE_COMPLIST));
-    }
-    /*for(i = 0; i < numProgramStats; i++)
-    {
-      psStats = (COMP_BASE_STATS *)(asProgramStats + i);
-#ifdef HASH_NAMES
-      psSaveCompList->NameHash=psStats->NameHash;
-#else
-      strcpy(psSaveCompList->name, psStats->pName);
-#endif
-      psSaveCompList->type = COMP_PROGRAM;
-      psSaveCompList->player = (uint8_t)player;
-      psSaveCompList->state = apCompLists[player][COMP_PROGRAM][i];
-      psSaveCompList = (SAVE_COMPLIST *)((uint8_t *)psSaveCompList + sizeof(SAVE_COMPLIST));
-    }*/
-  }
-
-  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  free(pFileData);
-
-  return TRUE;
-}
 
 // load up structure type list file
 BOOL loadSaveStructTypeList(uint8_t *pFileData, UDWORD filesize)
@@ -7002,48 +5873,6 @@ BOOL loadSaveStructTypeListV(uint8_t *pFileData, UDWORD filesize, UDWORD numReco
   return TRUE;
 }
 
-// Write out the current state of the Struct Type List per player
-static BOOL writeStructTypeListFile(char *pFileName)
-{
-  // Calculate the file size
-  UDWORD fileSize = STRUCTLIST_HEADER_SIZE + (sizeof(SAVE_STRUCTLIST) * numStructureStats * MAX_PLAYERS);
-
-  //allocate the buffer space
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (!pFileData)
-  {
-    Fatal("writeStructTypeListFile: Out of memory");
-    return FALSE;
-  }
-
-  // Put the file header on the file
-  auto psHeader = (STRUCTLIST_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 's';
-  psHeader->aFileType[1] = 't';
-  psHeader->aFileType[2] = 'r';
-  psHeader->aFileType[3] = 'l';
-  psHeader->version = CURRENT_VERSION_NUM;
-  psHeader->quantity = numStructureStats * MAX_PLAYERS;
-
-  auto psSaveStructList = (SAVE_STRUCTLIST *) (pFileData + STRUCTLIST_HEADER_SIZE);
-  //save each type of struct type
-  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
-  {
-    STRUCTURE_STATS *psStats = asStructureStats;
-    for (UDWORD i = 0; i < numStructureStats; i++, psStats++)
-    {
-      strcpy(psSaveStructList->name, psStats->pName);
-      psSaveStructList->state = apStructTypeLists[player][i];
-      psSaveStructList->player = static_cast<uint8_t>(player);
-      psSaveStructList = (SAVE_STRUCTLIST *) ((uint8_t *) psSaveStructList + sizeof(SAVE_STRUCTLIST));
-    }
-  }
-
-  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  free(pFileData);
-
-  return TRUE;
-}
 
 // load up saved research file
 BOOL loadSaveResearch(uint8_t *pFileData, UDWORD filesize)
@@ -7180,50 +6009,6 @@ BOOL loadSaveResearchV(uint8_t *pFileData, UDWORD filesize, UDWORD numRecords)
   return TRUE;
 }
 
-// Write out the current state of the Research per player
-static BOOL writeResearchFile(char *pFileName)
-{
-  // Calculate the file size
-  UDWORD fileSize = RESEARCH_HEADER_SIZE + (sizeof(SAVE_RESEARCH) * numResearch);
-
-  //allocate the buffer space
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (!pFileData)
-  {
-    Fatal("writeResearchFile: Out of memory");
-    return FALSE;
-  }
-
-  // Put the file header on the file
-  auto psHeader = (RESEARCH_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 'r';
-  psHeader->aFileType[1] = 'e';
-  psHeader->aFileType[2] = 's';
-  psHeader->aFileType[3] = 'h';
-  psHeader->version = CURRENT_VERSION_NUM;
-  psHeader->quantity = numResearch;
-
-  auto psSaveResearch = (SAVE_RESEARCH *) (pFileData + RESEARCH_HEADER_SIZE);
-  //save each type of reesearch
-  RESEARCH *psStats = asResearch;
-  for (UDWORD i = 0; i < numResearch; i++, psStats++)
-  {
-    strcpy(psSaveResearch->name, psStats->pName);
-
-    for (UDWORD player = 0; player < MAX_PLAYERS; player++)
-    {
-      psSaveResearch->possible[player] = static_cast<uint8_t>(IsResearchPossible(&asPlayerResList[player][i]));
-      psSaveResearch->researched[player] = static_cast<uint8_t>(asPlayerResList[player][i].ResearchStatus & RESBITS);
-      psSaveResearch->currentPoints[player] = asPlayerResList[player][i].currentPoints;
-    }
-    psSaveResearch = (SAVE_RESEARCH *) ((uint8_t *) psSaveResearch + sizeof(SAVE_RESEARCH));
-  }
-
-  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  free(pFileData);
-
-  return TRUE;
-}
 
 //#ifdef NEW_SAVE //V11 Save
 // load up saved message file
@@ -7330,89 +6115,6 @@ BOOL loadSaveMessageV(uint8_t *pFileData, UDWORD filesize, UDWORD numMessages, U
   return TRUE;
 }
 
-// Write out the current messages per player
-static BOOL writeMessageFile(char *pFileName)
-{
-  UDWORD player;
-  MESSAGE *psMessage;
-  PROXIMITY_DISPLAY *psProx;
-  UDWORD numMessages = 0;
-  VIEWDATA *pViewData;
-
-  // Calculate the file size
-  for (player = 0; player < MAX_PLAYERS; player++) { for (psMessage = apsMessages[player]; psMessage != nullptr; psMessage = psMessage->psNext) numMessages++; }
-
-  UDWORD fileSize = MESSAGE_HEADER_SIZE + (sizeof(SAVE_MESSAGE) * numMessages);
-
-  //allocate the buffer space
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (!pFileData)
-  {
-    Fatal("writeMessageFile: Out of memory");
-    return FALSE;
-  }
-
-  // Put the file header on the file
-  auto psHeader = (MESSAGE_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 'm';
-  psHeader->aFileType[1] = 'e';
-  psHeader->aFileType[2] = 's';
-  psHeader->aFileType[3] = 's';
-  psHeader->version = CURRENT_VERSION_NUM;
-  psHeader->quantity = numMessages;
-
-  auto psSaveMessage = (SAVE_MESSAGE *) (pFileData + MESSAGE_HEADER_SIZE);
-  //save each type of reesearch
-  for (player = 0; player < MAX_PLAYERS; player++)
-  {
-    psMessage = apsMessages[player];
-    for (psMessage = apsMessages[player]; psMessage != nullptr; psMessage = psMessage->psNext)
-    {
-      psSaveMessage->type = psMessage->type;//The type of message
-      if (psMessage->type == MSG_PROXIMITY)
-      {
-        //get the matching proximity message
-        for (psProx = apsProxDisp[player]; psProx != nullptr; psProx = psProx->psNext)
-        {
-          //compare the pointers
-          if (psProx->psMessage == psMessage) break;
-        }
-        ASSERT_TEXT(psProx != NULL, "Save message; proximity display not found for message");
-
-        if (psProx->type == POS_PROXDATA)
-        {
-          //message has viewdata so store the name
-          psSaveMessage->bObj = FALSE;
-          pViewData = (VIEWDATA *) psMessage->pViewData;
-          ASSERT_TEXT(strlen(pViewData->pName) < MAX_STR_SIZE, "writeMessageFile; viewdata pName Error");
-          strcpy(psSaveMessage->name, pViewData->pName);//Pointer to view data - if any - should be some!
-        }
-        else
-        {
-          //message has object so store ObjectId
-          psSaveMessage->bObj = TRUE;
-          auto psObj = (BASE_OBJECT *) psMessage->pViewData;
-          psSaveMessage->objId = psObj->id;//should be unique for these objects
-        }
-      }
-      else
-      {
-        psSaveMessage->bObj = FALSE;
-        pViewData = (VIEWDATA *) psMessage->pViewData;
-        ASSERT_TEXT(strlen(pViewData->pName) < MAX_STR_SIZE, "writeMessageFile; viewdata pName Error");
-        strcpy(psSaveMessage->name, pViewData->pName);//Pointer to view data - if any - should be some!
-      }
-      psSaveMessage->read = psMessage->read;//flag to indicate whether message has been read
-      psSaveMessage->player = psMessage->player;//which player this message belongs to
-      psSaveMessage = (SAVE_MESSAGE *) ((uint8_t *) psSaveMessage + sizeof(SAVE_MESSAGE));
-    }
-  }
-
-  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  free(pFileData);
-
-  return TRUE;
-}
 
 //#endif
 
@@ -7653,135 +6355,6 @@ BOOL loadSaveFlagV(uint8_t *pFileData, UDWORD filesize, UDWORD numflags, UDWORD 
   return TRUE;
 }
 
-// Write out the current flags per player
-static BOOL writeFlagFile(char *pFileName)
-{
-  FACTORY *psFactory;
-  UDWORD player;
-  FLAG_POSITION *psflag;
-  UDWORD numflags = 0;
-
-  // Calculate the file size
-  for (player = 0; player < MAX_PLAYERS; player++) { for (psflag = apsFlagPosLists[player]; psflag != nullptr; psflag = psflag->psNext) numflags++; }
-  //and add the delivery points not in the list
-  for (player = 0; player < MAX_PLAYERS; player++)
-  {
-    for (STRUCTURE* psStruct : apsStructLists[player])
-    {
-      if (psStruct->pFunctionality)
-      {
-        switch (psStruct->pStructureType->type)
-        {
-          case REF_FACTORY:
-          case REF_CYBORG_FACTORY:
-          case REF_VTOL_FACTORY:
-            psFactory = ((FACTORY *) psStruct->pFunctionality);
-            //if there is a commander then has been temporarily removed
-            //so put it back
-            if (psFactory->psCommander)
-            {
-              psflag = psFactory->psAssemblyPoint;
-              if (psflag != nullptr) numflags++;
-            }
-            break;
-          default:
-            break;
-        }
-      }
-    }
-  }
-
-  UDWORD fileSize = FLAG_HEADER_SIZE + (sizeof(SAVE_FLAG) * numflags);
-
-  //allocate the buffer space
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (!pFileData)
-  {
-    Fatal("writeflagFile: Out of memory");
-    return FALSE;
-  }
-
-  // Put the file header on the file
-  auto psHeader = (FLAG_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 'f';
-  psHeader->aFileType[1] = 'l';
-  psHeader->aFileType[2] = 'a';
-  psHeader->aFileType[3] = 'g';
-  psHeader->version = CURRENT_VERSION_NUM;
-  psHeader->quantity = numflags;
-
-  auto psSaveflag = (SAVE_FLAG *) (pFileData + FLAG_HEADER_SIZE);
-  //save each type of reesearch
-  for (player = 0; player < MAX_PLAYERS; player++)
-  {
-    psflag = apsFlagPosLists[player];
-    for (psflag = apsFlagPosLists[player]; psflag != nullptr; psflag = psflag->psNext)
-    {
-      psSaveflag->type = psflag->type;//The type of flag
-      psSaveflag->frameNumber = psflag->frameNumber;//when the Position was last drawn
-      psSaveflag->screenX = psflag->screenX;//screen coords and radius of Position imd
-      psSaveflag->screenY = psflag->screenY;
-      psSaveflag->screenR = psflag->screenR;
-      psSaveflag->player = psflag->player;//which player the Position belongs to
-      psSaveflag->selected = psflag->selected;//flag to indicate whether the Position
-      psSaveflag->coords = psflag->coords;//the world coords of the Position
-      psSaveflag->factoryInc = psflag->factoryInc;//indicates whether the first, second etc factory
-      psSaveflag->factoryType = psflag->factoryType;//indicates whether standard, cyborg or vtol factory
-      if (psflag->factoryType == REPAIR_FLAG)
-        //get repair facility id
-        psSaveflag->repairId = getRepairIdFromFlag(psflag);
-      psSaveflag = (SAVE_FLAG *) ((uint8_t *) psSaveflag + sizeof(SAVE_FLAG));
-    }
-  }
-  //and add the delivery points not in the list
-  for (player = 0; player < MAX_PLAYERS; player++)
-  {
-    for (STRUCTURE* psStruct : apsStructLists[player])
-    {
-      if (psStruct->pFunctionality)
-      {
-        switch (psStruct->pStructureType->type)
-        {
-          case REF_FACTORY:
-          case REF_CYBORG_FACTORY:
-          case REF_VTOL_FACTORY:
-            psFactory = ((FACTORY *) psStruct->pFunctionality);
-            //if there is a commander then has been temporarily removed
-            //so put it back
-            if (psFactory->psCommander)
-            {
-              psflag = psFactory->psAssemblyPoint;
-              if (psflag != nullptr)
-              {
-                psSaveflag->type = POS_TEMPDELIVERY;//The type of flag
-                psSaveflag->frameNumber = psflag->frameNumber;//when the Position was last drawn
-                psSaveflag->screenX = psflag->screenX;//screen coords and radius of Position imd
-                psSaveflag->screenY = psflag->screenY;
-                psSaveflag->screenR = psflag->screenR;
-                psSaveflag->player = psflag->player;//which player the Position belongs to
-                psSaveflag->selected = psflag->selected;//flag to indicate whether the Position
-                psSaveflag->coords = psflag->coords;//the world coords of the Position
-                psSaveflag->factoryInc = psflag->factoryInc;//indicates whether the first, second etc factory
-                psSaveflag->factoryType = psflag->factoryType;//indicates whether standard, cyborg or vtol factory
-                if (psflag->factoryType == REPAIR_FLAG)
-                  //get repair facility id
-                  psSaveflag->repairId = getRepairIdFromFlag(psflag);
-                psSaveflag = (SAVE_FLAG *) ((uint8_t *) psSaveflag + sizeof(SAVE_FLAG));
-              }
-            }
-            break;
-          default:
-            break;
-        }
-      }
-    }
-  }
-
-  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  free(pFileData);
-
-  return TRUE;
-}
 
 //#endif
 
@@ -7836,52 +6409,6 @@ BOOL loadSaveProductionV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
   return TRUE;
 }
 
-// Write out the current production figures for factories
-static BOOL writeProductionFile(char *pFileName)
-{
-  //PRODUCTION_RUN		asProductionRun[NUM_FACTORY_TYPES][MAX_FACTORY][MAX_PROD_RUN];
-
-  UDWORD fileSize = PRODUCTION_HEADER_SIZE + (sizeof(SAVE_PRODUCTION) * NUM_FACTORY_TYPES * MAX_FACTORY * MAX_PROD_RUN);
-
-  //allocate the buffer space
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (!pFileData)
-  {
-    Fatal("writeProductionFile: Out of memory");
-    return FALSE;
-  }
-
-  // Put the file header on the file
-  auto psHeader = (PRODUCTION_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 'p';
-  psHeader->aFileType[1] = 'r';
-  psHeader->aFileType[2] = 'o';
-  psHeader->aFileType[3] = 'd';
-  psHeader->version = CURRENT_VERSION_NUM;
-
-  auto psSaveProduction = (SAVE_PRODUCTION *) (pFileData + PRODUCTION_HEADER_SIZE);
-  //save each production run
-  for (UDWORD factoryType = 0; factoryType < NUM_FACTORY_TYPES; factoryType++)
-  {
-    for (UDWORD factoryNum = 0; factoryNum < MAX_FACTORY; factoryNum++)
-    {
-      for (UDWORD runNum = 0; runNum < MAX_PROD_RUN; runNum++)
-      {
-        PRODUCTION_RUN *psCurrentProd = &asProductionRun[factoryType][factoryNum][runNum];
-        psSaveProduction->quantity = psCurrentProd->quantity;
-        psSaveProduction->built = psCurrentProd->built;
-        psSaveProduction->multiPlayerID = UDWORD_MAX;
-        if (psCurrentProd->psTemplate != nullptr) psSaveProduction->multiPlayerID = psCurrentProd->psTemplate->multiPlayerID;
-        psSaveProduction = (SAVE_PRODUCTION *) ((uint8_t *) psSaveProduction + sizeof(SAVE_PRODUCTION));
-      }
-    }
-  }
-
-  if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  free(pFileData);
-
-  return TRUE;
-}
 
 //#endif
 
@@ -8018,73 +6545,6 @@ BOOL loadSaveStructLimitsV(uint8_t *pFileData, UDWORD filesize, UDWORD numLimits
   return TRUE;
 }
 
-/*
-Writes the list of structure limits to a file
-*/
-BOOL writeStructLimitsFile(char *pFileName)
-{
-  UDWORD totalLimits = numStructureStats * MAX_PLAYERS;
-
-  // Allocate the data buffer 
-  UDWORD fileSize = STRUCTLIMITS_HEADER_SIZE + (totalLimits * (sizeof(SAVE_STRUCTLIMITS)));
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (pFileData == nullptr)
-  {
-    Fatal("Out of memory");
-    return FALSE;
-  }
-
-  // Put the file header on the file 
-  auto psHeader = (STRUCTLIMITS_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 'l';
-  psHeader->aFileType[1] = 'm';
-  psHeader->aFileType[2] = 't';
-  psHeader->aFileType[3] = 's';
-  psHeader->version = CURRENT_VERSION_NUM;
-  psHeader->quantity = totalLimits;
-
-  auto psSaveLimit = (SAVE_STRUCTLIMITS *) (pFileData + STRUCTLIMITS_HEADER_SIZE);
-
-  // Put the data into the buffer 
-  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
-  {
-    STRUCTURE_STATS *psStructStats = asStructureStats;
-    for (UDWORD i = 0; i < numStructureStats; i++, psStructStats++)
-    {
-      strcpy(psSaveLimit->name, psStructStats->pName);
-      psSaveLimit->limit = asStructLimits[player][i].limit;
-      psSaveLimit->player = static_cast<uint8_t>(player);
-      psSaveLimit = (SAVE_STRUCTLIMITS *) ((uint8_t *) psSaveLimit + sizeof(SAVE_STRUCTLIMITS));
-    }
-  }
-
-  // Write the data to the file 
-  FILE *pFile = fopen(pFileName, "wb");
-  if (!pFile)
-  {
-    Fatal("Couldn't open file %s", pFileName);
-    goto error;
-  }
-  if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
-  {
-    Fatal("Write failed for %s", pFileName);
-    goto error;
-  }
-  if (fclose(pFile) != 0)
-  {
-    Fatal("Couldn't close %s", pFileName);
-    goto error;
-  }
-
-  if (pFileData != nullptr)
-    free(pFileData);
-  return TRUE;
-
-error:
-  if (pFileData != nullptr)
-    free(pFileData);
-  return FALSE;
-}
 
 BOOL loadSaveCommandLists(uint8_t *pFileData, UDWORD filesize)
 {
@@ -8131,99 +6591,7 @@ BOOL loadSaveCommandListsV(uint8_t *pFileData, UDWORD filesize, UDWORD numDroids
   return TRUE;
 }
 
-/*
-Writes the command lists to a file
-*/
-BOOL writeCommandLists(char *pFileName)
-{
-  /*not list
-  //total all the droids in the commndlists
-  for (player = 0; player < MAX_PLAYERS; player++)
-  {
-    for (psDroid = apsCmdDesignator[player]; psDroid != NULL; psDroid = psDroid->psNext)
-    {
-      totalDroids++;
-    }
-  }
-*/
-  UDWORD totalDroids = MAX_PLAYERS;
 
-  // Allocate the data buffer 
-  UDWORD fileSize = COMMAND_HEADER_SIZE + (totalDroids * (sizeof(SAVE_COMMAND)));
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-  if (pFileData == nullptr)
-  {
-    Fatal("Out of memory");
-    return FALSE;
-  }
-
-  // Put the file header on the file 
-  auto psHeader = (COMMAND_SAVEHEADER *) pFileData;
-  psHeader->aFileType[0] = 'c';
-  psHeader->aFileType[1] = 'm';
-  psHeader->aFileType[2] = 'n';
-  psHeader->aFileType[3] = 'd';
-  psHeader->version = CURRENT_VERSION_NUM;
-  psHeader->quantity = totalDroids;
-
-  auto psSaveCommand = (SAVE_COMMAND *) (pFileData + COMMAND_HEADER_SIZE);
-
-  // Put the data into the buffer 
-  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
-  {
-    /*not list
-        for (psDroid = apsCmdDesignation[player]; psDroid != NULL; psDroid = psDroid->psNext)
-        {
-          psSaveCommand->droidID = psDroid->id;
-          psSaveCommand = (SAVE_COMMAND*)((uint8_t *)psSaveCommand + sizeof(SAVE_COMMAND));
-        }
-    */
-    DROID *psDroid = cmdDroidGetDesignator(player);
-    if (psDroid != nullptr) psSaveCommand->droidID = psDroid->id;
-    else psSaveCommand->droidID = UDWORD_MAX;
-    psSaveCommand = (SAVE_COMMAND *) ((uint8_t *) psSaveCommand + sizeof(SAVE_COMMAND));
-  }
-
-  // Write the data to the file 
-  FILE *pFile = fopen(pFileName, "wb");
-  if (!pFile)
-  {
-    Fatal("Couldn't open file %s", pFileName);
-    goto error;
-  }
-  if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
-  {
-    Fatal("Write failed for %s", pFileName);
-    goto error;
-  }
-  if (fclose(pFile) != 0)
-  {
-    Fatal("Couldn't close %s", pFileName);
-    goto error;
-  }
-
-  if (pFileData != nullptr)
-    free(pFileData);
-  return TRUE;
-
-error:
-  if (pFileData != nullptr)
-    free(pFileData);
-  return FALSE;
-}
-
-// write the event state to a file on disk
-static BOOL writeScriptState(char *pFileName)
-{
-  uint8_t *pBuffer;
-  UDWORD fileSize;
-
-  if (!eventSaveState(3, &pBuffer, &fileSize)) return FALSE;
-
-  if (!saveFile(pFileName, pBuffer, fileSize)) return FALSE;
-  free(pBuffer);
-  return TRUE;
-}
 
 #endif
 

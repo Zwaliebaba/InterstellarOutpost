@@ -114,13 +114,11 @@ extern BOOL loadScriptState(char* pFileName);
 //direct access for forceloader
 extern BOOL gameLoad(uint8_t* pFileData, UDWORD filesize);
 
-extern BOOL saveGame(char* aFileName, SDWORD saveType);
+// the name of the .gam file the level loader should load data from
+extern char saveGameName[256];
 
 // Get the campaign number for loadGameInit game
 extern UDWORD getCampaign(char* pGameToLoad, BOOL* bSkipCDCheck);
-
-/*calls windows find file tree*/
-extern BOOL getSaveGameName(const char* pName);
 
 /*set validty keys for save game debugging*/
 extern void game_SetValidityKey(UDWORD keys);

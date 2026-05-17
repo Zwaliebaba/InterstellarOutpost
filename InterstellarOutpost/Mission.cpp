@@ -38,7 +38,6 @@
 #include "LegacyAudio.h"
 #include "audio_id.h"
 #include "game.h"
-#include "loadsave.h"
 #include "mission.h"
 #include "multiplay.h"
 #include "pieBlitFunc.h"
@@ -49,7 +48,6 @@
 #include <vector>
 
 #define		IDMISSIONRES_TXT		11004
-#define     IDMISSIONRES_LOAD		11005
 #define     IDMISSIONRES_CONTINUE	11008
 
 #define		IDMISSIONRES_BACKFORM	11013
@@ -2788,31 +2786,10 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
       widgAddButton(psWScreen, &sButInit);
     }
 
-#ifndef COVERMOUNT
-    /* Only add save option if in the game for real, ie, not fastplay. 
-        And the player hasn't just completed the whole game
-        Don't add save option if just lost and in debug mode*/
-    if (!GetInFastPlay() && !testPlayerHasWon() && !(testPlayerHasLost() && getDebugMappingStatus()))
-    {
-      //save
-      sButInit.id = IDMISSIONRES_SAVE;
-      sButInit.x = MISSION_1_X;
-      sButInit.y = MISSION_1_Y;
-      sButInit.pText = strresGetString(psStringRes, STR_MR_SAVE_GAME);//"Save Game";
-      widgAddButton(psWScreen, &sButInit);
-    }
-#endif
   }
   else
   {
-#ifndef COVERMOUNT
-    //load
-    sButInit.id = IDMISSIONRES_LOAD;
-    sButInit.x = MISSION_1_X;
-    sButInit.y = MISSION_1_Y;
-    sButInit.pText = strresGetString(psStringRes, STR_MR_LOAD_GAME);//"Load Saved Game";
-    widgAddButton(psWScreen, &sButInit);
-#endif		//quit
+    //quit
     sButInit.id = IDMISSIONRES_QUIT;
     sButInit.x = MISSION_2_X;
     sButInit.y = MISSION_2_Y;
@@ -2859,18 +2836,6 @@ void intRunMissionResult()
 {
   pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);
   frameSetCursorFromRes(IDC_DEFAULT);
-
-  if (bLoadSaveUp)
-    if (runLoadSave(FALSE))// check for file name.
-      if (strlen(sRequestResult))
-      {
-        DebugTrace("Returned {}", sRequestResult);
-        if (!bRequestLoad)
-        {
-          saveGame(sRequestResult, GTYPE_SAVE_START);
-          addConsoleMessage(strresGetString(psStringRes, STR_GAME_SAVED), LEFT_JUSTIFY);
-        }
-      }
 }
 
 void missionCDCancelPressed(void) { intAddMissionResult(g_bMissionResult, TRUE); }
@@ -2909,45 +2874,13 @@ void missionContineButtonPressed(void)
 
 void intProcessMissionResult(UDWORD id)
 {
-  W_BUTINIT sButInit;
-
     switch (id)
     {
-      case IDMISSIONRES_LOAD:
-        // throw up some filerequester
-        addLoadSave(LOAD_MISSIONEND, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_LOAD_GAME)/*"Load Game"*/);
-        break;
-      case IDMISSIONRES_SAVE:
-        addLoadSave(SAVE_MISSIONEND, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_SAVE_GAME)/*"Save Game"*/);
-
-        if (widgGetFromID(psWScreen, IDMISSIONRES_QUIT) == nullptr)
-        {
-          //Add Quit Button now save has been pressed
-          memset(&sButInit, 0, sizeof(W_BUTINIT));
-          sButInit.formID = IDMISSIONRES_FORM;
-          sButInit.style = WBUT_PLAIN | WBUT_TXTCENTRE;
-          sButInit.width = MISSION_TEXT_W;
-          sButInit.height = MISSION_TEXT_H;
-          sButInit.FontID = WFont;
-          sButInit.pTip = nullptr;
-          sButInit.pDisplay = displayTextOption;
-          sButInit.id = IDMISSIONRES_QUIT;
-          sButInit.x = MISSION_3_X;
-          sButInit.y = MISSION_3_Y;
-          sButInit.pText = strresGetString(psStringRes, STR_MR_QUIT_TO_MAIN);
-          widgAddButton(psWScreen, &sButInit);
-        }
-        break;
-
       case IDMISSIONRES_QUIT:
         // catered for by hci.c.
         break;
 
       case IDMISSIONRES_CONTINUE:
-        if (bLoadSaveUp)
-          closeLoadSave();				// close save interface if it's up.
-
-      /* check correct CD in drive */
         missionContineButtonPressed();
         break;
 
