@@ -1,14 +1,58 @@
 {
   "tracks": [
-    /* Audio Configuration for the frontend. Alex Lee Feb98 */
-    { "file": "Beep1.wav", "volume": 30, "priority": 2, "range": 1800 },
-    { "file": "Beep2.wav", "volume": 30, "priority": 2, "range": 1800 },
-    { "file": "Beep4.wav", "volume": 30, "priority": 2, "range": 1800 },
-    { "file": "Beep5.wav", "volume": 30, "priority": 2, "range": 1800 },
-    { "file": "Beep6.wav", "volume": 30, "priority": 2, "range": 1800 },
-    { "file": "Beep7.wav", "volume": 30, "priority": 2, "range": 1800 },
-    { "file": "Beep8.wav", "volume": 30, "priority": 2, "range": 1800 },
-    { "file": "Beep9.wav", "volume": 30, "priority": 2, "range": 1800 },
-    { "file": "GmeShtDn.wav", "volume": 30, "priority": 2, "range": 1800 },
+    {
+      "file": "Beep1.wav",
+      "volume": 30,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "Beep2.wav",
+      "volume": 30,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "Beep4.wav",
+      "volume": 30,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "Beep5.wav",
+      "volume": 30,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "Beep6.wav",
+      "volume": 30,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "Beep7.wav",
+      "volume": 30,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "Beep8.wav",
+      "volume": 30,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "Beep9.wav",
+      "volume": 30,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "GmeShtDn.wav",
+      "volume": 30,
+      "priority": 2,
+      "range": 1800
+    }
   ]
 }

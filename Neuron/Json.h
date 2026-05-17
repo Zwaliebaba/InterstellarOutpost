@@ -5,12 +5,6 @@
 #include <vector>
 
 // A minimal JSON document model and reader.
-//
-// The reader is a small hand-written recursive-descent parser - it does not
-// depend on lex/yacc or any external library. It works on wide-character
-// data so it pairs directly with FileSys::TextFile. As a convenience for
-// hand-edited configuration files it also accepts "//" line comments,
-// "/* */" block comments and a trailing comma before a closing ] or }.
 
 enum class JsonType
 {

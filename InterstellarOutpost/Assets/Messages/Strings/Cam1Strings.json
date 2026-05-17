@@ -11,7 +11,7 @@
   "CAM1B_MSG3": "Investigate and secure the area.",
   "CAM1C_MSG1": "ALPHA BASE MISSION: The New Paradigm",
   "CAM1C_MSG2": "The New Paradigm control superior weapons technology.",
-  "CAM1C_MSG3": "They may have the synaptic link technology, it's vital we retrieve it.",
+  "CAM1C_MSG3": "They may have the synaptic link technology, it\u0027s vital we retrieve it.",
   "SUB1_1_MSG1": "TRANSPORT MISSION: Locate and Recover Artifacts",
   "SUB1_1_MSG2": "Load an attack force into the transport.",
   "SUB1_1_MSG3": "On landing, explore the ruins and recover any artifacts.",
@@ -56,7 +56,7 @@
   "BETA1_MSG3": "There is a better equipped force operating in this area.",
   "GAMMA_MSG1": "TEAM GAMMA UPDATE",
   "GAMMA_MSG2": "Nothing to report.",
-  "GAMMA_MSG3": "We've discovered no artifacts and encountered no hostiles.",
+  "GAMMA_MSG3": "We\u0027ve discovered no artifacts and encountered no hostiles.",
   "CAM1C_MSG4": "ALPHA BASE INTELLIGENCE REPORT: Enemy Attack",
   "CAM1C_MSG5": "We are detecting an enemy attack force at this location.",
   "CAM1C_MSG6": " ",
@@ -107,6 +107,6 @@
   "CAM1OUT_MSG2": "The Nexus Intruder Program was in the New Paradigm system.",
   "CAM1OUT_MSG3": "We recorded two conversations with it, extracts follow...",
   "CAM1OUT_MSG4": " ",
-  "CAM1OUT_MSG5": "We'll keep you informed of further developments",
+  "CAM1OUT_MSG5": "We\u0027ll keep you informed of further developments",
   "CAM1OUT_MSG6": "Commander you are to assist Team Beta"
 }

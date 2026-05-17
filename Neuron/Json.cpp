@@ -1,14 +1,19 @@
 #include "pch.h"
 #include "Json.h"
-
 #include <cmath>
 #include <cwchar>
+#include <limits>
 
 int JsonValue::AsInt(int fallback) const
 {
-  if (m_type != JsonType::Number)
+  if (m_type != JsonType::Number || !std::isfinite(m_number))
     return fallback;
-  return static_cast<int>(std::llround(m_number));
+
+  const long long rounded = std::llround(m_number);
+  if (rounded < static_cast<long long>(std::numeric_limits<int>::min()) || rounded > static_cast<long long>(std::numeric_limits<int>::max()))
+    return fallback;
+
+  return static_cast<int>(rounded);
 }
 
 namespace
@@ -76,6 +81,27 @@ namespace
     return -1;
   }
 
+  bool isDigit(wchar_t c) { return c >= L'0' && c <= L'9'; }
+
+  std::wstring describeChar(wchar_t c)
+  {
+    switch (c)
+    {
+      case L'\n': return L"\\n";
+      case L'\r': return L"\\r";
+      case L'\t': return L"\\t";
+      default:
+        break;
+    }
+
+    if (c >= 0x20 && c <= 0x7e)
+      return std::wstring(1, c);
+
+    wchar_t buffer[16] = {};
+    swprintf_s(buffer, L"U+%04X", static_cast<unsigned int>(c));
+    return buffer;
+  }
+
   // Hand-written recursive-descent JSON reader.
   class JsonReader
   {
@@ -84,10 +110,12 @@ namespace
 
     bool ParseDocument(JsonValue& out)
     {
-      SkipTrivia();
-      if (!ParseValue(out))
+      if (!SkipTrivia())
         return false;
-      SkipTrivia();
+      if (!ParseValue(out, 0))
+        return false;
+      if (!SkipTrivia())
+        return false;
       if (m_cur != m_end)
         return Fail(L"unexpected trailing characters");
       return true;
@@ -96,9 +124,12 @@ namespace
     const std::wstring& Error() const { return m_error; }
 
   private:
+    static constexpr int kMaxDepth = 256;
+
     const wchar_t* m_cur;
     const wchar_t* m_end;
     int m_line = 1;
+    int m_column = 1;
     std::wstring m_error;
 
     bool AtEnd() const { return m_cur >= m_end; }
@@ -107,63 +138,60 @@ namespace
     void Step()
     {
       if (*m_cur == L'\n')
+      {
         m_line++;
+        m_column = 1;
+      }
+      else
+      {
+        m_column++;
+      }
       m_cur++;
     }
 
     bool Fail(const std::wstring& message)
     {
       if (m_error.empty())
-        m_error = L"line " + std::to_wstring(m_line) + L": " + message;
+        m_error = L"line " + std::to_wstring(m_line) + L", column " + std::to_wstring(m_column) + L": " + message;
       return false;
     }
 
-    // Skip whitespace, "//" line comments and "/* */" block comments.
-    void SkipTrivia()
+    bool FailUnexpected(wchar_t c)
+    {
+      return Fail(L"unexpected character '" + describeChar(c) + L"'");
+    }
+
+    // Skip JSON whitespace.
+    bool SkipTrivia()
     {
       while (!AtEnd())
       {
         wchar_t c = Cur();
         if (c == L' ' || c == L'\t' || c == L'\r' || c == L'\n')
-        {
           Step();
-        }
-        else if (c == L'/' && m_cur + 1 < m_end && m_cur[1] == L'/')
-        {
-          while (!AtEnd() && Cur() != L'\n')
-            Step();
-        }
-        else if (c == L'/' && m_cur + 1 < m_end && m_cur[1] == L'*')
-        {
-          Step();
-          Step();
-          while (!AtEnd() && !(Cur() == L'*' && m_cur + 1 < m_end && m_cur[1] == L'/'))
-            Step();
-          if (!AtEnd())
-          {
-            Step();
-            Step();
-          }
-        }
         else
-        {
           break;
-        }
       }
+
+      return true;
     }
 
-    bool ParseValue(JsonValue& out)
+    bool ParseValue(JsonValue& out, int depth)
     {
-      SkipTrivia();
+      if (depth > kMaxDepth)
+        return Fail(L"maximum nesting depth exceeded");
+
+      if (!SkipTrivia())
+        return false;
       if (AtEnd())
         return Fail(L"unexpected end of input");
 
       switch (Cur())
       {
         case L'{':
-          return ParseObject(out);
+          return ParseObject(out, depth + 1);
         case L'[':
-          return ParseArray(out);
+          return ParseArray(out, depth + 1);
         case L'"':
         {
           std::wstring text;
@@ -180,18 +208,19 @@ namespace
         default:
         {
           wchar_t c = Cur();
-          if (c == L'-' || (c >= L'0' && c <= L'9'))
+          if (c == L'-' || isDigit(c))
             return ParseNumber(out);
-          return Fail(L"unexpected character");
+          return FailUnexpected(c);
         }
       }
     }
 
-    bool ParseObject(JsonValue& out)
+    bool ParseObject(JsonValue& out, int depth)
     {
       out.SetObject();
       Step(); // consume '{'
-      SkipTrivia();
+      if (!SkipTrivia())
+        return false;
       if (!AtEnd() && Cur() == L'}')
       {
         Step();
@@ -199,7 +228,8 @@ namespace
       }
       while (true)
       {
-        SkipTrivia();
+        if (!SkipTrivia())
+          return false;
         if (AtEnd() || Cur() != L'"')
           return Fail(L"expected string key in object");
 
@@ -207,26 +237,24 @@ namespace
         if (!ParseString(key))
           return false;
 
-        SkipTrivia();
+        if (!SkipTrivia())
+          return false;
         if (AtEnd() || Cur() != L':')
           return Fail(L"expected ':' after object key");
         Step(); // consume ':'
 
-        if (!ParseValue(out.AddMember(key)))
+        if (!ParseValue(out.AddMember(key), depth))
           return false;
 
-        SkipTrivia();
+        if (!SkipTrivia())
+          return false;
         if (AtEnd())
           return Fail(L"unterminated object");
         if (Cur() == L',')
         {
           Step();
-          SkipTrivia();
-          if (!AtEnd() && Cur() == L'}') // tolerate a trailing comma
-          {
-            Step();
-            return true;
-          }
+          if (!SkipTrivia())
+            return false;
           continue;
         }
         if (Cur() == L'}')
@@ -238,11 +266,12 @@ namespace
       }
     }
 
-    bool ParseArray(JsonValue& out)
+    bool ParseArray(JsonValue& out, int depth)
     {
       out.SetArray();
       Step(); // consume '['
-      SkipTrivia();
+      if (!SkipTrivia())
+        return false;
       if (!AtEnd() && Cur() == L']')
       {
         Step();
@@ -250,21 +279,18 @@ namespace
       }
       while (true)
       {
-        if (!ParseValue(out.AppendElement()))
+        if (!ParseValue(out.AppendElement(), depth))
           return false;
 
-        SkipTrivia();
+        if (!SkipTrivia())
+          return false;
         if (AtEnd())
           return Fail(L"unterminated array");
         if (Cur() == L',')
         {
           Step();
-          SkipTrivia();
-          if (!AtEnd() && Cur() == L']') // tolerate a trailing comma
-          {
-            Step();
-            return true;
-          }
+          if (!SkipTrivia())
+            return false;
           continue;
         }
         if (Cur() == L']')
@@ -340,25 +366,56 @@ namespace
     bool ParseNumber(JsonValue& out)
     {
       const wchar_t* start = m_cur;
+
       if (!AtEnd() && Cur() == L'-')
         Step();
-      while (!AtEnd())
+
+      if (AtEnd())
+        return Fail(L"invalid number");
+
+      if (Cur() == L'0')
       {
-        wchar_t c = Cur();
-        if ((c >= L'0' && c <= L'9') || c == L'.' || c == L'e' || c == L'E' || c == L'+' || c == L'-')
+        Step();
+        if (!AtEnd() && isDigit(Cur()))
+          return Fail(L"invalid number (leading zeros are not allowed)");
+      }
+      else if (Cur() >= L'1' && Cur() <= L'9')
+      {
+        while (!AtEnd() && isDigit(Cur()))
           Step();
-        else
-          break;
+      }
+      else
+      {
+        return Fail(L"invalid number");
+      }
+
+      if (!AtEnd() && Cur() == L'.')
+      {
+        Step();
+        if (AtEnd() || !isDigit(Cur()))
+          return Fail(L"invalid number");
+        while (!AtEnd() && isDigit(Cur()))
+          Step();
+      }
+
+      if (!AtEnd() && (Cur() == L'e' || Cur() == L'E'))
+      {
+        Step();
+        if (!AtEnd() && (Cur() == L'+' || Cur() == L'-'))
+          Step();
+        if (AtEnd() || !isDigit(Cur()))
+          return Fail(L"invalid number");
+        while (!AtEnd() && isDigit(Cur()))
+          Step();
       }
 
       std::wstring token(start, m_cur);
-      if (token.empty() || token == L"-")
-        return Fail(L"invalid number");
-
       wchar_t* parseEnd = nullptr;
       double value = wcstod(token.c_str(), &parseEnd);
       if (parseEnd != token.c_str() + token.size())
         return Fail(L"invalid number");
+      if (!std::isfinite(value))
+        return Fail(L"number out of range");
 
       out.SetNumber(value);
       return true;
