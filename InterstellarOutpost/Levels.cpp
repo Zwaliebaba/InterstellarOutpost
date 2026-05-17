@@ -3,7 +3,7 @@
 #include "Data.h"
 #include "HCI.h"
 #include "Init.h"
-#include "LevelInt.h"
+#include "Json.h"
 #include "Script.h"
 #include "ScriptTabs.h"
 #include "game.h"
@@ -28,24 +28,7 @@ LEVEL_DATASET* psCurrLevel;
 // dummy level data for single WRF loads
 LEVEL_DATASET sSingleWRF;
 
-// return values from the lexer
-char* pLevToken;
-SDWORD levVal;
 SDWORD levelLoadType;
-
-// modes for the parser
-enum
-{
-  LP_START,		// no input received
-  LP_LEVEL,		// level token received
-  LP_LEVELDONE,	// defined a level waiting for players/type/data
-  LP_PLAYERS,		// players token received
-  LP_TYPE,		// type token received
-  LP_DATASET,		// dataset token received
-  LP_WAITDATA,	// defining level data, waiting for data token
-  LP_DATA,		// data token received
-  LP_GAME,		// game token received
-};
 
 // initialise the level system
 BOOL levInitialize(void)
@@ -74,17 +57,6 @@ void levShutDown(void)
   }
 }
 
-// error report function for the level parser
-void levError(const char* pError)
-{
-  char* pText;
-  int line;
-
-  levGetErrorData(&line, &pText);
-
-  Fatal("Level File parse error:\n%s at line %d text %s\n", pError, line, pText);
-}
-
 // find the level dataset
 BOOL levFindDataSet(const char* pName, LEVEL_DATASET** ppsDataSet)
 {
@@ -99,263 +71,148 @@ BOOL levFindDataSet(const char* pName, LEVEL_DATASET** ppsDataSet)
   return FALSE;
 }
 
-// parse a level description data file
-BOOL levParse(uint8_t* pBuffer, SDWORD size)
+// map a JSON "kind" string to a level dataset type; returns false if unknown
+static bool levSetKind(LEVEL_DATASET* psDataSet, const std::string& kind)
 {
-  SDWORD currData = 0;
-  LEVEL_DATASET* psDataSet = nullptr;
-  LEVEL_DATASET* psFoundData;
+  if (kind == "level") { psDataSet->type = LDS_COMPLETE; return true; }
+  if (kind == "campaign") { psDataSet->type = LDS_CAMPAIGN; return true; }
+  if (kind == "camstart") { psDataSet->type = LDS_CAMSTART; return true; }
+  if (kind == "between") { psDataSet->type = LDS_BETWEEN; return true; }
+  if (kind == "miss_keep") { psDataSet->type = LDS_MKEEP; return true; }
+#ifndef COVERMOUNT
+  if (kind == "camchange") { psDataSet->type = LDS_CAMCHANGE; return true; }
+  if (kind == "expand") { psDataSet->type = LDS_EXPAND; return true; }
+  if (kind == "miss_clear") { psDataSet->type = LDS_MCLEAR; return true; }
+  if (kind == "expand_limbo") { psDataSet->type = LDS_EXPAND_LIMBO; return true; }
+  if (kind == "miss_keep_limbo") { psDataSet->type = LDS_MKEEP_LIMBO; return true; }
+#endif
+  return false;
+}
 
-  levSetInputBuffer(pBuffer, size);
+// true if a level of this type must reference a base dataset
+static bool levNeedsDataset(SWORD type)
+{
+  return type == LDS_CAMSTART || type == LDS_MKEEP
+#ifndef COVERMOUNT
+    || type == LDS_CAMCHANGE || type == LDS_EXPAND || type == LDS_MCLEAR || type == LDS_EXPAND_LIMBO || type == LDS_MKEEP_LIMBO
+#endif
+    ;
+}
 
-  SDWORD state = LP_START;
-  SDWORD token = lev_lex();
-  while (token != 0)
+// parse a level description data file (JSON)
+BOOL levParse(const std::wstring& levelData)
+{
+  JsonValue root;
+  std::wstring error;
+  if (!jsonParse(levelData.data(), levelData.size(), root, error))
+    Fatal("Level file parse error: {}", jsonNarrow(error));
+
+  const JsonValue& levels = root[L"levels"];
+  if (!levels.IsArray())
+    Fatal("Level file parse error: missing \"levels\" array");
+
+  for (size_t i = 0; i < levels.Size(); i++)
   {
-    switch (token)
+    const JsonValue& level = levels[i];
+
+    // start a new level data set
+    LEVEL_DATASET* psDataSet = static_cast<LEVEL_DATASET*>(MALLOC(sizeof(LEVEL_DATASET)));
+    if (!psDataSet)
+      Fatal("levParse: Out of memory");
+    memset(psDataSet, 0, sizeof(LEVEL_DATASET));
+    psDataSet->players = 1;
+    psDataSet->game = -1;
+    LIST_ADDEND(psLevels, psDataSet, LEVEL_DATASET);
+
+    std::string name = jsonNarrow(level[L"name"].AsString());
+    if (name.empty())
+      Fatal("levParse: level entry has no name");
+
+    // set the dataset type from the kind
+    std::string kind = jsonNarrow(level[L"kind"].AsString());
+    if (!levSetKind(psDataSet, kind))
+      Fatal("levParse: unknown level kind '{}' for {}", kind, name);
+
+#ifndef COVERMOUNT
+    // a camchange points an existing camstart of the same name at this set
+    if (psDataSet->type == LDS_CAMCHANGE)
     {
-      case LTK_LEVEL:
-      case LTK_CAMPAIGN:
-      case LTK_CAMSTART:
-      case LTK_CAMCHANGE:
-      case LTK_EXPAND:
-      case LTK_BETWEEN:
-      case LTK_MKEEP:
-      case LTK_MCLEAR:
-      case LTK_EXPAND_LIMBO:
-      case LTK_MKEEP_LIMBO:
-        if (state == LP_START || state == LP_WAITDATA)
-        {
-          // start a new level data set
-          psDataSet = static_cast<LEVEL_DATASET*>(MALLOC(sizeof(LEVEL_DATASET)));
-          if (!psDataSet)
-          {
-            levError("Out of memory");
-            return FALSE;
-          }
-          memset(psDataSet, 0, sizeof(LEVEL_DATASET));
-          psDataSet->players = 1;
-          psDataSet->game = -1;
-          LIST_ADDEND(psLevels, psDataSet, LEVEL_DATASET);
-          currData = 0;
-
-          // set the dataset type
-          switch (token)
-          {
-            case LTK_LEVEL:
-              psDataSet->type = LDS_COMPLETE;
-              break;
-            case LTK_CAMPAIGN:
-              psDataSet->type = LDS_CAMPAIGN;
-              break;
-            case LTK_CAMSTART:
-              psDataSet->type = LDS_CAMSTART;
-              break;
-            case LTK_BETWEEN:
-              psDataSet->type = LDS_BETWEEN;
-              break;
-            case LTK_MKEEP:
-              psDataSet->type = LDS_MKEEP;
-              break;
-#ifndef COVERMOUNT
-            case LTK_CAMCHANGE:
-              psDataSet->type = LDS_CAMCHANGE;
-              break;
-            case LTK_EXPAND:
-              psDataSet->type = LDS_EXPAND;
-              break;
-            case LTK_MCLEAR:
-              psDataSet->type = LDS_MCLEAR;
-              break;
-            case LTK_EXPAND_LIMBO:
-              psDataSet->type = LDS_EXPAND_LIMBO;
-              break;
-            case LTK_MKEEP_LIMBO:
-              psDataSet->type = LDS_MKEEP_LIMBO;
-              break;
+      LEVEL_DATASET* psFoundData;
+      if (!levFindDataSet(name.c_str(), &psFoundData))
+        Fatal("levParse: cannot find full data set for camchange {}", name);
+      if (psFoundData->type != LDS_CAMSTART)
+        Fatal("levParse: invalid data set name for camchange {}", name);
+      psFoundData->psChange = psDataSet;
+    }
 #endif
-            default: ASSERT_TEXT(FALSE,"eh?");
-              break;
-          }
-        }
-        else
-        {
-          levError("Syntax Error");
-          return FALSE;
-        }
-        state = LP_LEVEL;
-        break;
-      case LTK_PLAYERS:
-        if (state == LP_LEVELDONE && (psDataSet->type == LDS_COMPLETE || psDataSet->type >= MULTI_TYPE_START))
-          state = LP_PLAYERS;
-        else
-        {
-          levError("Syntax Error");
-          return FALSE;
-        }
-        break;
-      case LTK_TYPE:
-        if (state == LP_LEVELDONE && psDataSet->type == LDS_COMPLETE)
-          state = LP_TYPE;
-        else
-        {
-          levError("Syntax Error");
-          return FALSE;
-        }
-        break;
-      case LTK_INTEGER:
-        if (state == LP_PLAYERS)
-          psDataSet->players = static_cast<SWORD>(levVal);
-        else if (state == LP_TYPE)
-        {
-          if (levVal < MULTI_TYPE_START)
-          {
-            levError("invalid type number");
-            return FALSE;
-          }
 
-          psDataSet->type = static_cast<SWORD>(levVal);
-        }
-        else
-        {
-          levError("Syntax Error");
-          return FALSE;
-        }
-        state = LP_LEVELDONE;
-        break;
-      case LTK_DATASET:
-        if (state == LP_LEVELDONE && psDataSet->type != LDS_COMPLETE)
-          state = LP_DATASET;
-        else
-        {
-          levError("Syntax Error");
-          return FALSE;
-        }
-        break;
-      case LTK_DATA:
-        if (state == LP_WAITDATA)
-          state = LP_DATA;
-        else if (state == LP_LEVELDONE)
-        {
-          if (psDataSet->type == LDS_CAMSTART || psDataSet->type == LDS_MKEEP
-#ifndef COVERMOUNT
-            || psDataSet->type == LDS_CAMCHANGE || psDataSet->type == LDS_EXPAND || psDataSet->type == LDS_MCLEAR || psDataSet->type ==
-            LDS_EXPAND_LIMBO || psDataSet->type == LDS_MKEEP_LIMBO
-#endif
-          )
-          {
-            levError("Missing dataset command");
-            return FALSE;
-          }
-          state = LP_DATA;
-        }
-        else
-        {
-          levError("Syntax Error");
-          return FALSE;
-        }
-        break;
-      case LTK_GAME:
-        if ((state == LP_WAITDATA || state == LP_LEVELDONE) && psDataSet->game == -1 && psDataSet->type != LDS_CAMPAIGN)
-          state = LP_GAME;
-        else
-        {
-          levError("Syntax Error");
-          return FALSE;
-        }
-        break;
-      case LTK_IDENT:
-        if (state == LP_LEVEL)
-        {
-#ifndef COVERMOUNT
-          if (psDataSet->type == LDS_CAMCHANGE)
-          {
-            // campaign change dataset - need to find the full data set
-            if (!levFindDataSet(pLevToken, &psFoundData))
-            {
-              levError("Cannot find full data set for camchange");
-              return FALSE;
-            }
+    // store the level name
+    psDataSet->pName = static_cast<char*>(MALLOC(name.size() + 1));
+    if (!psDataSet->pName)
+      Fatal("levParse: Out of memory");
+    strcpy(psDataSet->pName, name.c_str());
 
-            if (psFoundData->type != LDS_CAMSTART)
-            {
-              levError("Invalid data set name for cam change");
-              return FALSE;
-            }
-            psFoundData->psChange = psDataSet;
-          }
-#endif
-          // store the level name
-          psDataSet->pName = static_cast<char*>(MALLOC(strlen(pLevToken) + 1));
-          if (!psDataSet->pName)
-          {
-            levError("Out of memory");
-            return FALSE;
-          }
-          strcpy(psDataSet->pName, pLevToken);
-          state = LP_LEVELDONE;
-        }
-        else if (state == LP_DATASET)
-        {
-          // find the dataset
-          if (!levFindDataSet(pLevToken, &psDataSet->psBaseData))
-          {
-            levError("Unknown dataset");
-            return FALSE;
-          }
-          state = LP_WAITDATA;
-        }
-        else
-        {
-          levError("Syntax Error");
-          return FALSE;
-        }
-        break;
-      case LTK_STRING:
-        if (state == LP_DATA || state == LP_GAME)
-        {
-          if (currData >= LEVEL_MAXFILES)
-          {
-            levError("Too many data files");
-            return FALSE;
-          }
-
-          // note the game index if necessary
-          if (state == LP_GAME)
-            psDataSet->game = static_cast<SWORD>(currData);
-
-          // store the data name
-          psDataSet->apDataFiles[currData] = static_cast<char*>(MALLOC(strlen(pLevToken) + 1));
-          if (!psDataSet->apDataFiles[currData])
-          {
-            levError("Out of memory");
-            return FALSE;
-          }
-          resToLower(pLevToken);
-          strcpy(psDataSet->apDataFiles[currData], pLevToken);
-
-          currData += 1;
-          state = LP_WAITDATA;
-        }
-        else
-        {
-          levError("Syntax Error");
-          return FALSE;
-        }
-        break;
-      default:
-        levError("Unexpected token");
-        break;
+    // a multiplayer type number overrides the dataset type
+    if (level.Has(L"type"))
+    {
+      int multiType = level[L"type"].AsInt();
+      if (multiType < MULTI_TYPE_START)
+        Fatal("levParse: invalid type number {} for {}", multiType, name);
+      psDataSet->type = static_cast<SWORD>(multiType);
     }
 
-    // get the next token
-    token = lev_lex();
-  }
+    if (level.Has(L"players"))
+      psDataSet->players = static_cast<SWORD>(level[L"players"].AsInt());
 
-  if (state != LP_WAITDATA || currData == 0)
-  {
-    levError("Unexpected end of file");
-    return FALSE;
+    // the base dataset that must be loaded for this level
+    if (level.Has(L"dataset"))
+    {
+      std::string dataset = jsonNarrow(level[L"dataset"].AsString());
+      if (!levFindDataSet(dataset.c_str(), &psDataSet->psBaseData))
+        Fatal("levParse: unknown dataset {} for {}", dataset, name);
+    }
+    else if (levNeedsDataset(psDataSet->type))
+    {
+      Fatal("levParse: missing dataset for {}", name);
+    }
+
+    // the WRF/WDG data files in load order
+    const JsonValue& files = level[L"files"];
+    SDWORD currData = 0;
+    for (size_t f = 0; f < files.Size(); f++)
+    {
+      const JsonValue& entry = files[f];
+
+      if (currData >= LEVEL_MAXFILES)
+        Fatal("levParse: too many data files for {}", name);
+
+      const bool isGame = entry.Has(L"game");
+      std::string fileName = jsonNarrow(isGame ? entry[L"game"].AsString() : entry[L"data"].AsString());
+      if (fileName.empty())
+        Fatal("levParse: empty data file entry for {}", name);
+
+      // note the game index if necessary
+      if (isGame)
+      {
+        if (psDataSet->type == LDS_CAMPAIGN)
+          Fatal("levParse: campaign {} cannot have a game file", name);
+        if (psDataSet->game != -1)
+          Fatal("levParse: more than one game file for {}", name);
+        psDataSet->game = static_cast<SWORD>(currData);
+      }
+
+      // store the data file name
+      psDataSet->apDataFiles[currData] = static_cast<char*>(MALLOC(fileName.size() + 1));
+      if (!psDataSet->apDataFiles[currData])
+        Fatal("levParse: Out of memory");
+      strcpy(psDataSet->apDataFiles[currData], fileName.c_str());
+      resToLower(psDataSet->apDataFiles[currData]);
+
+      currData += 1;
+    }
+
+    if (currData == 0)
+      Fatal("levParse: no data files for {}", name);
   }
 
   return TRUE;

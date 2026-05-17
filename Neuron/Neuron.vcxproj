@@ -25,6 +25,7 @@
   <ItemGroup>
     <ClCompile Include="Anim.cpp" />
     <ClCompile Include="AnimObj.cpp" />
+    <ClCompile Include="Json.cpp" />
     <ClCompile Include="d3dmode.cpp" />
     <ClCompile Include="Legacy.cpp" />
     <ClCompile Include="AudioEngine.cpp">
@@ -81,8 +82,6 @@
     <ClCompile Include="NetSystem.cpp" />
     <ClCompile Include="NeuronClient.cpp" />
     <ClCompile Include="NeuronCore.cpp" />
-    <ClCompile Include="Parser_l.cpp" />
-    <ClCompile Include="Parser_y.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
@@ -147,6 +146,7 @@
   <ItemGroup>
     <ClInclude Include="ani.h" />
     <ClInclude Include="anim.h" />
+    <ClInclude Include="Json.h" />
     <ClInclude Include="animobj.h" />
     <ClInclude Include="ASyncLoader.h" />
     <ClInclude Include="Aud.h" />
@@ -227,8 +227,6 @@
     <ClInclude Include="NeuronCore.h" />
     <ClInclude Include="NeuronHelper.h" />
     <ClInclude Include="Parse.h" />
-    <ClInclude Include="parser.h" />
-    <ClInclude Include="parser_y.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="pieBlitFunc.h" />
     <ClInclude Include="pieclip.h" />

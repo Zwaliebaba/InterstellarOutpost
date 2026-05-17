@@ -36,9 +36,8 @@ byte_buffer_t BinaryFile::ReadFile(const std::wstring& _fileName)
 
 std::wstring TextFile::ReadFile(const std::wstring& _fileName)
 {
-  std::wstring data;
-
-  ScopedHandle hFile(safe_handle(CreateFile2(_fileName.c_str(), GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, nullptr)));
+  std::wstring fullName = FileSys::GetHomeDirectory() + _fileName;
+  ScopedHandle hFile(safe_handle(CreateFile2(fullName.c_str(), GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, nullptr)));
   if (!hFile)
     return {};
 
@@ -51,17 +50,22 @@ std::wstring TextFile::ReadFile(const std::wstring& _fileName)
   if (fileInfo.EndOfFile.HighPart > 0)
     return {};
 
-  // Create enough space for the file data.
-  data.resize(fileInfo.EndOfFile.LowPart);
+  // Read the raw bytes.
+  std::string bytes;
+  bytes.resize(fileInfo.EndOfFile.LowPart);
 
-  // Read the data in.
   DWORD bytesRead = 0;
-
-  if (!::ReadFile(hFile.get(), data.data(), fileInfo.EndOfFile.LowPart, &bytesRead, nullptr))
+  if (!::ReadFile(hFile.get(), bytes.data(), fileInfo.EndOfFile.LowPart, &bytesRead, nullptr))
     return {};
 
   if (bytesRead < fileInfo.EndOfFile.LowPart)
     return {};
+
+  // Widen the (ASCII) text to wide characters.
+  std::wstring data;
+  data.reserve(bytes.size());
+  for (unsigned char c : bytes)
+    data.push_back(static_cast<wchar_t>(c));
 
   return data;
 }

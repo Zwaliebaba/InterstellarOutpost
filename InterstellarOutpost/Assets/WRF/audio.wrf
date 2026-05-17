@@ -481,4 +481,4 @@ file 		WAV	"UntNut.wav"
 
 
 directory "audio"
-file		AUDIOCFG "audio.cfg"
+file		AUDIOCFG "audio.json"

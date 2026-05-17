@@ -64,7 +64,6 @@ extern void kf_SeekNorth(void);
 extern void kf_MaxScrollLimits(void);
 extern void kf_LevelSea(void);
 extern void kf_TestWater(void);
-extern void kf_TogglePauseMode(void);
 extern void kf_ToggleRadarAllign(void);
 
 extern void kf_ToggleEnergyBars(void);
@@ -170,7 +169,6 @@ extern void kf_FaceSouth(void);
 extern void kf_FaceEast(void);
 extern void kf_FaceWest(void);
 extern void kf_ToggleRadarJump(void);
-extern void kf_MovePause(void);
 
 void kf_SpeedUp(void);
 void kf_SlowDown(void);

@@ -393,49 +393,49 @@
     <None Include="packages.config">
       <Filter>Project Files</Filter>
     </None>
-    <None Include="Assets\GameDesc.lev">
+    <None Include="Assets\GameDesc.json">
       <Filter>Assets</Filter>
     </None>
     <None Include="Assets\keymap.map">
       <Filter>Assets</Filter>
     </None>
-    <None Include="Assets\Anims\anim.cfg">
+    <None Include="Assets\Anims\anim.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\BLDerik.ani">
+    <None Include="Assets\Anims\BLDerik.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\cybd_run.ani">
+    <None Include="Assets\Anims\cybd_run.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\cybdpjmp.ani">
+    <None Include="Assets\Anims\cybdpjmp.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\cybdplnd.ani">
+    <None Include="Assets\Anims\cybdplnd.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\cybdprun.ani">
+    <None Include="Assets\Anims\cybdprun.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\FireKnee.ani">
+    <None Include="Assets\Anims\FireKnee.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\FlamFall.ani">
+    <None Include="Assets\Anims\FlamFall.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\RunAnim.ani">
+    <None Include="Assets\Anims\RunAnim.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\RunFlame.ani">
+    <None Include="Assets\Anims\RunFlame.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\walkanim.ani">
+    <None Include="Assets\Anims\walkanim.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Audio\audio.cfg">
+    <None Include="Assets\Audio\audio.json">
       <Filter>Assets\Audio</Filter>
     </None>
-    <None Include="Assets\Audio\frontaud.cfg">
+    <None Include="Assets\Audio\frontaud.json">
       <Filter>Assets\Audio</Filter>
     </None>
     <None Include="Assets\Audio\ProxMessages\C1PROX.DOC">
@@ -3925,7 +3925,6 @@
     <ClCompile Include="KeyBind.cpp" />
     <ClCompile Include="Keyedit.cpp" />
     <ClCompile Include="KeyMap.cpp" />
-    <ClCompile Include="Level_l.cpp" />
     <ClCompile Include="Levels.cpp" />
     <ClCompile Include="Lighting.cpp" />
     <ClCompile Include="Loadsave.cpp" />
@@ -4051,7 +4050,6 @@
     <ClInclude Include="KeyBind.h" />
     <ClInclude Include="keyedit.h" />
     <ClInclude Include="KeyMap.h" />
-    <ClInclude Include="LevelInt.h" />
     <ClInclude Include="Levels.h" />
     <ClInclude Include="Lighting.h" />
     <ClInclude Include="loadsave.h" />
