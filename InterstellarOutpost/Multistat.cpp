@@ -120,8 +120,8 @@ void useTheForce(BOOL bAddTempl)//Luke
   if (apsDroidLists[selectedPlayer])
   {
     //set drop off point to pos of other droids.
-    x = apsDroidLists[selectedPlayer]->x >> TILE_SHIFT;
-    y = apsDroidLists[selectedPlayer]->y >> TILE_SHIFT;
+    x = apsDroidLists[selectedPlayer].front()->x >> TILE_SHIFT;
+    y = apsDroidLists[selectedPlayer].front()->y >> TILE_SHIFT;
 
     // send each of the extra templates used in the force
     for (psTempl = Force.pForceTemplates; psTempl; psTempl = psTempl->psNext)

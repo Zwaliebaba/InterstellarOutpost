@@ -248,7 +248,7 @@ void setWarCamActive(BOOL status)
 
 BASE_OBJECT* camFindDroidTarget(void)
 {
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     if (psDroid->selected)
       return ((BASE_OBJECT*)psDroid);
@@ -737,7 +737,6 @@ BOOL camTrackCamera(void)
 
 void processLeaderSelection(void)
 {
-  DROID* psDroid;
   DROID* psNew = nullptr;
   UDWORD leaderClass;
   UDWORD dif;
@@ -776,7 +775,7 @@ void processLeaderSelection(void)
   switch (leaderClass)
   {
     case LEADER_LEFT:
-      for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+      for (DROID* psDroid : apsDroidLists[selectedPlayer])
         /* Is it even on the sscreen? */
         if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) && psDroid->selected && psDroid != psPresent)
           if (psDroid->sDisplay.screenX < psPresent->sDisplay.screenX)
@@ -791,7 +790,7 @@ void processLeaderSelection(void)
           }
       break;
     case LEADER_RIGHT:
-      for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+      for (DROID* psDroid : apsDroidLists[selectedPlayer])
         /* Is it even on the sscreen? */
         if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) && psDroid->selected && psDroid != psPresent)
           if (psDroid->sDisplay.screenX > psPresent->sDisplay.screenX)
@@ -806,7 +805,7 @@ void processLeaderSelection(void)
           }
       break;
     case LEADER_UP:
-      for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+      for (DROID* psDroid : apsDroidLists[selectedPlayer])
         /* Is it even on the sscreen? */
         if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) && psDroid->selected && psDroid != psPresent)
           if (psDroid->sDisplay.screenY < psPresent->sDisplay.screenY)
@@ -821,7 +820,7 @@ void processLeaderSelection(void)
           }
       break;
     case LEADER_DOWN:
-      for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+      for (DROID* psDroid : apsDroidLists[selectedPlayer])
         /* Is it even on the sscreen? */
         if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) && psDroid->selected && psDroid != psPresent)
           if (psDroid->sDisplay.screenY > psPresent->sDisplay.screenY)
@@ -868,7 +867,7 @@ SDWORD getGroupAverageTrackAngle(UDWORD groupNumber, BOOL bCheckOnScreen)
   FRACT xTotal = yTotal = 0.0f;
 
   /* Got thru' all droids */
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     /* Is he worth considering? */
     if (psDroid->group == groupNumber)
       if (bCheckOnScreen ? droidOnScreen(psDroid, DISP_WIDTH() / 6) : TRUE)
@@ -905,7 +904,7 @@ SDWORD getAverageTrackAngle(BOOL bCheckOnScreen)
   FRACT xTotal = yTotal = 0.0f;
 
   /* Got thru' all droids */
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     /* Is he worth selecting? */
     if (psDroid->selected)
       if (bCheckOnScreen ? droidOnScreen(psDroid, DISP_WIDTH() / 6) : TRUE)
@@ -941,11 +940,11 @@ UDWORD getNumDroidsSelected(void)
 void getTrackingConcerns(SDWORD* x, SDWORD* y, SDWORD* z)
 {
   SDWORD yTotals, zTotals;
-  DROID* psDroid;
   UDWORD count;
 
   SDWORD xTotals = yTotals = zTotals = 0;
-  for (count = 0, psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  count = 0;
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if (psDroid->selected)
       if (droidOnScreen(psDroid, DISP_WIDTH() / 4))
       {
@@ -967,11 +966,11 @@ void getTrackingConcerns(SDWORD* x, SDWORD* y, SDWORD* z)
 void getGroupTrackingConcerns(SDWORD* x, SDWORD* y, SDWORD* z, UDWORD groupNumber, BOOL bOnScreen)
 {
   SDWORD yTotals, zTotals;
-  DROID* psDroid;
   UDWORD count;
 
   SDWORD xTotals = yTotals = zTotals = 0;
-  for (count = 0, psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  count = 0;
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if (psDroid->group == groupNumber)
       if (bOnScreen ? droidOnScreen(psDroid, DISP_WIDTH() / 4) : TRUE)
       {

@@ -249,7 +249,7 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
     SDWORD minDist = psWStats->minRange * psWStats->minRange;
     BOOL bCBTower = FALSE;
     if (psTarget == nullptr && !bCommanderBlock && !proj_Direct(psWStats))
-      for (STRUCTURE* psCStruct = apsStructLists[psObj->player]; psCStruct; psCStruct = psCStruct->psNext)
+      for (STRUCTURE* psCStruct : apsStructLists[psObj->player])
       {
         // skip incomplete structures
         if (psCStruct->status != SS_BUILT)

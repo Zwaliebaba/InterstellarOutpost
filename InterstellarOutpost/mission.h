@@ -22,7 +22,7 @@ extern BOOL bTrackingTransporter;
 
 extern MISSION mission;
 extern BOOL offWorldKeepLists;
-extern DROID* apsLimboDroids[MAX_PLAYERS];
+extern ObjectList<DROID> apsLimboDroids[MAX_PLAYERS];
 // return positions for vtols
 extern POINT asVTOLReturnPos[MAX_PLAYERS];
 

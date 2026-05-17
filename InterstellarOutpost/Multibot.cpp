@@ -22,7 +22,7 @@
 #define ANYPLAYER	99
 #define UNKNOWN		99
 
-DROIDSTORE* tempDroidList = nullptr;
+std::vector<DROID*> tempDroidList;
 
 // ////////////////////////////////////////////////////////////////////////////
 // External Stuff.
@@ -362,8 +362,6 @@ BOOL SendDroidWaypoint	(uint8_t player,UDWORD	x, UDWORD y)
 {
   NETMSG	m;
   UDWORD	count=0;
-  DROID	*psCurr;
-
   NetAdd(m,0,player);				// player
   NetAdd(m,1,x);					// waypoint x
   NetAdd(m,5,y);					// waypoint y
@@ -371,7 +369,7 @@ BOOL SendDroidWaypoint	(uint8_t player,UDWORD	x, UDWORD y)
   m.type = NET_WAYPOINT;
 
   // find each droid under instruction
-  for(psCurr = apsDroidLists[player]; psCurr; psCurr=psCurr->psNext)
+  for(DROID* psCurr : apsDroidLists[player])
   {
     if (psCurr->selected)
     {
@@ -647,7 +645,6 @@ BOOL SendCmdGroup(DROID_GROUP* psGroup, UWORD x, UWORD y, BASE_OBJECT* psObj)
 BOOL SendGroupOrderSelected(uint8_t player, UDWORD x, UDWORD y, BASE_OBJECT* psObj)
 {
   NETMSG m;
-  DROID* pDroid;
   USHORT droidcount = 0;
 
   if (psObj == nullptr)							//it's a position order
@@ -670,7 +667,7 @@ BOOL SendGroupOrderSelected(uint8_t player, UDWORD x, UDWORD y, BASE_OBJECT* psO
 
   //now add the list of droid id's to order
 
-  for (pDroid = apsDroidLists[player]; pDroid; pDroid = pDroid->psNext)
+  for (DROID* pDroid : apsDroidLists[player])
     if (pDroid->selected)
     {
       NetAdd(m, m.size, pDroid->id);
@@ -892,7 +889,11 @@ static void ProcessDroidOrder(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWOR
         psObj = nullptr;
         for (i = 0; i < MAX_PLAYERS && !psObj; i++)
         {
-          for (pD = apsDroidLists[i]; (pD) && (pD->id != destid); pD = pD->psNext);
+          pD = nullptr;
+          for (DROID* pDsearch : apsDroidLists[i])
+          {
+            if (pDsearch->id == destid) { pD = pDsearch; break; }
+          }
           if (pD)
             psObj = (BASE_OBJECT*)pD;
         }
@@ -1082,8 +1083,6 @@ BOOL receiveWholeDroid(NETMSG* m)
   DROID* pD,* existingdroid;
   //	BOOL			temp= FALSE;
 
-  DROIDSTORE* tempDroid;
-
   //UDWORD x,y,z,id;
   UWORD x, y, z;
   UDWORD id;
@@ -1180,10 +1179,7 @@ BOOL receiveWholeDroid(NETMSG* m)
     sizecount += sizeof(pD->psTarStats);	//later!
 
     //store the droid for later.
-    tempDroid = static_cast<DROIDSTORE*>(malloc(sizeof(DROIDSTORE)));
-    tempDroid->psDroid = pD;
-    tempDroid->psNext = tempDroidList;
-    tempDroidList = tempDroid;
+    tempDroidList.push_back(pD);
   }
   else							//don't bother setting the orders. they'll update sooner or later anywho. 
   {

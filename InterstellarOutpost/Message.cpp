@@ -737,7 +737,7 @@ void checkMessages(MSG_VIEWDATA* psViewData)
 void addOilResourceProximities()
 {
   //look thru the features to find oil resources
-  for (FEATURE* psFeat = apsFeatureLists[0]; psFeat != nullptr; psFeat = psFeat->psNext)
+  for (FEATURE* psFeat : apsFeatureLists[0])
   {
     if (psFeat->psStats->subType == FEAT_OIL_RESOURCE)
     {

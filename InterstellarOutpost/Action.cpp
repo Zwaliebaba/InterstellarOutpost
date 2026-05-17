@@ -707,7 +707,7 @@ void actionHomeBasePos(SDWORD player, SDWORD* px, SDWORD* py)
 {
   ASSERT_TEXT(player >= 0 && player < MAX_PLAYERS, "actionHomeBasePos: invalide player number");
 
-  for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[player])
   {
     if (psStruct->pStructureType->type == REF_HQ)
     {
@@ -2295,7 +2295,6 @@ BOOL vtolLandingTile(SDWORD x, SDWORD y)
 BOOL actionVTOLLandingPos(DROID* psDroid, UDWORD* px, UDWORD* py)
 {
   SDWORD endX, endY, tx, ty;
-  DROID* psCurr;
 
   //	ASSERT_TEXT((psDroid->psActionTarget != NULL),
   //		"actionVTOLLandingPos: no rearm pad set for the VTOL"));
@@ -2308,7 +2307,7 @@ BOOL actionVTOLLandingPos(DROID* psDroid, UDWORD* px, UDWORD* py)
   UDWORD passes = 0;
 
   // set blocking flags for all the other droids
-  for (psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psDroid->player])
   {
     if (DROID_STOPPED(psCurr))
     {
@@ -2363,7 +2362,7 @@ BOOL actionVTOLLandingPos(DROID* psDroid, UDWORD* px, UDWORD* py)
 exit:
 
   // clear blocking flags for all the other droids
-  for (psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psDroid->player])
   {
     if (DROID_STOPPED(psCurr))
     {

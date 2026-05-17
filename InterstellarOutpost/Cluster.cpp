@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <vector>
 #include "Cluster.h"
 #include "Console.h"
 #include "Gtime.h"
@@ -38,8 +39,6 @@ uint8_t aClusterInfo[CLUSTER_MAX];
 // initialise the cluster system
 void clustInitialize(void)
 {
-  DROID* psDroid;
-  STRUCTURE* psStruct;
   SDWORD player;
 
   ASSERT_TEXT(CLUSTER_MAX <= UBYTE_MAX, "clustInitialse: invalid CLUSTER_MAX, this is a BUILD error");
@@ -53,13 +52,13 @@ void clustInitialize(void)
 
   for (player = 0; player < MAX_PLAYERS; player++)
   {
-    for (psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
+    for (DROID* psDroid : apsDroidLists[player])
       psDroid->cluster = 0;
 
-    for (psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[player])
       psStruct->cluster = 0;
 
-    for (psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[player])
       if (psStruct->cluster == 0)
         clustUpdateObject((BASE_OBJECT*)psStruct);
   }
@@ -69,8 +68,6 @@ void clustInitialize(void)
 void clustValidateUsage()
 {
   SDWORD cluster, player, droidUsage, structUsage;
-  STRUCTURE* psStruct;
-  DROID* psDroid;
   SDWORD found;
 
   for (cluster = 1; cluster < CLUSTER_MAX; cluster++)
@@ -80,7 +77,7 @@ void clustValidateUsage()
     {
       droidUsage = 0;
       structUsage = 0;
-      for (psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
+      for (DROID* psDroid : apsDroidLists[player])
         if (psDroid->cluster == cluster)
         {
           ASSERT_TEXT( (found == MAX_PLAYERS) || (droidUsage != 0), "clustValidateUsage: cluster has mixed players");
@@ -88,7 +85,7 @@ void clustValidateUsage()
           found = player;
           droidUsage += 1;
         }
-      for (psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
+      for (STRUCTURE* psStruct : apsStructLists[player])
         if (psStruct->cluster == cluster)
         {
           ASSERT_TEXT( (found == MAX_PLAYERS) || (structUsage != 0), "clustValidateUsage: cluster has mixed players");
@@ -122,16 +119,14 @@ void clusterUpdate(void)
 }
 
 // update all objects from a list belonging to a specific cluster
-void clustUpdateCluster(BASE_OBJECT* psList, SDWORD cluster)
+void clustUpdateCluster(ObjectList<STRUCTURE>& psList, SDWORD cluster)
 {
-  BASE_OBJECT* psCurr;
-
   if (cluster == 0)
     return;
 
-  for (psCurr = psList; psCurr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr : psList)
     if (psCurr->cluster == cluster)
-      clustUpdateObject(psCurr);
+      clustUpdateObject((BASE_OBJECT*)psCurr);
 }
 
 // remove an object from the cluster system
@@ -188,7 +183,7 @@ void _clustAddDroid(DROID* psDroid, SDWORD cluster)
     if (psDroid->visible[player])
       aClusterVisibility[cluster] |= (1 << player);
 
-  for (psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psDroid->player])
   {
     if (psCurr->cluster == static_cast<uint8_t>(cluster))
       continue;
@@ -208,11 +203,10 @@ void clustAddDroid(DROID* psDroid, SDWORD cluster)
 // tell the cluster system about a new droid
 void clustNewDroid(DROID* psDroid)
 {
-  DROID* psCurr;
   SDWORD xdiff, ydiff;
 
   psDroid->cluster = 0;
-  for (psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psDroid->player])
     if (psCurr->cluster != 0)
     {
       xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psCurr->x);
@@ -228,7 +222,6 @@ void clustNewDroid(DROID* psDroid)
 // tell a structure to join a cluster
 void _clustAddStruct(STRUCTURE* psStruct, SDWORD cluster)
 {
-  STRUCTURE* psCurr;
   SDWORD xdiff, ydiff;
   SDWORD player;
 
@@ -240,7 +233,7 @@ void _clustAddStruct(STRUCTURE* psStruct, SDWORD cluster)
     if (psStruct->visible[player])
       aClusterVisibility[cluster] |= (1 << player);
 
-  for (psCurr = apsStructLists[psStruct->player]; psCurr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr : apsStructLists[psStruct->player])
   {
     if (psCurr->cluster == static_cast<uint8_t>(cluster))
       continue;
@@ -260,11 +253,10 @@ void clustAddStruct(STRUCTURE* psStruct, SDWORD cluster)
 // tell the cluster system about a new structure
 void clustNewStruct(STRUCTURE* psStruct)
 {
-  STRUCTURE* psCurr;
   SDWORD xdiff, ydiff;
 
   psStruct->cluster = 0;
-  for (psCurr = apsStructLists[psStruct->player]; psCurr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr : apsStructLists[psStruct->player])
     if (psCurr->cluster != 0)
     {
       xdiff = static_cast<SDWORD>(psStruct->x) - static_cast<SDWORD>(psCurr->x);
@@ -297,8 +289,6 @@ SDWORD clustFindUnused(void)
 void clustDisplay(void)
 {
   SDWORD cluster, map, player;
-  DROID* psDroid;
-  STRUCTURE* psStruct;
   char aBuff[255];
   BOOL found;
   SDWORD numUsed;
@@ -322,7 +312,7 @@ void clustDisplay(void)
         //					continue;
         //				}
 
-        for (psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
+        for (DROID* psDroid : apsDroidLists[player])
           if ((psDroid->cluster == cluster) &&
             //						(psDroid->visible[selectedPlayer]))
             (psDroid->player == selectedPlayer))
@@ -338,7 +328,7 @@ void clustDisplay(void)
             if (strlen(aBuff) < 250)
               sprintf(aBuff + strlen(aBuff), " %d", psDroid->id);
           }
-        for (psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
+        for (STRUCTURE* psStruct : apsStructLists[player])
           if ((psStruct->cluster == cluster) &&
             //						(psStruct->visible[selectedPlayer]))
             (psStruct->player == selectedPlayer))
@@ -455,7 +445,8 @@ SDWORD clustGetClusterFromID(SDWORD clusterID)
 
 // variables for the cluster iteration
 static SDWORD iterateClusterID;
-static BASE_OBJECT* psIterateList,* psIterateObj;
+static std::vector<BASE_OBJECT*> psIterateList;
+static size_t psIterateIndex;
 
 // initialise iterating a cluster
 void clustInitIterate(SDWORD clusterID)
@@ -466,59 +457,59 @@ void clustInitIterate(SDWORD clusterID)
   cluster = aClusterMap[clusterID];
   player = aClusterInfo[cluster] & CLUSTER_PLAYER_MASK;
 
+  psIterateList.clear();
   if (aClusterInfo[cluster] & CLUSTER_DROID)
-    psIterateList = (BASE_OBJECT*)apsDroidLists[player];
+  {
+    for (DROID* psObj : apsDroidLists[player])
+      psIterateList.push_back((BASE_OBJECT*)psObj);
+  }
   else // if (aClusterInfo[cluster] & CLUSTER_STRUCTURE)
-    psIterateList = (BASE_OBJECT*)apsStructLists[player];
+  {
+    for (STRUCTURE* psObj : apsStructLists[player])
+      psIterateList.push_back((BASE_OBJECT*)psObj);
+  }
 
-  psIterateObj = nullptr;
+  psIterateIndex = 0;
 }
 
 // iterate a cluster
 BASE_OBJECT* clustIterate(void)
 {
-  BASE_OBJECT* psStart;
   SDWORD cluster;
 
   cluster = aClusterMap[iterateClusterID];
 
-  if (psIterateObj == nullptr)
-    psStart = psIterateList;
-  else
-    psStart = psIterateObj->psNext;
+  for (; psIterateIndex < psIterateList.size(); psIterateIndex++)
+    if (psIterateList[psIterateIndex]->cluster == cluster)
+      return psIterateList[psIterateIndex++];
 
-  for (psIterateObj = psStart; psIterateObj && psIterateObj->cluster != cluster; psIterateObj = psIterateObj->psNext);
-
-  if (psIterateObj == nullptr)
-    psIterateList = nullptr;
-
-  return psIterateObj;
+  return nullptr;
 }
 
 // find the center of a cluster
 void clustGetCenter(BASE_OBJECT* psObj, SDWORD* px, SDWORD* py)
 {
-  BASE_OBJECT* psList;
-  BASE_OBJECT* psCurr;
+  std::vector<BASE_OBJECT*> psList;
   SDWORD averagex, averagey, num;
 
   switch (psObj->type)
   {
     case OBJ_DROID:
-      psList = (BASE_OBJECT*)apsDroidLists[psObj->player];
+      for (DROID* psItem : apsDroidLists[psObj->player])
+        psList.push_back((BASE_OBJECT*)psItem);
       break;
     case OBJ_STRUCTURE:
-      psList = (BASE_OBJECT*)apsStructLists[psObj->player];
+      for (STRUCTURE* psItem : apsStructLists[psObj->player])
+        psList.push_back((BASE_OBJECT*)psItem);
       break;
     default: ASSERT_TEXT(FALSE,"clustGetCenter: invalid object type");
-      psList = nullptr;
       break;
   }
 
   averagex = 0;
   averagey = 0;
   num = 0;
-  for (psCurr = psList; psCurr; psCurr = psCurr->psNext)
+  for (BASE_OBJECT* psCurr : psList)
     if (psCurr->cluster == psObj->cluster)
     {
       averagex += static_cast<SDWORD>(psCurr->x);

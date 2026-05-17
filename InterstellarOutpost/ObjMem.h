@@ -13,13 +13,13 @@
 #define     NOT_CURRENT_LIST        1
 
 /* The lists of objects allocated */
-extern DROID* apsDroidLists[MAX_PLAYERS];
-extern STRUCTURE* apsStructLists[MAX_PLAYERS];
-extern FEATURE* apsFeatureLists[MAX_PLAYERS];
+extern ObjectList<DROID> apsDroidLists[MAX_PLAYERS];
+extern ObjectList<STRUCTURE> apsStructLists[MAX_PLAYERS];
+extern ObjectList<FEATURE> apsFeatureLists[MAX_PLAYERS];
 extern FLAG_POSITION* apsFlagPosLists[MAX_PLAYERS];
 
-/* The list of destroyed objects */
-extern BASE_OBJECT* psDestroyedObj;
+/* The list of destroyed objects (mixed droids / structures / features) */
+extern ObjectList<BASE_OBJECT> psDestroyedObj;
 
 /* Initialize the object heaps */
 extern BOOL objmemInitialize(void);
@@ -34,7 +34,7 @@ extern void objmemUpdate(void);
 extern BOOL createDroid(UDWORD player, DROID** ppsNew);
 
 /* add the droid to the Droid Lists */
-extern void addDroid(DROID* psDroidToAdd, DROID* pList[MAX_PLAYERS]);
+extern void addDroid(DROID* psDroidToAdd, ObjectList<DROID> pList[MAX_PLAYERS]);
 
 /*destroy a droid */
 void killDroid(DROID* psDel);
@@ -43,7 +43,7 @@ void killDroid(DROID* psDel);
 extern void freeAllDroids(void);
 
 /*Remove a single Droid from its list*/
-extern void removeDroid(DROID* psDroidToRemove, DROID* pList[MAX_PLAYERS]);
+extern void removeDroid(DROID* psDroidToRemove, ObjectList<DROID> pList[MAX_PLAYERS]);
 
 /*Removes all droids that may be stored in the mission lists*/
 extern void freeAllMissionDroids(void);
@@ -64,7 +64,7 @@ void killStruct(STRUCTURE* psDel);
 extern void freeAllStructs(void);
 
 /*Remove a single Structure from a list*/
-extern void removeStructureFromList(STRUCTURE* psStructToRemove, STRUCTURE* pList[MAX_PLAYERS]);
+extern void removeStructureFromList(STRUCTURE* psStructToRemove, ObjectList<STRUCTURE> pList[MAX_PLAYERS]);
 
 /* Create a new Feature */
 extern BOOL createFeature(FEATURE** ppsNew);

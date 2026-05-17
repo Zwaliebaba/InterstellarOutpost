@@ -94,12 +94,12 @@ UDWORD selDroidSelection(UDWORD player, SELECTION_CLASS droidClass, SELECTIONTYP
 // Selects all units owned by the player - onscreen toggle.
 UDWORD selSelectAllUnits(UDWORD player, BOOL bOnScreen)
 {
-  DROID* psDroid;
   UDWORD count;
 
   selDroidDeselect(player);
   /* Go thru' all */
-  for (psDroid = apsDroidLists[player], count = 0; psDroid; psDroid = psDroid->psNext)
+  count = 0;
+  for (DROID* psDroid : apsDroidLists[player])
     /* Do we care about them being on screen? */
     if (bOnScreen ? droidOnScreen(psDroid, 0) : TRUE)
       /* can select everything except transporters */
@@ -119,12 +119,12 @@ UDWORD selSelectAllUnits(UDWORD player, BOOL bOnScreen)
 UDWORD selSelectAllSameProp(UDWORD player, PROPULSION_TYPE propType, BOOL bOnScreen)
 {
   PROPULSION_STATS* psPropStats;
-  DROID* psDroid;
   UDWORD count;
 
   selDroidDeselect(player);
   /* Go thru' them all */
-  for (psDroid = apsDroidLists[player], count = 0; psDroid; psDroid = psDroid->psNext)
+  count = 0;
+  for (DROID* psDroid : apsDroidLists[player])
     /* Is on screen important */
     if (bOnScreen ? droidOnScreen(psDroid, 0) : TRUE)
     {
@@ -146,11 +146,11 @@ UDWORD selSelectAllSameProp(UDWORD player, PROPULSION_TYPE propType, BOOL bOnScr
 // toggle.
 UDWORD selSelectAllCombat(UDWORD player, BOOL bOnScreen)
 {
-  DROID* psDroid;
   UDWORD count;
 
   selDroidDeselect(player);
-  for (psDroid = apsDroidLists[player], count = 0; psDroid; psDroid = psDroid->psNext)
+  count = 0;
+  for (DROID* psDroid : apsDroidLists[player])
     /* Does it have a weapon? */
     //if(psDroid->numWeaps)
     if (psDroid->asWeaps[0].nStat > 0)
@@ -169,12 +169,12 @@ UDWORD selSelectAllCombat(UDWORD player, BOOL bOnScreen)
 // Selects all damaged units - on screen toggle.
 UDWORD selSelectAllDamaged(UDWORD player, BOOL bOnScreen)
 {
-  DROID* psDroid;
   UDWORD damage;
   UDWORD count;
 
   selDroidDeselect(player);
-  for (psDroid = apsDroidLists[player], count = 0; psDroid; psDroid = psDroid->psNext)
+  count = 0;
+  for (DROID* psDroid : apsDroidLists[player])
   {
     /* Get present percent of damage level */
     damage = PERCENT(psDroid->body, psDroid->originalBody);
@@ -199,9 +199,9 @@ UDWORD selSelectAllDamaged(UDWORD player, BOOL bOnScreen)
 UDWORD selDroidDeselect(UDWORD player)
 {
   UDWORD count;
-  DROID* psDroid;
 
-  for (psDroid = apsDroidLists[player], count = 0; psDroid; psDroid = psDroid->psNext)
+  count = 0;
+  for (DROID* psDroid : apsDroidLists[player])
   {
     if (psDroid->selected)
       count++;
@@ -216,9 +216,9 @@ UDWORD selDroidDeselect(UDWORD player)
 UDWORD selNumSelected(UDWORD player)
 {
   UDWORD count;
-  DROID* psDroid;
 
-  for (psDroid = apsDroidLists[player], count = 0; psDroid; psDroid = psDroid->psNext)
+  count = 0;
+  for (DROID* psDroid : apsDroidLists[player])
     if (psDroid->selected)
       count++;
   return (count);
@@ -229,10 +229,10 @@ UDWORD selNumSelected(UDWORD player)
 UDWORD selSelectAllSame(UDWORD player, BOOL bOnScreen)
 {
 
-  DROID* psDroid;
   UDWORD count;
 
-  for (psDroid = apsDroidLists[player], count = 0; psDroid; psDroid = psDroid->psNext)
+  count = 0;
+  for (DROID* psDroid : apsDroidLists[player])
     if (psDroid->selected)
       count += selNameSelect(psDroid->aName, player, bOnScreen);
   return (selNumSelected(player));
@@ -242,10 +242,10 @@ UDWORD selSelectAllSame(UDWORD player, BOOL bOnScreen)
 // sub-function - selects all units with same name as one passed in
 UDWORD selNameSelect(char* droidName, UDWORD player, BOOL bOnScreen)
 {
-  DROID* psDroid;
   UDWORD count;
 
-  for (psDroid = apsDroidLists[player], count = 0; psDroid; psDroid = psDroid->psNext)
+  count = 0;
+  for (DROID* psDroid : apsDroidLists[player])
     if (!psDroid->selected)
       if (bOnScreen ? droidOnScreen(psDroid, 0) : TRUE)
         if (!strcmp(droidName, psDroid->aName))
@@ -262,14 +262,17 @@ UDWORD selNameSelect(char* droidName, UDWORD player, BOOL bOnScreen)
 // ---------------------------------------------------------------------
 void selNextSpecifiedUnit(UDWORD unitType)
 {
-  DROID* psCurr;
   DROID* psResult;
   DROID* psFirst;
   BOOL bLaterInList, bMatch;
 
-  for (psCurr = apsDroidLists[selectedPlayer], psFirst = nullptr, psResult = nullptr, bLaterInList = FALSE; psCurr && !psResult; psCurr = psCurr->
-       psNext)
+  psFirst = nullptr;
+  psResult = nullptr;
+  bLaterInList = FALSE;
+  for (DROID* psCurr : apsDroidLists[selectedPlayer])
   {
+    if (psResult)
+      break;
     //if( psCurr->droidType == (SDWORD)unitType )
     //exceptions - as always...
     bMatch = FALSE;
@@ -349,14 +352,17 @@ void selNextSpecifiedUnit(UDWORD unitType)
 // ---------------------------------------------------------------------
 void	selNextRepairUnit( void )
 {
-DROID	*psCurr;
 DROID	*psResult;
 DROID	*psFirst;
 BOOL	bLaterInList;
-	
-	for(psCurr = apsDroidLists[selectedPlayer],psFirst = NULL,psResult = NULL,bLaterInList = FALSE; 
-		psCurr && !psResult; psCurr = psCurr->psNext)
+
+	psFirst = NULL;
+	psResult = NULL;
+	bLaterInList = FALSE;
+	for(DROID* psCurr : apsDroidLists[selectedPlayer])
 	{
+		if(psResult)
+			break;
 		if( psCurr->droidType == DROID_REPAIR ||
             psCurr->droidType == DROID_CYBORG_REPAIR )
 		{
@@ -428,13 +434,17 @@ BOOL	bLaterInList;
 // ---------------------------------------------------------------------
 void selNextUnassignedUnit(void)
 {
-  DROID* psCurr;
   DROID* psResult;
   DROID* psFirst;
   BOOL bLaterInList;
 
-  for (psCurr = apsDroidLists[selectedPlayer], psFirst = nullptr, psResult = nullptr, bLaterInList = FALSE; psCurr && !psResult; psCurr = psCurr->
-       psNext)
+  psFirst = nullptr;
+  psResult = nullptr;
+  bLaterInList = FALSE;
+  for (DROID* psCurr : apsDroidLists[selectedPlayer])
+  {
+    if (psResult)
+      break;
     /* Only look at unselected ones */
     if (psCurr->group == UBYTE_MAX)
     {
@@ -453,6 +463,7 @@ void selNextUnassignedUnit(void)
       else if (psCurr != psOldNS && bLaterInList)
         psResult = psCurr;
     }
+  }
 
   /* If we didn't get one - then select first one */
   if (!psResult)
@@ -484,7 +495,6 @@ void selNextUnassignedUnit(void)
 // ---------------------------------------------------------------------
 void selNextSpecifiedBuilding(UDWORD structType)
 {
-  STRUCTURE* psCurr;
   STRUCTURE* psResult;
   STRUCTURE* psFirst;
   BOOL bLaterInList;
@@ -492,8 +502,13 @@ void selNextSpecifiedBuilding(UDWORD structType)
   /* Firstly, start coughing if the type is invalid */
   ASSERT_TEXT(structType>=REF_HQ && structType<=NUM_DIFF_BUILDINGS, "Invalid structure type in selNextSpecifiedBuilding");
 
-  for (psCurr = apsStructLists[selectedPlayer], psFirst = nullptr, psResult = nullptr, bLaterInList = FALSE; psCurr && !psResult; psCurr = psCurr->
-       psNext)
+  psFirst = nullptr;
+  psResult = nullptr;
+  bLaterInList = FALSE;
+  for (STRUCTURE* psCurr : apsStructLists[selectedPlayer])
+  {
+    if (psResult)
+      break;
     if (psCurr->pStructureType->type == structType)
     {
       if (!psFirst)
@@ -505,6 +520,7 @@ void selNextSpecifiedBuilding(UDWORD structType)
       else if (psCurr != psOldStruct && bLaterInList)
         psResult = psCurr;
     }
+  }
 
   if (!psResult)
     if (psFirst)
@@ -527,14 +543,13 @@ void selNextSpecifiedBuilding(UDWORD structType)
 // see if a commander is the n'th command droid
 BOOL droidIsCommanderNum(DROID* psDroid, SDWORD n)
 {
-  DROID* psCurr;
   SDWORD numLess;
 
   if (psDroid->droidType != DROID_COMMAND)
     return FALSE;
 
   numLess = 0;
-  for (psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psDroid->player])
     if ((psCurr->droidType == DROID_COMMAND) && (psCurr->id < psDroid->id))
       numLess += 1;
 
@@ -547,9 +562,7 @@ BOOL droidIsCommanderNum(DROID* psDroid, SDWORD n)
 // select the n'th command droid
 void selCommander(SDWORD n)
 {
-  DROID* psCurr;
-
-  for (psCurr = apsDroidLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[selectedPlayer])
     if (droidIsCommanderNum(psCurr, n))
     {
       if (!psCurr->selected)

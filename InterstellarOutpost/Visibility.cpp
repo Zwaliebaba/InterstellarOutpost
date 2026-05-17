@@ -530,7 +530,7 @@ BOOL visibleObjWallBlock(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
 BOOL visGetBlockingWall(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget, STRUCTURE** ppsWall)
 {
   SDWORD tileX, tileY, player;
-  STRUCTURE* psCurr,* psWall;
+  STRUCTURE* psWall;
 
   blockingWall = TRUE;
   numWalls = 0;
@@ -544,7 +544,7 @@ BOOL visGetBlockingWall(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget, STRUCTURE*
     tileX = wallX >> TILE_SHIFT;
     tileY = wallY >> TILE_SHIFT;
     for (player = 0; player < MAX_PLAYERS; player += 1)
-      for (psCurr = apsStructLists[player]; psCurr; psCurr = psCurr->psNext)
+      for (STRUCTURE* psCurr : apsStructLists[player])
         if (((psCurr->x >> TILE_SHIFT) == tileX) && ((psCurr->y >> TILE_SHIFT) == tileY))
         {
           psWall = psCurr;
@@ -851,8 +851,9 @@ void visGetTestObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, BASE_OBJECT* 
   // find the structures
   numTestObjects = 0;
   for (player = 0; player < MAX_PLAYERS; player++)
-    for (psObj = (BASE_OBJECT*)apsStructLists[player]; psObj; psObj = psObj->psNext)
+    for (STRUCTURE* psStructObj : apsStructLists[player])
     {
+      psObj = (BASE_OBJECT*)psStructObj;
       radius = visObjRadius(psObj);
       if (((static_cast<SDWORD>(psObj->x) + radius) >= x1) && ((static_cast<SDWORD>(psObj->x) - radius) <= x2) && ((static_cast<SDWORD>(psObj->y) +
         radius) >= y1) && ((static_cast<SDWORD>(psObj->y) - radius) <= y2) && psObj != psSource && psObj != psTarget && numTestObjects < MAX_RAYTEST)
@@ -860,8 +861,9 @@ void visGetTestObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, BASE_OBJECT* 
     }
 
   // find the features
-  for (psObj = (BASE_OBJECT*)apsFeatureLists[0]; psObj; psObj = psObj->psNext)
+  for (FEATURE* psFeatObj : apsFeatureLists[0])
   {
+    psObj = (BASE_OBJECT*)psFeatObj;
     radius = visObjRadius(psObj);
     if (((static_cast<SDWORD>(psObj->x) + radius) >= x1) && ((static_cast<SDWORD>(psObj->x) - radius) <= x2) && ((static_cast<SDWORD>(psObj->y) +
       radius) >= y1) && ((static_cast<SDWORD>(psObj->y) - radius) <= y2) && psObj != psSource && psObj != psTarget && numTestObjects < MAX_RAYTEST)
@@ -973,8 +975,6 @@ void startSensorDisplay()
 {
   MAPTILE* psTile;
   UDWORD x;
-  DROID* psDroid;
-  STRUCTURE* psStruct;
   //	SDWORD		range;
   //	SDWORD		ray;
 
@@ -989,7 +989,7 @@ void startSensorDisplay()
   // process the sensor range of all droids/structs.
 
   // units.
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     //		range = psDroid->sensorRange;
     //		for(ray=0; ray < NUM_RAYS; ray += NUM_RAYS/80)
     //		{
@@ -999,7 +999,7 @@ void startSensorDisplay()
   //			rayCast(psDroid->x,psDroid->y,ray, range, rayTerrainCallback);
   //		}
   // structs.
-  for (psStruct = apsStructLists[selectedPlayer]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
     if (psStruct->pStructureType->type != REF_WALL && psStruct->pStructureType->type != REF_WALLCORNER)
       visTilesUpdate((BASE_OBJECT*)psStruct,FALSE);
 

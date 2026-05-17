@@ -2093,7 +2093,7 @@ void effectDroidUpdates(void)
   /* Go through all players */
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
     /* Now go through all their droids */
-    for (DROID *psDroid = apsDroidLists[i]; psDroid; psDroid = psDroid->psNext)
+    for (DROID *psDroid : apsDroidLists[i])
     {
       /* Gets it's group number */
       UDWORD partition = psDroid->id % EFFECT_DROID_DIVISION;
@@ -2128,7 +2128,7 @@ void effectStructureUpdates(void)
 
   /* Go thru' all players */
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-    for (STRUCTURE *psStructure = apsStructLists[i]; psStructure; psStructure = psStructure->psNext)
+    for (STRUCTURE *psStructure : apsStructLists[i])
     {
       /* Find it's group */
       UDWORD partition = psStructure->id % EFFECT_STRUCTURE_DIVISION;

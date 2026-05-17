@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <vector>
 #include "ScriptFuncs.h"
 #include "Cluster.h"
 #include "Effects.h"
@@ -54,12 +55,22 @@ BOOL structHasModule(STRUCTURE* psStruct);
 /******************************************************************************************/
 /*                 Check for objects in areas                                             */
 
+// build a snapshot vector of BASE_OBJECT* from an object list
+template <typename T>
+static std::vector<BASE_OBJECT*> objectListSnapshot(ObjectList<T>& list)
+{
+  std::vector<BASE_OBJECT*> result;
+  for (T* p : list)
+    result.push_back((BASE_OBJECT*)p);
+  return result;
+}
+
 // check for a base object being in range of a point
-BOOL objectInRange(BASE_OBJECT* psList, SDWORD x, SDWORD y, SDWORD range)
+BOOL objectInRange(const std::vector<BASE_OBJECT*>& objList, SDWORD x, SDWORD y, SDWORD range)
 {
   // See if there is a droid in range
   SDWORD rangeSq = range * range;
-  for (BASE_OBJECT* psCurr = psList; psCurr; psCurr = psCurr->psNext)
+  for (BASE_OBJECT* psCurr : objList)
   {
     // skip partially build structures
     if ((psCurr->type == OBJ_STRUCTURE) && (((STRUCTURE*)psCurr)->status != SS_BUILT))
@@ -91,7 +102,7 @@ BOOL scrObjectInRange(void)
     Fatal("scrObjectInRange: invalid player number");
   }
 
-  BOOL found = objectInRange((BASE_OBJECT*)apsDroidLists[player], x, y, range) || objectInRange((BASE_OBJECT*)apsStructLists[player], x, y, range);
+  BOOL found = objectInRange(objectListSnapshot(apsDroidLists[player]), x, y, range) || objectInRange(objectListSnapshot(apsStructLists[player]), x, y, range);
 
   if (!stackPushResult(VAL_BOOL, found))
     return FALSE;
@@ -113,7 +124,7 @@ BOOL scrDroidInRange(void)
     return FALSE;
   }
 
-  BOOL found = objectInRange((BASE_OBJECT*)apsDroidLists[player], x, y, range);
+  BOOL found = objectInRange(objectListSnapshot(apsDroidLists[player]), x, y, range);
 
   if (!stackPushResult(VAL_BOOL, found))
     return FALSE;
@@ -135,7 +146,7 @@ BOOL scrStructInRange(void)
     return FALSE;
   }
 
-  BOOL found = objectInRange((BASE_OBJECT*)apsStructLists[player], x, y, range);
+  BOOL found = objectInRange(objectListSnapshot(apsStructLists[player]), x, y, range);
 
   if (!stackPushResult(VAL_BOOL, found))
     return FALSE;
@@ -160,10 +171,10 @@ BOOL scrPlayerPower(void)
 }
 
 // check for a base object being in an area
-static BOOL objectInArea(BASE_OBJECT* psList, SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
+static BOOL objectInArea(const std::vector<BASE_OBJECT*>& objList, SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
 {
   // See if there is a droid in Area
-  for (BASE_OBJECT* psCurr = psList; psCurr; psCurr = psCurr->psNext)
+  for (BASE_OBJECT* psCurr : objList)
   {
     // skip partially build structures
     if ((psCurr->type == OBJ_STRUCTURE) && (((STRUCTURE*)psCurr)->status != SS_BUILT))
@@ -192,8 +203,8 @@ BOOL scrObjectInArea(void)
     return FALSE;
   }
 
-  BOOL found = objectInArea((BASE_OBJECT*)apsDroidLists[player], x1, y1, x2, y2) ||
-      objectInArea((BASE_OBJECT*)apsStructLists[player], x1, y1, x2, y2);
+  BOOL found = objectInArea(objectListSnapshot(apsDroidLists[player]), x1, y1, x2, y2) ||
+      objectInArea(objectListSnapshot(apsStructLists[player]), x1, y1, x2, y2);
 
   if (!stackPushResult(VAL_BOOL, found))
     return FALSE;
@@ -215,7 +226,7 @@ BOOL scrDroidInArea(void)
     return FALSE;
   }
 
-  BOOL found = objectInArea((BASE_OBJECT*)apsDroidLists[player], x1, y1, x2, y2);
+  BOOL found = objectInArea(objectListSnapshot(apsDroidLists[player]), x1, y1, x2, y2);
 
   if (!stackPushResult(VAL_BOOL, found))
     return FALSE;
@@ -237,7 +248,7 @@ BOOL scrStructInArea(void)
     return FALSE;
   }
 
-  BOOL found = objectInArea((BASE_OBJECT*)apsStructLists[player], x1, y1, x2, y2);
+  BOOL found = objectInArea(objectListSnapshot(apsStructLists[player]), x1, y1, x2, y2);
 
   if (!stackPushResult(VAL_BOOL, found))
     return FALSE;
@@ -260,7 +271,7 @@ BOOL scrSeenStructInArea(void)
     return FALSE;
   }
 
-  for (STRUCTURE* psCurr = apsStructLists[enemy]; psCurr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr : apsStructLists[enemy])
   {
     // skip partially build structures
     if ((psCurr->type == OBJ_STRUCTURE) && (psCurr->status != SS_BUILT))
@@ -299,7 +310,7 @@ BOOL scrStructButNoWallsInArea(void)
     return FALSE;
   }
 
-  for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[player])
     if ((psStruct->pStructureType->type != REF_WALL) && (psStruct->pStructureType->type != REF_WALLCORNER) && (psStruct->status == SS_BUILT))
     {
       SDWORD ox = psStruct->x;
@@ -318,11 +329,11 @@ BOOL scrStructButNoWallsInArea(void)
 }
 
 // check for the number of base objects in an area
-static SDWORD numObjectsInArea(BASE_OBJECT* psList, SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
+static SDWORD numObjectsInArea(const std::vector<BASE_OBJECT*>& objList, SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
 {
   // See if there is a droid in Area
   SDWORD count = 0;
-  for (BASE_OBJECT* psCurr = psList; psCurr; psCurr = psCurr->psNext)
+  for (BASE_OBJECT* psCurr : objList)
   {
     // skip partially build structures
     if ((psCurr->type == OBJ_STRUCTURE) && (((STRUCTURE*)psCurr)->status != SS_BUILT))
@@ -351,7 +362,7 @@ BOOL scrNumObjectsInArea(void)
     return FALSE;
   }
 
-  SDWORD count = numObjectsInArea((BASE_OBJECT*)apsDroidLists[player], x1, y1, x2, y2) + numObjectsInArea((BASE_OBJECT*)apsStructLists[player], x1,
+  SDWORD count = numObjectsInArea(objectListSnapshot(apsDroidLists[player]), x1, y1, x2, y2) + numObjectsInArea(objectListSnapshot(apsStructLists[player]), x1,
     y1, x2, y2);
 
   if (!stackPushResult(VAL_INT, count))
@@ -374,7 +385,7 @@ BOOL scrNumDroidsInArea(void)
     return FALSE;
   }
 
-  SDWORD count = numObjectsInArea((BASE_OBJECT*)apsDroidLists[player], x1, y1, x2, y2);
+  SDWORD count = numObjectsInArea(objectListSnapshot(apsDroidLists[player]), x1, y1, x2, y2);
 
   if (!stackPushResult(VAL_INT, count))
     return FALSE;
@@ -396,7 +407,7 @@ BOOL scrNumStructsInArea(void)
     return FALSE;
   }
 
-  SDWORD count = numObjectsInArea((BASE_OBJECT*)apsStructLists[player], x1, y1, x2, y2);
+  SDWORD count = numObjectsInArea(objectListSnapshot(apsStructLists[player]), x1, y1, x2, y2);
 
   if (!stackPushResult(VAL_INT, count))
     return FALSE;
@@ -419,7 +430,7 @@ BOOL scrNumStructsButNotWallsInArea(void)
   }
 
   SDWORD count = 0;
-  for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[player])
     if ((psStruct->pStructureType->type != REF_WALL) && (psStruct->pStructureType->type != REF_WALLCORNER) && (psStruct->status == SS_BUILT))
     {
       SDWORD ox = psStruct->x;
@@ -449,7 +460,7 @@ BOOL scrNumStructsByTypeInArea(void)
   }
 
   SDWORD count = 0;
-  for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[player])
     if ((psStruct->pStructureType->type == static_cast<UDWORD>(type)) && (psStruct->status == SS_BUILT))
     {
       SDWORD ox = psStruct->x;
@@ -514,7 +525,7 @@ BOOL scrDroidInRangeOfPosition(void)
   // See if there is a droid in range
   SDWORD rangeSquared = range * range;
   BOOL found = FALSE;
-  for (DROID* psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[player])
   {
     SDWORD dx = static_cast<SDWORD>(psCurr->x) - iX;
     SDWORD dy = static_cast<SDWORD>(psCurr->y) - iY;
@@ -783,7 +794,7 @@ BOOL scrBuildingDestroyed(void)
 
   BOOL destroyed = TRUE;
   //look thru the players list to see if the structure still exists
-  for (STRUCTURE* psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr : apsStructLists[player])
     if (psCurr->id == structureID)
       destroyed = FALSE;
 
@@ -1240,19 +1251,21 @@ BOOL scrGetFeature(void)
   if (!stackPopParams(1, VAL_INT, &bucket))
     return FALSE;
 
+  std::vector<FEATURE*> featSnapshot(apsFeatureLists[0].begin(), apsFeatureLists[0].end());
   SDWORD count = 0;
   // go to the correct start point in the feature list.
-  for (psFeat = apsFeatureLists[0]; psFeat && count < getFeatureCount[bucket]; count++)
-    psFeat = psFeat->psNext;
+  while (count < getFeatureCount[bucket] && count < static_cast<SDWORD>(featSnapshot.size()))
+    count++;
 
-  if (psFeat == nullptr)		// no more to find.
+  if (count >= static_cast<SDWORD>(featSnapshot.size()))		// no more to find.
   {
     if (!stackPushResult(static_cast<INTERP_TYPE>(ST_FEATURE), NULL))
       return FALSE;
     return TRUE;
   }
+  psFeat = featSnapshot[count];
 
-  // check to see if badly called 
+  // check to see if badly called
   if (psFeatureStatToFind[bucket] == nullptr)
   {
     DebugTrace("invalid feature to find. possibly due to save game\n");
@@ -1262,8 +1275,9 @@ BOOL scrGetFeature(void)
   }
 
   // begin searching the feature list for the required stat.
-  while (psFeat)
+  while (count < static_cast<SDWORD>(featSnapshot.size()))
   {
+    psFeat = featSnapshot[count];
     if ((psFeat->psStats->subType == psFeatureStatToFind[bucket]->subType) && (psFeat->visible[playerToEnum[bucket]] != 0) && !
       TILE_HAS_STRUCTURE(mapTile(psFeat->x>>TILE_SHIFT,psFeat->y>>TILE_SHIFT)) && !fireOnLocation(psFeat->x, psFeat->y)		// not burning.
     )
@@ -1275,7 +1289,7 @@ BOOL scrGetFeature(void)
       return TRUE;
     }
     getFeatureCount[bucket]++;
-    psFeat = psFeat->psNext;
+    count++;
   }
 
   // none found
@@ -1344,8 +1358,10 @@ BOOL scrAddFeature(void)
     SDWORD iMapY = iY >> TILE_SHIFT;
 
     /* check for wrecked feature already on-tile and remove */
-    for (psFeat = apsFeatureLists[0]; psFeat; psFeat = psFeat->psNext)
+    std::vector<FEATURE*> featCheck(apsFeatureLists[0].begin(), apsFeatureLists[0].end());
+    for (FEATURE* psFeatCheck : featCheck)
     {
+      psFeat = psFeatCheck;
       SDWORD iTestX = psFeat->x >> TILE_SHIFT;
       SDWORD iTestY = psFeat->y >> TILE_SHIFT;
 
@@ -1472,20 +1488,23 @@ BOOL scrEnumStruct(void)
 {
   STRUCTURE* psStruct;
 
+  std::vector<STRUCTURE*> structSnapshot(apsStructLists[playerToEnumStruct].begin(), apsStructLists[playerToEnumStruct].end());
   // go to the correct start point in the structure list.
   UDWORD count = 0;
-  for (psStruct = apsStructLists[playerToEnumStruct]; psStruct && count < enumStructCount; count++)
-    psStruct = psStruct->psNext;
+  while (count < enumStructCount && count < structSnapshot.size())
+    count++;
 
-  if (psStruct == nullptr)		// no more to find.
+  if (count >= structSnapshot.size())		// no more to find.
   {
     if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), NULL))
       return FALSE;
     return TRUE;
   }
+  psStruct = structSnapshot[count];
 
-  while (psStruct)	// find a visible structure of required type.
+  while (count < structSnapshot.size())	// find a visible structure of required type.
   {
+    psStruct = structSnapshot[count];
     //		if(	(structfindany || (psStruct->pStructureType->type == psStructStatToFind->type))
     if ((structfindany || (psStruct->pStructureType->ref == psStructStatToFind->ref)) && (psStruct->visible[playerToEnumStruct]))
     {
@@ -1495,7 +1514,7 @@ BOOL scrEnumStruct(void)
       return TRUE;
     }
     enumStructCount++;
-    psStruct = psStruct->psNext;
+    count++;
   }
   // push NULL, none found;
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), static_cast<UDWORD>(NULL)))
@@ -1660,9 +1679,11 @@ BOOL scrGetStructure(void)
 
   //search the players' list of built structures to see if one exists
   BOOL found = FALSE;
-  for (psStruct = apsStructLists[player]; psStruct != nullptr; psStruct = psStruct->psNext)
-    if (psStruct->pStructureType->ref == structType)
+  psStruct = nullptr;
+  for (STRUCTURE* psCheck : apsStructLists[player])
+    if (psCheck->pStructureType->ref == structType)
     {
+      psStruct = psCheck;
       found = TRUE;
       break;
     }
@@ -1775,8 +1796,10 @@ BOOL scrGetDroid(void)
 
   //search the players' list of droid to see if one exists
   BOOL found = FALSE;
-  for (psDroid = apsDroidLists[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+  psDroid = nullptr;
+  for (DROID* psCheck : apsDroidLists[player])
   {
+    psDroid = psCheck;
     switch (sVal.type)
     {
       case ST_BODY:
@@ -2296,7 +2319,7 @@ BOOL scrAnyDroidsLeft(void)
 
   //check the players list for any droid
   BOOL droidsLeft = TRUE;
-  if (apsDroidLists[player] == nullptr)
+  if (apsDroidLists[player].empty())
     droidsLeft = FALSE;
 
   if (!stackPushResult(VAL_BOOL, droidsLeft))
@@ -2371,7 +2394,7 @@ BOOL scrAnyFactoriesLeft(void)
   //check the players list for any structures
   BOOL result = FALSE;
   if (apsStructLists[player])
-    for (STRUCTURE* psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+    for (STRUCTURE* psCurr : apsStructLists[player])
       //			if (psCurr->pStructureType->type	== REF_FACTORY ||
       //				psCurr->pStructureType->type == REF_CYBORG_FACTORY ||
       //				psCurr->pStructureType->type == REF_VTOL_FACTORY )
@@ -2403,12 +2426,12 @@ BOOL scrAnyStructButWallsLeft(void)
 
   //check the players list for any structures
   BOOL structuresLeft = TRUE;
-  if (apsStructLists[player] == nullptr)
+  if (apsStructLists[player].empty())
     structuresLeft = FALSE;
   else
   {
     structuresLeft = FALSE;
-    for (STRUCTURE* psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+    for (STRUCTURE* psCurr : apsStructLists[player])
       if (psCurr->pStructureType->type != REF_WALL && psCurr->pStructureType->type != REF_WALLCORNER)
       {
         structuresLeft = TRUE;
@@ -2469,7 +2492,7 @@ BOOL scrSetRetreatForce(void)
 
   // count up the current number of droids
   SDWORD numDroids = 0;
-  for (DROID* psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[player])
     numDroids += 1;
 
   asRunData[player].forceLevel = static_cast<uint8_t>(level * numDroids / 100);
@@ -3103,8 +3126,10 @@ BOOL scrStructureBuiltInRange(void)
   STRUCTURE_STATS* psTarget = &asStructureStats[index];
   SDWORD rangeSquared = range * range;
   BOOL found = FALSE;
-  for (psCurr = apsStructLists[player]; psCurr; psCurr = psCurr->psNext)
+  psCurr = nullptr;
+  for (STRUCTURE* psCheck : apsStructLists[player])
   {
+    psCurr = psCheck;
     SDWORD xdiff = static_cast<SDWORD>(psCurr->x) - x;
     SDWORD ydiff = static_cast<SDWORD>(psCurr->y) - y;
     if (xdiff * xdiff + ydiff * ydiff <= rangeSquared)
@@ -3564,9 +3589,13 @@ BOOL scrSetReinforcementTime(void)
     /*only remove the launch if haven't got a transporter droid since the 
     scripts set the time to -1 at the between stage if there are not going 
     to be reinforcements on the submap  */
-    for (psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
-      if (psDroid->droidType == DROID_TRANSPORTER)
+    psDroid = nullptr;
+    for (DROID* psCheck : apsDroidLists[selectedPlayer])
+      if (psCheck->droidType == DROID_TRANSPORTER)
+      {
+        psDroid = psCheck;
         break;
+      }
     //if not found a transporter, can remove the launch button
     if (psDroid == nullptr)
       intRemoveTransporterLaunch();
@@ -3674,8 +3703,6 @@ BOOL scrDestroyStructuresInArea(void)
   SDWORD x1, y1, x2, y2;
   UDWORD typeRef;
   UDWORD player;
-  STRUCTURE* psNextS;
-  FEATURE* psNextF;
   BOOL bVisible, bTakeFeatures;
   SDWORD sX, sY;
 
@@ -3689,11 +3716,9 @@ BOOL scrDestroyStructuresInArea(void)
   if (player >= MAX_PLAYERS)
     ASSERT_TEXT(FALSE,"Player number too high in scrDestroyStructuresInArea");
 
-  for (STRUCTURE* psStructure = apsStructLists[player]; psStructure; psStructure = psNextS)
+  std::vector<STRUCTURE*> structSnapshot(apsStructLists[player].begin(), apsStructLists[player].end());
+  for (STRUCTURE* psStructure : structSnapshot)
   {
-    /* Keep a copy */
-    psNextS = psStructure->psNext;
-
     sX = psStructure->x;
     sY = psStructure->y;
 
@@ -3708,11 +3733,10 @@ BOOL scrDestroyStructuresInArea(void)
   }
 
   if (bTakeFeatures)
-    for (FEATURE* psFeature = apsFeatureLists[0]; psFeature; psFeature = psNextF)
+  {
+    std::vector<FEATURE*> featSnapshot(apsFeatureLists[0].begin(), apsFeatureLists[0].end());
+    for (FEATURE* psFeature : featSnapshot)
     {
-      /* Keep a copy */
-      psNextF = psFeature->psNext;
-
       sX = psFeature->x;
       sY = psFeature->y;
 
@@ -3728,6 +3752,7 @@ BOOL scrDestroyStructuresInArea(void)
             removeFeature(psFeature);
         }
     }
+  }
   return (TRUE);
 }
 
@@ -3754,7 +3779,7 @@ BOOL scrThreatInArea(void)
 
   SDWORD totalThreat = 0;
 
-  for (DROID* psDroid = apsDroidLists[playerTarget]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[playerTarget])
   {
     if (psDroid->droidType != DROID_WEAPON && psDroid->droidType != DROID_PERSON && psDroid->droidType != DROID_CYBORG && psDroid->droidType !=
       DROID_CYBORG_SUPER)
@@ -3913,7 +3938,7 @@ BOOL scrGetUnitCount(void) { return TRUE; }
 BOOL scrTestStructureModule(void)
 {
   SDWORD player, refId;
-  STRUCTURE* psStructure,* psStruct;
+  STRUCTURE* psStructure;
 
   if (!stackPopParams(3, VAL_INT, &player, ST_STRUCTURE, &psStructure, VAL_INT, &refId))
   {
@@ -3938,10 +3963,16 @@ BOOL scrTestStructureModule(void)
   }
   /* psStructure was NULL - so test the general case */
   else
-  // Search them all, but exit if we get one!!
-    for (psStruct = apsStructLists[player], bFound = FALSE; psStruct && !bFound; psStruct = psStruct->psNext)
+  {
+    // Search them all, but exit if we get one!!
+    bFound = FALSE;
+    for (STRUCTURE* psStruct : apsStructLists[player])
       if (structHasModule(psStruct))
+      {
         bFound = TRUE;
+        break;
+      }
+  }
 
   /* Send back the result */
   if (!stackPushResult(VAL_BOOL, bFound))
@@ -4014,7 +4045,6 @@ BOOL scrForceDamage(void)
 
 BOOL scrDestroyUnitsInArea(void)
 {
-  DROID* psNext;
   SDWORD x1, y1, x2, y2;
   UDWORD player;
   UDWORD count = 0;
@@ -4028,9 +4058,9 @@ BOOL scrDestroyUnitsInArea(void)
   if (player >= MAX_PLAYERS)
     ASSERT_TEXT(FALSE,"Invalid player number in scrKillDroidsInArea");
 
-  for (DROID* psDroid = apsDroidLists[player]; psDroid; psDroid = psNext)
+  std::vector<DROID*> droidSnapshot(apsDroidLists[player].begin(), apsDroidLists[player].end());
+  for (DROID* psDroid : droidSnapshot)
   {
-    psNext = psDroid->psNext;	// get a copy cos pointer will be lost
     if ((psDroid->x > x1) && (psDroid->x < x2) && (psDroid->y > y1) && (psDroid->y < y2))
     {
       /* then it's inside the area */
@@ -4416,7 +4446,6 @@ BOOL scrSetPlayerColour(void)
 BOOL scrTakeOverDroidsInArea(void)
 {
   SDWORD fromPlayer, toPlayer, x1, x2, y1, y2;
-  DROID* psNext;
 
   if (!stackPopParams(6, VAL_INT, &fromPlayer, VAL_INT, &toPlayer, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return FALSE;
@@ -4452,9 +4481,9 @@ BOOL scrTakeOverDroidsInArea(void)
   }
 
   SDWORD numChanged = 0;
-  for (DROID* psDroid = apsDroidLists[fromPlayer]; psDroid != nullptr; psDroid = psNext)
+  std::vector<DROID*> droidSnapshot(apsDroidLists[fromPlayer].begin(), apsDroidLists[fromPlayer].end());
+  for (DROID* psDroid : droidSnapshot)
   {
-    psNext = psDroid->psNext;
     //check if within area specified
     if (psDroid->x >= x1 && psDroid->x <= x2 && psDroid->y >= y1 && psDroid->y <= y2)
       //give the droid away
@@ -4502,7 +4531,6 @@ BOOL scrTakeOverSingleDroid(void)
 BOOL scrTakeOverDroidsInAreaExp(void)
 {
   SDWORD fromPlayer, toPlayer, x1, x2, y1, y2, level, maxUnits;
-  DROID* psNext;
 
   if (!stackPopParams(8, VAL_INT, &fromPlayer, VAL_INT, &toPlayer, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2, VAL_INT, &level, VAL_INT,
                       &maxUnits))
@@ -4539,9 +4567,9 @@ BOOL scrTakeOverDroidsInAreaExp(void)
   }
 
   SDWORD numChanged = 0;
-  for (DROID* psDroid = apsDroidLists[fromPlayer]; psDroid != nullptr; psDroid = psNext)
+  std::vector<DROID*> droidSnapshot(apsDroidLists[fromPlayer].begin(), apsDroidLists[fromPlayer].end());
+  for (DROID* psDroid : droidSnapshot)
   {
-    psNext = psDroid->psNext;
     //check if within area specified
     if ((psDroid->droidType != DROID_CONSTRUCT) && (psDroid->droidType != DROID_REPAIR) && (psDroid->droidType != DROID_CYBORG_CONSTRUCT) && (psDroid
         ->droidType != DROID_CYBORG_REPAIR) &&
@@ -4614,7 +4642,6 @@ BOOL scrTakeOverSingleStructure(void)
 BOOL scrTakeOverStructsInArea(void)
 {
   SDWORD fromPlayer, toPlayer, x1, x2, y1, y2;
-  STRUCTURE* psNext;
 
   if (!stackPopParams(6, VAL_INT, &fromPlayer, VAL_INT, &toPlayer, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return FALSE;
@@ -4650,9 +4677,9 @@ BOOL scrTakeOverStructsInArea(void)
   }
 
   SDWORD numChanged = 0;
-  for (STRUCTURE* psStruct = apsStructLists[fromPlayer]; psStruct != nullptr; psStruct = psNext)
+  std::vector<STRUCTURE*> structSnapshot(apsStructLists[fromPlayer].begin(), apsStructLists[fromPlayer].end());
+  for (STRUCTURE* psStruct : structSnapshot)
   {
-    psNext = psStruct->psNext;
     //check if within area specified
     if (psStruct->x >= x1 && psStruct->x <= x2 && psStruct->y >= y1 && psStruct->y <= y2)
     {
@@ -4800,7 +4827,6 @@ BOOL scrSetDroidKills(void)
 BOOL scrResetPlayerVisibility(void)
 {
   SDWORD player;
-  BASE_OBJECT* psObj;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return FALSE;
@@ -4816,14 +4842,14 @@ BOOL scrResetPlayerVisibility(void)
     if (i == player)
       continue;
 
-    for (psObj = (BASE_OBJECT*)apsDroidLists[i]; psObj; psObj = psObj->psNext)
+    for (DROID* psObj : apsDroidLists[i])
       psObj->visible[player] = 0;
 
-    for (psObj = (BASE_OBJECT*)apsStructLists[i]; psObj; psObj = psObj->psNext)
+    for (STRUCTURE* psObj : apsStructLists[i])
       psObj->visible[player] = 0;
   }
 
-  for (psObj = (BASE_OBJECT*)apsFeatureLists[0]; psObj; psObj = psObj->psNext)
+  for (FEATURE* psObj : apsFeatureLists[0])
     psObj->visible[player] = 0;
 
   clustResetVisibility(player);

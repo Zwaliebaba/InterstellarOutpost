@@ -90,11 +90,8 @@ struct DROID_TEMPLATE : BASE_STATS
   DROID_TEMPLATE* psNext;			/* Pointer to next template*/
 };
 
-struct DROID
+struct DROID : public BASE_OBJECT
 {
-  /* The common structure elements for all objects */
-  BASE_ELEMENTS(DROID);
-
   //Ascii name of the droid - This is generated from the droid template and can not be changed by the game player after creation.
   char aName[DROID_MAXNAME];
 

@@ -210,11 +210,8 @@ static_assert(sizeof(REPAIR_FACILITY) <= MAX_FUNCTIONALITY_SIZE, "REPAIR_FACILIT
 static_assert(sizeof(REARM_PAD)       <= MAX_FUNCTIONALITY_SIZE, "REARM_PAD exceeds MAX_FUNCTIONALITY_SIZE");
 
 //this structure is used whenever an instance of a building is required in game
-using STRUCTURE = struct STRUCTURE
+using STRUCTURE = struct STRUCTURE : public BASE_OBJECT
 {
-  /* The common structure elements for all objects */
-  BASE_ELEMENTS(struct STRUCTURE);
-
   //	UDWORD		ref;
   STRUCTURE_STATS* pStructureType;		/* pointer to the structure stats for this 
 											   type of building */

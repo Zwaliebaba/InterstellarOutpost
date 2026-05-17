@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <vector>
 #include "multigifts.h"
 #include "LegacyAudio.h"
 #include "audio_id.h"			// for samples.
@@ -168,7 +169,6 @@ static void recvGiftDroids(UDWORD from, UDWORD to, NETMSG* pMsg)
 // give selected droid
 static void sendGiftDroids(UDWORD from, UDWORD to)
 {
-  DROID* psD = apsDroidLists[from];
   NETMSG m;
 
   if (!apsDroidLists[from])
@@ -181,10 +181,9 @@ static void sendGiftDroids(UDWORD from, UDWORD to)
   m.size = 3;
 
   UDWORD count = 0;
-  do
+  std::vector<DROID*> snapshot(apsDroidLists[from].begin(), apsDroidLists[from].end());
+  for (DROID* psD : snapshot)
   {
-    DROID* next = psD->psNext;		// store copy, since droid list may change.
-
     if (psD->selected)
       // check if recv has too many droids..
       //		if(! IsPlayerDroidLimitReached(to) )
@@ -196,10 +195,7 @@ static void sendGiftDroids(UDWORD from, UDWORD to)
         m.size += sizeof(psD->id);
         count++;
       }
-
-    psD = next;
   }
-  while (psD);
 
   if (m.size > 3)
     NETbcast(&m,TRUE);	//send it
@@ -318,7 +314,6 @@ void breakAlliance(uint8_t p1, uint8_t p2, BOOL prop, BOOL allowAudio)
 
 void formAlliance(uint8_t p1, uint8_t p2, BOOL prop, BOOL allowAudio)
 {
-  DROID* psDroid;
   CHAR tm1[128];
 
   // dont add message if already allied,
@@ -362,10 +357,10 @@ void formAlliance(uint8_t p1, uint8_t p2, BOOL prop, BOOL allowAudio)
 
   // clear out any attacking orders.
   turnOffMultiMsg(TRUE);
-  for (psDroid = apsDroidLists[p1]; psDroid; psDroid = psDroid->psNext)	// from -> to
+  for (DROID* psDroid : apsDroidLists[p1])	// from -> to
     if (psDroid->order == DORDER_ATTACK && psDroid->psTarget && psDroid->psTarget->player == p2)
       orderDroid(psDroid, DORDER_STOP);
-  for (psDroid = apsDroidLists[p2]; psDroid; psDroid = psDroid->psNext)	// to -> from
+  for (DROID* psDroid : apsDroidLists[p2])	// to -> from
     if (psDroid->order == DORDER_ATTACK && psDroid->psTarget && psDroid->psTarget->player == p1)
       orderDroid(psDroid, DORDER_STOP);
   turnOffMultiMsg(FALSE);
@@ -509,7 +504,9 @@ void addLoserGifts(void)
       return;
 
     // only proceed if no powergen.
-    for (psStruct = apsStructLists[selectedPlayer]; psStruct && psStruct->pStructureType->type != REF_POWER_GEN; psStruct = psStruct->psNext);
+    psStruct = nullptr;
+    for (STRUCTURE* psS : apsStructLists[selectedPlayer])
+      if (psS->pStructureType->type == REF_POWER_GEN) { psStruct = psS; break; }
     if (psStruct)
       return;
 
@@ -526,8 +523,8 @@ void addLoserGifts(void)
 
     for (UDWORD count = 0; count < quantity; count++)
     {
-      x = apsStructLists[selectedPlayer]->x >> TILE_SHIFT;
-      y = apsStructLists[selectedPlayer]->y >> TILE_SHIFT;
+      x = apsStructLists[selectedPlayer].front()->x >> TILE_SHIFT;
+      y = apsStructLists[selectedPlayer].front()->y >> TILE_SHIFT;
       if (!pickATileGen(&x, &y,LOOK_FOR_EMPTY_TILE, zonedPAT))
         Fatal("addlosergifts: Unable to find a free location");
 
@@ -722,7 +719,6 @@ void giftArtifact(UDWORD owner, UDWORD x, UDWORD y)
 void processMultiPlayerArtifacts(void)
 {
   static UDWORD lastCall;
-  FEATURE* pFN;
   iVector position;
 
   // only do this every now and again.
@@ -734,13 +730,14 @@ void processMultiPlayerArtifacts(void)
 
   addLoserGifts();
 
-  for (FEATURE* pF = apsFeatureLists[0]; pF; pF = pFN)
+  std::vector<FEATURE*> snapshot(apsFeatureLists[0].begin(), apsFeatureLists[0].end());
+  for (FEATURE* pF : snapshot)
   {
-    pFN = pF->psNext;
     // artifacts
     if (pF->psStats->subType == FEAT_GEN_ARTE)
     {
-      BOOL found = objectInRange((BASE_OBJECT*)apsDroidLists[selectedPlayer], pF->x, pF->y, (TILE_UNITS + (TILE_UNITS / 3)));
+      std::vector<BASE_OBJECT*> rangeDroids(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
+      BOOL found = objectInRange(rangeDroids, pF->x, pF->y, (TILE_UNITS + (TILE_UNITS / 3)));
       if (found)
       {
         position.x = pF->x;				// Add an effect

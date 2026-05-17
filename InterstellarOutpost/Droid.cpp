@@ -414,7 +414,7 @@ void removeDroidBase(DROID* psDel)
 
   /* Put Deliv. Pts back into world when a command droid dies */
   if (psDel->droidType == DROID_COMMAND)
-    for (STRUCTURE* psStruct = apsStructLists[psDel->player]; psStruct; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[psDel->player])
       /* Replace the delivery points for the factories assigned to this command droid */
       //			if ( psStruct->pStructureType->type == REF_FACTORY )	/* Is it a factory? */
       //			{
@@ -542,7 +542,7 @@ void vanishDroid(DROID* psDel) { removeDroidBase(psDel); }
 /* Remove a droid from the List so doesn't update or get drawn etc
 TAKE CARE with removeDroid() - usually want droidRemove since it deal with cluster and grid code*/
 //returns FALSE if the droid wasn't removed - because it died!
-BOOL droidRemove(DROID* psDroid, DROID* pList[MAX_PLAYERS])
+BOOL droidRemove(DROID* psDroid, ObjectList<DROID> pList[MAX_PLAYERS])
 {
   if (!driveDroidKilled(psDroid))
   {	// Tell the driver system it's gone.
@@ -2595,7 +2595,7 @@ void assignDroidsToGroup(UDWORD playerNumber, UDWORD groupNumber)
 
   if (groupNumber < UBYTE_MAX)
     /* Run through all the droids */
-    for (DROID* psDroid = apsDroidLists[playerNumber]; psDroid != nullptr; psDroid = psDroid->psNext)
+    for (DROID* psDroid : apsDroidLists[playerNumber])
     {
       /* Clear out the old ones */
       if (psDroid->group == groupNumber)
@@ -2627,7 +2627,7 @@ BOOL activateGroupAndMove(UDWORD playerNumber, UDWORD groupNumber)
   if (groupNumber < UBYTE_MAX)
   {
     DROID* psCentreDroid = nullptr;
-    for (DROID* psDroid = apsDroidLists[playerNumber]; psDroid != nullptr; psDroid = psDroid->psNext)
+    for (DROID* psDroid : apsDroidLists[playerNumber])
     {
       /* Wipe out the ones in the wrong group */
       if (psDroid->selected && psDroid->group != groupNumber)
@@ -2678,7 +2678,7 @@ BOOL activateGroup(UDWORD playerNumber, UDWORD groupNumber)
   BOOL Selected = FALSE;
 
   if (groupNumber < UBYTE_MAX)
-    for (DROID* psDroid = apsDroidLists[playerNumber]; psDroid != nullptr; psDroid = psDroid->psNext)
+    for (DROID* psDroid : apsDroidLists[playerNumber])
     {
       /* Wipe out the ones in the wrong group */
       if (psDroid->selected && psDroid->group != groupNumber)
@@ -2861,12 +2861,15 @@ DROID_TEMPLATE* getTemplateFromMultiPlayerID(UDWORD multiPlayerID)
 // finds a droid for the player and sets it to be the current selected droid
 BOOL selectDroidByID(UDWORD id, UDWORD player)
 {
-  DROID* psCurr;
+  DROID* psCurr = nullptr;
 
   //look through the list of droids for the player and find the matching id
-  for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
-    if (psCurr->id == id)
+  for (DROID* psIter : apsDroidLists[player])
+    if (psIter->id == id)
+    {
+      psCurr = psIter;
       break;
+    }
   if (psCurr != nullptr)
   {
     clearSelection();
@@ -2961,7 +2964,6 @@ char* getDroidLevelName(DROID* psDroid)
 UDWORD getNumDroidsForLevel(UDWORD level)
 {
   //UDWORD	lower,upper;
-  DROID* psDroid;
   UDWORD count;
   //UDWORD	numKills;
 
@@ -2975,7 +2977,8 @@ UDWORD getNumDroidsForLevel(UDWORD level)
       lower = upper = 0;
     }*/
 
-  for (psDroid = apsDroidLists[selectedPlayer], count = 0; psDroid; psDroid = psDroid->psNext)
+  count = 0;
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     /*		numKills = psDroid->numKills;
         if(level ? (numKills > lower && numKills <=upper) : (numKills ==0) )*/
     if (getDroidLevel(psDroid) == level)
@@ -3106,7 +3109,7 @@ BOOL noDroid(UDWORD x, UDWORD y)
 {
   // check each droid list
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-    for (DROID* pD = apsDroidLists[i]; pD; pD = pD->psNext)
+    for (DROID* pD : apsDroidLists[i])
       if (static_cast<UDWORD>(pD->x >> TILE_SHIFT) == x)
         if (static_cast<UDWORD>(pD->y >> TILE_SHIFT) == y)
           return FALSE;
@@ -3120,7 +3123,7 @@ BOOL oneDroid(UDWORD x, UDWORD y)
   BOOL bFound = FALSE;
   // check each droid list
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-    for (DROID* pD = apsDroidLists[i]; pD; pD = pD->psNext)
+    for (DROID* pD : apsDroidLists[i])
       if (static_cast<UDWORD>(pD->x >> TILE_SHIFT) == x)
         if (static_cast<UDWORD>(pD->y >> TILE_SHIFT) == y)
         {
@@ -3424,7 +3427,7 @@ BOOL checkDroidsBuilding(STRUCTURE* psStructure)
 {
   STRUCTURE* psStruct = nullptr;
 
-  for (DROID* psDroid = apsDroidLists[psStructure->player]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[psStructure->player])
   {
     //check DORDER_BUILD, HELP_BUILD is handled the same
     orderStateObj(psDroid, DORDER_BUILD, (BASE_OBJECT**)&psStruct);
@@ -3440,7 +3443,7 @@ BOOL checkDroidsDemolishing(STRUCTURE* psStructure)
 {
   STRUCTURE* psStruct = nullptr;
 
-  for (DROID* psDroid = apsDroidLists[psStructure->player]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[psStructure->player])
   {
     //check DORDER_DEMOLISH
     orderStateObj(psDroid, DORDER_DEMOLISH, (BASE_OBJECT**)&psStruct);
@@ -3668,8 +3671,8 @@ BOOL droidUnderRepair(DROID* psDroid)
   //droid must be damaged
   if (droidIsDamaged(psDroid))
     //look thru the list of players droids to see if any are repairing this droid
-    for (DROID* psCurr = apsDroidLists[psDroid->player]; psCurr != nullptr; psCurr = psCurr->psNext)
-      //if (psCurr->droidType == DROID_REPAIR && psCurr->action == 
+    for (DROID* psCurr : apsDroidLists[psDroid->player])
+      //if (psCurr->droidType == DROID_REPAIR && psCurr->action ==
       if ((psCurr->droidType == DROID_REPAIR || psCurr->droidType == DROID_CYBORG_REPAIR) && psCurr->action == DACTION_DROIDREPAIR && psCurr->
         psTarget == (BASE_OBJECT*)psDroid)
         return TRUE;
@@ -3681,7 +3684,7 @@ uint8_t checkCommandExist(uint8_t player)
 {
   uint8_t quantity = 0;
 
-  for (DROID* psDroid = apsDroidLists[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[player])
     if (psDroid->droidType == DROID_COMMAND)
       quantity++;
   return quantity;
@@ -3771,7 +3774,7 @@ BOOL allVtolsRearmed(DROID* psDroid)
     return TRUE;
 
   BOOL stillRearming = FALSE;
-  for (DROID* psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psDroid->player])
     if (vtolRearming(psCurr) && psCurr->order == psDroid->order && psCurr->psTarget == psDroid->psTarget)
     {
       stillRearming = TRUE;
@@ -4007,7 +4010,7 @@ DROID* giftSingleDroid(DROID* psD, UDWORD to)
     gridAddObject((BASE_OBJECT*)psD);
 
     //check through the 'to' players list of droids to see if any are targetting it
-    for (DROID* psCurr = apsDroidLists[to]; psCurr != nullptr; psCurr = psCurr->psNext)
+    for (DROID* psCurr : apsDroidLists[to])
     {
       if (psCurr->psTarget == (BASE_OBJECT*)psD || psCurr->psActionTarget == (BASE_OBJECT*)psD)
         orderDroid(psCurr, DORDER_STOP);
@@ -4024,7 +4027,7 @@ DROID* giftSingleDroid(DROID* psD, UDWORD to)
         }
     }
     //check through the 'to' players list of structures to see if any are targetting it
-    for (STRUCTURE* psStruct = apsStructLists[to]; psStruct != nullptr; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[to])
       if (psStruct->psTarget == (BASE_OBJECT*)psD)
         psStruct->psTarget = nullptr;
 
@@ -4138,17 +4141,17 @@ void deleteTemplateFromProduction(DROID_TEMPLATE* psTemplate, uint8_t player)
   //see if any factory is currently using the template
   for (UDWORD i = 0; i < 2; i++)
   {
-    STRUCTURE* psList = nullptr;
+    ObjectList<STRUCTURE>* psList = nullptr;
     switch (i)
     {
       case 0:
-        psList = apsStructLists[player];
+        psList = &apsStructLists[player];
         break;
       case 1:
-        psList = mission.apsStructLists[player];
+        psList = &mission.apsStructLists[player];
         break;
     }
-    for (STRUCTURE* psStruct = psList; psStruct != nullptr; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : *psList)
       if (StructIsFactory(psStruct))
       {
         auto psFactory = (FACTORY*)psStruct->pFunctionality;

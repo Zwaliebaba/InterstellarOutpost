@@ -9,7 +9,8 @@
 #include "base.h"
 
 // not used in scripts, but used in code.
-extern BOOL objectInRange(BASE_OBJECT* psList, SDWORD x, SDWORD y, SDWORD range);
+#include <vector>
+extern BOOL objectInRange(const std::vector<BASE_OBJECT*>& objList, SDWORD x, SDWORD y, SDWORD range);
 
 // Check for any player object being within a certain range of a position
 extern BOOL scrObjectInRange(void);

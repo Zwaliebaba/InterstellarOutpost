@@ -644,7 +644,7 @@ void displayMultiPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
     Position.y = 0;
     Position.z = 2000;		//scale them!
 
-    displayComponentButtonObject(apsDroidLists[player], &Rotation, &Position,FALSE, 100);
+    displayComponentButtonObject(apsDroidLists[player].front(), &Rotation, &Position,FALSE, 100);
   }
 
   // clean up widgets if player leaves while menu is up.

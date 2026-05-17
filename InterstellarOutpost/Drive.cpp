@@ -107,7 +107,6 @@ BOOL getDrivingStatus(void) { return (bDriveMode); }
 //
 BOOL StartDriverMode(DROID* psOldDroid)
 {
-  DROID* psDroid;
   DROID* psLastDriven;
 
   //	DBPRINTF(("StartDriveMode\n"));
@@ -118,7 +117,7 @@ BOOL StartDriverMode(DROID* psOldDroid)
   psDrivenDroid = nullptr;
 
   // Find a selected droid and make that the driven one.
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if (psDroid->selected)
     {
       if ((psDrivenDroid == nullptr) && (psDroid != psOldDroid))
@@ -192,13 +191,11 @@ void StopEngineNoise(void)
 
 void ChangeDriver(void)
 {
-  DROID* psDroid;
-
   if (psDrivenDroid != nullptr)
   {
     DebugTrace("Driver Changed\n");
 
-    for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+    for (DROID* psDroid : apsDroidLists[selectedPlayer])
       if ((psDroid->sMove.Status == MOVEDRIVE))
       {
         ASSERT_TEXT((psDroid->droidType != DROID_TRANSPORTER),"Tried to control a transporter");
@@ -212,15 +209,13 @@ void ChangeDriver(void)
 //
 void StopDriverMode(void)
 {
-  DROID* psDroid;
-
   if (psDrivenDroid != nullptr)
   {
     DebugTrace("Drive mode canceled\n");
 
     psDrivenDroid = nullptr;
 
-    for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+    for (DROID* psDroid : apsDroidLists[selectedPlayer])
       if ((psDroid->sMove.Status == MOVEDRIVE))
       {
         ASSERT_TEXT((psDroid->droidType != DROID_TRANSPORTER),"Tried to control a transporter");
@@ -287,10 +282,14 @@ void driveSelectionChanged(void)
 //
 void driveNextDriver(void)
 {
-  DROID* psDroid;
-
   // Start from the current driven droid.
-  for (psDroid = psDrivenDroid; psDroid; psDroid = psDroid->psNext)
+  BOOL bReachedDriven = FALSE;
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
+  {
+    if (psDroid == psDrivenDroid)
+      bReachedDriven = TRUE;
+    if (!bReachedDriven)
+      continue;
     if ((psDroid->selected) && (psDroid != psDrivenDroid))
     {
       // Found one so make it the driven droid.
@@ -301,10 +300,14 @@ void driveNextDriver(void)
       driveTacticalSelectionChanged();
       return;
     }
+  }
 
   //	if(!Found) {
   // Not found so start at the begining.
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid && (psDroid != psDrivenDroid); psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
+  {
+    if (psDroid == psDrivenDroid)
+      break;
     if (psDroid->selected)
     {
       // Found one so make it the driven droid.
@@ -315,6 +318,7 @@ void driveNextDriver(void)
       driveTacticalSelectionChanged();
       return;
     }
+  }
   //	}
   // No other selected droids found. Oh well...
 }
@@ -443,7 +447,6 @@ static void driveMoveCommandFollowers(DROID* psDroid)
 //
 void driveUpdate(void)
 {
-  DROID* psDroid;
   PROPULSION_STATS* psPropStats;
 
   AllInRange = TRUE;
@@ -488,7 +491,7 @@ void driveUpdate(void)
         if ((psDrivenDroid->droidType == DROID_COMMAND) && (psDrivenDroid->psGroup != nullptr))
           driveMoveCommandFollowers(psDrivenDroid);
 
-        for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+        for (DROID* psDroid : apsDroidLists[selectedPlayer])
         {
           psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
 

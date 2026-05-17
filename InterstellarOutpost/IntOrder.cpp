@@ -830,9 +830,7 @@ void intRemoveOrderNoAnim(void)
 //
 static BOOL BuildSelectedDroidList(void)
 {
-  DROID* psDroid;
-
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     //		if(psDroid->selected && psDroid->sDisplay.frameNumber == currentGameFrame) {
     if (psDroid->selected)
       if (NumSelectedDroids < MAX_SELECTED_DROIDS)

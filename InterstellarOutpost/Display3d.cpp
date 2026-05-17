@@ -1367,7 +1367,7 @@ void displayStaticObjects(void)
   for (UDWORD clan = 0; clan < MAX_PLAYERS; clan++)
   {
     /* Now go all buildings for that player */
-    for (STRUCTURE *psStructure = apsStructLists[clan]; psStructure != nullptr; psStructure = psStructure->psNext)
+    for (STRUCTURE *psStructure : apsStructLists[clan])
     {
       test++;
       /* Worth rendering the structure? */
@@ -1394,7 +1394,7 @@ void displayFeatures(void)
   UDWORD clan = 0;
 
   /* Go through all the features */
-  for (FEATURE *psFeature = apsFeatureLists[clan]; psFeature != nullptr; psFeature = psFeature->psNext)
+  for (FEATURE *psFeature : apsFeatureLists[clan])
   {
     /* Is the feature worth rendering? */
     if (clipXY(psFeature->x, psFeature->y))
@@ -1474,7 +1474,7 @@ void displayDynamicObjects(void)
   /* Need to go through all the droid lists */
   for (UDWORD clan = 0; clan < MAX_PLAYERS; clan++)
   {
-    for (DROID *psDroid = apsDroidLists[clan]; psDroid != nullptr; psDroid = psDroid->psNext)
+    for (DROID *psDroid : apsDroidLists[clan])
     {
       /* Find out whether the droid is worth rendering */
       if (clipXY(psDroid->x, psDroid->y))
@@ -2724,7 +2724,7 @@ void drawStructureSelections(void)
   Renderer::SetDepthMode(DepthMode::AlwaysWrite);
   Renderer::SetFogEnabled(FALSE);
   /* Go thru' all the buildings */
-  for (psStruct = apsStructLists[selectedPlayer]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE *psStruct : apsStructLists[selectedPlayer])
   {
     if (clipXY(psStruct->x, psStruct->y))
     {
@@ -2804,7 +2804,7 @@ void drawStructureSelections(void)
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
     /* Go thru' all the buildings */
-    for (psStruct = apsStructLists[i]; psStruct; psStruct = psStruct->psNext)
+    for (STRUCTURE *psStruct : apsStructLists[i])
     {
       if (i != selectedPlayer)// only see enemy buildings being targetted, not yours!
       {
@@ -3018,7 +3018,7 @@ void drawDroidSelections(void)
 
   Renderer::SetDepthMode(DepthMode::AlwaysWrite);
   Renderer::SetFogEnabled(FALSE);
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID *psDroid : apsDroidLists[selectedPlayer])
   {
     BOOL bBeingTracked = FALSE;
     /* If it's selected and on screen or it's the one the mouse is over ||*/
@@ -3160,7 +3160,7 @@ void drawDroidSelections(void)
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
     /* Go thru' all the droidss */
-    for (psDroid = apsDroidLists[i]; psDroid; psDroid = psDroid->psNext)
+    for (DROID *psDroid : apsDroidLists[i])
     {
       if (i != selectedPlayer && !psDroid->died && psDroid->sDisplay.frameNumber == currentGameFrame)
       {
@@ -3177,7 +3177,7 @@ void drawDroidSelections(void)
     }
   }
 
-  for (FEATURE *psFeature = apsFeatureLists[0]; psFeature; psFeature = psFeature->psNext)
+  for (FEATURE *psFeature : apsFeatureLists[0])
   {
     if (!psFeature->died && psFeature->sDisplay.frameNumber == currentGameFrame)
     {
@@ -3501,7 +3501,7 @@ void preprocessTiles(void)
 
     {
       //this highlights ALL constructor units' build sites
-      for (DROID *psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+      for (DROID *psDroid : apsDroidLists[selectedPlayer])
       {
         //psDroid = (DROID *)psObj;
         if (psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT)
@@ -4409,7 +4409,7 @@ void testEffect2(UDWORD player)
   UDWORD gameDiv;
   UDWORD i;
 
-  for (STRUCTURE *psStructure = apsStructLists[player]; psStructure; psStructure = psStructure->psNext)
+  for (STRUCTURE *psStructure : apsStructLists[player])
   {
     if (psStructure->status == SS_BUILT)
     {
@@ -4522,11 +4522,11 @@ void testEffect(void)
 
 void showDroidSensorRanges(void)
 {
-  for (DROID *psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID *psDroid : apsDroidLists[selectedPlayer])
     //		if(psDroid->selected)
     showSensorRange2((BASE_OBJECT *) psDroid);
 
-  for (STRUCTURE *psStruct = apsStructLists[selectedPlayer]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE *psStruct : apsStructLists[selectedPlayer])
     //		if(psStruct->selected)
     showSensorRange2((BASE_OBJECT *) psStruct);
 }
@@ -4664,7 +4664,7 @@ static void doConstructionLines(void)
 {
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
-    for (DROID *psDroid = apsDroidLists[i]; psDroid; psDroid = psDroid->psNext)
+    for (DROID *psDroid : apsDroidLists[i])
     {
       if (clipXY(psDroid->x, psDroid->y))
       {

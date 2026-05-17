@@ -370,9 +370,16 @@ void fillUpStats(void)
   infoBars[STAT_STR_BLOWN_UP].percent = PERCENT(length, STAT_BAR_WIDTH);
 
   /* Finally the force information - need amount of droids as well*/
-  for (psDroid = apsDroidLists[selectedPlayer], numUnits = 0; psDroid; psDroid = psDroid->psNext, numUnits++);
+  numUnits = 0;
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
+  {
+    numUnits++;
+  }
 
-  for (psDroid = mission.apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext, numUnits++);
+  for (DROID* psDroid : mission.apsDroidLists[selectedPlayer])
+  {
+    numUnits++;
+  }
 
   maxi = std::max(missionData.unitsBuilt, missionData.strBuilt);
   maxi = std::max(maxi, numUnits);

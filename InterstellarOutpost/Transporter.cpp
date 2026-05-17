@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <vector>
 #include "Transporter.h"
 #include "action.h"
 #include "LegacyAudio.h"
@@ -126,7 +127,7 @@ static BOOL intAddTransContentsForm(void);
 static BOOL intAddDroidsAvailForm(void);
 void intRemoveTransContent(void);
 static UDWORD transporterSpaceRequired(DROID* psDroid);
-static DROID* transInterfaceDroidList(void);
+static ObjectList<DROID>& transInterfaceDroidList(void);
 static void intTransporterAddDroid(UDWORD id);
 static void intRemoveTransDroidsAvail(void);
 static void intRemoveTransDroidsAvailNoAnim(void);
@@ -417,7 +418,6 @@ BOOL intAddTransButtonForm(void)
   W_FORMINIT sBFormInit, sBFormInit2;
   UDWORD numButtons, i;
   SDWORD BufferID;
-  DROID* psDroid;
 
   /* Add the button form */
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -438,7 +438,7 @@ BOOL intAddTransButtonForm(void)
 
   numButtons = 0;
   /*work out the number of buttons */
-  for (psDroid = transInterfaceDroidList(); psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : transInterfaceDroidList())
     //only interested in Transporter droids
     if (psDroid->droidType == DROID_TRANSPORTER && (psDroid->action != DACTION_TRANSPORTOUT && psDroid->action != DACTION_TRANSPORTIN))
     {
@@ -484,7 +484,7 @@ BOOL intAddTransButtonForm(void)
 
   //add each button
   //transID = 0;
-  for (psDroid = transInterfaceDroidList(); psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : transInterfaceDroidList())
     if (psDroid->droidType == DROID_TRANSPORTER && (psDroid->action != DACTION_TRANSPORTOUT && psDroid->action != DACTION_TRANSPORTIN))
     {
       /* Set the tip and add the button */
@@ -657,7 +657,6 @@ BOOL intAddDroidsAvailForm(void)
   //W_LABINIT		sLabInit;
   UDWORD numButtons, i, butPerForm;
   SDWORD BufferID;
-  DROID* psDroid;
   BOOL Animate = TRUE;
 
   // Is the form already up?
@@ -736,7 +735,7 @@ BOOL intAddDroidsAvailForm(void)
   //calc num buttons
   numButtons = 0;
   //look through the list of droids that were built before the mission
-  for (psDroid = mission.apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : mission.apsDroidLists[selectedPlayer])
   {
     //ignore any Transporters!
     if (psDroid->droidType != DROID_TRANSPORTER)
@@ -834,7 +833,7 @@ BOOL intAddDroidsAvailForm(void)
     }
   }*/
   //add droids built before the mission
-  for (psDroid = mission.apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid : mission.apsDroidLists[selectedPlayer])
   {
     //stop adding the buttons once MAX_DROIDS has been reached
     if (sBFormInit.id == (IDTRANS_DROIDSTART + MAX_DROIDS))
@@ -929,11 +928,10 @@ BOOL OrderDroidsToEmbark(void)
   UWORD NumTransporters = 0;
   UWORD CurrentTransporter;
   DROID* psTransporters[MAX_TRANSPORTERS];
-  DROID* psDroid;
   BOOL Ok = FALSE;
 
   // First build a list of transporters.
-  for (psDroid = apsDroidLists[selectedPlayer]; (psDroid != nullptr); psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if (psDroid->droidType == DROID_TRANSPORTER)
     {
       psTransporters[NumTransporters] = psDroid;
@@ -945,7 +943,8 @@ BOOL OrderDroidsToEmbark(void)
   if (NumTransporters)
   {
     CurrentTransporter = 0;
-    for (psDroid = apsDroidLists[selectedPlayer]; (psDroid != nullptr); psDroid = psDroid->psNext)
+    std::vector<DROID*> droidSnapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
+    for (DROID* psDroid : droidSnapshot)
       if (psDroid->selected && (psDroid->droidType != DROID_TRANSPORTER))
       {
         orderDroidObj(psDroid, DORDER_EMBARK, (BASE_OBJECT*)psTransporters[CurrentTransporter]);
@@ -1165,18 +1164,21 @@ void intRemoveTransDroidsAvailNoAnim(void)
 /*sets psCurrTransporter */
 void setCurrentTransporter(UDWORD id)
 {
-  DROID* psDroid;
+  DROID* psDroid = nullptr;
   UDWORD currID;
 
   psCurrTransporter = nullptr;
   currID = IDTRANS_START;
 
   //loop thru all the droids to find the selected one
-  for (psDroid = transInterfaceDroidList(); psDroid != nullptr; psDroid = psDroid->psNext)
-    if (psDroid->droidType == DROID_TRANSPORTER && (psDroid->action != DACTION_TRANSPORTOUT && psDroid->action != DACTION_TRANSPORTIN))
+  for (DROID* psCheck : transInterfaceDroidList())
+    if (psCheck->droidType == DROID_TRANSPORTER && (psCheck->action != DACTION_TRANSPORTOUT && psCheck->action != DACTION_TRANSPORTIN))
     {
       if (currID == id)
+      {
+        psDroid = psCheck;
         break;
+      }
       currID++;
     }
   if (psDroid)
@@ -1265,19 +1267,21 @@ void transporterRemoveDroid(UDWORD id)
 /*adds a droid to the current transporter via the interface*/
 void intTransporterAddDroid(UDWORD id)
 {
-  DROID* psDroid,* psNext;
+  DROID* psDroid = nullptr;
   UDWORD currID;
 
   ASSERT_TEXT(psCurrTransporter != NULL, "intTransporterAddUnit:can't remove units");
 
   currID = IDTRANS_DROIDSTART;
-  for (psDroid = transInterfaceDroidList(); psDroid != nullptr; psDroid = psNext)
+  for (DROID* psCheck : transInterfaceDroidList())
   {
-    psNext = psDroid->psNext;
-    if (psDroid->droidType != DROID_TRANSPORTER)
+    if (psCheck->droidType != DROID_TRANSPORTER)
     {
       if (currID == id)
+      {
+        psDroid = psCheck;
         break;
+      }
       currID++;
     }
   }
@@ -1361,7 +1365,7 @@ UDWORD transporterSpaceRequired(DROID* psDroid)
 }
 
 /*sets which list of droids to use for the transporter interface*/
-DROID* transInterfaceDroidList(void)
+ObjectList<DROID>& transInterfaceDroidList(void)
 {
   if (onMission)
     return mission.apsDroidLists[selectedPlayer];

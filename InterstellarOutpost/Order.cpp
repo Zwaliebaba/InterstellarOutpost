@@ -130,11 +130,17 @@ BASE_OBJECT* checkForRepairRange(DROID* psDroid, DROID* psTarget)
   //sensorDist = (sRange * sRange);
   //back to the define!
   //	sensorDist = REPAIR_DIST * REPAIR_DIST;
-  if ((psTarget != nullptr) && (psTarget->type == OBJ_DROID) && (psTarget->player == psDroid->player))
-    psCurr = psTarget->psNext;
-  else
-    psCurr = apsDroidLists[psDroid->player];
-  for (; psCurr != nullptr; psCurr = psCurr->psNext)
+  // if a valid target is supplied, resume scanning after it in the list
+  bool skipping = (psTarget != nullptr) && (psTarget->type == OBJ_DROID) && (psTarget->player == psDroid->player);
+  for (DROID* psIter : apsDroidLists[psDroid->player])
+  {
+    if (skipping)
+    {
+      if (psIter == psTarget)
+        skipping = false;
+      continue;
+    }
+    psCurr = psIter;
     //check for damage
     if (droidIsDamaged(psCurr) && visibleObject((BASE_OBJECT*)psDroid, (BASE_OBJECT*)psCurr))
     {
@@ -144,6 +150,7 @@ BASE_OBJECT* checkForRepairRange(DROID* psDroid, DROID* psTarget)
       if ((xdiff * xdiff) + (ydiff * ydiff) < REPAIR_MAXDIST * REPAIR_MAXDIST)
         return (BASE_OBJECT*)psCurr;
     }
+  }
   return nullptr;
 }
 
@@ -159,11 +166,17 @@ BASE_OBJECT* checkForDamagedStruct(DROID* psDroid, STRUCTURE* psTarget)
   if (psTarget != nullptr && psTarget->died)
     psTarget = nullptr;
 
-  if ((psTarget != nullptr) && (psTarget->type == OBJ_STRUCTURE) && (psTarget->player == psDroid->player))
-    psCurr = psTarget->psNext;
-  else
-    psCurr = apsStructLists[psDroid->player];
-  for (; psCurr != nullptr; psCurr = psCurr->psNext)
+  // if a valid target is supplied, resume scanning after it in the list
+  bool skipping = (psTarget != nullptr) && (psTarget->type == OBJ_STRUCTURE) && (psTarget->player == psDroid->player);
+  for (STRUCTURE* psIter : apsStructLists[psDroid->player])
+  {
+    if (skipping)
+    {
+      if (psIter == psTarget)
+        skipping = false;
+      continue;
+    }
+    psCurr = psIter;
     //check for damage
     if (structIsDamaged(psCurr) && visibleObject((BASE_OBJECT*)psDroid, (BASE_OBJECT*)psCurr))
     {
@@ -174,6 +187,7 @@ BASE_OBJECT* checkForDamagedStruct(DROID* psDroid, STRUCTURE* psTarget)
       if ((xdiff * xdiff) + (ydiff * ydiff) < REPAIR_MAXDIST * REPAIR_MAXDIST)
         return (BASE_OBJECT*)psCurr;
     }
+  }
   return nullptr;
 }
 
@@ -917,12 +931,11 @@ void orderCheckFireSupportPos(DROID* psSensor, DROID_ORDER_DATA* psOrder)
 {
   SDWORD fsy, fsnum;
   SECONDARY_STATE state;
-  DROID* psCurr;
   BASE_OBJECT* psTarget;
 
   // find the middle of and droids doing firesupport
   SDWORD fsx = fsy = fsnum = 0;
-  for (psCurr = apsDroidLists[psSensor->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psSensor->player])
     if (!vtolDroid(psCurr) && orderStateObj(psCurr, DORDER_FIRESUPPORT, &psTarget) && (psTarget == (BASE_OBJECT*)psSensor) && (
       secondaryGetState(psCurr, DSO_HALTTYPE, &state) && (state != DSS_HALT_HOLD)))
     {
@@ -975,7 +988,7 @@ done:
   // made a decision whether to retreat
 
   // now move the firesupport units
-  for (psCurr = apsDroidLists[psSensor->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psSensor->player])
     if (!vtolDroid(psCurr) && orderStateObj(psCurr, DORDER_FIRESUPPORT, &psTarget) && (psTarget == (BASE_OBJECT*)psSensor) && (
       secondaryGetState(psCurr, DSO_HALTTYPE, &state) && (state != DSS_HALT_HOLD)))
     {
@@ -1029,7 +1042,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
 {
   //	UDWORD		actionX,actionY;
   UDWORD iRepairFacDistSq, iStructDistSq, iFactoryDistSq;
-  STRUCTURE* psStruct,* psRepairFac,* psFactory;
+  STRUCTURE* psRepairFac,* psFactory;
   SDWORD iDX;
   SDWORD iDY;
   SECONDARY_STATE state;
@@ -1183,7 +1196,7 @@ case DORDER_BUILD:
     // quick hack to get the droid to choose the location itself
     psRepairFac = NULL;
     iRepairFacDistSq = 0;
-    for (psStruct = apsStructLists[psDroid->player]; psStruct; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[psDroid->player])
     {
       /* get droid->facility distance squared */
       iDX = (SDWORD)psDroid->x - (SDWORD)psStruct->x;
@@ -1368,7 +1381,7 @@ case DORDER_RTB:
     }
   }
 
-  for (psStruct = apsStructLists[psDroid->player]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[psDroid->player])
     if (psStruct->pStructureType->type == REF_HQ)
     {
       psDroid->order = DORDER_RTB;
@@ -1415,7 +1428,7 @@ if (psOrder->psObj == nullptr)
 {
   psRepairFac = nullptr;
   iRepairFacDistSq = 0;
-  for (psStruct = apsStructLists[psDroid->player]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[psDroid->player])
     if ((psStruct->pStructureType->type == REF_REPAIR_FACILITY) || ((psStruct->pStructureType->type == REF_HQ) && (psRepairFac == nullptr)))
     {
       /* get droid->facility distance squared */
@@ -1508,7 +1521,7 @@ break;
 case DORDER_RECYCLE:
 psFactory = nullptr;
 iFactoryDistSq = 0;
-for (psStruct = apsStructLists[psDroid->player]; psStruct; psStruct = psStruct->psNext)
+for (STRUCTURE* psStruct : apsStructLists[psDroid->player])
   //look for nearest factory or repair facility
   if (psStruct->pStructureType->type == REF_FACTORY || psStruct->pStructureType->type == REF_CYBORG_FACTORY || psStruct->pStructureType->
     type == REF_VTOL_FACTORY || psStruct->pStructureType->type == REF_REPAIR_FACILITY)
@@ -2113,7 +2126,6 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
       */
       void orderSelectedLocAdd(UDWORD player, UDWORD x, UDWORD y, BOOL add)
       {
-        DROID* psCurr;//, *psPrev;
         DROID_ORDER order;
         //	FORMATION		*psFormation = NULL;
 
@@ -2128,7 +2140,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           turnOffMultiMsg(TRUE);
 
         // remove any units from their command group
-        for (psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+        for (DROID* psCurr : apsDroidLists[player])
           if (psCurr->selected && (psCurr->droidType != DROID_COMMAND) && (psCurr->psGroup != nullptr) && psCurr->psGroup->type ==
             GT_COMMAND)
             grpLeave(psCurr->psGroup, psCurr);
@@ -2137,7 +2149,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
         bOrderEffectDisplayed = FALSE;
 
         //	psPrev = NULL;
-        for (psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+        for (DROID* psCurr : apsDroidLists[player])
           if (psCurr->selected)
           {
             order = chooseOrderLoc(psCurr, x, y);
@@ -2369,7 +2381,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             UNUSEDPARAMETER(psObj);
 #ifndef COVERMOUNT
             /* loop over selected droids */
-            for (DROID* psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
+            for (DROID* psDroid : apsDroidLists[player])
               if (psDroid->selected)
               {
                 /* currently only looks for VTOL */
@@ -2392,7 +2404,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
            */
           void orderSelectedObjAdd(UDWORD player, BASE_OBJECT* psObj, BOOL add)
           {
-            DROID* psCurr,* psDemolish;
+            DROID* psDemolish;
             DROID_ORDER order;
 
             if (!add && bMultiPlayer && SendGroupOrderSelected(static_cast<uint8_t>(player), 0, 0, psObj))
@@ -2400,7 +2412,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               turnOffMultiMsg(TRUE);
 
             // remove any units from their command group
-            for (psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+            for (DROID* psCurr : apsDroidLists[player])
               if (psCurr->selected && (psCurr->droidType != DROID_COMMAND) && (psCurr->psGroup != nullptr) && psCurr->psGroup->type ==
                 GT_COMMAND)
                 grpLeave(psCurr->psGroup, psCurr);
@@ -2409,7 +2421,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             bOrderEffectDisplayed = FALSE;
 
             psDemolish = nullptr;
-            for (psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+            for (DROID* psCurr : apsDroidLists[player])
               if (psCurr->selected)
               {
                 order = chooseOrderObj(psCurr, psObj);
@@ -2452,7 +2464,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
   add = FALSE;
 #endif
 
-            for (DROID* psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+            for (DROID* psCurr : apsDroidLists[player])
               if (psCurr->selected)
               {
                 if (add)
@@ -2471,7 +2483,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
   add = FALSE;
 #endif
 
-            for (DROID* psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+            for (DROID* psCurr : apsDroidLists[player])
               if (psCurr->selected)
               {
                 if (add)
@@ -2485,7 +2497,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           //
           DROID* FindATransporter(void)
           {
-            for (DROID* psDroid = apsDroidLists[selectedPlayer]; (psDroid != nullptr); psDroid = psDroid->psNext)
+            for (DROID* psDroid : apsDroidLists[selectedPlayer])
               if (psDroid->droidType == DROID_TRANSPORTER)
                 return psDroid;
 
@@ -2498,7 +2510,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           {
             ASSERT_TEXT(player < MAX_PLAYERS, "FindAFactory: invalid player number");
 
-            for (STRUCTURE* psStruct = apsStructLists[player]; psStruct != nullptr; psStruct = psStruct->psNext)
+            for (STRUCTURE* psStruct : apsStructLists[player])
               if (psStruct->pStructureType->type == factoryType)
                 return psStruct;
 
@@ -2509,7 +2521,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           //
           STRUCTURE* FindARepairFacility(void)
           {
-            for (STRUCTURE* psStruct = apsStructLists[selectedPlayer]; (psStruct != nullptr); psStruct = psStruct->psNext)
+            for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
               if (psStruct->pStructureType->type == REF_REPAIR_FACILITY)
                 return psStruct;
 
@@ -2763,7 +2775,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                   if (psDroid->droidType == DROID_COMMAND)
                   {
                     // look for the factories
-                    for (STRUCTURE* psStruct = apsStructLists[psDroid->player]; psStruct; psStruct = psStruct->psNext)
+                    for (STRUCTURE* psStruct : apsStructLists[psDroid->player])
                     {
                       factType = psStruct->pStructureType->type;
                       if (factType == REF_FACTORY || factType == REF_VTOL_FACTORY || factType == REF_CYBORG_FACTORY)
@@ -2970,7 +2982,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             {
               SECONDARY_STATE currState;
 
-              for (DROID* psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+              for (DROID* psCurr : apsDroidLists[player])
                 if (psCurr->group == group)
                   if (secondaryGetState(psCurr, sec, &currState) && (currState != state))
                     secondarySetState(psCurr, sec, state);
@@ -2989,7 +3001,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               // count the number of units for each state
               SDWORD numStates = 0;
               memset(aStateCount, 0, sizeof(aStateCount));
-              for (DROID* psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+              for (DROID* psCurr : apsDroidLists[player])
                 if (psCurr->group == group)
                 {
                   for (i = 0; i < numStates; i++)
@@ -3038,12 +3050,10 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             // do a moral check for a player
             void orderMoralCheck(UDWORD player)
             {
-              DROID* psCurr;
-
               // count the number of vehicles and units on the side
               SDWORD units = 0;
               SDWORD numVehicles = 0;
-              for (psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+              for (DROID* psCurr : apsDroidLists[player])
               {
                 units += 1;
                 if (psCurr->droidType != DROID_PERSON)
@@ -3060,7 +3070,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               SDWORD personLShip = asRunData[player].leadership + numVehicles * 3;
 
               // do the moral check for each droid
-              for (psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+              for (DROID* psCurr : apsDroidLists[player])
               {
                 if (orderState(psCurr, DORDER_RUN) || orderState(psCurr, DORDER_RUNBURN) || orderState(psCurr, DORDER_RETREAT) ||
                   orderState(psCurr, DORDER_RTB) || orderState(psCurr, DORDER_RTR) || orderState(psCurr, DORDER_DESTRUCT))
@@ -3346,7 +3356,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             //lasSat structure can select a target
             void orderStructureObj(UDWORD player, BASE_OBJECT* psObj)
             {
-              for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
+              for (STRUCTURE* psStruct : apsStructLists[player])
                 if (lasSatStructSelected(psStruct))
                 {
                   //there will only be the one!
