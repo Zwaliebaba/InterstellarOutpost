@@ -4,10 +4,11 @@ Plan for replacing the legacy DirectX 9 renderer with a DirectX 12 renderer
 built on `Neuron::Graphics::Core`. This is the authoritative plan for the
 rendering work; `copilot-instructions.md` links here.
 
-**Status:** Phase 0 implemented. Phase 1 started — the shader build pipeline
-and the UI shaders are in place (Phase 1a); the C++ draw layer (Phase 1b)
-remains. Open questions O1–O5 resolved (see §4). All work is pending Windows
-build + run verification.
+**Status:** Phase 0 implemented. Phase 1 in progress — the shader pipeline +
+UI shaders (1a) and the UI draw pipeline + textured-quad checkpoint (1b) are
+implemented; the DDS loader, texture manager, dynamic geometry and PSO-cache
+generalisation (1c) remain. Open questions O1–O5 resolved (see §4). All work
+is pending Windows build + run verification.
 
 ---
 
@@ -135,8 +136,23 @@ to clip space, vertex colour modulated by a texture (untextured draws bind a
 1×1 white texture). Their register layout (`b0` projection CBV, `t0` texture,
 `s0` sampler) is the contract the Phase 1b root signature must match.
 
-**Phase 1b — the C++ draw layer — remaining.** Items 1–3, 5, 6 below plus the
-root signature and the input layout for the UI shaders.
+**Phase 1b — UI draw pipeline + textured-quad checkpoint — done.**
+`Neuron/DX12DrawLayer.{h,cpp}` builds, on `Core`, the UI root signature
+(`b0` CBV, `t0` SRV table, `s0` static sampler), the UI `GraphicsPSO` (the
+compiled `UI_VS`/`UI_PS`, the `TransformedVertex` input layout, alpha blend,
+no depth, no cull), a constant buffer, a vertex buffer and a procedural
+checkerboard texture (created + uploaded via `Core`'s command list).
+`DrawTexturedQuad()` records the quad; the validation harness
+(`DX12Renderer.cpp`) calls it each frame after the clear. The vertex shader's
+pixel→clip transform is a scale+bias (no matrix), avoiding HLSL packing
+ambiguity.
+
+**Phase 1c — generalise — remaining.** Items 1, 2, 6 below: the DDS *file*
+loader (1b uses a procedural texture, so the GPU-side texture path —
+resource, upload, SRV — is already exercised; only file parsing is left), a
+general texture/SRV manager, the per-frame dynamic vertex/index ring buffer
+(1b uses a static vertex buffer), and turning the single UI PSO into the
+render-state-keyed PSO cache (item 5).
 
 1. **Texture loader.** Port `DDSTextureLoader` to DX12 (DirectXTK
    `DDSTextureLoader12` is the reference; `LoaderHelpers.h` already in the tree

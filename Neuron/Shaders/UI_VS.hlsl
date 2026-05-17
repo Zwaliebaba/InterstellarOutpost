@@ -3,10 +3,11 @@
  * See dx12-migration.md.
  *
  * Replaces the DX9 fixed-function D3DFVF_XYZRHW path: vertices arrive in
- * screen-pixel space and are transformed to clip space here.
+ * screen-pixel space and are transformed to clip space here with a simple
+ * scale + bias (no matrix, so no row/column-major packing ambiguity).
  *
  * Root signature bindings (the C++ root signature in Phase 1b must match):
- *   b0 : UIConstants - pixel-space -> clip-space projection matrix
+ *   b0 : UIConstants - viewport scale/bias for pixel -> clip space
  *
  * Vertex input layout (matches TransformedVertex in IRenderBackend.h):
  *   POSITION  R32G32B32A32_FLOAT  x,y in pixels; z depth; w = rhw (unused)
@@ -17,7 +18,8 @@
 
 cbuffer UIConstants : register(b0)
 {
-    float4x4 Projection;
+    // xy: 2 / viewport size   zw: clip-space bias (-1, +1)
+    float4 ViewportScaleBias;
 };
 
 struct VSInput
@@ -38,7 +40,9 @@ struct VSOutput
 VSOutput main(VSInput input)
 {
     VSOutput output;
-    output.pos   = mul(Projection, float4(input.pos.xyz, 1.0f));
+    output.pos = float4(input.pos.x * ViewportScaleBias.x + ViewportScaleBias.z,
+                        input.pos.y * ViewportScaleBias.y + ViewportScaleBias.w,
+                        input.pos.z, 1.0f);
     output.color = input.diffuse;
     output.uv    = input.uv;
     return output;

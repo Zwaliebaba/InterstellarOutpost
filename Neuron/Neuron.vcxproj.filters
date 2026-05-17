@@ -277,6 +277,9 @@
     <ClCompile Include="DX9Backend.cpp">
       <Filter>Graphics\Backends\DX9</Filter>
     </ClCompile>
+    <ClCompile Include="DX12DrawLayer.cpp">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClCompile>
     <ClCompile Include="DX12Renderer.cpp">
       <Filter>Graphics\Backends\DX12</Filter>
     </ClCompile>
@@ -619,6 +622,9 @@
     </ClInclude>
     <ClInclude Include="DX9Backend.h">
       <Filter>Graphics\Backends\DX9</Filter>
+    </ClInclude>
+    <ClInclude Include="DX12DrawLayer.h">
+      <Filter>Graphics\Backends\DX12</Filter>
     </ClInclude>
     <ClInclude Include="DX12Renderer.h">
       <Filter>Graphics\Backends\DX12</Filter>

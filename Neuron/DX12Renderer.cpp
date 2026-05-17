@@ -12,6 +12,7 @@
  */
 #include "pch.h"
 #include "DX12Renderer.h"
+#include "DX12DrawLayer.h"
 #include "GraphicsCore.h"
 
 #include <cmath>
@@ -56,6 +57,9 @@ namespace
     };
     commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
     commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+
+    // Phase 1 checkpoint: a textured quad drawn through the new draw layer.
+    DX12DrawLayer::DrawTexturedQuad();
 
     // The back buffer must be in PRESENT state before Core::Present().
     Core::GetGpuResourceStateTracker()->TransitionResource(Core::GetRenderTarget(), D3D12_RESOURCE_STATE_PRESENT, true);
@@ -117,6 +121,7 @@ int DX12Renderer::RunValidation(HINSTANCE hInstance, int nCmdShow)
     Core::Startup();
     Core::SetWindow(hwnd, kWidth, kHeight);
     g_coreReady = true;
+    DX12DrawLayer::Initialize();
   }
   catch (const winrt::hresult_error& e)
   {
@@ -150,6 +155,7 @@ int DX12Renderer::RunValidation(HINSTANCE hInstance, int nCmdShow)
   }
 
   g_coreReady = false;
+  DX12DrawLayer::Shutdown();
   Core::Shutdown();
   UnregisterClassW(kWindowClass, hInstance);
 
