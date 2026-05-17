@@ -4,11 +4,10 @@ Plan for replacing the legacy DirectX 9 renderer with a DirectX 12 renderer
 built on `Neuron::Graphics::Core`. This is the authoritative plan for the
 rendering work; `copilot-instructions.md` links here.
 
-**Status:** Phase 0 implemented. Phase 1 in progress — the shader pipeline +
-UI shaders (1a) and the UI draw pipeline + textured-quad checkpoint (1b) are
-implemented; the DDS loader, texture manager, dynamic geometry and PSO-cache
-generalisation (1c) remain. Open questions O1–O5 resolved (see §4). All work
-is pending Windows build + run verification.
+**Status:** Phases 0–1b verified on Windows (a textured quad renders under
+`--renderer=dx12`). Phase 1c — dynamic vertex buffer + per-blend-mode pipeline
+states — implemented (pending verification); the DDS file loader and texture
+manager (1d) remain. Open questions O1–O5 resolved (see §4).
 
 ---
 
@@ -147,12 +146,20 @@ checkerboard texture (created + uploaded via `Core`'s command list).
 pixel→clip transform is a scale+bias (no matrix), avoiding HLSL packing
 ambiguity.
 
-**Phase 1c — generalise — remaining.** Items 1, 2, 6 below: the DDS *file*
-loader (1b uses a procedural texture, so the GPU-side texture path —
-resource, upload, SRV — is already exercised; only file parsing is left), a
-general texture/SRV manager, the per-frame dynamic vertex/index ring buffer
-(1b uses a static vertex buffer), and turning the single UI PSO into the
-render-state-keyed PSO cache (item 5).
+**Phase 1c — dynamic geometry + PSO cache — done.** `DX12DrawLayer` submits
+arbitrary quads via a per-frame dynamic (ring) vertex buffer instead of a
+static one, and holds one pipeline state per blend mode (opaque / alpha /
+additive) selected per draw. The root signature and pipeline states are now
+heap-owned and released in `Shutdown()` before `Core::Shutdown()` — fixing a
+`LIVE ID3D12RootSignature` / `ID3D12PipelineState` leak the debug layer
+reported (file-scope objects were destroyed only at process exit, after the
+live-object report). The validation harness draws three quads in two blend
+modes.
+
+**Phase 1d — asset pipeline — remaining.** The DDS *file* loader (the GPU-side
+texture path — resource, upload, SRV — is already exercised by the procedural
+texture, so only file parsing is left) and a general texture/SRV manager that
+hands out per-texture descriptors.
 
 1. **Texture loader.** Port `DDSTextureLoader` to DX12 (DirectXTK
    `DDSTextureLoader12` is the reference; `LoaderHelpers.h` already in the tree

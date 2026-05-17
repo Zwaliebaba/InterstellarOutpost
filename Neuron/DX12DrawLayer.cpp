@@ -1,14 +1,13 @@
 /*
  * DX12DrawLayer.cpp
  *
- * Phase 1b of the DirectX 9 -> DirectX 12 renderer migration.
+ * Phase 1 of the DirectX 9 -> DirectX 12 renderer migration.
  * See dx12-migration.md at the repository root.
  *
- * Builds the minimal 2D draw pipeline on Neuron::Graphics::Core: a root
- * signature, the UI pipeline state (compiled from Neuron/Shaders/UI_*.hlsl),
- * a constant buffer, a vertex buffer and a procedural texture. DrawTexturedQuad
- * records one textured quad -- the Phase 1 checkpoint. The DDS file loader and
- * a general texture manager are deferred to Phase 1c.
+ * Immediate-mode 2D draw layer on Neuron::Graphics::Core: a root signature,
+ * one pipeline state per blend mode, a per-frame dynamic vertex buffer and a
+ * procedural texture. BeginFrame() / DrawQuad() submit screen-space quads.
+ * The DDS file loader and a general texture manager are deferred to Phase 1d.
  */
 #include "pch.h"
 #include "DX12DrawLayer.h"
@@ -18,6 +17,7 @@
 #include "PipelineState.h"
 #include "d3dx12.h"
 
+#include <memory>
 #include <vector>
 
 // Shader bytecode, generated from Neuron/Shaders/*.hlsl by the FxCompile build
@@ -52,76 +52,110 @@ namespace
   };
 
   constexpr UINT kTextureSize = 64;
+  constexpr UINT kBlendModeCount = 3;
+  constexpr UINT kMaxFrames = 3; // >= Core's back-buffer count
+  constexpr UINT kVerticesPerFrame = 4096;
+  constexpr UINT kVertexBufferBytes = kVerticesPerFrame * sizeof(UIVertex);
+  constexpr UINT kConstantBufferBytes = 256;
 
-  bool                     g_ready = false;
-  RootSignature            g_rootSig;
-  GraphicsPSO              g_pso(L"UI PSO");
-  com_ptr<ID3D12Resource>  g_vertexBuffer;
-  D3D12_VERTEX_BUFFER_VIEW g_vbView{};
-  com_ptr<ID3D12Resource>  g_constantBuffer;
-  UIConstants*             g_constantData = nullptr; // persistently mapped
-  com_ptr<ID3D12Resource>  g_texture;
-  DescriptorHandle         g_textureSrv;
-
-  void CreateRootSignatureAndPSO()
+  // Per-frame upload buffers, indexed by Core's back-buffer index. Core's
+  // fence (MoveToNextFrame) guarantees a frame's buffers are no longer read
+  // by the GPU before that frame index is reused.
+  struct FrameBuffers
   {
-    // b0: UI constants (vertex), t0: texture table (pixel), s0: static sampler.
-    g_rootSig.Reset(2, 1);
-    g_rootSig[0].InitAsConstantBuffer(0, D3D12_SHADER_VISIBILITY_VERTEX);
-    g_rootSig[1].InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 0, 1, D3D12_SHADER_VISIBILITY_PIXEL);
-    g_rootSig.InitStaticSampler(0, SamplerLinearWrapDesc, D3D12_SHADER_VISIBILITY_PIXEL);
-    g_rootSig.Finalize(L"UI Root Signature", D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
+    com_ptr<ID3D12Resource> vertexBuffer;
+    uint8_t*                vertexData = nullptr;   // persistently mapped
+    UINT                    vertexOffset = 0;       // bytes written this frame
+    com_ptr<ID3D12Resource> constantBuffer;
+    UIConstants*            constantData = nullptr; // persistently mapped
+  };
 
-    const D3D12_INPUT_LAYOUT_DESC inputLayout = {kInputLayout, _countof(kInputLayout)};
+  bool                           g_ready = false;
+  // Root signature and pipeline states are heap-owned so Shutdown() can
+  // release them before Core reports live objects (file-scope objects would
+  // otherwise be destroyed only at process exit, after the report).
+  std::unique_ptr<RootSignature> g_rootSig;
+  std::unique_ptr<GraphicsPSO>   g_pso[kBlendModeCount];
+  FrameBuffers                   g_frames[kMaxFrames];
+  UINT                           g_currentFrame = 0;
+  com_ptr<ID3D12Resource>        g_texture;
+  DescriptorHandle               g_textureSrv;
 
-    g_pso.SetRootSignature(g_rootSig);
-    g_pso.SetVertexShader(g_UI_VS, sizeof(g_UI_VS));
-    g_pso.SetPixelShader(g_UI_PS, sizeof(g_UI_PS));
-    g_pso.SetInputLayout(&inputLayout);
-    g_pso.SetBlendState(BlendTraditional);       // straight alpha blend
-    g_pso.SetRasterizerState(RasterizerTwoSided); // 2D: no back-face culling
-    g_pso.SetDepthStencilState(DepthStateDisabled);
-    g_pso.SetSampleMask(UINT_MAX);
-    g_pso.SetPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE);
-    // Depth disabled -> the depth target format must be UNKNOWN.
-    g_pso.SetRenderTargetFormat(Core::GetBackBufferFormat(), DXGI_FORMAT_UNKNOWN);
-    g_pso.Finalize();
+  const wchar_t* BlendName(DX12DrawLayer::BlendMode mode)
+  {
+    switch (mode)
+    {
+    case DX12DrawLayer::BlendMode::Opaque:   return L"UI PSO Opaque";
+    case DX12DrawLayer::BlendMode::Additive: return L"UI PSO Additive";
+    default:                                 return L"UI PSO Alpha";
+    }
   }
 
-  void CreateGeometryAndConstants()
+  const D3D12_BLEND_DESC& BlendDescFor(DX12DrawLayer::BlendMode mode)
+  {
+    switch (mode)
+    {
+    case DX12DrawLayer::BlendMode::Opaque:   return BlendDisable;
+    case DX12DrawLayer::BlendMode::Additive: return BlendAdditive;
+    default:                                 return BlendTraditional;
+    }
+  }
+
+  void CreateRootSignature()
+  {
+    // b0: UI constants (vertex), t0: texture table (pixel), s0: static sampler.
+    g_rootSig = std::make_unique<RootSignature>();
+    g_rootSig->Reset(2, 1);
+    (*g_rootSig)[0].InitAsConstantBuffer(0, D3D12_SHADER_VISIBILITY_VERTEX);
+    (*g_rootSig)[1].InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 0, 1, D3D12_SHADER_VISIBILITY_PIXEL);
+    g_rootSig->InitStaticSampler(0, SamplerLinearWrapDesc, D3D12_SHADER_VISIBILITY_PIXEL);
+    g_rootSig->Finalize(L"UI Root Signature", D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
+  }
+
+  void CreatePipelineStates()
+  {
+    const D3D12_INPUT_LAYOUT_DESC inputLayout = {kInputLayout, _countof(kInputLayout)};
+
+    for (UINT i = 0; i < kBlendModeCount; ++i)
+    {
+      const auto mode = static_cast<DX12DrawLayer::BlendMode>(i);
+      auto& pso = g_pso[i];
+      pso = std::make_unique<GraphicsPSO>(BlendName(mode));
+      pso->SetRootSignature(*g_rootSig);
+      pso->SetVertexShader(g_UI_VS, sizeof(g_UI_VS));
+      pso->SetPixelShader(g_UI_PS, sizeof(g_UI_PS));
+      pso->SetInputLayout(&inputLayout);
+      pso->SetBlendState(BlendDescFor(mode));
+      pso->SetRasterizerState(RasterizerTwoSided); // 2D: no back-face culling
+      pso->SetDepthStencilState(DepthStateDisabled);
+      pso->SetSampleMask(UINT_MAX);
+      pso->SetPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE);
+      // Depth disabled -> the depth target format must be UNKNOWN.
+      pso->SetRenderTargetFormat(Core::GetBackBufferFormat(), DXGI_FORMAT_UNKNOWN);
+      pso->Finalize();
+    }
+  }
+
+  void CreateFrameBuffers()
   {
     auto* device = Core::GetD3DDevice();
     const CD3DX12_HEAP_PROPERTIES uploadHeap(D3D12_HEAP_TYPE_UPLOAD);
     const CD3DX12_RANGE noRead(0, 0);
 
-    // A 500 x 360 quad, given in screen-pixel space, opaque white, UV 0..1.
-    const UIVertex quad[4] = {
-      {390.0f, 180.0f, 0.0f, 1.0f, 0xFFFFFFFFu, 0u, 0.0f, 0.0f}, // top-left
-      {890.0f, 180.0f, 0.0f, 1.0f, 0xFFFFFFFFu, 0u, 1.0f, 0.0f}, // top-right
-      {390.0f, 540.0f, 0.0f, 1.0f, 0xFFFFFFFFu, 0u, 0.0f, 1.0f}, // bottom-left
-      {890.0f, 540.0f, 0.0f, 1.0f, 0xFFFFFFFFu, 0u, 1.0f, 1.0f}, // bottom-right
-    };
+    for (FrameBuffers& fb : g_frames)
+    {
+      const CD3DX12_RESOURCE_DESC vbDesc = CD3DX12_RESOURCE_DESC::Buffer(kVertexBufferBytes);
+      check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &vbDesc,
+                                                    D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                                    IID_PPV_ARGS(fb.vertexBuffer.put())));
+      check_hresult(fb.vertexBuffer->Map(0, &noRead, reinterpret_cast<void**>(&fb.vertexData)));
 
-    const CD3DX12_RESOURCE_DESC vbDesc = CD3DX12_RESOURCE_DESC::Buffer(sizeof(quad));
-    check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &vbDesc,
-                                                  D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-                                                  IID_PPV_ARGS(g_vertexBuffer.put())));
-    void* mapped = nullptr;
-    check_hresult(g_vertexBuffer->Map(0, &noRead, &mapped));
-    memcpy(mapped, quad, sizeof(quad));
-    g_vertexBuffer->Unmap(0, nullptr);
-
-    g_vbView.BufferLocation = g_vertexBuffer->GetGPUVirtualAddress();
-    g_vbView.SizeInBytes = sizeof(quad);
-    g_vbView.StrideInBytes = sizeof(UIVertex);
-
-    // Constant buffer (256-byte aligned), left mapped and written each frame.
-    const UINT cbSize = (sizeof(UIConstants) + 255u) & ~255u;
-    const CD3DX12_RESOURCE_DESC cbDesc = CD3DX12_RESOURCE_DESC::Buffer(cbSize);
-    check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &cbDesc,
-                                                  D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-                                                  IID_PPV_ARGS(g_constantBuffer.put())));
-    check_hresult(g_constantBuffer->Map(0, &noRead, reinterpret_cast<void**>(&g_constantData)));
+      const CD3DX12_RESOURCE_DESC cbDesc = CD3DX12_RESOURCE_DESC::Buffer(kConstantBufferBytes);
+      check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &cbDesc,
+                                                    D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                                    IID_PPV_ARGS(fb.constantBuffer.put())));
+      check_hresult(fb.constantBuffer->Map(0, &noRead, reinterpret_cast<void**>(&fb.constantData)));
+    }
   }
 
   void CreateTexture()
@@ -131,7 +165,7 @@ namespace
     const CD3DX12_HEAP_PROPERTIES defaultHeap(D3D12_HEAP_TYPE_DEFAULT);
     const CD3DX12_RANGE noRead(0, 0);
 
-    // Procedural 8x8-cell checkerboard (placeholder until the Phase 1c DDS
+    // Procedural 8x8-cell checkerboard (placeholder until the Phase 1d DDS
     // loader lands).
     std::vector<uint32_t> pixels(static_cast<size_t>(kTextureSize) * kTextureSize);
     for (UINT y = 0; y < kTextureSize; ++y)
@@ -198,8 +232,9 @@ bool DX12DrawLayer::Initialize()
   if (!Core::GetD3DDevice())
     return false;
 
-  CreateRootSignatureAndPSO();
-  CreateGeometryAndConstants();
+  CreateRootSignature();
+  CreatePipelineStates();
+  CreateFrameBuffers();
   CreateTexture();
 
   g_ready = true;
@@ -211,41 +246,84 @@ void DX12DrawLayer::Shutdown()
   if (!g_ready)
     return;
 
-  if (g_constantBuffer && g_constantData)
+  for (FrameBuffers& fb : g_frames)
   {
-    g_constantBuffer->Unmap(0, nullptr);
-    g_constantData = nullptr;
+    if (fb.vertexBuffer && fb.vertexData)
+      fb.vertexBuffer->Unmap(0, nullptr);
+    if (fb.constantBuffer && fb.constantData)
+      fb.constantBuffer->Unmap(0, nullptr);
+    fb.vertexData = nullptr;
+    fb.constantData = nullptr;
+    fb.vertexBuffer = nullptr;
+    fb.constantBuffer = nullptr;
   }
   g_texture = nullptr;
-  g_constantBuffer = nullptr;
-  g_vertexBuffer = nullptr;
+
+  // Release the pipeline states and root signature now, before
+  // Core::Shutdown() reports live objects. The PSOs reference the root
+  // signature, so release them first.
+  for (auto& pso : g_pso)
+    pso.reset();
+  g_rootSig.reset();
+
   g_ready = false;
 }
 
-void DX12DrawLayer::DrawTexturedQuad()
+void DX12DrawLayer::BeginFrame()
 {
   if (!g_ready)
     return;
 
-  auto* commandList = Core::GetCommandList();
+  g_currentFrame = Core::GetCurrentFrameIndex();
+  if (g_currentFrame >= kMaxFrames)
+    g_currentFrame = 0;
+
+  FrameBuffers& fb = g_frames[g_currentFrame];
+  fb.vertexOffset = 0;
 
   // Refresh the pixel-to-clip transform from the current back-buffer size.
   const D3D12_VIEWPORT viewport = Core::GetScreenViewport();
-  g_constantData->scaleX = 2.0f / viewport.Width;
-  g_constantData->scaleY = -2.0f / viewport.Height;
-  g_constantData->biasX = -1.0f;
-  g_constantData->biasY = 1.0f;
+  fb.constantData->scaleX = 2.0f / viewport.Width;
+  fb.constantData->scaleY = -2.0f / viewport.Height;
+  fb.constantData->biasX = -1.0f;
+  fb.constantData->biasY = 1.0f;
+}
 
-  commandList->SetGraphicsRootSignature(g_rootSig.GetSignature());
-  commandList->SetPipelineState(g_pso.GetPipelineStateObject());
-  commandList->SetGraphicsRootConstantBufferView(0, g_constantBuffer->GetGPUVirtualAddress());
-  commandList->SetGraphicsRootDescriptorTable(1, g_textureSrv);
+void DX12DrawLayer::DrawQuad(float left, float top, float right, float bottom, uint32_t color, BlendMode blend)
+{
+  if (!g_ready)
+    return;
 
+  FrameBuffers& fb = g_frames[g_currentFrame];
+  constexpr UINT kQuadBytes = 4 * sizeof(UIVertex);
+  if (fb.vertexOffset + kQuadBytes > kVertexBufferBytes)
+    return; // dynamic vertex buffer full for this frame
+
+  const UIVertex verts[4] = {
+    {left, top, 0.0f, 1.0f, color, 0u, 0.0f, 0.0f},
+    {right, top, 0.0f, 1.0f, color, 0u, 1.0f, 0.0f},
+    {left, bottom, 0.0f, 1.0f, color, 0u, 0.0f, 1.0f},
+    {right, bottom, 0.0f, 1.0f, color, 0u, 1.0f, 1.0f},
+  };
+  memcpy(fb.vertexData + fb.vertexOffset, verts, kQuadBytes);
+
+  D3D12_VERTEX_BUFFER_VIEW vbView;
+  vbView.BufferLocation = fb.vertexBuffer->GetGPUVirtualAddress() + fb.vertexOffset;
+  vbView.SizeInBytes = kQuadBytes;
+  vbView.StrideInBytes = sizeof(UIVertex);
+  fb.vertexOffset += kQuadBytes;
+
+  auto* commandList = Core::GetCommandList();
+  const D3D12_VIEWPORT viewport = Core::GetScreenViewport();
   const D3D12_RECT scissor = Core::GetScissorRect();
+
+  commandList->SetGraphicsRootSignature(g_rootSig->GetSignature());
+  commandList->SetPipelineState(g_pso[static_cast<UINT>(blend)]->GetPipelineStateObject());
+  commandList->SetGraphicsRootConstantBufferView(0, fb.constantBuffer->GetGPUVirtualAddress());
+  commandList->SetGraphicsRootDescriptorTable(1, g_textureSrv);
   commandList->RSSetViewports(1, &viewport);
   commandList->RSSetScissorRects(1, &scissor);
-
   commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
-  commandList->IASetVertexBuffers(0, 1, &g_vbView);
+  commandList->IASetVertexBuffers(0, 1, &vbView);
   commandList->DrawInstanced(4, 1, 0, 0);
 }

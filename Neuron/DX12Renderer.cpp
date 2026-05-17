@@ -58,8 +58,12 @@ namespace
     commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
     commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
-    // Phase 1 checkpoint: a textured quad drawn through the new draw layer.
-    DX12DrawLayer::DrawTexturedQuad();
+    // Phase 1c: dynamic geometry submitted through the draw layer, with a
+    // pipeline state selected per blend mode.
+    DX12DrawLayer::BeginFrame();
+    DX12DrawLayer::DrawQuad(340.0f, 160.0f, 940.0f, 560.0f, 0xFFFFFFFFu, DX12DrawLayer::BlendMode::Alpha);
+    DX12DrawLayer::DrawQuad(120.0f, 110.0f, 380.0f, 370.0f, 0xC0FF6040u, DX12DrawLayer::BlendMode::Alpha);
+    DX12DrawLayer::DrawQuad(910.0f, 360.0f, 1170.0f, 620.0f, 0x9040C0FFu, DX12DrawLayer::BlendMode::Additive);
 
     // The back buffer must be in PRESENT state before Core::Present().
     Core::GetGpuResourceStateTracker()->TransitionResource(Core::GetRenderTarget(), D3D12_RESOURCE_STATE_PRESENT, true);
