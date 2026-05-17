@@ -89,22 +89,22 @@ void iV_IMDRelease(iIMDShape* s)
   {
     if (s->flags & iV_IMD_BINARY)
     {
-      free(s, 0);
+      free(s);
       return;
     }
 
     if (s->flags & iV_IMD_XEFFECT)
     {
-      free(s, sizeof(iIMDShapeEffect));		// free the special effect
+      free(s);		// free the special effect
       return;
     }
 
     {
       if (s->points)
-        free(s->points, s->npoints * sizeof(iVector));
+        free(s->points);
 
       if (s->connectors)
-        free(s->connectors, s->nconnectors * sizeof(iVector));
+        free(s->connectors);
 
       if (s->BSPNode)
         free(s->BSPNode);	// I used malloc() so i'm going to use free()
@@ -114,19 +114,19 @@ void iV_IMDRelease(iIMDShape* s)
         for (i = 0; i < s->npolys; i++)
         {
           if (s->polys[i].pindex)
-            free(s->polys[i].pindex, s->polys[i].npnts * sizeof(int));
+            free(s->polys[i].pindex);
           if (s->polys[i].pTexAnim)
-            free(s->polys[i].pTexAnim, sizeof(iTexAnim));
+            free(s->polys[i].pTexAnim);
           if (s->polys[i].vrt)
-            free(s->polys[i].vrt, s->polys[i].npnts * sizeof(iVertex));
+            free(s->polys[i].vrt);
         }
-        free(s->polys, s->npolys * sizeof(iIMDPoly));
+        free(s->polys);
       }
 
       iV_DEBUG0("imd[IMDRelease] = release successful\n");
 
       d = s->next;
-      free(s, sizeof(iIMDShape));
+      free(s);
 
       iV_IMDRelease(d);
     }

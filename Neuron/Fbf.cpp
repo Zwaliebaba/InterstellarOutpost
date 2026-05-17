@@ -112,7 +112,7 @@ void iV_FileClose(int fd)
 
     if (fbf[fd].buffer)
     {
-      free(fbf[fd].buffer, fbf[fd].buffersize);
+      free(fbf[fd].buffer);
       fbf[fd].buffer = nullptr;
     }
 
