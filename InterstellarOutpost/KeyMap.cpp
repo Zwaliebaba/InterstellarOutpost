@@ -67,11 +67,11 @@ _keymapsave keyMapSaveTable[] = {
   kf_SelectAllCombatUnits, kf_SelectAllDamaged, kf_SelectAllHalfTracked, kf_SelectAllHovers, kf_SetDroidRecycle, kf_SelectAllOnScreenUnits,
   kf_SelectAllTracked, kf_SelectAllUnits, kf_SelectAllVTOLs, kf_SelectAllWheeled, kf_FinishResearch, kf_FrameRate, kf_SelectAllSameType,
   kf_SelectNextFactory, kf_SelectNextResearch, kf_SelectNextPowerStation, kf_SelectNextCyborgFactory, kf_ToggleConsoleDrop, kf_SelectCommander,
-  kf_FaceNorth, kf_FaceSouth, kf_FaceWest, kf_FaceEast, kf_SpeedUp, kf_SlowDown, kf_NormalSpeed, kf_ToggleRadarJump, kf_MovePause,
+  kf_FaceNorth, kf_FaceSouth, kf_FaceWest, kf_FaceEast, kf_SpeedUp, kf_SlowDown, kf_NormalSpeed, kf_ToggleRadarJump,
   kf_ToggleReopenBuildMenu, kf_SensorDisplayOn, kf_SensorDisplayOff,
 
   //#ifdef _DEBUG	// debug mappings only
-  kf_AllAvailable, kf_ToggleDebugMappings, kf_NewPlayerPower, kf_TogglePauseMode, kf_MaxScrollLimits, kf_DebugDroidInfo, kf_RecalcLighting,
+  kf_AllAvailable, kf_ToggleDebugMappings, kf_NewPlayerPower, kf_MaxScrollLimits, kf_DebugDroidInfo, kf_RecalcLighting,
   kf_ToggleFog, kf_ChooseOptions, kf_TogglePower, kf_ToggleWeather, kf_SelectPlayer, kf_ToggleMistFog, kf_ToggleFogColour, kf_AddMissionOffWorld,
   kf_KillSelected, kf_ShowMappings, kf_GiveTemplateSet, kf_ToggleVisibility,
   kf_FinishResearch, kf_LowerTile, kf_ToggleGodMode, kf_EndMissionOffWorld, kf_SystemClose,
@@ -250,10 +250,9 @@ void keyInitMappings(BOOL bForceDefaults)
   keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_A, KEYMAP_PRESSED, kf_AllAvailable, "Make all items available");
   keyAddMapping(KEYMAP___HIDE, KEY_LSHIFT, KEY_FORWARDSLASH, KEYMAP_PRESSED, kf_ToggleDebugMappings, "TOGGLE Debug Mappings");
   keyAddMapping(KEYMAP__DEBUG, KEY_LCTRL, KEY_X, KEYMAP_PRESSED, kf_FinishResearch, "Complete current research");
-  keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_SCROLLLOCK, KEYMAP_PRESSED, kf_TogglePauseMode, strresGetString(psStringRes, STR_BIND_PAUSE));
   keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_J, KEYMAP_PRESSED, kf_MaxScrollLimits, "Maximum scroll limits");
   keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_K, KEYMAP_PRESSED, kf_KillSelected, "Kill Selected Unit(s)");
-  keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_M, KEYMAP_PRESSED, kf_ShowMappings, "Show all keyboard mappings - use pause!");
+  keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_M, KEYMAP_PRESSED, kf_ShowMappings, "Show all keyboard mappings");
   keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_N, KEYMAP_PRESSED, kf_GiveTemplateSet, "Give template set(s) to player 0 ");
   keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_V, KEYMAP_PRESSED, kf_ToggleVisibility, "Toggle visibility");
   keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_W, KEYMAP_DOWN, kf_LowerTile, "Lower tile height");

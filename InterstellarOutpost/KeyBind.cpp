@@ -915,36 +915,6 @@ void kf_SeekNorth(void)
 }
 
 // --------------------------------------------------------------------------
-void kf_TogglePauseMode(void)
-{
-  if (bMultiPlayer && (NetPlay.bComms != 0))
-    return;
-
-  /* Is the game running? */
-  if (gamePaused() == FALSE)
-  {
-    /* Then pause it */
-    setGamePauseStatus(TRUE);
-    setConsolePause(TRUE);
-    setScriptPause(TRUE);
-    setAudioPause(TRUE);
-    /* And stop the clock */
-    gameTimeStop();
-    addConsoleMessage(strresGetString(psStringRes, STR_MISC_PAUSED), CENTRE_JUSTIFY);
-  }
-  else
-  {
-    /* Else get it going again */
-    setGamePauseStatus(FALSE);
-    setConsolePause(FALSE);
-    setScriptPause(FALSE);
-    setAudioPause(FALSE);
-    /* And start the clock again */
-    gameTimeStart();
-  }
-}
-
-// --------------------------------------------------------------------------
 // finish all the research for the selected player
 void kf_FinishResearch(void)
 {
@@ -1127,42 +1097,6 @@ void kf_ToggleDrivingMode(void)
     {
       if ((driveModeActive() == FALSE) && !bMultiPlayer)
         StartDriverMode(nullptr);
-    }
-  }
-}
-
-BOOL bMovePause = FALSE;
-
-// --------------------------------------------------------------------------
-void kf_MovePause(void)
-{
-  if (!bMultiPlayer)	// can't do it in multiplay
-  {
-    if (!bMovePause)
-    {
-      /* Then pause it */
-      setGamePauseStatus(TRUE);
-      setConsolePause(TRUE);
-      setScriptPause(TRUE);
-      setAudioPause(TRUE);
-      /* And stop the clock */
-      gameTimeStop();
-      setWidgetsStatus(FALSE);
-      radarOnScreen = FALSE;
-      bMovePause = TRUE;
-    }
-    else
-    {
-      setWidgetsStatus(TRUE);
-      radarOnScreen = TRUE;
-      /* Else get it going again */
-      setGamePauseStatus(FALSE);
-      setConsolePause(FALSE);
-      setScriptPause(FALSE);
-      setAudioPause(FALSE);
-      /* And start the clock again */
-      gameTimeStart();
-      bMovePause = FALSE;
     }
   }
 }
