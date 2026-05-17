@@ -125,12 +125,13 @@ static DROID* pickADroid(void)
     return nullptr;
   }
 
-  pD = apsDroidLists[player];						// get the droid to send to everyone	
-  for (i = 0;												// CRITERIA FOR PICKADROID
-       (i < droidnum)									//not yet done.
-       && (pD != nullptr)									//still here. 
-       ; i++)// 
-    pD = pD->psNext;
+  pD = nullptr;										// get the droid to send to everyone
+  i = 0;
+  for (DROID* psIter : apsDroidLists[player])		// CRITERIA FOR PICKADROID
+  {
+    if (i == droidnum) { pD = psIter; break; }
+    i++;
+  }
 
   if (pD == nullptr)								// droid is no longer there or list end.
   {
@@ -463,7 +464,7 @@ static void offscreenUpdate(DROID* psDroid, UDWORD dam, UDWORD x, UDWORD y, FRAC
   }
 
   // snap droid(if on ground)  to terrain level at x,y.
-  psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
     if (psPropStats->propulsionType != LIFT)		// if not airborne.
     psDroid->z = map_Height(psDroid->x, psDroid->y);
 }
@@ -495,9 +496,13 @@ static STRUCTURE* pickAStructure(void)
     return nullptr;
   }
 
-  pS = apsStructLists[player];				// find the strucutre
-  for (i = 0; ((i < snum) && (pS != nullptr)); i++)
-    pS = pS->psNext;
+  pS = nullptr;								// find the strucutre
+  i = 0;
+  for (STRUCTURE* psIter : apsStructLists[player])
+  {
+    if (i == snum) { pS = psIter; break; }
+    i++;
+  }
 
   if (pS == nullptr)								// last structure or no structures at all
   {

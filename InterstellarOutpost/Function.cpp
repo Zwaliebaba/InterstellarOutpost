@@ -949,8 +949,8 @@ void structureSensorUpgrade(STRUCTURE* psBuilding)
   else
   {
     //give them the default sensor for droids if not
-    psBuilding->sensorRange = static_cast<UWORD>(sensorRange(asSensorStats + aDefaultSensor[psBuilding->player], psBuilding->player));
-    psBuilding->sensorPower = static_cast<UWORD>(sensorPower(asSensorStats + aDefaultSensor[psBuilding->player], psBuilding->player));
+    psBuilding->sensorRange = static_cast<UWORD>(sensorRange(&asSensorStats[aDefaultSensor[psBuilding->player]], psBuilding->player));
+    psBuilding->sensorPower = static_cast<UWORD>(sensorPower(&asSensorStats[aDefaultSensor[psBuilding->player]], psBuilding->player));
   }
 }
 
@@ -966,14 +966,14 @@ void structureECMUpgrade(STRUCTURE* psBuilding)
 void droidSensorUpgrade(DROID* psDroid)
 {
   //reallocate the sensor range and power since the upgrade
-  psDroid->sensorRange = sensorRange((asSensorStats + psDroid->asBits[COMP_SENSOR].nStat), psDroid->player);
-  psDroid->sensorPower = sensorPower((asSensorStats + psDroid->asBits[COMP_SENSOR].nStat), psDroid->player);
+  psDroid->sensorRange = sensorRange((&asSensorStats[psDroid->asBits[COMP_SENSOR].nStat]), psDroid->player);
+  psDroid->sensorPower = sensorPower((&asSensorStats[psDroid->asBits[COMP_SENSOR].nStat]), psDroid->player);
 }
 
 void droidECMUpgrade(DROID* psDroid)
 {
   //reallocate the ecm power since the upgrade
-  psDroid->ECMMod = ecmPower((asECMStats + psDroid->asBits[COMP_ECM].nStat), psDroid->player);
+  psDroid->ECMMod = ecmPower((&asECMStats[psDroid->asBits[COMP_ECM].nStat]), psDroid->player);
 }
 
 void droidBodyUpgrade(FUNCTION* pFunction, DROID* psDroid)

@@ -80,7 +80,7 @@ BOOL actionInAttackRange(DROID* psDroid, BASE_OBJECT* psObj)
   if (psDroid->asWeaps[0].nStat == 0)
     return FALSE;
 
-  WEAPON_STATS* psStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+  WEAPON_STATS* psStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
 
   SDWORD dx = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psObj->x);
   SDWORD dy = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psObj->y);
@@ -142,7 +142,7 @@ BOOL actionInRange(DROID* psDroid, BASE_OBJECT* psObj)
   if (psDroid->asWeaps[0].nStat == 0)
     return FALSE;
 
-  WEAPON_STATS* psStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+  WEAPON_STATS* psStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
 
   SDWORD dx = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psObj->x);
   SDWORD dy = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psObj->y);
@@ -173,7 +173,7 @@ BOOL actionInsideMinRange(DROID* psDroid, BASE_OBJECT* psObj)
   if (psDroid->asWeaps[0].nStat == 0)
     return FALSE;
 
-  WEAPON_STATS* psStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+  WEAPON_STATS* psStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
 
   SDWORD dx = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psObj->x);
   SDWORD dy = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psObj->y);
@@ -471,7 +471,7 @@ BOOL actionVisibleTarget(DROID* psDroid, BASE_OBJECT* psTarget)
   if ((psDroid->asWeaps[0].nStat == 0) || vtolDroid(psDroid))
     return visibleObject((BASE_OBJECT*)psDroid, psTarget);
 
-  WEAPON_STATS* psStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+  WEAPON_STATS* psStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
   if (proj_Direct(psStats))
   {
     if (visibleObjWallBlock((BASE_OBJECT*)psDroid, psTarget))
@@ -542,7 +542,7 @@ void actionUpdateVtolAttack(DROID* psDroid)
 
   //if (psDroid->numWeaps > 0)
   if (psDroid->asWeaps[0].nStat > 0)
-    psWeapStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+    psWeapStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
 
   /* order back to base after fixed number of attack runs */
   if (psWeapStats != nullptr)
@@ -707,7 +707,7 @@ void actionHomeBasePos(SDWORD player, SDWORD* px, SDWORD* py)
 {
   ASSERT_TEXT(player >= 0 && player < MAX_PLAYERS, "actionHomeBasePos: invalide player number");
 
-  for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[player])
   {
     if (psStruct->pStructureType->type == REF_HQ)
     {
@@ -789,7 +789,7 @@ void actionUpdateDroid(DROID* psDroid)
   BOOL bDoHelpBuild;
   MAPTILE* psTile;
 
-  psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
 
   ASSERT_TEXT(psDroid->turretRotation < 360, "turretRotation out of range");
   ASSERT_TEXT(psDroid->direction < 360, "unit direction out of range");
@@ -832,7 +832,7 @@ void actionUpdateDroid(DROID* psDroid)
 
   //if (psDroid->numWeaps > 0)
   if (psDroid->asWeaps[0].nStat > 0)
-    psWeapStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+    psWeapStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
   else
     psWeapStats = nullptr;
 
@@ -2295,7 +2295,6 @@ BOOL vtolLandingTile(SDWORD x, SDWORD y)
 BOOL actionVTOLLandingPos(DROID* psDroid, UDWORD* px, UDWORD* py)
 {
   SDWORD endX, endY, tx, ty;
-  DROID* psCurr;
 
   //	ASSERT_TEXT((psDroid->psActionTarget != NULL),
   //		"actionVTOLLandingPos: no rearm pad set for the VTOL"));
@@ -2308,7 +2307,7 @@ BOOL actionVTOLLandingPos(DROID* psDroid, UDWORD* px, UDWORD* py)
   UDWORD passes = 0;
 
   // set blocking flags for all the other droids
-  for (psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psDroid->player])
   {
     if (DROID_STOPPED(psCurr))
     {
@@ -2363,7 +2362,7 @@ BOOL actionVTOLLandingPos(DROID* psDroid, UDWORD* px, UDWORD* py)
 exit:
 
   // clear blocking flags for all the other droids
-  for (psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psDroid->player])
   {
     if (DROID_STOPPED(psCurr))
     {

@@ -19,7 +19,6 @@
 #include "intdisplay.h"
 #include "ivisdef.h"
 #include "keyedit.h"
-#include "loadsave.h"
 #include "mixer.h"
 #include "multiint.h"
 #include "multilimit.h"
@@ -220,7 +219,6 @@ void startSinglePlayerMenu(void)
   addTopForm();
   addBottomForm();
 
-  addTextButton(FRONTEND_LOADGAME, FRONTEND_POS4X,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_LOAD),FALSE,FALSE);
   addTextButton(FRONTEND_NEWGAME, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_NEW),FALSE,FALSE);
   addSideText(FRONTEND_SIDETEXT,FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDESINGLE1));
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
@@ -253,59 +251,31 @@ void frontEndNewGame(void)
   changeTitleMode(STARTGAME);
 }
 
-void loadOK(void)
-{
-  if (strlen(sRequestResult))
-  {
-    strcpy(saveGameName, sRequestResult);
-    changeTitleMode(LOADSAVEGAME);
-  }
-}
-
 BOOL runSinglePlayerMenu(void)
 {
-  UDWORD id;
+  UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets
 
-  if (bLoadSaveUp)
+  switch (id)
   {
-    if (runLoadSave(FALSE))// check for file name.
-      loadOK();
-  }
-  else
-  {
-    id = widgRunScreen(psWScreen);						// Run the current set of widgets 
+    case FRONTEND_NEWGAME:
+      frontEndNewGame();
+      break;
 
-    switch (id)
-    {
-      case FRONTEND_NEWGAME:
-        frontEndNewGame();
-        break;
-
-      case FRONTEND_LOADGAME:
-        addLoadSave(LOAD_FRONTEND, "savegame\\", "gam",
-                    strresGetString(psStringRes, STR_MR_LOAD_GAME));	// change mode when loadsave returns
-        break;
-      case FRONTEND_QUIT:
-        changeTitleMode(TITLE);
-        break;
-
-      default:
-        break;
-    }
-
-    if (CancelPressed())
-    {
+    case FRONTEND_QUIT:
       changeTitleMode(TITLE);
-    }
+      break;
+
+    default:
+      break;
+  }
+
+  if (CancelPressed())
+  {
+    changeTitleMode(TITLE);
   }
 
   DrawBegin();
-  if (!bLoadSaveUp)										// if save/load screen is up
-    widgDisplayScreen(psWScreen);						// show the widgets currently running
-
-  if (bLoadSaveUp)										// if save/load screen is up
-    displayLoadSave();
-
+  widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
   return TRUE;
 }

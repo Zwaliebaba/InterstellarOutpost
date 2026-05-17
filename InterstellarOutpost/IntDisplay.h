@@ -299,4 +299,6 @@ extern void intDisplayAllyIcon(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
 
 BOOL DroidIsDemolishing(DROID* Droid);
 
+extern void drawBlueBox(UDWORD x, UDWORD y, UDWORD w, UDWORD h);
+
 #endif

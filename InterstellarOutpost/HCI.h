@@ -385,7 +385,7 @@ extern void intRemoveStats(void);
 extern void intRemoveStatsNoAnim(void);
 
 /*sets which list of structures to use for the interface*/
-extern STRUCTURE* interfaceStructList(void);
+extern ObjectList<STRUCTURE> &interfaceStructList(void);
 
 //sets up the Transporter Screen as far as the interface is concerned
 extern void addTransporterInterface(DROID* psSelected, BOOL onMission);

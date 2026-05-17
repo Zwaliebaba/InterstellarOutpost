@@ -22,7 +22,7 @@ extern BOOL bTrackingTransporter;
 
 extern MISSION mission;
 extern BOOL offWorldKeepLists;
-extern DROID* apsLimboDroids[MAX_PLAYERS];
+extern ObjectList<DROID> apsLimboDroids[MAX_PLAYERS];
 // return positions for vtols
 extern POINT asVTOLReturnPos[MAX_PLAYERS];
 
@@ -70,7 +70,6 @@ extern void swapMissionPointers(void);
 #define		IDTIMER_DISPLAY			11001
 #define		IDMISSIONRES_FORM		11002
 #define     IDMISSIONRES_QUIT		11007
-#define     IDMISSIONRES_SAVE		11006
 
 //timer display for transporter timer
 #define		IDTRANTIMER_DISPLAY		11010

@@ -120,8 +120,8 @@ void useTheForce(BOOL bAddTempl)//Luke
   if (apsDroidLists[selectedPlayer])
   {
     //set drop off point to pos of other droids.
-    x = apsDroidLists[selectedPlayer]->x >> TILE_SHIFT;
-    y = apsDroidLists[selectedPlayer]->y >> TILE_SHIFT;
+    x = apsDroidLists[selectedPlayer].front()->x >> TILE_SHIFT;
+    y = apsDroidLists[selectedPlayer].front()->y >> TILE_SHIFT;
 
     // send each of the extra templates used in the force
     for (psTempl = Force.pForceTemplates; psTempl; psTempl = psTempl->psNext)
@@ -163,87 +163,6 @@ void useTheForce(BOOL bAddTempl)//Luke
       addEffect(&position, EFFECT_EXPLOSION, EXPLOSION_TYPE_DISCOVERY,FALSE, nullptr,FALSE);
     }
   }
-}
-
-// ////////////////////////////////////////////////////////////////////////////
-// save out force to a file.
-// file format is as follows.
-//  number of templates
-//  number of droids in force
-//  templates
-//  droids
-
-BOOL saveForce(char* name, FORCE* pfForce)
-{
-  char fileName[255] = "";
-  UDWORD count = 0;
-
-  strcpy(fileName, name);
-
-  FILE* pFileHandle = fopen(fileName, "wb");								// open the file
-  if (!pFileHandle)
-  {
-    Fatal("Couldn't open {}", fileName);
-    return FALSE;
-  }
-
-  // save header for force file.
-
-  count = 0;
-  for (DROID_TEMPLATE* pT = pfForce->pForceTemplates; pT; pT = pT->psNext)
-    count++;			// count templates
-  if (fwrite(&count, sizeof(UDWORD), 1, pFileHandle) != 1)
-  {
-    Fatal("Write failed for {}", fileName);
-    return FALSE;
-  }
-
-  count = 0;
-  for (FORCE_MEMBER* pCount = pfForce->pMembers; pCount; pCount = pCount->psNext)
-    count++;	// count droids
-  if (fwrite(&count, sizeof(UDWORD), 1, pFileHandle) != 1)
-  {
-    Fatal("Write failed for {}", fileName);
-    return FALSE;
-  }
-
-#if 0
-	// old method. save whole template
-	for(pT = pfForce->pForceTemplates;pT;pT=pT->psNext)					// save templates
-	{	
-		if (fwrite(pT, sizeof(DROID_TEMPLATE), 1, pFileHandle) != 1)	// template
-		{
-			Fatal("Write failed for {}", fileName);
-			return FALSE;
-		}
-		fputc(10,pFileHandle);											//seperator.
-	}
-	
-	// save force
-	for(pMember = pfForce->pMembers;pMember;pMember =pMember->psNext)
-	{
-		if (fwrite(&(pMember->pTempl->ref) ,sizeof(pMember->pTempl->ref), 1, pFileHandle) != 1)
-		{
-			Fatal("Write failed for {}", fileName);					// force type
-			return FALSE;
-		}
-	}
-#else
-  // new method. refs to templates. USED FOR MULITLANG SUPP.
-  for (FORCE_MEMBER* pMember = pfForce->pMembers; pMember; pMember = pMember->psNext)
-    if (fwrite(&pMember->pTempl->multiPlayerID, sizeof pMember->pTempl->multiPlayerID, 1, pFileHandle) != 1)
-    {
-      Fatal("Write failed for {}", fileName);					// force type
-      return FALSE;
-    }
-#endif
-
-  if (fclose(pFileHandle) != 0)
-  {
-    Fatal("Close failed for {}", fileName);
-    return FALSE;
-  }
-  return TRUE;
 }
 
 // ////////////////////////////////////////////////////////////////////////////

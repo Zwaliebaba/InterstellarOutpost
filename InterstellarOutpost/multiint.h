@@ -26,10 +26,6 @@ extern char sPlayer[128];
 // ////////////////////////////////////////////////////////////////
 // Force Select Screen
 
-#define	FORCE_LOAD				10300
-#define FORCE_LOADX				73
-#define FORCE_LOADY				50
-
 #define FORCE_PRESETCLEAR		10302
 #define FORCE_PRESETCLEARX		11
 #define FORCE_PRESETCLEARY		93
@@ -37,10 +33,6 @@ extern char sPlayer[128];
 #define	FORCE_PRESETDEFAULT		10301
 #define	FORCE_PRESETDEFAULTX	73
 #define	FORCE_PRESETDEFAULTY	93
-
-#define	FORCE_SAVE				10309
-#define FORCE_SAVEX				11
-#define FORCE_SAVEY				50
 
 #define FORCE_OKX				10
 #define FORCE_OKY				10

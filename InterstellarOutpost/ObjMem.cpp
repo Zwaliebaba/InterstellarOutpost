@@ -37,9 +37,9 @@ SDWORD factoryDeliveryPointCheck[MAX_PLAYERS][NUM_FLAG_TYPES][MAX_FACTORY];
 UDWORD objID;
 
 /* The lists of objects allocated */
-DROID* apsDroidLists[MAX_PLAYERS];
-STRUCTURE* apsStructLists[MAX_PLAYERS];
-FEATURE* apsFeatureLists[MAX_PLAYERS];		// Only player zero is valid for
+ObjectList<DROID> apsDroidLists[MAX_PLAYERS];
+ObjectList<STRUCTURE> apsStructLists[MAX_PLAYERS];
+ObjectList<FEATURE> apsFeatureLists[MAX_PLAYERS];		// Only player zero is valid for
 // features
 /* The list of structure functionality's required*/
 FUNCTIONALITY* apsStructFuncLists[MAX_PLAYERS];
@@ -47,7 +47,7 @@ FUNCTIONALITY* apsStructFuncLists[MAX_PLAYERS];
 FLAG_POSITION* apsFlagPosLists[MAX_PLAYERS];
 
 /* The list of destroyed objects */
-BASE_OBJECT* psDestroyedObj = nullptr;
+ObjectList<BASE_OBJECT> psDestroyedObj;
 
 #if defined(_DEBUG) && defined(_WIN32)
 // store a record of units that recently died
@@ -133,74 +133,46 @@ BOOL objmemInitialize(void)
 /* Release the object heaps */
 void objmemShutdown(void) {}
 
+/* Release the resources held by an object before it is finally destroyed. */
+static void releaseObjectResources(BASE_OBJECT* psObj)
+{
+  switch (psObj->type)
+  {
+    case OBJ_DROID:
+      droidRelease((DROID*)psObj);
+      break;
+    case OBJ_STRUCTURE:
+      structureRelease((STRUCTURE*)psObj);
+      break;
+    case OBJ_FEATURE:
+      featureRelease((FEATURE*)psObj);
+      break;
+    default:
+      Fatal("objmemUpdate: unknown object type in destroyed list");
+  }
+}
+
 /* General housekeeping for the object system */
 void objmemUpdate(void)
 {
-  BASE_OBJECT *psNext, *psPrev;
-
   // tell the script system about any destroyed objects
-  if (psDestroyedObj != nullptr)
+  if (!psDestroyedObj.empty())
     scrvUpdateBasePointers();
 
-  /* Go through the destroyed objects list looking for objects that
-	   were destroyed before this turn */
-
-  /* First remove the objects from the start of the list */
-  while (psDestroyedObj != nullptr && psDestroyedObj->died != gameTime)
+  /* Go through the destroyed objects list. Objects that were destroyed
+     before this turn are freed; objects destroyed this turn get their
+     destruction callback fired and are kept until the next turn. */
+  auto& storage = psDestroyedObj.storage();
+  for (auto it = storage.begin(); it != storage.end(); )
   {
-    psNext = psDestroyedObj->psNext;
-
-    EMBALM(psDestroyedObj);
-
-    switch (psDestroyedObj->type)
-    {
-      case OBJ_DROID: DBP1("objmemUpdate: freeing droid\n");
-        droidRelease((DROID*)psDestroyedObj);
-        delete psDestroyedObj;
-        break;
-      case OBJ_STRUCTURE: DBP1("objmemUpdate: freeing structure\n");
-        structureRelease((STRUCTURE*)psDestroyedObj);
-        delete psDestroyedObj;
-        break;
-      case OBJ_FEATURE:
-        featureRelease((FEATURE*)psDestroyedObj);
-        delete psDestroyedObj;
-        break;
-      default:
-        Fatal("objmemUpdate: unknown object type in destroyed list");
-    }
-    psDestroyedObj = psNext;
-  }
-
-  /* Now see if there are any further down the list 
-  Keep track of the previous object to set its Next pointer*/
-  for (BASE_OBJECT* psCurr = psPrev = psDestroyedObj; psCurr != nullptr; psCurr = psNext)
-  {
-    psNext = psCurr->psNext;
+    BASE_OBJECT* psCurr = it->get();
     if (psCurr->died != gameTime)
     {
       EMBALM(psCurr);
-
-      switch (psCurr->type)
-      {
-        case OBJ_DROID:
-          droidRelease((DROID*)psCurr);
-          delete psCurr;
-          break;
-        case OBJ_STRUCTURE:
-          structureRelease((STRUCTURE*)psCurr);
-          delete psCurr;
-          break;
-        case OBJ_FEATURE:
-          featureRelease((FEATURE*)psDestroyedObj);
-          delete psCurr;
-          break;
-        default:
-          Fatal("objmemUpdate: unknown object type in destroyed list");
-      }
-      /*set the linked list up - you will never be deleting the top
-      of the list, so don't have to check*/
-      psPrev->psNext = psNext;
+      releaseObjectResources(psCurr);
+      // erasing the unique_ptr destroys the object through BASE_OBJECT's
+      // virtual destructor
+      it = storage.erase(it);
     }
     else
     {
@@ -221,105 +193,10 @@ void objmemUpdate(void)
       }
       psCBObjDestroyed = nullptr;
 
-      psPrev = psCurr;
+      ++it;
     }
   }
 }
-
-/**************************************************************************************
- *
- * Macros for the object memory functions
- * The code is the same for the different object types only the pointer types
- * change.
- */
-
-/* Creating a new object 
- * new is a pointer to a pointer to the new object
- * type is the type of the object
- */
-
-// ajl modified for netplaying..
-
-/* Add the object to its list
- * list is a pointer to the object list
- */
-#define ADD(list, objType, type) \
-	(objType)->psNext = list[(objType)->player]; \
-	list[(objType)->player] = (objType)
-
-/* Move an object from the active list to the destroyed list.
- * list is a pointer to the object list
- * del is a pointer to the object to remove
- * type is the type of the object
- */
-#define _DESTROY(list, del, type) \
-	if (list[(del)->player] == (del)) \
-	{ \
-		list[(del)->player] = list[(del)->player]->psNext; \
-		((BASE_OBJECT *)(del))->psNext = psDestroyedObj; \
-		psDestroyedObj = (BASE_OBJECT *)(del); \
-		(del)->died = gameTime; \
-	} \
-	else \
-	{ \
-		type *psPrev=NULL, *psCurr; \
-		for(psCurr = list[(del)->player]; (psCurr != (del)) && (psCurr != NULL); \
-			psCurr = psCurr->psNext) \
-		{ \
-			psPrev = psCurr; \
-		} \
-		ASSERT_TEXT(psCurr != NULL, \
-			"destroyObject:" #type " object not found"); \
-		if (psCurr != NULL) \
-		{ \
-			psPrev->psNext = psCurr->psNext; \
-			((BASE_OBJECT *)(del))->psNext = psDestroyedObj; \
-			psDestroyedObj = (BASE_OBJECT *)(del); \
-			(del)->died = gameTime; \
-		} \
-	}
-
-#define DESTROY(list, del, type) \
-	_DESTROY(list, del, type)
-
-/* Remove an object from the active list
- * list is a pointer to the object list
- * remove is a pointer to the object to remove
- * type is the type of the object
- */
-#define REMOVE(list, remove, type) \
-	if (list[(remove)->player] == (remove)) \
-	{ \
-		list[(remove)->player] = list[(remove)->player]->psNext; \
-	} \
-	else \
-	{ \
-		type *psPrev=NULL, *psCurr; \
-		for(psCurr = list[(remove)->player]; (psCurr != (remove)) && (psCurr != NULL); \
-			psCurr = psCurr->psNext) \
-		{ \
-			psPrev = psCurr; \
-		} \
-		ASSERT_TEXT(psCurr != NULL, \
-			"removeObject:" #type " object not found"); \
-		if (psCurr != NULL) \
-		{ \
-			psPrev->psNext = psCurr->psNext; \
-		} \
-	}
-
-#define FIND(list, idNum, type) \
-	{ \
-		type *psCurr; \
-		for(psCurr = (list); psCurr != NULL; psCurr = psCurr->psNext) \
-		{ \
-			if (psCurr->id == (idNum)) \
-			{ \
-				return psCurr; \
-			} \
-		} \
-		return NULL; \
-	}
 
 /***************************************************************************************
  *
@@ -343,15 +220,15 @@ BOOL createDroid(UDWORD player, DROID** ppsNew)
 }
 
 /* add the droid to the Droid Lists */
-void addDroid(DROID* psDroidToAdd, DROID* pList[MAX_PLAYERS])
+void addDroid(DROID* psDroidToAdd, ObjectList<DROID> pList[MAX_PLAYERS])
 {
   DROID_GROUP* psGroup;
 
-  ADD(pList, psDroidToAdd, DROID);
-  /*whenever a droid gets added to a list other than the current list 
-  its died flag is set to NOT_CURRENT_LIST so that anything targetting 
+  pList[psDroidToAdd->player].addFront(psDroidToAdd);
+  /*whenever a droid gets added to a list other than the current list
+  its died flag is set to NOT_CURRENT_LIST so that anything targetting
   it will cancel itself - HACK?!*/
-  if (pList[psDroidToAdd->player] == apsDroidLists[psDroidToAdd->player])
+  if (pList == apsDroidLists)
   {
     psDroidToAdd->died = FALSE;
 
@@ -370,74 +247,62 @@ void killDroid(DROID* psDel)
 {
   ASSERT_TEXT(psDel->type == OBJ_DROID, "killUnit: pointer is not a unit");
   ASSERT_TEXT(psDel->player < MAX_PLAYERS, "killUnit: invalid player for unit");
-  DESTROY(apsDroidLists, psDel, DROID);
+
+  DROID* psDetached = apsDroidLists[psDel->player].detach(psDel);
+  ASSERT_TEXT(psDetached != NULL, "destroyObject:" "DROID" " object not found");
+  if (psDetached != nullptr)
+  {
+    psDestroyedObj.addFront(static_cast<BASE_OBJECT*>(psDetached));
+    psDel->died = gameTime;
+  }
 }
 
 /* Remove all droids */
 void freeAllDroids()
 {
+  for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
-    DROID* psNext;
-    for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-    {
-      for (DROID* psCurr = apsDroidLists[i]; psCurr != nullptr; psCurr = psNext)
-      {
-        psNext = psCurr->psNext;
-        droidRelease(psCurr);
-        delete psCurr;
-      }
-      apsDroidLists[i] = nullptr;
-    }
+    for (DROID* psCurr : apsDroidLists[i])
+      droidRelease(psCurr);
+    apsDroidLists[i].clear();
   }
 }
 
 /*Remove a single Droid from a list*/
-void removeDroid(DROID* psDroidToRemove, DROID* pList[MAX_PLAYERS])
+void removeDroid(DROID* psDroidToRemove, ObjectList<DROID> pList[MAX_PLAYERS])
 {
   ASSERT_TEXT(psDroidToRemove->type == OBJ_DROID, "removeUnit: pointer is not a unit");
   ASSERT_TEXT(psDroidToRemove->player < MAX_PLAYERS, "removeUnit: invalid player for unit");
-  REMOVE(pList, psDroidToRemove, DROID);
 
-  /*whenever a droid is removed from the current list its died 
-  flag is set to NOT_CURRENT_LIST so that anything targetting 
+  DROID* psDetached = pList[psDroidToRemove->player].detach(psDroidToRemove);
+  ASSERT_TEXT(psDetached != NULL, "removeObject:" "DROID" " object not found");
+
+  /*whenever a droid is removed from the current list its died
+  flag is set to NOT_CURRENT_LIST so that anything targetting
   it will cancel itself - HACK?!*/
-  if (pList[psDroidToRemove->player] == apsDroidLists[psDroidToRemove->player])
+  if (pList == apsDroidLists)
     psDroidToRemove->died = NOT_CURRENT_LIST;
 }
 
 /*Removes all droids that may be stored in the mission lists*/
 void freeAllMissionDroids(void)
 {
+  for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
-    DROID* psNext;
-    for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-    {
-      for (DROID* psCurr = mission.apsDroidLists[i]; psCurr != nullptr; psCurr = psNext)
-      {
-        psNext = psCurr->psNext;
-        droidRelease(psCurr);
-        delete psCurr;
-      }
-      mission.apsDroidLists[i] = nullptr;
-    }
+    for (DROID* psCurr : mission.apsDroidLists[i])
+      droidRelease(psCurr);
+    mission.apsDroidLists[i].clear();
   }
 }
 
 /*Removes all droids that may be stored in the limbo lists*/
 void freeAllLimboDroids(void)
 {
+  for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
-    DROID* psNext;
-    for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-    {
-      for (DROID* psCurr = apsLimboDroids[i]; psCurr != nullptr; psCurr = psNext)
-      {
-        psNext = psCurr->psNext;
-        droidRelease(psCurr);
-        delete psCurr;
-      }
-      apsLimboDroids[i] = nullptr;
-    }
+    for (DROID* psCurr : apsLimboDroids[i])
+      droidRelease(psCurr);
+    apsLimboDroids[i].clear();
   }
 }
 
@@ -457,60 +322,40 @@ BOOL createStruct(UDWORD player, STRUCTURE** ppsNew)
 }
 
 /* add the structure to the Structure Lists */
-void addStructure(STRUCTURE* psStructToAdd) { ADD(apsStructLists, psStructToAdd, STRUCTURE); }
+void addStructure(STRUCTURE* psStructToAdd) { apsStructLists[psStructToAdd->player].addFront(psStructToAdd); }
 
 /* Destroy a structure */
 void killStruct(STRUCTURE* psDel)
 {
   ASSERT_TEXT(psDel->type == OBJ_STRUCTURE, "killStruct: pointer is not a droid");
   ASSERT_TEXT(psDel->player < MAX_PLAYERS, "killStruct: invalid player for stucture");
-  if (apsStructLists[psDel->player] == psDel)
+
+  STRUCTURE* psDetached = apsStructLists[psDel->player].detach(psDel);
+  ASSERT_TEXT(psDetached != NULL, "destroyObject:" "STRUCTURE" " object not found");
+  if (psDetached != nullptr)
   {
-    apsStructLists[psDel->player] = apsStructLists[psDel->player]->psNext;
-    ((BASE_OBJECT*)psDel)->psNext = psDestroyedObj;
-    psDestroyedObj = (BASE_OBJECT*)psDel;
+    psDestroyedObj.addFront(static_cast<BASE_OBJECT*>(psDetached));
     psDel->died = gameTime;
-  }
-  else
-  {
-    STRUCTURE *psPrev = nullptr, *psCurr;
-    for (psCurr = apsStructLists[psDel->player]; psCurr != psDel && psCurr != nullptr; psCurr = psCurr->psNext)
-      psPrev = psCurr;
-    ASSERT_TEXT(psCurr != NULL, "destroyObject:" "STRUCTURE" " object not found");
-    if (psCurr != nullptr)
-    {
-      psPrev->psNext = psCurr->psNext;
-      ((BASE_OBJECT*)psDel)->psNext = psDestroyedObj;
-      psDestroyedObj = (BASE_OBJECT*)psDel;
-      psDel->died = gameTime;
-    }
   }
 }
 
 /* Remove heapall structures */
 void freeAllStructs(void)
 {
+  for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
-    STRUCTURE* psNext;
-    for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-    {
-      for (STRUCTURE* psCurr = apsStructLists[i]; psCurr != nullptr; psCurr = psNext)
-      {
-        psNext = psCurr->psNext;
-        structureRelease(psCurr);
-        delete psCurr;
-      }
-      apsStructLists[i] = nullptr;
-    }
+    for (STRUCTURE* psCurr : apsStructLists[i])
+      structureRelease(psCurr);
+    apsStructLists[i].clear();
   }
 }
 
 /*Remove a single Structure from a list*/
-void removeStructureFromList(STRUCTURE* psStructToRemove, STRUCTURE* pList[MAX_PLAYERS])
+void removeStructureFromList(STRUCTURE* psStructToRemove, ObjectList<STRUCTURE> pList[MAX_PLAYERS])
 {
   ASSERT_TEXT(psStructToRemove->type == OBJ_STRUCTURE, "removeStructureFromList: pointer is not a structure");
   ASSERT_TEXT(psStructToRemove->player < MAX_PLAYERS, "removeStructureFromList: invalid player for structure");
-  REMOVE(pList, psStructToRemove, STRUCTURE);
+  pList[psStructToRemove->player].detach(psStructToRemove);
 }
 
 /**************************  FEATURE  *********************************/
@@ -530,7 +375,7 @@ BOOL createFeature(FEATURE** ppsNew)
 }
 
 /* add the feature to the Feature Lists */
-void addFeature(FEATURE* psFeatureToAdd) { ADD(apsFeatureLists, psFeatureToAdd, FEATURE); }
+void addFeature(FEATURE* psFeatureToAdd) { apsFeatureLists[psFeatureToAdd->player].addFront(psFeatureToAdd); }
 
 /* Destroy a feature */
 // set the player to 0 since features have player = maxplayers+1. This screws up DESTROY
@@ -539,22 +384,24 @@ void killFeature(FEATURE* psDel)
 {
   ASSERT_TEXT(psDel->type == OBJ_FEATURE, "killFeature: pointer is not a feature");
   psDel->player = 0;
-  DESTROY(apsFeatureLists, psDel, FEATURE);
+
+  FEATURE* psDetached = apsFeatureLists[psDel->player].detach(psDel);
+  ASSERT_TEXT(psDetached != NULL, "destroyObject:" "FEATURE" " object not found");
+  if (psDetached != nullptr)
+  {
+    psDestroyedObj.addFront(static_cast<BASE_OBJECT*>(psDetached));
+    psDel->died = gameTime;
+  }
 }
 
 /* Remove all features */
 void freeAllFeatures(void)
 {
-  FEATURE*psNext;
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
-    for (FEATURE* psCurr = apsFeatureLists[i]; psCurr != nullptr; psCurr = psNext)
-    {
-      psNext = psCurr->psNext;
+    for (FEATURE* psCurr : apsFeatureLists[i])
       featureRelease(psCurr);
-      delete psCurr;
-    }
-    apsFeatureLists[i] = nullptr;
+    apsFeatureLists[i].clear();
   }
 }
 
@@ -623,7 +470,7 @@ void checkFactoryFlags(void)
 {
   SDWORD player, type, factory;
 
-  //clear the check array	
+  //clear the check array
   for (player = 0; player < MAX_PLAYERS; player++)
   {
     for (type = 0; type < NUM_FLAG_TYPES; type++)
@@ -671,65 +518,48 @@ void removeStructFunc(FUNCTIONALITY* psDel) { delete psDel; }
 //this function is similar to BOOL scrvGetBaseObj(UDWORD id, BASE_OBJECT **ppsObj)
 BASE_OBJECT* getBaseObjFromId(UDWORD id)
 {
-  BASE_OBJECT* psObj;
-
-  for (UDWORD i = 0; i < 7; i++)
+  // search a droid list, descending into transporter groups
+  auto searchDroids = [id](ObjectList<DROID>& list) -> BASE_OBJECT*
   {
-    for (UDWORD player = 0; player < MAX_PLAYERS; player++)
+    for (DROID* psObj : list)
     {
-      switch (i)
+      if (psObj->id == id)
+        return psObj;
+      // if transporter check any droids in the grp
+      if (psObj->droidType == DROID_TRANSPORTER)
       {
-        case 0:
-          psObj = (BASE_OBJECT*)apsDroidLists[player];
-          break;
-        case 1:
-          psObj = (BASE_OBJECT*)apsStructLists[player];
-          break;
-        case 2:
-          if (player == 0)
-            psObj = (BASE_OBJECT*)apsFeatureLists[0];
-          else
-            psObj = nullptr;
-          break;
-        case 3:
-          psObj = (BASE_OBJECT*)mission.apsDroidLists[player];
-          break;
-        case 4:
-          psObj = (BASE_OBJECT*)mission.apsStructLists[player];
-          break;
-        case 5:
-          if (player == 0)
-            psObj = (BASE_OBJECT*)mission.apsFeatureLists[0];
-          else
-            psObj = nullptr;
-          break;
-        case 6:
-          if (player == 0)
-            psObj = (BASE_OBJECT*)apsLimboDroids[0];
-          else
-            psObj = nullptr;
-          break;
-        default:
-          psObj = nullptr;
-          break;
-      }
-      while (psObj)
-      {
-        if (psObj->id == id)
-          return psObj;
-        // if transporter check any droids in the grp
-        if (psObj->type == OBJ_DROID && ((DROID*)psObj)->droidType == DROID_TRANSPORTER)
+        for (DROID* psTrans = psObj->psGroup->psList; psTrans != nullptr; psTrans = psTrans->psGrpNext)
         {
-          for (DROID* psTrans = ((DROID*)psObj)->psGroup->psList; psTrans != nullptr; psTrans = psTrans->psGrpNext)
-          {
-            if (psTrans->id == id)
-              return (BASE_OBJECT*)psTrans;
-          }
+          if (psTrans->id == id)
+            return static_cast<BASE_OBJECT*>(psTrans);
         }
-        psObj = psObj->psNext;
       }
     }
+    return nullptr;
+  };
+
+  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
+  {
+    if (BASE_OBJECT* psFound = searchDroids(apsDroidLists[player]))
+      return psFound;
+    if (BASE_OBJECT* psFound = searchDroids(mission.apsDroidLists[player]))
+      return psFound;
+    for (STRUCTURE* psObj : apsStructLists[player])
+      if (psObj->id == id)
+        return psObj;
+    for (STRUCTURE* psObj : mission.apsStructLists[player])
+      if (psObj->id == id)
+        return psObj;
   }
+  for (FEATURE* psObj : apsFeatureLists[0])
+    if (psObj->id == id)
+      return psObj;
+  for (FEATURE* psObj : mission.apsFeatureLists[0])
+    if (psObj->id == id)
+      return psObj;
+  if (BASE_OBJECT* psFound = searchDroids(apsLimboDroids[0]))
+    return psFound;
+
   Fatal("getBaseObjFromId() failed for id %d", id);
 
   return nullptr;
@@ -737,26 +567,13 @@ BASE_OBJECT* getBaseObjFromId(UDWORD id)
 
 UDWORD getRepairIdFromFlag(FLAG_POSITION* psFlag)
 {
-  STRUCTURE* psObj;
-
   UDWORD player = psFlag->player;
 
   //probably dont need to check mission list
-  for (UDWORD i = 0; i < 2; i++)
+  ObjectList<STRUCTURE>* lists[2] = { &apsStructLists[player], &mission.apsStructLists[player] };
+  for (ObjectList<STRUCTURE>* pList : lists)
   {
-    switch (i)
-    {
-      case 0:
-        psObj = apsStructLists[player];
-        break;
-      case 1:
-        psObj = mission.apsStructLists[player];
-        break;
-      default:
-        psObj = nullptr;
-        break;
-    }
-    while (psObj)
+    for (STRUCTURE* psObj : *pList)
     {
       if (psObj->pFunctionality)
       {
@@ -768,7 +585,6 @@ UDWORD getRepairIdFromFlag(FLAG_POSITION* psFlag)
             return psObj->id;
         }
       }
-      psObj = psObj->psNext;
     }
   }
   Fatal("getRepairIdFromFlag() failed");
@@ -779,86 +595,68 @@ UDWORD getRepairIdFromFlag(FLAG_POSITION* psFlag)
 // check a base object exists for an ID
 BOOL checkValidId(UDWORD id)
 {
-  BASE_OBJECT* psObj;
-
-  for (UDWORD i = 0; i < 7; i++)
+  auto searchDroids = [id](ObjectList<DROID>& list) -> BOOL
   {
-    for (UDWORD player = 0; player < MAX_PLAYERS; player++)
+    for (DROID* psObj : list)
     {
-      switch (i)
+      if (psObj->id == id)
+        return TRUE;
+      // if transporter check any droids in the grp
+      if (psObj->droidType == DROID_TRANSPORTER)
       {
-        case 0:
-          psObj = (BASE_OBJECT*)apsDroidLists[player];
-          break;
-        case 1:
-          psObj = (BASE_OBJECT*)apsStructLists[player];
-          break;
-        case 2:
-          if (player == 0)
-            psObj = (BASE_OBJECT*)apsFeatureLists[0];
-          else
-            psObj = nullptr;
-          break;
-        case 3:
-          psObj = (BASE_OBJECT*)mission.apsDroidLists[player];
-          break;
-        case 4:
-          psObj = (BASE_OBJECT*)mission.apsStructLists[player];
-          break;
-        case 5:
-          if (player == 0)
-            psObj = (BASE_OBJECT*)mission.apsFeatureLists[0];
-          else
-            psObj = nullptr;
-          break;
-        case 6:
-          if (player == 0)
-            psObj = (BASE_OBJECT*)apsLimboDroids[0];
-          else
-            psObj = nullptr;
-          break;
-        default:
-          psObj = nullptr;
-          break;
-      }
-      while (psObj)
-      {
-        if (psObj->id == id)
-          return TRUE;
-        // if transporter check any droids in the grp
-        if (psObj->type == OBJ_DROID && ((DROID*)psObj)->droidType == DROID_TRANSPORTER)
+        for (DROID* psTrans = psObj->psGroup->psList; psTrans != nullptr; psTrans = psTrans->psGrpNext)
         {
-          for (DROID* psTrans = ((DROID*)psObj)->psGroup->psList; psTrans != nullptr; psTrans = psTrans->psGrpNext)
-          {
-            if (psTrans->id == id)
-              return TRUE;
-          }
+          if (psTrans->id == id)
+            return TRUE;
         }
-        psObj = psObj->psNext;
       }
     }
+    return FALSE;
+  };
+
+  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
+  {
+    if (searchDroids(apsDroidLists[player]))
+      return TRUE;
+    if (searchDroids(mission.apsDroidLists[player]))
+      return TRUE;
+    for (STRUCTURE* psObj : apsStructLists[player])
+      if (psObj->id == id)
+        return TRUE;
+    for (STRUCTURE* psObj : mission.apsStructLists[player])
+      if (psObj->id == id)
+        return TRUE;
   }
+  for (FEATURE* psObj : apsFeatureLists[0])
+    if (psObj->id == id)
+      return TRUE;
+  for (FEATURE* psObj : mission.apsFeatureLists[0])
+    if (psObj->id == id)
+      return TRUE;
+  if (searchDroids(apsLimboDroids[0]))
+    return TRUE;
+
   Fatal("checkValidId() failed for id %d", id);
+  return FALSE;
 }
 
 // integrity check the lists
 void objListIntegCheck(void)
 {
   SDWORD player;
-  BASE_OBJECT* psCurr;
 
   for (player = 0; player < MAX_PLAYERS; player += 1)
   {
-    for (psCurr = (BASE_OBJECT*)apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+    for (DROID* psCurr : apsDroidLists[player])
       ASSERT_TEXT(psCurr->type == OBJ_DROID && static_cast<SDWORD>(psCurr->player) == player,
                 "objListIntegCheck: misplaced object in the droid list for player %d", player);
   }
   for (player = 0; player < MAX_PLAYERS; player += 1)
   {
-    for (psCurr = (BASE_OBJECT*)apsStructLists[player]; psCurr; psCurr = psCurr->psNext)
+    for (STRUCTURE* psCurr : apsStructLists[player])
       ASSERT_TEXT(psCurr->type == OBJ_STRUCTURE && static_cast<SDWORD>(psCurr->player) == player,
                 "objListIntegCheck: misplaced object in the structure list for player %d", player);
   }
-  for (psCurr = (BASE_OBJECT*)apsFeatureLists[0]; psCurr; psCurr = psCurr->psNext)
+  for (FEATURE* psCurr : apsFeatureLists[0])
     ASSERT_TEXT(psCurr->type == OBJ_FEATURE, "objListIntegCheck: misplaced object in the feature list for player %d");
 }

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <vector>
 #include "KeyBind.h"
 #include "LegacyAudio.h"
 #include "Audio_id.h"
@@ -153,7 +154,7 @@ void kf_FaceWest(void)
 /* Writes out debug info about all the selected droids */
 void kf_DebugDroidInfo(void)
 {
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     if (psDroid->selected)
       printDroidInfo(psDroid);
@@ -281,14 +282,14 @@ void kf_ShowNumObjects(void)
   SDWORD features = 0;
   for (SDWORD i = 0; i < MAX_PLAYERS; i++)
   {
-    for (DROID* psDroid = apsDroidLists[i]; psDroid; psDroid = psDroid->psNext)
+    for (DROID* psDroid : apsDroidLists[i])
       droids += 1;
 
-    for (STRUCTURE* psStruct = apsStructLists[i]; psStruct; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[i])
       structures += 1;
   }
 
-  for (FEATURE* psFeat = apsFeatureLists[0]; psFeat; psFeat = psFeat->psNext)
+  for (FEATURE* psFeat : apsFeatureLists[0])
     features += 1;
 
   CONPRINTF(ConsoleString, (ConsoleString, "Num Droids: %d  Num Structures: %d  Num Features: %d", droids, structures, features));
@@ -709,7 +710,7 @@ void kf_SelectGrouping(void)
 
   BOOL bAlreadySelected = FALSE;
   UDWORD groupNumber = (getLastSubKey() - KEY_1) + 1;
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     /* Wipe out the ones in the wrong group */
     if (psDroid->selected && psDroid->group != groupNumber)
@@ -919,7 +920,7 @@ void kf_SeekNorth(void)
 void kf_FinishResearch(void)
 {
   //for (psCurr=apsStructLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
-  for (STRUCTURE* psCurr = interfaceStructList(); psCurr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr : interfaceStructList())
   {
     if (psCurr->pStructureType->type == REF_RESEARCH)
     {
@@ -1146,16 +1147,14 @@ void kf_SelectNextCyborgFactory(void) { selNextSpecifiedBuilding(REF_CYBORG_FACT
 
 void kf_KillEnemy(void)
 {
-  DROID*psNDroid;
-
   for (UDWORD player = 0; player < MAX_PLAYERS && !bMultiPlayer; player++)
   {
     if (player != selectedPlayer)
     {
       // wipe out all the droids
-      for (DROID* psCDroid = apsDroidLists[player]; psCDroid; psCDroid = psNDroid)
+      std::vector<DROID*> droidSnapshot(apsDroidLists[player].begin(), apsDroidLists[player].end());
+      for (DROID* psCDroid : droidSnapshot)
       {
-        psNDroid = psCDroid->psNext;
         destroyDroid(psCDroid);
       }
     }
@@ -1165,19 +1164,16 @@ void kf_KillEnemy(void)
 // kill all the selected objects
 void kf_KillSelected(void)
 {
-  DROID*psNDroid;
-  STRUCTURE*psNStruct;
-
-  for (DROID* psCDroid = apsDroidLists[selectedPlayer]; psCDroid; psCDroid = psNDroid)
+  std::vector<DROID*> droidSnapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
+  for (DROID* psCDroid : droidSnapshot)
   {
-    psNDroid = psCDroid->psNext;
     if (psCDroid->selected)
       //		  	removeDroid(psCDroid);
       destroyDroid(psCDroid);
   }
-  for (STRUCTURE* psCStruct = apsStructLists[selectedPlayer]; psCStruct; psCStruct = psNStruct)
+  std::vector<STRUCTURE*> structSnapshot(apsStructLists[selectedPlayer].begin(), apsStructLists[selectedPlayer].end());
+  for (STRUCTURE* psCStruct : structSnapshot)
   {
-    psNStruct = psCStruct->psNext;
     if (psCStruct->selected)
       destroyStruct(psCStruct);
   }
@@ -1187,18 +1183,13 @@ void kf_KillSelected(void)
 // display the grid info for all the selected objects
 void kf_ShowGridInfo(void)
 {
-  DROID*psNDroid;
-  STRUCTURE*psNStruct;
-
-  for (DROID* psCDroid = apsDroidLists[selectedPlayer]; psCDroid; psCDroid = psNDroid)
+  for (DROID* psCDroid : apsDroidLists[selectedPlayer])
   {
-    psNDroid = psCDroid->psNext;
     if (psCDroid->selected)
       gridDisplayCoverage((BASE_OBJECT*)psCDroid);
   }
-  for (STRUCTURE* psCStruct = apsStructLists[selectedPlayer]; psCStruct; psCStruct = psNStruct)
+  for (STRUCTURE* psCStruct : apsStructLists[selectedPlayer])
   {
-    psNStruct = psCStruct->psNext;
     if (psCStruct->selected)
       gridDisplayCoverage((BASE_OBJECT*)psCStruct);
   }
@@ -1519,7 +1510,7 @@ void kf_ToggleVisibility(void)
 // --------------------------------------------------------------------------
 void kfsf_SetSelectedDroidsState(SECONDARY_ORDER sec, SECONDARY_STATE state)
 {
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     if (psDroid->selected)
       secondarySetState(psDroid, sec, state);
@@ -1536,12 +1527,13 @@ void kfsf_SetSelectedDroidsState(SECONDARY_ORDER sec, SECONDARY_STATE state)
 void kf_TriggerRayCast(void)
 {
   BOOL found = FALSE;
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid && !found; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     if (psDroid->selected)
     {
       found = TRUE;
       DROID* psOther = psDroid;
+      break;
     }
   }
   /* NOP */
@@ -1563,14 +1555,12 @@ void kf_ScatterDroids(void)
 }// --------------------------------------------------------------------------
 void kf_CentreOnBase(void)
 {
-  STRUCTURE* psStruct;
   BOOL bGotHQ;
   UDWORD xJump, yJump;
 
   /* Got through our buildings */
-  for (psStruct = apsStructLists[selectedPlayer], bGotHQ = FALSE;	// start
-       psStruct && !bGotHQ;											// terminate
-       psStruct = psStruct->psNext)									// iteration
+  bGotHQ = FALSE;
+  for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
   {
     /* Have we got a HQ? */
     if (psStruct->pStructureType->type == REF_HQ)
@@ -1578,6 +1568,7 @@ void kf_CentreOnBase(void)
       bGotHQ = TRUE;
       xJump = (psStruct->x - ((visibleXTiles / 2) * TILE_UNITS));
       yJump = (psStruct->y - ((visibleYTiles / 2) * TILE_UNITS));
+      break;
     }
   }
 
@@ -1612,7 +1603,7 @@ void kf_ToggleFormationSpeedLimiting(void)
 // --------------------------------------------------------------------------
 void kf_RightOrderMenu(void)
 {
-  DROID *psDroid, *psGotOne = nullptr;
+  DROID *psGotOne = nullptr;
   BOOL bFound;
 
   // if menu open, then close it!
@@ -1622,12 +1613,14 @@ void kf_RightOrderMenu(void)
     return;
   }
 
-  for (psDroid = apsDroidLists[selectedPlayer], bFound = FALSE; psDroid && !bFound; psDroid = psDroid->psNext)
+  bFound = FALSE;
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     if (psDroid->selected)// && droidOnScreen(psDroid,0))
     {
       bFound = TRUE;
       psGotOne = psDroid;
+      break;
     }
   }
   if (bFound)

@@ -45,7 +45,7 @@ extern void clustNewStruct(STRUCTURE* psStruct);
 extern void clustUpdateObject(BASE_OBJECT* psObj);
 
 // update all objects from a list belonging to a specific cluster
-extern void clustUpdateCluster(BASE_OBJECT* psList, SDWORD cluster);
+extern void clustUpdateCluster(ObjectList<STRUCTURE>& psList, SDWORD cluster);
 
 // remove an object from the cluster system
 extern void clustRemoveObject(BASE_OBJECT* psObj);

@@ -1193,7 +1193,7 @@ BASE_OBJECT* mouseTarget(void)
   /* First have a look through the droid lists */
   for (i = 0; i < MAX_PLAYERS; i++)
     /* Note the !psObject check isn't really necessary as the goto will jump out */
-    for (psDroid = apsDroidLists[i]; psDroid && !psReturn; psDroid = psDroid->psNext)
+    for (DROID* psDroid : apsDroidLists[i])
     {
       dispX = psDroid->sDisplay.screenX;
       dispY = psDroid->sDisplay.screenY;
@@ -1378,11 +1378,13 @@ void dealWithDroidSelect(DROID* psDroid, BOOL bDragBox)
     BOOL bGotGroup;
     SDWORD groupNumber;
 
-    for (psD = apsDroidLists[selectedPlayer], bGotGroup = FALSE; psD && !bGotGroup; psD = psD->psNext)
+    bGotGroup = FALSE;
+    for (DROID* psD : apsDroidLists[selectedPlayer])
       if (psD->selected && (psD->group != UBYTE_MAX))
       {
         bGotGroup = TRUE;
         groupNumber = psD->group;
+        break;
       }
     if (bGotGroup && (keyDown(KEY_LCTRL) || keyDown(KEY_RCTRL) || keyDown(KEY_LSHIFT) || keyDown(KEY_RSHIFT)))
     {
@@ -1506,7 +1508,7 @@ void dealWithLMB(void)
           }
           else if (keyDown(KEY_LALT) || keyDown(KEY_RALT))
             // try to attack your own unit
-            for (psCurr = apsDroidLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
+            for (DROID* psCurr : apsDroidLists[selectedPlayer])
               if ((psCurr != psDroid) && // can't attack yourself
                 (psCurr->selected))
               {
@@ -1581,11 +1583,11 @@ void dealWithLMB(void)
                 {
                   //bWeapDroidSelected = FALSE;
                   bSensorAssigned = FALSE;
-                  for (psCurr = apsDroidLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
+                  for (DROID* psCurr : apsDroidLists[selectedPlayer])
                     //must be indirect weapon droid or VTOL weapon droid
                     if ((psCurr->droidType == DROID_WEAPON) && (psCurr->selected)
                       //&& (psCurr->numWeaps) && 
-                      && (psCurr->asWeaps[0].nStat > 0) && ((!proj_Direct(asWeaponStats + psCurr->asWeaps[0].nStat)) || vtolDroid(psCurr)) &&
+                      && (psCurr->asWeaps[0].nStat > 0) && ((!proj_Direct(&asWeaponStats[psCurr->asWeaps[0].nStat])) || vtolDroid(psCurr)) &&
                       droidSensorDroidWeapon((BASE_OBJECT*)psDroid, psCurr))
                     {
                       //bWeapDroidSelected = TRUE;
@@ -1652,7 +1654,7 @@ void dealWithLMB(void)
           if (selection == SC_INVALID)
           {
             /* Clear old building selection(s) - should only be one */
-            for (psSLoop = apsStructLists[selectedPlayer]; psSLoop; psSLoop = psSLoop->psNext)
+            for (STRUCTURE* psSLoop : apsStructLists[selectedPlayer])
               psSLoop->selected = FALSE;
             /* Establish new one */
             psStructure->selected = TRUE;
@@ -1667,7 +1669,7 @@ void dealWithLMB(void)
           if (selection == SC_INVALID)
           {
             /* Clear old building selection(s) - should only be one */
-            for (psSLoop = apsStructLists[selectedPlayer]; psSLoop; psSLoop = psSLoop->psNext)
+            for (STRUCTURE* psSLoop : apsStructLists[selectedPlayer])
               psSLoop->selected = FALSE;
             /* Establish new one */
             psStructure->selected = TRUE;
@@ -1676,7 +1678,7 @@ void dealWithLMB(void)
         if (keyDown(KEY_LALT) || keyDown(KEY_RALT))
         {
           // try to attack your own structure
-          for (psCurr = apsDroidLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
+          for (DROID* psCurr : apsDroidLists[selectedPlayer])
             if (psCurr->selected)
             {
               //if ((psCurr->droidType == DROID_WEAPON) || (psCurr->droidType == DROID_CYBORG) ||
@@ -1752,7 +1754,7 @@ void dealWithLMB(void)
 
         if ((i < numStructureStats) && (apStructTypeLists[selectedPlayer][i] == AVAILABLE))	// dont go any further if no derrick stat found.
           // for each droid
-          for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+          for (DROID* psDroid : apsDroidLists[selectedPlayer])
             //if((droidType(psDroid) == DROID_CONSTRUCT) && (psDroid->selected))
             if ((droidType(psDroid) == DROID_CONSTRUCT || droidType(psDroid) == DROID_CYBORG_CONSTRUCT) && (psDroid->selected))
             {
@@ -2029,7 +2031,7 @@ void dealWithRMB(void)
           // buttons in the object window.
           //					clearSelection();
           /* Clear old building selection(s) - should only be one */
-          for (psSLoop = apsStructLists[selectedPlayer]; psSLoop; psSLoop = psSLoop->psNext)
+          for (STRUCTURE* psSLoop : apsStructLists[selectedPlayer])
             psSLoop->selected = FALSE;
 
           //					psStructure->selected = TRUE;
@@ -2165,7 +2167,7 @@ static MOUSE_TARGET itemUnderMouse(BASE_OBJECT** ppObjectUnderMouse)
   /* First have a look through the droid lists */
     for (i = 0; i < MAX_PLAYERS; i++)
       /* Note the !psObject check isn't really necessary as the goto will jump out */
-      for (psDroid = apsDroidLists[i]; psDroid && retVal == MT_NOTARGET; psDroid = psDroid->psNext)
+      for (DROID* psDroid : apsDroidLists[i])
       {
         dispX = psDroid->sDisplay.screenX;
         dispY = psDroid->sDisplay.screenY;
@@ -2334,7 +2336,7 @@ SELECTION_TYPE establishSelection(UDWORD selectedPlayer)
   selectionClass = SC_INVALID;
   CurrWeight = UBYTE_MAX;
 
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid /*&& !atLeastOne*/; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     // This works, uses the DroidSelectionWeights[] table to priorities the different
     // droid types and find the dominant selection.
     if (psDroid->selected)
@@ -2355,7 +2357,7 @@ SELECTION_TYPE establishSelection(UDWORD selectedPlayer)
     switch (psDominant->droidType)
     {
       case DROID_WEAPON:
-        if (proj_Direct(asWeaponStats + psDominant->asWeaps[0].nStat))
+        if (proj_Direct(&asWeaponStats[psDominant->asWeaps[0].nStat]))
           selectionClass = SC_DROID_DIRECT;
         else
           selectionClass = SC_DROID_INDIRECT;
@@ -2419,9 +2421,7 @@ BOOL buildingDamaged(STRUCTURE* psStructure)
 /*Looks through the list of selected players droids to see if one is a repair droid*/
 BOOL repairDroidSelected(UDWORD player)
 {
-  DROID* psCurr;
-
-  for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[player])
     //if (psCurr->selected && psCurr->droidType == DROID_REPAIR)
     if (psCurr->selected && (psCurr->droidType == DROID_REPAIR || psCurr->droidType == DROID_CYBORG_REPAIR))
       return TRUE;
@@ -2433,9 +2433,7 @@ BOOL repairDroidSelected(UDWORD player)
 /*Looks through the list of selected players droids to see if one is a constructor droid*/
 DROID* constructorDroidSelected(UDWORD player)
 {
-  DROID* psCurr;
-
-  for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[player])
     //if (psCurr->selected && psCurr->droidType == DROID_CONSTRUCT)
     if (psCurr->selected && (psCurr->droidType == DROID_CONSTRUCT || psCurr->droidType == DROID_CYBORG_CONSTRUCT))
       return psCurr;
@@ -2447,9 +2445,7 @@ DROID* constructorDroidSelected(UDWORD player)
 /*Looks through the list of selected players droids to see if one is a VTOL droid*/
 BOOL vtolDroidSelected(UDWORD player)
 {
-  DROID* psCurr;
-
-  for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[player])
     if (psCurr->selected && vtolDroid(psCurr))
     {
       // horrible hack to note one of the selected vtols
@@ -2464,9 +2460,7 @@ BOOL vtolDroidSelected(UDWORD player)
 /*Looks through the list of selected players droids to see if any is selected*/
 BOOL anyDroidSelected(UDWORD player)
 {
-  DROID* psCurr;
-
-  for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[player])
     if (psCurr->selected)
       return TRUE;
 
@@ -2477,9 +2471,7 @@ BOOL anyDroidSelected(UDWORD player)
 /*Looks through the list of selected players droids to see if one is a cyborg droid*/
 BOOL cyborgDroidSelected(UDWORD player)
 {
-  DROID* psCurr;
-
-  for (psCurr = apsDroidLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[player])
     if (psCurr->selected && cyborgDroid(psCurr))
       return TRUE;
 
@@ -2490,14 +2482,12 @@ BOOL cyborgDroidSelected(UDWORD player)
 /* Clear the selection flag for a player */
 void clearSel(void)
 {
-  DROID* psCurrDroid;
-  STRUCTURE* psStruct;
   //FEATURE			*psFeat;
   FLAG_POSITION* psFlagPos;
 
-  for (psCurrDroid = apsDroidLists[selectedPlayer]; psCurrDroid; psCurrDroid = psCurrDroid->psNext)
+  for (DROID* psCurrDroid : apsDroidLists[selectedPlayer])
     psCurrDroid->selected = FALSE;
-  for (psStruct = apsStructLists[selectedPlayer]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
     psStruct->selected = FALSE;
   //can a feature ever be selected?
   /*for(psFeat = apsFeatureLists[0]; psFeat;

@@ -38,7 +38,6 @@
 #include "LegacyAudio.h"
 #include "audio_id.h"
 #include "game.h"
-#include "loadsave.h"
 #include "mission.h"
 #include "multiplay.h"
 #include "pieBlitFunc.h"
@@ -46,9 +45,9 @@
 #include "power.h"
 #include "projectile.h"
 #include "resource.h"
+#include <vector>
 
 #define		IDMISSIONRES_TXT		11004
-#define     IDMISSIONRES_LOAD		11005
 #define     IDMISSIONRES_CONTINUE	11008
 
 #define		IDMISSIONRES_BACKFORM	11013
@@ -244,12 +243,12 @@ void initMission(void)
   mission.type = LDS_NONE;
   for (inc = 0; inc < MAX_PLAYERS; inc++)
   {
-    mission.apsStructLists[inc] = nullptr;
-    mission.apsDroidLists[inc] = nullptr;
-    mission.apsFeatureLists[inc] = nullptr;
+    mission.apsStructLists[inc].clear();
+    mission.apsDroidLists[inc].clear();
+    mission.apsFeatureLists[inc].clear();
     //mission.apsProxDisp[inc] = NULL;
     mission.apsFlagPosLists[inc] = nullptr;
-    apsLimboDroids[inc] = nullptr;
+    apsLimboDroids[inc].clear();
   }
   offWorldKeepLists = FALSE;
   mission.time = -1;
@@ -321,12 +320,12 @@ BOOL missionShutDown(void)
 
     for (UDWORD inc = 0; inc < MAX_PLAYERS; inc++)
     {
-      apsDroidLists[inc] = mission.apsDroidLists[inc];
-      mission.apsDroidLists[inc] = nullptr;
-      apsStructLists[inc] = mission.apsStructLists[inc];
-      mission.apsStructLists[inc] = nullptr;
-      apsFeatureLists[inc] = mission.apsFeatureLists[inc];
-      mission.apsFeatureLists[inc] = nullptr;
+      apsDroidLists[inc] = std::move(mission.apsDroidLists[inc]);
+      mission.apsDroidLists[inc].clear();
+      apsStructLists[inc] = std::move(mission.apsStructLists[inc]);
+      mission.apsStructLists[inc].clear();
+      apsFeatureLists[inc] = std::move(mission.apsFeatureLists[inc]);
+      mission.apsFeatureLists[inc].clear();
       //apsProxDisp[inc] = mission.apsProxDisp[inc];
       apsFlagPosLists[inc] = mission.apsFlagPosLists[inc];
       mission.apsFlagPosLists[inc] = nullptr;
@@ -588,13 +587,13 @@ void addTransporterTimerInterface(void)
   {
     //check the player has at least one Transporter back at base
     psDroid = psTransporter = nullptr;
-    for (psDroid = mission.apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
-      if (psDroid->droidType == DROID_TRANSPORTER)
+    for (DROID* psD : mission.apsDroidLists[selectedPlayer])
+      if (psD->droidType == DROID_TRANSPORTER)
       {
-        psTransporter = psDroid;
+        psTransporter = psD;
         break;
       }
-    if (psDroid)
+    if (psTransporter)
     //don't bother checking for reinforcements - always add it if you've got a Transporter
     //check the player has some reinforcements back at home
     /*psDroid = NULL;
@@ -669,11 +668,10 @@ void missionFlyTransportersIn(SDWORD iPlayer, BOOL bTrackTransporter)
   missionGetTransporterEntry(iPlayer, &iX, &iY);
   UWORD iZ = static_cast<UWORD>(map_Height(iX, iY) + OFFSCREEN_HEIGHT);
 
-  DROID* psNext = nullptr;
   //get the droids for the mission
-  for (DROID* psTransporter = mission.apsDroidLists[iPlayer]; psTransporter != nullptr; psTransporter = psNext)
+  std::vector<DROID*> snapshot(mission.apsDroidLists[iPlayer].begin(), mission.apsDroidLists[iPlayer].end());
+  for (DROID* psTransporter : snapshot)
   {
-    psNext = psTransporter->psNext;
     if (psTransporter->droidType == DROID_TRANSPORTER)
       //check that this transporter actually contains some droids
       if (psTransporter->psGroup && psTransporter->psGroup->refCount > 1)
@@ -761,11 +759,11 @@ void saveMissionData(void)
 
   BOOL bRepairExists = FALSE;
   //set any structures currently being built to completed for the selected player
-  for (STRUCTURE* psStruct = apsStructLists[selectedPlayer]; psStruct != nullptr; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
   {
     if (psStruct->status == SS_BEING_BUILT)
       //find a droid working on it
-      for (psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
+      for (DROID* psDroid : apsDroidLists[selectedPlayer])
         if (orderStateObj(psDroid, DORDER_BUILD, (BASE_OBJECT**)&psStructBeingBuilt))
           if (psStructBeingBuilt == psStruct)
           {
@@ -795,12 +793,12 @@ void saveMissionData(void)
 
   //repair all droids back at home base if have a repair facility
   if (bRepairExists)
-    for (psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
+    for (DROID* psDroid : apsDroidLists[selectedPlayer])
       if (droidIsDamaged(psDroid))
         psDroid->body = psDroid->originalBody;
 
   //clear droid orders for all droids except constructors still building
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if (orderStateObj(psDroid, DORDER_BUILD, (BASE_OBJECT**)&psStructBeingBuilt))
     {
       if (psStructBeingBuilt->status == SS_BUILT)
@@ -816,9 +814,9 @@ void saveMissionData(void)
 
   for (inc = 0; inc < MAX_PLAYERS; inc++)
   {
-    mission.apsStructLists[inc] = apsStructLists[inc];
-    mission.apsDroidLists[inc] = apsDroidLists[inc];
-    mission.apsFeatureLists[inc] = apsFeatureLists[inc];
+    mission.apsStructLists[inc] = std::move(apsStructLists[inc]);
+    mission.apsDroidLists[inc] = std::move(apsDroidLists[inc]);
+    mission.apsFeatureLists[inc] = std::move(apsFeatureLists[inc]);
     //mission.apsProxDisp[inc] = apsProxDisp[inc];
     mission.apsFlagPosLists[inc] = apsFlagPosLists[inc];
   }
@@ -851,8 +849,6 @@ void saveMissionData(void)
 */
 void restoreMissionData(void)
 {
-  BASE_OBJECT* psObj;
-
   //clear out the audio
   audio_StopAll();
 
@@ -873,23 +869,23 @@ void restoreMissionData(void)
   //restore the game pointers
   for (UDWORD inc = 0; inc < MAX_PLAYERS; inc++)
   {
-    apsDroidLists[inc] = mission.apsDroidLists[inc];
-    mission.apsDroidLists[inc] = nullptr;
-    for (psObj = (BASE_OBJECT*)apsDroidLists[inc]; psObj; psObj = psObj->psNext)
+    apsDroidLists[inc] = std::move(mission.apsDroidLists[inc]);
+    mission.apsDroidLists[inc].clear();
+    for (BASE_OBJECT* psObj : apsDroidLists[inc])
     {
       gridAddObject(psObj);
       //make sure the died flag is not set
       psObj->died = FALSE;
     }
 
-    apsStructLists[inc] = mission.apsStructLists[inc];
-    mission.apsStructLists[inc] = nullptr;
-    for (psObj = (BASE_OBJECT*)apsStructLists[inc]; psObj; psObj = psObj->psNext)
+    apsStructLists[inc] = std::move(mission.apsStructLists[inc]);
+    mission.apsStructLists[inc].clear();
+    for (BASE_OBJECT* psObj : apsStructLists[inc])
       gridAddObject(psObj);
 
-    apsFeatureLists[inc] = mission.apsFeatureLists[inc];
-    mission.apsFeatureLists[inc] = nullptr;
-    for (psObj = (BASE_OBJECT*)apsFeatureLists[inc]; psObj; psObj = psObj->psNext)
+    apsFeatureLists[inc] = std::move(mission.apsFeatureLists[inc]);
+    mission.apsFeatureLists[inc].clear();
+    for (BASE_OBJECT* psObj : apsFeatureLists[inc])
       gridAddObject(psObj);
 
     apsFlagPosLists[inc] = mission.apsFlagPosLists[inc];
@@ -958,7 +954,6 @@ void restoreMissionData(void)
 /*Saves the necessary data when moving from one mission to a limbo expand Mission*/
 void saveMissionLimboData(void)
 {
-  DROID* psNext;
   //UDWORD			droidX, droidY;
   //PICKTILE		pickRes;
 
@@ -973,13 +968,13 @@ void saveMissionLimboData(void)
   //mission.apsDroidLists[selectedPlayer] = apsDroidLists[selectedPlayer];
   //apsDroidLists[selectedPlayer] = NULL;
   //move droids properly - does all the clean up code
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psNext)
+  std::vector<DROID*> snapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
+  for (DROID* psDroid : snapshot)
   {
-    psNext = psDroid->psNext;
     if (droidRemove(psDroid, apsDroidLists))
       addDroid(psDroid, mission.apsDroidLists);
   }
-  apsDroidLists[selectedPlayer] = nullptr;
+  apsDroidLists[selectedPlayer].clear();
 
   //this is happening in a separate function now so can be called once the mission has started
   /*apsDroidLists[selectedPlayer] = apsLimboDroids[selectedPlayer];
@@ -1019,7 +1014,7 @@ void saveMissionLimboData(void)
   }*/
 
   //any selectedPlayer's factories/research need to be put on holdProduction/holdresearch
-  for (STRUCTURE* psStruct = apsStructLists[selectedPlayer]; psStruct != nullptr; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
     if (StructIsFactory(psStruct))
       holdProduction(psStruct);
     else if (psStruct->pStructureType->type == REF_RESEARCH)
@@ -1030,13 +1025,12 @@ void saveMissionLimboData(void)
 //this is called via a script function to place the Limbo droids once the mission has started
 void placeLimboDroids(void)
 {
-  DROID* psNext;
   UDWORD droidX, droidY;
 
   //copy the droids across for the selected Player
-  for (DROID* psDroid = apsLimboDroids[selectedPlayer]; psDroid != nullptr; psDroid = psNext)
+  std::vector<DROID*> snapshot(apsLimboDroids[selectedPlayer].begin(), apsLimboDroids[selectedPlayer].end());
+  for (DROID* psDroid : snapshot)
   {
-    psNext = psDroid->psNext;
     if (droidRemove(psDroid, apsLimboDroids))
     {
       addDroid(psDroid, apsDroidLists);
@@ -1080,13 +1074,11 @@ void placeLimboDroids(void)
 /*restores the necessary data on completion of a Limbo Expand mission*/
 void restoreMissionLimboData(void)
 {
-  DROID* psNext;
-
-  /*the droids stored in the mission droid list need to be added back 
+  /*the droids stored in the mission droid list need to be added back
   into the current droid list*/
-  for (DROID* psDroid = mission.apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psNext)
+  std::vector<DROID*> snapshot(mission.apsDroidLists[selectedPlayer].begin(), mission.apsDroidLists[selectedPlayer].end());
+  for (DROID* psDroid : snapshot)
   {
-    psNext = psDroid->psNext;
     //remove out of stored list and add to current Droid list
     if (droidRemove(psDroid, mission.apsDroidLists))
     {
@@ -1098,23 +1090,22 @@ void restoreMissionLimboData(void)
       //the location of the droid should be valid!
     }
   }
-  ASSERT_TEXT(mission.apsDroidLists[selectedPlayer] == NULL, "restoreMissionLimboData: list should be empty");
+  ASSERT_TEXT(mission.apsDroidLists[selectedPlayer].empty(), "restoreMissionLimboData: list should be empty");
 }
 
 /*Saves the necessary data when moving from one campaign to the start of the 
 next - saves out the list of droids for the selected player*/
 void saveCampaignData(void)
 {
-  DROID* psDroid,* psNext, * psNextSafe, * psCurrNext;
+  DROID* psCurrNext;
 
   //if the droids have been moved to safety then get any Transporters that exist
   if (getDroidsToSafetyFlag())
   {
     //move any Transporters into the mission list
-    psDroid = apsDroidLists[selectedPlayer];
-    while (psDroid != nullptr)
+    std::vector<DROID*> snapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
+    for (DROID* psDroid : snapshot)
     {
-      psNext = psDroid->psNext;
       if (psDroid->droidType == DROID_TRANSPORTER)
       {
         /*Now - we want to empty the transporter and make it turn up 
@@ -1168,21 +1159,18 @@ void saveCampaignData(void)
           addDroid(psDroid, mission.apsDroidLists);
         }
       }
-      psDroid = psNext;
     }
   }
   else
   {
     //reserve the droids for selected player for start of next campaign
-    mission.apsDroidLists[selectedPlayer] = apsDroidLists[selectedPlayer];
-    apsDroidLists[selectedPlayer] = nullptr;
-    psDroid = mission.apsDroidLists[selectedPlayer];
-    while (psDroid != nullptr)
+    mission.apsDroidLists[selectedPlayer] = std::move(apsDroidLists[selectedPlayer]);
+    apsDroidLists[selectedPlayer].clear();
+    for (DROID* psDroid : mission.apsDroidLists[selectedPlayer])
     {
       //cam change add droid
       psDroid->x = INVALID_XY;
       psDroid->y = INVALID_XY;
-      psDroid = psDroid->psNext;
     }
   }
 
@@ -1191,16 +1179,16 @@ void saveCampaignData(void)
   {
     /*now that every unit for the selected player has been moved into the 
     mission list - reverse it and fill the transporter with the first ten units*/
-    reverseObjectList((BASE_OBJECT**)&mission.apsDroidLists[selectedPlayer]);
+    reverseObjectList(mission.apsDroidLists[selectedPlayer]);
 
     //find the *first* transporter
-    for (psDroid = mission.apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
+    for (DROID* psDroid : mission.apsDroidLists[selectedPlayer])
       if (psDroid->droidType == DROID_TRANSPORTER)
       {
         //fill it with droids from the mission list
-        for (DROID* psSafeDroid = mission.apsDroidLists[selectedPlayer]; psSafeDroid != nullptr; psSafeDroid = psNextSafe)
+        std::vector<DROID*> safeSnapshot(mission.apsDroidLists[selectedPlayer].begin(), mission.apsDroidLists[selectedPlayer].end());
+        for (DROID* psSafeDroid : safeSnapshot)
         {
-          psNextSafe = psSafeDroid->psNext;
           if (psSafeDroid != psDroid)
           {
             //add to the Transporter, checking for when full
@@ -1211,7 +1199,7 @@ void saveCampaignData(void)
             }
             else
             //setting this will cause the loop to end
-              psNextSafe = nullptr;
+              break;
           }
         }
         //only want to fill one transporter
@@ -1222,14 +1210,9 @@ void saveCampaignData(void)
   //clear all other droids
   for (uint8_t inc = 0; inc < MAX_PLAYERS; inc++)
   {
-    psDroid = apsDroidLists[inc];
-
-    while (psDroid != nullptr)
-    {
-      psNext = psDroid->psNext;
+    std::vector<DROID*> snapshot(apsDroidLists[inc].begin(), apsDroidLists[inc].end());
+    for (DROID* psDroid : snapshot)
       vanishDroid(psDroid);
-      psDroid = psNext;
-    }
   }
 
   //clear out the audio
@@ -1366,7 +1349,7 @@ BOOL startMissionBetween(void)
 //check no units left with any settings that are invalid
 void clearCampaignUnits(void)
 {
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     orderDroid(psDroid, DORDER_STOP);
     psDroid->psBaseStruct = nullptr;
@@ -1376,13 +1359,12 @@ void clearCampaignUnits(void)
 /*This deals with droids at the end of an offworld mission*/
 void processMission()
 {
-  DROID* psNext;
   UDWORD droidX, droidY;
 
   //and the rest on the mission map  - for now?
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psNext)
+  std::vector<DROID*> snapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
+  for (DROID* psDroid : snapshot)
   {
-    psNext = psDroid->psNext;
     //reset order - do this to all the droids that are returning from offWorld
     orderDroid(psDroid, DORDER_STOP);
 
@@ -1439,13 +1421,12 @@ void processMission()
 /*This deals with droids at the end of an offworld Limbo mission*/
 void processMissionLimbo(void)
 {
-  DROID* psNext;
   UDWORD numDroidsAddedToLimboList = 0;
 
   //all droids (for selectedPlayer only) are placed into the limbo list
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psNext)
+  std::vector<DROID*> snapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
+  for (DROID* psDroid : snapshot)
   {
-    psNext = psDroid->psNext;
     //KILL OFF TRANSPORTER - should never be one but....
     if (psDroid->droidType == DROID_TRANSPORTER)
       vanishDroid(psDroid);
@@ -1523,15 +1504,9 @@ void swapMissionPointers(void)
   mission.scrollMaxY = udwTemp;
   for (UDWORD inc = 0; inc < MAX_PLAYERS; inc++)
   {
-    pVoid = static_cast<void*>(apsDroidLists[inc]);
-    apsDroidLists[inc] = mission.apsDroidLists[inc];
-    mission.apsDroidLists[inc] = static_cast<DROID*>(pVoid);
-    pVoid = static_cast<void*>(apsStructLists[inc]);
-    apsStructLists[inc] = mission.apsStructLists[inc];
-    mission.apsStructLists[inc] = static_cast<STRUCTURE*>(pVoid);
-    pVoid = static_cast<void*>(apsFeatureLists[inc]);
-    apsFeatureLists[inc] = mission.apsFeatureLists[inc];
-    mission.apsFeatureLists[inc] = static_cast<FEATURE*>(pVoid);
+    std::swap(apsDroidLists[inc], mission.apsDroidLists[inc]);
+    std::swap(apsStructLists[inc], mission.apsStructLists[inc]);
+    std::swap(apsFeatureLists[inc], mission.apsFeatureLists[inc]);
     pVoid = static_cast<void*>(apsFlagPosLists[inc]);
     apsFlagPosLists[inc] = mission.apsFlagPosLists[inc];
     mission.apsFlagPosLists[inc] = static_cast<FLAG_POSITION*>(pVoid);
@@ -2008,7 +1983,7 @@ void missionDroidUpdate(DROID* psDroid)
 //reset variables in Droids such as order and position
 void missionResetDroids()
 {
-  DROID* psDroid,* psNext;
+  DROID* psDroid;
   STRUCTURE* psStruct;
   FACTORY* psFactory = nullptr;
   //	UDWORD			mapX, mapY;
@@ -2016,10 +1991,10 @@ void missionResetDroids()
   PICKTILE pickRes;
 
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
-    for (psDroid = apsDroidLists[player]; psDroid != nullptr; psDroid = psNext)
+  {
+    std::vector<DROID*> snapshot(apsDroidLists[player].begin(), apsDroidLists[player].end());
+    for (DROID* psDroid : snapshot)
     {
-      psNext = psDroid->psNext;
-
       //reset order - unless constructor droid that is mid-build
       //if (psDroid->droidType == DROID_CONSTRUCT && orderStateObj(psDroid, 
       if ((psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT) && orderStateObj(psDroid, DORDER_BUILD,
@@ -2033,6 +2008,7 @@ void missionResetDroids()
       if (psDroid->droidType == DROID_TRANSPORTER)
         vanishDroid(psDroid);
     }
+  }
 
   //don't need to implement this hack now since using pickATile - oh what a wonderful routine...
   //only need to look through the selected players list
@@ -2053,11 +2029,11 @@ void missionResetDroids()
     }
   }*/
 
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
-  //for (psDroid = mission.apsDroidLists[selectedPlayer]; psDroid != NULL; 
+  std::vector<DROID*> resetSnapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
+  for (DROID* psDroid : resetSnapshot)
+  //for (psDroid = mission.apsDroidLists[selectedPlayer]; psDroid != NULL;
   //	psDroid = psNext)
   {
-    psNext = psDroid->psNext;
     //for all droids that have never left home base
     if (psDroid->x == INVALID_XY && psDroid->y == INVALID_XY)
     {
@@ -2128,7 +2104,9 @@ void missionResetDroids()
       //if couldn't find the factory - hmmm
       if (!psStruct)
         //just stick them near the HQ
-        for (psStruct = apsStructLists[psDroid->player]; psStruct != nullptr; psStruct = psStruct->psNext)
+        for (STRUCTURE* psHQ : apsStructLists[psDroid->player])
+        {
+          psStruct = psHQ;
           if (psStruct->pStructureType->type == REF_HQ)
           {
             /*psDroid->x = (UWORD)(psStruct->x + 128);
@@ -2157,6 +2135,7 @@ void missionResetDroids()
             }
             break;
           }
+        }
       if (placed)
       {
         //do all the things in build droid that never did when it was built!
@@ -2192,7 +2171,7 @@ goingHome = TRUE when returning from an off World mission*/
 void unloadTransporter(DROID* psTransporter, UDWORD x, UDWORD y, BOOL goingHome)
 {
   DROID* psNext;
-  DROID** ppCurrentList;
+  ObjectList<DROID>* ppCurrentList;
   UDWORD droidX, droidY;
   UWORD iX, iY;
   DROID_GROUP* psGroup;
@@ -2323,9 +2302,12 @@ void missionMoveTransporterOffWorld(DROID* psTransporter)
     if (psTransporter->player == selectedPlayer)
     {
       DROID* psDroid = nullptr;
-      for (psDroid = mission.apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
-        if (psDroid->droidType != DROID_TRANSPORTER)
+      for (DROID* psD : mission.apsDroidLists[selectedPlayer])
+        if (psD->droidType != DROID_TRANSPORTER)
+        {
+          psDroid = psD;
           break;
+        }
       if (psDroid == nullptr)
         eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_NO_REINFORCEMENTS_LEFT));
     }
@@ -2804,31 +2786,10 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
       widgAddButton(psWScreen, &sButInit);
     }
 
-#ifndef COVERMOUNT
-    /* Only add save option if in the game for real, ie, not fastplay. 
-        And the player hasn't just completed the whole game
-        Don't add save option if just lost and in debug mode*/
-    if (!GetInFastPlay() && !testPlayerHasWon() && !(testPlayerHasLost() && getDebugMappingStatus()))
-    {
-      //save
-      sButInit.id = IDMISSIONRES_SAVE;
-      sButInit.x = MISSION_1_X;
-      sButInit.y = MISSION_1_Y;
-      sButInit.pText = strresGetString(psStringRes, STR_MR_SAVE_GAME);//"Save Game";
-      widgAddButton(psWScreen, &sButInit);
-    }
-#endif
   }
   else
   {
-#ifndef COVERMOUNT
-    //load
-    sButInit.id = IDMISSIONRES_LOAD;
-    sButInit.x = MISSION_1_X;
-    sButInit.y = MISSION_1_Y;
-    sButInit.pText = strresGetString(psStringRes, STR_MR_LOAD_GAME);//"Load Saved Game";
-    widgAddButton(psWScreen, &sButInit);
-#endif		//quit
+    //quit
     sButInit.id = IDMISSIONRES_QUIT;
     sButInit.x = MISSION_2_X;
     sButInit.y = MISSION_2_Y;
@@ -2875,18 +2836,6 @@ void intRunMissionResult()
 {
   pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);
   frameSetCursorFromRes(IDC_DEFAULT);
-
-  if (bLoadSaveUp)
-    if (runLoadSave(FALSE))// check for file name.
-      if (strlen(sRequestResult))
-      {
-        DebugTrace("Returned {}", sRequestResult);
-        if (!bRequestLoad)
-        {
-          saveGame(sRequestResult, GTYPE_SAVE_START);
-          addConsoleMessage(strresGetString(psStringRes, STR_GAME_SAVED), LEFT_JUSTIFY);
-        }
-      }
 }
 
 void missionCDCancelPressed(void) { intAddMissionResult(g_bMissionResult, TRUE); }
@@ -2925,45 +2874,13 @@ void missionContineButtonPressed(void)
 
 void intProcessMissionResult(UDWORD id)
 {
-  W_BUTINIT sButInit;
-
     switch (id)
     {
-      case IDMISSIONRES_LOAD:
-        // throw up some filerequester
-        addLoadSave(LOAD_MISSIONEND, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_LOAD_GAME)/*"Load Game"*/);
-        break;
-      case IDMISSIONRES_SAVE:
-        addLoadSave(SAVE_MISSIONEND, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_SAVE_GAME)/*"Save Game"*/);
-
-        if (widgGetFromID(psWScreen, IDMISSIONRES_QUIT) == nullptr)
-        {
-          //Add Quit Button now save has been pressed
-          memset(&sButInit, 0, sizeof(W_BUTINIT));
-          sButInit.formID = IDMISSIONRES_FORM;
-          sButInit.style = WBUT_PLAIN | WBUT_TXTCENTRE;
-          sButInit.width = MISSION_TEXT_W;
-          sButInit.height = MISSION_TEXT_H;
-          sButInit.FontID = WFont;
-          sButInit.pTip = nullptr;
-          sButInit.pDisplay = displayTextOption;
-          sButInit.id = IDMISSIONRES_QUIT;
-          sButInit.x = MISSION_3_X;
-          sButInit.y = MISSION_3_Y;
-          sButInit.pText = strresGetString(psStringRes, STR_MR_QUIT_TO_MAIN);
-          widgAddButton(psWScreen, &sButInit);
-        }
-        break;
-
       case IDMISSIONRES_QUIT:
         // catered for by hci.c.
         break;
 
       case IDMISSIONRES_CONTINUE:
-        if (bLoadSaveUp)
-          closeLoadSave();				// close save interface if it's up.
-
-      /* check correct CD in drive */
         missionContineButtonPressed();
         break;
 
@@ -3392,42 +3309,34 @@ void missionDestroyObjects(void)
   for (uint8_t Player = 0; Player < MAX_PLAYERS; Player++)
     if (Player != selectedPlayer)
     {
-      DROID* psDroid = apsDroidLists[Player];
-
-      while (psDroid != nullptr)
+      std::vector<DROID*> droidSnapshot(apsDroidLists[Player].begin(), apsDroidLists[Player].end());
+      for (DROID* psDroid : droidSnapshot)
       {
-        DROID* psNext = psDroid->psNext;
         removeDroidBase(psDroid);
         //				droidRemove(psDroid, apsDroidLists);
         //				droidRelease(psDroid);
         //				HEAP_FREE(psDroidHeap, psDroid);
-        psDroid = psNext;
       }
 
       //clear out the mission lists as well to make sure no Tranporters exist
-      apsDroidLists[Player] = mission.apsDroidLists[Player];
-      psDroid = apsDroidLists[Player];
+      apsDroidLists[Player] = std::move(mission.apsDroidLists[Player]);
 
-      while (psDroid != nullptr)
+      std::vector<DROID*> missionDroidSnapshot(apsDroidLists[Player].begin(), apsDroidLists[Player].end());
+      for (DROID* psDroid : missionDroidSnapshot)
       {
-        DROID* psNext = psDroid->psNext;
         //make sure its died flag is not set since we've swapped the apsDroidList pointers over
         psDroid->died = FALSE;
         removeDroidBase(psDroid);
         //				droidRemove(psDroid, apsDroidLists);
         //				droidRelease(psDroid);
         //				HEAP_FREE(psDroidHeap, psDroid);
-        psDroid = psNext;
       }
-      mission.apsDroidLists[Player] = nullptr;
+      mission.apsDroidLists[Player].clear();
 
-      STRUCTURE* psStruct = apsStructLists[Player];
-
-      while (psStruct != nullptr)
+      std::vector<STRUCTURE*> structSnapshot(apsStructLists[Player].begin(), apsStructLists[Player].end());
+      for (STRUCTURE* psStruct : structSnapshot)
       {
-        STRUCTURE* psNext = psStruct->psNext;
         removeStruct(psStruct, TRUE);
-        psStruct = psNext;
       }
     }
 
@@ -3438,15 +3347,15 @@ void missionDestroyObjects(void)
 
 void processPreviousCampDroids(void)
 {
-  DROID* psNext;
   //UDWORD			droidX, droidY;
   //BOOL            bPlaced;
 
   //see if any are left
   if (mission.apsDroidLists[selectedPlayer])
-    for (DROID* psDroid = mission.apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psNext)
+  {
+    std::vector<DROID*> snapshot(mission.apsDroidLists[selectedPlayer].begin(), mission.apsDroidLists[selectedPlayer].end());
+    for (DROID* psDroid : snapshot)
     {
-      psNext = psDroid->psNext;
       //We want to kill off all droids now! - AB 27/01/99
       //KILL OFF TRANSPORTER
       //if (psDroid->droidType == DROID_TRANSPORTER)
@@ -3491,6 +3400,7 @@ void processPreviousCampDroids(void)
               }
           }*/
     }
+  }
 }
 
 //access functions for droidsToSafety flag - so we don't have to end the mission when a Transporter fly's off world
@@ -3505,7 +3415,7 @@ BOOL getPlayCountDown(void) { return bPlayCountDown; }
 BOOL missionDroidsRemaining(UDWORD player)
 {
   BOOL bDroidsRemaining = FALSE;
-  for (DROID* psDroid = apsDroidLists[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[player])
     if (psDroid->droidType != DROID_TRANSPORTER)
     {
       bDroidsRemaining = TRUE;
@@ -3555,8 +3465,6 @@ void clearMissionWidgets(void)
 
 void resetMissionWidgets(void)
 {
-  DROID* psDroid;
-
   //add back any widgets that should be up due to the missions
   if (mission.time > 0)
   {
@@ -3571,19 +3479,21 @@ void resetMissionWidgets(void)
     //check not a typical reinforcement mission
   else if (!missionForReInforcements())
   {
-    for (psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
-      if (psDroid->droidType == DROID_TRANSPORTER)
+    DROID* psDroid = nullptr;
+    for (DROID* psD : apsDroidLists[selectedPlayer])
+      if (psD->droidType == DROID_TRANSPORTER)
       {
+        psDroid = psD;
         intAddTransporterLaunch(psDroid);
         break;
       }
-    /*if we got to the end without adding a transporter - there might be 
+    /*if we got to the end without adding a transporter - there might be
     one sitting in the mission list which is waiting to come back in*/
     if (!psDroid)
-      for (psDroid = mission.apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
-        if (psDroid->droidType == DROID_TRANSPORTER && psDroid->action == DACTION_TRANSPORTWAITTOFLYIN)
+      for (DROID* psD : mission.apsDroidLists[selectedPlayer])
+        if (psD->droidType == DROID_TRANSPORTER && psD->action == DACTION_TRANSPORTWAITTOFLYIN)
         {
-          intAddTransporterLaunch(psDroid);
+          intAddTransporterLaunch(psD);
           break;
         }
   }
@@ -3601,12 +3511,12 @@ UDWORD getCampaignNumber(void) { return (camNumber); }
 mission ends. bOffWorld is TRUE if the Mission is currenly offWorld*/
 void emptyTransporters(BOOL bOffWorld)
 {
-  DROID* psTransporter,* psDroid,* psNext,* psNextTrans;
+  DROID* psDroid,* psNext;
 
   //see if there are any Transporters in the world
-  for (psTransporter = apsDroidLists[selectedPlayer]; psTransporter != nullptr; psTransporter = psNextTrans)
+  std::vector<DROID*> transSnapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
+  for (DROID* psTransporter : transSnapshot)
   {
-    psNextTrans = psTransporter->psNext;
     if (psTransporter->droidType == DROID_TRANSPORTER)
       //if flying in, empty the contents
       if (orderState(psTransporter, DORDER_TRANSPORTIN))
@@ -3638,7 +3548,7 @@ void emptyTransporters(BOOL bOffWorld)
       }
   }
   //deal with any transporters that are waiting to come over
-  for (psTransporter = mission.apsDroidLists[selectedPlayer]; psTransporter != nullptr; psTransporter = psTransporter->psNext)
+  for (DROID* psTransporter : mission.apsDroidLists[selectedPlayer])
     if (psTransporter->droidType == DROID_TRANSPORTER)
       //for each droid within the transporter...
       for (psDroid = psTransporter->psGroup->psList; psDroid != nullptr && psDroid != psTransporter; psDroid = psNext)

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <vector>
 #include "ScriptAI.h"
 #include "Cluster.h"
 #include "CmdDroid.h"
@@ -60,7 +61,7 @@ BOOL scrGroupAddArea(void)
 
   DBP0(("groupAddArea: player %d (%d,%d) -> (%d,%d)\n", player, x1,y1,x2,y2));
 
-  for (DROID* psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[player])
   {
     if (static_cast<SDWORD>(psDroid->x) >= x1 && static_cast<SDWORD>(psDroid->x) <= x2 && static_cast<SDWORD>(psDroid->y) >=
       y1 && static_cast<SDWORD>(psDroid->y) <= y2 && psDroid->droidType != DROID_COMMAND && psDroid->droidType !=
@@ -87,7 +88,7 @@ BOOL scrGroupAddAreaNoGroup(void)
     return FALSE;
   }
 
-  for (DROID* psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[player])
   {
     if (static_cast<SDWORD>(psDroid->x) >= x1 && static_cast<SDWORD>(psDroid->x) <= x2 && static_cast<SDWORD>(psDroid->y) >=
       y1 && static_cast<SDWORD>(psDroid->y) <= y2 && psDroid->droidType != DROID_COMMAND && psDroid->droidType !=
@@ -671,7 +672,7 @@ UDWORD scrDroidTargetMask(DROID* psDroid)
       //if (psDroid->numWeaps > 0)
       if (psDroid->asWeaps[0].nStat > 0)
       {
-        WEAPON_STATS* psWStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+        WEAPON_STATS* psWStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
         if (!proj_Direct(psWStats))
           mask |= SCR_DT_WEAP_IDF;
         else if (psWStats->surfaceToAir & SHOOT_IN_AIR)
@@ -706,7 +707,7 @@ UDWORD scrDroidTargetMask(DROID* psDroid)
   }
 
   // get the body type
-  BODY_STATS* psBStats = asBodyStats + psDroid->asBits[COMP_BODY].nStat;
+  BODY_STATS* psBStats = &asBodyStats[psDroid->asBits[COMP_BODY].nStat];
   switch (psBStats->size)
   {
     case SIZE_LIGHT:
@@ -727,7 +728,7 @@ UDWORD scrDroidTargetMask(DROID* psDroid)
   }
 
   // get the propulsion type
-  PROPULSION_STATS* psPStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  PROPULSION_STATS* psPStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
   switch (psPStats->propulsionType)
   {
     case WHEELED:
@@ -785,7 +786,7 @@ using TARGET_PREF = void(*)(BASE_OBJECT**, BASE_OBJECT*);
 BASE_OBJECT* scrTargetInArea(SDWORD tarPlayer, SDWORD visPlayer, SDWORD tarType, SDWORD cluster, SDWORD x1, SDWORD y1, SDWORD x2,
                              SDWORD y2)
 {
-  BASE_OBJECT *psTarget, *psCurr;
+  BASE_OBJECT *psTarget;
   SDWORD temp;
   BOOL bVisCheck;
   TARGET_MASK getTargetMask;
@@ -818,6 +819,8 @@ BASE_OBJECT* scrTargetInArea(SDWORD tarPlayer, SDWORD visPlayer, SDWORD tarType,
     bVisCheck = TRUE;
   bVisCheck = FALSE;
 
+  std::vector<BASE_OBJECT*> targetList;
+
   // see which target type to use
   switch (tarType)
   {
@@ -826,14 +829,16 @@ BASE_OBJECT* scrTargetInArea(SDWORD tarPlayer, SDWORD visPlayer, SDWORD tarType,
       targetPriority = (TARGET_PREF)scrStructTargetPriority;
       prefer = scrStructPref;
       ignore = scrStructIgnore;
-      psCurr = (BASE_OBJECT*)apsStructLists[tarPlayer];
+      for (STRUCTURE* psStruct : apsStructLists[tarPlayer])
+        targetList.push_back((BASE_OBJECT*)psStruct);
       break;
     case SCR_TAR_DROID:
       getTargetMask = (TARGET_MASK)scrDroidTargetMask;
       targetPriority = (TARGET_PREF)scrDroidTargetPriority;
       prefer = scrDroidPref;
       ignore = scrDroidIgnore;
-      psCurr = (BASE_OBJECT*)apsDroidLists[tarPlayer];
+      for (DROID* psDroid : apsDroidLists[tarPlayer])
+        targetList.push_back((BASE_OBJECT*)psDroid);
       break;
     default:
       Fatal("scrTargetInArea: invalid target type");
@@ -841,7 +846,7 @@ BASE_OBJECT* scrTargetInArea(SDWORD tarPlayer, SDWORD visPlayer, SDWORD tarType,
   }
 
   psTarget = nullptr;
-  for (; psCurr; psCurr = psCurr->psNext)
+  for (BASE_OBJECT* psCurr : targetList)
   {
     if ((!bVisCheck || psCurr->visible[visPlayer]) && (cluster == 0 || psCurr->cluster == cluster) && static_cast<SDWORD>(psCurr->
       x) >= x1 && static_cast<SDWORD>(psCurr->x) <= x2 && static_cast<SDWORD>(psCurr->y) >= y1 && static_cast<SDWORD>(psCurr->
@@ -980,7 +985,7 @@ BOOL scrSkCanBuildTemplate(void)
   if (!validTemplateForFactory(psTempl, psStructure))
     goto failTempl;
 
-  if ((asBodyStats + psTempl->asParts[COMP_BODY])->size > ((FACTORY*)psStructure->pFunctionality)->capacity)
+  if ((&asBodyStats[psTempl->asParts[COMP_BODY]])->size > ((FACTORY*)psStructure->pFunctionality)->capacity)
     goto failTempl;
 
   // is every component from template available?
@@ -1043,15 +1048,22 @@ failTempl:
 BOOL scrSkLocateEnemy(void)
 {
   SDWORD player;//,*x,*y;
-  STRUCTURE* psStruct;
+  STRUCTURE* psStruct = nullptr;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return FALSE;
 
   // find where the player has some structures..	// factories or hq.
-  for (psStruct = apsStructLists[player]; psStruct && !(psStruct->pStructureType->type == REF_HQ || psStruct->pStructureType->type
-         == REF_FACTORY || psStruct->pStructureType->type == REF_CYBORG_FACTORY || psStruct->pStructureType->type ==
-         REF_VTOL_FACTORY); psStruct = psStruct->psNext);
+  for (STRUCTURE* psCheck : apsStructLists[player])
+  {
+    if (psCheck->pStructureType->type == REF_HQ || psCheck->pStructureType->type
+         == REF_FACTORY || psCheck->pStructureType->type == REF_CYBORG_FACTORY || psCheck->pStructureType->type ==
+         REF_VTOL_FACTORY)
+    {
+      psStruct = psCheck;
+      break;
+    }
+  }
 
   // set the x and y accordingly..
   if (psStruct)
@@ -1263,7 +1275,7 @@ BOOL scrSkDifficultyModifier(void)
     usePower(player, 0 - amount);
 
   //research modifier.??
-  for (STRUCTURE* psStr = apsStructLists[player]; psStr; psStr = psStr->psNext)
+  for (STRUCTURE* psStr : apsStructLists[player])
   {
     //		subtract 0 - 60% off the time to research.
     if (psStr->pStructureType->type == REF_RESEARCH)

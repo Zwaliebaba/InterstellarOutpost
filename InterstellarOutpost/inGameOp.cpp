@@ -13,7 +13,6 @@
 #include "TextDraw.h"
 #include "Widget.h"
 #include "LegacyAudio.h"
-#include "loadsave.h"
 #include "mission.h"
 #include "mixer.h"
 #include "multiplay.h"
@@ -133,7 +132,7 @@ static BOOL _intAddInGameOptions(void)
   //if already open, then close!
   if (widgGetFromID(psWScreen,INTINGAMEOP))
   {
-    intCloseInGameOptions(FALSE, TRUE);
+    intCloseInGameOptions(TRUE);
     return TRUE;
   }
 
@@ -149,11 +148,7 @@ static BOOL _intAddInGameOptions(void)
   sFormInit.style = WFORM_PLAIN;
   sFormInit.x = static_cast<SWORD>(INTINGAMEOP_X);
   sFormInit.y = static_cast<SWORD>(INTINGAMEOP_Y);
-  sFormInit.height = INTINGAMEOP_H;
-
-  if ((!bMultiPlayer || (NetPlay.bComms == 0)) && !bInTutorial) {}
-  else
-    sFormInit.height = INTINGAMEOP_HS;
+  sFormInit.height = INTINGAMEOP_HS;
 
   sFormInit.pDisplay = intOpenPlainForm;
   sFormInit.disableChildren = TRUE;
@@ -161,24 +156,13 @@ static BOOL _intAddInGameOptions(void)
   widgAddForm(psWScreen, &sFormInit);
 
   // add 'quit' text
-  if ((!bMultiPlayer || (NetPlay.bComms == 0)) && !bInTutorial)
-    addIGTextButton(INTINGAMEOP_QUIT,INTINGAMEOP_5_Y, STR_GAME_QUIT,OPALIGN);
-  else
-    addIGTextButton(INTINGAMEOP_QUIT,INTINGAMEOP_3_Y, STR_GAME_QUIT,OPALIGN);
+  addIGTextButton(INTINGAMEOP_QUIT,INTINGAMEOP_3_Y, STR_GAME_QUIT,OPALIGN);
 
   // add 'resume'
   addIGTextButton(INTINGAMEOP_RESUME,INTINGAMEOP_1_Y, STR_GAME_RESUME,OPALIGN);
 
   // add 'options'
   addIGTextButton(INTINGAMEOP_OPTIONS,INTINGAMEOP_2_Y, STR_FE_OPTIONS,OPALIGN);
-
-  if ((!bMultiPlayer || (NetPlay.bComms == 0)) && !bInTutorial)
-  {
-    // add 'load'
-    addIGTextButton(INTINGAMEOP_LOAD,INTINGAMEOP_3_Y, STR_MISC_LOADGAME,OPALIGN);
-    // add 'save'
-    addIGTextButton(INTINGAMEOP_SAVE,INTINGAMEOP_4_Y, STR_MISC_SAVEGAME,OPALIGN);
-  }
 
   intMode = INT_INGAMEOP;			// change interface mode.
   InGameOpUp = TRUE;					// inform interface.
@@ -212,30 +196,18 @@ void intCloseInGameOptionsNoAnim(BOOL bResetMissionWidgets)
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-BOOL intCloseInGameOptions(BOOL bPutUpLoadSave, BOOL bResetMissionWidgets)
+BOOL intCloseInGameOptions(BOOL bResetMissionWidgets)
 {
-  if (bPutUpLoadSave)
+  // close the form.
+  // Start the window close animation.
+  auto Form = (W_TABFORM*)widgGetFromID(psWScreen,INTINGAMEOP);
+  if (Form)
   {
-    WIDGET* widg = widgGetFromID(psWScreen,INTINGAMEOP);
-    if (widg)
-      widgDelete(psWScreen,INTINGAMEOP);
-
+    Form->display = intClosePlainForm;
+    Form->pUserData = static_cast<void*>(nullptr);	// Used to signal when the close anim has finished.
+    Form->disableChildren = TRUE;
+    ClosingInGameOp = TRUE;		// like orderup/closingorder
     InGameOpUp = FALSE;
-    ClosingInGameOp = TRUE;
-  }
-  else
-  {
-    // close the form.
-    // Start the window close animation.
-    auto Form = (W_TABFORM*)widgGetFromID(psWScreen,INTINGAMEOP);
-    if (Form)
-    {
-      Form->display = intClosePlainForm;
-      Form->pUserData = static_cast<void*>(nullptr);	// Used to signal when the close anim has finished.
-      Form->disableChildren = TRUE;
-      ClosingInGameOp = TRUE;		// like orderup/closingorder
-      InGameOpUp = FALSE;
-    }
   }
 
   ProcessOptionFinished();
@@ -267,7 +239,7 @@ void intProcessInGameOptions(UDWORD id)
       break;
 
     case INTINGAMEOP_QUIT_CONFIRM:		//quit was confirmed.
-      intCloseInGameOptions(FALSE, FALSE);
+      intCloseInGameOptions(FALSE);
       break;
 
     case INTINGAMEOP_OPTIONS:			//game options  was pressed
@@ -275,19 +247,10 @@ void intProcessInGameOptions(UDWORD id)
       break;
 
     case INTINGAMEOP_RESUME:			//resume was pressed.
-      intCloseInGameOptions(FALSE, TRUE);
+      intCloseInGameOptions(TRUE);
       break;
 
-    case INTINGAMEOP_LOAD:
-      intCloseInGameOptions(TRUE, FALSE);
-    addLoadSave(LOAD_INGAME, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_LOAD_GAME));
-      break;
-    case INTINGAMEOP_SAVE:
-      intCloseInGameOptions(TRUE, FALSE);
-      addLoadSave(SAVE_INGAME, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_SAVE_GAME));
-      break;
-
-    // GAME OPTIONS KEYS 
+    // GAME OPTIONS KEYS
     case INTINGAMEOP_FXVOL:
     case INTINGAMEOP_CDVOL:
       break;

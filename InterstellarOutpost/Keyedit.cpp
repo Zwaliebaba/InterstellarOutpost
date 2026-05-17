@@ -8,7 +8,6 @@
 #include "IntDisplay.h"
 #include "intimage.h"
 #include "keymap.h"
-#include "loadsave.h"
 #include "multiint.h"
 #include "Renderer.h"      // New unified API
 #include "pieBlitFunc.h"

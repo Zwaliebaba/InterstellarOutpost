@@ -91,7 +91,14 @@ static void SyncPresentFormatsFromBackend(DX9Backend* backend)
  */
 static void SetupWindowForMode(BOOL fullScreen, UDWORD width, UDWORD height)
 {
-  if (fullScreen)
+  /* A window that fills the desktop is treated as borderless full-screen,
+     even when the D3D device itself stays in windowed mode. This keeps the
+     style consistent with the borderless window created in winInitApp. */
+  const BOOL bBorderless = fullScreen
+    || (static_cast<int>(width) >= GetSystemMetrics(SM_CXSCREEN)
+        && static_cast<int>(height) >= GetSystemMetrics(SM_CYSCREEN));
+
+  if (bBorderless)
   {
     /* Make the app window completely undecorated for fullscreen */
     (void)SetWindowLong(hWndMain, GWL_STYLE, WS_POPUP | WS_VISIBLE);

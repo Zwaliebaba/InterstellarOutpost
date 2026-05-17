@@ -116,7 +116,6 @@ BOOL multiplayerWinSequence(BOOL firstCall)
   static UDWORD last = 0;
   FRACT fraction;
   FRACT rotAmount;
-  STRUCTURE* psStruct;
 
   if (firstCall)
   {
@@ -127,7 +126,7 @@ BOOL multiplayerWinSequence(BOOL firstCall)
     CancelAllResearch(selectedPlayer);
 
     // stop all manufacture.
-    for (psStruct = apsStructLists[selectedPlayer]; psStruct; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
       if (StructIsFactory(psStruct))
         if (((FACTORY*)psStruct->pFunctionality)->psSubject)//check if active
           cancelProduction(psStruct);
@@ -233,68 +232,65 @@ BOOL multiPlayerLoop(void)
 BOOL IdToDroid(UDWORD id, UDWORD player, DROID** psDroid)
 {
   UDWORD i;
-  DROID* d;
 
   if (player == ANYPLAYER)
   {
     for (i = 0; i < MAX_PLAYERS; i++)			// find the droid to order form them all
     {
-      d = apsDroidLists[i];
-      while ((d != nullptr) && (d->id != id))
-        d = d->psNext;
-      if (d)
-      {
-        *psDroid = d;
-        return TRUE;
-      }
+      for (DROID* dIter : apsDroidLists[i])
+        if (dIter->id == id)
+        {
+          *psDroid = dIter;
+          return TRUE;
+        }
     }
     return FALSE;
   } 									// find the droid, given player
-  d = apsDroidLists[player];
-  while ((d != nullptr) && (d->id != id))
-    d = d->psNext;
-  if (d)
-  {
-    *psDroid = d;
-    return TRUE;
-  }
+  for (DROID* dIter : apsDroidLists[player])
+    if (dIter->id == id)
+    {
+      *psDroid = dIter;
+      return TRUE;
+    }
   return FALSE;
 }
 
 // find a structure
 STRUCTURE* IdToStruct(UDWORD id, UDWORD player)
 {
-  STRUCTURE* psStr = nullptr;
   UDWORD i;
 
   if (player == ANYPLAYER)
     for (i = 0; i < MAX_PLAYERS; i++)
     {
-      for (psStr = apsStructLists[i]; ((psStr != nullptr) && (psStr->id != id)); psStr = psStr->psNext);
-      if (psStr)
-        return psStr;
+      for (STRUCTURE* psStr : apsStructLists[i])
+        if (psStr->id == id)
+          return psStr;
     }
   else
-    for (psStr = apsStructLists[player]; ((psStr != nullptr) && (psStr->id != id)); psStr = psStr->psNext);
-  return psStr;
+    for (STRUCTURE* psStr : apsStructLists[player])
+      if (psStr->id == id)
+        return psStr;
+  return nullptr;
 }
 
 // find a feature
 FEATURE* IdToFeature(UDWORD id, UDWORD player)
 {
-  FEATURE* psF = nullptr;
   UDWORD i;
 
   if (player == ANYPLAYER)
     for (i = 0; i < MAX_PLAYERS; i++)
     {
-      for (psF = apsFeatureLists[i]; ((psF != nullptr) && (psF->id != id)); psF = psF->psNext);
-      if (psF)
-        return psF;
+      for (FEATURE* psF : apsFeatureLists[i])
+        if (psF->id == id)
+          return psF;
     }
   else
-    for (psF = apsFeatureLists[player]; ((psF != nullptr) && (psF->id != id)); psF = psF->psNext);
-  return psF;
+    for (FEATURE* psF : apsFeatureLists[player])
+      if (psF->id == id)
+        return psF;
+  return nullptr;
 }
 
 DROID_TEMPLATE* IdToTemplate(UDWORD tempId, UDWORD player)
@@ -459,9 +455,10 @@ iVector cameraToHome(UDWORD player, BOOL scroll)
 {
   iVector res;
   UDWORD x, y;
-  STRUCTURE* psBuilding;
+  STRUCTURE* psBuilding = nullptr;
 
-  for (psBuilding = apsStructLists[player]; psBuilding && (psBuilding->pStructureType->type != REF_HQ); psBuilding = psBuilding->psNext);
+  for (STRUCTURE* psS : apsStructLists[player])
+    if (psS->pStructureType->type == REF_HQ) { psBuilding = psS; break; }
 
   if (psBuilding)
   {
@@ -470,13 +467,13 @@ iVector cameraToHome(UDWORD player, BOOL scroll)
   }
   else if (apsDroidLists[player])				// or first droid
   {
-    x = (apsDroidLists[player]->x >> TILE_SHIFT);
-    y = (apsDroidLists[player]->y >> TILE_SHIFT);
+    x = (apsDroidLists[player].front()->x >> TILE_SHIFT);
+    y = (apsDroidLists[player].front()->y >> TILE_SHIFT);
   }
   else if (apsStructLists[player])							// center on first struct
   {
-    x = (apsStructLists[player]->x >> TILE_SHIFT);
-    y = (apsStructLists[player]->y >> TILE_SHIFT);
+    x = (apsStructLists[player].front()->x >> TILE_SHIFT);
+    y = (apsStructLists[player].front()->y >> TILE_SHIFT);
   }
   else														//or map center.	
   {
@@ -883,10 +880,11 @@ BOOL recvResearchStatus(NETMSG* pMsg)
     if (buildingId == 0)				// find the centre doing this research.(set building
     {
       // go through the structs to find the centre that's doing this topic)
-      for (psBuilding = apsStructLists[player]; psBuilding; psBuilding = psBuilding->psNext)
-        if (psBuilding->pStructureType->type == REF_RESEARCH && psBuilding->status == SS_BUILT && ((RESEARCH_FACILITY*)psBuilding->pFunctionality)->
-          psSubject && ((RESEARCH_FACILITY*)psBuilding->pFunctionality)->psSubject->ref - REF_RESEARCH_START == index)
-          break;
+      psBuilding = nullptr;
+      for (STRUCTURE* psS : apsStructLists[player])
+        if (psS->pStructureType->type == REF_RESEARCH && psS->status == SS_BUILT && ((RESEARCH_FACILITY*)psS->pFunctionality)->
+          psSubject && ((RESEARCH_FACILITY*)psS->pFunctionality)->psSubject->ref - REF_RESEARCH_START == index)
+        { psBuilding = psS; break; }
     }
     else
       psBuilding = IdToStruct(buildingId, player);

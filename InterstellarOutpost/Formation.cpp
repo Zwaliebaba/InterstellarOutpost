@@ -524,7 +524,7 @@ SDWORD formationObjRadius(BASE_OBJECT* psObj)
   {
     case OBJ_DROID:
       radius = 3 * psObj->sDisplay.imd->radius / 2;
-      psBdyStats = asBodyStats + ((DROID*)psObj)->asBits[COMP_BODY].nStat;
+      psBdyStats = &asBodyStats[((DROID*)psObj)->asBits[COMP_BODY].nStat];
       switch (psBdyStats->size)
       {
         default: case SIZE_LIGHT:

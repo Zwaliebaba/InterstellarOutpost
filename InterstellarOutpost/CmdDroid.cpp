@@ -89,12 +89,11 @@ void cmdDroidClearDesignator(UDWORD player) { apsCmdDesignator[player] = nullptr
 SDWORD cmdDroidGetIndex(DROID* psCommander)
 {
   SDWORD index = 1;
-  DROID* psCurr;
 
   if (psCommander->droidType != DROID_COMMAND)
     return 0;
 
-  for (psCurr = apsDroidLists[psCommander->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psCommander->player])
     if (psCurr->droidType == DROID_COMMAND && psCurr->id < psCommander->id)
       index += 1;
 
@@ -168,9 +167,7 @@ SDWORD cmdGetCommanderLevel(DROID* psDroid)
 // Selects all droids for a given commander 
 void cmdSelectSubDroids(DROID* psDroid)
 {
-  DROID* psCurr;
-
-  for (psCurr = apsDroidLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[selectedPlayer])
     if ((psCurr->psGroup != nullptr) && (psCurr->psGroup->type == GT_COMMAND))
       if (psCurr->psGroup->psCommander == psDroid)
         //				psCurr->selected = TRUE;

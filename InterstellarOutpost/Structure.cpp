@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <vector>
 #include "Structure.h"
 #include "AI.h"
 #include "AdvVis.h"
@@ -260,7 +261,7 @@ void resetFactoryNumFlag(void)
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
     //look throu the list of structures to see which have been used
-    for (STRUCTURE* psStruct = apsStructLists[i]; psStruct != nullptr; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[i])
     {
       if (psStruct->pStructureType->type == REF_FACTORY)
       {
@@ -614,7 +615,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
       psStructure->pECM = nullptr;
     else
     {
-      pECMType = asECMStats;
+      pECMType = asECMStats.data();
       if (!getResourceName(ecmType))
         return FALSE;
 
@@ -636,7 +637,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
     {
       if (!getResourceName(sensorType))
         return FALSE;
-      pSensorType = asSensorStats;
+      pSensorType = asSensorStats.data();
       for (inc = 0; inc < numSensorStats; inc++)
       {
         //compare the names
@@ -798,7 +799,7 @@ void setCurrentStructQuantity(BOOL displayError)
     for (inc = 0; inc < numStructureStats; inc++)
       psStructLimits[inc].currentQuantity = 0;
 
-    for (STRUCTURE* psCurr = apsStructLists[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+    for (STRUCTURE* psCurr : apsStructLists[player])
     {
       inc = psCurr->pStructureType - asStructureStats;
       psStructLimits[inc].currentQuantity++;
@@ -836,7 +837,7 @@ BOOL loadStructureWeapons(const char* pWeaponData, UDWORD bufferSize)
   UDWORD NumToAlloc = 0;
   char StructureName[MAX_NAME_SIZE], WeaponName[MAX_NAME_SIZE];
   STRUCTURE_STATS* pStructure = asStructureStats;
-  WEAPON_STATS* pWeapon = asWeaponStats;
+  WEAPON_STATS* pWeapon = asWeaponStats.data();
   BOOL weaponFound, structureFound;
 
 
@@ -1264,15 +1265,15 @@ SDWORD structChooseWallType(UDWORD player, UDWORD mapX, UDWORD mapY)
 
   // scan around the location looking for walls
   memset(aWallPresent, 0, sizeof(aWallPresent));
-  for (psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE* psScan : apsStructLists[player])
   {
-    SDWORD xdiff = static_cast<SDWORD>(mapX) - (static_cast<SDWORD>(psStruct->x) >> TILE_SHIFT);
-    SDWORD ydiff = static_cast<SDWORD>(mapY) - (static_cast<SDWORD>(psStruct->y) >> TILE_SHIFT);
-    if (xdiff >= -2 && xdiff <= 2 && ydiff >= -2 && ydiff <= 2 && (psStruct->pStructureType->type == REF_WALL || psStruct->
-      pStructureType->type == REF_WALLCORNER || psStruct->pStructureType->type == REF_DEFENSE))
+    SDWORD xdiff = static_cast<SDWORD>(mapX) - (static_cast<SDWORD>(psScan->x) >> TILE_SHIFT);
+    SDWORD ydiff = static_cast<SDWORD>(mapY) - (static_cast<SDWORD>(psScan->y) >> TILE_SHIFT);
+    if (xdiff >= -2 && xdiff <= 2 && ydiff >= -2 && ydiff <= 2 && (psScan->pStructureType->type == REF_WALL || psScan->
+      pStructureType->type == REF_WALLCORNER || psScan->pStructureType->type == REF_DEFENSE))
     {
       aWallPresent[xdiff + 2][ydiff + 2] = TRUE;
-      apsStructs[xdiff + 2][ydiff + 2] = psStruct;
+      apsStructs[xdiff + 2][ydiff + 2] = psScan;
     }
   }
   // add in the wall about to be built
@@ -1603,8 +1604,8 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
     else
     {
       //give them the default sensor for droids if not
-      psBuilding->sensorRange = static_cast<UWORD>(sensorRange(asSensorStats + aDefaultSensor[player], static_cast<uint8_t>(player)));
-      psBuilding->sensorPower = static_cast<UWORD>(sensorPower(asSensorStats + aDefaultSensor[player], static_cast<uint8_t>(player)));
+      psBuilding->sensorRange = static_cast<UWORD>(sensorRange(&asSensorStats[aDefaultSensor[player]], static_cast<uint8_t>(player)));
+      psBuilding->sensorPower = static_cast<UWORD>(sensorPower(&asSensorStats[aDefaultSensor[player]], static_cast<uint8_t>(player)));
     }
     //set up the ecm stat
     if (psBuilding->pStructureType->pECM)
@@ -1624,9 +1625,9 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
       if (bMultiPlayer && pStructureType->psWeapStat->weaponSubClass == WSC_LAS_SAT)
         psBuilding->asWeaps[weapon].lastFired = gameTime;
 
-      psBuilding->asWeaps[weapon].nStat = pStructureType->psWeapStat - asWeaponStats;
-      psBuilding->asWeaps[weapon].hitPoints = (asWeaponStats + psBuilding->asWeaps[weapon].nStat)->hitPoints;
-      psBuilding->asWeaps[weapon].ammo = (asWeaponStats + psBuilding->asWeaps[weapon].nStat)->numRounds;
+      psBuilding->asWeaps[weapon].nStat = pStructureType->psWeapStat - asWeaponStats.data();
+      psBuilding->asWeaps[weapon].hitPoints = (&asWeaponStats[psBuilding->asWeaps[weapon].nStat])->hitPoints;
+      psBuilding->asWeaps[weapon].ammo = (&asWeaponStats[psBuilding->asWeaps[weapon].nStat])->numRounds;
       psBuilding->asWeaps[weapon].recoilValue = 0;
     }
 
@@ -1703,11 +1704,10 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
     //if resource extractor - need to remove oil feature and prox Msg
     if (pStructureType->type == REF_RESOURCE_EXTRACTOR)
     {
-      FEATURE* psFNext;
       //find the resource at this point
-      for (FEATURE* psFeature = apsFeatureLists[0]; psFeature != nullptr; psFeature = psFNext)
+      std::vector<FEATURE*> snapshot(apsFeatureLists[0].begin(), apsFeatureLists[0].end());
+      for (FEATURE* psFeature : snapshot)
       {
-        psFNext = psFeature->psNext;
         if (psFeature->psStats->subType == FEAT_OIL_RESOURCE)
         {
           if (psFeature->x == psBuilding->x && psFeature->y == psBuilding->y)
@@ -2373,9 +2373,7 @@ void assignFactoryCommandDroid(STRUCTURE* psStruct, DROID* psCommander)
 // remove all factories from a command droid
 void clearCommandDroidFactory(DROID* psDroid)
 {
-  STRUCTURE* psCurr;
-
-  for (psCurr = apsStructLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr : apsStructLists[selectedPlayer])
   {
     if (psCurr->pStructureType->type == REF_FACTORY || psCurr->pStructureType->type == REF_CYBORG_FACTORY || psCurr->
       pStructureType->type == REF_VTOL_FACTORY)
@@ -2384,7 +2382,7 @@ void clearCommandDroidFactory(DROID* psDroid)
         assignFactoryCommandDroid(psCurr, nullptr);
     }
   }
-  for (psCurr = mission.apsStructLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr : mission.apsStructLists[selectedPlayer])
   {
     if (psCurr->pStructureType->type == REF_FACTORY || psCurr->pStructureType->type == REF_CYBORG_FACTORY || psCurr->
       pStructureType->type == REF_VTOL_FACTORY)
@@ -2407,7 +2405,7 @@ static BOOL structClearTile(UWORD x, UWORD y)
   /* Check for a droid */
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
   {
-    for (DROID* psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
+    for (DROID* psCurr : apsDroidLists[player])
     {
       if (psCurr->x >> TILE_SHIFT == x && psCurr->y >> TILE_SHIFT == y)
       {
@@ -2898,7 +2896,7 @@ void aiUpdateStructure(STRUCTURE* psStructure)
     if (psChosenObj != nullptr)
     {
       // get the weapon stat to see if there is a visible turret to rotate
-      psWStats = asWeaponStats + psStructure->asWeaps[0].nStat;
+      psWStats = &asWeaponStats[psStructure->asWeaps[0].nStat];
 
       //if were going to shoot at something move the turret first then fire when locked on
       if (psWStats->pMountGraphic == nullptr)//no turret so lock on whatever
@@ -3033,18 +3031,18 @@ void aiUpdateStructure(STRUCTURE* psStructure)
       if (psChosenObj == nullptr)
       {
         mindist = SDWORD_MAX;
-        for (psDroid = apsDroidLists[psStructure->player]; psDroid; psDroid = psDroid->psNext)
+        for (DROID* psDroidIt : apsDroidLists[psStructure->player])
         {
-          if (orderStateObj(psDroid, DORDER_RTR, &psTarget) && psTarget == (BASE_OBJECT*)psStructure && psDroid->action ==
+          if (orderStateObj(psDroidIt, DORDER_RTR, &psTarget) && psTarget == (BASE_OBJECT*)psStructure && psDroidIt->action ==
             DACTION_WAITFORREPAIR)
           {
-            xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psStructure->x);
-            ydiff = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psStructure->y);
+            xdiff = static_cast<SDWORD>(psDroidIt->x) - static_cast<SDWORD>(psStructure->x);
+            ydiff = static_cast<SDWORD>(psDroidIt->y) - static_cast<SDWORD>(psStructure->y);
             currdist = xdiff * xdiff + ydiff * ydiff;
             if (currdist < mindist)
             {
               mindist = currdist;
-              psChosenObj = (BASE_OBJECT*)psDroid;
+              psChosenObj = (BASE_OBJECT*)psDroidIt;
             }
           }
         }
@@ -3082,12 +3080,12 @@ void aiUpdateStructure(STRUCTURE* psStructure)
       /* select next droid if none being rearmed*/
       if (psChosenObj == nullptr)
       {
-        for (psDroid = apsDroidLists[psStructure->player]; psDroid; psDroid = psDroid->psNext)
+        for (DROID* psDroidIt : apsDroidLists[psStructure->player])
         {
           // move next droid waiting on ground to rearm pad
-          if (vtolReadyToRearm(psDroid, psStructure) && (psChosenObj == nullptr || ((DROID*)psChosenObj)->actionStarted > psDroid->
+          if (vtolReadyToRearm(psDroidIt, psStructure) && (psChosenObj == nullptr || ((DROID*)psChosenObj)->actionStarted > psDroidIt->
             actionStarted))
-            psChosenObj = (BASE_OBJECT*)psDroid;
+            psChosenObj = (BASE_OBJECT*)psDroidIt;
         }
         psDroid = (DROID*)psChosenObj;
         if (psDroid != nullptr)
@@ -3825,8 +3823,8 @@ void structureUpdate(STRUCTURE* psBuilding)
 
       /*since self repair, then add half repair points depending on the time delay 
       for the stat*/
-      UDWORD iPointsToAdd = repairPoints(asRepairStats + aDefaultRepair[psBuilding->player], psBuilding->player) / 4 * ((gameTime
-        - psBuilding->lastResistance) / (asRepairStats + aDefaultRepair[psBuilding->player])->time);
+      UDWORD iPointsToAdd = repairPoints(&asRepairStats[aDefaultRepair[psBuilding->player]], psBuilding->player) / 4 * ((gameTime
+        - psBuilding->lastResistance) / (&asRepairStats[aDefaultRepair[psBuilding->player]])->time);
 
       //add the blue flashing effect for multiPlayer
       if (bMultiPlayer && (rand() % 10 == 0))
@@ -3915,7 +3913,7 @@ UDWORD fillStructureList(STRUCTURE_STATS** ppList, UDWORD selectedPlayer, UDWORD
   //if (mission.type != LDS_MKEEP && mission.type != LDS_MCLEAR)
   if (!missionIsOffworld())
   {
-    for (STRUCTURE* psCurr = apsStructLists[selectedPlayer]; psCurr != nullptr; psCurr = psCurr->psNext)
+    for (STRUCTURE* psCurr : apsStructLists[selectedPlayer])
     {
       if (psCurr->pStructureType->type == REF_RESEARCH && psCurr->status == SS_BUILT)
         researchModule = TRUE;
@@ -4014,7 +4012,6 @@ UDWORD fillStructureList(STRUCTURE_STATS** ppList, UDWORD selectedPlayer, UDWORD
 x and y in tile-coords*/
 BOOL validLocation(BASE_STATS* psStats, UDWORD x, UDWORD y, UDWORD player, BOOL bCheckBuildQueue)
 {
-  STRUCTURE* psStruct;
   FEATURE* psFeat;
   STRUCTURE_STATS* psBuilding;
   BOOL valid = TRUE;
@@ -4205,7 +4202,7 @@ map has been edited this hack can be removed*/
   }
 
   // can't build next to a repair facility
-  for (psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[player])
   {
     if (psStruct->pStructureType->type == REF_REPAIR_FACILITY)
     {
@@ -4485,14 +4482,13 @@ map has been edited this hack can be removed*/
     //if setting up a build queue need to check against future sites as well - AB 4/5/99
     if (ctrlShiftDown() && player == selectedPlayer && bCheckBuildQueue)
     {
-      DROID* psDroid;
       SDWORD order, left, right, up, down, size;
       BOOL validCombi;
 
       //defense and missile silo's can be built next to anything so don't need to check
       if (!(psBuilding->type == REF_DEFENSE || psBuilding->type == REF_MISSILE_SILO))
       {
-        for (psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
+        for (DROID* psDroid : apsDroidLists[player])
         {
           //once its invalid stop checking
           if (valid == FALSE)
@@ -4963,7 +4959,7 @@ BOOL removeStruct(STRUCTURE* psDel, BOOL bDestroy)
     psDel->psCurAnim = nullptr;
   }
 
-  clustUpdateCluster((BASE_OBJECT*)apsStructLists[psDel->player], cluster);
+  clustUpdateCluster(apsStructLists[psDel->player], cluster);
 
   if (psDel->player == selectedPlayer)
     intRefreshScreen();
@@ -5246,7 +5242,7 @@ BOOL checkStructureStatus(STRUCTURE_STATS* psStats, UDWORD player, UDWORD status
 {
   BOOL found = FALSE;
 
-  for (STRUCTURE* psStructure = apsStructLists[player]; psStructure != nullptr; psStructure = psStructure->psNext)
+  for (STRUCTURE* psStructure : apsStructLists[player])
   {
     if (psStructure->pStructureType->type == psStats->type)
     {
@@ -5269,7 +5265,7 @@ BOOL checkSpecificStructExists(UDWORD structInc, UDWORD player)
 
   ASSERT_TEXT(structInc < numStructureStats, "checkSpecificStructExists: invalid structure inc");
 
-  for (STRUCTURE* psStructure = apsStructLists[player]; psStructure != nullptr; psStructure = psStructure->psNext)
+  for (STRUCTURE* psStructure : apsStructLists[player])
   {
     if (psStructure->status == SS_BUILT)
     {
@@ -5772,7 +5768,7 @@ void checkForResExtractors(STRUCTURE* psBuilding)
   //if (slot < (SDWORD)psPowerGen->capacity)
   if (slot < NUM_POWER_MODULES)
   {
-    for (STRUCTURE* psCurr = apsStructLists[psBuilding->player]; psCurr != nullptr; psCurr = psCurr->psNext)
+    for (STRUCTURE* psCurr : apsStructLists[psBuilding->player])
     {
       if (psCurr->pStructureType->type == REF_RESOURCE_EXTRACTOR)
       {
@@ -5826,7 +5822,7 @@ void checkForPowerGen(STRUCTURE* psBuilding)
     return;
 
   //loop thru the current structures
-  for (STRUCTURE* psCurr = apsStructLists[psBuilding->player]; psCurr != nullptr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr : apsStructLists[psBuilding->player])
   {
     if (psCurr->pStructureType->type == REF_POWER_GEN && psCurr->status == SS_BUILT)
     {
@@ -5906,7 +5902,7 @@ void releaseResExtractor(STRUCTURE* psRelease)
   ((RES_EXTRACTOR*)psRelease->pFunctionality)->psPowerGen = nullptr;
 
   //there may be spare resource extractors
-  for (STRUCTURE* psCurr = apsStructLists[psRelease->player]; psCurr != nullptr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr : apsStructLists[psRelease->player])
   {
     //check not connected and power left and built!
     if (psCurr->pStructureType->type == REF_RESOURCE_EXTRACTOR && psCurr != psRelease && !((RES_EXTRACTOR*)psCurr->pFunctionality)
@@ -5939,7 +5935,7 @@ void releasePowerGen(STRUCTURE* psRelease)
     }
   }
   //may have a power gen with spare capacity
-  for (STRUCTURE* psCurr = apsStructLists[psRelease->player]; psCurr != nullptr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr : apsStructLists[psRelease->player])
   {
     if (psCurr->pStructureType->type == REF_POWER_GEN && psCurr != psRelease && psCurr->status == SS_BUILT)
       checkForResExtractors(psCurr);
@@ -6143,7 +6139,7 @@ BOOL validTemplateForFactory(DROID_TEMPLATE* psTemplate, STRUCTURE* psFactory)
       return FALSE;
   }
   //check for VTOL droid
-  else if ((asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->propulsionType == LIFT)
+  else if ((&asPropulsionStats[psTemplate->asParts[COMP_PROPULSION]])->propulsionType == LIFT)
   {
     if (psFactory->pStructureType->type != REF_VTOL_FACTORY)
       return FALSE;
@@ -6160,7 +6156,7 @@ BOOL validTemplateForFactory(DROID_TEMPLATE* psTemplate, STRUCTURE* psFactory)
   //check if vtol factory
   else if (psFactory->pStructureType->type == REF_VTOL_FACTORY)
   {
-    if ((asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->propulsionType != LIFT)
+    if ((&asPropulsionStats[psTemplate->asParts[COMP_PROPULSION]])->propulsionType != LIFT)
       return FALSE;
   }
 
@@ -6657,7 +6653,7 @@ void hqReward(uint8_t losingPlayer, uint8_t rewardPlayer)
   //struct
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
   {
-    for (STRUCTURE* psStruct = apsStructLists[i]; psStruct != nullptr; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[i])
     {
       if (psStruct->visible[losingPlayer] && !psStruct->died)
       {
@@ -6669,7 +6665,7 @@ void hqReward(uint8_t losingPlayer, uint8_t rewardPlayer)
     }
 
     //feature
-    for (FEATURE* psFeat = apsFeatureLists[i]; psFeat != nullptr; psFeat = psFeat->psNext)
+    for (FEATURE* psFeat : apsFeatureLists[i])
     {
       if (psFeat->visible[losingPlayer])
       {
@@ -6680,7 +6676,7 @@ void hqReward(uint8_t losingPlayer, uint8_t rewardPlayer)
     }
 
     //droids.
-    for (DROID* psDroid = apsDroidLists[i]; psDroid != nullptr; psDroid = psDroid->psNext)
+    for (DROID* psDroid : apsDroidLists[i])
     {
       if (psDroid->visible[losingPlayer] || psDroid->player == losingPlayer)
         psDroid->visible[rewardPlayer] = UBYTE_MAX;
@@ -6732,7 +6728,7 @@ FLAG_POSITION* FindFactoryDelivery(STRUCTURE* Struct)
 //Find the factory associated with the delivery point - returns NULL if none exist
 STRUCTURE* findDeliveryFactory(FLAG_POSITION* psDelPoint)
 {
-  for (STRUCTURE* psCurr = apsStructLists[psDelPoint->player]; psCurr != nullptr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr : apsStructLists[psDelPoint->player])
   {
     if (StructIsFactory(psCurr))
     {
@@ -7107,7 +7103,7 @@ void checkDeliveryPoints(UDWORD version)
     //will have been called to put in down in the first place 
     if (inc != selectedPlayer)
     {
-      for (STRUCTURE* psStruct = apsStructLists[inc]; psStruct != nullptr; psStruct = psStruct->psNext)
+      for (STRUCTURE* psStruct : apsStructLists[inc])
       {
         if (StructIsFactory(psStruct))
         {
@@ -7196,7 +7192,7 @@ void checkResExtractorsActive(void)
 {
   for (uint8_t inc = 0; inc < MAX_PLAYERS; inc++)
   {
-    for (STRUCTURE* psStruct = apsStructLists[inc]; psStruct != nullptr; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct : apsStructLists[inc])
     {
       if (psStruct->pStructureType->type == REF_RESOURCE_EXTRACTOR)
       {
@@ -7222,12 +7218,12 @@ BOOL structSensorDroidWeapon(STRUCTURE* psStruct, DROID* psDroid)
 {
   //Standard Sensor Tower + indirect weapon droid (non VTOL)
   //else if (structStandardSensor(psStruct) && (psDroid->numWeaps && 
-  if (structStandardSensor(psStruct) && psDroid->asWeaps[0].nStat > 0 && !proj_Direct(asWeaponStats + psDroid->asWeaps[0].nStat)
+  if (structStandardSensor(psStruct) && psDroid->asWeaps[0].nStat > 0 && !proj_Direct(&asWeaponStats[psDroid->asWeaps[0].nStat])
     && !vtolDroid(psDroid))
     return TRUE;
   //CB Sensor Tower + indirect weapon droid (non VTOL)
   //if (structCBSensor(psStruct) && (psDroid->numWeaps && 
-  if (structCBSensor(psStruct) && psDroid->asWeaps[0].nStat > 0 && !proj_Direct(asWeaponStats + psDroid->asWeaps[0].nStat) && !
+  if (structCBSensor(psStruct) && psDroid->asWeaps[0].nStat > 0 && !proj_Direct(&asWeaponStats[psDroid->asWeaps[0].nStat]) && !
     vtolDroid(psDroid))
     return TRUE;
   //VTOL Intercept Sensor Tower + any weapon VTOL droid
@@ -7332,7 +7328,7 @@ STRUCTURE* findNearestReArmPad(DROID* psDroid, STRUCTURE* psTarget, BOOL bClear)
   SDWORD totallyDist = SDWORD_MAX;
   STRUCTURE* psNearest = nullptr;
   STRUCTURE* psTotallyClear = nullptr;
-  for (STRUCTURE* psStruct = apsStructLists[psDroid->player]; psStruct; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : apsStructLists[psDroid->player])
   {
     if (psStruct->pStructureType->type == REF_REARM_PAD && (psTarget == nullptr || psTarget->cluster == psStruct->cluster) && (!
       bClear || clearRearmPad(psStruct)))
@@ -7371,7 +7367,7 @@ void ensureRearmPadClear(STRUCTURE* psStruct, DROID* psDroid)
   SDWORD tx = psStruct->x >> TILE_SHIFT;
   SDWORD ty = psStruct->y >> TILE_SHIFT;
 
-  for (DROID* psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psDroid->player])
   {
     if (psCurr != psDroid && psCurr->x >> TILE_SHIFT == tx && psCurr->y >> TILE_SHIFT == ty && vtolDroid(psCurr))
       actionDroidObj(psCurr, DACTION_CLEARREARMPAD, (BASE_OBJECT*)psStruct);
@@ -7385,7 +7381,7 @@ BOOL vtolOnRearmPad(STRUCTURE* psStruct, DROID* psDroid)
   SDWORD ty = psStruct->y >> TILE_SHIFT;
 
   BOOL found = FALSE;
-  for (DROID* psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  for (DROID* psCurr : apsDroidLists[psDroid->player])
   {
     if (psCurr != psDroid && psCurr->x >> TILE_SHIFT == tx && psCurr->y >> TILE_SHIFT == ty)
     {
@@ -7460,7 +7456,7 @@ STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, uint8_t attackPlayer, BOO
       addStructure(psStructure);
 
       //check through the 'attackPlayer' players list of droids to see if any are targetting it
-      for (DROID* psCurr = apsDroidLists[attackPlayer]; psCurr != nullptr; psCurr = psCurr->psNext)
+      for (DROID* psCurr : apsDroidLists[attackPlayer])
       {
         if (psCurr->psTarget == (BASE_OBJECT*)psStructure || psCurr->psActionTarget == (BASE_OBJECT*)psStructure)
           orderDroid(psCurr, DORDER_STOP);
@@ -7479,7 +7475,7 @@ STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, uint8_t attackPlayer, BOO
         }
       }
       //check through the 'attackPlayer' players list of structures to see if any are targetting it
-      for (STRUCTURE* psStruct = apsStructLists[attackPlayer]; psStruct != nullptr; psStruct = psStruct->psNext)
+      for (STRUCTURE* psStruct : apsStructLists[attackPlayer])
       {
         if (psStruct->psTarget == (BASE_OBJECT*)psStructure)
           psStruct->psTarget = nullptr;

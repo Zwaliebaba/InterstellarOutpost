@@ -45,13 +45,14 @@
 #include "ivispatch.h"
 #include "keyMap.h"
 #include "label.h"
-#include "loadsave.h"
 #include "mission.h"
 #include "multiMenu.h"
 #include "pieBlitFunc.h"
 #include "piedef.h"
 #include "power.h"
 #include "vid.h"
+
+#include <vector>
 
 #define RETXOFFSET (0) // Reticule button offset
 #define RETYOFFSET (0)
@@ -351,9 +352,6 @@ using OBJ_GETSTATS = BASE_STATS *(*)(BASE_OBJECT * psObj);
 /* Function type for setting the appropriate stats for an object */
 using OBJ_SETSTATS = BOOL (*)(BASE_OBJECT *psObj, BASE_STATS *psStats);
 
-/* The current object list being used by the object screen */
-static BASE_OBJECT *psObjList;
-
 /* functions to select and get stats from the current object list */
 static OBJ_SELECT objSelectFunc;
 OBJ_GETSTATS objGetStatsFunc;
@@ -485,8 +483,8 @@ static void intProcessEdit(UDWORD id);
 /* The int AddObject function is only called by :
  * intAddBuild, intAddManufacture and intAddResearch
  */
-static BOOL intAddObject(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected, BOOL bForceStats);
-static BOOL intUpdateObject(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected, BOOL bForceStats);
+static BOOL intAddObject(const std::vector<BASE_OBJECT *> &psObjects, BASE_OBJECT *psSelected, BOOL bForceStats);
+static BOOL intUpdateObject(const std::vector<BASE_OBJECT *> &psObjects, BASE_OBJECT *psSelected, BOOL bForceStats);
 /* Remove the object widgets from the widget screen */
 void intRemoveObject(void);
 static void intRemoveObjectNoAnim(void);
@@ -871,7 +869,11 @@ void intDoScreenRefresh(void)
       case IOBJ_RESEARCH:    // The research screen
         // intUpdateObject((BASE_OBJECT *)interfaceStructList(),NULL,StatsWasUp);
         // pass in the currently selected object
-        intUpdateObject((BASE_OBJECT *)interfaceStructList(), psObjSelected, StatsWasUp);
+        {
+          ObjectList<STRUCTURE> &structList = interfaceStructList();
+          std::vector<BASE_OBJECT *> objList(structList.begin(), structList.end());
+          intUpdateObject(objList, psObjSelected, StatsWasUp);
+        }
         break;
 
       case IOBJ_BUILD:
@@ -880,7 +882,10 @@ void intDoScreenRefresh(void)
       case IOBJ_DEMOLISHSEL: // Selecting a structure to demolish
         // intUpdateObject((BASE_OBJECT *)apsDroidLists[selectedPlayer],NULL,StatsWasUp);
         // pass in the currently selected object
-        intUpdateObject((BASE_OBJECT *)apsDroidLists[selectedPlayer], psObjSelected, StatsWasUp);
+        {
+          std::vector<BASE_OBJECT *> objList(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
+          intUpdateObject(objList, psObjSelected, StatsWasUp);
+        }
         break;
 
       default:
@@ -1014,7 +1019,7 @@ void intResetScreen(BOOL NoAnim)
     if (NoAnim)
       intCloseInGameOptionsNoAnim(TRUE);
     else
-      intCloseInGameOptions(FALSE, TRUE);
+      intCloseInGameOptions(TRUE);
     break;
 
   case INT_MISSIONRES:
@@ -1174,46 +1179,13 @@ INT_RETVAL intRunWidgets(void)
   }
   objectsChanged = FALSE;
 
-  if (bLoadSaveUp)
-  {
-    if (runLoadSave(TRUE)) // check for file name.
-      if (strlen(sRequestResult))
-      {
-        DebugTrace("Returned {}", sRequestResult);
-        if (bRequestLoad)
-        {
-          //					loadGame(sRequestResult,TRUE,FALSE,TRUE);
-          loopMissionState = LMS_LOADGAME;
-          strcpy(saveGameName, sRequestResult);
-        }
-        else
-        {
-          if (saveGame(sRequestResult, GTYPE_SAVE_START))
-          {
-            addConsoleMessage(strresGetString(psStringRes, STR_GAME_SAVED), LEFT_JUSTIFY);
-
-            if (widgGetFromID(psWScreen, IDMISSIONRES_SAVE))
-              widgDelete(psWScreen, IDMISSIONRES_SAVE);
-          }
-          else
-          {
-            Fatal("intRunWidgets: saveGame Failed");
-            deleteSaveGame(sRequestResult);
-          }
-        }
-      }
-  }
-
   if (MissionResUp)
   {
     intRunMissionResult();
   }
 
   /* Run the current set of widgets */
-  if (!bLoadSaveUp)
-    retID = widgRunScreen(psWScreen);
-  else
-    retID = 0;
+  retID = widgRunScreen(psWScreen);
   /* We may need to trigger widgets with a key press */
   if (keyButtonMapping)
   {
@@ -2110,7 +2082,6 @@ static void intResetWindows(BASE_OBJECT *psObj)
 static void intProcessObject(UDWORD id)
 {
   BASE_OBJECT *psObj;
-  STRUCTURE *psStruct;
   BOOL IsDeliveryRepos = FALSE;
   SDWORD butIndex;
   UDWORD statButID;
@@ -2168,7 +2139,7 @@ static void intProcessObject(UDWORD id)
           if (psObj->type == OBJ_STRUCTURE && !offWorldKeepLists)
           {
             /* Deselect old buildings */
-            for (psStruct = apsStructLists[selectedPlayer]; psStruct; psStruct = psStruct->psNext)
+            for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
               psStruct->selected = FALSE;
 
             /* Select new one */
@@ -2744,9 +2715,6 @@ void intDisplayWidgets(void)
   }
 
   widgDisplayScreen(psWScreen);
-
-  if (bLoadSaveUp)
-    displayLoadSave();
 }
 
 /* Tell the interface when an object is created - it may have to be added to a screen */
@@ -2802,7 +2770,7 @@ void intBuildFinished(DROID *psDroid)
   {
     /* Find which button the droid is on and clear it's stats */
     UDWORD droidID = 0;
-    for (DROID* psCurr = apsDroidLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
+    for (DROID* psCurr : apsDroidLists[selectedPlayer])
       if (objSelectFunc((BASE_OBJECT *)psCurr))
       {
         if (psCurr == psDroid)
@@ -2824,7 +2792,7 @@ void intBuildStarted(DROID *psDroid)
   {
     /* Find which button the droid is on and clear it's stats */
     UDWORD droidID = 0;
-    for (DROID* psCurr = apsDroidLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
+    for (DROID* psCurr : apsDroidLists[selectedPlayer])
       if (objSelectFunc((BASE_OBJECT *)psCurr))
       {
         if (psCurr == psDroid)
@@ -2880,7 +2848,7 @@ void intManufactureFinished(STRUCTURE *psBuilding)
     numObjects = 0;
     memset(apsObjectList, 0, sizeof(BASE_OBJECT *) * MAX_OBJECTS);
     // for (psCurr = apsStructLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
-    for (STRUCTURE* psCurr = interfaceStructList(); psCurr; psCurr = psCurr->psNext)
+    for (STRUCTURE* psCurr : interfaceStructList())
     {
       if (objSelectFunc((BASE_OBJECT *)psCurr))
       {
@@ -2928,7 +2896,7 @@ void intResearchFinished(STRUCTURE *psBuilding)
       numObjects = 0;
       memset(apsObjectList, 0, sizeof(BASE_OBJECT *) * MAX_OBJECTS);
     //for (psCurr = apsStructLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
-    for (psCurr = interfaceStructList(); psCurr; psCurr = psCurr->psNext)
+    for (STRUCTURE* psCurr : interfaceStructList())
     {
       if (objSelectFunc((BASE_OBJECT *)psCurr))
       {
@@ -3524,7 +3492,7 @@ static void intRemoveEdit(void)
  * for the object.
  * If psSelected != NULL it specifies which object should be hilited.
  */
-static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected, BOOL bForceStats)
+static BOOL _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BASE_OBJECT *psSelected, BOOL bForceStats)
 {
   W_FORMINIT sFormInit;
   W_FORMINIT sBFormInit, sBFormInit2;
@@ -3534,7 +3502,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
   UDWORD displayForm;
   UDWORD i, statID = 0;
   SDWORD objLoop;
-  BASE_OBJECT *psObj, *psFirst;
+  BASE_OBJECT *psFirst;
   BASE_STATS *psStats;
   SDWORD BufferID;
   DROID *Droid;
@@ -3573,13 +3541,13 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
   numObjects = 0;
   psFirst = nullptr;
   memset(apsObjectList, 0, sizeof(BASE_OBJECT *) * MAX_OBJECTS);
-  for (psObj = psObjects; psObj; psObj = psObj->psNext)
-    if (objSelectFunc(psObj))
+  for (BASE_OBJECT* psObjIt : psObjects)
+    if (objSelectFunc(psObjIt))
     {
-      apsObjectList[numObjects] = psObj;
+      apsObjectList[numObjects] = psObjIt;
       numObjects++;
       if (numObjects == 1)
-        psFirst = psObj;
+        psFirst = psObjIt;
 
       // make sure the list doesn't overflow
       if (numObjects >= MAX_OBJECTS)
@@ -3671,7 +3639,6 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
 
   /* Reset the current object and store the current list */
   psObjSelected = nullptr;
-  psObjList = psObjects;
 
   /* Create the basic form */
   sFormInit.formID = 0;
@@ -3858,7 +3825,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
         if (Droid->droidType == DROID_CONSTRUCT || Droid->droidType == DROID_CYBORG_CONSTRUCT)
         {
           ASSERT_TEXT(Droid->asBits[COMP_CONSTRUCT].nStat, "intUpdateProgressBar: invalid droid type");
-          psStats = (BASE_STATS *)(asConstructStats + Droid->asBits[COMP_CONSTRUCT].nStat);
+          psStats = (BASE_STATS *)(&asConstructStats[Droid->asBits[COMP_CONSTRUCT].nStat]);
           // sBarInit2.size = (UWORD)((CONSTRUCT_STATS*)psStats)->constructPoints;	// Need to scale? YEP!
           sBarInit2.size = static_cast<UWORD>(constructorPoints((CONSTRUCT_STATS *)psStats, Droid->player));
           if (sBarInit2.size > WBAR_SCALE)
@@ -4172,7 +4139,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
   return TRUE;
 }
 
-static BOOL _intUpdateObject(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected, BOOL bForceStats)
+static BOOL _intUpdateObject(const std::vector<BASE_OBJECT *> &psObjects, BASE_OBJECT *psSelected, BOOL bForceStats)
 {
   _intAddObjectWindow(psObjects, psSelected, bForceStats);
 
@@ -4188,7 +4155,7 @@ static BOOL _intUpdateObject(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected, BO
   return TRUE;
 }
 
-static BOOL _intAddObject(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected, BOOL bForceStats)
+static BOOL _intAddObject(const std::vector<BASE_OBJECT *> &psObjects, BASE_OBJECT *psSelected, BOOL bForceStats)
 {
 
   _intAddObjectWindow(psObjects, psSelected, bForceStats);
@@ -5054,12 +5021,11 @@ static BOOL _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
       // if multiplayer, if research topic is being done by another ally then mark as such..
       if (bMultiPlayer)
       {
-        STRUCTURE *psOtherStruct;
         uint8_t ii;
         for (ii = 0; ii < MAX_PLAYERS; ii++)
           if (ii != selectedPlayer && aiCheckAlliances(selectedPlayer, ii))
             // check each research facility to see if they are doing this topic.
-            for (psOtherStruct = apsStructLists[ii]; psOtherStruct; psOtherStruct = psOtherStruct->psNext)
+            for (STRUCTURE* psOtherStruct : apsStructLists[ii])
               if (psOtherStruct->pStructureType->type == REF_RESEARCH && psOtherStruct->status == SS_BUILT && ((RESEARCH_FACILITY *)psOtherStruct->pFunctionality)->psSubject && ((RESEARCH_FACILITY *)psOtherStruct->pFunctionality)->psSubject->ref == Stat->ref)
               {
                 // add a label.
@@ -5521,13 +5487,10 @@ static BOOL setManufactureStats(BASE_OBJECT *psObj, BASE_STATS *psStats)
 
 static BOOL intAddBuildScreens(DROID *pSelected)
 {
-  DROID *psCurrDroid;
-
   if (pSelected == NULL)
   {
     // Find the first construction droid.
-    for (psCurrDroid = apsDroidLists[selectedPlayer]; psCurrDroid;
-         psCurrDroid = psCurrDroid->psNext)
+    for (DROID* psCurrDroid : apsDroidLists[selectedPlayer])
     {
       if (droidType(psCurrDroid) == DROID_CONSTRUCT || droidType(psCurrDroid) == DROID_CYBRORG_CONSTRUCT)
       {
@@ -5551,14 +5514,11 @@ static BOOL intRemoveBuildScreens(void)
 
 static BOOL intAddManufactureScreens(STRUCTURE *pSelected)
 {
-  STRUCTURE *psCurrStruct;
-
   if (pSelected == NULL)
   {
     // Find the first factory.
     // for(psCurrStruct = apsStructLists[selectedPlayer]; psCurrStruct;
-    for (psCurrStruct = interfaceStructList(); psCurrStruct;
-         psCurrStruct = psCurrStruct->psNext)
+    for (STRUCTURE* psCurrStruct : interfaceStructList())
     {
       if (psCurrStruct->pStructureType->type == REF_FACTORY)
       {
@@ -5582,14 +5542,11 @@ static BOOL intRemoveManufactureScreens(void)
 
 static BOOL intAddResearchScreens(STRUCTURE *pSelected)
 {
-  STRUCTURE *psCurrStruct;
-
   if (pSelected == NULL)
   {
     // Find the first research facility.
     // for(psCurrStruct = apsStructLists[selectedPlayer]; psCurrStruct;
-    for (psCurrStruct = interfaceStructList(); psCurrStruct;
-         psCurrStruct = psCurrStruct->psNext)
+    for (STRUCTURE* psCurrStruct : interfaceStructList())
     {
       if (psCurrStruct->pStructureType->type == REF_RESEARCH)
       {
@@ -5625,7 +5582,8 @@ static BOOL intAddBuild(DROID *psSelected)
   objMode = IOBJ_BUILD;
 
   /* Create the object screen with the required data */
-  return intAddObject((BASE_OBJECT *)apsDroidLists[selectedPlayer], (BASE_OBJECT *)psSelected, TRUE);
+  std::vector<BASE_OBJECT *> objList(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
+  return intAddObject(objList, (BASE_OBJECT *)psSelected, TRUE);
 }
 
 
@@ -5645,7 +5603,9 @@ static BOOL intAddManufacture(STRUCTURE *psSelected)
 
   /* Create the object screen with the required data */
   // return intAddObject((BASE_OBJECT *)apsStructLists[selectedPlayer],
-  return intAddObject((BASE_OBJECT *)interfaceStructList(), (BASE_OBJECT *)psSelected, TRUE);
+  ObjectList<STRUCTURE> &structList = interfaceStructList();
+  std::vector<BASE_OBJECT *> objList(structList.begin(), structList.end());
+  return intAddObject(objList, (BASE_OBJECT *)psSelected, TRUE);
 }
 
 
@@ -5664,7 +5624,9 @@ static BOOL intAddResearch(STRUCTURE *psSelected)
 
   /* Create the object screen with the required data */
   // return intAddObject((BASE_OBJECT *)apsStructLists[selectedPlayer],
-  return intAddObject((BASE_OBJECT *)interfaceStructList(), (BASE_OBJECT *)psSelected, TRUE);
+  ObjectList<STRUCTURE> &structList = interfaceStructList();
+  std::vector<BASE_OBJECT *> objList(structList.begin(), structList.end());
+  return intAddObject(objList, (BASE_OBJECT *)psSelected, TRUE);
 }
 
 
@@ -5683,7 +5645,8 @@ static BOOL intAddCommand(DROID *psSelected)
 
   /* Create the object screen with the required data */
   // return intAddObject((BASE_OBJECT *)apsStructLists[selectedPlayer],
-  return intAddObject((BASE_OBJECT *)apsDroidLists[selectedPlayer], (BASE_OBJECT *)psSelected, TRUE);
+  std::vector<BASE_OBJECT *> objList(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
+  return intAddObject(objList, (BASE_OBJECT *)psSelected, TRUE);
 }
 
 /*Deals with the RMB click for the stats screen */
@@ -5919,7 +5882,7 @@ void addTransporterInterface(DROID *psSelected, BOOL onMission)
 }
 
 /*sets which list of structures to use for the interface*/
-STRUCTURE *interfaceStructList(void)
+ObjectList<STRUCTURE> &interfaceStructList(void)
 {
   if (offWorldKeepLists)
     return mission.apsStructLists[selectedPlayer];
@@ -6077,7 +6040,7 @@ STRUCTURE *intCheckForStructure(UDWORD structType)
   STRUCTURE*psSel = nullptr;
 
   //	for (psStruct = apsStructLists[player]; psStruct != NULL; psStruct =
-  for (STRUCTURE* psStruct = interfaceStructList(); psStruct != nullptr; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : interfaceStructList())
     if (psStruct->selected && psStruct->pStructureType->type == structType && psStruct->status == SS_BUILT)
     {
       if (psSel != nullptr)
@@ -6101,7 +6064,7 @@ DROID *intCheckForDroid(UDWORD droidType)
   DROID*psSel = nullptr;
 
   //	clearSelection();
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if (psDroid->selected && psDroid->droidType == static_cast<SDWORD>(droidType))
     {
       if (psSel != nullptr)
@@ -6125,7 +6088,7 @@ DROID *intCheckForDroid(UDWORD droidType)
 SDWORD intNumSelectedDroids(UDWORD droidType)
 {
   SDWORD num = 0;
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if (psDroid->selected && psDroid->droidType == static_cast<SDWORD>(droidType))
       num += 1;
 
@@ -6163,7 +6126,7 @@ void intCheckReticuleButtons(void)
   ReticuleEnabled[RETBUT_INTELMAP].Enabled = TRUE;
   ReticuleEnabled[RETBUT_COMMAND].Enabled = FALSE;
 
-  for (STRUCTURE* psStruct = interfaceStructList(); psStruct != nullptr; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : interfaceStructList())
     if (psStruct->status == SS_BUILT)
       switch (psStruct->pStructureType->type)
       {
@@ -6182,7 +6145,7 @@ void intCheckReticuleButtons(void)
         break;
       }
 
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     switch (psDroid->droidType)
     {
@@ -6223,7 +6186,7 @@ void intCheckResearchButton(void)
 {
   BOOL resFree = FALSE;
 
-  for (STRUCTURE* psStruct = interfaceStructList(); psStruct != nullptr; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : interfaceStructList())
     if (psStruct->pStructureType->type == REF_RESEARCH && psStruct->status == SS_BUILT &&((RESEARCH_FACILITY *)psStruct->pFunctionality)->psSubject == nullptr)
     {
       resFree = TRUE;
@@ -6330,7 +6293,6 @@ STRUCTURE *intFindAStructure(void)
 //
 STRUCTURE *intGotoNextStructureType(UDWORD structType, BOOL JumpTo, BOOL CancelDrive)
 {
-  STRUCTURE *psStruct;
   BOOL Found = FALSE;
 
   if (static_cast<SWORD>(structType) != CurrentStructType)
@@ -6339,12 +6301,21 @@ STRUCTURE *intGotoNextStructureType(UDWORD structType, BOOL JumpTo, BOOL CancelD
     CurrentStructType = static_cast<SWORD>(structType);
   }
 
-  if (CurrentStruct != nullptr)
-    psStruct = CurrentStruct;
-  else
-    psStruct = interfaceStructList();
+  std::vector<STRUCTURE *> structSnapshot(interfaceStructList().begin(), interfaceStructList().end());
 
-  for (; psStruct != nullptr; psStruct = psStruct->psNext)
+  // find the position to start iterating from
+  size_t startIndex = 0;
+  if (CurrentStruct != nullptr)
+    for (size_t i = 0; i < structSnapshot.size(); i++)
+      if (structSnapshot[i] == CurrentStruct)
+      {
+        startIndex = i;
+        break;
+      }
+
+  for (size_t i = startIndex; i < structSnapshot.size(); i++)
+  {
+    STRUCTURE *psStruct = structSnapshot[i];
     if (((psStruct->pStructureType->type == structType) || (structType == REF_ANY)) && psStruct->status == SS_BUILT)
       if (psStruct != CurrentStruct)
       {
@@ -6357,10 +6328,15 @@ STRUCTURE *intGotoNextStructureType(UDWORD structType, BOOL JumpTo, BOOL CancelD
         Found = TRUE;
         break;
       }
+  }
 
   // Start back at the begining?
   if ((!Found) && (CurrentStruct != nullptr))
-    for (psStruct = interfaceStructList(); (psStruct != CurrentStruct) && (psStruct != nullptr); psStruct = psStruct->psNext)
+    for (size_t i = 0; i < structSnapshot.size(); i++)
+    {
+      STRUCTURE *psStruct = structSnapshot[i];
+      if (psStruct == CurrentStruct)
+        break;
       if (((psStruct->pStructureType->type == structType) || (structType == REF_ANY)) && psStruct->status == SS_BUILT)
         if (psStruct != CurrentStruct)
         {
@@ -6373,6 +6349,7 @@ STRUCTURE *intGotoNextStructureType(UDWORD structType, BOOL JumpTo, BOOL CancelD
           Found = TRUE;
           break;
         }
+    }
 
   // Center it on screen.
   if ((CurrentStruct) && (JumpTo))
@@ -6458,8 +6435,8 @@ BOOL DroidTypesMatch(DROID *psDroid1, DROID *psDroid2)
 {
   UDWORD Type1 = psDroid1->droidType;
   UDWORD Type2 = psDroid2->droidType;
-  BOOL IsLift1 = ((asPropulsionStats + psDroid1->asBits[COMP_PROPULSION].nStat)->propulsionType == LIFT);
-  BOOL IsLift2 = ((asPropulsionStats + psDroid2->asBits[COMP_PROPULSION].nStat)->propulsionType == LIFT);
+  BOOL IsLift1 = ((&asPropulsionStats[psDroid1->asBits[COMP_PROPULSION].nStat])->propulsionType == LIFT);
+  BOOL IsLift2 = ((&asPropulsionStats[psDroid2->asBits[COMP_PROPULSION].nStat])->propulsionType == LIFT);
 
   // Don't match ground units with flying units.
   if (IsLift1 != IsLift2)
@@ -6493,21 +6470,21 @@ BOOL intSelectDroidsInDroidCluster(DROID *psCurDroid)
 
   DROIDDIST NearDroids[MAX_GROUP_SIZE];
   int i;
-  WEAPON_STATS *psWeapStats = asWeaponStats + psCurDroid->asWeaps[0].nStat;
+  WEAPON_STATS *psWeapStats = &asWeaponStats[psCurDroid->asWeaps[0].nStat];
   UDWORD WeapClass = GetWeaponMajorClass(psWeapStats);
 
   // Can't select a transporter.
   if (psCurDroid->droidType == DROID_TRANSPORTER)
     return TRUE;
 
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if ((psDroid->cluster == psCurDroid->cluster) && (DroidTypesMatch(psDroid, psCurDroid)))
     {
       UDWORD dx = fabs(psCurDroid->x - psDroid->x);
       UDWORD dy = fabs(psCurDroid->y - psDroid->y);
       UDWORD dist = dx * dx + dy * dy;
       //,k;
-      WEAPON_STATS *psWStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+      WEAPON_STATS *psWStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
 
       if (GetWeaponMajorClass(psWStats) != WeapClass)
         continue;
@@ -6556,7 +6533,6 @@ BOOL intSelectDroidsInDroidCluster(DROID *psCurDroid)
 //
 DROID *intGotoNextDroidType(DROID *CurrDroid, UDWORD droidType, BOOL AllowGroup)
 {
-  DROID *psDroid;
   BOOL Found = FALSE;
 
   if (CurrDroid != nullptr)
@@ -6568,12 +6544,21 @@ DROID *intGotoNextDroidType(DROID *CurrDroid, UDWORD droidType, BOOL AllowGroup)
     CurrentDroidType = static_cast<SWORD>(droidType);
   }
 
-  if (CurrentDroid != nullptr)
-    psDroid = CurrentDroid;
-  else
-    psDroid = apsDroidLists[selectedPlayer];
+  std::vector<DROID *> droidSnapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
 
-  for (; psDroid != nullptr; psDroid = psDroid->psNext)
+  // find the position to start iterating from
+  size_t startIndex = 0;
+  if (CurrentDroid != nullptr)
+    for (size_t i = 0; i < droidSnapshot.size(); i++)
+      if (droidSnapshot[i] == CurrentDroid)
+      {
+        startIndex = i;
+        break;
+      }
+
+  for (size_t i = startIndex; i < droidSnapshot.size(); i++)
+  {
+    DROID *psDroid = droidSnapshot[i];
     if (((static_cast<UDWORD>(psDroid->droidType) == droidType) || ((droidType == DROID_ANY) && (psDroid->droidType !=
                                                                                                  DROID_TRANSPORTER))) &&
         ((psDroid->group == UBYTE_MAX) || AllowGroup))
@@ -6586,10 +6571,15 @@ DROID *intGotoNextDroidType(DROID *CurrDroid, UDWORD droidType, BOOL AllowGroup)
         Found = TRUE;
         break;
       }
+  }
 
   // Start back at the begining?
   if ((!Found) && (CurrentDroid != nullptr))
-    for (psDroid = apsDroidLists[selectedPlayer]; (psDroid != CurrentDroid) && (psDroid != nullptr); psDroid = psDroid->psNext)
+    for (size_t i = 0; i < droidSnapshot.size(); i++)
+    {
+      DROID *psDroid = droidSnapshot[i];
+      if (psDroid == CurrentDroid)
+        break;
       if (((static_cast<UDWORD>(psDroid->droidType) == droidType) || ((droidType == DROID_ANY) && (psDroid->droidType !=
                                                                                                    DROID_TRANSPORTER))) &&
           ((psDroid->group == UBYTE_MAX) || AllowGroup))
@@ -6602,6 +6592,7 @@ DROID *intGotoNextDroidType(DROID *CurrDroid, UDWORD droidType, BOOL AllowGroup)
           Found = TRUE;
           break;
         }
+    }
 
   if (Found == TRUE)
   {
@@ -6750,12 +6741,12 @@ BOOL intAddReticule(void)
   return _intAddReticule();
 }
 
-static BOOL intAddObject(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected, BOOL bForceStats)
+static BOOL intAddObject(const std::vector<BASE_OBJECT *> &psObjects, BASE_OBJECT *psSelected, BOOL bForceStats)
 {
   return _intAddObject(psObjects, psSelected, bForceStats);
 }
 
-static BOOL intUpdateObject(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected, BOOL bForceStats)
+static BOOL intUpdateObject(const std::vector<BASE_OBJECT *> &psObjects, BASE_OBJECT *psSelected, BOOL bForceStats)
 {
   return _intUpdateObject(psObjects, psSelected, bForceStats);
 }

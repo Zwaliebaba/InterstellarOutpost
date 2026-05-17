@@ -38,7 +38,7 @@ static void updateCurrentPower(POWER_GEN* psPowerGen, UDWORD player);
 //static void accruePower(STRUCTURE *psStructure);
 
 //returns the relevant list based on OffWorld or OnWorld
-static STRUCTURE* powerStructList(uint8_t player);
+static ObjectList<STRUCTURE>& powerStructList(uint8_t player);
 //returns the relevant list based on OffWorld or OnWorld for the accruePower function
 //static STRUCTURE* powerUpdateStructList(uint8_t player);
 
@@ -269,7 +269,7 @@ UDWORD updateExtractedPower(STRUCTURE* psBuilding)
 }*/
 
 //returns the relevant list based on OffWorld or OnWorld
-STRUCTURE* powerStructList(uint8_t player)
+ObjectList<STRUCTURE>& powerStructList(uint8_t player)
 {
   if (offWorldKeepLists)
     return (mission.apsStructLists[player]);
@@ -279,10 +279,8 @@ STRUCTURE* powerStructList(uint8_t player)
 /* Update current power based on what Power Generators exist */
 void updatePlayerPower(UDWORD player)
 {
-  STRUCTURE* psStruct;//, *psList;
-
   //for (psStruct = psList; psStruct != NULL; psStruct = psStruct->psNext)
-  for (psStruct = powerStructList(static_cast<uint8_t>(player)); psStruct != nullptr; psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct : powerStructList(static_cast<uint8_t>(player)))
     if (psStruct->pStructureType->type == REF_POWER_GEN && psStruct->status == SS_BUILT)
       updateCurrentPower((POWER_GEN*)psStruct->pFunctionality, player);
   //check that the psLastPowered hasn't died
@@ -616,11 +614,12 @@ void updateLastPowered(BASE_OBJECT* psObject, uint8_t player) { asPower[player]-
 
 STRUCTURE* getRExtractor(STRUCTURE* psStruct)
 {
-  STRUCTURE* psCurr;
   STRUCTURE* psFirst;
   BOOL bGonePastIt;
 
-  for (psCurr = apsStructLists[selectedPlayer], psFirst = nullptr, bGonePastIt = FALSE; psCurr; psCurr = psCurr->psNext)
+  psFirst = nullptr;
+  bGonePastIt = FALSE;
+  for (STRUCTURE* psCurr : apsStructLists[selectedPlayer])
     if (psCurr->pStructureType->type == REF_RESOURCE_EXTRACTOR)
     {
       if (!psFirst)
