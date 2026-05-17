@@ -390,21 +390,32 @@ static BOOL winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD widt
     return FALSE;
   }
 
+  /* When the requested resolution fills (or exceeds) the desktop, create a
+     borderless window so title bars/borders don't push the client area
+     off-screen. Otherwise use a normal decorated window. */
+  const BOOL bBorderless = (static_cast<int>(width) >= GetSystemMetrics(SM_CXSCREEN)
+                            && static_cast<int>(height) >= GetSystemMetrics(SM_CYSCREEN));
+  const DWORD dwStyle = bBorderless ? (WS_POPUP | WS_VISIBLE) : WIN_STYLE;
+  const DWORD dwExStyle = bBorderless ? WS_EX_APPWINDOW : WIN_EXSTYLE;
+
   /* Get the actual size of window we want (including the size of
      title bars etc.) */
   (void)SetRect(&sWinSize, 0, 0, width, height);
-  (void)AdjustWindowRectEx(&sWinSize, WIN_STYLE, FALSE, WIN_EXSTYLE);
+  if (!bBorderless)
+  {
+    (void)AdjustWindowRectEx(&sWinSize, dwStyle, FALSE, dwExStyle);
 
-  /* The rectangle returned has values for the window edges relative to
-     the display area origin, i.e. left and top are negative - so we have
-     to adjust */
-  sWinSize.right -= sWinSize.left;
-  sWinSize.left = 0;
-  sWinSize.bottom -= sWinSize.top;
-  sWinSize.top = 0;
+    /* The rectangle returned has values for the window edges relative to
+       the display area origin, i.e. left and top are negative - so we have
+       to adjust */
+    sWinSize.right -= sWinSize.left;
+    sWinSize.left = 0;
+    sWinSize.bottom -= sWinSize.top;
+    sWinSize.top = 0;
+  }
 
   /* Create the main window */
-  hWndMain = CreateWindowExA(WIN_EXSTYLE, WINDOW_CLASS_NAME, pWindowName, WIN_STYLE, 0, 0, sWinSize.right, sWinSize.bottom, nullptr,
+  hWndMain = CreateWindowExA(dwExStyle, WINDOW_CLASS_NAME, pWindowName, dwStyle, 0, 0, sWinSize.right, sWinSize.bottom, nullptr,
                              nullptr, hInstance, nullptr);
 
   if (!hWndMain)

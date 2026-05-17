@@ -350,61 +350,30 @@ BOOL loadRenderMode()
       setWarzoneKeyNumeric("d3dFog", war_GetFog());
   }
 
-  // now load the desired res..
-  // note that we only do this if we havent changed renderer..
-  if (getWarzoneKeyNumeric("resolution", &val))
+  // Load the desired resolution. When no resolution has been saved yet,
+  // default to the current desktop resolution so the game fills the screen.
+  DWORD resWidth = 0;
+  DWORD resHeight = 0;
+  if (getWarzoneKeyNumeric("resolutionWidth", &resWidth)
+      && getWarzoneKeyNumeric("resolutionHeight", &resHeight)
+      && resWidth > 0 && resHeight > 0)
   {
-    switch (val)
+    Renderer::SetScreenSize(resWidth, resHeight);
+  }
+  else
+  {
+    int desktopWidth = GetSystemMetrics(SM_CXSCREEN);
+    int desktopHeight = GetSystemMetrics(SM_CYSCREEN);
+    if (desktopWidth <= 0 || desktopHeight <= 0)
     {
-      case 640:
-        Renderer::SetScreenSize(640, 480);
-        break;
-      case 800:
-        Renderer::SetScreenSize(800, 600);
-        break;
-      case 960:
-        Renderer::SetScreenSize(960, 720);
-        break;
-      case 1024:
-        Renderer::SetScreenSize(1024, 768);
-        break;
-      case 1152:
-        Renderer::SetScreenSize(1152, 864);
-        break;
-      case 1280:
-        Renderer::SetScreenSize(1280, 1024);
-        break;
+      // GetSystemMetrics failed - fall back to a safe, widely-supported size.
+      desktopWidth = 1024;
+      desktopHeight = 768;
     }
+    Renderer::SetScreenSize(static_cast<uint32_t>(desktopWidth), static_cast<uint32_t>(desktopHeight));
   }
 
-  // now load the desired res..
-  // note that we only do this if we havent changed renderer..
-  if (getWarzoneKeyNumeric("resolution", &val))
-  {
-    switch (val)
-    {
-      case 640:
-        Renderer::SetScreenSize(640, 480);
-        break;
-      case 800:
-        Renderer::SetScreenSize(800, 600);
-        break;
-      case 960:
-        Renderer::SetScreenSize(960, 720);
-        break;
-      case 1024:
-        Renderer::SetScreenSize(1024, 768);
-        break;
-      case 1152:
-        Renderer::SetScreenSize(1152, 864);
-        break;
-      case 1280:
-        Renderer::SetScreenSize(1280, 1024);
-        break;
-    }
-  }
-
-    return true;
+  return true;
 }
 
 BOOL saveConfig()
@@ -423,7 +392,8 @@ BOOL saveConfig()
     setWarzoneKeyNumeric("d3dFog", war_GetFog());
 
   // res.
-  setWarzoneKeyNumeric("resolution", Renderer::GetScreenWidth());
+  setWarzoneKeyNumeric("resolutionWidth", Renderer::GetScreenWidth());
+  setWarzoneKeyNumeric("resolutionHeight", Renderer::GetScreenHeight());
 
   // dont save out the cheat mode.
   if (getDifficultyLevel() == DL_KILLER || getDifficultyLevel() == DL_TOUGH)
