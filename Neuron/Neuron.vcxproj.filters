@@ -143,15 +143,6 @@
     <ClCompile Include="GTime.cpp">
       <Filter>GameLib</Filter>
     </ClCompile>
-    <ClCompile Include="HashTabl.cpp">
-      <Filter>GameLib</Filter>
-    </ClCompile>
-    <ClCompile Include="PQueue.cpp">
-      <Filter>GameLib</Filter>
-    </ClCompile>
-    <ClCompile Include="Ptrlist.cpp">
-      <Filter>GameLib</Filter>
-    </ClCompile>
     <ClCompile Include="BitImage.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -447,19 +438,10 @@
     <ClInclude Include="GTime.h">
       <Filter>GameLib</Filter>
     </ClInclude>
-    <ClInclude Include="hashtabl.h">
-      <Filter>GameLib</Filter>
-    </ClInclude>
     <ClInclude Include="maxpidef.h">
       <Filter>GameLib</Filter>
     </ClInclude>
-    <ClInclude Include="PQueue.h">
-      <Filter>GameLib</Filter>
-    </ClInclude>
     <ClInclude Include="priority.h">
-      <Filter>GameLib</Filter>
-    </ClInclude>
-    <ClInclude Include="Ptrlist.h">
       <Filter>GameLib</Filter>
     </ClInclude>
     <ClInclude Include="GameMath.h">
