@@ -8,6 +8,14 @@
 static BOOL bClipSpecular = TRUE;
 static UDWORD videoBufferWidth = 640, videoBufferHeight = 480;
 
+// Arbitrary resolutions are supported. Values are only clamped to a sane
+// range so the UI and renderer always have a usable buffer: the 2D UI needs
+// at least 640x480, and the upper bound matches iV_SCANTABLE_MAX.
+#define MIN_VIDEO_BUFFER_WIDTH   640
+#define MIN_VIDEO_BUFFER_HEIGHT  480
+#define MAX_VIDEO_BUFFER_WIDTH   7680
+#define MAX_VIDEO_BUFFER_HEIGHT  4320
+
 static int _xtclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip);
 static int _ytclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip);
 static int pie_ClipXT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip);
@@ -15,40 +23,21 @@ static int pie_ClipYT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip);
 
 BOOL pie_SetVideoBufferWidth(UDWORD width)
 {
-  switch (width)
-  {
-    case 640:
-    case 800:
-    case 960:
-    case 1024:
-    case 1152:
-    case 1280:
-      break;
-    default: ASSERT_TEXT(FALSE,"Warning: width not supported");
-      width = 640;
-      videoBufferHeight = 480;
-      break;
-  }
+  if (width < MIN_VIDEO_BUFFER_WIDTH)
+    width = MIN_VIDEO_BUFFER_WIDTH;
+  else if (width > MAX_VIDEO_BUFFER_WIDTH)
+    width = MAX_VIDEO_BUFFER_WIDTH;
+
   videoBufferWidth = width;
   return (TRUE);
 }
 
 BOOL pie_SetVideoBufferHeight(UDWORD height)
 {
-  switch (height)
-  {
-    case 480:
-    case 600:
-    case 720:
-    case 768:
-    case 864:
-    case 1024:
-      break;
-    default: ASSERT_TEXT(FALSE,"Warning: height not supported");
-      videoBufferWidth = 640;
-      height = 480;
-      break;
-  }
+  if (height < MIN_VIDEO_BUFFER_HEIGHT)
+    height = MIN_VIDEO_BUFFER_HEIGHT;
+  else if (height > MAX_VIDEO_BUFFER_HEIGHT)
+    height = MAX_VIDEO_BUFFER_HEIGHT;
 
   videoBufferHeight = height;
   return (TRUE);

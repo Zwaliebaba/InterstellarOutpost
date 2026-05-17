@@ -80,22 +80,8 @@ void pie_GlobalRenderEnd()
 
 UDWORD pie_GetResScalingFactor()
 {
-  //n.b. resolution width implies resolution height...!
-  switch (pie_GetVideoBufferWidth())
-  {
-    case 640:
-      return 100;		// game runs in 640, so scale factor is 100 (normal)
-    case 800:
-      return 125;
-    case 960:
-      return 150;
-    case 1024:
-      return 160;
-    case 1152:
-      return 180;
-    case 1280:
-      return 200;
-    default:
-      Fatal("Unsupported resolution");
-  }
+  // The game world is authored against a 640-wide base resolution, so the
+  // scale factor is simply the width expressed as a percentage of 640.
+  // 640 -> 100, 800 -> 125, 1024 -> 160, 1280 -> 200, 1920 -> 300, etc.
+  return pie_GetVideoBufferWidth() * 100 / 640;
 }

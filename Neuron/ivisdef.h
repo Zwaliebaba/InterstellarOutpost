@@ -5,7 +5,8 @@
 #define BSPIMD	// now defined for all versions (optional BSP handled on all formats)
 #define iV_DDX
 
-#define iV_SCANTABLE_MAX	1024
+// Sized for the tallest supported resolution (see MAX_VIDEO_BUFFER_HEIGHT).
+#define iV_SCANTABLE_MAX	4320
 
 // texture animation defines
 #define iV_IMD_ANIM_LOOP	0
@@ -24,7 +25,7 @@ struct iSurface
   int ypshift;
   iClip clip;
   uint8* buffer;
-  int32 scantable[iV_SCANTABLE_MAX];	// currently uses 4k per structure (!)
+  int32 scantable[iV_SCANTABLE_MAX];	// one entry per scanline
   int width;
   int height;
   int32 size;
