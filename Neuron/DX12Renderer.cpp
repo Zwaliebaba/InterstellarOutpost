@@ -12,6 +12,7 @@
 #include "pch.h"
 #include "DX12Renderer.h"
 #include "DX12DrawLayer.h"
+#include "FrameInt.h"
 #include "GraphicsCore.h"
 #include "Renderer.h"
 #include "Screen.h"
