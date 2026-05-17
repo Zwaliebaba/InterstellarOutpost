@@ -68,13 +68,13 @@ enum
   STAT_ACE
 };
 
-extern BOOL scoreInitSystem(void);
-extern void scoreUpdateVar(DATA_INDEX var);
-extern void scoreDataToConsole(void);
-extern void scoreDataToScreen(void);
-extern void constructTime(char* psText, UDWORD hours, UDWORD minutes, UDWORD seconds);
-extern void getAsciiTime(char* psText, UDWORD time);
-extern BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize);
-extern BOOL writeScoreData(char* pFileName);
+BOOL scoreInitSystem(void);
+void scoreUpdateVar(DATA_INDEX var);
+void scoreDataToConsole(void);
+void scoreDataToScreen(void);
+void constructTime(char* psText, UDWORD hours, UDWORD minutes, UDWORD seconds);
+void getAsciiTime(char* psText, UDWORD time);
+BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize);
+BOOL writeScoreData(char* pFileName);
 
 #endif

@@ -25,4 +25,4 @@ struct DROID_ORDER_DATA
 };
 
 extern RUN_DATA asRunData[MAX_PLAYERS];	// retreat positions for the players
-extern void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder);
+void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder);

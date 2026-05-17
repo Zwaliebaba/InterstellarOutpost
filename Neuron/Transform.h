@@ -119,7 +119,7 @@ namespace Transform
     // Angle Conversion
     //=========================================================================
     
-    // Legacy angle (65536 = 360°) to radians
+    // Legacy angle (65536 = 360ï¿½) to radians
     inline float AngleToRadians(int32_t angle)
     {
         return (static_cast<float>(angle) / 65536.0f) * XM_2PI;
@@ -149,7 +149,7 @@ namespace Transform
 //=============================================================================
 
 // Backface culling check (returns TRUE if clockwise)
-extern BOOL pie_PieClockwise(PIEVERTEX* s);
+BOOL pie_PieClockwise(PIEVERTEX* s);
 
 //=============================================================================
 // Legacy Compatibility Macros

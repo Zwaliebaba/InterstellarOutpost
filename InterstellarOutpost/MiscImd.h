@@ -2,10 +2,10 @@
 
 #include "Structure.h"
 
-extern BOOL initMiscImds(void);
-extern iIMDShape* getImdFromIndex(UDWORD index);
-extern iIMDShape* getRandomWreckageImd(void);
-extern iIMDShape* getRandomDebrisImd(void);
+BOOL initMiscImds(void);
+iIMDShape* getImdFromIndex(UDWORD index);
+iIMDShape* getRandomWreckageImd(void);
+iIMDShape* getRandomDebrisImd(void);
 
 #define	MAX_DEBRIS		5
 #define	MAX_WRECKAGE	5

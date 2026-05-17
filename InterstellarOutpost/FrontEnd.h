@@ -35,30 +35,30 @@ extern BOOL bUsingSlider;
 
 extern BOOL bForceEditorLoaded;
 
-extern void changeTitleMode(tMode mode);
-extern BOOL startTitleMenu(void);
-extern BOOL runTitleMenu(void);
-extern BOOL runSinglePlayerMenu(void);
-extern BOOL runMultiPlayerMenu(void);
-extern BOOL runGameOptionsMenu(void);
-extern BOOL runDemoMenu(void);
-extern BOOL runOptionsMenu(void);
+void changeTitleMode(tMode mode);
+BOOL startTitleMenu(void);
+BOOL runTitleMenu(void);
+BOOL runSinglePlayerMenu(void);
+BOOL runMultiPlayerMenu(void);
+BOOL runGameOptionsMenu(void);
+BOOL runDemoMenu(void);
+BOOL runOptionsMenu(void);
 
-extern void addTopForm(void);
-extern void addBottomForm(void);
-extern void addBackdrop(void);
-extern void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, BOOL bAlignLeft, BOOL bGrey);
-extern void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt);
-extern void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDWORD pos, UDWORD attachID);
+void addTopForm(void);
+void addBottomForm(void);
+void addBackdrop(void);
+void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, BOOL bAlignLeft, BOOL bGrey);
+void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt);
+void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDWORD pos, UDWORD attachID);
 
-extern void displayLogo(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-extern void displayTitleBitmap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-extern void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void displayLogo(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void displayTitleBitmap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-extern BOOL CancelPressed(void);
+BOOL CancelPressed(void);
 BOOL runGameOptions2Menu(void);
 
-extern BOOL GetInFastPlay(void);
+BOOL GetInFastPlay(void);
 
 BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
 

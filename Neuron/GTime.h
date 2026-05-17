@@ -20,19 +20,19 @@ extern UDWORD gameTime2;	// Never stops.
 extern UDWORD frameTime2;	// Never stops.
 
 /* Initialize the game clock */
-extern BOOL gameTimeInit(void);
+BOOL gameTimeInit(void);
 
 /* Call this each loop to update the game timer */
-extern void gameTimeUpdate(void);
+void gameTimeUpdate(void);
 
 /* Call this to stop the game timer */
-extern void gameTimeStop(void);
+void gameTimeStop(void);
 
 /* Call this to restart the game timer after a call to gameTimeStop */
-extern void gameTimeStart(void);
+void gameTimeStart(void);
 
 /*Call this to reset the game timer*/
-extern void gameTimeReset(UDWORD time);
+void gameTimeReset(UDWORD time);
 
 // reset the game time modifiers
 void gameTimeResetMod(void);
@@ -48,8 +48,8 @@ void gameTimeGetMod(FRACT* pMod);
 	the values 0..256 every 4.096 seconds...
 	Ensure that the first is an integer multiple of the second 
 */
-extern UDWORD getTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange);
-extern UDWORD getStaticTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange);
+UDWORD getTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange);
+UDWORD getStaticTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange);
 
-extern void getTimeComponents(UDWORD time, UDWORD* hours, UDWORD* minutes, UDWORD* seconds);
+void getTimeComponents(UDWORD time, UDWORD* hours, UDWORD* minutes, UDWORD* seconds);
 

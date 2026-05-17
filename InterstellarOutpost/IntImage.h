@@ -95,9 +95,9 @@ extern TABDEF SmallTab;
 
 #include "intfac.h"		// Interface image id's.
 
-extern BOOL imageInitBitmaps(void);
+BOOL imageInitBitmaps(void);
 
-extern void imageDeleteBitmaps(void);
+void imageDeleteBitmaps(void);
 
 // Draw an image to a surface.
 //extern void DrawImageSR(IMAGE *Image,UDWORD x,UDWORD y);
@@ -116,20 +116,20 @@ extern void imageDeleteBitmaps(void);
 //extern void DrawTransImage4101(IMAGE *Image,UDWORD x,UDWORD y);
 
 // Enable / Dissable locks.
-extern void DrawEnableLocks(BOOL Enable);
+void DrawEnableLocks(BOOL Enable);
 
 // Begin a rendering lock.
-extern void DrawBegin(void);
+void DrawBegin(void);
 
 // End a rendering lock.
-extern void DrawEnd(void);
+void DrawEnd(void);
 
 // Draws a transparent window
-extern void RenderWindowFrame(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height);
+void RenderWindowFrame(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height);
 
 // Draws a solid window
-extern void RenderOpaqueWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height);
+void RenderOpaqueWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height);
 
 // Called by RenderWindowFrame and RenderOpaqueWindow but you can call it yourself if you want.
-extern void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height, BOOL Opaque);
+void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height, BOOL Opaque);
 

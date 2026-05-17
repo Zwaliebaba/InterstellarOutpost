@@ -12,45 +12,45 @@
 #include "Structure.h"
 
 /* Initialize the display system */
-extern BOOL dispInitialize(void);
+BOOL dispInitialize(void);
 
-extern void shakeStart(void);
+void shakeStart(void);
 
 /* Tidy up after a mode change */
-extern BOOL dispModeChange();
+BOOL dispModeChange();
 
 /* Process the user input. This just processes the key input and jumping around the radar*/
 //extern BOOL processInput(void);
 
-extern void ProcessRadarInput(void);
+void ProcessRadarInput(void);
 
-extern void processInput(void);
+void processInput(void);
 /*don't want to do any of these whilst in the Intelligence Screen*/
-extern void processMouseClickInput(void);
+void processMouseClickInput(void);
 
-extern void scroll(void);
+void scroll(void);
 
-extern BOOL DrawnInLastFrame(SDWORD Frame);
+BOOL DrawnInLastFrame(SDWORD Frame);
 
 // Clear all selections.
-extern void clearSel(void);
+void clearSel(void);
 // Clear all selections and stop driver mode.
-extern void clearSelection(void);
+void clearSelection(void);
 // deal with selecting a droid
-extern void dealWithDroidSelect(DROID* psDroid, BOOL bDragBox);
+void dealWithDroidSelect(DROID* psDroid, BOOL bDragBox);
 
-extern BOOL buildingDamaged(STRUCTURE* psStructure);
-extern void setInvertMouseStatus(BOOL val);
-extern BOOL getInvertMouseStatus(void);
+BOOL buildingDamaged(STRUCTURE* psStructure);
+void setInvertMouseStatus(BOOL val);
+BOOL getInvertMouseStatus(void);
 
-extern BOOL getRadarJumpStatus(void);
+BOOL getRadarJumpStatus(void);
 
-extern void setRadarJump(BOOL val);
+void setRadarJump(BOOL val);
 
 UDWORD getTargetType(void);
 
 /* Do the 3D display */
-extern void displayWorld(void);
+void displayWorld(void);
 
 // Illumination value for standard light level "as the artist drew it" ... not darker, not lighter
 #define ILLUMINATION_NONE (13)
@@ -166,7 +166,7 @@ BOOL IsMouseAtRight(void);
 BOOL IsMouseAtLeft(void);
 BOOL CheckObjInScrollLimits(UWORD* xPos, UWORD* zPos);
 BOOL CheckInScrollLimits(SDWORD* xPos, SDWORD* zPos);
-extern BOOL CheckScrollLimits(void);
+BOOL CheckScrollLimits(void);
 //extern BOOL	widgetsOn;
 extern BOOL rotActive;
 extern float gamma;
@@ -177,19 +177,19 @@ BASE_OBJECT* mouseTarget(void);
 BOOL StartObjectOrbit(BASE_OBJECT* psObj);
 void CancelObjectOrbit(void);
 
-extern void FinishDeliveryPosition(UDWORD xPos, UDWORD yPos, void* UserData);
-extern void CancelDeliveryRepos(void);
-extern void StartDeliveryPosition(OBJECT_POSITION* psLocation, BOOL driveActive);
-extern BOOL GetDeliveryRepos(UDWORD* xPos, UDWORD* yPos);
-extern BOOL DeliveryReposValid(void);
+void FinishDeliveryPosition(UDWORD xPos, UDWORD yPos, void* UserData);
+void CancelDeliveryRepos(void);
+void StartDeliveryPosition(OBJECT_POSITION* psLocation, BOOL driveActive);
+BOOL GetDeliveryRepos(UDWORD* xPos, UDWORD* yPos);
+BOOL DeliveryReposValid(void);
 
-extern void StartTacticalScroll(BOOL driveActive);
-extern void StartTacticalScrollObj(BOOL driveActive, BASE_OBJECT* psObj);
-extern void CancelTacticalScroll(void);
-extern void MoveTacticalScroll(SDWORD xVel, SDWORD yVel);
-extern BOOL getRotActive(void);
-extern SDWORD getDesiredPitch(void);
-extern void setDesiredPitch(SDWORD pitch);
+void StartTacticalScroll(BOOL driveActive);
+void StartTacticalScrollObj(BOOL driveActive, BASE_OBJECT* psObj);
+void CancelTacticalScroll(void);
+void MoveTacticalScroll(SDWORD xVel, SDWORD yVel);
+BOOL getRotActive(void);
+SDWORD getDesiredPitch(void);
+void setDesiredPitch(SDWORD pitch);
 
 #define MAX_PLAYER_X_ANGLE	(-14)
 #define MIN_PLAYER_X_ANGLE	(-50)
@@ -198,18 +198,18 @@ extern void setDesiredPitch(SDWORD pitch);
 #define	HIDDEN_FRONTEND_HEIGHT	(480)
 
 //access function for bSensorAssigned variable
-extern void setSensorAssigned(void);
-extern void setShakeStatus(BOOL val);
-extern BOOL getShakeStatus(void);
+void setSensorAssigned(void);
+void setShakeStatus(BOOL val);
+BOOL getShakeStatus(void);
 
-extern void displayInitVars(void);
+void displayInitVars(void);
 
-extern DROID* constructorDroidSelected(UDWORD player);
+DROID* constructorDroidSelected(UDWORD player);
 
 void BeepMessage(UDWORD StringID);
 void AddDerrickBurningMessage(void);
 
 // check whether the queue order keys are pressed
-extern BOOL ctrlShiftDown(void);
+BOOL ctrlShiftDown(void);
 
 #endif

@@ -29,6 +29,6 @@ enum _gwr_return_codes
 };
 
 // A* findpath for the gateway system
-extern SDWORD gwrAStarRoute(SDWORD player, UDWORD terrain, SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy, GATEWAY** ppsRoute);
+SDWORD gwrAStarRoute(SDWORD player, UDWORD terrain, SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy, GATEWAY** ppsRoute);
 
 #endif

@@ -299,10 +299,10 @@ extern BOOL ClosingTransCont;
 extern BOOL ClosingTransDroids;
 
 /* Initialize the in game interface */
-extern BOOL intInitialize(void);
+BOOL intInitialize(void);
 
 /* Shut down the in game interface */
-extern void intShutDown(void);
+void intShutDown(void);
 
 /* Return codes for the widget interface */
 using INT_RETVAL = enum _int_retval
@@ -319,97 +319,97 @@ using INT_RETVAL = enum _int_retval
 };
 
 /* Run the widgets for the in game interface */
-extern INT_RETVAL intRunWidgets(void);
+INT_RETVAL intRunWidgets(void);
 
 /* Display the widgets for the in game interface */
-extern void intDisplayWidgets(void);
+void intDisplayWidgets(void);
 
 /* Add the reticule widgets to the widget screen */
-extern BOOL intAddReticule(void);
-extern void intRemoveReticule(void);
+BOOL intAddReticule(void);
+void intRemoveReticule(void);
 
 /* Set the map view point to the world coordinates x,y */
-extern void intSetMapPos(UDWORD x, UDWORD y);
+void intSetMapPos(UDWORD x, UDWORD y);
 
 /* Set the map view point to the world coordinates x,y */
-extern void intSetMapPos(UDWORD x, UDWORD y);
+void intSetMapPos(UDWORD x, UDWORD y);
 
 /* Tell the interface when an object is created
  * - it may have to be added to a screen
  */
-extern void intNewObj(BASE_OBJECT* psObj);
+void intNewObj(BASE_OBJECT* psObj);
 
 /* Tell the interface a construction droid has finished building */
-extern void intBuildFinished(DROID* psDroid);
+void intBuildFinished(DROID* psDroid);
 /* Tell the interface a construction droid has started building*/
-extern void intBuildStarted(DROID* psDroid);
+void intBuildStarted(DROID* psDroid);
 /* Tell the interface a research facility has completed a topic */
-extern void intResearchFinished(STRUCTURE* psBuilding);
+void intResearchFinished(STRUCTURE* psBuilding);
 /* Tell the interface a factory has completed building ALL droids */
-extern void intManufactureFinished(STRUCTURE* psBuilding);
+void intManufactureFinished(STRUCTURE* psBuilding);
 
 /* Sync the interface to an object */
-extern void intObjectSelected(BASE_OBJECT* psObj);
+void intObjectSelected(BASE_OBJECT* psObj);
 
 // add the construction interface if a constructor droid is selected
-extern void intConstructorSelected(DROID* psDroid);
-extern BOOL intBuildSelectMode(void);
-extern BOOL intDemolishSelectMode(void);
-extern BOOL intBuildMode(void);
+void intConstructorSelected(DROID* psDroid);
+BOOL intBuildSelectMode(void);
+BOOL intDemolishSelectMode(void);
+BOOL intBuildMode(void);
 
 // add the construction interface if a constructor droid is selected
 void intCommanderSelected(DROID* psDroid);
 
-extern UWORD numForms(UDWORD total, UDWORD perForm);
+UWORD numForms(UDWORD total, UDWORD perForm);
 
 //sets up the Intelligence Screen as far as the interface is concerned
 //extern void addIntelScreen(BOOL playImmediate);
-extern void addIntelScreen(void);
+void addIntelScreen(void);
 
 // update shadow...
-extern void intSetShadowPower(UDWORD quantity);
+void intSetShadowPower(UDWORD quantity);
 
 /* Reset the widget screen to just the reticule */
-extern void intResetScreen(BOOL NoAnim);
+void intResetScreen(BOOL NoAnim);
 
 /* Refresh icons on the interface, without disturbing the layout. i.e. smartreset*/
-extern void intRefreshScreen(void);
+void intRefreshScreen(void);
 
 /* Add the options widgets to the widget screen */
-extern BOOL intAddOptions(void);
+BOOL intAddOptions(void);
 
 /* Remove the stats widgets from the widget screen */
-extern void intRemoveStats(void);
+void intRemoveStats(void);
 
 /* Remove the stats widgets from the widget screen */
-extern void intRemoveStatsNoAnim(void);
+void intRemoveStatsNoAnim(void);
 
 /*sets which list of structures to use for the interface*/
-extern ObjectList<STRUCTURE> &interfaceStructList(void);
+ObjectList<STRUCTURE> &interfaceStructList(void);
 
 //sets up the Transporter Screen as far as the interface is concerned
-extern void addTransporterInterface(DROID* psSelected, BOOL onMission);
+void addTransporterInterface(DROID* psSelected, BOOL onMission);
 
 /*causes a reticule button to start flashing*/
-extern void flashReticuleButton(UDWORD buttonID);
+void flashReticuleButton(UDWORD buttonID);
 
 // stop a reticule button flashing
-extern void stopReticuleButtonFlash(UDWORD buttonID);
+void stopReticuleButtonFlash(UDWORD buttonID);
 
 //toggles the Power Bar display on and off
-extern void togglePowerBar(void);
+void togglePowerBar(void);
 
 //displays the Power Bar
-extern void intShowPowerBar(void);
+void intShowPowerBar(void);
 
 //hides the power bar from the display - regardless of what player requested!
-extern void forceHidePowerBar(void);
+void forceHidePowerBar(void);
 
 /* Add the Proximity message buttons */
-extern BOOL intAddProximityButton(PROXIMITY_DISPLAY* psProxDisp, UDWORD inc);
+BOOL intAddProximityButton(PROXIMITY_DISPLAY* psProxDisp, UDWORD inc);
 
 /*Remove a Proximity Button - when the message is deleted*/
-extern void intRemoveProximityButton(PROXIMITY_DISPLAY* psProxDisp);
+void intRemoveProximityButton(PROXIMITY_DISPLAY* psProxDisp);
 
 /* Allows us to fool the widgets with a keypress */
 void setKeyButtonMapping(UDWORD val);
@@ -419,24 +419,24 @@ STRUCTURE* intGotoNextStructureType(UDWORD structType, BOOL JumpTo, BOOL CancelD
 DROID* intGotoNextDroidType(DROID* CurrDroid, UDWORD droidType, BOOL AllowGroup);
 
 /*Checks to see if there are any research topics to do and flashes the button*/
-extern void intCheckResearchButton(void);
+void intCheckResearchButton(void);
 
 // see if a reticule button is enabled
-extern BOOL intCheckReticuleButEnabled(UDWORD id);
+BOOL intCheckReticuleButEnabled(UDWORD id);
 
 //access function for selected object in the interface
-extern BASE_OBJECT* getCurrentSelected(void);
+BASE_OBJECT* getCurrentSelected(void);
 
 //initialise all the previous obj - particularly useful for when go Off world!
-extern void intResetPreviousObj(void);
+void intResetPreviousObj(void);
 
-extern void HandleClosingWindows(void);
+void HandleClosingWindows(void);
 
-extern BOOL intIsRefreshing(void);
+BOOL intIsRefreshing(void);
 
 void intReopenBuild(BOOL reopen);
 BOOL intGetReopenBuild(void);
 
-extern void intDemolishCancel(void);
+void intDemolishCancel(void);
 
 #endif

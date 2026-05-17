@@ -35,36 +35,36 @@ struct KEY_MAPPING
   struct KEY_MAPPING* psNext;
 };
 
-extern KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subcode, KEY_ACTION action, void (*pKeyMapFunc)(void),
+KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subcode, KEY_ACTION action, void (*pKeyMapFunc)(void),
                                   const char* name);
-extern BOOL keyRemoveMapping(KEY_CODE metaCode, KEY_CODE subCode);
-extern KEY_MAPPING* keyGetMappingFromFunction(void* function);
-extern BOOL keyRemoveMappingPt(KEY_MAPPING* psToRemove);
-extern KEY_MAPPING* keyFindMapping(KEY_CODE metaCode, KEY_CODE subCode);
-extern void keyClearMappings(void);
-extern void keyProcessMappings(BOOL bExclude);
-extern void keyInitMappings(BOOL bForceDefaults);
-extern UDWORD getNumMappings(void);
-extern KEY_CODE getLastSubKey(void);
-extern KEY_CODE getLastMetaKey(void);
-extern KEY_MAPPING* getLastMapping(void);
-extern void keyEnableProcessing(BOOL val);
-extern void keyStatusAllInactive(void);
-extern void keyAllMappingsActive(void);
-extern void keySetMappingStatus(KEY_MAPPING* psMapping, BOOL state);
-extern void processDebugMappings(BOOL val);
-extern BOOL getDebugMappingStatus(void);
-extern BOOL keyReAssignMappingName(const char* pName, KEY_CODE newMetaCode, KEY_CODE newSubCode);
+BOOL keyRemoveMapping(KEY_CODE metaCode, KEY_CODE subCode);
+KEY_MAPPING* keyGetMappingFromFunction(void* function);
+BOOL keyRemoveMappingPt(KEY_MAPPING* psToRemove);
+KEY_MAPPING* keyFindMapping(KEY_CODE metaCode, KEY_CODE subCode);
+void keyClearMappings(void);
+void keyProcessMappings(BOOL bExclude);
+void keyInitMappings(BOOL bForceDefaults);
+UDWORD getNumMappings(void);
+KEY_CODE getLastSubKey(void);
+KEY_CODE getLastMetaKey(void);
+KEY_MAPPING* getLastMapping(void);
+void keyEnableProcessing(BOOL val);
+void keyStatusAllInactive(void);
+void keyAllMappingsActive(void);
+void keySetMappingStatus(KEY_MAPPING* psMapping, BOOL state);
+void processDebugMappings(BOOL val);
+BOOL getDebugMappingStatus(void);
+BOOL keyReAssignMappingName(const char* pName, KEY_CODE newMetaCode, KEY_CODE newSubCode);
 
-extern BOOL keyReAssignMapping(KEY_CODE origMetaCode, KEY_CODE origSubCode, KEY_CODE newMetaCode, KEY_CODE newSubCode);
-extern KEY_MAPPING* getKeyMapFromName(const char* pName);
+BOOL keyReAssignMapping(KEY_CODE origMetaCode, KEY_CODE origSubCode, KEY_CODE newMetaCode, KEY_CODE newSubCode);
+KEY_MAPPING* getKeyMapFromName(const char* pName);
 
-extern KEY_CODE getQwertyKey(void);
+KEY_CODE getQwertyKey(void);
 
-extern UDWORD asciiKeyCodeToTable(KEY_CODE code);
-extern UDWORD getMarkerX(KEY_CODE code);
-extern UDWORD getMarkerY(KEY_CODE code);
-extern SDWORD getMarkerSpin(KEY_CODE code);
+UDWORD asciiKeyCodeToTable(KEY_CODE code);
+UDWORD getMarkerX(KEY_CODE code);
+UDWORD getMarkerY(KEY_CODE code);
+SDWORD getMarkerSpin(KEY_CODE code);
 
 // for keymap editor.
 using _keymapsave = void(*)(void);
@@ -72,4 +72,4 @@ extern _keymapsave keyMapSaveTable[];
 extern KEY_MAPPING* keyMappings;
 
 //remove this one below
-extern void keyShowMappings(void);
+void keyShowMappings(void);

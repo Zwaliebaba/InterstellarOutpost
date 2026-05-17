@@ -219,10 +219,10 @@ using INTERP_RUNTYPE = enum _interp_runtype
 extern SDWORD aOpSize[];
 
 /* Check if two types are equivalent */
-extern BOOL interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from);
+BOOL interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from);
 
 // Initialize the interpreter
-extern BOOL interpInitialize(void);
+BOOL interpInitialize(void);
 
 // TRUE if the interpreter is currently running
-extern BOOL interpProcessorActive(void);
+BOOL interpProcessorActive(void);

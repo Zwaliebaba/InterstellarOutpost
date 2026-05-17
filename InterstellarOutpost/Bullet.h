@@ -23,24 +23,24 @@ struct FIRE_BOX
 };
 
 /* Initilise the bullet system */
-extern BOOL bulletInitialize(void);
+BOOL bulletInitialize(void);
 
 /* Shut Down the bullet system */
-extern void bulletShutdown(void);
+void bulletShutdown(void);
 
 /* Return an empty bullet structure */
-extern BOOL getBullet(PROJ_OBJECT** ppsBullet);
+BOOL getBullet(PROJ_OBJECT** ppsBullet);
 
 /* Release a bullet structure for later reuse */
-extern void releaseBullet(PROJ_OBJECT* psBullet);
+void releaseBullet(PROJ_OBJECT* psBullet);
 
 /* Release all the bullets in the game */
-extern void freeAllBullets(void);
+void freeAllBullets(void);
 
 /* Update the current bullet */
-extern void updateBullet(PROJ_OBJECT* psBullet);
+void updateBullet(PROJ_OBJECT* psBullet);
 
 /*Apply the damage to an object due to fire range*/
-extern void checkBurnDamage(BASE_OBJECT* apsList, PROJ_OBJECT* psBullet, FIRE_BOX* pFireBox);
+void checkBurnDamage(BASE_OBJECT* apsList, PROJ_OBJECT* psBullet, FIRE_BOX* pFireBox);
 
 #endif

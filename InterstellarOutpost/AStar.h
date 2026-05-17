@@ -16,13 +16,13 @@ struct ASTAR_ROUTE
 extern SDWORD astarInner, astarOuter, astarRemove;
 
 // reset the astar counters
-extern void astarResetCounters(void);
+void astarResetCounters(void);
 
 // Initialize the findpath routine
-extern BOOL astarInitialize(void);
+BOOL astarInitialize(void);
 
 // Shutdown the findpath routine
-extern void fpathShutDown(void);
+void fpathShutDown(void);
 
 // return codes for astar
 enum
@@ -42,7 +42,7 @@ enum
 };
 
 // A* findpath
-extern SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy);
+SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy);
 
 // Check los between two tiles
-extern BOOL fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);
+BOOL fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);

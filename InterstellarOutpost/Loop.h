@@ -39,31 +39,31 @@ extern SDWORD loopTileCount;
 extern SDWORD loopPolyCount;
 extern SDWORD loopStateChanges;
 
-extern GAMECODE gameLoop(void);
-extern BOOL gamePaused(void);
-extern void setGamePauseStatus(BOOL val);
-extern void loopFastExit(void);
+GAMECODE gameLoop(void);
+BOOL gamePaused(void);
+void setGamePauseStatus(BOOL val);
+void loopFastExit(void);
 
-extern BOOL gameUpdatePaused(void);
-extern BOOL audioPaused(void);
-extern BOOL scriptPaused(void);
-extern BOOL scrollPaused(void);
-extern BOOL consolePaused(void);
+BOOL gameUpdatePaused(void);
+BOOL audioPaused(void);
+BOOL scriptPaused(void);
+BOOL scrollPaused(void);
+BOOL consolePaused(void);
 
-extern void setGameUpdatePause(BOOL state);
-extern void setAudioPause(BOOL state);
-extern void setScriptPause(BOOL state);
-extern void setScrollPause(BOOL state);
-extern void setConsolePause(BOOL state);
+void setGameUpdatePause(BOOL state);
+void setAudioPause(BOOL state);
+void setScriptPause(BOOL state);
+void setScrollPause(BOOL state);
+void setConsolePause(BOOL state);
 //set all the pause states to the state value
-extern void setAllPauseStates(BOOL state);
+void setAllPauseStates(BOOL state);
 
 // Number of units in the current list.
-extern UDWORD getNumDroids(UDWORD player);
+UDWORD getNumDroids(UDWORD player);
 // Number of units on transporters.
-extern UDWORD getNumTransporterDroids(UDWORD player);
+UDWORD getNumTransporterDroids(UDWORD player);
 // Number of units in the mission list.
-extern UDWORD getNumMissionDroids(UDWORD player);
+UDWORD getNumMissionDroids(UDWORD player);
 UDWORD getNumCommandDroids(UDWORD player);
 UDWORD getNumConstructorDroids(UDWORD player);
 // increase the droid counts - used by update factory to keep the counts in sync

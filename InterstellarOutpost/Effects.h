@@ -196,39 +196,39 @@ struct EFFECT
 
 /* Maximum number of effects in the world - need to investigate what this should be */
 /* EXTERNAL REFERENCES */
-extern void effectGiveAuxVar(UDWORD var); // naughty
-extern void effectGiveAuxVarSec(UDWORD var); // and so's this
+void effectGiveAuxVar(UDWORD var); // naughty
+void effectGiveAuxVarSec(UDWORD var); // and so's this
 
-extern void initEffectsSystem(void);
-extern void processEffects(void);
-extern void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, struct iIMDShape* imd, BOOL lit);
-extern void addMultiEffect(iVector* basePos, iVector* scatter, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, struct iIMDShape* imd,
+void initEffectsSystem(void);
+void processEffects(void);
+void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, struct iIMDShape* imd, BOOL lit);
+void addMultiEffect(iVector* basePos, iVector* scatter, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, struct iIMDShape* imd,
                            UDWORD number, BOOL lit, UDWORD size);
 
-extern void drawEffects(void);
-extern void renderEffect(EFFECT* psEffect);
-extern UDWORD getNumEffects(void);
-extern UDWORD getFreeEffect(void);
-extern void effectResetUpdates(void);
-extern UDWORD getNumActiveEffects(void);
-extern UDWORD getMissCount(void);
-extern UDWORD getNumSkippedEffects(void);
-extern UDWORD getNumEvenEffects(void);
+void drawEffects(void);
+void renderEffect(EFFECT* psEffect);
+UDWORD getNumEffects(void);
+UDWORD getFreeEffect(void);
+void effectResetUpdates(void);
+UDWORD getNumActiveEffects(void);
+UDWORD getMissCount(void);
+UDWORD getNumSkippedEffects(void);
+UDWORD getNumEvenEffects(void);
 
-extern BOOL fireOnLocation(UDWORD x, UDWORD y);
+BOOL fireOnLocation(UDWORD x, UDWORD y);
 
-extern UDWORD EffectGetNumFrames(EFFECT* psEffect);
-extern UDWORD IMDGetNumFrames(iIMDShape* Shape);
-extern UDWORD IMDGetAnimInterval(iIMDShape* Shape);
-extern void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z);
+UDWORD EffectGetNumFrames(EFFECT* psEffect);
+UDWORD IMDGetNumFrames(iIMDShape* Shape);
+UDWORD IMDGetAnimInterval(iIMDShape* Shape);
+void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z);
 
 #define SKY_MULT	1
 #define SKY_SHIMMY_BASE	((DEG(1)*SKY_MULT)/2)
 #define SKY_SHIMMY (SKY_SHIMMY_BASE - (rand()%(2*SKY_SHIMMY_BASE)))
-extern BOOL readFXData(uint8_t* pFileData, UDWORD fileSize);
-extern BOOL writeFXData(char* pFileName);
-extern void effectSetSize(UDWORD size);
-extern void effectSetLandLightSpec(LAND_LIGHT_SPEC spec);
+BOOL readFXData(uint8_t* pFileData, UDWORD fileSize);
+BOOL writeFXData(char* pFileName);
+void effectSetSize(UDWORD size);
+void effectSetLandLightSpec(LAND_LIGHT_SPEC spec);
 
 
 #endif

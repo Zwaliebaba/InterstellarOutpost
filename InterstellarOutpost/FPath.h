@@ -24,31 +24,31 @@ using FPATH_RETVAL = enum _fpath_retval
 };
 
 // initialise the findpath module
-extern BOOL fpathInitialize(void);
+BOOL fpathInitialize(void);
 
 // update the findpath system each frame
-extern void fpathUpdate(void);
+void fpathUpdate(void);
 
 // access functions for the loop limit
-extern void fpathSetMaxRoute(SDWORD max);
-extern SDWORD fpathGetMaxRoute(void);
+void fpathSetMaxRoute(SDWORD max);
+SDWORD fpathGetMaxRoute(void);
 
 // Find a route for an object to a location
-extern FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, SDWORD targetX, SDWORD targetY);
+FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, SDWORD targetX, SDWORD targetY);
 
 extern BOOL (*fpathBlockingTile)(SDWORD x, SDWORD y);
 
 // Check if the map tile at a location blocks a droid
-extern BOOL fpathGroundBlockingTile(SDWORD x, SDWORD y);
-extern BOOL fpathHoverBlockingTile(SDWORD x, SDWORD y);
-extern BOOL fpathLiftBlockingTile(SDWORD x, SDWORD y);
-extern BOOL fpathLiftSlideBlockingTile(SDWORD x, SDWORD y);
+BOOL fpathGroundBlockingTile(SDWORD x, SDWORD y);
+BOOL fpathHoverBlockingTile(SDWORD x, SDWORD y);
+BOOL fpathLiftBlockingTile(SDWORD x, SDWORD y);
+BOOL fpathLiftSlideBlockingTile(SDWORD x, SDWORD y);
 
 /* set the correct blocking tile function */
-extern void fpathSetBlockingTile(uint8_t ubPropulsionType);
+void fpathSetBlockingTile(uint8_t ubPropulsionType);
 
 /* set pointer for current fpath object - GJ hack */
-extern void fpathSetCurrentObject(BASE_OBJECT* psDroid);
+void fpathSetCurrentObject(BASE_OBJECT* psDroid);
 
 /* set direct path to position */
-extern void fpathSetDirectRoute(BASE_OBJECT* psObj, SDWORD targetX, SDWORD targetY);
+void fpathSetDirectRoute(BASE_OBJECT* psObj, SDWORD targetX, SDWORD targetY);

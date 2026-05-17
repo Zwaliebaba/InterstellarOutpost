@@ -3,13 +3,13 @@
 
 #include "base.h"
 
-extern void avInformOfChange(SDWORD x, SDWORD y);
-extern void avUpdateTiles(void);
-extern UDWORD avGetObjLightLevel(BASE_OBJECT* psObj, UDWORD origLevel);
-extern void avGetStats(UDWORD* considered, UDWORD* ignored, UDWORD* calculated);
-extern void setRevealStatus(BOOL val);
-extern BOOL getRevealStatus(void);
-extern void preProcessVisibility(void);
-extern void avSetStatus(BOOL var);
+void avInformOfChange(SDWORD x, SDWORD y);
+void avUpdateTiles(void);
+UDWORD avGetObjLightLevel(BASE_OBJECT* psObj, UDWORD origLevel);
+void avGetStats(UDWORD* considered, UDWORD* ignored, UDWORD* calculated);
+void setRevealStatus(BOOL val);
+BOOL getRevealStatus(void);
+void preProcessVisibility(void);
+void avSetStatus(BOOL var);
 
 #endif

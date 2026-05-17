@@ -39,12 +39,12 @@ enum _externids
 };
 
 // reset the script externals for a new level
-extern void scrExternReset(void);
+void scrExternReset(void);
 
 // General function to get some basic game values
-extern BOOL scrGenExternGet(UDWORD index);
+BOOL scrGenExternGet(UDWORD index);
 
 // General function to set some basic game values
-extern BOOL scrGenExternSet(UDWORD index);
+BOOL scrGenExternSet(UDWORD index);
 
 #endif

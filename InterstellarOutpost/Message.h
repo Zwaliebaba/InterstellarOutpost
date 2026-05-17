@@ -24,34 +24,34 @@ extern struct iIMDShape* pProximityMsgIMD;
 extern PROXIMITY_DISPLAY* apsProxDisp[MAX_PLAYERS];
 
 /* Initialize the message heaps */
-extern BOOL initMessage(void);
+BOOL initMessage(void);
 /* Release the message heaps */
-extern BOOL messageShutdown(void);
+BOOL messageShutdown(void);
 
 /*Add a messgae to the list */
-extern MESSAGE* addMessage(UDWORD msgType, BOOL proxPos, UDWORD player);
+MESSAGE* addMessage(UDWORD msgType, BOOL proxPos, UDWORD player);
 /*remove a message */
-extern void removeMessage(MESSAGE* psDel, UDWORD player);
+void removeMessage(MESSAGE* psDel, UDWORD player);
 /* Remove all Messages*/
-extern void freeMessages(void);
+void freeMessages(void);
 /* removes all the proximity displays */
-extern void releaseAllProxDisp(void);
+void releaseAllProxDisp(void);
 
 /*load the view data for the messages from the file exported from the world editor*/
-extern VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize);
+VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize);
 /*get the view data that contains the text message pointer passed in */
-extern VIEWDATA* getViewData(const char* pTextMsg);
+VIEWDATA* getViewData(const char* pTextMsg);
 /* Release the viewdata memory */
-extern void viewDataShutDown(const VIEWDATA* psViewData);
+void viewDataShutDown(const VIEWDATA* psViewData);
 
 /* Looks through the players list of messages to find one with the same viewData
 pointer and which is the same type of message - used in scriptFuncs */
-extern MESSAGE* findMessage(MSG_VIEWDATA* pViewdata, MESSAGE_TYPE type, UDWORD player);
+MESSAGE* findMessage(MSG_VIEWDATA* pViewdata, MESSAGE_TYPE type, UDWORD player);
 
 /*'displays' a proximity display*/
-extern void displayProximityMessage(PROXIMITY_DISPLAY* psProxDisp);
+void displayProximityMessage(PROXIMITY_DISPLAY* psProxDisp);
 
 //add proximity messages for all untapped VISIBLE oil resources
-extern void addOilResourceProximities(void);
+void addOilResourceProximities(void);
 
 #endif // message_h

@@ -14,7 +14,7 @@ extern LPDIRECTINPUTDEVICE8 psDIMouse;
 // Aquire or release the mouse
 #define DINP_MOUSEACQUIRE       0
 #define DINP_MOUSERELEASE       1
-extern BOOL DInpMouseAcc(UDWORD aquireType);
+BOOL DInpMouseAcc(UDWORD aquireType);
 
 // mouse buttons
 #define DINP_LMB		0x01

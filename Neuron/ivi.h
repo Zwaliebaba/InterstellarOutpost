@@ -20,8 +20,8 @@
 
 // Basic type (replace with framework definitions)
 
-extern void iV_Reset();
-extern void iV_ShutDown(void);
+void iV_Reset();
+void iV_ShutDown(void);
 
 
 

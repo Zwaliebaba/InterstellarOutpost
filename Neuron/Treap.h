@@ -64,7 +64,7 @@ struct TREAP
 /*      These should not be called directly - use the macros below                      */
 
 /* Store the location in C code at which a call to the heap was made */
-extern void treapSetCallPos(const char* pFileName, SDWORD lineNumber);
+void treapSetCallPos(const char* pFileName, SDWORD lineNumber);
 
 /* Function type for object equality */
 //typedef BOOL (*TREAP_EQUAL)(void *pObj1, void *pObj2);
@@ -74,38 +74,38 @@ extern void treapSetCallPos(const char* pFileName, SDWORD lineNumber);
  * Initial number of nodes to allocate
  * Number of additional nodes to allocate when extending
  */
-extern BOOL treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext);
+BOOL treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext);
 
 /* Add an object to a treap
  */
-extern BOOL treapAdd(TREAP* psTreap, uintptr_t key, void* pObj);
+BOOL treapAdd(TREAP* psTreap, uintptr_t key, void* pObj);
 
 /* Remove an object from the treap */
-extern BOOL treapDel(TREAP* psTreap, uintptr_t key);
+BOOL treapDel(TREAP* psTreap, uintptr_t key);
 
 /* Find an object in a treap */
-extern void* treapFind(TREAP* psTreap, uintptr_t key);
+void* treapFind(TREAP* psTreap, uintptr_t key);
 
 /* Release all the nodes in the treap */
-extern void treapReset(TREAP* psTreap);
+void treapReset(TREAP* psTreap);
 
 /* Destroy a treap and release all the memory associated with it */
-extern void treapDestroy(TREAP* psTreap);
+void treapDestroy(TREAP* psTreap);
 
 /* Display the treap structure using DBPRINTF */
-extern void treapDisplay(TREAP* psTreap);
+void treapDisplay(TREAP* psTreap);
 
 /* Return the object with the smallest key in the treap
  * This is useful if the objects in the treap need to be
  * deallocated.  i.e. getSmallest, delete from treap, free memory
  */
-extern void* treapGetSmallest(TREAP* psTreap);
+void* treapGetSmallest(TREAP* psTreap);
 
 /****************************************************************************************/
 /*                            Comparison Functions                                      */
 
 /* A useful comparison function - keys are string pointers */
-extern SDWORD treapStringCmp(uintptr_t key1, uintptr_t key2);
+SDWORD treapStringCmp(uintptr_t key1, uintptr_t key2);
 
 /****************************************************************************************/
 /*                            Macro definitions                                         */

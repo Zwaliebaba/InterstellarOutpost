@@ -168,9 +168,9 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext);
 
 void intUpdateQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext);
 //callback to display the factory number
-extern void intAddFactoryInc(WIDGET* psWidget, struct W_CONTEXT* psContext);
+void intAddFactoryInc(WIDGET* psWidget, struct W_CONTEXT* psContext);
 //callback to display the production quantity number for a template
-extern void intAddProdQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext);
+void intAddProdQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext);
 
 void intDisplayPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
@@ -237,7 +237,7 @@ void RenderBlankToButton(RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType);
 
 //void RenderCompositeDroid(UDWORD Index,iVector *Rotation,iVector *Position);
 
-extern BOOL DroidIsRepairing(DROID* Droid);
+BOOL DroidIsRepairing(DROID* Droid);
 
 BOOL DroidIsBuilding(DROID* Droid);
 STRUCTURE* DroidGetBuildStructure(DROID* Droid);
@@ -266,39 +266,39 @@ BOOL StatIsResearch(BASE_STATS* Stat);
 void StatGetResearchImage(BASE_STATS* psStat, SDWORD* Image, iIMDShape** Shape, BASE_STATS** ppGraphicData, BOOL drawTechIcon);
 
 //displays a border for a form
-extern void intDisplayBorderForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayBorderForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 /* Draws a stats bar for the design screen */
-extern void intDisplayStatsBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayStatsBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 /* Draws a Template Power Bar for the Design Screen */
 void intDisplayDesignPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 // Widget callback function to play an audio track.
-extern void WidgetAudioCallback(int AudioID);
+void WidgetAudioCallback(int AudioID);
 
 // Widget callback to display a contents button for the Transporter
-extern void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 /*draws blips on radar to represent Proximity Display*/
-extern void drawRadarBlips();
+void drawRadarBlips();
 
 /*Displays the proximity messages blips over the world*/
-extern void intDisplayProximityBlips(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayProximityBlips(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-extern void intUpdateQuantitySlider(WIDGET* psWidget, struct W_CONTEXT* psContext);
+void intUpdateQuantitySlider(WIDGET* psWidget, struct W_CONTEXT* psContext);
 
-extern void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-extern void intDisplayTime(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-extern void intDisplayNum(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayTime(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayNum(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-extern void intDisplayResSubGroup(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayResSubGroup(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-extern void intDisplayMissionClock(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayMissionClock(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-extern void intDisplayAllyIcon(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayAllyIcon(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 BOOL DroidIsDemolishing(DROID* Droid);
 
-extern void drawBlueBox(UDWORD x, UDWORD y, UDWORD w, UDWORD h);
+void drawBlueBox(UDWORD x, UDWORD y, UDWORD w, UDWORD h);
 
 #endif

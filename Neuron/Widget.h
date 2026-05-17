@@ -244,88 +244,88 @@ struct W_HEAPINIT
 };
 
 /* Initialize the widget module */
-extern BOOL widgInitialize(W_HEAPINIT* psInit);
+BOOL widgInitialize(W_HEAPINIT* psInit);
 
 /* Reset the widget module */
-extern void widgReset(void);
+void widgReset(void);
 
 /* Shut down the widget module */
-extern void widgShutDown(void);
+void widgShutDown(void);
 
 /* Create an empty widget screen */
-extern BOOL widgCreateScreen(W_SCREEN** ppsScreen);
+BOOL widgCreateScreen(W_SCREEN** ppsScreen);
 
 /* Release a screen and all its associated data */
-extern void widgReleaseScreen(W_SCREEN* psScreen);
+void widgReleaseScreen(W_SCREEN* psScreen);
 
 /* Set the tool tip font for a screen */
-extern void widgSetTipFont(W_SCREEN* psScreen, int FontID);
+void widgSetTipFont(W_SCREEN* psScreen, int FontID);
 
 /* Add a form to the widget screen */
-extern BOOL widgAddForm(W_SCREEN* psScreen, W_FORMINIT* psInit);
+BOOL widgAddForm(W_SCREEN* psScreen, W_FORMINIT* psInit);
 
 /* Add a label to the widget screen */
-extern BOOL widgAddLabel(W_SCREEN* psScreen, W_LABINIT* psInit);
+BOOL widgAddLabel(W_SCREEN* psScreen, W_LABINIT* psInit);
 
 /* Add a button to a form */
-extern BOOL widgAddButton(W_SCREEN* psScreen, W_BUTINIT* psInit);
+BOOL widgAddButton(W_SCREEN* psScreen, W_BUTINIT* psInit);
 
 /* Add an edit box to a form */
-extern BOOL widgAddEditBox(W_SCREEN* psScreen, W_EDBINIT* psInit);
+BOOL widgAddEditBox(W_SCREEN* psScreen, W_EDBINIT* psInit);
 
 /* Add a bar graph to a form */
-extern BOOL widgAddBarGraph(W_SCREEN* psScreen, W_BARINIT* psInit);
+BOOL widgAddBarGraph(W_SCREEN* psScreen, W_BARINIT* psInit);
 
 /* Add a slider to a form */
-extern BOOL widgAddSlider(W_SCREEN* psScreen, W_SLDINIT* psInit);
+BOOL widgAddSlider(W_SCREEN* psScreen, W_SLDINIT* psInit);
 
 /* Delete a widget from the screen */
-extern void widgDelete(W_SCREEN* psScreen, UDWORD id);
+void widgDelete(W_SCREEN* psScreen, UDWORD id);
 
 /* Hide a widget */
-extern void widgHide(W_SCREEN* psScreen, UDWORD id);
+void widgHide(W_SCREEN* psScreen, UDWORD id);
 
 /* Reveal a widget */
-extern void widgReveal(W_SCREEN* psScreen, UDWORD id);
+void widgReveal(W_SCREEN* psScreen, UDWORD id);
 
 /* Return a pointer to a buffer containing the current string of a widget if any.
  * This will always return a valid string pointer.
  * NOTE: The string must be copied out of the buffer
  */
-extern char* widgGetString(W_SCREEN* psScreen, UDWORD id);
+char* widgGetString(W_SCREEN* psScreen, UDWORD id);
 
 /* Set the text in a widget */
-extern void widgSetString(W_SCREEN* psScreen, UDWORD id, const char* pText);
+void widgSetString(W_SCREEN* psScreen, UDWORD id, const char* pText);
 
 /* Set the current tabs for a tab form */
-extern void widgSetTabs(W_SCREEN* psScreen, UDWORD id, UWORD major, UWORD minor);
+void widgSetTabs(W_SCREEN* psScreen, UDWORD id, UWORD major, UWORD minor);
 
 /* Get the current tabs for a tab form */
-extern void widgGetTabs(W_SCREEN* psScreen, UDWORD id, UWORD* pMajor, UWORD* pMinor);
+void widgGetTabs(W_SCREEN* psScreen, UDWORD id, UWORD* pMajor, UWORD* pMinor);
 
 /* Get the current position of a widget */
-extern void widgGetPos(W_SCREEN* psScreen, UDWORD id, SWORD* pX, SWORD* pY);
+void widgGetPos(W_SCREEN* psScreen, UDWORD id, SWORD* pX, SWORD* pY);
 
 /* Get the current position of a slider bar */
-extern UDWORD widgGetSliderPos(W_SCREEN* psScreen, UDWORD id);
+UDWORD widgGetSliderPos(W_SCREEN* psScreen, UDWORD id);
 
 /* Set the current position of a slider bar */
-extern void widgSetSliderPos(W_SCREEN* psScreen, UDWORD id, UWORD pos);
+void widgSetSliderPos(W_SCREEN* psScreen, UDWORD id, UWORD pos);
 
 /* Set the current size of a bar graph */
-extern void widgSetBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD size);
+void widgSetBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD size);
 
 /* Set the current size of a minor bar on a double graph */
-extern void widgSetMinorBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD size);
+void widgSetMinorBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD size);
 
 /* Return the ID of the widget the mouse was over this frame */
-extern UDWORD widgGetMouseOver(W_SCREEN* psScreen);
+UDWORD widgGetMouseOver(W_SCREEN* psScreen);
 
 /* Return the user data for a widget */
-extern void* widgGetUserData(W_SCREEN* psScreen, UDWORD id);
+void* widgGetUserData(W_SCREEN* psScreen, UDWORD id);
 
 /* Set the user data for a widget */
-extern void widgSetUserData(W_SCREEN* psScreen, UDWORD id, void* UserData);
+void widgSetUserData(W_SCREEN* psScreen, UDWORD id, void* UserData);
 
 /* Return the user data for a widget */
 UDWORD widgGetUserData2(W_SCREEN* psScreen, UDWORD id);
@@ -334,13 +334,13 @@ UDWORD widgGetUserData2(W_SCREEN* psScreen, UDWORD id);
 void widgSetUserData2(W_SCREEN* psScreen, UDWORD id, UDWORD UserData);
 
 /* Return the user data for the returned widget */
-extern void* widgGetLastUserData(W_SCREEN* psScreen);
+void* widgGetLastUserData(W_SCREEN* psScreen);
 
 /* Get widget structure */
-extern WIDGET* widgGetFromID(W_SCREEN* psScreen, UDWORD id);
+WIDGET* widgGetFromID(W_SCREEN* psScreen, UDWORD id);
 
 /* Set tip string for a widget */
-extern void widgSetTip(W_SCREEN* psScreen, UDWORD id, char* pTip);
+void widgSetTip(W_SCREEN* psScreen, UDWORD id, char* pTip);
 
 /* Colour numbers */
 enum _w_colour
@@ -358,10 +358,10 @@ enum _w_colour
 };
 
 /* Set a colour on a form */
-extern void widgSetColour(W_SCREEN* psScreen, UDWORD id, UDWORD colour, uint8_t red, uint8_t green, uint8_t blue);
+void widgSetColour(W_SCREEN* psScreen, UDWORD id, UDWORD colour, uint8_t red, uint8_t green, uint8_t blue);
 
 // Set the global toop tip text colour.
-extern void widgSetTipColour(W_SCREEN* psScreen, uint8_t red, uint8_t green, uint8_t blue);
+void widgSetTipColour(W_SCREEN* psScreen, uint8_t red, uint8_t green, uint8_t blue);
 
 /* Possible states for a button */
 #define WBUT_DISABLE	0x0001		// Disable (grey out) a button
@@ -369,14 +369,14 @@ extern void widgSetTipColour(W_SCREEN* psScreen, uint8_t red, uint8_t green, uin
 #define WBUT_CLICKLOCK	0x0004		// Fix a button down but it is still clickable
 #define WBUT_FLASH		0x0008		// Make a button flash.
 
-extern void widgSetButtonFlash(W_SCREEN* psScreen, UDWORD id);
-extern void widgClearButtonFlash(W_SCREEN* psScreen, UDWORD id);
+void widgSetButtonFlash(W_SCREEN* psScreen, UDWORD id);
+void widgClearButtonFlash(W_SCREEN* psScreen, UDWORD id);
 
 /* Get a button or clickable form's state */
-extern UDWORD widgGetButtonState(W_SCREEN* psScreen, UDWORD id);
+UDWORD widgGetButtonState(W_SCREEN* psScreen, UDWORD id);
 
 /* Set a button or clickable form's state */
-extern void widgSetButtonState(W_SCREEN* psScreen, UDWORD id, UDWORD state);
+void widgSetButtonState(W_SCREEN* psScreen, UDWORD id, UDWORD state);
 
 /* The keys that can be used to press a button */
 #define WKEY_NONE			0
@@ -384,42 +384,42 @@ extern void widgSetButtonState(W_SCREEN* psScreen, UDWORD id, UDWORD state);
 #define WKEY_SECONDARY		2
 
 /* Return which key was used to press the last returned widget */
-extern UDWORD widgGetButtonKey(W_SCREEN* psScreen);
+UDWORD widgGetButtonKey(W_SCREEN* psScreen);
 
 /* Initialize the set of widgets that make up a screen.
  * Call this once before calling widgRunScreen and widgDisplayScreen.
  * This should only be called once before calling Run and Display as many times
  * as is required.
  */
-extern void widgStartScreen(W_SCREEN* psScreen);
+void widgStartScreen(W_SCREEN* psScreen);
 
 /* Clean up after a screen has been run.
  * Call this after the widgRunScreen / widgDisplayScreen cycle.
  */
-extern void widgEndScreen(W_SCREEN* psScreen);
+void widgEndScreen(W_SCREEN* psScreen);
 
 /* Execute a set of widgets for one cycle.
  * Return the id of the widget that was activated, or 0 for none.
  */
-extern UDWORD widgRunScreen(W_SCREEN* psScreen);
+UDWORD widgRunScreen(W_SCREEN* psScreen);
 
 /* Display the screen's widgets in their current state
  * (Call after calling widgRunScreen, this allows the input
  *  processing to be seperated from the display of the widgets).
  */
-extern void widgDisplayScreen(W_SCREEN* psScreen);
+void widgDisplayScreen(W_SCREEN* psScreen);
 
 // Set the current audio callback function and audio id's.
-extern void WidgSetAudio(WIDGET_AUDIOCALLBACK Callback, SWORD HilightID, SWORD ClickedID);
+void WidgSetAudio(WIDGET_AUDIOCALLBACK Callback, SWORD HilightID, SWORD ClickedID);
 
 // Get pointer to current audio callback function.
-extern WIDGET_AUDIOCALLBACK WidgGetAudioCallback(void);
+WIDGET_AUDIOCALLBACK WidgGetAudioCallback(void);
 
 // Get current audio ID for hilight.
-extern SWORD WidgGetHilightAudioID(void);
+SWORD WidgGetHilightAudioID(void);
 
 // Get current audio ID for clicked.
-extern SWORD WidgGetClickedAudioID(void);
+SWORD WidgGetClickedAudioID(void);
 
 void sliderEnableDrag(BOOL Enable);
 

@@ -1,10 +1,10 @@
 #ifndef _texture_h
 #define _texture_h
 
-extern void freeTileTextures(void);
-extern UDWORD getTileXIndex(UDWORD tileNumber);
-extern UDWORD getTileYIndex(UDWORD tileNumber);
-extern void buildTileIndexes(void);
+void freeTileTextures(void);
+UDWORD getTileXIndex(UDWORD tileNumber);
+UDWORD getTileYIndex(UDWORD tileNumber);
+void buildTileIndexes(void);
 
 struct TILE_TEX_INFO
 {

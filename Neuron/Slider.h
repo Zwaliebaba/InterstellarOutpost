@@ -18,28 +18,28 @@ struct W_SLIDER : public WIDGET
 };
 
 /* Create a slider widget data structure */
-extern BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit);
+BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit);
 
 /* Free the memory used by a slider */
-extern void sliderFree(W_SLIDER* psWidget);
+void sliderFree(W_SLIDER* psWidget);
 
 /* Initialize a slider widget before running it */
-extern void sliderInitialize(W_SLIDER* psWidget);
+void sliderInitialize(W_SLIDER* psWidget);
 
 /* Run a slider widget */
-extern void sliderRun(W_SLIDER* psWidget, W_CONTEXT* psContext);
+void sliderRun(W_SLIDER* psWidget, W_CONTEXT* psContext);
 
 /* Respond to a mouse click */
-extern void sliderClicked(W_SLIDER* psWidget, W_CONTEXT* psContext);
+void sliderClicked(W_SLIDER* psWidget, W_CONTEXT* psContext);
 
 /* Respond to a mouse up */
-extern void sliderReleased(W_SLIDER* psWidget);
+void sliderReleased(W_SLIDER* psWidget);
 
 /* Respond to a mouse moving over a slider */
-extern void sliderHiLite(W_SLIDER* psWidget);
+void sliderHiLite(W_SLIDER* psWidget);
 
 /* Respond to the mouse moving off a slider */
-extern void sliderHiLiteLost(W_SLIDER* psWidget);
+void sliderHiLiteLost(W_SLIDER* psWidget);
 
 /* The slider display function */
-extern void sliderDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void sliderDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);

@@ -62,16 +62,16 @@ using DROID_ACTION = enum _droid_action
 #define EMP_DISABLE_TIME (10000)     // 10 secs
 
 /* Update the action state for a droid */
-extern void actionUpdateDroid(DROID* psDroid);
+void actionUpdateDroid(DROID* psDroid);
 
 /* Give a droid an action */
-extern void actionDroid(DROID* psDroid, DROID_ACTION action);
+void actionDroid(DROID* psDroid, DROID_ACTION action);
 
 /* Give a droid an action with a location target */
-extern void actionDroidLoc(DROID* psDroid, DROID_ACTION action, UDWORD x, UDWORD y);
+void actionDroidLoc(DROID* psDroid, DROID_ACTION action, UDWORD x, UDWORD y);
 
 /* Give a droid an action with an object target */
-extern void actionDroidObj(DROID* psDroid, DROID_ACTION action, BASE_OBJECT* psObj);
+void actionDroidObj(DROID* psDroid, DROID_ACTION action, BASE_OBJECT* psObj);
 
 /* Give a droid an action with an object target and a location */
 void actionDroidObjLoc(DROID* psDroid, DROID_ACTION action, BASE_OBJECT* psObj, UDWORD x, UDWORD y);
@@ -82,20 +82,20 @@ void actionDroidObjLoc(DROID* psDroid, DROID_ACTION action, BASE_OBJECT* psObj, 
 								SWORD pitchRate, BOOL bDirectFire, BOOL bInvert);*/
 //								UDWORD *pRotation, UDWORD *pPitch, SDWORD rotRate,
 //								SDWORD pitchRate, BOOL bDirectFire, BOOL bInvert);
-extern BOOL actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, UWORD* pRotation, UWORD* pPitch, WEAPON_STATS* psWeapStats,
+BOOL actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, UWORD* pRotation, UWORD* pPitch, WEAPON_STATS* psWeapStats,
                                BOOL bInvert);
 
 // Realign turret
-extern void actionAlignTurret(BASE_OBJECT* psObj);
+void actionAlignTurret(BASE_OBJECT* psObj);
 
 /* Check if a target is at correct range to attack */
-extern BOOL actionInAttackRange(DROID* psDroid, BASE_OBJECT* psObj);
+BOOL actionInAttackRange(DROID* psDroid, BASE_OBJECT* psObj);
 
 // check if a target is within weapon range
-extern BOOL actionInRange(DROID* psDroid, BASE_OBJECT* psObj);
+BOOL actionInRange(DROID* psDroid, BASE_OBJECT* psObj);
 
 // check if a target is inside minimum weapon range
-extern BOOL actionInsideMinRange(DROID* psDroid, BASE_OBJECT* psObj);
+BOOL actionInsideMinRange(DROID* psDroid, BASE_OBJECT* psObj);
 
 // return whether a droid can see a target to fire on it
 BOOL actionVisibleTarget(DROID* psDroid, BASE_OBJECT* psTarget);
@@ -111,10 +111,10 @@ void actionHomeBasePos(SDWORD player, SDWORD* px, SDWORD* py);
 
 /*send the vtol droid back to the nearest rearming pad - if one otherwise
 return to base*/
-extern void moveToRearm(DROID* psDroid);
+void moveToRearm(DROID* psDroid);
 
 // tell the action system of a potential location for walls blocking routing
-extern BOOL actionRouteBlockingPos(DROID* psDroid, SDWORD x, SDWORD y);
+BOOL actionRouteBlockingPos(DROID* psDroid, SDWORD x, SDWORD y);
 
 // choose a landing position for a VTOL when it goes to rearm
-extern BOOL actionVTOLLandingPos(DROID* psDroid, UDWORD* px, UDWORD* py);
+BOOL actionVTOLLandingPos(DROID* psDroid, UDWORD* px, UDWORD* py);

@@ -6,17 +6,17 @@
 
 struct IDirect3DTexture9;
 
-extern BOOL dtm_Initialize(void);
-extern BOOL dtm_ReleaseTextures(void);
-extern BOOL dtm_RestoreTextures(void);
-extern BOOL dtm_ReloadAllTextures(void);
-extern BOOL dtm_ReLoadTexture(SDWORD i);
-extern void dtm_SetTexturePage(SDWORD i);
-extern UDWORD dtm_GetTextureWidth(SDWORD index);
-extern UDWORD dtm_GetTextureHeight(SDWORD index);
-extern BOOL dtm_SetNativeTexturePage(SDWORD index, IDirect3DTexture9* pTexture, UDWORD width, UDWORD height);
-extern BOOL dtm_LoadRadarSurface(const BYTE* radarBuffer);
-extern SDWORD dtm_GetRadarTexImageSize(void);
+BOOL dtm_Initialize(void);
+BOOL dtm_ReleaseTextures(void);
+BOOL dtm_RestoreTextures(void);
+BOOL dtm_ReloadAllTextures(void);
+BOOL dtm_ReLoadTexture(SDWORD i);
+void dtm_SetTexturePage(SDWORD i);
+UDWORD dtm_GetTextureWidth(SDWORD index);
+UDWORD dtm_GetTextureHeight(SDWORD index);
+BOOL dtm_SetNativeTexturePage(SDWORD index, IDirect3DTexture9* pTexture, UDWORD width, UDWORD height);
+BOOL dtm_LoadRadarSurface(const BYTE* radarBuffer);
+SDWORD dtm_GetRadarTexImageSize(void);
 
-extern void dx6_SetBilinear(BOOL bBilinearOn);
+void dx6_SetBilinear(BOOL bBilinearOn);
 

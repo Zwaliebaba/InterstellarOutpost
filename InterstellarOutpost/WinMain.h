@@ -16,7 +16,7 @@ extern BOOL frontendInitialized;
 extern BOOL reInit;
 extern BOOL bDisableLobby;
 
-extern UDWORD GetGameMode(void);
-extern void SetGameMode(UDWORD status);
+UDWORD GetGameMode(void);
+void SetGameMode(UDWORD status);
 
 #endif

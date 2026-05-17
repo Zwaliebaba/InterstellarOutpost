@@ -60,65 +60,65 @@ extern UDWORD aDefaultECM[MAX_PLAYERS];
 extern UDWORD aDefaultRepair[MAX_PLAYERS];
 
 //extern BOOL loadResearch(void);
-extern BOOL loadResearch(const char* pResearchData, UDWORD bufferSize);
+BOOL loadResearch(const char* pResearchData, UDWORD bufferSize);
 //Load the pre-requisites for a research list
-extern BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize);
+BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize);
 //Load the artefacts for a research list
-extern BOOL loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD listNumber);
+BOOL loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD listNumber);
 //Load the pre-requisites for a research list
-extern BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize);
+BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize);
 //Load the Structures for a research list
-extern BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD listNumber);
+BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD listNumber);
 
 /*function to check what can be researched for a particular player at any one 
   instant. Returns the number to research*/
 //extern uint8_t fillResearchList(uint8_t *plist, UDWORD playerID, UWORD topic, 
 //							   UWORD limit);
 //needs to be UWORD sized for Patches
-extern UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit);
+UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit);
 
 /* process the results of a completed research topic */
-extern void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay);
+void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay);
 
 //this just inits all the research arrays
-extern BOOL ResearchShutDown(void);
+BOOL ResearchShutDown(void);
 //this free the memory used for the research
-extern BOOL ResearchRelease(void);
+BOOL ResearchRelease(void);
 
 /* For a given view data get the research this is related to */
-extern RESEARCH* getResearch(const char* pName, BOOL resName);
+RESEARCH* getResearch(const char* pName, BOOL resName);
 
 /* sets the status of the topic to cancelled and stores the current research
    points accquired */
-extern void cancelResearch(STRUCTURE* psBuilding);
+void cancelResearch(STRUCTURE* psBuilding);
 
 /* For a given view data get the research this is related to */
-extern RESEARCH* getResearchForMsg(struct VIEWDATA* pViewData);
+RESEARCH* getResearchForMsg(struct VIEWDATA* pViewData);
 
 /* Sets the 'possible' flag for a player's research so the topic will appear in 
 the research list next time the Research Facilty is selected */
-extern BOOL enableResearch(RESEARCH* psResearch, UDWORD player);
+BOOL enableResearch(RESEARCH* psResearch, UDWORD player);
 
 /*find the last research topic of importance that the losing player did and 
 'give' the results to the reward player*/
-extern void researchReward(uint8_t losingPlayer, uint8_t rewardPlayer);
+void researchReward(uint8_t losingPlayer, uint8_t rewardPlayer);
 
 /*check to see if any research has been completed that enables self repair*/
-extern BOOL selfRepairEnabled(uint8_t player);
+BOOL selfRepairEnabled(uint8_t player);
 
-extern SDWORD mapRIDToIcon(UDWORD rid);
-extern SDWORD mapIconToRID(UDWORD iconID);
-extern BOOL checkResearchStats(void);
+SDWORD mapRIDToIcon(UDWORD rid);
+SDWORD mapIconToRID(UDWORD iconID);
+BOOL checkResearchStats(void);
 
 /*puts research facility on hold*/
-extern void holdResearch(STRUCTURE* psBuilding);
+void holdResearch(STRUCTURE* psBuilding);
 /*release a research facility from hold*/
-extern void releaseResearch(STRUCTURE* psBuilding);
+void releaseResearch(STRUCTURE* psBuilding);
 
 /*checks the stat to see if its of type wall or defence*/
-extern BOOL wallDefenceStruct(STRUCTURE_STATS* psStats);
+BOOL wallDefenceStruct(STRUCTURE_STATS* psStats);
 
-extern void enableSelfRepair(uint8_t player);
+void enableSelfRepair(uint8_t player);
 
 void CancelAllResearch(UDWORD pl);
 

@@ -34,13 +34,13 @@ struct TILE_BUCKET
 //function prototypes
 
 /* reset object list */
-extern BOOL bucketSetupList(void);
+BOOL bucketSetupList(void);
 
 /* add an object to the current render list */
-extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* object);
+BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* object);
 
 /* render Objects in list */
-extern BOOL bucketRenderCurrentList(void);
+BOOL bucketRenderCurrentList(void);
 extern SDWORD worldMax, worldMin;
 
 #endif

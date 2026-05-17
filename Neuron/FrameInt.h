@@ -20,7 +20,7 @@ extern HWND hWndMain;
 
 /* Initialize the double buffered display */
 
-extern BOOL screenInitialize(UDWORD width,			// Display width
+BOOL screenInitialize(UDWORD width,			// Display width
                              UDWORD height,			// Display height
                              UDWORD bitDepth,		// Display bit depth
                              BOOL fullScreen,		// Whether to start windowed
@@ -32,21 +32,21 @@ extern BOOL screenInitialize(UDWORD width,			// Display width
 
 
 /* Release the D3D objects */
-extern void screenShutDown(void);
+void screenShutDown(void);
 
 /* Handle device lost/reset */
-extern void screenRestoreSurfaces(void);
+void screenRestoreSurfaces(void);
 
 /* Deal with windows messages to maintain the state of the keyboard and mouse */
-extern void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam);
+void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam);
 
 /* This is called once a frame so that the system can tell
  * whether a key was pressed this turn or held down from the last frame.
  */
-extern void inputNewFrame(void);
+void inputNewFrame(void);
 
 /* Release all the allocated surfaces */
-extern void surfShutDown(void);
+void surfShutDown(void);
 
 /* Free current currently open widget file */
 BOOL FreeCurrentWDG(void);

@@ -23,7 +23,7 @@ struct D3D9TLVERTEX
 // Modern: Use radians directly with std::sin/std::cos
 //=============================================================================
 
-// Legacy angle constants (65536 = 360°)
+// Legacy angle constants (65536 = 360ï¿½)
 #define DEG_360	65536
 #define DEG_1	(DEG_360/360)
 #define DEG(X)	(DEG_1 * (X))
@@ -33,11 +33,11 @@ constexpr float PI_F = 3.14159265358979323846f;
 constexpr float TWO_PI_F = 6.28318530717958647692f;
 constexpr float HALF_PI_F = 1.57079632679489661923f;
 
-// Conversion: Legacy angle (65536=360°) <-> Radians
+// Conversion: Legacy angle (65536=360ï¿½) <-> Radians
 #define ANGLE_TO_RAD(a)    ((static_cast<float>(a) / 65536.0f) * TWO_PI_F)
 #define RAD_TO_ANGLE(r)    (static_cast<int32>((r) / TWO_PI_F * 65536.0f))
 
-// Conversion: Degrees (360=360°) <-> Radians
+// Conversion: Degrees (360=360ï¿½) <-> Radians
 #define DEGREES_TO_RAD(d)  ((d) * (PI_F / 180.0f))
 #define RAD_TO_DEGREES(r)  ((r) * (180.0f / PI_F))
 
@@ -197,21 +197,21 @@ struct PIEPOLY
  *	Global ProtoTypes
  */
 
-extern void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD colour, UDWORD specular, int pieFlag, int pieData);
-extern void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
-extern void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
+void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD colour, UDWORD specular, int pieFlag, int pieData);
+void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
+void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 
 //PIEVERTEX line draw for all hardware modes
-extern void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOOL bclip);
+void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOOL bclip);
 //iVetrex triangle draw for software modes
-extern void pie_DrawTriangle(iVertex* pv, UDWORD renderFlags, iPoint* offset);
+void pie_DrawTriangle(iVertex* pv, UDWORD renderFlags, iPoint* offset);
 //PIEVERTEX poly draw for all hardware modes
-extern void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffects);
+void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffects);
 
-extern void pie_GetResetCounts(SDWORD* pPieCount, SDWORD* pTileCount, SDWORD* pPolyCount, SDWORD* pStateCount);
+void pie_GetResetCounts(SDWORD* pPieCount, SDWORD* pTileCount, SDWORD* pPolyCount, SDWORD* pStateCount);
 
-extern void SetBSPObjectPos(SDWORD x, SDWORD y, SDWORD z);
-extern void SetBSPCameraPos(SDWORD x, SDWORD y, SDWORD z);
+void SetBSPObjectPos(SDWORD x, SDWORD y, SDWORD z);
+void SetBSPCameraPos(SDWORD x, SDWORD y, SDWORD z);
 
 //piedraw functions used in piefunc.c 
-extern void pie_D3DPoly(PIED3DPOLY* poly);
+void pie_D3DPoly(PIED3DPOLY* poly);

@@ -20,22 +20,22 @@ struct QUAD
   POINT coords[4];
 };
 
-extern void processImpact(UDWORD worldX, UDWORD worldY, uint8_t severity, UDWORD tilesAcross);
-extern UDWORD getTileOwner(UDWORD x, UDWORD y);
-extern BASE_OBJECT* getTileOccupier(UDWORD x, UDWORD y);
-extern STRUCTURE* getTileStructure(UDWORD x, UDWORD y);
-extern FEATURE* getTileFeature(UDWORD x, UDWORD y);
+void processImpact(UDWORD worldX, UDWORD worldY, uint8_t severity, UDWORD tilesAcross);
+UDWORD getTileOwner(UDWORD x, UDWORD y);
+BASE_OBJECT* getTileOccupier(UDWORD x, UDWORD y);
+STRUCTURE* getTileStructure(UDWORD x, UDWORD y);
+FEATURE* getTileFeature(UDWORD x, UDWORD y);
 
-extern void baseObjScreenCoords(BASE_OBJECT* baseObj, iPoint* pt);
-extern void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt);
-extern UDWORD adjustDirection(SDWORD present, SDWORD difference);
-extern SDWORD calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
-extern void initBulletTable(void);
-extern int inQuad(POINT* pt, QUAD* quad);
-extern DROID* getNearestDroid(UDWORD x, UDWORD y, BOOL bSelected);
+void baseObjScreenCoords(BASE_OBJECT* baseObj, iPoint* pt);
+void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt);
+UDWORD adjustDirection(SDWORD present, SDWORD difference);
+SDWORD calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
+void initBulletTable(void);
+int inQuad(POINT* pt, QUAD* quad);
+DROID* getNearestDroid(UDWORD x, UDWORD y, BOOL bSelected);
 
 extern uint8_t sineHeightTable[SIZE_SINE_TABLE];
-extern BOOL droidOnScreen(DROID* psDroid, SDWORD tolerance);
+BOOL droidOnScreen(DROID* psDroid, SDWORD tolerance);
 
 #define BOTLEFT		11
 #define BOTRIGHT	21
@@ -49,6 +49,6 @@ extern BOOL droidOnScreen(DROID* psDroid, SDWORD tolerance);
 /* Return a signed difference in direction : a - b
  * result is 180 .. -180
  */
-extern SDWORD directionDiff(SDWORD a, SDWORD b);
-extern UDWORD dirtySqrt(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);
+SDWORD directionDiff(SDWORD a, SDWORD b);
+UDWORD dirtySqrt(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);
 

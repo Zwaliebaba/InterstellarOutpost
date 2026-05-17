@@ -14,7 +14,7 @@
 #define RAY_MAXLEN	0x7ffff
 
 /* Initialize the visibility rays */
-extern BOOL rayInitialize(void);
+BOOL rayInitialize(void);
 
 /* The raycast intersection callback.
  * Return FALSE if no more points are required, TRUE otherwise
@@ -22,22 +22,22 @@ extern BOOL rayInitialize(void);
 using RAY_CALLBACK = BOOL(*)(SDWORD x, SDWORD y, SDWORD dist);
 
 /* cast a ray from x,y (world coords) at angle ray (0-NUM_RAYS) */
-extern void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callback);
+void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callback);
 
 // Calculate the angle to cast a ray between two points
-extern UDWORD rayPointsToAngle(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);
+UDWORD rayPointsToAngle(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);
 
 /* Distance of a point from a line.
  * NOTE: This is not 100% accurate - it approximates to get the square root
  *
  * This is based on Graphics Gems II setion 1.3
  */
-extern SDWORD rayPointDist(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, SDWORD px, SDWORD py);
+SDWORD rayPointDist(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, SDWORD px, SDWORD py);
 
 // Calculates the maximum height and distance found along a line from any
 // point to the edge of the grid
-extern void getBestPitchToEdgeOfGrid(UDWORD x, UDWORD y, UDWORD direction, SDWORD* pitch);
+void getBestPitchToEdgeOfGrid(UDWORD x, UDWORD y, UDWORD direction, SDWORD* pitch);
 
-extern void getPitchToHighestPoint(UDWORD x, UDWORD y, UDWORD direction, UDWORD thresholdDistance, SDWORD* pitch);
+void getPitchToHighestPoint(UDWORD x, UDWORD y, UDWORD direction, UDWORD thresholdDistance, SDWORD* pitch);
 
 #endif

@@ -26,37 +26,37 @@ struct W_BUTTON : public WIDGET
 };
 
 /* Create a button widget data structure */
-extern BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit);
+BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit);
 
 /* Free the memory used by a button */
-extern void buttonFree(W_BUTTON* psWidget);
+void buttonFree(W_BUTTON* psWidget);
 
 /* Initialize a button widget before running it */
-extern void buttonInitialize(W_BUTTON* psWidget);
+void buttonInitialize(W_BUTTON* psWidget);
 
 /* Run a button widget */
-extern void buttonRun(W_BUTTON* psWidget);
+void buttonRun(W_BUTTON* psWidget);
 
 /* Respond to a mouse click */
-extern void buttonClicked(W_BUTTON* psWidget, UDWORD key);
+void buttonClicked(W_BUTTON* psWidget, UDWORD key);
 
 /* Respond to a mouse button up */
-extern void buttonReleased(W_BUTTON* psWidget, UDWORD key);
+void buttonReleased(W_BUTTON* psWidget, UDWORD key);
 
 /* Respond to a mouse moving over a button */
-extern void buttonHiLite(W_BUTTON* psWidget, W_CONTEXT* psContext);
+void buttonHiLite(W_BUTTON* psWidget, W_CONTEXT* psContext);
 
 /* Respond to the mouse moving off a button */
-extern void buttonHiLiteLost(W_BUTTON* psWidget);
+void buttonHiLiteLost(W_BUTTON* psWidget);
 
 /* Get a button's state */
-extern UDWORD buttonGetState(W_BUTTON* psButton);
+UDWORD buttonGetState(W_BUTTON* psButton);
 
 /* Set a button's state */
-extern void buttonSetState(W_BUTTON* psWidget, UDWORD state);
+void buttonSetState(W_BUTTON* psWidget, UDWORD state);
 
-extern void buttonSetFlash(W_BUTTON* psButton);
-extern void buttonClearFlash(W_BUTTON* psButton);
+void buttonSetFlash(W_BUTTON* psButton);
+void buttonClearFlash(W_BUTTON* psButton);
 
 /* The button display function */
-extern void buttonDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void buttonDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);

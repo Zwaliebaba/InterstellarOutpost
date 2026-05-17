@@ -201,25 +201,25 @@ extern UDWORD mapShift;
 #endif
 
 /* Shutdown the map module */
-extern BOOL mapShutdown(void);
+BOOL mapShutdown(void);
 
 /* Create a new map of a specified size */
-extern BOOL mapNew(UDWORD width, UDWORD height);
+BOOL mapNew(UDWORD width, UDWORD height);
 
 /* Load the map data */
-extern BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize);
+BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize);
 
 /* Save the map data */
-extern BOOL mapSave(uint8_t** ppFileData, UDWORD* pFileSize);
+BOOL mapSave(uint8_t** ppFileData, UDWORD* pFileSize);
 
 /* Load map texture info */
-extern void mapLoadTexture(void);
+void mapLoadTexture(void);
 
 /* Save the current map texture info */
-extern void mapSaveTexture(void);
+void mapSaveTexture(void);
 
 /* A post process for the water tiles in map to ensure height integrity */
-extern void mapWaterProcess(void);
+void mapWaterProcess(void);
 
 #define FUNCINLINE _inline
 
@@ -279,28 +279,28 @@ extern TILE_COORD* aMapLinePoints;
  * pNumPoints is set to the number of points generated.
  * The start and end points are in TILE coordinates.
  */
-extern void mapCalcLine(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY, UDWORD* pNumPoints);
+void mapCalcLine(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY, UDWORD* pNumPoints);
 
 /* Same as mapCalcLine, but does a wider line in the map */
-extern void mapCalcAALine(SDWORD X1, SDWORD Y1, SDWORD X2, SDWORD Y2, UDWORD* pNumPoints);
+void mapCalcAALine(SDWORD X1, SDWORD Y1, SDWORD X2, SDWORD Y2, UDWORD* pNumPoints);
 
 /* Return height of x,y */
 //extern SDWORD map_Height(UDWORD x, UDWORD y);
-extern SWORD map_Height(UDWORD x, UDWORD y);
+SWORD map_Height(UDWORD x, UDWORD y);
 
 /* returns TRUE if object is above ground */
-extern BOOL mapObjIsAboveGround(BASE_OBJECT* psObj);
+BOOL mapObjIsAboveGround(BASE_OBJECT* psObj);
 
 /* returns the max and min height of a tile by looking at the four corners 
    in tile coords */
-extern void getTileMaxMin(UDWORD x, UDWORD y, UDWORD* pMax, UDWORD* pMin);
+void getTileMaxMin(UDWORD x, UDWORD y, UDWORD* pMax, UDWORD* pMin);
 
 MAPTILE* GetCurrentMap(void);	// returns a pointer to the current loaded map data
 UDWORD GetHeightOfMap(void);
 UDWORD GetWidthOfMap(void);
-extern BOOL readVisibilityData(uint8_t* pFileData, UDWORD fileSize);
-extern BOOL writeVisibilityData(char* pFileName);
-extern void mapFreeTilesAndStrips(void);
+BOOL readVisibilityData(uint8_t* pFileData, UDWORD fileSize);
+BOOL writeVisibilityData(char* pFileName);
+void mapFreeTilesAndStrips(void);
 
 //scroll min and max values
 extern SDWORD scrollMinX, scrollMaxX, scrollMinY, scrollMaxY;

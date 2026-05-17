@@ -230,7 +230,7 @@ extern CONST_SYMBOL* asScrConstantTab;
 extern CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Set the current input buffer for the lexer */
-extern void scriptSetInputBuffer(const char* pBuffer, UDWORD size);
+void scriptSetInputBuffer(const char* pBuffer, UDWORD size);
 
 /* Set off the scenario file parser */
 #ifdef __cplusplus
@@ -242,37 +242,37 @@ int scr_parse(void);
 /* Give an error message */
 void scr_error(const char* pMessage, ...);
 
-extern void scriptGetErrorData(int* pLine, char** ppText);
+void scriptGetErrorData(int* pLine, char** ppText);
 
 /* Look up a type symbol */
-extern BOOL scriptLookUpType(char* pIdent, INTERP_TYPE* pType);
+BOOL scriptLookUpType(char* pIdent, INTERP_TYPE* pType);
 
 /* Add a new variable symbol */
-extern BOOL scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent);
+BOOL scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent);
 
 /* Add a new trigger symbol */
-extern BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line);
+BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line);
 
 /* Add a new event symbol */
-extern BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
+BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
 
 // Add the code to a defined event
-extern BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger);
+BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger);
 
 /* Look up a variable symbol */
-extern BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym);
+BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym);
 
 /* Look up a constant variable symbol */
-extern BOOL scriptLookUpConstant(char* pIdent, CONST_SYMBOL** ppsSym);
+BOOL scriptLookUpConstant(char* pIdent, CONST_SYMBOL** ppsSym);
 
 /* Lookup a trigger symbol */
-extern BOOL scriptLookUpTrigger(char* pIdent, TRIGGER_SYMBOL** ppsTrigger);
+BOOL scriptLookUpTrigger(char* pIdent, TRIGGER_SYMBOL** ppsTrigger);
 
 /* Lookup a callback trigger symbol */
-extern BOOL scriptLookUpCallback(char* pIdent, CALLBACK_SYMBOL** ppsCallback);
+BOOL scriptLookUpCallback(char* pIdent, CALLBACK_SYMBOL** ppsCallback);
 
 /* Lookup an event symbol */
-extern BOOL scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
+BOOL scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
 
 // return type
 
@@ -281,5 +281,5 @@ extern BOOL scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
 // The code block
 
 /* Look up a function symbol */
-extern BOOL scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym);
+BOOL scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym);
 

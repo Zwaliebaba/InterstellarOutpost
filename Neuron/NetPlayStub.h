@@ -212,9 +212,9 @@ extern void* glpDPL;
 // ========================================================================
 
 // Connection setup functions
-extern BOOL NETsetupModem(void** addr, char* Phoneno, UDWORD modemToUse);
-extern BOOL NETsetupTCPIP(void** addr, const char* machine);
-extern BOOL NETsetupSerial(void** addr, DWORD ComPort, DWORD BaudRate, DWORD StopBits, DWORD Parity, DWORD FlowControl);
+BOOL NETsetupModem(void** addr, char* Phoneno, UDWORD modemToUse);
+BOOL NETsetupTCPIP(void** addr, const char* machine);
+BOOL NETsetupSerial(void** addr, DWORD ComPort, DWORD BaudRate, DWORD StopBits, DWORD Parity, DWORD FlowControl);
 
 // IPX setup - inline stub (deprecated, not implemented in NetPlayCompat)
 inline BOOL NETsetupIPX(void** addr)
@@ -224,49 +224,49 @@ inline BOOL NETsetupIPX(void** addr)
 }
 
 // Initialization
-extern BOOL NETinit(NETPLAY_GUID g, BOOL bFirstCall);
-extern BOOL NETfindProtocol(BOOL Lob);
-extern BOOL NETselectProtocol(void* lpConnection);
+BOOL NETinit(NETPLAY_GUID g, BOOL bFirstCall);
+BOOL NETfindProtocol(BOOL Lob);
+BOOL NETselectProtocol(void* lpConnection);
 
 // Send/Receive
-extern BOOL NETsend(NETMSG* msg, DPID player, BOOL guarantee);
-extern BOOL NETbcast(NETMSG* msg, BOOL guarantee);
-extern BOOL NETrecv(NETMSG* msg);
+BOOL NETsend(NETMSG* msg, DPID player, BOOL guarantee);
+BOOL NETbcast(NETMSG* msg, BOOL guarantee);
+BOOL NETrecv(NETMSG* msg);
 
 // Session management
-extern HRESULT NETclose(void);
-extern HRESULT NETshutdown(void);
+HRESULT NETclose(void);
+HRESULT NETshutdown(void);
 
 // Statistics
-extern UDWORD NETgetBytesSent(void);
-extern UDWORD NETgetPacketsSent(void);
-extern UDWORD NETgetBytesRecvd(void);
-extern UDWORD NETgetPacketsRecvd(void);
-extern UDWORD NETgetRecentBytesSent(void);
-extern UDWORD NETgetRecentPacketsSent(void);
-extern UDWORD NETgetRecentBytesRecvd(void);
+UDWORD NETgetBytesSent(void);
+UDWORD NETgetPacketsSent(void);
+UDWORD NETgetBytesRecvd(void);
+UDWORD NETgetPacketsRecvd(void);
+UDWORD NETgetRecentBytesSent(void);
+UDWORD NETgetRecentPacketsSent(void);
+UDWORD NETgetRecentBytesRecvd(void);
 
 // Game flags
-extern DWORD NETgetGameFlagsUnjoined(UDWORD gameid, UDWORD flag);
-extern BOOL NETsetGameFlags(UDWORD flag, DWORD value);
-extern BOOL NEThaltJoining(void);
-extern BOOL NETfindGame(BOOL asynchronously);
-extern BOOL NETjoinGame(NETPLAY_GUID guidSessionInstance, char* playername);
-extern BOOL NEThostGame(char* SessionName, char* PlayerName, DWORD one, DWORD two, DWORD three, DWORD four, UDWORD plyrs);
+DWORD NETgetGameFlagsUnjoined(UDWORD gameid, UDWORD flag);
+BOOL NETsetGameFlags(UDWORD flag, DWORD value);
+BOOL NEThaltJoining(void);
+BOOL NETfindGame(BOOL asynchronously);
+BOOL NETjoinGame(NETPLAY_GUID guidSessionInstance, char* playername);
+BOOL NEThostGame(char* SessionName, char* PlayerName, DWORD one, DWORD two, DWORD three, DWORD four, UDWORD plyrs);
 
 // Network users
-extern BOOL NETuseNetwork(BOOL val);
-extern UDWORD NETplayerInfo(NETPLAY_GUID* guidinstance);
-extern BOOL NETchangePlayerName(UDWORD dpid, char* newName);
-extern BOOL NETgetLocalPlayerData(DPID dpid, void* pData, DWORD* pSize);
-extern BOOL NETgetGlobalPlayerData(DPID dpid, void* pData, DWORD* pSize);
-extern BOOL NETsetLocalPlayerData(DPID dpid, void* pData, DWORD size);
-extern BOOL NETsetGlobalPlayerData(DPID dpid, void* pData, DWORD size);
+BOOL NETuseNetwork(BOOL val);
+UDWORD NETplayerInfo(NETPLAY_GUID* guidinstance);
+BOOL NETchangePlayerName(UDWORD dpid, char* newName);
+BOOL NETgetLocalPlayerData(DPID dpid, void* pData, DWORD* pSize);
+BOOL NETgetGlobalPlayerData(DPID dpid, void* pData, DWORD* pSize);
+BOOL NETsetLocalPlayerData(DPID dpid, void* pData, DWORD size);
+BOOL NETsetGlobalPlayerData(DPID dpid, void* pData, DWORD size);
 
 // Logging
-extern BOOL NETlogEntry(const char* str, UDWORD a, UDWORD b);
-extern BOOL NETstopLogging(void);
-extern BOOL NETstartLogging(void);
+BOOL NETlogEntry(const char* str, UDWORD a, UDWORD b);
+BOOL NETstopLogging(void);
+BOOL NETstartLogging(void);
 
 // Audio capture/playback stubs (not implemented in UDP version)
 inline BOOL NETprocessAudioCapture(void) { return FALSE; }
@@ -284,11 +284,11 @@ inline BOOL NETqueueIncomingAudio(unsigned char* lpbSoundData, DWORD dwSoundByte
 inline BOOL NETshutdownAudioPlayback(void) { return FALSE; }
 
 // Encryption - declared extern, implemented in NetPlayCompat.cpp
-extern BOOL NETsetKey(UDWORD c1, UDWORD c2, UDWORD c3, UDWORD c4);
-extern NETMSG* NETmanglePacket(NETMSG* msg);
-extern void NETunmanglePacket(NETMSG* msg);
-extern BOOL NETmangleData(long* input, long* result, UDWORD dataSize);
-extern BOOL NETunmangleData(long* input, long* result, UDWORD dataSize);
+BOOL NETsetKey(UDWORD c1, UDWORD c2, UDWORD c3, UDWORD c4);
+NETMSG* NETmanglePacket(NETMSG* msg);
+void NETunmanglePacket(NETMSG* msg);
+BOOL NETmangleData(long* input, long* result, UDWORD dataSize);
+BOOL NETunmangleData(long* input, long* result, UDWORD dataSize);
 
 // Hash functions (keep functional)
 UDWORD NEThashFile(char* pFileName);
@@ -298,7 +298,7 @@ UDWORD NEThashBuffer(const uint8_t* pData, UDWORD size);
 // System message handler - provided by game code (Multiplay.cpp)
 // This callback is called by the networking layer to handle DirectPlay system messages
 // With networking disabled, this is never called but the game still provides an implementation
-extern BOOL DirectPlaySystemMessageHandler(void* msg);
+BOOL DirectPlaySystemMessageHandler(void* msg);
 
 // Macros for message building (unchanged)
 #define NetAddByte(m, pos, thing) \

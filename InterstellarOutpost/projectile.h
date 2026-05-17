@@ -79,11 +79,11 @@ SDWORD proj_GetLongRange(WEAPON_STATS* psStats, SDWORD dz);
 	)													\
 )														
 */
-extern UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* psTarget);
-extern BOOL gfxVisible(PROJ_OBJECT* psObj);
+UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* psTarget);
+BOOL gfxVisible(PROJ_OBJECT* psObj);
 
-extern BOOL justBeenHitByEW(BASE_OBJECT* psObj);
-extern void objectShimmy(BASE_OBJECT* psObj);
+BOOL justBeenHitByEW(BASE_OBJECT* psObj);
+void objectShimmy(BASE_OBJECT* psObj);
 
 
 #endif	/* _PROJECTILE_H_ */

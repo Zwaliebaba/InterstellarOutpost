@@ -25,18 +25,18 @@
 #define MOVESHUFFLE			12
 #define MOVEROUTESHUFFLE	13
 
-extern BOOL blockingTile(UDWORD x, UDWORD y, UDWORD mask);
+BOOL blockingTile(UDWORD x, UDWORD y, UDWORD mask);
 
-extern void FindPath(SDWORD StartX, SDWORD StartY, SDWORD DestinationX, SDWORD DestinationY, MOVE_CONTROL* MoveData, uint8_t Mask);
-extern SDWORD WallHug(PATH_POINT* WallPoints, int8_t DirectionAdjustment, SDWORD StartX, SDWORD StartY, SDWORD EndX, SDWORD EndY, SDWORD Direction,
+void FindPath(SDWORD StartX, SDWORD StartY, SDWORD DestinationX, SDWORD DestinationY, MOVE_CONTROL* MoveData, uint8_t Mask);
+SDWORD WallHug(PATH_POINT* WallPoints, int8_t DirectionAdjustment, SDWORD StartX, SDWORD StartY, SDWORD EndX, SDWORD EndY, SDWORD Direction,
                       uint8_t Mask);
-extern BOOL LineOfSight(SDWORD StartX, SDWORD StartY, SDWORD EndX, SDWORD EndY, uint8_t Mask);
-extern BOOL MovementUpdate(BASE_OBJECT* Obj, MOVE_CONTROL* MoveData);
-extern BOOL NewMovementUpdate(BASE_OBJECT* Obj, MOVE_CONTROL* MoveData);
+BOOL LineOfSight(SDWORD StartX, SDWORD StartY, SDWORD EndX, SDWORD EndY, uint8_t Mask);
+BOOL MovementUpdate(BASE_OBJECT* Obj, MOVE_CONTROL* MoveData);
+BOOL NewMovementUpdate(BASE_OBJECT* Obj, MOVE_CONTROL* MoveData);
 /* Turn towards a target */
-extern void TurnToTarget(BASE_OBJECT* Obj, MOVE_CONTROL* MoveData, UDWORD tarX, UDWORD tarY);
+void TurnToTarget(BASE_OBJECT* Obj, MOVE_CONTROL* MoveData, UDWORD tarX, UDWORD tarY);
 /* Return the difference in directions */
-extern UDWORD dirDiff(SDWORD start, SDWORD end);
+UDWORD dirDiff(SDWORD start, SDWORD end);
 
 #define POS	0
 #define NEG 1

@@ -45,18 +45,18 @@ struct FORCE
 extern FORCE Force;														// the selected force.
 
 //  Force defs.
-extern BOOL removeFromForce(UDWORD number);					// remove a droid from force
-extern BOOL addToForce(const DROID_TEMPLATE* templ);			// add a droid (templ) to force
-extern void useTheForce(BOOL bAddTempl);					// place the force in the game
-extern BOOL loadForce(char* name);
+BOOL removeFromForce(UDWORD number);					// remove a droid from force
+BOOL addToForce(const DROID_TEMPLATE* templ);			// add a droid (templ) to force
+void useTheForce(BOOL bAddTempl);					// place the force in the game
+BOOL loadForce(char* name);
 
 // stat defs
-extern SAVEDPLAYERSTATS defaultMultiStats(char* sFName, char* sPlayerName, PLAYERSTATS* playerStats);	// to disk 
-extern BOOL loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats);					// form disk
-extern PLAYERSTATS getMultiStats(UDWORD player, BOOL bLocal);									// get from net
-extern BOOL setMultiStats(DWORD playerDPID, PLAYERSTATS plStats, BOOL bLocal);			// send to net.
-extern void updateMultiStatsDamage(UDWORD attacker, UDWORD defender, UDWORD inflicted);
-extern void updateMultiStatsGames(void);
-extern void updateMultiStatsWins(void);
-extern void updateMultiStatsLoses(void);
-extern void updateMultiStatsKills(BASE_OBJECT* psKilled, UDWORD player);
+SAVEDPLAYERSTATS defaultMultiStats(char* sFName, char* sPlayerName, PLAYERSTATS* playerStats);	// to disk 
+BOOL loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats);					// form disk
+PLAYERSTATS getMultiStats(UDWORD player, BOOL bLocal);									// get from net
+BOOL setMultiStats(DWORD playerDPID, PLAYERSTATS plStats, BOOL bLocal);			// send to net.
+void updateMultiStatsDamage(UDWORD attacker, UDWORD defender, UDWORD inflicted);
+void updateMultiStatsGames(void);
+void updateMultiStatsWins(void);
+void updateMultiStatsLoses(void);
+void updateMultiStatsKills(BASE_OBJECT* psKilled, UDWORD player);

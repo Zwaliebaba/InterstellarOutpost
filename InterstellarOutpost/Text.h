@@ -505,7 +505,7 @@ enum _fixed_str_id
 extern STR_RES* psStringRes;
 
 /* Initialize the string system */
-extern BOOL stringsInitialize(void);
+BOOL stringsInitialize(void);
 
 /* Shut down the string system */
-extern void stringsShutDown(void);
+void stringsShutDown(void);

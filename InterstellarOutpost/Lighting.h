@@ -27,19 +27,19 @@ struct LIGHT
   UDWORD colour;
 };
 
-extern void processLight(LIGHT* psLight);
+void processLight(LIGHT* psLight);
 //extern void	initLighting( void );
-extern void initLighting(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2);
-extern void lightValueForTile(UDWORD tileX, UDWORD tileY);
-extern void calcTileIllum(UDWORD tileX, UDWORD tileY);
-extern void doBuildingLights(void);
+void initLighting(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2);
+void lightValueForTile(UDWORD tileX, UDWORD tileY);
+void calcTileIllum(UDWORD tileX, UDWORD tileY);
+void doBuildingLights(void);
 extern iVector theSun;
-extern UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWORD* pSpecular);
-extern void calcDroidIllumination(DROID* psDroid);
+UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWORD* pSpecular);
+void calcDroidIllumination(DROID* psDroid);
 //darkens down the tiles that are outside the scroll limits
-extern void setScrollLimitLighting(void);
+void setScrollLimitLighting(void);
 
 #ifdef ALEXM
-extern void	findSunVector( void );
-extern void	showSunOnTile(UDWORD x, UDWORD y);
+void	findSunVector( void );
+void	showSunOnTile(UDWORD x, UDWORD y);
 #endif

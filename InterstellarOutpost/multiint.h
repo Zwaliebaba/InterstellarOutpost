@@ -3,22 +3,22 @@
 #include "NetPlayStub.h"
 #include "WidgBase.h"
 
-extern void runConnectionScreen(void);
-extern BOOL startConnectionScreen(void);
+void runConnectionScreen(void);
+BOOL startConnectionScreen(void);
 
-extern void runGameFind(void);
-extern void startGameFind(void);
+void runGameFind(void);
+void startGameFind(void);
 
-extern void runMultiOptions(void);
-extern BOOL startMultiOptions(BOOL bReenter);
-extern void frontendMultiMessages(void);
+void runMultiOptions(void);
+BOOL startMultiOptions(BOOL bReenter);
+void frontendMultiMessages(void);
 
-extern void runForceSelect(void);
-extern BOOL startForceSelect(void);
+void runForceSelect(void);
+BOOL startForceSelect(void);
 
-extern BOOL chooseColour(UDWORD);
+BOOL chooseColour(UDWORD);
 
-extern BOOL addMultiBut(W_SCREEN* screen, UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD width, UDWORD height, UDWORD tipres, UDWORD norm,
+BOOL addMultiBut(W_SCREEN* screen, UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD width, UDWORD height, UDWORD tipres, UDWORD norm,
                         UDWORD hi, BOOL showmouseover);
 extern char sForceName[256];
 extern char sPlayer[128];

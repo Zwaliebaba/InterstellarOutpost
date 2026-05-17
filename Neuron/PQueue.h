@@ -23,16 +23,16 @@ struct QUEUE
   QUEUE_CLEAR_FUNC pfClearFunc;
 };
 
-extern BOOL queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR_FUNC pfClearFunc);
-extern void queue_Destroy(QUEUE* pQueue);
-extern void queue_Clear(QUEUE* pQueue);
+BOOL queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR_FUNC pfClearFunc);
+void queue_Destroy(QUEUE* pQueue);
+void queue_Clear(QUEUE* pQueue);
 
-extern void queue_Enqueue(QUEUE* pQueue, void* psElement, int iPriority);
-extern void* queue_Dequeue(QUEUE* pQueue);
-extern QUEUE_NODE* queue_FindElement(QUEUE* pQueue, void* psElement);
-extern BOOL queue_RemoveElement(QUEUE* pQueue, void* psElement);
-extern void* queue_GetHead(QUEUE* pQueue);
-extern void* queue_GetNext(QUEUE* pQueue);
-extern BOOL queue_RemoveCurrent(QUEUE* pQueue);
-extern BOOL queue_RemoveNode(QUEUE* pQueue, QUEUE_NODE* psNode);
-extern SDWORD queue_GetFreeElements(QUEUE* pQueue);
+void queue_Enqueue(QUEUE* pQueue, void* psElement, int iPriority);
+void* queue_Dequeue(QUEUE* pQueue);
+QUEUE_NODE* queue_FindElement(QUEUE* pQueue, void* psElement);
+BOOL queue_RemoveElement(QUEUE* pQueue, void* psElement);
+void* queue_GetHead(QUEUE* pQueue);
+void* queue_GetNext(QUEUE* pQueue);
+BOOL queue_RemoveCurrent(QUEUE* pQueue);
+BOOL queue_RemoveNode(QUEUE* pQueue, QUEUE_NODE* psNode);
+SDWORD queue_GetFreeElements(QUEUE* pQueue);

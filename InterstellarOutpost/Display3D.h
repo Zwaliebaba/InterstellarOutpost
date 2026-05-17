@@ -12,51 +12,51 @@
 extern BOOL xInOrder, yInOrder, yBeforeX, spinScene;
 
 extern UDWORD mapX, mapY;
-extern void setViewAngle(SDWORD angle);
-extern UDWORD getViewDistance(void);
-extern void setViewDistance(UDWORD dist);
+void setViewAngle(SDWORD angle);
+UDWORD getViewDistance(void);
+void setViewDistance(UDWORD dist);
 extern BOOL radarOnScreen;
-extern void scaleMatrix(UDWORD percent);
-extern void setViewPos(UDWORD x, UDWORD y, BOOL Pan);
-extern void getPlayerPos(SDWORD* px, SDWORD* py);
-extern void setPlayerPos(SDWORD x, SDWORD y);
-extern void disp3d_setView(iView* newView);
-extern void disp3d_getView(iView* newView);
+void scaleMatrix(UDWORD percent);
+void setViewPos(UDWORD x, UDWORD y, BOOL Pan);
+void getPlayerPos(SDWORD* px, SDWORD* py);
+void setPlayerPos(SDWORD x, SDWORD y);
+void disp3d_setView(iView* newView);
+void disp3d_getView(iView* newView);
 
-extern void draw3DScene(void);
-extern void renderDroid(DROID* psDroid);
-extern void renderStructure(STRUCTURE* psStructure);
-extern void renderFeature(FEATURE* psFeature);
-extern void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp);
-extern void drawTerrainTile(UDWORD i, UDWORD j);	//fast version - optimised
+void draw3DScene(void);
+void renderDroid(DROID* psDroid);
+void renderStructure(STRUCTURE* psStructure);
+void renderFeature(FEATURE* psFeature);
+void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp);
+void drawTerrainTile(UDWORD i, UDWORD j);	//fast version - optimised
 void drawTerrainWaterTile(UDWORD i, UDWORD j);
-extern void drawTexturedTile(UDWORD i, UDWORD j);
-extern void renderProjectile(PROJ_OBJECT* psCurr);
-extern void renderAnimComponent(COMPONENT_OBJECT* psObj);
-extern void renderDeliveryPoint(FLAG_POSITION* psPosition);
-extern void debugToggleSensorDisplay(void);
+void drawTexturedTile(UDWORD i, UDWORD j);
+void renderProjectile(PROJ_OBJECT* psCurr);
+void renderAnimComponent(COMPONENT_OBJECT* psObj);
+void renderDeliveryPoint(FLAG_POSITION* psPosition);
+void debugToggleSensorDisplay(void);
 
-extern void displayFeatures(void);
-extern void displayStaticObjects(void);
-extern void displayDynamicObjects(void);
-extern void displayProximityMsgs(void);
-extern void displayDelivPoints(void);
-extern void calcScreenCoords(DROID* psDroid);
-extern void toggleReloadBarDisplay(void);
-extern void toggleEnergyBars(void);
+void displayFeatures(void);
+void displayStaticObjects(void);
+void displayDynamicObjects(void);
+void displayProximityMsgs(void);
+void displayDelivPoints(void);
+void calcScreenCoords(DROID* psDroid);
+void toggleReloadBarDisplay(void);
+void toggleEnergyBars(void);
 
-extern BOOL doWeDrawRadarBlips(void);
-extern BOOL doWeDrawProximitys(void);
-extern void setBlipDraw(BOOL val);
-extern void setProximityDraw(BOOL val);
-extern void renderShadow(DROID* psDroid, iIMDShape* psShadowIMD);
+BOOL doWeDrawRadarBlips(void);
+BOOL doWeDrawProximitys(void);
+void setBlipDraw(BOOL val);
+void setProximityDraw(BOOL val);
+void renderShadow(DROID* psDroid, iIMDShape* psShadowIMD);
 
-extern UDWORD getSuggestedPitch(void);
+UDWORD getSuggestedPitch(void);
 
-extern BOOL clipXY(SDWORD x, SDWORD y);
+BOOL clipXY(SDWORD x, SDWORD y);
 
-extern int init3DView(void);
-extern void initViewPosition(void);
+int init3DView(void);
+void initViewPosition(void);
 extern iView g_player, camera;
 extern iVector imdRot;
 extern UDWORD distance;
@@ -77,17 +77,17 @@ extern BOOL gouraudShading;
 extern UDWORD worldAngle;
 extern UDWORD stepIndex;
 //extern void	assignSensorTarget( DROID *psDroid );
-extern void assignSensorTarget(BASE_OBJECT* psObj);
-extern void assignDestTarget(void);
-extern void processSensorTarget(void);
-extern void setEnergyBarDisplay(BOOL val);
-extern UDWORD getWaterTileNum(void);
-extern void setUnderwaterTile(UDWORD num);
-extern UDWORD getRubbleTileNum(void);
-extern void setRubbleTile(UDWORD num);
+void assignSensorTarget(BASE_OBJECT* psObj);
+void assignDestTarget(void);
+void processSensorTarget(void);
+void setEnergyBarDisplay(BOOL val);
+UDWORD getWaterTileNum(void);
+void setUnderwaterTile(UDWORD num);
+UDWORD getRubbleTileNum(void);
+void setRubbleTile(UDWORD num);
 
-extern SDWORD getCentreX(void);
-extern SDWORD getCentreZ(void);
+SDWORD getCentreX(void);
+SDWORD getCentreZ(void);
 
 extern SDWORD mouseTileX, mouseTileY;
 extern BOOL yBeforeX;
@@ -127,10 +127,10 @@ struct SVMESH
 extern SVMESH tileScreenInfo[LAND_YGRD][LAND_XGRD];
 
 /* load IMDs AFTER RESOURCE FILE */
-extern BOOL loadExtraIMDs(void);
+BOOL loadExtraIMDs(void);
 
 /*returns the graphic ID for a droid rank*/
-extern UDWORD getDroidRankGraphic(DROID* psDroid);
+UDWORD getDroidRankGraphic(DROID* psDroid);
 
 #define	BASE_MUZZLE_FLASH_DURATION	(GAME_TICKS_PER_SEC/10)
 #define	EFFECT_MUZZLE_ADDITIVE		128

@@ -58,31 +58,31 @@ struct LEVEL_DATASET
 extern LEVEL_DATASET* psLevels;
 
 // parse a level description data file
-extern BOOL levParse(const std::wstring& levelData);
+BOOL levParse(const std::wstring& levelData);
 
 BOOL levInitialize(void);
 
 // shutdown the level system
-extern void levShutDown(void);
+void levShutDown(void);
 
 // load up the base data set for a level (used by savegames)
-extern BOOL levLoadBaseData(const char* pName);
+BOOL levLoadBaseData(const char* pName);
 
 // load up the data for a level
-extern BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType);
+BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType);
 
 // find the level dataset
-extern BOOL levFindDataSet(const char* pName, LEVEL_DATASET** ppsDataSet);
+BOOL levFindDataSet(const char* pName, LEVEL_DATASET** ppsDataSet);
 
 // free the currently loaded dataset
-extern BOOL levReleaseAll(void);
+BOOL levReleaseAll(void);
 
 // free the data for the current mission
-extern BOOL levReleaseMissionData(void);
+BOOL levReleaseMissionData(void);
 
 //get the type of level currently being loaded of GTYPE type
-extern SDWORD getLevelLoadType(void);
+SDWORD getLevelLoadType(void);
 
-extern const char* getLevelName(void);
+const char* getLevelName(void);
 
 #endif

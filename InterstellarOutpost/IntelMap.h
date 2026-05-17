@@ -19,14 +19,14 @@ extern TEXT_DISPLAY currentTextDisplay;
 
 /* Add the Intelligence Map widgets to the widget screen */
 //extern BOOL intAddIntelMap(BOOL playCurrent);
-extern BOOL intAddIntelMap(void);
+BOOL intAddIntelMap(void);
 /*Add the 3D world view for the current message */
-extern BOOL intAddMessageView(MESSAGE* psMessage);
+BOOL intAddMessageView(MESSAGE* psMessage);
 /* Remove the Message View from the Intelligence screen */
-extern void intRemoveMessageView(BOOL animated);
+void intRemoveMessageView(BOOL animated);
 
 /* Process return codes from the Intelligence Map */
-extern void intProcessIntelMap(UDWORD id);
+void intProcessIntelMap(UDWORD id);
 /* Process return code from the Message View for Tutorial Mode*/
 //extern void intProcessMessageView(UDWORD id);
 
@@ -35,10 +35,10 @@ extern void intProcessIntelMap(UDWORD id);
 //extern void intelMapView(BOOL forward);
 
 /* Remove the Intelligence Map widgets from the screen */
-extern void intRemoveIntelMap(void);
+void intRemoveIntelMap(void);
 
 /* Remove the Intelligence Map widgets from the screen without animation*/
-extern void intRemoveIntelMapNoAnim(void);
+void intRemoveIntelMapNoAnim(void);
 
 //initialise the text display stats for the current message
 //extern void initTextDisplay(MESSAGE *psMessage, UDWORD fontID, UWORD fontColour);
@@ -47,18 +47,18 @@ extern void intRemoveIntelMapNoAnim(void);
 //extern void scrollMessage(STRING *pText, UDWORD startX, UDWORD endX, UDWORD y, UDWORD gap);
 
 /*sets psCurrentMsg for the Intelligence screen*/
-extern void setCurrentMsg(void);
+void setCurrentMsg(void);
 
 /*sets which states need to be paused when the intelligence screen is up*/
-extern void setIntelligencePauseState(void);
+void setIntelligencePauseState(void);
 /*resets the pause states */
-extern void resetIntelligencePauseState(void);
+void resetIntelligencePauseState(void);
 
 // tell the intelligence screen to play this message immediately
-extern void displayImmediateMessage(MESSAGE* psMessage);
+void displayImmediateMessage(MESSAGE* psMessage);
 
 // return whether a message is immediate
-extern BOOL messageIsImmediate(void);
+BOOL messageIsImmediate(void);
 /*sets the flag*/
-extern void setMessageImmediate(BOOL state);
+void setMessageImmediate(BOOL state);
 

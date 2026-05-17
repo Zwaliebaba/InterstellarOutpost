@@ -26,38 +26,38 @@ struct GRID_ARRAY
 //extern GRID_ARRAY	*apsMapGrid[GRID_WIDTH][GRID_HEIGHT];
 
 // initialise the grid system
-extern BOOL gridInitialize(void);
+BOOL gridInitialize(void);
 
 // shutdown the grid system
-extern void gridShutDown(void);
+void gridShutDown(void);
 
 //clear the grid of everything on it
-extern void gridClear(void);
+void gridClear(void);
 
 // reset the grid system
-extern void gridReset(void);
+void gridReset(void);
 
 // add an object to the grid system
-extern void gridAddObject(BASE_OBJECT* psObj);
+void gridAddObject(BASE_OBJECT* psObj);
 
 // move an object within the grid
 // oldX,oldY are the old position of the object in world coords
-extern void gridMoveObject(BASE_OBJECT* psObj, SDWORD oldX, SDWORD oldY);
+void gridMoveObject(BASE_OBJECT* psObj, SDWORD oldX, SDWORD oldY);
 
 // remove an object from the grid system
-extern void gridRemoveObject(BASE_OBJECT* psObj);
+void gridRemoveObject(BASE_OBJECT* psObj);
 
 // compact some of the grid arrays
-extern void gridGarbageCollect(void);
+void gridGarbageCollect(void);
 
 // Display all the grid's an object is a member of
-extern void gridDisplayCoverage(BASE_OBJECT* psObj);
+void gridDisplayCoverage(BASE_OBJECT* psObj);
 
 // initialise the grid system to start iterating through units that
 // could affect a location (x,y in world coords)
-extern void gridStartIterate(SDWORD x, SDWORD y);
+void gridStartIterate(SDWORD x, SDWORD y);
 
 // get the next object that could affect a location,
 // should only be called after gridStartIterate
-extern BASE_OBJECT* gridIterate(void);
+BASE_OBJECT* gridIterate(void);
 

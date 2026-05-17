@@ -35,11 +35,11 @@ extern iTexPage _TEX_PAGE[iV_TEX_MAX];
 
 //*************************************************************************
 
-extern int pie_AddNativeTextureToTexPages(IDirect3DTexture9* pTexture, UDWORD width, UDWORD height, const char* filename, int type, iBool bResource);
-extern int  pie_FindTexturePage(const char* filename);
-extern void pie_TexInit(void);
-extern void pie_TexShutDown(void);
+int pie_AddNativeTextureToTexPages(IDirect3DTexture9* pTexture, UDWORD width, UDWORD height, const char* filename, int type, iBool bResource);
+int  pie_FindTexturePage(const char* filename);
+void pie_TexInit(void);
+void pie_TexShutDown(void);
 
-extern BOOL iV_IsPower2(UDWORD Value);
+BOOL iV_IsPower2(UDWORD Value);
 
 #endif

@@ -21,13 +21,13 @@ struct BRIDGE_INFO
 };
 
 /* Establishes whether a bridge could be built along the coordinates given */
-extern BOOL bridgeValid(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY);
+BOOL bridgeValid(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY);
 /* Draws a wall section - got to be in world matrix context thogh! */
-extern BOOL renderBridgeSection(const STRUCTURE* _psStructure);
+BOOL renderBridgeSection(const STRUCTURE* _psStructure);
 /* Will provide you with everything you ever wanted to know about your bridge but were afraid to ask */
-extern void getBridgeInfo(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY, BRIDGE_INFO* info);
+void getBridgeInfo(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY, BRIDGE_INFO* info);
 
 /* FIX ME - this is used in debug to test the bridge build code */
-extern void testBuildBridge(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY);
+void testBuildBridge(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY);
 
 #endif

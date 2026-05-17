@@ -74,7 +74,7 @@ using PSBSPTREENODE = BSPTREENODE*;
 
 #define SPLITTING_ERROR (-1)
 
-extern void GetRealCameraPos(OBJPOS* Camera, SDWORD Distance, iVector* CameraLoc);
+void GetRealCameraPos(OBJPOS* Camera, SDWORD Distance, iVector* CameraLoc);
 
 PSBSPTREENODE InitNode(PSBSPTREENODE psBSPNode);
 

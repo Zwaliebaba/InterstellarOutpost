@@ -27,40 +27,40 @@ struct PLAYER_POWER
 };
 
 /*allocate the space for the playerPower*/
-extern BOOL allocPlayerPower(void);
+BOOL allocPlayerPower(void);
 
 /*clear the playerPower */
-extern void clearPlayerPower(void);
+void clearPlayerPower(void);
 
 /*initialise the PlayerPower list */
 //extern initPlayerPower(void);
 
 /*reset the power levels when a power_gen or resource_extractor is destroyed */
-extern BOOL resetPlayerPower(UDWORD player, STRUCTURE* psStruct);
+BOOL resetPlayerPower(UDWORD player, STRUCTURE* psStruct);
 
 /*Free the space used for playerPower */
-extern void releasePlayerPower(void);
+void releasePlayerPower(void);
 
 /*check the available power*/
-extern BOOL checkPower(UDWORD player, UDWORD quantity, BOOL playAudio);
+BOOL checkPower(UDWORD player, UDWORD quantity, BOOL playAudio);
 
 /*subtract the power required */
-extern BOOL usePower(UDWORD player, UDWORD quantity);
+BOOL usePower(UDWORD player, UDWORD quantity);
 
 //return the power when a structure/droid is deliberately destroyed
-extern void addPower(UDWORD player, UDWORD quantity);
+void addPower(UDWORD player, UDWORD quantity);
 
 /* Each Resource Extractor yields EXTRACT_POINTS per second until there are none
    left in the resource. */
 //extern void updateExtractedPower(STRUCTURE	*psBuilding);
-extern UDWORD updateExtractedPower(STRUCTURE* psBuilding);
+UDWORD updateExtractedPower(STRUCTURE* psBuilding);
 
 /* Update current power based on what was extracted during the last cycle and 
    what Power Generators exist */
-extern void updatePlayerPower(UDWORD player);
+void updatePlayerPower(UDWORD player);
 
 // used in multiplayer to force power levels.
-extern void setPower(UDWORD player, UDWORD avail);
+void setPower(UDWORD player, UDWORD avail);
 
 /*resets the power levels for all players when power is turned back on*/
 void powerCalc(BOOL on);
@@ -72,33 +72,33 @@ void setPlayerPower(UDWORD power, UDWORD player);
 void newGameInitPower(void);
 
 //informs the power array that a Object has been destroyed
-extern void powerDestroyObject(BASE_OBJECT* psObject);
+void powerDestroyObject(BASE_OBJECT* psObject);
 
 //extern void spreadPower(uint8_t player);
 /*accrue the power in the facilities that require it*/
-extern BOOL accruePower(BASE_OBJECT* psObject);
+BOOL accruePower(BASE_OBJECT* psObject);
 //returns the relevant list based on OffWorld or OnWorld for the accruePower function
 //extern STRUCTURE* powerUpdateStructList(uint8_t player);
 
 /*inform the players power struct that the last Object to receive power has changed*/
-extern void updateLastPowered(BASE_OBJECT* psObject, uint8_t player);
+void updateLastPowered(BASE_OBJECT* psObject, uint8_t player);
 
 /*	Returns the next res. Ext. in the list from the one passed in. returns 1st one
 	in list if passed in is NULL and NULL if there's none?
 */
-extern STRUCTURE* getRExtractor(STRUCTURE* psStruct);
+STRUCTURE* getRExtractor(STRUCTURE* psStruct);
 
 /*checks if the object to be powered next - returns TRUE if power*/
-extern BOOL getLastPowered(BASE_OBJECT* psStructure);
+BOOL getLastPowered(BASE_OBJECT* psStructure);
 
 /*defines which structure types draw power - returns TRUE if use power*/
-extern BOOL structUsesPower(STRUCTURE* psStruct);
+BOOL structUsesPower(STRUCTURE* psStruct);
 /*defines which droid types draw power - returns TRUE if use power*/
-extern BOOL droidUsesPower(DROID* psDroid);
+BOOL droidUsesPower(DROID* psDroid);
 
 //won't bother with this on PSX unless starts being used too much!
 //this is a check cos there is a problem with the power but not sure where!!
-extern void powerCheck(BOOL bBeforePowerUsed, uint8_t player);
+void powerCheck(BOOL bBeforePowerUsed, uint8_t player);
 
 extern PLAYER_POWER* asPower[MAX_PLAYERS];
 

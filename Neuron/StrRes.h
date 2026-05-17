@@ -39,41 +39,41 @@ struct STR_RES
 };
 
 /* Create a string resource object */
-extern BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext);
+BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext);
 
 /* Release a string resource object */
-extern void strresDestroy(STR_RES* psRes);
+void strresDestroy(STR_RES* psRes);
 
 /* Release the id strings, but not the strings themselves,
  * (they can be accessed only by id number).
  */
-extern void strresReleaseIDStrings(STR_RES* psRes);
+void strresReleaseIDStrings(STR_RES* psRes);
 
 /* Load a list of string ID's from a memory buffer
  * id == 0 should be a default string which is returned if the
  * requested string is not found.
  */
-extern BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID);
+BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID);
 
 /* Return the ID number for an ID string */
-extern BOOL strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum);
+BOOL strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum);
 
 /* Return the stored ID string that matches the string passed in */
-extern BOOL strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID);
+BOOL strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID);
 
 /* Get the string from an ID number */
-extern char* strresGetString(STR_RES* psRes, UDWORD id);
+char* strresGetString(STR_RES* psRes, UDWORD id);
 
 /* Load a string resource file (a flat JSON object of id -> text) */
-extern BOOL strresLoad(STR_RES* psRes, const char* pData, UDWORD size);
+BOOL strresLoad(STR_RES* psRes, const char* pData, UDWORD size);
 
 /* Return the the length of a STRING */
-extern UDWORD stringLen(const char * pStr);
+UDWORD stringLen(const char * pStr);
 
 /* Copy a STRING */
-extern void stringCpy(char * pDest, const char * pSrc);
+void stringCpy(char * pDest, const char * pSrc);
 
 /* Get the ID number for a string*/
-extern UDWORD strresGetIDfromString(const STR_RES * psRes, const char * pString);
+UDWORD strresGetIDfromString(const STR_RES * psRes, const char * pString);
 
 #endif

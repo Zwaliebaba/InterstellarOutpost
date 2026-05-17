@@ -30,49 +30,49 @@ extern UDWORD aClusterAttacked[CLUSTER_MAX];
 extern uint8_t aClusterInfo[CLUSTER_MAX];
 
 // initialise the cluster system
-extern void clustInitialize(void);
+void clustInitialize(void);
 
 // update routine for the cluster system
-extern void clusterUpdate(void);
+void clusterUpdate(void);
 
 // tell the cluster system about a new droid
-extern void clustNewDroid(DROID* psDroid);
+void clustNewDroid(DROID* psDroid);
 
 // tell the cluster system about a new structure
-extern void clustNewStruct(STRUCTURE* psStruct);
+void clustNewStruct(STRUCTURE* psStruct);
 
 // update the cluster information for an object
-extern void clustUpdateObject(BASE_OBJECT* psObj);
+void clustUpdateObject(BASE_OBJECT* psObj);
 
 // update all objects from a list belonging to a specific cluster
-extern void clustUpdateCluster(ObjectList<STRUCTURE>& psList, SDWORD cluster);
+void clustUpdateCluster(ObjectList<STRUCTURE>& psList, SDWORD cluster);
 
 // remove an object from the cluster system
-extern void clustRemoveObject(BASE_OBJECT* psObj);
+void clustRemoveObject(BASE_OBJECT* psObj);
 
 // display the current clusters
-extern void clustDisplay(void);
+void clustDisplay(void);
 
 // tell the cluster system that an objects visibility has changed
-extern void clustObjectSeen(BASE_OBJECT* psObj, BASE_OBJECT* psViewer);
+void clustObjectSeen(BASE_OBJECT* psObj, BASE_OBJECT* psViewer);
 
 // tell the cluster system that an object has been attacked
-extern void clustObjectAttacked(BASE_OBJECT* psObj);
+void clustObjectAttacked(BASE_OBJECT* psObj);
 
 // get the cluster ID for an object
-extern SDWORD clustGetClusterID(BASE_OBJECT* psObj);
+SDWORD clustGetClusterID(BASE_OBJECT* psObj);
 
 // get the actual cluster number from a cluster ID
-extern SDWORD clustGetClusterFromID(SDWORD clusterID);
+SDWORD clustGetClusterFromID(SDWORD clusterID);
 
 // find the center of a cluster
-extern void clustGetCenter(BASE_OBJECT* psObj, SDWORD* px, SDWORD* py);
+void clustGetCenter(BASE_OBJECT* psObj, SDWORD* px, SDWORD* py);
 
 // initialise iterating a cluster
-extern void clustInitIterate(SDWORD clusterID);
+void clustInitIterate(SDWORD clusterID);
 
 // iterate a cluster
-extern BASE_OBJECT* clustIterate(void);
+BASE_OBJECT* clustIterate(void);
 
 // reset the visibility for all clusters for a particular player
-extern void clustResetVisibility(SDWORD player);
+void clustResetVisibility(SDWORD player);

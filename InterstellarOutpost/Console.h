@@ -41,26 +41,26 @@ struct CONSOLE_MESSAGE
 
 extern char ConsoleString[MAX_CONSOLE_TMP_STRING_LENGTH];
 
-extern void consolePrintf(const char* layout, ...);
-extern BOOL addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType);
-extern void updateConsoleMessages(void);
-extern void initConsoleMessages(void);
-extern void setConsoleMessageDuration(UDWORD time);
-extern void removeTopConsoleMessage(void);
-extern void displayConsoleMessages(void);
-extern void flushConsoleMessages(void);
-extern void setConsoleBackdropStatus(BOOL state);
-extern void enableConsoleDisplay(BOOL state);
-extern BOOL getConsoleDisplayStatus(void);
-extern void setDefaultConsoleJust(CONSOLE_TEXT_JUSTIFICATION defJ);
-extern void setConsoleSizePos(UDWORD x, UDWORD y, UDWORD width);
-extern void setConsolePermanence(BOOL state, BOOL bClearOld);
-extern BOOL mouseOverConsoleBox(void);
-extern UDWORD getNumberConsoleMessages(void);
-extern void setConsoleLineInfo(UDWORD vis);
-extern UDWORD getConsoleLineInfo(void);
-extern void permitNewConsoleMessages(BOOL allow);
-extern void toggleConsoleDrop(void);
+void consolePrintf(const char* layout, ...);
+BOOL addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType);
+void updateConsoleMessages(void);
+void initConsoleMessages(void);
+void setConsoleMessageDuration(UDWORD time);
+void removeTopConsoleMessage(void);
+void displayConsoleMessages(void);
+void flushConsoleMessages(void);
+void setConsoleBackdropStatus(BOOL state);
+void enableConsoleDisplay(BOOL state);
+BOOL getConsoleDisplayStatus(void);
+void setDefaultConsoleJust(CONSOLE_TEXT_JUSTIFICATION defJ);
+void setConsoleSizePos(UDWORD x, UDWORD y, UDWORD width);
+void setConsolePermanence(BOOL state, BOOL bClearOld);
+BOOL mouseOverConsoleBox(void);
+UDWORD getNumberConsoleMessages(void);
+void setConsoleLineInfo(UDWORD vis);
+UDWORD getConsoleLineInfo(void);
+void permitNewConsoleMessages(BOOL allow);
+void toggleConsoleDrop(void);
 
 /* Basic wrapper to sprintf - allows convenient printf style game info to be displayed */
 

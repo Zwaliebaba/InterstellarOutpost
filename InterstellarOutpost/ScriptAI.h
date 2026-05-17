@@ -8,67 +8,67 @@
 #define _scriptai_h
 
 // Add a droid to a group
-extern BOOL scrGroupAddDroid(void);
+BOOL scrGroupAddDroid(void);
 
 // Add droids in an area to a group
-extern BOOL scrGroupAddArea(void);
+BOOL scrGroupAddArea(void);
 
 // Add groupless droids in an area to a group 
-extern BOOL scrGroupAddAreaNoGroup(void);
+BOOL scrGroupAddAreaNoGroup(void);
 
 // Move the droids from one group to another
-extern BOOL scrGroupAddGroup(void);
+BOOL scrGroupAddGroup(void);
 
 // check if a droid is a member of a group
-extern BOOL scrGroupMember(void);
+BOOL scrGroupMember(void);
 
 // return number of idle droids in group.
-extern BOOL scrIdleGroup(void);
+BOOL scrIdleGroup(void);
 
 // initialise iterating a groups members
-extern BOOL scrInitIterateGroup(void);
+BOOL scrInitIterateGroup(void);
 
 // iterate through a groups members
-extern BOOL scrIterateGroup(void);
+BOOL scrIterateGroup(void);
 
 // remove a droid from a group
-extern BOOL scrDroidLeaveGroup(void);
+BOOL scrDroidLeaveGroup(void);
 
 // Give a group an order
-extern BOOL scrOrderGroup(void);
+BOOL scrOrderGroup(void);
 
 // Give a group an order to a location
-extern BOOL scrOrderGroupLoc(void);
+BOOL scrOrderGroupLoc(void);
 
 // Give a group an order to an object
-extern BOOL scrOrderGroupObj(void);
+BOOL scrOrderGroupObj(void);
 
 // Give a Droid an order
-extern BOOL scrOrderDroid(void);
+BOOL scrOrderDroid(void);
 
 // Give a Droid an order to a location
-extern BOOL scrOrderDroidLoc(void);
+BOOL scrOrderDroidLoc(void);
 
 // Give a Droid an order to an object
-extern BOOL scrOrderDroidObj(void);
+BOOL scrOrderDroidObj(void);
 
 // Give a Droid an order with a stat
-extern BOOL scrOrderDroidStatsLoc(void);
+BOOL scrOrderDroidStatsLoc(void);
 
 // set the secondary state for a droid
-extern BOOL scrSetDroidSecondary(void);
+BOOL scrSetDroidSecondary(void);
 
 // set the secondary state for a droid
-extern BOOL scrSetGroupSecondary(void);
+BOOL scrSetGroupSecondary(void);
 
 // initialise iterating a cluster
-extern BOOL scrInitIterateCluster(void);
+BOOL scrInitIterateCluster(void);
 
 // iterate a cluster
-extern BOOL scrIterateCluster(void);
+BOOL scrIterateCluster(void);
 
 // add a droid to a commander
-extern BOOL scrCmdDroidAddDroid(void);
+BOOL scrCmdDroidAddDroid(void);
 
 // types for structure targets
 using SCR_STRUCT_TAR = enum _scr_struct_tar

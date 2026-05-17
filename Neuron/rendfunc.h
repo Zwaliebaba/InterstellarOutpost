@@ -5,5 +5,5 @@
 //*************************************************************************
 // functions accessed dirtectly from rendmode
 //*************************************************************************
-extern void iV_SetMousePointer(IMAGEFILE* ImageFile, UWORD ImageID);
+void iV_SetMousePointer(IMAGEFILE* ImageFile, UWORD ImageID);
 

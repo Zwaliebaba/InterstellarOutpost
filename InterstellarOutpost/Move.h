@@ -18,48 +18,48 @@ extern FRACT baseSpeed;
 extern DROID* psNextRouteDroid;
 
 /* Initialize the movement system */
-extern BOOL moveInitialize(void);
+BOOL moveInitialize(void);
 
 /* Update the base speed for all movement */
-extern void moveUpdateBaseSpeed(void);
+void moveUpdateBaseSpeed(void);
 
 /* Set a target location for a droid to move to  - returns a BOOL based on if there is a path to the destination (TRUE if there is a path)*/
-extern BOOL moveDroidTo(DROID* psDroid, UDWORD x, UDWORD y);
+BOOL moveDroidTo(DROID* psDroid, UDWORD x, UDWORD y);
 
 /* Set a target location for a droid to move to  - returns a BOOL based on if there is a path to the destination (TRUE if there is a path)*/
 // the droid will not join a formation when it gets to the location
-extern BOOL moveDroidToNoFormation(DROID* psDroid, UDWORD x, UDWORD y);
+BOOL moveDroidToNoFormation(DROID* psDroid, UDWORD x, UDWORD y);
 
 // move a droid directly to a location (used by vtols only)
-extern void moveDroidToDirect(DROID* psDroid, UDWORD x, UDWORD y);
+void moveDroidToDirect(DROID* psDroid, UDWORD x, UDWORD y);
 
 // Get a droid to turn towards a locaton
-extern void moveTurnDroid(DROID* psDroid, UDWORD x, UDWORD y);
+void moveTurnDroid(DROID* psDroid, UDWORD x, UDWORD y);
 
 /* Stop a droid */
-extern void moveStopDroid(DROID* psDroid);
+void moveStopDroid(DROID* psDroid);
 
 /*Stops a droid dead in its tracks - doesn't allow for any little skidding bits*/
-extern void moveReallyStopDroid(DROID* psDroid);
+void moveReallyStopDroid(DROID* psDroid);
 
 /* Get a droid to do a frame's worth of moving */
-extern void moveUpdateDroid(DROID* psDroid);
+void moveUpdateDroid(DROID* psDroid);
 
 /* Frame update for the movement of a tracked droid */
-extern void moveUpdateTracked(DROID* psDroid);
+void moveUpdateTracked(DROID* psDroid);
 
-extern void fillNewBlocks(DROID* psDroid);
-extern void fillInitialView(DROID* psDroid);
+void fillNewBlocks(DROID* psDroid);
+void fillInitialView(DROID* psDroid);
 
 /* update body and turret to local slope */
-extern void updateDroidOrientation(DROID* psDroid);
+void updateDroidOrientation(DROID* psDroid);
 
-extern void moveSetFormationSpeedLimiting(BOOL);
-extern void moveToggleFormationSpeedLimiting(void);
-extern BOOL moveFormationSpeedLimitingOn(void);
+void moveSetFormationSpeedLimiting(BOOL);
+void moveToggleFormationSpeedLimiting(void);
+BOOL moveFormationSpeedLimitingOn(void);
 
 /* audio callback used to kill movement sounds */
-extern BOOL moveCheckDroidMovingAndVisible(AUDIO_SAMPLE* psSample);
+BOOL moveCheckDroidMovingAndVisible(AUDIO_SAMPLE* psSample);
 // set a vtol to be hovering in the air
 void moveMakeVtolHover(DROID* psDroid);
 

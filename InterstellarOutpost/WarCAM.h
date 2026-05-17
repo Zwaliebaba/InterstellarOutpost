@@ -65,23 +65,23 @@ struct WARCAM
 };
 
 /* Externally referenced functions */
-extern void initWarCam(void);
-extern void setWarCamActive(BOOL status);
-extern BOOL getWarCamStatus(void);
-extern void camToggleStatus(void);
-extern BOOL processWarCam(void);
-extern void camToggleInfo(void);
-extern void requestRadarTrack(SDWORD x, SDWORD y);
-extern BOOL getRadarTrackingStatus(void);
-extern void toggleRadarAllignment(void);
-extern void camInformOfRotation(iVector* rotation);
-extern BASE_OBJECT* camFindDroidTarget(void);
-extern DROID* getTrackingDroid(void);
-extern SDWORD getPresAngle(void);
-extern UDWORD getNumDroidsSelected(void);
-extern void camAllignWithTarget(BASE_OBJECT* psTarget);
+void initWarCam(void);
+void setWarCamActive(BOOL status);
+BOOL getWarCamStatus(void);
+void camToggleStatus(void);
+BOOL processWarCam(void);
+void camToggleInfo(void);
+void requestRadarTrack(SDWORD x, SDWORD y);
+BOOL getRadarTrackingStatus(void);
+void toggleRadarAllignment(void);
+void camInformOfRotation(iVector* rotation);
+BASE_OBJECT* camFindDroidTarget(void);
+DROID* getTrackingDroid(void);
+SDWORD getPresAngle(void);
+UDWORD getNumDroidsSelected(void);
+void camAllignWithTarget(BASE_OBJECT* psTarget);
 
 extern FRACT accelConstant, velocityConstant, rotAccelConstant, rotVelocityConstant;
-extern UDWORD getTestAngle(void);
+UDWORD getTestAngle(void);
 void updateTestAngle(void);
 #define BEHIND_DROID_DIRECTION(d)	  (360-((d->direction+180)%360))

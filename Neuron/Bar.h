@@ -15,25 +15,25 @@ struct W_BARGRAPH : public WIDGET
 };
 
 /* Create a barGraph widget data structure */
-extern BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit);
+BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit);
 
 /* Free the memory used by a barGraph */
-extern void barGraphFree(W_BARGRAPH* psWidget);
+void barGraphFree(W_BARGRAPH* psWidget);
 
 /* Initialize a barGraph widget before running it */
-extern void barGraphInitialize(W_BARGRAPH* psWidget);
+void barGraphInitialize(W_BARGRAPH* psWidget);
 
 /* Respond to a mouse moving over a barGraph */
-extern void barGraphHiLite(W_BARGRAPH* psWidget, W_CONTEXT* psContext);
+void barGraphHiLite(W_BARGRAPH* psWidget, W_CONTEXT* psContext);
 
 /* Respond to the mouse moving off a barGraph */
-extern void barGraphHiLiteLost(W_BARGRAPH* psWidget);
+void barGraphHiLiteLost(W_BARGRAPH* psWidget);
 
 /* The bar graph display function */
-extern void barGraphDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void barGraphDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 /* The double bar graph display function */
-extern void barGraphDisplayDouble(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void barGraphDisplayDouble(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 /* The trough bar graph display function */
-extern void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);

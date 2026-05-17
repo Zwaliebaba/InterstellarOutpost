@@ -19,8 +19,8 @@ extern iSurface* mapSurface;
 
 /*	Sets up a map surface by allocating the necessary memory and assigning world
 	variables for the renderer to work with */
-extern iSurface* setUpMapSurface(UDWORD width, UDWORD height);
+iSurface* setUpMapSurface(UDWORD width, UDWORD height);
 
-extern void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD OriginX, UDWORD OriginY);
+void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD OriginX, UDWORD OriginY);
 
-extern void releaseMapSurface(struct iSurface* pSurface);
+void releaseMapSurface(struct iSurface* pSurface);
