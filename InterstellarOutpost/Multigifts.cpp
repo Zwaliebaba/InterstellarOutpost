@@ -31,11 +31,11 @@
 
 ///////////////////////////////////////////////////////////////////////////////
 // prototypes
-static void giftRadar(UDWORD from, UDWORD to, BOOL send);
+static void giftRadar(uint32_t from, uint32_t to, bool send);
 //static void		giftSingleDroid					(DROID *psD,UDWORD from,UDWORD to);
-static void recvGiftDroids(UDWORD from, UDWORD to, NETMSG* pMsg);
-static void sendGiftDroids(UDWORD from, UDWORD to);
-static void giftResearch(UDWORD from, UDWORD to, BOOL send);
+static void recvGiftDroids(uint32_t from, uint32_t to, NETMSG* pMsg);
+static void sendGiftDroids(uint32_t from, uint32_t to);
+static void giftResearch(uint32_t from, uint32_t to, bool send);
 
 //DROID_TEMPLATE *pickDistribTempl				(UDWORD player);
 
@@ -50,28 +50,28 @@ void addLoserGifts(void);
 // gifts..
 
 // recieve gift
-BOOL recvGift(NETMSG* pMsg)
+bool recvGift(NETMSG* pMsg)
 {
-  UDWORD t = pMsg->body[0];	//decode msg
-  UDWORD from = pMsg->body[1];
-  UDWORD to = pMsg->body[2];
+  uint32_t t = pMsg->body[0];	//decode msg
+  uint32_t from = pMsg->body[1];
+  uint32_t to = pMsg->body[2];
 
   switch (t)
   {
     case RADAR_GIFT:
-      giftRadar(from, to,FALSE);
+      giftRadar(from, to,false);
       break;
     case DROID_GIFT:
       recvGiftDroids(from, to, pMsg);
       break;
     case RESEARCH_GIFT:
-      giftResearch(from, to,FALSE);
+      giftResearch(from, to,false);
       break;
     case POWER_GIFT:
-      giftPower(from, to,FALSE);
+      giftPower(from, to,false);
       break;
     default: Fatal("Unknown Gift recvd");
-      return FALSE;
+      return false;
       break;
   }
 
@@ -98,15 +98,15 @@ BOOL recvGift(NETMSG* pMsg)
     }
   }
 
-  return TRUE;
+  return true;
 }
 
-BOOL sendGift(UDWORD type, UDWORD to)
+bool sendGift(uint32_t type, uint32_t to)
 {
   switch (type)
   {
     case RADAR_GIFT:
-      giftRadar(selectedPlayer, to,TRUE);
+      giftRadar(selectedPlayer, to,true);
       audio_QueueTrack(ID_SENSOR_DOWNLOAD);
       break;
     case DROID_GIFT:
@@ -114,23 +114,23 @@ BOOL sendGift(UDWORD type, UDWORD to)
       audio_QueueTrack(ID_UNITS_TRANSFER);
       break;
     case RESEARCH_GIFT:
-      giftResearch(selectedPlayer, to,TRUE);
+      giftResearch(selectedPlayer, to,true);
       audio_QueueTrack(ID_TECHNOLOGY_TRANSFER);
       break;
     case POWER_GIFT:
-      giftPower(selectedPlayer, to,TRUE);
+      giftPower(selectedPlayer, to,true);
       audio_QueueTrack(ID_POWER_TRANSMIT);
       break;
     default: Fatal("Unknown Gift sent");
-      return FALSE;
+      return false;
       break;
   }
 
-  return TRUE;
+  return true;
 }
 
 // give radar information
-void giftRadar(UDWORD from, UDWORD to, BOOL send)
+void giftRadar(uint32_t from, uint32_t to, bool send)
 {
   NETMSG m;
 
@@ -143,20 +143,20 @@ void giftRadar(UDWORD from, UDWORD to, BOOL send)
     m.body[2] = static_cast<uint8_t>(to);
     m.type = NET_GIFT;
     m.size = 3;
-    NETbcast(&m,TRUE);	//send it
+    NETbcast(&m,true);	//send it
   }
   else { if (to == selectedPlayer) { CONPRINTF(ConsoleString, (ConsoleString,strresGetString(psStringRes, STR_GIFT_VIS),getPlayerName(from))); } }
 }
 
-static void recvGiftDroids(UDWORD from, UDWORD to, NETMSG* pMsg)
+static void recvGiftDroids(uint32_t from, uint32_t to, NETMSG* pMsg)
 {
-  UDWORD id, pos = 3;
+  uint32_t id, pos = 3;
   DROID* pD;
 
   while (pos < pMsg->size)
   {
     NetGet(pMsg, pos, id);
-    pos += sizeof(UDWORD);
+    pos += sizeof(uint32_t);
 
     if (IdToDroid(id, from, &pD))	// find the droid.
       //giftSingleDroid(pD,from,to);	// give it away.
@@ -167,7 +167,7 @@ static void recvGiftDroids(UDWORD from, UDWORD to, NETMSG* pMsg)
 }
 
 // give selected droid
-static void sendGiftDroids(UDWORD from, UDWORD to)
+static void sendGiftDroids(uint32_t from, uint32_t to)
 {
   NETMSG m;
 
@@ -180,7 +180,7 @@ static void sendGiftDroids(UDWORD from, UDWORD to)
   m.type = NET_GIFT;
   m.size = 3;
 
-  UDWORD count = 0;
+  uint32_t count = 0;
   std::vector<DROID*> snapshot(apsDroidLists[from].begin(), apsDroidLists[from].end());
   for (DROID* psD : snapshot)
   {
@@ -198,11 +198,11 @@ static void sendGiftDroids(UDWORD from, UDWORD to)
   }
 
   if (m.size > 3)
-    NETbcast(&m,TRUE);	//send it
+    NETbcast(&m,true);	//send it
 }
 
 // give technologies.
-static void giftResearch(UDWORD from, UDWORD to, BOOL send)
+static void giftResearch(uint32_t from, uint32_t to, bool send)
 {
   PLAYER_RESEARCH* pR,* pRto;
   NETMSG m;
@@ -210,12 +210,12 @@ static void giftResearch(UDWORD from, UDWORD to, BOOL send)
   pR = asPlayerResList[from];
   pRto = asPlayerResList[to];
 
-  for (UDWORD i = 0; i < numResearch; i++)								// do for each topic.
+  for (uint32_t i = 0; i < numResearch; i++)								// do for each topic.
     if (IsResearchCompleted(&pR[i]))
-      if (IsResearchCompleted(&pRto[i]) == FALSE)
+      if (IsResearchCompleted(&pRto[i]) == false)
       {
         MakeResearchCompleted(&pRto[i]);
-        researchResult(i, static_cast<uint8_t>(to),FALSE);
+        researchResult(i, static_cast<uint8_t>(to),false);
       }
 
   /*	pPlayerRes = asPlayerResList[player];		
@@ -232,15 +232,15 @@ static void giftResearch(UDWORD from, UDWORD to, BOOL send)
     m.body[2] = static_cast<uint8_t>(to);
     m.type = NET_GIFT;
     m.size = 3;
-    NETbcast(&m,TRUE);	//send it
+    NETbcast(&m,true);	//send it
   }
   else { if (to == selectedPlayer) { CONPRINTF(ConsoleString, (ConsoleString,strresGetString(psStringRes,STR_GIFT_TEC),getPlayerName(from) )); } }
 }
 
 // give Power
-void giftPower(UDWORD from, UDWORD to, BOOL send)
+void giftPower(uint32_t from, uint32_t to, bool send)
 {
-  UDWORD gifval;
+  uint32_t gifval;
   NETMSG m;
 
   if (from == ANYPLAYER)
@@ -261,14 +261,14 @@ void giftPower(UDWORD from, UDWORD to, BOOL send)
     m.body[2] = static_cast<uint8_t>(to);
     m.type = NET_GIFT;
     m.size = 3;
-    NETbcast(&m,TRUE);	//send it
+    NETbcast(&m,true);	//send it
   }
   else { if (to == selectedPlayer) { CONPRINTF(ConsoleString, (ConsoleString,strresGetString(psStringRes,STR_GIFT_POW),getPlayerName(from) )); } }
 }
 
 // alliance code......
 
-void requestAlliance(uint8_t from, uint8_t to, BOOL prop, BOOL allowAudio)
+void requestAlliance(uint8_t from, uint8_t to, bool prop, bool allowAudio)
 {
   alliances[from][to] = ALLIANCE_REQUESTED;			// we've asked.
   alliances[to][from] = ALLIANCE_INVITATION;		// they've been invited.
@@ -294,7 +294,7 @@ void requestAlliance(uint8_t from, uint8_t to, BOOL prop, BOOL allowAudio)
     sendAlliance(from, to,ALLIANCE_REQUESTED, 0);
 }
 
-void breakAlliance(uint8_t p1, uint8_t p2, BOOL prop, BOOL allowAudio)
+void breakAlliance(uint8_t p1, uint8_t p2, bool prop, bool allowAudio)
 {
   CHAR tm1[128];
   if (alliances[p1][p2] == ALLIANCE_FORMED)
@@ -312,7 +312,7 @@ void breakAlliance(uint8_t p1, uint8_t p2, BOOL prop, BOOL allowAudio)
     sendAlliance(p1, p2,ALLIANCE_BROKEN, 0);
 }
 
-void formAlliance(uint8_t p1, uint8_t p2, BOOL prop, BOOL allowAudio)
+void formAlliance(uint8_t p1, uint8_t p2, bool prop, bool allowAudio)
 {
   CHAR tm1[128];
 
@@ -336,8 +336,8 @@ void formAlliance(uint8_t p1, uint8_t p2, BOOL prop, BOOL allowAudio)
   // teamplay init others vis.
   if (bMultiPlayer && game.type == TEAMPLAY && (p1 == selectedPlayer || p2 == selectedPlayer))
   {
-    giftRadar(p1, p2,FALSE);
-    giftRadar(p2, p1,FALSE);
+    giftRadar(p1, p2,false);
+    giftRadar(p2, p1,false);
 
     // THIS BIT ADDED BY AJL 28th april
     for (uint8_t i = 0; i < MAX_PLAYERS; i++)
@@ -346,27 +346,27 @@ void formAlliance(uint8_t p1, uint8_t p2, BOOL prop, BOOL allowAudio)
       {
         if (p1 != i && p2 != i && aiCheckAlliances(p1, i))
           if (!aiCheckAlliances(p2, i))
-            formAlliance(p2, i,TRUE,FALSE);
+            formAlliance(p2, i,true,false);
       }
       else
       {
         if (p1 != i && p2 != i && aiCheckAlliances(p2, i))
-          if (!aiCheckAlliances(p1, i)) { formAlliance(p1, i,TRUE,FALSE); }
+          if (!aiCheckAlliances(p1, i)) { formAlliance(p1, i,true,false); }
       }
   }
 
   // clear out any attacking orders.
-  turnOffMultiMsg(TRUE);
+  turnOffMultiMsg(true);
   for (DROID* psDroid : apsDroidLists[p1])	// from -> to
     if (psDroid->order == DORDER_ATTACK && psDroid->psTarget && psDroid->psTarget->player == p2)
       orderDroid(psDroid, DORDER_STOP);
   for (DROID* psDroid : apsDroidLists[p2])	// to -> from
     if (psDroid->order == DORDER_ATTACK && psDroid->psTarget && psDroid->psTarget->player == p1)
       orderDroid(psDroid, DORDER_STOP);
-  turnOffMultiMsg(FALSE);
+  turnOffMultiMsg(false);
 }
 
-void sendAlliance(uint8_t from, uint8_t to, uint8_t state, SDWORD value)
+void sendAlliance(uint8_t from, uint8_t to, uint8_t state, int32_t value)
 {
   NETMSG m;
 
@@ -384,7 +384,7 @@ void sendAlliance(uint8_t from, uint8_t to, uint8_t state, SDWORD value)
   m.size += sizeof(value);
 
   m.type = NET_ALLIANCE;
-  NETbcast(&m,TRUE);
+  NETbcast(&m,true);
 
   /*
     // teamplay init others vis.
@@ -396,10 +396,10 @@ void sendAlliance(uint8_t from, uint8_t to, uint8_t state, SDWORD value)
   */
 }
 
-BOOL recvAlliance(NETMSG* pMsg, BOOL allowAudio)
+bool recvAlliance(NETMSG* pMsg, bool allowAudio)
 {
   uint8_t to, from, state, pos = 0;
-  SDWORD value;
+  int32_t value;
 
   NetGet(pMsg, pos, from);
   pos += sizeof(from);
@@ -417,27 +417,27 @@ BOOL recvAlliance(NETMSG* pMsg, BOOL allowAudio)
     case ALLIANCE_NULL:
       break;
     case ALLIANCE_REQUESTED:
-      requestAlliance(from, to,FALSE, allowAudio);
+      requestAlliance(from, to,false, allowAudio);
       break;
     case ALLIANCE_FORMED:
-      formAlliance(from, to,FALSE, allowAudio);
+      formAlliance(from, to,false, allowAudio);
       break;
     case ALLIANCE_BROKEN:
-      breakAlliance(from, to,FALSE, allowAudio);
+      breakAlliance(from, to,false, allowAudio);
       break;
     default: Fatal("Unknown alliance state recvd.");
       break;
   }
 
-  return TRUE;
+  return true;
 }
 
 // add an artifact on destruction if required.
 void technologyGiveAway(const STRUCTURE* pS)
 {
-  UDWORD i;
-  UDWORD x, y;
-  SDWORD type = FEAT_GEN_ARTE;
+  uint32_t i;
+  uint32_t x, y;
+  int32_t type = FEAT_GEN_ARTE;
   NETMSG m;
 
   if (pS->pStructureType->type == REF_FACTORY && myResponsibility(pS->player))
@@ -448,7 +448,7 @@ void technologyGiveAway(const STRUCTURE* pS)
       Fatal("technologyGiveAway: Unable to find a free location");
 
     for (i = 0; (i < numFeatureStats) && (asFeatureStats[i].subType != FEAT_GEN_ARTE); i++);
-    FEATURE* pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
+    FEATURE* pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,false);
     if (pF)
       pF->player = pS->player;
 
@@ -459,11 +459,11 @@ void technologyGiveAway(const STRUCTURE* pS)
     NetAdd(m, m.size, type);
     m.size += sizeof(type);
 
-    NetAdd(m, m.size, ((UWORD)x));
-    m.size += sizeof(UWORD);
+    NetAdd(m, m.size, ((uint16_t)x));
+    m.size += sizeof(uint16_t);
 
-    NetAdd(m, m.size, ((UWORD)y));
-    m.size += sizeof(UWORD);
+    NetAdd(m, m.size, ((uint16_t)y));
+    m.size += sizeof(uint16_t);
 
     NetAdd(m, m.size, pF->id);
     m.size += sizeof(pF->id);
@@ -472,7 +472,7 @@ void technologyGiveAway(const STRUCTURE* pS)
     m.size += 1;
 
     m.type = NET_ARTIFACTS;	// send it.
-    NETbcast(&m,FALSE);		// tell everyone.
+    NETbcast(&m,false);		// tell everyone.
   }
 }
 
@@ -487,10 +487,10 @@ void addLoserGifts(void)
   //	DROID			*psD;
   //	DROID_TEMPLATE	*psTempl;
   //	iVector			position;
-  static UDWORD lastgift = 0;
-  UDWORD i, x, y;
+  static uint32_t lastgift = 0;
+  uint32_t i, x, y;
   NETMSG m;
-  SDWORD type = FEAT_OIL_DRUM;
+  int32_t type = FEAT_OIL_DRUM;
   STRUCTURE* psStruct;
 
   if (lastgift > gameTime)
@@ -513,7 +513,7 @@ void addLoserGifts(void)
     lastgift = gameTime;
 
     for (i = 0; (i < numFeatureStats) && (asFeatureStats[i].subType != FEAT_OIL_DRUM); i++);
-    UDWORD quantity = rand() % 5 + 1;
+    uint32_t quantity = rand() % 5 + 1;
 
     m.size = 1;
     m.body[0] = static_cast<uint8_t>(quantity);		// note how many
@@ -521,7 +521,7 @@ void addLoserGifts(void)
     NetAdd(m, m.size, type);
     m.size += sizeof(type);
 
-    for (UDWORD count = 0; count < quantity; count++)
+    for (uint32_t count = 0; count < quantity; count++)
     {
       x = apsStructLists[selectedPlayer].front()->x >> TILE_SHIFT;
       y = apsStructLists[selectedPlayer].front()->y >> TILE_SHIFT;
@@ -530,12 +530,12 @@ void addLoserGifts(void)
 
       NETlogEntry("gift", 0, 0);
 
-      FEATURE* pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
+      FEATURE* pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,false);
 
-      NetAdd(m, m.size, ((UWORD)x));
-      m.size += sizeof(UWORD);
-      NetAdd(m, m.size, ((UWORD)y));
-      m.size += sizeof(UWORD);
+      NetAdd(m, m.size, ((uint16_t)x));
+      m.size += sizeof(uint16_t);
+      NetAdd(m, m.size, ((uint16_t)y));
+      m.size += sizeof(uint16_t);
       NetAdd(m, m.size, pF->id);
       m.size += sizeof(pF->id);
 
@@ -546,7 +546,7 @@ void addLoserGifts(void)
     }
     audio_QueueTrack(ID_GIFT);
     m.type = NET_ARTIFACTS;
-    NETbcast(&m,FALSE);		// tell everyone.
+    NETbcast(&m,false);		// tell everyone.
   }
 
   /* removed. too confusing.. con droids all over!	
@@ -595,11 +595,11 @@ void addLoserGifts(void)
 
 ///////////////////////////////////////////////////////////////////////////////
 // splatter artifact gifts randomly about.
-void addMultiPlayerRandomArtifacts(UDWORD quantity, SDWORD type)
+void addMultiPlayerRandomArtifacts(uint32_t quantity, int32_t type)
 {
   NETMSG m;
-  UDWORD i;
-  UDWORD x, y;
+  uint32_t i;
+  uint32_t x, y;
 
   m.type = NET_ARTIFACTS;
   m.size = 1;
@@ -613,19 +613,19 @@ void addMultiPlayerRandomArtifacts(UDWORD quantity, SDWORD type)
   ASSERT_TEXT(mapWidth>20,"map not big enough");
   ASSERT_TEXT(mapHeight>20,"map not big enough");
 
-  for (UDWORD count = 0; count < quantity; count++)
+  for (uint32_t count = 0; count < quantity; count++)
   {
     x = (rand() % (mapWidth - 20)) + 10;		//( between 10 and mapwidth-10)
     y = (rand() % (mapHeight - 20)) + 10;
     if (!pickATileGen(&x, &y,LOOK_FOR_EMPTY_TILE, zonedPAT))
       Fatal("addMultiPlayerRandomArtifacts: Unable to find a free location");
 
-    FEATURE* pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
+    FEATURE* pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,false);
 
-    NetAdd(m, m.size, ((UWORD)x));
-    m.size += sizeof(UWORD);
-    NetAdd(m, m.size, ((UWORD)y));
-    m.size += sizeof(UWORD);
+    NetAdd(m, m.size, ((uint16_t)x));
+    m.size += sizeof(uint16_t);
+    NetAdd(m, m.size, ((uint16_t)y));
+    m.size += sizeof(uint16_t);
 
     NetAdd(m, m.size, pF->id);
     m.size += sizeof(pF->id);
@@ -636,40 +636,40 @@ void addMultiPlayerRandomArtifacts(UDWORD quantity, SDWORD type)
       pF->player = ANYPLAYER;		// flag for multiplayer artifacts
   }
 
-  NETbcast(&m,FALSE);		// tell everyone.
+  NETbcast(&m,false);		// tell everyone.
 }
 
 // ///////////////////////////////////////////////////////////////
-BOOL addDMatchDroid(UDWORD count)
+bool addDMatchDroid(uint32_t count)
 {
   addMultiPlayerRandomArtifacts(count, FEAT_GEN_ARTE);
-  return TRUE;
+  return true;
 }
 
 // ///////////////////////////////////////////////////////////////
-BOOL addOilDrum(UDWORD count)
+bool addOilDrum(uint32_t count)
 {
   addMultiPlayerRandomArtifacts(count, FEAT_OIL_DRUM);
-  return TRUE;
+  return true;
 }
 
 // ///////////////////////////////////////////////////////////////
 // receive splattered artifacts
 void recvMultiPlayerRandomArtifacts(NETMSG* pMsg)
 {
-  UDWORD i, ref;
-  SDWORD type;
-  UWORD tx, ty;
+  uint32_t i, ref;
+  int32_t type;
+  uint16_t tx, ty;
 
-  UDWORD quantity = static_cast<UDWORD>(pMsg->body[0]);
-  UDWORD index = 1;
+  uint32_t quantity = static_cast<uint32_t>(pMsg->body[0]);
+  uint32_t index = 1;
 
   NetGet(pMsg, index, type);
   index += sizeof(type);
 
   for (i = 0; (i < numFeatureStats) && (asFeatureStats[i].subType != type); i++);
 
-  for (UDWORD count = 0; count < quantity; count++)
+  for (uint32_t count = 0; count < quantity; count++)
   {
     NetGet(pMsg, index, tx);
     index += sizeof(tx);
@@ -679,7 +679,7 @@ void recvMultiPlayerRandomArtifacts(NETMSG* pMsg)
 
     NetGet(pMsg, index, ref);
     index += sizeof(ref);
-    FEATURE* pF = buildFeature((asFeatureStats + i), tx << TILE_SHIFT, ty << TILE_SHIFT,FALSE);
+    FEATURE* pF = buildFeature((asFeatureStats + i), tx << TILE_SHIFT, ty << TILE_SHIFT,false);
     if (pF)
     {
       pF->id = ref;
@@ -690,7 +690,7 @@ void recvMultiPlayerRandomArtifacts(NETMSG* pMsg)
 }
 
 // ///////////////////////////////////////////////////////////////
-void giftArtifact(UDWORD owner, UDWORD x, UDWORD y)
+void giftArtifact(uint32_t owner, uint32_t x, uint32_t y)
 {
   PLAYER_RESEARCH* pO,* pR;
   pR = asPlayerResList[selectedPlayer];
@@ -705,8 +705,8 @@ void giftArtifact(UDWORD owner, UDWORD x, UDWORD y)
   {
     pO = asPlayerResList[owner];
 
-    for (UDWORD topic = numResearch; topic > 0; topic--)
-      if ((IsResearchCompleted(&pO[topic])) && (IsResearchPossible(&pR[topic]) == FALSE))
+    for (uint32_t topic = numResearch; topic > 0; topic--)
+      if ((IsResearchCompleted(&pO[topic])) && (IsResearchPossible(&pR[topic]) == false))
       {
         MakeResearchPossible(&pR[topic]);
         CONPRINTF(ConsoleString, (ConsoleString,strresGetString(psStringRes, STR_MUL_ARTIF),getName(asResearch[topic].pName)));
@@ -718,7 +718,7 @@ void giftArtifact(UDWORD owner, UDWORD x, UDWORD y)
 // ///////////////////////////////////////////////////////////////
 void processMultiPlayerArtifacts(void)
 {
-  static UDWORD lastCall;
+  static uint32_t lastCall;
   iVector position;
 
   // only do this every now and again.
@@ -737,13 +737,13 @@ void processMultiPlayerArtifacts(void)
     if (pF->psStats->subType == FEAT_GEN_ARTE)
     {
       std::vector<BASE_OBJECT*> rangeDroids(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
-      BOOL found = objectInRange(rangeDroids, pF->x, pF->y, (TILE_UNITS + (TILE_UNITS / 3)));
+      bool found = objectInRange(rangeDroids, pF->x, pF->y, (TILE_UNITS + (TILE_UNITS / 3)));
       if (found)
       {
         position.x = pF->x;				// Add an effect
         position.z = pF->y;
         position.y = pF->z;
-        addEffect(&position, EFFECT_EXPLOSION, EXPLOSION_TYPE_DISCOVERY,FALSE, nullptr,FALSE);
+        addEffect(&position, EFFECT_EXPLOSION, EXPLOSION_TYPE_DISCOVERY,false, nullptr,false);
 
         //				if(game.type == DMATCH)
         //				{
@@ -755,9 +755,9 @@ void processMultiPlayerArtifacts(void)
         //				}
         //				else
         //				{
-        UDWORD x = pF->x;
-        UDWORD y = pF->y;
-        UDWORD pl = pF->player;
+        uint32_t x = pF->x;
+        uint32_t y = pF->y;
+        uint32_t pl = pF->player;
         removeFeature(pF);			// remove artifact+ send info.
         giftArtifact(pl, x, y);		// reward player.	
         pF->player = 0;

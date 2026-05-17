@@ -9,11 +9,11 @@
 /* Display a value type */
 void cpPrintType(INTERP_TYPE type)
 {
-  BOOL ref = FALSE;
+  bool ref = false;
 
   if (type & VAL_REF)
   {
-    ref = TRUE;
+    ref = true;
     type = static_cast<INTERP_TYPE>(static_cast<int>(type) & ~VAL_REF);
   }
 
@@ -34,7 +34,7 @@ void cpPrintType(INTERP_TYPE type)
     default:
       // See if it is a user defined type
       if (asScrTypeTab)
-        for (UDWORD i = 0; asScrTypeTab[i].typeID != 0; i++)
+        for (uint32_t i = 0; asScrTypeTab[i].typeID != 0; i++)
           if (asScrTypeTab[i].typeID == type)
           {
             DebugTrace("{}", asScrTypeTab[i].pIdent);
@@ -74,7 +74,7 @@ void cpPrintVal(INTERP_VAL* psVal)
     default:
       // See if it is a user defined type
       if (asScrTypeTab)
-        for (UDWORD i = 0; asScrTypeTab[i].typeID != 0; i++)
+        for (uint32_t i = 0; asScrTypeTab[i].typeID != 0; i++)
           if (asScrTypeTab[i].typeID == psVal->type)
           {
             DebugTrace("type: {} value: {:x}", asScrTypeTab[i].pIdent, psVal->v.ival);
@@ -86,10 +86,10 @@ void cpPrintVal(INTERP_VAL* psVal)
 }
 
 /* Display a value from a program that has been packed with an opcode */
-void cpPrintPackedVal(UDWORD* ip)
+void cpPrintPackedVal(uint32_t* ip)
 {
   auto type = static_cast<INTERP_TYPE>((*ip) & OPCODE_DATAMASK);
-  UDWORD data = *(ip + 1);
+  uint32_t data = *(ip + 1);
 
   if (type & VAL_REF)
   {
@@ -101,20 +101,20 @@ void cpPrintPackedVal(UDWORD* ip)
 
   switch (type)
   {
-    case VAL_BOOL: DebugTrace("BOOL   : {}", (static_cast<BOOL>(data)) ? "true" : "false");
+    case VAL_BOOL: DebugTrace("BOOL   : {}", (static_cast<bool>(data)) ? "true" : "false");
       break;
-    case VAL_INT: DebugTrace("INT     : {}", static_cast<SDWORD>(data));
+    case VAL_INT: DebugTrace("INT     : {}", static_cast<int32_t>(data));
       break;
     case VAL_STRING: DebugTrace("STRING  : {}", (char *)data);
       break;
-    case VAL_TRIGGER: DebugTrace("TRIGGER : {}", static_cast<SDWORD>(data));
+    case VAL_TRIGGER: DebugTrace("TRIGGER : {}", static_cast<int32_t>(data));
       break;
-    case VAL_EVENT: DebugTrace("EVENT   : {}", static_cast<SDWORD>(data));
+    case VAL_EVENT: DebugTrace("EVENT   : {}", static_cast<int32_t>(data));
       break;
     default:
       // See if it is a user defined type
       if (asScrTypeTab)
-        for (UDWORD i = 0; asScrTypeTab[i].typeID != 0; i++)
+        for (uint32_t i = 0; asScrTypeTab[i].typeID != 0; i++)
           if (asScrTypeTab[i].typeID == type)
           {
             DebugTrace("type: {} value: {:x}", asScrTypeTab[i].pIdent, data);
@@ -126,7 +126,7 @@ void cpPrintPackedVal(UDWORD* ip)
 }
 
 /* Display a maths operator */
-void cpPrintMathsOp(UDWORD opcode)
+void cpPrintMathsOp(uint32_t opcode)
 {
   switch (opcode)
   {
@@ -166,7 +166,7 @@ void cpPrintMathsOp(UDWORD opcode)
 /* Print a function name */
 void cpPrintFunc(SCRIPT_FUNC pFunc)
 {
-  SDWORD i;
+  int32_t i;
 
   // Search the instinct functions
   if (asScrInstinctTab)
@@ -188,9 +188,9 @@ void cpPrintFunc(SCRIPT_FUNC pFunc)
 }
 
 /* Print a variable access function name */
-void cpPrintVarFunc(SCRIPT_VARFUNC pFunc, UDWORD index)
+void cpPrintVarFunc(SCRIPT_VARFUNC pFunc, uint32_t index)
 {
-  SDWORD i;
+  int32_t i;
 
   // Search the external variable functions
   if (asScrExternalTab)
@@ -226,17 +226,17 @@ void cpPrintVarFunc(SCRIPT_VARFUNC pFunc, UDWORD index)
 }
 
 /* Print the array information */
-void cpPrintArrayInfo(UDWORD** pip, SCRIPT_CODE* psProg)
+void cpPrintArrayInfo(uint32_t** pip, SCRIPT_CODE* psProg)
 {
   //	SDWORD		elementDWords;
   //	uint8_t		*pElem;
-  UDWORD* ip = *pip;
+  uint32_t* ip = *pip;
 
   // get the base index of the array
-  UDWORD base = (*ip) & ARRAY_BASE_MASK;
+  uint32_t base = (*ip) & ARRAY_BASE_MASK;
 
   // get the number of dimensions
-  SDWORD dimensions = ((*ip) & ARRAY_DIMENSION_MASK) >> ARRAY_DIMENSION_SHIFT;
+  int32_t dimensions = ((*ip) & ARRAY_DIMENSION_MASK) >> ARRAY_DIMENSION_SHIFT;
 
   // get the number of elements for each dimension
   /*	pElem = (uint8_t *) (ip + 1);
@@ -248,7 +248,7 @@ void cpPrintArrayInfo(UDWORD** pip, SCRIPT_CODE* psProg)
     }*/
 
   DebugTrace("{}->", base);
-  for (SDWORD i = 0; i < psProg->psArrayInfo[base].dimensions; i += 1)
+  for (int32_t i = 0; i < psProg->psArrayInfo[base].dimensions; i += 1)
     DebugTrace("[{}]", psProg->psArrayInfo[base].elements[i]);
   // calculate the number of DWORDs needed to store the number of elements for each dimension of the array
   //	elementDWords = (dimensions - 1)/4 + 1;
@@ -260,13 +260,13 @@ void cpPrintArrayInfo(UDWORD** pip, SCRIPT_CODE* psProg)
 /* Display the contents of a program in readable form */
 void cpPrintProgram(SCRIPT_CODE* psProg)
 {
-  UDWORD* ip;
-  UDWORD i;
+  uint32_t* ip;
+  uint32_t i;
   SCRIPT_DEBUG* psCurrDebug = nullptr;
-  UDWORD jumpOffset;
+  uint32_t jumpOffset;
 
   
-  BOOL debugInfo = psProg->psDebug != nullptr;
+  bool debugInfo = psProg->psDebug != nullptr;
 
   if (debugInfo)
   {
@@ -291,7 +291,7 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
       {
         DebugTrace("%-6d {}  %-4d {}", i, psCurrArrayDebug->storage == ST_PUBLIC ? "Public " : "Private", psCurrArray->type, psCurrArrayDebug->
                    pIdent);
-        for (UDWORD dim = 0; dim < psCurrArray->dimensions; dim += 1)
+        for (uint32_t dim = 0; dim < psCurrArray->dimensions; dim += 1)
           DebugTrace("[{}]", psCurrArray->elements[dim]);
         DebugTrace("\n");
         psCurrArray++;
@@ -311,15 +311,15 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
       break;
 
   ip = psProg->pCode;
-  BOOL triggerCode = psProg->numTriggers > 0 ? TRUE : FALSE;
-  auto end = (UDWORD*)(((uint8_t*)ip) + psProg->size);
+  bool triggerCode = psProg->numTriggers > 0 ? true : false;
+  auto end = (uint32_t*)(((uint8_t*)ip) + psProg->size);
   auto opcode = static_cast<OPCODE>((*ip) >> OPCODE_SHIFT);
-  UDWORD data = (*ip) & OPCODE_DATAMASK;
+  uint32_t data = (*ip) & OPCODE_DATAMASK;
   while (ip < end)
   {
     // display a label if there is one
     if (debugInfo)
-      if (static_cast<UDWORD>(ip - psProg->pCode) == psCurrDebug->offset && psCurrDebug->pLabel != nullptr)
+      if (static_cast<uint32_t>(ip - psProg->pCode) == psCurrDebug->offset && psCurrDebug->pLabel != nullptr)
         DebugTrace("{}\n", psCurrDebug->pLabel);
 
     // Display the trigger/event index
@@ -339,7 +339,7 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
         if (jumpOffset >= psProg->numTriggers)
         {
           // Got to the end of the triggers
-          triggerCode = FALSE;
+          triggerCode = false;
           jumpOffset = 0;
         }
       }
@@ -360,7 +360,7 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
     // Display the line number
     if (debugInfo)
     {
-      if (static_cast<UDWORD>(ip - psProg->pCode) == psCurrDebug->offset)
+      if (static_cast<uint32_t>(ip - psProg->pCode) == psCurrDebug->offset)
       {
         DebugTrace("%-6d ", psCurrDebug->line);
         psCurrDebug++;
@@ -410,13 +410,13 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
         DebugTrace("({})\n", data);
         ip += aOpSize[opcode];
         break;
-      case OP_JUMP: DebugTrace("JUMP        {} ({})\n", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data));
+      case OP_JUMP: DebugTrace("JUMP        {} ({})\n", static_cast<int16_t>(data), ip - psProg->pCode + static_cast<int16_t>(data));
         ip += aOpSize[opcode];
         break;
-      case OP_JUMPTRUE: DebugTrace("JUMPTRUE    {} ({})\n", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data));
+      case OP_JUMPTRUE: DebugTrace("JUMPTRUE    {} ({})\n", static_cast<int16_t>(data), ip - psProg->pCode + static_cast<int16_t>(data));
         ip += aOpSize[opcode];
         break;
-      case OP_JUMPFALSE: DebugTrace("JUMPFALSE   {} ({})\n", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data));
+      case OP_JUMPFALSE: DebugTrace("JUMPFALSE   {} ({})\n", static_cast<int16_t>(data), ip - psProg->pCode + static_cast<int16_t>(data));
         ip += aOpSize[opcode];
         break;
       case OP_BINARYOP:
@@ -431,7 +431,7 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
       case OP_PAUSE: DebugTrace("PAUSE       {}\n", data);
         ip += aOpSize[opcode];
         break;
-      default: ASSERT_TEXT(FALSE,"cpPrintProgram: Unknown opcode: %x", *ip);
+      default: ASSERT_TEXT(false,"cpPrintProgram: Unknown opcode: %x", *ip);
         break;
     }
 

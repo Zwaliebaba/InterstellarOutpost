@@ -5,16 +5,16 @@
 #define			NIBBLELENGTH	8		// bytes done per encrypt step.
 
 // make a hash value from an exe name.
-UDWORD NEThashFile(char* pFileName)
+uint32_t NEThashFile(char* pFileName)
 {
-  UDWORD c;
+  uint32_t c;
   char fileName[255];
 
   uint8_t inBuff[2048];		// must be multiple of 4 bytes.
 
   strcpy(fileName, pFileName);
 
-  UDWORD hashval = 0;
+  uint32_t hashval = 0;
 
   DebugTrace("NEThashFile: Hashing File\n");
 
@@ -30,7 +30,7 @@ UDWORD NEThashFile(char* pFileName)
   while (fread(&inBuff, sizeof(inBuff), 1, pFileHandle) == 1)				// get number of droids in force	
     for (c = 0; c < 2048; c += 4)
     {
-      UDWORD* val = (UDWORD*)&inBuff[c];
+      uint32_t* val = (uint32_t*)&inBuff[c];
       hashval = hashval ^ *val;
     }
 
@@ -51,14 +51,14 @@ UDWORD NEThashFile(char* pFileName)
 
 // return a hash from a data buffer.
 
-UDWORD NEThashBuffer(const uint8_t* pData, UDWORD size)
+uint32_t NEThashBuffer(const uint8_t* pData, uint32_t size)
 {
-  UDWORD hashval = 0;
-  UDWORD pt = 0;
+  uint32_t hashval = 0;
+  uint32_t pt = 0;
 
   while (pt < size)
   {
-    UDWORD* val = (UDWORD*)(pData + pt);
+    uint32_t* val = (uint32_t*)(pData + pt);
     hashval = hashval ^ *val;
     pt += 4;
   }
@@ -67,10 +67,10 @@ UDWORD NEThashBuffer(const uint8_t* pData, UDWORD size)
 }
 
 // return a ubyte hash from a UDWORD value.
-uint8_t NEThashVal(UDWORD value) { return (value ^ 13416564) % 246; }
+uint8_t NEThashVal(uint32_t value) { return (value ^ 13416564) % 246; }
 
 // set the key for the encrypter.
-BOOL NETsetKey(UDWORD c1, UDWORD c2, UDWORD c3, UDWORD c4)
+bool NETsetKey(uint32_t c1, uint32_t c2, uint32_t c3, uint32_t c4)
 {
   if (c1)
     NetPlay.cryptKey[0] = c1;
@@ -80,11 +80,11 @@ BOOL NETsetKey(UDWORD c1, UDWORD c2, UDWORD c3, UDWORD c4)
     NetPlay.cryptKey[2] = c3;
   if (c4)
     NetPlay.cryptKey[3] = c4;
-  return TRUE;
+  return true;
 }
 
 // encrypt a byte sequence of nibblelength 
-static BOOL mangle(long* v, long* w)
+static bool mangle(long* v, long* w)
 {
   unsigned long y = v[0], z = v[1], sum = 0, delta = 0x9E3779B9, n = ENCRYPTSTRENGTH;
   while (n-- > 0)
@@ -95,11 +95,11 @@ static BOOL mangle(long* v, long* w)
   }
   w[0] = y;
   w[1] = z;
-  return TRUE;
+  return true;
 }
 
 // decrypt a byte sequence of nibblelength 
-static BOOL unmangle(long* v, long* w)
+static bool unmangle(long* v, long* w)
 {
   unsigned long y = v[0], z = v[1], delta = 0x9E3779B9, n = ENCRYPTSTRENGTH;
 
@@ -112,7 +112,7 @@ static BOOL unmangle(long* v, long* w)
   }
   w[0] = y;
   w[1] = z;
-  return TRUE;
+  return true;
 }
 
 // encrypt a netplay packet
@@ -120,7 +120,7 @@ static BOOL unmangle(long* v, long* w)
 NETMSG* NETmanglePacket(NETMSG* msg)
 {
   NETMSG result;
-  UDWORD pos = 0;
+  uint32_t pos = 0;
 
 #if 0
 	return msg;
@@ -161,7 +161,7 @@ NETMSG* NETmanglePacket(NETMSG* msg)
 void NETunmanglePacket(NETMSG* msg)
 {
   NETMSG result;
-  UDWORD pos = 0;
+  uint32_t pos = 0;
 
   if (msg->size % NIBBLELENGTH != 0)
   {
@@ -187,14 +187,14 @@ void NETunmanglePacket(NETMSG* msg)
 }
 
 // encrypt any datastream.
-BOOL NETmangleData(long* input, long* result, UDWORD dataSize)
+bool NETmangleData(long* input, long* result, uint32_t dataSize)
 {
   long offset = 0;
 
   if (dataSize % 8 != 0)		//if message not multiple of 8 bytes,
   {
     Fatal("NETmangleData: msg not a multiple of 8 bytes");
-    return FALSE;
+    return false;
   }
 
   //  /4's are long form. since nibblelength is in char form
@@ -203,11 +203,11 @@ BOOL NETmangleData(long* input, long* result, UDWORD dataSize)
     mangle((input + offset), (result + offset));
     offset += NIBBLELENGTH / 4;
   }
-  return TRUE;
+  return true;
 }
 
 // decrypt any datastream.
-BOOL NETunmangleData(long* input, long* result, UDWORD dataSize)
+bool NETunmangleData(long* input, long* result, uint32_t dataSize)
 {
   memset(result, 0, dataSize);
   long offset = 0;
@@ -215,7 +215,7 @@ BOOL NETunmangleData(long* input, long* result, UDWORD dataSize)
   if (dataSize % 8 != 0)		//if message not multiple of 8 bytes,
   {
     Fatal("NETunmangleData: msg not a multiple of 8 bytes");
-    return FALSE;
+    return false;
   }
 
   //  /4's are long form. since nibblelength is in char form
@@ -224,5 +224,5 @@ BOOL NETunmangleData(long* input, long* result, UDWORD dataSize)
     unmangle((input + offset), (result + offset));
     offset += NIBBLELENGTH / 4;
   }
-  return TRUE;
+  return true;
 }

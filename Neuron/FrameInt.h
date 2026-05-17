@@ -20,45 +20,45 @@ extern HWND hWndMain;
 
 /* Initialize the double buffered display */
 
-extern BOOL screenInitialize(UDWORD width,			// Display width
-                             UDWORD height,			// Display height
-                             UDWORD bitDepth,		// Display bit depth
-                             BOOL fullScreen,		// Whether to start windowed
+bool screenInitialize(uint32_t width,			// Display width
+                             uint32_t height,			// Display height
+                             uint32_t bitDepth,		// Display bit depth
+                             bool fullScreen,		// Whether to start windowed
                              // or full screen.
-                             BOOL bVidMem,		// Whether to put surfaces in
+                             bool bVidMem,		// Whether to put surfaces in
                              // video memory
-                             BOOL bDDraw,			// Whether to create ddraw surfaces												// video memory
+                             bool bDDraw,			// Whether to create ddraw surfaces												// video memory
                              HWND hWindow);		// The main windows handle
 
 
 /* Release the D3D objects */
-extern void screenShutDown(void);
+void screenShutDown(void);
 
 /* Handle device lost/reset */
-extern void screenRestoreSurfaces(void);
+void screenRestoreSurfaces(void);
 
 /* Deal with windows messages to maintain the state of the keyboard and mouse */
-extern void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam);
+void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam);
 
 /* This is called once a frame so that the system can tell
  * whether a key was pressed this turn or held down from the last frame.
  */
-extern void inputNewFrame(void);
+void inputNewFrame(void);
 
 /* Release all the allocated surfaces */
-extern void surfShutDown(void);
+void surfShutDown(void);
 
 /* Free current currently open widget file */
-BOOL FreeCurrentWDG(void);
+bool FreeCurrentWDG(void);
 
 /* The Direct3D9 objects */
 extern IDirect3D9* g_pD3D;
 extern IDirect3DDevice9* g_pD3DDevice;
 
 /* The Current screen size and bit depth */
-extern UDWORD screenWidth;
-extern UDWORD screenHeight;
-extern UDWORD screenDepth;
+extern uint32_t screenWidth;
+extern uint32_t screenHeight;
+extern uint32_t screenDepth;
 
 /* Which modes the library can run in */
 enum DISPLAY_MODES

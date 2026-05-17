@@ -11,16 +11,16 @@
 #ifndef _strres_h
 #define _strres_h
 
-#include "types.h"
+#include <cstdint>
 
 #include <deque>
 #include <string>
 #include <unordered_map>
 
 /* An ID entry - used to register the fixed string identifiers (see Text.cpp) */
-using STR_ID = struct _str_id
+struct STR_ID
 {
-  UDWORD id;
+  uint32_t id;
   char* pIDStr;
 };
 
@@ -33,47 +33,47 @@ using STR_ID = struct _str_id
  */
 struct STR_RES
 {
-  std::unordered_map<std::string, UDWORD> idToIndex;
+  std::unordered_map<std::string, uint32_t> idToIndex;
   std::deque<std::string> strings;
-  UDWORD nextID;
+  uint32_t nextID;
 };
 
 /* Create a string resource object */
-extern BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext);
+bool strresCreate(STR_RES** ppsRes, uint32_t init, uint32_t ext);
 
 /* Release a string resource object */
-extern void strresDestroy(STR_RES* psRes);
+void strresDestroy(STR_RES* psRes);
 
 /* Release the id strings, but not the strings themselves,
  * (they can be accessed only by id number).
  */
-extern void strresReleaseIDStrings(STR_RES* psRes);
+void strresReleaseIDStrings(STR_RES* psRes);
 
 /* Load a list of string ID's from a memory buffer
  * id == 0 should be a default string which is returned if the
  * requested string is not found.
  */
-extern BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID);
+bool strresLoadFixedID(STR_RES* psRes, STR_ID* psID, uint32_t numID);
 
 /* Return the ID number for an ID string */
-extern BOOL strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum);
+bool strresGetIDNum(STR_RES* psRes, const char* pIDStr, uint32_t* pIDNum);
 
 /* Return the stored ID string that matches the string passed in */
-extern BOOL strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID);
+bool strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID);
 
 /* Get the string from an ID number */
-extern char* strresGetString(STR_RES* psRes, UDWORD id);
+char* strresGetString(STR_RES* psRes, uint32_t id);
 
 /* Load a string resource file (a flat JSON object of id -> text) */
-extern BOOL strresLoad(STR_RES* psRes, const char* pData, UDWORD size);
+bool strresLoad(STR_RES* psRes, const char* pData, uint32_t size);
 
 /* Return the the length of a STRING */
-extern UDWORD stringLen(const char * pStr);
+uint32_t stringLen(const char * pStr);
 
 /* Copy a STRING */
-extern void stringCpy(char * pDest, const char * pSrc);
+void stringCpy(char * pDest, const char * pSrc);
 
 /* Get the ID number for a string*/
-extern UDWORD strresGetIDfromString(const STR_RES * psRes, const char * pString);
+uint32_t strresGetIDfromString(const STR_RES * psRes, const char * pString);
 
 #endif

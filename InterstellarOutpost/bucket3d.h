@@ -24,23 +24,23 @@ enum RENDER_TYPE
   RENDER_PARTICLE
 };
 
-using TILE_BUCKET = struct _tile_bucket
+struct TILE_BUCKET
 {
-  UDWORD i;
-  UDWORD j;
-  SDWORD depth;
+  uint32_t i;
+  uint32_t j;
+  int32_t depth;
 };
 
 //function prototypes
 
 /* reset object list */
-extern BOOL bucketSetupList(void);
+bool bucketSetupList(void);
 
 /* add an object to the current render list */
-extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* object);
+bool bucketAddTypeToList(RENDER_TYPE objectType, void* object);
 
 /* render Objects in list */
-extern BOOL bucketRenderCurrentList(void);
-extern SDWORD worldMax, worldMin;
+bool bucketRenderCurrentList(void);
+extern int32_t worldMax, worldMin;
 
 #endif

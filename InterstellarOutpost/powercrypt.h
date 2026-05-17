@@ -7,9 +7,9 @@
 #ifndef _powercrypt_h
 
 // set the current power value
-void pwrcSetPlayerCryptPower(UDWORD player, UDWORD power);
+void pwrcSetPlayerCryptPower(uint32_t player, uint32_t power);
 // check the current power value
-BOOL pwrcCheckPlayerCryptPower(UDWORD player, UDWORD power);
+bool pwrcCheckPlayerCryptPower(uint32_t player, uint32_t power);
 // check the valid flags and scream if the power isn't valid
 void pwrcUpdate(void);
 

@@ -79,18 +79,18 @@ struct W_COLOURDEF
 
 /* Basic initialisation entries common to all widgets */
 #define WINIT_BASE \
-	UDWORD				formID;			/* ID number of form to put widget on */ \
+	uint32_t				formID;			/* ID number of form to put widget on */ \
 										/* ID == 0 specifies the default form for the screen */ \
-	UWORD				majorID,minorID;	/* Which major and minor tab to put the widget */ \
+	uint16_t				majorID,minorID;	/* Which major and minor tab to put the widget */ \
 										/* on for a tabbed form */ \
-	UDWORD				id;				/* Unique id number (chosen by user) */ \
-	UDWORD				style;			/* widget style */ \
-	SWORD				x,y;			/* screen location */ \
-	UWORD				width,height;	/* widget size */\
+	uint32_t				id;				/* Unique id number (chosen by user) */ \
+	uint32_t				style;			/* widget style */ \
+	int16_t				x,y;			/* screen location */ \
+	uint16_t				width,height;	/* widget size */\
 	WIDGET_DISPLAY		pDisplay;		/* Optional display function */\
 	WIDGET_CALLBACK		pCallback;		/* Optional callback function */\
 	void				*pUserData;		/* Optional user data pointer */\
-	UDWORD				UserData		/* User data (if any) */
+	uint32_t				UserData		/* User data (if any) */
 
 /* The basic initialisation structure */
 struct W_INIT
@@ -118,29 +118,29 @@ struct W_INIT
 #define TAB_MINOR 0	// Tab types passed into tab display callbacks.
 #define TAB_MAJOR 1
 
-using TAB_DISPLAY = void(*)(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Number, BOOL Selected, BOOL Hilight, UDWORD x, UDWORD y,
-                            UDWORD Width, UDWORD Height);
-using FONT_DISPLAY = void(*)(UDWORD x, UDWORD y, char* String);
+using TAB_DISPLAY = void(*)(WIDGET* psWidget, uint32_t TabType, uint32_t Position, uint32_t Number, bool Selected, bool Hilight, uint32_t x, uint32_t y,
+                            uint32_t Width, uint32_t Height);
+using FONT_DISPLAY = void(*)(uint32_t x, uint32_t y, char* String);
 
 /* Form initialisation structure */
-using W_FORMINIT = struct _w_forminit
+struct W_FORMINIT
 {
   /* The basic init entries */
   WINIT_BASE;
 
   /* Data for a tabbed form */
-  BOOL disableChildren;
-  UWORD majorPos, minorPos;			// Position of the tabs on the form
-  UWORD majorSize, minorSize;		// Size of the tabs (in pixels)
-  SWORD majorOffset, minorOffset;	// Tab start offset.
-  SWORD tabVertOffset;					// Tab form overlap offset.
-  SWORD tabHorzOffset;					// Tab form overlap offset.
-  UWORD tabMajorThickness;				// The thickness of the tabs
-  UWORD tabMinorThickness;				// The thickness of the tabs
-  UWORD tabMajorGap;						// The space between tabs
-  UWORD tabMinorGap;						// The space between tabs
-  UWORD numMajor;					// Number of major tabs
-  UWORD aNumMinors[WFORM_MAXMAJOR];	// Number of minor tabs for each major
+  bool disableChildren;
+  uint16_t majorPos, minorPos;			// Position of the tabs on the form
+  uint16_t majorSize, minorSize;		// Size of the tabs (in pixels)
+  int16_t majorOffset, minorOffset;	// Tab start offset.
+  int16_t tabVertOffset;					// Tab form overlap offset.
+  int16_t tabHorzOffset;					// Tab form overlap offset.
+  uint16_t tabMajorThickness;				// The thickness of the tabs
+  uint16_t tabMinorThickness;				// The thickness of the tabs
+  uint16_t tabMajorGap;						// The space between tabs
+  uint16_t tabMinorGap;						// The space between tabs
+  uint16_t numMajor;					// Number of major tabs
+  uint16_t aNumMinors[WFORM_MAXMAJOR];	// Number of minor tabs for each major
   char* pTip;						// Tool tip for the form itself
   char* apMajorTips[WFORM_MAXMAJOR];	// Tool tips for the major tabs
   char* apMinorTips[WFORM_MAXMAJOR][WFORM_MAXMINOR];
@@ -150,7 +150,7 @@ using W_FORMINIT = struct _w_forminit
 };
 
 /* Label initialisation structure */
-using W_LABINIT = struct _w_labinit
+struct W_LABINIT
 {
   /* The basic init entries */
   WINIT_BASE;
@@ -161,7 +161,7 @@ using W_LABINIT = struct _w_labinit
 };
 
 /* Button initialisation structure */
-using W_BUTINIT = struct _w_butinit
+struct W_BUTINIT
 {
   /* The basic init entries */
   WINIT_BASE;
@@ -172,7 +172,7 @@ using W_BUTINIT = struct _w_butinit
 };
 
 /* Edit box initialisation structure */
-using W_EDBINIT = struct _w_edbinit
+struct W_EDBINIT
 {
   /* The basic init entries */
   WINIT_BASE;
@@ -190,15 +190,15 @@ using W_EDBINIT = struct _w_edbinit
 #define WBAR_BOTTOM		0x0004		// Bar graph fills from bottom to top
 
 /* Bar Graph initialisation structure */
-using W_BARINIT = struct _w_barinit
+struct W_BARINIT
 {
   /* The basic init entries */
   WINIT_BASE;
 
-  UWORD orientation;	// Orientation of the bar on the widget
-  UWORD size;			// Initial percentage of the graph that is filled
-  UWORD minorSize;		// Percentage of second bar graph if there is one
-  UWORD iRange;			// Maximum range
+  uint16_t orientation;	// Orientation of the bar on the widget
+  uint16_t size;			// Initial percentage of the graph that is filled
+  uint16_t minorSize;		// Percentage of second bar graph if there is one
+  uint16_t iRange;			// Maximum range
   W_COLOURDEF sCol;			// Bar colour
   W_COLOURDEF sMinorCol;		// Minor bar colour
   char* pTip;			// Tool tip text
@@ -211,15 +211,15 @@ using W_BARINIT = struct _w_barinit
 #define WSLD_BOTTOM		0x0004		// Slider is vertical and starts at the bottom
 
 /* Slider initialisation structure */
-using W_SLDINIT = struct _w_sldinit
+struct W_SLDINIT
 {
   /* The basic init entries */
   WINIT_BASE;
 
-  UWORD orientation;	// Orientation of the slider
-  UWORD numStops;		// Number of stops on the slider
-  UWORD barSize;		// Size of the bar
-  UWORD pos;			// Initial position of the slider bar
+  uint16_t orientation;	// Orientation of the slider
+  uint16_t numStops;		// Number of stops on the slider
+  uint16_t barSize;		// Size of the bar
+  uint16_t pos;			// Initial position of the slider bar
   char* pTip;			// Tip string
 };
 
@@ -231,116 +231,116 @@ using W_SLDINIT = struct _w_sldinit
 #define WBAR_SCALE		100
 
 /* Structure to specify the heap sizes for the widget library */
-using W_HEAPINIT = struct _w_heapinit
+struct W_HEAPINIT
 {
-  UDWORD barInit, barExt;		// bar graph heap
-  UDWORD butInit, butExt;		// button heap
-  UDWORD edbInit, edbExt;		// edit box heap
-  UDWORD formInit, formExt;		// form heap
-  UDWORD cFormInit, cFormExt;	// clicable form heap
-  UDWORD tFormInit, tFormExt;	// tab form heap
-  UDWORD labInit, labExt;		// label heap
-  UDWORD sldInit, sldExt;		// slider heap
+  uint32_t barInit, barExt;		// bar graph heap
+  uint32_t butInit, butExt;		// button heap
+  uint32_t edbInit, edbExt;		// edit box heap
+  uint32_t formInit, formExt;		// form heap
+  uint32_t cFormInit, cFormExt;	// clicable form heap
+  uint32_t tFormInit, tFormExt;	// tab form heap
+  uint32_t labInit, labExt;		// label heap
+  uint32_t sldInit, sldExt;		// slider heap
 };
 
 /* Initialize the widget module */
-extern BOOL widgInitialize(W_HEAPINIT* psInit);
+bool widgInitialize(W_HEAPINIT* psInit);
 
 /* Reset the widget module */
-extern void widgReset(void);
+void widgReset(void);
 
 /* Shut down the widget module */
-extern void widgShutDown(void);
+void widgShutDown(void);
 
 /* Create an empty widget screen */
-extern BOOL widgCreateScreen(W_SCREEN** ppsScreen);
+bool widgCreateScreen(W_SCREEN** ppsScreen);
 
 /* Release a screen and all its associated data */
-extern void widgReleaseScreen(W_SCREEN* psScreen);
+void widgReleaseScreen(W_SCREEN* psScreen);
 
 /* Set the tool tip font for a screen */
-extern void widgSetTipFont(W_SCREEN* psScreen, int FontID);
+void widgSetTipFont(W_SCREEN* psScreen, int FontID);
 
 /* Add a form to the widget screen */
-extern BOOL widgAddForm(W_SCREEN* psScreen, W_FORMINIT* psInit);
+bool widgAddForm(W_SCREEN* psScreen, W_FORMINIT* psInit);
 
 /* Add a label to the widget screen */
-extern BOOL widgAddLabel(W_SCREEN* psScreen, W_LABINIT* psInit);
+bool widgAddLabel(W_SCREEN* psScreen, W_LABINIT* psInit);
 
 /* Add a button to a form */
-extern BOOL widgAddButton(W_SCREEN* psScreen, W_BUTINIT* psInit);
+bool widgAddButton(W_SCREEN* psScreen, W_BUTINIT* psInit);
 
 /* Add an edit box to a form */
-extern BOOL widgAddEditBox(W_SCREEN* psScreen, W_EDBINIT* psInit);
+bool widgAddEditBox(W_SCREEN* psScreen, W_EDBINIT* psInit);
 
 /* Add a bar graph to a form */
-extern BOOL widgAddBarGraph(W_SCREEN* psScreen, W_BARINIT* psInit);
+bool widgAddBarGraph(W_SCREEN* psScreen, W_BARINIT* psInit);
 
 /* Add a slider to a form */
-extern BOOL widgAddSlider(W_SCREEN* psScreen, W_SLDINIT* psInit);
+bool widgAddSlider(W_SCREEN* psScreen, W_SLDINIT* psInit);
 
 /* Delete a widget from the screen */
-extern void widgDelete(W_SCREEN* psScreen, UDWORD id);
+void widgDelete(W_SCREEN* psScreen, uint32_t id);
 
 /* Hide a widget */
-extern void widgHide(W_SCREEN* psScreen, UDWORD id);
+void widgHide(W_SCREEN* psScreen, uint32_t id);
 
 /* Reveal a widget */
-extern void widgReveal(W_SCREEN* psScreen, UDWORD id);
+void widgReveal(W_SCREEN* psScreen, uint32_t id);
 
 /* Return a pointer to a buffer containing the current string of a widget if any.
  * This will always return a valid string pointer.
  * NOTE: The string must be copied out of the buffer
  */
-extern char* widgGetString(W_SCREEN* psScreen, UDWORD id);
+char* widgGetString(W_SCREEN* psScreen, uint32_t id);
 
 /* Set the text in a widget */
-extern void widgSetString(W_SCREEN* psScreen, UDWORD id, const char* pText);
+void widgSetString(W_SCREEN* psScreen, uint32_t id, const char* pText);
 
 /* Set the current tabs for a tab form */
-extern void widgSetTabs(W_SCREEN* psScreen, UDWORD id, UWORD major, UWORD minor);
+void widgSetTabs(W_SCREEN* psScreen, uint32_t id, uint16_t major, uint16_t minor);
 
 /* Get the current tabs for a tab form */
-extern void widgGetTabs(W_SCREEN* psScreen, UDWORD id, UWORD* pMajor, UWORD* pMinor);
+void widgGetTabs(W_SCREEN* psScreen, uint32_t id, uint16_t* pMajor, uint16_t* pMinor);
 
 /* Get the current position of a widget */
-extern void widgGetPos(W_SCREEN* psScreen, UDWORD id, SWORD* pX, SWORD* pY);
+void widgGetPos(W_SCREEN* psScreen, uint32_t id, int16_t* pX, int16_t* pY);
 
 /* Get the current position of a slider bar */
-extern UDWORD widgGetSliderPos(W_SCREEN* psScreen, UDWORD id);
+uint32_t widgGetSliderPos(W_SCREEN* psScreen, uint32_t id);
 
 /* Set the current position of a slider bar */
-extern void widgSetSliderPos(W_SCREEN* psScreen, UDWORD id, UWORD pos);
+void widgSetSliderPos(W_SCREEN* psScreen, uint32_t id, uint16_t pos);
 
 /* Set the current size of a bar graph */
-extern void widgSetBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD size);
+void widgSetBarSize(W_SCREEN* psScreen, uint32_t id, uint32_t size);
 
 /* Set the current size of a minor bar on a double graph */
-extern void widgSetMinorBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD size);
+void widgSetMinorBarSize(W_SCREEN* psScreen, uint32_t id, uint32_t size);
 
 /* Return the ID of the widget the mouse was over this frame */
-extern UDWORD widgGetMouseOver(W_SCREEN* psScreen);
+uint32_t widgGetMouseOver(W_SCREEN* psScreen);
 
 /* Return the user data for a widget */
-extern void* widgGetUserData(W_SCREEN* psScreen, UDWORD id);
+void* widgGetUserData(W_SCREEN* psScreen, uint32_t id);
 
 /* Set the user data for a widget */
-extern void widgSetUserData(W_SCREEN* psScreen, UDWORD id, void* UserData);
+void widgSetUserData(W_SCREEN* psScreen, uint32_t id, void* UserData);
 
 /* Return the user data for a widget */
-UDWORD widgGetUserData2(W_SCREEN* psScreen, UDWORD id);
+uint32_t widgGetUserData2(W_SCREEN* psScreen, uint32_t id);
 
 /* Set the user data for a widget */
-void widgSetUserData2(W_SCREEN* psScreen, UDWORD id, UDWORD UserData);
+void widgSetUserData2(W_SCREEN* psScreen, uint32_t id, uint32_t UserData);
 
 /* Return the user data for the returned widget */
-extern void* widgGetLastUserData(W_SCREEN* psScreen);
+void* widgGetLastUserData(W_SCREEN* psScreen);
 
 /* Get widget structure */
-extern WIDGET* widgGetFromID(W_SCREEN* psScreen, UDWORD id);
+WIDGET* widgGetFromID(W_SCREEN* psScreen, uint32_t id);
 
 /* Set tip string for a widget */
-extern void widgSetTip(W_SCREEN* psScreen, UDWORD id, char* pTip);
+void widgSetTip(W_SCREEN* psScreen, uint32_t id, char* pTip);
 
 /* Colour numbers */
 enum _w_colour
@@ -358,10 +358,10 @@ enum _w_colour
 };
 
 /* Set a colour on a form */
-extern void widgSetColour(W_SCREEN* psScreen, UDWORD id, UDWORD colour, uint8_t red, uint8_t green, uint8_t blue);
+void widgSetColour(W_SCREEN* psScreen, uint32_t id, uint32_t colour, uint8_t red, uint8_t green, uint8_t blue);
 
 // Set the global toop tip text colour.
-extern void widgSetTipColour(W_SCREEN* psScreen, uint8_t red, uint8_t green, uint8_t blue);
+void widgSetTipColour(W_SCREEN* psScreen, uint8_t red, uint8_t green, uint8_t blue);
 
 /* Possible states for a button */
 #define WBUT_DISABLE	0x0001		// Disable (grey out) a button
@@ -369,14 +369,14 @@ extern void widgSetTipColour(W_SCREEN* psScreen, uint8_t red, uint8_t green, uin
 #define WBUT_CLICKLOCK	0x0004		// Fix a button down but it is still clickable
 #define WBUT_FLASH		0x0008		// Make a button flash.
 
-extern void widgSetButtonFlash(W_SCREEN* psScreen, UDWORD id);
-extern void widgClearButtonFlash(W_SCREEN* psScreen, UDWORD id);
+void widgSetButtonFlash(W_SCREEN* psScreen, uint32_t id);
+void widgClearButtonFlash(W_SCREEN* psScreen, uint32_t id);
 
 /* Get a button or clickable form's state */
-extern UDWORD widgGetButtonState(W_SCREEN* psScreen, UDWORD id);
+uint32_t widgGetButtonState(W_SCREEN* psScreen, uint32_t id);
 
 /* Set a button or clickable form's state */
-extern void widgSetButtonState(W_SCREEN* psScreen, UDWORD id, UDWORD state);
+void widgSetButtonState(W_SCREEN* psScreen, uint32_t id, uint32_t state);
 
 /* The keys that can be used to press a button */
 #define WKEY_NONE			0
@@ -384,44 +384,44 @@ extern void widgSetButtonState(W_SCREEN* psScreen, UDWORD id, UDWORD state);
 #define WKEY_SECONDARY		2
 
 /* Return which key was used to press the last returned widget */
-extern UDWORD widgGetButtonKey(W_SCREEN* psScreen);
+uint32_t widgGetButtonKey(W_SCREEN* psScreen);
 
 /* Initialize the set of widgets that make up a screen.
  * Call this once before calling widgRunScreen and widgDisplayScreen.
  * This should only be called once before calling Run and Display as many times
  * as is required.
  */
-extern void widgStartScreen(W_SCREEN* psScreen);
+void widgStartScreen(W_SCREEN* psScreen);
 
 /* Clean up after a screen has been run.
  * Call this after the widgRunScreen / widgDisplayScreen cycle.
  */
-extern void widgEndScreen(W_SCREEN* psScreen);
+void widgEndScreen(W_SCREEN* psScreen);
 
 /* Execute a set of widgets for one cycle.
  * Return the id of the widget that was activated, or 0 for none.
  */
-extern UDWORD widgRunScreen(W_SCREEN* psScreen);
+uint32_t widgRunScreen(W_SCREEN* psScreen);
 
 /* Display the screen's widgets in their current state
  * (Call after calling widgRunScreen, this allows the input
  *  processing to be seperated from the display of the widgets).
  */
-extern void widgDisplayScreen(W_SCREEN* psScreen);
+void widgDisplayScreen(W_SCREEN* psScreen);
 
 // Set the current audio callback function and audio id's.
-extern void WidgSetAudio(WIDGET_AUDIOCALLBACK Callback, SWORD HilightID, SWORD ClickedID);
+void WidgSetAudio(WIDGET_AUDIOCALLBACK Callback, int16_t HilightID, int16_t ClickedID);
 
 // Get pointer to current audio callback function.
-extern WIDGET_AUDIOCALLBACK WidgGetAudioCallback(void);
+WIDGET_AUDIOCALLBACK WidgGetAudioCallback(void);
 
 // Get current audio ID for hilight.
-extern SWORD WidgGetHilightAudioID(void);
+int16_t WidgGetHilightAudioID(void);
 
 // Get current audio ID for clicked.
-extern SWORD WidgGetClickedAudioID(void);
+int16_t WidgGetClickedAudioID(void);
 
-void sliderEnableDrag(BOOL Enable);
+void sliderEnableDrag(bool Enable);
 
-void setWidgetsStatus(BOOL var);
-BOOL getWidgetsStatus(void);
+void setWidgetsStatus(bool var);
+bool getWidgetsStatus(void);

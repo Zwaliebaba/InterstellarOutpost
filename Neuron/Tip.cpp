@@ -24,13 +24,13 @@ static enum _tip_state
   TIP_ACTIVE,			// A tip is being displayed
 } tipState;
 
-static SDWORD startTime;			// When the tip was created
-static SDWORD mx, my;				// Last mouse coords
-static SDWORD wx, wy, ww, wh;		// Position and size of button to place tip by
-static SDWORD tx, ty, tw, th;		// Position and size of the tip box
-static SDWORD fx, fy;				// Position of the text
+static int32_t startTime;			// When the tip was created
+static int32_t mx, my;				// Last mouse coords
+static int32_t wx, wy, ww, wh;		// Position and size of button to place tip by
+static int32_t tx, ty, tw, th;		// Position and size of the tip box
+static int32_t fx, fy;				// Position of the text
 static const char* pTip;				// Tip text
-static UDWORD* pColours;			// The colours for the tool tip
+static uint32_t* pColours;			// The colours for the tool tip
 static WIDGET* psWidget;			// The button the tip is for
 //static PROP_FONT	*psFont;			// The font to display the tip with
 static int FontID = 0;	// ID for the Ivis Font.
@@ -57,7 +57,7 @@ void widgSetTipColour(W_SCREEN* psScreen, uint8_t red, uint8_t green, uint8_t bl
  * tip by.
  */
 //void tipStart(WIDGET *psSource, STRING *pNewTip, PROP_FONT *psNewFont,
-void TipStart(WIDGET* psSource, const char* pNewTip, int NewFontID, UDWORD* pNewColours, SDWORD x, SDWORD y, UDWORD width, UDWORD height)
+void TipStart(WIDGET* psSource, const char* pNewTip, int NewFontID, uint32_t* pNewColours, int32_t x, int32_t y, uint32_t width, uint32_t height)
 {
     //	  //		"tipStart: Invalid tip pointer"));
   //	  //		"tipStart: Invalid font pointer"));
@@ -92,9 +92,9 @@ void tipStop(WIDGET* psSource)
 /* Update and possibly display the tip */
 void tipDisplay(void)
 {
-  SDWORD newMX, newMY;
-  SDWORD currTime;
-  SDWORD fw, topGap;
+  int32_t newMX, newMY;
+  int32_t currTime;
+  int32_t fw, topGap;
   //	UDWORD		time;
 
   switch (tipState)
@@ -124,11 +124,11 @@ void tipDisplay(void)
         /* Check the box is on screen */
         if (tx < 0)
           tx = 0;
-        if (tx + tw >= static_cast<SDWORD>(screenWidth) - RIGHTBORDER)
+        if (tx + tw >= static_cast<int32_t>(screenWidth) - RIGHTBORDER)
           tx = screenWidth - RIGHTBORDER - tw - 1;
         if (ty < 0)
           ty = 0;
-        if (ty + th >= static_cast<SDWORD>(screenHeight) - BOTTOMBORDER)
+        if (ty + th >= static_cast<int32_t>(screenHeight) - BOTTOMBORDER)
           /* Position the tip above the button */
           ty = wy - th - TIP_VGAP;
 

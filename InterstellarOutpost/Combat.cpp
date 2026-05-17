@@ -38,23 +38,23 @@ static TILE_COORD* aLOSPoints;
 #define VIS_ATTACK_MOD_LEVEL	150
 
 /* direction array for missed bullets */
-using BUL_DIR = struct _bul_dir
+struct BUL_DIR
 {
-  SDWORD x, y;
+  int32_t x, y;
 };
 #define BUL_MAXSCATTERDIR 8
 static BUL_DIR aScatterDir[BUL_MAXSCATTERDIR] = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1},};
 
 /* Initialize the combat system */
-BOOL combInitialize(void) { return TRUE; }
+bool combInitialize(void) { return true; }
 
 /* Shutdown the combat system */
-BOOL combShutdown(void) { return TRUE; }
+bool combShutdown(void) { return true; }
 
 /* Fire a weapon at something */
 void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
 {
-  UDWORD dice, damLevel;
+  uint32_t dice, damLevel;
   DROID* psDroid = nullptr;
 
       
@@ -75,7 +75,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
   }
 
   /* See when the weapon last fired to control it's rate of fire */
-  UDWORD firePause = weaponFirePause(psStats, psAttacker->player);
+  uint32_t firePause = weaponFirePause(psStats, psAttacker->player);
 
   // increase the pause if heavily damaged
   switch (psAttacker->type)
@@ -103,7 +103,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     return;
 
   // add a random delay to the fire
-  SDWORD fireChance = gameTime - (psWeap->lastFired + firePause);
+  int32_t fireChance = gameTime - (psWeap->lastFired + firePause);
   if (rand() % RANDOM_PAUSE > fireChance)
     return;
 
@@ -186,16 +186,16 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
   // target
   if (psAttacker->type == OBJ_DROID && !psStats->rotate)
   {
-    SDWORD targetDir = calcDirection(psAttacker->x, psAttacker->y, psTarget->x, psTarget->y);
-    SDWORD dirDiff = labs(targetDir - static_cast<SDWORD>(psAttacker->direction));
+    int32_t targetDir = calcDirection(psAttacker->x, psAttacker->y, psTarget->x, psTarget->y);
+    int32_t dirDiff = labs(targetDir - static_cast<int32_t>(psAttacker->direction));
     if (dirDiff > FIXED_TURRET_DIR)
       return;
   }
 
   // base modifier 100% of original
-  SDWORD hitMod = 100;
+  int32_t hitMod = 100;
   // base hit increment of zero
-  SDWORD hitInc = 0;
+  int32_t hitInc = 0;
 
   // apply upgrades - do these when know if its longHit or shortHit
   //hitMod = hitMod * (asWeaponUpgrade[psAttacker->player]
@@ -206,8 +206,8 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
   {
     //		hitMod = hitMod + (hitMod * 5) * getDroidLevel((DROID *)psAttacker) / 100;
     //		hitMod = hitMod + hitMod * cmdDroidHitMod((DROID *)psAttacker) / 100;
-    SDWORD level = getDroidLevel((DROID*)psAttacker);
-    SDWORD cmdLevel = cmdGetCommanderLevel((DROID*)psAttacker);
+    int32_t level = getDroidLevel((DROID*)psAttacker);
+    int32_t cmdLevel = cmdGetCommanderLevel((DROID*)psAttacker);
     if (level > cmdLevel)
       hitInc += 5 * level;
     else
@@ -254,10 +254,10 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
   DBP3(("%s Hit mod %d : ", psStats->pName, hitMod));
 
   /* Now see if the target is in range  - also check not too near*/
-  UDWORD xDiff = fabs(psAttacker->x - psTarget->x);
-  UDWORD yDiff = fabs(psAttacker->y - psTarget->y);
-  UDWORD distSquared = xDiff * xDiff + yDiff * yDiff;
-  SDWORD longRange = proj_GetLongRange(psStats, static_cast<SDWORD>(psAttacker->z) - static_cast<SDWORD>(psTarget->z));
+  uint32_t xDiff = fabs(psAttacker->x - psTarget->x);
+  uint32_t yDiff = fabs(psAttacker->y - psTarget->y);
+  uint32_t distSquared = xDiff * xDiff + yDiff * yDiff;
+  int32_t longRange = proj_GetLongRange(psStats, static_cast<int32_t>(psAttacker->z) - static_cast<int32_t>(psTarget->z));
   if (distSquared <= (psStats->shortRange * psStats->shortRange) && distSquared >= (psStats->minRange * psStats->minRange))
   {
     /* note when the weapon fired */
@@ -276,7 +276,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     {
       /* Kerrrbaaang !!!!! a hit */
       DBP3(("Shot hit (%d)\n", dice));
-      if (!proj_SendProjectile(psWeap, psAttacker, psAttacker->player, psTarget->x, psTarget->y, psTarget->z, psTarget, FALSE))
+      if (!proj_SendProjectile(psWeap, psAttacker, psAttacker->player, psTarget->x, psTarget->y, psTarget->z, psTarget, false))
       {
         /* Out of memory - we can safely ignore this */
         DBP3(("Out of memory"));
@@ -286,7 +286,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     else
       goto missed;
   }
-  else if (static_cast<SDWORD>(distSquared) <= longRange * longRange && ((distSquared >= psStats->minRange * psStats->minRange) || ((psAttacker->type
+  else if (static_cast<int32_t>(distSquared) <= longRange * longRange && ((distSquared >= psStats->minRange * psStats->minRange) || ((psAttacker->type
     == OBJ_DROID) && !proj_Direct(psStats) && actionInsideMinRange(psDroid, psDroid->psActionTarget))))
   {
     /* note when the weapon fired */
@@ -305,7 +305,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     {
       /* Kerrrbaaang !!!!! a hit */
       DBP3(("Shot hit (%d)\n", dice));
-      if (!proj_SendProjectile(psWeap, psAttacker, psAttacker->player, psTarget->x, psTarget->y, psTarget->z, psTarget, FALSE))
+      if (!proj_SendProjectile(psWeap, psAttacker, psAttacker->player, psTarget->x, psTarget->y, psTarget->z, psTarget, false))
       {
         /* Out of memory - we can safely ignore this */
         DBP3(("Out of memory"));
@@ -331,21 +331,21 @@ missed:
   // Approximate the distance between the attacker and target
   xDiff = std::abs(psAttacker->x - psTarget->x);
   yDiff = std::abs(psAttacker->y - psTarget->y);
-  SDWORD missDist = (xDiff > yDiff ? xDiff + (yDiff >> 1) : yDiff + (xDiff >> 1));
+  int32_t missDist = (xDiff > yDiff ? xDiff + (yDiff >> 1) : yDiff + (xDiff >> 1));
 
   // Calculate where the shot will end up
   missDist = missDist >> 2;
   if (missDist < MIN_MISSDIST)
     missDist = MIN_MISSDIST;
-  SDWORD missDir = rand() % BUL_MAXSCATTERDIR;
-  SDWORD missX = aScatterDir[missDir].x * (rand() % missDist) + psTarget->x;
-  SDWORD missY = aScatterDir[missDir].y * (rand() % missDist) + psTarget->y;
+  int32_t missDir = rand() % BUL_MAXSCATTERDIR;
+  int32_t missX = aScatterDir[missDir].x * (rand() % missDist) + psTarget->x;
+  int32_t missY = aScatterDir[missDir].y * (rand() % missDist) + psTarget->y;
   DBP3(("Miss Loc: w(%4d,%4d), t(%3d,%3d)\n", missX, missY, missX>>TILE_SHIFT, missY>>TILE_SHIFT));
 
   // decide if a miss is visible
-  BOOL bMissVisible = FALSE;
+  bool bMissVisible = false;
   if (psTarget->player == selectedPlayer)
-    bMissVisible = TRUE;
+    bMissVisible = true;
 
   /* Fire off the bullet to the miss location */
   if (!proj_SendProjectile(psWeap, psAttacker, psAttacker->player, missX, missY, psTarget->z, nullptr, bMissVisible))
@@ -372,7 +372,7 @@ void counterBatteryFire(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     if (psViewer->player != psTarget->player)
       //ignore non target players' objects
       continue;
-    SDWORD sensorRange = 0;
+    int32_t sensorRange = 0;
     if (psViewer->type == OBJ_STRUCTURE)
     {
       auto psStruct = (STRUCTURE*)psViewer;
@@ -393,8 +393,8 @@ void counterBatteryFire(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     //check sensor distance from target
     if (sensorRange)
     {
-      SDWORD xDiff = static_cast<SDWORD>(psViewer->x) - static_cast<SDWORD>(psTarget->x);
-      SDWORD yDiff = static_cast<SDWORD>(psViewer->y) - static_cast<SDWORD>(psTarget->y);
+      int32_t xDiff = static_cast<int32_t>(psViewer->x) - static_cast<int32_t>(psTarget->x);
+      int32_t yDiff = static_cast<int32_t>(psViewer->y) - static_cast<int32_t>(psTarget->y);
       if (xDiff * xDiff + yDiff * yDiff < sensorRange * sensorRange)
       {
         //inform viewer of target

@@ -109,22 +109,22 @@ enum KEY_CODE
 #define KEY_MAXSCAN  (KEY_CODE)512
 
 /* Converts the key code into an ascii string */
-extern void keyScanToString(KEY_CODE code, char* ascii, UDWORD maxStringSize);
+void keyScanToString(KEY_CODE code, char* ascii, uint32_t maxStringSize);
 
 /* Initialize the input module */
-extern void inputInitialize(void);
+void inputInitialize(void);
 
 /* Add a key press to the key buffer */
-extern void inputAddBuffer(UDWORD code, UDWORD count);
+void inputAddBuffer(uint32_t code, uint32_t count);
 
 /* This returns true if the key is currently depressed */
-extern BOOL keyDown(KEY_CODE code);
+bool keyDown(KEY_CODE code);
 
 /* This returns true if the key went from being up to being down this frame */
-extern BOOL keyPressed(KEY_CODE code);
+bool keyPressed(KEY_CODE code);
 
 /* This returns true if the key went from being down to being up this frame */
-extern BOOL keyReleased(KEY_CODE code);
+bool keyReleased(KEY_CODE code);
 
 using MOUSE_KEY_CODE = enum _mouse_key_code
 {
@@ -134,27 +134,27 @@ using MOUSE_KEY_CODE = enum _mouse_key_code
 };
 
 /* These two functions return the current position of the mouse */
-extern SDWORD mouseX(void);
-extern SDWORD mouseY(void);
+int32_t mouseX(void);
+int32_t mouseY(void);
 
-extern BOOL mouseWheelForward(void);
-extern BOOL mouseWheelBackwards(void);
-extern BOOL mouseWheelStatic(void);
+bool mouseWheelForward(void);
+bool mouseWheelBackwards(void);
+bool mouseWheelStatic(void);
 
 /* This returns true if the mouse key is currently depressed */
-extern BOOL mouseDown(MOUSE_KEY_CODE code);
+bool mouseDown(MOUSE_KEY_CODE code);
 
 /* This returns true if the mouse key was double clicked */
-extern BOOL mouseDClicked(MOUSE_KEY_CODE code);
+bool mouseDClicked(MOUSE_KEY_CODE code);
 
 /* This returns true if the mouse key went from being up to being down this frame */
-extern BOOL mousePressed(MOUSE_KEY_CODE code);
+bool mousePressed(MOUSE_KEY_CODE code);
 
 /* This returns true if the mouse key went from being down to being up this frame */
-extern BOOL mouseReleased(MOUSE_KEY_CODE code);
+bool mouseReleased(MOUSE_KEY_CODE code);
 
 /* Check for a mouse drag, return the drag start coords if dragging */
-extern BOOL mouseDrag(MOUSE_KEY_CODE code, UDWORD* px, UDWORD* py);
+bool mouseDrag(MOUSE_KEY_CODE code, uint32_t* px, uint32_t* py);
 
 /* The input buffer can contain normal character codes and these control codes */
 #define INPBUF_LEFT		0x010000
@@ -179,7 +179,7 @@ extern BOOL mouseDrag(MOUSE_KEY_CODE code, UDWORD* px, UDWORD* py);
  * windows key map.
  * All key presses are buffered up (including windows auto repeat).
  */
-extern UDWORD inputGetKey();
+uint32_t inputGetKey();
 
 /* Clear the input buffer */
-extern void inputClearBuffer();
+void inputClearBuffer();

@@ -14,10 +14,10 @@ enum SCR_DEBUGTYPE
 #define SCRIPTTYPE SCR_DEBUGINFO
 
 // Initialize the script library
-extern BOOL scriptInitialize(EVENT_INIT* psInit);
+bool scriptInitialize(EVENT_INIT* psInit);
 
 // Shutdown the script library
-extern void scriptShutDown(void);
+void scriptShutDown(void);
 
 /***********************************************************************************
  *
@@ -25,25 +25,25 @@ extern void scriptShutDown(void);
  */
 
 /* Set the type table */
-extern void scriptSetTypeTab(TYPE_SYMBOL* psTypeTab);
+void scriptSetTypeTab(TYPE_SYMBOL* psTypeTab);
 
 /* Set the function table */
-extern void scriptSetFuncTab(FUNC_SYMBOL* psFuncTab);
+void scriptSetFuncTab(FUNC_SYMBOL* psFuncTab);
 
 /* Set the external variable table */
-extern void scriptSetExternalTab(VAR_SYMBOL* psExtTab);
+void scriptSetExternalTab(VAR_SYMBOL* psExtTab);
 
 /* Set the object variable table */
-extern void scriptSetObjectTab(VAR_SYMBOL* psObjTab);
+void scriptSetObjectTab(VAR_SYMBOL* psObjTab);
 
 /* Set the constant table */
-extern void scriptSetConstTab(CONST_SYMBOL* psConstTab);
+void scriptSetConstTab(CONST_SYMBOL* psConstTab);
 
 /* Set the callback table */
-extern void scriptSetCallbackTab(CALLBACK_SYMBOL* psCallTab);
+void scriptSetCallbackTab(CALLBACK_SYMBOL* psCallTab);
 
 /* Set the type equivalence table */
-extern void scriptSetTypeEquiv(TYPE_EQUIV* psTypeTab);
+void scriptSetTypeEquiv(TYPE_EQUIV* psTypeTab);
 
 /***********************************************************************************
  *
@@ -51,19 +51,19 @@ extern void scriptSetTypeEquiv(TYPE_EQUIV* psTypeTab);
  */
 
 /* Compile a script program */
-extern BOOL scriptCompile(const char* pData, UDWORD fileSize, SCRIPT_CODE** ppsProg, SCR_DEBUGTYPE debugType);
+bool scriptCompile(const char* pData, uint32_t fileSize, SCRIPT_CODE** ppsProg, SCR_DEBUGTYPE debugType);
 
 /* Free a SCRIPT_CODE structure */
-extern void scriptFreeCode(SCRIPT_CODE* psCode);
+void scriptFreeCode(SCRIPT_CODE* psCode);
 
 /* Display the contents of a program in readable form */
-extern void cpPrintProgram(SCRIPT_CODE* psProg);
+void cpPrintProgram(SCRIPT_CODE* psProg);
 
 /* Lookup a script variable */
-extern BOOL scriptGetVarIndex(SCRIPT_CODE* psCode, char* pID, UDWORD* pIndex);
+bool scriptGetVarIndex(SCRIPT_CODE* psCode, char* pID, uint32_t* pIndex);
 
 /* Run a compiled script */
-extern BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD index, UDWORD offset);
+bool interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, uint32_t index, uint32_t offset);
 
 /***********************************************************************************
  *
@@ -78,48 +78,48 @@ enum CONTEXT_RELEASE
 };
 
 // reset the event system
-extern void eventReset(void);
+void eventReset(void);
 
 // Initialize the create/release function array - specify the maximum value type
-extern BOOL eventInitValueFuncs(SDWORD maxType);
+bool eventInitValueFuncs(int32_t maxType);
 
 // a create function for data stored in an INTERP_VAL
-using VAL_CREATE_FUNC = BOOL(*)(INTERP_VAL* psVal);
+using VAL_CREATE_FUNC = bool(*)(INTERP_VAL* psVal);
 
 // a release function for data stored in an INTERP_VAL
 using VAL_RELEASE_FUNC = void(*)(INTERP_VAL* psVal);
 
 // Add a new value create function
-extern BOOL eventAddValueCreate(INTERP_TYPE type, VAL_CREATE_FUNC create);
+bool eventAddValueCreate(INTERP_TYPE type, VAL_CREATE_FUNC create);
 
 // Add a new value release function
-extern BOOL eventAddValueRelease(INTERP_TYPE type, VAL_RELEASE_FUNC release);
+bool eventAddValueRelease(INTERP_TYPE type, VAL_RELEASE_FUNC release);
 
 // Create a new context for a script
-extern BOOL eventNewContext(SCRIPT_CODE* psCode, CONTEXT_RELEASE release, SCRIPT_CONTEXT** ppsContext);
+bool eventNewContext(SCRIPT_CODE* psCode, CONTEXT_RELEASE release, SCRIPT_CONTEXT** ppsContext);
 
 // Copy a context, including variable values
-extern BOOL eventCopyContext(SCRIPT_CONTEXT* psContext, SCRIPT_CONTEXT** ppsNew);
+bool eventCopyContext(SCRIPT_CONTEXT* psContext, SCRIPT_CONTEXT** ppsNew);
 
 // Add a new object to the trigger system
 // Time is the application time at which all the triggers are to be started
-extern BOOL eventRunContext(SCRIPT_CONTEXT* psContext, UDWORD time);
+bool eventRunContext(SCRIPT_CONTEXT* psContext, uint32_t time);
 
 // Remove a context from the event system
-extern void eventRemoveContext(SCRIPT_CONTEXT* psContext);
+void eventRemoveContext(SCRIPT_CONTEXT* psContext);
 
 // Set a global variable value for a context
-extern BOOL eventSetContextVar(SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_TYPE type, UDWORD data);
+bool eventSetContextVar(SCRIPT_CONTEXT* psContext, uint32_t index, INTERP_TYPE type, uint32_t data);
 
 // Get the value pointer for a variable index
-extern BOOL eventGetContextVal(SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_VAL** ppsVal);
+bool eventGetContextVal(SCRIPT_CONTEXT* psContext, uint32_t index, INTERP_VAL** ppsVal);
 
 // Process all the currently active triggers
 // Time is the application time at which all the triggers are to be processed
-extern void eventProcessTriggers(UDWORD currTime);
+void eventProcessTriggers(uint32_t currTime);
 
 // Activate a callback trigger
-extern void eventFireCallbackTrigger(TRIGGER_TYPE callback);
+void eventFireCallbackTrigger(TRIGGER_TYPE callback);
 
 /***********************************************************************************
  *
@@ -131,10 +131,10 @@ extern void eventFireCallbackTrigger(TRIGGER_TYPE callback);
  * The varargs part is a set of INTERP_TYPE, UDWORD * pairs.
  * The value of the parameter is stored in the DWORD pointed to by the UDWORD *
  */
-extern BOOL stackPopParams(SDWORD numParams, ...);
+bool stackPopParams(int32_t numParams, ...);
 
 /* Push a value onto the stack without using a value structure */
-extern BOOL stackPushResult(INTERP_TYPE type, SDWORD data);
+bool stackPushResult(INTERP_TYPE type, int32_t data);
 
 /***********************************************************************************
  *
@@ -154,19 +154,19 @@ extern BOOL stackPushResult(INTERP_TYPE type, SDWORD data);
  */
 
 /* Instinct function to turn on tracing */
-extern BOOL interpTraceOn(void);
+bool interpTraceOn(void);
 
 /* Instinct function to turn off tracing */
-extern BOOL interpTraceOff(void);
+bool interpTraceOff(void);
 
 // Change the trigger assigned to an event
 // This is an instinct function that takes a VAL_EVENT and VAL_TRIGGER as parameters
-extern BOOL eventSetTrigger(void);
+bool eventSetTrigger(void);
 
 // set the event tracing level
 //   0 - no tracing
 //   1 - only fired triggers
 //   2 - added and fired triggers
 //   3 - as 2 but show tested but not fired triggers as well
-extern BOOL eventSetTraceLevel(void);
+bool eventSetTraceLevel(void);
 

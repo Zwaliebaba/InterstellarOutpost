@@ -4,9 +4,9 @@
 #define TURN_RATE 220
 
 /* Return the difference in directions */
-UDWORD dirDiff(SDWORD start, SDWORD end)
+uint32_t dirDiff(int32_t start, int32_t end)
 {
-  SDWORD retval, diff;
+  int32_t retval, diff;
 
   diff = end - start;
 

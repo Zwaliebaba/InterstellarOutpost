@@ -13,7 +13,7 @@
 /* Alex McLean, Pumpkin Studios, EIDOS Interactive */
 
 /* Is the console history on or off */
-static BOOL bConsoleDropped = FALSE;
+static bool bConsoleDropped = false;
 
 /* Stores the console dimensions and states */
 static CONSOLE mainConsole;
@@ -23,18 +23,18 @@ static CONSOLE_MESSAGE consoleStorage[MAX_CONSOLE_MESSAGES];
 
 /* Maximum drop */
 #define	MAX_DROP	32
-static UDWORD history[MAX_DROP];
+static uint32_t history[MAX_DROP];
 
 /* Pointer to linked list of active messages - points to elements of the array above */
 static CONSOLE_MESSAGE* consoleMessages;
 
 /* Where in the array are we - it's cyclic */
-static UDWORD messageIndex;
+static uint32_t messageIndex;
 
 /* How many lines in the console history */
-static UDWORD consoleDrop = MAX_DROP;
+static uint32_t consoleDrop = MAX_DROP;
 
-static UDWORD maxDrop;
+static uint32_t maxDrop;
 
 #define DROP_DROPPING	1
 #define DROP_CLOSING	2
@@ -43,24 +43,24 @@ static UDWORD maxDrop;
 #define DROP_STEP_INTERVAL	(15)
 
 /* Console history state */
-static UDWORD dropState;
+static uint32_t dropState;
 
 /* How many messages are presently active */
-static UDWORD numActiveMessages;
+static uint32_t numActiveMessages;
 
 /* How long do messages last for? */
-static UDWORD messageDuration;
+static uint32_t messageDuration;
 
-static UDWORD lastDropChange = 0;
+static uint32_t lastDropChange = 0;
 
 /* Is there a box under the console text? */
-static BOOL bTextBoxActive;
+static bool bTextBoxActive;
 
 /* Is the console being displayed? */
-static BOOL bConsoleDisplayEnabled;
+static bool bConsoleDisplayEnabled;
 
 /* How many lines are displayed */
-static UDWORD consoleVisibleLines;
+static uint32_t consoleVisibleLines;
 
 /* Whether new messages are allowed to be added */
 static int allowNewMessages;
@@ -68,12 +68,12 @@ static int allowNewMessages;
 /* What's the default justification */
 static CONSOLE_TEXT_JUSTIFICATION defJustification;
 
-static UDWORD messageId;	// unique ID
+static uint32_t messageId;	// unique ID
 
 // Global string for new console messages.
 char ConsoleString[MAX_CONSOLE_TMP_STRING_LENGTH];
 
-UDWORD displayOldMessages(void);
+uint32_t displayOldMessages(void);
 
 /* Sets the system up */
 void initConsoleMessages(void)
@@ -95,7 +95,7 @@ void initConsoleMessages(void)
 
   lastDropChange = 0;
 
-  bConsoleDropped = FALSE;
+  bConsoleDropped = false;
 
   /* Linked list is empty */
   consoleMessages = nullptr;
@@ -104,10 +104,10 @@ void initConsoleMessages(void)
   setConsoleMessageDuration(DEFAULT_MESSAGE_DURATION);
 
   /* No box under the text */
-  setConsoleBackdropStatus(TRUE);
+  setConsoleBackdropStatus(true);
 
   /* Turn on the console display */
-  enableConsoleDisplay(TRUE);
+  enableConsoleDisplay(true);
 
   /* Set left justification as default */
   setDefaultConsoleJust(LEFT_JUSTIFY);
@@ -119,20 +119,20 @@ void initConsoleMessages(void)
   setConsoleLineInfo(MAX_CONSOLE_MESSAGES / 4 + 4);
 
   /* We're not initially having permanent messages */
-  setConsolePermanence(FALSE,TRUE);
+  setConsolePermanence(false,true);
 
   /* Allow new messages */
-  permitNewConsoleMessages(TRUE);
+  permitNewConsoleMessages(true);
 }
 
 void toggleConsoleDrop(void)
 {
   /* If it's closed ... */
-  if (bConsoleDropped == FALSE)
+  if (bConsoleDropped == false)
   {
     dropState = DROP_DROPPING;
     consoleDrop = 0;
-    bConsoleDropped = TRUE;
+    bConsoleDropped = true;
 
     audio_PlayTrack(ID_SOUND_WINDOWOPEN);
   }
@@ -145,20 +145,20 @@ void toggleConsoleDrop(void)
 }
 
 /* Adds a string to the console. */
-static BOOL _addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType)
+static bool _addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType)
 {
   CONSOLE_MESSAGE* psMessage;
 
   /* Just don't add it if there's too many already */
   if (numActiveMessages >= MAX_CONSOLE_MESSAGES - 1)
-    return (FALSE);
+    return (false);
 
   /* Don't allow it to be added if we've disabled adding of new messages */
   if (!allowNewMessages)
-    return (FALSE);
+    return (false);
 
   /* Is the string too long? */
-  UDWORD textLength = strlen(messageText);
+  uint32_t textLength = strlen(messageText);
 
   ASSERT_TEXT(textLength<MAX_CONSOLE_STRING_LENGTH,
               "Attempt to add a message to the console that exceeds MAX_CONSOLE_STRING_LENGTH");
@@ -222,15 +222,15 @@ static BOOL _addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATI
 
   /* There's one more active console message */
   numActiveMessages++;
-  return (TRUE);
+  return (true);
 }
 
-BOOL addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType)
+bool addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType)
 {
   return _addConsoleMessage(messageText, jusType);
 }
 
-UDWORD getNumberConsoleMessages(void) { return (numActiveMessages); }
+uint32_t getNumberConsoleMessages(void) { return (numActiveMessages); }
 
 void updateConsoleMessages(void)
 {
@@ -256,7 +256,7 @@ void updateConsoleMessages(void)
       else
       {
         dropState = DROP_CLOSED;
-        bConsoleDropped = FALSE;
+        bConsoleDropped = false;
       }
     }
   }
@@ -290,7 +290,7 @@ void updateConsoleMessages(void)
 /* 
 	Allows us to specify how long messages will stay on screen for. 
 */
-void setConsoleMessageDuration(UDWORD time) { messageDuration = time; }
+void setConsoleMessageDuration(uint32_t time) { messageDuration = time; }
 
 /*	
 	Allows us to remove the top message on screen.
@@ -331,7 +331,7 @@ void flushConsoleMessages(void)
 void displayConsoleMessages(void)
 {
   CONSOLE_MESSAGE* psMessage;
-  UDWORD exceed;
+  uint32_t exceed;
 
   /* Are there any to display? */
   if (consoleMessages == nullptr && !bConsoleDropped)
@@ -345,16 +345,16 @@ void displayConsoleMessages(void)
     return;
 
   /* Haven't done any yet */
-  UDWORD numProcessed = 0;
+  uint32_t numProcessed = 0;
 
   /* Get the travel to the next line */
-  UDWORD linePitch = iV_GetTextLineSize();
+  uint32_t linePitch = iV_GetTextLineSize();
 
   Renderer::SetDepthMode(DepthMode::AlwaysWrite);
-  Renderer::SetFogEnabled(FALSE);
+  Renderer::SetFogEnabled(false);
   iV_SetTextColour(-1);
 
-  UDWORD drop = 0;
+  uint32_t drop = 0;
   if (bConsoleDropped)
     drop = displayOldMessages();
   if (consoleMessages == nullptr)
@@ -366,15 +366,15 @@ void displayConsoleMessages(void)
     for (psMessage = consoleMessages, exceed = 0; psMessage && (numProcessed < consoleVisibleLines) && (exceed < 4)
          ; // ho ho ho!!! 
          psMessage = psMessage->psNext)
-      if (static_cast<UDWORD>(iV_GetTextWidth(psMessage->text)) > mainConsole.width)
+      if (static_cast<uint32_t>(iV_GetTextWidth(psMessage->text)) > mainConsole.width)
         exceed++;
 
     /* How big a box is necessary? */
-    UDWORD boxDepth = (numActiveMessages > consoleVisibleLines ? consoleVisibleLines - 1 : numActiveMessages - 1);
+    uint32_t boxDepth = (numActiveMessages > consoleVisibleLines ? consoleVisibleLines - 1 : numActiveMessages - 1);
     /* Add on the extra - hope it doesn't exceed two lines! */
     boxDepth += exceed;
     /* GET RID OF THE MAGIC NUMBERS BELOW */
-    UDWORD clipDepth = (mainConsole.topY + (boxDepth * linePitch) + CON_BORDER_HEIGHT + drop);
+    uint32_t clipDepth = (mainConsole.topY + (boxDepth * linePitch) + CON_BORDER_HEIGHT + drop);
     if (clipDepth > (DISP_HEIGHT - linePitch))
       clipDepth = (DISP_HEIGHT - linePitch);
     iV_TransBoxFill(mainConsole.topX - CON_BORDER_WIDTH, mainConsole.topY - mainConsole.textDepth - CON_BORDER_HEIGHT + drop + 1,
@@ -382,41 +382,41 @@ void displayConsoleMessages(void)
   }
 
   /* Stop when we've drawn enough or we're at the end */
-  UDWORD MesY = mainConsole.topY + drop;
+  uint32_t MesY = mainConsole.topY + drop;
   for (psMessage = consoleMessages, numProcessed = 0; psMessage && numProcessed < consoleVisibleLines && MesY < (DISP_HEIGHT -
          linePitch); psMessage = psMessage->psNext)
   {
     /* Draw the text string */
-    MesY = pie_DrawFormattedText(psMessage->text, mainConsole.topX, MesY, mainConsole.width, psMessage->JustifyType,FALSE);
+    MesY = pie_DrawFormattedText(psMessage->text, mainConsole.topX, MesY, mainConsole.width, psMessage->JustifyType,false);
     /* Move on */
     numProcessed++;
   }
 }
 
 /* Do up to the last 8 messages.... Returns how many it did... */
-UDWORD displayOldMessages(void)
+uint32_t displayOldMessages(void)
 {
-  UDWORD i;
-  BOOL bGotIt;
-  UDWORD marker;
-  UDWORD linePitch;
+  uint32_t i;
+  bool bGotIt;
+  uint32_t marker;
+  uint32_t linePitch;
   //UDWORD	buildWidth;
   //STRING	buildData[255];
 
   /* Check there actually are any messages */
-  UDWORD thisIndex = messageId;
-  UDWORD count = 0;
+  uint32_t thisIndex = messageId;
+  uint32_t count = 0;
 
   if (thisIndex)
   {
-    BOOL bQuit = FALSE;
+    bool bQuit = false;
     while (!bQuit)
     {
-      for (i = 0, bGotIt = FALSE; i < MAX_CONSOLE_MESSAGES && !bGotIt; i++)
+      for (i = 0, bGotIt = false; i < MAX_CONSOLE_MESSAGES && !bGotIt; i++)
       {
         if (consoleStorage[i].id == thisIndex - 1)
         {
-          bGotIt = TRUE;
+          bGotIt = true;
           marker = i;
         }
       }
@@ -424,17 +424,17 @@ UDWORD displayOldMessages(void)
       if (bGotIt)
         history[count++] = marker;
       else
-        bQuit = TRUE;	// count holds how many we got
+        bQuit = true;	// count holds how many we got
       if (thisIndex)
       {
         /* Look for an older one */
         thisIndex--;
       }
       else
-        bQuit = TRUE;	// We've reached the big bang - there is nothing older...
+        bQuit = true;	// We've reached the big bang - there is nothing older...
       /* History can only hold so many */
       if (count >= consoleDrop)
-        bQuit = TRUE;
+        bQuit = true;
     }
   }
 
@@ -453,17 +453,17 @@ UDWORD displayOldMessages(void)
                     mainConsole.topX + mainConsole.width, mainConsole.topY + ((count) * linePitch) + CON_BORDER_HEIGHT - linePitch);
   }
 
-  UDWORD MesY = mainConsole.topY;
+  uint32_t MesY = mainConsole.topY;
   /* Render what we found */
   for (i = count - 1; i > 0; i--)
   {
     /* Draw the text string */
     MesY = pie_DrawFormattedText(consoleStorage[history[i]].text, mainConsole.topX, MesY, mainConsole.width,
-                                 consoleStorage[history[i]].JustifyType, FALSE);
+                                 consoleStorage[history[i]].JustifyType, false);
   }
   /* Draw the top one */
   (void)pie_DrawFormattedText(consoleStorage[history[0]].text, mainConsole.topX, MesY, mainConsole.width,
-                              consoleStorage[history[0]].JustifyType, FALSE);
+                              consoleStorage[history[0]].JustifyType, false);
 
   /* Return how much to drop the existing console by... Fix this for lines>screenWIDTH */
   if (count)
@@ -472,7 +472,7 @@ UDWORD displayOldMessages(void)
 }
 
 /* Allows toggling of the box under the console text */
-void setConsoleBackdropStatus(BOOL state) { bTextBoxActive = state; }
+void setConsoleBackdropStatus(bool state) { bTextBoxActive = state; }
 
 /* 
 	Turns on and off display of console. It's worth
@@ -480,7 +480,7 @@ void setConsoleBackdropStatus(BOOL state) { bTextBoxActive = state; }
 	to make sure that when it's turned back on again, there
 	are no messages, the call flushConsoleMessages first.
 */
-void enableConsoleDisplay(BOOL state) { bConsoleDisplayEnabled = state; }
+void enableConsoleDisplay(bool state) { bConsoleDisplayEnabled = state; }
 
 /* Sets the default justification for text */
 void setDefaultConsoleJust(CONSOLE_TEXT_JUSTIFICATION defJ)
@@ -498,7 +498,7 @@ void setDefaultConsoleJust(CONSOLE_TEXT_JUSTIFICATION defJ)
 }
 
 /* Allows positioning of the console on screen */
-void setConsoleSizePos(UDWORD x, UDWORD y, UDWORD width)
+void setConsoleSizePos(uint32_t x, uint32_t y, uint32_t width)
 {
   mainConsole.topX = x;
   mainConsole.topY = y;
@@ -510,13 +510,13 @@ void setConsoleSizePos(UDWORD x, UDWORD y, UDWORD width)
 }
 
 /*	Establishes whether the console messages stay there */
-void setConsolePermanence(BOOL state, BOOL bClearOld)
+void setConsolePermanence(bool state, bool bClearOld)
 {
-  if (mainConsole.permanent == TRUE && state == FALSE)
+  if (mainConsole.permanent == true && state == false)
   {
     if (bClearOld)
       flushConsoleMessages();
-    mainConsole.permanent = FALSE;
+    mainConsole.permanent = false;
   }
   else
   {
@@ -527,26 +527,26 @@ void setConsolePermanence(BOOL state, BOOL bClearOld)
 }
 
 /* TRUE or FALSE as to whether the mouse is presently over the console window */
-BOOL mouseOverConsoleBox(void)
+bool mouseOverConsoleBox(void)
 {
-  if ((static_cast<UDWORD>(mouseX()) > mainConsole.topX)	// condition 1
-    && (static_cast<UDWORD>(mouseY()) > mainConsole.topY)	// condition 2
-    && (static_cast<UDWORD>(mouseX()) < mainConsole.topX + mainConsole.width)	//condition 3
-    && (static_cast<UDWORD>(mouseY()) < (mainConsole.topY + iV_GetTextLineSize() * numActiveMessages))	//condition 4
+  if ((static_cast<uint32_t>(mouseX()) > mainConsole.topX)	// condition 1
+    && (static_cast<uint32_t>(mouseY()) > mainConsole.topY)	// condition 2
+    && (static_cast<uint32_t>(mouseX()) < mainConsole.topX + mainConsole.width)	//condition 3
+    && (static_cast<uint32_t>(mouseY()) < (mainConsole.topY + iV_GetTextLineSize() * numActiveMessages))	//condition 4
   )
-    return (TRUE);
-  return (FALSE);
+    return (true);
+  return (false);
 }
 
 /* Sets up how many lines are allowed and how many are visible */
-void setConsoleLineInfo(UDWORD vis)
+void setConsoleLineInfo(uint32_t vis)
 {
   ASSERT_TEXT(vis<=MAX_CONSOLE_MESSAGES, "Request for more visible lines in the console than exist");
   consoleVisibleLines = vis;
 }
 
 /* get how many lines are allowed and how many are visible */
-UDWORD getConsoleLineInfo(void) { return consoleVisibleLines; }
+uint32_t getConsoleLineInfo(void) { return consoleVisibleLines; }
 
 void consolePrintf(const char* layout, ...)
 {
@@ -566,8 +566,8 @@ void consolePrintf(const char* layout, ...)
   va_end(arguments);
 }
 
-void permitNewConsoleMessages(BOOL allow) { allowNewMessages = allow; }
+void permitNewConsoleMessages(bool allow) { allowNewMessages = allow; }
 
-BOOL getConsoleDisplayStatus(void) { return (bConsoleDisplayEnabled); }
+bool getConsoleDisplayStatus(void) { return (bConsoleDisplayEnabled); }
 
 void conShowReplayWav(void) {}

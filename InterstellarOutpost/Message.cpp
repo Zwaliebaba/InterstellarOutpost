@@ -31,7 +31,7 @@ VIEWDATA_LIST* apsViewData;
 /* The id number for the next message allocated
  * Each message will have a unique id number irrespective of type
  */
-UDWORD msgID = 0;
+uint32_t msgID = 0;
 
 static int currentNumProxDisplays;
 /* The list of messages allocated */
@@ -44,9 +44,9 @@ PROXIMITY_DISPLAY* apsProxDisp[MAX_PLAYERS];
 iIMDShape* pProximityMsgIMD;
 
 //function declarations
-static void removeProxDisp(MESSAGE* psMessage, UDWORD player);
+static void removeProxDisp(MESSAGE* psMessage, uint32_t player);
 static void checkMessages(MSG_VIEWDATA* psViewData);
-static void addProximityDisplay(MESSAGE* psMessage, BOOL proxPos, UDWORD player);
+static void addProximityDisplay(MESSAGE* psMessage, bool proxPos, uint32_t player);
 
 #define CREATE_MSG(msg, msgType)           \
     msg = new MESSAGE();                   \
@@ -101,7 +101,7 @@ static void addProximityDisplay(MESSAGE* psMessage, BOOL proxPos, UDWORD player)
         } \
 	}
 
-void add_msg(MESSAGE* list[MAX_PLAYERS], MESSAGE* msg, UDWORD player)
+void add_msg(MESSAGE* list[MAX_PLAYERS], MESSAGE* msg, uint32_t player)
 {
   if (list[player] == nullptr)
   {
@@ -197,7 +197,7 @@ void add_msg(MESSAGE* list[MAX_PLAYERS], MESSAGE* msg, UDWORD player)
 
 #define RELEASEALLMSG(list) \
 	{ \
-		UDWORD	i; \
+		uint32_t	i; \
 		MESSAGE	*psCurr, *psNext; \
 		for(i=0; i<MAX_PLAYERS; i++) \
 		{ \
@@ -210,7 +210,7 @@ void add_msg(MESSAGE* list[MAX_PLAYERS], MESSAGE* msg, UDWORD player)
 		} \
 	}
 
-BOOL messageInitVars(void)
+bool messageInitVars(void)
 {
   msgID = 0;
   currentNumProxDisplays = 0;
@@ -223,11 +223,11 @@ BOOL messageInitVars(void)
 
   pProximityMsgIMD = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 /*Add a message to the list */
-MESSAGE* addMessage(UDWORD msgType, BOOL proxPos, UDWORD player)
+MESSAGE* addMessage(uint32_t msgType, bool proxPos, uint32_t player)
 {
   MESSAGE* psMsgToAdd;
 
@@ -243,7 +243,7 @@ MESSAGE* addMessage(UDWORD msgType, BOOL proxPos, UDWORD player)
   psMsgToAdd->player = player;
   psMsgToAdd->pViewData = nullptr;
   //psMsgToAdd->frameNumber = 0;
-  psMsgToAdd->read = FALSE;
+  psMsgToAdd->read = false;
 
   //add a proximity display
   if (msgType == MSG_PROXIMITY)
@@ -254,7 +254,7 @@ MESSAGE* addMessage(UDWORD msgType, BOOL proxPos, UDWORD player)
 
 /* adds a proximity display - holds varaibles that enable the message to be
  displayed in the Intelligence Screen*/
-void addProximityDisplay(MESSAGE* psMessage, BOOL proxPos, UDWORD player)
+void addProximityDisplay(MESSAGE* psMessage, bool proxPos, uint32_t player)
 {
   PROXIMITY_DISPLAY* psToAdd;
 
@@ -273,7 +273,7 @@ void addProximityDisplay(MESSAGE* psMessage, BOOL proxPos, UDWORD player)
     psToAdd->player = player;
     psToAdd->timeLastDrawn = 0;
     psToAdd->frameNumber = 0;
-    psToAdd->selected = FALSE;
+    psToAdd->selected = false;
     psToAdd->strobe = 0;
   }
 
@@ -287,7 +287,7 @@ void addProximityDisplay(MESSAGE* psMessage, BOOL proxPos, UDWORD player)
 }
 
 /*remove a message */
-void removeMessage(MESSAGE* psDel, UDWORD player)
+void removeMessage(MESSAGE* psDel, uint32_t player)
 {
   if (psDel->type == MSG_PROXIMITY)
     removeProxDisp(psDel, player);
@@ -295,7 +295,7 @@ void removeMessage(MESSAGE* psDel, UDWORD player)
 }
 
 /* remove a proximity display */
-void removeProxDisp(MESSAGE* psMessage, UDWORD player)
+void removeProxDisp(MESSAGE* psMessage, uint32_t player)
 {
   PROXIMITY_DISPLAY* psCurr;
 
@@ -337,7 +337,7 @@ void releaseAllProxDisp(void)
 {
   PROXIMITY_DISPLAY* psNext;
 
-  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
+  for (uint32_t player = 0; player < MAX_PLAYERS; player++)
   {
     for (PROXIMITY_DISPLAY* psCurr = apsProxDisp[player]; psCurr != nullptr; psCurr = psNext)
     {
@@ -353,7 +353,7 @@ void releaseAllProxDisp(void)
 }
 
 /* Initialize the message heaps */
-BOOL initMessage(void)
+bool initMessage(void)
 {
 #ifdef VIDEO_TEST
   MESSAGE* psMessage;
@@ -364,13 +364,13 @@ BOOL initMessage(void)
   if (pProximityMsgIMD == nullptr)
   {
     Fatal("Unable to load Proximity Message PIE");
-    return FALSE;
+    return false;
   }
 
-  return TRUE;
+  return true;
 }
 
-BOOL addToViewDataList(VIEWDATA* psViewData, uint8_t numData)
+bool addToViewDataList(VIEWDATA* psViewData, uint8_t numData)
 {
   VIEWDATA_LIST* psAdd = new VIEWDATA_LIST();
   psAdd->psViewData = psViewData;
@@ -378,21 +378,21 @@ BOOL addToViewDataList(VIEWDATA* psViewData, uint8_t numData)
   //add to top of list
   psAdd->psNext = apsViewData;
   apsViewData = psAdd;
-  return TRUE;
+  return true;
 }
 
 /*load the view data for the messages from the file */
-VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
+VIEWDATA* loadViewData(const char* pViewMsgData, uint32_t bufferSize)
 {
-  UDWORD id, numFrames;
+  uint32_t id, numFrames;
   VIEW_RESEARCH* psViewRes;
   char name[MAX_STR_LENGTH], imdName[MAX_NAME_SIZE], string[MAX_STR_LENGTH], imdName2[MAX_NAME_SIZE];
   char audioName[MAX_STR_LENGTH];
-  SDWORD LocX, LocY, LocZ, proxType, audioID;
+  int32_t LocX, LocY, LocZ, proxType, audioID;
   int cnt;
 
-  UDWORD numData = numCR((uint8_t*)pViewMsgData, bufferSize);
-  if (numData > UBYTE_MAX)
+  uint32_t numData = numCR((uint8_t*)pViewMsgData, bufferSize);
+  if (numData > UINT8_MAX)
   {
     Fatal("loadViewData: Didn't expect 256 viewData messages!");
   }
@@ -411,9 +411,9 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
   //save so can pass the value back
   VIEWDATA* pData = psViewData;
 
-  for (UDWORD i = 0; i < numData; i++)
+  for (uint32_t i = 0; i < numData; i++)
   {
-    UDWORD numText;
+    uint32_t numText;
 
     memset(psViewData, 0, sizeof(VIEWDATA));
 
@@ -445,7 +445,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
       psViewData->ppTextMsg = static_cast<char**>(malloc(psViewData->numText * sizeof(char*)));
 
     //read in the data for the text strings
-    for (UDWORD dataInc = 0; dataInc < psViewData->numText; dataInc++)
+    for (uint32_t dataInc = 0; dataInc < psViewData->numText; dataInc++)
     {
       name[0] = '\0';
       //sscanf(pViewMsgData,"%[^',']", &name);
@@ -518,7 +518,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
       else
         psViewRes->pAudio = nullptr;
       //this is for the PSX only
-      psViewRes->numFrames = static_cast<UWORD>(numFrames);
+      psViewRes->numFrames = static_cast<uint16_t>(numFrames);
       break;
 
     case VIEW_PROX:
@@ -538,7 +538,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
         audioID = NO_SOUND;
       else
       {
-        if (audioID_GetIDFromStr(audioName, &audioID) == FALSE)
+        if (audioID_GetIDFromStr(audioName, &audioID) == false)
         {
           Fatal("loadViewData: couldn't get ID {} for weapon sound {}", audioID, audioName);
           return nullptr;
@@ -558,19 +558,19 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
         Fatal("loadViewData: Negative X coord for prox message - %s", name);
         return nullptr;
       }
-      static_cast<VIEW_PROXIMITY*>(psViewData->pData)->x = static_cast<UDWORD>(LocX);
+      static_cast<VIEW_PROXIMITY*>(psViewData->pData)->x = static_cast<uint32_t>(LocX);
       if (LocY < 0)
       {
         Fatal("loadViewData: Negative Y coord for prox message - %s", name);
         return nullptr;
       }
-      static_cast<VIEW_PROXIMITY*>(psViewData->pData)->y = static_cast<UDWORD>(LocY);
+      static_cast<VIEW_PROXIMITY*>(psViewData->pData)->y = static_cast<uint32_t>(LocY);
       if (LocZ < 0)
       {
         Fatal("loadViewData: Negative Z coord for prox message - %s", name);
         return nullptr;
       }
-      static_cast<VIEW_PROXIMITY*>(psViewData->pData)->z = static_cast<UDWORD>(LocZ);
+      static_cast<VIEW_PROXIMITY*>(psViewData->pData)->z = static_cast<uint32_t>(LocZ);
 
       if (proxType > PROX_TYPES)
       {
@@ -614,11 +614,11 @@ VIEWDATA* getViewData(const char* pName)
 }
 
 /* Release the message heaps */
-BOOL messageShutdown(void)
+bool messageShutdown(void)
 {
   freeMessages();
 
-  return TRUE;
+  return true;
 }
 
 /* Release the viewdata memory */
@@ -669,7 +669,7 @@ void viewDataShutDown(const VIEWDATA* psViewData)
 
 /* Looks through the players list of messages to find one with the same viewData
 pointer and which is the same type of message - used in scriptFuncs */
-MESSAGE* findMessage(MSG_VIEWDATA* pViewData, MESSAGE_TYPE type, UDWORD player)
+MESSAGE* findMessage(MSG_VIEWDATA* pViewData, MESSAGE_TYPE type, uint32_t player)
 {
   for (MESSAGE* psCurr = apsMessages[player]; psCurr != nullptr; psCurr = psCurr->psNext)
   {
@@ -713,7 +713,7 @@ void displayProximityMessage(PROXIMITY_DISPLAY* psProxDisp)
   }
 
   //set the read flag
-  psProxDisp->psMessage->read = TRUE;
+  psProxDisp->psMessage->read = true;
 }
 
 //check for any messages using this viewdata and remove them
@@ -722,7 +722,7 @@ void checkMessages(MSG_VIEWDATA* psViewData)
 {
   MESSAGE* psNext;
 
-  for (UDWORD i = 0; i < MAX_PLAYERS; i++)
+  for (uint32_t i = 0; i < MAX_PLAYERS; i++)
   {
     for (MESSAGE* psCurr = apsMessages[i]; psCurr != nullptr; psCurr = psNext)
     {
@@ -748,7 +748,7 @@ void addOilResourceProximities()
         if (!TILE_HAS_STRUCTURE(mapTile(psFeat->x >> TILE_SHIFT, psFeat->y >> TILE_SHIFT)))
         {
           //add a proximity message
-          MESSAGE* psMessage = addMessage(MSG_PROXIMITY, TRUE, selectedPlayer);
+          MESSAGE* psMessage = addMessage(MSG_PROXIMITY, true, selectedPlayer);
           if (psMessage)
             psMessage->pViewData = (MSG_VIEWDATA*)psFeat;
         }

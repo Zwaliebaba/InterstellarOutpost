@@ -6,79 +6,147 @@ recommendation here should leave the tree smaller, simpler, and easier to reason
 about. Where a "modernization" would just move complexity around without
 shrinking it, the plan says so and leaves it alone.
 
-This document complements two existing plans:
-
-- `simpleDX.md` — collapses the DX9 renderer's four-layer state cascade.
-- `docs/Graphics_DX9_Rationalization_Plan.md` — backend split + matrix-macro
-  removal.
-
-Both are graphics-specific. This document is everything else.
+**This document covers everything *except* scripting and graphics.** The
+script-toolchain rewrite has its own plan in `script.md`. The DX9→DX12 renderer
+work is tracked in `.github/copilot-instructions.md` (the standalone
+`simpleDX.md` and `docs/Graphics_DX9_Rationalization_Plan.md` referenced by
+earlier revisions of this document are no longer in the tree; the backend split
+they described has since landed — see §0).
 
 ---
 
-## 0. Validation status (checked against the tree)
+## 0. Validation status (re-checked 2026-05 against the tree)
 
-The plan below was re-checked against the current codebase. Most of it still
-holds, but a few claims are stale:
+A lot of this plan has **already been executed**. The codebase has moved well
+past the original draft. This section is the authoritative status; the per-phase
+text below is annotated to match.
 
-- **Phase A.1 is already done.** `Neuron/types.h` is currently 31 lines and defines
-  only `UWORD/SWORD/UDWORD/SDWORD` plus the `*_MAX/_MIN` constants. The
-  `AND`/`OR`/`NOT`/`ONEINTWO`/`ONEINTHREE`/`ABSDIF` macros are not present in
-  `Neuron/types.h`.
-- **The block-heap shim is already collapsed.** `Mem.h` defines
-  `MALLOC(size)` as `malloc(size)` and `FREE(ptr)` as `free(ptr)` — there is no
-  custom block heap behind them anymore. Phase A.4 / idiom #4 is therefore a
-  cosmetic `MALLOC`→`malloc` rename, not a semantic migration.
-- **Count values in this document are stale.** Exact `BOOL` header counts and
-  `MALLOC`/`FREE` call-site counts should be refreshed before execution.
-- **Open question 4 is partially resolved:** both `.vcxproj` files explicitly set
-  `LanguageStandard = stdcpplatest` for Debug (`Win32`/`x64`). Release blocks do
-  not currently set `LanguageStandard` explicitly in-project, so standard choice
-  there should be confirmed from effective build settings.
-- **DirectPlay file surface changed:** `Mpdpxtra.cpp`/`mpdpxtra.h` were not found
-  in the current tree; networking compatibility appears centered around
-  `NetPlayStub.*` + `NetPlayCompat.cpp` plus frontend call sites.
+### Already done — close these items
 
-Still accurate: the custom containers (`HashTabl`, `PQueue`, `Ptrlist`,
-`Treap`, `Heap`, `Block`), the DirectPlay surface, the tracked lex/yacc
-output, `pieMatrix.h` + `pie_Mat*`, and the ~129 `using FOO = struct FOO`
-declarations are all still present as described.
+- **Phase A.1 — `AND`/`OR`/`NOT`/`ONEINx`/`ABSDIF` macros removed.** Long done.
+- **Phase A.2 — redundant `extern` on function declarations removed.** 2332
+  function prototypes across 145 headers had the `extern` keyword dropped;
+  variable declarations, the lone function-pointer variable, and `extern "C"`
+  keep it.
+- **Phase A.3 — `using FOO = struct FOO` replaced with plain `struct`.** All
+  ~246 occurrences converted; struct tags were renamed to the public alias.
+  The two pointer-alias forms in `bspimd.h` were split into a struct plus a
+  `using ... = T*;` alias. Generated lexer/parser output was left untouched.
+- **Phase B — type system done.** `BOOL`/`TRUE`/`FALSE` → `bool`/`true`/`false`
+  (~10100 sites); `UDWORD/SDWORD/UWORD/SWORD` → the `<cstdint>` fixed-width
+  types and the `*_MAX/_MIN` constants → `UINT8_MAX`/`INT32_MIN`/... (~12200
+  sites); `Neuron/types.h` is deleted and its three includers now pull
+  `<cstdint>` directly. Comments and string literals were left untouched.
+- **Phase A.4 / idiom #4 — `MALLOC`/`FREE` macros are GONE.** `Neuron/Mem.h`
+  no longer exists. There is no macro definition of `MALLOC`/`FREE` anywhere,
+  and grep finds only ~12 stray matches, all in comments or string literals
+  (e.g. `Fatal("(_load_connectors) MALLOC fail")`). This is fully complete —
+  it is no longer a pending rename. Memory modernization is ongoing under
+  separate PRs ("Migrate stats arrays and sound track array to std::vector",
+  "modernize-memory-allocation", "migrate-cpp-memory").
+- **Idiom #5 / Phase C `OBJ_HEAP` + `BLOCK_HEAP` — DELETED.** `Heap.h/.cpp` and
+  `Block.h/.cpp` are gone from the tree and from `Neuron.vcxproj`; `OBJ_HEAP`
+  and `BLOCK_HEAP` have zero references.
+- **Idiom #16 / Phase F.1 — `DebugTrace` already modernized.** It is now a
+  single-paren `std::format`-style call (`DebugTrace("Loading {} ...\n", name)`)
+  with 527 call sites; only **one** stray double-paren `DebugTrace((` remains.
+  *Note:* `.github/copilot-instructions.md` still says "double parens required"
+  — that file is itself stale and should be refreshed alongside this one.
+- **Idiom #10 — per-player intrusive lists were REPLACED, not kept.** This
+  reverses the original plan. `ObjMem.h` now declares
+  `ObjectList<DROID> apsDroidLists[MAX_PLAYERS]` (and `STRUCTURE`/`FEATURE`/
+  `BASE_OBJECT`), backed by `std::list<std::unique_ptr<T>>` (`ObjectList` is
+  defined in `InterstellarOutpost/Base.h`). Commits `96d7a31` ("Replace
+  intrusive psNext object lists with std::list<unique_ptr>") and the
+  `remove-base-object-pointers` PR did this. The "critical guardrail" and §5
+  entry that told us *not* to do this are obsolete — see §4 Phase C and §5.
+- **DirectPlay linker deps removed.** Neither `.vcxproj` references
+  `dplay.lib`/`dplayx.lib` anymore, and there are zero `IDirectPlay*` /
+  `DirectPlayCreate` / `dplay.h` references in the tree. Phase E's items 3–4
+  are effectively done.
+- **Phase G.2 — stale binary tools removed.** `tools/` now contains only
+  `convert_strings_to_json.py`. `unifdef.exe`, `pcx2dds.exe`, `DirectXTex.dll`,
+  and `libpng16d.dll` are gone.
+- **DX9/DX12 backend split landed.** `Neuron/` now has `IRenderBackend.h`,
+  `DX9Backend.{h,cpp}`, `DX12Backend.{h,cpp}`, `GraphicsCore.{h,cpp}`,
+  `DescriptorHeap.*`, `FrameResource.*`, `GpuBuffer.*`, `d3dx12.h`. The DX12
+  migration is in progress (out of scope for this document — see
+  `copilot-instructions.md`).
+- **Save/load was removed entirely** (commit `5f396eb`). Any checkpoint in this
+  plan that said "save/load a game" no longer applies — see §6.
+- **String resources migrated to JSON.** `StrRes.l/.y` are gone, replaced by a
+  small `Neuron/StrRes.cpp`. (The `script.l/.y` and `Resource.l/.y` toolchains
+  are *not* affected — they are still present; see below and `script.md`.)
+- **`pie_Mat*` matrix-stack migration is mostly done.** `pieMatrix.h` is now a
+  3-line compatibility shim that forwards to `Transform.h`; the `pie_Mat*`
+  spellings survive only as forwarding macros in `Transform.h`/`ivispatch.h`,
+  and grep finds just one real call site left (`Geometry.cpp`). The
+  DirectXMath-based `Transform` subsystem is in place.
 
-**Implementation note:** every code phase here is a whole-tree mechanical
-refactor, and §6 of this plan requires building x86 Debug+Release and running
-four gameplay checkpoints at each phase boundary. Those phases must be done in
-an environment that can compile and run the game; they cannot be landed from a
-build-less environment without risking silent breakage.
+### Resolved open questions
+
+- **Open question 4 (C++ standard) is resolved.** Both `.vcxproj` files set
+  `LanguageStandard = stdcpplatest` for **`Debug|Win32`** and **`Debug|x64`**.
+  The `Release|Win32` / `Release|x64` blocks do **not** set `LanguageStandard`
+  explicitly — confirm the effective Release standard before doing any
+  `std::format`-dependent work, or add `stdcpplatest` to the Release blocks
+  (a one-line fix that removes the ambiguity).
+
+### Still accurate — work that remains
+
+- **Phase C — remaining containers:** `HashTabl.cpp`, `PQueue.cpp`,
+  `Ptrlist.cpp`, `Treap.cpp` are all still present and compiled in
+  `Neuron.vcxproj`. (`Heap`/`Block` are already done, above.)
+- **Phase E — WinSock2 transport:** the DirectPlay *deps* are gone, but
+  `NetPlayStub.*` / `NetPlayCompat.cpp` contain **no** WinSock2 code
+  (`WSAStartup`/`SOCK_DGRAM` not present) — the real UDP transport is still
+  unwritten.
+- **Phase F.2 — assert macro consolidation:** down to 3 spellings (`Fatal`
+  ~1192, `DEBUG_ASSERT` ~60, `ASSERT` ~33; `MSG_BOX` is gone), not 6, but not
+  yet consolidated.
+- **Phase G.1 — generated resource-parser output still checked in:** `LexYacc/`
+  still holds `Resource.l/.y` and the generated `Resource_l/_y.c`, which
+  `Neuron/` compiles as `Resource_l.cpp`/`Resource_y.cpp`. (The `script.*`
+  lex/yacc toolchain is *not* a Phase G concern — its removal is owned entirely
+  by `script.md`.)
+- **Phase G.3 — no `CMakeLists.txt`** exists anywhere in the tree.
+
+**Implementation note (unchanged and important):** every remaining *code* phase
+here is a whole-tree mechanical refactor, and §6 requires building x86
+Debug+Release and running gameplay checkpoints at each phase boundary. Those
+phases must be done in an environment that can compile and run the game; they
+cannot be landed from a build-less environment without risking silent breakage.
 
 ---
 
 ## 1. What the codebase looks like today
 
-| Project | LOC (cpp+h) | Role |
-| --- | --- | --- |
-| `InterstellarOutpost/` | ~142k | Gameplay: AI, scripting, UI screens, game objects |
-| `Neuron/` | ~65k | Engine: rendering, audio, input, widgets, networking |
-| **Total** | **~207k** | Win32 + x64 project configs present (QMixer/runtime constraints still apply) |
+| Project | Role |
+| --- | --- |
+| `InterstellarOutpost/` | Gameplay: AI, scripting, UI screens, game objects |
+| `Neuron/` | Engine: rendering, audio, input, widgets, networking |
 
-Concrete legacy signatures found by grep:
+(LOC counts from earlier revisions — ~142k / ~65k — are stale after the
+save/load removal, the object-list rewrite, and the StrRes→JSON migration;
+re-measure before quoting them.) Win32 + x64 project configs are present for
+both projects.
 
-- The exact count of headers referencing the `BOOL`/`UDWORD`/`SWORD` typedef
-  family has drifted; refresh via grep before executing this plan.
-- `MALLOC`/`FREE` call-site totals have drifted, and these macros now directly
-  map to `malloc`/`free` in `Neuron/Mem.h` (`#define MALLOC(size) malloc(size)`,
-  `#define FREE(ptr) free(ptr)`).
-- DirectPlay-era compatibility still appears in current networking/frontend
-  paths (`NetPlayStub.*`, `NetPlayCompat.cpp`, and frontend users such as
-  `MultiInt.cpp` / `Wrappers.cpp`).
-- Two engines for "list of objects": per-player linked lists with hand-rolled
-  `psNext` (`InterstellarOutpost/ObjMem.h:16-19`) *and* a 100% custom container
-  set (`PQueue`, `Ptrlist`, `HashTabl`, `Heap`, `Treap`).
-- `Neuron/types.h` no longer defines `AND`, `OR`, `NOT`, `ONEINTWO`,
-  `ONEINTHREE`, `ABSDIF`, etc. (that work item is already complete).
+Concrete legacy signatures still found by grep:
 
-The `copilot-instructions.md` already states the migration direction
-("LEGACY block heap → modern C++", "DirectPlay → WinSock2", "lex/yacc scripting
-will be replaced"). What is missing is a concrete delete-list and an ordering.
+- The custom containers `HASHTABLE`, `PQueue`, `Ptrlist`, `Treap` still exist
+  and compile. (`Heap`/`Block` slab allocators have been deleted.)
+- The lex/yacc **script** toolchain (`script.l/.y`, `Script_l/_y`,
+  `ScriptVals_l/_y`) and the **resource** toolchain (`Resource.l/.y`,
+  `Resource_l/_y`) are still in the tree. The `script.*` half is the subject of
+  `script.md`.
+- DirectPlay-era networking still appears as `NetPlayStub.*` /
+  `NetPlayCompat.cpp` plus frontend call sites — but only as stubs; the real
+  transport is unwritten and the `dplay` linker deps are already gone.
+
+What is **not** legacy anymore: per-player object storage is `ObjectList<T>`
+(std::list of `unique_ptr`), `MALLOC/FREE` and the block heap are gone,
+`DebugTrace` is `std::format`-based, and the renderer is split behind
+`IRenderBackend`.
 
 ---
 
@@ -92,33 +160,33 @@ will be replaced"). What is missing is a concrete delete-list and an ordering.
 4. **Don't touch what already works.** Stable subsystems (pathfinding, AI,
    stats parsing) get cosmetic-only changes.
 
-Non-goals: a new engine, a DX12 port (covered separately), 64-bit migration
+Non-goals: a new engine (the DX12 port is tracked separately), 64-bit migration
 (blocked by 32-bit QMixer; addressed in §11), Linux/macOS support.
 
 ---
 
 ## 3. Inventory of legacy idioms (what to fix)
 
-| # | Idiom | Where | Today | Target |
+| # | Idiom | Where | Status / Today | Target |
 | --- | --- | --- | --- | --- |
-| 1 | `BOOL` / `TRUE` / `FALSE` | count drifted (refresh before phase) | Windows.h typedef leak | `bool` / `true` / `false` |
-| 2 | `UDWORD` / `SDWORD` / `UWORD` / `SWORD` | everywhere | `Neuron/types.h:15-18` | `<cstdint>` |
-| 3 | `AND` / `OR` / `NOT` / `ONEINx` / `ABSDIF` | (previously `types.h`) | **Already removed** | Keep deleted; use `&&`/`||`/`!`/`rand()%n==0`/`std::abs` |
-| 4 | `MALLOC` / `FREE` macros | count drifted (refresh before phase) | `Mem.h:39-40` now maps directly to `malloc/free` | `std::unique_ptr`, `std::vector`, `new`/`delete` |
-| 5 | Custom `OBJ_HEAP` slab allocator | `Heap.h/cpp` | 250 LOC | Direct heap alloc + `std::pmr::unsynchronized_pool_resource` *only* for the few hot paths that need it |
-| 6 | `HASHTABLE` + `PJW` hash | `HashTabl.cpp` | Custom, untyped | `std::unordered_map` |
-| 7 | `QUEUE` priority queue | `PQueue.h` | Hand-rolled doubly-linked | `std::priority_queue` |
-| 8 | `PTRLIST` | `Ptrlist.h/cpp` | Linked list of `void*` | `std::vector<T*>` |
-| 9 | `TREAP` | `Treap.cpp`, `TreapInt.h` | Random BST | `std::map` (or delete if cold) |
-| 10 | Hand-rolled intrusive `psNext`/`psPrev` object lists | `ObjMem.h:16-19`, `Droid.h`, `Structure.h` | Per-player linked lists | **Keep** — intrusive lists are correct here, just type-safe their iteration with a `for_each_player_obj` helper |
-| 11 | `memset(&s, 0, sizeof(s))` + `W_FORMINIT sFormInit;` | UI code | Zeroing C-style | `W_FORMINIT s = {};` (codebase rule already says this) |
-| 12 | `extern` function prototypes in headers | every header | C style | Implicit external linkage; just delete `extern` on functions |
-| 13 | DirectPlay compatibility surface (`NetPlayStub.*`, `NetPlayCompat.cpp`, frontend call sites) | networking | Deprecated since XP | WinSock2 UDP transport behind the existing compatibility API |
-| 14 | Manual COM `Release()` | DX9, DInput | Hand-balanced | `winrt::com_ptr<T>` (rule already in `copilot-instructions.md`) |
-| 15 | `HRESULT` `if (FAILED(hr)) return FALSE;` | rendering/audio | Verbose | `winrt::check_hresult` |
-| 16 | `DebugTrace((...))` double-paren macro | engine-wide | Variadic-macro hack | `std::format`-based single-paren `DebugTrace(...)` |
-| 17 | `pch.cpp`/`pch.h` precompiled headers | both projects | Fine | **Keep** |
-| 18 | `using FOO = struct FOO { ... };` C-tag-name pattern | `PQueue.h:5-24`, `Heap.h:10-52` | Half-modernized C struct | `struct FOO { ... };` |
+| 1 | `BOOL` / `TRUE` / `FALSE` | (tree-wide) | **Done** — converted to `bool`/`true`/`false` | `bool` / `true` / `false` |
+| 2 | `UDWORD` / `SDWORD` / `UWORD` / `SWORD` | (tree-wide) | **Done** — converted to `<cstdint>`; `types.h` deleted | `<cstdint>` |
+| 3 | `AND` / `OR` / `NOT` / `ONEINx` / `ABSDIF` | (formerly `types.h`) | **Done** — already removed | Keep deleted; use `&&`/`||`/`!`/`rand()%n==0`/`std::abs` |
+| 4 | `MALLOC` / `FREE` macros | (formerly `Mem.h`) | **Done** — `Mem.h` deleted, macros gone | `std::unique_ptr`, `std::vector`, `new`/`delete` |
+| 5 | Custom `OBJ_HEAP` / `BLOCK_HEAP` slab allocators | (formerly `Heap.*`/`Block.*`) | **Done** — files deleted | direct heap alloc |
+| 6 | `HASHTABLE` + `PJW` hash | `HashTabl.cpp` | **Open** — custom, untyped | `std::unordered_map` |
+| 7 | `QUEUE` priority queue | `PQueue.h/.cpp` | **Open** — hand-rolled doubly-linked | `std::priority_queue` |
+| 8 | `PTRLIST` | `Ptrlist.h/.cpp` | **Open** — linked list of `void*` | `std::vector<T*>` |
+| 9 | `TREAP` | `Treap.cpp`, `TreapInt.h` | **Open** — random BST | `std::map` (or delete if cold) |
+| 10 | Per-player object lists | `ObjMem.h` | **Done** — now `ObjectList<T>` (`std::list<unique_ptr<T>>`) | n/a |
+| 11 | `memset(&s, 0, sizeof(s))` + `W_FORMINIT sFormInit;` | UI code | Open (low priority) | `W_FORMINIT s = {};` |
+| 12 | `extern` function prototypes in headers | (headers) | **Done** — `extern` dropped from function decls | Implicit external linkage; delete `extern` |
+| 13 | DirectPlay compatibility surface (`NetPlayStub.*`, `NetPlayCompat.cpp`) | networking | **Partly done** — `dplay` deps + `IDirectPlay*` gone; transport still stubbed | WinSock2 UDP behind the existing compat API |
+| 14 | Manual COM `Release()` | DX9, DInput | Open — ~20 manual `Release()` in `Neuron/`; `winrt::com_ptr`/`check_hresult` used in ~14 files | `winrt::com_ptr<T>` |
+| 15 | `HRESULT` `if (FAILED(hr)) return FALSE;` | rendering/audio | Open | `winrt::check_hresult` |
+| 16 | `DebugTrace((...))` double-paren macro | (engine-wide) | **Done** — now single-paren `std::format` | n/a |
+| 17 | `pch.cpp`/`pch.h` precompiled headers | both projects | **Keep** | — |
+| 18 | `using FOO = struct FOO { ... };` C-tag-name pattern | (tree-wide) | **Done** — replaced with plain `struct` | `struct FOO { ... };` |
 
 ---
 
@@ -129,226 +197,183 @@ keeps the game runnable at every commit.
 
 ### Phase A — Free wins (0 risk, no behavior change)
 
-**Goal:** Delete macros and dead code that nobody depends on. This unblocks
-everything else.
+**Goal:** Delete macros and dead code that nobody depends on.
 
-1. **Already done:** `AND`/`OR`/`NOT`/`ONEINTWO`/.../`ABSDIF` are no longer in
-   `Neuron/types.h`. Keep this item closed unless regressions reintroduce them.
-2. **Drop the `extern` keyword on function declarations.** It's the default for
-   functions. Mechanical sed across `*.h`. ~165 headers, ~2000 `extern`
-   prototypes; net delete is ~14 KB of source.
-3. **Replace `using FOO = struct FOO { ... };` with plain `struct FOO { ... };`**
-   in every header. The `using` form was needed in C89, never in C++.
-4. **Remove the `// LEGACY` block-heap shim macros** in `Mem.h:39-40` —
-   `MALLOC(s)` is already just `malloc(s)`. Replace remaining call sites with
-   `malloc` / `free` in this phase (no semantic change yet; modernization to
-   `unique_ptr` comes in Phase D).
-5. **Delete `pieMatrix.h` and the `pie_Mat*` macros** — already specified by
-   `docs/Graphics_DX9_Rationalization_Plan.md` Phase 3. Pulled forward to
-   Phase A here because it is purely mechanical search-and-replace.
+1. **Done:** `AND`/`OR`/`NOT`/`ONEINx`/`ABSDIF` are no longer in the tree.
+2. **Done:** the redundant `extern` keyword was dropped from 2332 function
+   declarations across 145 headers.
+3. **Done:** `using FOO = struct FOO { ... };` was replaced with plain
+   `struct FOO { ... };` tree-wide (~246 sites).
+4. **Done:** the block-heap shim and `MALLOC`/`FREE` macros are gone; `Mem.h`
+   was deleted. No remaining call sites.
+5. **Mostly done:** `pieMatrix.h` is now a forwarding shim to `Transform.h`.
+   One real `pie_Mat*` call site remains (`Geometry.cpp`); the rest are
+   forwarding macros in `Transform.h`/`ivispatch.h`. Finish by porting that
+   last call site and deleting the shim + the forwarding macros.
 
-**Expected delta:** ~5k–8k LOC removed, zero runtime change.
-
-### Phase B — Type system cleanup
+### Phase B — Type system cleanup — **Done**
 
 **Goal:** Make `bool` actually mean `bool` and integer widths self-documenting.
 
-1. **`BOOL` → `bool` / `TRUE` → `true` / `FALSE` → `false`.** This is the most
-   pervasive change but also the safest: `BOOL` is `int` in `windows.h`, so the
-   only places this matters are bitfields (the codebase has zero `BOOL :1`
-   bitfields per grep) and `printf("%d", b)` formatting (cosmetic).
-2. **`UDWORD`/`SDWORD` → `uint32_t`/`int32_t`, `UWORD`/`SWORD` → `uint16_t`/`int16_t`.**
-   Once typedefs in `types.h` are removed, includes of `<cstdint>` need to be
-   added; do this at the same commit per file.
-3. **Delete `Neuron/types.h` entirely** once items 1–2 are done. The `UBYTE_MAX`
-   et al. constants are all in `<cstdint>` as `UINT8_MAX`. The `ONEINx` macros
-   are gone in Phase A.
+1. **Done:** `BOOL` → `bool`, `TRUE` → `true`, `FALSE` → `false` tree-wide.
+2. **Done:** `UDWORD`/`SDWORD` → `uint32_t`/`int32_t`, `UWORD`/`SWORD` →
+   `uint16_t`/`int16_t`; the `UBYTE_MAX`/`SDWORD_MIN`-style constants → their
+   `<cstdint>` equivalents (`UINT8_MAX`, `INT32_MIN`, …).
+3. **Done:** `Neuron/types.h` deleted; its three includers (`NeuronCore.h`,
+   `Treap.h`, `StrRes.h`) now `#include <cstdint>` directly.
 
-**Why this is worth it:** `BOOL` is the second-most-common token in every
-header. Removing it makes new code legible without first learning the
-project's typedefs. Code-search and IDE refactors get more accurate.
+**Build note:** these conversions were applied mechanically with a
+comment/string-aware mask but could not be compiled in the authoring
+environment — a Win32 Debug+Release build is the verification step. The Windows
+API still uses `BOOL` at its boundary; any `bool`/`BOOL` callback-signature
+mismatches surface as compile errors, not silent breakage.
 
-**Risk:** Low. The change is mechanical; `clang-tidy` already enforces some of
-this (`.clang-tidy` is present). The Windows API still uses `BOOL` at its
-boundary; that's fine — only one cast at the call site.
+### Phase C — Replace the remaining custom containers
 
-### Phase C — Replace custom containers (only where it shrinks code)
+`Heap`/`Block` are already deleted. Remaining work:
 
-Audit grep-counts of each custom container before deciding:
-
-| Container | Files using it | Recommendation |
+| Container | Files | Recommendation |
 | --- | --- | --- |
-| `HASHTABLE` (`HashTabl.cpp`) | 12 sites | Replace with `std::unordered_map`. Net delete ~350 LOC. |
-| `QUEUE` (`PQueue.cpp`) | ~6 sites (pathfinding, AI) | Replace with `std::priority_queue<T, std::vector<T>, Cmp>`. Net delete ~200 LOC. |
-| `PTRLIST` (`Ptrlist.cpp`) | ~30 sites | Replace with `std::vector<T*>`. Net delete ~150 LOC. |
-| `TREAP` (`Treap.cpp`) | ~3 sites | Replace with `std::map` or delete if unused. Net delete ~250 LOC. |
-| `OBJ_HEAP` (`Heap.cpp`) | object pools | **Keep, but trim.** Used for `DROID`/`STRUCTURE`/`FEATURE` allocation, where slab allocation is genuinely faster than per-object `new`. Remove `DEBUG_HEAP` instrumentation (250 LOC of usage tracking that no one reads) and slim it to ~80 LOC. |
-| `BLOCK_HEAP` (`Block.cpp`) | gameplay reset path | **Delete.** It exists to free everything at once on level unload. `std::pmr::monotonic_buffer_resource` does the same thing in 0 LOC of project code. Migrate the few level-load owners. |
+| `HASHTABLE` (`HashTabl.cpp`) | few call sites | Replace with `std::unordered_map`. Net delete ~350 LOC. |
+| `QUEUE` (`PQueue.cpp`) | pathfinding, AI | Replace with `std::priority_queue<T, std::vector<T>, Cmp>`. Net delete ~200 LOC. |
+| `PTRLIST` (`Ptrlist.cpp`) | few call sites | Replace with `std::vector<T*>`. Net delete ~150 LOC. |
+| `TREAP` (`Treap.cpp`) | few call sites | Replace with `std::map`, or delete if unused. Net delete ~250 LOC. |
 
-**Critical guardrail:** Don't replace `psNext`/`psPrev` intrusive lists on
-`DROID`/`STRUCTURE`/`FEATURE` with `std::list`. The intrusive form is
-zero-overhead and is used in 200+ places; replacing it is a 3-week project
-that *adds* code. Just write one helper:
+Audit exact call-site counts before each conversion; several are low enough
+that the container file can simply be deleted after a handful of edits.
 
-```cpp
-template<class T, class F>
-void for_each_player_obj(T* (&heads)[MAX_PLAYERS], F&& fn) {
-    for (uint32_t p = 0; p < MAX_PLAYERS; ++p)
-        for (T* it = heads[p]; it; it = it->psNext) fn(p, it);
-}
-```
+> **Obsolete guardrail (kept for the record):** an earlier revision of this plan
+> said *do not* replace the per-player intrusive `psNext`/`psPrev` lists with
+> `std::list`, calling it a 3-week, code-*adding* project. The team decided
+> otherwise and **already did it** — `ObjMem.h` now uses
+> `ObjectList<T>` (`std::list<unique_ptr<T>>`). That guardrail no longer
+> applies; the `for_each_player_obj` helper it recommended is moot.
 
-and use it. The eight lines above replace ~150 hand-rolled double-`for` loops.
+### Phase D — Memory: owning smart pointers in the hot files
 
-**Expected delta:** ~1k LOC removed, no behavior change.
-
-### Phase D — Memory: `MALLOC`/`FREE` → owning smart pointers, in the hot files only
-
-Don't try to convert every remaining site in one pass. Prioritize:
+The `MALLOC`/`FREE` macros are already gone (Phase A.4) and several subsystems
+have moved to `std::vector`/`std::unique_ptr` under separate PRs. Remaining
+work is opportunistic, not a sweep:
 
 1. **Owning resources held for the program lifetime** (sound buffers, IMD
-   models, textures): convert to `std::unique_ptr<T, Deleter>` where
-   `Deleter` calls the existing free function. One commit per owning subsystem.
-2. **Short-lived scratch buffers** (`pBuf = MALLOC(n); ... FREE(pBuf);`):
-   replace with `std::vector<uint8_t>(n)`. Look for `MALLOC` + `FREE` in the
-   same function; many of these are trivial mechanical replacements.
+   models, textures): `std::unique_ptr<T, Deleter>` where `Deleter` calls the
+   existing free function. One commit per owning subsystem.
+2. **Short-lived scratch buffers** (`p = malloc(n); ... free(p);` in one
+   function): replace with `std::vector<uint8_t>(n)`.
 3. **Everything else stays on `malloc`/`free`** until it changes for an
-   unrelated reason. The block-heap macros are gone (Phase A) but the call
-   shape is identical, so this is *not* a blocker for shipping.
+   unrelated reason.
 
-**Why not "convert everything"?** Many remaining sites are inside allocators
-(`HASHTABLE`, `QUEUE`, etc.) that Phase C deletes wholesale. Doing Phase C
-first reduces Phase D's surface area substantially.
+### Phase E — Networking: finish retiring DirectPlay
 
-### Phase E — Networking: retire DirectPlay
+The DirectPlay *dependencies* are already gone (`dplay.lib`/`dplayx.lib` linker
+refs removed; zero `IDirectPlay*` symbols). What remains:
 
-DirectPlay has been deprecated since Windows XP, missing on modern installs,
-and `NetPlayStub.*` already exists as the stub interface. The path forward:
+1. **Implement a real WinSock2 UDP transport** behind the existing
+   `NetPlayStub` C API. Today `NetPlayStub.*` / `NetPlayCompat.cpp` are stubs
+   with no `WSAStartup`/`SOCK_DGRAM` code. The wire protocol is already framed
+   in `NetSystem.cpp`/`NetSupp.cpp`; the goal is just to fill in the transport.
+2. Delete any residual dead transport shims once UDP is wired.
 
-1. Audit DirectPlay compatibility call sites in the current tree:
-   `NetPlayStub.*`, `NetPlayCompat.cpp`, `MultiInt.cpp`, `Wrappers.cpp`.
-2. Make `NetPlayStub` a real WinSock2 UDP transport behind the same C API.
-   The protocol on the wire is already framed in `NetSystem.cpp`/`NetSupp.cpp`;
-   the goal is just to swap the transport.
-3. Delete residual `IDirectPlay*` compatibility symbols and dead transport
-   shims once WinSock2 UDP is fully wired behind the compatibility API.
-4. Drop the `dplay.lib`/`dplayx.lib` linker references in
-   `Neuron.vcxproj` / `InterstellarOutpost.vcxproj`.
-
-**Why this matters even if multiplayer is rarely used:** DirectPlay pulls in
-two DLLs that may not exist on the user's machine, which currently makes the
-game *fail to load on clean Win10/11 installs* unless those redists are
-installed. Removing the dep also removes a class of "won't start" bugs.
-
-**Expected delta:** −1.5k LOC, +0.8k LOC (WinSock2 transport), net **−700**
-plus one fewer runtime dependency.
+**Why it still matters:** with the stub in place the game builds and runs, but
+LAN multiplayer does nothing until the transport exists.
 
 ### Phase F — Debug/log macros
 
-1. **Replace `DebugTrace((...))` (double-paren) with a single-paren
-   `DebugTrace(fmt, ...)` using `std::format`.** The double-paren is a hack
-   to support a variadic `printf` wrapper from before `__VA_ARGS__`. C++20
-   has both `__VA_ARGS__` and `std::format`; the wrapper can be one
-   function template, not a macro.
-2. **Collapse `Fatal`/`DEBUG_ASSERT`/`ASSERT`/`MSG_BOX`** to two macros:
+1. **Done:** `DebugTrace` is already a single-paren `std::format`-based call.
+2. **Open — collapse the assert macros.** There are now 3 spellings
+   (`Fatal`, `DEBUG_ASSERT`, `ASSERT`) doing overlapping jobs. Collapse to two:
    `IO_ASSERT(cond, fmt, ...)` (runtime, always on) and `IO_DEBUG(fmt, ...)`
-   (no-op in release). Today there are 6 spellings, all doing the same
-   thing.
+   (no-op in release).
 
 ### Phase G — Tools and build
 
-1. **Stop checking in generated lex/yacc output** and generate parser/lexer
-   outputs via `.vcxproj` custom build features from `LexYacc/*.l`/`*.y`.
-2. **Delete `Tools/unifdef.exe`, `pcx2dds.exe`, `DirectXTex.dll` and
-   `libpng16d.dll`** if no build step references them. Grep
-   `*.vcxproj`/`compile.cmd` first.
-3. **Add a CMakeLists.txt** *in addition to* the `.vcxproj`. Don't replace;
-   add. This unblocks CI on Linux runners (compile-only) and Clang Tools
+1. **Open — stop checking in generated resource-parser output.** The
+   `Resource.l/.y` grammar and the generated `Resource_l/_y` (compiled as
+   `Resource_l.cpp`/`Resource_y.cpp`) are still tracked. Either generate them
+   via a `.vcxproj` custom build step from `LexYacc/Resource.*`, or fold the
+   parser into hand-written code. The `script.*` lex/yacc toolchain is **out of
+   scope for Phase G** — its removal is owned entirely by `script.md`
+   (`script.md` §12.6 also explicitly leaves `Resource.l/.y` out of *its*
+   scope, so the resource parser has no other owner).
+2. **Done:** stale binary tools removed from `tools/`.
+3. **Open — add a `CMakeLists.txt`** *in addition to* the `.vcxproj` (none
+   exists today). Unblocks compile-only CI on Linux runners and Clang-Tools
    integration for `.clang-tidy`. ~150 LOC of CMake.
 
 ---
 
 ## 5. What NOT to modernize
 
-These are deliberately out of scope because the change would *add* code and
-complexity for no real reader benefit:
+Deliberately out of scope — the change would *add* code for no reader benefit:
 
-- **Per-player intrusive `psNext` lists** on game objects — already optimal.
-- **PIE format / IMD model loader** — stable, file-format-frozen, no reason
-  to touch.
+- **PIE format / IMD model loader** — stable, file-format-frozen.
 - **`W_FORMINIT` widget init structs** — the `= {}` rule in
   `copilot-instructions.md` already simplifies new code; old code is fine.
-- **Fixed-function DX9** — `simpleDX.md` handles renderer simplification;
-  a shader port is a real DX12 port, not a modernization.
 - **3-stage init in `Init.cpp`** — the stages are load-order constraints
   (frame → systems → game state). Collapsing them breaks load order.
-- **DirectXMath migration in Transform** — already done per
-  `docs/Graphics_DX9_Rationalization_Plan.md`.
+- **`Transform` / DirectXMath** — already migrated; `pieMatrix.h` is a thin
+  shim over it now.
+
+> The earlier "per-player intrusive `psNext` lists — already optimal" entry has
+> been removed: those lists were converted to `ObjectList<T>` and are no longer
+> a do-not-touch item.
 
 ---
 
 ## 6. Suggested execution order
 
 Phases are independent except as noted. Recommended order maximizes "delete
-first, simplify second":
+first, simplify second" — and skips everything already done in §0 (Phases
+A.2/A.3 and B are now complete):
 
-1. **Phase A — Free wins.** One day. Unblocks readability for everything else.
-2. **Phase G.1/G.2 — Drop generated and unused tooling.** One day. Cleans
-   `git status` of stale artifacts.
-3. **Phase B — Type system.** Two days. Mechanical; touches every file but
-   no semantic change.
-4. **Phase C — Containers.** One week. Per-container commits. Each one
-   either deletes a custom file or keeps it; either way the call sites get
-   shorter.
-5. **Phase D — Memory hot files.** One week. Owning resources first, then
-   scratch buffers. Stops when grep stops paying out.
-6. **Phase G — Debug macros.** Half day. Touches every translation unit.
-7. **Phase E — DirectPlay retirement.** Two weeks. Largest behavior risk;
-   wants its own QA cycle.
+1. **Phase C — Remaining containers.** Per-container commits; each one deletes
+   a custom file.
+2. **Phase D — Memory hot files.** Opportunistic; stop when grep stops paying
+   out.
+3. **Phase F.2 — Assert consolidation.** Half day.
+4. **Phase G.1 / G.3 — Resource lex/yacc + CMake.**
+5. **Phase E — WinSock2 transport.** Largest behavior risk; wants its own QA
+   cycle. Only if LAN multiplayer is in scope (see §8).
 
-At each phase boundary: build x86 Debug + Release, boot to title screen,
-load a campaign mission, save/load a game, host a LAN multiplayer match.
-Those four checkpoints catch ≥90% of regressions in this codebase.
+At each phase boundary: build x86 Debug + Release, boot to title screen, load a
+campaign mission, host a LAN multiplayer match. (The old "save/load a game"
+checkpoint is dropped — save/load has been removed from the game.)
 
 ---
 
 ## 7. Expected line-count outcome
 
-Rough estimates after the full plan lands (legacy graphics work covered by
-the sibling plans, included for total context):
+The original line-count table is stale — `Heap`/`Block`/`Mem.h`, `StrRes` lex,
+the object-list rewrite, and save/load removal have all already landed and
+changed the baseline. Re-measure before quoting a target. The remaining
+*open* deletions are roughly:
 
-| Area | Before | After | Delta |
-| --- | --- | --- | --- |
-| `Neuron/types.h` + macros | 47 | 0 | −47 |
-| `BOOL`/`UDWORD` typedef declarations | scattered | 0 | ~−1.5k |
-| `extern` keyword on function decls | scattered | 0 | ~−14k chars |
-| `Heap.cpp` / `Block.cpp` | ~600 | ~80 | −520 |
-| `HashTabl.cpp` / `Ptrlist.cpp` / `Treap.cpp` / `PQueue.cpp` | ~1.4k | 0 | −1400 |
-| `Mem.h` block-heap shim | 42 | 0 | −42 |
-| DirectPlay compatibility surface (`NetPlayStub.h`, `NetPlayCompat.cpp`, frontend glue) | ~1.5k | ~0.8k | −700 (re-estimate after transport cutover) |
-| `LexYacc/` + generated parser/lexer artifacts | ~6k tracked | 0 tracked | −~6k tracked |
-| `DebugTrace`/`Fatal`/`ASSERT` variants | ~120 | ~40 | −80 |
-| **Project subtotal** |  |  | **~−10k LOC tracked legacy/support code** |
-| Graphics plans (`simpleDX.md`, DX9 rationalization) |  |  | −1k–2k (per those plans) |
+| Area | Approx. delta |
+| --- | --- |
+| `HashTabl.cpp` / `Ptrlist.cpp` / `Treap.cpp` / `PQueue.cpp` | ~−950 |
+| `DebugTrace`/`Fatal`/`ASSERT` consolidation | ~−40 |
+| Resource lex/yacc generated output | re-measure |
+
+(`Neuron/types.h`, the `BOOL`/`UDWORD` typedefs, and the `extern` keyword on
+function decls have already been removed — Phases A.2/A.3/B.)
 
 ---
 
 ## 8. Open questions for the team
 
-1. **Lex/Yacc toolchain policy.** Do we standardize on specific flex/bison
-   binaries (versions + path) in build docs/CI so custom build output is
-   deterministic across machines?
+1. **Resource lex/yacc policy.** With `script.l/.y` slated for removal by
+   `script.md` and `StrRes` already on JSON, `Resource.l/.y` is the last
+   lex/yacc parser with no migration owner. Keep it (and document the
+   flex/bison build dependency), or fold it into a hand-written parser too?
 2. **Multiplayer scope.** Is LAN multiplayer in-scope for shipping? If not,
-   Phase E shrinks to "remove legacy compatibility entry points" and the
-   WinSock2 work disappears.
-3. **64-bit.** QMixer is 32-bit-only. If multiplayer matters, replacing
-   QMixer with XAudio2 (already partially present — see `Neuron/XAudio2Track.cpp`)
-   unblocks x64 and removes one runtime dependency. Worth its own document;
-   not in this plan because the audio code is its own world.
-4. **C++ standard.** Debug configs explicitly set `LanguageStandard = stdcpplatest`
-   in both `.vcxproj` files; confirm effective Release standard before doing
-   debug-macro consolidation. If Release is pinned to C++17, use `fmt::format`
-   fallback there.
+   Phase E shrinks to "delete the stub entry points" and the WinSock2 work
+   disappears.
+3. **64-bit.** QMixer is 32-bit-only. Replacing it with XAudio2 (partially
+   present — `Neuron/XAudio2Track.cpp`) unblocks x64. Worth its own document.
+4. **Resolved — C++ standard.** Debug configs set `LanguageStandard =
+   stdcpplatest`; Release configs do not set it explicitly. Either confirm the
+   effective Release standard or add `stdcpplatest` to the two Release blocks
+   to remove the ambiguity before any `std::format`-dependent work.
 
 ---
 
@@ -357,10 +382,10 @@ the sibling plans, included for total context):
 A future maintainer should be able to read any new file in the codebase and
 not need to learn project-specific:
 
-- type aliases (`UDWORD`, `BOOL`),
-- macros (`MALLOC`, `AND`, `ONEINTEN`, `pie_MatBegin`),
+- type aliases (`UDWORD` ✓ gone, `BOOL` ✓ gone),
+- macros (`MALLOC` ✓ gone, `AND` ✓ gone, `pie_MatBegin`),
 - container APIs (`hashTable_Create`, `queue_Enqueue`),
-- transport (`DirectPlay`),
+- transport (`DirectPlay` ✓ deps gone).
 
 Everything in that list is replaced by something a C++ programmer already
 knows. That is the entire point of this plan.

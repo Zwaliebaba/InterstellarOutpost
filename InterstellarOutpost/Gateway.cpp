@@ -11,7 +11,7 @@ GATEWAY *psGateways;
 uint8_t **apRLEZones;
 
 // the number of map zones
-SDWORD gwNumZones;
+int32_t gwNumZones;
 
 // The zone equivalence tables - shows which land zones
 // border on a water zone
@@ -22,16 +22,16 @@ uint8_t **apEquivZones;
 uint8_t *aZoneReachable;
 
 // link all the gateways together
-BOOL gwLinkGateways(void);
+bool gwLinkGateways(void);
 
 // Initialize the gateway system
-BOOL gwInitialize(void)
+bool gwInitialize(void)
 {
   ASSERT_TEXT(psGateways == NULL, "gwInitialize: gatway list has not been reset");
 
   psGateways = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 // Shutdown the gateway system
@@ -55,21 +55,21 @@ void gwShutDown(void)
 }
 
 // Add a gateway to the system
-BOOL gwNewGateway(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
+bool gwNewGateway(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
 {
-  SDWORD pos, temp;
+  int32_t pos, temp;
 
   if ((x1 < 0) || (x1 >= gwMapWidth()) || (y1 < 0) || (y1 >= gwMapHeight()) || (x2 < 0) || (x2 >= gwMapWidth()) || (y2 < 0) || (y2 >= gwMapHeight()) || ((x1 != x2) && (y1 != y2)))
   {
-    ASSERT_TEXT(FALSE, "gwNewGateway: invalid coordinates");
-    return FALSE;
+    ASSERT_TEXT(false, "gwNewGateway: invalid coordinates");
+    return false;
   }
 
   auto psNew = static_cast<GATEWAY *>(malloc(sizeof(GATEWAY)));
   if (!psNew)
   {
     Fatal("gwNewGateway: out of memory");
-    return FALSE;
+    return false;
   }
 
   // make sure the first coordinate is always the smallest
@@ -114,23 +114,23 @@ BOOL gwNewGateway(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
     for (pos = x1; pos <= x2; pos++) gwSetGatewayFlag(pos, y1);
   }
 
-  return TRUE;
+  return true;
 }
 
 // Add a land/water link gateway to the system
-BOOL gwNewLinkGateway(SDWORD x, SDWORD y)
+bool gwNewLinkGateway(int32_t x, int32_t y)
 {
   if ((x < 0) || (x >= gwMapWidth()) || (y < 0) || (y >= gwMapHeight()))
   {
-    ASSERT_TEXT(FALSE, "gwNewLinkGateway: invalid coordinates");
-    return FALSE;
+    ASSERT_TEXT(false, "gwNewLinkGateway: invalid coordinates");
+    return false;
   }
 
   auto psNew = static_cast<GATEWAY *>(malloc(sizeof(GATEWAY)));
   if (!psNew)
   {
     Fatal("gwNewGateway: out of memory");
-    return FALSE;
+    return false;
   }
 
   // initialise the gateway
@@ -147,40 +147,40 @@ BOOL gwNewLinkGateway(SDWORD x, SDWORD y)
   psNew->psNext = psGateways;
   psGateways = psNew;
 
-  return TRUE;
+  return true;
 }
 
-BOOL gwBlockingTile(SDWORD x, SDWORD y)
+bool gwBlockingTile(int32_t x, int32_t y)
 {
-  if (x < 1 || y < 1 || x >= static_cast<SDWORD>(mapWidth) - 1 || y >= static_cast<SDWORD>(mapHeight) - 1)
+  if (x < 1 || y < 1 || x >= static_cast<int32_t>(mapWidth) - 1 || y >= static_cast<int32_t>(mapHeight) - 1)
     // coords off map - auto blocking tile
-    return TRUE;
+    return true;
 
-  MAPTILE *psTile = mapTile(static_cast<UDWORD>(x), static_cast<UDWORD>(y));
-  if (TERRAIN_TYPE(psTile) == TER_CLIFFFACE) return TRUE;
+  MAPTILE *psTile = mapTile(static_cast<uint32_t>(x), static_cast<uint32_t>(y));
+  if (TERRAIN_TYPE(psTile) == TER_CLIFFFACE) return true;
 
-  return FALSE;
+  return false;
 }
 
 // scan for a particular zone on the map
 // given a start point
-static BOOL gwFindZone(SDWORD zone, SDWORD cx, SDWORD cy, SDWORD *px, SDWORD *py)
+static bool gwFindZone(int32_t zone, int32_t cx, int32_t cy, int32_t *px, int32_t *py)
 {
-  SDWORD x;
+  int32_t x;
 
-  SDWORD maxDist = gwMapWidth() > gwMapHeight() ? gwMapWidth() : gwMapHeight();
+  int32_t maxDist = gwMapWidth() > gwMapHeight() ? gwMapWidth() : gwMapHeight();
 
-  for (SDWORD dist = 0; dist < maxDist; dist += 1)
+  for (int32_t dist = 0; dist < maxDist; dist += 1)
   {
     // scan accross the top
-    SDWORD y = cy - dist;
+    int32_t y = cy - dist;
     for (x = cx - dist; x <= cx + dist; x += 1)
     {
       if (x >= 0 && x < gwMapWidth() && y >= 0 && y < gwMapHeight() && gwGetZone(x, y) == zone)
       {
         *px = x;
         *py = y;
-        return TRUE;
+        return true;
       }
     }
 
@@ -192,7 +192,7 @@ static BOOL gwFindZone(SDWORD zone, SDWORD cx, SDWORD cy, SDWORD *px, SDWORD *py
       {
         *px = x;
         *py = y;
-        return TRUE;
+        return true;
       }
     }
 
@@ -204,7 +204,7 @@ static BOOL gwFindZone(SDWORD zone, SDWORD cx, SDWORD cy, SDWORD *px, SDWORD *py
       {
         *px = x;
         *py = y;
-        return TRUE;
+        return true;
       }
     }
 
@@ -216,21 +216,21 @@ static BOOL gwFindZone(SDWORD zone, SDWORD cx, SDWORD cy, SDWORD *px, SDWORD *py
       {
         *px = x;
         *py = y;
-        return TRUE;
+        return true;
       }
     }
   }
 
-  return FALSE;
+  return false;
 }
 
 // find a rough center position for a zone
-static void gwCalcZoneCenter(SDWORD zone, SDWORD *px, SDWORD *py)
+static void gwCalcZoneCenter(int32_t zone, int32_t *px, int32_t *py)
 {
-  SDWORD ysum, numtiles;
-  SDWORD x, y;
+  int32_t ysum, numtiles;
+  int32_t x, y;
 
-  SDWORD xsum = ysum = numtiles = 0;
+  int32_t xsum = ysum = numtiles = 0;
   for (y = 0; y < gwMapHeight(); y += 1)
   {
     for (x = 0; x < gwMapWidth(); x += 1)
@@ -259,12 +259,12 @@ static void gwCalcZoneCenter(SDWORD zone, SDWORD *px, SDWORD *py)
 // check all the zones are of reasonable sizes
 void gwCheckZoneSizes(void)
 {
-  SDWORD ysum, numtiles, inzone;
-  SDWORD x, y, cx, cy;
+  int32_t ysum, numtiles, inzone;
+  int32_t x, y, cx, cy;
 
-  for (SDWORD zone = 1; zone < UBYTE_MAX; zone += 1)
+  for (int32_t zone = 1; zone < UINT8_MAX; zone += 1)
   {
-    SDWORD xsum = ysum = numtiles = inzone = 0;
+    int32_t xsum = ysum = numtiles = inzone = 0;
     for (y = 0; y < gwMapHeight(); y += 1)
     {
       for (x = 0; x < gwMapWidth(); x += 1)
@@ -296,29 +296,29 @@ void gwCheckZoneSizes(void)
 }
 
 // add the land/water link gateways
-BOOL gwGenerateLinkGates(void)
+bool gwGenerateLinkGates(void)
 {
-  SDWORD cx, cy;
+  int32_t cx, cy;
 
   ASSERT_TEXT(apEquivZones != NULL, "gwGenerateLinkGates: no zone equivalence table");
 
   DebugTrace("Generating water link Gateways....");
 
-  for (SDWORD zone = 1; zone < gwNumZones; zone += 1)
+  for (int32_t zone = 1; zone < gwNumZones; zone += 1)
   {
     if (aNumEquiv[zone] > 0)
     {
       // got a water zone that borders on land
       // find it's center
       gwCalcZoneCenter(zone, &cx, &cy);
-      if (!gwNewLinkGateway(cx, cy)) return FALSE;
+      if (!gwNewLinkGateway(cx, cy)) return false;
       DBP1(("\nnew water link gateway at (%d,%d) for zone %d ", cx,cy, zone));
     }
   }
 
   DebugTrace("Done\n");
 
-  return TRUE;
+  return true;
 }
 
 GATEWAY *gwGetGateways(void) { return psGateways; }
@@ -326,7 +326,7 @@ GATEWAY *gwGetGateways(void) { return psGateways; }
 // Release a gateway
 void gwFreeGateway(GATEWAY *psDel)
 {
-  SDWORD pos;
+  int32_t pos;
 
   LIST_REMOVE(psGateways, psDel, GATEWAY);
 
@@ -353,24 +353,24 @@ void gwFreeGateway(GATEWAY *psDel)
 // load a gateway list
 
 // check if a zone is in the equivalence table for a water zone
-BOOL gwZoneInEquiv(SDWORD mainZone, SDWORD checkZone)
+bool gwZoneInEquiv(int32_t mainZone, int32_t checkZone)
 {
-  if (apEquivZones == nullptr) return FALSE;
+  if (apEquivZones == nullptr) return false;
   //	ASSERT_TEXT(apEquivZones != NULL,
   //		"gwZoneInEquiv: no zone equivalence table"));
 
-  for (SDWORD i = 0; i < aNumEquiv[mainZone]; i += 1) { if (apEquivZones[mainZone][i] == checkZone) return TRUE; }
+  for (int32_t i = 0; i < aNumEquiv[mainZone]; i += 1) { if (apEquivZones[mainZone][i] == checkZone) return true; }
 
-  return FALSE;
+  return false;
 }
 
 // find a route between two gateways and return
 // its length
-SDWORD gwRouteLength(GATEWAY *psStart, GATEWAY *psEnd)
+int32_t gwRouteLength(GATEWAY *psStart, GATEWAY *psEnd)
 {
-  SDWORD ret, sx, sy, ex, ey, xdiff, ydiff;
+  int32_t ret, sx, sy, ex, ey, xdiff, ydiff;
   ASTAR_ROUTE sRoute;
-  SDWORD routeMode, dist;
+  int32_t routeMode, dist;
 
   fpathBlockingTile = gwBlockingTile;
 
@@ -396,24 +396,24 @@ SDWORD gwRouteLength(GATEWAY *psStart, GATEWAY *psEnd)
 #ifdef _DEBUG
   if (ret == ASR_NEAREST)
   {
-    SDWORD zone = (psStart->zone1 == psEnd->zone1) || (psStart->zone1 == psEnd->zone2) ? psStart->zone1 : psStart->zone2;
+    int32_t zone = (psStart->zone1 == psEnd->zone1) || (psStart->zone1 == psEnd->zone2) ? psStart->zone1 : psStart->zone2;
     DebugTrace("gwRouteLength: warning only partial route between gateways at {}({},{}) and {}({},{}) zone {}\n", psStart->flags & GWR_WATERLINK ? "W" : "", sx, sy, psStart->flags & GWR_WATERLINK ? "W" : "", ex, ey, zone);
   }
 #endif
 
   // calculate the length of the route
   dist = 0;
-  for (SDWORD i = 0; i < sRoute.numPoints; i += 1)
+  for (int32_t i = 0; i < sRoute.numPoints; i += 1)
   {
     xdiff = sx - sRoute.asPos[i].x;
     ydiff = sy - sRoute.asPos[i].y;
-    dist += static_cast<SDWORD>(iSQRT(xdiff*xdiff + ydiff*ydiff));
+    dist += static_cast<int32_t>(iSQRT(xdiff*xdiff + ydiff*ydiff));
     sx = sRoute.asPos[i].x;
     sy = sRoute.asPos[i].y;
   }
   xdiff = sx - ex;
   ydiff = sy - ey;
-  dist += static_cast<SDWORD>(iSQRT(xdiff*xdiff + ydiff*ydiff));
+  dist += static_cast<int32_t>(iSQRT(xdiff*xdiff + ydiff*ydiff));
 
   fpathBlockingTile = fpathGroundBlockingTile;
 
@@ -422,9 +422,9 @@ SDWORD gwRouteLength(GATEWAY *psStart, GATEWAY *psEnd)
 
 #ifdef _DEBUG
 // check that the initial flood fill tiles are not on a blocking tile
-BOOL gwCheckFloodTiles(const GATEWAY *psGate)
+bool gwCheckFloodTiles(const GATEWAY *psGate)
 {
-  SDWORD floodX, floodY;
+  int32_t floodX, floodY;
 
   // first zone is left/above
   if (psGate->x1 == psGate->x2)
@@ -440,7 +440,7 @@ BOOL gwCheckFloodTiles(const GATEWAY *psGate)
     floodY = psGate->y1 - 1;
   }
 
-  if (gwBlockingTile(floodX, floodY)) return FALSE;
+  if (gwBlockingTile(floodX, floodY)) return false;
 
   // second zone is right/below
   if (psGate->x1 == psGate->x2)
@@ -456,17 +456,17 @@ BOOL gwCheckFloodTiles(const GATEWAY *psGate)
     floodY = psGate->y1 + 1;
   }
 
-  if (gwBlockingTile(floodX, floodY)) return FALSE;
+  if (gwBlockingTile(floodX, floodY)) return false;
 
-  return TRUE;
+  return true;
 }
 #endif
 
 // link all the gateways together
-BOOL gwLinkGateways(void)
+bool gwLinkGateways(void)
 {
   GATEWAY *psCurr, *psLink;
-  SDWORD x, y;
+  int32_t x, y;
 
   // note which zones have a gateway
   aZoneReachable = static_cast<uint8_t *>(malloc(sizeof(uint8_t) * gwNumZones));
@@ -501,16 +501,16 @@ BOOL gwLinkGateways(void)
 
     ASSERT_TEXT(psCurr->flags & GWR_WATERLINK || gwCheckFloodTiles(psCurr), "gwLinkGateways: Gateway at (%d,%d)->(%d,%d) is too close to a blocking tile. Zones %d, %d", psCurr->x1, psCurr->y1, psCurr->x2, psCurr->y2, psCurr->zone1, psCurr->zone2);
 
-    aZoneReachable[psCurr->zone1] = TRUE;
-    aZoneReachable[psCurr->zone2] = TRUE;
+    aZoneReachable[psCurr->zone1] = true;
+    aZoneReachable[psCurr->zone2] = true;
   }
 
   // now link all the gateways together
   for (psCurr = psGateways; psCurr; psCurr = psCurr->psNext)
   {
     // count the number of links
-    SDWORD zone1Links = 0;
-    SDWORD zone2Links = 0;
+    int32_t zone1Links = 0;
+    int32_t zone2Links = 0;
     for (psLink = psGateways; psLink; psLink = psLink->psNext)
     {
       if (psLink == psCurr)
@@ -534,11 +534,11 @@ BOOL gwLinkGateways(void)
     psCurr->zone2Links = static_cast<uint8_t>(zone2Links);
 
     // generate the links starting with all those through zone1
-    SDWORD link = 0;
-    SDWORD zone = psCurr->zone1;
-    SDWORD otherZone = psCurr->zone2;
-    SDWORD zoneLinks = zone1Links;
-    BOOL bZone1 = TRUE;
+    int32_t link = 0;
+    int32_t zone = psCurr->zone1;
+    int32_t otherZone = psCurr->zone2;
+    int32_t zoneLinks = zone1Links;
+    bool bZone1 = true;
     while (link < (zone1Links + zone2Links))
     {
       for (psLink = psGateways; psLink && (link < zoneLinks); psLink = psLink->psNext)
@@ -546,20 +546,20 @@ BOOL gwLinkGateways(void)
         if (psLink == psCurr)
           // don't link a gateway to itself
           continue;
-        BOOL bAddLink = FALSE;
+        bool bAddLink = false;
         if (!bZone1 && (psCurr->flags & GWR_WATERLINK))
         {
           // calculating links for a water link gateway
-          if (gwZoneInEquiv(psCurr->zone1, psLink->zone1) || gwZoneInEquiv(psCurr->zone1, psLink->zone2)) bAddLink = TRUE;
+          if (gwZoneInEquiv(psCurr->zone1, psLink->zone1) || gwZoneInEquiv(psCurr->zone1, psLink->zone2)) bAddLink = true;
         }
-        else if ((psLink->zone1 == zone) || (psLink->zone2 == zone) || ((psLink->flags & GWR_WATERLINK) && gwZoneInEquiv(psLink->zone1, zone) && !gwZoneInEquiv(psLink->zone1, otherZone))) bAddLink = TRUE;
+        else if ((psLink->zone1 == zone) || (psLink->zone2 == zone) || ((psLink->flags & GWR_WATERLINK) && gwZoneInEquiv(psLink->zone1, zone) && !gwZoneInEquiv(psLink->zone1, otherZone))) bAddLink = true;
 
         if (bAddLink)
         {
           DBP0(("Linking %sgateway (%d,%d)->(%d,%d) through %s to gateway (%d,%d)->(%d,%d)\n", (psCurr->flags & GWR_WATERLINK) ? "water " : "", psCurr ->x1,psCurr->y1, psCurr->x2,psCurr->y2, bZone1 ? "zone1" : "zone2", psLink->x1,psLink->y1, psLink->x2,psLink->y2));
           psCurr->psLinks[link].psGateway = psLink;
           psCurr->psLinks[link].flags = 0;
-          psCurr->psLinks[link].dist = static_cast<SWORD>(gwRouteLength(psCurr, psLink));
+          psCurr->psLinks[link].dist = static_cast<int16_t>(gwRouteLength(psCurr, psLink));
           link += 1;
         }
       }
@@ -568,31 +568,31 @@ BOOL gwLinkGateways(void)
       zone = psCurr->zone2;
       otherZone = psCurr->zone1;
       zoneLinks = zone1Links + zone2Links;
-      bZone1 = FALSE;
+      bZone1 = false;
     }
   }
 
-  return TRUE;
+  return true;
 }
 
 /******************************************************************************************************/
 /*                            RLE Zone data access functions                                          */
 
 // Get number of zone lines.
-UDWORD gwNumZoneLines(void) { return gwMapHeight(); }
+uint32_t gwNumZoneLines(void) { return gwMapHeight(); }
 
 // Get the size of a zone line.
-UDWORD gwZoneLineSize(UDWORD Line)
+uint32_t gwZoneLineSize(uint32_t Line)
 {
-  UDWORD pos = 0;
-  UDWORD x = 0;
+  uint32_t pos = 0;
+  uint32_t x = 0;
 
-  ASSERT_TEXT(Line < static_cast<UDWORD>(gwMapHeight()), "gwNewZoneLine : Invalid line requested");
+  ASSERT_TEXT(Line < static_cast<uint32_t>(gwMapHeight()), "gwNewZoneLine : Invalid line requested");
   ASSERT_TEXT(apRLEZones != NULL, "gwNewZoneLine : NULL Zone map");
 
   uint8_t *pCode = apRLEZones[Line];
 
-  while (x < static_cast<UDWORD>(gwMapWidth()))
+  while (x < static_cast<uint32_t>(gwMapWidth()))
   {
     x += pCode[pos];
     pos += 2;
@@ -603,23 +603,23 @@ UDWORD gwZoneLineSize(UDWORD Line)
 
 // Create a new empty zone map but don't allocate the actual zones yet.
 //
-BOOL gwNewZoneMap(void)
+bool gwNewZoneMap(void)
 {
   if (apRLEZones != nullptr) gwFreeZoneMap();
 
   apRLEZones = static_cast<uint8_t **>(malloc(sizeof(uint8_t *) * gwMapHeight()));
   if (apRLEZones == nullptr) Fatal("gwNewZoneMap: Out of memory");
 
-  for (UWORD i = 0; i < gwMapHeight(); i++) apRLEZones[i] = nullptr;
+  for (uint16_t i = 0; i < gwMapHeight(); i++) apRLEZones[i] = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 // Create a new empty zone map line in the zone map.
 //
-uint8_t *gwNewZoneLine(UDWORD Line, UDWORD Size)
+uint8_t *gwNewZoneLine(uint32_t Line, uint32_t Size)
 {
-  ASSERT_TEXT(Line < static_cast<UDWORD>(gwMapHeight()), "gwNewZoneLine : Invalid line requested");
+  ASSERT_TEXT(Line < static_cast<uint32_t>(gwMapHeight()), "gwNewZoneLine : Invalid line requested");
   ASSERT_TEXT(apRLEZones != NULL, "gwNewZoneLine : NULL Zone map");
 
   if (apRLEZones[Line] != nullptr)
@@ -632,19 +632,19 @@ uint8_t *gwNewZoneLine(UDWORD Line, UDWORD Size)
 }
 
 // Create a NULL zone map for when there is no zone info loaded
-BOOL gwCreateNULLZoneMap(void)
+bool gwCreateNULLZoneMap(void)
 {
-  if (!gwNewZoneMap()) return FALSE;
+  if (!gwNewZoneMap()) return false;
 
-  for (SDWORD y = 0; y < gwMapHeight(); y++)
+  for (int32_t y = 0; y < gwMapHeight(); y++)
   {
     uint8_t *pBuf = gwNewZoneLine(y, 2);
-    if (!pBuf) return FALSE;
+    if (!pBuf) return false;
     pBuf[0] = static_cast<uint8_t>(gwMapWidth());
     pBuf[1] = 0;
   }
 
-  return TRUE;
+  return true;
 }
 
 // release the RLE Zone map
@@ -652,7 +652,7 @@ void gwFreeZoneMap(void)
 {
   if (apRLEZones)
   {
-    for (SDWORD i = 0; i < gwMapHeight(); i++)
+    for (int32_t i = 0; i < gwMapHeight(); i++)
     {
       free(apRLEZones[i]);
       apRLEZones[i] = nullptr;
@@ -663,13 +663,13 @@ void gwFreeZoneMap(void)
 }
 
 // Look up the zone for a coordinate
-SDWORD gwGetZone(SDWORD x, SDWORD y)
+int32_t gwGetZone(int32_t x, int32_t y)
 {
-  SDWORD zone;
+  int32_t zone;
   if ((x >= 0) && (x < gwMapWidth()) && (y >= 0) && (y < gwMapHeight()))
   {
-    SDWORD rlePos = 0;
-    SDWORD xPos = 0;
+    int32_t rlePos = 0;
+    int32_t xPos = 0;
     do
     {
       xPos += *(apRLEZones[y] + rlePos);
@@ -686,11 +686,11 @@ SDWORD gwGetZone(SDWORD x, SDWORD y)
 /*                   Zone equivalence data access functions                                           */
 
 // create an empty equivalence table
-BOOL gwNewEquivTable(SDWORD numZones)
+bool gwNewEquivTable(int32_t numZones)
 {
-  SDWORD i;
+  int32_t i;
 
-  ASSERT_TEXT(numZones < UBYTE_MAX, "gwNewEquivTable: invalid number of zones");
+  ASSERT_TEXT(numZones < UINT8_MAX, "gwNewEquivTable: invalid number of zones");
 
   gwNumZones = numZones;
   aNumEquiv = static_cast<uint8_t *>(malloc(sizeof(uint8_t) * numZones));
@@ -701,13 +701,13 @@ BOOL gwNewEquivTable(SDWORD numZones)
   if (apEquivZones == nullptr) Fatal("gwNewEquivTable: out of memory");
   for (i = 0; i < numZones; i += 1) apEquivZones[i] = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 // release the equivalence table
 void gwFreeEquivTable(void)
 {
-  SDWORD numZones = gwNumZones;  // Save the count first
+  int32_t numZones = gwNumZones;  // Save the count first
 
   if (aNumEquiv)
   {
@@ -717,7 +717,7 @@ void gwFreeEquivTable(void)
 
   if (apEquivZones)
   {
-    for (SDWORD i = 0; i < numZones; i += 1)  // Use saved value
+    for (int32_t i = 0; i < numZones; i += 1)  // Use saved value
     {
       if (apEquivZones[i])
       {
@@ -733,7 +733,7 @@ void gwFreeEquivTable(void)
 }
 
 // set the zone equivalence for a zone
-BOOL gwSetZoneEquiv(SDWORD zone, SDWORD numEquiv, uint8_t *pEquiv)
+bool gwSetZoneEquiv(int32_t zone, int32_t numEquiv, uint8_t *pEquiv)
 {
   ASSERT_TEXT(aNumEquiv != NULL && apEquivZones != NULL, "gwSetZoneEquiv: equivalence arrays not initialised");
   ASSERT_TEXT(zone < gwNumZones, "gwSetZoneEquiv: invalid zone");
@@ -743,25 +743,25 @@ BOOL gwSetZoneEquiv(SDWORD zone, SDWORD numEquiv, uint8_t *pEquiv)
   if (apEquivZones[zone] == nullptr) Fatal("gwSetZoneEquiv: out of memory");
 
   aNumEquiv[zone] = static_cast<uint8_t>(numEquiv);
-  for (SDWORD i = 0; i < numEquiv; i += 1) apEquivZones[zone][i] = pEquiv[i];
+  for (int32_t i = 0; i < numEquiv; i += 1) apEquivZones[zone][i] = pEquiv[i];
 
-  return TRUE;
+  return true;
 }
 
 // get the size of the map
-SDWORD gwMapWidth(void) { return static_cast<SDWORD>(mapWidth); }
-SDWORD gwMapHeight(void) { return static_cast<SDWORD>(mapHeight); }
+int32_t gwMapWidth(void) { return static_cast<int32_t>(mapWidth); }
+int32_t gwMapHeight(void) { return static_cast<int32_t>(mapHeight); }
 
 // set the gateway flag on a tile
-void gwSetGatewayFlag(SDWORD x, SDWORD y) { mapTile(static_cast<UDWORD>(x), static_cast<UDWORD>(y))->tileInfoBits |= BITS_GATEWAY; }
+void gwSetGatewayFlag(int32_t x, int32_t y) { mapTile(static_cast<uint32_t>(x), static_cast<uint32_t>(y))->tileInfoBits |= BITS_GATEWAY; }
 // clear the gateway flag on a tile
-void gwClearGatewayFlag(SDWORD x, SDWORD y) { mapTile(static_cast<UDWORD>(x), static_cast<UDWORD>(y))->tileInfoBits &= ~BITS_GATEWAY; }
+void gwClearGatewayFlag(int32_t x, int32_t y) { mapTile(static_cast<uint32_t>(x), static_cast<uint32_t>(y))->tileInfoBits &= ~BITS_GATEWAY; }
 
 // check whether a tile is water
-BOOL gwTileIsWater(UDWORD x, UDWORD y) { return TERRAIN_TYPE(mapTile(x ,y)) == TER_WATER; }
+bool gwTileIsWater(uint32_t x, uint32_t y) { return TERRAIN_TYPE(mapTile(x ,y)) == TER_WATER; }
 
 // see if a zone is reachable
-BOOL gwZoneReachable(SDWORD zone)
+bool gwZoneReachable(int32_t zone)
 {
   ASSERT_TEXT(zone >= 0 && zone < gwNumZones, "gwZoneReachable: invalid zone");
 

@@ -5,15 +5,15 @@
 #include "rendmode.h"
 #include "tex.h"
 
-static BOOL LoadTextureFile(char* FileName, iSprite* TPage, int* TPageID);
+static bool LoadTextureFile(char* FileName, iSprite* TPage, int* TPageID);
 
-UWORD iV_GetImageWidth(const IMAGEFILE* ImageFile, UWORD ID)
+uint16_t iV_GetImageWidth(const IMAGEFILE* ImageFile, uint16_t ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].Width;
 }
 
-UWORD iV_GetImageHeight(const IMAGEFILE* ImageFile, UWORD ID)
+uint16_t iV_GetImageHeight(const IMAGEFILE* ImageFile, uint16_t ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].Height;
@@ -21,7 +21,7 @@ UWORD iV_GetImageHeight(const IMAGEFILE* ImageFile, UWORD ID)
 
 // Get image width with no coordinate conversion.
 //
-UWORD iV_GetImageWidthNoCC(const IMAGEFILE* ImageFile, UWORD ID)
+uint16_t iV_GetImageWidthNoCC(const IMAGEFILE* ImageFile, uint16_t ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].Width;
@@ -29,19 +29,19 @@ UWORD iV_GetImageWidthNoCC(const IMAGEFILE* ImageFile, UWORD ID)
 
 // Get image height with no coordinate conversion.
 //
-UWORD iV_GetImageHeightNoCC(const IMAGEFILE* ImageFile, UWORD ID)
+uint16_t iV_GetImageHeightNoCC(const IMAGEFILE* ImageFile, uint16_t ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].Height;
 }
 
-SWORD iV_GetImageYOffset(const IMAGEFILE* ImageFile, UWORD ID)
+int16_t iV_GetImageYOffset(const IMAGEFILE* ImageFile, uint16_t ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].YOffset;
 }
 
-IMAGEFILE* iV_LoadImageFile(uint8_t* FileData, UDWORD FileSize)
+IMAGEFILE* iV_LoadImageFile(uint8_t* FileData, uint32_t FileSize)
 {
   int i;
 
@@ -80,12 +80,12 @@ void iV_FreeImageFile(const IMAGEFILE* ImageFile)
   free((void*)ImageFile);
 }
 
-static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
+static bool LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
 {
   DebugTrace ("ltf: {}\n",FileName);
 
   /* Check whether this texture page has already been registered. */
-  SDWORD i = 0;
+  int32_t i = 0;
   while (i < _TEX_INDEX)
   {
     if (_stricmp(FileName, _TEX_PAGE[i].name) == 0)
@@ -99,7 +99,7 @@ static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
       }
       DebugTrace("ltf: '{}' already in slot {}\n", FileName, i);
       *texPageID = i;
-      return TRUE;
+      return true;
     }
     i++;
   }
@@ -107,7 +107,7 @@ static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
   if (!resPresent("IMGPAGE", FileName))
   {
     Fatal("LoadTextureFile: IMGPAGE resource not found for '{}'", FileName);
-    return FALSE;
+    return false;
   }
 
   // Resource is present — register the DDS native texture.
@@ -115,19 +115,19 @@ static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
   if (pPage == nullptr)
   {
     Fatal("LoadTextureFile: IMGPAGE resource data is NULL for {}", FileName);
-    return FALSE;
+    return false;
   }
 
   if (pSprite)
   {
     pSprite->bmp    = nullptr;
-    pSprite->width  = static_cast<UWORD>(pPage->width);
-    pSprite->height = static_cast<UWORD>(pPage->height);
+    pSprite->width  = static_cast<uint16_t>(pPage->width);
+    pSprite->height = static_cast<uint16_t>(pPage->height);
   }
   *texPageID = pie_AddNativeTextureToTexPages(pPage->pTexture,
                                               pPage->width, pPage->height,
-                                              FileName, iV_TEX_TYPE_DDS, FALSE);
+                                              FileName, iV_TEX_TYPE_DDS, false);
   DebugTrace("ltf: '{}' loaded as DDS IMGPAGE -> slot {} ({}x{})\n", FileName, *texPageID, pPage->width, pPage->height);
 
-  return TRUE;
+  return true;
 }

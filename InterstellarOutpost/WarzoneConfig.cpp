@@ -3,15 +3,15 @@
 #include "AdvVis.h"
 #include "pieState.h"
 
-using WARZONE_GLOBALS = struct _warzoneGlobals
+struct WARZONE_GLOBALS
 {
   WAR_REND_MODE renderMode;
 
   SEQ_MODE seqMode;
-  BOOL bFog;
-  BOOL bTranslucent;
-  BOOL bAdditive;
-  SWORD effectsLevel;
+  bool bFog;
+  bool bTranslucent;
+  bool bAdditive;
+  int16_t effectsLevel;
   char DDrawDriverName[256];
   char D3DDriverName[256];
 };
@@ -35,9 +35,9 @@ void war_SetDefaultStates(void)//Sets all states
   warGlobs.renderMode = REND_MODE_SOFTWARE;
   pie_SetFogCap(FOG_CAP_UNDEFINED);//set here and reset in clParse or loadConfig
   pie_SetTexCap(TEX_CAP_UNDEFINED);//set here and reset in clParse or loadConfig
-  war_SetFog(FALSE);//set here and reset in clParse or loadConfig
-  war_SetTranslucent(FALSE);//set here and reset in clParse or loadConfig
-  war_SetAdditive(FALSE);//set here and reset in clParse or loadConfig
+  war_SetFog(false);//set here and reset in clParse or loadConfig
+  war_SetTranslucent(false);//set here and reset in clParse or loadConfig
+  war_SetAdditive(false);//set here and reset in clParse or loadConfig
 }
 
 void war_SetRendMode(WAR_REND_MODE rendMode)
@@ -47,53 +47,53 @@ void war_SetRendMode(WAR_REND_MODE rendMode)
     warGlobs.renderMode = rendMode;
     if (rendMode == REND_MODE_SOFTWARE)
     {
-      war_SetFog(FALSE);//set here and turned off in clParse or loadConfig
-      war_SetTranslucent(FALSE);//set here and turned off in clParse or loadConfig
-      war_SetAdditive(FALSE);//set here and turned off in clParse or loadConfig
+      war_SetFog(false);//set here and turned off in clParse or loadConfig
+      war_SetTranslucent(false);//set here and turned off in clParse or loadConfig
+      war_SetAdditive(false);//set here and turned off in clParse or loadConfig
     }
     else
     {
-      war_SetFog(TRUE);//set here and turned off in clParse or loadConfig
-      war_SetTranslucent(TRUE);//set here and turned off in clParse or loadConfig
-      war_SetAdditive(TRUE);//set here and turned off in clParse or loadConfig
+      war_SetFog(true);//set here and turned off in clParse or loadConfig
+      war_SetTranslucent(true);//set here and turned off in clParse or loadConfig
+      war_SetAdditive(true);//set here and turned off in clParse or loadConfig
     }
   }
 }
 
 WAR_REND_MODE war_GetRendMode(void) { return warGlobs.renderMode; }
 
-void war_SetFog(BOOL val)
+void war_SetFog(bool val)
 {
   if (warGlobs.bFog != val)
     warGlobs.bFog = val;
-  if (warGlobs.bFog == TRUE)
-    setRevealStatus(FALSE);
+  if (warGlobs.bFog == true)
+    setRevealStatus(false);
   else
   {
-    setRevealStatus(TRUE);
+    setRevealStatus(true);
     pie_SetFogColour(0);
   }
 }
 
-BOOL war_GetFog(void) { return warGlobs.bFog; }
+bool war_GetFog(void) { return warGlobs.bFog; }
 
-void war_SetTranslucent(BOOL val)
+void war_SetTranslucent(bool val)
 {
   pie_SetTranslucent(val);
   if (warGlobs.bTranslucent != val)
     warGlobs.bTranslucent = val;
 }
 
-BOOL war_GetTranslucent(void) { return warGlobs.bTranslucent; }
+bool war_GetTranslucent(void) { return warGlobs.bTranslucent; }
 
-void war_SetAdditive(BOOL val)
+void war_SetAdditive(bool val)
 {
   pie_SetAdditive(val);
   if (warGlobs.bAdditive != val)
     warGlobs.bAdditive = val;
 }
 
-BOOL war_GetAdditive(void) { return warGlobs.bAdditive; }
+bool war_GetAdditive(void) { return warGlobs.bAdditive; }
 
 void war_SetSeqMode(SEQ_MODE mode) { warGlobs.seqMode = mode; }
 

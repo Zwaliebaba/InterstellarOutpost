@@ -48,22 +48,22 @@ static const NETPLAY_GUID SpguidMplayer = { 0xd8d29744, 0x208a, 0x11d0, {0xbc, 0
 // vars 
 extern IMAGEFILE* FrontImages;
 
-extern void intDisplayTemplateButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-extern BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, UDWORD butWidth, UDWORD butHeight, UDWORD gap,
+extern void intDisplayTemplateButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+extern bool intAddTemplateButtons(uint32_t formID, uint32_t formWidth, uint32_t formHeight, uint32_t butWidth, uint32_t butHeight, uint32_t gap,
                                   DROID_TEMPLATE* psSelected);
 
-extern BOOL plotStructurePreview(UWORD* bmp, uint8_t scale, UDWORD offX, UDWORD offY);
+extern bool plotStructurePreview(uint16_t* bmp, uint8_t scale, uint32_t offX, uint32_t offY);
 
-BOOL bHosted = FALSE;				//we have set up a game
+bool bHosted = false;				//we have set up a game
 char sPlayer[128];							// player name (to be used)
 char buildTime[9] = __TIME__;
-static BOOL bColourChooserUp = FALSE;
-static SWORD SettingsUp = 0;
+static bool bColourChooserUp = false;
+static int16_t SettingsUp = 0;
 static uint8_t InitialProto = 0;
 static W_SCREEN* psConScreen;
 static DWORD dwSelectedGame = 0;						//player[] and games[] indexes
-static UDWORD gameNumber;								// index to games icons
-static BOOL safeSearch = FALSE;				// allow auto game finding.
+static uint32_t gameNumber;								// index to games icons
+static bool safeSearch = false;				// allow auto game finding.
 
 //whiteboard stuff
 #define	NUMWHITE			150
@@ -73,11 +73,11 @@ static BOOL safeSearch = FALSE;				// allow auto game finding.
 #define WHITEY				(MULTIOP_CHATBOXY+5+D_H)		//(479-WHITEH)
 
 static W_SCREEN* psWhiteScreen;
-static BOOL bWhiteBoardUp;
-UWORD whiteBoard[MAX_PLAYERS][NUMWHITE];
+static bool bWhiteBoardUp;
+uint16_t whiteBoard[MAX_PLAYERS][NUMWHITE];
 static uint8_t curWhite = 0;
 
-static UDWORD hideTime = 0;
+static uint32_t hideTime = 0;
 
 #define FORCEEDIT_POWER		1200
 
@@ -87,17 +87,17 @@ static UDWORD hideTime = 0;
 extern int FEFont;
 
 // widget functions
-BOOL addMultiEditBox(UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD tip, char tipres[128], UDWORD icon, UDWORD iconid);
-static void addBlueForm(UDWORD parent, UDWORD id, const char* txt, UDWORD x, UDWORD y, UDWORD w, UDWORD h);
+bool addMultiEditBox(uint32_t formid, uint32_t id, uint32_t x, uint32_t y, uint32_t tip, char tipres[128], uint32_t icon, uint32_t iconid);
+static void addBlueForm(uint32_t parent, uint32_t id, const char* txt, uint32_t x, uint32_t y, uint32_t w, uint32_t h);
 
 // Drawing Functions
-void displayChatEdit(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-void displayMultiBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-void intDisplayFeBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-void displayRemoteGame(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-void displayPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-void displayMultiEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-void displayForceDroid(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void displayChatEdit(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+void displayMultiBut(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+void intDisplayFeBox(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+void displayRemoteGame(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+void displayPlayer(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+void displayMultiEditBox(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+void displayForceDroid(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 // find games
 static void addGames(void);
@@ -105,55 +105,55 @@ void runGameFind(void);
 void startGameFind(void);
 
 // Connection option functions
-static BOOL OptionsUnknown(UDWORD);
-static BOOL OptionsIPX(UDWORD);
-static BOOL OptionsInet(UDWORD);
-static BOOL OptionsCable(UDWORD);
-static void addConnections(UDWORD);
+static bool OptionsUnknown(uint32_t);
+static bool OptionsIPX(uint32_t);
+static bool OptionsInet(uint32_t);
+static bool OptionsCable(uint32_t);
+static void addConnections(uint32_t);
 void runConnectionScreen(void);
-BOOL startConnectionScreen(void);
+bool startConnectionScreen(void);
 
 // Game option functions
 static void addOkBut(void);
-static void addGameOptions(BOOL bRedo);				// options (rhs) boxV
-UDWORD addPlayerBox(BOOL);				// players (mid) box
+static void addGameOptions(bool bRedo);				// options (rhs) boxV
+uint32_t addPlayerBox(bool);				// players (mid) box
 static void addChatBox(void);
 static void disableMultiButs(void);
-static void processMultiopWidgets(UDWORD);
+static void processMultiopWidgets(uint32_t);
 static void SendFireUp(void);
 void kickPlayer(DPID dpid);
 void runMultiOptions(void);
-BOOL startMultiOptions(BOOL);
+bool startMultiOptions(bool);
 void frontendMultiMessages(void);
 
 // whiteboard funcs
-static BOOL removeWhiteBoard(void);
-static BOOL addWhiteBoard(void);
-static BOOL runWhiteBoard(void);
+static bool removeWhiteBoard(void);
+static bool addWhiteBoard(void);
+static bool runWhiteBoard(void);
 
-static UDWORD bestPlayer(UDWORD);
+static uint32_t bestPlayer(uint32_t);
 static void decideWRF(void);
 
 static void closeColourChooser(void);
-static BOOL SendColourRequest(UDWORD player, uint8_t col, uint8_t chosenPlayer);
-static BOOL safeToUseColour(UDWORD player, UDWORD col);
-BOOL chooseColour(UDWORD);
-BOOL recvColourRequest(NETMSG* pMsg);
+static bool SendColourRequest(uint32_t player, uint8_t col, uint8_t chosenPlayer);
+static bool safeToUseColour(uint32_t player, uint32_t col);
+bool chooseColour(uint32_t);
+bool recvColourRequest(NETMSG* pMsg);
 
 // Force selection functions
 static void AvailableForces(void);				// draw available templates
 static void CurrentForce(void);				// draw the current force
 
 // map previews..
-extern UWORD backDropBmp[];
+extern uint16_t backDropBmp[];
 
 void loadMapPreview(void)
 {
   char aFileName[256];
-  UDWORD fileSize;
+  uint32_t fileSize;
   LEVEL_DATASET* psLevel;
 
-  UWORD col, coltab[16];
+  uint16_t col, coltab[16];
 
   if (psMapTiles)
     mapShutdown();
@@ -178,7 +178,7 @@ void loadMapPreview(void)
     coltab[col] = pie_PackRGB565(col * 16, col * 16, col * 16);
 
   // plot the image
-  memset(backDropBmp, 0, BACKDROP_HEIGHT * BACKDROP_WIDTH * sizeof(UWORD));
+  memset(backDropBmp, 0, BACKDROP_HEIGHT * BACKDROP_WIDTH * sizeof(uint16_t));
 
   uint8_t scale = 1;
   if ((mapHeight < 240) && (mapWidth < 320))
@@ -191,21 +191,21 @@ void loadMapPreview(void)
     scale = 5;
 
   //centre in screen.
-  UDWORD offX = (BACKDROP_WIDTH / 2) - ((scale * mapWidth) / 2);
-  UDWORD offY = (BACKDROP_HEIGHT / 2) - ((scale * mapHeight) / 2);
+  uint32_t offX = (BACKDROP_WIDTH / 2) - ((scale * mapWidth) / 2);
+  uint32_t offY = (BACKDROP_HEIGHT / 2) - ((scale * mapHeight) / 2);
 
   MAPTILE* psTile = psMapTiles;
-  for (UDWORD i = 0; i < mapHeight; i += 1)
+  for (uint32_t i = 0; i < mapHeight; i += 1)
   {
     MAPTILE* WTile = psTile;
-    for (UDWORD j = 0; j < mapWidth; j += 1)	//Wtile is tile considering at i,j.
+    for (uint32_t j = 0; j < mapWidth; j += 1)	//Wtile is tile considering at i,j.
     {
-      UDWORD height = WTile->height;
+      uint32_t height = WTile->height;
       col = coltab[height / 16];
 
       // plot the pixel into the array.
-      for (UDWORD x = (j * scale); x < (j * scale) + scale; x++)
-        for (UDWORD y = (i * scale); y < (i * scale) + scale; y++)
+      for (uint32_t x = (j * scale); x < (j * scale) + scale; x++)
+        for (uint32_t y = (i * scale); y < (i * scale) + scale; y++)
           backDropBmp[((offY + y) * BACKDROP_WIDTH) + x + offX] = col;
       WTile += 1;
     }
@@ -239,22 +239,22 @@ static void decideWRF(void)
 
 // Connection Options Screen.
 
-static BOOL OptionsUnknown(UDWORD parentID)
+static bool OptionsUnknown(uint32_t parentID)
 {
   UNUSEDPARAMETER(parentID);
   SettingsUp = -1;
-  return TRUE;
+  return true;
 }
 
-static BOOL OptionsIPX(UDWORD parentID)											//ipx Options
+static bool OptionsIPX(uint32_t parentID)											//ipx Options
 {
   UNUSEDPARAMETER(parentID);
   SettingsUp = -1;
 
-  return TRUE;
+  return true;
 }
 
-static BOOL OptionsModem(UDWORD parentID)											//modem options
+static bool OptionsModem(uint32_t parentID)											//modem options
 {
   W_EDBINIT sEdInit;
   W_FORMINIT sFormInit;
@@ -265,7 +265,7 @@ static BOOL OptionsModem(UDWORD parentID)											//modem options
   if (ingame.bHostSetup)
   {
     SettingsUp = -1;
-    return TRUE;
+    return true;
   }
 
   widgCreateScreen(&psConScreen);
@@ -282,7 +282,7 @@ static BOOL OptionsModem(UDWORD parentID)											//modem options
   sFormInit.pDisplay = intDisplayFeBox;
   widgAddForm(psConScreen, &sFormInit);
 
-  addMultiBut(psConScreen, CON_SETTINGS,CON_OK,CON_OKX,CON_OKY,MULTIOP_OKW,MULTIOP_OKH, STR_MUL_OK, IMAGE_OK, IMAGE_OK,TRUE);
+  addMultiBut(psConScreen, CON_SETTINGS,CON_OK,CON_OKX,CON_OKY,MULTIOP_OKW,MULTIOP_OKH, STR_MUL_OK, IMAGE_OK, IMAGE_OK,true);
 
   memset(&sLabInit, 0, sizeof(W_LABINIT));
   sLabInit.formID = CON_SETTINGS;
@@ -308,13 +308,13 @@ static BOOL OptionsModem(UDWORD parentID)											//modem options
   sEdInit.FontID = WFont;
   sEdInit.pBoxDisplay = intDisplayEditBox;
   if (!widgAddEditBox(psConScreen, &sEdInit))
-    return FALSE;
+    return false;
 
   SettingsUp = 1;
-  return TRUE;
+  return true;
 }
 
-static BOOL OptionsInet(UDWORD parentID)
+static bool OptionsInet(uint32_t parentID)
 {
   W_EDBINIT sEdInit;
   W_FORMINIT sFormInit;
@@ -325,7 +325,7 @@ static BOOL OptionsInet(UDWORD parentID)
   if (ingame.bHostSetup)
   {
     SettingsUp = -1;
-    return TRUE;
+    return true;
   }
 
   widgCreateScreen(&psConScreen);
@@ -342,7 +342,7 @@ static BOOL OptionsInet(UDWORD parentID)
   sFormInit.pDisplay = intDisplayFeBox;
   widgAddForm(psConScreen, &sFormInit);
 
-  addMultiBut(psConScreen, CON_SETTINGS,CON_OK,CON_OKX,CON_OKY,MULTIOP_OKW,MULTIOP_OKH, STR_MUL_OK, IMAGE_OK, IMAGE_OK,TRUE);
+  addMultiBut(psConScreen, CON_SETTINGS,CON_OK,CON_OKX,CON_OKY,MULTIOP_OKW,MULTIOP_OKH, STR_MUL_OK, IMAGE_OK, IMAGE_OK,true);
 
   //label. 
   memset(&sLabInit, 0, sizeof(W_LABINIT));
@@ -371,12 +371,12 @@ static BOOL OptionsInet(UDWORD parentID)
   //	sEdInit.pBoxDisplay = intDisplayButtonHilight;
   sEdInit.pBoxDisplay = intDisplayEditBox;
   if (!widgAddEditBox(psConScreen, &sEdInit))
-    return FALSE;
+    return false;
   SettingsUp = 1;
-  return TRUE;
+  return true;
 }
 
-static BOOL OptionsCable(UDWORD parentID)			// serial connection cable options
+static bool OptionsCable(uint32_t parentID)			// serial connection cable options
 {
   W_FORMINIT sFormInit;
 
@@ -396,30 +396,30 @@ static BOOL OptionsCable(UDWORD parentID)			// serial connection cable options
   sFormInit.pDisplay = intDisplayFeBox;
   widgAddForm(psConScreen, &sFormInit);
 
-  addMultiBut(psConScreen,CON_SETTINGS,CON_OK,CON_OKX,CON_OKY,MULTIOP_OKW,MULTIOP_OKH, STR_MUL_OK, IMAGE_OK, IMAGE_OK,TRUE);
+  addMultiBut(psConScreen,CON_SETTINGS,CON_OK,CON_OKX,CON_OKY,MULTIOP_OKW,MULTIOP_OKH, STR_MUL_OK, IMAGE_OK, IMAGE_OK,true);
 
   addMultiBut(psConScreen,CON_SETTINGS,CON_COM1,CON_COM1X,CON_COM1Y,CON_COMBUTWIDTH,CON_COMBUTHEIGHT, STR_MUL_COM1, IMAGE_COM1, IMAGE_COM1_HI,
-              TRUE);	// com1
+              true);	// com1
   addMultiBut(psConScreen,CON_SETTINGS,CON_COM2,CON_COM2X,CON_COM2Y,CON_COMBUTWIDTH,CON_COMBUTHEIGHT, STR_MUL_COM2, IMAGE_COM2, IMAGE_COM2_HI,
-              TRUE);	// com2
-  addMultiBut(psConScreen,CON_SETTINGS,CON_COM3,CON_COM3X,CON_COM3Y,CON_COMBUTWIDTH,CON_COMBUTHEIGHT, STR_MUL_COM3, IMAGE_COM3, IMAGE_COM3_HI,TRUE);
-  addMultiBut(psConScreen,CON_SETTINGS,CON_COM4,CON_COM4X,CON_COM4Y,CON_COMBUTWIDTH,CON_COMBUTHEIGHT, STR_MUL_COM4, IMAGE_COM4, IMAGE_COM4_HI,TRUE);
+              true);	// com2
+  addMultiBut(psConScreen,CON_SETTINGS,CON_COM3,CON_COM3X,CON_COM3Y,CON_COMBUTWIDTH,CON_COMBUTHEIGHT, STR_MUL_COM3, IMAGE_COM3, IMAGE_COM3_HI,true);
+  addMultiBut(psConScreen,CON_SETTINGS,CON_COM4,CON_COM4X,CON_COM4Y,CON_COMBUTWIDTH,CON_COMBUTHEIGHT, STR_MUL_COM4, IMAGE_COM4, IMAGE_COM4_HI,true);
 
   addMultiBut(psConScreen,CON_SETTINGS,CON_14400,CON_14400X,CON_14400Y,CON_COMBUTWIDTH,CON_COMBUTHEIGHT, STR_MUL_14400, IMAGE_14400, IMAGE_14400_HI,
-              TRUE);		// baudrate-h
+              true);		// baudrate-h
   addMultiBut(psConScreen,CON_SETTINGS,CON_19200,CON_19200X,CON_19200Y,CON_COMBUTWIDTH,CON_COMBUTHEIGHT, STR_MUL_19200, IMAGE_19200, IMAGE_19200_HI,
-              TRUE);
+              true);
   addMultiBut(psConScreen,CON_SETTINGS,CON_57600,CON_57600X,CON_57600Y,CON_COMBUTWIDTH,CON_COMBUTHEIGHT, STR_MUL_56000, IMAGE_56000, IMAGE_56000_HI,
-              TRUE);
+              true);
   addMultiBut(psConScreen,CON_SETTINGS,CON_11520,CON_11520X,CON_11520Y,CON_COMBUTWIDTH,CON_COMBUTHEIGHT, STR_MUL_115200, IMAGE_115200,
-              IMAGE_115200_HI,TRUE);
+              IMAGE_115200_HI,true);
 
   SettingsUp = 1;
-  return TRUE;
+  return true;
 }
 
 // Draw the connections screen.
-BOOL startConnectionScreen(void)
+bool startConnectionScreen(void)
 {
   addBackdrop();										//background
   addTopForm();										// logo
@@ -427,49 +427,49 @@ BOOL startConnectionScreen(void)
 
   SettingsUp = 0;
   InitialProto = 0;
-  safeSearch = FALSE;
+  safeSearch = false;
 
-  NETuseNetwork(TRUE);								// don't pretend!!
+  NETuseNetwork(true);								// don't pretend!!
 
   addSideText(FRONTEND_SIDETEXT, FRONTEND_SIDEX, FRONTEND_SIDEY, strresGetString(psStringRes, STR_MUL_SIDECONNECTION));
 
   addMultiBut(psWScreen,FRONTEND_BOTFORM,CON_CANCEL, 10, 10,MULTIOP_OKW,MULTIOP_OKH, STR_MUL_CANCEL, IMAGE_RETURN, IMAGE_RETURN_HI,
-              TRUE);	// goback buttpn levels
+              true);	// goback buttpn levels
 
   addConnections(0);
 
-  return TRUE;
+  return true;
 }
 
 // add connections
-static void addConnections(UDWORD begin)
+static void addConnections(uint32_t begin)
 {
-  UDWORD numproto;
+  uint32_t numproto;
 
-  NETfindProtocol(FALSE);									// find connection types..	
+  NETfindProtocol(false);									// find connection types..	
   for (numproto = 0; NetPlay.protocols[numproto].size != 0; numproto++);
 
-  UDWORD pos = 50;
-  for (UDWORD i = begin; i < numproto; i++)
+  uint32_t pos = 50;
+  for (uint32_t i = begin; i < numproto; i++)
   {
     if (i > begin + 4)		// more than a screenful. oh ]shit.
     {
-      addTextButton(CON_TYPESID_MORE,FRONTEND_POS1X, pos, strresGetString(psStringRes, STR_CON_MORE),FALSE,FALSE);
+      addTextButton(CON_TYPESID_MORE,FRONTEND_POS1X, pos, strresGetString(psStringRes, STR_CON_MORE),false,false);
       return;
     }
 
     if (IsEqualGUID((NetPlay.protocols[i].guid), DPSPGUID_MODEM))
-      addTextButton(CON_TYPESID_START + i,FRONTEND_POS1X, pos, strresGetString(psStringRes, STR_CON_MODEM),FALSE,FALSE);
+      addTextButton(CON_TYPESID_START + i,FRONTEND_POS1X, pos, strresGetString(psStringRes, STR_CON_MODEM),false,false);
     else if (IsEqualGUID((NetPlay.protocols[i].guid), DPSPGUID_TCPIP))
-      addTextButton(CON_TYPESID_START + i,FRONTEND_POS1X, pos, strresGetString(psStringRes, STR_CON_INTERNET),FALSE,FALSE);
+      addTextButton(CON_TYPESID_START + i,FRONTEND_POS1X, pos, strresGetString(psStringRes, STR_CON_INTERNET),false,false);
 
     else if (IsEqualGUID((NetPlay.protocols[i].guid), DPSPGUID_IPX))
-      addTextButton(CON_TYPESID_START + i,FRONTEND_POS1X, pos, strresGetString(psStringRes, STR_CON_LAN),FALSE,FALSE);
+      addTextButton(CON_TYPESID_START + i,FRONTEND_POS1X, pos, strresGetString(psStringRes, STR_CON_LAN),false,false);
 
     else if (IsEqualGUID((NetPlay.protocols[i].guid), DPSPGUID_SERIAL))
-      addTextButton(CON_TYPESID_START + i,FRONTEND_POS1X, pos, strresGetString(psStringRes, STR_CON_CABLE),FALSE,FALSE);
+      addTextButton(CON_TYPESID_START + i,FRONTEND_POS1X, pos, strresGetString(psStringRes, STR_CON_CABLE),false,false);
     else if (IsEqualGUID((NetPlay.protocols[i].guid), SpguidMplayer))
-      addTextButton(CON_TYPESID_START + i,FRONTEND_POS1X, pos, "Play on EidosGames.com",FALSE,FALSE);
+      addTextButton(CON_TYPESID_START + i,FRONTEND_POS1X, pos, "Play on EidosGames.com",false,false);
     else
     {
       if (strlen(NetPlay.protocols[i].name) > 25)
@@ -478,7 +478,7 @@ static void addConnections(UDWORD begin)
         strcat(NetPlay.protocols[i].name, "...");
       }
 
-      addTextButton(CON_TYPESID_START + i,FRONTEND_POS1X, pos, NetPlay.protocols[i].name,FALSE,FALSE);
+      addTextButton(CON_TYPESID_START + i,FRONTEND_POS1X, pos, NetPlay.protocols[i].name,false,false);
     }
     pos += 40;
   }
@@ -486,8 +486,8 @@ static void addConnections(UDWORD begin)
 
 void runConnectionScreen(void)
 {
-  UDWORD id, i;
-  static UDWORD chosenproto, com, baud;
+  uint32_t id, i;
+  static uint32_t chosenproto, com, baud;
   static char addr[128];
   static char telno[128];
   LPVOID finalconnection;
@@ -500,7 +500,7 @@ void runConnectionScreen(void)
   if (id == CON_CANCEL)								//cancel
   {
     changeTitleMode(MULTI);
-    bMultiPlayer = FALSE;
+    bMultiPlayer = false;
   }
 
   if (id == CON_TYPESID_MORE)
@@ -512,7 +512,7 @@ void runConnectionScreen(void)
 
     addBottomForm();
     addMultiBut(psWScreen,FRONTEND_BOTFORM,CON_CANCEL, 10, 10,MULTIOP_OKW,MULTIOP_OKH, STR_MUL_CANCEL, IMAGE_RETURN, IMAGE_RETURN_HI,
-                TRUE);	// goback buttpn levels
+                true);	// goback buttpn levels
 
     addConnections(InitialProto);
   }
@@ -658,7 +658,7 @@ void runConnectionScreen(void)
       case 3:												//ipx
         game.bytesPerSec = IPXBYTESPERSEC;
         game.packetsPerSec = IPXPACKETS;
-        safeSearch = TRUE;
+        safeSearch = true;
         for (i = 0; i < MaxProtocols && !IsEqualGUID((NetPlay.protocols[i].guid), DPSPGUID_IPX); i++);
         finalconnection = NetPlay.protocols[i].connection;
         break;
@@ -710,7 +710,7 @@ void runConnectionScreen(void)
 
 static void addGames()
 {
-  UDWORD i, gcount = 0;
+  uint32_t i, gcount = 0;
   W_BUTINIT sButInit;
 
   //count games to see if need two columns.
@@ -762,7 +762,7 @@ static void addGames()
 
 void runGameFind(void)
 {
-  static UDWORD lastupdate = 0;
+  static uint32_t lastupdate = 0;
 
   if (lastupdate > gameTime)
     lastupdate = 0;
@@ -770,18 +770,18 @@ void runGameFind(void)
   {
     lastupdate = gameTime;
     if (safeSearch)
-      NETfindGame(TRUE);						// find games asynchronously
+      NETfindGame(true);						// find games asynchronously
     addGames();									//redraw list
   }
 
-  UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
+  uint32_t id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
   if (id == CON_CANCEL)								// ok
     changeTitleMode(PROTOCOL);
 
   if (id == MULTIOP_REFRESH)
   {
-    NETfindGame(TRUE);								// find games asynchronously
+    NETfindGame(true);								// find games asynchronously
     addGames();										//redraw list.
   }
 
@@ -797,7 +797,7 @@ void runGameFind(void)
         dwMaxPlayers - 1))
         goto FAIL;
 
-      ingame.localOptionsReceived = FALSE;			// note we are awaiting options
+      ingame.localOptionsReceived = false;			// note we are awaiting options
       strcpy(game.name, NetPlay.games[gameNumber].name);		// store name
 
       joinCampaign(gameNumber, sPlayer);
@@ -828,20 +828,20 @@ void startGameFind(void)
   addSideText(FRONTEND_SIDETEXT, FRONTEND_SIDEX, FRONTEND_SIDEY, strresGetString(psStringRes, STR_GAMES_GAMES));
 
   // cancel
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,CON_CANCEL, 10, 5,MULTIOP_OKW,MULTIOP_OKH, STR_MUL_CANCEL, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
+  addMultiBut(psWScreen,FRONTEND_BOTFORM,CON_CANCEL, 10, 5,MULTIOP_OKW,MULTIOP_OKH, STR_MUL_CANCEL, IMAGE_RETURN, IMAGE_RETURN_HI,true);
 
   if (!safeSearch)
     //refresh
     addMultiBut(psWScreen,FRONTEND_BOTFORM,MULTIOP_REFRESH, 480 - MULTIOP_OKW - 5, 5,MULTIOP_OKW,MULTIOP_OKH, STR_MUL_REFRESH, IMAGE_REFRESH,
-                IMAGE_REFRESH,FALSE);			// Find Games button
+                IMAGE_REFRESH,false);			// Find Games button
 
-  NETfindGame(TRUE);
+  NETfindGame(true);
   addGames();	// now add games.
 }
 
 // Game Options Screen.
 
-static void addBlueForm(UDWORD parent, UDWORD id, const char* txt, UDWORD x, UDWORD y, UDWORD w, UDWORD h)
+static void addBlueForm(uint32_t parent, uint32_t id, const char* txt, uint32_t x, uint32_t y, uint32_t w, uint32_t h)
 {
   W_FORMINIT sFormInit;
   W_LABINIT sLabInit;
@@ -849,11 +849,11 @@ static void addBlueForm(UDWORD parent, UDWORD id, const char* txt, UDWORD x, UDW
   memset(&sFormInit, 0, sizeof(W_FORMINIT));				// draw options box.
   sFormInit.formID = parent;
   sFormInit.id = id;
-  sFormInit.x = static_cast<UWORD>(x);
-  sFormInit.y = static_cast<UWORD>(y);
+  sFormInit.x = static_cast<uint16_t>(x);
+  sFormInit.y = static_cast<uint16_t>(y);
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.width = static_cast<UWORD>(w);//190;
-  sFormInit.height = static_cast<UWORD>(h);//27;
+  sFormInit.width = static_cast<uint16_t>(w);//190;
+  sFormInit.height = static_cast<uint16_t>(h);//27;
   sFormInit.pDisplay = intDisplayFeBox;
   widgAddForm(psWScreen, &sFormInit);
 
@@ -874,7 +874,7 @@ static void addBlueForm(UDWORD parent, UDWORD id, const char* txt, UDWORD x, UDW
   }
 }
 
-static void addGameOptions(BOOL bRedo)
+static void addGameOptions(bool bRedo)
 {
   W_FORMINIT sFormInit;
 
@@ -910,13 +910,13 @@ static void addGameOptions(BOOL bRedo)
   //	addMultiBut(psWScreen,MULTIOP_GAMETYPE,MULTIOP_ARENA,	MCOL1, 2 , MULTIOP_BUTW,MULTIOP_BUTH, 
   //				STR_MUL_ARENA,   IMAGE_ARENA,   IMAGE_ARENA_HI,TRUE);		//arena
   addMultiBut(psWScreen,MULTIOP_GAMETYPE,MULTIOP_CAMPAIGN,MCOL1, 2, MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_CAMPAIGN, IMAGE_CAMPAIGN, IMAGE_CAMPAIGN_HI,
-              TRUE);	//camp
+              true);	//camp
 
   addMultiBut(psWScreen,MULTIOP_GAMETYPE,MULTIOP_TEAMPLAY,MCOL2, 2, MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_TEAMPLAY, IMAGE_TEAM, IMAGE_TEAM_HI,
-              TRUE);			//teamplay
+              true);			//teamplay
 
   addMultiBut(psWScreen,MULTIOP_GAMETYPE,MULTIOP_SKIRMISH,MCOL3, 2, MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_SKIRMISH, IMAGE_SKIRMISH, IMAGE_SKIRMISH_HI,
-              TRUE);	//skirmish
+              true);	//skirmish
 
   //	widgSetButtonState(psWScreen, MULTIOP_ARENA,	0);
   widgSetButtonState(psWScreen, MULTIOP_CAMPAIGN, 0);
@@ -954,8 +954,8 @@ static void addGameOptions(BOOL bRedo)
   addBlueForm(MULTIOP_OPTIONS,MULTIOP_FOG, strresGetString(psStringRes, STR_LABEL_FOG),MCOL0,MROW6,MULTIOP_BLUEFORMW, 27);
 
   addMultiBut(psWScreen,MULTIOP_FOG,MULTIOP_FOG_ON,MCOL1, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_FOG_ON, IMAGE_FOG_OFF, IMAGE_FOG_OFF_HI,
-              TRUE);//black stuff
-  addMultiBut(psWScreen,MULTIOP_FOG,MULTIOP_FOG_OFF,MCOL2, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_FOG_OFF, IMAGE_FOG_ON, IMAGE_FOG_ON_HI,TRUE);
+              true);//black stuff
+  addMultiBut(psWScreen,MULTIOP_FOG,MULTIOP_FOG_OFF,MCOL2, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_FOG_OFF, IMAGE_FOG_ON, IMAGE_FOG_ON_HI,true);
   if (game.fog)
     widgSetButtonState(psWScreen, MULTIOP_FOG_ON,WBUT_LOCK);
   else
@@ -974,8 +974,8 @@ static void addGameOptions(BOOL bRedo)
     //		}
 
     addMultiBut(psWScreen,MULTIOP_ALLIANCES,MULTIOP_ALLIANCE_N,MCOL1, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_ALLIANCEN, IMAGE_NOALLI, IMAGE_NOALLI_HI,
-                TRUE);
-    addMultiBut(psWScreen,MULTIOP_ALLIANCES,MULTIOP_ALLIANCE_Y,MCOL2, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_ALLIANCEY, IMAGE_ALLI, IMAGE_ALLI_HI,TRUE);
+                true);
+    addMultiBut(psWScreen,MULTIOP_ALLIANCES,MULTIOP_ALLIANCE_Y,MCOL2, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_ALLIANCEY, IMAGE_ALLI, IMAGE_ALLI_HI,true);
     widgSetButtonState(psWScreen, MULTIOP_ALLIANCE_N, 0);				//hilight correct entry
     widgSetButtonState(psWScreen, MULTIOP_ALLIANCE_Y, 0);
     switch (game.alliance)
@@ -1028,9 +1028,9 @@ static void addGameOptions(BOOL bRedo)
   {
     // pow levels		
     addBlueForm(MULTIOP_OPTIONS,MULTIOP_POWER, strresGetString(psStringRes, STR_INT_POWER),MCOL0,MROW9,MULTIOP_BLUEFORMW, 27);
-    addMultiBut(psWScreen,MULTIOP_POWER,MULTIOP_POWLEV_LOW,MCOL1, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_POWLO, IMAGE_POWLO, IMAGE_POWLO_HI,TRUE);
-    addMultiBut(psWScreen,MULTIOP_POWER,MULTIOP_POWLEV_MED,MCOL2, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_POWMED, IMAGE_POWMED, IMAGE_POWMED_HI,TRUE);
-    addMultiBut(psWScreen,MULTIOP_POWER,MULTIOP_POWLEV_HI, MCOL3, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_POWHI, IMAGE_POWHI, IMAGE_POWHI_HI,TRUE);
+    addMultiBut(psWScreen,MULTIOP_POWER,MULTIOP_POWLEV_LOW,MCOL1, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_POWLO, IMAGE_POWLO, IMAGE_POWLO_HI,true);
+    addMultiBut(psWScreen,MULTIOP_POWER,MULTIOP_POWLEV_MED,MCOL2, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_POWMED, IMAGE_POWMED, IMAGE_POWMED_HI,true);
+    addMultiBut(psWScreen,MULTIOP_POWER,MULTIOP_POWLEV_HI, MCOL3, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_POWHI, IMAGE_POWHI, IMAGE_POWHI_HI,true);
     widgSetButtonState(psWScreen, MULTIOP_POWLEV_LOW, 0);		//hilight correct entry
     widgSetButtonState(psWScreen, MULTIOP_POWLEV_MED, 0);
     widgSetButtonState(psWScreen, MULTIOP_POWLEV_HI, 0);
@@ -1049,9 +1049,9 @@ static void addGameOptions(BOOL bRedo)
 
     //type clean/base/defence			
     addBlueForm(MULTIOP_OPTIONS,MULTIOP_BASETYPE, strresGetString(psStringRes, STR_LABEL_BASE),MCOL0,MROW7,MULTIOP_BLUEFORMW, 27);
-    addMultiBut(psWScreen,MULTIOP_BASETYPE,MULTIOP_CLEAN,MCOL1, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_CAMPCLEAN, IMAGE_NOBASE, IMAGE_NOBASE_HI,TRUE);
-    addMultiBut(psWScreen,MULTIOP_BASETYPE,MULTIOP_BASE,MCOL2, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_CAMPBASE, IMAGE_SBASE, IMAGE_SBASE_HI,TRUE);
-    addMultiBut(psWScreen,MULTIOP_BASETYPE,MULTIOP_DEFENCE,MCOL3, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_CAMPDEFENCE, IMAGE_LBASE, IMAGE_LBASE_HI,TRUE);
+    addMultiBut(psWScreen,MULTIOP_BASETYPE,MULTIOP_CLEAN,MCOL1, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_CAMPCLEAN, IMAGE_NOBASE, IMAGE_NOBASE_HI,true);
+    addMultiBut(psWScreen,MULTIOP_BASETYPE,MULTIOP_BASE,MCOL2, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_CAMPBASE, IMAGE_SBASE, IMAGE_SBASE_HI,true);
+    addMultiBut(psWScreen,MULTIOP_BASETYPE,MULTIOP_DEFENCE,MCOL3, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_CAMPDEFENCE, IMAGE_LBASE, IMAGE_LBASE_HI,true);
     widgSetButtonState(psWScreen, MULTIOP_CLEAN, 0);						//hilight correct entry
     widgSetButtonState(psWScreen, MULTIOP_BASE, 0);
     widgSetButtonState(psWScreen, MULTIOP_DEFENCE, 0);
@@ -1078,17 +1078,17 @@ static void addGameOptions(BOOL bRedo)
       addBlueForm(MULTIOP_OPTIONS,MULTIOP_COMPUTER, strresGetString(psStringRes, STR_MUL_COMP),MCOL0,MROW8,MULTIOP_BLUEFORMW, 27);
 
     addMultiBut(psWScreen,MULTIOP_COMPUTER,MULTIOP_COMPUTER_Y,MCOL1, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_COMP_Y, IMAGE_COMPUTER_Y,
-                IMAGE_COMPUTER_Y_HI,TRUE);
+                IMAGE_COMPUTER_Y_HI,true);
     addMultiBut(psWScreen,MULTIOP_COMPUTER,MULTIOP_COMPUTER_N,MCOL2, 2,MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_COMP_N, IMAGE_COMPUTER_N,
-                IMAGE_COMPUTER_N_HI,TRUE);
+                IMAGE_COMPUTER_N_HI,true);
     widgSetButtonState(psWScreen, MULTIOP_COMPUTER_Y, 0);						//hilight correct entry
     widgSetButtonState(psWScreen, MULTIOP_COMPUTER_N, 0);
     switch (game.bComputerPlayers)
     {
-      case FALSE:
+      case false:
         widgSetButtonState(psWScreen, MULTIOP_COMPUTER_N,WBUT_LOCK);
         break;
-      case TRUE:
+      case true:
         widgSetButtonState(psWScreen, MULTIOP_COMPUTER_Y,WBUT_LOCK);
         break;
     }
@@ -1103,17 +1103,17 @@ static void addGameOptions(BOOL bRedo)
 
   // cancel
   addMultiBut(psWScreen,MULTIOP_OPTIONS,CON_CANCEL, MULTIOP_CANCELX,MULTIOP_CANCELY, iV_GetImageWidth(FrontImages, IMAGE_RETURN),
-              iV_GetImageHeight(FrontImages, IMAGE_RETURN), STR_MUL_CANCEL, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
+              iV_GetImageHeight(FrontImages, IMAGE_RETURN), STR_MUL_CANCEL, IMAGE_RETURN, IMAGE_RETURN_HI,true);
 
   // host Games button
   if (ingame.bHostSetup && !bHosted)
-    addMultiBut(psWScreen,MULTIOP_OPTIONS,MULTIOP_HOST,MULTIOP_HOSTX,MULTIOP_HOSTY, 35, 28, STR_MUL_HOST, IMAGE_HOST, IMAGE_HOST,FALSE);
+    addMultiBut(psWScreen,MULTIOP_OPTIONS,MULTIOP_HOST,MULTIOP_HOSTX,MULTIOP_HOSTY, 35, 28, STR_MUL_HOST, IMAGE_HOST, IMAGE_HOST,false);
 
   // hosted or hosting.
   // limits button.
   if (ingame.bHostSetup)//&& (game.type != DMATCH))
     addMultiBut(psWScreen,MULTIOP_OPTIONS,MULTIOP_STRUCTLIMITS,MULTIOP_STRUCTLIMITSX,MULTIOP_STRUCTLIMITSY, 35, 28, STR_MUL_STRLIM, IMAGE_SLIM,
-                IMAGE_SLIM_HI,FALSE);
+                IMAGE_SLIM_HI,false);
 
   // disable buttons not available in lobby games
   if (NetPlay.bLobbyLaunched)
@@ -1138,17 +1138,17 @@ static void addGameOptions(BOOL bRedo)
 
 // Colour functions
 
-static BOOL safeToUseColour(UDWORD player, UDWORD col)
+static bool safeToUseColour(uint32_t player, uint32_t col)
 {
   // if already using it.
   if (col == getPlayerColour(player))
-    return TRUE;						// already using it.
+    return true;						// already using it.
 
   // player wants to be colour. check no other player to see if it is using that colour.....
-  for (UDWORD i = 0; i < MAX_PLAYERS; i++)
+  for (uint32_t i = 0; i < MAX_PLAYERS; i++)
     // if no human (except us) is using it
     if ((i != player) && isHumanPlayer(i) && (getPlayerColour(i) == col))
-      return FALSE;
+      return false;
 
   // no computer player is using it
   /*	if(game.type == SKIRMISH)
@@ -1166,24 +1166,24 @@ static BOOL safeToUseColour(UDWORD player, UDWORD col)
       }
     }
     */
-  return TRUE;
+  return true;
 }
 
-BOOL chooseColour(UDWORD player)
+bool chooseColour(uint32_t player)
 {
-  for (UDWORD col = 0; col < MAX_PLAYERS; col++)
+  for (uint32_t col = 0; col < MAX_PLAYERS; col++)
     if (safeToUseColour(player, col))
     {
       setPlayerColour(player, col);
-      return TRUE;
+      return true;
     }
-  return TRUE;
+  return true;
 }
 
 // colour chooser.
-static void addColourChooser(UDWORD player)
+static void addColourChooser(uint32_t player)
 {
-  UDWORD i;//,j;
+  uint32_t i;//,j;
 
   // delete that players box,
   widgDelete(psWScreen,MULTIOP_PLAYER_START + player);
@@ -1198,7 +1198,7 @@ static void addColourChooser(UDWORD player)
                 4,/*9,*/													  //y
                 iV_GetImageWidth(FrontImages, IMAGE_PLAYER0),		  //w
                 iV_GetImageHeight(FrontImages, IMAGE_PLAYER0),		  //h
-                0, IMAGE_PLAYER0 + i, IMAGE_PLAYER0 + i,FALSE);
+                0, IMAGE_PLAYER0 + i, IMAGE_PLAYER0 + i,false);
 
     if (!safeToUseColour(selectedPlayer, i))
       widgSetButtonState(psWScreen,MULTIOP_COLCHOOSER + i,WBUT_DISABLE);
@@ -1217,17 +1217,17 @@ static void addColourChooser(UDWORD player)
       widgSetButtonState(psWScreen,MULTIOP_PLAYCHOOSER + i,WBUT_DISABLE);
   }
 
-  bColourChooserUp = TRUE;
+  bColourChooserUp = true;
 }
 
 static void closeColourChooser(void)
 {
-  bColourChooserUp = FALSE;
+  bColourChooserUp = false;
 
   widgDelete(psWScreen,MULTIOP_COLCHOOSER_FORM);
 }
 
-static BOOL SendColourRequest(UDWORD player, uint8_t col, uint8_t chosenPlayer)
+static bool SendColourRequest(uint32_t player, uint8_t col, uint8_t chosenPlayer)
 {
   NETMSG m;
 
@@ -1240,24 +1240,24 @@ static BOOL SendColourRequest(UDWORD player, uint8_t col, uint8_t chosenPlayer)
   if (NetPlay.bHost)			// do or request the change.
   {
     recvColourRequest(&m);	// do the change, remember only the host can do this to avoid confusion.
-    return TRUE;
+    return true;
   }
-  return NETbcast(&m,TRUE);
+  return NETbcast(&m,true);
 }
 
-BOOL recvColourRequest(NETMSG* pMsg)
+bool recvColourRequest(NETMSG* pMsg)
 {
   if (!NetPlay.bHost)							//only host should act.
-    return TRUE;
+    return true;
 
-  UDWORD player = static_cast<UDWORD>(pMsg->body[0]);
-  UDWORD col = static_cast<UDWORD>(pMsg->body[1]);
-  uint8_t chosenPlayer = static_cast<UDWORD>(pMsg->body[2]);
+  uint32_t player = static_cast<uint32_t>(pMsg->body[0]);
+  uint32_t col = static_cast<uint32_t>(pMsg->body[1]);
+  uint8_t chosenPlayer = static_cast<uint32_t>(pMsg->body[2]);
 
-  if (chosenPlayer == UBYTE_MAX)
+  if (chosenPlayer == UINT8_MAX)
   {	// colour change.
     if (!safeToUseColour(player, col))
-      return FALSE;
+      return false;
 
     setPlayerColour(player, col);
     sendOptions(player2dpid[player], player);	// tell everyone && update requesting player.
@@ -1265,13 +1265,13 @@ BOOL recvColourRequest(NETMSG* pMsg)
   else // base change.
   {
     if (isHumanPlayer(chosenPlayer))
-      return FALSE;
+      return false;
 
     DPID dpid = player2dpid[player];
     player2dpid[player] = 0;					// remove player, 
-    ingame.JoiningInProgress[player] = FALSE;	// if they never joined, reset the flag
+    ingame.JoiningInProgress[player] = false;	// if they never joined, reset the flag
 
-    UDWORD oldcol = getPlayerColour(chosenPlayer);
+    uint32_t oldcol = getPlayerColour(chosenPlayer);
     setPlayerColour(chosenPlayer, getPlayerColour(player));// retain player colour
     setPlayerColour(player, oldcol);			// reset old colour
     //		chooseColour	(chosenPlayer);				// pick an unused colour.
@@ -1283,16 +1283,16 @@ BOOL recvColourRequest(NETMSG* pMsg)
     if (player == selectedPlayer)// if host changing
       selectedPlayer = chosenPlayer;
   }
-  return TRUE;
+  return true;
 }
 
 // box for players.
 
-UDWORD addPlayerBox(BOOL players)
+uint32_t addPlayerBox(bool players)
 {
   W_FORMINIT sFormInit;
   W_BUTINIT sButInit;
-  UDWORD i = 0;
+  uint32_t i = 0;
 
   // if background isn't there, then return since were not ready to draw the box yet!
   if (widgGetFromID(psWScreen,FRONTEND_BACKDROP) == nullptr)
@@ -1359,9 +1359,9 @@ UDWORD addPlayerBox(BOOL players)
       }
 
   if (ingame.bHostSetup) // if hosting.
-    sliderEnableDrag(TRUE);
+    sliderEnableDrag(true);
   else
-    sliderEnableDrag(FALSE);
+    sliderEnableDrag(false);
 
   return i;
 }
@@ -1373,7 +1373,7 @@ static void SendFireUp()
 
   m.type = NET_FIREUP;
   m.size = 1;
-  NETbcast(&m,TRUE);
+  NETbcast(&m,true);
 }
 
 // host kick a player from a game.
@@ -1384,13 +1384,13 @@ void kickPlayer(DPID dpid)
   m.type = NET_KICK;
   m.size = 4;
   NetAdd(m, 0, dpid);
-  NETbcast(&m,TRUE);
+  NETbcast(&m,true);
 }
 
 static void addOkBut(void)
 {
   addMultiBut(psWScreen, MULTIOP_OPTIONS,CON_OK, MULTIOP_OKX,MULTIOP_OKY, iV_GetImageWidth(FrontImages, IMAGE_BIGOK),
-              iV_GetImageHeight(FrontImages, IMAGE_BIGOK), STR_MUL_OK, IMAGE_BIGOK, IMAGE_BIGOK,FALSE);
+              iV_GetImageHeight(FrontImages, IMAGE_BIGOK), STR_MUL_OK, IMAGE_BIGOK, IMAGE_BIGOK,false);
 }
 
 static void addChatBox(void)
@@ -1413,7 +1413,7 @@ static void addChatBox(void)
   sFormInit.style = WFORM_PLAIN;
   sFormInit.width = MULTIOP_CHATBOXW;
   sFormInit.height = MULTIOP_CHATBOXH;
-  sFormInit.disableChildren = TRUE;								// wait till open!
+  sFormInit.disableChildren = true;								// wait till open!
   sFormInit.pDisplay = intOpenPlainForm;//intDisplayPlainForm;
   widgAddForm(psWScreen, &sFormInit);
 
@@ -1421,11 +1421,11 @@ static void addChatBox(void)
 
   flushConsoleMessages();											// add the chatbox.
   initConsoleMessages();
-  enableConsoleDisplay(TRUE);
-  setConsoleBackdropStatus(FALSE);
+  enableConsoleDisplay(true);
+  setConsoleBackdropStatus(false);
   setDefaultConsoleJust(LEFT_JUSTIFY);
   setConsoleSizePos(MULTIOP_CHATBOXX + 4 + D_W, MULTIOP_CHATBOXY + 10 + D_H, MULTIOP_CHATBOXW - 4);
-  setConsolePermanence(TRUE,TRUE);
+  setConsolePermanence(true,true);
   setConsoleLineInfo(5);											// use x lines on chat window
 
   memset(&sEdInit, 0, sizeof(W_EDBINIT));							// add the edit box
@@ -1537,11 +1537,11 @@ void stopJoining(void)
   {
     sendLeavingMsg();								// say goodbye
     NETclose();										// quit running game.
-    bHosted = FALSE;								// stop host mode.
+    bHosted = false;								// stop host mode.
     widgDelete(psWScreen,FRONTEND_BACKDROP);		// refresh options screen.
     //			startMultiOptions(FALSE);
-    startMultiOptions(TRUE);
-    ingame.localJoiningInProgress = FALSE;
+    startMultiOptions(true);
+    ingame.localJoiningInProgress = false;
     return;
   }
   if (ingame.localJoiningInProgress)				// cancel a joined game.
@@ -1549,10 +1549,10 @@ void stopJoining(void)
     sendLeavingMsg();								// say goodbye
     NETclose();										// quit running game.
 
-    ingame.localJoiningInProgress = FALSE;			// reset local flags
-    ingame.localOptionsReceived = FALSE;
+    ingame.localJoiningInProgress = false;			// reset local flags
+    ingame.localOptionsReceived = false;
     if (!ingame.bHostSetup && NetPlay.bHost)			// joining and host was transfered.
-      NetPlay.bHost = FALSE;
+      NetPlay.bHost = false;
 
     if (NetPlay.bComms)	// not even connected.
     {
@@ -1580,9 +1580,9 @@ void stopJoining(void)
   if (ingame.bHostSetup)
   {
 #ifdef COVERMOUNT
-    pie_LoadBackDrop(SCREEN_COVERMOUNT,FALSE);
+    pie_LoadBackDrop(SCREEN_COVERMOUNT,false);
 #else
-    pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
+    pie_LoadBackDrop(SCREEN_RANDOMBDROP,false);
 #endif
   }
 }
@@ -1590,17 +1590,17 @@ void stopJoining(void)
 ////////////////////////////////////////////////////////////////////////////
 static void chooseSkirmishColours()
 {
-  UDWORD col = 0;
-  for (UDWORD i = 0; i < MAX_PLAYERS; i++)	// assign each pc player a colour.
+  uint32_t col = 0;
+  for (uint32_t i = 0; i < MAX_PLAYERS; i++)	// assign each pc player a colour.
     if (!isHumanPlayer(i))	// pick a colour for this player.
     {
-      BOOL taken = TRUE;		// go to next unused colour.
+      bool taken = true;		// go to next unused colour.
       while (taken)
       {
-        taken = FALSE;
-        for (UDWORD k = 0; k < MAX_PLAYERS; k++)
+        taken = false;
+        for (uint32_t k = 0; k < MAX_PLAYERS; k++)
           if (isHumanPlayer(k) && getPlayerColour(k) == col)
-            taken = TRUE;// already taken.
+            taken = true;// already taken.
         if (taken)
           col++;
       }
@@ -1614,7 +1614,7 @@ static void chooseSkirmishColours()
 #define MAX_FORCE_NAME 60
 static void removeWildcards(char* pStr)
 {
-  for (UDWORD i = 0; i < strlen(pStr); i++)
+  for (uint32_t i = 0; i < strlen(pStr); i++)
     if (!isalnum(pStr[i]) && pStr[i] != ' ' && pStr[i] != '-' && pStr[i] != '+' && pStr[i] != '!')
       pStr[i] = '_';
 
@@ -1623,7 +1623,7 @@ static void removeWildcards(char* pStr)
 }
 
 ////////////////////////////////////////////////////////////////////////////
-static void processMultiopWidgets(UDWORD id)
+static void processMultiopWidgets(uint32_t id)
 {
   PLAYERSTATS playerStats;
   char tmp[255];
@@ -1677,7 +1677,7 @@ static void processMultiopWidgets(UDWORD id)
         strcpy(game.map, widgGetString(psWScreen, MULTIOP_MAP));
         game.maxPlayers = 4;
 
-        addGameOptions(FALSE);
+        addGameOptions(false);
         break;
 
       case MULTIOP_SKIRMISH:
@@ -1691,7 +1691,7 @@ static void processMultiopWidgets(UDWORD id)
         strcpy(game.map, widgGetString(psWScreen, MULTIOP_MAP));
         game.maxPlayers = 4;
 
-        addGameOptions(FALSE);
+        addGameOptions(false);
         break;
 
       case MULTIOP_TEAMPLAY:
@@ -1707,7 +1707,7 @@ static void processMultiopWidgets(UDWORD id)
         game.maxPlayers = 4;
         game.alliance = ALLIANCES;
 
-        addGameOptions(FALSE);
+        addGameOptions(false);
         break;
     }
 
@@ -1719,7 +1719,7 @@ static void processMultiopWidgets(UDWORD id)
       case MULTIOP_COMPUTER_Y:
         widgSetButtonState(psWScreen, MULTIOP_COMPUTER_Y,WBUT_LOCK);
         widgSetButtonState(psWScreen, MULTIOP_COMPUTER_N, 0);
-        game.bComputerPlayers = TRUE;
+        game.bComputerPlayers = true;
         if (bHosted)
           sendOptions(0, 0);
         break;
@@ -1727,7 +1727,7 @@ static void processMultiopWidgets(UDWORD id)
       case MULTIOP_COMPUTER_N:
         widgSetButtonState(psWScreen, MULTIOP_COMPUTER_Y, 0);
         widgSetButtonState(psWScreen, MULTIOP_COMPUTER_N,WBUT_LOCK);
-        game.bComputerPlayers = FALSE;
+        game.bComputerPlayers = false;
         if (bHosted)
           sendOptions(0, 0);
         break;
@@ -1735,7 +1735,7 @@ static void processMultiopWidgets(UDWORD id)
       case MULTIOP_FOG_ON:
         widgSetButtonState(psWScreen, MULTIOP_FOG_ON,WBUT_LOCK);
         widgSetButtonState(psWScreen, MULTIOP_FOG_OFF, 0);
-        game.fog = TRUE;
+        game.fog = true;
         if (bHosted)
           sendOptions(0, 0);
         break;
@@ -1743,14 +1743,14 @@ static void processMultiopWidgets(UDWORD id)
       case MULTIOP_FOG_OFF:
         widgSetButtonState(psWScreen, MULTIOP_FOG_ON, 0);
         widgSetButtonState(psWScreen, MULTIOP_FOG_OFF,WBUT_LOCK);
-        game.fog = FALSE;
+        game.fog = false;
         if (bHosted)
           sendOptions(0, 0);
         break;
 
       case MULTIOP_CLEAN:
         game.base = CAMP_CLEAN;
-        addGameOptions(FALSE);
+        addGameOptions(false);
         if (bHosted)
         {
           sendOptions(0, 0);
@@ -1761,7 +1761,7 @@ static void processMultiopWidgets(UDWORD id)
 
       case MULTIOP_BASE:
         game.base = CAMP_BASE;
-        addGameOptions(FALSE);
+        addGameOptions(false);
         if (bHosted)
         {
           disableMultiButs();
@@ -1772,7 +1772,7 @@ static void processMultiopWidgets(UDWORD id)
 
       case MULTIOP_DEFENCE:
         game.base = CAMP_WALLS;
-        addGameOptions(FALSE);
+        addGameOptions(false);
         if (bHosted)
         {
           sendOptions(0, 0);
@@ -1891,12 +1891,12 @@ static void processMultiopWidgets(UDWORD id)
       removeWildcards(sPlayer);
 
       sprintf(tmp, "-> %s", sPlayer);
-      sendTextMessage(tmp,TRUE);
+      sendTextMessage(tmp,true);
 
       NETchangePlayerName(NetPlay.dpidPlayer, sPlayer);			// update if joined.
       loadMultiStats(sPlayer, &playerStats);
-      setMultiStats(NetPlay.dpidPlayer, playerStats,FALSE);
-      setMultiStats(NetPlay.dpidPlayer, playerStats,TRUE);
+      setMultiStats(NetPlay.dpidPlayer, playerStats,false);
+      setMultiStats(NetPlay.dpidPlayer, playerStats,true);
       break;
 
     case MULTIOP_PNAME_ICON:
@@ -1924,21 +1924,21 @@ static void processMultiopWidgets(UDWORD id)
     //		else
     //		{
       hostCampaign(game.name, sPlayer);
-      bHosted = TRUE;
+      bHosted = true;
     //		}
 
     // wait for players, when happy, send options.
       if (NetPlay.bLobbyLaunched)
-        for (UDWORD i = 0; i < MAX_PLAYERS; i++)	// send options to everyone.
+        for (uint32_t i = 0; i < MAX_PLAYERS; i++)	// send options to everyone.
           if (isHumanPlayer(i))
             sendOptions(player2dpid[i], i);
 
       widgDelete(psWScreen,MULTIOP_REFRESH);
       widgDelete(psWScreen,MULTIOP_HOST);
 
-      ingame.localOptionsReceived = TRUE;
+      ingame.localOptionsReceived = true;
 
-      addGameOptions(FALSE);									// update game options box.
+      addGameOptions(false);									// update game options box.
       addChatBox();
       addOkBut();
 
@@ -1947,7 +1947,7 @@ static void processMultiopWidgets(UDWORD id)
       break;
 
     case MULTIOP_CHATEDIT:
-      sendTextMessage(widgGetString(psWScreen, MULTIOP_CHATEDIT),TRUE);					//send
+      sendTextMessage(widgGetString(psWScreen, MULTIOP_CHATEDIT),true);					//send
       widgSetString(psWScreen, MULTIOP_CHATEDIT, "");										// clear box
       break;
 
@@ -1955,7 +1955,7 @@ static void processMultiopWidgets(UDWORD id)
       decideWRF();										// set up swrf & game.map			
       strcpy(sForceName, widgGetString(psWScreen, MULTIOP_FNAME));
       removeWildcards(sForceName);
-      bMultiPlayer = TRUE;
+      bMultiPlayer = true;
 
       if (NetPlay.bHost)
       {
@@ -1983,10 +1983,10 @@ static void processMultiopWidgets(UDWORD id)
 
       changeTitleMode(STARTGAME);
 
-      bHosted = FALSE;
+      bHosted = false;
 
       if (NetPlay.bHost)
-        sendTextMessage(strresGetString(psStringRes, STR_MUL_STARTING),TRUE);
+        sendTextMessage(strresGetString(psStringRes, STR_MUL_STARTING),true);
       return;
       break;
 
@@ -2026,7 +2026,7 @@ static void processMultiopWidgets(UDWORD id)
   // don't kill last player
   if ((id >= MULTIOP_COLCHOOSER) && (id <= MULTIOP_COLCHOOSER_END)) // chose a new colour.
   {
-    SendColourRequest(selectedPlayer, id - MULTIOP_COLCHOOSER,UBYTE_MAX);
+    SendColourRequest(selectedPlayer, id - MULTIOP_COLCHOOSER,UINT8_MAX);
     closeColourChooser();
     addPlayerBox(!ingame.bHostSetup || bHosted);
   }
@@ -2034,7 +2034,7 @@ static void processMultiopWidgets(UDWORD id)
   // request a player number.
   if ((id >= MULTIOP_PLAYCHOOSER) && (id <= MULTIOP_PLAYCHOOSER_END)) // chose a new colour.
   {
-    SendColourRequest(selectedPlayer,UBYTE_MAX, id - MULTIOP_PLAYCHOOSER);
+    SendColourRequest(selectedPlayer,UINT8_MAX, id - MULTIOP_PLAYCHOOSER);
     closeColourChooser();
     addPlayerBox(!ingame.bHostSetup || bHosted);
   }
@@ -2045,7 +2045,7 @@ static void processMultiopWidgets(UDWORD id)
 void frontendMultiMessages(void)
 {
   NETMSG msg;			// a blank msg.
-  UDWORD i;
+  uint32_t i;
   DPID dp;
   uint8_t bTemp;
 
@@ -2062,11 +2062,11 @@ void frontendMultiMessages(void)
 
       case NET_OPTIONS:					// incoming options file.
         recvOptions(&msg);
-        ingame.localOptionsReceived = TRUE;
+        ingame.localOptionsReceived = true;
 
         if (titleMode == MULTIOPTION)
         {
-          addGameOptions(TRUE);
+          addGameOptions(true);
           disableMultiButs();
           addChatBox();
         }
@@ -2080,7 +2080,7 @@ void frontendMultiMessages(void)
         break;
 
       case NET_ALLIANCE:
-        recvAlliance(&msg,FALSE);
+        recvAlliance(&msg,false);
         break;
 
       case NET_COLOURREQUEST:
@@ -2101,7 +2101,7 @@ void frontendMultiMessages(void)
 
       case NET_PLAYERRESPONDING:			// remote player is now playing.
         NetGet((&msg), 0, i);
-        ingame.JoiningInProgress[i] = FALSE;
+        ingame.JoiningInProgress[i] = false;
         break;
 
       case NET_FIREUP:					// campaign game started.. can fire the whole shebang up...
@@ -2120,11 +2120,11 @@ void frontendMultiMessages(void)
           // set the fog correctly..
           setRevealStatus(game.fog);
 
-          bMultiPlayer = TRUE;
+          bMultiPlayer = true;
           if (bWhiteBoardUp)
             removeWhiteBoard();
           changeTitleMode(STARTGAME);
-          bHosted = FALSE;
+          bHosted = false;
           break;
         }
 
@@ -2143,8 +2143,8 @@ void frontendMultiMessages(void)
 
 void runMultiOptions(void)
 {
-  static UDWORD lastrefresh = 0;
-  UDWORD id, value;//,i;
+  static uint32_t lastrefresh = 0;
+  uint32_t id, value;//,i;
   char sTemp[128];
   PLAYERSTATS playerStats;
   W_CONTEXT context;
@@ -2182,7 +2182,7 @@ void runMultiOptions(void)
           }
         }
 
-      addPlayerBox(TRUE);				// update the player box.
+      addPlayerBox(true);				// update the player box.
     }
   }
 
@@ -2262,12 +2262,12 @@ void runMultiOptions(void)
           widgSetString(psWScreen,MULTIOP_PNAME, sTemp);
 
           sprintf(sTemp, " -> %s", sPlayer);
-          sendTextMessage(sTemp,TRUE);
+          sendTextMessage(sTemp,true);
 
           NETchangePlayerName(NetPlay.dpidPlayer, sPlayer);
           loadMultiStats(sPlayer, &playerStats);
-          setMultiStats(NetPlay.dpidPlayer, playerStats,FALSE);
-          setMultiStats(NetPlay.dpidPlayer, playerStats,TRUE);
+          setMultiStats(NetPlay.dpidPlayer, playerStats,false);
+          setMultiStats(NetPlay.dpidPlayer, playerStats,true);
           break;
         case MULTIOP_FNAME:
           strcpy(sForceName, sTemp);
@@ -2279,7 +2279,7 @@ void runMultiOptions(void)
           loadMapPreview();
 
           widgSetString(psWScreen,MULTIOP_MAP, sTemp);
-          addGameOptions(FALSE);
+          addGameOptions(false);
           break;
         default:
           break;
@@ -2322,7 +2322,7 @@ void runMultiOptions(void)
   DrawEnd();
 }
 
-BOOL startMultiOptions(BOOL bReenter)
+bool startMultiOptions(bool bReenter)
 {
   PLAYERSTATS nullStats;
 
@@ -2331,7 +2331,7 @@ BOOL startMultiOptions(BOOL bReenter)
 
   if (!bReenter)
   {
-    loadConfig(TRUE);				 // get favourite options
+    loadConfig(true);				 // get favourite options
     initPlayerColours();			 // force a colour clearout.
 
     for (uint8_t i = 0; i < MAX_PLAYERS; i++)
@@ -2350,7 +2350,7 @@ BOOL startMultiOptions(BOOL bReenter)
 
     strncpy((CHAR*)game.version, buildTime, 8);		// note buildtime.
 
-    ingame.localOptionsReceived = FALSE;
+    ingame.localOptionsReceived = false;
     if (ingame.numStructureLimits)
     {
       ingame.numStructureLimits = 0;
@@ -2366,23 +2366,23 @@ BOOL startMultiOptions(BOOL bReenter)
     loadMultiStats(sPlayer, &nullStats);
   }
 
-  addPlayerBox(FALSE);								// Players
-  addGameOptions(FALSE);
+  addPlayerBox(false);								// Players
+  addGameOptions(false);
 
   if (NetPlay.bLobbyLaunched)
   {
     if (!NetPlay.bHost)
     {
-      ingame.localJoiningInProgress = TRUE;
+      ingame.localJoiningInProgress = true;
       widgDelete(psWScreen,MULTIOP_REFRESH);
     }
-    ingame.localOptionsReceived = FALSE;
+    ingame.localOptionsReceived = false;
   }
 
   addChatBox();
 
   addMultiBut(psWScreen, FRONTEND_BACKDROP, MULTIOP_WHITEBOARD, MULTIOP_CHATBOXX - 15,MULTIOP_CHATBOXY + MULTIOP_CHATBOXH - 15, 9, 9, 0, IMAGE_PENCIL,
-              IMAGE_PENCIL,TRUE);	//whiteboard icon
+              IMAGE_PENCIL,true);	//whiteboard icon
 
   // going back to multiop after setting limits up.. 
   if (bReenter && bHosted)
@@ -2391,7 +2391,7 @@ BOOL startMultiOptions(BOOL bReenter)
     addOkBut();
   }
 
-  return TRUE;
+  return true;
 }
 
 // Force Select Screen.
@@ -2399,13 +2399,13 @@ BOOL startMultiOptions(BOOL bReenter)
 static void CurrentForce(void)
 {
   W_FORMINIT sFormInit;
-  UDWORD numButtons, butPerForm;
-  UDWORD i;
+  uint32_t numButtons, butPerForm;
+  uint32_t i;
   FORCE_MEMBER* pF;
 
   W_FORMINIT sButInit;
   char aButText[6]; //???
-  SDWORD BufferID;
+  int32_t BufferID;
 
   widgDelete(psWScreen,FORCE_CURRENT);
   widgDelete(psWScreen,FRONTEND_SIDETEXT3);
@@ -2490,11 +2490,11 @@ static void CurrentForce(void)
 
     /* Update the init struct for the next button */
     sButInit.id += 1;
-    sButInit.x = static_cast<SWORD>(sButInit.x + OBJ_BUTWIDTH + 2);
+    sButInit.x = static_cast<int16_t>(sButInit.x + OBJ_BUTWIDTH + 2);
     if (sButInit.x + OBJ_BUTWIDTH + 2 > FORCE_CURRENTWIDTH)
     {
       sButInit.x = 2;
-      sButInit.y = static_cast<SWORD>(sButInit.y + OBJ_BUTHEIGHT + 2);
+      sButInit.y = static_cast<int16_t>(sButInit.y + OBJ_BUTHEIGHT + 2);
     }
     if (sButInit.y + OBJ_BUTHEIGHT + 2 > FORCE_CURRENTHEIGHT)
     {
@@ -2511,7 +2511,7 @@ static void AvailableForces(void)
 
   /* init template list */
   memset(apsTemplateList, 0, sizeof(DROID_TEMPLATE*) * MAXTEMPLATES);
-  UDWORD numButtons = 0;
+  uint32_t numButtons = 0;
   DROID_TEMPLATE* psTempl = apsDroidTemplates[FORCEEDITPLAYER];
 
   while ((psTempl != nullptr) && (numButtons < MAXTEMPLATES))
@@ -2530,7 +2530,7 @@ static void AvailableForces(void)
   ClearStatBuffers();
 
   /* Calculate how many buttons will go on a single form */
-  UDWORD butPerForm = ((FORCE_AVAILABLEWIDTH - 0 - 2) / (OBJ_BUTWIDTH + 2)) * ((FORCE_AVAILABLEHEIGHT - 0 - 2) / (OBJ_BUTHEIGHT + 2));
+  uint32_t butPerForm = ((FORCE_AVAILABLEWIDTH - 0 - 2) / (OBJ_BUTWIDTH + 2)) * ((FORCE_AVAILABLEHEIGHT - 0 - 2) / (OBJ_BUTHEIGHT + 2));
 
   /* add a form to place the tabbed form on */
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -2567,7 +2567,7 @@ static void AvailableForces(void)
   sFormInit.pFormDisplay = intDisplayObjectForm;
   sFormInit.pUserData = static_cast<void*>(&StandardTab);
   sFormInit.pTabDisplay = intDisplayTab;
-  for (UDWORD i = 0; i < sFormInit.numMajor; i++)
+  for (uint32_t i = 0; i < sFormInit.numMajor; i++)
     sFormInit.aNumMinors[i] = 1;
   widgAddForm(psWScreen, &sFormInit);
 
@@ -2577,13 +2577,13 @@ static void AvailableForces(void)
 
 void runForceSelect(void)
 {
-  UDWORD currID;
+  uint32_t currID;
   DROID_TEMPLATE* psTempl;
   char dir[256];
 
   {
     // MouseOver stuff.
-    UDWORD id = widgGetMouseOver(psWScreen);
+    uint32_t id = widgGetMouseOver(psWScreen);
     if (id >= IDDES_TEMPLSTART && id <= IDDES_TEMPLEND)
     {
       currID = IDDES_TEMPLSTART;
@@ -2622,7 +2622,7 @@ void runForceSelect(void)
     if ((id >= FORCE_FORCE) && (id <= FORCE_FORCEEND))				// FORCE droid selected
     {
       FORCE_MEMBER* pF = Force.pMembers;									// dont delete if it's frozen
-      for (UDWORD i = 0; i < (id - FORCE_FORCE); i++)
+      for (uint32_t i = 0; i < (id - FORCE_FORCE); i++)
         pF = pF->psNext;			// goto that force element;
       removeFromForce(id - FORCE_FORCE);						//delete it from force.
       CurrentForce();
@@ -2640,7 +2640,7 @@ void runForceSelect(void)
       //			resReleaseBlockData(500);
         resReleaseBlockData(501);
         resReleaseBlockData(502);
-        bForceEditorLoaded = FALSE;
+        bForceEditorLoaded = false;
 
         break;
 
@@ -2668,7 +2668,7 @@ void runForceSelect(void)
   DrawEnd();
 }
 
-BOOL startForceSelect(void)
+bool startForceSelect(void)
 {
   W_FORMINIT sFormInit;
   W_BARINIT sBarInit;
@@ -2726,8 +2726,8 @@ BOOL startForceSelect(void)
   sBarInit.id = IDPOW_POWERBAR_T;
   sBarInit.style = WBAR_TROUGH;
   sBarInit.orientation = WBAR_LEFT;
-  sBarInit.x = static_cast<SWORD>(FORCE_POWERX);
-  sBarInit.y = static_cast<SWORD>(FORCE_POWERY);
+  sBarInit.x = static_cast<int16_t>(FORCE_POWERX);
+  sBarInit.y = static_cast<int16_t>(FORCE_POWERY);
   sBarInit.width = POW_BARWIDTH;
   sBarInit.height = iV_GetImageHeight(IntImages, IMAGE_PBAR_EMPTY);
   sBarInit.sCol.red = POW_CLICKBARMAJORRED;
@@ -2738,15 +2738,15 @@ BOOL startForceSelect(void)
   widgAddBarGraph(psWScreen, &sBarInit);
 
   addMultiBut(psWScreen,FORCE_STATS,CON_CANCEL,FORCE_OKX,FORCE_OKY,MULTIOP_OKW,MULTIOP_OKH, STR_MUL_CANCEL, IMAGE_RETURN, IMAGE_RETURN_HI,
-              FALSE);			// cancel
+              false);			// cancel
 
   addMultiBut(psWScreen,FORCE_STATS,FORCE_PRESETCLEAR,FORCE_PRESETCLEARX,FORCE_PRESETCLEARY,FORCE_BUTW,FORCE_BUTH, STR_MUL_CLEAR, IMAGE_CLEARFORCE,
-              IMAGE_CLEARFORCE,TRUE);			// clear.	
+              IMAGE_CLEARFORCE,true);			// clear.	
 
   addMultiBut(psWScreen,FORCE_STATS,FORCE_PRESETDEFAULT,FORCE_PRESETDEFAULTX,FORCE_PRESETDEFAULTY,FORCE_BUTW,FORCE_BUTH, STR_MUL_DEFAULT,
-              IMAGE_DEFAULTFORCE, IMAGE_DEFAULTFORCE,TRUE);	// default.
+              IMAGE_DEFAULTFORCE, IMAGE_DEFAULTFORCE,true);	// default.
 
-  return TRUE;
+  return true;
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -2754,23 +2754,23 @@ BOOL startForceSelect(void)
 // whiteboard functions
 
 // removewhiteboard
-BOOL removeWhiteBoard()
+bool removeWhiteBoard()
 {
-  bWhiteBoardUp = FALSE;
+  bWhiteBoardUp = false;
   widgReleaseScreen(psWhiteScreen);
-  return TRUE;
+  return true;
 }
 
 // runwhiteboard
-BOOL runWhiteBoard()
+bool runWhiteBoard()
 {
   NETMSG m;
-  static UDWORD lastSent = 0;
+  static uint32_t lastSent = 0;
 
   if (!bWhiteBoardUp)
-    return TRUE;
-  UDWORD mx = mouseX();
-  UDWORD my = mouseY();
+    return true;
+  uint32_t mx = mouseX();
+  uint32_t my = mouseY();
 
   widgDisplayScreen(psWhiteScreen);
 
@@ -2779,10 +2779,10 @@ BOOL runWhiteBoard()
   {
     if (mouseDown(MOUSE_LMB))
     {
-      UDWORD x = mx - WHITEX;			//add a point
-      UDWORD y = my - WHITEY;
+      uint32_t x = mx - WHITEX;			//add a point
+      uint32_t y = my - WHITEY;
 
-      whiteBoard[selectedPlayer][curWhite] = static_cast<UWORD>(((y - 1) * WHITEW) + x);
+      whiteBoard[selectedPlayer][curWhite] = static_cast<uint16_t>(((y - 1) * WHITEW) + x);
     }
 
     if (mouseReleased(MOUSE_LMB))
@@ -2808,17 +2808,17 @@ BOOL runWhiteBoard()
     m.body[0] = static_cast<uint8_t>(selectedPlayer);
     memcpy(&(m.body[1]), &whiteBoard[selectedPlayer], (NUMWHITE * 2));
     m.size = (2 * NUMWHITE) + 1;
-    NETbcast(&m,FALSE);
+    NETbcast(&m,false);
   }
 
-  return TRUE;
+  return true;
 }
 
-void displayWhiteBoard(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayWhiteBoard(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x = D_W + xOffset + psWidget->x;
-  UDWORD y = D_H + yOffset + psWidget->y;
-  UDWORD col;
+  uint32_t x = D_W + xOffset + psWidget->x;
+  uint32_t y = D_H + yOffset + psWidget->y;
+  uint32_t col;
 
   UNUSEDPARAMETER(pColours);
 
@@ -2826,7 +2826,7 @@ void displayWhiteBoard(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   //	pie_BoxFillIndex(x,y,x+w,y+h,Color::WHITE);
 
   // each line.
-  for (UDWORD i = 0; i < MAX_PLAYERS; i++)
+  for (uint32_t i = 0; i < MAX_PLAYERS; i++)
     if (isHumanPlayer(i))
     {
       switch (getPlayerColour(i))
@@ -2857,18 +2857,18 @@ void displayWhiteBoard(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
           break;
       }
 
-      UWORD oldPoint = whiteBoard[i][0];
+      uint16_t oldPoint = whiteBoard[i][0];
       div_t d = div(oldPoint,WHITEW);
-      UWORD oldy = static_cast<UWORD>(d.quot);
-      UWORD oldx = static_cast<UWORD>(d.rem);
+      uint16_t oldy = static_cast<uint16_t>(d.quot);
+      uint16_t oldx = static_cast<uint16_t>(d.rem);
 
       for (uint8_t j = 1; j < NUMWHITE; j++)
       {
-        UWORD newPoint = whiteBoard[i][j];
+        uint16_t newPoint = whiteBoard[i][j];
 
         d = div(newPoint,WHITEW);
-        UWORD newy = static_cast<UWORD>(d.quot);
-        UWORD newx = static_cast<UWORD>(d.rem);
+        uint16_t newy = static_cast<uint16_t>(d.quot);
+        uint16_t newx = static_cast<uint16_t>(d.rem);
         if (newPoint > 1 && oldPoint > 1)
           iV_Line(x + oldx, y + oldy, x + newx, y + newy, col);	// draw line!
         oldPoint = newPoint;
@@ -2882,7 +2882,7 @@ void displayWhiteBoard(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 }
 
 // add whiteboard
-BOOL addWhiteBoard()
+bool addWhiteBoard()
 {
   W_FORMINIT sFormInit;
 
@@ -2894,39 +2894,39 @@ BOOL addWhiteBoard()
   sFormInit.formID = 0;
   sFormInit.id = 999;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>((WHITEX - D_W));
-  sFormInit.y = static_cast<SWORD>((WHITEY - D_H));
+  sFormInit.x = static_cast<int16_t>((WHITEX - D_W));
+  sFormInit.y = static_cast<int16_t>((WHITEY - D_H));
   sFormInit.width = WHITEW;
   sFormInit.height = WHITEH;
   sFormInit.pDisplay = displayWhiteBoard;
   widgAddForm(psWhiteScreen, &sFormInit);
 
-  bWhiteBoardUp = TRUE;
-  return TRUE;
+  bWhiteBoardUp = true;
+  return true;
 }
 
-void displayChatEdit(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayChatEdit(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y - 4;			// 4 is the magic number.
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y - 4;			// 4 is the magic number.
   UNUSEDPARAMETER(pColours);
   iV_Line(x, y, x + psWidget->width, y, iV_PaletteNearestColour(100, 100, 160));
 }
 
-void displayRemoteGame(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayRemoteGame(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y;
   char tmp[8];
 
   UNUSEDPARAMETER(pColours);
-  UDWORD i = (int)psWidget->pUserData;
+  uint32_t i = (int)psWidget->pUserData;
 
   // collate info
   if (((W_BUTTON*)psWidget)->state & (WBUTS_HILITE))
-    BOOL Hilight = TRUE;
+    bool Hilight = true;
   if (((W_BUTTON*)psWidget)->state & (WBUT_LOCK | WBUT_CLICKLOCK)) //LOCK WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK))
-    BOOL Down = TRUE;
+    bool Down = true;
 
   // Draw blue boxes. 
   drawBlueBox(x, y, psWidget->width, psWidget->height);
@@ -2951,7 +2951,7 @@ void displayRemoteGame(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
     iV_DrawTransImage(FrontImages, IMAGE_SKIRMISH_OVER, x + 62, y + 3);	// SKIRMISH
 
   // ping rating
-  UDWORD png = NETgetGameFlagsUnjoined(i, 2);
+  uint32_t png = NETgetGameFlagsUnjoined(i, 2);
   if (png >= PING_LO && png < PING_MED)
     iV_DrawTransImage(FrontImages, IMAGE_LAMP_GREEN, x + 70, y + 26);
   else if (png >= PING_MED && png < PING_HI)
@@ -2981,16 +2981,16 @@ void displayRemoteGame(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   }
 }
 
-static UDWORD bestPlayer(UDWORD player)
+static uint32_t bestPlayer(uint32_t player)
 {
-  UDWORD count = 1;
+  uint32_t count = 1;
 
-  UDWORD myscore = getMultiStats(player,FALSE).totalScore;
+  uint32_t myscore = getMultiStats(player,false).totalScore;
 
-  for (UDWORD i = 0; i < MAX_PLAYERS; i++)
+  for (uint32_t i = 0; i < MAX_PLAYERS; i++)
     if (isHumanPlayer(i) && i != player)
     {
-      UDWORD score = getMultiStats(i,FALSE).totalScore;
+      uint32_t score = getMultiStats(i,false).totalScore;
 
       if (score >= myscore)
         count++;
@@ -2999,16 +2999,16 @@ static UDWORD bestPlayer(UDWORD player)
   return count;
 }
 
-void displayPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayPlayer(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
-  UDWORD j;
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y;
+  uint32_t j;
   UNUSEDPARAMETER(pColours);
 
   if (((W_BUTTON*)psWidget)->state & (WBUTS_HILITE | WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK))
-    BOOL Hilight = TRUE;
-  UDWORD i = (int)psWidget->pUserData;
+    bool Hilight = true;
+  uint32_t i = (int)psWidget->pUserData;
 
   //bluboxes.
   drawBlueBox(x, y, psWidget->width, psWidget->height);							// right
@@ -3063,7 +3063,7 @@ void displayPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
     }
 
     // ranking against other players.
-    UDWORD eval = bestPlayer(j);
+    uint32_t eval = bestPlayer(j);
     switch (eval)
     {
       case 1: iV_DrawTransImage(IntImages, IMAGE_GN_1, x + 5, y + 3);
@@ -3084,11 +3084,11 @@ void displayPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
         break;
     }
 
-    if (getMultiStats(j,FALSE).played < 5)
+    if (getMultiStats(j,false).played < 5)
       iV_DrawTransImage(FrontImages, IMAGE_MEDAL_DUMMY, x + 37, y + 13);
     else
     {
-      PLAYERSTATS stat = getMultiStats(j,FALSE);
+      PLAYERSTATS stat = getMultiStats(j,false);
 
       // star 1 total droid kills
       eval = stat.totalKills;
@@ -3155,7 +3155,7 @@ void displayPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
     }
     //unknown bugfix
     //		game.skirmishPlayers[i] =TRUE;	// don't clear this one!
-    game.skDiff[i] = UBYTE_MAX;	// don't clear this one!
+    game.skDiff[i] = UINT8_MAX;	// don't clear this one!
   }
   else
   {
@@ -3170,12 +3170,12 @@ void displayPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
 }
 
 // Display blue box
-void intDisplayFeBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void intDisplayFeBox(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
-  UDWORD w = psWidget->width;
-  UDWORD h = psWidget->height;
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y;
+  uint32_t w = psWidget->width;
+  uint32_t h = psWidget->height;
 
   UNUSEDPARAMETER(pColours);
 
@@ -3183,11 +3183,11 @@ void intDisplayFeBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* p
 }
 
 // Display edit box
-void displayMultiEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayMultiEditBox(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
-  UWORD im = static_cast<UWORD>(psWidget->UserData);  // Use UserData field for image ID
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y;
+  uint16_t im = static_cast<uint16_t>(psWidget->UserData);  // Use UserData field for image ID
   UNUSEDPARAMETER(pColours);
 
   drawBlueBox(x, y, psWidget->width, psWidget->height);
@@ -3197,25 +3197,25 @@ void displayMultiEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
 
   if (((W_EDITBOX*)psWidget)->state & WEDBS_DISABLE)					// disabled
   {
-    pie_SetSwirlyBoxes(FALSE);
+    pie_SetSwirlyBoxes(false);
     pie_UniTransBoxFill(x, y, x + psWidget->width + psWidget->height, y + psWidget->height, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
-    pie_SetSwirlyBoxes(TRUE);
+    pie_SetSwirlyBoxes(true);
   }
 }
 
 // Display one of two images depending on if the widget is hilighted by the mouse.
-void displayMultiBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayMultiBut(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
-  BOOL Hilight = FALSE;
-  UDWORD Down = 0;
-  UWORD hiToUse = 0;
-  UDWORD Grey = 0;
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y;
+  bool Hilight = false;
+  uint32_t Down = 0;
+  uint16_t hiToUse = 0;
+  uint32_t Grey = 0;
   uintptr_t userData = reinterpret_cast<uintptr_t>(psWidget->pUserData);
-  UWORD im = static_cast<UWORD>(UNPACKDWORD_TRI_B(static_cast<UDWORD>(userData)));
-  UWORD im2 = static_cast<UWORD>((UNPACKDWORD_TRI_C(static_cast<UDWORD>(userData))));
-  BOOL usehl = static_cast<UWORD>((UNPACKDWORD_TRI_A(static_cast<UDWORD>(userData))));
+  uint16_t im = static_cast<uint16_t>(UNPACKDWORD_TRI_B(static_cast<uint32_t>(userData)));
+  uint16_t im2 = static_cast<uint16_t>((UNPACKDWORD_TRI_C(static_cast<uint32_t>(userData))));
+  bool usehl = static_cast<uint16_t>((UNPACKDWORD_TRI_A(static_cast<uint32_t>(userData))));
   //	BOOL	snap = 1;
 
   UNUSEDPARAMETER(pColours);
@@ -3223,7 +3223,7 @@ void displayMultiBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* p
   //evaluate
   if ((usehl == 1) && ((W_BUTTON*)psWidget)->state & WBUTS_HILITE)
   {
-    Hilight = TRUE;
+    Hilight = true;
     switch (iV_GetImageWidth(FrontImages, im))			//pick a hilight.
     {
       case 30:
@@ -3292,7 +3292,7 @@ void displayMultiBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* p
 /////////////////////////////////////////////////////////////////////////////////////////
 // common widgets
 
-BOOL addMultiEditBox(UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD tip, char tipres[128], UDWORD icon, UDWORD iconid)
+bool addMultiEditBox(uint32_t formid, uint32_t id, uint32_t x, uint32_t y, uint32_t tip, char tipres[128], uint32_t icon, uint32_t iconid)
 {
   W_EDBINIT sEdInit;
 
@@ -3309,18 +3309,18 @@ BOOL addMultiEditBox(UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD tip, c
   sEdInit.pUserData = (void*)icon;
   sEdInit.pBoxDisplay = displayMultiEditBox;
   if (!widgAddEditBox(psWScreen, &sEdInit))
-    return FALSE;
+    return false;
 
   // note drawing is done by the editbox draw tho...
 
-  addMultiBut(psWScreen,MULTIOP_OPTIONS, iconid, (x + MULTIOP_EDITBOXW + 2), (y + 2), MULTIOP_EDITBOXH, MULTIOP_EDITBOXH, tip, icon, icon, FALSE);
-  return TRUE;
+  addMultiBut(psWScreen,MULTIOP_OPTIONS, iconid, (x + MULTIOP_EDITBOXW + 2), (y + 2), MULTIOP_EDITBOXH, MULTIOP_EDITBOXH, tip, icon, icon, false);
+  return true;
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////
 
-BOOL addMultiBut(W_SCREEN* screen, UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD width, UDWORD height, UDWORD tipres, UDWORD norm, UDWORD hi,
-                 BOOL hiIt)
+bool addMultiBut(W_SCREEN* screen, uint32_t formid, uint32_t id, uint32_t x, uint32_t y, uint32_t width, uint32_t height, uint32_t tipres, uint32_t norm, uint32_t hi,
+                 bool hiIt)
 {
   W_BUTINIT sButInit;
 
@@ -3339,27 +3339,27 @@ BOOL addMultiBut(W_SCREEN* screen, UDWORD formid, UDWORD id, UDWORD x, UDWORD y,
   sButInit.pUserData = (void*)PACKDWORD_TRI(hiIt, norm, hi);
 
   if (!widgAddButton(screen, &sButInit))
-    return FALSE;
-  return TRUE;
+    return false;
+  return true;
 }
 
-void displayForceDroid(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayForceDroid(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
   iVector Rotation, Position;
-  UDWORD x = psWidget->x + xOffset;
-  UDWORD y = psWidget->y + yOffset;
+  uint32_t x = psWidget->x + xOffset;
+  uint32_t y = psWidget->y + yOffset;
 
-  UDWORD tlx = x - 58;
-  UDWORD tly = y - 80;
-  UDWORD brx = x + 58;
-  UDWORD bry = y + 23;
+  uint32_t tlx = x - 58;
+  uint32_t tly = y - 80;
+  uint32_t brx = x + 58;
+  uint32_t bry = y + 23;
 
   UNUSEDPARAMETER(pColours);
 
   Renderer::DrawFilledBox(tlx, tly, brx, bry, 0x006067a0);
   Renderer::DrawFilledBox(tlx + 1, tly + 1, brx - 1, bry - 1, 0x002f3050);
 
-    pie_Set2DClip(static_cast<UWORD>(tlx + 1), static_cast<UWORD>(tly + 1), static_cast<UWORD>(brx - 1), static_cast<UWORD>(bry - 1));
+    pie_Set2DClip(static_cast<uint16_t>(tlx + 1), static_cast<uint16_t>(tly + 1), static_cast<uint16_t>(brx - 1), static_cast<uint16_t>(bry - 1));
 
   Renderer::SetGeometricOffset(x, y);
   Rotation.x = -20;
@@ -3370,7 +3370,7 @@ void displayForceDroid(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   Position.z = BUTTON_DEPTH;//2500;		//scale them to 200% in button render
 
   if (Force.pMembers)
-    displayComponentButtonTemplate(Force.pMembers->pTempl, &Rotation, &Position,TRUE, 2 * DROID_BUT_SCALE);
+    displayComponentButtonTemplate(Force.pMembers->pTempl, &Rotation, &Position,true, 2 * DROID_BUT_SCALE);
 
     pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
 }

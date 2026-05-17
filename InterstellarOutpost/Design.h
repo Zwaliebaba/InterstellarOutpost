@@ -106,24 +106,24 @@
 #define	IDDES_BODYBUTTON		5901		// Body button
 #define	IDDES_PROPBUTTON		5902		// Propulsion button
 
-extern BOOL intAddDesign(BOOL bShowCentreScreen);
-extern void intRemoveDesign(void);
-extern void intProcessDesign(UDWORD id);
-extern void intRunDesign(void);
+bool intAddDesign(bool bShowCentreScreen);
+void intRemoveDesign(void);
+void intProcessDesign(uint32_t id);
+void intRunDesign(void);
 
-extern void intDisplayComponentForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayComponentForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-extern void intDisplayDesignForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayDesignForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-extern void intDisplayViewForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayViewForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-extern void SetDesignWidgetName(char* Name);
+void SetDesignWidgetName(char* Name);
 
 /*sets which states need to be paused when the design screen is up*/
-extern void setDesignPauseState(void);
+void setDesignPauseState(void);
 /*resets the pause states */
-extern void resetDesignPauseState(void);
+void resetDesignPauseState(void);
 
-extern void reverseTemplateList(DROID_TEMPLATE** ppsList);
+void reverseTemplateList(DROID_TEMPLATE** ppsList);
 
 #endif

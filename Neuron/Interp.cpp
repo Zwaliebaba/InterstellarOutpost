@@ -9,7 +9,7 @@
 #define INTERP_MAXINSTRUCTIONS		100000
 
 /* The size of each opcode */
-SDWORD aOpSize[] = {
+int32_t aOpSize[] = {
   2,	// OP_PUSH | type, value
   2,	// OP_PUSHREF | type, value
   1,	// OP_POP
@@ -38,10 +38,10 @@ SDWORD aOpSize[] = {
 static TYPE_EQUIV* asInterpTypeEquiv;
 
 // whether the interpreter is running
-static BOOL bInterpRunning = FALSE;
+static bool bInterpRunning = false;
 
 /* Whether to output trace information */
-BOOL interpTrace;
+bool interpTrace;
 
 /* Print out trace info if tracing is turned on */
 #define TRCPRINTF(x) \
@@ -81,10 +81,10 @@ BOOL interpTrace;
 #endif
 
 // TRUE if the interpreter is currently running
-BOOL interpProcessorActive(void) { return bInterpRunning; }
+bool interpProcessorActive(void) { return bInterpRunning; }
 
 /* Find the value store for a global variable */
-__inline INTERP_VAL* interpGetVarData(VAL_CHUNK* psGlobals, UDWORD index)
+__inline INTERP_VAL* interpGetVarData(VAL_CHUNK* psGlobals, uint32_t index)
 {
   VAL_CHUNK* psChunk = psGlobals;
   while (index >= CONTEXT_VALS)
@@ -97,27 +97,27 @@ __inline INTERP_VAL* interpGetVarData(VAL_CHUNK* psGlobals, UDWORD index)
 }
 
 // get the array data for an array operation
-BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psProg, INTERP_VAL** ppsVal)
+bool interpGetArrayVarData(uint32_t** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psProg, INTERP_VAL** ppsVal)
 {
-  SDWORD i, vals[VAR_MAX_DIMENSIONS];
-  SDWORD val;//, elementDWords;
-  UDWORD* ip = *pip;
+  int32_t i, vals[VAR_MAX_DIMENSIONS];
+  int32_t val;//, elementDWords;
+  uint32_t* ip = *pip;
 
   // get the base index of the array
-  UDWORD base = (*ip) & ARRAY_BASE_MASK;
+  uint32_t base = (*ip) & ARRAY_BASE_MASK;
 
   // get the number of dimensions
-  SDWORD dimensions = ((*ip) & ARRAY_DIMENSION_MASK) >> ARRAY_DIMENSION_SHIFT;
+  int32_t dimensions = ((*ip) & ARRAY_DIMENSION_MASK) >> ARRAY_DIMENSION_SHIFT;
 
   if (base >= psProg->numArrays)
   {
     Fatal("interpGetArrayVarData: array base index out of range");
-    return FALSE;
+    return false;
   }
   if (dimensions != psProg->psArrayInfo[base].dimensions)
   {
     Fatal("interpGetArrayVarData: dimensions do not match");
-    return FALSE;
+    return false;
   }
 
   // get the number of elements for each dimension
@@ -131,17 +131,17 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
     }*/
 
   // calculate the index of the array element
-  SDWORD size = 1;
-  UDWORD index = 0;
+  int32_t size = 1;
+  uint32_t index = 0;
   for (i = dimensions - 1; i >= 0; i -= 1)
   {
     if (!stackPopParams(1, VAL_INT, &val))
-      return FALSE;
+      return false;
 
     if ((val < 0) || (val >= elements[i]))
     {
       Fatal("interpGetArrayVarData: Array index for dimension %d out of range", i);
-      return FALSE;
+      return false;
     }
 
     index += val * size;
@@ -162,7 +162,7 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
   if (index > psProg->arraySize)
   {
     Fatal("interpGetArrayVarData: Array indexes out of variable space");
-    return FALSE;
+    return false;
   }
 
   // get the variable data
@@ -174,23 +174,23 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
   // update the insrtuction pointer
   *pip += 1;// + elementDWords;
 
-  return TRUE;
+  return true;
 }
 
 // Initialize the interpreter
-BOOL interpInitialize(void)
+bool interpInitialize(void)
 {
   asInterpTypeEquiv = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 /* Run a compiled script */
-BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD index, UDWORD offset)
+bool interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, uint32_t index, uint32_t offset)
 {
-  UDWORD* ip, data;
+  uint32_t* ip, data;
   INTERP_VAL sVal,* psVar;
-  UDWORD* pCodeStart,* pCodeEnd,* pCodeBase;
+  uint32_t* pCodeStart,* pCodeEnd,* pCodeBase;
   SCRIPT_FUNC scriptFunc;
   SCRIPT_VARFUNC scriptVarFunc;
 
@@ -202,16 +202,16 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
   }
 
   // note that the interpreter is running to stop recursive script calls
-  bInterpRunning = TRUE;
+  bInterpRunning = true;
 
   // Reset the stack in case another script messed up
   stackReset();
 
   // Turn off tracing initially
-  interpTrace = FALSE;
+  interpTrace = false;
 
   /* Get the global variables */
-  UDWORD numGlobals = psProg->numGlobals;
+  uint32_t numGlobals = psProg->numGlobals;
   VAL_CHUNK* psGlobals = psContext->psGlobals;
 
   // Find the code range
@@ -236,13 +236,13 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
       pCodeEnd = psProg->pCode + psProg->pEventTab[index + 1];
       break;
     default: Fatal("interpRunScript: unknown run type");
-      return FALSE;
+      return false;
   }
 
   // Get the first opcode
   ip = pCodeStart;
-  UDWORD opcode = (*ip) >> OPCODE_SHIFT;
-  SDWORD instructionCount = 0;
+  uint32_t opcode = (*ip) >> OPCODE_SHIFT;
+  int32_t instructionCount = 0;
 
   // Run the code
   while (ip < pCodeEnd)// && opcode != OP_EXIT)
@@ -262,7 +262,7 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
         // The type of the value is stored in with the opcode
         sVal.type = static_cast<INTERP_TYPE>((*ip) & OPCODE_DATAMASK);
       // Copy the data as a DWORD
-        sVal.v.ival = static_cast<SDWORD>(*(ip + 1));
+        sVal.v.ival = static_cast<int32_t>(*(ip + 1));
         TRCPRINTF(("PUSH        "));
         TRCPRINTVAL(&sVal);
         TRCPRINTF(("\n"));
@@ -343,14 +343,14 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
         if (!stackPopType(psVar))
           goto exit_with_error;
         break;
-      case OP_JUMPFALSE: TRCPRINTF(("JUMPFALSE   %d (%d)", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data)));
+      case OP_JUMPFALSE: TRCPRINTF(("JUMPFALSE   %d (%d)", static_cast<int16_t>(data), ip - psProg->pCode + static_cast<int16_t>(data)));
         if (!stackPop(&sVal))
           goto exit_with_error;
         if (!sVal.v.bval)
         {
           // Do the jump
           TRCPRINTF((" - done -\n"));
-          ip += static_cast<SWORD>(data);
+          ip += static_cast<int16_t>(data);
           if (ip < pCodeStart || ip > pCodeEnd)
           {
             Fatal("interpRunScript: jump out of range");
@@ -362,9 +362,9 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
           ip += aOpSize[opcode];
         }
         break;
-      case OP_JUMP: TRCPRINTF(("JUMP        %d (%d)\n", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data)));
+      case OP_JUMP: TRCPRINTF(("JUMP        %d (%d)\n", static_cast<int16_t>(data), ip - psProg->pCode + static_cast<int16_t>(data)));
       // Do the jump
-        ip += static_cast<SWORD>(data);
+        ip += static_cast<int16_t>(data);
         if (ip < pCodeStart || ip > pCodeEnd)
         {
           Fatal("interpRunScript: jump out of range");
@@ -404,14 +404,14 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
   }
   TRCPRINTF(("%-6d  EXIT\n", ip - psProg->pCode));
 
-  bInterpRunning = FALSE;
-  return TRUE;
+  bInterpRunning = false;
+  return true;
 
 exit_with_error:
   // Deal with the script crashing or running out of memory
   TRCPRINTF(("*** ERROR EXIT ***\n"));
-  bInterpRunning = FALSE;
-  return FALSE;
+  bInterpRunning = false;
+  return false;
 }
 
 /* Set the type equivalence table */
@@ -419,7 +419,7 @@ void scriptSetTypeEquiv(TYPE_EQUIV* psTypeTab)
 {
 #ifdef _DEBUG
 
-  for (SDWORD i = 0; psTypeTab[i].base != 0; i++)
+  for (int32_t i = 0; psTypeTab[i].base != 0; i++)
     ASSERT_TEXT(psTypeTab[i].base >= VAL_USERTYPESTART, "scriptSetTypeEquiv: can only set type equivalence for user types");
 #endif
 
@@ -427,48 +427,48 @@ void scriptSetTypeEquiv(TYPE_EQUIV* psTypeTab)
 }
 
 /* Check if two types are equivalent */
-BOOL interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from)
+bool interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from)
 {
-  BOOL toRef = FALSE, fromRef = FALSE;
+  bool toRef = false, fromRef = false;
 
   // check for the VAL_REF flag
   if (to & VAL_REF)
   {
-    toRef = TRUE;
+    toRef = true;
     to = static_cast<INTERP_TYPE>((int)to & ~VAL_REF);
   }
   if (from & VAL_REF)
   {
-    fromRef = TRUE;
+    fromRef = true;
     from = static_cast<INTERP_TYPE>((int)from & ~VAL_REF);
   }
   if (toRef != fromRef)
-    return FALSE;
+    return false;
 
   if (to == from)
-    return TRUE;
+    return true;
   if (asInterpTypeEquiv)
-    for (SDWORD i = 0; asInterpTypeEquiv[i].base != 0; i++)
+    for (int32_t i = 0; asInterpTypeEquiv[i].base != 0; i++)
       if (asInterpTypeEquiv[i].base == to)
-        for (SDWORD j = 0; j < asInterpTypeEquiv[i].numEquiv; j++)
+        for (int32_t j = 0; j < asInterpTypeEquiv[i].numEquiv; j++)
           if (asInterpTypeEquiv[i].aEquivTypes[j] == from)
-            return TRUE;
+            return true;
 
-  return FALSE;
+  return false;
 }
 
 /* Instinct function to turn on tracing */
-BOOL interpTraceOn(void)
+bool interpTraceOn(void)
 {
-  interpTrace = TRUE;
+  interpTrace = true;
 
-  return TRUE;
+  return true;
 }
 
 /* Instinct function to turn off tracing */
-BOOL interpTraceOff(void)
+bool interpTraceOff(void)
 {
-  interpTrace = FALSE;
+  interpTrace = false;
 
-  return TRUE;
+  return true;
 }

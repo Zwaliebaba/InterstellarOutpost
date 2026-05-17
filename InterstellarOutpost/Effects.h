@@ -169,25 +169,25 @@ using LAND_LIGHT_SPEC = enum
 	for the PlayStation? 
 */
 
-using EFFECT = struct _effect_def
+struct EFFECT
 {
   uint8_t status;			// what status is the present effect - active/inactive/dormant
   uint8_t control;		// Controls the bits above - essential,flips etc
   uint8_t group;			// what	group is it - explosion, building effect etc....
   uint8_t type;			// what type is it within the group?
   uint8_t frameNumber;	// what frame number is the imd on?
-  UWORD size;			// Size in terms of percent of original imd.
+  uint16_t size;			// Size in terms of percent of original imd.
   uint8_t baseScale;		// if scaled, what's bottom line?
   uint8_t specific;		// how many times has it bounced?
   PIEVECTORF position;		// world coordinates of the effect - floats on the PC.
   PIEVECTORF velocity;		// movement values per update
   iVector rotation;		// current rotation - only for gravitons
   iVector spin;			// rotation info for spinning things.
-  UDWORD birthTime;		// what time was it introduced into the world?
-  UDWORD lastFrame;		// when did we last update the frame?
-  UWORD frameDelay;		// how many game ticks between each frame?
-  UWORD lifeSpan;		// what is it's life expectancy?
-  UWORD radius;			// Used for area effects
+  uint32_t birthTime;		// what time was it introduced into the world?
+  uint32_t lastFrame;		// when did we last update the frame?
+  uint16_t frameDelay;		// how many game ticks between each frame?
+  uint16_t lifeSpan;		// what is it's life expectancy?
+  uint16_t radius;			// Used for area effects
   struct iIMDShape* imd;			// pointer to the imd the effect uses.
 };
 
@@ -196,39 +196,39 @@ using EFFECT = struct _effect_def
 
 /* Maximum number of effects in the world - need to investigate what this should be */
 /* EXTERNAL REFERENCES */
-extern void effectGiveAuxVar(UDWORD var); // naughty
-extern void effectGiveAuxVarSec(UDWORD var); // and so's this
+void effectGiveAuxVar(uint32_t var); // naughty
+void effectGiveAuxVarSec(uint32_t var); // and so's this
 
-extern void initEffectsSystem(void);
-extern void processEffects(void);
-extern void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, struct iIMDShape* imd, BOOL lit);
-extern void addMultiEffect(iVector* basePos, iVector* scatter, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, struct iIMDShape* imd,
-                           UDWORD number, BOOL lit, UDWORD size);
+void initEffectsSystem(void);
+void processEffects(void);
+void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, bool specified, struct iIMDShape* imd, bool lit);
+void addMultiEffect(iVector* basePos, iVector* scatter, EFFECT_GROUP group, EFFECT_TYPE type, bool specified, struct iIMDShape* imd,
+                           uint32_t number, bool lit, uint32_t size);
 
-extern void drawEffects(void);
-extern void renderEffect(EFFECT* psEffect);
-extern UDWORD getNumEffects(void);
-extern UDWORD getFreeEffect(void);
-extern void effectResetUpdates(void);
-extern UDWORD getNumActiveEffects(void);
-extern UDWORD getMissCount(void);
-extern UDWORD getNumSkippedEffects(void);
-extern UDWORD getNumEvenEffects(void);
+void drawEffects(void);
+void renderEffect(EFFECT* psEffect);
+uint32_t getNumEffects(void);
+uint32_t getFreeEffect(void);
+void effectResetUpdates(void);
+uint32_t getNumActiveEffects(void);
+uint32_t getMissCount(void);
+uint32_t getNumSkippedEffects(void);
+uint32_t getNumEvenEffects(void);
 
-extern BOOL fireOnLocation(UDWORD x, UDWORD y);
+bool fireOnLocation(uint32_t x, uint32_t y);
 
-extern UDWORD EffectGetNumFrames(EFFECT* psEffect);
-extern UDWORD IMDGetNumFrames(iIMDShape* Shape);
-extern UDWORD IMDGetAnimInterval(iIMDShape* Shape);
-extern void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z);
+uint32_t EffectGetNumFrames(EFFECT* psEffect);
+uint32_t IMDGetNumFrames(iIMDShape* Shape);
+uint32_t IMDGetAnimInterval(iIMDShape* Shape);
+void initPerimeterSmoke(iIMDShape* pImd, uint32_t x, uint32_t y, uint32_t z);
 
 #define SKY_MULT	1
 #define SKY_SHIMMY_BASE	((DEG(1)*SKY_MULT)/2)
 #define SKY_SHIMMY (SKY_SHIMMY_BASE - (rand()%(2*SKY_SHIMMY_BASE)))
-extern BOOL readFXData(uint8_t* pFileData, UDWORD fileSize);
-extern BOOL writeFXData(char* pFileName);
-extern void effectSetSize(UDWORD size);
-extern void effectSetLandLightSpec(LAND_LIGHT_SPEC spec);
+bool readFXData(uint8_t* pFileData, uint32_t fileSize);
+bool writeFXData(char* pFileName);
+void effectSetSize(uint32_t size);
+void effectSetLandLightSpec(LAND_LIGHT_SPEC spec);
 
 
 #endif

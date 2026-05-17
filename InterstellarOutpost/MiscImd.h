@@ -2,10 +2,10 @@
 
 #include "Structure.h"
 
-extern BOOL initMiscImds(void);
-extern iIMDShape* getImdFromIndex(UDWORD index);
-extern iIMDShape* getRandomWreckageImd(void);
-extern iIMDShape* getRandomDebrisImd(void);
+bool initMiscImds(void);
+iIMDShape* getImdFromIndex(uint32_t index);
+iIMDShape* getRandomWreckageImd(void);
+iIMDShape* getRandomDebrisImd(void);
 
 #define	MAX_DEBRIS		5
 #define	MAX_WRECKAGE	5
@@ -47,7 +47,7 @@ extern iIMDShape* landingImd;
 extern iIMDShape* shockImd;
 
 /* An imd entry */
-using MISC_IMD = struct _misc_imd
+struct MISC_IMD
 {
   iIMDShape* pImd;
   const char* pName;

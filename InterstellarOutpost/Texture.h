@@ -1,16 +1,16 @@
 #ifndef _texture_h
 #define _texture_h
 
-extern void freeTileTextures(void);
-extern UDWORD getTileXIndex(UDWORD tileNumber);
-extern UDWORD getTileYIndex(UDWORD tileNumber);
-extern void buildTileIndexes(void);
+void freeTileTextures(void);
+uint32_t getTileXIndex(uint32_t tileNumber);
+uint32_t getTileYIndex(uint32_t tileNumber);
+void buildTileIndexes(void);
 
-using TILE_TEX_INFO = struct _tileTexInfo
+struct TILE_TEX_INFO
 {
-  UDWORD xOffset;	// Offset into texture page to left hand edge
-  UDWORD yOffset;	// Offset into texture page to top hand edge
-  UDWORD texPage;	// Which textpage is the tile in?
+  uint32_t xOffset;	// Offset into texture page to left hand edge
+  uint32_t yOffset;	// Offset into texture page to top hand edge
+  uint32_t texPage;	// Which textpage is the tile in?
 };
 
 #define MAX_TILES 100

@@ -24,15 +24,15 @@
 
 // the other states
 /* Calculate how much of the start of a string can fit into the edit box */
-static void fitStringStart(char* pBuffer, UDWORD boxWidth, UWORD* pCount, UWORD* pCharWidth);
+static void fitStringStart(char* pBuffer, uint32_t boxWidth, uint16_t* pCount, uint16_t* pCharWidth);
 
 /* Create an edit box widget data structure */
-BOOL editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
+bool editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
 {
   if (psInit->style & ~(WEDB_PLAIN | WIDG_HIDDEN | WEDB_DISABLED))
   {
     Fatal("Unknown edit box style");
-    return FALSE;
+    return false;
   }
 
   /* Allocate the required memory */
@@ -68,7 +68,7 @@ BOOL editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
 
   editBoxInitialize(*ppsWidget);
 
-  return TRUE;
+  return true;
 }
 
 /* Free the memory used by an edit box */
@@ -87,10 +87,10 @@ void editBoxInitialize(W_EDITBOX* psWidget)
 }
 
 /* Insert a character into a text buffer */
-static void insertChar(char* pBuffer, UDWORD* pPos, char ch)
+static void insertChar(char* pBuffer, uint32_t* pPos, char ch)
 {
   char* pSrc,* pDest;
-  UDWORD len, count;
+  uint32_t len, count;
 
   ASSERT_TEXT(*pPos <= strlen(pBuffer), "insertChar: Invalid insertion point");
 
@@ -115,10 +115,10 @@ static void insertChar(char* pBuffer, UDWORD* pPos, char ch)
 }
 
 /* Put a character into a text buffer overwriting any text under the cursor */
-static void overwriteChar(char* pBuffer, UDWORD* pPos, char ch)
+static void overwriteChar(char* pBuffer, uint32_t* pPos, char ch)
 {
   char* pDest;
-  UDWORD len;
+  uint32_t len;
 
   ASSERT_TEXT(*pPos <= strlen(pBuffer), "insertChar: Invalid insertion point");
 
@@ -141,10 +141,10 @@ static void overwriteChar(char* pBuffer, UDWORD* pPos, char ch)
 }
 
 /* Delete a character to the left of the position */
-static void delCharLeft(char* pBuffer, UDWORD* pPos)
+static void delCharLeft(char* pBuffer, uint32_t* pPos)
 {
   char* pSrc,* pDest;
-  UDWORD len, count;
+  uint32_t len, count;
 
   ASSERT_TEXT(*pPos <= strlen(pBuffer), "delCharLeft: Invalid insertion point");
 
@@ -166,10 +166,10 @@ static void delCharLeft(char* pBuffer, UDWORD* pPos)
 }
 
 /* Delete a character to the right of the position */
-static void delCharRight(char* pBuffer, UDWORD* pPos)
+static void delCharRight(char* pBuffer, uint32_t* pPos)
 {
   char* pSrc,* pDest;
-  UDWORD len, count;
+  uint32_t len, count;
 
   ASSERT_TEXT(*pPos <= strlen(pBuffer), "delCharLeft: Invalid insertion point");
 
@@ -188,10 +188,10 @@ static void delCharRight(char* pBuffer, UDWORD* pPos)
 }
 
 /* Calculate how much of the start of a string can fit into the edit box */
-static void fitStringStart(char* pBuffer, UDWORD boxWidth, UWORD* pCount, UWORD* pCharWidth)
+static void fitStringStart(char* pBuffer, uint32_t boxWidth, uint16_t* pCount, uint16_t* pCharWidth)
 {
-  UDWORD len;
-  UWORD printWidth, printChars, width;
+  uint32_t len;
+  uint16_t printWidth, printChars, width;
   char* pCurr;
   //	PROP_FONT	*psCurrFont;
 
@@ -204,7 +204,7 @@ static void fitStringStart(char* pBuffer, UDWORD boxWidth, UWORD* pCount, UWORD*
   /* Find the number of characters that will fit in boxWidth */
   while (printChars < len)
   {
-    width = static_cast<UWORD>(printWidth + iV_GetCharWidth(*pCurr));
+    width = static_cast<uint16_t>(printWidth + iV_GetCharWidth(*pCurr));
     if (width > boxWidth - WEDB_XGAP * 2)
       /* We've got as many characters as will fit in the box */
       break;
@@ -219,10 +219,10 @@ static void fitStringStart(char* pBuffer, UDWORD boxWidth, UWORD* pCount, UWORD*
 }
 
 /* Calculate how much of the end of a string can fit into the edit box */
-static void fitStringEnd(char* pBuffer, UDWORD boxWidth, UWORD* pStart, UWORD* pCount, UWORD* pCharWidth)
+static void fitStringEnd(char* pBuffer, uint32_t boxWidth, uint16_t* pStart, uint16_t* pCount, uint16_t* pCharWidth)
 {
-  UDWORD len;
-  UWORD printWidth, printChars, width;
+  uint32_t len;
+  uint16_t printWidth, printChars, width;
   char* pCurr;
   //	PROP_FONT	*psCurrFont;
 
@@ -236,7 +236,7 @@ static void fitStringEnd(char* pBuffer, UDWORD boxWidth, UWORD* pStart, UWORD* p
   /* Find the number of characters that will fit in boxWidth */
   while (printChars < len)
   {
-    width = static_cast<UWORD>(printWidth + iV_GetCharWidth(*pCurr));
+    width = static_cast<uint16_t>(printWidth + iV_GetCharWidth(*pCurr));
     if (width > boxWidth - (WEDB_XGAP * 2 + WEDB_CURSORSIZE))
       /* Got as many characters as will fit into the box */
       break;
@@ -246,7 +246,7 @@ static void fitStringEnd(char* pBuffer, UDWORD boxWidth, UWORD* pStart, UWORD* p
   }
 
   /* Return the number of characters and their width */
-  *pStart = static_cast<UWORD>(len - printChars);
+  *pStart = static_cast<uint16_t>(len - printChars);
   *pCount = printChars;
   *pCharWidth = printWidth;
 }
@@ -254,12 +254,12 @@ static void fitStringEnd(char* pBuffer, UDWORD boxWidth, UWORD* pStart, UWORD* p
 /* Run an edit box widget */
 void editBoxRun(W_EDITBOX* psWidget, W_CONTEXT* psContext)
 {
-  UDWORD key, len, editState;
-  UDWORD pos;
+  uint32_t key, len, editState;
+  uint32_t pos;
   char* pBuffer;
-  BOOL done;
-  UWORD printStart, printWidth, printChars;
-  SDWORD mx, my;
+  bool done;
+  uint16_t printStart, printWidth, printChars;
+  int32_t mx, my;
 
   /* Note the edit state */
   editState = psWidget->state & WEDBS_MASK;
@@ -287,7 +287,7 @@ void editBoxRun(W_EDITBOX* psWidget, W_CONTEXT* psContext)
   iV_SetFont(psWidget->FontID);
 
   /* Loop through the characters in the input buffer */
-  done = FALSE;
+  done = false;
   for (key = inputGetKey(); key != 0 && !done; key = inputGetKey())
     /* Deal with all the control keys, assume anything else is a printable character */
     switch (key)
@@ -324,11 +324,11 @@ void editBoxRun(W_EDITBOX* psWidget, W_CONTEXT* psContext)
       /* If the cursor has gone off the right of the edit box,
 			 * need to update the printable text.
 			 */
-        if (pos > static_cast<UDWORD>(printStart + printChars))
+        if (pos > static_cast<uint32_t>(printStart + printChars))
         {
           printStart += WEDB_CHARJUMP;
           if (printStart >= len)
-            printStart = static_cast<UWORD>(len - 1);
+            printStart = static_cast<uint16_t>(len - 1);
           fitStringStart(pBuffer + printStart, psWidget->width, &printChars, &printWidth);
         }
         break;
@@ -345,7 +345,7 @@ void editBoxRun(W_EDITBOX* psWidget, W_CONTEXT* psContext)
       case INPBUF_END:
         /* Move the cursor to the end of the buffer */
         pos = strlen(pBuffer);
-        if (pos != static_cast<UWORD>(printStart + printChars))
+        if (pos != static_cast<uint16_t>(printStart + printChars))
           fitStringEnd(pBuffer, psWidget->width, &printStart, &printChars, &printWidth);
         break;
       case INPBUF_INS:
@@ -409,12 +409,12 @@ void editBoxRun(W_EDITBOX* psWidget, W_CONTEXT* psContext)
         else
         {
           fitStringStart(pBuffer + printStart, psWidget->width, &printChars, &printWidth);
-          if (pos > static_cast<UDWORD>(printStart + printChars))
+          if (pos > static_cast<uint32_t>(printStart + printChars))
           {
             printStart += WEDB_CHARJUMP;
             if (printStart >= len)
             {
-              printStart = static_cast<UWORD>(len - 1);
+              printStart = static_cast<uint16_t>(len - 1);
               fitStringStart(pBuffer + printStart, psWidget->width, &printChars, &printWidth);
             }
           }
@@ -423,7 +423,7 @@ void editBoxRun(W_EDITBOX* psWidget, W_CONTEXT* psContext)
     }
 
   /* Store the current widget state */
-  psWidget->insPos = static_cast<UWORD>(pos);
+  psWidget->insPos = static_cast<uint16_t>(pos);
   psWidget->state = (psWidget->state & ~WEDBS_MASK) | editState;
   psWidget->printStart = printStart;
   psWidget->printWidth = printWidth;
@@ -444,7 +444,7 @@ void editBoxSetString(W_EDITBOX* psWidget, const char* pText)
 /* Respond to a mouse click */
 void editBoxClicked(W_EDITBOX* psWidget, W_CONTEXT* psContext)
 {
-  UDWORD len;
+  uint32_t len;
 
   if (psWidget->state & WEDBS_DISABLE)	// disabled button.
     return;
@@ -458,7 +458,7 @@ void editBoxClicked(W_EDITBOX* psWidget, W_CONTEXT* psContext)
       /* Set up the widget state */
       psWidget->state = (psWidget->state & ~WEDBS_MASK) | WEDBS_INSERT;
       len = strlen(psWidget->aText);
-      psWidget->insPos = static_cast<UWORD>(len);
+      psWidget->insPos = static_cast<uint16_t>(len);
 
       /* Calculate how much of the string can appear in the box */
       iV_SetFont(psWidget->FontID);
@@ -510,15 +510,15 @@ void editBoxHiLiteLost(W_EDITBOX* psWidget)
 }
 
 /* The edit box display function */
-void editBoxDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void editBoxDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
   W_EDITBOX* psEdBox;
-  SDWORD x0, y0, x1, y1, fx, fy, cx, cy;
+  int32_t x0, y0, x1, y1, fx, fy, cx, cy;
   //	PROP_FONT	*psCurrFont;
   int CurrFontID;
   char ch,* pInsPoint,* pPrint;
 #if CURSOR_BLINK
-	BOOL		blink;
+	bool		blink;
 #endif
 
   psEdBox = (W_EDITBOX*)psWidget;
@@ -604,7 +604,7 @@ void editBoxDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pC
 }
 
 /* Set an edit box'sstate */
-void editBoxSetState(W_EDITBOX* psEditBox, UDWORD state)
+void editBoxSetState(W_EDITBOX* psEditBox, uint32_t state)
 {
   if (state & WEDBS_DISABLE)
     psEditBox->state |= WEDBS_DISABLE;

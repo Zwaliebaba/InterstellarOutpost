@@ -23,15 +23,15 @@ void* glpDPL = nullptr;
 // ////////////////////////////////////////////////////////////////////////
 // Stats tracking
 static struct {
-    UDWORD bytesRecvd;
-    UDWORD bytesSent;
-    UDWORD packetsSent;
-    UDWORD packetsRecvd;
+    uint32_t bytesRecvd;
+    uint32_t bytesSent;
+    uint32_t packetsSent;
+    uint32_t packetsRecvd;
 } nStats;
 
 // ////////////////////////////////////////////////////////////////////////
 // Player callback bridge
-static void PlayerCallbackBridge(NetPlayerID player, BOOL joined)
+static void PlayerCallbackBridge(NetPlayerID player, bool joined)
 {
     if (joined)
     {
@@ -41,7 +41,7 @@ static void PlayerCallbackBridge(NetPlayerID player, BOOL joined)
             NetPlay.players[player].dpid = player;
             strncpy(NetPlay.players[player].name, p->name, StringSize - 1);
             NetPlay.players[player].bHost = p->isHost;
-            NetPlay.players[player].bSpectator = FALSE;
+            NetPlay.players[player].bSpectator = false;
         }
     }
     else
@@ -54,33 +54,33 @@ static void PlayerCallbackBridge(NetPlayerID player, BOOL joined)
 
 // ////////////////////////////////////////////////////////////////////////
 // Initialization
-BOOL NETinit(NETPLAY_GUID g, BOOL bFirstCall)
+bool NETinit(NETPLAY_GUID g, bool bFirstCall)
 {
     if (bFirstCall)
     {
         DebugTrace("NETPLAY: Init called MORNIN' \n ");
         
         memset(&NetPlay, 0, sizeof(NETPLAY));
-        NetPlay.bComms = TRUE;
-        NetPlay.bEncryptAllPackets = FALSE;
+        NetPlay.bComms = true;
+        NetPlay.bEncryptAllPackets = false;
         NETsetKey(0x2fe8f810, 0xb72a5, 0x114d0, 0x2a7);
         
         GAME_GUID = g;
-        NETuseNetwork(TRUE);
+        NETuseNetwork(true);
         NETstartLogging();
     }
     
     if (!NetSystem::Initialize())
     {
         DebugTrace("NETPLAY: Failed to initialize NetSystem\n");
-        return FALSE;
+        return false;
     }
     
     NetSystem::SetPlayerCallback(PlayerCallbackBridge);
-    NetSystem::EnableLogging(TRUE);
+    NetSystem::EnableLogging(true);
     
     DebugTrace("NETPLAY: init success\n ");
-    return TRUE;
+    return true;
 }
 
 HRESULT NETshutdown(void)
@@ -99,125 +99,125 @@ HRESULT NETclose(void)
 
 // ////////////////////////////////////////////////////////////////////////
 // Statistics
-UDWORD NETgetBytesSent(void)
+uint32_t NETgetBytesSent(void)
 {
     const NetStats* stats = NetSystem::GetStats();
     return stats ? stats->bytesSent : 0;
 }
 
-UDWORD NETgetBytesRecvd(void)
+uint32_t NETgetBytesRecvd(void)
 {
     const NetStats* stats = NetSystem::GetStats();
     return stats ? stats->bytesReceived : 0;
 }
 
-UDWORD NETgetPacketsSent(void)
+uint32_t NETgetPacketsSent(void)
 {
     const NetStats* stats = NetSystem::GetStats();
     return stats ? stats->packetsSent : 0;
 }
 
-UDWORD NETgetPacketsRecvd(void)
+uint32_t NETgetPacketsRecvd(void)
 {
     const NetStats* stats = NetSystem::GetStats();
     return stats ? stats->packetsReceived : 0;
 }
 
-UDWORD NETgetRecentBytesSent(void) { return NETgetBytesSent(); }
-UDWORD NETgetRecentPacketsSent(void) { return NETgetPacketsSent(); }
-UDWORD NETgetRecentBytesRecvd(void) { return NETgetBytesRecvd(); }
+uint32_t NETgetRecentBytesSent(void) { return NETgetBytesSent(); }
+uint32_t NETgetRecentPacketsSent(void) { return NETgetPacketsSent(); }
+uint32_t NETgetRecentBytesRecvd(void) { return NETgetBytesRecvd(); }
 
 // ////////////////////////////////////////////////////////////////////////
 // Send/Receive
-BOOL NETsend(NETMSG* msg, DPID player, BOOL guarantee)
+bool NETsend(NETMSG* msg, DPID player, bool guarantee)
 {
     NETlogEntry("send", msg->type, msg->size);
     
     if (!NetPlay.bComms)
-        return TRUE;
+        return true;
     
     if (msg->size > MaxMsgSize)
     {
         Fatal("NETPLAY: Message too large passed to NETsend");
-        return FALSE;
+        return false;
     }
     
     if (NetPlay.bEncryptAllPackets && msg->type != AUDIOMSG)
         NETmanglePacket(msg);
     
-    UDWORD totalSize = msg->size + sizeof(msg->size) + sizeof(msg->type) + sizeof(msg->paddedBytes);
+    uint32_t totalSize = msg->size + sizeof(msg->size) + sizeof(msg->type) + sizeof(msg->paddedBytes);
     return NetSystem::Send(player, msg, totalSize, guarantee);
 }
 
-BOOL NETbcast(NETMSG* msg, BOOL guarantee)
+bool NETbcast(NETMSG* msg, bool guarantee)
 {
     NETlogEntry("bcst", msg->type, msg->size);
     
     if (!NetPlay.bComms)
-        return TRUE;
+        return true;
     
     if (msg->size > MaxMsgSize)
     {
         Fatal("NETPLAY: Message too large passed to NETbcast");
-        return FALSE;
+        return false;
     }
     
     if (NetPlay.bEncryptAllPackets && msg->type != AUDIOMSG)
         NETmanglePacket(msg);
     
-    UDWORD totalSize = msg->size + sizeof(msg->size) + sizeof(msg->type) + sizeof(msg->paddedBytes);
+    uint32_t totalSize = msg->size + sizeof(msg->size) + sizeof(msg->type) + sizeof(msg->paddedBytes);
     return NetSystem::Broadcast(msg, totalSize, guarantee);
 }
 
-BOOL NETrecv(NETMSG* pMsg)
+bool NETrecv(NETMSG* pMsg)
 {
     if (!NetPlay.bComms)
-        return FALSE;
+        return false;
     
     NetPlayerID sender;
-    UDWORD size = sizeof(NETMSG);
+    uint32_t size = sizeof(NETMSG);
     
     if (!NetSystem::Receive(&sender, pMsg, &size))
-        return FALSE;
+        return false;
     
     if (pMsg->type >= ENCRYPTFLAG && pMsg->type != AUDIOMSG)
         NETunmanglePacket(pMsg);
     
     NETlogEntry("recv", pMsg->type, pMsg->size);
-    return TRUE;
+    return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////
 // Protocol (simplified - just initializes networking)
-BOOL NETselectProtocol(LPVOID lpConnection)
+bool NETselectProtocol(LPVOID lpConnection)
 {
     // With NetSystem, we don't need protocol selection
     // Just return success if we're initialized
     if (NetSystem::IsInitialized())
     {
         DebugTrace("NETPLAY: Protocol initialised\n");
-        return TRUE;
+        return true;
     }
-    return FALSE;
+    return false;
 }
 
-BOOL NETfindProtocol(BOOL Lob)
+bool NETfindProtocol(bool Lob)
 {
     // Populate with a single "UDP/IP" protocol
     memset(NetPlay.protocols, 0, sizeof(NetPlay.protocols));
     strcpy(NetPlay.protocols[0].name, "UDP/IP (WinSock2)");
-    return TRUE;
+    return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////
 // Game Finding
-BOOL NETfindGame(BOOL asynchronously)
+bool NETfindGame(bool asynchronously)
 {
     memset(NetPlay.games, 0, sizeof(NetPlay.games));
     return NetSystem::StartDiscovery();
 }
 
-DWORD NETgetGameFlagsUnjoined(UDWORD gameid, UDWORD flag)
+DWORD NETgetGameFlagsUnjoined(uint32_t gameid, uint32_t flag)
 {
     const NetSession* session = NetSystem::GetDiscoveredGame(gameid);
     if (session && flag < 4)
@@ -227,18 +227,18 @@ DWORD NETgetGameFlagsUnjoined(UDWORD gameid, UDWORD flag)
 
 // ////////////////////////////////////////////////////////////////////////
 // Game Hosting/Joining
-BOOL NEThostGame(char* SessionName, char* PlayerName, 
-                 DWORD one, DWORD two, DWORD three, DWORD four, UDWORD plyrs)
+bool NEThostGame(char* SessionName, char* PlayerName, 
+                 DWORD one, DWORD two, DWORD three, DWORD four, uint32_t plyrs)
 {
     if (!NetSystem::HostSession(SessionName, PlayerName, plyrs))
-        return FALSE;
+        return false;
     
     NetSystem::SetSessionFlag(0, one);
     NetSystem::SetSessionFlag(1, two);
     NetSystem::SetSessionFlag(2, three);
     NetSystem::SetSessionFlag(3, four);
     
-    NetPlay.bHost = TRUE;
+    NetPlay.bHost = true;
     NetPlay.dpidPlayer = NetSystem::GetLocalPlayerID();
     
     // Copy player info
@@ -247,68 +247,68 @@ BOOL NEThostGame(char* SessionName, char* PlayerName,
     {
         strncpy(NetPlay.players[0].name, local->name, StringSize - 1);
         NetPlay.players[0].dpid = NetPlay.dpidPlayer;
-        NetPlay.players[0].bHost = TRUE;
+        NetPlay.players[0].bHost = true;
     }
     
     NetPlay.playercount = 1;
     
     DebugTrace("NETPLAY: hosting game '{}'\n", SessionName);
-    return TRUE;
+    return true;
 }
 
-BOOL NETjoinGame(NETPLAY_GUID guidSessionInstance, char* playername)
+bool NETjoinGame(NETPLAY_GUID guidSessionInstance, char* playername)
 {
     // Find the session with matching GUID (stored in first discovered game for now)
     // In reality, we'd search through discovered games
     const NetSession* session = NetSystem::GetDiscoveredGame(0);
     if (!session)
-        return FALSE;
+        return false;
     
     if (!NetSystem::JoinSession(session, playername))
-        return FALSE;
+        return false;
     
-    NetPlay.bHost = FALSE;
+    NetPlay.bHost = false;
     NetPlay.dpidPlayer = NetSystem::GetLocalPlayerID();
     NetPlay.playercount = NetSystem::GetPlayerCount();
     
     DebugTrace("NETPLAY: joined game as '{}'\n", playername);
-    return TRUE;
+    return true;
 }
 
-BOOL NEThaltJoining(void)
+bool NEThaltJoining(void)
 {
-    NetSystem::SetSessionOpen(FALSE);
-    return TRUE;
+    NetSystem::SetSessionOpen(false);
+    return true;
 }
 
-BOOL NETsetGameFlags(UDWORD flag, DWORD value)
+bool NETsetGameFlags(uint32_t flag, DWORD value)
 {
     if (flag < 4)
     {
         NetSystem::SetSessionFlag(flag, value);
-        return TRUE;
+        return true;
     }
-    return FALSE;
+    return false;
 }
 
 // ////////////////////////////////////////////////////////////////////////
 // Player Functions (from NetUsers.cpp - included here for simplicity)
-BOOL NETuseNetwork(BOOL val)
+bool NETuseNetwork(bool val)
 {
     NetPlay.bComms = val;
-    return TRUE;
+    return true;
 }
 
-UDWORD NETplayerInfo(NETPLAY_GUID* guidinstance)
+uint32_t NETplayerInfo(NETPLAY_GUID* guidinstance)
 {
     return NetSystem::GetPlayerCount();
 }
 
-BOOL NETchangePlayerName(UDWORD dpid, char* newName)
+bool NETchangePlayerName(uint32_t dpid, char* newName)
 {
     if (dpid == NetPlay.dpidPlayer)
         return NetSystem::SetPlayerName(newName);
-    return FALSE;
+    return false;
 }
 
 // ////////////////////////////////////////////////////////////////////////
@@ -316,26 +316,26 @@ BOOL NETchangePlayerName(UDWORD dpid, char* newName)
 static void* pSingleUserData = nullptr;
 static DWORD userDataSize = 0;
 
-BOOL NETgetLocalPlayerData(DPID dpid, void* pData, DWORD* pSize)
+bool NETgetLocalPlayerData(DPID dpid, void* pData, DWORD* pSize)
 {
     if (!NetPlay.bComms || pSingleUserData == nullptr)
-        return FALSE;
+        return false;
     
     if (*pSize >= userDataSize)
     {
         memcpy(pData, pSingleUserData, userDataSize);
         *pSize = userDataSize;
-        return TRUE;
+        return true;
     }
-    return FALSE;
+    return false;
 }
 
-BOOL NETgetGlobalPlayerData(DPID dpid, void* pData, DWORD* pSize)
+bool NETgetGlobalPlayerData(DPID dpid, void* pData, DWORD* pSize)
 {
     return NETgetLocalPlayerData(dpid, pData, pSize);
 }
 
-BOOL NETsetLocalPlayerData(DPID dpid, void* pData, DWORD size)
+bool NETsetLocalPlayerData(DPID dpid, void* pData, DWORD size)
 {
     if (userDataSize == 0 && size > 0)
     {
@@ -345,12 +345,12 @@ BOOL NETsetLocalPlayerData(DPID dpid, void* pData, DWORD size)
     if (pSingleUserData && size <= userDataSize)
     {
         memcpy(pSingleUserData, pData, size);
-        return TRUE;
+        return true;
     }
-    return FALSE;
+    return false;
 }
 
-BOOL NETsetGlobalPlayerData(DPID dpid, void* pData, DWORD size)
+bool NETsetGlobalPlayerData(DPID dpid, void* pData, DWORD size)
 {
     return NETsetLocalPlayerData(dpid, pData, size);
 }
@@ -359,25 +359,25 @@ BOOL NETsetGlobalPlayerData(DPID dpid, void* pData, DWORD size)
 // Connection setup stubs (previously in NetProv.cpp)
 // These are no longer needed with WinSock2 - just return success
 
-BOOL NETsetupTCPIP(void** lpCon, const char* ipAddress)
+bool NETsetupTCPIP(void** lpCon, const char* ipAddress)
 {
     // With NetSystem, TCP/IP is always available
     // The IP address is used when joining, not during setup
-    return TRUE;
+    return true;
 }
 
-BOOL NETsetupModem(void** lpCon, char* modemName, UDWORD lineNumber)
+bool NETsetupModem(void** lpCon, char* modemName, uint32_t lineNumber)
 {
     // Modem connections not supported in modern implementation
     DebugTrace("NETsetupModem: Modem connections are deprecated\n");
-    return FALSE;
+    return false;
 }
 
-BOOL NETsetupSerial(void** lpCon, DWORD baud, DWORD stopBits, DWORD parity, DWORD flow, DWORD port)
+bool NETsetupSerial(void** lpCon, DWORD baud, DWORD stopBits, DWORD parity, DWORD flow, DWORD port)
 {
     // Serial connections not supported in modern implementation
     DebugTrace("NETsetupSerial: Serial connections are deprecated\n");
-    return FALSE;
+    return false;
 }
 
 // ////////////////////////////////////////////////////////////////////////
@@ -389,43 +389,43 @@ void NETupdate(void)
 
 // ////////////////////////////////////////////////////////////////////////
 // Logging functions
-static BOOL g_loggingEnabled = FALSE;
+static bool g_loggingEnabled = false;
 
-BOOL NETstartLogging(void)
+bool NETstartLogging(void)
 {
-    g_loggingEnabled = TRUE;
-    NetSystem::EnableLogging(TRUE);
-    return TRUE;
+    g_loggingEnabled = true;
+    NetSystem::EnableLogging(true);
+    return true;
 }
 
-BOOL NETstopLogging(void)
+bool NETstopLogging(void)
 {
-    g_loggingEnabled = FALSE;
-    NetSystem::EnableLogging(FALSE);
-    return TRUE;
+    g_loggingEnabled = false;
+    NetSystem::EnableLogging(false);
+    return true;
 }
 
-BOOL NETlogEntry(const char* str, UDWORD a, UDWORD b)
+bool NETlogEntry(const char* str, uint32_t a, uint32_t b)
 {
     if (g_loggingEnabled)
     {
         DebugTrace("NET: {} {} {}\n", str, a, b);
     }
-    return TRUE;
+    return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////
 // Encryption functions
 // Simple XOR-based encryption for compatibility
 
-BOOL NETsetKey(UDWORD c1, UDWORD c2, UDWORD c3, UDWORD c4)
+bool NETsetKey(uint32_t c1, uint32_t c2, uint32_t c3, uint32_t c4)
 {
     NetPlay.cryptKey[0] = c1;
     NetPlay.cryptKey[1] = c2;
     NetPlay.cryptKey[2] = c3;
     NetPlay.cryptKey[3] = c4;
     NetSystem::SetEncryptionKey(c1, c2, c3, c4);
-    return TRUE;
+    return true;
 }
 
 NETMSG* NETmanglePacket(NETMSG* msg)
@@ -437,9 +437,9 @@ NETMSG* NETmanglePacket(NETMSG* msg)
     msg->type = static_cast<unsigned char>(msg->type + ENCRYPTFLAG);
     
     // Simple XOR encryption of body
-    UDWORD* data = reinterpret_cast<UDWORD*>(msg->body);
-    UDWORD words = msg->size / sizeof(UDWORD);
-    for (UDWORD i = 0; i < words; i++)
+    uint32_t* data = reinterpret_cast<uint32_t*>(msg->body);
+    uint32_t words = msg->size / sizeof(uint32_t);
+    for (uint32_t i = 0; i < words; i++)
     {
         data[i] ^= NetPlay.cryptKey[i % 4];
     }
@@ -456,25 +456,25 @@ void NETunmanglePacket(NETMSG* msg)
     msg->type = static_cast<unsigned char>(msg->type - ENCRYPTFLAG);
     
     // Simple XOR decryption of body
-    UDWORD* data = reinterpret_cast<UDWORD*>(msg->body);
-    UDWORD words = msg->size / sizeof(UDWORD);
-    for (UDWORD i = 0; i < words; i++)
+    uint32_t* data = reinterpret_cast<uint32_t*>(msg->body);
+    uint32_t words = msg->size / sizeof(uint32_t);
+    for (uint32_t i = 0; i < words; i++)
     {
         data[i] ^= NetPlay.cryptKey[i % 4];
     }
 }
 
-BOOL NETmangleData(long* input, long* result, UDWORD dataSize)
+bool NETmangleData(long* input, long* result, uint32_t dataSize)
 {
-    UDWORD words = dataSize / sizeof(long);
-    for (UDWORD i = 0; i < words; i++)
+    uint32_t words = dataSize / sizeof(long);
+    for (uint32_t i = 0; i < words; i++)
     {
         result[i] = input[i] ^ static_cast<long>(NetPlay.cryptKey[i % 4]);
     }
-    return TRUE;
+    return true;
 }
 
-BOOL NETunmangleData(long* input, long* result, UDWORD dataSize)
+bool NETunmangleData(long* input, long* result, uint32_t dataSize)
 {
     // XOR is symmetric
     return NETmangleData(input, result, dataSize);

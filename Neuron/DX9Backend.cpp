@@ -300,7 +300,7 @@ void DX9Backend::SetupPresentParams(bool fullScreen, uint32_t width, uint32_t he
     }
 
     // Enable depth buffer
-    m_presentParams.EnableAutoDepthStencil = TRUE;
+    m_presentParams.EnableAutoDepthStencil = true;
     m_presentParams.AutoDepthStencilFormat = FindDepthStencilFormat(m_presentParams.BackBufferFormat);
 
     // No multisampling
@@ -345,12 +345,12 @@ void DX9Backend::SetDefaultRenderStates()
         return;
 
     // Set default render states
-    m_pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
+    m_pDevice->SetRenderState(D3DRS_LIGHTING, false);
     m_pDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
     m_pDevice->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
-    m_pDevice->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
-    m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
-    m_pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+    m_pDevice->SetRenderState(D3DRS_ZWRITEENABLE, true);
+    m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, false);
+    m_pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, false);
     // Cutout threshold for opaque draws of textures that carry a real alpha
     // channel (DDS billboards). PCX colour-keyed pages have alpha 0 or 255
     // only, so any threshold below 255 is equivalent for them.
@@ -358,13 +358,13 @@ void DX9Backend::SetDefaultRenderStates()
     m_pDevice->SetRenderState(D3DRS_ALPHAREF, 0x00000080);
 
     // Keep fog configuration in one place for the fixed-function TL path.
-    m_pDevice->SetRenderState(D3DRS_FOGENABLE, m_fogEnabled ? TRUE : FALSE);
+    m_pDevice->SetRenderState(D3DRS_FOGENABLE, m_fogEnabled ? true : false);
     m_pDevice->SetRenderState(D3DRS_FOGCOLOR, m_fogColor);
     m_pDevice->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
     m_pDevice->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
     m_pDevice->SetRenderState(D3DRS_FOGSTART, std::bit_cast<DWORD>(m_fogStart));
     m_pDevice->SetRenderState(D3DRS_FOGEND, std::bit_cast<DWORD>(m_fogEnd));
-    m_pDevice->SetRenderState(D3DRS_RANGEFOGENABLE, FALSE);
+    m_pDevice->SetRenderState(D3DRS_RANGEFOGENABLE, false);
 
     // Set default texture states
     m_pDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
@@ -967,7 +967,7 @@ void DX9Backend::InvalidatePipelineStateCache()
 void DX9Backend::ApplyPipelineState(const PipelineStateDesc& desc)
 {
     // Blend state
-    m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, desc.blendEnable ? TRUE : FALSE);
+    m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, desc.blendEnable ? true : false);
     if (desc.blendEnable)
     {
         m_pDevice->SetRenderState(D3DRS_SRCBLEND, ToD3DBlend(desc.srcBlend));
@@ -980,16 +980,16 @@ void DX9Backend::ApplyPipelineState(const PipelineStateDesc& desc)
 
     // Depth state
     m_pDevice->SetRenderState(D3DRS_ZENABLE, desc.depthEnable ? D3DZB_TRUE : D3DZB_FALSE);
-    m_pDevice->SetRenderState(D3DRS_ZWRITEENABLE, desc.depthWriteEnable ? TRUE : FALSE);
+    m_pDevice->SetRenderState(D3DRS_ZWRITEENABLE, desc.depthWriteEnable ? true : false);
     m_pDevice->SetRenderState(D3DRS_ZFUNC, ToD3DCmpFunc(desc.depthFunc));
 
     // Rasterizer state
     m_pDevice->SetRenderState(D3DRS_CULLMODE, ToD3DCull(desc.cullMode));
     m_pDevice->SetRenderState(D3DRS_FILLMODE, ToD3DFill(desc.fillMode));
-    m_pDevice->SetRenderState(D3DRS_SCISSORTESTENABLE, desc.scissorEnable ? TRUE : FALSE);
+    m_pDevice->SetRenderState(D3DRS_SCISSORTESTENABLE, desc.scissorEnable ? true : false);
 
     // Alpha test
-    m_pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, desc.alphaTestEnable ? TRUE : FALSE);
+    m_pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, desc.alphaTestEnable ? true : false);
     if (desc.alphaTestEnable)
     {
         m_pDevice->SetRenderState(D3DRS_ALPHAFUNC, ToD3DCmpFunc(desc.alphaFunc));
@@ -1301,7 +1301,7 @@ void DX9Backend::SetLegacyDepthState(D3DCMPFUNC depthCompare, bool writeEnable)
 
     m_pDevice->SetRenderState(D3DRS_ZFUNC, depthCompare);
     m_pDevice->SetRenderState(D3DRS_ZWRITEENABLE,
-        (writeEnable && m_presentParams.EnableAutoDepthStencil) ? TRUE : FALSE);
+        (writeEnable && m_presentParams.EnableAutoDepthStencil) ? true : false);
 }
 
 void DX9Backend::SetLegacyColorKeying(bool keyingOn, bool alphaKeyEnabled)
@@ -1311,11 +1311,11 @@ void DX9Backend::SetLegacyColorKeying(bool keyingOn, bool alphaKeyEnabled)
 
     if (alphaKeyEnabled)
     {
-        m_pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, keyingOn ? TRUE : FALSE);
+        m_pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, keyingOn ? true : false);
     }
     else
     {
-        m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, keyingOn ? TRUE : FALSE);
+        m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, keyingOn ? true : false);
     }
 }
 
@@ -1329,7 +1329,7 @@ void DX9Backend::SetFogEnabled(bool enable)
     // device create/reset.
     m_fogEnabled = enable;
     if (m_initialized && m_pDevice)
-        m_pDevice->SetRenderState(D3DRS_FOGENABLE, enable ? TRUE : FALSE);
+        m_pDevice->SetRenderState(D3DRS_FOGENABLE, enable ? true : false);
 }
 
 void DX9Backend::SetFogColor(RenderColorValue color)

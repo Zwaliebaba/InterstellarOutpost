@@ -40,42 +40,42 @@ struct ENVIRON_DATA
 
 // -------------------------------------------------------------------------------
 ENVIRON_DATA* pEnvironData = nullptr;
-static BOOL bWaterOnMap = FALSE;
+static bool bWaterOnMap = false;
 
 // -------------------------------------------------------------------------------
-BOOL waterOnMap(void);
-BOOL environInit(void);
+bool waterOnMap(void);
+bool environInit(void);
 void environUpdate(void);
-UDWORD environGetValue(UDWORD x, UDWORD y);
-UDWORD environGetData(UDWORD x, UDWORD y);
-extern UDWORD map_MistValue(UDWORD x, UDWORD y);
-FUNCINLINE UDWORD map_TileMistValue(UDWORD x, UDWORD y);
+uint32_t environGetValue(uint32_t x, uint32_t y);
+uint32_t environGetData(uint32_t x, uint32_t y);
+extern uint32_t map_MistValue(uint32_t x, uint32_t y);
+FUNCINLINE uint32_t map_TileMistValue(uint32_t x, uint32_t y);
 
 // -------------------------------------------------------------------------------
-BOOL waterOnMap(void) { return (bWaterOnMap); }
+bool waterOnMap(void) { return (bWaterOnMap); }
 // -------------------------------------------------------------------------------
 //this function just allocates the memory now for MaxMapWidth, MaxMapHeight
-BOOL environInit(void)
+bool environInit(void)
 {
   pEnvironData = static_cast<ENVIRON_DATA*>(malloc(sizeof(ENVIRON_DATA) * MAP_MAXWIDTH * MAP_MAXHEIGHT));
   if (!pEnvironData)
   {
     Fatal("Can't get memory for the environment data");
-    return FALSE;
+    return false;
   }
-  return TRUE;
+  return true;
 }
 
 //this function is called whenever the map changes - load new level or return from an offWorld map
 void environReset(void)
 {
-  UDWORD i, j, index;
+  uint32_t i, j, index;
   MAPTILE* psTile;
 
   if (pEnvironData == nullptr) // loading map preview..
     return;
 
-  bWaterOnMap = FALSE;
+  bWaterOnMap = false;
   for (i = 0; i < mapHeight; i++)
     for (j = 0; j < mapWidth; j++)
     {
@@ -83,7 +83,7 @@ void environReset(void)
       psTile = mapTile(j, i);
       if (TERRAIN_TYPE(psTile) == TER_WATER)
       {
-        bWaterOnMap = TRUE;
+        bWaterOnMap = true;
         pEnvironData[index].type = ET_WATER;
         pEnvironData[index].val = MAKEFRACT(ENVIRON_WATER_INIT_VALUE);
         pEnvironData[index].data = ENVIRON_WATER_DATA_VALUE;
@@ -104,13 +104,13 @@ void environReset(void)
 // -------------------------------------------------------------------------------
 void environUpdate(void)
 {
-  UDWORD i, j;
-  UDWORD index;
+  uint32_t i, j;
+  uint32_t index;
   FRACT value, newValue;
   FRACT increment;
   FRACT lowest;
   FRACT highest;
-  SDWORD startX, startY, endX, endY;
+  int32_t startX, startY, endX, endY;
   FRACT fraction;
 
   //at the moment this function is getting called between levels and so crashes - quick check here for now
@@ -198,9 +198,9 @@ void environUpdate(void)
 }
 
 // -------------------------------------------------------------------------------
-UDWORD environGetValue(UDWORD x, UDWORD y)
+uint32_t environGetValue(uint32_t x, uint32_t y)
 {
-  SDWORD retVal;
+  int32_t retVal;
 
   retVal = MAKEINT(pEnvironData[(y * mapWidth) + x].val);
   if (retVal < 0)
@@ -209,9 +209,9 @@ UDWORD environGetValue(UDWORD x, UDWORD y)
 }
 
 // -------------------------------------------------------------------------------
-UDWORD environGetData(UDWORD x, UDWORD y)
+uint32_t environGetData(uint32_t x, uint32_t y)
 {
-  SDWORD retVal;
+  int32_t retVal;
   retVal = (pEnvironData[(y * mapWidth) + x].data);
   if (retVal < 0)
     retVal = 0;
@@ -220,20 +220,20 @@ UDWORD environGetData(UDWORD x, UDWORD y)
 
 // -------------------------------------------------------------------------------
 /* Return linear interpolated mist value of x,y */
-extern UDWORD map_MistValue(UDWORD x, UDWORD y)
+extern uint32_t map_MistValue(uint32_t x, uint32_t y)
 {
-  UDWORD retVal;
-  UDWORD tileX, tileY, tileYOffset;
-  SDWORD h0, hx, hy, hxy;
-  SDWORD dx, dy, ox, oy;
+  uint32_t retVal;
+  uint32_t tileX, tileY, tileYOffset;
+  int32_t h0, hx, hy, hxy;
+  int32_t dx, dy, ox, oy;
   /*	ASSERT_TEXT(x < (mapWidth << TILE_SHIFT),
       "mapHeight: x coordinate bigger than map width"));
     ASSERT_TEXT(y < (mapHeight<< TILE_SHIFT),
       "mapHeight: y coordinate bigger than map height"));
   */
-  x = x > SDWORD_MAX ? 0 : x;//negative SDWORD passed as UDWORD
+  x = x > INT32_MAX ? 0 : x;//negative SDWORD passed as UDWORD
   x = x >= (mapWidth << TILE_SHIFT) ? ((mapWidth - 1) << TILE_SHIFT) : x;
-  y = y > SDWORD_MAX ? 0 : y;//negative SDWORD passed as UDWORD
+  y = y > INT32_MAX ? 0 : y;//negative SDWORD passed as UDWORD
   y = y >= (mapHeight << TILE_SHIFT) ? ((mapHeight - 1) << TILE_SHIFT) : y;
 
   /* Tile comp */
@@ -272,7 +272,7 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
       dx = ((hy - hxy) * ox) / TILE_UNITS;
       dy = ((hx - hxy) * oy) / TILE_UNITS;
 
-      retVal = static_cast<UDWORD>(hxy + dx + dy);
+      retVal = static_cast<uint32_t>(hxy + dx + dy);
       return (retVal * 4);
     }
     //tile split top right to bottom left object if in top left half
@@ -283,7 +283,7 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
     dx = ((hx - h0) * ox) / TILE_UNITS;
     dy = ((hy - h0) * oy) / TILE_UNITS;
 
-    retVal = static_cast<UDWORD>(h0 + dx + dy);
+    retVal = static_cast<uint32_t>(h0 + dx + dy);
     return (retVal * 4);
   }
   if (ox > oy) //tile split topleft to bottom right object if in top right half
@@ -294,7 +294,7 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
 
     dx = ((hx - h0) * ox) / TILE_UNITS;
     dy = ((hxy - hx) * oy) / TILE_UNITS;
-    retVal = static_cast<UDWORD>(h0 + dx + dy);
+    retVal = static_cast<uint32_t>(h0 + dx + dy);
     return (retVal * 4);
   }
   //tile split topleft to bottom right object if in bottom left half
@@ -305,14 +305,14 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
   dx = ((hxy - hy) * ox) / TILE_UNITS;
   dy = ((hy - h0) * oy) / TILE_UNITS;
 
-  retVal = static_cast<UDWORD>(h0 + dx + dy);
+  retVal = static_cast<uint32_t>(h0 + dx + dy);
   return (retVal * 4);
   return 0;
 }
 
 // -------------------------------------------------------------------------------
 /* Return height of tile at x,y */
-FUNCINLINE UDWORD map_TileMistValue(UDWORD x, UDWORD y)
+FUNCINLINE uint32_t map_TileMistValue(uint32_t x, uint32_t y)
 {
   x = x >= (mapWidth) ? (mapWidth - 1) : x;
   y = y >= (mapHeight) ? (mapHeight - 1) : y;

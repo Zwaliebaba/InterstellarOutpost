@@ -8,67 +8,67 @@
 #define _scriptai_h
 
 // Add a droid to a group
-extern BOOL scrGroupAddDroid(void);
+bool scrGroupAddDroid(void);
 
 // Add droids in an area to a group
-extern BOOL scrGroupAddArea(void);
+bool scrGroupAddArea(void);
 
 // Add groupless droids in an area to a group 
-extern BOOL scrGroupAddAreaNoGroup(void);
+bool scrGroupAddAreaNoGroup(void);
 
 // Move the droids from one group to another
-extern BOOL scrGroupAddGroup(void);
+bool scrGroupAddGroup(void);
 
 // check if a droid is a member of a group
-extern BOOL scrGroupMember(void);
+bool scrGroupMember(void);
 
 // return number of idle droids in group.
-extern BOOL scrIdleGroup(void);
+bool scrIdleGroup(void);
 
 // initialise iterating a groups members
-extern BOOL scrInitIterateGroup(void);
+bool scrInitIterateGroup(void);
 
 // iterate through a groups members
-extern BOOL scrIterateGroup(void);
+bool scrIterateGroup(void);
 
 // remove a droid from a group
-extern BOOL scrDroidLeaveGroup(void);
+bool scrDroidLeaveGroup(void);
 
 // Give a group an order
-extern BOOL scrOrderGroup(void);
+bool scrOrderGroup(void);
 
 // Give a group an order to a location
-extern BOOL scrOrderGroupLoc(void);
+bool scrOrderGroupLoc(void);
 
 // Give a group an order to an object
-extern BOOL scrOrderGroupObj(void);
+bool scrOrderGroupObj(void);
 
 // Give a Droid an order
-extern BOOL scrOrderDroid(void);
+bool scrOrderDroid(void);
 
 // Give a Droid an order to a location
-extern BOOL scrOrderDroidLoc(void);
+bool scrOrderDroidLoc(void);
 
 // Give a Droid an order to an object
-extern BOOL scrOrderDroidObj(void);
+bool scrOrderDroidObj(void);
 
 // Give a Droid an order with a stat
-extern BOOL scrOrderDroidStatsLoc(void);
+bool scrOrderDroidStatsLoc(void);
 
 // set the secondary state for a droid
-extern BOOL scrSetDroidSecondary(void);
+bool scrSetDroidSecondary(void);
 
 // set the secondary state for a droid
-extern BOOL scrSetGroupSecondary(void);
+bool scrSetGroupSecondary(void);
 
 // initialise iterating a cluster
-extern BOOL scrInitIterateCluster(void);
+bool scrInitIterateCluster(void);
 
 // iterate a cluster
-extern BOOL scrIterateCluster(void);
+bool scrIterateCluster(void);
 
 // add a droid to a commander
-extern BOOL scrCmdDroidAddDroid(void);
+bool scrCmdDroidAddDroid(void);
 
 // types for structure targets
 using SCR_STRUCT_TAR = enum _scr_struct_tar
@@ -123,50 +123,50 @@ using SCR_DROID_TAR = enum _scr_droid_tar
 };
 
 // reset the structure preferences
-BOOL scrResetStructTargets(void);
+bool scrResetStructTargets(void);
 // reset the droid preferences
-BOOL scrResetDroidTargets(void);
+bool scrResetDroidTargets(void);
 // set prefered structure target types
-BOOL scrSetStructTarPref(void);
+bool scrSetStructTarPref(void);
 // set structure target ignore types
-BOOL scrSetStructTarIgnore(void);
+bool scrSetStructTarIgnore(void);
 // set prefered droid target types
-BOOL scrSetDroidTarPref(void);
+bool scrSetDroidTarPref(void);
 // set droid target ignore types
-BOOL scrSetDroidTarIgnore(void);
+bool scrSetDroidTarIgnore(void);
 // get a structure target in an area using the preferences
-BOOL scrStructTargetInArea(void);
+bool scrStructTargetInArea(void);
 // get a structure target on the map using the preferences
-BOOL scrStructTargetOnMap(void);
+bool scrStructTargetOnMap(void);
 // get a droid target in an area using the preferences
-BOOL scrDroidTargetInArea(void);
+bool scrDroidTargetInArea(void);
 // get a droid target on the map using the preferences
-BOOL scrDroidTargetOnMap(void);
+bool scrDroidTargetOnMap(void);
 // get a target from a cluster using the preferences
-BOOL scrTargetInCluster(void);
+bool scrTargetInCluster(void);
 
 // Skirmish funcs may99
 
 // choose and do research
-BOOL scrSkDoResearch(void);
+bool scrSkDoResearch(void);
 
 // find the human players
-BOOL scrSkLocateEnemy(void);
+bool scrSkLocateEnemy(void);
 
 // check a template
-BOOL scrSkCanBuildTemplate(void);
+bool scrSkCanBuildTemplate(void);
 
 // check for vtol availability
-BOOL scrSkVtolEnableCheck(void);
+bool scrSkVtolEnableCheck(void);
 
 // check capacity
-BOOL scrSkGetFactoryCapacity(void);
+bool scrSkGetFactoryCapacity(void);
 
 // help/hinder player.
-BOOL scrSkDifficultyModifier(void);
+bool scrSkDifficultyModifier(void);
 
 // pick good spots.
-BOOL scrSkDefenseLocation(void);
+bool scrSkDefenseLocation(void);
 
 // line build.
 //BOOL scrSkOrderDroidLineBuild(void);

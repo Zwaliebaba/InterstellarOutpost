@@ -13,16 +13,16 @@
 */
 
 extern uint8_t PlayerColour[MAX_PLAYERS];// = {0,1,2,3,4,5,6,7}
-extern void initPlayerColours(void);
-extern BOOL setPlayerColour(UDWORD player, UDWORD col);
-extern uint8_t getPlayerColour(UDWORD pl);
+void initPlayerColours(void);
+bool setPlayerColour(uint32_t player, uint32_t col);
+uint8_t getPlayerColour(uint32_t pl);
 
-extern UDWORD getComponentDroidRadius(DROID* psDroid);
-extern UDWORD getComponentDroidTemplateRadius(DROID_TEMPLATE* psDroid);
-extern UDWORD getComponentRadius(BASE_STATS* psComponent);
-extern UDWORD getResearchRadius(BASE_STATS* Stat);
-extern UDWORD getStructureSize(STRUCTURE* psStructure);
-extern UDWORD getStructureStatSize(STRUCTURE_STATS* Stats);
+uint32_t getComponentDroidRadius(DROID* psDroid);
+uint32_t getComponentDroidTemplateRadius(DROID_TEMPLATE* psDroid);
+uint32_t getComponentRadius(BASE_STATS* psComponent);
+uint32_t getResearchRadius(BASE_STATS* Stat);
+uint32_t getStructureSize(STRUCTURE* psStructure);
+uint32_t getStructureStatSize(STRUCTURE_STATS* Stats);
 
 //#ifdef _WIN32
 #define OBJECT_RADIUS				(128)
@@ -38,18 +38,18 @@ extern UDWORD getStructureStatSize(STRUCTURE_STATS* Stats);
 //#endif
 
 #define TOWER_HEIGHT    100
-extern UDWORD getStructureStatHeight(STRUCTURE_STATS* psStat);
+uint32_t getStructureStatHeight(STRUCTURE_STATS* psStat);
 
-extern void displayIMDButton(iIMDShape* IMDShape, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-extern void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-extern void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-extern void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-extern void displayResearchButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-extern void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-extern void displayComponentButtonObject(DROID* psDroid, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-extern void displayComponentObject(BASE_OBJECT* psObj);
+void displayIMDButton(iIMDShape* IMDShape, iVector* Rotation, iVector* Position, bool RotXYZ, int32_t scale);
+void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* Position, bool RotXYZ, int32_t scale);
+void displayStructureStatButton(STRUCTURE_STATS* Stats, uint32_t Player, iVector* Rotation, iVector* Position, bool RotXYZ, int32_t scale);
+void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, bool RotXYZ, int32_t scale);
+void displayResearchButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, bool RotXYZ, int32_t scale);
+void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotation, iVector* Position, bool RotXYZ, int32_t scale);
+void displayComponentButtonObject(DROID* psDroid, iVector* Rotation, iVector* Position, bool RotXYZ, int32_t scale);
+void displayComponentObject(BASE_OBJECT* psObj);
 
-extern void compPersonToBits(DROID* psDroid);
+void compPersonToBits(DROID* psDroid);
 
 /* Pass in the stats you're interested in and the COMPONENT - double reference, but works */
 #define PART_IMD(STATS,DROID,COMPONENT,PLAYER)	(STATS[DROID->asBits[COMPONENT].nStat].pIMD)
@@ -85,11 +85,11 @@ extern void compPersonToBits(DROID* psDroid);
 
 /* Don't know what these might be? */
 //#define PROGRAM_IMD(DROID,PLAYER)	(DROID->asProgs[0]->pIMD)
-extern BOOL leftFirst;
-extern UDWORD droidScale;	//testing only - remove when decided
-extern void updateLightLevels(void);
-extern SDWORD rescaleButtonObject(SDWORD radius, SDWORD baseScale, SDWORD baseRadius);
+extern bool leftFirst;
+extern uint32_t droidScale;	//testing only - remove when decided
+void updateLightLevels(void);
+int32_t rescaleButtonObject(int32_t radius, int32_t baseScale, int32_t baseRadius);
 
-extern void destroyFXDroid(DROID* psDroid);
+void destroyFXDroid(DROID* psDroid);
 
 #endif

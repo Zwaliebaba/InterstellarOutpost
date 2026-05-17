@@ -57,7 +57,7 @@ static OBJVAR_BLOCK* psObjVarBlock = nullptr;
 static PARAM_BLOCK* psCurrPBlock = nullptr;
 
 /* Pointer into the current code block */
-static UDWORD* ip;
+static uint32_t* ip;
 
 /* Pointer to current parameter declaration block */
 static PARAM_DECL* psCurrParamDecl = nullptr;
@@ -93,20 +93,20 @@ static FUNC_SYMBOL* psFunctions = nullptr;
 static INTERP_TYPE objVarContext = static_cast<INTERP_TYPE>(0);
 
 /* Control whether debug info is generated */
-static BOOL genDebugInfo = TRUE;
+static bool genDebugInfo = true;
 
 /* Currently defined triggers */
 static TRIGGER_SYMBOL* psTriggers;
-static UDWORD numTriggers;
+static uint32_t numTriggers;
 
 /* Currently defined events */
 static EVENT_SYMBOL* psEvents;
-static UDWORD numEvents;
+static uint32_t numEvents;
 
 /* This is true when local variables are being defined.
  * (So local variables can have the same name as global ones)
  */
-static BOOL localVariableDef = FALSE;
+static bool localVariableDef = false;
 
 /* The identifier for the current script function being defined */
 static char* pCurrFuncIdent = nullptr;
@@ -114,7 +114,7 @@ static char* pCurrFuncIdent = nullptr;
 /* A temporary store for a line number - used when
  * generating debugging info for functions, conditionals and loops.
  */
-static UDWORD debugLine;
+static uint32_t debugLine;
 
 /* The table of user types */
 TYPE_SYMBOL* asScrTypeTab;
@@ -159,7 +159,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psProg)->pCode = (UDWORD *)malloc(codeSize); \
+	(psProg)->pCode = (uint32_t *)malloc(codeSize); \
 	if ((psProg)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -191,10 +191,10 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	{ \
 		(psProg)->psArrayInfo = NULL; \
 	} \
-	(psProg)->numArrays = (UWORD)(numArys); \
+	(psProg)->numArrays = (uint16_t)(numArys); \
 	if ((numTrigs) > 0) \
 	{ \
-		(psProg)->pTriggerTab = (UWORD*)malloc(sizeof(UWORD) * ((numTrigs) + 1)); \
+		(psProg)->pTriggerTab = (uint16_t*)malloc(sizeof(uint16_t) * ((numTrigs) + 1)); \
 		if ((psProg)->pTriggerTab == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -212,21 +212,21 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 		(psProg)->pTriggerTab = NULL; \
 		(psProg)->psTriggerData = NULL; \
 	} \
-	(psProg)->pEventTab = (UWORD*)malloc(sizeof(UWORD) * ((numEvnts) + 1)); \
+	(psProg)->pEventTab = (uint16_t*)malloc(sizeof(uint16_t) * ((numEvnts) + 1)); \
 	if ((psProg)->pEventTab == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psProg)->pEventLinks = (SWORD*)malloc(sizeof(SWORD) * (numEvnts)); \
+	(psProg)->pEventLinks = (int16_t*)malloc(sizeof(int16_t) * (numEvnts)); \
 	if ((psProg)->pEventLinks == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psProg)->numGlobals = (UWORD)(numGlobs); \
-	(psProg)->numTriggers = (UWORD)(numTriggers); \
-	(psProg)->numEvents = (UWORD)(numEvnts); \
+	(psProg)->numGlobals = (uint16_t)(numGlobs); \
+	(psProg)->numTriggers = (uint16_t)(numTriggers); \
+	(psProg)->numEvents = (uint16_t)(numEvnts); \
 	(psProg)->size = (codeSize)
 
 /* Macro to allocate a code block */
@@ -237,7 +237,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psBlock)->pCode = (UDWORD *)malloc(blockSize); \
+	(psBlock)->pCode = (uint32_t *)malloc(blockSize); \
 	if ((psBlock)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -259,7 +259,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psBlock)->pCode = (UDWORD *)malloc(codeSize); \
+	(psBlock)->pCode = (uint32_t *)malloc(codeSize); \
 	if ((psBlock)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -312,13 +312,13 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psCB)->aOffsets = (UDWORD *)malloc(sizeof(SDWORD) * (num)); \
+	(psCB)->aOffsets = (uint32_t *)malloc(sizeof(int32_t) * (num)); \
 	if ((psCB)->aOffsets == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psCB)->pCode = (UDWORD *)malloc(blockSize); \
+	(psCB)->pCode = (uint32_t *)malloc(blockSize); \
 	if ((psCB)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -341,7 +341,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psBlock)->pCode = (UDWORD *)malloc(blockSize); \
+	(psBlock)->pCode = (uint32_t *)malloc(blockSize); \
 	if ((psBlock)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -363,7 +363,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psOV)->pCode = (UDWORD *)malloc(blockSize); \
+	(psOV)->pCode = (uint32_t *)malloc(blockSize); \
 	if ((psOV)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -385,7 +385,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psAV)->pCode = (UDWORD *)malloc(blockSize); \
+	(psAV)->pCode = (uint32_t *)malloc(blockSize); \
 	if ((psAV)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -412,7 +412,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	(psTSub)->time = (blockTime); \
 	if ((blockSize) > 0) \
 	{ \
-		(psTSub)->pCode = (UDWORD*)malloc(blockSize); \
+		(psTSub)->pCode = (uint32_t*)malloc(blockSize); \
 		if ((psTSub)->pCode == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -493,13 +493,13 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to put a packed opcode in a code block */
 #define PUT_PKOPCODE(ip, opcode, data) \
-	*ip = ((UDWORD)(data)) & OPCODE_DATAMASK; \
-	*ip = (((UDWORD)(opcode)) << OPCODE_SHIFT) | (*ip); \
+	*ip = ((uint32_t)(data)) & OPCODE_DATAMASK; \
+	*ip = (((uint32_t)(opcode)) << OPCODE_SHIFT) | (*ip); \
 	ip += 1
 
 /* Macro to store the data part of an INTERP_VAL in a code block */
 #define PUT_DATA(ip, data) \
-	*ip = (UDWORD)(data); \
+	*ip = (uint32_t)(data); \
 	ip += 1
 
 /* Macros to store a value in a code block */
@@ -526,18 +526,18 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to store a function pointer in a code block */
 #define PUT_FUNC(ip, func) \
-	*ip = (UDWORD)func; \
+	*ip = (uint32_t)func; \
 	ip += 1
 
 /* Macro to store a function pointer in a code block */
 #define PUT_VARFUNC(ip, func) \
-	*ip = (UDWORD)func; \
+	*ip = (uint32_t)func; \
 	ip += 1
 
 /* Macro to store a reference to a script function. */
 /* This will be converted to a program location at the link stage */
 #define PUT_SCRIPTFUNC(ip, func) \
-	*ip = (UDWORD)func; \
+	*ip = (uint32_t)func; \
 	ip += 1
 
 /* Macro to store a variable index number in a code block */
@@ -547,13 +547,13 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to store a jump offset in a code block */
 #define PUT_OFFSET(ip, offset) \
-	*((SDWORD *)ip) = (offset); \
+	*((int32_t *)ip) = (offset); \
 	ip++
 
 /* Macro to copy a code block into another code block */
 #define PUT_BLOCK(ip, psBlock) \
 	memcpy(ip, (psBlock)->pCode, (psBlock)->size); \
-	ip = (UDWORD *)(((uint8_t *)ip) + (psBlock)->size)
+	ip = (uint32_t *)(((uint8_t *)ip) + (psBlock)->size)
 
 /***********************************************************************************
  *
@@ -573,7 +573,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 			ALLOC_ERROR_ACTION; \
 		} \
 		memset((psBlock)->psDebug, 0, sizeof(SCRIPT_DEBUG) * (num));\
-		(psBlock)->debugEntries = (UWORD)(num); \
+		(psBlock)->debugEntries = (uint16_t)(num); \
 	} \
 	else \
 	{ \
@@ -596,15 +596,15 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	}
 
 /* Macro to combine the debugging information in two blocks into a third block */
-static UDWORD _dbEntry;
+static uint32_t _dbEntry;
 static SCRIPT_DEBUG* _psCurr;
-static UDWORD _baseOffset;
+static uint32_t _baseOffset;
 #define COMBINE_DEBUG(psFinal, psBlock1, psBlock2) \
 	if (genDebugInfo) \
 	{ \
 		memcpy((psFinal)->psDebug, (psBlock1)->psDebug, \
 				 sizeof(SCRIPT_DEBUG) * (psBlock1)->debugEntries); \
-		_baseOffset = (psBlock1)->size / sizeof(UDWORD); \
+		_baseOffset = (psBlock1)->size / sizeof(uint32_t); \
 		for(_dbEntry = 0; _dbEntry < (psBlock2)->debugEntries; _dbEntry++) \
 		{ \
 			_psCurr = (psFinal)->psDebug + (psBlock1)->debugEntries + _dbEntry; \
@@ -625,7 +625,7 @@ static UDWORD _baseOffset;
 			_psCurr->line = (psBlock)->psDebug[_dbEntry].line; \
 			_psCurr->offset = (psBlock)->psDebug[_dbEntry].offset + (baseOffset); \
 		} \
-		(psFinal)->debugEntries = (UWORD)((psFinal)->debugEntries + (psBlock)->debugEntries); \
+		(psFinal)->debugEntries = (uint16_t)((psFinal)->debugEntries + (psBlock)->debugEntries); \
 	}
 
 /* Macro to store a label in the debug info */
@@ -666,12 +666,12 @@ static UDWORD _baseOffset;
  */
 CODE_ERROR scriptCodeFunction(FUNC_SYMBOL* psFSymbol,		// The function being called
                               PARAM_BLOCK* psPBlock,		// The functions parameters
-                              BOOL expContext,		// Whether the function is being
+                              bool expContext,		// Whether the function is being
                               // called in an expression context
                               CODE_BLOCK** ppsCBlock)	// The generated code block
 {
-  UDWORD size, i,* ip;
-  BOOL typeError = FALSE;
+  uint32_t size, i,* ip;
+  bool typeError = false;
   char aErrorString[255];
 
   ASSERT_TEXT(psFSymbol != NULL, "ais_CodeFunction: Invalid function symbol pointer");
@@ -685,7 +685,7 @@ CODE_ERROR scriptCodeFunction(FUNC_SYMBOL* psFSymbol,		// The function being cal
     {
       sprintf(aErrorString, "Type mismatch for paramter %d", i);
       scr_error(aErrorString);
-      typeError = TRUE;
+      typeError = true;
     }
 
   /* Check the number of parameters matches that expected */
@@ -746,8 +746,8 @@ CODE_ERROR scriptCodeCallbackParams(CALLBACK_SYMBOL* psCBSymbol,	// The callback
                                     PARAM_BLOCK* psPBlock,		// The callbacks parameters
                                     TRIGGER_DECL** ppsTDecl)		// The generated code block
 {
-  UDWORD size, i,* ip;
-  BOOL typeError = FALSE;
+  uint32_t size, i,* ip;
+  bool typeError = false;
   char aErrorString[255];
 
   ASSERT_TEXT(ppsTDecl != NULL, "scriptCodeCallbackParams: Invalid generated code block pointer");
@@ -759,7 +759,7 @@ CODE_ERROR scriptCodeCallbackParams(CALLBACK_SYMBOL* psCBSymbol,	// The callback
     {
       sprintf(aErrorString, "Type mismatch for paramter %d", i);
       scr_error(aErrorString);
-      typeError = TRUE;
+      typeError = true;
     }
 
   /* Check the number of parameters matches that expected */
@@ -806,7 +806,7 @@ CODE_ERROR scriptCodeAssignment(VAR_SYMBOL* psVariable,	// The variable to assig
                                 // assign
                                 CODE_BLOCK** ppsBlock)		// Generated code
 {
-  SDWORD size;
+  int32_t size;
 
   ASSERT_TEXT(psVariable != NULL, "scriptCodeAssignment: Invalid variable symbol pointer");
       ASSERT_TEXT(ppsBlock != NULL, "scriptCodeAssignment: Invalid generated code block pointer");
@@ -1021,7 +1021,7 @@ CODE_ERROR scriptCodeArrayGet(ARRAY_BLOCK* psVariable,// The variable to get fro
 CODE_ERROR scriptCodeConditional(COND_BLOCK* psCondBlock,	// The intermediate conditional code
                                  CODE_BLOCK** ppsBlock)		// The final conditional code
 {
-  UDWORD i;
+  uint32_t i;
 
       ASSERT_TEXT(ppsBlock != NULL, "scriptCodeConditional: Invalid generated code block pointer");
 
@@ -1040,7 +1040,7 @@ CODE_ERROR scriptCodeConditional(COND_BLOCK* psCondBlock,	// The intermediate co
   for (i = 0; i < psCondBlock->numOffsets; i++)
   {
     ip = (*ppsBlock)->pCode + psCondBlock->aOffsets[i];
-    *ip = ((*ppsBlock)->size / sizeof(UDWORD)) - (ip - (*ppsBlock)->pCode);
+    *ip = ((*ppsBlock)->size / sizeof(uint32_t)) - (ip - (*ppsBlock)->pCode);
     *ip = (OP_JUMP << OPCODE_SHIFT) | ((*ip) & OPCODE_DATAMASK);
   }
 
@@ -1076,7 +1076,7 @@ CODE_ERROR scriptCodeBinaryOperator(CODE_BLOCK* psFirst,	// Code for first param
                                     OPCODE opcode,		// Operator function
                                     CODE_BLOCK** ppsBlock) // Generated code
 {
-  ALLOC_BLOCK(*ppsBlock, psFirst->size + psSecond->size + sizeof(UDWORD));
+  ALLOC_BLOCK(*ppsBlock, psFirst->size + psSecond->size + sizeof(uint32_t));
   ip = (*ppsBlock)->pCode;
 
   /* Copy the already generated bits of code into the code block */
@@ -1159,7 +1159,7 @@ CODE_ERROR scriptCodeConstant(CONST_SYMBOL* psConst,	// The object variable symb
   ASSERT_TEXT(psConst != NULL, "scriptCodeConstant: Invalid constant symbol pointer");
   ASSERT_TEXT(ppsBlock != NULL, "scriptCodeConstant: Invalid generated code block pointer");
 
-  ALLOC_BLOCK(*ppsBlock, sizeof(OPCODE) + sizeof(UDWORD));
+  ALLOC_BLOCK(*ppsBlock, sizeof(OPCODE) + sizeof(uint32_t));
   ip = (*ppsBlock)->pCode;
   (*ppsBlock)->type = psConst->type;
 
@@ -1188,7 +1188,7 @@ CODE_ERROR scriptCodeConstant(CONST_SYMBOL* psConst,	// The object variable symb
 CODE_ERROR scriptCodeVarGet(VAR_SYMBOL* psVariable,	// The object variable symbol
                             CODE_BLOCK** ppsBlock)		// Generated code
 {
-  SDWORD size;
+  int32_t size;
 
   size = sizeof(OPCODE);
   if (psVariable->storage == ST_EXTERN)
@@ -1231,9 +1231,9 @@ CODE_ERROR scriptCodeVarGet(VAR_SYMBOL* psVariable,	// The object variable symbo
 CODE_ERROR scriptCodeVarRef(VAR_SYMBOL* psVariable,	// The object variable symbol
                             PARAM_BLOCK** ppsBlock)		// Generated code
 {
-  SDWORD size;
+  int32_t size;
 
-  size = sizeof(OPCODE) + sizeof(SDWORD);
+  size = sizeof(OPCODE) + sizeof(int32_t);
   ALLOC_PBLOCK(*ppsBlock, size, 1);
   ip = (*ppsBlock)->pCode;
   (*ppsBlock)->aParams[0] = static_cast<INTERP_TYPE>((int)psVariable->type | VAL_REF);
@@ -1266,7 +1266,7 @@ CODE_ERROR scriptCodeVarRef(VAR_SYMBOL* psVariable,	// The object variable symbo
 CODE_ERROR scriptCodeTrigger(char* pIdent, CODE_BLOCK* psCode)
 {
   CODE_BLOCK* psNewBlock;
-  UDWORD line;
+  uint32_t line;
   char* pDummy;
 
   pIdent = pIdent;
@@ -1283,7 +1283,7 @@ CODE_ERROR scriptCodeTrigger(char* pIdent, CODE_BLOCK* psCode)
   if (genDebugInfo)
   {
     /* Add debugging info for the EXIT instruction */
-    scriptGetErrorData((SDWORD*)&line, &pDummy);
+    scriptGetErrorData((int32_t*)&line, &pDummy);
     psNewBlock->psDebug[psNewBlock->debugEntries].line = line;
     psNewBlock->psDebug[psNewBlock->debugEntries].offset = ip - psNewBlock->pCode;
     psNewBlock->debugEntries ++;
@@ -1303,7 +1303,7 @@ CODE_ERROR scriptCodeTrigger(char* pIdent, CODE_BLOCK* psCode)
 CODE_ERROR scriptCodeEvent(EVENT_SYMBOL* psEvent, TRIGGER_SYMBOL* psTrig, CODE_BLOCK* psCode)
 {
   CODE_BLOCK* psNewBlock;
-  UDWORD line;
+  uint32_t line;
   char* pDummy;
 
   // Have to add the exit code to the end of the event
@@ -1318,7 +1318,7 @@ CODE_ERROR scriptCodeEvent(EVENT_SYMBOL* psEvent, TRIGGER_SYMBOL* psTrig, CODE_B
   if (genDebugInfo)
   {
     /* Add debugging info for the EXIT instruction */
-    scriptGetErrorData((SDWORD*)&line, &pDummy);
+    scriptGetErrorData((int32_t*)&line, &pDummy);
     psNewBlock->psDebug[psNewBlock->debugEntries].line = line;
     psNewBlock->psDebug[psNewBlock->debugEntries].offset = ip - psNewBlock->pCode;
     psNewBlock->debugEntries ++;
@@ -1362,9 +1362,9 @@ static void scriptStoreVarTypes(VAR_SYMBOL* psVar)
 using YYSTYPE = union YYSTYPE
 {
   /* Types returned by the lexer */
-  BOOL bval;
+  bool bval;
   /*	float			fval; */
-  SDWORD ival;
+  int32_t ival;
   char* sval;
   INTERP_TYPE tval;
   STORAGE_TYPE stype;
@@ -1869,7 +1869,7 @@ static void scriptResetTables(void)
 }
 
 /* Compile a script program */
-BOOL scriptCompile(const char* pData, UDWORD fileSize, SCRIPT_CODE** ppsProg, SCR_DEBUGTYPE debugType)
+bool scriptCompile(const char* pData, uint32_t fileSize, SCRIPT_CODE** ppsProg, SCR_DEBUGTYPE debugType)
 {
   // Tell lex about the input buffer
   scriptSetInputBuffer(pData, fileSize);
@@ -1877,18 +1877,18 @@ BOOL scriptCompile(const char* pData, UDWORD fileSize, SCRIPT_CODE** ppsProg, SC
   scriptResetTables();
   psFinalProg = nullptr;
   if (debugType == SCR_DEBUGINFO)
-    genDebugInfo = TRUE;
+    genDebugInfo = true;
   else
-    genDebugInfo = FALSE;
+    genDebugInfo = false;
 
   if (scr_parse() != 0)
-    return FALSE;
+    return false;
 
   scriptResetTables();
 
   *ppsProg = psFinalProg;
 
-  return TRUE;
+  return true;
 }
 
 /* A simple error reporting routine */
@@ -1911,19 +1911,19 @@ void scr_error(const char* pMessage, ...)
 }
 
 /* Look up a type symbol */
-BOOL scriptLookUpType(char* pIdent, INTERP_TYPE* pType)
+bool scriptLookUpType(char* pIdent, INTERP_TYPE* pType)
 {
-  UDWORD i;
+  uint32_t i;
 
   if (asScrTypeTab)
     for (i = 0; asScrTypeTab[i].typeID != 0; i++)
       if (strcmp(asScrTypeTab[i].pIdent, pIdent) == 0)
       {
         *pType = static_cast<INTERP_TYPE>(asScrTypeTab[i].typeID);
-        return TRUE;
+        return true;
       }
 
-  return FALSE;
+  return false;
 }
 
 /* Add a new variable symbol.
@@ -1931,17 +1931,17 @@ BOOL scriptLookUpType(char* pIdent, INTERP_TYPE* pType)
  * otherwise a global variable symbol is defined.
  */
 //BOOL scriptAddVariable(STRING *pIdent, INTERP_TYPE type, STORAGE_TYPE storage, SDWORD elements)
-BOOL scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent)
+bool scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent)
 {
   VAR_SYMBOL* psNew;
-  SDWORD i;//, size;
+  int32_t i;//, size;
 
   /* Allocate the memory for the symbol structure */
   psNew = static_cast<VAR_SYMBOL*>(malloc(sizeof(VAR_SYMBOL)));
   if (psNew == nullptr)
   {
     scr_error("Out of memory");
-    return FALSE;
+    return false;
   }
   psNew->pIdent = psVarIdent->pIdent; //(STRING *)malloc(strlen(pIdent) + 1);
   /*	if (psNew->pIdent == NULL)
@@ -1979,11 +1979,11 @@ BOOL scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent)
     psGlobalArrays = psNew;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Look up a variable symbol */
-BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
+bool scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
 {
   VAR_SYMBOL* psCurr;
 
@@ -1993,7 +1993,7 @@ BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
       if (interpCheckEquiv(psCurr->objType, objVarContext) && strcmp(psCurr->pIdent, pIdent) == 0)
       {
         *ppsSym = psCurr;
-        return TRUE;
+        return true;
       }
 
   /* See if the symbol is an external variable */
@@ -2002,7 +2002,7 @@ BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
       if (strcmp(psCurr->pIdent, pIdent) == 0)
       {
         *ppsSym = psCurr;
-        return TRUE;
+        return true;
       }
 
   /* See if the symbol is in the local variable list */
@@ -2010,7 +2010,7 @@ BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
     if (strcmp(psCurr->pIdent, pIdent) == 0)
     {
       *ppsSym = psCurr;
-      return TRUE;
+      return true;
     }
 
   /* See if the symbol is in the global variable list.
@@ -2023,23 +2023,23 @@ BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
       if (strcmp(psCurr->pIdent, pIdent) == 0)
       {
         *ppsSym = psCurr;
-        return TRUE;
+        return true;
       }
     for (psCurr = psGlobalArrays; psCurr != nullptr; psCurr = psCurr->psNext)
       if (strcmp(psCurr->pIdent, pIdent) == 0)
       {
         *ppsSym = psCurr;
-        return TRUE;
+        return true;
       }
   }
 
   /* Failed to find the variable */
   *ppsSym = nullptr;
-  return FALSE;
+  return false;
 }
 
 /* Add a new trigger symbol */
-BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
+bool scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, uint32_t line)
 {
   TRIGGER_SYMBOL* psTrigger,* psCurr,* psPrev;
 
@@ -2048,22 +2048,22 @@ BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
   if (!psTrigger)
   {
     scr_error("Out of memory");
-    return FALSE;
+    return false;
   }
   psTrigger->pIdent = static_cast<char*>(malloc(strlen(pIdent) + 1));
   if (!psTrigger->pIdent)
   {
     scr_error("Out of memory");
-    return FALSE;
+    return false;
   }
   strcpy(psTrigger->pIdent, pIdent);
   if (psDecl->size > 0)
   {
-    psTrigger->pCode = static_cast<UDWORD*>(malloc(psDecl->size));
+    psTrigger->pCode = static_cast<uint32_t*>(malloc(psDecl->size));
     if (!psTrigger->pCode)
     {
       scr_error("Out of memory");
-      return FALSE;
+      return false;
     }
     memcpy(psTrigger->pCode, psDecl->pCode, psDecl->size);
   }
@@ -2098,11 +2098,11 @@ BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
   else
     psTriggers = psTrigger;
 
-  return TRUE;
+  return true;
 }
 
 /* Lookup a trigger symbol */
-BOOL scriptLookUpTrigger(char* pIdent, TRIGGER_SYMBOL** ppsTrigger)
+bool scriptLookUpTrigger(char* pIdent, TRIGGER_SYMBOL** ppsTrigger)
 {
   TRIGGER_SYMBOL* psCurr;
 
@@ -2110,31 +2110,31 @@ BOOL scriptLookUpTrigger(char* pIdent, TRIGGER_SYMBOL** ppsTrigger)
     if (strcmp(pIdent, psCurr->pIdent) == 0)
     {
       *ppsTrigger = psCurr;
-      return TRUE;
+      return true;
     }
 
-  return FALSE;
+  return false;
 }
 
 /* Lookup a callback trigger symbol */
-BOOL scriptLookUpCallback(char* pIdent, CALLBACK_SYMBOL** ppsCallback)
+bool scriptLookUpCallback(char* pIdent, CALLBACK_SYMBOL** ppsCallback)
 {
   CALLBACK_SYMBOL* psCurr;
 
   if (!asScrCallbackTab)
-    return FALSE;
+    return false;
 
   for (psCurr = asScrCallbackTab; psCurr->type != 0; psCurr += 1)
     if (strcmp(pIdent, psCurr->pIdent) == 0)
     {
       *ppsCallback = psCurr;
-      return TRUE;
+      return true;
     }
-  return FALSE;
+  return false;
 }
 
 /* Add a new event symbol */
-BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
+bool scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
 {
   EVENT_SYMBOL* psEvent,* psCurr,* psPrev;
 
@@ -2143,13 +2143,13 @@ BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
   if (!psEvent)
   {
     scr_error("Out of memory");
-    return FALSE;
+    return false;
   }
   psEvent->pIdent = static_cast<char*>(malloc(strlen(pIdent) + 1));
   if (!psEvent->pIdent)
   {
     scr_error("Out of memory");
-    return FALSE;
+    return false;
   }
   strcpy(psEvent->pIdent, pIdent);
   psEvent->pCode = nullptr;
@@ -2170,18 +2170,18 @@ BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
 
   *ppsEvent = psEvent;
 
-  return TRUE;
+  return true;
 }
 
 // Add the code to a defined event
-BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger)
+bool scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, int32_t trigger)
 {
   // Store the event code
-  psEvent->pCode = static_cast<UDWORD*>(malloc(psCode->size));
+  psEvent->pCode = static_cast<uint32_t*>(malloc(psCode->size));
   if (!psEvent->pCode)
   {
     scr_error("Out of memory");
-    return FALSE;
+    return false;
   }
   memcpy(psEvent->pCode, psCode->pCode, psCode->size);
   psEvent->size = psCode->size;
@@ -2194,7 +2194,7 @@ BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger
     if (!psEvent->psDebug)
     {
       scr_error("Out of memory");
-      return FALSE;
+      return false;
     }
     memcpy(psEvent->psDebug, psCode->psDebug, sizeof(SCRIPT_DEBUG) * psCode->debugEntries);
     psEvent->debugEntries = psCode->debugEntries;
@@ -2205,11 +2205,11 @@ BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger
     psEvent->psDebug = nullptr;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Lookup an event symbol */
-BOOL scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
+bool scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
 {
   EVENT_SYMBOL* psCurr;
 
@@ -2217,14 +2217,14 @@ BOOL scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
     if (strcmp(pIdent, psCurr->pIdent) == 0)
     {
       *ppsEvent = psCurr;
-      return TRUE;
+      return true;
     }
 
-  return FALSE;
+  return false;
 }
 
 /* Look up a constant variable symbol */
-BOOL scriptLookUpConstant(char* pIdent, CONST_SYMBOL** ppsSym)
+bool scriptLookUpConstant(char* pIdent, CONST_SYMBOL** ppsSym)
 {
   CONST_SYMBOL* psCurr;
 
@@ -2234,16 +2234,16 @@ BOOL scriptLookUpConstant(char* pIdent, CONST_SYMBOL** ppsSym)
       if (strcmp(psCurr->pIdent, pIdent) == 0)
       {
         *ppsSym = psCurr;
-        return TRUE;
+        return true;
       }
 
-  return FALSE;
+  return false;
 }
 
 /* Look up a function symbol */
-BOOL scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym)
+bool scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym)
 {
-  UDWORD i;
+  uint32_t i;
   FUNC_SYMBOL* psCurr;
 
   /* See if the function is defined as an instinct function */
@@ -2252,7 +2252,7 @@ BOOL scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym)
       if (strcmp(asScrInstinctTab[i].pIdent, pIdent) == 0)
       {
         *ppsSym = asScrInstinctTab + i;
-        return TRUE;
+        return true;
       }
 
   /* See if the function is defined as a script function */
@@ -2260,19 +2260,19 @@ BOOL scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym)
     if (strcmp(psCurr->pIdent, pIdent) == 0)
     {
       *ppsSym = psCurr;
-      return TRUE;
+      return true;
     }
 
   /* Failed to find the indentifier */
   *ppsSym = nullptr;
-  return FALSE;
+  return false;
 }
 
 /* Set the type table */
 void scriptSetTypeTab(TYPE_SYMBOL* psTypeTab)
 {
 #ifdef _DEBUG
-  SDWORD i;
+  int32_t i;
   INTERP_TYPE type;
 
   for (i = 0, type = VAL_USERTYPESTART; psTypeTab[i].typeID != 0; i++)
@@ -2301,7 +2301,7 @@ void scriptSetConstTab(CONST_SYMBOL* psConstTab) { asScrConstantTab = psConstTab
 void scriptSetCallbackTab(CALLBACK_SYMBOL* psCallTab)
 {
 #ifdef _DEBUG
-  SDWORD i;
+  int32_t i;
   TRIGGER_TYPE type;
 
   for (i = 0, type = TR_CALLBACKSTART; psCallTab[i].type != 0; i++)
@@ -2473,13 +2473,13 @@ yyEncore:
     case YYr2:
       {	/* script :  header var_list $1 trigger_list event_list */
 
-        SDWORD size, debug, i, dimension, arraySize, totalArraySize;
-        SDWORD numArrays;
-        UDWORD base;
+        int32_t size, debug, i, dimension, arraySize, totalArraySize;
+        int32_t numArrays;
+        uint32_t base;
         VAR_SYMBOL* psCurr;
         TRIGGER_SYMBOL* psTrig;
         EVENT_SYMBOL* psEvent;
-        UDWORD numVars;
+        uint32_t numVars;
 
         // Calculate the code size
         size = 0;
@@ -2518,7 +2518,7 @@ yyEncore:
         for (psTrig = psTriggers; psTrig; psTrig = psTrig->psNext)
         {
           // Store the trigger offset
-          psFinalProg->pTriggerTab[i] = static_cast<UWORD>(ip - psFinalProg->pCode);
+          psFinalProg->pTriggerTab[i] = static_cast<uint16_t>(ip - psFinalProg->pCode);
           if (psTrig->pCode != nullptr)
           {
             // Store the label
@@ -2527,17 +2527,17 @@ yyEncore:
             APPEND_DEBUG(psFinalProg, ip - psFinalProg->pCode, psTrig);
             // Store the code
             PUT_BLOCK(ip, psTrig);
-            psFinalProg->psTriggerData[i].code = TRUE;
+            psFinalProg->psTriggerData[i].code = true;
           }
           else
-            psFinalProg->psTriggerData[i].code = FALSE;
+            psFinalProg->psTriggerData[i].code = false;
           // Store the data
-          psFinalProg->psTriggerData[i].type = static_cast<UWORD>(psTrig->type);
+          psFinalProg->psTriggerData[i].type = static_cast<uint16_t>(psTrig->type);
           psFinalProg->psTriggerData[i].time = psTrig->time;
           i = i + 1;
         }
         // Note the end of the final trigger
-        psFinalProg->pTriggerTab[i] = static_cast<UWORD>(ip - psFinalProg->pCode);
+        psFinalProg->pTriggerTab[i] = static_cast<uint16_t>(ip - psFinalProg->pCode);
 
         // Add the event code
         i = 0;
@@ -2551,9 +2551,9 @@ yyEncore:
           }
 
           // Store the event offset
-          psFinalProg->pEventTab[i] = static_cast<UWORD>(ip - psFinalProg->pCode);
+          psFinalProg->pEventTab[i] = static_cast<uint16_t>(ip - psFinalProg->pCode);
           // Store the trigger link
-          psFinalProg->pEventLinks[i] = static_cast<SWORD>(psEvent->trigger);
+          psFinalProg->pEventLinks[i] = static_cast<int16_t>(psEvent->trigger);
           // Store the label
           DEBUG_LABEL(psFinalProg, psFinalProg->debugEntries, psEvent->pIdent);
           // Store debug info
@@ -2563,7 +2563,7 @@ yyEncore:
           i = i + 1;
         }
         // Note the end of the final event
-        psFinalProg->pEventTab[i] = static_cast<UWORD>(ip - psFinalProg->pCode);
+        psFinalProg->pEventTab[i] = static_cast<uint16_t>(ip - psFinalProg->pCode);
 
         // Allocate debug info for the variables if necessary
         if (genDebugInfo)
@@ -2867,11 +2867,11 @@ yyEncore:
     case YYr29:
       {	/* trigger_decl :  TRIGGER IDENT '(' trigger_subdecl ')' ';' */
 
-        SDWORD line;
+        int32_t line;
         char* pDummy;
 
         scriptGetErrorData(&line, &pDummy);
-        if (!scriptAddTrigger(yypvt[-4].sval, yypvt[-2].tdecl, static_cast<UDWORD>(line))) { YYABORT; }
+        if (!scriptAddTrigger(yypvt[-4].sval, yypvt[-2].tdecl, static_cast<uint32_t>(line))) { YYABORT; }
         FREE_TSUBDECL(yypvt[-2].tdecl);
       }
       break;
@@ -2908,7 +2908,7 @@ yyEncore:
 
         // Get the line for the implicit trigger declaration
         char* pDummy;
-        scriptGetErrorData((SDWORD*)&debugLine, &pDummy);
+        scriptGetErrorData((int32_t*)&debugLine, &pDummy);
       }
       break;
 
@@ -2964,7 +2964,7 @@ yyEncore:
         PUT_BLOCK(ip, yypvt[-1].cblock);
         PUT_BLOCK(ip, yypvt[0].cblock);
         PUT_DEBUG(psCurrBlock, yypvt[-1].cblock);
-        APPEND_DEBUG(psCurrBlock, yypvt[-1].cblock->size / sizeof(UDWORD), yypvt[0].cblock);
+        APPEND_DEBUG(psCurrBlock, yypvt[-1].cblock->size / sizeof(uint32_t), yypvt[0].cblock);
         FREE_DEBUG(yypvt[-1].cblock);
         FREE_DEBUG(yypvt[0].cblock);
         FREE_BLOCK(yypvt[-1].cblock);
@@ -2977,14 +2977,14 @@ yyEncore:
     case YYr42:
       {	/* statement :  assignment ';' */
 
-        UDWORD line;
+        uint32_t line;
         char* pDummy;
 
         if (genDebugInfo)
         {
           ALLOC_DEBUG(yypvt[-1].cblock, 1);
           yypvt[-1].cblock->psDebug[0].offset = 0;
-          scriptGetErrorData((SDWORD*)&line, &pDummy);
+          scriptGetErrorData((int32_t*)&line, &pDummy);
           yypvt[-1].cblock->psDebug[0].line = line;
         }
 
@@ -2995,7 +2995,7 @@ yyEncore:
     case YYr43:
       {	/* statement :  func_call ';' */
 
-        UDWORD line;
+        uint32_t line;
         char* pDummy;
 
         DBP0(("[compile] func_call\n"));
@@ -3004,7 +3004,7 @@ yyEncore:
         {
           ALLOC_DEBUG(yypvt[-1].cblock, 1);
           yypvt[-1].cblock->psDebug[0].offset = 0;
-          scriptGetErrorData((SDWORD*)&line, &pDummy);
+          scriptGetErrorData((int32_t*)&line, &pDummy);
           yypvt[-1].cblock->psDebug[0].line = line;
         }
 
@@ -3029,7 +3029,7 @@ yyEncore:
     case YYr46:
       {	/* statement :  EXIT ';' */
 
-        UDWORD line;
+        uint32_t line;
         char* pDummy;
 
         ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE));
@@ -3041,7 +3041,7 @@ yyEncore:
         if (genDebugInfo)
         {
           psCurrBlock->psDebug[0].offset = 0;
-          scriptGetErrorData((SDWORD*)&line, &pDummy);
+          scriptGetErrorData((int32_t*)&line, &pDummy);
           psCurrBlock->psDebug[0].line = line;
         }
 
@@ -3052,7 +3052,7 @@ yyEncore:
     case YYr47:
       {	/* statement :  PAUSE '(' INTEGER ')' ';' */
 
-        UDWORD line;
+        uint32_t line;
         char* pDummy;
 
         // can only have a positive pause
@@ -3071,7 +3071,7 @@ yyEncore:
         if (genDebugInfo)
         {
           psCurrBlock->psDebug[0].offset = 0;
-          scriptGetErrorData((SDWORD*)&line, &pDummy);
+          scriptGetErrorData((int32_t*)&line, &pDummy);
           psCurrBlock->psDebug[0].line = line;
         }
 
@@ -3234,7 +3234,7 @@ yyEncore:
 
         DBP0(("[compile] NUM_FUNC\n"));
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, false, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3246,7 +3246,7 @@ yyEncore:
 
         DBP0(("[compile] BOOL_FUNC\n"));
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, false, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3258,7 +3258,7 @@ yyEncore:
 
         DBP0(("[compile] USER_FUNC\n"));
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, false, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3270,7 +3270,7 @@ yyEncore:
 
         DBP0(("[compile] OBJ_FUNC\n"));
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, false, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3282,7 +3282,7 @@ yyEncore:
 
         DBP0(("[compile] FUNC\n"));
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, false, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3292,7 +3292,7 @@ yyEncore:
     case YYr65:
       {	/* param_list :  */
 
-        ALLOC_PBLOCK(psCurrPBlock, sizeof(UDWORD), 1);
+        ALLOC_PBLOCK(psCurrPBlock, sizeof(uint32_t), 1);
         psCurrPBlock->size = 0;
         psCurrPBlock->numParams = 0;
 
@@ -3437,11 +3437,11 @@ yyEncore:
         PUT_BLOCK(ip, yypvt[-2].condBlock);
         PUT_BLOCK(ip, yypvt[0].condBlock);
 
-        memcpy(psCondBlock->aOffsets, yypvt[-2].condBlock->aOffsets, yypvt[-2].condBlock->numOffsets * sizeof(SDWORD));
+        memcpy(psCondBlock->aOffsets, yypvt[-2].condBlock->aOffsets, yypvt[-2].condBlock->numOffsets * sizeof(int32_t));
         psCondBlock->numOffsets = yypvt[-2].condBlock->numOffsets;
 
         PUT_DEBUG(psCondBlock, yypvt[-2].condBlock);
-        APPEND_DEBUG(psCondBlock, yypvt[-2].condBlock->size / sizeof(UDWORD), yypvt[0].condBlock);
+        APPEND_DEBUG(psCondBlock, yypvt[-2].condBlock->size / sizeof(uint32_t), yypvt[0].condBlock);
 
         FREE_DEBUG(yypvt[-2].condBlock);
         FREE_DEBUG(yypvt[0].condBlock);
@@ -3473,12 +3473,12 @@ yyEncore:
         PUT_BLOCK(ip, yypvt[-2].condBlock);
         PUT_BLOCK(ip, yypvt[0].condBlock);
 
-        memcpy(psCondBlock->aOffsets, yypvt[-2].condBlock->aOffsets, yypvt[-2].condBlock->numOffsets * sizeof(SDWORD));
-        psCondBlock->aOffsets[yypvt[-2].condBlock->numOffsets] = yypvt[0].condBlock->aOffsets[0] + yypvt[-2].condBlock->size / sizeof(UDWORD);
+        memcpy(psCondBlock->aOffsets, yypvt[-2].condBlock->aOffsets, yypvt[-2].condBlock->numOffsets * sizeof(int32_t));
+        psCondBlock->aOffsets[yypvt[-2].condBlock->numOffsets] = yypvt[0].condBlock->aOffsets[0] + yypvt[-2].condBlock->size / sizeof(uint32_t);
         psCondBlock->numOffsets = yypvt[-2].condBlock->numOffsets + 1;
 
         PUT_DEBUG(psCondBlock, yypvt[-2].condBlock);
-        APPEND_DEBUG(psCondBlock, yypvt[-2].condBlock->size / sizeof(UDWORD), yypvt[0].condBlock);
+        APPEND_DEBUG(psCondBlock, yypvt[-2].condBlock->size / sizeof(uint32_t), yypvt[0].condBlock);
 
         FREE_DEBUG(yypvt[-2].condBlock);
         FREE_DEBUG(yypvt[0].condBlock);
@@ -3511,7 +3511,7 @@ yyEncore:
 
         char* pDummy;
 
-        scriptGetErrorData((SDWORD*)&debugLine, &pDummy);
+        scriptGetErrorData((int32_t*)&debugLine, &pDummy);
       }
       break;
 
@@ -3525,7 +3525,7 @@ yyEncore:
         PUT_BLOCK(ip, yypvt[-5].cblock);
         FREE_BLOCK(yypvt[-5].cblock);
 
-        PUT_PKOPCODE(ip, OP_JUMPFALSE, (yypvt[-1].cblock->size / sizeof(UDWORD)) + 2);
+        PUT_PKOPCODE(ip, OP_JUMPFALSE, (yypvt[-1].cblock->size / sizeof(uint32_t)) + 2);
 
         if (genDebugInfo)
         {
@@ -3552,7 +3552,7 @@ yyEncore:
 
         char* pDummy;
 
-        scriptGetErrorData((SDWORD*)&debugLine, &pDummy);
+        scriptGetErrorData((int32_t*)&debugLine, &pDummy);
       }
       break;
 
@@ -3566,7 +3566,7 @@ yyEncore:
         PUT_BLOCK(ip, yypvt[-5].cblock);
         FREE_BLOCK(yypvt[-5].cblock);
 
-        PUT_PKOPCODE(ip, OP_JUMPFALSE, (yypvt[-1].cblock->size / sizeof(UDWORD)) + 2);
+        PUT_PKOPCODE(ip, OP_JUMPFALSE, (yypvt[-1].cblock->size / sizeof(uint32_t)) + 2);
 
         if (genDebugInfo)
         {
@@ -3580,7 +3580,7 @@ yyEncore:
         FREE_DEBUG(yypvt[-1].cblock);
         FREE_BLOCK(yypvt[-1].cblock);
 
-        PUT_PKOPCODE(ip, OP_JUMP, static_cast<SWORD>(-static_cast<SWORD>(psCurrBlock->size / sizeof(UDWORD)) + 1));
+        PUT_PKOPCODE(ip, OP_JUMP, static_cast<int16_t>(-static_cast<int16_t>(psCurrBlock->size / sizeof(uint32_t)) + 1));
 
         yyval.cblock = psCurrBlock;
       }
@@ -3652,7 +3652,7 @@ yyEncore:
     case YYr92:
       {	/* expression :  NUM_FUNC '(' param_list ')' */
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, true, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3702,7 +3702,7 @@ yyEncore:
     case YYr97:
       {	/* expression :  INTEGER */
 
-        ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
+        ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(uint32_t));
         ip = psCurrBlock->pCode;
 
         PUT_PKOPCODE(ip, OP_PUSH, VAL_INT);
@@ -3778,7 +3778,7 @@ yyEncore:
     case YYr104:
       {	/* boolexp :  BOOL_FUNC '(' param_list ')' */
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, true, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3828,7 +3828,7 @@ yyEncore:
     case YYr109:
       {	/* boolexp :  BOOLEAN */
 
-        ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
+        ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(uint32_t));
         ip = psCurrBlock->pCode;
 
         PUT_PKOPCODE(ip, OP_PUSH, VAL_BOOL);
@@ -4001,7 +4001,7 @@ yyEncore:
     case YYr124:
       {	/* userexp :  USER_FUNC '(' param_list ')' */
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, true, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -4011,7 +4011,7 @@ yyEncore:
     case YYr125:
       {	/* userexp :  TRIG_SYM */
 
-        ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
+        ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(uint32_t));
         ip = psCurrBlock->pCode;
 
         PUT_PKOPCODE(ip, OP_PUSH, VAL_TRIGGER);
@@ -4026,7 +4026,7 @@ yyEncore:
     case YYr126:
       {	/* userexp :  INACTIVE */
 
-        ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
+        ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(uint32_t));
         ip = psCurrBlock->pCode;
 
         PUT_PKOPCODE(ip, OP_PUSH, VAL_TRIGGER);
@@ -4041,7 +4041,7 @@ yyEncore:
     case YYr127:
       {	/* userexp :  EVENT_SYM */
 
-        ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
+        ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(uint32_t));
         ip = psCurrBlock->pCode;
 
         PUT_PKOPCODE(ip, OP_PUSH, VAL_EVENT);
@@ -4076,7 +4076,7 @@ yyEncore:
     case YYr130:
       {	/* objexp :  OBJ_FUNC '(' param_list ')' */
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, true, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;

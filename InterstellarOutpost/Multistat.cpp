@@ -9,12 +9,12 @@
 
 FORCE Force;														// the selected force.
 
-BOOL addToForce(const DROID_TEMPLATE* templ)
+bool addToForce(const DROID_TEMPLATE* templ)
 {
   DROID_TEMPLATE* pT,* psTempl;
 
   if (!usePower(selectedPlayer, templ->powerPoints))		//subtract the power required to build
-    return FALSE;										// go no further
+    return false;										// go no further
 
   // add template to list. if it doesn't exist.
   for (psTempl = Force.pForceTemplates;							// find relevant template
@@ -23,7 +23,7 @@ BOOL addToForce(const DROID_TEMPLATE* templ)
   {
     pT = static_cast<DROID_TEMPLATE*>(malloc(sizeof(DROID_TEMPLATE)));
     if (!pT)
-      return FALSE;
+      return false;
     memcpy(pT, templ, sizeof(DROID_TEMPLATE));
 
     // calculate power etc for this template
@@ -40,17 +40,17 @@ BOOL addToForce(const DROID_TEMPLATE* templ)
   // add droid.
   auto pF = static_cast<FORCE_MEMBER*>(malloc(sizeof(FORCE_MEMBER)));						// create a slot in the force.
   if (!pF)
-    return FALSE;
+    return false;
   pF->pTempl = pT;										// add this droid.
   pF->psNext = Force.pMembers;
   Force.pMembers = pF;
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-BOOL removeFromForce(UDWORD number)
+bool removeFromForce(uint32_t number)
 {
-  UDWORD i;
+  uint32_t i;
   FORCE_MEMBER* pF2 = nullptr;
 
   FORCE_MEMBER* pF = Force.pMembers;
@@ -74,14 +74,14 @@ BOOL removeFromForce(UDWORD number)
     pF2->psNext = pF->psNext;
   }
 
-  UDWORD templateid = pF->pTempl->ref;
+  uint32_t templateid = pF->pTempl->ref;
   free(pF);
 
   // now check if template is still in use.
-  BOOL inuse = FALSE;
+  bool inuse = false;
   for (pF = Force.pMembers; pF; pF = pF->psNext)
     if (pF->pTempl->ref == templateid)
-      inuse = TRUE;
+      inuse = true;
 
   if (!inuse)		// remove template, no longer needed.
   {
@@ -104,15 +104,15 @@ BOOL removeFromForce(UDWORD number)
     }
   }
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // place the force on the map. 
-void useTheForce(BOOL bAddTempl)//Luke
+void useTheForce(bool bAddTempl)//Luke
 {
   iVector position;
-  UDWORD x, y;
+  uint32_t x, y;
   DROID_TEMPLATE* psTempl;
 
   UNUSEDPARAMETER(bAddTempl);
@@ -129,8 +129,8 @@ void useTheForce(BOOL bAddTempl)//Luke
   }
   //	}
 
-  UDWORD x1 = x;													// now we have a coord, place droids
-  UDWORD y1 = y;
+  uint32_t x1 = x;													// now we have a coord, place droids
+  uint32_t y1 = y;
 
   while (Force.pMembers)									// for each force member
   {
@@ -151,7 +151,7 @@ void useTheForce(BOOL bAddTempl)//Luke
     // end of template copy
     DROID_TEMPLATE* pTempl = Force.pMembers->pTempl;
 
-    DROID* pDr = buildDroid(pTempl, x << TILE_SHIFT, y << TILE_SHIFT, selectedPlayer, FALSE);
+    DROID* pDr = buildDroid(pTempl, x << TILE_SHIFT, y << TILE_SHIFT, selectedPlayer, false);
 
     removeFromForce(0);									// remove from force (to free power)
     if (pDr)
@@ -160,24 +160,24 @@ void useTheForce(BOOL bAddTempl)//Luke
       position.x = pDr->x;								// Add an effect
       position.z = pDr->y;
       position.y = pDr->z;
-      addEffect(&position, EFFECT_EXPLOSION, EXPLOSION_TYPE_DISCOVERY,FALSE, nullptr,FALSE);
+      addEffect(&position, EFFECT_EXPLOSION, EXPLOSION_TYPE_DISCOVERY,false, nullptr,false);
     }
   }
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // load a force from a file.
-BOOL loadForce(char* name)
+bool loadForce(char* name)
 {
   char fileName[255] = "";
-  UDWORD tcount, fcount = 0, ref;
+  uint32_t tcount, fcount = 0, ref;
   DROID_TEMPLATE* psTempl;
 
   strcpy(fileName, name);
 
   FILE* pFileHandle = fopen(fileName, "rb");									// check file exists
   if (pFileHandle == nullptr)
-    return FALSE;														// failed
+    return false;														// failed
 
   while (Force.pMembers)													// clear current force
     removeFromForce(0);
@@ -188,18 +188,18 @@ BOOL loadForce(char* name)
   Force.pMembers = nullptr;
 
   // load in new force.
-  if (fread(&tcount, sizeof(UDWORD), 1, pFileHandle) != 1)				// get number of templates
+  if (fread(&tcount, sizeof(uint32_t), 1, pFileHandle) != 1)				// get number of templates
   {
     Fatal("Read failed for {}", fileName);
     fclose(pFileHandle);
-    return FALSE;
+    return false;
   }
 
-  if (fread(&fcount, sizeof(UDWORD), 1, pFileHandle) != 1)				// get number of droids in force	
+  if (fread(&fcount, sizeof(uint32_t), 1, pFileHandle) != 1)				// get number of droids in force	
   {
     Fatal("read failed for {}", fileName);
     fclose(pFileHandle);
-    return FALSE;
+    return false;
   }
 
 #if 0
@@ -210,13 +210,13 @@ BOOL loadForce(char* name)
 		if (psTempl == NULL)	//!HEAP_ALLOC(psTemplateHeap, &psTempl))
 		{
 			Fatal("Couldn't allocate template for {}", fileName);
-			return FALSE;
+			return false;
 		}
 		if (fread(psTempl, sizeof(DROID_TEMPLATE), 1, pFileHandle) != 1)	// read in a template.		
 		{
 			Fatal("read failed for {}", fileName);
 			fclose(pFileHandle);
-			return FALSE;
+			return false;
 		}
 		psTempl->pName = (CHAR*)&psTempl->aName;
 		fgetc(pFileHandle);													// remove the template separator in the force file.	
@@ -229,7 +229,7 @@ BOOL loadForce(char* name)
 		{
 			Fatal("read failed for {}", fileName);
 			fclose(pFileHandle);
-			return FALSE;
+			return false;
 		}
 		
 		for( psTempl = Force.pForceTemplates;								// find relevant template
@@ -240,7 +240,7 @@ BOOL loadForce(char* name)
 		{
 			Fatal("failed to load. invalid file.");
 			fclose(pFileHandle);
-			return FALSE;
+			return false;
 		}
 
 		addToForce(psTempl);												// add it to the force.
@@ -253,7 +253,7 @@ BOOL loadForce(char* name)
     {
       Fatal("read failed for {}", fileName);
       fclose(pFileHandle);
-      return FALSE;
+      return false;
     }
 
     psTempl = IdToTemplate(ref,DEATHMATCHTEMPLATES);
@@ -265,9 +265,9 @@ BOOL loadForce(char* name)
   if (fclose(pFileHandle) != 0)
   {
     Fatal("Close failed for {}", fileName);
-    return FALSE;
+    return false;
   }
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -276,7 +276,7 @@ BOOL loadForce(char* name)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Get Player's stats
-PLAYERSTATS getMultiStats(UDWORD player, BOOL bLocal)
+PLAYERSTATS getMultiStats(uint32_t player, bool bLocal)
 {
   DWORD statSize = sizeof(PLAYERSTATS);
   PLAYERSTATS stat;
@@ -293,7 +293,7 @@ PLAYERSTATS getMultiStats(UDWORD player, BOOL bLocal)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Set Player's stats
-BOOL setMultiStats(DWORD dp, PLAYERSTATS plStats, BOOL bLocal)
+bool setMultiStats(DWORD dp, PLAYERSTATS plStats, bool bLocal)
 {
   DPID playerDPID = dp;
 
@@ -301,16 +301,16 @@ BOOL setMultiStats(DWORD dp, PLAYERSTATS plStats, BOOL bLocal)
     NETsetLocalPlayerData(playerDPID, &plStats, sizeof(PLAYERSTATS));
   else
     NETsetGlobalPlayerData(playerDPID, &plStats, sizeof(PLAYERSTATS));
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Load Player Stats
-BOOL loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats)
+bool loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats)
 {
   PLAYERSTATS blankstats = {0};
   SAVEDPLAYERSTATS st;
-  UDWORD tmp[4];
+  uint32_t tmp[4];
 
   // check player already exists 
   auto codedst = defaultMultiStats(sPlayerName, sPlayerName, &blankstats);		// alaways create.
@@ -340,7 +340,7 @@ BOOL loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats)
     ingame.skScores[size][1] = 0;
   }
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -348,7 +348,7 @@ BOOL loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats)
 SAVEDPLAYERSTATS defaultMultiStats(char* sFileName, char* sPlayerName, PLAYERSTATS* playerStats)
 {
   SAVEDPLAYERSTATS codedst, st;
-  UDWORD tmp[4];
+  uint32_t tmp[4];
 
   // prepare file.
   memcpy(&st.stats, playerStats, sizeof(PLAYERSTATS));
@@ -375,30 +375,30 @@ SAVEDPLAYERSTATS defaultMultiStats(char* sFileName, char* sPlayerName, PLAYERSTA
 // score update functions
 
 // update players damage stats.
-void updateMultiStatsDamage(UDWORD attacker, UDWORD defender, UDWORD inflicted)
+void updateMultiStatsDamage(uint32_t attacker, uint32_t defender, uint32_t inflicted)
 {
   PLAYERSTATS st;
 
   if (isHumanPlayer(attacker))
   {
-    st = getMultiStats(attacker,TRUE);	// get stats
+    st = getMultiStats(attacker,true);	// get stats
     if (NetPlay.bComms)
       st.scoreToAdd += 2 * inflicted;
     else
       st.recentScore += 2 * inflicted;
-    setMultiStats(player2dpid[attacker], st, TRUE);
+    setMultiStats(player2dpid[attacker], st, true);
   }
   else
     ingame.skScores[attacker][0] += 2 * inflicted;	// increment skirmish players rough score.
 
   if (isHumanPlayer(defender))
   {
-    st = getMultiStats(defender,TRUE);	// get stats
+    st = getMultiStats(defender,true);	// get stats
     if (NetPlay.bComms)
       st.scoreToAdd -= inflicted;
     else
       st.recentScore -= inflicted;
-    setMultiStats(player2dpid[defender], st, TRUE);
+    setMultiStats(player2dpid[defender], st, true);
   }
   else
     ingame.skScores[defender][0] -= inflicted;	// increment skirmish players rough score.
@@ -407,41 +407,41 @@ void updateMultiStatsDamage(UDWORD attacker, UDWORD defender, UDWORD inflicted)
 // update games played.
 void updateMultiStatsGames(void)
 {
-  PLAYERSTATS st = getMultiStats(selectedPlayer,TRUE);
+  PLAYERSTATS st = getMultiStats(selectedPlayer,true);
   st.played ++;
-  setMultiStats(player2dpid[selectedPlayer], st, TRUE);
+  setMultiStats(player2dpid[selectedPlayer], st, true);
 }
 
 // games won
 void updateMultiStatsWins(void)
 {
-  PLAYERSTATS st = getMultiStats(selectedPlayer,TRUE);
+  PLAYERSTATS st = getMultiStats(selectedPlayer,true);
   st.wins ++;
-  setMultiStats(player2dpid[selectedPlayer], st, TRUE);
+  setMultiStats(player2dpid[selectedPlayer], st, true);
 }
 
 //games lost.
 void updateMultiStatsLoses(void)
 {
-  PLAYERSTATS st = getMultiStats(selectedPlayer,TRUE);
+  PLAYERSTATS st = getMultiStats(selectedPlayer,true);
   st.loses ++;
-  setMultiStats(player2dpid[selectedPlayer], st, TRUE);
+  setMultiStats(player2dpid[selectedPlayer], st, true);
 }
 
 // update kills
-void updateMultiStatsKills(BASE_OBJECT* psKilled, UDWORD player)
+void updateMultiStatsKills(BASE_OBJECT* psKilled, uint32_t player)
 {
   psKilled;
 
   if (isHumanPlayer(player))
   {
-    PLAYERSTATS st = getMultiStats(player,TRUE);
+    PLAYERSTATS st = getMultiStats(player,true);
 
     if (NetPlay.bComms)
       st.killsToAdd++;		// increase kill count;
     else
       st.recentKills++;
-    setMultiStats(player2dpid[player], st, TRUE);
+    setMultiStats(player2dpid[player], st, true);
   }
   else
     ingame.skScores[player][1]++;

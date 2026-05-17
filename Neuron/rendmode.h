@@ -51,11 +51,11 @@
 
 extern iSurface rendSurface;
 
-extern void iV_SurfaceDestroy(iSurface* s);
-extern iSurface* iV_SurfaceCreate(uint32 flags, int width, int height, int xp, int yp, uint8* buffer);
+void iV_SurfaceDestroy(iSurface* s);
+iSurface* iV_SurfaceCreate(uint32 flags, int width, int height, int xp, int yp, uint8* buffer);
 
 /* Possible filter colours for the transparency rectangle blit */
 #define TRANS_GREY	1
 
-extern void iV_DrawMousePointer(int x, int y);
-extern void iV_SetMousePointer(IMAGEFILE* ImageFile, UWORD ImageID);
+void iV_DrawMousePointer(int x, int y);
+void iV_SetMousePointer(IMAGEFILE* ImageFile, uint16_t ImageID);

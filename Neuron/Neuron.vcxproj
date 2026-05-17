@@ -267,7 +267,6 @@
     <ClInclude Include="Treap.h" />
     <ClInclude Include="TreapInt.h" />
     <ClInclude Include="Trig.h" />
-    <ClInclude Include="types.h" />
     <ClInclude Include="VertexTypes.h" />
     <ClInclude Include="vid.h" />
     <ClInclude Include="WAVFileReader.h">

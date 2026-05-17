@@ -2,17 +2,17 @@
 
 #include "LegacyAudio.h"
 
-void audio_GetObjectPos(void* psObj, SDWORD* piX, SDWORD* piY, SDWORD* piZ);
-void audio_GetStaticPos(SDWORD iWorldX, SDWORD iWorldY, SDWORD* piX, SDWORD* piY, SDWORD* piZ);
-BOOL audio_ObjectDead(void* psObj);
+void audio_GetObjectPos(void* psObj, int32_t* piX, int32_t* piY, int32_t* piZ);
+void audio_GetStaticPos(int32_t iWorldX, int32_t iWorldY, int32_t* piX, int32_t* piY, int32_t* piZ);
+bool audio_ObjectDead(void* psObj);
 
-BOOL audio_GetNewClusterObject(void** psClusterObj, SDWORD iClusterID);
-BOOL audio_ClusterEmpty(void* psGroup);
-SDWORD audio_GetClusterIDFromObj(void* psClusterObj);
-void audio_Get2DPlayerPos(SDWORD* piX, SDWORD* piY, SDWORD* piZ);
-void audio_Get3DPlayerPos(SDWORD* piX, SDWORD* piY, SDWORD* piZ);
-void audio_Get2DPlayerRotAboutVerticalAxis(SDWORD* piA);
-void audio_Get3DPlayerRotAboutVerticalAxis(SDWORD* piA);
-BOOL audio_Display3D(void);
-UWORD audio_GetScreenWidth(void);
-BOOL audio_GetIDFromStr(char* pWavStr, SDWORD* piID);
+bool audio_GetNewClusterObject(void** psClusterObj, int32_t iClusterID);
+bool audio_ClusterEmpty(void* psGroup);
+int32_t audio_GetClusterIDFromObj(void* psClusterObj);
+void audio_Get2DPlayerPos(int32_t* piX, int32_t* piY, int32_t* piZ);
+void audio_Get3DPlayerPos(int32_t* piX, int32_t* piY, int32_t* piZ);
+void audio_Get2DPlayerRotAboutVerticalAxis(int32_t* piA);
+void audio_Get3DPlayerRotAboutVerticalAxis(int32_t* piA);
+bool audio_Display3D(void);
+uint16_t audio_GetScreenWidth(void);
+bool audio_GetIDFromStr(char* pWavStr, int32_t* piID);

@@ -21,30 +21,30 @@
 static IDirect3DTexture9* psCursorTexture = nullptr;
 
 // The size and number of frames of the current cursor
-static SDWORD cursorWidth = 0, cursorHeight = 0, cursorFrames = 0;
+static int32_t cursorWidth = 0, cursorHeight = 0, cursorFrames = 0;
 
 // The length of the animation if any
-static SDWORD frameTime = 0;
+static int32_t frameTime = 0;
 
 // The thread handle and thread id
 static HANDLE hCursorThread = nullptr;
 static DWORD cursorThreadID = 0;
 
 // Whether the thread should exit
-static BOOL cursorExitThread = FALSE;
+static bool cursorExitThread = false;
 
 // Whether the save buffer contains valid data
-static BOOL saveValid = FALSE;
+static bool saveValid = false;
 
 // Location of save buffer
-static SDWORD saveX = 0, saveY = 0;
+static int32_t saveX = 0, saveY = 0;
 
 // Critical section to control access to the surface
 static CRITICAL_SECTION sSurfaceCritical;
 
 // Cursor visibility
-static BOOL cursorVisible = FALSE;
-static SDWORD cursorX = 0, cursorY = 0;
+static bool cursorVisible = false;
+static int32_t cursorX = 0, cursorY = 0;
 
 // Forward declarations
 static DWORD WINAPI cursorThreadUpdate(LPVOID param);
@@ -52,9 +52,9 @@ void cursorStop(void);
 
 
 // Set the screen and cursor surface rectangles
-static void setRects(RECT* psScreen, RECT* psCursor, SDWORD x, SDWORD y, SDWORD width, SDWORD height)
+static void setRects(RECT* psScreen, RECT* psCursor, int32_t x, int32_t y, int32_t width, int32_t height)
 {
-  SDWORD diff;
+  int32_t diff;
 
   psScreen->left = x;
   psScreen->top = y;
@@ -66,30 +66,30 @@ static void setRects(RECT* psScreen, RECT* psCursor, SDWORD x, SDWORD y, SDWORD 
   psCursor->right = width;
   psCursor->bottom = height;
 
-  if (psScreen->right >= static_cast<SDWORD>(screenWidth))
+  if (psScreen->right >= static_cast<int32_t>(screenWidth))
   {
-    diff = psScreen->right - static_cast<SDWORD>(screenWidth) + 1;
+    diff = psScreen->right - static_cast<int32_t>(screenWidth) + 1;
     psScreen->right -= diff;
     psCursor->right -= diff;
   }
-  if (psScreen->bottom >= static_cast<SDWORD>(screenHeight))
+  if (psScreen->bottom >= static_cast<int32_t>(screenHeight))
   {
-    diff = psScreen->bottom - static_cast<SDWORD>(screenHeight) + 1;
+    diff = psScreen->bottom - static_cast<int32_t>(screenHeight) + 1;
     psScreen->bottom -= diff;
     psCursor->bottom -= diff;
   }
 }
 
-SDWORD threadCount, threadStart;
+int32_t threadCount, threadStart;
 
 // The cursor thread update routine
 // Note: In DX9, we don't use a separate thread for cursor rendering
 // The cursor is drawn as part of the main render loop
 static DWORD WINAPI cursorThreadUpdate(LPVOID param)
 {
-  SDWORD mx, my, buttons;
-  SDWORD waitRet;
-  SDWORD currFrame, currTime;
+  int32_t mx, my, buttons;
+  int32_t waitRet;
+  int32_t currFrame, currTime;
 
   (void)param;
 
@@ -101,7 +101,7 @@ static DWORD WINAPI cursorThreadUpdate(LPVOID param)
   {
     DInpGetMouseState(&mx, &my, &buttons);
 
-    waitRet = WaitForSingleObjectEx(hScreenFlipSemaphore, 15, FALSE);
+    waitRet = WaitForSingleObjectEx(hScreenFlipSemaphore, 15, false);
     if (waitRet == WAIT_TIMEOUT)
     {
       EnterCriticalSection(&sScreenFlipCritical);
@@ -143,16 +143,16 @@ static DWORD WINAPI cursorThreadUpdate(LPVOID param)
  *
  * Initialize the cursor system
  */
-BOOL cursorInitialise(void)
+bool cursorInitialise(void)
 {
   InitializeCriticalSection(&sSurfaceCritical);
-  cursorVisible = FALSE;
+  cursorVisible = false;
   cursorX = 0;
   cursorY = 0;
   cursorFrames = 0;
   
   DebugTrace("D3D9: Cursor system initialized\n");
-  return TRUE;
+  return true;
 }
 
 /*
@@ -174,12 +174,12 @@ void cursorShutDown(void)
  *
  * Load cursor image data
  */
-BOOL cursorLoad(uint8_t* pData, UDWORD width, UDWORD height, UDWORD frames, PALETTEENTRY* psPal, UDWORD animTime)
+bool cursorLoad(uint8_t* pData, uint32_t width, uint32_t height, uint32_t frames, PALETTEENTRY* psPal, uint32_t animTime)
 {
   DX9Backend* backend = Renderer::GetDX9Backend();
   IDirect3DDevice9* pDevice = backend ? backend->GetDevice() : nullptr;
   if (pDevice == nullptr)
-    return FALSE;
+    return false;
 
   EnterCriticalSection(&sSurfaceCritical);
 
@@ -192,8 +192,8 @@ BOOL cursorLoad(uint8_t* pData, UDWORD width, UDWORD height, UDWORD frames, PALE
   frameTime = animTime / frames;
 
   // Create cursor texture (width * frames for animation frames)
-  UDWORD texWidth = width * frames;
-  UDWORD texHeight = height;
+  uint32_t texWidth = width * frames;
+  uint32_t texHeight = height;
 
   HRESULT hr = pDevice->CreateTexture(
     texWidth,
@@ -209,7 +209,7 @@ BOOL cursorLoad(uint8_t* pData, UDWORD width, UDWORD height, UDWORD frames, PALE
   {
     Fatal("cursorLoad: Failed to create cursor texture (0x{:x})", hr);
     LeaveCriticalSection(&sSurfaceCritical);
-    return FALSE;
+    return false;
   }
 
   // Load pixel data
@@ -217,12 +217,12 @@ BOOL cursorLoad(uint8_t* pData, UDWORD width, UDWORD height, UDWORD frames, PALE
   hr = psCursorTexture->LockRect(0, &lockedRect, nullptr, 0);
   if (SUCCEEDED(hr))
   {
-    for (UDWORD y = 0; y < texHeight; y++)
+    for (uint32_t y = 0; y < texHeight; y++)
     {
       DWORD* pDest = reinterpret_cast<DWORD*>(static_cast<uint8_t*>(lockedRect.pBits) + y * lockedRect.Pitch);
       uint8_t* pSrc = pData + y * texWidth;
 
-      for (UDWORD x = 0; x < texWidth; x++)
+      for (uint32_t x = 0; x < texWidth; x++)
       {
         uint8_t palIndex = pSrc[x];
         if (palIndex == 0)
@@ -241,7 +241,7 @@ BOOL cursorLoad(uint8_t* pData, UDWORD width, UDWORD height, UDWORD frames, PALE
   LeaveCriticalSection(&sSurfaceCritical);
   
   DebugTrace("D3D9: Cursor loaded - {}x{}, {} frames\n", width, height, frames);
-  return TRUE;
+  return true;
 }
 
 /*
@@ -249,26 +249,26 @@ BOOL cursorLoad(uint8_t* pData, UDWORD width, UDWORD height, UDWORD frames, PALE
  *
  * Start displaying the cursor
  */
-BOOL cursorStart(void)
+bool cursorStart(void)
 {
   if (hCursorThread != nullptr)
-    return TRUE;  // Already running
+    return true;  // Already running
 
-  cursorExitThread = FALSE;
-  cursorVisible = TRUE;
+  cursorExitThread = false;
+  cursorVisible = true;
 
   hCursorThread = CreateThread(nullptr, 0, cursorThreadUpdate, nullptr, 0, &cursorThreadID);
   if (hCursorThread == nullptr)
   {
     Fatal("cursorStart: Failed to create cursor thread");
-    return FALSE;
+    return false;
   }
 
   // Set thread priority
   SetThreadPriority(hCursorThread, THREAD_PRIORITY_ABOVE_NORMAL);
 
   DebugTrace("D3D9: Cursor thread started\n");
-  return TRUE;
+  return true;
 }
 
 /*
@@ -281,8 +281,8 @@ void cursorStop(void)
   if (hCursorThread == nullptr)
     return;
 
-  cursorExitThread = TRUE;
-  cursorVisible = FALSE;
+  cursorExitThread = true;
+  cursorVisible = false;
 
   // Wait for thread to exit
   WaitForSingleObject(hCursorThread, 1000);
@@ -309,10 +309,10 @@ void cursorDraw(void)
     return;
 
   // Get current animation frame
-  SDWORD currFrame = 0;
+  int32_t currFrame = 0;
   if (cursorFrames > 1)
   {
-    SDWORD currTime = GetTickCount() - threadStart;
+    int32_t currTime = GetTickCount() - threadStart;
     currFrame = (currTime / frameTime) % cursorFrames;
   }
 
@@ -336,7 +336,7 @@ void cursorDraw(void)
  *
  * Get current cursor position
  */
-void cursorGetPosition(SDWORD* px, SDWORD* py)
+void cursorGetPosition(int32_t* px, int32_t* py)
 {
   if (px) *px = cursorX;
   if (py) *py = cursorY;
@@ -347,7 +347,7 @@ void cursorGetPosition(SDWORD* px, SDWORD* py)
  *
  * Check if cursor is visible
  */
-BOOL cursorIsVisible(void)
+bool cursorIsVisible(void)
 {
   return cursorVisible;
 }

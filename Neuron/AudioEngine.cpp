@@ -374,7 +374,7 @@ _Use_decl_annotations_ HRESULT AudioEngine::Impl::Reset(const WAVEFORMATEX* wfx,
     }
 
     XAUDIO2_EFFECT_DESCRIPTOR desc = {nullptr};
-    desc.InitialState = TRUE;
+    desc.InitialState = true;
     desc.OutputChannels = masterChannels;
     desc.pEffect = mVolumeLimiter.get();
 
@@ -417,7 +417,7 @@ _Use_decl_annotations_ HRESULT AudioEngine::Impl::Reset(const WAVEFORMATEX* wfx,
       return hr;
     }
 
-    XAUDIO2_EFFECT_DESCRIPTOR effects[] = {{mReverbEffect.get(), TRUE, 1}};
+    XAUDIO2_EFFECT_DESCRIPTOR effects[] = {{mReverbEffect.get(), true, 1}};
     XAUDIO2_EFFECT_CHAIN effectChain = {1, effects};
 
     mReverbEnabled = true;
@@ -544,7 +544,7 @@ bool AudioEngine::Impl::Update()
     return false;
 
   HANDLE events[2] = {mEngineCallback.mCriticalError, mVoiceCallback.mBufferEnd};
-  DWORD result = WaitForMultipleObjectsEx(2, events, FALSE, 0, FALSE);
+  DWORD result = WaitForMultipleObjectsEx(2, events, false, 0, false);
   switch (result)
   {
     case WAIT_TIMEOUT:

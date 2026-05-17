@@ -84,30 +84,30 @@ void Graphics::InitializeCommonState()
   // Default rasterizer states
   RasterizerDefault.FillMode = D3D12_FILL_MODE_SOLID;
   RasterizerDefault.CullMode = D3D12_CULL_MODE_BACK;
-  RasterizerDefault.FrontCounterClockwise = TRUE;
+  RasterizerDefault.FrontCounterClockwise = true;
   RasterizerDefault.DepthBias = D3D12_DEFAULT_DEPTH_BIAS;
   RasterizerDefault.DepthBiasClamp = D3D12_DEFAULT_DEPTH_BIAS_CLAMP;
   RasterizerDefault.SlopeScaledDepthBias = D3D12_DEFAULT_SLOPE_SCALED_DEPTH_BIAS;
-  RasterizerDefault.DepthClipEnable = TRUE;
-  RasterizerDefault.MultisampleEnable = FALSE;
-  RasterizerDefault.AntialiasedLineEnable = FALSE;
+  RasterizerDefault.DepthClipEnable = true;
+  RasterizerDefault.MultisampleEnable = false;
+  RasterizerDefault.AntialiasedLineEnable = false;
   RasterizerDefault.ForcedSampleCount = 0;
   RasterizerDefault.ConservativeRaster = D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF;
 
   RasterizerDefaultMsaa = RasterizerDefault;
-  RasterizerDefaultMsaa.MultisampleEnable = TRUE;
+  RasterizerDefaultMsaa.MultisampleEnable = true;
 
   RasterizerDefaultCw = RasterizerDefault;
-  RasterizerDefaultCw.FrontCounterClockwise = FALSE;
+  RasterizerDefaultCw.FrontCounterClockwise = false;
 
   RasterizerDefaultCwMsaa = RasterizerDefaultCw;
-  RasterizerDefaultCwMsaa.MultisampleEnable = TRUE;
+  RasterizerDefaultCwMsaa.MultisampleEnable = true;
 
   RasterizerTwoSided = RasterizerDefault;
   RasterizerTwoSided.CullMode = D3D12_CULL_MODE_NONE;
 
   RasterizerTwoSidedMsaa = RasterizerTwoSided;
-  RasterizerTwoSidedMsaa.MultisampleEnable = TRUE;
+  RasterizerTwoSidedMsaa.MultisampleEnable = true;
 
   // Shadows need their own rasterizer state so we can reverse the winding of faces
   RasterizerShadow = RasterizerDefault;
@@ -119,12 +119,12 @@ void Graphics::InitializeCommonState()
   RasterizerShadowTwoSided.CullMode = D3D12_CULL_MODE_NONE;
 
   RasterizerShadowCW = RasterizerShadow;
-  RasterizerShadowCW.FrontCounterClockwise = FALSE;
+  RasterizerShadowCW.FrontCounterClockwise = false;
 
-  DepthStateDisabled.DepthEnable = FALSE;
+  DepthStateDisabled.DepthEnable = false;
   DepthStateDisabled.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
   DepthStateDisabled.DepthFunc = D3D12_COMPARISON_FUNC_ALWAYS;
-  DepthStateDisabled.StencilEnable = FALSE;
+  DepthStateDisabled.StencilEnable = false;
   DepthStateDisabled.StencilReadMask = D3D12_DEFAULT_STENCIL_READ_MASK;
   DepthStateDisabled.StencilWriteMask = D3D12_DEFAULT_STENCIL_WRITE_MASK;
   DepthStateDisabled.FrontFace.StencilFunc = D3D12_COMPARISON_FUNC_ALWAYS;
@@ -134,7 +134,7 @@ void Graphics::InitializeCommonState()
   DepthStateDisabled.BackFace = DepthStateDisabled.FrontFace;
 
   DepthStateReadWrite = DepthStateDisabled;
-  DepthStateReadWrite.DepthEnable = TRUE;
+  DepthStateReadWrite.DepthEnable = true;
   DepthStateReadWrite.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
   DepthStateReadWrite.DepthFunc = D3D12_COMPARISON_FUNC_LESS;
 
@@ -148,8 +148,8 @@ void Graphics::InitializeCommonState()
   DepthStateTestEqual.DepthFunc = D3D12_COMPARISON_FUNC_EQUAL;
 
   D3D12_BLEND_DESC alphaBlend = {};
-  alphaBlend.IndependentBlendEnable = FALSE;
-  alphaBlend.RenderTarget[0].BlendEnable = FALSE;
+  alphaBlend.IndependentBlendEnable = false;
+  alphaBlend.RenderTarget[0].BlendEnable = false;
   alphaBlend.RenderTarget[0].SrcBlend = D3D12_BLEND_SRC_ALPHA;
   alphaBlend.RenderTarget[0].DestBlend = D3D12_BLEND_INV_SRC_ALPHA;
   alphaBlend.RenderTarget[0].BlendOp = D3D12_BLEND_OP_ADD;
@@ -162,7 +162,7 @@ void Graphics::InitializeCommonState()
   alphaBlend.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
   BlendDisable = alphaBlend;
 
-  alphaBlend.RenderTarget[0].BlendEnable = TRUE;
+  alphaBlend.RenderTarget[0].BlendEnable = true;
   BlendTraditional = alphaBlend;
 
   alphaBlend.RenderTarget[0].SrcBlend = D3D12_BLEND_ONE;

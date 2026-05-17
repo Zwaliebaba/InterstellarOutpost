@@ -20,47 +20,47 @@ using CONSOLE_TEXT_JUSTIFICATION = enum
   DEFAULT_JUSTIFY
 };
 
-using CONSOLE = struct _console
+struct CONSOLE
 {
-  UDWORD topX;
-  UDWORD topY;
-  UDWORD width;
-  UDWORD textDepth;
-  BOOL permanent;
+  uint32_t topX;
+  uint32_t topY;
+  uint32_t width;
+  uint32_t textDepth;
+  bool permanent;
 };
 
 /* Definition of a message */
-using CONSOLE_MESSAGE = struct _console_message
+struct CONSOLE_MESSAGE
 {
   char text[MAX_CONSOLE_STRING_LENGTH];		// Text of the message
-  UDWORD timeAdded;								// When was it added to our list?
-  UDWORD JustifyType;
-  UDWORD id;
-  struct _console_message* psNext;
+  uint32_t timeAdded;								// When was it added to our list?
+  uint32_t JustifyType;
+  uint32_t id;
+  struct CONSOLE_MESSAGE* psNext;
 };
 
 extern char ConsoleString[MAX_CONSOLE_TMP_STRING_LENGTH];
 
-extern void consolePrintf(const char* layout, ...);
-extern BOOL addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType);
-extern void updateConsoleMessages(void);
-extern void initConsoleMessages(void);
-extern void setConsoleMessageDuration(UDWORD time);
-extern void removeTopConsoleMessage(void);
-extern void displayConsoleMessages(void);
-extern void flushConsoleMessages(void);
-extern void setConsoleBackdropStatus(BOOL state);
-extern void enableConsoleDisplay(BOOL state);
-extern BOOL getConsoleDisplayStatus(void);
-extern void setDefaultConsoleJust(CONSOLE_TEXT_JUSTIFICATION defJ);
-extern void setConsoleSizePos(UDWORD x, UDWORD y, UDWORD width);
-extern void setConsolePermanence(BOOL state, BOOL bClearOld);
-extern BOOL mouseOverConsoleBox(void);
-extern UDWORD getNumberConsoleMessages(void);
-extern void setConsoleLineInfo(UDWORD vis);
-extern UDWORD getConsoleLineInfo(void);
-extern void permitNewConsoleMessages(BOOL allow);
-extern void toggleConsoleDrop(void);
+void consolePrintf(const char* layout, ...);
+bool addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType);
+void updateConsoleMessages(void);
+void initConsoleMessages(void);
+void setConsoleMessageDuration(uint32_t time);
+void removeTopConsoleMessage(void);
+void displayConsoleMessages(void);
+void flushConsoleMessages(void);
+void setConsoleBackdropStatus(bool state);
+void enableConsoleDisplay(bool state);
+bool getConsoleDisplayStatus(void);
+void setDefaultConsoleJust(CONSOLE_TEXT_JUSTIFICATION defJ);
+void setConsoleSizePos(uint32_t x, uint32_t y, uint32_t width);
+void setConsolePermanence(bool state, bool bClearOld);
+bool mouseOverConsoleBox(void);
+uint32_t getNumberConsoleMessages(void);
+void setConsoleLineInfo(uint32_t vis);
+uint32_t getConsoleLineInfo(void);
+void permitNewConsoleMessages(bool allow);
+void toggleConsoleDrop(void);
 
 /* Basic wrapper to sprintf - allows convenient printf style game info to be displayed */
 

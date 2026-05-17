@@ -5,16 +5,16 @@
  */
 
 // functions	
-extern BOOL intAddInGameOptions(void);
-extern BOOL intCloseInGameOptions(BOOL bResetMissionWidgets);
-extern void intCloseInGameOptionsNoAnim(BOOL bResetMissionWidgets);
-extern BOOL intRunInGameOptions(void);
-extern void intProcessInGameOptions(UDWORD);
+bool intAddInGameOptions(void);
+bool intCloseInGameOptions(bool bResetMissionWidgets);
+void intCloseInGameOptionsNoAnim(bool bResetMissionWidgets);
+bool intRunInGameOptions(void);
+void intProcessInGameOptions(uint32_t);
 
 // status bools.
-extern BOOL ClosingInGameOp;
-extern BOOL InGameOpUp;
-extern BOOL bSubtitles;
+extern bool ClosingInGameOp;
+extern bool InGameOpUp;
+extern bool bSubtitles;
 
 // ////////////////////////////////////////////////////////////////////////////
 // defines

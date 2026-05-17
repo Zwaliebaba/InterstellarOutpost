@@ -13,7 +13,7 @@ x coordinate that is greater than mapWidth implies that the highlight
 is invalid (not currently being used) 
 */
 
-UDWORD buildState = BUILD3D_NONE;
+uint32_t buildState = BUILD3D_NONE;
 BUILDDETAILS sBuildDetails;
 HIGHLIGHT buildSite;
 
@@ -22,7 +22,7 @@ HIGHLIGHT buildSite;
 void Edit3DInitVars(void) { buildState = BUILD3D_NONE; }
 
 /* Raises a tile by a #defined height */
-void raiseTile(UDWORD tile3dX, UDWORD tile3dY)
+void raiseTile(uint32_t tile3dX, uint32_t tile3dY)
 {
   MAPTILE* psTile;
 
@@ -40,7 +40,7 @@ void raiseTile(UDWORD tile3dX, UDWORD tile3dY)
 }
 
 /* Lowers a tile by a #defined height */
-void lowerTile(UDWORD tile3dX, UDWORD tile3dY)
+void lowerTile(uint32_t tile3dX, uint32_t tile3dY)
 {
   MAPTILE* psTile;
 
@@ -58,22 +58,22 @@ void lowerTile(UDWORD tile3dX, UDWORD tile3dY)
 }
 
 /* Ensures any adjustment to tile elevation is within allowed ranges */
-void adjustTileHeight(MAPTILE* psTile, SDWORD adjust)
+void adjustTileHeight(MAPTILE* psTile, int32_t adjust)
 {
-  SDWORD newHeight;
+  int32_t newHeight;
 
   newHeight = psTile->height + adjust;
   if (newHeight >= MIN_TILE_HEIGHT && newHeight <= MAX_TILE_HEIGHT)
     psTile->height = static_cast<unsigned char>(newHeight);
 }
 
-BOOL inHighlight(UDWORD realX, UDWORD realY)
+bool inHighlight(uint32_t realX, uint32_t realY)
 {
-  BOOL retVal = FALSE;
+  bool retVal = false;
 
   if (realX >= buildSite.xTL && realX <= buildSite.xBR)
     if (realY >= buildSite.yTL && realY <= buildSite.yBR)
-      retVal = TRUE;
+      retVal = true;
 
   return (retVal);
 }
@@ -126,13 +126,13 @@ void kill3DBuilding(void)
 
 // Call once per frame to handle structure positioning and callbacks.
 //
-BOOL process3DBuilding(void)
+bool process3DBuilding(void)
 {
-  UDWORD bX, bY;
+  uint32_t bX, bY;
 
   //if not trying to build ignore
   if (buildState == BUILD3D_NONE)
-    return TRUE;
+    return true;
 
   if (buildState != BUILD3D_FINISHED)// && buildState != BUILD3D_NONE)
   {
@@ -145,7 +145,7 @@ BOOL process3DBuilding(void)
       bY += 1;
     }
 
-    if (validLocation(sBuildDetails.psStats, bX, bY, selectedPlayer, TRUE))
+    if (validLocation(sBuildDetails.psStats, bX, bY, selectedPlayer, true))
       buildState = BUILD3D_VALID;
     else
       buildState = BUILD3D_POS;
@@ -159,7 +159,7 @@ BOOL process3DBuilding(void)
     bX = 2;
   else
     bX = mouseTileX;
-  if (mouseTileX > static_cast<SDWORD>(mapWidth - 3))
+  if (mouseTileX > static_cast<int32_t>(mapWidth - 3))
     bX = mapWidth - 3;
   else
     bX = mouseTileX;
@@ -168,31 +168,31 @@ BOOL process3DBuilding(void)
     bY = 2;
   else
     bY = mouseTileY;
-  if (mouseTileY > static_cast<SDWORD>(mapHeight - 3))
+  if (mouseTileY > static_cast<int32_t>(mapHeight - 3))
     bY = mapHeight - 3;
   else
     bY = mouseTileY;
 
-  sBuildDetails.x = buildSite.xTL = static_cast<UWORD>(bX);
-  sBuildDetails.y = buildSite.yTL = static_cast<UWORD>(bY);
-  buildSite.xBR = static_cast<UWORD>(buildSite.xTL + sBuildDetails.width - 1);
-  buildSite.yBR = static_cast<UWORD>(buildSite.yTL + sBuildDetails.height - 1);
+  sBuildDetails.x = buildSite.xTL = static_cast<uint16_t>(bX);
+  sBuildDetails.y = buildSite.yTL = static_cast<uint16_t>(bY);
+  buildSite.xBR = static_cast<uint16_t>(buildSite.xTL + sBuildDetails.width - 1);
+  buildSite.yBR = static_cast<uint16_t>(buildSite.yTL + sBuildDetails.height - 1);
 
   if ((buildState == BUILD3D_FINISHED) && (sBuildDetails.CallBack != nullptr))
   {
     sBuildDetails.CallBack(sBuildDetails.x, sBuildDetails.y, sBuildDetails.UserData);
     buildState = BUILD3D_NONE;
-    return TRUE;
+    return true;
   }
 
-  return FALSE;
+  return false;
 }
 
 /* See if a structure location has been found */
-BOOL found3DBuilding(UDWORD* x, UDWORD* y)
+bool found3DBuilding(uint32_t* x, uint32_t* y)
 {
   if (buildState != BUILD3D_FINISHED)
-    return FALSE;
+    return false;
 
   *x = sBuildDetails.x;
   *y = sBuildDetails.y;
@@ -206,32 +206,32 @@ BOOL found3DBuilding(UDWORD* x, UDWORD* y)
 
   buildState = BUILD3D_NONE;
 
-  return TRUE;
+  return true;
 }
 
 /* See if a second position for a build has been found */
-BOOL found3DBuildLocTwo(UDWORD* px1, UDWORD* py1, UDWORD* px2, UDWORD* py2)
+bool found3DBuildLocTwo(uint32_t* px1, uint32_t* py1, uint32_t* px2, uint32_t* py2)
 {
   if ((((STRUCTURE_STATS*)sBuildDetails.psStats)->type != REF_WALL && ((STRUCTURE_STATS*)sBuildDetails.psStats)->type != REF_DEFENSE) || wallDrag.
     status != DRAG_RELEASED)
-    return FALSE;
+    return false;
 
   //whilst we're still looking for a valid location - return FALSE
   if (buildState == BUILD3D_POS)
-    return FALSE;
+    return false;
 
   wallDrag.status = DRAG_INACTIVE;
   *px1 = wallDrag.x1;
   *py1 = wallDrag.y1;
   *px2 = wallDrag.x2;
   *py2 = wallDrag.y2;
-  return TRUE;
+  return true;
 }
 
 /*returns true if the build state is not equal to BUILD3D_NONE*/
-BOOL tryingToGetLocation()
+bool tryingToGetLocation()
 {
   if (buildState == BUILD3D_NONE)
-    return FALSE;
-  return TRUE;
+    return false;
+  return true;
 }

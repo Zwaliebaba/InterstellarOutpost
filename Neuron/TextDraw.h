@@ -9,16 +9,16 @@
 #define PIE_TEXT_LIGHTBLUE			(0xffa0a0ff)
 #define PIE_TEXT_DARKBLUE			(0xff6060c0)
 
-extern void iV_ClearFonts(void);
-extern void iV_SetFont(int FontID);
-extern int iV_CreateFontIndirect(IMAGEFILE* ImageFile, UWORD* AsciiTable, int SpaceSize);
+void iV_ClearFonts(void);
+void iV_SetFont(int FontID);
+int iV_CreateFontIndirect(IMAGEFILE* ImageFile, uint16_t* AsciiTable, int SpaceSize);
 
-extern int iV_GetTextAboveBase(void);
-extern int iV_GetTextBelowBase(void);
-extern int iV_GetTextLineSize(void);
-extern int iV_GetTextWidth(const char* String);
-extern int iV_GetCharWidth(char Char);
-extern void iV_SetTextColour(uint32 colour);
+int iV_GetTextAboveBase(void);
+int iV_GetTextBelowBase(void);
+int iV_GetTextLineSize(void);
+int iV_GetTextWidth(const char* String);
+int iV_GetCharWidth(char Char);
+void iV_SetTextColour(uint32 colour);
 
 #define ASCII_SPACE			(32)
 #define ASCII_NEWLINE		('@')
@@ -44,12 +44,12 @@ enum
 // Inserts a space before the first word in the string, usefull when use FTEXT_LEFTJUSTIFYAPPEND
 #define	FTEXTF_INSERT_SPACE_ON_APPEND	4
 
-extern UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Width, UDWORD Justify, BOOL DrawBack);
+uint32_t pie_DrawFormattedText(const char* String, uint32_t x, uint32_t y, uint32_t Width, uint32_t Justify, bool DrawBack);
 
-extern void pie_DrawText(const char* string, UDWORD x, UDWORD y);
+void pie_DrawText(const char* string, uint32_t x, uint32_t y);
 
-extern void pie_DrawText270(const char* String, int XPos, int YPos);
+void pie_DrawText270(const char* String, int XPos, int YPos);
 
-using RENDERTEXT_CALLBACK = void(*)(const char* String, UDWORD X, UDWORD Y);
+using RENDERTEXT_CALLBACK = void(*)(const char* String, uint32_t X, uint32_t Y);
 
 #endif

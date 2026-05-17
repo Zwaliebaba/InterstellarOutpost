@@ -11,36 +11,36 @@
 #define GTIME_MINFRAME	(GAME_TICKS_PER_SEC/80)
 
 /* The current time in the game world */
-UDWORD gameTime;
+uint32_t gameTime;
 
 /* The time for the last frame */
-UDWORD frameTime;
+uint32_t frameTime;
 
 /* The current time in the game world ( never stops )*/
-UDWORD gameTime2;
+uint32_t gameTime2;
 
 /* The time for the last frame (never stops)*/
-UDWORD frameTime2;
+uint32_t frameTime2;
 
 // the current clock modifier
 static FRACT modifier;
 
 // the amount of game time before the last time clock speed was set
-static UDWORD timeOffset;
-static UDWORD timeOffset2;
+static uint32_t timeOffset;
+static uint32_t timeOffset2;
 
 // the tick count the last time the clock speed was set
-static UDWORD baseTime;
-static UDWORD baseTime2;
+static uint32_t baseTime;
+static uint32_t baseTime2;
 
 /* When the game paused so that gameTime can be adjusted when the game restarts */
-static SDWORD pauseStart;
+static int32_t pauseStart;
 
 /* Count how many times gameTimeStop has been called without a game time start */
-static UDWORD stopCount;
+static uint32_t stopCount;
 
 /* Initialize the game clock */
-BOOL gameTimeInit(void)
+bool gameTimeInit(void)
 {
   //gameTime = 0;
   /*start the timer off at 2 so that when the scripts strip the map of objects 
@@ -57,21 +57,21 @@ BOOL gameTimeInit(void)
 
   stopCount = 0;
 
-  return TRUE;
+  return true;
 }
 
-UDWORD getTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange)
+uint32_t getTimeValueRange(uint32_t tickFrequency, uint32_t requiredRange)
 {
-  UDWORD div1, div2;
+  uint32_t div1, div2;
 
   div1 = gameTime2 % tickFrequency;
   div2 = tickFrequency / requiredRange;
   return (div1 / div2);
 }
 
-UDWORD getStaticTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange)
+uint32_t getStaticTimeValueRange(uint32_t tickFrequency, uint32_t requiredRange)
 {
-  UDWORD div1, div2;
+  uint32_t div1, div2;
 
   div1 = gameTime % tickFrequency;
   div2 = tickFrequency / requiredRange;
@@ -81,7 +81,7 @@ UDWORD getStaticTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange)
 /* Call this each loop to update the game timer */
 void gameTimeUpdate(void)
 {
-  UDWORD currTime, fpMod;
+  uint32_t currTime, fpMod;
   unsigned __int64 newTime;
   unsigned __int64 extraTime;
 
@@ -112,7 +112,7 @@ void gameTimeUpdate(void)
     newTime += timeOffset;
 
     // Calculate the time for this frame
-    frameTime = static_cast<UDWORD>(newTime - gameTime);
+    frameTime = static_cast<uint32_t>(newTime - gameTime);
 
     // Limit the frame time
     if (frameTime > GTIME_MAXFRAME)
@@ -120,7 +120,7 @@ void gameTimeUpdate(void)
 #ifdef TIME_FIX
       extraTime = frameTime - GTIME_MAXFRAME;
       extraTime = extraTime * 1000 / fpMod;//adjust the addition to base time
-      baseTime += static_cast<UDWORD>(extraTime);
+      baseTime += static_cast<uint32_t>(extraTime);
 #else
 			baseTime += frameTime - GTIME_MAXFRAME;
 #endif
@@ -130,7 +130,7 @@ void gameTimeUpdate(void)
     }
 
     // Store the game time
-    gameTime = static_cast<UDWORD>(newTime);
+    gameTime = static_cast<uint32_t>(newTime);
   }
 
   // now update gameTime2 which does not pause
@@ -139,7 +139,7 @@ void gameTimeUpdate(void)
   newTime += timeOffset;
 
   // Calculate the time for this frame
-  frameTime2 = static_cast<UDWORD>(newTime) - gameTime2;
+  frameTime2 = static_cast<uint32_t>(newTime) - gameTime2;
 
   // Limit the frame time
   if (frameTime2 > GTIME_MAXFRAME)
@@ -150,7 +150,7 @@ void gameTimeUpdate(void)
   }
 
   // Store the game time
-  gameTime2 = static_cast<UDWORD>(newTime);
+  gameTime2 = static_cast<uint32_t>(newTime);
 }
 
 // reset the game time modifiers
@@ -201,7 +201,7 @@ void gameTimeStart(void)
 }
 
 /*Call this to reset the game timer*/
-void gameTimeReset(UDWORD time)
+void gameTimeReset(uint32_t time)
 {
   // reset the game timers
   gameTime = time;
@@ -216,10 +216,10 @@ void gameTimeReset(UDWORD time)
   modifier = FRACTCONST(1, 1);
 }
 
-void getTimeComponents(UDWORD time, UDWORD* hours, UDWORD* minutes, UDWORD* seconds)
+void getTimeComponents(uint32_t time, uint32_t* hours, uint32_t* minutes, uint32_t* seconds)
 {
-  UDWORD h, m, s;
-  UDWORD tph, tpm;
+  uint32_t h, m, s;
+  uint32_t tph, tpm;
 
   /* Ticks in a minute */
   tpm = GAME_TICKS_PER_SEC * 60;

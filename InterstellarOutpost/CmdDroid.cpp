@@ -6,27 +6,27 @@
 #include "Order.h"
 #include "multiplay.h"
 
-extern UDWORD selectedPlayer;
+extern uint32_t selectedPlayer;
 
 // the current command droid target designator for IDF structures
 DROID* apsCmdDesignator[MAX_PLAYERS];
 
 // whether experience should be boosted due to a multi game
-BOOL bMultiExpBoost = FALSE;
+bool bMultiExpBoost = false;
 
 // Initialize the command droids
-BOOL cmdDroidInit(void)
+bool cmdDroidInit(void)
 {
   memset(apsCmdDesignator, 0, sizeof(DROID*) * MAX_PLAYERS);
 
-  return TRUE;
+  return true;
 }
 
 // ShutDown the command droids
 void cmdDroidShutDown(void) {}
 
 // Make new command droids available
-void cmdDroidAvailable(BRAIN_STATS* psBrainStats, SDWORD player)
+void cmdDroidAvailable(BRAIN_STATS* psBrainStats, int32_t player)
 {
   UNUSEDPARAMETER(psBrainStats);
   UNUSEDPARAMETER(player);
@@ -35,7 +35,7 @@ void cmdDroidAvailable(BRAIN_STATS* psBrainStats, SDWORD player)
 // update the command droids
 void cmdDroidUpdate(void)
 {
-  SDWORD i;
+  int32_t i;
 
   for (i = 0; i < MAX_PLAYERS; i++)
     if (apsCmdDesignator[i] && apsCmdDesignator[i]->died)
@@ -52,13 +52,13 @@ void cmdDroidAddDroid(DROID* psCommander, DROID* psDroid)
     if (!grpCreate(&psGroup))
       return;
     grpJoin(psGroup, psCommander);
-    psDroid->group = UBYTE_MAX;
+    psDroid->group = UINT8_MAX;
   }
 
   if (grpNumMembers(psCommander->psGroup) < cmdDroidMaxGroup(psCommander))
   {
     grpJoin(psCommander->psGroup, psDroid);
-    psDroid->group = UBYTE_MAX;
+    psDroid->group = UINT8_MAX;
 
     // set the secondary states for the unit
     secondarySetState(psDroid, DSO_ATTACK_RANGE, static_cast<SECONDARY_STATE>(psCommander->secondaryOrder & DSS_ARANGE_MASK));
@@ -71,7 +71,7 @@ void cmdDroidAddDroid(DROID* psCommander, DROID* psDroid)
 }
 
 // return the current target designator for a player
-DROID* cmdDroidGetDesignator(UDWORD player) { return apsCmdDesignator[player]; }
+DROID* cmdDroidGetDesignator(uint32_t player) { return apsCmdDesignator[player]; }
 
 // set the current target designator for a player
 void cmdDroidSetDesignator(DROID* psDroid)
@@ -83,12 +83,12 @@ void cmdDroidSetDesignator(DROID* psDroid)
 }
 
 // set the current target designator for a player
-void cmdDroidClearDesignator(UDWORD player) { apsCmdDesignator[player] = nullptr; }
+void cmdDroidClearDesignator(uint32_t player) { apsCmdDesignator[player] = nullptr; }
 
 // get the index of the command droid
-SDWORD cmdDroidGetIndex(DROID* psCommander)
+int32_t cmdDroidGetIndex(DROID* psCommander)
 {
-  SDWORD index = 1;
+  int32_t index = 1;
 
   if (psCommander->droidType != DROID_COMMAND)
     return 0;
@@ -101,12 +101,12 @@ SDWORD cmdDroidGetIndex(DROID* psCommander)
 }
 
 // note that commander experience should be increased
-void cmdDroidMultiExpBoost(BOOL bDoit) { bMultiExpBoost = bDoit; }
+void cmdDroidMultiExpBoost(bool bDoit) { bMultiExpBoost = bDoit; }
 
 // get the experience level of a command droid
-SDWORD cmdDroidGetLevel(DROID* psCommander)
+int32_t cmdDroidGetLevel(DROID* psCommander)
 {
-  SDWORD numKills = psCommander->numKills;
+  int32_t numKills = psCommander->numKills;
 
   // commanders do not need as much experience in multiplayer
   if (bMultiExpBoost)
@@ -133,7 +133,7 @@ SDWORD cmdDroidGetLevel(DROID* psCommander)
 }
 
 // get the maximum group size for a command droid
-SDWORD cmdDroidMaxGroup(DROID* psCommander) { return cmdDroidGetLevel(psCommander) * 2 + 6; }
+int32_t cmdDroidMaxGroup(DROID* psCommander) { return cmdDroidGetLevel(psCommander) * 2 + 6; }
 
 // update the kills of a command droid if psKiller is in a command group
 void cmdDroidUpdateKills(DROID* psKiller)
@@ -149,7 +149,7 @@ void cmdDroidUpdateKills(DROID* psKiller)
 }
 
 // get the level of a droids commander, if any
-SDWORD cmdGetCommanderLevel(DROID* psDroid)
+int32_t cmdGetCommanderLevel(DROID* psDroid)
 {
   DROID* psCommander;
 
@@ -175,7 +175,7 @@ void cmdSelectSubDroids(DROID* psDroid)
 }
 
 // set the number of command droids for a player
-void cmdDroidSetAvailable(SDWORD player, SDWORD num)
+void cmdDroidSetAvailable(int32_t player, int32_t num)
 {
   ASSERT_TEXT((player >= 0) && (player < MAX_PLAYERS), "cmdUnitSetAvailable: invalid player number");
   ASSERT_TEXT((num > 0) && (num < MAX_CMDDROIDS), "cmdUnitSetAvailable: invalid player number");

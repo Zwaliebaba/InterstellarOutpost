@@ -12,7 +12,7 @@
 #define MAX_MAP_GRID	32
 #define ROTATE_ANGLE	5
 
-SDWORD elevation;
+int32_t elevation;
 iVector mapPos, mapView;
 POINT sP1, sP2, sP3, sP4;
 POINT* psP1,* psP2,* psP3,* psP4,* psPTemp;
@@ -20,11 +20,11 @@ POINT* psP1,* psP2,* psP3,* psP4,* psPTemp;
 #define MAX_INTEL_SHADES		20
 
 //colours used to 'paint' the background of 3D view
-UDWORD intelColours[MAX_INTEL_SHADES];
+uint32_t intelColours[MAX_INTEL_SHADES];
 
 /* ----------------------------------------------------------------------------------------- */
 /* Functions */
-iSurface* setUpMapSurface(UDWORD width, UDWORD height)
+iSurface* setUpMapSurface(uint32_t width, uint32_t height)
 {
   /* Get the required memory for the render surface */
   void* bufSpace = malloc(width*height);
@@ -58,14 +58,14 @@ void releaseMapSurface(iSurface* pSurface)
   }
 }
 
-void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD OriginX, UDWORD OriginY)
+void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, uint32_t OriginX, uint32_t OriginY)
 {
-  static UDWORD angle = 0;
+  static uint32_t angle = 0;
 
   BASE_STATS* psResGraphic;
-  UDWORD IMDType;
+  uint32_t IMDType;
   iVector Rotation, Position;
-  SDWORD scale;
+  int32_t scale;
 
   // Set identity (present) context
   Renderer::PushMatrix();
@@ -99,7 +99,7 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
       IMDType = IMDTYPE_STRUCTURESTAT;
       psResGraphic = psResearch->psStat;
       //set up the scale
-      UDWORD basePlateSize = getStructureStatSize((STRUCTURE_STATS*)psResearch->psStat);
+      uint32_t basePlateSize = getStructureStatSize((STRUCTURE_STATS*)psResearch->psStat);
       if (basePlateSize == 1)
       {
         scale = RESEARCH_COMPONENT_SCALE / 2;
@@ -116,7 +116,7 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
     }
     else
     {
-      UDWORD compID = StatIsComponent(psResearch->psStat);
+      uint32_t compID = StatIsComponent(psResearch->psStat);
       if (compID != COMP_UNKNOWN)
       {
         //this defines how the button is drawn
@@ -142,7 +142,7 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
   //scale the research according to size of IMD
   if (IMDType == IMDTYPE_RESEARCH)
   {
-    UDWORD Radius = getResearchRadius(psResGraphic);
+    uint32_t Radius = getResearchRadius(psResGraphic);
     if (Radius <= 100)
       scale = RESEARCH_COMPONENT_SCALE / 2;
     else if (Radius <= 128)
@@ -155,11 +155,11 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
 
   /* display the IMDs */
   if (IMDType == IMDTYPE_COMPONENT)
-    displayComponentButton(psResGraphic, &Rotation, &Position,TRUE, scale);
+    displayComponentButton(psResGraphic, &Rotation, &Position,true, scale);
   else if (IMDType == IMDTYPE_RESEARCH)
-    displayResearchButton(psResGraphic, &Rotation, &Position,TRUE, scale);
+    displayResearchButton(psResGraphic, &Rotation, &Position,true, scale);
   else if (IMDType == IMDTYPE_STRUCTURESTAT)
-    displayStructureStatButton((STRUCTURE_STATS*)psResGraphic, selectedPlayer, &Rotation, &Position,TRUE, scale);
+    displayStructureStatButton((STRUCTURE_STATS*)psResGraphic, selectedPlayer, &Rotation, &Position,true, scale);
   else
     Fatal("renderResearchToBuffer: Unknown PIEType");
 

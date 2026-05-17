@@ -15,60 +15,60 @@
 
 #define	LOWERED_VOL				(AUDIO_VOL_MAX/4)
 
-using SDWVEC3D = struct SDWVEC3D
+struct SDWVEC3D
 {
-  SDWORD x, y, z;
+  int32_t x, y, z;
 };
 
 static AUDIO_SAMPLE* g_psSampleList = nullptr;
 static AUDIO_SAMPLE* g_psSampleQueue = nullptr;
 
-static BOOL g_bAudioEnabled = FALSE;
-static BOOL g_bAudioPaused = FALSE;
-static BOOL g_bStopAll = FALSE;
+static bool g_bAudioEnabled = false;
+static bool g_bAudioPaused = false;
+static bool g_bStopAll = false;
 
 static AUDIO_SAMPLE g_sPreviousSample = {NO_SAMPLE, SAMPLE_COORD_INVALID, SAMPLE_COORD_INVALID, SAMPLE_COORD_INVALID};
 
-static SDWORD g_i3DVolume = AUDIO_VOL_MAX;
+static int32_t g_i3DVolume = AUDIO_VOL_MAX;
 
 static CRITICAL_SECTION critSecAudio;
 
-BOOL audio_Disabled(void) { return !g_bAudioEnabled; }
+bool audio_Disabled(void) { return !g_bAudioEnabled; }
 
-BOOL audio_Init(HWND hWnd, BOOL bEnabled, AUDIO_CALLBACK pStopTrackCallback)
+bool audio_Init(HWND hWnd, bool bEnabled, AUDIO_CALLBACK pStopTrackCallback)
 {
   /* if audio not enabled return TRUE to carry on game without audio */
-  if (bEnabled == FALSE)
+  if (bEnabled == false)
   {
-    g_bAudioEnabled = FALSE;
-    return TRUE;
+    g_bAudioEnabled = false;
+    return true;
   }
 
   /* init audio system */
   g_bAudioEnabled = sound_Init(hWnd, MAX_SAME_SAMPLES);
 
-  if (g_bAudioEnabled == TRUE)
+  if (g_bAudioEnabled == true)
   {
     sound_SetStoppedCallback(pStopTrackCallback);
 
     InitializeCriticalSection(&critSecAudio);
 
-    return TRUE;
+    return true;
   }
-  return FALSE;
+  return false;
 }
 
-BOOL audio_Shutdown()
+bool audio_Shutdown()
 {
   AUDIO_SAMPLE *psSampleTemp = nullptr;
 
   /* if audio not enabled return TRUE to carry on game without audio */
-  if (g_bAudioEnabled == FALSE)
-    return TRUE;
+  if (g_bAudioEnabled == false)
+    return true;
 
   sound_StopAll();
 
-  BOOL bOK = sound_Shutdown();
+  bool bOK = sound_Shutdown();
 
   /* empty sample heap */
   EnterCriticalSection(&critSecAudio);
@@ -107,7 +107,7 @@ void audio_PlayPreviousQueueTrack(void)
     audio_PlayTrack(g_sPreviousSample.iTrack);
 }
 
-BOOL audio_GetPreviousQueueTrackPos(SDWORD* iX, SDWORD* iY, SDWORD* iZ)
+bool audio_GetPreviousQueueTrackPos(int32_t* iX, int32_t* iY, int32_t* iZ)
 {
   if (g_sPreviousSample.x != SAMPLE_COORD_INVALID && g_sPreviousSample.y != SAMPLE_COORD_INVALID && g_sPreviousSample.z !=
     SAMPLE_COORD_INVALID)
@@ -115,10 +115,10 @@ BOOL audio_GetPreviousQueueTrackPos(SDWORD* iX, SDWORD* iY, SDWORD* iZ)
     *iX = g_sPreviousSample.x;
     *iY = g_sPreviousSample.y;
     *iZ = g_sPreviousSample.z;
-    return TRUE;
+    return true;
   }
   *iX = *iY = *iZ;
-  return FALSE;
+  return false;
 }
 
 static void audio_AddSampleToHead(AUDIO_SAMPLE** ppsSampleList, AUDIO_SAMPLE* psSample)
@@ -181,15 +181,15 @@ static void audio_RemoveSample(AUDIO_SAMPLE** ppsSampleList, AUDIO_SAMPLE* psSam
   LeaveCriticalSection(&critSecAudio);
 }
 
-static BOOL audio_CheckSameQueueTracksPlaying(SDWORD iTrack)
+static bool audio_CheckSameQueueTracksPlaying(int32_t iTrack)
 {
-  BOOL bOK = TRUE;
+  bool bOK = true;
 
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE || g_bAudioPaused == TRUE)
-    return TRUE;
+  if (g_bAudioEnabled == false || g_bAudioPaused == true)
+    return true;
 
-  SDWORD iCount = 0;
+  int32_t iCount = 0;
 
   /* loop through queue sounds and check whether too many already in it */
   AUDIO_SAMPLE* psSample = g_psSampleQueue;
@@ -200,7 +200,7 @@ static BOOL audio_CheckSameQueueTracksPlaying(SDWORD iTrack)
 
     if (iCount > MAX_SAME_SAMPLES)
     {
-      bOK = FALSE;
+      bOK = false;
       break;
     }
 
@@ -210,20 +210,20 @@ static BOOL audio_CheckSameQueueTracksPlaying(SDWORD iTrack)
   return bOK;
 }
 
-AUDIO_SAMPLE* audio_QueueSample(SDWORD iTrack)
+AUDIO_SAMPLE* audio_QueueSample(int32_t iTrack)
 {
   AUDIO_SAMPLE* psSample = nullptr;
 
   printf("audio_queuesample called - track=%d\n", iTrack);
 
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE || g_bAudioPaused == TRUE || g_bStopAll == TRUE)
+  if (g_bAudioEnabled == false || g_bAudioPaused == true || g_bStopAll == true)
     return nullptr;
 
-  ASSERT_TEXT(sound_CheckTrack( iTrack ) == TRUE, "audio_QueueSample: track %i outside limits\n", iTrack);
+  ASSERT_TEXT(sound_CheckTrack( iTrack ) == true, "audio_QueueSample: track %i outside limits\n", iTrack);
 
   /* reject track if too many of same ID already in queue */
-  if (audio_CheckSameQueueTracksPlaying(iTrack) == FALSE)
+  if (audio_CheckSameQueueTracksPlaying(iTrack) == false)
     return nullptr;
 
   printf("audio_queuetrack called1\n");
@@ -236,7 +236,7 @@ AUDIO_SAMPLE* audio_QueueSample(SDWORD iTrack)
     psSample->x = SAMPLE_COORD_INVALID;
     psSample->y = SAMPLE_COORD_INVALID;
     psSample->z = SAMPLE_COORD_INVALID;
-    psSample->bRemove = FALSE;
+    psSample->bRemove = false;
 
     /* add to queue */
     audio_AddSampleToTail(&g_psSampleQueue, psSample);
@@ -245,10 +245,10 @@ AUDIO_SAMPLE* audio_QueueSample(SDWORD iTrack)
   return psSample;
 }
 
-void audio_QueueTrack(SDWORD iTrack)
+void audio_QueueTrack(int32_t iTrack)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE || g_bAudioPaused == TRUE || g_bStopAll == TRUE)
+  if (g_bAudioEnabled == false || g_bAudioPaused == true || g_bStopAll == true)
     return;
 
   AUDIO_SAMPLE* psSample = audio_QueueSample(iTrack);
@@ -260,13 +260,13 @@ void audio_QueueTrack(SDWORD iTrack)
  * Will only play track if iMinDelay has elapsed since track last finished
  */
 
-void audio_QueueTrackMinDelay(SDWORD iTrack, UDWORD iMinDelay)
+void audio_QueueTrackMinDelay(int32_t iTrack, uint32_t iMinDelay)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE || g_bAudioPaused == TRUE)
+  if (g_bAudioEnabled == false || g_bAudioPaused == true)
     return;
 
-  UDWORD iDelay = sound_GetGameTime() - sound_GetTrackTimeLastFinished(iTrack);
+  uint32_t iDelay = sound_GetGameTime() - sound_GetTrackTimeLastFinished(iTrack);
 
   if (iDelay > iMinDelay)
   {
@@ -277,13 +277,13 @@ void audio_QueueTrackMinDelay(SDWORD iTrack, UDWORD iMinDelay)
   }
 }
 
-void audio_QueueTrackMinDelayPos(SDWORD iTrack, UDWORD iMinDelay, SDWORD iX, SDWORD iY, SDWORD iZ)
+void audio_QueueTrackMinDelayPos(int32_t iTrack, uint32_t iMinDelay, int32_t iX, int32_t iY, int32_t iZ)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE || g_bAudioPaused == TRUE)
+  if (g_bAudioEnabled == false || g_bAudioPaused == true)
     return;
 
-  UDWORD iDelay = sound_GetGameTime() - sound_GetTrackTimeLastFinished(iTrack);
+  uint32_t iDelay = sound_GetGameTime() - sound_GetTrackTimeLastFinished(iTrack);
 
   if (iDelay > iMinDelay)
   {
@@ -299,10 +299,10 @@ void audio_QueueTrackMinDelayPos(SDWORD iTrack, UDWORD iMinDelay, SDWORD iX, SDW
   }
 }
 
-void audio_QueueTrackPos(SDWORD iTrack, SDWORD iX, SDWORD iY, SDWORD iZ)
+void audio_QueueTrackPos(int32_t iTrack, int32_t iX, int32_t iY, int32_t iZ)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE || g_bAudioPaused == TRUE)
+  if (g_bAudioEnabled == false || g_bAudioPaused == true)
     return;
 
   AUDIO_SAMPLE* psSample = audio_QueueSample(iTrack);
@@ -317,10 +317,10 @@ void audio_QueueTrackPos(SDWORD iTrack, SDWORD iX, SDWORD iY, SDWORD iZ)
 void audio_UpdateQueue(void)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE || g_bAudioPaused == TRUE)
+  if (g_bAudioEnabled == false || g_bAudioPaused == true)
     return;
 
-  if (sound_QueueSamplePlaying() == TRUE)
+  if (sound_QueueSamplePlaying() == true)
   /* lower volume whilst playing queue audio */
     audio_Set3DVolume(LOWERED_VOL);
   else
@@ -336,7 +336,7 @@ void audio_UpdateQueue(void)
       audio_RemoveSample(&g_psSampleQueue, psSample);
 
       /* add sample to list if able to play */
-      if (sound_Play2DTrack(psSample, TRUE) == TRUE)
+      if (sound_Play2DTrack(psSample, true) == true)
       {
         audio_AddSampleToHead(&g_psSampleList, psSample);
 
@@ -357,19 +357,19 @@ void audio_UpdateQueue(void)
   }
 }
 
-BOOL audio_Update(void)
+bool audio_Update(void)
 {
   SDWVEC3D vecPlayer;
-  SDWORD iA;
+  int32_t iA;
 
   /* if audio not enabled return TRUE to carry on game without audio */
-  if (g_bAudioEnabled == FALSE)
-    return TRUE;
+  if (g_bAudioEnabled == false)
+    return true;
 
   audio_UpdateQueue();
 
   /* get player position */
-  if (audio_Display3D() == TRUE)
+  if (audio_Display3D() == true)
     audio_Get3DPlayerPos(&vecPlayer.x, &vecPlayer.y, &vecPlayer.z);
   else
     audio_Get2DPlayerPos(&vecPlayer.x, &vecPlayer.y, &vecPlayer.z);
@@ -384,7 +384,7 @@ BOOL audio_Update(void)
   while (psSample != nullptr)
   {
     /* remove finished samples from list */
-    if (psSample->bRemove == TRUE)
+    if (psSample->bRemove == true)
     {
       audio_RemoveSample(&g_psSampleList, psSample);
       AUDIO_SAMPLE* psSampleTemp = psSample->psNext;
@@ -396,7 +396,7 @@ BOOL audio_Update(void)
     {
       if (psSample->psObj != nullptr)
       {
-        if (audio_ObjectDead(psSample->psObj) || (psSample->pCallback != nullptr && (psSample->pCallback)(psSample) == FALSE))
+        if (audio_ObjectDead(psSample->psObj) || (psSample->pCallback != nullptr && (psSample->pCallback)(psSample) == false))
         {
           sound_StopTrack(psSample);
           psSample->psObj = nullptr;
@@ -416,13 +416,13 @@ BOOL audio_Update(void)
 
   sound_Update();
 
-  return TRUE;
+  return true;
 }
 
-void* audio_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize)
+void* audio_LoadTrackFromBuffer(uint8_t* pBuffer, uint32_t udwSize)
 {
   /* if audio not enabled return TRUE to carry on game without audio */
-  if (g_bAudioEnabled == FALSE)
+  if (g_bAudioEnabled == false)
     return nullptr;
 
   return sound_LoadTrackFromBuffer(pBuffer, udwSize);
@@ -440,12 +440,12 @@ void* audio_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize)
 //
 //  
 //
-BOOL audio_SetTrackVals(char szFileName[], BOOL bLoop, int* piID, int iVol, int iPriority, int iAudibleRadius, int VagID)
+bool audio_SetTrackVals(char szFileName[], bool bLoop, int* piID, int iVol, int iPriority, int iAudibleRadius, int VagID)
 {
 
   /* if audio not enabled return TRUE to carry on game without audio */
-  if (g_bAudioEnabled == FALSE)
-    return TRUE;
+  if (g_bAudioEnabled == false)
+    return true;
 
   /* get track pointer from resource */
   auto psTrack = static_cast<TRACK*>(resGetData("WAV", szFileName));
@@ -453,38 +453,38 @@ BOOL audio_SetTrackVals(char szFileName[], BOOL bLoop, int* piID, int iVol, int 
   if (psTrack == nullptr)
   {
     DebugTrace("audio_SetTrackVals: track {} resource not found\n", szFileName);
-    return FALSE;
+    return false;
   }
   /* get current ID or spare one */
-  if (audio_GetIDFromStr(szFileName, piID) == FALSE)
+  if (audio_GetIDFromStr(szFileName, piID) == false)
     *piID = sound_GetAvailableID();
 
   if (*piID == SAMPLE_NOT_ALLOCATED)
   {
     DebugTrace("audio_SetTrackVals: couldn't get spare track ID\n");
-    return FALSE;
+    return false;
   }
   return sound_SetTrackVals(psTrack, bLoop, *piID, iVol, iPriority, iAudibleRadius, VagID);
 }
 
-BOOL audio_SetTrackValsHashName(UDWORD hash, BOOL bLoop, int iTrack, int iVol, int iPriority, int iAudibleRadius, int VagID)
+bool audio_SetTrackValsHashName(uint32_t hash, bool bLoop, int iTrack, int iVol, int iPriority, int iAudibleRadius, int VagID)
 {
   /* if audio not enabled return TRUE to carry on game without audio */
-  if (g_bAudioEnabled == FALSE)
-    return TRUE;
+  if (g_bAudioEnabled == false)
+    return true;
 
   /* get track pointer from resource */
   auto psTrack = static_cast<TRACK*>(resGetDataFromHash("WAV", hash));
 
   if (psTrack == nullptr)
-    return FALSE;
+    return false;
   return sound_SetTrackVals(psTrack, bLoop, iTrack, iVol, iPriority, iAudibleRadius, VagID);
 }
 
 void audio_ReleaseTrack(const TRACK* psTrack)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE)
+  if (g_bAudioEnabled == false)
     return;
 
   sound_ReleaseTrack(psTrack);
@@ -496,15 +496,15 @@ void audio_ReleaseTrack(const TRACK* psTrack)
  * Reject samples if too many already playing in same area
  */
 
-static BOOL audio_CheckSame3DTracksPlaying(SDWORD iTrack, SDWORD iX, SDWORD iY, SDWORD iZ)
+static bool audio_CheckSame3DTracksPlaying(int32_t iTrack, int32_t iX, int32_t iY, int32_t iZ)
 {
-  BOOL bOK = TRUE;
+  bool bOK = true;
 
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE || g_bAudioPaused == TRUE)
-    return TRUE;
+  if (g_bAudioEnabled == false || g_bAudioPaused == true)
+    return true;
 
-  SDWORD iCount = 0;
+  int32_t iCount = 0;
 
   /* loop through 3D sounds and check whether too many already in earshot */
   AUDIO_SAMPLE* psSample = g_psSampleList;
@@ -512,19 +512,19 @@ static BOOL audio_CheckSame3DTracksPlaying(SDWORD iTrack, SDWORD iX, SDWORD iY, 
   {
     if (psSample->iTrack == iTrack)
     {
-      SDWORD iDx = iX - psSample->x;
-      SDWORD iDy = iY - psSample->y;
-      SDWORD iDz = iZ - psSample->z;
-      SDWORD iDistSq = (iDx * iDx) + (iDy * iDy) + (iDz * iDz);
-      SDWORD iRad = sound_GetTrackAudibleRadius(iTrack);
-      SDWORD iMaxDistSq = iRad * iRad;
+      int32_t iDx = iX - psSample->x;
+      int32_t iDy = iY - psSample->y;
+      int32_t iDz = iZ - psSample->z;
+      int32_t iDistSq = (iDx * iDx) + (iDy * iDy) + (iDz * iDz);
+      int32_t iRad = sound_GetTrackAudibleRadius(iTrack);
+      int32_t iMaxDistSq = iRad * iRad;
 
       if (iDistSq < iMaxDistSq)
         iCount++;
 
       if (iCount > MAX_SAME_SAMPLES)
       {
-        bOK = FALSE;
+        bOK = false;
         break;
       }
     }
@@ -535,96 +535,96 @@ static BOOL audio_CheckSame3DTracksPlaying(SDWORD iTrack, SDWORD iX, SDWORD iY, 
   return bOK;
 }
 
-static BOOL audio_Play3DTrack(SDWORD iX, SDWORD iY, SDWORD iZ, int iTrack, void* psObj, AUDIO_CALLBACK pUserCallback)
+static bool audio_Play3DTrack(int32_t iX, int32_t iY, int32_t iZ, int iTrack, void* psObj, AUDIO_CALLBACK pUserCallback)
 {
   AUDIO_SAMPLE* psSample;
 
   /* if audio not enabled return TRUE to carry on game without audio */
-  if (g_bAudioEnabled == FALSE || g_bAudioPaused == TRUE || g_bStopAll == TRUE)
-    return FALSE;
+  if (g_bAudioEnabled == false || g_bAudioPaused == true || g_bStopAll == true)
+    return false;
 
-  if (audio_CheckSame3DTracksPlaying(iTrack, iX, iY, iZ) == FALSE)
-    return FALSE;
+  if (audio_CheckSame3DTracksPlaying(iTrack, iX, iY, iZ) == false)
+    return false;
 
   psSample = new(std::nothrow) AUDIO_SAMPLE();
   if (psSample == nullptr)
-    return FALSE;
+    return false;
   /* setup sample */
   memset(psSample, 0, sizeof(AUDIO_SAMPLE));
   psSample->iTrack = iTrack;
   psSample->x = iX;
   psSample->y = iY;
   psSample->z = iZ;
-  psSample->bRemove = FALSE;
+  psSample->bRemove = false;
   psSample->psObj = psObj;
   psSample->pCallback = pUserCallback;
 
   /* add sample to list if able to play */
-  if (sound_Play3DTrack(psSample) == TRUE)
+  if (sound_Play3DTrack(psSample) == true)
   {
     audio_AddSampleToHead(&g_psSampleList, psSample);
-    return TRUE;
+    return true;
   }
   DebugTrace("audio_Play3DTrack: couldn't play sample\n");
   delete psSample;
-  return FALSE;
+  return false;
 }
 
-BOOL audio_PlayStaticTrack(SDWORD iMapX, SDWORD iMapY, int iTrack)
+bool audio_PlayStaticTrack(int32_t iMapX, int32_t iMapY, int iTrack)
 {
-  SDWORD iX, iY, iZ;
+  int32_t iX, iY, iZ;
 
   /* if audio not enabled return TRUE to carry on game without audio */
-  if (g_bAudioEnabled == FALSE)
-    return FALSE;
+  if (g_bAudioEnabled == false)
+    return false;
 
   audio_GetStaticPos(iMapX, iMapY, &iX, &iY, &iZ);
   return audio_Play3DTrack(iX, iY, iZ, iTrack, nullptr, nullptr);
 }
 
-BOOL audio_PlayObjStaticTrack(void* psObj, int iTrack)
+bool audio_PlayObjStaticTrack(void* psObj, int iTrack)
 {
-  SDWORD iX, iY, iZ;
+  int32_t iX, iY, iZ;
 
   /* if audio not enabled return TRUE to carry on game without audio */
-  if (g_bAudioEnabled == FALSE)
-    return FALSE;
+  if (g_bAudioEnabled == false)
+    return false;
 
   audio_GetObjectPos(psObj, &iX, &iY, &iZ);
   return audio_Play3DTrack(iX, iY, iZ, iTrack, psObj, nullptr);
 }
 
-BOOL audio_PlayObjStaticTrackCallback(void* psObj, int iTrack, AUDIO_CALLBACK pUserCallback)
+bool audio_PlayObjStaticTrackCallback(void* psObj, int iTrack, AUDIO_CALLBACK pUserCallback)
 {
-  SDWORD iX, iY, iZ;
+  int32_t iX, iY, iZ;
 
   /* if audio not enabled return TRUE to carry on game without audio */
-  if (g_bAudioEnabled == FALSE)
-    return FALSE;
+  if (g_bAudioEnabled == false)
+    return false;
 
   audio_GetObjectPos(psObj, &iX, &iY, &iZ);
   return audio_Play3DTrack(iX, iY, iZ, iTrack, psObj, pUserCallback);
 }
 
-BOOL audio_PlayObjDynamicTrack(void* psObj, int iTrack, AUDIO_CALLBACK pUserCallback)
+bool audio_PlayObjDynamicTrack(void* psObj, int iTrack, AUDIO_CALLBACK pUserCallback)
 {
-  SDWORD iX, iY, iZ;
+  int32_t iX, iY, iZ;
 
   /* if audio not enabled return TRUE to carry on game without audio */
-  if (g_bAudioEnabled == FALSE)
-    return FALSE;
+  if (g_bAudioEnabled == false)
+    return false;
 
   audio_GetObjectPos(psObj, &iX, &iY, &iZ);
   return audio_Play3DTrack(iX, iY, iZ, iTrack, psObj, pUserCallback);
 }
 
-BOOL audio_PlayStream(const char szFileName[], SDWORD iVol, AUDIO_CALLBACK pUserCallback)
+bool audio_PlayStream(const char szFileName[], int32_t iVol, AUDIO_CALLBACK pUserCallback)
 {
   AUDIO_SAMPLE* psSample;
 
   /* if audio not enabled return TRUE to carry on game without audio */
-  if (g_bAudioEnabled == FALSE)
-    return FALSE;
+  if (g_bAudioEnabled == false)
+    return false;
 
   psSample = new(std::nothrow) AUDIO_SAMPLE();
 
@@ -632,20 +632,20 @@ BOOL audio_PlayStream(const char szFileName[], SDWORD iVol, AUDIO_CALLBACK pUser
   {
     memset(psSample, 0, sizeof(AUDIO_SAMPLE));
     psSample->pCallback = pUserCallback;
-    psSample->bRemove = FALSE;
+    psSample->bRemove = false;
 
     audio_Set3DVolume(AUDIO_VOL_MAX);
-    if (sound_PlayStream(psSample, szFileName, iVol) == TRUE)
-      return TRUE;
+    if (sound_PlayStream(psSample, szFileName, iVol) == true)
+      return true;
   }
 
-  return FALSE;
+  return false;
 }
 
 void audio_StopObjTrack(void* psObj, int iTrack)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE || g_bStopAll == TRUE)
+  if (g_bAudioEnabled == false || g_bStopAll == true)
     return;
 
   /* find sample */
@@ -674,7 +674,7 @@ void audio_PlayTrack(int iTrack)
   AUDIO_SAMPLE* psSample;
 
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE || g_bAudioPaused == TRUE || g_bStopAll == TRUE)
+  if (g_bAudioEnabled == false || g_bAudioPaused == true || g_bStopAll == true)
     return;
 
 
@@ -684,10 +684,10 @@ void audio_PlayTrack(int iTrack)
     /* setup sample */
     memset(psSample, 0, sizeof(AUDIO_SAMPLE));
     psSample->iTrack = iTrack;
-    psSample->bRemove = FALSE;
+    psSample->bRemove = false;
 
     /* add sample to list if able to play */
-    if (sound_Play2DTrack(psSample, FALSE) == TRUE)
+    if (sound_Play2DTrack(psSample, false) == true)
       audio_AddSampleToHead(&g_psSampleList, psSample);
     else
     {
@@ -700,7 +700,7 @@ void audio_PlayTrack(int iTrack)
 void audio_StopTrack(int iTrack)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE)
+  if (g_bAudioEnabled == false)
     return;
 
   iTrack;
@@ -709,7 +709,7 @@ void audio_StopTrack(int iTrack)
 void audio_SetTrackPan(int iTrack, int iPan)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE)
+  if (g_bAudioEnabled == false)
     return;
 
   iTrack;
@@ -726,7 +726,7 @@ void audio_SetTrackFreq(int iTrack, int iFreq)
 
 void audio_PauseAll(void)
 {
-  g_bAudioPaused = TRUE;
+  g_bAudioPaused = true;
 
   sound_PauseAll();
 }
@@ -734,10 +734,10 @@ void audio_PauseAll(void)
 void audio_ResumeAll(void)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE)
+  if (g_bAudioEnabled == false)
     return;
 
-  g_bAudioPaused = FALSE;
+  g_bAudioPaused = false;
 
   sound_ResumeAll();
 }
@@ -745,12 +745,12 @@ void audio_ResumeAll(void)
 void audio_StopAll(void)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE)
+  if (g_bAudioEnabled == false)
     return;
 
   DebugTrace ("audio_StopAll called\n");
 
-  g_bStopAll = TRUE;
+  g_bStopAll = true;
 
   /* empty list - audio_Update will free samples
    * because callbacks have to come in first
@@ -772,7 +772,7 @@ void audio_StopAll(void)
   }
   g_psSampleQueue = nullptr;
 
-  g_bStopAll = FALSE;
+  g_bStopAll = false;
 
   DebugTrace("audio_StopAll done\n");
 }
@@ -782,49 +782,49 @@ void audio_CheckAllUnloaded() { sound_CheckAllUnloaded(); }
 LPDIRECTSOUND audio_GetDirectSoundObj(void)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE)
+  if (g_bAudioEnabled == false)
     return nullptr;
 
   return sound_GetDirectSoundObj();
 }
 
-SDWORD audio_GetTrackID(char szFileName[])
+int32_t audio_GetTrackID(char szFileName[])
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE)
+  if (g_bAudioEnabled == false)
     return SAMPLE_NOT_FOUND;
   auto psTrack = static_cast<TRACK*>(resGetData("WAV", szFileName));
 
   if (psTrack == nullptr)
     return SAMPLE_NOT_FOUND;
-  SDWORD iID = sound_GetTrackID(psTrack);
+  int32_t iID = sound_GetTrackID(psTrack);
   return iID;
 }
 
-SDWORD audio_GetTrackIDFromHash(UDWORD hash)
+int32_t audio_GetTrackIDFromHash(uint32_t hash)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE)
+  if (g_bAudioEnabled == false)
     return SAMPLE_NOT_FOUND;
   auto psTrack = static_cast<TRACK*>(resGetDataFromHash("WAV", hash));
 
   if (psTrack == nullptr)
     return SAMPLE_NOT_FOUND;
-  SDWORD iID = sound_GetTrackID(psTrack);
+  int32_t iID = sound_GetTrackID(psTrack);
   return iID;
 }
 
-SDWORD audio_GetAvailableID(void)
+int32_t audio_GetAvailableID(void)
 {
   /* return if audio not enabled */
-  if (g_bAudioEnabled == FALSE)
+  if (g_bAudioEnabled == false)
     return 0;
   return sound_GetAvailableID();
 }
 
-SDWORD audio_Get3DVolume(void) { return g_i3DVolume; }
+int32_t audio_Get3DVolume(void) { return g_i3DVolume; }
 
-void audio_Set3DVolume(SDWORD iVol) { g_i3DVolume = iVol; }
+void audio_Set3DVolume(int32_t iVol) { g_i3DVolume = iVol; }
 
 /*
  * audio_GetMixVol
@@ -832,9 +832,9 @@ void audio_Set3DVolume(SDWORD iVol) { g_i3DVolume = iVol; }
  * iVol and audio_Get3DVolume need to be scaled by AUDIO_VOL_RANGE
  */
 
-SDWORD audio_GetMixVol(SDWORD iVol)
+int32_t audio_GetMixVol(int32_t iVol)
 {
-  SDWORD iMixVol = (iVol * sound_GetMaxVolume() * audio_Get3DVolume()) / (AUDIO_VOL_RANGE * AUDIO_VOL_RANGE);
+  int32_t iMixVol = (iVol * sound_GetMaxVolume() * audio_Get3DVolume()) / (AUDIO_VOL_RANGE * AUDIO_VOL_RANGE);
   return iMixVol;
 }
 
@@ -845,9 +845,9 @@ SDWORD audio_GetMixVol(SDWORD iVol)
  * by AUDIO_VOL_RANGE
  */
 
-SDWORD audio_GetSampleMixVol(AUDIO_SAMPLE* psSample, SDWORD iVol, BOOL bScale3D)
+int32_t audio_GetSampleMixVol(AUDIO_SAMPLE* psSample, int32_t iVol, bool bScale3D)
 {
-  SDWORD iMixVol = iVol * sound_GetMaxVolume() / AUDIO_VOL_RANGE;
+  int32_t iMixVol = iVol * sound_GetMaxVolume() / AUDIO_VOL_RANGE;
   iMixVol = iMixVol * sound_GetTrackVolume(psSample->iTrack) / AUDIO_VOL_RANGE;
   if (bScale3D)
     iMixVol = iMixVol * audio_Get3DVolume() / AUDIO_VOL_RANGE;

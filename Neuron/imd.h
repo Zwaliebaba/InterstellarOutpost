@@ -64,13 +64,13 @@
 
 //*************************************************************************
 
-extern BOOL iV_setImagePath(char* path);
-extern iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd);
-iIMDShape* iV_ProcessBPIE(iIMDShape*, UDWORD size);
+bool iV_setImagePath(char* path);
+iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd);
+iIMDShape* iV_ProcessBPIE(iIMDShape*, uint32_t size);
 
-extern void iV_IMDDebug(iIMDShape* s);
+void iV_IMDDebug(iIMDShape* s);
 
-extern void iV_IMDRelease(iIMDShape* s);
+void iV_IMDRelease(iIMDShape* s);
 
 // How high up do we want to stop looking 
 #define DROID_VIS_UPPER	100

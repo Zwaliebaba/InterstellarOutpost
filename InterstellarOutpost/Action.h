@@ -62,19 +62,19 @@ using DROID_ACTION = enum _droid_action
 #define EMP_DISABLE_TIME (10000)     // 10 secs
 
 /* Update the action state for a droid */
-extern void actionUpdateDroid(DROID* psDroid);
+void actionUpdateDroid(DROID* psDroid);
 
 /* Give a droid an action */
-extern void actionDroid(DROID* psDroid, DROID_ACTION action);
+void actionDroid(DROID* psDroid, DROID_ACTION action);
 
 /* Give a droid an action with a location target */
-extern void actionDroidLoc(DROID* psDroid, DROID_ACTION action, UDWORD x, UDWORD y);
+void actionDroidLoc(DROID* psDroid, DROID_ACTION action, uint32_t x, uint32_t y);
 
 /* Give a droid an action with an object target */
-extern void actionDroidObj(DROID* psDroid, DROID_ACTION action, BASE_OBJECT* psObj);
+void actionDroidObj(DROID* psDroid, DROID_ACTION action, BASE_OBJECT* psObj);
 
 /* Give a droid an action with an object target and a location */
-void actionDroidObjLoc(DROID* psDroid, DROID_ACTION action, BASE_OBJECT* psObj, UDWORD x, UDWORD y);
+void actionDroidObjLoc(DROID* psDroid, DROID_ACTION action, BASE_OBJECT* psObj, uint32_t x, uint32_t y);
 
 /* Rotate turret toward  target return True if locked on (Droid and Structure) */
 /*extern BOOL actionTargetTurret(BASE_OBJECT *psAttacker, BASE_OBJECT *psTarget,
@@ -82,39 +82,39 @@ void actionDroidObjLoc(DROID* psDroid, DROID_ACTION action, BASE_OBJECT* psObj, 
 								SWORD pitchRate, BOOL bDirectFire, BOOL bInvert);*/
 //								UDWORD *pRotation, UDWORD *pPitch, SDWORD rotRate,
 //								SDWORD pitchRate, BOOL bDirectFire, BOOL bInvert);
-extern BOOL actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, UWORD* pRotation, UWORD* pPitch, WEAPON_STATS* psWeapStats,
-                               BOOL bInvert);
+bool actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, uint16_t* pRotation, uint16_t* pPitch, WEAPON_STATS* psWeapStats,
+                               bool bInvert);
 
 // Realign turret
-extern void actionAlignTurret(BASE_OBJECT* psObj);
+void actionAlignTurret(BASE_OBJECT* psObj);
 
 /* Check if a target is at correct range to attack */
-extern BOOL actionInAttackRange(DROID* psDroid, BASE_OBJECT* psObj);
+bool actionInAttackRange(DROID* psDroid, BASE_OBJECT* psObj);
 
 // check if a target is within weapon range
-extern BOOL actionInRange(DROID* psDroid, BASE_OBJECT* psObj);
+bool actionInRange(DROID* psDroid, BASE_OBJECT* psObj);
 
 // check if a target is inside minimum weapon range
-extern BOOL actionInsideMinRange(DROID* psDroid, BASE_OBJECT* psObj);
+bool actionInsideMinRange(DROID* psDroid, BASE_OBJECT* psObj);
 
 // return whether a droid can see a target to fire on it
-BOOL actionVisibleTarget(DROID* psDroid, BASE_OBJECT* psTarget);
+bool actionVisibleTarget(DROID* psDroid, BASE_OBJECT* psTarget);
 
 // check whether a droid is in the neighboring tile to a build position
-BOOL actionReachedBuildPos(DROID* psDroid, SDWORD x, SDWORD y, BASE_STATS* psStats);
+bool actionReachedBuildPos(DROID* psDroid, int32_t x, int32_t y, BASE_STATS* psStats);
 
 // check if a droid is on the foundations of a new building
-BOOL actionDroidOnBuildPos(DROID* psDroid, SDWORD x, SDWORD y, BASE_STATS* psStats);
+bool actionDroidOnBuildPos(DROID* psDroid, int32_t x, int32_t y, BASE_STATS* psStats);
 
 // return the position of a players home base
-void actionHomeBasePos(SDWORD player, SDWORD* px, SDWORD* py);
+void actionHomeBasePos(int32_t player, int32_t* px, int32_t* py);
 
 /*send the vtol droid back to the nearest rearming pad - if one otherwise
 return to base*/
-extern void moveToRearm(DROID* psDroid);
+void moveToRearm(DROID* psDroid);
 
 // tell the action system of a potential location for walls blocking routing
-extern BOOL actionRouteBlockingPos(DROID* psDroid, SDWORD x, SDWORD y);
+bool actionRouteBlockingPos(DROID* psDroid, int32_t x, int32_t y);
 
 // choose a landing position for a VTOL when it goes to rearm
-extern BOOL actionVTOLLandingPos(DROID* psDroid, UDWORD* px, UDWORD* py);
+bool actionVTOLLandingPos(DROID* psDroid, uint32_t* px, uint32_t* py);

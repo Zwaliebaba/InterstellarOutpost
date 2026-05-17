@@ -26,27 +26,27 @@ struct FEATURE_STATS : BASE_STATS
   FEATURE_TYPE subType;		/* The type of feature */
 
   iIMDShape* psImd;				// Graphic for the feature
-  UWORD baseWidth;			/*The width of the base in tiles*/
-  UWORD baseBreadth;		/*The breadth of the base in tiles*/
+  uint16_t baseWidth;			/*The width of the base in tiles*/
+  uint16_t baseBreadth;		/*The breadth of the base in tiles*/
 
-  BOOL tileDraw;			/* Flag to indicated whether the tile needs to be drawn
+  bool tileDraw;			/* Flag to indicated whether the tile needs to be drawn
 										   TRUE = draw tile */
-  BOOL allowLOS;			/* Flag to indicate whether the feature allows the LOS
+  bool allowLOS;			/* Flag to indicate whether the feature allows the LOS
 										   TRUE = can see through the feature */
-  BOOL visibleAtStart;		/* Flag to indicate whether the feature is visible at
+  bool visibleAtStart;		/* Flag to indicate whether the feature is visible at
 										   the start of the mission */
-  BOOL damageable;			// Whether the feature can be blown up
-  UDWORD body;				// Number of body points
-  UDWORD armour;				// Feature armour
+  bool damageable;			// Whether the feature can be blown up
+  uint32_t body;				// Number of body points
+  uint32_t armour;				// Feature armour
 };
 
 struct FEATURE : public BASE_OBJECT
 {
   FEATURE_STATS* psStats;
-  UDWORD startTime;		/*time the feature was created - valid for 
+  uint32_t startTime;		/*time the feature was created - valid for 
 									  wrecked droids and structures */
-  UDWORD body;			/* current body points */
-  UWORD gfxScaling;			// how much to scale the graphic by - for variation - spice of life 'n all that
-  UDWORD timeLastHit;
-  BOOL bTargetted;
+  uint32_t body;			/* current body points */
+  uint16_t gfxScaling;			// how much to scale the graphic by - for variation - spice of life 'n all that
+  uint32_t timeLastHit;
+  bool bTargetted;
 };

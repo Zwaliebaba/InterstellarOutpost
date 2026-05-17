@@ -13,14 +13,14 @@
 #include "Trig.h"
 
 /* Initialize the frame work library */
-extern BOOL frameInitialize(HINSTANCE hInstance, const char* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen,
-                            BOOL bVidMem);
+bool frameInitialize(HINSTANCE hInstance, const char* pWindowName, uint32_t width, uint32_t height, uint32_t bitDepth, bool fullScreen,
+                            bool bVidMem);
 
 /* Shut down the framework library.
  * This clears up all the Direct Draw stuff and ensures
  * that Windows gets restored properly after Full screen mode.
  */
-extern void frameShutDown(void);
+void frameShutDown(void);
 
 /* The current status of the framework */
 enum FRAME_STATUS
@@ -36,32 +36,32 @@ enum FRAME_STATUS
  *
  * Returns FRAME_STATUS.
  */
-extern FRAME_STATUS frameUpdate(void);
+FRAME_STATUS frameUpdate(void);
 
 /* Set the current cursor from a cursor handle */
-extern void frameSetCursor(HCURSOR hNewCursor);
+void frameSetCursor(HCURSOR hNewCursor);
 
 /* Set the current cursor from a Resource ID
  * This is the same as calling:
  *       frameSetCursor(LoadCursor(MAKEINTRESOURCE(resID)));
  * but with a bit of extra error checking.
  */
-extern void frameSetCursorFromRes(WORD resID);
+void frameSetCursorFromRes(WORD resID);
 
 /* Returns the current frame we're on - used to establish whats on screen */
-extern UDWORD frameGetFrameNumber(void);
+uint32_t frameGetFrameNumber(void);
 
 /* Return the current frame rate */
-extern UDWORD frameGetFrameRate(void);
+uint32_t frameGetFrameRate(void);
 
 /* The handle for the application window */
-extern HWND frameGetWinHandle(void);
+HWND frameGetWinHandle(void);
 
 //enumerate all available direct draw devices
-extern BOOL frameDDEnumerate(void);
+bool frameDDEnumerate(void);
 
 // Return a string for a windows error code
-extern char* winErrorToString(SDWORD error);
+char* winErrorToString(int32_t error);
 
 /* The default window procedure for the library.
  * This is initially set to the standard DefWindowProc, but can be changed
@@ -71,20 +71,20 @@ extern char* winErrorToString(SDWORD error);
 using DEFWINPROCTYPE = LRESULT(*)(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam);
 
 /* Load the file with name pointed to by pFileName into a memory buffer. */
-extern BOOL loadFile(const char* pFileName,		// The filename
+bool loadFile(const char* pFileName,		// The filename
                      uint8_t** ppFileData,	// A buffer containing the file contents
-                     UDWORD* pFileSize);	// The size of this buffer
+                     uint32_t* pFileSize);	// The size of this buffer
 
 /* Load the file with name pointed to by pFileName into a memory buffer. */
 // if allocate mem is true then the memory is allocated ... else it is already in ppFileData, and the max size is in pFileSize ... this is adjusted to the actual loaded file size
 //   
-BOOL loadFile2(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize, BOOL AllocateMem);
+bool loadFile2(const char* pFileName, uint8_t** ppFileData, uint32_t* pFileSize, bool AllocateMem);
 
 /* Save the data in the buffer into the given file */
-extern BOOL saveFile(char* pFileName, uint8_t* pFileData, UDWORD fileSize);
+bool saveFile(char* pFileName, uint8_t* pFileData, uint32_t fileSize);
 
 // load a file from disk into a fixed memory buffer
-extern BOOL loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, UDWORD bufferSize, UDWORD* pSize);
+bool loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, uint32_t bufferSize, uint32_t* pSize);
 
 UINT HashString(const char* String);
 UINT HashStringIgnoreCase(const char* String);

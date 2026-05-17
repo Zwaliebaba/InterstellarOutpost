@@ -72,8 +72,8 @@ struct iIMDShape
   int32 oradius, sradius, radius, visRadius, xmin, xmax, ymin, ymax, zmin, zmax;
 
   iVector ocen;
-  UWORD numFrames;
-  UWORD animInterval;
+  uint16_t numFrames;
+  uint16_t animInterval;
   int npoints;
   int npolys;					// After BSP this number is not updated - it stays the number of pre-bsp polys
   int nconnectors;			// After BSP this number is not updated - it stays the number of pre-bsp polys
@@ -97,40 +97,40 @@ struct iIMDShape
 struct CLUTHEADER
 {
   uint8_t Type[4];
-  UWORD Version;
-  UWORD ClutSize;
-  UWORD NumCluts;
-  UWORD Pad;
+  uint16_t Version;
+  uint16_t ClutSize;
+  uint16_t NumCluts;
+  uint16_t Pad;
 };
 
 struct IMAGEHEADER
 {
   uint8_t Type[4];
-  UWORD Version;
-  UWORD NumImages;
-  UWORD BitDepth;
-  UWORD NumTPages;
+  uint16_t Version;
+  uint16_t NumImages;
+  uint16_t BitDepth;
+  uint16_t NumTPages;
   uint8_t TPageFiles[16][16];
   uint8_t PalFile[16];
 };
 
 struct IMAGEDEF
 {
-  UWORD TPageID;
-  UWORD PalID;
-  UWORD Tu, Tv;
-  UWORD Width;
-  UWORD Height;
-  SWORD XOffset;
-  SWORD YOffset;
+  uint16_t TPageID;
+  uint16_t PalID;
+  uint16_t Tu, Tv;
+  uint16_t Width;
+  uint16_t Height;
+  int16_t XOffset;
+  int16_t YOffset;
 };
 
 struct IMAGEFILE
 {
   IMAGEHEADER Header;
   iSprite* TexturePages;
-  UWORD NumCluts;
-  UWORD TPageIDs[16];
-  UWORD ClutIDs[48];
+  uint16_t NumCluts;
+  uint16_t TPageIDs[16];
+  uint16_t ClutIDs[48];
   IMAGEDEF* ImageDefs;
 };

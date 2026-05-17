@@ -50,13 +50,13 @@ namespace Renderer
      * @param useDX12   TRUE to prefer DX12 backend (falls back to DX9 if unavailable)
      * @return          TRUE on success, FALSE on failure
      */
-    BOOL Initialize(HWND hwnd, uint32_t width, uint32_t height, BOOL windowed, BOOL useDX12 = FALSE);
+    bool Initialize(HWND hwnd, uint32_t width, uint32_t height, bool windowed, bool useDX12 = false);
 
     /*
      * Legacy initialization (for compatibility during transition).
      * @deprecated Use the new Initialize(hwnd, width, height, windowed) instead.
      */
-    BOOL InitializeLegacy(int32_t mode);
+    bool InitializeLegacy(int32_t mode);
 
     /*
      * Shutdown the rendering system and release all resources.
@@ -128,7 +128,7 @@ namespace Renderer
      *
      * @param enable    TRUE to enable fog
      */
-    void SetFogEnabled(BOOL enable);
+    void SetFogEnabled(bool enable);
 
     /*
      * Set the fog color.
@@ -149,7 +149,7 @@ namespace Renderer
      *
      * @return          TRUE if fog is enabled
      */
-    BOOL IsFogEnabled();
+    bool IsFogEnabled();
 
     /*
      * Set the fog capability level.
@@ -160,7 +160,7 @@ namespace Renderer
      *
      * @param hasFog    TRUE if fog is supported/desired
      */
-    void SetFogCapability(BOOL hasFog);
+    void SetFogCapability(bool hasFog);
 
     /*
      * Enable fog (shortcut for SetFogEnabled with fog availability check).
@@ -171,7 +171,7 @@ namespace Renderer
      *
      * @param enable    TRUE to enable fog
      */
-    void EnableFog(BOOL enable);
+    void EnableFog(bool enable);
 
     //-------------------------------------------------------------------------
     // Mouse Cursor
@@ -206,14 +206,14 @@ namespace Renderer
      *
      * @param enable    TRUE for bilinear, FALSE for nearest-neighbor
      */
-    void SetBilinearFilter(BOOL enable);
+    void SetBilinearFilter(bool enable);
 
     /*
      * Get bilinear filter state.
      *
      * @return          TRUE if bilinear filtering is enabled
      */
-    BOOL GetBilinearFilter();
+    bool GetBilinearFilter();
 
     /*
      * Set the current drawing color (for untextured primitives).

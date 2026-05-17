@@ -50,52 +50,52 @@ extern IMAGEFILE* FrontImages;
 #define BUTPERFORM				8
 // ////////////////////////////////////////////////////////////////////////////
 // protos.
-BOOL startLimitScreen(void);
+bool startLimitScreen(void);
 void runLimitScreen(void);
 void applyLimitSet(void);
 void createLimitSet(void);
 
-void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void displayStructureBar(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 // ////////////////////////////////////////////////////////////////////////////
 
-BOOL useStruct(UDWORD count, UDWORD i)
+bool useStruct(uint32_t count, uint32_t i)
 {
   //	STRUCTURE_STATS	*pStat = asStructureStats+i;
 
   if (count >= (4 * BUTPERFORM))
-    return FALSE;
+    return false;
 
   // now see if we loaded that stat..
   if (asStructLimits[0][i].globalLimit == LOTS_OF)
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-BOOL startLimitScreen(void)
+bool startLimitScreen(void)
 {
   W_FORMINIT sButInit;
   W_FORMINIT sFormInit;
-  UDWORD numButtons = 0;
-  UDWORD i;
+  uint32_t numButtons = 0;
+  uint32_t i;
 
   addBackdrop();											//background
 
   // load stats...
   if (!bForceEditorLoaded)
   {
-    initLoadingScreen(TRUE, TRUE);//changed by jeremy mar8
+    initLoadingScreen(true, true);//changed by jeremy mar8
 
     if (!resLoad("wrf\\piestats.wrf", 501, DisplayBuffer, displayBufferSize))				//need the object heaps to have been set up before loading 
-      return FALSE;
+      return false;
 
     if (!resLoad("wrf\\forcedit2.wrf", 502, DisplayBuffer, displayBufferSize))				//need the object heaps to have been set up before loading 
-      return FALSE;
+      return false;
 
     Renderer::BeginFrame();//force to black
-    bForceEditorLoaded = TRUE;
+    bForceEditorLoaded = true;
     closeLoadingScreen();
   }
 
@@ -127,11 +127,11 @@ BOOL startLimitScreen(void)
   //					STR_MUL_OK,IMAGE_BIGOK,IMAGE_BIGOK,TRUE);
 
   addMultiBut(psWScreen,IDLIMITS,IDLIMITS_RETURN, LIMITS_OKX - 40,LIMITS_OKY, iV_GetImageWidth(FrontImages, IMAGE_RETURN),
-              iV_GetImageHeight(FrontImages, IMAGE_RETURN), STR_MUL_CANCEL, IMAGE_NO, IMAGE_NO,TRUE);
+              iV_GetImageHeight(FrontImages, IMAGE_RETURN), STR_MUL_CANCEL, IMAGE_NO, IMAGE_NO,true);
 
   // ok button
   addMultiBut(psWScreen,IDLIMITS,IDLIMITS_OK, LIMITS_OKX,LIMITS_OKY, iV_GetImageWidth(FrontImages, IMAGE_BIGOK),
-              iV_GetImageHeight(FrontImages, IMAGE_BIGOK), STR_MUL_OK, IMAGE_OK, IMAGE_OK,TRUE);
+              iV_GetImageHeight(FrontImages, IMAGE_BIGOK), STR_MUL_OK, IMAGE_OK, IMAGE_OK,true);
 
   // Count the number of minor tabs needed	
   numButtons = 0;
@@ -199,7 +199,7 @@ BOOL startLimitScreen(void)
         sButInit.y += BARHEIGHT + 5;
     }
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -208,12 +208,12 @@ void runLimitScreen(void)
 {
   frontendMultiMessages();							// network stuff.
 
-  UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
+  uint32_t id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
   // sliders 
   if ((id > IDLIMITS_ENTRIES_START) && (id < IDLIMITS_ENTRIES_END))
   {
-    UDWORD statid = (UDWORD)widgGetFromID(psWScreen, id - 1)->pUserData;
+    uint32_t statid = (uint32_t)widgGetFromID(psWScreen, id - 1)->pUserData;
     if (statid)
       asStructLimits[0][statid].limit = static_cast<uint8_t>(((W_SLIDER*)(widgGetFromID(psWScreen, id)))->pos);
   }
@@ -226,14 +226,14 @@ void runLimitScreen(void)
         eventReset();
         resReleaseBlockData(501);
         resReleaseBlockData(502);
-        bForceEditorLoaded = FALSE;
+        bForceEditorLoaded = false;
         changeTitleMode(MULTIOPTION);
 
       // make some noize.
         if (!ingame.localOptionsReceived)
           addConsoleMessage("Limits Reset To Default Values", DEFAULT_JUSTIFY);
         else
-          sendTextMessage("Limits Reset To Default Values",TRUE);
+          sendTextMessage("Limits Reset To Default Values",true);
 
         break;
       case IDLIMITS_OK:
@@ -252,7 +252,7 @@ void runLimitScreen(void)
 // ////////////////////////////////////////////////////////////////////////////
 void createLimitSet(void)
 {
-  UDWORD i;
+  uint32_t i;
 
   if (ingame.numStructureLimits)									// free the old set if required.
   {
@@ -260,20 +260,20 @@ void createLimitSet(void)
     free(ingame.pStructureLimits);
   }
 
-  UDWORD numchanges = 0;													// count number of changes
+  uint32_t numchanges = 0;													// count number of changes
   for (i = 0; i < numStructureStats; i++)
     if (asStructLimits[0][i].limit != LOTS_OF)
       numchanges++;
 
   //close your eyes now
-  void* pChanges = malloc(numchanges*(sizeof(UDWORD)+sizeof(uint8_t)));	// allocate some mem for this.
+  void* pChanges = malloc(numchanges*(sizeof(uint32_t)+sizeof(uint8_t)));	// allocate some mem for this.
   auto pEntry = static_cast<uint8_t*>(pChanges);
 
   for (i = 0; i < numStructureStats; i++)								// prepare chunk.
     if (asStructLimits[0][i].limit != LOTS_OF)
     {
-      memcpy(pEntry, &i, sizeof(UDWORD));
-      pEntry += sizeof(UDWORD);
+      memcpy(pEntry, &i, sizeof(uint32_t));
+      pEntry += sizeof(uint32_t);
       memcpy(pEntry, &asStructLimits[0][i].limit, sizeof(uint8_t));
       pEntry += sizeof(uint8_t);
     }
@@ -289,7 +289,7 @@ void createLimitSet(void)
 void applyLimitSet(void)
 {
   uint8_t val;
-  UDWORD id;
+  uint32_t id;
 
   if (ingame.numStructureLimits == 0)
     return;
@@ -297,10 +297,10 @@ void applyLimitSet(void)
   // get the limits
   // decode and apply
   uint8_t* pEntry = ingame.pStructureLimits;
-  for (UDWORD i = 0; i < ingame.numStructureLimits; i++)								// prepare chunk.
+  for (uint32_t i = 0; i < ingame.numStructureLimits; i++)								// prepare chunk.
   {
-    memcpy(&id, pEntry, sizeof(UDWORD));
-    pEntry += sizeof(UDWORD);
+    memcpy(&id, pEntry, sizeof(uint32_t));
+    pEntry += sizeof(uint32_t);
     memcpy(&val, pEntry, sizeof(uint8_t));
     pEntry += sizeof(uint8_t);
 
@@ -327,17 +327,17 @@ void applyLimitSet(void)
 
 // ////////////////////////////////////////////////////////////////////////////
 
-void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayStructureBar(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
-  UDWORD w = psWidget->width;
-  UDWORD h = psWidget->height;
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y;
+  uint32_t w = psWidget->width;
+  uint32_t h = psWidget->height;
   STRUCTURE_STATS* stat = asStructureStats + psWidget->UserData;  // Use UserData field for array index
   iVector Rotation, Position;
   CHAR str[3];
 
-  UDWORD scale;
+  uint32_t scale;
 
   UNUSEDPARAMETER(pColours);
 
@@ -352,7 +352,7 @@ void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
   Position.y = 0;
   Position.z = BUTTON_DEPTH * 2;//getStructureStatSize(stat)  * 38 * OBJECT_RADIUS;
 
-  UDWORD Radius = getStructureStatSize(stat);
+  uint32_t Radius = getStructureStatSize(stat);
   if (Radius <= 128)
     scale = SMALL_STRUCT_SCALE;
   else if (Radius <= 256)
@@ -361,7 +361,7 @@ void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
     scale = LARGE_STRUCT_SCALE;
 
   Renderer::SetDepthMode(DepthMode::TestAndWrite);
-  displayStructureStatButton(stat, 0, &Rotation, &Position,TRUE, scale);
+  displayStructureStatButton(stat, 0, &Rotation, &Position,true, scale);
   Renderer::SetDepthMode(DepthMode::AlwaysWrite);
 
   // draw name

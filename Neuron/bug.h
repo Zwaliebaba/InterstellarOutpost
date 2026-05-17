@@ -49,9 +49,9 @@
 
 
 
-extern void iV_Debug(char* string, ...);
+void iV_Debug(char* string, ...);
 
 
-extern void _debug_create_log(void);
+void _debug_create_log(void);
 
 #endif

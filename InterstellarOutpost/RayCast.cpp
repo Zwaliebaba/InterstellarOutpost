@@ -18,25 +18,25 @@
 #define RAY_CLIP	1
 
 // ray point
-using RAY_POINT = struct _ray_point
+struct RAY_POINT
 {
-  SDWORD x, y;
+  int32_t x, y;
 };
 
 /* x and y increments for each ray angle */
-static SDWORD rayDX[NUM_RAYS], rayDY[NUM_RAYS];
-static SDWORD rayHDist[NUM_RAYS], rayVDist[NUM_RAYS];
+static int32_t rayDX[NUM_RAYS], rayDY[NUM_RAYS];
+static int32_t rayHDist[NUM_RAYS], rayVDist[NUM_RAYS];
 //static FRACT	rayTan[NUM_RAYS], rayCos[NUM_RAYS], raySin[NUM_RAYS];
-static SDWORD rayFPTan[NUM_RAYS], rayFPInvTan[NUM_RAYS];
-static SDWORD rayFPInvCos[NUM_RAYS], rayFPInvSin[NUM_RAYS];
+static int32_t rayFPTan[NUM_RAYS], rayFPInvTan[NUM_RAYS];
+static int32_t rayFPInvCos[NUM_RAYS], rayFPInvSin[NUM_RAYS];
 
 #define MAX_FRACT (0x7fffffff)
 #define angle_PSX2WORLD(ang) ((((ang)%4096)*360)/4096)
 
 /* Initialize the ray tables */
-BOOL rayInitialize(void)
+bool rayInitialize(void)
 {
-  SDWORD i;
+  int32_t i;
   FRACT angle = MAKEFRACT(0);
   FRACT val;
 
@@ -45,7 +45,7 @@ BOOL rayInitialize(void)
     // Set up the fixed offset tables for calculating the intersection points
     val = tan(angle);
 
-    rayDX[i] = static_cast<SDWORD>((TILE_UNITS * RAY_ACCMUL * val));
+    rayDX[i] = static_cast<int32_t>((TILE_UNITS * RAY_ACCMUL * val));
 
     if (i <= NUM_RAYS / 4 || (i >= 3 * NUM_RAYS / 4))
       rayDX[i] = -rayDX[i];
@@ -53,7 +53,7 @@ BOOL rayInitialize(void)
     if (val == 0)
       val = static_cast<FRACT>(1);	// Horrible hack to avoid divide by zero.
 
-    rayDY[i] = static_cast<SDWORD>((TILE_UNITS * RAY_ACCMUL / val));
+    rayDY[i] = static_cast<int32_t>((TILE_UNITS * RAY_ACCMUL / val));
     if (i >= NUM_RAYS / 2)
       rayDY[i] = -rayDY[i];
 
@@ -83,7 +83,7 @@ BOOL rayInitialize(void)
     angle += RAY_ANGLE;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* cast a ray from x,y (world coords) at angle ray (0-360)
@@ -93,14 +93,14 @@ BOOL rayInitialize(void)
  * Sorry about the wacky angle set up but that was what I thought
  * warzone used, but turned out not to be after I wrote it.
  */
-void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callback)
+void rayCast(uint32_t x, uint32_t y, uint32_t ray, uint32_t length, RAY_CALLBACK callback)
 {
-  SDWORD hdInc = 0, vdInc = 0;		// increases in x and y distance per intersection
-  SDWORD hDist, vDist;		// distance to current horizontal and vertical intersections
+  int32_t hdInc = 0, vdInc = 0;		// increases in x and y distance per intersection
+  int32_t hDist, vDist;		// distance to current horizontal and vertical intersections
   RAY_POINT sVert, sHoriz;
-  SDWORD vdx = 0, hdy = 0;			// vertical x increment, horiz y inc
+  int32_t vdx = 0, hdy = 0;			// vertical x increment, horiz y inc
 #if RAY_CLIP == 0
-	SDWORD		newLen, clipLen;	// ray length after clipping
+	int32_t		newLen, clipLen;	// ray length after clipping
 #endif
 
   // Clipping is done with the position offset by TILE_UNITS/4 to account 
@@ -110,7 +110,7 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
 
 #if RAY_CLIP == 0
 	// Initial clip length is just the length of the ray
-	clipLen = (SDWORD)length;
+	clipLen = (int32_t)length;
 #endif
 
   // initialise the horizontal intersection calculations
@@ -126,7 +126,7 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
 
 #if RAY_CLIP == 0
 			// clipping
-			newLen = (((mapHeight << TILE_SHIFT) - ((SDWORD)y + TILE_UNITS/4))
+			newLen = (((mapHeight << TILE_SHIFT) - ((int32_t)y + TILE_UNITS/4))
 						* rayFPInvCos[ray])	>> RAY_ACC;
 			if (newLen < clipLen)
 			{
@@ -142,7 +142,7 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
 
 #if RAY_CLIP == 0
 			// clipping
-			newLen = ((TILE_UNITS/4 - (SDWORD)y) * rayFPInvCos[ray]) >> RAY_ACC;
+			newLen = ((TILE_UNITS/4 - (int32_t)y) * rayFPInvCos[ray]) >> RAY_ACC;
 			if (newLen < clipLen)
 			{
 				clipLen = newLen;
@@ -153,10 +153,10 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
     // Horizontal x is kept in fixed point form until passed to the callback
     // to avoid rounding errors
     // Horizontal y is in integer form all the time
-    sHoriz.x = (x << RAY_ACC) + ((static_cast<SDWORD>(y) - sHoriz.y) * rayFPTan[ray]);
+    sHoriz.x = (x << RAY_ACC) + ((static_cast<int32_t>(y) - sHoriz.y) * rayFPTan[ray]);
 
     // Set up the distance calculations
-    hDist = ((sHoriz.y - static_cast<SDWORD>(y)) * rayFPInvCos[ray]) >> RAY_ACC;
+    hDist = ((sHoriz.y - static_cast<int32_t>(y)) * rayFPInvCos[ray]) >> RAY_ACC;
     hdInc = rayHDist[ray];
   }
   else
@@ -176,7 +176,7 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
 
 #if RAY_CLIP == 0
 			// clipping
-			newLen = ((((SDWORD)x + TILE_UNITS/4) - (mapWidth << TILE_SHIFT))
+			newLen = ((((int32_t)x + TILE_UNITS/4) - (mapWidth << TILE_SHIFT))
 						* rayFPInvSin[ray])	>> RAY_ACC;
 			if (newLen < clipLen)
 			{
@@ -192,7 +192,7 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
 
 #if RAY_CLIP == 0
 			// clipping
-			newLen = (((SDWORD)x - TILE_UNITS/4) * rayFPInvSin[ray]) >> RAY_ACC;
+			newLen = (((int32_t)x - TILE_UNITS/4) * rayFPInvSin[ray]) >> RAY_ACC;
 			if (newLen < clipLen)
 			{
 				clipLen = newLen;
@@ -203,10 +203,10 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
     // Vertical y is kept in fixed point form until passed to the callback
     // to avoid rounding errors
     // Vertical x is in integer form all the time
-    sVert.y = (y << RAY_ACC) + (static_cast<SDWORD>(x) - sVert.x) * rayFPInvTan[ray];
+    sVert.y = (y << RAY_ACC) + (static_cast<int32_t>(x) - sVert.x) * rayFPInvTan[ray];
 
     // Set up the distance calculations
-    vDist = ((static_cast<SDWORD>(x) - sVert.x) * rayFPInvSin[ray]) >> RAY_ACC;
+    vDist = ((static_cast<int32_t>(x) - sVert.x) * rayFPInvSin[ray]) >> RAY_ACC;
     vdInc = rayVDist[ray];
   }
   else
@@ -214,7 +214,7 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
     vDist = length;
 
   ASSERT_TEXT(hDist != 0 && vDist != 0, "rayCast: zero distance");
-  ASSERT_TEXT((hDist == static_cast<SDWORD>(length) || hdInc > 0) && (vDist == static_cast<SDWORD>(length) || vdInc > 0),
+  ASSERT_TEXT((hDist == static_cast<int32_t>(length) || hdInc > 0) && (vDist == static_cast<int32_t>(length) || vdInc > 0),
            "rayCast: negative (or 0) distance increment");
 
 #if RAY_CLIP == 0
@@ -254,13 +254,13 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
 			"rayCast: zero distance"));
 	}
 #elif RAY_CLIP == 1
-  while (hDist < static_cast<SDWORD>(length) || vDist < static_cast<SDWORD>(length))
+  while (hDist < static_cast<int32_t>(length) || vDist < static_cast<int32_t>(length))
   {
     // choose the next closest intersection
     if (hDist < vDist)
     {
       // clip to the edge of the map
-      if (sHoriz.x < 0 || (sHoriz.x >> RAY_ACC) >= static_cast<SDWORD>(mapWidth << TILE_SHIFT) || sHoriz.y < 0 || sHoriz.y >= static_cast<SDWORD>(
+      if (sHoriz.x < 0 || (sHoriz.x >> RAY_ACC) >= static_cast<int32_t>(mapWidth << TILE_SHIFT) || sHoriz.y < 0 || sHoriz.y >= static_cast<int32_t>(
         mapHeight << TILE_SHIFT))
         return;
 
@@ -277,7 +277,7 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
     else
     {
       // clip to the edge of the map
-      if (sVert.x < 0 || sVert.x >= static_cast<SDWORD>(mapWidth << TILE_SHIFT) || sVert.y < 0 || (sVert.y >> RAY_ACC) >= static_cast<SDWORD>(
+      if (sVert.x < 0 || sVert.x >= static_cast<int32_t>(mapWidth << TILE_SHIFT) || sVert.y < 0 || (sVert.y >> RAY_ACC) >= static_cast<int32_t>(
         mapHeight << TILE_SHIFT))
         return;
 
@@ -297,22 +297,22 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
 }
 
 // Calculate the angle to cast a ray between two points
-UDWORD rayPointsToAngle(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
+uint32_t rayPointsToAngle(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
 {
-  SDWORD xdiff, ydiff;
-  SDWORD angle;
+  int32_t xdiff, ydiff;
+  int32_t angle;
 
   xdiff = x2 - x1;
   ydiff = y1 - y2;
 
-  angle = static_cast<SDWORD>((NUM_RAYS / 2) * atan2(xdiff, ydiff) / PI);
+  angle = static_cast<int32_t>((NUM_RAYS / 2) * atan2(xdiff, ydiff) / PI);
 
   angle += NUM_RAYS / 2;
   angle = angle % NUM_RAYS;
 
   ASSERT_TEXT(angle >= 0 && angle < NUM_RAYS, "rayPointsToAngle: angle out of range");
 
-  return static_cast<UDWORD>(angle);
+  return static_cast<uint32_t>(angle);
 }
 
 /* Distance of a point from a line.
@@ -320,9 +320,9 @@ UDWORD rayPointsToAngle(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
  *
  * This is based on Graphics Gems II setion 1.3
  */
-SDWORD rayPointDist(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, SDWORD px, SDWORD py)
+int32_t rayPointDist(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t px, int32_t py)
 {
-  SDWORD a, lxd, lyd, dist;
+  int32_t a, lxd, lyd, dist;
 
   lxd = x2 - x1;
   lyd = y2 - y1;
@@ -354,20 +354,20 @@ SDWORD rayPointDist(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, SDWORD px, SDWOR
 
 /* Nasty global vars - put into a structure? */
 //-----------------------------------------------------------------------------------
-SDWORD gHeight;
+int32_t gHeight;
 FRACT gPitch;
-UDWORD gStartTileX;
-UDWORD gStartTileY;
+uint32_t gStartTileX;
+uint32_t gStartTileY;
 
-SDWORD gHighestHeight, gHOrigHeight;
-SDWORD gHMinDist;
+int32_t gHighestHeight, gHOrigHeight;
+int32_t gHMinDist;
 FRACT gHPitch;
 
 //-----------------------------------------------------------------------------------
-UDWORD getTileTallObj(UDWORD x, UDWORD y)
+uint32_t getTileTallObj(uint32_t x, uint32_t y)
 {
-  UDWORD i, j;
-  UDWORD TallObj = 0;
+  uint32_t i, j;
+  uint32_t TallObj = 0;
 
   x = x >> TILE_SHIFT;
   y = y >> TILE_SHIFT;
@@ -380,10 +380,10 @@ UDWORD getTileTallObj(UDWORD x, UDWORD y)
 }
 
 //-----------------------------------------------------------------------------------
-static BOOL getTileHighestCallback(SDWORD x, SDWORD y, SDWORD dist)
+static bool getTileHighestCallback(int32_t x, int32_t y, int32_t dist)
 {
-  SDWORD heightDif;
-  UDWORD height;
+  int32_t heightDif;
+  uint32_t height;
   //iVector	pos;
   if (clipXY(x, y))
   {
@@ -400,18 +400,18 @@ static BOOL getTileHighestCallback(SDWORD x, SDWORD y, SDWORD dist)
     //		addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_SMALL,FALSE,NULL,0);
   }
   else
-    return (FALSE);
+    return (false);
 
-  return (TRUE);
+  return (true);
 }
 
 //-----------------------------------------------------------------------------------
 /* Will return false when we've hit the edge of the grid */
-static BOOL getTileHeightCallback(SDWORD x, SDWORD y, SDWORD dist)
+static bool getTileHeightCallback(int32_t x, int32_t y, int32_t dist)
 {
-  SDWORD height, heightDif;
+  int32_t height, heightDif;
   FRACT newPitch;
-  BOOL HasTallStructure = FALSE;
+  bool HasTallStructure = false;
 #ifdef TEST_RAY
 iVector	pos;
 #endif
@@ -452,7 +452,7 @@ iVector	pos;
 			pos.x = x;
 			pos.y = height;
 			pos.z = y;
-			addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_SMALL,FALSE,NULL,0);
+			addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_SMALL,false,NULL,0);
 #endif
       //		if(height > gMaxRayHeight)
       //		{
@@ -464,13 +464,13 @@ iVector	pos;
   }
   else
   /* We've hit edge of grid - so exit!! */
-    return (FALSE);
+    return (false);
 
   /* Not at edge yet - so exit */
-  return (TRUE);
+  return (true);
 }
 
-void getBestPitchToEdgeOfGrid(UDWORD x, UDWORD y, UDWORD direction, SDWORD* pitch)
+void getBestPitchToEdgeOfGrid(uint32_t x, uint32_t y, uint32_t direction, int32_t* pitch)
 {
   /* Set global var to clear */
   gPitch = MAKEFRACT(0);
@@ -485,7 +485,7 @@ void getBestPitchToEdgeOfGrid(UDWORD x, UDWORD y, UDWORD direction, SDWORD* pitc
 }
 
 //-----------------------------------------------------------------------------------
-void getPitchToHighestPoint(UDWORD x, UDWORD y, UDWORD direction, UDWORD thresholdDistance, SDWORD* pitch)
+void getPitchToHighestPoint(uint32_t x, uint32_t y, uint32_t direction, uint32_t thresholdDistance, int32_t* pitch)
 {
   gHPitch = MAKEFRACT(0);
   gHOrigHeight = map_Height(x, y);

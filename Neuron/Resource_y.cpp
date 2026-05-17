@@ -293,7 +293,7 @@ yyEncore:
     case YYr5:
       {	/* dir_line :  DIRECTORY QTEXT */
 
-        UDWORD len;
+        uint32_t len;
 
         // set a new input directory
         DBP0(("directory: %s\n", yypvt[0].sval));

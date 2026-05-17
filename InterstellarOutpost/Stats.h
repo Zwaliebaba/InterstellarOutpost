@@ -38,21 +38,21 @@ extern CONSTRUCTOR_UPGRADE asConstUpgrade[MAX_PLAYERS];
 extern BODY_UPGRADE asBodyUpgrade[MAX_PLAYERS][BODY_TYPE];
 
 /* The number of different stats stored */
-extern UDWORD numBodyStats;
-extern UDWORD numBrainStats;
+extern uint32_t numBodyStats;
+extern uint32_t numBrainStats;
 //extern UDWORD		numPowerStats;
-extern UDWORD numPropulsionStats;
-extern UDWORD numSensorStats;
-extern UDWORD numECMStats;
+extern uint32_t numPropulsionStats;
+extern uint32_t numSensorStats;
+extern uint32_t numECMStats;
 //extern UDWORD		numArmourStats;
-extern UDWORD numRepairStats;
-extern UDWORD numProgramStats;
-extern UDWORD numWeaponStats;
-extern UDWORD numConstructStats;
+extern uint32_t numRepairStats;
+extern uint32_t numProgramStats;
+extern uint32_t numWeaponStats;
+extern uint32_t numConstructStats;
 
 //extern UDWORD		numPropulsionTypes;
-extern UDWORD numTerrainTypes;
-extern UDWORD numSpecialAbility;
+extern uint32_t numTerrainTypes;
+extern uint32_t numSpecialAbility;
 
 /* What number the ref numbers start at for each type of stat */
 #define REF_BODY_START			0x010000
@@ -90,94 +90,94 @@ extern uint8_t* apStructTypeLists[MAX_PLAYERS];
 *		Allocate stats functions
 *******************************************************************************/
 /* Allocate Weapon stats */
-extern BOOL statsAllocWeapons(UDWORD numEntries);
+bool statsAllocWeapons(uint32_t numEntries);
 
 /*Allocate Armour stats*/
 //extern BOOL statsAllocArmour(UDWORD numEntries);
 
 /*Allocate Body stats*/
-extern BOOL statsAllocBody(UDWORD numEntries);
+bool statsAllocBody(uint32_t numEntries);
 
 /*Allocate Brain stats*/
-extern BOOL statsAllocBrain(UDWORD numEntries);
+bool statsAllocBrain(uint32_t numEntries);
 
 /*Allocate Power stats*/
 //extern BOOL statsAllocPower(UDWORD numEntries);
 
 /*Allocate Propulsion stats*/
-extern BOOL statsAllocPropulsion(UDWORD numEntries);
+bool statsAllocPropulsion(uint32_t numEntries);
 
 /*Allocate Sensor stats*/
-extern BOOL statsAllocSensor(UDWORD numEntries);
+bool statsAllocSensor(uint32_t numEntries);
 
 /*Allocate Ecm Stats*/
-extern BOOL statsAllocECM(UDWORD numEntries);
+bool statsAllocECM(uint32_t numEntries);
 
 /*Allocate Repair Stats*/
-extern BOOL statsAllocRepair(UDWORD numEntries);
+bool statsAllocRepair(uint32_t numEntries);
 
 /*Allocate Program Stats*/
-extern BOOL statsAllocProgram(UDWORD numEntries);
+bool statsAllocProgram(uint32_t numEntries);
 
 /*Allocate Construct Stats*/
-extern BOOL statsAllocConstruct(UDWORD numEntries);
+bool statsAllocConstruct(uint32_t numEntries);
 
 /*******************************************************************************
 *		Load stats functions
 *******************************************************************************/
 /* Return the number of newlines in a file buffer */
-extern UDWORD numCR(const uint8_t* pFileBuffer, UDWORD fileSize);
+uint32_t numCR(const uint8_t* pFileBuffer, uint32_t fileSize);
 
 /*Load the weapon stats from the file exported from Access*/
-extern BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize);
+bool loadWeaponStats(const char* pWeaponData, uint32_t bufferSize);
 
 /*Load the armour stats from the file exported from Access*/
 //extern BOOL loadArmourStats(void);
 
 /*Load the body stats from the file exported from Access*/
-extern BOOL loadBodyStats(const char* pBodyData, UDWORD bufferSize);
+bool loadBodyStats(const char* pBodyData, uint32_t bufferSize);
 
 /*Load the brain stats from the file exported from Access*/
-extern BOOL loadBrainStats(const char* pBrainData, UDWORD bufferSize);
+bool loadBrainStats(const char* pBrainData, uint32_t bufferSize);
 
 /*Load the propulsion stats from the file exported from Access*/
-extern BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize);
+bool loadPropulsionStats(const char* pPropulsionData, uint32_t bufferSize);
 
 /*Load the sensor stats from the file exported from Access*/
-extern BOOL loadSensorStats(const char* pSensorData, UDWORD bufferSize);
+bool loadSensorStats(const char* pSensorData, uint32_t bufferSize);
 
 /*Load the ecm stats from the file exported from Access*/
-extern BOOL loadECMStats(const char* pECMData, UDWORD bufferSize);
+bool loadECMStats(const char* pECMData, uint32_t bufferSize);
 
 /*Load the repair stats from the file exported from Access*/
-extern BOOL loadRepairStats(const char* pRepairData, UDWORD bufferSize);
+bool loadRepairStats(const char* pRepairData, uint32_t bufferSize);
 
 /*Load the program stats from the file exported from Access*/
-extern BOOL loadProgramStats(const char* pProgramData, UDWORD bufferSize);
+bool loadProgramStats(const char* pProgramData, uint32_t bufferSize);
 
 /*Load the construct stats from the file exported from Access*/
-extern BOOL loadConstructStats(const char* pConstructData, UDWORD bufferSize);
+bool loadConstructStats(const char* pConstructData, uint32_t bufferSize);
 
 /*Load the Propulsion Types from the file exported from Access*/
-extern BOOL loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize);
+bool loadPropulsionTypes(const char* pPropTypeData, uint32_t bufferSize);
 
 /*Load the propulsion sounds from the file exported from Access*/
-extern BOOL loadPropulsionSounds(const char* pSoundData, UDWORD bufferSize);
+bool loadPropulsionSounds(const char* pSoundData, uint32_t bufferSize);
 
 /*Load the Terrain Table from the file exported from Access*/
-extern BOOL loadTerrainTable(const char* pTerrainTableData, UDWORD bufferSize);
+bool loadTerrainTable(const char* pTerrainTableData, uint32_t bufferSize);
 
 /*Load the Special Ability stats from the file exported from Access*/
-extern BOOL loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize);
+bool loadSpecialAbility(const char* pSAbilityData, uint32_t bufferSize);
 
 /* load the IMDs to use for each body-propulsion combination */
-extern BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize);
+bool loadBodyPropulsionIMDs(const char* pData, uint32_t bufferSize);
 
 /*Load the weapon sounds from the file exported from Access*/
-extern BOOL loadWeaponSounds(const char* pSoundData, UDWORD bufferSize);
+bool loadWeaponSounds(const char* pSoundData, uint32_t bufferSize);
 
 /*Load the Weapon Effect Modifiers from the file exported from Access*/
-extern BOOL loadWeaponModifiers(const char* pWeapModData, UDWORD bufferSize);
+bool loadWeaponModifiers(const char* pWeapModData, uint32_t bufferSize);
 /*******************************************************************************
 *		Set stats functions
 *******************************************************************************/
@@ -185,52 +185,52 @@ extern BOOL loadWeaponModifiers(const char* pWeapModData, UDWORD bufferSize);
  * The function uses the ref number in the stats structure to
  * index the correct array entry
  */
-extern void statsSetWeapon(WEAPON_STATS* psStats, UDWORD index);
+void statsSetWeapon(WEAPON_STATS* psStats, uint32_t index);
 
 /*Set the stats for a particular armour type*/
 //extern void statsSetArmour(ARMOUR_STATS	*psStats, UDWORD index);
 
 /*Set the stats for a particular body type*/
-extern void statsSetBody(BODY_STATS* psStats, UDWORD index);
+void statsSetBody(BODY_STATS* psStats, uint32_t index);
 
 /*Set the stats for a particular brain type*/
-extern void statsSetBrain(BRAIN_STATS* psStats, UDWORD index);
+void statsSetBrain(BRAIN_STATS* psStats, uint32_t index);
 
 /*Set the stats for a particular power type*/
 //extern void statsSetPower(POWER_STATS	*psStats, UDWORD index);
 
 /*Set the stats for a particular propulsion type*/
-extern void statsSetPropulsion(PROPULSION_STATS* psStats, UDWORD index);
+void statsSetPropulsion(PROPULSION_STATS* psStats, uint32_t index);
 
 /*Set the stats for a particular sensor type*/
-extern void statsSetSensor(SENSOR_STATS* psStats, UDWORD index);
+void statsSetSensor(SENSOR_STATS* psStats, uint32_t index);
 
 /*Set the stats for a particular ecm type*/
-extern void statsSetECM(ECM_STATS* psStats, UDWORD index);
+void statsSetECM(ECM_STATS* psStats, uint32_t index);
 
 /*Set the stats for a particular repair type*/
-extern void statsSetRepair(REPAIR_STATS* psStats, UDWORD index);
+void statsSetRepair(REPAIR_STATS* psStats, uint32_t index);
 
 /*Set the stats for a particular program type*/
 //extern void statsSetProgram(PROGRAM_STATS	*psStats, UDWORD index);
 
 /*Set the stats for a particular construct type*/
-extern void statsSetConstruct(CONSTRUCT_STATS* psStats, UDWORD index);
+void statsSetConstruct(CONSTRUCT_STATS* psStats, uint32_t index);
 
 /*******************************************************************************
 *		Get stats functions
 *******************************************************************************/
-extern WEAPON_STATS* statsGetWeapon(UDWORD ref);
+WEAPON_STATS* statsGetWeapon(uint32_t ref);
 //extern ARMOUR_STATS *statsGetArmour(UDWORD ref);
-extern BODY_STATS* statsGetBody(UDWORD ref);
-extern BRAIN_STATS* statsGetBrain(UDWORD ref);
+BODY_STATS* statsGetBody(uint32_t ref);
+BRAIN_STATS* statsGetBrain(uint32_t ref);
 //extern POWER_STATS *statsGetPower(UDWORD ref);
-extern PROPULSION_STATS* statsGetPropulsion(UDWORD ref);
-extern SENSOR_STATS* statsGetSensor(UDWORD ref);
-extern ECM_STATS* statsGetECM(UDWORD ref);
-extern REPAIR_STATS* statsGetRepair(UDWORD ref);
+PROPULSION_STATS* statsGetPropulsion(uint32_t ref);
+SENSOR_STATS* statsGetSensor(uint32_t ref);
+ECM_STATS* statsGetECM(uint32_t ref);
+REPAIR_STATS* statsGetRepair(uint32_t ref);
 //extern PROGRAM_STATS *statsGetProgram(UDWORD ref);
-extern CONSTRUCT_STATS* statsGetConstruct(UDWORD ref);
+CONSTRUCT_STATS* statsGetConstruct(uint32_t ref);
 
 /*******************************************************************************
 *		Generic stats functions
@@ -239,82 +239,82 @@ extern CONSTRUCT_STATS* statsGetConstruct(UDWORD ref);
 //extern BOOL loadStats(void);
 
 /*empties each set of stats*/
-extern BOOL statsShutDown(void);
+bool statsShutDown(void);
 
-extern void deallocPropulsionTypes(void);
-extern void deallocTerrainTypes(void);
-extern void deallocTerrainTable(void);
-extern void deallocSpecialAbility(void);
+void deallocPropulsionTypes(void);
+void deallocTerrainTypes(void);
+void deallocTerrainTable(void);
+void deallocSpecialAbility(void);
 
-extern void storeSpeedFactor(UDWORD terrainType, UDWORD propulsionType, UDWORD speedFactor);
-extern UDWORD getSpeedFactor(UDWORD terrainType, UDWORD propulsionType);
+void storeSpeedFactor(uint32_t terrainType, uint32_t propulsionType, uint32_t speedFactor);
+uint32_t getSpeedFactor(uint32_t terrainType, uint32_t propulsionType);
 //return the type of stat this ref refers to!
-extern UDWORD statType(UDWORD ref);
+uint32_t statType(uint32_t ref);
 //return the REF_START value of this type of stat
-extern UDWORD statRefStart(UDWORD stat);
+uint32_t statRefStart(uint32_t stat);
 /*Returns the component type based on the string - used for reading in data */
-extern UDWORD componentType(const char* pType);
+uint32_t componentType(const char* pType);
 //get the component Inc for a stat based on the name
-extern SDWORD getCompFromName(UDWORD compType, const char* pName);
+int32_t getCompFromName(uint32_t compType, const char* pName);
 //get the component Inc for a stat based on the Resource name held in Names.txt
-extern SDWORD getCompFromResName(UDWORD compType, char* pName);
+int32_t getCompFromResName(uint32_t compType, char* pName);
 /*sets the tech level for the stat passed in */
-extern BOOL setTechLevel(BASE_STATS* psStats, char* pLevel);
+bool setTechLevel(BASE_STATS* psStats, char* pLevel);
 /*returns the weapon sub class based on the string name passed in */
-extern SDWORD getWeaponSubClass(char* pSubClass);
+int32_t getWeaponSubClass(char* pSubClass);
 /*either gets the name associated with the resource (if one) or allocates space and copies pName*/
-extern BOOL allocateName(char** ppStore, char* pName);
+bool allocateName(char** ppStore, char* pName);
 //converts the name read in from Access into the name which is used in the Stat lists (or ignores it)
-extern BOOL getResourceName(const char* pName);
+bool getResourceName(const char* pName);
 /*return the name to display for the interface - valid for OBJECTS and STATS*/
-extern char* getName(const char* pNameID);
+char* getName(const char* pNameID);
 /*sets the store to the body size based on the name passed in - returns FALSE 
 if doesn't compare with any*/
-extern BOOL getBodySize(char* pSize, uint8_t* pStore);
+bool getBodySize(char* pSize, uint8_t* pStore);
 
 // Pass in a stat and get its name
-extern char* getStatName(void* pStat);
+char* getStatName(void* pStat);
 
 /*returns the propulsion type based on the string name passed in */
-extern uint8_t getPropulsionType(const char* pType);
+uint8_t getPropulsionType(const char* pType);
 /*returns the weapon effect based on the string name passed in */
-extern uint8_t getWeaponEffect(const char* pWeaponEffect);
+uint8_t getWeaponEffect(const char* pWeaponEffect);
 
 /*Access functions for the upgradeable stats of a weapon*/
-extern UDWORD weaponFirePause(const WEAPON_STATS* psStats, uint8_t player);
-extern UDWORD weaponShortHit(const WEAPON_STATS* psStats, uint8_t player);
-extern UDWORD weaponLongHit(WEAPON_STATS* psStats, uint8_t player);
-extern UDWORD weaponDamage(WEAPON_STATS* psStats, uint8_t player);
-extern UDWORD weaponRadDamage(WEAPON_STATS* psStats, uint8_t player);
-extern UDWORD weaponIncenDamage(WEAPON_STATS* psStats, uint8_t player);
-extern UDWORD weaponRadiusHit(WEAPON_STATS* psStats, uint8_t player);
+uint32_t weaponFirePause(const WEAPON_STATS* psStats, uint8_t player);
+uint32_t weaponShortHit(const WEAPON_STATS* psStats, uint8_t player);
+uint32_t weaponLongHit(WEAPON_STATS* psStats, uint8_t player);
+uint32_t weaponDamage(WEAPON_STATS* psStats, uint8_t player);
+uint32_t weaponRadDamage(WEAPON_STATS* psStats, uint8_t player);
+uint32_t weaponIncenDamage(WEAPON_STATS* psStats, uint8_t player);
+uint32_t weaponRadiusHit(WEAPON_STATS* psStats, uint8_t player);
 /*Access functions for the upgradeable stats of a sensor*/
-extern UDWORD sensorPower(SENSOR_STATS* psStats, uint8_t player);
-extern UDWORD sensorRange(SENSOR_STATS* psStats, uint8_t player);
+uint32_t sensorPower(SENSOR_STATS* psStats, uint8_t player);
+uint32_t sensorRange(SENSOR_STATS* psStats, uint8_t player);
 /*Access functions for the upgradeable stats of a ECM*/
-extern UDWORD ecmPower(ECM_STATS* psStats, uint8_t player);
+uint32_t ecmPower(ECM_STATS* psStats, uint8_t player);
 /*Access functions for the upgradeable stats of a repair*/
-extern UDWORD repairPoints(REPAIR_STATS* psStats, uint8_t player);
+uint32_t repairPoints(REPAIR_STATS* psStats, uint8_t player);
 /*Access functions for the upgradeable stats of a constructor*/
-extern UDWORD constructorPoints(CONSTRUCT_STATS* psStats, uint8_t player);
+uint32_t constructorPoints(CONSTRUCT_STATS* psStats, uint8_t player);
 /*Access functions for the upgradeable stats of a body*/
-extern UDWORD bodyPower(BODY_STATS* psStats, uint8_t player, uint8_t bodyType);
-extern UDWORD bodyArmour(BODY_STATS* psStats, uint8_t player, uint8_t bodyType, WEAPON_CLASS weaponClass);
+uint32_t bodyPower(BODY_STATS* psStats, uint8_t player, uint8_t bodyType);
+uint32_t bodyArmour(BODY_STATS* psStats, uint8_t player, uint8_t bodyType, WEAPON_CLASS weaponClass);
 /*dummy function for John*/
-extern void brainAvailable(BRAIN_STATS* psStat);
+void brainAvailable(BRAIN_STATS* psStat);
 
 //Access functions for the max values to be used in the Design Screen
-extern UDWORD getMaxComponentWeight(void);
-extern UDWORD getMaxBodyArmour(void);
-extern UDWORD getMaxBodyPower(void);
-extern UDWORD getMaxBodyPoints(void);
-extern UDWORD getMaxSensorRange(void);
-extern UDWORD getMaxSensorPower(void);
-extern UDWORD getMaxECMPower(void);
-extern UDWORD getMaxConstPoints(void);
-extern UDWORD getMaxRepairPoints(void);
-extern UDWORD getMaxWeaponRange(void);
-extern UDWORD getMaxWeaponDamage(void);
-extern UDWORD getMaxPropulsionSpeed(void);
+uint32_t getMaxComponentWeight(void);
+uint32_t getMaxBodyArmour(void);
+uint32_t getMaxBodyPower(void);
+uint32_t getMaxBodyPoints(void);
+uint32_t getMaxSensorRange(void);
+uint32_t getMaxSensorPower(void);
+uint32_t getMaxECMPower(void);
+uint32_t getMaxConstPoints(void);
+uint32_t getMaxRepairPoints(void);
+uint32_t getMaxWeaponRange(void);
+uint32_t getMaxWeaponDamage(void);
+uint32_t getMaxPropulsionSpeed(void);
 
 void adjustMaxDesignStats(void);

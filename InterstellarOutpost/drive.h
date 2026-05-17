@@ -1,61 +1,61 @@
 #define DRIVEFUNCINLINE _inline
 
 
-extern BOOL DirectControl;
+extern bool DirectControl;
 extern DROID* psDrivenDroid;
 
 // Returns TRUE if drive mode is active.
 //
-DRIVEFUNCINLINE BOOL driveModeActive(void) { return DirectControl; }
+DRIVEFUNCINLINE bool driveModeActive(void) { return DirectControl; }
 
 // Return TRUE if the specified droid is the driven droid.
 //
-DRIVEFUNCINLINE BOOL driveIsDriven(DROID* psDroid)
+DRIVEFUNCINLINE bool driveIsDriven(DROID* psDroid)
 {
-  return (DirectControl) && (psDrivenDroid != nullptr) && (psDroid == psDrivenDroid) ? TRUE : FALSE;
+  return (DirectControl) && (psDrivenDroid != nullptr) && (psDroid == psDrivenDroid) ? true : false;
 }
 
-DRIVEFUNCINLINE BOOL driveIsFollower(DROID* psDroid)
+DRIVEFUNCINLINE bool driveIsFollower(DROID* psDroid)
 {
-  return (DirectControl) && (psDrivenDroid != nullptr) && (psDroid != psDrivenDroid) && psDroid->selected ? TRUE : FALSE;
+  return (DirectControl) && (psDrivenDroid != nullptr) && (psDroid != psDrivenDroid) && psDroid->selected ? true : false;
 }
 
 DRIVEFUNCINLINE DROID* driveGetDriven(void) { return psDrivenDroid; }
 
-void driveInitVars(BOOL Restart);
+void driveInitVars(bool Restart);
 
-BOOL StartDriverMode(DROID* psOldDroid);
+bool StartDriverMode(DROID* psOldDroid);
 void StopDriverMode(void);
 DROID* driveGetDriven(void);
-BOOL driveDroidKilled(DROID* psDroid);
+bool driveDroidKilled(DROID* psDroid);
 void driveSelectionChanged(void);
 void driveNextDriver(void);
 void driveUpdate(void);
 void driveSetDroidMove(DROID* psDroid);
-void setDrivingStatus(BOOL val);
-BOOL getDrivingStatus(void);
+void setDrivingStatus(bool val);
+bool getDrivingStatus(void);
 void driveDisableControl(void);
 void driveEnableControl(void);
-void driveEnableInterface(BOOL AddReticule);
+void driveEnableInterface(bool AddReticule);
 void driveDisableInterface(void);
-BOOL driveInterfaceEnabled(void);
-BOOL driveControlEnabled(void);
+bool driveInterfaceEnabled(void);
+bool driveControlEnabled(void);
 void driveProcessInterfaceButtons(void);
 void driveAutoToggle(void);
 void driveProcessAquireButton(void);
 void driveProcessAquireTarget(void);
 void driveMarkTarget(void);
 void driveStartBuild(void);
-BOOL driveAllowControl(void);
+bool driveAllowControl(void);
 void driveEnableTactical(void);
 void driveDisableTactical(void);
-BOOL driveTacticalActive(void);
+bool driveTacticalActive(void);
 void driveTacticalSelectionChanged(void);
 void driveProcessRadarInput(int x, int y);
-BOOL driveWasDriving(void);
+bool driveWasDriving(void);
 void driveDisableDriving(void);
 void driveRestoreDriving(void);
-SDWORD driveGetMoveSpeed(void);
-SDWORD driveGetMoveDir(void);
-BOOL driveSetDirectControl(BOOL Control);
-BOOL driveSetWasDriving(BOOL Driving);
+int32_t driveGetMoveSpeed(void);
+int32_t driveGetMoveDir(void);
+bool driveSetDirectControl(bool Control);
+bool driveSetWasDriving(bool Driving);

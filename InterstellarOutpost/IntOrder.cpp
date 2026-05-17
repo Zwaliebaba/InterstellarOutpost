@@ -85,27 +85,27 @@ using ORDBUTTONJUSTIFY = enum
 #define ORD_JUSTIFY_MASK	0x0f
 #define ORD_JUSTIFY_NEWLINE	0x10	// Or with ORDBUTTONJUSTIFY enum type to specify start on new line.
 
-using ORDERBUTTONS = struct
+struct ORDERBUTTONS
 {
   ORDBUTTONCLASS Class;					// The class of button.
   SECONDARY_ORDER Order;					// The droid order.
-  UDWORD StateMask;						// It's state mask.
+  uint32_t StateMask;						// It's state mask.
   ORDBUTTONTYPE ButType;					// The group type.
   ORDBUTTONJUSTIFY ButJustify;			// Button justification.
-  UDWORD ButBaseID;						// Starting widget ID for buttons
-  UWORD NumButs;							// Number of buttons ( = number of states )
-  UWORD AcNumButs;						// Actual bumber of buttons enabled.
-  UWORD ButImageID[MAX_ORDER_BUTS];		// Image ID's for each button ( normal ).
-  UWORD ButGreyID[MAX_ORDER_BUTS];		// Image ID's for each button ( greyed ).
-  UWORD ButHilightID[MAX_ORDER_BUTS];		// Image ID's for each button ( hilight overlay ).
-  UWORD ButTips[MAX_ORDER_BUTS];			// Tip string id for each button.
+  uint32_t ButBaseID;						// Starting widget ID for buttons
+  uint16_t NumButs;							// Number of buttons ( = number of states )
+  uint16_t AcNumButs;						// Actual bumber of buttons enabled.
+  uint16_t ButImageID[MAX_ORDER_BUTS];		// Image ID's for each button ( normal ).
+  uint16_t ButGreyID[MAX_ORDER_BUTS];		// Image ID's for each button ( greyed ).
+  uint16_t ButHilightID[MAX_ORDER_BUTS];		// Image ID's for each button ( hilight overlay ).
+  uint16_t ButTips[MAX_ORDER_BUTS];			// Tip string id for each button.
   SECONDARY_STATE States[MAX_ORDER_BUTS];	// Order state relating to each button.
 };
 
-using AVORDER = struct
+struct AVORDER
 {
-  UWORD OrderIndex;		// Index into ORDERBUTTONS array of available orders.
-  UWORD RefCount;			// Number of times this order is referenced.
+  uint16_t OrderIndex;		// Index into ORDERBUTTONS array of available orders.
+  uint16_t RefCount;			// Number of times this order is referenced.
 };
 
 // Define the order button groups.
@@ -198,32 +198,32 @@ ORDERBUTTONS OrderButtons[NUM_ORDERS] = {
   },
 };
 
-extern BOOL ClosingOrder;
-extern UDWORD currentGameFrame;
+extern bool ClosingOrder;
+extern uint32_t currentGameFrame;
 
-static BOOL BuildSelectedDroidList(void);
-static BOOL SetSecondaryState(SECONDARY_ORDER sec, SECONDARY_STATE State);
-static BOOL BuildDroidOrderList(void);
-static BOOL BuildStructureOrderList(STRUCTURE* psStructure);
-static SDWORD GetSecondaryStates(SECONDARY_ORDER sec);
+static bool BuildSelectedDroidList(void);
+static bool SetSecondaryState(SECONDARY_ORDER sec, SECONDARY_STATE State);
+static bool BuildDroidOrderList(void);
+static bool BuildStructureOrderList(STRUCTURE* psStructure);
+static int32_t GetSecondaryStates(SECONDARY_ORDER sec);
 
-static UDWORD GetImageWidth(IMAGEFILE* ImageFile, UDWORD ImageID);
-static UDWORD GetImageHeight(IMAGEFILE* ImageFile, UDWORD ImageID);
+static uint32_t GetImageWidth(IMAGEFILE* ImageFile, uint32_t ImageID);
+static uint32_t GetImageHeight(IMAGEFILE* ImageFile, uint32_t ImageID);
 
-static UWORD NumSelectedDroids;
+static uint16_t NumSelectedDroids;
 static DROID* SelectedDroids[MAX_SELECTED_DROIDS];
 static STRUCTURE* psSelectedFactory;
-static UWORD NumAvailableOrders;
+static uint16_t NumAvailableOrders;
 static AVORDER AvailableOrders[MAX_AVAILABLE_ORDERS];
 //works on factories now as well - AB 21/04/99
 //static BOOL CheckDroidOrderList(void);
-static BOOL CheckObjectOrderList(void);
-static BOOL intRefreshOrderButtons(void);
+static bool CheckObjectOrderList(void);
+static bool intRefreshOrderButtons(void);
 
-BOOL OrderUp = FALSE;
+bool OrderUp = false;
 
 // update the order interface only if it is already open.
-BOOL intUpdateOrder(DROID* psDroid)
+bool intUpdateOrder(DROID* psDroid)
 {
   if (widgGetFromID(psWScreen,IDORDER_FORM) != nullptr && OrderUp)
   {
@@ -233,7 +233,7 @@ BOOL intUpdateOrder(DROID* psDroid)
     intAddOrder((BASE_OBJECT*)psDroid);
   }
 
-  return TRUE;
+  return true;
 }
 
 // Add the droid order screen.
@@ -241,19 +241,19 @@ BOOL intUpdateOrder(DROID* psDroid)
 //
 //changed to a BASE_OBJECT to accomodate the factories - AB 21/04/99
 //BOOL _intAddOrder(DROID *Droid)
-BOOL _intAddOrder(BASE_OBJECT* psObj)
+bool _intAddOrder(BASE_OBJECT* psObj)
 {
   W_FORMINIT sFormInit;
   W_BUTINIT sButInit;
-  BOOL Animate = TRUE;
+  bool Animate = true;
   SECONDARY_STATE State;
-  UWORD i, j;//,k;
-  UWORD OrdIndex;
+  uint16_t i, j;//,k;
+  uint16_t OrdIndex;
   W_FORM* Form;
-  UWORD Height, NumDisplayedOrders;
-  UWORD NumButs;
-  UWORD NumJustifyButs, NumCombineButs, NumCombineBefore;
-  BOOL bLastCombine, bHidden;
+  uint16_t Height, NumDisplayedOrders;
+  uint16_t NumButs;
+  uint16_t NumJustifyButs, NumCombineButs, NumCombineBefore;
+  bool bLastCombine, bHidden;
 
   //added to accomodate the factories - AB 21/04/99
   DROID* Droid;
@@ -261,18 +261,18 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
 
   if (bInTutorial)
     // No RMB orders in tutorial!!
-    return (FALSE);
+    return (false);
   // Is the form already up?
   if (widgGetFromID(psWScreen,IDORDER_FORM) != nullptr)
   {
     intRemoveOrderNoAnim();
-    Animate = FALSE;
+    Animate = false;
   }
   // Is the stats window up?
   if (widgGetFromID(psWScreen,IDSTAT_FORM) != nullptr)
   {
     intRemoveStatsNoAnim();
-    Animate = FALSE;
+    Animate = false;
   }
 
   if (psObj)
@@ -303,7 +303,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
 
 
   //	intResetScreen(TRUE);
-  setWidgetsStatus(TRUE);
+  setWidgetsStatus(true);
 
   NumAvailableOrders = 0;
   NumSelectedDroids = 0;
@@ -319,7 +319,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
   else if (psStructure != nullptr)
   {
     if (!BuildStructureOrderList(psStructure))
-      return FALSE;
+      return false;
   }
   // Otherwise build a list of selected droids.
   else if (!BuildSelectedDroidList())
@@ -335,7 +335,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
   if (psStructure == nullptr)
     if (!BuildDroidOrderList())
       // If no orders then return;
-      return FALSE;
+      return false;
 
   widgEndScreen(psWScreen);
 
@@ -352,13 +352,13 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
   if (Animate)
   {
     sFormInit.pDisplay = intOpenPlainForm;
-    sFormInit.disableChildren = TRUE;
+    sFormInit.disableChildren = true;
   }
   else
   // otherwise just recreate it.
     sFormInit.pDisplay = intDisplayPlainForm;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   // Add the close button.
   memset(&sButInit, 0, sizeof(W_BUTINIT));
@@ -374,7 +374,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
   sButInit.pDisplay = intDisplayImageHilight;
   sButInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_CLOSEHILIGHT, IMAGE_CLOSE);
   if (!widgAddButton(psWScreen, &sButInit))
-    return FALSE;
+    return false;
 
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDORDER_FORM;
@@ -427,7 +427,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
     //			}
     //		}
 
-    bLastCombine = FALSE;
+    bLastCombine = false;
 
     switch (OrderButtons[OrdIndex].ButJustify & ORD_JUSTIFY_MASK)
     {
@@ -436,7 +436,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
         break;
 
       case ORD_JUSTIFY_RIGHT:
-        sButInit.x = static_cast<SWORD>(sFormInit.width - ORDER_BUTX - (((NumJustifyButs *
+        sButInit.x = static_cast<int16_t>(sFormInit.width - ORDER_BUTX - (((NumJustifyButs *
           GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[0])) + ((NumJustifyButs - 1) * ORDER_BUTGAP))));
         break;
 
@@ -444,7 +444,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
         //				sButInit.x = (SWORD)((sFormInit.width / 2) -
         //						( ((NumJustifyButs * GetImageWidth(IntImages,OrderButtons[OrdIndex].ButImageID[0])) + 
         //						((NumJustifyButs-1) * ORDER_BUTGAP ) ) / 2 ));
-        sButInit.x = static_cast<SWORD>((sFormInit.width) - (((NumJustifyButs * GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[0])) + ((
+        sButInit.x = static_cast<int16_t>((sFormInit.width) - (((NumJustifyButs * GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[0])) + ((
           NumJustifyButs - 1) * ORDER_BUTGAP)))) / 2;
         break;
 
@@ -454,32 +454,32 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
         for (i = 0; i < j; i++)
           if ((OrderButtons[AvailableOrders[i].OrderIndex].ButJustify & ORD_JUSTIFY_MASK) == ORD_JUSTIFY_COMBINE)
             NumCombineBefore += 1;
-        NumCombineButs = static_cast<UWORD>(NumCombineBefore + 1);
+        NumCombineButs = static_cast<uint16_t>(NumCombineBefore + 1);
 
       // now see how many in total
-        for (i = static_cast<UWORD>(j + 1); i < NumAvailableOrders; i++)
+        for (i = static_cast<uint16_t>(j + 1); i < NumAvailableOrders; i++)
           if ((OrderButtons[AvailableOrders[i].OrderIndex].ButJustify & ORD_JUSTIFY_MASK) == ORD_JUSTIFY_COMBINE)
             NumCombineButs += 1;
 
       // get position on line
-        NumCombineButs = static_cast<UWORD>(NumCombineButs - (NumCombineBefore - (NumCombineBefore % ORD_MAX_COMBINE_BUTS)));
+        NumCombineButs = static_cast<uint16_t>(NumCombineButs - (NumCombineBefore - (NumCombineBefore % ORD_MAX_COMBINE_BUTS)));
 
         if (NumCombineButs >= ORD_MAX_COMBINE_BUTS)
         // the buttons will fill the line
-          sButInit.x = static_cast<SWORD>((ORDER_BUTX + (GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[0]) + ORDER_BUTGAP) *
+          sButInit.x = static_cast<int16_t>((ORDER_BUTX + (GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[0]) + ORDER_BUTGAP) *
             NumCombineBefore));
         else
         {
           // center the buttons
-          sButInit.x = static_cast<SWORD>((sFormInit.width / 2) - (((NumCombineButs * GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[0]))
+          sButInit.x = static_cast<int16_t>((sFormInit.width / 2) - (((NumCombineButs * GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[0]))
             + ((NumCombineButs - 1) * ORDER_BUTGAP)) / 2));
-          sButInit.x = static_cast<SWORD>(sButInit.x + (GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[0]) + ORDER_BUTGAP) *
+          sButInit.x = static_cast<int16_t>(sButInit.x + (GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[0]) + ORDER_BUTGAP) *
             NumCombineBefore);
         }
 
       // see if need to start a new line of buttons
         if ((NumCombineBefore + 1) == (NumCombineButs % ORD_MAX_COMBINE_BUTS))
-          bLastCombine = TRUE;
+          bLastCombine = true;
 
         break;
     }
@@ -487,26 +487,26 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
     for (i = 0; i < OrderButtons[OrdIndex].AcNumButs; i++)
     {
       sButInit.pTip = strresGetString(psStringRes, OrderButtons[OrdIndex].ButTips[i]);
-      sButInit.width = static_cast<UWORD>(GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[i]));
-      sButInit.height = static_cast<UWORD>(GetImageHeight(IntImages, OrderButtons[OrdIndex].ButImageID[i]));
+      sButInit.width = static_cast<uint16_t>(GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[i]));
+      sButInit.height = static_cast<uint16_t>(GetImageHeight(IntImages, OrderButtons[OrdIndex].ButImageID[i]));
       sButInit.pUserData = (void*)PACKDWORD_TRI(OrderButtons[OrdIndex].ButGreyID[i], OrderButtons[OrdIndex].ButHilightID[i],
                                                 OrderButtons[OrdIndex].ButImageID[i]);
       if (!widgAddButton(psWScreen, &sButInit))
-        return FALSE;
+        return false;
 
       // Set the default state for the button.
       switch (OrderButtons[OrdIndex].ButType)
       {
         case ORD_BTYPE_RADIO:
         case ORD_BTYPE_BOOLEAN:
-          if ((State & OrderButtons[OrdIndex].StateMask) == static_cast<UDWORD>(OrderButtons[OrdIndex].States[i]))
+          if ((State & OrderButtons[OrdIndex].StateMask) == static_cast<uint32_t>(OrderButtons[OrdIndex].States[i]))
             widgSetButtonState(psWScreen, sButInit.id, WBUT_CLICKLOCK);
           else
             widgSetButtonState(psWScreen, sButInit.id, 0);
           break;
 
         case ORD_BTYPE_BOOLEAN_DEPEND:
-          if ((State & OrderButtons[OrdIndex].StateMask) == static_cast<UDWORD>(OrderButtons[OrdIndex].States[i]))
+          if ((State & OrderButtons[OrdIndex].StateMask) == static_cast<uint32_t>(OrderButtons[OrdIndex].States[i]))
             widgSetButtonState(psWScreen, sButInit.id, WBUT_CLICKLOCK);
           else
           {
@@ -517,62 +517,62 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
           }
           break;
         case ORD_BTYPE_BOOLEAN_COMBINE:
-          if (State & static_cast<UDWORD>(OrderButtons[OrdIndex].States[i]))
+          if (State & static_cast<uint32_t>(OrderButtons[OrdIndex].States[i]))
             widgSetButtonState(psWScreen, sButInit.id, WBUT_CLICKLOCK);
           break;
       }
 
       // may not add a button if the factory doesn't exist
-      bHidden = FALSE;
+      bHidden = false;
       switch (OrderButtons[OrdIndex].Class)
       {
         case ORDBUTCLASS_FACTORY:
           if (!checkFactoryExists(selectedPlayer, FACTORY_FLAG, i))
           {
             widgHide(psWScreen, sButInit.id);
-            bHidden = TRUE;
+            bHidden = true;
           }
           break;
         case ORDBUTCLASS_CYBORGFACTORY:
           if (!checkFactoryExists(selectedPlayer, CYBORG_FLAG, i))
           {
             widgHide(psWScreen, sButInit.id);
-            bHidden = TRUE;
+            bHidden = true;
           }
           break;
         case ORDBUTCLASS_VTOLFACTORY:
           if (!checkFactoryExists(selectedPlayer, VTOL_FLAG, i))
           {
             widgHide(psWScreen, sButInit.id);
-            bHidden = TRUE;
+            bHidden = true;
           }
           break;
       }
 
       if (!bHidden)
       {
-        sButInit.x = static_cast<SWORD>(sButInit.x + sButInit.width + ORDER_BUTGAP);
+        sButInit.x = static_cast<int16_t>(sButInit.x + sButInit.width + ORDER_BUTGAP);
       }
       sButInit.id++;
     }
 
     if (((OrderButtons[OrdIndex].ButJustify & ORD_JUSTIFY_MASK) != ORD_JUSTIFY_COMBINE) || bLastCombine)
     {
-      sButInit.y = static_cast<SWORD>(sButInit.y + sButInit.height + ORDER_BUTGAP);
-      Height = static_cast<UWORD>(Height + sButInit.height + ORDER_BUTGAP);
+      sButInit.y = static_cast<int16_t>(sButInit.y + sButInit.height + ORDER_BUTGAP);
+      Height = static_cast<uint16_t>(Height + sButInit.height + ORDER_BUTGAP);
     }
     NumDisplayedOrders ++;
   }
 
   // Now we know how many orders there are we can resize the form accordingly.
   Form = (W_FORM*)widgGetFromID(psWScreen,IDORDER_FORM);
-  Form->height = static_cast<UWORD>(Height + CLOSE_HEIGHT + ORDER_BUTGAP);
-  Form->y = static_cast<SWORD>((ORDER_BOTTOMY - Form->height));
+  Form->height = static_cast<uint16_t>(Height + CLOSE_HEIGHT + ORDER_BUTGAP);
+  Form->y = static_cast<int16_t>((ORDER_BOTTOMY - Form->height));
 
 
-  OrderUp = TRUE;
+  OrderUp = true;
 
-  return TRUE;
+  return true;
 }
 
 // Do any housekeeping for the droid order screen.
@@ -581,9 +581,9 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
 // this lets the screen work with command droids - John.
 void intRunOrder(void)
 {
-  UWORD i;
-  UDWORD NumDead = 0;
-  UDWORD NumSelected = 0;
+  uint16_t i;
+  uint32_t NumDead = 0;
+  uint32_t NumSelected = 0;
 
   // Check to see if there all dead or unselected.
   for (i = 0; i < NumSelectedDroids; i++)
@@ -616,13 +616,13 @@ void intRunOrder(void)
 
 // Process the droid order screen.
 //
-void _intProcessOrder(UDWORD id)
+void _intProcessOrder(uint32_t id)
 {
-  UWORD i;
-  UWORD OrdIndex;
-  UDWORD BaseID;
-  UDWORD StateIndex;
-  UDWORD CombineState;
+  uint16_t i;
+  uint16_t OrdIndex;
+  uint32_t BaseID;
+  uint32_t StateIndex;
+  uint32_t CombineState;
 
   if (id == IDORDER_CLOSE)
   {
@@ -736,12 +736,12 @@ void _intProcessOrder(UDWORD id)
   }
 }
 
-static BOOL _intRefreshOrder(void)
+static bool _intRefreshOrder(void)
 {
   // Is the Order screen up?
   if ((intMode == INT_ORDER) && (widgGetFromID(psWScreen,IDORDER_FORM) != nullptr))
   {
-    BOOL Ret;
+    bool Ret;
 
     NumSelectedDroids = 0;
     //check for factory selected first
@@ -750,7 +750,7 @@ static BOOL _intRefreshOrder(void)
       {
         // no units selected - quit
         intRemoveOrder();
-        return TRUE;
+        return true;
       }
 
     // if the orders havn't changed, just reset the state
@@ -761,18 +761,18 @@ static BOOL _intRefreshOrder(void)
     {
       // Refresh it by re-adding it.
       Ret = intAddOrder(nullptr);
-      if (Ret == FALSE)
+      if (Ret == false)
         intMode = INT_NORMAL;
     }
     return Ret;
   }
 
-  return TRUE;
+  return true;
 }
 
 // Call to refresh the Order screen, ie when a droids boards it.
 //
-BOOL intRefreshOrder(void)
+bool intRefreshOrder(void)
 {
   //	DBPRINTF(("intRefreshOrder\n"));
   return _intRefreshOrder();
@@ -780,14 +780,14 @@ BOOL intRefreshOrder(void)
 
 //changed to a BASE_OBJECT to accomodate the factories - AB 21/04/99
 //BOOL intAddOrder(DROID *Droid)
-BOOL intAddOrder(BASE_OBJECT* psObj)
+bool intAddOrder(BASE_OBJECT* psObj)
 {
   //changed to a BASE_OBJECT to accomodate the factories - AB 21/04/99
   //return _intAddOrder(Droid);
   return _intAddOrder(psObj);
 }
 
-void intProcessOrder(UDWORD id)
+void intProcessOrder(uint32_t id)
 {
   _intProcessOrder(id);
 }
@@ -806,9 +806,9 @@ void intRemoveOrder(void)
   {
     Form->display = intClosePlainForm;
     Form->pUserData = static_cast<void*>(nullptr);	// Used to signal when the close anim has finished.
-    Form->disableChildren = TRUE;
-    ClosingOrder = TRUE;
-    OrderUp = FALSE;
+    Form->disableChildren = true;
+    ClosingOrder = true;
+    OrderUp = false;
     NumSelectedDroids = 0;
     psSelectedFactory = nullptr;
   }
@@ -820,7 +820,7 @@ void intRemoveOrderNoAnim(void)
 {
   widgDelete(psWScreen, IDORDER_CLOSE);
   widgDelete(psWScreen, IDORDER_FORM);
-  OrderUp = FALSE;
+  OrderUp = false;
   NumSelectedDroids = 0;
   psSelectedFactory = nullptr;
 }
@@ -828,7 +828,7 @@ void intRemoveOrderNoAnim(void)
 // Build a list of currently selected droids.
 // Returns TRUE if droids were selected.
 //
-static BOOL BuildSelectedDroidList(void)
+static bool BuildSelectedDroidList(void)
 {
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
     //		if(psDroid->selected && psDroid->sDisplay.frameNumber == currentGameFrame) {
@@ -842,9 +842,9 @@ static BOOL BuildSelectedDroidList(void)
   //	DBPRINTF(("%d droids selected\n",NumSelectedDroids));
 
   if (NumSelectedDroids)
-    return TRUE;
+    return true;
 
-  return FALSE;
+  return false;
 }
 
 //looks thru' the players' list of Structures to see if one is a factory and it is selected
@@ -868,32 +868,32 @@ static BOOL BuildSelectedDroidList(void)
 // Set the secondary order state for all currently selected droids. And Factory (if one selected)
 // Returns TRUE if succesfull.
 //
-static BOOL SetSecondaryState(SECONDARY_ORDER sec, SECONDARY_STATE State)
+static bool SetSecondaryState(SECONDARY_ORDER sec, SECONDARY_STATE State)
 {
-  UWORD i;
+  uint16_t i;
 
   for (i = 0; i < NumSelectedDroids; i++)
     if (SelectedDroids[i])
       //Only set the state if it's not a transporter.
       if (SelectedDroids[i]->droidType != DROID_TRANSPORTER)
         if (!secondarySetState(SelectedDroids[i], sec, State))
-          return FALSE;
+          return false;
   //set the Factory settings
   if (psSelectedFactory)
     if (!setFactoryState(psSelectedFactory, sec, State))
-      return FALSE;
+      return false;
 
-  return TRUE;
+  return true;
 }
 
 // Build a list of orders available for the selected group of droids.
 //
-static BOOL BuildDroidOrderList(void)
+static bool BuildDroidOrderList(void)
 {
-  UWORD OrdIndex;
-  UWORD i, j;
-  BOOL Found;
-  BOOL Sorted;
+  uint16_t OrdIndex;
+  uint16_t i, j;
+  bool Found;
+  bool Sorted;
   AVORDER Tmp;
 
   NumAvailableOrders = 0;
@@ -905,13 +905,13 @@ static BOOL BuildDroidOrderList(void)
         if (NumAvailableOrders < MAX_AVAILABLE_ORDERS)
         {
           // Have we already got this order?
-          Found = FALSE;
+          Found = false;
           for (i = 0; i < NumAvailableOrders; i++)
             if (AvailableOrders[i].OrderIndex == OrdIndex)
             {
               // Yes! Then increment it's reference count.
               AvailableOrders[i].RefCount++;
-              Found = TRUE;
+              Found = true;
             }
 
           if (!Found)
@@ -924,36 +924,36 @@ static BOOL BuildDroidOrderList(void)
         }
 
   if (NumAvailableOrders == 0)
-    return FALSE;
+    return false;
 
   if (NumAvailableOrders > 1)
     // Sort by Order index, A bubble sort? I know but it's only
     // a small list so what the hell.
     do
     {
-      Sorted = TRUE;
+      Sorted = true;
       for (i = 0; i < NumAvailableOrders - 1; i++)
         if (AvailableOrders[i].OrderIndex > AvailableOrders[i + 1].OrderIndex)
         {
           Tmp = AvailableOrders[i];
           AvailableOrders[i] = AvailableOrders[i + 1];
           AvailableOrders[i + 1] = Tmp;
-          Sorted = FALSE;
+          Sorted = false;
         }
     }
     while (!Sorted);
 
-  return TRUE;
+  return true;
 }
 
 // Build a list of orders available for the selected structure.
-static BOOL BuildStructureOrderList(STRUCTURE* psStructure)
+static bool BuildStructureOrderList(STRUCTURE* psStructure)
 {
   //only valid for Factories (at the moment)
   if (!StructIsFactory(psStructure))
   {
     Fatal("BuildStructureOrderList: structure is not a factory");
-    return FALSE;
+    return false;
   }
 
   //this can be hard-coded!
@@ -968,20 +968,20 @@ static BOOL BuildStructureOrderList(STRUCTURE* psStructure)
 
   NumAvailableOrders = 4;
 
-  return TRUE;
+  return true;
 }
 
 // check whether the order list has changed
 //works on factories now as well - AB 21/04/99
 //static BOOL CheckDroidOrderList(void)
-static BOOL CheckObjectOrderList(void)
+static bool CheckObjectOrderList(void)
 {
-  UWORD OrdIndex;
-  UWORD i, j;
-  BOOL Found;
-  BOOL Sorted;
+  uint16_t OrdIndex;
+  uint16_t i, j;
+  bool Found;
+  bool Sorted;
   AVORDER Tmp;
-  UWORD NumNewOrders;
+  uint16_t NumNewOrders;
   AVORDER NewAvailableOrders[MAX_AVAILABLE_ORDERS];
 
   NumNewOrders = 0;
@@ -993,7 +993,7 @@ static BOOL CheckObjectOrderList(void)
     if (!StructIsFactory(psSelectedFactory))
     {
       Fatal("CheckObjectOrderList: structure is not a factory");
-      return FALSE;
+      return false;
     }
 
     //this can be hard-coded!
@@ -1009,7 +1009,7 @@ static BOOL CheckObjectOrderList(void)
     NumNewOrders = 4;
 
     if (NumNewOrders != NumAvailableOrders)
-      return FALSE;
+      return false;
   }
   else
   {
@@ -1020,13 +1020,13 @@ static BOOL CheckObjectOrderList(void)
           if (NumNewOrders < MAX_AVAILABLE_ORDERS)
           {
             // Have we already got this order?
-            Found = FALSE;
+            Found = false;
             for (i = 0; i < NumNewOrders; i++)
               if (NewAvailableOrders[i].OrderIndex == OrdIndex)
               {
                 // Yes! Then increment it's reference count.
                 NewAvailableOrders[i].RefCount++;
-                Found = TRUE;
+                Found = true;
               }
 
             if (!Found)
@@ -1039,21 +1039,21 @@ static BOOL CheckObjectOrderList(void)
           }
 
     if (NumNewOrders != NumAvailableOrders)
-      return FALSE;
+      return false;
 
     if (NumNewOrders > 1)
       // Sort by Order index, A bubble sort? I know but it's only
       // a small list so what the hell.
       do
       {
-        Sorted = TRUE;
+        Sorted = true;
         for (i = 0; i < NumNewOrders - 1; i++)
           if (NewAvailableOrders[i].OrderIndex > NewAvailableOrders[i + 1].OrderIndex)
           {
             Tmp = NewAvailableOrders[i];
             NewAvailableOrders[i] = NewAvailableOrders[i + 1];
             NewAvailableOrders[i + 1] = Tmp;
-            Sorted = FALSE;
+            Sorted = false;
           }
       }
       while (!Sorted);
@@ -1062,19 +1062,19 @@ static BOOL CheckObjectOrderList(void)
   // now check that all the orders are the same
   for (i = 0; i < NumNewOrders; i++)
     if (NewAvailableOrders[i].OrderIndex != AvailableOrders[i].OrderIndex)
-      return FALSE;
+      return false;
 
-  return TRUE;
+  return true;
 }
 
-static BOOL intRefreshOrderButtons(void)
+static bool intRefreshOrderButtons(void)
 {
-  BOOL Animate = TRUE;
+  bool Animate = true;
   SECONDARY_STATE State;
-  UWORD i, j;//,k;
-  UWORD OrdIndex;
-  UWORD NumButs;
-  UDWORD id;
+  uint16_t i, j;//,k;
+  uint16_t OrdIndex;
+  uint16_t NumButs;
+  uint32_t id;
 
   for (j = 0; ((j < NumAvailableOrders) && (j < MAX_DISPLAYABLE_ORDERS)); j++)
   {
@@ -1111,14 +1111,14 @@ static BOOL intRefreshOrderButtons(void)
       {
         case ORD_BTYPE_RADIO:
         case ORD_BTYPE_BOOLEAN:
-          if ((State & OrderButtons[OrdIndex].StateMask) == static_cast<UDWORD>(OrderButtons[OrdIndex].States[i]))
+          if ((State & OrderButtons[OrdIndex].StateMask) == static_cast<uint32_t>(OrderButtons[OrdIndex].States[i]))
             widgSetButtonState(psWScreen, id, WBUT_CLICKLOCK);
           else
             widgSetButtonState(psWScreen, id, 0);
           break;
 
         case ORD_BTYPE_BOOLEAN_DEPEND:
-          if ((State & OrderButtons[OrdIndex].StateMask) == static_cast<UDWORD>(OrderButtons[OrdIndex].States[i]))
+          if ((State & OrderButtons[OrdIndex].StateMask) == static_cast<uint32_t>(OrderButtons[OrdIndex].States[i]))
             widgSetButtonState(psWScreen, id, WBUT_CLICKLOCK);
           else
           {
@@ -1129,7 +1129,7 @@ static BOOL intRefreshOrderButtons(void)
           }
           break;
         case ORD_BTYPE_BOOLEAN_COMBINE:
-          if (State & static_cast<UDWORD>(OrderButtons[OrdIndex].States[i]))
+          if (State & static_cast<uint32_t>(OrderButtons[OrdIndex].States[i]))
             widgSetButtonState(psWScreen, id, WBUT_CLICKLOCK);
           break;
       }
@@ -1138,18 +1138,18 @@ static BOOL intRefreshOrderButtons(void)
     }
   }
 
-  return TRUE;
+  return true;
 }
 
 // return the state for an order for all the units selected
 // if there are multiple states then don't return a state
-static SDWORD GetSecondaryStates(SECONDARY_ORDER sec)
+static int32_t GetSecondaryStates(SECONDARY_ORDER sec)
 {
-  SDWORD i, state, currState;
-  BOOL bFirst;
+  int32_t i, state, currState;
+  bool bFirst;
 
   state = 0;
-  bFirst = TRUE;
+  bFirst = true;
   //handle a factory being selected - AB 22/04/99
   if (psSelectedFactory)
   {
@@ -1163,7 +1163,7 @@ static SDWORD GetSecondaryStates(SECONDARY_ORDER sec)
         if (bFirst)
         {
           state = currState;
-          bFirst = FALSE;
+          bFirst = false;
         }
         else if (state != currState)
           state = 0;
@@ -1172,16 +1172,16 @@ static SDWORD GetSecondaryStates(SECONDARY_ORDER sec)
   return state;
 }
 
-static UDWORD GetImageWidth(IMAGEFILE* ImageFile, UDWORD ImageID) { return iV_GetImageWidth(ImageFile, static_cast<UWORD>(ImageID)); }
+static uint32_t GetImageWidth(IMAGEFILE* ImageFile, uint32_t ImageID) { return iV_GetImageWidth(ImageFile, static_cast<uint16_t>(ImageID)); }
 
-static UDWORD GetImageHeight(IMAGEFILE* ImageFile, UDWORD ImageID) { return iV_GetImageHeight(ImageFile, static_cast<UWORD>(ImageID)); }
+static uint32_t GetImageHeight(IMAGEFILE* ImageFile, uint32_t ImageID) { return iV_GetImageHeight(ImageFile, static_cast<uint16_t>(ImageID)); }
 
 //new function added to bring up the RMB order form for Factories as well as droids
 void intAddFactoryOrder(STRUCTURE* psStructure)
 {
   if (!OrderUp)
   {
-    intResetScreen(FALSE);
+    intResetScreen(false);
     intAddOrder((BASE_OBJECT*)psStructure);
     intMode = INT_ORDER;
   }

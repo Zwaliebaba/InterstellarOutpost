@@ -23,11 +23,11 @@ struct BASEANIM;
 #define ANIM_BASE_ELEMENTS						\
 	char				szFileName[MAX_STR];	\
 	char				animType;				\
-	UWORD				uwID;					\
-	UWORD				uwFrameRate;			\
-	UWORD				uwStates;				\
-	UWORD				uwObj;					\
-	UWORD				uwAnimTime;				\
+	uint16_t				uwID;					\
+	uint16_t				uwFrameRate;			\
+	uint16_t				uwStates;				\
+	uint16_t				uwObj;					\
+	uint16_t				uwAnimTime;				\
 	uint8_t				ubType;					\
 	struct ANIM_STATE	*psStates;				\
 	struct BASEANIM		*psNext;
@@ -36,7 +36,7 @@ struct BASEANIM;
 #define ANIM_2D_ELEMENTS						\
 	ANIM_BASE_ELEMENTS							\
 	iSprite		*psFrames;						\
-	UWORD		uwBmapWidth;	/* width of container bitmap */
+	uint16_t		uwBmapWidth;	/* width of container bitmap */
 
 /* ensure ANIM2D/3D structs same size */
 #define ANIM_3D_ELEMENTS						\
@@ -44,53 +44,53 @@ struct BASEANIM;
 	iIMDShape	*psFrames;						\
 	iIMDShape	**apFrame;
 
-using VECTOR3D = struct VECTOR3D
+struct VECTOR3D
 {
-  SDWORD x, y, z;
+  int32_t x, y, z;
 };
 
-using ANIM_STATE = struct ANIM_STATE
+struct ANIM_STATE
 {
-  UWORD uwFrame;		/* frame to play           */
+  uint16_t uwFrame;		/* frame to play           */
   VECTOR3D vecPos;
   VECTOR3D vecAngle;
   VECTOR3D vecScale;
 };
 
-using BASEANIM = struct BASEANIM
+struct BASEANIM
 {
   ANIM_BASE_ELEMENTS
 };
 
-using ANIM2D = struct ANIM2D
+struct ANIM2D
 {
   ANIM_2D_ELEMENTS
 };
 
-using ANIM3D = struct ANIM3D
+struct ANIM3D
 {
   ANIM_3D_ELEMENTS
 };
 
 using GETSHAPEFUNC = void* (*)(const char* pStr);
 
-using ANIMGLOBALS = struct ANIMGLOBALS
+struct ANIMGLOBALS
 {
   BASEANIM* psAnimList;
-  UWORD uwCurObj, uwCurState;
+  uint16_t uwCurObj, uwCurState;
   GETSHAPEFUNC pGetShapeFunc;
 };
 
-BOOL anim_Init(GETSHAPEFUNC);
-BOOL anim_Shutdown(void);
-BASEANIM* anim_LoadFromBuffer(const char* pBuffer, UDWORD size);
+bool anim_Init(GETSHAPEFUNC);
+bool anim_Shutdown(void);
+BASEANIM* anim_LoadFromBuffer(const char* pBuffer, uint32_t size);
 void anim_ReleaseAnim(const BASEANIM* psAnim);
-BOOL anim_Create3D(char szPieFileName[], UWORD uwFrames, UWORD uwFrameRate, UWORD uwObj, uint8_t ubType, UWORD uwID);
+bool anim_Create3D(char szPieFileName[], uint16_t uwFrames, uint16_t uwFrameRate, uint16_t uwObj, uint8_t ubType, uint16_t uwID);
 void anim_BeginScript(void);
-BOOL anim_EndScript(void);
-BOOL anim_AddFrameToAnim(int iFrame, VECTOR3D vecPos, VECTOR3D vecRot, VECTOR3D vecScale);
-BASEANIM* anim_GetAnim(UWORD uwAnimID);
+bool anim_EndScript(void);
+bool anim_AddFrameToAnim(int iFrame, VECTOR3D vecPos, VECTOR3D vecRot, VECTOR3D vecScale);
+BASEANIM* anim_GetAnim(uint16_t uwAnimID);
 
-UWORD anim_GetFrame3D(ANIM3D* psAnim, UWORD uwObj, UDWORD udwGameTime, UDWORD udwStartTime, UDWORD udwStartDelay, VECTOR3D* psVecPos,
+uint16_t anim_GetFrame3D(ANIM3D* psAnim, uint16_t uwObj, uint32_t udwGameTime, uint32_t udwStartTime, uint32_t udwStartDelay, VECTOR3D* psVecPos,
                       VECTOR3D* psVecRot, VECTOR3D* psVecScale);
-void anim_SetVals(char szFileName[], UWORD uwAnimID);
+void anim_SetVals(char szFileName[], uint16_t uwAnimID);

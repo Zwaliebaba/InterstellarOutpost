@@ -1112,7 +1112,7 @@ TYPE_EQUIV asEquivTable[] = {
 };
 
 // Initialize the script system
-BOOL scrTabInitialize(void)
+bool scrTabInitialize(void)
 {
   EVENT_INIT sInit;
 
@@ -1123,10 +1123,10 @@ BOOL scrTabInitialize(void)
   sInit.contInit = 50;
   sInit.contExt = 5;
   if (!scriptInitialize(&sInit))
-    return FALSE;
+    return false;
 
   if (!eventInitValueFuncs(ST_MAXTYPE))
-    return FALSE;
+    return false;
 
   scrvInitialize();
 #ifndef NOSCRIPT
@@ -1154,35 +1154,35 @@ BOOL scrTabInitialize(void)
 
   // Set the create and release functions
   if (!eventAddValueCreate(static_cast<INTERP_TYPE>(ST_BASEOBJECT), scrvAddBasePointer))
-    return FALSE;
+    return false;
   if (!eventAddValueRelease(static_cast<INTERP_TYPE>(ST_BASEOBJECT), scrvReleaseBasePointer))
-    return FALSE;
+    return false;
 
   if (!eventAddValueCreate(static_cast<INTERP_TYPE>(ST_DROID), scrvAddBasePointer))
-    return FALSE;
+    return false;
   if (!eventAddValueRelease(static_cast<INTERP_TYPE>(ST_DROID), scrvReleaseBasePointer))
-    return FALSE;
+    return false;
 
   if (!eventAddValueCreate(static_cast<INTERP_TYPE>(ST_STRUCTURE), scrvAddBasePointer))
-    return FALSE;
+    return false;
   if (!eventAddValueRelease(static_cast<INTERP_TYPE>(ST_STRUCTURE), scrvReleaseBasePointer))
-    return FALSE;
+    return false;
 
   if (!eventAddValueCreate(static_cast<INTERP_TYPE>(ST_FEATURE), scrvAddBasePointer))
-    return FALSE;
+    return false;
   if (!eventAddValueRelease(static_cast<INTERP_TYPE>(ST_FEATURE), scrvReleaseBasePointer))
-    return FALSE;
+    return false;
 
   if (!eventAddValueCreate(static_cast<INTERP_TYPE>(ST_GROUP), scrvNewGroup))
-    return FALSE;
+    return false;
   if (!eventAddValueRelease(static_cast<INTERP_TYPE>(ST_GROUP), scrvReleaseGroup))
-    return FALSE;
+    return false;
 
   // initialise various variables
   scrGameLevel = 0;
-  bInTutorial = FALSE;
+  bInTutorial = false;
 
-  return TRUE;
+  return true;
 }
 
 // Shut down the script system

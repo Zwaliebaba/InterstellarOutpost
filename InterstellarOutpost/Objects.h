@@ -20,10 +20,10 @@
 #include "Stats.h"
 
 /* Initialize the object system */
-extern BOOL objInitialize(void);
+bool objInitialize(void);
 
 /* Shutdown the object system */
-extern BOOL objShutdown(void);
+bool objShutdown(void);
 
 /*reverses the order of the list so the first entry becomes the last and the
 last entry becomes the first!*/

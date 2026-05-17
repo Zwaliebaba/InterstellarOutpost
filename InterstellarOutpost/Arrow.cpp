@@ -7,12 +7,12 @@ struct ARROW
 {
   iVector vecBase;
   iVector vecHead;
-  UDWORD iColour;
+  uint32_t iColour;
 };
 
 std::vector<ARROW> g_psArrowList;
 
-BOOL arrowAdd(SDWORD iBaseX, SDWORD iBaseY, SDWORD iBaseZ, SDWORD iHeadX, SDWORD iHeadY, SDWORD iHeadZ, UDWORD iColour)
+bool arrowAdd(int32_t iBaseX, int32_t iBaseY, int32_t iBaseZ, int32_t iHeadX, int32_t iHeadY, int32_t iHeadZ, uint32_t iColour)
 {
   ARROW psArrow;
 
@@ -29,13 +29,13 @@ BOOL arrowAdd(SDWORD iBaseX, SDWORD iBaseY, SDWORD iBaseZ, SDWORD iHeadX, SDWORD
 
   /* add to list */
   g_psArrowList.emplace_back(psArrow);
-  return TRUE;
+  return true;
 }
 
 void arrowDrawAll(void)
 {
   Renderer::SetDepthMode(DepthMode::AlwaysWrite);
-  Renderer::SetFogEnabled(FALSE);
+  Renderer::SetFogEnabled(false);
 
   /* draw and clear list */
   for (auto& psArrow : g_psArrowList)

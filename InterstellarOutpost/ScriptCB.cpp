@@ -20,326 +20,326 @@ STRUCTURE* psScrCBNewDroidFact;	// id of factory that built it.
 BASE_OBJECT* psScrCBAttacker,* psScrCBTarget;
 
 // alliance details
-UDWORD CBallFrom, CBallTo;
+uint32_t CBallFrom, CBallTo;
 
-BOOL scrCBDroidTaken(void)
+bool scrCBDroidTaken(void)
 {
   DROID** ppsDroid;
-  BOOL triggered = FALSE;
+  bool triggered = false;
 
   if (!stackPopParams(1, VAL_REF | ST_DROID, &ppsDroid))
-    return FALSE;
+    return false;
 
   if (psScrCBDroidTaken == nullptr)
   {
-    triggered = FALSE;
+    triggered = false;
     *ppsDroid = nullptr;
   }
   else
   {
-    triggered = TRUE;
+    triggered = true;
     *ppsDroid = psScrCBDroidTaken;
   }
 
   psScrCBDroidTaken = nullptr;
 
   if (!stackPushResult(VAL_BOOL, triggered))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // Deal with a CALL_NEWDROID
-BOOL scrCBNewDroid(void)
+bool scrCBNewDroid(void)
 {
-  SDWORD player;
+  int32_t player;
   DROID** ppsDroid;
   STRUCTURE** ppsStructure;
-  BOOL triggered = FALSE;
+  bool triggered = false;
 
   if (!stackPopParams(3, VAL_INT, &player, VAL_REF | ST_DROID, &ppsDroid, VAL_REF | ST_STRUCTURE, &ppsStructure))
-    return FALSE;
+    return false;
 
   if (psScrCBNewDroid == nullptr)
   {
     // eh? got called without setting the new droid
     Fatal("scrCBNewUnit: no unit has been set");
-    triggered = FALSE;
+    triggered = false;
     *ppsDroid = nullptr;
     *ppsStructure = nullptr;
   }
-  else if (psScrCBNewDroid->player == static_cast<UDWORD>(player))
+  else if (psScrCBNewDroid->player == static_cast<uint32_t>(player))
   {
-    triggered = TRUE;
+    triggered = true;
     *ppsDroid = psScrCBNewDroid;
     *ppsStructure = psScrCBNewDroidFact;
   }
 
   if (!stackPushResult(VAL_BOOL, triggered))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // Deal with a CALL_STRUCT_ATTACKED
-BOOL scrCBStructAttacked(void)
+bool scrCBStructAttacked(void)
 {
-  SDWORD player;
+  int32_t player;
   STRUCTURE** ppsTarget;
   BASE_OBJECT** ppsAttacker;//, **ppsTarget;
-  BOOL triggered = FALSE;
+  bool triggered = false;
 
   if (!stackPopParams(3, VAL_INT, &player, VAL_REF | ST_STRUCTURE, &ppsTarget, VAL_REF | ST_BASEOBJECT, &ppsAttacker))
-    return FALSE;
+    return false;
 
   if (psLastStructHit == nullptr)
   {
     Fatal("scrCBStructAttacked: no target has been set");
-    triggered = FALSE;
+    triggered = false;
     *ppsAttacker = nullptr;
     *ppsTarget = nullptr;
   }
-  else if (psLastStructHit->player == static_cast<UDWORD>(player))
+  else if (psLastStructHit->player == static_cast<uint32_t>(player))
   {
-    triggered = TRUE;
+    triggered = true;
     *ppsAttacker = g_pProjLastAttacker;
     *ppsTarget = psLastStructHit;
   }
   else
   {
-    triggered = FALSE;
+    triggered = false;
     *ppsAttacker = nullptr;
     *ppsTarget = nullptr;
   }
 
   if (!stackPushResult(VAL_BOOL, triggered))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // Deal with a CALL_DROID_ATTACKED
-BOOL scrCBDroidAttacked(void)
+bool scrCBDroidAttacked(void)
 {
-  SDWORD player;
+  int32_t player;
   DROID** ppsTarget;
   BASE_OBJECT** ppsAttacker;//, **ppsTarget;
-  BOOL triggered = FALSE;
+  bool triggered = false;
 
   if (!stackPopParams(3, VAL_INT, &player, VAL_REF | ST_DROID, &ppsTarget, VAL_REF | ST_BASEOBJECT, &ppsAttacker))
-    return FALSE;
+    return false;
 
   if (psLastDroidHit == nullptr)
   {
     Fatal("scrCBUnitAttacked: no target has been set");
-    triggered = FALSE;
+    triggered = false;
     *ppsAttacker = nullptr;
     *ppsTarget = nullptr;
   }
-  else if (psLastDroidHit->player == static_cast<UDWORD>(player))
+  else if (psLastDroidHit->player == static_cast<uint32_t>(player))
   {
-    triggered = TRUE;
+    triggered = true;
     *ppsAttacker = g_pProjLastAttacker;
     *ppsTarget = psLastDroidHit;
   }
   else
   {
-    triggered = FALSE;
+    triggered = false;
     *ppsAttacker = nullptr;
     *ppsTarget = nullptr;
   }
 
   if (!stackPushResult(VAL_BOOL, triggered))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // Deal with a CALL_ATTACKED
-BOOL scrCBAttacked(void)
+bool scrCBAttacked(void)
 {
-  SDWORD player;
+  int32_t player;
   BASE_OBJECT** ppsTarget;
   BASE_OBJECT** ppsAttacker;//, **ppsTarget;
-  BOOL triggered = FALSE;
+  bool triggered = false;
 
   if (!stackPopParams(3, VAL_INT, &player, VAL_REF | ST_BASEOBJECT, &ppsTarget, VAL_REF | ST_BASEOBJECT, &ppsAttacker))
-    return FALSE;
+    return false;
 
   if (psScrCBTarget == nullptr)
   {
     Fatal("scrCBAttacked: no target has been set");
-    triggered = FALSE;
+    triggered = false;
     *ppsAttacker = nullptr;
     *ppsTarget = nullptr;
   }
-  else if (psScrCBTarget->player == static_cast<UDWORD>(player))
+  else if (psScrCBTarget->player == static_cast<uint32_t>(player))
   {
-    triggered = TRUE;
+    triggered = true;
     *ppsAttacker = g_pProjLastAttacker;
     *ppsTarget = psScrCBTarget;
   }
   else
   {
-    triggered = FALSE;
+    triggered = false;
     *ppsAttacker = nullptr;
     *ppsTarget = nullptr;
   }
 
   if (!stackPushResult(VAL_BOOL, triggered))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // The button id
 
 // deal with CALL_BUTTON_PRESSED
-BOOL scrCBButtonPressed(void)
+bool scrCBButtonPressed(void)
 {
-  UDWORD button;
-  BOOL triggered = FALSE;
+  uint32_t button;
+  bool triggered = false;
 
   if (!stackPopParams(1, VAL_INT, &button))
-    return FALSE;
+    return false;
 
   if (button == intLastWidget)
-    triggered = TRUE;
+    triggered = true;
 
   if (!stackPushResult(VAL_BOOL, triggered))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // the Droid that was selected for a CALL_DROID_SELECTED
 DROID* psCBSelectedDroid;
 
 // deal with CALL_DROID_SELECTED
-BOOL scrCBDroidSelected(void)
+bool scrCBDroidSelected(void)
 {
   DROID** ppsDroid;
 
   if (!stackPopParams(1, VAL_REF | ST_DROID, &ppsDroid))
-    return FALSE;
+    return false;
 
   
   *ppsDroid = psCBSelectedDroid;
 
-  if (!stackPushResult(VAL_BOOL, TRUE))
-    return FALSE;
+  if (!stackPushResult(VAL_BOOL, true))
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // the object that was last killed for a CALL_OBJ_DESTROYED
 BASE_OBJECT* psCBObjDestroyed;
 
 // deal with a CALL_OBJ_DESTROYED
-BOOL scrCBObjDestroyed(void)
+bool scrCBObjDestroyed(void)
 {
-  SDWORD player;
+  int32_t player;
   BASE_OBJECT** ppsObj;
-  BOOL retval;
+  bool retval;
 
   if (!stackPopParams(2, VAL_INT, &player, VAL_REF | ST_BASEOBJECT, &ppsObj))
-    return FALSE;
+    return false;
 
-  if ((psCBObjDestroyed != nullptr) && (psCBObjDestroyed->player == static_cast<UDWORD>(player)) && (psCBObjDestroyed->type != OBJ_FEATURE))
+  if ((psCBObjDestroyed != nullptr) && (psCBObjDestroyed->player == static_cast<uint32_t>(player)) && (psCBObjDestroyed->type != OBJ_FEATURE))
   {
-    retval = TRUE;
+    retval = true;
     *ppsObj = psCBObjDestroyed;
   }
   else
   {
-    retval = FALSE;
+    retval = false;
     *ppsObj = nullptr;
   }
 
   if (!stackPushResult(VAL_BOOL, retval))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // deal with a CALL_STRUCT_DESTROYED
-BOOL scrCBStructDestroyed(void)
+bool scrCBStructDestroyed(void)
 {
-  SDWORD player;
+  int32_t player;
   BASE_OBJECT** ppsObj;
-  BOOL retval;
+  bool retval;
 
   if (!stackPopParams(2, VAL_INT, &player, VAL_REF | ST_STRUCTURE, &ppsObj))
-    return FALSE;
+    return false;
 
-  if ((psCBObjDestroyed != nullptr) && (psCBObjDestroyed->player == static_cast<UDWORD>(player)) && (psCBObjDestroyed->type == OBJ_STRUCTURE))
+  if ((psCBObjDestroyed != nullptr) && (psCBObjDestroyed->player == static_cast<uint32_t>(player)) && (psCBObjDestroyed->type == OBJ_STRUCTURE))
   {
-    retval = TRUE;
+    retval = true;
     *ppsObj = psCBObjDestroyed;
   }
   else
   {
-    retval = FALSE;
+    retval = false;
     *ppsObj = nullptr;
   }
 
   if (!stackPushResult(VAL_BOOL, retval))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // deal with a CALL_DROID_DESTROYED
-BOOL scrCBDroidDestroyed(void)
+bool scrCBDroidDestroyed(void)
 {
-  SDWORD player;
+  int32_t player;
   BASE_OBJECT** ppsObj;
-  BOOL retval;
+  bool retval;
 
   if (!stackPopParams(2, VAL_INT, &player, VAL_REF | ST_DROID, &ppsObj))
-    return FALSE;
+    return false;
 
-  if ((psCBObjDestroyed != nullptr) && (psCBObjDestroyed->player == static_cast<UDWORD>(player)) && (psCBObjDestroyed->type == OBJ_DROID))
+  if ((psCBObjDestroyed != nullptr) && (psCBObjDestroyed->player == static_cast<uint32_t>(player)) && (psCBObjDestroyed->type == OBJ_DROID))
   {
-    retval = TRUE;
+    retval = true;
     *ppsObj = psCBObjDestroyed;
   }
   else
   {
-    retval = FALSE;
+    retval = false;
     *ppsObj = nullptr;
   }
 
   if (!stackPushResult(VAL_BOOL, retval))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // deal with a CALL_FEATURE_DESTROYED
-BOOL scrCBFeatureDestroyed(void)
+bool scrCBFeatureDestroyed(void)
 {
   BASE_OBJECT** ppsObj;
-  BOOL retval;
+  bool retval;
 
   if (!stackPopParams(1, VAL_REF | ST_FEATURE, &ppsObj))
-    return FALSE;
+    return false;
 
   if (psCBObjDestroyed != nullptr)
   {
-    retval = TRUE;
+    retval = true;
     *ppsObj = psCBObjDestroyed;
   }
   else
   {
-    retval = FALSE;
+    retval = false;
     *ppsObj = nullptr;
   }
 
   if (!stackPushResult(VAL_BOOL, retval))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // the last object to be seen for a CALL_OBJ_SEEN
@@ -348,95 +348,95 @@ BASE_OBJECT* psScrCBObjSeen;
 BASE_OBJECT* psScrCBObjViewer;
 
 // deal with all the object seen functions
-BOOL scrCBObjectSeen(SDWORD callback)
+bool scrCBObjectSeen(int32_t callback)
 {
   BASE_OBJECT** ppsObj;
   BASE_OBJECT** ppsViewer;
-  SDWORD player;
-  BOOL retval;
+  int32_t player;
+  bool retval;
 
   if (!stackPopParams(3, VAL_INT, &player, VAL_REF | ST_BASEOBJECT, &ppsObj, VAL_REF | ST_BASEOBJECT, &ppsViewer))
-    return FALSE;
+    return false;
 
   if (psScrCBObjSeen == nullptr)
   {
-    ASSERT_TEXT(FALSE,"scrCBObjectSeen: no object set");
-    return FALSE;
+    ASSERT_TEXT(false,"scrCBObjectSeen: no object set");
+    return false;
   }
 
   *ppsObj = nullptr;
   if (((psScrCBObjViewer != nullptr) && (psScrCBObjViewer->player != player)) || !psScrCBObjSeen->visible[player])
-    retval = FALSE;
+    retval = false;
   else if ((callback == CALL_DROID_SEEN) && (psScrCBObjSeen->type != OBJ_DROID))
-    retval = FALSE;
+    retval = false;
   else if ((callback == CALL_STRUCT_SEEN) && (psScrCBObjSeen->type != OBJ_STRUCTURE))
-    retval = FALSE;
+    retval = false;
   else if ((callback == CALL_FEATURE_SEEN) && (psScrCBObjSeen->type != OBJ_FEATURE))
-    retval = FALSE;
+    retval = false;
   else
   {
-    retval = TRUE;
+    retval = true;
     *ppsObj = psScrCBObjSeen;
     *ppsViewer = psScrCBObjViewer;
   }
 
   if (!stackPushResult(VAL_BOOL, retval))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // deal with a CALL_OBJ_SEEN
-BOOL scrCBObjSeen(void) { return scrCBObjectSeen(CALL_OBJ_SEEN); }
+bool scrCBObjSeen(void) { return scrCBObjectSeen(CALL_OBJ_SEEN); }
 
 // deal with a CALL_DROID_SEEN
-BOOL scrCBDroidSeen(void) { return scrCBObjectSeen(CALL_DROID_SEEN); }
+bool scrCBDroidSeen(void) { return scrCBObjectSeen(CALL_DROID_SEEN); }
 
 // deal with a CALL_STRUCT_SEEN
-BOOL scrCBStructSeen(void) { return scrCBObjectSeen(CALL_STRUCT_SEEN); }
+bool scrCBStructSeen(void) { return scrCBObjectSeen(CALL_STRUCT_SEEN); }
 
 // deal with a CALL_FEATURE_SEEN
-BOOL scrCBFeatureSeen(void) { return scrCBObjectSeen(CALL_FEATURE_SEEN); }
+bool scrCBFeatureSeen(void) { return scrCBObjectSeen(CALL_FEATURE_SEEN); }
 
-BOOL scrCBTransporterOffMap(void)
+bool scrCBTransporterOffMap(void)
 {
-  SDWORD player;
-  BOOL retval;
+  int32_t player;
+  bool retval;
 
   if (!stackPopParams(1, VAL_INT, &player))
-    return FALSE;
+    return false;
 
   DROID* psTransporter = transporterGetScriptCurrent();
 
-  if ((psTransporter != nullptr) && (psTransporter->player == static_cast<UDWORD>(player)))
-    retval = TRUE;
+  if ((psTransporter != nullptr) && (psTransporter->player == static_cast<uint32_t>(player)))
+    retval = true;
   else
-    retval = FALSE;
+    retval = false;
 
   if (!stackPushResult(VAL_BOOL, retval))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
-BOOL scrCBTransporterLanded(void)
+bool scrCBTransporterLanded(void)
 {
-  SDWORD player;
+  int32_t player;
   DROID_GROUP* psGroup;
   DROID* psNext;
-  BOOL retval;
+  bool retval;
 
   if (!stackPopParams(2, ST_GROUP, &psGroup, VAL_INT, &player))
-    return FALSE;
+    return false;
 
   DROID* psTransporter = transporterGetScriptCurrent();
 
-  if ((psTransporter == nullptr) || (psTransporter->player != static_cast<UDWORD>(player)))
-    retval = FALSE;
+  if ((psTransporter == nullptr) || (psTransporter->player != static_cast<uint32_t>(player)))
+    retval = false;
   else
   {
     /* if not selectedPlayer unload droids */
-    if (static_cast<UDWORD>(player) != selectedPlayer)
+    if (static_cast<uint32_t>(player) != selectedPlayer)
       /* transfer droids from transporter group to current group */
       for (DROID* psDroid = psTransporter->psGroup->psList; psDroid; psDroid = psNext)
       {
@@ -448,113 +448,113 @@ BOOL scrCBTransporterLanded(void)
         }
       }
 
-    retval = TRUE;
+    retval = true;
   }
 
   if (!stackPushResult(VAL_BOOL, retval))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // tell the scripts when a cluster is no longer valid
-SDWORD scrCBEmptyClusterID;
+int32_t scrCBEmptyClusterID;
 
-BOOL scrCBClusterEmpty(void)
+bool scrCBClusterEmpty(void)
 {
-  SDWORD* pClusterID;
+  int32_t* pClusterID;
 
   if (!stackPopParams(1, VAL_REF | VAL_INT, &pClusterID))
-    return FALSE;
+    return false;
 
   *pClusterID = scrCBEmptyClusterID;
 
-  if (!stackPushResult(VAL_BOOL, TRUE))
-    return FALSE;
+  if (!stackPushResult(VAL_BOOL, true))
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // note when a vtol has finished returning to base - used to vanish
 // vtols when they are attacking from off map
 DROID* psScrCBVtolOffMap;
 
-BOOL scrCBVtolOffMap(void)
+bool scrCBVtolOffMap(void)
 {
-  SDWORD player;
+  int32_t player;
   DROID** ppsVtol;
 
   if (!stackPopParams(2, VAL_INT, &player, VAL_REF | ST_DROID, &ppsVtol))
-    return FALSE;
+    return false;
 
   if (psScrCBVtolOffMap == nullptr)
   {
     Fatal("scrCBVtolAtBase: NULL vtol pointer");
-    return FALSE;
+    return false;
   }
 
-  BOOL retval = FALSE;
+  bool retval = false;
   if (psScrCBVtolOffMap->player == player)
   {
-    retval = TRUE;
+    retval = true;
     *ppsVtol = psScrCBVtolOffMap;
   }
   psScrCBVtolOffMap = nullptr;
 
   if (!stackPushResult(VAL_BOOL, retval))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 /*called when selectedPlayer completes some research*/
-BOOL scrCBResCompleted(void)
+bool scrCBResCompleted(void)
 {
   RESEARCH** ppsResearch;
 
   if (!stackPopParams(1, VAL_REF | ST_RESEARCH, &ppsResearch))
-    return FALSE;
+    return false;
 
   if (psCBLastResearch == nullptr)
   {
     Fatal("scrCBResCompleted: no research has been set");
   }
 
-  BOOL retVal = TRUE;
+  bool retVal = true;
   *ppsResearch = psCBLastResearch;
 
   if (!stackPushResult(VAL_BOOL, retVal))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 /* when a humna player leaves a game*/
-BOOL scrCBPlayerLeft(void)
+bool scrCBPlayerLeft(void)
 {
-  SDWORD player;
+  int32_t player;
   if (!stackPopParams(1, VAL_INT, &player))
-    return FALSE;
+    return false;
 
-  if (!stackPushResult(VAL_BOOL, TRUE))
-    return FALSE;
+  if (!stackPushResult(VAL_BOOL, true))
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // alliance has been offered.
-BOOL scrCBAllianceOffer(void)
+bool scrCBAllianceOffer(void)
 {
-  SDWORD* from,* to;
+  int32_t* from,* to;
 
   if (!stackPopParams(2, VAL_REF | VAL_INT, &from, VAL_REF | VAL_INT, &to))
-    return FALSE;
+    return false;
 
   *from = CBallFrom;
   *to = CBallTo;
 
-  if (!stackPushResult(VAL_BOOL, TRUE))
-    return FALSE;
+  if (!stackPushResult(VAL_BOOL, true))
+    return false;
 
-  return TRUE;
+  return true;
 }

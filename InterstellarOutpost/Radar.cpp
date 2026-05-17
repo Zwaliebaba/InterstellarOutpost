@@ -38,7 +38,7 @@
 #define RADAR_TRIANGLE_HEIGHT	RADAR_TRIANGLE_SIZE
 #define RADAR_TRIANGLE_WIDTH	(RADAR_TRIANGLE_SIZE/2)
 
-static UDWORD sweep;
+static uint32_t sweep;
 static DWORD colBlack, colWhite, colRadarBorder, colGrey;
 
 // Direct ARGB colours for each clan on the radar map.
@@ -57,64 +57,64 @@ static DWORD flashColours[CAMPAIGNS][MAX_PLAYERS] = {
 
 
 static DWORD tileColours[NUM_TILES];  // Now stores direct ARGB colors
-static BOOL radarStrobe;
-static UDWORD radarStrobeX, radarStrobeY, radarStrobeIndex, sweepStrobeIndex;
+static bool radarStrobe;
+static uint32_t radarStrobeX, radarStrobeY, radarStrobeIndex, sweepStrobeIndex;
 static DWORD* radarBuffer;  // Now 32-bit ARGB buffer
 
-static SDWORD RadarScrollX;
-static SDWORD RadarScrollY;
-static SDWORD RadarWidth;
-static SDWORD RadarHeight;
-static SDWORD RadVisWidth;
-static SDWORD RadVisHeight;
-static SDWORD RadarOffsetX;
-static SDWORD RadarOffsetY;
-static BOOL RadarRedraw;
-static UWORD RadarZoom;
+static int32_t RadarScrollX;
+static int32_t RadarScrollY;
+static int32_t RadarWidth;
+static int32_t RadarHeight;
+static int32_t RadVisWidth;
+static int32_t RadVisHeight;
+static int32_t RadarOffsetX;
+static int32_t RadarOffsetY;
+static bool RadarRedraw;
+static uint16_t RadarZoom;
 static IMAGEDEF RadarImage;
-static SDWORD RadarMapOriginX;
-static SDWORD RadarMapOriginY;
-static SDWORD RadarMapWidth;
-static SDWORD RadarMapHeight;
+static int32_t RadarMapOriginX;
+static int32_t RadarMapOriginY;
+static int32_t RadarMapWidth;
+static int32_t RadarMapHeight;
 
-static void CalcRadarPixelSize(UWORD* SizeH, UWORD* SizeV);
-static void CalcRadarScroll(UWORD boxSizeH, UWORD boxSizeV);
-static void ClearRadar(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
-static void DrawRadarTiles(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
-static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV);
-static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV);
-static void UpdateRadar(UWORD boxSizeH, UWORD boxSizeV);
+static void CalcRadarPixelSize(uint16_t* SizeH, uint16_t* SizeV);
+static void CalcRadarScroll(uint16_t boxSizeH, uint16_t boxSizeV);
+static void ClearRadar(DWORD* screen, uint32_t Modulus, uint16_t boxSizeH, uint16_t boxSizeV);
+static void DrawRadarTiles(DWORD* screen, uint32_t Modulus, uint16_t boxSizeH, uint16_t boxSizeV);
+static void DrawRadarObjects(DWORD* screen, uint32_t Modulus, uint16_t boxSizeH, uint16_t boxSizeV);
+static void DrawRadarExtras(uint16_t boxSizeH, uint16_t boxSizeV);
+static void UpdateRadar(uint16_t boxSizeH, uint16_t boxSizeV);
 
 void radarInitVars(void)
 {
   sweep = 0;
-  radarStrobe = TRUE;
+  radarStrobe = true;
   RadarScrollX = 0;
   RadarScrollY = 0;
   RadarWidth = RADWIDTH;
   RadarHeight = RADHEIGHT;
-  RadarRedraw = TRUE;
+  RadarRedraw = true;
   RadarOffsetX = 0;
   RadarOffsetY = 0;
   RadarZoom = 0;
 }
 
 //called for when a new mission is started
-void resetRadarRedraw(void) { RadarRedraw = TRUE; }
+void resetRadarRedraw(void) { RadarRedraw = true; }
 
 
-BOOL InitRadar(void)
+bool InitRadar(void)
 {
   radarBuffer = static_cast<DWORD*>(malloc(RADWIDTH*RADHEIGHT*sizeof(DWORD)));
   if (radarBuffer == nullptr)
-    return FALSE;
+    return false;
   memset(radarBuffer, 0, RADWIDTH * RADHEIGHT * sizeof(DWORD));
 
   RadarImage.TPageID = RADAR_3DFX_TPAGEID;	// 3dfx only,radar is hard coded to texture page 31 - sort this out?
   RadarImage.Tu = 0;
   RadarImage.Tv = 0;
-  RadarImage.Width = static_cast<UWORD>(RadarWidth);
-  RadarImage.Height = static_cast<UWORD>(RadarHeight);
+  RadarImage.Width = static_cast<uint16_t>(RadarWidth);
+  RadarImage.Height = static_cast<uint16_t>(RadarHeight);
   RadarImage.XOffset = 0;
   RadarImage.YOffset = 0;
 
@@ -124,36 +124,36 @@ BOOL InitRadar(void)
   colGrey = 0xFF404040;         // Dark grey
   colWhite = 0xFFFFFFFF;        // White
 
-  return TRUE;
+  return true;
 }
 
-BOOL ShutdownRadar(void)
+bool ShutdownRadar(void)
 {
   free(radarBuffer);
-  return TRUE;
+  return true;
 }
 
-void SetRadarZoom(UWORD ZoomLevel)
+void SetRadarZoom(uint16_t ZoomLevel)
 {
   ASSERT_TEXT(ZoomLevel <= MAX_RADARZOOM,"SetRadarZoom: Max radar zoom exceeded");
 
   if (ZoomLevel != RadarZoom)
   {
     RadarZoom = ZoomLevel;
-    RadarRedraw = TRUE;
+    RadarRedraw = true;
   }
 }
 
-UDWORD GetRadarZoom(void)
+uint32_t GetRadarZoom(void)
 {
   return RadarZoom;
 }
 
 // Given a position within the radar, return a world coordinate.
 //
-void CalcRadarPosition(UDWORD mX, UDWORD mY, UDWORD* PosX, UDWORD* PosY)
+void CalcRadarPosition(uint32_t mX, uint32_t mY, uint32_t* PosX, uint32_t* PosY)
 {
-  UWORD boxSizeH, boxSizeV;
+  uint16_t boxSizeH, boxSizeV;
 
   CalcRadarPixelSize(&boxSizeH, &boxSizeV);
   CalcRadarScroll(boxSizeH, boxSizeV);
@@ -162,17 +162,17 @@ void CalcRadarPosition(UDWORD mX, UDWORD mY, UDWORD* PosX, UDWORD* PosY)
   //*PosY = ((mY-RADTLY-RadarOffsetY)/boxSizeV)+RadarScrollY+RadarMapOriginY;
 
   // Calculate where on the radar we clicked
-  SDWORD Xoffset = mX - RADTLX - RadarOffsetX;
+  int32_t Xoffset = mX - RADTLX - RadarOffsetX;
   // we need to check for negative values (previously this meant that sPosX/Y were becoming huge)
   if (Xoffset < 0)
     Xoffset = 0;
 
-  SDWORD Yoffset = mY - RADTLY - RadarOffsetY;
+  int32_t Yoffset = mY - RADTLY - RadarOffsetY;
   if (Yoffset < 0)
     Yoffset = 0;
 
-  SDWORD sPosX = ((Xoffset) / boxSizeH) + RadarScrollX + RadarMapOriginX;
-  SDWORD sPosY = ((Yoffset) / boxSizeV) + RadarScrollY + RadarMapOriginY;
+  int32_t sPosX = ((Xoffset) / boxSizeH) + RadarScrollX + RadarMapOriginX;
+  int32_t sPosY = ((Yoffset) / boxSizeV) + RadarScrollY + RadarMapOriginY;
 
   if (sPosX < scrollMinX)
     sPosX = scrollMinX;
@@ -182,21 +182,21 @@ void CalcRadarPosition(UDWORD mX, UDWORD mY, UDWORD* PosX, UDWORD* PosY)
     sPosY = scrollMinY;
   else if (sPosY > scrollMaxY)
     sPosY = scrollMaxY;
-  *PosX = static_cast<UDWORD>(sPosX);
-  *PosY = static_cast<UDWORD>(sPosY);
+  *PosX = static_cast<uint32_t>(sPosX);
+  *PosY = static_cast<uint32_t>(sPosY);
 }
 
 //given a world pos, return a radar pos..
 // ajl did this, so don't blame paul when it barfs...
-void worldPosToRadarPos(UDWORD wX, UDWORD wY, SDWORD* rX, SDWORD* rY)
+void worldPosToRadarPos(uint32_t wX, uint32_t wY, int32_t* rX, int32_t* rY)
 {
-  UWORD boxSizeH, boxSizeV;
+  uint16_t boxSizeH, boxSizeV;
 
   CalcRadarPixelSize(&boxSizeH, &boxSizeV);
   CalcRadarScroll(boxSizeH, boxSizeV);
 
-  SDWORD x = ((wX - RadarScrollX - RadarMapOriginX) * boxSizeH) + RadarOffsetX;
-  SDWORD y = ((wY - RadarScrollY - RadarMapOriginY) * boxSizeV) + RadarOffsetY;
+  int32_t x = ((wX - RadarScrollX - RadarMapOriginX) * boxSizeH) + RadarOffsetX;
+  int32_t y = ((wY - RadarScrollY - RadarMapOriginY) * boxSizeV) + RadarOffsetY;
 
   *rX = x;
   *rY = y;
@@ -204,9 +204,9 @@ void worldPosToRadarPos(UDWORD wX, UDWORD wY, SDWORD* rX, SDWORD* rY)
 
 // Kick of a new radar strobe.
 //
-void SetRadarStrobe(UDWORD x, UDWORD y)
+void SetRadarStrobe(uint32_t x, uint32_t y)
 {
-  radarStrobe = TRUE;
+  radarStrobe = true;
   radarStrobeX = x;
   radarStrobeY = y;
   radarStrobeIndex = 0;
@@ -214,9 +214,9 @@ void SetRadarStrobe(UDWORD x, UDWORD y)
 
 // Calculate the radar pixel sizes.
 //
-static void CalcRadarPixelSize(UWORD* SizeH, UWORD* SizeV)
+static void CalcRadarPixelSize(uint16_t* SizeH, uint16_t* SizeV)
 {
-  UWORD Size = 1 << RadarZoom;
+  uint16_t Size = 1 << RadarZoom;
   *SizeH = Size;
   *SizeV = Size;
 
@@ -250,16 +250,16 @@ static void CalcRadarPixelSize(UWORD* SizeH, UWORD* SizeV)
 
 // Calculate the radar scroll positions from the current player position.
 //
-static void CalcRadarScroll(UWORD boxSizeH, UWORD boxSizeV)
+static void CalcRadarScroll(uint16_t boxSizeH, uint16_t boxSizeV)
 {
-  SDWORD PrevRadarOffsetX = RadarOffsetX;
-  SDWORD PrevRadarOffsetY = RadarOffsetY;
-  SDWORD PrevRadarScrollX = RadarScrollX;
-  SDWORD PrevRadarScrollY = RadarScrollY;
-  SDWORD PrevRadarMapOriginX = RadarMapOriginX;
-  SDWORD PrevRadarMapOriginY = RadarMapOriginY;
-  SDWORD PrevRadarMapWidth = RadarMapWidth;
-  SDWORD PrevRadarMapHeight = RadarMapHeight;
+  int32_t PrevRadarOffsetX = RadarOffsetX;
+  int32_t PrevRadarOffsetY = RadarOffsetY;
+  int32_t PrevRadarScrollX = RadarScrollX;
+  int32_t PrevRadarScrollY = RadarScrollY;
+  int32_t PrevRadarMapOriginX = RadarMapOriginX;
+  int32_t PrevRadarMapOriginY = RadarMapOriginY;
+  int32_t PrevRadarMapWidth = RadarMapWidth;
+  int32_t PrevRadarMapHeight = RadarMapHeight;
 
   RadarMapOriginX = scrollMinX;
   RadarMapOriginY = scrollMinY;
@@ -285,8 +285,8 @@ static void CalcRadarScroll(UWORD boxSizeH, UWORD boxSizeV)
   else
     RadarOffsetY = 0;
 
-  SDWORD BorderX = (RadVisWidth - visibleXTiles * boxSizeH) / 2;
-  SDWORD BorderY = (RadVisHeight - visibleYTiles * boxSizeV) / 2;
+  int32_t BorderX = (RadVisWidth - visibleXTiles * boxSizeH) / 2;
+  int32_t BorderY = (RadVisHeight - visibleYTiles * boxSizeV) / 2;
   BorderX /= boxSizeH;
   BorderY /= boxSizeV;
 
@@ -300,8 +300,8 @@ static void CalcRadarScroll(UWORD boxSizeH, UWORD boxSizeV)
   else if (BorderY < 0)
     BorderY = 0;
 
-  SDWORD viewX = ((g_player.p.x / TILE_UNITS) - RadarScrollX - RadarMapOriginX);
-  SDWORD viewY = ((g_player.p.z / TILE_UNITS) - RadarScrollY - RadarMapOriginY);
+  int32_t viewX = ((g_player.p.x / TILE_UNITS) - RadarScrollX - RadarMapOriginX);
+  int32_t viewY = ((g_player.p.z / TILE_UNITS) - RadarScrollY - RadarMapOriginY);
 
   if (viewX < BorderX)
     RadarScrollX += viewX - BorderX;
@@ -330,15 +330,15 @@ static void CalcRadarScroll(UWORD boxSizeH, UWORD boxSizeV)
   if ((PrevRadarOffsetX != RadarOffsetX) || (PrevRadarOffsetY != RadarOffsetY) || (PrevRadarScrollX != RadarScrollX) || (PrevRadarScrollY !=
     RadarScrollY) || (PrevRadarMapOriginX != RadarMapOriginX) || (PrevRadarMapOriginY != RadarMapOriginY) || (PrevRadarMapWidth != RadarMapWidth) || (
     PrevRadarMapHeight != RadarMapHeight))
-    RadarRedraw = TRUE;
+    RadarRedraw = true;
 }
 
 void drawRadar(void)
 {
-  UWORD boxSizeH, boxSizeV;
+  uint16_t boxSizeH, boxSizeV;
 
 #ifdef TESTRADAR
-	godMode = TRUE;
+	godMode = true;
 	scrollMinX = 0;
 	scrollMinY = 0;
 	scrollMaxX = scrollMinX+191;
@@ -365,12 +365,12 @@ void drawRadar(void)
 
   UpdateRadar(boxSizeH, boxSizeV);
 
-  RadarRedraw = FALSE;
+  RadarRedraw = false;
 }
 
 void downloadAtStartOfFrame(void) { pie_DownLoadRadar(radarBuffer,RADAR_3DFX_TPAGEID); }
 
-static void UpdateRadar(UWORD boxSizeH, UWORD boxSizeV)
+static void UpdateRadar(uint16_t boxSizeH, uint16_t boxSizeV)
 {
   UNUSEDPARAMETER(boxSizeH);
   UNUSEDPARAMETER(boxSizeV);
@@ -378,7 +378,7 @@ static void UpdateRadar(UWORD boxSizeH, UWORD boxSizeV)
   if (!gamePaused())
     sweep += boxSizeV;
 
-  if (sweep >= static_cast<UDWORD>(RadarHeight))
+  if (sweep >= static_cast<uint32_t>(RadarHeight))
     sweep = 0;
 
   if (!gamePaused())
@@ -388,10 +388,10 @@ static void UpdateRadar(UWORD boxSizeH, UWORD boxSizeV)
 
 // Clear the radar buffer.
 //
-static void ClearRadar(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
+static void ClearRadar(DWORD* screen, uint32_t Modulus, uint16_t boxSizeH, uint16_t boxSizeV)
 {
   DWORD* Scr,* WScr;
-  SDWORD RadWidth, RadHeight;
+  int32_t RadWidth, RadHeight;
   UNUSEDPARAMETER(boxSizeH);
   UNUSEDPARAMETER(boxSizeV);
 
@@ -399,10 +399,10 @@ static void ClearRadar(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxS
   RadHeight = RadarHeight;
 
   Scr = screen;
-  for (SDWORD i = 0; i < RadWidth; i++)
+  for (int32_t i = 0; i < RadWidth; i++)
   {
     WScr = Scr;
-    for (SDWORD j = 0; j < RadHeight; j++)
+    for (int32_t j = 0; j < RadHeight; j++)
     {
       *WScr = colBlack;
       WScr++;
@@ -433,21 +433,21 @@ static DWORD ApplyShadeToColor(DWORD color, uint8_t illumination, uint8_t shadeD
 
 // Draw the map tiles on the radar.
 //
-static void DrawRadarTiles(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
+static void DrawRadarTiles(DWORD* screen, uint32_t Modulus, uint16_t boxSizeH, uint16_t boxSizeV)
 {
-  SDWORD i, j, EndY;
+  int32_t i, j, EndY;
   MAPTILE* psTile;
   MAPTILE* WTile;
   DWORD* Scr;
   DWORD* WScr;
-  UDWORD c, d;
+  uint32_t c, d;
   DWORD* Ptr,* WPtr;
-  UWORD SizeH, SizeV;
-  SDWORD SweepPos;
-  SDWORD VisWidth;
-  SDWORD VisHeight;
-  SDWORD OffsetX;
-  SDWORD OffsetY;
+  uint16_t SizeH, SizeV;
+  int32_t SweepPos;
+  int32_t VisWidth;
+  int32_t VisHeight;
+  int32_t OffsetX;
+  int32_t OffsetY;
   uint8_t ShadeDiv = 0;
 
   SizeH = boxSizeH;
@@ -545,22 +545,22 @@ static void DrawRadarTiles(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD 
 
 // Draw the droids and structure positions on the radar.
 //
-static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWORD boxSizeV)
+static void DrawRadarObjects(DWORD* screen, uint32_t Modulus, uint16_t boxSizeH, uint16_t boxSizeV)
 {
-  SDWORD c, d;
+  int32_t c, d;
   uint8_t clan;
-  SDWORD x, y;
+  int32_t x, y;
   PROXIMITY_DISPLAY* psProxDisp;
   VIEW_PROXIMITY* psViewProx;
   DWORD* Ptr,* WPtr;
-  SDWORD SizeH, SizeV;
-  SDWORD bw, bh;
-  SDWORD SSizeH, SSizeV;
-  SDWORD SweepPos;
-  SDWORD VisWidth;
-  SDWORD VisHeight;
-  SDWORD OffsetX;
-  SDWORD OffsetY;
+  int32_t SizeH, SizeV;
+  int32_t bw, bh;
+  int32_t SSizeH, SSizeV;
+  int32_t SweepPos;
+  int32_t VisWidth;
+  int32_t VisHeight;
+  int32_t OffsetX;
+  int32_t OffsetY;
   DWORD playerCol, col;
   DWORD flashCol;
   uint8_t camNum;
@@ -597,7 +597,7 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
         x *= boxSizeH;
         y *= boxSizeV;
 
-        if constexpr (TRUE || (RadarRedraw))
+        if constexpr (true || (RadarRedraw))
         {
           if ((x < VisWidth) && (y < VisHeight) && (x >= 0) && (y >= 0))
           {
@@ -640,8 +640,8 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
         y *= boxSizeV;
 
         // Get structures tile size.
-        bw = static_cast<UWORD>(psStruct->pStructureType->baseWidth);
-        bh = static_cast<UWORD>(psStruct->pStructureType->baseBreadth);
+        bw = static_cast<uint16_t>(psStruct->pStructureType->baseWidth);
+        bh = static_cast<uint16_t>(psStruct->pStructureType->baseBreadth);
 
         // Need to offset for the structures top left corner.
         x -= bw >> 1;
@@ -649,8 +649,8 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
         x = x & (~(boxSizeH - 1));
         y = y & (~(boxSizeV - 1));
 
-        SSizeH = static_cast<SWORD>(boxSizeH) * bh;
-        SSizeV = static_cast<SWORD>(boxSizeV) * bw;
+        SSizeH = static_cast<int16_t>(boxSizeH) * bh;
+        SSizeV = static_cast<int16_t>(boxSizeV) * bw;
 
         // Clip the structure box.
         if (x < 0)
@@ -690,8 +690,8 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
             Ptr += Modulus;
           }
           //store the radar coords
-          psStruct->radarX = static_cast<UWORD>(x + OffsetX);
-          psStruct->radarY = static_cast<UWORD>(y + OffsetY);
+          psStruct->radarX = static_cast<uint16_t>(x + OffsetX);
+          psStruct->radarY = static_cast<uint16_t>(y + OffsetY);
         }
       }
   }
@@ -715,7 +715,7 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
     x *= boxSizeH;
     y *= boxSizeV;
 
-    if constexpr (TRUE)
+    if constexpr (true)
     {
       psProxDisp->radarX = 0;
       psProxDisp->radarY = 0;
@@ -757,30 +757,30 @@ void RotateVector2D(iVector* Vector, iVector* TVector, iVector* Pos, int Angle, 
 
 // Returns the world position which corresponds to the center of the radar view rectangle.
 //
-void GetRadarPlayerPos(UDWORD* XPos, UDWORD* YPos)
+void GetRadarPlayerPos(uint32_t* XPos, uint32_t* YPos)
 {
   *XPos = g_player.p.x + (visibleXTiles / 2) * TILE_UNITS;
   *YPos = g_player.p.z + (visibleYTiles / 2) * TILE_UNITS;
 }
 
-SDWORD getDistanceAdjust(void)
+int32_t getDistanceAdjust(void)
 {
-  UDWORD origDistance = DISTANCE;
-  SDWORD dif = origDistance - distance;
+  uint32_t origDistance = DISTANCE;
+  int32_t dif = origDistance - distance;
   if (dif < 0)
     dif = 0;
   dif /= 100;
   return (dif);
 }
 
-SDWORD getLengthAdjust(void)
+int32_t getLengthAdjust(void)
 {
-  SDWORD pitch = 360 - (g_player.r.x / DEG_1);
+  int32_t pitch = 360 - (g_player.r.x / DEG_1);
 
   // Max at 
-  UDWORD lookingDown = (0 - MIN_PLAYER_X_ANGLE);
-  UDWORD lookingFar = (0 - MAX_PLAYER_X_ANGLE);
-  SDWORD dif = pitch - lookingFar;
+  uint32_t lookingDown = (0 - MIN_PLAYER_X_ANGLE);
+  uint32_t lookingFar = (0 - MAX_PLAYER_X_ANGLE);
+  int32_t dif = pitch - lookingFar;
   if (dif < 0)
     dif = 0;
   if (dif > (lookingDown - lookingFar))
@@ -790,17 +790,17 @@ SDWORD getLengthAdjust(void)
 }
 
 /* Draws a Myth/FF7 style viewing window */
-void drawViewingWindow(UDWORD x, UDWORD y, UDWORD boxSizeH, UDWORD boxSizeV)
+void drawViewingWindow(uint32_t x, uint32_t y, uint32_t boxSizeH, uint32_t boxSizeV)
 {
   iVector v[4], tv[4], centre;
-  SDWORD dif = getDistanceAdjust();
-  SDWORD dif2 = getLengthAdjust();
-  UDWORD colour;
+  int32_t dif = getDistanceAdjust();
+  int32_t dif2 = getLengthAdjust();
+  uint32_t colour;
 
-  UDWORD shortX = ((visibleXTiles / 4) - (dif / 3)) * boxSizeH;
-  UDWORD longX = ((visibleXTiles / 2) - (dif / 2)) * boxSizeH;
-  UDWORD yDropVar = ((visibleYTiles / 2) - (dif2 / 3)) * boxSizeV;
-  UDWORD yDrop = ((visibleYTiles / 2) - dif2 / 3) * boxSizeV;
+  uint32_t shortX = ((visibleXTiles / 4) - (dif / 3)) * boxSizeH;
+  uint32_t longX = ((visibleXTiles / 2) - (dif / 2)) * boxSizeH;
+  uint32_t yDropVar = ((visibleYTiles / 2) - (dif2 / 3)) * boxSizeV;
+  uint32_t yDrop = ((visibleYTiles / 2) - dif2 / 3) * boxSizeV;
 
   v[0].x = -static_cast<int>(longX);
   v[0].y = -static_cast<int>(yDropVar);
@@ -819,7 +819,7 @@ void drawViewingWindow(UDWORD x, UDWORD y, UDWORD boxSizeH, UDWORD boxSizeV)
 
   RotateVector2D(v, tv, &centre, g_player.r.y, 4);
 
-  UDWORD camNumber = getCampaignNumber();
+  uint32_t camNumber = getCampaignNumber();
   switch (camNumber)
   {
     case 1:
@@ -838,10 +838,10 @@ void drawViewingWindow(UDWORD x, UDWORD y, UDWORD boxSizeH, UDWORD boxSizeV)
   pie_DrawViewingWindow(tv,RADTLX,RADTLY,RADTLX + RADWIDTH,RADTLY + RADHEIGHT, colour);
 }
 
-static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV)
+static void DrawRadarExtras(uint16_t boxSizeH, uint16_t boxSizeV)
 {
   //	UDWORD	viewX,viewY;
-  SDWORD viewX, viewY;
+  int32_t viewX, viewY;
 
   viewX = ((g_player.p.x / TILE_UNITS) - RadarScrollX - RadarMapOriginX) * boxSizeH;
   viewY = ((g_player.p.z / TILE_UNITS) - RadarScrollY - RadarMapOriginY) * boxSizeV;
@@ -852,23 +852,23 @@ static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV)
   viewY = viewY & (~(boxSizeV - 1));
 
   drawViewingWindow(viewX, viewY, boxSizeH, boxSizeV);
-  DrawEnableLocks(FALSE);
+  DrawEnableLocks(false);
   RenderWindowFrame(&FrameRadar,RADTLX - 1,RADTLY - 1,RADWIDTH + 2,RADHEIGHT + 2);
-  DrawEnableLocks(TRUE);
+  DrawEnableLocks(true);
   // Draw the radar border.
 }
 
 // Does a screen coordinate lie within the radar area?
 //
-BOOL CoordInRadar(int x, int y)
+bool CoordInRadar(int x, int y)
 {
   if ((x >= RADTLX - 1) && (x < RADTLX + RADWIDTH + 1) && (y >= RADTLY - 1) && (y < RADTLY + RADHEIGHT + 1))
-    return TRUE;
+    return true;
 
-  return FALSE;
+  return false;
 }
 
-void setTileRadarColour(UDWORD tileNumber, DWORD argb)
+void setTileRadarColour(uint32_t tileNumber, DWORD argb)
 {
   if (tileNumber < NUM_TILES)
     tileColours[tileNumber] = argb;

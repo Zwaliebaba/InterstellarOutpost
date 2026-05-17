@@ -7,46 +7,46 @@ struct W_CONTEXT
 {
   W_SCREEN* psScreen;			// Parent screen of the widget
   struct W_FORM* psForm;			// Parent form of the widget
-  SDWORD xOffset, yOffset;	// Screen offset of the parent form
-  SDWORD mx, my;				// mouse position on the form
+  int32_t xOffset, yOffset;	// Screen offset of the parent form
+  int32_t mx, my;				// mouse position on the form
 };
 
 /* Set the id number for widgRunScreen to return */
-extern void widgSetReturn(WIDGET* psWidget);
+void widgSetReturn(WIDGET* psWidget);
 
 /* Find a widget in a screen from its ID number */
-extern WIDGET* widgGetFromID(W_SCREEN* psScreen, UDWORD id);
+WIDGET* widgGetFromID(W_SCREEN* psScreen, uint32_t id);
 
 /* Get a string from the string heap */
-extern BOOL widgAllocString(char** ppStr);
+bool widgAllocString(char** ppStr);
 
 /* Get a string from the heap and copy in some data.
  * The string to copy will be truncated if it is too long.
  */
-extern BOOL widgAllocCopyString(char** ppDest, char* pSrc);
+bool widgAllocCopyString(char** ppDest, char* pSrc);
 
 /* Copy one string to another
  * The string to copy will be truncated if it is longer than WIDG_MAXSTR.
  */
-extern void widgCopyString(char* pDest, const char* pSrc);
+void widgCopyString(char* pDest, const char* pSrc);
 
 /* Return a string to the string heap */
-extern void widgFreeString(char* pStr);
+void widgFreeString(char* pStr);
 
 /* Release a list of widgets */
-extern void widgReleaseWidgetList(WIDGET* psWidgets);
+void widgReleaseWidgetList(WIDGET* psWidgets);
 
 /* Call the correct function for mouse over */
-extern void widgHiLite(WIDGET* psWidget, W_CONTEXT* psContext);
+void widgHiLite(WIDGET* psWidget, W_CONTEXT* psContext);
 
 /* Call the correct function for mouse moving off */
-extern void widgHiLiteLost(WIDGET* psWidget, W_CONTEXT* psContext);
+void widgHiLiteLost(WIDGET* psWidget, W_CONTEXT* psContext);
 
 /* Call the correct function for loss of focus */
-extern void widgFocusLost(WIDGET* psWidget);
+void widgFocusLost(WIDGET* psWidget);
 
 /* Set the keyboard focus for the screen */
-extern void screenSetFocus(W_SCREEN* psScreen, WIDGET* psWidget);
+void screenSetFocus(W_SCREEN* psScreen, WIDGET* psWidget);
 
 /* Clear the keyboard focus */
-extern void screenClearFocus(W_SCREEN* psScreen);
+void screenClearFocus(W_SCREEN* psScreen);

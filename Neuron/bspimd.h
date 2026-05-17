@@ -2,10 +2,10 @@
 
 #include "ivisdef.h"
 
-using WORLDCOORD = UDWORD;
-using ANGLE = SWORD;
+using WORLDCOORD = uint32_t;
+using ANGLE = int16_t;
 
-using OBJPOS = struct
+struct OBJPOS
 {
   WORLDCOORD x, y, z;
   ANGLE pitch, yaw, roll;
@@ -43,7 +43,7 @@ typedef struct BNODE
 
 #define TOLERANCE (10)
 
-using PSPLANE = struct PLANE
+struct PLANE
 {
   // These 1st three entries can NOT NOW be cast into a iVectorf *   (iVectorf on PC are doubles)
   FRACT a;	// these values form the plane equation ax+by+cz=d
@@ -51,9 +51,10 @@ using PSPLANE = struct PLANE
   FRACT c;
   FRACT d;
   iVector vP;	// a point on the plane - in normal non-fract format
-}*;
+};
+using PSPLANE = PLANE*;
 
-using PSBSPTREENODE = struct BSPTREENODE
+struct BSPTREENODE
 {
   BINTREE_STUFF(BSPTREENODE);
 
@@ -61,7 +62,8 @@ using PSBSPTREENODE = struct BSPTREENODE
   // points to first polygon in the BSP tree entry ... BSP_NextPoly in the iIMDPoly structure will point to the next entry
   BSPPOLYID TriSameDir;	// id of the first polygon in the list ... or BSPPOLYID_TERMINATE for none
   BSPPOLYID TriOppoDir;	// id of the first polygon in the list ... or BSPPOLYID_TERMINATE for none
-}*;
+};
+using PSBSPTREENODE = BSPTREENODE*;
 
 #define		OPPOSITE_SIDE						0
 #define		IN_PLANE							1
@@ -72,9 +74,9 @@ using PSBSPTREENODE = struct BSPTREENODE
 
 #define SPLITTING_ERROR (-1)
 
-extern void GetRealCameraPos(OBJPOS* Camera, SDWORD Distance, iVector* CameraLoc);
+void GetRealCameraPos(OBJPOS* Camera, int32_t Distance, iVector* CameraLoc);
 
 PSBSPTREENODE InitNode(PSBSPTREENODE psBSPNode);
 
-void GetPlane(iIMDShape* s, UDWORD PolygonID, PSPLANE psPlane);
+void GetPlane(iIMDShape* s, uint32_t PolygonID, PSPLANE psPlane);
 

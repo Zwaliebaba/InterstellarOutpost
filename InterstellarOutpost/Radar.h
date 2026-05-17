@@ -3,7 +3,7 @@
 
 #include "pieTypes.h"
 
-extern void setTileRadarColour(UDWORD tileNumber, DWORD argb);
+void setTileRadarColour(uint32_t tileNumber, DWORD argb);
 
 #define RGB_ENTRIES	3
 #define MAX_RADARZOOM 2
@@ -11,18 +11,18 @@ extern void setTileRadarColour(UDWORD tileNumber, DWORD argb);
 //#define RADAR_POSITION_AT_ZOOM
 
 /* Radar.h */
-extern void resetRadarRedraw(void);
-extern BOOL InitRadar(void);
-extern BOOL ShutdownRadar(void);
-extern void drawRadar(void);
-extern void CalcRadarPosition(UDWORD mX, UDWORD mY, UDWORD* PosX, UDWORD* PosY);
-extern void worldPosToRadarPos(UDWORD wX, UDWORD wY, SDWORD* rX, SDWORD* rY);
-extern void SetRadarStrobe(UDWORD x, UDWORD y);
-extern void SetRadarZoom(UWORD ZoomLevel);
-extern UDWORD GetRadarZoom(void);
-extern BOOL CoordInRadar(int x, int y);
-extern void GetRadarPlayerPos(UDWORD* XPos, UDWORD* YPos);
-extern void downloadAtStartOfFrame(void);
+void resetRadarRedraw(void);
+bool InitRadar(void);
+bool ShutdownRadar(void);
+void drawRadar(void);
+void CalcRadarPosition(uint32_t mX, uint32_t mY, uint32_t* PosX, uint32_t* PosY);
+void worldPosToRadarPos(uint32_t wX, uint32_t wY, int32_t* rX, int32_t* rY);
+void SetRadarStrobe(uint32_t x, uint32_t y);
+void SetRadarZoom(uint16_t ZoomLevel);
+uint32_t GetRadarZoom(void);
+bool CoordInRadar(int x, int y);
+void GetRadarPlayerPos(uint32_t* XPos, uint32_t* YPos);
+void downloadAtStartOfFrame(void);
 
 //#define RADAR_ROT	1
 

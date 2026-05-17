@@ -22,21 +22,21 @@
 //extern BOOL mechInitialize(void);
 
 /* Shutdown the mechanics system */
-extern BOOL mechShutdown(void);
+bool mechShutdown(void);
 
 // Allocate the list for a component
-extern BOOL allocComponentList(COMPONENT_TYPE type, SDWORD number);
+bool allocComponentList(COMPONENT_TYPE type, int32_t number);
 
 // release all the component lists
-extern void freeComponentLists(void);
+void freeComponentLists(void);
 
 //allocate the space for the Players' structure lists
-extern BOOL allocStructLists(void);
+bool allocStructLists(void);
 
 // release the structure lists
-extern void freeStructureLists(void);
+void freeStructureLists(void);
 
 //TEST FUNCTION - MAKE EVERYTHING AVAILABLE
-extern void makeAllAvailable(void);
+void makeAllAvailable(void);
 
 #endif

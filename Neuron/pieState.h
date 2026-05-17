@@ -63,69 +63,69 @@ using TEX_CAP = enum TEX_CAP
  *	Global Variables
  */
 
-extern SDWORD pieStateCount;
+extern int32_t pieStateCount;
 
 /*
  *	New Simplified API (preferred for new code)
  */
 
 // Set blend mode directly (replaces pie_SetRendMode for simple cases)
-extern void pie_SetBlendMode(BlendMode mode);
-extern BlendMode pie_GetBlendMode(void);
+void pie_SetBlendMode(BlendMode mode);
+BlendMode pie_GetBlendMode(void);
 
 // Invalidate the cached translucency state so the next pie_SetBlendMode /
 // pie_SetTranslucencyMode re-issues blend / alpha-test to the device. Used
 // when another path (the modern PipelineState API) has written those render
 // states directly, leaving this cache stale.
-extern void pie_DirtyTranslucencyCache(void);
+void pie_DirtyTranslucencyCache(void);
 
 /*
  *	Legacy API (kept for backward compatibility)
  */
 
-extern void pie_SetDefaultStates();//Sets all states
-extern void pie_SetDepthBufferStatus(DEPTH_MODE depthMode);
-extern void pie_SetGammaValue(float val);
-extern void pie_SetDirectDrawDeviceName(char* pDDDeviceName);
-extern char* pie_GetDirectDrawDeviceName(void);
-extern void pie_SetDirect3DDeviceName(const char* pD3DDeviceName);
-extern char* pie_GetDirect3DDeviceName(void);
+void pie_SetDefaultStates();//Sets all states
+void pie_SetDepthBufferStatus(DEPTH_MODE depthMode);
+void pie_SetGammaValue(float val);
+void pie_SetDirectDrawDeviceName(char* pDDDeviceName);
+char* pie_GetDirectDrawDeviceName(void);
+void pie_SetDirect3DDeviceName(const char* pD3DDeviceName);
+char* pie_GetDirect3DDeviceName(void);
 //renderer capability
-extern void pie_SetTranslucent(BOOL val);
-extern BOOL pie_Translucent(void);
-extern void pie_SetAdditive(BOOL val);
-extern BOOL pie_Additive(void);
-extern void pie_SetFogCap(FOG_CAP val);
-extern FOG_CAP pie_GetFogCap(void);
-extern void pie_SetTexCap(TEX_CAP val);
-extern TEX_CAP pie_GetTexCap(void);
+void pie_SetTranslucent(bool val);
+bool pie_Translucent(void);
+void pie_SetAdditive(bool val);
+bool pie_Additive(void);
+void pie_SetFogCap(FOG_CAP val);
+FOG_CAP pie_GetFogCap(void);
+void pie_SetTexCap(TEX_CAP val);
+TEX_CAP pie_GetTexCap(void);
 //fog available
-extern void pie_EnableFog(BOOL val);
-extern BOOL pie_GetFogEnabled(void);
+void pie_EnableFog(bool val);
+bool pie_GetFogEnabled(void);
 //fog currently on
-extern void pie_SetFogStatus(BOOL val);
-extern BOOL pie_GetFogStatus(void);
-extern void pie_SetFogColour(UDWORD colour);
-extern UDWORD pie_GetFogColour(void);
+void pie_SetFogStatus(bool val);
+bool pie_GetFogStatus(void);
+void pie_SetFogColour(uint32_t colour);
+uint32_t pie_GetFogColour(void);
 //render states
-extern void pie_SetTexturePage(SDWORD num);
-extern SDWORD pie_GetTexturePage(void);
-extern void pie_SetBilinear(BOOL bilinearOn);
-extern BOOL pie_GetBilinear(void);
+void pie_SetTexturePage(int32_t num);
+int32_t pie_GetTexturePage(void);
+void pie_SetBilinear(bool bilinearOn);
+bool pie_GetBilinear(void);
 
 // DEPRECATED: Use pie_SetBlendMode() instead
 // Kept for backward compatibility only
-extern void pie_SetColourKeyedBlack(BOOL keyingOn);
-extern void pie_SetRendMode(REND_MODE rendMode);
+void pie_SetColourKeyedBlack(bool keyingOn);
+void pie_SetRendMode(REND_MODE rendMode);
 
-extern void pie_SetColour(UDWORD val);
-extern UDWORD pie_GetColour(void);
+void pie_SetColour(uint32_t val);
+uint32_t pie_GetColour(void);
 //mouse states
-extern void pie_DrawMouse(int x, int y);
-extern void pie_SetMouse(IMAGEFILE* ImageFile, UWORD ImageID);
-extern UDWORD pie_GetMouseID(void);
-extern BOOL pie_SwirlyBoxes(void);
-extern void pie_SetSwirlyBoxes(BOOL val);
-extern BOOL pie_WaveBlit(void);
-extern void pie_SetWaveBlit(BOOL val);
+void pie_DrawMouse(int x, int y);
+void pie_SetMouse(IMAGEFILE* ImageFile, uint16_t ImageID);
+uint32_t pie_GetMouseID(void);
+bool pie_SwirlyBoxes(void);
+void pie_SetSwirlyBoxes(bool val);
+bool pie_WaveBlit(void);
+void pie_SetWaveBlit(bool val);
 void pie_ResetStates(void);//Sets all states

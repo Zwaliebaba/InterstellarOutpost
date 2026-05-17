@@ -3,7 +3,7 @@
 /* Stats common to all stats structs */
 struct BASE_STATS
 {
-  UDWORD ref;
+  uint32_t ref;
   char* pName;
 };
 
@@ -51,13 +51,13 @@ enum TECH_LEVEL
 struct COMP_BASE_STATS : BASE_STATS
 {
   TECH_LEVEL techLevel;
-  UDWORD buildPower;
-  UDWORD buildPoints;
-  UDWORD weight;
-  UDWORD hitPoints;
-  UDWORD systemPoints;
-  UDWORD body;
-  BOOL design;
+  uint32_t buildPower;
+  uint32_t buildPoints;
+  uint32_t weight;
+  uint32_t hitPoints;
+  uint32_t systemPoints;
+  uint32_t body;
+  bool design;
   struct iIMDShape* pIMD;
 };
 
@@ -149,17 +149,17 @@ struct BODY_STATS : COMP_BASE_STATS
   // store x 10
   uint8_t size;				// How big the body is - affects how hit
   //UDWORD		bodyPoints;			// How much damage the body can take before destruction
-  UDWORD weaponSlots;		// The number of weapon slots on the body
-  UDWORD armourValue[NUM_WEAPON_CLASS];	// A measure of how much protection the armour provides
+  uint32_t weaponSlots;		// The number of weapon slots on the body
+  uint32_t armourValue[NUM_WEAPON_CLASS];	// A measure of how much protection the armour provides
   // cross-ref with the weapon types
-  UDWORD powerOutput;		// A measure of how much energy the power plant outputs
+  uint32_t powerOutput;		// A measure of how much energy the power plant outputs
   struct iIMDShape** ppIMDList;			//list of IMDs to use for propulsion unit - up to numPropulsionStats
   struct iIMDShape* pFlameIMD;     //pointer to which flame graphic to use - for VTOLs only at the moment
 };
 
 struct BRAIN_STATS : COMP_BASE_STATS
 {
-  UDWORD progCap;			// Program capacity
+  uint32_t progCap;			// Program capacity
   struct WEAPON_STATS* psWeaponStat;	//weapon stats associated with this brain - for Command Droids
 };
 
@@ -189,7 +189,7 @@ enum PROPULSION_TYPE
 
 struct PROPULSION_STATS : COMP_BASE_STATS
 {
-  UDWORD maxSpeed;			// Max speed for the droid
+  uint32_t maxSpeed;			// Max speed for the droid
   uint8_t propulsionType;		// Type of propulsion used - index into PropulsionTable
 };
 
@@ -204,20 +204,20 @@ enum SENSOR_TYPE
 
 struct SENSOR_STATS : COMP_BASE_STATS
 {
-  UDWORD range;				// Sensor range
-  UDWORD power;				// Sensor power (put against ecm power)
-  UDWORD location;			// specifies whether the Sensor is default or for the Turret
+  uint32_t range;				// Sensor range
+  uint32_t power;				// Sensor power (put against ecm power)
+  uint32_t location;			// specifies whether the Sensor is default or for the Turret
   SENSOR_TYPE type;				// used for combat
-  UDWORD time;				//time delay before associated weapon droids 'know' where the
+  uint32_t time;				//time delay before associated weapon droids 'know' where the
   //attack is from
   struct iIMDShape* pMountGraphic;		// The turret mount to use
 };
 
 struct ECM_STATS : COMP_BASE_STATS
 {
-  UDWORD range;				// ECM range
-  UDWORD power;				// ECM power (put against sensor power)
-  UDWORD location;			// specifies whether the ECM is default or for the Turret
+  uint32_t range;				// ECM range
+  uint32_t power;				// ECM power (put against sensor power)
+  uint32_t location;			// specifies whether the ECM is default or for the Turret
   struct iIMDShape* pMountGraphic;		// The turret mount to use
 };
 
@@ -228,11 +228,11 @@ struct ECM_STATS : COMP_BASE_STATS
 
 struct REPAIR_STATS : COMP_BASE_STATS
 {
-  UDWORD repairPoints;		// How much damage is restored to Body Points 
+  uint32_t repairPoints;		// How much damage is restored to Body Points 
   // and armour each Repair Cycle
-  BOOL repairArmour;		// whether armour can be repaired or not
-  UDWORD location;			// specifies whether the Repair is default or for the Turret
-  UDWORD time;				// time delay for repair cycle
+  bool repairArmour;		// whether armour can be repaired or not
+  uint32_t location;			// specifies whether the Repair is default or for the Turret
+  uint32_t time;				// time delay for repair cycle
   struct iIMDShape* pMountGraphic;		// The turret mount to use
 };
 
@@ -245,44 +245,44 @@ enum FIREONMOVE
 
 struct WEAPON_STATS : COMP_BASE_STATS
 {
-  UDWORD shortRange;			// Max distance to target for short range shot
-  UDWORD longRange;			// Max distance to target for long range shot
-  UDWORD minRange;			// Min distance to target for shot
-  UDWORD shortHit;			// Chance to hit at short range
-  UDWORD longHit;			// Chance to hit at long range
-  UDWORD firePause;			// Time between each weapon fire
-  UDWORD numExplosions;		// The number of explosions per shot
+  uint32_t shortRange;			// Max distance to target for short range shot
+  uint32_t longRange;			// Max distance to target for long range shot
+  uint32_t minRange;			// Min distance to target for shot
+  uint32_t shortHit;			// Chance to hit at short range
+  uint32_t longHit;			// Chance to hit at long range
+  uint32_t firePause;			// Time between each weapon fire
+  uint32_t numExplosions;		// The number of explosions per shot
   uint8_t numRounds;			// The number of rounds per salvo
-  UDWORD reloadTime;			// Time to reload the round of ammo (salvo fire)
-  UDWORD damage;				// How much damage the weapon causes
-  UDWORD radius;				// Basic blast radius of weapon
-  UDWORD radiusHit;			// Chance to hit in the blast radius
-  UDWORD radiusDamage;		// Damage done in the blast radius
-  UDWORD incenTime;			// How long the round burns
-  UDWORD incenDamage;		// Damage done each burn cycle
-  UDWORD incenRadius;		// Burn radius of the round
-  UDWORD flightSpeed;		// speed ammo travels at
-  UDWORD indirectHeight;		// how high the ammo travels for indirect fire
+  uint32_t reloadTime;			// Time to reload the round of ammo (salvo fire)
+  uint32_t damage;				// How much damage the weapon causes
+  uint32_t radius;				// Basic blast radius of weapon
+  uint32_t radiusHit;			// Chance to hit in the blast radius
+  uint32_t radiusDamage;		// Damage done in the blast radius
+  uint32_t incenTime;			// How long the round burns
+  uint32_t incenDamage;		// Damage done each burn cycle
+  uint32_t incenRadius;		// Burn radius of the round
+  uint32_t flightSpeed;		// speed ammo travels at
+  uint32_t indirectHeight;		// how high the ammo travels for indirect fire
   FIREONMOVE fireOnMove;			// indicates whether the droid has to stop before firing
   WEAPON_CLASS weaponClass;		// the class of weapon - see enum WEAPON_CLASS
   WEAPON_SUBCLASS weaponSubClass;		// the subclass to which the weapon belongs - see 
   MOVEMENT_MODEL movementModel;		// which projectile model to use for the bullet
   WEAPON_EFFECT weaponEffect;		// which type of warhead is associated with the weapon
-  UDWORD recoilValue;		// used to compare with weight to see if recoils or not
+  uint32_t recoilValue;		// used to compare with weight to see if recoils or not
   uint8_t rotate;				// amount the weapon(turret) can rotate 0 = none
   uint8_t maxElevation;		// max amount the turret can be elevated up			
   int8_t minElevation;		// min amount the turret can be elevated down
   uint8_t facePlayer;			// flag to make the (explosion) effect face the player when drawn
   uint8_t faceInFlight;		// flag to make the inflight effect face the player when drawn
   uint8_t effectSize;			// size of the effect 100 = normal, 50 = half etc
-  BOOL lightWorld;			// flag to indicate whether the effect lights up the world
+  bool lightWorld;			// flag to indicate whether the effect lights up the world
   uint8_t surfaceToAir;		// indicates how good in the air - SHOOT_ON_GROUND, SHOOT_IN_AIR or both
   uint8_t vtolAttackRuns;		// number of attack runs a VTOL droid can do with this weapon
 
   /* Graphics control stats */
-  UDWORD directLife;			// How long a direct fire weapon is visible
+  uint32_t directLife;			// How long a direct fire weapon is visible
   // Measured in 1/100 sec.
-  UDWORD radiusLife;			// How long a blast radius is visible
+  uint32_t radiusLife;			// How long a blast radius is visible
 
   /* Graphics used for the weapon */
   struct iIMDShape* pMountGraphic;		// The turret mount to use
@@ -294,13 +294,13 @@ struct WEAPON_STATS : COMP_BASE_STATS
   struct iIMDShape* pTrailGraphic;		// The trail used for in flight
 
   /* Audio */
-  SDWORD iAudioFireID;
-  SDWORD iAudioImpactID;
+  int32_t iAudioFireID;
+  int32_t iAudioImpactID;
 };
 
 struct CONSTRUCT_STATS : COMP_BASE_STATS
 {
-  UDWORD constructPoints;	/*The number of points contributed each cycle*/
+  uint32_t constructPoints;	/*The number of points contributed each cycle*/
   struct iIMDShape* pMountGraphic;		// The turret mount to use
 };
 
@@ -316,19 +316,19 @@ enum TRAVEL_MEDIUM
 
 struct PROPULSION_TYPES
 {
-  UWORD powerRatioMult;		// Multiplier for the calculated power ratio of the droid
-  UDWORD travel;				// Which medium the propulsion travels in
-  SWORD startID;			//sound to play when this prop type starts
-  SWORD idleID;				//sound to play when this prop type is idle
-  SWORD moveOffID;			//sound to link moveID and idleID
-  SWORD moveID;				//sound to play when this prop type is moving
-  SWORD hissID;				//sound to link moveID and idleID
-  SWORD shutDownID;			//sound to play when this prop type shuts down
+  uint16_t powerRatioMult;		// Multiplier for the calculated power ratio of the droid
+  uint32_t travel;				// Which medium the propulsion travels in
+  int16_t startID;			//sound to play when this prop type starts
+  int16_t idleID;				//sound to play when this prop type is idle
+  int16_t moveOffID;			//sound to link moveID and idleID
+  int16_t moveID;				//sound to play when this prop type is moving
+  int16_t hissID;				//sound to link moveID and idleID
+  int16_t shutDownID;			//sound to play when this prop type shuts down
 };
 
 struct TERRAIN_TABLE
 {
-  UDWORD speedFactor;		// factor to multiply the speed by depending on the 
+  uint32_t speedFactor;		// factor to multiply the speed by depending on the 
   // method of propulsion and the terrain type - to be
   // divided by 100 before use
 };
@@ -338,49 +338,49 @@ struct SPECIAL_ABILITY
   char* pName;				// Text name of the component
 };
 
-using WEAPON_MODIFIER = UWORD;
+using WEAPON_MODIFIER = uint16_t;
 
 /* weapon stats which can be upgraded by research*/
 struct WEAPON_UPGRADE
 {
   uint8_t firePause;
-  UWORD shortHit;
-  UWORD longHit;
-  UWORD damage;
-  UWORD radiusDamage;
-  UWORD incenDamage;
-  UWORD radiusHit;
+  uint16_t shortHit;
+  uint16_t longHit;
+  uint16_t damage;
+  uint16_t radiusDamage;
+  uint16_t incenDamage;
+  uint16_t radiusHit;
 };
 
 /*sensor stats which can be upgraded by research*/
 struct SENSOR_UPGRADE
 {
-  UWORD power;
-  UWORD range;
+  uint16_t power;
+  uint16_t range;
 };
 
 /*ECM stats which can be upgraded by research*/
 struct ECM_UPGRADE
 {
-  UWORD power;
+  uint16_t power;
 };
 
 /*repair stats which can be upgraded by research*/
 struct REPAIR_UPGRADE
 {
-  UWORD repairPoints;
+  uint16_t repairPoints;
 };
 
 /*constructor stats which can be upgraded by research*/
 struct CONSTRUCTOR_UPGRADE
 {
-  UWORD constructPoints;
+  uint16_t constructPoints;
 };
 
 /*body stats which can be upgraded by research*/
 struct BODY_UPGRADE
 {
-  UWORD powerOutput;
-  UWORD body;
-  UWORD armourValue[NUM_WEAPON_CLASS];
+  uint16_t powerOutput;
+  uint16_t body;
+  uint16_t armourValue[NUM_WEAPON_CLASS];
 };

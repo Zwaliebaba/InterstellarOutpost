@@ -8,31 +8,31 @@
 #define GTIME_MAXFRAME	(GAME_TICKS_PER_SEC/6)
 
 /* The current time in the game world */
-extern UDWORD gameTime;
+extern uint32_t gameTime;
 
 /* The time for the last frame */
-extern UDWORD frameTime;
+extern uint32_t frameTime;
 
 /* The current time in the game world */
-extern UDWORD gameTime2;	// Never stops.
+extern uint32_t gameTime2;	// Never stops.
 
 /* The time for the last frame */
-extern UDWORD frameTime2;	// Never stops.
+extern uint32_t frameTime2;	// Never stops.
 
 /* Initialize the game clock */
-extern BOOL gameTimeInit(void);
+bool gameTimeInit(void);
 
 /* Call this each loop to update the game timer */
-extern void gameTimeUpdate(void);
+void gameTimeUpdate(void);
 
 /* Call this to stop the game timer */
-extern void gameTimeStop(void);
+void gameTimeStop(void);
 
 /* Call this to restart the game timer after a call to gameTimeStop */
-extern void gameTimeStart(void);
+void gameTimeStart(void);
 
 /*Call this to reset the game timer*/
-extern void gameTimeReset(UDWORD time);
+void gameTimeReset(uint32_t time);
 
 // reset the game time modifiers
 void gameTimeResetMod(void);
@@ -48,8 +48,8 @@ void gameTimeGetMod(FRACT* pMod);
 	the values 0..256 every 4.096 seconds...
 	Ensure that the first is an integer multiple of the second 
 */
-extern UDWORD getTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange);
-extern UDWORD getStaticTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange);
+uint32_t getTimeValueRange(uint32_t tickFrequency, uint32_t requiredRange);
+uint32_t getStaticTimeValueRange(uint32_t tickFrequency, uint32_t requiredRange);
 
-extern void getTimeComponents(UDWORD time, UDWORD* hours, UDWORD* minutes, UDWORD* seconds);
+void getTimeComponents(uint32_t time, uint32_t* hours, uint32_t* minutes, uint32_t* seconds);
 

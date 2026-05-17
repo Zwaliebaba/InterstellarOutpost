@@ -17,17 +17,17 @@ static IDirect3DDevice9* GetDevice(void)
 }
 
 /* Create a D3D9 texture */
-BOOL surfCreate(IDirect3DTexture9** ppTexture,
-                UDWORD width, UDWORD height,
+bool surfCreate(IDirect3DTexture9** ppTexture,
+                uint32_t width, uint32_t height,
                 D3DFORMAT format,
-                BOOL bColourKey)
+                bool bColourKey)
 {
   IDirect3DDevice9* pDevice = GetDevice();
 
   if (pDevice == nullptr || ppTexture == nullptr)
   {
     Fatal("surfCreate: Invalid device or texture pointer");
-    return FALSE;
+    return false;
   }
 
   HRESULT hr = pDevice->CreateTexture(
@@ -43,10 +43,10 @@ BOOL surfCreate(IDirect3DTexture9** ppTexture,
   if (FAILED(hr))
   {
     Fatal("surfCreate: CreateTexture failed (0x{:x})", hr);
-    return FALSE;
+    return false;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Release a texture */
@@ -56,14 +56,14 @@ void surfRelease(IDirect3DTexture9* pTexture)
 }
 
 /* Copy the data from one texture to another */
-BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
+bool surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
 {
   if (pDest == nullptr || pSrc == nullptr)
-    return FALSE;
+    return false;
 
   IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr)
-    return FALSE;
+    return false;
 
   /* Get source surface */
   IDirect3DSurface9* pSrcSurf = nullptr;
@@ -73,7 +73,7 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
   if (FAILED(hr))
   {
     Fatal("surfLoadFromSurface: GetSurfaceLevel(src) failed (0x{:x})", hr);
-    return FALSE;
+    return false;
   }
 
   hr = pDest->GetSurfaceLevel(0, &pDestSurf);
@@ -81,7 +81,7 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
   {
     Fatal("surfLoadFromSurface: GetSurfaceLevel(dest) failed (0x{:x})", hr);
     pSrcSurf->Release();
-    return FALSE;
+    return false;
   }
 
   /* Get surface descriptions to validate dimensions/format match */
@@ -96,7 +96,7 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
     Fatal("surfLoadFromSurface: LockRect(src) failed (0x{:x})", hr);
     pDestSurf->Release();
     pSrcSurf->Release();
-    return FALSE;
+    return false;
   }
 
   hr = pDestSurf->LockRect(&destLocked, nullptr, 0);
@@ -106,18 +106,18 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
     pSrcSurf->UnlockRect();
     pDestSurf->Release();
     pSrcSurf->Release();
-    return FALSE;
+    return false;
   }
 
   /* Copy row by row - surfaces must share the same dimensions and format */
-  UDWORD copyHeight = (srcDesc.Height < destDesc.Height) ? srcDesc.Height : destDesc.Height;
-  UDWORD rowBytes   = (srcDesc.Width  < destDesc.Width)  ? srcDesc.Width  : destDesc.Width;
+  uint32_t copyHeight = (srcDesc.Height < destDesc.Height) ? srcDesc.Height : destDesc.Height;
+  uint32_t rowBytes   = (srcDesc.Width  < destDesc.Width)  ? srcDesc.Width  : destDesc.Width;
   rowBytes *= 4; /* D3DFMT_A8R8G8B8 = 4 bytes per pixel */
 
   const uint8_t* pSrcRow  = static_cast<const uint8_t*>(srcLocked.pBits);
   uint8_t*       pDestRow = static_cast<uint8_t*>(destLocked.pBits);
 
-  for (UDWORD y = 0; y < copyHeight; y++)
+  for (uint32_t y = 0; y < copyHeight; y++)
   {
     memcpy(pDestRow, pSrcRow, rowBytes);
     pSrcRow  += srcLocked.Pitch;
@@ -129,7 +129,7 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
   pDestSurf->Release();
   pSrcSurf->Release();
 
-  return TRUE;
+  return true;
 }
 
 /* Release all surfaces - called at shutdown */

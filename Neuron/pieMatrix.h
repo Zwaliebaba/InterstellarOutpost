@@ -18,7 +18,7 @@ using FMATRIX = XMFLOAT4X4;
 using Matrix = XMFLOAT4X4;
 
 // pie_PieClockwise declaration
-extern BOOL pie_PieClockwise(PIEVERTEX* s);
+bool pie_PieClockwise(PIEVERTEX* s);
 
 // DirectXMath helpers
 inline XMMATRIX pie_GetCurrentMatrix()

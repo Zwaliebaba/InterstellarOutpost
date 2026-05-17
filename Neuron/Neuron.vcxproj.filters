@@ -322,7 +322,6 @@
   <ItemGroup>
     <ClInclude Include="LegacyDebug.h" />
     <ClInclude Include="pch.h" />
-    <ClInclude Include="types.h" />
     <ClInclude Include="Bar.h">
       <Filter>Widget</Filter>
     </ClInclude>

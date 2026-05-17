@@ -52,7 +52,7 @@
 RUN_DATA asRunData[MAX_PLAYERS];
 
 // deal with a droid receiving a primary order
-BOOL secondaryGotPrimaryOrder(DROID* psDroid, DROID_ORDER order);
+bool secondaryGotPrimaryOrder(DROID* psDroid, DROID_ORDER order);
 
 // check all the orders in the list for died objects
 void orderCheckList(DROID* psDroid);
@@ -68,9 +68,9 @@ void initRunData()
 }
 
 // check whether a droid has to move back to the thing it is guarding
-void orderCheckGuardPosition(DROID* psDroid, SDWORD range)
+void orderCheckGuardPosition(DROID* psDroid, int32_t range)
 {
-  UDWORD x, y;
+  uint32_t x, y;
 
   if (psDroid->psTarget != nullptr)
   {
@@ -80,8 +80,8 @@ void orderCheckGuardPosition(DROID* psDroid, SDWORD range)
       orderStateLoc((DROID*)psDroid->psTarget, DORDER_MOVE, &x, &y))
     {
       // got a moving droid - check against where the unit is going
-      psDroid->orderX = static_cast<UWORD>(x);
-      psDroid->orderY = static_cast<UWORD>(y);
+      psDroid->orderX = static_cast<uint16_t>(x);
+      psDroid->orderY = static_cast<uint16_t>(y);
     }
     else
     {
@@ -90,21 +90,21 @@ void orderCheckGuardPosition(DROID* psDroid, SDWORD range)
     }
   }
 
-  SDWORD xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psDroid->orderX);
-  SDWORD ydiff = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psDroid->orderY);
+  int32_t xdiff = static_cast<int32_t>(psDroid->x) - static_cast<int32_t>(psDroid->orderX);
+  int32_t ydiff = static_cast<int32_t>(psDroid->y) - static_cast<int32_t>(psDroid->orderY);
   if (xdiff * xdiff + ydiff * ydiff > range * range)
   {
-    turnOffMultiMsg(TRUE);
+    turnOffMultiMsg(true);
     if ((psDroid->sMove.Status != MOVEINACTIVE) && ((psDroid->action == DACTION_MOVE) || (psDroid->action == DACTION_MOVEFIRE)))
     {
-      xdiff = psDroid->sMove.DestinationX - static_cast<SDWORD>(psDroid->orderX);
-      ydiff = psDroid->sMove.DestinationY - static_cast<SDWORD>(psDroid->orderY);
+      xdiff = psDroid->sMove.DestinationX - static_cast<int32_t>(psDroid->orderX);
+      ydiff = psDroid->sMove.DestinationY - static_cast<int32_t>(psDroid->orderY);
       if (xdiff * xdiff + ydiff * ydiff > range * range)
         actionDroidLoc(psDroid, DACTION_MOVE, psDroid->orderX, psDroid->orderY);
     }
     else
       actionDroidLoc(psDroid, DACTION_MOVE, psDroid->orderX, psDroid->orderY);
-    turnOffMultiMsg(FALSE);
+    turnOffMultiMsg(false);
   }
 }
 
@@ -145,8 +145,8 @@ BASE_OBJECT* checkForRepairRange(DROID* psDroid, DROID* psTarget)
     if (droidIsDamaged(psCurr) && visibleObject((BASE_OBJECT*)psDroid, (BASE_OBJECT*)psCurr))
     {
       //check for within range
-      SDWORD xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psCurr->x);
-      SDWORD ydiff = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psCurr->y);
+      int32_t xdiff = static_cast<int32_t>(psDroid->x) - static_cast<int32_t>(psCurr->x);
+      int32_t ydiff = static_cast<int32_t>(psDroid->y) - static_cast<int32_t>(psCurr->y);
       if ((xdiff * xdiff) + (ydiff * ydiff) < REPAIR_MAXDIST * REPAIR_MAXDIST)
         return (BASE_OBJECT*)psCurr;
     }
@@ -181,8 +181,8 @@ BASE_OBJECT* checkForDamagedStruct(DROID* psDroid, STRUCTURE* psTarget)
     if (structIsDamaged(psCurr) && visibleObject((BASE_OBJECT*)psDroid, (BASE_OBJECT*)psCurr))
     {
       //check for within range
-      SDWORD xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psCurr->x);
-      SDWORD ydiff = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psCurr->y);
+      int32_t xdiff = static_cast<int32_t>(psDroid->x) - static_cast<int32_t>(psCurr->x);
+      int32_t ydiff = static_cast<int32_t>(psDroid->y) - static_cast<int32_t>(psCurr->y);
       //check for repair distance and not construct_dist - this allows for structures being up to 3 tiles across
       if ((xdiff * xdiff) + (ydiff * ydiff) < REPAIR_MAXDIST * REPAIR_MAXDIST)
         return (BASE_OBJECT*)psCurr;
@@ -196,8 +196,8 @@ void orderUpdateDroid(DROID* psDroid)
 {
   BASE_OBJECT* psObj;
   STRUCTURE* psWall;
-  SDWORD xdiff;
-  SDWORD ydiff;
+  int32_t xdiff;
+  int32_t ydiff;
   SECONDARY_STATE state;
 
   // clear the target if it has died
@@ -242,11 +242,11 @@ void orderUpdateDroid(DROID* psDroid)
       {
         if (state == DSS_HALT_GUARD)
         {
-          UDWORD actionX = psDroid->x;
-          UDWORD actionY = psDroid->y;
-          turnOffMultiMsg(TRUE);
+          uint32_t actionX = psDroid->x;
+          uint32_t actionY = psDroid->y;
+          turnOffMultiMsg(true);
           orderDroidLoc(psDroid, DORDER_GUARD, actionX, actionY);
-          turnOffMultiMsg(FALSE);
+          turnOffMultiMsg(false);
         }
       }
 
@@ -349,7 +349,7 @@ void orderUpdateDroid(DROID* psDroid)
         if (psDroid->player == selectedPlayer && getDroidsToSafetyFlag() && missionDroidsRemaining(selectedPlayer))
           resetTransporter(psDroid);
         else
-          unloadTransporter(psDroid, psDroid->x, psDroid->y, FALSE);
+          unloadTransporter(psDroid, psDroid->x, psDroid->y, false);
       }
       break;
     case DORDER_MOVE:
@@ -413,19 +413,19 @@ void orderUpdateDroid(DROID* psDroid)
         }
       else if (psDroid->action == DACTION_NONE)
       {
-        xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psDroid->orderX);
-        ydiff = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psDroid->orderY);
+        xdiff = static_cast<int32_t>(psDroid->x) - static_cast<int32_t>(psDroid->orderX);
+        ydiff = static_cast<int32_t>(psDroid->y) - static_cast<int32_t>(psDroid->orderY);
         if (xdiff * xdiff + ydiff * ydiff < SCOUT_DIST * SCOUT_DIST)
         {
           if (psDroid->order == DORDER_PATROL)
           {
             // head back to the other point
-            SDWORD temp = psDroid->orderX;
+            int32_t temp = psDroid->orderX;
             psDroid->orderX = psDroid->orderX2;
-            psDroid->orderX2 = static_cast<UWORD>(temp);
+            psDroid->orderX2 = static_cast<uint16_t>(temp);
             temp = psDroid->orderY;
             psDroid->orderY = psDroid->orderY2;
-            psDroid->orderY2 = static_cast<UWORD>(temp);
+            psDroid->orderY2 = static_cast<uint16_t>(temp);
             actionDroidLoc(psDroid, DACTION_MOVE, psDroid->orderX, psDroid->orderY);
           }
           else
@@ -438,8 +438,8 @@ void orderUpdateDroid(DROID* psDroid)
         psDroid->action == DACTION_OBSERVE) || (psDroid->action == DACTION_MOVETOOBSERVE))
       {
         // attacking something - see if the droid has gone too far
-        xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psDroid->actionX);
-        ydiff = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psDroid->actionY);
+        xdiff = static_cast<int32_t>(psDroid->x) - static_cast<int32_t>(psDroid->actionX);
+        ydiff = static_cast<int32_t>(psDroid->y) - static_cast<int32_t>(psDroid->actionY);
         if (xdiff * xdiff + ydiff * ydiff > SCOUT_ATTACK_DIST * SCOUT_ATTACK_DIST)
           actionDroidLoc(psDroid, DACTION_RETURNTOPOS, psDroid->actionX, psDroid->actionY);
       }
@@ -559,8 +559,8 @@ void orderUpdateDroid(DROID* psDroid)
           psDroid->order = DORDER_NONE;
           actionDroid(psDroid, DACTION_NONE);
         }
-        else if ((fabs(static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psDroid->psTarget->x)) < TILE_UNITS) && (
-          fabs(static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psDroid->psTarget->y)) < TILE_UNITS))
+        else if ((fabs(static_cast<int32_t>(psDroid->x) - static_cast<int32_t>(psDroid->psTarget->x)) < TILE_UNITS) && (
+          fabs(static_cast<int32_t>(psDroid->y) - static_cast<int32_t>(psDroid->psTarget->y)) < TILE_UNITS))
         {
           //if in multiPlayer, only want to process if this player's droid
           if (!bMultiPlayer || psDroid->player == selectedPlayer)
@@ -591,7 +591,7 @@ void orderUpdateDroid(DROID* psDroid)
           {
             //only need to unload if this player's droid
             if (psDroid->player == selectedPlayer)
-              unloadTransporter(psDroid, psDroid->x, psDroid->y, FALSE);
+              unloadTransporter(psDroid, psDroid->x, psDroid->y, false);
             //reset the transporter's order
             psDroid->order = DORDER_NONE;
           }
@@ -626,8 +626,8 @@ void orderUpdateDroid(DROID* psDroid)
         auto psStruct = (STRUCTURE*)psDroid->psTarget;
                 auto psRepairFac = (REPAIR_FACILITY*)psStruct->pFunctionality;
         
-        xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psDroid->psTarget->x);
-        ydiff = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psDroid->psTarget->y);
+        xdiff = static_cast<int32_t>(psDroid->x) - static_cast<int32_t>(psDroid->psTarget->x);
+        ydiff = static_cast<int32_t>(psDroid->y) - static_cast<int32_t>(psDroid->psTarget->y);
         if (xdiff * xdiff + ydiff * ydiff < (TILE_UNITS * 8) * (TILE_UNITS * 8))
           /* action droid to wait */
           actionDroid(psDroid, DACTION_WAITFORREPAIR);
@@ -725,19 +725,19 @@ void orderUpdateDroid(DROID* psDroid)
 
         if (psFireTarget)
         {
-          BOOL bAttack = FALSE;
+          bool bAttack = false;
           if (vtolDroid(psDroid))
           {
             if (!vtolEmpty(psDroid) && ((psDroid->action == DACTION_MOVETOREARM) || (psDroid->action == DACTION_WAITFORREARM)) && (psDroid->sMove.
               Status != MOVEINACTIVE))
               // catch vtols that were attacking another target which was destroyed
               // get them to attack the new target rather than returning to rearm
-              bAttack = TRUE;
+              bAttack = true;
             else if (allVtolsRearmed(psDroid))
-              bAttack = TRUE;
+              bAttack = true;
           }
           else
-            bAttack = TRUE;
+            bAttack = true;
 
           //if not currently attacking or target has changed
           if (bAttack && (!droidAttacking(psDroid) || psFireTarget != psDroid->psActionTarget))
@@ -892,22 +892,22 @@ void orderUpdateDroid(DROID* psDroid)
 void orderCmdGroupBase(DROID_GROUP* psGroup, DROID_ORDER_DATA* psData)
 {
   DROID* psCurr,* psChosen;
-  SDWORD xdiff, ydiff, currdist, mindist;
+  int32_t xdiff, ydiff, currdist, mindist;
 
   
   if (bMultiPlayer && SendCmdGroup(psGroup, psData->x, psData->y, psData->psObj))
     // turn off multiplay messages,since we've send a group one instead.
-    turnOffMultiMsg(TRUE);
+    turnOffMultiMsg(true);
 
   if (psData->order == DORDER_RECOVER)
   {
     // picking up an artifact - only need to send one unit
     psChosen = nullptr;
-    mindist = SDWORD_MAX;
+    mindist = INT32_MAX;
     for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
     {
-      xdiff = static_cast<SDWORD>(psCurr->x) - static_cast<SDWORD>(psData->psObj->x);
-      ydiff = static_cast<SDWORD>(psCurr->y) - static_cast<SDWORD>(psData->psObj->y);
+      xdiff = static_cast<int32_t>(psCurr->x) - static_cast<int32_t>(psData->psObj->x);
+      ydiff = static_cast<int32_t>(psCurr->y) - static_cast<int32_t>(psData->psObj->y);
       currdist = xdiff * xdiff + ydiff * ydiff;
       if (currdist < mindist)
       {
@@ -922,30 +922,30 @@ void orderCmdGroupBase(DROID_GROUP* psGroup, DROID_ORDER_DATA* psData)
     for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
       if (!orderState(psCurr, DORDER_RTR))		// if you change this, youll need to change sendcmdgroup()
         orderDroidBase(psCurr, psData);
-  turnOffMultiMsg(FALSE);
+  turnOffMultiMsg(false);
 }
 
 // check the position of units giving fire support to this unit and tell
 // them to pull back if the sensor is going to move through them
 void orderCheckFireSupportPos(DROID* psSensor, DROID_ORDER_DATA* psOrder)
 {
-  SDWORD fsy, fsnum;
+  int32_t fsy, fsnum;
   SECONDARY_STATE state;
   BASE_OBJECT* psTarget;
 
   // find the middle of and droids doing firesupport
-  SDWORD fsx = fsy = fsnum = 0;
+  int32_t fsx = fsy = fsnum = 0;
   for (DROID* psCurr : apsDroidLists[psSensor->player])
     if (!vtolDroid(psCurr) && orderStateObj(psCurr, DORDER_FIRESUPPORT, &psTarget) && (psTarget == (BASE_OBJECT*)psSensor) && (
       secondaryGetState(psCurr, DSO_HALTTYPE, &state) && (state != DSS_HALT_HOLD)))
     {
       // got a unit doing fire support
       fsnum += 1;
-      fsx += static_cast<SDWORD>(psCurr->x);
-      fsy += static_cast<SDWORD>(psCurr->y);
+      fsx += static_cast<int32_t>(psCurr->x);
+      fsy += static_cast<int32_t>(psCurr->y);
     }
 
-  BOOL bRetreat = FALSE;
+  bool bRetreat = false;
   if (fsnum != 0)
   {
     // there are some units to check the position of
@@ -953,15 +953,15 @@ void orderCheckFireSupportPos(DROID* psSensor, DROID_ORDER_DATA* psOrder)
     fsy /= fsnum;
 
     // don't do it if too near to the firesupport units
-    SDWORD xdiff = fsx - static_cast<SDWORD>(psSensor->x);
-    SDWORD ydiff = fsy - static_cast<SDWORD>(psSensor->y);
+    int32_t xdiff = fsx - static_cast<int32_t>(psSensor->x);
+    int32_t ydiff = fsy - static_cast<int32_t>(psSensor->y);
     if (xdiff * xdiff + ydiff * ydiff < (TILE_UNITS * 5) * (TILE_UNITS * 5))
       goto done;
 
-    SDWORD sensorVX = static_cast<SDWORD>(psOrder->x) - static_cast<SDWORD>(psSensor->x);
-    SDWORD sensorVY = static_cast<SDWORD>(psOrder->y) - static_cast<SDWORD>(psSensor->y);
-    SDWORD fsVX = fsx - static_cast<SDWORD>(psSensor->x);
-    SDWORD fsVY = fsy - static_cast<SDWORD>(psSensor->y);
+    int32_t sensorVX = static_cast<int32_t>(psOrder->x) - static_cast<int32_t>(psSensor->x);
+    int32_t sensorVY = static_cast<int32_t>(psOrder->y) - static_cast<int32_t>(psSensor->y);
+    int32_t fsVX = fsx - static_cast<int32_t>(psSensor->x);
+    int32_t fsVY = fsy - static_cast<int32_t>(psSensor->y);
 
     // now check if the move position is further away than the firesupport units
     if (sensorVX * sensorVX + sensorVY * sensorVY < fsVX * fsVX + fsVY * fsVY)
@@ -981,7 +981,7 @@ void orderCheckFireSupportPos(DROID* psSensor, DROID_ORDER_DATA* psOrder)
     if (adiff > PI / 4)
       goto done;
 
-    bRetreat = TRUE;
+    bRetreat = true;
   }
 
 done:
@@ -1009,7 +1009,7 @@ static void orderPlayFireSupportAudio(BASE_OBJECT* psObj)
 
   DROID* psDroid = nullptr;
   STRUCTURE* psStruct = nullptr;
-  SDWORD iAudioID = NO_SOUND;
+  int32_t iAudioID = NO_SOUND;
 
   /* play appropriate speech */
   switch (psObj->type)
@@ -1041,12 +1041,12 @@ static void orderPlayFireSupportAudio(BASE_OBJECT* psObj)
 void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
 {
   //	UDWORD		actionX,actionY;
-  UDWORD iRepairFacDistSq, iStructDistSq, iFactoryDistSq;
+  uint32_t iRepairFacDistSq, iStructDistSq, iFactoryDistSq;
   STRUCTURE* psRepairFac,* psFactory;
-  SDWORD iDX;
-  SDWORD iDY;
+  int32_t iDX;
+  int32_t iDY;
   SECONDARY_STATE state;
-  UDWORD droidX, droidY;
+  uint32_t droidX, droidY;
 
   // deal with a droid receiving a primary order
   if (secondaryGotPrimaryOrder(psDroid, static_cast<DROID_ORDER>(psOrder->order)))
@@ -1199,8 +1199,8 @@ case DORDER_BUILD:
     for (STRUCTURE* psStruct : apsStructLists[psDroid->player])
     {
       /* get droid->facility distance squared */
-      iDX = (SDWORD)psDroid->x - (SDWORD)psStruct->x;
-      iDY = (SDWORD)psDroid->y - (SDWORD)psStruct->y;
+      iDX = (int32_t)psDroid->x - (int32_t)psStruct->x;
+      iDY = (int32_t)psDroid->y - (int32_t)psStruct->y;
       iStructDistSq = iDX * iDX + iDY * iDY;
 
       /* choose current structure if first repair facility found or
@@ -1353,8 +1353,8 @@ case DORDER_RUN:
   }
   else
   {
-    psDroid->orderX = static_cast<UWORD>(asRunData[psDroid->player].sPos.x);
-    psDroid->orderY = static_cast<UWORD>(asRunData[psDroid->player].sPos.y);
+    psDroid->orderX = static_cast<uint16_t>(asRunData[psDroid->player].sPos.x);
+    psDroid->orderY = static_cast<uint16_t>(asRunData[psDroid->player].sPos.y);
   }
   actionDroidLoc(psDroid, DACTION_MOVE, psDroid->orderX, psDroid->orderY);
   break;
@@ -1432,8 +1432,8 @@ if (psOrder->psObj == nullptr)
     if ((psStruct->pStructureType->type == REF_REPAIR_FACILITY) || ((psStruct->pStructureType->type == REF_HQ) && (psRepairFac == nullptr)))
     {
       /* get droid->facility distance squared */
-      iDX = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psStruct->x);
-      iDY = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psStruct->y);
+      iDX = static_cast<int32_t>(psDroid->x) - static_cast<int32_t>(psStruct->x);
+      iDY = static_cast<int32_t>(psDroid->y) - static_cast<int32_t>(psStruct->y);
       iStructDistSq = iDX * iDX + iDY * iDY;
 
       /* choose current structure if first repair facility found or
@@ -1470,7 +1470,7 @@ if (psRepairFac != nullptr)
     repaired, need to find a suitable location to drop down*/
     if (game.maxPlayers > 0 && psDroid->droidType == DROID_TRANSPORTER)
     {
-      UDWORD droidX, droidY;
+      uint32_t droidX, droidY;
       droidX = psDroid->orderX;
       droidY = psDroid->orderY;
       actionVTOLLandingPos(psDroid, &droidX, &droidY);
@@ -1527,8 +1527,8 @@ for (STRUCTURE* psStruct : apsStructLists[psDroid->player])
     type == REF_VTOL_FACTORY || psStruct->pStructureType->type == REF_REPAIR_FACILITY)
   {
     /* get droid->facility distance squared */
-    iDX = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psStruct->x);
-    iDY = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psStruct->y);
+    iDX = static_cast<int32_t>(psDroid->x) - static_cast<int32_t>(psStruct->x);
+    iDY = static_cast<int32_t>(psDroid->y) - static_cast<int32_t>(psStruct->y);
     iStructDistSq = iDX * iDX + iDY * iDY;
 
     /* choose current structure if first facility found or
@@ -1548,7 +1548,7 @@ if (psFactory != nullptr)
   /* move to front of structure */
   psDroid->order = DORDER_RECYCLE;
   psDroid->orderX = psFactory->x;
-  psDroid->orderY = static_cast<UWORD>(psFactory->y + (psFactory->pStructureType->baseBreadth << TILE_SHIFT) / 2 + TILE_UNITS / 2);
+  psDroid->orderY = static_cast<uint16_t>(psFactory->y + (psFactory->pStructureType->baseBreadth << TILE_SHIFT) / 2 + TILE_UNITS / 2);
   psDroid->psTarget = (BASE_OBJECT*)psFactory;
   actionDroidObjLoc(psDroid, DACTION_MOVE, (BASE_OBJECT*)psFactory, psDroid->orderX, psDroid->orderY);
 }
@@ -1625,7 +1625,7 @@ void orderDroid(DROID* psDroid, DROID_ORDER order)
 }
 
 /* Check the order state of a droid */
-BOOL orderState(DROID* psDroid, DROID_ORDER order)
+bool orderState(DROID* psDroid, DROID_ORDER order)
 {
   if (order == DORDER_RTR)
     return psDroid->order == DORDER_RTR || psDroid->order == DORDER_RTR_SPECIFIED;
@@ -1634,7 +1634,7 @@ BOOL orderState(DROID* psDroid, DROID_ORDER order)
 }
 
 /* Give a droid an order with a location target */
-void orderDroidLoc(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y)
+void orderDroidLoc(DROID* psDroid, DROID_ORDER order, uint32_t x, uint32_t y)
 {
   DROID_ORDER_DATA sOrder;
   //#ifdef _WIN32
@@ -1654,23 +1654,23 @@ void orderDroidLoc(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y)
   if (bMultiPlayer) //ajl
   {
     SendDroidInfo(psDroid, order, x, y, nullptr);
-    turnOffMultiMsg(TRUE);	// msgs off.
+    turnOffMultiMsg(true);	// msgs off.
   }
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
-  sOrder.x = static_cast<UWORD>(x);
-  sOrder.y = static_cast<UWORD>(y);
+  sOrder.x = static_cast<uint16_t>(x);
+  sOrder.y = static_cast<uint16_t>(y);
   orderDroidBase(psDroid, &sOrder);
 
-  turnOffMultiMsg(FALSE);	//msgs back on..
+  turnOffMultiMsg(false);	//msgs back on..
 }
 
 /* Get the state of a droid order with it's location */
-BOOL orderStateLoc(DROID* psDroid, DROID_ORDER order, UDWORD* pX, UDWORD* pY)
+bool orderStateLoc(DROID* psDroid, DROID_ORDER order, uint32_t* pX, uint32_t* pY)
 {
   if (order != psDroid->order)
-    return FALSE;
+    return false;
 
   // check the order is one with a location
   switch (psDroid->order)
@@ -1682,11 +1682,11 @@ BOOL orderStateLoc(DROID* psDroid, DROID_ORDER order, UDWORD* pX, UDWORD* pY)
     case DORDER_RETREAT:
       *pX = psDroid->orderX;
       *pY = psDroid->orderY;
-      return TRUE;
+      return true;
       break;
   }
 
-  return FALSE;
+  return false;
 }
 
 /* Give a droid an order with an object target */
@@ -1712,9 +1712,9 @@ void orderDroidObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj)
 }
 
 /* Get the state of a droid order with an object */
-BOOL orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj)
+bool orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj)
 {
-  BOOL match = FALSE;
+  bool match = false;
 
   switch (order)
   {
@@ -1722,7 +1722,7 @@ BOOL orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj)
     case DORDER_LINEBUILD:
     case DORDER_HELPBUILD:
       if (psDroid->order == DORDER_BUILD || psDroid->order == DORDER_HELPBUILD || psDroid->order == DORDER_LINEBUILD)
-        match = TRUE;
+        match = true;
       break;
     case DORDER_ATTACK:
     case DORDER_FIRESUPPORT:
@@ -1732,38 +1732,38 @@ BOOL orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj)
     case DORDER_REARM:
     case DORDER_GUARD:
       if (psDroid->order == order)
-        match = TRUE;
+        match = true;
       break;
     case DORDER_RTR:
       if (psDroid->order == DORDER_RTR || psDroid->order == DORDER_RTR_SPECIFIED)
-        match = TRUE;
+        match = true;
     default:
       break;
   }
 
   if (!match)
-    return FALSE;
+    return false;
 
   // check the order is one with an object
   switch (psDroid->order)
   {
     default:
       // not an object order - return false
-      return FALSE;
+      return false;
       break;
     case DORDER_BUILD:
     case DORDER_LINEBUILD:
       if (psDroid->action == DACTION_BUILD || psDroid->action == DACTION_BUILDWANDER)
       {
         *ppsObj = psDroid->psTarget;
-        return TRUE;
+        return true;
       }
       break;
     case DORDER_HELPBUILD:
       if (psDroid->action == DACTION_BUILD || psDroid->action == DACTION_BUILDWANDER || psDroid->action == DACTION_MOVETOBUILD)
       {
         *ppsObj = psDroid->psTarget;
-        return TRUE;
+        return true;
       }
       break;
     //case DORDER_HELPBUILD:
@@ -1777,15 +1777,15 @@ BOOL orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj)
     case DORDER_REARM:
     case DORDER_GUARD:
       *ppsObj = psDroid->psTarget;
-      return TRUE;
+      return true;
       break;
   }
 
-  return FALSE;
+  return false;
 }
 
 /* Give a droid an order with a location and a stat */
-void orderDroidStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, UDWORD x, UDWORD y)
+void orderDroidStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, uint32_t x, uint32_t y)
 {
   DROID_ORDER_DATA sOrder;
 
@@ -1801,14 +1801,14 @@ void orderDroidStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, 
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
-  sOrder.x = static_cast<UWORD>(x);
-  sOrder.y = static_cast<UWORD>(y);
+  sOrder.x = static_cast<uint16_t>(x);
+  sOrder.y = static_cast<uint16_t>(y);
   sOrder.psStats = psStats;
   orderDroidBase(psDroid, &sOrder);
 }
 
 /* add an order with a location and a stat to the droids order list*/
-void orderDroidStatsLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, UDWORD x, UDWORD y)
+void orderDroidStatsLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, uint32_t x, uint32_t y)
 {
   DROID_ORDER_DATA sOrder;
 
@@ -1819,14 +1819,14 @@ void orderDroidStatsLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStat
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
-  sOrder.x = static_cast<UWORD>(x);
-  sOrder.y = static_cast<UWORD>(y);
+  sOrder.x = static_cast<uint16_t>(x);
+  sOrder.y = static_cast<uint16_t>(y);
   sOrder.psStats = psStats;
   orderDroidAdd(psDroid, &sOrder);
 }
 
 /* Give a droid an order with a location and a stat */
-void orderDroidStatsTwoLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2)
+void orderDroidStatsTwoLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2)
 {
   DROID_ORDER_DATA sOrder;
 
@@ -1835,16 +1835,16 @@ void orderDroidStatsTwoLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStat
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
-  sOrder.x = static_cast<UWORD>(x1);
-  sOrder.y = static_cast<UWORD>(y1);
-  sOrder.x2 = static_cast<UWORD>(x2);
-  sOrder.y2 = static_cast<UWORD>(y2);
+  sOrder.x = static_cast<uint16_t>(x1);
+  sOrder.y = static_cast<uint16_t>(y1);
+  sOrder.x2 = static_cast<uint16_t>(x2);
+  sOrder.y2 = static_cast<uint16_t>(y2);
   sOrder.psStats = psStats;
   orderDroidBase(psDroid, &sOrder);
 }
 
 /* Add an order with a location and a stat */
-void orderDroidStatsTwoLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2)
+void orderDroidStatsTwoLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2)
 {
   DROID_ORDER_DATA sOrder;
 
@@ -1853,38 +1853,38 @@ void orderDroidStatsTwoLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psS
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
-  sOrder.x = static_cast<UWORD>(x1);
-  sOrder.y = static_cast<UWORD>(y1);
-  sOrder.x2 = static_cast<UWORD>(x2);
-  sOrder.y2 = static_cast<UWORD>(y2);
+  sOrder.x = static_cast<uint16_t>(x1);
+  sOrder.y = static_cast<uint16_t>(y1);
+  sOrder.x2 = static_cast<uint16_t>(x2);
+  sOrder.y2 = static_cast<uint16_t>(y2);
   sOrder.psStats = psStats;
   orderDroidAdd(psDroid, &sOrder);
 }
 
 /* Get the state of a droid order with a location and a stat */
-BOOL orderStateStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS** ppsStats, UDWORD* pX, UDWORD* pY)
+bool orderStateStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS** ppsStats, uint32_t* pX, uint32_t* pY)
 {
-  BOOL match = FALSE;
+  bool match = false;
 
   switch (order)
   {
     case DORDER_BUILD:
     case DORDER_LINEBUILD:
       if (psDroid->order == DORDER_BUILD || psDroid->order == DORDER_LINEBUILD)
-        match = TRUE;
+        match = true;
       break;
     default:
       break;
   }
   if (!match)
-    return FALSE;
+    return false;
 
   // check the order is one with stats and a location
   switch (psDroid->order)
   {
     default:
       // not a stats/location order - return false
-      return FALSE;
+      return false;
       break;
     case DORDER_BUILD:
     case DORDER_LINEBUILD:
@@ -1894,16 +1894,16 @@ BOOL orderStateStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS** ppsStats
         *ppsStats = psDroid->psTarStats;
         *pX = psDroid->orderX;
         *pY = psDroid->orderY;
-        return TRUE;
+        return true;
       }
       break;
   }
 
-  return FALSE;
+  return false;
 }
 
 // whether an order effect has been displayed
-BOOL bOrderEffectDisplayed = FALSE;
+bool bOrderEffectDisplayed = false;
 
 // add an order to a droids order list
 void orderDroidAdd(DROID* psDroid, DROID_ORDER_DATA* psOrder)
@@ -1942,13 +1942,13 @@ void orderDroidAdd(DROID* psDroid, DROID_ORDER_DATA* psOrder)
     position.y = map_Height(position.x, position.z) + 32;
     if ((psOrder->psObj != nullptr) && (psOrder->psObj->sDisplay.imd != nullptr))
       position.y += psOrder->psObj->sDisplay.imd->ymax;
-    addEffect(&position, EFFECT_WAYPOINT, WAYPOINT_TYPE, FALSE, nullptr, 0);
-    bOrderEffectDisplayed = TRUE;
+    addEffect(&position, EFFECT_WAYPOINT, WAYPOINT_TYPE, false, nullptr, 0);
+    bOrderEffectDisplayed = true;
   }
 }
 
 // do the next order from a droids order list
-BOOL orderDroidList(DROID* psDroid)
+bool orderDroidList(DROID* psDroid)
 {
   DROID_ORDER_DATA sOrder;
 
@@ -1980,7 +1980,7 @@ BOOL orderDroidList(DROID* psDroid)
         sOrder.psStats = static_cast<BASE_STATS*>(psDroid->asOrderList[0].psOrderTarget);
         break;
       default: Fatal("orderDroidList: Invalid order");
-        return FALSE;
+        return false;
     }
     sOrder.x = psDroid->asOrderList[0].x;
     sOrder.y = psDroid->asOrderList[0].y;
@@ -1998,9 +1998,9 @@ BOOL orderDroidList(DROID* psDroid)
     if (bMultiPlayer && !(sOrder.order == DORDER_BUILD || sOrder.order == DORDER_LINEBUILD))
       SendDroidInfo(psDroid, static_cast<DROID_ORDER>(sOrder.order), sOrder.x, sOrder.y, sOrder.psObj);
 
-    return TRUE;
+    return true;
   }
-  return FALSE;
+  return false;
 }
 
 // clear all the orders from the list
@@ -2014,7 +2014,7 @@ void orderClearDroidList(DROID* psDroid)
 void orderCheckList(DROID* psDroid)
 {
 
-  SDWORD i = 0;
+  int32_t i = 0;
   while (i < psDroid->listSize)
     //if (psDroid->asOrderList[i].psObj &&
     //	(psDroid->asOrderList[i].psObj)->died)
@@ -2041,25 +2041,25 @@ void orderCheckList(DROID* psDroid)
 }
 
 // add a location order to a droids order list
-BOOL orderDroidLocAdd(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y)
+bool orderDroidLocAdd(DROID* psDroid, DROID_ORDER order, uint32_t x, uint32_t y)
 {
   DROID_ORDER_DATA sOrder;
 
   // can only queue move orders
   if (order != DORDER_MOVE)
-    return FALSE;
+    return false;
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
-  sOrder.x = static_cast<UWORD>(x);
-  sOrder.y = static_cast<UWORD>(y);
+  sOrder.x = static_cast<uint16_t>(x);
+  sOrder.y = static_cast<uint16_t>(y);
   orderDroidAdd(psDroid, &sOrder);
 
-  return TRUE;
+  return true;
 }
 
 // add an object order to a droids order list
-BOOL orderDroidObjAdd(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj)
+bool orderDroidObjAdd(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj)
 {
   DROID_ORDER_DATA sOrder;
 
@@ -2067,7 +2067,7 @@ BOOL orderDroidObjAdd(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj)
   if (order != DORDER_ATTACK && order != DORDER_REPAIR && order != DORDER_OBSERVE && order != DORDER_DROIDREPAIR && order !=
     DORDER_FIRESUPPORT && order != DORDER_CLEARWRECK && order != DORDER_DEMOLISH && order != DORDER_HELPBUILD && order !=
     DORDER_BUILDMODULE)
-    return FALSE;
+    return false;
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
@@ -2076,11 +2076,11 @@ BOOL orderDroidObjAdd(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj)
   sOrder.y = psObj->y;
   orderDroidAdd(psDroid, &sOrder);
 
-  return TRUE;
+  return true;
 }
 
 /* Choose an order for a droid from a location */
-DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
+DROID_ORDER chooseOrderLoc(DROID* psDroid, uint32_t x, uint32_t y)
 {
   SECONDARY_STATE state;
 
@@ -2124,7 +2124,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
       
          If add is true then the order is queued in the droid
       */
-      void orderSelectedLocAdd(UDWORD player, UDWORD x, UDWORD y, BOOL add)
+      void orderSelectedLocAdd(uint32_t player, uint32_t x, uint32_t y, bool add)
       {
         DROID_ORDER order;
         //	FORMATION		*psFormation = NULL;
@@ -2137,7 +2137,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
 
         if (!add && bMultiPlayer && SendGroupOrderSelected(static_cast<uint8_t>(player), x, y, nullptr))
           // turn off multiplay messages,since we've send a group one instead.
-          turnOffMultiMsg(TRUE);
+          turnOffMultiMsg(true);
 
         // remove any units from their command group
         for (DROID* psCurr : apsDroidLists[player])
@@ -2146,7 +2146,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             grpLeave(psCurr->psGroup, psCurr);
 
         // note that an order list graphic needs to be displayed
-        bOrderEffectDisplayed = FALSE;
+        bOrderEffectDisplayed = false;
 
         //	psPrev = NULL;
         for (DROID* psCurr : apsDroidLists[player])
@@ -2162,10 +2162,10 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
         //might be a Delivery Point of a factory
         //processDeliveryPoint(player,x,y);
 
-        turnOffMultiMsg(FALSE);	// msgs back on...
+        turnOffMultiMsg(false);	// msgs back on...
       }
 
-      void orderSelectedLoc(UDWORD player, UDWORD x, UDWORD y) { orderSelectedLocAdd(player, x, y, FALSE); }
+      void orderSelectedLoc(uint32_t player, uint32_t x, uint32_t y) { orderSelectedLocAdd(player, x, y, false); }
 
       /* Choose an order for a droid from an object */
       DROID_ORDER chooseOrderObj(DROID* psDroid, BASE_OBJECT* psObj)
@@ -2269,7 +2269,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           {
             order = DORDER_GUARD;
             assignSensorTarget(psObj);
-            psDroid->selected = FALSE;
+            psDroid->selected = false;
           }
           else if (psObj->player == psDroid->player && psObj->type == OBJ_STRUCTURE)
           {
@@ -2318,7 +2318,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               else if (psStruct->body < structureBody(psStruct))
                 order = DORDER_REPAIR;
                 //check if can build a module
-              else if (buildModule(psDroid, psStruct, TRUE))
+              else if (buildModule(psDroid, psStruct, true))
                 order = DORDER_BUILDMODULE;
               else
                 order = DORDER_NONE;
@@ -2332,7 +2332,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                 order = DORDER_RTR_SPECIFIED;
               else if (electronicDroid(psDroid) &&
                 //psStruct->resistance < (SDWORD)(psStruct->pStructureType->resistance))
-                psStruct->resistance < static_cast<SDWORD>(structureResistance(psStruct->pStructureType, psStruct->player)))
+                psStruct->resistance < static_cast<int32_t>(structureResistance(psStruct->pStructureType, psStruct->player)))
                 order = DORDER_RESTORE;
                 //check for counter battery assignment
               else if (structSensorDroidWeapon(psStruct, psDroid))
@@ -2376,7 +2376,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           return order;
           }
 
-          void orderPlayOrderObjAudio(UDWORD player, BASE_OBJECT* psObj)
+          void orderPlayOrderObjAudio(uint32_t player, BASE_OBJECT* psObj)
           {
             UNUSEDPARAMETER(psObj);
 #ifndef COVERMOUNT
@@ -2402,14 +2402,14 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           /* Give selected droids an order from an object target
            * If add is true the order is queued with the droid
            */
-          void orderSelectedObjAdd(UDWORD player, BASE_OBJECT* psObj, BOOL add)
+          void orderSelectedObjAdd(uint32_t player, BASE_OBJECT* psObj, bool add)
           {
             DROID* psDemolish;
             DROID_ORDER order;
 
             if (!add && bMultiPlayer && SendGroupOrderSelected(static_cast<uint8_t>(player), 0, 0, psObj))
               // turn off multiplay messages,since we've send a group one instead.
-              turnOffMultiMsg(TRUE);
+              turnOffMultiMsg(true);
 
             // remove any units from their command group
             for (DROID* psCurr : apsDroidLists[player])
@@ -2418,7 +2418,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                 grpLeave(psCurr->psGroup, psCurr);
 
             // note that an order list graphic needs to be displayed
-            bOrderEffectDisplayed = FALSE;
+            bOrderEffectDisplayed = false;
 
             psDemolish = nullptr;
             for (DROID* psCurr : apsDroidLists[player])
@@ -2435,7 +2435,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
 
             orderPlayOrderObjAudio(player, psObj);
 
-            turnOffMultiMsg(FALSE); //msgs back on.
+            turnOffMultiMsg(false); //msgs back on.
 
             //This feels like the wrong place but it has to be done once the order has been received...
             //demolish queuing...need to bring the interface back up
@@ -2454,14 +2454,14 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
           }
 
-          void orderSelectedObj(UDWORD player, BASE_OBJECT* psObj) { orderSelectedObjAdd(player, psObj, FALSE); }
+          void orderSelectedObj(uint32_t player, BASE_OBJECT* psObj) { orderSelectedObjAdd(player, psObj, false); }
 
           /* order all selected droids with a location and a stat */
-          void orderSelectedStatsLoc(UDWORD player, DROID_ORDER order, BASE_STATS* psStats, UDWORD x, UDWORD y, BOOL add)
+          void orderSelectedStatsLoc(uint32_t player, DROID_ORDER order, BASE_STATS* psStats, uint32_t x, uint32_t y, bool add)
           {
             //turn off the build queue availability until desired release date!
 #ifdef DISABLE_BUILD_QUEUE
-  add = FALSE;
+  add = false;
 #endif
 
             for (DROID* psCurr : apsDroidLists[player])
@@ -2475,12 +2475,12 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           }
 
           /* order all selected droids with two a locations and a stat */
-          void orderSelectedStatsTwoLoc(UDWORD player, DROID_ORDER order, BASE_STATS* psStats, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2,
-                                        BOOL add)
+          void orderSelectedStatsTwoLoc(uint32_t player, DROID_ORDER order, BASE_STATS* psStats, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2,
+                                        bool add)
           {
             //turn off the build queue availability until desired release date!
 #ifdef DISABLE_BUILD_QUEUE
-  add = FALSE;
+  add = false;
 #endif
 
             for (DROID* psCurr : apsDroidLists[player])
@@ -2506,7 +2506,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
 
           // See if the player has access to a factory in this map.
           //
-          STRUCTURE* FindAFactory(UDWORD player, UDWORD factoryType)
+          STRUCTURE* FindAFactory(uint32_t player, uint32_t factoryType)
           {
             ASSERT_TEXT(player < MAX_PLAYERS, "FindAFactory: invalid player number");
 
@@ -2529,9 +2529,9 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           }
 
           // see if a droid supports a secondary order
-          BOOL secondarySupported(DROID* psDroid, SECONDARY_ORDER sec)
+          bool secondarySupported(DROID* psDroid, SECONDARY_ORDER sec)
           {
-            BOOL supported = TRUE;	// Default to supported.
+            bool supported = true;	// Default to supported.
 
             switch (sec)
             {
@@ -2541,23 +2541,23 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               case DSO_CLEAR_PRODUCTION:		// remove production from a command droid
               case DSO_FIRE_DESIGNATOR:
                 if (psDroid->droidType != DROID_COMMAND)
-                  supported = FALSE;
+                  supported = false;
                 if ((sec == DSO_ASSIGN_PRODUCTION && FindAFactory(psDroid->player, REF_FACTORY) == nullptr) || (sec ==
                   DSO_ASSIGN_CYBORG_PRODUCTION && FindAFactory(psDroid->player, REF_CYBORG_FACTORY) == nullptr) || (sec ==
                   DSO_ASSIGN_VTOL_PRODUCTION && FindAFactory(psDroid->player, REF_VTOL_FACTORY) == nullptr))
-                  supported = FALSE;
+                  supported = false;
               //don't allow factories to be assigned to commanders during a Limbo Expand mission
                 if ((sec == DSO_ASSIGN_PRODUCTION || sec == DSO_ASSIGN_CYBORG_PRODUCTION || sec == DSO_ASSIGN_VTOL_PRODUCTION) &&
                   missionLimboExpand())
-                  supported = FALSE;
+                  supported = false;
                 break;
 
               case DSO_ATTACK_RANGE:
               case DSO_ATTACK_LEVEL:
                 if (psDroid->droidType == DROID_REPAIR || psDroid->droidType == DROID_CYBORG_REPAIR)
-                  supported = FALSE;
+                  supported = false;
                 if (psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT)
-                  supported = FALSE;
+                  supported = false;
                 break;
 
               case DSO_REPAIR_LEVEL:
@@ -2575,7 +2575,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             case DSO_RECYCLE:			// Only if player has got a factory.
               if ((FindAFactory(psDroid->player, REF_FACTORY) == nullptr) && (FindAFactory(psDroid->player, REF_CYBORG_FACTORY) == nullptr)
                 && (FindAFactory(psDroid->player, REF_VTOL_FACTORY) == nullptr) && (FindARepairFacility() == nullptr))
-                supported = FALSE;
+                supported = false;
               break;
 
             /*	case DSO_EMBARK:			// Only if player has got a transporter.
@@ -2585,7 +2585,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                 break;*/
 
           default:
-            supported = FALSE;
+            supported = false;
             break;
             }
 
@@ -2593,9 +2593,9 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
 
             // get the state of a secondary order, return FALSE if unsupported
-            BOOL secondaryGetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE* pState)
+            bool secondaryGetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE* pState)
             {
-              UDWORD state = psDroid->secondaryOrder;
+              uint32_t state = psDroid->secondaryOrder;
 
               switch (sec)
               {
@@ -2637,16 +2637,16 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                   break;
               }
 
-              return TRUE;
+              return true;
             }
 
 #ifdef _DEBUG
-            char* secondaryPrintFactories(UDWORD state)
+            char* secondaryPrintFactories(uint32_t state)
             {
               static char aBuff[255];
 
               memset(aBuff, 0, sizeof(aBuff));
-              for (SDWORD i = 0; i < 5; i++)
+              for (int32_t i = 0; i < 5; i++)
               {
                 if (state & (1 << (i + DSS_ASSPROD_SHIFT)))
                   aBuff[i] = static_cast<char>('0' + i);
@@ -2690,7 +2690,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                   if (psDroid->selected)
                     DeSelectDroid(psDroid);
                   if (!vtolDroid(psDroid))
-                    psDroid->group = UBYTE_MAX;
+                    psDroid->group = UINT8_MAX;
 
                   /* set return to repair if not on hold */
                   if (psDroid->order != DORDER_RTR && psDroid->order != DORDER_RTB && !vtolRearming(psDroid))
@@ -2705,11 +2705,11 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
 
             // set the state of a secondary order, return FALSE if failed.
-            BOOL secondarySetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE State)
+            bool secondarySetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE State)
             {
-              UDWORD CurrState, factType, prodType;
-              SDWORD factoryInc, order;
-              BOOL retVal, bMultiPlayGame;
+              uint32_t CurrState, factType, prodType;
+              int32_t factoryInc, order;
+              bool retVal, bMultiPlayGame;
               DROID* psTransport,* psNext;
 
 
@@ -2718,7 +2718,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                 //store the value before overwriting
                 bMultiPlayGame = bMultiPlayer;
                 sendDroidSecondary(psDroid, sec, State);
-                turnOffMultiMsg(TRUE);		// msgs off.
+                turnOffMultiMsg(true);		// msgs off.
               }
 
               // set the state for any droids in the command group
@@ -2728,7 +2728,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
 
               CurrState = psDroid->secondaryOrder;
 
-              retVal = TRUE;
+              retVal = true;
               switch (sec)
               {
                 case DSO_ATTACK_RANGE:
@@ -2819,7 +2819,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                     //				CurrState &= ~(DSS_HOLD_SET|DSS_RTB_SET|DSS_RTR_SET|DSS_RECYCLE_SET);
                     CurrState &= ~(DSS_RTL_MASK | DSS_RECYCLE_MASK | DSS_HALT_MASK);
                     CurrState |= DSS_RECYCLE_SET | DSS_HALT_GUARD;
-                    psDroid->group = UBYTE_MAX;
+                    psDroid->group = UINT8_MAX;
                     if (psDroid->psGroup != nullptr)
                     {
                       if (psDroid->droidType == DROID_COMMAND)
@@ -2913,7 +2913,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                         {
                           //in multiPlayer can only put cyborgs onto a Transporter
                           if (bMultiPlayGame && !cyborgDroid(psDroid))
-                            retVal = FALSE;
+                            retVal = false;
                           else
                           {
                             order = DORDER_EMBARK;
@@ -2923,7 +2923,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                           }
                         }
                         else
-                          retVal = FALSE;
+                          retVal = false;
                         break;
                       default:
                         order = DORDER_NONE;
@@ -2952,33 +2952,33 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
 
               psDroid->secondaryOrder = CurrState;
 
-              turnOffMultiMsg(FALSE);
+              turnOffMultiMsg(false);
 
               return retVal;
             }
 
             // deal with a droid receiving a primary order
-            BOOL secondaryGotPrimaryOrder(DROID* psDroid, DROID_ORDER order)
+            bool secondaryGotPrimaryOrder(DROID* psDroid, DROID_ORDER order)
             {
               if (psDroid->droidType == DROID_TRANSPORTER)
-                return FALSE;
+                return false;
 
               if (order != DORDER_NONE && order != DORDER_STOP && order != DORDER_DESTRUCT && order != DORDER_GUARD && order !=
                 DORDER_ATTACKTARGET)
               {
                 //reset 2ndary order
-                UDWORD oldState = psDroid->secondaryOrder;
+                uint32_t oldState = psDroid->secondaryOrder;
                 psDroid->secondaryOrder &= ~(DSS_RTL_MASK | DSS_RECYCLE_MASK | DSS_PATROL_MASK);
 
                 if ((oldState != psDroid->secondaryOrder) && (psDroid->player == selectedPlayer))
                   intRefreshScreen();
               }
 
-              return FALSE;
+              return false;
             }
 
             // set the state of a numeric group
-            void secondarySetGroupState(UDWORD player, UDWORD group, SECONDARY_ORDER sec, SECONDARY_STATE state)
+            void secondarySetGroupState(uint32_t player, uint32_t group, SECONDARY_ORDER sec, SECONDARY_STATE state)
             {
               SECONDARY_STATE currState;
 
@@ -2989,17 +2989,17 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
 
             // get the average secondary state of a numeric group
-            SECONDARY_STATE secondaryGetAverageGroupState(UDWORD player, UDWORD group, UDWORD mask)
+            SECONDARY_STATE secondaryGetAverageGroupState(uint32_t player, uint32_t group, uint32_t mask)
             {
 #define MAX_STATES		5
               struct
               {
-                UDWORD state, num;
+                uint32_t state, num;
               } aStateCount[MAX_STATES];
-              SDWORD i;
+              int32_t i;
 
               // count the number of units for each state
-              SDWORD numStates = 0;
+              int32_t numStates = 0;
               memset(aStateCount, 0, sizeof(aStateCount));
               for (DROID* psCurr : apsDroidLists[player])
                 if (psCurr->group == group)
@@ -3019,7 +3019,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                   }
                 }
 
-              SDWORD max = 0;
+              int32_t max = 0;
               for (i = 0; i < numStates; i++)
                 if (aStateCount[i].num > aStateCount[max].num)
                   max = i;
@@ -3028,31 +3028,31 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
 
             // make all the members of a numeric group have the same secondary states
-            void secondarySetAverageGroupState(UDWORD player, UDWORD group)
+            void secondarySetAverageGroupState(uint32_t player, uint32_t group)
             {
               // lookup table for orders and masks
 #define MAX_ORDERS	4
               struct
               {
-                UDWORD order, mask;
+                uint32_t order, mask;
               } aOrders[MAX_ORDERS] = {
                     {DSO_ATTACK_RANGE, DSS_ARANGE_MASK}, {DSO_REPAIR_LEVEL, DSS_REPLEV_MASK}, {DSO_ATTACK_LEVEL, DSS_ALEV_MASK},
                     {DSO_HALTTYPE, DSS_HALT_MASK}
                   };
 
-              for (SDWORD i = 0; i < MAX_ORDERS; i++)
+              for (int32_t i = 0; i < MAX_ORDERS; i++)
               {
-                SDWORD state = secondaryGetAverageGroupState(player, group, aOrders[i].mask);
+                int32_t state = secondaryGetAverageGroupState(player, group, aOrders[i].mask);
                 secondarySetGroupState(player, group, static_cast<SECONDARY_ORDER>(aOrders[i].order), static_cast<SECONDARY_STATE>(state));
               }
             }
 
             // do a moral check for a player
-            void orderMoralCheck(UDWORD player)
+            void orderMoralCheck(uint32_t player)
             {
               // count the number of vehicles and units on the side
-              SDWORD units = 0;
-              SDWORD numVehicles = 0;
+              int32_t units = 0;
+              int32_t numVehicles = 0;
               for (DROID* psCurr : apsDroidLists[player])
               {
                 units += 1;
@@ -3066,8 +3066,8 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               DBP0(("moral check for player %d\n", player));
 
               // calculate the overall leadership
-              SDWORD leadership = asRunData[player].leadership + 10;
-              SDWORD personLShip = asRunData[player].leadership + numVehicles * 3;
+              int32_t leadership = asRunData[player].leadership + 10;
+              int32_t personLShip = asRunData[player].leadership + numVehicles * 3;
 
               // do the moral check for each droid
               for (DROID* psCurr : apsDroidLists[player])
@@ -3077,7 +3077,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                   // already running - ignore
                   continue;
 
-                SDWORD check = rand() % 100;
+                int32_t check = rand() % 100;
                 if (psCurr->droidType == DROID_PERSON)
                 {
                   if (check > personLShip)
@@ -3103,8 +3103,8 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               DROID* psCurr;
 
               // count the number of vehicles and units on the side
-              SDWORD units = 0;
-              SDWORD numVehicles = 0;
+              int32_t units = 0;
+              int32_t numVehicles = 0;
               for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
               {
                 units += 1;
@@ -3118,8 +3118,8 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                 return;
 
               // calculate the overall leadership
-              SDWORD leadership = psRunData->leadership + 10;
-              SDWORD personLShip = psRunData->leadership + numVehicles * 3;
+              int32_t leadership = psRunData->leadership + 10;
+              int32_t personLShip = psRunData->leadership + numVehicles * 3;
 
               // do the moral check for each droid
               for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
@@ -3129,7 +3129,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                   // already running - ignore
                   continue;
 
-                SDWORD check = rand() % 100;
+                int32_t check = rand() % 100;
                 if (psCurr->droidType == DROID_PERSON)
                 {
                   if (check > personLShip)
@@ -3204,7 +3204,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             void orderHealthCheck(DROID* psDroid)
             {
               int8_t healthLevel = 0;
-              UDWORD retreatX = 0, retreatY = 0;
+              uint32_t retreatX = 0, retreatY = 0;
 
               if (psDroid->droidType == DROID_TRANSPORTER)
                 return;
@@ -3258,19 +3258,19 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
 
             // set the state of a secondary order for a Factory, return FALSE if failed.
-            BOOL setFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE State)
+            bool setFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE State)
             {
               if (!StructIsFactory(psStruct))
               {
                 Fatal("setFactoryState: structure is not a factory");
-                return FALSE;
+                return false;
               }
 
               auto psFactory = (FACTORY*)psStruct->pFunctionality;
 
-              UDWORD CurrState = psFactory->secondaryOrder;
+              uint32_t CurrState = psFactory->secondaryOrder;
 
-              BOOL retVal = TRUE;
+              bool retVal = true;
               switch (sec)
               {
                 case DSO_ATTACK_RANGE:
@@ -3318,15 +3318,15 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
 
             // get the state of a secondary order for a Factory, return FALSE if unsupported
-            BOOL getFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE* pState)
+            bool getFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE* pState)
             {
               if (!StructIsFactory(psStruct))
               {
                 Fatal("getFactoryState: structure is not a factory");
-                return FALSE;
+                return false;
               }
 
-              UDWORD state = ((FACTORY*)psStruct->pFunctionality)->secondaryOrder;
+              uint32_t state = ((FACTORY*)psStruct->pFunctionality)->secondaryOrder;
 
               switch (sec)
               {
@@ -3350,25 +3350,25 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                   break;
               }
 
-              return TRUE;
+              return true;
             }
 
             //lasSat structure can select a target
-            void orderStructureObj(UDWORD player, BASE_OBJECT* psObj)
+            void orderStructureObj(uint32_t player, BASE_OBJECT* psObj)
             {
               for (STRUCTURE* psStruct : apsStructLists[player])
                 if (lasSatStructSelected(psStruct))
                 {
                   //there will only be the one!
-                  UDWORD firePause = weaponFirePause(&asWeaponStats[psStruct->asWeaps[0].nStat], static_cast<uint8_t>(player));
-                  UDWORD damLevel = PERCENT(psStruct->body, structureBody(psStruct));
+                  uint32_t firePause = weaponFirePause(&asWeaponStats[psStruct->asWeaps[0].nStat], static_cast<uint8_t>(player));
+                  uint32_t damLevel = PERCENT(psStruct->body, structureBody(psStruct));
                   if (damLevel < HEAVY_DAMAGE_LEVEL)
                     firePause += firePause;
                   if (isHumanPlayer(player) &&(gameTime - psStruct->asWeaps[0].lastFired <= firePause))
                     /* Too soon to fire again */
                     break;
                   //ok to fire - so fire away
-                  proj_SendProjectile(&psStruct->asWeaps[0], nullptr, player, psObj->x, psObj->y, psObj->z, psObj, TRUE);
+                  proj_SendProjectile(&psStruct->asWeaps[0], nullptr, player, psObj->x, psObj->y, psObj->z, psObj, true);
                   //set up last fires time
                   psStruct->asWeaps[0].lastFired = gameTime;
 

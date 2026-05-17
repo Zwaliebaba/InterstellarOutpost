@@ -144,15 +144,15 @@ STR_ID asFixedID[STR_MAX_ID] = {
 STR_RES* psStringRes;
 
 /* Initialize the string system */
-BOOL stringsInitialize(void)
+bool stringsInitialize(void)
 {
   if (!strresCreate(&psStringRes, STRING_INIT, STRING_EXT))
-    return FALSE;
+    return false;
 
   if (!strresLoadFixedID(psStringRes, asFixedID, STR_MAX_ID))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 /* Shut down the string system */

@@ -14,7 +14,7 @@ static int CurrentVertexListCount = 0;
 
 iIMDShape* BSPimd = nullptr;		// This is a global ... it is used in imddraw.c (for speed)
 
-extern BOOL NoCullBSP;	// Oh yes... a global externaly referenced variable....
+extern bool NoCullBSP;	// Oh yes... a global externaly referenced variable....
 
 
 using PSTRIANGLE = iIMDPoly*;
@@ -101,7 +101,7 @@ static iVectorf* iNormalise(iVectorf* v)
 
 // Calculate the real camera position based on the coordinates of the camera and the camera
 // distance - the result is stores in CameraLoc ,,  up is +ve Y
-void GetRealCameraPos(OBJPOS* Camera, SDWORD Distance, iVector* CameraLoc)
+void GetRealCameraPos(OBJPOS* Camera, int32_t Distance, iVector* CameraLoc)
 {
   //  as pitch is negative ... we need to subtract the value from y to go up the axis
   CameraLoc->y = Camera->y - static_cast<int>(SIN(Camera->pitch) * Distance);
@@ -114,7 +114,7 @@ void GetRealCameraPos(OBJPOS* Camera, SDWORD Distance, iVector* CameraLoc)
 
 iIMDPoly* BSPScrVertices = nullptr;
 
-void GetPlane(iIMDShape* s, UDWORD PolygonID, PSPLANE psPlane)
+void GetPlane(iIMDShape* s, uint32_t PolygonID, PSPLANE psPlane)
 {
   iVectorf Result;
   /* validate input */

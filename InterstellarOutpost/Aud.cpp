@@ -9,13 +9,13 @@
 #include "Map.h"
 #include "piedef.h"
 
-extern BOOL display3D;
+extern bool display3D;
 
 /* Map Position of top right hand corner of the screen */
-extern UDWORD viewX;
-extern UDWORD viewY;
+extern uint32_t viewX;
+extern uint32_t viewY;
 
-BOOL audio_ObjectDead(void* psObj)
+bool audio_ObjectDead(void* psObj)
 {
   auto psSimpleObj = static_cast<SIMPLE_OBJECT*>(psObj);
 
@@ -25,8 +25,8 @@ BOOL audio_ObjectDead(void* psObj)
     PROJ_OBJECT* psProj = (PROJ_OBJECT*)psSimpleObj;
 
     if (psProj->state == PROJ_POSTIMPACT)
-      return TRUE;
-    return FALSE;
+      return true;
+    return false;
   }
   /* check base object */
   BASE_OBJECT* psBaseObj = static_cast<BASE_OBJECT*>(psObj);
@@ -34,14 +34,14 @@ BOOL audio_ObjectDead(void* psObj)
   return psBaseObj->died;
 }
 
-void audio_Get2DPlayerPos(SDWORD* piX, SDWORD* piY, SDWORD* piZ)
+void audio_Get2DPlayerPos(int32_t* piX, int32_t* piY, int32_t* piZ)
 {
   *piX = mapX << TILE_SHIFT;
   *piY = mapY << TILE_SHIFT;
   *piZ = 0;
 }
 
-void audio_Get3DPlayerPos(SDWORD* piX, SDWORD* piY, SDWORD* piZ)
+void audio_Get3DPlayerPos(int32_t* piX, int32_t* piY, int32_t* piZ)
 {
   /* player's y and z interchanged */
   *piX = g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT);
@@ -56,15 +56,15 @@ void audio_Get3DPlayerPos(SDWORD* piX, SDWORD* piY, SDWORD* piZ)
  * get player direction vector - always 0 in 2D
  */
 
-void audio_Get2DPlayerRotAboutVerticalAxis(SDWORD* piA) { *piA = static_cast<SWORD>(0); }
+void audio_Get2DPlayerRotAboutVerticalAxis(int32_t* piA) { *piA = static_cast<int16_t>(0); }
 
 /*
  * get player direction vector - angle about vertical (y) ivis axis
  */
 
-void audio_Get3DPlayerRotAboutVerticalAxis(SDWORD* piA) { *piA = g_player.r.y / DEG_1; }
+void audio_Get3DPlayerRotAboutVerticalAxis(int32_t* piA) { *piA = g_player.r.y / DEG_1; }
 
-BOOL audio_Display3D(void) { return display3D; }
+bool audio_Display3D(void) { return display3D; }
 
 /*
  * audio_GetStaticPos
@@ -72,7 +72,7 @@ BOOL audio_Display3D(void) { return display3D; }
  * Get QSound axial position from world (x,y)
  */
 
-void audio_GetStaticPos(SDWORD iWorldX, SDWORD iWorldY, SDWORD* piX, SDWORD* piY, SDWORD* piZ)
+void audio_GetStaticPos(int32_t iWorldX, int32_t iWorldY, int32_t* piX, int32_t* piY, int32_t* piZ)
 {
   *piX = iWorldX;
   *piZ = map_TileHeight(iWorldX >> TILE_SHIFT, iWorldY >> TILE_SHIFT);
@@ -80,7 +80,7 @@ void audio_GetStaticPos(SDWORD iWorldX, SDWORD iWorldY, SDWORD* piX, SDWORD* piY
   *piY = (GetHeightOfMap() << TILE_SHIFT) - iWorldY;
 }
 
-void audio_GetObjectPos(void* psObj, SDWORD* piX, SDWORD* piY, SDWORD* piZ)
+void audio_GetObjectPos(void* psObj, int32_t* piX, int32_t* piY, int32_t* piZ)
 {
   auto psBaseObj = static_cast<BASE_OBJECT*>(psObj);
 
@@ -93,7 +93,7 @@ void audio_GetObjectPos(void* psObj, SDWORD* piX, SDWORD* piY, SDWORD* piZ)
   *piY = (GetHeightOfMap() << TILE_SHIFT) - psBaseObj->y;
 }
 
-UWORD audio_GetScreenWidth(void) { return DISP_WIDTH(); }
+uint16_t audio_GetScreenWidth(void) { return DISP_WIDTH(); }
 
 /*
  * audio_GetNewClusterObject
@@ -101,7 +101,7 @@ UWORD audio_GetScreenWidth(void) { return DISP_WIDTH(); }
  * get next droid in cluster if current object dead
  */
 
-BOOL audio_GetNewClusterObject(void** psClusterObj, SDWORD iClusterID)
+bool audio_GetNewClusterObject(void** psClusterObj, int32_t iClusterID)
 {
   auto psDroid = static_cast<DROID*>(*psClusterObj);
 
@@ -109,12 +109,12 @@ BOOL audio_GetNewClusterObject(void** psClusterObj, SDWORD iClusterID)
   
   /* return if droid not dead */
   if (!psDroid->died)
-    return FALSE;
+    return false;
 
   if (iClusterID == 0)
   {
     DebugTrace("audio_GetNewClusterObject: empty cluster!\n");
-    return FALSE;
+    return false;
   }
   /* find next undying droid in cluster */
   clustInitIterate(iClusterID);
@@ -124,24 +124,24 @@ BOOL audio_GetNewClusterObject(void** psClusterObj, SDWORD iClusterID)
     if (psDroid != nullptr && !psDroid->died)
     {
       *psClusterObj = psDroid;
-      return TRUE;
+      return true;
     }
   }
   while (psDroid != nullptr);
 
-  return FALSE;
+  return false;
 }
 
-BOOL audio_ClusterEmpty(void* psClusterObj)
+bool audio_ClusterEmpty(void* psClusterObj)
 {
   /* clustGetClusterID returns 0 if cluster is empty */
   if (clustGetClusterID(static_cast<BASE_OBJECT*>(psClusterObj)) == 0)
-    return TRUE;
-  return FALSE;
+    return true;
+  return false;
 }
 
-SDWORD audio_GetClusterIDFromObj(void* psClusterObj) { return clustGetClusterID(static_cast<BASE_OBJECT*>(psClusterObj)); }
+int32_t audio_GetClusterIDFromObj(void* psClusterObj) { return clustGetClusterID(static_cast<BASE_OBJECT*>(psClusterObj)); }
 
-BOOL audio_GetIDFromStr(char* pWavStr, SDWORD* piID) { return audioID_GetIDFromStr(pWavStr, piID); }
+bool audio_GetIDFromStr(char* pWavStr, int32_t* piID) { return audioID_GetIDFromStr(pWavStr, piID); }
 
-UDWORD sound_GetGameTime(void) { return gameTime; }
+uint32_t sound_GetGameTime(void) { return gameTime; }

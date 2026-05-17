@@ -22,16 +22,16 @@
 #define HEAVY_DAMAGE_LEVEL	25
 
 /* Initialize the combat system */
-extern BOOL combInitialize(void);
+bool combInitialize(void);
 
 /* Shutdown the combat system */
-extern BOOL combShutdown(void);
+bool combShutdown(void);
 
 /* Fire a weapon at something */
-extern void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget);
+void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget);
 
 /*checks through the target players list of structures and droids to see 
 if any support a counter battery sensor*/
-extern void counterBatteryFire(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget);
+void counterBatteryFire(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget);
 
 #endif

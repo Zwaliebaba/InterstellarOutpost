@@ -103,6 +103,4 @@ namespace Neuron
 
 #pragma comment(lib, "OneCore.lib")
 
-#include "types.h"
-
 #include "Frame.h"

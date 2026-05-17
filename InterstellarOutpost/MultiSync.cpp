@@ -15,33 +15,33 @@
 #include "Stats.h"
 // ////////////////////////////////////////////////////////////////////////////
 // function definitions
-BOOL sendCheck(void);							// send/recv  check info
-BOOL recvDroidCheck(NETMSG* pMsg);
-BOOL recvStructureCheck(NETMSG* pMsg);
-BOOL recvPowerCheck(NETMSG* pMsg);
-BOOL recvPing(NETMSG* pMsg);
-BOOL sendScoreCheck(void);							//score
+bool sendCheck(void);							// send/recv  check info
+bool recvDroidCheck(NETMSG* pMsg);
+bool recvStructureCheck(NETMSG* pMsg);
+bool recvPowerCheck(NETMSG* pMsg);
+bool recvPing(NETMSG* pMsg);
+bool sendScoreCheck(void);							//score
 
-static BOOL sendStructureCheck(void);							//Structure 
-BOOL sendPowerCheck(BOOL now);						//power
-static void packageCheck(UDWORD i, NETMSG* pMsg, DROID* pD);
+static bool sendStructureCheck(void);							//Structure 
+bool sendPowerCheck(bool now);						//power
+static void packageCheck(uint32_t i, NETMSG* pMsg, DROID* pD);
 
-static BOOL sendDroidCheck(void);							//droids
-UDWORD averagePing(void);
-BOOL sendPing(void);							// send/recv Ping information
+static bool sendDroidCheck(void);							//droids
+uint32_t averagePing(void);
+bool sendPing(void);							// send/recv Ping information
 
-static void highLevelDroidUpdate(DROID* psDroid, UDWORD x, UDWORD y, UDWORD state, UDWORD order,
+static void highLevelDroidUpdate(DROID* psDroid, uint32_t x, uint32_t y, uint32_t state, uint32_t order,
                                  //UDWORD orderX,
                                  //UDWORD orderY, 
-                                 BASE_OBJECT* psTarget, UDWORD numKills);
+                                 BASE_OBJECT* psTarget, uint32_t numKills);
 
-static void onscreenUpdate(DROID* pDroid, UDWORD dam,		// the droid and its damage
-                           UDWORD x, UDWORD y,			// the ideal position
+static void onscreenUpdate(DROID* pDroid, uint32_t dam,		// the droid and its damage
+                           uint32_t x, uint32_t y,			// the ideal position
                            FRACT fx, FRACT fy,				// the ideal fractional position
-                           UWORD dir,					// direction it should facing
+                           uint16_t dir,					// direction it should facing
                            DROID_ORDER order);			// what it should be doing
 
-static void offscreenUpdate(DROID* pDroid, UDWORD dam, UDWORD x, UDWORD y, FRACT fx, FRACT fy, UWORD dir, DROID_ORDER order);
+static void offscreenUpdate(DROID* pDroid, uint32_t dam, uint32_t x, uint32_t y, FRACT fx, FRACT fy, uint16_t dir, DROID_ORDER order);
 
 // ////////////////////////////////////////////////////////////////////////////
 // Defined numeric values
@@ -54,28 +54,28 @@ static void offscreenUpdate(DROID* pDroid, UDWORD dam, UDWORD x, UDWORD y, FRACT
 
 #define SYNC_PANIC			40000					// maximum time before doing a dirty fix.
 
-static UDWORD PingSend[MAX_PLAYERS];	//stores the time the ping was called.
+static uint32_t PingSend[MAX_PLAYERS];	//stores the time the ping was called.
 
 // ////////////////////////////////////////////////////////////////////////////
 // test traffic level.
-static BOOL okToSend()
+static bool okToSend()
 {
   //update checks	& go no further if any exceeded.
   if ((NETgetRecentBytesSent() + NETgetRecentBytesRecvd()) >= game.bytesPerSec)
-    return FALSE;
+    return false;
 
   if (NETgetRecentPacketsSent() >= game.packetsPerSec)
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Droid checking info. keep position and damage in sync.
-BOOL sendCheck(void)
+bool sendCheck(void)
 {
-  static UDWORD chooser = 0;
-  UDWORD i;
+  static uint32_t chooser = 0;
+  uint32_t i;
 
   NETgetBytesSent();			// update stats.
   NETgetBytesRecvd();
@@ -85,19 +85,19 @@ BOOL sendCheck(void)
   // dont send checks till all players are present.
   for (i = 0; i < MAX_PLAYERS; i++)
     if (isHumanPlayer(i) && ingame.JoiningInProgress[i])
-      return TRUE;
+      return true;
   // send Checks. note each send has it's own send criteria, so might not send anything.
   if (okToSend())
     sendPing();
   if (okToSend())
     sendStructureCheck();
   if (okToSend())
-    sendPowerCheck(FALSE);
+    sendPowerCheck(false);
   if (okToSend())
     sendScoreCheck();
   if (okToSend())
     sendDroidCheck();
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -105,10 +105,10 @@ BOOL sendCheck(void)
 static DROID* pickADroid(void)
 {
   DROID* pD = nullptr;						// current droid we're checking
-  UDWORD i;
-  static UDWORD droidnum = 0;						// how far down the playerlist to go.
-  static UDWORD player = 0;						// current player we're checking
-  static UDWORD maxtrys = 0;
+  uint32_t i;
+  static uint32_t droidnum = 0;						// how far down the playerlist to go.
+  static uint32_t player = 0;						// current player we're checking
+  static uint32_t maxtrys = 0;
 
   if (!myResponsibility(player))				// dont send stuff that's not our problem.
   {
@@ -156,17 +156,17 @@ static DROID* pickADroid(void)
 
 // ///////////////////////////////////////////////////////////////////////////
 // send a droid info packet.
-static BOOL sendDroidCheck(void)
+static bool sendDroidCheck(void)
 {
   DROID* pD;
   NETMSG msg;
-  UDWORD i = 0, count = 0;
-  static UDWORD lastSent = 0;					// last time a struct was sent.
-  UDWORD toSend = 4;
+  uint32_t i = 0, count = 0;
+  static uint32_t lastSent = 0;					// last time a struct was sent.
+  uint32_t toSend = 4;
   if (lastSent > gameTime)
     lastSent = 0;
   if ((gameTime - lastSent) < DROID_FREQUENCY)	// only send a struct send if not done recently.
-    return TRUE;
+    return true;
 
   lastSent = gameTime;
   msg.size = 0;
@@ -197,14 +197,14 @@ static BOOL sendDroidCheck(void)
   }
 
   msg.type = NET_CHECK_DROID;
-  NETbcast(&msg,FALSE);
+  NETbcast(&msg,false);
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Send a Single Droid Check message
-static void packageCheck(UDWORD i, NETMSG* pMsg, DROID* pD)
+static void packageCheck(uint32_t i, NETMSG* pMsg, DROID* pD)
 {
   //	UDWORD packtemp;
   pMsg->body[i + 0] = static_cast<CHAR>(pD->player);
@@ -232,23 +232,23 @@ static void packageCheck(UDWORD i, NETMSG* pMsg, DROID* pD)
     NetAdd2(pMsg, i+24, pD->orderX);
     NetAdd2(pMsg, i+26, pD->orderY);
   }
-  NetAdd2(pMsg, i+28, ((UWORD)pD->numKills));		// droid kills
+  NetAdd2(pMsg, i+28, ((uint16_t)pD->numKills));		// droid kills
 
-  pMsg->size = static_cast<UWORD>(pMsg->size + 30);
+  pMsg->size = static_cast<uint16_t>(pMsg->size + 30);
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // receive a check and update the local world state accordingly
-BOOL recvDroidCheck(NETMSG* m)
+bool recvDroidCheck(NETMSG* m)
 {
   FRACT fx, fy;
-  UDWORD ref, player, x, y, bod, target = 0;//,dir;
-  UWORD dir, numkills;
+  uint32_t ref, player, x, y, bod, target = 0;//,dir;
+  uint16_t dir, numkills;
   DROID_ORDER ord;
-  BOOL onscreen;
+  bool onscreen;
   DROID* pD;
   BASE_OBJECT* psTarget = nullptr;
-  UDWORD i, state, tx = 0, ty = 0;
+  uint32_t i, state, tx = 0, ty = 0;
 
   i = 0;
   while (i < m->size)
@@ -289,7 +289,7 @@ BOOL recvDroidCheck(NETMSG* m)
     {
       NETlogEntry("Recvd Unknown droid info. val=player", 0, player);
       DebugTrace("Received Checking Info for an unknown (As yet) droid player:{} ref:{}\n", player, ref);
-      return TRUE;								//Recvd checking info for an unknown droid
+      return true;								//Recvd checking info for an unknown droid
     }
 
     if (target)
@@ -301,15 +301,15 @@ BOOL recvDroidCheck(NETMSG* m)
       DISP_HEIGHT))  // check for onscreen
     {
       if (pD->visible[selectedPlayer])
-        onscreen = TRUE;						// onscreen and visible
+        onscreen = true;						// onscreen and visible
       else
-        onscreen = FALSE;						// onscreen, but not visible.
+        onscreen = false;						// onscreen, but not visible.
     }
     else
-      onscreen = FALSE;							// not onscreen.
+      onscreen = false;							// not onscreen.
 
     if (ingame.PingTimes[player] > PING_LIMIT)		// if it's a big ping then don't do a smooth move.
-      onscreen = FALSE;
+      onscreen = false;
 
     //		if( pD->lastSync > gameTime)pD->lastSync =0;
     //		if(  (gameTime - pD->lastSync) > SYNC_PANIC )	// if it's been a while then jump it.
@@ -340,26 +340,26 @@ BOOL recvDroidCheck(NETMSG* m)
     // done this droid, move on to next.
   }
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 
 // ////////////////////////////////////////////////////////////////////////////
 // higher order droid updating. Works mainly at the order level. comes after the main sync.
-static void highLevelDroidUpdate(DROID* psDroid, UDWORD x, UDWORD y,
+static void highLevelDroidUpdate(DROID* psDroid, uint32_t x, uint32_t y,
                                  //UDWORD state, UDWORD order,UDWORD orderX,UDWORD orderY,
-                                 UDWORD state, UDWORD order, BASE_OBJECT* psTarget, UDWORD numKills)
+                                 uint32_t state, uint32_t order, BASE_OBJECT* psTarget, uint32_t numKills)
 {
   // update kill rating.
-  psDroid->numKills = static_cast<UWORD>(numKills);
+  psDroid->numKills = static_cast<uint16_t>(numKills);
 
   // remote droid is attacking, not here tho!
   if (order == DORDER_ATTACK && psDroid->order != DORDER_ATTACK && psTarget)
   {
-    turnOffMultiMsg(TRUE);
+    turnOffMultiMsg(true);
     orderDroidObj(psDroid, DORDER_ATTACK, psTarget);
-    turnOffMultiMsg(FALSE);
+    turnOffMultiMsg(false);
   }
   // secondary orders.
   if (psDroid->secondaryOrder != state)
@@ -371,18 +371,18 @@ static void highLevelDroidUpdate(DROID* psDroid, UDWORD x, UDWORD y,
     if ((fabs(x - psDroid->x) > (TILE_UNITS * 2))		// if more than 2 tiles wrong.
       || (fabs(y - psDroid->y) > (TILE_UNITS * 2)))
     {
-      turnOffMultiMsg(TRUE);
+      turnOffMultiMsg(true);
       orderDroidLoc(psDroid, DORDER_MOVE, x, y);
-      turnOffMultiMsg(FALSE);
+      turnOffMultiMsg(false);
     }
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // droid on screen needs modifying
-static void onscreenUpdate(DROID* psDroid, UDWORD dam, UDWORD x, UDWORD y, FRACT fx, FRACT fy, UWORD dir, DROID_ORDER order)
+static void onscreenUpdate(DROID* psDroid, uint32_t dam, uint32_t x, uint32_t y, FRACT fx, FRACT fy, uint16_t dir, DROID_ORDER order)
 {
   BASE_OBJECT* psClickedOn;
-  BOOL bMouseOver = FALSE;
+  bool bMouseOver = false;
 
   UNUSEDPARAMETER(order);
   UNUSEDPARAMETER(x);
@@ -394,7 +394,7 @@ static void onscreenUpdate(DROID* psDroid, UDWORD dam, UDWORD x, UDWORD y, FRACT
   psClickedOn = mouseTarget();
   if (psClickedOn != nullptr && psClickedOn->type == OBJ_DROID)
     if (psClickedOn->id == psDroid->id && mouseDown(MOUSE_RMB))
-      bMouseOver = TRUE;						// override, so you dont see the updates.
+      bMouseOver = true;						// override, so you dont see the updates.
 
   if (!bMouseOver)
     psDroid->body = dam;						// update damage
@@ -407,23 +407,23 @@ static void onscreenUpdate(DROID* psDroid, UDWORD dam, UDWORD x, UDWORD y, FRACT
 
 // ////////////////////////////////////////////////////////////////////////////
 // droid offscreen needs modyfying.
-static void offscreenUpdate(DROID* psDroid, UDWORD dam, UDWORD x, UDWORD y, FRACT fx, FRACT fy, UWORD dir, DROID_ORDER order)
+static void offscreenUpdate(DROID* psDroid, uint32_t dam, uint32_t x, uint32_t y, FRACT fx, FRACT fy, uint16_t dir, DROID_ORDER order)
 {
-  UDWORD oldx, oldy;
+  uint32_t oldx, oldy;
   PROPULSION_STATS* psPropStats;
-  SDWORD xdiff, ydiff, distSq;
+  int32_t xdiff, ydiff, distSq;
 
   // stage one, update the droids position & info, LOW LEVEL STUFF.
   if (order == DORDER_ATTACK || order == DORDER_MOVE || order == DORDER_RTB || order == DORDER_RTR)	// move order
   {
     // calculate difference between remote and local
-    xdiff = psDroid->x - static_cast<UWORD>(fx);
-    ydiff = psDroid->y - static_cast<UWORD>(fy);
+    xdiff = psDroid->x - static_cast<uint16_t>(fx);
+    ydiff = psDroid->y - static_cast<uint16_t>(fy);
     distSq = (xdiff * xdiff) + (ydiff * ydiff);
 
     // if more than  2 squares, jump it.
     if (distSq > (2 * TILE_UNITS) * (2 * TILE_UNITS))
-      if ((static_cast<UDWORD>(fx) != 0) && (static_cast<UDWORD>(fy) != 0))
+      if ((static_cast<uint32_t>(fx) != 0) && (static_cast<uint32_t>(fy) != 0))
       {
         oldx = psDroid->x;
         oldy = psDroid->y;
@@ -431,26 +431,26 @@ static void offscreenUpdate(DROID* psDroid, UDWORD dam, UDWORD x, UDWORD y, FRAC
         psDroid->sMove.fx = fx;							//update x
         psDroid->sMove.fy = fy;							//update y
 
-        psDroid->x = static_cast<UWORD>(fx);					//update move progress
-        psDroid->y = static_cast<UWORD>(fy);
-        gridMoveObject((BASE_OBJECT*)psDroid, static_cast<SDWORD>(oldx), static_cast<SDWORD>(oldy));
+        psDroid->x = static_cast<uint16_t>(fx);					//update move progress
+        psDroid->y = static_cast<uint16_t>(fy);
+        gridMoveObject((BASE_OBJECT*)psDroid, static_cast<int32_t>(oldx), static_cast<int32_t>(oldy));
 
-        psDroid->direction = static_cast<UWORD>(dir % 360);		// update rotation
+        psDroid->direction = static_cast<uint16_t>(dir % 360);		// update rotation
 
         // reroute the droid.
-        turnOffMultiMsg(TRUE);
+        turnOffMultiMsg(true);
         moveDroidTo(psDroid, psDroid->sMove.DestinationX, psDroid->sMove.DestinationY);
-        turnOffMultiMsg(FALSE);
+        turnOffMultiMsg(false);
       }
   }
   else
   {
     oldx = psDroid->x;
     oldy = psDroid->y;
-    psDroid->x = static_cast<UWORD>(x);						//update x
-    psDroid->y = static_cast<UWORD>(y);						//update y
-    gridMoveObject((BASE_OBJECT*)psDroid, static_cast<SDWORD>(oldx), static_cast<SDWORD>(oldy));
-    psDroid->direction = static_cast<UWORD>(dir % 360);				// update rotation
+    psDroid->x = static_cast<uint16_t>(x);						//update x
+    psDroid->y = static_cast<uint16_t>(y);						//update y
+    gridMoveObject((BASE_OBJECT*)psDroid, static_cast<int32_t>(oldx), static_cast<int32_t>(oldy));
+    psDroid->direction = static_cast<uint16_t>(dir % 360);				// update rotation
   }
 
   psDroid->body = dam;								// update damage
@@ -458,9 +458,9 @@ static void offscreenUpdate(DROID* psDroid, UDWORD dam, UDWORD x, UDWORD y, FRAC
   // stop droid if remote droid has stopped.
   if ((order == DORDER_NONE || order == DORDER_GUARD) && !(psDroid->order == DORDER_NONE || psDroid->order == DORDER_GUARD))
   {
-    turnOffMultiMsg(TRUE);
+    turnOffMultiMsg(true);
     moveStopDroid(psDroid);
-    turnOffMultiMsg(FALSE);
+    turnOffMultiMsg(false);
   }
 
   // snap droid(if on ground)  to terrain level at x,y.
@@ -475,11 +475,11 @@ static void offscreenUpdate(DROID* psDroid, UDWORD dam, UDWORD x, UDWORD y, FRAC
 // this func is recursive!
 static STRUCTURE* pickAStructure(void)
 {
-  static UDWORD player = 0;					// player currently checking.
-  static UDWORD snum = 0;						// structure index for this player.
+  static uint32_t player = 0;					// player currently checking.
+  static uint32_t snum = 0;						// structure index for this player.
   STRUCTURE* pS = nullptr;
-  static UDWORD maxtrys = 0;				// don't loop forever if failing/.
-  UDWORD i;
+  static uint32_t maxtrys = 0;				// don't loop forever if failing/.
+  uint32_t i;
 
   if (!myResponsibility(player))			// dont send stuff that's not our problem.
   {
@@ -526,16 +526,16 @@ static STRUCTURE* pickAStructure(void)
 
 // ////////////////////////////////////////////////////////////////////////
 // Send structure information.
-static BOOL sendStructureCheck(void)
+static bool sendStructureCheck(void)
 {
-  static UDWORD lastSent = 0;					// last time a struct was sent.
+  static uint32_t lastSent = 0;					// last time a struct was sent.
   NETMSG m;
   STRUCTURE* pS;
 
   if (lastSent > gameTime)
     lastSent = 0;
   if ((gameTime - lastSent) < STRUCT_FREQUENCY)	// only send a struct send if not done recently.
-    return TRUE;
+    return true;
   lastSent = gameTime;
 
   pS = pickAStructure();
@@ -573,16 +573,16 @@ static BOOL sendStructureCheck(void)
       m.size += 1;
     }
 
-    NETbcast(&m,FALSE);
+    NETbcast(&m,false);
   }
-  return TRUE;
+  return true;
 }
 
 // receive checking info about a structure and update local world state
-BOOL recvStructureCheck(NETMSG* m)
+bool recvStructureCheck(NETMSG* m)
 {
-  UWORD x, y, z, dir;
-  UDWORD ref, type, j;
+  uint16_t x, y, z, dir;
+  uint32_t ref, type, j;
   uint8_t i, player;
   uint8_t cap;
   STRUCTURE* pS;
@@ -635,25 +635,25 @@ BOOL recvStructureCheck(NETMSG* m)
         if (psStats->type == REF_WALLCORNER)
         {
           NETlogEntry("scheck: fixed wall->cornerwall", 0, 0);
-          removeStruct(pS, TRUE);
+          removeStruct(pS, true);
 
-          powerCalc(FALSE);	// turn off power
-          pS = buildStructure(psStats, x, y, player,TRUE);
-          powerCalc(TRUE);	//turn on power
+          powerCalc(false);	// turn off power
+          pS = buildStructure(psStats, x, y, player,true);
+          powerCalc(true);	//turn on power
 
           if (pS)
             pS->id = ref;
           else
           {
             NETlogEntry("scheck: failed to upgrade wall!", 0, player);
-            return FALSE;
+            return false;
           }
         }
       }
       else
       {
         NETlogEntry("scheck:Tile did not have correct type or player val=player", 0, player);
-        return FALSE;
+        return false;
       }
       // else remove local copy. with a bang (make it look like an explosion, itll update next time around).
       // ?? dunno if we should do this!
@@ -668,9 +668,9 @@ BOOL recvStructureCheck(NETMSG* m)
       //				((STRUCTURE_STATS *)psStats)->baseWidth,
       //				((STRUCTURE_STATS *)psStats)->baseBreadth);
 
-      powerCalc(FALSE);	// turn off power
-      pS = buildStructure(psStats, x, y, player,TRUE);
-      powerCalc(TRUE);	//turn on power
+      powerCalc(false);	// turn off power
+      pS = buildStructure(psStats, x, y, player,true);
+      powerCalc(true);	//turn on power
     }
   }
 
@@ -730,15 +730,15 @@ BOOL recvStructureCheck(NETMSG* m)
 
           default:
             j = 0;
-            ASSERT_TEXT(FALSE,"Unknown Upgrade in structure checking!");
-            return TRUE;
+            ASSERT_TEXT(false,"Unknown Upgrade in structure checking!");
+            return true;
             break;
         }
 
         i = static_cast<uint8_t>(i - cap);
         while (i > 0)
         {
-          buildStructure(&asStructureStats[j], pS->x, pS->y, pS->player,FALSE);
+          buildStructure(&asStructureStats[j], pS->x, pS->y, pS->player,false);
           if (pS && pS->status != SS_BUILT)					// check its finished again.
           {
             pS->id = ref;
@@ -751,23 +751,23 @@ BOOL recvStructureCheck(NETMSG* m)
     }
   }
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////////////////////
 // Power Checking. Send a power level check every now and again.
-BOOL sendPowerCheck(BOOL now)
+bool sendPowerCheck(bool now)
 {
   NETMSG m;
-  static UDWORD lastsent = 0;
+  static uint32_t lastsent = 0;
 
   if (!now)
   {
     if (lastsent > gameTime)
       lastsent = 0;
     if ((gameTime - lastsent) < POWER_FREQUENCY)	// only send if not done recently.
-      return TRUE;
+      return true;
   }
 
   lastsent = gameTime;
@@ -779,40 +779,40 @@ BOOL sendPowerCheck(BOOL now)
 
   m.size = 5;
   m.type = NET_CHECK_POWER;
-  return (NETbcast(&m,FALSE));
+  return (NETbcast(&m,false));
 }
 
-BOOL recvPowerCheck(NETMSG* pMsg)
+bool recvPowerCheck(NETMSG* pMsg)
 {
-  UDWORD player, b;
+  uint32_t player, b;
 
   player = pMsg->body[0];
   NetGet(pMsg, 1, b);
   setPower(player, b);
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////////////////////
 // Score
-BOOL sendScoreCheck(void)
+bool sendScoreCheck(void)
 {
-  static UDWORD lastsent = 0;
-  UDWORD i;
+  static uint32_t lastsent = 0;
+  uint32_t i;
   PLAYERSTATS stats;
   NETMSG m;
 
   if (lastsent > gameTime)
     lastsent = 0;
   if ((gameTime - lastsent) < SCORE_FREQUENCY)	// only send if not done recently.
-    return TRUE;
+    return true;
   lastsent = gameTime;
 
   // syncronise scores.
 
   // update local score
-  stats = getMultiStats(selectedPlayer,TRUE);
+  stats = getMultiStats(selectedPlayer,true);
 
   stats.recentKills += stats.killsToAdd;		// add recently scored points.
   stats.totalKills += stats.killsToAdd;
@@ -821,8 +821,8 @@ BOOL sendScoreCheck(void)
   stats.killsToAdd = 0;
   stats.scoreToAdd = 0;
 
-  setMultiStats(player2dpid[selectedPlayer], stats,TRUE);	// store local version.
-  setMultiStats(player2dpid[selectedPlayer], stats,FALSE);	// send score to the ether
+  setMultiStats(player2dpid[selectedPlayer], stats,true);	// store local version.
+  setMultiStats(player2dpid[selectedPlayer], stats,false);	// send score to the ether
 
   // broadcast any changes in other players, but not in FRONTEND!!!
   if (titleMode != MULTIOPTION && titleMode != MULTILIMIT)
@@ -831,7 +831,7 @@ BOOL sendScoreCheck(void)
     for (i = 0; i < MAX_PLAYERS; i++)
       if (isHumanPlayer(i) && (i != selectedPlayer))
       {
-        stats = getMultiStats(i,TRUE);
+        stats = getMultiStats(i,true);
         if (stats.killsToAdd || stats.scoreToAdd)
         {
           m.body[m.size] = static_cast<uint8_t>(i);
@@ -847,21 +847,21 @@ BOOL sendScoreCheck(void)
       m.body[m.size] = ANYPLAYER;	// terminate msg.
       m.size += 1;
       m.type = NET_SCORESUBMIT;
-      NETbcast(&m,FALSE);
+      NETbcast(&m,false);
     }
   }
 
   // get global versions of scores.
   for (i = 0; i < MAX_PLAYERS; i++)
     if (isHumanPlayer(i))
-      setMultiStats(player2dpid[i], getMultiStats(i,FALSE),TRUE);
-  return TRUE;
+      setMultiStats(player2dpid[i], getMultiStats(i,false),true);
+  return true;
 }
 
-BOOL recvScoreSubmission(NETMSG* pMsg)
+bool recvScoreSubmission(NETMSG* pMsg)
 {
-  UDWORD player = 0, kil, index;
-  SDWORD sco;
+  uint32_t player = 0, kil, index;
+  int32_t sco;
   PLAYERSTATS stats;
 
   // process msg, add to next score addition.
@@ -880,23 +880,23 @@ BOOL recvScoreSubmission(NETMSG* pMsg)
       // do the update.
       if (player == selectedPlayer)
       {
-        stats = getMultiStats(player,TRUE);
+        stats = getMultiStats(player,true);
         stats.killsToAdd += kil;
         stats.scoreToAdd += sco;
-        setMultiStats(player2dpid[player], stats,TRUE);	// store local version.
+        setMultiStats(player2dpid[player], stats,true);	// store local version.
       }
     }
   }
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////////////////////
 // Pings
 
-UDWORD averagePing(void)
+uint32_t averagePing(void)
 {
-  UDWORD i, count, total;
+  uint32_t i, count, total;
 
   count = 0;
   total = 0;
@@ -910,18 +910,18 @@ UDWORD averagePing(void)
   return total / count;
 }
 
-BOOL sendPing(void)
+bool sendPing(void)
 {
   NETMSG ping;
-  UDWORD i;
-  static UDWORD lastPing = 0;						// last time we sent a ping.
-  static UDWORD lastav = 0;						// last time we updated average.
+  uint32_t i;
+  static uint32_t lastPing = 0;						// last time we sent a ping.
+  static uint32_t lastav = 0;						// last time we updated average.
 
   // only ping every so often.
   if (lastPing > gameTime)
     lastPing = 0;
   if ((gameTime - lastPing) < PING_FREQUENCY)
-    return TRUE;
+    return true;
   lastPing = gameTime;
 
   /// if host, also update the average ping stat for joiners.
@@ -953,11 +953,11 @@ BOOL sendPing(void)
 
   for (i = 0; i < MAX_PLAYERS; i++)
     PingSend[i] = gameTime2;//clock();
-  return (NETbcast(&ping,FALSE));
+  return (NETbcast(&ping,false));
 }
 
 // accept and process incoming ping messages.
-BOOL recvPing(NETMSG* ping)
+bool recvPing(NETMSG* ping)
 {
   NETMSG reply;
 
@@ -968,12 +968,12 @@ BOOL recvPing(NETMSG* ping)
     reply.size = 2;
     reply.type = NET_PING;
 
-    NETsend(&reply, player2dpid[ping->body[0]], FALSE);	// reply to it
+    NETsend(&reply, player2dpid[ping->body[0]], false);	// reply to it
   }
   else													// else it's returned, so store it.
   {
     ingame.PingTimes[ping->body[0]] = (gameTime2 - PingSend[ping->body[0]]) / 2;
     PingSend[ping->body[0]] = 0;					// note we've recvd it!
   }
-  return TRUE;
+  return true;
 }

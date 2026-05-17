@@ -23,34 +23,34 @@ struct RESEARCH : BASE_STATS
   //									   member of */
   TECH_LEVEL techLevel;			/* technology level of the research topic */
   //	STRING			*pSubGroupName;		/* Text name of the Subgroup to which the research belongs */
-  UWORD subGroup;			/* Subgroup of the item - an iconID from 'Framer' to depict in the button*/
+  uint16_t subGroup;			/* Subgroup of the item - an iconID from 'Framer' to depict in the button*/
 
-  UWORD researchPoints;		/* Number of research points required to 
+  uint16_t researchPoints;		/* Number of research points required to 
 										   complete the research */
-  UDWORD researchPower;		/* Power cost to research */
+  uint32_t researchPower;		/* Power cost to research */
   uint8_t keyTopic;			/* Flag to indicate whether in single player 
 										   this topic must be explicitly enabled*/
   uint8_t storeCount;			/* used to load in the following lists*/
   uint8_t numPRRequired;
   //UDWORD			*pPRList;			/* List of research pre-requisites */
   //needs to be UWORD sized for Patches
-  UWORD* pPRList;			/* List of research pre-requisites */
+  uint16_t* pPRList;			/* List of research pre-requisites */
   //uint8_t			*pPRList;			/* List of research pre-requisites */
   uint8_t numStructures;
   //UDWORD			*pStructList;		/* List of structures that when built would 
-  UWORD* pStructList;		/* List of structures that when built would 
+  uint16_t* pStructList;		/* List of structures that when built would 
 										   enable this research */
   uint8_t numFunctions;
   struct FUNCTION** pFunctionList; /* List of functions that can be performed 
 										   on completion of research */
   uint8_t numRedStructs;
   //UDWORD			*pRedStructs;		/* List of Structures that become redundant */
-  UWORD* pRedStructs;		/* List of Structures that become redundant */
+  uint16_t* pRedStructs;		/* List of Structures that become redundant */
   uint8_t numRedArtefacts;
   COMP_BASE_STATS** pRedArtefacts;	/*List of Artefacts that become redundant */
   uint8_t numStructResults;
   //UDWORD			*pStructureResults;	/*List of Structures that are possible after
-  UWORD* pStructureResults;	/*List of Structures that are possible after
+  uint16_t* pStructureResults;	/*List of Structures that are possible after
 										  this research */
   uint8_t numArteResults;
   COMP_BASE_STATS** pArtefactResults;	/*List of Artefacts that are possible after
@@ -60,16 +60,16 @@ struct RESEARCH : BASE_STATS
 										  above list */
   struct VIEWDATA* pViewData;		/*data used to display a message in the 
 										  Intelligence Screen*/
-  UWORD iconID;				/* the ID from 'Framer' for which graphic to draw in interface*/
+  uint16_t iconID;				/* the ID from 'Framer' for which graphic to draw in interface*/
   BASE_STATS* psStat;            /* A stat used to define which graphic is 
                                            drawn instead of the two fields below*/
   struct iIMDShape* pIMD;		/* the IMD to draw for this research topic */
   struct iIMDShape* pIMD2;		/* the 2nd IMD for base plates/turrets*/
 };
 
-using PLAYER_RESEARCH = struct _player_research
+struct PLAYER_RESEARCH
 {
-  UDWORD currentPoints;			// If the research has been suspended then this value contains the number of points generated at the suspension/cancel point
+  uint32_t currentPoints;			// If the research has been suspended then this value contains the number of points generated at the suspension/cancel point
   // normally it is null  ... on the PSX if we cancel we lose all research so far... so it's not needed
   uint8_t ResearchStatus;			// Bit flags   ...  see below
 

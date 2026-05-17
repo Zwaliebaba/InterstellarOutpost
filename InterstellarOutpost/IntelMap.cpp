@@ -97,24 +97,24 @@
 extern W_SCREEN* psWScreen;
 
 /* Static variables ********************/
-static UDWORD messageID;
-static BOOL immediateMessage = FALSE;
+static uint32_t messageID;
+static bool immediateMessage = false;
 
 //flags whether to open the Intel Screen with a message
-static BOOL playCurrent;
+static bool playCurrent;
 
 /* functions declarations ****************/
-static BOOL intAddMessageForm(BOOL playCurrent);
+static bool intAddMessageForm(bool playCurrent);
 /*Displays the buttons used on the intelligence map */
-static void intDisplayMessageButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+static void intDisplayMessageButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 /*deal with the actual button press - proxMsg is set to true if a proximity 
   button has been pressed*/
-static void intIntelButtonPressed(BOOL proxMsg, UDWORD id);
+static void intIntelButtonPressed(bool proxMsg, uint32_t id);
 
-static void intDisplayPIEView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-static void intDisplayFLICView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-static void intDisplayTEXTView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+static void intDisplayPIEView(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+static void intDisplayFLICView(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+static void intDisplayTEXTView(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 /*********************** VARIABLES ****************************/
 // The current message being displayed
@@ -127,23 +127,23 @@ TEXT_DISPLAY currentTextDisplay;
 #define PAUSEMESSAGE_YOFFSET (0)
 
 /* Add the Intelligence Map widgets to the widget screen */
-BOOL _intAddIntelMap(void)
+bool _intAddIntelMap(void)
 {
   W_FORMINIT sFormInit;
   W_LABINIT sLabInit;
-  BOOL Animate = TRUE;
+  bool Animate = true;
 
   //check playCurrent with psCurrentMsg
   if (psCurrentMsg == nullptr)
-    playCurrent = FALSE;
+    playCurrent = false;
   else
-    playCurrent = TRUE;
+    playCurrent = true;
 
   // Is the form already up?
   if (widgGetFromID(psWScreen,IDINTMAP_FORM) != nullptr)
   {
     intRemoveIntelMapNoAnim();
-    Animate = FALSE;
+    Animate = false;
   }
   else
     audio_StopAll();
@@ -163,7 +163,7 @@ BOOL _intAddIntelMap(void)
       sLabInit.pText = strresGetString(psStringRes, STR_MISC_PAUSED);
       sLabInit.FontID = WFont;
       if (!widgAddLabel(psWScreen, &sLabInit))
-        return FALSE;
+        return false;
     }
 
   //set pause states before putting the interface up
@@ -175,15 +175,15 @@ BOOL _intAddIntelMap(void)
   sFormInit.formID = 0;
   sFormInit.id = IDINTMAP_FORM;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>(INTMAP_X);
-  sFormInit.y = static_cast<SWORD>(INTMAP_Y);
+  sFormInit.x = static_cast<int16_t>(INTMAP_X);
+  sFormInit.y = static_cast<int16_t>(INTMAP_Y);
   sFormInit.width = INTMAP_WIDTH;
   sFormInit.height = INTMAP_HEIGHT;
   // If the window was closed then do open animation.
   if (Animate)
   {
     sFormInit.pDisplay = intOpenPlainForm;
-    sFormInit.disableChildren = TRUE;
+    sFormInit.disableChildren = true;
   }
   else
   // otherwise just recreate it.
@@ -191,23 +191,23 @@ BOOL _intAddIntelMap(void)
 
   //sFormInit.pDisplay = intDisplayPlainForm;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   if (!intAddMessageForm(playCurrent))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 /* Add the Message sub form */
-static BOOL intAddMessageForm(BOOL playCurrent)
+static bool intAddMessageForm(bool playCurrent)
 {
   W_FORMINIT sFormInit;
   W_FORMINIT sBFormInit;
-  UDWORD numButtons, i;
+  uint32_t numButtons, i;
   MESSAGE* psMessage;
   RESEARCH* psResearch;
-  SDWORD BufferID;
+  int32_t BufferID;
 
   /* Add the Message form */
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -252,7 +252,7 @@ static BOOL intAddMessageForm(BOOL playCurrent)
   sFormInit.pTabDisplay = intDisplayTab;
 
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /* Add the message buttons */
   memset(&sBFormInit, 0, sizeof(W_FORMINIT));
@@ -301,7 +301,7 @@ static BOOL intAddMessageForm(BOOL playCurrent)
     sBFormInit.pDisplay = intDisplayMessageButton;
 
     if (!widgAddForm(psWScreen, &sBFormInit))
-      return FALSE;
+      return false;
 
     /* if the current message matches psSelected lock the button */
     if (psMessage == psCurrentMsg)
@@ -338,18 +338,18 @@ static BOOL intAddMessageForm(BOOL playCurrent)
   {
     //is it a proximity message?
     if (psCurrentMsg->type != MSG_PROXIMITY)
-      intIntelButtonPressed(FALSE, messageID);
+      intIntelButtonPressed(false, messageID);
   }
-  return TRUE;
+  return true;
 }
 
 /*Add the 3D world view for the particular message (only research nmessages now) */
-BOOL intAddMessageView(MESSAGE* psMessage)
+bool intAddMessageView(MESSAGE* psMessage)
 {
   W_FORMINIT sFormInit;
   W_BUTINIT sButInit;
   W_LABINIT sLabInit;
-  BOOL Animate = FALSE;
+  bool Animate = false;
   RESEARCH* psResearch;
 
   ASSERT_TEXT(psMessage->type == MSG_RESEARCH, "intAddMessageView: invalid message type");
@@ -357,8 +357,8 @@ BOOL intAddMessageView(MESSAGE* psMessage)
   // Is the form already up?
   if (widgGetFromID(psWScreen,IDINTMAP_MSGVIEW) != nullptr)
   {
-    intRemoveMessageView(FALSE);
-    Animate = FALSE;
+    intRemoveMessageView(false);
+    Animate = false;
   }
 
   /* Add the base form */
@@ -369,28 +369,28 @@ BOOL intAddMessageView(MESSAGE* psMessage)
   //size and position depends on the type of message - ONLY RESEARCH now
   sFormInit.width = INTMAP_RESEARCHWIDTH;
   sFormInit.height = INTMAP_RESEARCHHEIGHT;
-  sFormInit.x = static_cast<SWORD>(INTMAP_RESEARCHX);
-  sFormInit.y = static_cast<SWORD>(INTMAP_RESEARCHY);
+  sFormInit.x = static_cast<int16_t>(INTMAP_RESEARCHX);
+  sFormInit.y = static_cast<int16_t>(INTMAP_RESEARCHY);
 
   // If the window was closed then do open animation.
   if (Animate)
   {
     sFormInit.pDisplay = intOpenPlainForm;
-    sFormInit.disableChildren = TRUE;
+    sFormInit.disableChildren = true;
   }
   else
   // otherwise just display it.
     sFormInit.pDisplay = intDisplayPlainForm;
 
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /* Add the close box */
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDINTMAP_MSGVIEW;
   sButInit.id = IDINTMAP_CLOSE;
   sButInit.style = WBUT_PLAIN;
-  sButInit.x = static_cast<SWORD>(sFormInit.width - OPT_GAP - CLOSE_SIZE);
+  sButInit.x = static_cast<int16_t>(sFormInit.width - OPT_GAP - CLOSE_SIZE);
   sButInit.y = OPT_GAP;
   sButInit.width = CLOSE_SIZE;
   sButInit.height = CLOSE_SIZE;
@@ -398,7 +398,7 @@ BOOL intAddMessageView(MESSAGE* psMessage)
   sButInit.pDisplay = intDisplayImageHilight;
   sButInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_CLOSEHILIGHT, IMAGE_CLOSE);
   if (!widgAddButton(psWScreen, &sButInit))
-    return FALSE;
+    return false;
 
   /*add the Label for the title box*/
   memset(&sLabInit, 0, sizeof(W_LABINIT));
@@ -421,7 +421,7 @@ BOOL intAddMessageView(MESSAGE* psMessage)
 
   sLabInit.FontID = WFont;
   if (!widgAddLabel(psWScreen, &sLabInit))
-    return FALSE;
+    return false;
 
   /*Add the PIE box*/
 
@@ -436,7 +436,7 @@ BOOL intAddMessageView(MESSAGE* psMessage)
   sFormInit.pDisplay = intDisplayPIEView;
   sFormInit.pUserData = static_cast<void*>(psMessage);
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /*Add the Flic box */
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -450,7 +450,7 @@ BOOL intAddMessageView(MESSAGE* psMessage)
   sFormInit.pDisplay = intDisplayFLICView;
   sFormInit.pUserData = static_cast<void*>(psMessage);
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /*Add the text box*/
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -464,26 +464,26 @@ BOOL intAddMessageView(MESSAGE* psMessage)
   sFormInit.pDisplay = intDisplayTEXTView;
   sFormInit.pUserData = static_cast<void*>(psMessage);
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 /* Process return codes from the Intelligence Map */
-void intProcessIntelMap(UDWORD id)
+void intProcessIntelMap(uint32_t id)
 {
   if (id >= IDINTMAP_MSGSTART && id <= IDINTMAP_MSGEND)
-    intIntelButtonPressed(FALSE, id);
+    intIntelButtonPressed(false, id);
   else if (id == IDINTMAP_CLOSE)
   {
     //if close button pressed on 3D View then close the view only
     psCurrentMsg = nullptr;
-    intRemoveMessageView(TRUE);
+    intRemoveMessageView(true);
   }
 }
 
 // Add all the Video Sequences for a message 
-void StartMessageSequences(MESSAGE* psMessage, BOOL Start)
+void StartMessageSequences(MESSAGE* psMessage, bool Start)
 {
   //should never have a proximity message here
   if (psMessage->type == MSG_PROXIMITY)
@@ -496,13 +496,13 @@ void StartMessageSequences(MESSAGE* psMessage, BOOL Start)
   }
 }
 
-UDWORD ButtonPresses = 0;
+uint32_t ButtonPresses = 0;
 
 /* 
 deal with the actual button press - proxMsg is set to true if a proximity 
 button has been pressed
 */
-void _intIntelButtonPressed(BOOL proxMsg, UDWORD id)
+void _intIntelButtonPressed(bool proxMsg, uint32_t id)
 {
   MESSAGE* psMessage;
   //, i;
@@ -510,13 +510,13 @@ void _intIntelButtonPressed(BOOL proxMsg, UDWORD id)
 
   UNUSEDPARAMETER(proxMsg);
 
-  ASSERT_TEXT(proxMsg = TRUE, "intIntelButtonPressed: Shouldn't be able to get a proximity message!");
+  ASSERT_TEXT(proxMsg = true, "intIntelButtonPressed: Shouldn't be able to get a proximity message!");
 
   /* message button has been pressed - clear the old button and messageView*/
   if (messageID != 0)
   {
     widgSetButtonState(psWScreen, messageID, 0);
-    intRemoveMessageView(FALSE);
+    intRemoveMessageView(false);
     psCurrentMsg = nullptr;
     //initTextDisplay(psCurrentMsg, WFont, 255);
   }
@@ -527,7 +527,7 @@ void _intIntelButtonPressed(BOOL proxMsg, UDWORD id)
   messageID = id;
 
   //Find the message for the new button */
-  UDWORD currID = IDINTMAP_MSGSTART;
+  uint32_t currID = IDINTMAP_MSGSTART;
   for (psMessage = apsMessages[selectedPlayer]; psMessage; psMessage = psMessage->psNext)
     if (psMessage->type != MSG_PROXIMITY)
     {
@@ -543,7 +543,7 @@ void _intIntelButtonPressed(BOOL proxMsg, UDWORD id)
     psCurrentMsg = psMessage;
 
     //set the read flag
-    psCurrentMsg->read = TRUE;
+    psCurrentMsg->read = true;
 
     //should never have a proximity message
     if (psMessage->type == MSG_PROXIMITY)
@@ -599,7 +599,7 @@ void intCleanUpIntelMap(void)
       removeMessage(psMessage, selectedPlayer);
   }
   resetIntelligencePauseState();
-  immediateMessage = FALSE;
+  immediateMessage = false;
 }
 
 /* Remove the Intelligence Map widgets from the screen */
@@ -608,14 +608,14 @@ void intRemoveIntelMap(void)
   //remove 3dView if still there
   WIDGET* Widg = widgGetFromID(psWScreen,IDINTMAP_MSGVIEW);
   if (Widg)
-    intRemoveMessageView(FALSE);
+    intRemoveMessageView(false);
 
   // Start the window close animation.
   W_TABFORM* Form = (W_TABFORM*)widgGetFromID(psWScreen,IDINTMAP_FORM);
   Form->display = intClosePlainForm;
-  Form->disableChildren = TRUE;
+  Form->disableChildren = true;
   Form->pUserData = static_cast<void*>(0);	// Used to signal when the close anim has finished.
-  ClosingIntelMap = TRUE;
+  ClosingIntelMap = true;
   //remove the text label
   widgDelete(psWScreen, IDINTMAP_PAUSELABEL);
 
@@ -628,7 +628,7 @@ void intRemoveIntelMapNoAnim(void)
   //remove 3dView if still there
   WIDGET* Widg = widgGetFromID(psWScreen,IDINTMAP_MSGVIEW);
   if (Widg)
-    intRemoveMessageView(FALSE);
+    intRemoveMessageView(false);
   //remove main Intelligence screen
   widgDelete(psWScreen, IDINTMAP_FORM);
   //remove the text label
@@ -638,7 +638,7 @@ void intRemoveIntelMapNoAnim(void)
 }
 
 /* Remove the Message View from the Intelligence screen */
-void intRemoveMessageView(BOOL animated)
+void intRemoveMessageView(bool animated)
 {
   //remove 3dView if still there
   W_TABFORM* Form = (W_TABFORM*)widgGetFromID(psWScreen,IDINTMAP_MSGVIEW);
@@ -649,9 +649,9 @@ void intRemoveMessageView(BOOL animated)
       widgDelete(psWScreen, IDINTMAP_CLOSE);
       // Start the window close animation.
       Form->display = intClosePlainForm;
-      Form->disableChildren = TRUE;
+      Form->disableChildren = true;
       Form->pUserData = static_cast<void*>(0);	// Used to signal when the close anim has finished.
-      ClosingMessageView = TRUE;
+      ClosingMessageView = true;
     }
     else
     {
@@ -662,20 +662,20 @@ void intRemoveMessageView(BOOL animated)
 }
 
 /*Displays the buttons used on the intelligence map */
-void intDisplayMessageButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void intDisplayMessageButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
   auto psButton = (W_CLICKFORM*)psWidget;
   auto psBuffer = static_cast<RENDERED_BUTTON*>(psButton->pUserData);
-  UDWORD IMDType = 0;
-  SDWORD image = -1;
+  uint32_t IMDType = 0;
+  int32_t image = -1;
   RESEARCH* pResearch = nullptr;
   BASE_STATS* psResGraphic = nullptr;
-  BOOL MovieButton = FALSE;
+  bool MovieButton = false;
 
-  OpenButtonRender(static_cast<UWORD>(xOffset + psButton->x), static_cast<UWORD>(yOffset + psButton->y), psButton->width, psButton->height);
+  OpenButtonRender(static_cast<uint16_t>(xOffset + psButton->x), static_cast<uint16_t>(yOffset + psButton->y), psButton->width, psButton->height);
 
-  UDWORD Down = psButton->state & (WBUTS_DOWN | WBUTS_CLICKLOCK);
-  BOOL Hilight = psButton->state & WBUTS_HILITE;
+  uint32_t Down = psButton->state & (WBUTS_DOWN | WBUTS_CLICKLOCK);
+  bool Hilight = psButton->state & WBUTS_HILITE;
 
   // Get the object associated with this widget.
   MESSAGE* psMsg = static_cast<MESSAGE*>(psBuffer->Data);
@@ -699,7 +699,7 @@ void intDisplayMessageButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
         }
         else
         {
-          UDWORD compID = StatIsComponent(pResearch->psStat);
+          uint32_t compID = StatIsComponent(pResearch->psStat);
           if (compID != COMP_UNKNOWN)
           {
             //this defines how the button is drawn
@@ -721,11 +721,11 @@ void intDisplayMessageButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
       break;
     case MSG_CAMPAIGN:
       image = IMAGE_INTEL_CAMPAIGN;
-      MovieButton = TRUE;
+      MovieButton = true;
       break;
     case MSG_MISSION:
       image = IMAGE_INTEL_MISSION;
-      MovieButton = TRUE;
+      MovieButton = true;
       break;
     default: Fatal("Unknown message type");
       return;
@@ -739,7 +739,7 @@ void intDisplayMessageButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
 
     //do we have the same icon for the top right hand corner?
     if (image > 0)
-      RenderToButton(IntImages, static_cast<UWORD>(image), psResGraphic, selectedPlayer, psBuffer, Down, IMDType,TOPBUTTON);
+      RenderToButton(IntImages, static_cast<uint16_t>(image), psResGraphic, selectedPlayer, psBuffer, Down, IMDType,TOPBUTTON);
     else
       RenderToButton(nullptr, 0, pResearch, selectedPlayer, psBuffer, Down, IMDType,TOPBUTTON); //ajl, changed from 0 to selectedPlayer
   }
@@ -751,10 +751,10 @@ void intDisplayMessageButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
       if (MovieButton)
         // draw the button with the relevant image, don't add Down to the image ID if it's
         // a movie button.
-        RenderImageToButton(IntImages, static_cast<UWORD>(image), psBuffer, Down,TOPBUTTON);
+        RenderImageToButton(IntImages, static_cast<uint16_t>(image), psBuffer, Down,TOPBUTTON);
       else
         //draw the button with the relevant image
-        RenderImageToButton(IntImages, static_cast<UWORD>(image + Down), psBuffer, Down,TOPBUTTON);
+        RenderImageToButton(IntImages, static_cast<uint16_t>(image + Down), psBuffer, Down,TOPBUTTON);
     }
   }
 
@@ -770,7 +770,7 @@ void intDisplayMessageButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
 }
 
 /* displays the PIE view for the current message */
-void intDisplayPIEView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void intDisplayPIEView(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
   auto Form = (W_TABFORM*)psWidget;
   auto psMessage = static_cast<MESSAGE*>(Form->pUserData);
@@ -782,15 +782,15 @@ void intDisplayPIEView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 
   if (psMessage && psMessage->pViewData)
   {
-    UDWORD x0 = xOffset + Form->x;
-    UDWORD y0 = yOffset + Form->y;
-    UDWORD x1 = x0 + Form->width;
-    UDWORD y1 = y0 + Form->height;
+    uint32_t x0 = xOffset + Form->x;
+    uint32_t y0 = yOffset + Form->y;
+    uint32_t x1 = x0 + Form->width;
+    uint32_t y1 = y0 + Form->height;
 
     //moved from after close render
     RenderWindowFrame(&FrameNormal, x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2);
 
-    OpenButtonRender(static_cast<UWORD>(xOffset + Form->x), static_cast<UWORD>(yOffset + Form->y), Form->width, Form->height);
+    OpenButtonRender(static_cast<uint16_t>(xOffset + Form->x), static_cast<uint16_t>(yOffset + Form->y), Form->width, Form->height);
 
     if (((VIEWDATA*)psMessage->pViewData)->type != VIEW_RES)
     {
@@ -802,14 +802,14 @@ void intDisplayPIEView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
     CloseButtonRender();
 
     //draw image icon in top left of window
-    SWORD image = static_cast<SWORD>(getResearchForMsg((VIEWDATA*)psMessage->pViewData)->iconID);
+    int16_t image = static_cast<int16_t>(getResearchForMsg((VIEWDATA*)psMessage->pViewData)->iconID);
     if (image > 0)
       iV_DrawTransImage(IntImages, image, x0, y0);
   }
 }
 
 /* displays the FLIC view for the current message */
-void intDisplayFLICView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void intDisplayFLICView(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
   auto Form = (W_TABFORM*)psWidget;
   auto psMessage = static_cast<MESSAGE*>(Form->pUserData);
@@ -821,7 +821,7 @@ void intDisplayFLICView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 
   if (psMessage && psMessage->pViewData)
   {
-    OpenButtonRender(static_cast<UWORD>(xOffset + Form->x), static_cast<UWORD>(yOffset + Form->y), Form->width, Form->height);
+    OpenButtonRender(static_cast<uint16_t>(xOffset + Form->x), static_cast<uint16_t>(yOffset + Form->y), Form->width, Form->height);
 
     if (((VIEWDATA*)psMessage->pViewData)->type != VIEW_RES)
     {
@@ -832,18 +832,18 @@ void intDisplayFLICView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 }
 
 /* displays the TEXT view for the current message */
-void intDisplayTEXTView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void intDisplayTEXTView(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
   auto Form = (W_TABFORM*)psWidget;
   auto psMessage = static_cast<MESSAGE*>(Form->pUserData);
-  UDWORD linePitch;
+  uint32_t linePitch;
   UNUSEDPARAMETER(pColours);
 
-  UDWORD x0 = xOffset + Form->x;
-  UDWORD y0 = yOffset + Form->y;
-  UDWORD x1 = x0 + Form->width;
-  UDWORD y1 = y0 + Form->height;
-  UDWORD ty = y0;
+  uint32_t x0 = xOffset + Form->x;
+  uint32_t y0 = yOffset + Form->y;
+  uint32_t x1 = x0 + Form->width;
+  uint32_t y1 = y0 + Form->height;
+  uint32_t ty = y0;
 
   RenderWindowFrame(&FrameNormal, x0, y0, x1 - x0, y1 - y0);
 
@@ -859,7 +859,7 @@ void intDisplayTEXTView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 
     iV_SetTextColour(iV_PaletteNearestColour(255, 255, 255));
     //add each message
-    for (UDWORD i = 0; i < ((VIEWDATA*)psMessage->pViewData)->numText; i++)
+    for (uint32_t i = 0; i < ((VIEWDATA*)psMessage->pViewData)->numText; i++)
     {
       //check haven't run out of room first!
       if (i * linePitch > Form->height)
@@ -888,13 +888,13 @@ void setIntelligencePauseState(void)
   if (!bMultiPlayer)
   {
     gameTimeStop();
-    setGameUpdatePause(TRUE);
+    setGameUpdatePause(true);
     if (!bInTutorial)
     {	// Don't pause the scripts or the console if the tutorial is running.
-      setScriptPause(TRUE);
-      setConsolePause(TRUE);
+      setScriptPause(true);
+      setConsolePause(true);
     }
-    setScrollPause(TRUE);
+    setScrollPause(true);
   }
 }
 
@@ -903,11 +903,11 @@ void resetIntelligencePauseState(void)
 {
   if (!bMultiPlayer)
   {
-    setGameUpdatePause(FALSE);
+    setGameUpdatePause(false);
     if (!bInTutorial)
-      setScriptPause(FALSE);
-    setScrollPause(FALSE);
-    setConsolePause(FALSE);
+      setScriptPause(false);
+    setScrollPause(false);
+    setConsolePause(false);
     gameTimeStart();
   }
 }
@@ -918,21 +918,21 @@ void displayImmediateMessage(MESSAGE* psMessage)
 
   // Need to unload the research strings because the movies need the memory.
 
-  StartMessageSequences(psMessage,TRUE);
+  StartMessageSequences(psMessage,true);
 }
 
 // return whether a message is immediate
-BOOL messageIsImmediate(void) { return immediateMessage; }
+bool messageIsImmediate(void) { return immediateMessage; }
 
 /*sets the flag*/
-void setMessageImmediate(BOOL state) { immediateMessage = state; }
+void setMessageImmediate(bool state) { immediateMessage = state; }
 
-BOOL intAddIntelMap(void)
+bool intAddIntelMap(void)
 {
   return _intAddIntelMap();
 }
 
-void intIntelButtonPressed(BOOL proxMsg, UDWORD id)
+void intIntelButtonPressed(bool proxMsg, uint32_t id)
 {
   _intIntelButtonPressed(proxMsg, id);
 }

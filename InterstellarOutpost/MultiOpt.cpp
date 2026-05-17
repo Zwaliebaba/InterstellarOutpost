@@ -35,30 +35,30 @@ extern void stopJoining(void);
 // ////////////////////////////////////////////////////////////////////////////
 // Local Functions
 
-void sendOptions(DPID dest, UDWORD player);
+void sendOptions(DPID dest, uint32_t player);
 void recvOptions(NETMSG* pMsg);
-static BOOL dMatchInit(void);
-static BOOL campInit(void);
-BOOL hostCampaign(char* sGame, char* sPlayer);
-BOOL joinCampaign(UDWORD gameNumber, char* playername);
-BOOL LobbyLaunched(void);
+static bool dMatchInit(void);
+static bool campInit(void);
+bool hostCampaign(char* sGame, char* sPlayer);
+bool joinCampaign(uint32_t gameNumber, char* playername);
+bool LobbyLaunched(void);
 void playerResponding(void);
-BOOL multiInitialize(void);		//only once.
-BOOL lobbyInitialize(void);		//only once.
-BOOL sendLeavingMsg(void);
-BOOL multiShutdown(void);
-BOOL addTemplate(UDWORD player, DROID_TEMPLATE* psNew);
-BOOL addTemplateSet(UDWORD from, UDWORD to);
-BOOL copyTemplateSet(UDWORD from, UDWORD to);
-BOOL multiGameInit(void);		// every game
-BOOL multiGameShutdown(void);
+bool multiInitialize(void);		//only once.
+bool lobbyInitialize(void);		//only once.
+bool sendLeavingMsg(void);
+bool multiShutdown(void);
+bool addTemplate(uint32_t player, DROID_TEMPLATE* psNew);
+bool addTemplateSet(uint32_t from, uint32_t to);
+bool copyTemplateSet(uint32_t from, uint32_t to);
+bool multiGameInit(void);		// every game
+bool multiGameShutdown(void);
 
 // ////////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////////////////////////
 
 // send complete game info set!
 // dpid == 0 for no new players.
-void sendOptions(DPID dest, UDWORD play)
+void sendOptions(DPID dest, uint32_t play)
 {
   NETMSG m;
   uint8_t checkval;
@@ -92,8 +92,8 @@ void sendOptions(DPID dest, UDWORD play)
   m.size += sizeof(ingame.numStructureLimits);
   if (ingame.numStructureLimits)
   {
-    memcpy(&(m.body[m.size]), ingame.pStructureLimits, ingame.numStructureLimits * (sizeof(uint8_t) + sizeof(UDWORD)));
-    m.size = static_cast<UWORD>(m.size + ingame.numStructureLimits * (sizeof(uint8_t) + sizeof(UDWORD)));
+    memcpy(&(m.body[m.size]), ingame.pStructureLimits, ingame.numStructureLimits * (sizeof(uint8_t) + sizeof(uint32_t)));
+    m.size = static_cast<uint16_t>(m.size + ingame.numStructureLimits * (sizeof(uint8_t) + sizeof(uint32_t)));
   }
 
   //
@@ -101,11 +101,11 @@ void sendOptions(DPID dest, UDWORD play)
   //
 
   m.type = NET_OPTIONS;				// send it.
-  NETbcast(&m,TRUE);
+  NETbcast(&m,true);
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-BOOL checkGameWdg(CHAR* nm)
+bool checkGameWdg(CHAR* nm)
 {
   LEVEL_DATASET* lev;
 
@@ -119,11 +119,11 @@ BOOL checkGameWdg(CHAR* nm)
   while (lev)
   {
     if (strcmp(lev->pName, nm) == 0)
-      return TRUE;
+      return true;
     lev = lev->psNext;
   }
 
-  return FALSE;
+  return false;
 }
 
 void loadMapPreview(void);
@@ -132,7 +132,7 @@ void loadMapPreview(void);
 // options for a game. (usually recvd in frontend)
 void recvOptions(NETMSG* pMsg)
 {
-  UDWORD pos = 0, play, id;
+  uint32_t pos = 0, play, id;
   DPID newPl;
   uint8_t checkval;
 
@@ -187,8 +187,8 @@ void recvOptions(NETMSG* pMsg)
   pos += sizeof(ingame.numStructureLimits);
   if (ingame.numStructureLimits)
   {
-    ingame.pStructureLimits = static_cast<uint8_t*>(malloc(ingame.numStructureLimits*(sizeof(UDWORD)+sizeof(uint8_t))));	// malloc some room
-    memcpy(ingame.pStructureLimits, &(pMsg->body[pos]), ingame.numStructureLimits * (sizeof(UDWORD) + sizeof(uint8_t)));
+    ingame.pStructureLimits = static_cast<uint8_t*>(malloc(ingame.numStructureLimits*(sizeof(uint32_t)+sizeof(uint8_t))));	// malloc some room
+    memcpy(ingame.pStructureLimits, &(pMsg->body[pos]), ingame.numStructureLimits * (sizeof(uint32_t) + sizeof(uint8_t)));
   }
 
   // process
@@ -199,7 +199,7 @@ void recvOptions(NETMSG* pMsg)
       // it's us thats new
       selectedPlayer = play;							// select player
       NETplayerInfo(nullptr);							// get player info	
-      powerCalculated = FALSE;						// turn off any power requirements.
+      powerCalculated = false;						// turn off any power requirements.
     }
     else
     // someone else is joining.
@@ -218,7 +218,7 @@ void recvOptions(NETMSG* pMsg)
     NetAdd(m, 0, NetPlay.dpidPlayer);
     m.type = NET_REQUESTMAP;
     m.size = 4;
-    NETbcast(&m,TRUE);
+    NETbcast(&m,true);
     addConsoleMessage("MAP REQUESTED!", DEFAULT_JUSTIFY);
   }
   else
@@ -227,10 +227,10 @@ void recvOptions(NETMSG* pMsg)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Host Campaign.
-BOOL hostCampaign(char* sGame, char* sPlayer)
+bool hostCampaign(char* sGame, char* sPlayer)
 {
   PLAYERSTATS playerStats;
-  UDWORD pl, numpl, i, j;
+  uint32_t pl, numpl, i, j;
 
   freeMessages();
   if (!NetPlay.bLobbyLaunched)
@@ -251,13 +251,13 @@ BOOL hostCampaign(char* sGame, char* sPlayer)
   player2dpid[pl] = NetPlay.dpidPlayer;				// add ourselves to the array.
   selectedPlayer = pl;
 
-  ingame.localJoiningInProgress = TRUE;
-  ingame.JoiningInProgress[selectedPlayer] = TRUE;
-  bMultiPlayer = TRUE;								// enable messages
+  ingame.localJoiningInProgress = true;
+  ingame.JoiningInProgress[selectedPlayer] = true;
+  bMultiPlayer = true;								// enable messages
 
   loadMultiStats(sPlayer, &playerStats);				// stats stuff
-  setMultiStats(NetPlay.dpidPlayer, playerStats,FALSE);
-  setMultiStats(NetPlay.dpidPlayer, playerStats,TRUE);
+  setMultiStats(NetPlay.dpidPlayer, playerStats,false);
+  setMultiStats(NetPlay.dpidPlayer, playerStats,true);
 
   if (!NetPlay.bComms)
   {
@@ -276,13 +276,13 @@ BOOL hostCampaign(char* sGame, char* sPlayer)
         for (i = 0; player2dpid[i] != 0; i++);
         player2dpid[i] = NetPlay.players[j].dpid;
       }
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Join Campaign 
 
-BOOL joinCampaign(UDWORD gameNumber, char* sPlayer)
+bool joinCampaign(uint32_t gameNumber, char* sPlayer)
 {
   PLAYERSTATS playerStats;
 
@@ -291,50 +291,50 @@ BOOL joinCampaign(UDWORD gameNumber, char* sPlayer)
     //		game.type = CAMPAIGN;
     if (!NetPlay.bLobbyLaunched)
       NETjoinGame(NetPlay.games[gameNumber].desc.guidInstance, sPlayer);	// join 
-    ingame.localJoiningInProgress = TRUE;
+    ingame.localJoiningInProgress = true;
 
     loadMultiStats(sPlayer, &playerStats);
-    setMultiStats(NetPlay.dpidPlayer, playerStats,FALSE);
-    setMultiStats(NetPlay.dpidPlayer, playerStats,TRUE);
-    return FALSE;
+    setMultiStats(NetPlay.dpidPlayer, playerStats,false);
+    setMultiStats(NetPlay.dpidPlayer, playerStats,true);
+    return false;
   }
 
-  bMultiPlayer = TRUE;
-  return TRUE;
+  bMultiPlayer = true;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Lobby launched. fires the correct routine when the game was lobby launched.
-BOOL LobbyLaunched(void)
+bool LobbyLaunched(void)
 {
-  UDWORD i;
+  uint32_t i;
   PLAYERSTATS pl = {0};
 
   // set the player info as soon as possible to avoid screwy scores appearing elsewhere.
   NETplayerInfo(nullptr);
-  NETfindGame(TRUE);
+  NETfindGame(true);
 
   for (i = 0; (i < MAX_PLAYERS) && (NetPlay.players[i].dpid != NetPlay.dpidPlayer); i++);
 
   if (!loadMultiStats(NetPlay.players[i].name, &pl))
-    return FALSE;									// cheating was detected, so fail.
+    return false;									// cheating was detected, so fail.
 
-  setMultiStats(NetPlay.dpidPlayer, pl,FALSE);
-  setMultiStats(NetPlay.dpidPlayer, pl,TRUE);
+  setMultiStats(NetPlay.dpidPlayer, pl,false);
+  setMultiStats(NetPlay.dpidPlayer, pl,true);
 
   // setup text boxes on multiplay screen.
   strcpy(sPlayer, NetPlay.players[i].name);
   strcpy(game.name, NetPlay.games[0].name);
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Init and shutdown routines 
-BOOL lobbyInitialize(void)
+bool lobbyInitialize(void)
 {
-  if (!NETinit(WARZONEGUID,TRUE))								// initialise, may change guid.
-    return FALSE;
+  if (!NETinit(WARZONEGUID,true))								// initialise, may change guid.
+    return false;
 
 #ifndef COVERMOUNT
   // setup the encryption key 
@@ -358,27 +358,27 @@ BOOL lobbyInitialize(void)
 
 #ifndef MULTIDEMO
 #ifdef COVERMOUNT
-		return FALSE;
+		return false;
 #endif
 #endif
     if (!LobbyLaunched())
-      return FALSE;
+      return false;
   }
-  return TRUE;
+  return true;
 }
 
-BOOL multiInitialize(void)
+bool multiInitialize(void)
 {
   // NET AUDIO CAPTURE 
   NETinitAudioCapture();
   NETinitPlaybackBuffer(audio_GetDirectSoundObj());			// pass in a dsound pointer to use.
 
-  return TRUE;  // use the menus dumbass.
+  return true;  // use the menus dumbass.
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // say goodbye to everyone else
-BOOL sendLeavingMsg(void)
+bool sendLeavingMsg(void)
 {
   NETMSG m;
   // send a leaving message, This resolves a problem with tcpip which
@@ -387,14 +387,14 @@ BOOL sendLeavingMsg(void)
   NetAdd(m, 4, ((uint8_t)NetPlay.bHost));
   m.size = 5;
   m.type = NET_LEAVING;
-  NETbcast(&m,TRUE);
+  NETbcast(&m,true);
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // called in Init.c to shutdown the whole netgame gubbins.
-BOOL multiShutdown(void)
+bool multiShutdown(void)
 {
   FORCE_MEMBER* pF;
 
@@ -415,13 +415,13 @@ BOOL multiShutdown(void)
     free(ingame.pStructureLimits);
   }
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // copy tempates from one player to another.
 
-BOOL addTemplate(UDWORD player, DROID_TEMPLATE* psNew)
+bool addTemplate(uint32_t player, DROID_TEMPLATE* psNew)
 {
   DROID_TEMPLATE* psTempl = NEW DROID_TEMPLATE();
 
@@ -434,28 +434,28 @@ BOOL addTemplate(UDWORD player, DROID_TEMPLATE* psNew)
   psTempl->psNext = apsDroidTemplates[player];
   apsDroidTemplates[player] = psTempl;
 
-  return TRUE;
+  return true;
 }
 
-BOOL addTemplateSet(UDWORD from, UDWORD to)
+bool addTemplateSet(uint32_t from, uint32_t to)
 {
   DROID_TEMPLATE* psCurr;
 
   if (from == to)
-    return TRUE;
+    return true;
 
   for (psCurr = apsDroidTemplates[from]; psCurr; psCurr = psCurr->psNext)
     addTemplate(to, psCurr);
 
-  return TRUE;
+  return true;
 }
 
-BOOL copyTemplateSet(UDWORD from, UDWORD to)
+bool copyTemplateSet(uint32_t from, uint32_t to)
 {
   DROID_TEMPLATE* psTempl;
 
   if (from == to)
-    return TRUE;
+    return true;
 
   while (apsDroidTemplates[to])				// clear the old template out.
   {
@@ -469,9 +469,9 @@ BOOL copyTemplateSet(UDWORD from, UDWORD to)
 
 // ////////////////////////////////////////////////////////////////////////////
 // setup templates
-BOOL multiTemplateSetup()
+bool multiTemplateSetup()
 {
-  UDWORD player, pcPlayer;
+  uint32_t player, pcPlayer;
   CHAR sTemp[256];
 
   if (game.type == CAMPAIGN && game.base == CAMP_WALLS)
@@ -546,19 +546,19 @@ BOOL multiTemplateSetup()
       break;
   }
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // remove structures from map before campaign play.
-BOOL cleanMap(UDWORD player)
+bool cleanMap(uint32_t player)
 {
-  BOOL firstFact, firstRes;
+  bool firstFact, firstRes;
 
-  bMultiPlayer = FALSE;
+  bMultiPlayer = false;
 
-  firstFact = TRUE;
-  firstRes = TRUE;
+  firstFact = true;
+  firstRes = true;
 
   // reverse so we always remove the last object. re-reverse afterwards.
   //	reverseObjectList((BASE_OBJECT**)&apsStructLists[player]);	
@@ -567,7 +567,7 @@ BOOL cleanMap(UDWORD player)
   {
     case CAMP_CLEAN:									//clean map
       while (apsStructLists[player])					//strip away structures.
-        removeStruct(apsStructLists[player].front(), TRUE);
+        removeStruct(apsStructLists[player].front(), true);
       {													// remove all but construction droids.
         std::vector<DROID*> snapshot(apsDroidLists[player].begin(), apsDroidLists[player].end());
         for (DROID* psD : snapshot)
@@ -587,7 +587,7 @@ BOOL cleanMap(UDWORD player)
             REF_DEFENSE) || (psStruct->pStructureType->type == REF_BLASTDOOR) || (psStruct->pStructureType->type == REF_CYBORG_FACTORY) || (psStruct->
             pStructureType->type == REF_COMMAND_CONTROL))
           {
-            removeStruct(psStruct, TRUE);
+            removeStruct(psStruct, true);
           }
 
           else if ((psStruct->pStructureType->type == REF_FACTORY) || (psStruct->pStructureType->type == REF_RESEARCH) || (psStruct->pStructureType->
@@ -595,10 +595,10 @@ BOOL cleanMap(UDWORD player)
           {
             if (psStruct->pStructureType->type == REF_FACTORY)
             {
-              if (firstFact == TRUE)
+              if (firstFact == true)
               {
-                firstFact = FALSE;
-                removeStruct(psStruct, TRUE);
+                firstFact = false;
+                removeStruct(psStruct, true);
               }
               else	// don't delete, just rejig!
               {
@@ -609,16 +609,16 @@ BOOL cleanMap(UDWORD player)
                     asFuncList[0])->productionOutput);
 
                   psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
-                  psStruct->body = static_cast<UWORD>(structureBody(psStruct));
+                  psStruct->body = static_cast<uint16_t>(structureBody(psStruct));
                 }
               }
             }
             else if (psStruct->pStructureType->type == REF_RESEARCH)
             {
-              if (firstRes == TRUE)
+              if (firstRes == true)
               {
-                firstRes = FALSE;
-                removeStruct(psStruct, TRUE);
+                firstRes = false;
+                removeStruct(psStruct, true);
               }
               else
               {
@@ -628,7 +628,7 @@ BOOL cleanMap(UDWORD player)
                   ((RESEARCH_FACILITY*)psStruct->pFunctionality)->researchPoints = ((RESEARCH_FUNCTION*)psStruct->pStructureType->asFuncList[0])->
                       researchPoints;
                   psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
-                  psStruct->body = static_cast<UWORD>(structureBody(psStruct));
+                  psStruct->body = static_cast<uint16_t>(structureBody(psStruct));
                 }
               }
             }
@@ -641,7 +641,7 @@ BOOL cleanMap(UDWORD player)
                 ((POWER_GEN*)psStruct->pFunctionality)->multiplier += ((POWER_GEN_FUNCTION*)psStruct->pStructureType->asFuncList[0])->powerMultiplier;
 
                 psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
-                psStruct->body = static_cast<UWORD>(structureBody(psStruct));
+                psStruct->body = static_cast<uint16_t>(structureBody(psStruct));
               }
             }
           }
@@ -657,8 +657,8 @@ BOOL cleanMap(UDWORD player)
   // rerev list to get back to normal.
   //	reverseObjectList((BASE_OBJECT**)&apsStructLists[player]);
 
-  bMultiPlayer = TRUE;
-  return TRUE;
+  bMultiPlayer = true;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -732,11 +732,11 @@ static BOOL dMatchInit()
 */
 // ////////////////////////////////////////////////////////////////////////////
 // setup a campaign game
-static BOOL campInit()
+static bool campInit()
 {
-  UDWORD player;
+  uint32_t player;
   uint8_t newPlayerArray[MAX_PLAYERS];
-  UDWORD i, j;
+  uint32_t i, j;
 
   // if this is from a savegame, stop here!
   if ((getSaveGameType() == GTYPE_SAVE_START) || (getSaveGameType() == GTYPE_SAVE_MIDMISSION))
@@ -747,7 +747,7 @@ static BOOL campInit()
     intRemoveReticule();
     intAddReticule();
 
-    return TRUE;
+    return true;
   }
 
   // for each player, if it's a skirmish then assign a player or clear it off.
@@ -762,12 +762,12 @@ static BOOL campInit()
         for (; isHumanPlayer(j) && j < MAX_PLAYERS; j++);
         if (j != MAX_PLAYERS)
         {
-          clearPlayer(j,TRUE,FALSE);
+          clearPlayer(j,true,false);
           newPlayerArray[j] = 0;
           j++; // dont do this one again.
         }
       }
-      else if (game.skDiff[i] == UBYTE_MAX)		// human player.
+      else if (game.skDiff[i] == UINT8_MAX)		// human player.
       {
         // do nothing.
       }
@@ -782,7 +782,7 @@ static BOOL campInit()
   for (player = 0; player < game.maxPlayers; player++)			// clean up only to the player limit for this map..
   {
     if ((!isHumanPlayer(player)) && game.type != SKIRMISH)	// strip away unused players
-      clearPlayer(player,TRUE,TRUE);
+      clearPlayer(player,true,true);
 
     cleanMap(player);
   }
@@ -790,7 +790,7 @@ static BOOL campInit()
   // optionally remove other computer players.
   if (((game.type == TEAMPLAY || game.type == CAMPAIGN) && !game.bComputerPlayers) || (game.type == SKIRMISH))
     for (player = game.maxPlayers; player < MAX_PLAYERS; player++)
-      clearPlayer(player,TRUE,FALSE);
+      clearPlayer(player,true,false);
 
   // add free research gifts..
   if (NetPlay.bHost)
@@ -799,9 +799,9 @@ static BOOL campInit()
   playerResponding();			// say howdy!
 
   if (game.type == CAMPAIGN && game.base == CAMP_WALLS)
-    useTheForce(TRUE);
+    useTheForce(true);
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -809,35 +809,35 @@ static BOOL campInit()
 void playerResponding(void)
 {
   NETMSG msg;
-  UDWORD i;
+  uint32_t i;
 
   ingame.startTime = gameTime;
-  ingame.localJoiningInProgress = FALSE;				// no longer joining. 
-  ingame.JoiningInProgress[selectedPlayer] = FALSE;
+  ingame.localJoiningInProgress = false;				// no longer joining. 
+  ingame.JoiningInProgress[selectedPlayer] = false;
   //	arenaPlayersReceived	= 0;						// clear rcvd list.
 
-  cameraToHome(selectedPlayer,FALSE);						// home the camera to the player.
+  cameraToHome(selectedPlayer,false);						// home the camera to the player.
 
   NetAdd(msg, 0, selectedPlayer);						// tell the world we're here.
-  msg.size = sizeof(UDWORD);
+  msg.size = sizeof(uint32_t);
   msg.type = NET_PLAYERRESPONDING;
-  NETbcast(&msg,TRUE);
+  NETbcast(&msg,true);
 
   // set the key from the lowest available dpid.
   for (i = 0; !player2dpid[i] && i < MAX_PLAYERS; i++);
   NETsetKey(0, 0, 0, player2dpid[i]);
 
-  NetPlay.bEncryptAllPackets = TRUE;
+  NetPlay.bEncryptAllPackets = true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 //called when the game finally gets fired up.
-BOOL multiGameInit(void)
+bool multiGameInit(void)
 {
-  UDWORD player;
+  uint32_t player;
 
   for (player = 0; player < MAX_PLAYERS; player++)
-    openchannels[player] = TRUE;								//open comms to this player.
+    openchannels[player] = true;								//open comms to this player.
 
   //	if(game.type == DMATCH)
   //	{	
@@ -853,19 +853,19 @@ BOOL multiGameInit(void)
   campInit();
   //	}
 
-  return TRUE;
+  return true;
 }
 
 ////////////////////////////////
 // at the end of every game.
-BOOL multiGameShutdown(void)
+bool multiGameShutdown(void)
 {
   PLAYERSTATS st;
 
   sendLeavingMsg();							// say goodbye
   updateMultiStatsGames();					// update games played.
 
-  st = getMultiStats(selectedPlayer,TRUE);	// save stats
+  st = getMultiStats(selectedPlayer,true);	// save stats
 
   defaultMultiStats(getPlayerName(selectedPlayer), getPlayerName(selectedPlayer), &st);
 
@@ -877,15 +877,15 @@ BOOL multiGameShutdown(void)
     free(ingame.pStructureLimits);
   }
 
-  ingame.localJoiningInProgress = FALSE;	// clean up
-  ingame.localOptionsReceived = FALSE;
-  ingame.bHostSetup = FALSE;	//dont attempt a host
-  NetPlay.bLobbyLaunched = FALSE;	//revert back to main menu, not multioptions.
-  NetPlay.bHost = FALSE;
-  bMultiPlayer = FALSE;	//back to single player mode	
+  ingame.localJoiningInProgress = false;	// clean up
+  ingame.localOptionsReceived = false;
+  ingame.bHostSetup = false;	//dont attempt a host
+  NetPlay.bLobbyLaunched = false;	//revert back to main menu, not multioptions.
+  NetPlay.bHost = false;
+  bMultiPlayer = false;	//back to single player mode	
   selectedPlayer = 0;		//back to use player 0 (single player friendly)
-  bForceEditorLoaded = FALSE;
+  bForceEditorLoaded = false;
 
-  NetPlay.bEncryptAllPackets = FALSE;	// pull security.
-  return TRUE;
+  NetPlay.bEncryptAllPackets = false;	// pull security.
+  return true;
 }

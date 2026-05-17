@@ -24,26 +24,26 @@
 
 // ////////////////////////////////////////////////////////////////////////////
 // External Variables
-extern BOOL bHosted;
-extern BOOL multiRequestUp;
+extern bool bHosted;
+extern bool multiRequestUp;
 // ////////////////////////////////////////////////////////////////////////////
 //external functions
 
 // ////////////////////////////////////////////////////////////////////////////
 // Local Functions
-BOOL sendVersionCheck();
-BOOL recvVersionCheck(const NETMSG *pMsg);
-BOOL intDisplayMultiJoiningStatus(uint8_t joinCount);
-void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil);// what to do when a arena player leaves.
-BOOL MultiPlayerLeave(DPID dp);// remote player has left.
-BOOL MultiPlayerJoin(DPID dp);// remote player has just joined.
-void setupNewPlayer(DPID dpid, UDWORD player);// stuff to do when player joins.	
-void resetMultiVisibility(UDWORD player);
+bool sendVersionCheck();
+bool recvVersionCheck(const NETMSG *pMsg);
+bool intDisplayMultiJoiningStatus(uint8_t joinCount);
+void clearPlayer(uint32_t player, bool quietly, bool removeOil);// what to do when a arena player leaves.
+bool MultiPlayerLeave(DPID dp);// remote player has left.
+bool MultiPlayerJoin(DPID dp);// remote player has just joined.
+void setupNewPlayer(DPID dpid, uint32_t player);// stuff to do when player joins.	
+void resetMultiVisibility(uint32_t player);
 
 // ////////////////////////////////////////////////////////////////////////////
 // Version Check
 
-BOOL sendVersionCheck()
+bool sendVersionCheck()
 {
   NETMSG msg;
 
@@ -52,18 +52,18 @@ BOOL sendVersionCheck()
   msg.size = sizeof(cheatHash) + 1;
   msg.type = NET_VERSION;
 
-  return NETbcast(&msg,TRUE);
+  return NETbcast(&msg,true);
 }
 
-BOOL recvVersionCheck(const NETMSG *pMsg)
+bool recvVersionCheck(const NETMSG *pMsg)
 {
-  UDWORD extCheat[CHEAT_MAXCHEAT];
+  uint32_t extCheat[CHEAT_MAXCHEAT];
   uint8_t pl;
   CHAR sTmp[128];
   NetGet(pMsg, 1, extCheat);
 
   if (memcmp(extCheat, cheatHash, CHEAT_MAXCHEAT * 4) != 0) goto FAILURE;
-  return TRUE;
+  return true;
 
 FAILURE:
 
@@ -74,18 +74,18 @@ FAILURE:
 
   sprintf(sTmp, "%s has different data. CHEATING or wrong version", getPlayerName(pl));
   addConsoleMessage(sTmp, DEFAULT_JUSTIFY);
-  sendTextMessage(sTmp,TRUE);
+  sendTextMessage(sTmp,true);
 
   if (NetPlay.bHost) kickPlayer(player2dpid[pl]);
   //	setPlayerHasLost(TRUE);
-  return TRUE;
+  return true;
 }
 
 // Wait For Players
 
-BOOL intDisplayMultiJoiningStatus(uint8_t joinCount)
+bool intDisplayMultiJoiningStatus(uint8_t joinCount)
 {
-  UDWORD x, y, w, h;
+  uint32_t x, y, w, h;
   CHAR sTmp[6];
 
   w = RET_FORMWIDTH;
@@ -101,17 +101,17 @@ BOOL intDisplayMultiJoiningStatus(uint8_t joinCount)
   sprintf(sTmp, "%d%%", PERCENT((NetPlay.playercount-joinCount), NetPlay.playercount));
   pie_DrawText(sTmp, x + (w / 2) - 10, y + (h / 2) + 10);
 
-  return TRUE;
+  return true;
 }
 
 // when a remote player leaves an arena game do this!
-void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil)
+void clearPlayer(uint32_t player, bool quietly, bool removeOil)
 {
-  UDWORD i;
-  BOOL bTemp;
+  uint32_t i;
+  bool bTemp;
 
   player2dpid[player] = 0;// remove player, make computer controlled
-  ingame.JoiningInProgress[player] = FALSE;// if they never joined, reset the flag
+  ingame.JoiningInProgress[player] = false;// if they never joined, reset the flag
 
   for (i = 0; i < MAX_PLAYERS; i++)// remove alliances
   {
@@ -128,11 +128,11 @@ void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil)
   std::vector<STRUCTURE*> snapshot(apsStructLists[player].begin(), apsStructLists[player].end());
   for (STRUCTURE* psStruct : snapshot)// delete all structs
   {
-    bTemp = FALSE;
+    bTemp = false;
 
-    if (removeOil) { if (psStruct->pStructureType->type == REF_RESOURCE_EXTRACTOR) bTemp = TRUE; }
+    if (removeOil) { if (psStruct->pStructureType->type == REF_RESOURCE_EXTRACTOR) bTemp = true; }
 
-    if (quietly) removeStruct(psStruct, TRUE);
+    if (quietly) removeStruct(psStruct, true);
     else { if ((psStruct->pStructureType->type != REF_WALL && psStruct->pStructureType->type != REF_WALLCORNER)) destroyStruct(psStruct); }
 
     if (bTemp) { if (apsFeatureLists[0].front()->psStats->subType == FEAT_OIL_RESOURCE) removeFeature(apsFeatureLists[0].front()); }
@@ -140,27 +140,27 @@ void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil)
 }
 
 // Reset visibilty, so a new player can't see the old stuff!!
-void resetMultiVisibility(UDWORD player)
+void resetMultiVisibility(uint32_t player)
 {
-  UDWORD owned;
+  uint32_t owned;
 
   for (owned = 0; owned < MAX_PLAYERS; owned++)// for each player
   {
     if (owned != player)// done reset own stuff..
     {
       //droids
-      for (DROID* pDroid : apsDroidLists[owned]) pDroid->visible[player] = FALSE;
+      for (DROID* pDroid : apsDroidLists[owned]) pDroid->visible[player] = false;
 
       //structures
-      for (STRUCTURE* pStruct : apsStructLists[owned]) pStruct->visible[player] = FALSE;
+      for (STRUCTURE* pStruct : apsStructLists[owned]) pStruct->visible[player] = false;
     }
   }
 }
 
 // A remote player has left the game
-BOOL MultiPlayerLeave(DPID dp)
+bool MultiPlayerLeave(DPID dp)
 {
-  UDWORD i = 0;
+  uint32_t i = 0;
   char buf[255];
 
   while ((player2dpid[i] != dp) && (i < MAX_PLAYERS))
@@ -174,11 +174,11 @@ BOOL MultiPlayerLeave(DPID dp)
 
     sprintf(buf, strresGetString(psStringRes, STR_MUL_LEAVE), getPlayerName(i));
 
-    turnOffMultiMsg(TRUE);
-    clearPlayer(i,FALSE,FALSE);
+    turnOffMultiMsg(true);
+    clearPlayer(i,false,false);
     game.skDiff[i] = 10;
 
-    turnOffMultiMsg(FALSE);
+    turnOffMultiMsg(false);
 
     addConsoleMessage(buf, DEFAULT_JUSTIFY);
 
@@ -190,26 +190,26 @@ BOOL MultiPlayerLeave(DPID dp)
   // fire script callback to reassign skirmish players.
   eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_PLAYERLEFT));
 
-  return TRUE;
+  return true;
 }
 
 // A Remote Player has joined the game.
-BOOL MultiPlayerJoin(DPID dpid)
+bool MultiPlayerJoin(DPID dpid)
 {
-  UDWORD i;
+  uint32_t i;
 
   if (widgGetFromID(psWScreen,IDRET_FORM))// if ingame.
     audio_QueueTrack(ID_CLAN_ENTER);
 
   if (widgGetFromID(psWScreen,MULTIOP_PLAYERS))// if in multimenu.
   {
-    if (!multiRequestUp && (bHosted || (ingame.localJoiningInProgress && !NetPlay.bLobbyLaunched) || (NetPlay.bLobbyLaunched && ingame.localOptionsReceived))) addPlayerBox(TRUE);// update the player box.
+    if (!multiRequestUp && (bHosted || (ingame.localJoiningInProgress && !NetPlay.bLobbyLaunched) || (NetPlay.bLobbyLaunched && ingame.localOptionsReceived))) addPlayerBox(true);// update the player box.
   }
 
   if (NetPlay.bHost)// host responsible for welcoming this player.
   {
     // if we've already received a request from this player don't reallocate.
-    for (i = 0; (i < MAX_PLAYERS); i++) { if ((player2dpid[i] == dpid) && ingame.JoiningInProgress[i]) return TRUE; }
+    for (i = 0; (i < MAX_PLAYERS); i++) { if ((player2dpid[i] == dpid) && ingame.JoiningInProgress[i]) return true; }
     ASSERT_TEXT(NetPlay.playercount<=MAX_PLAYERS, "Too many players!");
 
     // setup data for this player, then broadcast it to the other players.
@@ -228,19 +228,19 @@ BOOL MultiPlayerJoin(DPID dpid)
     // if skirmish and game full, then kick... 
     if (game.type == SKIRMISH && NetPlay.playercount >= game.maxPlayers) kickPlayer(dpid);
   }
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Setup Stuff for a new player.
-void setupNewPlayer(DPID dpid, UDWORD player)
+void setupNewPlayer(DPID dpid, uint32_t player)
 {
-  UDWORD i;//,col;
+  uint32_t i;//,col;
   char buf[255];
 
   player2dpid[player] = dpid;// assign them a player too.
   ingame.PingTimes[player] = 0;// reset ping time
-  ingame.JoiningInProgress[player] = TRUE;// note that player is now joining.
+  ingame.JoiningInProgress[player] = true;// note that player is now joining.
 
   //	if (game.type == DMATCH)
   //	{
@@ -257,7 +257,7 @@ void setupNewPlayer(DPID dpid, UDWORD player)
   resetMultiVisibility(player);// set visibility flags.
   NETplayerInfo(nullptr);// update the net info stuff
 
-  setMultiStats(player2dpid[player], getMultiStats(player,FALSE),TRUE);// get the players score from the ether.
+  setMultiStats(player2dpid[player], getMultiStats(player,false),true);// get the players score from the ether.
 
   sprintf(buf, strresGetString(psStringRes, STR_MUL_JOINING), getPlayerName(player));
   addConsoleMessage(buf, DEFAULT_JUSTIFY);

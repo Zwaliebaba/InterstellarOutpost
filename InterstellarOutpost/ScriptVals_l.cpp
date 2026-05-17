@@ -180,10 +180,10 @@ extern int scrv_mapch YY_ARGS((int delim, int escape));
 
 /* Store for any string values */
 static char aText[TEXT_BUFFERS][YYLMAX];
-static UDWORD currText = 0;
+static uint32_t currText = 0;
 
 // Note if we are in a comment
-static BOOL inComment = FALSE;
+static bool inComment = false;
 
 /* Pointer to the input buffer */
 static const char* pInputBuffer = nullptr;
@@ -557,32 +557,32 @@ scrv__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2
       break;
     case 7:
       {
-        scrv_lval.bval = TRUE;
+        scrv_lval.bval = true;
         return BOOLEAN;
       }
       break;
     case 8:
       {
-        scrv_lval.bval = TRUE;
+        scrv_lval.bval = true;
         return BOOLEAN;
       }
       break;
     case 9:
       {
-        scrv_lval.bval = FALSE;
+        scrv_lval.bval = false;
         return BOOLEAN;
       }
       break;
     case 10:
       {
-        scrv_lval.bval = FALSE;
+        scrv_lval.bval = false;
         return BOOLEAN;
       }
       break;
     case 11:
       {
         INTERP_TYPE type;
-        UDWORD index;
+        uint32_t index;
 
         /* See if this is a variable id or a type */
         if (scrvLookUpType(scrv_text, &type))
@@ -640,14 +640,14 @@ scrv__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2
       break;
     case 18:
       {
-        inComment = TRUE;
+        inComment = true;
         BEGIN COMMENT;
       }
       break;
     case 19:
     case 20:
       {
-        inComment = FALSE;
+        inComment = false;
         BEGIN 0;
       }
       break;
@@ -758,7 +758,7 @@ void scrv__reset()
 }
 
 /* Set the current input buffer for the lexer */
-void scrvSetInputBuffer(const char* pBuffer, UDWORD size)
+void scrvSetInputBuffer(const char* pBuffer, uint32_t size)
 {
   pInputBuffer = pBuffer;
   pEndBuffer = pBuffer + size;

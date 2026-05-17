@@ -3,19 +3,19 @@
 #include "Interp.h"
 
 /* Display a value type */
-extern void cpPrintType(INTERP_TYPE type);
+void cpPrintType(INTERP_TYPE type);
 
 /* Display a value  */
-extern void cpPrintVal(INTERP_VAL* psVal);
+void cpPrintVal(INTERP_VAL* psVal);
 
 /* Display a value from a program that has been packed with an opcode */
-extern void cpPrintPackedVal(UDWORD* ip);
+void cpPrintPackedVal(uint32_t* ip);
 
 /* Print a function name */
-extern void cpPrintFunc(SCRIPT_FUNC pFunc);
+void cpPrintFunc(SCRIPT_FUNC pFunc);
 
 /* Print a variable access function name */
-extern void cpPrintVarFunc(SCRIPT_VARFUNC pFunc, UDWORD index);
+void cpPrintVarFunc(SCRIPT_VARFUNC pFunc, uint32_t index);
 
 /* Display a maths operator */
-extern void cpPrintMathsOp(UDWORD opcode);
+void cpPrintMathsOp(uint32_t opcode);

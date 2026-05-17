@@ -12,45 +12,45 @@
 #include "Structure.h"
 
 /* Initialize the display system */
-extern BOOL dispInitialize(void);
+bool dispInitialize(void);
 
-extern void shakeStart(void);
+void shakeStart(void);
 
 /* Tidy up after a mode change */
-extern BOOL dispModeChange();
+bool dispModeChange();
 
 /* Process the user input. This just processes the key input and jumping around the radar*/
 //extern BOOL processInput(void);
 
-extern void ProcessRadarInput(void);
+void ProcessRadarInput(void);
 
-extern void processInput(void);
+void processInput(void);
 /*don't want to do any of these whilst in the Intelligence Screen*/
-extern void processMouseClickInput(void);
+void processMouseClickInput(void);
 
-extern void scroll(void);
+void scroll(void);
 
-extern BOOL DrawnInLastFrame(SDWORD Frame);
+bool DrawnInLastFrame(int32_t Frame);
 
 // Clear all selections.
-extern void clearSel(void);
+void clearSel(void);
 // Clear all selections and stop driver mode.
-extern void clearSelection(void);
+void clearSelection(void);
 // deal with selecting a droid
-extern void dealWithDroidSelect(DROID* psDroid, BOOL bDragBox);
+void dealWithDroidSelect(DROID* psDroid, bool bDragBox);
 
-extern BOOL buildingDamaged(STRUCTURE* psStructure);
-extern void setInvertMouseStatus(BOOL val);
-extern BOOL getInvertMouseStatus(void);
+bool buildingDamaged(STRUCTURE* psStructure);
+void setInvertMouseStatus(bool val);
+bool getInvertMouseStatus(void);
 
-extern BOOL getRadarJumpStatus(void);
+bool getRadarJumpStatus(void);
 
-extern void setRadarJump(BOOL val);
+void setRadarJump(bool val);
 
-UDWORD getTargetType(void);
+uint32_t getTargetType(void);
 
 /* Do the 3D display */
-extern void displayWorld(void);
+void displayWorld(void);
 
 // Illumination value for standard light level "as the artist drew it" ... not darker, not lighter
 #define ILLUMINATION_NONE (13)
@@ -60,7 +60,7 @@ extern void displayWorld(void);
 
 #define MAX_SCROLL_SPEED (800+scroll_speed_accel)	// make max speed dependant on accel chosen.
 
-extern UDWORD scroll_speed_accel;			// now user modifyable.
+extern uint32_t scroll_speed_accel;			// now user modifyable.
 
 #define DRAG_INACTIVE 0
 #define DRAG_DRAGGING 1
@@ -71,13 +71,13 @@ extern UDWORD scroll_speed_accel;			// now user modifyable.
 
 struct _dragBox
 {
-  UDWORD x1;
-  UDWORD y1;
-  UDWORD x2;
-  UDWORD y2;
-  UDWORD status;
-  UDWORD lastTime;
-  UDWORD boxColourIndex;
+  uint32_t x1;
+  uint32_t y1;
+  uint32_t x2;
+  uint32_t y2;
+  uint32_t status;
+  uint32_t lastTime;
+  uint32_t boxColourIndex;
 };
 
 extern struct _dragBox dragBox3D, wallDrag;
@@ -148,48 +148,48 @@ using MOUSE_TARGET = enum _targets
   MT_NOTARGET		//leave as last one
 };
 
-extern BOOL mouseAtEdge;
-extern BOOL edgeOfMap;
-extern BOOL gameStats;
-extern BOOL bigBlueInWorld;
-extern BOOL missionComplete;
-extern BOOL godMode;
-extern UWORD RadarZoomLevel;
+extern bool mouseAtEdge;
+extern bool edgeOfMap;
+extern bool gameStats;
+extern bool bigBlueInWorld;
+extern bool missionComplete;
+extern bool godMode;
+extern uint16_t RadarZoomLevel;
 
 // reset the input state
 void resetInput(void);
 
 void ResetMouseBoundryConditions(void);
-BOOL IsMouseAtBottom(void);
-BOOL IsMouseAtTop(void);
-BOOL IsMouseAtRight(void);
-BOOL IsMouseAtLeft(void);
-BOOL CheckObjInScrollLimits(UWORD* xPos, UWORD* zPos);
-BOOL CheckInScrollLimits(SDWORD* xPos, SDWORD* zPos);
-extern BOOL CheckScrollLimits(void);
+bool IsMouseAtBottom(void);
+bool IsMouseAtTop(void);
+bool IsMouseAtRight(void);
+bool IsMouseAtLeft(void);
+bool CheckObjInScrollLimits(uint16_t* xPos, uint16_t* zPos);
+bool CheckInScrollLimits(int32_t* xPos, int32_t* zPos);
+bool CheckScrollLimits(void);
 //extern BOOL	widgetsOn;
-extern BOOL rotActive;
+extern bool rotActive;
 extern float gamma;
 //extern BOOL	forceWidgetsOn;
 
 BASE_OBJECT* mouseTarget(void);
 
-BOOL StartObjectOrbit(BASE_OBJECT* psObj);
+bool StartObjectOrbit(BASE_OBJECT* psObj);
 void CancelObjectOrbit(void);
 
-extern void FinishDeliveryPosition(UDWORD xPos, UDWORD yPos, void* UserData);
-extern void CancelDeliveryRepos(void);
-extern void StartDeliveryPosition(OBJECT_POSITION* psLocation, BOOL driveActive);
-extern BOOL GetDeliveryRepos(UDWORD* xPos, UDWORD* yPos);
-extern BOOL DeliveryReposValid(void);
+void FinishDeliveryPosition(uint32_t xPos, uint32_t yPos, void* UserData);
+void CancelDeliveryRepos(void);
+void StartDeliveryPosition(OBJECT_POSITION* psLocation, bool driveActive);
+bool GetDeliveryRepos(uint32_t* xPos, uint32_t* yPos);
+bool DeliveryReposValid(void);
 
-extern void StartTacticalScroll(BOOL driveActive);
-extern void StartTacticalScrollObj(BOOL driveActive, BASE_OBJECT* psObj);
-extern void CancelTacticalScroll(void);
-extern void MoveTacticalScroll(SDWORD xVel, SDWORD yVel);
-extern BOOL getRotActive(void);
-extern SDWORD getDesiredPitch(void);
-extern void setDesiredPitch(SDWORD pitch);
+void StartTacticalScroll(bool driveActive);
+void StartTacticalScrollObj(bool driveActive, BASE_OBJECT* psObj);
+void CancelTacticalScroll(void);
+void MoveTacticalScroll(int32_t xVel, int32_t yVel);
+bool getRotActive(void);
+int32_t getDesiredPitch(void);
+void setDesiredPitch(int32_t pitch);
 
 #define MAX_PLAYER_X_ANGLE	(-14)
 #define MIN_PLAYER_X_ANGLE	(-50)
@@ -198,18 +198,18 @@ extern void setDesiredPitch(SDWORD pitch);
 #define	HIDDEN_FRONTEND_HEIGHT	(480)
 
 //access function for bSensorAssigned variable
-extern void setSensorAssigned(void);
-extern void setShakeStatus(BOOL val);
-extern BOOL getShakeStatus(void);
+void setSensorAssigned(void);
+void setShakeStatus(bool val);
+bool getShakeStatus(void);
 
-extern void displayInitVars(void);
+void displayInitVars(void);
 
-extern DROID* constructorDroidSelected(UDWORD player);
+DROID* constructorDroidSelected(uint32_t player);
 
-void BeepMessage(UDWORD StringID);
+void BeepMessage(uint32_t StringID);
 void AddDerrickBurningMessage(void);
 
 // check whether the queue order keys are pressed
-extern BOOL ctrlShiftDown(void);
+bool ctrlShiftDown(void);
 
 #endif

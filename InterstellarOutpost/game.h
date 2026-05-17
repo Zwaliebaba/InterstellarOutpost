@@ -56,8 +56,8 @@
 #endif
 
 //used in the loadGame
-#define KEEPOBJECTS				TRUE
-#define FREEMEM					TRUE
+#define KEEPOBJECTS				true
+#define FREEMEM					true
 
 #define VALIDITYKEY_DATE		0x01
 #define VALIDITYKEY_VERSION		0x02
@@ -74,58 +74,58 @@ enum
   GTYPE_SAVE_MIDMISSION,	// User saved game - in the middle of a level
 };
 
-using VIS_SAVEHEADER = struct _vis_save_header
+struct VIS_SAVEHEADER
 {
   char aFileType[4];
-  UDWORD version;
+  uint32_t version;
 };
 
-using FX_SAVEHEADER = struct _fx_save_header
+struct FX_SAVEHEADER
 {
   char aFileType[4];
-  UDWORD version;
-  UDWORD entries;
+  uint32_t version;
+  uint32_t entries;
 };
 
-using SCORE_SAVEHEADER = struct _score_save_header
+struct SCORE_SAVEHEADER
 {
   char aFileType[4];
-  UDWORD version;
-  UDWORD entries;	// should always be one for this?
+  uint32_t version;
+  uint32_t entries;	// should always be one for this?
 };
 
 /*
  *	Global ProtoTypes
  */
 
-extern BOOL
-loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem,
-         BOOL UserSaveGame);	// UserSaveGame is TRUE when the save game is not a new level (User Save Game)
+bool
+loadGame(char* pGameToLoad, bool keepObjects, bool freeMem,
+         bool UserSaveGame);	// UserSaveGame is TRUE when the save game is not a new level (User Save Game)
 /*This just loads up the .gam file to determine which level data to set up - split up
 so can be called in levLoadData when starting a game from a load save game*/
 // GameIsLevelStart is TRUE when we are starting a new level from the game data (i.e. WDG data not memcard on PSX)
-extern BOOL loadGameInit(char* pGameToLoad, BOOL GameIsLevelStart);
+bool loadGameInit(char* pGameToLoad, bool GameIsLevelStart);
 
-extern BOOL loadMissionExtras(char* pGameToLoad, SWORD levelType);
+bool loadMissionExtras(char* pGameToLoad, int16_t levelType);
 
 // load the script state given a .gam name
-extern BOOL loadScriptState(char* pFileName);
+bool loadScriptState(char* pFileName);
 
 //direct access for forceloader
-extern BOOL gameLoad(uint8_t* pFileData, UDWORD filesize);
+bool gameLoad(uint8_t* pFileData, uint32_t filesize);
 
 // the name of the .gam file the level loader should load data from
 extern char saveGameName[256];
 
 // Get the campaign number for loadGameInit game
-extern UDWORD getCampaign(char* pGameToLoad, BOOL* bSkipCDCheck);
+uint32_t getCampaign(char* pGameToLoad, bool* bSkipCDCheck);
 
 /*set validty keys for save game debugging*/
-extern void game_SetValidityKey(UDWORD keys);
+void game_SetValidityKey(uint32_t keys);
 
 /*returns the current type of save game being loaded*/
-extern UDWORD getSaveGameType(void);
+uint32_t getSaveGameType(void);
 
-UDWORD RemapPlayerNumber(UDWORD OldNumber);
+uint32_t RemapPlayerNumber(uint32_t OldNumber);
 
 #endif

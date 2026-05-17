@@ -39,17 +39,17 @@ enum
 
 // We define and use this struct instead of iVector because iVector is 32 bit on pc
 // but only 16 bit on Playstation and we definitly need 32 bits for the war camera stuff.
-using iVector32 = struct
+struct iVector32
 {
   int32 x, y, z;
 };
 
 /* Storage for old viewnagles etc */
-using WARCAM = struct _warcam
+struct WARCAM
 {
-  UDWORD status;
-  UDWORD trackClass;
-  UDWORD lastUpdate;
+  uint32_t status;
+  uint32_t trackClass;
+  uint32_t lastUpdate;
   iView oldView;
 
   PIEVECTORF acceleration;
@@ -60,28 +60,28 @@ using WARCAM = struct _warcam
   PIEVECTORF rotVel;
   PIEVECTORF rotAccel;
 
-  UDWORD oldDistance;
+  uint32_t oldDistance;
   BASE_OBJECT* target;
 };
 
 /* Externally referenced functions */
-extern void initWarCam(void);
-extern void setWarCamActive(BOOL status);
-extern BOOL getWarCamStatus(void);
-extern void camToggleStatus(void);
-extern BOOL processWarCam(void);
-extern void camToggleInfo(void);
-extern void requestRadarTrack(SDWORD x, SDWORD y);
-extern BOOL getRadarTrackingStatus(void);
-extern void toggleRadarAllignment(void);
-extern void camInformOfRotation(iVector* rotation);
-extern BASE_OBJECT* camFindDroidTarget(void);
-extern DROID* getTrackingDroid(void);
-extern SDWORD getPresAngle(void);
-extern UDWORD getNumDroidsSelected(void);
-extern void camAllignWithTarget(BASE_OBJECT* psTarget);
+void initWarCam(void);
+void setWarCamActive(bool status);
+bool getWarCamStatus(void);
+void camToggleStatus(void);
+bool processWarCam(void);
+void camToggleInfo(void);
+void requestRadarTrack(int32_t x, int32_t y);
+bool getRadarTrackingStatus(void);
+void toggleRadarAllignment(void);
+void camInformOfRotation(iVector* rotation);
+BASE_OBJECT* camFindDroidTarget(void);
+DROID* getTrackingDroid(void);
+int32_t getPresAngle(void);
+uint32_t getNumDroidsSelected(void);
+void camAllignWithTarget(BASE_OBJECT* psTarget);
 
 extern FRACT accelConstant, velocityConstant, rotAccelConstant, rotVelocityConstant;
-extern UDWORD getTestAngle(void);
+uint32_t getTestAngle(void);
 void updateTestAngle(void);
 #define BEHIND_DROID_DIRECTION(d)	  (360-((d->direction+180)%360))

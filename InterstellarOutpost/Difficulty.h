@@ -10,9 +10,9 @@ using DIFFICULTY_LEVEL = enum _difficulty_level
   DL_KILLER
 };
 
-extern void setDifficultyLevel(DIFFICULTY_LEVEL lev);
-extern DIFFICULTY_LEVEL getDifficultyLevel(void);
-extern SDWORD modifyForDifficultyLevel(SDWORD basicVal, BOOL IsPlayer);
-extern void setModifiers(FRACT Player, FRACT Enemy);
+void setDifficultyLevel(DIFFICULTY_LEVEL lev);
+DIFFICULTY_LEVEL getDifficultyLevel(void);
+int32_t modifyForDifficultyLevel(int32_t basicVal, bool IsPlayer);
+void setModifiers(FRACT Player, FRACT Enemy);
 
 #endif

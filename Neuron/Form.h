@@ -5,11 +5,11 @@
 /* The standard form */
 struct W_FORM : WIDGET
 {
-  BOOL disableChildren;
-  UWORD Ax0, Ay0, Ax1, Ay1;
-  UDWORD animCount;
-  UDWORD startTime;
-  SDWORD aColours[WCOL_MAX];
+  bool disableChildren;
+  uint16_t Ax0, Ay0, Ax1, Ay1;
+  uint32_t animCount;
+  uint32_t startTime;
+  int32_t aColours[WCOL_MAX];
   WIDGET* psLastHiLite;
   WIDGET* psWidgets;
 };
@@ -26,8 +26,8 @@ struct W_MINORTAB
 struct W_MAJORTAB
 {
   /* Graphics data for the tab will go here */
-  UWORD lastMinor;					// Store which was the last selected minor tab
-  UWORD numMinor;
+  uint16_t lastMinor;					// Store which was the last selected minor tab
+  uint16_t numMinor;
   W_MINORTAB asMinor[WFORM_MAXMINOR];	// Minor tab information
   char* pTip;
 };
@@ -35,24 +35,24 @@ struct W_MAJORTAB
 /* The tabbed form data structure */
 struct W_TABFORM : W_FORM
 {
-  UWORD majorPos, minorPos;		// Position of the tabs on the form
-  UWORD majorSize, minorSize;	// the size of tabs horizontally and vertically
-  UWORD tabMajorThickness;			// The thickness of the tabs
-  UWORD tabMinorThickness;			// The thickness of the tabs
-  UWORD tabMajorGap;					// The gap between tabs
-  UWORD tabMinorGap;					// The gap between tabs
-  SWORD tabVertOffset;				// Tab form overlap offset.
-  SWORD tabHorzOffset;				// Tab form overlap offset.
-  SWORD majorOffset;			// Tab start offset.
-  SWORD minorOffset;			// Tab start offset.
-  UWORD majorT, minorT;			// which tab is selected
-  UWORD state;					// Current state of the widget
-  UWORD tabHiLite;				// which tab is hilited.
+  uint16_t majorPos, minorPos;		// Position of the tabs on the form
+  uint16_t majorSize, minorSize;	// the size of tabs horizontally and vertically
+  uint16_t tabMajorThickness;			// The thickness of the tabs
+  uint16_t tabMinorThickness;			// The thickness of the tabs
+  uint16_t tabMajorGap;					// The gap between tabs
+  uint16_t tabMinorGap;					// The gap between tabs
+  int16_t tabVertOffset;				// Tab form overlap offset.
+  int16_t tabHorzOffset;				// Tab form overlap offset.
+  int16_t majorOffset;			// Tab start offset.
+  int16_t minorOffset;			// Tab start offset.
+  uint16_t majorT, minorT;			// which tab is selected
+  uint16_t state;					// Current state of the widget
+  uint16_t tabHiLite;				// which tab is hilited.
   /* NOTE: If tabHiLite is (UWORD)(-1) then there is no hilite.  A bit of a hack I know */
   /*       but I don't really have the energy to change it.  (Don't design stuff after  */
   /*       beers at lunch-time :-)                                                      */
 
-  UWORD numMajor;				// The number of major tabs
+  uint16_t numMajor;				// The number of major tabs
   W_MAJORTAB asMajor[WFORM_MAXMAJOR];	// The major tab information
   TAB_DISPLAY pTabDisplay;			// Optional callback for display tabs.
   WIDGET_DISPLAY pFormDisplay;		// Optional callback to display the form.
@@ -71,30 +71,30 @@ struct W_TABFORM : W_FORM
 /* The clickable form data structure */
 struct W_CLICKFORM : W_FORM
 {
-  UDWORD state;					// Button state of the form
+  uint32_t state;					// Button state of the form
   char* pTip;					// Tip for the form
-  SWORD HilightAudioID;				// Audio ID for form clicked sound
-  SWORD ClickedAudioID;				// Audio ID for form hilighted sound
+  int16_t HilightAudioID;				// Audio ID for form clicked sound
+  int16_t ClickedAudioID;				// Audio ID for form hilighted sound
   WIDGET_AUDIOCALLBACK AudioCallback;	// Pointer to audio callback function
 };
 
 /* Create a form widget data structure */
-extern BOOL formCreate(W_FORM** ppsWidget, W_FORMINIT* psInit);
+bool formCreate(W_FORM** ppsWidget, W_FORMINIT* psInit);
 
 /* Free the memory used by a form */
-extern void formFree(W_FORM* psWidget);
+void formFree(W_FORM* psWidget);
 
 /* Add a widget to a form */
-extern BOOL formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit);
+bool formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit);
 
 /* Initialize a form widget before running it */
-extern void formInitialize(W_FORM* psWidget);
+void formInitialize(W_FORM* psWidget);
 
 /* Return the widgets currently displayed by a form */
-extern WIDGET* formGetWidgets(W_FORM* psWidget);
+WIDGET* formGetWidgets(W_FORM* psWidget);
 
 /* Return the origin on the form from which button locations are calculated */
-extern void formGetOrigin(W_FORM* psWidget, SDWORD* pXOrigin, SDWORD* pYOrigin);
+void formGetOrigin(W_FORM* psWidget, int32_t* pXOrigin, int32_t* pYOrigin);
 
 /* Variables for the formGetAllWidgets functions */
 struct W_FORMGETALL
@@ -102,42 +102,42 @@ struct W_FORMGETALL
   WIDGET* psGAWList;
   W_TABFORM* psGAWForm;
   W_MAJORTAB* psGAWMajor;
-  UDWORD GAWMajor, GAWMinor;
+  uint32_t GAWMajor, GAWMinor;
 };
 
 /* Initialize the formGetAllWidgets function */
-extern void formInitGetAllWidgets(W_FORM* psWidget, W_FORMGETALL* psCtrl);
+void formInitGetAllWidgets(W_FORM* psWidget, W_FORMGETALL* psCtrl);
 
 /* Repeated calls to this function will return widget lists
  * until all widgets in a form have been returned.
  * When a NULL list is returned, all widgets have been seen.
  */
-extern WIDGET* formGetAllWidgets(W_FORMGETALL* psCtrl);
+WIDGET* formGetAllWidgets(W_FORMGETALL* psCtrl);
 
 /* Get the button state of a click form */
-extern UDWORD formGetClickState(W_CLICKFORM* psForm);
+uint32_t formGetClickState(W_CLICKFORM* psForm);
 
-extern void formSetFlash(W_FORM* psWidget);
+void formSetFlash(W_FORM* psWidget);
 
 /* Set the button state of a click form */
-extern void formSetClickState(W_CLICKFORM* psForm, UDWORD state);
+void formSetClickState(W_CLICKFORM* psForm, uint32_t state);
 
 /* Run a form widget */
-extern void formRun(W_FORM* psWidget, W_CONTEXT* psContext);
+void formRun(W_FORM* psWidget, W_CONTEXT* psContext);
 
 /* Respond to a mouse click */
-extern void formClicked(W_FORM* psWidget, UDWORD key);
+void formClicked(W_FORM* psWidget, uint32_t key);
 
 /* Respond to a mouse form up */
-extern void formReleased(W_FORM* psWidget, UDWORD key, W_CONTEXT* psContext);
+void formReleased(W_FORM* psWidget, uint32_t key, W_CONTEXT* psContext);
 
 /* Respond to a mouse moving over a form */
-extern void formHiLite(W_FORM* psWidget, W_CONTEXT* psContext);
+void formHiLite(W_FORM* psWidget, W_CONTEXT* psContext);
 
 /* Respond to the mouse moving off a form */
-extern void formHiLiteLost(W_FORM* psWidget, W_CONTEXT* psContext);
+void formHiLiteLost(W_FORM* psWidget, W_CONTEXT* psContext);
 
 /* Display function prototypes */
-extern void formDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-extern void formDisplayClickable(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-extern void formDisplayTabbed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void formDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+void formDisplayClickable(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+void formDisplayTabbed(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);

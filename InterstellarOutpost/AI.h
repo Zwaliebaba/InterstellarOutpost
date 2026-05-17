@@ -23,34 +23,34 @@
 extern uint8_t alliances[MAX_PLAYERS][MAX_PLAYERS];
 
 /* Check no alliance has formed*/
-extern BOOL aiCheckAlliances(UDWORD s1, UDWORD s2);
+bool aiCheckAlliances(uint32_t s1, uint32_t s2);
 
 /* Initialize the AI system */
-extern BOOL aiInitialize(void);
+bool aiInitialize(void);
 
 /* Shutdown the AI system */
-extern BOOL aiShutdown(void);
+bool aiShutdown(void);
 
 /* Initialize a droid structure for AI */
-extern BOOL aiInitDroid(DROID* psDroid);
+bool aiInitDroid(DROID* psDroid);
 
 /* Do the AI for a droid */
-extern void aiUpdateDroid(DROID* psDroid);
+void aiUpdateDroid(DROID* psDroid);
 
 // Find the nearest target to a droid
-extern BOOL aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj);
+bool aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj);
 
 /* See if there is a target in range */
-extern BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget);
+bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget);
 
 /*set the droid to attack if wihin range otherwise move to target*/
-extern void attackTarget(DROID* psDroid, BASE_OBJECT* psTarget);
+void attackTarget(DROID* psDroid, BASE_OBJECT* psTarget);
 
 /* See if there is a target in range for Sensor objects*/
-extern BOOL aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget);
+bool aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget);
 
 /*set of rules which determine whether the weapon associated with the object
 can fire on the propulsion type of the target*/
-extern BOOL validTarget(BASE_OBJECT* psObject, BASE_OBJECT* psTarget);
+bool validTarget(BASE_OBJECT* psObject, BASE_OBJECT* psTarget);
 
 #endif

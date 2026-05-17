@@ -7,13 +7,13 @@
 #include "WidgInt.h"
 
 /* Create a button widget data structure */
-BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
+bool labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
 {
   /* Do some validation on the initialisation struct */
   if (psInit->style & ~(WLAB_PLAIN | WLAB_ALIGNLEFT | WLAB_ALIGNRIGHT | WLAB_ALIGNCENTRE | WIDG_HIDDEN))
   {
     Fatal("Unknown button style");
-    return FALSE;
+    return false;
   }
 
   /* Allocate the required memory */
@@ -21,7 +21,7 @@ BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
 	if (*ppsWidget == NULL)
   {
     Fatal("Out of memory");
-    return FALSE;
+    return false;
   }
   /* Allocate the memory for the tip and copy it if necessary */
   if (psInit->pTip)
@@ -55,7 +55,7 @@ BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
   else
     *(*ppsWidget)->aText = 0;
 
-  return TRUE;
+  return true;
 }
 
 /* Free the memory used by a button */
@@ -65,9 +65,9 @@ void labelFree(W_LABEL* psWidget)
 }
 
 /* label display function */
-void labelDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void labelDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  SDWORD fx, fy, fw;
+  int32_t fx, fy, fw;
   W_LABEL* psLabel;
   //	PROP_FONT	*psFont;
   int FontID;
@@ -105,7 +105,7 @@ void labelHiLite(W_LABEL* psWidget, W_CONTEXT* psContext)
 
   /* If there is a tip string start the tool tip */
   if (psWidget->pTip)
-    TipStart((WIDGET*)psWidget, psWidget->pTip, psContext->psScreen->TipFontID, (UDWORD*)psContext->psForm->aColours,
+    TipStart((WIDGET*)psWidget, psWidget->pTip, psContext->psScreen->TipFontID, (uint32_t*)psContext->psForm->aColours,
              psWidget->x + psContext->xOffset, psWidget->y + psContext->yOffset, psWidget->width, psWidget->height);
 }
 

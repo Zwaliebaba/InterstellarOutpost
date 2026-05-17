@@ -7,13 +7,13 @@
 static GATEWAY* psOpenList;
 
 // estimate the distance to the target from a gateway
-SDWORD gwrEstimate(GATEWAY* psGate, SDWORD x, SDWORD y)
+int32_t gwrEstimate(GATEWAY* psGate, int32_t x, int32_t y)
 {
-  SDWORD gwx = (psGate->x1 + psGate->x2) / 2;
-  SDWORD gwy = (psGate->y1 + psGate->y2) / 2;
+  int32_t gwx = (psGate->x1 + psGate->x2) / 2;
+  int32_t gwy = (psGate->y1 + psGate->y2) / 2;
 
-  SDWORD dx = gwx - x;
-  SDWORD dy = gwy - y;
+  int32_t dx = gwx - x;
+  int32_t dy = gwy - y;
 
   dx = fabs(dx);
   dy = fabs(dy);
@@ -39,10 +39,10 @@ GATEWAY* gwrOpenGet(void)
     return nullptr;
 
   GATEWAY* psPrev = nullptr;
-  SDWORD minDist = SDWORD_MAX;
+  int32_t minDist = INT32_MAX;
   for (GATEWAY* psCurr = psOpenList; psCurr; psCurr = psCurr->psOpen)
   {
-    SDWORD dist = psCurr->dist + psCurr->est;
+    int32_t dist = psCurr->dist + psCurr->est;
     if (dist < minDist)
     {
       minDist = dist;
@@ -65,54 +65,54 @@ GATEWAY* gwrOpenGet(void)
 
 // check whether a gateway should be considered for routing
 // (i.e. whether it is inside the current scroll limits)
-BOOL gwrConsiderGateway(GATEWAY* psGate)
+bool gwrConsiderGateway(GATEWAY* psGate)
 {
   return (psGate->x1 >= scrollMinX) && (psGate->x1 <= scrollMaxX) && (psGate->x2 >= scrollMinX) && (psGate->x2 <= scrollMaxX) && (psGate->y1 >=
     scrollMinY) && (psGate->y1 <= scrollMaxY) && (psGate->y2 >= scrollMinY) && (psGate->y2 <= scrollMaxY) && !(psGate->flags & GWR_BLOCKED);
 }
 
 // check whether all the tiles on a gateway are blocked
-BOOL gwrBlockedGateway(GATEWAY* psGate, SDWORD player, UDWORD terrain)
+bool gwrBlockedGateway(GATEWAY* psGate, int32_t player, uint32_t terrain)
 {
   UNUSEDPARAMETER(player);
 
-  BOOL blocked = FALSE;
+  bool blocked = false;
 
   MAPTILE* psTile = mapTile((psGate->x1 + psGate->x2) / 2, (psGate->y1 + psGate->y2) / 2);
   if ((TERRAIN_TYPE(psTile) == TER_WATER) && !(terrain & GWR_TER_WATER))
-    blocked = TRUE;
+    blocked = true;
   if ((TERRAIN_TYPE(psTile) != TER_WATER) && !(terrain & GWR_TER_LAND))
-    blocked = TRUE;
+    blocked = true;
   if (psGate->flags & GWR_IGNORE)
-    blocked = TRUE;
+    blocked = true;
 
   return blocked;
 }
 
 // A* findpath for the gateway system
-SDWORD gwrAStarRoute(SDWORD player, UDWORD terrain, SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy, GATEWAY** ppsRoute)
+int32_t gwrAStarRoute(int32_t player, uint32_t terrain, int32_t sx, int32_t sy, int32_t fx, int32_t fy, GATEWAY** ppsRoute)
 {
   GATEWAY* psCurr,* psNew,* psNext;
-  SDWORD link, finalLink;
+  int32_t link, finalLink;
 
   *ppsRoute = nullptr;
-  SDWORD tileSX = sx >> TILE_SHIFT;
-  SDWORD tileSY = sy >> TILE_SHIFT;
-  SDWORD tileFX = fx >> TILE_SHIFT;
-  SDWORD tileFY = fy >> TILE_SHIFT;
+  int32_t tileSX = sx >> TILE_SHIFT;
+  int32_t tileSY = sy >> TILE_SHIFT;
+  int32_t tileFX = fx >> TILE_SHIFT;
+  int32_t tileFY = fy >> TILE_SHIFT;
 
   // reset the flags on the gateways
   for (psCurr = psGateways; psCurr; psCurr = psCurr->psNext)
   {
     psCurr->flags &= ~GWR_RESET_MASK;
-    psCurr->dist = SWORD_MAX;
+    psCurr->dist = INT16_MAX;
     for (link = 0; link < (psCurr->zone1Links + psCurr->zone2Links); link++)
       psCurr->psLinks[link].flags &= ~GWRL_RESET_MASK;
   }
 
   // add all the gateways next to the start point
-  SDWORD zone = gwGetZone(tileSX, tileSY);
-  SDWORD finalZone = gwGetZone(tileFX, tileFY);
+  int32_t zone = gwGetZone(tileSX, tileSY);
+  int32_t finalZone = gwGetZone(tileFX, tileFY);
   if (zone == finalZone)
   {
     DBP1(("Route same zone\n"));
@@ -126,33 +126,33 @@ SDWORD gwrAStarRoute(SDWORD player, UDWORD terrain, SDWORD sx, SDWORD sy, SDWORD
   psOpenList = nullptr;
   for (psNew = psGateways; psNew; psNew = psNew->psNext)
   {
-    BOOL add = FALSE;
+    bool add = false;
     if (psNew->zone1 == zone)
     {
       psNew->flags |= GWR_ZONE1;
-      add = TRUE;
+      add = true;
     }
     else if (psNew->zone2 == zone)
     {
       psNew->flags |= GWR_ZONE2;
-      add = TRUE;
+      add = true;
     }
     else if ((psNew->flags & GWR_WATERLINK) && gwZoneInEquiv(psNew->zone1, zone))
     {
       psNew->flags |= GWR_ZONE2;
-      add = TRUE;
+      add = true;
     }
 
     if (gwrBlockedGateway(psNew, player, terrain))
     {
       psNew->flags |= GWR_BLOCKED;
-      add = FALSE;
+      add = false;
     }
 
     if (add && gwrConsiderGateway(psNew))
     {
-      psNew->dist = static_cast<SWORD>(gwrEstimate(psNew, tileSX, tileSY));
-      psNew->est = static_cast<SWORD>(gwrEstimate(psNew, tileFX, tileFY));
+      psNew->dist = static_cast<int16_t>(gwrEstimate(psNew, tileSX, tileSY));
+      psNew->est = static_cast<int16_t>(gwrEstimate(psNew, tileFX, tileFY));
       psNew->psRoute = nullptr;
       gwrOpenAdd(psNew);
     }
@@ -206,7 +206,7 @@ SDWORD gwrAStarRoute(SDWORD player, UDWORD terrain, SDWORD sx, SDWORD sy, SDWORD
         continue;
 
       psNew = psCurr->psLinks[link].psGateway;
-      SDWORD currDist = psCurr->dist + psCurr->psLinks[link].dist;
+      int32_t currDist = psCurr->dist + psCurr->psLinks[link].dist;
 
       // don't loop back on the route
       if ((psNew == psCurr->psRoute) ||
@@ -220,8 +220,8 @@ SDWORD gwrAStarRoute(SDWORD player, UDWORD terrain, SDWORD sx, SDWORD sy, SDWORD
       if ((psNew->flags & GWR_RESET_MASK) == 0)
       {
         // Not in open or closed lists - add to the open list
-        psNew->dist = static_cast<SWORD>(currDist);
-        psNew->est = static_cast<SWORD>(gwrEstimate(psNew, tileFX, tileFY));
+        psNew->dist = static_cast<int16_t>(currDist);
+        psNew->est = static_cast<int16_t>(gwrEstimate(psNew, tileFX, tileFY));
         psNew->psRoute = psCurr;
         psNew->flags |= (psNew->zone1 == zone) ? GWR_ZONE1 : GWR_ZONE2;
         gwrOpenAdd(psNew);
@@ -232,7 +232,7 @@ SDWORD gwrAStarRoute(SDWORD player, UDWORD terrain, SDWORD sx, SDWORD sy, SDWORD
         // already in the open list but this is shorter
         DBP0(("new route to open gateway (%d,%d)->(%d,%d) dist %d->%d est %d\n", psNew->x1, psNew->y1, psNew->x2, psNew->y2, currDist, psNew->dist,
                psNew->est));
-        psNew->dist = static_cast<SWORD>(currDist);
+        psNew->dist = static_cast<int16_t>(currDist);
         psNew->psRoute = psCurr;
       }
       else if (psNew->flags & GWR_CLOSED)
@@ -240,7 +240,7 @@ SDWORD gwrAStarRoute(SDWORD player, UDWORD terrain, SDWORD sx, SDWORD sy, SDWORD
         // already in the closed list but this is shorter
         DBP0(("new route to closed gateway (%d,%d)->(%d,%d) dist %d->%d est %d\n", psNew->x1, psNew->y1, psNew->x2, psNew->y2, currDist, psNew->dist,
                psNew->est));
-        psNew->dist = static_cast<SWORD>(currDist);
+        psNew->dist = static_cast<int16_t>(currDist);
         psNew->psRoute = psCurr;
         gwrOpenAdd(psNew);
       }
@@ -253,7 +253,7 @@ SDWORD gwrAStarRoute(SDWORD player, UDWORD terrain, SDWORD sx, SDWORD sy, SDWORD
     psCurr->flags |= GWR_CLOSED;
   }
 
-  SDWORD retval = GWR_OK;
+  int32_t retval = GWR_OK;
   if (psRoute == nullptr)
   {
     DBP0(("Partial route\n"));

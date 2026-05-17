@@ -35,22 +35,22 @@
 //		multidemo	- used with covermount to make a multiplayer demo.
 //
 
-UDWORD gameStatus = GS_TITLE_SCREEN; // Start game in title mode.
-UDWORD lastStatus = GS_TITLE_SCREEN;
+uint32_t gameStatus = GS_TITLE_SCREEN; // Start game in title mode.
+uint32_t lastStatus = GS_TITLE_SCREEN;
 //flag to indicate when initialisation is complete
-BOOL videoInitialized = FALSE;
-BOOL gameInitialized = FALSE;
-BOOL frontendInitialized = FALSE;
-BOOL reInit = FALSE;
-BOOL bGlideFound = FALSE;
-BOOL bDisableLobby;
+bool videoInitialized = false;
+bool gameInitialized = false;
+bool frontendInitialized = false;
+bool reInit = false;
+bool bGlideFound = false;
+bool bDisableLobby;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
   FRAME_STATUS frameRet;
-  BOOL paused = FALSE; //, firstTime = TRUE;
-  BOOL bVidMem;
-  SDWORD dispBitDepth;
+  bool paused = false; //, firstTime = TRUE;
+  bool bVidMem;
+  int32_t dispBitDepth;
   GAMECODE loopStatus = {};
 
   wchar_t filename[MAX_PATH];
@@ -68,54 +68,54 @@ init: //jump here from the end if re_initialising
 
   loadRenderMode(); //get the registry entry for clRendMode
 
-  bDisableLobby = TRUE;
+  bDisableLobby = true;
 
   // find out if the lobby stuff has been disabled
   if (!bDisableLobby && !lobbyInitialize()) // ajl. Init net stuff. Lobby can modify startup conditions like commandline.
     return -1;
 
-  reInit = FALSE; //just so we dont restart again
+  reInit = false; //just so we dont restart again
 
   //always start windowed toggle to fullscreen later
   if (war_GetRendMode() == REND_MODE_HAL)
   {
-    bVidMem = TRUE;
+    bVidMem = true;
     dispBitDepth = DISP_HARDBITDEPTH;
   }
   else if (war_GetRendMode() == REND_MODE_REF)
   {
-    bVidMem = TRUE;
+    bVidMem = true;
     dispBitDepth = DISP_HARDBITDEPTH;
   }
   else if (war_GetRendMode() == REND_MODE_RGB)
   {
-    bVidMem = FALSE;
+    bVidMem = false;
     dispBitDepth = DISP_HARDBITDEPTH;
   }
   else
   {
-    bVidMem = FALSE;
+    bVidMem = false;
     dispBitDepth = DISP_BITDEPTH;
   }
 
   if (!frameInitialize(hInstance, "Warzone 2100", DISP_WIDTH(),DISP_HEIGHT, dispBitDepth, false, bVidMem))
     return -1;
 
-  Renderer::SetFogEnabled(FALSE);
+  Renderer::SetFogEnabled(false);
   Renderer::Present(ClearMode::Black);
 
   if (gameStatus == GS_VIDEO_MODE)
     gameStatus = GS_TITLE_SCREEN;
 
   Renderer::LoadBackdrop(SCREEN_RANDOMBDROP);
-  Renderer::SetFogEnabled(FALSE);
+  Renderer::SetFogEnabled(false);
   Renderer::Present(ClearMode::Black);
 
   if (!systemInitialize())
     return -1;
 
   //set all the pause states to false
-  setAllPauseStates(FALSE);
+  setAllPauseStates(false);
 
   bool quit = false;
   while (!quit)
@@ -129,7 +129,7 @@ init: //jump here from the end if re_initialising
       if (!frontendInitialize("wrf\\frontend.wrf"))
         goto exit;
 
-      frontendInitialized = TRUE;
+      frontendInitialized = true;
       frontendInitVars();
       break;
 
@@ -137,7 +137,7 @@ init: //jump here from the end if re_initialising
       screen_RestartBackDrop();
       gameStatus = GS_NORMAL;
       // load up a save game
-      if (!loadGameInit(saveGameName,FALSE))
+      if (!loadGameInit(saveGameName,false))
         goto exit;
       screen_StopBackDrop();
       break;
@@ -155,7 +155,7 @@ init: //jump here from the end if re_initialising
         Fatal("Invalid Structure Stats");
 
       //set a flag for the trigger/event system to indicate initialisation is complete
-      gameInitialized = TRUE;
+      gameInitialized = true;
       screen_StopBackDrop();
       break;
     case GS_VIDEO_MODE:
@@ -167,41 +167,41 @@ init: //jump here from the end if re_initialising
 
     DebugTrace("Entering main loop\n");
 
-    bool Restart = FALSE;
+    bool Restart = false;
 
     while (!Restart)
     {
       frameRet = frameUpdate();
 
       if (frameRet == FRAME_SETFOCUS)
-        D3DTestCooperativeLevel(TRUE);
+        D3DTestCooperativeLevel(true);
       else
-        D3DTestCooperativeLevel(FALSE);
+        D3DTestCooperativeLevel(false);
 
       switch (frameRet)
       {
       case FRAME_KILLFOCUS:
-        paused = TRUE;
+        paused = true;
         gameTimeStop();
         mixer_SaveIngameVols();
         mixer_RestoreWinVols();
         audio_StopAll();
         break;
       case FRAME_SETFOCUS:
-        paused = FALSE;
+        paused = false;
         gameTimeStart();
         if (!dispModeChange())
         {
-          quit = TRUE;
-          Restart = TRUE;
+          quit = true;
+          Restart = true;
         }
         dtm_RestoreTextures();
         mixer_SaveWinVols();
         mixer_RestoreIngameVols();
         break;
       case FRAME_QUIT:
-        quit = TRUE;
-        Restart = TRUE;
+        quit = true;
+        Restart = true;
         break;
       }
 
@@ -212,21 +212,21 @@ init: //jump here from the end if re_initialising
         switch (gameStatus)
         {
         case GS_TITLE_SCREEN:
-          pie_SetSwirlyBoxes(TRUE);
+          pie_SetSwirlyBoxes(true);
           switch (titleLoop())
           {
           case TITLECODE_QUITGAME: DebugTrace("TITLECODE_QUITGAME\n");
-            Restart = TRUE;
-            quit = TRUE;
+            Restart = true;
+            quit = true;
             break;
 
           case TITLECODE_SAVEGAMELOAD: DebugTrace("TITLECODE_SAVEGAMELOAD\n");
             gameStatus = GS_SAVEGAMELOAD;
-            Restart = TRUE;
+            Restart = true;
             break;
           case TITLECODE_STARTGAME: DebugTrace("TITLECODE_STARTGAME\n");
             gameStatus = GS_NORMAL;
-            Restart = TRUE;
+            Restart = true;
             break;
 
           case TITLECODE_CONTINUE:
@@ -234,7 +234,7 @@ init: //jump here from the end if re_initialising
 
           default: Fatal("Unknown code returned by titleLoop");
           }
-          pie_SetSwirlyBoxes(FALSE);
+          pie_SetSwirlyBoxes(false);
           break;
 
         case GS_NORMAL:
@@ -243,27 +243,27 @@ init: //jump here from the end if re_initialising
           {
           case GAMECODE_QUITGAME: DebugTrace("GAMECODE_QUITGAME\n");
             gameStatus = GS_TITLE_SCREEN;
-            Restart = TRUE;
+            Restart = true;
             if (NetPlay.bLobbyLaunched)
-              quit = TRUE;
+              quit = true;
             break;
           case GAMECODE_FASTEXIT: DebugTrace("GAMECODE_FASTEXIT\n");
-            Restart = TRUE;
-            quit = TRUE;
+            Restart = true;
+            quit = true;
             break;
 
           case GAMECODE_LOADGAME: DebugTrace("GAMECODE_LOADGAME\n");
-            Restart = TRUE;
+            Restart = true;
             gameStatus = GS_SAVEGAMELOAD;
             break;
 
           case GAMECODE_NEWLEVEL: DebugTrace("GAMECODE_NEWLEVEL\n");
             // gameStatus is unchanged, just loading additional data
-            Restart = TRUE;
+            Restart = true;
             break;
 
           case GAMECODE_RESTARTGAME: DebugTrace("GAMECODE_RESTARTGAME\n");
-            Restart = TRUE;
+            Restart = true;
             break;
 
           case GAMECODE_CONTINUE:
@@ -290,24 +290,24 @@ init: //jump here from the end if re_initialising
     case GS_TITLE_SCREEN:
       if (!frontendShutdown())
         goto exit;
-      frontendInitialized = FALSE;
+      frontendInitialized = false;
       break;
 
     case GS_NORMAL:
       if (loopStatus != GAMECODE_NEWLEVEL)
       {
-        initLoadingScreen(TRUE,FALSE); // returning to f.e. do a loader.render not active
-        Renderer::EnableFog(FALSE); //dont let the normal loop code set status on
+        initLoadingScreen(true,false); // returning to f.e. do a loader.render not active
+        Renderer::EnableFog(false); //dont let the normal loop code set status on
         fogStatus = 0;
         if (loopStatus != GAMECODE_LOADGAME)
           levReleaseAll();
       }
-      gameInitialized = FALSE;
+      gameInitialized = false;
       break;
 
     case GS_VIDEO_MODE: Fatal("Video_mode no longer valid");
       if (videoInitialized)
-        videoInitialized = FALSE;
+        videoInitialized = false;
       break;
 
     default: Fatal("Unknown game status on shutdown!");
@@ -339,9 +339,9 @@ exit: DebugTrace("Shutting down after fail\n");
   return 1;
 }
 
-UDWORD GetGameMode(void) { return gameStatus; }
+uint32_t GetGameMode(void) { return gameStatus; }
 
-void SetGameMode(UDWORD status)
+void SetGameMode(uint32_t status)
 {
   ASSERT_TEXT(
     status == GS_TITLE_SCREEN || status == GS_MISSION_SCREEN || status == GS_NORMAL || status == GS_VIDEO_MODE || status == GS_SAVEGAMELOAD,

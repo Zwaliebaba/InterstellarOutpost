@@ -3,23 +3,23 @@
 #include "NetPlayStub.h"
 #include "WidgBase.h"
 
-extern void runConnectionScreen(void);
-extern BOOL startConnectionScreen(void);
+void runConnectionScreen(void);
+bool startConnectionScreen(void);
 
-extern void runGameFind(void);
-extern void startGameFind(void);
+void runGameFind(void);
+void startGameFind(void);
 
-extern void runMultiOptions(void);
-extern BOOL startMultiOptions(BOOL bReenter);
-extern void frontendMultiMessages(void);
+void runMultiOptions(void);
+bool startMultiOptions(bool bReenter);
+void frontendMultiMessages(void);
 
-extern void runForceSelect(void);
-extern BOOL startForceSelect(void);
+void runForceSelect(void);
+bool startForceSelect(void);
 
-extern BOOL chooseColour(UDWORD);
+bool chooseColour(uint32_t);
 
-extern BOOL addMultiBut(W_SCREEN* screen, UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD width, UDWORD height, UDWORD tipres, UDWORD norm,
-                        UDWORD hi, BOOL showmouseover);
+bool addMultiBut(W_SCREEN* screen, uint32_t formid, uint32_t id, uint32_t x, uint32_t y, uint32_t width, uint32_t height, uint32_t tipres, uint32_t norm,
+                        uint32_t hi, bool showmouseover);
 extern char sForceName[256];
 extern char sPlayer[128];
 
@@ -291,4 +291,4 @@ extern char sPlayer[128];
 #define MULTIOP_BUTH			24
 
 void kickPlayer(DPID dpid);
-UDWORD addPlayerBox(BOOL players);
+uint32_t addPlayerBox(bool players);

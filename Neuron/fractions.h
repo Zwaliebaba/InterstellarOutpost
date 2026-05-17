@@ -10,8 +10,8 @@
 
 #ifdef _DEBUG
 
-SDWORD PercentFunc(const char* File, UDWORD Line, SDWORD a, SDWORD b);
-SDWORD PerNumFunc(const char* File, UDWORD Line, SDWORD range, SDWORD a, SDWORD b);
+int32_t PercentFunc(const char* File, uint32_t Line, int32_t a, int32_t b);
+int32_t PerNumFunc(const char* File, uint32_t Line, int32_t range, int32_t a, int32_t b);
 
 #define PERCENT(a,b) PercentFunc(__FILE__,__LINE__,a,b)
 #define PERNUM(range,a,b) PerNumFunc(__FILE__,__LINE__,range,a,b)
@@ -28,13 +28,13 @@ using FRACT = float;
 using FRACT_D = float;
 
 // Rounding
-#define ROUND(x) ((x)>=0 ? static_cast<SDWORD>((x) + 0.5f) : static_cast<SDWORD>((x) - 0.5f))
+#define ROUND(x) ((x)>=0 ? static_cast<int32_t>((x) + 0.5f) : static_cast<int32_t>((x) - 0.5f))
 
 // Type conversion (these are simple casts now)
 #define MAKEFRACT(x) static_cast<float>(x)
-#define MAKEINT(x) static_cast<SDWORD>(x)
+#define MAKEINT(x) static_cast<int32_t>(x)
 #define MAKEFRACT_D(x) static_cast<float>(x)
-#define MAKEINT_D(x) static_cast<SDWORD>(x)
+#define MAKEINT_D(x) static_cast<int32_t>(x)
 
 // Arithmetic operations (standard float operations)
 #define FRACTmul(x,y) ((x)*(y))

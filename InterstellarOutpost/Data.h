@@ -9,13 +9,13 @@
 #include "ImgPageDef.h"
 
 /* Pass all the data loading functions to the framework library */
-extern BOOL dataInitLoadFuncs(void);
+bool dataInitLoadFuncs(void);
 
-extern BOOL dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData);
-extern void dataIMGPAGERelease(const void* pData);
+bool dataIMGPAGELoad(const char* pBuffer, uint32_t size, void** ppData);
+void dataIMGPAGERelease(const void* pData);
 
-extern void dataSetSaveFlag(void);
-extern void dataClearSaveFlag(void);
+void dataSetSaveFlag(void);
+void dataClearSaveFlag(void);
 
 // multiplayer cheat code.
 #define CHEAT_SWEAPON	0
@@ -50,8 +50,8 @@ extern void dataClearSaveFlag(void);
 
 #define CHEAT_MAXCHEAT	29
 
-extern void resetCheatHash();
+void resetCheatHash();
 
-extern UDWORD cheatHash[CHEAT_MAXCHEAT];
+extern uint32_t cheatHash[CHEAT_MAXCHEAT];
 
 #endif

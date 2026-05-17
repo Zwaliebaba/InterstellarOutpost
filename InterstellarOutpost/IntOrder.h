@@ -6,15 +6,15 @@
 #define IDORDER_FORM	8000
 #define IDORDER_CLOSE	8001
 
-extern BOOL OrderUp;
+extern bool OrderUp;
 
-BOOL intUpdateOrder(DROID* psDroid);	 
-BOOL intAddOrder(BASE_OBJECT* psObj);		 
+bool intUpdateOrder(DROID* psDroid);	 
+bool intAddOrder(BASE_OBJECT* psObj);		 
 void intRunOrder(void);
-void intProcessOrder(UDWORD id);
+void intProcessOrder(uint32_t id);
 void intRemoveOrder(void);
 void intRemoveOrderNoAnim(void);
-BOOL intRefreshOrder(void);
+bool intRefreshOrder(void);
 
 //new function added to bring up the RMB order form for Factories as well as droids
 void intAddFactoryOrder(STRUCTURE* psStructure);

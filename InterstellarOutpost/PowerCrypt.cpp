@@ -10,33 +10,33 @@
 #define PWRC_MESSAGE_PAUSE		10000
 
 // store copies of the power value encrypted to foil cheaters
-using PWRC_STORE = struct _pwrc_store
+struct PWRC_STORE
 {
-  UDWORD key;	// xor key
-  UWORD pad1;	// get of a DWORD boundary
-  UWORD xorHigh;
-  UWORD xorLow;
+  uint32_t key;	// xor key
+  uint16_t pad1;	// get of a DWORD boundary
+  uint16_t xorHigh;
+  uint16_t xorLow;
   uint8_t pad2;		// get even more off a DWORD boundary
   uint8_t aShuffle[4];
-  BOOL valid;
-  UDWORD lastSent;
+  bool valid;
+  uint32_t lastSent;
 };
 
 PWRC_STORE asPCrypt[MAX_PLAYERS];
 
-BOOL invalidPower[MAX_PLAYERS];
+bool invalidPower[MAX_PLAYERS];
 
 // set the current power value
-void pwrcSetPlayerCryptPower(UDWORD player, UDWORD power)
+void pwrcSetPlayerCryptPower(uint32_t player, uint32_t power)
 {
   uint8_t* pPower;
 
   ASSERT_TEXT(player < MAX_PLAYERS, "pwrcSetPlayerCryptPower: invalid player number");
 
-  asPCrypt[player].pad1 = static_cast<UWORD>(rand());
-  asPCrypt[player].key = static_cast<UDWORD>(rand());
-  asPCrypt[player].xorHigh = static_cast<UWORD>((power >> 16) ^ (asPCrypt[player].key >> 16));
-  asPCrypt[player].xorLow = static_cast<UWORD>(power ^ asPCrypt[player].key);
+  asPCrypt[player].pad1 = static_cast<uint16_t>(rand());
+  asPCrypt[player].key = static_cast<uint32_t>(rand());
+  asPCrypt[player].xorHigh = static_cast<uint16_t>((power >> 16) ^ (asPCrypt[player].key >> 16));
+  asPCrypt[player].xorLow = static_cast<uint16_t>(power ^ asPCrypt[player].key);
   asPCrypt[player].pad2 = static_cast<uint8_t>(rand());
 
   pPower = (uint8_t*)&power;
@@ -47,12 +47,12 @@ void pwrcSetPlayerCryptPower(UDWORD player, UDWORD power)
   asPCrypt[player].aShuffle[3] = pPower[1];
 
   // the encrypted power is definately valid
-  asPCrypt[player].valid = TRUE;
+  asPCrypt[player].valid = true;
   asPCrypt[player].lastSent = 0;
 }
 
 // get the current power value
-UDWORD pwrcGetPlayerCryptPower(UDWORD player)
+uint32_t pwrcGetPlayerCryptPower(uint32_t player)
 {
   ASSERT_TEXT(player < MAX_PLAYERS, "pwrcGetPlayerCryptPower: invalid player number");
 
@@ -60,26 +60,26 @@ UDWORD pwrcGetPlayerCryptPower(UDWORD player)
 }
 
 // check the current power value
-BOOL pwrcCheckPlayerCryptPower(UDWORD player, UDWORD power)
+bool pwrcCheckPlayerCryptPower(uint32_t player, uint32_t power)
 {
   uint8_t aPower[4];
-  BOOL match;
-  UWORD res;
+  bool match;
+  uint16_t res;
 
   ASSERT_TEXT(player < MAX_PLAYERS, "pwrcCheckPlayerCryptPower: invalid player number");
 
   if (!bMultiPlayer || !NetPlay.bComms || (player != selectedPlayer))
-    return TRUE;
+    return true;
 
-  match = TRUE;
+  match = true;
 
-  res = static_cast<UWORD>((power >> 16) ^ (asPCrypt[player].key >> 16));
+  res = static_cast<uint16_t>((power >> 16) ^ (asPCrypt[player].key >> 16));
   if (res != asPCrypt[player].xorHigh)
-    match = FALSE;
+    match = false;
 
-  res = static_cast<UWORD>(power ^ asPCrypt[player].key);
+  res = static_cast<uint16_t>(power ^ asPCrypt[player].key);
   if (asPCrypt[player].xorLow != res)
-    match = FALSE;
+    match = false;
 
   memcpy(aPower, &power, 4);
   match = match && (asPCrypt[player].aShuffle[0] == aPower[3]);
@@ -89,7 +89,7 @@ BOOL pwrcCheckPlayerCryptPower(UDWORD player, UDWORD power)
 
   // if the power didn't match set the flag so that messages can be sent
   if (!match)
-    asPCrypt[player].valid = FALSE;
+    asPCrypt[player].valid = false;
 
   return match;
 }
@@ -97,17 +97,17 @@ BOOL pwrcCheckPlayerCryptPower(UDWORD player, UDWORD power)
 // check the valid flags and scream if the power isn't valid
 void pwrcUpdate(void)
 {
-  SDWORD i;
+  int32_t i;
   char aBuff[1024];
 
   if (!bMultiPlayer || !NetPlay.bComms)
     return;
 
   for (i = 0; i < MAX_PLAYERS; i++)
-    if ((i == static_cast<SDWORD>(selectedPlayer)) && !asPCrypt[i].valid && (asPCrypt[i].lastSent + PWRC_MESSAGE_PAUSE < gameTime))
+    if ((i == static_cast<int32_t>(selectedPlayer)) && !asPCrypt[i].valid && (asPCrypt[i].lastSent + PWRC_MESSAGE_PAUSE < gameTime))
     {
       sprintf(aBuff, "WARNING %s IS CHEATING (Power Changed)", getPlayerName(i));
-      sendTextMessage(aBuff, TRUE);
+      sendTextMessage(aBuff, true);
 
       asPCrypt[i].lastSent = gameTime;
     }

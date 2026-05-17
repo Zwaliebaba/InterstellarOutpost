@@ -19,22 +19,22 @@
 #include "pieState.h"
 #include "resource.h"
 
-extern void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, char* txt, UDWORD attachID, BOOL* State);
+extern void addText(int FontID, uint32_t FormID, uint32_t id, uint32_t PosX, uint32_t PosY, char* txt, uint32_t attachID, bool* State);
 
 //status bools.(for hci.h)
-BOOL ClosingInGameOp = FALSE;
-BOOL InGameOpUp = FALSE;
+bool ClosingInGameOp = false;
+bool InGameOpUp = false;
 
 // ////////////////////////////////////////////////////////////////////////////
 // functions
 
 // ////////////////////////////////////////////////////////////////////////////
 
-void AddMaxStringWidth(STR_RES* psRes, UDWORD StringID);
-UDWORD GetMaxStringWidth(void);
+void AddMaxStringWidth(STR_RES* psRes, uint32_t StringID);
+uint32_t GetMaxStringWidth(void);
 void ResetMaxStringWidth(void);
 
-static BOOL addQuitOptions(void)
+static bool addQuitOptions(void)
 {
   W_FORMINIT sFormInit;
 
@@ -49,11 +49,11 @@ static BOOL addQuitOptions(void)
   sFormInit.formID = 0;
   sFormInit.id = INTINGAMEOP;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>(INTINGAMEOP3_X);
-  sFormInit.y = static_cast<SWORD>(INTINGAMEOP3_Y);
+  sFormInit.x = static_cast<int16_t>(INTINGAMEOP3_X);
+  sFormInit.y = static_cast<int16_t>(INTINGAMEOP3_Y);
   sFormInit.height = INTINGAMEOP3_H;
   sFormInit.pDisplay = intOpenPlainForm;
-  sFormInit.disableChildren = TRUE;
+  sFormInit.disableChildren = true;
   widgAddForm(psWScreen, &sFormInit);
 
   //resume
@@ -62,10 +62,10 @@ static BOOL addQuitOptions(void)
   //  quit
   addIGTextButton(INTINGAMEOP_QUIT_CONFIRM,INTINGAMEOP_2_Y, STR_GAME_QUIT,OPALIGN);
 
-  return TRUE;
+  return true;
 }
 
-static BOOL _addSlideOptions()
+static bool _addSlideOptions()
 {
   W_FORMINIT sFormInit;
 
@@ -78,12 +78,12 @@ static BOOL _addSlideOptions()
   sFormInit.formID = 0;
   sFormInit.id = INTINGAMEOP;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>(INTINGAMEOP2_X);
-  sFormInit.y = static_cast<SWORD>(INTINGAMEOP2_Y);
+  sFormInit.x = static_cast<int16_t>(INTINGAMEOP2_X);
+  sFormInit.y = static_cast<int16_t>(INTINGAMEOP2_Y);
   sFormInit.width = INTINGAMEOP2_W;
   sFormInit.height = INTINGAMEOP2_H;
   sFormInit.pDisplay = intOpenPlainForm;
-  sFormInit.disableChildren = TRUE;
+  sFormInit.disableChildren = true;
   widgAddForm(psWScreen, &sFormInit);
 
   addIGTextButton(INTINGAMEOP_RESUME,INTINGAMEOP_3_Y, STR_GAME_RESUME,WBUT_PLAIN);
@@ -98,27 +98,27 @@ static BOOL _addSlideOptions()
   addFESlider(INTINGAMEOP_CDVOL_S,INTINGAMEOP, INTINGAMEOP_MID,INTINGAMEOP_2_Y - 5, AUDIO_VOL_MAX, mixer_GetCDVolume(),
            INTINGAMEOP_CDVOL);
 
-  return TRUE;
+  return true;
 }
 
-static BOOL addSlideOptions(void) { return _addSlideOptions(); }
+static bool addSlideOptions(void) { return _addSlideOptions(); }
 
 // ////////////////////////////////////////////////////////////////////////////
 
-static UDWORD MaxStringWidth;
+static uint32_t MaxStringWidth;
 
 void ResetMaxStringWidth(void) { MaxStringWidth = 0; }
 
-void AddMaxStringWidth(STR_RES* psRes, UDWORD StringID)
+void AddMaxStringWidth(STR_RES* psRes, uint32_t StringID)
 {
-  UDWORD StringWidth = iV_GetTextWidth(strresGetString(psRes, StringID));
+  uint32_t StringWidth = iV_GetTextWidth(strresGetString(psRes, StringID));
   if (StringWidth > MaxStringWidth)
     MaxStringWidth = StringWidth;
 }
 
-UDWORD GetMaxStringWidth(void) { return MaxStringWidth; }
+uint32_t GetMaxStringWidth(void) { return MaxStringWidth; }
 
-static BOOL _intAddInGameOptions(void)
+static bool _intAddInGameOptions(void)
 {
   W_FORMINIT sFormInit;
 
@@ -127,16 +127,16 @@ static BOOL _intAddInGameOptions(void)
   //clear out any mission widgets - timers etc that may be on the screen
   clearMissionWidgets();
 
-  setWidgetsStatus(TRUE);
+  setWidgetsStatus(true);
 
   //if already open, then close!
   if (widgGetFromID(psWScreen,INTINGAMEOP))
   {
-    intCloseInGameOptions(TRUE);
-    return TRUE;
+    intCloseInGameOptions(true);
+    return true;
   }
 
-  intResetScreen(FALSE);
+  intResetScreen(false);
 
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
 
@@ -146,12 +146,12 @@ static BOOL _intAddInGameOptions(void)
   sFormInit.formID = 0;
   sFormInit.id = INTINGAMEOP;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>(INTINGAMEOP_X);
-  sFormInit.y = static_cast<SWORD>(INTINGAMEOP_Y);
+  sFormInit.x = static_cast<int16_t>(INTINGAMEOP_X);
+  sFormInit.y = static_cast<int16_t>(INTINGAMEOP_Y);
   sFormInit.height = INTINGAMEOP_HS;
 
   sFormInit.pDisplay = intOpenPlainForm;
-  sFormInit.disableChildren = TRUE;
+  sFormInit.disableChildren = true;
 
   widgAddForm(psWScreen, &sFormInit);
 
@@ -165,15 +165,15 @@ static BOOL _intAddInGameOptions(void)
   addIGTextButton(INTINGAMEOP_OPTIONS,INTINGAMEOP_2_Y, STR_FE_OPTIONS,OPALIGN);
 
   intMode = INT_INGAMEOP;			// change interface mode.
-  InGameOpUp = TRUE;					// inform interface.
+  InGameOpUp = true;					// inform interface.
 
   pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);			// reset cursor (hw)
   frameSetCursorFromRes(IDC_DEFAULT);						// reset cursor	(sw)
 
-  return TRUE;
+  return true;
 }
 
-BOOL intAddInGameOptions(void) { return _intAddInGameOptions(); }
+bool intAddInGameOptions(void) { return _intAddInGameOptions(); }
 
 // ////////////////////////////////////////////////////////////////////////////
 
@@ -182,10 +182,10 @@ void ProcessOptionFinished(void)
   intMode = INT_NORMAL;
 }
 
-void intCloseInGameOptionsNoAnim(BOOL bResetMissionWidgets)
+void intCloseInGameOptionsNoAnim(bool bResetMissionWidgets)
 {
   widgDelete(psWScreen, INTINGAMEOP);
-  InGameOpUp = FALSE;
+  InGameOpUp = false;
 
   ProcessOptionFinished();
 
@@ -196,7 +196,7 @@ void intCloseInGameOptionsNoAnim(BOOL bResetMissionWidgets)
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-BOOL intCloseInGameOptions(BOOL bResetMissionWidgets)
+bool intCloseInGameOptions(bool bResetMissionWidgets)
 {
   // close the form.
   // Start the window close animation.
@@ -205,9 +205,9 @@ BOOL intCloseInGameOptions(BOOL bResetMissionWidgets)
   {
     Form->display = intClosePlainForm;
     Form->pUserData = static_cast<void*>(nullptr);	// Used to signal when the close anim has finished.
-    Form->disableChildren = TRUE;
-    ClosingInGameOp = TRUE;		// like orderup/closingorder
-    InGameOpUp = FALSE;
+    Form->disableChildren = true;
+    ClosingInGameOp = true;		// like orderup/closingorder
+    InGameOpUp = false;
   }
 
   ProcessOptionFinished();
@@ -217,19 +217,19 @@ BOOL intCloseInGameOptions(BOOL bResetMissionWidgets)
     //put any widgets back on for the missions
     resetMissionWidgets();
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // In Game Options house keeping stuff.
-BOOL intRunInGameOptions(void)
+bool intRunInGameOptions(void)
 {
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // process clicks made by user.
-void intProcessInGameOptions(UDWORD id)
+void intProcessInGameOptions(uint32_t id)
 {
   switch (id)
   {
@@ -239,7 +239,7 @@ void intProcessInGameOptions(UDWORD id)
       break;
 
     case INTINGAMEOP_QUIT_CONFIRM:		//quit was confirmed.
-      intCloseInGameOptions(FALSE);
+      intCloseInGameOptions(false);
       break;
 
     case INTINGAMEOP_OPTIONS:			//game options  was pressed
@@ -247,7 +247,7 @@ void intProcessInGameOptions(UDWORD id)
       break;
 
     case INTINGAMEOP_RESUME:			//resume was pressed.
-      intCloseInGameOptions(TRUE);
+      intCloseInGameOptions(true);
       break;
 
     // GAME OPTIONS KEYS

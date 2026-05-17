@@ -16,22 +16,22 @@ using TITLECODE = enum
 #define PLAY_WIN    1
 #define PLAY_LOSE   2
 
-extern BOOL frontendInitVars(void);
-extern TITLECODE titleLoop(void);
+bool frontendInitVars(void);
+TITLECODE titleLoop(void);
 
-extern void clearTitle(void);
-extern void displayTitleScreen(void);
+void clearTitle(void);
+void displayTitleScreen(void);
 
-extern void initLoadingScreen(BOOL drawbdrop, BOOL bRenderActive);
-extern void closeLoadingScreen(void);
-extern void loadingScreenCallback(void);
+void initLoadingScreen(bool drawbdrop, bool bRenderActive);
+void closeLoadingScreen(void);
+void loadingScreenCallback(void);
 
-extern BOOL displayGameOver(BOOL success);
-extern void setPlayerHasLost(BOOL val);
-extern BOOL testPlayerHasLost(void);
-extern BOOL testPlayerHasWon(void);
-extern void setPlayerHasWon(BOOL val);
-extern void setScriptWinLoseVideo(uint8_t val);
-extern uint8_t getScriptWinLoseVideo(void);
+bool displayGameOver(bool success);
+void setPlayerHasLost(bool val);
+bool testPlayerHasLost(void);
+bool testPlayerHasWon(void);
+void setPlayerHasWon(bool val);
+void setScriptWinLoseVideo(uint8_t val);
+uint8_t getScriptWinLoseVideo(void);
 
 #endif

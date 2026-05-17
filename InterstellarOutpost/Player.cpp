@@ -9,7 +9,7 @@
 
 struct _position2
 {
-  UDWORD x, y;
+  uint32_t x, y;
 };
 
 /* location of computer player bases */
@@ -18,7 +18,7 @@ struct _position2 aBasePos[MAX_PLAYERS] = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0
 /* distance from base to check for enemy droids */
 #define DROID_SCAN		7
 
-UDWORD attackPoints[MAX_PLAYERS] =	// Number of points for the attack group
+uint32_t attackPoints[MAX_PLAYERS] =	// Number of points for the attack group
 {
   7, 7, 7, 7, 7, 7, 9, 9,			// first 7 was a 0, changed for multiplayer (ajl)
 };
@@ -26,24 +26,24 @@ UDWORD attackPoints[MAX_PLAYERS] =	// Number of points for the attack group
 struct PLAYER_AI
 {
   DROID* psAttackGrp;		// The group of droids that have been built to attack the player
-  UDWORD groupPoints;
-  BOOL building;			// Whether the player is building an attack group
+  uint32_t groupPoints;
+  bool building;			// Whether the player is building an attack group
 };
 
 PLAYER_AI* asPlayerAI;
 
 /* Initialize the player AI system */
-BOOL playerInitialize(void)
+bool playerInitialize(void)
 {
   asPlayerAI = static_cast<PLAYER_AI*>(malloc(sizeof(PLAYER_AI) * MAX_PLAYERS));
   if (!asPlayerAI)
   {
     Fatal("Out of memory");
-    return FALSE;
+    return false;
   }
   memset(asPlayerAI, 0, sizeof(PLAYER_AI) * MAX_PLAYERS);
 
-  return TRUE;
+  return true;
 }
 
 /* Reset the player AI after a load game */
@@ -79,7 +79,7 @@ void playerShutDown(void)
 }*/
 
 /* Update the AI for a player */
-void playerUpdate(UDWORD player)
+void playerUpdate(uint32_t player)
 {
   //	DROID		*psCurr;
   //	STRUCTURE	*psStruct;
@@ -99,7 +99,7 @@ void playerNewDroid(DROID* psDroid)
 
 /* sends players droids to attack a specified x/y. Checks to see if any enemy 
 droids are near to the home base first*/
-void attackLocation(UDWORD x, UDWORD y, UDWORD player)
+void attackLocation(uint32_t x, uint32_t y, uint32_t player)
 {
   UNUSEDPARAMETER(x);
   UNUSEDPARAMETER(y);

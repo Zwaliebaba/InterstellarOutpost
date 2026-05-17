@@ -9,7 +9,7 @@
 #include "pieBlitFunc.h"
 
 /* Create a barGraph widget data structure */
-BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
+bool barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
 {
   if (psInit->style & ~(WBAR_PLAIN | WBAR_TROUGH | WBAR_DOUBLE | WIDG_HIDDEN))
   {
@@ -76,7 +76,7 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
 
   barGraphInitialize(*ppsWidget);
 
-  return TRUE;
+  return true;
 }
 
 /* Free the memory used by a barGraph */
@@ -89,10 +89,10 @@ void barGraphFree(W_BARGRAPH* psWidget)
 void barGraphInitialize(W_BARGRAPH* psWidget) { (void)psWidget; }
 
 /* Set the current size of a bar graph */
-void widgSetBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD iValue)
+void widgSetBarSize(W_SCREEN* psScreen, uint32_t id, uint32_t iValue)
 {
   W_BARGRAPH* psBGraph;
-  UDWORD size;
+  uint32_t size;
 
   psBGraph = (W_BARGRAPH*)widgGetFromID(psScreen, id);
   if (psBGraph == nullptr || psBGraph->type != WIDG_BARGRAPH)
@@ -102,20 +102,20 @@ void widgSetBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD iValue)
   }
 
   if (iValue < psBGraph->iRange)
-    psBGraph->iValue = static_cast<UWORD>(iValue);
+    psBGraph->iValue = static_cast<uint16_t>(iValue);
   else
     psBGraph->iValue = psBGraph->iRange;
 
   size = WBAR_SCALE * psBGraph->iValue / WBAR_SCALE;
 
-  psBGraph->majorSize = static_cast<UWORD>(size);
+  psBGraph->majorSize = static_cast<uint16_t>(size);
 }
 
 /* Set the current size of a minor bar on a double graph */
-void widgSetMinorBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD iValue)
+void widgSetMinorBarSize(W_SCREEN* psScreen, uint32_t id, uint32_t iValue)
 {
   W_BARGRAPH* psBGraph;
-  UDWORD size;
+  uint32_t size;
 
   psBGraph = (W_BARGRAPH*)widgGetFromID(psScreen, id);
   if (psBGraph == nullptr || psBGraph->type != WIDG_BARGRAPH)
@@ -128,14 +128,14 @@ void widgSetMinorBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD iValue)
   if (size > WBAR_SCALE)
     size = WBAR_SCALE;
 
-  psBGraph->minorSize = static_cast<UWORD>(size);
+  psBGraph->minorSize = static_cast<uint16_t>(size);
 }
 
 /* Respond to a mouse moving over a barGraph */
 void barGraphHiLite(W_BARGRAPH* psWidget, W_CONTEXT* psContext)
 {
   if (psWidget->pTip)
-    TipStart((WIDGET*)psWidget, psWidget->pTip, psContext->psScreen->TipFontID, (UDWORD*)psContext->psForm->aColours,
+    TipStart((WIDGET*)psWidget, psWidget->pTip, psContext->psScreen->TipFontID, (uint32_t*)psContext->psForm->aColours,
              psWidget->x + psContext->xOffset, psWidget->y + psContext->yOffset, psWidget->width, psWidget->height);
 }
 
@@ -143,9 +143,9 @@ void barGraphHiLite(W_BARGRAPH* psWidget, W_CONTEXT* psContext)
 void barGraphHiLiteLost(W_BARGRAPH* psWidget) { tipStop((WIDGET*)psWidget); }
 
 /* The simple bar graph display function */
-void barGraphDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void barGraphDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  SDWORD x0, y0, x1, y1;
+  int32_t x0, y0, x1, y1;
   W_BARGRAPH* psBGraph;
 
   psBGraph = (W_BARGRAPH*)psWidget;
@@ -188,9 +188,9 @@ void barGraphDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* p
 }
 
 /* The double bar graph display function */
-void barGraphDisplayDouble(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void barGraphDisplayDouble(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  SDWORD x0, y0, x1, y1, x2, y2, x3, y3;
+  int32_t x0, y0, x1, y1, x2, y2, x3, y3;
   W_BARGRAPH* psBGraph;
 
   psBGraph = (W_BARGRAPH*)psWidget;
@@ -271,12 +271,12 @@ void barGraphDisplayDouble(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
 }
 
 /* The trough bar graph display function */
-void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void barGraphDisplayTrough(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  SDWORD x0, y0, x1, y1;		// Position of the bar
-  SDWORD tx0, ty0, tx1, ty1;	// Position of the trough
+  int32_t x0, y0, x1, y1;		// Position of the bar
+  int32_t tx0, ty0, tx1, ty1;	// Position of the trough
   W_BARGRAPH* psBGraph;
-  BOOL showBar = TRUE, showTrough = TRUE;
+  bool showBar = true, showTrough = true;
 
   psBGraph = (W_BARGRAPH*)psWidget;
 
@@ -289,13 +289,13 @@ void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
       x1 = x0 + psWidget->width * psBGraph->majorSize / WBAR_SCALE;
       y1 = y0 + psWidget->height;
       if (x0 == x1)
-        showBar = FALSE;
+        showBar = false;
       tx0 = x1 + 1;
       ty0 = y0;
       tx1 = x0 + psWidget->width;
       ty1 = y1;
       if (tx0 >= tx1)
-        showTrough = FALSE;
+        showTrough = false;
       break;
     case WBAR_RIGHT:
       y0 = yOffset + psWidget->y;
@@ -303,13 +303,13 @@ void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
       x0 = x1 - psWidget->width * psBGraph->majorSize / WBAR_SCALE;
       y1 = y0 + psWidget->height;
       if (x0 == x1)
-        showBar = FALSE;
+        showBar = false;
       tx0 = xOffset + psWidget->x;
       ty0 = y0;
       tx1 = x0 - 1;
       ty1 = y1;
       if (tx0 >= tx1)
-        showTrough = FALSE;
+        showTrough = false;
       break;
     case WBAR_TOP:
       x0 = xOffset + psWidget->x;
@@ -317,13 +317,13 @@ void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
       x1 = x0 + psWidget->width;
       y1 = y0 + psWidget->height * psBGraph->majorSize / WBAR_SCALE;
       if (y0 == y1)
-        showBar = FALSE;
+        showBar = false;
       tx0 = x0;
       ty0 = y1 + 1;
       tx1 = x1;
       ty1 = y0 + psWidget->height;
       if (ty0 >= ty1)
-        showTrough = FALSE;
+        showTrough = false;
       break;
     case WBAR_BOTTOM:
       x0 = xOffset + psWidget->x;
@@ -331,13 +331,13 @@ void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
       y1 = yOffset + psWidget->y + psWidget->height;
       y0 = y1 - psWidget->height * psBGraph->majorSize / WBAR_SCALE;
       if (y0 == y1)
-        showBar = FALSE;
+        showBar = false;
       tx0 = x0;
       ty0 = yOffset + psWidget->y;
       tx1 = x1;
       ty1 = y0 - 1;
       if (ty0 >= ty1)
-        showTrough = FALSE;
+        showTrough = false;
       break;
   }
 

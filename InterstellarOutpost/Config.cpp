@@ -21,22 +21,22 @@
 #define DEFAULTSCROLL	800
 #define DEFAULTMAPNAME	"Rush"
 
-BOOL getWarzoneKeyNumeric(const char* pName, DWORD* val);
-BOOL getWarzoneKeyString(const char* pName, char* pString);
-BOOL setWarzoneKeyNumeric(const char* pName, DWORD val);
-BOOL setWarzoneKeyString(const char* pName, char* pString);
-BOOL loadRenderMode(void);
-BOOL loadConfig(BOOL bResourceAvailable);
-BOOL saveConfig(void);
+bool getWarzoneKeyNumeric(const char* pName, DWORD* val);
+bool getWarzoneKeyString(const char* pName, char* pString);
+bool setWarzoneKeyNumeric(const char* pName, DWORD val);
+bool setWarzoneKeyString(const char* pName, char* pString);
+bool loadRenderMode(void);
+bool loadConfig(bool bResourceAvailable);
+bool saveConfig(void);
 
 static HKEY ghWarzoneKey = nullptr;
 
 extern char sForceName[256];
 extern char sPlayer[128];
 
-BOOL bAllowSubtitles = FALSE;
+bool bAllowSubtitles = false;
 
-BOOL loadConfig(BOOL bResourceAvailable)
+bool loadConfig(bool bResourceAvailable)
 {
   DWORD val;
   char sBuf[255];
@@ -50,18 +50,18 @@ BOOL loadConfig(BOOL bResourceAvailable)
   {
     bAllowSubtitles = val;
     if (!bAllowSubtitles)
-      setWarzoneKeyNumeric("subtitles", TRUE); // subtitles
+      setWarzoneKeyNumeric("subtitles", true); // subtitles
   }
 
   // //////////////////////////
   // fx vol
   if (getWarzoneKeyNumeric("fxvol", &val))
-    mixer_SetWavVolume(static_cast<SDWORD>(val));
+    mixer_SetWavVolume(static_cast<int32_t>(val));
 
   // //////////////////////////
   // cdvol
   if (getWarzoneKeyNumeric("cdvol", &val))
-    mixer_SetCDVolume(static_cast<SDWORD>(val));
+    mixer_SetCDVolume(static_cast<int32_t>(val));
 
   // //////////////////////////
   // gamma
@@ -97,8 +97,8 @@ BOOL loadConfig(BOOL bResourceAvailable)
     setShakeStatus(val);
   else
   {
-    setShakeStatus(TRUE);
-    setWarzoneKeyNumeric("shake",TRUE);
+    setShakeStatus(true);
+    setWarzoneKeyNumeric("shake",true);
   }
 
   // //////////////////////////
@@ -107,8 +107,8 @@ BOOL loadConfig(BOOL bResourceAvailable)
     setInvertMouseStatus(val);
   else
   {
-    setInvertMouseStatus(TRUE);
-    setWarzoneKeyNumeric("mouseflip",TRUE);
+    setInvertMouseStatus(true);
+    setWarzoneKeyNumeric("mouseflip",true);
   }
 
   // //////////////////////////
@@ -144,19 +144,19 @@ BOOL loadConfig(BOOL bResourceAvailable)
   {
     if (val)
     {
-      war_SetFog(FALSE);
-      avSetStatus(TRUE);
+      war_SetFog(false);
+      avSetStatus(true);
     }
     else
     {
-      avSetStatus(FALSE);
-      war_SetFog(TRUE);
+      avSetStatus(false);
+      war_SetFog(true);
     }
   }
   else
   {
-    avSetStatus(FALSE);
-    war_SetFog(TRUE);
+    avSetStatus(false);
+    war_SetFog(true);
     setWarzoneKeyNumeric("visfog", 0);
   }
 
@@ -179,8 +179,8 @@ BOOL loadConfig(BOOL bResourceAvailable)
     intReopenBuild(val);
   else
   {
-    intReopenBuild(FALSE);
-    setWarzoneKeyNumeric("reopenBuild",FALSE);
+    intReopenBuild(false);
+    setWarzoneKeyNumeric("reopenBuild",false);
   }
 
   if (bResourceAvailable)
@@ -242,7 +242,7 @@ BOOL loadConfig(BOOL bResourceAvailable)
     game.fog = val;
   else
   {
-    game.fog = TRUE;
+    game.fog = true;
     setWarzoneKeyNumeric("fog", game.fog);
   }
 
@@ -287,7 +287,7 @@ BOOL loadConfig(BOOL bResourceAvailable)
     game.bComputerPlayers = val;
   else
   {
-    game.bComputerPlayers = FALSE;
+    game.bComputerPlayers = false;
     setWarzoneKeyNumeric("compPlay", game.bComputerPlayers);
   }
 
@@ -329,7 +329,7 @@ BOOL loadConfig(BOOL bResourceAvailable)
   return true;
 }
 
-BOOL loadRenderMode()
+bool loadRenderMode()
 {
   DWORD val;
 
@@ -376,7 +376,7 @@ BOOL loadRenderMode()
   return true;
 }
 
-BOOL saveConfig()
+bool saveConfig()
 {
   DebugTrace("Writing prefs to registry\n");
 
@@ -437,7 +437,7 @@ BOOL saveConfig()
     return true;
 }
 
-BOOL getWarzoneKeyNumeric(const char* pName, DWORD* val)
+bool getWarzoneKeyNumeric(const char* pName, DWORD* val)
 {
   UCHAR result[16];      // buffer
   DWORD resultsize = 16; // buffersize
@@ -445,16 +445,16 @@ BOOL getWarzoneKeyNumeric(const char* pName, DWORD* val)
 
   // check guid exists
   if (RegQueryValueExA(ghWarzoneKey, pName, nullptr, &type, (UCHAR*)&result, &resultsize) != ERROR_SUCCESS)
-    return FALSE;
+    return false;
   if (type == REG_DWORD)
   {
     memcpy(val, &result[0], sizeof(DWORD));
-    return TRUE;
+    return true;
   }
-  return FALSE;
+  return false;
 }
 
-BOOL getWarzoneKeyString(const char* pName, char* pString)
+bool getWarzoneKeyString(const char* pName, char* pString)
 {
   UCHAR result[255];      // buffer
   DWORD resultsize = 255; // buffersize
@@ -463,23 +463,23 @@ BOOL getWarzoneKeyString(const char* pName, char* pString)
   // check guid exists
   if (RegQueryValueExA(ghWarzoneKey, pName, nullptr, &type, (UCHAR*)&result, &resultsize) != ERROR_SUCCESS)
     //	RegCloseKey(ghWarzoneKey);
-    return FALSE;
+    return false;
   if (type == REG_SZ)
   {
     strcpy(pString, (CHAR*)result);
-    return TRUE;
+    return true;
   }
-  return FALSE;
+  return false;
 }
 
-BOOL setWarzoneKeyNumeric(const char* pName, DWORD val)
+bool setWarzoneKeyNumeric(const char* pName, DWORD val)
 {
   RegSetValueExA(ghWarzoneKey, pName, 0,REG_DWORD, (uint8_t*)&val, sizeof(val));
-  return TRUE;
+  return true;
 }
 
-BOOL setWarzoneKeyString(const char* pName, char* pString)
+bool setWarzoneKeyString(const char* pName, char* pString)
 {
   RegSetValueExA(ghWarzoneKey, pName, 0, REG_SZ, (uint8_t*)pString, strlen(pString));
-  return TRUE;
+  return true;
 }

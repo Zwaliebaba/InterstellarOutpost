@@ -8,7 +8,7 @@
 #define FOG_GROUND		4
 #define FOG_ENABLED		8
 
-extern UDWORD fogStatus;
+extern uint32_t fogStatus;
 
 using LIGHT_COLOUR = enum _lightcols
 {
@@ -19,27 +19,27 @@ using LIGHT_COLOUR = enum _lightcols
   LIGHT_WHITE
 };
 
-using LIGHT = struct _light
+struct LIGHT
 {
   iVector position;
   uint8_t type;
-  UDWORD range;
-  UDWORD colour;
+  uint32_t range;
+  uint32_t colour;
 };
 
-extern void processLight(LIGHT* psLight);
+void processLight(LIGHT* psLight);
 //extern void	initLighting( void );
-extern void initLighting(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2);
-extern void lightValueForTile(UDWORD tileX, UDWORD tileY);
-extern void calcTileIllum(UDWORD tileX, UDWORD tileY);
-extern void doBuildingLights(void);
+void initLighting(uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2);
+void lightValueForTile(uint32_t tileX, uint32_t tileY);
+void calcTileIllum(uint32_t tileX, uint32_t tileY);
+void doBuildingLights(void);
 extern iVector theSun;
-extern UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWORD* pSpecular);
-extern void calcDroidIllumination(DROID* psDroid);
+uint32_t lightDoFogAndIllumination(uint8_t brightness, int32_t dx, int32_t dz, uint32_t* pSpecular);
+void calcDroidIllumination(DROID* psDroid);
 //darkens down the tiles that are outside the scroll limits
-extern void setScrollLimitLighting(void);
+void setScrollLimitLighting(void);
 
 #ifdef ALEXM
-extern void	findSunVector( void );
-extern void	showSunOnTile(UDWORD x, UDWORD y);
+void	findSunVector( void );
+void	showSunOnTile(uint32_t x, uint32_t y);
 #endif

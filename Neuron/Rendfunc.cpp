@@ -2,9 +2,9 @@
 #include "rendfunc.h"
 #include "rendmode.h"
 
-static UWORD MouseImageID;
+static uint16_t MouseImageID;
 
-void iV_SetMousePointer(IMAGEFILE* ImageFile, UWORD ImageID)
+void iV_SetMousePointer(IMAGEFILE* ImageFile, uint16_t ImageID)
 {
   ASSERT_TEXT(ImageID < ImageFile->Header.NumImages,"iV_SetMousePointer : Invalid image id");
 

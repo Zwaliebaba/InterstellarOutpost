@@ -41,8 +41,8 @@ using AP_STATUS = enum
 
 ATPART asAtmosParts[MAX_ATMOS_PARTICLES];
 static FRACT fraction;
-static UDWORD freeParticle;
-static UDWORD weather;
+static uint32_t freeParticle;
+static uint32_t weather;
 
 // -----------------------------------------------------------------------------
 // -----------------------------------------------------------------------------
@@ -61,7 +61,7 @@ WT_CLASS atmosGetWeatherType(void);
 void atmosInitSystem(void)
 {
 
-  for (UDWORD i = 0; i < MAX_ATMOS_PARTICLES; i++)
+  for (uint32_t i = 0; i < MAX_ATMOS_PARTICLES; i++)
     /* None are being used initially */
     asAtmosParts[i].status = APS_INACTIVE;
   /* Start at the beginning */
@@ -75,7 +75,7 @@ void atmosInitSystem(void)
 /* Move the particles */
 void atmosUpdateSystem(void)
 {
-  UDWORD i;
+  uint32_t i;
   iVector pos;
 
   /* Establish how long the last game frame took */
@@ -94,7 +94,7 @@ void atmosUpdateSystem(void)
   /* This bit below needs to go into a "precipitation function" */
   if (!gamePaused() && weather != WT_NONE)
   {
-    UDWORD numberToAdd = ((weather == WT_SNOWING) ? 2 : 4);
+    uint32_t numberToAdd = ((weather == WT_SNOWING) ? 2 : 4);
     /* Temporary stuff - just adds a few particles! */
     for (i = 0; i < numberToAdd; i++)
     {
@@ -105,7 +105,7 @@ void atmosUpdateSystem(void)
       pos.y = 1000;
 
       /* If we've got one on the grid */
-      if (pos.x > 0 && pos.z > 0 && pos.x < static_cast<SDWORD>((mapWidth - 1) * TILE_UNITS) && pos.z < static_cast<SDWORD>((mapHeight - 1) *
+      if (pos.x > 0 && pos.z > 0 && pos.x < static_cast<int32_t>((mapWidth - 1) * TILE_UNITS) && pos.z < static_cast<int32_t>((mapHeight - 1) *
         TILE_UNITS))
         /* On grid, so which particle shall we add? */
         switch (weather)
@@ -155,7 +155,7 @@ void processParticle(ATPART* psPart)
     if (psPart->position.y < 255 * ELEVATION_SCALE)
     {
       /* Get ground height */
-      SDWORD groundHeight = map_Height(static_cast<UDWORD>(MAKEINT(psPart->position.x)), static_cast<UDWORD>(MAKEINT(psPart->position.z)));
+      int32_t groundHeight = map_Height(static_cast<uint32_t>(MAKEINT(psPart->position.x)), static_cast<uint32_t>(MAKEINT(psPart->position.z)));
 
       /* Are we below ground? */
       if ((MAKEINT(psPart->position.y) < groundHeight) || (psPart->position.y < 0.0f))
@@ -164,8 +164,8 @@ void processParticle(ATPART* psPart)
         psPart->status = APS_INACTIVE;
         if (psPart->type == AP_RAIN)
         {
-          UDWORD x = (MAKEINT(psPart->position.x)) >> TILE_SHIFT;
-          UDWORD y = (MAKEINT(psPart->position.z)) >> TILE_SHIFT;
+          uint32_t x = (MAKEINT(psPart->position.x)) >> TILE_SHIFT;
+          uint32_t y = (MAKEINT(psPart->position.z)) >> TILE_SHIFT;
           MAPTILE* psTile = mapTile(x, y);
           if (TERRAIN_TYPE(psTile) == TER_WATER && TEST_TILE_VISIBLE(selectedPlayer, psTile))
           {
@@ -173,7 +173,7 @@ void processParticle(ATPART* psPart)
             pos.z = MAKEINT(psPart->position.z);
             pos.y = groundHeight;
             effectSetSize(60);
-            addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,TRUE, getImdFromIndex(MI_SPLASH), 0);
+            addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, getImdFromIndex(MI_SPLASH), 0);
           }
         }
         return;
@@ -193,8 +193,8 @@ void processParticle(ATPART* psPart)
 /* Adds a particle to the system if it can */
 void atmosAddParticle(iVector* pos, AP_TYPE type)
 {
-  UDWORD activeCount;
-  UDWORD i;
+  uint32_t activeCount;
+  uint32_t i;
 
   for (i = freeParticle, activeCount = 0; (asAtmosParts[i].status == APS_ACTIVE) && activeCount < MAX_ATMOS_PARTICLES; i++)
   {
@@ -260,11 +260,11 @@ void atmosDrawParticles(void)
     return;
 
   /* Traverse the list */
-  for (UDWORD i = 0; i < MAX_ATMOS_PARTICLES; i++)
+  for (uint32_t i = 0; i < MAX_ATMOS_PARTICLES; i++)
     /* Don't bother unless it's active */
     if (asAtmosParts[i].status == APS_ACTIVE)
       /* Is it on the grid */
-      if (clipXY(static_cast<UDWORD>(MAKEINT(asAtmosParts[i].position.x)), static_cast<UDWORD>(MAKEINT(asAtmosParts[i].position.z))))
+      if (clipXY(static_cast<uint32_t>(MAKEINT(asAtmosParts[i].position.x)), static_cast<uint32_t>(MAKEINT(asAtmosParts[i].position.z))))
       {
 				/* Draw it right now */
 				renderParticle(&asAtmosParts[i]);
@@ -275,15 +275,15 @@ void atmosDrawParticles(void)
 void renderParticle(const ATPART* psPart)
 {
   iVector dv;
-  UDWORD specular;
+  uint32_t specular;
 
-  SDWORD x = MAKEINT(psPart->position.x);
-  SDWORD y = MAKEINT(psPart->position.y);
-  SDWORD z = MAKEINT(psPart->position.z);
+  int32_t x = MAKEINT(psPart->position.x);
+  int32_t y = MAKEINT(psPart->position.y);
+  int32_t z = MAKEINT(psPart->position.z);
   /* Transform it */
-  dv.x = (static_cast<UDWORD>(x) - g_player.p.x) - terrainMidX * TILE_UNITS;
-  dv.y = static_cast<UDWORD>(y);
-  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(z) - g_player.p.z);
+  dv.x = (static_cast<uint32_t>(x) - g_player.p.x) - terrainMidX * TILE_UNITS;
+  dv.y = static_cast<uint32_t>(y);
+  dv.z = terrainMidY * TILE_UNITS - (static_cast<uint32_t>(z) - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
   rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
@@ -295,9 +295,9 @@ void renderParticle(const ATPART* psPart)
   /* Scale it... */
   scaleMatrix(psPart->size);
   /* Draw it... */
-  SDWORD centreX = (g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
-  SDWORD centreZ = (g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
-  UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, centreX - x, centreZ - z, &specular);
+  int32_t centreX = (g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
+  int32_t centreZ = (g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
+  uint32_t brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, centreX - x, centreZ - z, &specular);
   pie_Draw3DShape(psPart->imd, 0, 0, brightness, 0, pie_NO_BILINEAR, 0);
   iV_MatrixEnd();
 }

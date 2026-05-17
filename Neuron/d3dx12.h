@@ -192,10 +192,10 @@ struct CD3DX12_DEPTH_STENCIL_DESC : public D3D12_DEPTH_STENCIL_DESC
   }
   explicit CD3DX12_DEPTH_STENCIL_DESC(CD3DX12_DEFAULT) noexcept
   {
-    DepthEnable = TRUE;
+    DepthEnable = true;
     DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
     DepthFunc = D3D12_COMPARISON_FUNC_LESS;
-    StencilEnable = FALSE;
+    StencilEnable = false;
     StencilReadMask = D3D12_DEFAULT_STENCIL_READ_MASK;
     StencilWriteMask = D3D12_DEFAULT_STENCIL_WRITE_MASK;
     const D3D12_DEPTH_STENCILOP_DESC defaultStencilOp =
@@ -204,10 +204,10 @@ struct CD3DX12_DEPTH_STENCIL_DESC : public D3D12_DEPTH_STENCIL_DESC
     BackFace = defaultStencilOp;
   }
   explicit CD3DX12_DEPTH_STENCIL_DESC(
-    BOOL depthEnable,
+    bool depthEnable,
     D3D12_DEPTH_WRITE_MASK depthWriteMask,
     D3D12_COMPARISON_FUNC depthFunc,
-    BOOL stencilEnable,
+    bool stencilEnable,
     UINT8 stencilReadMask,
     UINT8 stencilWriteMask,
     D3D12_STENCIL_OP frontStencilFailOp,
@@ -260,27 +260,27 @@ struct CD3DX12_DEPTH_STENCIL_DESC1 : public D3D12_DEPTH_STENCIL_DESC1
     BackFace.StencilDepthFailOp = o.BackFace.StencilDepthFailOp;
     BackFace.StencilPassOp = o.BackFace.StencilPassOp;
     BackFace.StencilFunc = o.BackFace.StencilFunc;
-    DepthBoundsTestEnable = FALSE;
+    DepthBoundsTestEnable = false;
   }
   explicit CD3DX12_DEPTH_STENCIL_DESC1(CD3DX12_DEFAULT) noexcept
   {
-    DepthEnable = TRUE;
+    DepthEnable = true;
     DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
     DepthFunc = D3D12_COMPARISON_FUNC_LESS;
-    StencilEnable = FALSE;
+    StencilEnable = false;
     StencilReadMask = D3D12_DEFAULT_STENCIL_READ_MASK;
     StencilWriteMask = D3D12_DEFAULT_STENCIL_WRITE_MASK;
     const D3D12_DEPTH_STENCILOP_DESC defaultStencilOp =
     { D3D12_STENCIL_OP_KEEP, D3D12_STENCIL_OP_KEEP, D3D12_STENCIL_OP_KEEP, D3D12_COMPARISON_FUNC_ALWAYS };
     FrontFace = defaultStencilOp;
     BackFace = defaultStencilOp;
-    DepthBoundsTestEnable = FALSE;
+    DepthBoundsTestEnable = false;
   }
   explicit CD3DX12_DEPTH_STENCIL_DESC1(
-    BOOL depthEnable,
+    bool depthEnable,
     D3D12_DEPTH_WRITE_MASK depthWriteMask,
     D3D12_COMPARISON_FUNC depthFunc,
-    BOOL stencilEnable,
+    bool stencilEnable,
     UINT8 stencilReadMask,
     UINT8 stencilWriteMask,
     D3D12_STENCIL_OP frontStencilFailOp,
@@ -291,7 +291,7 @@ struct CD3DX12_DEPTH_STENCIL_DESC1 : public D3D12_DEPTH_STENCIL_DESC1
     D3D12_STENCIL_OP backStencilDepthFailOp,
     D3D12_STENCIL_OP backStencilPassOp,
     D3D12_COMPARISON_FUNC backStencilFunc,
-    BOOL depthBoundsTestEnable) noexcept
+    bool depthBoundsTestEnable) noexcept
   {
     DepthEnable = depthEnable;
     DepthWriteMask = depthWriteMask;
@@ -381,25 +381,25 @@ struct CD3DX12_DEPTH_STENCIL_DESC2 : public D3D12_DEPTH_STENCIL_DESC2
     BackFace.StencilReadMask = o.StencilReadMask;
     BackFace.StencilWriteMask = o.StencilWriteMask;
 
-    DepthBoundsTestEnable = FALSE;
+    DepthBoundsTestEnable = false;
   }
   explicit CD3DX12_DEPTH_STENCIL_DESC2(CD3DX12_DEFAULT) noexcept
   {
-    DepthEnable = TRUE;
+    DepthEnable = true;
     DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
     DepthFunc = D3D12_COMPARISON_FUNC_LESS;
-    StencilEnable = FALSE;
+    StencilEnable = false;
     const D3D12_DEPTH_STENCILOP_DESC1 defaultStencilOp =
     { D3D12_STENCIL_OP_KEEP, D3D12_STENCIL_OP_KEEP, D3D12_STENCIL_OP_KEEP, D3D12_COMPARISON_FUNC_ALWAYS, D3D12_DEFAULT_STENCIL_READ_MASK, D3D12_DEFAULT_STENCIL_WRITE_MASK };
     FrontFace = defaultStencilOp;
     BackFace = defaultStencilOp;
-    DepthBoundsTestEnable = FALSE;
+    DepthBoundsTestEnable = false;
   }
   explicit CD3DX12_DEPTH_STENCIL_DESC2(
-    BOOL depthEnable,
+    bool depthEnable,
     D3D12_DEPTH_WRITE_MASK depthWriteMask,
     D3D12_COMPARISON_FUNC depthFunc,
-    BOOL stencilEnable,
+    bool stencilEnable,
     D3D12_STENCIL_OP frontStencilFailOp,
     D3D12_STENCIL_OP frontStencilDepthFailOp,
     D3D12_STENCIL_OP frontStencilPassOp,
@@ -412,7 +412,7 @@ struct CD3DX12_DEPTH_STENCIL_DESC2 : public D3D12_DEPTH_STENCIL_DESC2
     D3D12_COMPARISON_FUNC backStencilFunc,
     UINT8 backStencilReadMask,
     UINT8 backStencilWriteMask,
-    BOOL depthBoundsTestEnable) noexcept
+    bool depthBoundsTestEnable) noexcept
   {
     DepthEnable = depthEnable;
     DepthWriteMask = depthWriteMask;
@@ -468,11 +468,11 @@ struct CD3DX12_BLEND_DESC : public D3D12_BLEND_DESC
   }
   explicit CD3DX12_BLEND_DESC(CD3DX12_DEFAULT) noexcept
   {
-    AlphaToCoverageEnable = FALSE;
-    IndependentBlendEnable = FALSE;
+    AlphaToCoverageEnable = false;
+    IndependentBlendEnable = false;
     const D3D12_RENDER_TARGET_BLEND_DESC defaultRenderTargetBlendDesc =
     {
-        FALSE,FALSE,
+        false,false,
         D3D12_BLEND_ONE, D3D12_BLEND_ZERO, D3D12_BLEND_OP_ADD,
         D3D12_BLEND_ONE, D3D12_BLEND_ZERO, D3D12_BLEND_OP_ADD,
         D3D12_LOGIC_OP_NOOP,
@@ -495,26 +495,26 @@ struct CD3DX12_RASTERIZER_DESC : public D3D12_RASTERIZER_DESC
   {
     FillMode = D3D12_FILL_MODE_SOLID;
     CullMode = D3D12_CULL_MODE_BACK;
-    FrontCounterClockwise = FALSE;
+    FrontCounterClockwise = false;
     DepthBias = D3D12_DEFAULT_DEPTH_BIAS;
     DepthBiasClamp = D3D12_DEFAULT_DEPTH_BIAS_CLAMP;
     SlopeScaledDepthBias = D3D12_DEFAULT_SLOPE_SCALED_DEPTH_BIAS;
-    DepthClipEnable = TRUE;
-    MultisampleEnable = FALSE;
-    AntialiasedLineEnable = FALSE;
+    DepthClipEnable = true;
+    MultisampleEnable = false;
+    AntialiasedLineEnable = false;
     ForcedSampleCount = 0;
     ConservativeRaster = D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF;
   }
   explicit CD3DX12_RASTERIZER_DESC(
     D3D12_FILL_MODE fillMode,
     D3D12_CULL_MODE cullMode,
-    BOOL frontCounterClockwise,
+    bool frontCounterClockwise,
     INT depthBias,
     FLOAT depthBiasClamp,
     FLOAT slopeScaledDepthBias,
-    BOOL depthClipEnable,
-    BOOL multisampleEnable,
-    BOOL antialiasedLineEnable,
+    bool depthClipEnable,
+    bool multisampleEnable,
+    bool antialiasedLineEnable,
     UINT forcedSampleCount,
     D3D12_CONSERVATIVE_RASTERIZATION_MODE conservativeRaster) noexcept
   {
@@ -560,26 +560,26 @@ struct CD3DX12_RASTERIZER_DESC1 : public D3D12_RASTERIZER_DESC1
   {
     FillMode = D3D12_FILL_MODE_SOLID;
     CullMode = D3D12_CULL_MODE_BACK;
-    FrontCounterClockwise = FALSE;
+    FrontCounterClockwise = false;
     DepthBias = D3D12_DEFAULT_DEPTH_BIAS;
     DepthBiasClamp = D3D12_DEFAULT_DEPTH_BIAS_CLAMP;
     SlopeScaledDepthBias = D3D12_DEFAULT_SLOPE_SCALED_DEPTH_BIAS;
-    DepthClipEnable = TRUE;
-    MultisampleEnable = FALSE;
-    AntialiasedLineEnable = FALSE;
+    DepthClipEnable = true;
+    MultisampleEnable = false;
+    AntialiasedLineEnable = false;
     ForcedSampleCount = 0;
     ConservativeRaster = D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF;
   }
   explicit CD3DX12_RASTERIZER_DESC1(
     D3D12_FILL_MODE fillMode,
     D3D12_CULL_MODE cullMode,
-    BOOL frontCounterClockwise,
+    bool frontCounterClockwise,
     FLOAT depthBias,
     FLOAT depthBiasClamp,
     FLOAT slopeScaledDepthBias,
-    BOOL depthClipEnable,
-    BOOL multisampleEnable,
-    BOOL antialiasedLineEnable,
+    bool depthClipEnable,
+    bool multisampleEnable,
+    bool antialiasedLineEnable,
     UINT forcedSampleCount,
     D3D12_CONSERVATIVE_RASTERIZATION_MODE conservativeRaster) noexcept
   {
@@ -657,11 +657,11 @@ struct CD3DX12_RASTERIZER_DESC2 : public D3D12_RASTERIZER_DESC2
   {
     FillMode = D3D12_FILL_MODE_SOLID;
     CullMode = D3D12_CULL_MODE_BACK;
-    FrontCounterClockwise = FALSE;
+    FrontCounterClockwise = false;
     DepthBias = D3D12_DEFAULT_DEPTH_BIAS;
     DepthBiasClamp = D3D12_DEFAULT_DEPTH_BIAS_CLAMP;
     SlopeScaledDepthBias = D3D12_DEFAULT_SLOPE_SCALED_DEPTH_BIAS;
-    DepthClipEnable = TRUE;
+    DepthClipEnable = true;
     LineRasterizationMode = D3D12_LINE_RASTERIZATION_MODE_ALIASED;
     ForcedSampleCount = 0;
     ConservativeRaster = D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF;
@@ -669,11 +669,11 @@ struct CD3DX12_RASTERIZER_DESC2 : public D3D12_RASTERIZER_DESC2
   explicit CD3DX12_RASTERIZER_DESC2(
     D3D12_FILL_MODE fillMode,
     D3D12_CULL_MODE cullMode,
-    BOOL frontCounterClockwise,
+    bool frontCounterClockwise,
     FLOAT depthBias,
     FLOAT depthBiasClamp,
     FLOAT slopeScaledDepthBias,
-    BOOL depthClipEnable,
+    bool depthClipEnable,
     D3D12_LINE_RASTERIZATION_MODE lineRasterizationMode,
     UINT forcedSampleCount,
     D3D12_CONSERVATIVE_RASTERIZATION_MODE conservativeRaster) noexcept
@@ -702,15 +702,15 @@ struct CD3DX12_RASTERIZER_DESC2 : public D3D12_RASTERIZER_DESC2
     o.DepthBiasClamp = DepthBiasClamp;
     o.SlopeScaledDepthBias = SlopeScaledDepthBias;
     o.DepthClipEnable = DepthClipEnable;
-    o.MultisampleEnable = FALSE;
-    o.AntialiasedLineEnable = FALSE;
+    o.MultisampleEnable = false;
+    o.AntialiasedLineEnable = false;
     if (LineRasterizationMode == D3D12_LINE_RASTERIZATION_MODE_ALPHA_ANTIALIASED)
     {
-      o.AntialiasedLineEnable = TRUE;
+      o.AntialiasedLineEnable = true;
     }
     else if (LineRasterizationMode != D3D12_LINE_RASTERIZATION_MODE_ALIASED)
     {
-      o.MultisampleEnable = TRUE;
+      o.MultisampleEnable = true;
     }
     o.ForcedSampleCount = ForcedSampleCount;
     o.ConservativeRaster = ConservativeRaster;
@@ -1046,7 +1046,7 @@ struct CD3DX12_TILE_REGION_SIZE : public D3D12_TILE_REGION_SIZE
   }
   CD3DX12_TILE_REGION_SIZE(
     UINT numTiles,
-    BOOL useBox,
+    bool useBox,
     UINT width,
     UINT16 height,
     UINT16 depth) noexcept
@@ -5807,7 +5807,7 @@ public:
   {
     m_Desc.CullMode = cullMode;
   }
-  void SetFrontCounterClockwise(BOOL frontCounterClockwise)
+  void SetFrontCounterClockwise(bool frontCounterClockwise)
   {
     m_Desc.FrontCounterClockwise = frontCounterClockwise;
   }
@@ -5823,7 +5823,7 @@ public:
   {
     m_Desc.SlopeScaledDepthBias = slopeScaledDepthBias;
   }
-  void SetDepthClipEnable(BOOL depthClipEnable)
+  void SetDepthClipEnable(bool depthClipEnable)
   {
     m_Desc.DepthClipEnable = depthClipEnable;
   }
@@ -5868,7 +5868,7 @@ public:
     Init();
     AddToStateObject(ContainingStateObject);
   }
-  void SetDepthEnable(BOOL depthEnable)
+  void SetDepthEnable(bool depthEnable)
   {
     m_Desc.DepthEnable = depthEnable;
   }
@@ -5880,7 +5880,7 @@ public:
   {
     m_Desc.DepthFunc = depthFunc;
   }
-  void SetStencilEnable(BOOL stencilEnable)
+  void SetStencilEnable(bool stencilEnable)
   {
     m_Desc.StencilEnable = stencilEnable;
   }
@@ -5906,7 +5906,7 @@ public:
         backFace.StencilWriteMask
     };
   }
-  void SetDepthBoundsTestEnable(BOOL depthBoundsTestEnable)
+  void SetDepthBoundsTestEnable(bool depthBoundsTestEnable)
   {
     m_Desc.DepthBoundsTestEnable = depthBoundsTestEnable;
   }
@@ -6273,7 +6273,7 @@ public:
     Init();
     AddToStateObject(ContainingStateObject);
   }
-  void SetDepthEnable(BOOL depthEnable)
+  void SetDepthEnable(bool depthEnable)
   {
     m_Desc.DepthEnable = depthEnable;
   }
@@ -6285,7 +6285,7 @@ public:
   {
     m_Desc.DepthFunc = depthFunc;
   }
-  void SetStencilEnable(BOOL stencilEnable)
+  void SetStencilEnable(bool stencilEnable)
   {
     m_Desc.StencilEnable = stencilEnable;
   }
@@ -6344,7 +6344,7 @@ public:
     Init();
     AddToStateObject(ContainingStateObject);
   }
-  void SetDepthEnable(BOOL depthEnable)
+  void SetDepthEnable(bool depthEnable)
   {
     m_Desc.DepthEnable = depthEnable;
   }
@@ -6356,7 +6356,7 @@ public:
   {
     m_Desc.DepthFunc = depthFunc;
   }
-  void SetStencilEnable(BOOL stencilEnable)
+  void SetStencilEnable(bool stencilEnable)
   {
     m_Desc.StencilEnable = stencilEnable;
   }
@@ -6386,7 +6386,7 @@ public:
         backFace.StencilFunc
     };
   }
-  void SetDepthBoundsTestEnable(BOOL depthBoundsTestEnable)
+  void SetDepthBoundsTestEnable(bool depthBoundsTestEnable)
   {
     m_Desc.DepthBoundsTestEnable = depthBoundsTestEnable;
   }
@@ -6554,10 +6554,10 @@ public:
     m_NodeIDs.emplace_front(D3D12_NODE_ID{ m_Strings.LocalCopy(Name),ArrayIndex });
     m_Desc.back().pNewName = &m_NodeIDs.front();
   }
-  void AllowSparseNodes(BOOL bAllow)
+  void AllowSparseNodes(bool bAllow)
   {
     m_UINTs.emplace_front((UINT)bAllow);
-    m_Desc.back().pAllowSparseNodes = (BOOL*)&m_UINTs.front();
+    m_Desc.back().pAllowSparseNodes = (bool*)&m_UINTs.front();
   }
   void MaxOutputRecords(UINT maxOutputRecords) noexcept
   {
@@ -6637,10 +6637,10 @@ public:
     m_UINTs.emplace_front(index);
     Overrides.pLocalRootArgumentsTableIndex = &m_UINTs.front();
   }
-  void ProgramEntry(BOOL bIsProgramEntry)
+  void ProgramEntry(bool bIsProgramEntry)
   {
     m_UINTs.emplace_front(bIsProgramEntry);
-    Overrides.pProgramEntry = (BOOL*)&m_UINTs.front();
+    Overrides.pProgramEntry = (bool*)&m_UINTs.front();
   }
   void NewName(D3D12_NODE_ID NodeID)
   {
@@ -6711,10 +6711,10 @@ public:
     m_UINTs.emplace_front(index);
     Overrides.pLocalRootArgumentsTableIndex = &m_UINTs.front();
   }
-  void ProgramEntry(BOOL bIsProgramEntry)
+  void ProgramEntry(bool bIsProgramEntry)
   {
     m_UINTs.emplace_front(bIsProgramEntry);
-    Overrides.pProgramEntry = (BOOL*)&m_UINTs.front();
+    Overrides.pProgramEntry = (bool*)&m_UINTs.front();
   }
   void NewName(D3D12_NODE_ID NodeID)
   {
@@ -6775,10 +6775,10 @@ public:
     m_UINTs.emplace_front(index);
     Overrides.pLocalRootArgumentsTableIndex = &m_UINTs.front();
   }
-  void ProgramEntry(BOOL bIsProgramEntry)
+  void ProgramEntry(bool bIsProgramEntry)
   {
     m_UINTs.emplace_front(bIsProgramEntry);
-    Overrides.pProgramEntry = (BOOL*)&m_UINTs.front();
+    Overrides.pProgramEntry = (bool*)&m_UINTs.front();
   }
   void NewName(D3D12_NODE_ID NodeID)
   {
@@ -6835,10 +6835,10 @@ public:
     m_UINTs.emplace_front(index);
     Overrides.pLocalRootArgumentsTableIndex = &m_UINTs.front();
   }
-  void ProgramEntry(BOOL bIsProgramEntry)
+  void ProgramEntry(bool bIsProgramEntry)
   {
     m_UINTs.emplace_front(bIsProgramEntry);
-    Overrides.pProgramEntry = (BOOL*)&m_UINTs.front();
+    Overrides.pProgramEntry = (bool*)&m_UINTs.front();
   }
   void NewName(D3D12_NODE_ID NodeID)
   {
@@ -7147,18 +7147,18 @@ public: // Function declaration
 
   // Getter functions for each feature class
   // D3D12_OPTIONS
-  BOOL DoublePrecisionFloatShaderOps() const noexcept;
-  BOOL OutputMergerLogicOp() const noexcept;
+  bool DoublePrecisionFloatShaderOps() const noexcept;
+  bool OutputMergerLogicOp() const noexcept;
   D3D12_SHADER_MIN_PRECISION_SUPPORT MinPrecisionSupport() const noexcept;
   D3D12_TILED_RESOURCES_TIER TiledResourcesTier() const noexcept;
   D3D12_RESOURCE_BINDING_TIER ResourceBindingTier() const noexcept;
-  BOOL PSSpecifiedStencilRefSupported() const noexcept;
-  BOOL TypedUAVLoadAdditionalFormats() const noexcept;
-  BOOL ROVsSupported() const noexcept;
+  bool PSSpecifiedStencilRefSupported() const noexcept;
+  bool TypedUAVLoadAdditionalFormats() const noexcept;
+  bool ROVsSupported() const noexcept;
   D3D12_CONSERVATIVE_RASTERIZATION_TIER ConservativeRasterizationTier() const noexcept;
-  BOOL StandardSwizzle64KBSupported() const noexcept;
-  BOOL CrossAdapterRowMajorTextureSupported() const noexcept;
-  BOOL VPAndRTArrayIndexFromAnyShaderFeedingRasterizerSupportedWithoutGSEmulation() const noexcept;
+  bool StandardSwizzle64KBSupported() const noexcept;
+  bool CrossAdapterRowMajorTextureSupported() const noexcept;
+  bool VPAndRTArrayIndexFromAnyShaderFeedingRasterizerSupportedWithoutGSEmulation() const noexcept;
   D3D12_RESOURCE_HEAP_TIER ResourceHeapTier() const noexcept;
   D3D12_CROSS_NODE_SHARING_TIER CrossNodeSharingTier() const noexcept;
   UINT MaxGPUVirtualAddressBitsPerResource() const noexcept;
@@ -7182,12 +7182,12 @@ public: // Function declaration
   D3D_SHADER_MODEL HighestShaderModel() const noexcept;
 
   // D3D12_OPTIONS1
-  BOOL WaveOps() const noexcept;
+  bool WaveOps() const noexcept;
   UINT WaveLaneCountMin() const noexcept;
   UINT WaveLaneCountMax() const noexcept;
   UINT TotalLaneCount() const noexcept;
-  BOOL ExpandedComputeResourceStates() const noexcept;
-  BOOL Int64ShaderOps() const noexcept;
+  bool ExpandedComputeResourceStates() const noexcept;
+  bool Int64ShaderOps() const noexcept;
 
   // PROTECTED_RESOURCE_SESSION_SUPPORT
   D3D12_PROTECTED_RESOURCE_SESSION_SUPPORT_FLAGS ProtectedResourceSessionSupport(UINT NodeIndex = 0) const;
@@ -7196,60 +7196,60 @@ public: // Function declaration
   D3D_ROOT_SIGNATURE_VERSION HighestRootSignatureVersion() const noexcept;
 
   // ARCHITECTURE1
-  BOOL TileBasedRenderer(UINT NodeIndex = 0) const;
-  BOOL UMA(UINT NodeIndex = 0) const;
-  BOOL CacheCoherentUMA(UINT NodeIndex = 0) const;
-  BOOL IsolatedMMU(UINT NodeIndex = 0) const;
+  bool TileBasedRenderer(UINT NodeIndex = 0) const;
+  bool UMA(UINT NodeIndex = 0) const;
+  bool CacheCoherentUMA(UINT NodeIndex = 0) const;
+  bool IsolatedMMU(UINT NodeIndex = 0) const;
 
   // D3D12_OPTIONS2
-  BOOL DepthBoundsTestSupported() const noexcept;
+  bool DepthBoundsTestSupported() const noexcept;
   D3D12_PROGRAMMABLE_SAMPLE_POSITIONS_TIER ProgrammableSamplePositionsTier() const noexcept;
 
   // SHADER_CACHE
   D3D12_SHADER_CACHE_SUPPORT_FLAGS ShaderCacheSupportFlags() const noexcept;
 
   // COMMAND_QUEUE_PRIORITY
-  BOOL CommandQueuePrioritySupported(D3D12_COMMAND_LIST_TYPE CommandListType, UINT Priority);
+  bool CommandQueuePrioritySupported(D3D12_COMMAND_LIST_TYPE CommandListType, UINT Priority);
 
   // D3D12_OPTIONS3
-  BOOL CopyQueueTimestampQueriesSupported() const noexcept;
-  BOOL CastingFullyTypedFormatSupported() const noexcept;
+  bool CopyQueueTimestampQueriesSupported() const noexcept;
+  bool CastingFullyTypedFormatSupported() const noexcept;
   D3D12_COMMAND_LIST_SUPPORT_FLAGS WriteBufferImmediateSupportFlags() const noexcept;
   D3D12_VIEW_INSTANCING_TIER ViewInstancingTier() const noexcept;
-  BOOL BarycentricsSupported() const noexcept;
+  bool BarycentricsSupported() const noexcept;
 
   // EXISTING_HEAPS
-  BOOL ExistingHeapsSupported() const noexcept;
+  bool ExistingHeapsSupported() const noexcept;
 
   // D3D12_OPTIONS4
-  BOOL MSAA64KBAlignedTextureSupported() const noexcept;
+  bool MSAA64KBAlignedTextureSupported() const noexcept;
   D3D12_SHARED_RESOURCE_COMPATIBILITY_TIER SharedResourceCompatibilityTier() const noexcept;
-  BOOL Native16BitShaderOpsSupported() const noexcept;
+  bool Native16BitShaderOpsSupported() const noexcept;
 
   // SERIALIZATION
   D3D12_HEAP_SERIALIZATION_TIER HeapSerializationTier(UINT NodeIndex = 0) const;
 
   // CROSS_NODE
   // CrossNodeSharingTier handled in D3D12Options
-  BOOL CrossNodeAtomicShaderInstructions() const noexcept;
+  bool CrossNodeAtomicShaderInstructions() const noexcept;
 
   // D3D12_OPTIONS5
-  BOOL SRVOnlyTiledResourceTier3() const noexcept;
+  bool SRVOnlyTiledResourceTier3() const noexcept;
   D3D12_RENDER_PASS_TIER RenderPassesTier() const noexcept;
   D3D12_RAYTRACING_TIER RaytracingTier() const noexcept;
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 4)
   // DISPLAYABLE
-  BOOL DisplayableTexture() const noexcept;
+  bool DisplayableTexture() const noexcept;
   // SharedResourceCompatibilityTier handled in D3D12Options4
 #endif
 
     // D3D12_OPTIONS6
-  BOOL AdditionalShadingRatesSupported() const noexcept;
-  BOOL PerPrimitiveShadingRateSupportedWithViewportIndexing() const noexcept;
+  bool AdditionalShadingRatesSupported() const noexcept;
+  bool PerPrimitiveShadingRateSupportedWithViewportIndexing() const noexcept;
   D3D12_VARIABLE_SHADING_RATE_TIER VariableShadingRateTier() const noexcept;
   UINT ShadingRateImageTileSize() const noexcept;
-  BOOL BackgroundProcessingSupported() const noexcept;
+  bool BackgroundProcessingSupported() const noexcept;
 
   // QUERY_META_COMMAND
   HRESULT QueryMetaCommand(D3D12_FEATURE_DATA_QUERY_META_COMMAND& dQueryMetaCommand) const;
@@ -7266,84 +7266,84 @@ public: // Function declaration
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 3)
   // D3D12_OPTIONS8
-  BOOL UnalignedBlockTexturesSupported() const noexcept;
+  bool UnalignedBlockTexturesSupported() const noexcept;
 
   // D3D12_OPTIONS9
-  BOOL MeshShaderPipelineStatsSupported() const noexcept;
-  BOOL MeshShaderSupportsFullRangeRenderTargetArrayIndex() const noexcept;
-  BOOL AtomicInt64OnTypedResourceSupported() const noexcept;
-  BOOL AtomicInt64OnGroupSharedSupported() const noexcept;
-  BOOL DerivativesInMeshAndAmplificationShadersSupported() const noexcept;
+  bool MeshShaderPipelineStatsSupported() const noexcept;
+  bool MeshShaderSupportsFullRangeRenderTargetArrayIndex() const noexcept;
+  bool AtomicInt64OnTypedResourceSupported() const noexcept;
+  bool AtomicInt64OnGroupSharedSupported() const noexcept;
+  bool DerivativesInMeshAndAmplificationShadersSupported() const noexcept;
   D3D12_WAVE_MMA_TIER WaveMMATier() const noexcept;
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 4)
   // D3D12_OPTIONS10
-  BOOL VariableRateShadingSumCombinerSupported() const noexcept;
-  BOOL MeshShaderPerPrimitiveShadingRateSupported() const noexcept;
+  bool VariableRateShadingSumCombinerSupported() const noexcept;
+  bool MeshShaderPerPrimitiveShadingRateSupported() const noexcept;
 
   // D3D12_OPTIONS11
-  BOOL AtomicInt64OnDescriptorHeapResourceSupported() const noexcept;
+  bool AtomicInt64OnDescriptorHeapResourceSupported() const noexcept;
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 600)
   // D3D12_OPTIONS12
   D3D12_TRI_STATE MSPrimitivesPipelineStatisticIncludesCulledPrimitives() const noexcept;
-  BOOL EnhancedBarriersSupported() const noexcept;
-  BOOL RelaxedFormatCastingSupported() const noexcept;
+  bool EnhancedBarriersSupported() const noexcept;
+  bool RelaxedFormatCastingSupported() const noexcept;
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 602)
   // D3D12_OPTIONS13
-  BOOL UnrestrictedBufferTextureCopyPitchSupported() const noexcept;
-  BOOL UnrestrictedVertexElementAlignmentSupported() const noexcept;
-  BOOL InvertedViewportHeightFlipsYSupported() const noexcept;
-  BOOL InvertedViewportDepthFlipsZSupported() const noexcept;
-  BOOL TextureCopyBetweenDimensionsSupported() const noexcept;
-  BOOL AlphaBlendFactorSupported() const noexcept;
+  bool UnrestrictedBufferTextureCopyPitchSupported() const noexcept;
+  bool UnrestrictedVertexElementAlignmentSupported() const noexcept;
+  bool InvertedViewportHeightFlipsYSupported() const noexcept;
+  bool InvertedViewportDepthFlipsZSupported() const noexcept;
+  bool TextureCopyBetweenDimensionsSupported() const noexcept;
+  bool AlphaBlendFactorSupported() const noexcept;
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 606)
   // D3D12_OPTIONS14
-  BOOL AdvancedTextureOpsSupported() const noexcept;
-  BOOL WriteableMSAATexturesSupported() const noexcept;
-  BOOL IndependentFrontAndBackStencilRefMaskSupported() const noexcept;
+  bool AdvancedTextureOpsSupported() const noexcept;
+  bool WriteableMSAATexturesSupported() const noexcept;
+  bool IndependentFrontAndBackStencilRefMaskSupported() const noexcept;
 
   // D3D12_OPTIONS15
-  BOOL TriangleFanSupported() const noexcept;
-  BOOL DynamicIndexBufferStripCutSupported() const noexcept;
+  bool TriangleFanSupported() const noexcept;
+  bool DynamicIndexBufferStripCutSupported() const noexcept;
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 608)
   // D3D12_OPTIONS16
-  BOOL DynamicDepthBiasSupported() const noexcept;
+  bool DynamicDepthBiasSupported() const noexcept;
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 609)
-  BOOL GPUUploadHeapSupported() const noexcept;
+  bool GPUUploadHeapSupported() const noexcept;
 
   // D3D12_OPTIONS17
-  BOOL NonNormalizedCoordinateSamplersSupported() const noexcept;
-  BOOL ManualWriteTrackingResourceSupported() const noexcept;
+  bool NonNormalizedCoordinateSamplersSupported() const noexcept;
+  bool ManualWriteTrackingResourceSupported() const noexcept;
 
   // D3D12_OPTIONS18
-  BOOL RenderPassesValid() const noexcept;
+  bool RenderPassesValid() const noexcept;
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 610)
-  BOOL MismatchingOutputDimensionsSupported() const noexcept;
+  bool MismatchingOutputDimensionsSupported() const noexcept;
   UINT SupportedSampleCountsWithNoOutputs() const noexcept;
-  BOOL PointSamplingAddressesNeverRoundUp() const noexcept;
-  BOOL RasterizerDesc2Supported() const noexcept;
-  BOOL NarrowQuadrilateralLinesSupported() const noexcept;
-  BOOL AnisoFilterWithPointMipSupported() const noexcept;
+  bool PointSamplingAddressesNeverRoundUp() const noexcept;
+  bool RasterizerDesc2Supported() const noexcept;
+  bool NarrowQuadrilateralLinesSupported() const noexcept;
+  bool AnisoFilterWithPointMipSupported() const noexcept;
   UINT MaxSamplerDescriptorHeapSize() const noexcept;
   UINT MaxSamplerDescriptorHeapSizeWithStaticSamplers() const noexcept;
   UINT MaxViewDescriptorHeapSize() const noexcept;
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 611)
-  BOOL ComputeOnlyWriteWatchSupported() const noexcept;
+  bool ComputeOnlyWriteWatchSupported() const noexcept;
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 612)
@@ -7781,18 +7781,18 @@ inline HRESULT CD3DX12FeatureSupport::Init(ID3D12Device* pDevice)
 }
 
 // 0: D3D12_OPTIONS
-FEATURE_SUPPORT_GET(BOOL, m_dOptions, DoublePrecisionFloatShaderOps);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions, OutputMergerLogicOp);
+FEATURE_SUPPORT_GET(bool, m_dOptions, DoublePrecisionFloatShaderOps);
+FEATURE_SUPPORT_GET(bool, m_dOptions, OutputMergerLogicOp);
 FEATURE_SUPPORT_GET(D3D12_SHADER_MIN_PRECISION_SUPPORT, m_dOptions, MinPrecisionSupport);
 FEATURE_SUPPORT_GET(D3D12_TILED_RESOURCES_TIER, m_dOptions, TiledResourcesTier);
 FEATURE_SUPPORT_GET(D3D12_RESOURCE_BINDING_TIER, m_dOptions, ResourceBindingTier);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions, PSSpecifiedStencilRefSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions, TypedUAVLoadAdditionalFormats);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions, ROVsSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions, PSSpecifiedStencilRefSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions, TypedUAVLoadAdditionalFormats);
+FEATURE_SUPPORT_GET(bool, m_dOptions, ROVsSupported);
 FEATURE_SUPPORT_GET(D3D12_CONSERVATIVE_RASTERIZATION_TIER, m_dOptions, ConservativeRasterizationTier);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions, StandardSwizzle64KBSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions, CrossAdapterRowMajorTextureSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions, VPAndRTArrayIndexFromAnyShaderFeedingRasterizerSupportedWithoutGSEmulation);
+FEATURE_SUPPORT_GET(bool, m_dOptions, StandardSwizzle64KBSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions, CrossAdapterRowMajorTextureSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions, VPAndRTArrayIndexFromAnyShaderFeedingRasterizerSupportedWithoutGSEmulation);
 FEATURE_SUPPORT_GET(D3D12_RESOURCE_HEAP_TIER, m_dOptions, ResourceHeapTier);
 
 // Special procedure for handling caps that is also part of other features
@@ -7896,12 +7896,12 @@ inline D3D_SHADER_MODEL CD3DX12FeatureSupport::HighestShaderModel() const noexce
 }
 
 // 8: D3D12 Options1
-FEATURE_SUPPORT_GET(BOOL, m_dOptions1, WaveOps);
+FEATURE_SUPPORT_GET(bool, m_dOptions1, WaveOps);
 FEATURE_SUPPORT_GET(UINT, m_dOptions1, WaveLaneCountMin);
 FEATURE_SUPPORT_GET(UINT, m_dOptions1, WaveLaneCountMax);
 FEATURE_SUPPORT_GET(UINT, m_dOptions1, TotalLaneCount);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions1, ExpandedComputeResourceStates);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions1, Int64ShaderOps);
+FEATURE_SUPPORT_GET(bool, m_dOptions1, ExpandedComputeResourceStates);
+FEATURE_SUPPORT_GET(bool, m_dOptions1, Int64ShaderOps);
 
 // 10: Protected Resource Session Support
 inline D3D12_PROTECTED_RESOURCE_SESSION_SUPPORT_FLAGS CD3DX12FeatureSupport::ProtectedResourceSessionSupport(UINT NodeIndex) const
@@ -7917,20 +7917,20 @@ inline D3D_ROOT_SIGNATURE_VERSION CD3DX12FeatureSupport::HighestRootSignatureVer
 
 // 16: Architecture1
 // Same data fields can be queried from m_dArchitecture
-FEATURE_SUPPORT_GET_NODE_INDEXED(BOOL, m_dArchitecture1, TileBasedRenderer);
-FEATURE_SUPPORT_GET_NODE_INDEXED(BOOL, m_dArchitecture1, UMA);
-FEATURE_SUPPORT_GET_NODE_INDEXED(BOOL, m_dArchitecture1, CacheCoherentUMA);
-FEATURE_SUPPORT_GET_NODE_INDEXED(BOOL, m_dArchitecture1, IsolatedMMU);
+FEATURE_SUPPORT_GET_NODE_INDEXED(bool, m_dArchitecture1, TileBasedRenderer);
+FEATURE_SUPPORT_GET_NODE_INDEXED(bool, m_dArchitecture1, UMA);
+FEATURE_SUPPORT_GET_NODE_INDEXED(bool, m_dArchitecture1, CacheCoherentUMA);
+FEATURE_SUPPORT_GET_NODE_INDEXED(bool, m_dArchitecture1, IsolatedMMU);
 
 // 18: D3D12 Options2
-FEATURE_SUPPORT_GET(BOOL, m_dOptions2, DepthBoundsTestSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions2, DepthBoundsTestSupported);
 FEATURE_SUPPORT_GET(D3D12_PROGRAMMABLE_SAMPLE_POSITIONS_TIER, m_dOptions2, ProgrammableSamplePositionsTier);
 
 // 19: Shader Cache
 FEATURE_SUPPORT_GET_NAME(D3D12_SHADER_CACHE_SUPPORT_FLAGS, m_dShaderCache, SupportFlags, ShaderCacheSupportFlags);
 
 // 20: Command Queue Priority
-inline BOOL CD3DX12FeatureSupport::CommandQueuePrioritySupported(D3D12_COMMAND_LIST_TYPE CommandListType, UINT Priority)
+inline bool CD3DX12FeatureSupport::CommandQueuePrioritySupported(D3D12_COMMAND_LIST_TYPE CommandListType, UINT Priority)
 {
   m_dCommandQueuePriority.CommandListType = CommandListType;
   m_dCommandQueuePriority.Priority = Priority;
@@ -7944,44 +7944,44 @@ inline BOOL CD3DX12FeatureSupport::CommandQueuePrioritySupported(D3D12_COMMAND_L
 }
 
 // 21: D3D12 Options3
-FEATURE_SUPPORT_GET(BOOL, m_dOptions3, CopyQueueTimestampQueriesSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions3, CastingFullyTypedFormatSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions3, CopyQueueTimestampQueriesSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions3, CastingFullyTypedFormatSupported);
 FEATURE_SUPPORT_GET(D3D12_COMMAND_LIST_SUPPORT_FLAGS, m_dOptions3, WriteBufferImmediateSupportFlags);
 FEATURE_SUPPORT_GET(D3D12_VIEW_INSTANCING_TIER, m_dOptions3, ViewInstancingTier);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions3, BarycentricsSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions3, BarycentricsSupported);
 
 // 22: Existing Heaps
-FEATURE_SUPPORT_GET_NAME(BOOL, m_dExistingHeaps, Supported, ExistingHeapsSupported);
+FEATURE_SUPPORT_GET_NAME(bool, m_dExistingHeaps, Supported, ExistingHeapsSupported);
 
 // 23: D3D12 Options4
-FEATURE_SUPPORT_GET(BOOL, m_dOptions4, MSAA64KBAlignedTextureSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions4, MSAA64KBAlignedTextureSupported);
 FEATURE_SUPPORT_GET(D3D12_SHARED_RESOURCE_COMPATIBILITY_TIER, m_dOptions4, SharedResourceCompatibilityTier);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions4, Native16BitShaderOpsSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions4, Native16BitShaderOpsSupported);
 
 // 24: Serialization
 FEATURE_SUPPORT_GET_NODE_INDEXED(D3D12_HEAP_SERIALIZATION_TIER, m_dSerialization, HeapSerializationTier);
 
 // 25: Cross Node
 // CrossNodeSharingTier handled in D3D12Options
-FEATURE_SUPPORT_GET_NAME(BOOL, m_dCrossNode, AtomicShaderInstructions, CrossNodeAtomicShaderInstructions);
+FEATURE_SUPPORT_GET_NAME(bool, m_dCrossNode, AtomicShaderInstructions, CrossNodeAtomicShaderInstructions);
 
 // 27: D3D12 Options5
-FEATURE_SUPPORT_GET(BOOL, m_dOptions5, SRVOnlyTiledResourceTier3);
+FEATURE_SUPPORT_GET(bool, m_dOptions5, SRVOnlyTiledResourceTier3);
 FEATURE_SUPPORT_GET(D3D12_RENDER_PASS_TIER, m_dOptions5, RenderPassesTier);
 FEATURE_SUPPORT_GET(D3D12_RAYTRACING_TIER, m_dOptions5, RaytracingTier);
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 4)
 // 28: Displayable
-FEATURE_SUPPORT_GET(BOOL, m_dDisplayable, DisplayableTexture);
+FEATURE_SUPPORT_GET(bool, m_dDisplayable, DisplayableTexture);
 // SharedResourceCompatibilityTier handled in D3D12Options4
 #endif
 
 // 30: D3D12 Options6
-FEATURE_SUPPORT_GET(BOOL, m_dOptions6, AdditionalShadingRatesSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions6, PerPrimitiveShadingRateSupportedWithViewportIndexing);
+FEATURE_SUPPORT_GET(bool, m_dOptions6, AdditionalShadingRatesSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions6, PerPrimitiveShadingRateSupportedWithViewportIndexing);
 FEATURE_SUPPORT_GET(D3D12_VARIABLE_SHADING_RATE_TIER, m_dOptions6, VariableShadingRateTier);
 FEATURE_SUPPORT_GET(UINT, m_dOptions6, ShadingRateImageTileSize);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions6, BackgroundProcessingSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions6, BackgroundProcessingSupported);
 
 // 31: Query Meta Command
 // Keep the original call routine
@@ -8002,76 +8002,76 @@ FEATURE_SUPPORT_GET_NODE_INDEXED_NAME(std::vector<GUID>, m_dProtectedResourceSes
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 3)
 // 36: Options8
-FEATURE_SUPPORT_GET(BOOL, m_dOptions8, UnalignedBlockTexturesSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions8, UnalignedBlockTexturesSupported);
 
 // 37: Options9
-FEATURE_SUPPORT_GET(BOOL, m_dOptions9, MeshShaderPipelineStatsSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions9, MeshShaderSupportsFullRangeRenderTargetArrayIndex);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions9, AtomicInt64OnTypedResourceSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions9, AtomicInt64OnGroupSharedSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions9, DerivativesInMeshAndAmplificationShadersSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions9, MeshShaderPipelineStatsSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions9, MeshShaderSupportsFullRangeRenderTargetArrayIndex);
+FEATURE_SUPPORT_GET(bool, m_dOptions9, AtomicInt64OnTypedResourceSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions9, AtomicInt64OnGroupSharedSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions9, DerivativesInMeshAndAmplificationShadersSupported);
 FEATURE_SUPPORT_GET(D3D12_WAVE_MMA_TIER, m_dOptions9, WaveMMATier);
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 4)
 // 39: Options10
-FEATURE_SUPPORT_GET(BOOL, m_dOptions10, VariableRateShadingSumCombinerSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions10, MeshShaderPerPrimitiveShadingRateSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions10, VariableRateShadingSumCombinerSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions10, MeshShaderPerPrimitiveShadingRateSupported);
 
 // 40: Options11
-FEATURE_SUPPORT_GET(BOOL, m_dOptions11, AtomicInt64OnDescriptorHeapResourceSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions11, AtomicInt64OnDescriptorHeapResourceSupported);
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 600)
 // 41: Options12
 FEATURE_SUPPORT_GET(D3D12_TRI_STATE, m_dOptions12, MSPrimitivesPipelineStatisticIncludesCulledPrimitives);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions12, EnhancedBarriersSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions12, RelaxedFormatCastingSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions12, EnhancedBarriersSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions12, RelaxedFormatCastingSupported);
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 602)
 // 42: Options13
-FEATURE_SUPPORT_GET(BOOL, m_dOptions13, UnrestrictedBufferTextureCopyPitchSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions13, UnrestrictedVertexElementAlignmentSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions13, InvertedViewportHeightFlipsYSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions13, InvertedViewportDepthFlipsZSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions13, TextureCopyBetweenDimensionsSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions13, AlphaBlendFactorSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions13, UnrestrictedBufferTextureCopyPitchSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions13, UnrestrictedVertexElementAlignmentSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions13, InvertedViewportHeightFlipsYSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions13, InvertedViewportDepthFlipsZSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions13, TextureCopyBetweenDimensionsSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions13, AlphaBlendFactorSupported);
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 606)
 // 43: Options14
-FEATURE_SUPPORT_GET(BOOL, m_dOptions14, AdvancedTextureOpsSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions14, WriteableMSAATexturesSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions14, IndependentFrontAndBackStencilRefMaskSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions14, AdvancedTextureOpsSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions14, WriteableMSAATexturesSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions14, IndependentFrontAndBackStencilRefMaskSupported);
 
 // 44: Options15
-FEATURE_SUPPORT_GET(BOOL, m_dOptions15, TriangleFanSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions15, DynamicIndexBufferStripCutSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions15, TriangleFanSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions15, DynamicIndexBufferStripCutSupported);
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 608)
 // 45: Options16
-FEATURE_SUPPORT_GET(BOOL, m_dOptions16, DynamicDepthBiasSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions16, DynamicDepthBiasSupported);
 #endif
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 609)
-FEATURE_SUPPORT_GET(BOOL, m_dOptions16, GPUUploadHeapSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions16, GPUUploadHeapSupported);
 
 // 46: Options17
-FEATURE_SUPPORT_GET(BOOL, m_dOptions17, NonNormalizedCoordinateSamplersSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions17, ManualWriteTrackingResourceSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions17, NonNormalizedCoordinateSamplersSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions17, ManualWriteTrackingResourceSupported);
 
 // 47: Option18
-FEATURE_SUPPORT_GET(BOOL, m_dOptions18, RenderPassesValid);
+FEATURE_SUPPORT_GET(bool, m_dOptions18, RenderPassesValid);
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 610)
-FEATURE_SUPPORT_GET(BOOL, m_dOptions19, MismatchingOutputDimensionsSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions19, MismatchingOutputDimensionsSupported);
 FEATURE_SUPPORT_GET(UINT, m_dOptions19, SupportedSampleCountsWithNoOutputs);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions19, PointSamplingAddressesNeverRoundUp);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions19, RasterizerDesc2Supported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions19, NarrowQuadrilateralLinesSupported);
-FEATURE_SUPPORT_GET(BOOL, m_dOptions19, AnisoFilterWithPointMipSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions19, PointSamplingAddressesNeverRoundUp);
+FEATURE_SUPPORT_GET(bool, m_dOptions19, RasterizerDesc2Supported);
+FEATURE_SUPPORT_GET(bool, m_dOptions19, NarrowQuadrilateralLinesSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions19, AnisoFilterWithPointMipSupported);
 FEATURE_SUPPORT_GET(UINT, m_dOptions19, MaxSamplerDescriptorHeapSize);
 FEATURE_SUPPORT_GET(UINT, m_dOptions19, MaxSamplerDescriptorHeapSizeWithStaticSamplers);
 FEATURE_SUPPORT_GET(UINT, m_dOptions19, MaxViewDescriptorHeapSize);
@@ -8079,7 +8079,7 @@ FEATURE_SUPPORT_GET(UINT, m_dOptions19, MaxViewDescriptorHeapSize);
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 611)
 // 49: Options20
-FEATURE_SUPPORT_GET(BOOL, m_dOptions20, ComputeOnlyWriteWatchSupported);
+FEATURE_SUPPORT_GET(bool, m_dOptions20, ComputeOnlyWriteWatchSupported);
 #endif
 
 #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 612)

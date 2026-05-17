@@ -7,11 +7,11 @@
 #ifndef _gatewaydef_h
 #define _gatewaydef_h
 
-using GATEWAY_LINK = struct _gateway_link
+struct GATEWAY_LINK
 {
-  struct _gateway* psGateway;
-  SWORD dist;
-  SWORD flags;
+  struct GATEWAY* psGateway;
+  int16_t dist;
+  int16_t flags;
 };
 
 // flags for the gateway links
@@ -25,14 +25,14 @@ enum _gw_link_flags
 // the flags that get reset by the router
 #define GWRL_RESET_MASK		0x3
 
-using GATEWAY = struct _gateway
+struct GATEWAY
 {
   uint8_t x1, y1, x2, y2;
 
   uint8_t zone1;		// zone to the left/above the gateway
   uint8_t zone2;		// zone to the right/below the gateway
 
-  struct _gateway* psNext;
+  struct GATEWAY* psNext;
 
   GATEWAY_LINK* psLinks;	// array of links to other zones
   uint8_t zone1Links;	// number of links
@@ -40,10 +40,10 @@ using GATEWAY = struct _gateway
 
   // Data for the gateway router
   uint8_t flags;		// open or closed node
-  SWORD dist, est;	// distance so far and estimate to end
+  int16_t dist, est;	// distance so far and estimate to end
 
-  struct _gateway* psOpen;
-  struct _gateway* psRoute;	// Previous point in the route
+  struct GATEWAY* psOpen;
+  struct GATEWAY* psRoute;	// Previous point in the route
 };
 
 // types of node for the gateway router

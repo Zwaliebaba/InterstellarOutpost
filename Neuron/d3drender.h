@@ -5,17 +5,17 @@
 
 struct D3DINFO
 {
-  BOOL bZBufferOn;
-  BOOL bAlphaKey;
+  bool bZBufferOn;
+  bool bAlphaKey;
 };
 
-extern BOOL InitD3D(D3DINFO* psD3Dinfo);
-extern void ShutDownD3D(void);
-extern void D3D_PIEPolygon(SDWORD numVerts, PIEVERTEX* pVrts);
-extern void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert);
+bool InitD3D(D3DINFO* psD3Dinfo);
+void ShutDownD3D(void);
+void D3D_PIEPolygon(int32_t numVerts, PIEVERTEX* pVrts);
+void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert);
 
-extern void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode);
+void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode);
 
-extern void D3DReInit(void);
-extern void D3DTestCooperativeLevel(BOOL bGotFocus);
+void D3DReInit(void);
+void D3DTestCooperativeLevel(bool bGotFocus);
 

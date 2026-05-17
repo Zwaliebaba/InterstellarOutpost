@@ -25,13 +25,13 @@ uint8_t aClusterMap[CLUSTER_MAX];
 uint8_t aClusterEmpty[CLUSTER_MAX];
 
 // number of droids in a cluster
-UWORD aClusterUsage[CLUSTER_MAX];
+uint16_t aClusterUsage[CLUSTER_MAX];
 
 // whether a cluster can be seen by a player
 uint8_t aClusterVisibility[CLUSTER_MAX];
 
 // when a cluster was last attacked
-UDWORD aClusterAttacked[CLUSTER_MAX];
+uint32_t aClusterAttacked[CLUSTER_MAX];
 
 // information about the cluster
 uint8_t aClusterInfo[CLUSTER_MAX];
@@ -39,15 +39,15 @@ uint8_t aClusterInfo[CLUSTER_MAX];
 // initialise the cluster system
 void clustInitialize(void)
 {
-  SDWORD player;
+  int32_t player;
 
-  ASSERT_TEXT(CLUSTER_MAX <= UBYTE_MAX, "clustInitialse: invalid CLUSTER_MAX, this is a BUILD error");
+  ASSERT_TEXT(CLUSTER_MAX <= UINT8_MAX, "clustInitialse: invalid CLUSTER_MAX, this is a BUILD error");
 
   memset(aClusterMap, 0, sizeof(uint8_t) * CLUSTER_MAX);
   memset(aClusterEmpty, 0, sizeof(uint8_t) * CLUSTER_MAX);
-  memset(aClusterUsage, 0, sizeof(UWORD) * CLUSTER_MAX);
+  memset(aClusterUsage, 0, sizeof(uint16_t) * CLUSTER_MAX);
   memset(aClusterVisibility, 0, sizeof(uint8_t) * CLUSTER_MAX);
-  memset(aClusterAttacked, 0, sizeof(UDWORD) * CLUSTER_MAX);
+  memset(aClusterAttacked, 0, sizeof(uint32_t) * CLUSTER_MAX);
   memset(aClusterInfo, 0, sizeof(uint8_t) * CLUSTER_MAX);
 
   for (player = 0; player < MAX_PLAYERS; player++)
@@ -67,8 +67,8 @@ void clustInitialize(void)
 // check the cluster usage
 void clustValidateUsage()
 {
-  SDWORD cluster, player, droidUsage, structUsage;
-  SDWORD found;
+  int32_t cluster, player, droidUsage, structUsage;
+  int32_t found;
 
   for (cluster = 1; cluster < CLUSTER_MAX; cluster++)
   {
@@ -107,19 +107,19 @@ void clustValidateUsage()
 // update routine for the cluster system
 void clusterUpdate(void)
 {
-  SDWORD i;
+  int32_t i;
 
   for (i = 1; i < CLUSTER_MAX; i++)
     if (aClusterEmpty[i])
     {
       scrCBEmptyClusterID = i;
       eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_CLUSTER_EMPTY));
-      aClusterEmpty[i] = FALSE;
+      aClusterEmpty[i] = false;
     }
 }
 
 // update all objects from a list belonging to a specific cluster
-void clustUpdateCluster(ObjectList<STRUCTURE>& psList, SDWORD cluster)
+void clustUpdateCluster(ObjectList<STRUCTURE>& psList, int32_t cluster)
 {
   if (cluster == 0)
     return;
@@ -132,7 +132,7 @@ void clustUpdateCluster(ObjectList<STRUCTURE>& psList, SDWORD cluster)
 // remove an object from the cluster system
 void clustRemoveObject(BASE_OBJECT* psObj)
 {
-  SDWORD i;
+  int32_t i;
 
   ASSERT_TEXT(psObj->cluster < CLUSTER_MAX, "clustRemoveObject: invalid cluster number");
 
@@ -154,7 +154,7 @@ void clustRemoveObject(BASE_OBJECT* psObj)
             DBP0(("Cluster %d empty: ", i));
             DBP0(("%s ", (psObj->type == OBJ_DROID) ? "Unit" : ((psObj->type == OBJ_STRUCTURE) ? "Struct" : "Feat") ));
             DBP0(("id %d player %d\n", psObj->id, psObj->player));
-            aClusterEmpty[i] = TRUE;
+            aClusterEmpty[i] = true;
           }
         }
 
@@ -169,11 +169,11 @@ void clustRemoveObject(BASE_OBJECT* psObj)
 }
 
 // tell a droid to join a cluster
-void _clustAddDroid(DROID* psDroid, SDWORD cluster)
+void _clustAddDroid(DROID* psDroid, int32_t cluster)
 {
   DROID* psCurr;
-  SDWORD xdiff, ydiff;
-  SDWORD player;
+  int32_t xdiff, ydiff;
+  int32_t player;
 
   clustRemoveObject((BASE_OBJECT*)psDroid);
 
@@ -188,14 +188,14 @@ void _clustAddDroid(DROID* psDroid, SDWORD cluster)
     if (psCurr->cluster == static_cast<uint8_t>(cluster))
       continue;
 
-    xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psCurr->x);
-    ydiff = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psCurr->y);
+    xdiff = static_cast<int32_t>(psDroid->x) - static_cast<int32_t>(psCurr->x);
+    ydiff = static_cast<int32_t>(psDroid->y) - static_cast<int32_t>(psCurr->y);
     if (xdiff * xdiff + ydiff * ydiff < CLUSTER_DIST * CLUSTER_DIST)
       _clustAddDroid(psCurr, cluster);
   }
 }
 
-void clustAddDroid(DROID* psDroid, SDWORD cluster)
+void clustAddDroid(DROID* psDroid, int32_t cluster)
 {
   _clustAddDroid(psDroid, cluster);
 }
@@ -203,14 +203,14 @@ void clustAddDroid(DROID* psDroid, SDWORD cluster)
 // tell the cluster system about a new droid
 void clustNewDroid(DROID* psDroid)
 {
-  SDWORD xdiff, ydiff;
+  int32_t xdiff, ydiff;
 
   psDroid->cluster = 0;
   for (DROID* psCurr : apsDroidLists[psDroid->player])
     if (psCurr->cluster != 0)
     {
-      xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psCurr->x);
-      ydiff = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psCurr->y);
+      xdiff = static_cast<int32_t>(psDroid->x) - static_cast<int32_t>(psCurr->x);
+      ydiff = static_cast<int32_t>(psDroid->y) - static_cast<int32_t>(psCurr->y);
       if (xdiff * xdiff + ydiff * ydiff < CLUSTER_DIST * CLUSTER_DIST)
       {
         clustAddDroid(psDroid, psCurr->cluster);
@@ -220,10 +220,10 @@ void clustNewDroid(DROID* psDroid)
 }
 
 // tell a structure to join a cluster
-void _clustAddStruct(STRUCTURE* psStruct, SDWORD cluster)
+void _clustAddStruct(STRUCTURE* psStruct, int32_t cluster)
 {
-  SDWORD xdiff, ydiff;
-  SDWORD player;
+  int32_t xdiff, ydiff;
+  int32_t player;
 
   clustRemoveObject((BASE_OBJECT*)psStruct);
 
@@ -238,14 +238,14 @@ void _clustAddStruct(STRUCTURE* psStruct, SDWORD cluster)
     if (psCurr->cluster == static_cast<uint8_t>(cluster))
       continue;
 
-    xdiff = static_cast<SDWORD>(psStruct->x) - static_cast<SDWORD>(psCurr->x);
-    ydiff = static_cast<SDWORD>(psStruct->y) - static_cast<SDWORD>(psCurr->y);
+    xdiff = static_cast<int32_t>(psStruct->x) - static_cast<int32_t>(psCurr->x);
+    ydiff = static_cast<int32_t>(psStruct->y) - static_cast<int32_t>(psCurr->y);
     if (xdiff * xdiff + ydiff * ydiff < CLUSTER_DIST * CLUSTER_DIST)
       _clustAddStruct(psCurr, cluster);
   }
 }
 
-void clustAddStruct(STRUCTURE* psStruct, SDWORD cluster)
+void clustAddStruct(STRUCTURE* psStruct, int32_t cluster)
 {
   _clustAddStruct(psStruct, cluster);
 }
@@ -253,14 +253,14 @@ void clustAddStruct(STRUCTURE* psStruct, SDWORD cluster)
 // tell the cluster system about a new structure
 void clustNewStruct(STRUCTURE* psStruct)
 {
-  SDWORD xdiff, ydiff;
+  int32_t xdiff, ydiff;
 
   psStruct->cluster = 0;
   for (STRUCTURE* psCurr : apsStructLists[psStruct->player])
     if (psCurr->cluster != 0)
     {
-      xdiff = static_cast<SDWORD>(psStruct->x) - static_cast<SDWORD>(psCurr->x);
-      ydiff = static_cast<SDWORD>(psStruct->y) - static_cast<SDWORD>(psCurr->y);
+      xdiff = static_cast<int32_t>(psStruct->x) - static_cast<int32_t>(psCurr->x);
+      ydiff = static_cast<int32_t>(psStruct->y) - static_cast<int32_t>(psCurr->y);
       if (xdiff * xdiff + ydiff * ydiff < CLUSTER_DIST * CLUSTER_DIST)
       {
         psStruct->cluster = psCurr->cluster;
@@ -273,9 +273,9 @@ void clustNewStruct(STRUCTURE* psStruct)
 }
 
 // find an unused cluster number for a droid
-SDWORD clustFindUnused(void)
+int32_t clustFindUnused(void)
 {
-  SDWORD cluster;
+  int32_t cluster;
 
   for (cluster = 1; cluster < CLUSTER_MAX; cluster ++)
     if (aClusterUsage[cluster] == 0)
@@ -288,10 +288,10 @@ SDWORD clustFindUnused(void)
 // display the current clusters
 void clustDisplay(void)
 {
-  SDWORD cluster, map, player;
+  int32_t cluster, map, player;
   char aBuff[255];
-  BOOL found;
-  SDWORD numUsed;
+  bool found;
+  int32_t numUsed;
 
   numUsed = 0;
   for (map = 0; map < CLUSTER_MAX; map++)
@@ -304,7 +304,7 @@ void clustDisplay(void)
     cluster = aClusterMap[map];
     if (cluster != 0)
     {
-      found = FALSE;
+      found = false;
       for (player = 0; player < MAX_PLAYERS; player++)
       {
         //				if (player == (SDWORD)selectedPlayer)
@@ -322,7 +322,7 @@ void clustDisplay(void)
               // found a cluster print it out
               sprintf(aBuff, "Unit cluster %d (%d), ", map, cluster);
               sprintf(aBuff + strlen(aBuff), "player %d:", psDroid->player);
-              found = TRUE;
+              found = true;
             }
 
             if (strlen(aBuff) < 250)
@@ -338,7 +338,7 @@ void clustDisplay(void)
               // found a cluster print it out
               sprintf(aBuff, "struct cluster %d (%d), ", map, cluster);
               sprintf(aBuff + strlen(aBuff), "player %d:", psStruct->player);
-              found = TRUE;
+              found = true;
             }
 
             if (strlen(aBuff) < 250)
@@ -354,15 +354,15 @@ void clustDisplay(void)
 // update the cluster information for an object
 void clustUpdateObject(BASE_OBJECT* psObj)
 {
-  SDWORD newCluster, oldCluster, i;
-  BOOL found;
-  SDWORD player;
+  int32_t newCluster, oldCluster, i;
+  bool found;
+  int32_t player;
 
   newCluster = clustFindUnused();
   oldCluster = psObj->cluster;
 
   // update the cluster map
-  found = FALSE;
+  found = false;
   if (oldCluster != 0)
     for (i = 0; i < CLUSTER_MAX; i++)
     {
@@ -378,7 +378,7 @@ void clustUpdateObject(BASE_OBJECT* psObj)
         for (player = 0; player < MAX_PLAYERS; player++)
           if (psObj->visible[player])
             aClusterVisibility[newCluster] |= 1 << player;
-        found = TRUE;
+        found = true;
         break;
       }
     }
@@ -403,7 +403,7 @@ void clustUpdateObject(BASE_OBJECT* psObj)
     case OBJ_STRUCTURE:
       aClusterInfo[newCluster] |= CLUSTER_STRUCTURE;
       break;
-    default: ASSERT_TEXT(FALSE,"clustUpdateObject: invalid object type");
+    default: ASSERT_TEXT(false,"clustUpdateObject: invalid object type");
       break;
   }
 
@@ -421,9 +421,9 @@ void clustUpdateObject(BASE_OBJECT* psObj)
 }
 
 // get the cluster ID for a droid
-SDWORD clustGetClusterID(BASE_OBJECT* psObj)
+int32_t clustGetClusterID(BASE_OBJECT* psObj)
 {
-  SDWORD cluster;
+  int32_t cluster;
 
   if (psObj->cluster == 0)
     return 0;
@@ -436,7 +436,7 @@ SDWORD clustGetClusterID(BASE_OBJECT* psObj)
 }
 
 // get the actual cluster number from a cluster ID
-SDWORD clustGetClusterFromID(SDWORD clusterID)
+int32_t clustGetClusterFromID(int32_t clusterID)
 {
   ASSERT_TEXT((clusterID >= 0) && (clusterID < CLUSTER_MAX), "clustGetClusterFromID: invalid cluster ID");
 
@@ -444,14 +444,14 @@ SDWORD clustGetClusterFromID(SDWORD clusterID)
 }
 
 // variables for the cluster iteration
-static SDWORD iterateClusterID;
+static int32_t iterateClusterID;
 static std::vector<BASE_OBJECT*> psIterateList;
 static size_t psIterateIndex;
 
 // initialise iterating a cluster
-void clustInitIterate(SDWORD clusterID)
+void clustInitIterate(int32_t clusterID)
 {
-  SDWORD player, cluster;
+  int32_t player, cluster;
 
   iterateClusterID = clusterID;
   cluster = aClusterMap[clusterID];
@@ -475,7 +475,7 @@ void clustInitIterate(SDWORD clusterID)
 // iterate a cluster
 BASE_OBJECT* clustIterate(void)
 {
-  SDWORD cluster;
+  int32_t cluster;
 
   cluster = aClusterMap[iterateClusterID];
 
@@ -487,10 +487,10 @@ BASE_OBJECT* clustIterate(void)
 }
 
 // find the center of a cluster
-void clustGetCenter(BASE_OBJECT* psObj, SDWORD* px, SDWORD* py)
+void clustGetCenter(BASE_OBJECT* psObj, int32_t* px, int32_t* py)
 {
   std::vector<BASE_OBJECT*> psList;
-  SDWORD averagex, averagey, num;
+  int32_t averagex, averagey, num;
 
   switch (psObj->type)
   {
@@ -502,7 +502,7 @@ void clustGetCenter(BASE_OBJECT* psObj, SDWORD* px, SDWORD* py)
       for (STRUCTURE* psItem : apsStructLists[psObj->player])
         psList.push_back((BASE_OBJECT*)psItem);
       break;
-    default: ASSERT_TEXT(FALSE,"clustGetCenter: invalid object type");
+    default: ASSERT_TEXT(false,"clustGetCenter: invalid object type");
       break;
   }
 
@@ -512,8 +512,8 @@ void clustGetCenter(BASE_OBJECT* psObj, SDWORD* px, SDWORD* py)
   for (BASE_OBJECT* psCurr : psList)
     if (psCurr->cluster == psObj->cluster)
     {
-      averagex += static_cast<SDWORD>(psCurr->x);
-      averagey += static_cast<SDWORD>(psCurr->y);
+      averagex += static_cast<int32_t>(psCurr->x);
+      averagey += static_cast<int32_t>(psCurr->y);
       num += 1;
     }
 
@@ -524,18 +524,18 @@ void clustGetCenter(BASE_OBJECT* psObj, SDWORD* px, SDWORD* py)
   }
   else
   {
-    *px = static_cast<SDWORD>(psObj->x);
-    *py = static_cast<SDWORD>(psObj->y);
+    *px = static_cast<int32_t>(psObj->x);
+    *py = static_cast<int32_t>(psObj->y);
   }
 }
 
 // tell the cluster system that an objects visibility has changed
 void clustObjectSeen(BASE_OBJECT* psObj, BASE_OBJECT* psViewer)
 {
-  SDWORD player;
+  int32_t player;
 
   for (player = 0; player < MAX_PLAYERS; player++)
-    if ((player != static_cast<SDWORD>(psObj->player)) && psObj->visible[player] && !(aClusterVisibility[psObj->cluster] & (1 << player)))
+    if ((player != static_cast<int32_t>(psObj->player)) && psObj->visible[player] && !(aClusterVisibility[psObj->cluster] & (1 << player)))
     {
       aClusterVisibility[psObj->cluster] |= 1 << player;
 
@@ -592,9 +592,9 @@ void clustObjectAttacked(BASE_OBJECT* psObj)
 }
 
 // reset the visibility for all clusters for a particular player
-void clustResetVisibility(SDWORD player)
+void clustResetVisibility(int32_t player)
 {
-  SDWORD i;
+  int32_t i;
 
   for (i = 0; i < CLUSTER_MAX; i++)
     aClusterVisibility[i] &= ~(1 << player);

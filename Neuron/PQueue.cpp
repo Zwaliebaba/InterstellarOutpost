@@ -4,7 +4,7 @@
 
 #define QUEUE_INSERTION_TEST	1
 
-BOOL queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR_FUNC pfClearFunc)
+bool queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR_FUNC pfClearFunc)
 {
   int i;
   QUEUE_NODE* psNode;
@@ -15,7 +15,7 @@ BOOL queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR
   if ((*ppQueue) == nullptr)
   {
     Fatal("queue_Init: couldn't allocate memory for queue");
-    return FALSE;
+    return false;
   }
 
   /* set up free node list */
@@ -28,7 +28,7 @@ BOOL queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR
     if ((*ppQueue) == nullptr)
     {
       Fatal("queue_Init: couldn't allocate memory for queue node");
-      return FALSE;
+      return false;
     }
 
     /* init node */
@@ -54,7 +54,7 @@ BOOL queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR
   (*ppQueue)->iMaxElements = iMaxElements;
   (*ppQueue)->pfClearFunc = pfClearFunc;
 
-  return TRUE;
+  return true;
 }
 
 void queue_Destroy(QUEUE* pQueue)
@@ -281,7 +281,7 @@ void* queue_GetNext(QUEUE* pQueue)
  * Remove current node from queue
  */
 
-BOOL queue_RemoveCurrent(QUEUE* pQueue) { return queue_RemoveNode(pQueue, pQueue->psCurNode); }
+bool queue_RemoveCurrent(QUEUE* pQueue) { return queue_RemoveNode(pQueue, pQueue->psCurNode); }
 
 /*
  * queue_RemoveNode
@@ -289,13 +289,13 @@ BOOL queue_RemoveCurrent(QUEUE* pQueue) { return queue_RemoveNode(pQueue, pQueue
  * Remove node from queue
  */
 
-BOOL queue_RemoveNode(QUEUE* pQueue, QUEUE_NODE* psNode)
+bool queue_RemoveNode(QUEUE* pQueue, QUEUE_NODE* psNode)
 {
   /* check input */
     
   /* if node valid, remove from queue and return to free node list */
   if (psNode == nullptr)
-    return FALSE;
+    return false;
   /* remove node from queue */
   if (psNode->psPrev == nullptr && psNode->psNext == nullptr)
   {
@@ -338,7 +338,7 @@ BOOL queue_RemoveNode(QUEUE* pQueue, QUEUE_NODE* psNode)
 
   ASSERT_TEXT(pQueue->iQueueNodes >= 0, "queue_RemoveNode: queue nodes < 0");
 
-  return TRUE;
+  return true;
 }
 
 /*
@@ -347,7 +347,7 @@ BOOL queue_RemoveNode(QUEUE* pQueue, QUEUE_NODE* psNode)
  * Remove specific element from queue
  */
 
-BOOL queue_RemoveElement(QUEUE* pQueue, void* psElement)
+bool queue_RemoveElement(QUEUE* pQueue, void* psElement)
 {
   QUEUE_NODE* psNode;
 
@@ -356,7 +356,7 @@ BOOL queue_RemoveElement(QUEUE* pQueue, void* psElement)
   if ((psNode = queue_FindElement(pQueue, psElement)) != nullptr)
   {
     queue_RemoveNode(pQueue, psNode);
-    return TRUE;
+    return true;
   }
-  return FALSE;
+  return false;
 }

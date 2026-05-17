@@ -2,15 +2,15 @@
 #define _environ_h
 
 // -------------------------------------------------------------------------------
-extern BOOL waterOnMap(void);
-extern BOOL environInit(void);
-extern void environUpdate(void);
-extern UDWORD environGetValue(UDWORD x, UDWORD y);
-extern UDWORD environGetData(UDWORD x, UDWORD y);
-extern UDWORD map_MistValue(UDWORD x, UDWORD y);
-extern void environShutDown(void);
+bool waterOnMap(void);
+bool environInit(void);
+void environUpdate(void);
+uint32_t environGetValue(uint32_t x, uint32_t y);
+uint32_t environGetData(uint32_t x, uint32_t y);
+uint32_t map_MistValue(uint32_t x, uint32_t y);
+void environShutDown(void);
 //this function is called whenever the map changes - load new level or return from an offWorld map
-extern void environReset(void);
+void environReset(void);
 
 // -------------------------------------------------------------------------------
 #endif

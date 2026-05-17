@@ -7,7 +7,7 @@ struct ATPART
 {
   uint8_t status;
   uint8_t type;
-  UDWORD size;
+  uint32_t size;
   PIEVECTORF position;
   PIEVECTORF velocity;
   iIMDShape* imd;
@@ -20,12 +20,12 @@ enum WT_CLASS
   WT_NONE
 };
 
-extern void atmosInitSystem(void);
-extern void atmosUpdateSystem(void);
-extern void renderParticle(const ATPART* psPart);
-extern void atmosDrawParticles(void);
-extern void atmosSetWeatherType(WT_CLASS type);
-extern WT_CLASS atmosGetWeatherType(void);
+void atmosInitSystem(void);
+void atmosUpdateSystem(void);
+void renderParticle(const ATPART* psPart);
+void atmosDrawParticles(void);
+void atmosSetWeatherType(WT_CLASS type);
+WT_CLASS atmosGetWeatherType(void);
 
 struct MISTAREA
 {

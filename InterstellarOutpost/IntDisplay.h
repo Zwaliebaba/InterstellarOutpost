@@ -41,20 +41,20 @@ enum
   IMDTYPE_STRUCTURESTAT,
 };
 
-using TOKENID = struct
+struct TOKENID
 {
   char* Token;
-  SWORD ID;
+  int16_t ID;
 };
 
-using RESEARCHICON = struct
+struct RESEARCHICON
 {
   char* Token;
-  SWORD ID;
-  SWORD IMD;
+  int16_t ID;
+  int16_t IMD;
 };
 
-using BUTTON_SURFACE = struct
+struct BUTTON_SURFACE
 {
   uint8* Buffer;		// Bitmap buffer.
   struct iSurface* Surface;	// Ivis surface definition.
@@ -63,21 +63,21 @@ using BUTTON_SURFACE = struct
 
 // I tried to get the PC code working with the above PSX structure but it was having none of it
 //  ... sorry about that ... TC
-#define RENDERBUTTON_INUSE(x)  ((x)->InUse=TRUE)
-#define RENDERBUTTON_NOTINUSE(x)  ((x)->InUse=FALSE)
+#define RENDERBUTTON_INUSE(x)  ((x)->InUse=true)
+#define RENDERBUTTON_NOTINUSE(x)  ((x)->InUse=false)
 
-#define RENDERBUTTON_INITIALISED(x)  ((x)->Initialized=TRUE)
-#define RENDERBUTTON_NOTINITIALISED(x)  ((x)->Initialized=FALSE)
+#define RENDERBUTTON_INITIALISED(x)  ((x)->Initialized=true)
+#define RENDERBUTTON_NOTINITIALISED(x)  ((x)->Initialized=false)
 
 #define IsBufferInitialized(x) ((x)->Initialized)
 #define IsBufferInUse(x) ((x)->InUse)
 
-using RENDERED_BUTTON = struct
+struct RENDERED_BUTTON
 {
-  BOOL InUse;			// Is it in use.
-  BOOL Initialized;	// Is it initialised.
-  SDWORD ImdRotation;	// Rotation if button is an IMD.
-  UDWORD State;		// Copy of widget's state so we know if state has changed.
+  bool InUse;			// Is it in use.
+  bool Initialized;	// Is it initialised.
+  int32_t ImdRotation;	// Rotation if button is an IMD.
+  uint32_t State;		// Copy of widget's state so we know if state has changed.
   void* Data;			// Any data we want to attach.
   void* Data2;		// Any data we want to attach.
   BUTTON_SURFACE* ButSurf;	// Surface to render the button into.
@@ -97,10 +97,10 @@ extern BUTTON_SURFACE ObjectSurfaces[NUM_OBJECTSURFACES];
 extern BUTTON_SURFACE StatSurfaces[NUM_STATSURFACES];
 extern BUTTON_SURFACE System0Surfaces[NUM_SYSTEM0SURFACES];
 
-extern UDWORD ManuPower;		// Power required to manufacture the current item.
-extern UWORD ButXPos;
-extern UWORD ButYPos;
-extern UWORD ButWidth, ButHeight;
+extern uint32_t ManuPower;		// Power required to manufacture the current item.
+extern uint16_t ButXPos;
+extern uint16_t ButYPos;
+extern uint16_t ButWidth, ButHeight;
 
 extern BASE_STATS* CurrentStatsTemplate;
 
@@ -120,7 +120,7 @@ void InitializeButtonData(void);
 void DeleteButtonData(void);
 
 // Get a free RENDERED_BUTTON structure for an object window button.
-SDWORD GetObjectBuffer(void);
+int32_t GetObjectBuffer(void);
 
 // Clear ( make unused ) all RENDERED_BUTTON structures for the object window.
 void ClearObjectBuffers(void);
@@ -129,10 +129,10 @@ void ClearObjectBuffers(void);
 void ClearTopicBuffers(void);
 
 // Clear ( make unused ) a RENDERED_BUTTON structure.
-void ClearObjectButtonBuffer(SDWORD BufferID);
+void ClearObjectButtonBuffer(int32_t BufferID);
 
 // Clear ( make unused ) a RENDERED_BUTTON structure.
-void ClearTopicButtonBuffer(SDWORD BufferID);
+void ClearTopicButtonBuffer(int32_t BufferID);
 
 void RefreshObjectButtons(void);
 void RefreshSystem0Buttons(void);
@@ -142,7 +142,7 @@ void RefreshTopicButtons(void);
 void RefreshStatsButtons(void);
 
 // Get a free RENDERED_BUTTON structure for a stat window button.
-SDWORD GetStatBuffer(void);
+int32_t GetStatBuffer(void);
 
 // Clear ( make unused ) all RENDERED_BUTTON structures for the stat window.
 void ClearStatBuffers(void);
@@ -151,9 +151,9 @@ void ClearStatBuffers(void);
 // Clear ( make unused ) *all* RENDERED_BUTTON structures.
 void ClearSystem0Buffers(void);
 // Clear ( make unused ) a RENDERED_BUTTON structure.
-void ClearSystem0ButtonBuffer(SDWORD BufferID);
+void ClearSystem0ButtonBuffer(int32_t BufferID);
 // Get a free RENDERED_BUTTON structure.
-SDWORD GetSystem0Buffer(void);
+int32_t GetSystem0Buffer(void);
 
 // callback to update the command droid size label
 void intUpdateCommandSize(WIDGET* psWidget, struct W_CONTEXT* psContext);
@@ -168,137 +168,137 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext);
 
 void intUpdateQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext);
 //callback to display the factory number
-extern void intAddFactoryInc(WIDGET* psWidget, struct W_CONTEXT* psContext);
+void intAddFactoryInc(WIDGET* psWidget, struct W_CONTEXT* psContext);
 //callback to display the production quantity number for a template
-extern void intAddProdQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext);
+void intAddProdQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext);
 
-void intDisplayPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayPowerBar(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayStatusButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayObjectButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayObjectButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayStatsButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void AdjustTabFormSize(W_TABFORM* Form, UDWORD* x0, UDWORD* y0, UDWORD* x1, UDWORD* y1);
+void AdjustTabFormSize(W_TABFORM* Form, uint32_t* x0, uint32_t* y0, uint32_t* x1, uint32_t* y1);
 
-void intDisplayObjectForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayObjectForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayStatsForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayStatsForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intOpenPlainForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intOpenPlainForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intClosePlainForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intClosePlainForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayPlainForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayPlainForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayImage(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayImage(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayImageHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayImageHilight(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayButtonHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-void intDisplayAltButtonHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayButtonHilight(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+void intDisplayAltButtonHilight(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayButtonFlash(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayButtonFlash(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayButtonPressed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayButtonPressed(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayReticuleButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Number, BOOL Selected, BOOL Hilight, UDWORD x, UDWORD y, UDWORD Width,
-                   UDWORD Height);
-void intDisplaySystemTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Number, BOOL Selected, BOOL Hilight, UDWORD x, UDWORD y,
-                         UDWORD Width, UDWORD Height);
-void intDisplaySlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayTab(WIDGET* psWidget, uint32_t TabType, uint32_t Position, uint32_t Number, bool Selected, bool Hilight, uint32_t x, uint32_t y, uint32_t Width,
+                   uint32_t Height);
+void intDisplaySystemTab(WIDGET* psWidget, uint32_t TabType, uint32_t Position, uint32_t Number, bool Selected, bool Hilight, uint32_t x, uint32_t y,
+                         uint32_t Width, uint32_t Height);
+void intDisplaySlider(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayNumber(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayNumber(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 void intAddLoopQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext);
 
-void intDisplayEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayEditBox(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void OpenButtonRender(UWORD XPos, UWORD YPos, UWORD Width, UWORD Height);
+void OpenButtonRender(uint16_t XPos, uint16_t YPos, uint16_t Width, uint16_t Height);
 void CloseButtonRender(void);
 
-void ClearButton(BOOL Down, UDWORD Size, UDWORD buttonType);
+void ClearButton(bool Down, uint32_t Size, uint32_t buttonType);
 
-void RenderToButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD Player, RENDERED_BUTTON* Buffer, BOOL Down, UDWORD IMDType,
-                    UDWORD buttonType);
+void RenderToButton(IMAGEFILE* ImageFile, uint16_t ImageID, void* Object, uint32_t Player, RENDERED_BUTTON* Buffer, bool Down, uint32_t IMDType,
+                    uint32_t buttonType);
 
-void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD Player, RENDERED_BUTTON* Buffer, BOOL Down, UDWORD IMDType,
-                     UDWORD buttonType);
+void CreateIMDButton(IMAGEFILE* ImageFile, uint16_t ImageID, void* Object, uint32_t Player, RENDERED_BUTTON* Buffer, bool Down, uint32_t IMDType,
+                     uint32_t buttonType);
 
-void CreateImageButton(IMAGEFILE* ImageFile, UWORD ImageID, RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType);
+void CreateImageButton(IMAGEFILE* ImageFile, uint16_t ImageID, RENDERED_BUTTON* Buffer, bool Down, uint32_t buttonType);
 
-void CreateBlankButton(RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType);
+void CreateBlankButton(RENDERED_BUTTON* Buffer, bool Down, uint32_t buttonType);
 
-void RenderButton(WIDGET* psWidget, RENDERED_BUTTON* Buffer, UDWORD x, UDWORD y, UDWORD buttonType, BOOL Down);
-void RenderImageToButton(IMAGEFILE* ImageFile, UWORD ImageID, RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType);
-void RenderBlankToButton(RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType);
+void RenderButton(WIDGET* psWidget, RENDERED_BUTTON* Buffer, uint32_t x, uint32_t y, uint32_t buttonType, bool Down);
+void RenderImageToButton(IMAGEFILE* ImageFile, uint16_t ImageID, RENDERED_BUTTON* Buffer, bool Down, uint32_t buttonType);
+void RenderBlankToButton(RENDERED_BUTTON* Buffer, bool Down, uint32_t buttonType);
 
 //void RenderCompositeDroid(UDWORD Index,iVector *Rotation,iVector *Position);
 
-extern BOOL DroidIsRepairing(DROID* Droid);
+bool DroidIsRepairing(DROID* Droid);
 
-BOOL DroidIsBuilding(DROID* Droid);
+bool DroidIsBuilding(DROID* Droid);
 STRUCTURE* DroidGetBuildStructure(DROID* Droid);
-BOOL DroidGoingToBuild(DROID* Droid);
+bool DroidGoingToBuild(DROID* Droid);
 BASE_STATS* DroidGetBuildStats(DROID* Droid);
 iIMDShape* DroidGetIMD(DROID* Droid);
-UDWORD DroidGetIMDIndex(DROID* Droid);
+uint32_t DroidGetIMDIndex(DROID* Droid);
 
-BOOL StructureIsManufacturing(STRUCTURE* Structure);
+bool StructureIsManufacturing(STRUCTURE* Structure);
 RESEARCH_FACILITY* StructureGetResearch(STRUCTURE* Structure);
-BOOL StructureIsResearching(STRUCTURE* Structure);
+bool StructureIsResearching(STRUCTURE* Structure);
 FACTORY* StructureGetFactory(STRUCTURE* Structure);
 iIMDShape* StructureGetIMD(STRUCTURE* Structure);
 
 DROID_TEMPLATE* FactoryGetTemplate(FACTORY* Factory);
 
-BOOL StatIsStructure(BASE_STATS* Stat);
-iIMDShape* StatGetStructureIMD(BASE_STATS* Stat, UDWORD Player);
-BOOL StatIsTemplate(BASE_STATS* Stat);
-BOOL StatIsFeature(BASE_STATS* Stat);
+bool StatIsStructure(BASE_STATS* Stat);
+iIMDShape* StatGetStructureIMD(BASE_STATS* Stat, uint32_t Player);
+bool StatIsTemplate(BASE_STATS* Stat);
+bool StatIsFeature(BASE_STATS* Stat);
 
-BOOL StatIsComponent(BASE_STATS* Stat);
-BOOL StatGetComponentIMD(BASE_STATS* Stat, SDWORD compID, iIMDShape** CompIMD, iIMDShape** MountIMD);
+bool StatIsComponent(BASE_STATS* Stat);
+bool StatGetComponentIMD(BASE_STATS* Stat, int32_t compID, iIMDShape** CompIMD, iIMDShape** MountIMD);
 
-BOOL StatIsResearch(BASE_STATS* Stat);
-void StatGetResearchImage(BASE_STATS* psStat, SDWORD* Image, iIMDShape** Shape, BASE_STATS** ppGraphicData, BOOL drawTechIcon);
+bool StatIsResearch(BASE_STATS* Stat);
+void StatGetResearchImage(BASE_STATS* psStat, int32_t* Image, iIMDShape** Shape, BASE_STATS** ppGraphicData, bool drawTechIcon);
 
 //displays a border for a form
-extern void intDisplayBorderForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayBorderForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 /* Draws a stats bar for the design screen */
-extern void intDisplayStatsBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayStatsBar(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 /* Draws a Template Power Bar for the Design Screen */
-void intDisplayDesignPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayDesignPowerBar(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 // Widget callback function to play an audio track.
-extern void WidgetAudioCallback(int AudioID);
+void WidgetAudioCallback(int AudioID);
 
 // Widget callback to display a contents button for the Transporter
-extern void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayTransportButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 /*draws blips on radar to represent Proximity Display*/
-extern void drawRadarBlips();
+void drawRadarBlips();
 
 /*Displays the proximity messages blips over the world*/
-extern void intDisplayProximityBlips(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayProximityBlips(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-extern void intUpdateQuantitySlider(WIDGET* psWidget, struct W_CONTEXT* psContext);
+void intUpdateQuantitySlider(WIDGET* psWidget, struct W_CONTEXT* psContext);
 
-extern void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayDPButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-extern void intDisplayTime(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-extern void intDisplayNum(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayTime(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+void intDisplayNum(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-extern void intDisplayResSubGroup(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayResSubGroup(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-extern void intDisplayMissionClock(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayMissionClock(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-extern void intDisplayAllyIcon(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayAllyIcon(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-BOOL DroidIsDemolishing(DROID* Droid);
+bool DroidIsDemolishing(DROID* Droid);
 
-extern void drawBlueBox(UDWORD x, UDWORD y, UDWORD w, UDWORD h);
+void drawBlueBox(uint32_t x, uint32_t y, uint32_t w, uint32_t h);
 
 #endif

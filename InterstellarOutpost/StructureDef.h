@@ -52,12 +52,12 @@ enum POSITION_TYPE
 struct OBJECT_POSITION
 {
   POSITION_TYPE type;
-  UDWORD frameNumber;
-  UDWORD screenX;
-  UDWORD screenY;
-  UDWORD screenR;
-  UDWORD player;
-  BOOL selected;
+  uint32_t frameNumber;
+  uint32_t screenX;
+  uint32_t screenY;
+  uint32_t screenR;
+  uint32_t player;
+  bool selected;
 };
 
 struct FLAG_POSITION : OBJECT_POSITION
@@ -83,34 +83,34 @@ enum STRUCT_STRENGTH
 
 #define INVALID_STRENGTH	(NUM_STRUCT_STRENGTH + 1)
 
-using STRUCTSTRENGTH_MODIFIER = UWORD;
+using STRUCTSTRENGTH_MODIFIER = uint16_t;
 
 //this structure is used to hold the permenant stats for each type of building
 struct STRUCTURE_STATS : BASE_STATS
 {
-  UDWORD type;				/* the type of structure */
+  uint32_t type;				/* the type of structure */
   TECH_LEVEL techLevel;			/* technology level of the structure */
   STRUCT_STRENGTH strength;		/* strength against the weapon effects */
-  UDWORD terrainType;		/*The type of terrain the structure has to be built next to - may be none*/
-  UDWORD baseWidth;			/*The width of the base in tiles*/
-  UDWORD baseBreadth;		/*The breadth of the base in tiles*/
-  UDWORD foundationType;		/*The type of foundation for the structure*/
-  UDWORD buildPoints;		/*The number of build points required to build the structure*/
-  UDWORD height;				/*The height above/below the terrain - negative values denote below the terrain*/
-  UDWORD armourValue;		/*The armour value for the structure - can be  upgraded */
-  UDWORD bodyPoints;			/*The structure's body points - A structure goes off-line when 50% of its body points are lost*/
-  UDWORD repairSystem;		/*The repair system points are added to the body points until fully restored . After added to the Armour Points*/
-  UDWORD powerToBuild;		/*How much power the structure requires to build*/
-  UDWORD resistance;			/*The number used if a structure can resist an enemy takeover - 0 = cannot be attacked electrically*/
-  UDWORD sizeModifier;		/*The larger the target, the easier to hit*/
+  uint32_t terrainType;		/*The type of terrain the structure has to be built next to - may be none*/
+  uint32_t baseWidth;			/*The width of the base in tiles*/
+  uint32_t baseBreadth;		/*The breadth of the base in tiles*/
+  uint32_t foundationType;		/*The type of foundation for the structure*/
+  uint32_t buildPoints;		/*The number of build points required to build the structure*/
+  uint32_t height;				/*The height above/below the terrain - negative values denote below the terrain*/
+  uint32_t armourValue;		/*The armour value for the structure - can be  upgraded */
+  uint32_t bodyPoints;			/*The structure's body points - A structure goes off-line when 50% of its body points are lost*/
+  uint32_t repairSystem;		/*The repair system points are added to the body points until fully restored . After added to the Armour Points*/
+  uint32_t powerToBuild;		/*How much power the structure requires to build*/
+  uint32_t resistance;			/*The number used if a structure can resist an enemy takeover - 0 = cannot be attacked electrically*/
+  uint32_t sizeModifier;		/*The larger the target, the easier to hit*/
   struct iIMDShape* pIMD;		/*The IMD to draw for this structure */
   struct iIMDShape* pBaseIMD;	/*The base IMD to draw for this structure */
   struct ECM_STATS* pECM;		/*Which ECM is standard for the structure - if any*/
   struct SENSOR_STATS* pSensor;	/*Which Sensor is standard for the structure - if any*/
   struct WEAPON_STATS* psWeapStat;    //can only have one weapon now
 
-  UDWORD numFuncs;			/*Number of functions for default*/
-  SDWORD defaultFunc;		/*The default function*/
+  uint32_t numFuncs;			/*Number of functions for default*/
+  int32_t defaultFunc;		/*The default function*/
   struct FUNCTION** asFuncList;		// List of pointers to allowable functions - unalterable
 };
 
@@ -131,13 +131,13 @@ using FUNCTIONALITY = std::array<uint8_t, MAX_FUNCTIONALITY_SIZE>;
 struct RESEARCH_FACILITY
 {
   BASE_STATS* psSubject;		/* the subject the structure is working on*/
-  UDWORD capacity;				/* Number of upgrade modules added*/
-  UDWORD timeStarted;			/* The time the building started on the subject*/
-  UDWORD researchPoints;			/* Research Points produced per research cycle*/
-  UDWORD timeToResearch;			/* Time taken to research the topic*/
+  uint32_t capacity;				/* Number of upgrade modules added*/
+  uint32_t timeStarted;			/* The time the building started on the subject*/
+  uint32_t researchPoints;			/* Research Points produced per research cycle*/
+  uint32_t timeToResearch;			/* Time taken to research the topic*/
   BASE_STATS* psBestTopic;	/* The topic with the most research points that was last performed*/
-  UDWORD powerAccrued;			/* used to keep track of power before researching a topic*/
-  UDWORD timeStartHold;		    /* The time the research facility was put on hold*/
+  uint32_t powerAccrued;			/* used to keep track of power before researching a topic*/
+  uint32_t timeStartHold;		    /* The time the research facility was put on hold*/
 };
 
 struct FACTORY
@@ -146,30 +146,30 @@ struct FACTORY
   uint8_t quantity;			/* The number of droids to produce || for selectedPlayer, how many loops to perform*/
   uint8_t loopsPerformed;		/* how many times the loop has been performed*/
   uint8_t productionOutput;	/* Droid Build Points Produced Per  Build Cycle*/
-  UDWORD powerAccrued;		/* used to keep track of power before building a droid*/
+  uint32_t powerAccrued;		/* used to keep track of power before building a droid*/
   BASE_STATS* psSubject;			/* the subject the structure is working on */
-  UDWORD timeStarted;		/* The time the building started on the subject*/
-  UDWORD timeToBuild;		/* Time taken to build one droid */
-  UDWORD timeStartHold;		/* The time the factory was put on hold*/
+  uint32_t timeStarted;		/* The time the building started on the subject*/
+  uint32_t timeToBuild;		/* Time taken to build one droid */
+  uint32_t timeStartHold;		/* The time the factory was put on hold*/
   FLAG_POSITION* psAssemblyPoint;	/* Place for the new droids to assemble at */
   struct FORMATION* psFormation;		// formation for the droids that are produced
   DROID* psCommander;	    // command droid to produce droids for (if any)
-  UDWORD secondaryOrder;     // secondary order state for all units coming out of the factory
+  uint32_t secondaryOrder;     // secondary order state for all units coming out of the factory
 };
 
 struct RES_EXTRACTOR
 {
-  UDWORD power;				/*The max amount of power that can be extracted*/
-  UDWORD timeLastUpdated;	/*time the Res Extr last got points*/
-  BOOL active;				/*indicates when the extractor is on ie digging up oil*/
+  uint32_t power;				/*The max amount of power that can be extracted*/
+  uint32_t timeLastUpdated;	/*time the Res Extr last got points*/
+  bool active;				/*indicates when the extractor is on ie digging up oil*/
   struct STRUCTURE* psPowerGen;		/*owning power generator*/
 };
 
 struct POWER_GEN
 {
-  UDWORD power;				/*The max power that can be used - NOT USED 21/04/98*/
-  UDWORD multiplier;			/*Factor to multiply output by - percentage*/
-  UDWORD capacity;			/* Number of upgrade modules added*/
+  uint32_t power;				/*The max power that can be used - NOT USED 21/04/98*/
+  uint32_t multiplier;			/*Factor to multiply output by - percentage*/
+  uint32_t capacity;			/* Number of upgrade modules added*/
 
   //struct STRUCTURE	*apResExtractors[NUM_POWER_MODULES + 1];/*pointers to the res ext
   struct STRUCTURE* apResExtractors[NUM_POWER_MODULES];/*pointers to the res ext
@@ -180,29 +180,29 @@ static_assert(sizeof(POWER_GEN)        <= MAX_FUNCTIONALITY_SIZE, "POWER_GEN exc
 static_assert(sizeof(FACTORY)          <= MAX_FUNCTIONALITY_SIZE, "FACTORY exceeds MAX_FUNCTIONALITY_SIZE");
 static_assert(sizeof(RESEARCH_FACILITY)<= MAX_FUNCTIONALITY_SIZE, "RESEARCH_FACILITY exceeds MAX_FUNCTIONALITY_SIZE");
 
-using REPAIR_FACILITY = struct REPAIR_FACILITY
+struct REPAIR_FACILITY
 {
-  UDWORD power;				/* Power used in repairing */
-  UDWORD timeStarted;		/* Time repair started on current object */
+  uint32_t power;				/* Power used in repairing */
+  uint32_t timeStarted;		/* Time repair started on current object */
   BASE_OBJECT* psObj;				/* Object being repaired */
-  UDWORD powerAccrued;		/* used to keep track of power before 
+  uint32_t powerAccrued;		/* used to keep track of power before 
 											   repairing a droid */
   FLAG_POSITION* psDeliveryPoint;	/* Place for the repaired droids to assemble
                                                at */
-  UDWORD currentPtsAdded;    /* stores the amount of body points added to the unit
+  uint32_t currentPtsAdded;    /* stores the amount of body points added to the unit
                                                that is being worked on */
 
   // The group the droids to be repaired by this facility belong to
-  struct _droid_group* psGroup;
+  struct DROID_GROUP* psGroup;
   DROID* psGrpNext;
 };
 
-using REARM_PAD = struct _rearm_pad
+struct REARM_PAD
 {
-  UDWORD reArmPoints;		/* rearm points per cycle				 */
-  UDWORD timeStarted;		/* Time reArm started on current object	 */
+  uint32_t reArmPoints;		/* rearm points per cycle				 */
+  uint32_t timeStarted;		/* Time reArm started on current object	 */
   BASE_OBJECT* psObj;				/* Object being rearmed		             */
-  UDWORD currentPtsAdded;    /* stores the amount of body points added to the unit
+  uint32_t currentPtsAdded;    /* stores the amount of body points added to the unit
                                                that is being worked on */
 };
 
@@ -210,7 +210,7 @@ static_assert(sizeof(REPAIR_FACILITY) <= MAX_FUNCTIONALITY_SIZE, "REPAIR_FACILIT
 static_assert(sizeof(REARM_PAD)       <= MAX_FUNCTIONALITY_SIZE, "REARM_PAD exceeds MAX_FUNCTIONALITY_SIZE");
 
 //this structure is used whenever an instance of a building is required in game
-using STRUCTURE = struct STRUCTURE : public BASE_OBJECT
+struct STRUCTURE : public BASE_OBJECT
 {
   //	UDWORD		ref;
   STRUCTURE_STATS* pStructureType;		/* pointer to the structure stats for this 
@@ -218,18 +218,18 @@ using STRUCTURE = struct STRUCTURE : public BASE_OBJECT
   uint8_t status;						/* defines whether the structure is being 
 											   built, doing nothing or performing a function*/
   //SDWORD		currentBuildPts;			/* the build points currently assigned to this 
-  SWORD currentBuildPts;			/* the build points currently assigned to this 
+  int16_t currentBuildPts;			/* the build points currently assigned to this 
 											   structure */
-  SWORD currentPowerAccrued;        /* the power accrued for building this structure*/
-  UWORD body;						/* current body points */
+  int16_t currentPowerAccrued;        /* the power accrued for building this structure*/
+  uint16_t body;						/* current body points */
   //UDWORD		body;						/* current body points */
   //UDWORD		baseBodyPoints;				/* undamaged body points */
-  UWORD armour;						/* current armour points */
+  uint16_t armour;						/* current armour points */
   //UDWORD		armour;						/* current armour points */
   //SDWORD		resistance;					/* current resistance points 
-  SWORD resistance;					/* current resistance points 
+  int16_t resistance;					/* current resistance points 
 											   0 = cannot be attacked electrically*/
-  UDWORD lastResistance;				/* time the resistance was last increased*/
+  uint32_t lastResistance;				/* time the resistance was last increased*/
   //UDWORD		repair;						/* current repair points */
 
   // repair doesn't seem to be used anywhere ... I'll take it out for the mo. and remove it from the new savegame stuff
@@ -240,21 +240,21 @@ using STRUCTURE = struct STRUCTURE : public BASE_OBJECT
    * but stored here for easy access - will need to add more for variable stuff!
    */
   //the sensor stats need to be stored since the actual sensor stat can change with research
-  UWORD sensorRange;
-  UWORD sensorPower;
+  uint16_t sensorRange;
+  uint16_t sensorPower;
   /*UDWORD		turretRotation;				// weapon, ECM and sensor direction and pitch
   UDWORD		turretRotRate;				// weapon, ECM and sensor direction and pitch
   UDWORD		turretPitch;				// weapon, ECM and sensor direction and pitch*/
-  UWORD turretRotation;				// weapon, ECM and sensor direction and pitch
+  uint16_t turretRotation;				// weapon, ECM and sensor direction and pitch
   //UWORD		turretRotRate;				// weapon, ECM and sensor direction and pitch - THIS IS A CONSTANT
-  UWORD turretPitch;				// weapon, ECM and sensor direction and pitch
+  uint16_t turretPitch;				// weapon, ECM and sensor direction and pitch
 
-  UDWORD timeLastHit;				//the time the structure was last attacked
-  UDWORD lastHitWeapon;
-  UWORD radarX;
-  UWORD radarY;
+  uint32_t timeLastHit;				//the time the structure was last attacked
+  uint32_t lastHitWeapon;
+  uint16_t radarX;
+  uint16_t radarY;
   //the ecm power needs to be stored since the actual ecm stat can change with research
-  UWORD ecmPower;
+  uint16_t ecmPower;
   //FRACT		heightScale;	
 
   FUNCTIONALITY* pFunctionality;		/* pointer to structure that contains fields
@@ -271,7 +271,7 @@ using STRUCTURE = struct STRUCTURE : public BASE_OBJECT
 
 #define LOTS_OF	255						/*highest number the limit can be set to */
 
-using STRUCTURE_LIMITS = struct _structure_limits
+struct STRUCTURE_LIMITS
 {
   uint8_t limit;				/* the number allowed to be built */
   uint8_t currentQuantity;	/* the number of the type currently 
@@ -292,7 +292,7 @@ using STRUCTURE_LIMITS = struct _structure_limits
 //this is used for module graphics - factory and vtol factory
 #define NUM_FACMOD_TYPES	2
 
-using PRODUCTION_RUN = struct _production_run
+struct PRODUCTION_RUN
 {
   uint8_t quantity;			//number to build
   uint8_t built;				//number built on current run
@@ -300,23 +300,23 @@ using PRODUCTION_RUN = struct _production_run
 };
 
 /* structure stats which can be upgraded by research*/
-using STRUCTURE_UPGRADE = struct _structure_upgrade
+struct STRUCTURE_UPGRADE
 {
-  UWORD armour;
-  UWORD body;
-  UWORD resistance;
+  uint16_t armour;
+  uint16_t body;
+  uint16_t resistance;
 };
 
 /* wall/Defence structure stats which can be upgraded by research*/
-using WALLDEFENCE_UPGRADE = struct _wallDefence_upgrade
+struct WALLDEFENCE_UPGRADE
 {
-  UWORD armour;
-  UWORD body;
+  uint16_t armour;
+  uint16_t body;
 };
 
-using UPGRADE = struct _upgrade
+struct UPGRADE
 {
-  UWORD modifier;		//% to increase the stat by
+  uint16_t modifier;		//% to increase the stat by
 };
 
 using RESEARCH_UPGRADE = UPGRADE;

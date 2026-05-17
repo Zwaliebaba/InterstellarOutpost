@@ -45,9 +45,9 @@ UINT HashPJW(int iKey1, int iKey2)
   return iHashValue;
 }
 
-BOOL hashTable_Create(HASHTABLE** ppsTable, UDWORD udwTableSize, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize)
+bool hashTable_Create(HASHTABLE** ppsTable, uint32_t udwTableSize, uint32_t udwInitElements, uint32_t udwExtElements, uint32_t udwElementSize)
 {
-  UDWORD udwSize;
+  uint32_t udwSize;
 
   /* allocate and init table */
 
@@ -72,7 +72,7 @@ BOOL hashTable_Create(HASHTABLE** ppsTable, UDWORD udwTableSize, UDWORD udwInitE
 	hashTable_SetHashFunction( (*ppsTable), HashPJW );
 #endif
 
-  return TRUE;
+  return true;
 }
 
 void hashTable_Destroy(HASHTABLE* psTable)
@@ -93,7 +93,7 @@ void hashTable_Destroy(HASHTABLE* psTable)
 void hashTable_Clear(HASHTABLE* psTable)
 {
   HASHNODE* psNode,* psNodeTmp;
-  UDWORD i;
+  uint32_t i;
 
   /* free nodes */
   for (i = 0; i < psTable->udwTableSize; i++)
@@ -149,7 +149,7 @@ void* hashTable_GetElement(HASHTABLE* psTable)
   return psElement;
 }
 
-UDWORD hashTable_GetHashKey(HASHTABLE* psTable, int iKey1, int iKey2)
+uint32_t hashTable_GetHashKey(HASHTABLE* psTable, int iKey1, int iKey2)
 {
   /* get hashed index */
   return (psTable->pHashFunc)(iKey1, iKey2) % psTable->udwTableSize;
@@ -157,7 +157,7 @@ UDWORD hashTable_GetHashKey(HASHTABLE* psTable, int iKey1, int iKey2)
 
 void hashTable_InsertElement(HASHTABLE* psTable, void* psElement, int iKey1, int iKey2)
 {
-  UDWORD udwHashIndex;
+  uint32_t udwHashIndex;
   HASHNODE* psNode;
 
   /* get hashed index */
@@ -184,7 +184,7 @@ void hashTable_InsertElement(HASHTABLE* psTable, void* psElement, int iKey1, int
 
 void* hashTable_FindElement(HASHTABLE* psTable, int iKey1, int iKey2)
 {
-  UDWORD udwHashIndex;
+  uint32_t udwHashIndex;
   HASHNODE* psNode;
 
   /* get hashed index */
@@ -206,9 +206,9 @@ void* hashTable_FindElement(HASHTABLE* psTable, int iKey1, int iKey2)
   return psNode->psElement;
 }
 
-static void hashTable_SetNextNode(HASHTABLE* psTable, BOOL bMoveToNextNode)
+static void hashTable_SetNextNode(HASHTABLE* psTable, bool bMoveToNextNode)
 {
-  if ((bMoveToNextNode == TRUE) && (psTable->psNextNode != nullptr))
+  if ((bMoveToNextNode == true) && (psTable->psNextNode != nullptr))
   {
     /* get next node */
     psTable->psNextNode = psTable->psNextNode->psNext;
@@ -231,9 +231,9 @@ static void hashTable_SetNextNode(HASHTABLE* psTable, BOOL bMoveToNextNode)
     psTable->psNextNode = nullptr;
 }
 
-BOOL hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int iKey2)
+bool hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int iKey2)
 {
-  UDWORD udwHashIndex;
+  uint32_t udwHashIndex;
   HASHNODE* psNode,* psPrev;
 
   /* get hashed index */
@@ -254,7 +254,7 @@ BOOL hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int
 
   /* remove node from hash table and return to heap */
   if (psNode == nullptr)
-    return FALSE;
+    return false;
   /* remove from hash table */
   if (psPrev == nullptr)
     psTable->ppsNode[udwHashIndex] = psNode->psNext;
@@ -266,7 +266,7 @@ BOOL hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int
     psTable->psNextNode = psPrev;
 
   /* setup next node pointer */
-  hashTable_SetNextNode(psTable, TRUE);
+  hashTable_SetNextNode(psTable, true);
 
   /* return element to heap */
   free(psNode->psElement);
@@ -274,7 +274,7 @@ BOOL hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int
   /* return node to heap */
   delete psNode;
 
-  return TRUE;
+  return true;
 }
 
 void* hashTable_GetNext(HASHTABLE* psTable)
@@ -286,7 +286,7 @@ void* hashTable_GetNext(HASHTABLE* psTable)
   psElement = psTable->psNextNode->psElement;
 
   /* setup next node pointer */
-  hashTable_SetNextNode(psTable, TRUE);
+  hashTable_SetNextNode(psTable, true);
 
   return psElement;
 }
@@ -298,7 +298,7 @@ void* hashTable_GetFirst(HASHTABLE* psTable)
   psTable->psNextNode = psTable->ppsNode[0];
 
   /* search through table for first allocated node */
-  hashTable_SetNextNode(psTable, FALSE);
+  hashTable_SetNextNode(psTable, false);
 
   /* return it */
   return hashTable_GetNext(psTable);

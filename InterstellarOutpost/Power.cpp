@@ -23,7 +23,7 @@
 #define MAX_POWER	100000
 
 //flag used to check for power calculations to be done or not
-BOOL powerCalculated;
+bool powerCalculated;
 
 /*Update the capcity and available power if necessary */
 //static void availablePowerUpdate(STRUCTURE *psBuilding);
@@ -32,7 +32,7 @@ has been used*/
 //static UDWORD calcPlayerUsedPower(UDWORD player);
 
 /* Updates the current power based on the extracted power and a Power Generator*/
-static void updateCurrentPower(POWER_GEN* psPowerGen, UDWORD player);
+static void updateCurrentPower(POWER_GEN* psPowerGen, uint32_t player);
 
 /*accrue the power in the facilities that require it*/
 //static void accruePower(STRUCTURE *psStructure);
@@ -45,9 +45,9 @@ static ObjectList<STRUCTURE>& powerStructList(uint8_t player);
 PLAYER_POWER* asPower[MAX_PLAYERS];
 
 /*allocate the space for the playerPower*/
-BOOL allocPlayerPower(void)
+bool allocPlayerPower(void)
 {
-  UDWORD player;
+  uint32_t player;
 
   //allocate the space for the structure
   for (player = 0; player < MAX_PLAYERS; player++)
@@ -56,18 +56,18 @@ BOOL allocPlayerPower(void)
     if (asPower[player] == nullptr)
     {
       Fatal("Out of memory");
-      return FALSE;
+      return false;
     }
   }
   clearPlayerPower();
-  powerCalculated = TRUE;
-  return TRUE;
+  powerCalculated = true;
+  return true;
 }
 
 /*clear the playerPower */
 void clearPlayerPower(void)
 {
-  UDWORD player;
+  uint32_t player;
 
   //check power has been allocated!
   if (asPower[0] == nullptr)
@@ -82,7 +82,7 @@ void clearPlayerPower(void)
 /*Free the space used for playerPower */
 void releasePlayerPower(void)
 {
-  UDWORD player;
+  uint32_t player;
 
   //check power has been allocated!
   if (asPower[0] == nullptr)
@@ -93,19 +93,19 @@ void releasePlayerPower(void)
 }
 
 /*check the current power - if enough return true, else return false */
-BOOL checkPower(UDWORD player, UDWORD quantity, BOOL playAudio)
+bool checkPower(uint32_t player, uint32_t quantity, bool playAudio)
 {
   UNUSEDPARAMETER(playAudio);
 
   //if not doing a check on the power - just return TRUE
   if (!powerCalculated)
-    return TRUE;
+    return true;
 
   if (!pwrcCheckPlayerCryptPower(player, asPower[player]->currentPower))
-    return FALSE;
+    return false;
 
   if (asPower[player]->currentPower >= quantity)
-    return TRUE;
+    return true;
   //Not playing the power low message anymore - 6/1/99
   /*else if (player == selectedPlayer)
   {
@@ -119,27 +119,27 @@ BOOL checkPower(UDWORD player, UDWORD quantity, BOOL playAudio)
       return FALSE;
     }
   }*/
-  return FALSE;
+  return false;
 }
 
 /*check the current power - if enough subtracts the amount
  required to perform the task and returns true, else returns
  false */
-BOOL usePower(UDWORD player, UDWORD quantity)
+bool usePower(uint32_t player, uint32_t quantity)
 {
   //if not doing a check on the power - just return TRUE
   if (!powerCalculated)
-    return TRUE;
+    return true;
 
   if (!pwrcCheckPlayerCryptPower(player, asPower[player]->currentPower))
-    return FALSE;
+    return false;
 
   //check there is enough first
   if (asPower[player]->currentPower >= quantity)
   {
     asPower[player]->currentPower -= quantity;
     pwrcSetPlayerCryptPower(player, asPower[player]->currentPower);
-    return TRUE;
+    return true;
   }
   if (player == selectedPlayer)
     //#ifdef PSX
@@ -148,15 +148,15 @@ BOOL usePower(UDWORD player, UDWORD quantity)
     //#endif
 
     if (titleMode == FORCESELECT) //|| (titleMode == DESIGNSCREEN))
-      return FALSE;
+      return false;
 
   //Not playing the power low message anymore - 6/1/99
   //audio_QueueTrack( ID_SOUND_POWER_LOW );
-  return FALSE;
+  return false;
 }
 
 //return the power when a structure/droid is deliberately destroyed
-void addPower(UDWORD player, UDWORD quantity)
+void addPower(uint32_t player, uint32_t quantity)
 {
   if (!pwrcCheckPlayerCryptPower(player, asPower[player]->currentPower))
     return;
@@ -166,20 +166,20 @@ void addPower(UDWORD player, UDWORD quantity)
 }
 
 /*resets the power calc flag for all players*/
-void powerCalc(BOOL on)
+void powerCalc(bool on)
 {
   if (on)
-    powerCalculated = TRUE;
+    powerCalculated = true;
   else
-    powerCalculated = FALSE;
+    powerCalculated = false;
 }
 
 /* Each Resource Extractor yields EXTRACT_POINTS per second until there are none
    left in the resource. */
-UDWORD updateExtractedPower(STRUCTURE* psBuilding)
+uint32_t updateExtractedPower(STRUCTURE* psBuilding)
 {
   RES_EXTRACTOR* pResExtractor;
-  UDWORD pointsToAdd, extractedPoints, timeDiff;
+  uint32_t pointsToAdd, extractedPoints, timeDiff;
   uint8_t modifier;
 
   pResExtractor = (RES_EXTRACTOR*)psBuilding->pFunctionality;
@@ -277,7 +277,7 @@ ObjectList<STRUCTURE>& powerStructList(uint8_t player)
 }
 
 /* Update current power based on what Power Generators exist */
-void updatePlayerPower(UDWORD player)
+void updatePlayerPower(uint32_t player)
 {
   //for (psStruct = psList; psStruct != NULL; psStruct = psStruct->psNext)
   for (STRUCTURE* psStruct : powerStructList(static_cast<uint8_t>(player)))
@@ -289,9 +289,9 @@ void updatePlayerPower(UDWORD player)
 }
 
 /* Updates the current power based on the extracted power and a Power Generator*/
-void updateCurrentPower(POWER_GEN* psPowerGen, UDWORD player)
+void updateCurrentPower(POWER_GEN* psPowerGen, uint32_t player)
 {
-  UDWORD power, i, extractedPower;
+  uint32_t power, i, extractedPower;
 
   if (!pwrcCheckPlayerCryptPower(player, asPower[player]->currentPower))
     return;
@@ -348,7 +348,7 @@ void updateCurrentPower(POWER_GEN* psPowerGen, UDWORD player)
 }*/
 
 // only used in multiplayer games.
-void setPower(UDWORD player, UDWORD avail)
+void setPower(uint32_t player, uint32_t avail)
 {
   if (!pwrcCheckPlayerCryptPower(player, asPower[player]->currentPower))
     return;
@@ -360,7 +360,7 @@ void setPower(UDWORD player, UDWORD avail)
 
 
 /*sets the initial value for the power*/
-void setPlayerPower(UDWORD power, UDWORD player)
+void setPlayerPower(uint32_t power, uint32_t player)
 {
   if (!pwrcCheckPlayerCryptPower(player, asPower[player]->currentPower))
     return;
@@ -374,7 +374,7 @@ void setPlayerPower(UDWORD power, UDWORD player)
 /*Temp function to give all players some power when a new game has been loaded*/
 void newGameInitPower(void)
 {
-  UDWORD inc;
+  uint32_t inc;
 
   for (inc = 0; inc < MAX_PLAYERS; inc++)
     //setPlayerPower(400, inc);
@@ -383,14 +383,14 @@ void newGameInitPower(void)
 }
 
 /*accrue the power in the facilities that require it - returns TRUE if use some power*/
-BOOL accruePower(BASE_OBJECT* psObject)
+bool accruePower(BASE_OBJECT* psObject)
 {
   FACTORY* psFactory;
   RESEARCH_FACILITY* psResearch;
   REPAIR_FACILITY* psRepair;
-  SDWORD powerDiff;
-  UDWORD count;
-  BOOL bPowerUsed = FALSE;
+  int32_t powerDiff;
+  uint32_t count;
+  bool bPowerUsed = false;
   STRUCTURE* psStructure;
   DROID* psDroid,* psTarget;
 
@@ -420,13 +420,13 @@ BOOL accruePower(BASE_OBJECT* psObject)
               {
                 usePower(psStructure->player, powerDiff);
                 psFactory->powerAccrued += powerDiff;
-                bPowerUsed = TRUE;
+                bPowerUsed = true;
               }
               else if (powerDiff > POWER_PER_CYCLE)
               {
                 usePower(psStructure->player, POWER_PER_CYCLE);
                 psFactory->powerAccrued += POWER_PER_CYCLE;
-                bPowerUsed = TRUE;
+                bPowerUsed = true;
               }
             }
           }
@@ -442,7 +442,7 @@ BOOL accruePower(BASE_OBJECT* psObject)
           {
             //check the research hasn't been cancelled
             count = ((RESEARCH*)psResearch->psSubject)->ref - REF_RESEARCH_START;
-            if (IsResearchCancelled(asPlayerResList[selectedPlayer] + count) == FALSE)
+            if (IsResearchCancelled(asPlayerResList[selectedPlayer] + count) == false)
             {
               //check needs power
               powerDiff = ((RESEARCH*)psResearch->psSubject)->researchPower - psResearch->powerAccrued;
@@ -454,13 +454,13 @@ BOOL accruePower(BASE_OBJECT* psObject)
                 {
                   usePower(psStructure->player, powerDiff);
                   psResearch->powerAccrued += powerDiff;
-                  bPowerUsed = TRUE;
+                  bPowerUsed = true;
                 }
                 else if (powerDiff > POWER_PER_CYCLE)
                 {
                   usePower(psStructure->player, POWER_PER_CYCLE);
                   psResearch->powerAccrued += POWER_PER_CYCLE;
-                  bPowerUsed = TRUE;
+                  bPowerUsed = true;
                 }
               }
             }
@@ -486,20 +486,20 @@ BOOL accruePower(BASE_OBJECT* psObject)
                 usePower(psStructure->player, powerDiff);
                 //the unit accrues the power so more than one thing can be working on it
                 psDroid->powerAccrued += (powerDiff * POWER_FACTOR);
-                bPowerUsed = TRUE;
+                bPowerUsed = true;
               }
               else if (powerDiff > POWER_PER_CYCLE)
               {
                 usePower(psStructure->player, POWER_PER_CYCLE);
                 psDroid->powerAccrued += (POWER_PER_CYCLE * POWER_FACTOR);
-                bPowerUsed = TRUE;
+                bPowerUsed = true;
               }
             }
           }
           break;
         default:
           //no need for power
-          bPowerUsed = FALSE;
+          bPowerUsed = false;
           break;
       }
       break;
@@ -523,13 +523,13 @@ BOOL accruePower(BASE_OBJECT* psObject)
               {
                 usePower(psDroid->player, powerDiff);
                 ((STRUCTURE*)psDroid->psTarget)->currentPowerAccrued += powerDiff;
-                bPowerUsed = TRUE;
+                bPowerUsed = true;
               }
               else if (powerDiff > POWER_PER_CYCLE)
               {
                 usePower(psDroid->player, POWER_PER_CYCLE);
                 ((STRUCTURE*)psDroid->psTarget)->currentPowerAccrued += POWER_PER_CYCLE;
-                bPowerUsed = TRUE;
+                bPowerUsed = true;
               }
             }
           }
@@ -564,20 +564,20 @@ BOOL accruePower(BASE_OBJECT* psObject)
                 usePower(psDroid->player, powerDiff);
                 //the unit accrues the power so more than one thing can be working on it
                 psTarget->powerAccrued += (powerDiff * POWER_FACTOR);
-                bPowerUsed = TRUE;
+                bPowerUsed = true;
               }
               else if (powerDiff > POWER_PER_CYCLE)
               {
                 usePower(psDroid->player, POWER_PER_CYCLE);
                 psTarget->powerAccrued += (POWER_PER_CYCLE * POWER_FACTOR);
-                bPowerUsed = TRUE;
+                bPowerUsed = true;
               }
             }
           }
           break;
         default:
           //no need for power
-          bPowerUsed = FALSE;
+          bPowerUsed = false;
           break;
       }
       break;
@@ -596,17 +596,17 @@ void powerDestroyObject(BASE_OBJECT* psObject)
 }
 
 /*checks if the Object to be powered next - returns TRUE if power*/
-BOOL getLastPowered(BASE_OBJECT* psObject)
+bool getLastPowered(BASE_OBJECT* psObject)
 {
   ASSERT_TEXT(psObject != NULL, "getLastPowered - invalid object");
 
   if (asPower[psObject->player]->psLastPowered == nullptr)
-    return TRUE;
+    return true;
   /*if we've got round to the last object again, by setting to NULL will 
 	enable the next object to get some power*/
   if (asPower[psObject->player]->psLastPowered == psObject)
     asPower[psObject->player]->psLastPowered = nullptr;
-  return FALSE;
+  return false;
 }
 
 /*inform the players power struct that the last object to receive power has changed*/
@@ -615,10 +615,10 @@ void updateLastPowered(BASE_OBJECT* psObject, uint8_t player) { asPower[player]-
 STRUCTURE* getRExtractor(STRUCTURE* psStruct)
 {
   STRUCTURE* psFirst;
-  BOOL bGonePastIt;
+  bool bGonePastIt;
 
   psFirst = nullptr;
-  bGonePastIt = FALSE;
+  bGonePastIt = false;
   for (STRUCTURE* psCurr : apsStructLists[selectedPlayer])
     if (psCurr->pStructureType->type == REF_RESOURCE_EXTRACTOR)
     {
@@ -631,15 +631,15 @@ STRUCTURE* getRExtractor(STRUCTURE* psStruct)
         return (psCurr);
 
       if (psCurr == psStruct)
-        bGonePastIt = TRUE;
+        bGonePastIt = true;
     }
   return (psFirst);
 }
 
 /*defines which structure types draw power - returns TRUE if use power*/
-BOOL structUsesPower(STRUCTURE* psStruct)
+bool structUsesPower(STRUCTURE* psStruct)
 {
-  BOOL bUsesPower = FALSE;
+  bool bUsesPower = false;
 
   
   switch (psStruct->pStructureType->type)
@@ -649,10 +649,10 @@ BOOL structUsesPower(STRUCTURE* psStruct)
     case REF_VTOL_FACTORY:
     case REF_RESEARCH:
     case REF_REPAIR_FACILITY:
-      bUsesPower = TRUE;
+      bUsesPower = true;
       break;
     default:
-      bUsesPower = FALSE;
+      bUsesPower = false;
       break;
   }
 
@@ -660,9 +660,9 @@ BOOL structUsesPower(STRUCTURE* psStruct)
 }
 
 /*defines which droid types draw power - returns TRUE if use power*/
-BOOL droidUsesPower(DROID* psDroid)
+bool droidUsesPower(DROID* psDroid)
 {
-  BOOL bUsesPower = FALSE;
+  bool bUsesPower = false;
 
   
   switch (psDroid->droidType)
@@ -671,10 +671,10 @@ BOOL droidUsesPower(DROID* psDroid)
     case DROID_REPAIR:
     case DROID_CYBORG_CONSTRUCT:
     case DROID_CYBORG_REPAIR:
-      bUsesPower = TRUE;
+      bUsesPower = true;
       break;
     default:
-      bUsesPower = FALSE;
+      bUsesPower = false;
       break;
   }
 
@@ -683,19 +683,19 @@ BOOL droidUsesPower(DROID* psDroid)
 
 //won't bother with this on PSX unless starts being used too much!
 //this is a check cos there is a problem with the power but not sure where!!
-void powerCheck(BOOL bBeforePowerUsed, uint8_t player)
+void powerCheck(bool bBeforePowerUsed, uint8_t player)
 {
   static BASE_OBJECT* psLastPowered = nullptr;
-  static BOOL bPowerBefore = FALSE;
+  static bool bPowerBefore = false;
 
   if (bBeforePowerUsed)
   {
     //set what the lastPowered object is before using any power
     psLastPowered = asPower[player]->psLastPowered;
-    bPowerBefore = FALSE;
+    bPowerBefore = false;
     //check that there is power available at start of loop
     if (asPower[player]->currentPower > POWER_PER_CYCLE)
-      bPowerBefore = TRUE;
+      bPowerBefore = true;
   }
   else
   {

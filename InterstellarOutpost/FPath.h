@@ -5,7 +5,7 @@
 
 // limit the number of iterations for astar
 #define FPATH_MAX_ROUTE_INIT	400
-extern SDWORD astarMaxRoute;
+extern int32_t astarMaxRoute;
 #  ifdef _DEBUG
 #    define FPATH_LOOP_LIMIT	(astarMaxRoute / 2)
 #  else
@@ -24,31 +24,31 @@ using FPATH_RETVAL = enum _fpath_retval
 };
 
 // initialise the findpath module
-extern BOOL fpathInitialize(void);
+bool fpathInitialize(void);
 
 // update the findpath system each frame
-extern void fpathUpdate(void);
+void fpathUpdate(void);
 
 // access functions for the loop limit
-extern void fpathSetMaxRoute(SDWORD max);
-extern SDWORD fpathGetMaxRoute(void);
+void fpathSetMaxRoute(int32_t max);
+int32_t fpathGetMaxRoute(void);
 
 // Find a route for an object to a location
-extern FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, SDWORD targetX, SDWORD targetY);
+FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, int32_t targetX, int32_t targetY);
 
-extern BOOL (*fpathBlockingTile)(SDWORD x, SDWORD y);
+extern bool (*fpathBlockingTile)(int32_t x, int32_t y);
 
 // Check if the map tile at a location blocks a droid
-extern BOOL fpathGroundBlockingTile(SDWORD x, SDWORD y);
-extern BOOL fpathHoverBlockingTile(SDWORD x, SDWORD y);
-extern BOOL fpathLiftBlockingTile(SDWORD x, SDWORD y);
-extern BOOL fpathLiftSlideBlockingTile(SDWORD x, SDWORD y);
+bool fpathGroundBlockingTile(int32_t x, int32_t y);
+bool fpathHoverBlockingTile(int32_t x, int32_t y);
+bool fpathLiftBlockingTile(int32_t x, int32_t y);
+bool fpathLiftSlideBlockingTile(int32_t x, int32_t y);
 
 /* set the correct blocking tile function */
-extern void fpathSetBlockingTile(uint8_t ubPropulsionType);
+void fpathSetBlockingTile(uint8_t ubPropulsionType);
 
 /* set pointer for current fpath object - GJ hack */
-extern void fpathSetCurrentObject(BASE_OBJECT* psDroid);
+void fpathSetCurrentObject(BASE_OBJECT* psDroid);
 
 /* set direct path to position */
-extern void fpathSetDirectRoute(BASE_OBJECT* psObj, SDWORD targetX, SDWORD targetY);
+void fpathSetDirectRoute(BASE_OBJECT* psObj, int32_t targetX, int32_t targetY);

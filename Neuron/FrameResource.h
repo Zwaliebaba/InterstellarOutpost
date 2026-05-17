@@ -16,10 +16,10 @@
 #define RESID_MAXCHAR		40
 
 /* Function pointer for a function that loads from a memory buffer */
-using RES_BUFFERLOAD = BOOL(*)(const char* pBuffer, UDWORD size, void** pData);
+using RES_BUFFERLOAD = bool(*)(const char* pBuffer, uint32_t size, void** pData);
 
 /* Function pointer for a function that loads from a filename */
-using RES_FILELOAD = BOOL(*)(char* pFile, void** pData);
+using RES_FILELOAD = bool(*)(char* pFile, void** pData);
 
 /* Function pointer for releasing a resource loaded by the above functions */
 using RES_FREE = void(*)(const void* pData);
@@ -35,11 +35,11 @@ struct RES_DATA
   char aID[RESID_MAXCHAR];	// ID of the resource - filename from the .wrf - e.g. "TRON.PIE"
 #endif
   void* pData;				// pointer to the acutal data
-  SDWORD blockID;			// which of the blocks is it in (so we can clear some of them...)
-  UDWORD HashedID;				// hashed version of the name of the id
+  int32_t blockID;			// which of the blocks is it in (so we can clear some of them...)
+  uint32_t HashedID;				// hashed version of the name of the id
   RES_DATA* psNext;		// next entry - most likely to be following on!
 #ifdef _DEBUG
-  UDWORD usage;
+  uint32_t usage;
 #endif
 };
 
@@ -55,58 +55,58 @@ struct RES_TYPE
 
   // we must have a pointer to the data here so that we can do a resGetData();
   RES_DATA* psRes;		// Linked list of data items of this type
-  UDWORD HashedType;				// hashed version of the name of the id - // a null hashedtype indicates end of list
+  uint32_t HashedType;				// hashed version of the name of the id - // a null hashedtype indicates end of list
   RES_FILELOAD fileLoad;		// This isn't really used any more ?
   RES_TYPE* psNext;
 };
 
 /* set the function to call when loading files with resloadfile*/
-extern void resSetLoadCallback(RESLOAD_CALLBACK funcToCall);
+void resSetLoadCallback(RESLOAD_CALLBACK funcToCall);
 
 /* callback type for res pre-load callback*/
-using RESPRELOAD_CALLBACK = BOOL(*)(const char* type, char* name, char* directory);
+using RESPRELOAD_CALLBACK = bool(*)(const char* type, char* name, char* directory);
 
 /* Initialize the resource module */
-extern BOOL resInitialize(void);
+bool resInitialize(void);
 
 /* Shutdown the resource module */
-extern void resShutDown(void);
+void resShutDown(void);
 
 // set the base resource directory
-extern void resSetBaseDir(char* pResDir);
+void resSetBaseDir(char* pResDir);
 
 /* Parse the res file */
-extern BOOL resLoad(const char* pResFile, SDWORD blockID, uint8_t* pLoadBuffer, SDWORD bufferSize);
+bool resLoad(const char* pResFile, int32_t blockID, uint8_t* pLoadBuffer, int32_t bufferSize);
 
 /* Release all the resources currently loaded and the resource load functions */
-extern void resReleaseAll(void);
+void resReleaseAll(void);
 
 // release the data for a particular block ID
-extern void resReleaseBlockData(SDWORD blockID);
+void resReleaseBlockData(int32_t blockID);
 
 /* Release all the resources currently loaded but keep the resource load functions */
-extern void resReleaseAllData(void);
+void resReleaseAllData(void);
 
 /* Add a buffer load and release function for a file type */
-extern BOOL resAddBufferLoad(const char* pType, RES_BUFFERLOAD buffLoad, RES_FREE release);
+bool resAddBufferLoad(const char* pType, RES_BUFFERLOAD buffLoad, RES_FREE release);
 
 /* Add a file name load and release function for a file type */
-extern BOOL resAddFileLoad(const char* pType, RES_FILELOAD fileLoad, RES_FREE release);
+bool resAddFileLoad(const char* pType, RES_FILELOAD fileLoad, RES_FREE release);
 
 /* Call the load function for a file */
-extern BOOL resLoadFile(const char* pType, char* pFile);
+bool resLoadFile(const char* pType, char* pFile);
 
 /* Return the resource for a type and ID */
-extern void* resGetDataFromHash(const char* pType, UDWORD HashedID);
-extern void* resGetData(const char* pType, const char* pID);
-extern BOOL resPresent(const char* pType, const char* pID);
+void* resGetDataFromHash(const char* pType, uint32_t HashedID);
+void* resGetData(const char* pType, const char* pID);
+bool resPresent(const char* pType, const char* pID);
 void resToLower(char* pStr);
 
 // return the ID string for a piece of data
 //extern BOOL resGetIDfromData(const char* pType, void *pData, STRING **ppID); // no longer valid use the function below
 
 // return the HashedID string for a piece of data
-extern BOOL resGetHashfromData(const char* pType, void* pData, UDWORD* pHash);
+bool resGetHashfromData(const char* pType, void* pData, uint32_t* pHash);
 
 void resDoResLoadCallback();
 
@@ -116,11 +116,11 @@ char* GetLastResourceFilename(void);
 void SetLastResourceFilename(const char* pName);
 
 // Returns the filename of the last resource file loaded
-UDWORD GetLastHashName(void);
+uint32_t GetLastHashName(void);
 // Set the resource name of the last resource file loaded
-void SetLastHashName(UDWORD HashName);
+void SetLastHashName(uint32_t HashName);
 
-BOOL LoadWRF(const char* pResFile, uint8_t** pBuffer, UDWORD* size);
+bool LoadWRF(const char* pResFile, uint8_t** pBuffer, uint32_t* size);
 
 void SetLastResourceHash(const char* fname);
 

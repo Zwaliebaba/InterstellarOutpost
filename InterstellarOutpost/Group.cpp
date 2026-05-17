@@ -10,9 +10,9 @@
 #define GRP_HEAP_EXT	15
 
 // initialise the group system
-BOOL grpInitialize(void)
+bool grpInitialize(void)
 {
-  return TRUE;
+  return true;
 }
 
 // shutdown the group system
@@ -21,11 +21,11 @@ void grpShutDown(void)
 }
 
 // create a new group
-BOOL grpCreate(DROID_GROUP** ppsGroup)
+bool grpCreate(DROID_GROUP** ppsGroup)
 {
   *ppsGroup = new(std::nothrow) DROID_GROUP();
   if (!*ppsGroup)
-    return FALSE;
+    return false;
 
   (*ppsGroup)->type = GT_NORMAL;
   (*ppsGroup)->refCount = 0;
@@ -33,7 +33,7 @@ BOOL grpCreate(DROID_GROUP** ppsGroup)
   (*ppsGroup)->psCommander = nullptr;
   memset(&(*ppsGroup)->sRunData, 0, sizeof(RUN_DATA));
 
-  return TRUE;
+  return true;
 }
 
 // add a droid to a group
@@ -47,7 +47,7 @@ void grpJoin(DROID_GROUP* psGroup, DROID* psDroid)
   {
     if (psGroup->psList && psDroid->player != psGroup->psList->player)
     {
-      ASSERT_TEXT(FALSE,"grpJoin: Cannot have more than one players droids in a group");
+      ASSERT_TEXT(false,"grpJoin: Cannot have more than one players droids in a group");
       return;
     }
 
@@ -90,7 +90,7 @@ void grpJoinEnd(DROID_GROUP* psGroup, DROID* psDroid)
   {
     if (psGroup->psList && psDroid->player != psGroup->psList->player)
     {
-      ASSERT_TEXT(FALSE,"grpJoin: Cannot have more than one players droids in a group");
+      ASSERT_TEXT(false,"grpJoin: Cannot have more than one players droids in a group");
       return;
     }
 
@@ -174,10 +174,10 @@ void grpLeave(DROID_GROUP* psGroup, DROID* psDroid)
 }
 
 // count the members of a group
-SDWORD grpNumMembers(DROID_GROUP* psGroup)
+int32_t grpNumMembers(DROID_GROUP* psGroup)
 {
   DROID* psCurr;
-  SDWORD num;
+  int32_t num;
 
   
   num = 0;
@@ -211,7 +211,7 @@ void orderGroup(DROID_GROUP* psGroup, DROID_ORDER order)
 }
 
 /* Give a group of droids an order */
-void orderGroupLoc(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y)
+void orderGroupLoc(DROID_GROUP* psGroup, DROID_ORDER order, uint32_t x, uint32_t y)
 {
   DROID* psCurr;
 
@@ -219,12 +219,12 @@ void orderGroupLoc(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y)
   if (bMultiPlayer)
   {
     SendGroupOrderGroup(psGroup, order, x, y, nullptr);
-    bMultiPlayer = FALSE;
+    bMultiPlayer = false;
 
     for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
       orderDroidLoc(psCurr, order, x, y);
 
-    bMultiPlayer = TRUE;
+    bMultiPlayer = true;
   }
   else
     for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
@@ -240,12 +240,12 @@ void orderGroupObj(DROID_GROUP* psGroup, DROID_ORDER order, BASE_OBJECT* psObj)
   if (bMultiPlayer)
   {
     SendGroupOrderGroup(psGroup, order, 0, 0, psObj);
-    bMultiPlayer = FALSE;
+    bMultiPlayer = false;
 
     for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
       orderDroidObj(psCurr, order, psObj);
 
-    bMultiPlayer = TRUE;
+    bMultiPlayer = true;
   }
   else
     for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)

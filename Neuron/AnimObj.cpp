@@ -34,9 +34,9 @@ static void animObj_HashFreeElementFunc(void* psElement);
  * Anim functions
  */
 
-BOOL animObj_Init(ANIMOBJDIEDTESTFUNC pDiedFunc)
+bool animObj_Init(ANIMOBJDIEDTESTFUNC pDiedFunc)
 {
-  SDWORD iSize = sizeof(ANIM_OBJECT);
+  int32_t iSize = sizeof(ANIM_OBJECT);
 
   /* allocate hashtable */
   hashTable_Create(&g_pAnimObjTable, ANIM_HASH_TABLE_SIZE, ANIM_OBJ_INIT, ANIM_OBJ_EXT, iSize);
@@ -48,15 +48,15 @@ BOOL animObj_Init(ANIMOBJDIEDTESTFUNC pDiedFunc)
   /* set global died test function */
   g_pDiedFunc = pDiedFunc;
 
-  return TRUE;
+  return true;
 }
 
-BOOL animObj_Shutdown(void)
+bool animObj_Shutdown(void)
 {
   /* destroy hash table */
   hashTable_Destroy(g_pAnimObjTable);
 
-  return TRUE;
+  return true;
 }
 
 void animObj_SetDoneFunc(ANIM_OBJECT* psObj, ANIMOBJDONEFUNC pDoneFunc) { psObj->pDoneFunc = pDoneFunc; }
@@ -79,16 +79,16 @@ void animObj_Update(void)
 
   while (psObj != nullptr)
   {
-    BOOL bRemove = FALSE;
+    bool bRemove = false;
 
     /* test whether parent object has died */
     if (g_pDiedFunc != nullptr)
       bRemove = (g_pDiedFunc)(psObj->psParent);
 
     /* remove any expired (non-looping) animations */
-    if ((bRemove == FALSE) && (psObj->uwCycles != 0))
+    if ((bRemove == false) && (psObj->uwCycles != 0))
     {
-      SDWORD dwTime = gameTime - psObj->udwStartTime - psObj->udwStartDelay;
+      int32_t dwTime = gameTime - psObj->udwStartTime - psObj->udwStartDelay;
 
       if (dwTime > (psObj->psAnim->uwAnimTime * psObj->uwCycles))
       {
@@ -96,13 +96,13 @@ void animObj_Update(void)
         if (psObj->pDoneFunc != nullptr)
           (psObj->pDoneFunc)(psObj);
 
-        bRemove = TRUE;
+        bRemove = true;
       }
     }
 
     /* remove object if flagged */
-    if (bRemove == TRUE)
-      if (hashTable_RemoveElement(g_pAnimObjTable, psObj, (int)psObj->psParent, psObj->psAnim->uwID) == FALSE)
+    if (bRemove == true)
+      if (hashTable_RemoveElement(g_pAnimObjTable, psObj, (int)psObj->psParent, psObj->psAnim->uwID) == false)
         Fatal("animObj_Update: couldn't remove anim obj\n");
 
     psObj = static_cast<ANIM_OBJECT*>(hashTable_GetNext(g_pAnimObjTable));
@@ -115,10 +115,10 @@ void animObj_Update(void)
  * uwCycles=0 for infinite looping
  */
 
-ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, UDWORD udwStartDelay, UWORD uwCycles)
+ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, uint32_t udwStartDelay, uint16_t uwCycles)
 {
-  BASEANIM* psAnim = anim_GetAnim(static_cast<UWORD>(iAnimID));
-  UWORD uwObj;
+  BASEANIM* psAnim = anim_GetAnim(static_cast<uint16_t>(iAnimID));
+  uint16_t uwObj;
 
   ASSERT_TEXT(psAnim != NULL, "anim_AddAnimObject: anim id %i not found\n", iAnimID );
 
@@ -132,12 +132,12 @@ ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, UDWORD udwStartDelay, UW
   }
 
   /* init object */
-  psObj->uwID = static_cast<UWORD>(iAnimID);
+  psObj->uwID = static_cast<uint16_t>(iAnimID);
   psObj->psAnim = (ANIM3D*)psAnim;
   psObj->udwStartTime = gameTime;
   psObj->udwStartDelay = udwStartDelay;
   psObj->uwCycles = uwCycles;
-  psObj->bVisible = TRUE;
+  psObj->bVisible = true;
   psObj->psParent = pParentObj;
   psObj->pDoneFunc = nullptr;
 
@@ -151,7 +151,7 @@ ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, UDWORD udwStartDelay, UW
     Fatal("animObj_Add: number of components too small\n");
 
   /* set parent pointer and shape pointer */
-  for (UWORD i = 0; i < uwObj; i++)
+  for (uint16_t i = 0; i < uwObj; i++)
   {
     psObj->apComponents[i].psParent = pParentObj;
     psObj->apComponents[i].psShape = psObj->psAnim->apFrame[i];
@@ -169,7 +169,7 @@ ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, UDWORD udwStartDelay, UW
  * returns NULL if animation not started yet
  */
 
-UWORD animObj_GetFrame3D(ANIM_OBJECT* psObj, UWORD uwObj, VECTOR3D* psVecPos, VECTOR3D* psVecRot, VECTOR3D* psVecScale)
+uint16_t animObj_GetFrame3D(ANIM_OBJECT* psObj, uint16_t uwObj, VECTOR3D* psVecPos, VECTOR3D* psVecRot, VECTOR3D* psVecScale)
 {
   /* get local anim pointer */
   ANIM3D* psAnim = psObj->psAnim;
@@ -182,9 +182,9 @@ ANIM_OBJECT* animObj_Find(void* pParentObj, int iAnimID)
   return static_cast<ANIM_OBJECT*>(hashTable_FindElement(g_pAnimObjTable, (int)pParentObj, iAnimID));
 }
 
-BOOL animObj_Remove(ANIM_OBJECT** ppsObj, int iAnimID)
+bool animObj_Remove(ANIM_OBJECT** ppsObj, int iAnimID)
 {
-  BOOL bRemOK = hashTable_RemoveElement(g_pAnimObjTable, *ppsObj, (int)(*ppsObj)->psParent, iAnimID);
+  bool bRemOK = hashTable_RemoveElement(g_pAnimObjTable, *ppsObj, (int)(*ppsObj)->psParent, iAnimID);
   //init the animation
   *ppsObj = nullptr;
 

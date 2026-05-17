@@ -30,45 +30,45 @@ using LOOP_MISSION_STATE = enum
 extern LOOP_MISSION_STATE loopMissionState;
 
 // this is set by scrStartMission to say what type of new level is to be started
-extern SDWORD nextMissionType;
+extern int32_t nextMissionType;
 
-extern BOOL display3D;
+extern bool display3D;
 
-extern SDWORD loopPieCount;
-extern SDWORD loopTileCount;
-extern SDWORD loopPolyCount;
-extern SDWORD loopStateChanges;
+extern int32_t loopPieCount;
+extern int32_t loopTileCount;
+extern int32_t loopPolyCount;
+extern int32_t loopStateChanges;
 
-extern GAMECODE gameLoop(void);
-extern BOOL gamePaused(void);
-extern void setGamePauseStatus(BOOL val);
-extern void loopFastExit(void);
+GAMECODE gameLoop(void);
+bool gamePaused(void);
+void setGamePauseStatus(bool val);
+void loopFastExit(void);
 
-extern BOOL gameUpdatePaused(void);
-extern BOOL audioPaused(void);
-extern BOOL scriptPaused(void);
-extern BOOL scrollPaused(void);
-extern BOOL consolePaused(void);
+bool gameUpdatePaused(void);
+bool audioPaused(void);
+bool scriptPaused(void);
+bool scrollPaused(void);
+bool consolePaused(void);
 
-extern void setGameUpdatePause(BOOL state);
-extern void setAudioPause(BOOL state);
-extern void setScriptPause(BOOL state);
-extern void setScrollPause(BOOL state);
-extern void setConsolePause(BOOL state);
+void setGameUpdatePause(bool state);
+void setAudioPause(bool state);
+void setScriptPause(bool state);
+void setScrollPause(bool state);
+void setConsolePause(bool state);
 //set all the pause states to the state value
-extern void setAllPauseStates(BOOL state);
+void setAllPauseStates(bool state);
 
 // Number of units in the current list.
-extern UDWORD getNumDroids(UDWORD player);
+uint32_t getNumDroids(uint32_t player);
 // Number of units on transporters.
-extern UDWORD getNumTransporterDroids(UDWORD player);
+uint32_t getNumTransporterDroids(uint32_t player);
 // Number of units in the mission list.
-extern UDWORD getNumMissionDroids(UDWORD player);
-UDWORD getNumCommandDroids(UDWORD player);
-UDWORD getNumConstructorDroids(UDWORD player);
+uint32_t getNumMissionDroids(uint32_t player);
+uint32_t getNumCommandDroids(uint32_t player);
+uint32_t getNumConstructorDroids(uint32_t player);
 // increase the droid counts - used by update factory to keep the counts in sync
-void incNumDroids(UDWORD player);
-void incNumCommandDroids(UDWORD player);
-void incNumConstructorDroids(UDWORD player);
+void incNumDroids(uint32_t player);
+void incNumCommandDroids(uint32_t player);
+void incNumConstructorDroids(uint32_t player);
 
 #endif

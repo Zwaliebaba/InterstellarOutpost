@@ -18,33 +18,33 @@ using DATA_INDEX = enum data_index
 
 // --------------------------------------------------------------------
 /* The mission results data */
-using MISSION_DATA = struct mission_data
+struct MISSION_DATA
 {
-  UDWORD unitsBuilt;		// How many units were built
-  UDWORD unitsKilled;	// How many enemy units you blew up
-  UDWORD unitsLost;		// How many units were lost
-  UDWORD strBuilt;		// How many structures we built
-  UDWORD strKilled;		// How many enemy structures you blew up
-  UDWORD strLost;		// How many structures were lost
-  UDWORD artefactsFound;	// How many artefacts were found
-  UDWORD missionStarted;	// When was the mission started
-  UDWORD shotsOnTarget;	// How many hits
-  UDWORD shotsOffTarget;	// How many misses
-  UDWORD babasMowedDown; // How many barbarians did we mow down?
+  uint32_t unitsBuilt;		// How many units were built
+  uint32_t unitsKilled;	// How many enemy units you blew up
+  uint32_t unitsLost;		// How many units were lost
+  uint32_t strBuilt;		// How many structures we built
+  uint32_t strKilled;		// How many enemy structures you blew up
+  uint32_t strLost;		// How many structures were lost
+  uint32_t artefactsFound;	// How many artefacts were found
+  uint32_t missionStarted;	// When was the mission started
+  uint32_t shotsOnTarget;	// How many hits
+  uint32_t shotsOffTarget;	// How many misses
+  uint32_t babasMowedDown; // How many barbarians did we mow down?
 };
 
 // Could use widgets, but hey.....
-using STAT_BAR = struct _stat_bar
+struct STAT_BAR
 {
-  UDWORD topX, topY;		// Obvious
-  UDWORD width, height;	// Height down screen and width _unfilled_
-  UDWORD percent;		// What percentage full is it?
-  UDWORD stringID;		// String resource name to stick next to it.
-  UDWORD queTime;		// How many game ticks before it's active?
-  BOOL bQueued;		// Already fired off?
-  BOOL bActive;		// Is this one active?
-  UDWORD number;			// %d string for the associated text string.
-  UDWORD colour;			// What colour is this bar then?
+  uint32_t topX, topY;		// Obvious
+  uint32_t width, height;	// Height down screen and width _unfilled_
+  uint32_t percent;		// What percentage full is it?
+  uint32_t stringID;		// String resource name to stick next to it.
+  uint32_t queTime;		// How many game ticks before it's active?
+  bool bQueued;		// Already fired off?
+  bool bActive;		// Is this one active?
+  uint32_t number;			// %d string for the associated text string.
+  uint32_t colour;			// What colour is this bar then?
 };
 
 enum
@@ -68,13 +68,13 @@ enum
   STAT_ACE
 };
 
-extern BOOL scoreInitSystem(void);
-extern void scoreUpdateVar(DATA_INDEX var);
-extern void scoreDataToConsole(void);
-extern void scoreDataToScreen(void);
-extern void constructTime(char* psText, UDWORD hours, UDWORD minutes, UDWORD seconds);
-extern void getAsciiTime(char* psText, UDWORD time);
-extern BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize);
-extern BOOL writeScoreData(char* pFileName);
+bool scoreInitSystem(void);
+void scoreUpdateVar(DATA_INDEX var);
+void scoreDataToConsole(void);
+void scoreDataToScreen(void);
+void constructTime(char* psText, uint32_t hours, uint32_t minutes, uint32_t seconds);
+void getAsciiTime(char* psText, uint32_t time);
+bool readScoreData(uint8_t* pFileData, uint32_t fileSize);
+bool writeScoreData(char* pFileName);
 
 #endif

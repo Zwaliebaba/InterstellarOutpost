@@ -34,23 +34,23 @@ enum _level_type
   //already on one - ****LEAVE AS LAST ONE****
 };
 
-using LEVEL_TYPE = UDWORD;
+using LEVEL_TYPE = uint32_t;
 
 // the WRF/WDG files needed for a particular level
 // the WRF/WDG files needed for a particular level
 
-using LEVEL_DATASET = struct _level_dataset
+struct LEVEL_DATASET
 {
-  SWORD type;							// type of map
-  SWORD players;						// number of players for the map
-  SWORD game;							// index of WRF/WDG that loads the scenario file
+  int16_t type;							// type of map
+  int16_t players;						// number of players for the map
+  int16_t game;							// index of WRF/WDG that loads the scenario file
   char* pName;							// title for the level
   char* apDataFiles[LEVEL_MAXFILES];	// the WRF/WDG files for the level
   // in load order
-  struct _level_dataset* psBaseData;		// LEVEL_DATASET that must be loaded for this level to load
-  struct _level_dataset* psChange;		// LEVEL_DATASET used when changing to this level from another
+  struct LEVEL_DATASET* psBaseData;		// LEVEL_DATASET that must be loaded for this level to load
+  struct LEVEL_DATASET* psChange;		// LEVEL_DATASET used when changing to this level from another
 
-  struct _level_dataset* psNext;
+  struct LEVEL_DATASET* psNext;
 };
 
 
@@ -58,31 +58,31 @@ using LEVEL_DATASET = struct _level_dataset
 extern LEVEL_DATASET* psLevels;
 
 // parse a level description data file
-extern BOOL levParse(const std::wstring& levelData);
+bool levParse(const std::wstring& levelData);
 
-BOOL levInitialize(void);
+bool levInitialize(void);
 
 // shutdown the level system
-extern void levShutDown(void);
+void levShutDown(void);
 
 // load up the base data set for a level (used by savegames)
-extern BOOL levLoadBaseData(const char* pName);
+bool levLoadBaseData(const char* pName);
 
 // load up the data for a level
-extern BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType);
+bool levLoadData(const char* pName, char* pSaveName, int32_t saveType);
 
 // find the level dataset
-extern BOOL levFindDataSet(const char* pName, LEVEL_DATASET** ppsDataSet);
+bool levFindDataSet(const char* pName, LEVEL_DATASET** ppsDataSet);
 
 // free the currently loaded dataset
-extern BOOL levReleaseAll(void);
+bool levReleaseAll(void);
 
 // free the data for the current mission
-extern BOOL levReleaseMissionData(void);
+bool levReleaseMissionData(void);
 
 //get the type of level currently being loaded of GTYPE type
-extern SDWORD getLevelLoadType(void);
+int32_t getLevelLoadType(void);
 
-extern const char* getLevelName(void);
+const char* getLevelName(void);
 
 #endif

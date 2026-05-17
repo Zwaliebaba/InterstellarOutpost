@@ -122,102 +122,102 @@ using SECONDARY_STATE = enum _secondary_state
 #define DSS_FIREDES_MASK	0x800000
 
 //call this *AFTER* every mission so it gets reset
-extern void initRunData();
+void initRunData();
 
 /* Update a droids order state */
-extern void orderUpdateDroid(DROID* psDroid);
+void orderUpdateDroid(DROID* psDroid);
 
 /* Give a droid an order */
-extern void orderDroid(DROID* psDroid, DROID_ORDER order);
+void orderDroid(DROID* psDroid, DROID_ORDER order);
 
 /* Check the order state of a droid */
-extern BOOL orderState(DROID* psDroid, DROID_ORDER order);
+bool orderState(DROID* psDroid, DROID_ORDER order);
 
 /* Give a droid an order with a location target */
-extern void orderDroidLoc(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y);
+void orderDroidLoc(DROID* psDroid, DROID_ORDER order, uint32_t x, uint32_t y);
 
 /* Get the state of a droid order with a location */
-extern BOOL orderStateLoc(DROID* psDroid, DROID_ORDER order, UDWORD* pX, UDWORD* pY);
+bool orderStateLoc(DROID* psDroid, DROID_ORDER order, uint32_t* pX, uint32_t* pY);
 
 /* Give a droid an order with an object target */
-extern void orderDroidObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj);
+void orderDroidObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj);
 
 /* Get the state of a droid order with an object */
-extern BOOL orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj);
+bool orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj);
 
 /* Give a droid an order with a location and a stat */
-extern void orderDroidStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, UDWORD x, UDWORD y);
+void orderDroidStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, uint32_t x, uint32_t y);
 
 /* Get the state of a droid order with a location and a stat */
-extern BOOL orderStateStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS** ppsStats, UDWORD* pX, UDWORD* pY);
+bool orderStateStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS** ppsStats, uint32_t* pX, uint32_t* pY);
 
 /* Give a droid an order with a location and a stat */
-extern void orderDroidStatsTwoLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2);
+void orderDroidStatsTwoLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2);
 
 /* Give selected droids an order with a location target */
-extern void orderSelectedLoc(UDWORD player, UDWORD x, UDWORD y);
-extern void orderSelectedLocAdd(UDWORD player, UDWORD x, UDWORD y, BOOL add);
+void orderSelectedLoc(uint32_t player, uint32_t x, uint32_t y);
+void orderSelectedLocAdd(uint32_t player, uint32_t x, uint32_t y, bool add);
 
 /* Give selected droids a new waypoint to add to move*/
 //extern void orderSelectedWaypoint(UDWORD player, UDWORD x, UDWORD y);
 //extern BOOL orderAddWayPoint(DROID *psDroid ,UDWORD dX,UDWORD dY);
 
 /* Give selected droids an order with an object target */
-extern void orderSelectedObj(UDWORD player, BASE_OBJECT* psObj);
-extern void orderSelectedObjAdd(UDWORD player, BASE_OBJECT* psObj, BOOL add);
+void orderSelectedObj(uint32_t player, BASE_OBJECT* psObj);
+void orderSelectedObjAdd(uint32_t player, BASE_OBJECT* psObj, bool add);
 
 // add an order to a droids order list
-extern void orderDroidAdd(DROID* psDroid, struct _droid_order_data* psOrder);
+void orderDroidAdd(DROID* psDroid, struct DROID_ORDER_DATA* psOrder);
 // do the next order from a droids order list
-extern BOOL orderDroidList(DROID* psDroid);
+bool orderDroidList(DROID* psDroid);
 
 /* order all selected droids with a location and a stat */
-void orderSelectedStatsLoc(UDWORD player, DROID_ORDER order, BASE_STATS* psStats, UDWORD x, UDWORD y, BOOL add);
+void orderSelectedStatsLoc(uint32_t player, DROID_ORDER order, BASE_STATS* psStats, uint32_t x, uint32_t y, bool add);
 
 /* add an order with a location and a stat to the droids order list*/
-extern void orderDroidStatsLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, UDWORD x, UDWORD y);
+void orderDroidStatsLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, uint32_t x, uint32_t y);
 
 /* order all selected droids with two a locations and a stat */
-void orderSelectedStatsTwoLoc(UDWORD player, DROID_ORDER order, BASE_STATS* psStats, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2, BOOL add);
+void orderSelectedStatsTwoLoc(uint32_t player, DROID_ORDER order, BASE_STATS* psStats, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2, bool add);
 
 // see if a droid supports a secondary order
-extern BOOL secondarySupported(DROID* psDroid, SECONDARY_ORDER sec);
+bool secondarySupported(DROID* psDroid, SECONDARY_ORDER sec);
 
 // get the state of a secondary order, return FALSE if unsupported
-extern BOOL secondaryGetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE* pState);
+bool secondaryGetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE* pState);
 
 // set the state of a secondary order, return FALSE if failed.
-extern BOOL secondarySetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE State);
+bool secondarySetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE State);
 
 // check the damage level of a droid against it's secondary state
-extern void secondaryCheckDamageLevel(DROID* psDroid);
+void secondaryCheckDamageLevel(DROID* psDroid);
 
 // make all the members of a numeric group have the same secondary states
-extern void secondarySetAverageGroupState(UDWORD player, UDWORD group);
+void secondarySetAverageGroupState(uint32_t player, uint32_t group);
 
 // do a moral check for a player
-extern void orderMoralCheck(UDWORD player);
+void orderMoralCheck(uint32_t player);
 
 // do a moral check for a group
-extern void orderGroupMoralCheck(struct _droid_group* psGroup);
+void orderGroupMoralCheck(struct DROID_GROUP* psGroup);
 
-extern DROID* FindATransporter(void);
+DROID* FindATransporter(void);
 
 /*For a given constructor droid, check if there are any damaged buildings within 
 a defined range*/
-extern BASE_OBJECT* checkForDamagedStruct(DROID* psDroid, STRUCTURE* psTarget);
+BASE_OBJECT* checkForDamagedStruct(DROID* psDroid, STRUCTURE* psTarget);
 
 // do a health check for a droid
-extern void orderHealthCheck(DROID* psDroid);
+void orderHealthCheck(DROID* psDroid);
 
 // set the state of a secondary order for a Factory, return FALSE if failed.
-extern BOOL setFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE State);
+bool setFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE State);
 // get the state of a secondary order for a Factory, return FALSE if unsupported
-extern BOOL getFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE* pState);
+bool getFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE* pState);
 
 //lasSat structure can select a target
-extern void orderStructureObj(UDWORD player, BASE_OBJECT* psObj);
+void orderStructureObj(uint32_t player, BASE_OBJECT* psObj);
 
-void orderDroidStatsTwoLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2);
+void orderDroidStatsTwoLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2);
 
 #endif

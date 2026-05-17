@@ -37,17 +37,17 @@ struct VIEW_RESEARCH
   struct iIMDShape* pIMD2;				//allows base plates and turrets to be drawn as well
   char sequenceName[MAX_STR_LENGTH];	//which windowed flic to display
   char* pAudio;						/*name of audio track to play (for this seq)*/
-  UWORD numFrames;					
+  uint16_t numFrames;					
 };
 
 // info required to view a proximity message
 struct VIEW_PROXIMITY
 {
-  UDWORD x;			//world coords for position of Proximity message
-  UDWORD y;
-  UDWORD z;
+  uint32_t x;			//world coords for position of Proximity message
+  uint32_t y;
+  uint32_t z;
   PROX_TYPE proxType;
-  SDWORD audioID;	/*ID of the audio track to play - if any */
+  int32_t audioID;	/*ID of the audio track to play - if any */
 };
 
 struct VIEWDATA
@@ -65,10 +65,10 @@ using MSG_VIEWDATA = void*;
 struct MESSAGE
 {
   MESSAGE_TYPE type;					//The type of message 
-  UDWORD id;						//ID number of the message
+  uint32_t id;						//ID number of the message
   MSG_VIEWDATA* pViewData;				//Pointer to view data - if any - should be some!
-  BOOL read;					//flag to indicate whether message has been read
-  UDWORD player;					//which player this message belongs to
+  bool read;					//flag to indicate whether message has been read
+  uint32_t player;					//which player this message belongs to
 
   MESSAGE* psNext;				//pointer to the next in the list
 };
@@ -77,21 +77,21 @@ struct MESSAGE
 struct PROXIMITY_DISPLAY : public OBJECT_POSITION
 {
   MESSAGE* psMessage;				//message associated with this 'button'
-  UDWORD radarX;					//Used to store the radar coords - if to be drawn
-  UDWORD radarY;
-  UDWORD timeLastDrawn;			//stores the time the 'button' was last drawn for animation
-  UDWORD strobe;					//id of image last used
-  UDWORD buttonID;				//id of the button for the interface
+  uint32_t radarX;					//Used to store the radar coords - if to be drawn
+  uint32_t radarY;
+  uint32_t timeLastDrawn;			//stores the time the 'button' was last drawn for animation
+  uint32_t strobe;					//id of image last used
+  uint32_t buttonID;				//id of the button for the interface
   PROXIMITY_DISPLAY* psNext;	//pointer to the next in the list
 };
 
 //used to display the text messages in 3D view of the Intel display
 struct TEXT_DISPLAY
 {
-  UDWORD totalFrames;			//number of frames for whole message to be displayed
-  UDWORD startTime;				//time started text display
-  UDWORD font;					//id of which font to use
-  UWORD fontColour;				//colour number
+  uint32_t totalFrames;			//number of frames for whole message to be displayed
+  uint32_t startTime;				//time started text display
+  uint32_t font;					//id of which font to use
+  uint16_t fontColour;				//colour number
   char text[MAX_STR_LENGTH - 1];	//storage to hold the currently displayed text
 };
 

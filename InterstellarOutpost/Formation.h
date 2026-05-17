@@ -16,37 +16,37 @@ using FORMATION_TYPE = enum _formation_type
 };
 
 // Initialize the formation system
-extern BOOL formationInitialize(void);
+bool formationInitialize(void);
 
 // Shutdown the formation system
-extern void formationShutDown(void);
+void formationShutDown(void);
 
 // Create a new formation
-extern BOOL formationNew(FORMATION** ppsFormation, FORMATION_TYPE type, SDWORD x, SDWORD y, SDWORD dir);
+bool formationNew(FORMATION** ppsFormation, FORMATION_TYPE type, int32_t x, int32_t y, int32_t dir);
 
 // Try and find a formation near to a location
-extern BOOL formationFind(FORMATION** ppsFormation, SDWORD x, SDWORD y);
+bool formationFind(FORMATION** ppsFormation, int32_t x, int32_t y);
 
 // Associate a unit with a formation
-extern void formationJoin(FORMATION* psFormation, BASE_OBJECT* psObj);
+void formationJoin(FORMATION* psFormation, BASE_OBJECT* psObj);
 
 // Remove a unit from a formation
-extern void formationLeave(FORMATION* psFormation, BASE_OBJECT* psObj);
+void formationLeave(FORMATION* psFormation, BASE_OBJECT* psObj);
 
 // remove all the members from a formation and release it
-extern void formationReset(FORMATION* psFormation);
+void formationReset(FORMATION* psFormation);
 
 // re-insert all the units in the formation
-extern void formationReorder(FORMATION* psFormation);
+void formationReorder(FORMATION* psFormation);
 
 // get a target position to move into a formation
-extern BOOL formationGetPos(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, SDWORD* pY, BOOL bCheckLOS);
+bool formationGetPos(FORMATION* psFormation, BASE_OBJECT* psObj, int32_t* pX, int32_t* pY, bool bCheckLOS);
 
 // See if a unit is a member of a formation (i.e. it has a position assigned)
-extern BOOL formationMember(FORMATION* psFormation, BASE_OBJECT* psObj);
+bool formationMember(FORMATION* psFormation, BASE_OBJECT* psObj);
 
-extern SDWORD formationObjRadius(BASE_OBJECT* psObj);
+int32_t formationObjRadius(BASE_OBJECT* psObj);
 
-extern SDWORD formationGetSpeed(FORMATION* psFormation);
+int32_t formationGetSpeed(FORMATION* psFormation);
 
 #endif

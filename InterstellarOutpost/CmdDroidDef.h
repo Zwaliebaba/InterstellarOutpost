@@ -5,10 +5,10 @@
 
 struct COMMAND_DROID : COMP_BASE_STATS
 {
-  UDWORD died;
-  SWORD aggression;
-  SWORD survival;
-  SWORD nWeapStat;
-  UWORD kills;
+  uint32_t died;
+  int16_t aggression;
+  int16_t survival;
+  int16_t nWeapStat;
+  uint16_t kills;
   DROID* psDroid;
 };

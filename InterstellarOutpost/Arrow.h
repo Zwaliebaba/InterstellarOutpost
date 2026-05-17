@@ -2,6 +2,6 @@
 
 #include "pieTypes.h"
 
-BOOL arrowAdd(SDWORD iBaseX, SDWORD iBaseY, SDWORD iBaseZ, SDWORD iHeadX, SDWORD iHeadY, SDWORD iHeadZ, UDWORD iColour);
+bool arrowAdd(int32_t iBaseX, int32_t iBaseY, int32_t iBaseZ, int32_t iHeadX, int32_t iHeadY, int32_t iHeadZ, uint32_t iColour);
 void arrowDrawAll(void);
-extern void draw3dLine(iVector* src, iVector* dest, UDWORD col);
+void draw3dLine(iVector* src, iVector* dest, uint32_t col);

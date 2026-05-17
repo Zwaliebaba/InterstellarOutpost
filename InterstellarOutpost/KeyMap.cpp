@@ -10,9 +10,9 @@
 void keyShowMapping(KEY_MAPPING* psMapping);
 void keyAllMappingsInactive(void);
 
-extern BOOL bAllowDebugMode;
+extern bool bAllowDebugMode;
 
-BOOL checkQwertyKeys(void);
+bool checkQwertyKeys(void);
 
 KEY_MAPPING* keyGetMappingFromFunction(void* function)
 {
@@ -29,15 +29,15 @@ KEY_MAPPING* keyGetMappingFromFunction(void* function)
 /* Some win32 specific stuff allowing the user to add key mappings themselves */
 #define	NUM_QWERTY_KEYS	26
 
-using KEYMAP_MARKER = struct _keymap_Marker
+struct KEYMAP_MARKER
 {
   KEY_MAPPING* psMapping;
-  UDWORD xPos, yPos;
-  SDWORD spin;
+  uint32_t xPos, yPos;
+  int32_t spin;
 };
 static KEYMAP_MARKER qwertyKeyMappings[NUM_QWERTY_KEYS];
 
-static BOOL bDoingDebugMappings = FALSE; // PSX needs this too...
+static bool bDoingDebugMappings = false; // PSX needs this too...
 // ----------------------------------------------------------------------------------
 
 // ----------------------------------------------------------------------------------
@@ -45,11 +45,11 @@ static BOOL bDoingDebugMappings = FALSE; // PSX needs this too...
 KEY_MAPPING* keyMappings;
 
 /* Holds number of active mappings */
-UDWORD numActiveMappings;
+uint32_t numActiveMappings;
 
 /* Last meta and sub key that were recorded */
 static KEY_CODE lastMetaKey, lastSubKey;
-static BOOL bKeyProcessing = TRUE;
+static bool bKeyProcessing = true;
 
 // ----------------------------------------------------------------------------------
 // Adding a mapped function ? add a save pointer! Thank AlexL.
@@ -85,19 +85,19 @@ _keymapsave keyMapSaveTable[] = {
   these will be read in from a .cfg file customisable by the player from
   an in-game menu
 */
-void keyInitMappings(BOOL bForceDefaults)
+void keyInitMappings(bool bForceDefaults)
 {
-  UDWORD i;
+  uint32_t i;
   keyMappings = nullptr;
   numActiveMappings = 0;
-  bKeyProcessing = TRUE;
-  processDebugMappings(FALSE);
+  bKeyProcessing = true;
+  processDebugMappings(false);
 
   for (i = 0; i < NUM_QWERTY_KEYS; i++)
     qwertyKeyMappings[i].psMapping = nullptr;
 
   // load the mappings. 
-  if (!bForceDefaults && loadKeyMap() == TRUE)
+  if (!bForceDefaults && loadKeyMap() == true)
     return;
   // mappings failed to load, so set the defaults.
 
@@ -331,7 +331,7 @@ KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subCod
     newMapping->altMetaKeyCode = KEY_RSHIFT;
 
   /* Set it to be active */
-  newMapping->active = TRUE;
+  newMapping->active = true;
   /* Add it to the start of the list */
   newMapping->psNext = keyMappings;
   keyMappings = newMapping;
@@ -342,7 +342,7 @@ KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subCod
 
 // ----------------------------------------------------------------------------------
 /* Removes a mapping from the list specified by the key codes */
-BOOL keyRemoveMapping(KEY_CODE metaCode, KEY_CODE subCode)
+bool keyRemoveMapping(KEY_CODE metaCode, KEY_CODE subCode)
 {
   KEY_MAPPING* mapping;
 
@@ -373,12 +373,12 @@ void keyClearMappings(void)
 
 // ----------------------------------------------------------------------------------
 /* Removes a mapping specified by a pointer */
-BOOL keyRemoveMappingPt(KEY_MAPPING* psToRemove)
+bool keyRemoveMappingPt(KEY_MAPPING* psToRemove)
 {
   KEY_MAPPING* psPrev,* psCurr;
 
   if (psToRemove == nullptr)
-    return (FALSE);
+    return (false);
 
   if (psToRemove == keyMappings && keyMappings->psNext == nullptr)
   {
@@ -387,7 +387,7 @@ BOOL keyRemoveMappingPt(KEY_MAPPING* psToRemove)
     free(keyMappings);
     keyMappings = nullptr;
     numActiveMappings = 0;
-    return (TRUE);
+    return (true);
   }
 
   /* See if we can find it */
@@ -412,22 +412,22 @@ BOOL keyRemoveMappingPt(KEY_MAPPING* psToRemove)
     /* and then for the mapping itself */
     free(psCurr);
     numActiveMappings--;
-    return (TRUE);
+    return (true);
   }
-  return (FALSE);
+  return (false);
 }
 
 // ----------------------------------------------------------------------------------
 /* Just returns how many are active */
-UDWORD getNumMappings(void) { return (numActiveMappings); }
+uint32_t getNumMappings(void) { return (numActiveMappings); }
 
 // ----------------------------------------------------------------------------------
 /* Manages update of all the active function mappings */
-void keyProcessMappings(BOOL bExclude)
+void keyProcessMappings(bool bExclude)
 {
   KEY_MAPPING* keyToProcess;
-  BOOL bMetaKeyDown;
-  BOOL bKeyProcessed;
+  bool bMetaKeyDown;
+  bool bKeyProcessed;
 
   /* Bomb out if there are none */
   if (!keyMappings || !numActiveMappings || !bKeyProcessing)
@@ -439,15 +439,15 @@ void keyProcessMappings(BOOL bExclude)
 
   /* Check for the meta keys */
   if (keyDown(KEY_LCTRL) || keyDown(KEY_RCTRL) || keyDown(KEY_LALT) || keyDown(KEY_RALT) || keyDown(KEY_LSHIFT) || keyDown(KEY_RSHIFT))
-    bMetaKeyDown = TRUE;
+    bMetaKeyDown = true;
   else
-    bMetaKeyDown = FALSE;
+    bMetaKeyDown = false;
 
   /* Run through all our mappings */
   for (keyToProcess = keyMappings; keyToProcess != nullptr; keyToProcess = keyToProcess->psNext)
   {
     /* We haven't acted upon it */
-    bKeyProcessed = FALSE;
+    bKeyProcessed = false;
     if (!keyToProcess->active)
       /* Get out if it's inactive */
       break;
@@ -457,7 +457,7 @@ void keyProcessMappings(BOOL bExclude)
     if (keyToProcess->subKeyCode == KEY_MAXSCAN)
       continue;
 
-    if (keyToProcess->metaKeyCode == KEY_IGNORE && !bMetaKeyDown && !(keyToProcess->status == KEYMAP__DEBUG && bDoingDebugMappings == FALSE))
+    if (keyToProcess->metaKeyCode == KEY_IGNORE && !bMetaKeyDown && !(keyToProcess->status == KEYMAP__DEBUG && bDoingDebugMappings == false))
       switch (keyToProcess->action)
       {
         case KEYMAP_PRESSED:
@@ -467,7 +467,7 @@ void keyProcessMappings(BOOL bExclude)
             lastSubKey = keyToProcess->subKeyCode;
             /* Jump to the associated function call */
             keyToProcess->function();
-            bKeyProcessed = TRUE;
+            bKeyProcessed = true;
           }
           break;
         case KEYMAP_DOWN:
@@ -477,7 +477,7 @@ void keyProcessMappings(BOOL bExclude)
             lastSubKey = keyToProcess->subKeyCode;
             /* Jump to the associated function call */
             keyToProcess->function();
-            bKeyProcessed = TRUE;
+            bKeyProcessed = true;
           }
 
           break;
@@ -488,7 +488,7 @@ void keyProcessMappings(BOOL bExclude)
             lastSubKey = keyToProcess->subKeyCode;
             /* Jump to the associated function call */
             keyToProcess->function();
-            bKeyProcessed = TRUE;
+            bKeyProcessed = true;
           }
 
           break;
@@ -497,7 +497,7 @@ void keyProcessMappings(BOOL bExclude)
           break;
       }
     /* Process the combi ones */
-    if ((keyToProcess->metaKeyCode != KEY_IGNORE && bMetaKeyDown) && !(keyToProcess->status == KEYMAP__DEBUG && bDoingDebugMappings == FALSE))
+    if ((keyToProcess->metaKeyCode != KEY_IGNORE && bMetaKeyDown) && !(keyToProcess->status == KEYMAP__DEBUG && bDoingDebugMappings == false))
     {
       /* It's a combo keypress - one held down and the other pressed */
       if (keyDown(keyToProcess->metaKeyCode) && keyPressed(keyToProcess->subKeyCode))
@@ -505,7 +505,7 @@ void keyProcessMappings(BOOL bExclude)
         lastMetaKey = keyToProcess->metaKeyCode;
         lastSubKey = keyToProcess->subKeyCode;
         keyToProcess->function();
-        bKeyProcessed = TRUE;
+        bKeyProcessed = true;
       }
       else if (keyToProcess->altMetaKeyCode != KEY_IGNORE)
         if (keyDown(keyToProcess->altMetaKeyCode) && keyPressed(keyToProcess->subKeyCode))
@@ -513,7 +513,7 @@ void keyProcessMappings(BOOL bExclude)
           lastMetaKey = keyToProcess->metaKeyCode;
           lastSubKey = keyToProcess->subKeyCode;
           keyToProcess->function();
-          bKeyProcessed = TRUE;
+          bKeyProcessed = true;
         }
     }
     if (bKeyProcessed)
@@ -526,13 +526,13 @@ void keyProcessMappings(BOOL bExclude)
 
 // ----------------------------------------------------------------------------------
 /* Allows _new_ mappings to be made at runtime */
-BOOL checkQwertyKeys(void)
+bool checkQwertyKeys(void)
 {
   KEY_CODE qKey;
-  UDWORD tableEntry;
-  BOOL aquired;
+  uint32_t tableEntry;
+  bool aquired;
 
-  aquired = FALSE;
+  aquired = false;
   /* Are we trying to make a new map marker? */
   if (keyDown(KEY_LALT))
   {
@@ -548,7 +548,7 @@ BOOL checkQwertyKeys(void)
       /* Now add the new one for this location */
       qwertyKeyMappings[tableEntry].psMapping = keyAddMapping(KEYMAP_ALWAYS, KEY_LSHIFT, qKey, KEYMAP_PRESSED, kf_JumpToMapMarker,
                                                               "Jump to new map marker");
-      aquired = TRUE;
+      aquired = true;
 
       /* Store away the position and view angle */
       qwertyKeyMappings[tableEntry].xPos = g_player.p.x;
@@ -573,13 +573,13 @@ void keyShowMappings(void)
 void keyShowMapping(KEY_MAPPING* psMapping)
 {
   char asciiSub[20], asciiMeta[20];
-  BOOL onlySub;
+  bool onlySub;
 
-  onlySub = TRUE;
+  onlySub = true;
   if (psMapping->metaKeyCode != KEY_IGNORE)
   {
     keyScanToString(psMapping->metaKeyCode, (char*)&asciiMeta, 20);
-    onlySub = FALSE;
+    onlySub = false;
   }
 
   keyScanToString(psMapping->subKeyCode, (char*)&asciiSub, 20);
@@ -596,7 +596,7 @@ KEY_CODE getLastMetaKey(void) { return (lastMetaKey); }
 
 // ----------------------------------------------------------------------------------
 /* Allows us to enable/disable the whole mapping system */
-void keyEnableProcessing(BOOL val) { bKeyProcessing = val; }
+void keyEnableProcessing(bool val) { bKeyProcessing = val; }
 
 // ----------------------------------------------------------------------------------
 /* Sets all mappings to be inactive */
@@ -605,7 +605,7 @@ void keyAllMappingsInactive(void)
   KEY_MAPPING* psMapping;
 
   for (psMapping = keyMappings; psMapping; psMapping = psMapping->psNext)
-    psMapping->active = FALSE;
+    psMapping->active = false;
 }
 
 // ----------------------------------------------------------------------------------
@@ -614,17 +614,17 @@ void keyAllMappingsActive(void)
   KEY_MAPPING* psMapping;
 
   for (psMapping = keyMappings; psMapping; psMapping = psMapping->psNext)
-    psMapping->active = TRUE;
+    psMapping->active = true;
 }
 
 // ----------------------------------------------------------------------------------
 /* Allows us to make active/inactive specific mappings */
-void keySetMappingStatus(KEY_MAPPING* psMapping, BOOL state) { psMapping->active = state; }
+void keySetMappingStatus(KEY_MAPPING* psMapping, bool state) { psMapping->active = state; }
 
 /* Returns the key code of the first ascii key that its finds has been PRESSED */
 KEY_CODE getQwertyKey(void)
 {
-  UDWORD i;
+  uint32_t i;
 
   for (i = KEY_Q; i <= KEY_P; i++)
     if (keyPressed(static_cast<KEY_CODE>(i)))
@@ -644,7 +644,7 @@ KEY_CODE getQwertyKey(void)
 /*	Returns the number (0 to 26) of a key on the keyboard
   from it's keycode. Q is zero, through to M being 25
 */
-UDWORD asciiKeyCodeToTable(KEY_CODE code)
+uint32_t asciiKeyCodeToTable(KEY_CODE code)
 {
   if (code <= KEY_P)
     code = static_cast<KEY_CODE>(code - KEY_Q);  // q is the first of the ascii scan codes
@@ -653,50 +653,50 @@ UDWORD asciiKeyCodeToTable(KEY_CODE code)
   else if (code <= KEY_M)
     code = static_cast<KEY_CODE>((code - KEY_Z) + 19);	// 19 keys before, the 10 from q..p and the 9 from a..l
 
-  return static_cast<UDWORD>(code);
+  return static_cast<uint32_t>(code);
 }
 
 // ----------------------------------------------------------------------------------
 /* Returns the map X position associated with the passed in keycode */
-UDWORD getMarkerX(KEY_CODE code)
+uint32_t getMarkerX(KEY_CODE code)
 {
-  UDWORD entry;
+  uint32_t entry;
   entry = asciiKeyCodeToTable(code);
   return (qwertyKeyMappings[entry].xPos);
 }
 
 // ----------------------------------------------------------------------------------
 /* Returns the map Y position associated with the passed in keycode */
-UDWORD getMarkerY(KEY_CODE code)
+uint32_t getMarkerY(KEY_CODE code)
 {
-  UDWORD entry;
+  uint32_t entry;
   entry = asciiKeyCodeToTable(code);
   return (qwertyKeyMappings[entry].yPos);
 }
 
 // ----------------------------------------------------------------------------------
 /* Returns the map Y rotation associated with the passed in keycode */
-SDWORD getMarkerSpin(KEY_CODE code)
+int32_t getMarkerSpin(KEY_CODE code)
 {
-  UDWORD entry;
+  uint32_t entry;
   entry = asciiKeyCodeToTable(code);
   return (qwertyKeyMappings[entry].spin);
 }
 
 // ----------------------------------------------------------------------------------
 /* Defines whether we process debug key mapping stuff */
-void processDebugMappings(BOOL val) { bDoingDebugMappings = val; }
+void processDebugMappings(bool val) { bDoingDebugMappings = val; }
 
 // ----------------------------------------------------------------------------------
 /* Returns present status of debug mapping processing */
-BOOL getDebugMappingStatus(void) { return (bDoingDebugMappings); }
+bool getDebugMappingStatus(void) { return (bDoingDebugMappings); }
 // ----------------------------------------------------------------------------------
-BOOL keyReAssignMapping(KEY_CODE origMetaCode, KEY_CODE origSubCode, KEY_CODE newMetaCode, KEY_CODE newSubCode)
+bool keyReAssignMapping(KEY_CODE origMetaCode, KEY_CODE origSubCode, KEY_CODE newMetaCode, KEY_CODE newSubCode)
 {
   KEY_MAPPING* psMapping;
-  BOOL bFound;
+  bool bFound;
 
-  for (psMapping = keyMappings, bFound = FALSE; psMapping && !bFound; psMapping = psMapping->psNext)
+  for (psMapping = keyMappings, bFound = false; psMapping && !bFound; psMapping = psMapping->psNext)
     /* Find the original */
     if (psMapping->metaKeyCode == origMetaCode && psMapping->subKeyCode == origSubCode)
       /* Not all can be remapped */
@@ -704,7 +704,7 @@ BOOL keyReAssignMapping(KEY_CODE origMetaCode, KEY_CODE origSubCode, KEY_CODE ne
       {
         psMapping->metaKeyCode = newMetaCode;
         psMapping->subKeyCode = newSubCode;
-        bFound = TRUE;
+        bFound = true;
       }
 
   return (bFound);
@@ -715,13 +715,13 @@ KEY_MAPPING* getKeyMapFromName(const char* pName)
 {
   KEY_MAPPING* psMapping;
   for (psMapping = keyMappings; psMapping; psMapping = psMapping->psNext)
-    if (strcmp(pName, psMapping->pName) == FALSE)
+    if (strcmp(pName, psMapping->pName) == false)
       return (psMapping);
   return (nullptr);
 }
 
 // ----------------------------------------------------------------------------------
-BOOL keyReAssignMappingName(const char* pName, KEY_CODE newMetaCode, KEY_CODE newSubCode)
+bool keyReAssignMappingName(const char* pName, KEY_CODE newMetaCode, KEY_CODE newSubCode)
 {
   KEY_MAPPING* psMapping;
 
@@ -731,9 +731,9 @@ BOOL keyReAssignMappingName(const char* pName, KEY_CODE newMetaCode, KEY_CODE ne
     {
       (void)keyAddMapping(psMapping->status, newMetaCode, newSubCode, psMapping->action, psMapping->function, psMapping->pName);
       keyRemoveMappingPt(psMapping);
-      return (TRUE);
+      return (true);
     }
-  return (FALSE);
+  return (false);
 }
 
 // ----------------------------------------------------------------------------------

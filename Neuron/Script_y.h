@@ -1,9 +1,9 @@
 using YYSTYPE = union
 {
   /* Types returned by the lexer */
-  BOOL bval;
+  bool bval;
   /*	float			fval; */
-  SDWORD ival;
+  int32_t ival;
   char* sval;
   INTERP_TYPE tval;
   STORAGE_TYPE stype;

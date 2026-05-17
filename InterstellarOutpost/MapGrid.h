@@ -6,11 +6,11 @@
 #define MAX_GRID_ARRAY_CHUNK 32
 
 // Objects are stored in an extensible array for each grid
-using GRID_ARRAY = struct _grid_array
+struct GRID_ARRAY
 {
   BASE_OBJECT* apsObjects[MAX_GRID_ARRAY_CHUNK];
 
-  struct _grid_array* psNext;
+  struct GRID_ARRAY* psNext;
 };
 
 // The number of tiles per grid
@@ -26,38 +26,38 @@ using GRID_ARRAY = struct _grid_array
 //extern GRID_ARRAY	*apsMapGrid[GRID_WIDTH][GRID_HEIGHT];
 
 // initialise the grid system
-extern BOOL gridInitialize(void);
+bool gridInitialize(void);
 
 // shutdown the grid system
-extern void gridShutDown(void);
+void gridShutDown(void);
 
 //clear the grid of everything on it
-extern void gridClear(void);
+void gridClear(void);
 
 // reset the grid system
-extern void gridReset(void);
+void gridReset(void);
 
 // add an object to the grid system
-extern void gridAddObject(BASE_OBJECT* psObj);
+void gridAddObject(BASE_OBJECT* psObj);
 
 // move an object within the grid
 // oldX,oldY are the old position of the object in world coords
-extern void gridMoveObject(BASE_OBJECT* psObj, SDWORD oldX, SDWORD oldY);
+void gridMoveObject(BASE_OBJECT* psObj, int32_t oldX, int32_t oldY);
 
 // remove an object from the grid system
-extern void gridRemoveObject(BASE_OBJECT* psObj);
+void gridRemoveObject(BASE_OBJECT* psObj);
 
 // compact some of the grid arrays
-extern void gridGarbageCollect(void);
+void gridGarbageCollect(void);
 
 // Display all the grid's an object is a member of
-extern void gridDisplayCoverage(BASE_OBJECT* psObj);
+void gridDisplayCoverage(BASE_OBJECT* psObj);
 
 // initialise the grid system to start iterating through units that
 // could affect a location (x,y in world coords)
-extern void gridStartIterate(SDWORD x, SDWORD y);
+void gridStartIterate(int32_t x, int32_t y);
 
 // get the next object that could affect a location,
 // should only be called after gridStartIterate
-extern BASE_OBJECT* gridIterate(void);
+BASE_OBJECT* gridIterate(void);
 

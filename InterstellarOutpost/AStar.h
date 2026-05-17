@@ -3,26 +3,26 @@
 // the buffer to store a route in
 #define ASTAR_MAXROUTE		50
 
-using ASTAR_ROUTE = struct _astar_route
+struct ASTAR_ROUTE
 {
   POINT asPos[ASTAR_MAXROUTE];
-  SDWORD finalX, finalY, numPoints;
+  int32_t finalX, finalY, numPoints;
 };
 
 #define FPATH_NODEINIT		600
 #define FPATH_NODEEXT		0
 
 // counters for a-star
-extern SDWORD astarInner, astarOuter, astarRemove;
+extern int32_t astarInner, astarOuter, astarRemove;
 
 // reset the astar counters
-extern void astarResetCounters(void);
+void astarResetCounters(void);
 
 // Initialize the findpath routine
-extern BOOL astarInitialize(void);
+bool astarInitialize(void);
 
 // Shutdown the findpath routine
-extern void fpathShutDown(void);
+void fpathShutDown(void);
 
 // return codes for astar
 enum
@@ -42,7 +42,7 @@ enum
 };
 
 // A* findpath
-extern SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy);
+int32_t fpathAStarRoute(int32_t routeMode, ASTAR_ROUTE* psRoutePoints, int32_t sx, int32_t sy, int32_t fx, int32_t fy);
 
 // Check los between two tiles
-extern BOOL fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);
+bool fpathTileLOS(int32_t x1, int32_t y1, int32_t x2, int32_t y2);

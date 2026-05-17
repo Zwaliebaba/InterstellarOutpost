@@ -309,7 +309,7 @@ inline HRESULT UploadTextureData(
     return hr;
   }
 
-  HANDLE fenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+  HANDLE fenceEvent = CreateEvent(nullptr, false, false, nullptr);
   if (!fenceEvent)
   {
     fence->Release();

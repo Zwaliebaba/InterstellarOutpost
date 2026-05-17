@@ -21,13 +21,13 @@ enum KEY_STATE
 static KEY_STATE aKeyState[KEY_MAXSCAN];
 
 /* Mouse wheel stuff */
-static UDWORD oldWheelPos = 0;
-static BOOL bMouseWheelForward = FALSE;
-static BOOL bMouseWheelBackwards = FALSE;
-static BOOL bMouseWheelStatic = TRUE;
+static uint32_t oldWheelPos = 0;
+static bool bMouseWheelForward = false;
+static bool bMouseWheelBackwards = false;
+static bool bMouseWheelStatic = true;
 
 /* The current location of the mouse */
-static SDWORD mouseXPos, mouseYPos;
+static int32_t mouseXPos, mouseYPos;
 
 /* How far the mouse has to move to start a drag */
 #define DRAG_THRESHOLD	5
@@ -36,7 +36,7 @@ static SDWORD mouseXPos, mouseYPos;
 static MOUSE_KEY_CODE dragKey;
 
 /* The start of a possible drag by the mouse */
-static SDWORD dragX, dragY;
+static int32_t dragX, dragY;
 
 /* The current mouse button state */
 static KEY_STATE aMouseState[3];
@@ -45,10 +45,10 @@ static KEY_STATE aMouseState[3];
 #define INPUT_MAXSTR	512
 
 /* The input string buffer */
-static UDWORD pInputBuffer[INPUT_MAXSTR];
-static UDWORD* pStartBuffer,* pEndBuffer;
+static uint32_t pInputBuffer[INPUT_MAXSTR];
+static uint32_t* pStartBuffer,* pEndBuffer;
 
-void keyScanToString(KEY_CODE code, char* ascii, UDWORD maxStringSize)
+void keyScanToString(KEY_CODE code, char* ascii, uint32_t maxStringSize)
 {
   if (code == KEY_MAXSCAN)
   {
@@ -56,13 +56,13 @@ void keyScanToString(KEY_CODE code, char* ascii, UDWORD maxStringSize)
     return;
   }
   ASSERT_TEXT(code >= 0 && (code <= KEY_MAXSCAN), "Invalid key code: {}", (int)code);
-  GetKeyNameTextA(static_cast<UDWORD>(static_cast<UWORD>(code) << 16), ascii, maxStringSize);
+  GetKeyNameTextA(static_cast<uint32_t>(static_cast<uint16_t>(code) << 16), ascii, maxStringSize);
 }
 
 /* Initialize the input module */
 void inputInitialize(void)
 {
-  UDWORD i;
+  uint32_t i;
 
   for (i = 0; i < KEY_MAXSCAN; i++)
     aKeyState[i] = KEY_UP;
@@ -79,10 +79,10 @@ void inputInitialize(void)
 }
 
 /* add count copies of the characater code to the input buffer */
-void inputAddBuffer(UDWORD code, UDWORD count)
+void inputAddBuffer(uint32_t code, uint32_t count)
 {
   /* Calculate what pEndBuffer will be set to next */
-  UDWORD* pNext = pEndBuffer + 1;
+  uint32_t* pNext = pEndBuffer + 1;
   if (pNext >= pInputBuffer + INPUT_MAXSTR)
     pNext = pInputBuffer;
 
@@ -112,9 +112,9 @@ void inputClearBuffer(void)
  * windows key map.
  * All key presses are buffered up (including windows auto repeat).
  */
-UDWORD inputGetKey(void)
+uint32_t inputGetKey(void)
 {
-  UDWORD retVal;
+  uint32_t retVal;
 
   if (pStartBuffer != pEndBuffer)
   {
@@ -132,10 +132,10 @@ UDWORD inputGetKey(void)
 /* Deal with windows messages to maintain the state of the keyboard and mouse */
 void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
 {
-  UDWORD i, repeat, vk;
+  uint32_t i, repeat, vk;
 
   /* Calculate the scan code for the key */
-  UDWORD code = lParam >> 16 & 0x1ff;
+  uint32_t code = lParam >> 16 & 0x1ff;
 
   switch (message)
   {
@@ -300,7 +300,7 @@ void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
  */
 void inputNewFrame(void)
 {
-  UDWORD i;
+  uint32_t i;
 
   /* Do the keyboard */
   for (i = 0; i < KEY_MAXSCAN; i++)
@@ -318,81 +318,81 @@ void inputNewFrame(void)
 }
 
 /* This returns true if the key is currently depressed */
-BOOL keyDown(KEY_CODE code)
+bool keyDown(KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && (code < KEY_MAXSCAN), "Invalid key code: %d", (int)code);
   return aKeyState[code] != KEY_UP;
 }
 
 /* This returns true if the key went from being up to being down this frame */
-BOOL keyPressed(KEY_CODE code)
+bool keyPressed(KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && (code < KEY_MAXSCAN), "Invalid key code: %d", (int)code);
   return aKeyState[code] == KEY_PRESSED || aKeyState[code] == KEY_PRESSRELEASE;
 }
 
 /* This returns true if the key went from being down to being up this frame */
-BOOL keyReleased(KEY_CODE code)
+bool keyReleased(KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && (code < KEY_MAXSCAN), "Invalid key code: %d", (int)code);
   return aKeyState[code] == KEY_RELEASED || aKeyState[code] == KEY_PRESSRELEASE;
 }
 
 /* Return the X coordinate of the mouse */
-SDWORD mouseX(void) { return mouseXPos; }
+int32_t mouseX(void) { return mouseXPos; }
 
 /* Return the Y coordinate of the mouse */
-SDWORD mouseY(void) { return mouseYPos; }
+int32_t mouseY(void) { return mouseYPos; }
 
 /* The next three are mutually exclusive */
 
 /* True if mouse wheel moved forward in last frame */
-BOOL mouseWheelForward(void) { return bMouseWheelForward; }
+bool mouseWheelForward(void) { return bMouseWheelForward; }
 
 /* True if mouse wheel moved backwards in last frame */
-BOOL mouseWheelBackwards(void) { return bMouseWheelBackwards; }
+bool mouseWheelBackwards(void) { return bMouseWheelBackwards; }
 
 /* True if mouse wheel remained still in last frame */
-BOOL mouseWheelStatic(void) { return bMouseWheelStatic; }
+bool mouseWheelStatic(void) { return bMouseWheelStatic; }
 
 /* This returns true if the mouse key is currently depressed */
-BOOL mouseDown(MOUSE_KEY_CODE code)
+bool mouseDown(MOUSE_KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
   return aMouseState[code] != KEY_UP;
 }
 
 /* This returns true if the mouse key was double clicked */
-BOOL mouseDClicked(MOUSE_KEY_CODE code)
+bool mouseDClicked(MOUSE_KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
   return aMouseState[code] == KEY_DOUBLECLICK;
 }
 
 /* This returns true if the mouse key went from being up to being down this frame */
-BOOL mousePressed(MOUSE_KEY_CODE code)
+bool mousePressed(MOUSE_KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
   return aMouseState[code] == KEY_PRESSED || aMouseState[code] == KEY_PRESSRELEASE;
 }
 
 /* This returns true if the mouse key went from being down to being up this frame */
-BOOL mouseReleased(MOUSE_KEY_CODE code)
+bool mouseReleased(MOUSE_KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
   return aMouseState[code] == KEY_RELEASED || aMouseState[code] == KEY_DOUBLECLICK || aMouseState[code] == KEY_PRESSRELEASE;
 }
 
 /* Check for a mouse drag, return the drag start coords if dragging */
-BOOL mouseDrag(MOUSE_KEY_CODE code, UDWORD* px, UDWORD* py)
+bool mouseDrag(MOUSE_KEY_CODE code, uint32_t* px, uint32_t* py)
 {
   ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
   if (aMouseState[code] == KEY_DRAG)
   {
     *px = dragX;
     *py = dragY;
-    return TRUE;
+    return true;
   }
 
-  return FALSE;
+  return false;
 }
