@@ -57,7 +57,7 @@ BOOL waterOnMap(void) { return (bWaterOnMap); }
 //this function just allocates the memory now for MaxMapWidth, MaxMapHeight
 BOOL environInit(void)
 {
-  pEnvironData = static_cast<ENVIRON_DATA*>(MALLOC(sizeof(ENVIRON_DATA) * MAP_MAXWIDTH * MAP_MAXHEIGHT));
+  pEnvironData = static_cast<ENVIRON_DATA*>(malloc(sizeof(ENVIRON_DATA) * MAP_MAXWIDTH * MAP_MAXHEIGHT));
   if (!pEnvironData)
   {
     Fatal("Can't get memory for the environment data");
@@ -325,5 +325,5 @@ FUNCINLINE UDWORD map_TileMistValue(UDWORD x, UDWORD y)
 void environShutDown(void)
 {
   if (pEnvironData)
-    FREE(pEnvironData);
+    free(pEnvironData);
 }

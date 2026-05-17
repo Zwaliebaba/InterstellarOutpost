@@ -117,7 +117,7 @@ static BOOL resAlloc(const char* pType, RES_TYPE** ppsFunc)
 #endif
 
   // Allocate the memory
-  psT = static_cast<RES_TYPE*>(MALLOC(sizeof(RES_TYPE)));
+  psT = static_cast<RES_TYPE*>(malloc(sizeof(RES_TYPE)));
   if (!psT)
   {
     Fatal("resAlloc: Out of memory");
@@ -298,13 +298,9 @@ BOOL RetreiveResourceFile(char* ResourceName, RESOURCEFILE** NewResource)
   }
 
 
-  blockSuspendUsage();
-
   // This is needed for files that do not fit in the WDG cache ... (VAB file for example)
   if (!loadFile(ResourceName, &pBuffer, &size))
     return FALSE;
-
-  blockUnsuspendUsage();
 
   ResData->type = RESFILETYPE_LOADED;
   ResData->size = size;
@@ -317,7 +313,7 @@ void FreeResourceFile(RESOURCEFILE* OldResource)
 {
   switch (OldResource->type)
   {
-    case RESFILETYPE_LOADED: FREE(OldResource->pBuffer);
+    case RESFILETYPE_LOADED: free(OldResource->pBuffer);
 
       break;
   }
@@ -457,7 +453,7 @@ BOOL resLoadFile(const char* pType, char* pFile)
     // Set up the resource structure if there is something to store
     if (pData != nullptr)
     {
-      psRes = static_cast<RES_DATA*>(MALLOC(sizeof(RES_DATA)));
+      psRes = static_cast<RES_DATA*>(malloc(sizeof(RES_DATA)));
       if (!psRes)
       {
         Fatal("resLoadFile: Out of memory");
@@ -628,10 +624,10 @@ void resReleaseAll(void)
       else
         ASSERT_TEXT(FALSE,"resReleaseAll: NULL release function");
       psNRes = psRes->psNext;
-      FREE(psRes);
+      free(psRes);
     }
     psNT = resNextType(psT);
-    FREE(psT);
+    free(psT);
   }
 
   psResTypes = nullptr;
@@ -664,7 +660,7 @@ void resReleaseBlockData(SDWORD blockID)
           ASSERT_TEXT(FALSE,"resReleaseAllData: NULL release function");
 
         psNRes = psRes->psNext;
-        FREE(psRes);
+        free(psRes);
 
         if (psPRes == nullptr)
           psT->psRes = psNRes;
@@ -705,7 +701,7 @@ void resReleaseAllData(void)
         ASSERT_TEXT(FALSE,"resReleaseAllData: NULL release function");
 
       psNRes = psRes->psNext;
-      FREE(psRes);
+      free(psRes);
     }
     psT->psRes = nullptr;
     psNT = resNextType(psT);
@@ -722,7 +718,7 @@ BOOL LoadWRF(const char* pResFile, uint8_t** pBuffer, UDWORD* size)
 static void ReleaseWRF(uint8_t** pBuffer)
 {
   // now free up the memory for the .wrf file
-  FREE(*pBuffer);
+  free(*pBuffer);
 }
 
 #endif

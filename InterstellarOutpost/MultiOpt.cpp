@@ -150,7 +150,7 @@ void recvOptions(NETMSG* pMsg)
   if (ingame.numStructureLimits)							// free old limits.
   {
     ingame.numStructureLimits = 0;
-    FREE(ingame.pStructureLimits);
+    free(ingame.pStructureLimits);
   }
 
   NetGet(pMsg, pos, player2dpid);
@@ -186,7 +186,7 @@ void recvOptions(NETMSG* pMsg)
   pos += sizeof(ingame.numStructureLimits);
   if (ingame.numStructureLimits)
   {
-    ingame.pStructureLimits = static_cast<uint8_t*>(MALLOC(ingame.numStructureLimits*(sizeof(UDWORD)+sizeof(uint8_t))));	// malloc some room
+    ingame.pStructureLimits = static_cast<uint8_t*>(malloc(ingame.numStructureLimits*(sizeof(UDWORD)+sizeof(uint8_t))));	// malloc some room
     memcpy(ingame.pStructureLimits, &(pMsg->body[pos]), ingame.numStructureLimits * (sizeof(UDWORD) + sizeof(uint8_t)));
   }
 
@@ -405,13 +405,13 @@ BOOL multiShutdown(void)
   {
     pF = Force.pMembers;
     Force.pMembers = pF->psNext;
-    FREE(pF);
+    free(pF);
   }
 
   if (ingame.numStructureLimits)
   {
     ingame.numStructureLimits = 0;
-    FREE(ingame.pStructureLimits);
+    free(ingame.pStructureLimits);
   }
 
   return TRUE;
@@ -882,7 +882,7 @@ BOOL multiGameShutdown(void)
   if (ingame.numStructureLimits)
   {
     ingame.numStructureLimits = 0;
-    FREE(ingame.pStructureLimits);
+    free(ingame.pStructureLimits);
   }
 
   ingame.localJoiningInProgress = FALSE;	// clean up

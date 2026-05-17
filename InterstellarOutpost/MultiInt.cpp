@@ -692,7 +692,7 @@ void runConnectionScreen(void)
         changeTitleMode(GAMEFIND);
       if (chosenproto == 1 || chosenproto == 2 || chosenproto == 4)		// this hack fixes the 
         // memory leak in netplay
-        FREE(finalconnection);					// cant do it in the lib, since requires protochosen!
+        free(finalconnection);					// cant do it in the lib, since requires protochosen!
     }
     else
       DebugTrace("Protocol Init Failed.");
@@ -2342,7 +2342,7 @@ BOOL startMultiOptions(BOOL bReenter)
     if (ingame.numStructureLimits)
     {
       ingame.numStructureLimits = 0;
-      FREE(ingame.pStructureLimits);
+      free(ingame.pStructureLimits);
     }
 
     if (NetPlay.bLobbyLaunched)

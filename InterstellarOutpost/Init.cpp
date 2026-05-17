@@ -83,15 +83,6 @@ extern void initMiscVars(void);
 #define MISSIONBLOCK_INIT		(2*1024*1024)
 #define MISSIONBLOCK_EXT		(512*1024)
 
-// the block heap for the game data
-BLOCK_HEAP *psGameHeap;
-
-// the block heap for the campaign map
-BLOCK_HEAP *psMapHeap;
-
-// the block heap for the pre WRF data
-BLOCK_HEAP *psMissionHeap;
-
 // the block id for the game data
 #define GAME_BLOCKID	100
 
@@ -684,7 +675,7 @@ BOOL systemInitialize()
 
   displayBufferSize = DISP_WIDTH() * DISP_HEIGHT * 2;
   displayBufferSize = std::max(displayBufferSize, 1500000);
-  DisplayBuffer = static_cast<uint8_t *>(MALLOC(displayBufferSize));
+  DisplayBuffer = static_cast<uint8_t *>(malloc(displayBufferSize));
   if (DisplayBuffer == nullptr)
     Fatal("Unable to allocate memory for display buffer");
 
@@ -714,15 +705,6 @@ BOOL systemInitialize()
 
   loadConfig(FALSE);// get favourite settings from the registry
 
-  // create a block heap for the game data
-  if (!BLOCK_CREATE(&psGameHeap, GAMEBLOCK_INIT, GAMEBLOCK_EXT)) return FALSE;
-
-  // create a block heap for the campaign map
-  if (!BLOCK_CREATE(&psMapHeap, MAPBLOCK_INIT, MAPBLOCK_EXT)) return FALSE;
-
-  // create a block heap for the pre WRF data
-  if (!BLOCK_CREATE(&psMissionHeap, MISSIONBLOCK_INIT, MISSIONBLOCK_EXT)) return FALSE;
-
   iV_Reset();
   initLoadingScreen(TRUE, FALSE);
 
@@ -741,11 +723,6 @@ BOOL systemShutdown(void)
   // free up all the load functions (all the data should already have been freed)
   resReleaseAll();
 
-  // release the block heaps
-  BLOCK_DESTROY(psGameHeap);
-  BLOCK_DESTROY(psMapHeap);
-  BLOCK_DESTROY(psMissionHeap);
-
   if (!bDisableLobby && !multiShutdown())// ajl. init net stuff
     return FALSE;
 
@@ -755,7 +732,7 @@ BOOL systemShutdown(void)
   mixer_Close();
 #endif
 
-  FREE(DisplayBuffer);
+  free(DisplayBuffer);
 
   iV_ShutDown();
 
@@ -798,9 +775,6 @@ BOOL init_ObjectDead(void *psObj)
 BOOL frontendInitialize(const char *ResourceFile)
 {
   DebugTrace("Initialising frontend : {}\n", ResourceFile);
-
-  // allocate memory from the pre data heap
-  memSetBlockHeap(psGameHeap);
 
   if (!InitializeGlobals())// Initialize all globals and statics everywhere.
     return FALSE;
@@ -848,8 +822,6 @@ BOOL frontendInitialize(const char *ResourceFile)
 
   SetFormAudioIDs(-1, ID_SOUND_WINDOWCLOSE);// disable the open noise since distorted in 3dfx builds.
 
-  memSetBlockHeap(nullptr);
-
   initMiscVars();
 
   gameTimeInit();
@@ -885,9 +857,6 @@ BOOL frontendShutdown(void)
   if (!animObj_Shutdown()) return FALSE;
 
   pie_TexShutDown();
-
-  // reset the block heap
-  BLOCK_RESET(psGameHeap);
 
   return TRUE;
 }

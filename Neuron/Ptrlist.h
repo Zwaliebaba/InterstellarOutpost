@@ -9,8 +9,6 @@ struct LISTNODE
 
 struct PTRLIST
 {
-  OBJ_HEAP* psNodeHeap;
-  OBJ_HEAP* psElementHeap;
   LISTNODE* psNode;
   LISTNODE* psCurNode;
   UDWORD udwTableSize;

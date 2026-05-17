@@ -1,15 +1,12 @@
 #pragma once
 
-#include "Block.h"
 #include "dderror.h"
 #include "LegacyDebug.h"
 #include "DXInput.h"
 #include "Fractions.h"
 #include "FrameResource.h"
-#include "Heap.h"
 #include "input.h"
 #include "ListMacs.h"
-#include "mem.h"
 #include "StrRes.h"
 #include "surface.h"
 #include "Treap.h"

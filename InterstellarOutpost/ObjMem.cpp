@@ -240,19 +240,6 @@ void objmemUpdate(void)
 
 // ajl modified for netplaying..
 
-#define CREATE(plyr, heap, new, objType, structType) \
-	ASSERT_TEXT(plyr<MAX_PLAYERS, "addObject: invalid player number"); \
-	if (!HEAP_ALLOC(heap, new)) \
-	{ \
-		return FALSE; \
-	} \
-	(*(new))->type = objType; \
-	(*(new))->id = ((objID<<3)|plyr); \
-	objID++; \
-	(*(new))->player = (uint8_t)plyr; \
-	(*(new))->died = 0; \
-	return TRUE
-
 /* Add the object to its list
  * list is a pointer to the object list
  */
@@ -332,22 +319,6 @@ void objmemUpdate(void)
 			} \
 		} \
 		return NULL; \
-	}
-
-#define RELEASEALL(list, heap, freeFunc, type) \
-	{ \
-		UDWORD	i; \
-		type	*psCurr, *psNext; \
-		for(i=0; i<MAX_PLAYERS; i++) \
-		{ \
-			for(psCurr = list[i]; psCurr != NULL; psCurr = psNext) \
-			{ \
-		 		psNext = psCurr->psNext; \
-				freeFunc(psCurr); \
-				HEAP_FREE(heap, psCurr); \
-			} \
-			list[i] = NULL; \
-		} \
 	}
 
 /***************************************************************************************

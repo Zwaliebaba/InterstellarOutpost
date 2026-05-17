@@ -99,9 +99,6 @@
     <ClCompile Include="Json.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="Block.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
     <ClCompile Include="DXInput.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
@@ -111,13 +108,7 @@
     <ClCompile Include="FrameResource.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
-    <ClCompile Include="Heap.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
     <ClCompile Include="Input.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
-    <ClCompile Include="Mem.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="Resource_l.cpp">
@@ -398,9 +389,6 @@
     <ClInclude Include="TimerCore.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="Block.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
     <ClInclude Include="Cursor.h">
       <Filter>Framework</Filter>
     </ClInclude>
@@ -422,19 +410,10 @@
     <ClInclude Include="FrameResource.h">
       <Filter>Framework</Filter>
     </ClInclude>
-    <ClInclude Include="Heap.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
     <ClInclude Include="Input.h">
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="ListMacs.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
-    <ClInclude Include="Mem.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
-    <ClInclude Include="MemInt.h">
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="ResLY.h">

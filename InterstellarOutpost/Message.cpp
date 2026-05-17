@@ -9,6 +9,7 @@
 #include "piedef.h"
 #include "stats.h"
 #include "text.h"
+#include <new>
 
 /* Allocation sizes for the message heaps */
 #define MESSAGE_INIT		20
@@ -26,9 +27,6 @@ the number of Proximity Messages for a mission*/
 
 //array of pointers for the view data
 VIEWDATA_LIST* apsViewData;
-
-/* The memory heap for the proximity displays */
-OBJ_HEAP* psProxDispHeap;
 
 /* The id number for the next message allocated
  * Each message will have a unique id number irrespective of type
@@ -214,7 +212,6 @@ void add_msg(MESSAGE* list[MAX_PLAYERS], MESSAGE* msg, UDWORD player)
 
 BOOL messageInitVars(void)
 {
-  psProxDispHeap = nullptr;
   msgID = 0;
   currentNumProxDisplays = 0;
 
@@ -262,7 +259,8 @@ void addProximityDisplay(MESSAGE* psMessage, BOOL proxPos, UDWORD player)
   PROXIMITY_DISPLAY* psToAdd;
 
   //create the proximity display
-  if (HEAP_ALLOC(psProxDispHeap, &psToAdd))
+  psToAdd = new(std::nothrow) PROXIMITY_DISPLAY();
+  if (psToAdd)
   {
     if (proxPos)
       psToAdd->type = POS_PROXOBJ;
@@ -307,7 +305,7 @@ void removeProxDisp(MESSAGE* psMessage, UDWORD player)
     psCurr = apsProxDisp[player];
     apsProxDisp[player] = apsProxDisp[player]->psNext;
     intRemoveProximityButton(psCurr);
-    HEAP_FREE(psProxDispHeap, psCurr);
+    delete psCurr;
   }
   else
   {
@@ -319,7 +317,7 @@ void removeProxDisp(MESSAGE* psMessage, UDWORD player)
       {
         psPrev->psNext = psCurr->psNext;
         intRemoveProximityButton(psCurr);
-        HEAP_FREE(psProxDispHeap, psCurr);
+        delete psCurr;
         break;
       }
       psPrev = psCurr;
@@ -369,10 +367,6 @@ BOOL initMessage(void)
     return FALSE;
   }
 
-  //initialise the proximity display heap
-  if (!HEAP_CREATE(&psProxDispHeap, sizeof(PROXIMITY_DISPLAY), PROXDISP_INIT, PROXDISP_EXT))
-    return FALSE;
-
   return TRUE;
 }
 
@@ -404,7 +398,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
   }
 
   //allocate space for the data
-  auto psViewData = static_cast<VIEWDATA*>(MALLOC(numData * sizeof(VIEWDATA)));
+  auto psViewData = static_cast<VIEWDATA*>(malloc(numData * sizeof(VIEWDATA)));
   if (psViewData == nullptr)
   {
     Fatal("Unable to allocate memory for viewdata");
@@ -438,7 +432,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
     psViewData->numText = static_cast<uint8_t>(numText);
 
     //allocate storage for the name
-    psViewData->pName = static_cast<char*>(MALLOC((strlen(name)) + 1));
+    psViewData->pName = static_cast<char*>(malloc((strlen(name)) + 1));
     if (psViewData->pName == nullptr)
     {
       Fatal("ViewData Name - Out of memory");
@@ -448,7 +442,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
 
     //allocate space for text strings
     if (psViewData->numText)
-      psViewData->ppTextMsg = static_cast<char**>(MALLOC(psViewData->numText * sizeof(char*)));
+      psViewData->ppTextMsg = static_cast<char**>(malloc(psViewData->numText * sizeof(char*)));
 
     //read in the data for the text strings
     for (UDWORD dataInc = 0; dataInc < psViewData->numText; dataInc++)
@@ -478,7 +472,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
     switch (psViewData->type)
     {
     case VIEW_RES:
-      psViewData->pData = static_cast<VIEW_RESEARCH*>(MALLOC(sizeof(VIEW_RESEARCH)));
+      psViewData->pData = static_cast<VIEW_RESEARCH*>(malloc(sizeof(VIEW_RESEARCH)));
       if (psViewData->pData == nullptr)
       {
         Fatal("Unable to allocate memory");
@@ -513,7 +507,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
       if (strcmp(audioName, "0"))
       {
         //allocate space
-        psViewRes->pAudio = static_cast<char*>(MALLOC(strlen(audioName) + 1));
+        psViewRes->pAudio = static_cast<char*>(malloc(strlen(audioName) + 1));
         if (psViewRes->pAudio == nullptr)
         {
           Fatal("loadViewData - Out of memory");
@@ -528,7 +522,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
       break;
 
     case VIEW_PROX:
-      psViewData->pData = static_cast<VIEW_PROXIMITY*>(MALLOC(sizeof(VIEW_PROXIMITY)));
+      psViewData->pData = static_cast<VIEW_PROXIMITY*>(malloc(sizeof(VIEW_PROXIMITY)));
       if (psViewData->pData == nullptr)
       {
         Fatal("Unable to allocate memory");
@@ -594,7 +588,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
     //increment the list to the start of the next storage block
     psViewData++;
   }
-  //	FREE(pData);
+  //	free(pData);
 
   //return TRUE;
   return pData;
@@ -623,7 +617,6 @@ VIEWDATA* getViewData(const char* pName)
 BOOL messageShutdown(void)
 {
   freeMessages();
-  HEAP_DESTROY(psProxDispHeap);
 
   return TRUE;
 }
@@ -644,20 +637,20 @@ void viewDataShutDown(const VIEWDATA* psViewData)
         //check for any messages using this viewdata
         checkMessages((MSG_VIEWDATA*)psViewData);
 
-        FREE(psViewData->pName);
+        free(psViewData->pName);
         //free the space allocated for the text messages
         if (psViewData->numText)
-          FREE(psViewData->ppTextMsg);
+          free(psViewData->ppTextMsg);
 
         if (psViewData->type == VIEW_RES)
         {
           auto psViewRes = static_cast<VIEW_RESEARCH*>(psViewData->pData);
           if (psViewRes->pAudio)
-            FREE(psViewRes->pAudio);
+            free(psViewRes->pAudio);
         }
-        FREE(psViewData->pData);
+        free(psViewData->pData);
       }
-      FREE(psList->psViewData);
+      free(psList->psViewData);
       //remove viewData list from the heap
       if (psList == apsViewData)
       {

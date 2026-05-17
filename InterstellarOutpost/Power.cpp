@@ -52,7 +52,7 @@ BOOL allocPlayerPower(void)
   //allocate the space for the structure
   for (player = 0; player < MAX_PLAYERS; player++)
   {
-    asPower[player] = static_cast<PLAYER_POWER*>(MALLOC(sizeof(PLAYER_POWER)));
+    asPower[player] = static_cast<PLAYER_POWER*>(malloc(sizeof(PLAYER_POWER)));
     if (asPower[player] == nullptr)
     {
       Fatal("Out of memory");
@@ -89,7 +89,7 @@ void releasePlayerPower(void)
     return;
   for (player = 0; player < MAX_PLAYERS; player++)
     if (asPower[player])
-      FREE(asPower[player]);
+      free(asPower[player]);
 }
 
 /*check the current power - if enough return true, else return false */

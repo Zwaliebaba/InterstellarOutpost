@@ -41,8 +41,8 @@ void scrvShutDown(void)
     SCRV_STORE* psCurr = psContextStore;
     psContextStore = psContextStore->psNext;
 
-    FREE(psCurr->pIDString);
-    FREE(psCurr);
+    free(psCurr->pIDString);
+    free(psCurr);
   }
 }
 
@@ -54,8 +54,8 @@ void scrvReset(void)
     SCRV_STORE* psCurr = psContextStore;
     psContextStore = psContextStore->psNext;
 
-    FREE(psCurr->pIDString);
-    FREE(psCurr);
+    free(psCurr->pIDString);
+    free(psCurr);
   }
 
   psContextStore = nullptr;
@@ -65,13 +65,13 @@ void scrvReset(void)
 // Add a new context to the list
 BOOL scrvAddContext(char* pID, SCRIPT_CONTEXT* psContext, SCRV_TYPE type)
 {
-  auto psNew = static_cast<SCRV_STORE*>(MALLOC(sizeof(SCRV_STORE)));
+  auto psNew = static_cast<SCRV_STORE*>(malloc(sizeof(SCRV_STORE)));
   if (!psNew)
   {
     Fatal("scrvAddContext: Out of memory");
     return FALSE;
   }
-  psNew->pIDString = static_cast<char*>(MALLOC(strlen(pID) + 1));
+  psNew->pIDString = static_cast<char*>(malloc(strlen(pID) + 1));
   if (!psNew->pIDString)
   {
     Fatal("scrvAddContext: Out of memory");

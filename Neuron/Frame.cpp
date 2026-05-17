@@ -543,12 +543,6 @@ void frameShutDown(void)
   // Shutdown the resource stuff
   resShutDown();
 
-  // shutdown the block memory heap
-  blkShutDown();
-
-  /* Shutdown the memory system */
-  memShutDown();
-
   //unregister the windows class (incase we want to recreate it
   UnregisterClassA(WINDOW_CLASS_NAME, hInstance);
 }

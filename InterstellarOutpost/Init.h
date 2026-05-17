@@ -1,9 +1,5 @@
 #pragma once
 
-extern BLOCK_HEAP* psMissionHeap;
-extern BLOCK_HEAP* psGameHeap;
-extern BLOCK_HEAP* psMapHeap;
-
 // the size of the file loading buffer
 #define FILE_LOAD_BUFF_SIZE		(1024*1024)
 

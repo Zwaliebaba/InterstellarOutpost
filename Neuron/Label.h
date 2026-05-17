@@ -4,9 +4,6 @@
 #include "Widget.h"
 #include "WidgInt.h"
 
-/* The widget heaps */
-extern OBJ_HEAP* psLabHeap;
-
 // label states.
 #define WLABEL_HILITE	0x0004		// label is hilited
 

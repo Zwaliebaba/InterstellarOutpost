@@ -339,7 +339,7 @@ BOOL NETsetLocalPlayerData(DPID dpid, void* pData, DWORD size)
 {
     if (userDataSize == 0 && size > 0)
     {
-        pSingleUserData = MALLOC(size);
+        pSingleUserData = malloc(size);
         userDataSize = size;
     }
     if (pSingleUserData && size <= userDataSize)

@@ -153,13 +153,13 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to allocate a program structure */
 #define ALLOC_PROG(psProg, codeSize, pAICode, numGlobs, numArys, numTrigs, numEvnts) \
-	(psProg) = (SCRIPT_CODE *)MALLOC(sizeof(SCRIPT_CODE)); \
+	(psProg) = (SCRIPT_CODE *)malloc(sizeof(SCRIPT_CODE)); \
 	if ((psProg) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psProg)->pCode = (UDWORD *)MALLOC(codeSize); \
+	(psProg)->pCode = (UDWORD *)malloc(codeSize); \
 	if ((psProg)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -167,7 +167,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	} \
 	if (numGlobs > 0) \
 	{ \
-		(psProg)->pGlobals = (INTERP_TYPE *)MALLOC(sizeof(INTERP_TYPE) * (numGlobs)); \
+		(psProg)->pGlobals = (INTERP_TYPE *)malloc(sizeof(INTERP_TYPE) * (numGlobs)); \
 		if ((psProg)->pGlobals == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -180,7 +180,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	} \
 	if (numArys > 0) \
 	{ \
-		(psProg)->psArrayInfo = (ARRAY_DATA *)MALLOC(sizeof(ARRAY_DATA) * (numArys)); \
+		(psProg)->psArrayInfo = (ARRAY_DATA *)malloc(sizeof(ARRAY_DATA) * (numArys)); \
 		if ((psProg)->psArrayInfo == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -194,13 +194,13 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	(psProg)->numArrays = (UWORD)(numArys); \
 	if ((numTrigs) > 0) \
 	{ \
-		(psProg)->pTriggerTab = (UWORD*)MALLOC(sizeof(UWORD) * ((numTrigs) + 1)); \
+		(psProg)->pTriggerTab = (UWORD*)malloc(sizeof(UWORD) * ((numTrigs) + 1)); \
 		if ((psProg)->pTriggerTab == NULL) \
 		{ \
 			scr_error("Out of memory"); \
 			ALLOC_ERROR_ACTION; \
 		} \
-		(psProg)->psTriggerData = (TRIGGER_DATA*)MALLOC(sizeof(TRIGGER_DATA) * (numTrigs)); \
+		(psProg)->psTriggerData = (TRIGGER_DATA*)malloc(sizeof(TRIGGER_DATA) * (numTrigs)); \
 		if ((psProg)->psTriggerData == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -212,13 +212,13 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 		(psProg)->pTriggerTab = NULL; \
 		(psProg)->psTriggerData = NULL; \
 	} \
-	(psProg)->pEventTab = (UWORD*)MALLOC(sizeof(UWORD) * ((numEvnts) + 1)); \
+	(psProg)->pEventTab = (UWORD*)malloc(sizeof(UWORD) * ((numEvnts) + 1)); \
 	if ((psProg)->pEventTab == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psProg)->pEventLinks = (SWORD*)MALLOC(sizeof(SWORD) * (numEvnts)); \
+	(psProg)->pEventLinks = (SWORD*)malloc(sizeof(SWORD) * (numEvnts)); \
 	if ((psProg)->pEventLinks == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -231,47 +231,47 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to allocate a code block */
 #define ALLOC_BLOCK(psBlock, blockSize) \
-	(psBlock) = (CODE_BLOCK *)MALLOC(sizeof(CODE_BLOCK)); \
+	(psBlock) = (CODE_BLOCK *)malloc(sizeof(CODE_BLOCK)); \
 	if ((psBlock) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psBlock)->pCode = (UDWORD *)MALLOC(blockSize); \
+	(psBlock)->pCode = (UDWORD *)malloc(blockSize); \
 	if ((psBlock)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
-		FREE((psBlock)); \
+		free((psBlock)); \
 		ALLOC_ERROR_ACTION; \
 	} \
 	(psBlock)->size = blockSize
 
 /* Macro to free a code block */
 #define FREE_BLOCK(psBlock) \
-	FREE((psBlock)->pCode); \
-	FREE((psBlock))
+	free((psBlock)->pCode); \
+	free((psBlock))
 
 /* Macro to allocate a parameter block */
 #define ALLOC_PBLOCK(psBlock, codeSize, paramSize) \
-	(psBlock) = (PARAM_BLOCK *)MALLOC(sizeof(PARAM_BLOCK)); \
+	(psBlock) = (PARAM_BLOCK *)malloc(sizeof(PARAM_BLOCK)); \
 	if ((psBlock) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psBlock)->pCode = (UDWORD *)MALLOC(codeSize); \
+	(psBlock)->pCode = (UDWORD *)malloc(codeSize); \
 	if ((psBlock)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
-		FREE((psBlock)); \
+		free((psBlock)); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psBlock)->aParams = (INTERP_TYPE *)MALLOC(sizeof(INTERP_TYPE) * (paramSize)); \
+	(psBlock)->aParams = (INTERP_TYPE *)malloc(sizeof(INTERP_TYPE) * (paramSize)); \
 	if ((psBlock)->aParams == NULL) \
 	{ \
 		scr_error("Out of memory"); \
-		FREE((psBlock)->pCode); \
-		FREE((psBlock)); \
+		free((psBlock)->pCode); \
+		free((psBlock)); \
 		ALLOC_ERROR_ACTION; \
 	} \
 	(psBlock)->size = (codeSize); \
@@ -279,19 +279,19 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to free a parameter block */
 #define FREE_PBLOCK(psBlock) \
-	FREE((psBlock)->pCode); \
-	FREE((psBlock)->aParams); \
-	FREE((psBlock))
+	free((psBlock)->pCode); \
+	free((psBlock)->aParams); \
+	free((psBlock))
 
 /* Macro to allocate a parameter declaration block */
 #define ALLOC_PARAMDECL(psPDecl, num) \
-	(psPDecl) = (PARAM_DECL *)MALLOC(sizeof(PARAM_DECL)); \
+	(psPDecl) = (PARAM_DECL *)malloc(sizeof(PARAM_DECL)); \
 	if ((psPDecl) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psPDecl)->aParams = (INTERP_TYPE *)MALLOC(sizeof(INTERP_TYPE) * (num)); \
+	(psPDecl)->aParams = (INTERP_TYPE *)malloc(sizeof(INTERP_TYPE) * (num)); \
 	if ((psPDecl)->aParams == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -301,24 +301,24 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to free a parameter declaration block */
 #define FREE_PARAMDECL(psPDecl) \
-	FREE((psPDecl)->aParams); \
-	FREE((psPDecl))
+	free((psPDecl)->aParams); \
+	free((psPDecl))
 
 /* Macro to allocate a conditional block */
 #define ALLOC_CONDBLOCK(psCB, num, blockSize) \
-	(psCB) = (COND_BLOCK *)MALLOC(sizeof(COND_BLOCK)); \
+	(psCB) = (COND_BLOCK *)malloc(sizeof(COND_BLOCK)); \
 	if ((psCB) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psCB)->aOffsets = (UDWORD *)MALLOC(sizeof(SDWORD) * (num)); \
+	(psCB)->aOffsets = (UDWORD *)malloc(sizeof(SDWORD) * (num)); \
 	if ((psCB)->aOffsets == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psCB)->pCode = (UDWORD *)MALLOC(blockSize); \
+	(psCB)->pCode = (UDWORD *)malloc(blockSize); \
 	if ((psCB)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -329,41 +329,41 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to free a conditional block */
 #define FREE_CONDBLOCK(psCB) \
-	FREE((psCB)->aOffsets); \
-	FREE((psCB)->pCode); \
-	FREE(psCB)
+	free((psCB)->aOffsets); \
+	free((psCB)->pCode); \
+	free(psCB)
 
 /* Macro to allocate a code block */
 #define ALLOC_USERBLOCK(psBlock, blockSize) \
-	(psBlock) = (USER_BLOCK *)MALLOC(sizeof(USER_BLOCK)); \
+	(psBlock) = (USER_BLOCK *)malloc(sizeof(USER_BLOCK)); \
 	if ((psBlock) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psBlock)->pCode = (UDWORD *)MALLOC(blockSize); \
+	(psBlock)->pCode = (UDWORD *)malloc(blockSize); \
 	if ((psBlock)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
-		FREE((psBlock)); \
+		free((psBlock)); \
 		ALLOC_ERROR_ACTION; \
 	} \
 	(psBlock)->size = blockSize
 
 /* Macro to free a code block */
 #define FREE_USERBLOCK(psBlock) \
-	FREE((psBlock)->pCode); \
-	FREE((psBlock))
+	free((psBlock)->pCode); \
+	free((psBlock))
 
 /* Macro to allocate an object variable block */
 #define ALLOC_OBJVARBLOCK(psOV, blockSize, psVar) \
-	(psOV) = (OBJVAR_BLOCK *)MALLOC(sizeof(OBJVAR_BLOCK)); \
+	(psOV) = (OBJVAR_BLOCK *)malloc(sizeof(OBJVAR_BLOCK)); \
 	if ((psOV) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psOV)->pCode = (UDWORD *)MALLOC(blockSize); \
+	(psOV)->pCode = (UDWORD *)malloc(blockSize); \
 	if ((psOV)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -374,18 +374,18 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to free an object variable block */
 #define FREE_OBJVARBLOCK(psOV) \
-	FREE((psOV)->pCode); \
-	FREE(psOV)
+	free((psOV)->pCode); \
+	free(psOV)
 
 /* Macro to allocate an array variable block */
 #define ALLOC_ARRAYBLOCK(psAV, blockSize, psVar) \
-	(psAV) = (ARRAY_BLOCK *)MALLOC(sizeof(ARRAY_BLOCK)); \
+	(psAV) = (ARRAY_BLOCK *)malloc(sizeof(ARRAY_BLOCK)); \
 	if ((psAV) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psAV)->pCode = (UDWORD *)MALLOC(blockSize); \
+	(psAV)->pCode = (UDWORD *)malloc(blockSize); \
 	if ((psAV)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -397,12 +397,12 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to free an object variable block */
 #define FREE_ARRAYBLOCK(psAV) \
-	FREE((psAV)->pCode); \
-	FREE(psAV)
+	free((psAV)->pCode); \
+	free(psAV)
 
 /* Allocate a trigger subdecl */
 #define ALLOC_TSUBDECL(psTSub, blockType, blockSize, blockTime) \
-	(psTSub) = (TRIGGER_DECL*)MALLOC(sizeof(TRIGGER_DECL)); \
+	(psTSub) = (TRIGGER_DECL*)malloc(sizeof(TRIGGER_DECL)); \
 	if ((psTSub) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -412,7 +412,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	(psTSub)->time = (blockTime); \
 	if ((blockSize) > 0) \
 	{ \
-		(psTSub)->pCode = (UDWORD*)MALLOC(blockSize); \
+		(psTSub)->pCode = (UDWORD*)malloc(blockSize); \
 		if ((psTSub)->pCode == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -430,13 +430,13 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 #define FREE_TSUBDECL(psTSub) \
 	if ((psTSub)->pCode) \
 	{ \
-		FREE((psTSub)->pCode); \
+		free((psTSub)->pCode); \
 	} \
-	FREE(psTSub)
+	free(psTSub)
 
 /* Allocate a variable declaration block */
 #define ALLOC_VARDECL(psDcl) \
-	(psDcl)=(VAR_DECL*)MALLOC(sizeof(VAR_DECL)); \
+	(psDcl)=(VAR_DECL*)malloc(sizeof(VAR_DECL)); \
 	if ((psDcl) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -445,11 +445,11 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Free a variable declaration block */
 #define FREE_VARDECL(psDcl) \
-	FREE(psDcl)
+	free(psDcl)
 
 /* Allocate a variable declaration block */
 #define ALLOC_VARIDENTDECL(psDcl, ident, dim) \
-	(psDcl)=(VAR_IDENT_DECL*)MALLOC(sizeof(VAR_IDENT_DECL)); \
+	(psDcl)=(VAR_IDENT_DECL*)malloc(sizeof(VAR_IDENT_DECL)); \
 	if ((psDcl) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -457,7 +457,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	} \
 	if ((ident) != NULL) \
 	{ \
-		(psDcl)->pIdent=(char*)MALLOC(strlen(ident)+1); \
+		(psDcl)->pIdent=(char*)malloc(strlen(ident)+1); \
 		if ((psDcl)->pIdent == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -473,7 +473,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Free a variable declaration block */
 #define FREE_VARIDENTDECL(psDcl) \
-	FREE(psDcl)
+	free(psDcl)
 
 /****************************************************************************************
  *
@@ -566,7 +566,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 #define ALLOC_DEBUG(psBlock, num) \
 	if (genDebugInfo) \
 	{ \
-		(psBlock)->psDebug = (SCRIPT_DEBUG *)MALLOC(sizeof(SCRIPT_DEBUG) * (num)); \
+		(psBlock)->psDebug = (SCRIPT_DEBUG *)malloc(sizeof(SCRIPT_DEBUG) * (num)); \
 		if ((psBlock)->psDebug == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -584,7 +584,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 /* Macro to free debugging info */
 #define FREE_DEBUG(psBlock) \
 	if (genDebugInfo) \
-		FREE((psBlock)->psDebug)
+		free((psBlock)->psDebug)
 
 /* Macro to copy the debugging information from one block to another */
 #define PUT_DEBUG(psFinal, psBlock) \
@@ -632,7 +632,7 @@ static UDWORD _baseOffset;
 #define DEBUG_LABEL(psBlock, offset, pString) \
 	if (genDebugInfo) \
 	{ \
-		(psBlock)->psDebug[offset].pLabel = (char*)MALLOC(strlen(pString)+1); \
+		(psBlock)->psDebug[offset].pLabel = (char*)malloc(strlen(pString)+1); \
 		if (!(psBlock)->psDebug[offset].pLabel) \
 		{ \
 			scr_error("Out of memory"); \
@@ -1815,8 +1815,8 @@ static void scriptResetTables(void)
   for (psCurr = psGlobalVars; psCurr != nullptr; psCurr = psNext)
   {
     psNext = psCurr->psNext;
-    FREE((void*)psCurr->pIdent);
-    FREE(psCurr);
+    free((void*)psCurr->pIdent);
+    free(psCurr);
   }
   psGlobalVars = nullptr;
 
@@ -1824,8 +1824,8 @@ static void scriptResetTables(void)
   for (psCurr = psGlobalArrays; psCurr != nullptr; psCurr = psNext)
   {
     psNext = psCurr->psNext;
-    FREE((void*)psCurr->pIdent);
-    FREE(psCurr);
+    free((void*)psCurr->pIdent);
+    free(psCurr);
   }
   psGlobalArrays = nullptr;
 
@@ -1834,11 +1834,11 @@ static void scriptResetTables(void)
   {
     psTNext = psTCurr->psNext;
     if (psTCurr->psDebug)
-      FREE(psTCurr->psDebug);
+      free(psTCurr->psDebug);
     if (psTCurr->pCode)
-      FREE(psTCurr->pCode);
-    FREE(psTCurr->pIdent);
-    FREE(psTCurr);
+      free(psTCurr->pCode);
+    free(psTCurr->pIdent);
+    free(psTCurr);
   }
   psTriggers = nullptr;
   numTriggers = 0;
@@ -1848,10 +1848,10 @@ static void scriptResetTables(void)
   {
     psENext = psECurr->psNext;
     if (psECurr->psDebug)
-      FREE(psECurr->psDebug);
-    FREE(psECurr->pIdent);
-    FREE(psECurr->pCode);
-    FREE(psECurr);
+      free(psECurr->psDebug);
+    free(psECurr->pIdent);
+    free(psECurr->pCode);
+    free(psECurr);
   }
   psEvents = nullptr;
   numEvents = 0;
@@ -1861,9 +1861,9 @@ static void scriptResetTables(void)
   {
     psFNext = psFCurr->psNext;
     FREE_DEBUG(psFCurr);
-    FREE((void*)psFCurr->pIdent);
-    FREE(psFCurr->pCode);
-    FREE(psFCurr);
+    free((void*)psFCurr->pIdent);
+    free(psFCurr->pCode);
+    free(psFCurr);
   }
   psFunctions = nullptr;
 }
@@ -1937,13 +1937,13 @@ BOOL scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent)
   SDWORD i;//, size;
 
   /* Allocate the memory for the symbol structure */
-  psNew = static_cast<VAR_SYMBOL*>(MALLOC(sizeof(VAR_SYMBOL)));
+  psNew = static_cast<VAR_SYMBOL*>(malloc(sizeof(VAR_SYMBOL)));
   if (psNew == nullptr)
   {
     scr_error("Out of memory");
     return FALSE;
   }
-  psNew->pIdent = psVarIdent->pIdent; //(STRING *)MALLOC(strlen(pIdent) + 1);
+  psNew->pIdent = psVarIdent->pIdent; //(STRING *)malloc(strlen(pIdent) + 1);
   /*	if (psNew->pIdent == NULL)
     {
       scr_error("Out of memory");
@@ -2044,13 +2044,13 @@ BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
   TRIGGER_SYMBOL* psTrigger,* psCurr,* psPrev;
 
   // Allocate the trigger
-  psTrigger = static_cast<TRIGGER_SYMBOL*>(MALLOC(sizeof(TRIGGER_SYMBOL)));
+  psTrigger = static_cast<TRIGGER_SYMBOL*>(malloc(sizeof(TRIGGER_SYMBOL)));
   if (!psTrigger)
   {
     scr_error("Out of memory");
     return FALSE;
   }
-  psTrigger->pIdent = static_cast<char*>(MALLOC(strlen(pIdent) + 1));
+  psTrigger->pIdent = static_cast<char*>(malloc(strlen(pIdent) + 1));
   if (!psTrigger->pIdent)
   {
     scr_error("Out of memory");
@@ -2059,7 +2059,7 @@ BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
   strcpy(psTrigger->pIdent, pIdent);
   if (psDecl->size > 0)
   {
-    psTrigger->pCode = static_cast<UDWORD*>(MALLOC(psDecl->size));
+    psTrigger->pCode = static_cast<UDWORD*>(malloc(psDecl->size));
     if (!psTrigger->pCode)
     {
       scr_error("Out of memory");
@@ -2078,7 +2078,7 @@ BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
   // Add debug info
   if (genDebugInfo)
   {
-    psTrigger->psDebug = static_cast<SCRIPT_DEBUG*>(MALLOC(sizeof(SCRIPT_DEBUG)));
+    psTrigger->psDebug = static_cast<SCRIPT_DEBUG*>(malloc(sizeof(SCRIPT_DEBUG)));
     psTrigger->psDebug[0].offset = 0;
     psTrigger->psDebug[0].line = line;
     psTrigger->debugEntries = 1;
@@ -2139,13 +2139,13 @@ BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
   EVENT_SYMBOL* psEvent,* psCurr,* psPrev;
 
   // Allocate the event
-  psEvent = static_cast<EVENT_SYMBOL*>(MALLOC(sizeof(EVENT_SYMBOL)));
+  psEvent = static_cast<EVENT_SYMBOL*>(malloc(sizeof(EVENT_SYMBOL)));
   if (!psEvent)
   {
     scr_error("Out of memory");
     return FALSE;
   }
-  psEvent->pIdent = static_cast<char*>(MALLOC(strlen(pIdent) + 1));
+  psEvent->pIdent = static_cast<char*>(malloc(strlen(pIdent) + 1));
   if (!psEvent->pIdent)
   {
     scr_error("Out of memory");
@@ -2177,7 +2177,7 @@ BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
 BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger)
 {
   // Store the event code
-  psEvent->pCode = static_cast<UDWORD*>(MALLOC(psCode->size));
+  psEvent->pCode = static_cast<UDWORD*>(malloc(psCode->size));
   if (!psEvent->pCode)
   {
     scr_error("Out of memory");
@@ -2190,7 +2190,7 @@ BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger
   // Add debug info
   if (genDebugInfo)
   {
-    psEvent->psDebug = static_cast<SCRIPT_DEBUG*>(MALLOC(sizeof(SCRIPT_DEBUG) * psCode->debugEntries));
+    psEvent->psDebug = static_cast<SCRIPT_DEBUG*>(malloc(sizeof(SCRIPT_DEBUG) * psCode->debugEntries));
     if (!psEvent->psDebug)
     {
       scr_error("Out of memory");
@@ -2570,7 +2570,7 @@ yyEncore:
         {
           if (numVars > 0)
           {
-            psFinalProg->psVarDebug = static_cast<VAR_DEBUG*>(MALLOC(sizeof(VAR_DEBUG) * numVars));
+            psFinalProg->psVarDebug = static_cast<VAR_DEBUG*>(malloc(sizeof(VAR_DEBUG) * numVars));
             if (psFinalProg->psVarDebug == nullptr)
             {
               scr_error("Out of memory");
@@ -2581,7 +2581,7 @@ yyEncore:
             psFinalProg->psVarDebug = nullptr;
           if (numArrays > 0)
           {
-            psFinalProg->psArrayDebug = static_cast<ARRAY_DEBUG*>(MALLOC(sizeof(ARRAY_DEBUG) * numArrays));
+            psFinalProg->psArrayDebug = static_cast<ARRAY_DEBUG*>(malloc(sizeof(ARRAY_DEBUG) * numArrays));
             if (psFinalProg->psArrayDebug == nullptr)
             {
               scr_error("Out of memory");
@@ -2604,7 +2604,7 @@ yyEncore:
 
           if (genDebugInfo)
           {
-            psFinalProg->psVarDebug[i].pIdent = static_cast<char*>(MALLOC(strlen(psCurr->pIdent) + 1));
+            psFinalProg->psVarDebug[i].pIdent = static_cast<char*>(malloc(strlen(psCurr->pIdent) + 1));
             if (psFinalProg->psVarDebug[i].pIdent == nullptr)
             {
               scr_error("Out of memory");
@@ -2627,7 +2627,7 @@ yyEncore:
 
           if (genDebugInfo)
           {
-            psFinalProg->psArrayDebug[i].pIdent = static_cast<char*>(MALLOC(strlen(psCurr->pIdent) + 1));
+            psFinalProg->psArrayDebug[i].pIdent = static_cast<char*>(malloc(strlen(psCurr->pIdent) + 1));
             if (psFinalProg->psArrayDebug[i].pIdent == nullptr)
             {
               scr_error("Out of memory");
@@ -2766,7 +2766,7 @@ yyEncore:
     case YYr17:
       {	/* variable_ident :  IDENT array_sub_decl_list */
 
-        yypvt[0].videcl->pIdent = static_cast<char*>(MALLOC(strlen(yypvt[-1].sval)+1));
+        yypvt[0].videcl->pIdent = static_cast<char*>(malloc(strlen(yypvt[-1].sval)+1));
         if (yypvt[0].videcl->pIdent == nullptr)
         {
           scr_error("Out of memory");

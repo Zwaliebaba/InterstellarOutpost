@@ -5,8 +5,6 @@
 #include "WidgInt.h"
 #include "pieBlitFunc.h"
 
-/* The widget heaps */
-OBJ_HEAP* psSldHeap;
 BOOL DragEnabled = TRUE;
 
 void sliderEnableDrag(BOOL Enable) { DragEnabled = Enable; }
@@ -44,7 +42,7 @@ BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
   }
 
   /* Allocate the required memory */
-	*ppsWidget = (W_SLIDER *)MALLOC(sizeof(W_SLIDER));
+	*ppsWidget = (W_SLIDER *)malloc(sizeof(W_SLIDER));
 	if (*ppsWidget == NULL)
   {
     Fatal("sliderCreate: Out of memory");
@@ -88,7 +86,7 @@ BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
 /* Free the memory used by a slider */
 void sliderFree(W_SLIDER* psWidget)
 {
-	FREE(psWidget);
+	free(psWidget);
 }
 
 /* Initialize a slider widget before running it */

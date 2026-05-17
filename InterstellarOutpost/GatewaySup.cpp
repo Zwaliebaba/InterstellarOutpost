@@ -392,7 +392,7 @@ BOOL gwCreateBlankZoneMap(void)
   if (apRLEZones != nullptr)
     gwFreeZoneMap();
 
-  apRLEZones = static_cast<uint8_t**>(MALLOC(sizeof(uint8_t *) * gwMapHeight()));
+  apRLEZones = static_cast<uint8_t**>(malloc(sizeof(uint8_t *) * gwMapHeight()));
   if (apRLEZones == nullptr)
   {
     Fatal("gwCreateBlankZoneMap: Out of memory");
@@ -400,7 +400,7 @@ BOOL gwCreateBlankZoneMap(void)
   }
   for (i = 0; i < gwMapHeight(); i++)
   {
-    apRLEZones[i] = static_cast<uint8_t*>(MALLOC(gwMapWidth() * 2));
+    apRLEZones[i] = static_cast<uint8_t*>(malloc(gwMapWidth() * 2));
     if (apRLEZones[i] == nullptr)
     {
       Fatal("gwCreateBlankZoneMap: Out of memory");

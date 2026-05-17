@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "StrRes.h"
 #include "LegacyDebug.h"
-#include "Mem.h"
 #include "StrResLY.h"
 #include "Treap.h"
 #include <cstdint>
@@ -15,13 +14,13 @@ STR_RES* psCurrRes;
 /* Allocate a string block */
 static BOOL strresAllocBlock(STR_BLOCK** ppsBlock, UDWORD size)
 {
-  *ppsBlock = static_cast<STR_BLOCK*>(MALLOC(sizeof(STR_BLOCK)));
+  *ppsBlock = static_cast<STR_BLOCK*>(malloc(sizeof(STR_BLOCK)));
   if (!*ppsBlock)
   {
     Fatal("strresAllocBlock: Out of memory - 1");
   }
 
-  (*ppsBlock)->apStrings = static_cast<char**>(MALLOC(sizeof(char *) * size));
+  (*ppsBlock)->apStrings = static_cast<char**>(malloc(sizeof(char *) * size));
   if (!(*ppsBlock)->apStrings)
   {
     Fatal("strresAllocBlock: Out of memory - 2");
@@ -29,7 +28,7 @@ static BOOL strresAllocBlock(STR_BLOCK** ppsBlock, UDWORD size)
   memset((*ppsBlock)->apStrings, 0, sizeof(char*) * size);
 
 #ifdef _DEBUG
-  (*ppsBlock)->aUsage = static_cast<UDWORD*>(MALLOC(sizeof(UDWORD) * size));
+  (*ppsBlock)->aUsage = static_cast<UDWORD*>(malloc(sizeof(UDWORD) * size));
   memset((*ppsBlock)->aUsage, 0, sizeof(UDWORD) * size);
 #endif
 
@@ -39,7 +38,7 @@ static BOOL strresAllocBlock(STR_BLOCK** ppsBlock, UDWORD size)
 /* Initialize the string system */
 BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext)
 {
-  STR_RES* psRes = static_cast<STR_RES*>(MALLOC(sizeof(STR_RES)));
+  STR_RES* psRes = static_cast<STR_RES*>(malloc(sizeof(STR_RES)));
   if (!psRes)
   {
     Fatal("strresCreate: Out of memory");
@@ -52,14 +51,14 @@ BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext)
   if (!TREAP_CREATE(&psRes->psIDTreap, treapStringCmp, init, ext))
   {
     Fatal("strresCreate: Out of memory");
-    FREE(psRes);
+    free(psRes);
     return FALSE;
   }
 
   if (!strresAllocBlock(&psRes->psStrings, init))
   {
     TREAP_DESTROY(psRes->psIDTreap);
-    FREE(psRes);
+    free(psRes);
     return FALSE;
   }
   psRes->psStrings->psNext = nullptr;
@@ -81,8 +80,8 @@ void strresReleaseIDStrings(STR_RES* psRes)
     TREAP_DEL(psRes->psIDTreap, reinterpret_cast<uintptr_t>(psID->pIDStr));
     if (psID->id & ID_ALLOC)
     {
-      FREE(psID->pIDStr);
-      FREE(psID);
+      free(psID->pIDStr);
+      free(psID);
     }
   }
 }
@@ -110,23 +109,23 @@ void strresDestroy(STR_RES* psRes)
 			}
 #endif
       if (psBlock->apStrings[i - psBlock->idStart])
-        FREE(psBlock->apStrings[i - psBlock->idStart]);
+        free(psBlock->apStrings[i - psBlock->idStart]);
 #ifdef _DEBUG
       else if (i < psRes->nextID)
         DebugTrace("strresDestroy: No string loaded for id {}\n", i);
 #endif
     }
     psNext = psBlock->psNext;
-    FREE(psBlock->apStrings);
+    free(psBlock->apStrings);
 #ifdef _DEBUG
-    FREE(psBlock->aUsage);
+    free(psBlock->aUsage);
 #endif
-    FREE(psBlock);
+    free(psBlock);
   }
 
   // Release the treap and free the final memory
   TREAP_DESTROY(psRes->psIDTreap);
-  FREE(psRes);
+  free(psRes);
 }
 
 /* Load a list of string ID's from a memory buffer */
@@ -192,17 +191,17 @@ BOOL strresStoreString(STR_RES* psRes, char* pID, char* pString)
   if (!psID)
   {
     // No ID yet so generate a new one
-    psID = static_cast<STR_ID*>(MALLOC(sizeof(STR_ID)));
+    psID = static_cast<STR_ID*>(malloc(sizeof(STR_ID)));
     if (!psID)
     {
       Fatal("strresStoreString: Out of memory");
       return FALSE;
     }
-    psID->pIDStr = static_cast<char*>(MALLOC(sizeof(char) * (stringLen(pID) + 1)));
+    psID->pIDStr = static_cast<char*>(malloc(sizeof(char) * (stringLen(pID) + 1)));
     if (!psID->pIDStr)
     {
       Fatal("strresStoreString: Out of memory");
-      FREE(psID);
+      free(psID);
       return FALSE;
     }
     stringCpy(psID->pIDStr, pID);
@@ -232,7 +231,7 @@ BOOL strresStoreString(STR_RES* psRes, char* pID, char* pString)
   }
 
   // Allocate a copy of the string
-  char* pNew = static_cast<char*>(MALLOC(sizeof(char) * (stringLen(pString) + 1)));
+  char* pNew = static_cast<char*>(malloc(sizeof(char) * (stringLen(pString) + 1)));
   if (!pNew)
   {
     Fatal("strresStoreString: Out of memory");

@@ -122,7 +122,7 @@ BOOL loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
 
   numFeatureStats = numCR((uint8_t*)pFeatureData, bufferSize);
 
-  asFeatureStats = static_cast<FEATURE_STATS*>(MALLOC(sizeof(FEATURE_STATS)* numFeatureStats));
+  asFeatureStats = static_cast<FEATURE_STATS*>(malloc(sizeof(FEATURE_STATS)* numFeatureStats));
 
   if (asFeatureStats == nullptr)
   {
@@ -204,7 +204,7 @@ void featureStatsShutDown(void)
   FEATURE_STATS* psFeature = asFeatureStats;
 
   if (numFeatureStats)
-    FREE(asFeatureStats);
+    free(asFeatureStats);
 }
 
 /* Deal with damage to a feature */

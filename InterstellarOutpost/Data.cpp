@@ -691,7 +691,7 @@ BOOL dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   const char* resName = GetLastResourceFilename();
 
-  auto pData = static_cast<IMGPAGE_DATA*>(MALLOC(sizeof(IMGPAGE_DATA)));
+  auto pData = static_cast<IMGPAGE_DATA*>(malloc(sizeof(IMGPAGE_DATA)));
   if (!pData)
     return FALSE;
   *pData = {};
@@ -699,7 +699,7 @@ BOOL dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData)
   auto backend = Renderer::GetDX9Backend();
   if (backend == nullptr)
   {
-    FREE(pData);
+    free(pData);
     Fatal("dataIMGPAGELoad: DX9 backend not available for IMGPAGE '{}'", resName);
     return FALSE;
   }
@@ -711,7 +711,7 @@ BOOL dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData)
     &pTexture);
   if (FAILED(hr) || pTexture == nullptr)
   {
-    FREE(pData);
+    free(pData);
     DebugTrace("dataIMGPAGELoad: failed to load DDS IMGPAGE '{}' (0x{:x})\n", resName, static_cast<unsigned>(hr));
     return FALSE;
   }
@@ -722,7 +722,7 @@ BOOL dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData)
   {
     DebugTrace("dataIMGPAGELoad: GetLevelDesc failed for DDS IMGPAGE '{}' (0x{:x})\n", resName, static_cast<unsigned>(hr));
     RELEASE(pTexture);
-    FREE(pData);
+    free(pData);
     return FALSE;
   }
 
@@ -744,7 +744,7 @@ void dataIMGPAGERelease(const void* pData)
   auto pTex = const_cast<IDirect3DTexture9*>(pPage->pTexture);
   RELEASE(pTex);
 
-  FREE((void*)pPage);
+  free((void*)pPage);
 }
 
 // Terrain tile atlas loader — single DDS page.
@@ -903,7 +903,7 @@ static BOOL bufferTexPageLoad(const char* pBuffer, UDWORD size, void** ppData)
   }
   else
   {
-    auto NewTexturePage = static_cast<TEXTUREPAGE*>(MALLOC(sizeof(TEXTUREPAGE)));
+    auto NewTexturePage = static_cast<TEXTUREPAGE*>(malloc(sizeof(TEXTUREPAGE)));
     if (!NewTexturePage)
       return FALSE;
 
@@ -911,7 +911,7 @@ static BOOL bufferTexPageLoad(const char* pBuffer, UDWORD size, void** ppData)
 
     if (!dataCreateTexturePage(pBuffer, size, NewTexturePage, texfile))
     {
-      FREE(NewTexturePage);
+      free(NewTexturePage);
       return FALSE;
     }
 
@@ -935,7 +935,7 @@ static void dataTexPageRelease(const void* pData)
     RELEASE(Tpage->NativeTexture);
   }
 
-  FREE(Tpage);
+  free(Tpage);
 }
 
 /* Load an audio file */
@@ -967,7 +967,7 @@ static void dataAudioRelease(const void* pData)
 
     
     audio_ReleaseTrack(psTrack);
-    FREE((void*)psTrack);
+    free((void*)psTrack);
   }
 }
 
@@ -1108,23 +1108,18 @@ static void dataStrResRelease([[maybe_unused]] const void* pData)
 static BOOL dataScriptLoad(const char* pBuffer, UDWORD size, void** ppData)
 {
   SCRIPT_CODE* psProg = nullptr;
-  BLOCK_HEAP* psHeap;
   BOOL printHack = FALSE;
 
   calcCheatHash(pBuffer, size,CHEAT_SCRIPT);
 
 #ifndef NOSCRIPT
   DebugTrace("COMPILING SCRIPT ...{}\n", GetLastResourceFilename());
-  // make sure the memory system uses normal malloc for a compile
-  psHeap = memGetBlockHeap();
-  memSetBlockHeap(nullptr);
 
   if (!scriptCompile(pBuffer, size, &psProg, SCRIPTTYPE)) // see script.h
   {
     Fatal("Script {} did not compile", GetLastResourceFilename());
     return FALSE;
   }
-  memSetBlockHeap(psHeap);
 
   if (printHack)
     cpPrintProgram(psProg);

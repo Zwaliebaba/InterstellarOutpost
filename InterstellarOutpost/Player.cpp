@@ -35,7 +35,7 @@ PLAYER_AI* asPlayerAI;
 /* Initialize the player AI system */
 BOOL playerInitialize(void)
 {
-  asPlayerAI = static_cast<PLAYER_AI*>(MALLOC(sizeof(PLAYER_AI) * MAX_PLAYERS));
+  asPlayerAI = static_cast<PLAYER_AI*>(malloc(sizeof(PLAYER_AI) * MAX_PLAYERS));
   if (!asPlayerAI)
   {
     Fatal("Out of memory");
@@ -52,7 +52,7 @@ void playerReset(void) { memset(asPlayerAI, 0, sizeof(PLAYER_AI) * MAX_PLAYERS);
 /* Shutdown the player AI system */
 void playerShutDown(void)
 {
-  FREE(asPlayerAI);
+  free(asPlayerAI);
 }
 
 /* Check a group list for dead droids */

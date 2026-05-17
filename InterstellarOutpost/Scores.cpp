@@ -413,7 +413,7 @@ BOOL writeScoreData(char* pFileName)
   fileSize = (sizeof(struct _score_save_header) + sizeof(struct mission_data));
 
   /* Try and allocate it - freed up in same function */
-  pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  pFileData = static_cast<uint8_t*>(malloc(fileSize));
 
   /* Did we get it? */
   if (!pFileData)
@@ -464,7 +464,7 @@ BOOL writeScoreData(char* pFileName)
 
   /* And free up the memory we used */
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   /* Everything is just fine! */
   return TRUE;
 }

@@ -105,7 +105,7 @@ void resetRadarRedraw(void) { RadarRedraw = TRUE; }
 
 BOOL InitRadar(void)
 {
-  radarBuffer = static_cast<DWORD*>(MALLOC(RADWIDTH*RADHEIGHT*sizeof(DWORD)));
+  radarBuffer = static_cast<DWORD*>(malloc(RADWIDTH*RADHEIGHT*sizeof(DWORD)));
   if (radarBuffer == nullptr)
     return FALSE;
   memset(radarBuffer, 0, RADWIDTH * RADHEIGHT * sizeof(DWORD));
@@ -129,7 +129,7 @@ BOOL InitRadar(void)
 
 BOOL ShutdownRadar(void)
 {
-  FREE(radarBuffer);
+  free(radarBuffer);
   return TRUE;
 }
 

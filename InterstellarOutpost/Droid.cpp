@@ -2065,7 +2065,7 @@ BOOL loadDroidWeapons(const char* pWeaponData, UDWORD bufferSize)
     Fatal("Illegal player number in {} droid weapons", SkippedWeaponCount);
   }
 
-  //	FREE(pStartWeaponData);
+  //	free(pStartWeaponData);
   return TRUE;
 }
 

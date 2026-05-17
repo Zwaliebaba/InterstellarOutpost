@@ -1396,11 +1396,11 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
     //	droidTemplateShutDown();
     if (psMapTiles)
     {
-      //			FREE(psMapTiles);
+      //			free(psMapTiles);
       //			mapFreeTilesAndStrips();
     }
     if (aMapLinePoints)
-      FREE(aMapLinePoints);
+      free(aMapLinePoints);
     //clear all the messages?
     releaseAllProxDisp();
   }
@@ -1580,11 +1580,9 @@ BOOL loadGame(char *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGa
       for (inc = 0; inc < MAX_PLAYERS; inc++) player2dpid[inc] = saveGameData.sPlayer2dpid[inc];
       if (bMultiPlayer)
       {
-        blockSuspendUsage();
         loadMultiStats(saveGameData.sPName, &playerStats);// stats stuff
         setMultiStats(NetPlay.dpidPlayer, playerStats,FALSE);
         setMultiStats(NetPlay.dpidPlayer, playerStats,TRUE);
-        blockUnsuspendUsage();
       }
     }
   }
@@ -2414,11 +2412,11 @@ error: DebugTrace("loadgame: ERROR\n");
   droidTemplateShutDown();
   if (psMapTiles)
   {
-    //		FREE(psMapTiles);
+    //		free(psMapTiles);
     //		mapFreeTilesAndStrips();
   }
   if (aMapLinePoints)
-    FREE(aMapLinePoints);
+    free(aMapLinePoints);
   psMapTiles = nullptr;
   aMapLinePoints = nullptr;
 
@@ -2432,7 +2430,7 @@ error: DebugTrace("loadgame: ERROR\n");
     return FALSE;
   }
 
-  FREE(pFileData);*/
+  free(pFileData);*/
 
   /* Start the game clock */
   gameTimeStart();
@@ -2452,9 +2450,6 @@ error: DebugTrace("loadgame: ERROR\n");
 BOOL saveGame(char *aFileName, SDWORD saveType)
 {
   DROID *psNext;
-
-  BLOCK_HEAP *psHeap = memGetBlockHeap();
-  memSetBlockHeap(nullptr);
 
   UDWORD fileExtension = strlen(aFileName) - 3;
   gameTimeStop();
@@ -2690,14 +2685,11 @@ BOOL saveGame(char *aFileName, SDWORD saveType)
     swapMissionPointers();
   }
 
-  memSetBlockHeap(psHeap);
-
   /* Start the game clock */
   gameTimeStart();
   return TRUE;
 
 error:
-  memSetBlockHeap(psHeap);
   /* Start the game clock */
   gameTimeStart();
 
@@ -2731,12 +2723,12 @@ BOOL writeMapFile(char *pFileName)
     }
 
     if (pFileData != nullptr)
-      FREE(pFileData);
+      free(pFileData);
     return TRUE;
   } catch (...)
   {
     if (pFileData != nullptr)
-      FREE(pFileData);
+      free(pFileData);
     return FALSE;
   }
 }
@@ -3162,11 +3154,9 @@ BOOL gameLoadV(uint8_t *pFileData, UDWORD filesize, UDWORD version)
       for (inc = 0; inc < MAX_PLAYERS; inc++) player2dpid[inc] = psSaveGame->sPlayer2dpid[inc];
       if (bMultiPlayer)
       {
-        blockSuspendUsage();
         loadMultiStats(psSaveGame->sPName, &playerStats);// stats stuff
         setMultiStats(NetPlay.dpidPlayer, playerStats,FALSE);
         setMultiStats(NetPlay.dpidPlayer, playerStats,TRUE);
-        blockUnsuspendUsage();
       }
     }
   }
@@ -3205,7 +3195,7 @@ BOOL writeGameFile(char *pFileName, SDWORD saveType)
 
   /* Allocate the data buffer */
   UDWORD fileSize = GAME_HEADER_SIZE + sizeof(SAVE_GAME);
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (pFileData == nullptr)
   {
     Fatal("Out of memory");
@@ -3363,12 +3353,12 @@ BOOL writeGameFile(char *pFileName, SDWORD saveType)
   }
 
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return TRUE;
 
 error:
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return FALSE;
 }
 
@@ -4526,7 +4516,7 @@ BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists)
 
   /* Allocate the data buffer */
   UDWORD fileSize = DROID_HEADER_SIZE + totalDroids * sizeof(SAVE_DROID);
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (pFileData == nullptr)
   {
     Fatal("Out of memory");
@@ -4594,7 +4584,7 @@ BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists)
   }
 
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
 
   ppsCurrentDroidLists = nullptr;//ensure it always gets set
 
@@ -4602,7 +4592,7 @@ BOOL writeDroidFile(char *pFileName, DROID **ppsCurrentDroidLists)
 
 error:
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return FALSE;
 }
 
@@ -5482,7 +5472,7 @@ BOOL writeStructFile(char *pFileName)
 
   /* Allocate the data buffer */
   UDWORD fileSize = STRUCT_HEADER_SIZE + totalStructs * sizeof(SAVE_STRUCTURE);
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (pFileData == nullptr)
   {
     Fatal("Out of memory");
@@ -5650,12 +5640,12 @@ BOOL writeStructFile(char *pFileName)
   }
 
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return TRUE;
 
 error:
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return FALSE;
 }
 
@@ -6013,7 +6003,7 @@ BOOL writeFeatureFile(char *pFileName)
 
   /* Allocate the data buffer */
   UDWORD fileSize = FEATURE_HEADER_SIZE + totalFeatures * sizeof(SAVE_FEATURE);
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (pFileData == nullptr)
   {
     Fatal("Out of memory");
@@ -6074,12 +6064,12 @@ BOOL writeFeatureFile(char *pFileName)
   }
 
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return TRUE;
 
 error:
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return FALSE;
 }
 
@@ -6481,7 +6471,7 @@ BOOL writeTemplateFile(char *pFileName)
 
   /* Allocate the data buffer */
   UDWORD fileSize = TEMPLATE_HEADER_SIZE + totalTemplates * sizeof(SAVE_TEMPLATE);
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (pFileData == nullptr)
   {
     Fatal("Out of memory");
@@ -6558,12 +6548,12 @@ BOOL writeTemplateFile(char *pFileName)
   }
 
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return TRUE;
 
 error:
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return FALSE;
 }
 
@@ -6620,7 +6610,7 @@ static BOOL writeTerrainTypeMapFile(char *pFileName)
 {
   // Calculate the file size
   UDWORD fileSize = TILETYPE_HEADER_SIZE + sizeof(UWORD) * MAX_TILE_TEXTURES;
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (!pFileData)
   {
     Fatal("writeTerrainTypeMapFile: Out of memory");
@@ -6644,7 +6634,7 @@ static BOOL writeTerrainTypeMapFile(char *pFileName)
   }
 
   if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  FREE(pFileData);
+  free(pFileData);
 
   return TRUE;
 }
@@ -6773,7 +6763,7 @@ static BOOL writeCompListFile(char *pFileName)
   UDWORD totalComp = (numBodyStats + numWeaponStats + numConstructStats + numECMStats + numPropulsionStats + numSensorStats + numRepairStats + numBrainStats + numProgramStats) * MAX_PLAYERS;
   UDWORD fileSize = COMPLIST_HEADER_SIZE + (sizeof(SAVE_COMPLIST) * totalComp);
   //allocate the buffer space
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (!pFileData)
   {
     Fatal("writeCompListFile: Out of memory");
@@ -6898,7 +6888,7 @@ static BOOL writeCompListFile(char *pFileName)
   }
 
   if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  FREE(pFileData);
+  free(pFileData);
 
   return TRUE;
 }
@@ -7029,7 +7019,7 @@ static BOOL writeStructTypeListFile(char *pFileName)
   UDWORD fileSize = STRUCTLIST_HEADER_SIZE + (sizeof(SAVE_STRUCTLIST) * numStructureStats * MAX_PLAYERS);
 
   //allocate the buffer space
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (!pFileData)
   {
     Fatal("writeStructTypeListFile: Out of memory");
@@ -7060,7 +7050,7 @@ static BOOL writeStructTypeListFile(char *pFileName)
   }
 
   if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  FREE(pFileData);
+  free(pFileData);
 
   return TRUE;
 }
@@ -7207,7 +7197,7 @@ static BOOL writeResearchFile(char *pFileName)
   UDWORD fileSize = RESEARCH_HEADER_SIZE + (sizeof(SAVE_RESEARCH) * numResearch);
 
   //allocate the buffer space
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (!pFileData)
   {
     Fatal("writeResearchFile: Out of memory");
@@ -7240,7 +7230,7 @@ static BOOL writeResearchFile(char *pFileName)
   }
 
   if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  FREE(pFileData);
+  free(pFileData);
 
   return TRUE;
 }
@@ -7365,7 +7355,7 @@ static BOOL writeMessageFile(char *pFileName)
   UDWORD fileSize = MESSAGE_HEADER_SIZE + (sizeof(SAVE_MESSAGE) * numMessages);
 
   //allocate the buffer space
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (!pFileData)
   {
     Fatal("writeMessageFile: Out of memory");
@@ -7429,7 +7419,7 @@ static BOOL writeMessageFile(char *pFileName)
   }
 
   if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  FREE(pFileData);
+  free(pFileData);
 
   return TRUE;
 }
@@ -7512,7 +7502,7 @@ static BOOL writeProximityFile(char *pFileName)
   fileSize = PROXIMITY_HEADER_SIZE + (sizeof(SAVE_PROXIMITY) * numProximitys);
 
   //allocate the buffer space
-  pFileData = MALLOC(fileSize);
+  pFileData = malloc(fileSize);
   if (!pFileData)
   {
     Fatal("writeProximityFile: Out of memory"));
@@ -7554,7 +7544,7 @@ static BOOL writeProximityFile(char *pFileName)
   }
 
   if (!saveFile(pFileName, pFileData, fileSize)) { return FALSE; }
-  FREE(pFileData);
+  free(pFileData);
 
   return TRUE;
 }
@@ -7715,7 +7705,7 @@ static BOOL writeFlagFile(char *pFileName)
   UDWORD fileSize = FLAG_HEADER_SIZE + (sizeof(SAVE_FLAG) * numflags);
 
   //allocate the buffer space
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (!pFileData)
   {
     Fatal("writeflagFile: Out of memory");
@@ -7799,7 +7789,7 @@ static BOOL writeFlagFile(char *pFileName)
   }
 
   if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  FREE(pFileData);
+  free(pFileData);
 
   return TRUE;
 }
@@ -7865,7 +7855,7 @@ static BOOL writeProductionFile(char *pFileName)
   UDWORD fileSize = PRODUCTION_HEADER_SIZE + (sizeof(SAVE_PRODUCTION) * NUM_FACTORY_TYPES * MAX_FACTORY * MAX_PROD_RUN);
 
   //allocate the buffer space
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (!pFileData)
   {
     Fatal("writeProductionFile: Out of memory");
@@ -7899,7 +7889,7 @@ static BOOL writeProductionFile(char *pFileName)
   }
 
   if (!saveFile(pFileName, pFileData, fileSize)) return FALSE;
-  FREE(pFileData);
+  free(pFileData);
 
   return TRUE;
 }
@@ -7940,7 +7930,7 @@ BOOL loadSaveStructLimitsV19(uint8_t *pFileData, UDWORD filesize, UDWORD numLimi
   UDWORD statInc;
   int SkippedRecords = 0;
 
-  auto psSaveLimits = static_cast<SAVE_STRUCTLIMITS_V2 *>(MALLOC(sizeof(SAVE_STRUCTLIMITS_V2)));
+  auto psSaveLimits = static_cast<SAVE_STRUCTLIMITS_V2 *>(malloc(sizeof(SAVE_STRUCTLIMITS_V2)));
   if (!psSaveLimits)
   {
     Fatal("Out of memory");
@@ -7983,7 +7973,7 @@ BOOL loadSaveStructLimitsV19(uint8_t *pFileData, UDWORD filesize, UDWORD numLimi
 
   if (SkippedRecords > 0)
     Fatal("Skipped %d records in structure limits due to bad player number\n",SkippedRecords);
-  FREE(psSaveLimits);
+  free(psSaveLimits);
   return TRUE;
 }
 
@@ -7992,7 +7982,7 @@ BOOL loadSaveStructLimitsV(uint8_t *pFileData, UDWORD filesize, UDWORD numLimits
   UDWORD statInc;
   int SkippedRecords = 0;
 
-  auto psSaveLimits = static_cast<SAVE_STRUCTLIMITS *>(MALLOC(sizeof(SAVE_STRUCTLIMITS)));
+  auto psSaveLimits = static_cast<SAVE_STRUCTLIMITS *>(malloc(sizeof(SAVE_STRUCTLIMITS)));
   if (!psSaveLimits)
   {
     Fatal("Out of memory");
@@ -8035,7 +8025,7 @@ BOOL loadSaveStructLimitsV(uint8_t *pFileData, UDWORD filesize, UDWORD numLimits
 
   if (SkippedRecords > 0)
     Fatal("Skipped %d records in structure limits due to bad player number\n",SkippedRecords);
-  FREE(psSaveLimits);
+  free(psSaveLimits);
   return TRUE;
 }
 
@@ -8048,7 +8038,7 @@ BOOL writeStructLimitsFile(char *pFileName)
 
   // Allocate the data buffer 
   UDWORD fileSize = STRUCTLIMITS_HEADER_SIZE + (totalLimits * (sizeof(SAVE_STRUCTLIMITS)));
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (pFileData == nullptr)
   {
     Fatal("Out of memory");
@@ -8098,12 +8088,12 @@ BOOL writeStructLimitsFile(char *pFileName)
   }
 
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return TRUE;
 
 error:
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return FALSE;
 }
 
@@ -8171,7 +8161,7 @@ BOOL writeCommandLists(char *pFileName)
 
   // Allocate the data buffer 
   UDWORD fileSize = COMMAND_HEADER_SIZE + (totalDroids * (sizeof(SAVE_COMMAND)));
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
   if (pFileData == nullptr)
   {
     Fatal("Out of memory");
@@ -8224,12 +8214,12 @@ BOOL writeCommandLists(char *pFileName)
   }
 
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return TRUE;
 
 error:
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   return FALSE;
 }
 
@@ -8242,7 +8232,7 @@ static BOOL writeScriptState(char *pFileName)
   if (!eventSaveState(3, &pBuffer, &fileSize)) return FALSE;
 
   if (!saveFile(pFileName, pBuffer, fileSize)) return FALSE;
-  FREE(pBuffer);
+  free(pBuffer);
   return TRUE;
 }
 

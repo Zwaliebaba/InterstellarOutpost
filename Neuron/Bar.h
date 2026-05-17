@@ -2,9 +2,6 @@
 
 #include "Widget.h"
 
-/* The widget heap */
-extern OBJ_HEAP* psBarHeap;
-
 struct W_BARGRAPH : public WIDGET
 {
   UWORD barPos;				// Orientation of the bar on the widget
