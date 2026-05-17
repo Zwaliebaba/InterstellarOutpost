@@ -441,7 +441,7 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     if (objectType == RENDER_SHADOW)
       position.y += 4;
 
-    psBStats = asBodyStats + psDroid->asBits[COMP_BODY].nStat;
+    psBStats = &asBodyStats[psDroid->asBits[COMP_BODY].nStat];
     droidSize = psBStats->pIMD->radius;
     z = pie_RotProj(&position, &pixel) - (droidSize * 2);
 #ifdef BUCKET_CLIP

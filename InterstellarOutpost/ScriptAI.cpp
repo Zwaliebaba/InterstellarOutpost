@@ -671,7 +671,7 @@ UDWORD scrDroidTargetMask(DROID* psDroid)
       //if (psDroid->numWeaps > 0)
       if (psDroid->asWeaps[0].nStat > 0)
       {
-        WEAPON_STATS* psWStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+        WEAPON_STATS* psWStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
         if (!proj_Direct(psWStats))
           mask |= SCR_DT_WEAP_IDF;
         else if (psWStats->surfaceToAir & SHOOT_IN_AIR)
@@ -706,7 +706,7 @@ UDWORD scrDroidTargetMask(DROID* psDroid)
   }
 
   // get the body type
-  BODY_STATS* psBStats = asBodyStats + psDroid->asBits[COMP_BODY].nStat;
+  BODY_STATS* psBStats = &asBodyStats[psDroid->asBits[COMP_BODY].nStat];
   switch (psBStats->size)
   {
     case SIZE_LIGHT:
@@ -727,7 +727,7 @@ UDWORD scrDroidTargetMask(DROID* psDroid)
   }
 
   // get the propulsion type
-  PROPULSION_STATS* psPStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  PROPULSION_STATS* psPStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
   switch (psPStats->propulsionType)
   {
     case WHEELED:
@@ -980,7 +980,7 @@ BOOL scrSkCanBuildTemplate(void)
   if (!validTemplateForFactory(psTempl, psStructure))
     goto failTempl;
 
-  if ((asBodyStats + psTempl->asParts[COMP_BODY])->size > ((FACTORY*)psStructure->pFunctionality)->capacity)
+  if ((&asBodyStats[psTempl->asParts[COMP_BODY]])->size > ((FACTORY*)psStructure->pFunctionality)->capacity)
     goto failTempl;
 
   // is every component from template available?

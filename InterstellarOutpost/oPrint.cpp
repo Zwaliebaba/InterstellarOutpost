@@ -202,7 +202,7 @@ void printWeaponInfo(WEAPON_STATS* psStats)
         printWeaponInfo(asWeaponStats + psDroid->asWeaps[i].nStat);
       }*/
       if (psDroid->asWeaps[0].nStat > 0)
-        printWeaponInfo(asWeaponStats + psDroid->asWeaps[0].nStat);
+        printWeaponInfo(&asWeaponStats[psDroid->asWeaps[0].nStat]);
 
       for (i = 0; i < DROID_MAXCOMP; i++)
         switch (i)
@@ -213,7 +213,7 @@ void printWeaponInfo(WEAPON_STATS* psStats)
             if (psDroid->asBits[i].nStat > 0)
             {
               OPRINTF(ConsoleString, (ConsoleString,"Body: "));
-              psBdyStats = asBodyStats + psDroid->asBits[i].nStat;
+              psBdyStats = &asBodyStats[psDroid->asBits[i].nStat];
               printComponentInfo((COMP_BASE_STATS*)psBdyStats);
             }
             else { OPRINTF(ConsoleString, (ConsoleString,"ZNULL BODY\n")); }
@@ -224,7 +224,7 @@ void printWeaponInfo(WEAPON_STATS* psStats)
             if (psDroid->asBits[i].nStat > 0)
             {
               OPRINTF(ConsoleString, (ConsoleString,"Prop: "));
-              psPropStats = asPropulsionStats + psDroid->asBits[i].nStat;
+              psPropStats = &asPropulsionStats[psDroid->asBits[i].nStat];
               printComponentInfo((COMP_BASE_STATS*)psPropStats);
             }
             else { OPRINTF(ConsoleString, (ConsoleString,"ZNULL PROPULSION\n")); }
@@ -233,7 +233,7 @@ void printWeaponInfo(WEAPON_STATS* psStats)
             if (psDroid->asBits[i].nStat > 0)
             {
               OPRINTF(ConsoleString, (ConsoleString,"ECM: "));
-              psECMStats = asECMStats + psDroid->asBits[i].nStat;
+              psECMStats = &asECMStats[psDroid->asBits[i].nStat];
               printComponentInfo((COMP_BASE_STATS*)psECMStats);
               OPRINTF(ConsoleString, (ConsoleString,"   pwr %d loc %d imd %p\n",
                         //psECMStats->power, psECMStats->location, psECMStats->pMountGraphic));
@@ -245,7 +245,7 @@ void printWeaponInfo(WEAPON_STATS* psStats)
             if (psDroid->asBits[i].nStat > 0)
             {
               OPRINTF(ConsoleString, (ConsoleString,"Sensor: "));
-              psSensStats = asSensorStats + psDroid->asBits[i].nStat;
+              psSensStats = &asSensorStats[psDroid->asBits[i].nStat];
               printComponentInfo((COMP_BASE_STATS*)psSensStats);
               OPRINTF(ConsoleString, (ConsoleString,"   rng %d pwr %d loc %d imd %p\n",
                         //psSensStats->range, psSensStats->power,
@@ -258,7 +258,7 @@ void printWeaponInfo(WEAPON_STATS* psStats)
             if (psDroid->asBits[i].nStat > 0)
             {
               OPRINTF(ConsoleString, (ConsoleString,"Construct: "));
-              psConstStats = asConstructStats + psDroid->asBits[i].nStat;
+              psConstStats = &asConstructStats[psDroid->asBits[i].nStat];
               printComponentInfo((COMP_BASE_STATS*)psConstStats);
               OPRINTF(ConsoleString, (ConsoleString,"   cPnts %d imd %p\n",
                         //psConstStats->constructPoints, psConstStats->pMountGraphic));
@@ -269,7 +269,7 @@ void printWeaponInfo(WEAPON_STATS* psStats)
             if (psDroid->asBits[i].nStat > 0)
             {
               OPRINTF(ConsoleString, (ConsoleString,"Repair: "));
-              psRepairStats = asRepairStats + psDroid->asBits[i].nStat;
+              psRepairStats = &asRepairStats[psDroid->asBits[i].nStat];
               printComponentInfo((COMP_BASE_STATS*)psRepairStats);
               OPRINTF(ConsoleString, (ConsoleString,"   repPnts %d loc %d imd %p\n",
                         //psRepairStats->repairPoints, psRepairStats->location, 

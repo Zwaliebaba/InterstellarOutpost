@@ -185,7 +185,7 @@ BOOL fpathLiftBlockingTile(SDWORD x, SDWORD y)
   /* consider cliff faces */
   if (TERRAIN_TYPE(psTile) == TER_CLIFFFACE)
   {
-    switch ((asBodyStats + psDroid->asBits[COMP_BODY].nStat)->size)
+    switch ((&asBodyStats[psDroid->asBits[COMP_BODY].nStat])->size)
     {
       case SIZE_LIGHT:
         iBlockingHeight = LIFT_BLOCK_HEIGHT_LIGHTBODY;
@@ -991,7 +991,7 @@ FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, SDWORD tX,
   if (psObj->type == OBJ_DROID)
   {
     psDroid = (DROID*)psObj;
-    psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+    psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
 
     fpathSetBlockingTile(psPropStats->propulsionType);
 

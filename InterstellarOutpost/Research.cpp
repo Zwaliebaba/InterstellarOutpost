@@ -1139,15 +1139,15 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
     apCompLists[player][type][compInc] = AVAILABLE;
     //check for default sensor
     if (type == COMP_SENSOR)
-      if ((asSensorStats + compInc)->location == LOC_DEFAULT)
+      if ((&asSensorStats[compInc])->location == LOC_DEFAULT)
         aDefaultSensor[player] = compInc;
     //check for default ECM
     if (type == COMP_ECM)
-      if ((asECMStats + compInc)->location == LOC_DEFAULT)
+      if ((&asECMStats[compInc])->location == LOC_DEFAULT)
         aDefaultECM[player] = compInc;
     //check for default Repair
     if (type == COMP_REPAIRUNIT)
-      if ((asRepairStats + compInc)->location == LOC_DEFAULT)
+      if ((&asRepairStats[compInc])->location == LOC_DEFAULT)
         aDefaultRepair[player] = compInc;
     //check if this component replaces an 'older' component
     if (pResearch->pReplacedArtefacts[inc] != nullptr)
@@ -1161,7 +1161,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
     }
     //check if the component is a brain
     if (type == COMP_BRAIN)
-      cmdDroidAvailable(asBrainStats + compInc, player);
+      cmdDroidAvailable(&asBrainStats[compInc], player);
     //check if self repair has come on line
     if (type == COMP_REPAIRUNIT)
       if (asRepairStats[compInc].location == LOC_DEFAULT)
@@ -1924,56 +1924,56 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
       {
         case COMP_BODY:
           {
-            pArtefact = (COMP_BASE_STATS*)asBodyStats;
+            pArtefact = (COMP_BASE_STATS*)asBodyStats.data();
             size = sizeof(BODY_STATS);
             quantity = numBodyStats;
             break;
           }
         case COMP_BRAIN:
           {
-            pArtefact = (COMP_BASE_STATS*)asBrainStats;
+            pArtefact = (COMP_BASE_STATS*)asBrainStats.data();
             size = sizeof(BRAIN_STATS);
             quantity = numBrainStats;
             break;
           }
         case COMP_PROPULSION:
           {
-            pArtefact = (COMP_BASE_STATS*)asPropulsionStats;
+            pArtefact = (COMP_BASE_STATS*)asPropulsionStats.data();
             size = sizeof(PROPULSION_STATS);
             quantity = numPropulsionStats;
             break;
           }
         case COMP_REPAIRUNIT:
           {
-            pArtefact = (COMP_BASE_STATS*)asRepairStats;
+            pArtefact = (COMP_BASE_STATS*)asRepairStats.data();
             size = sizeof(REPAIR_STATS);
             quantity = numRepairStats;
             break;
           }
         case COMP_ECM:
           {
-            pArtefact = (COMP_BASE_STATS*)asECMStats;
+            pArtefact = (COMP_BASE_STATS*)asECMStats.data();
             size = sizeof(ECM_STATS);
             quantity = numECMStats;
             break;
           }
         case COMP_SENSOR:
           {
-            pArtefact = (COMP_BASE_STATS*)asSensorStats;
+            pArtefact = (COMP_BASE_STATS*)asSensorStats.data();
             size = sizeof(SENSOR_STATS);
             quantity = numSensorStats;
             break;
           }
       case COMP_WEAPON:
         {
-          pArtefact = (COMP_BASE_STATS*)asWeaponStats;
+          pArtefact = (COMP_BASE_STATS*)asWeaponStats.data();
           size = sizeof(WEAPON_STATS);
           quantity = numWeaponStats;
           break;
         }
       case COMP_CONSTRUCT:
         {
-          pArtefact = (COMP_BASE_STATS*)asConstructStats;
+          pArtefact = (COMP_BASE_STATS*)asConstructStats.data();
           size = sizeof(CONSTRUCT_STATS);
           quantity = numConstructStats;
           break;
@@ -2379,16 +2379,16 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
             switch (oldType)
             {
               case COMP_ECM:
-                if (psStructure->pStructureType->pECM == (asECMStats + oldCompInc))
-                  psStructure->ecmPower = static_cast<UWORD>((asECMStats + newCompInc)->power);
+                if (psStructure->pStructureType->pECM == (&asECMStats[oldCompInc]))
+                  psStructure->ecmPower = static_cast<UWORD>((&asECMStats[newCompInc])->power);
                 break;
               case COMP_SENSOR:
-                if (psStructure->pStructureType->pSensor == (asSensorStats + oldCompInc))
+                if (psStructure->pStructureType->pSensor == (&asSensorStats[oldCompInc]))
                 {
                   //psStructure->sensorPower = (asSensorStats + newCompInc)->power;
-                  psStructure->sensorPower = static_cast<UWORD>(sensorPower(asSensorStats + newCompInc, player));
+                  psStructure->sensorPower = static_cast<UWORD>(sensorPower(&asSensorStats[newCompInc], player));
                   //psStructure->sensorRange = (asSensorStats + newCompInc)->range;
-                  psStructure->sensorRange = static_cast<UWORD>(sensorRange(asSensorStats + newCompInc, player));
+                  psStructure->sensorRange = static_cast<UWORD>(sensorRange(&asSensorStats[newCompInc], player));
                 }
                 break;
               case COMP_WEAPON:

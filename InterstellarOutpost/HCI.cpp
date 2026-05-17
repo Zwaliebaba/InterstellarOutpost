@@ -3858,7 +3858,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
         if (Droid->droidType == DROID_CONSTRUCT || Droid->droidType == DROID_CYBORG_CONSTRUCT)
         {
           ASSERT_TEXT(Droid->asBits[COMP_CONSTRUCT].nStat, "intUpdateProgressBar: invalid droid type");
-          psStats = (BASE_STATS *)(asConstructStats + Droid->asBits[COMP_CONSTRUCT].nStat);
+          psStats = (BASE_STATS *)(&asConstructStats[Droid->asBits[COMP_CONSTRUCT].nStat]);
           // sBarInit2.size = (UWORD)((CONSTRUCT_STATS*)psStats)->constructPoints;	// Need to scale? YEP!
           sBarInit2.size = static_cast<UWORD>(constructorPoints((CONSTRUCT_STATS *)psStats, Droid->player));
           if (sBarInit2.size > WBAR_SCALE)
@@ -6458,8 +6458,8 @@ BOOL DroidTypesMatch(DROID *psDroid1, DROID *psDroid2)
 {
   UDWORD Type1 = psDroid1->droidType;
   UDWORD Type2 = psDroid2->droidType;
-  BOOL IsLift1 = ((asPropulsionStats + psDroid1->asBits[COMP_PROPULSION].nStat)->propulsionType == LIFT);
-  BOOL IsLift2 = ((asPropulsionStats + psDroid2->asBits[COMP_PROPULSION].nStat)->propulsionType == LIFT);
+  BOOL IsLift1 = ((&asPropulsionStats[psDroid1->asBits[COMP_PROPULSION].nStat])->propulsionType == LIFT);
+  BOOL IsLift2 = ((&asPropulsionStats[psDroid2->asBits[COMP_PROPULSION].nStat])->propulsionType == LIFT);
 
   // Don't match ground units with flying units.
   if (IsLift1 != IsLift2)
@@ -6493,7 +6493,7 @@ BOOL intSelectDroidsInDroidCluster(DROID *psCurDroid)
 
   DROIDDIST NearDroids[MAX_GROUP_SIZE];
   int i;
-  WEAPON_STATS *psWeapStats = asWeaponStats + psCurDroid->asWeaps[0].nStat;
+  WEAPON_STATS *psWeapStats = &asWeaponStats[psCurDroid->asWeaps[0].nStat];
   UDWORD WeapClass = GetWeaponMajorClass(psWeapStats);
 
   // Can't select a transporter.
@@ -6507,7 +6507,7 @@ BOOL intSelectDroidsInDroidCluster(DROID *psCurDroid)
       UDWORD dy = fabs(psCurDroid->y - psDroid->y);
       UDWORD dist = dx * dx + dy * dy;
       //,k;
-      WEAPON_STATS *psWStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+      WEAPON_STATS *psWStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
 
       if (GetWeaponMajorClass(psWStats) != WeapClass)
         continue;

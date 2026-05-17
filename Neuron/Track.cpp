@@ -9,7 +9,7 @@
 /* static global variables */
 
 /* array of pointers to sound effects */
-static TRACK** g_apTrack;
+static std::vector<TRACK*> g_apTrack;
 
 /* number of tracks loaded */
 static SDWORD g_iCurTracks = 0;
@@ -69,9 +69,7 @@ BOOL sound_Init(HWND hWnd, SDWORD iMaxSameSamples)
   }
 
   /* init audio array */
-  g_apTrack = static_cast<TRACK**>(malloc(sizeof(TRACK *) * MAX_TRACKS));
-  for (SDWORD i = 0; i < MAX_TRACKS; i++)
-    g_apTrack[i] = nullptr;
+  g_apTrack.assign(MAX_TRACKS, nullptr);
 
   /* set system active flag for callbacks */
   g_bSystemActive = TRUE;
@@ -81,7 +79,7 @@ BOOL sound_Init(HWND hWnd, SDWORD iMaxSameSamples)
 
 BOOL sound_Shutdown()
 {
-  free(g_apTrack);
+  g_apTrack.clear();
 
   /* set inactive flag to prevent callbacks coming after shutdown */
   g_bSystemActive = FALSE;

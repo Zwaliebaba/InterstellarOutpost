@@ -614,7 +614,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
       psStructure->pECM = nullptr;
     else
     {
-      pECMType = asECMStats;
+      pECMType = asECMStats.data();
       if (!getResourceName(ecmType))
         return FALSE;
 
@@ -636,7 +636,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
     {
       if (!getResourceName(sensorType))
         return FALSE;
-      pSensorType = asSensorStats;
+      pSensorType = asSensorStats.data();
       for (inc = 0; inc < numSensorStats; inc++)
       {
         //compare the names
@@ -836,7 +836,7 @@ BOOL loadStructureWeapons(const char* pWeaponData, UDWORD bufferSize)
   UDWORD NumToAlloc = 0;
   char StructureName[MAX_NAME_SIZE], WeaponName[MAX_NAME_SIZE];
   STRUCTURE_STATS* pStructure = asStructureStats;
-  WEAPON_STATS* pWeapon = asWeaponStats;
+  WEAPON_STATS* pWeapon = asWeaponStats.data();
   BOOL weaponFound, structureFound;
 
 
@@ -1603,8 +1603,8 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
     else
     {
       //give them the default sensor for droids if not
-      psBuilding->sensorRange = static_cast<UWORD>(sensorRange(asSensorStats + aDefaultSensor[player], static_cast<uint8_t>(player)));
-      psBuilding->sensorPower = static_cast<UWORD>(sensorPower(asSensorStats + aDefaultSensor[player], static_cast<uint8_t>(player)));
+      psBuilding->sensorRange = static_cast<UWORD>(sensorRange(&asSensorStats[aDefaultSensor[player]], static_cast<uint8_t>(player)));
+      psBuilding->sensorPower = static_cast<UWORD>(sensorPower(&asSensorStats[aDefaultSensor[player]], static_cast<uint8_t>(player)));
     }
     //set up the ecm stat
     if (psBuilding->pStructureType->pECM)
@@ -1624,9 +1624,9 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
       if (bMultiPlayer && pStructureType->psWeapStat->weaponSubClass == WSC_LAS_SAT)
         psBuilding->asWeaps[weapon].lastFired = gameTime;
 
-      psBuilding->asWeaps[weapon].nStat = pStructureType->psWeapStat - asWeaponStats;
-      psBuilding->asWeaps[weapon].hitPoints = (asWeaponStats + psBuilding->asWeaps[weapon].nStat)->hitPoints;
-      psBuilding->asWeaps[weapon].ammo = (asWeaponStats + psBuilding->asWeaps[weapon].nStat)->numRounds;
+      psBuilding->asWeaps[weapon].nStat = pStructureType->psWeapStat - asWeaponStats.data();
+      psBuilding->asWeaps[weapon].hitPoints = (&asWeaponStats[psBuilding->asWeaps[weapon].nStat])->hitPoints;
+      psBuilding->asWeaps[weapon].ammo = (&asWeaponStats[psBuilding->asWeaps[weapon].nStat])->numRounds;
       psBuilding->asWeaps[weapon].recoilValue = 0;
     }
 
@@ -2898,7 +2898,7 @@ void aiUpdateStructure(STRUCTURE* psStructure)
     if (psChosenObj != nullptr)
     {
       // get the weapon stat to see if there is a visible turret to rotate
-      psWStats = asWeaponStats + psStructure->asWeaps[0].nStat;
+      psWStats = &asWeaponStats[psStructure->asWeaps[0].nStat];
 
       //if were going to shoot at something move the turret first then fire when locked on
       if (psWStats->pMountGraphic == nullptr)//no turret so lock on whatever
@@ -3825,8 +3825,8 @@ void structureUpdate(STRUCTURE* psBuilding)
 
       /*since self repair, then add half repair points depending on the time delay 
       for the stat*/
-      UDWORD iPointsToAdd = repairPoints(asRepairStats + aDefaultRepair[psBuilding->player], psBuilding->player) / 4 * ((gameTime
-        - psBuilding->lastResistance) / (asRepairStats + aDefaultRepair[psBuilding->player])->time);
+      UDWORD iPointsToAdd = repairPoints(&asRepairStats[aDefaultRepair[psBuilding->player]], psBuilding->player) / 4 * ((gameTime
+        - psBuilding->lastResistance) / (&asRepairStats[aDefaultRepair[psBuilding->player]])->time);
 
       //add the blue flashing effect for multiPlayer
       if (bMultiPlayer && (rand() % 10 == 0))
@@ -6143,7 +6143,7 @@ BOOL validTemplateForFactory(DROID_TEMPLATE* psTemplate, STRUCTURE* psFactory)
       return FALSE;
   }
   //check for VTOL droid
-  else if ((asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->propulsionType == LIFT)
+  else if ((&asPropulsionStats[psTemplate->asParts[COMP_PROPULSION]])->propulsionType == LIFT)
   {
     if (psFactory->pStructureType->type != REF_VTOL_FACTORY)
       return FALSE;
@@ -6160,7 +6160,7 @@ BOOL validTemplateForFactory(DROID_TEMPLATE* psTemplate, STRUCTURE* psFactory)
   //check if vtol factory
   else if (psFactory->pStructureType->type == REF_VTOL_FACTORY)
   {
-    if ((asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->propulsionType != LIFT)
+    if ((&asPropulsionStats[psTemplate->asParts[COMP_PROPULSION]])->propulsionType != LIFT)
       return FALSE;
   }
 
@@ -7222,12 +7222,12 @@ BOOL structSensorDroidWeapon(STRUCTURE* psStruct, DROID* psDroid)
 {
   //Standard Sensor Tower + indirect weapon droid (non VTOL)
   //else if (structStandardSensor(psStruct) && (psDroid->numWeaps && 
-  if (structStandardSensor(psStruct) && psDroid->asWeaps[0].nStat > 0 && !proj_Direct(asWeaponStats + psDroid->asWeaps[0].nStat)
+  if (structStandardSensor(psStruct) && psDroid->asWeaps[0].nStat > 0 && !proj_Direct(&asWeaponStats[psDroid->asWeaps[0].nStat])
     && !vtolDroid(psDroid))
     return TRUE;
   //CB Sensor Tower + indirect weapon droid (non VTOL)
   //if (structCBSensor(psStruct) && (psDroid->numWeaps && 
-  if (structCBSensor(psStruct) && psDroid->asWeaps[0].nStat > 0 && !proj_Direct(asWeaponStats + psDroid->asWeaps[0].nStat) && !
+  if (structCBSensor(psStruct) && psDroid->asWeaps[0].nStat > 0 && !proj_Direct(&asWeaponStats[psDroid->asWeaps[0].nStat]) && !
     vtolDroid(psDroid))
     return TRUE;
   //VTOL Intercept Sensor Tower + any weapon VTOL droid

@@ -2253,7 +2253,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             // guarding constructor droids
           else if (psObj->player == psDroid->player && psObj->type == OBJ_DROID && (((DROID*)psObj)->droidType == DROID_CONSTRUCT ||((DROID
             *)psObj)->droidType == DROID_CYBORG_CONSTRUCT ||((DROID*)psObj)->droidType == DROID_SENSOR) && (psDroid->droidType ==
-            DROID_WEAPON || psDroid->droidType == DROID_CYBORG) && proj_Direct(asWeaponStats + psDroid->asWeaps[0].nStat))
+            DROID_WEAPON || psDroid->droidType == DROID_CYBORG) && proj_Direct(&asWeaponStats[psDroid->asWeaps[0].nStat]))
           {
             order = DORDER_GUARD;
             assignSensorTarget(psObj);

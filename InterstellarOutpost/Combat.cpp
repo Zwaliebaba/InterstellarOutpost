@@ -59,7 +59,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
 
       
   /* Get the stats for the weapon */
-  WEAPON_STATS* psStats = asWeaponStats + psWeap->nStat;
+  WEAPON_STATS* psStats = &asWeaponStats[psWeap->nStat];
 
   //check valid weapon/prop combination
   if (!validTarget(psAttacker, psTarget))

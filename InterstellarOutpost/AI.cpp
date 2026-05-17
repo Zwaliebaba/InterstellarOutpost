@@ -136,7 +136,7 @@ BOOL aiStructHasRange(STRUCTURE* psStruct, BASE_OBJECT* psTarget)
     // Can't attack without a weapon
     return FALSE;
 
-  WEAPON_STATS* psWStats = psStruct->asWeaps[0].nStat + asWeaponStats;
+  WEAPON_STATS* psWStats = psStruct->asWeaps[0].nStat + asWeaponStats.data();
 
   SDWORD xdiff = static_cast<SDWORD>(psStruct->x) - static_cast<SDWORD>(psTarget->x);
   SDWORD ydiff = static_cast<SDWORD>(psStruct->y) - static_cast<SDWORD>(psTarget->y);
@@ -220,7 +220,7 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
   {
     //ASSERT_TEXT(((STRUCTURE *)psObj)->numWeaps > 0,
     ASSERT_TEXT(((STRUCTURE *)psObj)->asWeaps[0].nStat > 0, "aiChooseTarget: no weapons on structure");
-    WEAPON_STATS* psWStats = ((STRUCTURE*)psObj)->asWeaps[0].nStat + asWeaponStats;
+    WEAPON_STATS* psWStats = ((STRUCTURE*)psObj)->asWeaps[0].nStat + asWeaponStats.data();
 
     // see if there is a target from the command droids
     psTarget = nullptr;

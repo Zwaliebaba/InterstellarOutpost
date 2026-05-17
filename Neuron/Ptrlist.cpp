@@ -1,3 +1,6 @@
+// DEPRECATED: this whole translation unit is scheduled for removal.
+// PTRLIST is replaced by std::vector<T*> per modern.md Phase C; the malloc/free
+// element storage here is retained only until the last caller is migrated.
 #include "pch.h"
 #include "ptrlist.h"
 #include <new>

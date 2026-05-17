@@ -10,18 +10,18 @@
 #define WEAPON_TIME		100
 
 /* The stores for the different stats */
-BODY_STATS* asBodyStats;
-BRAIN_STATS* asBrainStats;
-PROPULSION_STATS* asPropulsionStats;
-SENSOR_STATS* asSensorStats;
-ECM_STATS* asECMStats;
-REPAIR_STATS* asRepairStats;
-WEAPON_STATS* asWeaponStats;
-CONSTRUCT_STATS* asConstructStats;
+std::vector<BODY_STATS> asBodyStats;
+std::vector<BRAIN_STATS> asBrainStats;
+std::vector<PROPULSION_STATS> asPropulsionStats;
+std::vector<SENSOR_STATS> asSensorStats;
+std::vector<ECM_STATS> asECMStats;
+std::vector<REPAIR_STATS> asRepairStats;
+std::vector<WEAPON_STATS> asWeaponStats;
+std::vector<CONSTRUCT_STATS> asConstructStats;
 
-PROPULSION_TYPES* asPropulsionTypes;
-TERRAIN_TABLE* asTerrainTable;
-SPECIAL_ABILITY* asSpecialAbility;
+std::vector<PROPULSION_TYPES> asPropulsionTypes;
+std::vector<TERRAIN_TABLE> asTerrainTable;
+std::vector<SPECIAL_ABILITY> asSpecialAbility;
 
 //used to hold the modifiers cross refd by weapon effect and propulsion type
 WEAPON_MODIFIER asWeaponModifier[WE_NUMEFFECTS][NUM_PROP_TYPES];
@@ -100,38 +100,33 @@ static	char NotUsedString[50];	// Dummy area for scanf
 *		Generic stats macros/functions
 *******************************************************************************/
 
-/* Macro to allocate memory for a set of stats */
+/* Macro to allocate storage for a set of stats */
 #define ALLOC_STATS(numEntries, list, listSize, type) \
 	ASSERT_TEXT((numEntries) < REF_RANGE, \
 	"allocStats: number of stats entries too large for " #type );\
-	(list) = (type *)malloc(sizeof(type) * (numEntries)); \
-	if ((list) == NULL) \
-	{ \
-		Fatal("Out of memory"); \
-		return FALSE; \
-	} \
+	(list).assign((numEntries), type{}); \
 	(listSize) = (numEntries); \
 	return TRUE
 
 /*Macro to Deallocate stats*/
 #define STATS_DEALLOC(list, listSize, type) \
-	statsDealloc((COMP_BASE_STATS*)(list), (listSize), sizeof(type))
+	do { (list).clear(); (listSize) = 0; } while (0)
 
 void statsInitVars(void)
 {
   int i;
 
-  asBodyStats = nullptr;
-  asBrainStats = nullptr;
-  asPropulsionStats = nullptr;
-  asSensorStats = nullptr;
-  asECMStats = nullptr;
-  asRepairStats = nullptr;
-  asWeaponStats = nullptr;
-  asConstructStats = nullptr;
-  asPropulsionTypes = nullptr;
-  asTerrainTable = nullptr;
-  asSpecialAbility = nullptr;
+  asBodyStats.clear();
+  asBrainStats.clear();
+  asPropulsionStats.clear();
+  asSensorStats.clear();
+  asECMStats.clear();
+  asRepairStats.clear();
+  asWeaponStats.clear();
+  asConstructStats.clear();
+  asPropulsionTypes.clear();
+  asTerrainTable.clear();
+  asSpecialAbility.clear();
 
   /* The number of different stats stored */
   numBodyStats = 0;
@@ -165,12 +160,6 @@ void statsInitVars(void)
       = maxWeaponRange = maxWeaponDamage = maxPropulsionSpeed = 0;
 }
 
-/*Deallocate all the stats assigned from input data*/
-void statsDealloc(COMP_BASE_STATS* pStats, UDWORD listSize, UDWORD structureSize)
-{
-  free(pStats);
-}
-
 static BOOL allocateStatName(BASE_STATS* pStat, char* Name)
 {
   return (allocateName(&pStat->pName, Name));
@@ -180,12 +169,9 @@ static BOOL allocateStatName(BASE_STATS* pStat, char* Name)
 void deallocBodyStats(void)
 {
   for (UDWORD inc = 0; inc < numBodyStats; inc++)
-  {
-    BODY_STATS* psStat = &asBodyStats[inc];
-
-    free(psStat->ppIMDList);
-  }
-  free(asBodyStats);
+    delete[] asBodyStats[inc].ppIMDList;
+  asBodyStats.clear();
+  numBodyStats = 0;
 }
 
 /*Deallocate all the stats assigned from input data*/
@@ -212,7 +198,7 @@ BOOL statsShutDown(void)
  */
 #define SET_STATS(stats, list, index, type, refStart) \
 	ASSERT_TEXT( ((stats)->ref >= (refStart)) && ((stats)->ref < (refStart) + REF_RANGE), "setStats: Invalid " #type " ref number"); \
-	memcpy((list) + (index), (stats), sizeof(type))
+	memcpy(&(list)[(index)], (stats), sizeof(type))
 
 /* Return the number of newlines in a file buffer */
 UDWORD numCR(const uint8_t* pFileBuffer, UDWORD fileSize)
@@ -818,7 +804,7 @@ BOOL loadBrainStats(const char* pBrainData, UDWORD bufferSize)
         return FALSE;
       }
       //Weapon found, alloc this to the brain
-      psStats->psWeaponStat = asWeaponStats + incW;
+      psStats->psWeaponStat = &asWeaponStats[incW];
     }
 
     // All brains except ZNULLBRAIN available in design screen
@@ -960,7 +946,7 @@ BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize)
   /*since propulsion weight is a multiple of body weight we may need to
   adjust the max component weight value*/
   //check we've loaded them both in
-  if (asBodyStats && asPropulsionStats)
+  if (!asBodyStats.empty() && !asPropulsionStats.empty())
     //check against each body stat
     for (i = 0; i < numBodyStats; i++)
       //check stat is designable
@@ -1431,16 +1417,9 @@ BOOL loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize)
   UDWORD NumTypes = NUM_PROP_TYPES;
 
   //allocate storage for the stats
-  asPropulsionTypes = static_cast<PROPULSION_TYPES*>(malloc(sizeof(PROPULSION_TYPES) * NumTypes));
-  if (asPropulsionTypes == nullptr)
-  {
-    Fatal("PropulsionTypes - Out of memory");
-    return FALSE;
-  }
+  asPropulsionTypes.assign(NumTypes, PROPULSION_TYPES{});
 
   //	numPropulsionTypes = NumTypes;
-
-  memset(asPropulsionTypes, 0, (sizeof(PROPULSION_TYPES) * NumTypes));
 
   for (UDWORD i = 0; i < NumTypes; i++)
   {
@@ -1468,7 +1447,7 @@ BOOL loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize)
       return FALSE;
     }
 
-    PROPULSION_TYPES* pPropType = asPropulsionTypes + type;
+    PROPULSION_TYPES* pPropType = &asPropulsionTypes[type];
 
     if (!strcmp(flightName, "GROUND"))
       pPropType->travel = GROUND;
@@ -1516,15 +1495,7 @@ BOOL loadTerrainTable(const char* pTerrainTableData, UDWORD bufferSize)
   UDWORD NumEntries = numCR((uint8_t*)pTerrainTableData, bufferSize);
 
   //allocate storage for the stats
-  asTerrainTable = static_cast<TERRAIN_TABLE*>(malloc(sizeof(TERRAIN_TABLE) *
-                                                      //numPropulsionTypes * TERRAIN_TYPES);
-                                                      NUM_PROP_TYPES * TERRAIN_TYPES));
-
-  if (asTerrainTable == nullptr)
-  {
-    Fatal("Terrain Types - Out of memory");
-    return FALSE;
-  }
+  asTerrainTable.assign(NUM_PROP_TYPES * TERRAIN_TYPES, TERRAIN_TABLE{});
 
   //initialise the storage to 100
   //memset(asTerrainTable, 0, (sizeof(TERRAIN_TABLE) * numPropulsionTypes 
@@ -1532,7 +1503,7 @@ BOOL loadTerrainTable(const char* pTerrainTableData, UDWORD bufferSize)
   for (i = 0; i < TERRAIN_TYPES; i++)
     for (j = 0; j < NUM_PROP_TYPES; j++)
     {
-      pTerrainTable = asTerrainTable + (i * NUM_PROP_TYPES + j);
+      pTerrainTable = &asTerrainTable[i * NUM_PROP_TYPES + j];
       pTerrainTable->speedFactor = 100;
     }
 
@@ -1555,7 +1526,7 @@ BOOL loadTerrainTable(const char* pTerrainTableData, UDWORD bufferSize)
   for (i = 0; i < TERRAIN_TYPES; i++)
     for (j = 0; j < NUM_PROP_TYPES; j++)
     {
-      pTerrainTable = asTerrainTable + (i * NUM_PROP_TYPES + j);
+      pTerrainTable = &asTerrainTable[i * NUM_PROP_TYPES + j];
       if (pTerrainTable->speedFactor == 0)
       {
         Fatal("loadTerrainTable: Invalid propulsion/terrain table entry");
@@ -1579,20 +1550,9 @@ BOOL loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize)
   UDWORD NumTypes = numCR((uint8_t*)pSAbilityData, bufferSize);
 
   //allocate storage for the stats
-  asSpecialAbility = static_cast<SPECIAL_ABILITY*>(malloc(sizeof(SPECIAL_ABILITY) * NumTypes));
-
-  if (asSpecialAbility == nullptr)
-  {
-    Fatal("SpecialAbility - Out of memory");
-    return FALSE;
-  }
+  asSpecialAbility.assign(NumTypes, SPECIAL_ABILITY{});
 
   numSpecialAbility = NumTypes;
-
-  memset(asSpecialAbility, 0, (sizeof(SPECIAL_ABILITY) * NumTypes));
-
-  //copy the start location
-  SPECIAL_ABILITY* pSAbility = asSpecialAbility;
 
   for (UDWORD i = 0; i < NumTypes; i++)
   {
@@ -1605,22 +1565,14 @@ BOOL loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize)
       return FALSE;
     }
     //allocate storage for the name
-    asSpecialAbility->pName = static_cast<char*>(malloc((strlen(SAbilityName)) + 1));
-    if (asSpecialAbility->pName == nullptr)
-    {
-      Fatal("Special Ability Name - Out of memory");
-      return FALSE;
-    }
-    strcpy(asSpecialAbility->pName, SAbilityName);
+    asSpecialAbility[i].pName = new char[strlen(SAbilityName) + 1];
+    strcpy(asSpecialAbility[i].pName, SAbilityName);
 
     //increment the pointer to the start of the next record
     pSAbilityData = strchr(pSAbilityData, '\n') + 1;
-    asSpecialAbility++;
   }
   //	free(pData);
 
-  //reset the pointer to the start of the special ability stats
-  asSpecialAbility = pSAbility;
   return TRUE;
 }
 
@@ -1636,21 +1588,17 @@ BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
   BOOL found;
   //check that the body and propulsion stats have already been read in
 
-  ASSERT_TEXT(asBodyStats != NULL, "Body Stats have not been set up");
-  ASSERT_TEXT(asPropulsionStats != NULL, "Propulsion Stats have not been set up");
+  ASSERT_TEXT(!asBodyStats.empty(), "Body Stats have not been set up");
+  ASSERT_TEXT(!asPropulsionStats.empty(), "Propulsion Stats have not been set up");
 
-  psBodyStat = asBodyStats;
-  psPropulsionStat = asPropulsionStats;
+  psBodyStat = asBodyStats.data();
+  psPropulsionStat = asPropulsionStats.data();
 
   //allocate space 
   for (numStats = 0; numStats < numBodyStats; numStats++)
   {
     psBodyStat = &asBodyStats[numStats];
-    psBodyStat->ppIMDList = static_cast<iIMDShape**>(malloc(numPropulsionStats * NUM_PROP_SIDES * sizeof(iIMDShape*)));
-    if (psBodyStat->ppIMDList == nullptr)
-      Fatal("Out of memory");
-    //initialise the pointer space
-    memset(psBodyStat->ppIMDList, 0, (numPropulsionStats * NUM_PROP_SIDES * sizeof(iIMDShape*)));
+    psBodyStat->ppIMDList = new iIMDShape*[numPropulsionStats * NUM_PROP_SIDES]();
   }
 
   //keep the start so we can release it at the end
@@ -1781,7 +1729,7 @@ BOOL loadWeaponSounds(const char* pSoundData, UDWORD bufferSize)
 
   NumRecords = numCR((uint8_t*)pSoundData, bufferSize);
 
-  ASSERT_TEXT(asWeaponStats != NULL, "loadWeaponSounds: Weapon stats not loaded");
+  ASSERT_TEXT(!asWeaponStats.empty(), "loadWeaponSounds: Weapon stats not loaded");
 
   for (SDWORD i = 0; i < NumRecords; i++)
   {
@@ -1885,7 +1833,7 @@ BOOL loadPropulsionSounds(const char* pPropSoundData, UDWORD bufferSize)
 
   SDWORD NumRecords = numCR((uint8_t*)pPropSoundData, bufferSize);
 
-  ASSERT_TEXT(asPropulsionTypes != NULL, "loadPropulsionSounds: Propulsion type stats not loaded");
+  ASSERT_TEXT(!asPropulsionTypes.empty(), "loadPropulsionSounds: Propulsion type stats not loaded");
 
   for (SDWORD i = 0; i < NumRecords; i++)
   {
@@ -1917,7 +1865,7 @@ BOOL loadPropulsionSounds(const char* pPropSoundData, UDWORD bufferSize)
       Fatal("loadPropulsionSounds: Invalid Propulsion type - {}", propulsionName);
       return FALSE;
     }
-    pPropType = asPropulsionTypes + type;
+    pPropType = &asPropulsionTypes[type];
     pPropType->startID = static_cast<SWORD>(startID);
     pPropType->idleID = static_cast<SWORD>(idleID);
     pPropType->moveOffID = static_cast<SWORD>(moveOffID);
@@ -2147,47 +2095,38 @@ void deallocPropulsionTypes(void)
       free(pList->pName);
     }
   #endif*/
-  free(asPropulsionTypes);
+  asPropulsionTypes.clear();
 }
 
 //dealloc the storage assigned for the terrain table
 void deallocTerrainTable(void)
 {
-  free(asTerrainTable);
+  asTerrainTable.clear();
 }
 
 //dealloc the storage assigned for the Special Ability stats
 void deallocSpecialAbility(void)
 {
-  SPECIAL_ABILITY* pList = asSpecialAbility;
-
-  for (uint8_t inc = 0; inc < numSpecialAbility; inc++, pList++)
-    free(pList->pName);
-  free(asSpecialAbility);
+  for (uint8_t inc = 0; inc < numSpecialAbility; inc++)
+    delete[] asSpecialAbility[inc].pName;
+  asSpecialAbility.clear();
+  numSpecialAbility = 0;
 }
 
 //store the speed Factor in the terrain table
 void storeSpeedFactor(UDWORD terrainType, UDWORD propulsionType, UDWORD speedFactor)
 {
-  TERRAIN_TABLE* pTerrainTable = asTerrainTable;
-
   ASSERT_TEXT(propulsionType < NUM_PROP_TYPES, "The propulsion type is too large");
 
-  pTerrainTable += (terrainType * NUM_PROP_TYPES + propulsionType);
-  pTerrainTable->speedFactor = speedFactor;
+  asTerrainTable[terrainType * NUM_PROP_TYPES + propulsionType].speedFactor = speedFactor;
 }
 
 //get the speed factor for a given terrain type and propulsion type
 UDWORD getSpeedFactor(UDWORD type, UDWORD propulsionType)
 {
-  //	uint8_t	type;
-  TERRAIN_TABLE* pTerrainTable = asTerrainTable;
-
   ASSERT_TEXT(propulsionType < NUM_PROP_TYPES, "The propulsion type is too large");
 
-  pTerrainTable += (type * NUM_PROP_TYPES + propulsionType);
-
-  return pTerrainTable->speedFactor;
+  return asTerrainTable[type * NUM_PROP_TYPES + propulsionType].speedFactor;
 }
 
 //return the type of stat this stat is!
@@ -2342,42 +2281,42 @@ void getStatsDetails(UDWORD compType, BASE_STATS** ppsStats, UDWORD* pnumStats, 
   switch (compType)
   {
     case COMP_BODY:
-      *ppsStats = (BASE_STATS*)asBodyStats;
+      *ppsStats = (BASE_STATS*)asBodyStats.data();
       *pnumStats = numBodyStats;
       *pstatSize = sizeof(BODY_STATS);
       break;
     case COMP_BRAIN:
-      *ppsStats = (BASE_STATS*)asBrainStats;
+      *ppsStats = (BASE_STATS*)asBrainStats.data();
       *pnumStats = numBrainStats;
       *pstatSize = sizeof(BRAIN_STATS);
       break;
     case COMP_PROPULSION:
-      *ppsStats = (BASE_STATS*)asPropulsionStats;
+      *ppsStats = (BASE_STATS*)asPropulsionStats.data();
       *pnumStats = numPropulsionStats;
       *pstatSize = sizeof(PROPULSION_STATS);
       break;
     case COMP_REPAIRUNIT:
-      *ppsStats = (BASE_STATS*)asRepairStats;
+      *ppsStats = (BASE_STATS*)asRepairStats.data();
       *pnumStats = numRepairStats;
       *pstatSize = sizeof(REPAIR_STATS);
       break;
     case COMP_ECM:
-      *ppsStats = (BASE_STATS*)asECMStats;
+      *ppsStats = (BASE_STATS*)asECMStats.data();
       *pnumStats = numECMStats;
       *pstatSize = sizeof(ECM_STATS);
       break;
     case COMP_SENSOR:
-      *ppsStats = (BASE_STATS*)asSensorStats;
+      *ppsStats = (BASE_STATS*)asSensorStats.data();
       *pnumStats = numSensorStats;
       *pstatSize = sizeof(SENSOR_STATS);
       break;
     case COMP_CONSTRUCT:
-      *ppsStats = (BASE_STATS*)asConstructStats;
+      *ppsStats = (BASE_STATS*)asConstructStats.data();
       *pnumStats = numConstructStats;
       *pstatSize = sizeof(CONSTRUCT_STATS);
       break;
   case COMP_WEAPON:
-    *ppsStats = (BASE_STATS*)asWeaponStats;
+    *ppsStats = (BASE_STATS*)asWeaponStats.data();
     *pnumStats = numWeaponStats;
     *pstatSize = sizeof(WEAPON_STATS);
     break;

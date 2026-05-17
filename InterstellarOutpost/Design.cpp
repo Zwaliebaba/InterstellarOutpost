@@ -965,13 +965,13 @@ static void intSetDesignMode(DES_COMPMODE newCompMode)
         break;
       case IDES_BRAIN:
       case IDES_SYSTEM:
-        intAddComponentForm(intNumAvailable(apCompLists[selectedPlayer][COMP_SENSOR], numSensorStats, (COMP_BASE_STATS*)asSensorStats,
+        intAddComponentForm(intNumAvailable(apCompLists[selectedPlayer][COMP_SENSOR], numSensorStats, (COMP_BASE_STATS*)asSensorStats.data(),
                                             sizeof(SENSOR_STATS)) +
-                            intNumAvailable(apCompLists[selectedPlayer][COMP_ECM], numECMStats, (COMP_BASE_STATS*)asECMStats, sizeof(ECM_STATS)) +
-                            intNumAvailable(apCompLists[selectedPlayer][COMP_BRAIN], numBrainStats, (COMP_BASE_STATS*)asBrainStats,
+                            intNumAvailable(apCompLists[selectedPlayer][COMP_ECM], numECMStats, (COMP_BASE_STATS*)asECMStats.data(), sizeof(ECM_STATS)) +
+                            intNumAvailable(apCompLists[selectedPlayer][COMP_BRAIN], numBrainStats, (COMP_BASE_STATS*)asBrainStats.data(),
                                             sizeof(BRAIN_STATS)) + intNumAvailable(apCompLists[selectedPlayer][COMP_CONSTRUCT], numConstructStats,
-                                                                                   (COMP_BASE_STATS*)asConstructStats, sizeof(CONSTRUCT_STATS)) +
-                            intNumAvailable(apCompLists[selectedPlayer][COMP_REPAIRUNIT], numRepairStats, (COMP_BASE_STATS*)asRepairStats,
+                                                                                   (COMP_BASE_STATS*)asConstructStats.data(), sizeof(CONSTRUCT_STATS)) +
+                            intNumAvailable(apCompLists[selectedPlayer][COMP_REPAIRUNIT], numRepairStats, (COMP_BASE_STATS*)asRepairStats.data(),
                                             sizeof(REPAIR_STATS)));
         intAddExtraSystemButtons(sCurrDesign.asParts[COMP_SENSOR], sCurrDesign.asParts[COMP_ECM], sCurrDesign.asParts[COMP_CONSTRUCT],
                                  sCurrDesign.asParts[COMP_REPAIRUNIT], sCurrDesign.asParts[COMP_BRAIN]);
@@ -979,26 +979,26 @@ static void intSetDesignMode(DES_COMPMODE newCompMode)
         widgSetButtonState(psWScreen, IDDES_SYSTEMFORM, WBUT_LOCK);
         break;
       case IDES_TURRET:
-        intAddComponentForm(intNumAvailable(apCompLists[selectedPlayer][COMP_WEAPON], numWeaponStats, (COMP_BASE_STATS*)asWeaponStats,
+        intAddComponentForm(intNumAvailable(apCompLists[selectedPlayer][COMP_WEAPON], numWeaponStats, (COMP_BASE_STATS*)asWeaponStats.data(),
                                             sizeof(WEAPON_STATS)));
         weaponIndex = (sCurrDesign.numWeaps > 0) ? sCurrDesign.asWeaps[0] : 0;
-        intAddComponentButtons((COMP_BASE_STATS*)asWeaponStats, sizeof(WEAPON_STATS), apCompLists[selectedPlayer][COMP_WEAPON],
+        intAddComponentButtons((COMP_BASE_STATS*)asWeaponStats.data(), sizeof(WEAPON_STATS), apCompLists[selectedPlayer][COMP_WEAPON],
                                //NumWeapons, weaponIndex,TAB_USEMINOR);
                                numWeaponStats, weaponIndex,TAB_USEMAJOR);
         intAddSystemButtons(IDES_TURRET);
         widgSetButtonState(psWScreen, IDDES_SYSTEMFORM, WBUT_LOCK);
         break;
       case IDES_BODY:
-        intAddComponentForm(intNumAvailable(apCompLists[selectedPlayer][COMP_BODY], numBodyStats, (COMP_BASE_STATS*)asBodyStats, sizeof(BODY_STATS)));
-        intAddComponentButtons((COMP_BASE_STATS*)asBodyStats, sizeof(BODY_STATS), apCompLists[selectedPlayer][COMP_BODY],
+        intAddComponentForm(intNumAvailable(apCompLists[selectedPlayer][COMP_BODY], numBodyStats, (COMP_BASE_STATS*)asBodyStats.data(), sizeof(BODY_STATS)));
+        intAddComponentButtons((COMP_BASE_STATS*)asBodyStats.data(), sizeof(BODY_STATS), apCompLists[selectedPlayer][COMP_BODY],
                                //NumComponents, sCurrDesign.asParts[COMP_BODY],TAB_USEMAJOR);
                                numBodyStats, sCurrDesign.asParts[COMP_BODY],TAB_USEMAJOR);
         widgSetButtonState(psWScreen, IDDES_BODYFORM, WBUT_LOCK);
         break;
       case IDES_PROPULSION:
-        intAddComponentForm(intNumAvailable(apCompLists[selectedPlayer][COMP_PROPULSION], numPropulsionStats, (COMP_BASE_STATS*)asPropulsionStats,
+        intAddComponentForm(intNumAvailable(apCompLists[selectedPlayer][COMP_PROPULSION], numPropulsionStats, (COMP_BASE_STATS*)asPropulsionStats.data(),
                                             sizeof(PROPULSION_STATS)));
-        intAddComponentButtons((COMP_BASE_STATS*)asPropulsionStats, sizeof(PROPULSION_STATS), apCompLists[selectedPlayer][COMP_PROPULSION],
+        intAddComponentButtons((COMP_BASE_STATS*)asPropulsionStats.data(), sizeof(PROPULSION_STATS), apCompLists[selectedPlayer][COMP_PROPULSION],
                                //NumComponents, sCurrDesign.asParts[COMP_PROPULSION],TAB_USEMAJOR);
                                numPropulsionStats, sCurrDesign.asParts[COMP_PROPULSION], TAB_USEMAJOR);
         widgSetButtonState(psWScreen, IDDES_PROPFORM, WBUT_LOCK);
@@ -1015,28 +1015,28 @@ static COMP_BASE_STATS* intChooseSystemStats(DROID_TEMPLATE* psTemplate)
   switch (droidTemplateType(psTemplate))
   {
     case DROID_COMMAND:
-      psStats = (COMP_BASE_STATS*)(asBrainStats + psTemplate->asParts[COMP_BRAIN]);
+      psStats = (COMP_BASE_STATS*)(&asBrainStats[psTemplate->asParts[COMP_BRAIN]]);
       break;
     case DROID_SENSOR:
-      psStats = (COMP_BASE_STATS*)(asSensorStats + psTemplate->asParts[COMP_SENSOR]);
+      psStats = (COMP_BASE_STATS*)(&asSensorStats[psTemplate->asParts[COMP_SENSOR]]);
       break;
     case DROID_ECM:
-      psStats = (COMP_BASE_STATS*)(asECMStats + psTemplate->asParts[COMP_ECM]);
+      psStats = (COMP_BASE_STATS*)(&asECMStats[psTemplate->asParts[COMP_ECM]]);
       break;
     case DROID_CONSTRUCT:
     case DROID_CYBORG_CONSTRUCT:
-      psStats = (COMP_BASE_STATS*)(asConstructStats + psTemplate->asParts[COMP_CONSTRUCT]);
+      psStats = (COMP_BASE_STATS*)(&asConstructStats[psTemplate->asParts[COMP_CONSTRUCT]]);
       break;
     case DROID_REPAIR:
     case DROID_CYBORG_REPAIR:
-      psStats = (COMP_BASE_STATS*)(asRepairStats + psTemplate->asParts[COMP_REPAIRUNIT]);
+      psStats = (COMP_BASE_STATS*)(&asRepairStats[psTemplate->asParts[COMP_REPAIRUNIT]]);
       break;
     case DROID_WEAPON:
     case DROID_PERSON:
     case DROID_CYBORG:
     case DROID_CYBORG_SUPER:
     case DROID_DEFAULT:
-      psStats = (COMP_BASE_STATS*)(asWeaponStats + psTemplate->asWeaps[0]);
+      psStats = (COMP_BASE_STATS*)(&asWeaponStats[psTemplate->asWeaps[0]]);
       break;
     default: Fatal("intSetDesignStats: unrecognised droid type");
       return nullptr;
@@ -1094,7 +1094,7 @@ char* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
     strcat(aCurrName, " ");
   }
 
-  psStats = (COMP_BASE_STATS*)(asBodyStats + psTemplate->asParts[COMP_BODY]);
+  psStats = (COMP_BASE_STATS*)(&asBodyStats[psTemplate->asParts[COMP_BODY]]);
   if (psTemplate->asParts[COMP_BODY] != 0)
   {
     pStr = getStatName(psStats);
@@ -1109,7 +1109,7 @@ char* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
     strcat(aCurrName, " ");
   }
 
-  psStats = (COMP_BASE_STATS*)(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION]);
+  psStats = (COMP_BASE_STATS*)(&asPropulsionStats[psTemplate->asParts[COMP_PROPULSION]]);
   if (psTemplate->asParts[COMP_PROPULSION] != 0)
   {
     pStr = getStatName(psStats);
@@ -1148,10 +1148,10 @@ static void intSetDesignStats(DROID_TEMPLATE* psTemplate)
   intSetSystemForm(psStats);
 
   /* Set the body stats */
-  intSetBodyStats(asBodyStats + psTemplate->asParts[COMP_BODY]);
+  intSetBodyStats(&asBodyStats[psTemplate->asParts[COMP_BODY]]);
 
   /* Set the propulsion stats */
-  intSetPropulsionForm(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION]);
+  intSetPropulsionForm(&asPropulsionStats[psTemplate->asParts[COMP_PROPULSION]]);
 
   /* Set the name in the edit box */
   intSetEditBoxTextFromTemplate(psTemplate);
@@ -1855,7 +1855,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_
     //check if the current Template propulsion has been set
     if (sCurrDesign.asParts[COMP_PROPULSION])
     {
-      PROPULSION_STATS* psPropStats = asPropulsionStats + sCurrDesign.asParts[COMP_PROPULSION];
+      PROPULSION_STATS* psPropStats = &asPropulsionStats[sCurrDesign.asParts[COMP_PROPULSION]];
             if (asPropulsionTypes[psPropStats->propulsionType].travel == AIR)
         bVTol = TRUE;
     }
@@ -2040,7 +2040,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
     {
       case 0:
         // Sensor Buttons
-        psCurrStats = (COMP_BASE_STATS*)asSensorStats;
+        psCurrStats = (COMP_BASE_STATS*)asSensorStats.data();
         size = sizeof(SENSOR_STATS);
         aAvailable = apCompLists[selectedPlayer][COMP_SENSOR];
 
@@ -2049,7 +2049,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
         break;
       case 1:
         // ECM Buttons
-        psCurrStats = (COMP_BASE_STATS*)asECMStats;
+        psCurrStats = (COMP_BASE_STATS*)asECMStats.data();
         size = sizeof(ECM_STATS);
         aAvailable = apCompLists[selectedPlayer][COMP_ECM];
 
@@ -2058,7 +2058,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
         break;
       case 2:
         // Constructor Buttons
-        psCurrStats = (COMP_BASE_STATS*)asConstructStats;
+        psCurrStats = (COMP_BASE_STATS*)asConstructStats.data();
         size = sizeof(CONSTRUCT_STATS);
         aAvailable = apCompLists[selectedPlayer][COMP_CONSTRUCT];
 
@@ -2067,7 +2067,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
         break;
       case 3:
         // Repair Buttons
-        psCurrStats = (COMP_BASE_STATS*)asRepairStats;
+        psCurrStats = (COMP_BASE_STATS*)asRepairStats.data();
         size = sizeof(REPAIR_STATS);
         aAvailable = apCompLists[selectedPlayer][COMP_REPAIRUNIT];
 
@@ -2076,7 +2076,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
         break;
       case 4:
         // Repair Buttons
-        psCurrStats = (COMP_BASE_STATS*)asBrainStats;
+        psCurrStats = (COMP_BASE_STATS*)asBrainStats.data();
         size = sizeof(BRAIN_STATS);
         aAvailable = apCompLists[selectedPlayer][COMP_BRAIN];
 
@@ -2565,25 +2565,25 @@ static void intSetTemplatePowerShadowStats(COMP_BASE_STATS* psStats)
     switch (type)
     {
       case COMP_BODY:
-        compTempl.asParts[COMP_BODY] = (BODY_STATS*)psStats - asBodyStats;
+        compTempl.asParts[COMP_BODY] = (BODY_STATS*)psStats - asBodyStats.data();
         break;
       case COMP_PROPULSION:
-        compTempl.asParts[COMP_PROPULSION] = (PROPULSION_STATS*)psStats - asPropulsionStats;
+        compTempl.asParts[COMP_PROPULSION] = (PROPULSION_STATS*)psStats - asPropulsionStats.data();
         break;
       case COMP_ECM:
-        compTempl.asParts[COMP_ECM] = (ECM_STATS*)psStats - asECMStats;
+        compTempl.asParts[COMP_ECM] = (ECM_STATS*)psStats - asECMStats.data();
         break;
       case COMP_SENSOR:
-        compTempl.asParts[COMP_SENSOR] = (SENSOR_STATS*)psStats - asSensorStats;
+        compTempl.asParts[COMP_SENSOR] = (SENSOR_STATS*)psStats - asSensorStats.data();
         break;
       case COMP_CONSTRUCT:
-        compTempl.asParts[COMP_CONSTRUCT] = (CONSTRUCT_STATS*)psStats - asConstructStats;
+        compTempl.asParts[COMP_CONSTRUCT] = (CONSTRUCT_STATS*)psStats - asConstructStats.data();
         break;
       case COMP_REPAIRUNIT:
-        compTempl.asParts[COMP_REPAIRUNIT] = (REPAIR_STATS*)psStats - asRepairStats;
+        compTempl.asParts[COMP_REPAIRUNIT] = (REPAIR_STATS*)psStats - asRepairStats.data();
         break;
       case COMP_WEAPON:
-        compTempl.asWeaps[0] = (WEAPON_STATS*)psStats - asWeaponStats;
+        compTempl.asWeaps[0] = (WEAPON_STATS*)psStats - asWeaponStats.data();
         break;
       //default:
       //don't want to draw for unknown comp
@@ -2636,26 +2636,26 @@ static void intSetTemplateBodyShadowStats(COMP_BASE_STATS* psStats)
     switch (type)
     {
       case COMP_BODY:
-        compTempl.asParts[COMP_BODY] = (BODY_STATS*)psStats - asBodyStats;
+        compTempl.asParts[COMP_BODY] = (BODY_STATS*)psStats - asBodyStats.data();
         break;
       case COMP_PROPULSION:
-        compTempl.asParts[COMP_PROPULSION] = (PROPULSION_STATS*)psStats - asPropulsionStats;
+        compTempl.asParts[COMP_PROPULSION] = (PROPULSION_STATS*)psStats - asPropulsionStats.data();
         break;
       case COMP_ECM:
-        compTempl.asParts[COMP_ECM] = (ECM_STATS*)psStats - asECMStats;
+        compTempl.asParts[COMP_ECM] = (ECM_STATS*)psStats - asECMStats.data();
         break;
       case COMP_SENSOR:
-        compTempl.asParts[COMP_SENSOR] = (SENSOR_STATS*)psStats - asSensorStats;
+        compTempl.asParts[COMP_SENSOR] = (SENSOR_STATS*)psStats - asSensorStats.data();
         break;
       case COMP_CONSTRUCT:
-        compTempl.asParts[COMP_CONSTRUCT] = (CONSTRUCT_STATS*)psStats - asConstructStats;
+        compTempl.asParts[COMP_CONSTRUCT] = (CONSTRUCT_STATS*)psStats - asConstructStats.data();
         break;
       case COMP_REPAIRUNIT:
-        compTempl.asParts[COMP_REPAIRUNIT] = (REPAIR_STATS*)psStats - asRepairStats;
+        compTempl.asParts[COMP_REPAIRUNIT] = (REPAIR_STATS*)psStats - asRepairStats.data();
         break;
       case COMP_WEAPON:
         //			compTempl.asWeaps[COMP_WEAPON] = (WEAPON_STATS *)psStats - asWeaponStats;
-        compTempl.asWeaps[0] = (WEAPON_STATS*)psStats - asWeaponStats;
+        compTempl.asWeaps[0] = (WEAPON_STATS*)psStats - asWeaponStats.data();
         break;
       //default:
       //don't want to draw for unknown comp
@@ -2680,7 +2680,7 @@ static UDWORD intCalcSpeed(TYPE_OF_TERRAIN type, PROPULSION_STATS* psProp)
     if (!(psProp->propulsionType == HOVER || psProp->propulsionType == LIFT))
       return 0;
 
-  return calcDroidSpeed(calcDroidBaseSpeed(&sCurrDesign, weight, static_cast<uint8_t>(selectedPlayer)), type, psProp - asPropulsionStats);
+  return calcDroidSpeed(calcDroidBaseSpeed(&sCurrDesign, weight, static_cast<uint8_t>(selectedPlayer)), type, psProp - asPropulsionStats.data());
 }
 
 /* Set the bar graphs for the Propulsion stats */
@@ -2720,7 +2720,7 @@ static void intSetPropulsionStats(PROPULSION_STATS* psStats)
 
   /* propulsion weight is a percentage of the body weight */
   if (sCurrDesign.asParts[COMP_BODY] != 0)
-    weight = psStats->weight * (asBodyStats + sCurrDesign.asParts[COMP_BODY])->weight / 100;
+    weight = psStats->weight * (&asBodyStats[sCurrDesign.asParts[COMP_BODY]])->weight / 100;
   else
     //if haven't got a body - can't calculate a value
     weight = 0;
@@ -2777,7 +2777,7 @@ static void intSetPropulsionShadowStats(PROPULSION_STATS* psStats)
 
     /* propulsion weight is a percentage of the body weight */
     if (sCurrDesign.asParts[COMP_BODY] != 0)
-      weight = psStats->weight * (asBodyStats + sCurrDesign.asParts[COMP_BODY])->weight / 100;
+      weight = psStats->weight * (&asBodyStats[sCurrDesign.asParts[COMP_BODY]])->weight / 100;
     else
       //if haven't got a body - can't calculate a value
       weight = 0;
@@ -2816,7 +2816,7 @@ static BOOL intValidTemplate(DROID_TEMPLATE* psTempl)
   if (psTempl->asParts[COMP_BRAIN] != 0)
   {
     psTempl->numWeaps = 1;
-    psTempl->asWeaps[0] = asBrainStats[psTempl->asParts[COMP_BRAIN]].psWeaponStat - asWeaponStats;
+    psTempl->asWeaps[0] = asBrainStats[psTempl->asParts[COMP_BRAIN]].psWeaponStat - asWeaponStats.data();
     //			asCommandDroids[selectedPlayer][psTempl->asParts[COMP_BRAIN]].nWeapStat;
   }
 
@@ -3084,7 +3084,7 @@ void intProcessDesign(UDWORD id)
         break;
       case IDES_TURRET:
         /* Calculate the index of the component */
-        sCurrDesign.asWeaps[0] = ((WEAPON_STATS*)apsComponentList[id - IDDES_COMPSTART]) - asWeaponStats;
+        sCurrDesign.asWeaps[0] = ((WEAPON_STATS*)apsComponentList[id - IDDES_COMPSTART]) - asWeaponStats.data();
         sCurrDesign.numWeaps = 1;
       /* Reset the sensor, ECM and constructor and repair
         - defaults will be set when OK is hit */
@@ -3104,7 +3104,7 @@ void intProcessDesign(UDWORD id)
         widgReveal(psWScreen, IDDES_PROPBUTTON);
 
       /* Calculate the index of the component */
-        sCurrDesign.asParts[COMP_BODY] = ((BODY_STATS*)apsComponentList[id - IDDES_COMPSTART]) - asBodyStats;
+        sCurrDesign.asParts[COMP_BODY] = ((BODY_STATS*)apsComponentList[id - IDDES_COMPSTART]) - asBodyStats.data();
       /* Set the new stats on the display */
         intSetBodyStats((BODY_STATS*)apsComponentList[id - IDDES_COMPSTART]);
       // do the callback if in the tutorial
@@ -3113,7 +3113,7 @@ void intProcessDesign(UDWORD id)
         break;
       case IDES_PROPULSION:
         /* Calculate the index of the component */
-        sCurrDesign.asParts[COMP_PROPULSION] = ((PROPULSION_STATS*)apsComponentList[id - IDDES_COMPSTART]) - asPropulsionStats;
+        sCurrDesign.asParts[COMP_PROPULSION] = ((PROPULSION_STATS*)apsComponentList[id - IDDES_COMPSTART]) - asPropulsionStats.data();
       /* Set the new stats on the display */
         intSetPropulsionStats((PROPULSION_STATS*)apsComponentList[id - IDDES_COMPSTART]);
 
@@ -3132,7 +3132,7 @@ void intProcessDesign(UDWORD id)
           sCurrDesign.asParts[COMP_CONSTRUCT] = 0;
           sCurrDesign.asParts[COMP_ECM] = 0;
           /* Reset the weapon stats on the display */
-          intSetSystemForm((COMP_BASE_STATS*)(asWeaponStats + sCurrDesign.asWeaps[0]));
+          intSetSystemForm((COMP_BASE_STATS*)(&asWeaponStats[sCurrDesign.asWeaps[0]]));
           intSetDesignMode(IDES_PROPULSION);
         }
       // do the callback if in the tutorial
@@ -3147,7 +3147,7 @@ void intProcessDesign(UDWORD id)
     desCompID = id;
 
     /* Update the propulsion stats as the droid weight will have changed */
-    intSetPropulsionStats(asPropulsionStats + sCurrDesign.asParts[COMP_PROPULSION]);
+    intSetPropulsionStats(&asPropulsionStats[sCurrDesign.asParts[COMP_PROPULSION]]);
 
     /*Update the Power bar stats as the power to build will have changed */
     intSetDesignPower(&sCurrDesign);
@@ -3199,7 +3199,7 @@ void intProcessDesign(UDWORD id)
     {
       case COMP_SENSOR:
         // Calculate the index of the component
-        sCurrDesign.asParts[COMP_SENSOR] = ((SENSOR_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asSensorStats;
+        sCurrDesign.asParts[COMP_SENSOR] = ((SENSOR_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asSensorStats.data();
       // Reset the ECM, constructor and weapon and repair
       //	- defaults will be set when OK is hit
         sCurrDesign.numWeaps = 0;
@@ -3213,7 +3213,7 @@ void intProcessDesign(UDWORD id)
         break;
       case COMP_ECM:
         // Calculate the index of the component
-        sCurrDesign.asParts[COMP_ECM] = ((ECM_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asECMStats;
+        sCurrDesign.asParts[COMP_ECM] = ((ECM_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asECMStats.data();
       // Reset the Sensor, constructor and weapon and repair
       //	- defaults will be set when OK is hit
         sCurrDesign.numWeaps = 0;
@@ -3227,7 +3227,7 @@ void intProcessDesign(UDWORD id)
         break;
       case COMP_CONSTRUCT:
         // Calculate the index of the component and repair
-        sCurrDesign.asParts[COMP_CONSTRUCT] = ((CONSTRUCT_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asConstructStats;
+        sCurrDesign.asParts[COMP_CONSTRUCT] = ((CONSTRUCT_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asConstructStats.data();
       // Reset the Sensor, ECM and weapon
       //	- defaults will be set when OK is hit 
         sCurrDesign.numWeaps = 0;
@@ -3241,7 +3241,7 @@ void intProcessDesign(UDWORD id)
         break;
       case COMP_REPAIRUNIT:
         // Calculate the index of the component
-        sCurrDesign.asParts[COMP_REPAIRUNIT] = ((REPAIR_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asRepairStats;
+        sCurrDesign.asParts[COMP_REPAIRUNIT] = ((REPAIR_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asRepairStats.data();
       // Reset the Sensor, ECM and weapon and construct
       //	- defaults will be set when OK is hit 
         sCurrDesign.numWeaps = 0;
@@ -3255,7 +3255,7 @@ void intProcessDesign(UDWORD id)
         break;
       case COMP_BRAIN:
         /* Calculate the index of the brain */
-        sCurrDesign.asParts[COMP_BRAIN] = ((BRAIN_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asBrainStats;
+        sCurrDesign.asParts[COMP_BRAIN] = ((BRAIN_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asBrainStats.data();
       /* Reset the sensor, ECM and constructor and repair
         - defaults will be set when OK is hit */
       sCurrDesign.asParts[COMP_SENSOR] = 0;
@@ -3272,7 +3272,7 @@ void intProcessDesign(UDWORD id)
       desCompID = id;
 
       // Update the propulsion stats as the droid weight will have changed
-      intSetPropulsionStats(asPropulsionStats + sCurrDesign.asParts[COMP_PROPULSION]);
+      intSetPropulsionStats(&asPropulsionStats[sCurrDesign.asParts[COMP_PROPULSION]]);
 
       // Update the Power bar stats as the power to build will have changed
       intSetDesignPower(&sCurrDesign);
@@ -3870,8 +3870,8 @@ void intProcessDesign(UDWORD id)
                 if (psTempl && psTempl != &sCurrDesign)
                 {
                   /* Now set the bar graphs for the stats */
-                  intSetBodyShadowStats(asBodyStats + psTempl->asParts[COMP_BODY]);
-                  intSetPropulsionShadowStats(asPropulsionStats + psTempl->asParts[COMP_PROPULSION]);
+                  intSetBodyShadowStats(&asBodyStats[psTempl->asParts[COMP_BODY]]);
+                  intSetPropulsionShadowStats(&asPropulsionStats[psTempl->asParts[COMP_PROPULSION]]);
                   //only set the system shadow bar if the same type of droid
                   COMP_BASE_STATS* psStats = nullptr;
                   DROID_TYPE templType = droidTemplateType(psTempl);
@@ -3879,19 +3879,19 @@ void intProcessDesign(UDWORD id)
                     switch (templType)
                     {
                       case DROID_WEAPON:
-                        psStats = (COMP_BASE_STATS*)(asWeaponStats + psTempl->asWeaps[0]);
+                        psStats = (COMP_BASE_STATS*)(&asWeaponStats[psTempl->asWeaps[0]]);
                         break;
                       case DROID_SENSOR:
-                        psStats = (COMP_BASE_STATS*)(asSensorStats + psTempl->asParts[COMP_SENSOR]);
+                        psStats = (COMP_BASE_STATS*)(&asSensorStats[psTempl->asParts[COMP_SENSOR]]);
                         break;
                       case DROID_ECM:
-                        psStats = (COMP_BASE_STATS*)(asECMStats + psTempl->asParts[COMP_ECM]);
+                        psStats = (COMP_BASE_STATS*)(&asECMStats[psTempl->asParts[COMP_ECM]]);
                         break;
                       case DROID_CONSTRUCT:
-                        psStats = (COMP_BASE_STATS*)(asConstructStats + psTempl->asParts[COMP_CONSTRUCT]);
+                        psStats = (COMP_BASE_STATS*)(&asConstructStats[psTempl->asParts[COMP_CONSTRUCT]]);
                         break;
                       case DROID_REPAIR:
-                        psStats = (COMP_BASE_STATS*)(asRepairStats + psTempl->asParts[COMP_REPAIRUNIT]);
+                        psStats = (COMP_BASE_STATS*)(&asRepairStats[psTempl->asParts[COMP_REPAIRUNIT]]);
                         break;
                       //default:
                       //not interested in other types!

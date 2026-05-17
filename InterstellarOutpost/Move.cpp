@@ -659,7 +659,7 @@ void moveStopDroid(DROID* psDroid)
   PROPULSION_STATS* psPropStats;
 
   
-  psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
   
   if (psPropStats->propulsionType == LIFT)
     psDroid->sMove.Status = MOVEHOVER;
@@ -926,7 +926,7 @@ static SDWORD moveObjRadius(BASE_OBJECT* psObj)
       else
       {
         radius = psObj->sDisplay.imd->radius;
-        psBdyStats = asBodyStats + ((DROID*)psObj)->asBits[COMP_BODY].nStat;
+        psBdyStats = &asBodyStats[((DROID*)psObj)->asBits[COMP_BODY].nStat];
         switch (psBdyStats->size)
         {
           default: case SIZE_LIGHT:
@@ -2082,7 +2082,7 @@ void moveGetObstVector4(DROID* psDroid, FRACT* pX, FRACT* pY)
   SDWORD mapX, mapY, tx, ty, td;
   PROPULSION_STATS* psPropStats;
 
-  psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
   
   numObst = 0;
   dirX = MKF(0);
@@ -2314,7 +2314,7 @@ void moveGetObstVector5(DROID* psDroid, FRACT* pX, FRACT* pY)
   SDWORD mapX, mapY, tx, ty, td;
   PROPULSION_STATS* psPropStats;
 
-  psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
   
   numObst = 0;
   dirX = MKF(0);
@@ -2662,7 +2662,7 @@ SDWORD moveCalcDroidSpeed(DROID* psDroid)
   //if (psDroid->numWeaps > 0 && psDroid->asWeaps[0].lastFired + FOM_MOVEPAUSE > gameTime)
   if (psDroid->asWeaps[0].nStat > 0 && psDroid->asWeaps[0].lastFired + FOM_MOVEPAUSE > gameTime)
   {
-    psWStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+    psWStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
     if (psWStats->fireOnMove == FOM_NO)
       speed = 0;
   }
@@ -2967,7 +2967,7 @@ void moveUpdateGroundModel(DROID* psDroid, SDWORD speed, SDWORD direction)
   static FRACT whlTurn = FRACTCONST(1, 1);		//1.0f;
   static FRACT trkTurn = FRACTCONST(1, 1);		//1.0f;
 
-  psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
   switch (psPropStats->propulsionType)
   {
     case HOVER:
@@ -3377,7 +3377,7 @@ void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, uin
     return;
   }
 
-  psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
   
   /* do vertical movement */
   if (psPropStats->propulsionType == JUMP)
@@ -3567,7 +3567,7 @@ void movePlayAudio(DROID* psDroid, BOOL bStarted, BOOL bStoppedBefore, SDWORD iM
   AUDIO_CALLBACK pAudioCallback = nullptr;
 
   /* get prop stats */
-  psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
   propType = psPropStats->propulsionType;
   psPropType = &asPropulsionTypes[propType];
 
@@ -3669,7 +3669,7 @@ void moveUpdateDroid(DROID* psDroid)
   //	ASSERT_TEXT(psDroid->x != 0 && psDroid->y != 0,
   //		"moveUpdateUnit: unit at (0,0)"));
 
-  psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
   
   //	if(driveModeActive()) {
   //		driveUpdateDroid(psDroid);
