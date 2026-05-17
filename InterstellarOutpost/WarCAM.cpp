@@ -22,7 +22,7 @@
 
 #define MIN_TRACK_HEIGHT 16
 
-extern BOOL bTrackingTransporter;
+extern bool bTrackingTransporter;
 
 static UDWORD testAngle = 250;
 /* Holds all the details of our camera */
@@ -35,7 +35,7 @@ static SDWORD warCamLogoRotation;
 static BASE_OBJECT radarTarget;
 
 /* Do we trun to face when doing a radar jump? */
-static BOOL bRadarAllign;
+static bool bRadarAllign;
 
 /* How far we track relative to the droids location - direction matters */
 SDWORD camDroidXOffset;
@@ -63,26 +63,26 @@ void updateCameraRotationVelocity(uint8_t update);
 void updateCameraRotationPosition(uint8_t update);
 
 void initWarCam(void);
-BOOL processWarCam(void);
-void setWarCamActive(BOOL status);
+bool processWarCam(void);
+void setWarCamActive(bool status);
 BASE_OBJECT* camFindTarget(void);
 void camAllignWithTarget(BASE_OBJECT* psTarget);
-BOOL camTrackCamera(void);
+bool camTrackCamera(void);
 void camSwitchOff(void);
-BOOL getWarCamStatus(void);
+bool getWarCamStatus(void);
 void camToggleInfo(void);
 void setUpRadarTarget(SDWORD x, SDWORD y);
 void requestRadarTrack(SDWORD x, SDWORD y);
-BOOL getRadarTrackingStatus(void);
+bool getRadarTrackingStatus(void);
 UDWORD getPositionMagnitude(void);
 UDWORD getRotationMagnitude(void);
 void toggleRadarAllignment(void);
 void camInformOfRotation(iVector* rotation);
 void processLeaderSelection(void);
-SDWORD getAverageTrackAngle(BOOL bCheckOnScreen);
-SDWORD getGroupAverageTrackAngle(UDWORD groupNumber, BOOL bCheckOnScreen);
+SDWORD getAverageTrackAngle(bool bCheckOnScreen);
+SDWORD getGroupAverageTrackAngle(UDWORD groupNumber, bool bCheckOnScreen);
 void getTrackingConcerns(SDWORD* x, SDWORD* y, SDWORD* z);
-void getGroupTrackingConcerns(SDWORD* x, SDWORD* y, SDWORD* z, UDWORD groupNumber, BOOL bOnScreen);
+void getGroupTrackingConcerns(SDWORD* x, SDWORD* y, SDWORD* z, UDWORD groupNumber, bool bOnScreen);
 
 UDWORD getNumDroidsSelected(void);
 
@@ -92,10 +92,10 @@ UDWORD getNumDroidsSelected(void);
 FRACT accelConstant, velocityConstant, rotAccelConstant, rotVelocityConstant;
 
 /* How much info do you want when tracking a droid - this toggles full stat info */
-static BOOL bFullInfo = FALSE;
+static bool bFullInfo = false;
 
 /* Are we requesting a new track to start that is a radar (location) track? */
-static BOOL bRadarTrackingRequested = FALSE;
+static bool bRadarTrackingRequested = false;
 
 /* World coordinates for a radar track/jump */
 	
@@ -108,7 +108,7 @@ static iVector oldPosition, oldRotation;
 /* The fraction of a second that the last game frame took */
 static FRACT fraction;
 
-static BOOL OldViewValid;
+static bool OldViewValid;
 
 //-----------------------------------------------------------------------------------
 /* Sets the camera to inactive to begin with */
@@ -129,7 +129,7 @@ void initWarCam(void)
   /* Offset from droid's world coords */
   camDroidXOffset = CAM_DEFAULT_X_OFFSET;
   camDroidYOffset = CAM_DEFAULT_Y_OFFSET;
-  OldViewValid = FALSE;
+  OldViewValid = false;
 }
 
 // Just turn it off.
@@ -144,14 +144,14 @@ void CancelWarCam(void)
 }
 
 /* Updates the camera position/angle along with the object movement */
-BOOL processWarCam(void)
+bool processWarCam(void)
 {
   BASE_OBJECT* foundTarget;
-  BOOL Status = TRUE;
+  bool Status = true;
 
   /* Get out if the camera isn't active */
   if (trackingCamera.status == CAM_INACTIVE)
-    return (TRUE);
+    return (true);
 
   /* Calculate fraction of a second for last game frame */
   fraction = (MAKEFRACT(frameTime2) / MAKEFRACT(GAME_TICKS_PER_SEC));
@@ -202,7 +202,7 @@ BOOL processWarCam(void)
         camSwitchOff();
     /* Switch to inactive mode */
       trackingCamera.status = CAM_INACTIVE;
-      Status = FALSE;
+      Status = false;
       break;
     default: Fatal("Weirdy status for tracking Camera");
       break;
@@ -213,12 +213,12 @@ BOOL processWarCam(void)
 //-----------------------------------------------------------------------------------
 
 /* Flips states for camera active */
-void setWarCamActive(BOOL status)
+void setWarCamActive(bool status)
 {
   DebugTrace("setWarCamActive({})\n", status);
 
   /* We're trying to switch it on */
-  if (status == TRUE)
+  if (status == true)
   {
     /* If it's not inactive then it's already in use - so return */
     /* We're tracking a droid */
@@ -268,7 +268,7 @@ BASE_OBJECT* camFindTarget(void)
   if (bRadarTrackingRequested)
   {
     setUpRadarTarget(radarX, radarY);
-    bRadarTrackingRequested = FALSE;
+    bRadarTrackingRequested = false;
     return (&radarTarget);
   }
 
@@ -305,7 +305,7 @@ void camAllignWithTarget(BASE_OBJECT* psTarget)
 
   /* Store away when we started */
   trackingCamera.lastUpdate = gameTime2;
-  OldViewValid = TRUE;
+  OldViewValid = true;
 }
 
 //-----------------------------------------------------------------------------------
@@ -323,13 +323,13 @@ void updateCameraAcceleration(uint8_t update)
   SDWORD angle = fabs(((g_player.r.x / 182) % 90));
   angle = 90 - angle;
 
-  BOOL bFlying = FALSE;
+  bool bFlying = false;
   if (trackingCamera.target->type == OBJ_DROID)
   {
     DROID* psDroid = (DROID*)trackingCamera.target;
     PROPULSION_STATS* psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
     if (psPropStats->propulsionType == LIFT)
-      bFlying = TRUE;
+      bFlying = true;
   }
   /*	This is where we check what it is we're tracking. 
     Were we to track a building or location - this is
@@ -346,9 +346,9 @@ void updateCameraAcceleration(uint8_t update)
     if (getNumDroidsSelected() > 2)
     {
       if (trackingCamera.target->selected)
-        multiAngle = getAverageTrackAngle(TRUE);
+        multiAngle = getAverageTrackAngle(true);
       else
-        multiAngle = getGroupAverageTrackAngle(trackingCamera.target->group,TRUE);
+        multiAngle = getGroupAverageTrackAngle(trackingCamera.target->group,true);
       xBehind = static_cast<int>(camDroidYOffset * SINd(multiAngle));
       yBehind = static_cast<int>(camDroidXOffset * COSd(multiAngle));
     }
@@ -374,7 +374,7 @@ void updateCameraAcceleration(uint8_t update)
     if (trackingCamera.target->selected)
       getTrackingConcerns(&xConcern, &yConcern, &zConcern);
     else
-      getGroupTrackingConcerns(&xConcern, &yConcern, &zConcern, trackingCamera.target->group,TRUE);
+      getGroupTrackingConcerns(&xConcern, &yConcern, &zConcern, trackingCamera.target->group,true);
 
     yConcern += angle * 5;
   }
@@ -451,13 +451,13 @@ void updateCameraVelocity(uint8_t update)
 
 void updateCameraPosition(uint8_t update)
 {
-  BOOL bFlying = FALSE;
+  bool bFlying = false;
   if (trackingCamera.target->type == OBJ_DROID)
   {
     DROID* psDroid = (DROID*)(trackingCamera.target);
     PROPULSION_STATS* psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
     if (psPropStats->propulsionType == LIFT)
-      bFlying = TRUE;
+      bFlying = true;
   }
   /* See above */
 
@@ -483,22 +483,22 @@ void updateCameraRotationAcceleration(uint8_t update)
   FRACT separation;
   DROID* psDroid;
   SDWORD pitch;
-  BOOL bGotFlying = FALSE;
+  bool bGotFlying = false;
   SDWORD xPos, yPos, zPos;
 
-  BOOL bTooLow = FALSE;
+  bool bTooLow = false;
   if (trackingCamera.target->type == OBJ_DROID)
   {
     psDroid = (DROID*)(trackingCamera.target);
     PROPULSION_STATS* psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
     if (psPropStats->propulsionType == LIFT)
     {
-      bGotFlying = TRUE;
+      bGotFlying = true;
       UDWORD droidHeight = psDroid->z;
       UDWORD mapHeight = map_Height(psDroid->x, psDroid->y);
       UDWORD difHeight = fabs(droidHeight - mapHeight);
       if (difHeight < MIN_TRACK_HEIGHT)
-        bTooLow = TRUE;
+        bTooLow = true;
     }
   }
 
@@ -510,9 +510,9 @@ void updateCameraRotationAcceleration(uint8_t update)
     if (getNumDroidsSelected() > 2 && trackingCamera.target->type == OBJ_DROID)
     {
       if (trackingCamera.target->selected)
-        yConcern = DEG(getAverageTrackAngle(FALSE));//DEG(trackingCamera.target->direction);	
+        yConcern = DEG(getAverageTrackAngle(false));//DEG(trackingCamera.target->direction);	
       else
-        yConcern = DEG(getGroupAverageTrackAngle(trackingCamera.target->group,FALSE));//DEG(trackingCamera.target->direction);	
+        yConcern = DEG(getGroupAverageTrackAngle(trackingCamera.target->group,false));//DEG(trackingCamera.target->direction);	
     }
     else
       yConcern = DEG(trackingCamera.target->direction);
@@ -541,9 +541,9 @@ void updateCameraRotationAcceleration(uint8_t update)
       psDroid = (DROID*)(trackingCamera.target);
       getTrackingConcerns(&xPos, &yPos, &zPos);
       if (trackingCamera.target->selected)
-        getBestPitchToEdgeOfGrid(xPos, zPos, 360 - ((getAverageTrackAngle(TRUE) + 180) % 360), &pitch);
+        getBestPitchToEdgeOfGrid(xPos, zPos, 360 - ((getAverageTrackAngle(true) + 180) % 360), &pitch);
       else
-        getBestPitchToEdgeOfGrid(xPos, zPos, 360 - ((getGroupAverageTrackAngle(trackingCamera.target->group,TRUE) + 180) % 360), &pitch);
+        getBestPitchToEdgeOfGrid(xPos, zPos, 360 - ((getGroupAverageTrackAngle(trackingCamera.target->group,true) + 180) % 360), &pitch);
       if (pitch < 14)
         pitch = 14;
       xConcern = DEG(-pitch);
@@ -628,22 +628,22 @@ void updateCameraRotationPosition(uint8_t update)
     trackingCamera.rotation.z += (trackingCamera.rotVel.z * fraction);
 }
 
-BOOL nearEnough(void)
+bool nearEnough(void)
 {
-  BOOL retVal = FALSE;
+  bool retVal = false;
 
   SDWORD xPos = g_player.p.x + (VISIBLE_XTILES * TILE_UNITS) / 2;
   SDWORD yPos = g_player.p.z + (VISIBLE_YTILES * TILE_UNITS) / 2;
 
   if ((fabs(xPos - trackingCamera.target->x) <= 256) && (fabs(yPos - trackingCamera.target->y) <= 256))
-    retVal = TRUE;
+    retVal = true;
   return (retVal);
 }
 
 /* Updates the viewpoint according to the object being tracked */
-BOOL camTrackCamera(void)
+bool camTrackCamera(void)
 {
-  BOOL bFlying = FALSE;
+  bool bFlying = false;
 
   /* Update the acceleration,velocity and position of the camera for movement */
   updateCameraAcceleration(CAM_ALL);
@@ -659,7 +659,7 @@ BOOL camTrackCamera(void)
     DROID* psDroid = (DROID*)(trackingCamera.target);
     PROPULSION_STATS* psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
     if (psPropStats->propulsionType == LIFT)
-      bFlying = TRUE;
+      bFlying = true;
   }
 
   if (bRadarAllign || trackingCamera.target->type == OBJ_DROID)
@@ -725,7 +725,7 @@ BOOL camTrackCamera(void)
     if (getRotationMagnitude() < 10000)
       if (nearEnough() && getPositionMagnitude() < 60)
         camToggleStatus();
-  return (TRUE);
+  return (true);
 }
 
 //-----------------------------------------------------------------------------------
@@ -770,7 +770,7 @@ void processLeaderSelection(void)
   else
     leaderClass = LEADER_STATIC;
 
-  BOOL bSuccess = FALSE;
+  bool bSuccess = false;
   UDWORD bestSoFar = UDWORD_MAX;
   switch (leaderClass)
   {
@@ -784,7 +784,7 @@ void processLeaderSelection(void)
             if (dif < bestSoFar)
             {
               bestSoFar = dif;
-              bSuccess = TRUE;
+              bSuccess = true;
               psNew = psDroid;
             }
           }
@@ -799,7 +799,7 @@ void processLeaderSelection(void)
             if (dif < bestSoFar)
             {
               bestSoFar = dif;
-              bSuccess = TRUE;
+              bSuccess = true;
               psNew = psDroid;
             }
           }
@@ -814,7 +814,7 @@ void processLeaderSelection(void)
             if (dif < bestSoFar)
             {
               bestSoFar = dif;
-              bSuccess = TRUE;
+              bSuccess = true;
               psNew = psDroid;
             }
           }
@@ -829,7 +829,7 @@ void processLeaderSelection(void)
             if (dif < bestSoFar)
             {
               bestSoFar = dif;
-              bSuccess = TRUE;
+              bSuccess = true;
               psNew = psDroid;
             }
           }
@@ -854,7 +854,7 @@ DROID* getTrackingDroid(void)
 }
 
 //-----------------------------------------------------------------------------------
-SDWORD getGroupAverageTrackAngle(UDWORD groupNumber, BOOL bCheckOnScreen)
+SDWORD getGroupAverageTrackAngle(UDWORD groupNumber, bool bCheckOnScreen)
 {
   FRACT yTotal;
   FRACT averageAngleFloat;
@@ -870,7 +870,7 @@ SDWORD getGroupAverageTrackAngle(UDWORD groupNumber, BOOL bCheckOnScreen)
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
     /* Is he worth considering? */
     if (psDroid->group == groupNumber)
-      if (bCheckOnScreen ? droidOnScreen(psDroid, DISP_WIDTH() / 6) : TRUE)
+      if (bCheckOnScreen ? droidOnScreen(psDroid, DISP_WIDTH() / 6) : true)
       {
         droidCount++;
         averageAngle += psDroid->direction;
@@ -892,7 +892,7 @@ SDWORD getGroupAverageTrackAngle(UDWORD groupNumber, BOOL bCheckOnScreen)
 }
 
 //-----------------------------------------------------------------------------------
-SDWORD getAverageTrackAngle(BOOL bCheckOnScreen)
+SDWORD getAverageTrackAngle(bool bCheckOnScreen)
 {
   FRACT yTotal;
   FRACT averageAngleFloat;
@@ -907,7 +907,7 @@ SDWORD getAverageTrackAngle(BOOL bCheckOnScreen)
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
     /* Is he worth selecting? */
     if (psDroid->selected)
-      if (bCheckOnScreen ? droidOnScreen(psDroid, DISP_WIDTH() / 6) : TRUE)
+      if (bCheckOnScreen ? droidOnScreen(psDroid, DISP_WIDTH() / 6) : true)
       {
         droidCount++;
         averageAngle += psDroid->direction;
@@ -963,7 +963,7 @@ void getTrackingConcerns(SDWORD* x, SDWORD* y, SDWORD* z)
 }
 
 //-----------------------------------------------------------------------------------
-void getGroupTrackingConcerns(SDWORD* x, SDWORD* y, SDWORD* z, UDWORD groupNumber, BOOL bOnScreen)
+void getGroupTrackingConcerns(SDWORD* x, SDWORD* y, SDWORD* z, UDWORD groupNumber, bool bOnScreen)
 {
   SDWORD yTotals, zTotals;
   UDWORD count;
@@ -972,7 +972,7 @@ void getGroupTrackingConcerns(SDWORD* x, SDWORD* y, SDWORD* z, UDWORD groupNumbe
   count = 0;
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if (psDroid->group == groupNumber)
-      if (bOnScreen ? droidOnScreen(psDroid, DISP_WIDTH() / 4) : TRUE)
+      if (bOnScreen ? droidOnScreen(psDroid, DISP_WIDTH() / 4) : true)
       {
         count++;
         xTotals += psDroid->x;
@@ -1001,13 +1001,13 @@ void camSwitchOff(void)
 //-----------------------------------------------------------------------------------
 
 /* Returns whether or not the tracking camera is active */
-BOOL getWarCamStatus(void)
+bool getWarCamStatus(void)
 {
   /* Is it switched off? */
   if (trackingCamera.status == CAM_INACTIVE)
-    return (FALSE);
+    return (false);
   /* Tracking is ON */
-  return (TRUE);
+  return (true);
 }
 
 //-----------------------------------------------------------------------------------
@@ -1018,10 +1018,10 @@ void camToggleStatus(void)
   /* If it's off */
   if (trackingCamera.status == CAM_INACTIVE)
     /* Switch it on */
-    setWarCamActive(TRUE);
+    setWarCamActive(true);
   else
     /* Otherwise, switch it off */
-    setWarCamActive(FALSE);
+    setWarCamActive(false);
 }
 
 /*	Flips on/off whether we print out full info about the droid being tracked.
@@ -1050,24 +1050,24 @@ void requestRadarTrack(SDWORD x, SDWORD y)
 {
   radarX = static_cast<SWORD>(x);
   radarY = static_cast<SWORD>(y);
-  bRadarTrackingRequested = TRUE;
+  bRadarTrackingRequested = true;
   trackingCamera.status = CAM_REQUEST;
   processWarCam();
 }
 
 /* Returns whether we're presently tracking to a new _location_ */
-BOOL getRadarTrackingStatus(void)
+bool getRadarTrackingStatus(void)
 {
-  BOOL retVal;
+  bool retVal;
 
   if (trackingCamera.status == CAM_INACTIVE)
-    retVal = FALSE;
+    retVal = false;
   else
   {
     if (trackingCamera.target && trackingCamera.target->type == OBJ_TARGET)
-      retVal = TRUE;
+      retVal = true;
     else
-      retVal = FALSE;
+      retVal = false;
   }
   return (retVal);
 }

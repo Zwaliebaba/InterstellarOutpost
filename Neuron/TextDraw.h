@@ -44,7 +44,7 @@ enum
 // Inserts a space before the first word in the string, usefull when use FTEXT_LEFTJUSTIFYAPPEND
 #define	FTEXTF_INSERT_SPACE_ON_APPEND	4
 
-UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Width, UDWORD Justify, BOOL DrawBack);
+UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Width, UDWORD Justify, bool DrawBack);
 
 void pie_DrawText(const char* string, UDWORD x, UDWORD y);
 

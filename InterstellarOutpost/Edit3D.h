@@ -10,16 +10,16 @@
 using BUILDCALLBACK = void(*)(UDWORD xPos, UDWORD yPos, void* UserData);
 
 void Edit3DInitVars(void);
-BOOL found3DBuilding(UDWORD* x, UDWORD* y);
-BOOL found3DBuildLocTwo(UDWORD* px1, UDWORD* py1, UDWORD* px2, UDWORD* py2);
+bool found3DBuilding(UDWORD* x, UDWORD* y);
+bool found3DBuildLocTwo(UDWORD* px1, UDWORD* py1, UDWORD* px2, UDWORD* py2);
 void init3DBuilding(BASE_STATS* psStats, BUILDCALLBACK CallBack, void* UserData);
 void kill3DBuilding(void);
-BOOL process3DBuilding(void);
+bool process3DBuilding(void);
 
 void adjustTileHeight(MAPTILE* psTile, SDWORD adjust);
 void raiseTile(UDWORD tile3dX, UDWORD tile3dY);
 void lowerTile(UDWORD tile3dX, UDWORD tile3dY);
-BOOL inHighlight(UDWORD realX, UDWORD realY);
+bool inHighlight(UDWORD realX, UDWORD realY);
 
 struct HIGHLIGHT
 {
@@ -49,4 +49,4 @@ extern UDWORD buildState;
 extern UDWORD temp;
 
 /*returns true if the build state is not equal to BUILD3D_NONE*/
-BOOL tryingToGetLocation();
+bool tryingToGetLocation();

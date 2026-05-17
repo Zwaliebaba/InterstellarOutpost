@@ -3,7 +3,7 @@
 #include "Console.h"
 #include "Keybind.h"
 
-static BOOL bAllowCheatCodes = TRUE;
+static bool bAllowCheatCodes = true;
 
 struct CHEAT_ENTRY
 {
@@ -61,11 +61,11 @@ char* xorString(char* string)
   return (string);
 }
 
-void setCheatCodeStatus(BOOL val) { bAllowCheatCodes = val; }
+void setCheatCodeStatus(bool val) { bAllowCheatCodes = val; }
 
-BOOL getCheatCodeStatus(void) { return (bAllowCheatCodes); }
+bool getCheatCodeStatus(void) { return (bAllowCheatCodes); }
 
-BOOL attemptCheatCode(char* pName)
+bool attemptCheatCode(char* pName)
 {
   UDWORD index;
   char errorString[255];
@@ -77,17 +77,17 @@ BOOL attemptCheatCode(char* pName)
   {
     strcpy(cheatString, cheatCodes[index].pName);
     xored = xorString(cheatString);
-    if (strcmp(pName, xored) == FALSE)	// strcmp oddity
+    if (strcmp(pName, xored) == false)	// strcmp oddity
     {
       /* We've got our man... */
       cheatCodes[index].function();	// run it
       /* And get out of here */
-      return (TRUE);
+      return (true);
     }
     index++;
   }
   /* We didn't find it */
   sprintf(errorString, "%s?", pName);
   addConsoleMessage(errorString, LEFT_JUSTIFY);
-  return (FALSE);
+  return (false);
 }

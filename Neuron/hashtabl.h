@@ -36,13 +36,13 @@ struct HASHTABLE
 /* functions
  */
 
-BOOL hashTable_Create(HASHTABLE** ppsTable, UDWORD udwTableSize, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize);
+bool hashTable_Create(HASHTABLE** ppsTable, UDWORD udwTableSize, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize);
 void hashTable_Destroy(HASHTABLE* psTable);
 void hashTable_Clear(HASHTABLE* psTable);
 
 void* hashTable_GetElement(HASHTABLE* psTable);
 void hashTable_InsertElement(HASHTABLE* psTable, void* psElement, int iKey1, int iKey2);
-BOOL hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int iKey2);
+bool hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int iKey2);
 void* hashTable_FindElement(HASHTABLE* psTable, int iKey1, int iKey2);
 
 void* hashTable_GetFirst(HASHTABLE* psTable);

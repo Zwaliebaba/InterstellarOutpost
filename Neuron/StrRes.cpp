@@ -29,13 +29,13 @@ static void strresStoreString(STR_RES* psRes, const std::string& id, const std::
 }
 
 /* Initialize the string system */
-BOOL strresCreate(STR_RES** ppsRes, [[maybe_unused]] UDWORD init, [[maybe_unused]] UDWORD ext)
+bool strresCreate(STR_RES** ppsRes, [[maybe_unused]] UDWORD init, [[maybe_unused]] UDWORD ext)
 {
   STR_RES* psRes = new STR_RES();
   psRes->nextID = 0;
   *ppsRes = psRes;
 
-  return TRUE;
+  return true;
 }
 
 /* Release the id strings, but not the strings themselves,
@@ -49,7 +49,7 @@ void strresDestroy(STR_RES* psRes) { delete psRes; }
 /* Load a list of fixed string ID's - this registers the identifiers only,
  * the text for each is filled in later by strresLoad.
  */
-BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
+bool strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
 {
   for (UDWORD i = 0; i < numID; i++)
   {
@@ -64,35 +64,35 @@ BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
   if (psRes->strings.size() < psRes->nextID)
     psRes->strings.resize(psRes->nextID);
 
-  return TRUE;
+  return true;
 }
 
 /* Return the ID number for an ID string */
-BOOL strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum)
+bool strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum)
 {
   auto it = psRes->idToIndex.find(pIDStr);
   if (it == psRes->idToIndex.end())
   {
     *pIDNum = 0;
-    return FALSE;
+    return false;
   }
 
   *pIDNum = it->second;
-  return TRUE;
+  return true;
 }
 
 /* Return the stored ID string that matches the string passed in */
-BOOL strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID)
+bool strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID)
 {
   auto it = psRes->idToIndex.find(pIDStr);
   if (it == psRes->idToIndex.end())
   {
     *ppStoredID = nullptr;
-    return FALSE;
+    return false;
   }
 
   *ppStoredID = const_cast<char*>(it->first.c_str());
-  return TRUE;
+  return true;
 }
 
 /* Get the string from an ID number */
@@ -108,7 +108,7 @@ char* strresGetString(STR_RES* psRes, UDWORD id)
 }
 
 /* Load a string resource file - a flat JSON object of identifier -> text */
-BOOL strresLoad(STR_RES* psRes, const char* pData, UDWORD size)
+bool strresLoad(STR_RES* psRes, const char* pData, UDWORD size)
 {
   std::wstring text = jsonWiden(pData, size);
   JsonValue root;
@@ -116,13 +116,13 @@ BOOL strresLoad(STR_RES* psRes, const char* pData, UDWORD size)
   if (!jsonParse(text.data(), text.size(), root, error))
   {
     Fatal("strresLoad: JSON parse error: {}", jsonNarrow(error));
-    return FALSE;
+    return false;
   }
 
   if (!root.IsObject())
   {
     Fatal("strresLoad: expected a JSON object of string resources");
-    return FALSE;
+    return false;
   }
 
   for (const auto& member : root.Members())
@@ -130,13 +130,13 @@ BOOL strresLoad(STR_RES* psRes, const char* pData, UDWORD size)
     if (!member.second.IsString())
     {
       Fatal("strresLoad: value for '{}' is not a string", jsonNarrow(member.first));
-      return FALSE;
+      return false;
     }
 
     strresStoreString(psRes, jsonNarrow(member.first), jsonNarrow(member.second.AsString()));
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Return the the length of a STRING */

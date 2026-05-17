@@ -57,7 +57,7 @@ struct COMP_BASE_STATS : BASE_STATS
   UDWORD hitPoints;
   UDWORD systemPoints;
   UDWORD body;
-  BOOL design;
+  bool design;
   struct iIMDShape* pIMD;
 };
 
@@ -230,7 +230,7 @@ struct REPAIR_STATS : COMP_BASE_STATS
 {
   UDWORD repairPoints;		// How much damage is restored to Body Points 
   // and armour each Repair Cycle
-  BOOL repairArmour;		// whether armour can be repaired or not
+  bool repairArmour;		// whether armour can be repaired or not
   UDWORD location;			// specifies whether the Repair is default or for the Turret
   UDWORD time;				// time delay for repair cycle
   struct iIMDShape* pMountGraphic;		// The turret mount to use
@@ -275,7 +275,7 @@ struct WEAPON_STATS : COMP_BASE_STATS
   uint8_t facePlayer;			// flag to make the (explosion) effect face the player when drawn
   uint8_t faceInFlight;		// flag to make the inflight effect face the player when drawn
   uint8_t effectSize;			// size of the effect 100 = normal, 50 = half etc
-  BOOL lightWorld;			// flag to indicate whether the effect lights up the world
+  bool lightWorld;			// flag to indicate whether the effect lights up the world
   uint8_t surfaceToAir;		// indicates how good in the air - SHOOT_ON_GROUND, SHOOT_IN_AIR or both
   uint8_t vtolAttackRuns;		// number of attack runs a VTOL droid can do with this weapon
 

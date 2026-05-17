@@ -27,23 +27,23 @@ struct PLAYER_AI
 {
   DROID* psAttackGrp;		// The group of droids that have been built to attack the player
   UDWORD groupPoints;
-  BOOL building;			// Whether the player is building an attack group
+  bool building;			// Whether the player is building an attack group
 };
 
 PLAYER_AI* asPlayerAI;
 
 /* Initialize the player AI system */
-BOOL playerInitialize(void)
+bool playerInitialize(void)
 {
   asPlayerAI = static_cast<PLAYER_AI*>(malloc(sizeof(PLAYER_AI) * MAX_PLAYERS));
   if (!asPlayerAI)
   {
     Fatal("Out of memory");
-    return FALSE;
+    return false;
   }
   memset(asPlayerAI, 0, sizeof(PLAYER_AI) * MAX_PLAYERS);
 
-  return TRUE;
+  return true;
 }
 
 /* Reset the player AI after a load game */

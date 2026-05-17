@@ -26,7 +26,7 @@ using CLEAR_MODE = enum CLEAR_MODE
  *	Global ProtoTypes
  */
 
-BOOL pie_Initialize(SDWORD mode);
+bool pie_Initialize(SDWORD mode);
 void pie_ShutDown(void);
 void pie_ScreenFlip(CLEAR_MODE ClearMode);
 void pie_GlobalRenderBegin();

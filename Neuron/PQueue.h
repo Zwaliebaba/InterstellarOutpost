@@ -23,16 +23,16 @@ struct QUEUE
   QUEUE_CLEAR_FUNC pfClearFunc;
 };
 
-BOOL queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR_FUNC pfClearFunc);
+bool queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR_FUNC pfClearFunc);
 void queue_Destroy(QUEUE* pQueue);
 void queue_Clear(QUEUE* pQueue);
 
 void queue_Enqueue(QUEUE* pQueue, void* psElement, int iPriority);
 void* queue_Dequeue(QUEUE* pQueue);
 QUEUE_NODE* queue_FindElement(QUEUE* pQueue, void* psElement);
-BOOL queue_RemoveElement(QUEUE* pQueue, void* psElement);
+bool queue_RemoveElement(QUEUE* pQueue, void* psElement);
 void* queue_GetHead(QUEUE* pQueue);
 void* queue_GetNext(QUEUE* pQueue);
-BOOL queue_RemoveCurrent(QUEUE* pQueue);
-BOOL queue_RemoveNode(QUEUE* pQueue, QUEUE_NODE* psNode);
+bool queue_RemoveCurrent(QUEUE* pQueue);
+bool queue_RemoveNode(QUEUE* pQueue, QUEUE_NODE* psNode);
 SDWORD queue_GetFreeElements(QUEUE* pQueue);

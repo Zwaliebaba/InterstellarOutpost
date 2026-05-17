@@ -41,18 +41,18 @@ static SWORD DrivingAudioTrack = -1;		// Which hardware channel are we using for
 #define MAX_IDLE	(GAME_TICKS_PER_SEC*60)	// Start to orbit if idle for 60 seconds.
 
 DROID* psDrivenDroid = nullptr;		// The droid that's being driven.
-static BOOL bDriveMode = FALSE;
+static bool bDriveMode = false;
 static SDWORD driveDir;					// Driven droid's direction.
 static SDWORD driveSpeed;				// Driven droid's speed.
 static int driveBumpTime;				// Time that followers get a kick up the ass.
-static BOOL DoFollowRangeCheck = TRUE;
-static BOOL AllInRange = TRUE;
-static BOOL ClearFollowRangeCheck = FALSE;
-static BOOL DriveControlEnabled = FALSE;
-static BOOL DriveInterfaceEnabled = FALSE;
+static bool DoFollowRangeCheck = true;
+static bool AllInRange = true;
+static bool ClearFollowRangeCheck = false;
+static bool DriveControlEnabled = false;
+static bool DriveInterfaceEnabled = false;
 static UDWORD IdleTime;
-static BOOL TacticalActive = FALSE;
-static BOOL WasDriving = FALSE;
+static bool TacticalActive = false;
+static bool WasDriving = false;
 
 enum
 {
@@ -61,51 +61,51 @@ enum
 };
 
 UWORD ControlMode = CONTROLMODE_DRIVE;
-BOOL TargetFeatures = FALSE;
+bool TargetFeatures = false;
 
 // Intialise drive statics, call with TRUE if coming from frontend, FALSE if
 // coming from a mission.
 //
-void driveInitVars(BOOL Restart)
+void driveInitVars(bool Restart)
 {
   if (WasDriving && !Restart)
   {
     DebugTrace("driveInitVars: WasDriving\n");
     DrivingAudioTrack = -1;
     psDrivenDroid = nullptr;
-    DoFollowRangeCheck = TRUE;
-    ClearFollowRangeCheck = FALSE;
-    bDriveMode = FALSE;
-    DriveControlEnabled = TRUE;	//FALSE;
-    DriveInterfaceEnabled = FALSE;	//TRUE;
-    TacticalActive = FALSE;
+    DoFollowRangeCheck = true;
+    ClearFollowRangeCheck = false;
+    bDriveMode = false;
+    DriveControlEnabled = true;	//FALSE;
+    DriveInterfaceEnabled = false;	//TRUE;
+    TacticalActive = false;
     ControlMode = CONTROLMODE_DRIVE;
-    TargetFeatures = FALSE;
+    TargetFeatures = false;
   }
   else
   {
     DebugTrace("driveInitVars: Driving\n");
     DrivingAudioTrack = -1;
     psDrivenDroid = nullptr;
-    DoFollowRangeCheck = TRUE;
-    ClearFollowRangeCheck = FALSE;
-    bDriveMode = FALSE;
-    DriveControlEnabled = TRUE;	//FALSE;
-    DriveInterfaceEnabled = FALSE;
-    TacticalActive = FALSE;
+    DoFollowRangeCheck = true;
+    ClearFollowRangeCheck = false;
+    bDriveMode = false;
+    DriveControlEnabled = true;	//FALSE;
+    DriveInterfaceEnabled = false;
+    TacticalActive = false;
     ControlMode = CONTROLMODE_DRIVE;
-    TargetFeatures = FALSE;
-    WasDriving = FALSE;
+    TargetFeatures = false;
+    WasDriving = false;
   }
 }
 
-void setDrivingStatus(BOOL val) { bDriveMode = val; }
+void setDrivingStatus(bool val) { bDriveMode = val; }
 
-BOOL getDrivingStatus(void) { return (bDriveMode); }
+bool getDrivingStatus(void) { return (bDriveMode); }
 
 // Start droid driving mode.
 //
-BOOL StartDriverMode(DROID* psOldDroid)
+bool StartDriverMode(DROID* psOldDroid)
 {
   DROID* psLastDriven;
 
@@ -141,18 +141,18 @@ BOOL StartDriverMode(DROID* psOldDroid)
   if (psDrivenDroid == nullptr)
   {
     psLastDriven = nullptr;
-    psDrivenDroid = intGotoNextDroidType(nullptr, DROID_ANY,TRUE);
+    psDrivenDroid = intGotoNextDroidType(nullptr, DROID_ANY,true);
 
     // If it's the same droid then try again
     if (psDrivenDroid == psOldDroid)
-      psDrivenDroid = intGotoNextDroidType(nullptr, DROID_ANY,TRUE);
+      psDrivenDroid = intGotoNextDroidType(nullptr, DROID_ANY,true);
 
     if (psDrivenDroid == psOldDroid)
       psDrivenDroid = nullptr;
 
     // If it failed then try for a transporter.
     if (psDrivenDroid == nullptr)
-      psDrivenDroid = intGotoNextDroidType(nullptr, DROID_TRANSPORTER,TRUE);
+      psDrivenDroid = intGotoNextDroidType(nullptr, DROID_TRANSPORTER,true);
 
     //		DBPRINTF(("Selected a new driven droid : %p\n",psDrivenDroid));
   }
@@ -162,15 +162,15 @@ BOOL StartDriverMode(DROID* psOldDroid)
     driveDir = psDrivenDroid->direction % 360;
     driveSpeed = 0;
     driveBumpTime = gameTime;
-    setDrivingStatus(TRUE);
+    setDrivingStatus(true);
 
     if (DriveInterfaceEnabled)
     {
       DebugTrace("Interface enabled1 ! Disabling drive control\n");
-      DriveControlEnabled = FALSE;
+      DriveControlEnabled = false;
     }
     else
-      DriveControlEnabled = TRUE;
+      DriveControlEnabled = true;
 
     if (psLastDriven != psDrivenDroid)
     {
@@ -178,10 +178,10 @@ BOOL StartDriverMode(DROID* psOldDroid)
       camAllignWithTarget((BASE_OBJECT*)psDrivenDroid);
     }
 
-    return TRUE;
+    return true;
   }
 
-  return FALSE;
+  return false;
 }
 
 void StopEngineNoise(void)
@@ -224,15 +224,15 @@ void StopDriverMode(void)
       }
   }
 
-  setDrivingStatus(FALSE);
-  DriveControlEnabled = FALSE;
+  setDrivingStatus(false);
+  DriveControlEnabled = false;
 }
 
 // Call this whenever a droid gets killed or removed.
 // returns TRUE if ok, returns FALSE if resulted in driving mode being stopped, ie could'nt find
 // a selected droid to drive.
 //
-BOOL driveDroidKilled(DROID* psDroid)
+bool driveDroidKilled(DROID* psDroid)
 {
   //	DROID *NewDroid;
 
@@ -248,18 +248,18 @@ BOOL driveDroidKilled(DROID* psDroid)
       DeSelectDroid(psDroid);
 
       if (!StartDriverMode(psDroid))
-        return FALSE;
+        return false;
     }
 
-  return TRUE;
+  return true;
 }
 
-BOOL driveDroidIsBusy(DROID* psDroid)
+bool driveDroidIsBusy(DROID* psDroid)
 {
   if (DroidIsBuilding(psDroid) || DroidGoingToBuild(psDroid) || DroidIsDemolishing(psDroid))
-    return TRUE;
+    return true;
 
-  return FALSE;
+  return false;
 }
 
 // Call whenever the selections change to re initialise drive mode.
@@ -283,11 +283,11 @@ void driveSelectionChanged(void)
 void driveNextDriver(void)
 {
   // Start from the current driven droid.
-  BOOL bReachedDriven = FALSE;
+  bool bReachedDriven = false;
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     if (psDroid == psDrivenDroid)
-      bReachedDriven = TRUE;
+      bReachedDriven = true;
     if (!bReachedDriven)
       continue;
     if ((psDroid->selected) && (psDroid != psDrivenDroid))
@@ -323,13 +323,13 @@ void driveNextDriver(void)
   // No other selected droids found. Oh well...
 }
 
-static BOOL driveControl(DROID* psDroid)
+static bool driveControl(DROID* psDroid)
 {
-  BOOL Input = FALSE;
+  bool Input = false;
   SDWORD MaxSpeed = moveCalcDroidSpeed(psDroid);
 
   if (!DriveControlEnabled)
-    return FALSE;
+    return false;
 
   if (keyPressed(KEY_N))
     driveNextDriver();
@@ -337,14 +337,14 @@ static BOOL driveControl(DROID* psDroid)
   if (keyDown(KEY_LEFTARROW))
   {
     driveDir += DRIVE_TURNSPEED;
-    Input = TRUE;
+    Input = true;
   }
   else if (keyDown(KEY_RIGHTARROW))
   {
     driveDir -= DRIVE_TURNSPEED;
     if (driveDir < 0)
       driveDir += 360;
-    Input = TRUE;
+    Input = true;
   }
 
   driveDir = driveDir % 360;
@@ -363,7 +363,7 @@ static BOOL driveControl(DROID* psDroid)
       if (driveSpeed > 0)
         driveSpeed = 0;
     }
-    Input = TRUE;
+    Input = true;
   }
   else if (keyDown(KEY_DOWNARROW))
   {
@@ -379,7 +379,7 @@ static BOOL driveControl(DROID* psDroid)
       if (driveSpeed < 0)
         driveSpeed = 0;
     }
-    Input = TRUE;
+    Input = true;
   }
   else
   {
@@ -400,12 +400,12 @@ static BOOL driveControl(DROID* psDroid)
   return Input;
 }
 
-static BOOL driveInDriverRange(DROID* psDroid)
+static bool driveInDriverRange(DROID* psDroid)
 {
   if ((fabs(psDroid->x - psDrivenDroid->x) < FOLLOW_STOP_RANGE) && (fabs(psDroid->y - psDrivenDroid->y) < FOLLOW_STOP_RANGE))
-    return TRUE;
+    return true;
 
-  return FALSE;
+  return false;
 }
 
 static void driveMoveFollower(DROID* psDroid)
@@ -430,7 +430,7 @@ static void driveMoveFollower(DROID* psDroid)
     if (driveInDriverRange(psDroid))
       psDroid->sMove.Status = MOVEINACTIVE;
     else
-      AllInRange = FALSE;
+      AllInRange = false;
   }
 }
 
@@ -449,7 +449,7 @@ void driveUpdate(void)
 {
   PROPULSION_STATS* psPropStats;
 
-  AllInRange = TRUE;
+  AllInRange = true;
 
   if (DirectControl)
   {
@@ -463,7 +463,7 @@ void driveUpdate(void)
       //send some sort of message when droids stopo and get inrange.
 
       // Check the driven droid is still selected
-      if (psDrivenDroid->selected == FALSE)
+      if (psDrivenDroid->selected == false)
       {
         // if it's not then reset the driving system.
         driveSelectionChanged();
@@ -481,7 +481,7 @@ void driveUpdate(void)
           driveDir = psDrivenDroid->direction % 360;
         }
 
-        DoFollowRangeCheck = TRUE;
+        DoFollowRangeCheck = true;
       }
 
       // Is the driven droid under user control?
@@ -504,7 +504,7 @@ void driveUpdate(void)
       }
 
       if (AllInRange)
-        DoFollowRangeCheck = FALSE;
+        DoFollowRangeCheck = false;
 
       if (driveBumpTime < gameTime)
         // Send next order in 1 second.
@@ -515,7 +515,7 @@ void driveUpdate(void)
 #ifdef DRIVEFIXED
       // Start driving
       //DBPRINTF(("StartDriveMode\n");
-      if (StartDriverMode(nullptr) == FALSE)
+      if (StartDriverMode(nullptr) == false)
       {
         //DBPRINTF(("StartObjectOrbit\n");
         //				// No droids to drive so start orbiting a structure.
@@ -547,44 +547,44 @@ void driveSetDroidMove(DROID* psDroid)
 
 // Dissable user control of droid, ie when interface is up.
 
-void driveDisableControl(void) { DriveControlEnabled = FALSE; }
+void driveDisableControl(void) { DriveControlEnabled = false; }
 
 // Enable user control of droid, ie when interface is down.
 //
-void driveEnableControl(void) { DriveControlEnabled = TRUE; }
+void driveEnableControl(void) { DriveControlEnabled = true; }
 
 // Return TRUE if drive control is enabled.
 //
-BOOL driveControlEnabled(void) { return DriveControlEnabled; }
+bool driveControlEnabled(void) { return DriveControlEnabled; }
 
 // Bring up the reticule.
 //
-void driveEnableInterface(BOOL AddReticule)
+void driveEnableInterface(bool AddReticule)
 {
   if (AddReticule)
     intAddReticule();
-  DriveInterfaceEnabled = TRUE;
+  DriveInterfaceEnabled = true;
 }
 
 // Get rid of the reticule.
 //
 void driveDisableInterface(void)
 {
-  intResetScreen(FALSE);
+  intResetScreen(false);
   intRemoveReticule();
-  DriveInterfaceEnabled = FALSE;
+  DriveInterfaceEnabled = false;
 }
 
 // Get rid of the reticule.
 //
 void driveDisableInterface2(void)
 {
-  DriveInterfaceEnabled = FALSE;
+  DriveInterfaceEnabled = false;
 }
 
 // Return TRUE if the reticule is up.
 //
-BOOL driveInterfaceEnabled(void) { return DriveInterfaceEnabled; }
+bool driveInterfaceEnabled(void) { return DriveInterfaceEnabled; }
 
 // Check for and process a user request for a new target.
 //
@@ -602,14 +602,14 @@ void driveProcessAquireButton(void)
 void driveStartBuild(void)
 {
   intRemoveReticule();
-  DriveInterfaceEnabled = FALSE;
+  DriveInterfaceEnabled = false;
   driveEnableControl();
 }
 
 void driveStartDemolish(void)
 {
   intRemoveReticule();
-  DriveInterfaceEnabled = FALSE;
+  DriveInterfaceEnabled = false;
   driveEnableControl();
 }
 
@@ -619,22 +619,22 @@ void driveStopBuild(void) {}
 
 // Return TRUE if all the conditions for allowing user control of the droid are met.
 //
-BOOL driveAllowControl(void)
+bool driveAllowControl(void)
 {
   if (TacticalActive || DriveInterfaceEnabled || (!DriveControlEnabled))
   {
-    return FALSE;
+    return false;
   }
 
-  return TRUE;
+  return true;
 }
 
 // Enable Tactical order mode.
 //
 void driveEnableTactical(void)
 {
-  StartTacticalScroll(TRUE);
-  TacticalActive = TRUE;
+  StartTacticalScroll(true);
+  TacticalActive = true;
   DebugTrace("Tactical Mode Activated\n");
 }
 
@@ -648,20 +648,20 @@ void driveDisableTactical(void)
     //	MouseMovement(FALSE);
     //	SetMouseRange(0,16,16,639-16,479-16);
     //	SetMousePos(0,320,160);
-    TacticalActive = FALSE;
+    TacticalActive = false;
     DebugTrace("Tactical Mode Canceled\n");
   }
 }
 
 // Return TRUE if Tactical order mode is active.
 //
-BOOL driveTacticalActive(void) { return TacticalActive; }
+bool driveTacticalActive(void) { return TacticalActive; }
 
 void driveTacticalSelectionChanged(void)
 {
   if (TacticalActive && psDrivenDroid)
   {
-    StartTacticalScrollObj(TRUE, (BASE_OBJECT*)psDrivenDroid);
+    StartTacticalScrollObj(true, (BASE_OBJECT*)psDrivenDroid);
     DebugTrace("driveTacticalSelectionChanged\n");
   }
 }

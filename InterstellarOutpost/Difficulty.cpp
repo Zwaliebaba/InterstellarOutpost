@@ -52,7 +52,7 @@ void setDifficultyLevel(DIFFICULTY_LEVEL lev)
 /* Returns the difficulty level */
 DIFFICULTY_LEVEL getDifficultyLevel(void) { return (presDifLevel); }
 
-SDWORD modifyForDifficultyLevel(SDWORD basicVal, BOOL IsPlayer)
+SDWORD modifyForDifficultyLevel(SDWORD basicVal, bool IsPlayer)
 {
   SDWORD retVal;
 

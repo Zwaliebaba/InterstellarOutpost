@@ -3,7 +3,7 @@
 #include "DroidDef.h"
 
 /* Initialize the player AI system */
-BOOL playerInitialize(void);
+bool playerInitialize(void);
 
 /* Reset the player AI after a load game */
 void playerReset(void);

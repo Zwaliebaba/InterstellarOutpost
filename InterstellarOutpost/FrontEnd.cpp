@@ -51,18 +51,18 @@ char strTrans[MAX_STR_LENGTH];
 // iPalette			titlePalette;
 int FEFont;
 char pLevelName[MAX_LEVEL_NAME_SIZE + 1];	//256];			// vital! the wrf file to use.
-BOOL bForceEditorLoaded = FALSE;
-BOOL bUsingKeyboard = FALSE;		// to disable mouse pointer when using keys.
-BOOL bUsingSlider = FALSE;
+bool bForceEditorLoaded = false;
+bool bUsingKeyboard = false;		// to disable mouse pointer when using keys.
+bool bUsingSlider = false;
 
-static BOOL bInFastPlay = FALSE;
+static bool bInFastPlay = false;
 
 // This is used on the PSX so that things like the mission result screen
 // can know if were in the fast play game and behave a bit differently if so.
 // Currently just returns FALSE on the PC.
-BOOL GetInFastPlay(void)
+bool GetInFastPlay(void)
 {
-  return FALSE;
+  return false;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -70,27 +70,27 @@ BOOL GetInFastPlay(void)
 
 //extern W_SCREEN		*psWScreen;					//The widget screen
 
-extern BOOL firstcall;
+extern bool firstcall;
 extern IMAGEFILE* FrontImages;
 
-BOOL startMultiPlayerMenu(void);
-BOOL startOptionsMenu(void);
-BOOL startGameOptionsMenu(void);
-BOOL startGameOptions2Menu(void);
+bool startMultiPlayerMenu(void);
+bool startOptionsMenu(void);
+bool startGameOptionsMenu(void);
+bool startGameOptions2Menu(void);
 void removeTopForm(void);
 void removeBottomForm(void);
 void removeBackdrop(void);
-void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, char* txt, UDWORD attachID, BOOL* State);
+void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, char* txt, UDWORD attachID, bool* State);
 static void displayBigSlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 // Returns TRUE if escape key pressed on PC or close button pressed on Playstation.
 //
-BOOL CancelPressed(void)
+bool CancelPressed(void)
 {
   if (keyPressed(KEY_ESC))
-    return TRUE;
+    return true;
 
-  return FALSE;
+  return false;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -126,33 +126,33 @@ void changeTitleMode(tMode mode)
       startConnectionScreen();
       break;
     case FORCESELECT:
-      bUsingKeyboard = FALSE;
+      bUsingKeyboard = false;
       startForceSelect();
       break;
     case MULTIOPTION:
-      bUsingKeyboard = FALSE;
+      bUsingKeyboard = false;
       if (oldMode == MULTILIMIT)
-        startMultiOptions(TRUE);
+        startMultiOptions(true);
       else
-        startMultiOptions(FALSE);
+        startMultiOptions(false);
       break;
     case GAMEFIND:
-      bUsingKeyboard = FALSE;
+      bUsingKeyboard = false;
       startGameFind();
       break;
     case MULTILIMIT:
-      bUsingKeyboard = FALSE;
+      bUsingKeyboard = false;
       startLimitScreen();
       break;
     case KEYMAP:
-      bUsingKeyboard = FALSE;
-      startKeyMapEditor(TRUE);
+      bUsingKeyboard = false;
+      startKeyMapEditor(true);
       break;
     case STARTGAME:
     case QUIT:
     case LOADSAVEGAME:
-      bUsingKeyboard = FALSE;
-      bForceEditorLoaded = FALSE;
+      bUsingKeyboard = false;
+      bForceEditorLoaded = false;
       break;
 
     default: Fatal("Unknown title mode requested");
@@ -162,7 +162,7 @@ void changeTitleMode(tMode mode)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Title Screen
-BOOL startTitleMenu(void)
+bool startTitleMenu(void)
 {
 
   //	widgDelete(psWScreen,1);	// close reticule if it's open. MAGIC NUMBERS?
@@ -172,16 +172,16 @@ BOOL startTitleMenu(void)
   addTopForm();
   addBottomForm();
 
-  addTextButton(FRONTEND_SINGLEPLAYER,FRONTEND_POS2X,FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_SINGLE),FALSE,FALSE);
-  addTextButton(FRONTEND_MULTIPLAYER, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_MULTI),FALSE,FALSE);
-  addTextButton(FRONTEND_OPTIONS, FRONTEND_POS4X,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_OPTIONS),FALSE,FALSE);
-  addTextButton(FRONTEND_QUIT, FRONTEND_POS5X,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_QUIT),FALSE,FALSE);
+  addTextButton(FRONTEND_SINGLEPLAYER,FRONTEND_POS2X,FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_SINGLE),false,false);
+  addTextButton(FRONTEND_MULTIPLAYER, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_MULTI),false,false);
+  addTextButton(FRONTEND_OPTIONS, FRONTEND_POS4X,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_OPTIONS),false,false);
+  addTextButton(FRONTEND_QUIT, FRONTEND_POS5X,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_QUIT),false,false);
   addSideText(FRONTEND_SIDETEXT, FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDEMAIN));
 
-  return TRUE;
+  return true;
 }
 
-BOOL runTitleMenu(void)
+bool runTitleMenu(void)
 {
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
@@ -207,7 +207,7 @@ BOOL runTitleMenu(void)
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -219,9 +219,9 @@ void startSinglePlayerMenu(void)
   addTopForm();
   addBottomForm();
 
-  addTextButton(FRONTEND_NEWGAME, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_NEW),FALSE,FALSE);
+  addTextButton(FRONTEND_NEWGAME, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_NEW),false,false);
   addSideText(FRONTEND_SIDETEXT,FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDESINGLE1));
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
+  addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,true);
 }
 
 void endSinglePlayerMenu(void)
@@ -251,7 +251,7 @@ void frontEndNewGame(void)
   changeTitleMode(STARTGAME);
 }
 
-BOOL runSinglePlayerMenu(void)
+bool runSinglePlayerMenu(void)
 {
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets
 
@@ -277,13 +277,13 @@ BOOL runSinglePlayerMenu(void)
   DrawBegin();
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Multi Player Menu
 
-BOOL startMultiPlayerMenu(void)
+bool startMultiPlayerMenu(void)
 {
   addBackdrop();
   addTopForm();
@@ -291,57 +291,57 @@ BOOL startMultiPlayerMenu(void)
 
   addSideText(FRONTEND_SIDETEXT, FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDEMULTI));
 
-  addTextButton(FRONTEND_HOST, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_HOST),FALSE,FALSE);
-  addTextButton(FRONTEND_JOIN, FRONTEND_POS4X,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_JOIN),FALSE,FALSE);
+  addTextButton(FRONTEND_HOST, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_HOST),false,false);
+  addTextButton(FRONTEND_JOIN, FRONTEND_POS4X,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_JOIN),false,false);
 
 #ifdef MULTIDEMO
-  addTextButton(FRONTEND_FORCEEDIT, FRONTEND_POS5X, FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_FORCEEDIT), FALSE, TRUE);
-  addTextButton(FRONTEND_SKIRMISH, FRONTEND_POS6X, FRONTEND_POS6Y, strresGetString(psStringRes, STR_FE_SKIRMISH), FALSE, TRUE);
+  addTextButton(FRONTEND_FORCEEDIT, FRONTEND_POS5X, FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_FORCEEDIT), false, true);
+  addTextButton(FRONTEND_SKIRMISH, FRONTEND_POS6X, FRONTEND_POS6Y, strresGetString(psStringRes, STR_FE_SKIRMISH), false, true);
 #else
-  addTextButton(FRONTEND_FORCEEDIT,FRONTEND_POS5X,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_FORCEEDIT),FALSE,FALSE);
-  addTextButton(FRONTEND_SKIRMISH, FRONTEND_POS6X,FRONTEND_POS6Y, strresGetString(psStringRes, STR_FE_SKIRMISH),FALSE,FALSE);
+  addTextButton(FRONTEND_FORCEEDIT,FRONTEND_POS5X,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_FORCEEDIT),false,false);
+  addTextButton(FRONTEND_SKIRMISH, FRONTEND_POS6X,FRONTEND_POS6Y, strresGetString(psStringRes, STR_FE_SKIRMISH),false,false);
 #endif
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
+  addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,true);
 
-  return TRUE;
+  return true;
 }
 
-BOOL runMultiPlayerMenu(void)
+bool runMultiPlayerMenu(void)
 {
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
   {
     case FRONTEND_HOST:
-      ingame.bHostSetup = TRUE;
+      ingame.bHostSetup = true;
       changeTitleMode(PROTOCOL);
       break;
     case FRONTEND_JOIN:
-      ingame.bHostSetup = FALSE;
+      ingame.bHostSetup = false;
       changeTitleMode(PROTOCOL);
       break;
     case FRONTEND_FORCEEDIT:
 
       if (!bForceEditorLoaded)
       {
-        initLoadingScreen(TRUE, TRUE);
+        initLoadingScreen(true, true);
         if (!resLoad("wrf\\piestats.wrf", 501, DisplayBuffer, displayBufferSize))
-          return FALSE;
+          return false;
 
         if (!resLoad("wrf\\forcedit2.wrf", 502, DisplayBuffer, displayBufferSize))
-          return FALSE;
+          return false;
 
-        bForceEditorLoaded = TRUE;
+        bForceEditorLoaded = true;
         closeLoadingScreen();
       }
 
       changeTitleMode(FORCESELECT);
-      return TRUE;//skip draw.
+      return true;//skip draw.
       break;
 
     case FRONTEND_SKIRMISH:
-      ingame.bHostSetup = TRUE;
+      ingame.bHostSetup = true;
 
-      NETuseNetwork(FALSE);						// pretend its a multiplayer.
+      NETuseNetwork(false);						// pretend its a multiplayer.
       changeTitleMode(MULTIOPTION);
       break;
 
@@ -356,26 +356,26 @@ BOOL runMultiPlayerMenu(void)
   widgDisplayScreen(psWScreen);					// show the widgets currently running
   DrawEnd();
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Options Menu
-BOOL startOptionsMenu(void)
+bool startOptionsMenu(void)
 {
   addBackdrop();
   addTopForm();
   addBottomForm();
   addSideText(FRONTEND_SIDETEXT, FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDEOPTIONS));
-  addTextButton(FRONTEND_GAMEOPTIONS2,FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_GRAPHICS),FALSE,FALSE);
-  addTextButton(FRONTEND_GAMEOPTIONS, FRONTEND_POS4X,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_GAME),FALSE,FALSE);
-  addTextButton(FRONTEND_KEYMAP, FRONTEND_POS5X,FRONTEND_POS5Y, strresGetString(psStringRes, STR_KM_KEYMAP),FALSE,FALSE);
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
+  addTextButton(FRONTEND_GAMEOPTIONS2,FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_GRAPHICS),false,false);
+  addTextButton(FRONTEND_GAMEOPTIONS, FRONTEND_POS4X,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_GAME),false,false);
+  addTextButton(FRONTEND_KEYMAP, FRONTEND_POS5X,FRONTEND_POS5Y, strresGetString(psStringRes, STR_KM_KEYMAP),false,false);
+  addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,true);
 
-  return TRUE;
+  return true;
 }
 
-BOOL runOptionsMenu(void)
+bool runOptionsMenu(void)
 {
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
@@ -406,12 +406,12 @@ BOOL runOptionsMenu(void)
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Game Options Menu 2!
-BOOL startGameOptions2Menu(void)
+bool startGameOptions2Menu(void)
 {
   addBackdrop();
   addTopForm();
@@ -419,70 +419,70 @@ BOOL startGameOptions2Menu(void)
 
   ////////////
   // mouseflip
-  addTextButton(FRONTEND_MFLIP, FRONTEND_POS2X - 35, FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_MFLIP),TRUE,FALSE);
+  addTextButton(FRONTEND_MFLIP, FRONTEND_POS2X - 35, FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_MFLIP),true,false);
   if (getInvertMouseStatus())
     // flipped
-    addTextButton(FRONTEND_MFLIP_R, FRONTEND_POS2M - 55, FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_ON),TRUE,FALSE);
+    addTextButton(FRONTEND_MFLIP_R, FRONTEND_POS2M - 55, FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_ON),true,false);
   else
     // not flipped
-    addTextButton(FRONTEND_MFLIP_R, FRONTEND_POS2M - 55, FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_OFF),TRUE,FALSE);
+    addTextButton(FRONTEND_MFLIP_R, FRONTEND_POS2M - 55, FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_OFF),true,false);
 
   ////////////
   // screenshake
-  addTextButton(FRONTEND_SSHAKE, FRONTEND_POS3X - 35, FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_SSHAKE),TRUE,FALSE);
+  addTextButton(FRONTEND_SSHAKE, FRONTEND_POS3X - 35, FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_SSHAKE),true,false);
   if (getShakeStatus())
     // shaking on
-    addTextButton(FRONTEND_SSHAKE_R, FRONTEND_POS3M - 55, FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_ON),TRUE,FALSE);
+    addTextButton(FRONTEND_SSHAKE_R, FRONTEND_POS3M - 55, FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_ON),true,false);
   else
     //shaking off.
-    addTextButton(FRONTEND_SSHAKE_R, FRONTEND_POS3M - 55, FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_OFF),TRUE,FALSE);
+    addTextButton(FRONTEND_SSHAKE_R, FRONTEND_POS3M - 55, FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_OFF),true,false);
 
   ////////////
   // fog
-  addTextButton(FRONTEND_FOGTYPE, FRONTEND_POS4X - 35, FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_FOG),TRUE,FALSE);
+  addTextButton(FRONTEND_FOGTYPE, FRONTEND_POS4X - 35, FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_FOG),true,false);
   if (war_GetFog())
-    addTextButton(FRONTEND_FOGTYPE_R,FRONTEND_POS4M - 55,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_CRAPFOG),TRUE,FALSE);
+    addTextButton(FRONTEND_FOGTYPE_R,FRONTEND_POS4M - 55,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_CRAPFOG),true,false);
   else
-    addTextButton(FRONTEND_FOGTYPE_R,FRONTEND_POS4M - 55,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_GOODFOG),TRUE,FALSE);
+    addTextButton(FRONTEND_FOGTYPE_R,FRONTEND_POS4M - 55,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_GOODFOG),true,false);
 
   //	////////////
   //	//sequence mode.
-  addTextButton(FRONTEND_SEQUENCE, FRONTEND_POS6X - 35,FRONTEND_POS6Y, strresGetString(psStringRes, STR_SEQ_PLAYBACK),TRUE,FALSE);
+  addTextButton(FRONTEND_SEQUENCE, FRONTEND_POS6X - 35,FRONTEND_POS6Y, strresGetString(psStringRes, STR_SEQ_PLAYBACK),true,false);
   if (war_GetSeqMode() == SEQ_FULL)
-    addTextButton(FRONTEND_SEQUENCE_R, FRONTEND_POS6M - 55,FRONTEND_POS6Y, strresGetString(psStringRes, STR_SEQ_FULL),TRUE,FALSE);
+    addTextButton(FRONTEND_SEQUENCE_R, FRONTEND_POS6M - 55,FRONTEND_POS6Y, strresGetString(psStringRes, STR_SEQ_FULL),true,false);
   else if (war_GetSeqMode() == SEQ_SMALL)
-    addTextButton(FRONTEND_SEQUENCE_R, FRONTEND_POS6M - 55,FRONTEND_POS6Y, strresGetString(psStringRes, STR_SEQ_WINDOW),TRUE,FALSE);
+    addTextButton(FRONTEND_SEQUENCE_R, FRONTEND_POS6M - 55,FRONTEND_POS6Y, strresGetString(psStringRes, STR_SEQ_WINDOW),true,false);
   else
   {
-    addTextButton(FRONTEND_SEQUENCE_R, FRONTEND_POS6M - 55,FRONTEND_POS6Y, strresGetString(psStringRes, STR_SEQ_MINIMAL),TRUE,
-                  FALSE);
+    addTextButton(FRONTEND_SEQUENCE_R, FRONTEND_POS6M - 55,FRONTEND_POS6Y, strresGetString(psStringRes, STR_SEQ_MINIMAL),true,
+                  false);
   }
 
   ////////////
   //subtitle mode.
   if (bAllowSubtitles)
   {
-    addTextButton(FRONTEND_SUBTITLES, FRONTEND_POS5X - 35,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_SUBTITLES),TRUE,
-                  FALSE);
+    addTextButton(FRONTEND_SUBTITLES, FRONTEND_POS5X - 35,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_SUBTITLES),true,
+                  false);
   }
   else
-    addTextButton(FRONTEND_SUBTITLES, FRONTEND_POS5X - 35,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_SUBTITLES),TRUE,TRUE);
+    addTextButton(FRONTEND_SUBTITLES, FRONTEND_POS5X - 35,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_SUBTITLES),true,true);
 
   if (bAllowSubtitles)
   {
-     addTextButton(FRONTEND_SUBTITLES_R, FRONTEND_POS5M - 55,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_ON),TRUE,FALSE);
+     addTextButton(FRONTEND_SUBTITLES_R, FRONTEND_POS5M - 55,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_ON),true,false);
   }
   else
-    addTextButton(FRONTEND_SUBTITLES_R, FRONTEND_POS6M - 55,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_OFF),TRUE,TRUE);
+    addTextButton(FRONTEND_SUBTITLES_R, FRONTEND_POS6M - 55,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_OFF),true,true);
 
   ////////////
   // quit.
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
+  addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,true);
 
-  return TRUE;
+  return true;
 }
 
-BOOL runGameOptions2Menu(void)
+bool runGameOptions2Menu(void)
 {
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
@@ -491,12 +491,12 @@ BOOL runGameOptions2Menu(void)
     case FRONTEND_SSHAKE_R:
       if (getShakeStatus())
       {
-        setShakeStatus(FALSE);
+        setShakeStatus(false);
         widgSetString(psWScreen,FRONTEND_SSHAKE_R, strresGetString(psStringRes, STR_FE_OFF));
       }
       else
       {
-        setShakeStatus(TRUE);
+        setShakeStatus(true);
         widgSetString(psWScreen,FRONTEND_SSHAKE_R, strresGetString(psStringRes, STR_FE_ON));
       }
       break;
@@ -505,12 +505,12 @@ BOOL runGameOptions2Menu(void)
     case FRONTEND_MFLIP_R:
       if (getInvertMouseStatus())
       {//	 flipped
-        setInvertMouseStatus(FALSE);
+        setInvertMouseStatus(false);
         widgSetString(psWScreen,FRONTEND_MFLIP_R, strresGetString(psStringRes, STR_FE_OFF));
       }
       else
       {	// not flipped
-        setInvertMouseStatus(TRUE);
+        setInvertMouseStatus(true);
         widgSetString(psWScreen,FRONTEND_MFLIP_R, strresGetString(psStringRes, STR_FE_ON));
       }
       break;
@@ -519,14 +519,14 @@ BOOL runGameOptions2Menu(void)
     case FRONTEND_FOGTYPE_R:
       if (war_GetFog())
       {	// turn off crap fog, turn on vis fog.
-        war_SetFog(FALSE);
-        avSetStatus(TRUE);
+        war_SetFog(false);
+        avSetStatus(true);
         widgSetString(psWScreen,FRONTEND_FOGTYPE_R, strresGetString(psStringRes, STR_FE_GOODFOG));
       }
       else
       {	// turn off vis fog, turn on normal crap fog.
-        avSetStatus(FALSE);
-        war_SetFog(TRUE);
+        avSetStatus(false);
+        war_SetFog(true);
         widgSetString(psWScreen,FRONTEND_FOGTYPE_R, strresGetString(psStringRes, STR_FE_CRAPFOG));
       }
       break;
@@ -570,45 +570,45 @@ BOOL runGameOptions2Menu(void)
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Game Options Menu
-BOOL startGameOptionsMenu(void)
+bool startGameOptionsMenu(void)
 {
   addBackdrop();
   addTopForm();
   addBottomForm();
 
   // difficulty
-  addTextButton(FRONTEND_DIFFICULTY, FRONTEND_POS2X - 25,FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_DIFFICULTY),TRUE,
-                FALSE);
+  addTextButton(FRONTEND_DIFFICULTY, FRONTEND_POS2X - 25,FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_DIFFICULTY),true,
+                false);
   switch (getDifficultyLevel())
   {
     case DL_EASY:
-      addTextButton(FRONTEND_DIFFICULTY_R,FRONTEND_POS2M - 25,FRONTEND_POS2Y, strresGetString(psStringRes, STR_EASY),TRUE,FALSE);
+      addTextButton(FRONTEND_DIFFICULTY_R,FRONTEND_POS2M - 25,FRONTEND_POS2Y, strresGetString(psStringRes, STR_EASY),true,false);
       break;
     case DL_NORMAL:
-      addTextButton(FRONTEND_DIFFICULTY_R,FRONTEND_POS2M - 25,FRONTEND_POS2Y, strresGetString(psStringRes, STR_NORMAL),TRUE,FALSE);
+      addTextButton(FRONTEND_DIFFICULTY_R,FRONTEND_POS2M - 25,FRONTEND_POS2Y, strresGetString(psStringRes, STR_NORMAL),true,false);
       break;
     case DL_HARD: default:
-      addTextButton(FRONTEND_DIFFICULTY_R,FRONTEND_POS2M - 25,FRONTEND_POS2Y, strresGetString(psStringRes, STR_HARD),TRUE,FALSE);
+      addTextButton(FRONTEND_DIFFICULTY_R,FRONTEND_POS2M - 25,FRONTEND_POS2Y, strresGetString(psStringRes, STR_HARD),true,false);
       break;
   }
 
   // scroll speed.
-  addTextButton(FRONTEND_SCROLLSPEED, FRONTEND_POS3X - 25,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_SCROLL),TRUE,FALSE);
+  addTextButton(FRONTEND_SCROLLSPEED, FRONTEND_POS3X - 25,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_SCROLL),true,false);
   addFESlider(FRONTEND_SCROLLSPEED_SL,FRONTEND_BOTFORM, FRONTEND_POS3M, FRONTEND_POS3Y + 5, 16, (scroll_speed_accel / 100),
               FRONTEND_SCROLLSPEED);
 
   //volume
-  addTextButton(FRONTEND_FX, FRONTEND_POS4X - 25,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_FX),TRUE,FALSE);
+  addTextButton(FRONTEND_FX, FRONTEND_POS4X - 25,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_FX),true,false);
   addFESlider(FRONTEND_FX_SL,FRONTEND_BOTFORM, FRONTEND_POS4M, FRONTEND_POS4Y + 5, AUDIO_VOL_MAX, sound_GetGlobalVolume(),
               FRONTEND_FX);
 
   // cd audio
-  addTextButton(FRONTEND_MUSIC, FRONTEND_POS5X - 25,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_MUSIC),TRUE,FALSE);
+  addTextButton(FRONTEND_MUSIC, FRONTEND_POS5X - 25,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_MUSIC),true,false);
   addFESlider(FRONTEND_MUSIC_SL,FRONTEND_BOTFORM, FRONTEND_POS5M, FRONTEND_POS5Y + 5,AUDIO_VOL_MAX, mixer_GetCDVolume(),
               FRONTEND_MUSIC);
 
@@ -616,31 +616,31 @@ BOOL startGameOptionsMenu(void)
   UDWORD w = iV_GetImageWidth(FrontImages, IMAGE_PLAYER0);
   UDWORD h = iV_GetImageHeight(FrontImages, IMAGE_PLAYER0);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P0, FRONTEND_POS7M + (0 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER0,
-              IMAGE_PLAYERX,TRUE);
+              IMAGE_PLAYERX,true);
   //	addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P1, FRONTEND_POS6M-(3*(w+4)),FRONTEND_POS6Y,w,h,0,IMAGE_PLAYER1	,IMAGE_HI34,TRUE);
   //	addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P2, FRONTEND_POS6M-(2*(w+4)),FRONTEND_POS6Y,w,h,0,IMAGE_PLAYER2	,IMAGE_HI34,TRUE);
   //	addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P3, FRONTEND_POS6M-(1*(w+4)),FRONTEND_POS6Y,w,h,0,IMAGE_PLAYER3	,IMAGE_HI34,TRUE);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P4, FRONTEND_POS7M + (1 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER4,
-              IMAGE_PLAYERX,TRUE);
+              IMAGE_PLAYERX,true);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P5, FRONTEND_POS7M + (2 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER5,
-              IMAGE_PLAYERX,TRUE);
+              IMAGE_PLAYERX,true);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P6, FRONTEND_POS7M + (3 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER6,
-              IMAGE_PLAYERX,TRUE);
+              IMAGE_PLAYERX,true);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P7, FRONTEND_POS7M + (4 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER7,
-              IMAGE_PLAYERX,TRUE);
+              IMAGE_PLAYERX,true);
 
   widgSetButtonState(psWScreen, FE_P0 + getPlayerColour(0), WBUT_LOCK);
-  addTextButton(FRONTEND_COLOUR, FRONTEND_POS7X - 25,FRONTEND_POS7Y, strresGetString(psStringRes, STR_FE_CLAN),TRUE,FALSE);
+  addTextButton(FRONTEND_COLOUR, FRONTEND_POS7X - 25,FRONTEND_POS7Y, strresGetString(psStringRes, STR_FE_CLAN),true,false);
 
   // quit.
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
+  addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,true);
   //add some text down the side of the form
   addSideText(FRONTEND_SIDETEXT, FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDEOPTIONS));
 
-  return TRUE;
+  return true;
 }
 
-BOOL runGameOptionsMenu(void)
+bool runGameOptionsMenu(void)
 {
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
@@ -749,7 +749,7 @@ BOOL runGameOptionsMenu(void)
   DrawBegin();
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
-  return TRUE;
+  return true;
 }
 
 void addBackdrop(void)
@@ -784,7 +784,7 @@ void addBottomForm(void)
   sFormInit.width = FRONTEND_BOTFORMW;
   sFormInit.height = FRONTEND_BOTFORMH;
   sFormInit.pDisplay = intOpenPlainForm;
-  sFormInit.disableChildren = TRUE;
+  sFormInit.disableChildren = true;
   widgAddForm(psWScreen, &sFormInit);
 }
 
@@ -834,7 +834,7 @@ void addTopForm(void)
 void removeTopForm(void) { widgDelete(psWScreen, FRONTEND_TOPFORM); }
 
 // ////////////////////////////////////////////////////////////////////////////
-void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, BOOL bAlign, BOOL bGrey)
+void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, bool bAlign, bool bGrey)
 {
   W_BUTINIT sButInit;
   memset(&sButInit, 0, sizeof(W_BUTINIT));
@@ -908,7 +908,7 @@ void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt)
   widgAddLabel(psWScreen, &sLabInit);
 }
 
-void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, char* txt, UDWORD attachID, BOOL* State)
+void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, char* txt, UDWORD attachID, bool* State)
 {
   W_LABINIT sLabInit;
 
@@ -962,15 +962,15 @@ void displayLogo(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColo
 void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   SDWORD fx;
-  BOOL hilight = FALSE;
-  BOOL greyOut = (BOOL)psWidget->pUserData;			// if option is unavailable.
+  bool hilight = false;
+  bool greyOut = (bool)psWidget->pUserData;			// if option is unavailable.
 
   UNUSEDPARAMETER(pColours);
   auto psBut = static_cast<W_BUTTON*>(psWidget);
   iV_SetFont(psBut->FontID);
 
   if (widgGetMouseOver(psWScreen) == psBut->id)					// if mouse is over text then hilight. 
-    hilight = TRUE;
+    hilight = true;
 
   SDWORD fw = iV_GetTextWidth(psBut->pText);
   SDWORD fy = yOffset + psWidget->y + (psWidget->height - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
@@ -1029,7 +1029,7 @@ static void displayBigSlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
 
 // Placed here to avoid automatic inlining in InGameOp.c by the Playstation compiler.
 //
-BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style)
+bool addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style)
 {
   W_BUTINIT sButInit = {};
 
@@ -1048,5 +1048,5 @@ BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style)
   sButInit.pText = strresGetString(psStringRes, StringID);
   widgAddButton(psWScreen, &sButInit);
 
-  return TRUE;
+  return true;
 }

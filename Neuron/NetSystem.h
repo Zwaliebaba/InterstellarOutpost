@@ -78,8 +78,8 @@ struct NetPlayer
     NetPlayerID id;
     char name[NET_STRING_SIZE];
     sockaddr_in address;
-    BOOL isHost;
-    BOOL isConnected;
+    bool isHost;
+    bool isConnected;
     UDWORD lastPingTime;
     UDWORD latency;
 };
@@ -97,7 +97,7 @@ struct NetSession
     UDWORD playerCount;
     UDWORD maxPlayers;
     UDWORD flags[4];            // Custom game flags
-    BOOL isOpen;                // Accepting new players
+    bool isOpen;                // Accepting new players
 };
 
 //-----------------------------------------------------------------------------
@@ -118,7 +118,7 @@ struct NetStats
 // Callback Types
 //-----------------------------------------------------------------------------
 
-using NetPlayerCallback = void(*)(NetPlayerID player, BOOL joined);
+using NetPlayerCallback = void(*)(NetPlayerID player, bool joined);
 using NetMessageCallback = void(*)(NetPlayerID sender, const void* data, UDWORD size);
 
 //-----------------------------------------------------------------------------
@@ -131,16 +131,16 @@ namespace NetSystem
     // Lifecycle
     //-------------------------------------------------------------------------
     
-    BOOL Initialize(UWORD port = NET_DEFAULT_PORT);
+    bool Initialize(UWORD port = NET_DEFAULT_PORT);
     void Shutdown();
-    BOOL IsInitialized();
+    bool IsInitialized();
     
     //-------------------------------------------------------------------------
     // Session Management (Host)
     //-------------------------------------------------------------------------
     
     // Host a new game session
-    BOOL HostSession(const char* sessionName, const char* playerName, 
+    bool HostSession(const char* sessionName, const char* playerName, 
                      UDWORD maxPlayers = NET_MAX_PLAYERS);
     
     // Set custom game flags (visible to other players before joining)
@@ -148,15 +148,15 @@ namespace NetSystem
     UDWORD GetSessionFlag(UDWORD index);
     
     // Control whether new players can join
-    void SetSessionOpen(BOOL open);
-    BOOL IsSessionOpen();
+    void SetSessionOpen(bool open);
+    bool IsSessionOpen();
     
     //-------------------------------------------------------------------------
     // Session Management (Client)
     //-------------------------------------------------------------------------
     
     // Find games on LAN (results populate over time via callback)
-    BOOL StartDiscovery();
+    bool StartDiscovery();
     void StopDiscovery();
     
     // Get discovered games
@@ -164,17 +164,17 @@ namespace NetSystem
     const NetSession* GetDiscoveredGame(UDWORD index);
     
     // Join a discovered game
-    BOOL JoinSession(const NetSession* session, const char* playerName);
+    bool JoinSession(const NetSession* session, const char* playerName);
     
     // Join by direct IP address
-    BOOL JoinSessionByIP(const char* ipAddress, UWORD port, const char* playerName);
+    bool JoinSessionByIP(const char* ipAddress, UWORD port, const char* playerName);
     
     //-------------------------------------------------------------------------
     // Session State
     //-------------------------------------------------------------------------
     
-    BOOL IsInSession();
-    BOOL IsHost();
+    bool IsInSession();
+    bool IsHost();
     const NetSession* GetCurrentSession();
     
     // Leave the current session
@@ -190,26 +190,26 @@ namespace NetSystem
     const NetPlayer* GetPlayerByIndex(UDWORD index);
     
     // Change local player name
-    BOOL SetPlayerName(const char* name);
+    bool SetPlayerName(const char* name);
     
     // Kick a player (host only)
-    BOOL KickPlayer(NetPlayerID player);
+    bool KickPlayer(NetPlayerID player);
     
     //-------------------------------------------------------------------------
     // Messaging
     //-------------------------------------------------------------------------
     
     // Send message to specific player
-    BOOL Send(NetPlayerID player, const void* data, UDWORD size, BOOL reliable = FALSE);
+    bool Send(NetPlayerID player, const void* data, UDWORD size, bool reliable = false);
     
     // Broadcast to all players
-    BOOL Broadcast(const void* data, UDWORD size, BOOL reliable = FALSE);
+    bool Broadcast(const void* data, UDWORD size, bool reliable = false);
     
     // Receive next message (returns FALSE if no message available)
-    BOOL Receive(NetPlayerID* sender, void* data, UDWORD* size);
+    bool Receive(NetPlayerID* sender, void* data, UDWORD* size);
     
     // Check if messages are waiting
-    BOOL HasPendingMessages();
+    bool HasPendingMessages();
     
     //-------------------------------------------------------------------------
     // Update (call once per frame)
@@ -236,12 +236,12 @@ namespace NetSystem
     //-------------------------------------------------------------------------
     
     void SetEncryptionKey(UDWORD k0, UDWORD k1, UDWORD k2, UDWORD k3);
-    void EnableEncryption(BOOL enable);
+    void EnableEncryption(bool enable);
     
     //-------------------------------------------------------------------------
     // Logging/Debug
     //-------------------------------------------------------------------------
     
-    void EnableLogging(BOOL enable);
+    void EnableLogging(bool enable);
 
 } // namespace NetSystem

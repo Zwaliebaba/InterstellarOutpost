@@ -25,12 +25,12 @@ static SCRV_STORE* psContextStore = nullptr;
 static INTERP_VAL* asBasePointers[MAX_BASEPOINTER];
 
 // Initialize the script value module
-BOOL scrvInitialize(void)
+bool scrvInitialize(void)
 {
   psContextStore = nullptr;
   memset(asBasePointers, 0, sizeof(asBasePointers));
 
-  return TRUE;
+  return true;
 }
 
 // Shut down the script value module
@@ -63,19 +63,19 @@ void scrvReset(void)
 }
 
 // Add a new context to the list
-BOOL scrvAddContext(char* pID, SCRIPT_CONTEXT* psContext, SCRV_TYPE type)
+bool scrvAddContext(char* pID, SCRIPT_CONTEXT* psContext, SCRV_TYPE type)
 {
   auto psNew = static_cast<SCRV_STORE*>(malloc(sizeof(SCRV_STORE)));
   if (!psNew)
   {
     Fatal("scrvAddContext: Out of memory");
-    return FALSE;
+    return false;
   }
   psNew->pIDString = static_cast<char*>(malloc(strlen(pID) + 1));
   if (!psNew->pIDString)
   {
     Fatal("scrvAddContext: Out of memory");
-    return FALSE;
+    return false;
   }
   strcpy(psNew->pIDString, pID);
   psNew->type = type;
@@ -84,20 +84,20 @@ BOOL scrvAddContext(char* pID, SCRIPT_CONTEXT* psContext, SCRV_TYPE type)
   psNew->psNext = psContextStore;
   psContextStore = psNew;
 
-  return TRUE;
+  return true;
 }
 
 // Add a new base pointer variable
-BOOL scrvAddBasePointer(INTERP_VAL* psVal)
+bool scrvAddBasePointer(INTERP_VAL* psVal)
 {
   for (SDWORD i = 0; i < MAX_BASEPOINTER; i++)
     if (asBasePointers[i] == nullptr)
     {
       asBasePointers[i] = psVal;
-      return TRUE;
+      return true;
     }
 
-  return FALSE;
+  return false;
 }
 
 // remove a base pointer from the list
@@ -126,19 +126,19 @@ void scrvUpdateBasePointers(void)
 }
 
 // create a group structure for a ST_GROUP variable
-BOOL scrvNewGroup(INTERP_VAL* psVal)
+bool scrvNewGroup(INTERP_VAL* psVal)
 {
   DROID_GROUP* psGroup;
 
   if (!grpCreate(&psGroup))
-    return FALSE;
+    return false;
 
   // increment the refcount so the group doesn't get automatically freed when empty
   grpJoin(psGroup, nullptr);
 
   psVal->v.oval = psGroup;
 
-  return TRUE;
+  return true;
 }
 
 // release a ST_GROUP variable
@@ -154,32 +154,32 @@ void scrvReleaseGroup(INTERP_VAL* psVal)
 }
 
 // Get a context from the list
-BOOL scrvGetContext(char* pID, SCRIPT_CONTEXT** ppsContext)
+bool scrvGetContext(char* pID, SCRIPT_CONTEXT** ppsContext)
 {
   for (SCRV_STORE* psCurr = psContextStore; psCurr; psCurr = psCurr->psNext)
     if (strcmp(psCurr->pIDString, pID) == 0)
     {
       *ppsContext = psCurr->psContext;
-      return TRUE;
+      return true;
     }
 
   Fatal("scrvGetContext: couldn't find context for id: {}", pID);
-  return FALSE;
+  return false;
 }
 
 // Find a base object from it's id
-BOOL scrvGetBaseObj(UDWORD id, BASE_OBJECT** ppsObj)
+bool scrvGetBaseObj(UDWORD id, BASE_OBJECT** ppsObj)
 {
   BASE_OBJECT* psObj = getBaseObjFromId(id);
   *ppsObj = psObj;
 
   if (psObj == nullptr)
-    return FALSE;
-  return TRUE;
+    return false;
+  return true;
 }
 
 // Find a string from it's (string)id
-BOOL scrvGetString(char* pStringID, char** ppString)
+bool scrvGetString(char* pStringID, char** ppString)
 {
   UDWORD id;
 
@@ -187,10 +187,10 @@ BOOL scrvGetString(char* pStringID, char** ppString)
   if (!strresGetIDNum(psStringRes, pStringID, &id))
   {
     Fatal("Cannot find the string id {} ", pStringID);
-    return FALSE;
+    return false;
   }
   //get the string from the id
   *ppString = strresGetString(psStringRes, id);
 
-  return TRUE;
+  return true;
 }

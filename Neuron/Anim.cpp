@@ -9,7 +9,7 @@ ANIMGLOBALS g_animGlobals;
 /* running ID assigned to anims as they load; the anim config resets it */
 static int g_iCurAnimID = 0;
 
-BOOL anim_Init(GETSHAPEFUNC pGetShapeFunc)
+bool anim_Init(GETSHAPEFUNC pGetShapeFunc)
 {
   int iSizeAnim2D = sizeof(ANIM2D), iSizeAnim3D = sizeof(ANIM3D);
 
@@ -23,7 +23,7 @@ BOOL anim_Init(GETSHAPEFUNC pGetShapeFunc)
   g_animGlobals.uwCurState = 0;
   g_animGlobals.pGetShapeFunc = pGetShapeFunc;
 
-  return TRUE;
+  return true;
 }
 
 void anim_ReleaseAnim(const BASEANIM* psAnim)
@@ -44,7 +44,7 @@ void anim_ReleaseAnim(const BASEANIM* psAnim)
   free((void*)psAnim);
 }
 
-BOOL anim_Shutdown(void)
+bool anim_Shutdown(void)
 {
   if (g_animGlobals.psAnimList != nullptr)
     DebugTrace("anim_Shutdown: warning anims still allocated");
@@ -58,7 +58,7 @@ BOOL anim_Shutdown(void)
     psAnim = psAnimTmp;
   }
 
-  return TRUE;
+  return true;
 }
 
 static void anim_InitBaseMembers(BASEANIM* psAnim, UWORD uwStates, UWORD uwFrameRate, UWORD uwObj, uint8_t ubType, UWORD uwID)
@@ -74,13 +74,13 @@ static void anim_InitBaseMembers(BASEANIM* psAnim, UWORD uwStates, UWORD uwFrame
   psAnim->psStates = static_cast<ANIM_STATE*>(malloc(uwObj*psAnim->uwStates*sizeof(ANIM_STATE)));
 }
 
-BOOL anim_Create3D(char szPieFileName[], UWORD uwStates, UWORD uwFrameRate, UWORD uwObj, uint8_t ubType, UWORD uwID)
+bool anim_Create3D(char szPieFileName[], UWORD uwStates, UWORD uwFrameRate, UWORD uwObj, uint8_t ubType, UWORD uwID)
 {
   ANIM3D* psAnim3D;
 
   /* allocate anim */
   if ((psAnim3D = static_cast<ANIM3D*>(malloc(sizeof(ANIM3D)))) == nullptr)
-    return FALSE;
+    return false;
 
   /* get local pointer to shape */
   psAnim3D->psFrames = static_cast<iIMDShape*>((g_animGlobals.pGetShapeFunc)(szPieFileName));
@@ -98,7 +98,7 @@ BOOL anim_Create3D(char szPieFileName[], UWORD uwStates, UWORD uwFrameRate, UWOR
   if (ubType == ANIM_3D_TRANS && uwObj != uwFrames)
   {
     Fatal("anim_Create3D: frames in pie {} != script objects {}\n", szPieFileName, uwObj);
-    return FALSE;
+    return false;
   }
 
   /* get pointers to individual frames */
@@ -121,7 +121,7 @@ BOOL anim_Create3D(char szPieFileName[], UWORD uwStates, UWORD uwFrameRate, UWOR
   /* update globals */
   g_animGlobals.uwCurObj = 0;
 
-  return TRUE;
+  return true;
 }
 
 void anim_BeginScript(void)
@@ -130,7 +130,7 @@ void anim_BeginScript(void)
   g_animGlobals.uwCurState = 0;
 }
 
-BOOL anim_EndScript(void)
+bool anim_EndScript(void)
 {
   /* get pointer to current anim */
   BASEANIM* psAnim = g_animGlobals.psAnimList;
@@ -138,16 +138,16 @@ BOOL anim_EndScript(void)
   if (g_animGlobals.uwCurState != psAnim->uwStates)
   {
     Fatal("anim_End3D: states in current anim not consistent with header\n");
-    return FALSE;
+    return false;
   }
 
   /* update globals */
   g_animGlobals.uwCurObj++;
 
-  return TRUE;
+  return true;
 }
 
-BOOL anim_AddFrameToAnim(int iFrame, VECTOR3D vecPos, VECTOR3D vecRot, VECTOR3D vecScale)
+bool anim_AddFrameToAnim(int iFrame, VECTOR3D vecPos, VECTOR3D vecRot, VECTOR3D vecScale)
 {
   /* get pointer to current anim */
   BASEANIM* psAnim = g_animGlobals.psAnimList;
@@ -181,7 +181,7 @@ BOOL anim_AddFrameToAnim(int iFrame, VECTOR3D vecPos, VECTOR3D vecRot, VECTOR3D 
   /* update globals */
   g_animGlobals.uwCurState++;
 
-  return TRUE;
+  return true;
 }
 
 BASEANIM* anim_GetAnim(UWORD uwAnimID)

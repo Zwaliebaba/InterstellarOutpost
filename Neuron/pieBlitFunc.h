@@ -34,7 +34,7 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, i
 void pie_TransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
 void pie_UniTransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD rgb, UDWORD transparency);
 
-void pie_DrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOOL bClip);
+void pie_DrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, bool bClip);
 
 void pie_DownLoadRadar(const DWORD* buffer, UDWORD texPageID);
 void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, UDWORD Modulus, int x, int y);
@@ -58,5 +58,5 @@ using SCREENTYPE = enum _screenType
   SCREEN_COVERMOUNT,
 };
 
-void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX);
+void pie_LoadBackDrop(SCREENTYPE screenType, bool b3DFX);
 void pie_ResetBackDrop(void);

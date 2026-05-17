@@ -149,7 +149,7 @@ namespace Transform
 //=============================================================================
 
 // Backface culling check (returns TRUE if clockwise)
-BOOL pie_PieClockwise(PIEVERTEX* s);
+bool pie_PieClockwise(PIEVERTEX* s);
 
 //=============================================================================
 // Legacy Compatibility Macros

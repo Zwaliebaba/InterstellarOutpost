@@ -22,7 +22,7 @@ using SELECTIONTYPE = enum _selectiontype
 
 // ---------------------------------------------------------------------
 // EXTERNALLY REFERENCED FUNCTIONS
-UDWORD selDroidSelection(UDWORD player, SELECTION_CLASS droidClass, SELECTIONTYPE droidType, BOOL bOnScreen);
+UDWORD selDroidSelection(UDWORD player, SELECTION_CLASS droidClass, SELECTIONTYPE droidType, bool bOnScreen);
 UDWORD selDroidDeselect(UDWORD player);
 UDWORD selNumSelected(UDWORD player);
 void selNextRepairUnit(void);

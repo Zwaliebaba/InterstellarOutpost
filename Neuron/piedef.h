@@ -202,7 +202,7 @@ void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 
 //PIEVERTEX line draw for all hardware modes
-void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOOL bclip);
+void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, bool bclip);
 //iVetrex triangle draw for software modes
 void pie_DrawTriangle(iVertex* pv, UDWORD renderFlags, iPoint* offset);
 //PIEVERTEX poly draw for all hardware modes

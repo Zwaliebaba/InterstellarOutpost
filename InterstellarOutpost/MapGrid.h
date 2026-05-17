@@ -26,7 +26,7 @@ struct GRID_ARRAY
 //extern GRID_ARRAY	*apsMapGrid[GRID_WIDTH][GRID_HEIGHT];
 
 // initialise the grid system
-BOOL gridInitialize(void);
+bool gridInitialize(void);
 
 // shutdown the grid system
 void gridShutDown(void);

@@ -2,20 +2,20 @@
 #include "Objects.h"
 
 /* Initialize the object system */
-BOOL objInitialize(void)
+bool objInitialize(void)
 {
   if (!objmemInitialize())
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 /* Shutdown the object system */
-BOOL objShutdown(void)
+bool objShutdown(void)
 {
   objmemShutdown();
 
-  return TRUE;
+  return true;
 }
 
 /* reverseObjectList() is now a template defined in Objects.h */

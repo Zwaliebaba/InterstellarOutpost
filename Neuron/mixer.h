@@ -2,7 +2,7 @@
 
 #include "LegacyAudio.h"
 
-BOOL mixer_Open(void);
+bool mixer_Open(void);
 void mixer_Close(void);
 SDWORD mixer_GetCDVolume(void);
 void mixer_SetCDVolume(SDWORD iVol);

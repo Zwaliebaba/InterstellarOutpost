@@ -13,16 +13,16 @@
 #define FUNC_EXTERNAL	0x20000000		// external variable
 
 // Initialize the script library
-BOOL scriptInitialize(EVENT_INIT* psInit)
+bool scriptInitialize(EVENT_INIT* psInit)
 {
   if (!stackInitialize())
-    return FALSE;
+    return false;
   if (!interpInitialize())
-    return FALSE;
+    return false;
   if (!eventInitialize(psInit))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // Shutdown the script library
@@ -75,19 +75,19 @@ void scriptFreeCode(SCRIPT_CODE* psCode)
 }
 
 /* Lookup a script variable */
-BOOL scriptGetVarIndex(SCRIPT_CODE* psCode, char* pID, UDWORD* pIndex)
+bool scriptGetVarIndex(SCRIPT_CODE* psCode, char* pID, UDWORD* pIndex)
 {
   UDWORD index;
 
   if (!psCode->psVarDebug)
-    return FALSE;
+    return false;
 
   for (index = 0; index < psCode->numGlobals; index++)
     if (strcmp(psCode->psVarDebug[index].pIdent, pID) == 0)
     {
       *pIndex = index;
-      return TRUE;
+      return true;
     }
 
-  return FALSE;
+  return false;
 }

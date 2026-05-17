@@ -19,7 +19,7 @@ extern SDWORD astarInner, astarOuter, astarRemove;
 void astarResetCounters(void);
 
 // Initialize the findpath routine
-BOOL astarInitialize(void);
+bool astarInitialize(void);
 
 // Shutdown the findpath routine
 void fpathShutDown(void);
@@ -45,4 +45,4 @@ enum
 SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy);
 
 // Check los between two tiles
-BOOL fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);
+bool fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);

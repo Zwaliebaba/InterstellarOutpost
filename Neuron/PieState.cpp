@@ -11,8 +11,8 @@
  */
 
 SDWORD pieStateCount = 0;
-BOOL bSwirls = FALSE;
-BOOL bWave = FALSE;
+bool bSwirls = false;
+bool bWave = false;
 
 /*
  *	Local Definitions
@@ -44,15 +44,15 @@ enum ALPHA_MODE
 struct RENDER_STATE
 {
   DEPTH_MODE depthBuffer;
-  BOOL translucent;
-  BOOL additive;
+  bool translucent;
+  bool additive;
   FOG_CAP fogCap;
-  BOOL fogEnabled;
+  bool fogEnabled;
   TEX_CAP texCap;
   SDWORD texPage;
   REND_MODE rendMode;
-  BOOL bilinearOn;
-  BOOL keyingOn;
+  bool bilinearOn;
+  bool keyingOn;
   COLOUR_MODE colourCombine;
   TEX_MODE texCombine;
   ALPHA_MODE alphaCombine;
@@ -84,8 +84,8 @@ static void pie_SetTranslucencyMode(TRANSLUCENCY_MODE transMode);
 void pie_SetDefaultStates(void)//Sets all states
 {
   //fog off
-  rendStates.fogEnabled = FALSE;// capability gate stays in PIE
-  pie_SetFogStatus(FALSE);
+  rendStates.fogEnabled = false;// capability gate stays in PIE
+  pie_SetFogStatus(false);
   pie_SetFogColour(0x00000000);//nicks colour
 
   //depth Buffer on
@@ -96,8 +96,8 @@ void pie_SetDefaultStates(void)//Sets all states
   rendStates.texPage = -1;
 
   //set render mode
-  pie_SetTranslucent(TRUE);
-  pie_SetAdditive(TRUE);
+  pie_SetTranslucent(true);
+  pie_SetAdditive(true);
 
   //basic gouraud textured rendering
   rendStates.texCombine = TEX_NONE;//to force reset to GOURAUD_TEX
@@ -110,12 +110,12 @@ void pie_SetDefaultStates(void)//Sets all states
   pie_SetTranslucencyMode(TRANS_DECAL);
 
   //chroma keying on black
-  rendStates.keyingOn = FALSE;//to force reset to true
-  pie_SetColourKeyedBlack(TRUE);
+  rendStates.keyingOn = false;//to force reset to true
+  pie_SetColourKeyedBlack(true);
 
   //bilinear filtering
-  rendStates.bilinearOn = FALSE;//to force reset to true
-  pie_SetBilinear(TRUE);
+  rendStates.bilinearOn = false;//to force reset to true
+  pie_SetBilinear(true);
 }
 
 void pie_ResetStates(void)//Sets all states
@@ -215,9 +215,9 @@ void pie_SetDepthBufferStatus(DEPTH_MODE depthMode)
 //
 //***************************************************************************
 
-void pie_SetTranslucent(BOOL val) { rendStates.translucent = val; }
+void pie_SetTranslucent(bool val) { rendStates.translucent = val; }
 
-BOOL pie_Translucent(void) { return rendStates.translucent; }
+bool pie_Translucent(void) { return rendStates.translucent; }
 
 //***************************************************************************
 //
@@ -227,9 +227,9 @@ BOOL pie_Translucent(void) { return rendStates.translucent; }
 //
 //***************************************************************************
 
-void pie_SetAdditive(BOOL val) { rendStates.additive = val; }
+void pie_SetAdditive(bool val) { rendStates.additive = val; }
 
-BOOL pie_Additive(void) { return rendStates.additive; }
+bool pie_Additive(void) { return rendStates.additive; }
 
 //***************************************************************************
 //
@@ -255,14 +255,14 @@ TEX_CAP pie_GetTexCap(void) { return rendStates.texCap; }
 //
 //***************************************************************************
 
-void pie_EnableFog(BOOL val)
+void pie_EnableFog(bool val)
 {
   if (rendStates.fogCap == FOG_CAP_NO)
-    val = FALSE;
+    val = false;
   if (rendStates.fogEnabled != val)
   {
     rendStates.fogEnabled = val;
-    if (val == TRUE)
+    if (val == true)
       //			pie_SetFogColour(0x0078684f);//(nicks colour + 404040)/2
       pie_SetFogColour(0x00B08f5f);//nicks colour
     else
@@ -270,7 +270,7 @@ void pie_EnableFog(BOOL val)
   }
 }
 
-BOOL pie_GetFogEnabled(void) { return rendStates.fogEnabled; }
+bool pie_GetFogEnabled(void) { return rendStates.fogEnabled; }
 
 //***************************************************************************
 //
@@ -281,14 +281,14 @@ BOOL pie_GetFogEnabled(void) { return rendStates.fogEnabled; }
 //
 //***************************************************************************
 
-void pie_SetFogStatus(BOOL val)
+void pie_SetFogStatus(bool val)
 {
   if (!rendStates.fogEnabled)
-    val = FALSE;
+    val = false;
   Renderer::SetFogEnabled(val);
 }
 
-BOOL pie_GetFogStatus(void) { return Renderer::IsFogEnabled(); }
+bool pie_GetFogStatus(void) { return Renderer::IsFogEnabled(); }
 
 void pie_SetFogColour(UDWORD colour) { Renderer::SetFogColor(colour); }
 
@@ -368,7 +368,7 @@ BOOL pie_GetTranslucent(void)
 }
 */
 
-void pie_SetColourKeyedBlack(BOOL keyingOn)
+void pie_SetColourKeyedBlack(bool keyingOn)
 {
   if (keyingOn != rendStates.keyingOn)
   {
@@ -377,7 +377,7 @@ void pie_SetColourKeyedBlack(BOOL keyingOn)
 
     DX9Backend* backend = Renderer::GetDX9Backend();
     if (backend != nullptr)
-      backend->SetLegacyColorKeying(keyingOn != FALSE, TRUE);
+      backend->SetLegacyColorKeying(keyingOn != false, true);
 
     // SetLegacyColorKeying writes D3DRS_ALPHATESTENABLE directly, which the
     // translucency path also owns. Force that path to re-issue its state.
@@ -385,7 +385,7 @@ void pie_SetColourKeyedBlack(BOOL keyingOn)
   }
 }
 
-void pie_SetBilinear(BOOL bilinearOn)
+void pie_SetBilinear(bool bilinearOn)
 {
   if (bilinearOn != rendStates.bilinearOn)
   {
@@ -395,7 +395,7 @@ void pie_SetBilinear(BOOL bilinearOn)
   }
 }
 
-BOOL pie_GetBilinear(void)
+bool pie_GetBilinear(void)
 {
   return rendStates.bilinearOn;
 }
@@ -486,13 +486,13 @@ void pie_SetMouse(IMAGEFILE* psImageFile, UWORD ImageID)
 
 UDWORD pie_GetMouseID(void) { return (presentMouseID); }
 
-BOOL pie_SwirlyBoxes(void) { return (bSwirls); }
+bool pie_SwirlyBoxes(void) { return (bSwirls); }
 
-void pie_SetSwirlyBoxes(BOOL val) { bSwirls = val; }
+void pie_SetSwirlyBoxes(bool val) { bSwirls = val; }
 
-BOOL pie_WaveBlit(void) { return (bWave); }
+bool pie_WaveBlit(void) { return (bWave); }
 
-void pie_SetWaveBlit(BOOL val) { bWave = val; }
+void pie_SetWaveBlit(bool val) { bWave = val; }
 
 //=============================================================================
 // New Simplified Blend Mode API

@@ -40,11 +40,11 @@ FORMATION* psFormationList;
 SDWORD formationObjRadius(BASE_OBJECT* psObj);
 
 // Initialize the formation system
-BOOL formationInitialize(void)
+bool formationInitialize(void)
 {
   psFormationList = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 // Shutdown the formation system
@@ -60,14 +60,14 @@ void formationShutDown(void)
 }
 
 // Create a new formation
-BOOL formationNew(FORMATION** ppsFormation, FORMATION_TYPE type, SDWORD x, SDWORD y, SDWORD dir)
+bool formationNew(FORMATION** ppsFormation, FORMATION_TYPE type, SDWORD x, SDWORD y, SDWORD dir)
 {
   FORMATION* psNew;
 
   // get a heap structure
   psNew = new(std::nothrow) FORMATION();
   if (!psNew)
-    return FALSE;
+    return false;
 
   DBP0(("formationNew: type %d, at (%d,%d), dir %d\n", type, x,y, dir));
 
@@ -109,7 +109,7 @@ BOOL formationNew(FORMATION** ppsFormation, FORMATION_TYPE type, SDWORD x, SDWOR
       psNew->asLines[0].dir = static_cast<SWORD>(adjustDirection(dir, 180));
       psNew->asLines[0].member = -1;
       break;
-    default: ASSERT_TEXT(FALSE,"fmNewFormation: unknown formation type");
+    default: ASSERT_TEXT(false,"fmNewFormation: unknown formation type");
       break;
   }
 
@@ -118,11 +118,11 @@ BOOL formationNew(FORMATION** ppsFormation, FORMATION_TYPE type, SDWORD x, SDWOR
 
   *ppsFormation = psNew;
 
-  return TRUE;
+  return true;
 }
 
 // Try and find a formation near to a location
-BOOL formationFind(FORMATION** ppsFormation, SDWORD x, SDWORD y)
+bool formationFind(FORMATION** ppsFormation, SDWORD x, SDWORD y)
 {
   FORMATION* psCurr;
 
@@ -306,7 +306,7 @@ void formationFindFree(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, S
     SDWORD rank = 1;
     SDWORD prev = -1;
     unit = asLines[line].member;
-    BOOL found = FALSE;
+    bool found = false;
     while (!found && rank <= MAX_RANK)
     {
       ASSERT_TEXT(unit < F_MAXMEMBERS, "formationFindFree: unit out of range");
@@ -316,7 +316,7 @@ void formationFindFree(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, S
         // See if the object can fit in the gap between this and the last unit
         SDWORD radius = formationObjRadius(asMembers[unit].psObj);
         if (objRadius * 2 <= asMembers[unit].dist - radius - currDist)
-          found = TRUE;
+          found = true;
         else
         {
           prev = unit;
@@ -333,7 +333,7 @@ void formationFindFree(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, S
         }
       }
       else
-        found = TRUE;
+        found = true;
 
       if (found)
       {
@@ -342,7 +342,7 @@ void formationFindFree(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, S
         if (fpathBlockingTile(x >> TILE_SHIFT, y >> TILE_SHIFT))
         {
           // blocked, try the next rank
-          found = FALSE;
+          found = false;
           currDist = psFormation->size * rank;
           rank += 1;
         }
@@ -461,7 +461,7 @@ void formationReorder(FORMATION* psFormation)
 }
 
 // get a target position to move into a formation
-BOOL formationGetPos(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, SDWORD* pY, BOOL bCheckLOS)
+bool formationGetPos(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, SDWORD* pY, bool bCheckLOS)
 {
   //,rangeSq;
   SDWORD member, x, y;
@@ -491,28 +491,28 @@ BOOL formationGetPos(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, SDW
     formationCalcPos(psFormation, asMembers[member].line, asMembers[member].dist, &x, &y);
   }
   else
-    return FALSE;
+    return false;
 
   // check the unit can get to the formation position
   if (bCheckLOS && !fpathTileLOS(psObj->x >> TILE_SHIFT, psObj->y >> TILE_SHIFT, x >> TILE_SHIFT, y >> TILE_SHIFT))
-    return FALSE;
+    return false;
 
   *pX = x;
   *pY = y;
 
-  return TRUE;
+  return true;
 }
 
 // See if a unit is a member of a formation (i.e. it has a position assigned)
-BOOL formationMember(FORMATION* psFormation, BASE_OBJECT* psObj)
+bool formationMember(FORMATION* psFormation, BASE_OBJECT* psObj)
 {
   // see if the unit is already in the formation
   F_MEMBER* asMembers = psFormation->asMembers;
   for (SDWORD member = 0; member < F_MAXMEMBERS; member++)
     if (asMembers[member].psObj == psObj)
-      return TRUE;
+      return true;
 
-  return FALSE;
+  return false;
 }
 
 SDWORD formationObjRadius(BASE_OBJECT* psObj)
@@ -547,7 +547,7 @@ SDWORD formationObjRadius(BASE_OBJECT* psObj)
     case OBJ_FEATURE:
       radius = psObj->sDisplay.imd->radius / 2;
       break;
-    default: ASSERT_TEXT(FALSE,"formationObjRadius: unknown object type");
+    default: ASSERT_TEXT(false,"formationObjRadius: unknown object type");
       radius = 0;
       break;
   }

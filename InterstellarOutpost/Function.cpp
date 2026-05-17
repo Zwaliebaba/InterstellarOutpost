@@ -14,11 +14,11 @@ UDWORD numFunctions;
 
 /*Returns the Function type based on the string - used for reading in data */
 static UDWORD functionType(char* pType);
-static BOOL storeName(FUNCTION* pFunction, char* pNameToStore);
-static BOOL loadUpgradeFunction(const char* pData, uint8_t type);
+static bool storeName(FUNCTION* pFunction, char* pNameToStore);
+static bool loadUpgradeFunction(const char* pData, uint8_t type);
 
 //array of functions pointers for each load function
-BOOL (*pLoadFunction[NUMFUNCTIONS])(const char* pData) = //, UDWORD functionType) = 
+bool (*pLoadFunction[NUMFUNCTIONS])(const char* pData) = //, UDWORD functionType) = 
 {
   loadProduction, loadProductionUpgradeFunction, loadResearchFunction, loadResearchUpgradeFunction, loadPowerGenFunction, loadResourceFunction,
   loadRepairDroidFunction, loadWeaponUpgradeFunction, loadWallFunction, loadStructureUpgradeFunction, loadWallDefenceUpgradeFunction,
@@ -27,7 +27,7 @@ BOOL (*pLoadFunction[NUMFUNCTIONS])(const char* pData) = //, UDWORD functionType
 };
 
 //BOOL loadFunctionStats(void)
-BOOL loadFunctionStats(const char* pFunctionData, UDWORD bufferSize)
+bool loadFunctionStats(const char* pFunctionData, UDWORD bufferSize)
 {
   //, player;
   char FunctionType[MAX_NAME_SIZE];
@@ -54,30 +54,30 @@ BOOL loadFunctionStats(const char* pFunctionData, UDWORD bufferSize)
     pFunctionData += (strlen(FunctionType) + 1);
 
     if (!(pLoadFunction[type](pFunctionData)))
-      return FALSE;
+      return false;
     //increment the pointer to the start of the next record
     pFunctionData = strchr(pFunctionData, '\n') + 1;
   }
   //set the function list pointer to the start				
   asFunctions = pStartList;
 
-  return TRUE;
+  return true;
 }
 
 // Allocate storage for the name
-BOOL storeName(FUNCTION* pFunction, char* pNameToStore)
+bool storeName(FUNCTION* pFunction, char* pNameToStore)
 {
   pFunction->pName = static_cast<char*>(malloc(strlen(pNameToStore)+1));
   if (pFunction->pName == nullptr)
   {
     Fatal("Function Name - Out of memory");
-    return FALSE;
+    return false;
   }
   strcpy(pFunction->pName, pNameToStore);
-  return TRUE;
+  return true;
 }
 
-BOOL loadProduction(const char* pData)
+bool loadProduction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE], bodySize[MAX_NAME_SIZE];
   UDWORD productionOutput;
@@ -86,7 +86,7 @@ BOOL loadProduction(const char* pData)
   if (psFunction == nullptr)
   {
     Fatal("Production Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(PRODUCTION_FUNCTION));
 
@@ -121,10 +121,10 @@ BOOL loadProduction(const char* pData)
     Fatal("loadProduction: production Output too big for %s",psFunction->pName);
   }
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadProductionUpgradeFunction(const char* pData)
+bool loadProductionUpgradeFunction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE];
   UDWORD factory, cyborg, vtol;
@@ -135,7 +135,7 @@ BOOL loadProductionUpgradeFunction(const char* pData)
   if (psFunction == nullptr)
   {
     Fatal("Production Upgrade Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(PRODUCTION_UPGRADE_FUNCTION));
 
@@ -158,24 +158,24 @@ BOOL loadProductionUpgradeFunction(const char* pData)
 
   //set the factory flags
   if (factory)
-    psFunction->factory = TRUE;
+    psFunction->factory = true;
   else
-    psFunction->factory = FALSE;
+    psFunction->factory = false;
   if (cyborg)
-    psFunction->cyborgFactory = TRUE;
+    psFunction->cyborgFactory = true;
   else
-    psFunction->cyborgFactory = FALSE;
+    psFunction->cyborgFactory = false;
   if (vtol)
-    psFunction->vtolFactory = TRUE;
+    psFunction->vtolFactory = true;
   else
-    psFunction->vtolFactory = FALSE;
+    psFunction->vtolFactory = false;
 
   //increment the number of upgrades
   //numProductionUpgrades++;
-  return TRUE;
+  return true;
 }
 
-BOOL loadResearchFunction(const char* pData)
+bool loadResearchFunction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE];
 
@@ -184,7 +184,7 @@ BOOL loadResearchFunction(const char* pData)
   if (psFunction == nullptr)
   {
     Fatal("Research Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(RESEARCH_FUNCTION));
 
@@ -204,10 +204,10 @@ BOOL loadResearchFunction(const char* pData)
   //allocate storage for the name
   storeName((FUNCTION*)psFunction, functionName);
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadReArmFunction(const char* pData)
+bool loadReArmFunction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE];
 
@@ -216,7 +216,7 @@ BOOL loadReArmFunction(const char* pData)
   if (psFunction == nullptr)
   {
     Fatal("ReArm Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(REARM_FUNCTION));
 
@@ -236,68 +236,68 @@ BOOL loadReArmFunction(const char* pData)
   //allocate storage for the name
   storeName((FUNCTION*)psFunction, functionName);
 
-  return TRUE;
+  return true;
 }
 
 //BOOL loadResearchUpgradeFunction(int8_t *pData, UDWORD functionType)
-BOOL loadResearchUpgradeFunction(const char* pData)
+bool loadResearchUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, RESEARCH_UPGRADE_TYPE))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadPowerUpgradeFunction(const char* pData)
+bool loadPowerUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, POWER_UPGRADE_TYPE))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadRepairUpgradeFunction(const char* pData)
+bool loadRepairUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, REPAIR_UPGRADE_TYPE))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadDroidRepairUpgradeFunction(const char* pData)
+bool loadDroidRepairUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, DROIDREPAIR_UPGRADE_TYPE))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadDroidECMUpgradeFunction(const char* pData)
+bool loadDroidECMUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, DROIDECM_UPGRADE_TYPE))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadDroidConstUpgradeFunction(const char* pData)
+bool loadDroidConstUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, DROIDCONST_UPGRADE_TYPE))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadReArmUpgradeFunction(const char* pData)
+bool loadReArmUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, REARM_UPGRADE_TYPE))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 //generic load function for upgrade type
-BOOL loadUpgradeFunction(const char* pData, uint8_t type)
+bool loadUpgradeFunction(const char* pData, uint8_t type)
 {
   char functionName[MAX_NAME_SIZE];
   UDWORD modifier;
@@ -307,7 +307,7 @@ BOOL loadUpgradeFunction(const char* pData, uint8_t type)
   if (psFunction == nullptr)
   {
     Fatal("Upgrade Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(UPGRADE_FUNCTION));
 
@@ -330,16 +330,16 @@ BOOL loadUpgradeFunction(const char* pData, uint8_t type)
   if (modifier > UWORD_MAX)
   {
     Fatal("loadUpgradeFunction: modifier too great for %s", functionName);
-    return FALSE;
+    return false;
   }
 
   //store the % upgrade
   psFunction->upgradePoints = static_cast<UWORD>(modifier);
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadDroidBodyUpgradeFunction(const char* pData)
+bool loadDroidBodyUpgradeFunction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE];
   UDWORD modifier, armourKinetic, armourHeat, body, droid, cyborg;
@@ -349,7 +349,7 @@ BOOL loadDroidBodyUpgradeFunction(const char* pData)
   if (psFunction == nullptr)
   {
     Fatal("UnitBody Upgrade Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(DROIDBODY_UPGRADE_FUNCTION));
 
@@ -372,7 +372,7 @@ BOOL loadDroidBodyUpgradeFunction(const char* pData)
   if (modifier > UWORD_MAX || armourKinetic > UWORD_MAX || armourHeat > UWORD_MAX || body > UWORD_MAX)
   {
     Fatal("loadUnitBodyUpgradeFunction: one or more modifiers too great");
-    return FALSE;
+    return false;
   }
 
   //store the % upgrades
@@ -381,18 +381,18 @@ BOOL loadDroidBodyUpgradeFunction(const char* pData)
   psFunction->armourValue[WC_KINETIC] = static_cast<UWORD>(armourKinetic);
   psFunction->armourValue[WC_HEAT] = static_cast<UWORD>(armourHeat);
   if (droid)
-    psFunction->droid = TRUE;
+    psFunction->droid = true;
   else
-    psFunction->droid = FALSE;
+    psFunction->droid = false;
   if (cyborg)
-    psFunction->cyborg = TRUE;
+    psFunction->cyborg = true;
   else
-    psFunction->cyborg = FALSE;
+    psFunction->cyborg = false;
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadDroidSensorUpgradeFunction(const char* pData)
+bool loadDroidSensorUpgradeFunction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE];
   UDWORD modifier, range;
@@ -403,7 +403,7 @@ BOOL loadDroidSensorUpgradeFunction(const char* pData)
   if (psFunction == nullptr)
   {
     Fatal("UnitSensor Upgrade Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(DROIDSENSOR_UPGRADE_FUNCTION));
 
@@ -426,17 +426,17 @@ BOOL loadDroidSensorUpgradeFunction(const char* pData)
   if (modifier > UWORD_MAX || range > UWORD_MAX)
   {
     Fatal("loadUnitSensorUpgradeFunction: one or more modifiers too great");
-    return FALSE;
+    return false;
   }
 
   //store the % upgrades
   psFunction->upgradePoints = static_cast<UWORD>(modifier);
   psFunction->range = static_cast<UWORD>(range);
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadWeaponUpgradeFunction(const char* pData)
+bool loadWeaponUpgradeFunction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE], weaponSubClass[MAX_NAME_SIZE];
   UDWORD firePause, shortHit, longHit, damage, radiusDamage, incenDamage, radiusHit;
@@ -446,7 +446,7 @@ BOOL loadWeaponUpgradeFunction(const char* pData)
   if (psFunction == nullptr)
   {
     Fatal("Weapon Upgrade Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(WEAPON_UPGRADE_FUNCTION));
 
@@ -470,14 +470,14 @@ BOOL loadWeaponUpgradeFunction(const char* pData)
 
   psFunction->subClass = static_cast<WEAPON_CLASS>(getWeaponSubClass(weaponSubClass));
   if (psFunction->subClass == INVALID_SUBCLASS)
-    return FALSE;
+    return false;
 
   //check none of the %increases are over uint8_t max
   if (firePause > UBYTE_MAX || shortHit > UWORD_MAX || longHit > UWORD_MAX || damage > UWORD_MAX || radiusDamage > UWORD_MAX || incenDamage >
     UWORD_MAX || radiusHit > UWORD_MAX)
   {
     Fatal("A percentage increase for Weapon Upgrade function is too large");
-    return FALSE;
+    return false;
   }
 
   //copy the data across
@@ -492,10 +492,10 @@ BOOL loadWeaponUpgradeFunction(const char* pData)
   //increment the number of upgrades
   //numWeaponUpgrades++;
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadStructureUpgradeFunction(const char* pData)
+bool loadStructureUpgradeFunction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE];
   UDWORD armour, body, resistance;
@@ -505,7 +505,7 @@ BOOL loadStructureUpgradeFunction(const char* pData)
   if (psFunction == nullptr)
   {
     Fatal("Structure Upgrade Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(STRUCTURE_UPGRADE_FUNCTION));
 
@@ -529,7 +529,7 @@ BOOL loadStructureUpgradeFunction(const char* pData)
   if (armour > UWORD_MAX || body > UWORD_MAX || resistance > UWORD_MAX)
   {
     Fatal("A percentage increase for Structure Upgrade function is too large");
-    return FALSE;
+    return false;
   }
 
   //copy the data across
@@ -537,10 +537,10 @@ BOOL loadStructureUpgradeFunction(const char* pData)
   psFunction->body = static_cast<UWORD>(body);
   psFunction->resistance = static_cast<UWORD>(resistance);
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadWallDefenceUpgradeFunction(const char* pData)
+bool loadWallDefenceUpgradeFunction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE];
   UDWORD armour, body;
@@ -551,7 +551,7 @@ BOOL loadWallDefenceUpgradeFunction(const char* pData)
   if (psFunction == nullptr)
   {
     Fatal("WallDefence Upgrade Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(WALLDEFENCE_UPGRADE_FUNCTION));
 
@@ -575,17 +575,17 @@ BOOL loadWallDefenceUpgradeFunction(const char* pData)
   if (armour > UWORD_MAX || body > UWORD_MAX)
   {
     Fatal("A percentage increase for WallDefence Upgrade function is too large");
-    return FALSE;
+    return false;
   }
 
   //copy the data across
   psFunction->armour = static_cast<UWORD>(armour);
   psFunction->body = static_cast<UWORD>(body);
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadPowerGenFunction(const char* pData)
+bool loadPowerGenFunction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE];
 
@@ -594,7 +594,7 @@ BOOL loadPowerGenFunction(const char* pData)
   if (psFunction == nullptr)
   {
     Fatal("Power Gen Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(POWER_GEN_FUNCTION));
 
@@ -618,10 +618,10 @@ BOOL loadPowerGenFunction(const char* pData)
   //allocate storage for the name
   storeName((FUNCTION*)psFunction, functionName);
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadResourceFunction(const char* pData)
+bool loadResourceFunction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE];
 
@@ -630,7 +630,7 @@ BOOL loadResourceFunction(const char* pData)
   if (psFunction == nullptr)
   {
     Fatal("Resource Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(RESOURCE_FUNCTION));
 
@@ -650,10 +650,10 @@ BOOL loadResourceFunction(const char* pData)
   //allocate storage for the name
   storeName((FUNCTION*)psFunction, functionName);
 
-  return TRUE;
+  return true;
 }
 
-BOOL loadRepairDroidFunction(const char* pData)
+bool loadRepairDroidFunction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE];
 
@@ -662,7 +662,7 @@ BOOL loadRepairDroidFunction(const char* pData)
   if (psFunction == nullptr)
   {
     Fatal("Repair Droid Function - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(psFunction, 0, sizeof(REPAIR_DROID_FUNCTION));
 
@@ -682,11 +682,11 @@ BOOL loadRepairDroidFunction(const char* pData)
   //allocate storage for the name
   storeName((FUNCTION*)psFunction, functionName);
 
-  return TRUE;
+  return true;
 }
 
 /*loads the corner stat to use for a particular wall stat */
-BOOL loadWallFunction(const char* pData)
+bool loadWallFunction(const char* pData)
 {
   char functionName[MAX_NAME_SIZE];
   char structureName[MAX_NAME_SIZE];
@@ -728,11 +728,11 @@ BOOL loadWallFunction(const char* pData)
   if (!allocateName(&psFunction->pStructName, structureName))
   {
     Fatal("Structure Stats Invalid for function - {}", functionName);
-    return FALSE;
+    return false;
   }
   psFunction->pCornerStat = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 void productionUpgrade(FUNCTION* pFunction, uint8_t player)
@@ -1133,7 +1133,7 @@ void upgradeTransporterDroids(DROID* psTransporter, void (*pUpgradeFunction)(DRO
       pUpgradeFunction(psCurr);
 }
 
-BOOL FunctionShutDown()
+bool FunctionShutDown()
 {
   //, player;
   FUNCTION** pStartList = asFunctions;
@@ -1153,7 +1153,7 @@ BOOL FunctionShutDown()
     asFunctions++;
   }
   free(pStartList);
-  return TRUE;
+  return true;
 }
 
 /*Returns the Function type based on the string - used for reading in data */

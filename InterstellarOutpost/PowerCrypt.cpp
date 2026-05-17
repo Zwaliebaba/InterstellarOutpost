@@ -18,13 +18,13 @@ struct PWRC_STORE
   UWORD xorLow;
   uint8_t pad2;		// get even more off a DWORD boundary
   uint8_t aShuffle[4];
-  BOOL valid;
+  bool valid;
   UDWORD lastSent;
 };
 
 PWRC_STORE asPCrypt[MAX_PLAYERS];
 
-BOOL invalidPower[MAX_PLAYERS];
+bool invalidPower[MAX_PLAYERS];
 
 // set the current power value
 void pwrcSetPlayerCryptPower(UDWORD player, UDWORD power)
@@ -47,7 +47,7 @@ void pwrcSetPlayerCryptPower(UDWORD player, UDWORD power)
   asPCrypt[player].aShuffle[3] = pPower[1];
 
   // the encrypted power is definately valid
-  asPCrypt[player].valid = TRUE;
+  asPCrypt[player].valid = true;
   asPCrypt[player].lastSent = 0;
 }
 
@@ -60,26 +60,26 @@ UDWORD pwrcGetPlayerCryptPower(UDWORD player)
 }
 
 // check the current power value
-BOOL pwrcCheckPlayerCryptPower(UDWORD player, UDWORD power)
+bool pwrcCheckPlayerCryptPower(UDWORD player, UDWORD power)
 {
   uint8_t aPower[4];
-  BOOL match;
+  bool match;
   UWORD res;
 
   ASSERT_TEXT(player < MAX_PLAYERS, "pwrcCheckPlayerCryptPower: invalid player number");
 
   if (!bMultiPlayer || !NetPlay.bComms || (player != selectedPlayer))
-    return TRUE;
+    return true;
 
-  match = TRUE;
+  match = true;
 
   res = static_cast<UWORD>((power >> 16) ^ (asPCrypt[player].key >> 16));
   if (res != asPCrypt[player].xorHigh)
-    match = FALSE;
+    match = false;
 
   res = static_cast<UWORD>(power ^ asPCrypt[player].key);
   if (asPCrypt[player].xorLow != res)
-    match = FALSE;
+    match = false;
 
   memcpy(aPower, &power, 4);
   match = match && (asPCrypt[player].aShuffle[0] == aPower[3]);
@@ -89,7 +89,7 @@ BOOL pwrcCheckPlayerCryptPower(UDWORD player, UDWORD power)
 
   // if the power didn't match set the flag so that messages can be sent
   if (!match)
-    asPCrypt[player].valid = FALSE;
+    asPCrypt[player].valid = false;
 
   return match;
 }
@@ -107,7 +107,7 @@ void pwrcUpdate(void)
     if ((i == static_cast<SDWORD>(selectedPlayer)) && !asPCrypt[i].valid && (asPCrypt[i].lastSent + PWRC_MESSAGE_PAUSE < gameTime))
     {
       sprintf(aBuff, "WARNING %s IS CHEATING (Power Changed)", getPlayerName(i));
-      sendTextMessage(aBuff, TRUE);
+      sendTextMessage(aBuff, true);
 
       asPCrypt[i].lastSent = gameTime;
     }

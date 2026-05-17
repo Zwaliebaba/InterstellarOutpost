@@ -14,7 +14,7 @@
 
 extern uint8_t PlayerColour[MAX_PLAYERS];// = {0,1,2,3,4,5,6,7}
 void initPlayerColours(void);
-BOOL setPlayerColour(UDWORD player, UDWORD col);
+bool setPlayerColour(UDWORD player, UDWORD col);
 uint8_t getPlayerColour(UDWORD pl);
 
 UDWORD getComponentDroidRadius(DROID* psDroid);
@@ -40,13 +40,13 @@ UDWORD getStructureStatSize(STRUCTURE_STATS* Stats);
 #define TOWER_HEIGHT    100
 UDWORD getStructureStatHeight(STRUCTURE_STATS* psStat);
 
-void displayIMDButton(iIMDShape* IMDShape, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-void displayResearchButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-void displayComponentButtonObject(DROID* psDroid, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
+void displayIMDButton(iIMDShape* IMDShape, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale);
+void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale);
+void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale);
+void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale);
+void displayResearchButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale);
+void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale);
+void displayComponentButtonObject(DROID* psDroid, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale);
 void displayComponentObject(BASE_OBJECT* psObj);
 
 void compPersonToBits(DROID* psDroid);
@@ -85,7 +85,7 @@ void compPersonToBits(DROID* psDroid);
 
 /* Don't know what these might be? */
 //#define PROGRAM_IMD(DROID,PLAYER)	(DROID->asProgs[0]->pIMD)
-extern BOOL leftFirst;
+extern bool leftFirst;
 extern UDWORD droidScale;	//testing only - remove when decided
 void updateLightLevels(void);
 SDWORD rescaleButtonObject(SDWORD radius, SDWORD baseScale, SDWORD baseRadius);

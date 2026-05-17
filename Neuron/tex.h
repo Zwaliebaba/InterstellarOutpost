@@ -40,6 +40,6 @@ int  pie_FindTexturePage(const char* filename);
 void pie_TexInit(void);
 void pie_TexShutDown(void);
 
-BOOL iV_IsPower2(UDWORD Value);
+bool iV_IsPower2(UDWORD Value);
 
 #endif

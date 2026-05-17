@@ -122,7 +122,7 @@ extern VAR_SYMBOL asObjTable[];
 extern CONST_SYMBOL asConstantTable[];
 
 // Initialize the script system
-BOOL scrTabInitialize(void);
+bool scrTabInitialize(void);
 
 // Shut down the script system
 void scrShutDown(void);

@@ -43,30 +43,30 @@ static ARRAY_INDEXES sCurrArrayIndexes;
 #pragma warning ( disable : 4305 4102)
 
 // check that an array index is valid
-BOOL scrvCheckArrayIndex(SDWORD base, ARRAY_INDEXES* psIndexes, UDWORD* pIndex)
+bool scrvCheckArrayIndex(SDWORD base, ARRAY_INDEXES* psIndexes, UDWORD* pIndex)
 {
   SDWORD i;
 
   if (!psCurrScript || psCurrScript->psDebug == nullptr)
-    return FALSE;
+    return false;
 
   if (base < 0 || base >= psCurrScript->numArrays)
   {
     scrv_error("Array index out of range");
-    return FALSE;
+    return false;
   }
 
   if (psIndexes->dimensions != psCurrScript->psArrayInfo[base].dimensions)
   {
     scrv_error("Invalid number of dimensions for array initialiser");
-    return FALSE;
+    return false;
   }
 
   for (i = 0; i < psCurrScript->psArrayInfo[base].dimensions; i++)
     if ((psIndexes->elements[i] < 0) || (psIndexes->elements[i] >= psCurrScript->psArrayInfo[base].elements[i]))
     {
       scrv_error("Invalid index for dimension %d", i);
-      return FALSE;
+      return false;
     }
 
   *pIndex = 0;
@@ -79,12 +79,12 @@ BOOL scrvCheckArrayIndex(SDWORD base, ARRAY_INDEXES* psIndexes, UDWORD* pIndex)
 
   *pIndex += psCurrScript->psArrayInfo[base].base;
 
-  return TRUE;
+  return true;
 }
 
 union YYSTYPE
 {
-  BOOL bval;
+  bool bval;
   INTERP_TYPE tval;
   char* sval;
   UDWORD vindex;
@@ -263,59 +263,59 @@ static int yynerrs;
 #define yyassert(condition, msg, arg)
 
 // Lookup a type
-BOOL scrvLookUpType(char* pIdent, INTERP_TYPE* pType)
+bool scrvLookUpType(char* pIdent, INTERP_TYPE* pType)
 {
   for (TYPE_SYMBOL* psCurr = asTypeTable; psCurr->typeID != 0; psCurr++)
     if (strcmp(psCurr->pIdent, pIdent) == 0)
     {
       *pType = static_cast<INTERP_TYPE>(psCurr->typeID);
-      return TRUE;
+      return true;
     }
 
-  return FALSE;
+  return false;
 }
 
 // Lookup a variable identifier
-BOOL scrvLookUpVar(char* pIdent, UDWORD* pIndex)
+bool scrvLookUpVar(char* pIdent, UDWORD* pIndex)
 {
   if (!psCurrScript || psCurrScript->psDebug == nullptr)
-    return FALSE;
+    return false;
 
   for (UDWORD i = 0; i < psCurrScript->numGlobals; i++)
     if (psCurrScript->psVarDebug[i].pIdent != nullptr && strcmp(psCurrScript->psVarDebug[i].pIdent, pIdent) == 0)
     {
       *pIndex = i;
-      return TRUE;
+      return true;
     }
 
-  return FALSE;
+  return false;
 }
 
 // Lookup an array identifier
-BOOL scrvLookUpArray(char* pIdent, UDWORD* pIndex)
+bool scrvLookUpArray(char* pIdent, UDWORD* pIndex)
 {
   if (!psCurrScript || psCurrScript->psDebug == nullptr)
-    return FALSE;
+    return false;
 
   for (UDWORD i = 0; i < psCurrScript->numArrays; i++)
     if (psCurrScript->psArrayDebug[i].pIdent != nullptr && strcmp(psCurrScript->psArrayDebug[i].pIdent, pIdent) == 0)
     {
       *pIndex = i;
-      return TRUE;
+      return true;
     }
 
-  return FALSE;
+  return false;
 }
 
 // Load a script value file
-BOOL scrvLoad(const char* pData, UDWORD size)
+bool scrvLoad(const char* pData, UDWORD size)
 {
   scrvSetInputBuffer(pData, size);
 
   if (scrv_parse() != 0)
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 #ifndef FINALBUILD
@@ -536,7 +536,7 @@ yyEncore:
         int extpos = namelen - 3;
         if (strncmp(&stringname[extpos], "blo", 3) == 0)
         {
-          if (resPresent("BLO", stringname) == TRUE)
+          if (resPresent("BLO", stringname) == true)
             psCurrScript = static_cast<SCRIPT_CODE*>(resGetData("BLO", stringname));
           else
           {
@@ -546,7 +546,7 @@ yyEncore:
           }
         }
         else if (strncmp(&stringname[extpos], "slo", 3) == 0)
-          if (resPresent("SCRIPT", stringname) == TRUE)
+          if (resPresent("SCRIPT", stringname) == true)
             psCurrScript = static_cast<SCRIPT_CODE*>(resGetData("SCRIPT", stringname));
 
         if (!psCurrScript)
@@ -963,7 +963,7 @@ yyEncore:
 
             compIndex = audio_GetTrackID(yypvt[0].sInit.pString);
             if (compIndex == SAMPLE_NOT_FOUND)
-              audio_SetTrackVals(yypvt[0].sInit.pString, FALSE, &compIndex, 100, 1, 1800, 0);
+              audio_SetTrackVals(yypvt[0].sInit.pString, false, &compIndex, 100, 1, 1800, 0);
 
             if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(compIndex)))
             {
@@ -977,7 +977,7 @@ yyEncore:
               scrv_error("Typemismatch for variable %d", yypvt[-2].vindex);
               YYABORT;
             }
-            psResearch = getResearch(yypvt[0].sInit.pString, TRUE);
+            psResearch = getResearch(yypvt[0].sInit.pString, true);
             if (psResearch == nullptr)
             {
               scrv_error("Research %s not found", yypvt[0].sInit.pString);

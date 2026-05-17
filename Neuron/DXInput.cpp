@@ -9,7 +9,7 @@ LPDIRECTINPUT8 psDI = nullptr;
 LPDIRECTINPUTDEVICE8 psDIMouse = nullptr;
 
 // Whether the mouse has been aquired
-static BOOL DIMouseAcquired = FALSE;
+static bool DIMouseAcquired = false;
 
 // Initial mouse scale
 #define DINP_MOUSESCALE		2
@@ -20,12 +20,12 @@ static SDWORD mickeyX, mickeyY, mickeyScale;
 // Initialize the DXInput system
 
 // Aquire or release input for the mouse
-BOOL DInpMouseAcc(UDWORD aquireType)
+bool DInpMouseAcc(UDWORD aquireType)
 {
   HRESULT hr;
 
   if (!psDIMouse)
-    return FALSE;
+    return false;
 
   switch (aquireType)
   {
@@ -36,9 +36,9 @@ BOOL DInpMouseAcc(UDWORD aquireType)
         if (FAILED(hr))
         {
           Fatal("DInpMouseAcc: failed to aquire mouse");
-          return FALSE;
+          return false;
         }
-        DIMouseAcquired = TRUE;
+        DIMouseAcquired = true;
       }
       break;
     case DINP_MOUSERELEASE:
@@ -48,20 +48,20 @@ BOOL DInpMouseAcc(UDWORD aquireType)
         if (FAILED(hr))
         {
           Fatal("DInpMouseAcc: failed to unaquire mouse");
-          return FALSE;
+          return false;
         }
-        DIMouseAcquired = FALSE;
+        DIMouseAcquired = false;
       }
       break;
     default:
       Fatal("DInpMouseAcc: unknown aquire type");
-      return FALSE;
+      return false;
   }
-  return TRUE;
+  return true;
 }
 
 // Get the current state of the mouse
-BOOL DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons)
+bool DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons)
 {
   HRESULT hr;
   DIMOUSESTATE sState;
@@ -69,14 +69,14 @@ BOOL DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons)
   hr = psDIMouse->GetDeviceState(sizeof(DIMOUSESTATE), &sState);
   if (hr == DIERR_INPUTLOST)
   {
-    DIMouseAcquired = FALSE;
+    DIMouseAcquired = false;
     DInpMouseAcc(DINP_MOUSEACQUIRE);
     hr = psDIMouse->GetDeviceState(sizeof(DIMOUSESTATE), &sState);
   }
   if (FAILED(hr))
   {
     Fatal("DInpGetMouseState: failed to get mouse state\n%s", DIErrorToString(hr));
-    return FALSE;
+    return false;
   }
 
   // update the mickey coords
@@ -101,7 +101,7 @@ BOOL DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons)
   if (sState.rgbButtons[2])
     *pButtons |= DINP_RMB;
 
-  return TRUE;
+  return true;
 }
 
 // convert a direct input error to a string

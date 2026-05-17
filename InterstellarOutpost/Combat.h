@@ -22,10 +22,10 @@
 #define HEAVY_DAMAGE_LEVEL	25
 
 /* Initialize the combat system */
-BOOL combInitialize(void);
+bool combInitialize(void);
 
 /* Shutdown the combat system */
-BOOL combShutdown(void);
+bool combShutdown(void);
 
 /* Fire a weapon at something */
 void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget);

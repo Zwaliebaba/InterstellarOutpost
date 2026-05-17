@@ -21,20 +21,20 @@ struct PTRLIST
   UDWORD udwExtElements;
   UDWORD udwElementSize;
   UDWORD sdwCurIndex;
-  BOOL bDontGetNext;
+  bool bDontGetNext;
 };
 
 /* functions
  */
 
-BOOL ptrList_Create(PTRLIST** pptrList, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize);
+bool ptrList_Create(PTRLIST** pptrList, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize);
 void ptrList_Destroy(PTRLIST* ptrList);
 void ptrList_Clear(PTRLIST* ptrList);
 
 void* ptrList_GetElement(PTRLIST* ptrList);
 void ptrList_FreeElement(PTRLIST* ptrList, void* psElement);
 void ptrList_InsertElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey);
-BOOL ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey);
+bool ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey);
 
 void* ptrList_GetFirst(PTRLIST* ptrList);
 void* ptrList_GetNext(PTRLIST* ptrList);

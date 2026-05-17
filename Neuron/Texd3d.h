@@ -12,8 +12,8 @@ struct TEXPAGE_D3D
   UWORD iHeight;
   SWORD widthShift;
   SWORD heightShift;
-  BOOL bInVideo;
-  BOOL bColourKeyed;
+  bool bInVideo;
+  bool bColourKeyed;
 };
 
 extern TEXPAGE_D3D* psRadarTexpage;

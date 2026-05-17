@@ -23,23 +23,23 @@ extern UDWORD objID;					// unique ID creation thing..
 // ////////////////////////////////////////////////////////////////////////////
 // Local Functions
 //BOOL		levelGround				(UDWORD atx, UDWORD aty, UDWORD atz, UDWORD baseWidth,UDWORD baseBreadth);
-BOOL sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid);
-BOOL recvBuildStarted(NETMSG* m);
+bool sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid);
+bool recvBuildStarted(NETMSG* m);
 
-BOOL SendBuildFinished(STRUCTURE* psStruct);
-BOOL recvBuildFinished(NETMSG* m);
-BOOL SendDestroyStructure(STRUCTURE* s);
-BOOL RecvDestroyStructure(NETMSG* m);
+bool SendBuildFinished(STRUCTURE* psStruct);
+bool recvBuildFinished(NETMSG* m);
+bool SendDestroyStructure(STRUCTURE* s);
+bool RecvDestroyStructure(NETMSG* m);
 
-BOOL sendLasSat(uint8_t player, STRUCTURE* psStruct, BASE_OBJECT* psObj);
-BOOL recvLasSat(NETMSG* pMsg);
+bool sendLasSat(uint8_t player, STRUCTURE* psStruct, BASE_OBJECT* psObj);
+bool recvLasSat(NETMSG* pMsg);
 
 // ////////////////////////////////////////////////////////////////////////////
 // structures
 
 // ////////////////////////////////////////////////////////////////////////////
 // INFORM others that a building has been started, and base plate should be put down.
-BOOL sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid)
+bool sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid)
 {
   NETMSG msg;
   UDWORD zero = 0;
@@ -60,12 +60,12 @@ BOOL sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid)
 
   msg.size = 28;
   msg.type = NET_BUILD;
-  return (NETbcast(&msg,FALSE));
+  return (NETbcast(&msg,false));
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // put down a base plate and start droid building it!
-BOOL recvBuildStarted(NETMSG* pMsg)
+bool recvBuildStarted(NETMSG* pMsg)
 {
   //UDWORD			targetId,order,droidId,structId,x,z,y,structStat,player;
   UDWORD targetId, order, droidId, structId, structStat;
@@ -117,12 +117,12 @@ BOOL recvBuildStarted(NETMSG* pMsg)
   }
 
   // order droid to start building it.
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // INFORM others that a building has been completed.
-BOOL SendBuildFinished(STRUCTURE* psStruct)
+bool SendBuildFinished(STRUCTURE* psStruct)
 {
   NETMSG m;
 
@@ -136,11 +136,11 @@ BOOL SendBuildFinished(STRUCTURE* psStruct)
 
   m.size = 15;
   m.type = NET_BUILDFINISHED;
-  return (NETbcast(&m,FALSE));
+  return (NETbcast(&m,false));
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-BOOL recvBuildFinished(NETMSG* m)
+bool recvBuildFinished(NETMSG* m)
 {
   UDWORD strId;//,i;
   STRUCTURE* psStr;
@@ -161,7 +161,7 @@ BOOL recvBuildFinished(NETMSG* m)
       buildingComplete(psStr);
     }
     NETlogEntry("building finished ok.", 0, 0);
-    return TRUE;
+    return true;
   }
 
   // the building wasn't started, so we'll have to just plonk it down in the map.
@@ -188,12 +188,12 @@ BOOL recvBuildFinished(NETMSG* m)
       psStr->status = SS_BUILT;
       buildingComplete(psStr);
       NETlogEntry("structure id modified", 0, player);
-      return TRUE;
+      return true;
     }
   }
 
   psStr = buildStructure(&(asStructureStats[typeindex]),					// build the structure.
-                         x, y, player,TRUE);
+                         x, y, player,true);
   if (psStr)
   {
     psStr->id = strId;
@@ -208,12 +208,12 @@ BOOL recvBuildFinished(NETMSG* m)
     DBCONPRINTF(ConsoleString, (ConsoleString,"MultiPlayer: Struct not found on recvbuildcomplete BUILDIT FAILED TOO!:%d",strId ));
     NETlogEntry("had to plonk down a building, BUT FAILED OH S**T.", 0, player);
   }
-  return FALSE;
+  return false;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // demolish message.
-BOOL SendDemolishFinished(STRUCTURE* psStruct, DROID* psDroid)
+bool SendDemolishFinished(STRUCTURE* psStruct, DROID* psDroid)
 {
   NETMSG m;
 
@@ -222,10 +222,10 @@ BOOL SendDemolishFinished(STRUCTURE* psStruct, DROID* psDroid)
 
   m.size = 2 * sizeof(UDWORD);
   m.type = NET_DEMOLISH;
-  return (NETbcast(&m,FALSE));
+  return (NETbcast(&m,false));
 }
 
-BOOL recvDemolishFinished(NETMSG* m)
+bool recvDemolishFinished(NETMSG* m)
 {
   STRUCTURE* psStruct;
   UDWORD s, d;
@@ -239,16 +239,16 @@ BOOL recvDemolishFinished(NETMSG* m)
 
   if (psStruct)
   {
-    removeStruct(psStruct, TRUE);				// demolish it.
+    removeStruct(psStruct, true);				// demolish it.
     if (psDroid && psDroid->psTarStats)
       psDroid->psTarStats = nullptr;		// update droid if reqd.
   }
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Inform others that a structure has been destroyed
-BOOL SendDestroyStructure(STRUCTURE* s)
+bool SendDestroyStructure(STRUCTURE* s)
 {
   NETMSG m;
 
@@ -257,12 +257,12 @@ BOOL SendDestroyStructure(STRUCTURE* s)
   NetAdd(m, 0, s->id);									// struct to destroy
   m.size = sizeof(UDWORD);
   m.type = NET_STRUCTDEST;
-  return (NETbcast(&m,FALSE));
+  return (NETbcast(&m,false));
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // acknowledge the destruction of a structure, from another player.
-BOOL recvDestroyStructure(NETMSG* m)
+bool recvDestroyStructure(NETMSG* m)
 {
   UDWORD s;
   STRUCTURE* psStr;
@@ -272,21 +272,21 @@ BOOL recvDestroyStructure(NETMSG* m)
   psStr = IdToStruct(s,ANYPLAYER);
   if (psStr)
   {
-    turnOffMultiMsg(TRUE);
+    turnOffMultiMsg(true);
     destroyStruct(psStr);				// remove the struct from remote players machine.
-    turnOffMultiMsg(FALSE);
+    turnOffMultiMsg(false);
 
     technologyGiveAway(psStr);
 
-    return (TRUE);
+    return (true);
   }
-  return (TRUE);
+  return (true);
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 //lassat is firing
 
-BOOL sendLasSat(uint8_t player, STRUCTURE* psStruct, BASE_OBJECT* psObj)
+bool sendLasSat(uint8_t player, STRUCTURE* psStruct, BASE_OBJECT* psObj)
 {
   NETMSG msg;
 
@@ -298,11 +298,11 @@ BOOL sendLasSat(uint8_t player, STRUCTURE* psStruct, BASE_OBJECT* psObj)
   msg.size = 10;
   msg.type = NET_LASSAT;
 
-  return (NETbcast(&msg,FALSE));
+  return (NETbcast(&msg,false));
 }
 
 // recv lassat info on the receiving end.
-BOOL recvLasSat(NETMSG* pMsg)
+bool recvLasSat(NETMSG* pMsg)
 {
   BASE_OBJECT* psObj;
   uint8_t player, targetplayer;
@@ -319,10 +319,10 @@ BOOL recvLasSat(NETMSG* pMsg)
 
   if (psStruct && psObj)
   {
-    proj_SendProjectile(&psStruct->asWeaps[0], nullptr, player, psObj->x, psObj->y, psObj->z, psObj, TRUE);
+    proj_SendProjectile(&psStruct->asWeaps[0], nullptr, player, psObj->x, psObj->y, psObj->z, psObj, true);
     //play 5 second countdown message
     audio_QueueTrackPos(ID_SOUND_LAS_SAT_COUNTDOWN, psObj->x, psObj->y, psObj->z);
   }
 
-  return TRUE;
+  return true;
 }

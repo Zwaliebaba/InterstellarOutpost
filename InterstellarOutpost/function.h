@@ -29,30 +29,30 @@ extern UDWORD numFunctions;
 //extern FUNCTION_UPGRADE		*apWeaponUpgrades[MAX_PLAYERS];
 //extern UDWORD		numWeaponUpgrades;
 
-BOOL loadFunctionStats(const char* pFunctionData, UDWORD bufferSize);
+bool loadFunctionStats(const char* pFunctionData, UDWORD bufferSize);
 
 //load the specific stats for each function
-BOOL loadRepairDroidFunction(const char* pData);//, UDWORD functionType);
-BOOL loadPowerGenFunction(const char* pData);//, UDWORD functionType);
-BOOL loadResourceFunction(const char* pData);
-BOOL loadProduction(const char* pData);//, UDWORD functionType);
-BOOL loadProductionUpgradeFunction(const char* pData);//, UDWORD functionType);
-BOOL loadResearchFunction(const char* pData);
-BOOL loadResearchUpgradeFunction(const char* pData);//, UDWORD functionType);
-BOOL loadHQFunction(const char* pData);
-BOOL loadWeaponUpgradeFunction(const char* pData);
-BOOL loadWallFunction(const char* pData);
-BOOL loadStructureUpgradeFunction(const char* pData);
-BOOL loadWallDefenceUpgradeFunction(const char* pData);
-BOOL loadRepairUpgradeFunction(const char* pData);
-BOOL loadPowerUpgradeFunction(const char* pData);
-BOOL loadDroidRepairUpgradeFunction(const char* pData);
-BOOL loadDroidECMUpgradeFunction(const char* pData);
-BOOL loadDroidBodyUpgradeFunction(const char* pData);
-BOOL loadDroidSensorUpgradeFunction(const char* pData);
-BOOL loadDroidConstUpgradeFunction(const char* pData);
-BOOL loadReArmFunction(const char* pData);
-BOOL loadReArmUpgradeFunction(const char* pData);
+bool loadRepairDroidFunction(const char* pData);//, UDWORD functionType);
+bool loadPowerGenFunction(const char* pData);//, UDWORD functionType);
+bool loadResourceFunction(const char* pData);
+bool loadProduction(const char* pData);//, UDWORD functionType);
+bool loadProductionUpgradeFunction(const char* pData);//, UDWORD functionType);
+bool loadResearchFunction(const char* pData);
+bool loadResearchUpgradeFunction(const char* pData);//, UDWORD functionType);
+bool loadHQFunction(const char* pData);
+bool loadWeaponUpgradeFunction(const char* pData);
+bool loadWallFunction(const char* pData);
+bool loadStructureUpgradeFunction(const char* pData);
+bool loadWallDefenceUpgradeFunction(const char* pData);
+bool loadRepairUpgradeFunction(const char* pData);
+bool loadPowerUpgradeFunction(const char* pData);
+bool loadDroidRepairUpgradeFunction(const char* pData);
+bool loadDroidECMUpgradeFunction(const char* pData);
+bool loadDroidBodyUpgradeFunction(const char* pData);
+bool loadDroidSensorUpgradeFunction(const char* pData);
+bool loadDroidConstUpgradeFunction(const char* pData);
+bool loadReArmFunction(const char* pData);
+bool loadReArmUpgradeFunction(const char* pData);
 
 //extern BOOL loadFunction(int8_t *pData, UDWORD functionType);
 //extern BOOL loadDefensiveStructFunction(int8_t *pData);//, UDWORD functionType);
@@ -97,6 +97,6 @@ void upgradeTransporterDroids(DROID* psTransporter, void (*pUpgradeFunction)(DRO
 //extern void bodyUpgrade(FUNCTION *pFunction, STRUCTURE *psBuilding);
 //extern void resistanceUpgrade(FUNCTION *pFunction, STRUCTURE *psBuilding);
 
-BOOL FunctionShutDown();
+bool FunctionShutDown();
 
 #endif //_function_h

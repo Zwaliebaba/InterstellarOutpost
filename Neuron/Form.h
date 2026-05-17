@@ -5,7 +5,7 @@
 /* The standard form */
 struct W_FORM : WIDGET
 {
-  BOOL disableChildren;
+  bool disableChildren;
   UWORD Ax0, Ay0, Ax1, Ay1;
   UDWORD animCount;
   UDWORD startTime;
@@ -79,13 +79,13 @@ struct W_CLICKFORM : W_FORM
 };
 
 /* Create a form widget data structure */
-BOOL formCreate(W_FORM** ppsWidget, W_FORMINIT* psInit);
+bool formCreate(W_FORM** ppsWidget, W_FORMINIT* psInit);
 
 /* Free the memory used by a form */
 void formFree(W_FORM* psWidget);
 
 /* Add a widget to a form */
-BOOL formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit);
+bool formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit);
 
 /* Initialize a form widget before running it */
 void formInitialize(W_FORM* psWidget);

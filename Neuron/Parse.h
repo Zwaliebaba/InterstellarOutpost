@@ -52,9 +52,9 @@ using ACCESS_TYPE = enum _access_type
 // function pointer for script variable saving
 // if pBuffer is NULL the script system is just asking how much space the saved variable will require
 // otherwise pBuffer points to an array to store the value in
-using SCR_VAL_SAVE = BOOL(*)(INTERP_TYPE type, UDWORD data, uint8_t* pBuffer, UDWORD* pSize);
+using SCR_VAL_SAVE = bool(*)(INTERP_TYPE type, UDWORD data, uint8_t* pBuffer, UDWORD* pSize);
 // function pointer for script variable loading
-using SCR_VAL_LOAD = BOOL(*)(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD size, UDWORD* pData);
+using SCR_VAL_LOAD = bool(*)(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD size, UDWORD* pData);
 
 /* Type for a user type symbol */
 struct TYPE_SYMBOL
@@ -111,7 +111,7 @@ struct CONST_SYMBOL
 	 * Only one of these will be valid depending on type.
 	 * A union is not used as a union cannot be statically initialised
 	 */
-  BOOL bval;
+  bool bval;
   SDWORD ival;
   void* oval;
   //	float			fval;
@@ -141,7 +141,7 @@ struct FUNC_SYMBOL
   UDWORD numParams;	// Number of parameters to the function
   INTERP_TYPE aParams[INST_MAXPARAMS];
   // List of parameter types
-  BOOL script;		// Whether the function is defined in the script
+  bool script;		// Whether the function is defined in the script
   // or a C instinct function
   UDWORD size;		// The size of script code
   UDWORD* pCode;		// The code for a function if it is defined in the script
@@ -245,34 +245,34 @@ void scr_error(const char* pMessage, ...);
 void scriptGetErrorData(int* pLine, char** ppText);
 
 /* Look up a type symbol */
-BOOL scriptLookUpType(char* pIdent, INTERP_TYPE* pType);
+bool scriptLookUpType(char* pIdent, INTERP_TYPE* pType);
 
 /* Add a new variable symbol */
-BOOL scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent);
+bool scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent);
 
 /* Add a new trigger symbol */
-BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line);
+bool scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line);
 
 /* Add a new event symbol */
-BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
+bool scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
 
 // Add the code to a defined event
-BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger);
+bool scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger);
 
 /* Look up a variable symbol */
-BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym);
+bool scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym);
 
 /* Look up a constant variable symbol */
-BOOL scriptLookUpConstant(char* pIdent, CONST_SYMBOL** ppsSym);
+bool scriptLookUpConstant(char* pIdent, CONST_SYMBOL** ppsSym);
 
 /* Lookup a trigger symbol */
-BOOL scriptLookUpTrigger(char* pIdent, TRIGGER_SYMBOL** ppsTrigger);
+bool scriptLookUpTrigger(char* pIdent, TRIGGER_SYMBOL** ppsTrigger);
 
 /* Lookup a callback trigger symbol */
-BOOL scriptLookUpCallback(char* pIdent, CALLBACK_SYMBOL** ppsCallback);
+bool scriptLookUpCallback(char* pIdent, CALLBACK_SYMBOL** ppsCallback);
 
 /* Lookup an event symbol */
-BOOL scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
+bool scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
 
 // return type
 
@@ -281,5 +281,5 @@ BOOL scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
 // The code block
 
 /* Look up a function symbol */
-BOOL scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym);
+bool scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym);
 

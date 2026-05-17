@@ -18,12 +18,12 @@ void widgSetReturn(WIDGET* psWidget);
 WIDGET* widgGetFromID(W_SCREEN* psScreen, UDWORD id);
 
 /* Get a string from the string heap */
-BOOL widgAllocString(char** ppStr);
+bool widgAllocString(char** ppStr);
 
 /* Get a string from the heap and copy in some data.
  * The string to copy will be truncated if it is too long.
  */
-BOOL widgAllocCopyString(char** ppDest, char* pSrc);
+bool widgAllocCopyString(char** ppDest, char* pSrc);
 
 /* Copy one string to another
  * The string to copy will be truncated if it is longer than WIDG_MAXSTR.

@@ -32,10 +32,10 @@ UDWORD adjustDirection(SDWORD present, SDWORD difference);
 SDWORD calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
 void initBulletTable(void);
 int inQuad(POINT* pt, QUAD* quad);
-DROID* getNearestDroid(UDWORD x, UDWORD y, BOOL bSelected);
+DROID* getNearestDroid(UDWORD x, UDWORD y, bool bSelected);
 
 extern uint8_t sineHeightTable[SIZE_SINE_TABLE];
-BOOL droidOnScreen(DROID* psDroid, SDWORD tolerance);
+bool droidOnScreen(DROID* psDroid, SDWORD tolerance);
 
 #define BOTLEFT		11
 #define BOTRIGHT	21

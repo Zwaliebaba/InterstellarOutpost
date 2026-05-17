@@ -201,7 +201,7 @@ FRACT baseTurn;
 DROID* psNextRouteDroid;
 
 /* Function prototypes */
-BOOL tileInRange(UDWORD tileX, UDWORD tileY, DROID* psDroid);
+bool tileInRange(UDWORD tileX, UDWORD tileY, DROID* psDroid);
 void fillNewBlocks(DROID* psDroid);
 void fillInitialView(DROID* psDroid);
 void moveUpdatePersonModel(DROID* psDroid, SDWORD speed, SDWORD direction);
@@ -234,11 +234,11 @@ enum MOVESOUNDTYPE
 
 extern UDWORD selectedPlayer;
 
-static BOOL g_bFormationSpeedLimitingOn = TRUE;
+static bool g_bFormationSpeedLimitingOn = true;
 
 
 /* Initialize the movement system */
-BOOL moveInitialize(void)
+bool moveInitialize(void)
 {
   UDWORD i;
 
@@ -250,7 +250,7 @@ BOOL moveInitialize(void)
 
   psNextRouteDroid = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 /* Update the base speed for all movement */
@@ -291,16 +291,16 @@ void moveUpdateBaseSpeed(void)
 /* Set a target location for a droid to move to */
 // Now returns a BOOL based on the success of the routing
 // returns TRUE if the routing was successful ... if FALSE then the calling code should not try to route here again for a while
-BOOL _moveDroidToBase(DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation)
+bool _moveDroidToBase(DROID* psDroid, UDWORD x, UDWORD y, bool bFormation)
 {
   FPATH_RETVAL retVal = FPR_OK;
   SDWORD fmx1, fmy1, fmx2, fmy2;
 
   
   if (bMultiPlayer && (psDroid->sMove.Status != MOVEWAITROUTE))
-    if (SendDroidMove(psDroid, x, y, bFormation) == FALSE)
+    if (SendDroidMove(psDroid, x, y, bFormation) == false)
       // dont make the move since we'll recv it anyway
-      return FALSE;
+      return false;
 
   //	DBPRINTF(("movedroidto (%d,%d) -> (%d,%d)\n",psDroid->x,psDroid->y,x,y);
 
@@ -315,7 +315,7 @@ BOOL _moveDroidToBase(DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation)
     psDroid->sMove.Status = MOVENAVIGATE;
     psDroid->sMove.Position = 0;
     psDroid->sMove.psFormation = nullptr;
-    return TRUE;
+    return true;
   }
   if (vtolDroid(psDroid) || (game.maxPlayers > 0 && psDroid->droidType == DROID_TRANSPORTER))
   {
@@ -435,25 +435,25 @@ BOOL _moveDroidToBase(DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation)
     psDroid->sMove.Status = MOVEINACTIVE;
     actionDroid(psDroid, DACTION_SULK);
     //		DBPRINTF(("mdt: FALSE\n");
-    return (FALSE);
+    return (false);
   }
 
-  return TRUE;
+  return true;
 }
 
 // Shame about this but the find path code uses too much stack space
 // so we can't safely run it in the dcache.
 //
-BOOL moveDroidToBase(DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation)
+bool moveDroidToBase(DROID* psDroid, UDWORD x, UDWORD y, bool bFormation)
 {
   return _moveDroidToBase(psDroid, x, y, bFormation);
 }
 
 // move a droid to a location, joining a formation
-BOOL moveDroidTo(DROID* psDroid, UDWORD x, UDWORD y) { return moveDroidToBase(psDroid, x, y, TRUE); }
+bool moveDroidTo(DROID* psDroid, UDWORD x, UDWORD y) { return moveDroidToBase(psDroid, x, y, true); }
 
 // move a droid to a location, not joining a formation
-BOOL moveDroidToNoFormation(DROID* psDroid, UDWORD x, UDWORD y) { return moveDroidToBase(psDroid, x, y, FALSE); }
+bool moveDroidToNoFormation(DROID* psDroid, UDWORD x, UDWORD y) { return moveDroidToBase(psDroid, x, y, false); }
 
 // move a droid directly to a location (used by vtols only)
 void moveDroidToDirect(DROID* psDroid, UDWORD x, UDWORD y)
@@ -541,7 +541,7 @@ void moveShuffleDroid(DROID* psDroid, UDWORD shuffleStart, SDWORD sx, SDWORD sy)
 {
   FRACT shuffleDir, droidDir;
   SDWORD xdiff, ydiff, mx, my, shuffleMag, diff;
-  BOOL frontClear = TRUE, leftClear = TRUE, rightClear = TRUE;
+  bool frontClear = true, leftClear = true, rightClear = true;
   SDWORD lvx, lvy, rvx, rvy, svx, svy;
   SDWORD shuffleMove;
   SDWORD tarX, tarY;
@@ -570,11 +570,11 @@ void moveShuffleDroid(DROID* psDroid, UDWORD shuffleStart, SDWORD sx, SDWORD sy)
 
   // check for blocking tiles
   if (fpathBlockingTile((static_cast<SDWORD>(psDroid->x) + lvx) >> TILE_SHIFT, (static_cast<SDWORD>(psDroid->y) + lvy) >> TILE_SHIFT))
-    leftClear = FALSE;
+    leftClear = false;
   else if (fpathBlockingTile((static_cast<SDWORD>(psDroid->x) + rvx) >> TILE_SHIFT, (static_cast<SDWORD>(psDroid->y) + rvy) >> TILE_SHIFT))
-    rightClear = FALSE;
+    rightClear = false;
   else if (fpathBlockingTile((static_cast<SDWORD>(psDroid->x) + svx) >> TILE_SHIFT, (static_cast<SDWORD>(psDroid->y) + svy) >> TILE_SHIFT))
-    frontClear = FALSE;
+    frontClear = false;
 
   // find any droids that could block the shuffle
   for (DROID* psCurr : apsDroidLists[psDroid->player])
@@ -587,9 +587,9 @@ void moveShuffleDroid(DROID* psDroid, UDWORD shuffleStart, SDWORD sx, SDWORD sy)
         droidDir = vectorToAngle(MKF(xdiff),MKF(ydiff));
         diff = moveDirDiff(MKI(shuffleDir), MKI(droidDir));
         if ((diff > -135) && (diff < -45))
-          leftClear = FALSE;
+          leftClear = false;
         else if ((diff > 45) && (diff < 135))
-          rightClear = FALSE;
+          rightClear = false;
       }
     }
 
@@ -847,14 +847,14 @@ static void moveCalcTurn(FRACT* pCurr, FRACT target, UDWORD rate)
 }
 
 /* Get the next target point from the route */
-static BOOL moveNextTarget(DROID* psDroid)
+static bool moveNextTarget(DROID* psDroid)
 {
   UDWORD srcX, srcY, tarX, tarY;
 
   // See if there is anything left in the move list
   //	if (psDroid->sMove.MovementList[psDroid->sMove.Position].XCoordinate == -1)
   if (psDroid->sMove.Position == psDroid->sMove.numPoints)
-    return FALSE;
+    return false;
 
   /*	tarX = (psDroid->sMove.MovementList[psDroid->sMove.Position].XCoordinate
 				<< TILE_SHIFT) + TILE_UNITS/2;
@@ -878,7 +878,7 @@ static BOOL moveNextTarget(DROID* psDroid)
   psDroid->sMove.targetY = tarY;
   psDroid->sMove.Position++;
 
-  return TRUE;
+  return true;
 }
 
 /* Look at the next target point from the route */
@@ -951,7 +951,7 @@ static SDWORD moveObjRadius(BASE_OBJECT* psObj)
       //		radius = psObj->sDisplay.imd->visRadius;
       radius = psObj->sDisplay.imd->radius / 2;
       break;
-    default: ASSERT_TEXT(FALSE,"moveObjRadius: unknown object type");
+    default: ASSERT_TEXT(false,"moveObjRadius: unknown object type");
       radius = 0;
       break;
   }
@@ -1078,7 +1078,7 @@ void moveCheckSquished(DROID* psDroid, FRACT mx, FRACT my)
 }
 
 // See if the droid has been stopped long enough to give up on the move
-BOOL moveBlocked(DROID* psDroid)
+bool moveBlocked(DROID* psDroid)
 {
   SDWORD xdiff, ydiff, diffSq;
   UDWORD blockTime;
@@ -1086,7 +1086,7 @@ BOOL moveBlocked(DROID* psDroid)
   if ((psDroid->sMove.bumpTime == 0) || (psDroid->sMove.bumpTime > gameTime) || (psDroid->sMove.Status == MOVEROUTE) || (psDroid->sMove.Status ==
     MOVEROUTESHUFFLE))
     // no bump - can't be blocked
-    return FALSE;
+    return false;
 
   // See if the block can be cancelled
   if (dirDiff(psDroid->direction, psDroid->sMove.bumpDir) > BLOCK_DIR)
@@ -1094,7 +1094,7 @@ BOOL moveBlocked(DROID* psDroid)
     // Move on, clear the bump
     psDroid->sMove.bumpTime = 0;
     psDroid->sMove.lastBump = 0;
-    return FALSE;
+    return false;
   }
   xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psDroid->sMove.bumpX);
   ydiff = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psDroid->sMove.bumpY);
@@ -1104,7 +1104,7 @@ BOOL moveBlocked(DROID* psDroid)
     // Move on, clear the bump
     psDroid->sMove.bumpTime = 0;
     psDroid->sMove.lastBump = 0;
-    return FALSE;
+    return false;
   }
 
   if (psDroid->sMove.Status == MOVESHUFFLE)
@@ -1128,17 +1128,17 @@ BOOL moveBlocked(DROID* psDroid)
                     psDroid->sMove.DestinationX >> TILE_SHIFT, psDroid->sMove.DestinationY >> TILE_SHIFT))
     {
       moveDroidTo(psDroid, psDroid->sMove.DestinationX, psDroid->sMove.DestinationY);
-      return FALSE;
+      return false;
     }
 
-    return TRUE;
+    return true;
   }
 
-  return FALSE;
+  return false;
 }
 
 // See if an object is on a droids target
-BOOL moveObjOnTarget(DROID* psDroid, BASE_OBJECT* psObst)
+bool moveObjOnTarget(DROID* psDroid, BASE_OBJECT* psObst)
 {
   SDWORD xdiff, ydiff;
   SDWORD radius;
@@ -1152,9 +1152,9 @@ BOOL moveObjOnTarget(DROID* psDroid, BASE_OBJECT* psObst)
   radius = moveObjRadius(psObst) * 2;
 
   if (xdiff * xdiff + ydiff * ydiff < radius * radius)
-    return TRUE;
+    return true;
 
-  return FALSE;
+  return false;
 
   /*	SDWORD	absX, absY;
   SDWORD	tarX, tarY, tarMag;
@@ -1250,10 +1250,10 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, SDWORD tarDir
   SDWORD blkCX, blkCY;
   SDWORD horizX, horizY, vertX, vertY;
   SDWORD intx, inty;
-  SDWORD jumpx, jumpy, bJumped = FALSE;
+  SDWORD jumpx, jumpy, bJumped = false;
 #ifdef _DEBUG
-  BOOL slide = FALSE;
-#define NOTE_SLIDE	slide=TRUE
+  bool slide = false;
+#define NOTE_SLIDE	slide=true
   SDWORD state = 0;
 #define NOTE_STATE(x) state = x
 #else
@@ -1263,10 +1263,10 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, SDWORD tarDir
 #endif
   //	FRACT	mag, rad, temp;
   FRACT radx, rady;
-  BOOL blocked;
+  bool blocked;
   SDWORD slideDir;
 
-  blocked = FALSE;
+  blocked = false;
   radx = MKF(0);
   rady = MKF(0);
 
@@ -1280,7 +1280,7 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, SDWORD tarDir
 
   // is the new tile blocking?
   if (fpathBlockingTile(ntx, nty))
-    blocked = TRUE;
+    blocked = true;
 
   // now test ahead of the droid
   /*	if (!blocked)
@@ -1504,7 +1504,7 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, SDWORD tarDir
     inty = MAKEINT(psDroid->sMove.fy) & TILE_MASK;
     jumpx = static_cast<SDWORD>(psDroid->x);
     jumpy = static_cast<SDWORD>(psDroid->y);
-    bJumped = FALSE;
+    bJumped = false;
 
     /*		jumpx = MAKEINT(nx - mx);
         jumpy = MAKEINT(ny - my);
@@ -1519,12 +1519,12 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, SDWORD tarDir
         // top left
         if ((mx < 0) && fpathBlockingTile(tx - 1, ty))
         {
-          bJumped = TRUE;
+          bJumped = true;
           jumpy = (jumpy & ~TILE_MASK) - 1;
         }
         if ((my < 0) && fpathBlockingTile(tx, ty - 1))
         {
-          bJumped = TRUE;
+          bJumped = true;
           jumpx = (jumpx & ~TILE_MASK) - 1;
         }
         NOTE_STATE(14);
@@ -1534,12 +1534,12 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, SDWORD tarDir
         // bottom left
         if ((mx < 0) && fpathBlockingTile(tx - 1, ty))
         {
-          bJumped = TRUE;
+          bJumped = true;
           jumpy = (jumpy & ~TILE_MASK) + TILE_UNITS;
         }
         if ((my >= 0) && fpathBlockingTile(tx, ty + 1))
         {
-          bJumped = TRUE;
+          bJumped = true;
           jumpx = (jumpx & ~TILE_MASK) - 1;
         }
         NOTE_STATE(15);
@@ -1552,12 +1552,12 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, SDWORD tarDir
         // top right
         if ((mx >= 0) && fpathBlockingTile(tx + 1, ty))
         {
-          bJumped = TRUE;
+          bJumped = true;
           jumpy = (jumpy & ~TILE_MASK) - 1;
         }
         if ((my < 0) && fpathBlockingTile(tx, ty - 1))
         {
-          bJumped = TRUE;
+          bJumped = true;
           jumpx = (jumpx & ~TILE_MASK) + TILE_UNITS;
         }
         NOTE_STATE(16);
@@ -1567,12 +1567,12 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, SDWORD tarDir
         // bottom right
         if ((mx >= 0) && fpathBlockingTile(tx + 1, ty))
         {
-          bJumped = TRUE;
+          bJumped = true;
           jumpy = (jumpy & ~TILE_MASK) + TILE_UNITS;
         }
         if ((my >= 0) && fpathBlockingTile(tx, ty + 1))
         {
-          bJumped = TRUE;
+          bJumped = true;
           jumpx = (jumpx & ~TILE_MASK) + TILE_UNITS;
         }
         NOTE_STATE(17);
@@ -1632,13 +1632,13 @@ void moveCalcDroidSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy)
   SDWORD xdiff, ydiff, distSq;
   NAYBOR_INFO* psInfo;
   BASE_OBJECT* psObst;
-  BOOL bLegs;
+  bool bLegs;
 
-  bLegs = FALSE;
+  bLegs = false;
   if (psDroid->droidType == DROID_PERSON ||
     //psDroid->droidType == DROID_CYBORG)
     cyborgDroid(psDroid))
-    bLegs = TRUE;
+    bLegs = true;
 
   droidR = moveObjRadius((BASE_OBJECT*)psDroid);
   psObst = nullptr;
@@ -1831,22 +1831,22 @@ void moveCalcDroidSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy)
 }*/
 
 // Get the distance to a tile if it is on the map
-BOOL moveGetTileObst(SDWORD cx, SDWORD cy, SDWORD ox, SDWORD oy, SDWORD* pDist)
+bool moveGetTileObst(SDWORD cx, SDWORD cy, SDWORD ox, SDWORD oy, SDWORD* pDist)
 {
   SDWORD absx, absy;
 
   if ((cx + ox < 0) || (cx + ox >= static_cast<SDWORD>(mapWidth)) || (cy + oy < 0) || (cy + oy >= static_cast<SDWORD>(mapHeight)))
-    return FALSE;
+    return false;
 
   //	if (TERRAIN_TYPE(mapTile(cx+ox, cy+oy)) != TER_CLIFFFACE)
   if (!fpathBlockingTile(cx + ox, cy + oy))
-    return FALSE;
+    return false;
 
   absx = labs(ox) * TILE_UNITS;
   absy = labs(oy) * TILE_UNITS;
   *pDist = absx > absy ? absx + absy / 2 : absy + absx / 2;
 
-  return TRUE;
+  return true;
 }
 
 // Get a charged particle vector from all nearby objects
@@ -2164,7 +2164,7 @@ void moveGetObstVector4(DROID* psDroid, FRACT* pX, FRACT* pY)
 
   if (numObst > 0)
   {
-    static BOOL bTest = TRUE;
+    static bool bTest = true;
 
     distTot /= numObst;
 
@@ -2386,7 +2386,7 @@ void moveGetObstVector5(DROID* psDroid, FRACT* pX, FRACT* pY)
 
   if (numObst > 0)
   {
-    static BOOL bTest = TRUE;
+    static bool bTest = true;
 
     fDistTot /= numObst;
 
@@ -2448,7 +2448,7 @@ static void moveGetDirection(DROID* psDroid, FRACT* pX, FRACT* pY)
   SDWORD dx, dy, tx, ty;
   SDWORD mag;
   FRACT root;
-  BOOL bNoVector;
+  bool bNoVector;
   SDWORD ndx, ndy, ntx, nty, nmag;
   FRACT nroot;
 
@@ -2461,7 +2461,7 @@ static void moveGetDirection(DROID* psDroid, FRACT* pX, FRACT* pY)
   // If the droid is getting close to the way point start to phase in the next target
   mag = dx * dx + dy * dy;
 
-  bNoVector = TRUE;
+  bNoVector = true;
   // fade in the next target point if we arn't at the end of the waypoints
   if ((psDroid->sMove.Position != psDroid->sMove.numPoints) && (mag < WAYPOINT_DSQ))
   {
@@ -2487,7 +2487,7 @@ static void moveGetDirection(DROID* psDroid, FRACT* pX, FRACT* pY)
       // Calculate the normalised result
       *pX = FRACTdiv(MKF(dx), root) + FRACTdiv(MKF(ndx), nroot);
       *pY = FRACTdiv(MKF(dy), root) + FRACTdiv(MKF(ndy), nroot);
-      bNoVector = FALSE;
+      bNoVector = false;
     }
   }
 
@@ -2570,7 +2570,7 @@ void moveCalcBoundary(DROID* psDroid)
 }
 
 // Check if a droid has got to a way point
-BOOL moveReachedWayPoint(DROID* psDroid)
+bool moveReachedWayPoint(DROID* psDroid)
 {
   SDWORD droidX, droidY, iRange;
 
@@ -2591,7 +2591,7 @@ BOOL moveReachedWayPoint(DROID* psDroid)
       iRange = TILE_UNITS / 4;
 
     if (droidX * droidX + droidY * droidY < iRange * iRange)
-      return TRUE;
+      return true;
   }
   else
   {
@@ -2606,18 +2606,18 @@ BOOL moveReachedWayPoint(DROID* psDroid)
       //		DBPRINTF(("Waypoint %d\n", psDroid->sMove.Position));
       DBP5(("Next waypoint: droid %d bound (%d,%d) target (%d,%d)\n", psDroid->id, psDroid->sMove.boundX,psDroid->sMove.boundY, droidX,droidY));
 
-      return TRUE;
+      return true;
     }
   }
 
-  return FALSE;
+  return false;
 }
 
 void moveToggleFormationSpeedLimiting(void) { g_bFormationSpeedLimitingOn = !g_bFormationSpeedLimitingOn; }
 
-void moveSetFormationSpeedLimiting(BOOL bVal) { g_bFormationSpeedLimitingOn = bVal; }
+void moveSetFormationSpeedLimiting(bool bVal) { g_bFormationSpeedLimitingOn = bVal; }
 
-BOOL moveFormationSpeedLimitingOn(void) { return g_bFormationSpeedLimitingOn; }
+bool moveFormationSpeedLimitingOn(void) { return g_bFormationSpeedLimitingOn; }
 
 #define MAX_SPEED_PITCH  60
 #define PSX_SPEED_ADJUST 40
@@ -2696,11 +2696,11 @@ SDWORD moveCalcDroidSpeed(DROID* psDroid)
   return speed;
 }
 
-BOOL moveDroidStopped(DROID* psDroid, SDWORD speed)
+bool moveDroidStopped(DROID* psDroid, SDWORD speed)
 {
   if ((psDroid->sMove.Status == MOVEINACTIVE || psDroid->sMove.Status == MOVEROUTE) && speed == 0 && psDroid->sMove.speed == MKF(0))
-    return TRUE;
-  return FALSE;
+    return true;
+  return false;
 }
 
 void moveUpdateDroidDirection(DROID* psDroid, SDWORD* pSpeed, SDWORD direction, SDWORD iSpinAngle, SDWORD iSpinSpeed, SDWORD iTurnSpeed,
@@ -2919,7 +2919,7 @@ void moveUpdateDroidPos(DROID* psDroid, FRACT dx, FRACT dy)
   iY = MAKEINT(psDroid->sMove.fy);
 
   /* impact if about to go off map else update coordinates */
-  if (worldOnMap(iX, iY) == FALSE)
+  if (worldOnMap(iX, iY) == false)
   {
     if (psDroid->droidType == DROID_TRANSPORTER)
     {
@@ -2987,7 +2987,7 @@ void moveUpdateGroundModel(DROID* psDroid, SDWORD speed, SDWORD direction)
   }
 
   // nothing to do if the droid is stopped
-  if (moveDroidStopped(psDroid, speed) == TRUE)
+  if (moveDroidStopped(psDroid, speed) == true)
     return;
 
   // update the naybors list
@@ -3053,10 +3053,10 @@ void moveUpdatePersonModel(DROID* psDroid, SDWORD speed, SDWORD direction)
   FRACT fPerpSpeed, fNormalSpeed, dx, dy, fSpeed;
   SDWORD iDroidDir, slideDir;
   //	BASE_OBJECT		*psObst;
-  BOOL bRet;
+  bool bRet;
 
   // nothing to do if the droid is stopped
-  if (moveDroidStopped(psDroid, speed) == TRUE)
+  if (moveDroidStopped(psDroid, speed) == true)
   {
     if (psDroid->droidType == DROID_PERSON && psDroid->order != DORDER_RUNBURN && (psDroid->action == DACTION_ATTACK || psDroid->action ==
       DACTION_ROTATETOATTACK))
@@ -3065,7 +3065,7 @@ void moveUpdatePersonModel(DROID* psDroid, SDWORD speed, SDWORD direction)
       if (psDroid->psCurAnim != nullptr && psDroid->psCurAnim->psAnim->uwID != ID_ANIM_DROIDFIRE)
       {
         bRet = animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID);
-        ASSERT_TEXT(bRet == TRUE, "moveUpdatePersonModel: animObj_Remove failed");
+        ASSERT_TEXT(bRet == true, "moveUpdatePersonModel: animObj_Remove failed");
         psDroid->psCurAnim = nullptr;
       }
 
@@ -3073,7 +3073,7 @@ void moveUpdatePersonModel(DROID* psDroid, SDWORD speed, SDWORD direction)
       if (psDroid->psCurAnim == nullptr)
         psDroid->psCurAnim = animObj_Add(psDroid, ID_ANIM_DROIDFIRE, 0, 0);
       else
-        psDroid->psCurAnim->bVisible = TRUE;
+        psDroid->psCurAnim->bVisible = true;
 
       return;
     }
@@ -3089,7 +3089,7 @@ void moveUpdatePersonModel(DROID* psDroid, SDWORD speed, SDWORD direction)
       // on the psx we remove the animation totally, and reallocate it when it is next needed
       //    ... this is so we can allow the playstation to use far fewer animation entries
 
-      psDroid->psCurAnim->bVisible = FALSE;
+      psDroid->psCurAnim->bVisible = false;
     }
 
     return;
@@ -3130,7 +3130,7 @@ void moveUpdatePersonModel(DROID* psDroid, SDWORD speed, SDWORD direction)
       ID_ANIM_DROIDRUN))
     {
       bRet = animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID);
-      ASSERT_TEXT(bRet == TRUE, "moveUpdatePersonModel: animObj_Remove failed");
+      ASSERT_TEXT(bRet == true, "moveUpdatePersonModel: animObj_Remove failed");
       psDroid->psCurAnim = nullptr;
     }
 
@@ -3150,7 +3150,7 @@ void moveUpdatePersonModel(DROID* psDroid, SDWORD speed, SDWORD direction)
       if (!clipXY(psDroid->x, psDroid->y))
       {
         bRet = animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID);
-        ASSERT_TEXT(bRet == TRUE, "moveUpdatePersonModel : animObj_Remove failed");
+        ASSERT_TEXT(bRet == true, "moveUpdatePersonModel : animObj_Remove failed");
         psDroid->psCurAnim = nullptr;
         DebugTrace("Removed person run anim\n");
       }
@@ -3159,7 +3159,7 @@ void moveUpdatePersonModel(DROID* psDroid, SDWORD speed, SDWORD direction)
 
   /* show anim */
   if (psDroid->psCurAnim != nullptr)
-    psDroid->psCurAnim->bVisible = TRUE;
+    psDroid->psCurAnim->bVisible = true;
 }
 
 //#define	VTOL_VERTICAL_SPEED		((SDWORD)psDroid->baseSpeed / 4)
@@ -3207,7 +3207,7 @@ void moveUpdateVtolModel(DROID* psDroid, SDWORD speed, SDWORD direction)
   FRACT fDZ, fDroidZ, fMapZ;
 
   // nothing to do if the droid is stopped
-  if (moveDroidStopped(psDroid, speed) == TRUE)
+  if (moveDroidStopped(psDroid, speed) == true)
     return;
 
   // update the naybors list
@@ -3339,7 +3339,7 @@ void moveUpdateJumpCyborgModel(DROID* psDroid, SDWORD speed, SDWORD direction)
   SDWORD iDroidDir;
 
   // nothing to do if the droid is stopped
-  if (moveDroidStopped(psDroid, speed) == TRUE)
+  if (moveDroidStopped(psDroid, speed) == true)
     return;
 
   // update the naybors list
@@ -3361,14 +3361,14 @@ void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, uin
   auto psObj = (BASE_OBJECT*)psDroid;
   UDWORD iMapZ = map_Height(psDroid->x, psDroid->y);
   SDWORD iDist, iDx, iDy, iDz, iDroidZ;
-  BOOL bRet;
+  bool bRet;
 
   // nothing to do if the droid is stopped
-  if (moveDroidStopped(psDroid, moveSpeed) == TRUE)
+  if (moveDroidStopped(psDroid, moveSpeed) == true)
   {
     if (psDroid->psCurAnim != nullptr)
     {
-      if (animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->uwID) == FALSE)
+      if (animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->uwID) == false)
         DebugTrace("moveUpdateCyborgModel: couldn't remove walk anim\n");
       psDroid->psCurAnim = nullptr;
     }
@@ -3424,7 +3424,7 @@ void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, uin
       if (!clipXY(psDroid->x, psDroid->y))
       {
         bRet = animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID);
-        ASSERT_TEXT(bRet == TRUE, "moveUpdateCyborgModel : animObj_Remove failed");
+        ASSERT_TEXT(bRet == true, "moveUpdateCyborgModel : animObj_Remove failed");
         psDroid->psCurAnim = nullptr;
         //DBPRINTF(("Removed cyborg run anim\n"));
       }
@@ -3438,7 +3438,7 @@ void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, uin
     /* jumping cyborg: remove walking animation if present */
     if (psDroid->psCurAnim != nullptr)
       if ((psDroid->psCurAnim->uwID == ID_ANIM_CYBORG_RUN || psDroid->psCurAnim->uwID == ID_ANIM_SUPERCYBORG_RUN || psDroid->psCurAnim->uwID ==
-        ID_ANIM_CYBORG_PACK_RUN) && (animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->uwID) == FALSE))
+        ID_ANIM_CYBORG_PACK_RUN) && (animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->uwID) == false))
         DebugTrace("moveUpdateCyborgModel: couldn't remove walk anim\n");
 
     /* add jumping or landing anim */
@@ -3471,7 +3471,7 @@ void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, uin
   psDroid->roll = 0;
 }
 
-BOOL moveDescending(DROID* psDroid, UDWORD iMapHeight)
+bool moveDescending(DROID* psDroid, UDWORD iMapHeight)
 {
   if (psDroid->z > iMapHeight)
   {
@@ -3481,7 +3481,7 @@ BOOL moveDescending(DROID* psDroid, UDWORD iMapHeight)
     //		psDroid->sMove.Speed = 0;
 
     /* return TRUE to show still descending */
-    return TRUE;
+    return true;
   }
   /* on floor - stop */
   psDroid->sMove.iVertSpeed = 0;
@@ -3490,16 +3490,16 @@ BOOL moveDescending(DROID* psDroid, UDWORD iMapHeight)
   updateDroidOrientation(psDroid);
 
   /* return FALSE to show stopped descending */
-  return FALSE;
+  return false;
 }
 
-BOOL moveCheckDroidMovingAndVisible(AUDIO_SAMPLE* psSample)
+bool moveCheckDroidMovingAndVisible(AUDIO_SAMPLE* psSample)
 {
   DROID* psDroid;
 
   
   if (psSample->psObj == nullptr)
-    return FALSE;
+    return false;
   psDroid = static_cast<DROID*>(psSample->psObj);
   
   /* check for dead, not moving or invisible to player */
@@ -3507,9 +3507,9 @@ BOOL moveCheckDroidMovingAndVisible(AUDIO_SAMPLE* psSample)
     visible[selectedPlayer] || godMode))
   {
     psDroid->iAudioID = NO_SOUND;
-    return FALSE;
+    return false;
   }
-  return TRUE;
+  return true;
 }
 
 void movePlayDroidMoveAudio(DROID* psDroid)
@@ -3541,27 +3541,27 @@ void movePlayDroidMoveAudio(DROID* psDroid)
   }
 }
 
-BOOL moveDroidStartCallback(AUDIO_SAMPLE* psSample)
+bool moveDroidStartCallback(AUDIO_SAMPLE* psSample)
 {
   DROID* psDroid;
 
   
   if (psSample->psObj == nullptr)
-    return FALSE;
+    return false;
   psDroid = static_cast<DROID*>(psSample->psObj);
   
   if (psDroid != nullptr)
     movePlayDroidMoveAudio(psDroid);
 
-  return TRUE;
+  return true;
 }
 
-void movePlayAudio(DROID* psDroid, BOOL bStarted, BOOL bStoppedBefore, SDWORD iMoveSpeed)
+void movePlayAudio(DROID* psDroid, bool bStarted, bool bStoppedBefore, SDWORD iMoveSpeed)
 {
   uint8_t propType;
   PROPULSION_STATS* psPropStats;
   PROPULSION_TYPES* psPropType;
-  BOOL bStoppedNow;
+  bool bStoppedNow;
   SDWORD iAudioID = NO_SOUND;
   AUDIO_CALLBACK pAudioCallback = nullptr;
 
@@ -3632,7 +3632,7 @@ static void checkLocalFeatures(DROID* psDroid)
 
     if (bMultiPlayer && (psObj->player == ANYPLAYER))
     {
-      giftPower(ANYPLAYER, selectedPlayer,TRUE);			// give power and tell everyone.
+      giftPower(ANYPLAYER, selectedPlayer,true);			// give power and tell everyone.
       addOilDrum(1);
     }
     else
@@ -3662,7 +3662,7 @@ void moveUpdateDroid(DROID* psDroid)
   SDWORD moveSpeed, moveDir;
   PROPULSION_STATS* psPropStats;
   iVector pos;
-  BOOL bStarted = FALSE, bStopped;
+  bool bStarted = false, bStopped;
   //	UDWORD				landX,landY;
 
   //	ASSERT_TEXT(psDroid->x != 0 && psDroid->y != 0,
@@ -3705,7 +3705,7 @@ void moveUpdateDroid(DROID* psDroid)
   {
     case MOVEINACTIVE:
       if ((psDroid->droidType == DROID_PERSON) && (psDroid->psCurAnim != nullptr) && (psDroid->psCurAnim->psAnim->uwID == ID_ANIM_DROIDRUN))
-        psDroid->psCurAnim->bVisible = FALSE;
+        psDroid->psCurAnim->bVisible = false;
       break;
     case MOVEROUTE:
     case MOVEROUTESHUFFLE:
@@ -3755,10 +3755,10 @@ void moveUpdateDroid(DROID* psDroid)
         psDroid->sMove.fz = MAKEFRACT(psDroid->z);
         //			psDroid->sMove.bumpTime = 0;
 
-        turnOffMultiMsg(TRUE);
+        turnOffMultiMsg(true);
         moveDroidTo(psDroid, psDroid->sMove.DestinationX, psDroid->sMove.DestinationY);
         fpathSetBlockingTile(psPropStats->propulsionType);
-        turnOffMultiMsg(FALSE);
+        turnOffMultiMsg(false);
       }
       else if ((psDroid->sMove.Status == MOVESHUFFLE) || (psDroid->sMove.Status == MOVEROUTESHUFFLE))
       {
@@ -3821,7 +3821,7 @@ void moveUpdateDroid(DROID* psDroid)
 
     /* save started status for movePlayAudio */
       if (psDroid->sMove.speed == MKF(0))
-        bStarted = TRUE;
+        bStarted = true;
 
       break;
     case MOVEPOINTTOPOINT:
@@ -3886,7 +3886,7 @@ void moveUpdateDroid(DROID* psDroid)
           // vtols have to use the ground blocking tile when they are going to land
           fpathBlockingTile = fpathGroundBlockingTile;
 
-        if (formationGetPos(psDroid->sMove.psFormation, (BASE_OBJECT*)psDroid, &fx, &fy,TRUE))
+        if (formationGetPos(psDroid->sMove.psFormation, (BASE_OBJECT*)psDroid, &fx, &fy,true))
         {
           psDroid->sMove.targetX = fx;
           psDroid->sMove.targetY = fy;
@@ -3983,7 +3983,7 @@ void moveUpdateDroid(DROID* psDroid)
              (psDroid->action == DACTION_MOVE) || (psDroid->action == DACTION_WAITFORREARM) ||
              (psDroid->action == DACTION_WAITDURINGREARM)  || (psDroid->action == DACTION_FIRESUPPORT))*/
       {
-        if (moveDescending(psDroid, iZ) == FALSE)
+        if (moveDescending(psDroid, iZ) == false)
           /* reset move state */
           psDroid->sMove.Status = MOVEINACTIVE;
         /*			else
@@ -4056,7 +4056,7 @@ void moveUpdateDroid(DROID* psDroid)
 
   if (static_cast<SDWORD>(oldx) >> TILE_SHIFT != psDroid->x >> TILE_SHIFT || static_cast<SDWORD>(oldy) >> TILE_SHIFT != psDroid->y >> TILE_SHIFT)
   {
-    visTilesUpdate((BASE_OBJECT*)psDroid,FALSE);
+    visTilesUpdate((BASE_OBJECT*)psDroid,false);
     gridMoveObject((BASE_OBJECT*)psDroid, static_cast<SDWORD>(oldx), static_cast<SDWORD>(oldy));
 
     // object moved from one tile to next, check to see if droid is near stuff.(oil)
@@ -4101,7 +4101,7 @@ void moveUpdateDroid(DROID* psDroid)
     pos.z = psDroid->y + (18 - rand() % 36);
     //		pos.y = map_Height(pos.x,pos.z) + (psDroid->sDisplay.imd->ymax/3);
     pos.y = psDroid->z + (psDroid->sDisplay.imd->ymax / 3);
-    addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
+    addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,false, nullptr, 0);
   }
 
 #if DROID_RUN_SOUND

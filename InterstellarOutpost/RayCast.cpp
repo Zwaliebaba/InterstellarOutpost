@@ -34,7 +34,7 @@ static SDWORD rayFPInvCos[NUM_RAYS], rayFPInvSin[NUM_RAYS];
 #define angle_PSX2WORLD(ang) ((((ang)%4096)*360)/4096)
 
 /* Initialize the ray tables */
-BOOL rayInitialize(void)
+bool rayInitialize(void)
 {
   SDWORD i;
   FRACT angle = MAKEFRACT(0);
@@ -83,7 +83,7 @@ BOOL rayInitialize(void)
     angle += RAY_ANGLE;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* cast a ray from x,y (world coords) at angle ray (0-360)
@@ -380,7 +380,7 @@ UDWORD getTileTallObj(UDWORD x, UDWORD y)
 }
 
 //-----------------------------------------------------------------------------------
-static BOOL getTileHighestCallback(SDWORD x, SDWORD y, SDWORD dist)
+static bool getTileHighestCallback(SDWORD x, SDWORD y, SDWORD dist)
 {
   SDWORD heightDif;
   UDWORD height;
@@ -400,18 +400,18 @@ static BOOL getTileHighestCallback(SDWORD x, SDWORD y, SDWORD dist)
     //		addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_SMALL,FALSE,NULL,0);
   }
   else
-    return (FALSE);
+    return (false);
 
-  return (TRUE);
+  return (true);
 }
 
 //-----------------------------------------------------------------------------------
 /* Will return false when we've hit the edge of the grid */
-static BOOL getTileHeightCallback(SDWORD x, SDWORD y, SDWORD dist)
+static bool getTileHeightCallback(SDWORD x, SDWORD y, SDWORD dist)
 {
   SDWORD height, heightDif;
   FRACT newPitch;
-  BOOL HasTallStructure = FALSE;
+  bool HasTallStructure = false;
 #ifdef TEST_RAY
 iVector	pos;
 #endif
@@ -452,7 +452,7 @@ iVector	pos;
 			pos.x = x;
 			pos.y = height;
 			pos.z = y;
-			addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_SMALL,FALSE,NULL,0);
+			addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_SMALL,false,NULL,0);
 #endif
       //		if(height > gMaxRayHeight)
       //		{
@@ -464,10 +464,10 @@ iVector	pos;
   }
   else
   /* We've hit edge of grid - so exit!! */
-    return (FALSE);
+    return (false);
 
   /* Not at edge yet - so exit */
-  return (TRUE);
+  return (true);
 }
 
 void getBestPitchToEdgeOfGrid(UDWORD x, UDWORD y, UDWORD direction, SDWORD* pitch)

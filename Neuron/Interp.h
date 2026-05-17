@@ -29,7 +29,7 @@ struct INTERP_VAL
 
   union
   {
-    BOOL bval;		// VAL_BOOL
+    bool bval;		// VAL_BOOL
     SDWORD ival;		// VAL_INT
     //		float		fval;		// VAL_FLOAT
     char* sval;		// VAL_STRING
@@ -115,10 +115,10 @@ enum OPCODE
 #define ARRAY_DIMENSION_MASK	0x00f00000
 
 /* The type of function called by an OP_CALL */
-using SCRIPT_FUNC = BOOL(*)();
+using SCRIPT_FUNC = bool(*)();
 
 /* The type of function called to access an object or in-game variable */
-using SCRIPT_VARFUNC = BOOL(*)(UDWORD index);
+using SCRIPT_VARFUNC = bool(*)(UDWORD index);
 
 /* The possible storage types for a variable */
 using enum_STORAGE_TYPE = enum _storage_type
@@ -219,10 +219,10 @@ using INTERP_RUNTYPE = enum _interp_runtype
 extern SDWORD aOpSize[];
 
 /* Check if two types are equivalent */
-BOOL interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from);
+bool interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from);
 
 // Initialize the interpreter
-BOOL interpInitialize(void);
+bool interpInitialize(void);
 
 // TRUE if the interpreter is currently running
-BOOL interpProcessorActive(void);
+bool interpProcessorActive(void);

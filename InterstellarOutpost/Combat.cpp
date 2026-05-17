@@ -46,10 +46,10 @@ struct BUL_DIR
 static BUL_DIR aScatterDir[BUL_MAXSCATTERDIR] = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1},};
 
 /* Initialize the combat system */
-BOOL combInitialize(void) { return TRUE; }
+bool combInitialize(void) { return true; }
 
 /* Shutdown the combat system */
-BOOL combShutdown(void) { return TRUE; }
+bool combShutdown(void) { return true; }
 
 /* Fire a weapon at something */
 void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
@@ -276,7 +276,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     {
       /* Kerrrbaaang !!!!! a hit */
       DBP3(("Shot hit (%d)\n", dice));
-      if (!proj_SendProjectile(psWeap, psAttacker, psAttacker->player, psTarget->x, psTarget->y, psTarget->z, psTarget, FALSE))
+      if (!proj_SendProjectile(psWeap, psAttacker, psAttacker->player, psTarget->x, psTarget->y, psTarget->z, psTarget, false))
       {
         /* Out of memory - we can safely ignore this */
         DBP3(("Out of memory"));
@@ -305,7 +305,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     {
       /* Kerrrbaaang !!!!! a hit */
       DBP3(("Shot hit (%d)\n", dice));
-      if (!proj_SendProjectile(psWeap, psAttacker, psAttacker->player, psTarget->x, psTarget->y, psTarget->z, psTarget, FALSE))
+      if (!proj_SendProjectile(psWeap, psAttacker, psAttacker->player, psTarget->x, psTarget->y, psTarget->z, psTarget, false))
       {
         /* Out of memory - we can safely ignore this */
         DBP3(("Out of memory"));
@@ -343,9 +343,9 @@ missed:
   DBP3(("Miss Loc: w(%4d,%4d), t(%3d,%3d)\n", missX, missY, missX>>TILE_SHIFT, missY>>TILE_SHIFT));
 
   // decide if a miss is visible
-  BOOL bMissVisible = FALSE;
+  bool bMissVisible = false;
   if (psTarget->player == selectedPlayer)
-    bMissVisible = TRUE;
+    bMissVisible = true;
 
   /* Fire off the bullet to the miss location */
   if (!proj_SendProjectile(psWeap, psAttacker, psAttacker->player, missX, missY, psTarget->z, nullptr, bMissVisible))

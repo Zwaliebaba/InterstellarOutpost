@@ -40,11 +40,11 @@ struct ENVIRON_DATA
 
 // -------------------------------------------------------------------------------
 ENVIRON_DATA* pEnvironData = nullptr;
-static BOOL bWaterOnMap = FALSE;
+static bool bWaterOnMap = false;
 
 // -------------------------------------------------------------------------------
-BOOL waterOnMap(void);
-BOOL environInit(void);
+bool waterOnMap(void);
+bool environInit(void);
 void environUpdate(void);
 UDWORD environGetValue(UDWORD x, UDWORD y);
 UDWORD environGetData(UDWORD x, UDWORD y);
@@ -52,18 +52,18 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y);
 FUNCINLINE UDWORD map_TileMistValue(UDWORD x, UDWORD y);
 
 // -------------------------------------------------------------------------------
-BOOL waterOnMap(void) { return (bWaterOnMap); }
+bool waterOnMap(void) { return (bWaterOnMap); }
 // -------------------------------------------------------------------------------
 //this function just allocates the memory now for MaxMapWidth, MaxMapHeight
-BOOL environInit(void)
+bool environInit(void)
 {
   pEnvironData = static_cast<ENVIRON_DATA*>(malloc(sizeof(ENVIRON_DATA) * MAP_MAXWIDTH * MAP_MAXHEIGHT));
   if (!pEnvironData)
   {
     Fatal("Can't get memory for the environment data");
-    return FALSE;
+    return false;
   }
-  return TRUE;
+  return true;
 }
 
 //this function is called whenever the map changes - load new level or return from an offWorld map
@@ -75,7 +75,7 @@ void environReset(void)
   if (pEnvironData == nullptr) // loading map preview..
     return;
 
-  bWaterOnMap = FALSE;
+  bWaterOnMap = false;
   for (i = 0; i < mapHeight; i++)
     for (j = 0; j < mapWidth; j++)
     {
@@ -83,7 +83,7 @@ void environReset(void)
       psTile = mapTile(j, i);
       if (TERRAIN_TYPE(psTile) == TER_WATER)
       {
-        bWaterOnMap = TRUE;
+        bWaterOnMap = true;
         pEnvironData[index].type = ET_WATER;
         pEnvironData[index].val = MAKEFRACT(ENVIRON_WATER_INIT_VALUE);
         pEnvironData[index].data = ENVIRON_WATER_DATA_VALUE;

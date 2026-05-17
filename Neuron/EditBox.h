@@ -29,7 +29,7 @@ struct W_EDITBOX : public WIDGET
 };
 
 /* Create an edit box widget data structure */
-BOOL editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit);
+bool editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit);
 
 /* Free the memory used by an edit box */
 void editBoxFree(W_EDITBOX* psWidget);

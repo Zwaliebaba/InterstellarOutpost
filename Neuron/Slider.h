@@ -18,7 +18,7 @@ struct W_SLIDER : public WIDGET
 };
 
 /* Create a slider widget data structure */
-BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit);
+bool sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit);
 
 /* Free the memory used by a slider */
 void sliderFree(W_SLIDER* psWidget);

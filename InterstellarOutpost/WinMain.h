@@ -11,10 +11,10 @@
 #define FILE_PATH "C:\\Deliverance\\data"
 
 //flag to indicate when initialisation is complete
-extern BOOL gameInitialized;
-extern BOOL frontendInitialized;
-extern BOOL reInit;
-extern BOOL bDisableLobby;
+extern bool gameInitialized;
+extern bool frontendInitialized;
+extern bool reInit;
+extern bool bDisableLobby;
 
 UDWORD GetGameMode(void);
 void SetGameMode(UDWORD status);

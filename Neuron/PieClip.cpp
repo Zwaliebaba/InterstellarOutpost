@@ -5,7 +5,7 @@
 #include "piedef.h"
 #include "rendmode.h"
 
-static BOOL bClipSpecular = TRUE;
+static bool bClipSpecular = true;
 static UDWORD videoBufferWidth = 640, videoBufferHeight = 480;
 
 // Arbitrary resolutions are supported. Values are only clamped to a sane
@@ -21,7 +21,7 @@ static int _ytclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip);
 static int pie_ClipXT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip);
 static int pie_ClipYT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip);
 
-BOOL pie_SetVideoBufferWidth(UDWORD width)
+bool pie_SetVideoBufferWidth(UDWORD width)
 {
   if (width < MIN_VIDEO_BUFFER_WIDTH)
     width = MIN_VIDEO_BUFFER_WIDTH;
@@ -29,10 +29,10 @@ BOOL pie_SetVideoBufferWidth(UDWORD width)
     width = MAX_VIDEO_BUFFER_WIDTH;
 
   videoBufferWidth = width;
-  return (TRUE);
+  return (true);
 }
 
-BOOL pie_SetVideoBufferHeight(UDWORD height)
+bool pie_SetVideoBufferHeight(UDWORD height)
 {
   if (height < MIN_VIDEO_BUFFER_HEIGHT)
     height = MIN_VIDEO_BUFFER_HEIGHT;
@@ -40,7 +40,7 @@ BOOL pie_SetVideoBufferHeight(UDWORD height)
     height = MAX_VIDEO_BUFFER_HEIGHT;
 
   videoBufferHeight = height;
-  return (TRUE);
+  return (true);
 }
 
 UDWORD pie_GetVideoBufferWidth(void) { return (videoBufferWidth); }
@@ -49,11 +49,11 @@ UDWORD pie_GetVideoBufferHeight(void) { return (videoBufferHeight); }
 
 void pie_Set2DClip(int x0, int y0, int x1, int y1)
 {
-  static BOOL bFirstCall = TRUE;
+  static bool bFirstCall = true;
   if (bFirstCall)
   {
     DebugTrace("pie_Set2DClip: Initial clip region set to ({},{})-({},{})\n", x0, y0, x1, y1);
-    bFirstCall = FALSE;
+    bFirstCall = false;
   }
 
   rendSurface.clip.left = x0;
@@ -99,7 +99,7 @@ int pie_PolyClipTex2D(int npoints, iVertex* points, iVertex* clip)
 
 //*************************************************************************
 // New clipper that clips rgb lighting values
-int pie_ClipTextured(int npoints, PIEVERTEX* points, PIEVERTEX* clip, BOOL bSpecular)
+int pie_ClipTextured(int npoints, PIEVERTEX* points, PIEVERTEX* clip, bool bSpecular)
 
 {
   static PIEVERTEX xclip[iV_POLY_MAX_POINTS + 4];
@@ -155,7 +155,7 @@ int pie_ClipTextured(int npoints, PIEVERTEX* points, PIEVERTEX* clip, BOOL bSpec
 
 //*************************************************************************
 /* Alex - much faster tri clipper - won't clip owt else tho' */
-int pie_ClipTexturedTriangleFast(PIEVERTEX* v1, PIEVERTEX* v2, PIEVERTEX* v3, PIEVERTEX* clipped, BOOL bSpecular)
+int pie_ClipTexturedTriangleFast(PIEVERTEX* v1, PIEVERTEX* v2, PIEVERTEX* v3, PIEVERTEX* clipped, bool bSpecular)
 {
   static PIEVERTEX xClip[iV_POLY_MAX_POINTS + 4];	// plus 4 hopefully is limit?
   static PIEVERTEX* p0,* p1;

@@ -18,9 +18,9 @@ namespace {
 }
 
 /* Initialize - no longer needs lookup tables */
-BOOL trigInitialize(void)
+bool trigInitialize(void)
 {
-  return TRUE;
+  return true;
 }
 
 /* Shutdown - nothing to free */

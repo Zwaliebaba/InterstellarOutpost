@@ -39,12 +39,12 @@ using SEQ_MODE = enum SEQ_MODE
 void war_SetRendMode(WAR_REND_MODE mode);
 WAR_REND_MODE war_GetRendMode(void);
 void war_SetDefaultStates(void);
-void war_SetFog(BOOL val);
-BOOL war_GetFog(void);
-void war_SetTranslucent(BOOL val);
-BOOL war_GetTranslucent(void);
-void war_SetAdditive(BOOL val);
-BOOL war_GetAdditive(void);
+void war_SetFog(bool val);
+bool war_GetFog(void);
+void war_SetTranslucent(bool val);
+bool war_GetTranslucent(void);
+void war_SetAdditive(bool val);
+bool war_GetAdditive(void);
 void war_SetSeqMode(SEQ_MODE mode);
 SEQ_MODE war_GetSeqMode(void);
 void war_SetDirectDrawDeviceName(char* pDDDeviceName);

@@ -11,7 +11,7 @@
 /* Initialize the button module */
 
 /* Create a button widget data structure */
-BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
+bool buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
 {
   if (psInit->style & ~(WBUT_PLAIN | WIDG_HIDDEN | WFORM_NOCLICKMOVE | WBUT_NOPRIMARY | WBUT_SECONDARY | WBUT_TXTCENTRE))
   {
@@ -64,7 +64,7 @@ BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
 
   buttonInitialize(*ppsWidget);
 
-  return TRUE;
+  return true;
 }
 
 /* Free the memory used by a button */

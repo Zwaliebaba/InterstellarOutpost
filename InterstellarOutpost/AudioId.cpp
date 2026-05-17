@@ -823,7 +823,7 @@ static AUDIO_ID asAudioID[] = {
   "LasStrk.wav",
 };
 
-BOOL audioID_GetIDFromStr(char* pWavStr, SDWORD* piID)
+bool audioID_GetIDFromStr(char* pWavStr, SDWORD* piID)
 {
   for (SDWORD i = 0; i < ID_MAX_SOUND; i++)
   {
@@ -832,10 +832,10 @@ BOOL audioID_GetIDFromStr(char* pWavStr, SDWORD* piID)
       ASSERT_TEXT(i == asAudioID[i].iID, "audioID_GetIDFromStr: {} stored IDs don't match", pWavStr);
 
       *piID = asAudioID[i].iID;
-      return TRUE;
+      return true;
     }
   }
 
   *piID = NO_SOUND;
-  return FALSE;
+  return false;
 }

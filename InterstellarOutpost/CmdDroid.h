@@ -10,7 +10,7 @@
 //extern COMMAND_DROID	asCommandDroids[MAX_PLAYERS][MAX_CMDDROIDS];
 
 // Initialize the command droids
-BOOL cmdDroidInit(void);
+bool cmdDroidInit(void);
 
 // ShutDown the command droids
 void cmdDroidShutDown(void);
@@ -64,5 +64,5 @@ SDWORD cmdGetCommanderLevel(DROID* psDroid);
 void cmdSelectSubDroids(DROID* psDroid);
 
 // note that commander experience should be increased
-void cmdDroidMultiExpBoost(BOOL bDoit);
+void cmdDroidMultiExpBoost(bool bDoit);
 

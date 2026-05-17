@@ -95,7 +95,7 @@ void Core::CreateDeviceResources()
   // Determines whether tearing support is available for fullscreen borderless windows.
   if (m_options & ALLOW_TEARING)
   {
-    BOOL allowTearing = FALSE;
+    bool allowTearing = false;
     HRESULT hr = m_dxgiFactory->CheckFeatureSupport(DXGI_FEATURE_PRESENT_ALLOW_TEARING, &allowTearing, sizeof(allowTearing));
     if (FAILED(hr) || !allowTearing)
     {
@@ -263,7 +263,7 @@ void Core::CreateWindowSizeDependentResources()
     swapChainDesc.Flags = (m_options & ALLOW_TEARING) ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0u;
 
     DXGI_SWAP_CHAIN_FULLSCREEN_DESC fsSwapChainDesc = {};
-    fsSwapChainDesc.Windowed = TRUE;
+    fsSwapChainDesc.Windowed = true;
 
     // Create a swap chain for the window.
     com_ptr<IDXGISwapChain1> swapChain;
@@ -474,7 +474,7 @@ void Core::WaitForGpu() noexcept
       // Wait until the Signal has been processed.
       if (SUCCEEDED(m_fence->SetEventOnCompletion(fenceValue, m_fenceEvent.get())))
       {
-        WaitForSingleObjectEx(m_fenceEvent.get(), INFINITE, FALSE);
+        WaitForSingleObjectEx(m_fenceEvent.get(), INFINITE, false);
 
         // Increment the fence value for the current frame.
         m_fenceValues[m_backBufferIndex]++;
@@ -517,7 +517,7 @@ void Core::MoveToNextFrame()
   if (m_fence->GetCompletedValue() < m_fenceValues[m_backBufferIndex])
   {
     check_hresult(m_fence->SetEventOnCompletion(m_fenceValues[m_backBufferIndex], m_fenceEvent.get()));
-    WaitForSingleObjectEx(m_fenceEvent.get(), INFINITE, FALSE);
+    WaitForSingleObjectEx(m_fenceEvent.get(), INFINITE, false);
   }
 
   // Set the fence value for the next frame.

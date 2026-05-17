@@ -9,7 +9,7 @@
 #include "pieBlitFunc.h"
 
 /* Create a barGraph widget data structure */
-BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
+bool barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
 {
   if (psInit->style & ~(WBAR_PLAIN | WBAR_TROUGH | WBAR_DOUBLE | WIDG_HIDDEN))
   {
@@ -76,7 +76,7 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
 
   barGraphInitialize(*ppsWidget);
 
-  return TRUE;
+  return true;
 }
 
 /* Free the memory used by a barGraph */
@@ -276,7 +276,7 @@ void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
   SDWORD x0, y0, x1, y1;		// Position of the bar
   SDWORD tx0, ty0, tx1, ty1;	// Position of the trough
   W_BARGRAPH* psBGraph;
-  BOOL showBar = TRUE, showTrough = TRUE;
+  bool showBar = true, showTrough = true;
 
   psBGraph = (W_BARGRAPH*)psWidget;
 
@@ -289,13 +289,13 @@ void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
       x1 = x0 + psWidget->width * psBGraph->majorSize / WBAR_SCALE;
       y1 = y0 + psWidget->height;
       if (x0 == x1)
-        showBar = FALSE;
+        showBar = false;
       tx0 = x1 + 1;
       ty0 = y0;
       tx1 = x0 + psWidget->width;
       ty1 = y1;
       if (tx0 >= tx1)
-        showTrough = FALSE;
+        showTrough = false;
       break;
     case WBAR_RIGHT:
       y0 = yOffset + psWidget->y;
@@ -303,13 +303,13 @@ void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
       x0 = x1 - psWidget->width * psBGraph->majorSize / WBAR_SCALE;
       y1 = y0 + psWidget->height;
       if (x0 == x1)
-        showBar = FALSE;
+        showBar = false;
       tx0 = xOffset + psWidget->x;
       ty0 = y0;
       tx1 = x0 - 1;
       ty1 = y1;
       if (tx0 >= tx1)
-        showTrough = FALSE;
+        showTrough = false;
       break;
     case WBAR_TOP:
       x0 = xOffset + psWidget->x;
@@ -317,13 +317,13 @@ void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
       x1 = x0 + psWidget->width;
       y1 = y0 + psWidget->height * psBGraph->majorSize / WBAR_SCALE;
       if (y0 == y1)
-        showBar = FALSE;
+        showBar = false;
       tx0 = x0;
       ty0 = y1 + 1;
       tx1 = x1;
       ty1 = y0 + psWidget->height;
       if (ty0 >= ty1)
-        showTrough = FALSE;
+        showTrough = false;
       break;
     case WBAR_BOTTOM:
       x0 = xOffset + psWidget->x;
@@ -331,13 +331,13 @@ void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
       y1 = yOffset + psWidget->y + psWidget->height;
       y0 = y1 - psWidget->height * psBGraph->majorSize / WBAR_SCALE;
       if (y0 == y1)
-        showBar = FALSE;
+        showBar = false;
       tx0 = x0;
       ty0 = yOffset + psWidget->y;
       tx1 = x1;
       ty1 = y0 - 1;
       if (ty0 >= ty1)
-        showTrough = FALSE;
+        showTrough = false;
       break;
   }
 

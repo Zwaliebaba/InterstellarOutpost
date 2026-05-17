@@ -31,8 +31,8 @@ struct AUDIO_SAMPLE;
 /* typedefs
  */
 
-using SAMPLEVALIDFUNC = BOOL(*)(struct AUDIO_SAMPLE* psSample);
-using AUDIO_CALLBACK = BOOL(*)(struct AUDIO_SAMPLE* psSample);
+using SAMPLEVALIDFUNC = bool(*)(struct AUDIO_SAMPLE* psSample);
+using AUDIO_CALLBACK = bool(*)(struct AUDIO_SAMPLE* psSample);
 
 /* structs */
 
@@ -42,7 +42,7 @@ struct AUDIO_SAMPLE
   SDWORD iSample;
   SDWORD x, y, z;
   SDWORD iLoops;
-  BOOL bRemove;
+  bool bRemove;
   AUDIO_CALLBACK pCallback;
   void* psObj;
   struct AUDIO_SAMPLE* psPrev;
@@ -51,15 +51,15 @@ struct AUDIO_SAMPLE
 
 struct TRACK
 {
-  BOOL bLoop;
+  bool bLoop;
   SDWORD iVol;
   SDWORD iPriority;
   SDWORD iAudibleRadius;
   SDWORD iTime;					/* duration in milliseconds */
   UDWORD iTimeLastFinished;		/* time last finished in ms */
   UDWORD iNumPlaying;
-  BOOL bMemBuffer;				/* memory buffer flag       */
-  BOOL bCompressed;			/* compression data flag    */
+  bool bMemBuffer;				/* memory buffer flag       */
+  bool bCompressed;			/* compression data flag    */
   void* pMem;					/* pointer to audio data    */
   char* pName;					// resource name of the track
   UDWORD resID;					// hashed name of the WAV
@@ -68,13 +68,13 @@ struct TRACK
 /* functions
  */
 
-BOOL sound_Init(HWND hWnd, SDWORD iMaxSameSamples);
-BOOL sound_Shutdown();
+bool sound_Init(HWND hWnd, SDWORD iMaxSameSamples);
+bool sound_Shutdown();
 
-BOOL sound_LoadTrackFromFile(char szFileName[]);
+bool sound_LoadTrackFromFile(char szFileName[]);
 void* sound_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize);
-BOOL sound_SetTrackVals(TRACK* psTrack, BOOL bLoop, SDWORD iTrack, SDWORD iVol, SDWORD iPriority, SDWORD iAudibleRadius, SDWORD VagID);
-BOOL sound_ReleaseTrack(const TRACK* psTrack);
+bool sound_SetTrackVals(TRACK* psTrack, bool bLoop, SDWORD iTrack, SDWORD iVol, SDWORD iPriority, SDWORD iAudibleRadius, SDWORD VagID);
+bool sound_ReleaseTrack(const TRACK* psTrack);
 
 void sound_StopTrack(AUDIO_SAMPLE* psSample);
 void sound_PauseTrack(AUDIO_SAMPLE* psSample);
@@ -82,7 +82,7 @@ void sound_UpdateSample(AUDIO_SAMPLE* psSample);
 void sound_CheckSample(AUDIO_SAMPLE* psSample);
 void sound_CheckAllUnloaded(void);
 
-BOOL sound_CheckTrack(SDWORD iTrack);
+bool sound_CheckTrack(SDWORD iTrack);
 
 SDWORD sound_GetTrackTime(SDWORD iTrack);
 SDWORD sound_GetTrackPriority(SDWORD iTrack);
@@ -91,16 +91,16 @@ SDWORD sound_GetTrackVolume(SDWORD iTrack);
 char* sound_GetTrackName(SDWORD iTrack);
 UDWORD sound_GetTrackHashName(SDWORD iTrack);
 
-BOOL sound_TrackLooped(SDWORD iTrack);
+bool sound_TrackLooped(SDWORD iTrack);
 SDWORD sound_TrackAudibleRadius(SDWORD iTrack);
 void sound_SetCallbackFunction(void* fn);
 
-BOOL sound_Play2DTrack(AUDIO_SAMPLE* psSample, BOOL bQueued);
-BOOL sound_Play3DTrack(AUDIO_SAMPLE* psSample);
+bool sound_Play2DTrack(AUDIO_SAMPLE* psSample, bool bQueued);
+bool sound_Play3DTrack(AUDIO_SAMPLE* psSample);
 void sound_PlayWithCallback(AUDIO_SAMPLE* psSample, SDWORD iCurTime, AUDIO_CALLBACK pDoneFunc);
 void sound_FinishedCallback(AUDIO_SAMPLE* psSample);
 
-BOOL sound_GetSystemActive(void);
+bool sound_GetSystemActive(void);
 SDWORD sound_GetTrackID(TRACK* psTrack);
 SDWORD sound_GetAvailableID(void);
 SDWORD sound_GetNumPlaying(SDWORD iTrack);

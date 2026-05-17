@@ -55,8 +55,8 @@
 
 #define MAX_TYPING_LENGTH	80
 
-BOOL bAllowOtherKeyPresses = TRUE;
-extern BOOL bAllowDebugMode;
+bool bAllowOtherKeyPresses = true;
+extern bool bAllowDebugMode;
 STRUCTURE* psOldRE = nullptr;
 extern void shakeStop(void);
 char sTextToSend[MAX_CONSOLE_STRING_LENGTH];
@@ -78,18 +78,18 @@ void kfsf_SetSelectedDroidsState(SECONDARY_ORDER sec, SECONDARY_STATE State);
 void kf_ToggleMissionTimer(void)
 {
   if (mission.cheatTime)
-    setMissionCheatTime(FALSE);
+    setMissionCheatTime(false);
   else
-    setMissionCheatTime(TRUE);
+    setMissionCheatTime(true);
 }
 
 // --------------------------------------------------------------------------
 void kf_ToggleRadarJump(void)
 {
   if (getRadarJumpStatus())
-    setRadarJump(FALSE);
+    setRadarJump(false);
   else
-    setRadarJump(TRUE);
+    setRadarJump(true);
 }
 
 // --------------------------------------------------------------------------
@@ -98,7 +98,7 @@ void kf_NoFaults(void) { audio_QueueTrack(ID_SOUND_NOFAULTS); }
 
 void kf_ToggleDimension(void)
 {
-  display3D = FALSE;
+  display3D = false;
   intSetMapPos(g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT), g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
 }
 
@@ -310,9 +310,9 @@ void kf_ToggleRadar(void)
 void kf_ToggleOutline(void)
 {
   if (terrainOutline)
-    terrainOutline = FALSE;
+    terrainOutline = false;
   else
-    terrainOutline = TRUE;
+    terrainOutline = true;
   //		addConsoleMessage("Tile outline display toggled",DEFAULT_JUSTIFY);
 }
 
@@ -328,7 +328,7 @@ void kf_TogglePower(void)
   if (powerCalculated)
   {
     addConsoleMessage("Infinite power disabled", DEFAULT_JUSTIFY);
-    powerCalc(TRUE);
+    powerCalc(true);
   }
   else
     addConsoleMessage("Infinite power enabled", DEFAULT_JUSTIFY);
@@ -383,75 +383,75 @@ void kf_TriFlip(void)
   effectGiveAuxVar(50);
   effectGiveAuxVarSec(10000);
 
-  addEffect(&pos, EFFECT_FIRE, FIRE_TYPE_LOCALISED,FALSE, nullptr, 0);
+  addEffect(&pos, EFFECT_FIRE, FIRE_TYPE_LOCALISED,false, nullptr, 0);
 }
 
 // --------------------------------------------------------------------------
 void kf_ToggleBackgroundFog(void)
 {
-  static BOOL bEnabled = TRUE;//start in nicks mode
+  static bool bEnabled = true;//start in nicks mode
 
   if (bEnabled)//true, so go to false
   {
-    bEnabled = FALSE;
+    bEnabled = false;
     fogStatus &= FOG_FLAGS - FOG_BACKGROUND;//clear lowest bit of 3
     if (fogStatus == 0)
     {
-      Renderer::SetFogEnabled(FALSE);
-      Renderer::EnableFog(FALSE);
+      Renderer::SetFogEnabled(false);
+      Renderer::EnableFog(false);
     }
   }
   else
   {
-    bEnabled = TRUE;
+    bEnabled = true;
     if (fogStatus == 0)
-      Renderer::EnableFog(TRUE);
+      Renderer::EnableFog(true);
     fogStatus |= FOG_BACKGROUND;//set lowest bit of 3
   }
 }
 
 extern void kf_ToggleDistanceFog(void)
 {
-  static BOOL bEnabled = TRUE;//start in nicks mode
+  static bool bEnabled = true;//start in nicks mode
 
   if (bEnabled)//true, so go to false
   {
-    bEnabled = FALSE;
+    bEnabled = false;
     fogStatus &= FOG_FLAGS - FOG_DISTANCE;//clear middle bit of 3
     if (fogStatus == 0)
     {
-      Renderer::SetFogEnabled(FALSE);
-      Renderer::EnableFog(FALSE);
+      Renderer::SetFogEnabled(false);
+      Renderer::EnableFog(false);
     }
   }
   else
   {
-    bEnabled = TRUE;
+    bEnabled = true;
     if (fogStatus == 0)
-      Renderer::EnableFog(TRUE);
+      Renderer::EnableFog(true);
     fogStatus |= FOG_DISTANCE;//set lowest bit of 3
   }
 }
 
 void kf_ToggleMistFog(void)
 {
-  static BOOL bEnabled = TRUE;//start in nicks mode
+  static bool bEnabled = true;//start in nicks mode
 
   if (bEnabled)//true, so go to false
   {
-    bEnabled = FALSE;
+    bEnabled = false;
     fogStatus &= FOG_FLAGS - FOG_GROUND;//clear highest bit of 3
     if (fogStatus == 0)
     {
-      Renderer::SetFogEnabled(FALSE);
-      Renderer::EnableFog(FALSE);
+      Renderer::SetFogEnabled(false);
+      Renderer::EnableFog(false);
     }
   }
   else
   {
-    bEnabled = TRUE;
+    bEnabled = true;
     if (fogStatus == 0)
-      Renderer::EnableFog(TRUE);
+      Renderer::EnableFog(true);
     fogStatus |= FOG_GROUND;//set highest bit of 3
   }
 }
@@ -484,18 +484,18 @@ void kf_ToggleFogColour(void)
 
 void kf_ToggleFog(void)
 {
-  static BOOL fogEnabled = FALSE;
+  static bool fogEnabled = false;
 
   if (fogEnabled)
   {
-    fogEnabled = FALSE;
-    Renderer::SetFogEnabled(FALSE);
+    fogEnabled = false;
+    Renderer::SetFogEnabled(false);
     Renderer::EnableFog(fogEnabled);
     //			addConsoleMessage("Fog Off",DEFAULT_JUSTIFY);
   }
   else
   {
-    fogEnabled = TRUE;
+    fogEnabled = true;
     Renderer::EnableFog(fogEnabled);
     //			addConsoleMessage("Fog On",DEFAULT_JUSTIFY);
   }
@@ -508,9 +508,9 @@ void kf_ToggleWidgets(void)
 {
   //	 	widgetsOn = !widgetsOn;
   if (getWidgetsStatus())
-    setWidgetsStatus(FALSE);
+    setWidgetsStatus(false);
   else
-    setWidgetsStatus(TRUE);
+    setWidgetsStatus(true);
   //	addConsoleMessage("Widgets display toggled",DEFAULT_JUSTIFY);
 }
 
@@ -519,10 +519,10 @@ void kf_ToggleWidgets(void)
 /* Toggle camera on/off */
 void kf_ToggleCamera(void)
 {
-  if (getWarCamStatus() == FALSE)
+  if (getWarCamStatus() == false)
   {
     shakeStop();	// Ensure screen shake stopped before starting camera mode.
-    setDrivingStatus(FALSE);
+    setDrivingStatus(false);
   }
   camToggleStatus();
 }
@@ -706,20 +706,20 @@ void kf_SelectPlayer(void)
 /* Selects the player's groups 1..9 */
 void kf_SelectGrouping(void)
 {
-  BOOL Selected;
+  bool Selected;
 
-  BOOL bAlreadySelected = FALSE;
+  bool bAlreadySelected = false;
   UDWORD groupNumber = (getLastSubKey() - KEY_1) + 1;
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     /* Wipe out the ones in the wrong group */
     if (psDroid->selected && psDroid->group != groupNumber)
-      psDroid->selected = FALSE;
+      psDroid->selected = false;
     /* Get the right ones */
     if (psDroid->group == groupNumber)
     {
       if (psDroid->selected)
-        bAlreadySelected = TRUE;
+        bAlreadySelected = true;
     }
   }
   if (bAlreadySelected)
@@ -776,7 +776,7 @@ void kf_ToggleDroidInfo(void) { camToggleInfo(); }
 // --------------------------------------------------------------------------
 void kf_addInGameOptions(void)
 {
-  setWidgetsStatus(TRUE);
+  setWidgetsStatus(true);
   intAddInGameOptions();
 }
 
@@ -884,18 +884,18 @@ void kf_ToggleDebugMappings(void)
   {
     if (getDebugMappingStatus())
     {
-      processDebugMappings(FALSE);
+      processDebugMappings(false);
       CONPRINTF(ConsoleString, (ConsoleString,"ALL Debug Key Mappings - DISALLOWED"));
     }
     else
     {
       game_SetValidityKey(VALIDITYKEY_CHEAT_MODE);
-      processDebugMappings(TRUE);
+      processDebugMappings(true);
       CONPRINTF(ConsoleString, (ConsoleString,"ALL Debug Key Mappings - PERMITTED"));
       CONPRINTF(ConsoleString, (ConsoleString,"DISCLAIMER: YOU HAVE NOW CHEATED"));
     }
     if (bMultiPlayer)
-      sendTextMessage("Presses Debug. CHEAT",TRUE);
+      sendTextMessage("Presses Debug. CHEAT",true);
   }
 }
 
@@ -957,8 +957,8 @@ void kf_ToggleReloadBars(void)
 void kf_ChooseOptions(void)
 {
   //	if(!widgetsOn) widgetsOn = TRUE;
-  intResetScreen(TRUE);
-  setWidgetsStatus(TRUE);
+  intResetScreen(true);
+  setWidgetsStatus(true);
   intAddOptions();
 }
 
@@ -966,18 +966,18 @@ void kf_ChooseOptions(void)
 void kf_ToggleBlips(void)
 {
   if (doWeDrawRadarBlips())
-    setBlipDraw(FALSE);
+    setBlipDraw(false);
   else
-    setBlipDraw(TRUE);
+    setBlipDraw(true);
 }
 
 // --------------------------------------------------------------------------
 void kf_ToggleProximitys(void)
 {
   if (doWeDrawProximitys())
-    setProximityDraw(FALSE);
+    setProximityDraw(false);
   else
-    setProximityDraw(TRUE);
+    setProximityDraw(true);
 }
 
 // --------------------------------------------------------------------------
@@ -991,7 +991,7 @@ void kf_JumpToResourceExtractor(void)
     g_player.p.x = xJump;
     g_player.p.z = yJump;
     g_player.r.y = 0; // face north
-    setViewPos(psStruct->x >> TILE_SHIFT, psStruct->y >> TILE_SHIFT,TRUE);
+    setViewPos(psStruct->x >> TILE_SHIFT, psStruct->y >> TILE_SHIFT,true);
     psOldRE = psStruct;
   }
   else
@@ -1018,9 +1018,9 @@ void kf_JumpToUnassignedUnits(void) { selNextUnassignedUnit(); }
 void kf_ToggleOverlays(void)
 {
   if (getWidgetsStatus())
-    setWidgetsStatus(FALSE);
+    setWidgetsStatus(false);
   else
-    setWidgetsStatus(TRUE);
+    setWidgetsStatus(true);
 }
 
 void kf_SensorDisplayOn(void)
@@ -1096,7 +1096,7 @@ void kf_ToggleDrivingMode(void)
       StopDriverMode();
     else
     {
-      if ((driveModeActive() == FALSE) && !bMultiPlayer)
+      if ((driveModeActive() == false) && !bMultiPlayer)
         StartDriverMode(nullptr);
     }
   }
@@ -1110,7 +1110,7 @@ void kf_MoveToLastMessagePos(void)
   if (audio_GetPreviousQueueTrackPos(&iX, &iY, &iZ))
     // Should use requestRadarTrack but the camera gets jammed so use setViewpos - GJ
     //		requestRadarTrack( iX, iY );
-    setViewPos(iX >> TILE_SHIFT, iY >> TILE_SHIFT, TRUE);
+    setViewPos(iX >> TILE_SHIFT, iY >> TILE_SHIFT, true);
 }
 
 // --------------------------------------------------------------------------
@@ -1213,7 +1213,7 @@ void kf_SendTextMessage(void)
   {
     if (bAllowOtherKeyPresses)									// just starting.
     {
-      bAllowOtherKeyPresses = FALSE;
+      bAllowOtherKeyPresses = false;
       strcpy(sTextToSend, "");
       inputClearBuffer();
     }
@@ -1227,10 +1227,10 @@ void kf_SendTextMessage(void)
         || iV_GetTextWidth(sTextToSend) > (DISP_WIDTH() - 64))// sendit
       //	if((ch == INPBUF_CR) || (strlen(sTextToSend)==MAX_TYPING_LENGTH) 
       {
-        bAllowOtherKeyPresses = TRUE;
+        bAllowOtherKeyPresses = true;
         //	flushConsoleMessages();					
         if (bMultiPlayer && NetPlay.bComms)
-          sendTextMessage(sTextToSend,FALSE);
+          sendTextMessage(sTextToSend,false);
         else if (getCheatCodeStatus())
           (void)attemptCheatCode(sTextToSend);
         return;
@@ -1242,7 +1242,7 @@ void kf_SendTextMessage(void)
       }
       else if (ch == INPBUF_ESC)								//abort.
       {
-        bAllowOtherKeyPresses = TRUE;
+        bAllowOtherKeyPresses = true;
         //	flushConsoleMessages();						
         return;
       }
@@ -1260,9 +1260,9 @@ void kf_SendTextMessage(void)
       else
       {
         strcpy(sTextToSend, ingame.phrases[0]);
-        bAllowOtherKeyPresses = TRUE;
+        bAllowOtherKeyPresses = true;
         //	flushConsoleMessages();					
-        sendTextMessage(sTextToSend,FALSE);
+        sendTextMessage(sTextToSend,false);
         return;
       }
     }
@@ -1273,9 +1273,9 @@ void kf_SendTextMessage(void)
       else
       {
         strcpy(sTextToSend, ingame.phrases[1]);
-        bAllowOtherKeyPresses = TRUE;
+        bAllowOtherKeyPresses = true;
         //	flushConsoleMessages();					
-        sendTextMessage(sTextToSend,FALSE);
+        sendTextMessage(sTextToSend,false);
         return;
       }
     }
@@ -1286,9 +1286,9 @@ void kf_SendTextMessage(void)
       else
       {
         strcpy(sTextToSend, ingame.phrases[2]);
-        bAllowOtherKeyPresses = TRUE;
+        bAllowOtherKeyPresses = true;
         //	flushConsoleMessages();					
-        sendTextMessage(sTextToSend,FALSE);
+        sendTextMessage(sTextToSend,false);
         return;
       }
     }
@@ -1299,9 +1299,9 @@ void kf_SendTextMessage(void)
       else
       {
         strcpy(sTextToSend, ingame.phrases[3]);
-        bAllowOtherKeyPresses = TRUE;
+        bAllowOtherKeyPresses = true;
         //	flushConsoleMessages();					
-        sendTextMessage(sTextToSend,FALSE);
+        sendTextMessage(sTextToSend,false);
         return;
       }
     }
@@ -1312,9 +1312,9 @@ void kf_SendTextMessage(void)
       else
       {
         strcpy(sTextToSend, ingame.phrases[4]);
-        bAllowOtherKeyPresses = TRUE;
+        bAllowOtherKeyPresses = true;
         //	flushConsoleMessages();					
-        sendTextMessage(sTextToSend,FALSE);
+        sendTextMessage(sTextToSend,false);
       }
     }
   }
@@ -1324,15 +1324,15 @@ void kf_SendTextMessage(void)
 void kf_ToggleConsole(void)
 {
   if (getConsoleDisplayStatus())
-    enableConsoleDisplay(FALSE);
+    enableConsoleDisplay(false);
   else
-    enableConsoleDisplay(TRUE);
+    enableConsoleDisplay(true);
 }
 
 // --------------------------------------------------------------------------
 void kf_SelectAllOnScreenUnits(void)
 {
-  selDroidSelection(selectedPlayer, DS_ALL_UNITS, DST_UNUSED, TRUE);
+  selDroidSelection(selectedPlayer, DS_ALL_UNITS, DST_UNUSED, true);
 
   /*
   DROID	*psDroid;
@@ -1356,7 +1356,7 @@ void kf_SelectAllOnScreenUnits(void)
 // --------------------------------------------------------------------------
 void kf_SelectAllUnits(void)
 {
-  selDroidSelection(selectedPlayer, DS_ALL_UNITS, DST_UNUSED, FALSE);
+  selDroidSelection(selectedPlayer, DS_ALL_UNITS, DST_UNUSED, false);
 
   /*
   DROID	*psDroid;
@@ -1371,41 +1371,41 @@ void kf_SelectAllUnits(void)
 void kf_SelectAllVTOLs(void)
 {
   //	kfsf_SelectAllSameProp(LIFT);
-  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_VTOL,FALSE);
+  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_VTOL,false);
 }
 
 // --------------------------------------------------------------------------
 void kf_SelectAllHovers(void)
 {
   //	kfsf_SelectAllSameProp(HOVER);
-  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_HOVER,FALSE);
+  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_HOVER,false);
 }
 
 // --------------------------------------------------------------------------
 void kf_SelectAllWheeled(void)
 {
   //	kfsf_SelectAllSameProp(WHEELED);
-  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_WHEELED,FALSE);
+  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_WHEELED,false);
 }
 
 // --------------------------------------------------------------------------
 void kf_SelectAllTracked(void)
 {
   //	kfsf_SelectAllSameProp(TRACKED);
-  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_TRACKED,FALSE);
+  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_TRACKED,false);
 }
 
 // --------------------------------------------------------------------------
 void kf_SelectAllHalfTracked(void)
 {
   //	kfsf_SelectAllSameProp(HALF_TRACKED);
-  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_HALF_TRACKED,FALSE);
+  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_HALF_TRACKED,false);
 }
 
 // --------------------------------------------------------------------------
 void kf_SelectAllDamaged(void)
 {
-  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_ALL_DAMAGED,FALSE);
+  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_ALL_DAMAGED,false);
   /*
   DROID	*psDroid;
   UDWORD	damage;
@@ -1424,7 +1424,7 @@ void kf_SelectAllDamaged(void)
 // --------------------------------------------------------------------------
 void kf_SelectAllCombatUnits(void)
 {
-  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_ALL_COMBAT,FALSE);
+  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_ALL_COMBAT,false);
 
   /*
   DROID	*psDroid;
@@ -1449,7 +1449,7 @@ void kfsf_SelectAllSameProp(PROPULSION_TYPE propType)
 // --------------------------------------------------------------------------
 void kf_SelectAllSameType(void)
 {
-  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_ALL_SAME,FALSE);
+  selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_ALL_SAME,false);
 }
 
 // --------------------------------------------------------------------------
@@ -1502,9 +1502,9 @@ void kf_SetDroidRecycle(void) { kfsf_SetSelectedDroidsState(DSO_RECYCLE, DSS_REC
 void kf_ToggleVisibility(void)
 {
   if (getRevealStatus())
-    setRevealStatus(FALSE);
+    setRevealStatus(false);
   else
-    setRevealStatus(TRUE);
+    setRevealStatus(true);
 }
 
 // --------------------------------------------------------------------------
@@ -1526,12 +1526,12 @@ void kfsf_SetSelectedDroidsState(SECONDARY_ORDER sec, SECONDARY_STATE state)
 // --------------------------------------------------------------------------
 void kf_TriggerRayCast(void)
 {
-  BOOL found = FALSE;
+  bool found = false;
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     if (psDroid->selected)
     {
-      found = TRUE;
+      found = true;
       DROID* psOther = psDroid;
       break;
     }
@@ -1555,17 +1555,17 @@ void kf_ScatterDroids(void)
 }// --------------------------------------------------------------------------
 void kf_CentreOnBase(void)
 {
-  BOOL bGotHQ;
+  bool bGotHQ;
   UDWORD xJump, yJump;
 
   /* Got through our buildings */
-  bGotHQ = FALSE;
+  bGotHQ = false;
   for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
   {
     /* Have we got a HQ? */
     if (psStruct->pStructureType->type == REF_HQ)
     {
-      bGotHQ = TRUE;
+      bGotHQ = true;
       xJump = (psStruct->x - ((visibleXTiles / 2) * TILE_UNITS));
       yJump = (psStruct->y - ((visibleYTiles / 2) * TILE_UNITS));
       break;
@@ -1604,7 +1604,7 @@ void kf_ToggleFormationSpeedLimiting(void)
 void kf_RightOrderMenu(void)
 {
   DROID *psGotOne = nullptr;
-  BOOL bFound;
+  bool bFound;
 
   // if menu open, then close it!
   if (widgGetFromID(psWScreen,IDORDER_FORM) != nullptr)
@@ -1613,19 +1613,19 @@ void kf_RightOrderMenu(void)
     return;
   }
 
-  bFound = FALSE;
+  bFound = false;
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     if (psDroid->selected)// && droidOnScreen(psDroid,0))
     {
-      bFound = TRUE;
+      bFound = true;
       psGotOne = psDroid;
       break;
     }
   }
   if (bFound)
   {
-    intResetScreen(TRUE);
+    intResetScreen(true);
     intObjectSelected((BASE_OBJECT*)psGotOne);
   }
 }
@@ -1640,7 +1640,7 @@ void kf_ScriptTest(void)
 
   eventReset();
 
-  eventLoadState(pBuffer, size, TRUE);
+  eventLoadState(pBuffer, size, true);
 
   free(pBuffer);
 }
@@ -1654,25 +1654,25 @@ void kf_TriggerShockWave(void)
   pos.z = mouseTileY * TILE_UNITS + TILE_UNITS / 2;
   pos.y = map_Height(pos.x, pos.z) + SHOCK_WAVE_HEIGHT;
 
-  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SHOCKWAVE,FALSE, nullptr, 0);
+  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SHOCKWAVE,false, nullptr, 0);
 }
 
 // --------------------------------------------------------------------------
 void kf_ToggleMouseInvert(void)
 {
   if (getInvertMouseStatus())
-    setInvertMouseStatus(FALSE);
+    setInvertMouseStatus(false);
   else
-    setInvertMouseStatus(TRUE);
+    setInvertMouseStatus(true);
 }
 
 // --------------------------------------------------------------------------
 void kf_ToggleShakeStatus(void)
 {
   if (getShakeStatus())
-    setShakeStatus(FALSE);
+    setShakeStatus(false);
   else
-    setShakeStatus(TRUE);
+    setShakeStatus(true);
 }
 
 // --------------------------------------------------------------------------

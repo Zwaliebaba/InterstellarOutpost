@@ -17,17 +17,17 @@ static IDirect3DDevice9* GetDevice(void)
 }
 
 /* Create a D3D9 texture */
-BOOL surfCreate(IDirect3DTexture9** ppTexture,
+bool surfCreate(IDirect3DTexture9** ppTexture,
                 UDWORD width, UDWORD height,
                 D3DFORMAT format,
-                BOOL bColourKey)
+                bool bColourKey)
 {
   IDirect3DDevice9* pDevice = GetDevice();
 
   if (pDevice == nullptr || ppTexture == nullptr)
   {
     Fatal("surfCreate: Invalid device or texture pointer");
-    return FALSE;
+    return false;
   }
 
   HRESULT hr = pDevice->CreateTexture(
@@ -43,10 +43,10 @@ BOOL surfCreate(IDirect3DTexture9** ppTexture,
   if (FAILED(hr))
   {
     Fatal("surfCreate: CreateTexture failed (0x{:x})", hr);
-    return FALSE;
+    return false;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Release a texture */
@@ -56,14 +56,14 @@ void surfRelease(IDirect3DTexture9* pTexture)
 }
 
 /* Copy the data from one texture to another */
-BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
+bool surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
 {
   if (pDest == nullptr || pSrc == nullptr)
-    return FALSE;
+    return false;
 
   IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr)
-    return FALSE;
+    return false;
 
   /* Get source surface */
   IDirect3DSurface9* pSrcSurf = nullptr;
@@ -73,7 +73,7 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
   if (FAILED(hr))
   {
     Fatal("surfLoadFromSurface: GetSurfaceLevel(src) failed (0x{:x})", hr);
-    return FALSE;
+    return false;
   }
 
   hr = pDest->GetSurfaceLevel(0, &pDestSurf);
@@ -81,7 +81,7 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
   {
     Fatal("surfLoadFromSurface: GetSurfaceLevel(dest) failed (0x{:x})", hr);
     pSrcSurf->Release();
-    return FALSE;
+    return false;
   }
 
   /* Get surface descriptions to validate dimensions/format match */
@@ -96,7 +96,7 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
     Fatal("surfLoadFromSurface: LockRect(src) failed (0x{:x})", hr);
     pDestSurf->Release();
     pSrcSurf->Release();
-    return FALSE;
+    return false;
   }
 
   hr = pDestSurf->LockRect(&destLocked, nullptr, 0);
@@ -106,7 +106,7 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
     pSrcSurf->UnlockRect();
     pDestSurf->Release();
     pSrcSurf->Release();
-    return FALSE;
+    return false;
   }
 
   /* Copy row by row - surfaces must share the same dimensions and format */
@@ -129,7 +129,7 @@ BOOL surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
   pDestSurf->Release();
   pSrcSurf->Release();
 
-  return TRUE;
+  return true;
 }
 
 /* Release all surfaces - called at shutdown */

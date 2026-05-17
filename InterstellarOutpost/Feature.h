@@ -21,7 +21,7 @@ extern UDWORD structFeature;
 extern UDWORD oilResFeature;
 
 /* Load the feature stats */
-BOOL loadFeatureStats(const char* pFeatureData, UDWORD bufferSize);
+bool loadFeatureStats(const char* pFeatureData, UDWORD bufferSize);
 
 /* Release the feature stats memory */
 void featureStatsShutDown(void);
@@ -30,7 +30,7 @@ void featureStatsShutDown(void);
 void setFeatTileDraw(FEATURE* psFeat);
 
 /* Create a feature on the map */
-FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave);
+FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, bool FromSave);
 
 /* Release the resources associated with a feature */
 void featureRelease(FEATURE* psFeature);
@@ -51,6 +51,6 @@ SDWORD getFeatureStatFromName(const char* pName);
 wreckage to clear*/
 FEATURE* checkForWreckage(DROID* psDroid);
 
-BOOL featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass);
+bool featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass);
 
 #endif

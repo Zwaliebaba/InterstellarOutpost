@@ -45,7 +45,7 @@ void pie_DrawViewingWindow(iVector* v, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y
     pieVrts[3].sy = v[3].y;
 
     pie_Set2DClip(x1, y1, x2 - 1, y2 - 1);
-    SDWORD clip = pie_ClipTextured(4, &pieVrts[0], &clippedVrts[0], FALSE);
+    SDWORD clip = pie_ClipTextured(4, &pieVrts[0], &clippedVrts[0], false);
     pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
 
 #ifndef NO_RENDER
@@ -68,7 +68,7 @@ void pie_DrawViewingWindow(iVector* v, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y
 void pie_TransColouredTriangle(PIEVERTEX* vrt, UDWORD rgb, UDWORD trans)
 {
   // Give us a D3D version jezza!
-  UDWORD clip = pie_ClipTexturedTriangleFast(&vrt[0], &vrt[1], &vrt[2], &clippedVrts[0], TRUE);
+  UDWORD clip = pie_ClipTexturedTriangleFast(&vrt[0], &vrt[1], &vrt[2], &clippedVrts[0], true);
 
   if (clip >= 3)
   {

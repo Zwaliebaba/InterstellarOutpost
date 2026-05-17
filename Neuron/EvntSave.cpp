@@ -10,7 +10,7 @@ struct EVENT_SAVE_HDR
 };
 
 // save the context information for the script system
-static BOOL eventSaveContext(uint8_t* pBuffer, UDWORD* pSize)
+static bool eventSaveContext(uint8_t* pBuffer, UDWORD* pSize)
 {
   UDWORD valSize;
   //not hashed	STRING				*pScriptID;
@@ -36,7 +36,7 @@ static BOOL eventSaveContext(uint8_t* pBuffer, UDWORD* pSize)
     if (!resGetHashfromData("SCRIPT", psCCont->psCode, &hashedName))
     {
       Fatal("eventSaveContext: couldn't find script resource id");
-      return FALSE;
+      return false;
     }
     SDWORD numVars = psCCont->psCode->numGlobals + psCCont->psCode->arraySize;
 
@@ -102,7 +102,7 @@ static BOOL eventSaveContext(uint8_t* pBuffer, UDWORD* pSize)
           if (!saveFunc(psVal->type, static_cast<UDWORD>(psVal->v.ival), pPos, &valSize))
           {
             Fatal("eventSaveContext: couldn't get variable value size");
-            return FALSE;
+            return false;
           }
 
           if (pBuffer != nullptr)
@@ -129,11 +129,11 @@ static BOOL eventSaveContext(uint8_t* pBuffer, UDWORD* pSize)
     *((SWORD*)pBuffer) = static_cast<SWORD>(numContext);
   *pSize = size;
 
-  return TRUE;
+  return true;
 }
 
 // load the context information for the script system
-static BOOL eventLoadContext(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
+static bool eventLoadContext(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
 {
   SCRIPT_CONTEXT* psCCont;
   INTERP_VAL* psVal;
@@ -159,7 +159,7 @@ static BOOL eventLoadContext(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
     if (numVars != *((SWORD*)pPos))
     {
       Fatal("eventLoadContext: number of context variables does not match the script code");
-      return FALSE;
+      return false;
     }
     pPos += sizeof(SWORD);
 
@@ -168,7 +168,7 @@ static BOOL eventLoadContext(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
 
     // create the context
     if (!eventNewContext(psCode, static_cast<CONTEXT_RELEASE>(release), &psCCont))
-      return FALSE;
+      return false;
 
     // bit of a hack this - note the id of the context to link it to the triggers
     psContList->id = static_cast<SWORD>(context);
@@ -195,7 +195,7 @@ static BOOL eventLoadContext(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
         if (!eventSetContextVar(psCCont, i, type, data))
         {
           Fatal("eventLoadContext: couldn't set variable value");
-          return FALSE;
+          return false;
         }
       }
       else
@@ -214,13 +214,13 @@ static BOOL eventLoadContext(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
         if (!eventGetContextVal(psCCont, i, &psVal))
         {
           Fatal("eventLoadContext: couldn't find variable in context");
-          return FALSE;
+          return false;
         }
 
         if (!loadFunc(version, type, pPos, valSize, (UDWORD*)&(psVal->v.ival)))
         {
           Fatal("eventLoadContext: couldn't get variable value");
-          return FALSE;
+          return false;
         }
 
         pPos += valSize;
@@ -231,11 +231,11 @@ static BOOL eventLoadContext(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
 
   *pSize = size;
 
-  return TRUE;
+  return true;
 }
 
 // load the context information for the script system
-static BOOL eventLoadContextHashed(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
+static bool eventLoadContextHashed(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
 {
   SCRIPT_CONTEXT* psCCont;
   INTERP_VAL* psVal;
@@ -261,7 +261,7 @@ static BOOL eventLoadContextHashed(SDWORD version, uint8_t* pBuffer, UDWORD* pSi
     if (numVars != *((SWORD*)pPos))
     {
       Fatal("eventLoadContext: number of context variables does not match the script code");
-      return FALSE;
+      return false;
     }
     pPos += sizeof(SWORD);
 
@@ -270,7 +270,7 @@ static BOOL eventLoadContextHashed(SDWORD version, uint8_t* pBuffer, UDWORD* pSi
 
     // create the context
     if (!eventNewContext(psCode, static_cast<CONTEXT_RELEASE>(release), &psCCont))
-      return FALSE;
+      return false;
 
     // bit of a hack this - note the id of the context to link it to the triggers
     psContList->id = static_cast<SWORD>(context);
@@ -297,7 +297,7 @@ static BOOL eventLoadContextHashed(SDWORD version, uint8_t* pBuffer, UDWORD* pSi
         if (!eventSetContextVar(psCCont, i, type, data))
         {
           Fatal("eventLoadContext: couldn't set variable value");
-          return FALSE;
+          return false;
         }
       }
       else
@@ -316,13 +316,13 @@ static BOOL eventLoadContextHashed(SDWORD version, uint8_t* pBuffer, UDWORD* pSi
         if (!eventGetContextVal(psCCont, i, &psVal))
         {
           Fatal("eventLoadContext: couldn't find variable in context");
-          return FALSE;
+          return false;
         }
 
         if (!loadFunc(version, type, pPos, valSize, (UDWORD*)&(psVal->v.ival)))
         {
           Fatal("eventLoadContext: couldn't get variable value");
-          return FALSE;
+          return false;
         }
 
         pPos += valSize;
@@ -333,11 +333,11 @@ static BOOL eventLoadContextHashed(SDWORD version, uint8_t* pBuffer, UDWORD* pSi
 
   *pSize = size;
 
-  return TRUE;
+  return true;
 }
 
 // return the index of a context
-BOOL eventGetContextIndex(SCRIPT_CONTEXT* psContext, SDWORD* pIndex)
+bool eventGetContextIndex(SCRIPT_CONTEXT* psContext, SDWORD* pIndex)
 {
   SDWORD index = 0;
   for (SCRIPT_CONTEXT* psCurr = psContList; psCurr != nullptr; psCurr = psCurr->psNext)
@@ -345,29 +345,29 @@ BOOL eventGetContextIndex(SCRIPT_CONTEXT* psContext, SDWORD* pIndex)
     if (psCurr == psContext)
     {
       *pIndex = index;
-      return TRUE;
+      return true;
     }
     index += 1;
   }
 
-  return FALSE;
+  return false;
 }
 
 // find a context from it's id number
-BOOL eventFindContext(SDWORD id, SCRIPT_CONTEXT** ppsContext)
+bool eventFindContext(SDWORD id, SCRIPT_CONTEXT** ppsContext)
 {
   for (SCRIPT_CONTEXT* psCurr = psContList; psCurr != nullptr; psCurr = psCurr->psNext)
     if (psCurr->id == id)
     {
       *ppsContext = psCurr;
-      return TRUE;
+      return true;
     }
 
-  return FALSE;
+  return false;
 }
 
 // save a list of triggers
-BOOL eventSaveTriggerList(ACTIVE_TRIGGER* psList, uint8_t* pBuffer, UDWORD* pSize)
+bool eventSaveTriggerList(ACTIVE_TRIGGER* psList, uint8_t* pBuffer, UDWORD* pSize)
 {
   SDWORD context;
 
@@ -391,7 +391,7 @@ BOOL eventSaveTriggerList(ACTIVE_TRIGGER* psList, uint8_t* pBuffer, UDWORD* pSiz
       if (!eventGetContextIndex(psCurr->psContext, &context))
       {
         Fatal("eventSaveTriggerList: couldn't find context");
-        return FALSE;
+        return false;
       }
       *((SWORD*)pPos) = static_cast<SWORD>(context);
       pPos += sizeof(SWORD);
@@ -411,11 +411,11 @@ BOOL eventSaveTriggerList(ACTIVE_TRIGGER* psList, uint8_t* pBuffer, UDWORD* pSiz
 
   *pSize = size;
 
-  return TRUE;
+  return true;
 }
 
 // load a list of triggers
-BOOL eventLoadTriggerList(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
+bool eventLoadTriggerList(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
 {
   SCRIPT_CONTEXT* psContext;
 
@@ -439,7 +439,7 @@ BOOL eventLoadTriggerList(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
     if (!eventFindContext(context, &psContext))
     {
       Fatal("eventLoadTriggerList: couldn't find context");
-      return FALSE;
+      return false;
     }
 
     SDWORD type = *((SWORD*)pPos);
@@ -457,16 +457,16 @@ BOOL eventLoadTriggerList(SDWORD version, uint8_t* pBuffer, UDWORD* pSize)
     size += sizeof(UDWORD) + sizeof(SWORD) * 3 + sizeof(UWORD) * 2;
 
     if (!eventLoadTrigger(time, psContext, type, trigger, event, offset))
-      return FALSE;
+      return false;
   }
 
   *pSize = size;
 
-  return TRUE;
+  return true;
 }
 
 // Save the state of the event system
-BOOL eventSaveState(SDWORD version, uint8_t** ppBuffer, UDWORD* pFileSize)
+bool eventSaveState(SDWORD version, uint8_t** ppBuffer, UDWORD* pFileSize)
 {
   UDWORD size;
 
@@ -474,17 +474,17 @@ BOOL eventSaveState(SDWORD version, uint8_t** ppBuffer, UDWORD* pFileSize)
 
   // find the size of the context save
   if (!eventSaveContext(nullptr, &size))
-    return FALSE;
+    return false;
   totalSize += size;
 
   // find the size of the trigger save
   if (!eventSaveTriggerList(psTrigList, nullptr, &size))
-    return FALSE;
+    return false;
   totalSize += size;
 
   // find the size of the callback trigger save
   if (!eventSaveTriggerList(psCallbackList, nullptr, &size))
-    return FALSE;
+    return false;
   totalSize += size;
 
   // Allocate the buffer to save to
@@ -492,7 +492,7 @@ BOOL eventSaveState(SDWORD version, uint8_t** ppBuffer, UDWORD* pFileSize)
   if (pBuffer == nullptr)
   {
     Fatal("eventSaveState: out of memory");
-    return FALSE;
+    return false;
   }
   uint8_t* pPos = pBuffer;
 
@@ -508,27 +508,27 @@ BOOL eventSaveState(SDWORD version, uint8_t** ppBuffer, UDWORD* pFileSize)
 
   // save the contexts
   if (!eventSaveContext(pPos, &size))
-    return FALSE;
+    return false;
   pPos += size;
 
   // save the triggers
   if (!eventSaveTriggerList(psTrigList, pPos, &size))
-    return FALSE;
+    return false;
   pPos += size;
 
   // save the callback triggers
   if (!eventSaveTriggerList(psCallbackList, pPos, &size))
-    return FALSE;
+    return false;
   pPos += size;
 
   *ppBuffer = pBuffer;
   *pFileSize = totalSize;
 
-  return TRUE;
+  return true;
 }
 
 // Load the state of the event system
-BOOL eventLoadState(uint8_t* pBuffer, UDWORD fileSize, BOOL bHashed)
+bool eventLoadState(uint8_t* pBuffer, UDWORD fileSize, bool bHashed)
 {
   UDWORD size;
 
@@ -540,7 +540,7 @@ BOOL eventLoadState(uint8_t* pBuffer, UDWORD fileSize, BOOL bHashed)
   if (strncmp(psHdr->aFileType, "evnt", 4) != 0)
   {
     Fatal("eventLoadState: invalid file header");
-    return FALSE;
+    return false;
   }
   /*	if ((psHdr->version != 1) &&
       (psHdr->version != 2))
@@ -556,12 +556,12 @@ BOOL eventLoadState(uint8_t* pBuffer, UDWORD fileSize, BOOL bHashed)
   if (bHashed)
   {
     if (!eventLoadContextHashed(version, pPos, &size))
-      return FALSE;
+      return false;
   }
   else
   {
     if (!eventLoadContext(version, pPos, &size))
-      return FALSE;
+      return false;
   }
 
   pPos += size;
@@ -569,21 +569,21 @@ BOOL eventLoadState(uint8_t* pBuffer, UDWORD fileSize, BOOL bHashed)
 
   // load the normal triggers
   if (!eventLoadTriggerList(version, pPos, &size))
-    return FALSE;
+    return false;
   pPos += size;
   totalSize += size;
 
   // load the callback triggers
   if (!eventLoadTriggerList(version, pPos, &size))
-    return FALSE;
+    return false;
   pPos += size;
   totalSize += size;
 
   if (totalSize != fileSize)
   {
     Fatal("eventLoadState: corrupt save file");
-    return FALSE;
+    return false;
   }
 
-  return TRUE;
+  return true;
 }

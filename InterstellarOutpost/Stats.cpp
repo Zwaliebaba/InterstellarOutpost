@@ -67,7 +67,7 @@ uint8_t* apCompLists[MAX_PLAYERS][COMP_NUMCOMPONENTS];
 //store for each players Structure states
 uint8_t* apStructTypeLists[MAX_PLAYERS];
 
-static BOOL compareYes(const char* strToCompare, const char* strOwner);
+static bool compareYes(const char* strToCompare, const char* strOwner);
 static SDWORD getMovementModel(const char* pMovement);
 
 //Access functions for the max values to be used in the Design Screen
@@ -106,7 +106,7 @@ static	char NotUsedString[50];	// Dummy area for scanf
 	"allocStats: number of stats entries too large for " #type );\
 	(list).assign((numEntries), type{}); \
 	(listSize) = (numEntries); \
-	return TRUE
+	return true
 
 /*Macro to Deallocate stats*/
 #define STATS_DEALLOC(list, listSize, type) \
@@ -160,7 +160,7 @@ void statsInitVars(void)
       = maxWeaponRange = maxWeaponDamage = maxPropulsionSpeed = 0;
 }
 
-static BOOL allocateStatName(BASE_STATS* pStat, char* Name)
+static bool allocateStatName(BASE_STATS* pStat, char* Name)
 {
   return (allocateName(&pStat->pName, Name));
 }
@@ -175,7 +175,7 @@ void deallocBodyStats(void)
 }
 
 /*Deallocate all the stats assigned from input data*/
-BOOL statsShutDown(void)
+bool statsShutDown(void)
 {
   STATS_DEALLOC(asWeaponStats, numWeaponStats, WEAPON_STATS);
   deallocBodyStats();
@@ -189,7 +189,7 @@ BOOL statsShutDown(void)
   deallocTerrainTable();
   deallocSpecialAbility();
 
-  return TRUE;
+  return true;
 }
 
 /* Macro to set the stats for a particular ref
@@ -216,43 +216,43 @@ UDWORD numCR(const uint8_t* pFileBuffer, UDWORD fileSize)
 *		Allocate stats functions
 *******************************************************************************/
 /* Allocate Weapon stats */
-BOOL statsAllocWeapons(UDWORD numStats)
+bool statsAllocWeapons(UDWORD numStats)
 {
   ALLOC_STATS(numStats, asWeaponStats, numWeaponStats, WEAPON_STATS);
 }
 
 /* Allocate Body Stats */
-BOOL statsAllocBody(UDWORD numStats)
+bool statsAllocBody(UDWORD numStats)
 {
   ALLOC_STATS(numStats, asBodyStats, numBodyStats, BODY_STATS);
 }
 
 /* Allocate Brain Stats */
-BOOL statsAllocBrain(UDWORD numStats)
+bool statsAllocBrain(UDWORD numStats)
 {
   ALLOC_STATS(numStats, asBrainStats, numBrainStats, BRAIN_STATS);
 }
 
 /* Allocate Propulsion Stats */
-BOOL statsAllocPropulsion(UDWORD numStats)
+bool statsAllocPropulsion(UDWORD numStats)
 {
   ALLOC_STATS(numStats, asPropulsionStats, numPropulsionStats, PROPULSION_STATS);
 }
 
 /* Allocate Sensor Stats */
-BOOL statsAllocSensor(UDWORD numStats)
+bool statsAllocSensor(UDWORD numStats)
 {
   ALLOC_STATS(numStats, asSensorStats, numSensorStats, SENSOR_STATS);
 }
 
 /* Allocate Ecm Stats */
-BOOL statsAllocECM(UDWORD numStats)
+bool statsAllocECM(UDWORD numStats)
 {
   ALLOC_STATS(numStats, asECMStats, numECMStats, ECM_STATS);
 }
 
 /* Allocate Repair Stats */
-BOOL statsAllocRepair(UDWORD numStats)
+bool statsAllocRepair(UDWORD numStats)
 {
   ALLOC_STATS(numStats, asRepairStats, numRepairStats, REPAIR_STATS);
 }
@@ -264,7 +264,7 @@ BOOL statsAllocRepair(UDWORD numStats)
 }*/
 
 /* Allocate Construct Stats */
-BOOL statsAllocConstruct(UDWORD numStats)
+bool statsAllocConstruct(UDWORD numStats)
 {
   ALLOC_STATS(numStats, asConstructStats, numConstructStats, CONSTRUCT_STATS);
 }
@@ -280,7 +280,7 @@ char* getStatName(void* Stat)
 *		Load stats functions
 *******************************************************************************/
 /*Load the weapon stats from the file exported from Access*/
-BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
+bool loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
 {
   //int8_t			*pData;
   WEAPON_STATS sStats,* psStats,* psStartStats;
@@ -311,7 +311,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
 
   NumWeapons = numCR((uint8_t*)pWeaponData, bufferSize);
   if (!statsAllocWeapons(NumWeapons))
-    return FALSE;
+    return false;
 
   for (i = 0; i < NumWeapons; i++)
   {
@@ -368,13 +368,13 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
     }
 
     if (!allocateStatName((BASE_STATS*)psStats, WeaponName))
-      return FALSE;
+      return false;
 
     psStats->ref = REF_WEAPON_START + i;
 
     //determine the tech level
     if (!setTechLevel((BASE_STATS*)psStats, techLevel))
-      return FALSE;
+      return false;
 
     //multiply time stats
     psStats->firePause *= WEAPON_TIME;
@@ -390,7 +390,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
       if (psStats->pIMD == nullptr)
       {
         Fatal("Cannot find the weapon PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -402,7 +402,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
       if (psStats->pMountGraphic == nullptr)
       {
         Fatal("Cannot find the mount PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -414,35 +414,35 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
       if (psStats->pMuzzleGraphic == nullptr)
       {
         Fatal("Cannot find the muzzle PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
 
       psStats->pInFlightGraphic = static_cast<iIMDShape*>(resGetData("IMD", flightGfx));
       if (psStats->pInFlightGraphic == nullptr)
       {
         Fatal("Cannot find the flight PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
 
       psStats->pTargetHitGraphic = static_cast<iIMDShape*>(resGetData("IMD", hitGfx));
       if (psStats->pTargetHitGraphic == nullptr)
       {
         Fatal("Cannot find the target hit PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
 
       psStats->pTargetMissGraphic = static_cast<iIMDShape*>(resGetData("IMD", missGfx));
       if (psStats->pTargetMissGraphic == nullptr)
       {
         Fatal("Cannot find the target miss PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
 
       psStats->pWaterHitGraphic = static_cast<iIMDShape*>(resGetData("IMD", waterGfx));
       if (psStats->pWaterHitGraphic == nullptr)
       {
         Fatal("Cannot find the water hit PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
       //trail graphic can be null
       if (strcmp(trailGfx, "0"))
@@ -451,7 +451,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
         if (psStats->pTrailGraphic == nullptr)
         {
           Fatal("Cannot find the trail PIE for record {}", getStatName(psStats));
-          return FALSE;
+          return false;
         }
       }
       else
@@ -468,7 +468,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
     else
     {
       Fatal("Invalid fire on move flag for weapon {}", getStatName(psStats));
-      return FALSE;
+      return false;
     }
 
     //set the weapon class
@@ -485,25 +485,25 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
     else
     {
       Fatal("Invalid weapon class for weapon {}", getStatName(psStats));
-      return FALSE;
+      return false;
     }
 
     //set the subClass
     psStats->weaponSubClass = static_cast<WEAPON_SUBCLASS>(getWeaponSubClass(weaponSubClass));
     if (psStats->weaponSubClass == INVALID_SUBCLASS)
-      return FALSE;
+      return false;
 
     //set the movement model
     psStats->movementModel = static_cast<MOVEMENT_MODEL>(getMovementModel(movement));
     if (psStats->movementModel == INVALID_MOVEMENT)
-      return FALSE;
+      return false;
 
     //set the weapon effect
     psStats->weaponEffect = static_cast<WEAPON_EFFECT>(getWeaponEffect(weaponEffect));
     if (psStats->weaponEffect == INVALID_WEAPON_EFFECT)
     {
       Fatal("loadWepaonStats: Invalid weapon effect for weapon {}", getStatName(psStats));
-      return FALSE;
+      return false;
     }
 
     StatsName = psStats->pName;
@@ -521,27 +521,27 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
 
     //set the face Player value
     if (compareYes(facePlayer, StatsName))
-      psStats->facePlayer = TRUE;
+      psStats->facePlayer = true;
     else
-      psStats->facePlayer = FALSE;
+      psStats->facePlayer = false;
 
     //set the In flight face Player value
     if (compareYes(faceInFlight, StatsName))
-      psStats->faceInFlight = TRUE;
+      psStats->faceInFlight = true;
     else
-      psStats->faceInFlight = FALSE;
+      psStats->faceInFlight = false;
 
     //set the light world value
     if (compareYes(lightWorld, StatsName))
-      psStats->lightWorld = TRUE;
+      psStats->lightWorld = true;
     else
-      psStats->lightWorld = FALSE;
+      psStats->lightWorld = false;
 
     //set the effect size
     if (effectSize > UBYTE_MAX)
     {
       Fatal("loadWeaponStats: effectSize is greater than 255 for weapon %s", getStatName(psStats));
-      return FALSE;
+      return false;
     }
     psStats->effectSize = static_cast<uint8_t>(effectSize);
 
@@ -549,7 +549,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
     if (rotate > UBYTE_MAX)
     {
       Fatal("loadWeaponStats: rotate is greater than 255 for weapon %s", getStatName(psStats));
-      return FALSE;
+      return false;
     }
     psStats->rotate = static_cast<uint8_t>(rotate);
 
@@ -557,7 +557,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
     if (minElevation > SBYTE_MAX || minElevation < SBYTE_MIN)
     {
       Fatal("loadWeaponStats: minElevation is outside of limits for weapon %s", getStatName(psStats));
-      return FALSE;
+      return false;
     }
     psStats->minElevation = static_cast<int8_t>(minElevation);
 
@@ -565,7 +565,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
     if (maxElevation > UBYTE_MAX)
     {
       Fatal("loadWeaponStats: maxElevation is outside of limits for weapon %s", getStatName(psStats));
-      return FALSE;
+      return false;
     }
     psStats->maxElevation = static_cast<uint8_t>(maxElevation);
 
@@ -573,7 +573,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
     if (surfaceToAir > UBYTE_MAX)
     {
       Fatal("loadWeaponStats: Surface to Air is outside of limits for weapon %s", getStatName(psStats));
-      return FALSE;
+      return false;
     }
     if (surfaceToAir == 0)
       psStats->surfaceToAir = static_cast<uint8_t>(SHOOT_ON_GROUND);
@@ -586,15 +586,15 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
     if (numAttackRuns > UBYTE_MAX)
     {
       Fatal("loadWeaponStats: num of attack runs is outside of limits for weapon %s", getStatName(psStats));
-      return FALSE;
+      return false;
     }
     psStats->vtolAttackRuns = static_cast<uint8_t>(numAttackRuns);
 
     //set design flag
     if (designable)
-      psStats->design = TRUE;
+      psStats->design = true;
     else
-      psStats->design = FALSE;
+      psStats->design = false;
 
     // error check the ranges
     if (psStats->flightSpeed > 0 && !proj_Direct(psStats))
@@ -625,11 +625,11 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pWeaponData = strchr(pWeaponData, '\n') + 1;
   }
-  return TRUE;
+  return true;
 }
 
 /*Load the Body stats from the file exported from Access*/
-BOOL loadBodyStats(const char* pBodyData, UDWORD bufferSize)
+bool loadBodyStats(const char* pBodyData, UDWORD bufferSize)
 {
   BODY_STATS sStats;
   UDWORD designable;
@@ -643,7 +643,7 @@ BOOL loadBodyStats(const char* pBodyData, UDWORD bufferSize)
   UDWORD NumBody = numCR((uint8_t*)pBodyData, bufferSize);
 
   if (!statsAllocBody(NumBody))
-    return FALSE;
+    return false;
 
   for (UDWORD i = 0; i < NumBody; i++)
   {
@@ -674,25 +674,25 @@ BOOL loadBodyStats(const char* pBodyData, UDWORD bufferSize)
     }
     strcpy(psStats->pName,BodyName);*/
     if (!allocateStatName((BASE_STATS*)psStats, BodyName))
-      return FALSE;
+      return false;
 
     psStats->ref = REF_BODY_START + i;
 
     //determine the tech level
     if (!setTechLevel((BASE_STATS*)psStats, techLevel))
-      return FALSE;
+      return false;
 
     if (!getBodySize(size, &psStats->size))
     {
       Fatal("loadBodyStats: unknown body size for %s", getStatName(psStats));
-      return FALSE;
+      return false;
     }
 
     //set design flag
     if (designable)
-      psStats->design = TRUE;
+      psStats->design = true;
     else
-      psStats->design = FALSE;
+      psStats->design = false;
 
     //get the IMD for the component
     if (strcmp(GfxFile, "0"))
@@ -701,7 +701,7 @@ BOOL loadBodyStats(const char* pBodyData, UDWORD bufferSize)
       if (psStats->pIMD == nullptr)
       {
         Fatal("Cannot find the body PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -714,7 +714,7 @@ BOOL loadBodyStats(const char* pBodyData, UDWORD bufferSize)
       if (psStats->pFlameIMD == nullptr)
       {
         Fatal("Cannot find the flame PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -739,11 +739,11 @@ BOOL loadBodyStats(const char* pBodyData, UDWORD bufferSize)
   }
   //	free(pData);
   //	free(psStats);
-  return TRUE;
+  return true;
 }
 
 /*Load the Brain stats from the file exported from Access*/
-BOOL loadBrainStats(const char* pBrainData, UDWORD bufferSize)
+bool loadBrainStats(const char* pBrainData, UDWORD bufferSize)
 {
   //int8_t		*pData;
   BRAIN_STATS sStats;
@@ -765,7 +765,7 @@ BOOL loadBrainStats(const char* pBrainData, UDWORD bufferSize)
   UDWORD NumBrain = numCR((uint8_t*)pBrainData, bufferSize);
 
   if (!statsAllocBrain(NumBrain))
-    return FALSE;
+    return false;
 
   for (UDWORD i = 0; i < NumBrain; i++)
   {
@@ -780,13 +780,13 @@ BOOL loadBrainStats(const char* pBrainData, UDWORD bufferSize)
            &psStats->progCap); //, &psStats->AICap, &psStats->AISpeed);
 
     if (!allocateStatName((BASE_STATS*)psStats, BrainName))
-      return FALSE;
+      return false;
 
     psStats->ref = REF_BRAIN_START + i;
 
     //determine the tech level
     if (!setTechLevel((BASE_STATS*)psStats, techLevel))
-      return FALSE;
+      return false;
 
     //check weapon attached
     if (!strcmp(weaponName, "0"))
@@ -795,13 +795,13 @@ BOOL loadBrainStats(const char* pBrainData, UDWORD bufferSize)
     {
       //get the weapon stat
       if (!getResourceName(weaponName))
-        return FALSE;
+        return false;
       UDWORD incW = getCompFromName(COMP_WEAPON, weaponName);
       //if weapon not found - error
       if (incW == -1)
       {
         Fatal("Unable to find Weapon {} for brain {}", weaponName, BrainName);
-        return FALSE;
+        return false;
       }
       //Weapon found, alloc this to the brain
       psStats->psWeaponStat = &asWeaponStats[incW];
@@ -809,9 +809,9 @@ BOOL loadBrainStats(const char* pBrainData, UDWORD bufferSize)
 
     // All brains except ZNULLBRAIN available in design screen
     if (strcmp(BrainName, "ZNULLBRAIN") == 0)
-      psStats->design = FALSE;
+      psStats->design = false;
     else
-      psStats->design = TRUE;
+      psStats->design = true;
 
     //save the stats
     statsSetBrain(psStats, i);
@@ -822,7 +822,7 @@ BOOL loadBrainStats(const char* pBrainData, UDWORD bufferSize)
   }
   //	free(pData);
   //	free(psStats);
-  return TRUE;
+  return true;
 }
 
 /*returns the propulsion type based on the string name passed in */
@@ -851,7 +851,7 @@ uint8_t getPropulsionType(char* pType)
 }
 
 /*Load the Propulsion stats from the file exported from Access*/
-BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize)
+bool loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize)
 {
   //int8_t				*pData;
   PROPULSION_STATS sStats;
@@ -873,7 +873,7 @@ BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize)
 
   UDWORD NumPropulsion = numCR((uint8_t*)pPropulsionData, bufferSize);
   if (!statsAllocPropulsion(NumPropulsion))
-    return FALSE;
+    return false;
 
   for (i = 0; i < NumPropulsion; i++)
   {
@@ -893,19 +893,19 @@ BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize)
 #endif
 
     if (!allocateStatName((BASE_STATS*)psStats, PropulsionName))
-      return FALSE;
+      return false;
 
     psStats->ref = REF_PROPULSION_START + i;
 
     //determine the tech level
     if (!setTechLevel((BASE_STATS*)psStats, techLevel))
-      return FALSE;
+      return false;
 
     //set design flag
     if (designable)
-      psStats->design = TRUE;
+      psStats->design = true;
     else
-      psStats->design = FALSE;
+      psStats->design = false;
 
     //deal with imd - stored so that got something to see in Design Screen!
     if (strcmp(imdName, "0"))
@@ -914,7 +914,7 @@ BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize)
       if (psStats->pIMD == nullptr)
       {
         Fatal("Cannot find the propulsion PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -925,7 +925,7 @@ BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize)
     if (psStats->propulsionType == INVALID_PROP_TYPE)
     {
       Fatal("loadPropulsionStats: Invalid Propulsion type for {}", getStatName(psStats));
-      return FALSE;
+      return false;
     }
 
     //save the stats
@@ -957,11 +957,11 @@ BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize)
           if (asPropulsionStats[NumPropulsion].design)
             setMaxComponentWeight(asPropulsionStats[NumPropulsion].weight * asBodyStats[i].weight / 100);
 
-  return TRUE;
+  return true;
 }
 
 /*Load the Sensor stats from the file exported from Access*/
-BOOL loadSensorStats(const char* pSensorData, UDWORD bufferSize)
+bool loadSensorStats(const char* pSensorData, UDWORD bufferSize)
 {
   SENSOR_STATS sStats;
   UDWORD designable;
@@ -978,7 +978,7 @@ BOOL loadSensorStats(const char* pSensorData, UDWORD bufferSize)
 
   UDWORD NumSensor = numCR((uint8_t*)pSensorData, bufferSize);
   if (!statsAllocSensor(NumSensor))
-    return FALSE;
+    return false;
 
   for (UDWORD i = 0; i < NumSensor; i++)
   {
@@ -1001,13 +1001,13 @@ BOOL loadSensorStats(const char* pSensorData, UDWORD bufferSize)
 #endif
 
     if (!allocateStatName((BASE_STATS*)psStats, SensorName))
-      return FALSE;
+      return false;
 
     psStats->ref = REF_SENSOR_START + i;
 
     //determine the tech level
     if (!setTechLevel((BASE_STATS*)psStats, techLevel))
-      return FALSE;
+      return false;
 
     if (!strcmp(location, "DEFAULT"))
       psStats->location = LOC_DEFAULT;
@@ -1034,9 +1034,9 @@ BOOL loadSensorStats(const char* pSensorData, UDWORD bufferSize)
 
     //set design flag
     if (designable)
-      psStats->design = TRUE;
+      psStats->design = true;
     else
-      psStats->design = FALSE;
+      psStats->design = false;
 
     //get the IMD for the component
     if (strcmp(mountGfx, "0"))
@@ -1045,7 +1045,7 @@ BOOL loadSensorStats(const char* pSensorData, UDWORD bufferSize)
       if (psStats->pIMD == nullptr)
       {
         Fatal("Cannot find the sensor PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -1057,7 +1057,7 @@ BOOL loadSensorStats(const char* pSensorData, UDWORD bufferSize)
       if (psStats->pMountGraphic == nullptr)
       {
         Fatal("Cannot find the mount PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -1080,11 +1080,11 @@ BOOL loadSensorStats(const char* pSensorData, UDWORD bufferSize)
   }
   //	free(pData);
   //	free(psStats);
-  return TRUE;
+  return true;
 }
 
 /*Load the ECM stats from the file exported from Access*/
-BOOL loadECMStats(const char* pECMData, UDWORD bufferSize)
+bool loadECMStats(const char* pECMData, UDWORD bufferSize)
 {
   //int8_t		*pData;
   ECM_STATS sStats;
@@ -1108,7 +1108,7 @@ BOOL loadECMStats(const char* pECMData, UDWORD bufferSize)
   UDWORD NumECM = numCR((uint8_t*)pECMData, bufferSize);
 
   if (!statsAllocECM(NumECM))
-    return FALSE;
+    return false;
 
   for (UDWORD i = 0; i < NumECM; i++)
   {
@@ -1132,13 +1132,13 @@ BOOL loadECMStats(const char* pECMData, UDWORD bufferSize)
 #endif
 
     if (!allocateStatName((BASE_STATS*)psStats, ECMName))
-      return FALSE;
+      return false;
 
     psStats->ref = REF_ECM_START + i;
 
     //determine the tech level
     if (!setTechLevel((BASE_STATS*)psStats, techLevel))
-      return FALSE;
+      return false;
 
     if (!strcmp(location, "DEFAULT"))
       psStats->location = LOC_DEFAULT;
@@ -1149,9 +1149,9 @@ BOOL loadECMStats(const char* pECMData, UDWORD bufferSize)
 
     //set design flag
     if (designable)
-      psStats->design = TRUE;
+      psStats->design = true;
     else
-      psStats->design = FALSE;
+      psStats->design = false;
 
     //get the IMD for the component
     if (strcmp(GfxFile, "0"))
@@ -1160,7 +1160,7 @@ BOOL loadECMStats(const char* pECMData, UDWORD bufferSize)
       if (psStats->pIMD == nullptr)
       {
         Fatal("Cannot find the ECM PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -1172,7 +1172,7 @@ BOOL loadECMStats(const char* pECMData, UDWORD bufferSize)
       if (psStats->pMountGraphic == nullptr)
       {
         Fatal("Cannot find the mount PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -1195,11 +1195,11 @@ BOOL loadECMStats(const char* pECMData, UDWORD bufferSize)
   }
   //	free(pData);
   //	free(psStats);
-  return TRUE;
+  return true;
 }
 
 /*Load the Repair stats from the file exported from Access*/
-BOOL loadRepairStats(const char* pRepairData, UDWORD bufferSize)
+bool loadRepairStats(const char* pRepairData, UDWORD bufferSize)
 {
   //int8_t			*pData;
   REPAIR_STATS sStats;
@@ -1214,7 +1214,7 @@ BOOL loadRepairStats(const char* pRepairData, UDWORD bufferSize)
   UDWORD NumRepair = numCR((uint8_t*)pRepairData, bufferSize);
 
   if (!statsAllocRepair(NumRepair))
-    return FALSE;
+    return false;
 
   for (UDWORD i = 0; i < NumRepair; i++)
   {
@@ -1233,13 +1233,13 @@ BOOL loadRepairStats(const char* pRepairData, UDWORD bufferSize)
            &psStats->repairPoints, &psStats->time, &designable);
 
     if (!allocateStatName((BASE_STATS*)psStats, RepairName))
-      return FALSE;
+      return false;
 
     psStats->ref = REF_REPAIR_START + i;
 
     //determine the tech level
     if (!setTechLevel((BASE_STATS*)psStats, techLevel))
-      return FALSE;
+      return false;
 
     if (!strcmp(location, "DEFAULT"))
       psStats->location = LOC_DEFAULT;
@@ -1260,9 +1260,9 @@ BOOL loadRepairStats(const char* pRepairData, UDWORD bufferSize)
 
     //set design flag
     if (designable)
-      psStats->design = TRUE;
+      psStats->design = true;
     else
-      psStats->design = FALSE;
+      psStats->design = false;
 
     //get the IMD for the component
     if (strcmp(GfxFile, "0"))
@@ -1271,7 +1271,7 @@ BOOL loadRepairStats(const char* pRepairData, UDWORD bufferSize)
       if (psStats->pIMD == nullptr)
       {
         Fatal("Cannot find the Repair PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -1283,7 +1283,7 @@ BOOL loadRepairStats(const char* pRepairData, UDWORD bufferSize)
       if (psStats->pMountGraphic == nullptr)
       {
         Fatal("Cannot find the Repair mount PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -1304,11 +1304,11 @@ BOOL loadRepairStats(const char* pRepairData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pRepairData = strchr(pRepairData, '\n') + 1;
   }
-  return TRUE;
+  return true;
 }
 
 /*Load the Construct stats from the file exported from Access*/
-BOOL loadConstructStats(const char* pConstructData, UDWORD bufferSize)
+bool loadConstructStats(const char* pConstructData, UDWORD bufferSize)
 {
   CONSTRUCT_STATS sStats;
   UDWORD designable;
@@ -1322,7 +1322,7 @@ BOOL loadConstructStats(const char* pConstructData, UDWORD bufferSize)
 
   UDWORD NumConstruct = numCR((uint8_t*)pConstructData, bufferSize);
   if (!statsAllocConstruct(NumConstruct))
-    return FALSE;
+    return false;
 
   for (UDWORD i = 0; i < NumConstruct; i++)
   {
@@ -1342,19 +1342,19 @@ BOOL loadConstructStats(const char* pConstructData, UDWORD bufferSize)
 #endif
 
     if (!allocateStatName((BASE_STATS*)psStats, ConstructName))
-      return FALSE;
+      return false;
 
     psStats->ref = REF_CONSTRUCT_START + i;
 
     //determine the tech level
     if (!setTechLevel((BASE_STATS*)psStats, techLevel))
-      return FALSE;
+      return false;
 
     //set design flag
     if (designable)
-      psStats->design = TRUE;
+      psStats->design = true;
     else
-      psStats->design = FALSE;
+      psStats->design = false;
 
     //get the IMD for the component
     if (strcmp(GfxFile, "0"))
@@ -1363,7 +1363,7 @@ BOOL loadConstructStats(const char* pConstructData, UDWORD bufferSize)
       if (psStats->pIMD == nullptr)
       {
         Fatal("Cannot find the constructor PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -1375,7 +1375,7 @@ BOOL loadConstructStats(const char* pConstructData, UDWORD bufferSize)
       if (psStats->pMountGraphic == nullptr)
       {
         Fatal("Cannot find the mount PIE for record {}", getStatName(psStats));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -1398,11 +1398,11 @@ BOOL loadConstructStats(const char* pConstructData, UDWORD bufferSize)
   }
   //	free(pData);
   //	free(psStats);
-  return TRUE;
+  return true;
 }
 
 /*Load the Propulsion Types from the file exported from Access*/
-BOOL loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize)
+bool loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize)
 {
   //int8_t				*pData;
   UDWORD multiplier;
@@ -1444,7 +1444,7 @@ BOOL loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize)
     if (type == INVALID_PROP_TYPE)
     {
       Fatal("loadPropulsionTypes: Invalid Propulsion type - {}", PropulsionName);
-      return FALSE;
+      return false;
     }
 
     PROPULSION_TYPES* pPropType = &asPropulsionTypes[type];
@@ -1479,11 +1479,11 @@ BOOL loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize)
   }
   //	free(pData);
 
-  return TRUE;
+  return true;
 }
 
 /*Load the Terrain Table from the file exported from Access*/
-BOOL loadTerrainTable(const char* pTerrainTableData, UDWORD bufferSize)
+bool loadTerrainTable(const char* pTerrainTableData, UDWORD bufferSize)
 {
   //int8_t			*pData;
   TERRAIN_TABLE* pTerrainTable;
@@ -1530,15 +1530,15 @@ BOOL loadTerrainTable(const char* pTerrainTableData, UDWORD bufferSize)
       if (pTerrainTable->speedFactor == 0)
       {
         Fatal("loadTerrainTable: Invalid propulsion/terrain table entry");
-        return FALSE;
+        return false;
       }
     }
 
-  return TRUE;
+  return true;
 }
 
 /*Load the Special Ability stats from the file exported from Access*/
-BOOL loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize)
+bool loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize)
 {
   //int8_t			*pData;
   UDWORD accessID;
@@ -1562,7 +1562,7 @@ BOOL loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize)
     if (accessID != i)
     {
       Fatal("The Special Ability sequence is invalid");
-      return FALSE;
+      return false;
     }
     //allocate storage for the name
     asSpecialAbility[i].pName = new char[strlen(SAbilityName) + 1];
@@ -1573,11 +1573,11 @@ BOOL loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize)
   }
   //	free(pData);
 
-  return TRUE;
+  return true;
 }
 
 /* load the IMDs to use for each body-propulsion combination */
-BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
+bool loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
 {
   //	int8_t				*pStartData;
   BODY_STATS* psBodyStat;
@@ -1585,7 +1585,7 @@ BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
   UDWORD NumTypes = 0, numStats;
   char bodyName[MAX_NAME_SIZE], propulsionName[MAX_NAME_SIZE], leftIMD[MAX_NAME_SIZE], rightIMD[MAX_NAME_SIZE];
   iIMDShape** startIMDs;
-  BOOL found;
+  bool found;
   //check that the body and propulsion stats have already been read in
 
   ASSERT_TEXT(!asBodyStats.empty(), "Body Stats have not been set up");
@@ -1618,29 +1618,29 @@ BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
     sscanf(pData, "%[^','],%[^','],%[^','],%[^','],%*d", (char*)&bodyName, (char*)&propulsionName, (char*)&leftIMD, (char*)&rightIMD);
 
     //get the body stats
-    found = FALSE;
+    found = false;
     if (!getResourceName(bodyName))
-      return FALSE;
+      return false;
 
     for (numStats = 0; numStats < numBodyStats; numStats++)
     {
       psBodyStat = &asBodyStats[numStats];
       if (!strcmp(psBodyStat->pName, bodyName))
       {
-        found = TRUE;
+        found = true;
         break;
       }
     }
     if (!found)
     {
       Fatal("loadBodyPropulsionPIEs: Invalid body name {}", bodyName);
-      return FALSE;
+      return false;
     }
 
     //get the propulsion stats
-    found = FALSE;
+    found = false;
     if (!getResourceName(propulsionName))
-      return FALSE;
+      return false;
 
 
     for (numStats = 0; numStats < numPropulsionStats; numStats++)
@@ -1648,14 +1648,14 @@ BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
       psPropulsionStat = &asPropulsionStats[numStats];
       if (!strcmp(psPropulsionStat->pName, propulsionName))
       {
-        found = TRUE;
+        found = true;
         break;
       }
     }
     if (!found)
     {
       Fatal("Invalid propulsion name {}", propulsionName);
-      return FALSE;
+      return false;
     }
 
     //allocate the left and right propulsion IMDs
@@ -1667,7 +1667,7 @@ BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
       if (*psBodyStat->ppIMDList == nullptr)
       {
         Fatal("Cannot find the left propulsion PIE for body {}", bodyName);
-        return FALSE;
+        return false;
       }
     }
     else
@@ -1681,7 +1681,7 @@ BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
       if (*psBodyStat->ppIMDList == nullptr)
       {
         Fatal("Cannot find the right propulsion PIE for body {}", bodyName);
-        return FALSE;
+        return false;
       }
     }
     else
@@ -1694,38 +1694,38 @@ BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
     pData = strchr(pData, '\n') + 1;
   }
   //	free(pStartData);
-  return (TRUE);
+  return (true);
 }
 
-static BOOL statsGetAudioIDFromString(char* szStatName, char* szWavName, SDWORD* piWavID)
+static bool statsGetAudioIDFromString(char* szStatName, char* szWavName, SDWORD* piWavID)
 {
   if (strcmp(szWavName, "-1") == 0)
     *piWavID = NO_SOUND;
   else
   {
-    if (audioID_GetIDFromStr(szWavName, piWavID) == FALSE)
+    if (audioID_GetIDFromStr(szWavName, piWavID) == false)
     {
       Fatal("statsGetAudioIDFromString: couldn't get ID {} for sound {}", *piWavID, szWavName);
-      return FALSE;
+      return false;
     }
   }
   if (((*piWavID < 0) || (*piWavID >= ID_MAX_SOUND)) && (*piWavID != NO_SOUND))
   {
     Fatal("statsGetAudioIDFromString: Invalid ID - {} for sound {}", *piWavID, szStatName);
-    return FALSE;
+    return false;
   }
 
-  return TRUE;
+  return true;
 }
 
 /*Load the weapon sounds from the file exported from Access*/
-BOOL loadWeaponSounds(const char* pSoundData, UDWORD bufferSize)
+bool loadWeaponSounds(const char* pSoundData, UDWORD bufferSize)
 {
   SDWORD NumRecords = 0, weaponSoundID, explosionSoundID, inc, iDum;
   char WeaponName[MAX_NAME_SIZE];
   char szWeaponWav[MAX_NAME_SIZE], szExplosionWav[MAX_NAME_SIZE];
 
-  BOOL Ok = TRUE;
+  bool Ok = true;
 
   NumRecords = numCR((uint8_t*)pSoundData, bufferSize);
 
@@ -1739,14 +1739,14 @@ BOOL loadWeaponSounds(const char* pSoundData, UDWORD bufferSize)
     //read the data into the storage - the data is delimeted using comma's
     sscanf(pSoundData, "%[^','],%[^','],%[^','],%d", &WeaponName, &szWeaponWav, &szExplosionWav, &iDum);
 
-    if (statsGetAudioIDFromString(WeaponName, szWeaponWav, &weaponSoundID) == FALSE)
-      return FALSE;
+    if (statsGetAudioIDFromString(WeaponName, szWeaponWav, &weaponSoundID) == false)
+      return false;
 
-    if (statsGetAudioIDFromString(WeaponName, szExplosionWav, &explosionSoundID) == FALSE)
-      return FALSE;
+    if (statsGetAudioIDFromString(WeaponName, szExplosionWav, &explosionSoundID) == false)
+      return false;
     //find the weapon stat
     if (!getResourceName(WeaponName))
-      return FALSE;
+      return false;
 
 
     for (inc = 0; inc < static_cast<SDWORD>(numWeaponStats); inc++)
@@ -1761,7 +1761,7 @@ BOOL loadWeaponSounds(const char* pSoundData, UDWORD bufferSize)
     if (inc == static_cast<SDWORD>(numWeaponStats))
     {
       Fatal("loadWeaponSounds: Weapon stat not found - {}", WeaponName);
-      Ok = FALSE;
+      Ok = false;
       //			return FALSE;
     }
     //increment the pointer to the start of the next record
@@ -1769,12 +1769,12 @@ BOOL loadWeaponSounds(const char* pSoundData, UDWORD bufferSize)
   }
 
   //	return Ok;
-  return TRUE;
+  return true;
   //#endif
 }
 
 /*Load the Weapon Effect Modifiers from the file exported from Access*/
-BOOL loadWeaponModifiers(const char* pWeapModData, UDWORD bufferSize)
+bool loadWeaponModifiers(const char* pWeapModData, UDWORD bufferSize)
 {
   UDWORD i, modifier;
   char weaponEffectName[MAX_NAME_SIZE], propulsionName[MAX_NAME_SIZE];
@@ -1797,7 +1797,7 @@ BOOL loadWeaponModifiers(const char* pWeapModData, UDWORD bufferSize)
     if (effectInc == INVALID_WEAPON_EFFECT)
     {
       Fatal("loadWeaponModifiers: Invalid Weapon Effect - {}", weaponEffectName);
-      return FALSE;
+      return false;
     }
 
     //get the propulsion inc
@@ -1805,7 +1805,7 @@ BOOL loadWeaponModifiers(const char* pWeapModData, UDWORD bufferSize)
     if (propInc == INVALID_PROP_TYPE)
     {
       Fatal("loadWeaponModifiers: Invalid Propulsion type - {}", propulsionName);
-      return FALSE;
+      return false;
     }
 
     if (modifier > UWORD_MAX)
@@ -1819,11 +1819,11 @@ BOOL loadWeaponModifiers(const char* pWeapModData, UDWORD bufferSize)
     pWeapModData = strchr(pWeapModData, '\n') + 1;
   }
 
-  return TRUE;
+  return true;
 }
 
 /*Load the propulsion type sounds from the file exported from Access*/
-BOOL loadPropulsionSounds(const char* pPropSoundData, UDWORD bufferSize)
+bool loadPropulsionSounds(const char* pPropSoundData, UDWORD bufferSize)
 {
   SDWORD startID, idleID, moveOffID, moveID, hissID, shutDownID, iDum;
   char propulsionName[MAX_NAME_SIZE], szStart[MAX_NAME_SIZE], szIdle[MAX_NAME_SIZE], szMoveOff[MAX_NAME_SIZE], szMove[MAX_NAME_SIZE], szHiss[
@@ -1842,28 +1842,28 @@ BOOL loadPropulsionSounds(const char* pPropSoundData, UDWORD bufferSize)
     sscanf(pPropSoundData, "%[^','],%[^','],%[^','],%[^','],%[^','],%[^','],%[^','],%d", &propulsionName, &szStart, &szIdle, &szMoveOff, &szMove,
            &szHiss, &szShutDown, &iDum);
 
-    if (statsGetAudioIDFromString(propulsionName, szStart, &startID) == FALSE)
-      return FALSE;
+    if (statsGetAudioIDFromString(propulsionName, szStart, &startID) == false)
+      return false;
 
-    if (statsGetAudioIDFromString(propulsionName, szIdle, &idleID) == FALSE)
-      return FALSE;
+    if (statsGetAudioIDFromString(propulsionName, szIdle, &idleID) == false)
+      return false;
 
-    if (statsGetAudioIDFromString(propulsionName, szMoveOff, &moveOffID) == FALSE)
-      return FALSE;
+    if (statsGetAudioIDFromString(propulsionName, szMoveOff, &moveOffID) == false)
+      return false;
 
-    if (statsGetAudioIDFromString(propulsionName, szMove, &moveID) == FALSE)
-      return FALSE;
+    if (statsGetAudioIDFromString(propulsionName, szMove, &moveID) == false)
+      return false;
 
-    if (statsGetAudioIDFromString(propulsionName, szHiss, &hissID) == FALSE)
-      return FALSE;
+    if (statsGetAudioIDFromString(propulsionName, szHiss, &hissID) == false)
+      return false;
 
-    if (statsGetAudioIDFromString(propulsionName, szShutDown, &shutDownID) == FALSE)
-      return FALSE;
+    if (statsGetAudioIDFromString(propulsionName, szShutDown, &shutDownID) == false)
+      return false;
     type = getPropulsionType(propulsionName);
     if (type == INVALID_PROP_TYPE)
     {
       Fatal("loadPropulsionSounds: Invalid Propulsion type - {}", propulsionName);
-      return FALSE;
+      return false;
     }
     pPropType = &asPropulsionTypes[type];
     pPropType->startID = static_cast<SWORD>(startID);
@@ -1877,7 +1877,7 @@ BOOL loadPropulsionSounds(const char* pPropSoundData, UDWORD bufferSize)
     pPropSoundData = strchr(pPropSoundData, '\n') + 1;
   }
 
-  return (TRUE);
+  return (true);
 }
 
 /*******************************************************************************
@@ -2255,16 +2255,16 @@ UDWORD componentType(const char* pType)
 }
 
 //function to compare a value with yes/no - if neither warns player!
-BOOL compareYes(const char* strToCompare, const char* strOwner)
+bool compareYes(const char* strToCompare, const char* strOwner)
 {
   if (!strcmp(strToCompare, "YES"))
-    return TRUE;
+    return true;
   if (!strcmp(strToCompare, "NO"))
-    return FALSE;
+    return false;
   //set default to FALSE but continue
   //DBERROR(("Invalid yes/no for record %s", strOwner));
   Fatal("Invalid yes/no for record {}", getName(strOwner));
-  return FALSE;
+  return false;
 }
 
 //get the component Inc for a stat based on the Resource name and type
@@ -2356,10 +2356,10 @@ void getStatsDetails(UDWORD compType, BASE_STATS** ppsStats, UDWORD* pnumStats, 
 
 
     //converts the name read in from Access into the name which is used in the Stat lists
-    BOOL getResourceName(const char* pName)
+    bool getResourceName(const char* pName)
     {
       UNUSEDPARAMETER(pName);
-      return TRUE;
+      return true;
     }
 
     char* getNameFromStat(BASE_STATS* pStat)
@@ -2393,7 +2393,7 @@ void getStatsDetails(UDWORD compType, BASE_STATS** ppsStats, UDWORD* pnumStats, 
     }
 
     /*sets the tech level for the stat passed in - returns TRUE if set OK*/
-    BOOL setTechLevel(BASE_STATS* psStats, char* pLevel)
+    bool setTechLevel(BASE_STATS* psStats, char* pLevel)
     {
       TECH_LEVEL techLevel = MAX_TECH_LEVELS;
 
@@ -2415,7 +2415,7 @@ void getStatsDetails(UDWORD compType, BASE_STATS** ppsStats, UDWORD* pnumStats, 
       else
       {
         Fatal("Unknown Technology Level - %s", pLevel);
-        return FALSE;
+        return false;
       }
 
       //store tech level in the appropriate stat
@@ -2430,12 +2430,12 @@ void getStatsDetails(UDWORD compType, BASE_STATS** ppsStats, UDWORD* pnumStats, 
       {
         Fatal("Invalid stat id for %s", psStats->pName);
       }
-      return TRUE;
+      return true;
     }
 
     /*sets the store to the body size based on the name passed in - returns FALSE
     if doesn't compare with any*/
-    BOOL getBodySize(char* pSize, uint8_t* pStore)
+    bool getBodySize(char* pSize, uint8_t* pStore)
     {
       if (!strcmp(pSize, "LIGHT"))
         *pStore = SIZE_LIGHT;
@@ -2446,8 +2446,8 @@ void getStatsDetails(UDWORD compType, BASE_STATS** ppsStats, UDWORD* pnumStats, 
       else if (!strcmp(pSize, "SUPER HEAVY"))
         *pStore = SIZE_SUPER_HEAVY;
       else
-        return FALSE;
-      return TRUE;
+        return false;
+      return true;
     }
 
     /*returns the weapon sub class based on the string name passed in */
@@ -2533,14 +2533,14 @@ void getStatsDetails(UDWORD compType, BASE_STATS** ppsStats, UDWORD* pnumStats, 
     looks up the name to get the resource associated with it - or allocates space
     and stores the name. Eventually ALL names will be 'resourced' for translation
     */
-    BOOL allocateName(char** ppStore, char* pName)
+    bool allocateName(char** ppStore, char* pName)
     {
       //checks the name has been loaded as a resource and gets the storage pointer
       if (!strresGetIDString(psStringRes, pName, ppStore))
       {
         Fatal ("Unable to find string resource for {}", pName);
       }
-      return TRUE;
+      return true;
     }
 
     /*Access functions for the upgradeable stats of a weapon*/

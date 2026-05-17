@@ -61,7 +61,7 @@ int pie_AddNativeTextureToTexPages(IDirect3DTexture9* pTexture, UDWORD width, UD
 
   if (rendSurface.usr >= REND_D3D_RGB && rendSurface.usr <= REND_D3D_REF)
   {
-    if (dtm_SetNativeTexturePage(i, pTexture, width, height) == FALSE)
+    if (dtm_SetNativeTexturePage(i, pTexture, width, height) == false)
     {
       DebugTrace("pie_AddNativeTextureToTexPages: dtm_SetNativeTexturePage failed for '{}' slot {}\n", filename, i);
       return -1;
@@ -103,7 +103,7 @@ void pie_TexInit(void)
 }
 
 // Return TRUE if the given value is 2^n.
-BOOL iV_IsPower2(UDWORD Value)
+bool iV_IsPower2(UDWORD Value)
 {
   int Bits = 0;
 
@@ -115,7 +115,7 @@ BOOL iV_IsPower2(UDWORD Value)
   }
 
   if (Bits != 1)
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }

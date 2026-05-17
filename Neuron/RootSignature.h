@@ -160,7 +160,7 @@ public:
   }
 
 protected:
-  BOOL m_Finalized;
+  bool m_Finalized;
   UINT m_NumParameters{};
   UINT m_NumSamplers{};
   UINT m_NumInitializedStaticSamplers{};

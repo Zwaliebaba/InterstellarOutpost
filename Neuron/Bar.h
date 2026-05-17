@@ -15,7 +15,7 @@ struct W_BARGRAPH : public WIDGET
 };
 
 /* Create a barGraph widget data structure */
-BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit);
+bool barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit);
 
 /* Free the memory used by a barGraph */
 void barGraphFree(W_BARGRAPH* psWidget);

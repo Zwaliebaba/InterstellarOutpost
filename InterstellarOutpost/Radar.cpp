@@ -57,7 +57,7 @@ static DWORD flashColours[CAMPAIGNS][MAX_PLAYERS] = {
 
 
 static DWORD tileColours[NUM_TILES];  // Now stores direct ARGB colors
-static BOOL radarStrobe;
+static bool radarStrobe;
 static UDWORD radarStrobeX, radarStrobeY, radarStrobeIndex, sweepStrobeIndex;
 static DWORD* radarBuffer;  // Now 32-bit ARGB buffer
 
@@ -69,7 +69,7 @@ static SDWORD RadVisWidth;
 static SDWORD RadVisHeight;
 static SDWORD RadarOffsetX;
 static SDWORD RadarOffsetY;
-static BOOL RadarRedraw;
+static bool RadarRedraw;
 static UWORD RadarZoom;
 static IMAGEDEF RadarImage;
 static SDWORD RadarMapOriginX;
@@ -88,26 +88,26 @@ static void UpdateRadar(UWORD boxSizeH, UWORD boxSizeV);
 void radarInitVars(void)
 {
   sweep = 0;
-  radarStrobe = TRUE;
+  radarStrobe = true;
   RadarScrollX = 0;
   RadarScrollY = 0;
   RadarWidth = RADWIDTH;
   RadarHeight = RADHEIGHT;
-  RadarRedraw = TRUE;
+  RadarRedraw = true;
   RadarOffsetX = 0;
   RadarOffsetY = 0;
   RadarZoom = 0;
 }
 
 //called for when a new mission is started
-void resetRadarRedraw(void) { RadarRedraw = TRUE; }
+void resetRadarRedraw(void) { RadarRedraw = true; }
 
 
-BOOL InitRadar(void)
+bool InitRadar(void)
 {
   radarBuffer = static_cast<DWORD*>(malloc(RADWIDTH*RADHEIGHT*sizeof(DWORD)));
   if (radarBuffer == nullptr)
-    return FALSE;
+    return false;
   memset(radarBuffer, 0, RADWIDTH * RADHEIGHT * sizeof(DWORD));
 
   RadarImage.TPageID = RADAR_3DFX_TPAGEID;	// 3dfx only,radar is hard coded to texture page 31 - sort this out?
@@ -124,13 +124,13 @@ BOOL InitRadar(void)
   colGrey = 0xFF404040;         // Dark grey
   colWhite = 0xFFFFFFFF;        // White
 
-  return TRUE;
+  return true;
 }
 
-BOOL ShutdownRadar(void)
+bool ShutdownRadar(void)
 {
   free(radarBuffer);
-  return TRUE;
+  return true;
 }
 
 void SetRadarZoom(UWORD ZoomLevel)
@@ -140,7 +140,7 @@ void SetRadarZoom(UWORD ZoomLevel)
   if (ZoomLevel != RadarZoom)
   {
     RadarZoom = ZoomLevel;
-    RadarRedraw = TRUE;
+    RadarRedraw = true;
   }
 }
 
@@ -206,7 +206,7 @@ void worldPosToRadarPos(UDWORD wX, UDWORD wY, SDWORD* rX, SDWORD* rY)
 //
 void SetRadarStrobe(UDWORD x, UDWORD y)
 {
-  radarStrobe = TRUE;
+  radarStrobe = true;
   radarStrobeX = x;
   radarStrobeY = y;
   radarStrobeIndex = 0;
@@ -330,7 +330,7 @@ static void CalcRadarScroll(UWORD boxSizeH, UWORD boxSizeV)
   if ((PrevRadarOffsetX != RadarOffsetX) || (PrevRadarOffsetY != RadarOffsetY) || (PrevRadarScrollX != RadarScrollX) || (PrevRadarScrollY !=
     RadarScrollY) || (PrevRadarMapOriginX != RadarMapOriginX) || (PrevRadarMapOriginY != RadarMapOriginY) || (PrevRadarMapWidth != RadarMapWidth) || (
     PrevRadarMapHeight != RadarMapHeight))
-    RadarRedraw = TRUE;
+    RadarRedraw = true;
 }
 
 void drawRadar(void)
@@ -338,7 +338,7 @@ void drawRadar(void)
   UWORD boxSizeH, boxSizeV;
 
 #ifdef TESTRADAR
-	godMode = TRUE;
+	godMode = true;
 	scrollMinX = 0;
 	scrollMinY = 0;
 	scrollMaxX = scrollMinX+191;
@@ -365,7 +365,7 @@ void drawRadar(void)
 
   UpdateRadar(boxSizeH, boxSizeV);
 
-  RadarRedraw = FALSE;
+  RadarRedraw = false;
 }
 
 void downloadAtStartOfFrame(void) { pie_DownLoadRadar(radarBuffer,RADAR_3DFX_TPAGEID); }
@@ -597,7 +597,7 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
         x *= boxSizeH;
         y *= boxSizeV;
 
-        if constexpr (TRUE || (RadarRedraw))
+        if constexpr (true || (RadarRedraw))
         {
           if ((x < VisWidth) && (y < VisHeight) && (x >= 0) && (y >= 0))
           {
@@ -715,7 +715,7 @@ static void DrawRadarObjects(DWORD* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
     x *= boxSizeH;
     y *= boxSizeV;
 
-    if constexpr (TRUE)
+    if constexpr (true)
     {
       psProxDisp->radarX = 0;
       psProxDisp->radarY = 0;
@@ -852,20 +852,20 @@ static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV)
   viewY = viewY & (~(boxSizeV - 1));
 
   drawViewingWindow(viewX, viewY, boxSizeH, boxSizeV);
-  DrawEnableLocks(FALSE);
+  DrawEnableLocks(false);
   RenderWindowFrame(&FrameRadar,RADTLX - 1,RADTLY - 1,RADWIDTH + 2,RADHEIGHT + 2);
-  DrawEnableLocks(TRUE);
+  DrawEnableLocks(true);
   // Draw the radar border.
 }
 
 // Does a screen coordinate lie within the radar area?
 //
-BOOL CoordInRadar(int x, int y)
+bool CoordInRadar(int x, int y)
 {
   if ((x >= RADTLX - 1) && (x < RADTLX + RADWIDTH + 1) && (y >= RADTLY - 1) && (y < RADTLY + RADHEIGHT + 1))
-    return TRUE;
+    return true;
 
-  return FALSE;
+  return false;
 }
 
 void setTileRadarColour(UDWORD tileNumber, DWORD argb)

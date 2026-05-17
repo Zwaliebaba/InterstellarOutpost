@@ -122,7 +122,7 @@ void kf_MoveToLastMessagePos(void);
 void kf_SelectAllDamaged(void);
 void kf_RightOrderMenu(void);
 
-extern BOOL bAllowOtherKeyPresses;
+extern bool bAllowOtherKeyPresses;
 
 void kf_TriggerRayCast(void);
 void kf_ToggleFormationSpeedLimiting(void);

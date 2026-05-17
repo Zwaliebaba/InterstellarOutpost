@@ -35,14 +35,14 @@ using COVERAGE_MODE = enum _coverage_mode
 };
 
 // Function prototypes
-BOOL gridIntersect(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, SDWORD cx, SDWORD cy, SDWORD Rad);
+bool gridIntersect(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, SDWORD cx, SDWORD cy, SDWORD Rad);
 void gridAddArrayObject(SDWORD x, SDWORD y, BASE_OBJECT* psObj);
 void gridRemoveArrayObject(SDWORD x, SDWORD y, BASE_OBJECT* psObj);
 void gridCompactArray(SDWORD x, SDWORD y);
 SDWORD gridObjRange(BASE_OBJECT* psObj);
 
 // initialise the grid system
-BOOL gridInitialize(void)
+bool gridInitialize(void)
 {
   //	memset(apsMapGrid, 0, sizeof(GRID_ARRAY *) * GRID_WIDTH * GRID_HEIGHT);
   memset(apsMapGrid, 0, sizeof(GRID_ARRAY*) * GRID_MAXAREA);
@@ -53,7 +53,7 @@ BOOL gridInitialize(void)
   psIterateGrid = nullptr;
   iterateEntry = 0;
 
-  return TRUE;
+  return true;
 }
 
 //clear the grid of everything on it
@@ -184,7 +184,7 @@ void gridRemoveObject(BASE_OBJECT* psObj)
           for (i = 0; i < MAX_GRID_ARRAY_CHUNK; i++)
             if (psCurr->apsObjects[i] == psObj)
             {
-              ASSERT_TEXT(FALSE,"gridRemoveObject: grid out of sync");
+              ASSERT_TEXT(false,"gridRemoveObject: grid out of sync");
               psCurr->apsObjects[i] = nullptr;
             }
   }
@@ -414,7 +414,7 @@ void gridDisplayCoverage(BASE_OBJECT* psObj)
 // by Clifford A Shaffer
 /* Return TRUE iff rectangle R intersects circle with centerpoint C and
    radius Rad. */
-BOOL gridIntersect(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, SDWORD cx, SDWORD cy, SDWORD Rad)
+bool gridIntersect(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, SDWORD cx, SDWORD cy, SDWORD Rad)
 {
   SDWORD Rad2;
 
@@ -450,7 +450,7 @@ BOOL gridIntersect(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, SDWORD cx, SDWORD
   if (y1 > 0)  	/* R due North of circle */
     return (y1 < Rad);
   /* R contains circle centerpoint */
-  return (TRUE);
+  return (true);
 }
 
 // Get the range of effect of an object

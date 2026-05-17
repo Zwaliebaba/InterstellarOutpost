@@ -1,7 +1,7 @@
 #pragma once
 
 // Save the state of the event system
-BOOL eventSaveState(SDWORD version, uint8_t** ppBuffer, UDWORD* pFileSize);
+bool eventSaveState(SDWORD version, uint8_t** ppBuffer, UDWORD* pFileSize);
 
 // Load the state of the event system
-BOOL eventLoadState(uint8_t* pBuffer, UDWORD fileSize, BOOL bHashed);
+bool eventLoadState(uint8_t* pBuffer, UDWORD fileSize, bool bHashed);

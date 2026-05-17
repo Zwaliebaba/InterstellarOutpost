@@ -12,7 +12,7 @@ using DIFFICULTY_LEVEL = enum _difficulty_level
 
 void setDifficultyLevel(DIFFICULTY_LEVEL lev);
 DIFFICULTY_LEVEL getDifficultyLevel(void);
-SDWORD modifyForDifficultyLevel(SDWORD basicVal, BOOL IsPlayer);
+SDWORD modifyForDifficultyLevel(SDWORD basicVal, bool IsPlayer);
 void setModifiers(FRACT Player, FRACT Enemy);
 
 #endif

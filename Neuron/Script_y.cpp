@@ -93,7 +93,7 @@ static FUNC_SYMBOL* psFunctions = nullptr;
 static INTERP_TYPE objVarContext = static_cast<INTERP_TYPE>(0);
 
 /* Control whether debug info is generated */
-static BOOL genDebugInfo = TRUE;
+static bool genDebugInfo = true;
 
 /* Currently defined triggers */
 static TRIGGER_SYMBOL* psTriggers;
@@ -106,7 +106,7 @@ static UDWORD numEvents;
 /* This is true when local variables are being defined.
  * (So local variables can have the same name as global ones)
  */
-static BOOL localVariableDef = FALSE;
+static bool localVariableDef = false;
 
 /* The identifier for the current script function being defined */
 static char* pCurrFuncIdent = nullptr;
@@ -666,12 +666,12 @@ static UDWORD _baseOffset;
  */
 CODE_ERROR scriptCodeFunction(FUNC_SYMBOL* psFSymbol,		// The function being called
                               PARAM_BLOCK* psPBlock,		// The functions parameters
-                              BOOL expContext,		// Whether the function is being
+                              bool expContext,		// Whether the function is being
                               // called in an expression context
                               CODE_BLOCK** ppsCBlock)	// The generated code block
 {
   UDWORD size, i,* ip;
-  BOOL typeError = FALSE;
+  bool typeError = false;
   char aErrorString[255];
 
   ASSERT_TEXT(psFSymbol != NULL, "ais_CodeFunction: Invalid function symbol pointer");
@@ -685,7 +685,7 @@ CODE_ERROR scriptCodeFunction(FUNC_SYMBOL* psFSymbol,		// The function being cal
     {
       sprintf(aErrorString, "Type mismatch for paramter %d", i);
       scr_error(aErrorString);
-      typeError = TRUE;
+      typeError = true;
     }
 
   /* Check the number of parameters matches that expected */
@@ -747,7 +747,7 @@ CODE_ERROR scriptCodeCallbackParams(CALLBACK_SYMBOL* psCBSymbol,	// The callback
                                     TRIGGER_DECL** ppsTDecl)		// The generated code block
 {
   UDWORD size, i,* ip;
-  BOOL typeError = FALSE;
+  bool typeError = false;
   char aErrorString[255];
 
   ASSERT_TEXT(ppsTDecl != NULL, "scriptCodeCallbackParams: Invalid generated code block pointer");
@@ -759,7 +759,7 @@ CODE_ERROR scriptCodeCallbackParams(CALLBACK_SYMBOL* psCBSymbol,	// The callback
     {
       sprintf(aErrorString, "Type mismatch for paramter %d", i);
       scr_error(aErrorString);
-      typeError = TRUE;
+      typeError = true;
     }
 
   /* Check the number of parameters matches that expected */
@@ -1362,7 +1362,7 @@ static void scriptStoreVarTypes(VAR_SYMBOL* psVar)
 using YYSTYPE = union YYSTYPE
 {
   /* Types returned by the lexer */
-  BOOL bval;
+  bool bval;
   /*	float			fval; */
   SDWORD ival;
   char* sval;
@@ -1869,7 +1869,7 @@ static void scriptResetTables(void)
 }
 
 /* Compile a script program */
-BOOL scriptCompile(const char* pData, UDWORD fileSize, SCRIPT_CODE** ppsProg, SCR_DEBUGTYPE debugType)
+bool scriptCompile(const char* pData, UDWORD fileSize, SCRIPT_CODE** ppsProg, SCR_DEBUGTYPE debugType)
 {
   // Tell lex about the input buffer
   scriptSetInputBuffer(pData, fileSize);
@@ -1877,18 +1877,18 @@ BOOL scriptCompile(const char* pData, UDWORD fileSize, SCRIPT_CODE** ppsProg, SC
   scriptResetTables();
   psFinalProg = nullptr;
   if (debugType == SCR_DEBUGINFO)
-    genDebugInfo = TRUE;
+    genDebugInfo = true;
   else
-    genDebugInfo = FALSE;
+    genDebugInfo = false;
 
   if (scr_parse() != 0)
-    return FALSE;
+    return false;
 
   scriptResetTables();
 
   *ppsProg = psFinalProg;
 
-  return TRUE;
+  return true;
 }
 
 /* A simple error reporting routine */
@@ -1911,7 +1911,7 @@ void scr_error(const char* pMessage, ...)
 }
 
 /* Look up a type symbol */
-BOOL scriptLookUpType(char* pIdent, INTERP_TYPE* pType)
+bool scriptLookUpType(char* pIdent, INTERP_TYPE* pType)
 {
   UDWORD i;
 
@@ -1920,10 +1920,10 @@ BOOL scriptLookUpType(char* pIdent, INTERP_TYPE* pType)
       if (strcmp(asScrTypeTab[i].pIdent, pIdent) == 0)
       {
         *pType = static_cast<INTERP_TYPE>(asScrTypeTab[i].typeID);
-        return TRUE;
+        return true;
       }
 
-  return FALSE;
+  return false;
 }
 
 /* Add a new variable symbol.
@@ -1931,7 +1931,7 @@ BOOL scriptLookUpType(char* pIdent, INTERP_TYPE* pType)
  * otherwise a global variable symbol is defined.
  */
 //BOOL scriptAddVariable(STRING *pIdent, INTERP_TYPE type, STORAGE_TYPE storage, SDWORD elements)
-BOOL scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent)
+bool scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent)
 {
   VAR_SYMBOL* psNew;
   SDWORD i;//, size;
@@ -1941,7 +1941,7 @@ BOOL scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent)
   if (psNew == nullptr)
   {
     scr_error("Out of memory");
-    return FALSE;
+    return false;
   }
   psNew->pIdent = psVarIdent->pIdent; //(STRING *)malloc(strlen(pIdent) + 1);
   /*	if (psNew->pIdent == NULL)
@@ -1979,11 +1979,11 @@ BOOL scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent)
     psGlobalArrays = psNew;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Look up a variable symbol */
-BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
+bool scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
 {
   VAR_SYMBOL* psCurr;
 
@@ -1993,7 +1993,7 @@ BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
       if (interpCheckEquiv(psCurr->objType, objVarContext) && strcmp(psCurr->pIdent, pIdent) == 0)
       {
         *ppsSym = psCurr;
-        return TRUE;
+        return true;
       }
 
   /* See if the symbol is an external variable */
@@ -2002,7 +2002,7 @@ BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
       if (strcmp(psCurr->pIdent, pIdent) == 0)
       {
         *ppsSym = psCurr;
-        return TRUE;
+        return true;
       }
 
   /* See if the symbol is in the local variable list */
@@ -2010,7 +2010,7 @@ BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
     if (strcmp(psCurr->pIdent, pIdent) == 0)
     {
       *ppsSym = psCurr;
-      return TRUE;
+      return true;
     }
 
   /* See if the symbol is in the global variable list.
@@ -2023,23 +2023,23 @@ BOOL scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym)
       if (strcmp(psCurr->pIdent, pIdent) == 0)
       {
         *ppsSym = psCurr;
-        return TRUE;
+        return true;
       }
     for (psCurr = psGlobalArrays; psCurr != nullptr; psCurr = psCurr->psNext)
       if (strcmp(psCurr->pIdent, pIdent) == 0)
       {
         *ppsSym = psCurr;
-        return TRUE;
+        return true;
       }
   }
 
   /* Failed to find the variable */
   *ppsSym = nullptr;
-  return FALSE;
+  return false;
 }
 
 /* Add a new trigger symbol */
-BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
+bool scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
 {
   TRIGGER_SYMBOL* psTrigger,* psCurr,* psPrev;
 
@@ -2048,13 +2048,13 @@ BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
   if (!psTrigger)
   {
     scr_error("Out of memory");
-    return FALSE;
+    return false;
   }
   psTrigger->pIdent = static_cast<char*>(malloc(strlen(pIdent) + 1));
   if (!psTrigger->pIdent)
   {
     scr_error("Out of memory");
-    return FALSE;
+    return false;
   }
   strcpy(psTrigger->pIdent, pIdent);
   if (psDecl->size > 0)
@@ -2063,7 +2063,7 @@ BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
     if (!psTrigger->pCode)
     {
       scr_error("Out of memory");
-      return FALSE;
+      return false;
     }
     memcpy(psTrigger->pCode, psDecl->pCode, psDecl->size);
   }
@@ -2098,11 +2098,11 @@ BOOL scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line)
   else
     psTriggers = psTrigger;
 
-  return TRUE;
+  return true;
 }
 
 /* Lookup a trigger symbol */
-BOOL scriptLookUpTrigger(char* pIdent, TRIGGER_SYMBOL** ppsTrigger)
+bool scriptLookUpTrigger(char* pIdent, TRIGGER_SYMBOL** ppsTrigger)
 {
   TRIGGER_SYMBOL* psCurr;
 
@@ -2110,31 +2110,31 @@ BOOL scriptLookUpTrigger(char* pIdent, TRIGGER_SYMBOL** ppsTrigger)
     if (strcmp(pIdent, psCurr->pIdent) == 0)
     {
       *ppsTrigger = psCurr;
-      return TRUE;
+      return true;
     }
 
-  return FALSE;
+  return false;
 }
 
 /* Lookup a callback trigger symbol */
-BOOL scriptLookUpCallback(char* pIdent, CALLBACK_SYMBOL** ppsCallback)
+bool scriptLookUpCallback(char* pIdent, CALLBACK_SYMBOL** ppsCallback)
 {
   CALLBACK_SYMBOL* psCurr;
 
   if (!asScrCallbackTab)
-    return FALSE;
+    return false;
 
   for (psCurr = asScrCallbackTab; psCurr->type != 0; psCurr += 1)
     if (strcmp(pIdent, psCurr->pIdent) == 0)
     {
       *ppsCallback = psCurr;
-      return TRUE;
+      return true;
     }
-  return FALSE;
+  return false;
 }
 
 /* Add a new event symbol */
-BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
+bool scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
 {
   EVENT_SYMBOL* psEvent,* psCurr,* psPrev;
 
@@ -2143,13 +2143,13 @@ BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
   if (!psEvent)
   {
     scr_error("Out of memory");
-    return FALSE;
+    return false;
   }
   psEvent->pIdent = static_cast<char*>(malloc(strlen(pIdent) + 1));
   if (!psEvent->pIdent)
   {
     scr_error("Out of memory");
-    return FALSE;
+    return false;
   }
   strcpy(psEvent->pIdent, pIdent);
   psEvent->pCode = nullptr;
@@ -2170,18 +2170,18 @@ BOOL scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
 
   *ppsEvent = psEvent;
 
-  return TRUE;
+  return true;
 }
 
 // Add the code to a defined event
-BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger)
+bool scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger)
 {
   // Store the event code
   psEvent->pCode = static_cast<UDWORD*>(malloc(psCode->size));
   if (!psEvent->pCode)
   {
     scr_error("Out of memory");
-    return FALSE;
+    return false;
   }
   memcpy(psEvent->pCode, psCode->pCode, psCode->size);
   psEvent->size = psCode->size;
@@ -2194,7 +2194,7 @@ BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger
     if (!psEvent->psDebug)
     {
       scr_error("Out of memory");
-      return FALSE;
+      return false;
     }
     memcpy(psEvent->psDebug, psCode->psDebug, sizeof(SCRIPT_DEBUG) * psCode->debugEntries);
     psEvent->debugEntries = psCode->debugEntries;
@@ -2205,11 +2205,11 @@ BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger
     psEvent->psDebug = nullptr;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Lookup an event symbol */
-BOOL scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
+bool scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
 {
   EVENT_SYMBOL* psCurr;
 
@@ -2217,14 +2217,14 @@ BOOL scriptLookUpEvent(char* pIdent, EVENT_SYMBOL** ppsEvent)
     if (strcmp(pIdent, psCurr->pIdent) == 0)
     {
       *ppsEvent = psCurr;
-      return TRUE;
+      return true;
     }
 
-  return FALSE;
+  return false;
 }
 
 /* Look up a constant variable symbol */
-BOOL scriptLookUpConstant(char* pIdent, CONST_SYMBOL** ppsSym)
+bool scriptLookUpConstant(char* pIdent, CONST_SYMBOL** ppsSym)
 {
   CONST_SYMBOL* psCurr;
 
@@ -2234,14 +2234,14 @@ BOOL scriptLookUpConstant(char* pIdent, CONST_SYMBOL** ppsSym)
       if (strcmp(psCurr->pIdent, pIdent) == 0)
       {
         *ppsSym = psCurr;
-        return TRUE;
+        return true;
       }
 
-  return FALSE;
+  return false;
 }
 
 /* Look up a function symbol */
-BOOL scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym)
+bool scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym)
 {
   UDWORD i;
   FUNC_SYMBOL* psCurr;
@@ -2252,7 +2252,7 @@ BOOL scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym)
       if (strcmp(asScrInstinctTab[i].pIdent, pIdent) == 0)
       {
         *ppsSym = asScrInstinctTab + i;
-        return TRUE;
+        return true;
       }
 
   /* See if the function is defined as a script function */
@@ -2260,12 +2260,12 @@ BOOL scriptLookUpFunction(char* pIdent, FUNC_SYMBOL** ppsSym)
     if (strcmp(psCurr->pIdent, pIdent) == 0)
     {
       *ppsSym = psCurr;
-      return TRUE;
+      return true;
     }
 
   /* Failed to find the indentifier */
   *ppsSym = nullptr;
-  return FALSE;
+  return false;
 }
 
 /* Set the type table */
@@ -2527,10 +2527,10 @@ yyEncore:
             APPEND_DEBUG(psFinalProg, ip - psFinalProg->pCode, psTrig);
             // Store the code
             PUT_BLOCK(ip, psTrig);
-            psFinalProg->psTriggerData[i].code = TRUE;
+            psFinalProg->psTriggerData[i].code = true;
           }
           else
-            psFinalProg->psTriggerData[i].code = FALSE;
+            psFinalProg->psTriggerData[i].code = false;
           // Store the data
           psFinalProg->psTriggerData[i].type = static_cast<UWORD>(psTrig->type);
           psFinalProg->psTriggerData[i].time = psTrig->time;
@@ -3234,7 +3234,7 @@ yyEncore:
 
         DBP0(("[compile] NUM_FUNC\n"));
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, false, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3246,7 +3246,7 @@ yyEncore:
 
         DBP0(("[compile] BOOL_FUNC\n"));
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, false, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3258,7 +3258,7 @@ yyEncore:
 
         DBP0(("[compile] USER_FUNC\n"));
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, false, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3270,7 +3270,7 @@ yyEncore:
 
         DBP0(("[compile] OBJ_FUNC\n"));
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, false, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3282,7 +3282,7 @@ yyEncore:
 
         DBP0(("[compile] FUNC\n"));
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, false, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3652,7 +3652,7 @@ yyEncore:
     case YYr92:
       {	/* expression :  NUM_FUNC '(' param_list ')' */
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, true, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -3778,7 +3778,7 @@ yyEncore:
     case YYr104:
       {	/* boolexp :  BOOL_FUNC '(' param_list ')' */
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, true, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -4001,7 +4001,7 @@ yyEncore:
     case YYr124:
       {	/* userexp :  USER_FUNC '(' param_list ')' */
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, true, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;
@@ -4076,7 +4076,7 @@ yyEncore:
     case YYr130:
       {	/* objexp :  OBJ_FUNC '(' param_list ')' */
 
-        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
+        codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, true, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
 
         yyval.cblock = psCurrBlock;

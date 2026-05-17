@@ -51,7 +51,7 @@ struct AudioTrack
     SDWORD volume;          // 0-100
     SDWORD priority;
     SDWORD audibleRadius;
-    BOOL loop;
+    bool loop;
     
     // Resource info
     char* name;
@@ -70,8 +70,8 @@ struct AudioVoice
 {
     IXAudio2SourceVoice* pVoice;
     AudioTrackID trackID;
-    BOOL inUse;
-    BOOL is3D;
+    bool inUse;
+    bool is3D;
     float x, y, z;          // 3D position
     void* userData;         // Game object pointer
 };
@@ -80,7 +80,7 @@ struct AudioVoice
 // Callback Types
 //-----------------------------------------------------------------------------
 
-using AudioCallback = BOOL(*)(AudioVoiceID voiceID, void* userData);
+using AudioCallback = bool(*)(AudioVoiceID voiceID, void* userData);
 
 //-----------------------------------------------------------------------------
 // AudioSystem Namespace
@@ -92,9 +92,9 @@ namespace AudioSystem
     // Lifecycle
     //-------------------------------------------------------------------------
     
-    BOOL Initialize();
+    bool Initialize();
     void Shutdown();
-    BOOL IsInitialized();
+    bool IsInitialized();
     
     //-------------------------------------------------------------------------
     // Track Management (loading sounds)
@@ -105,7 +105,7 @@ namespace AudioSystem
     
     // Set track properties
     void SetTrackProperties(AudioTrackID track, SDWORD volume, SDWORD priority, 
-                            SDWORD audibleRadius, BOOL loop);
+                            SDWORD audibleRadius, bool loop);
     
     // Set track name/hash for lookup
     void SetTrackName(AudioTrackID track, const char* name, UDWORD hash);
@@ -137,7 +137,7 @@ namespace AudioSystem
     
     // Play queued (for speech/sequential sounds)
     AudioVoiceID PlayQueued(AudioTrackID track);
-    BOOL IsQueuePlaying();
+    bool IsQueuePlaying();
     
     //-------------------------------------------------------------------------
     // Playback (3D positioned sounds)
@@ -163,7 +163,7 @@ namespace AudioSystem
     void PauseVoice(AudioVoiceID voice);
     void ResumeVoice(AudioVoiceID voice);
     
-    BOOL IsVoicePlaying(AudioVoiceID voice);
+    bool IsVoicePlaying(AudioVoiceID voice);
     void* GetVoiceUserData(AudioVoiceID voice);
     void SetVoiceUserData(AudioVoiceID voice, void* userData);
     

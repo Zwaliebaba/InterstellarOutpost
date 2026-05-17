@@ -118,7 +118,7 @@ struct W_INIT
 #define TAB_MINOR 0	// Tab types passed into tab display callbacks.
 #define TAB_MAJOR 1
 
-using TAB_DISPLAY = void(*)(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Number, BOOL Selected, BOOL Hilight, UDWORD x, UDWORD y,
+using TAB_DISPLAY = void(*)(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Number, bool Selected, bool Hilight, UDWORD x, UDWORD y,
                             UDWORD Width, UDWORD Height);
 using FONT_DISPLAY = void(*)(UDWORD x, UDWORD y, char* String);
 
@@ -129,7 +129,7 @@ struct W_FORMINIT
   WINIT_BASE;
 
   /* Data for a tabbed form */
-  BOOL disableChildren;
+  bool disableChildren;
   UWORD majorPos, minorPos;			// Position of the tabs on the form
   UWORD majorSize, minorSize;		// Size of the tabs (in pixels)
   SWORD majorOffset, minorOffset;	// Tab start offset.
@@ -244,7 +244,7 @@ struct W_HEAPINIT
 };
 
 /* Initialize the widget module */
-BOOL widgInitialize(W_HEAPINIT* psInit);
+bool widgInitialize(W_HEAPINIT* psInit);
 
 /* Reset the widget module */
 void widgReset(void);
@@ -253,7 +253,7 @@ void widgReset(void);
 void widgShutDown(void);
 
 /* Create an empty widget screen */
-BOOL widgCreateScreen(W_SCREEN** ppsScreen);
+bool widgCreateScreen(W_SCREEN** ppsScreen);
 
 /* Release a screen and all its associated data */
 void widgReleaseScreen(W_SCREEN* psScreen);
@@ -262,22 +262,22 @@ void widgReleaseScreen(W_SCREEN* psScreen);
 void widgSetTipFont(W_SCREEN* psScreen, int FontID);
 
 /* Add a form to the widget screen */
-BOOL widgAddForm(W_SCREEN* psScreen, W_FORMINIT* psInit);
+bool widgAddForm(W_SCREEN* psScreen, W_FORMINIT* psInit);
 
 /* Add a label to the widget screen */
-BOOL widgAddLabel(W_SCREEN* psScreen, W_LABINIT* psInit);
+bool widgAddLabel(W_SCREEN* psScreen, W_LABINIT* psInit);
 
 /* Add a button to a form */
-BOOL widgAddButton(W_SCREEN* psScreen, W_BUTINIT* psInit);
+bool widgAddButton(W_SCREEN* psScreen, W_BUTINIT* psInit);
 
 /* Add an edit box to a form */
-BOOL widgAddEditBox(W_SCREEN* psScreen, W_EDBINIT* psInit);
+bool widgAddEditBox(W_SCREEN* psScreen, W_EDBINIT* psInit);
 
 /* Add a bar graph to a form */
-BOOL widgAddBarGraph(W_SCREEN* psScreen, W_BARINIT* psInit);
+bool widgAddBarGraph(W_SCREEN* psScreen, W_BARINIT* psInit);
 
 /* Add a slider to a form */
-BOOL widgAddSlider(W_SCREEN* psScreen, W_SLDINIT* psInit);
+bool widgAddSlider(W_SCREEN* psScreen, W_SLDINIT* psInit);
 
 /* Delete a widget from the screen */
 void widgDelete(W_SCREEN* psScreen, UDWORD id);
@@ -421,7 +421,7 @@ SWORD WidgGetHilightAudioID(void);
 // Get current audio ID for clicked.
 SWORD WidgGetClickedAudioID(void);
 
-void sliderEnableDrag(BOOL Enable);
+void sliderEnableDrag(bool Enable);
 
-void setWidgetsStatus(BOOL var);
-BOOL getWidgetsStatus(void);
+void setWidgetsStatus(bool var);
+bool getWidgetsStatus(void);

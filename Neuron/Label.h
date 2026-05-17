@@ -16,7 +16,7 @@ struct W_LABEL : public WIDGET
 };
 
 /* Create a button widget data structure */
-BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit);
+bool labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit);
 
 /* Free the memory used by a button */
 void labelFree(W_LABEL* psWidget);

@@ -10,30 +10,30 @@
 #define BASE_VISIBILITY  (5*TILE_UNITS/2)
 
 // initialise the visibility stuff
-BOOL visInitialize(void);
+bool visInitialize(void);
 
-BOOL visTilesPending(BASE_OBJECT* psObj);
+bool visTilesPending(BASE_OBJECT* psObj);
 
 /* Check which tiles can be seen by an object */
-void visTilesUpdate(BASE_OBJECT* psObj, BOOL SpreadLoad);
+void visTilesUpdate(BASE_OBJECT* psObj, bool SpreadLoad);
 
 /* Check whether psViewer can see psTarget
  * psViewer should be an object that has some form of sensor,
  * currently droids and structures.
  * psTarget can be any type of BASE_OBJECT (e.g. a tree).
  */
-BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget);
+bool visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget);
 
 /* Check whether psViewer can see psTarget.
  * struckBlock controls whether structures block LOS
  */
-BOOL visibleObjectBlock(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget, BOOL structBlock);
+bool visibleObjectBlock(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget, bool structBlock);
 
 // Do visibility check, but with walls completely blocking LOS.
-BOOL visibleObjWallBlock(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget);
+bool visibleObjWallBlock(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget);
 
 // Find the wall that is blocking LOS to a target (if any)
-BOOL visGetBlockingWall(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget, STRUCTURE** ppsWall);
+bool visGetBlockingWall(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget, STRUCTURE** ppsWall);
 
 void processVisibility(BASE_OBJECT* psCurr);
 
@@ -46,12 +46,12 @@ void visUpdateLevel(void);
 void setUnderTilesVis(BASE_OBJECT* psObj, UDWORD player);
 
 // sensorrangedisplay.
-extern BOOL bDisplaySensorRange;
+extern bool bDisplaySensorRange;
 void stopSensorDisplay(void);
 void startSensorDisplay(void);
 
 // fast test for whether obj2 is in range of obj1
-__inline BOOL visObjInRange(BASE_OBJECT* psObj1, BASE_OBJECT* psObj2, SDWORD range)
+__inline bool visObjInRange(BASE_OBJECT* psObj1, BASE_OBJECT* psObj2, SDWORD range)
 {
   SDWORD xdiff, ydiff, distSq, rangeSq;
 
@@ -60,21 +60,21 @@ __inline BOOL visObjInRange(BASE_OBJECT* psObj1, BASE_OBJECT* psObj2, SDWORD ran
     xdiff = -xdiff;
   if (xdiff > range)
     // too far away, reject
-    return FALSE;
+    return false;
 
   ydiff = static_cast<SDWORD>(psObj1->y) - static_cast<SDWORD>(psObj2->y);
   if (ydiff < 0)
     ydiff = -ydiff;
   if (ydiff > range)
     // too far away, reject
-    return FALSE;
+    return false;
 
   distSq = xdiff * xdiff + ydiff * ydiff;
   rangeSq = range * range;
   if (distSq > rangeSq)
     // too far away, reject
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 

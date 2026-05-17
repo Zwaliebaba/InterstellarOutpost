@@ -35,8 +35,8 @@ W_SCREEN* psRScreen;			// requester stuff.
 extern IMAGEFILE* FrontImages;
 extern void displayMultiBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-BOOL MultiMenuUp = FALSE;
-BOOL ClosingMultiMenu = FALSE;
+bool MultiMenuUp = false;
+bool ClosingMultiMenu = false;
 static UDWORD context;
 
 #define MULTIMENU_FORM_X		10 + D_W
@@ -96,8 +96,8 @@ static UDWORD context;
 #define	R_BUT_W			105//112
 #define R_BUT_H			40
 
-BOOL multiRequestUp = FALSE;				//multimenu is up.
-static BOOL giftsUp[MAX_PLAYERS] = {TRUE};		//gift buttons for player are up.
+bool multiRequestUp = false;				//multimenu is up.
+static bool giftsUp[MAX_PLAYERS] = {true};		//gift buttons for player are up.
 
 // ////////////////////////////////////////////////////////////////////////////
 // Map / force / name load save stuff.
@@ -106,7 +106,7 @@ static BOOL giftsUp[MAX_PLAYERS] = {TRUE};		//gift buttons for player are up.
 // enumerates maps in the gamedesc file.
 // returns only maps that are valid the right 'type'
 
-BOOL enumerateMultiMaps(char* found, UDWORD* players, BOOL first, uint8_t camToUse)
+bool enumerateMultiMaps(char* found, UDWORD* players, bool first, uint8_t camToUse)
 {
   static LEVEL_DATASET* lev;
   uint8_t cam;
@@ -146,7 +146,7 @@ BOOL enumerateMultiMaps(char* found, UDWORD* players, BOOL first, uint8_t camToU
         strcpy(found, lev->pName);
         *players = lev->players;
         lev = lev->psNext;
-        return TRUE;
+        return true;
       }
     }
     else	//  campaign, teamplay
@@ -171,12 +171,12 @@ BOOL enumerateMultiMaps(char* found, UDWORD* players, BOOL first, uint8_t camToU
         strcpy(found, lev->pName);
         *players = lev->players;
         lev = lev->psNext;
-        return TRUE;
+        return true;
       }
     }
     lev = lev->psNext;
   }
-  return FALSE;
+  return false;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -243,7 +243,7 @@ void addMultiRequest(const char* ToFindb, UDWORD mode, uint8_t mapCam)
   // count buttons.
   dir = FindFirstFileA(ToFind, &found);
   if (dir != INVALID_HANDLE_VALUE)
-    while (TRUE)
+    while (true)
     {
       numButtons++;
       if (! FindNextFileA(dir, &found))
@@ -252,10 +252,10 @@ void addMultiRequest(const char* ToFindb, UDWORD mode, uint8_t mapCam)
   FindClose(dir);
 
   if (mode == MULTIOP_MAP)									// if its a map, also look in the predone stuff.
-    if (enumerateMultiMaps(tips[0], &players, TRUE, mapCam))
+    if (enumerateMultiMaps(tips[0], &players, true, mapCam))
     {
       numButtons++;
-      while (enumerateMultiMaps(tips[0], &players, FALSE, mapCam))
+      while (enumerateMultiMaps(tips[0], &players, false, mapCam))
         numButtons++;
     }
 
@@ -274,7 +274,7 @@ void addMultiRequest(const char* ToFindb, UDWORD mode, uint8_t mapCam)
   sFormInit.y = static_cast<SWORD>((M_REQUEST_Y + D_H));
   sFormInit.width = M_REQUEST_W;
   sFormInit.height = M_REQUEST_H;
-  sFormInit.disableChildren = TRUE;
+  sFormInit.disableChildren = true;
   sFormInit.pDisplay = intOpenPlainForm;
   widgAddForm(psRScreen, &sFormInit);
 
@@ -382,7 +382,7 @@ void addMultiRequest(const char* ToFindb, UDWORD mode, uint8_t mapCam)
   FindClose(dir);
 
   if (mode == MULTIOP_MAP)
-    if (enumerateMultiMaps(sTemp, &players,TRUE, mapCam))
+    if (enumerateMultiMaps(sTemp, &players,true, mapCam))
       do
       {
         // add number of players to string.
@@ -407,8 +407,8 @@ void addMultiRequest(const char* ToFindb, UDWORD mode, uint8_t mapCam)
           sButInit.majorID += 1;
         }
       }
-      while (enumerateMultiMaps(sTemp, &players,FALSE, mapCam));
-  multiRequestUp = TRUE;
+      while (enumerateMultiMaps(sTemp, &players,false, mapCam));
+  multiRequestUp = true;
 
   // if it's map select then add the cam style buttons.
   if (mode == MULTIOP_MAP)
@@ -452,17 +452,17 @@ void addMultiRequest(const char* ToFindb, UDWORD mode, uint8_t mapCam)
 void closeMultiRequester()
 {
   widgDelete(psRScreen,M_REQUEST);
-  multiRequestUp = FALSE;
+  multiRequestUp = false;
 
   widgReleaseScreen(psRScreen);		// move this to the frontend shutdown...
 }
 
-BOOL runMultiRequester(UDWORD id, UDWORD* mode, char* chosen, UDWORD* chosenValue)
+bool runMultiRequester(UDWORD id, UDWORD* mode, char* chosen, UDWORD* chosenValue)
 {
   if (id == M_REQUEST_CLOSE)							// close
   {
     closeMultiRequester();
-    return TRUE;
+    return true;
   }
 
   if (id >= M_REQUEST_BUT && id <= M_REQUEST_BUTM)		// chose a file.
@@ -477,7 +477,7 @@ BOOL runMultiRequester(UDWORD id, UDWORD* mode, char* chosen, UDWORD* chosenValu
     *chosenValue = (UDWORD)((W_BUTTON*)widgGetFromID(psRScreen, id))->pUserData;
     closeMultiRequester();
     *mode = context;
-    return TRUE;
+    return true;
   }
 
   if (id == M_REQUEST_C1)
@@ -496,7 +496,7 @@ BOOL runMultiRequester(UDWORD id, UDWORD* mode, char* chosen, UDWORD* chosenValu
     addMultiRequest("\\multiplay\\customMaps\\*.wrf",MULTIOP_MAP, 3);
   }
 
-  return FALSE;
+  return false;
 }
 
 // Multiplayer in game menu stuff
@@ -583,7 +583,7 @@ void displayMultiPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
           widgReveal(psWScreen,MULTIMENU_GIFT_RES + player);
           widgReveal(psWScreen,MULTIMENU_GIFT_DRO + player);
           widgReveal(psWScreen,MULTIMENU_GIFT_POW + player);
-          giftsUp[player] = TRUE;
+          giftsUp[player] = true;
         }
       }
       else
@@ -594,7 +594,7 @@ void displayMultiPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
           widgHide(psWScreen,MULTIMENU_GIFT_RES + player);
           widgHide(psWScreen,MULTIMENU_GIFT_DRO + player);
           widgHide(psWScreen,MULTIMENU_GIFT_POW + player);
-          giftsUp[player] = FALSE;
+          giftsUp[player] = false;
         }
       }
     }
@@ -602,10 +602,10 @@ void displayMultiPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   if (isHumanPlayer(player))
   {
     //c8:score,
-    sprintf(str, "%d", getMultiStats(player,TRUE).recentScore);
+    sprintf(str, "%d", getMultiStats(player,true).recentScore);
     iV_DrawText(str, x + MULTIMENU_C8, y + MULTIMENU_FONT_OSET);
 
-    sprintf(str, "%d", getMultiStats(player,TRUE).recentKills);
+    sprintf(str, "%d", getMultiStats(player,true).recentKills);
     iV_DrawText(str, x + MULTIMENU_C9, y + MULTIMENU_FONT_OSET);
 
     //c10:ping
@@ -619,7 +619,7 @@ void displayMultiPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
     }
 
     //c11:played
-    sprintf(str, "%d", getMultiStats(player,TRUE).played);
+    sprintf(str, "%d", getMultiStats(player,true).played);
     iV_DrawText(str, x + MULTIMENU_C11, y + MULTIMENU_FONT_OSET);
   }
   else
@@ -643,7 +643,7 @@ void displayMultiPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
     Position.y = 0;
     Position.z = 2000;		//scale them!
 
-    displayComponentButtonObject(apsDroidLists[player].front(), &Rotation, &Position,FALSE, 100);
+    displayComponentButtonObject(apsDroidLists[player].front(), &Rotation, &Position,false, 100);
   }
 
   // clean up widgets if player leaves while menu is up.
@@ -659,7 +659,7 @@ void displayMultiPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
       widgDelete(psWScreen,MULTIMENU_GIFT_RES + player);
       widgDelete(psWScreen,MULTIMENU_GIFT_DRO + player);
       widgDelete(psWScreen,MULTIMENU_GIFT_POW + player);
-      giftsUp[player] = FALSE;
+      giftsUp[player] = false;
     }
   }
 }
@@ -819,12 +819,12 @@ void addMultiPlayer(UDWORD player, UDWORD pos)
     sButInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_MULTI_POW_HI, IMAGE_MULTI_POW);
     widgAddButton(psWScreen, &sButInit);
 
-    giftsUp[player] = TRUE;				// note buttons are up!
+    giftsUp[player] = true;				// note buttons are up!
     //		}
   }
 }
 
-BOOL intAddMultiMenu(void)
+bool intAddMultiMenu(void)
 {
   W_FORMINIT sFormInit;
   W_BUTINIT sButInit;
@@ -834,10 +834,10 @@ BOOL intAddMultiMenu(void)
   if (widgGetFromID(psWScreen,MULTIMENU_FORM))
   {
     intCloseMultiMenu();
-    return TRUE;
+    return true;
   }
 
-  intResetScreen(FALSE);
+  intResetScreen(false);
 
   // calculate required height.
   formHeight = MULTIMENU_PLAYER_H + 7;
@@ -856,10 +856,10 @@ BOOL intAddMultiMenu(void)
   sFormInit.width = MULTIMENU_FORM_W;
   sFormInit.height = static_cast<UWORD>(formHeight);			//MULTIMENU_FORM_H;
   sFormInit.pDisplay = intOpenPlainForm;
-  sFormInit.disableChildren = TRUE;
+  sFormInit.disableChildren = true;
 
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   // add any players
   for (i = 0; i < MAX_PLAYERS; i++)
@@ -884,13 +884,13 @@ BOOL intAddMultiMenu(void)
   sButInit.pDisplay = intDisplayImageHilight;
   sButInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_CLOSEHILIGHT, IMAGE_CLOSE);
   if (!widgAddButton(psWScreen, &sButInit))
-    return FALSE;
+    return false;
 
   intShowPowerBar();						// add power bar
 
   intMode = INT_MULTIMENU;			// change interface mode.
-  MultiMenuUp = TRUE;
-  return TRUE;
+  MultiMenuUp = true;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -898,12 +898,12 @@ void intCloseMultiMenuNoAnim(void)
 {
   widgDelete(psWScreen, MULTIMENU_CLOSE);
   widgDelete(psWScreen, MULTIMENU_FORM);
-  MultiMenuUp = FALSE;
+  MultiMenuUp = false;
   intMode = INT_NORMAL;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-BOOL intCloseMultiMenu(void)
+bool intCloseMultiMenu(void)
 {
   W_TABFORM* Form;
 
@@ -915,33 +915,33 @@ BOOL intCloseMultiMenu(void)
   {
     Form->display = intClosePlainForm;
     Form->pUserData = static_cast<void*>(0);	// Used to signal when the close anim has finished.
-    Form->disableChildren = TRUE;
-    ClosingMultiMenu = TRUE;
-    MultiMenuUp = FALSE;
+    Form->disableChildren = true;
+    ClosingMultiMenu = true;
+    MultiMenuUp = false;
   }
   //intCloseMultiMenuNoAnim();
 
   intMode = INT_NORMAL;
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // In Game Options house keeping stuff.
-BOOL intRunMultiMenu(void) { return TRUE; }
+bool intRunMultiMenu(void) { return true; }
 
 // ////////////////////////////////////////////////////////////////////////////
 
-BOOL intCheckAllianceValid(uint8_t player1, uint8_t player2)
+bool intCheckAllianceValid(uint8_t player1, uint8_t player2)
 {
   uint8_t i, iAlliances, iHumanPlayers;
 
   /* only interested in teamplay */
   if (bMultiPlayer && game.type != TEAMPLAY)
-    return TRUE;
+    return true;
 
   /* throw out currently allied or human/computer alliances */
   if ((player1 == player2) || aiCheckAlliances(player1, player2) || !(isHumanPlayer(player1) && isHumanPlayer(player2)))
-    return FALSE;
+    return false;
 
   /* get num human players */
   iHumanPlayers = 0;
@@ -958,9 +958,9 @@ BOOL intCheckAllianceValid(uint8_t player1, uint8_t player2)
 
   /* return FALSE if total alliances excedds max */
   if (iAlliances >= iHumanPlayers - 2)
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -982,19 +982,19 @@ void intProcessMultiMenu(UDWORD id)
     {
       case ALLIANCE_BROKEN:
         if (intCheckAllianceValid(static_cast<uint8_t>(selectedPlayer), i))
-          requestAlliance(static_cast<uint8_t>(selectedPlayer), i,TRUE,TRUE);			// request an alliance
+          requestAlliance(static_cast<uint8_t>(selectedPlayer), i,true,true);			// request an alliance
         break;
       case ALLIANCE_INVITATION:
         if (intCheckAllianceValid(static_cast<uint8_t>(selectedPlayer), i))
-          formAlliance(static_cast<uint8_t>(selectedPlayer), i,TRUE,TRUE);			// form an alliance
+          formAlliance(static_cast<uint8_t>(selectedPlayer), i,true,true);			// form an alliance
         break;
       case ALLIANCE_REQUESTED:
-        breakAlliance(static_cast<uint8_t>(selectedPlayer), i,TRUE,TRUE);		// break an alliance
+        breakAlliance(static_cast<uint8_t>(selectedPlayer), i,true,true);		// break an alliance
         break;
 
       case ALLIANCE_FORMED:
         if (game.type != TEAMPLAY)									// cant break state in teamplay..
-          breakAlliance(static_cast<uint8_t>(selectedPlayer), i,TRUE,TRUE);		// break an alliance
+          breakAlliance(static_cast<uint8_t>(selectedPlayer), i,true,true);		// break an alliance
         break;
       default:
         break;
@@ -1006,9 +1006,9 @@ void intProcessMultiMenu(UDWORD id)
   {
     i = static_cast<uint8_t>(id - MULTIMENU_CHANNEL);
     if (openchannels[i])
-      openchannels[i] = FALSE;// close channel
+      openchannels[i] = false;// close channel
     else
-      openchannels[i] = TRUE;// open channel
+      openchannels[i] = true;// open channel
   }
 
   //radar gifts

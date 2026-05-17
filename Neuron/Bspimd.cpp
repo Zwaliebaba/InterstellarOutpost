@@ -14,7 +14,7 @@ static int CurrentVertexListCount = 0;
 
 iIMDShape* BSPimd = nullptr;		// This is a global ... it is used in imddraw.c (for speed)
 
-extern BOOL NoCullBSP;	// Oh yes... a global externaly referenced variable....
+extern bool NoCullBSP;	// Oh yes... a global externaly referenced variable....
 
 
 using PSTRIANGLE = iIMDPoly*;

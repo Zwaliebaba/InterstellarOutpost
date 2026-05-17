@@ -206,13 +206,13 @@ iBool iV_FileSave(const char* filename, uint8* data, int32 size)
   FILE* fp;
 
   if ((fp = fopen(filename, "wb")) == nullptr)
-    return FALSE;
+    return false;
 
   fwrite(data, sizeof(uint8), size, fp);
 
   fclose(fp);
 
-  return TRUE;
+  return true;
 }
 
 iBool iV_FileLoad(char* filename, uint8* data)
@@ -224,13 +224,13 @@ iBool iV_FileLoad(char* filename, uint8* data)
   size = iV_FileSize(filename);
 
   if ((fp = fopen(filename, "rb")) == nullptr)
-    return FALSE;
+    return false;
 
   if (static_cast<int32>(fread(data, sizeof(uint8), size, fp)) != size)
   {
     fclose(fp);
-    return FALSE;
+    return false;
   }
 
-  return TRUE;
+  return true;
 }

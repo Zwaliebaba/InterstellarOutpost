@@ -20,14 +20,14 @@ extern HWND hWndMain;
 
 /* Initialize the double buffered display */
 
-BOOL screenInitialize(UDWORD width,			// Display width
+bool screenInitialize(UDWORD width,			// Display width
                              UDWORD height,			// Display height
                              UDWORD bitDepth,		// Display bit depth
-                             BOOL fullScreen,		// Whether to start windowed
+                             bool fullScreen,		// Whether to start windowed
                              // or full screen.
-                             BOOL bVidMem,		// Whether to put surfaces in
+                             bool bVidMem,		// Whether to put surfaces in
                              // video memory
-                             BOOL bDDraw,			// Whether to create ddraw surfaces												// video memory
+                             bool bDDraw,			// Whether to create ddraw surfaces												// video memory
                              HWND hWindow);		// The main windows handle
 
 
@@ -49,7 +49,7 @@ void inputNewFrame(void);
 void surfShutDown(void);
 
 /* Free current currently open widget file */
-BOOL FreeCurrentWDG(void);
+bool FreeCurrentWDG(void);
 
 /* The Direct3D9 objects */
 extern IDirect3D9* g_pD3D;

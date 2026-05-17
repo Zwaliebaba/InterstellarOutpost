@@ -40,7 +40,7 @@ void pie_Line(int x0, int y0, int x1, int y1, uint32 colour)
 
   light.argb = colour;
   light.byte.a = MAX_UB_LIGHT;
-  pie_DrawLine(x0, y0, x1, y1, light.argb, TRUE);
+  pie_DrawLine(x0, y0, x1, y1, light.argb, true);
 }
 
 void pie_Box(int x0, int y0, int x1, int y1, uint32 colour)
@@ -61,10 +61,10 @@ void pie_Box(int x0, int y0, int x1, int y1, uint32 colour)
 
   light.argb = colour;
   light.byte.a = MAX_UB_LIGHT;
-  pie_DrawLine(x0, y0, x1, y0, light.argb, FALSE);
-  pie_DrawLine(x1, y0, x1, y1, light.argb, FALSE);
-  pie_DrawLine(x1, y1, x0, y1, light.argb, FALSE);
-  pie_DrawLine(x0, y1, x0, y0, light.argb, FALSE);
+  pie_DrawLine(x0, y0, x1, y0, light.argb, false);
+  pie_DrawLine(x1, y0, x1, y1, light.argb, false);
+  pie_DrawLine(x1, y1, x0, y1, light.argb, false);
+  pie_DrawLine(x0, y1, x0, y0, light.argb, false);
 }
 
 void pie_BoxFillIndex(int x0, int y0, int x1, int y1, uint32 colour)
@@ -84,7 +84,7 @@ void pie_BoxFillIndex(int x0, int y0, int x1, int y1, uint32 colour)
 
   light.argb = colour;
   light.byte.a = MAX_UB_LIGHT;
-  pie_DrawRect(x0, y0, x1, y1, light.argb, FALSE);
+  pie_DrawRect(x0, y0, x1, y1, light.argb, false);
 }
 
 void pie_BoxFill(int x0, int y0, int x1, int y1, uint32 colour)
@@ -105,7 +105,7 @@ void pie_BoxFill(int x0, int y0, int x1, int y1, uint32 colour)
   /* Get our colour values from the ivis palette */
   light.argb = colour;
   light.byte.a = MAX_UB_LIGHT;
-  pie_DrawRect(x0, y0, x1, y1, light.argb, FALSE);
+  pie_DrawRect(x0, y0, x1, y1, light.argb, false);
 }
 
 void pie_TransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
@@ -130,7 +130,7 @@ void pie_UniTransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD rgb,
   pie_SetTexturePage(-1);
   pie_SetBlendMode(BlendMode::Alpha);
   UDWORD light = (rgb & 0x00ffffff) + (transparency << 24);
-  pie_DrawRect(x0, y0, x1, y1, light, FALSE);
+  pie_DrawRect(x0, y0, x1, y1, light, false);
 }
 
 void pie_DrawImageFileID(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
@@ -153,10 +153,10 @@ void pie_DrawImageFileID(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
   pie_DrawImage(&pieImage, &dest, &rendStyle);
 }
 
-BOOL bAddSprites = FALSE;
+bool bAddSprites = false;
 UDWORD addSpriteLevel;
 
-BOOL pie_GetAdditiveSprites(void) { return (bAddSprites); }
+bool pie_GetAdditiveSprites(void) { return (bAddSprites); }
 
 void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y)
 {
@@ -168,17 +168,17 @@ void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y)
 
   if (pie_GetAdditiveSprites())
   {
-    pie_SetBilinear(TRUE);
+    pie_SetBilinear(true);
     pie_SetBlendMode(BlendMode::Alpha);
     pie_SetColour(addSpriteLevel);
-    pie_SetColourKeyedBlack(TRUE);
+    pie_SetColourKeyedBlack(true);
   }
   else
   {
-    pie_SetBilinear(FALSE);
+    pie_SetBilinear(false);
     pie_SetBlendMode(BlendMode::Opaque);
     pie_SetColour(COLOURINTENSITY);
-    pie_SetColourKeyedBlack(TRUE);
+    pie_SetColourKeyedBlack(true);
   }
 
   pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
@@ -205,10 +205,10 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, i
 
   IMAGEDEF* Image = &ImageFile->ImageDefs[ID];
 
-  pie_SetBilinear(FALSE);
+  pie_SetBilinear(false);
   pie_SetBlendMode(BlendMode::Opaque);
   pie_SetColour(COLOURINTENSITY);
-  pie_SetColourKeyedBlack(TRUE);
+  pie_SetColourKeyedBlack(true);
 
   pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
   pieImage.tu = Image->Tu;
@@ -292,10 +292,10 @@ void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, UDWORD Modulus, int x, i
   PIEIMAGE pieImage;
   PIERECT dest;
 
-  pie_SetBilinear(TRUE);
+  pie_SetBilinear(true);
   pie_SetBlendMode(BlendMode::Opaque);
   pie_SetColour(COLOURINTENSITY);
-  pie_SetColourKeyedBlack(TRUE);
+  pie_SetColourKeyedBlack(true);
   //special case function because texture is held outside of texture list
   pieImage.texPage = RADAR_TEXPAGE_D3D;
   pieImage.tu = 0;
@@ -312,7 +312,7 @@ void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, UDWORD Modulus, int x, i
 
 void pie_ResetBackDrop(void) { screen_SetBackDrop(backDropBmp, BACKDROP_WIDTH, BACKDROP_HEIGHT); }
 
-void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX)
+void pie_LoadBackDrop(SCREENTYPE screenType, bool b3DFX)
 {
   (void)b3DFX;
 
@@ -354,7 +354,7 @@ void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX)
 
   uint8_t* pData = nullptr;
   UDWORD dataSize = 0;
-  if (!loadFile2(backd, &pData, &dataSize, TRUE))
+  if (!loadFile2(backd, &pData, &dataSize, true))
   {
     DebugTrace("pie_LoadBackDrop: failed to load '{}'", backd);
     return;

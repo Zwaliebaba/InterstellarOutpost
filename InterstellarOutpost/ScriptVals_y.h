@@ -1,6 +1,6 @@
 using YYSTYPE = union
 {
-  BOOL bval;
+  bool bval;
   INTERP_TYPE tval;
   char* sval;
   UDWORD vindex;

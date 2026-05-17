@@ -17,13 +17,13 @@ struct BRIDGE_INFO
   UDWORD heightChange;						// How much to raise lowest end by.
   UDWORD bridgeHeight;						// How high are the sections?
   UDWORD bridgeLength;						// How many tiles long?
-  BOOL bConstantX, startHighest;			// Which axis is it on and which end is highest?
+  bool bConstantX, startHighest;			// Which axis is it on and which end is highest?
 };
 
 /* Establishes whether a bridge could be built along the coordinates given */
-BOOL bridgeValid(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY);
+bool bridgeValid(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY);
 /* Draws a wall section - got to be in world matrix context thogh! */
-BOOL renderBridgeSection(const STRUCTURE* _psStructure);
+bool renderBridgeSection(const STRUCTURE* _psStructure);
 /* Will provide you with everything you ever wanted to know about your bridge but were afraid to ask */
 void getBridgeInfo(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY, BRIDGE_INFO* info);
 

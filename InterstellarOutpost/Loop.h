@@ -32,7 +32,7 @@ extern LOOP_MISSION_STATE loopMissionState;
 // this is set by scrStartMission to say what type of new level is to be started
 extern SDWORD nextMissionType;
 
-extern BOOL display3D;
+extern bool display3D;
 
 extern SDWORD loopPieCount;
 extern SDWORD loopTileCount;
@@ -40,23 +40,23 @@ extern SDWORD loopPolyCount;
 extern SDWORD loopStateChanges;
 
 GAMECODE gameLoop(void);
-BOOL gamePaused(void);
-void setGamePauseStatus(BOOL val);
+bool gamePaused(void);
+void setGamePauseStatus(bool val);
 void loopFastExit(void);
 
-BOOL gameUpdatePaused(void);
-BOOL audioPaused(void);
-BOOL scriptPaused(void);
-BOOL scrollPaused(void);
-BOOL consolePaused(void);
+bool gameUpdatePaused(void);
+bool audioPaused(void);
+bool scriptPaused(void);
+bool scrollPaused(void);
+bool consolePaused(void);
 
-void setGameUpdatePause(BOOL state);
-void setAudioPause(BOOL state);
-void setScriptPause(BOOL state);
-void setScrollPause(BOOL state);
-void setConsolePause(BOOL state);
+void setGameUpdatePause(bool state);
+void setAudioPause(bool state);
+void setScriptPause(bool state);
+void setScrollPause(bool state);
+void setConsolePause(bool state);
 //set all the pause states to the state value
-void setAllPauseStates(BOOL state);
+void setAllPauseStates(bool state);
 
 // Number of units in the current list.
 UDWORD getNumDroids(UDWORD player);

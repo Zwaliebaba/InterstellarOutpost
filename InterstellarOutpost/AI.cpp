@@ -16,52 +16,52 @@
 uint8_t alliances[MAX_PLAYERS][MAX_PLAYERS];
 
 /* alliance code for ai. return true if an alliance has formed. */
-BOOL aiCheckAlliances(UDWORD s1, UDWORD s2)
+bool aiCheckAlliances(UDWORD s1, UDWORD s2)
 {
   //features have their player number set to (MAX_PLAYERS + 1)
   if (s1 == (MAX_PLAYERS + 1) || s2 == (MAX_PLAYERS + 1))
-    return FALSE;
+    return false;
   if ((s1 == s2) || (alliances[s1][s2] == ALLIANCE_FORMED))
-    return TRUE;
+    return true;
 
-  return FALSE;
+  return false;
 }
 
 /* Initialize the AI system */
-BOOL aiInitialize(void)
+bool aiInitialize(void)
 {
   for (SDWORD i = 0; i < MAX_PLAYERS; i++)
     for (SDWORD j = 0; j < MAX_PLAYERS; j++)
       alliances[i][j] = ALLIANCE_BROKEN;
 
   if (!playerInitialize())
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 /* Shutdown the AI system */
-BOOL aiShutdown(void)
+bool aiShutdown(void)
 {
   playerShutDown();
 
-  return TRUE;
+  return true;
 }
 
 // Find the nearest target to a droid
-BOOL aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj)
+bool aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj)
 {
   if ((psDroid->id % 8) == (frameGetFrameNumber() % 8))
     droidGetNaybors(psDroid);
   else
-    return FALSE;
+    return false;
 
   //don't bother looking if empty vtol droid
   if (vtolEmpty(psDroid))
-    return FALSE;
+    return false;
 
   //electronic warfare can only be used against structures at present - not any more! AB 6/11/98
-  BOOL electronic = electronicDroid(psDroid);
+  bool electronic = electronicDroid(psDroid);
   BASE_OBJECT* psTarget = nullptr;
   for (UDWORD i = 0; i < numNaybors; i++)
     if (asDroidNaybors[i].psObj->player != psDroid->player && (asDroidNaybors[i].psObj->type == OBJ_DROID || asDroidNaybors[i].psObj->type ==
@@ -123,18 +123,18 @@ BOOL aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj)
   if (psTarget)
   {
     *ppsObj = psTarget;
-    return TRUE;
+    return true;
   }
 
-  return FALSE;
+  return false;
 }
 
 // see if a structure has the range to fire on a target
-BOOL aiStructHasRange(STRUCTURE* psStruct, BASE_OBJECT* psTarget)
+bool aiStructHasRange(STRUCTURE* psStruct, BASE_OBJECT* psTarget)
 {
   if (psStruct->asWeaps[0].nStat == 0)
     // Can't attack without a weapon
-    return FALSE;
+    return false;
 
   WEAPON_STATS* psWStats = psStruct->asWeaps[0].nStat + asWeaponStats.data();
 
@@ -143,25 +143,25 @@ BOOL aiStructHasRange(STRUCTURE* psStruct, BASE_OBJECT* psTarget)
   SDWORD longRange = proj_GetLongRange(psWStats, 0);
   if (xdiff * xdiff + ydiff * ydiff < longRange * longRange)
     // in range
-    return TRUE;
+    return true;
 
-  return FALSE;
+  return false;
 }
 
 // see if an object is a wall
-BOOL aiObjIsWall(BASE_OBJECT* psObj)
+bool aiObjIsWall(BASE_OBJECT* psObj)
 {
   if (psObj->type != OBJ_STRUCTURE)
-    return FALSE;
+    return false;
 
   if (((STRUCTURE*)psObj)->pStructureType->type != REF_WALL && ((STRUCTURE*)psObj)->pStructureType->type != REF_WALLCORNER)
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 /* See if there is a target in range */
-BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
+bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
 {
   UDWORD radSquared;
   //	UDWORD	player;
@@ -176,14 +176,14 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
       //if (((DROID *)psObj)->numWeaps == 0)
       if (((DROID*)psObj)->asWeaps[0].nStat == 0 && ((DROID*)psObj)->droidType != DROID_SENSOR)
         // Can't attack without a weapon
-        return FALSE;
+        return false;
       radSquared = ((DROID*)psObj)->sensorRange * ((DROID*)psObj)->sensorRange;
       break;
     case OBJ_STRUCTURE:
       //if (((STRUCTURE *)psObj)->numWeaps == 0)
       if (((STRUCTURE*)psObj)->asWeaps[0].nStat == 0)
         // Can't attack without a weapon
-        return FALSE;
+        return false;
       sensorRange = ((STRUCTURE*)psObj)->sensorRange;
 
     // increase the sensor range for AA sites
@@ -212,7 +212,7 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
         if (xdiff * xdiff + ydiff * ydiff < static_cast<SDWORD>(radSquared))
         {
           *ppsTarget = psTarget;
-          return TRUE;
+          return true;
         }
       }
   }
@@ -225,13 +225,13 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
     // see if there is a target from the command droids
     psTarget = nullptr;
     DROID* psCommander = cmdDroidGetDesignator(psObj->player);
-    BOOL bCommanderBlock = FALSE;
+    bool bCommanderBlock = false;
     if (!proj_Direct(psWStats) && (psCommander != nullptr) && aiStructHasRange((STRUCTURE*)psObj, (BASE_OBJECT*)psCommander))
     {
       // there is a commander that can fire designate for this structure
       // set bCommanderBlock so that the structure does not fire until the commander
       // has a target - (slow firing weapons will not be ready to fire otherwise).
-      bCommanderBlock = TRUE;
+      bCommanderBlock = true;
       if (psCommander->action == DACTION_ATTACK && psCommander->psActionTarget != nullptr)
       {
         // the commander has a target to fire on
@@ -240,14 +240,14 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
           psTarget = psCommander->psActionTarget;
         else
           // target out of range - release the commander block
-          bCommanderBlock = FALSE;
+          bCommanderBlock = false;
       }
     }
 
     // indirect fire structures use sensor towers first
     SDWORD tarDist = SDWORD_MAX;
     SDWORD minDist = psWStats->minRange * psWStats->minRange;
-    BOOL bCBTower = FALSE;
+    bool bCBTower = false;
     if (psTarget == nullptr && !bCommanderBlock && !proj_Direct(psWStats))
       for (STRUCTURE* psCStruct : apsStructLists[psObj->player])
       {
@@ -281,7 +281,7 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
             {
               tarDist = distSq;
               psTarget = psCStruct->psTarget;
-              bCBTower = TRUE;
+              bCBTower = true;
             }
           }
       }
@@ -365,15 +365,15 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
     if (psTarget)
     {
       *ppsTarget = psTarget;
-      return TRUE;
+      return true;
     }
   }
 
-  return FALSE;
+  return false;
 }
 
 /* See if there is a target in range for Sensor objects*/
-BOOL aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
+bool aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
 {
   UDWORD radSquared;
   //	UDWORD	player;
@@ -387,13 +387,13 @@ BOOL aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
     case OBJ_DROID:
       if (asSensorStats[((DROID*)psObj)->asBits[COMP_SENSOR].nStat].location != LOC_TURRET)
         // to be used for Turret Sensors only
-        return FALSE;
+        return false;
       radSquared = ((DROID*)psObj)->sensorRange * ((DROID*)psObj)->sensorRange;
       break;
     case OBJ_STRUCTURE:
       if (!(structStandardSensor((STRUCTURE*)psObj) || structVTOLSensor((STRUCTURE*)psObj)))
         // to be used for Standard and VTOL intercept Turret Sensors only
-        return FALSE;
+        return false;
       radSquared = ((STRUCTURE*)psObj)->sensorRange * ((STRUCTURE*)psObj)->sensorRange;
     //AB 3/9/99 - the SUPER_SENSOR now uses the stat defined range - same as all other sensors
     //if we've got a SUPER sensor attached, then the whole of the map can be seen
@@ -418,7 +418,7 @@ BOOL aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
       if (xdiff * xdiff + ydiff * ydiff < static_cast<SDWORD>(radSquared))
       {
         *ppsTarget = psTarget;
-        return TRUE;
+        return true;
       }
     }
   }
@@ -450,11 +450,11 @@ BOOL aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
     if (psTarget)
     {
       *ppsTarget = psTarget;
-      return TRUE;
+      return true;
     }
   }
 
-  return FALSE;
+  return false;
 }
 
 /* Do the AI for a droid */
@@ -463,32 +463,32 @@ void aiUpdateDroid(DROID* psDroid)
   BASE_OBJECT* psTarget;
   SECONDARY_STATE state;
 
-  BOOL lookForTarget = TRUE;
+  bool lookForTarget = true;
   // don't look for a target if sulking
   if (psDroid->action == DACTION_SULK)
-    lookForTarget = FALSE;
+    lookForTarget = false;
   // don't look for a target if doing something else
   if (!orderState(psDroid, DORDER_NONE) && !orderState(psDroid, DORDER_GUARD))
-    lookForTarget = FALSE;
+    lookForTarget = false;
   // don't look for a target if there are any queued orders
   if (psDroid->listSize > 0)
-    lookForTarget = FALSE;
+    lookForTarget = false;
   // horrible check to stop droids looking for a target if
   // they would switch to the guard order in the order update loop
   if ((psDroid->order == DORDER_NONE) && (psDroid->player == selectedPlayer) && !vtolDroid(psDroid) &&
     secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_GUARD))
-    lookForTarget = FALSE;
+    lookForTarget = false;
 
   // don't allow units to start attacking if they will switch to guarding the commander
   if (psDroid->droidType != DROID_COMMAND && psDroid->psGroup != nullptr && psDroid->psGroup->type == GT_COMMAND)
-    lookForTarget = FALSE;
+    lookForTarget = false;
 
   if (bMultiPlayer && vtolDroid(psDroid) && isHumanPlayer(psDroid->player))
-    lookForTarget = FALSE;
+    lookForTarget = false;
 
   // do not choose another target if doing anything while guarding
   if (orderState(psDroid, DORDER_GUARD) && (psDroid->action != DACTION_NONE))
-    lookForTarget = FALSE;
+    lookForTarget = false;
   //do not look for a target if droid is an empty vtol
   /*    if (vtolEmpty(psDroid))
       {
@@ -497,18 +497,18 @@ void aiUpdateDroid(DROID* psDroid)
 
   // do not look for a target if droid is currently under direct control.
   if (driveModeActive() && (psDroid == driveGetDriven()))
-    lookForTarget = FALSE;
+    lookForTarget = false;
 
   // only computer senosr droids in the single player game aquire targets
   if ((psDroid->droidType == DROID_SENSOR && psDroid->player == selectedPlayer)
     && !bMultiPlayer
   )
-    lookForTarget = FALSE;
+    lookForTarget = false;
 
   // do not attack if the attack level is wrong
   if (secondaryGetState(psDroid, DSO_ATTACK_LEVEL, &state))
     if (state != DSS_ALEV_ALWAYS)
-      lookForTarget = FALSE;
+      lookForTarget = false;
 
   /* Null target - see if there is an enemy to attack */
   if (lookForTarget && aiChooseTarget((BASE_OBJECT*)psDroid, &psTarget))
@@ -516,24 +516,24 @@ void aiUpdateDroid(DROID* psDroid)
     //			my_error("",0,"","Droid(%s) attacking : %d\n",
     //					psDroid->pName, psTarget->id );
 
-    turnOffMultiMsg(TRUE);
+    turnOffMultiMsg(true);
     if (psDroid->droidType == DROID_SENSOR)
       orderDroidObj(psDroid, DORDER_OBSERVE, psTarget);
     else
       orderDroidObj(psDroid, DORDER_ATTACKTARGET, psTarget);
 
-    turnOffMultiMsg(FALSE);
+    turnOffMultiMsg(false);
   }
 }
 
 /*set of rules which determine whether the weapon associated with the object
 can fire on the propulsion type of the target*/
-BOOL validTarget(BASE_OBJECT* psObject, BASE_OBJECT* psTarget)
+bool validTarget(BASE_OBJECT* psObject, BASE_OBJECT* psTarget)
 {
-  BOOL bTargetInAir;
+  bool bTargetInAir;
   uint8_t surfaceToAir;
 
-  BOOL bValidTarget = FALSE;
+  bool bValidTarget = false;
 
   //need to check propulsion type of target
   switch (psTarget->type)
@@ -542,16 +542,16 @@ BOOL validTarget(BASE_OBJECT* psObject, BASE_OBJECT* psTarget)
       if (asPropulsionTypes[asPropulsionStats[((DROID*)psTarget)->asBits[COMP_PROPULSION].nStat].propulsionType].travel == AIR)
       {
         if (((DROID*)psTarget)->sMove.Status != MOVEINACTIVE)
-          bTargetInAir = TRUE;
+          bTargetInAir = true;
         else
-          bTargetInAir = FALSE;
+          bTargetInAir = false;
       }
       else
-        bTargetInAir = FALSE;
+        bTargetInAir = false;
       break;
     case OBJ_STRUCTURE: default:
       //lets hope so!
-      bTargetInAir = FALSE;
+      bTargetInAir = false;
       break;
   }
 
@@ -581,11 +581,11 @@ BOOL validTarget(BASE_OBJECT* psObject, BASE_OBJECT* psTarget)
 
   //if target is in the air and you can shoot in the air - OK
   if (bTargetInAir && (surfaceToAir & SHOOT_IN_AIR))
-    bValidTarget = TRUE;
+    bValidTarget = true;
 
   //if target is on the ground and can shoot at it - OK
   if (!bTargetInAir && (surfaceToAir & SHOOT_ON_GROUND))
-    bValidTarget = TRUE;
+    bValidTarget = true;
 
   return bValidTarget;
 }

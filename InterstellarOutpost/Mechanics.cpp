@@ -7,7 +7,7 @@
 #include "Structure.h"
 
 /* Shutdown the mechanics system */
-BOOL mechShutdown(void)
+bool mechShutdown(void)
 {
   for (BASE_OBJECT* psObj : psDestroyedObj)
   {
@@ -21,11 +21,11 @@ BOOL mechShutdown(void)
   // clearing the list destroys each object through BASE_OBJECT's virtual destructor
   psDestroyedObj.clear();
 
-  return TRUE;
+  return true;
 }
 
 // Allocate the list for a component
-BOOL allocComponentList(COMPONENT_TYPE type, SDWORD number)
+bool allocComponentList(COMPONENT_TYPE type, SDWORD number)
 {
   SDWORD inc, comp;
 
@@ -36,7 +36,7 @@ BOOL allocComponentList(COMPONENT_TYPE type, SDWORD number)
     if (apCompLists[inc][type] == nullptr)
     {
       Fatal("Out of memory assigning Player Component Lists");
-      return FALSE;
+      return false;
     }
 
     //initialise the players' lists
@@ -44,7 +44,7 @@ BOOL allocComponentList(COMPONENT_TYPE type, SDWORD number)
       apCompLists[inc][type][comp] = UNAVAILABLE;
   }
 
-  return TRUE;
+  return true;
 }
 
 // release all the component lists
@@ -68,7 +68,7 @@ void freeComponentLists(void)
 }
 
 //allocate the space for the Players' structure lists
-BOOL allocStructLists(void)
+bool allocStructLists(void)
 {
   SDWORD inc, stat;
 
@@ -79,7 +79,7 @@ BOOL allocStructLists(void)
       if (apStructTypeLists[inc] == nullptr)
       {
         Fatal("Out of memory assigning Player Structure Lists");
-        return FALSE;
+        return false;
       }
       for (stat = 0; stat < static_cast<SDWORD>(numStructureStats); stat++)
         apStructTypeLists[inc][stat] = UNAVAILABLE;
@@ -87,7 +87,7 @@ BOOL allocStructLists(void)
     else
       apStructTypeLists[inc] = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 // release the structure lists

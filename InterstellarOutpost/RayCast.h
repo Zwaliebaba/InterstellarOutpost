@@ -14,12 +14,12 @@
 #define RAY_MAXLEN	0x7ffff
 
 /* Initialize the visibility rays */
-BOOL rayInitialize(void);
+bool rayInitialize(void);
 
 /* The raycast intersection callback.
  * Return FALSE if no more points are required, TRUE otherwise
  */
-using RAY_CALLBACK = BOOL(*)(SDWORD x, SDWORD y, SDWORD dist);
+using RAY_CALLBACK = bool(*)(SDWORD x, SDWORD y, SDWORD dist);
 
 /* cast a ray from x,y (world coords) at angle ray (0-NUM_RAYS) */
 void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callback);

@@ -19,9 +19,9 @@
 //initialises Transporter variables
 void initTransporters(void);
 // Refresh the transporter screen.
-BOOL intRefreshTransporter(void);
+bool intRefreshTransporter(void);
 /*Add the Transporter Interface*/
-BOOL intAddTransporter(DROID* psSelected, BOOL offWorld);
+bool intAddTransporter(DROID* psSelected, bool offWorld);
 /* Remove the Transporter widgets from the screen */
 void intRemoveTrans(void);
 void intRemoveTransNoAnim(void);
@@ -31,22 +31,22 @@ void intProcessTransporter(UDWORD id);
 /*Adds a droid to the transporter, removing it from the world*/
 void transporterAddDroid(DROID* psTransporter, DROID* psDroidToAdd);
 /*check to see if the droid can fit on the Transporter - return TRUE if fits*/
-BOOL checkTransporterSpace(DROID* psTransporter, DROID* psAssigned);
+bool checkTransporterSpace(DROID* psTransporter, DROID* psAssigned);
 /*calculates how much space is remaining on the transporter - allows droids to take 
 up different amount depending on their body size - currently all are set to one!*/
 UDWORD calcRemainingCapacity(DROID* psTransporter);
 
 /*launches the defined transporter to the offworld map*/
-BOOL launchTransporter(DROID* psTransporter);
+bool launchTransporter(DROID* psTransporter);
 
 /*checks how long the transporter has been travelling to see if it should 
 have arrived - returns TRUE when there*/
-BOOL updateTransporter(DROID* psTransporter);
+bool updateTransporter(DROID* psTransporter);
 
 // Order all selected droids to embark all avaialable transporters.
-BOOL OrderDroidsToEmbark(void);
+bool OrderDroidsToEmbark(void);
 // Order a single droid to embark any available transporters.
-BOOL OrderDroidToEmbark(DROID* psDroid);
+bool OrderDroidToEmbark(DROID* psDroid);
 
 void intUpdateTransCapacity(WIDGET* psWidget, struct W_CONTEXT* psContext);
 
@@ -59,7 +59,7 @@ void processLaunchTransporter(void);
 SDWORD bobTransporterHeight(void);
 
 /*This is used to display the transporter button and capacity when at the home base ONLY*/
-BOOL intAddTransporterLaunch(DROID* psDroid);
+bool intAddTransporterLaunch(DROID* psDroid);
 
 /* set current transporter (for script callbacks) */
 void transporterSetScriptCurrent(DROID* psTransporter);
@@ -82,7 +82,7 @@ void transporterSetLaunchTime(UDWORD time);
 void flashMissionButton(UDWORD buttonID);
 void stopMissionButtonFlash(UDWORD buttonID);
 /*checks the order of the droid to see if its currenly flying*/
-BOOL transporterFlying(DROID* psTransporter);
+bool transporterFlying(DROID* psTransporter);
 //initialise the flag to indicate the first transporter has arrived - set in startMission()
 void initFirstTransporterFlag(void);
 

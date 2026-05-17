@@ -96,10 +96,10 @@
 //EXTERNALS*************
 MISSION mission;
 
-BOOL offWorldKeepLists;
+bool offWorldKeepLists;
 
 // Set by scrFlyInTransporter. True if were currenly tracking the transporter.
-BOOL bTrackingTransporter = FALSE;
+bool bTrackingTransporter = false;
 
 /*lists of droids that are held seperate over several missions. There should 
 only be selectedPlayer's droids but have possibility for MAX_PLAYERS - 
@@ -121,10 +121,10 @@ static UDWORD addCount = 0;
 static LANDING_ZONE sLandingZone[MAX_NOGO_AREAS];
 
 //flag to indicate when the droids in a Transporter are flown to safety and not the next mission
-static BOOL bDroidsToSafety;
+static bool bDroidsToSafety;
 
 /* mission result holder */
-static BOOL g_bMissionResult;
+static bool g_bMissionResult;
 
 // return positions for vtols
 POINT asVTOLReturnPos[MAX_PLAYERS];
@@ -135,13 +135,13 @@ static uint8_t bPlayCountDown;
 
 //FUNCTIONS**************
 static void addLandingLights(UDWORD x, UDWORD y);
-static BOOL startMissionOffClear(char* pGame);
-static BOOL startMissionOffKeep(char* pGame);
-static BOOL startMissionCampaignStart(char* pGame);
-static BOOL startMissionCampaignChange(char* pGame);
-static BOOL startMissionCampaignExpand(char* pGame);
-static BOOL startMissionCampaignExpandLimbo(char* pGame);
-static BOOL startMissionBetween(void);
+static bool startMissionOffClear(char* pGame);
+static bool startMissionOffKeep(char* pGame);
+static bool startMissionCampaignStart(char* pGame);
+static bool startMissionCampaignChange(char* pGame);
+static bool startMissionCampaignExpand(char* pGame);
+static bool startMissionCampaignExpandLimbo(char* pGame);
+static bool startMissionBetween(void);
 static void endMissionCamChange(void);
 static void endMissionOffClear(void);
 static void endMissionOffKeep(void);
@@ -158,25 +158,25 @@ static void restoreMissionLimboData(void);
 static void processMissionLimbo(void);
 
 static void intUpdateMissionTimer(WIDGET* psWidget, struct W_CONTEXT* psContext);
-static BOOL intAddMissionTimer(void);
+static bool intAddMissionTimer(void);
 static void intUpdateTransporterTimer(WIDGET* psWidget, struct W_CONTEXT* psContext);
 static void adjustMissionPower(void);
 static void saveMissionPower(void);
 static UDWORD getHomeLandingX(void);
 static UDWORD getHomeLandingY(void);
 void swapMissionPointers(void);
-static void fillTimeDisplay(char* psText, UDWORD time, BOOL bHours);
+static void fillTimeDisplay(char* psText, UDWORD time, bool bHours);
 static void processPreviousCampDroids(void);
-static BOOL intAddTransporterTimer(void);
+static bool intAddTransporterTimer(void);
 static void clearCampaignUnits(void);
 
-static void emptyTransporters(BOOL bOffWorld);
+static void emptyTransporters(bool bOffWorld);
 
 //result screen functions
-BOOL intAddMissionResult(BOOL result, BOOL bPlaySucess);
+bool intAddMissionResult(bool result, bool bPlaySucess);
 
-BOOL MissionResUp = FALSE;
-BOOL ClosingMissionRes = FALSE;
+bool MissionResUp = false;
+bool ClosingMissionRes = false;
 
 static SDWORD g_iReinforceTime = 0;
 static DROID_GROUP* g_CurrentScriptGroup = nullptr;
@@ -188,7 +188,7 @@ static UDWORD camNumber = 1;
 
 
 //returns TRUE if on an off world mission
-BOOL missionIsOffworld(void)
+bool missionIsOffworld(void)
 {
   return ((mission.type == LDS_MKEEP)
 #ifndef COVERMOUNT
@@ -199,19 +199,19 @@ BOOL missionIsOffworld(void)
 }
 
 //returns TRUE if the correct type of mission for reinforcements
-BOOL missionForReInforcements(void)
+bool missionForReInforcements(void)
 {
   if ((mission.type == LDS_CAMSTART) || missionIsOffworld()
 #ifndef COVERMOUNT
     || (mission.type == LDS_CAMCHANGE)
 #endif
   )
-    return TRUE;
-  return FALSE;
+    return true;
+  return false;
 }
 
 //returns TRUE if the correct type of mission and a reinforcement time has been set
-BOOL missionCanReEnforce(void)
+bool missionCanReEnforce(void)
 {
   //	return missionIsOffworld() && (mission.ETA >= 0);
   if (mission.ETA >= 0)
@@ -219,18 +219,18 @@ BOOL missionCanReEnforce(void)
     //if (missionIsOffworld() || (mission.type == LDS_CAMCHANGE) || 
     //    (mission.type == LDS_CAMSTART))
     if (missionForReInforcements())
-      return TRUE;
-  return FALSE;
+      return true;
+  return false;
 }
 
 //returns TRUE if the mission is a Limbo Expand mission
-BOOL missionLimboExpand(void)
+bool missionLimboExpand(void)
 {
 #ifndef COVERMOUNT
   if (mission.type == LDS_EXPAND_LIMBO)
-    return TRUE;
+    return true;
 #endif
-  return FALSE;
+  return false;
 }
 
 //mission initialisation game code
@@ -250,7 +250,7 @@ void initMission(void)
     mission.apsFlagPosLists[inc] = nullptr;
     apsLimboDroids[inc].clear();
   }
-  offWorldKeepLists = FALSE;
+  offWorldKeepLists = false;
   mission.time = -1;
   setMissionCountDown();
   mission.ETA = -1;
@@ -271,9 +271,9 @@ void initMission(void)
   // init the vtol return pos
   memset(asVTOLReturnPos, 0, sizeof(POINT) * MAX_PLAYERS);
 
-  bDroidsToSafety = FALSE;
+  bDroidsToSafety = false;
 
-  setPlayCountDown(TRUE);
+  setPlayCountDown(true);
 
   //start as not cheating!
   mission.cheatTime = 0;
@@ -300,7 +300,7 @@ void releaseMission(void)
 }
 
 //called to shut down when mid-mission on an offWorld map
-BOOL missionShutDown(void)
+bool missionShutDown(void)
 {
   //if (mission.type == MISSION_OFFKEEP || mission.type == MISSION_OFFCLEAR)
   if (missionIsOffworld()) //mission.type == LDS_MKEEP || mission.type == LDS_MCLEAR)
@@ -346,7 +346,7 @@ BOOL missionShutDown(void)
   // sorry if this breaks something - but it looks like it's what should happen - John
   mission.type = LDS_NONE;
 
-  return TRUE;
+  return true;
 }
 
 /*on the PC - sets the countdown played flag*/
@@ -371,13 +371,13 @@ void setMissionCountDown(void)
     missionCountDown &= ~NOT_PLAYED_ONE;
 }
 
-BOOL startMission(LEVEL_TYPE missionType, char* pGame)
+bool startMission(LEVEL_TYPE missionType, char* pGame)
 {
-  BOOL loaded = TRUE;
+  bool loaded = true;
 
   /* Player has (obviously) not failed at the start */
-  setPlayerHasLost(FALSE);
-  setPlayerHasWon(FALSE);
+  setPlayerHasLost(false);
+  setPlayerHasWon(false);
 
   /*and win/lose video is obvioulsy not playing*/
   setScriptWinLoseVideo(PLAY_NONE);
@@ -423,7 +423,7 @@ BOOL startMission(LEVEL_TYPE missionType, char* pGame)
     /*mission type gets set to none when you have returned from a mission 
     so don't want to go another mission when already on one! - so ignore*/
     DebugTrace("Already on a mission");
-    return TRUE;
+    return true;
   }
 
   // reset the cluster stuff
@@ -435,7 +435,7 @@ BOOL startMission(LEVEL_TYPE missionType, char* pGame)
   //#ifndef COVERMOUNT
   if (missionType != LDS_BETWEEN)
     //#endif
-    loadGameInit(pGame,TRUE);
+    loadGameInit(pGame,true);
 
   //all proximity messages are removed between missions now
   releaseAllProxDisp();
@@ -445,7 +445,7 @@ BOOL startMission(LEVEL_TYPE missionType, char* pGame)
     case LDS_CAMSTART:
       {
         if (!startMissionCampaignStart(pGame))
-          loaded = FALSE;
+          loaded = false;
         break;
       }
 
@@ -455,14 +455,14 @@ BOOL startMission(LEVEL_TYPE missionType, char* pGame)
 #endif
       {
         if (!startMissionOffKeep(pGame))
-          loaded = FALSE;
+          loaded = false;
         break;
       }
     case LDS_BETWEEN:
       {
         //do anything?
         if (!startMissionBetween())
-          loaded = FALSE;
+          loaded = false;
         break;
       }
 #ifndef COVERMOUNT
@@ -493,25 +493,25 @@ BOOL startMission(LEVEL_TYPE missionType, char* pGame)
         }*/
 
         if (!startMissionCampaignChange(pGame))
-          loaded = FALSE;
+          loaded = false;
         break;
       }
     case LDS_EXPAND:
       {
         if (!startMissionCampaignExpand(pGame))
-          loaded = FALSE;
+          loaded = false;
         break;
       }
     case LDS_EXPAND_LIMBO:
       {
         if (!startMissionCampaignExpandLimbo(pGame))
-          loaded = FALSE;
+          loaded = false;
         break;
       }
     case LDS_MCLEAR:
       {
         if (!startMissionOffClear(pGame))
-          loaded = FALSE;
+          loaded = false;
         break;
       }
 
@@ -520,14 +520,14 @@ BOOL startMission(LEVEL_TYPE missionType, char* pGame)
       {
         //error!
         Fatal("Unknown Mission Type");
-        loaded = FALSE;
+        loaded = false;
       }
   }
 
   if (!loaded)
   {
     Fatal("Unable to load mission file");
-    return FALSE;
+    return false;
   }
 
   mission.type = missionType;
@@ -550,15 +550,15 @@ BOOL startMission(LEVEL_TYPE missionType, char* pGame)
   //add proximity messages for all untapped VISIBLE oil resources
   addOilResourceProximities();
 
-  return TRUE;
+  return true;
 }
 
 // initialise the mission stuff for a save game
-BOOL startMissionSave(SDWORD missionType)
+bool startMissionSave(SDWORD missionType)
 {
   mission.type = missionType;
 
-  return TRUE;
+  return true;
 }
 
 /*checks the time has been set and then adds the timer if not already on 
@@ -579,7 +579,7 @@ adding the timer button*/
 void addTransporterTimerInterface(void)
 {
   DROID* psDroid,* psTransporter;
-  BOOL bAddInterface = FALSE;
+  bool bAddInterface = false;
   W_CLICKFORM* psForm;
 
   //check if reinforcements are allowed
@@ -608,7 +608,7 @@ void addTransporterTimerInterface(void)
             //if reinforcements available
             if (psDroid)*/
     {
-      bAddInterface = TRUE;
+      bAddInterface = true;
       //check timer is not already on the screen
       if (!widgGetFromID(psWScreen, IDTRANTIMER_BUTTON))
         intAddTransporterTimer();
@@ -656,7 +656,7 @@ void missionGetOffScreenPoint(UWORD iX, UWORD iY, UWORD* piOffX, UWORD* piOffY, 
 #define	EDGE_SIZE	1
 
 /* fly in transporters at start of level */
-void missionFlyTransportersIn(SDWORD iPlayer, BOOL bTrackTransporter)
+void missionFlyTransportersIn(SDWORD iPlayer, bool bTrackTransporter)
 {
   UWORD iX, iY;
   FRACT_D fR;
@@ -696,7 +696,7 @@ void missionFlyTransportersIn(SDWORD iPlayer, BOOL bTrackTransporter)
         psTransporter->direction = static_cast<UWORD>((RAD_TO_DEG(fR)));
 
         // Camera track requested and it's the selected player.
-        if ((bTrackTransporter == TRUE) && (iPlayer == static_cast<SDWORD>(selectedPlayer)))
+        if ((bTrackTransporter == true) && (iPlayer == static_cast<SDWORD>(selectedPlayer)))
         {
           /* deselect all droids */
           selDroidDeselect(selectedPlayer);
@@ -705,7 +705,7 @@ void missionFlyTransportersIn(SDWORD iPlayer, BOOL bTrackTransporter)
             camToggleStatus();
 
           /* select transporter */
-          psTransporter->selected = TRUE;
+          psTransporter->selected = true;
           camToggleStatus();
         }
 
@@ -757,7 +757,7 @@ void saveMissionData(void)
   mission.homeLZ_X = getLandingX(selectedPlayer);
   mission.homeLZ_Y = getLandingY(selectedPlayer);
 
-  BOOL bRepairExists = FALSE;
+  bool bRepairExists = false;
   //set any structures currently being built to completed for the selected player
   for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
   {
@@ -773,7 +773,7 @@ void saveMissionData(void)
             if (inc > 0)
             {
               //not accrued enough power, so check if there is enough available
-              if (checkPower(selectedPlayer, inc, FALSE))
+              if (checkPower(selectedPlayer, inc, false))
               {
                 //enough - so use it and set to complete
                 usePower(selectedPlayer, inc);
@@ -788,7 +788,7 @@ void saveMissionData(void)
           }
     //check if have a completed repair facility on home world
     if (psStruct->pStructureType->type == REF_REPAIR_FACILITY && psStruct->status == SS_BUILT)
-      bRepairExists = TRUE;
+      bRepairExists = true;
   }
 
   //repair all droids back at home base if have a repair facility
@@ -875,7 +875,7 @@ void restoreMissionData(void)
     {
       gridAddObject(psObj);
       //make sure the died flag is not set
-      psObj->died = FALSE;
+      psObj->died = false;
     }
 
     apsStructLists[inc] = std::move(mission.apsStructLists[inc]);
@@ -929,7 +929,7 @@ void restoreMissionData(void)
   mission.aZoneReachable = nullptr;
 
   //reset the current structure lists
-  setCurrentStructQuantity(FALSE);
+  setCurrentStructQuantity(false);
 
   //initPlayerPower();
 
@@ -941,7 +941,7 @@ void restoreMissionData(void)
   //reset the game time
   //gameTimeReset(mission.startTime);
 
-  offWorldKeepLists = FALSE;
+  offWorldKeepLists = false;
 
   resetRadarRedraw();
 
@@ -1057,14 +1057,14 @@ void placeLimboDroids(void)
       updateDroidOrientation(psDroid);
       //psDroid->lastTile = mapTile(psDroid->x >> TILE_SHIFT, 
       //	psDroid->y >> TILE_SHIFT);
-      psDroid->selected = FALSE;
+      psDroid->selected = false;
       //this is mainly for VTOLs
       psDroid->psBaseStruct = nullptr;
       psDroid->cluster = 0;
       //initialise the movement data
       initDroidMovement(psDroid);
       //make sure the died flag is not set
-      psDroid->died = FALSE;
+      psDroid->died = false;
     }
     else
       Fatal("placeLimboUnits: Unable to remove unit from Limbo list");
@@ -1224,50 +1224,50 @@ void saveCampaignData(void)
 }
 
 //start an off world mission - clearing the object lists
-BOOL startMissionOffClear(char* pGame)
+bool startMissionOffClear(char* pGame)
 {
   saveMissionData();
 
   //load in the new game clearing the lists
-  if (!loadGame(pGame, !KEEPOBJECTS, !FREEMEM,FALSE))
-    return FALSE;
+  if (!loadGame(pGame, !KEEPOBJECTS, !FREEMEM,false))
+    return false;
 
   //call after everything has been loaded up - done on stageThreeInit
   //gridReset();
 
-  offWorldKeepLists = FALSE;
+  offWorldKeepLists = false;
   intResetPreviousObj();
 
   //this gets set when the timer is added in scriptFuncs
   //mission.startTime = gameTime;
   //the message should have been played at the between stage
   missionCountDown &= ~NOT_PLAYED_ACTIVATED;
-  return TRUE;
+  return true;
 }
 
 //start an off world mission - keeping the object lists
-BOOL startMissionOffKeep(char* pGame)
+bool startMissionOffKeep(char* pGame)
 {
   saveMissionData();
 
   //load in the new game clearing the lists
-  if (!loadGame(pGame, !KEEPOBJECTS, !FREEMEM,FALSE))
-    return FALSE;
+  if (!loadGame(pGame, !KEEPOBJECTS, !FREEMEM,false))
+    return false;
 
   //call after everything has been loaded up - done on stageThreeInit
   //gridReset();
 
-  offWorldKeepLists = TRUE;
+  offWorldKeepLists = true;
   intResetPreviousObj();
 
   //this gets set when the timer is added in scriptFuncs
   //mission.startTime = gameTime;
   //the message should have been played at the between stage
   missionCountDown &= ~NOT_PLAYED_ACTIVATED;
-  return TRUE;
+  return true;
 }
 
-BOOL startMissionCampaignStart(char* pGame)
+bool startMissionCampaignStart(char* pGame)
 {
   //clear out all intelligence screen messages
   freeMessages();
@@ -1276,18 +1276,18 @@ BOOL startMissionCampaignStart(char* pGame)
   clearCampaignUnits();
 
   //load in the new game details
-  if (!loadGame(pGame, !KEEPOBJECTS, FREEMEM, FALSE))
-    return FALSE;
+  if (!loadGame(pGame, !KEEPOBJECTS, FREEMEM, false))
+    return false;
 
   //call after everything has been loaded up - done on stageThreeInit
   //gridReset();
 
-  offWorldKeepLists = FALSE;
+  offWorldKeepLists = false;
 
-  return TRUE;
+  return true;
 }
 
-BOOL startMissionCampaignChange(char* pGame)
+bool startMissionCampaignChange(char* pGame)
 {
   //clear out all intelligence screen messages
   freeMessages();
@@ -1301,49 +1301,49 @@ BOOL startMissionCampaignChange(char* pGame)
   saveCampaignData();
 
   //load in the new game details
-  if (!loadGame(pGame, !KEEPOBJECTS, !FREEMEM, FALSE))
-    return FALSE;
+  if (!loadGame(pGame, !KEEPOBJECTS, !FREEMEM, false))
+    return false;
 
-  offWorldKeepLists = FALSE;
+  offWorldKeepLists = false;
   intResetPreviousObj();
 
-  return TRUE;
+  return true;
 }
 
-BOOL startMissionCampaignExpand(char* pGame)
+bool startMissionCampaignExpand(char* pGame)
 {
   //load in the new game details
-  if (!loadGame(pGame, KEEPOBJECTS, !FREEMEM, FALSE))
-    return FALSE;
+  if (!loadGame(pGame, KEEPOBJECTS, !FREEMEM, false))
+    return false;
 
   //call after everything has been loaded up - done on stageThreeInit
   //gridReset();
 
-  offWorldKeepLists = FALSE;
-  return TRUE;
+  offWorldKeepLists = false;
+  return true;
 }
 
-BOOL startMissionCampaignExpandLimbo(char* pGame)
+bool startMissionCampaignExpandLimbo(char* pGame)
 {
   saveMissionLimboData();
 
   //load in the new game details
-  if (!loadGame(pGame, KEEPOBJECTS, !FREEMEM, FALSE))
-    return FALSE;
+  if (!loadGame(pGame, KEEPOBJECTS, !FREEMEM, false))
+    return false;
 
   //call after everything has been loaded up - done on stageThreeInit
   //gridReset();
 
-  offWorldKeepLists = FALSE;
+  offWorldKeepLists = false;
 
-  return TRUE;
+  return true;
 }
 
-BOOL startMissionBetween(void)
+bool startMissionBetween(void)
 {
-  offWorldKeepLists = FALSE;
+  offWorldKeepLists = false;
 
-  return TRUE;
+  return true;
 }
 
 //check no units left with any settings that are invalid
@@ -1403,7 +1403,7 @@ void processMission()
       */
       //swap the droid and map pointers back again
       swapMissionPointers();
-      psDroid->selected = FALSE;
+      psDroid->selected = false;
       //this is mainly for VTOLs
       psDroid->psBaseStruct = nullptr;
       psDroid->cluster = 0;
@@ -1565,7 +1565,7 @@ void endMission(void)
     case LDS_CAMSTART:
       {
         //any transporters that are flying in need to be emptied
-        emptyTransporters(FALSE);
+        emptyTransporters(false);
         //when loading in a save game mid cam2a or cam3a it is loaded as a camstart
         endMissionCamChange();
         /*
@@ -1576,7 +1576,7 @@ void endMission(void)
     case LDS_MKEEP:
       {
         //any transporters that are flying in need to be emptied
-        emptyTransporters(TRUE);
+        emptyTransporters(true);
         endMissionOffKeep();
         break;
       }
@@ -1594,7 +1594,7 @@ void endMission(void)
     case LDS_CAMCHANGE:
       {
         //any transporters that are flying in need to be emptied
-        emptyTransporters(FALSE);
+        emptyTransporters(false);
         endMissionCamChange();
         break;
       }
@@ -1608,7 +1608,7 @@ void endMission(void)
     case LDS_MCLEAR:
       {
         //any transporters that are flying in need to be emptied
-        emptyTransporters(TRUE);
+        emptyTransporters(true);
         endMissionOffClear();
         break;
       }
@@ -1616,7 +1616,7 @@ void endMission(void)
     case LDS_MKEEP_LIMBO:
       {
         //any transporters that are flying in need to be emptied
-        emptyTransporters(TRUE);
+        emptyTransporters(true);
         endMissionOffKeepLimbo();
         break;
       }
@@ -1642,7 +1642,7 @@ void endMission(void)
   mission.cheatTime = 0;
 
   //reset the bSetPlayCountDown flag
-  setPlayCountDown(TRUE);
+  setPlayCountDown(true);
 
   //mission.type = MISSION_NONE;
   mission.type = LDS_NONE;
@@ -1804,7 +1804,7 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
           }
           psResFacility->psSubject = nullptr;
           intResearchFinished(psStructure);
-          researchResult(pSubject->ref - REF_RESEARCH_START, psStructure->player, TRUE);
+          researchResult(pSubject->ref - REF_RESEARCH_START, psStructure->player, true);
           //check if this result has enabled another topic
           intCheckResearchButton();
         }
@@ -1837,7 +1837,7 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
       //				}
       //			}
 
-      if (CheckHaltOnMaxUnitsReached(psStructure) == TRUE)
+      if (CheckHaltOnMaxUnitsReached(psStructure) == true)
         return;
 
       //check enough power has accrued to build the droid
@@ -2057,7 +2057,7 @@ void missionResetDroids()
       psStruct = psDroid->psBaseStruct;
       if (psStruct && StructIsFactory(psStruct))
         psFactory = (FACTORY*)psStruct->pFunctionality;
-      BOOL placed = FALSE;
+      bool placed = false;
       //find a location next to the factory
       if (psStruct)
       {
@@ -2098,7 +2098,7 @@ void missionResetDroids()
             psDroid->x += TILE_UNITS;
             psDroid->y += TILE_UNITS;
           }
-          placed = TRUE;
+          placed = true;
         }
       }
       //if couldn't find the factory - hmmm
@@ -2131,7 +2131,7 @@ void missionResetDroids()
                 psDroid->x += TILE_UNITS;
                 psDroid->y += TILE_UNITS;
               }
-              placed = TRUE;
+              placed = true;
             }
             break;
           }
@@ -2153,14 +2153,14 @@ void missionResetDroids()
         // People always stand upright 
         if (psDroid->droidType != DROID_PERSON && !cyborgDroid(psDroid))
           updateDroidOrientation(psDroid);
-        visTilesUpdate((BASE_OBJECT*)psDroid,FALSE);
+        visTilesUpdate((BASE_OBJECT*)psDroid,false);
         //reset the selected flag
-        psDroid->selected = FALSE;
+        psDroid->selected = false;
       }
       else
       {
         //can't put it down so get rid of this droid!!
-        ASSERT_TEXT(FALSE,"missionResetUnits: can't place unit - cancel to continue");
+        ASSERT_TEXT(false,"missionResetUnits: can't place unit - cancel to continue");
       }
     }
   }
@@ -2168,7 +2168,7 @@ void missionResetDroids()
 
 /*unloads the Transporter passed into the mission at the specified x/y
 goingHome = TRUE when returning from an off World mission*/
-void unloadTransporter(DROID* psTransporter, UDWORD x, UDWORD y, BOOL goingHome)
+void unloadTransporter(DROID* psTransporter, UDWORD x, UDWORD y, bool goingHome)
 {
   DROID* psNext;
   ObjectList<DROID>* ppCurrentList;
@@ -2192,7 +2192,7 @@ void unloadTransporter(DROID* psTransporter, UDWORD x, UDWORD y, BOOL goingHome)
     // If the scripts asked for transporter tracking then clear the "tracking a transporter" flag
     // since the transporters landed and unloaded now.
     if (psTransporter->player == selectedPlayer)
-      bTrackingTransporter = FALSE;
+      bTrackingTransporter = false;
 
     // reset the transporter cluster
     psTransporter->cluster = 0;
@@ -2228,7 +2228,7 @@ void unloadTransporter(DROID* psTransporter, UDWORD x, UDWORD y, BOOL goingHome)
       //reset droid orders
       orderDroid(psDroid, DORDER_STOP);
       gridAddObject((BASE_OBJECT*)psDroid);
-      psDroid->selected = FALSE;
+      psDroid->selected = false;
       //this is mainly for VTOLs
       psDroid->psBaseStruct = nullptr;
       psDroid->cluster = 0;
@@ -2260,7 +2260,7 @@ void unloadTransporter(DROID* psTransporter, UDWORD x, UDWORD y, BOOL goingHome)
     if (!goingHome)
     {
       /* stop the camera following the transporter */
-      psTransporter->selected = FALSE;
+      psTransporter->selected = false;
 
       /* send transporter offworld */
       missionGetTransporterExit(psTransporter->player, &iX, &iY);
@@ -2331,14 +2331,14 @@ void intReAddMissionTimer(void)
 }
 
 //add the Mission timer into the top  right hand corner of the screen
-BOOL intAddMissionTimer(void)
+bool intAddMissionTimer(void)
 {
   W_FORMINIT sFormInit;
   W_LABINIT sLabInit;
 
   //check to see if it exists already
   if (widgGetFromID(psWScreen,IDTIMER_FORM) != nullptr)
-    return TRUE;
+    return true;
 
   // Add the background
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -2353,7 +2353,7 @@ BOOL intAddMissionTimer(void)
   sFormInit.pDisplay = intDisplayMissionClock;
 
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   //add labels for the time display
   memset(&sLabInit, 0, sizeof(W_LABINIT));
@@ -2368,14 +2368,14 @@ BOOL intAddMissionTimer(void)
   sLabInit.FontID = WFont;
   sLabInit.pCallback = intUpdateMissionTimer;
   if (!widgAddLabel(psWScreen, &sLabInit))
-    return FALSE;
+    return false;
 
 
-  return TRUE;
+  return true;
 }
 
 //add the Transporter timer into the top left hand corner of the screen
-BOOL intAddTransporterTimer(void)
+bool intAddTransporterTimer(void)
 {
   W_FORMINIT sFormInit;
   W_LABINIT sLabInit;
@@ -2385,7 +2385,7 @@ BOOL intAddTransporterTimer(void)
 
   //check to see if it exists already
   if (widgGetFromID(psWScreen, IDTRANTIMER_BUTTON) != nullptr)
-    return TRUE;
+    return true;
 
   // Add the button form - clickable
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -2401,7 +2401,7 @@ BOOL intAddTransporterTimer(void)
   sFormInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_TRANSETA_DOWN, IMAGE_TRANSETA_UP);
 
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   //add labels for the time display
   memset(&sLabInit, 0, sizeof(W_LABINIT));
@@ -2415,7 +2415,7 @@ BOOL intAddTransporterTimer(void)
   sLabInit.FontID = WFont;
   sLabInit.pCallback = intUpdateTransporterTimer;
   if (!widgAddLabel(psWScreen, &sLabInit))
-    return FALSE;
+    return false;
 
   //add the capacity label
   memset(&sLabInit, 0, sizeof(W_LABINIT));
@@ -2430,9 +2430,9 @@ BOOL intAddTransporterTimer(void)
   sLabInit.FontID = WFont;
   sLabInit.pCallback = intUpdateTransCapacity;
   if (!widgAddLabel(psWScreen, &sLabInit))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 void missionSetReinforcementTime(UDWORD iTime) { g_iReinforceTime = iTime; }
@@ -2440,7 +2440,7 @@ void missionSetReinforcementTime(UDWORD iTime) { g_iReinforceTime = iTime; }
 UDWORD missionGetReinforcementTime(void) { return g_iReinforceTime; }
 
 //fills in a hours(if bHours = TRUE), minutes and seconds display for a given time in 1000th sec
-void fillTimeDisplay(char* psText, UDWORD time, BOOL bHours)
+void fillTimeDisplay(char* psText, UDWORD time, bool bHours)
 {
   UDWORD calcTime;
 
@@ -2508,7 +2508,7 @@ void intUpdateMissionTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
   //check not gone over more than 5 hours - arbitary number of hours
   if (timeElapsed > 5 * 60 * 60 * GAME_TICKS_PER_SEC)
   {
-    ASSERT_TEXT(FALSE,"You've taken too long for this mission!");
+    ASSERT_TEXT(false,"You've taken too long for this mission!");
     return;
   }
 
@@ -2516,7 +2516,7 @@ void intUpdateMissionTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
   if (timeRemaining < 0)
     timeRemaining = 0;
 
-  fillTimeDisplay(Label->aText, timeRemaining, TRUE);
+  fillTimeDisplay(Label->aText, timeRemaining, true);
 
   //make sure its visible
   Label->style &= ~WIDG_HIDDEN;
@@ -2598,22 +2598,22 @@ void intUpdateTransporterTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
           // location if not already doing so
           if (psTransporter->action == DACTION_TRANSPORTWAITTOFLYIN)
           {
-            missionFlyTransportersIn(selectedPlayer, FALSE);
+            missionFlyTransportersIn(selectedPlayer, false);
             eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_TRANSPORTER_REINFORCE));
           }
       }
-      fillTimeDisplay(Label->aText, timeRemaining, FALSE);
+      fillTimeDisplay(Label->aText, timeRemaining, false);
     }
     else
-      fillTimeDisplay(Label->aText, ETA, FALSE);
+      fillTimeDisplay(Label->aText, ETA, false);
   }
   else
   {
     if (missionCanReEnforce()) // ((mission.type == LDS_MKEEP) || (mission.type == LDS_MCLEAR)) & (mission.ETA >= 0) ) {
-      fillTimeDisplay(Label->aText, ETA, FALSE);
+      fillTimeDisplay(Label->aText, ETA, false);
     else
     {
-      fillTimeDisplay(Label->aText, 0, FALSE);
+      fillTimeDisplay(Label->aText, 0, false);
     }
   }
 
@@ -2672,7 +2672,7 @@ void missionResetInGameState(void)
 
   // Add the background
   // get rid of reticule etc..
-  intResetScreen(FALSE);
+  intResetScreen(false);
   //intHidePowerBar();
   forceHidePowerBar();
   intRemoveReticule();
@@ -2680,7 +2680,7 @@ void missionResetInGameState(void)
 
 }
 
-static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
+static bool _intAddMissionResult(bool result, bool bPlaySuccess)
 {
   W_FORMINIT sFormInit;
   W_LABINIT sLabInit;
@@ -2691,7 +2691,7 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
 
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
   
-  pie_LoadBackDrop(SCREEN_MISSIONEND,FALSE);
+  pie_LoadBackDrop(SCREEN_MISSIONEND,false);
 
   sFormInit.formID = 0;
   sFormInit.id = IDMISSIONRES_BACKFORM;
@@ -2702,7 +2702,7 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
   sFormInit.height = 480;
   sFormInit.pDisplay = intDisplayMissionBackDrop;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   // TITLE
   sFormInit.formID = IDMISSIONRES_BACKFORM;
@@ -2712,11 +2712,11 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
   sFormInit.y = MISSIONRES_TITLE_Y;
   sFormInit.width = MISSIONRES_TITLE_W;
   sFormInit.height = MISSIONRES_TITLE_H;
-  sFormInit.disableChildren = TRUE;
+  sFormInit.disableChildren = true;
   sFormInit.pDisplay = intOpenPlainForm;	//intDisplayPlainForm;
   // removed for more space
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   // add form 
   sFormInit.formID = IDMISSIONRES_BACKFORM;
@@ -2726,10 +2726,10 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
   sFormInit.y = MISSIONRES_Y;
   sFormInit.width = MISSIONRES_W;
   sFormInit.height = MISSIONRES_H;
-  sFormInit.disableChildren = TRUE;
+  sFormInit.disableChildren = true;
   sFormInit.pDisplay = intOpenPlainForm;	//intDisplayPlainForm;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   // description of success/fail
   memset(&sLabInit, 0, sizeof(W_LABINIT));
@@ -2751,7 +2751,7 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
   sLabInit.FontID = WFont;
   //removed for more space
   if (!widgAddLabel(psWScreen, &sLabInit))
-    return FALSE;
+    return false;
   // options.
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDMISSIONRES_FORM;
@@ -2798,16 +2798,16 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
   }
 
   intMode = INT_MISSIONRES;
-  MissionResUp = TRUE;
+  MissionResUp = true;
 
   /* play result audio */
-  if (result == TRUE && bPlaySuccess)
+  if (result == true && bPlaySuccess)
     audio_QueueTrack(ID_SOUND_OBJECTIVE_ACCOMPLISHED);
 
-  return TRUE;
+  return true;
 }
 
-BOOL intAddMissionResult(BOOL result, BOOL bPlaySuccess)
+bool intAddMissionResult(bool result, bool bPlaySuccess)
 {
   /* save result */
   g_bMissionResult = result;
@@ -2820,8 +2820,8 @@ void intRemoveMissionResultNoAnim(void)
   widgDelete(psWScreen, IDMISSIONRES_FORM);
   widgDelete(psWScreen, IDMISSIONRES_BACKFORM);
 
-  MissionResUp = FALSE;
-  ClosingMissionRes = FALSE;
+  MissionResUp = false;
+  ClosingMissionRes = false;
   intMode = INT_NORMAL;
 
   //reset the pauses
@@ -2838,7 +2838,7 @@ void intRunMissionResult()
   frameSetCursorFromRes(IDC_DEFAULT);
 }
 
-void missionCDCancelPressed(void) { intAddMissionResult(g_bMissionResult, TRUE); }
+void missionCDCancelPressed(void) { intAddMissionResult(g_bMissionResult, true); }
 
 void missionContineButtonPressed(void)
 {
@@ -2897,7 +2897,7 @@ void intProcessMissionResult(UDWORD id)
 available to the transporter interface*/
 DROID* buildMissionDroid(DROID_TEMPLATE* psTempl, UDWORD x, UDWORD y, UDWORD player)
 {
-  DROID* psNewDroid = buildDroid(psTempl, x << TILE_SHIFT, y << TILE_SHIFT, player, TRUE);
+  DROID* psNewDroid = buildDroid(psTempl, x << TILE_SHIFT, y << TILE_SHIFT, player, true);
   if (!psNewDroid)
     return nullptr;
   //addDroid(psNewDroid, mission.apsBuiltDroids);
@@ -2907,7 +2907,7 @@ DROID* buildMissionDroid(DROID_TEMPLATE* psTempl, UDWORD x, UDWORD y, UDWORD pla
   psNewDroid->y = INVALID_XY;
 
   //set all the droids to selected from when return
-  psNewDroid->selected = TRUE;
+  psNewDroid->selected = true;
 
   return psNewDroid;
 }
@@ -2938,10 +2938,10 @@ void intCDCancel(void)
 
 //sets up the game to start a new mission
 //BOOL setUpMission(MISSION_TYPE type)
-BOOL setUpMission(UDWORD type)
+bool setUpMission(UDWORD type)
 {
   //close the interface
-  intResetScreen(TRUE);
+  intResetScreen(true);
 
   //oldMission = mission.type;
   /*the last mission must have been successful otherwise endgame would have 
@@ -2950,7 +2950,7 @@ BOOL setUpMission(UDWORD type)
 
   //release the level data for the previous mission
   if (!levReleaseMissionData())
-    return FALSE;
+    return false;
 
   //if (type == MISSION_OFFCLEAR || type == MISSION_OFFKEEP)
   if (type == LDS_CAMSTART)
@@ -2960,14 +2960,14 @@ BOOL setUpMission(UDWORD type)
     if ( cdspan_CheckCDPresent(CDrequired) )*/
     {
       //another one of those lovely hacks!!
-      BOOL bPlaySuccess = TRUE;
+      bool bPlaySuccess = true;
 
       //we don't want the 'mission accomplished' audio/text message at end of cam1
       if (getCampaignNumber() == 2)
-        bPlaySuccess = FALSE;
+        bPlaySuccess = false;
       //give the option of save/continue
-      if (!intAddMissionResult(TRUE, bPlaySuccess))
-        return FALSE;
+      if (!intAddMissionResult(true, bPlaySuccess))
+        return false;
       loopMissionState = LMS_SAVECONTINUE;
       //intCDOK(); - do this later - in missionContineButtonPressed() to be exact
     }
@@ -2984,12 +2984,12 @@ BOOL setUpMission(UDWORD type)
   {
     if (!getWidgetsStatus())
     {
-      setWidgetsStatus(TRUE);
-      intResetScreen(FALSE);
+      setWidgetsStatus(true);
+      intResetScreen(false);
     }
     //give the option of save/continue
-    if (!intAddMissionResult(TRUE, TRUE))
-      return FALSE;
+    if (!intAddMissionResult(true, true))
+      return false;
     loopMissionState = LMS_SAVECONTINUE;
   }
 
@@ -3003,7 +3003,7 @@ BOOL setUpMission(UDWORD type)
     }
   }*/
 
-  return TRUE;
+  return true;
 }
 
 //save the power settings before loading in the new map data
@@ -3036,10 +3036,10 @@ void setMissionPauseState(void)
   {
 
     gameTimeStop();
-    setGameUpdatePause(TRUE);
-    setAudioPause(TRUE);
-    setScriptPause(TRUE);
-    setConsolePause(TRUE);
+    setGameUpdatePause(true);
+    setAudioPause(true);
+    setScriptPause(true);
+    setConsolePause(true);
 
   }
 }
@@ -3050,10 +3050,10 @@ void resetMissionPauseState(void)
   if (!bMultiPlayer)
   {
 
-    setGameUpdatePause(FALSE);
-    setAudioPause(FALSE);
-    setScriptPause(FALSE);
-    setConsolePause(FALSE);
+    setGameUpdatePause(false);
+    setAudioPause(false);
+    setScriptPause(false);
+    setConsolePause(false);
     gameTimeStart();
 
   }
@@ -3140,52 +3140,52 @@ void addLandingLights(UDWORD x, UDWORD y)
   pos.z = y;
   pos.y = map_Height(pos.x, pos.z) + 16;
   effectSetLandLightSpec(LL_MIDDLE);
-  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,FALSE, nullptr,TRUE); //middle
+  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,false, nullptr,true); //middle
   pos.x = x + 128;
   pos.z = y + 128;
   pos.y = map_Height(pos.x, pos.z) + 16;
   effectSetLandLightSpec(LL_OUTER);
-  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,FALSE, nullptr,FALSE); //outer
+  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,false, nullptr,false); //outer
   pos.x = x + 128;
   pos.z = y - 128;
   pos.y = map_Height(pos.x, pos.z) + 16;
   effectSetLandLightSpec(LL_OUTER);
-  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,FALSE, nullptr,FALSE);
+  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,false, nullptr,false);
   pos.x = x - 128;
   pos.z = y + 128;
   pos.y = map_Height(pos.x, pos.z) + 16;
   effectSetLandLightSpec(LL_OUTER);
-  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,FALSE, nullptr,FALSE);
+  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,false, nullptr,false);
   pos.x = x - 128;
   pos.z = y - 128;
   pos.y = map_Height(pos.x, pos.z) + 16;
   effectSetLandLightSpec(LL_OUTER);
-  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,FALSE, nullptr,FALSE);
+  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,false, nullptr,false);
   pos.x = x + 64;
   pos.z = y + 64;
   pos.y = map_Height(pos.x, pos.z) + 16;
   effectSetLandLightSpec(LL_INNER);
-  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,FALSE, nullptr,FALSE); // inner
+  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,false, nullptr,false); // inner
   pos.x = x + 64;
   pos.z = y - 64;
   pos.y = map_Height(pos.x, pos.z) + 16;
   effectSetLandLightSpec(LL_INNER);
-  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,FALSE, nullptr,FALSE);
+  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,false, nullptr,false);
   pos.x = x - 64;
   pos.z = y + 64;
   pos.y = map_Height(pos.x, pos.z) + 16;
   effectSetLandLightSpec(LL_INNER);
-  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,FALSE, nullptr,FALSE);
+  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,false, nullptr,false);
   pos.x = x - 64;
   pos.z = y - 64;
   pos.y = map_Height(pos.x, pos.z) + 16;
   effectSetLandLightSpec(LL_INNER);
-  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,FALSE, nullptr,FALSE);
+  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LAND_LIGHT,false, nullptr,false);
 }
 
 /*	checks the x,y passed in are not within the boundary of any Landing Zone
 	x and y in tile coords*/
-BOOL withinLandingZone(UDWORD x, UDWORD y)
+bool withinLandingZone(UDWORD x, UDWORD y)
 {
   ASSERT_TEXT( x < mapWidth, "withinLandingZone: x coord bigger than mapWidth");
   ASSERT_TEXT( y < mapHeight, "withinLandingZone: y coord bigger than mapHeight");
@@ -3193,8 +3193,8 @@ BOOL withinLandingZone(UDWORD x, UDWORD y)
   for (UDWORD inc = 0; inc < MAX_NOGO_AREAS; inc++)
     if ((x >= static_cast<UDWORD>(sLandingZone[inc].x1) && x <= static_cast<UDWORD>(sLandingZone[inc].x2)) && (y >= static_cast<UDWORD>(sLandingZone
       [inc].y1) && y <= static_cast<UDWORD>(sLandingZone[inc].y2)))
-      return TRUE;
-  return FALSE;
+      return true;
+  return false;
 }
 
 //returns the x coord for where the Transporter can land (for player 0)
@@ -3325,7 +3325,7 @@ void missionDestroyObjects(void)
       for (DROID* psDroid : missionDroidSnapshot)
       {
         //make sure its died flag is not set since we've swapped the apsDroidList pointers over
-        psDroid->died = FALSE;
+        psDroid->died = false;
         removeDroidBase(psDroid);
         //				droidRemove(psDroid, apsDroidLists);
         //				droidRelease(psDroid);
@@ -3336,7 +3336,7 @@ void missionDestroyObjects(void)
       std::vector<STRUCTURE*> structSnapshot(apsStructLists[Player].begin(), apsStructLists[Player].end());
       for (STRUCTURE* psStruct : structSnapshot)
       {
-        removeStruct(psStruct, TRUE);
+        removeStruct(psStruct, true);
       }
     }
 
@@ -3404,21 +3404,21 @@ void processPreviousCampDroids(void)
 }
 
 //access functions for droidsToSafety flag - so we don't have to end the mission when a Transporter fly's off world
-void setDroidsToSafetyFlag(BOOL set) { bDroidsToSafety = set; }
-BOOL getDroidsToSafetyFlag(void) { return bDroidsToSafety; }
+void setDroidsToSafetyFlag(bool set) { bDroidsToSafety = set; }
+bool getDroidsToSafetyFlag(void) { return bDroidsToSafety; }
 
 //access functions for bPlayCountDown flag - TRUE = play coded mission count down
 void setPlayCountDown(uint8_t set) { bPlayCountDown = set; }
-BOOL getPlayCountDown(void) { return bPlayCountDown; }
+bool getPlayCountDown(void) { return bPlayCountDown; }
 
 //checks to see if the player has any droids (except Transporters left)
-BOOL missionDroidsRemaining(UDWORD player)
+bool missionDroidsRemaining(UDWORD player)
 {
-  BOOL bDroidsRemaining = FALSE;
+  bool bDroidsRemaining = false;
   for (DROID* psDroid : apsDroidLists[player])
     if (psDroid->droidType != DROID_TRANSPORTER)
     {
-      bDroidsRemaining = TRUE;
+      bDroidsRemaining = true;
       //don't bother looking for more
       break;
     }
@@ -3509,7 +3509,7 @@ UDWORD getCampaignNumber(void) { return (camNumber); }
 
 /*deals with any selectedPlayer's transporters that are flying in when the 
 mission ends. bOffWorld is TRUE if the Mission is currenly offWorld*/
-void emptyTransporters(BOOL bOffWorld)
+void emptyTransporters(bool bOffWorld)
 {
   DROID* psDroid,* psNext;
 
@@ -3564,7 +3564,7 @@ void emptyTransporters(BOOL bOffWorld)
 
 /*bCheating = TRUE == start of cheat 
 bCheating = FALSE == end of cheat */
-void setMissionCheatTime(BOOL bCheating)
+void setMissionCheatTime(bool bCheating)
 {
   if (bCheating)
     mission.cheatTime = gameTime;

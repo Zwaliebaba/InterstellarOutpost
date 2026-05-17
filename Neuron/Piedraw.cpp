@@ -26,8 +26,8 @@ static SDWORD tileCount = 0;
 static SDWORD polyCount = 0;
 
 //pievertex draw poly (low level) //all modes from PIEVERTEX data
-static void pie_PiePoly(PIEPOLY* poly, BOOL bClip);
-static void pie_PiePolyFrame(PIEPOLY* poly, SDWORD frame, BOOL bClip);
+static void pie_PiePoly(PIEPOLY* poly, bool bClip);
+static void pie_PiePolyFrame(PIEPOLY* poly, SDWORD frame, bool bClip);
 
 /*
  *	Source
@@ -123,7 +123,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   /* Set tranlucency */
   if (pieFlag & pie_ADDITIVE)//Assume also translucent
   {
-    pie_SetFogStatus(FALSE);
+    pie_SetFogStatus(false);
     pie_SetBlendMode(BlendMode::Additive);
     alpha = 255 - specular.byte.a;
     alpha = pie_ByteScale(alpha, static_cast<uint8_t>(pieFlagData));//scale transparency by fog value
@@ -132,34 +132,34 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
     colour.byte.g = pie_ByteScale(alpha, colour.byte.g);
     colour.byte.b = pie_ByteScale(alpha, colour.byte.b);
     specular.argb = 0;
-    pie_SetBilinear(TRUE);
+    pie_SetBilinear(true);
   }
   else if (pieFlag & pie_TRANSLUCENT)
   {
-    pie_SetFogStatus(FALSE);
+    pie_SetFogStatus(false);
     pie_SetBlendMode(BlendMode::Alpha);
     alpha = 255 - specular.byte.a;
     alpha = pie_ByteScale(alpha, static_cast<uint8_t>(pieFlagData));//scale transparency by fog value
     colour.byte.a = alpha;
     specular.argb = 0;
-    pie_SetBilinear(FALSE);//never bilinear with constant alpha, gives black edges 
+    pie_SetBilinear(false);//never bilinear with constant alpha, gives black edges 
   }
   else
   {
     if (pieFlag & pie_BUTTON)
     {
-      pie_SetFogStatus(FALSE);
+      pie_SetFogStatus(false);
       pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
     }
     else
-      pie_SetFogStatus(TRUE);
+      pie_SetFogStatus(true);
     pie_SetBlendMode(BlendMode::Opaque);
     //if hardware fog then alpha is set else unused in decal mode
     //colour.byte.a = MAX_UB_LIGHT;
     if (pieFlag & pie_NO_BILINEAR)
-      pie_SetBilinear(FALSE);
+      pie_SetBilinear(false);
     else
-      pie_SetBilinear(TRUE);
+      pie_SetBilinear(true);
   }
 
   if (pieFlag & pie_RAISE)
@@ -251,7 +251,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
     piePoly.pTexAnim = pPolys->pTexAnim;
 
     if (piePoly.flags > 0)
-      pie_PiePolyFrame(&piePoly, frame,TRUE);	   // draw the polygon ... this is an inline function
+      pie_PiePolyFrame(&piePoly, frame,true);	   // draw the polygon ... this is an inline function
   }
   if (pieFlag & pie_BUTTON)
     pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
@@ -374,7 +374,7 @@ void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
   D3D_PIEPolygon(4, pieVrts);
 }
 
-void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOOL bClip)
+void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, bool bClip)
 {
   polyCount++;
 
@@ -415,7 +415,7 @@ void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOO
  ***************************************************************************/
 # define D3D_RECT_CORRECTION 0
 
-void pie_DrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOOL bClip)
+void pie_DrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, bool bClip)
 {
   SDWORD swap;
   polyCount++;
@@ -485,9 +485,9 @@ void pie_DrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOO
  *
  ***************************************************************************/
 
-static void pie_PiePoly(PIEPOLY* poly, BOOL bClip)
+static void pie_PiePoly(PIEPOLY* poly, bool bClip)
 {
-  static BOOL bBilinear;
+  static bool bBilinear;
 
   polyCount++;
   // handle texture animated polygons
@@ -498,7 +498,7 @@ static void pie_PiePoly(PIEPOLY* poly, BOOL bClip)
 
   if (bClip)
   {
-    SDWORD n = pie_ClipTextured(poly->nVrts, poly->pVrts, &clippedVrts[0],TRUE);
+    SDWORD n = pie_ClipTextured(poly->nVrts, poly->pVrts, &clippedVrts[0],true);
     poly->nVrts = n;
     poly->pVrts = &clippedVrts[0];
   }
@@ -507,7 +507,7 @@ static void pie_PiePoly(PIEPOLY* poly, BOOL bClip)
     if (poly->flags & PIE_COLOURKEYED)
     {
       bBilinear = pie_GetBilinear();
-      pie_SetBilinear(FALSE);
+      pie_SetBilinear(false);
       D3D_PIEPolygon(poly->nVrts, poly->pVrts);
       pie_SetBilinear(bBilinear);
     }
@@ -516,7 +516,7 @@ static void pie_PiePoly(PIEPOLY* poly, BOOL bClip)
   }
 }
 
-static void pie_PiePolyFrame(PIEPOLY* poly, int frame, BOOL bClip)
+static void pie_PiePolyFrame(PIEPOLY* poly, int frame, bool bClip)
 {
   int uFrame, vFrame, framesPerLine;
 
@@ -616,15 +616,15 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
 
   tileCount++;
   pie_SetTexturePage(texPage);
-  pie_SetFogStatus(TRUE);
+  pie_SetFogStatus(true);
   if (psEffects == nullptr)
     pie_SetBlendMode(BlendMode::Opaque); 
   else
     pie_SetBlendMode(BlendMode::Alpha); 
-  pie_SetBilinear(TRUE);
+  pie_SetBilinear(true);
 
   /* Use software clipping to properly handle partially off-screen polygons */
-  renderPoly.nVrts = pie_ClipTextured(numVrts, &aVrts[0], &clippedVrts[0], TRUE);
+  renderPoly.nVrts = pie_ClipTextured(numVrts, &aVrts[0], &clippedVrts[0], true);
   
   /* Clipping may reduce polygon to less than 3 vertices (completely off-screen) */
   if (renderPoly.nVrts < 3)

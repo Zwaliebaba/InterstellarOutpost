@@ -5,23 +5,23 @@
 #include "WidgInt.h"
 #include "pieBlitFunc.h"
 
-BOOL DragEnabled = TRUE;
+bool DragEnabled = true;
 
-void sliderEnableDrag(BOOL Enable) { DragEnabled = Enable; }
+void sliderEnableDrag(bool Enable) { DragEnabled = Enable; }
 
 /* Create a slider widget data structure */
-BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
+bool sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
 {
   if (psInit->style & ~(WBAR_PLAIN | WIDG_HIDDEN))
   {
     Fatal("sliderCreate: Unknown style");
-    return FALSE;
+    return false;
   }
 
   if (psInit->orientation < WSLD_LEFT || psInit->orientation > WSLD_BOTTOM)
   {
     Fatal("sliderCreate: Unknown orientation");
-    return FALSE;
+    return false;
   }
 
   if (((psInit->orientation == WSLD_LEFT || psInit->orientation == WSLD_RIGHT) && psInit->numStops > (psInit->width - psInit->barSize)) || ((psInit->
@@ -80,7 +80,7 @@ BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
 
   (*ppsWidget)->pos = psInit->pos;
 
-  return TRUE;
+  return true;
 }
 
 /* Free the memory used by a slider */

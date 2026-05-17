@@ -11,7 +11,7 @@ static CRITICAL_SECTION critSecAudio;
 
 static void ptrList_Init(PTRLIST* ptrList);
 
-BOOL ptrList_Create(PTRLIST** ppsList, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize)
+bool ptrList_Create(PTRLIST** ppsList, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize)
 {
   /* create ptr list struct */
   (*ppsList) = static_cast<PTRLIST*>(malloc(sizeof(PTRLIST)));
@@ -23,7 +23,7 @@ BOOL ptrList_Create(PTRLIST** ppsList, UDWORD udwInitElements, UDWORD udwExtElem
 
   ptrList_Init(*ppsList);
   InitializeCriticalSection(&critSecAudio);
-  return TRUE;
+  return true;
 }
 
 void ptrList_Destroy(PTRLIST* ptrList)
@@ -41,7 +41,7 @@ static void ptrList_Init(PTRLIST* ptrList)
   ptrList->sdwCurIndex = 0;
   ptrList->psCurNode = nullptr;
   ptrList->psNode = nullptr;
-  ptrList->bDontGetNext = FALSE;
+  ptrList->bDontGetNext = false;
 }
 
 /*
@@ -142,10 +142,10 @@ void ptrList_InsertElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
   LeaveCriticalSection(&critSecAudio);
 }
 
-BOOL ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
+bool ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
 {
   LISTNODE* psCurNode,* psPrevNode;
-  BOOL bOK;
+  bool bOK;
 
   
   psPrevNode = nullptr;
@@ -161,7 +161,7 @@ BOOL ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
 
   /* remove node from hash table and return to heap */
   if (psCurNode == nullptr)
-    bOK = FALSE;
+    bOK = false;
   else
   {
     ASSERT_TEXT(psCurNode->psElement == psElement,"ptrList_RemoveElement: removing wrong element!\n");
@@ -180,7 +180,7 @@ BOOL ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
       {
         /* set next node and set flag */
         ptrList->psCurNode = psCurNode->psNext;
-        ptrList->bDontGetNext = TRUE;
+        ptrList->bDontGetNext = true;
       }
       else
         ptrList->psCurNode = psPrevNode;
@@ -193,7 +193,7 @@ BOOL ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
     /* return node to heap */
     delete psCurNode;
 
-    bOK = TRUE;
+    bOK = true;
   }
   LeaveCriticalSection(&critSecAudio);
   return bOK;
@@ -210,8 +210,8 @@ void* ptrList_GetNext(PTRLIST* ptrList)
     pElement = nullptr;
   else
   {
-    if (ptrList->bDontGetNext == TRUE)
-      ptrList->bDontGetNext = FALSE;
+    if (ptrList->bDontGetNext == true)
+      ptrList->bDontGetNext = false;
     else
       ptrList->psCurNode = ptrList->psCurNode->psNext;
 
@@ -228,7 +228,7 @@ void* ptrList_GetFirst(PTRLIST* ptrList)
 {
   void* pElement = nullptr;
   EnterCriticalSection(&critSecAudio);
-  ptrList->bDontGetNext = FALSE;
+  ptrList->bDontGetNext = false;
   ptrList->psCurNode = ptrList->psNode;
 
   if (ptrList->psCurNode == nullptr)

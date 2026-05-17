@@ -31,24 +31,24 @@
 #define	RANK_BAR_WIDTH	100
 #define STAT_BAR_WIDTH	100
 STAT_BAR infoBars[] = {
-  {LC_X, 100,STAT_BAR_WIDTH, 16, 10, STR_MR_UNITS_LOST, 0,FALSE,TRUE, 0, 0xFFFF2300u},	// left column		STAT_UNIT_LOST       
-  {LC_X, 120,STAT_BAR_WIDTH, 16, 20, STR_MR_UNITS_KILLED, 0,FALSE,TRUE, 0, 0xFF37EF6Fu},			 //	STAT_UNIT_KILLED         
-  {LC_X, 160,STAT_BAR_WIDTH, 16, 30, STR_MR_STR_LOST, 0,FALSE,TRUE, 0, 0xFFFF2300u},				 //	STAT_STR_LOST            
-  {LC_X, 180,STAT_BAR_WIDTH, 16, 40, STR_MR_STR_BLOWN_UP, 0,FALSE,TRUE, 0, 0xFF37EF6Fu}, 			 //	STAT_STR_BLOWN_UP        
-  {LC_X, 220,STAT_BAR_WIDTH, 16, 50, STR_MR_UNITS_BUILT, 0,FALSE,TRUE, 0, 0xFF2731B9u}, 			 //	STAT_UNITS_BUILT         
-  {LC_X, 240,STAT_BAR_WIDTH, 16, 60, STR_MR_UNITS_NOW, 0,FALSE,TRUE, 0, 0xFF2731B9u}, 				 //	STAT_UNITS_NOW           
-  {LC_X, 260,STAT_BAR_WIDTH, 16, 70, STR_MR_STR_BUILT, 0,FALSE,TRUE, 0, 0xFF2731B9u}, 				 //	STAT_STR_BUILT           
-  {LC_X, 280,STAT_BAR_WIDTH, 16, 80, STR_MR_STR_NOW, 0,FALSE,FALSE, 0, 0xFF2731B9u}, 				 //	STAT_STR_NOW             
+  {LC_X, 100,STAT_BAR_WIDTH, 16, 10, STR_MR_UNITS_LOST, 0,false,true, 0, 0xFFFF2300u},	// left column		STAT_UNIT_LOST       
+  {LC_X, 120,STAT_BAR_WIDTH, 16, 20, STR_MR_UNITS_KILLED, 0,false,true, 0, 0xFF37EF6Fu},			 //	STAT_UNIT_KILLED         
+  {LC_X, 160,STAT_BAR_WIDTH, 16, 30, STR_MR_STR_LOST, 0,false,true, 0, 0xFFFF2300u},				 //	STAT_STR_LOST            
+  {LC_X, 180,STAT_BAR_WIDTH, 16, 40, STR_MR_STR_BLOWN_UP, 0,false,true, 0, 0xFF37EF6Fu}, 			 //	STAT_STR_BLOWN_UP        
+  {LC_X, 220,STAT_BAR_WIDTH, 16, 50, STR_MR_UNITS_BUILT, 0,false,true, 0, 0xFF2731B9u}, 			 //	STAT_UNITS_BUILT         
+  {LC_X, 240,STAT_BAR_WIDTH, 16, 60, STR_MR_UNITS_NOW, 0,false,true, 0, 0xFF2731B9u}, 				 //	STAT_UNITS_NOW           
+  {LC_X, 260,STAT_BAR_WIDTH, 16, 70, STR_MR_STR_BUILT, 0,false,true, 0, 0xFF2731B9u}, 				 //	STAT_STR_BUILT           
+  {LC_X, 280,STAT_BAR_WIDTH, 16, 80, STR_MR_STR_NOW, 0,false,false, 0, 0xFF2731B9u}, 				 //	STAT_STR_NOW             
 
-  {RC_X, 100,RANK_BAR_WIDTH, 16, 10, STR_MR_LEVEL_ROOKIE, 0,FALSE,TRUE, 0, 0xFFFFEB13u},	// right column	//	STAT_ROOKIE      
-  {RC_X, 120,RANK_BAR_WIDTH, 16, 20, STR_MR_LEVEL_GREEN, 0,FALSE,TRUE, 0, 0xFFFFEB13u}, 			 		//	STAT_GREEN       
-  {RC_X, 140,RANK_BAR_WIDTH, 16, 30, STR_MR_LEVEL_TRAINED, 0,FALSE,TRUE, 0, 0xFFFFEB13u}, 		 			//	STAT_TRAINED 
-  {RC_X, 160,RANK_BAR_WIDTH, 16, 40, STR_MR_LEVEL_REGULAR, 0,FALSE,TRUE, 0, 0xFFFFEB13u}, 		 			//	STAT_REGULAR 
-  {RC_X, 180,RANK_BAR_WIDTH, 16, 50, STR_MR_LEVEL_VETERAN, 0,FALSE,TRUE, 0, 0xFFFFEB13u}, 		 			//	STAT_VETERAN 
-  {RC_X, 200,RANK_BAR_WIDTH, 16, 60, STR_MR_LEVEL_CRACK, 0,FALSE,TRUE, 0, 0xFFFFEB13u}, 			 		//	STAT_CRACK       
-  {RC_X, 220,RANK_BAR_WIDTH, 16, 70, STR_MR_LEVEL_ELITE, 0,FALSE,TRUE, 0, 0xFFFFEB13u}, 			 		//	STAT_ELITE       
-  {RC_X, 240,RANK_BAR_WIDTH, 16, 80, STR_MR_LEVEL_SPECIAL, 0,FALSE,TRUE, 0, 0xFFFFEB13u}, 		 			//	STAT_SPECIAL 
-  {RC_X, 260,RANK_BAR_WIDTH, 16, 90, STR_MR_LEVEL_ACE, 0,FALSE,TRUE, 0, 0xFFFFEB13u}, 			 			//	STAT_ACE     
+  {RC_X, 100,RANK_BAR_WIDTH, 16, 10, STR_MR_LEVEL_ROOKIE, 0,false,true, 0, 0xFFFFEB13u},	// right column	//	STAT_ROOKIE      
+  {RC_X, 120,RANK_BAR_WIDTH, 16, 20, STR_MR_LEVEL_GREEN, 0,false,true, 0, 0xFFFFEB13u}, 			 		//	STAT_GREEN       
+  {RC_X, 140,RANK_BAR_WIDTH, 16, 30, STR_MR_LEVEL_TRAINED, 0,false,true, 0, 0xFFFFEB13u}, 		 			//	STAT_TRAINED 
+  {RC_X, 160,RANK_BAR_WIDTH, 16, 40, STR_MR_LEVEL_REGULAR, 0,false,true, 0, 0xFFFFEB13u}, 		 			//	STAT_REGULAR 
+  {RC_X, 180,RANK_BAR_WIDTH, 16, 50, STR_MR_LEVEL_VETERAN, 0,false,true, 0, 0xFFFFEB13u}, 		 			//	STAT_VETERAN 
+  {RC_X, 200,RANK_BAR_WIDTH, 16, 60, STR_MR_LEVEL_CRACK, 0,false,true, 0, 0xFFFFEB13u}, 			 		//	STAT_CRACK       
+  {RC_X, 220,RANK_BAR_WIDTH, 16, 70, STR_MR_LEVEL_ELITE, 0,false,true, 0, 0xFFFFEB13u}, 			 		//	STAT_ELITE       
+  {RC_X, 240,RANK_BAR_WIDTH, 16, 80, STR_MR_LEVEL_SPECIAL, 0,false,true, 0, 0xFFFFEB13u}, 		 			//	STAT_SPECIAL 
+  {RC_X, 260,RANK_BAR_WIDTH, 16, 90, STR_MR_LEVEL_ACE, 0,false,true, 0, 0xFFFFEB13u}, 			 			//	STAT_ACE     
 
   {0, 0, 0, 0, 0, 0, 0}
 };
@@ -67,13 +67,13 @@ static MISSION_DATA missionData;
 static UDWORD numUnits;
 static UDWORD numStrs;
 static UDWORD dispST;
-static BOOL bDispStarted = FALSE;
+static bool bDispStarted = false;
 static char text[255];
 static char text2[255];
 
 // --------------------------------------------------------------------
 /* Initialize the mission data info - done before each mission */
-BOOL scoreInitSystem(void)
+bool scoreInitSystem(void)
 {
   missionData.unitsBuilt = 0;
   missionData.unitsKilled = 0;
@@ -88,8 +88,8 @@ BOOL scoreInitSystem(void)
   missionData.shotsOnTarget = 0;
   missionData.shotsOffTarget = 0;
   missionData.babasMowedDown = 0;
-  bDispStarted = FALSE;
-  return (TRUE);
+  bDispStarted = false;
+  return (true);
 }
 
 // --------------------------------------------------------------------
@@ -201,7 +201,7 @@ void getAsciiTime(char* psText, UDWORD time)
 void drawStatBars(void)
 {
   UDWORD index;
-  BOOL bMoreBars;
+  bool bMoreBars;
   UDWORD x, y;
   UDWORD width, height;
   FRACT length;
@@ -210,33 +210,33 @@ void drawStatBars(void)
 
   if (!bDispStarted)
   {
-    bDispStarted = TRUE;
+    bDispStarted = true;
     dispST = gameTime2;
     audio_PlayTrack(ID_SOUND_BUTTON_CLICK_5);
   }
 
   fillUpStats();
 
-  pie_SetSwirlyBoxes(TRUE);
+  pie_SetSwirlyBoxes(true);
   pie_UniTransBoxFill(16 + D_W,MT_Y_POS - 16, DISP_WIDTH() - D_W - 16,MT_Y_POS + 256, 0x00000088, 128);
   iV_Box(16 + D_W,MT_Y_POS - 16, DISP_WIDTH() - D_W - 16,MT_Y_POS + 256, 1);
-  pie_SetSwirlyBoxes(FALSE);
+  pie_SetSwirlyBoxes(false);
 
   iV_DrawText(strresGetString(psStringRes, STR_MR_UNIT_LOSSES),LC_X + D_W, 80 + 16 + D_H);
   iV_DrawText(strresGetString(psStringRes, STR_MR_STRUCTURE_LOSSES),LC_X + D_W, 140 + 16 + D_H);
   iV_DrawText(strresGetString(psStringRes, STR_MR_FORCE_INFO),LC_X + D_W, 200 + 16 + D_H);
 
   index = 0;
-  bMoreBars = TRUE;
+  bMoreBars = true;
   while (bMoreBars)
   {
     /* Is it time to display this bar? */
     if (infoBars[index].bActive)
     {
       /* Has it been queued before? */
-      if (infoBars[index].bQueued == FALSE)
+      if (infoBars[index].bQueued == false)
         /* Don't do this next time...! */
-        infoBars[index].bQueued = TRUE;
+        infoBars[index].bQueued = true;
 
       /* Play a sound */
       //				audio_PlayTrack(ID_SOUND_BUTTON_CLICK_5);
@@ -286,7 +286,7 @@ void drawStatBars(void)
     /* Move onto the next bar */
     index++;
     if (infoBars[index].topX == 0 && infoBars[index].topY == 0)
-      bMoreBars = FALSE;
+      bMoreBars = false;
   }
   dispAdditionalInfo();
 }
@@ -408,7 +408,7 @@ void fillUpStats(void)
 
 // -----------------------------------------------------------------------------------
 /* This will save out the score data */
-BOOL writeScoreData(char* pFileName)
+bool writeScoreData(char* pFileName)
 {
   uint8_t* pFileData;		// Pointer to the necessary allocated memory
   MISSION_DATA* pScoreData;
@@ -427,7 +427,7 @@ BOOL writeScoreData(char* pFileName)
   {
     /* Nope, so do one */
     Fatal("Saving Score data : Cannot get the memory! ({})", fileSize);
-    return (FALSE);
+    return (false);
   }
 
   /* We got the memory, so put the file header on the file */
@@ -452,33 +452,33 @@ BOOL writeScoreData(char* pFileName)
   if (!pFile)
   {
     Fatal("Saving Score data : couldn't open file {}", pFileName);
-    return (FALSE);
+    return (false);
   }
 
   /* Now, try and write it out */
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
     Fatal("Saving Score data : write failed for {}", pFileName);
-    return (FALSE);
+    return (false);
   }
 
   /* Finally, try and close it */
   if (fclose(pFile) != 0)
   {
     Fatal("Saving Score data : couldn't close {}", pFileName);
-    return (FALSE);
+    return (false);
   }
 
   /* And free up the memory we used */
   if (pFileData != nullptr)
     free(pFileData);
   /* Everything is just fine! */
-  return TRUE;
+  return true;
 }
 
 // -----------------------------------------------------------------------------------
 /* This will read in the score data */
-BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize)
+bool readScoreData(uint8_t* pFileData, UDWORD fileSize)
 {
   UDWORD expectedFileSize;
   SCORE_SAVEHEADER* psHeader;
@@ -490,7 +490,7 @@ BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize)
   {
     Fatal("Read Score data : Weird file type found? Has header letters \
 				  - {} {} {} {}", psHeader->aFileType[0], psHeader->aFileType[1], psHeader->aFileType[2], psHeader->aFileType[3]);
-    return FALSE;
+    return false;
   }
 
   /* How much data are we expecting? */
@@ -501,7 +501,7 @@ BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize)
   {
     /* No, so bomb out */
     Fatal("Read Score data : Weird file size!");
-    return (FALSE);
+    return (false);
   }
 
   /* Skip past the header gubbins - can check version number here too */
@@ -510,7 +510,7 @@ BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize)
   memcpy(&missionData, pScoreData, sizeof(struct MISSION_DATA));
 
   /* Hopefully everything's just fine by now */
-  return (TRUE);
+  return (true);
 }
 
 // -----------------------------------------------------------------------------------

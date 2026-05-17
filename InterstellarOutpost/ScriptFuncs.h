@@ -10,405 +10,405 @@
 
 // not used in scripts, but used in code.
 #include <vector>
-BOOL objectInRange(const std::vector<BASE_OBJECT*>& objList, SDWORD x, SDWORD y, SDWORD range);
+bool objectInRange(const std::vector<BASE_OBJECT*>& objList, SDWORD x, SDWORD y, SDWORD range);
 
 // Check for any player object being within a certain range of a position
-BOOL scrObjectInRange(void);
+bool scrObjectInRange(void);
 
 // Check for a droid being within a certain range of a position
-BOOL scrDroidInRange(void);
+bool scrDroidInRange(void);
 
 // Check for a struct being within a certain range of a position
-BOOL scrStructInRange(void);
+bool scrStructInRange(void);
 
 // return power of a player.
-BOOL scrPlayerPower(void);
+bool scrPlayerPower(void);
 
 // Check for any player object being within a certain area
-BOOL scrObjectInArea(void);
+bool scrObjectInArea(void);
 
 // Check for a droid being within a certain area
-BOOL scrDroidInArea(void);
+bool scrDroidInArea(void);
 
 // Check for a struct being within a certain Area of a position
-BOOL scrStructInArea(void);
+bool scrStructInArea(void);
 
 // as above, but only visible structures.
-BOOL scrSeenStructInArea(void);
+bool scrSeenStructInArea(void);
 
 // Check for a players structures but no walls being within a certain area
-BOOL scrStructButNoWallsInArea(void);
+bool scrStructButNoWallsInArea(void);
 
 // Count the number of player objects within a certain area
-BOOL scrNumObjectsInArea(void);
+bool scrNumObjectsInArea(void);
 
 // Count the number of player droids within a certain area
-BOOL scrNumDroidsInArea(void);
+bool scrNumDroidsInArea(void);
 
 // Count the number of player structures within a certain area
-BOOL scrNumStructsInArea(void);
+bool scrNumStructsInArea(void);
 
 // Count the number of player structures but not walls within a certain area
-BOOL scrNumStructsButNotWallsInArea(void);
+bool scrNumStructsButNotWallsInArea(void);
 
 // Count the number of structures in an area of a certain type
-BOOL scrNumStructsByTypeInArea(void);
+bool scrNumStructsByTypeInArea(void);
 
 // Check for a droid having seen a certain object
-BOOL scrDroidHasSeen(void);
+bool scrDroidHasSeen(void);
 
 // Enable a component to be researched
-BOOL scrEnableComponent(void);
+bool scrEnableComponent(void);
 
 // Make a component available
-BOOL scrMakeComponentAvailable(void);
+bool scrMakeComponentAvailable(void);
 
 //Enable a structure type to be built
-BOOL scrEnableStructure(void);
+bool scrEnableStructure(void);
 
 // true if structure is available.
-BOOL scrIsStructureAvailable(void);
+bool scrIsStructureAvailable(void);
 
 // Build a droid
-BOOL scrAddDroid(void);
+bool scrAddDroid(void);
 
 // Build a droid
-BOOL scrAddDroidToMissionList(void);
+bool scrAddDroidToMissionList(void);
 
 //builds a droid in the specified factory//
-BOOL scrBuildDroid(void);
+bool scrBuildDroid(void);
 
 //check for a building to have been destroyed
-BOOL scrBuildingDestroyed(void);
+bool scrBuildingDestroyed(void);
 
 // Add a reticule button to the interface
-BOOL scrAddReticuleButton(void);
+bool scrAddReticuleButton(void);
 
 //Remove a reticule button from the interface
-BOOL scrRemoveReticuleButton(void);
+bool scrRemoveReticuleButton(void);
 
 // add a message to the Intelligence Display
-BOOL scrAddMessage(void);
+bool scrAddMessage(void);
 
 // add a tutorial message to the Intelligence Display
 //extern BOOL scrAddTutorialMessage(void);
 
 //make the droid with the matching id the currently selected droid
-BOOL scrSelectDroidByID(void);
+bool scrSelectDroidByID(void);
 
 // for a specified player, set the assembly point droids go to when built
-BOOL scrSetAssemblyPoint(void);
+bool scrSetAssemblyPoint(void);
 
 // test for structure is idle or not
-BOOL scrStructureIdle(void);
+bool scrStructureIdle(void);
 
 // sends a players droids to a location to attack
-BOOL scrAttackLocation(void);
+bool scrAttackLocation(void);
 
 // enumerate features;
-BOOL scrInitGetFeature(void);
-BOOL scrGetFeature(void);
+bool scrInitGetFeature(void);
+bool scrGetFeature(void);
 
 //Add a feature
-BOOL scrAddFeature(void);
+bool scrAddFeature(void);
 
 //Destroy a feature
-BOOL scrDestroyFeature(void);
+bool scrDestroyFeature(void);
 
 //Add a structure
-BOOL scrAddStructure(void);
+bool scrAddStructure(void);
 
 //Destroy a structure
-BOOL scrDestroyStructure(void);
+bool scrDestroyStructure(void);
 
 // enumerate structures
-BOOL scrInitEnumStruct(void);
-BOOL scrEnumStruct(void);
+bool scrInitEnumStruct(void);
+bool scrEnumStruct(void);
 
 /*looks to see if a structure (specified by type) exists */
-BOOL scrStructureBeingBuilt(void);
+bool scrStructureBeingBuilt(void);
 
 /* almost the same as above, but only for a specific struct*/
 // pc multiplayer only for now.
-BOOL scrStructureComplete(void);
+bool scrStructureComplete(void);
 
 /*looks to see if a structure (specified by type) exists and built*/
-BOOL scrStructureBuilt(void);
+bool scrStructureBuilt(void);
 
 /*centre theview on an object - can be droid/structure or feature */
-BOOL scrCentreView(void);
+bool scrCentreView(void);
 
 /*centre the view on a position */
-BOOL scrCentreViewPos(void);
+bool scrCentreViewPos(void);
 
 // Get a pointer to a structure based on a stat - returns NULL if cannot find one
-BOOL scrGetStructure(void);
+bool scrGetStructure(void);
 
 // Get a pointer to a template based on a component stat - returns NULL if cannot find one
-BOOL scrGetTemplate(void);
+bool scrGetTemplate(void);
 
 // Get a pointer to a droid based on a component stat - returns NULL if cannot find one
-BOOL scrGetDroid(void);
+bool scrGetDroid(void);
 
 // Sets all the scroll params for the map
-BOOL scrSetScrollParams(void);
+bool scrSetScrollParams(void);
 
 // Sets the scroll minX separately for the map
-BOOL scrSetScrollMinX(void);
+bool scrSetScrollMinX(void);
 
 // Sets the scroll minY separately for the map
-BOOL scrSetScrollMinY(void);
+bool scrSetScrollMinY(void);
 
 // Sets the scroll maxX separately for the map
-BOOL scrSetScrollMaxX(void);
+bool scrSetScrollMaxX(void);
 
 // Sets the scroll maxY separately for the map
-BOOL scrSetScrollMaxY(void);
+bool scrSetScrollMaxY(void);
 
 // Sets which sensor will be used as the default for a player
-BOOL scrSetDefaultSensor(void);
+bool scrSetDefaultSensor(void);
 
 // Sets which ECM will be used as the default for a player
-BOOL scrSetDefaultECM(void);
+bool scrSetDefaultECM(void);
 
 // Sets which RepairUnit will be used as the default for a player
-BOOL scrSetDefaultRepair(void);
+bool scrSetDefaultRepair(void);
 
 // Sets the structure limits for a player
-BOOL scrSetStructureLimits(void);
+bool scrSetStructureLimits(void);
 
 // Sets all structure limits for a player to a specified value
-BOOL scrSetAllStructureLimits(void);
+bool scrSetAllStructureLimits(void);
 
 //multiplayer limit handler
-BOOL scrApplyLimitSet(void);
+bool scrApplyLimitSet(void);
 
 // plays a sound for the specified player - only plays the sound if the 
 //specified player = selectedPlayer
-BOOL scrPlaySound(void);
+bool scrPlaySound(void);
 
 // plays a sound for the specified player - only plays the sound if the 
 // specified player = selectedPlayer - saves position
-BOOL scrPlaySoundPos(void);
+bool scrPlaySoundPos(void);
 
 /* add a text message tothe top of the screen for the selected player*/
-BOOL scrAddConsoleText(void);
+bool scrAddConsoleText(void);
 
 // same as above - but it doesn't clear what's there and isn't permanent
-BOOL scrShowConsoleText(void);
+bool scrShowConsoleText(void);
 
 /* Adds console text without clearing old */
-BOOL scrTagConsoleText(void);
+bool scrTagConsoleText(void);
 
 //demo functions for turning the power on
-BOOL scrTurnPowerOff(void);
+bool scrTurnPowerOff(void);
 
 //demo functions for turning the power off
-BOOL scrTurnPowerOn(void);
+bool scrTurnPowerOn(void);
 
 //flags when the tutorial is over so that console messages can be turned on again
-BOOL scrTutorialEnd(void);
+bool scrTutorialEnd(void);
 
 //checks to see if there are any droids for the specified player
-BOOL scrAnyDroidsLeft(void);
+bool scrAnyDroidsLeft(void);
 
 //checks to see if there are any structures (except walls) for the specified player
-BOOL scrAnyStructButWallsLeft(void);
+bool scrAnyStructButWallsLeft(void);
 
-BOOL scrAnyFactoriesLeft(void);
+bool scrAnyFactoriesLeft(void);
 
 //function to call when the game is over, plays a message.
-BOOL scrGameOverMessage(void);
+bool scrGameOverMessage(void);
 
 //function to call when the game is over
-BOOL scrGameOver(void);
+bool scrGameOver(void);
 
 // set the retreat point for a player
-BOOL scrSetRetreatPoint(void);
+bool scrSetRetreatPoint(void);
 
 // set the retreat force level
-BOOL scrSetRetreatForce(void);
+bool scrSetRetreatForce(void);
 
 // set the retreat leadership
-BOOL scrSetRetreatLeadership(void);
+bool scrSetRetreatLeadership(void);
 
 // set the retreat point for a group
-BOOL scrSetGroupRetreatPoint(void);
+bool scrSetGroupRetreatPoint(void);
 
-BOOL scrSetGroupRetreatForce(void);
+bool scrSetGroupRetreatForce(void);
 
 // set the retreat leadership
-BOOL scrSetGroupRetreatLeadership(void);
+bool scrSetGroupRetreatLeadership(void);
 
 // set the retreat health level
-BOOL scrSetRetreatHealth(void);
-BOOL scrSetGroupRetreatHealth(void);
+bool scrSetRetreatHealth(void);
+bool scrSetGroupRetreatHealth(void);
 
 //start a Mission
-BOOL scrStartMission(void);
+bool scrStartMission(void);
 
 //end a mission NO LONGER CALLED FROM SCRIPT
 //extern BOOL scrEndMission(void);
 
 //set Snow (enable disable snow)
-BOOL scrSetSnow(void);
+bool scrSetSnow(void);
 
 //set Rain (enable disable Rain)
-BOOL scrSetRain(void);
+bool scrSetRain(void);
 
 //set Background Fog (replace fade out with fog)
-BOOL scrSetBackgroundFog(void);
+bool scrSetBackgroundFog(void);
 
 //set Depth Fog (gradual fog from mid range to edge of world)
-BOOL scrSetDepthFog(void);
+bool scrSetDepthFog(void);
 
 //set Mission Fog colour, may be modified by weather effects
-BOOL scrSetFogColour(void);
+bool scrSetFogColour(void);
 
 // remove a message from the Intelligence Display
-BOOL scrRemoveMessage(void);
+bool scrRemoveMessage(void);
 
 // Pop up a message box with a number value in it
-BOOL scrNumMB(void);
+bool scrNumMB(void);
 
 // Do an approximation to a square root
-BOOL scrApproxRoot(void);
+bool scrApproxRoot(void);
 
-BOOL scrRefTest(void);
+bool scrRefTest(void);
 
 // is <player> human or a computer? (multiplayer)
-BOOL scrIsHumanPlayer(void);
+bool scrIsHumanPlayer(void);
 
 // Set an alliance between two players
-BOOL scrCreateAlliance(void);
+bool scrCreateAlliance(void);
 
-BOOL scrOfferAlliance(void);
+bool scrOfferAlliance(void);
 
 // Break an alliance between two players
-BOOL scrBreakAlliance(void);
+bool scrBreakAlliance(void);
 
 // push true if an alliance still exists.
-BOOL scrAllianceExists(void);
-BOOL scrAllianceExistsBetween(void);
+bool scrAllianceExists(void);
+bool scrAllianceExistsBetween(void);
 
 // true if player is allied.
-BOOL scrPlayerInAlliance(void);
+bool scrPlayerInAlliance(void);
 
 // push true if group wins are allowed.
 //extern BOOL scrAllianceState(void);
 
 // push true if a single alliance is dominant.
-BOOL scrDominatingAlliance(void);
+bool scrDominatingAlliance(void);
 
 // push true if human player is responsible for 'player'
-BOOL scrMyResponsibility(void);
+bool scrMyResponsibility(void);
 
 /*checks to see if a structure of the type specified exists within the 
 specified range of an XY location */
-BOOL scrStructureBuiltInRange(void);
+bool scrStructureBuiltInRange(void);
 
 // generate a random number
-BOOL scrRandom(void);
+bool scrRandom(void);
 
 // randomise the random number seed
-BOOL scrRandomiseSeed(void);
+bool scrRandomiseSeed(void);
 
 //explicitly enables a research topic
-BOOL scrEnableResearch(void);
+bool scrEnableResearch(void);
 
 //acts as if the research topic was completed - used to jump into the tree
-BOOL scrCompleteResearch(void);
+bool scrCompleteResearch(void);
 
 // start a reticule button flashing
-BOOL scrFlashOn(void);
+bool scrFlashOn(void);
 
 // stop a reticule button flashing
-BOOL scrFlashOff(void);
+bool scrFlashOff(void);
 
 //set the initial power level settings for a player
-BOOL scrSetPowerLevel(void);
+bool scrSetPowerLevel(void);
 
 //add some power for a player
-BOOL scrAddPower(void);
+bool scrAddPower(void);
 
 //set the landing Zone position for the map
-BOOL scrSetLandingZone(void);
+bool scrSetLandingZone(void);
 
 /*set the landing Zone position for the Limbo droids*/
-BOOL scrSetLimboLanding(void);
+bool scrSetLimboLanding(void);
 
 //initialises all the no go areas
-BOOL scrInitAllNoGoAreas(void);
+bool scrInitAllNoGoAreas(void);
 
 //set a no go area for the map - landing zones for the enemy, or player 0
-BOOL scrSetNoGoArea(void);
+bool scrSetNoGoArea(void);
 
 // set the zoom level for the radar
-BOOL scrSetRadarZoom(void);
+bool scrSetRadarZoom(void);
 
 //set the time delay for reinforcements for an offworld mission
-BOOL scrSetReinforcementTime(void);
+bool scrSetReinforcementTime(void);
 
 //set how long an offworld mission can last -1 = no limit
 int scrSetMissionTime(void);
 
 // this returns how long is left for the current mission time is 1/100th sec - same units as passed in
-BOOL scrMissionTimeRemaining(void);
+bool scrMissionTimeRemaining(void);
 
 // clear all the console messages
-BOOL scrFlushConsoleMessages(void);
+bool scrFlushConsoleMessages(void);
 
 // find and manipulate a position to build a structure.
-BOOL scrPickStructLocation(void);
+bool scrPickStructLocation(void);
 
 // establish the distance between two points in world coordinates - approximate bounded to 11% out
-BOOL scrDistanceTwoPts(void);
+bool scrDistanceTwoPts(void);
 
 // decides if a base object can see another - you can select whether walls matter to line of sight
-BOOL scrLOSTwoBaseObjects(void);
+bool scrLOSTwoBaseObjects(void);
 
 // destroys all structures of a certain type within a certain area and gives a gfx effect if you want it
-BOOL scrDestroyStructuresInArea(void);
+bool scrDestroyStructuresInArea(void);
 
 // Estimates a threat from droids within a certain area
-BOOL scrThreatInArea(void);
+bool scrThreatInArea(void);
 
 // gets the nearest gateway to a list of points
-BOOL scrGetNearestGateway(void);
+bool scrGetNearestGateway(void);
 
 // Lets the user specify which tile goes under water.
-BOOL scrSetWaterTile(void);
+bool scrSetWaterTile(void);
 
 // lets the user specify which tile	is used for rubble on skyscraper destruction
-BOOL scrSetRubbleTile(void);
+bool scrSetRubbleTile(void);
 
 // Tells the game what campaign it's in
-BOOL scrSetCampaignNumber(void);
+bool scrSetCampaignNumber(void);
 
 // tests whether a structure has a module. If structure is null, then any structure
-BOOL scrTestStructureModule(void);
+bool scrTestStructureModule(void);
 
 // give a player a template from another player
-BOOL scrAddTemplate(void);
+bool scrAddTemplate(void);
 
 // Sets the transporter entry and exit points for the map
-BOOL scrSetTransporterExit(void);
+bool scrSetTransporterExit(void);
 
 // Fly transporters in at start of map
-BOOL scrFlyTransporterIn(void);
+bool scrFlyTransporterIn(void);
 
 // Add droid to transporter
-BOOL scrAddDroidToTransporter(void);
+bool scrAddDroidToTransporter(void);
 
-BOOL scrDestroyUnitsInArea(void);
+bool scrDestroyUnitsInArea(void);
 
 // Removes a droid from thr world without all the graphical hoo ha.
-BOOL scrRemoveDroid(void);
+bool scrRemoveDroid(void);
 
 // Sets an object to be a certain percent damaged
-BOOL scrForceDamage(void);
+bool scrForceDamage(void);
 
-BOOL scrGetGameStatus(void);
+bool scrGetGameStatus(void);
 
 using GAMESTATUS = enum gamestatus
 {
@@ -418,64 +418,64 @@ using GAMESTATUS = enum gamestatus
 };
 
 //get the colour number used by a player
-BOOL scrGetPlayerColour(void);
+bool scrGetPlayerColour(void);
 
 //set the colour number to use for a player
-BOOL scrSetPlayerColour(void);
+bool scrSetPlayerColour(void);
 
 //set all droids in an area to belong to a different player
-BOOL scrTakeOverDroidsInArea(void);
+bool scrTakeOverDroidsInArea(void);
 
 /*this takes over a single droid and passes a pointer back to the new one*/
-BOOL scrTakeOverSingleDroid(void);
+bool scrTakeOverSingleDroid(void);
 
 // set all droids in an area of a certain experience level or less to belong to
 // a different player - returns the number of droids changed
-BOOL scrTakeOverDroidsInAreaExp(void);
+bool scrTakeOverDroidsInAreaExp(void);
 
 /*this takes over a single structure and passes a pointer back to the new one*/
-BOOL scrTakeOverSingleStructure(void);
+bool scrTakeOverSingleStructure(void);
 
 //set all structures in an area to belong to a different player - returns the number of droids changed
 //will not work on factories for the selectedPlayer
-BOOL scrTakeOverStructsInArea(void);
+bool scrTakeOverStructsInArea(void);
 
 //set Flag for defining what happens to the droids in a Transporter
-BOOL scrSetDroidsToSafetyFlag(void);
+bool scrSetDroidsToSafetyFlag(void);
 
 //set Flag for defining whether the coded countDown is called
-BOOL scrSetPlayCountDown(void);
+bool scrSetPlayCountDown(void);
 
 //get the number of droids currently onthe map for a player
-BOOL scrGetDroidCount(void);
+bool scrGetDroidCount(void);
 
 // fire a weapon stat at an object
-BOOL scrFireWeaponAtObj(void);
+bool scrFireWeaponAtObj(void);
 
 // fire a weapon stat at a location
-BOOL scrFireWeaponAtLoc(void);
+bool scrFireWeaponAtLoc(void);
 
-BOOL scrClearConsole(void);
+bool scrClearConsole(void);
 
 // set the number of kills for a droid
-BOOL scrSetDroidKills(void);
+bool scrSetDroidKills(void);
 
 // reset the visibility for a player
-BOOL scrResetPlayerVisibility(void);
+bool scrResetPlayerVisibility(void);
 
 // set the vtol return pos for a player
-BOOL scrSetVTOLReturnPos(void);
+bool scrSetVTOLReturnPos(void);
 
 // skirmish function **NOT PSX**
-BOOL scrIsVtol(void);
+bool scrIsVtol(void);
 
 // init templates for tutorial.
-BOOL scrTutorialTemplates(void);
+bool scrTutorialTemplates(void);
 
 //called via the script in a Limbo Expand level to set the level to plain ol' expand
-BOOL scrResetLimboMission(void);
+bool scrResetLimboMission(void);
 
 // skirmish lassat fire.
-BOOL scrSkFireLassat(void);
+bool scrSkFireLassat(void);
 
 #endif

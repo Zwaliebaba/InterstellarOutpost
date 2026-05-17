@@ -4,15 +4,15 @@
 
 void audio_GetObjectPos(void* psObj, SDWORD* piX, SDWORD* piY, SDWORD* piZ);
 void audio_GetStaticPos(SDWORD iWorldX, SDWORD iWorldY, SDWORD* piX, SDWORD* piY, SDWORD* piZ);
-BOOL audio_ObjectDead(void* psObj);
+bool audio_ObjectDead(void* psObj);
 
-BOOL audio_GetNewClusterObject(void** psClusterObj, SDWORD iClusterID);
-BOOL audio_ClusterEmpty(void* psGroup);
+bool audio_GetNewClusterObject(void** psClusterObj, SDWORD iClusterID);
+bool audio_ClusterEmpty(void* psGroup);
 SDWORD audio_GetClusterIDFromObj(void* psClusterObj);
 void audio_Get2DPlayerPos(SDWORD* piX, SDWORD* piY, SDWORD* piZ);
 void audio_Get3DPlayerPos(SDWORD* piX, SDWORD* piY, SDWORD* piZ);
 void audio_Get2DPlayerRotAboutVerticalAxis(SDWORD* piA);
 void audio_Get3DPlayerRotAboutVerticalAxis(SDWORD* piA);
-BOOL audio_Display3D(void);
+bool audio_Display3D(void);
 UWORD audio_GetScreenWidth(void);
-BOOL audio_GetIDFromStr(char* pWavStr, SDWORD* piID);
+bool audio_GetIDFromStr(char* pWavStr, SDWORD* piID);

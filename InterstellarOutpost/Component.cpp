@@ -27,7 +27,7 @@
 #define GetRadius(x) ((x)->sradius)
 
 void unsetMatrix(void);
-void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, BOOL RotXYZ);
+void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, bool RotXYZ);
 
 #define MAX_GROUP_SIZE	10
 
@@ -41,13 +41,13 @@ void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, BOOL Ro
 UDWORD droidScale = 100;
 void displayComponentTemplate(DROID_TEMPLATE* psTemplate);
 //void displayComponentObject(BASE_OBJECT *psObj);
-static void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton);
+static void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton);
 static iIMDShape* getLeftPropulsionIMD(DROID* psDroid);
 static iIMDShape* getRightPropulsionIMD(DROID* psDroid);
 
 static UDWORD getStructureHeight(STRUCTURE* psStructure);
 
-BOOL leftFirst;
+bool leftFirst;
 
 SDWORD droidLightLevel = 224;
 UDWORD lightInterval = 15;
@@ -59,14 +59,14 @@ uint8_t PlayerColour[MAX_PLAYERS];// = {0,1,2,3,4,5,6,7}
 
 // Colour Lookups
 // use col = MAX_PLAYERS for anycolour (see multiint.c)
-BOOL setPlayerColour(UDWORD player, UDWORD col)
+bool setPlayerColour(UDWORD player, UDWORD col)
 {
   if (player > MAX_PLAYERS || col > MAX_PLAYERS)
   {
     Fatal ("setplayercolour: wrong values");
   }
   PlayerColour[static_cast<uint8_t>(player)] = static_cast<uint8_t>(col);
-  return TRUE;
+  return true;
 }
 
 uint8_t getPlayerColour(UDWORD pl) { return PlayerColour[pl]; }
@@ -95,7 +95,7 @@ void updateLightLevels(void)
 
 void SetBSPObjectRot(SDWORD Yaw, SDWORD Pitch);
 
-void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, BOOL RotXYZ)
+void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, bool RotXYZ)
 {
   iVector BSPCameraPos;
   OBJPOS Camera = {0, 0, 0};
@@ -235,20 +235,20 @@ UDWORD getStructureStatHeight(STRUCTURE_STATS* psStat)
   return 0;
 }
 
-void displayIMDButton(iIMDShape* IMDShape, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale)
+void displayIMDButton(iIMDShape* IMDShape, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale)
 {
   iVector TmpCamPos = {0, 0, 0};
 
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
 
-  Renderer::SetFogEnabled(FALSE);
+  Renderer::SetFogEnabled(false);
   pie_Draw3DShape(IMDShape, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
                   0); // ajl changed 0 to selectedPlayer
   unsetMatrix();
 }
 
-void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale)
+void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale)
 {
   iIMDShape *baseImd, *strImd, *mountImd, *weaponImd;
   UDWORD nWeaponStat;
@@ -328,7 +328,7 @@ void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* 
   unsetMatrix();
 }
 
-void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* Rotation, iVector* Position, BOOL RotXYZ,
+void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* Rotation, iVector* Position, bool RotXYZ,
                                 SDWORD scale)
 {
   iVector TmpCamPos = {0, 0, 0};
@@ -407,7 +407,7 @@ void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* 
 
 // Render a component given a BASE_STATS structure.
 //
-void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale)
+void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale)
 {
   iIMDShape* ComponentIMD = nullptr;
   iIMDShape* MountIMD = nullptr;
@@ -442,7 +442,7 @@ void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector* Positi
 
 // Render a research item given a BASE_STATS structure.
 //
-void displayResearchButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale)
+void displayResearchButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale)
 {
   iIMDShape* ResearchIMD = ((RESEARCH*)Stat)->pIMD;
   iIMDShape* MountIMD = ((RESEARCH*)Stat)->pIMD2;
@@ -462,7 +462,7 @@ void displayResearchButton(BASE_STATS* Stat, iVector* Rotation, iVector* Positio
 
 // Render a composite droid given a DROID_TEMPLATE structure.
 //
-void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale)
+void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale)
 {
   static DROID Droid = {};	// Made static to reduce stack usage.
   iVector mountRotation = {0, 0, 0};
@@ -476,9 +476,9 @@ void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotatio
   SDWORD difference = Rotation->y % 360;
 
   if ((difference > 0 && difference < 180) || difference < -180)
-    leftFirst = FALSE;
+    leftFirst = false;
   else
-    leftFirst = TRUE;
+    leftFirst = true;
 
   droidSetBits(psTemplate, &Droid);
   Droid.player = static_cast<uint8_t>(selectedPlayer);
@@ -486,14 +486,14 @@ void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotatio
   Droid.x = Droid.y = Droid.z = 0;	// important for psx stuff ...
 
   //draw multi component object as a button object
-  displayCompObj((BASE_OBJECT*)&Droid, &mountRotation, TRUE);
+  displayCompObj((BASE_OBJECT*)&Droid, &mountRotation, true);
 
   unsetMatrix();
 }
 
 // Render a composite droid given a DROID structure.
 //
-void displayComponentButtonObject(DROID* psDroid, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale)
+void displayComponentButtonObject(DROID* psDroid, iVector* Rotation, iVector* Position, bool RotXYZ, SDWORD scale)
 {
   SDWORD difference;
   iVector mountRotation = {0, 0, 0};
@@ -506,13 +506,13 @@ void displayComponentButtonObject(DROID* psDroid, iVector* Rotation, iVector* Po
   difference = Rotation->y % 360;
 
   if ((difference > 0 && difference < 180) || difference < -180)
-    leftFirst = FALSE;
+    leftFirst = false;
   else
-    leftFirst = TRUE;
+    leftFirst = true;
 
   // And render the composite object.
   //draw multi component object as a button object
-  displayCompObj((BASE_OBJECT*)psDroid, &mountRotation, TRUE);
+  displayCompObj((BASE_OBJECT*)psDroid, &mountRotation, true);
 
   unsetMatrix();
 }
@@ -529,9 +529,9 @@ void displayComponentObject(BASE_OBJECT* psObj)
   SDWORD difference = (worldAngle - psObj->direction);
 
   if ((difference > 0 && difference < 180) || difference < -180)
-    leftFirst = FALSE;
+    leftFirst = false;
   else
-    leftFirst = TRUE;
+    leftFirst = true;
 
   /* Push the matrix */
   Transform::Push();
@@ -585,12 +585,12 @@ void displayComponentObject(BASE_OBJECT* psObj)
     position.y = psDroid->z + rand() % 8;
     position.z = psDroid->y + DROID_EMP_SPREAD;
     effectGiveAuxVar(90 + rand() % 20);
-    addEffect(&position, EFFECT_EXPLOSION, EXPLOSION_TYPE_PLASMA, FALSE, nullptr, 0);
+    addEffect(&position, EFFECT_EXPLOSION, EXPLOSION_TYPE_PLASMA, false, nullptr, 0);
   }
 
   if (godMode || (psDroid->visible[selectedPlayer] == UBYTE_MAX))
   //ingame not button object
-    displayCompObj(psObj, &mountRotation, FALSE);
+    displayCompObj(psObj, &mountRotation, false);
   else
   {
     // make sure it's not over water.
@@ -612,7 +612,7 @@ void displayComponentObject(BASE_OBJECT* psObj)
 }
 
 /* Assumes matrix context is already set */
-void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
+void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
 {
   iVector null;
   iPoint screenCoords;
@@ -682,7 +682,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
     if (psDroid->droidType == DROID_PERSON)
     {
       /* draw body if not animating */
-      if (psDroid->psCurAnim == nullptr || psDroid->psCurAnim->bVisible == FALSE)
+      if (psDroid->psCurAnim == nullptr || psDroid->psCurAnim->bVisible == false)
       {
         scaleMatrix(75);
         pie_Draw3DShape(psShape, 0, psDroid->player - 6, brightness, specular, pieFlag, iPieData);
@@ -691,7 +691,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
     else if (cyborgDroid(psDroid))
     {
       /* draw body if cyborg not animating */
-      if (psDroid->psCurAnim == nullptr || psDroid->psCurAnim->bVisible == FALSE)
+      if (psDroid->psCurAnim == nullptr || psDroid->psCurAnim->bVisible == false)
         pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
     }
     else
@@ -1042,9 +1042,9 @@ void destroyFXDroid(DROID* psDroid)
         break;
     }
     if (psImd)
-      addEffect(&pos, EFFECT_GRAVITON, GRAVITON_TYPE_EMITTING_DR, TRUE, psImd, getPlayerColour(psDroid->player));
+      addEffect(&pos, EFFECT_GRAVITON, GRAVITON_TYPE_EMITTING_DR, true, psImd, getPlayerColour(psDroid->player));
     else
-      addEffect(&pos, EFFECT_GRAVITON, GRAVITON_TYPE_EMITTING_DR, TRUE, getRandomDebrisImd(), 0);
+      addEffect(&pos, EFFECT_GRAVITON, GRAVITON_TYPE_EMITTING_DR, true, getRandomDebrisImd(), 0);
   }
 }
 
@@ -1080,10 +1080,10 @@ void compPersonToBits(DROID* psDroid)
   /* Tell about player colour */
   UDWORD col = getPlayerColour(psDroid->player);
 
-  addEffect(&position, EFFECT_GRAVITON, GRAVITON_TYPE_GIBLET, TRUE, headImd, col);
-  addEffect(&position, EFFECT_GRAVITON, GRAVITON_TYPE_GIBLET, TRUE, legsImd, col);
-  addEffect(&position, EFFECT_GRAVITON, GRAVITON_TYPE_GIBLET, TRUE, armImd, col);
-  addEffect(&position, EFFECT_GRAVITON, GRAVITON_TYPE_GIBLET, TRUE, bodyImd, col);
+  addEffect(&position, EFFECT_GRAVITON, GRAVITON_TYPE_GIBLET, true, headImd, col);
+  addEffect(&position, EFFECT_GRAVITON, GRAVITON_TYPE_GIBLET, true, legsImd, col);
+  addEffect(&position, EFFECT_GRAVITON, GRAVITON_TYPE_GIBLET, true, armImd, col);
+  addEffect(&position, EFFECT_GRAVITON, GRAVITON_TYPE_GIBLET, true, bodyImd, col);
 }
 
 iIMDShape* getLeftPropulsionIMD(DROID* psDroid)

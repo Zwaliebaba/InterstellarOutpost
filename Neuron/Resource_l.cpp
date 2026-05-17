@@ -158,7 +158,7 @@ char aText[TEXT_BUFFERS][YYLMAX];		// No longer static ... lets use this area gl
 static UDWORD currText = 0;
 
 // Note if we are in a comment
-static BOOL inComment = FALSE;
+static bool inComment = false;
 
 /* Pointer to the input buffer */
 static uint8_t* pInputBuffer = nullptr;
@@ -435,14 +435,14 @@ res__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2"
       break;
     case 9:
       {
-        inComment = TRUE;
+        inComment = true;
         BEGIN COMMENT;
       }
       break;
     case 10:
     case 11:
       {
-        inComment = FALSE;
+        inComment = false;
         BEGIN 0;
       }
       break;
@@ -518,7 +518,7 @@ void resSetInputBuffer(uint8_t* pBuffer, UDWORD size)
 
   /* Reset the lexer incase it's been used before */
   res__reset();
-  inComment = FALSE;
+  inComment = false;
 }
 
 void resGetErrorData(int* pLine, char** ppText)

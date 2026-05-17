@@ -26,7 +26,7 @@ struct W_BUTTON : public WIDGET
 };
 
 /* Create a button widget data structure */
-BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit);
+bool buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit);
 
 /* Free the memory used by a button */
 void buttonFree(W_BUTTON* psWidget);

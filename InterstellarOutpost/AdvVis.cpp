@@ -14,7 +14,7 @@ UDWORD avConsidered;
 UDWORD avCalculated;
 UDWORD avIgnored;
 
-BOOL bRevealActive = FALSE;
+bool bRevealActive = false;
 
 void avInformOfChange(SDWORD x, SDWORD y);
 void avUpdateTiles(void);
@@ -22,7 +22,7 @@ void processAVTile(UDWORD x, UDWORD y);
 UDWORD avGetObjLightLevel(BASE_OBJECT* psObj, UDWORD origLevel);
 void avGetStats(UDWORD* considered, UDWORD* ignored, UDWORD* calculated);
 
-void avSetStatus(BOOL var) { bRevealActive = var; }
+void avSetStatus(bool var) { bRevealActive = var; }
 
 void avInformOfChange(SDWORD x, SDWORD y)
 {
@@ -44,7 +44,7 @@ void avInformOfChange(SDWORD x, SDWORD y)
     {
       /* tile is off the gird, so force to maximum and finish */
       psTile->level = psTile->illumination;
-      psTile->bMaxed = TRUE;
+      psTile->bMaxed = true;
     }
   }
 }
@@ -102,7 +102,7 @@ void processAVTile(UDWORD x, UDWORD y)
   if (newLevel >= psTile->illumination)
   {
     psTile->level = psTile->illumination;
-    psTile->bMaxed = TRUE;
+    psTile->bMaxed = true;
   }
   else
     psTile->level = static_cast<uint8_t>(newLevel);
@@ -126,9 +126,9 @@ void avGetStats(UDWORD* considered, UDWORD* ignored, UDWORD* calculated)
   *calculated = avCalculated;
 }
 
-BOOL getRevealStatus(void) { return (bRevealActive); }
+bool getRevealStatus(void) { return (bRevealActive); }
 
-void setRevealStatus(BOOL val) { bRevealActive = val; }
+void setRevealStatus(bool val) { bRevealActive = val; }
 
 void preProcessVisibility(void)
 {
@@ -138,13 +138,13 @@ void preProcessVisibility(void)
       MAPTILE* psTile = mapTile(i, j);
       if (TEST_TILE_VISIBLE(selectedPlayer, psTile))
       {
-        psTile->bMaxed = TRUE;
+        psTile->bMaxed = true;
         psTile->level = psTile->illumination;
       }
       else
       {
         psTile->level = UBYTE_MAX;
-        psTile->bMaxed = FALSE;
+        psTile->bMaxed = false;
       }
     }
 }

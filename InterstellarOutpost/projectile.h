@@ -28,19 +28,19 @@ extern UDWORD selectedPlayer;
 // how much damaga a second an object takes when it is burning
 #define BURN_DAMAGE	15
 
-BOOL proj_InitSystem(void);
+bool proj_InitSystem(void);
 void proj_UpdateAll(void);
-BOOL proj_Shutdown(void);
+bool proj_Shutdown(void);
 
 PROJ_OBJECT* proj_GetFirst(void);
 PROJ_OBJECT* proj_GetNext(void);
 
 void proj_FreeAllProjectiles(void);
-BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player, UDWORD tarX, UDWORD tarY, UDWORD tarZ, BASE_OBJECT* psTarget,
-                         BOOL bVisible);
+bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player, UDWORD tarX, UDWORD tarY, UDWORD tarZ, BASE_OBJECT* psTarget,
+                         bool bVisible);
 
 // return whether a weapon is direct or indirect
-BOOL proj_Direct(WEAPON_STATS* psStats);
+bool proj_Direct(WEAPON_STATS* psStats);
 
 // return the maximum range for a weapon
 SDWORD proj_GetLongRange(WEAPON_STATS* psStats, SDWORD dz);
@@ -80,9 +80,9 @@ SDWORD proj_GetLongRange(WEAPON_STATS* psStats, SDWORD dz);
 )														
 */
 UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* psTarget);
-BOOL gfxVisible(PROJ_OBJECT* psObj);
+bool gfxVisible(PROJ_OBJECT* psObj);
 
-BOOL justBeenHitByEW(BASE_OBJECT* psObj);
+bool justBeenHitByEW(BASE_OBJECT* psObj);
 void objectShimmy(BASE_OBJECT* psObj);
 
 

@@ -46,7 +46,7 @@ void resDoResLoadCallback()
 }
 
 /* Initialize the resource module */
-BOOL resInitialize(void)
+bool resInitialize(void)
 {
   ASSERT_TEXT(psResTypes == NULL, "resInitialize: resource module hasn't been shut down??");
   psResTypes = nullptr;
@@ -60,7 +60,7 @@ BOOL resInitialize(void)
 
   ResetBinaryResourceTypeCount();		//Reset the binary types
 
-  return TRUE;
+  return true;
 }
 
 /* Shutdown the resource module */
@@ -77,7 +77,7 @@ void resShutDown(void)
 void resSetBaseDir(char* pResDir) { strncpy(aResDir, pResDir, FILE_MAXCHAR - 1); }
 
 /* Parse the res file */
-BOOL resLoad(const char* pResFile, SDWORD blockID, uint8_t* pLoadBuffer, SDWORD bufferSize)
+bool resLoad(const char* pResFile, SDWORD blockID, uint8_t* pLoadBuffer, SDWORD bufferSize)
 {
   uint8_t* pBuffer;
   UDWORD size;
@@ -92,21 +92,21 @@ BOOL resLoad(const char* pResFile, SDWORD blockID, uint8_t* pLoadBuffer, SDWORD 
 
   // Load the RES file
   if (!LoadWRF(pResFile, &pBuffer, &size))
-    return FALSE;
+    return false;
 
   // and parse it
   resSetInputBuffer(pBuffer, size);
   if (res_parse() != 0)
-    return FALSE;
+    return false;
 
   ReleaseWRF(&pBuffer);
 
-  return TRUE;
+  return true;
 }
 
 
 /* Allocate a RES_TYPE structure */
-static BOOL resAlloc(const char* pType, RES_TYPE** ppsFunc)
+static bool resAlloc(const char* pType, RES_TYPE** ppsFunc)
 {
   RES_TYPE* psT;
 
@@ -133,17 +133,17 @@ static BOOL resAlloc(const char* pType, RES_TYPE** ppsFunc)
 
   *ppsFunc = psT;
 
-  return TRUE;
+  return true;
 }
 
 
 /* Add a buffer load function for a file type */
-BOOL resAddBufferLoad(const char* pType, RES_BUFFERLOAD buffLoad, RES_FREE release)
+bool resAddBufferLoad(const char* pType, RES_BUFFERLOAD buffLoad, RES_FREE release)
 {
   RES_TYPE* psT;
 
   if (!resAlloc(pType, &psT))
-    return FALSE;
+    return false;
 
   psT->buffLoad = buffLoad;
   psT->fileLoad = nullptr;
@@ -152,16 +152,16 @@ BOOL resAddBufferLoad(const char* pType, RES_BUFFERLOAD buffLoad, RES_FREE relea
   psT->psNext = psResTypes;
   psResTypes = psT;
 
-  return TRUE;
+  return true;
 }
 
 /* Add a file name load function for a file type */
-BOOL resAddFileLoad(const char* pType, RES_FILELOAD fileLoad, RES_FREE release)
+bool resAddFileLoad(const char* pType, RES_FILELOAD fileLoad, RES_FREE release)
 {
   RES_TYPE* psT;
 
   if (!resAlloc(pType, &psT))
-    return FALSE;
+    return false;
 
   psT->buffLoad = nullptr;
   psT->fileLoad = fileLoad;
@@ -170,7 +170,7 @@ BOOL resAddFileLoad(const char* pType, RES_FILELOAD fileLoad, RES_FREE release)
   psT->psNext = psResTypes;
   psResTypes = psT;
 
-  return TRUE;
+  return true;
 }
 
 
@@ -206,7 +206,7 @@ UDWORD GetLastHashName(void) { return (LastHashName); }
 void SetLastHashName(UDWORD HashName) { LastHashName = HashName; }
 
 // load a file from disk into a fixed memory buffer
-BOOL resLoadFromDisk(char* pFileName, uint8_t** ppBuffer, UDWORD* pSize)
+bool resLoadFromDisk(char* pFileName, uint8_t** ppBuffer, UDWORD* pSize)
 {
   DWORD bytesRead;
 
@@ -228,7 +228,7 @@ BOOL resLoadFromDisk(char* pFileName, uint8_t** ppBuffer, UDWORD* pSize)
   }
 
   // load the file into the buffer
-  BOOL retVal = ReadFile(hFile, pFileBuffer, *pSize, &bytesRead, nullptr);
+  bool retVal = ReadFile(hFile, pFileBuffer, *pSize, &bytesRead, nullptr);
   if (!retVal || *pSize != bytesRead)
   {
     Fatal("Couldn't read data from {}\n{}", pFileName, winErrorToString(GetLastError()));
@@ -241,7 +241,7 @@ BOOL resLoadFromDisk(char* pFileName, uint8_t** ppBuffer, UDWORD* pSize)
     Fatal("Couldn't close {}\n{}", pFileName, winErrorToString(GetLastError()));
   }
 
-  return TRUE;
+  return true;
 }
 
 // Structure for each file currently in use in the resource  ... probably only going to be one ... but we will handle upto MAXLOADEDRESOURCE
@@ -276,14 +276,14 @@ SDWORD FindEmptyResourceFile(void)
 }
 
 // Get a resource data file ... either loads it or just returns a pointer
-BOOL RetreiveResourceFile(char* ResourceName, RESOURCEFILE** NewResource)
+bool RetreiveResourceFile(char* ResourceName, RESOURCEFILE** NewResource)
 {
   UDWORD size;
   uint8_t* pBuffer;
 
   SDWORD ResID = FindEmptyResourceFile();
   if (ResID == -1)
-    return (FALSE);		// all resource files are full
+    return (false);		// all resource files are full
 
   RESOURCEFILE* ResData = &LoadedResourceFiles[ResID];
   *NewResource = ResData;
@@ -294,18 +294,18 @@ BOOL RetreiveResourceFile(char* ResourceName, RESOURCEFILE** NewResource)
     ResData->type = RESFILETYPE_PC_SBL;
     ResData->size = size;
     ResData->pBuffer = pBuffer;
-    return (TRUE);
+    return (true);
   }
 
 
   // This is needed for files that do not fit in the WDG cache ... (VAB file for example)
   if (!loadFile(ResourceName, &pBuffer, &size))
-    return FALSE;
+    return false;
 
   ResData->type = RESFILETYPE_LOADED;
   ResData->size = size;
   ResData->pBuffer = pBuffer;
-  return (TRUE);
+  return (true);
 }
 
 // Free up the file depending on what type it is
@@ -356,7 +356,7 @@ void resDataInit(RES_DATA* psRes, const char* DebugName, UDWORD DataIDHash, void
 #ifndef FINALBUILD		// dont want this in final psx version
 
 /* Call the load function for a file */
-BOOL resLoadFile(const char* pType, char* pFile)
+bool resLoadFile(const char* pType, char* pFile)
 {
   RES_TYPE* psT;
   //	uint8_t		*pBuffer;
@@ -365,11 +365,11 @@ BOOL resLoadFile(const char* pType, char* pFile)
   RES_DATA* psRes;
   char aFileName[FILE_MAXCHAR];
 
-  BOOL loadresource = TRUE;
+  bool loadresource = true;
   if (resPreLoadCallback)
     loadresource = resPreLoadCallback(pType, pFile, aCurrResDir);
 
-  if (loadresource == TRUE)
+  if (loadresource == true)
   {
     UDWORD HashedType = HashString(pType);
 
@@ -380,7 +380,7 @@ BOOL resLoadFile(const char* pType, char* pFile)
     if (psT == nullptr)
     {
       Fatal("resLoadFile: Unknown type: {}", pType);
-      return FALSE;
+      return false;
     }
 
     UDWORD HashedName = HashStringIgnoreCase(pFile);
@@ -391,7 +391,7 @@ BOOL resLoadFile(const char* pType, char* pFile)
 
         // assume that they are actually both the same and silently fail
         // lovely little hack to allow some files to be loaded from disk (believe it or not!).
-        return TRUE;
+        return true;
       }
 
     // Create the file name
@@ -421,15 +421,15 @@ BOOL resLoadFile(const char* pType, char* pFile)
     {
       RESOURCEFILE* Resource;
 
-      BOOL Result = RetreiveResourceFile(aFileName, &Resource);
-      if (Result == FALSE)
+      bool Result = RetreiveResourceFile(aFileName, &Resource);
+      if (Result == false)
       {
         Fatal("resLoadFile: Unable to retreive resource - {}", aFileName);
       }
 
       // Now process the buffer data
       if (!psT->buffLoad((const char*)Resource->pBuffer, Resource->size, &pData))
-        return FALSE;
+        return false;
 
       FreeResourceFile(Resource);
 
@@ -440,14 +440,14 @@ BOOL resLoadFile(const char* pType, char* pFile)
 		{
 			if (!psT->fileLoad(aFileName, &pData))
 			{
-				return FALSE;
+				return false;
 			}
 		}
 #endif
     else
     {
       Fatal("resLoadFile:  No load functions for this type ({})\n", pType);
-      return FALSE;
+      return false;
     }
 
     // Set up the resource structure if there is something to store
@@ -467,7 +467,7 @@ BOOL resLoadFile(const char* pType, char* pFile)
       psT->psRes = psRes;
     }
   }
-  return TRUE;
+  return true;
 }
 #endif	// ifndef FINALBUILD
 
@@ -541,7 +541,7 @@ void* resGetData(const char* pType, const char* pID)
   return resGetResDataPointer(psRes);
 }
 
-BOOL resGetHashfromData(const char* pType, void* pData, UDWORD* pHash)
+bool resGetHashfromData(const char* pType, void* pData, UDWORD* pHash)
 {
   RES_TYPE* psT;
   RES_DATA* psRes;
@@ -570,11 +570,11 @@ BOOL resGetHashfromData(const char* pType, void* pData, UDWORD* pHash)
 
   *pHash = psRes->HashedID;
 
-  return TRUE;
+  return true;
 }
 
 /* Simply returns true if a resource is present */
-BOOL resPresent(const char* pType, const char* pID)
+bool resPresent(const char* pType, const char* pID)
 {
   RES_TYPE* psT;
   RES_DATA* psRes;
@@ -588,7 +588,7 @@ BOOL resPresent(const char* pType, const char* pID)
 
   /* Bow out if unrecognised type */
   if (psT == nullptr)
-    return FALSE;
+    return false;
 
   UDWORD HashedID = HashStringIgnoreCase(pID);
   for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
@@ -598,9 +598,9 @@ BOOL resPresent(const char* pType, const char* pID)
 
   /* Did we find it? */
   if (psRes != nullptr)
-    return (TRUE);
+    return (true);
 
-  return (FALSE);
+  return (false);
 }
 
 /* Release all the resources currently loaded and the resource load functions */
@@ -622,7 +622,7 @@ void resReleaseAll(void)
       if (psT->release != nullptr)
         psT->release(resGetResDataPointer(psRes));
       else
-        ASSERT_TEXT(FALSE,"resReleaseAll: NULL release function");
+        ASSERT_TEXT(false,"resReleaseAll: NULL release function");
       psNRes = psRes->psNext;
       free(psRes);
     }
@@ -657,7 +657,7 @@ void resReleaseBlockData(SDWORD blockID)
         if (psT->release != nullptr)
           psT->release(resGetResDataPointer(psRes));
         else
-          ASSERT_TEXT(FALSE,"resReleaseAllData: NULL release function");
+          ASSERT_TEXT(false,"resReleaseAllData: NULL release function");
 
         psNRes = psRes->psNext;
         free(psRes);
@@ -698,7 +698,7 @@ void resReleaseAllData(void)
       if (psT->release != nullptr)
         psT->release(resGetResDataPointer(psRes));
       else
-        ASSERT_TEXT(FALSE,"resReleaseAllData: NULL release function");
+        ASSERT_TEXT(false,"resReleaseAllData: NULL release function");
 
       psNRes = psRes->psNext;
       free(psRes);
@@ -710,9 +710,9 @@ void resReleaseAllData(void)
 
 #ifndef FINALBUILD	// don't allow wrfs in final build
 
-BOOL LoadWRF(const char* pResFile, uint8_t** pBuffer, UDWORD* size)
+bool LoadWRF(const char* pResFile, uint8_t** pBuffer, UDWORD* size)
 {
-  return (loadFile2(pResFile, pBuffer, size,TRUE));		// on the PC (and now the PSX) we just allocate the memory 
+  return (loadFile2(pResFile, pBuffer, size,true));		// on the PC (and now the PSX) we just allocate the memory 
 }
 
 static void ReleaseWRF(uint8_t** pBuffer)

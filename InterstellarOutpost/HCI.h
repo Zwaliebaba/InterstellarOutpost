@@ -292,14 +292,14 @@ extern iIMDShape* pNewDesignIMD;
 extern uint8_t* DisplayBuffer;
 extern SDWORD displayBufferSize;
 
-extern BOOL ClosingMessageView;
-extern BOOL ClosingIntelMap;
-extern BOOL ClosingTrans;
-extern BOOL ClosingTransCont;
-extern BOOL ClosingTransDroids;
+extern bool ClosingMessageView;
+extern bool ClosingIntelMap;
+extern bool ClosingTrans;
+extern bool ClosingTransCont;
+extern bool ClosingTransDroids;
 
 /* Initialize the in game interface */
-BOOL intInitialize(void);
+bool intInitialize(void);
 
 /* Shut down the in game interface */
 void intShutDown(void);
@@ -325,7 +325,7 @@ INT_RETVAL intRunWidgets(void);
 void intDisplayWidgets(void);
 
 /* Add the reticule widgets to the widget screen */
-BOOL intAddReticule(void);
+bool intAddReticule(void);
 void intRemoveReticule(void);
 
 /* Set the map view point to the world coordinates x,y */
@@ -353,9 +353,9 @@ void intObjectSelected(BASE_OBJECT* psObj);
 
 // add the construction interface if a constructor droid is selected
 void intConstructorSelected(DROID* psDroid);
-BOOL intBuildSelectMode(void);
-BOOL intDemolishSelectMode(void);
-BOOL intBuildMode(void);
+bool intBuildSelectMode(void);
+bool intDemolishSelectMode(void);
+bool intBuildMode(void);
 
 // add the construction interface if a constructor droid is selected
 void intCommanderSelected(DROID* psDroid);
@@ -370,13 +370,13 @@ void addIntelScreen(void);
 void intSetShadowPower(UDWORD quantity);
 
 /* Reset the widget screen to just the reticule */
-void intResetScreen(BOOL NoAnim);
+void intResetScreen(bool NoAnim);
 
 /* Refresh icons on the interface, without disturbing the layout. i.e. smartreset*/
 void intRefreshScreen(void);
 
 /* Add the options widgets to the widget screen */
-BOOL intAddOptions(void);
+bool intAddOptions(void);
 
 /* Remove the stats widgets from the widget screen */
 void intRemoveStats(void);
@@ -388,7 +388,7 @@ void intRemoveStatsNoAnim(void);
 ObjectList<STRUCTURE> &interfaceStructList(void);
 
 //sets up the Transporter Screen as far as the interface is concerned
-void addTransporterInterface(DROID* psSelected, BOOL onMission);
+void addTransporterInterface(DROID* psSelected, bool onMission);
 
 /*causes a reticule button to start flashing*/
 void flashReticuleButton(UDWORD buttonID);
@@ -406,7 +406,7 @@ void intShowPowerBar(void);
 void forceHidePowerBar(void);
 
 /* Add the Proximity message buttons */
-BOOL intAddProximityButton(PROXIMITY_DISPLAY* psProxDisp, UDWORD inc);
+bool intAddProximityButton(PROXIMITY_DISPLAY* psProxDisp, UDWORD inc);
 
 /*Remove a Proximity Button - when the message is deleted*/
 void intRemoveProximityButton(PROXIMITY_DISPLAY* psProxDisp);
@@ -415,14 +415,14 @@ void intRemoveProximityButton(PROXIMITY_DISPLAY* psProxDisp);
 void setKeyButtonMapping(UDWORD val);
 
 STRUCTURE* intFindAStructure(void);
-STRUCTURE* intGotoNextStructureType(UDWORD structType, BOOL JumpTo, BOOL CancelDrive);
-DROID* intGotoNextDroidType(DROID* CurrDroid, UDWORD droidType, BOOL AllowGroup);
+STRUCTURE* intGotoNextStructureType(UDWORD structType, bool JumpTo, bool CancelDrive);
+DROID* intGotoNextDroidType(DROID* CurrDroid, UDWORD droidType, bool AllowGroup);
 
 /*Checks to see if there are any research topics to do and flashes the button*/
 void intCheckResearchButton(void);
 
 // see if a reticule button is enabled
-BOOL intCheckReticuleButEnabled(UDWORD id);
+bool intCheckReticuleButEnabled(UDWORD id);
 
 //access function for selected object in the interface
 BASE_OBJECT* getCurrentSelected(void);
@@ -432,10 +432,10 @@ void intResetPreviousObj(void);
 
 void HandleClosingWindows(void);
 
-BOOL intIsRefreshing(void);
+bool intIsRefreshing(void);
 
-void intReopenBuild(BOOL reopen);
-BOOL intGetReopenBuild(void);
+void intReopenBuild(bool reopen);
+bool intGetReopenBuild(void);
 
 void intDemolishCancel(void);
 

@@ -18,45 +18,45 @@
 #include "research.h"
 
 // Add a droid to a group
-BOOL scrGroupAddDroid(void)
+bool scrGroupAddDroid(void)
 {
   DROID_GROUP* psGroup;
   DROID* psDroid;
 
   if (!stackPopParams(2, ST_GROUP, &psGroup, ST_DROID, &psDroid))
-    return FALSE;
+    return false;
 
   if (psDroid == nullptr)
-    return FALSE;
+    return false;
   if (psDroid->droidType == DROID_COMMAND)
   {
     Fatal("scrGroupAdd: cannot add a command droid to a group");
-    return FALSE;
+    return false;
   }
   if (psDroid->droidType == DROID_TRANSPORTER)
   {
     Fatal("scrGroupAdd: cannot add a transporter to a group");
-    return FALSE;
+    return false;
   }
 
   grpJoin(psGroup, psDroid);
 
-  return TRUE;
+  return true;
 }
 
 // Add droids in an area to a group
-BOOL scrGroupAddArea(void)
+bool scrGroupAddArea(void)
 {
   DROID_GROUP* psGroup;
   SDWORD x1, y1, x2, y2, player;
 
   if (!stackPopParams(6, ST_GROUP, &psGroup, VAL_INT, &player, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
-    return FALSE;
+    return false;
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
     Fatal("scrGroupAddArea: invalid player");
-    return FALSE;
+    return false;
   }
 
   DBP0(("groupAddArea: player %d (%d,%d) -> (%d,%d)\n", player, x1,y1,x2,y2));
@@ -70,22 +70,22 @@ BOOL scrGroupAddArea(void)
       grpJoin(psGroup, psDroid);
   }
 
-  return TRUE;
+  return true;
 }
 
 // Add groupless droids in an area to a group
-BOOL scrGroupAddAreaNoGroup(void)
+bool scrGroupAddAreaNoGroup(void)
 {
   DROID_GROUP* psGroup;
   SDWORD x1, y1, x2, y2, player;
 
   if (!stackPopParams(6, ST_GROUP, &psGroup, VAL_INT, &player, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
-    return FALSE;
+    return false;
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
     Fatal("scrGroupAddAreaNoGroup: invalid player");
-    return FALSE;
+    return false;
   }
 
   for (DROID* psDroid : apsDroidLists[player])
@@ -96,17 +96,17 @@ BOOL scrGroupAddAreaNoGroup(void)
       grpJoin(psGroup, psDroid);
   }
 
-  return TRUE;
+  return true;
 }
 
 // Move the droids from one group to another
-BOOL scrGroupAddGroup(void)
+bool scrGroupAddGroup(void)
 {
   DROID_GROUP *psTo, *psFrom;
   DROID* psNext;
 
   if (!stackPopParams(2, ST_GROUP, &psTo, ST_GROUP, &psFrom))
-    return FALSE;
+    return false;
 
   for (DROID* psDroid = psFrom->psList; psDroid; psDroid = psNext)
   {
@@ -114,41 +114,41 @@ BOOL scrGroupAddGroup(void)
     grpJoin(psTo, psDroid);
   }
 
-  return TRUE;
+  return true;
 }
 
 // check if a droid is a member of a group
-BOOL scrGroupMember(void)
+bool scrGroupMember(void)
 {
   DROID_GROUP* psGroup;
   DROID* psDroid;
-  BOOL retval;
+  bool retval;
 
   if (!stackPopParams(2, ST_GROUP, &psGroup, ST_DROID, &psDroid))
-    return FALSE;
+    return false;
 
   if (psDroid == nullptr)
-    return FALSE;
+    return false;
 
   if (psDroid->psGroup == psGroup)
-    retval = TRUE;
+    retval = true;
   else
-    retval = FALSE;
+    retval = false;
 
   if (!stackPushResult(VAL_BOOL, retval))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // returns number of idle droids in a group.
-BOOL scrIdleGroup(void)
+bool scrIdleGroup(void)
 {
   DROID_GROUP* psGroup;
   UDWORD count = 0;
 
   if (!stackPopParams(1, ST_GROUP, &psGroup))
-    return FALSE;
+    return false;
 
   for (DROID* psDroid = psGroup->psList; psDroid; psDroid = psDroid->psGrpNext)
   {
@@ -157,8 +157,8 @@ BOOL scrIdleGroup(void)
   }
 
   if (!stackPushResult(VAL_INT, count))
-    return FALSE;
-  return TRUE;
+    return false;
+  return true;
 }
 
 // variables for the group iterator
@@ -166,32 +166,32 @@ DROID_GROUP* psScrIterateGroup;
 DROID* psScrIterateGroupDroid;
 
 // initialise iterating a groups members
-BOOL scrInitIterateGroup(void)
+bool scrInitIterateGroup(void)
 {
   DROID_GROUP* psGroup;
 
   if (!stackPopParams(1, ST_GROUP, &psGroup))
-    return FALSE;
+    return false;
 
   psScrIterateGroup = psGroup;
   psScrIterateGroupDroid = psGroup->psList;
 
-  return TRUE;
+  return true;
 }
 
 // iterate through a groups members
-BOOL scrIterateGroup(void)
+bool scrIterateGroup(void)
 {
   DROID_GROUP* psGroup;
   DROID* psDroid;
 
   if (!stackPopParams(1, ST_GROUP, &psGroup))
-    return FALSE;
+    return false;
 
   if (psGroup != psScrIterateGroup)
   {
     Fatal("scrIterateGroup: invalid group, InitGroupIterate not called?");
-    return FALSE;
+    return false;
   }
 
   if (psScrIterateGroupDroid != nullptr)
@@ -203,232 +203,232 @@ BOOL scrIterateGroup(void)
     psDroid = nullptr;
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (SDWORD)psDroid))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // initialise iterating a cluster
-BOOL scrInitIterateCluster(void)
+bool scrInitIterateCluster(void)
 {
   SDWORD clusterID;
 
   if (!stackPopParams(1, VAL_INT, &clusterID))
-    return FALSE;
+    return false;
 
   clustInitIterate(clusterID);
 
-  return TRUE;
+  return true;
 }
 
 // iterate a cluster
-BOOL scrIterateCluster(void)
+bool scrIterateCluster(void)
 {
   BASE_OBJECT* psObj = clustIterate();
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_BASEOBJECT), (SDWORD)psObj))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // remove a droid from a group
-BOOL scrDroidLeaveGroup(void)
+bool scrDroidLeaveGroup(void)
 {
   DROID* psDroid;
 
   if (!stackPopParams(1, ST_DROID, &psDroid))
-    return FALSE;
+    return false;
 
   if (psDroid->psGroup != nullptr)
     grpLeave(psDroid->psGroup, psDroid);
 
-  return TRUE;
+  return true;
 }
 
 // Give a group an order
-BOOL scrOrderGroup(void)
+bool scrOrderGroup(void)
 {
   DROID_GROUP* psGroup;
   SDWORD order;
 
   if (!stackPopParams(2, ST_GROUP, &psGroup, VAL_INT, &order))
-    return FALSE;
+    return false;
 
   if (order != DORDER_STOP && order != DORDER_RETREAT && order != DORDER_DESTRUCT && order != DORDER_RTR && order != DORDER_RTB &&
     order != DORDER_RUN)
   {
     Fatal("scrOrderGroup: Invalid order");
-    return FALSE;
+    return false;
   }
 
   DBP1(("scrOrderGroup: group %p (%d) order %d\n", psGroup, grpNumMembers(psGroup), order));
   orderGroup(psGroup, static_cast<DROID_ORDER>(order));
 
-  return TRUE;
+  return true;
 }
 
 // Give a group an order to a location
-BOOL scrOrderGroupLoc(void)
+bool scrOrderGroupLoc(void)
 {
   DROID_GROUP* psGroup;
   SDWORD order, x, y;
 
   if (!stackPopParams(4, ST_GROUP, &psGroup, VAL_INT, &order, VAL_INT, &x, VAL_INT, &y))
-    return FALSE;
+    return false;
 
   if (order != DORDER_MOVE && order != DORDER_SCOUT)
   {
     Fatal("scrOrderGroupLoc: Invalid order");
-    return FALSE;
+    return false;
   }
   if (x < 0 || x > static_cast<SDWORD>(mapWidth << TILE_SHIFT) || y < 0 || y > static_cast<SDWORD>(mapHeight << TILE_SHIFT))
   {
     Fatal("scrOrderGroupLoc: Invalid location");
-    return FALSE;
+    return false;
   }
 
   DBP1(("scrOrderGroupLoc: group %p (%d) order %d (%d,%d)\n", psGroup, grpNumMembers(psGroup), order, x,y));
   orderGroupLoc(psGroup, static_cast<DROID_ORDER>(order), static_cast<UDWORD>(x), static_cast<UDWORD>(y));
 
-  return TRUE;
+  return true;
 }
 
 // Give a group an order to an object
-BOOL scrOrderGroupObj(void)
+bool scrOrderGroupObj(void)
 {
   DROID_GROUP* psGroup;
   SDWORD order;
   BASE_OBJECT* psObj;
 
   if (!stackPopParams(3, ST_GROUP, &psGroup, VAL_INT, &order, ST_BASEOBJECT, &psObj))
-    return FALSE;
+    return false;
 
   if (order != DORDER_ATTACK && order != DORDER_HELPBUILD && order != DORDER_DEMOLISH && order != DORDER_REPAIR && order !=
     DORDER_OBSERVE && order != DORDER_EMBARK && order != DORDER_FIRESUPPORT)
   {
     Fatal("scrOrderGroupObj: Invalid order");
-    return FALSE;
+    return false;
   }
 
   DBP1(("scrOrderGroupObj: group %p (%d) order %d,  obj type %d player %d id %d\n", psGroup, grpNumMembers(psGroup), order, psObj->
     type, psObj->player , psObj->id));
   orderGroupObj(psGroup, static_cast<DROID_ORDER>(order), psObj);
 
-  return TRUE;
+  return true;
 }
 
 // Give a droid an order
-BOOL scrOrderDroid(void)
+bool scrOrderDroid(void)
 {
   DROID* psDroid;
   SDWORD order;
 
   if (!stackPopParams(2, ST_DROID, &psDroid, VAL_INT, &order))
-    return FALSE;
+    return false;
 
   if (psDroid == nullptr)
-    return FALSE;
+    return false;
 
   if (order != DORDER_STOP && order != DORDER_RETREAT && order != DORDER_DESTRUCT && order != DORDER_RTR && order != DORDER_RTB &&
     order != DORDER_RUN)
   {
     Fatal("scrOrderUnit: Invalid order");
-    return FALSE;
+    return false;
   }
 
   orderDroid(psDroid, static_cast<DROID_ORDER>(order));
 
-  return TRUE;
+  return true;
 }
 
 // Give a Droid an order to a location
-BOOL scrOrderDroidLoc(void)
+bool scrOrderDroidLoc(void)
 {
   DROID* psDroid;
   SDWORD order, x, y;
 
   if (!stackPopParams(4, ST_DROID, &psDroid, VAL_INT, &order, VAL_INT, &x, VAL_INT, &y))
-    return FALSE;
+    return false;
 
   if (psDroid == nullptr)
-    return FALSE;
+    return false;
 
   if (order != DORDER_MOVE && order != DORDER_SCOUT)
   {
     Fatal("scrOrderUnitLoc: Invalid order");
-    return FALSE;
+    return false;
   }
   if (x < 0 || x > static_cast<SDWORD>(mapWidth << TILE_SHIFT) || y < 0 || y > static_cast<SDWORD>(mapHeight << TILE_SHIFT))
   {
     Fatal("scrOrderUnitLoc: Invalid location");
-    return FALSE;
+    return false;
   }
 
   orderDroidLoc(psDroid, static_cast<DROID_ORDER>(order), static_cast<UDWORD>(x), static_cast<UDWORD>(y));
 
-  return TRUE;
+  return true;
 }
 
 // Give a Droid an order to an object
-BOOL scrOrderDroidObj(void)
+bool scrOrderDroidObj(void)
 {
   DROID* psDroid;
   SDWORD order;
   BASE_OBJECT* psObj;
 
   if (!stackPopParams(3, ST_DROID, &psDroid, VAL_INT, &order, ST_BASEOBJECT, &psObj))
-    return FALSE;
+    return false;
 
   if (psDroid == nullptr || psObj == nullptr)
-    return FALSE;
+    return false;
 
   if (order != DORDER_ATTACK && order != DORDER_HELPBUILD && order != DORDER_DEMOLISH && order != DORDER_REPAIR && order !=
     DORDER_OBSERVE && order != DORDER_EMBARK && order != DORDER_FIRESUPPORT)
   {
     Fatal("scrOrderUnitObj: Invalid order");
-    return FALSE;
+    return false;
   }
 
   orderDroidObj(psDroid, static_cast<DROID_ORDER>(order), psObj);
 
-  return TRUE;
+  return true;
 }
 
 // Give a Droid an order with a stat
-BOOL scrOrderDroidStatsLoc(void)
+bool scrOrderDroidStatsLoc(void)
 {
   DROID* psDroid;
   SDWORD order, x, y, statIndex;
 
   if (!stackPopParams(5, ST_DROID, &psDroid, VAL_INT, &order, ST_STRUCTURESTAT, &statIndex, VAL_INT, &x, VAL_INT, &y))
-    return FALSE;
+    return false;
 
   if (statIndex < 0 || statIndex >= static_cast<SDWORD>(numStructureStats))
   {
     Fatal("scrOrderUnitStatsLoc: invalid structure stat");
-    return FALSE;
+    return false;
   }
   auto psStats = (BASE_STATS*)(asStructureStats + statIndex);
 
   if (psDroid == nullptr)
-    return FALSE;
+    return false;
 
   if (x < 0 || x > static_cast<SDWORD>(mapWidth) * TILE_UNITS || y < 0 || y > static_cast<SDWORD>(mapHeight) * TILE_UNITS)
   {
     Fatal("scrOrderUnitStatsLoc: Invalid location");
-    return FALSE;
+    return false;
   }
 
   if (order != DORDER_BUILD)
   {
     Fatal("scrOrderUnitStatsLoc: Invalid order");
-    return FALSE;
+    return false;
   }
 
   // Don't allow scripts to order structure builds if players structure
   // limit has been reached.
-  if (IsPlayerStructureLimitReached(psDroid->player) == FALSE)
+  if (IsPlayerStructureLimitReached(psDroid->player) == false)
     orderDroidStatsLoc(psDroid, static_cast<DROID_ORDER>(order), psStats, static_cast<UDWORD>(x), static_cast<UDWORD>(y));
   //#ifdef PSX
   //	else {
@@ -436,51 +436,51 @@ BOOL scrOrderDroidStatsLoc(void)
   //#endif
   //	}
 
-  return TRUE;
+  return true;
 }
 
 // set the secondary state for a droid
-BOOL scrSetDroidSecondary(void)
+bool scrSetDroidSecondary(void)
 {
   DROID* psDroid;
   SDWORD sec, state;
 
   if (!stackPopParams(3, ST_DROID, &psDroid, VAL_INT, &sec, VAL_INT, &state))
-    return FALSE;
+    return false;
 
   if (psDroid == nullptr)
-    return FALSE;
+    return false;
 
   secondarySetState(psDroid, static_cast<SECONDARY_ORDER>(sec), static_cast<SECONDARY_STATE>(state));
 
-  return TRUE;
+  return true;
 }
 
 // set the secondary state for a droid
-BOOL scrSetGroupSecondary(void)
+bool scrSetGroupSecondary(void)
 {
   DROID_GROUP* psGroup;
   SDWORD sec, state;
 
   if (!stackPopParams(3, ST_GROUP, &psGroup, VAL_INT, &sec, VAL_INT, &state))
-    return FALSE;
+    return false;
 
   grpSetSecondary(psGroup, static_cast<SECONDARY_ORDER>(sec), static_cast<SECONDARY_STATE>(state));
 
-  return TRUE;
+  return true;
 }
 
 // add a droid to a commander
-BOOL scrCmdDroidAddDroid(void)
+bool scrCmdDroidAddDroid(void)
 {
   DROID *psDroid, *psCommander;
 
   if (!stackPopParams(2, ST_DROID, &psCommander, ST_DROID, &psDroid))
-    return FALSE;
+    return false;
 
   cmdDroidAddDroid(psCommander, psDroid);
 
-  return TRUE;
+  return true;
 }
 
 // store the prefered and ignore targets for the target functions
@@ -488,30 +488,30 @@ UDWORD scrStructPref, scrStructIgnore;
 UDWORD scrDroidPref, scrDroidIgnore;
 
 // reset the structure preferences
-BOOL scrResetStructTargets(void)
+bool scrResetStructTargets(void)
 {
   scrStructPref = 0;
   scrStructIgnore = 0;
 
-  return TRUE;
+  return true;
 }
 
 // reset the droid preferences
-BOOL scrResetDroidTargets(void)
+bool scrResetDroidTargets(void)
 {
   scrDroidPref = 0;
   scrDroidIgnore = 0;
 
-  return TRUE;
+  return true;
 }
 
 // set prefered structure target types
-BOOL scrSetStructTarPref(void)
+bool scrSetStructTarPref(void)
 {
   UDWORD pref;
 
   if (!stackPopParams(1, VAL_INT, &pref))
-    return FALSE;
+    return false;
 
   ASSERT_TEXT(
     SCR_ST_HQ == pref || SCR_ST_FACTORY == pref || SCR_ST_POWER_GEN == pref || SCR_ST_RESOURCE_EXTRACTOR == pref || SCR_ST_WALL == pref || SCR_ST_RESEARCH == pref || SCR_ST_REPAIR_FACILITY == pref || SCR_ST_COMMAND_CONTROL == pref || SCR_ST_CYBORG_FACTORY == pref || SCR_ST_VTOL_FACTORY == pref || SCR_ST_REARM_PAD == pref || SCR_ST_SENSOR == pref || SCR_ST_DEF_GROUND == pref || SCR_ST_DEF_AIR == pref || SCR_ST_DEF_IDF == pref || SCR_ST_DEF_ALL == pref,
@@ -519,16 +519,16 @@ BOOL scrSetStructTarPref(void)
 
   scrStructPref |= pref;
 
-  return TRUE;
+  return true;
 }
 
 // set structure target ignore types
-BOOL scrSetStructTarIgnore(void)
+bool scrSetStructTarIgnore(void)
 {
   UDWORD pref;
 
   if (!stackPopParams(1, VAL_INT, &pref))
-    return FALSE;
+    return false;
 
   ASSERT_TEXT(
     SCR_ST_HQ == pref || SCR_ST_FACTORY == pref || SCR_ST_POWER_GEN == pref || SCR_ST_RESOURCE_EXTRACTOR == pref || SCR_ST_WALL == pref || SCR_ST_RESEARCH == pref || SCR_ST_REPAIR_FACILITY == pref || SCR_ST_COMMAND_CONTROL == pref || SCR_ST_CYBORG_FACTORY == pref || SCR_ST_VTOL_FACTORY == pref || SCR_ST_REARM_PAD == pref || SCR_ST_SENSOR == pref || SCR_ST_DEF_GROUND == pref || SCR_ST_DEF_AIR == pref || SCR_ST_DEF_IDF == pref || SCR_ST_DEF_ALL == pref,
@@ -536,16 +536,16 @@ BOOL scrSetStructTarIgnore(void)
 
   scrStructIgnore |= pref;
 
-  return TRUE;
+  return true;
 }
 
 // set prefered droid target types
-BOOL scrSetDroidTarPref(void)
+bool scrSetDroidTarPref(void)
 {
   UDWORD pref;
 
   if (!stackPopParams(1, VAL_INT, &pref))
-    return FALSE;
+    return false;
 
   ASSERT_TEXT(
     SCR_DT_COMMAND == pref || SCR_DT_SENSOR == pref || SCR_DT_CONSTRUCT == pref || SCR_DT_REPAIR == pref || SCR_DT_WEAP_GROUND == pref || SCR_DT_WEAP_AIR == pref || SCR_DT_WEAP_IDF == pref || SCR_DT_WEAP_ALL == pref || SCR_DT_LIGHT == pref || SCR_DT_MEDIUM == pref || SCR_DT_HEAVY == pref || SCR_DT_SUPER_HEAVY == pref || SCR_DT_TRACK ==
@@ -553,16 +553,16 @@ BOOL scrSetDroidTarPref(void)
 
   scrDroidPref |= pref;
 
-  return TRUE;
+  return true;
 }
 
 // set droid target ignore types
-BOOL scrSetDroidTarIgnore(void)
+bool scrSetDroidTarIgnore(void)
 {
   UDWORD pref;
 
   if (!stackPopParams(1, VAL_INT, &pref))
-    return FALSE;
+    return false;
 
   ASSERT_TEXT(
     SCR_DT_COMMAND == pref || SCR_DT_SENSOR == pref || SCR_DT_CONSTRUCT == pref || SCR_DT_REPAIR == pref || SCR_DT_WEAP_GROUND == pref || SCR_DT_WEAP_AIR == pref || SCR_DT_WEAP_IDF == pref || SCR_DT_WEAP_ALL == pref || SCR_DT_LIGHT == pref || SCR_DT_MEDIUM == pref || SCR_DT_HEAVY == pref || SCR_DT_SUPER_HEAVY == pref || SCR_DT_TRACK ==
@@ -570,7 +570,7 @@ BOOL scrSetDroidTarIgnore(void)
 
   scrDroidIgnore |= pref;
 
-  return TRUE;
+  return true;
 }
 
 // get the correct type mask for a structure target
@@ -788,7 +788,7 @@ BASE_OBJECT* scrTargetInArea(SDWORD tarPlayer, SDWORD visPlayer, SDWORD tarType,
 {
   BASE_OBJECT *psTarget;
   SDWORD temp;
-  BOOL bVisCheck;
+  bool bVisCheck;
   TARGET_MASK getTargetMask;
   TARGET_PREF targetPriority;
   UDWORD prefer, ignore;
@@ -814,10 +814,10 @@ BASE_OBJECT* scrTargetInArea(SDWORD tarPlayer, SDWORD visPlayer, SDWORD tarType,
 
   // see if a visibility check is required and for which player
   if (visPlayer < 0 || visPlayer >= MAX_PLAYERS)
-    bVisCheck = FALSE;
+    bVisCheck = false;
   else
-    bVisCheck = TRUE;
-  bVisCheck = FALSE;
+    bVisCheck = true;
+  bVisCheck = false;
 
   std::vector<BASE_OBJECT*> targetList;
 
@@ -871,85 +871,85 @@ BASE_OBJECT* scrTargetInArea(SDWORD tarPlayer, SDWORD visPlayer, SDWORD tarType,
 }
 
 // get a structure target in an area using the preferences
-BOOL scrStructTargetInArea(void)
+bool scrStructTargetInArea(void)
 {
   SDWORD x1, y1, x2, y2;
   SDWORD tarPlayer, visPlayer;
 
   if (!stackPopParams(6, VAL_INT, &tarPlayer, VAL_INT, &visPlayer, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
-    return FALSE;
+    return false;
 
   auto psTarget = (STRUCTURE*)scrTargetInArea(tarPlayer, visPlayer, SCR_TAR_STRUCT, 0, x1, y1, x2, y2);
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (UDWORD)psTarget))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // get a structure target on the map using the preferences
-BOOL scrStructTargetOnMap(void)
+bool scrStructTargetOnMap(void)
 {
   SDWORD tarPlayer, visPlayer;
 
   if (!stackPopParams(2, VAL_INT, &tarPlayer, VAL_INT, &visPlayer))
-    return FALSE;
+    return false;
 
   auto psTarget = (STRUCTURE*)scrTargetInArea(tarPlayer, visPlayer, SCR_TAR_STRUCT, 0, scrollMinX * TILE_UNITS,
                                               scrollMinY * TILE_UNITS, scrollMaxX * TILE_UNITS, scrollMaxY * TILE_UNITS);
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (UDWORD)psTarget))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // get a droid target in an area using the preferences
-BOOL scrDroidTargetInArea(void)
+bool scrDroidTargetInArea(void)
 {
   SDWORD x1, y1, x2, y2;
   SDWORD tarPlayer, visPlayer;
 
   if (!stackPopParams(6, VAL_INT, &tarPlayer, VAL_INT, &visPlayer, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
-    return FALSE;
+    return false;
 
   auto psTarget = (DROID*)scrTargetInArea(tarPlayer, visPlayer, SCR_TAR_DROID, 0, x1, y1, x2, y2);
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (UDWORD)psTarget))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // get a droid target on the map using the preferences
-BOOL scrDroidTargetOnMap(void)
+bool scrDroidTargetOnMap(void)
 {
   SDWORD tarPlayer, visPlayer;
 
   if (!stackPopParams(2, VAL_INT, &tarPlayer, VAL_INT, &visPlayer))
-    return FALSE;
+    return false;
 
   auto psTarget = (DROID*)scrTargetInArea(tarPlayer, visPlayer, SCR_TAR_DROID, 0, scrollMinX * TILE_UNITS, scrollMinY * TILE_UNITS,
                                           scrollMaxX * TILE_UNITS, scrollMaxY * TILE_UNITS);
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (UDWORD)psTarget))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // get a target from a cluster using the preferences
-BOOL scrTargetInCluster(void)
+bool scrTargetInCluster(void)
 {
   SDWORD visPlayer, clusterID;
 
   if (!stackPopParams(2, VAL_INT, &clusterID, VAL_INT, &visPlayer))
-    return FALSE;
+    return false;
 
   if (clusterID < 0 || clusterID >= CLUSTER_MAX)
   {
     Fatal("scrTargetInCluster: invalid clusterID");
-    return FALSE;
+    return false;
   }
 
   SDWORD cluster = aClusterMap[clusterID];
@@ -960,9 +960,9 @@ BOOL scrTargetInCluster(void)
                                           scrollMaxX * TILE_UNITS, scrollMaxY * TILE_UNITS);
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_BASEOBJECT), (UDWORD)psTarget))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // ********************************************************************************************
@@ -971,12 +971,12 @@ BOOL scrTargetInCluster(void)
 // ********************************************************************************************
 // ********************************************************************************************
 
-BOOL scrSkCanBuildTemplate(void)
+bool scrSkCanBuildTemplate(void)
 {
   SDWORD player, structure, templ;
 
   if (!stackPopParams(3, VAL_INT, &player, ST_STRUCTURE, &structure, ST_TEMPLATE, &templ))
-    return FALSE;
+    return false;
 
   auto psTempl = (DROID_TEMPLATE*)templ;
   auto psStructure = (STRUCTURE*)structure;
@@ -1032,26 +1032,26 @@ BOOL scrSkCanBuildTemplate(void)
       break;
   }
 
-  if (!stackPushResult(VAL_BOOL, TRUE))		// yes
-    return FALSE;
-  return TRUE;
+  if (!stackPushResult(VAL_BOOL, true))		// yes
+    return false;
+  return true;
 
 failTempl:
-  if (!stackPushResult(VAL_BOOL, FALSE))		// no
-    return FALSE;
-  return TRUE;
+  if (!stackPushResult(VAL_BOOL, false))		// no
+    return false;
+  return true;
 }
 
 // ********************************************************************************************
 // locate the enemy
 // gives a target location given a player to attack.
-BOOL scrSkLocateEnemy(void)
+bool scrSkLocateEnemy(void)
 {
   SDWORD player;//,*x,*y;
   STRUCTURE* psStruct = nullptr;
 
   if (!stackPopParams(1, VAL_INT, &player))
-    return FALSE;
+    return false;
 
   // find where the player has some structures..	// factories or hq.
   for (STRUCTURE* psCheck : apsStructLists[player])
@@ -1069,55 +1069,55 @@ BOOL scrSkLocateEnemy(void)
   if (psStruct)
   {
     if (!stackPushResult(static_cast<INTERP_TYPE>(ST_BASEOBJECT), (SDWORD)psStruct))		// success!
-      return FALSE;
+      return false;
   }
   else
   {
     if (!stackPushResult(static_cast<INTERP_TYPE>(ST_BASEOBJECT), 0))		// part success
-      return FALSE;
+      return false;
   }
-  return TRUE;
+  return true;
 }
 
 // ********************************************************************************************
 
-BOOL skTopicAvail(UWORD inc, UDWORD player)
+bool skTopicAvail(UWORD inc, UDWORD player)
 {
   PLAYER_RESEARCH* pPlayerRes = asPlayerResList[player];
 
   //if the topic is possible and has not already been researched - add to list
   if (IsResearchPossible(&pPlayerRes[inc]))
   {
-    if (IsResearchCompleted(&pPlayerRes[inc]) == FALSE && IsResearchStarted(&pPlayerRes[inc]) == FALSE)
-      return TRUE;
+    if (IsResearchCompleted(&pPlayerRes[inc]) == false && IsResearchStarted(&pPlayerRes[inc]) == false)
+      return true;
   }
 
   // make sure that the research is not completed  or started by another researchfac 
-  if (IsResearchCompleted(&pPlayerRes[inc]) == FALSE && IsResearchStarted(&pPlayerRes[inc]) == FALSE)
+  if (IsResearchCompleted(&pPlayerRes[inc]) == false && IsResearchStarted(&pPlayerRes[inc]) == false)
   {
     // Research is not completed  ... also  it has not been started by another researchfac
 
     //if there aren't any PR's - go to next topic
     if (!asResearch[inc].numPRRequired)
-      return FALSE;
+      return false;
 
     //check for pre-requisites
-    BOOL bPRFound = TRUE;
+    bool bPRFound = true;
     for (UDWORD incPR = 0; incPR < asResearch[inc].numPRRequired; incPR++)
     {
       if (IsResearchCompleted(&pPlayerRes[asResearch[inc].pPRList[incPR]]) == 0)
       {
         //if haven't pre-requisite - quit checking rest
-        bPRFound = FALSE;
+        bPRFound = false;
         break;
       }
     }
     if (!bPRFound)
       //if haven't pre-requisites, skip the rest of the checks
-      return FALSE;
+      return false;
 
     //check for structure effects
-    BOOL bStructFound = TRUE;
+    bool bStructFound = true;
     for (UDWORD incS = 0; incS < asResearch[inc].numStructures; incS++)
     {
       //if (!checkStructureStatus(asStructureStats + asResearch[inc].
@@ -1125,21 +1125,21 @@ BOOL skTopicAvail(UWORD inc, UDWORD player)
       if (!checkSpecificStructExists(asResearch[inc].pStructList[incS], player))
       {
         //if not built, quit checking
-        bStructFound = FALSE;
+        bStructFound = false;
         break;
       }
     }
     if (!bStructFound)
       //if haven't all structs built, skip to next topic
-      return FALSE;
+      return false;
 
-    return TRUE;
+    return true;
   }
-  return FALSE;
+  return false;
 }
 
 // ********************************************************************************************
-BOOL scrSkDoResearch(void)
+bool scrSkDoResearch(void)
 {
   SDWORD structure, player, bias;//,timeToResearch;//,*x,*y;
   UWORD i;
@@ -1147,14 +1147,14 @@ BOOL scrSkDoResearch(void)
   char sTemp[128];
 
   if (!stackPopParams(3, ST_STRUCTURE, &structure, VAL_INT, &player, VAL_INT, &bias))
-    return FALSE;
+    return false;
 
   auto psBuilding = (STRUCTURE*)structure;
   auto psResFacilty = (RESEARCH_FACILITY*)psBuilding->pFunctionality;
 
   if (psResFacilty->psSubject != nullptr)
     // not finshed yet..
-    return TRUE;
+    return true;
 
   // choose a topic to complete.
   for (i = 0; i < numResearch; i++)
@@ -1185,7 +1185,7 @@ BOOL scrSkDoResearch(void)
     NETlogEntry(sTemp, 0, 0);
   }
 
-  return TRUE;
+  return true;
   /*
     // do it.
     if(i != numResearch)
@@ -1213,13 +1213,13 @@ BOOL scrSkDoResearch(void)
 }
 
 // ********************************************************************************************
-BOOL scrSkVtolEnableCheck(void)
+bool scrSkVtolEnableCheck(void)
 {
   SDWORD player;
   UDWORD i;
 
   if (!stackPopParams(1, VAL_INT, &player))
-    return FALSE;
+    return false;
 
   // vtol factory
   for (i = 0; i < numStructureStats && asStructureStats[i].type != REF_VTOL_FACTORY; i++);
@@ -1230,42 +1230,42 @@ BOOL scrSkVtolEnableCheck(void)
     {
       if (asPropulsionStats[i].propulsionType == LIFT && apCompLists[player][COMP_PROPULSION][i] == AVAILABLE)
       {
-        if (!stackPushResult(VAL_BOOL, TRUE))		// success!
-          return FALSE;
-        return TRUE;
+        if (!stackPushResult(VAL_BOOL, true))		// success!
+          return false;
+        return true;
       }
     }
   }
 
-  if (!stackPushResult(VAL_BOOL, FALSE))		// success!
-    return FALSE;
-  return TRUE;
+  if (!stackPushResult(VAL_BOOL, false))		// success!
+    return false;
+  return true;
 }
 
 // ********************************************************************************************
-BOOL scrSkGetFactoryCapacity(void)
+bool scrSkGetFactoryCapacity(void)
 {
   SDWORD count = 0, structure;
 
   if (!stackPopParams(1, ST_STRUCTURE, &structure))
-    return FALSE;
+    return false;
   auto psStructure = (STRUCTURE*)structure;
 
   if (psStructure && StructIsFactory(psStructure))
     count = ((FACTORY*)psStructure->pFunctionality)->capacity;
 
   if (!stackPushResult(VAL_INT, count))
-    return FALSE;
-  return TRUE;
+    return false;
+  return true;
 }
 
 // ********************************************************************************************
-BOOL scrSkDifficultyModifier(void)
+bool scrSkDifficultyModifier(void)
 {
   SDWORD player;
 
   if (!stackPopParams(1, VAL_INT, &player))
-    return FALSE;
+    return false;
 
   // power modifier
   SDWORD amount = game.skDiff[player] * 40;		//(0-20)*25			
@@ -1299,24 +1299,24 @@ BOOL scrSkDifficultyModifier(void)
 
   //free stuff??
 
-  return TRUE;
+  return true;
 }
 
 // ********************************************************************************************
 // return a good place to build a defence, given a starting point
 
-BOOL scrSkDefenseLocation(void)
+bool scrSkDefenseLocation(void)
 {
   SDWORD *pX, *pY, statIndex, statIndex2;
   UDWORD x, y, gX, gY, dist, player, nearestSoFar, count;
   GATEWAY* psChosenGate;
   DROID* psDroid;
   UDWORD x1, x2, x3, x4, y1, y2, y3, y4;
-  BOOL noWater;
+  bool noWater;
 
   if (!stackPopParams(6, VAL_REF | VAL_INT, &pX, VAL_REF | VAL_INT, &pY, ST_STRUCTURESTAT, &statIndex, ST_STRUCTURESTAT,
                       &statIndex2, ST_DROID, &psDroid, VAL_INT, &player))
-    return FALSE;
+    return false;
 
   if (player >= MAX_PLAYERS)
     Fatal("scrSkDefenseLocation:player number is too high");
@@ -1337,7 +1337,7 @@ BOOL scrSkDefenseLocation(void)
   for (GATEWAY* psGate = psGateways; psGate; psGate = psGate->psNext)
   {
     count = 0;
-    noWater = TRUE;
+    noWater = true;
     // does it have >1 tile unoccupied.
     if (psGate->x1 == psGate->x2)
     {// vert
@@ -1347,7 +1347,7 @@ BOOL scrSkDefenseLocation(void)
         if (!TILE_OCCUPIED(mapTile(gX,gY)))
           count++;
         if (TERRAIN_TYPE(mapTile(gX,gY)) == TER_WATER)
-          noWater = FALSE;
+          noWater = false;
       }
     }
     else
@@ -1358,7 +1358,7 @@ BOOL scrSkDefenseLocation(void)
         if (!TILE_OCCUPIED(mapTile(gX,gY)))
           count++;
         if (TERRAIN_TYPE(mapTile(gX,gY)) == TER_WATER)
-          noWater = FALSE;
+          noWater = false;
       }
     }
     if (count > 1 && noWater)
@@ -1413,8 +1413,8 @@ BOOL scrSkDefenseLocation(void)
   *pX = (x << TILE_SHIFT) + TILE_UNITS / 2;		// return centre of tile.
   *pY = (y << TILE_SHIFT) + TILE_UNITS / 2;
 
-  if (!stackPushResult(VAL_BOOL,TRUE))		// success
-    return FALSE;
+  if (!stackPushResult(VAL_BOOL,true))		// success
+    return false;
 
   // order the droid to build two walls, one either side of the gateway.
   // or one in the case of a 2 size gateway.
@@ -1454,24 +1454,24 @@ BOOL scrSkDefenseLocation(void)
   else
     orderDroidStatsTwoLocAdd(psDroid, DORDER_LINEBUILD, psWStats, x3, y3, x4, y4);
 
-  return TRUE;
+  return true;
 
 failed:
-  if (!stackPushResult(VAL_BOOL,FALSE))		// failed!
-    return FALSE;
-  return TRUE;
+  if (!stackPushResult(VAL_BOOL,false))		// failed!
+    return false;
+  return true;
 }
 
-BOOL scrSkFireLassat(void)
+bool scrSkFireLassat(void)
 {
   SDWORD player;
   BASE_OBJECT* psObj;
 
   if (!stackPopParams(2, VAL_INT, &player, ST_BASEOBJECT, &psObj))
-    return FALSE;
+    return false;
 
   if (psObj)
     orderStructureObj(player, psObj);
 
-  return TRUE;
+  return true;
 }

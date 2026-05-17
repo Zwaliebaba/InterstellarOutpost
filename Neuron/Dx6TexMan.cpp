@@ -36,20 +36,20 @@ static IDirect3DDevice9* GetD3DDevice()
  *	Local ProtoTypes
  */
 
-static BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD height, D3DFORMAT format);
+static bool dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD height, D3DFORMAT format);
 static void SetTextureStageStates(void);
-static BOOL ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height);
+static bool ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height);
 
-BOOL dtm_SetNativeTexturePage(SDWORD index, IDirect3DTexture9* pTexture, UDWORD width, UDWORD height)
+bool dtm_SetNativeTexturePage(SDWORD index, IDirect3DTexture9* pTexture, UDWORD width, UDWORD height)
 {
   if (pTexture == nullptr || !ValidateTextureParams(index, width, height))
-    return FALSE;
+    return false;
 
   if (aTextures[index].pTexture == pTexture)
   {
     aTextures[index].width = width;
     aTextures[index].height = height;
-    return TRUE;
+    return true;
   }
 
   RELEASE(aTextures[index].pTexture);
@@ -59,7 +59,7 @@ BOOL dtm_SetNativeTexturePage(SDWORD index, IDirect3DTexture9* pTexture, UDWORD 
   aTextures[index].height = height;
 
   DebugTrace("dtm_SetNativeTexturePage: Adopted native texture page {} ({}x{})\n", index, width, height);
-  return TRUE;
+  return true;
 }
 
 /*
@@ -71,15 +71,15 @@ BOOL dtm_SetNativeTexturePage(SDWORD index, IDirect3DTexture9* pTexture, UDWORD 
  *
  * Validate texture index and dimensions
  */
-static BOOL ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height)
+static bool ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height)
 {
   if (index < 0 || index >= MAX_TEX_PAGES)
-    return FALSE;
+    return false;
   if (width == 0 || height == 0)
-    return FALSE;
+    return false;
   if (width > MAX_TEXTURE_DIMENSION || height > MAX_TEXTURE_DIMENSION)
-    return FALSE;
-  return TRUE;
+    return false;
+  return true;
 }
 
 /*
@@ -88,13 +88,13 @@ static BOOL ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height)
  *	Called after D3D9 device is initialized.
  *	Initializes texture array (textures created on demand).
  */
-BOOL dtm_Initialize(void)
+bool dtm_Initialize(void)
 {
   IDirect3DDevice9* pDevice = GetD3DDevice();
   if (pDevice == nullptr)
   {
     Fatal("dtm_Initialize: D3D9 device not available");
-    return FALSE;
+    return false;
   }
 
   /* Clear texture pointers - textures will be created on demand */
@@ -115,10 +115,10 @@ BOOL dtm_Initialize(void)
   SetTextureStageStates();
 
   DebugTrace("D3D9: dtm_Initialize complete - {} texture pages available\n", MAX_TEX_PAGES);
-  return TRUE;
+  return true;
 }
 
-BOOL dtm_ReleaseTextures(void)
+bool dtm_ReleaseTextures(void)
 {
   /* Release all texture pages */
   for (SDWORD i = 0; i < MAX_TEX_PAGES; i++)
@@ -132,31 +132,31 @@ BOOL dtm_ReleaseTextures(void)
   RELEASE(pRadarTexture);
 
   DebugTrace("D3D9: dtm_ReleaseTextures complete\n");
-  return TRUE;
+  return true;
 }
 
-BOOL dtm_ReLoadTexture(SDWORD i)
+bool dtm_ReLoadTexture(SDWORD i)
 {
   if (i < 0 || i >= MAX_TEX_PAGES)
-    return FALSE;
+    return false;
 
   if (_TEX_PAGE[i].pNativeTexture == nullptr)
-    return FALSE;
+    return false;
 
   return dtm_SetNativeTexturePage(i, _TEX_PAGE[i].pNativeTexture, _TEX_PAGE[i].width, _TEX_PAGE[i].height);
 }
 
-BOOL dtm_ReloadAllTextures(void)
+bool dtm_ReloadAllTextures(void)
 {
   for (SDWORD i = 0; i < MAX_TEX_PAGES; i++)
   {
     if (_TEX_PAGE[i].pNativeTexture != nullptr)
       dtm_SetNativeTexturePage(i, _TEX_PAGE[i].pNativeTexture, _TEX_PAGE[i].width, _TEX_PAGE[i].height);
   }
-  return TRUE;
+  return true;
 }
 
-BOOL dtm_RestoreTextures(void)
+bool dtm_RestoreTextures(void)
 {
   /* In DX9, textures in D3DPOOL_MANAGED don't need to be restored */
   /* If using D3DPOOL_DEFAULT, would need to recreate and reload */
@@ -170,11 +170,11 @@ BOOL dtm_RestoreTextures(void)
  * Using CreateTexture directly instead of D3DXCreateTexture to avoid
  * automatic power-of-2 resizing which can break texture coordinate mapping.
  */
-BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD height, D3DFORMAT format)
+bool dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD height, D3DFORMAT format)
 {
   IDirect3DDevice9* pDevice = GetD3DDevice();
   if (pDevice == nullptr || ppTexture == nullptr)
-    return FALSE;
+    return false;
 
   /* Use CreateTexture directly to ensure exact dimensions */
   HRESULT hr = pDevice->CreateTexture(
@@ -190,10 +190,10 @@ BOOL dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD heigh
   if (FAILED(hr))
   {
     Fatal("dtm_CreateTexture: Failed to create texture {}x{} (0x{:x})", width, height, hr);
-    return FALSE;
+    return false;
   }
 
-  return TRUE;
+  return true;
 }
 
 void dtm_SetTexturePage(SDWORD i)
@@ -238,10 +238,10 @@ void dtm_SetTexturePage(SDWORD i)
  *
  * Load radar buffer directly into texture - now expects 32-bit ARGB data
  */
-BOOL dtm_LoadRadarSurface(const BYTE* radarBuffer)
+bool dtm_LoadRadarSurface(const BYTE* radarBuffer)
 {
   if (radarBuffer == nullptr || pRadarTexture == nullptr)
-    return FALSE;
+    return false;
 
   /* Get texture description first to validate dimensions */
   D3DSURFACE_DESC desc;
@@ -249,7 +249,7 @@ BOOL dtm_LoadRadarSurface(const BYTE* radarBuffer)
   if (FAILED(hr))
   {
     Fatal("dtm_LoadRadarSurface: GetLevelDesc failed (0x{:x})", hr);
-    return FALSE;
+    return false;
   }
 
   D3DLOCKED_RECT lockedRect;
@@ -257,7 +257,7 @@ BOOL dtm_LoadRadarSurface(const BYTE* radarBuffer)
   if (FAILED(hr))
   {
     Fatal("dtm_LoadRadarSurface: LockRect failed (0x{:x})", hr);
-    return FALSE;
+    return false;
   }
 
   /* Copy ARGB data directly - radar buffer is now 32-bit ARGB */
@@ -279,7 +279,7 @@ BOOL dtm_LoadRadarSurface(const BYTE* radarBuffer)
   }
 
   pRadarTexture->UnlockRect(0);
-  return TRUE;
+  return true;
 }
 
 SDWORD dtm_GetRadarTexImageSize(void)
@@ -287,7 +287,7 @@ SDWORD dtm_GetRadarTexImageSize(void)
   return radarTexSize;
 }
 
-void dx6_SetBilinear(BOOL bBilinearOn)
+void dx6_SetBilinear(bool bBilinearOn)
 {
   IDirect3DDevice9* pDevice = GetD3DDevice();
   if (pDevice == nullptr)

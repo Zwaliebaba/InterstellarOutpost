@@ -63,19 +63,19 @@ struct BUTTON_SURFACE
 
 // I tried to get the PC code working with the above PSX structure but it was having none of it
 //  ... sorry about that ... TC
-#define RENDERBUTTON_INUSE(x)  ((x)->InUse=TRUE)
-#define RENDERBUTTON_NOTINUSE(x)  ((x)->InUse=FALSE)
+#define RENDERBUTTON_INUSE(x)  ((x)->InUse=true)
+#define RENDERBUTTON_NOTINUSE(x)  ((x)->InUse=false)
 
-#define RENDERBUTTON_INITIALISED(x)  ((x)->Initialized=TRUE)
-#define RENDERBUTTON_NOTINITIALISED(x)  ((x)->Initialized=FALSE)
+#define RENDERBUTTON_INITIALISED(x)  ((x)->Initialized=true)
+#define RENDERBUTTON_NOTINITIALISED(x)  ((x)->Initialized=false)
 
 #define IsBufferInitialized(x) ((x)->Initialized)
 #define IsBufferInUse(x) ((x)->InUse)
 
 struct RENDERED_BUTTON
 {
-  BOOL InUse;			// Is it in use.
-  BOOL Initialized;	// Is it initialised.
+  bool InUse;			// Is it in use.
+  bool Initialized;	// Is it initialised.
   SDWORD ImdRotation;	// Rotation if button is an IMD.
   UDWORD State;		// Copy of widget's state so we know if state has changed.
   void* Data;			// Any data we want to attach.
@@ -205,9 +205,9 @@ void intDisplayButtonPressed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
 
 void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-void intDisplayTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Number, BOOL Selected, BOOL Hilight, UDWORD x, UDWORD y, UDWORD Width,
+void intDisplayTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Number, bool Selected, bool Hilight, UDWORD x, UDWORD y, UDWORD Width,
                    UDWORD Height);
-void intDisplaySystemTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Number, BOOL Selected, BOOL Hilight, UDWORD x, UDWORD y,
+void intDisplaySystemTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Number, bool Selected, bool Hilight, UDWORD x, UDWORD y,
                          UDWORD Width, UDWORD Height);
 void intDisplaySlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
@@ -219,51 +219,51 @@ void intDisplayEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 void OpenButtonRender(UWORD XPos, UWORD YPos, UWORD Width, UWORD Height);
 void CloseButtonRender(void);
 
-void ClearButton(BOOL Down, UDWORD Size, UDWORD buttonType);
+void ClearButton(bool Down, UDWORD Size, UDWORD buttonType);
 
-void RenderToButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD Player, RENDERED_BUTTON* Buffer, BOOL Down, UDWORD IMDType,
+void RenderToButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD Player, RENDERED_BUTTON* Buffer, bool Down, UDWORD IMDType,
                     UDWORD buttonType);
 
-void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD Player, RENDERED_BUTTON* Buffer, BOOL Down, UDWORD IMDType,
+void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD Player, RENDERED_BUTTON* Buffer, bool Down, UDWORD IMDType,
                      UDWORD buttonType);
 
-void CreateImageButton(IMAGEFILE* ImageFile, UWORD ImageID, RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType);
+void CreateImageButton(IMAGEFILE* ImageFile, UWORD ImageID, RENDERED_BUTTON* Buffer, bool Down, UDWORD buttonType);
 
-void CreateBlankButton(RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType);
+void CreateBlankButton(RENDERED_BUTTON* Buffer, bool Down, UDWORD buttonType);
 
-void RenderButton(WIDGET* psWidget, RENDERED_BUTTON* Buffer, UDWORD x, UDWORD y, UDWORD buttonType, BOOL Down);
-void RenderImageToButton(IMAGEFILE* ImageFile, UWORD ImageID, RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType);
-void RenderBlankToButton(RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType);
+void RenderButton(WIDGET* psWidget, RENDERED_BUTTON* Buffer, UDWORD x, UDWORD y, UDWORD buttonType, bool Down);
+void RenderImageToButton(IMAGEFILE* ImageFile, UWORD ImageID, RENDERED_BUTTON* Buffer, bool Down, UDWORD buttonType);
+void RenderBlankToButton(RENDERED_BUTTON* Buffer, bool Down, UDWORD buttonType);
 
 //void RenderCompositeDroid(UDWORD Index,iVector *Rotation,iVector *Position);
 
-BOOL DroidIsRepairing(DROID* Droid);
+bool DroidIsRepairing(DROID* Droid);
 
-BOOL DroidIsBuilding(DROID* Droid);
+bool DroidIsBuilding(DROID* Droid);
 STRUCTURE* DroidGetBuildStructure(DROID* Droid);
-BOOL DroidGoingToBuild(DROID* Droid);
+bool DroidGoingToBuild(DROID* Droid);
 BASE_STATS* DroidGetBuildStats(DROID* Droid);
 iIMDShape* DroidGetIMD(DROID* Droid);
 UDWORD DroidGetIMDIndex(DROID* Droid);
 
-BOOL StructureIsManufacturing(STRUCTURE* Structure);
+bool StructureIsManufacturing(STRUCTURE* Structure);
 RESEARCH_FACILITY* StructureGetResearch(STRUCTURE* Structure);
-BOOL StructureIsResearching(STRUCTURE* Structure);
+bool StructureIsResearching(STRUCTURE* Structure);
 FACTORY* StructureGetFactory(STRUCTURE* Structure);
 iIMDShape* StructureGetIMD(STRUCTURE* Structure);
 
 DROID_TEMPLATE* FactoryGetTemplate(FACTORY* Factory);
 
-BOOL StatIsStructure(BASE_STATS* Stat);
+bool StatIsStructure(BASE_STATS* Stat);
 iIMDShape* StatGetStructureIMD(BASE_STATS* Stat, UDWORD Player);
-BOOL StatIsTemplate(BASE_STATS* Stat);
-BOOL StatIsFeature(BASE_STATS* Stat);
+bool StatIsTemplate(BASE_STATS* Stat);
+bool StatIsFeature(BASE_STATS* Stat);
 
-BOOL StatIsComponent(BASE_STATS* Stat);
-BOOL StatGetComponentIMD(BASE_STATS* Stat, SDWORD compID, iIMDShape** CompIMD, iIMDShape** MountIMD);
+bool StatIsComponent(BASE_STATS* Stat);
+bool StatGetComponentIMD(BASE_STATS* Stat, SDWORD compID, iIMDShape** CompIMD, iIMDShape** MountIMD);
 
-BOOL StatIsResearch(BASE_STATS* Stat);
-void StatGetResearchImage(BASE_STATS* psStat, SDWORD* Image, iIMDShape** Shape, BASE_STATS** ppGraphicData, BOOL drawTechIcon);
+bool StatIsResearch(BASE_STATS* Stat);
+void StatGetResearchImage(BASE_STATS* psStat, SDWORD* Image, iIMDShape** Shape, BASE_STATS** ppGraphicData, bool drawTechIcon);
 
 //displays a border for a form
 void intDisplayBorderForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
@@ -297,7 +297,7 @@ void intDisplayMissionClock(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
 void intDisplayAllyIcon(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-BOOL DroidIsDemolishing(DROID* Droid);
+bool DroidIsDemolishing(DROID* Droid);
 
 void drawBlueBox(UDWORD x, UDWORD y, UDWORD w, UDWORD h);
 

@@ -106,7 +106,7 @@
 #define	IDDES_BODYBUTTON		5901		// Body button
 #define	IDDES_PROPBUTTON		5902		// Propulsion button
 
-BOOL intAddDesign(BOOL bShowCentreScreen);
+bool intAddDesign(bool bShowCentreScreen);
 void intRemoveDesign(void);
 void intProcessDesign(UDWORD id);
 void intRunDesign(void);

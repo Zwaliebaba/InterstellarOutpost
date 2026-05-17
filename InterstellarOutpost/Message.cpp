@@ -46,7 +46,7 @@ iIMDShape* pProximityMsgIMD;
 //function declarations
 static void removeProxDisp(MESSAGE* psMessage, UDWORD player);
 static void checkMessages(MSG_VIEWDATA* psViewData);
-static void addProximityDisplay(MESSAGE* psMessage, BOOL proxPos, UDWORD player);
+static void addProximityDisplay(MESSAGE* psMessage, bool proxPos, UDWORD player);
 
 #define CREATE_MSG(msg, msgType)           \
     msg = new MESSAGE();                   \
@@ -210,7 +210,7 @@ void add_msg(MESSAGE* list[MAX_PLAYERS], MESSAGE* msg, UDWORD player)
 		} \
 	}
 
-BOOL messageInitVars(void)
+bool messageInitVars(void)
 {
   msgID = 0;
   currentNumProxDisplays = 0;
@@ -223,11 +223,11 @@ BOOL messageInitVars(void)
 
   pProximityMsgIMD = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 /*Add a message to the list */
-MESSAGE* addMessage(UDWORD msgType, BOOL proxPos, UDWORD player)
+MESSAGE* addMessage(UDWORD msgType, bool proxPos, UDWORD player)
 {
   MESSAGE* psMsgToAdd;
 
@@ -243,7 +243,7 @@ MESSAGE* addMessage(UDWORD msgType, BOOL proxPos, UDWORD player)
   psMsgToAdd->player = player;
   psMsgToAdd->pViewData = nullptr;
   //psMsgToAdd->frameNumber = 0;
-  psMsgToAdd->read = FALSE;
+  psMsgToAdd->read = false;
 
   //add a proximity display
   if (msgType == MSG_PROXIMITY)
@@ -254,7 +254,7 @@ MESSAGE* addMessage(UDWORD msgType, BOOL proxPos, UDWORD player)
 
 /* adds a proximity display - holds varaibles that enable the message to be
  displayed in the Intelligence Screen*/
-void addProximityDisplay(MESSAGE* psMessage, BOOL proxPos, UDWORD player)
+void addProximityDisplay(MESSAGE* psMessage, bool proxPos, UDWORD player)
 {
   PROXIMITY_DISPLAY* psToAdd;
 
@@ -273,7 +273,7 @@ void addProximityDisplay(MESSAGE* psMessage, BOOL proxPos, UDWORD player)
     psToAdd->player = player;
     psToAdd->timeLastDrawn = 0;
     psToAdd->frameNumber = 0;
-    psToAdd->selected = FALSE;
+    psToAdd->selected = false;
     psToAdd->strobe = 0;
   }
 
@@ -353,7 +353,7 @@ void releaseAllProxDisp(void)
 }
 
 /* Initialize the message heaps */
-BOOL initMessage(void)
+bool initMessage(void)
 {
 #ifdef VIDEO_TEST
   MESSAGE* psMessage;
@@ -364,13 +364,13 @@ BOOL initMessage(void)
   if (pProximityMsgIMD == nullptr)
   {
     Fatal("Unable to load Proximity Message PIE");
-    return FALSE;
+    return false;
   }
 
-  return TRUE;
+  return true;
 }
 
-BOOL addToViewDataList(VIEWDATA* psViewData, uint8_t numData)
+bool addToViewDataList(VIEWDATA* psViewData, uint8_t numData)
 {
   VIEWDATA_LIST* psAdd = new VIEWDATA_LIST();
   psAdd->psViewData = psViewData;
@@ -378,7 +378,7 @@ BOOL addToViewDataList(VIEWDATA* psViewData, uint8_t numData)
   //add to top of list
   psAdd->psNext = apsViewData;
   apsViewData = psAdd;
-  return TRUE;
+  return true;
 }
 
 /*load the view data for the messages from the file */
@@ -538,7 +538,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize)
         audioID = NO_SOUND;
       else
       {
-        if (audioID_GetIDFromStr(audioName, &audioID) == FALSE)
+        if (audioID_GetIDFromStr(audioName, &audioID) == false)
         {
           Fatal("loadViewData: couldn't get ID {} for weapon sound {}", audioID, audioName);
           return nullptr;
@@ -614,11 +614,11 @@ VIEWDATA* getViewData(const char* pName)
 }
 
 /* Release the message heaps */
-BOOL messageShutdown(void)
+bool messageShutdown(void)
 {
   freeMessages();
 
-  return TRUE;
+  return true;
 }
 
 /* Release the viewdata memory */
@@ -713,7 +713,7 @@ void displayProximityMessage(PROXIMITY_DISPLAY* psProxDisp)
   }
 
   //set the read flag
-  psProxDisp->psMessage->read = TRUE;
+  psProxDisp->psMessage->read = true;
 }
 
 //check for any messages using this viewdata and remove them
@@ -748,7 +748,7 @@ void addOilResourceProximities()
         if (!TILE_HAS_STRUCTURE(mapTile(psFeat->x >> TILE_SHIFT, psFeat->y >> TILE_SHIFT)))
         {
           //add a proximity message
-          MESSAGE* psMessage = addMessage(MSG_PROXIMITY, TRUE, selectedPlayer);
+          MESSAGE* psMessage = addMessage(MSG_PROXIMITY, true, selectedPlayer);
           if (psMessage)
             psMessage->pViewData = (MSG_VIEWDATA*)psFeat;
         }

@@ -18,16 +18,16 @@ used for Transporter Landing Zones 0-7 are for players, 8 = LIMBO_LANDING*/
 #define     LIMBO_LANDING           8
 
 // Set by scrFlyInTransporter. True if were currenly tracking the transporter.
-extern BOOL bTrackingTransporter;
+extern bool bTrackingTransporter;
 
 extern MISSION mission;
-extern BOOL offWorldKeepLists;
+extern bool offWorldKeepLists;
 extern ObjectList<DROID> apsLimboDroids[MAX_PLAYERS];
 // return positions for vtols
 extern POINT asVTOLReturnPos[MAX_PLAYERS];
 
 void initMission(void);
-BOOL missionShutDown(void);
+bool missionShutDown(void);
 void missionDestroyObjects(void);
 //this is called everytime the game is quit
 void releaseMission(void);
@@ -35,14 +35,14 @@ void releaseMission(void);
 /*on the PC - sets the countdown played flag*/
 void setMissionCountDown(void);
 
-BOOL startMission(UDWORD missionType, char* pGame);
+bool startMission(UDWORD missionType, char* pGame);
 void endMission(void);
 // initialise the mission stuff for a save game
-BOOL startMissionSave(SDWORD missionType);
+bool startMissionSave(SDWORD missionType);
 
 //sets up the game to start a new mission
 //extern BOOL setUpMission(MISSION_TYPE type);
-BOOL setUpMission(UDWORD type);
+bool setUpMission(UDWORD type);
 //this causes the new mission data to be loaded up
 void launchMission(void);
 
@@ -52,13 +52,13 @@ void missionStructureUpdate(STRUCTURE* psBuilding);
 Only interested in Transporters at present*/
 void missionDroidUpdate(DROID* psDroid);
 
-BOOL missionIsOffworld(void);
+bool missionIsOffworld(void);
 
-BOOL missionCanReEnforce(void);
+bool missionCanReEnforce(void);
 
-BOOL missionForReInforcements(void);
+bool missionForReInforcements(void);
 //returns TRUE if the mission is a Limbo Expand mission
-BOOL missionLimboExpand(void);
+bool missionLimboExpand(void);
 
 //this is called mid Limbo mission via the script
 void resetLimboMission(void);
@@ -78,14 +78,14 @@ void swapMissionPointers(void);
 #define		TIMER_Y					22
 
 // status of the mission result screens.
-extern BOOL MissionResUp;
-extern BOOL ClosingMissionRes;
+extern bool MissionResUp;
+extern bool ClosingMissionRes;
 
 void intRemoveMissionResultNoAnim(void);
 void intProcessMissionResult(UDWORD id);
 void intRunMissionResult(void);
 
-void unloadTransporter(DROID* psTransporter, UDWORD x, UDWORD y, BOOL goingHome);
+void unloadTransporter(DROID* psTransporter, UDWORD x, UDWORD y, bool goingHome);
 /*sets the appropriate pause states for when the interface is up but the 
 game needs to be paused*/
 void setMissionPauseState(void);
@@ -108,11 +108,11 @@ void intRemoveMissionTimer(void);
 
 //access functions for bPlayCountDown flag
 void setPlayCountDown(uint8_t set);
-BOOL getPlayCountDown(void);
+bool getPlayCountDown(void);
 
 /*	checks the x,y passed in are not within the boundary of the Landing Zone
 	x and y in tile coords */
-BOOL withinLandingZone(UDWORD x, UDWORD y);
+bool withinLandingZone(UDWORD x, UDWORD y);
 //sets the coords for the Transporter to land
 void setLandingZone(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2);
 LANDING_ZONE* getLandingZone(SDWORD i);
@@ -122,7 +122,7 @@ void initNoGoAreas(void);
 //sets the coords for a no go area
 void setNoGoArea(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, uint8_t area);
 /* fly in transporters at start of level */
-void missionFlyTransportersIn(SDWORD iPlayer, BOOL bTrackTransporter);
+void missionFlyTransportersIn(SDWORD iPlayer, bool bTrackTransporter);
 /* move transporter offworld */
 void missionMoveTransporterOffWorld(DROID* psTransporter);
 
@@ -142,10 +142,10 @@ void missionGetTransporterEntry(SDWORD iPlayer, UWORD* iX, UWORD* iY);
 void missionGetTransporterExit(SDWORD iPlayer, UWORD* iX, UWORD* iY);
 
 //access functions for droidsToSafety flag
-void setDroidsToSafetyFlag(BOOL set);
-BOOL getDroidsToSafetyFlag(void);
+void setDroidsToSafetyFlag(bool set);
+bool getDroidsToSafetyFlag(void);
 //checks to see if the player has any droids (except Transporters left)
-BOOL missionDroidsRemaining(UDWORD player);
+bool missionDroidsRemaining(UDWORD player);
 /*called when a Transporter gets to the edge of the world and the droids are 
 being flown to safety. The droids inside the Transporter are placed into the 
 mission list for later use*/
@@ -158,7 +158,7 @@ void resetMissionWidgets(void);
 
 UDWORD getCampaignNumber(void);
 void setCampaignNumber(UDWORD number);
-BOOL intAddMissionResult(BOOL result, BOOL bPlaySuccess);
+bool intAddMissionResult(bool result, bool bPlaySuccess);
 // reset the vtol landing pos
 void resetVTOLLandingPos(void);
 
@@ -166,7 +166,7 @@ void resetVTOLLandingPos(void);
 void placeLimboDroids(void);
 
 //bCheating = TRUE == start of cheat, bCheating = FALSE == end of cheat
-void setMissionCheatTime(BOOL bCheating);
+void setMissionCheatTime(bool bCheating);
 
 
 #define		MISSIONRES_X			20	// pos & size of box.

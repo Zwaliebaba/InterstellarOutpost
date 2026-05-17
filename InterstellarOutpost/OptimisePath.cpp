@@ -125,7 +125,7 @@ PATH_POINT	*moveList;
 				pos.y = map_Height(pos.x,pos.z) + 256;
 				effectGiveAuxVar(8);
 	  			effectGiveAuxVarSec(150000);
-				addEffect(&pos,EFFECT_FIRE,FIRE_TYPE_SMOKY_BLUE,FALSE,NULL,0);
+				addEffect(&pos,EFFECT_FIRE,FIRE_TYPE_SMOKY_BLUE,false,NULL,0);
 				
 			}
 			else

@@ -201,9 +201,9 @@ void effectGiveAuxVarSec(UDWORD var); // and so's this
 
 void initEffectsSystem(void);
 void processEffects(void);
-void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, struct iIMDShape* imd, BOOL lit);
-void addMultiEffect(iVector* basePos, iVector* scatter, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, struct iIMDShape* imd,
-                           UDWORD number, BOOL lit, UDWORD size);
+void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, bool specified, struct iIMDShape* imd, bool lit);
+void addMultiEffect(iVector* basePos, iVector* scatter, EFFECT_GROUP group, EFFECT_TYPE type, bool specified, struct iIMDShape* imd,
+                           UDWORD number, bool lit, UDWORD size);
 
 void drawEffects(void);
 void renderEffect(EFFECT* psEffect);
@@ -215,7 +215,7 @@ UDWORD getMissCount(void);
 UDWORD getNumSkippedEffects(void);
 UDWORD getNumEvenEffects(void);
 
-BOOL fireOnLocation(UDWORD x, UDWORD y);
+bool fireOnLocation(UDWORD x, UDWORD y);
 
 UDWORD EffectGetNumFrames(EFFECT* psEffect);
 UDWORD IMDGetNumFrames(iIMDShape* Shape);
@@ -225,8 +225,8 @@ void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z);
 #define SKY_MULT	1
 #define SKY_SHIMMY_BASE	((DEG(1)*SKY_MULT)/2)
 #define SKY_SHIMMY (SKY_SHIMMY_BASE - (rand()%(2*SKY_SHIMMY_BASE)))
-BOOL readFXData(uint8_t* pFileData, UDWORD fileSize);
-BOOL writeFXData(char* pFileName);
+bool readFXData(uint8_t* pFileData, UDWORD fileSize);
+bool writeFXData(char* pFileName);
 void effectSetSize(UDWORD size);
 void effectSetLandLightSpec(LAND_LIGHT_SPEC spec);
 

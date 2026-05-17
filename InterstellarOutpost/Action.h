@@ -82,29 +82,29 @@ void actionDroidObjLoc(DROID* psDroid, DROID_ACTION action, BASE_OBJECT* psObj, 
 								SWORD pitchRate, BOOL bDirectFire, BOOL bInvert);*/
 //								UDWORD *pRotation, UDWORD *pPitch, SDWORD rotRate,
 //								SDWORD pitchRate, BOOL bDirectFire, BOOL bInvert);
-BOOL actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, UWORD* pRotation, UWORD* pPitch, WEAPON_STATS* psWeapStats,
-                               BOOL bInvert);
+bool actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, UWORD* pRotation, UWORD* pPitch, WEAPON_STATS* psWeapStats,
+                               bool bInvert);
 
 // Realign turret
 void actionAlignTurret(BASE_OBJECT* psObj);
 
 /* Check if a target is at correct range to attack */
-BOOL actionInAttackRange(DROID* psDroid, BASE_OBJECT* psObj);
+bool actionInAttackRange(DROID* psDroid, BASE_OBJECT* psObj);
 
 // check if a target is within weapon range
-BOOL actionInRange(DROID* psDroid, BASE_OBJECT* psObj);
+bool actionInRange(DROID* psDroid, BASE_OBJECT* psObj);
 
 // check if a target is inside minimum weapon range
-BOOL actionInsideMinRange(DROID* psDroid, BASE_OBJECT* psObj);
+bool actionInsideMinRange(DROID* psDroid, BASE_OBJECT* psObj);
 
 // return whether a droid can see a target to fire on it
-BOOL actionVisibleTarget(DROID* psDroid, BASE_OBJECT* psTarget);
+bool actionVisibleTarget(DROID* psDroid, BASE_OBJECT* psTarget);
 
 // check whether a droid is in the neighboring tile to a build position
-BOOL actionReachedBuildPos(DROID* psDroid, SDWORD x, SDWORD y, BASE_STATS* psStats);
+bool actionReachedBuildPos(DROID* psDroid, SDWORD x, SDWORD y, BASE_STATS* psStats);
 
 // check if a droid is on the foundations of a new building
-BOOL actionDroidOnBuildPos(DROID* psDroid, SDWORD x, SDWORD y, BASE_STATS* psStats);
+bool actionDroidOnBuildPos(DROID* psDroid, SDWORD x, SDWORD y, BASE_STATS* psStats);
 
 // return the position of a players home base
 void actionHomeBasePos(SDWORD player, SDWORD* px, SDWORD* py);
@@ -114,7 +114,7 @@ return to base*/
 void moveToRearm(DROID* psDroid);
 
 // tell the action system of a potential location for walls blocking routing
-BOOL actionRouteBlockingPos(DROID* psDroid, SDWORD x, SDWORD y);
+bool actionRouteBlockingPos(DROID* psDroid, SDWORD x, SDWORD y);
 
 // choose a landing position for a VTOL when it goes to rearm
-BOOL actionVTOLLandingPos(DROID* psDroid, UDWORD* px, UDWORD* py);
+bool actionVTOLLandingPos(DROID* psDroid, UDWORD* px, UDWORD* py);

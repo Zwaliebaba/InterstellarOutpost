@@ -5,7 +5,7 @@
 #include "rendmode.h"
 #include "tex.h"
 
-static BOOL LoadTextureFile(char* FileName, iSprite* TPage, int* TPageID);
+static bool LoadTextureFile(char* FileName, iSprite* TPage, int* TPageID);
 
 UWORD iV_GetImageWidth(const IMAGEFILE* ImageFile, UWORD ID)
 {
@@ -80,7 +80,7 @@ void iV_FreeImageFile(const IMAGEFILE* ImageFile)
   free((void*)ImageFile);
 }
 
-static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
+static bool LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
 {
   DebugTrace ("ltf: {}\n",FileName);
 
@@ -99,7 +99,7 @@ static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
       }
       DebugTrace("ltf: '{}' already in slot {}\n", FileName, i);
       *texPageID = i;
-      return TRUE;
+      return true;
     }
     i++;
   }
@@ -107,7 +107,7 @@ static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
   if (!resPresent("IMGPAGE", FileName))
   {
     Fatal("LoadTextureFile: IMGPAGE resource not found for '{}'", FileName);
-    return FALSE;
+    return false;
   }
 
   // Resource is present — register the DDS native texture.
@@ -115,7 +115,7 @@ static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
   if (pPage == nullptr)
   {
     Fatal("LoadTextureFile: IMGPAGE resource data is NULL for {}", FileName);
-    return FALSE;
+    return false;
   }
 
   if (pSprite)
@@ -126,8 +126,8 @@ static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
   }
   *texPageID = pie_AddNativeTextureToTexPages(pPage->pTexture,
                                               pPage->width, pPage->height,
-                                              FileName, iV_TEX_TYPE_DDS, FALSE);
+                                              FileName, iV_TEX_TYPE_DDS, false);
   DebugTrace("ltf: '{}' loaded as DDS IMGPAGE -> slot {} ({}x{})\n", FileName, *texPageID, pPage->width, pPage->height);
 
-  return TRUE;
+  return true;
 }

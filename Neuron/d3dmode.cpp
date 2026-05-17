@@ -17,7 +17,7 @@
 iBool _mode_D3D(void)
 {
     DX9Backend* backend = Renderer::GetDX9Backend();
-    return (backend && backend->GetDevice()) ? TRUE : FALSE;
+    return (backend && backend->GetDevice()) ? true : false;
 }
 
 /*

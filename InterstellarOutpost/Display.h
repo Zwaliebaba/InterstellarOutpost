@@ -12,12 +12,12 @@
 #include "Structure.h"
 
 /* Initialize the display system */
-BOOL dispInitialize(void);
+bool dispInitialize(void);
 
 void shakeStart(void);
 
 /* Tidy up after a mode change */
-BOOL dispModeChange();
+bool dispModeChange();
 
 /* Process the user input. This just processes the key input and jumping around the radar*/
 //extern BOOL processInput(void);
@@ -30,22 +30,22 @@ void processMouseClickInput(void);
 
 void scroll(void);
 
-BOOL DrawnInLastFrame(SDWORD Frame);
+bool DrawnInLastFrame(SDWORD Frame);
 
 // Clear all selections.
 void clearSel(void);
 // Clear all selections and stop driver mode.
 void clearSelection(void);
 // deal with selecting a droid
-void dealWithDroidSelect(DROID* psDroid, BOOL bDragBox);
+void dealWithDroidSelect(DROID* psDroid, bool bDragBox);
 
-BOOL buildingDamaged(STRUCTURE* psStructure);
-void setInvertMouseStatus(BOOL val);
-BOOL getInvertMouseStatus(void);
+bool buildingDamaged(STRUCTURE* psStructure);
+void setInvertMouseStatus(bool val);
+bool getInvertMouseStatus(void);
 
-BOOL getRadarJumpStatus(void);
+bool getRadarJumpStatus(void);
 
-void setRadarJump(BOOL val);
+void setRadarJump(bool val);
 
 UDWORD getTargetType(void);
 
@@ -148,46 +148,46 @@ using MOUSE_TARGET = enum _targets
   MT_NOTARGET		//leave as last one
 };
 
-extern BOOL mouseAtEdge;
-extern BOOL edgeOfMap;
-extern BOOL gameStats;
-extern BOOL bigBlueInWorld;
-extern BOOL missionComplete;
-extern BOOL godMode;
+extern bool mouseAtEdge;
+extern bool edgeOfMap;
+extern bool gameStats;
+extern bool bigBlueInWorld;
+extern bool missionComplete;
+extern bool godMode;
 extern UWORD RadarZoomLevel;
 
 // reset the input state
 void resetInput(void);
 
 void ResetMouseBoundryConditions(void);
-BOOL IsMouseAtBottom(void);
-BOOL IsMouseAtTop(void);
-BOOL IsMouseAtRight(void);
-BOOL IsMouseAtLeft(void);
-BOOL CheckObjInScrollLimits(UWORD* xPos, UWORD* zPos);
-BOOL CheckInScrollLimits(SDWORD* xPos, SDWORD* zPos);
-BOOL CheckScrollLimits(void);
+bool IsMouseAtBottom(void);
+bool IsMouseAtTop(void);
+bool IsMouseAtRight(void);
+bool IsMouseAtLeft(void);
+bool CheckObjInScrollLimits(UWORD* xPos, UWORD* zPos);
+bool CheckInScrollLimits(SDWORD* xPos, SDWORD* zPos);
+bool CheckScrollLimits(void);
 //extern BOOL	widgetsOn;
-extern BOOL rotActive;
+extern bool rotActive;
 extern float gamma;
 //extern BOOL	forceWidgetsOn;
 
 BASE_OBJECT* mouseTarget(void);
 
-BOOL StartObjectOrbit(BASE_OBJECT* psObj);
+bool StartObjectOrbit(BASE_OBJECT* psObj);
 void CancelObjectOrbit(void);
 
 void FinishDeliveryPosition(UDWORD xPos, UDWORD yPos, void* UserData);
 void CancelDeliveryRepos(void);
-void StartDeliveryPosition(OBJECT_POSITION* psLocation, BOOL driveActive);
-BOOL GetDeliveryRepos(UDWORD* xPos, UDWORD* yPos);
-BOOL DeliveryReposValid(void);
+void StartDeliveryPosition(OBJECT_POSITION* psLocation, bool driveActive);
+bool GetDeliveryRepos(UDWORD* xPos, UDWORD* yPos);
+bool DeliveryReposValid(void);
 
-void StartTacticalScroll(BOOL driveActive);
-void StartTacticalScrollObj(BOOL driveActive, BASE_OBJECT* psObj);
+void StartTacticalScroll(bool driveActive);
+void StartTacticalScrollObj(bool driveActive, BASE_OBJECT* psObj);
 void CancelTacticalScroll(void);
 void MoveTacticalScroll(SDWORD xVel, SDWORD yVel);
-BOOL getRotActive(void);
+bool getRotActive(void);
 SDWORD getDesiredPitch(void);
 void setDesiredPitch(SDWORD pitch);
 
@@ -199,8 +199,8 @@ void setDesiredPitch(SDWORD pitch);
 
 //access function for bSensorAssigned variable
 void setSensorAssigned(void);
-void setShakeStatus(BOOL val);
-BOOL getShakeStatus(void);
+void setShakeStatus(bool val);
+bool getShakeStatus(void);
 
 void displayInitVars(void);
 
@@ -210,6 +210,6 @@ void BeepMessage(UDWORD StringID);
 void AddDerrickBurningMessage(void);
 
 // check whether the queue order keys are pressed
-BOOL ctrlShiftDown(void);
+bool ctrlShiftDown(void);
 
 #endif

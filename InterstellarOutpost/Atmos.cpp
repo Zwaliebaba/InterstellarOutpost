@@ -173,7 +173,7 @@ void processParticle(ATPART* psPart)
             pos.z = MAKEINT(psPart->position.z);
             pos.y = groundHeight;
             effectSetSize(60);
-            addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,TRUE, getImdFromIndex(MI_SPLASH), 0);
+            addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, getImdFromIndex(MI_SPLASH), 0);
           }
         }
         return;

@@ -52,7 +52,7 @@ static HASHTABLE* g_pProjObjTable;
 // the last unit that did damage - used by script functions
 BASE_OBJECT* g_pProjLastAttacker;
 
-extern BOOL godMode;
+extern bool godMode;
 
 static UDWORD establishTargetRadius(BASE_OBJECT* psTarget);
 static void proj_InFlightDirectFunc(PROJ_OBJECT* psObj);
@@ -63,53 +63,53 @@ static void proj_PostImpactFunc(PROJ_OBJECT* psObj);
 static void proj_MachineGunInFlightFunc(PROJ_OBJECT* psObj);
 
 static void proj_checkBurnDamage(const std::vector<BASE_OBJECT*>& apsList, PROJ_OBJECT* psProj, FIRE_BOX* pFireBox);
-static BOOL objectDamage(BASE_OBJECT* psObj, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass);
+static bool objectDamage(BASE_OBJECT* psObj, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass);
 
-BOOL gfxVisible(PROJ_OBJECT* psObj)
+bool gfxVisible(PROJ_OBJECT* psObj)
 {
-  BOOL bVisible;
+  bool bVisible;
 
-  bVisible = FALSE;
+  bVisible = false;
 
   // already know it is visible
   if (psObj->bVisible)
-    return TRUE;
+    return true;
 
   // you fired it
   if (psObj->player == selectedPlayer)
-    return (TRUE);
+    return (true);
 
   // always see in this mode
   if (godMode)
-    return (TRUE);
+    return (true);
 
   // you can see the source
   if ((psObj->psSource != nullptr) && (psObj->psSource->visible[selectedPlayer]))
-    bVisible = TRUE;
+    bVisible = true;
 
   // you can see the destination
   if ((psObj->psDest != nullptr) && (psObj->psDest->visible[selectedPlayer]))
-    bVisible = TRUE;
+    bVisible = true;
 
   // someone elses structure firing at something you can't see
   if ((psObj->psSource != nullptr) && (psObj->psSource->type == OBJ_STRUCTURE) && (psObj->psSource->player != selectedPlayer) && ((psObj->psDest ==
     nullptr) || (!psObj->psDest->visible[selectedPlayer])))
-    bVisible = FALSE;
+    bVisible = false;
 
   // something you cannot see firing at a structure that isn't yours
   if ((psObj->psDest != nullptr) && (psObj->psDest->type == OBJ_STRUCTURE) && (psObj->psDest->player != selectedPlayer) && ((psObj->psSource ==
     nullptr) || (!psObj->psSource->visible[selectedPlayer])))
-    bVisible = FALSE;
+    bVisible = false;
 
   return (bVisible);
 }
 
-BOOL proj_InitSystem(void)
+bool proj_InitSystem(void)
 {
   /* allocate object hashtable */
   hashTable_Create(&g_pProjObjTable, PROJ_HASH_TABLE_SIZE, PROJ_INIT, PROJ_EXT, sizeof(PROJ_OBJECT));
 
-  return TRUE;
+  return true;
 }
 
 void proj_FreeAllProjectiles(void)
@@ -118,14 +118,14 @@ void proj_FreeAllProjectiles(void)
     hashTable_Clear(g_pProjObjTable);
 }
 
-BOOL proj_Shutdown(void)
+bool proj_Shutdown(void)
 {
   /* destroy hash table */
   hashTable_Destroy(g_pProjObjTable);
 
   g_pProjObjTable = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 PROJ_OBJECT* proj_GetFirst(void) { return static_cast<PROJ_OBJECT*>(hashTable_GetFirst(g_pProjObjTable)); }
@@ -171,8 +171,8 @@ void proj_UpdateKills(PROJ_OBJECT* psObj)
   }
 }
 
-BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player, UDWORD tarX, UDWORD tarY, UDWORD tarZ, BASE_OBJECT* psTarget,
-                         BOOL bVisible)
+bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player, UDWORD tarX, UDWORD tarY, UDWORD tarZ, BASE_OBJECT* psTarget,
+                         bool bVisible)
 {
   PROJ_OBJECT* psObj;
   SDWORD tarHeight, srcHeight, iMinSq;
@@ -229,7 +229,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   psObj->psDest = psTarget;
   psObj->born = gameTime;
   psObj->player = static_cast<uint8_t>(player);
-  psObj->bVisible = FALSE;
+  psObj->bVisible = false;
   psObj->airTarget = static_cast<uint8_t>(((psTarget != nullptr) && (psTarget->type == OBJ_DROID) && (vtolDroid((DROID*)psTarget))) || ((psTarget ==
     nullptr) && (static_cast<SDWORD>(tarZ) > map_Height(tarX, tarY))));
 
@@ -382,7 +382,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   if (bVisible || gfxVisible(psObj))
   {
     // note that the projectile is visible
-    psObj->bVisible = TRUE;
+    psObj->bVisible = true;
 
     if (psObj->psWStats->iAudioFireID != NO_SOUND)
     {
@@ -408,7 +408,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
     //check for Counter Battery Sensor in range of target
     counterBatteryFire(psAttacker, psTarget);
 
-  return TRUE;
+  return true;
 }
 
 void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
@@ -480,7 +480,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
   //	iY = psObj->y + MAKEINT(FRACTmul(baseSpeed, MAKEFRACT(dy))) / rad;
 
   /* impact if about to go off map else update coordinates */
-  if (worldOnMap(iX, iY) == FALSE)
+  if (worldOnMap(iX, iY) == false)
   {
     psObj->state = PROJ_IMPACT;
     DebugTrace("**** projectile off map - removed ****\n");
@@ -500,7 +500,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
       pos.x = psObj->x;
       pos.y = psObj->z - 8;
       pos.z = psObj->y;
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_FLAMETHROWER,FALSE, nullptr, 0);
+      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_FLAMETHROWER,false, nullptr, 0);
     }
   }
 
@@ -512,7 +512,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
       pos.x = psObj->x;
       pos.y = psObj->z - 8;
       pos.z = psObj->y;
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE, nullptr, 0);
+      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,false, nullptr, 0);
       //		addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_FLARE,FALSE,NULL,0);
     }
   /*
@@ -537,7 +537,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
       pos.x = psObj->x;
       pos.y = psObj->z + 8;
       pos.z = psObj->y;
-      addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_TRAIL,FALSE, nullptr, 0);
+      addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_TRAIL,false, nullptr, 0);
     }
 
   /* See if effect has finished */
@@ -556,7 +556,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
 
 #if CHECK_PROJ_ABOVE_GROUND
   /* check not trying to travel through terrain - if so count as a miss */
-  if (mapObjIsAboveGround((BASE_OBJECT*)psObj) == FALSE)
+  if (mapObjIsAboveGround((BASE_OBJECT*)psObj) == false)
   {
     psObj->state = PROJ_IMPACT;
     /* miss registered if NULL target */
@@ -571,7 +571,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
     pos.x = psObj->x;
     pos.y = psObj->z + 8;
     pos.z = psObj->y;
-    addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_TRAIL,FALSE, nullptr, 0);
+    addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_TRAIL,false, nullptr, 0);
   }
 }
 
@@ -581,7 +581,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   SDWORD iTime, iRad, iDist, dx, dy, dz, iX, iY;
   iVector pos;
   FRACT fVVert;
-  BOOL bOver = FALSE;
+  bool bOver = false;
 
   
   psStats = psObj->psWStats;
@@ -601,7 +601,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   iY = psObj->startY + (iDist * dy / iRad);
 
   /* impact if about to go off map else update coordinates */
-  if (worldOnMap(iX, iY) == FALSE)
+  if (worldOnMap(iX, iY) == false)
   {
     psObj->state = PROJ_IMPACT;
     DebugTrace("**** projectile off map - removed ****\n");
@@ -627,7 +627,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
       pos.x = psObj->x;
       pos.y = psObj->z - 8;
       pos.z = psObj->y;
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_FLAMETHROWER,FALSE, nullptr, 0);
+      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_FLAMETHROWER,false, nullptr, 0);
     }
   }
   else if (psStats->weaponSubClass == WSC_COMMAND || psStats->weaponSubClass == WSC_ELECTRONIC || psStats->weaponSubClass == WSC_EMP)
@@ -638,7 +638,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
       pos.x = psObj->x;
       pos.y = psObj->z - 8;
       pos.z = psObj->y;
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE, nullptr, 0);
+      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,false, nullptr, 0);
       //		addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_FLARE,FALSE,NULL,0);
     }
   /*
@@ -677,17 +677,17 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
     //		psObj->y = psObj->tarY;
     psObj->z = static_cast<UWORD>(pos.y + 8);//map_Height(psObj->x,psObj->y) + 8;	// bring up the impact explosion
     psObj->state = PROJ_IMPACT;
-    bOver = TRUE;
+    bOver = true;
   }
 
 #if CHECK_PROJ_ABOVE_GROUND
   /* check not trying to travel through terrain - if so count as a miss */
-  if (mapObjIsAboveGround((BASE_OBJECT*)psObj) == FALSE)
+  if (mapObjIsAboveGround((BASE_OBJECT*)psObj) == false)
   {
     psObj->state = PROJ_IMPACT;
     /* miss registered if NULL target */
     psObj->psDest = nullptr;
-    bOver = TRUE;
+    bOver = true;
   }
 #endif
 
@@ -703,7 +703,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
       pos.x = psObj->x;
       pos.y = psObj->z + 4;
       pos.z = psObj->y;
-      addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_TRAIL,FALSE, nullptr, 0);
+      addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_TRAIL,false, nullptr, 0);
     }
 }
 
@@ -714,7 +714,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
   UDWORD dice;
   SDWORD tarX0, tarY0, tarX1, tarY1;
   SDWORD radSquared, xDiff, yDiff;
-  BOOL bKilled;//,bMultiTemp;
+  bool bKilled;//,bMultiTemp;
   iVector position, scatter;
   UDWORD damage;	//optimisation - were all being calculated twice on PC
 
@@ -762,7 +762,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       position.y = map_Height(position.x, position.z);
       effectGiveAuxVar(psStats->incenRadius);
       effectGiveAuxVarSec(psStats->incenTime);
-      addEffect(&position, EFFECT_FIRE, FIRE_TYPE_LOCALISED,FALSE, nullptr, 0);
+      addEffect(&position, EFFECT_FIRE, FIRE_TYPE_LOCALISED,false, nullptr, 0);
     }
     //		}
     // may want to add both a fire effect and the las sat effect
@@ -772,13 +772,13 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       position.x = psObj->tarX;
       position.z = psObj->tarY;
       position.y = map_Height(position.x, position.z);
-      addEffect(&position, EFFECT_SAT_LASER, SAT_LASER_STANDARD,FALSE, nullptr, 0);
+      addEffect(&position, EFFECT_SAT_LASER, SAT_LASER_STANDARD,false, nullptr, 0);
       if (clipXY(psObj->tarX, psObj->tarY))
         shakeStart();
     }
   }
   /* Nothings been killed */
-  bKilled = FALSE;
+  bKilled = false;
   if (psObj->psDest != nullptr)
     
   if (psObj->psDest == nullptr)
@@ -802,18 +802,18 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         {
           if (gfxVisible(psObj))
             //					if(GFX_VISIBLE(psObj))
-            addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,TRUE, psStats->pTargetMissGraphic, psStats->numExplosions,
+            addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, psStats->pTargetMissGraphic, psStats->numExplosions,
                            psStats->lightWorld, psStats->effectSize);
         }
         else
         {
           if (gfxVisible(psObj))
             //					if(GFX_VISIBLE(psObj))
-            addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,TRUE, psStats->pTargetMissGraphic, psStats->numExplosions,
+            addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,true, psStats->pTargetMissGraphic, psStats->numExplosions,
                            psStats->lightWorld, psStats->effectSize);
         }
         /* Add some smoke to flak */
-        addMultiEffect(&position, &scatter, EFFECT_SMOKE, SMOKE_TYPE_DRIFTING,FALSE, nullptr, 3, 0, 0);
+        addMultiEffect(&position, &scatter, EFFECT_SMOKE, SMOKE_TYPE_DRIFTING,false, nullptr, 3, 0, 0);
       }
     }
     else
@@ -823,7 +823,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         {
           if (gfxVisible(psObj))
             //				if(GFX_VISIBLE(psObj))
-            addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,TRUE, psStats->pWaterHitGraphic, psStats->numExplosions,
+            addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, psStats->pWaterHitGraphic, psStats->numExplosions,
                            psStats->lightWorld, psStats->effectSize);
           //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_SPECIFIED,TRUE,psStats->pWaterHitGraphic);
         }
@@ -832,7 +832,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
           //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_NOT_FACING,TRUE,psStats->pWaterHitGraphic);
           if (gfxVisible(psObj))
             //				if(GFX_VISIBLE(psObj))
-            addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,TRUE, psStats->pWaterHitGraphic, psStats->numExplosions,
+            addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,true, psStats->pWaterHitGraphic, psStats->numExplosions,
                            psStats->lightWorld, psStats->effectSize);
         }
       }
@@ -843,7 +843,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
           //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_SPECIFIED,TRUE,psStats->pTargetMissGraphic);
           if (gfxVisible(psObj))
             //				if(GFX_VISIBLE(psObj))
-            addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,TRUE, psStats->pTargetMissGraphic, psStats->numExplosions,
+            addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, psStats->pTargetMissGraphic, psStats->numExplosions,
                            psStats->lightWorld, psStats->effectSize);
         }
         else
@@ -851,7 +851,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
           //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_NOT_FACING,TRUE,psStats->pTargetMissGraphic);
           if (gfxVisible(psObj))
             //				if(GFX_VISIBLE(psObj))
-            addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,TRUE, psStats->pTargetMissGraphic, psStats->numExplosions,
+            addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,true, psStats->pTargetMissGraphic, psStats->numExplosions,
                            psStats->lightWorld, psStats->effectSize);
         }
       }
@@ -869,7 +869,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       //			addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_SPECIFIED,TRUE,psStats->pTargetHitGraphic);
       if (gfxVisible(psObj))
         //			if(GFX_VISIBLE(psObj))
-        addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,TRUE, psStats->pTargetHitGraphic, psStats->numExplosions,
+        addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, psStats->pTargetHitGraphic, psStats->numExplosions,
                        psStats->lightWorld, psStats->effectSize);
     }
     else
@@ -877,7 +877,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       //			addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_NOT_FACING,TRUE,psStats->pTargetHitGraphic);
       if (gfxVisible(psObj))
         //			if(GFX_VISIBLE(psObj))
-        addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,TRUE, psStats->pTargetHitGraphic, psStats->numExplosions,
+        addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,true, psStats->pTargetHitGraphic, psStats->numExplosions,
                        psStats->lightWorld, psStats->effectSize);
     }
     /* Do damage to the target */
@@ -1013,7 +1013,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_SPECIFIED,TRUE,psStats->pWaterHitGraphic);
         if (gfxVisible(psObj))
           //				if(GFX_VISIBLE(psObj))
-          addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,TRUE, psStats->pWaterHitGraphic, psStats->numExplosions,
+          addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, psStats->pWaterHitGraphic, psStats->numExplosions,
                          psStats->lightWorld, psStats->effectSize);
       }
       else
@@ -1021,7 +1021,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_NOT_FACING,TRUE,psStats->pWaterHitGraphic);
         if (gfxVisible(psObj))
           //				if(GFX_VISIBLE(psObj))
-          addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,TRUE, psStats->pWaterHitGraphic, psStats->numExplosions,
+          addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,true, psStats->pWaterHitGraphic, psStats->numExplosions,
                          psStats->lightWorld, psStats->effectSize);
       }
     }
@@ -1032,7 +1032,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_SPECIFIED,TRUE,psStats->pTargetHitGraphic);
         if (gfxVisible(psObj))
           //				if(GFX_VISIBLE(psObj))
-          addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,TRUE, psStats->pTargetHitGraphic, psStats->numExplosions,
+          addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, psStats->pTargetHitGraphic, psStats->numExplosions,
                          psStats->lightWorld, psStats->effectSize);
       }
       else
@@ -1040,13 +1040,13 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_NOT_FACING,TRUE,psStats->pTargetHitGraphic);
         if (gfxVisible(psObj))
           //				if(GFX_VISIBLE(psObj))
-          addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,TRUE, psStats->pTargetHitGraphic, psStats->numExplosions,
+          addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,true, psStats->pTargetHitGraphic, psStats->numExplosions,
                          psStats->lightWorld, psStats->effectSize);
       }
     }
 
     /* This was just a simple bullet - release it and return */
-    if (hashTable_RemoveElement(g_pProjObjTable, psObj, (int)psObj, UNUSED_KEY) == FALSE)
+    if (hashTable_RemoveElement(g_pProjObjTable, psObj, (int)psObj, UNUSED_KEY) == false)
       DebugTrace("proj_ImpactFunc: couldn't remove projectile from table\n");
     return;
   }
@@ -1097,7 +1097,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
               {
                 if (psObj->psSource && myResponsibility(psObj->psSource->player))
                   updateMultiStatsDamage(psObj->psSource->player, psCurrD->player, damage);
-                turnOffMultiMsg(TRUE);
+                turnOffMultiMsg(true);
               }
 
               //bKilled = psCurrD->damage(psCurrD, psStats->radiusDamage, psStats->weaponClass);
@@ -1108,7 +1108,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
                 (BASE_OBJECT *)psCurrD), psStats->weaponClass);*/
               bKilled = droidDamage(psCurrD, damage, psStats->weaponClass, psStats->weaponSubClass);
 
-              turnOffMultiMsg(FALSE);	// multiplay msgs back on.
+              turnOffMultiMsg(false);	// multiplay msgs back on.
 
               if (bKilled)
                 proj_UpdateKills(psObj);
@@ -1219,7 +1219,7 @@ void proj_PostImpactFunc(PROJ_OBJECT* psObj)
   /* Time to finish postimpact effect? */
   if (age > static_cast<SDWORD>(psStats->radiusLife) && age > static_cast<SDWORD>(psStats->incenTime))
   {
-    if (hashTable_RemoveElement(g_pProjObjTable, psObj, (int)psObj, UNUSED_KEY) == FALSE)
+    if (hashTable_RemoveElement(g_pProjObjTable, psObj, (int)psObj, UNUSED_KEY) == false)
       DebugTrace("proj_PostImpactFunc: couldn't remove projectile from table\n");
     return;
   }
@@ -1295,7 +1295,7 @@ void proj_checkBurnDamage(const std::vector<BASE_OBJECT*>& apsList, PROJ_OBJECT*
   WEAPON_STATS* psStats;
   UDWORD damageSoFar;
   SDWORD damageToDo;
-  BOOL bKilled;
+  bool bKilled;
   //	BOOL			bMultiTemp;
 
   // note the attacker if any
@@ -1374,7 +1374,7 @@ void proj_checkBurnDamage(const std::vector<BASE_OBJECT*>& apsList, PROJ_OBJECT*
 }
 
 // return whether a weapon is direct or indirect
-BOOL proj_Direct(WEAPON_STATS* psStats)
+bool proj_Direct(WEAPON_STATS* psStats)
 {
   switch (psStats->movementModel)
   {
@@ -1382,17 +1382,17 @@ BOOL proj_Direct(WEAPON_STATS* psStats)
     case MM_HOMINGDIRECT:
     case MM_ERRATICDIRECT:
     case MM_SWEEP:
-      return TRUE;
+      return true;
       break;
     case MM_INDIRECT:
     case MM_HOMINGINDIRECT:
-      return FALSE;
+      return false;
       break;
-    default: ASSERT_TEXT(FALSE,"proj_Direct: unknown movement model");
+    default: ASSERT_TEXT(false,"proj_Direct: unknown movement model");
       break;
   }
 
-  return TRUE;
+  return true;
 }
 
 // return the maximum range for a weapon
@@ -1492,7 +1492,7 @@ UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* ps
   return damage;
 }
 
-BOOL objectDamage(BASE_OBJECT* psObj, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass)
+bool objectDamage(BASE_OBJECT* psObj, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass)
 {
   switch (psObj->type)
   {
@@ -1507,41 +1507,41 @@ BOOL objectDamage(BASE_OBJECT* psObj, UDWORD damage, UDWORD weaponClass, UDWORD 
       break;
     default: Fatal("objectDamage - unknown object type");
   }
-  return FALSE;
+  return false;
 }
 
 #define HIT_THRESHOLD	(GAME_TICKS_PER_SEC/6)	// got to be over 5 frames per sec.
 /* Returns true if an object has just been hit by an electronic warfare weapon*/
-BOOL justBeenHitByEW(BASE_OBJECT* psObj)
+bool justBeenHitByEW(BASE_OBJECT* psObj)
 {
   DROID* psDroid;
   FEATURE* psFeature;
   STRUCTURE* psStructure;
 
   if (gamePaused())
-    return (FALSE);	// Don't shake when paused...!
+    return (false);	// Don't shake when paused...!
 
   switch (psObj->type)
   {
     case OBJ_DROID:
       psDroid = (DROID*)psObj;
       if ((gameTime - psDroid->timeLastHit) < HIT_THRESHOLD && psDroid->lastHitWeapon == WSC_ELECTRONIC)
-        return (TRUE);
+        return (true);
     case OBJ_FEATURE:
       psFeature = (FEATURE*)psObj;
       if ((gameTime - psFeature->timeLastHit) < HIT_THRESHOLD)
-        return (TRUE);
+        return (true);
       break;
     case OBJ_STRUCTURE:
       psStructure = (STRUCTURE*)psObj;
       if ((gameTime - psStructure->timeLastHit) < HIT_THRESHOLD && psStructure->lastHitWeapon == WSC_ELECTRONIC)
-        return (TRUE);
+        return (true);
       break;
     default: Fatal("Weird object type in justBeenHitByEW");
       break;
   }
 
-  return (FALSE);
+  return (false);
 }
 
 void objectShimmy(BASE_OBJECT* psObj)

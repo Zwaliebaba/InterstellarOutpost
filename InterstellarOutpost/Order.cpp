@@ -52,7 +52,7 @@
 RUN_DATA asRunData[MAX_PLAYERS];
 
 // deal with a droid receiving a primary order
-BOOL secondaryGotPrimaryOrder(DROID* psDroid, DROID_ORDER order);
+bool secondaryGotPrimaryOrder(DROID* psDroid, DROID_ORDER order);
 
 // check all the orders in the list for died objects
 void orderCheckList(DROID* psDroid);
@@ -94,7 +94,7 @@ void orderCheckGuardPosition(DROID* psDroid, SDWORD range)
   SDWORD ydiff = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psDroid->orderY);
   if (xdiff * xdiff + ydiff * ydiff > range * range)
   {
-    turnOffMultiMsg(TRUE);
+    turnOffMultiMsg(true);
     if ((psDroid->sMove.Status != MOVEINACTIVE) && ((psDroid->action == DACTION_MOVE) || (psDroid->action == DACTION_MOVEFIRE)))
     {
       xdiff = psDroid->sMove.DestinationX - static_cast<SDWORD>(psDroid->orderX);
@@ -104,7 +104,7 @@ void orderCheckGuardPosition(DROID* psDroid, SDWORD range)
     }
     else
       actionDroidLoc(psDroid, DACTION_MOVE, psDroid->orderX, psDroid->orderY);
-    turnOffMultiMsg(FALSE);
+    turnOffMultiMsg(false);
   }
 }
 
@@ -244,9 +244,9 @@ void orderUpdateDroid(DROID* psDroid)
         {
           UDWORD actionX = psDroid->x;
           UDWORD actionY = psDroid->y;
-          turnOffMultiMsg(TRUE);
+          turnOffMultiMsg(true);
           orderDroidLoc(psDroid, DORDER_GUARD, actionX, actionY);
-          turnOffMultiMsg(FALSE);
+          turnOffMultiMsg(false);
         }
       }
 
@@ -349,7 +349,7 @@ void orderUpdateDroid(DROID* psDroid)
         if (psDroid->player == selectedPlayer && getDroidsToSafetyFlag() && missionDroidsRemaining(selectedPlayer))
           resetTransporter(psDroid);
         else
-          unloadTransporter(psDroid, psDroid->x, psDroid->y, FALSE);
+          unloadTransporter(psDroid, psDroid->x, psDroid->y, false);
       }
       break;
     case DORDER_MOVE:
@@ -591,7 +591,7 @@ void orderUpdateDroid(DROID* psDroid)
           {
             //only need to unload if this player's droid
             if (psDroid->player == selectedPlayer)
-              unloadTransporter(psDroid, psDroid->x, psDroid->y, FALSE);
+              unloadTransporter(psDroid, psDroid->x, psDroid->y, false);
             //reset the transporter's order
             psDroid->order = DORDER_NONE;
           }
@@ -725,19 +725,19 @@ void orderUpdateDroid(DROID* psDroid)
 
         if (psFireTarget)
         {
-          BOOL bAttack = FALSE;
+          bool bAttack = false;
           if (vtolDroid(psDroid))
           {
             if (!vtolEmpty(psDroid) && ((psDroid->action == DACTION_MOVETOREARM) || (psDroid->action == DACTION_WAITFORREARM)) && (psDroid->sMove.
               Status != MOVEINACTIVE))
               // catch vtols that were attacking another target which was destroyed
               // get them to attack the new target rather than returning to rearm
-              bAttack = TRUE;
+              bAttack = true;
             else if (allVtolsRearmed(psDroid))
-              bAttack = TRUE;
+              bAttack = true;
           }
           else
-            bAttack = TRUE;
+            bAttack = true;
 
           //if not currently attacking or target has changed
           if (bAttack && (!droidAttacking(psDroid) || psFireTarget != psDroid->psActionTarget))
@@ -897,7 +897,7 @@ void orderCmdGroupBase(DROID_GROUP* psGroup, DROID_ORDER_DATA* psData)
   
   if (bMultiPlayer && SendCmdGroup(psGroup, psData->x, psData->y, psData->psObj))
     // turn off multiplay messages,since we've send a group one instead.
-    turnOffMultiMsg(TRUE);
+    turnOffMultiMsg(true);
 
   if (psData->order == DORDER_RECOVER)
   {
@@ -922,7 +922,7 @@ void orderCmdGroupBase(DROID_GROUP* psGroup, DROID_ORDER_DATA* psData)
     for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
       if (!orderState(psCurr, DORDER_RTR))		// if you change this, youll need to change sendcmdgroup()
         orderDroidBase(psCurr, psData);
-  turnOffMultiMsg(FALSE);
+  turnOffMultiMsg(false);
 }
 
 // check the position of units giving fire support to this unit and tell
@@ -945,7 +945,7 @@ void orderCheckFireSupportPos(DROID* psSensor, DROID_ORDER_DATA* psOrder)
       fsy += static_cast<SDWORD>(psCurr->y);
     }
 
-  BOOL bRetreat = FALSE;
+  bool bRetreat = false;
   if (fsnum != 0)
   {
     // there are some units to check the position of
@@ -981,7 +981,7 @@ void orderCheckFireSupportPos(DROID* psSensor, DROID_ORDER_DATA* psOrder)
     if (adiff > PI / 4)
       goto done;
 
-    bRetreat = TRUE;
+    bRetreat = true;
   }
 
 done:
@@ -1625,7 +1625,7 @@ void orderDroid(DROID* psDroid, DROID_ORDER order)
 }
 
 /* Check the order state of a droid */
-BOOL orderState(DROID* psDroid, DROID_ORDER order)
+bool orderState(DROID* psDroid, DROID_ORDER order)
 {
   if (order == DORDER_RTR)
     return psDroid->order == DORDER_RTR || psDroid->order == DORDER_RTR_SPECIFIED;
@@ -1654,7 +1654,7 @@ void orderDroidLoc(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y)
   if (bMultiPlayer) //ajl
   {
     SendDroidInfo(psDroid, order, x, y, nullptr);
-    turnOffMultiMsg(TRUE);	// msgs off.
+    turnOffMultiMsg(true);	// msgs off.
   }
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
@@ -1663,14 +1663,14 @@ void orderDroidLoc(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y)
   sOrder.y = static_cast<UWORD>(y);
   orderDroidBase(psDroid, &sOrder);
 
-  turnOffMultiMsg(FALSE);	//msgs back on..
+  turnOffMultiMsg(false);	//msgs back on..
 }
 
 /* Get the state of a droid order with it's location */
-BOOL orderStateLoc(DROID* psDroid, DROID_ORDER order, UDWORD* pX, UDWORD* pY)
+bool orderStateLoc(DROID* psDroid, DROID_ORDER order, UDWORD* pX, UDWORD* pY)
 {
   if (order != psDroid->order)
-    return FALSE;
+    return false;
 
   // check the order is one with a location
   switch (psDroid->order)
@@ -1682,11 +1682,11 @@ BOOL orderStateLoc(DROID* psDroid, DROID_ORDER order, UDWORD* pX, UDWORD* pY)
     case DORDER_RETREAT:
       *pX = psDroid->orderX;
       *pY = psDroid->orderY;
-      return TRUE;
+      return true;
       break;
   }
 
-  return FALSE;
+  return false;
 }
 
 /* Give a droid an order with an object target */
@@ -1712,9 +1712,9 @@ void orderDroidObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj)
 }
 
 /* Get the state of a droid order with an object */
-BOOL orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj)
+bool orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj)
 {
-  BOOL match = FALSE;
+  bool match = false;
 
   switch (order)
   {
@@ -1722,7 +1722,7 @@ BOOL orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj)
     case DORDER_LINEBUILD:
     case DORDER_HELPBUILD:
       if (psDroid->order == DORDER_BUILD || psDroid->order == DORDER_HELPBUILD || psDroid->order == DORDER_LINEBUILD)
-        match = TRUE;
+        match = true;
       break;
     case DORDER_ATTACK:
     case DORDER_FIRESUPPORT:
@@ -1732,38 +1732,38 @@ BOOL orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj)
     case DORDER_REARM:
     case DORDER_GUARD:
       if (psDroid->order == order)
-        match = TRUE;
+        match = true;
       break;
     case DORDER_RTR:
       if (psDroid->order == DORDER_RTR || psDroid->order == DORDER_RTR_SPECIFIED)
-        match = TRUE;
+        match = true;
     default:
       break;
   }
 
   if (!match)
-    return FALSE;
+    return false;
 
   // check the order is one with an object
   switch (psDroid->order)
   {
     default:
       // not an object order - return false
-      return FALSE;
+      return false;
       break;
     case DORDER_BUILD:
     case DORDER_LINEBUILD:
       if (psDroid->action == DACTION_BUILD || psDroid->action == DACTION_BUILDWANDER)
       {
         *ppsObj = psDroid->psTarget;
-        return TRUE;
+        return true;
       }
       break;
     case DORDER_HELPBUILD:
       if (psDroid->action == DACTION_BUILD || psDroid->action == DACTION_BUILDWANDER || psDroid->action == DACTION_MOVETOBUILD)
       {
         *ppsObj = psDroid->psTarget;
-        return TRUE;
+        return true;
       }
       break;
     //case DORDER_HELPBUILD:
@@ -1777,11 +1777,11 @@ BOOL orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj)
     case DORDER_REARM:
     case DORDER_GUARD:
       *ppsObj = psDroid->psTarget;
-      return TRUE;
+      return true;
       break;
   }
 
-  return FALSE;
+  return false;
 }
 
 /* Give a droid an order with a location and a stat */
@@ -1862,29 +1862,29 @@ void orderDroidStatsTwoLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psS
 }
 
 /* Get the state of a droid order with a location and a stat */
-BOOL orderStateStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS** ppsStats, UDWORD* pX, UDWORD* pY)
+bool orderStateStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS** ppsStats, UDWORD* pX, UDWORD* pY)
 {
-  BOOL match = FALSE;
+  bool match = false;
 
   switch (order)
   {
     case DORDER_BUILD:
     case DORDER_LINEBUILD:
       if (psDroid->order == DORDER_BUILD || psDroid->order == DORDER_LINEBUILD)
-        match = TRUE;
+        match = true;
       break;
     default:
       break;
   }
   if (!match)
-    return FALSE;
+    return false;
 
   // check the order is one with stats and a location
   switch (psDroid->order)
   {
     default:
       // not a stats/location order - return false
-      return FALSE;
+      return false;
       break;
     case DORDER_BUILD:
     case DORDER_LINEBUILD:
@@ -1894,16 +1894,16 @@ BOOL orderStateStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS** ppsStats
         *ppsStats = psDroid->psTarStats;
         *pX = psDroid->orderX;
         *pY = psDroid->orderY;
-        return TRUE;
+        return true;
       }
       break;
   }
 
-  return FALSE;
+  return false;
 }
 
 // whether an order effect has been displayed
-BOOL bOrderEffectDisplayed = FALSE;
+bool bOrderEffectDisplayed = false;
 
 // add an order to a droids order list
 void orderDroidAdd(DROID* psDroid, DROID_ORDER_DATA* psOrder)
@@ -1942,13 +1942,13 @@ void orderDroidAdd(DROID* psDroid, DROID_ORDER_DATA* psOrder)
     position.y = map_Height(position.x, position.z) + 32;
     if ((psOrder->psObj != nullptr) && (psOrder->psObj->sDisplay.imd != nullptr))
       position.y += psOrder->psObj->sDisplay.imd->ymax;
-    addEffect(&position, EFFECT_WAYPOINT, WAYPOINT_TYPE, FALSE, nullptr, 0);
-    bOrderEffectDisplayed = TRUE;
+    addEffect(&position, EFFECT_WAYPOINT, WAYPOINT_TYPE, false, nullptr, 0);
+    bOrderEffectDisplayed = true;
   }
 }
 
 // do the next order from a droids order list
-BOOL orderDroidList(DROID* psDroid)
+bool orderDroidList(DROID* psDroid)
 {
   DROID_ORDER_DATA sOrder;
 
@@ -1980,7 +1980,7 @@ BOOL orderDroidList(DROID* psDroid)
         sOrder.psStats = static_cast<BASE_STATS*>(psDroid->asOrderList[0].psOrderTarget);
         break;
       default: Fatal("orderDroidList: Invalid order");
-        return FALSE;
+        return false;
     }
     sOrder.x = psDroid->asOrderList[0].x;
     sOrder.y = psDroid->asOrderList[0].y;
@@ -1998,9 +1998,9 @@ BOOL orderDroidList(DROID* psDroid)
     if (bMultiPlayer && !(sOrder.order == DORDER_BUILD || sOrder.order == DORDER_LINEBUILD))
       SendDroidInfo(psDroid, static_cast<DROID_ORDER>(sOrder.order), sOrder.x, sOrder.y, sOrder.psObj);
 
-    return TRUE;
+    return true;
   }
-  return FALSE;
+  return false;
 }
 
 // clear all the orders from the list
@@ -2041,13 +2041,13 @@ void orderCheckList(DROID* psDroid)
 }
 
 // add a location order to a droids order list
-BOOL orderDroidLocAdd(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y)
+bool orderDroidLocAdd(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y)
 {
   DROID_ORDER_DATA sOrder;
 
   // can only queue move orders
   if (order != DORDER_MOVE)
-    return FALSE;
+    return false;
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
@@ -2055,11 +2055,11 @@ BOOL orderDroidLocAdd(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y)
   sOrder.y = static_cast<UWORD>(y);
   orderDroidAdd(psDroid, &sOrder);
 
-  return TRUE;
+  return true;
 }
 
 // add an object order to a droids order list
-BOOL orderDroidObjAdd(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj)
+bool orderDroidObjAdd(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj)
 {
   DROID_ORDER_DATA sOrder;
 
@@ -2067,7 +2067,7 @@ BOOL orderDroidObjAdd(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj)
   if (order != DORDER_ATTACK && order != DORDER_REPAIR && order != DORDER_OBSERVE && order != DORDER_DROIDREPAIR && order !=
     DORDER_FIRESUPPORT && order != DORDER_CLEARWRECK && order != DORDER_DEMOLISH && order != DORDER_HELPBUILD && order !=
     DORDER_BUILDMODULE)
-    return FALSE;
+    return false;
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
@@ -2076,7 +2076,7 @@ BOOL orderDroidObjAdd(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj)
   sOrder.y = psObj->y;
   orderDroidAdd(psDroid, &sOrder);
 
-  return TRUE;
+  return true;
 }
 
 /* Choose an order for a droid from a location */
@@ -2124,7 +2124,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
       
          If add is true then the order is queued in the droid
       */
-      void orderSelectedLocAdd(UDWORD player, UDWORD x, UDWORD y, BOOL add)
+      void orderSelectedLocAdd(UDWORD player, UDWORD x, UDWORD y, bool add)
       {
         DROID_ORDER order;
         //	FORMATION		*psFormation = NULL;
@@ -2137,7 +2137,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
 
         if (!add && bMultiPlayer && SendGroupOrderSelected(static_cast<uint8_t>(player), x, y, nullptr))
           // turn off multiplay messages,since we've send a group one instead.
-          turnOffMultiMsg(TRUE);
+          turnOffMultiMsg(true);
 
         // remove any units from their command group
         for (DROID* psCurr : apsDroidLists[player])
@@ -2146,7 +2146,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             grpLeave(psCurr->psGroup, psCurr);
 
         // note that an order list graphic needs to be displayed
-        bOrderEffectDisplayed = FALSE;
+        bOrderEffectDisplayed = false;
 
         //	psPrev = NULL;
         for (DROID* psCurr : apsDroidLists[player])
@@ -2162,10 +2162,10 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
         //might be a Delivery Point of a factory
         //processDeliveryPoint(player,x,y);
 
-        turnOffMultiMsg(FALSE);	// msgs back on...
+        turnOffMultiMsg(false);	// msgs back on...
       }
 
-      void orderSelectedLoc(UDWORD player, UDWORD x, UDWORD y) { orderSelectedLocAdd(player, x, y, FALSE); }
+      void orderSelectedLoc(UDWORD player, UDWORD x, UDWORD y) { orderSelectedLocAdd(player, x, y, false); }
 
       /* Choose an order for a droid from an object */
       DROID_ORDER chooseOrderObj(DROID* psDroid, BASE_OBJECT* psObj)
@@ -2269,7 +2269,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           {
             order = DORDER_GUARD;
             assignSensorTarget(psObj);
-            psDroid->selected = FALSE;
+            psDroid->selected = false;
           }
           else if (psObj->player == psDroid->player && psObj->type == OBJ_STRUCTURE)
           {
@@ -2318,7 +2318,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               else if (psStruct->body < structureBody(psStruct))
                 order = DORDER_REPAIR;
                 //check if can build a module
-              else if (buildModule(psDroid, psStruct, TRUE))
+              else if (buildModule(psDroid, psStruct, true))
                 order = DORDER_BUILDMODULE;
               else
                 order = DORDER_NONE;
@@ -2402,14 +2402,14 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           /* Give selected droids an order from an object target
            * If add is true the order is queued with the droid
            */
-          void orderSelectedObjAdd(UDWORD player, BASE_OBJECT* psObj, BOOL add)
+          void orderSelectedObjAdd(UDWORD player, BASE_OBJECT* psObj, bool add)
           {
             DROID* psDemolish;
             DROID_ORDER order;
 
             if (!add && bMultiPlayer && SendGroupOrderSelected(static_cast<uint8_t>(player), 0, 0, psObj))
               // turn off multiplay messages,since we've send a group one instead.
-              turnOffMultiMsg(TRUE);
+              turnOffMultiMsg(true);
 
             // remove any units from their command group
             for (DROID* psCurr : apsDroidLists[player])
@@ -2418,7 +2418,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                 grpLeave(psCurr->psGroup, psCurr);
 
             // note that an order list graphic needs to be displayed
-            bOrderEffectDisplayed = FALSE;
+            bOrderEffectDisplayed = false;
 
             psDemolish = nullptr;
             for (DROID* psCurr : apsDroidLists[player])
@@ -2435,7 +2435,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
 
             orderPlayOrderObjAudio(player, psObj);
 
-            turnOffMultiMsg(FALSE); //msgs back on.
+            turnOffMultiMsg(false); //msgs back on.
 
             //This feels like the wrong place but it has to be done once the order has been received...
             //demolish queuing...need to bring the interface back up
@@ -2454,14 +2454,14 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
           }
 
-          void orderSelectedObj(UDWORD player, BASE_OBJECT* psObj) { orderSelectedObjAdd(player, psObj, FALSE); }
+          void orderSelectedObj(UDWORD player, BASE_OBJECT* psObj) { orderSelectedObjAdd(player, psObj, false); }
 
           /* order all selected droids with a location and a stat */
-          void orderSelectedStatsLoc(UDWORD player, DROID_ORDER order, BASE_STATS* psStats, UDWORD x, UDWORD y, BOOL add)
+          void orderSelectedStatsLoc(UDWORD player, DROID_ORDER order, BASE_STATS* psStats, UDWORD x, UDWORD y, bool add)
           {
             //turn off the build queue availability until desired release date!
 #ifdef DISABLE_BUILD_QUEUE
-  add = FALSE;
+  add = false;
 #endif
 
             for (DROID* psCurr : apsDroidLists[player])
@@ -2476,11 +2476,11 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
 
           /* order all selected droids with two a locations and a stat */
           void orderSelectedStatsTwoLoc(UDWORD player, DROID_ORDER order, BASE_STATS* psStats, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2,
-                                        BOOL add)
+                                        bool add)
           {
             //turn off the build queue availability until desired release date!
 #ifdef DISABLE_BUILD_QUEUE
-  add = FALSE;
+  add = false;
 #endif
 
             for (DROID* psCurr : apsDroidLists[player])
@@ -2529,9 +2529,9 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           }
 
           // see if a droid supports a secondary order
-          BOOL secondarySupported(DROID* psDroid, SECONDARY_ORDER sec)
+          bool secondarySupported(DROID* psDroid, SECONDARY_ORDER sec)
           {
-            BOOL supported = TRUE;	// Default to supported.
+            bool supported = true;	// Default to supported.
 
             switch (sec)
             {
@@ -2541,23 +2541,23 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               case DSO_CLEAR_PRODUCTION:		// remove production from a command droid
               case DSO_FIRE_DESIGNATOR:
                 if (psDroid->droidType != DROID_COMMAND)
-                  supported = FALSE;
+                  supported = false;
                 if ((sec == DSO_ASSIGN_PRODUCTION && FindAFactory(psDroid->player, REF_FACTORY) == nullptr) || (sec ==
                   DSO_ASSIGN_CYBORG_PRODUCTION && FindAFactory(psDroid->player, REF_CYBORG_FACTORY) == nullptr) || (sec ==
                   DSO_ASSIGN_VTOL_PRODUCTION && FindAFactory(psDroid->player, REF_VTOL_FACTORY) == nullptr))
-                  supported = FALSE;
+                  supported = false;
               //don't allow factories to be assigned to commanders during a Limbo Expand mission
                 if ((sec == DSO_ASSIGN_PRODUCTION || sec == DSO_ASSIGN_CYBORG_PRODUCTION || sec == DSO_ASSIGN_VTOL_PRODUCTION) &&
                   missionLimboExpand())
-                  supported = FALSE;
+                  supported = false;
                 break;
 
               case DSO_ATTACK_RANGE:
               case DSO_ATTACK_LEVEL:
                 if (psDroid->droidType == DROID_REPAIR || psDroid->droidType == DROID_CYBORG_REPAIR)
-                  supported = FALSE;
+                  supported = false;
                 if (psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT)
-                  supported = FALSE;
+                  supported = false;
                 break;
 
               case DSO_REPAIR_LEVEL:
@@ -2575,7 +2575,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             case DSO_RECYCLE:			// Only if player has got a factory.
               if ((FindAFactory(psDroid->player, REF_FACTORY) == nullptr) && (FindAFactory(psDroid->player, REF_CYBORG_FACTORY) == nullptr)
                 && (FindAFactory(psDroid->player, REF_VTOL_FACTORY) == nullptr) && (FindARepairFacility() == nullptr))
-                supported = FALSE;
+                supported = false;
               break;
 
             /*	case DSO_EMBARK:			// Only if player has got a transporter.
@@ -2585,7 +2585,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                 break;*/
 
           default:
-            supported = FALSE;
+            supported = false;
             break;
             }
 
@@ -2593,7 +2593,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
 
             // get the state of a secondary order, return FALSE if unsupported
-            BOOL secondaryGetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE* pState)
+            bool secondaryGetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE* pState)
             {
               UDWORD state = psDroid->secondaryOrder;
 
@@ -2637,7 +2637,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                   break;
               }
 
-              return TRUE;
+              return true;
             }
 
 #ifdef _DEBUG
@@ -2705,11 +2705,11 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
 
             // set the state of a secondary order, return FALSE if failed.
-            BOOL secondarySetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE State)
+            bool secondarySetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE State)
             {
               UDWORD CurrState, factType, prodType;
               SDWORD factoryInc, order;
-              BOOL retVal, bMultiPlayGame;
+              bool retVal, bMultiPlayGame;
               DROID* psTransport,* psNext;
 
 
@@ -2718,7 +2718,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                 //store the value before overwriting
                 bMultiPlayGame = bMultiPlayer;
                 sendDroidSecondary(psDroid, sec, State);
-                turnOffMultiMsg(TRUE);		// msgs off.
+                turnOffMultiMsg(true);		// msgs off.
               }
 
               // set the state for any droids in the command group
@@ -2728,7 +2728,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
 
               CurrState = psDroid->secondaryOrder;
 
-              retVal = TRUE;
+              retVal = true;
               switch (sec)
               {
                 case DSO_ATTACK_RANGE:
@@ -2913,7 +2913,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                         {
                           //in multiPlayer can only put cyborgs onto a Transporter
                           if (bMultiPlayGame && !cyborgDroid(psDroid))
-                            retVal = FALSE;
+                            retVal = false;
                           else
                           {
                             order = DORDER_EMBARK;
@@ -2923,7 +2923,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                           }
                         }
                         else
-                          retVal = FALSE;
+                          retVal = false;
                         break;
                       default:
                         order = DORDER_NONE;
@@ -2952,16 +2952,16 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
 
               psDroid->secondaryOrder = CurrState;
 
-              turnOffMultiMsg(FALSE);
+              turnOffMultiMsg(false);
 
               return retVal;
             }
 
             // deal with a droid receiving a primary order
-            BOOL secondaryGotPrimaryOrder(DROID* psDroid, DROID_ORDER order)
+            bool secondaryGotPrimaryOrder(DROID* psDroid, DROID_ORDER order)
             {
               if (psDroid->droidType == DROID_TRANSPORTER)
-                return FALSE;
+                return false;
 
               if (order != DORDER_NONE && order != DORDER_STOP && order != DORDER_DESTRUCT && order != DORDER_GUARD && order !=
                 DORDER_ATTACKTARGET)
@@ -2974,7 +2974,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                   intRefreshScreen();
               }
 
-              return FALSE;
+              return false;
             }
 
             // set the state of a numeric group
@@ -3258,19 +3258,19 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
 
             // set the state of a secondary order for a Factory, return FALSE if failed.
-            BOOL setFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE State)
+            bool setFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE State)
             {
               if (!StructIsFactory(psStruct))
               {
                 Fatal("setFactoryState: structure is not a factory");
-                return FALSE;
+                return false;
               }
 
               auto psFactory = (FACTORY*)psStruct->pFunctionality;
 
               UDWORD CurrState = psFactory->secondaryOrder;
 
-              BOOL retVal = TRUE;
+              bool retVal = true;
               switch (sec)
               {
                 case DSO_ATTACK_RANGE:
@@ -3318,12 +3318,12 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             }
 
             // get the state of a secondary order for a Factory, return FALSE if unsupported
-            BOOL getFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE* pState)
+            bool getFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE* pState)
             {
               if (!StructIsFactory(psStruct))
               {
                 Fatal("getFactoryState: structure is not a factory");
-                return FALSE;
+                return false;
               }
 
               UDWORD state = ((FACTORY*)psStruct->pFunctionality)->secondaryOrder;
@@ -3350,7 +3350,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                   break;
               }
 
-              return TRUE;
+              return true;
             }
 
             //lasSat structure can select a target
@@ -3368,7 +3368,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
                     /* Too soon to fire again */
                     break;
                   //ok to fire - so fire away
-                  proj_SendProjectile(&psStruct->asWeaps[0], nullptr, player, psObj->x, psObj->y, psObj->z, psObj, TRUE);
+                  proj_SendProjectile(&psStruct->asWeaps[0], nullptr, player, psObj->x, psObj->y, psObj->z, psObj, true);
                   //set up last fires time
                   psStruct->asWeaps[0].lastFired = gameTime;
 

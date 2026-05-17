@@ -66,13 +66,13 @@ struct WARCAM
 
 /* Externally referenced functions */
 void initWarCam(void);
-void setWarCamActive(BOOL status);
-BOOL getWarCamStatus(void);
+void setWarCamActive(bool status);
+bool getWarCamStatus(void);
 void camToggleStatus(void);
-BOOL processWarCam(void);
+bool processWarCam(void);
 void camToggleInfo(void);
 void requestRadarTrack(SDWORD x, SDWORD y);
-BOOL getRadarTrackingStatus(void);
+bool getRadarTrackingStatus(void);
 void toggleRadarAllignment(void);
 void camInformOfRotation(iVector* rotation);
 BASE_OBJECT* camFindDroidTarget(void);

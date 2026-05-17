@@ -95,7 +95,7 @@ extern TABDEF SmallTab;
 
 #include "intfac.h"		// Interface image id's.
 
-BOOL imageInitBitmaps(void);
+bool imageInitBitmaps(void);
 
 void imageDeleteBitmaps(void);
 
@@ -116,7 +116,7 @@ void imageDeleteBitmaps(void);
 //extern void DrawTransImage4101(IMAGE *Image,UDWORD x,UDWORD y);
 
 // Enable / Dissable locks.
-void DrawEnableLocks(BOOL Enable);
+void DrawEnableLocks(bool Enable);
 
 // Begin a rendering lock.
 void DrawBegin(void);
@@ -131,5 +131,5 @@ void RenderWindowFrame(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWO
 void RenderOpaqueWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height);
 
 // Called by RenderWindowFrame and RenderOpaqueWindow but you can call it yourself if you want.
-void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height, BOOL Opaque);
+void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height, bool Opaque);
 

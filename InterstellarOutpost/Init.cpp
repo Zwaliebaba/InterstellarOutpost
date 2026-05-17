@@ -67,8 +67,8 @@
 
 extern void statsInitVars(void);
 extern void structureInitVars(void);
-extern BOOL messageInitVars(void);
-extern BOOL researchInitVars(void);
+extern bool messageInitVars(void);
+extern bool researchInitVars(void);
 extern void featureInitVars(void);
 extern void radarInitVars(void);
 extern void initMiscVars(void);
@@ -615,7 +615,7 @@ UWORD AsciiLookup[256] =
     };
 
 IMAGEFILE *FrontImages;
-BOOL DirectControl = FALSE;
+bool DirectControl = false;
 
 extern int FEFont;
 
@@ -623,23 +623,23 @@ extern int FEFont;
 // any globals and statics to there default values each time the game
 // or frontend restarts.
 //
-BOOL InitializeGlobals(void)
+bool InitializeGlobals(void)
 {
   frontendInitVars();// Initialize frontend globals and statics.
   statsInitVars();
   structureInitVars();
-  if (!messageInitVars()) return FALSE;
-  if (!researchInitVars()) return FALSE;
+  if (!messageInitVars()) return false;
+  if (!researchInitVars()) return false;
   featureInitVars();
   radarInitVars();
   Edit3DInitVars();
 
-  driveInitVars(TRUE);
+  driveInitVars(true);
 
-  return TRUE;
+  return true;
 }
 
-BOOL systemInitialize()
+bool systemInitialize()
 {
   W_HEAPINIT sWInit;
 
@@ -660,12 +660,12 @@ BOOL systemInitialize()
   sWInit.labExt = 3;
   sWInit.sldInit = 2;
   sWInit.sldExt = 1;
-  if (!widgInitialize(&sWInit)) return FALSE;
+  if (!widgInitialize(&sWInit)) return false;
 
   // load up the level description file (used for the script system)
   std::wstring levelData = TextFile::ReadFile(L"GameDesc.json");
-  if (levelData.empty()) return FALSE;
-  if (!levParse(levelData)) return FALSE;
+  if (levelData.empty()) return false;
+  if (!levParse(levelData)) return false;
 
   pie_SetDirect3DDeviceName("Direct3D HAL");
   if (!pie_Initialize(REND_D3D_HAL)) Fatal("Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected");
@@ -680,9 +680,9 @@ BOOL systemInitialize()
     Fatal("Unable to allocate memory for display buffer");
 
 #ifdef AUDIO_DISABLED
-  if (!audio_Init(frameGetWinHandle(), FALSE, droidAudioTrackStopped))// audio.
+  if (!audio_Init(frameGetWinHandle(), false, droidAudioTrackStopped))// audio.
 #else
-  if (!audio_Init(frameGetWinHandle(), TRUE, droidAudioTrackStopped))
+  if (!audio_Init(frameGetWinHandle(), true, droidAudioTrackStopped))
 #endif
     Fatal("Couldn't initialise audio system: continuing without audio\n");
 
@@ -691,31 +691,31 @@ BOOL systemInitialize()
 #endif
 
   if (!bDisableLobby && !multiInitialize())// ajl. Init net stuff
-    return FALSE;
+    return false;
 
   if (!dataInitLoadFuncs())// Pass all the data loading functions to the framework library 
-    return FALSE;
+    return false;
 
   if (!rayInitialize())/* Initialize the ray tables */
-    return FALSE;
+    return false;
 
-  if (!fpathInitialize()) return FALSE;
+  if (!fpathInitialize()) return false;
   if (!astarInitialize())// Initialize the findpath system
-    return FALSE;
+    return false;
 
-  loadConfig(FALSE);// get favourite settings from the registry
+  loadConfig(false);// get favourite settings from the registry
 
   iV_Reset();
-  initLoadingScreen(TRUE, FALSE);
+  initLoadingScreen(true, false);
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////////////////////////
 // Called once at program shutdown.
 //
-BOOL systemShutdown(void)
+bool systemShutdown(void)
 {
   keyClearMappings();
   fpathShutDown();
@@ -724,9 +724,9 @@ BOOL systemShutdown(void)
   resReleaseAll();
 
   if (!bDisableLobby && !multiShutdown())// ajl. init net stuff
-    return FALSE;
+    return false;
 
-  if (audio_Disabled() == FALSE && !audio_Shutdown()) return FALSE;
+  if (audio_Disabled() == false && !audio_Shutdown()) return false;
 
 #if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
   mixer_Close();
@@ -740,10 +740,10 @@ BOOL systemShutdown(void)
 
   widgShutDown();
 
-  return TRUE;
+  return true;
 }
 
-BOOL init_ObjectDead(void *psObj)
+bool init_ObjectDead(void *psObj)
 {
   auto psBaseObj = static_cast<BASE_OBJECT *>(psObj);
   DROID *psDroid;
@@ -751,7 +751,7 @@ BOOL init_ObjectDead(void *psObj)
 
   /* check is valid pointer */
 
-  if (psBaseObj->died == TRUE)
+  if (psBaseObj->died == true)
   {
     switch (psBaseObj->type)
     {
@@ -772,50 +772,50 @@ BOOL init_ObjectDead(void *psObj)
   return psBaseObj->died;
 }
 
-BOOL frontendInitialize(const char *ResourceFile)
+bool frontendInitialize(const char *ResourceFile)
 {
   DebugTrace("Initialising frontend : {}\n", ResourceFile);
 
   if (!InitializeGlobals())// Initialize all globals and statics everywhere.
-    return FALSE;
+    return false;
 
   iV_Reset();
 
   if (!scrTabInitialize())// Initialize the script system
-    return FALSE;
+    return false;
 
   if (!stringsInitialize())// Initialize the string system 
-    return FALSE;
+    return false;
 
   if (!objInitialize())// Initialize the object system 
-    return FALSE;
+    return false;
 
-  if (!anim_Init(anim_GetShapeFunc)) return FALSE;
+  if (!anim_Init(anim_GetShapeFunc)) return false;
 
-  if (!animObj_Init(init_ObjectDead)) return FALSE;
+  if (!animObj_Init(init_ObjectDead)) return false;
 
   if (!allocPlayerPower())//set up the PlayerPower for each player - this should only be done ONCE now
-    return FALSE;
+    return false;
 
   DebugTrace("frontEndInitialize: loading resource file .....");
-  if (!resLoad(ResourceFile, 0, DisplayBuffer, displayBufferSize)) return FALSE;
+  if (!resLoad(ResourceFile, 0, DisplayBuffer, displayBufferSize)) return false;
 
   if (!dispInitialize())// Initialize the display system 
-    return FALSE;
+    return false;
 
   FrontImages = static_cast<IMAGEFILE *>(resGetData("IMG", "frend.img"));
   FEFont = iV_CreateFontIndirect(FrontImages, FEAsciiLookup, 4);
 
   /* Shift the interface initialisation here temporarily so that it
      can pick up the stats after they have been loaded */
-  if (!intInitialize()) return FALSE;
+  if (!intInitialize()) return false;
 
-  loadConfig(TRUE);// get favourite settings from the registry
+  loadConfig(true);// get favourite settings from the registry
 
   // keymappings
   // clear out any existing mappings
   keyClearMappings();
-  keyInitMappings(FALSE);
+  keyInitMappings(false);
 
   pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);// Set the default cursor shape.
   frameSetCursorFromRes(IDC_DEFAULT);
@@ -826,20 +826,20 @@ BOOL frontendInitialize(const char *ResourceFile)
 
   gameTimeInit();
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////////////////////////
 // _WIN32 version. Called at frontend Shutdown, before game runs.
 //
-BOOL frontendShutdown(void)
+bool frontendShutdown(void)
 {
   DebugTrace("Shuting down frontend\n");
 
   saveConfig();// save settings to registry.
 
-  if (!mechShutdown()) return FALSE;
+  if (!mechShutdown()) return false;
 
   releasePlayerPower();
 
@@ -848,23 +848,23 @@ BOOL frontendShutdown(void)
 
   resReleaseAllData();
 
-  if (!objShutdown()) return FALSE;
+  if (!objShutdown()) return false;
 
   ResearchRelease();
 
-  if (!anim_Shutdown()) return FALSE;
+  if (!anim_Shutdown()) return false;
 
-  if (!animObj_Shutdown()) return FALSE;
+  if (!animObj_Shutdown()) return false;
 
   pie_TexShutDown();
 
-  return TRUE;
+  return true;
 }
 
 /******************************************************************************/
 /*                       Initialisation before data is loaded                 */
 
-BOOL stageOneInitialize(void)
+bool stageOneInitialize(void)
 {
   DebugTrace("stageOneInitalise\n");
 
@@ -873,49 +873,49 @@ BOOL stageOneInitialize(void)
 #endif
 
   // Initialize all globals and statics everwhere.
-  if (!InitializeGlobals()) return FALSE;
+  if (!InitializeGlobals()) return false;
 
   iV_Reset();
 
   if (!stringsInitialize())/* Initialize the string system */
-    return FALSE;
+    return false;
 
   if (!objInitialize())/* Initialize the object system */
-    return FALSE;
+    return false;
 
-  if (!droidInit()) return FALSE;
+  if (!droidInit()) return false;
 
-  if (!grpInitialize()) return FALSE;
+  if (!grpInitialize()) return false;
 
   if (!aiInitialize()) /* Initialize the AI system */// pregame
-    return FALSE;
+    return false;
 
-  if (!anim_Init(anim_GetShapeFunc)) return FALSE;
+  if (!anim_Init(anim_GetShapeFunc)) return false;
 
-  if (!animObj_Init(init_ObjectDead)) return FALSE;
+  if (!animObj_Init(init_ObjectDead)) return false;
 
   if (!allocPlayerPower())/*set up the PlayerPower for each player - this should only be done ONCE now*/
-    return FALSE;
+    return false;
 
   if (!formationInitialize())// Initialize the formation system
-    return FALSE;
+    return false;
 
   // initialise the visibility stuff
-  if (!visInitialize()) return FALSE;
+  if (!visInitialize()) return false;
 
   /* Initialize the movement system */
-  if (!moveInitialize()) return FALSE;
+  if (!moveInitialize()) return false;
 
-  if (!proj_InitSystem()) return FALSE;
+  if (!proj_InitSystem()) return false;
 
   if (!scrTabInitialize())// Initialize the script system
-    return FALSE;
+    return false;
 
-  if (!gridInitialize()) return FALSE;
+  if (!gridInitialize()) return false;
 
-  if (!environInit()) return FALSE;
+  if (!environInit()) return false;
   // reset speed limiter
-  moveSetFormationSpeedLimiting(TRUE);
+  moveSetFormationSpeedLimiting(true);
 
   initMission();
   initTransporters();
@@ -927,22 +927,22 @@ BOOL stageOneInitialize(void)
   //need to reset the event timer too - AB 14/01/99
   eventTimeReset(gameTime / SCR_TICKRATE);
 
-  return TRUE;
+  return true;
 }
 
-BOOL stageOneShutDown(void)
+bool stageOneShutDown(void)
 {
   DebugTrace("stageOneShutDown\n");
 
-  if (audio_Disabled() == FALSE) audio_CheckAllUnloaded();
+  if (audio_Disabled() == false) audio_CheckAllUnloaded();
 
   proj_Shutdown();
 
   releaseMission();
 
-  if (!aiShutdown()) return FALSE;
+  if (!aiShutdown()) return false;
 
-  if (!objShutdown()) return FALSE;
+  if (!objShutdown()) return false;
 
   grpShutDown();
 
@@ -954,7 +954,7 @@ BOOL stageOneShutDown(void)
   //free up the gateway stuff?
   gwShutDown();
 
-  if (!mapShutdown()) return FALSE;
+  if (!mapShutdown()) return false;
 
   scrShutDown();
 
@@ -962,31 +962,31 @@ BOOL stageOneShutDown(void)
 
   gridShutDown();
 
-  if (!anim_Shutdown()) return FALSE;
+  if (!anim_Shutdown()) return false;
 
-  if (!animObj_Shutdown()) return FALSE;
+  if (!animObj_Shutdown()) return false;
 
   pie_TexShutDown();
 
   initMiscVars();
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // Initialize after the base data is loaded but before final level data is loaded
 
-BOOL stageTwoInitialize(void)
+bool stageTwoInitialize(void)
 {
   DebugTrace("stageTwoInitalise\n");
 
-  if (bMultiPlayer) { if (!multiTemplateSetup()) return FALSE; }
+  if (bMultiPlayer) { if (!multiTemplateSetup()) return false; }
 
   if (!dispInitialize())/* Initialize the display system */
-    return FALSE;
+    return false;
 
   if (!InitRadar())// After resLoad cause it needs the game palette initialised.
-    return FALSE;
+    return false;
 
   if (!initMiscImds())/* Set up the explosions */
   {
@@ -994,22 +994,22 @@ BOOL stageTwoInitialize(void)
     Fatal("Can't find all the explosion graphics");
   }
 
-  if (!cmdDroidInit()) return FALSE;
+  if (!cmdDroidInit()) return false;
 
   /* Shift the interface initialisation here temporarily so that it
      can pick up the stats after they have been loaded */
 
-  if (!intInitialize()) return FALSE;
+  if (!intInitialize()) return false;
 
   if (!initMessage())/* Initialize the message heaps */
-    return FALSE;
+    return false;
 
-  if (!gwInitialize()) return FALSE;
+  if (!gwInitialize()) return false;
 
   // keymappings
 
   keyClearMappings();
-  keyInitMappings(FALSE);
+  keyInitMappings(false);
 
   pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);// Set the default cursor shape.
   frameSetCursorFromRes(IDC_DEFAULT);
@@ -1018,14 +1018,14 @@ BOOL stageTwoInitialize(void)
 
   DebugTrace("stageTwoInitialize: done\n");
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////////////////////////
 // Free up after level specific data has been released but before base data is released
 //
-BOOL stageTwoShutDown(void)
+bool stageTwoShutDown(void)
 {
   DebugTrace("stageTwoShutDown\n");
 
@@ -1034,11 +1034,11 @@ BOOL stageTwoShutDown(void)
   freeAllFeatures();
   freeAllFlagPositions();
 
-  if (!messageShutdown()) return FALSE;
+  if (!messageShutdown()) return false;
 
-  if (!mechShutdown()) return FALSE;
+  if (!mechShutdown()) return false;
 
-  if (!ShutdownRadar()) return FALSE;
+  if (!ShutdownRadar()) return false;
 
   intShutDown();
 
@@ -1047,20 +1047,20 @@ BOOL stageTwoShutDown(void)
   //free up the gateway stuff?
   gwShutDown();
 
-  if (!mapShutdown()) return FALSE;
+  if (!mapShutdown()) return false;
 
-  return TRUE;
+  return true;
 }
 
 // FromLoad flag used to indicate that this is the first call
 // to stageThreeInitialize when loading a saved game so don't close the
 // loading screen, onlyt relevant on PSX.
 //
-BOOL stageThreeInitialize(void)
+bool stageThreeInitialize(void)
 {
   DebugTrace("stageThreeInitalise\n");
 
-  bTrackingTransporter = FALSE;
+  bTrackingTransporter = false;
 
   loopMissionState = LMS_NORMAL;
 
@@ -1068,7 +1068,7 @@ BOOL stageThreeInitialize(void)
   gameTimeResetMod();
 
   if (!init3DView())// Initialize 3d view stuff. After resLoad cause it needs the game palette initialised.
-    return FALSE;
+    return false;
 
   effectResetUpdates();
   //initLighting();
@@ -1077,7 +1077,7 @@ BOOL stageThreeInitialize(void)
   if (bMultiPlayer)
   {
     multiGameInit();
-    cmdDroidMultiExpBoost(TRUE);
+    cmdDroidMultiExpBoost(true);
   }
   else
   //ensure single player games do not have this set
@@ -1087,7 +1087,7 @@ BOOL stageThreeInitialize(void)
   atmosInitSystem();
   closeLoadingScreen();// reset the loading screen.
 
-  if (!fpathInitialize()) return FALSE;
+  if (!fpathInitialize()) return false;
 
   clustInitialize();
 
@@ -1101,28 +1101,28 @@ BOOL stageThreeInitialize(void)
   {
     if (psStr->pStructureType->type == REF_HQ)
     {
-      radarOnScreen = TRUE;
-      setHQExists(TRUE, selectedPlayer);
+      radarOnScreen = true;
+      setHQExists(true, selectedPlayer);
       break;
     }
   }
 
   // Re-inititialise some static variables.
 
-  driveInitVars(FALSE);
+  driveInitVars(false);
   displayInitVars();
 
-  setAllPauseStates(FALSE);
+  setAllPauseStates(false);
 
   if (getLevelLoadType() != GTYPE_SAVE_MIDMISSION) eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_GAMEINIT));
 
-  return TRUE;
+  return true;
 }
 
 /*****************************************************************************/
 /*      Shutdown before any data is released                                 */
 
-BOOL stageThreeShutDown(void)
+bool stageThreeShutDown(void)
 {
   DebugTrace("stageThreeShutDown\n");
 
@@ -1135,7 +1135,7 @@ BOOL stageThreeShutDown(void)
 
   if (bMultiPlayer) multiGameShutdown();
 
-  cmdDroidMultiExpBoost(FALSE);
+  cmdDroidMultiExpBoost(false);
 
   eventReset();
 
@@ -1143,7 +1143,7 @@ BOOL stageThreeShutDown(void)
   scrvReset();
 
   //call this here before mission data is released
-  if (!missionShutDown()) return FALSE;
+  if (!missionShutDown()) return false;
 
   /*
     When this line wasn't at this point. The PSX version always failed on the next script after the tutorial ... unexplained why?
@@ -1167,26 +1167,26 @@ BOOL stageThreeShutDown(void)
 
   setScriptWinLoseVideo(PLAY_NONE);
 
-  return TRUE;
+  return true;
 }
 
-BOOL gameReset(void)
+bool gameReset(void)
 {
   DebugTrace("gameReset\n");
-  return TRUE;
+  return true;
 }
 
 // Reset the game between campaigns
-BOOL campaignReset(void)
+bool campaignReset(void)
 {
   DebugTrace("campaignReset\n");
   gwShutDown();
   mapShutdown();
-  return TRUE;
+  return true;
 }
 
 // Reset the game when loading a save game
-BOOL saveGameReset(void)
+bool saveGameReset(void)
 {
   DebugTrace("saveGameReset\n");
 
@@ -1199,37 +1199,37 @@ BOOL saveGameReset(void)
 
   //free up the gateway stuff?
   gwShutDown();
-  intResetScreen(TRUE);
+  intResetScreen(true);
   intResetPreviousObj();
 
-  if (!mapShutdown()) return FALSE;
+  if (!mapShutdown()) return false;
 
   //clear out any messages
   freeMessages();
 
-  return TRUE;
+  return true;
 }
 
-BOOL newMapInitialize()
+bool newMapInitialize()
 {
   DebugTrace("newMapInitialize\n");
-  return TRUE;
+  return true;
 }
 
 // --- Miscellaneous Initialisation stuff that really should be done each restart
 void initMiscVars(void)
 {
   selectedPlayer = 0;
-  godMode = FALSE;
+  godMode = false;
 
-  setBlipDraw(TRUE);
-  setProximityDraw(TRUE);
+  setBlipDraw(true);
+  setProximityDraw(true);
 
-  radarOnScreen = TRUE;
-  enableConsoleDisplay(TRUE);
+  radarOnScreen = true;
+  enableConsoleDisplay(true);
 
-  setEnergyBarDisplay(TRUE);
+  setEnergyBarDisplay(true);
 
   setSelectedGroup(UBYTE_MAX);
-  processDebugMappings(FALSE);
+  processDebugMappings(false);
 }

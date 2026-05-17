@@ -30,24 +30,24 @@ inline tMode titleMode;
 
 extern char pLevelName[MAX_LEVEL_NAME_SIZE + 1];	//256];			// vital! the wrf file to use.
 
-extern BOOL bUsingKeyboard;	// to disable mouse pointer when using keys.
-extern BOOL bUsingSlider;
+extern bool bUsingKeyboard;	// to disable mouse pointer when using keys.
+extern bool bUsingSlider;
 
-extern BOOL bForceEditorLoaded;
+extern bool bForceEditorLoaded;
 
 void changeTitleMode(tMode mode);
-BOOL startTitleMenu(void);
-BOOL runTitleMenu(void);
-BOOL runSinglePlayerMenu(void);
-BOOL runMultiPlayerMenu(void);
-BOOL runGameOptionsMenu(void);
-BOOL runDemoMenu(void);
-BOOL runOptionsMenu(void);
+bool startTitleMenu(void);
+bool runTitleMenu(void);
+bool runSinglePlayerMenu(void);
+bool runMultiPlayerMenu(void);
+bool runGameOptionsMenu(void);
+bool runDemoMenu(void);
+bool runOptionsMenu(void);
 
 void addTopForm(void);
 void addBottomForm(void);
 void addBackdrop(void);
-void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, BOOL bAlignLeft, BOOL bGrey);
+void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, bool bAlignLeft, bool bGrey);
 void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt);
 void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDWORD pos, UDWORD attachID);
 
@@ -55,12 +55,12 @@ void displayLogo(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColo
 void displayTitleBitmap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-BOOL CancelPressed(void);
-BOOL runGameOptions2Menu(void);
+bool CancelPressed(void);
+bool runGameOptions2Menu(void);
 
-BOOL GetInFastPlay(void);
+bool GetInFastPlay(void);
 
-BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
+bool addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
 
 // ////////////////////////////////////////////////////////////////////////////
 // defines.

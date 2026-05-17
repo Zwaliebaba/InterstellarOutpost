@@ -50,7 +50,7 @@ SDWORD calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1)
   NB*****THIS WON'T PICK A VTOL DROID*****
 */
 
-DROID* getNearestDroid(UDWORD x, UDWORD y, BOOL bSelected)
+DROID* getNearestDroid(UDWORD x, UDWORD y, bool bSelected)
 {
   DROID* psBestUnit;
   UDWORD bestSoFar;
@@ -61,7 +61,7 @@ DROID* getNearestDroid(UDWORD x, UDWORD y, BOOL bSelected)
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if (!vtolDroid(psDroid))
       /* Clever (?) bit that reads whether we're interested in droids being selected or not */
-      if ((bSelected ? psDroid->selected : TRUE))
+      if ((bSelected ? psDroid->selected : true))
       {
         /* Get the differences */
         UDWORD xDif = fabs(psDroid->x - x);
@@ -287,7 +287,7 @@ BASE_OBJECT* getTileOccupier(UDWORD x, UDWORD y)
     return (nullptr);
 
   /* Now check we can see it... */
-  if (TEST_TILE_VISIBLE(selectedPlayer, mapTile(x,y)) == FALSE)
+  if (TEST_TILE_VISIBLE(selectedPlayer, mapTile(x,y)) == false)
     return (nullptr);
 
   /* Has it got a fetaure? */
@@ -347,18 +347,18 @@ UDWORD dirtySqrt(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
   return (retVal);
 }
 
-BOOL droidOnScreen(DROID* psDroid, SDWORD tolerance)
+bool droidOnScreen(DROID* psDroid, SDWORD tolerance)
 {
-  if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) == TRUE)
+  if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) == true)
   {
     SDWORD dX = psDroid->sDisplay.screenX;
     SDWORD dY = psDroid->sDisplay.screenY;
     /* Is it on screen */
     if (dX > (0 - tolerance) && dY > (0 - tolerance) && dX < static_cast<SDWORD>(DISP_WIDTH() + tolerance) && dY < static_cast<SDWORD>((DISP_HEIGHT
       + tolerance)))
-      return (TRUE);
+      return (true);
   }
-  return (FALSE);
+  return (false);
 }
 
 void processImpact(UDWORD worldX, UDWORD worldY, uint8_t severity, UDWORD tilesAcross)

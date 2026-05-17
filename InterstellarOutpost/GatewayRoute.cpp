@@ -65,26 +65,26 @@ GATEWAY* gwrOpenGet(void)
 
 // check whether a gateway should be considered for routing
 // (i.e. whether it is inside the current scroll limits)
-BOOL gwrConsiderGateway(GATEWAY* psGate)
+bool gwrConsiderGateway(GATEWAY* psGate)
 {
   return (psGate->x1 >= scrollMinX) && (psGate->x1 <= scrollMaxX) && (psGate->x2 >= scrollMinX) && (psGate->x2 <= scrollMaxX) && (psGate->y1 >=
     scrollMinY) && (psGate->y1 <= scrollMaxY) && (psGate->y2 >= scrollMinY) && (psGate->y2 <= scrollMaxY) && !(psGate->flags & GWR_BLOCKED);
 }
 
 // check whether all the tiles on a gateway are blocked
-BOOL gwrBlockedGateway(GATEWAY* psGate, SDWORD player, UDWORD terrain)
+bool gwrBlockedGateway(GATEWAY* psGate, SDWORD player, UDWORD terrain)
 {
   UNUSEDPARAMETER(player);
 
-  BOOL blocked = FALSE;
+  bool blocked = false;
 
   MAPTILE* psTile = mapTile((psGate->x1 + psGate->x2) / 2, (psGate->y1 + psGate->y2) / 2);
   if ((TERRAIN_TYPE(psTile) == TER_WATER) && !(terrain & GWR_TER_WATER))
-    blocked = TRUE;
+    blocked = true;
   if ((TERRAIN_TYPE(psTile) != TER_WATER) && !(terrain & GWR_TER_LAND))
-    blocked = TRUE;
+    blocked = true;
   if (psGate->flags & GWR_IGNORE)
-    blocked = TRUE;
+    blocked = true;
 
   return blocked;
 }
@@ -126,27 +126,27 @@ SDWORD gwrAStarRoute(SDWORD player, UDWORD terrain, SDWORD sx, SDWORD sy, SDWORD
   psOpenList = nullptr;
   for (psNew = psGateways; psNew; psNew = psNew->psNext)
   {
-    BOOL add = FALSE;
+    bool add = false;
     if (psNew->zone1 == zone)
     {
       psNew->flags |= GWR_ZONE1;
-      add = TRUE;
+      add = true;
     }
     else if (psNew->zone2 == zone)
     {
       psNew->flags |= GWR_ZONE2;
-      add = TRUE;
+      add = true;
     }
     else if ((psNew->flags & GWR_WATERLINK) && gwZoneInEquiv(psNew->zone1, zone))
     {
       psNew->flags |= GWR_ZONE2;
-      add = TRUE;
+      add = true;
     }
 
     if (gwrBlockedGateway(psNew, player, terrain))
     {
       psNew->flags |= GWR_BLOCKED;
-      add = FALSE;
+      add = false;
     }
 
     if (add && gwrConsiderGateway(psNew))

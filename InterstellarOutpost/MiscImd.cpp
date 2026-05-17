@@ -55,10 +55,10 @@ MISC_IMD miscImds[] = {						// Previous imd pointer names
 
 // -------------------------------------------------------------------------------
 // Load up all the imds into an array
-BOOL multiLoadMiscImds(void)
+bool multiLoadMiscImds(void)
 {
   UDWORD i = 0;
-  BOOL bMoreToProcess = TRUE;
+  bool bMoreToProcess = true;
   char name[15];	// hopefully!
 
   /* Go thru' the list */
@@ -74,14 +74,14 @@ BOOL multiLoadMiscImds(void)
       /* Say which one and return FALSE */
       Fatal("Can't find misselaneous PIE file : {}", miscImds[i].pName);
       ASSERT_TEXT(0,"NULL PIE");
-      return (FALSE);
+      return (false);
     }
     /*	If the next one's the end one, then get out now.
       This is cos strcmp will return 0 only at end of list 
     */
     bMoreToProcess = strcmp(miscImds[++i].pName, "END_OF_IMD_LIST");
   }
-  return TRUE;
+  return true;
 }
 
 // -------------------------------------------------------------------------------
@@ -125,7 +125,7 @@ iIMDShape* getRandomDebrisImd(void)
 
 iIMDShape* pAssemblyPointIMDs[NUM_FLAG_TYPES][MAX_FACTORY];
 
-BOOL initMiscImds(void)
+bool initMiscImds(void)
 {
   char facName[] = "MINUM0.pie";
   char cybName[] = "MICNUM0.pie";
@@ -145,7 +145,7 @@ BOOL initMiscImds(void)
     if (!pAssemblyPointIMDs[FACTORY_FLAG][i])
     {
       Fatal("Can't find assembly point graphic for factory");
-      return (FALSE);
+      return (false);
     }
     //#ifdef _WIN32
     cybName[6] = *pieNum;
@@ -153,22 +153,22 @@ BOOL initMiscImds(void)
     if (!pAssemblyPointIMDs[CYBORG_FLAG][i])
     {
       Fatal("Can't find assembly point graphic for cyborg factory");
-      return (FALSE);
+      return (false);
     }
     vtolName[6] = *pieNum;
     pAssemblyPointIMDs[VTOL_FLAG][i] = static_cast<iIMDShape*>(resGetData("IMD", vtolName));
     if (!pAssemblyPointIMDs[VTOL_FLAG][i])
     {
       Fatal("Can't find assembly point graphic for vtol factory");
-      return (FALSE);
+      return (false);
     }
     pAssemblyPointIMDs[REPAIR_FLAG][i] = static_cast<iIMDShape*>(resGetData("IMD", "mirnum1.pie"));
     if (!pAssemblyPointIMDs[REPAIR_FLAG][i])
     {
       Fatal("Can't find assembly point graphic for repair facility");
-      return (FALSE);
+      return (false);
     }
   }
 
-  return (TRUE);
+  return (true);
 }

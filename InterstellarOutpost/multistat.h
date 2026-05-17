@@ -45,16 +45,16 @@ struct FORCE
 extern FORCE Force;														// the selected force.
 
 //  Force defs.
-BOOL removeFromForce(UDWORD number);					// remove a droid from force
-BOOL addToForce(const DROID_TEMPLATE* templ);			// add a droid (templ) to force
-void useTheForce(BOOL bAddTempl);					// place the force in the game
-BOOL loadForce(char* name);
+bool removeFromForce(UDWORD number);					// remove a droid from force
+bool addToForce(const DROID_TEMPLATE* templ);			// add a droid (templ) to force
+void useTheForce(bool bAddTempl);					// place the force in the game
+bool loadForce(char* name);
 
 // stat defs
 SAVEDPLAYERSTATS defaultMultiStats(char* sFName, char* sPlayerName, PLAYERSTATS* playerStats);	// to disk 
-BOOL loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats);					// form disk
-PLAYERSTATS getMultiStats(UDWORD player, BOOL bLocal);									// get from net
-BOOL setMultiStats(DWORD playerDPID, PLAYERSTATS plStats, BOOL bLocal);			// send to net.
+bool loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats);					// form disk
+PLAYERSTATS getMultiStats(UDWORD player, bool bLocal);									// get from net
+bool setMultiStats(DWORD playerDPID, PLAYERSTATS plStats, bool bLocal);			// send to net.
 void updateMultiStatsDamage(UDWORD attacker, UDWORD defender, UDWORD inflicted);
 void updateMultiStatsGames(void);
 void updateMultiStatsWins(void);

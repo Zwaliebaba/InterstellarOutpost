@@ -37,10 +37,10 @@ STAR stars[30];	// quick hack for loading stuff
 extern IMAGEFILE* FrontImages;
 extern int WFont;
 
-static BOOL firstcall;
+static bool firstcall;
 static UDWORD loadScreenCallNo = 0;
-static BOOL bPlayerHasLost = FALSE;
-static BOOL bPlayerHasWon = FALSE;
+static bool bPlayerHasLost = false;
+static bool bPlayerHasWon = false;
 static uint8_t scriptWinLoseVideo = PLAY_NONE;
 
 UDWORD lastTick = 0;
@@ -57,12 +57,12 @@ void initStars(void)
 // //////////////////////////////////////////////////////////////////
 // Initialize frontend globals and statics.
 //
-BOOL frontendInitVars(void)
+bool frontendInitVars(void)
 {
-  firstcall = TRUE;
+  firstcall = true;
   initStars();
 
-  return TRUE;
+  return true;
 }
 
 // ///////////////// /////////////////////////////////////////////////
@@ -73,7 +73,7 @@ TITLECODE titleLoop(void)
 
   Renderer::BeginFrame();
   Renderer::SetDepthMode(DepthMode::AlwaysWrite);
-  Renderer::SetFogEnabled(FALSE);
+  Renderer::SetFogEnabled(false);
   screen_RestartBackDrop();
 
   if (firstcall)
@@ -81,7 +81,7 @@ TITLECODE titleLoop(void)
     startTitleMenu();
     titleMode = TITLE;
 
-    firstcall = FALSE;
+    firstcall = false;
 
     Renderer::SetMouseCursor(IntImages, IMAGE_CURSOR_DEFAULT);			// reset cursor (hw)
 
@@ -90,9 +90,9 @@ TITLECODE titleLoop(void)
     if (NetPlay.bLobbyLaunched)					// lobbies skip title screens & go into the game
     {
       if (NetPlay.bHost)
-        ingame.bHostSetup = TRUE;
+        ingame.bHostSetup = true;
       else
-        ingame.bHostSetup = FALSE;
+        ingame.bHostSetup = false;
 
       if (NetPlay.lpDirectPlay4A)		// make sure lobby is valid.
         changeTitleMode(MULTIOPTION);
@@ -103,9 +103,9 @@ TITLECODE titleLoop(void)
     {
       // set host
       if (NetPlay.bHost)
-        ingame.bHostSetup = TRUE;
+        ingame.bHostSetup = true;
       else
-        ingame.bHostSetup = FALSE;
+        ingame.bHostSetup = false;
       // set protocol
       // set address
       // if host goto options.
@@ -166,7 +166,7 @@ TITLECODE titleLoop(void)
 
     case STARTGAME:
     case LOADSAVEGAME:
-      initLoadingScreen(TRUE,TRUE);//render active
+      initLoadingScreen(true,true);//render active
       if (titleMode == LOADSAVEGAME)
         RetCode = TITLECODE_SAVEGAMELOAD;
       else
@@ -182,7 +182,7 @@ TITLECODE titleLoop(void)
   audio_Update();
 
   Renderer::EndFrame();
-  Renderer::SetFogEnabled(FALSE);
+  Renderer::SetFogEnabled(false);
   Renderer::Present(ClearMode::Black);//title loop
 
   return RetCode;
@@ -230,13 +230,13 @@ void loadingScreenCallback(void)
 }
 
 // fill buffers with the static screen
-void initLoadingScreen(BOOL drawbdrop, BOOL bRenderActive)
+void initLoadingScreen(bool drawbdrop, bool bRenderActive)
 {
   if (!drawbdrop)	// fill buffers
   {
     //just init the load bar with the current screen
     // setup the callback....
-    Renderer::SetFogEnabled(FALSE);
+    Renderer::SetFogEnabled(false);
     Renderer::Present(ClearMode::Black);//init loading
     Renderer::Present(ClearMode::Black);//init loading
     resSetLoadCallback(loadingScreenCallback);
@@ -248,7 +248,7 @@ void initLoadingScreen(BOOL drawbdrop, BOOL bRenderActive)
 
   Renderer::ResetBackdrop();
 
-  Renderer::SetFogEnabled(FALSE);
+  Renderer::SetFogEnabled(false);
   Renderer::Present(ClearMode::Black);//init loading
   Renderer::Present(ClearMode::Black);//init loading
 
@@ -275,19 +275,19 @@ void closeLoadingScreen(void)
 ////////////////////////////////////////////////////////////////////////////////
 // Gameover screen.
 
-BOOL displayGameOver(BOOL bDidit)
+bool displayGameOver(bool bDidit)
 {
   if (bDidit)
-    setPlayerHasWon(TRUE);	// quit to frontend..
+    setPlayerHasWon(true);	// quit to frontend..
   else
-    setPlayerHasLost(TRUE);
+    setPlayerHasLost(true);
 
   if (bMultiPlayer)
   {
     if (bDidit)
     {
       updateMultiStatsWins();
-      multiplayerWinSequence(TRUE);
+      multiplayerWinSequence(true);
     }
     else
       updateMultiStatsLoses();
@@ -296,21 +296,21 @@ BOOL displayGameOver(BOOL bDidit)
   {
     //clear out any mission widgets - timers etc that may be on the screen
     clearMissionWidgets();
-    intAddMissionResult(bDidit, TRUE);
+    intAddMissionResult(bDidit, true);
   }
 
-  return TRUE;
+  return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-BOOL testPlayerHasLost(void) { return (bPlayerHasLost); }
+bool testPlayerHasLost(void) { return (bPlayerHasLost); }
 
-void setPlayerHasLost(BOOL val) { bPlayerHasLost = val; }
+void setPlayerHasLost(bool val) { bPlayerHasLost = val; }
 
 ////////////////////////////////////////////////////////////////////////////////
-BOOL testPlayerHasWon(void) { return (bPlayerHasWon); }
+bool testPlayerHasWon(void) { return (bPlayerHasWon); }
 
-void setPlayerHasWon(BOOL val) { bPlayerHasWon = val; }
+void setPlayerHasWon(bool val) { bPlayerHasWon = val; }
 
 /*access functions for scriptWinLoseVideo - used to indicate when the script is playing the win/lose video*/
 void setScriptWinLoseVideo(uint8_t val) { scriptWinLoseVideo = val; }

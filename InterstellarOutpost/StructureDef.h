@@ -57,7 +57,7 @@ struct OBJECT_POSITION
   UDWORD screenY;
   UDWORD screenR;
   UDWORD player;
-  BOOL selected;
+  bool selected;
 };
 
 struct FLAG_POSITION : OBJECT_POSITION
@@ -161,7 +161,7 @@ struct RES_EXTRACTOR
 {
   UDWORD power;				/*The max amount of power that can be extracted*/
   UDWORD timeLastUpdated;	/*time the Res Extr last got points*/
-  BOOL active;				/*indicates when the extractor is on ie digging up oil*/
+  bool active;				/*indicates when the extractor is on ie digging up oil*/
   struct STRUCTURE* psPowerGen;		/*owning power generator*/
 };
 

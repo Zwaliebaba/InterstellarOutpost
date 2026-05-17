@@ -25,11 +25,11 @@
 #include "wrappers.h"
 
 // globals.
-BOOL bMultiPlayer = FALSE;	// true when more than 1 player.
+bool bMultiPlayer = false;	// true when more than 1 player.
 char sForceName[256] = "Default";
 DPID player2dpid[MAX_PLAYERS] = {0, 0, 0, 0, 0, 0, 0, 0};		//stores dpids of each player. FILTHY HACK (ASSUMES 8playerS)
 //UDWORD						arenaPlayersReceived=0;
-BOOL openchannels[MAX_PLAYERS] = {TRUE};
+bool openchannels[MAX_PLAYERS] = {true};
 uint8_t bDisplayMultiJoiningStatus;
 
 GAMESPY gameSpy;
@@ -40,17 +40,17 @@ MULTIPLAYERINGAME ingame;
 char tempString[12];
 
 // Remote Prototypes
-extern BOOL MultiPlayValidTemplate(DROID_TEMPLATE* psTempl);	// for templates.
+extern bool MultiPlayValidTemplate(DROID_TEMPLATE* psTempl);	// for templates.
 
 extern RESEARCH* asResearch;							//list of possible research items.
 extern PLAYER_RESEARCH* asPlayerResList[MAX_PLAYERS];
 
 // Local Prototypes
 
-BOOL turnOffMultiMsg(BOOL bDoit);
+bool turnOffMultiMsg(bool bDoit);
 
-BOOL multiPlayerLoop(void);
-BOOL IdToDroid(UDWORD id, UDWORD player, DROID** psDroid);
+bool multiPlayerLoop(void);
+bool IdToDroid(UDWORD id, UDWORD player, DROID** psDroid);
 STRUCTURE* IdToStruct(UDWORD id, UDWORD player);
 BASE_OBJECT* IdToPointer(UDWORD id, UDWORD player);
 FEATURE* IdToFeature(UDWORD id, UDWORD player);
@@ -58,58 +58,58 @@ DROID_TEMPLATE* IdToTemplate(UDWORD tempId, UDWORD player);
 DROID_TEMPLATE* NameToTemplate(CHAR* sName, UDWORD player);
 
 char* getPlayerName(UDWORD player);
-BOOL isHumanPlayer(UDWORD player);				// determine if human
-BOOL myResponsibility(UDWORD player);				// this pc has comms responsibility 
-BOOL responsibleFor(UDWORD player, UDWORD player2);	// has player responsibility for player2
+bool isHumanPlayer(UDWORD player);				// determine if human
+bool myResponsibility(UDWORD player);				// this pc has comms responsibility 
+bool responsibleFor(UDWORD player, UDWORD player2);	// has player responsibility for player2
 UDWORD whosResponsible(UDWORD player);				// returns player responsible for 'player'
-iVector cameraToHome(UDWORD player, BOOL scroll);
-BOOL DirectPlaySystemMessageHandler(LPVOID msg);			// interpret DP messages
-BOOL recvMessage(void);							// process an incoming message
-BOOL SendResearch(uint8_t player, UDWORD index);	// send/recv Research issues
-BOOL recvResearch(NETMSG* pMsg);
-BOOL sendTextMessage(char* pStr, BOOL bcast);		// send/recv a text message
-BOOL recvTextMessage(NETMSG* pMsg);
-BOOL sendTemplate(DROID_TEMPLATE* t);			// send/recv Template information
-BOOL recvTemplate(NETMSG* pMsg);
-BOOL SendDestroyTemplate(DROID_TEMPLATE* t);			// send/recv Template destruction info
-BOOL recvDestroyTemplate(NETMSG* pMsg);
-BOOL SendDestroyFeature(FEATURE* pF);					// send a destruct feature message.
-BOOL recvDestroyFeature(NETMSG* m);					// process a destroy feature msg.
-BOOL sendDestroyExtra(BASE_OBJECT* psKilled, BASE_OBJECT* psKiller);
-BOOL recvDestroyExtra(NETMSG* pMsg);
-BOOL recvAudioMsg(NETMSG* pMsg);
+iVector cameraToHome(UDWORD player, bool scroll);
+bool DirectPlaySystemMessageHandler(LPVOID msg);			// interpret DP messages
+bool recvMessage(void);							// process an incoming message
+bool SendResearch(uint8_t player, UDWORD index);	// send/recv Research issues
+bool recvResearch(NETMSG* pMsg);
+bool sendTextMessage(char* pStr, bool bcast);		// send/recv a text message
+bool recvTextMessage(NETMSG* pMsg);
+bool sendTemplate(DROID_TEMPLATE* t);			// send/recv Template information
+bool recvTemplate(NETMSG* pMsg);
+bool SendDestroyTemplate(DROID_TEMPLATE* t);			// send/recv Template destruction info
+bool recvDestroyTemplate(NETMSG* pMsg);
+bool SendDestroyFeature(FEATURE* pF);					// send a destruct feature message.
+bool recvDestroyFeature(NETMSG* m);					// process a destroy feature msg.
+bool sendDestroyExtra(BASE_OBJECT* psKilled, BASE_OBJECT* psKiller);
+bool recvDestroyExtra(NETMSG* pMsg);
+bool recvAudioMsg(NETMSG* pMsg);
 
-BOOL recvMapFileRequested(NETMSG* pMsg);
-BOOL recvMapFileData(NETMSG* pMsg);
+bool recvMapFileRequested(NETMSG* pMsg);
+bool recvMapFileData(NETMSG* pMsg);
 
 // temporarily disable multiplayer mode.
-BOOL turnOffMultiMsg(BOOL bDoit)
+bool turnOffMultiMsg(bool bDoit)
 {
-  static BOOL bTemp;
+  static bool bTemp;
 
   if (bDoit)	// turn off msgs.
   {
-    if (bTemp == TRUE)
+    if (bTemp == true)
       DebugTrace("\nturnoffmultimsg: multiple calls to turn off msging. \n");
     if (bMultiPlayer)
     {
-      bMultiPlayer = FALSE;
-      bTemp = TRUE;
+      bMultiPlayer = false;
+      bTemp = true;
     }
   }
   else	// turn on msgs.
   {
     if (bTemp)
     {
-      bMultiPlayer = TRUE;
-      bTemp = FALSE;
+      bMultiPlayer = true;
+      bTemp = false;
     }
   }
-  return TRUE;
+  return true;
 }
 
 // throw a pary when you win!
-BOOL multiplayerWinSequence(BOOL firstCall)
+bool multiplayerWinSequence(bool firstCall)
 {
   static iVector pos;
   iVector pos2;
@@ -119,7 +119,7 @@ BOOL multiplayerWinSequence(BOOL firstCall)
 
   if (firstCall)
   {
-    pos = cameraToHome(selectedPlayer, TRUE);			// pan the camera to home if not already doing so
+    pos = cameraToHome(selectedPlayer, true);			// pan the camera to home if not already doing so
     last = 0;
 
     // stop all research
@@ -143,7 +143,7 @@ BOOL multiplayerWinSequence(BOOL firstCall)
   if (last > gameTime)
     last = 0;
   if ((gameTime - last) < 500)							// only  if not done recently.
-    return TRUE;
+    return true;
   last = gameTime;
 
   if (rand() % 3 == 0)
@@ -160,16 +160,16 @@ BOOL multiplayerWinSequence(BOOL firstCall)
     if (pos2.z > mapHeight << TILE_SHIFT)
       pos2.z = mapHeight << TILE_SHIFT;
 
-    addEffect(&pos2, EFFECT_FIREWORK, FIREWORK_TYPE_LAUNCHER, FALSE, nullptr, 0);	// throw up some fire works.
+    addEffect(&pos2, EFFECT_FIREWORK, FIREWORK_TYPE_LAUNCHER, false, nullptr, 0);	// throw up some fire works.
   }
 
   // show the score..
 
-  return TRUE;
+  return true;
 }
 
 // MultiPlayer main game loop code.
-BOOL multiPlayerLoop(void)
+bool multiPlayerLoop(void)
 {
   UDWORD i;
   uint8_t joinCount;
@@ -190,7 +190,7 @@ BOOL multiPlayerLoop(void)
       joinCount++;
   if (joinCount)
   {
-    setWidgetsStatus(FALSE);
+    setWidgetsStatus(false);
     bDisplayMultiJoiningStatus = joinCount;	// someone is still joining! say So
 
     // deselect anything selected.
@@ -199,8 +199,8 @@ BOOL multiPlayerLoop(void)
     if (keyPressed(KEY_ESC))// check for cancel
     {
       bDisplayMultiJoiningStatus = 0;
-      setWidgetsStatus(TRUE);
-      setPlayerHasLost(TRUE);
+      setWidgetsStatus(true);
+      setPlayerHasLost(true);
     }
   }
   else		//everyone is in the game now!
@@ -209,7 +209,7 @@ BOOL multiPlayerLoop(void)
     {
       sendVersionCheck();
       bDisplayMultiJoiningStatus = 0;
-      setWidgetsStatus(TRUE);
+      setWidgetsStatus(true);
     }
   }
   //	}
@@ -222,14 +222,14 @@ BOOL multiPlayerLoop(void)
 
   // if player has won then process the win effects...
   if (testPlayerHasWon())
-    multiplayerWinSequence(FALSE);
-  return TRUE;
+    multiplayerWinSequence(false);
+  return true;
 }
 
 // quikie functions.
 
 // to get droids ...
-BOOL IdToDroid(UDWORD id, UDWORD player, DROID** psDroid)
+bool IdToDroid(UDWORD id, UDWORD player, DROID** psDroid)
 {
   UDWORD i;
 
@@ -241,18 +241,18 @@ BOOL IdToDroid(UDWORD id, UDWORD player, DROID** psDroid)
         if (dIter->id == id)
         {
           *psDroid = dIter;
-          return TRUE;
+          return true;
         }
     }
-    return FALSE;
+    return false;
   } 									// find the droid, given player
   for (DROID* dIter : apsDroidLists[player])
     if (dIter->id == id)
     {
       *psDroid = dIter;
-      return TRUE;
+      return true;
     }
-  return FALSE;
+  return false;
 }
 
 // find a structure
@@ -398,9 +398,9 @@ char* getPlayerName(UDWORD player)
 }
 
 // to determine human/computer players and responsibilities of each..
-BOOL isHumanPlayer(UDWORD player)
+bool isHumanPlayer(UDWORD player)
 {
-  BOOL val = (player2dpid[player] != 0);
+  bool val = (player2dpid[player] != 0);
   return val;
 }
 
@@ -435,23 +435,23 @@ UDWORD whosResponsible(UDWORD player)
 }
 
 //returns true if selected player is responsible for 'player'
-BOOL myResponsibility(UDWORD player)
+bool myResponsibility(UDWORD player)
 {
   if (whosResponsible(player) == selectedPlayer)
-    return TRUE;
-  return FALSE;
+    return true;
+  return false;
 }
 
 //returns true if 'player' is responsible for 'playerinquestion'
-BOOL responsibleFor(UDWORD player, UDWORD playerinquestion)
+bool responsibleFor(UDWORD player, UDWORD playerinquestion)
 {
   if (whosResponsible(playerinquestion) == player)
-    return TRUE;
-  return FALSE;
+    return true;
+  return false;
 }
 
 // probably temporary. Places the camera on the players 1st droid or struct.
-iVector cameraToHome(UDWORD player, BOOL scroll)
+iVector cameraToHome(UDWORD player, bool scroll)
 {
   iVector res;
   UDWORD x, y;
@@ -484,7 +484,7 @@ iVector cameraToHome(UDWORD player, BOOL scroll)
   if (scroll)
     requestRadarTrack(x << TILE_SHIFT, y << TILE_SHIFT);
   else
-    setViewPos(x, y, TRUE);
+    setViewPos(x, y, true);
 
   res.x = x << TILE_SHIFT;
   res.y = map_TileHeight(x, y);
@@ -493,7 +493,7 @@ iVector cameraToHome(UDWORD player, BOOL scroll)
 }
 
 // Required by the net library. It's the system message handler..
-BOOL DirectPlaySystemMessageHandler(LPVOID mg)
+bool DirectPlaySystemMessageHandler(LPVOID mg)
 {
   switch (static_cast<LPDPMSG_GENERIC>(mg)->dwType)
   {
@@ -510,24 +510,24 @@ BOOL DirectPlaySystemMessageHandler(LPVOID mg)
       break;
 
     case DPSYS_HOST:				// we have become host.
-      NetPlay.bHost = TRUE;
+      NetPlay.bHost = true;
       break;
 
     default:
       break;
   }
 
-  return (TRUE);
+  return (true);
 }
 
 // Recv Messages. Get a message and dispatch to relevant function.
-BOOL recvMessage(void)
+bool recvMessage(void)
 {
   NETMSG msg;
   DPID dp;
   UDWORD a;
 
-  while (NETrecv(&msg) == TRUE)			// for all incoming messages.
+  while (NETrecv(&msg) == true)			// for all incoming messages.
   {
     // messages only in game.
     if (!ingame.localJoiningInProgress)
@@ -698,7 +698,7 @@ BOOL recvMessage(void)
         break;
       case NET_PLAYERRESPONDING:			// remote player is now playing
         NetGet((&msg), 0, a);
-        ingame.JoiningInProgress[a] = FALSE;	// player is with us!
+        ingame.JoiningInProgress[a] = false;	// player is with us!
         break;
       case NET_COLOURREQUEST:
         recvColourRequest(&msg);
@@ -707,11 +707,11 @@ BOOL recvMessage(void)
         recvMultiPlayerRandomArtifacts(&msg);
         break;
       case NET_ALLIANCE:
-        recvAlliance(&msg, TRUE);
+        recvAlliance(&msg, true);
         break;
       case NET_KICK: NetGet((&msg), 0, dp);
         if (NetPlay.dpidPlayer == dp)	// we've been told to leave.
-          setPlayerHasLost(TRUE);
+          setPlayerHasLost(true);
         break;
 
       case NET_FIREUP:				// frontend only
@@ -729,12 +729,12 @@ BOOL recvMessage(void)
     }
   }
 
-  return TRUE;
+  return true;
 }
 
 // Research Stuff. Nat games only send the result of research procedures.
 
-BOOL SendResearch(uint8_t player, UDWORD index)
+bool SendResearch(uint8_t player, UDWORD index)
 {
   NETMSG m;
   uint8_t i;
@@ -757,19 +757,19 @@ BOOL SendResearch(uint8_t player, UDWORD index)
       {
         pPlayerRes = asPlayerResList[i];
         pPlayerRes += index;
-        if (IsResearchCompleted(pPlayerRes) == FALSE)
+        if (IsResearchCompleted(pPlayerRes) == false)
         {
           MakeResearchCompleted(pPlayerRes);		// do the research for that player
-          researchResult(index, i, FALSE);
+          researchResult(index, i, false);
         }
       }
   }
 
-  return (NETbcast(&m, FALSE));
+  return (NETbcast(&m, false));
 }
 
 // recv a research topic that is now complete.
-BOOL recvResearch(NETMSG* m)
+bool recvResearch(NETMSG* m)
 {
   uint8_t player, i;
   UDWORD index;
@@ -781,10 +781,10 @@ BOOL recvResearch(NETMSG* m)
 
   pPlayerRes = asPlayerResList[player];
   pPlayerRes += index;
-  if (IsResearchCompleted(pPlayerRes) == FALSE)
+  if (IsResearchCompleted(pPlayerRes) == false)
   {
     MakeResearchCompleted(pPlayerRes);
-    researchResult(index, player, FALSE);
+    researchResult(index, player, false);
 
     //take off the power if available.
     pResearch = asResearch + index;
@@ -798,26 +798,26 @@ BOOL recvResearch(NETMSG* m)
       {
         pPlayerRes = asPlayerResList[i];
         pPlayerRes += index;
-        if (IsResearchCompleted(pPlayerRes) == FALSE)
+        if (IsResearchCompleted(pPlayerRes) == false)
         {
           MakeResearchCompleted(pPlayerRes);		// do the research for that player
-          researchResult(index, i, FALSE);
+          researchResult(index, i, false);
         }
       }
 
-  return TRUE;
+  return true;
 }
 
 // New research stuff, so you can see what others are up to!
 
 // inform others, I'm researching this.
 
-BOOL sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, uint8_t player, BOOL bStart)
+bool sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, uint8_t player, bool bStart)
 {
   NETMSG m;
   UDWORD nil = 0;
   if (!myResponsibility(player) || gameTime < 5)
-    return TRUE;
+    return true;
 
   NetAdd(m, 0, player);				// player researching
   uint8_t start = static_cast<uint8_t>(bStart);
@@ -831,10 +831,10 @@ BOOL sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, uint8_t player, BOOL
   m.size = 10;
   m.type = NET_RESEARCHSTATUS;
 
-  return (NETbcast(&m, FALSE));
+  return (NETbcast(&m, false));
 }
 
-BOOL recvResearchStatus(NETMSG* pMsg)
+bool recvResearchStatus(NETMSG* pMsg)
 {
   STRUCTURE* psBuilding;
   PLAYER_RESEARCH* pPlayerRes;
@@ -890,39 +890,39 @@ BOOL recvResearchStatus(NETMSG* pMsg)
       psBuilding = IdToStruct(buildingId, player);
 
     if (IsResearchCompleted(pPlayerRes))
-      return TRUE;
+      return true;
 
     // stop that facility doing any research.
     if (psBuilding)
       cancelResearch(psBuilding);
   }
-  return TRUE;
+  return true;
 }
 
 // Text Messaging between players. proceed string with players to send to.
 // eg "123 hi there" sends "hi there" to players 1,2 and 3.
-BOOL sendTextMessage(const char* pStr, BOOL all)
+bool sendTextMessage(const char* pStr, bool all)
 {
   NETMSG m;
-  BOOL normal = TRUE;
-  BOOL sendto[MAX_PLAYERS];
+  bool normal = true;
+  bool sendto[MAX_PLAYERS];
   UDWORD i;
   CHAR display[MAX_CONSOLE_STRING_LENGTH];
-  BOOL bEncrypting;
+  bool bEncrypting;
 
   if (!ingame.localOptionsReceived)
-    return TRUE;
+    return true;
 
   bEncrypting = NetPlay.bEncryptAllPackets;
-  NetPlay.bEncryptAllPackets = FALSE;
+  NetPlay.bEncryptAllPackets = false;
 
   for (i = 0; i < MAX_PLAYERS; i++)
     sendto[i] = 0;
 
   for (i = 0; ((pStr[i] >= '0') && (pStr[i] <= '8')); i++)		// for each numeric char encountered..
   {
-    sendto[pStr[i] - '0'] = TRUE;
-    normal = FALSE;
+    sendto[pStr[i] - '0'] = true;
+    normal = false;
   }
 
   NetAdd(m, 0, NetPlay.dpidPlayer);
@@ -931,15 +931,15 @@ BOOL sendTextMessage(const char* pStr, BOOL all)
   m.type = NET_TEXTMSG;
 
   if (all)
-    NETbcast(&m, FALSE);
+    NETbcast(&m, false);
   else if (normal)
     for (i = 0; i < MAX_PLAYERS; i++)
       if (openchannels[i] && isHumanPlayer(i))
-        NETsend(&m, player2dpid[i], FALSE);
+        NETsend(&m, player2dpid[i], false);
       else
         for (i = 0; i < MAX_PLAYERS; i++)
           if (sendto[i] && isHumanPlayer(i))
-            NETsend(&m, player2dpid[i], FALSE);
+            NETsend(&m, player2dpid[i], false);
 
   NetPlay.bEncryptAllPackets = bEncrypting;
 
@@ -949,11 +949,11 @@ BOOL sendTextMessage(const char* pStr, BOOL all)
   strcat(display, pStr);											// add message
   addConsoleMessage(display, DEFAULT_JUSTIFY);						// display
 
-  return TRUE;
+  return true;
 }
 
 // Write a message to the console.
-BOOL recvTextMessage(NETMSG* pMsg)
+bool recvTextMessage(NETMSG* pMsg)
 {
   DPID dpid;
   UDWORD i;
@@ -973,13 +973,13 @@ BOOL recvTextMessage(NETMSG* pMsg)
   else if (!ingame.localJoiningInProgress)
     audio_PlayTrack(ID_SOUND_MESSAGEEND);
 
-  return TRUE;
+  return true;
 }
 
 // Templates
 
 // send a newly created template to other players
-BOOL sendTemplate(DROID_TEMPLATE* pTempl)
+bool sendTemplate(DROID_TEMPLATE* pTempl)
 {
   NETMSG m;
 
@@ -988,18 +988,18 @@ BOOL sendTemplate(DROID_TEMPLATE* pTempl)
 #ifdef _DEBUG
     Fatal("sendTemplate: TELL ALEXL NOW!!!THIS IS THE BUG THAT ISNT FIXED!!!");
 #endif
-    return TRUE;
+    return true;
   }
 
   m.body[0] = static_cast<uint8_t>(selectedPlayer);						//player to attach template to
   memcpy(&(m.body[1]), pTempl, sizeof(DROID_TEMPLATE));			//the template itself
   m.size = static_cast<UWORD>(sizeof(DROID_TEMPLATE) + 1);
   m.type = NET_TEMPLATE;
-  return (NETbcast(&m, FALSE));
+  return (NETbcast(&m, false));
 }
 
 // receive a template created by another player
-BOOL recvTemplate(NETMSG* m)
+bool recvTemplate(NETMSG* m)
 {
   uint8_t player;
   DROID_TEMPLATE* psTempl;
@@ -1014,7 +1014,7 @@ BOOL recvTemplate(NETMSG* m)
 #ifdef _DEBUG
     Fatal("recvTemplate: invalid template recvd. THIS IS THE BUG THAT ISNT FIXED!!!");
 #endif
-    return TRUE;
+    return true;
   }
 
   memcpy(&t, &(m->body[1]), sizeof(DROID_TEMPLATE));
@@ -1030,12 +1030,12 @@ BOOL recvTemplate(NETMSG* m)
     addTemplate(player, &t);
     apsDroidTemplates[player]->ref = REF_TEMPLATE_START;	// templates are the odd one out!
   }
-  return TRUE;
+  return true;
 }
 
 // inform others that you no longer have a template
 
-BOOL SendDestroyTemplate(DROID_TEMPLATE* t)
+bool SendDestroyTemplate(DROID_TEMPLATE* t)
 {
   NETMSG m;
 
@@ -1047,11 +1047,11 @@ BOOL SendDestroyTemplate(DROID_TEMPLATE* t)
 
   m.type = NET_TEMPLATEDEST;
 
-  return (NETbcast(&m, FALSE));
+  return (NETbcast(&m, false));
 }
 
 // acknowledge another player no longer has a template
-BOOL recvDestroyTemplate(NETMSG* m)
+bool recvDestroyTemplate(NETMSG* m)
 {
   UDWORD player, targetref;
   DROID_TEMPLATE* psTempl,* psTempPrev;
@@ -1075,13 +1075,13 @@ BOOL recvDestroyTemplate(NETMSG* m)
       apsDroidTemplates[player] = psTempl->psNext;// It's at the root ?	
     delete psTempl;									// Delete the template.
   }
-  return (TRUE);
+  return (true);
 }
 
 // Features 
 
 // send a destruct feature message.
-BOOL SendDestroyFeature(FEATURE* pF)
+bool SendDestroyFeature(FEATURE* pF)
 {
   NETMSG m;
 
@@ -1090,11 +1090,11 @@ BOOL SendDestroyFeature(FEATURE* pF)
   m.size = sizeof(pF->id);
   m.type = NET_FEATUREDEST;
 
-  return (NETbcast(&m, TRUE));
+  return (NETbcast(&m, true));
 }
 
 // process a destroy feature msg.
-BOOL recvDestroyFeature(NETMSG* pMsg)
+bool recvDestroyFeature(NETMSG* pMsg)
 {
   FEATURE* pF;
   UDWORD id;
@@ -1105,17 +1105,17 @@ BOOL recvDestroyFeature(NETMSG* pMsg)
   pF = IdToFeature(id, ANYPLAYER);
 
   if ((pF == nullptr))													// if already a gonner.
-    return FALSE;														// feature wasnt found anyway.
+    return false;														// feature wasnt found anyway.
 
-  bMultiPlayer = FALSE;													// remove, don't broadcast.
+  bMultiPlayer = false;													// remove, don't broadcast.
   removeFeature(pF);
-  bMultiPlayer = TRUE;
+  bMultiPlayer = true;
 
-  return TRUE;
+  return true;
 }
 
 // a generic destroy function, with killer info included.
-BOOL sendDestroyExtra(BASE_OBJECT* psKilled, BASE_OBJECT* psKiller)
+bool sendDestroyExtra(BASE_OBJECT* psKilled, BASE_OBJECT* psKiller)
 {
   NETMSG m;
   UDWORD n = 0;
@@ -1138,10 +1138,10 @@ BOOL sendDestroyExtra(BASE_OBJECT* psKilled, BASE_OBJECT* psKiller)
   m.type = NET_DESTROYXTRA;
   m.size = 4;
 
-  return NETbcast(&m, FALSE);
+  return NETbcast(&m, false);
 }
 
-BOOL recvDestroyExtra(NETMSG* pMsg)
+bool recvDestroyExtra(NETMSG* pMsg)
 {
   //	BASE_OBJECT	*psKilled;
   //	UDWORD		 killedId;
@@ -1183,25 +1183,25 @@ BOOL recvDestroyExtra(NETMSG* pMsg)
       if (psKiller)
         psKiller->numKills++;
       cmdDroidUpdateKills(psKiller);
-      return TRUE;
+      return true;
     }
   }
-  return FALSE;
+  return false;
 }
 
 // Network Audio packet processor.
-BOOL recvAudioMsg(NETMSG* pMsg)
+bool recvAudioMsg(NETMSG* pMsg)
 {
   NETplayIncomingAudio(pMsg);
-  return TRUE;
+  return true;
 }
 
 // Network File packet processor.
-BOOL recvMapFileRequested(NETMSG* pMsg)
+bool recvMapFileRequested(NETMSG* pMsg)
 {
   // another player is requesting the map
   if (!NetPlay.bHost)
-    return TRUE;
+    return true;
 
-  return TRUE;
+  return true;
 }

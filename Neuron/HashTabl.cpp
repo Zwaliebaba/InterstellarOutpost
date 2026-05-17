@@ -45,7 +45,7 @@ UINT HashPJW(int iKey1, int iKey2)
   return iHashValue;
 }
 
-BOOL hashTable_Create(HASHTABLE** ppsTable, UDWORD udwTableSize, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize)
+bool hashTable_Create(HASHTABLE** ppsTable, UDWORD udwTableSize, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize)
 {
   UDWORD udwSize;
 
@@ -72,7 +72,7 @@ BOOL hashTable_Create(HASHTABLE** ppsTable, UDWORD udwTableSize, UDWORD udwInitE
 	hashTable_SetHashFunction( (*ppsTable), HashPJW );
 #endif
 
-  return TRUE;
+  return true;
 }
 
 void hashTable_Destroy(HASHTABLE* psTable)
@@ -206,9 +206,9 @@ void* hashTable_FindElement(HASHTABLE* psTable, int iKey1, int iKey2)
   return psNode->psElement;
 }
 
-static void hashTable_SetNextNode(HASHTABLE* psTable, BOOL bMoveToNextNode)
+static void hashTable_SetNextNode(HASHTABLE* psTable, bool bMoveToNextNode)
 {
-  if ((bMoveToNextNode == TRUE) && (psTable->psNextNode != nullptr))
+  if ((bMoveToNextNode == true) && (psTable->psNextNode != nullptr))
   {
     /* get next node */
     psTable->psNextNode = psTable->psNextNode->psNext;
@@ -231,7 +231,7 @@ static void hashTable_SetNextNode(HASHTABLE* psTable, BOOL bMoveToNextNode)
     psTable->psNextNode = nullptr;
 }
 
-BOOL hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int iKey2)
+bool hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int iKey2)
 {
   UDWORD udwHashIndex;
   HASHNODE* psNode,* psPrev;
@@ -254,7 +254,7 @@ BOOL hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int
 
   /* remove node from hash table and return to heap */
   if (psNode == nullptr)
-    return FALSE;
+    return false;
   /* remove from hash table */
   if (psPrev == nullptr)
     psTable->ppsNode[udwHashIndex] = psNode->psNext;
@@ -266,7 +266,7 @@ BOOL hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int
     psTable->psNextNode = psPrev;
 
   /* setup next node pointer */
-  hashTable_SetNextNode(psTable, TRUE);
+  hashTable_SetNextNode(psTable, true);
 
   /* return element to heap */
   free(psNode->psElement);
@@ -274,7 +274,7 @@ BOOL hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int
   /* return node to heap */
   delete psNode;
 
-  return TRUE;
+  return true;
 }
 
 void* hashTable_GetNext(HASHTABLE* psTable)
@@ -286,7 +286,7 @@ void* hashTable_GetNext(HASHTABLE* psTable)
   psElement = psTable->psNextNode->psElement;
 
   /* setup next node pointer */
-  hashTable_SetNextNode(psTable, TRUE);
+  hashTable_SetNextNode(psTable, true);
 
   return psElement;
 }
@@ -298,7 +298,7 @@ void* hashTable_GetFirst(HASHTABLE* psTable)
   psTable->psNextNode = psTable->ppsNode[0];
 
   /* search through table for first allocated node */
-  hashTable_SetNextNode(psTable, FALSE);
+  hashTable_SetNextNode(psTable, false);
 
   /* return it */
   return hashTable_GetNext(psTable);

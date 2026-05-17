@@ -27,7 +27,7 @@ struct PLAYER_POWER
 };
 
 /*allocate the space for the playerPower*/
-BOOL allocPlayerPower(void);
+bool allocPlayerPower(void);
 
 /*clear the playerPower */
 void clearPlayerPower(void);
@@ -36,16 +36,16 @@ void clearPlayerPower(void);
 //extern initPlayerPower(void);
 
 /*reset the power levels when a power_gen or resource_extractor is destroyed */
-BOOL resetPlayerPower(UDWORD player, STRUCTURE* psStruct);
+bool resetPlayerPower(UDWORD player, STRUCTURE* psStruct);
 
 /*Free the space used for playerPower */
 void releasePlayerPower(void);
 
 /*check the available power*/
-BOOL checkPower(UDWORD player, UDWORD quantity, BOOL playAudio);
+bool checkPower(UDWORD player, UDWORD quantity, bool playAudio);
 
 /*subtract the power required */
-BOOL usePower(UDWORD player, UDWORD quantity);
+bool usePower(UDWORD player, UDWORD quantity);
 
 //return the power when a structure/droid is deliberately destroyed
 void addPower(UDWORD player, UDWORD quantity);
@@ -63,7 +63,7 @@ void updatePlayerPower(UDWORD player);
 void setPower(UDWORD player, UDWORD avail);
 
 /*resets the power levels for all players when power is turned back on*/
-void powerCalc(BOOL on);
+void powerCalc(bool on);
 
 /*sets the initial value for the power*/
 void setPlayerPower(UDWORD power, UDWORD player);
@@ -76,7 +76,7 @@ void powerDestroyObject(BASE_OBJECT* psObject);
 
 //extern void spreadPower(uint8_t player);
 /*accrue the power in the facilities that require it*/
-BOOL accruePower(BASE_OBJECT* psObject);
+bool accruePower(BASE_OBJECT* psObject);
 //returns the relevant list based on OffWorld or OnWorld for the accruePower function
 //extern STRUCTURE* powerUpdateStructList(uint8_t player);
 
@@ -89,18 +89,18 @@ void updateLastPowered(BASE_OBJECT* psObject, uint8_t player);
 STRUCTURE* getRExtractor(STRUCTURE* psStruct);
 
 /*checks if the object to be powered next - returns TRUE if power*/
-BOOL getLastPowered(BASE_OBJECT* psStructure);
+bool getLastPowered(BASE_OBJECT* psStructure);
 
 /*defines which structure types draw power - returns TRUE if use power*/
-BOOL structUsesPower(STRUCTURE* psStruct);
+bool structUsesPower(STRUCTURE* psStruct);
 /*defines which droid types draw power - returns TRUE if use power*/
-BOOL droidUsesPower(DROID* psDroid);
+bool droidUsesPower(DROID* psDroid);
 
 //won't bother with this on PSX unless starts being used too much!
 //this is a check cos there is a problem with the power but not sure where!!
-void powerCheck(BOOL bBeforePowerUsed, uint8_t player);
+void powerCheck(bool bBeforePowerUsed, uint8_t player);
 
 extern PLAYER_POWER* asPower[MAX_PLAYERS];
 
 //flag used to check for power calculations to be done or not
-extern BOOL powerCalculated;
+extern bool powerCalculated;

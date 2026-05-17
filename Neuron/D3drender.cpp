@@ -23,7 +23,7 @@ static IDirect3DDevice9* GetDevice(void);
 static D3DINFO g_sD3Dinfo;
 static D3D9TLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
 
-BOOL InitD3D(D3DINFO* psD3Dinfo)
+bool InitD3D(D3DINFO* psD3Dinfo)
 {
   /* copy input struct */
   memcpy(&g_sD3Dinfo, psD3Dinfo, sizeof(D3DINFO));
@@ -31,14 +31,14 @@ BOOL InitD3D(D3DINFO* psD3Dinfo)
   if (GetDevice() == nullptr)
   {
     Fatal("InitD3D: DX9 backend device unavailable");
-    return FALSE;
+    return false;
   }
 
   /* init texture manager */
   dtm_Initialize();
 
   DebugTrace("D3D9: InitD3D complete\n");
-  return TRUE;
+  return true;
 }
 
 void ShutDownD3D(void)
@@ -128,7 +128,7 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   {
     D3DBLEND src;
     D3DBLEND dst;
-    BOOL blendEnable;
+    bool blendEnable;
     DWORD alphaOp;
     DWORD alphaArg1;
     DWORD alphaArg2;
@@ -138,10 +138,10 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   };
 
   static constexpr BlendStateRow kBlendRows[] = {
-    /* TRANS_DECAL */    { D3DBLEND_ONE, D3DBLEND_ZERO, FALSE, D3DTOP_SELECTARG1, D3DTA_TEXTURE, D3DTA_DIFFUSE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE },
-    /* TRANS_ALPHA */    { D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA, TRUE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE },
-    /* TRANS_ADDITIVE */ { D3DBLEND_SRCALPHA, D3DBLEND_ONE, TRUE, D3DTOP_SELECTARG1, D3DTA_TEXTURE, D3DTA_DIFFUSE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE },
-    /* TRANS_FILTER */   { D3DBLEND_SRCALPHA, D3DBLEND_SRCCOLOR, TRUE, D3DTOP_SELECTARG1, D3DTA_DIFFUSE, D3DTA_TEXTURE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE }
+    /* TRANS_DECAL */    { D3DBLEND_ONE, D3DBLEND_ZERO, false, D3DTOP_SELECTARG1, D3DTA_TEXTURE, D3DTA_DIFFUSE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE },
+    /* TRANS_ALPHA */    { D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA, true, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE },
+    /* TRANS_ADDITIVE */ { D3DBLEND_SRCALPHA, D3DBLEND_ONE, true, D3DTOP_SELECTARG1, D3DTA_TEXTURE, D3DTA_DIFFUSE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE },
+    /* TRANS_FILTER */   { D3DBLEND_SRCALPHA, D3DBLEND_SRCCOLOR, true, D3DTOP_SELECTARG1, D3DTA_DIFFUSE, D3DTA_TEXTURE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE }
   };
 
   auto modeIndex = [](TRANSLUCENCY_MODE mode) -> int
@@ -177,7 +177,7 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   // (a translucent draw followed by an opaque DDS draw used to render the
   // entire polygon quad because alpha test was left off).
   pDevice->SetRenderState(D3DRS_ALPHATESTENABLE,
-                          row.blendEnable ? FALSE : TRUE);
+                          row.blendEnable ? false : true);
 
   pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, row.alphaOp);
   pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, row.alphaArg1);
@@ -208,22 +208,22 @@ void D3DReInit(void)
 
   DX9Backend* backend = Renderer::GetDX9Backend();
   if (backend != nullptr)
-    backend->SetLegacyColorKeying(true, g_sD3Dinfo.bAlphaKey == TRUE);
+    backend->SetLegacyColorKeying(true, g_sD3Dinfo.bAlphaKey == true);
 
   dx6_SetBilinear(pie_GetBilinear());
 }
 
-void D3DTestCooperativeLevel(BOOL bGotFocus)
+void D3DTestCooperativeLevel(bool bGotFocus)
 {
-  static BOOL bReInit = FALSE;
+  static bool bReInit = false;
 
   if (!screenTestCooperativeLevel())
   {
-    bReInit = TRUE;
+    bReInit = true;
   }
-  else if (bGotFocus == TRUE && bReInit == TRUE)
+  else if (bGotFocus == true && bReInit == true)
   {
     D3DReInit();
-    bReInit = FALSE;
+    bReInit = false;
   }
 }

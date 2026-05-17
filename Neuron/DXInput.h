@@ -14,7 +14,7 @@ extern LPDIRECTINPUTDEVICE8 psDIMouse;
 // Aquire or release the mouse
 #define DINP_MOUSEACQUIRE       0
 #define DINP_MOUSERELEASE       1
-BOOL DInpMouseAcc(UDWORD aquireType);
+bool DInpMouseAcc(UDWORD aquireType);
 
 // mouse buttons
 #define DINP_LMB		0x01
@@ -22,7 +22,7 @@ BOOL DInpMouseAcc(UDWORD aquireType);
 #define DINP_RMB		0x04
 
 // Get the current state of the mouse
-BOOL DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons);
+bool DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons);
 
 // convert a direct input error to a string
 const char* DIErrorToString(HRESULT dierror);

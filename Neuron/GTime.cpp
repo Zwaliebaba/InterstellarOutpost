@@ -40,7 +40,7 @@ static SDWORD pauseStart;
 static UDWORD stopCount;
 
 /* Initialize the game clock */
-BOOL gameTimeInit(void)
+bool gameTimeInit(void)
 {
   //gameTime = 0;
   /*start the timer off at 2 so that when the scripts strip the map of objects 
@@ -57,7 +57,7 @@ BOOL gameTimeInit(void)
 
   stopCount = 0;
 
-  return TRUE;
+  return true;
 }
 
 UDWORD getTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange)

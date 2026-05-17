@@ -91,31 +91,31 @@ char* pie_GetDirectDrawDeviceName(void);
 void pie_SetDirect3DDeviceName(const char* pD3DDeviceName);
 char* pie_GetDirect3DDeviceName(void);
 //renderer capability
-void pie_SetTranslucent(BOOL val);
-BOOL pie_Translucent(void);
-void pie_SetAdditive(BOOL val);
-BOOL pie_Additive(void);
+void pie_SetTranslucent(bool val);
+bool pie_Translucent(void);
+void pie_SetAdditive(bool val);
+bool pie_Additive(void);
 void pie_SetFogCap(FOG_CAP val);
 FOG_CAP pie_GetFogCap(void);
 void pie_SetTexCap(TEX_CAP val);
 TEX_CAP pie_GetTexCap(void);
 //fog available
-void pie_EnableFog(BOOL val);
-BOOL pie_GetFogEnabled(void);
+void pie_EnableFog(bool val);
+bool pie_GetFogEnabled(void);
 //fog currently on
-void pie_SetFogStatus(BOOL val);
-BOOL pie_GetFogStatus(void);
+void pie_SetFogStatus(bool val);
+bool pie_GetFogStatus(void);
 void pie_SetFogColour(UDWORD colour);
 UDWORD pie_GetFogColour(void);
 //render states
 void pie_SetTexturePage(SDWORD num);
 SDWORD pie_GetTexturePage(void);
-void pie_SetBilinear(BOOL bilinearOn);
-BOOL pie_GetBilinear(void);
+void pie_SetBilinear(bool bilinearOn);
+bool pie_GetBilinear(void);
 
 // DEPRECATED: Use pie_SetBlendMode() instead
 // Kept for backward compatibility only
-void pie_SetColourKeyedBlack(BOOL keyingOn);
+void pie_SetColourKeyedBlack(bool keyingOn);
 void pie_SetRendMode(REND_MODE rendMode);
 
 void pie_SetColour(UDWORD val);
@@ -124,8 +124,8 @@ UDWORD pie_GetColour(void);
 void pie_DrawMouse(int x, int y);
 void pie_SetMouse(IMAGEFILE* ImageFile, UWORD ImageID);
 UDWORD pie_GetMouseID(void);
-BOOL pie_SwirlyBoxes(void);
-void pie_SetSwirlyBoxes(BOOL val);
-BOOL pie_WaveBlit(void);
-void pie_SetWaveBlit(BOOL val);
+bool pie_SwirlyBoxes(void);
+void pie_SetSwirlyBoxes(bool val);
+bool pie_WaveBlit(void);
+void pie_SetWaveBlit(bool val);
 void pie_ResetStates(void);//Sets all states

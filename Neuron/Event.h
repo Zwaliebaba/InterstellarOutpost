@@ -70,16 +70,16 @@ extern ACTIVE_TRIGGER* psCallbackList;
 extern SCRIPT_CONTEXT* psContList;
 
 /* Initialize the event system */
-BOOL eventInitialize(EVENT_INIT* psInit);
+bool eventInitialize(EVENT_INIT* psInit);
 
 // Shutdown the event system
 void eventShutDown(void);
 
 // add a TR_PAUSE trigger to the event system.
-BOOL eventAddPauseTrigger(SCRIPT_CONTEXT* psContext, UDWORD event, UDWORD offset, UDWORD time);
+bool eventAddPauseTrigger(SCRIPT_CONTEXT* psContext, UDWORD event, UDWORD offset, UDWORD time);
 
 // Load a trigger into the system from a save game
-BOOL eventLoadTrigger(UDWORD time, SCRIPT_CONTEXT* psContext, SDWORD type, SDWORD trigger, UDWORD event, UDWORD offset);
+bool eventLoadTrigger(UDWORD time, SCRIPT_CONTEXT* psContext, SDWORD type, SDWORD trigger, UDWORD event, UDWORD offset);
 
 //resets the event timer - updateTime
 void eventTimeReset(UDWORD initTime);

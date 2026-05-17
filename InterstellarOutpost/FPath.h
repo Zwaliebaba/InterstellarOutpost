@@ -24,7 +24,7 @@ using FPATH_RETVAL = enum _fpath_retval
 };
 
 // initialise the findpath module
-BOOL fpathInitialize(void);
+bool fpathInitialize(void);
 
 // update the findpath system each frame
 void fpathUpdate(void);
@@ -36,13 +36,13 @@ SDWORD fpathGetMaxRoute(void);
 // Find a route for an object to a location
 FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, SDWORD targetX, SDWORD targetY);
 
-extern BOOL (*fpathBlockingTile)(SDWORD x, SDWORD y);
+extern bool (*fpathBlockingTile)(SDWORD x, SDWORD y);
 
 // Check if the map tile at a location blocks a droid
-BOOL fpathGroundBlockingTile(SDWORD x, SDWORD y);
-BOOL fpathHoverBlockingTile(SDWORD x, SDWORD y);
-BOOL fpathLiftBlockingTile(SDWORD x, SDWORD y);
-BOOL fpathLiftSlideBlockingTile(SDWORD x, SDWORD y);
+bool fpathGroundBlockingTile(SDWORD x, SDWORD y);
+bool fpathHoverBlockingTile(SDWORD x, SDWORD y);
+bool fpathLiftBlockingTile(SDWORD x, SDWORD y);
+bool fpathLiftSlideBlockingTile(SDWORD x, SDWORD y);
 
 /* set the correct blocking tile function */
 void fpathSetBlockingTile(uint8_t ubPropulsionType);

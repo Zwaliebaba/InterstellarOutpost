@@ -350,14 +350,14 @@ void normalsOnTile(UDWORD tileX, UDWORD tileY, UDWORD quadrant)
         }
       }
       break;
-    default: ASSERT_TEXT(FALSE,"Invalid quadrant in lighting code");
+    default: ASSERT_TEXT(false,"Invalid quadrant in lighting code");
   } // end switch
 }
 
 void processLight(LIGHT* psLight)
 {
   /* Firstly - there's no point processing lights that are off the grid */
-  if (clipXY(psLight->position.x, psLight->position.z) == FALSE)
+  if (clipXY(psLight->position.x, psLight->position.z) == false)
     return;
 
   SDWORD tileX = psLight->position.x / TILE_UNITS;
@@ -491,7 +491,7 @@ void colourTile(SDWORD xIndex, SDWORD yIndex, LIGHT_COLOUR colour, uint8_t perce
         tileScreenInfo[yIndex][xIndex].light.byte.b = 255;
       }
       break;
-    default: ASSERT_TEXT(FALSE,"Weirdy colour of light attempted");
+    default: ASSERT_TEXT(false,"Weirdy colour of light attempted");
       break;
   }
 }

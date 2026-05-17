@@ -38,10 +38,10 @@ SDWORD aOpSize[] = {
 static TYPE_EQUIV* asInterpTypeEquiv;
 
 // whether the interpreter is running
-static BOOL bInterpRunning = FALSE;
+static bool bInterpRunning = false;
 
 /* Whether to output trace information */
-BOOL interpTrace;
+bool interpTrace;
 
 /* Print out trace info if tracing is turned on */
 #define TRCPRINTF(x) \
@@ -81,7 +81,7 @@ BOOL interpTrace;
 #endif
 
 // TRUE if the interpreter is currently running
-BOOL interpProcessorActive(void) { return bInterpRunning; }
+bool interpProcessorActive(void) { return bInterpRunning; }
 
 /* Find the value store for a global variable */
 __inline INTERP_VAL* interpGetVarData(VAL_CHUNK* psGlobals, UDWORD index)
@@ -97,7 +97,7 @@ __inline INTERP_VAL* interpGetVarData(VAL_CHUNK* psGlobals, UDWORD index)
 }
 
 // get the array data for an array operation
-BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psProg, INTERP_VAL** ppsVal)
+bool interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psProg, INTERP_VAL** ppsVal)
 {
   SDWORD i, vals[VAR_MAX_DIMENSIONS];
   SDWORD val;//, elementDWords;
@@ -112,12 +112,12 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
   if (base >= psProg->numArrays)
   {
     Fatal("interpGetArrayVarData: array base index out of range");
-    return FALSE;
+    return false;
   }
   if (dimensions != psProg->psArrayInfo[base].dimensions)
   {
     Fatal("interpGetArrayVarData: dimensions do not match");
-    return FALSE;
+    return false;
   }
 
   // get the number of elements for each dimension
@@ -136,12 +136,12 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
   for (i = dimensions - 1; i >= 0; i -= 1)
   {
     if (!stackPopParams(1, VAL_INT, &val))
-      return FALSE;
+      return false;
 
     if ((val < 0) || (val >= elements[i]))
     {
       Fatal("interpGetArrayVarData: Array index for dimension %d out of range", i);
-      return FALSE;
+      return false;
     }
 
     index += val * size;
@@ -162,7 +162,7 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
   if (index > psProg->arraySize)
   {
     Fatal("interpGetArrayVarData: Array indexes out of variable space");
-    return FALSE;
+    return false;
   }
 
   // get the variable data
@@ -174,19 +174,19 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
   // update the insrtuction pointer
   *pip += 1;// + elementDWords;
 
-  return TRUE;
+  return true;
 }
 
 // Initialize the interpreter
-BOOL interpInitialize(void)
+bool interpInitialize(void)
 {
   asInterpTypeEquiv = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 /* Run a compiled script */
-BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD index, UDWORD offset)
+bool interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD index, UDWORD offset)
 {
   UDWORD* ip, data;
   INTERP_VAL sVal,* psVar;
@@ -202,13 +202,13 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
   }
 
   // note that the interpreter is running to stop recursive script calls
-  bInterpRunning = TRUE;
+  bInterpRunning = true;
 
   // Reset the stack in case another script messed up
   stackReset();
 
   // Turn off tracing initially
-  interpTrace = FALSE;
+  interpTrace = false;
 
   /* Get the global variables */
   UDWORD numGlobals = psProg->numGlobals;
@@ -236,7 +236,7 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
       pCodeEnd = psProg->pCode + psProg->pEventTab[index + 1];
       break;
     default: Fatal("interpRunScript: unknown run type");
-      return FALSE;
+      return false;
   }
 
   // Get the first opcode
@@ -404,14 +404,14 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
   }
   TRCPRINTF(("%-6d  EXIT\n", ip - psProg->pCode));
 
-  bInterpRunning = FALSE;
-  return TRUE;
+  bInterpRunning = false;
+  return true;
 
 exit_with_error:
   // Deal with the script crashing or running out of memory
   TRCPRINTF(("*** ERROR EXIT ***\n"));
-  bInterpRunning = FALSE;
-  return FALSE;
+  bInterpRunning = false;
+  return false;
 }
 
 /* Set the type equivalence table */
@@ -427,48 +427,48 @@ void scriptSetTypeEquiv(TYPE_EQUIV* psTypeTab)
 }
 
 /* Check if two types are equivalent */
-BOOL interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from)
+bool interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from)
 {
-  BOOL toRef = FALSE, fromRef = FALSE;
+  bool toRef = false, fromRef = false;
 
   // check for the VAL_REF flag
   if (to & VAL_REF)
   {
-    toRef = TRUE;
+    toRef = true;
     to = static_cast<INTERP_TYPE>((int)to & ~VAL_REF);
   }
   if (from & VAL_REF)
   {
-    fromRef = TRUE;
+    fromRef = true;
     from = static_cast<INTERP_TYPE>((int)from & ~VAL_REF);
   }
   if (toRef != fromRef)
-    return FALSE;
+    return false;
 
   if (to == from)
-    return TRUE;
+    return true;
   if (asInterpTypeEquiv)
     for (SDWORD i = 0; asInterpTypeEquiv[i].base != 0; i++)
       if (asInterpTypeEquiv[i].base == to)
         for (SDWORD j = 0; j < asInterpTypeEquiv[i].numEquiv; j++)
           if (asInterpTypeEquiv[i].aEquivTypes[j] == from)
-            return TRUE;
+            return true;
 
-  return FALSE;
+  return false;
 }
 
 /* Instinct function to turn on tracing */
-BOOL interpTraceOn(void)
+bool interpTraceOn(void)
 {
-  interpTrace = TRUE;
+  interpTrace = true;
 
-  return TRUE;
+  return true;
 }
 
 /* Instinct function to turn off tracing */
-BOOL interpTraceOff(void)
+bool interpTraceOff(void)
 {
-  interpTrace = FALSE;
+  interpTrace = false;
 
-  return TRUE;
+  return true;
 }

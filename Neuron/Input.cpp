@@ -22,9 +22,9 @@ static KEY_STATE aKeyState[KEY_MAXSCAN];
 
 /* Mouse wheel stuff */
 static UDWORD oldWheelPos = 0;
-static BOOL bMouseWheelForward = FALSE;
-static BOOL bMouseWheelBackwards = FALSE;
-static BOOL bMouseWheelStatic = TRUE;
+static bool bMouseWheelForward = false;
+static bool bMouseWheelBackwards = false;
+static bool bMouseWheelStatic = true;
 
 /* The current location of the mouse */
 static SDWORD mouseXPos, mouseYPos;
@@ -318,21 +318,21 @@ void inputNewFrame(void)
 }
 
 /* This returns true if the key is currently depressed */
-BOOL keyDown(KEY_CODE code)
+bool keyDown(KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && (code < KEY_MAXSCAN), "Invalid key code: %d", (int)code);
   return aKeyState[code] != KEY_UP;
 }
 
 /* This returns true if the key went from being up to being down this frame */
-BOOL keyPressed(KEY_CODE code)
+bool keyPressed(KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && (code < KEY_MAXSCAN), "Invalid key code: %d", (int)code);
   return aKeyState[code] == KEY_PRESSED || aKeyState[code] == KEY_PRESSRELEASE;
 }
 
 /* This returns true if the key went from being down to being up this frame */
-BOOL keyReleased(KEY_CODE code)
+bool keyReleased(KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && (code < KEY_MAXSCAN), "Invalid key code: %d", (int)code);
   return aKeyState[code] == KEY_RELEASED || aKeyState[code] == KEY_PRESSRELEASE;
@@ -347,52 +347,52 @@ SDWORD mouseY(void) { return mouseYPos; }
 /* The next three are mutually exclusive */
 
 /* True if mouse wheel moved forward in last frame */
-BOOL mouseWheelForward(void) { return bMouseWheelForward; }
+bool mouseWheelForward(void) { return bMouseWheelForward; }
 
 /* True if mouse wheel moved backwards in last frame */
-BOOL mouseWheelBackwards(void) { return bMouseWheelBackwards; }
+bool mouseWheelBackwards(void) { return bMouseWheelBackwards; }
 
 /* True if mouse wheel remained still in last frame */
-BOOL mouseWheelStatic(void) { return bMouseWheelStatic; }
+bool mouseWheelStatic(void) { return bMouseWheelStatic; }
 
 /* This returns true if the mouse key is currently depressed */
-BOOL mouseDown(MOUSE_KEY_CODE code)
+bool mouseDown(MOUSE_KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
   return aMouseState[code] != KEY_UP;
 }
 
 /* This returns true if the mouse key was double clicked */
-BOOL mouseDClicked(MOUSE_KEY_CODE code)
+bool mouseDClicked(MOUSE_KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
   return aMouseState[code] == KEY_DOUBLECLICK;
 }
 
 /* This returns true if the mouse key went from being up to being down this frame */
-BOOL mousePressed(MOUSE_KEY_CODE code)
+bool mousePressed(MOUSE_KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
   return aMouseState[code] == KEY_PRESSED || aMouseState[code] == KEY_PRESSRELEASE;
 }
 
 /* This returns true if the mouse key went from being down to being up this frame */
-BOOL mouseReleased(MOUSE_KEY_CODE code)
+bool mouseReleased(MOUSE_KEY_CODE code)
 {
   ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
   return aMouseState[code] == KEY_RELEASED || aMouseState[code] == KEY_DOUBLECLICK || aMouseState[code] == KEY_PRESSRELEASE;
 }
 
 /* Check for a mouse drag, return the drag start coords if dragging */
-BOOL mouseDrag(MOUSE_KEY_CODE code, UDWORD* px, UDWORD* py)
+bool mouseDrag(MOUSE_KEY_CODE code, UDWORD* px, UDWORD* py)
 {
   ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
   if (aMouseState[code] == KEY_DRAG)
   {
     *px = dragX;
     *py = dragY;
-    return TRUE;
+    return true;
   }
 
-  return FALSE;
+  return false;
 }

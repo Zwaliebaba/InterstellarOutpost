@@ -478,6 +478,6 @@ using INGAME_AUDIO = enum
   ID_MAX_SOUND,
 };
 
-BOOL audioID_GetIDFromStr(char* pWavStr, SDWORD* piID);
+bool audioID_GetIDFromStr(char* pWavStr, SDWORD* piID);
 
 #endif	// _AUDIO_ID_H_

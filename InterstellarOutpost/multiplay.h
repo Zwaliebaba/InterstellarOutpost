@@ -69,7 +69,7 @@ using MESSAGE_TYPES = enum _msgtype
 // holder for gamespy info.
 typedef struct
 {
-  BOOL bGameSpy;
+  bool bGameSpy;
 } GAMESPY,* LPGAMESPY;
 
 extern GAMESPY gameSpy;
@@ -83,8 +83,8 @@ typedef struct
   uint8_t version[8];					// version of warzone
   uint8_t maxPlayers;					// max players to allow
   char name[128];					// game name   (to be used)
-  BOOL bComputerPlayers;			// Allow computer players
-  BOOL fog;
+  bool bComputerPlayers;			// Allow computer players
+  bool fog;
   UDWORD power;						// power level for arena game
   //	UDWORD		techLevel;					// tech levels to use . 0= all levels.
   uint8_t base;						// clean/base/base&defence
@@ -101,10 +101,10 @@ typedef struct
 typedef struct
 {
   UDWORD PingTimes[MAX_PLAYERS];				// store for pings.
-  BOOL localOptionsReceived;				// used to show if we have game options yet..
-  BOOL localJoiningInProgress;				// used before we know our player number.
-  BOOL JoiningInProgress[MAX_PLAYERS];
-  BOOL bHostSetup;
+  bool localOptionsReceived;				// used to show if we have game options yet..
+  bool localJoiningInProgress;				// used before we know our player number.
+  bool JoiningInProgress[MAX_PLAYERS];
+  bool bHostSetup;
   UDWORD startTime;
   UDWORD modem;								// modem to use.
   UDWORD numStructureLimits;					// number of limits
@@ -120,10 +120,10 @@ typedef struct
 extern MULTIPLAYERGAME game;						// the game description.
 extern MULTIPLAYERINGAME ingame;						// the game description.
 
-extern BOOL bMultiPlayer;				// true when more than 1 player.
+extern bool bMultiPlayer;				// true when more than 1 player.
 extern UDWORD selectedPlayer;
 extern DWORD player2dpid[MAX_PLAYERS];	// note this is of type DPID, not DWORD
-extern BOOL openchannels[MAX_PLAYERS];
+extern bool openchannels[MAX_PLAYERS];
 extern uint8_t bDisplayMultiJoiningStatus;	// draw load progress?
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -189,84 +189,84 @@ extern uint8_t bDisplayMultiJoiningStatus;	// draw load progress?
 
 BASE_OBJECT* IdToPointer(UDWORD id, UDWORD player);
 STRUCTURE* IdToStruct(UDWORD id, UDWORD player);
-BOOL IdToDroid(UDWORD id, UDWORD player, DROID** psDroid);
+bool IdToDroid(UDWORD id, UDWORD player, DROID** psDroid);
 FEATURE* IdToFeature(UDWORD id, UDWORD player);
 DROID_TEMPLATE* IdToTemplate(UDWORD tempId, UDWORD player);
 DROID_TEMPLATE* NameToTemplate(CHAR* sName, UDWORD player);
 
 char* getPlayerName(UDWORD player);
-BOOL isHumanPlayer(UDWORD player);				//to tell if the player is a computer or not.
-BOOL myResponsibility(UDWORD player);
-BOOL responsibleFor(UDWORD player, UDWORD playerinquestion);
+bool isHumanPlayer(UDWORD player);				//to tell if the player is a computer or not.
+bool myResponsibility(UDWORD player);
+bool responsibleFor(UDWORD player, UDWORD playerinquestion);
 UDWORD whosResponsible(UDWORD player);
-iVector cameraToHome(UDWORD player, BOOL scroll);
+iVector cameraToHome(UDWORD player, bool scroll);
 
-BOOL multiPlayerLoop(void);							// for loop.c						
+bool multiPlayerLoop(void);							// for loop.c						
 
-BOOL recvMessage(void);
-BOOL sendTemplate(DROID_TEMPLATE* t);
-BOOL SendDestroyTemplate(DROID_TEMPLATE* t);
-BOOL SendResearch(uint8_t player, UDWORD index);
-BOOL SendDestroyFeature(FEATURE* pF);					// send a destruct feature message.      
-BOOL sendTextMessage(const char* pStr, BOOL cast);			// send a text message
+bool recvMessage(void);
+bool sendTemplate(DROID_TEMPLATE* t);
+bool SendDestroyTemplate(DROID_TEMPLATE* t);
+bool SendResearch(uint8_t player, UDWORD index);
+bool SendDestroyFeature(FEATURE* pF);					// send a destruct feature message.      
+bool sendTextMessage(const char* pStr, bool cast);			// send a text message
 
-BOOL turnOffMultiMsg(BOOL bDoit);
+bool turnOffMultiMsg(bool bDoit);
 
-BOOL multiplayerWinSequence(BOOL firstCall);
+bool multiplayerWinSequence(bool firstCall);
 
 /////////////////////////////////////////////////////////
 // definitions of functions in multiplay's other c files.
 
 // Buildings . multistruct
-BOOL sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid);
-BOOL SendDestroyStructure(STRUCTURE* s);
-BOOL SendBuildFinished(STRUCTURE* psStruct);
-BOOL sendLasSat(uint8_t player, STRUCTURE* psStruct, BASE_OBJECT* psObj);
+bool sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid);
+bool SendDestroyStructure(STRUCTURE* s);
+bool SendBuildFinished(STRUCTURE* psStruct);
+bool sendLasSat(uint8_t player, STRUCTURE* psStruct, BASE_OBJECT* psObj);
 
 // droids . multibot
-BOOL SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, uint8_t player, UDWORD id);
-BOOL SendDestroyDroid(DROID* d);
-BOOL SendDemolishFinished(STRUCTURE* psS, DROID* psD);
-BOOL SendDroidInfo(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
-BOOL SendDroidMove(DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation);
-BOOL SendGroupOrderSelected(uint8_t player, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
-BOOL SendCmdGroup(DROID_GROUP* psGroup, UWORD x, UWORD y, BASE_OBJECT* psObj);
+bool SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, uint8_t player, UDWORD id);
+bool SendDestroyDroid(DROID* d);
+bool SendDemolishFinished(STRUCTURE* psS, DROID* psD);
+bool SendDroidInfo(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
+bool SendDroidMove(DROID* psDroid, UDWORD x, UDWORD y, bool bFormation);
+bool SendGroupOrderSelected(uint8_t player, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
+bool SendCmdGroup(DROID_GROUP* psGroup, UWORD x, UWORD y, BASE_OBJECT* psObj);
 
-BOOL SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
+bool SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
 
-BOOL sendDroidSecondary(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE state);
-BOOL sendDroidSecondaryAll(DROID* psDroid);
-BOOL sendDroidEmbark(DROID* psDroid);
-BOOL sendDroidDisEmbark(DROID* psDroid);
-BOOL sendDestroyExtra(BASE_OBJECT* psKilled, BASE_OBJECT* psKiller);
-BOOL sendHappyVtol(DROID* psDroid);
-BOOL sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, uint8_t chosen);
+bool sendDroidSecondary(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE state);
+bool sendDroidSecondaryAll(DROID* psDroid);
+bool sendDroidEmbark(DROID* psDroid);
+bool sendDroidDisEmbark(DROID* psDroid);
+bool sendDestroyExtra(BASE_OBJECT* psKilled, BASE_OBJECT* psKiller);
+bool sendHappyVtol(DROID* psDroid);
+bool sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, uint8_t chosen);
 
 // Startup. mulitopt
-BOOL multiTemplateSetup(void);
-BOOL multiInitialize(void);							// for Init.c
-BOOL lobbyInitialize(void);							// for Init.c
-BOOL multiShutdown(void);
-BOOL sendLeavingMsg(void);
+bool multiTemplateSetup(void);
+bool multiInitialize(void);							// for Init.c
+bool lobbyInitialize(void);							// for Init.c
+bool multiShutdown(void);
+bool sendLeavingMsg(void);
 
-BOOL hostCampaign(char* sGame, char* sPlayer);
-BOOL joinCampaign(UDWORD gameNumber, char* playername);
+bool hostCampaign(char* sGame, char* sPlayer);
+bool joinCampaign(UDWORD gameNumber, char* playername);
 
 void playerResponding(void);
-BOOL multiGameInit(void);
-BOOL multiGameShutdown(void);
-BOOL copyTemplateSet(UDWORD from, UDWORD to);
-BOOL addTemplateSet(UDWORD from, UDWORD to);
-BOOL addTemplate(UDWORD player, DROID_TEMPLATE* psNew);
+bool multiGameInit(void);
+bool multiGameShutdown(void);
+bool copyTemplateSet(UDWORD from, UDWORD to);
+bool addTemplateSet(UDWORD from, UDWORD to);
+bool addTemplate(UDWORD player, DROID_TEMPLATE* psNew);
 
 // syncing.
-BOOL sendCheck(void);							//send/recv  check info
-BOOL sendScoreCheck(void);							//score check only(frontend)
-BOOL sendPowerCheck(BOOL now);
-BOOL sendPing(void);							// allow game to request pings.
+bool sendCheck(void);							//send/recv  check info
+bool sendScoreCheck(void);							//score check only(frontend)
+bool sendPowerCheck(bool now);
+bool sendPing(void);							// allow game to request pings.
 UDWORD averagePing(void);
 
 // multijoin
 void modifyResources(POWER_GEN_FUNCTION* psFunction);
 
-BOOL sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, uint8_t player, BOOL bStart);
+bool sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, uint8_t player, bool bStart);

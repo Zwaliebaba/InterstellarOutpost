@@ -27,12 +27,12 @@
 static void fitStringStart(char* pBuffer, UDWORD boxWidth, UWORD* pCount, UWORD* pCharWidth);
 
 /* Create an edit box widget data structure */
-BOOL editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
+bool editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
 {
   if (psInit->style & ~(WEDB_PLAIN | WIDG_HIDDEN | WEDB_DISABLED))
   {
     Fatal("Unknown edit box style");
-    return FALSE;
+    return false;
   }
 
   /* Allocate the required memory */
@@ -68,7 +68,7 @@ BOOL editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
 
   editBoxInitialize(*ppsWidget);
 
-  return TRUE;
+  return true;
 }
 
 /* Free the memory used by an edit box */
@@ -257,7 +257,7 @@ void editBoxRun(W_EDITBOX* psWidget, W_CONTEXT* psContext)
   UDWORD key, len, editState;
   UDWORD pos;
   char* pBuffer;
-  BOOL done;
+  bool done;
   UWORD printStart, printWidth, printChars;
   SDWORD mx, my;
 
@@ -287,7 +287,7 @@ void editBoxRun(W_EDITBOX* psWidget, W_CONTEXT* psContext)
   iV_SetFont(psWidget->FontID);
 
   /* Loop through the characters in the input buffer */
-  done = FALSE;
+  done = false;
   for (key = inputGetKey(); key != 0 && !done; key = inputGetKey())
     /* Deal with all the control keys, assume anything else is a printable character */
     switch (key)
@@ -518,7 +518,7 @@ void editBoxDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pC
   int CurrFontID;
   char ch,* pInsPoint,* pPrint;
 #if CURSOR_BLINK
-	BOOL		blink;
+	bool		blink;
 #endif
 
   psEdBox = (W_EDITBOX*)psWidget;

@@ -48,20 +48,20 @@ static KEY_MAPPING* selectedKeyMap;
 // ////////////////////////////////////////////////////////////////////////////
 // protos
 
-BOOL runKeyMapEditor(void);
-static BOOL keyMapToString(char* pStr, KEY_MAPPING* psMapping);
+bool runKeyMapEditor(void);
+static bool keyMapToString(char* pStr, KEY_MAPPING* psMapping);
 void displayKeyMap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-BOOL startKeyMapEditor(BOOL first);
-BOOL saveKeyMap(void);
-BOOL loadKeyMap(void);
-static BOOL pushedKeyMap(UDWORD key);
+bool startKeyMapEditor(bool first);
+bool saveKeyMap(void);
+bool loadKeyMap(void);
+static bool pushedKeyMap(UDWORD key);
 
 extern char buildTime[8];
 
 // ////////////////////////////////////////////////////////////////////////////
 // funcs
 
-static BOOL pushedKeyMap(UDWORD key)
+static bool pushedKeyMap(UDWORD key)
 {
   selectedKeyMap = static_cast<KEY_MAPPING*>(widgGetFromID(psWScreen, key)->pUserData);
   if (selectedKeyMap && selectedKeyMap->status != KEYMAP_ASSIGNABLE)
@@ -70,11 +70,11 @@ static BOOL pushedKeyMap(UDWORD key)
     audio_PlayTrack(ID_SOUND_BUILD_FAIL);
   }
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-static BOOL pushedKeyCombo(UDWORD subkey)
+static bool pushedKeyCombo(UDWORD subkey)
 {
   auto metakey = KEY_IGNORE;
 
@@ -104,7 +104,7 @@ static BOOL pushedKeyCombo(UDWORD subkey)
   if (pExist && (pExist->status == KEYMAP_ALWAYS || pExist->status == KEYMAP_ALWAYS_PROCESS))
   {
     selectedKeyMap = nullptr;	// unhighlght selected.
-    return FALSE;
+    return false;
   }
 
   /* Clear down mappings using these keys... But only if it isn't unassigned */
@@ -124,7 +124,7 @@ static BOOL pushedKeyCombo(UDWORD subkey)
     psMapping->altMetaKeyCode = alt;
 
   selectedKeyMap = nullptr;	// unhighlght selected .
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -139,7 +139,7 @@ static UDWORD scanKeyBoardForBinding()
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-BOOL runKeyMapEditor(void)
+bool runKeyMapEditor(void)
 {
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
@@ -151,9 +151,9 @@ BOOL runKeyMapEditor(void)
   if (id == KM_DEFAULT)
   {
     keyClearMappings();
-    keyInitMappings(TRUE);
+    keyInitMappings(true);
     widgDelete(psWScreen,FRONTEND_BACKDROP);// readd the widgets
-    startKeyMapEditor(FALSE);
+    startKeyMapEditor(false);
   }
   else if (id >= KM_START && id <= KM_END)
     pushedKeyMap(id);
@@ -169,20 +169,20 @@ BOOL runKeyMapEditor(void)
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // returns key to press given a mapping.
-static BOOL keyMapToString(char* pStr, KEY_MAPPING* psMapping)
+static bool keyMapToString(char* pStr, KEY_MAPPING* psMapping)
 {
-  BOOL onlySub = TRUE;
+  bool onlySub = true;
   char asciiSub[20], asciiMeta[20];
 
   if (psMapping->metaKeyCode != KEY_IGNORE)
   {
     keyScanToString(psMapping->metaKeyCode, (char*)&asciiMeta, 20);
-    onlySub = FALSE;
+    onlySub = false;
   }
   keyScanToString(psMapping->subKeyCode, (char*)&asciiSub, 20);
 
@@ -190,7 +190,7 @@ static BOOL keyMapToString(char* pStr, KEY_MAPPING* psMapping)
     sprintf(pStr, "%s", asciiSub);
   else
     sprintf(pStr, "%s - %s", asciiMeta, asciiSub);
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -224,14 +224,14 @@ void displayKeyMap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-BOOL startKeyMapEditor(BOOL first)
+bool startKeyMapEditor(bool first)
 {
   W_BUTINIT sButInit;
   W_FORMINIT sFormInit;
   KEY_MAPPING* psMapping;
   UDWORD i, mapcount = 0;
   UDWORD bubbleCount;
-  BOOL bAtEnd, bGotOne;
+  bool bAtEnd, bGotOne;
   KEY_MAPPING* psPresent = nullptr,* psNext;
   char test[255];
   addBackdrop();
@@ -252,9 +252,9 @@ BOOL startKeyMapEditor(BOOL first)
 
   addMultiBut(psWScreen,KM_FORM,KM_RETURN,			// return button.
               8, 5, iV_GetImageWidth(FrontImages, IMAGE_RETURN), iV_GetImageHeight(FrontImages, IMAGE_RETURN), STR_MUL_CANCEL, IMAGE_RETURN,
-              IMAGE_RETURN_HI,TRUE);
+              IMAGE_RETURN_HI,true);
 
-  addMultiBut(psWScreen,KM_FORM,KM_DEFAULT, 11, 45, 56, 38, STR_MUL_DEFAULT, IMAGE_KEYMAP_DEFAULT, IMAGE_KEYMAP_DEFAULT,TRUE);	// default.
+  addMultiBut(psWScreen,KM_FORM,KM_DEFAULT, 11, 45, 56, 38, STR_MUL_DEFAULT, IMAGE_KEYMAP_DEFAULT, IMAGE_KEYMAP_DEFAULT,true);	// default.
 
   /* Better be none that come after this...! */
   strcpy(test, "zzzzzzzzzzzzzzzzzzzzz");
@@ -314,13 +314,13 @@ BOOL startKeyMapEditor(BOOL first)
 
   /* Now add the others... */
   bubbleCount = 0;
-  bAtEnd = FALSE;
+  bAtEnd = false;
   /* Stop when the right number or when aphabetically last - not sure...! */
   while (bubbleCount < mapcount - 1 && !bAtEnd)
   {
     /* Same test as before for upper limit */
     strcpy(test, "zzzzzzzzzzzzzzzzzzzzz");
-    for (psMapping = keyMappings, psNext = nullptr, bGotOne = FALSE; psMapping; psMapping = psMapping->psNext)
+    for (psMapping = keyMappings, psNext = nullptr, bGotOne = false; psMapping; psMapping = psMapping->psNext)
       /* Only certain mappings get displayed */
       if ((psMapping->status != KEYMAP__DEBUG) && (psMapping->status != KEYMAP___HIDE))		// if it's not a debug mapping..
         /* If it's alphabetically good but better then next one */
@@ -329,7 +329,7 @@ BOOL startKeyMapEditor(BOOL first)
           /* Keep a record of it */
           strcpy(test, psMapping->pName);
           psNext = psMapping;
-          bGotOne = TRUE;
+          bGotOne = true;
         }
     /* We found one matching criteria */
     if (bGotOne)
@@ -351,16 +351,16 @@ BOOL startKeyMapEditor(BOOL first)
     }
     else
     /* The previous one we found was alphabetically last - time to stop */
-      bAtEnd = TRUE;
+      bAtEnd = true;
   }
 
   /* Go home... */
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // save current keymaps to registry
-BOOL saveKeyMap(void)
+bool saveKeyMap(void)
 {
   KEY_MAPPING* psMapping;
   SDWORD count;
@@ -370,7 +370,7 @@ BOOL saveKeyMap(void)
   if (!pFileHandle)
   {
     Fatal("Couldn't open keymap file");
-    return FALSE;
+    return false;
   }
 
   // write out number of entries.
@@ -380,14 +380,14 @@ BOOL saveKeyMap(void)
   if (fwrite(&count, sizeof(SDWORD), 1, pFileHandle) != 1)
   {
     Fatal("Keymap Write failed");
-    return FALSE;
+    return false;
   }
 
   // version data
   if (fwrite(&buildTime, 8, 1, pFileHandle) != 1)
   {
     Fatal("version Write failed");
-    return FALSE;
+    return false;
   }
 
   for (psMapping = keyMappings; psMapping; psMapping = psMapping->psNext)
@@ -398,35 +398,35 @@ BOOL saveKeyMap(void)
     if (fwrite(&name, 128, 1, pFileHandle) != 1)
     {
       Fatal("Keymap Write failed");
-      return FALSE;
+      return false;
     }
 
     // status
     if (fwrite(&psMapping->status, sizeof(KEY_STATUS), 1, pFileHandle) != 1)
     {
       Fatal("Keymap Write failed");
-      return FALSE;
+      return false;
     }
 
     // metakey
     if (fwrite(&psMapping->metaKeyCode, sizeof(KEY_CODE), 1, pFileHandle) != 1)
     {
       Fatal("Keymap Write failed");
-      return FALSE;
+      return false;
     }
 
     // subkey
     if (fwrite(&psMapping->subKeyCode, sizeof(KEY_CODE), 1, pFileHandle) != 1)
     {
       Fatal("Keymap Write failed");
-      return FALSE;
+      return false;
     }
 
     // action
     if (fwrite(&psMapping->action, sizeof(KEY_ACTION), 1, pFileHandle) != 1)
     {
       Fatal("Keymap Write failed");
-      return FALSE;
+      return false;
     }
 
     // function to map to!
@@ -437,23 +437,23 @@ BOOL saveKeyMap(void)
     if (fwrite(&count, sizeof(UDWORD), 1, pFileHandle) != 1)
     {
       Fatal("Keymap Write failed");
-      return FALSE;
+      return false;
     }
   }
 
   if (fclose(pFileHandle) != 0)
   {
     Fatal("Close failed for Keymap save");
-    return FALSE;
+    return false;
   }
 
   DebugTrace("Keymap written ok.\n");
-  return TRUE;	// saved ok.
+  return true;	// saved ok.
 }
 
 // ////////////////////////////////////////////////////////////////////////////
 // load keymaps from registry.
-BOOL loadKeyMap(void)
+bool loadKeyMap(void)
 {
   KEY_STATUS status;
   KEY_CODE metaCode;
@@ -469,13 +469,13 @@ BOOL loadKeyMap(void)
 
   FILE* pFileHandle = fopen("keymap.map", "rb");								// check file exists
   if (pFileHandle == nullptr)
-    return FALSE;														// failed
+    return false;														// failed
 
   if (fread(&count, sizeof(UDWORD), 1, pFileHandle) != 1)
   {
     Fatal("Read failed for keymap load");
     fclose(pFileHandle);
-    return FALSE;
+    return false;
   }
 
   // get version number.
@@ -483,12 +483,12 @@ BOOL loadKeyMap(void)
   if (fread(&ver, 8, 1, pFileHandle) != 1)
   {
     fclose(pFileHandle);
-    return FALSE;
+    return false;
   }
   if (strncmp((const char*)&ver, buildTime, 8) != 0)	// check 
   {
     fclose(pFileHandle);
-    return FALSE;
+    return false;
   }
 
   for (; count > 0; count--)
@@ -498,7 +498,7 @@ BOOL loadKeyMap(void)
     {
       Fatal("Read failed for keymap load");
       fclose(pFileHandle);
-      return FALSE;
+      return false;
     }
 
     // status
@@ -506,35 +506,35 @@ BOOL loadKeyMap(void)
     {
       Fatal("Read failed for keymap load");
       fclose(pFileHandle);
-      return FALSE;
+      return false;
     }
     // metakey
     if (fread(&metaCode, sizeof(KEY_CODE), 1, pFileHandle) != 1)
     {
       Fatal("Read failed for keymap load");
       fclose(pFileHandle);
-      return FALSE;
+      return false;
     }
     // subkey
     if (fread(&subCode, sizeof(KEY_CODE), 1, pFileHandle) != 1)
     {
       Fatal("Read failed for keymap load");
       fclose(pFileHandle);
-      return FALSE;
+      return false;
     }
     // action
     if (fread(&action, sizeof(KEY_ACTION), 1, pFileHandle) != 1)
     {
       Fatal("Read failed for keymap load");
       fclose(pFileHandle);
-      return FALSE;
+      return false;
     }
     // function
     if (fread(&funcmap, sizeof(UDWORD), 1, pFileHandle) != 1)
     {
       Fatal("Read failed for keymap load");
       fclose(pFileHandle);
-      return FALSE;
+      return false;
     }
 
     // add mapping
@@ -544,7 +544,7 @@ BOOL loadKeyMap(void)
   if (fclose(pFileHandle) != 0)
   {
     Fatal("Close failed for load key map.");
-    return FALSE;
+    return false;
   }
-  return TRUE;
+  return true;
 }

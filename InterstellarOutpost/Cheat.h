@@ -1,7 +1,7 @@
 #ifndef _cheat_h
 #define _cheat_h
-void setCheatCodeStatus(BOOL val);
-BOOL getCheatCodeStatus(void);
-BOOL attemptCheatCode(char* pName);
+void setCheatCodeStatus(bool val);
+bool getCheatCodeStatus(void);
+bool attemptCheatCode(char* pName);
 char* xorString(char* string);
 #endif

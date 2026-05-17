@@ -242,27 +242,27 @@ static void intSetDesignMode(DES_COMPMODE newCompMode);
 /* Set all the design bar graphs from a design template */
 static void intSetDesignStats(DROID_TEMPLATE* psTemplate);
 /* Set up the system clickable form of the design screen given a set of stats */
-static BOOL intSetSystemForm(COMP_BASE_STATS* psStats);
+static bool intSetSystemForm(COMP_BASE_STATS* psStats);
 /* Set up the propulsion clickable form of the design screen given a set of stats */
-static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats);
+static bool intSetPropulsionForm(PROPULSION_STATS* psStats);
 /* Add the component tab form to the design screen */
-static BOOL intAddComponentForm(UDWORD numButtons);
+static bool intAddComponentForm(UDWORD numButtons);
 /* Add the template tab form to the design screen */
-static BOOL intAddTemplateForm(DROID_TEMPLATE* psSelected);
+static bool intAddTemplateForm(DROID_TEMPLATE* psSelected);
 /* Add the Major system tab form to the design screen */
-static BOOL intAddMultiComponentForm(uint8_t* aSensor, UDWORD numSensor, uint8_t* aECM, UDWORD numECM, uint8_t* aConstruct, UDWORD numConstruct,
+static bool intAddMultiComponentForm(uint8_t* aSensor, UDWORD numSensor, uint8_t* aECM, UDWORD numECM, uint8_t* aConstruct, UDWORD numConstruct,
                                      uint8_t* aWeapon, UDWORD numWeapon);
 // count the number of available components
 static UDWORD intNumAvailable(uint8_t* aAvailable, UDWORD numEntries, COMP_BASE_STATS* asStats, UDWORD size);
 /* Add the system buttons (weapons, command droid, etc) to the design screen */
-static BOOL intAddSystemButtons(SDWORD mode);
+static bool intAddSystemButtons(SDWORD mode);
 /* Add the component buttons to the main tab of the system or component form */
-static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_t* aAvailable, UDWORD numEntries, UDWORD compID, UDWORD WhichTab);
+static bool intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_t* aAvailable, UDWORD numEntries, UDWORD compID, UDWORD WhichTab);
 /* Add the droid template buttons to a form */
-BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, UDWORD butWidth, UDWORD butHeight, UDWORD gap,
+bool intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, UDWORD butWidth, UDWORD butHeight, UDWORD gap,
                            DROID_TEMPLATE* psSelected);
 /* Add the component buttons to the main tab of the component form */
-static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD constIndex, UDWORD repairIndex, UDWORD brainIndex);
+static bool intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD constIndex, UDWORD repairIndex, UDWORD brainIndex);
 /* Set the bar graphs for the system clickable */
 static void intSetSystemStats(COMP_BASE_STATS* psStats);
 /* Set the shadow bar graphs for the system clickable */
@@ -296,7 +296,7 @@ static void intSetPropulsionStats(PROPULSION_STATS* psStats);
 /* Set the shadow bar graphs for the Propulsion stats */
 static void intSetPropulsionShadowStats(PROPULSION_STATS* psStats);
 /* Check whether a droid template is valid */
-static BOOL intValidTemplate(DROID_TEMPLATE* psTempl);
+static bool intValidTemplate(DROID_TEMPLATE* psTempl);
 /* General display window for the design form */
 void intDisplayDesignForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 /* Sets the Design Power Bar for a given Template */
@@ -313,14 +313,14 @@ static void intSetTemplateBodyShadowStats(COMP_BASE_STATS* psStats);
 the Template buttons*/
 static void runTemplateShadowStats(UDWORD id);
 
-static BOOL intCheckValidWeaponForProp(void);
+static bool intCheckValidWeaponForProp(void);
 
-static BOOL checkTemplateIsVtol(DROID_TEMPLATE* psTemplate);
+static bool checkTemplateIsVtol(DROID_TEMPLATE* psTemplate);
 
 static UWORD weaponROF(WEAPON_STATS* psStat);
 
 /* save the current Template if valid. Return TRUE if stored */
-BOOL saveTemplate(void);
+bool saveTemplate(void);
 
 void desCreateDefaultTemplate(void);
 
@@ -351,7 +351,7 @@ static UDWORD droidTemplID;
 DROID_TEMPLATE sCurrDesign;
 
 /* Flag to indictate whether a 'spare' template button is required */
-static BOOL newTemplate = FALSE;
+static bool newTemplate = false;
 
 void intDisplayTemplateForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 void intDisplayStatusForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
@@ -361,12 +361,12 @@ void intDisplayViewForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 void intDisplayTemplateButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 void intDisplayComponentButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-extern void RenderCompositeDroid(UDWORD Index, iVector* Rotation, iVector* Position, iVector* TurretRotation, DROID* psDroid, BOOL RotXYZ);
+extern void RenderCompositeDroid(UDWORD Index, iVector* Rotation, iVector* Position, iVector* TurretRotation, DROID* psDroid, bool RotXYZ);
 
-extern BOOL bRender3DOnly;
+extern bool bRender3DOnly;
 
 /* Add the design widgets to the widget screen */
-BOOL _intAddDesign(BOOL bShowCentreScreen)
+bool _intAddDesign(bool bShowCentreScreen)
 {
   desSetupDesignTemplates();
 
@@ -375,10 +375,10 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
 
   if ((GetGameMode() == GS_NORMAL) && !bMultiPlayer)
   {	// Only do this in main game.
-    BOOL radOnScreen = radarOnScreen;
+    bool radOnScreen = radarOnScreen;
 
-    bRender3DOnly = TRUE;
-    radarOnScreen = FALSE;
+    bRender3DOnly = true;
+    radarOnScreen = false;
 
     // Just display the 3d, no interface
     displayWorld();
@@ -386,11 +386,11 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
     pie_UploadDisplayBuffer((const char*)DisplayBuffer);
 
     radarOnScreen = radOnScreen;
-    bRender3DOnly = FALSE;
+    bRender3DOnly = false;
   }
 
   //initialise flags
-  newTemplate = FALSE;
+  newTemplate = false;
 
   /* Add the main design form */
   W_FORMINIT sFormInit = {};
@@ -403,7 +403,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sFormInit.height = DES_CENTERFORMHEIGHT; 
   sFormInit.pDisplay = intDisplayPlainForm;		 
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /* add the edit name box */
   W_EDBINIT sEdInit = {};
@@ -418,7 +418,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sEdInit.FontID = WFont;
   sEdInit.pBoxDisplay = intDisplayEditBox;
   if (!widgAddEditBox(psWScreen, &sEdInit))
-    return FALSE;
+    return false;
 
   CurrentStatsTemplate = nullptr;
 
@@ -438,7 +438,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
 
   /* Add the design templates form */
   if (!intAddTemplateForm(psCurrTemplate))
-    return FALSE;
+    return false;
 
   /* Add the 3D View form */
   sFormInit.formID = IDDES_FORM;
@@ -450,7 +450,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sFormInit.height = DES_3DVIEWHEIGHT;
   sFormInit.pDisplay = intDisplayViewForm;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /* Add the part button form */
   sFormInit.formID = IDDES_FORM;
@@ -462,7 +462,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sFormInit.height = DES_PARTFORMHEIGHT;
   sFormInit.pDisplay = intDisplayDesignForm;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   // add the body part button
   W_BUTINIT sButInit = {};
@@ -478,7 +478,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sButInit.pDisplay = intDisplayButtonFlash;
   sButInit.pUserData = (void*)PACKDWORD_TRI(1, IMAGE_DES_BODYH, IMAGE_DES_BODY);
   if (!widgAddButton(psWScreen, &sButInit))
-    return FALSE;
+    return false;
 
   // add the propulsion part button
   sButInit.formID = IDDES_PARTFORM;
@@ -493,7 +493,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sButInit.pDisplay = intDisplayButtonFlash;
   sButInit.pUserData = (void*)PACKDWORD_TRI(1, IMAGE_DES_PROPULSIONH, IMAGE_DES_PROPULSION);
   if (!widgAddButton(psWScreen, &sButInit))
-    return FALSE;
+    return false;
 
   // add the turret part button
   sButInit.formID = IDDES_PARTFORM;
@@ -509,7 +509,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sButInit.pDisplay = intDisplayButtonFlash;
   sButInit.pUserData = (void*)PACKDWORD_TRI(1, IMAGE_DES_TURRETH, IMAGE_DES_TURRET);
   if (!widgAddButton(psWScreen, &sButInit))
-    return FALSE;
+    return false;
 
   /* add the delete button */
   sButInit.formID = IDDES_PARTFORM;
@@ -524,7 +524,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sButInit.pDisplay = intDisplayButtonHilight;
   sButInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_DES_BINH, IMAGE_DES_BIN);
   if (!widgAddButton(psWScreen, &sButInit))
-    return FALSE;
+    return false;
 
   /* add central stats form */
   sFormInit.formID = 0;
@@ -536,7 +536,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sFormInit.height = DES_STATSFORMHEIGHT;
   sFormInit.pDisplay = intDisplayPlainForm;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /* Add the body form */
   sFormInit.formID = IDDES_STATSFORM;
@@ -548,7 +548,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sFormInit.y = DES_BARFORMY;
   sFormInit.pDisplay = intDisplayStatForm;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /* Add the graphs for the Body */
   W_BARINIT sBarInit = {};
@@ -571,27 +571,27 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sBarInit.pTip = strresGetString(psStringRes, STR_DES_ARMOUR_KIN);
   sBarInit.iRange = static_cast<UWORD>(getMaxBodyArmour());//DBAR_BODYMAXARMOUR;
   if (!widgAddBarGraph(psWScreen, &sBarInit))
-    return TRUE;
+    return true;
 
   sBarInit.id = IDDES_BODYARMOUR_H;
   sBarInit.y = DES_STATBAR_Y2;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
   sBarInit.pTip = strresGetString(psStringRes, STR_DES_ARMOUR_HEAT);
   sBarInit.iRange = static_cast<UWORD>(getMaxBodyArmour());//DBAR_BODYMAXARMOUR;
   if (!widgAddBarGraph(psWScreen, &sBarInit))
-    return TRUE;
+    return true;
 
   sBarInit.id = IDDES_BODYPOWER;
   sBarInit.y = DES_STATBAR_Y3;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
   sBarInit.pTip = strresGetString(psStringRes, STR_DES_POWER);
   sBarInit.iRange = static_cast<UWORD>(getMaxBodyPower());//DBAR_BODYMAXPOWER;
   if (!widgAddBarGraph(psWScreen, &sBarInit))
-    return TRUE;
+    return true;
   sBarInit.id = IDDES_BODYWEIGHT;
   sBarInit.y = DES_STATBAR_Y4;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
   sBarInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
   sBarInit.iRange = static_cast<UWORD>(getMaxComponentWeight());//DBAR_MAXWEIGHT;
   if (!widgAddBarGraph(psWScreen, &sBarInit))
-    return TRUE;
+    return true;
 
   /* Add the labels for the Body */
   W_LABINIT sLabInit = {};
@@ -609,7 +609,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   //just to confuse things even more - the graphics were named incorrectly!
   sLabInit.pUserData = (void*)IMAGE_DES_ARMOUR_EXPLOSIVE;//IMAGE_DES_ARMOUR_KINETIC;
   if (!widgAddLabel(psWScreen, &sLabInit))
-    return TRUE;
+    return true;
   sLabInit.id = IDDES_BODYARMOURHLAB;
   sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
   //	sLabInit.pText = "Armour against Heat weapons";
@@ -617,7 +617,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sLabInit.pDisplay = intDisplayImage;
   sLabInit.pUserData = (void*)IMAGE_DES_ARMOUR_KINETIC;//IMAGE_DES_ARMOUR_EXPLOSIVE;
   if (!widgAddLabel(psWScreen, &sLabInit))
-    return TRUE;
+    return true;
 
   sLabInit.id = IDDES_BODYPOWERLAB;
   sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
@@ -626,7 +626,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sLabInit.pDisplay = intDisplayImage;
   sLabInit.pUserData = (void*)IMAGE_DES_POWER;
   if (!widgAddLabel(psWScreen, &sLabInit))
-    return TRUE;
+    return true;
   sLabInit.id = IDDES_BODYWEIGHTLAB;
   sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
 
@@ -634,7 +634,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sLabInit.pDisplay = intDisplayImage;
   sLabInit.pUserData = (void*)IMAGE_DES_WEIGHT;
   if (!widgAddLabel(psWScreen, &sLabInit))
-    return TRUE;
+    return true;
 
   /* add power/points bar subform */
   sFormInit = {};
@@ -647,7 +647,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sFormInit.height = DES_POWERFORMHEIGHT;
   sFormInit.pDisplay = intDisplayDesignForm;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /* Set the text colour for the form */
   widgSetColour(psWScreen, IDDES_POWERFORM, WCOL_TEXT, 0, 164, 0);
@@ -661,7 +661,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sLabInit.pDisplay = intDisplayImage;
   sLabInit.pUserData = (void*)IMAGE_DES_POWER;
   if (!widgAddLabel(psWScreen, &sLabInit))
-    return TRUE;
+    return true;
 
   sBarInit = {};
   sBarInit.formID = IDDES_POWERFORM;
@@ -676,7 +676,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sBarInit.pTip = strresGetString(psStringRes, STR_DES_TEMPPOWER);
   sBarInit.iRange = DBAR_TEMPLATEMAXPOWER;//WBAR_SCALE;
   if (!widgAddBarGraph(psWScreen, &sBarInit))
-    return FALSE;
+    return false;
 
   /* Add the design template body points bar and label*/
   sLabInit.formID = IDDES_POWERFORM;
@@ -687,7 +687,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sLabInit.pDisplay = intDisplayImage;
   sLabInit.pUserData = (void*)IMAGE_DES_BODYPOINTS;
   if (!widgAddLabel(psWScreen, &sLabInit))
-    return TRUE;
+    return true;
 
   sBarInit = {};
   sBarInit.formID = IDDES_POWERFORM;
@@ -702,7 +702,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sBarInit.pTip = strresGetString(psStringRes, STR_DES_TEMPBODY);
   sBarInit.iRange = DBAR_TEMPLATEMAXPOINTS; 
   if (!widgAddBarGraph(psWScreen, &sBarInit))
-    return FALSE;
+    return false;
 
   /* Add the variable bits of the design screen and set the bar graphs */
   desCompMode = IDES_NOCOMPONENT;
@@ -714,12 +714,12 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   intSetDesignMode(IDES_BODY);
 
   /* hide design and component forms until required */
-  if (bShowCentreScreen == FALSE)
+  if (bShowCentreScreen == false)
     widgHide(psWScreen, IDDES_FORM);
   widgHide(psWScreen, IDDES_STATSFORM);
   widgHide(psWScreen, IDDES_RIGHTBASE);
 
-  return TRUE;
+  return true;
 }
 
 /* set up droid templates before going into design screen */
@@ -750,7 +750,7 @@ void desSetupDesignTemplates(void)
 }
 
 /* Add the design template form */
-static BOOL _intAddTemplateForm(DROID_TEMPLATE* psSelected)
+static bool _intAddTemplateForm(DROID_TEMPLATE* psSelected)
 {
   W_FORMINIT sFormInit;
   UDWORD i;
@@ -776,7 +776,7 @@ static BOOL _intAddTemplateForm(DROID_TEMPLATE* psSelected)
   sFormInit.height = DES_LEFTFORMHEIGHT + 4;
   sFormInit.pDisplay = intDisplayPlainForm;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /* Add the design templates form */
   sFormInit = {};
@@ -800,18 +800,18 @@ static BOOL _intAddTemplateForm(DROID_TEMPLATE* psSelected)
   for (i = 0; i < sFormInit.numMajor; i++)
     sFormInit.aNumMinors[i] = 1;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /* Put the buttons on it */
   if (!intAddTemplateButtons(IDDES_TEMPLFORM, DES_LEFTFORMWIDTH - DES_TABTHICKNESS, DES_LEFTFORMHEIGHT - DES_TABTHICKNESS, DES_TABBUTWIDTH,
                              DES_TABBUTHEIGHT, DES_TABBUTGAP, psSelected))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 /* Add the droid template buttons to a form */
-BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, UDWORD butWidth, UDWORD butHeight, UDWORD gap,
+bool intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, UDWORD butWidth, UDWORD butHeight, UDWORD gap,
                            DROID_TEMPLATE* psSelected)
 {
   DROID_TEMPLATE* psTempl = nullptr;
@@ -871,7 +871,7 @@ BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, U
       sButInit.pDisplay = intDisplayTemplateButton;
 
       if (!widgAddForm(psWScreen, &sButInit))
-        return FALSE;
+        return false;
 
       sBarInit.iRange = POWERPOINTS_DROIDDIV;
       sBarInit.size = static_cast<UWORD>(psTempl->powerPoints / POWERPOINTS_DROIDDIV);
@@ -886,7 +886,7 @@ BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, U
 
       sBarInit.formID = sButInit.id;
       if (!widgAddBarGraph(psWScreen, &sBarInit))
-        return FALSE;
+        return false;
 
       /* if the current template matches psSelected lock the button */
       if (psTempl == psSelected)
@@ -915,7 +915,7 @@ BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, U
         break;
     }
 
-  return TRUE;
+  return true;
 }
 
 /* Set the current mode of the design screen, and display the appropriate
@@ -1158,7 +1158,7 @@ static void intSetDesignStats(DROID_TEMPLATE* psTemplate)
 }
 
 /* Set up the system clickable form of the design screen given a set of stats */
-static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
+static bool _intSetSystemForm(COMP_BASE_STATS* psStats)
 {
   auto newSysMode = static_cast<DES_SYSMODE>(0);
 
@@ -1190,7 +1190,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   {
     intSetSystemStats(psStats);
 
-    return TRUE;
+    return true;
   }
 
   /* Remove the old form if necessary */
@@ -1213,7 +1213,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   sFormInit.pUserData = psStats;			/* store component stats */
   sFormInit.pDisplay = intDisplayStatForm;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /* Initialize the bargraph struct */
   W_BARINIT sBarInit = {};
@@ -1251,17 +1251,17 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sBarInit.id = IDDES_SENSORRANGE;
     sBarInit.iRange = static_cast<UWORD>(getMaxSensorRange()); 
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
     sBarInit.id = IDDES_SENSORPOWER;
     sBarInit.y = DES_STATBAR_Y2;	 
     sBarInit.iRange = static_cast<UWORD>(getMaxSensorPower()); 
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
     sBarInit.id = IDDES_SENSORWEIGHT;
     sBarInit.y = DES_STATBAR_Y3;	 
     sBarInit.iRange = static_cast<UWORD>(getMaxComponentWeight()); 
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
 
     /* Add the labels */
     sLabInit.id = IDDES_SENSORRANGELAB;
@@ -1269,7 +1269,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_RANGE;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
     sLabInit.id = IDDES_SENSORPOWERLAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
     //		sLabInit.pText = " Sensor Power";
@@ -1277,7 +1277,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_POWER;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
     sLabInit.id = IDDES_SENSORWEIGHTLAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
     //		sLabInit.pText = "Weight";
@@ -1285,7 +1285,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_WEIGHT;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
 
     //		/* Add the title label */
     //		sTitleInit.id = IDDES_SYSTEMLAB;
@@ -1303,12 +1303,12 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sBarInit.id = IDDES_ECMPOWER;
     sBarInit.iRange = static_cast<UWORD>(getMaxECMPower());//DBAR_ECMMAXPOWER;
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
     sBarInit.id = IDDES_ECMWEIGHT;
     sBarInit.y = DES_STATBAR_Y2;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
     sBarInit.iRange = static_cast<UWORD>(getMaxComponentWeight());//DBAR_MAXWEIGHT;
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
 
     /* Add the labels */
     sLabInit.id = IDDES_ECMPOWERLAB;
@@ -1317,7 +1317,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_POWER;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
     sLabInit.id = IDDES_ECMWEIGHTLAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
     //		sLabInit.pText = "Weight";
@@ -1325,7 +1325,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_WEIGHT;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
 
     //		/* Add the title label */
     //		sTitleInit.id = IDDES_SYSTEMLAB;
@@ -1344,13 +1344,13 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sBarInit.pTip = strresGetString(psStringRes, STR_DES_BUILD_POINTS);
     sBarInit.iRange = static_cast<UWORD>(getMaxConstPoints());//DBAR_CONSTMAXPOINTS;
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
     sBarInit.id = IDDES_CONSTWEIGHT;
     sBarInit.y = DES_STATBAR_Y2;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
     sBarInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
     sBarInit.iRange = static_cast<UWORD>(getMaxComponentWeight());//DBAR_MAXWEIGHT;
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
 
     /* Add the labels */
     sLabInit.id = IDDES_CONSTPOINTSLAB;
@@ -1358,14 +1358,14 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_BUILDRATE;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
     sLabInit.id = IDDES_CONSTWEIGHTLAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
     sLabInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_WEIGHT;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
 
     //		/* Add the title label */
     //		sTitleInit.id = IDDES_SYSTEMLAB;
@@ -1384,13 +1384,13 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sBarInit.pTip = strresGetString(psStringRes, STR_DES_BUILD_POINTS);
     sBarInit.iRange = static_cast<UWORD>(getMaxRepairPoints());//DBAR_REPAIRMAXPOINTS;
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
     sBarInit.id = IDDES_REPAIRWEIGHT;
     sBarInit.y = DES_STATBAR_Y2;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
     sBarInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
     sBarInit.iRange = static_cast<UWORD>(getMaxComponentWeight());//DBAR_MAXWEIGHT;
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
 
     /* Add the labels */
     sLabInit.id = IDDES_REPAIRPTLAB;
@@ -1398,14 +1398,14 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_BUILDRATE;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
     sLabInit.id = IDDES_REPAIRWGTLAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
     sLabInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_WEIGHT;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
   }
   else if (psStats->ref >= REF_WEAPON_START && psStats->ref < REF_WEAPON_START + REF_RANGE)
   {
@@ -1416,25 +1416,25 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sBarInit.iRange = static_cast<UWORD>(getMaxWeaponRange());//DBAR_WEAPMAXRANGE;
     sBarInit.pTip = strresGetString(psStringRes, STR_DES_RANGE);
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
     sBarInit.id = IDDES_WEAPDAMAGE;
     sBarInit.y = DES_STATBAR_Y2;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
     sBarInit.iRange = static_cast<UWORD>(getMaxWeaponDamage());//DBAR_WEAPMAXDAMAGE;
     sBarInit.pTip = strresGetString(psStringRes, STR_DES_DAMAGE);
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
     sBarInit.id = IDDES_WEAPROF;
     sBarInit.y = DES_STATBAR_Y3;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
     sBarInit.iRange = DBAR_WEAPMAXROF;
     sBarInit.pTip = strresGetString(psStringRes, STR_DES_ROF);
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
     sBarInit.id = IDDES_WEAPWEIGHT;
     sBarInit.y = DES_STATBAR_Y4;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
     sBarInit.iRange = static_cast<UWORD>(getMaxComponentWeight());//DBAR_MAXWEIGHT;
     sBarInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
     if (!widgAddBarGraph(psWScreen, &sBarInit))
-      return FALSE;
+      return false;
 
     /* Add the labels */
     sLabInit.id = IDDES_WEAPRANGELAB;
@@ -1443,7 +1443,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_RANGE;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
     sLabInit.id = IDDES_WEAPDAMAGELAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
     //		sLabInit.pText = "Dam";
@@ -1451,7 +1451,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_DAMAGE;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
     sLabInit.id = IDDES_WEAPROFLAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
     //		sLabInit.pText = "ROF";
@@ -1459,7 +1459,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_FIRERATE;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
     sLabInit.id = IDDES_WEAPWEIGHTLAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
     //		sLabInit.pText = "Weight";
@@ -1467,7 +1467,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_WEIGHT;
     if (!widgAddLabel(psWScreen, &sLabInit))
-      return FALSE;
+      return false;
 
     //		/* Add the title label */
     //		sTitleInit.id = IDDES_SYSTEMLAB;
@@ -1503,11 +1503,11 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   if (desCompMode == IDES_SYSTEM)
     widgSetButtonState(psWScreen, IDDES_SYSTEMFORM, WBUT_LOCK);
 
-  return TRUE;
+  return true;
 }
 
 /* Set up the propulsion clickable form of the design screen given a set of stats */
-static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
+static bool intSetPropulsionForm(PROPULSION_STATS* psStats)
 {
   auto newPropMode = static_cast<DES_PROPMODE>(0);
 
@@ -1526,7 +1526,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   if (desPropMode == newPropMode)
   {
     intSetPropulsionStats(psStats);
-    return TRUE;
+    return true;
   }
 
   /* Remove the old form if necessary */
@@ -1548,7 +1548,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   sFormInit.pTip = getStatName(psStats);	/* set form tip to stats string */
   sFormInit.pDisplay = intDisplayStatForm;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   /* Initialize the bargraph struct */
   W_BARINIT sBarInit = {};
@@ -1586,13 +1586,13 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
       sBarInit.iRange = static_cast<UWORD>(getMaxPropulsionSpeed());//DBAR_PROPMAXSPEED;
       sBarInit.pTip = strresGetString(psStringRes, STR_DES_AIR);
       if (!widgAddBarGraph(psWScreen, &sBarInit))
-        return FALSE;
+        return false;
       sBarInit.id = IDDES_PROPWEIGHT;
       sBarInit.y = DES_STATBAR_Y2;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
       sBarInit.iRange = static_cast<UWORD>(getMaxComponentWeight());//DBAR_MAXWEIGHT;
       sBarInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
       if (!widgAddBarGraph(psWScreen, &sBarInit))
-        return FALSE;
+        return false;
 
     /* Add the labels */
       sLabInit.id = IDDES_PROPAIRLAB;
@@ -1600,14 +1600,14 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
       sLabInit.pDisplay = intDisplayImage;
       sLabInit.pUserData = (void*)IMAGE_DES_HOVER;
       if (!widgAddLabel(psWScreen, &sLabInit))
-        return FALSE;
+        return false;
       sLabInit.id = IDDES_PROPWEIGHTLAB;
       sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
       sLabInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
       sLabInit.pDisplay = intDisplayImage;
       sLabInit.pUserData = (void*)IMAGE_DES_WEIGHT;
       if (!widgAddLabel(psWScreen, &sLabInit))
-        return FALSE;
+        return false;
 
     //		/* Add the title label */
     //		sTitleInit.id = IDDES_PROPLAB;
@@ -1623,25 +1623,25 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
       sBarInit.pTip = strresGetString(psStringRes, STR_DES_ROAD);
       sBarInit.iRange = static_cast<UWORD>(getMaxPropulsionSpeed());//DBAR_PROPMAXSPEED;
       if (!widgAddBarGraph(psWScreen, &sBarInit))
-        return FALSE;
+        return false;
       sBarInit.id = IDDES_PROPCOUNTRY;
       sBarInit.y = DES_STATBAR_Y2;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
       sBarInit.pTip = strresGetString(psStringRes, STR_DES_OFFROAD);
       sBarInit.iRange = static_cast<UWORD>(getMaxPropulsionSpeed());//DBAR_PROPMAXSPEED;
       if (!widgAddBarGraph(psWScreen, &sBarInit))
-        return FALSE;
+        return false;
       sBarInit.id = IDDES_PROPWATER;
       sBarInit.y = DES_STATBAR_Y3;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
       sBarInit.pTip = strresGetString(psStringRes, STR_DES_WATER);
       sBarInit.iRange = static_cast<UWORD>(getMaxPropulsionSpeed());//DBAR_PROPMAXSPEED;
       if (!widgAddBarGraph(psWScreen, &sBarInit))
-        return FALSE;
+        return false;
       sBarInit.id = IDDES_PROPWEIGHT;
       sBarInit.y = DES_STATBAR_Y4;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
       sBarInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
       sBarInit.iRange = static_cast<UWORD>(getMaxComponentWeight());//DBAR_MAXWEIGHT;
       if (!widgAddBarGraph(psWScreen, &sBarInit))
-        return FALSE;
+        return false;
 
     /* Add the labels */
       sLabInit.id = IDDES_PROPROADLAB;
@@ -1649,28 +1649,28 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
       sLabInit.pDisplay = intDisplayImage;
       sLabInit.pUserData = (void*)IMAGE_DES_ROAD;
       if (!widgAddLabel(psWScreen, &sLabInit))
-        return FALSE;
+        return false;
       sLabInit.id = IDDES_PROPCOUNTRYLAB;
       sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
       sLabInit.pTip = strresGetString(psStringRes, STR_DES_OFFROAD);
       sLabInit.pDisplay = intDisplayImage;
       sLabInit.pUserData = (void*)IMAGE_DES_CROSSCOUNTRY;
       if (!widgAddLabel(psWScreen, &sLabInit))
-        return FALSE;
+        return false;
       sLabInit.id = IDDES_PROPWATERLAB;
       sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
       sLabInit.pTip = strresGetString(psStringRes, STR_DES_WATER);
       sLabInit.pDisplay = intDisplayImage;
       sLabInit.pUserData = (void*)IMAGE_DES_HOVER;	//WATER;
       if (!widgAddLabel(psWScreen, &sLabInit))
-        return FALSE;
+        return false;
       sLabInit.id = IDDES_PROPWEIGHTLAB;
       sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
       sLabInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
       sLabInit.pDisplay = intDisplayImage;
       sLabInit.pUserData = (void*)IMAGE_DES_WEIGHT;
       if (!widgAddLabel(psWScreen, &sLabInit))
-        return FALSE;
+        return false;
 
     //		/* Add the title label */
     //		sTitleInit.id = IDDES_PROPLAB;
@@ -1689,7 +1689,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   if (desCompMode == IDES_PROPULSION)
     widgSetButtonState(psWScreen, IDDES_PROPFORM, WBUT_LOCK);
 
-  return TRUE;
+  return true;
 }
 
 // count the number of available components
@@ -1714,7 +1714,7 @@ static UDWORD intNumAvailable(uint8_t* aAvailable, UDWORD numEntries, COMP_BASE_
 }
 
 /* Add the component tab form to the design screen */
-static BOOL intAddComponentForm(UDWORD numButtons)
+static bool intAddComponentForm(UDWORD numButtons)
 {
   UDWORD butPerForm = DES_BUTSPERFORM;
 
@@ -1729,7 +1729,7 @@ static BOOL intAddComponentForm(UDWORD numButtons)
   sFormInit.height = DES_RIGHTFORMHEIGHT + 4;
   sFormInit.pDisplay = intDisplayPlainForm;
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
   //now a single form
   sFormInit = {};
@@ -1755,13 +1755,13 @@ static BOOL intAddComponentForm(UDWORD numButtons)
     sFormInit.aNumMinors[i] = 1;
 
   if (!widgAddForm(psWScreen, &sFormInit))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 /* Add the system buttons (weapons, command droid, etc) to the design screen */
-static BOOL intAddSystemButtons(SDWORD mode)
+static bool intAddSystemButtons(SDWORD mode)
 {
   // add the weapon button
   W_BUTINIT sButInit = {};
@@ -1777,7 +1777,7 @@ static BOOL intAddSystemButtons(SDWORD mode)
   sButInit.pDisplay = intDisplayButtonHilight;
   sButInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_DES_EXTRAHI, IMAGE_DES_WEAPONS);
   if (!widgAddButton(psWScreen, &sButInit))
-    return FALSE;
+    return false;
 
   //if currently got a VTOL proplusion attached then don't add the system buttons
   if (!checkTemplateIsVtol(&sCurrDesign))
@@ -1795,7 +1795,7 @@ static BOOL intAddSystemButtons(SDWORD mode)
     sButInit.pDisplay = intDisplayButtonHilight;
     sButInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_DES_EXTRAHI, IMAGE_DES_SYSTEMS);
     if (!widgAddButton(psWScreen, &sButInit))
-      return FALSE;
+      return false;
   }
 
   // lock down the correct button
@@ -1811,15 +1811,15 @@ static BOOL intAddSystemButtons(SDWORD mode)
     default: Fatal("intAddSystemButtons: unexpected mode");
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Add the component buttons to the main tab of the component form */
-static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_t* aAvailable, UDWORD numEntries, UDWORD compID, UDWORD WhichTab)
+static bool intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_t* aAvailable, UDWORD numEntries, UDWORD compID, UDWORD WhichTab)
 {
   UDWORD maxComponents;
   char aButText[DES_COMPBUTMAXCHAR + 1];
-  BOOL bWeapon, bVtolWeapon;
+  bool bWeapon, bVtolWeapon;
 
   ClearObjectBuffers();
 
@@ -1844,12 +1844,12 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_
     maxComponents = MAX_DESIGN_COMPONENTS;
 
   /*if adding weapons - need to check if the propulsion is a VTOL*/
-  BOOL bVTol = FALSE;
+  bool bVTol = false;
 
   if ((psStats->ref >= REF_WEAPON_START) && (psStats->ref < REF_WEAPON_START + REF_RANGE))
-    bWeapon = TRUE;
+    bWeapon = true;
   else
-    bWeapon = FALSE;
+    bWeapon = false;
 
   if (bWeapon)
     //check if the current Template propulsion has been set
@@ -1857,7 +1857,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_
     {
       PROPULSION_STATS* psPropStats = &asPropulsionStats[sCurrDesign.asParts[COMP_PROPULSION]];
             if (asPropulsionTypes[psPropStats->propulsionType].travel == AIR)
-        bVTol = TRUE;
+        bVTol = true;
     }
 
   /* Add each button */
@@ -1885,9 +1885,9 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_
     if (bWeapon)
     {
       if (((WEAPON_STATS*)psCurrStats)->vtolAttackRuns)
-        bVtolWeapon = TRUE;
+        bVtolWeapon = true;
       else
-        bVtolWeapon = FALSE;
+        bVtolWeapon = false;
 
       if ((bVTol && !bVtolWeapon) || (!bVTol && bVtolWeapon))
       {
@@ -1909,7 +1909,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_
     sButInit.pDisplay = intDisplayComponentButton;
 
     if (!widgAddForm(psWScreen, &sButInit))
-      return FALSE;
+      return false;
 
     /* Store the stat pointer in the list */
     apsComponentList[numComponent++] = psCurrStats;
@@ -1944,7 +1944,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_
         if (sButInit.majorID >= WFORM_MAXMAJOR)
         {
           DebugTrace("Too many buttons for component form");
-          return FALSE;
+          return false;
         }
       }
     }
@@ -1965,7 +1965,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_
         if (sButInit.minorID >= WFORM_MAXMINOR)
         {
           DebugTrace("Too many buttons for component form");
-          return FALSE;
+          return false;
         }
       }
     }
@@ -1984,7 +1984,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_
       psTabForm->numMajor = numForms(numComponent, DES_BUTSPERFORM);
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Return the location of a COMP_BASE_STATS */
@@ -2010,7 +2010,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, uint8_
 }*/
 
 /* Add the component buttons to the main tab of the component form */
-static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD constIndex, UDWORD repairIndex, UDWORD brainIndex)
+static bool intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD constIndex, UDWORD repairIndex, UDWORD brainIndex)
 {
   UDWORD i, buttonType, size = 0;
   UDWORD compIndex = 0, numStats = 0;
@@ -2118,7 +2118,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
       sButInit.pDisplay = intDisplayComponentButton;
 
       if (!widgAddForm(psWScreen, &sButInit))
-        return FALSE;
+        return false;
 
       // Store the stat pointer in the list 
       apsExtraSysList[numExtraSys++] = psCurrStats;
@@ -2150,7 +2150,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
     }
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Set the bar graphs for the system clickable */
@@ -2810,7 +2810,7 @@ static void intSetPropulsionShadowStats(PROPULSION_STATS* psStats)
 }*/
 
 /* Check whether a droid template is valid */
-static BOOL intValidTemplate(DROID_TEMPLATE* psTempl)
+static bool intValidTemplate(DROID_TEMPLATE* psTempl)
 {
   // set the weapon for a command droid
   if (psTempl->asParts[COMP_BRAIN] != 0)
@@ -2822,24 +2822,24 @@ static BOOL intValidTemplate(DROID_TEMPLATE* psTempl)
 
   /* Check all the components have been set */
   if (psTempl->asParts[COMP_BODY] == 0)
-    return FALSE;
+    return false;
   if (psTempl->asParts[COMP_PROPULSION] == 0)
-    return FALSE;
+    return false;
 
   // Check a turret has been installed
   if (psTempl->numWeaps == 0 && psTempl->asParts[COMP_SENSOR] == 0 && psTempl->asParts[COMP_ECM] == 0 && psTempl->asParts[COMP_BRAIN] == 0 && psTempl
     ->asParts[COMP_REPAIRUNIT] == 0 && psTempl->asParts[COMP_CONSTRUCT] == 0)
-    return FALSE;
+    return false;
 
   /* Check the weapons */
   for (UDWORD i = 0; i < psTempl->numWeaps; i++)
     if (psTempl->asWeaps[i] == 0)
-      return FALSE;
+      return false;
 
   //can only have a weapon on a VTOL propulsion
   if (checkTemplateIsVtol(psTempl))
     if (psTempl->numWeaps == 0)
-      return FALSE;
+      return false;
 
   if (psTempl->asParts[COMP_SENSOR] == 0)
     /* Set the default Sensor */
@@ -2890,11 +2890,11 @@ static BOOL intValidTemplate(DROID_TEMPLATE* psTempl)
   /* copy current name into template */
   strcpy(sCurrDesign.aName, aCurrName);
 
-  return TRUE;
+  return true;
 }
 
 // ajl. above function is static. A quick wrapper for the net stuff
-BOOL MultiPlayValidTemplate(DROID_TEMPLATE* psTempl) { return (intValidTemplate(psTempl)); }
+bool MultiPlayValidTemplate(DROID_TEMPLATE* psTempl) { return (intValidTemplate(psTempl)); }
 
 void desCreateDefaultTemplate(void)
 {
@@ -2914,7 +2914,7 @@ void intRemoveDesign(void)
   //save the current design on exit if it is valid
   saveTemplate();
 
-  newTemplate = FALSE;
+  newTemplate = false;
 
   widgDelete(psWScreen, IDDES_POWERFORM);
   widgDelete(psWScreen, IDDES_NAMEBOX);
@@ -2934,13 +2934,13 @@ void intRemoveDesign(void)
 }
 
 /* set flashing flag for button */
-void intSetButtonFlash(UDWORD id, BOOL bFlash)
+void intSetButtonFlash(UDWORD id, bool bFlash)
 {
   WIDGET* psWidget = widgGetFromID(psWScreen, id);
 
   ASSERT_TEXT(psWidget->type == WIDG_BUTTON,"intSetButtonFlash : Not a button");
 
-  if (bFlash == TRUE)
+  if (bFlash == true)
     psWidget->display = intDisplayButtonFlash;
   else
     psWidget->display = intDisplayButtonHilight;
@@ -2952,11 +2952,11 @@ void intSetButtonFlash(UDWORD id, BOOL bFlash)
  * Checks whether user has customised template name : template not
  * customised if not complete or if generated name same as current.
  */
-BOOL desTemplateNameCustomised(DROID_TEMPLATE* psTemplate)
+bool desTemplateNameCustomised(DROID_TEMPLATE* psTemplate)
 {
   if ((psTemplate->droidType == DROID_DEFAULT) || (strcmp(getTemplateName(psTemplate), GetDefaultTemplateName(psTemplate)) == 0))
-    return FALSE;
-  return TRUE;
+    return false;
+  return true;
 }
 
 /* checks whether to update name or has user already changed it */
@@ -2968,7 +2968,7 @@ void intProcessDesign(UDWORD id)
   DROID_TEMPLATE* psTempl = nullptr,* psCurr,* psPrev;
   UDWORD currID;
   UDWORD i;
-  BOOL bTemplateNameCustomised;
+  bool bTemplateNameCustomised;
 
   /* check template button pressed */
   if (id >= IDDES_TEMPLSTART && id <= IDDES_TEMPLEND)
@@ -2987,9 +2987,9 @@ void intProcessDesign(UDWORD id)
       widgHide(psWScreen, IDDES_PROPBUTTON);
 
       /* set button render routines to flash */
-      intSetButtonFlash(IDDES_SYSTEMBUTTON, TRUE);
-      intSetButtonFlash(IDDES_BODYBUTTON, TRUE);
-      intSetButtonFlash(IDDES_PROPBUTTON, TRUE);
+      intSetButtonFlash(IDDES_SYSTEMBUTTON, true);
+      intSetButtonFlash(IDDES_BODYBUTTON, true);
+      intSetButtonFlash(IDDES_PROPBUTTON, true);
     }
     else
     {
@@ -3018,9 +3018,9 @@ void intProcessDesign(UDWORD id)
         widgReveal(psWScreen, IDDES_SYSTEMBUTTON);
 
         /* turn off button flashes */
-        intSetButtonFlash(IDDES_SYSTEMBUTTON, FALSE);
-        intSetButtonFlash(IDDES_BODYBUTTON, FALSE);
-        intSetButtonFlash(IDDES_PROPBUTTON, FALSE);
+        intSetButtonFlash(IDDES_SYSTEMBUTTON, false);
+        intSetButtonFlash(IDDES_BODYBUTTON, false);
+        intSetButtonFlash(IDDES_PROPBUTTON, false);
 
         /* reset button states */
         widgSetButtonState(psWScreen, IDDES_SYSTEMBUTTON, 0);
@@ -3155,14 +3155,14 @@ void intProcessDesign(UDWORD id)
     intSetBodyPoints(&sCurrDesign);
 
     /* update name if not customised */
-    if (bTemplateNameCustomised == FALSE)
+    if (bTemplateNameCustomised == false)
       strcpy(sCurrDesign.aName, GetDefaultTemplateName(&sCurrDesign));
 
     /* Update the name in the edit box */
     intSetEditBoxTextFromTemplate(&sCurrDesign);
 
     /* flash next button if design not complete */
-    if (intValidTemplate(&sCurrDesign) == FALSE)
+    if (intValidTemplate(&sCurrDesign) == false)
     {
       /* reset button states */
       widgSetButtonState(psWScreen, IDDES_SYSTEMBUTTON, 0);
@@ -3280,7 +3280,7 @@ void intProcessDesign(UDWORD id)
       intSetBodyPoints(&sCurrDesign);
 
       /* update name if not customised */
-      if (bTemplateNameCustomised == FALSE)
+      if (bTemplateNameCustomised == false)
         strcpy(sCurrDesign.aName, GetDefaultTemplateName(&sCurrDesign));
       /* Update the name in the edit box */
       intSetEditBoxTextFromTemplate(&sCurrDesign);
@@ -3376,7 +3376,7 @@ void intProcessDesign(UDWORD id)
               desSetupDesignTemplates();
 
               /* Now update the droid template form */
-              newTemplate = FALSE;
+              newTemplate = false;
               widgDelete(psWScreen, IDDES_TEMPLFORM);
               widgDelete(psWScreen, IDDES_TEMPLBASE);
               intAddTemplateForm(psTempl);
@@ -3434,7 +3434,7 @@ void intProcessDesign(UDWORD id)
               widgHide(psWScreen, IDDES_PROPFORM);
 
             /* lock button if design complete */
-              if (intValidTemplate(&sCurrDesign) == TRUE)
+              if (intValidTemplate(&sCurrDesign) == true)
               {
                 widgSetButtonState(psWScreen, IDDES_SYSTEMBUTTON, WBUT_CLICKLOCK);
                 widgSetButtonState(psWScreen, IDDES_BODYBUTTON, 0);
@@ -3453,7 +3453,7 @@ void intProcessDesign(UDWORD id)
               widgHide(psWScreen, IDDES_PROPFORM);
 
             /* lock button if design complete */
-              if (intValidTemplate(&sCurrDesign) == TRUE)
+              if (intValidTemplate(&sCurrDesign) == true)
               {
                 widgSetButtonState(psWScreen, IDDES_SYSTEMBUTTON, 0);
                 widgSetButtonState(psWScreen, IDDES_BODYBUTTON, WBUT_CLICKLOCK);
@@ -3470,7 +3470,7 @@ void intProcessDesign(UDWORD id)
               widgReveal(psWScreen, IDDES_PROPFORM);
 
             /* lock button if design complete */
-              if (intValidTemplate(&sCurrDesign) == TRUE)
+              if (intValidTemplate(&sCurrDesign) == true)
               {
                 widgSetButtonState(psWScreen, IDDES_SYSTEMBUTTON, 0);
                 widgSetButtonState(psWScreen, IDDES_BODYBUTTON, 0);
@@ -3555,7 +3555,7 @@ void intProcessDesign(UDWORD id)
                 COMP_BASE_STATS* psStats;
 
                 /* Find out which button was hilited */
-                BOOL templateButton = FALSE;
+                bool templateButton = false;
                 UDWORD statID = widgGetMouseOver(psWScreen);
 
                 // Somut around here is casuing a nasty crash.....
@@ -3570,7 +3570,7 @@ void intProcessDesign(UDWORD id)
                 else if (statID >= IDDES_TEMPLSTART && statID <= IDDES_TEMPLEND)
                 {
                   runTemplateShadowStats(statID);
-                  templateButton = TRUE;
+                  templateButton = true;
                   psStats = nullptr;
                 }
                 else
@@ -3609,7 +3609,7 @@ void intProcessDesign(UDWORD id)
                 }
               }
 
-              extern void BoxBlueWash(UWORD x, UWORD y, UWORD w, UWORD h, BOOL Animate);
+              extern void BoxBlueWash(UWORD x, UWORD y, UWORD w, UWORD h, bool Animate);
 
               void intDisplayStatForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
               {
@@ -3661,7 +3661,7 @@ void intProcessDesign(UDWORD id)
                 SDWORD falseScale = (DESIGN_COMPONENT_SCALE * COMPONENT_RADIUS) / templateRadius;
                 falseScale = (falseScale / 2) + (DESIGN_COMPONENT_SCALE / 2);
                 //display component in bottom design screen window
-                displayComponentButton(psStats, &Rotation, &Position, TRUE, falseScale);
+                displayComponentButton(psStats, &Rotation, &Position, true, falseScale);
 
                 DrawEnd();
               }
@@ -3707,7 +3707,7 @@ void intProcessDesign(UDWORD id)
                   falseScale = (DESIGN_DROID_SCALE * OBJECT_RADIUS) / templateRadius;
 
                   //display large droid view in the design screen
-                  displayComponentButtonTemplate(&sCurrDesign, &Rotation, &Position,TRUE, falseScale);
+                  displayComponentButtonTemplate(&sCurrDesign, &Rotation, &Position,true, falseScale);
                 }
               }
 
@@ -3740,10 +3740,10 @@ void intProcessDesign(UDWORD id)
 
               // NOTE!! if(when) this function is changed, please mail alexlee.
               /* save the current Template if valid. Return TRUE if stored */
-              BOOL saveTemplate(void)
+              bool saveTemplate(void)
               {
                 DROID_TEMPLATE* psTempl = nullptr;
-                BOOL stored = FALSE, bTemplateFound = FALSE;
+                bool stored = false, bTemplateFound = false;
                 UDWORD i;
 
                 /* if first (New Design) button selected find empty template
@@ -3757,7 +3757,7 @@ void intProcessDesign(UDWORD id)
 
                     if (psTempl == nullptr)
                     {
-                      bTemplateFound = TRUE;
+                      bTemplateFound = true;
                       break;
                     }
                   }
@@ -3771,14 +3771,14 @@ void intProcessDesign(UDWORD id)
 
                     if (iCurrID == droidTemplID)
                     {
-                      bTemplateFound = TRUE;
+                      bTemplateFound = true;
                       break;
                     }
                     iCurrID++;
                   }
                 }
 
-                if (bTemplateFound == TRUE && intValidTemplate(&sCurrDesign))
+                if (bTemplateFound == true && intValidTemplate(&sCurrDesign))
                 {
                   /* create new template if button is NULL,
                    * else store changes to existing template */
@@ -3787,7 +3787,7 @@ void intProcessDesign(UDWORD id)
                     /* The design needs a new template in the list */
                     psTempl = NEW DROID_TEMPLATE();
                     psTempl->ref = REF_TEMPLATE_START;
-                    newTemplate = TRUE;
+                    newTemplate = true;
                     /* Add it to temp array */
                     apsTemplateList[i] = psTempl;
 
@@ -3805,9 +3805,9 @@ void intProcessDesign(UDWORD id)
                       psPrevTempl->psNext = psTempl;
 
                     /* set button render routines to highlight, not flash */
-                    intSetButtonFlash(IDDES_SYSTEMBUTTON, FALSE);
-                    intSetButtonFlash(IDDES_BODYBUTTON, FALSE);
-                    intSetButtonFlash(IDDES_PROPBUTTON, FALSE);
+                    intSetButtonFlash(IDDES_SYSTEMBUTTON, false);
+                    intSetButtonFlash(IDDES_BODYBUTTON, false);
+                    intSetButtonFlash(IDDES_PROPBUTTON, false);
 
                     /* reset all button states */
                     widgSetButtonState(psWScreen, IDDES_SYSTEMBUTTON, 0);
@@ -3818,7 +3818,7 @@ void intProcessDesign(UDWORD id)
                   {
                     /* Get existing template */
                     psTempl = apsTemplateList[i];
-                    newTemplate = FALSE;
+                    newTemplate = false;
                     /*ANY change to the template affect the production - even if the 
                     template is changed and then changed back again!*/
                     deleteTemplateFromProduction(psTempl, static_cast<uint8_t>(selectedPlayer));
@@ -3833,7 +3833,7 @@ void intProcessDesign(UDWORD id)
                   widgDelete(psWScreen, IDDES_TEMPLFORM);
                   widgDelete(psWScreen, IDDES_TEMPLBASE);
                   intAddTemplateForm(psTempl);
-                  stored = TRUE;
+                  stored = true;
                 }
 
                 if (stored)
@@ -3915,8 +3915,8 @@ void intProcessDesign(UDWORD id)
                 if (!bMultiPlayer)
                 {
                   gameTimeStop();
-                  setGameUpdatePause(TRUE);
-                  setScrollPause(TRUE);
+                  setGameUpdatePause(true);
+                  setScrollPause(true);
 
                 }
               }
@@ -3927,8 +3927,8 @@ void intProcessDesign(UDWORD id)
                 if (!bMultiPlayer)
                 {
 
-                  setGameUpdatePause(FALSE);
-                  setScrollPause(FALSE);
+                  setGameUpdatePause(false);
+                  setScrollPause(false);
                   gameTimeStart();
 
                 }
@@ -3937,30 +3937,30 @@ void intProcessDesign(UDWORD id)
               /*this is called when a new propulsion type is added to the current design
               to check the weapon is 'allowed'. Check if VTOL, the weapon is direct fire. 
               Also check numVTOLattackRuns for the weapon is not zero - return TRUE if valid weapon*/
-              static BOOL intCheckValidWeaponForProp(void) { return checkValidWeaponForProp(&sCurrDesign); }
+              static bool intCheckValidWeaponForProp(void) { return checkValidWeaponForProp(&sCurrDesign); }
 
-              BOOL intAddDesign(BOOL bShowCentreScreen)
+              bool intAddDesign(bool bShowCentreScreen)
               {
                 return _intAddDesign(bShowCentreScreen);
               }
 
               /* Set up the system clickable form of the design screen given a set of stats */
-              static BOOL intSetSystemForm(COMP_BASE_STATS* psStats)
+              static bool intSetSystemForm(COMP_BASE_STATS* psStats)
               {
                 return _intSetSystemForm(psStats);
               }
 
-              static BOOL intAddTemplateForm(DROID_TEMPLATE* psSelected)
+              static bool intAddTemplateForm(DROID_TEMPLATE* psSelected)
               {
                 return _intAddTemplateForm(psSelected);
               }
 
               //checks if the template has LIFT propulsion attached - returns TRUE if it does
-              BOOL checkTemplateIsVtol(DROID_TEMPLATE* psTemplate)
+              bool checkTemplateIsVtol(DROID_TEMPLATE* psTemplate)
               {
                 if (asPropulsionStats[psTemplate->asParts[COMP_PROPULSION]].propulsionType == LIFT)
-                  return TRUE;
-                return FALSE;
+                  return true;
+                return false;
               }
 
               /*goes thru' the list passed in reversing the order so the first entry becomes 

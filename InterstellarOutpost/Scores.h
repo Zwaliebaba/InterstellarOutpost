@@ -41,8 +41,8 @@ struct STAT_BAR
   UDWORD percent;		// What percentage full is it?
   UDWORD stringID;		// String resource name to stick next to it.
   UDWORD queTime;		// How many game ticks before it's active?
-  BOOL bQueued;		// Already fired off?
-  BOOL bActive;		// Is this one active?
+  bool bQueued;		// Already fired off?
+  bool bActive;		// Is this one active?
   UDWORD number;			// %d string for the associated text string.
   UDWORD colour;			// What colour is this bar then?
 };
@@ -68,13 +68,13 @@ enum
   STAT_ACE
 };
 
-BOOL scoreInitSystem(void);
+bool scoreInitSystem(void);
 void scoreUpdateVar(DATA_INDEX var);
 void scoreDataToConsole(void);
 void scoreDataToScreen(void);
 void constructTime(char* psText, UDWORD hours, UDWORD minutes, UDWORD seconds);
 void getAsciiTime(char* psText, UDWORD time);
-BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize);
-BOOL writeScoreData(char* pFileName);
+bool readScoreData(uint8_t* pFileData, UDWORD fileSize);
+bool writeScoreData(char* pFileName);
 
 #endif

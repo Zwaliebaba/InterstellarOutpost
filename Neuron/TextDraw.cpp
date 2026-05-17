@@ -134,7 +134,7 @@ int iV_GetTextWidth(const char* String)
   return MaxX;
 }
 
-BOOL iV_GetTextDetails(char Char, UWORD* Width, UWORD* Height, SWORD* YOffset, uint8_t* U, uint8_t* V, UWORD* TpageID)
+bool iV_GetTextDetails(char Char, UWORD* Width, UWORD* Height, SWORD* YOffset, uint8_t* U, uint8_t* V, UWORD* TpageID)
 {
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
 
@@ -149,18 +149,18 @@ BOOL iV_GetTextDetails(char Char, UWORD* Width, UWORD* Height, SWORD* YOffset, u
       *Width = iV_GetImageWidth(Font->FontFile, ImageID);
       *Height = iV_GetImageHeight(Font->FontFile, ImageID);
       *YOffset = iV_GetImageYOffset(Font->FontFile, ImageID);
-      return TRUE;
+      return true;
     }
     *Width = Font->FontSpaceSize;
     *Height = 0;
     *YOffset = 0;
-    return TRUE;
+    return true;
   }
   *Width = 0;
   *Height = 0;
   *YOffset = 0;
 
-  return TRUE;
+  return true;
 }
 
 int iV_GetCharWidth(char Char)
@@ -224,13 +224,13 @@ void SetExtentsMode_USELAST(void) { ExtentsMode = EXTENTS_USELASTX; }
 
 void SetExtentsMode_USEMAX(void) { ExtentsMode = EXTENTS_USEMAXWIDTH; }
 
-UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Width, UDWORD Justify, BOOL DrawBack)
+UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Width, UDWORD Justify, bool DrawBack)
 {
   int Len = strlen(String);
   int jx = x;		// Default to left justify.
   int jy = y;
   int WWidth;
-  BOOL AddLeadingSpace = 0;
+  bool AddLeadingSpace = 0;
 
   int si = 0;
 
@@ -249,16 +249,16 @@ UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Widt
     {
       WWidth = LastTWidth;
       if (FFlags & FTEXTF_INSERT_SPACE_ON_APPEND)
-        AddLeadingSpace = TRUE;
+        AddLeadingSpace = true;
     }
     else
     {
       WWidth = 0;
-      AddLeadingSpace = FALSE;
+      AddLeadingSpace = false;
     }
 
-    BOOL GotSpace = FALSE;
-    BOOL NewLine = FALSE;
+    bool GotSpace = false;
+    bool NewLine = false;
 
     // Parse through the string, adding words until width is achieved.
     while ((si < strlen(String)) && (WWidth <= Width) && (!NewLine))
@@ -278,8 +278,8 @@ UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Widt
         {
           FWord[i] = ' ';
           i++;
-          GotSpace = TRUE;
-          AddLeadingSpace = FALSE;
+          GotSpace = true;
+          AddLeadingSpace = false;
         }
       }
 
@@ -316,7 +316,7 @@ UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Widt
           FWord[i] = ' ';
           i++;
           si++;
-          GotSpace = TRUE;
+          GotSpace = true;
         }
       }
 
@@ -526,13 +526,13 @@ void pie_BeginTextRender(uint32 colour)
 {
   TextColourIndex = colour;
   pie_SetBlendMode(BlendMode::Opaque);
-  pie_SetBilinear(FALSE);
+  pie_SetBilinear(false);
 }
 
 void pie_TextRender(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
 {
   pie_SetColour(TextColourIndex);
-  pie_SetColourKeyedBlack(TRUE);
+  pie_SetColourKeyedBlack(true);
   pie_DrawImageFileID(ImageFile, ID, x, y);
 }
 
@@ -550,7 +550,7 @@ void pie_TextRender270(IMAGEFILE* ImageFile, UWORD ImageID, int x, int y)
   }
   else
     pie_SetColour(TextColourIndex);
-  pie_SetColourKeyedBlack(TRUE);
+  pie_SetColourKeyedBlack(true);
   pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
   pieImage.tu = Image->Tu;
   pieImage.tv = Image->Tv;

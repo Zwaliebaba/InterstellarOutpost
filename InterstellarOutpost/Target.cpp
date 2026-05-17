@@ -21,7 +21,7 @@ struct TARGET
   BASE_OBJECT* psObj;
 };
 
-static BOOL FoundCurrent;
+static bool FoundCurrent;
 static UWORD NumTargets;
 static UWORD TargetCurrent;
 static UDWORD TargetCurrentID;
@@ -45,7 +45,7 @@ void targetInitialize(void)
 void targetOpenList(BASE_OBJECT* psTargeting)
 {
   NumTargets = 0;
-  FoundCurrent = FALSE;
+  FoundCurrent = false;
   TargetingObject = psTargeting;
 }
 

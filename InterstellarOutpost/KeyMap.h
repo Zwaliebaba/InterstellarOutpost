@@ -24,7 +24,7 @@ using KEY_STATUS = enum
 struct KEY_MAPPING
 {
   void (*function)(void);
-  BOOL active;
+  bool active;
   KEY_STATUS status;
   UDWORD lastCalled;
   KEY_CODE metaKeyCode;
@@ -37,26 +37,26 @@ struct KEY_MAPPING
 
 KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subcode, KEY_ACTION action, void (*pKeyMapFunc)(void),
                                   const char* name);
-BOOL keyRemoveMapping(KEY_CODE metaCode, KEY_CODE subCode);
+bool keyRemoveMapping(KEY_CODE metaCode, KEY_CODE subCode);
 KEY_MAPPING* keyGetMappingFromFunction(void* function);
-BOOL keyRemoveMappingPt(KEY_MAPPING* psToRemove);
+bool keyRemoveMappingPt(KEY_MAPPING* psToRemove);
 KEY_MAPPING* keyFindMapping(KEY_CODE metaCode, KEY_CODE subCode);
 void keyClearMappings(void);
-void keyProcessMappings(BOOL bExclude);
-void keyInitMappings(BOOL bForceDefaults);
+void keyProcessMappings(bool bExclude);
+void keyInitMappings(bool bForceDefaults);
 UDWORD getNumMappings(void);
 KEY_CODE getLastSubKey(void);
 KEY_CODE getLastMetaKey(void);
 KEY_MAPPING* getLastMapping(void);
-void keyEnableProcessing(BOOL val);
+void keyEnableProcessing(bool val);
 void keyStatusAllInactive(void);
 void keyAllMappingsActive(void);
-void keySetMappingStatus(KEY_MAPPING* psMapping, BOOL state);
-void processDebugMappings(BOOL val);
-BOOL getDebugMappingStatus(void);
-BOOL keyReAssignMappingName(const char* pName, KEY_CODE newMetaCode, KEY_CODE newSubCode);
+void keySetMappingStatus(KEY_MAPPING* psMapping, bool state);
+void processDebugMappings(bool val);
+bool getDebugMappingStatus(void);
+bool keyReAssignMappingName(const char* pName, KEY_CODE newMetaCode, KEY_CODE newSubCode);
 
-BOOL keyReAssignMapping(KEY_CODE origMetaCode, KEY_CODE origSubCode, KEY_CODE newMetaCode, KEY_CODE newSubCode);
+bool keyReAssignMapping(KEY_CODE origMetaCode, KEY_CODE origSubCode, KEY_CODE newMetaCode, KEY_CODE newSubCode);
 KEY_MAPPING* getKeyMapFromName(const char* pName);
 
 KEY_CODE getQwertyKey(void);

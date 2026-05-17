@@ -39,7 +39,7 @@ struct STR_RES
 };
 
 /* Create a string resource object */
-BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext);
+bool strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext);
 
 /* Release a string resource object */
 void strresDestroy(STR_RES* psRes);
@@ -53,19 +53,19 @@ void strresReleaseIDStrings(STR_RES* psRes);
  * id == 0 should be a default string which is returned if the
  * requested string is not found.
  */
-BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID);
+bool strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID);
 
 /* Return the ID number for an ID string */
-BOOL strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum);
+bool strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum);
 
 /* Return the stored ID string that matches the string passed in */
-BOOL strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID);
+bool strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID);
 
 /* Get the string from an ID number */
 char* strresGetString(STR_RES* psRes, UDWORD id);
 
 /* Load a string resource file (a flat JSON object of id -> text) */
-BOOL strresLoad(STR_RES* psRes, const char* pData, UDWORD size);
+bool strresLoad(STR_RES* psRes, const char* pData, UDWORD size);
 
 /* Return the the length of a STRING */
 UDWORD stringLen(const char * pStr);

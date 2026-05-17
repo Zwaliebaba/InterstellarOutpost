@@ -9,15 +9,15 @@
 #include "PieDef.h"
 #include "PieTypes.h"
 
-extern BOOL xInOrder, yInOrder, yBeforeX, spinScene;
+extern bool xInOrder, yInOrder, yBeforeX, spinScene;
 
 extern UDWORD mapX, mapY;
 void setViewAngle(SDWORD angle);
 UDWORD getViewDistance(void);
 void setViewDistance(UDWORD dist);
-extern BOOL radarOnScreen;
+extern bool radarOnScreen;
 void scaleMatrix(UDWORD percent);
-void setViewPos(UDWORD x, UDWORD y, BOOL Pan);
+void setViewPos(UDWORD x, UDWORD y, bool Pan);
 void getPlayerPos(SDWORD* px, SDWORD* py);
 void setPlayerPos(SDWORD x, SDWORD y);
 void disp3d_setView(iView* newView);
@@ -45,15 +45,15 @@ void calcScreenCoords(DROID* psDroid);
 void toggleReloadBarDisplay(void);
 void toggleEnergyBars(void);
 
-BOOL doWeDrawRadarBlips(void);
-BOOL doWeDrawProximitys(void);
-void setBlipDraw(BOOL val);
-void setProximityDraw(BOOL val);
+bool doWeDrawRadarBlips(void);
+bool doWeDrawProximitys(void);
+void setBlipDraw(bool val);
+void setProximityDraw(bool val);
 void renderShadow(DROID* psDroid, iIMDShape* psShadowIMD);
 
 UDWORD getSuggestedPitch(void);
 
-BOOL clipXY(SDWORD x, SDWORD y);
+bool clipXY(SDWORD x, SDWORD y);
 
 int init3DView(void);
 void initViewPosition(void);
@@ -64,23 +64,23 @@ extern UDWORD terrainOutline;
 extern SDWORD mouseTileX;
 extern SDWORD mouseTileY;
 extern UDWORD xOffset, yOffset;
-extern BOOL selectAttempt;
-extern BOOL draggingTile;
+extern bool selectAttempt;
+extern bool draggingTile;
 extern iIMDShape* g_imd;
 extern UDWORD cursor3D;
-extern BOOL droidSelected;
+extern bool droidSelected;
 extern UDWORD terrainMidX, terrainMidY;
 extern int32 playerXTile, playerZTile, rx, rz;
 
 extern SDWORD scrollSpeed;
-extern BOOL gouraudShading;
+extern bool gouraudShading;
 extern UDWORD worldAngle;
 extern UDWORD stepIndex;
 //extern void	assignSensorTarget( DROID *psDroid );
 void assignSensorTarget(BASE_OBJECT* psObj);
 void assignDestTarget(void);
 void processSensorTarget(void);
-void setEnergyBarDisplay(BOOL val);
+void setEnergyBarDisplay(bool val);
 UDWORD getWaterTileNum(void);
 void setUnderwaterTile(UDWORD num);
 UDWORD getRubbleTileNum(void);
@@ -90,12 +90,12 @@ SDWORD getCentreX(void);
 SDWORD getCentreZ(void);
 
 extern SDWORD mouseTileX, mouseTileY;
-extern BOOL yBeforeX;
+extern bool yBeforeX;
 extern UDWORD numDroidsSelected;
 extern UDWORD intensity1, intensity2, intensity3;
 extern UDWORD lightLevel;
 extern UDWORD demoTextPage;
-extern BOOL updateVideoCard;
+extern bool updateVideoCard;
 //extern BOOL		bScreenClose;
 //extern UDWORD closingTimeStart;
 //extern UDWORD screenCloseState;
@@ -105,7 +105,7 @@ extern BOOL updateVideoCard;
 #define INITIAL_STARTING_PITCH		(-75)
 #define INITIAL_DESIRED_ROTATION	(-45)
 
-extern BOOL bRender3DOnly;
+extern bool bRender3DOnly;
 
 extern UDWORD visibleXTiles;
 extern UDWORD visibleYTiles;
@@ -127,7 +127,7 @@ struct SVMESH
 extern SVMESH tileScreenInfo[LAND_YGRD][LAND_XGRD];
 
 /* load IMDs AFTER RESOURCE FILE */
-BOOL loadExtraIMDs(void);
+bool loadExtraIMDs(void);
 
 /*returns the graphic ID for a droid rank*/
 UDWORD getDroidRankGraphic(DROID* psDroid);

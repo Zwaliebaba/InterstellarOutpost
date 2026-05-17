@@ -10,11 +10,11 @@
 // current game level
 extern SDWORD scrGameLevel;
 // whether the tutorial is active
-extern BOOL bInTutorial;
+extern bool bInTutorial;
 // whether any additional special case victory/failure conditions have been met
-extern BOOL bExtraVictoryFlag;
-extern BOOL bExtraFailFlag;
-extern BOOL bTrackTransporter;
+extern bool bExtraVictoryFlag;
+extern bool bExtraFailFlag;
+extern bool bTrackTransporter;
 
 // ID numbers for external variables
 enum _externids
@@ -42,9 +42,9 @@ enum _externids
 void scrExternReset(void);
 
 // General function to get some basic game values
-BOOL scrGenExternGet(UDWORD index);
+bool scrGenExternGet(UDWORD index);
 
 // General function to set some basic game values
-BOOL scrGenExternSet(UDWORD index);
+bool scrGenExternSet(UDWORD index);
 
 #endif

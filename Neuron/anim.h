@@ -81,14 +81,14 @@ struct ANIMGLOBALS
   GETSHAPEFUNC pGetShapeFunc;
 };
 
-BOOL anim_Init(GETSHAPEFUNC);
-BOOL anim_Shutdown(void);
+bool anim_Init(GETSHAPEFUNC);
+bool anim_Shutdown(void);
 BASEANIM* anim_LoadFromBuffer(const char* pBuffer, UDWORD size);
 void anim_ReleaseAnim(const BASEANIM* psAnim);
-BOOL anim_Create3D(char szPieFileName[], UWORD uwFrames, UWORD uwFrameRate, UWORD uwObj, uint8_t ubType, UWORD uwID);
+bool anim_Create3D(char szPieFileName[], UWORD uwFrames, UWORD uwFrameRate, UWORD uwObj, uint8_t ubType, UWORD uwID);
 void anim_BeginScript(void);
-BOOL anim_EndScript(void);
-BOOL anim_AddFrameToAnim(int iFrame, VECTOR3D vecPos, VECTOR3D vecRot, VECTOR3D vecScale);
+bool anim_EndScript(void);
+bool anim_AddFrameToAnim(int iFrame, VECTOR3D vecPos, VECTOR3D vecRot, VECTOR3D vecScale);
 BASEANIM* anim_GetAnim(UWORD uwAnimID);
 
 UWORD anim_GetFrame3D(ANIM3D* psAnim, UWORD uwObj, UDWORD udwGameTime, UDWORD udwStartTime, UDWORD udwStartDelay, VECTOR3D* psVecPos,

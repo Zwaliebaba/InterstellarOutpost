@@ -116,7 +116,7 @@ void featureType(FEATURE_STATS* psFeature, char* pType)
 }
 
 /* Load the feature stats */
-BOOL loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
+bool loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
 {
   char featureName[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], type[MAX_NAME_SIZE];
 
@@ -127,7 +127,7 @@ BOOL loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
   if (asFeatureStats == nullptr)
   {
     Fatal("Feature Stats - Out of memory");
-    return FALSE;
+    return false;
   }
 
   FEATURE_STATS* psFeature = asFeatureStats;
@@ -154,7 +154,7 @@ BOOL loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
     psFeature->baseBreadth = static_cast<UWORD>(Breadth);
 
     if (!allocateName(&psFeature->pName, featureName))
-      return FALSE;
+      return false;
 
     //determine the feature type
     featureType(psFeature, type);
@@ -177,7 +177,7 @@ BOOL loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
     if (psFeature->psImd == nullptr)
     {
       Fatal("Cannot find the feature PIE for record {}", getName(psFeature->pName));
-      return FALSE;
+      return false;
     }
 
     //sort out the component - if any
@@ -195,7 +195,7 @@ BOOL loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
     psFeature++;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Release the feature stats memory */
@@ -208,7 +208,7 @@ void featureStatsShutDown(void)
 }
 
 /* Deal with damage to a feature */
-BOOL featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass)
+bool featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass)
 {
   /* this is ignored for features */
   //(void)weaponClass;
@@ -219,7 +219,7 @@ BOOL featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD
 
   //EMP cannons do not work on Features
   if (weaponSubClass == WSC_EMP)
-    return FALSE;
+    return false;
 
   if (damage > psFeature->psStats->armour)
   {
@@ -231,7 +231,7 @@ BOOL featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD
       /* feature destroyed */
       DBP1(("        DESTROYED\n"));
       destroyFeature(psFeature);
-      return TRUE;
+      return true;
     }
     psFeature->body -= penDamage;
   }
@@ -243,7 +243,7 @@ BOOL featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD
     {
       destroyFeature(psFeature);
       DBP1(("        DESTROYED\n"));
-      return TRUE;
+      return true;
     }
     psFeature->body -= 1;
   }
@@ -251,7 +251,7 @@ BOOL featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD
   //	{
   psFeature->timeLastHit = gameTime;
   //	}
-  return FALSE;
+  return false;
 }
 
 // Set the tile no draw flags for a structure
@@ -268,7 +268,7 @@ void setFeatTileDraw(FEATURE* psFeat)
 }
 
 /* Create a feature on the map */
-FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
+FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, bool FromSave)
 {
   FEATURE* psFeature;
   UDWORD mapX, mapY;
@@ -304,7 +304,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
   if ((psStats->subType == FEAT_OIL_RESOURCE) && !gwZoneReachable(gwGetZone(startX, startY)))
     DebugTrace("Oil resource at ({},{}) is unreachable", startX, startY);
 
-  if (FromSave == TRUE)
+  if (FromSave == true)
   {
     psFeature->x = static_cast<UWORD>(x);
     psFeature->y = static_cast<UWORD>(y);
@@ -332,12 +332,12 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
     psFeature->gfxScaling = 100;	// but irrelevant anyway, cos it's not scaled
   }
   //psFeature->damage = featureDamage;
-  psFeature->selected = FALSE;
+  psFeature->selected = false;
   psFeature->psStats = psStats;
   //psFeature->subType = psStats->subType;
   psFeature->body = psStats->body;
   psFeature->player = MAX_PLAYERS + 1;	//set the player out of range to avoid targeting confusions
-  psFeature->bTargetted = FALSE;
+  psFeature->bTargetted = false;
   psFeature->timeLastHit = 0;
 
   if (getRevealStatus())
@@ -401,7 +401,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
           SET_TILE_NOTBLOCKING(psTile);
       }
 
-      if ((!psStats->tileDraw) && (FromSave == FALSE))
+      if ((!psStats->tileDraw) && (FromSave == false))
         psTile->height = static_cast<uint8_t>(height / ELEVATION_SCALE);
       // This sets the gourad shading to give 'as the artist drew it' levels
 
@@ -498,7 +498,7 @@ void removeFeature(FEATURE* psDel)
     pos.x = psDel->x;
     pos.z = psDel->y;
     pos.y = map_Height(pos.x, pos.z);
-    addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_DISCOVERY,FALSE, nullptr, 0);
+    addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_DISCOVERY,false, nullptr, 0);
     scoreUpdateVar(WD_ARTEFACTS_FOUND);
     intRefreshScreen();
   }
@@ -570,7 +570,7 @@ void destroyFeature(FEATURE* psDel)
       pos.x = psDel->x + widthScatter - rand() % (2 * widthScatter);
       pos.z = psDel->y + breadthScatter - rand() % (2 * breadthScatter);
       pos.y = psDel->z + 32 + rand() % heightScatter;
-      addEffect(&pos, EFFECT_EXPLOSION, static_cast<EFFECT_TYPE>(explosionSize),FALSE, nullptr, 0);
+      addEffect(&pos, EFFECT_EXPLOSION, static_cast<EFFECT_TYPE>(explosionSize),false, nullptr, 0);
     }
 
     //	  	if(psDel->sDisplay.imd->ymax>300)	// WARNING - STATS CHANGE NEEDED!!!!!!!!!!!
@@ -579,7 +579,7 @@ void destroyFeature(FEATURE* psDel)
       pos.x = psDel->x;
       pos.z = psDel->y;
       pos.y = psDel->z;
-      addEffect(&pos, EFFECT_DESTRUCTION, DESTRUCTION_TYPE_SKYSCRAPER,TRUE, psDel->sDisplay.imd, 0);
+      addEffect(&pos, EFFECT_DESTRUCTION, DESTRUCTION_TYPE_SKYSCRAPER,true, psDel->sDisplay.imd, 0);
       initPerimeterSmoke(psDel->sDisplay.imd, pos.x, pos.y, pos.z);
 
       // ----- Flip all the tiles under the skyscraper to a rubble tile
@@ -623,7 +623,7 @@ void destroyFeature(FEATURE* psDel)
     pos.x = psDel->x;
     pos.z = psDel->y;
     pos.y = map_Height(pos.x, pos.z);
-    addEffect(&pos, EFFECT_DESTRUCTION, DESTRUCTION_TYPE_FEATURE,FALSE, nullptr, 0);
+    addEffect(&pos, EFFECT_DESTRUCTION, DESTRUCTION_TYPE_FEATURE,false, nullptr, 0);
 
     //play sound
     if (psDel->psStats->subType == FEAT_SKYSCRAPER)

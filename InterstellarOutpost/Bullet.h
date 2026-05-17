@@ -23,13 +23,13 @@ struct FIRE_BOX
 };
 
 /* Initilise the bullet system */
-BOOL bulletInitialize(void);
+bool bulletInitialize(void);
 
 /* Shut Down the bullet system */
 void bulletShutdown(void);
 
 /* Return an empty bullet structure */
-BOOL getBullet(PROJ_OBJECT** ppsBullet);
+bool getBullet(PROJ_OBJECT** ppsBullet);
 
 /* Release a bullet structure for later reuse */
 void releaseBullet(PROJ_OBJECT* psBullet);

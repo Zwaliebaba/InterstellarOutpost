@@ -12,7 +12,7 @@
   for the renderMapToBuffer code */
 /*This is no longer used but may be useful for testing so I've left it in - maybe
 get rid of it eventually? - AB 1/4/98*/
-extern BOOL godMode;
+extern bool godMode;
 
 // The surface to render Message information into for the Intelligence Screen
 extern iSurface* mapSurface;

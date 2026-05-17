@@ -8,7 +8,7 @@
 
 #define TRANSRECT
 
-static BOOL EnableLocks = TRUE;
+static bool EnableLocks = true;
 static SDWORD LockRefs = 0;
 
 IMAGEFILE *IntImages;
@@ -50,15 +50,15 @@ TABDEF SmallTab = {IMAGE_TAB1_SM,// Major tab normal.
 
 // Read bitmaps used by the interface.
 //
-BOOL imageInitBitmaps(void)
+bool imageInitBitmaps(void)
 {
   IntImages = static_cast<IMAGEFILE *>(resGetData("IMG", "intfac.img"));
-  return TRUE;
+  return true;
 }
 
 void imageDeleteBitmaps(void) {}
 
-void DrawEnableLocks(BOOL Enable) { EnableLocks = Enable; }
+void DrawEnableLocks(bool Enable) { EnableLocks = Enable; }
 
 void DrawBegin(void) { if (EnableLocks) LockRefs++; }
 
@@ -72,13 +72,13 @@ void DrawEnd(void)
   }
 }
 
-void RenderWindowFrame(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height) { RenderWindow(Frame, x, y, Width, Height,FALSE); }
+void RenderWindowFrame(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height) { RenderWindow(Frame, x, y, Width, Height,false); }
 
-void RenderOpaqueWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height) { RenderWindow(Frame, x, y, Width, Height,TRUE); }
+void RenderOpaqueWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height) { RenderWindow(Frame, x, y, Width, Height,true); }
 
 // Render a window frame.
 //
-void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height, BOOL Opaque)
+void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height, bool Opaque)
 {
   SWORD WTopRight = 0;
   SWORD WTopLeft = 0;
@@ -88,7 +88,7 @@ void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
   SWORD HTopLeft = 0;
   SWORD HBottomRight = 0;
   SWORD HBottomLeft = 0;
-  BOOL Masked = FALSE;
+  bool Masked = false;
 
   x += Frame->OffsetX0;
   y += Frame->OffsetY0;
@@ -102,12 +102,12 @@ void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
     switch (Rect->Type)
     {
       case FR_FRAME:
-        if (Opaque == FALSE)
+        if (Opaque == false)
         {
-          if (Masked == FALSE)
+          if (Masked == false)
           {
             Width &= 0xfffc;// Software transboxfill needs to be a multiple of 4 pixels.
-            Masked = TRUE;
+            Masked = true;
           }
 
           iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset);
@@ -116,12 +116,12 @@ void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
         break;
 
       case FR_LEFT:
-        if (Opaque == FALSE)
+        if (Opaque == false)
         {
-          if (Masked == FALSE)
+          if (Masked == false)
           {
             Width &= 0xfffc;// Software transboxfill needs to be a multiple of 4 pixels.
-            Masked = TRUE;
+            Masked = true;
           }
           iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height + Rect->BRYOffset);
         }
@@ -130,12 +130,12 @@ void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
         break;
 
       case FR_RIGHT:
-        if (Opaque == FALSE)
+        if (Opaque == false)
         {
-          if (Masked == FALSE)
+          if (Masked == false)
           {
             Width &= 0xfffc;// Software transboxfill needs to be a multiple of 4 pixels.
-            Masked = TRUE;
+            Masked = true;
           }
           iV_TransBoxFill(x + Width + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset);
         }
@@ -143,12 +143,12 @@ void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
         break;
 
       case FR_TOP:
-        if (Opaque == FALSE)
+        if (Opaque == false)
         {
-          if (Masked == FALSE)
+          if (Masked == false)
           {
             Width &= 0xfffc;// Software transboxfill needs to be a multiple of 4 pixels.
-            Masked = TRUE;
+            Masked = true;
           }
           iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Rect->BRYOffset);
         }
@@ -157,12 +157,12 @@ void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
         break;
 
       case FR_BOTTOM:
-        if (Opaque == FALSE)
+        if (Opaque == false)
         {
-          if (Masked == FALSE)
+          if (Masked == false)
           {
             Width &= 0xfffc;// Software transboxfill needs to be a multiple of 4 pixels.
-            Masked = TRUE;
+            Masked = true;
           }
           iV_TransBoxFill(x + Rect->TLXOffset, y + Height + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset);
         }

@@ -7,13 +7,13 @@
 #include "WidgInt.h"
 
 /* Create a button widget data structure */
-BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
+bool labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
 {
   /* Do some validation on the initialisation struct */
   if (psInit->style & ~(WLAB_PLAIN | WLAB_ALIGNLEFT | WLAB_ALIGNRIGHT | WLAB_ALIGNCENTRE | WIDG_HIDDEN))
   {
     Fatal("Unknown button style");
-    return FALSE;
+    return false;
   }
 
   /* Allocate the required memory */
@@ -21,7 +21,7 @@ BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
 	if (*ppsWidget == NULL)
   {
     Fatal("Out of memory");
-    return FALSE;
+    return false;
   }
   /* Allocate the memory for the tip and copy it if necessary */
   if (psInit->pTip)
@@ -55,7 +55,7 @@ BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
   else
     *(*ppsWidget)->aText = 0;
 
-  return TRUE;
+  return true;
 }
 
 /* Free the memory used by a button */

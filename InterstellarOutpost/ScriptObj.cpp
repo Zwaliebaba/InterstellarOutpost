@@ -17,7 +17,7 @@
 #include "Text.h"
 
 // Get values from a base object
-BOOL scrBaseObjGet(UDWORD index)
+bool scrBaseObjGet(UDWORD index)
 {
   //	INTERP_VAL		sVal;
   INTERP_TYPE type = {};
@@ -28,19 +28,19 @@ BOOL scrBaseObjGet(UDWORD index)
   FEATURE* psFeature;
 
   if (!stackPopParams(1, ST_BASEOBJECT, &psObj))
-    return FALSE;
+    return false;
 
   // Check this is a valid pointer
   if (psObj == nullptr)
   {
     Fatal("scrBaseObjGet: was passed an invalid pointer");
-    return FALSE;
+    return false;
   }
   // Check this is a valid pointer
   if (psObj->type != OBJ_DROID && psObj->type != OBJ_STRUCTURE && psObj->type != OBJ_FEATURE)
   {
     Fatal("scrBaseObjGet: invalid object");
-    return FALSE;
+    return false;
   }
 
   // set the type and return value
@@ -73,8 +73,8 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_ORDER:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT_TEXT(FALSE,"scrBaseObjGet: order only valid for a droid");
-        return FALSE;
+        ASSERT_TEXT(false,"scrBaseObjGet: order only valid for a droid");
+        return false;
       }
       type = VAL_INT;
       val = ((DROID*)psObj)->order;
@@ -84,7 +84,7 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_ORDERX:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT_TEXT(FALSE,"scrBaseObjGet: order only valid for a droid");
+        ASSERT_TEXT(false,"scrBaseObjGet: order only valid for a droid");
       }
       type = VAL_INT;
       val = static_cast<SDWORD>(((DROID*)psObj)->orderX);
@@ -92,8 +92,8 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_ORDERY:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT_TEXT(FALSE,"scrBaseObjGet: order only valid for a droid");
-        return FALSE;
+        ASSERT_TEXT(false,"scrBaseObjGet: order only valid for a droid");
+        return false;
       }
       type = VAL_INT;
       val = static_cast<SDWORD>(((DROID*)psObj)->orderY);
@@ -101,8 +101,8 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_DROIDTYPE:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT_TEXT(FALSE,"scrBaseObjGet: droidType only valid for a droid");
-        return FALSE;
+        ASSERT_TEXT(false,"scrBaseObjGet: droidType only valid for a droid");
+        return false;
       }
       type = VAL_INT;
       val = static_cast<SDWORD>(((DROID*)psObj)->droidType);
@@ -110,8 +110,8 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_CLUSTERID:
       if (psObj->type == OBJ_FEATURE)
       {
-        ASSERT_TEXT(FALSE,"scrBaseObjGet: clusterID not valid for features");
-        return FALSE;
+        ASSERT_TEXT(false,"scrBaseObjGet: clusterID not valid for features");
+        return false;
       }
       type = VAL_INT;
       val = clustGetClusterID(psObj);
@@ -143,8 +143,8 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_BODY:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT_TEXT(FALSE,"scrBaseObjGet: body only valid for a droid");
-        return FALSE;
+        ASSERT_TEXT(false,"scrBaseObjGet: body only valid for a droid");
+        return false;
       }
       type = static_cast<INTERP_TYPE>(ST_BODY);
       val = ((DROID*)psObj)->asBits[COMP_BODY].nStat;
@@ -152,8 +152,8 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_PROPULSION:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT_TEXT(FALSE,"scrBaseObjGet: propulsion only valid for a droid");
-        return FALSE;
+        ASSERT_TEXT(false,"scrBaseObjGet: propulsion only valid for a droid");
+        return false;
       }
       type = static_cast<INTERP_TYPE>(ST_PROPULSION);
       val = ((DROID*)psObj)->asBits[COMP_PROPULSION].nStat;
@@ -161,8 +161,8 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_WEAPON:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT_TEXT(FALSE,"scrBaseObjGet: weapon only valid for a droid");
-        return FALSE;
+        ASSERT_TEXT(false,"scrBaseObjGet: weapon only valid for a droid");
+        return false;
       }
       type = static_cast<INTERP_TYPE>(ST_WEAPON);
     //if (((DROID *)psObj)->numWeaps == 0)
@@ -174,84 +174,84 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_STRUCTSTAT:
       if (psObj->type != OBJ_STRUCTURE)
       {
-        ASSERT_TEXT(FALSE,"scrBaseObjGet: stat only valid for a structure");
-        return FALSE;
+        ASSERT_TEXT(false,"scrBaseObjGet: stat only valid for a structure");
+        return false;
       }
       type = static_cast<INTERP_TYPE>(ST_STRUCTURESTAT);
       val = ((STRUCTURE*)psObj)->pStructureType - asStructureStats;
       break;
     default: Fatal("scrBaseObjGet: unknown variable index");
-      return FALSE;
+      return false;
       break;
   }
 
   // Return the value
   if (!stackPushResult(type, val))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // Set values from a base object
-BOOL scrBaseObjSet(UDWORD index)
+bool scrBaseObjSet(UDWORD index)
 {
   index = index;
 
-  return TRUE;
+  return true;
 }
 
 // convert a base object to a droid if it is the right type
-BOOL scrObjToDroid(void)
+bool scrObjToDroid(void)
 {
   BASE_OBJECT* psObj;
 
   if (!stackPopParams(1, ST_BASEOBJECT, &psObj))
-    return FALSE;
+    return false;
 
   // return NULL if not a droid
   if (psObj->type != OBJ_DROID)
     psObj = nullptr;
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (SDWORD)psObj))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // convert a base object to a structure if it is the right type
-BOOL scrObjToStructure(void)
+bool scrObjToStructure(void)
 {
   BASE_OBJECT* psObj;
 
   if (!stackPopParams(1, ST_BASEOBJECT, &psObj))
-    return FALSE;
+    return false;
 
   // return NULL if not a droid
   if (psObj->type != OBJ_STRUCTURE)
     psObj = nullptr;
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (SDWORD)psObj))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // convert a base object to a feature if it is the right type
-BOOL scrObjToFeature(void)
+bool scrObjToFeature(void)
 {
   BASE_OBJECT* psObj;
 
   if (!stackPopParams(1, ST_BASEOBJECT, &psObj))
-    return FALSE;
+    return false;
 
   // return NULL if not a droid
   if (psObj->type != OBJ_FEATURE)
     psObj = nullptr;
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_FEATURE), (SDWORD)psObj))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // cache all the possible values for the last group to try
@@ -261,14 +261,14 @@ static SDWORD lgX, lgY, lgMembers, lgHealth;
 static UDWORD lgGameTime;
 
 // Get values from a group
-BOOL scrGroupObjGet(UDWORD index)
+bool scrGroupObjGet(UDWORD index)
 {
   INTERP_TYPE type;
   DROID_GROUP* psGroup;
   SDWORD val;
 
   if (!stackPopParams(1, ST_GROUP, &psGroup))
-    return FALSE;
+    return false;
 
   // recalculate the values if necessary
   if (lgGameTime != gameTime || psScrLastGroup != psGroup)
@@ -317,9 +317,9 @@ BOOL scrGroupObjGet(UDWORD index)
 
   // Return the value
   if (!stackPushResult(type, val))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // get the name from a stat pointer
@@ -382,7 +382,7 @@ char* scrGetStatName(INTERP_TYPE type, UDWORD data)
 }
 
 // default value save routine
-BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, uint8_t* pBuffer, UDWORD* pSize)
+bool scrValDefSave(INTERP_TYPE type, UDWORD data, uint8_t* pBuffer, UDWORD* pSize)
 {
   VIEWDATA* psIntMessage;
   char* pName;
@@ -447,7 +447,7 @@ BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, uint8_t* pBuffer, UDWORD* pSiz
         *pSize = strlen(pName) + 1;
       }
       else
-        return FALSE;
+        return false;
       break;
     case ST_TEMPLATE:
       if (pBuffer)
@@ -543,11 +543,11 @@ BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, uint8_t* pBuffer, UDWORD* pSiz
       *pSize = sizeof(UDWORD);
       break;
   }
-  return TRUE;
+  return true;
 }
 
 // default value load routine
-BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD size, UDWORD* pData)
+bool scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD size, UDWORD* pData)
 {
   uint8_t* pPos;
   DROID* psCDroid;
@@ -565,7 +565,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       {
         *pData = (UDWORD)getViewData((const char*)pBuffer);
         if (*pData == 0)
-          return FALSE;
+          return false;
       }
       break;
     case ST_BASEOBJECT:
@@ -702,7 +702,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
         *pData = 0;
       else
       {
-        *pData = (UDWORD)getResearch((char*)pBuffer, TRUE);
+        *pData = (UDWORD)getResearch((char*)pBuffer, true);
         if (*pData == 0)
           Fatal("scrValDefLoad: couldn't find research {}", (char*)pBuffer);
       }
@@ -783,7 +783,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
           break;
         }
         // set track vals
-        audio_SetTrackValsHashName(*(UDWORD*)pBuffer, FALSE, index, 100, 1, 1800, 0);
+        audio_SetTrackValsHashName(*(UDWORD*)pBuffer, false, index, 100, 1, 1800, 0);
       }
       *pData = static_cast<UDWORD>(index);
       break;
@@ -794,5 +794,5 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD si
       break;
   }
 
-  return TRUE;
+  return true;
 }

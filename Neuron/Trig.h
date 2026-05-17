@@ -8,7 +8,7 @@
 #define RAD_TO_DEG(x)	((x)*180.0/3.14159265358979323846)
 
 /* Initialize/Shutdown (no-ops, kept for compatibility) */
-BOOL trigInitialize();
+bool trigInitialize();
 void trigShutDown();
 
 /* 

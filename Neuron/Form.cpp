@@ -23,7 +23,7 @@ struct TAB_POS
 /* Set default colours for a form */
 static void formSetDefaultColours(W_FORM* psForm)
 {
-  static BOOL bDefaultsSet = FALSE;
+  static bool bDefaultsSet = false;
   static SDWORD wcol_bkgrnd;
   static SDWORD wcol_text;
   static SDWORD wcol_light;
@@ -55,7 +55,7 @@ static void formSetDefaultColours(W_FORM* psForm)
     wcol_tipbkgrnd = Color::FROM_RGBA(0x30, 0x30, 0x60, 255);
     wcol_disable = Color::FROM_RGBA(0xbf, 0xbf, 0xbf, 255);
 
-    bDefaultsSet = TRUE;
+    bDefaultsSet = true;
 
     psForm->aColours[WCOL_BKGRND] = wcol_bkgrnd;
     psForm->aColours[WCOL_TEXT] = wcol_text;
@@ -78,13 +78,13 @@ static void formSetDefaultColours(W_FORM* psForm)
 }
 
 /* Create a plain form widget */
-static BOOL formCreatePlain(W_FORM** ppsWidget, W_FORMINIT* psInit)
+static bool formCreatePlain(W_FORM** ppsWidget, W_FORMINIT* psInit)
 {
 	*ppsWidget = (W_FORM *)malloc(sizeof(W_FORM));
 	if (*ppsWidget == NULL)
   {
     Fatal("formCreatePlain: Out of memory");
-    return FALSE;
+    return false;
   }
 
   /* Initialize the structure */
@@ -112,7 +112,7 @@ static BOOL formCreatePlain(W_FORM** ppsWidget, W_FORMINIT* psInit)
 
   formInitialize(*ppsWidget);
 
-  return TRUE;
+  return true;
 }
 
 /* Free a plain form widget */
@@ -123,7 +123,7 @@ static void formFreePlain(W_FORM* psWidget)
 }
 
 /* Create a plain form widget */
-static BOOL formCreateClickable(W_CLICKFORM** ppsWidget, W_FORMINIT* psInit)
+static bool formCreateClickable(W_CLICKFORM** ppsWidget, W_FORMINIT* psInit)
 {
   /* Allocate the required memory */
   *ppsWidget = (W_CLICKFORM*)malloc(sizeof(W_CLICKFORM));
@@ -163,7 +163,7 @@ static BOOL formCreateClickable(W_CLICKFORM** ppsWidget, W_FORMINIT* psInit)
 
   formInitialize((W_FORM*)*ppsWidget);
 
-  return TRUE;
+  return true;
 }
 
 /* Free a plain form widget */
@@ -174,7 +174,7 @@ static void formFreeClickable(W_CLICKFORM* psWidget)
 }
 
 /* Create a tabbed form widget */
-static BOOL formCreateTabbed(W_TABFORM** ppsWidget, W_FORMINIT* psInit)
+static bool formCreateTabbed(W_TABFORM** ppsWidget, W_FORMINIT* psInit)
 {
   UDWORD major, minor;
   W_MAJORTAB* psMajor;
@@ -182,29 +182,29 @@ static BOOL formCreateTabbed(W_TABFORM** ppsWidget, W_FORMINIT* psInit)
   if (psInit->numMajor == 0)
   {
     Fatal("formCreateTabbed: Must have at least one major tab on a tabbed form");
-    return FALSE;
+    return false;
   }
   if (psInit->majorPos != 0 && psInit->majorPos == psInit->minorPos)
   {
     Fatal("formCreateTabbed: Cannot have major and minor tabs on same side");
-    return FALSE;
+    return false;
   }
   if (psInit->numMajor >= WFORM_MAXMAJOR)
   {
     Fatal("formCreateTabbed: Too many Major tabs");
-    return FALSE;
+    return false;
   }
   for (major = 0; major < psInit->numMajor; major++)
   {
     if (psInit->aNumMinors[major] >= WFORM_MAXMINOR)
     {
       Fatal("formCreateTabbed: Too many Minor tabs for Major %d", major);
-      return FALSE;
+      return false;
     }
     if (psInit->aNumMinors[major] == 0)
     {
       Fatal("formCreateTabbed: Must have at least one Minor tab for each major");
-      return FALSE;
+      return false;
     }
   }
 
@@ -274,7 +274,7 @@ static BOOL formCreateTabbed(W_TABFORM** ppsWidget, W_FORMINIT* psInit)
 
   formInitialize((W_FORM*)*ppsWidget);
 
-  return TRUE;
+  return true;
 }
 
 /* Free the tips strings for a tabbed form */
@@ -303,28 +303,28 @@ static void formFreeTabbed(W_TABFORM* psWidget)
 }
 
 /* Create a form widget data structure */
-BOOL formCreate(W_FORM** ppsWidget, W_FORMINIT* psInit)
+bool formCreate(W_FORM** ppsWidget, W_FORMINIT* psInit)
 {
   /* Check the style bits are OK */
   if (psInit->style & ~(WFORM_TABBED | WFORM_INVISIBLE | WFORM_CLICKABLE | WFORM_NOCLICKMOVE | WFORM_NOPRIMARY | WFORM_SECONDARY | WIDG_HIDDEN))
   {
     Fatal("formCreate: Unknown style bit");
-    return FALSE;
+    return false;
   }
   if ((psInit->style & WFORM_TABBED) && (psInit->style & (WFORM_INVISIBLE | WFORM_CLICKABLE)))
   {
     Fatal("formCreate: Tabbed form cannot be invisible or clickable");
-    return FALSE;
+    return false;
   }
   if ((psInit->style & WFORM_INVISIBLE) && (psInit->style & WFORM_CLICKABLE))
   {
     Fatal("formCreate: Cannot have an invisible clickable form");
-    return FALSE;
+    return false;
   }
   if (!(psInit->style & WFORM_CLICKABLE) && ((psInit->style & WFORM_NOPRIMARY) || (psInit->style & WFORM_SECONDARY)))
   {
     Fatal("formCreate: Cannot set keys if the form isn't clickable");
-    return FALSE;
+    return false;
   }
 
   /* Create the correct type of form */
@@ -334,7 +334,7 @@ BOOL formCreate(W_FORM** ppsWidget, W_FORMINIT* psInit)
     return formCreateClickable((W_CLICKFORM**)ppsWidget, psInit);
   return formCreatePlain(ppsWidget, psInit);
 
-  return FALSE;
+  return false;
 }
 
 /* Free the memory used by a form */
@@ -349,7 +349,7 @@ void formFree(W_FORM* psWidget)
 }
 
 /* Add a widget to a form */
-BOOL formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit)
+bool formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit)
 {
   W_TABFORM* psTabForm;
   WIDGET** ppsList;
@@ -361,13 +361,13 @@ BOOL formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit)
     if (psInit->majorID >= psTabForm->numMajor)
     {
       Fatal("formAddWidget: Major tab does not exist");
-      return FALSE;
+      return false;
     }
     psMajor = psTabForm->asMajor + psInit->majorID;
     if (psInit->minorID >= psMajor->numMinor)
     {
       Fatal("formAddWidget: Minor tab does not exist");
-      return FALSE;
+      return false;
     }
     ppsList = &(psMajor->asMinor[psInit->minorID].psWidgets);
     psWidget->psNext = *ppsList;
@@ -379,7 +379,7 @@ BOOL formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit)
     psForm->psWidgets = psWidget;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Get the button state of a click form */
@@ -492,7 +492,7 @@ void widgSetTabs(W_SCREEN* psScreen, UDWORD id, UWORD major, UWORD minor)
   psForm = (W_TABFORM*)widgGetFromID(psScreen, id);
   if (psForm == nullptr || !(psForm->style & WFORM_TABBED))
   {
-    ASSERT_TEXT(FALSE,"widgSetTabs: couldn't find tabbed form from id");
+    ASSERT_TEXT(false,"widgSetTabs: couldn't find tabbed form from id");
     return;
   }
   
@@ -515,7 +515,7 @@ void widgGetTabs(W_SCREEN* psScreen, UDWORD id, UWORD* pMajor, UWORD* pMinor)
   psForm = (W_TABFORM*)widgGetFromID(psScreen, id);
   if (psForm == nullptr || psForm->type != WIDG_FORM || !(psForm->style & WFORM_TABBED))
   {
-    ASSERT_TEXT(FALSE,"widgGetTabs: couldn't find tabbed form from id");
+    ASSERT_TEXT(false,"widgGetTabs: couldn't find tabbed form from id");
     return;
   }
   
@@ -531,7 +531,7 @@ void widgSetColour(W_SCREEN* psScreen, UDWORD id, UDWORD colour, uint8_t red, ui
   psForm = (W_TABFORM*)widgGetFromID(psScreen, id);
   if (psForm == nullptr || psForm->type != WIDG_FORM)
   {
-    ASSERT_TEXT(FALSE,"widgSetColour: couldn't find form from id");
+    ASSERT_TEXT(false,"widgSetColour: couldn't find form from id");
     return;
   }
   
@@ -617,7 +617,7 @@ void formInitialize(W_FORM* psWidget)
 }
 
 /* Choose a horizontal tab from a coordinate */
-static BOOL formPickHTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, UDWORD height, UDWORD gap, UDWORD number, SDWORD fx, SDWORD fy)
+static bool formPickHTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, UDWORD height, UDWORD gap, UDWORD number, SDWORD fx, SDWORD fy)
 {
   SDWORD x, y1;
   UDWORD i;
@@ -625,7 +625,7 @@ static BOOL formPickHTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, 
 #if NO_DISPLAY_SINGLE_TABS
   if (number == 1)
     /* Don't have single tabs */
-    return FALSE;
+    return false;
 #endif
 
   x = x0;
@@ -641,18 +641,18 @@ static BOOL formPickHTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, 
       psTabPos->y = y0;
       psTabPos->width = width;
       psTabPos->height = height;
-      return TRUE;
+      return true;
     }
 
     x += width + gap;
   }
 
   /* Didn't find any  */
-  return FALSE;
+  return false;
 }
 
 /* Choose a vertical tab from a coordinate */
-static BOOL formPickVTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, UDWORD height, UDWORD gap, UDWORD number, SDWORD fx, SDWORD fy)
+static bool formPickVTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, UDWORD height, UDWORD gap, UDWORD number, SDWORD fx, SDWORD fy)
 {
   SDWORD x1, y;
   UDWORD i;
@@ -660,7 +660,7 @@ static BOOL formPickVTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, 
 #if NO_DISPLAY_SINGLE_TABS
   if (number == 1)
     /* Don't have single tabs */
-    return FALSE;
+    return false;
 #endif
 
   x1 = x0 + width;
@@ -676,18 +676,18 @@ static BOOL formPickVTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, 
       psTabPos->y = y;
       psTabPos->width = width;
       psTabPos->height = height;
-      return TRUE;
+      return true;
     }
 
     y += height + gap;
   }
 
   /* Didn't find any */
-  return FALSE;
+  return false;
 }
 
 /* Find which tab is under a form coordinate */
-static BOOL formPickTab(W_TABFORM* psForm, UDWORD fx, UDWORD fy, TAB_POS* psTabPos)
+static bool formPickTab(W_TABFORM* psForm, UDWORD fx, UDWORD fy, TAB_POS* psTabPos)
 {
   SDWORD x0, y0, x1, y1;
   W_MAJORTAB* psMajor;
@@ -763,24 +763,24 @@ static BOOL formPickTab(W_TABFORM* psForm, UDWORD fx, UDWORD fy, TAB_POS* psTabP
     case WFORM_TABTOP:
       if (formPickHTab(psTabPos, x0 + psForm->majorOffset - xOffset, y0 - psForm->tabMajorThickness, psForm->majorSize, psForm->tabMajorThickness,
                        psForm->tabMajorGap, psForm->numMajor, fx, fy))
-        return TRUE;
+        return true;
       yOffset2 = -psForm->tabVertOffset;
       break;
     case WFORM_TABBOTTOM:
       if (formPickHTab(psTabPos, x0 + psForm->majorOffset - xOffset, y1, psForm->majorSize, psForm->tabMajorThickness, psForm->tabMajorGap,
                        psForm->numMajor, fx, fy))
-        return TRUE;
+        return true;
       break;
     case WFORM_TABLEFT:
       if (formPickVTab(psTabPos, x0 - psForm->tabMajorThickness, y0 + psForm->majorOffset - yOffset, psForm->tabMajorThickness, psForm->majorSize,
                        psForm->tabMajorGap, psForm->numMajor, fx, fy))
-        return TRUE;
+        return true;
       xOffset2 = psForm->tabHorzOffset;
       break;
     case WFORM_TABRIGHT:
       if (formPickVTab(psTabPos, x1, y0 + psForm->majorOffset - yOffset, psForm->tabMajorThickness, psForm->majorSize, psForm->tabMajorGap,
                        psForm->numMajor, fx, fy))
-        return TRUE;
+        return true;
       break;
     case WFORM_TABNONE: Fatal("formDisplayTabbed: Cannot have a tabbed form with no major tabs");
       break;
@@ -795,7 +795,7 @@ static BOOL formPickTab(W_TABFORM* psForm, UDWORD fx, UDWORD fy, TAB_POS* psTabP
                        psForm->tabMinorGap, psMajor->numMinor, fx, fy))
       {
         psTabPos->index += psForm->numMajor;
-        return TRUE;
+        return true;
       }
       break;
     case WFORM_TABBOTTOM:
@@ -803,7 +803,7 @@ static BOOL formPickTab(W_TABFORM* psForm, UDWORD fx, UDWORD fy, TAB_POS* psTabP
                        psMajor->numMinor, fx, fy))
       {
         psTabPos->index += psForm->numMajor;
-        return TRUE;
+        return true;
       }
       break;
     case WFORM_TABLEFT:
@@ -811,7 +811,7 @@ static BOOL formPickTab(W_TABFORM* psForm, UDWORD fx, UDWORD fy, TAB_POS* psTabP
                        psForm->minorSize, psForm->tabMinorGap, psMajor->numMinor, fx, fy))
       {
         psTabPos->index += psForm->numMajor;
-        return TRUE;
+        return true;
       }
       break;
     case WFORM_TABRIGHT:
@@ -819,13 +819,13 @@ static BOOL formPickTab(W_TABFORM* psForm, UDWORD fx, UDWORD fy, TAB_POS* psTabP
                        psMajor->numMinor, fx, fy))
       {
         psTabPos->index += psForm->numMajor;
-        return TRUE;
+        return true;
       }
       break;
     /* case WFORM_TABNONE - no minor tabs so nothing to display */
   }
 
-  return FALSE;
+  return false;
 }
 
 extern UDWORD gameTime2;

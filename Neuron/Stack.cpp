@@ -27,10 +27,10 @@ static STACK_CHUNK* psCurrChunk = nullptr;
 static UDWORD currEntry = 0;
 
 /* Check if the stack is empty */
-BOOL stackEmpty(void) { return psCurrChunk == psStackBase && currEntry == 0; }
+bool stackEmpty(void) { return psCurrChunk == psStackBase && currEntry == 0; }
 
 /* Allocate a new chunk for the stack */
-static BOOL stackNewChunk(UDWORD size)
+static bool stackNewChunk(UDWORD size)
 {
   /* see if a chunk has already been alocated */
   if (psCurrChunk->psNext != nullptr)
@@ -43,12 +43,12 @@ static BOOL stackNewChunk(UDWORD size)
     /* Allocate a new chunk */
     psCurrChunk->psNext = static_cast<STACK_CHUNK*>(malloc(sizeof(STACK_CHUNK)));
     if (!psCurrChunk->psNext)
-      return FALSE;
+      return false;
     psCurrChunk->psNext->aVals = static_cast<INTERP_VAL*>(malloc(sizeof(INTERP_VAL) * size));
     if (!psCurrChunk->psNext->aVals)
     {
       free(psCurrChunk->psNext);
-      return FALSE;
+      return false;
     }
 
     psCurrChunk->psNext->size = size;
@@ -58,11 +58,11 @@ static BOOL stackNewChunk(UDWORD size)
     currEntry = 0;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Push a value onto the stack */
-BOOL stackPush(const INTERP_VAL* psVal)
+bool stackPush(const INTERP_VAL* psVal)
 {
   /* Store the value in the stack - psCurrChunk/currEntry always point to
      valid space */
@@ -74,18 +74,18 @@ BOOL stackPush(const INTERP_VAL* psVal)
     /* At the end of this chunk, need a new one */
     if (!stackNewChunk(EXT_SIZE))
       /* Out of memory */
-      return FALSE;
+      return false;
 
-  return TRUE;
+  return true;
 }
 
 /* Pop a value off the stack */
-BOOL stackPop(INTERP_VAL* psVal)
+bool stackPop(INTERP_VAL* psVal)
 {
   if ((psCurrChunk->psPrev == nullptr) && (currEntry == 0))
   {
     Fatal("stackPop: stack empty");
-    return FALSE;
+    return false;
   }
 
   /* move the stack pointer down one */
@@ -101,18 +101,18 @@ BOOL stackPop(INTERP_VAL* psVal)
   /* copy the value off the stack */
   memcpy(psVal, &(psCurrChunk->aVals[currEntry]), sizeof(INTERP_VAL));
 
-  return TRUE;
+  return true;
 }
 
 /* Pop a value off the stack, checking that the type matches what is passed in */
-BOOL stackPopType(INTERP_VAL* psVal)
+bool stackPopType(INTERP_VAL* psVal)
 {
   INTERP_VAL* psTop;
 
   if ((psCurrChunk->psPrev == nullptr) && (currEntry == 0))
   {
     Fatal("stackPopType: stack empty");
-    return FALSE;
+    return false;
   }
 
   /* move the stack pointer down one */
@@ -134,13 +134,13 @@ BOOL stackPopType(INTERP_VAL* psVal)
   /* copy the value off the stack */
   psVal->v.ival = psTop->v.ival;
 
-  return TRUE;
+  return true;
 }
 
 /* Pop a number of values off the stack checking their types
  * This is used by instinct functions to get their parameters
  */
-BOOL stackPopParams(SDWORD numParams, ...)
+bool stackPopParams(SDWORD numParams, ...)
 {
   va_list args;
   SDWORD i;
@@ -180,7 +180,7 @@ BOOL stackPopParams(SDWORD numParams, ...)
   if (!psCurr)
   {
     Fatal("stackPopParams: not enough parameters on stack");
-    return FALSE;
+    return false;
   }
 
   // Get the values, checking their types
@@ -195,7 +195,7 @@ BOOL stackPopParams(SDWORD numParams, ...)
     {
       Fatal("stackPopParams: type mismatch");
       va_end(args);
-      return FALSE;
+      return false;
     }
     *pData = static_cast<UDWORD>(psVal->v.ival);
 
@@ -208,11 +208,11 @@ BOOL stackPopParams(SDWORD numParams, ...)
   }
 
   va_end(args);
-  return TRUE;
+  return true;
 }
 
 /* Push a value onto the stack without using a value structure */
-BOOL stackPushResult(INTERP_TYPE type, SDWORD data)
+bool stackPushResult(INTERP_TYPE type, SDWORD data)
 {
   // Store the value
   psCurrChunk->aVals[currEntry].type = type;
@@ -224,16 +224,16 @@ BOOL stackPushResult(INTERP_TYPE type, SDWORD data)
     // At the end of this chunk, need a new one
     if (!stackNewChunk(EXT_SIZE))
       // Out of memory
-      return FALSE;
+      return false;
 
-  return TRUE;
+  return true;
 }
 
 /* Look at a value on the stack without removing it.
  * index is how far down the stack to look.
  * Index 0 is the top entry on the stack.
  */
-BOOL stackPeek(INTERP_VAL* psVal, UDWORD index)
+bool stackPeek(INTERP_VAL* psVal, UDWORD index)
 {
   STACK_CHUNK* psCurr;
 
@@ -241,7 +241,7 @@ BOOL stackPeek(INTERP_VAL* psVal, UDWORD index)
   {
     /* Looking at entry on current chunk */
     memcpy(psVal, &(psCurrChunk->aVals[currEntry - index - 1]), sizeof(INTERP_VAL));
-    return TRUE;
+    return true;
   }
   /* Have to work down the previous chunks to find the entry */
   index -= currEntry;
@@ -252,14 +252,14 @@ BOOL stackPeek(INTERP_VAL* psVal, UDWORD index)
     {
       /* found the entry */
       memcpy(psVal, &(psCurr->aVals[psCurr->size - 1 - index]), sizeof(INTERP_VAL));
-      return TRUE;
+      return true;
     }
     index -= psCurr->size;
   }
 
   /* If we got here the index is off the bottom of the stack */
   Fatal("stackPeek: index too large");
-  return FALSE;
+  return false;
 }
 
 /* Print the top value on the stack */
@@ -277,7 +277,7 @@ void stackPrintTop(void)
 /* Do binary operations on the top of the stack
  * This effectively pops two values and pushes the result
  */
-BOOL stackBinaryOp(OPCODE opcode)
+bool stackBinaryOp(OPCODE opcode)
 {
   STACK_CHUNK* psChunk;
   INTERP_VAL* psV1,* psV2;
@@ -286,7 +286,7 @@ BOOL stackBinaryOp(OPCODE opcode)
   if (psCurrChunk->psPrev == nullptr && currEntry < 2)
   {
     Fatal("stackBinaryOp: not enough entries on stack");
-    return FALSE;
+    return false;
   }
 
   if (currEntry > 1)
@@ -315,7 +315,7 @@ BOOL stackBinaryOp(OPCODE opcode)
   if (!interpCheckEquiv(psV1->type, psV2->type))
   {
     Fatal("stackBinaryOp: type mismatch");
-    return FALSE;
+    return false;
   }
 
   // do the operation
@@ -364,17 +364,17 @@ BOOL stackBinaryOp(OPCODE opcode)
       psV1->v.bval = psV1->v.ival < psV2->v.ival;
       break;
     default: Fatal("stackBinaryOp: unknown opcode");
-      return FALSE;
+      return false;
       break;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Perform a unary operation on the top of the stack
  * This effectively pops a value and pushes the result
  */
-BOOL stackUnaryOp(OPCODE opcode)
+bool stackUnaryOp(OPCODE opcode)
 {
   STACK_CHUNK* psChunk;
   INTERP_VAL* psVal;
@@ -383,7 +383,7 @@ BOOL stackUnaryOp(OPCODE opcode)
   if (psCurrChunk->psPrev == nullptr && currEntry == 0)
   {
     Fatal("stackUnaryOp: not enough entries on stack");
-    return FALSE;
+    return false;
   }
 
   if (currEntry > 0)
@@ -422,23 +422,23 @@ BOOL stackUnaryOp(OPCODE opcode)
       break;
   }
 
-  return TRUE;
+  return true;
 }
 
 /* Initialize the stack */
-BOOL stackInitialize(void)
+bool stackInitialize(void)
 {
   psStackBase = static_cast<STACK_CHUNK*>(malloc(sizeof(STACK_CHUNK)));
   if (psStackBase == nullptr)
   {
     Fatal("Out of memory");
-    return FALSE;
+    return false;
   }
   psStackBase->aVals = static_cast<INTERP_VAL*>(malloc(sizeof(INTERP_VAL) * INIT_SIZE));
   if (!psStackBase->aVals)
   {
     Fatal("Out of memory");
-    return FALSE;
+    return false;
   }
 
   psStackBase->size = INIT_SIZE;
@@ -446,7 +446,7 @@ BOOL stackInitialize(void)
   psStackBase->psNext = nullptr;
   psCurrChunk = psStackBase;
 
-  return TRUE;
+  return true;
 }
 
 /* Shutdown the stack */

@@ -89,14 +89,14 @@ void ClearAstarNodes(void)
 UDWORD GetApsNodesSize(void) { return (sizeof(FP_NODE*) * FPATH_TABLESIZE); }
 
 // Initialize the findpath routine
-BOOL astarInitialize(void)
+bool astarInitialize(void)
 {
   apsNodes = static_cast<FP_NODE**>(malloc(sizeof(FP_NODE *) * FPATH_TABLESIZE));
   if (!apsNodes)
-    return FALSE;
+    return false;
   ClearAstarNodes();
 
-  return TRUE;
+  return true;
 }
 
 // Shutdown the findpath routine
@@ -281,7 +281,7 @@ __inline SDWORD fpathCompare(FP_NODE* psFirst, FP_NODE* psSecond)
 // make a 50/50 random choice
 static UWORD seed = 1234;
 
-BOOL fpathRandChoice(void)
+bool fpathRandChoice(void)
 {
   UDWORD val;
 
@@ -429,10 +429,10 @@ FP_NODE* fpathNewNode(SDWORD x, SDWORD y, SDWORD dist, FP_NODE* psRoute)
 
 // Variables for the callback
 static SDWORD finalX, finalY, vectorX, vectorY;
-static BOOL obstruction;
+static bool obstruction;
 
 // The visibility ray callback
-BOOL fpathVisCallback(SDWORD x, SDWORD y, SDWORD dist)
+bool fpathVisCallback(SDWORD x, SDWORD y, SDWORD dist)
 {
   SDWORD vx, vy;
 
@@ -442,20 +442,20 @@ BOOL fpathVisCallback(SDWORD x, SDWORD y, SDWORD dist)
   vx = x - finalX;
   vy = y - finalY;
   if (vx * vectorX + vy * vectorY <= 0)
-    return FALSE;
+    return false;
 
   if (fpathBlockingTile(x >> TILE_SHIFT, y >> TILE_SHIFT))
   {
     // found an obstruction
-    obstruction = TRUE;
-    return FALSE;
+    obstruction = true;
+    return false;
   }
 
-  return TRUE;
+  return true;
 }
 
 // Check los between two tiles
-BOOL fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
+bool fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
 {
   // convert to world coords
   x1 = (x1 << TILE_SHIFT) + TILE_UNITS / 2;
@@ -468,7 +468,7 @@ BOOL fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
   finalY = y2;
   vectorX = x1 - x2;
   vectorY = y1 - y2;
-  obstruction = FALSE;
+  obstruction = false;
 
   rayCast(x1, y1, rayPointsToAngle(x1, y1, x2, y2), RAY_MAXLEN, fpathVisCallback);
 
@@ -479,7 +479,7 @@ BOOL fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
 void fpathOptimise(FP_NODE* psRoute)
 {
   FP_NODE* psCurr,* psSearch,* psTest;
-  BOOL los;
+  bool los;
 
   ASSERT_TEXT(psRoute != NULL, "fpathOptimise: NULL route pointer");
 
@@ -487,7 +487,7 @@ void fpathOptimise(FP_NODE* psRoute)
   do
   {
     // work down the route looking for a failed LOS
-    los = TRUE;
+    los = true;
     psSearch = psCurr->psRoute;
     while (psSearch)
     {
@@ -625,7 +625,7 @@ SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, 
         DBP0(("replace closed   : %3d, %3d dist %d\n", x,y, currDist, psFound->est, currDist + psFound->est));
       }
       else
-        ASSERT_TEXT(FALSE,"fpathAStarRoute: the open and closed lists are f***ed");
+        ASSERT_TEXT(false,"fpathAStarRoute: the open and closed lists are f***ed");
     }
 
     psCurr->type = NT_CLOSED;

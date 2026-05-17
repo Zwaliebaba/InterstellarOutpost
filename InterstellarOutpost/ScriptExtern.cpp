@@ -15,29 +15,29 @@
 SDWORD scrGameLevel = 0;
 
 // whether the tutorial is active
-BOOL bInTutorial = FALSE;
+bool bInTutorial = false;
 
 // whether any additional special case victory/failure conditions have been met
-BOOL bExtraVictoryFlag = FALSE;
-BOOL bExtraFailFlag = FALSE;
+bool bExtraVictoryFlag = false;
+bool bExtraFailFlag = false;
 
 // whether or not to track the player's transporter as it comes
 // into an offworld mission.
-BOOL bTrackTransporter = FALSE;
+bool bTrackTransporter = false;
 // whether or not we're running on the PSX.
-BOOL bIsPSX = FALSE;
+bool bIsPSX = false;
 
 // reset the script externals for a new level
 void scrExternReset(void)
 {
   scrGameLevel = 0;
-  bInTutorial = FALSE;
-  bExtraVictoryFlag = FALSE;
-  bExtraFailFlag = FALSE;
+  bInTutorial = false;
+  bExtraVictoryFlag = false;
+  bExtraFailFlag = false;
 }
 
 // General function to get some basic game values
-BOOL scrGenExternGet(UDWORD index)
+bool scrGenExternGet(UDWORD index)
 {
   INTERP_TYPE type;
   SDWORD val;
@@ -116,24 +116,24 @@ BOOL scrGenExternGet(UDWORD index)
       val = game.base;
       break;
     default: Fatal("scrGenExternGet: unknown variable index");
-      return FALSE;
+      return false;
       break;
   }
 
   if (!stackPushResult(type, val))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // General function to set some basic game values
-BOOL scrGenExternSet(UDWORD index)
+bool scrGenExternSet(UDWORD index)
 {
   INTERP_VAL sVal;
 
   // Get the value and store it in type,val
   if (!stackPop(&sVal))
-    return FALSE;
+    return false;
 
   INTERP_TYPE type = sVal.type;
   SDWORD val = sVal.v.ival;
@@ -143,39 +143,39 @@ BOOL scrGenExternSet(UDWORD index)
     case EXTID_GAMELEVEL:
       if (type != VAL_INT)
       {
-        ASSERT_TEXT(FALSE,"invalid type for gameLevel");
-        return FALSE;
+        ASSERT_TEXT(false,"invalid type for gameLevel");
+        return false;
       }
       scrGameLevel = val;
       break;
     case EXTID_TUTORIAL:
       if (type != VAL_BOOL)
       {
-        ASSERT_TEXT(FALSE,"invalid type for inTutorial");
-        return FALSE;
+        ASSERT_TEXT(false,"invalid type for inTutorial");
+        return false;
       }
       bInTutorial = val;
       break;
     case EXTID_EXTRAVICTORYFLAG:
       if (type != VAL_BOOL)
       {
-        ASSERT_TEXT(FALSE,"invalid type for extraVictoryFlag");
-        return FALSE;
+        ASSERT_TEXT(false,"invalid type for extraVictoryFlag");
+        return false;
       }
       bExtraVictoryFlag = val;
       break;
     case EXTID_EXTRAFAILFLAG:
       if (type != VAL_BOOL)
       {
-        ASSERT_TEXT(FALSE,"invalid type for extraFailFlag");
-        return FALSE;
+        ASSERT_TEXT(false,"invalid type for extraFailFlag");
+        return false;
       }
       bExtraFailFlag = val;
       break;
     default: Fatal("scrGenExternSet: unknown variable index");
-      return FALSE;
+      return false;
       break;
   }
 
-  return TRUE;
+  return true;
 }

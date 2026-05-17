@@ -219,7 +219,7 @@ static char aText[TEXT_BUFFERS][YYLMAX];
 static UDWORD currText = 0;
 
 // Note if we are in a comment
-static BOOL inComment = FALSE;
+static bool inComment = false;
 
 /* Pointer to the input buffer */
 static const char* pInputBuffer = nullptr;
@@ -231,11 +231,11 @@ static const char* pEndBuffer = nullptr;
 /* Get the token type for a variable symbol */
 SDWORD scriptGetVarToken(VAR_SYMBOL* psVar)
 {
-  BOOL object;
+  bool object;
 
   // See if this is an object pointer
   if (!asScrTypeTab || psVar->type < VAL_USERTYPESTART)
-    object = FALSE;
+    object = false;
   else
     object = asScrTypeTab[psVar->type - VAL_USERTYPESTART].accessType == AT_OBJECT;
 
@@ -298,11 +298,11 @@ SDWORD scriptGetVarToken(VAR_SYMBOL* psVar)
 /* Get the token type for a constant symbol */
 SDWORD scriptGetConstToken(CONST_SYMBOL* psConst)
 {
-  BOOL object;
+  bool object;
 
   // See if this is an object constant
   if (!asScrTypeTab || psConst->type < VAL_USERTYPESTART)
-    object = FALSE;
+    object = false;
   else
     object = asScrTypeTab[psConst->type - VAL_USERTYPESTART].accessType == AT_OBJECT;
 
@@ -328,7 +328,7 @@ SDWORD scriptGetConstToken(CONST_SYMBOL* psConst)
 /* Get the token type for a function symbol */
 SDWORD scriptGetFuncToken(FUNC_SYMBOL* psFunc)
 {
-  BOOL object;
+  bool object;
 
   // See if this is an object pointer
   object = asScrTypeTab[psFunc->type - VAL_USERTYPESTART].accessType == AT_OBJECT;
@@ -653,25 +653,25 @@ scr__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2"
       break;
     case 19:
       {
-        scr_lval.bval = TRUE;
+        scr_lval.bval = true;
         return BOOLEAN;
       }
       break;
     case 20:
       {
-        scr_lval.bval = TRUE;
+        scr_lval.bval = true;
         return BOOLEAN;
       }
       break;
     case 21:
       {
-        scr_lval.bval = FALSE;
+        scr_lval.bval = false;
         return BOOLEAN;
       }
       break;
     case 22:
       {
-        scr_lval.bval = FALSE;
+        scr_lval.bval = false;
         return BOOLEAN;
       }
       break;
@@ -766,14 +766,14 @@ scr__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2"
       break;
     case 41:
       {
-        inComment = TRUE;
+        inComment = true;
         BEGIN COMMENT;
       }
       break;
     case 42:
     case 43:
       {
-        inComment = FALSE;
+        inComment = false;
         BEGIN 0;
       }
       break;

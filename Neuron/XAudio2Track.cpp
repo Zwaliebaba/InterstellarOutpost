@@ -18,7 +18,7 @@
 
 struct SampleMapping
 {
-    BOOL inUse;
+    bool inUse;
     AudioVoiceID voiceID;
     AUDIO_SAMPLE* pSample;
 };
@@ -39,7 +39,7 @@ static SDWORD AllocateSampleSlot()
     {
         if (!g_sampleMap[i].inUse)
         {
-            g_sampleMap[i].inUse = TRUE;
+            g_sampleMap[i].inUse = true;
             g_sampleMap[i].voiceID = AUDIO_INVALID_VOICE;
             g_sampleMap[i].pSample = nullptr;
             g_numSamples++;
@@ -53,7 +53,7 @@ static void FreeSampleSlot(SDWORD slot)
 {
     if (slot >= 0 && slot < MAX_SAMPLE_MAP && g_sampleMap[slot].inUse)
     {
-        g_sampleMap[slot].inUse = FALSE;
+        g_sampleMap[slot].inUse = false;
         g_sampleMap[slot].voiceID = AUDIO_INVALID_VOICE;
         g_sampleMap[slot].pSample = nullptr;
         g_numSamples--;
@@ -64,7 +64,7 @@ static void FreeSampleSlot(SDWORD slot)
 // Callback bridge
 //-----------------------------------------------------------------------------
 
-static BOOL AudioSystemCallback(AudioVoiceID voiceID, void* userData)
+static bool AudioSystemCallback(AudioVoiceID voiceID, void* userData)
 {
     // Find the sample mapping for this voice
     for (int i = 0; i < MAX_SAMPLE_MAP; i++)
@@ -78,17 +78,17 @@ static BOOL AudioSystemCallback(AudioVoiceID voiceID, void* userData)
             break;
         }
     }
-    return TRUE;
+    return true;
 }
 
 //-----------------------------------------------------------------------------
 // Library Init/Shutdown
 //-----------------------------------------------------------------------------
 
-BOOL sound_InitLibrary(void)
+bool sound_InitLibrary(void)
 {
     if (!AudioSystem::Initialize())
-        return FALSE;
+        return false;
     
     memset(g_sampleMap, 0, sizeof(g_sampleMap));
     g_numSamples = 0;
@@ -96,7 +96,7 @@ BOOL sound_InitLibrary(void)
     AudioSystem::SetGlobalStopCallback(AudioSystemCallback);
     
     DebugTrace("sound_InitLibrary: AudioSystem initialized\n");
-    return TRUE;
+    return true;
 }
 
 void sound_ShutdownLibrary(void)
@@ -111,27 +111,27 @@ void sound_ShutdownLibrary(void)
 // Track Loading - stores AudioTrackID in TRACK::pMem
 //-----------------------------------------------------------------------------
 
-BOOL sound_ReadTrackFromFile(TRACK* psTrack, char szFileName[])
+bool sound_ReadTrackFromFile(TRACK* psTrack, char szFileName[])
 {
     Fatal("sound_ReadTrackFromFile: not implemented");
-    return FALSE;
+    return false;
 }
 
-BOOL sound_ReadTrackFromBuffer(TRACK* psTrack, void* pBuffer, UDWORD udwSize)
+bool sound_ReadTrackFromBuffer(TRACK* psTrack, void* pBuffer, UDWORD udwSize)
 {
     if (!psTrack || !pBuffer || udwSize == 0)
-        return FALSE;
+        return false;
     
     AudioTrackID trackID = AudioSystem::LoadTrack(static_cast<const uint8_t*>(pBuffer), udwSize);
     if (trackID == AUDIO_INVALID_TRACK)
-        return FALSE;
+        return false;
     
     // Store the AudioTrackID as a pointer value in pMem
     psTrack->pMem = reinterpret_cast<void*>(static_cast<intptr_t>(trackID + 1)); // +1 so 0 means invalid
     psTrack->iTime = AudioSystem::GetTrackDuration(trackID);
-    psTrack->bCompressed = FALSE;
+    psTrack->bCompressed = false;
     
-    return TRUE;
+    return true;
 }
 
 void sound_FreeTrack(const TRACK* psTrack)
@@ -159,14 +159,14 @@ static AudioTrackID GetAudioTrackID(TRACK* psTrack)
 // 2D Playback
 //-----------------------------------------------------------------------------
 
-BOOL sound_Play2DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample, BOOL bQueued)
+bool sound_Play2DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample, bool bQueued)
 {
     if (!psTrack || !psSample)
-        return FALSE;
+        return false;
     
     AudioTrackID trackID = GetAudioTrackID(psTrack);
     if (trackID == AUDIO_INVALID_TRACK)
-        return FALSE;
+        return false;
     
     // Set track properties before playing
     AudioSystem::SetTrackProperties(trackID, psTrack->iVol, psTrack->iPriority,
@@ -175,14 +175,14 @@ BOOL sound_Play2DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample, BOOL bQueued)
     // Allocate sample mapping
     SDWORD slot = AllocateSampleSlot();
     if (slot < 0)
-        return FALSE;
+        return false;
     
     // Play
     AudioVoiceID voiceID = AudioSystem::Play(trackID);
     if (voiceID == AUDIO_INVALID_VOICE)
     {
         FreeSampleSlot(slot);
-        return FALSE;
+        return false;
     }
     
     // Store mapping
@@ -190,21 +190,21 @@ BOOL sound_Play2DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample, BOOL bQueued)
     g_sampleMap[slot].pSample = psSample;
     psSample->iSample = slot;
     
-    return TRUE;
+    return true;
 }
 
 //-----------------------------------------------------------------------------
 // 3D Playback
 //-----------------------------------------------------------------------------
 
-BOOL sound_Play3DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample)
+bool sound_Play3DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample)
 {
     if (!psTrack || !psSample)
-        return FALSE;
+        return false;
     
     AudioTrackID trackID = GetAudioTrackID(psTrack);
     if (trackID == AUDIO_INVALID_TRACK)
-        return FALSE;
+        return false;
     
     // Set track properties
     AudioSystem::SetTrackProperties(trackID, psTrack->iVol, psTrack->iPriority,
@@ -213,14 +213,14 @@ BOOL sound_Play3DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample)
     // Allocate sample mapping
     SDWORD slot = AllocateSampleSlot();
     if (slot < 0)
-        return FALSE;
+        return false;
     
     // Play at 3D position
     AudioVoiceID voiceID = AudioSystem::Play3D(trackID, psSample->x, psSample->y, psSample->z);
     if (voiceID == AUDIO_INVALID_VOICE)
     {
         FreeSampleSlot(slot);
-        return FALSE;
+        return false;
     }
     
     // Store mapping
@@ -230,7 +230,7 @@ BOOL sound_Play3DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample)
     
     AudioSystem::SetVoiceUserData(voiceID, psSample->psObj);
     
-    return TRUE;
+    return true;
 }
 
 //-----------------------------------------------------------------------------
@@ -256,15 +256,15 @@ void sound_ResumeSample(AUDIO_SAMPLE* psSample)
         AudioSystem::ResumeVoice(g_sampleMap[slot].voiceID);
 }
 
-BOOL sound_SampleIsFinished(AUDIO_SAMPLE* psSample)
+bool sound_SampleIsFinished(AUDIO_SAMPLE* psSample)
 {
     if (!psSample || psSample->iSample < 0)
-        return TRUE;
+        return true;
     
     SDWORD slot = psSample->iSample;
     if (slot >= 0 && slot < MAX_SAMPLE_MAP && g_sampleMap[slot].inUse)
         return !AudioSystem::IsVoicePlaying(g_sampleMap[slot].voiceID);
-    return TRUE;
+    return true;
 }
 
 //-----------------------------------------------------------------------------
@@ -289,7 +289,7 @@ void sound_SetSampleFreq(AUDIO_SAMPLE* psSample, SDWORD iFreq)
         AudioSystem::SetVoiceFrequency(g_sampleMap[slot].voiceID, iFreq);
 }
 
-void sound_SetSampleVol(AUDIO_SAMPLE* psSample, SDWORD iVol, BOOL bScale3D)
+void sound_SetSampleVol(AUDIO_SAMPLE* psSample, SDWORD iVol, bool bScale3D)
 {
     if (!psSample || psSample->iSample < 0)
         return;
@@ -313,7 +313,7 @@ int sound_GetNumSamples(void)
     return g_numSamples;
 }
 
-BOOL sound_QueueSamplePlaying(void)
+bool sound_QueueSamplePlaying(void)
 {
     return AudioSystem::IsQueuePlaying();
 }
@@ -395,10 +395,10 @@ void sound_Update(void)
 // Streaming (not implemented)
 //-----------------------------------------------------------------------------
 
-BOOL sound_PlayStream(AUDIO_SAMPLE* psSample, const char szFileName[], SDWORD iVol)
+bool sound_PlayStream(AUDIO_SAMPLE* psSample, const char szFileName[], SDWORD iVol)
 {
     DebugTrace("sound_PlayStream: not implemented\n");
-    return FALSE;
+    return false;
 }
 
 //-----------------------------------------------------------------------------

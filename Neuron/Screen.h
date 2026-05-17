@@ -20,7 +20,7 @@ D3DFORMAT screenGetBackBufferFormat(void);
 D3DFORMAT screenGetDepthFormat(void);
 
 /* Flip back and front buffers (Present) */
-void screenFlip(BOOL clearBackBuffer);
+void screenFlip(bool clearBackBuffer);
 
 /* backDrop */
 void screen_SetBackDrop(UWORD* newBackDropBmp, UDWORD width, UDWORD height);
@@ -56,6 +56,6 @@ UDWORD screenGetCacheColour(uint8_t red, uint8_t green, uint8_t blue);
 void screenClear(D3DCOLOR color);
 
 /* Test cooperative level and handle device lost */
-BOOL screenTestCooperativeLevel(void);
+bool screenTestCooperativeLevel(void);
 
 #endif

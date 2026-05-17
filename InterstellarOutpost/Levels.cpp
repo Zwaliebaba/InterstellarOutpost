@@ -31,13 +31,13 @@ LEVEL_DATASET sSingleWRF;
 SDWORD levelLoadType;
 
 // initialise the level system
-BOOL levInitialize(void)
+bool levInitialize(void)
 {
   psLevels = nullptr;
   psBaseData = nullptr;
   psCurrLevel = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 SDWORD getLevelLoadType(void) { return levelLoadType; }
@@ -58,17 +58,17 @@ void levShutDown(void)
 }
 
 // find the level dataset
-BOOL levFindDataSet(const char* pName, LEVEL_DATASET** ppsDataSet)
+bool levFindDataSet(const char* pName, LEVEL_DATASET** ppsDataSet)
 {
   for (LEVEL_DATASET* psNewLevel = psLevels; psNewLevel; psNewLevel = psNewLevel->psNext)
     if (psNewLevel->pName != nullptr)
       if (strcmp(psNewLevel->pName, pName) == 0)
       {
         *ppsDataSet = psNewLevel;
-        return TRUE;
+        return true;
       }
 
-  return FALSE;
+  return false;
 }
 
 // map a JSON "kind" string to a level dataset type; returns false if unknown
@@ -100,7 +100,7 @@ static bool levNeedsDataset(SWORD type)
 }
 
 // parse a level description data file (JSON)
-BOOL levParse(const std::wstring& levelData)
+bool levParse(const std::wstring& levelData)
 {
   JsonValue root;
   std::wstring error;
@@ -215,17 +215,17 @@ BOOL levParse(const std::wstring& levelData)
       Fatal("levParse: no data files for {}", name);
   }
 
-  return TRUE;
+  return true;
 }
 
 // free the data for the current mission
-BOOL levReleaseMissionData(void)
+bool levReleaseMissionData(void)
 {
   // release old data if any was loaded
   if (psCurrLevel != nullptr)
   {
     if (!stageThreeShutDown())
-      return FALSE;
+      return false;
 
 
     // free up the old data
@@ -234,7 +234,7 @@ BOOL levReleaseMissionData(void)
       {
         if (psCurrLevel->psBaseData == nullptr)
           if (!stageTwoShutDown())
-            return FALSE;
+            return false;
       }
       else// if (psCurrLevel->apDataFiles[i])
         resReleaseBlockData(i + CURRENT_DATAID);
@@ -242,22 +242,22 @@ BOOL levReleaseMissionData(void)
     //#endif
   }
 
-  return TRUE;
+  return true;
 }
 
 // free the currently loaded dataset
-BOOL levReleaseAll(void)
+bool levReleaseAll(void)
 {
   // release old data if any was loaded
   if (psCurrLevel != nullptr)
   {
     if (!levReleaseMissionData())
-      return FALSE;
+      return false;
 
     // release the game data
     if (psCurrLevel->psBaseData != nullptr)
       if (!stageTwoShutDown())
-        return FALSE;
+        return false;
 
     if (psCurrLevel->psBaseData)
       for (SDWORD i = LEVEL_MAXFILES - 1; i >= 0; i--)
@@ -265,17 +265,17 @@ BOOL levReleaseAll(void)
           resReleaseBlockData(i);
 
     if (!stageOneShutDown())
-      return FALSE;
+      return false;
 
   }
 
   psCurrLevel = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 // load up a single wrf file
-BOOL levLoadSingleWRF(const char* pName)
+bool levLoadSingleWRF(const char* pName)
 {
   // free the old data
   levReleaseAll();
@@ -286,23 +286,23 @@ BOOL levLoadSingleWRF(const char* pName)
 
   // load up the WRF
   if (!stageOneInitialize())
-    return FALSE;
+    return false;
   // load the data
   DebugTrace("Loading {} ...\n", pName);
   if (!resLoad(pName, 0, DisplayBuffer, displayBufferSize))
-    return FALSE;
+    return false;
 
 
   if (!stageThreeInitialize())
-    return FALSE;
+    return false;
 
   psCurrLevel = &sSingleWRF;
 
-  return TRUE;
+  return true;
 }
 
 // load up the base data set for a level (used by savegames)
-BOOL levLoadBaseData(const char* pName)
+bool levLoadBaseData(const char* pName)
 {
   LEVEL_DATASET* psNewLevel;
 
@@ -312,7 +312,7 @@ BOOL levLoadBaseData(const char* pName)
   if (!levFindDataSet(pName, &psNewLevel))
   {
     Fatal("levLoadBaseData: couldn't find level data");
-    return FALSE;
+    return false;
   }
 
   if (psNewLevel->type != LDS_CAMSTART && psNewLevel->type != LDS_MKEEP
@@ -322,7 +322,7 @@ BOOL levLoadBaseData(const char* pName)
   )
   {
     Fatal("levLoadBaseData: incorect level type");
-    return FALSE;
+    return false;
   }
 
   // clear all the old data
@@ -332,7 +332,7 @@ BOOL levLoadBaseData(const char* pName)
 
   // initialise
   if (!stageOneInitialize())
-    return FALSE;
+    return false;
 
   // load up the base dataset
   LEVEL_DATASET* psBaseData = psNewLevel->psBaseData;
@@ -342,18 +342,18 @@ BOOL levLoadBaseData(const char* pName)
       // load the data
       DebugTrace("Loading {} ...\n", psBaseData->apDataFiles[i]);
       if (!resLoad(psBaseData->apDataFiles[i], i, DisplayBuffer, displayBufferSize))
-        return FALSE;
+        return false;
     }
 
   psCurrLevel = psNewLevel;
 
-  return TRUE;
+  return true;
 }
 
 const char* getLevelName(void) { return currentLevelName; }
 
 // load up the data for a level
-BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
+bool levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
 {
   LEVEL_DATASET* psNewLevel,* psBaseData;
   SDWORD i;
@@ -372,10 +372,10 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
   /* Keep a copy of the present level name */
   strcpy(currentLevelName, pName);
 
-  BOOL bCamChangeSaveGame = FALSE;
+  bool bCamChangeSaveGame = false;
   if (pSaveName && saveType == GTYPE_SAVE_START)
     if (psNewLevel->psChange != nullptr)
-      bCamChangeSaveGame = TRUE;
+      bCamChangeSaveGame = true;
 
   // select the change dataset if there is one
   LEVEL_DATASET* psChangeLevel = nullptr;
@@ -423,15 +423,15 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
   {
     DBP0("levLoadData: reseting old mission data\n");
     if (!gameReset())
-      return FALSE;
+      return false;
     if (!levReleaseMissionData())
-      return FALSE;
+      return false;
   }
 
   // need to free the current map and droids etc for a save game
   if (psBaseData == nullptr && pSaveName != nullptr)
     if (!saveGameReset())
-      return FALSE;
+      return false;
 
   // basic game data is loaded in the game heap
   DBP0("levLoadData: Setting game heap\n");
@@ -442,7 +442,7 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
   {
     DBP0("levLoadData: reset game heap\n");
     if (!stageOneInitialize())
-      return FALSE;
+      return false;
   }
 
   // load up a base dataset if necessary
@@ -455,13 +455,13 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
         // load the data
         DebugTrace("Loading {} ...\n", psBaseData->apDataFiles[i]);
         if (!resLoad(psBaseData->apDataFiles[i], i, DisplayBuffer, displayBufferSize))
-          return FALSE;
+          return false;
       }
   }
 #ifndef COVERMOUNT
   if (psNewLevel->type == LDS_CAMCHANGE)
     if (!campaignReset())
-      return FALSE;
+      return false;
 #endif
   if (psNewLevel->game == -1)  //no .gam file to load - BETWEEN missions (for Editor games only)
   {
@@ -474,7 +474,7 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
     {
       if (psBaseData != nullptr)
         if (!stageTwoInitialize())
-          return FALSE;
+          return false;
 
       DBP0("levLoadData: setting map heap\n");
 
@@ -483,25 +483,25 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
       {
         DBP0("levLoadData: init mission stuff\n");
         if (!startMissionSave(psNewLevel->type))
-          return FALSE;
+          return false;
 
         DBP0("levLoadData: dataSetSaveFlag\n");
         dataSetSaveFlag();
       }
 
       DBP0(("levLoadData: loading savegame: %s\n", pSaveName));
-      if (!loadGame(pSaveName, FALSE, TRUE,TRUE))
-        return FALSE;
+      if (!loadGame(pSaveName, false, true,true))
+        return false;
 
       if (!newMapInitialize())
-        return FALSE;
+        return false;
     }
 
     if (pSaveName == nullptr || saveType == GTYPE_SAVE_START)
     {
       DBP0("levLoadData: start mission - no .gam\n");
       if (!startMission(psNewLevel->type, nullptr))
-        return FALSE;
+        return false;
     }
 
     DBP0("levLoadData: setting mission heap\n");
@@ -515,16 +515,16 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
     {
       if (psBaseData != nullptr)
         if (!stageTwoInitialize())
-          return FALSE;
+          return false;
 
       DBP0("levLoadData: setting map heap\n");
 
       DBP0(("levLoadData: loading savegame: %s\n", pSaveName));
-      if (!loadGame(pSaveName, FALSE, TRUE,TRUE))
-        return FALSE;
+      if (!loadGame(pSaveName, false, true,true))
+        return false;
 
       if (!campaignReset())
-        return FALSE;
+        return false;
     }
   }
 
@@ -538,7 +538,7 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
       {
         iV_Reset(); 
         if (!stageTwoInitialize())
-          return FALSE;
+          return false;
 
         DBP0("levLoadData: setting map heap\n");
       }
@@ -564,15 +564,15 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
         {
           DBP0("levLoadData: init mission stuff\n");
           if (!startMissionSave(psNewLevel->type))
-            return FALSE;
+            return false;
 
           DBP0("levLoadData: dataSetSaveFlag\n");
           dataSetSaveFlag();
         }
 
         DBP0(("levLoadData: loading save game %s\n", pSaveName));
-        if (!loadGame(pSaveName, FALSE, TRUE,TRUE))
-          return FALSE;
+        if (!loadGame(pSaveName, false, true,true))
+          return false;
       }
 
       if (pSaveName == nullptr || saveType == GTYPE_SAVE_START)
@@ -584,45 +584,45 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
           case LDS_COMPLETE:
           case LDS_CAMSTART: DebugTrace("COMPLETE / CAMSTART\n");
             if (!startMission(LDS_CAMSTART, psNewLevel->apDataFiles[i]))
-              return FALSE;
+              return false;
             break;
           case LDS_BETWEEN: DebugTrace("BETWEEN\n");
             if (!startMission(LDS_BETWEEN, psNewLevel->apDataFiles[i]))
-              return FALSE;
+              return false;
             break;
 
           case LDS_MKEEP: DebugTrace("MKEEP\n");
             if (!startMission(LDS_MKEEP, psNewLevel->apDataFiles[i]))
-              return FALSE;
+              return false;
             break;
 #ifndef COVERMOUNT
           case LDS_CAMCHANGE: DebugTrace("CAMCHANGE\n");
             if (!startMission(LDS_CAMCHANGE, psNewLevel->apDataFiles[i]))
-              return FALSE;
+              return false;
             break;
 
           case LDS_EXPAND: DebugTrace("EXPAND\n");
             if (!startMission(LDS_EXPAND, psNewLevel->apDataFiles[i]))
-              return FALSE;
+              return false;
             break;
           case LDS_EXPAND_LIMBO: DebugTrace("EXPAND_LIMBO\n");
             if (!startMission(LDS_EXPAND_LIMBO, psNewLevel->apDataFiles[i]))
-              return FALSE;
+              return false;
             break;
 
           case LDS_MCLEAR: DebugTrace("MCLEAR\n");
             if (!startMission(LDS_MCLEAR, psNewLevel->apDataFiles[i]))
-              return FALSE;
+              return false;
             break;
           case LDS_MKEEP_LIMBO: DebugTrace("MKEEP_LIMBO\n");
             if (!startMission(LDS_MKEEP_LIMBO, psNewLevel->apDataFiles[i]))
-              return FALSE;
+              return false;
             break;
 #endif
           default: ASSERT_TEXT(psNewLevel->type >= MULTI_TYPE_START, "levLoadData: Unexpected mission type");
             DebugTrace("MULTIPLAYER\n");
             if (!startMission(LDS_CAMSTART, psNewLevel->apDataFiles[i]))
-              return FALSE;
+              return false;
             break;
         }
       }
@@ -634,14 +634,14 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
 #endif
       )
         if (!newMapInitialize())
-          return FALSE;
+          return false;
     }
     else if (psNewLevel->apDataFiles[i])
     {
       // load the data
       DebugTrace("Loading {} ...\n", psNewLevel->apDataFiles[i]);
       if (!resLoad(psNewLevel->apDataFiles[i], i + CURRENT_DATAID, DisplayBuffer, displayBufferSize))
-        return FALSE;
+        return false;
     }
 
   dataClearSaveFlag();
@@ -650,7 +650,7 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
   if (pSaveName != nullptr)
     //load MidMission Extras
     if (!loadMissionExtras(pSaveName, psNewLevel->type))
-      return FALSE;
+      return false;
 
   if (pSaveName != nullptr && saveType == GTYPE_SAVE_MIDMISSION)
   {
@@ -658,11 +658,11 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
     // load the event system state here for a save game
     DBP0("levLoadData: loading script system state\n");
     if (!loadScriptState(pSaveName))
-      return FALSE;
+      return false;
   }
 
   if (!stageThreeInitialize())
-    return FALSE;
+    return false;
 
   //want to test with release build too
   //#ifdef _DEBUG
@@ -678,5 +678,5 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
   else
     psCurrLevel = psChangeLevel;
 
-  return TRUE;
+  return true;
 }

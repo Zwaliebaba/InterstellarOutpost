@@ -57,7 +57,7 @@ SDWORD loopStateChanges;
  * local variables
  */
 
-static BOOL paused = FALSE;
+static bool paused = false;
 static SDWORD clearCount = 0;
 
 //holds which pause is valid at any one time
@@ -77,7 +77,7 @@ static UDWORD numTransporterDroids[MAX_PLAYERS];
 static UDWORD numCommandDroids[MAX_PLAYERS];
 static UDWORD numConstructorDroids[MAX_PLAYERS];
 // flag to signal a quick exit from the game
-static BOOL fastExit;
+static bool fastExit;
 static SDWORD videoMode;
 
 static SDWORD g_iGlobalVol;
@@ -89,24 +89,24 @@ SDWORD nextMissionType = LDS_NONE;//MISSION_NONE;
 
 /* Force 3D display */
 UDWORD mcTime;
-BOOL display3D = TRUE;
-extern BOOL godMode;
+bool display3D = true;
+extern bool godMode;
 
-BOOL gamePaused(void);
-void setGamePauseStatus(BOOL val);
-void setGameUpdatePause(BOOL state);
-void setAudioPause(BOOL state);
-void setScriptPause(BOOL state);
-void setScrollPause(BOOL state);
+bool gamePaused(void);
+void setGamePauseStatus(bool val);
+void setGameUpdatePause(bool state);
+void setAudioPause(bool state);
+void setScriptPause(bool state);
+void setScrollPause(bool state);
 
 // signal a fast exit from the game
-void loopFastExit(void) { fastExit = TRUE; }
+void loopFastExit(void) { fastExit = true; }
 
 /* The main game loop */
 GAMECODE gameLoop(void)
 {
   UDWORD i, widgval;
-  BOOL quitting = FALSE;
+  bool quitting = false;
   INT_RETVAL intRetVal;
   ClearMode clearMode;
 
@@ -116,7 +116,7 @@ GAMECODE gameLoop(void)
     clearMode = ClearMode::Fog;//screen clear to fog colour D3D
     if (loopMissionState == LMS_SAVECONTINUE)
     {
-      Renderer::SetFogEnabled(FALSE);
+      Renderer::SetFogEnabled(false);
       clearMode = ClearMode::Black;
     }
   }
@@ -125,7 +125,7 @@ GAMECODE gameLoop(void)
   Renderer::Present(clearMode);//gameloopflip
   //JPS 24 feb???
 
-  fastExit = FALSE;
+  fastExit = false;
 
   Renderer::BeginFrame();
 
@@ -211,12 +211,12 @@ GAMECODE gameLoop(void)
         updatePlayerPower(i);
 
         //this is a check cos there is a problem with the power but not sure where!!
-        powerCheck(TRUE, static_cast<uint8_t>(i));
+        powerCheck(true, static_cast<uint8_t>(i));
 
         //set the flag for each player
         //setPowerGenExists(FALSE, i);
-        setHQExists(FALSE, i);
-        setSatUplinkExists(FALSE, i);
+        setHQExists(false, i);
+        setSatUplinkExists(false, i);
 
         numCommandDroids[i] = 0;
         numConstructorDroids[i] = 0;
@@ -291,7 +291,7 @@ GAMECODE gameLoop(void)
 
         /*set this up AFTER droidUpdate so that if trying to building a 
         new one, we know whether one exists already*/
-        setLasSatExists(FALSE, i);
+        setLasSatExists(false, i);
         std::vector<STRUCTURE*> structSnapshot(apsStructLists[i].begin(), apsStructLists[i].end());
         for (STRUCTURE* psCBuilding : structSnapshot)
         {
@@ -303,27 +303,27 @@ GAMECODE gameLoop(void)
             setPowerGenExists(TRUE, i);
           }*/
           if (psCBuilding->pStructureType->type == REF_HQ && psCBuilding->status == SS_BUILT)
-            setHQExists(TRUE, i);
+            setHQExists(true, i);
           if (psCBuilding->pStructureType->type == REF_SAT_UPLINK && psCBuilding->status == SS_BUILT)
-            setSatUplinkExists(TRUE, i);
+            setSatUplinkExists(true, i);
           //don't wait for the Las Sat to be built - can't build another if one is partially built
           if (asWeaponStats[psCBuilding->asWeaps[0].nStat].weaponSubClass == WSC_LAS_SAT)
-            setLasSatExists(TRUE, i);
+            setLasSatExists(true, i);
         }
         std::vector<STRUCTURE*> missionStructSnapshot(mission.apsStructLists[i].begin(), mission.apsStructLists[i].end());
         for (STRUCTURE* psCBuilding : missionStructSnapshot)
         {
           missionStructureUpdate(psCBuilding);
           if (psCBuilding->pStructureType->type == REF_HQ && psCBuilding->status == SS_BUILT)
-            setHQExists(TRUE, i);
+            setHQExists(true, i);
           if (psCBuilding->pStructureType->type == REF_SAT_UPLINK && psCBuilding->status == SS_BUILT)
-            setSatUplinkExists(TRUE, i);
+            setSatUplinkExists(true, i);
           //don't wait for the Las Sat to be built - can't build another if one is partially built
           if (asWeaponStats[psCBuilding->asWeaps[0].nStat].weaponSubClass == WSC_LAS_SAT)
-            setLasSatExists(TRUE, i);
+            setLasSatExists(true, i);
         }
         //this is a check cos there is a problem with the power but not sure where!!
-        powerCheck(FALSE, static_cast<uint8_t>(i));
+        powerCheck(false, static_cast<uint8_t>(i));
       }
 
       pwrcUpdate();
@@ -378,8 +378,8 @@ GAMECODE gameLoop(void)
   {
     //quitting from the game to the front end
     //so get a new backdrop
-    quitting = TRUE;
-    pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
+    quitting = true;
+    pie_LoadBackDrop(SCREEN_RANDOMBDROP,false);
   }
     if (!quitting)
     {
@@ -430,18 +430,18 @@ GAMECODE gameLoop(void)
       //			if(widgetsOn || forceWidgetsOn)
       //			{
       Renderer::SetDepthMode(DepthMode::AlwaysWrite);
-      Renderer::SetFogEnabled(FALSE);
+      Renderer::SetFogEnabled(false);
 
       if (bMultiPlayer)
         if (bDisplayMultiJoiningStatus)
         {
           intDisplayMultiJoiningStatus(bDisplayMultiJoiningStatus);
-          setWidgetsStatus(FALSE);
+          setWidgetsStatus(false);
         }
       if (getWidgetsStatus())
         intDisplayWidgets();
       Renderer::SetDepthMode(DepthMode::TestAndWrite);
-      Renderer::SetFogEnabled(TRUE);
+      Renderer::SetFogEnabled(true);
     }
 
   DBP1(("loop: key presses\n"));
@@ -456,7 +456,7 @@ GAMECODE gameLoop(void)
     clearMode = ClearMode::Fog;//screen clear to fog colour D3D
     if (loopMissionState == LMS_SAVECONTINUE)
     {
-      Renderer::SetFogEnabled(FALSE);
+      Renderer::SetFogEnabled(false);
       clearMode = ClearMode::Black;
     }
   }
@@ -471,7 +471,7 @@ GAMECODE gameLoop(void)
   {
     case LMS_CLEAROBJECTS:
       missionDestroyObjects();
-      setScriptPause(TRUE);
+      setScriptPause(true);
       loopMissionState = LMS_SETUPMISSION;
       break;
 
@@ -479,7 +479,7 @@ GAMECODE gameLoop(void)
       // default
       break;
     case LMS_SETUPMISSION:
-      setScriptPause(FALSE);
+      setScriptPause(false);
       if (!setUpMission(nextMissionType))
         return GAMECODE_QUITGAME;
       break;
@@ -501,14 +501,14 @@ GAMECODE gameLoop(void)
 
   if (fastExit)
   {
-    Renderer::SetFogEnabled(FALSE);
+    Renderer::SetFogEnabled(false);
     Renderer::Present(ClearMode::Black);//gameloopflip
     Renderer::Present(ClearMode::Black);//gameloopflip
     return GAMECODE_FASTEXIT;
   }
   if (quitting)
   {
-    Renderer::SetFogEnabled(FALSE);
+    Renderer::SetFogEnabled(false);
     Renderer::Present(ClearMode::Black);//gameloopflip
     Renderer::Present(ClearMode::Black);//gameloopflip
     return GAMECODE_QUITGAME;
@@ -517,17 +517,17 @@ GAMECODE gameLoop(void)
   return GAMECODE_CONTINUE;
 }
 
-BOOL gamePaused(void) { return (paused); }
+bool gamePaused(void) { return (paused); }
 
-void setGamePauseStatus(BOOL val) { paused = val; }
+void setGamePauseStatus(bool val) { paused = val; }
 
-BOOL gameUpdatePaused(void) { return pauseState.gameUpdatePause; }
-BOOL audioPaused(void) { return pauseState.audioPause; }
-BOOL scriptPaused(void) { return pauseState.scriptPause; }
-BOOL scrollPaused(void) { return pauseState.scrollPause; }
-BOOL consolePaused(void) { return pauseState.consolePause; }
+bool gameUpdatePaused(void) { return pauseState.gameUpdatePause; }
+bool audioPaused(void) { return pauseState.audioPause; }
+bool scriptPaused(void) { return pauseState.scriptPause; }
+bool scrollPaused(void) { return pauseState.scrollPause; }
+bool consolePaused(void) { return pauseState.consolePause; }
 
-void setGameUpdatePause(BOOL state)
+void setGameUpdatePause(bool state)
 {
   pauseState.gameUpdatePause = state;
   if (state)
@@ -536,13 +536,13 @@ void setGameUpdatePause(BOOL state)
     screen_StopBackDrop();
 }
 
-void setAudioPause(BOOL state) { pauseState.audioPause = state; }
-void setScriptPause(BOOL state) { pauseState.scriptPause = state; }
-void setScrollPause(BOOL state) { pauseState.scrollPause = state; }
-void setConsolePause(BOOL state) { pauseState.consolePause = state; }
+void setAudioPause(bool state) { pauseState.audioPause = state; }
+void setScriptPause(bool state) { pauseState.scriptPause = state; }
+void setScrollPause(bool state) { pauseState.scrollPause = state; }
+void setConsolePause(bool state) { pauseState.consolePause = state; }
 
 //set all the pause states to the state value
-void setAllPauseStates(BOOL state)
+void setAllPauseStates(bool state)
 {
   setGameUpdatePause(state);
   setAudioPause(state);

@@ -2,7 +2,7 @@
  * keyedit.h
  */
 
-BOOL runKeyMapEditor(void);
-BOOL startKeyMapEditor(BOOL first);
-BOOL saveKeyMap(void);
-BOOL loadKeyMap(void);
+bool runKeyMapEditor(void);
+bool startKeyMapEditor(bool first);
+bool saveKeyMap(void);
+bool loadKeyMap(void);

@@ -75,22 +75,22 @@ static SDWORD rayPlayer;				// The player the ray is being cast for
 static SDWORD startH;					// The height at the view point
 static SDWORD currG;					// The current obscuring gradient
 static SDWORD lastH, lastD;			// The last height and distance
-static BOOL rayStart;				// Whether this is the first point on the ray
+static bool rayStart;				// Whether this is the first point on the ray
 static SDWORD tarDist;				// The distance to the ray target
-static BOOL blockingWall;			// Whether walls block line of sight
+static bool blockingWall;			// Whether walls block line of sight
 static SDWORD finalX, finalY;			// The final tile of the ray cast
 static SDWORD numWalls;				// Whether the LOS has hit a wall
 static SDWORD wallX, wallY;			// the position of a wall if it is on the LOS
 
 // initialise the visibility stuff
-BOOL visInitialize(void)
+bool visInitialize(void)
 {
   visLevelIncAcc = MAKEFRACT(0);
   visLevelDecAcc = MAKEFRACT(0);
   visLevelInc = 0;
   visLevelDec = 0;
 
-  return TRUE;
+  return true;
 }
 
 // update the visibility change levels
@@ -120,7 +120,7 @@ static SDWORD visObjRadius(BASE_OBJECT* psObject)
     case OBJ_FEATURE:
       radius = psObject->sDisplay.imd->radius;
       break;
-    default: ASSERT_TEXT(FALSE,"visObjRadius: unknown object type");
+    default: ASSERT_TEXT(false,"visObjRadius: unknown object type");
       radius = 0;
       break;
   }
@@ -144,7 +144,7 @@ static SDWORD visObjHeight(BASE_OBJECT* psObject)
     case OBJ_FEATURE:
       height = psObject->sDisplay.imd->ymax;
       break;
-    default: ASSERT_TEXT(FALSE,"visObjHeight: unknown object type");
+    default: ASSERT_TEXT(false,"visObjHeight: unknown object type");
       height = 0;
       break;
   }
@@ -153,7 +153,7 @@ static SDWORD visObjHeight(BASE_OBJECT* psObject)
 }
 
 /* The terrain revealing ray callback */
-static BOOL rayTerrainCallback(SDWORD x, SDWORD y, SDWORD dist)
+static bool rayTerrainCallback(SDWORD x, SDWORD y, SDWORD dist)
 {
   SDWORD newH, newG;		// The new gradient
   MAPTILE* psTile;
@@ -198,11 +198,11 @@ static BOOL rayTerrainCallback(SDWORD x, SDWORD y, SDWORD dist)
 
   }
 
-  return TRUE;
+  return true;
 }
 
 /* The los ray callback */
-static BOOL rayLOSCallback(SDWORD x, SDWORD y, SDWORD dist)
+static bool rayLOSCallback(SDWORD x, SDWORD y, SDWORD dist)
 {
   SDWORD newG;		// The new gradient
 
@@ -223,7 +223,7 @@ static BOOL rayLOSCallback(SDWORD x, SDWORD y, SDWORD dist)
   distSq = dist * dist;
 
   if (rayStart)
-    rayStart = FALSE;
+    rayStart = false;
   else
   {
     // see if the ray hit an object on the last tile
@@ -242,7 +242,7 @@ static BOOL rayLOSCallback(SDWORD x, SDWORD y, SDWORD dist)
 
   // See if the ray has reached the target
   if (distSq >= tarDist)
-    return FALSE;
+    return false;
   // Store the height at this tile for next time round
 
 
@@ -268,7 +268,7 @@ static BOOL rayLOSCallback(SDWORD x, SDWORD y, SDWORD dist)
     lastH = map_Height(static_cast<UDWORD>(x), static_cast<UDWORD>(y));
   lastD = dist;
 
-  return TRUE;
+  return true;
 }
 
 #define VTRAYSTEP	(NUM_RAYS/120)
@@ -285,7 +285,7 @@ void visTilesUpdateLoadSpread(void)
 
 #define	DUPF_SCANTERRAIN 0x01
 
-BOOL visTilesPending(BASE_OBJECT* psObj)
+bool visTilesPending(BASE_OBJECT* psObj)
 {
   ASSERT_TEXT(psObj->type == OBJ_DROID,"visTilesPending : Only implemented for droids");
 
@@ -293,7 +293,7 @@ BOOL visTilesPending(BASE_OBJECT* psObj)
 }
 
 /* Check which tiles can be seen by an object */
-void visTilesUpdate(BASE_OBJECT* psObj, BOOL SpreadLoad)
+void visTilesUpdate(BASE_OBJECT* psObj, bool SpreadLoad)
 {
   SDWORD range;
   SDWORD ray;
@@ -305,7 +305,7 @@ void visTilesUpdate(BASE_OBJECT* psObj, BOOL SpreadLoad)
       range = ((DROID*)psObj)->sensorRange;
       break;
     case OBJ_STRUCTURE:	// Only done when structure initialy built.
-      ASSERT_TEXT(SpreadLoad == FALSE,"visTilesUpdate : Can only spread load for droids");	// can't spread load for structures.
+      ASSERT_TEXT(SpreadLoad == false,"visTilesUpdate : Can only spread load for droids");	// can't spread load for structures.
       range = ((STRUCTURE*)psObj)->sensorRange;
       break;
     default: Fatal("visTilesUpdate: visibility checking is only implemented for" "units and structures");
@@ -377,7 +377,7 @@ void visTilesUpdate(BASE_OBJECT* psObj, BOOL SpreadLoad)
  * struckBlock controls whether structures block LOS
  */
 //BOOL visibleObjectBlock(BASE_OBJECT *psViewer, BASE_OBJECT *psTarget, BOOL structBlock)
-BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
+bool visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
 {
   SDWORD x, y, ray;
   SDWORD xdiff, ydiff, rangeSquared;
@@ -400,16 +400,16 @@ BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
 
     // a structure that is being built cannot see anything
       if (psStruct->status != SS_BUILT)
-        return FALSE;
+        return false;
 
       if ((psStruct->pStructureType->type == REF_WALL) || (psStruct->pStructureType->type == REF_WALLCORNER))
-        return FALSE;
+        return false;
 
       if ((structCBSensor((STRUCTURE*)psViewer) || structVTOLCBSensor((STRUCTURE*)psViewer)) && ((STRUCTURE*)psViewer)->psTarget == psTarget)
         // if a unit is targetted by a counter battery sensor
         // it is automatically seen
 
-        return TRUE;
+        return true;
 
       range = ((STRUCTURE*)psViewer)->sensorRange;
       senPower = ((STRUCTURE*)psViewer)->sensorPower;
@@ -421,7 +421,7 @@ BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
 
       break;
     default: Fatal("visibleObject: visibility checking is only implemented for" "units and structures");
-      return FALSE;
+      return false;
       break;
   }
 
@@ -464,7 +464,7 @@ BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
     xdiff = -xdiff;
   if (xdiff > range)
     // too far away, reject
-    return FALSE;
+    return false;
 
   y = static_cast<SDWORD>(psViewer->y);
   ydiff = y - static_cast<SDWORD>(psTarget->y);
@@ -472,23 +472,23 @@ BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
     ydiff = -ydiff;
   if (ydiff > range)
     // too far away, reject
-    return FALSE;
+    return false;
 
   rangeSquared = xdiff * xdiff + ydiff * ydiff;
   if (rangeSquared > (range * range))
     /* Out of sensor range */
-    return FALSE;
+    return false;
 
   if (rangeSquared == 0)
     // Should never be on top of each other, but ...
-    return TRUE;
+    return true;
 
   // initialise the callback variables
   startH = psViewer->z;
   startH += visObjHeight(psViewer);
   currG = -UBYTE_MAX * GRAD_MUL * ELEVATION_SCALE;
   tarDist = rangeSquared;
-  rayStart = TRUE;
+  rayStart = true;
   currObj = 0;
   ray = NUM_RAYS - 1 - calcDirection(psViewer->x, psViewer->y, psTarget->x, psTarget->y);
   finalX = psTarget->x >> TILE_SHIFT;
@@ -515,27 +515,27 @@ BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
 }
 
 // Do visibility check, but with walls completely blocking LOS.
-BOOL visibleObjWallBlock(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
+bool visibleObjWallBlock(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
 {
-  BOOL result;
+  bool result;
 
-  blockingWall = TRUE;
+  blockingWall = true;
   result = visibleObject(psViewer, psTarget);
-  blockingWall = FALSE;
+  blockingWall = false;
 
   return result;
 }
 
 // Find the wall that is blocking LOS to a target (if any)
-BOOL visGetBlockingWall(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget, STRUCTURE** ppsWall)
+bool visGetBlockingWall(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget, STRUCTURE** ppsWall)
 {
   SDWORD tileX, tileY, player;
   STRUCTURE* psWall;
 
-  blockingWall = TRUE;
+  blockingWall = true;
   numWalls = 0;
   visibleObject(psViewer, psTarget);
-  blockingWall = FALSE;
+  blockingWall = false;
 
   // see if there was a wall in the way
   psWall = nullptr;
@@ -627,7 +627,7 @@ void processVisibility(BASE_OBJECT* psObj)
   UDWORD i, maxPower, ecmPoints;
   //	UDWORD		currPower;
   ECM_STATS* psECMStats;
-  BOOL prevVis[MAX_PLAYERS], currVis[MAX_PLAYERS];
+  bool prevVis[MAX_PLAYERS], currVis[MAX_PLAYERS];
   //	SDWORD		maxSensor[MAX_PLAYERS];
   SDWORD visLevel;
   //	SDWORD		powerRatio;
@@ -678,13 +678,13 @@ void processVisibility(BASE_OBJECT* psObj)
     prevVis[i] = psObj->visible[i] != 0;
   if (psObj->type == OBJ_DROID)
   {
-    memset(currVis, 0, sizeof(BOOL) * MAX_PLAYERS);
+    memset(currVis, 0, sizeof(bool) * MAX_PLAYERS);
 
     // one can trivially see oneself
-    currVis[psObj->player] = TRUE;
+    currVis[psObj->player] = true;
   }
   else
-    memcpy(currVis, prevVis, sizeof(BOOL) * MAX_PLAYERS);
+    memcpy(currVis, prevVis, sizeof(bool) * MAX_PLAYERS);
 
   // get all the objects from the grid the droid is in
 
@@ -695,13 +695,13 @@ void processVisibility(BASE_OBJECT* psObj)
     for (player = 0; player < MAX_PLAYERS; player++)
       if (player != psObj->player)
         if (aiCheckAlliances(player, psObj->player))
-          currVis[player] = TRUE;
+          currVis[player] = true;
 
   //if a player has a SAT_UPLINK structure, they can see everything!
   for (player = 0; player < MAX_PLAYERS; player++)
     if (getSatUplinkExists(player))
     {
-      currVis[player] = TRUE;
+      currVis[player] = true;
       if (psObj->visible[player] == 0)
         psObj->visible[player] = 1;
     }
@@ -713,7 +713,7 @@ void processVisibility(BASE_OBJECT* psObj)
     if ((psViewer->type != OBJ_FEATURE) && !currVis[psViewer->player] && visibleObject(psViewer, psObj))
     {
       // Tell system that this side can see this object 
-      currVis[psViewer->player] = TRUE;
+      currVis[psViewer->player] = true;
       if (!prevVis[psViewer->player])
       {
         if (psObj->visible[psViewer->player] == 0)
@@ -730,7 +730,7 @@ void processVisibility(BASE_OBJECT* psObj)
     for (player = 0; player < MAX_PLAYERS; player++)
       for (ally = 0; ally < MAX_PLAYERS; ally ++)
         if (currVis[player] && aiCheckAlliances(player, ally))
-          currVis[ally] = TRUE;
+          currVis[ally] = true;
 
   // update the visibility levels
   for (i = 0; i < MAX_PLAYERS; i++)
@@ -779,7 +779,7 @@ void processVisibility(BASE_OBJECT* psObj)
     if (((FEATURE*)psObj)->psStats->subType == FEAT_OIL_RESOURCE)
       if (!TILE_HAS_STRUCTURE(mapTile(psObj->x >> TILE_SHIFT, psObj->y >> TILE_SHIFT)))
       {
-        psMessage = addMessage(MSG_PROXIMITY, TRUE, selectedPlayer);
+        psMessage = addMessage(MSG_PROXIMITY, true, selectedPlayer);
         if (psMessage)
           psMessage->pViewData = (MSG_VIEWDATA*)psObj;
         if (!bInTutorial)
@@ -789,7 +789,7 @@ void processVisibility(BASE_OBJECT* psObj)
 
     if (((FEATURE*)psObj)->psStats->subType == FEAT_GEN_ARTE)
     {
-      psMessage = addMessage(MSG_PROXIMITY, TRUE, selectedPlayer);
+      psMessage = addMessage(MSG_PROXIMITY, true, selectedPlayer);
       if (psMessage)
         psMessage->pViewData = (MSG_VIEWDATA*)psObj;
       if (!bInTutorial)
@@ -969,7 +969,7 @@ void visGetRayObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
 ////////////////////////////////////////////////////////////////////
 // alexl's sensor range.
 
-BOOL bDisplaySensorRange;
+bool bDisplaySensorRange;
 
 void startSensorDisplay()
 {
@@ -995,20 +995,20 @@ void startSensorDisplay()
     //		{
     //			startH = psDroid->z + visObjHeight((BASE_OBJECT*)psDroid);// initialise the callback variables //rayTerrainCallback
     //			currG = -UBYTE_MAX * GRAD_MUL;	// Cast the rays from the viewer	
-    visTilesUpdate((BASE_OBJECT*)psDroid,FALSE);
+    visTilesUpdate((BASE_OBJECT*)psDroid,false);
   //			rayCast(psDroid->x,psDroid->y,ray, range, rayTerrainCallback);
   //		}
   // structs.
   for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
     if (psStruct->pStructureType->type != REF_WALL && psStruct->pStructureType->type != REF_WALLCORNER)
-      visTilesUpdate((BASE_OBJECT*)psStruct,FALSE);
+      visTilesUpdate((BASE_OBJECT*)psStruct,false);
 
   // set the display flag for the tiledraw er.
-  bDisplaySensorRange = TRUE;
+  bDisplaySensorRange = true;
 }
 
 void stopSensorDisplay()
 {
   // set the display flag off.
-  bDisplaySensorRange = FALSE;
+  bDisplaySensorRange = false;
 }

@@ -9,9 +9,9 @@
 #include "ImgPageDef.h"
 
 /* Pass all the data loading functions to the framework library */
-BOOL dataInitLoadFuncs(void);
+bool dataInitLoadFuncs(void);
 
-BOOL dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData);
+bool dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData);
 void dataIMGPAGERelease(const void* pData);
 
 void dataSetSaveFlag(void);

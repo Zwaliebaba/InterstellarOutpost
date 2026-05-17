@@ -26,7 +26,7 @@ struct CONSOLE
   UDWORD topY;
   UDWORD width;
   UDWORD textDepth;
-  BOOL permanent;
+  bool permanent;
 };
 
 /* Definition of a message */
@@ -42,24 +42,24 @@ struct CONSOLE_MESSAGE
 extern char ConsoleString[MAX_CONSOLE_TMP_STRING_LENGTH];
 
 void consolePrintf(const char* layout, ...);
-BOOL addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType);
+bool addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType);
 void updateConsoleMessages(void);
 void initConsoleMessages(void);
 void setConsoleMessageDuration(UDWORD time);
 void removeTopConsoleMessage(void);
 void displayConsoleMessages(void);
 void flushConsoleMessages(void);
-void setConsoleBackdropStatus(BOOL state);
-void enableConsoleDisplay(BOOL state);
-BOOL getConsoleDisplayStatus(void);
+void setConsoleBackdropStatus(bool state);
+void enableConsoleDisplay(bool state);
+bool getConsoleDisplayStatus(void);
 void setDefaultConsoleJust(CONSOLE_TEXT_JUSTIFICATION defJ);
 void setConsoleSizePos(UDWORD x, UDWORD y, UDWORD width);
-void setConsolePermanence(BOOL state, BOOL bClearOld);
-BOOL mouseOverConsoleBox(void);
+void setConsolePermanence(bool state, bool bClearOld);
+bool mouseOverConsoleBox(void);
 UDWORD getNumberConsoleMessages(void);
 void setConsoleLineInfo(UDWORD vis);
 UDWORD getConsoleLineInfo(void);
-void permitNewConsoleMessages(BOOL allow);
+void permitNewConsoleMessages(bool allow);
 void toggleConsoleDrop(void);
 
 /* Basic wrapper to sprintf - allows convenient printf style game info to be displayed */

@@ -155,11 +155,11 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
 
   /* display the IMDs */
   if (IMDType == IMDTYPE_COMPONENT)
-    displayComponentButton(psResGraphic, &Rotation, &Position,TRUE, scale);
+    displayComponentButton(psResGraphic, &Rotation, &Position,true, scale);
   else if (IMDType == IMDTYPE_RESEARCH)
-    displayResearchButton(psResGraphic, &Rotation, &Position,TRUE, scale);
+    displayResearchButton(psResGraphic, &Rotation, &Position,true, scale);
   else if (IMDType == IMDTYPE_STRUCTURESTAT)
-    displayStructureStatButton((STRUCTURE_STATS*)psResGraphic, selectedPlayer, &Rotation, &Position,TRUE, scale);
+    displayStructureStatButton((STRUCTURE_STATS*)psResGraphic, selectedPlayer, &Rotation, &Position,true, scale);
   else
     Fatal("renderResearchToBuffer: Unknown PIEType");
 

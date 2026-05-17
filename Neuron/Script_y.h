@@ -1,7 +1,7 @@
 using YYSTYPE = union
 {
   /* Types returned by the lexer */
-  BOOL bval;
+  bool bval;
   /*	float			fval; */
   SDWORD ival;
   char* sval;

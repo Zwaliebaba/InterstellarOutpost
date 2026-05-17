@@ -22,7 +22,7 @@ extern FLAG_POSITION* apsFlagPosLists[MAX_PLAYERS];
 extern ObjectList<BASE_OBJECT> psDestroyedObj;
 
 /* Initialize the object heaps */
-BOOL objmemInitialize(void);
+bool objmemInitialize(void);
 
 /* Release the object heaps */
 void objmemShutdown(void);
@@ -31,7 +31,7 @@ void objmemShutdown(void);
 void objmemUpdate(void);
 
 /* Create a new droid */
-BOOL createDroid(UDWORD player, DROID** ppsNew);
+bool createDroid(UDWORD player, DROID** ppsNew);
 
 /* add the droid to the Droid Lists */
 void addDroid(DROID* psDroidToAdd, ObjectList<DROID> pList[MAX_PLAYERS]);
@@ -52,7 +52,7 @@ void freeAllMissionDroids(void);
 void freeAllLimboDroids(void);
 
 /* Create a new structure */
-BOOL createStruct(UDWORD player, STRUCTURE** ppsNew);
+bool createStruct(UDWORD player, STRUCTURE** ppsNew);
 
 /* add the structure to the Structure Lists */
 void addStructure(STRUCTURE* psStructToAdd);
@@ -67,7 +67,7 @@ void freeAllStructs(void);
 void removeStructureFromList(STRUCTURE* psStructToRemove, ObjectList<STRUCTURE> pList[MAX_PLAYERS]);
 
 /* Create a new Feature */
-BOOL createFeature(FEATURE** ppsNew);
+bool createFeature(FEATURE** ppsNew);
 
 /* add the feature to the Feature Lists */
 void addFeature(FEATURE* psFeatureToAdd);
@@ -79,7 +79,7 @@ void killFeature(FEATURE* psDel);
 void freeAllFeatures(void);
 
 /* Create a new Flag Position */
-BOOL createFlagPosition(FLAG_POSITION** ppsNew, UDWORD player);
+bool createFlagPosition(FLAG_POSITION** ppsNew, UDWORD player);
 /* add the Flag Position to the Flag Position Lists */
 void addFlagPosition(FLAG_POSITION* psFlagPosToAdd);
 /* Remove a Flag Position from the Lists */
@@ -89,13 +89,13 @@ void freeAllFlagPositions(void);
 void freeAllAssemblyPoints(void);
 
 /* Create a new Structure Functionality*/
-BOOL createStructFunc(FUNCTIONALITY** ppsNew);
+bool createStructFunc(FUNCTIONALITY** ppsNew);
 /*remove a structure Functionality from the heap*/
 void removeStructFunc(FUNCTIONALITY* psDel);
 
 // Find a base object from it's id
 BASE_OBJECT* getBaseObjFromId(UDWORD id);
-BOOL checkValidId(UDWORD id);
+bool checkValidId(UDWORD id);
 
 UDWORD getRepairIdFromFlag(FLAG_POSITION* psFlag);
 

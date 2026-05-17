@@ -12,14 +12,14 @@ extern UDWORD selectedPlayer;
 DROID* apsCmdDesignator[MAX_PLAYERS];
 
 // whether experience should be boosted due to a multi game
-BOOL bMultiExpBoost = FALSE;
+bool bMultiExpBoost = false;
 
 // Initialize the command droids
-BOOL cmdDroidInit(void)
+bool cmdDroidInit(void)
 {
   memset(apsCmdDesignator, 0, sizeof(DROID*) * MAX_PLAYERS);
 
-  return TRUE;
+  return true;
 }
 
 // ShutDown the command droids
@@ -101,7 +101,7 @@ SDWORD cmdDroidGetIndex(DROID* psCommander)
 }
 
 // note that commander experience should be increased
-void cmdDroidMultiExpBoost(BOOL bDoit) { bMultiExpBoost = bDoit; }
+void cmdDroidMultiExpBoost(bool bDoit) { bMultiExpBoost = bDoit; }
 
 // get the experience level of a command droid
 SDWORD cmdDroidGetLevel(DROID* psCommander)

@@ -9,11 +9,11 @@
 /* Display a value type */
 void cpPrintType(INTERP_TYPE type)
 {
-  BOOL ref = FALSE;
+  bool ref = false;
 
   if (type & VAL_REF)
   {
-    ref = TRUE;
+    ref = true;
     type = static_cast<INTERP_TYPE>(static_cast<int>(type) & ~VAL_REF);
   }
 
@@ -101,7 +101,7 @@ void cpPrintPackedVal(UDWORD* ip)
 
   switch (type)
   {
-    case VAL_BOOL: DebugTrace("BOOL   : {}", (static_cast<BOOL>(data)) ? "true" : "false");
+    case VAL_BOOL: DebugTrace("BOOL   : {}", (static_cast<bool>(data)) ? "true" : "false");
       break;
     case VAL_INT: DebugTrace("INT     : {}", static_cast<SDWORD>(data));
       break;
@@ -266,7 +266,7 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
   UDWORD jumpOffset;
 
   
-  BOOL debugInfo = psProg->psDebug != nullptr;
+  bool debugInfo = psProg->psDebug != nullptr;
 
   if (debugInfo)
   {
@@ -311,7 +311,7 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
       break;
 
   ip = psProg->pCode;
-  BOOL triggerCode = psProg->numTriggers > 0 ? TRUE : FALSE;
+  bool triggerCode = psProg->numTriggers > 0 ? true : false;
   auto end = (UDWORD*)(((uint8_t*)ip) + psProg->size);
   auto opcode = static_cast<OPCODE>((*ip) >> OPCODE_SHIFT);
   UDWORD data = (*ip) & OPCODE_DATAMASK;
@@ -339,7 +339,7 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
         if (jumpOffset >= psProg->numTriggers)
         {
           // Got to the end of the triggers
-          triggerCode = FALSE;
+          triggerCode = false;
           jumpOffset = 0;
         }
       }
@@ -431,7 +431,7 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
       case OP_PAUSE: DebugTrace("PAUSE       {}\n", data);
         ip += aOpSize[opcode];
         break;
-      default: ASSERT_TEXT(FALSE,"cpPrintProgram: Unknown opcode: %x", *ip);
+      default: ASSERT_TEXT(false,"cpPrintProgram: Unknown opcode: %x", *ip);
         break;
     }
 

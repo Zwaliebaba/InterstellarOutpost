@@ -53,9 +53,9 @@ HANDLE hScreenFlipSemaphore;
 #define BACKDROP_HEIGHT	480
 
 static UWORD* pBackDropData = nullptr;
-static BOOL bBackDrop = FALSE;
+static bool bBackDrop = false;
 static IDirect3DTexture9* pBackDropTexture = nullptr;
-static BOOL bBackDropTextureDirty = TRUE;
+static bool bBackDropTextureDirty = true;
 
 // Vertex structure for backdrop quad
 struct BACKDROP_VERTEX
@@ -69,7 +69,7 @@ struct BACKDROP_VERTEX
 D3DCOLOR fogColour = 0;
 
 /* flag forcing buffers into video memory */
-static BOOL g_bVidMem;
+static bool g_bVidMem;
 
 static UDWORD backDropWidth = BACKDROP_WIDTH;
 static UDWORD backDropHeight = BACKDROP_HEIGHT;
@@ -89,12 +89,12 @@ static void SyncPresentFormatsFromBackend(DX9Backend* backend)
  *
  * Configure window style for windowed or fullscreen mode
  */
-static void SetupWindowForMode(BOOL fullScreen, UDWORD width, UDWORD height)
+static void SetupWindowForMode(bool fullScreen, UDWORD width, UDWORD height)
 {
   /* A window that fills the desktop is treated as borderless full-screen,
      even when the D3D device itself stays in windowed mode. This keeps the
      style consistent with the borderless window created in winInitApp. */
-  const BOOL bBorderless = fullScreen
+  const bool bBorderless = fullScreen
     || (static_cast<int>(width) >= GetSystemMetrics(SM_CXSCREEN)
         && static_cast<int>(height) >= GetSystemMetrics(SM_CYSCREEN));
 
@@ -115,7 +115,7 @@ static void SetupWindowForMode(BOOL fullScreen, UDWORD width, UDWORD height)
     /* Get the actual size of window we want (including title bar) */
     RECT sWinSize;
     (void)SetRect(&sWinSize, 0, 0, width, height);
-    (void)AdjustWindowRectEx(&sWinSize, WIN_STYLE, FALSE, WIN_EXSTYLE);
+    (void)AdjustWindowRectEx(&sWinSize, WIN_STYLE, false, WIN_EXSTYLE);
 
     sWinSize.right -= sWinSize.left;
     sWinSize.left = 0;
@@ -130,7 +130,7 @@ static void SetupWindowForMode(BOOL fullScreen, UDWORD width, UDWORD height)
 }
 
 /* Initialize the display system */
-BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen, BOOL bVidMem, BOOL bDDraw, HWND hWindow)
+bool screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, bool fullScreen, bool bVidMem, bool bDDraw, HWND hWindow)
 {
   /* Store the screen information */
   screenWidth = width;
@@ -149,27 +149,27 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
   /*
    * Initialize via Renderer (which creates DX9Backend)
    */
-  if (!Renderer::Initialize(hWindow, width, height, !fullScreen, FALSE))
+  if (!Renderer::Initialize(hWindow, width, height, !fullScreen, false))
   {
     /* Try the other mode if the requested mode failed */
     if (fullScreen)
     {
       DebugTrace("D3D9: Fullscreen failed, trying windowed via Renderer\n");
       screenMode = SCREEN_WINDOWED;
-      SetupWindowForMode(FALSE, width, height);
-      if (!Renderer::Initialize(hWindow, width, height, TRUE, FALSE))
+      SetupWindowForMode(false, width, height);
+      if (!Renderer::Initialize(hWindow, width, height, true, false))
       {
-        return FALSE;
+        return false;
       }
     }
     else
     {
       DebugTrace("D3D9: Windowed failed, trying fullscreen via Renderer\n");
       screenMode = SCREEN_FULLSCREEN;
-      SetupWindowForMode(TRUE, width, height);
-      if (!Renderer::Initialize(hWindow, width, height, FALSE, FALSE))
+      SetupWindowForMode(true, width, height);
+      if (!Renderer::Initialize(hWindow, width, height, false, false))
       {
-        return FALSE;
+        return false;
       }
     }
   }
@@ -179,19 +179,19 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
   if (!backend)
   {
     Fatal("screenInitialize: Failed to get DX9Backend");
-    return FALSE;
+    return false;
   }
 
   SyncPresentFormatsFromBackend(backend);
 
   /* Initialize the remaining legacy DX9 helper state */
   D3DINFO d3dInfo = {};
-  d3dInfo.bZBufferOn = TRUE;
-  d3dInfo.bAlphaKey = TRUE;
+  d3dInfo.bZBufferOn = true;
+  d3dInfo.bAlphaKey = true;
   if (!InitD3D(&d3dInfo))
   {
     Fatal("screenInitialize: InitD3D failed");
-    return FALSE;
+    return false;
   }
 
   /* NOTE: RenderStateManager removed - using direct D3D calls for state management */
@@ -203,7 +203,7 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
   if (hScreenFlipSemaphore == nullptr)
   {
     Fatal("Couldn't create flip semaphore");
-    return FALSE;
+    return false;
   }
 
   /* Initialize the render surface (critical for PIE clipping/rendering) */
@@ -229,7 +229,7 @@ BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
             rendSurface.clip.left, rendSurface.clip.top,
             rendSurface.clip.right, rendSurface.clip.bottom);
 
-  return TRUE;
+  return true;
 }
 
 /* Release the D3D objects */
@@ -259,10 +259,10 @@ D3DFORMAT screenGetDepthFormat(void) { return g_DepthFormat; }
  * Test if device is available, handles device lost scenarios
  * Now delegates to DX9Backend
  */
-BOOL screenTestCooperativeLevel(void)
+bool screenTestCooperativeLevel(void)
 {
   DX9Backend* backend = Renderer::GetDX9Backend();
-  return backend ? backend->CheckDeviceState(TRUE) : FALSE;
+  return backend ? backend->CheckDeviceState(true) : false;
 }
 
 /*
@@ -277,16 +277,16 @@ void screenRestoreSurfaces(void)
 
 void screen_SetBackDrop(UWORD* newBackDropBmp, UDWORD width, UDWORD height)
 {
-  bBackDrop = TRUE;
+  bBackDrop = true;
   pBackDropData = newBackDropBmp;
   backDropWidth = width;
   backDropHeight = height;
-  bBackDropTextureDirty = TRUE;  // Mark texture for update
+  bBackDropTextureDirty = true;  // Mark texture for update
 }
 
-void screen_StopBackDrop(void) { bBackDrop = FALSE; }
+void screen_StopBackDrop(void) { bBackDrop = false; }
 
-void screen_RestartBackDrop(void) { bBackDrop = TRUE; }
+void screen_RestartBackDrop(void) { bBackDrop = true; }
 
 void screen_Upload(UWORD* newBackDropBmp)
 {
@@ -356,7 +356,7 @@ static void UpdateBackDropTexture(IDirect3DDevice9* pDevice)
     }
     
     pBackDropTexture->UnlockRect(0);
-    bBackDropTextureDirty = FALSE;
+    bBackDropTextureDirty = false;
   }
 }
 
@@ -385,9 +385,9 @@ static void RenderBackDrop(IDirect3DDevice9* pDevice)
   pDevice->GetRenderState(D3DRS_CULLMODE, &oldCullMode);
 
   /* Set render states for 2D backdrop */
-  pDevice->SetRenderState(D3DRS_ZENABLE, FALSE);
-  pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
-  pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+  pDevice->SetRenderState(D3DRS_ZENABLE, false);
+  pDevice->SetRenderState(D3DRS_LIGHTING, false);
+  pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, false);
   pDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
 
   /* Set texture */
@@ -417,7 +417,7 @@ void screen_ReleaseBackDropTexture(void)
     pBackDropTexture->Release();
     pBackDropTexture = nullptr;
   }
-  bBackDropTextureDirty = TRUE;
+  bBackDropTextureDirty = true;
 }
 
 /* Set a pre-created DDS native texture as the backdrop directly */
@@ -432,12 +432,12 @@ void screen_SetBackDropTexture(IDirect3DTexture9* pTex)
   if (pBackDropTexture)
     pBackDropTexture->AddRef();
   pBackDropData = nullptr;
-  bBackDrop = TRUE;
-  bBackDropTextureDirty = FALSE;
+  bBackDrop = true;
+  bBackDropTextureDirty = false;
 }
 
 /* Flip back and front buffers (Present) */
-void screenFlip(BOOL clearBackBuffer)
+void screenFlip(bool clearBackBuffer)
 {
   DX9Backend* backend = Renderer::GetDX9Backend();
   if (!backend || backend->GetDeviceState() == DX9DeviceState::Lost)
@@ -492,7 +492,7 @@ void screenToggleMode(void)
   if (displayMode == MODE_WINDOWED || displayMode == MODE_FULLSCREEN)
     return;
 
-  BOOL newFullScreen = (screenMode == SCREEN_WINDOWED);
+  bool newFullScreen = (screenMode == SCREEN_WINDOWED);
 
   /* Setup for new mode */
   SetupWindowForMode(newFullScreen, screenWidth, screenHeight);

@@ -109,26 +109,26 @@ void scaleMatrix(UDWORD percent);
 void screenSlideDown(void);
 void locateMouse(void);
 void preprocessTiles(void);
-BOOL renderWallSection(STRUCTURE *psStructure);
+bool renderWallSection(STRUCTURE *psStructure);
 void buildTileTextures(void);
 void draw3dLine(iVector *src, iVector *dest, UDWORD col);
 UDWORD getSuggestedPitch(void);
 void drawDragBox(void);
-void setViewPos(UDWORD x, UDWORD y, BOOL Pan);
+void setViewPos(UDWORD x, UDWORD y, bool Pan);
 void calcScreenCoords(DROID *psDroid);
 void calcFlagPosScreenCoords(SDWORD *pX, SDWORD *pY, SDWORD *pR);
-BOOL clipDroid(DROID *psDroid);
-BOOL clipXY(SDWORD x, SDWORD y);
+bool clipDroid(DROID *psDroid);
+bool clipXY(SDWORD x, SDWORD y);
 void moveDroids(void);
 void adjustTileHeight(MAPTILE *psTile, SDWORD adjust);
-BOOL init3DView(void);
+bool init3DView(void);
 int makeTileTextures(void);
 int remakeTileTextures(void);
 void flipsAndRots(int texture);
 void displayTerrain(void);
 void draw3DScene(void);
 iIMDShape *flattenImd(iIMDShape *imd, UDWORD structX, UDWORD structY, UDWORD direction);
-void RenderCompositeDroid(UDWORD Index, iVector *Rotation, iVector *Position, iVector *TurretRotation, DROID *psDroid, BOOL RotXYZ);
+void RenderCompositeDroid(UDWORD Index, iVector *Rotation, iVector *Position, iVector *TurretRotation, DROID *psDroid, bool RotXYZ);
 void drawTiles(iView *camera, iView *player);
 void display3DProjectiles(void);
 
@@ -137,22 +137,22 @@ void drawDroidSelections(void);
 void drawStructureSelections(void);
 void drawBuildingLines(void);
 
-void displayAnimation(ANIM_OBJECT *psAnimObj, BOOL bHoldOnFirstFrame);
+void displayAnimation(ANIM_OBJECT *psAnimObj, bool bHoldOnFirstFrame);
 
 void assignDestTarget(void);
 void processSensorTarget(void);
 void processDestinationTarget(void);
 UDWORD getWaterTileNum(void);
-BOOL eitherSelected(DROID *psDroid);
-BOOL bRender3DOnly;
+bool eitherSelected(DROID *psDroid);
+bool bRender3DOnly;
 void testEffect(void);
 void showDroidSensorRanges(void);
 void showSensorRange1(DROID *psDroid);
 void showSensorRange2(BASE_OBJECT *psObj);
 void debugToggleSensorDisplay(void);
-BOOL bSensorDisplay = FALSE;
-BOOL doWeDrawRadarBlips(void);
-BOOL doWeDrawProximitys(void);
+bool bSensorDisplay = false;
+bool doWeDrawRadarBlips(void);
+bool doWeDrawProximitys(void);
 void drawDroidRank(DROID *psDroid);
 void drawDroidSensorLock(DROID *psDroid);
 void drawDroidCmndNo(DROID *psDroid);
@@ -162,22 +162,22 @@ void showDroidSelection(DROID *psDroid);
 void renderDefensiveStructure(STRUCTURE *psStructure);
 void drawDeliveryPointSelection(void);
 
-BOOL bDrawBlips = TRUE;
-BOOL bDrawProximitys = TRUE;
+bool bDrawBlips = true;
+bool bDrawProximitys = true;
 
-void setBlipDraw(BOOL val);
-void setProximityDraw(BOOL val);
-BOOL godMode;
+void setBlipDraw(bool val);
+void setProximityDraw(bool val);
+bool godMode;
 /* Info for Kev.. */
-BOOL bDullInfo = FALSE;
+bool bDullInfo = false;
 UDWORD texPage = 0;
 /* Module variables - need to be wrapped up into specific structures*/
 /* Is the scene spinning round - just for showcase stuff */
-BOOL spinScene = FALSE;
+bool spinScene = false;
 /* Initial 3D world origins */
 UDWORD mapX = 45, mapY = 80;
 /* Have we made a selection by clicking the mouse - used for dragging etc */
-BOOL selectAttempt = FALSE;
+bool selectAttempt = false;
 /* Vectors that hold the player and camera directions and positions */
 iView g_player, camera;
 /* Temporary rotation vectors to store rotations for droids etc */
@@ -185,7 +185,7 @@ iVector imdRot, imdRot2;
 /* How far away are we from the terrain */
 UDWORD distance = START_DISTANCE;//(DISTANCE - (DISTANCE/6));
 /* Are we outlining the terrain tile triangles */
-UDWORD terrainOutline = FALSE;
+UDWORD terrainOutline = false;
 /* Stores the screen coordinates of the transformed terrain tiles */
 //PIEVERTEX		tileScreenInfo[LAND_YGRD][LAND_XGRD];
 
@@ -213,28 +213,28 @@ UDWORD tile3dX, tile3dY;
 /* Offsets for the screen being shrunk/expanded - how far in, how far down */
 UDWORD xOffset = CLIP_BORDER, yOffset = CLIP_BORDER;
 /* Do we want the radar to be rendered */
-BOOL radarOnScreen = FALSE;
+bool radarOnScreen = false;
 /* Are we highlighting a tile area - used for building placement */
-BOOL tileHighlight = TRUE;
+bool tileHighlight = true;
 /* Current cursur design */
 UDWORD cursor3D = IDC_DEFAULT;
 /* Temporary values for the terrain render - top left corner of grid to be rendered */
 int32 playerXTile, playerZTile, rx, rz;
 /* Is gouraud shading currently enabled? */
-BOOL gouraudShading = TRUE;
+bool gouraudShading = true;
 /* Have we located the mouse? */
-BOOL mouseLocated = TRUE;
+bool mouseLocated = true;
 /* Mouse x and y - saves reading them every time we want to use them */
 extern SDWORD mX, mY;
 /* Index so we know how to find the tile BEHIND the one currently being processed for any view angle */
 UDWORD stepIndex;
 /* The box used for multiple selection - present screen coordinates */
-BOOL done3dfxRadar = FALSE;
+bool done3dfxRadar = false;
 UDWORD currentGameFrame;
 UDWORD numTiles = 0;
 SDWORD tileZ = 8000;
 UDWORD demoTextPage = 0;
-BOOL updateVideoCard = FALSE;
+bool updateVideoCard = false;
 QUAD dragQuad;
 //BOOL	bScreenClose = FALSE;
 //UDWORD	screenCloseState = SC_INACTIVE;
@@ -262,9 +262,9 @@ static UDWORD numTilesAveraged;
 static UDWORD averageCentreTerrainHeight;
 static UDWORD effectsProcessed = 0;
 
-static BOOL bReloadBars = TRUE;
-static BOOL bEnergyBars = TRUE;
-static BOOL bTinyBars = FALSE;
+static bool bReloadBars = true;
+static bool bEnergyBars = true;
+static bool bTinyBars = false;
 static MAPTILE edgeTile;
 // THIS HAS GOT TO BE UPDATED EACH TIME
 static char disclaimer[] = "v e r s i o n g i v e n t o q a";
@@ -273,8 +273,8 @@ static char disclaimer[] = "v e r s i o n g i v e n t o q a";
 UDWORD lastTargetAssignation = 0;
 UDWORD lastDestAssignation = 0;
 
-BOOL bSensorTargetting = FALSE;
-BOOL bDestTargetting = FALSE;
+bool bSensorTargetting = false;
+bool bDestTargetting = false;
 
 BASE_OBJECT *psSensorObj = nullptr;
 UDWORD destTargetX, destTargetY;
@@ -372,7 +372,7 @@ void draw3DScene(void)
   drawStructureSelections();
   //	drawBuildingLines();
 
-  BOOL bPlayerHasHQ = radarCheckForHQ(selectedPlayer);
+  bool bPlayerHasHQ = radarCheckForHQ(selectedPlayer);
 
   //#ifdef _WIN32
   //	if(radarOnScreen && (bPlayerHasHQ || (bMultiPlayer && (game.type == DMATCH)) ))
@@ -381,7 +381,7 @@ void draw3DScene(void)
   //#endif
   {
     Renderer::SetDepthMode(DepthMode::AlwaysWrite);
-    Renderer::SetFogEnabled(FALSE);
+    Renderer::SetFogEnabled(false);
     drawRadar();
     if (doWeDrawRadarBlips())
     {
@@ -390,19 +390,19 @@ void draw3DScene(void)
 #endif
     }
     Renderer::SetDepthMode(DepthMode::TestAndWrite);
-    Renderer::SetFogEnabled(TRUE);
+    Renderer::SetFogEnabled(true);
   }
 
   if (!bRender3DOnly)
   {
 
     /* Ensure that any text messages are displayed at bottom of screen */
-    Renderer::SetFogEnabled(FALSE);
+    Renderer::SetFogEnabled(false);
     displayConsoleMessages();
   }
   //	scoreDataToScreen();
   Renderer::SetDepthMode(DepthMode::Disabled);
-  Renderer::SetFogEnabled(FALSE);
+  Renderer::SetFogEnabled(false);
   iV_SetTextColour(-1);
 
   //----------------------------------------------------------
@@ -468,7 +468,7 @@ void displayTerrain(void)
   Renderer::SetGeometricOffset(iV_SCREEN_WIDTH >> 1, geoOffset);
 
   /* We haven't yet located which tile mouse is over */
-  mouseLocated = FALSE;
+  mouseLocated = false;
 
   numTiles = 0;
 
@@ -502,13 +502,13 @@ void CalcBSPCameraPos(iVector *NewBSPCamera)
   GetRealCameraPos(&Camera, GetCameraDistance(), NewBSPCamera);
 }
 
-BOOL doWeDrawRadarBlips(void) { return bDrawBlips; }
+bool doWeDrawRadarBlips(void) { return bDrawBlips; }
 
-BOOL doWeDrawProximitys(void) { return bDrawProximitys; }
+bool doWeDrawProximitys(void) { return bDrawProximitys; }
 
-void setBlipDraw(BOOL val) { bDrawBlips = val; }
+void setBlipDraw(bool val) { bDrawBlips = val; }
 
-void setProximityDraw(BOOL val) { bDrawProximitys = val; }
+void setProximityDraw(bool val) { bDrawProximitys = val; }
 
 void drawTiles(iView *camera, iView *player)
 {
@@ -516,8 +516,8 @@ void drawTiles(iView *camera, iView *player)
   iVector tileXYZ;
   iVector BSPCamera;
   UDWORD specular;
-  BOOL IsWaterTile = 0;
-  BOOL PushedDown;
+  bool IsWaterTile = 0;
+  bool PushedDown;
   uint8_t TileIllum;
   UWORD TextNum;
   UDWORD shiftVal;
@@ -593,7 +593,7 @@ void drawTiles(iView *camera, iView *player)
     /* Go through the x's */
     for (j = 0; j < static_cast<SDWORD>(visibleXTiles) + 1; j++)
     {
-      tileScreenInfo[i][j].bWater = FALSE;
+      tileScreenInfo[i][j].bWater = false;
       if (playerXTile + j<0 || playerZTile + i<0 || playerXTile + j> static_cast<SDWORD>(mapWidth - 1) || playerZTile +
                           i> static_cast<SDWORD>(mapHeight - 1))
       {
@@ -629,19 +629,19 @@ void drawTiles(iView *camera, iView *player)
         }
 
         if (playerXTile + j<-1 || playerZTile + i<-1 || playerXTile + j> static_cast<SDWORD>(mapWidth - 1) || playerZTile + i> static_cast<SDWORD>(mapHeight - 1))
-          tileScreenInfo[i][j].drawInfo = FALSE;
+          tileScreenInfo[i][j].drawInfo = false;
         else
-          tileScreenInfo[i][j].drawInfo = TRUE;
+          tileScreenInfo[i][j].drawInfo = true;
       }
       else
       {
-        tileScreenInfo[i][j].drawInfo = TRUE;
+        tileScreenInfo[i][j].drawInfo = true;
 
         MAPTILE *psTile = mapTile(playerXTile + j, playerZTile + i);
         /* Get a pointer to the tile at this location */
         tileXYZ.x = (j - terrainMidX) << TILE_SHIFT;
         if (TERRAIN_TYPE(psTile) == TER_WATER)
-          tileScreenInfo[i][j].bWater = TRUE;
+          tileScreenInfo[i][j].bWater = true;
 
         tileXYZ.y = map_TileHeight(playerXTile + j, playerZTile + i);
         tileXYZ.z = (terrainMidY - i) << TILE_SHIFT;
@@ -654,9 +654,9 @@ void drawTiles(iView *camera, iView *player)
         }
         UDWORD realX = playerXTile + j;
         UDWORD realY = playerZTile + i;
-        BOOL bEdgeTile = FALSE;
+        bool bEdgeTile = false;
         if (realX <= 1 || realY <= 1 || realX >= mapWidth - 2 || realY >= mapHeight - 2)
-          bEdgeTile = TRUE;
+          bEdgeTile = true;
 
         if (getRevealStatus())
           if (godMode)
@@ -673,11 +673,11 @@ void drawTiles(iView *camera, iView *player)
         TextNum = static_cast<UWORD>(psTile->texture & TILE_NUMMASK);
         IsWaterTile = TERRAIN_TYPE(psTile) == TER_WATER;
         // If it's the main water tile then..
-        PushedDown = FALSE;
+        PushedDown = false;
         if (TextNum == WaterTileID && !bEdgeTile)
         {
           // Push the terrain down for the river bed.
-          PushedDown = TRUE;
+          PushedDown = true;
           shiftVal = WATER_DEPTH + 3 * environGetData(playerXTile + j, playerZTile + i) / 2;
           altVal = 0;//environGetValue(playerXTile+j,playerZTile+i);
           tileXYZ.y -= shiftVal + altVal;
@@ -737,7 +737,7 @@ void drawTiles(iView *camera, iView *player)
   {
     for (j = 0; j < static_cast<SDWORD>(visibleXTiles); j++)
     {
-      if (tileScreenInfo[i][j].drawInfo == TRUE)
+      if (tileScreenInfo[i][j].drawInfo == true)
       {
         tileIJ[i][j].i = i;
         tileIJ[i][j].j = j;
@@ -791,7 +791,7 @@ void drawTiles(iView *camera, iView *player)
   locateMouse();
 }
 
-BOOL init3DView(void)
+bool init3DView(void)
 {
   // the world centre - used for decaying lighting etc
   gridCentreX = g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT);
@@ -801,7 +801,7 @@ BOOL init3DView(void)
 
   edgeTile.texture = 0;
 
-  bEnergyBars = TRUE;
+  bEnergyBars = true;
 
   /* Base Level */
   geoOffset = 192;
@@ -842,12 +842,12 @@ BOOL init3DView(void)
   imdRot.y = 0;
   imdRot2.z = 0;
 
-  bRender3DOnly = FALSE;
+  bRender3DOnly = false;
 
   targetInitialize();
 
   /* Set up the fog tbale for the 3dfx */
-  return TRUE;
+  return true;
 }
 
 // set the view position from save game
@@ -923,23 +923,23 @@ void flipsAndRots(int texture)
 }
 
 /* Establishes whether it's worth trying to render a droid - is it actually on the grid? */
-BOOL clipDroid(DROID *psDroid)
+bool clipDroid(DROID *psDroid)
 {
   if (psDroid->x >= static_cast<UDWORD>(g_player.p.x) && psDroid->x < static_cast<UDWORD>(g_player.p.x) + visibleXTiles * TILE_UNITS
                                                                                                                                && psDroid->y >=
       static_cast<UDWORD>(g_player.p.z) && psDroid->y < static_cast<UDWORD>(g_player.p.z) + visibleYTiles *
                                                                                                  TILE_UNITS)
-    return TRUE;
-  return FALSE;
+    return true;
+  return false;
 }
 
 /* Clips anything - not necessarily a droid */
-BOOL clipXY(SDWORD x, SDWORD y)
+bool clipXY(SDWORD x, SDWORD y)
 {
   if (x > g_player.p.x && x<static_cast<SDWORD>(g_player.p.x + visibleXTiles * TILE_UNITS) && y> g_player.p.z && y < static_cast<
                                                                                                                             SDWORD>(g_player.p.z + visibleYTiles * TILE_UNITS))
-    return TRUE;
-  return FALSE;
+    return true;
+  return false;
 }
 
 /*	Get the onscreen corrdinates of a Object Position so we can draw a 'button' in 
@@ -1178,7 +1178,7 @@ void drawTexturedTile(UDWORD i, UDWORD j)
   UDWORD topL, botL, topR, botR;
   iPoint offset;
 
-  BOOL bEdgeTile = FALSE;
+  bool bEdgeTile = false;
   /* Get the actual tile to render */
   UDWORD realX = playerXTile + j;
   UDWORD realY = playerZTile + i;
@@ -1187,7 +1187,7 @@ void drawTexturedTile(UDWORD i, UDWORD j)
   if (realX<0 || realY<0 || realX> mapWidth - 2 || realY> mapHeight - 2)
   {
     psTile = &edgeTile;
-    bEdgeTile = TRUE;
+    bEdgeTile = true;
     CLEAR_TILE_HIGHLIGHT(psTile);
   }
   else
@@ -1200,7 +1200,7 @@ void drawTexturedTile(UDWORD i, UDWORD j)
   // tiles are always visible for now - john.
   //	if ( TEST_TILE_VISIBLE(selectedPlayer, psTile) || godMode)
   {
-    BOOL tileOutlined = FALSE;
+    bool tileOutlined = false;
     UDWORD tileNumber;
     numTiles++;
 
@@ -1219,7 +1219,7 @@ void drawTexturedTile(UDWORD i, UDWORD j)
       CLEAR_TILE_HIGHLIGHT(psTile);
       //tileNumber = psTile->texture;
       tileNumber = FOUNDATION_TEXTURE;
-      tileOutlined = TRUE;
+      tileOutlined = true;
     }
     else
       tileNumber = psTile->texture;
@@ -1430,7 +1430,7 @@ void displayProximityMsgs(void)
   }
 }
 
-void displayAnimation(ANIM_OBJECT *psAnimObj, BOOL bHoldOnFirstFrame)
+void displayAnimation(ANIM_OBJECT *psAnimObj, bool bHoldOnFirstFrame)
 {
   UWORD uwFrame;
   VECTOR3D vecPos, vecRot, vecScale;
@@ -1438,7 +1438,7 @@ void displayAnimation(ANIM_OBJECT *psAnimObj, BOOL bHoldOnFirstFrame)
 
   for (UWORD i = 0; i < psAnimObj->psAnim->uwObj; i++)
   {
-    if (bHoldOnFirstFrame == TRUE)
+    if (bHoldOnFirstFrame == true)
     {
       uwFrame = 0;
       vecPos.x = vecPos.y = vecPos.z = 0;
@@ -1494,7 +1494,7 @@ void displayDynamicObjects(void)
 }// end Fn
 
 /* Sets the player's position and view angle - defaults player rotations as well */
-void setViewPos(UDWORD x, UDWORD y, BOOL Pan)
+void setViewPos(UDWORD x, UDWORD y, bool Pan)
 {
   /* Find centre of grid thats actually DRAWN */
   SDWORD midX = x - visibleXTiles / 2;
@@ -1550,7 +1550,7 @@ void renderFeature(FEATURE *psFeature)
   //		return;//don't draw 'em
   //	}
 
-  BOOL bForceDraw = !getRevealStatus() && psFeature->psStats->visibleAtStart;
+  bool bForceDraw = !getRevealStatus() && psFeature->psStats->visibleAtStart;
 
   if (psFeature->visible[selectedPlayer] || godMode || bForceDraw)
   {
@@ -1746,7 +1746,7 @@ void renderStructure(STRUCTURE *psStructure)
   iIMDShape *lImd, *imd;
   iVector *temp = nullptr;
   SDWORD brightVar;
-  BOOL bHitByElectronic = FALSE;
+  bool bHitByElectronic = false;
   SDWORD yVar;
   iIMDShape *pRepImd;
   REPAIR_FACILITY *psRepairFac = nullptr;
@@ -1817,9 +1817,9 @@ void renderStructure(STRUCTURE *psStructure)
     //		centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
     //		centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
 
-    bHitByElectronic = FALSE;
+    bHitByElectronic = false;
     if (gameTime2 - psStructure->timeLastHit < ELEC_DAMAGE_DURATION && psStructure->lastHitWeapon == WSC_ELECTRONIC)
-      bHitByElectronic = TRUE;
+      bHitByElectronic = true;
 
     buildingBrightness = 200 - (100 - PERCENT(psStructure->body, structureBody(psStructure)));
 
@@ -2380,7 +2380,7 @@ void renderDeliveryPoint(FLAG_POSITION *psPosition)
   iV_MatrixEnd();
 }
 
-BOOL renderWallSection(STRUCTURE *psStructure)
+bool renderWallSection(STRUCTURE *psStructure)
 {
   //	SDWORD			centreX,centreZ;
   iVector dv;
@@ -2497,9 +2497,9 @@ BOOL renderWallSection(STRUCTURE *psStructure)
     }
     iV_MatrixEnd();
 
-    return TRUE;
+    return true;
   }
-  return TRUE;
+  return true;
 }
 
 /* renderShadow: draws shadow under droid */
@@ -2629,9 +2629,9 @@ void drawWeaponReloadBar(BASE_OBJECT *psObj, WEAPON *psWeap)
 
   /* Justifiable only when greater than a one second reload 
     or intra salvo time  */
-  BOOL bSalvo = FALSE;
+  bool bSalvo = false;
   if (psStats->numRounds > 1)
-    bSalvo = TRUE;
+    bSalvo = true;
   if ((bSalvo && psStats->reloadTime > GAME_TICKS_PER_SEC) || psStats->firePause > GAME_TICKS_PER_SEC ||(psObj->type ==
                                                                                                               OBJ_DROID &&
                                                                                                           vtolDroid((DROID *) psObj)))
@@ -2710,19 +2710,19 @@ void drawStructureSelections(void)
   UDWORD powerCol;
   UDWORD health, width;
   UDWORD scale;
-  BOOL bMouseOverStructure = FALSE;
-  BOOL bMouseOverOwnStructure = FALSE;
+  bool bMouseOverStructure = false;
+  bool bMouseOverOwnStructure = false;
   FRACT mulH;
 
   BASE_OBJECT *psClickedOn = mouseTarget();
   if (psClickedOn != nullptr && psClickedOn->type == OBJ_STRUCTURE)
   {
-    bMouseOverStructure = TRUE;
+    bMouseOverStructure = true;
     if (psClickedOn->player == selectedPlayer)
-      bMouseOverOwnStructure = TRUE;
+      bMouseOverOwnStructure = true;
   }
   Renderer::SetDepthMode(DepthMode::AlwaysWrite);
-  Renderer::SetFogEnabled(FALSE);
+  Renderer::SetFogEnabled(false);
   /* Go thru' all the buildings */
   for (STRUCTURE *psStruct : apsStructLists[selectedPlayer])
   {
@@ -2908,27 +2908,27 @@ UDWORD getTargettingGfx(void)
   }
 }
 
-BOOL eitherSelected(DROID *psDroid)
+bool eitherSelected(DROID *psDroid)
 {
   BASE_OBJECT *psObj;
 
-  BOOL retVal = FALSE;
+  bool retVal = false;
   if (psDroid->selected)
-    retVal = TRUE;
+    retVal = true;
 
   if (psDroid->psGroup)
   {
     if (psDroid->psGroup->psCommander)
     {
       if (psDroid->psGroup->psCommander->selected)
-        retVal = TRUE;
+        retVal = true;
     }
   }
 
   if (orderStateObj(psDroid, DORDER_FIRESUPPORT, &psObj))
   {
     if (psObj != nullptr && psObj->selected)
-      retVal = TRUE;
+      retVal = true;
   }
   return retVal;
 }
@@ -2939,7 +2939,7 @@ void drawDroidRanking(DROID *psDroid) {}
 
 void drawDroidReloadBar(DROID *psDroid) {}
 
-BOOL doHighlight(DROID *psDroid) { return TRUE; }
+bool doHighlight(DROID *psDroid) { return true; }
 
 void showDroidSelection(DROID *psDroid)
 {
@@ -2985,31 +2985,31 @@ void drawDroidSelections(void)
   UDWORD longPowerCol;
   UDWORD boxCol;
   UDWORD longBoxCol;
-  BOOL bMouseOverDroid = FALSE;
-  BOOL bMouseOverOwnDroid = FALSE;
+  bool bMouseOverDroid = false;
+  bool bMouseOverOwnDroid = false;
   FRACT mulH;
 
   BASE_OBJECT *psClickedOn = mouseTarget();
   if (psClickedOn != nullptr && psClickedOn->type == OBJ_DROID)
   {
-    bMouseOverDroid = TRUE;
+    bMouseOverDroid = true;
     if (psClickedOn->player == selectedPlayer && !psClickedOn->selected)
-      bMouseOverOwnDroid = TRUE;
+      bMouseOverOwnDroid = true;
   }
 
   switch (barMode)
   {
     case BAR_FULL:
-      bEnergyBars = TRUE;
-      bTinyBars = FALSE;
+      bEnergyBars = true;
+      bTinyBars = false;
       break;
     case BAR_BASIC:
-      bEnergyBars = FALSE;
-      bTinyBars = FALSE;
+      bEnergyBars = false;
+      bTinyBars = false;
       break;
     case BAR_DOT:
-      bEnergyBars = FALSE;
-      bTinyBars = TRUE;
+      bEnergyBars = false;
+      bTinyBars = true;
       break;
     default:
       Fatal("Invalid energy bar display value");
@@ -3017,10 +3017,10 @@ void drawDroidSelections(void)
   }
 
   Renderer::SetDepthMode(DepthMode::AlwaysWrite);
-  Renderer::SetFogEnabled(FALSE);
+  Renderer::SetFogEnabled(false);
   for (DROID *psDroid : apsDroidLists[selectedPlayer])
   {
-    BOOL bBeingTracked = FALSE;
+    bool bBeingTracked = false;
     /* If it's selected and on screen or it's the one the mouse is over ||*/
     // ABSOLUTELY MAD LOGICAL EXPRESSION!!! :-)
     if ((eitherSelected(psDroid) && psDroid->sDisplay.frameNumber == currentGameFrame) ||(bMouseOverOwnDroid && psDroid == (DROID *) psClickedOn) ||(droidUnderRepair(psDroid) && psDroid->sDisplay.frameNumber == currentGameFrame))
@@ -3167,7 +3167,7 @@ void drawDroidSelections(void)
         /* If it's selected */
         if (psDroid->bTargetted && psDroid->visible[selectedPlayer] == UBYTE_MAX)
         {
-          psDroid->bTargetted = FALSE;
+          psDroid->bTargetted = false;
           scrX = psDroid->sDisplay.screenX;
           scrY = psDroid->sDisplay.screenY - 8;
           UDWORD index = IMAGE_BLUE1 + getTimeValueRange(1020, 5);
@@ -3183,7 +3183,7 @@ void drawDroidSelections(void)
     {
       if (psFeature->bTargetted)
       {
-        psFeature->bTargetted = FALSE;
+        psFeature->bTargetted = false;
         scrX = psFeature->sDisplay.screenX;
         scrY = psFeature->sDisplay.screenY - psFeature->sDisplay.imd->ymax / 4;
         iV_DrawTransImage(IntImages, getTargettingGfx(), scrX, scrY);
@@ -3202,7 +3202,7 @@ void drawBuildingLines(void)
   if (buildState == BUILD3D_VALID || buildState == BUILD3D_POS)
   {
     Renderer::SetDepthMode(DepthMode::AlwaysWrite);
-    Renderer::SetFogEnabled(FALSE);
+    Renderer::SetFogEnabled(false);
     first.x = 1000;//buildSite.xTL * 128;
     first.y = 116;
     first.z = 1000;//buildSite.yTL * 128;
@@ -3225,7 +3225,7 @@ void drawDroidGroupNumber(DROID *psDroid)
 {
   UDWORD id2;
 
-  BOOL bDraw = TRUE;
+  bool bDraw = true;
 
   UWORD id = id2 = UDWORD_MAX;
 
@@ -3267,7 +3267,7 @@ void drawDroidGroupNumber(DROID *psDroid)
         id = IMAGE_GN_9;
         break;
       default:
-        bDraw = FALSE;
+        bDraw = false;
         break;
     }
   }
@@ -3288,7 +3288,7 @@ void drawDroidCmndNo(DROID *psDroid)
 {
   UDWORD id2;
 
-  BOOL bDraw = TRUE;
+  bool bDraw = true;
 
   UWORD id = id2 = UDWORD_MAX;
 
@@ -3328,7 +3328,7 @@ void drawDroidCmndNo(DROID *psDroid)
       id = IMAGE_GN_9;
       break;
     default:
-      bDraw = FALSE;
+      bDraw = false;
       break;
   }
 
@@ -3431,7 +3431,7 @@ void calcScreenCoords(DROID *psDroid)
       //don't allow Transporter Droids to be selected here
       //unless we're in multiPlayer mode!!!!
       if (psDroid->droidType != DROID_TRANSPORTER || bMultiPlayer)
-        dealWithDroidSelect(psDroid, TRUE);
+        dealWithDroidSelect(psDroid, true);
     }
     /*				psDroid->selected = TRUE;
     if (bInTutorial)
@@ -3644,7 +3644,7 @@ void locateMouse(void)
   {
     for (UDWORD j = 0; j < visibleYTiles; j++)
     {
-      BOOL bWaterTile = tileScreenInfo[i][j].bWater;
+      bool bWaterTile = tileScreenInfo[i][j].bWater;
 
       SDWORD tileZ = bWaterTile ? tileScreenInfo[i][j].wz : tileScreenInfo[i][j].sz;
       if (tileZ <= nearestZ)
@@ -3802,7 +3802,7 @@ void drawTerrainTile(UDWORD i, UDWORD j)//hardware only
 {
   SDWORD actualX, actualY;
   MAPTILE *psTile;
-  BOOL bOutlined;
+  bool bOutlined;
   UDWORD tileNumber;
   UDWORD renderFlag;
   iPoint offset;
@@ -3860,12 +3860,12 @@ void drawTerrainTile(UDWORD i, UDWORD j)//hardware only
 #endif
 
   /* Is the tile highlighted? Perhaps because there's a building foundation on it */
-  bOutlined = FALSE;
+  bOutlined = false;
   if (TILE_HIGHLIGHT(psTile))
   {
     /* Clear it for next time round */
     CLEAR_TILE_HIGHLIGHT(psTile);
-    bOutlined = TRUE;
+    bOutlined = true;
     //set tilenumber
     //		tileNumber = FOUNDATION_TEXTURE;
     if (i < LAND_XGRD - 1 && j < LAND_YGRD - 1)// FIXME
@@ -4293,7 +4293,7 @@ void toggleReloadBarDisplay(void) { bReloadBars = !bReloadBars; }
 //void	assignSensorTarget( DROID *psDroid )
 void assignSensorTarget(BASE_OBJECT *psObj)
 {
-  bSensorTargetting = TRUE;
+  bSensorTargetting = true;
   lastTargetAssignation = gameTime2;
   //psSensorDroid = psDroid;
   psSensorObj = psObj;
@@ -4301,7 +4301,7 @@ void assignSensorTarget(BASE_OBJECT *psObj)
 
 void assignDestTarget(void)
 {
-  bDestTargetting = TRUE;
+  bDestTargetting = true;
   lastDestAssignation = gameTime2;
   destTargetX = mouseX();
   destTargetY = mouseY();
@@ -4348,10 +4348,10 @@ void processSensorTarget(void)
         iV_Line(x0, y1, x0, y1 - 8, Color::WHITE);
       }
       else
-        bSensorTargetting = FALSE;
+        bSensorTargetting = false;
     }
     else
-      bSensorTargetting = FALSE;
+      bSensorTargetting = false;
   }
 }
 
@@ -4384,11 +4384,11 @@ void processDestinationTarget(void)
       //		iV_Line(x0,y1,x0,y1-2,Color::WHITE);
     }
     else
-      bDestTargetting = FALSE;
+      bDestTargetting = false;
   }
 }
 
-void setEnergyBarDisplay(BOOL val) { bEnergyBars = val; }
+void setEnergyBarDisplay(bool val) { bEnergyBars = val; }
 
 void setUnderwaterTile(UDWORD num) { underwaterTile = num; }
 
@@ -4454,14 +4454,14 @@ void testEffect2(UDWORD player)
           pos.z = psStructure->y + static_cast<SDWORD>(yDif);
           pos.y = map_Height(pos.x, pos.z) + 64 + i * 20;// 64 up to get to base of spire
           effectGiveAuxVar(50);                          // half normal plasma size...
-          addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, FALSE, nullptr, 0);
+          addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, false, nullptr, 0);
 
           pos.x = psStructure->x - static_cast<SDWORD>(xDif);
           pos.z = psStructure->y - static_cast<SDWORD>(yDif);
           //					pos.y = map_Height(pos.x,pos.z) + 64 + (i*20);	// 64 up to get to base of spire
           effectGiveAuxVar(50);// half normal plasma size...
 
-          addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, FALSE, nullptr, 0);
+          addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, false, nullptr, 0);
         }
       }
       /* Might be a re-arm pad! */
@@ -4489,12 +4489,12 @@ void testEffect2(UDWORD player)
             pos.z = psStructure->y + static_cast<SDWORD>(yDif);
             pos.y = map_Height(pos.x, pos.z) + psStructure->sDisplay.imd->ymax;
             effectGiveAuxVar(30 + bFXSize);// half normal plasma size...
-            addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, FALSE, nullptr, 0);
+            addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, false, nullptr, 0);
             pos.x = psStructure->x - static_cast<SDWORD>(xDif);
             pos.z = psStructure->y - static_cast<SDWORD>(yDif);// buildings are level!
             //				pos.y = map_Height(pos.x,pos.z) + psStructure->sDisplay->ymax;
             effectGiveAuxVar(30 + bFXSize);// half normal plasma size...
-            addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, FALSE, nullptr, 0);
+            addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, false, nullptr, 0);
           }
         }
       }
@@ -4546,14 +4546,14 @@ void showSensorRange1(DROID *psDroid)
   pos.z = psDroid->y - static_cast<SDWORD>(yDif);
   pos.y = map_Height(pos.x, pos.z) + 16;// 64 up to get to base of spire
   effectGiveAuxVar(80);                 // half normal plasma size...
-  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, FALSE, nullptr, 0);
+  addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, false, nullptr, 0);
 }
 
 void showSensorRange2(BASE_OBJECT *psObj)
 {
   UDWORD sensorRange;
   iVector pos;
-  BOOL bBuilding = FALSE;
+  bool bBuilding = false;
 
   for (UDWORD i = 0; i < 360; i++)
   {
@@ -4566,7 +4566,7 @@ void showSensorRange2(BASE_OBJECT *psObj)
     {
       auto psStruct = (STRUCTURE *) psObj;
       sensorRange = psStruct->sensorRange;
-      bBuilding = TRUE;
+      bBuilding = true;
     }
 
     SDWORD radius = sensorRange;
@@ -4578,18 +4578,18 @@ void showSensorRange2(BASE_OBJECT *psObj)
     pos.y = map_Height(pos.x, pos.z) + 16;// 64 up to get to base of spire
     effectGiveAuxVar(80);                 // half normal plasma size...
     if (bBuilding)
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL, FALSE, nullptr, 0);
+      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL, false, nullptr, 0);
     else
-      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, FALSE, nullptr, 0);
+      addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER, false, nullptr, 0);
   }
 }
 
 void debugToggleSensorDisplay(void)
 {
   if (bSensorDisplay)
-    bSensorDisplay = FALSE;
+    bSensorDisplay = false;
   else
-    bSensorDisplay = TRUE;
+    bSensorDisplay = true;
 }
 
 /*returns the graphic ID for a droid rank*/
@@ -4732,7 +4732,7 @@ static void addConstructionLine(DROID *psDroid, STRUCTURE *psStructure)
   if (rand() % 8 == 0)
   {
     effectSetSize(30);
-    addEffect(&each, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED, TRUE, getImdFromIndex(MI_PLASMA), 0);
+    addEffect(&each, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED, true, getImdFromIndex(MI_PLASMA), 0);
   }
 
   vec.x = each.x - g_player.p.x - terrainMidX * TILE_UNITS;

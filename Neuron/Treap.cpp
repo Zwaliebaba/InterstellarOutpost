@@ -49,13 +49,13 @@ SDWORD treapStringCmp(uintptr_t key1, uintptr_t key2)
  * initial number of nodes to allocate,
  * number of additional nodes to allocate when extending.
  */
-BOOL treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext)
+bool treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext)
 {
   *ppsTreap = static_cast<TREAP*>(malloc(sizeof(TREAP)));
   if (!(*ppsTreap))
   {
     Fatal("treapCreate: Out of memory");
-    return FALSE;
+    return false;
   }
 
   // Store the comparison function if there is one, use the default otherwise
@@ -67,7 +67,7 @@ BOOL treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext)
   // Initialize the tree to nothing
   (*ppsTreap)->psRoot = nullptr;
 
-  return TRUE;
+  return true;
 }
 
 /* Rotate a tree to the right
@@ -124,12 +124,12 @@ void treapAddNode(TREAP_NODE** ppsRoot, TREAP_NODE* psNew, TREAP_CMP cmp)
 
 /* Add an object to a treap
  */
-BOOL treapAdd(TREAP* psTreap, uintptr_t key, void* pObj)
+bool treapAdd(TREAP* psTreap, uintptr_t key, void* pObj)
 {
   TREAP_NODE* psNew = new(std::nothrow) TREAP_NODE();
 
   if (!psNew)
-    return FALSE;
+    return false;
   psNew->priority = static_cast<UDWORD>(rand());
   psNew->key = key;
   psNew->pObj = pObj;
@@ -138,7 +138,7 @@ BOOL treapAdd(TREAP* psTreap, uintptr_t key, void* pObj)
 
   treapAddNode(&psTreap->psRoot, psNew, psTreap->cmp);
 
-  return TRUE;
+  return true;
 }
 
 /* Recursively find and remove a node from the tree */
@@ -203,17 +203,17 @@ TREAP_NODE* treapDelRec(TREAP_NODE** ppsRoot, uintptr_t key, TREAP_CMP cmp)
 }
 
 /* Remove an object from the treap */
-BOOL treapDel(TREAP* psTreap, uintptr_t key)
+bool treapDel(TREAP* psTreap, uintptr_t key)
 {
   // Find the node to remove
   TREAP_NODE* psDel = treapDelRec(&psTreap->psRoot, key, psTreap->cmp);
   if (!psDel)
-    return FALSE;
+    return false;
 
   // Release the node
   delete psDel;
 
-  return TRUE;
+  return true;
 }
 
 /* Recurisvely find an object in a treap */

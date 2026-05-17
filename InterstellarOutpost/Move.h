@@ -18,17 +18,17 @@ extern FRACT baseSpeed;
 extern DROID* psNextRouteDroid;
 
 /* Initialize the movement system */
-BOOL moveInitialize(void);
+bool moveInitialize(void);
 
 /* Update the base speed for all movement */
 void moveUpdateBaseSpeed(void);
 
 /* Set a target location for a droid to move to  - returns a BOOL based on if there is a path to the destination (TRUE if there is a path)*/
-BOOL moveDroidTo(DROID* psDroid, UDWORD x, UDWORD y);
+bool moveDroidTo(DROID* psDroid, UDWORD x, UDWORD y);
 
 /* Set a target location for a droid to move to  - returns a BOOL based on if there is a path to the destination (TRUE if there is a path)*/
 // the droid will not join a formation when it gets to the location
-BOOL moveDroidToNoFormation(DROID* psDroid, UDWORD x, UDWORD y);
+bool moveDroidToNoFormation(DROID* psDroid, UDWORD x, UDWORD y);
 
 // move a droid directly to a location (used by vtols only)
 void moveDroidToDirect(DROID* psDroid, UDWORD x, UDWORD y);
@@ -54,12 +54,12 @@ void fillInitialView(DROID* psDroid);
 /* update body and turret to local slope */
 void updateDroidOrientation(DROID* psDroid);
 
-void moveSetFormationSpeedLimiting(BOOL);
+void moveSetFormationSpeedLimiting(bool);
 void moveToggleFormationSpeedLimiting(void);
-BOOL moveFormationSpeedLimitingOn(void);
+bool moveFormationSpeedLimitingOn(void);
 
 /* audio callback used to kill movement sounds */
-BOOL moveCheckDroidMovingAndVisible(AUDIO_SAMPLE* psSample);
+bool moveCheckDroidMovingAndVisible(AUDIO_SAMPLE* psSample);
 // set a vtol to be hovering in the air
 void moveMakeVtolHover(DROID* psDroid);
 

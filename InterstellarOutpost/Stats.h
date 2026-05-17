@@ -90,37 +90,37 @@ extern uint8_t* apStructTypeLists[MAX_PLAYERS];
 *		Allocate stats functions
 *******************************************************************************/
 /* Allocate Weapon stats */
-BOOL statsAllocWeapons(UDWORD numEntries);
+bool statsAllocWeapons(UDWORD numEntries);
 
 /*Allocate Armour stats*/
 //extern BOOL statsAllocArmour(UDWORD numEntries);
 
 /*Allocate Body stats*/
-BOOL statsAllocBody(UDWORD numEntries);
+bool statsAllocBody(UDWORD numEntries);
 
 /*Allocate Brain stats*/
-BOOL statsAllocBrain(UDWORD numEntries);
+bool statsAllocBrain(UDWORD numEntries);
 
 /*Allocate Power stats*/
 //extern BOOL statsAllocPower(UDWORD numEntries);
 
 /*Allocate Propulsion stats*/
-BOOL statsAllocPropulsion(UDWORD numEntries);
+bool statsAllocPropulsion(UDWORD numEntries);
 
 /*Allocate Sensor stats*/
-BOOL statsAllocSensor(UDWORD numEntries);
+bool statsAllocSensor(UDWORD numEntries);
 
 /*Allocate Ecm Stats*/
-BOOL statsAllocECM(UDWORD numEntries);
+bool statsAllocECM(UDWORD numEntries);
 
 /*Allocate Repair Stats*/
-BOOL statsAllocRepair(UDWORD numEntries);
+bool statsAllocRepair(UDWORD numEntries);
 
 /*Allocate Program Stats*/
-BOOL statsAllocProgram(UDWORD numEntries);
+bool statsAllocProgram(UDWORD numEntries);
 
 /*Allocate Construct Stats*/
-BOOL statsAllocConstruct(UDWORD numEntries);
+bool statsAllocConstruct(UDWORD numEntries);
 
 /*******************************************************************************
 *		Load stats functions
@@ -129,55 +129,55 @@ BOOL statsAllocConstruct(UDWORD numEntries);
 UDWORD numCR(const uint8_t* pFileBuffer, UDWORD fileSize);
 
 /*Load the weapon stats from the file exported from Access*/
-BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize);
+bool loadWeaponStats(const char* pWeaponData, UDWORD bufferSize);
 
 /*Load the armour stats from the file exported from Access*/
 //extern BOOL loadArmourStats(void);
 
 /*Load the body stats from the file exported from Access*/
-BOOL loadBodyStats(const char* pBodyData, UDWORD bufferSize);
+bool loadBodyStats(const char* pBodyData, UDWORD bufferSize);
 
 /*Load the brain stats from the file exported from Access*/
-BOOL loadBrainStats(const char* pBrainData, UDWORD bufferSize);
+bool loadBrainStats(const char* pBrainData, UDWORD bufferSize);
 
 /*Load the propulsion stats from the file exported from Access*/
-BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize);
+bool loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize);
 
 /*Load the sensor stats from the file exported from Access*/
-BOOL loadSensorStats(const char* pSensorData, UDWORD bufferSize);
+bool loadSensorStats(const char* pSensorData, UDWORD bufferSize);
 
 /*Load the ecm stats from the file exported from Access*/
-BOOL loadECMStats(const char* pECMData, UDWORD bufferSize);
+bool loadECMStats(const char* pECMData, UDWORD bufferSize);
 
 /*Load the repair stats from the file exported from Access*/
-BOOL loadRepairStats(const char* pRepairData, UDWORD bufferSize);
+bool loadRepairStats(const char* pRepairData, UDWORD bufferSize);
 
 /*Load the program stats from the file exported from Access*/
-BOOL loadProgramStats(const char* pProgramData, UDWORD bufferSize);
+bool loadProgramStats(const char* pProgramData, UDWORD bufferSize);
 
 /*Load the construct stats from the file exported from Access*/
-BOOL loadConstructStats(const char* pConstructData, UDWORD bufferSize);
+bool loadConstructStats(const char* pConstructData, UDWORD bufferSize);
 
 /*Load the Propulsion Types from the file exported from Access*/
-BOOL loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize);
+bool loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize);
 
 /*Load the propulsion sounds from the file exported from Access*/
-BOOL loadPropulsionSounds(const char* pSoundData, UDWORD bufferSize);
+bool loadPropulsionSounds(const char* pSoundData, UDWORD bufferSize);
 
 /*Load the Terrain Table from the file exported from Access*/
-BOOL loadTerrainTable(const char* pTerrainTableData, UDWORD bufferSize);
+bool loadTerrainTable(const char* pTerrainTableData, UDWORD bufferSize);
 
 /*Load the Special Ability stats from the file exported from Access*/
-BOOL loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize);
+bool loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize);
 
 /* load the IMDs to use for each body-propulsion combination */
-BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize);
+bool loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize);
 
 /*Load the weapon sounds from the file exported from Access*/
-BOOL loadWeaponSounds(const char* pSoundData, UDWORD bufferSize);
+bool loadWeaponSounds(const char* pSoundData, UDWORD bufferSize);
 
 /*Load the Weapon Effect Modifiers from the file exported from Access*/
-BOOL loadWeaponModifiers(const char* pWeapModData, UDWORD bufferSize);
+bool loadWeaponModifiers(const char* pWeapModData, UDWORD bufferSize);
 /*******************************************************************************
 *		Set stats functions
 *******************************************************************************/
@@ -239,7 +239,7 @@ CONSTRUCT_STATS* statsGetConstruct(UDWORD ref);
 //extern BOOL loadStats(void);
 
 /*empties each set of stats*/
-BOOL statsShutDown(void);
+bool statsShutDown(void);
 
 void deallocPropulsionTypes(void);
 void deallocTerrainTypes(void);
@@ -259,18 +259,18 @@ SDWORD getCompFromName(UDWORD compType, const char* pName);
 //get the component Inc for a stat based on the Resource name held in Names.txt
 SDWORD getCompFromResName(UDWORD compType, char* pName);
 /*sets the tech level for the stat passed in */
-BOOL setTechLevel(BASE_STATS* psStats, char* pLevel);
+bool setTechLevel(BASE_STATS* psStats, char* pLevel);
 /*returns the weapon sub class based on the string name passed in */
 SDWORD getWeaponSubClass(char* pSubClass);
 /*either gets the name associated with the resource (if one) or allocates space and copies pName*/
-BOOL allocateName(char** ppStore, char* pName);
+bool allocateName(char** ppStore, char* pName);
 //converts the name read in from Access into the name which is used in the Stat lists (or ignores it)
-BOOL getResourceName(const char* pName);
+bool getResourceName(const char* pName);
 /*return the name to display for the interface - valid for OBJECTS and STATS*/
 char* getName(const char* pNameID);
 /*sets the store to the body size based on the name passed in - returns FALSE 
 if doesn't compare with any*/
-BOOL getBodySize(char* pSize, uint8_t* pStore);
+bool getBodySize(char* pSize, uint8_t* pStore);
 
 // Pass in a stat and get its name
 char* getStatName(void* pStat);

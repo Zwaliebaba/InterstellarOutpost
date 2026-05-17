@@ -24,12 +24,12 @@ extern struct iIMDShape* pProximityMsgIMD;
 extern PROXIMITY_DISPLAY* apsProxDisp[MAX_PLAYERS];
 
 /* Initialize the message heaps */
-BOOL initMessage(void);
+bool initMessage(void);
 /* Release the message heaps */
-BOOL messageShutdown(void);
+bool messageShutdown(void);
 
 /*Add a messgae to the list */
-MESSAGE* addMessage(UDWORD msgType, BOOL proxPos, UDWORD player);
+MESSAGE* addMessage(UDWORD msgType, bool proxPos, UDWORD player);
 /*remove a message */
 void removeMessage(MESSAGE* psDel, UDWORD player);
 /* Remove all Messages*/

@@ -35,10 +35,10 @@ static uint16_t s_mouseImageID = 0;
 // Lifecycle
 //-----------------------------------------------------------------------------
 
-BOOL Initialize(HWND hwnd, uint32_t width, uint32_t height, BOOL windowed, BOOL useDX12)
+bool Initialize(HWND hwnd, uint32_t width, uint32_t height, bool windowed, bool useDX12)
 {
     if (s_pBackend)
-        return TRUE; // Already initialized
+        return true; // Already initialized
 
     // Try DX12 if requested
     if (useDX12)
@@ -53,22 +53,22 @@ BOOL Initialize(HWND hwnd, uint32_t width, uint32_t height, BOOL windowed, BOOL 
     }
 
     if (!s_pBackend)
-        return FALSE;
+        return false;
 
-    if (!s_pBackend->Initialize(hwnd, width, height, windowed != FALSE))
+    if (!s_pBackend->Initialize(hwnd, width, height, windowed != false))
     {
         delete s_pBackend;
         s_pBackend = nullptr;
-        return FALSE;
+        return false;
     }
 
     s_screenWidth = width;
     s_screenHeight = height;
 
-    return TRUE;
+    return true;
 }
 
-BOOL InitializeLegacy(int32_t mode)
+bool InitializeLegacy(int32_t mode)
 {
     return pie_Initialize(mode);
 }
@@ -179,11 +179,11 @@ void SetBlendMode(BlendMode mode)
     pie_SetBlendMode(mode);
 }
 
-void SetFogEnabled(BOOL enable)
+void SetFogEnabled(bool enable)
 {
     if (s_pBackend)
     {
-        s_pBackend->SetFogEnabled(enable != FALSE);
+        s_pBackend->SetFogEnabled(enable != false);
     }
 }
 
@@ -221,31 +221,31 @@ uint32_t GetFogColor()
     return s_pBackend ? s_pBackend->GetFogColor() : 0;
 }
 
-BOOL IsFogEnabled()
+bool IsFogEnabled()
 {
-    return (s_pBackend && s_pBackend->GetFogEnabled()) ? TRUE : FALSE;
+    return (s_pBackend && s_pBackend->GetFogEnabled()) ? true : false;
 }
 
-void SetFogCapability(BOOL hasFog)
+void SetFogCapability(bool hasFog)
 {
-    pie_SetFogCap(hasFog != FALSE ? FOG_CAP_COLOURED : FOG_CAP_NO);
-    if (hasFog == FALSE)
+    pie_SetFogCap(hasFog != false ? FOG_CAP_COLOURED : FOG_CAP_NO);
+    if (hasFog == false)
     {
-        SetFogEnabled(FALSE);
+        SetFogEnabled(false);
     }
     pie_EnableFog(hasFog);
 }
 
-void EnableFog(BOOL enable)
+void EnableFog(bool enable)
 {
-    const BOOL hasFogCapability = (pie_GetFogCap() != FOG_CAP_NO) ? TRUE : FALSE;
+    const bool hasFogCapability = (pie_GetFogCap() != FOG_CAP_NO) ? true : false;
     if (hasFogCapability)
     {
         SetFogEnabled(enable);
     }
     else if (!enable)
     {
-        SetFogEnabled(FALSE);
+        SetFogEnabled(false);
     }
 
     pie_EnableFog(enable);
@@ -272,7 +272,7 @@ void SetTexturePage(int32_t pageIndex)
     pie_SetTexturePage(pageIndex);
 }
 
-void SetBilinearFilter(BOOL enable)
+void SetBilinearFilter(bool enable)
 {
     // Route through PIE so the DX9 fixed-function sampler path and
     // pie_GetBilinear() (read back by GetBilinearFilter()) stay consistent.
@@ -280,7 +280,7 @@ void SetBilinearFilter(BOOL enable)
 }
 
 
-BOOL GetBilinearFilter()
+bool GetBilinearFilter()
 {
     return pie_GetBilinear();
 }
@@ -546,7 +546,7 @@ int32_t RotateProject(int32_t x, int32_t y, int32_t z, int32_t* outX, int32_t* o
 
 void LoadBackdrop(SCREENTYPE screenType)
 {
-    pie_LoadBackDrop(screenType, FALSE);
+    pie_LoadBackDrop(screenType, false);
 }
 
 void ResetBackdrop()

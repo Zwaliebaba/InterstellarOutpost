@@ -56,7 +56,7 @@ SDWORD bucketCalculateState(RENDER_TYPE objectType, void* pObject);
 UDWORD getBucketRejected(void) { return (rejected); }
 #endif
 /* reset object list */
-BOOL bucketSetupList(void)
+bool bucketSetupList(void)
 {
 
   zMax = SDWORD_MIN;
@@ -71,11 +71,11 @@ BOOL bucketSetupList(void)
 #ifdef _DEBUG
   rejected = 0;
 #endif
-  return TRUE;
+  return true;
 }
 
 /* add an object to the current render list */
-extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
+extern bool bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
 {
   SDWORD z;
 
@@ -83,7 +83,7 @@ extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
   BUCKET_TAG* newTag = &tagResource[resourceCounter];
   if (resourceCounter >= NUM_OBJECTS)
     /* Just get out if there's too much to render already...! */
-    return (TRUE);
+    return (true);
   resourceCounter++;
   ASSERT_TEXT(resourceCounter <= NUM_OBJECTS, "bucketAddTypeToList: too many objects");
 
@@ -125,7 +125,7 @@ extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
 #ifdef _DEBUG
     rejected++;
 #endif
-    return TRUE;
+    return true;
   }
 
   /* Maintain biggest*/
@@ -149,11 +149,11 @@ extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
   newTag->psNextTag = bucketArray[z];
   newTag->actualZ = z;
   bucketArray[z] = newTag;
-  return TRUE;
+  return true;
 }
 
 /* render Objects in list */
-extern BOOL bucketRenderCurrentList(void)
+extern bool bucketRenderCurrentList(void)
 {
 
   for (SDWORD z = NUM_BUCKETS - 1; z >= 0; z--) // render from back to front
@@ -221,7 +221,7 @@ extern BOOL bucketRenderCurrentList(void)
   zMin = SDWORD_MAX;
   worldMax = SDWORD_MIN;
   worldMin = SDWORD_MAX;
-  return TRUE;
+  return true;
 }
 
 SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)

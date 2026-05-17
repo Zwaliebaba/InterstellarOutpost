@@ -120,14 +120,14 @@ void embalm(BASE_OBJECT* psDead)
 void objListIntegCheck(void);
 
 /* Initialize the object heaps */
-BOOL objmemInitialize(void)
+bool objmemInitialize(void)
 {
   // reset the object ID number
   objID = OBJ_ID_INIT;
 
   INIT_MORGUE();
 
-  return TRUE;
+  return true;
 }
 
 /* Release the object heaps */
@@ -206,7 +206,7 @@ void objmemUpdate(void)
 /***************************  DROID  *********************************/
 
 /* Create a new droid */
-BOOL createDroid(UDWORD player, DROID** ppsNew)
+bool createDroid(UDWORD player, DROID** ppsNew)
 {
   ASSERT_TEXT(player<MAX_PLAYERS, "addObject: invalid player number");
 
@@ -216,7 +216,7 @@ BOOL createDroid(UDWORD player, DROID** ppsNew)
   objID++;
   (*ppsNew)->player = static_cast<uint8_t>(player);
   (*ppsNew)->died = 0;
-  return TRUE;
+  return true;
 }
 
 /* add the droid to the Droid Lists */
@@ -230,7 +230,7 @@ void addDroid(DROID* psDroidToAdd, ObjectList<DROID> pList[MAX_PLAYERS])
   it will cancel itself - HACK?!*/
   if (pList == apsDroidLists)
   {
-    psDroidToAdd->died = FALSE;
+    psDroidToAdd->died = false;
 
     // commanders have to get their group back
     if (psDroidToAdd->droidType == DROID_COMMAND)
@@ -309,7 +309,7 @@ void freeAllLimboDroids(void)
 /**************************  STRUCTURE  *******************************/
 
 /* Create a new structure */
-BOOL createStruct(UDWORD player, STRUCTURE** ppsNew)
+bool createStruct(UDWORD player, STRUCTURE** ppsNew)
 {
   ASSERT_TEXT(player<MAX_PLAYERS, "addObject: invalid player number");
   *ppsNew = NEW STRUCTURE();
@@ -318,7 +318,7 @@ BOOL createStruct(UDWORD player, STRUCTURE** ppsNew)
   objID++;
   (*ppsNew)->player = static_cast<uint8_t>(player);
   (*ppsNew)->died = 0;
-  return TRUE;
+  return true;
 }
 
 /* add the structure to the Structure Lists */
@@ -361,7 +361,7 @@ void removeStructureFromList(STRUCTURE* psStructToRemove, ObjectList<STRUCTURE> 
 /**************************  FEATURE  *********************************/
 
 /* Create a new Feature */
-BOOL createFeature(FEATURE** ppsNew)
+bool createFeature(FEATURE** ppsNew)
 {
   ASSERT_TEXT(0<MAX_PLAYERS, "addObject: invalid player number");
 
@@ -371,7 +371,7 @@ BOOL createFeature(FEATURE** ppsNew)
   objID++;
   (*ppsNew)->player = static_cast<uint8_t>(0);
   (*ppsNew)->died = 0;
-  return TRUE;
+  return true;
 }
 
 /* add the feature to the Feature Lists */
@@ -408,7 +408,7 @@ void freeAllFeatures(void)
 /**************************  FLAG_POSITION ********************************/
 
 /* Create a new Flag Position */
-BOOL createFlagPosition(FLAG_POSITION** ppsNew, UDWORD player)
+bool createFlagPosition(FLAG_POSITION** ppsNew, UDWORD player)
 {
   ASSERT_TEXT(player<MAX_PLAYERS, "createFlagPosition: invalid player number");
 
@@ -416,8 +416,8 @@ BOOL createFlagPosition(FLAG_POSITION** ppsNew, UDWORD player)
   (*ppsNew)->type = POS_DELIVERY;
   (*ppsNew)->player = player;
   (*ppsNew)->frameNumber = 0;
-  (*ppsNew)->selected = FALSE;
-  return TRUE;
+  (*ppsNew)->selected = false;
+  return true;
 }
 
 /* add the Flag Position to the Flag Position Lists */
@@ -503,10 +503,10 @@ void checkFactoryFlags(void)
 /**************************  STRUC FUNCTIONALITY ********************************/
 
 /* Create a new Structure Functionality*/
-BOOL createStructFunc(FUNCTIONALITY** ppsNew)
+bool createStructFunc(FUNCTIONALITY** ppsNew)
 {
   *ppsNew = new FUNCTIONALITY;
-  return TRUE;
+  return true;
 }
 
 /*remove a structure Functionality from the heap*/
@@ -593,51 +593,51 @@ UDWORD getRepairIdFromFlag(FLAG_POSITION* psFlag)
 }
 
 // check a base object exists for an ID
-BOOL checkValidId(UDWORD id)
+bool checkValidId(UDWORD id)
 {
-  auto searchDroids = [id](ObjectList<DROID>& list) -> BOOL
+  auto searchDroids = [id](ObjectList<DROID>& list) -> bool
   {
     for (DROID* psObj : list)
     {
       if (psObj->id == id)
-        return TRUE;
+        return true;
       // if transporter check any droids in the grp
       if (psObj->droidType == DROID_TRANSPORTER)
       {
         for (DROID* psTrans = psObj->psGroup->psList; psTrans != nullptr; psTrans = psTrans->psGrpNext)
         {
           if (psTrans->id == id)
-            return TRUE;
+            return true;
         }
       }
     }
-    return FALSE;
+    return false;
   };
 
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
   {
     if (searchDroids(apsDroidLists[player]))
-      return TRUE;
+      return true;
     if (searchDroids(mission.apsDroidLists[player]))
-      return TRUE;
+      return true;
     for (STRUCTURE* psObj : apsStructLists[player])
       if (psObj->id == id)
-        return TRUE;
+        return true;
     for (STRUCTURE* psObj : mission.apsStructLists[player])
       if (psObj->id == id)
-        return TRUE;
+        return true;
   }
   for (FEATURE* psObj : apsFeatureLists[0])
     if (psObj->id == id)
-      return TRUE;
+      return true;
   for (FEATURE* psObj : mission.apsFeatureLists[0])
     if (psObj->id == id)
-      return TRUE;
+      return true;
   if (searchDroids(apsLimboDroids[0]))
-    return TRUE;
+    return true;
 
   Fatal("checkValidId() failed for id %d", id);
-  return FALSE;
+  return false;
 }
 
 // integrity check the lists

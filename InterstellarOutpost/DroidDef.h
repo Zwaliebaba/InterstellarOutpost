@@ -143,7 +143,7 @@ struct DROID : public BASE_OBJECT
   UWORD orderX2, orderY2;
   UDWORD lastHitWeapon;
   UDWORD timeLastHit;
-  BOOL bTargetted;
+  bool bTargetted;
 
   BASE_OBJECT* psTarget;
   struct BASE_STATS* psTarStats;

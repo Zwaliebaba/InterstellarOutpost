@@ -201,16 +201,16 @@ extern UDWORD mapShift;
 #endif
 
 /* Shutdown the map module */
-BOOL mapShutdown(void);
+bool mapShutdown(void);
 
 /* Create a new map of a specified size */
-BOOL mapNew(UDWORD width, UDWORD height);
+bool mapNew(UDWORD width, UDWORD height);
 
 /* Load the map data */
-BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize);
+bool mapLoad(uint8_t* pFileData, UDWORD fileSize);
 
 /* Save the map data */
-BOOL mapSave(uint8_t** ppFileData, UDWORD* pFileSize);
+bool mapSave(uint8_t** ppFileData, UDWORD* pFileSize);
 
 /* Load map texture info */
 void mapLoadTexture(void);
@@ -254,13 +254,13 @@ FUNCINLINE void setTileHeight(UDWORD x, UDWORD y, UDWORD height)
 }
 
 /* Return whether a tile coordinate is on the map */
-FUNCINLINE BOOL tileOnMap(SDWORD x, SDWORD y)
+FUNCINLINE bool tileOnMap(SDWORD x, SDWORD y)
 {
   return (x >= 0) && (x < static_cast<SDWORD>(mapWidth)) && (y >= 0) && (y < static_cast<SDWORD>(mapHeight));
 }
 
 /* Return whether a world coordinate is on the map */
-FUNCINLINE BOOL worldOnMap(SDWORD x, SDWORD y)
+FUNCINLINE bool worldOnMap(SDWORD x, SDWORD y)
 {
   return (x >= 0) && (x < (static_cast<SDWORD>(mapWidth) << TILE_SHIFT)) && (y >= 0) && (y < (static_cast<SDWORD>(mapHeight) << TILE_SHIFT));
 }
@@ -289,7 +289,7 @@ void mapCalcAALine(SDWORD X1, SDWORD Y1, SDWORD X2, SDWORD Y2, UDWORD* pNumPoint
 SWORD map_Height(UDWORD x, UDWORD y);
 
 /* returns TRUE if object is above ground */
-BOOL mapObjIsAboveGround(BASE_OBJECT* psObj);
+bool mapObjIsAboveGround(BASE_OBJECT* psObj);
 
 /* returns the max and min height of a tile by looking at the four corners 
    in tile coords */
@@ -298,12 +298,12 @@ void getTileMaxMin(UDWORD x, UDWORD y, UDWORD* pMax, UDWORD* pMin);
 MAPTILE* GetCurrentMap(void);	// returns a pointer to the current loaded map data
 UDWORD GetHeightOfMap(void);
 UDWORD GetWidthOfMap(void);
-BOOL readVisibilityData(uint8_t* pFileData, UDWORD fileSize);
-BOOL writeVisibilityData(char* pFileName);
+bool readVisibilityData(uint8_t* pFileData, UDWORD fileSize);
+bool writeVisibilityData(char* pFileName);
 void mapFreeTilesAndStrips(void);
 
 //scroll min and max values
 extern SDWORD scrollMinX, scrollMaxX, scrollMinY, scrollMaxY;
-extern BOOL bDoneWater;
+extern bool bDoneWater;
 
 #endif

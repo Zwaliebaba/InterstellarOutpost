@@ -32,13 +32,13 @@ struct Segment
 	DBP2(("POP  y %d x %d->%d dy %d\n", Y, XL, XR, DY));
 
 // whether the flood fill is running over water
-BOOL bGwWaterFlood = FALSE;;
+bool bGwWaterFlood = false;;
 
 // check for a blocking tile for the flood fill
-BOOL gwFloodBlock(SDWORD x, SDWORD y);
+bool gwFloodBlock(SDWORD x, SDWORD y);
 
 // generate the zone equivalence tables
-BOOL gwGenerateZoneEquiv(SDWORD numZones);
+bool gwGenerateZoneEquiv(SDWORD numZones);
 
 #define ENABLEFILL		// disable this on the psx 
 
@@ -144,7 +144,7 @@ SDWORD gwFindFirstZone(SDWORD y)
 }
 
 // Process the map to create all the map zones
-BOOL gwProcessMap(void)
+bool gwProcessMap(void)
 {
   GATEWAY* psCurr;
   SDWORD floodX, floodY;
@@ -153,11 +153,11 @@ BOOL gwProcessMap(void)
 
   // create the blank zone map
   if (!gwCreateBlankZoneMap())
-    return FALSE;
+    return false;
 
   // nothing more to do if there are no gateways
   if (psGateways == nullptr)
-    return TRUE;
+    return true;
 
   // reset the gateway zone entries
   for (psCurr = psGateways; psCurr; psCurr = psCurr->psNext)
@@ -218,14 +218,14 @@ BOOL gwProcessMap(void)
       if (currZone > UBYTE_MAX)
       {
         Fatal("gwProcessMap: too many zones\n");
-        return FALSE;
+        return false;
       }
 
       // floodFill
       if (gwTileIsWater(floodX, floodY))
-        bGwWaterFlood = TRUE;
+        bGwWaterFlood = true;
       gwSeedFill(floodX, floodY, currZone);
-      bGwWaterFlood = FALSE;
+      bGwWaterFlood = false;
       gatewayZone = currZone;
 
       currZone += 1;
@@ -257,12 +257,12 @@ BOOL gwProcessMap(void)
         if (currZone > UBYTE_MAX)
         {
           Fatal("gwProcessMap: too many zones\n");
-          return FALSE;
+          return false;
         }
 
-        bGwWaterFlood = TRUE;
+        bGwWaterFlood = true;
         gwSeedFill(x, y, currZone);
-        bGwWaterFlood = FALSE;
+        bGwWaterFlood = false;
         currZone += 1;
       }
       else if (!gwFloodBlock(x, y) && gwGetZone(x, y) == 0)
@@ -271,7 +271,7 @@ BOOL gwProcessMap(void)
         if (currZone > UBYTE_MAX)
         {
           Fatal("gwProcessMap: too many zones\n");
-          return FALSE;
+          return false;
         }
 
         gwSeedFill(x, y, currZone);
@@ -317,19 +317,19 @@ BOOL gwProcessMap(void)
 #endif
 
   if (!gwGenerateZoneEquiv(currZone))
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // see if a zone is already in the equivalence array
-static BOOL gwEquivZonePresent(uint8_t* aEquiv, SDWORD numEquiv, SDWORD zone)
+static bool gwEquivZonePresent(uint8_t* aEquiv, SDWORD numEquiv, SDWORD zone)
 {
   for (SDWORD i = 0; i < numEquiv; i++)
     if (aEquiv[i] == zone)
-      return TRUE;
+      return true;
 
-  return FALSE;
+  return false;
 }
 
 // check a neighbour tile for equivalence
@@ -345,20 +345,20 @@ static void gwCheckNeighbourEquiv(SDWORD zone, SDWORD x, SDWORD y)
 }
 
 // generate the zone equivalence tables
-BOOL gwGenerateZoneEquiv(SDWORD numZones)
+bool gwGenerateZoneEquiv(SDWORD numZones)
 {
   uint8_t aEquiv[UBYTE_MAX];
 
   if (apEquivZones == nullptr)
     if (!gwNewEquivTable(numZones))
-      return FALSE;
+      return false;
 
   // just allocate the maximum space when generating the table
   memset(aEquiv, 0, sizeof(aEquiv));
   for (SDWORD i = 0; i < gwNumZones; i += 1)
   {
     if (!gwSetZoneEquiv(i, gwNumZones, aEquiv))
-      return FALSE;
+      return false;
     aNumEquiv[i] = 0;
   }
 
@@ -378,14 +378,14 @@ BOOL gwGenerateZoneEquiv(SDWORD numZones)
         gwCheckNeighbourEquiv(localZone, x, y + 1);
       }
 
-  return TRUE;
+  return true;
 }
 
 /******************************************************************************************************/
 /*                            RLE Zone data access functions                                          */
 
 // Create a new blank RLE Zone map suitable for creating zones in
-BOOL gwCreateBlankZoneMap(void)
+bool gwCreateBlankZoneMap(void)
 {
   SDWORD i;
 
@@ -396,7 +396,7 @@ BOOL gwCreateBlankZoneMap(void)
   if (apRLEZones == nullptr)
   {
     Fatal("gwCreateBlankZoneMap: Out of memory");
-    return FALSE;
+    return false;
   }
   for (i = 0; i < gwMapHeight(); i++)
   {
@@ -404,7 +404,7 @@ BOOL gwCreateBlankZoneMap(void)
     if (apRLEZones[i] == nullptr)
     {
       Fatal("gwCreateBlankZoneMap: Out of memory");
-      return FALSE;
+      return false;
     }
   }
 
@@ -415,7 +415,7 @@ BOOL gwCreateBlankZoneMap(void)
     *(apRLEZones[i] + 1) = 0;
   }
 
-  return TRUE;
+  return true;
 }
 
 // Decompress a line of the zone map
@@ -478,14 +478,14 @@ void gwSetZone(SDWORD x, SDWORD y, SDWORD zone)
 }
 
 // check for a blocking tile for the flood fill
-BOOL gwFloodBlock(SDWORD x, SDWORD y)
+bool gwFloodBlock(SDWORD x, SDWORD y)
 {
   if ((x < 0) || (x >= gwMapWidth()) || (y < 0) || (y >= gwMapHeight()))
-    return TRUE;
+    return true;
 
   MAPTILE* psTile = mapTile(x, y);
   SDWORD type = TERRAIN_TYPE(psTile);
-  BOOL gateway = (psTile->tileInfoBits & BITS_GATEWAY) != 0;
+  bool gateway = (psTile->tileInfoBits & BITS_GATEWAY) != 0;
 
   return gateway || (!bGwWaterFlood && ((type == TER_CLIFFFACE) || (type == TER_WATER))) || (bGwWaterFlood && (type != TER_WATER));
 }

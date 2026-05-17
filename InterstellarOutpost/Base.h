@@ -39,7 +39,7 @@ enum OBJECT_TYPE
 	UDWORD				died;		/* When an object was destroyed, if 0 still alive */ \
 	UDWORD				lastEmission;	/* when did it last puff out smoke? */ \
 	/* Data for fire damage */ \
-	BOOL				inFire;		/* TRUE if the object is in a fire */ \
+	bool				inFire;		/* TRUE if the object is in a fire */ \
 	UDWORD				burnStart;	/* When the object entered the fire */ \
 	UDWORD				burnDamage /* How much damage has been done since the object */ \
 									/* entered the fire */

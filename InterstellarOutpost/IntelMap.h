@@ -19,11 +19,11 @@ extern TEXT_DISPLAY currentTextDisplay;
 
 /* Add the Intelligence Map widgets to the widget screen */
 //extern BOOL intAddIntelMap(BOOL playCurrent);
-BOOL intAddIntelMap(void);
+bool intAddIntelMap(void);
 /*Add the 3D world view for the current message */
-BOOL intAddMessageView(MESSAGE* psMessage);
+bool intAddMessageView(MESSAGE* psMessage);
 /* Remove the Message View from the Intelligence screen */
-void intRemoveMessageView(BOOL animated);
+void intRemoveMessageView(bool animated);
 
 /* Process return codes from the Intelligence Map */
 void intProcessIntelMap(UDWORD id);
@@ -58,7 +58,7 @@ void resetIntelligencePauseState(void);
 void displayImmediateMessage(MESSAGE* psMessage);
 
 // return whether a message is immediate
-BOOL messageIsImmediate(void);
+bool messageIsImmediate(void);
 /*sets the flag*/
-void setMessageImmediate(BOOL state);
+void setMessageImmediate(bool state);
 

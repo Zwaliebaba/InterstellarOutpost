@@ -118,13 +118,13 @@ void inputInitialize(void);
 void inputAddBuffer(UDWORD code, UDWORD count);
 
 /* This returns true if the key is currently depressed */
-BOOL keyDown(KEY_CODE code);
+bool keyDown(KEY_CODE code);
 
 /* This returns true if the key went from being up to being down this frame */
-BOOL keyPressed(KEY_CODE code);
+bool keyPressed(KEY_CODE code);
 
 /* This returns true if the key went from being down to being up this frame */
-BOOL keyReleased(KEY_CODE code);
+bool keyReleased(KEY_CODE code);
 
 using MOUSE_KEY_CODE = enum _mouse_key_code
 {
@@ -137,24 +137,24 @@ using MOUSE_KEY_CODE = enum _mouse_key_code
 SDWORD mouseX(void);
 SDWORD mouseY(void);
 
-BOOL mouseWheelForward(void);
-BOOL mouseWheelBackwards(void);
-BOOL mouseWheelStatic(void);
+bool mouseWheelForward(void);
+bool mouseWheelBackwards(void);
+bool mouseWheelStatic(void);
 
 /* This returns true if the mouse key is currently depressed */
-BOOL mouseDown(MOUSE_KEY_CODE code);
+bool mouseDown(MOUSE_KEY_CODE code);
 
 /* This returns true if the mouse key was double clicked */
-BOOL mouseDClicked(MOUSE_KEY_CODE code);
+bool mouseDClicked(MOUSE_KEY_CODE code);
 
 /* This returns true if the mouse key went from being up to being down this frame */
-BOOL mousePressed(MOUSE_KEY_CODE code);
+bool mousePressed(MOUSE_KEY_CODE code);
 
 /* This returns true if the mouse key went from being down to being up this frame */
-BOOL mouseReleased(MOUSE_KEY_CODE code);
+bool mouseReleased(MOUSE_KEY_CODE code);
 
 /* Check for a mouse drag, return the drag start coords if dragging */
-BOOL mouseDrag(MOUSE_KEY_CODE code, UDWORD* px, UDWORD* py);
+bool mouseDrag(MOUSE_KEY_CODE code, UDWORD* px, UDWORD* py);
 
 /* The input buffer can contain normal character codes and these control codes */
 #define INPBUF_LEFT		0x010000

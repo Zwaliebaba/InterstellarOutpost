@@ -50,7 +50,7 @@ extern IMAGEFILE* FrontImages;
 #define BUTPERFORM				8
 // ////////////////////////////////////////////////////////////////////////////
 // protos.
-BOOL startLimitScreen(void);
+bool startLimitScreen(void);
 void runLimitScreen(void);
 void applyLimitSet(void);
 void createLimitSet(void);
@@ -59,22 +59,22 @@ void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
 
 // ////////////////////////////////////////////////////////////////////////////
 
-BOOL useStruct(UDWORD count, UDWORD i)
+bool useStruct(UDWORD count, UDWORD i)
 {
   //	STRUCTURE_STATS	*pStat = asStructureStats+i;
 
   if (count >= (4 * BUTPERFORM))
-    return FALSE;
+    return false;
 
   // now see if we loaded that stat..
   if (asStructLimits[0][i].globalLimit == LOTS_OF)
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-BOOL startLimitScreen(void)
+bool startLimitScreen(void)
 {
   W_FORMINIT sButInit;
   W_FORMINIT sFormInit;
@@ -86,16 +86,16 @@ BOOL startLimitScreen(void)
   // load stats...
   if (!bForceEditorLoaded)
   {
-    initLoadingScreen(TRUE, TRUE);//changed by jeremy mar8
+    initLoadingScreen(true, true);//changed by jeremy mar8
 
     if (!resLoad("wrf\\piestats.wrf", 501, DisplayBuffer, displayBufferSize))				//need the object heaps to have been set up before loading 
-      return FALSE;
+      return false;
 
     if (!resLoad("wrf\\forcedit2.wrf", 502, DisplayBuffer, displayBufferSize))				//need the object heaps to have been set up before loading 
-      return FALSE;
+      return false;
 
     Renderer::BeginFrame();//force to black
-    bForceEditorLoaded = TRUE;
+    bForceEditorLoaded = true;
     closeLoadingScreen();
   }
 
@@ -127,11 +127,11 @@ BOOL startLimitScreen(void)
   //					STR_MUL_OK,IMAGE_BIGOK,IMAGE_BIGOK,TRUE);
 
   addMultiBut(psWScreen,IDLIMITS,IDLIMITS_RETURN, LIMITS_OKX - 40,LIMITS_OKY, iV_GetImageWidth(FrontImages, IMAGE_RETURN),
-              iV_GetImageHeight(FrontImages, IMAGE_RETURN), STR_MUL_CANCEL, IMAGE_NO, IMAGE_NO,TRUE);
+              iV_GetImageHeight(FrontImages, IMAGE_RETURN), STR_MUL_CANCEL, IMAGE_NO, IMAGE_NO,true);
 
   // ok button
   addMultiBut(psWScreen,IDLIMITS,IDLIMITS_OK, LIMITS_OKX,LIMITS_OKY, iV_GetImageWidth(FrontImages, IMAGE_BIGOK),
-              iV_GetImageHeight(FrontImages, IMAGE_BIGOK), STR_MUL_OK, IMAGE_OK, IMAGE_OK,TRUE);
+              iV_GetImageHeight(FrontImages, IMAGE_BIGOK), STR_MUL_OK, IMAGE_OK, IMAGE_OK,true);
 
   // Count the number of minor tabs needed	
   numButtons = 0;
@@ -199,7 +199,7 @@ BOOL startLimitScreen(void)
         sButInit.y += BARHEIGHT + 5;
     }
 
-  return TRUE;
+  return true;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -226,14 +226,14 @@ void runLimitScreen(void)
         eventReset();
         resReleaseBlockData(501);
         resReleaseBlockData(502);
-        bForceEditorLoaded = FALSE;
+        bForceEditorLoaded = false;
         changeTitleMode(MULTIOPTION);
 
       // make some noize.
         if (!ingame.localOptionsReceived)
           addConsoleMessage("Limits Reset To Default Values", DEFAULT_JUSTIFY);
         else
-          sendTextMessage("Limits Reset To Default Values",TRUE);
+          sendTextMessage("Limits Reset To Default Values",true);
 
         break;
       case IDLIMITS_OK:
@@ -361,7 +361,7 @@ void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
     scale = LARGE_STRUCT_SCALE;
 
   Renderer::SetDepthMode(DepthMode::TestAndWrite);
-  displayStructureStatButton(stat, 0, &Rotation, &Position,TRUE, scale);
+  displayStructureStatButton(stat, 0, &Rotation, &Position,true, scale);
   Renderer::SetDepthMode(DepthMode::AlwaysWrite);
 
   // draw name

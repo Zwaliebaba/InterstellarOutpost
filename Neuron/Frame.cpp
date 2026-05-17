@@ -16,7 +16,7 @@ HINSTANCE hInstance;
 HWND hWndMain;
 
 /* Flag if directdraw is active*/
-static BOOL bActiveDDraw;
+static bool bActiveDDraw;
 
 // window class name
 #define WINDOW_CLASS_NAME	"Neuron"
@@ -34,7 +34,7 @@ CURSOR_RESOURCE aCursors[MAX_CURSORS];
 static DEFWINPROCTYPE frameWinProc;
 
 /* Stores whether a windows quit message has been received */
-static BOOL winQuit = FALSE;
+static bool winQuit = false;
 
 using FOCUS_STATE = enum _focus_state
 {
@@ -51,10 +51,10 @@ using FOCUS_STATE = enum _focus_state
 FOCUS_STATE focusState, focusLast;
 
 /* Whether the mouse is currently being displayed or not */
-static BOOL mouseOn = TRUE;
+static bool mouseOn = true;
 
 /* Whether the mouse should be displayed in the app workspace */
-static BOOL displayMouse = TRUE;
+static bool displayMouse = true;
 
 /* Graphics data for a default bitmap */
 #define DEF_CURSOR_WIDTH	32
@@ -271,7 +271,7 @@ static LRESULT CALLBACK Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
      * or WM_KILLFOCUS when the active application changes, so we've
      * got to look at WM_ACTIVATEAPP as well.
      */
-    if (static_cast<BOOL>(wParam))
+    if (static_cast<bool>(wParam))
     {
       /* We are being activated */
       DBP1("WM_ACTIVATEAPP  TRUE\n");
@@ -295,10 +295,10 @@ static LRESULT CALLBACK Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
         /* Turn off the cursor if necessary */
         if (!displayMouse && mouseOn)
         {
-          res = ShowCursor(FALSE);
+          res = ShowCursor(false);
           if (res >= 0)
             Fatal("WM_SETCURSOR off: cursor count out of sync");
-          mouseOn = FALSE;
+          mouseOn = false;
         }
         //				if (GetCursor() != hCursor)
         {
@@ -310,10 +310,10 @@ static LRESULT CALLBACK Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
       {
         if (!mouseOn)
         {
-          res = ShowCursor(TRUE);
+          res = ShowCursor(true);
           if (res < 0)
             Fatal("WM_SETCURSOR on: cursor count out of sync");
-          mouseOn = TRUE;
+          mouseOn = true;
         }
         SetCursor(hInternalCursor);
         return 0;
@@ -324,11 +324,11 @@ static LRESULT CALLBACK Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
     /* Request for the application to end */
     res = MessageBoxA(hWndMain, "Do you want to quit?", "Confirmation", MB_ICONQUESTION | MB_YESNO);
     if (res == IDYES)
-      winQuit = TRUE;
+      winQuit = true;
     return 0;
   case WM_DESTROY:
     /* Shut down the game and quit */
-    winQuit = TRUE;
+    winQuit = true;
     return 0;
   case WM_SIZE:
     /* Just ignore this */
@@ -348,7 +348,7 @@ static LRESULT CALLBACK Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
   return DefWindowProc(hWnd, message, wParam, lParam);
 }
 
-static BOOL winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD width, UDWORD height)
+static bool winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD width, UDWORD height)
 {
   WNDCLASSA wc;
   RECT sWinSize;
@@ -365,7 +365,7 @@ static BOOL winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD widt
     // Free the message buffer.
     LocalFree(pMsgBuf);
 
-    return FALSE;
+    return false;
   }
   hCursor = hInternalCursor;
 
@@ -383,17 +383,17 @@ static BOOL winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD widt
   wc.lpszMenuName = nullptr;
   wc.lpszClassName = WINDOW_CLASS_NAME;
 
-  BOOL rc = RegisterClassA(&wc);
+  bool rc = RegisterClassA(&wc);
   if (!rc)
   {
     Fatal("Failed to register windows class");
-    return FALSE;
+    return false;
   }
 
   /* When the requested resolution fills (or exceeds) the desktop, create a
      borderless window so title bars/borders don't push the client area
      off-screen. Otherwise use a normal decorated window. */
-  const BOOL bBorderless = (static_cast<int>(width) >= GetSystemMetrics(SM_CXSCREEN)
+  const bool bBorderless = (static_cast<int>(width) >= GetSystemMetrics(SM_CXSCREEN)
                             && static_cast<int>(height) >= GetSystemMetrics(SM_CYSCREEN));
   const DWORD dwStyle = bBorderless ? (WS_POPUP | WS_VISIBLE) : WIN_STYLE;
   const DWORD dwExStyle = bBorderless ? WS_EX_APPWINDOW : WIN_EXSTYLE;
@@ -403,7 +403,7 @@ static BOOL winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD widt
   (void)SetRect(&sWinSize, 0, 0, width, height);
   if (!bBorderless)
   {
-    (void)AdjustWindowRectEx(&sWinSize, dwStyle, FALSE, dwExStyle);
+    (void)AdjustWindowRectEx(&sWinSize, dwStyle, false, dwExStyle);
 
     /* The rectangle returned has values for the window edges relative to
        the display area origin, i.e. left and top are negative - so we have
@@ -421,17 +421,17 @@ static BOOL winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD widt
   if (!hWndMain)
   {
     Fatal("Couldn't create main window.");
-    return FALSE;
+    return false;
   }
 
   /* Store the default window procedure */
   frameWinProc = nullptr;
 
-  return TRUE;
+  return true;
 }
 
-BOOL frameInitialize(HINSTANCE hInst, const char* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen,
-                     BOOL bVidMem)
+bool frameInitialize(HINSTANCE hInst, const char* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth, bool fullScreen,
+                     bool bVidMem)
 {
   HWND hWndPrev;
 
@@ -439,24 +439,24 @@ BOOL frameInitialize(HINSTANCE hInst, const char* pWindowName, UDWORD width, UDW
   if ((hWndPrev = FindWindowA(WINDOW_CLASS_NAME, pWindowName)) != nullptr)
   {
     SetForegroundWindow(hWndPrev);
-    return FALSE;
+    return false;
   }
 
-  winQuit = FALSE;
+  winQuit = false;
   focusState = FOCUS_IN;
   focusLast = FOCUS_IN;
-  mouseOn = TRUE;
-  displayMouse = TRUE;
+  mouseOn = true;
+  displayMouse = true;
   hInstance = hInst;
   bActiveDDraw = true;
 
   /* Initialize the windows stuff and open a window */
   if (!winInitApp(hInstance, pWindowName, width, height))
-    return FALSE;
+    return false;
 
   /* Initialize the Direct Draw Buffers */
   if (!screenInitialize(width, height, bitDepth, fullScreen, bVidMem, bActiveDDraw, hWndMain))
-    return FALSE;
+    return false;
 
   /* Initialize the input system */
   inputInitialize();
@@ -465,9 +465,9 @@ BOOL frameInitialize(HINSTANCE hInst, const char* pWindowName, UDWORD width, UDW
 
   // Initialize the resource stuff
   if (!resInitialize())
-    return FALSE;
+    return false;
 
-  return TRUE;
+  return true;
 }
 
 /*
@@ -558,12 +558,12 @@ void frameShutDown(void)
   UnregisterClassA(WINDOW_CLASS_NAME, hInstance);
 }
 
-BOOL loadFile(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize) { return loadFile2(pFileName, ppFileData, pFileSize, TRUE); }
+bool loadFile(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize) { return loadFile2(pFileName, ppFileData, pFileSize, true); }
 
 /* Load the file with name pointed to by pFileName into a memory buffer. */
 // if allocate mem is true then the memory is allocated ... else it is already in ppFileData, and the max size is in pFileSize ... this is adjusted to the actual loaded file size
 //   
-BOOL loadFile2(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize, BOOL AllocateMem)
+bool loadFile2(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize, bool AllocateMem)
 {
   FILE* pFileHandle;
   UDWORD FileSize;
@@ -587,7 +587,7 @@ BOOL loadFile2(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize, B
   if (fseek(pFileHandle, 0, SEEK_SET) != 0)
     Fatal("SEEK_SET failed for {}", pFileName);
 
-  if (AllocateMem == TRUE)
+  if (AllocateMem == true)
   {
     *ppFileData = static_cast<uint8_t*>(malloc(FileSize+1));
     if (*ppFileData == nullptr)
@@ -609,11 +609,11 @@ BOOL loadFile2(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize, B
   // Add the terminating zero
   *(*ppFileData + FileSize) = 0;
   *pFileSize = FileSize; // always set to correct size
-  return TRUE;
+  return true;
 }
 
 // load a file from disk into a fixed memory buffer
-BOOL loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, UDWORD bufferSize, UDWORD* pSize)
+bool loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, UDWORD bufferSize, UDWORD* pSize)
 {
   DWORD bytesRead;
 
@@ -629,7 +629,7 @@ BOOL loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, UDWORD buffer
     Fatal("file too big !!:{} size {}\n", pFileName, *pSize);
 
   // load the file into the buffer
-  BOOL retVal = ReadFile(hFile, pFileBuffer, *pSize, &bytesRead, nullptr);
+  bool retVal = ReadFile(hFile, pFileBuffer, *pSize, &bytesRead, nullptr);
   if (!retVal || *pSize != bytesRead)
     Fatal("Couldn't read data from {}\n{}", pFileName, winErrorToString(GetLastError()));
   pFileBuffer[*pSize] = 0;
@@ -638,13 +638,13 @@ BOOL loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, UDWORD buffer
   if (!retVal)
     Fatal("Couldn't close {}\n{}", pFileName, winErrorToString(GetLastError()));
 
-  return TRUE;
+  return true;
 }
 
 // as above but returns quietly if no file found
 
 /* Save the data in the buffer into the given file */
-BOOL saveFile(char* pFileName, uint8_t* pFileData, UDWORD fileSize)
+bool saveFile(char* pFileName, uint8_t* pFileData, UDWORD fileSize)
 {
   /* open the file */
   FILE* pFile = fopen(pFileName, "wb");
@@ -657,7 +657,7 @@ BOOL saveFile(char* pFileName, uint8_t* pFileData, UDWORD fileSize)
   if (fclose(pFile) != 0)
     Fatal("Close failed for {}", pFileName);
 
-  return TRUE;
+  return true;
 }
 
 /* next four used in HashPJW */

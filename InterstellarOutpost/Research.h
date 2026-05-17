@@ -60,15 +60,15 @@ extern UDWORD aDefaultECM[MAX_PLAYERS];
 extern UDWORD aDefaultRepair[MAX_PLAYERS];
 
 //extern BOOL loadResearch(void);
-BOOL loadResearch(const char* pResearchData, UDWORD bufferSize);
+bool loadResearch(const char* pResearchData, UDWORD bufferSize);
 //Load the pre-requisites for a research list
-BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize);
+bool loadResearchPR(const char* pPRData, UDWORD bufferSize);
 //Load the artefacts for a research list
-BOOL loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD listNumber);
+bool loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD listNumber);
 //Load the pre-requisites for a research list
-BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize);
+bool loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize);
 //Load the Structures for a research list
-BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD listNumber);
+bool loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD listNumber);
 
 /*function to check what can be researched for a particular player at any one 
   instant. Returns the number to research*/
@@ -78,15 +78,15 @@ BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
 UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit);
 
 /* process the results of a completed research topic */
-void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay);
+void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay);
 
 //this just inits all the research arrays
-BOOL ResearchShutDown(void);
+bool ResearchShutDown(void);
 //this free the memory used for the research
-BOOL ResearchRelease(void);
+bool ResearchRelease(void);
 
 /* For a given view data get the research this is related to */
-RESEARCH* getResearch(const char* pName, BOOL resName);
+RESEARCH* getResearch(const char* pName, bool resName);
 
 /* sets the status of the topic to cancelled and stores the current research
    points accquired */
@@ -97,18 +97,18 @@ RESEARCH* getResearchForMsg(struct VIEWDATA* pViewData);
 
 /* Sets the 'possible' flag for a player's research so the topic will appear in 
 the research list next time the Research Facilty is selected */
-BOOL enableResearch(RESEARCH* psResearch, UDWORD player);
+bool enableResearch(RESEARCH* psResearch, UDWORD player);
 
 /*find the last research topic of importance that the losing player did and 
 'give' the results to the reward player*/
 void researchReward(uint8_t losingPlayer, uint8_t rewardPlayer);
 
 /*check to see if any research has been completed that enables self repair*/
-BOOL selfRepairEnabled(uint8_t player);
+bool selfRepairEnabled(uint8_t player);
 
 SDWORD mapRIDToIcon(UDWORD rid);
 SDWORD mapIconToRID(UDWORD iconID);
-BOOL checkResearchStats(void);
+bool checkResearchStats(void);
 
 /*puts research facility on hold*/
 void holdResearch(STRUCTURE* psBuilding);
@@ -116,7 +116,7 @@ void holdResearch(STRUCTURE* psBuilding);
 void releaseResearch(STRUCTURE* psBuilding);
 
 /*checks the stat to see if its of type wall or defence*/
-BOOL wallDefenceStruct(STRUCTURE_STATS* psStats);
+bool wallDefenceStruct(STRUCTURE_STATS* psStats);
 
 void enableSelfRepair(uint8_t player);
 

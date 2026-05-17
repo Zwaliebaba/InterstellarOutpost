@@ -67,7 +67,7 @@ struct MESSAGE
   MESSAGE_TYPE type;					//The type of message 
   UDWORD id;						//ID number of the message
   MSG_VIEWDATA* pViewData;				//Pointer to view data - if any - should be some!
-  BOOL read;					//flag to indicate whether message has been read
+  bool read;					//flag to indicate whether message has been read
   UDWORD player;					//which player this message belongs to
 
   MESSAGE* psNext;				//pointer to the next in the list

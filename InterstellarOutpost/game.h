@@ -56,8 +56,8 @@
 #endif
 
 //used in the loadGame
-#define KEEPOBJECTS				TRUE
-#define FREEMEM					TRUE
+#define KEEPOBJECTS				true
+#define FREEMEM					true
 
 #define VALIDITYKEY_DATE		0x01
 #define VALIDITYKEY_VERSION		0x02
@@ -98,27 +98,27 @@ struct SCORE_SAVEHEADER
  *	Global ProtoTypes
  */
 
-BOOL
-loadGame(char* pGameToLoad, BOOL keepObjects, BOOL freeMem,
-         BOOL UserSaveGame);	// UserSaveGame is TRUE when the save game is not a new level (User Save Game)
+bool
+loadGame(char* pGameToLoad, bool keepObjects, bool freeMem,
+         bool UserSaveGame);	// UserSaveGame is TRUE when the save game is not a new level (User Save Game)
 /*This just loads up the .gam file to determine which level data to set up - split up
 so can be called in levLoadData when starting a game from a load save game*/
 // GameIsLevelStart is TRUE when we are starting a new level from the game data (i.e. WDG data not memcard on PSX)
-BOOL loadGameInit(char* pGameToLoad, BOOL GameIsLevelStart);
+bool loadGameInit(char* pGameToLoad, bool GameIsLevelStart);
 
-BOOL loadMissionExtras(char* pGameToLoad, SWORD levelType);
+bool loadMissionExtras(char* pGameToLoad, SWORD levelType);
 
 // load the script state given a .gam name
-BOOL loadScriptState(char* pFileName);
+bool loadScriptState(char* pFileName);
 
 //direct access for forceloader
-BOOL gameLoad(uint8_t* pFileData, UDWORD filesize);
+bool gameLoad(uint8_t* pFileData, UDWORD filesize);
 
 // the name of the .gam file the level loader should load data from
 extern char saveGameName[256];
 
 // Get the campaign number for loadGameInit game
-UDWORD getCampaign(char* pGameToLoad, BOOL* bSkipCDCheck);
+UDWORD getCampaign(char* pGameToLoad, bool* bSkipCDCheck);
 
 /*set validty keys for save game debugging*/
 void game_SetValidityKey(UDWORD keys);

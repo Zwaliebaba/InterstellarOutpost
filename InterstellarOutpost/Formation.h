@@ -16,16 +16,16 @@ using FORMATION_TYPE = enum _formation_type
 };
 
 // Initialize the formation system
-BOOL formationInitialize(void);
+bool formationInitialize(void);
 
 // Shutdown the formation system
 void formationShutDown(void);
 
 // Create a new formation
-BOOL formationNew(FORMATION** ppsFormation, FORMATION_TYPE type, SDWORD x, SDWORD y, SDWORD dir);
+bool formationNew(FORMATION** ppsFormation, FORMATION_TYPE type, SDWORD x, SDWORD y, SDWORD dir);
 
 // Try and find a formation near to a location
-BOOL formationFind(FORMATION** ppsFormation, SDWORD x, SDWORD y);
+bool formationFind(FORMATION** ppsFormation, SDWORD x, SDWORD y);
 
 // Associate a unit with a formation
 void formationJoin(FORMATION* psFormation, BASE_OBJECT* psObj);
@@ -40,10 +40,10 @@ void formationReset(FORMATION* psFormation);
 void formationReorder(FORMATION* psFormation);
 
 // get a target position to move into a formation
-BOOL formationGetPos(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, SDWORD* pY, BOOL bCheckLOS);
+bool formationGetPos(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, SDWORD* pY, bool bCheckLOS);
 
 // See if a unit is a member of a formation (i.e. it has a position assigned)
-BOOL formationMember(FORMATION* psFormation, BASE_OBJECT* psObj);
+bool formationMember(FORMATION* psFormation, BASE_OBJECT* psObj);
 
 SDWORD formationObjRadius(BASE_OBJECT* psObj);
 

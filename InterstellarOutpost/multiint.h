@@ -4,22 +4,22 @@
 #include "WidgBase.h"
 
 void runConnectionScreen(void);
-BOOL startConnectionScreen(void);
+bool startConnectionScreen(void);
 
 void runGameFind(void);
 void startGameFind(void);
 
 void runMultiOptions(void);
-BOOL startMultiOptions(BOOL bReenter);
+bool startMultiOptions(bool bReenter);
 void frontendMultiMessages(void);
 
 void runForceSelect(void);
-BOOL startForceSelect(void);
+bool startForceSelect(void);
 
-BOOL chooseColour(UDWORD);
+bool chooseColour(UDWORD);
 
-BOOL addMultiBut(W_SCREEN* screen, UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD width, UDWORD height, UDWORD tipres, UDWORD norm,
-                        UDWORD hi, BOOL showmouseover);
+bool addMultiBut(W_SCREEN* screen, UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD width, UDWORD height, UDWORD tipres, UDWORD norm,
+                        UDWORD hi, bool showmouseover);
 extern char sForceName[256];
 extern char sPlayer[128];
 
@@ -291,4 +291,4 @@ extern char sPlayer[128];
 #define MULTIOP_BUTH			24
 
 void kickPlayer(DPID dpid);
-UDWORD addPlayerBox(BOOL players);
+UDWORD addPlayerBox(bool players);

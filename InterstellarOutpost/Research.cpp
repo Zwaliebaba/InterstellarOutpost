@@ -76,7 +76,7 @@ static UWORD setIconID(char* pIconName, char* pName);
 
 static COMP_BASE_STATS* getComponentDetails(const char* pName, char* pCompName);
 static void replaceComponent(COMP_BASE_STATS* pNewComponent, COMP_BASE_STATS* pOldComponent, uint8_t player);
-static BOOL checkResearchName(RESEARCH* psRes, UDWORD numStats);
+static bool checkResearchName(RESEARCH* psRes, UDWORD numStats);
 
 char* getResearchName(RESEARCH* pResearch)
 {
@@ -90,7 +90,7 @@ static void replaceStructureComponent(ObjectList<STRUCTURE>& pList, UDWORD oldTy
 static void switchComponent(DROID* psDroid, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc);
 static void replaceTransDroidComponents(DROID* psTransporter, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc);
 
-BOOL researchInitVars(void)
+bool researchInitVars(void)
 {
   int i;
 
@@ -101,7 +101,7 @@ BOOL researchInitVars(void)
   if (asResearch == nullptr)
   {
     Fatal("Research Stats - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(asResearch, 0, (MAX_RESEARCH * sizeof(RESEARCH)));
 
@@ -112,7 +112,7 @@ BOOL researchInitVars(void)
     if (asPlayerResList[i] == nullptr)
     {
       Fatal("Out of memory assigning Player_Research");
-      return FALSE;
+      return false;
     }
     memset(asPlayerResList[i], 0, (MAX_RESEARCH * sizeof(PLAYER_RESEARCH)));
   }
@@ -126,7 +126,7 @@ BOOL researchInitVars(void)
   if (pResearchPR == nullptr)
   {
     Fatal("Research Stats - Out of memory");
-    return FALSE;
+    return false;
   }
   //needs to be UWORD sized for the Patches
   memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(UWORD)));
@@ -136,7 +136,7 @@ BOOL researchInitVars(void)
   if (pResearchStructPR == nullptr)
   {
     Fatal("Research Stats - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(UWORD)));
 
@@ -144,7 +144,7 @@ BOOL researchInitVars(void)
   if (pResearchFunc == nullptr)
   {
     Fatal("Research Stats - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(pResearchFunc, 0, (MAX_RESEARCH_FUNC * sizeof(FUNCTION*)));
 
@@ -152,7 +152,7 @@ BOOL researchInitVars(void)
   if (pResearchStructRed == nullptr)
   {
     Fatal("Research Stats - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(pResearchStructRed, 0, (MAX_RESEARCH_STRUCT_RED * sizeof(UWORD)));
 
@@ -160,7 +160,7 @@ BOOL researchInitVars(void)
   if (pResearchArteRed == nullptr)
   {
     Fatal("Research Stats - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(pResearchArteRed, 0, (MAX_RESEARCH_ARTE_RED * sizeof(COMP_BASE_STATS*)));
 
@@ -168,7 +168,7 @@ BOOL researchInitVars(void)
   if (pResearchStructRes == nullptr)
   {
     Fatal("Research Stats - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(pResearchStructRes, 0, (MAX_RESEARCH_STRUCT_RES * sizeof(UWORD)));
 
@@ -176,7 +176,7 @@ BOOL researchInitVars(void)
   if (pResearchArteRes == nullptr)
   {
     Fatal("Research Stats - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(pResearchArteRes, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
 
@@ -184,19 +184,19 @@ BOOL researchInitVars(void)
   if (pResearchArteRep == nullptr)
   {
     Fatal("Research Stats - Out of memory");
-    return FALSE;
+    return false;
   }
   memset(pResearchArteRep, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
 
   for (i = 0; i < MAX_PLAYERS; i++)
     //asPlayerResList[i] = NULL;
-    bSelfRepair[i] = FALSE;
+    bSelfRepair[i] = false;
 
-  return TRUE;
+  return true;
 }
 
 /*Load the research stats from the file exported from Access*/
-BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
+bool loadResearch(const char* pResearchData, UDWORD bufferSize)
 {
   RESEARCH* pResearch;
   COMP_BASE_STATS* psComp;
@@ -230,11 +230,11 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
     //allocate storage for the name
 
     if (!allocateName(&pResearch->pName, ResearchName))
-      return FALSE;
+      return false;
 
     //check the name hasn't been used already
     if (!checkResearchName(pResearch, i))
-      return FALSE;
+      return false;
 
     pResearchData += (strlen(ResearchName) + 1);
 
@@ -244,7 +244,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
     ResearchName[0] = '\0';
     sscanf(pResearchData, "%[^','],", &ResearchName);
     if (!setTechLevel((BASE_STATS*)pResearch, ResearchName))
-      return FALSE;
+      return false;
 
     pResearchData += (strlen(ResearchName) + 1);
 
@@ -337,16 +337,16 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
 
     //set keytopic flag
     if (keyTopic)
-      pResearch->keyTopic = TRUE;
+      pResearch->keyTopic = true;
     else
-      pResearch->keyTopic = FALSE;
+      pResearch->keyTopic = false;
 
     //check the tech code is valid
     if (techCode > 1)
     //if (pResearch->techCode != TC_MAJOR && pResearch->techCode != TC_MINOR)
     {
       Fatal("Invalid tech code for research topic - {} ", getResearchName(pResearch));
-      return FALSE;
+      return false;
     }
     if (techCode == 0)
       pResearch->techCode = TC_MAJOR;
@@ -371,7 +371,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       else
       {
         Fatal("Cannot find the structure Stat for Research {}", getResearchName(pResearch));
-        return FALSE;
+        return false;
       }
     }
     else if (strcmp(compName, "0"))
@@ -383,7 +383,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       else
       {
         Fatal("Cannot find the component Stat for Research {}", getResearchName(pResearch));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -394,7 +394,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       if (pResearch->pIMD == nullptr)
       {
         Fatal("Cannot find the research PIE for record {}", getResearchName(pResearch));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -406,7 +406,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       if (pResearch->pIMD2 == nullptr)
       {
         Fatal("Cannot find the 2nd research PIE for record {}", getResearchName(pResearch));
-        return FALSE;
+        return false;
       }
     }
     else
@@ -428,7 +428,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       if (numResearchArteRed >= MAX_RESEARCH_ARTE_RED)
       {
         Fatal("Out of memory assigning research artefacts - redundancies");
-        return FALSE;
+        return false;
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pRedArtefacts = pResearchArteRed + numResearchArteRed;
@@ -442,7 +442,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       if (numResearchArteRed >= MAX_RESEARCH_ARTE_RES)
       {
         Fatal("Out of memory assigning research artefacts - results");
-        return FALSE;
+        return false;
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pArtefactResults = pResearchArteRes + numResearchArteRes;
@@ -456,7 +456,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       if (numResearchArteRep >= MAX_RESEARCH_ARTE_RES)
       {
         Fatal("Out of memory assigning research artefacts - replacements");
-        return FALSE;
+        return false;
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pReplacedArtefacts = pResearchArteRep + numResearchArteRep;
@@ -470,7 +470,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       if (numResearchFunc >= MAX_RESEARCH_FUNC)
       {
         Fatal("Out of memory assigning research functions");
-        return FALSE;
+        return false;
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pFunctionList = pResearchFunc + numResearchFunc;
@@ -485,7 +485,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       if (numResearchPR >= MAX_RESEARCH_PR)
       {
         Fatal("Out of memory assigning research pre-requisities");
-        return FALSE;
+        return false;
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pPRList = pResearchPR + numResearchPR;
@@ -501,7 +501,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       if (numResearchStructPR >= MAX_RESEARCH_STRUCT_PR)
       {
         Fatal("Out of memory assigning research structures - requirements");
-        return FALSE;
+        return false;
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pStructList = pResearchStructPR + numResearchStructPR;
@@ -515,7 +515,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       if (numResearchStructRed >= MAX_RESEARCH_STRUCT_RED)
       {
         Fatal("Out of memory assigning research structures - redundancies");
-        return FALSE;
+        return false;
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pRedStructs = pResearchStructRed + numResearchStructRed;
@@ -536,7 +536,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
       if (numResearchStructRes >= MAX_RESEARCH_STRUCT_RES)
       {
         Fatal("Out of memory assigning research structures - results");
-        return FALSE;
+        return false;
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pStructureResults = pResearchStructRes + numResearchStructRes;
@@ -549,7 +549,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
     if (resPoints > UWORD_MAX)
     {
       Fatal("Research Points too high for research topic - {} ", getResearchName(pResearch));
-      return FALSE;
+      return false;
     }
     pResearch->researchPoints = static_cast<UWORD>(resPoints);
 
@@ -580,18 +580,18 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
     memset(asPlayerResList[i], 0, (numResearch * sizeof(PLAYER_RESEARCH)));
   }*/
 
-  return TRUE;
+  return true;
 }
 
 //Load the pre-requisites for a research list
-BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize)
+bool loadResearchPR(const char* pPRData, UDWORD bufferSize)
 {
   UDWORD NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], PRName[MAX_NAME_SIZE];
   //uint8_t				incR, incPR;
   UWORD incR, incPR;
   RESEARCH* pResearch = asResearch,* pPRResearch = asResearch;
-  BOOL recFound;
+  bool recFound;
 
 
   NumToAlloc = numCR((uint8_t*)pPRData, bufferSize);
@@ -602,16 +602,16 @@ BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize)
 
   for (i = 0; i < NumToAlloc; i++)
   {
-    recFound = FALSE;
+    recFound = false;
     //read the data into the storage - the data is delimited using comma's
     ResearchName[0] = '\0';
     PRName[0] = '\0';
     sscanf(pPRData, "%[^','],%[^','],%*d", &ResearchName, &PRName);
 
     if (!getResourceName(ResearchName))
-      return FALSE;
+      return false;
     if (!getResourceName(PRName))
-      return FALSE;
+      return false;
 
     //loop through each Research to compare the name
     for (incR = 0; incR < numResearch; incR++)
@@ -627,14 +627,14 @@ BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize)
             if ((pResearch[incR].storeCount + 1) > static_cast<SDWORD>(pResearch[incR].numPRRequired))
             {
               Fatal("Trying to allocate more pre-requisites than allowed for research {}", getResearchName(pResearch));
-              return FALSE;
+              return false;
             }
             //PRresearch found alloc this to the current Research
             pResearch[incR].pPRList[pResearch[incR].storeCount] = incPR;
             //keep tab on how many we have loaded in
             numResearchPR++;
             pResearch[incR].storeCount++;
-            recFound = TRUE;
+            recFound = true;
             break;
           }
         }
@@ -642,7 +642,7 @@ BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize)
         if (!recFound)
         {
           Fatal("Unable to find Pre-requisite {} for research {}", PRName, ResearchName);
-          return FALSE;
+          return false;
         }
         break;
       }
@@ -651,7 +651,7 @@ BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize)
     if (!recFound)
     {
       Fatal("Unable to find Research {}", ResearchName);
-      return FALSE;
+      return false;
     }
     //quick check that haven't reached maxPR
     if (numResearchPR >= MAX_RESEARCH_PR)
@@ -661,11 +661,11 @@ BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize)
     pPRData = strchr(pPRData, '\n') + 1;
   }
   //	free(pStartPRData);
-  return TRUE;
+  return true;
 }
 
 //Load the artefacts for a research list
-BOOL loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD listNumber)
+bool loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD listNumber)
 {
   UDWORD NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], ArteName[MAX_NAME_SIZE], TypeName[MAX_NAME_SIZE];
@@ -706,19 +706,19 @@ BOOL loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD list
     pArteData += (strlen(ResearchName) + 1 + strlen(ArteName) + 1 + strlen(TypeName) + 1);
 
     if (!getResourceName(ResearchName))
-      return FALSE;
+      return false;
     if (!getResourceName(ArteName))
-      return FALSE;
+      return false;
 
     pArtefact = getComponentDetails(TypeName, ArteName);
     if (pArtefact == nullptr)
-      return FALSE;
+      return false;
     //get the type for comparison later
     newType = statType(pArtefact->ref);
 
-    pResearch = getResearch(ResearchName, FALSE);
+    pResearch = getResearch(ResearchName, false);
     if (pResearch == nullptr)
-      return FALSE;
+      return false;
 
     //ArtefactResearch found - alloc the artefact to the current Research topic
     switch (listNumber)
@@ -753,16 +753,16 @@ BOOL loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD list
         else
         {
           if (!getResourceName(ArteName))
-            return FALSE;
+            return false;
           pArtefact = getComponentDetails(TypeName, ArteName);
           if (pArtefact == nullptr)
-            return FALSE;
+            return false;
           //check the old and new types are the same
           if (statType(pArtefact->ref) != newType)
           {
             Fatal("You are trying to replace one type of component with \
 						a different type for research {} in ResultComponents.txt", ResearchName);
-            return FALSE;
+            return false;
           }
           //ArtefactResearch found - alloc the artefact to the current Research topic
           *(pResearch->pReplacedArtefacts + pResearch->storeCount) = pArtefact;
@@ -770,14 +770,14 @@ BOOL loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD list
         }
         break;
       default: Fatal("Unknown research list");
-        return FALSE;
+        return false;
     }
 
     //check not allocating more than allowed
     if (pResearch->storeCount > maxArtefacts)
     {
       Fatal("Trying to allocate more artefacts than allowed for research {}", getResearchName(pResearch));
-      return FALSE;
+      return false;
     }
     pResearch->storeCount++;
 
@@ -789,11 +789,11 @@ BOOL loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD list
     pArteData = strchr(pArteData, '\n') + 1;
   }
   //	free(pStartArteData);
-  return TRUE;
+  return true;
 }
 
 //Load the Structures for a research list
-BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD listNumber)
+bool loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD listNumber)
 {
   UDWORD NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], StructureName[MAX_NAME_SIZE];
@@ -801,7 +801,7 @@ BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
   UWORD incS;
   RESEARCH* pResearch = asResearch;
   STRUCTURE_STATS* pStructure = asStructureStats;
-  BOOL recFound;
+  bool recFound;
   UDWORD numToFind;
 
 
@@ -832,7 +832,7 @@ BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
 
   for (i = 0; i < NumToAlloc; i++)
   {
-    recFound = FALSE;
+    recFound = false;
     numToFind = 0;
 
     //read the data into the storage - the data is delimited using comma's
@@ -841,9 +841,9 @@ BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
     sscanf(pStructData, "%[^','],%[^','],%*d,%*d", &ResearchName, &StructureName);
 
     if (!getResourceName(ResearchName))
-      return FALSE;
+      return false;
     if (!getResourceName(StructureName))
-      return FALSE;
+      return false;
 
 
     //loop through each Research to compare the name
@@ -880,14 +880,14 @@ BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
               default:
                 /* NO DEFAULT CASE? Alex.... Here ya go - just for you...*/
                 Fatal("Unknown research list");
-                return FALSE;
+                return false;
             }
-            recFound = TRUE;
+            recFound = true;
             //check not allocating more than allowed
             if (pResearch[incR].storeCount > static_cast<SDWORD>(numToFind))
             {
               Fatal("Trying to allocate more Structures than allowed for research {}", getResearchName(pResearch));
-              return FALSE;
+              return false;
             }
             pResearch[incR].storeCount++;
             break;
@@ -897,7 +897,7 @@ BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
         if (!recFound)
         {
           Fatal("Unable to find Structure {} for research {}", StructureName, ResearchName);
-          return FALSE;
+          return false;
         }
         break;
       }
@@ -906,7 +906,7 @@ BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
     if (!recFound)
     {
       Fatal("Unable to allocate all Research Structures for {}", ResearchName);
-      return FALSE;
+      return false;
     }
 
     //quick check that haven't reached max structs
@@ -918,18 +918,18 @@ BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
     pStructData = strchr(pStructData, '\n') + 1;
   }
   //	free(pStartStructData);
-  return TRUE;
+  return true;
 }
 
 //Load the pre-requisites for a research list
-BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
+bool loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
 {
   UDWORD NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], FunctionName[MAX_NAME_SIZE];
   UDWORD incR, incF;
   RESEARCH* pResearch = asResearch;
   FUNCTION** pFunction = asFunctions;
-  BOOL recFound;
+  bool recFound;
 
   //initialise the storage flags
   for (incR = 0; incR < numResearch; incR++)
@@ -943,14 +943,14 @@ BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
 
   for (i = 0; i < NumToAlloc; i++)
   {
-    recFound = FALSE;
+    recFound = false;
     //read the data into the storage - the data is delimited using comma's
     ResearchName[0] = '\0';
     FunctionName[0] = '\0';
     sscanf(pFunctionData, "%[^','],%[^','],%*d", &ResearchName, &FunctionName);
 
     if (!getResourceName(ResearchName))
-      return FALSE;
+      return false;
 
 
     //loop through each Research to compare the name
@@ -968,13 +968,13 @@ BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
             //keep tab on how many we have loaded in
             numResearchFunc++;
 
-            recFound = TRUE;
+            recFound = true;
             //check not allocating more than allowed
             if (pResearch[incR].storeCount > static_cast<SDWORD>(pResearch[incR].numFunctions))
             {
               Fatal("Trying to allocate more Functions than allowed \
 								for research {}", ResearchName);
-              return FALSE;
+              return false;
             }
             pResearch[incR].storeCount++;
             break;
@@ -984,7 +984,7 @@ BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
         if (!recFound)
         {
           Fatal("Unable to find Function {} for research {}", FunctionName, ResearchName);
-          return FALSE;
+          return false;
         }
         break;
       }
@@ -993,7 +993,7 @@ BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
     if (!recFound)
     {
       Fatal("Unable to allocate all research Functions for {}", ResearchName);
-      return FALSE;
+      return false;
     }
     //quick check that haven't reached maxPR
     if (numResearchFunc >= MAX_RESEARCH_FUNC)
@@ -1003,7 +1003,7 @@ BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
     pFunctionData = strchr(pFunctionData, '\n') + 1;
   }
   //	free(pStartFunctionData);
-  return TRUE;
+  return true;
 }
 
 /*
@@ -1032,7 +1032,7 @@ UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit)
   UWORD inc, count = 0;
   UDWORD incPR, incS;
   PLAYER_RESEARCH* pPlayerRes = asPlayerResList[playerID];
-  BOOL bPRFound, bStructFound;
+  bool bPRFound, bStructFound;
 
   //needs to be UWORD sized for Patches
   ASSERT_TEXT(numResearch < UWORD_MAX, "fillResearchList: only using a UWORD for storage - need more!");
@@ -1048,7 +1048,7 @@ UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit)
       goto add_research;
     //if the topic is possible and has not already been researched - add to list
     if ((IsResearchPossible(&pPlayerRes[inc])))
-      if ((IsResearchCompleted(&pPlayerRes[inc]) == FALSE) && (IsResearchStarted(&pPlayerRes[inc]) == FALSE))
+      if ((IsResearchCompleted(&pPlayerRes[inc]) == false) && (IsResearchStarted(&pPlayerRes[inc]) == false))
         goto add_research;
 
     //if single player mode and key topic, then ignore cos can't do it!
@@ -1057,7 +1057,7 @@ UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit)
         continue;
 
     // make sure that the research is not completed  or started by another researchfac 
-    if ((IsResearchCompleted(&pPlayerRes[inc]) == FALSE) && (IsResearchStarted(&pPlayerRes[inc]) == FALSE))
+    if ((IsResearchCompleted(&pPlayerRes[inc]) == false) && (IsResearchStarted(&pPlayerRes[inc]) == false))
     {
       // Research is not completed  ... also  it has not been started by another researchfac
 
@@ -1066,12 +1066,12 @@ UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit)
         continue;
 
       //check for pre-requisites
-      bPRFound = TRUE;
+      bPRFound = true;
       for (incPR = 0; incPR < asResearch[inc].numPRRequired; incPR++)
         if (IsResearchCompleted(&(pPlayerRes[asResearch[inc].pPRList[incPR]])) == 0)
         {
           //if haven't pre-requisite - quit checking rest
-          bPRFound = FALSE;
+          bPRFound = false;
           break;
         }
       if (!bPRFound)
@@ -1079,14 +1079,14 @@ UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit)
         continue;
 
       //check for structure effects
-      bStructFound = TRUE;
+      bStructFound = true;
       for (incS = 0; incS < asResearch[inc].numStructures; incS++)
         //if (!checkStructureStatus(asStructureStats + asResearch[inc].
         //	pStructList[incS], playerID, SS_BUILT))
         if (!checkSpecificStructExists(asResearch[inc].pStructList[incS], playerID))
         {
           //if not built, quit checking
-          bStructFound = FALSE;
+          bStructFound = false;
           break;
         }
       if (!bStructFound)
@@ -1104,7 +1104,7 @@ UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit)
 }
 
 /* process the results of a completed research topic */
-void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
+void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
 {
   RESEARCH* pResearch = asResearch + researchIndex;
   UDWORD type, inc;//, upgrade;
@@ -1115,7 +1115,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
 
   ASSERT_TEXT(researchIndex < numResearch, "researchResult: invalid research index");
 
-  sendReseachStatus(nullptr, researchIndex, player, FALSE);
+  sendReseachStatus(nullptr, researchIndex, player, false);
 
   MakeResearchCompleted(&pPlayerRes[researchIndex]);
 
@@ -1462,7 +1462,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
           break;
         }
 
-  default: { ASSERT_TEXT(FALSE,"Invalid function type"); }
+  default: { ASSERT_TEXT(false,"Invalid function type"); }
     }//end of switch
     }//end of function loop
 
@@ -1480,7 +1480,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
       //check there is viewdata for the research topic - just don't add message if not!
       if (pResearch->pViewData != nullptr)
       {
-        pMessage = addMessage(MSG_RESEARCH, FALSE, player);
+        pMessage = addMessage(MSG_RESEARCH, false, player);
         if (pMessage != nullptr)
           pMessage->pViewData = (MSG_VIEWDATA*)pResearch->pViewData;
       }
@@ -1539,7 +1539,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
     }
 
     /*This function is called when the research files are reloaded*/
-    BOOL ResearchShutDown(void)
+    bool ResearchShutDown(void)
     {
       uint8_t i;
 
@@ -1560,11 +1560,11 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
       memset(pResearchArteRes, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
       memset(pResearchArteRep, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
 
-      return TRUE;
+      return true;
     }
 
     /*This function is called when a game finishes*/
-    BOOL ResearchRelease(void)
+    bool ResearchRelease(void)
     {
       uint8_t i;
 
@@ -1581,7 +1581,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
       free(pResearchArteRes);
       free(pResearchArteRep);
 
-      return TRUE;
+      return true;
     }
 
     /*puts research facility on hold*/
@@ -1674,7 +1674,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
           MakeResearchCancelled(pPlayerRes);
         }
 
-        sendReseachStatus(psBuilding, topicInc, psBuilding->player, FALSE);
+        sendReseachStatus(psBuilding, topicInc, psBuilding->player, false);
 
         //initialise the research facility's subject
         psResFac->psSubject = nullptr;
@@ -1832,7 +1832,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
           return (IMAGE_RES_GRPDAM);
           break;
 
-        default: ASSERT_TEXT(FALSE,"Weirdy mapping request for RID to icon");
+        default: ASSERT_TEXT(false,"Weirdy mapping request for RID to icon");
           return (-1); //pass back a value that can never have been set up
           break;
       }
@@ -1991,7 +1991,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
         }
 
         //return a pointer to a research topic based on the name
-        RESEARCH* getResearch(const char* pName, BOOL resName)
+        RESEARCH* getResearch(const char* pName, bool resName)
         {
           UDWORD inc;
 
@@ -2115,7 +2115,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
 
         /*Looks through all the currently allocated stats to check the name is not 
         a duplicate*/
-        static BOOL checkResearchName(RESEARCH* psResearch, UDWORD numStats)
+        static bool checkResearchName(RESEARCH* psResearch, UDWORD numStats)
         {
           UDWORD inc;
 
@@ -2126,25 +2126,25 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
             {
               //oops! found the name
               Fatal("Research name has already been used - %s", pName);
-              return FALSE;
+              return false;
             }
-          return TRUE;
+          return true;
         }
 
 
         /* Sets the 'possible' flag for a player's research so the topic will appear in 
         the research list next time the Research Facilty is selected */
-        BOOL enableResearch(RESEARCH* psResearch, UDWORD player)
+        bool enableResearch(RESEARCH* psResearch, UDWORD player)
         {
           UDWORD inc;
           PLAYER_RESEARCH* pPlayerRes = asPlayerResList[player];
-          BOOL resFree = FALSE;
+          bool resFree = false;
 
           inc = psResearch - asResearch;
           if (inc > numResearch)
           {
             Fatal("enableResearch: Invalid research topic - %s", getResearchName(psResearch));
-            return FALSE;
+            return false;
           }
 
           //found, so set the flag
@@ -2157,14 +2157,14 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
               if (psStruct->pStructureType->type == REF_RESEARCH && psStruct->status == SS_BUILT && ((RESEARCH_FACILITY*)psStruct->pFunctionality)->
                 psSubject == nullptr)
               {
-                resFree = TRUE;
+                resFree = true;
                 break;
               }
             if (resFree)
               flashReticuleButton(IDRET_RESEARCH);
           }
 
-          return TRUE;
+          return true;
         }
 
         /*find the last research topic of importance that the losing player did and 
@@ -2197,7 +2197,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
           //if a topic was found give the reward player the results of that research
           if (rewardID)
           {
-            researchResult(rewardID, rewardPlayer, TRUE);
+            researchResult(rewardID, rewardPlayer, true);
             if (rewardPlayer == selectedPlayer)
             {
               //addConsoleMessage(strresGetString(psStringRes,STR_GAM_RESREWARD), DEFAULT_JUSTIFY);
@@ -2218,7 +2218,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
 
         /*checks that the research has loaded up as expected - must be done after 
         all research parts have been loaded*/
-        BOOL checkResearchStats(void)
+        bool checkResearchStats(void)
         {
           UDWORD resInc, inc;
           for (resInc = 0; resInc < numResearch; resInc++)
@@ -2228,7 +2228,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
               if (asResearch[resInc].pPRList != nullptr)
               {
                 Fatal("checkResearchStats: PreReq for topic %s should be NULL", getResearchName(asResearch[resInc]));
-                return FALSE;
+                return false;
               }
             }
             else
@@ -2236,14 +2236,14 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
                 if (asResearch[resInc].pPRList[inc] > numResearch)
                 {
                   Fatal("checkResearchStats: Invalid PreReq for topic %s", getResearchName(asResearch[resInc]));
-                  return FALSE;
+                  return false;
                 }
             if (asResearch[resInc].numStructures == 0)
             {
               if (asResearch[resInc].pStructList != nullptr)
               {
                 Fatal("checkResearchStats: StructureList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-                return FALSE;
+                return false;
               }
             }
             else
@@ -2251,14 +2251,14 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
                 if (asResearch[resInc].pStructList[inc] > numStructureStats)
                 {
                   Fatal("checkResearchStats: Invalid Structure for topic %s", getResearchName(asResearch[resInc]));
-                  return FALSE;
+                  return false;
                 }
             if (asResearch[resInc].numFunctions == 0)
             {
               if (asResearch[resInc].pFunctionList != nullptr)
               {
                 Fatal("checkResearchStats: FunctionList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-                return FALSE;
+                return false;
               }
             }
             else
@@ -2269,7 +2269,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
             {
               if (asResearch[resInc].pRedStructs != nullptr)
               {
-                Fatal("checkResearchStats: Redundant StructList for topic %s should be NULL", getResearchName(asResearch[resInc]));return FALSE;
+                Fatal("checkResearchStats: Redundant StructList for topic %s should be NULL", getResearchName(asResearch[resInc]));return false;
               }
             }
             else
@@ -2277,14 +2277,14 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
                 if (asResearch[resInc].pRedStructs[inc] > numStructureStats)
                 {
                   Fatal("checkResearchStats: Invalid Redundant Structure for topic %s", getResearchName(asResearch[resInc]));
-                  return FALSE;
+                  return false;
                 }
             if (asResearch[resInc].numStructResults == 0)
             {
               if (asResearch[resInc].pStructureResults != nullptr)
               {
                 Fatal("checkResearchStats: Result StructList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-                return FALSE;
+                return false;
               }
             }
             else
@@ -2292,14 +2292,14 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
                 if (asResearch[resInc].pStructureResults[inc] > numStructureStats)
                 {
                   Fatal("checkResearchStats: Invalid Result Structure for topic %s", getResearchName(asResearch[resInc]));
-                  return FALSE;
+                  return false;
                 }
             if (asResearch[resInc].numArteResults == 0)
             {
               if (asResearch[resInc].pArtefactResults != nullptr)
               {
                 Fatal("checkResearchStats: CompResultList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-                return FALSE;
+                return false;
               }
             }
             if (asResearch[resInc].numRedArtefacts == 0)
@@ -2307,30 +2307,30 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
               if (asResearch[resInc].pRedArtefacts != nullptr)
               {
                 Fatal("checkResearchStats: RedundantCompList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-                return FALSE;
+                return false;
               }
             }
           }
-          return TRUE;
+          return true;
         }
 
         /*flag self repair so droids can start when idle*/
-        void enableSelfRepair(uint8_t player) { bSelfRepair[player] = TRUE; }
+        void enableSelfRepair(uint8_t player) { bSelfRepair[player] = true; }
 
         /*check to see if any research has been completed that enables self repair*/
-        BOOL selfRepairEnabled(uint8_t player)
+        bool selfRepairEnabled(uint8_t player)
         {
           if (bSelfRepair[player])
-            return TRUE;
-          return FALSE;
+            return true;
+          return false;
         }
 
         /*checks the stat to see if its of type wall or defence*/
-        BOOL wallDefenceStruct(STRUCTURE_STATS* psStats)
+        bool wallDefenceStruct(STRUCTURE_STATS* psStats)
         {
           if (psStats->type == REF_DEFENSE || psStats->type == REF_WALL || psStats->type == REF_WALLCORNER || psStats->type == REF_BLASTDOOR)
-            return TRUE;
-          return FALSE;
+            return true;
+          return false;
         }
 
         /*for a given list of droids, replace the old component if exists*/

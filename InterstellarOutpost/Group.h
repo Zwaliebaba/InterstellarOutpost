@@ -27,13 +27,13 @@ struct DROID_GROUP
 };
 
 // initialise the group system
-BOOL grpInitialize(void);
+bool grpInitialize(void);
 
 // shutdown the group system
 void grpShutDown(void);
 
 // create a new group
-BOOL grpCreate(DROID_GROUP** ppsGroup);
+bool grpCreate(DROID_GROUP** ppsGroup);
 
 // add a droid to a group
 void grpJoin(DROID_GROUP* psGroup, DROID* psDroid);

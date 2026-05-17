@@ -263,7 +263,7 @@ LRESULT CALLBACK WndProc(const HWND _hWnd, const UINT _message, WPARAM _wParam, 
       if (!s_in_suspend && game)
         game->OnSuspending();
       s_in_suspend = true;
-      return TRUE;
+      return true;
 
     case PBT_APMRESUMESUSPEND:
       if (!s_minimized)
@@ -272,7 +272,7 @@ LRESULT CALLBACK WndProc(const HWND _hWnd, const UINT _message, WPARAM _wParam, 
           game->OnResuming();
         s_in_suspend = false;
       }
-      return TRUE;
+      return true;
     }
     break;
 

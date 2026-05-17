@@ -18,9 +18,9 @@
 
 /* Turn on and off the treap debugging */
 #ifdef _DEBUG
-#define DEBUG_TREAP TRUE
+#define DEBUG_TREAP true
 #else
-#define DEBUG_TREAP FALSE
+#define DEBUG_TREAP false
 #endif
 
 /* Function type for the object compare
@@ -74,14 +74,14 @@ void treapSetCallPos(const char* pFileName, SDWORD lineNumber);
  * Initial number of nodes to allocate
  * Number of additional nodes to allocate when extending
  */
-BOOL treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext);
+bool treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext);
 
 /* Add an object to a treap
  */
-BOOL treapAdd(TREAP* psTreap, uintptr_t key, void* pObj);
+bool treapAdd(TREAP* psTreap, uintptr_t key, void* pObj);
 
 /* Remove an object from the treap */
-BOOL treapDel(TREAP* psTreap, uintptr_t key);
+bool treapDel(TREAP* psTreap, uintptr_t key);
 
 /* Find an object in a treap */
 void* treapFind(TREAP* psTreap, uintptr_t key);

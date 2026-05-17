@@ -2,8 +2,8 @@
 #define _environ_h
 
 // -------------------------------------------------------------------------------
-BOOL waterOnMap(void);
-BOOL environInit(void);
+bool waterOnMap(void);
+bool environInit(void);
 void environUpdate(void);
 UDWORD environGetValue(UDWORD x, UDWORD y);
 UDWORD environGetData(UDWORD x, UDWORD y);
