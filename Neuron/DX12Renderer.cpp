@@ -1,22 +1,20 @@
 /*
  * DX12Renderer.cpp
  *
- * Phase 0 of the DirectX 9 -> DirectX 12 renderer migration.
- * See dx12-migration.md at the repository root.
+ * DX12 migration validation harness. See dx12-migration.md.
  *
- * A self-contained validation harness: it brings up Neuron::Graphics::Core on
- * a standalone Win32 window and clears / presents each frame. It proves the
- * DX12 device, swap chain and present loop function before any game rendering
- * is ported. The game itself still renders with DirectX 9; this path is
- * reached only via the --renderer=dx12 command-line switch.
+ * Opens a standalone Win32 window and drives the game's display path
+ * (screenInitialize / screenFlip / screenShutDown) with the renderer mode set
+ * to DX12, so the Screen.cpp + Renderer-facade + DX12DrawLayer chain is
+ * exercised exactly as the game will use it. Reached only via the
+ * --renderer=dx12 command-line switch; the game itself still renders DX9.
  */
 #include "pch.h"
 #include "DX12Renderer.h"
 #include "DX12DrawLayer.h"
 #include "GraphicsCore.h"
 #include "Renderer.h"
-
-#include <cmath>
+#include "Screen.h"
 
 // GraphicsCore pulls in the DirectX 12 runtime; link its import libraries.
 #pragma comment(lib, "d3d12.lib")
@@ -31,42 +29,25 @@ namespace
   constexpr int kWidth = 1280;
   constexpr int kHeight = 720;
 
-  // True once Core has been started and has a swap chain.
-  bool g_coreReady = false;
+  // True once the display path has been initialised.
+  bool g_ready = false;
 
-  // Draw-layer texture index for an optional "validation.dds" dropped next to
-  // the working directory; -1 (and the procedural default) when absent.
+  // Draw-layer texture index for an optional "validation.dds" in the working
+  // directory; -1 (and the procedural default) when absent.
   int g_validationTexture = -1;
 
-  // Record and present one frame: clear the back buffer to a slowly cycling
-  // colour so it is visually obvious that frames are being presented.
+  // Submit one frame's 2D content. The command list, render target and draw
+  // layer frame were opened by screenInitialize / the previous screenFlip;
+  // screenFlip() then presents this frame and opens the next.
   void RenderFrame()
   {
-    if (!g_coreReady)
+    if (!g_ready)
       return;
 
-    Core::Prepare();
-
-    auto* commandList = Core::GetCommandList();
-    const D3D12_CPU_DESCRIPTOR_HANDLE rtv = Core::GetRenderTargetView();
-    const D3D12_CPU_DESCRIPTOR_HANDLE dsv = Core::GetDepthStencilView();
-    commandList->OMSetRenderTargets(1, &rtv, FALSE, &dsv);
-
-    constexpr float kTwoPi = 6.2831853f;
-    const float t = static_cast<float>(GetTickCount64() % 6000ull) / 6000.0f;
-    const float clearColor[4] = {
-      0.5f + 0.5f * sinf(t * kTwoPi),
-      0.5f + 0.5f * sinf(t * kTwoPi + kTwoPi / 3.0f),
-      0.5f + 0.5f * sinf(t * kTwoPi + 2.0f * kTwoPi / 3.0f),
-      1.0f
-    };
-    commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
-    commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-
-    // Phase 2b: 2D primitives go through the Renderer facade (DX12-routed);
-    // textured and additive quads still use the draw layer directly.
     const int mainTexture = g_validationTexture >= 0 ? g_validationTexture : DX12DrawLayer::kDefaultTexture;
-    Renderer::BeginFrame();
+
+    // Textured / additive quads go straight to the draw layer; the colour 2D
+    // primitives go through the Renderer facade (DX12-routed).
     DX12DrawLayer::DrawQuad(340.0f, 160.0f, 940.0f, 560.0f, 0xFFFFFFFFu, DX12DrawLayer::BlendMode::Alpha, mainTexture);
     DX12DrawLayer::DrawQuad(910.0f, 360.0f, 1170.0f, 620.0f, 0x9040C0FFu, DX12DrawLayer::BlendMode::Additive);
     Renderer::DrawFilledBox(120, 110, 380, 370, 0xC0FF6040u);
@@ -74,10 +55,7 @@ namespace
     Renderer::DrawBox(60, 60, 1220, 660, 0xFFFFFF00u);
     Renderer::DrawLine(60, 660, 1220, 60, 0xFF00FF00u);
 
-    // The back buffer must be in PRESENT state before Core::Present().
-    Core::GetGpuResourceStateTracker()->TransitionResource(Core::GetRenderTarget(), D3D12_RESOURCE_STATE_PRESENT, true);
-
-    Core::Present();
+    screenFlip(true); // present this frame, open the next
   }
 
   LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
@@ -85,7 +63,7 @@ namespace
     switch (msg)
     {
     case WM_SIZE:
-      if (g_coreReady && wParam != SIZE_MINIMIZED)
+      if (g_ready && wParam != SIZE_MINIMIZED)
         Core::WindowSizeChanged(LOWORD(lParam), HIWORD(lParam));
       return 0;
 
@@ -119,7 +97,7 @@ int DX12Renderer::RunValidation(HINSTANCE hInstance, int nCmdShow)
   RECT rc = {0, 0, kWidth, kHeight};
   AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
 
-  HWND hwnd = CreateWindowExW(0, kWindowClass, L"InterstellarOutpost - DirectX 12 validation (Phase 0)", WS_OVERLAPPEDWINDOW,
+  HWND hwnd = CreateWindowExW(0, kWindowClass, L"InterstellarOutpost - DirectX 12 validation", WS_OVERLAPPEDWINDOW,
                               CW_USEDEFAULT, CW_USEDEFAULT, rc.right - rc.left, rc.bottom - rc.top, nullptr, nullptr, hInstance, nullptr);
   if (!hwnd)
   {
@@ -127,31 +105,17 @@ int DX12Renderer::RunValidation(HINSTANCE hInstance, int nCmdShow)
     return 1;
   }
 
-  try
+  // Drive the game's display path in DX12 mode. screenInitialize brings up
+  // GraphicsCore + DX12DrawLayer and opens the first frame.
+  Renderer::SetRenderMode(Renderer::RenderMode::DX12);
+  if (!screenInitialize(kWidth, kHeight, 32, false, false, false, hwnd))
   {
-    // Defaults: B8G8R8A8 back buffer, D32 depth, 2 buffers, feature level 12.0
-    // minimum, SDR, no tearing -- matches the DX9 renderer (O1 / O4).
-    Core::Startup();
-    Core::SetWindow(hwnd, kWidth, kHeight);
-    g_coreReady = true;
-    Renderer::SetRenderMode(Renderer::RenderMode::DX12);
-    DX12DrawLayer::Initialize();
-    g_validationTexture = DX12DrawLayer::LoadTexture(L"validation.dds");
-  }
-  catch (const winrt::hresult_error& e)
-  {
-    MessageBoxW(hwnd, e.message().c_str(), L"DirectX 12 startup failed", MB_OK | MB_ICONERROR);
     DestroyWindow(hwnd);
     UnregisterClassW(kWindowClass, hInstance);
     return 1;
   }
-  catch (const std::exception& e)
-  {
-    MessageBoxA(hwnd, e.what(), "DirectX 12 startup failed", MB_OK | MB_ICONERROR);
-    DestroyWindow(hwnd);
-    UnregisterClassW(kWindowClass, hInstance);
-    return 1;
-  }
+  g_ready = true;
+  g_validationTexture = DX12DrawLayer::LoadTexture(L"validation.dds");
 
   ShowWindow(hwnd, nCmdShow);
 
@@ -169,9 +133,8 @@ int DX12Renderer::RunValidation(HINSTANCE hInstance, int nCmdShow)
     }
   }
 
-  g_coreReady = false;
-  DX12DrawLayer::Shutdown();
-  Core::Shutdown();
+  g_ready = false;
+  screenShutDown();
   UnregisterClassW(kWindowClass, hInstance);
 
   return static_cast<int>(msg.wParam);

@@ -14,6 +14,8 @@
 #include "d3drender.h"
 #include "rendmode.h"
 #include "ivisdef.h"
+#include "GraphicsCore.h"
+#include "DX12DrawLayer.h"
 
 /* The Current screen size and bit depth */
 uint32_t screenWidth = 0;
@@ -129,6 +131,30 @@ static void SetupWindowForMode(bool fullScreen, uint32_t width, uint32_t height)
   }
 }
 
+/*
+ * PrepareDX12Frame
+ *
+ * DX12 frame setup: open the command list, bind and clear the back buffer and
+ * begin the draw layer's frame. Mirrors the "clear for the next frame" tail of
+ * the DX9 screenFlip. Used only when the renderer mode is DX12.
+ */
+static void PrepareDX12Frame()
+{
+  using namespace Neuron::Graphics;
+  Core::Prepare();
+
+  auto* commandList = Core::GetCommandList();
+  const D3D12_CPU_DESCRIPTOR_HANDLE rtv = Core::GetRenderTargetView();
+  const D3D12_CPU_DESCRIPTOR_HANDLE dsv = Core::GetDepthStencilView();
+  commandList->OMSetRenderTargets(1, &rtv, FALSE, &dsv);
+
+  const float clearColor[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+  commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
+  commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+
+  DX12DrawLayer::BeginFrame();
+}
+
 /* Initialize the display system */
 bool screenInitialize(uint32_t width, uint32_t height, uint32_t bitDepth, bool fullScreen, bool bVidMem, bool bDDraw, HWND hWindow)
 {
@@ -145,6 +171,26 @@ bool screenInitialize(uint32_t width, uint32_t height, uint32_t bitDepth, bool f
 
   screenMode = fullScreen ? SCREEN_FULLSCREEN : SCREEN_WINDOWED;
   displayMode = MODE_BOTH;
+
+  /* DirectX 12 path (DX12 migration Phase 2c): bring up GraphicsCore and the
+     DX12 draw layer instead of the DX9 device. */
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    try
+    {
+      Neuron::Graphics::Core::Startup();
+      Neuron::Graphics::Core::SetWindow(hWindow, width, height);
+      DX12DrawLayer::Initialize();
+      PrepareDX12Frame(); // open the first frame
+    }
+    catch (...)
+    {
+      Fatal("screenInitialize: DirectX 12 initialisation failed");
+      return false;
+    }
+    screenFlipState = FLIP_IDLE;
+    return true;
+  }
 
   /*
    * Initialize via Renderer (which creates DX9Backend)
@@ -235,6 +281,14 @@ bool screenInitialize(uint32_t width, uint32_t height, uint32_t bitDepth, bool f
 /* Release the D3D objects */
 void screenShutDown(void)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    DX12DrawLayer::Shutdown();
+    Neuron::Graphics::Core::Shutdown();
+    DebugTrace("DX12: Shutdown complete\n");
+    return;
+  }
+
   /* Release backdrop texture before shutting down renderer */
   screen_ReleaseBackDropTexture();
 
@@ -261,6 +315,9 @@ D3DFORMAT screenGetDepthFormat(void) { return g_DepthFormat; }
  */
 bool screenTestCooperativeLevel(void)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    return true; // DX12 has no cooperative-level / lost-device concept
+
   DX9Backend* backend = Renderer::GetDX9Backend();
   return backend ? backend->CheckDeviceState(true) : false;
 }
@@ -310,6 +367,9 @@ void screen_SetFogColour(uint32_t newFogColour)
 /* Clear the back buffer */
 void screenClear(D3DCOLOR color)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    return; // DX12 clears as part of each frame (PrepareDX12Frame)
+
   DX9Backend* backend = Renderer::GetDX9Backend();
   if (!backend)
     return;
@@ -439,6 +499,16 @@ void screen_SetBackDropTexture(IDirect3DTexture9* pTex)
 /* Flip back and front buffers (Present) */
 void screenFlip(bool clearBackBuffer)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    using namespace Neuron::Graphics;
+    // Present the frame just recorded, then open the next one.
+    Core::GetGpuResourceStateTracker()->TransitionResource(Core::GetRenderTarget(), D3D12_RESOURCE_STATE_PRESENT, true);
+    Core::Present();
+    PrepareDX12Frame();
+    return;
+  }
+
   DX9Backend* backend = Renderer::GetDX9Backend();
   if (!backend || backend->GetDeviceState() == DX9DeviceState::Lost)
     return;
@@ -489,6 +559,9 @@ void screenFlip(bool clearBackBuffer)
 /* Swap between windowed and full screen mode */
 void screenToggleMode(void)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    return; // DX12 windowed/fullscreen toggle not handled yet
+
   if (displayMode == MODE_WINDOWED || displayMode == MODE_FULLSCREEN)
     return;
 
