@@ -1,5 +1,10 @@
 #pragma once
 
+// DEPRECATED: PTRLIST is a hand-rolled linked list of void* scheduled for
+// removal (see modern.md Phase C). New code must use std::vector<T*> instead.
+// Do not add new callers - the malloc/free element storage below will be
+// retired together with this container.
+
 struct LISTNODE
 {
   void* psElement;

@@ -3766,7 +3766,7 @@ BOOL scrThreatInArea(void)
     if (bVisible ? psDroid->visible[playerLooking] : TRUE)
       /* Have we found a droid in this area */
       if (dX >= x1 && dX <= x2 && dY >= y1 && dY <= y2)
-        switch ((asBodyStats + psDroid->asBits[COMP_BODY].nStat)->size)
+        switch ((&asBodyStats[psDroid->asBits[COMP_BODY].nStat])->size)
         {
           case SIZE_LIGHT:
             totalThreat += ldThreat;

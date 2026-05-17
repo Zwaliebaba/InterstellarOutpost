@@ -214,7 +214,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   /* Initialize the structure */
   psObj->type = OBJ_BULLET;
   psObj->state = PROJ_INFLIGHT;
-  psObj->psWStats = asWeaponStats + psWeap->nStat;
+  psObj->psWStats = &asWeaponStats[psWeap->nStat];
   psObj->x = static_cast<UWORD>(muzzle.x);
   psObj->y = static_cast<UWORD>(muzzle.y);
   psObj->z = static_cast<UWORD>(muzzle.z);
@@ -1475,7 +1475,7 @@ UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* ps
   }
   else if (psTarget->type == OBJ_DROID)
   {
-    damage = baseDamage * asWeaponModifier[weaponEffect][(asPropulsionStats + ((DROID*)psTarget)->asBits[COMP_PROPULSION].nStat)->propulsionType] /
+    damage = baseDamage * asWeaponModifier[weaponEffect][(&asPropulsionStats[((DROID*)psTarget)->asBits[COMP_PROPULSION].nStat])->propulsionType] /
         100;
 
     //a little fail safe!
@@ -1485,7 +1485,7 @@ UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* ps
 #if(0)
 	{
 		UDWORD Mod;
-		UDWORD PropType=	  (asPropulsionStats + ((DROID *)psTarget)->asBits[COMP_PROPULSION].nStat)->propulsionType;
+		UDWORD PropType=	  (&asPropulsionStats[((DROID *)psTarget)->asBits[COMP_PROPULSION].nStat])->propulsionType;
 		UDWORD damage1;
 
 		Mod=asWeaponModifier[weaponEffect][PropType];

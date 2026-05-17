@@ -6786,7 +6786,7 @@ static BOOL writeCompListFile(char *pFileName)
   {
     for (i = 0; i < numBodyStats; i++)
     {
-      psStats = static_cast<COMP_BASE_STATS *>(asBodyStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(&asBodyStats[i]);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
@@ -6797,7 +6797,7 @@ static BOOL writeCompListFile(char *pFileName)
     }
     for (i = 0; i < numWeaponStats; i++)
     {
-      psStats = static_cast<COMP_BASE_STATS *>(asWeaponStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(&asWeaponStats[i]);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
@@ -6808,7 +6808,7 @@ static BOOL writeCompListFile(char *pFileName)
     }
     for (i = 0; i < numConstructStats; i++)
     {
-      psStats = static_cast<COMP_BASE_STATS *>(asConstructStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(&asConstructStats[i]);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
@@ -6819,7 +6819,7 @@ static BOOL writeCompListFile(char *pFileName)
     }
     for (i = 0; i < numECMStats; i++)
     {
-      psStats = static_cast<COMP_BASE_STATS *>(asECMStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(&asECMStats[i]);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
@@ -6830,7 +6830,7 @@ static BOOL writeCompListFile(char *pFileName)
     }
     for (i = 0; i < numPropulsionStats; i++)
     {
-      psStats = static_cast<COMP_BASE_STATS *>(asPropulsionStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(&asPropulsionStats[i]);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
@@ -6841,7 +6841,7 @@ static BOOL writeCompListFile(char *pFileName)
     }
     for (i = 0; i < numSensorStats; i++)
     {
-      psStats = static_cast<COMP_BASE_STATS *>(asSensorStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(&asSensorStats[i]);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
@@ -6852,7 +6852,7 @@ static BOOL writeCompListFile(char *pFileName)
     }
     for (i = 0; i < numRepairStats; i++)
     {
-      psStats = static_cast<COMP_BASE_STATS *>(asRepairStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(&asRepairStats[i]);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
@@ -6863,7 +6863,7 @@ static BOOL writeCompListFile(char *pFileName)
     }
     for (i = 0; i < numBrainStats; i++)
     {
-      psStats = static_cast<COMP_BASE_STATS *>(asBrainStats + i);
+      psStats = static_cast<COMP_BASE_STATS *>(&asBrainStats[i]);
 
       strcpy(psSaveCompList->name, psStats->pName);
 
@@ -8308,42 +8308,42 @@ SDWORD getCompFromNamePreV7(UDWORD compType, char *pName)
   switch (compType)
   {
     case COMP_BODY:
-      psStats = static_cast<BASE_STATS *>(asBodyStats);
+      psStats = static_cast<BASE_STATS *>(asBodyStats.data());
       numStats = numBodyStats;
       statSize = sizeof(BODY_STATS);
       break;
     case COMP_BRAIN:
-      psStats = static_cast<BASE_STATS *>(asBrainStats);
+      psStats = static_cast<BASE_STATS *>(asBrainStats.data());
       numStats = numBrainStats;
       statSize = sizeof(BRAIN_STATS);
       break;
     case COMP_PROPULSION:
-      psStats = static_cast<BASE_STATS *>(asPropulsionStats);
+      psStats = static_cast<BASE_STATS *>(asPropulsionStats.data());
       numStats = numPropulsionStats;
       statSize = sizeof(PROPULSION_STATS);
       break;
     case COMP_REPAIRUNIT:
-      psStats = static_cast<BASE_STATS *>(asRepairStats);
+      psStats = static_cast<BASE_STATS *>(asRepairStats.data());
       numStats = numRepairStats;
       statSize = sizeof(REPAIR_STATS);
       break;
     case COMP_ECM:
-      psStats = static_cast<BASE_STATS *>(asECMStats);
+      psStats = static_cast<BASE_STATS *>(asECMStats.data());
       numStats = numECMStats;
       statSize = sizeof(ECM_STATS);
       break;
     case COMP_SENSOR:
-      psStats = static_cast<BASE_STATS *>(asSensorStats);
+      psStats = static_cast<BASE_STATS *>(asSensorStats.data());
       numStats = numSensorStats;
       statSize = sizeof(SENSOR_STATS);
       break;
     case COMP_CONSTRUCT:
-      psStats = static_cast<BASE_STATS *>(asConstructStats);
+      psStats = static_cast<BASE_STATS *>(asConstructStats.data());
       numStats = numConstructStats;
       statSize = sizeof(CONSTRUCT_STATS);
       break;
     case COMP_WEAPON:
-      psStats = static_cast<BASE_STATS *>(asWeaponStats);
+      psStats = static_cast<BASE_STATS *>(asWeaponStats.data());
       numStats = numWeaponStats;
       statSize = sizeof(WEAPON_STATS);
       break;
@@ -8423,31 +8423,31 @@ static BOOL getNameFromComp(UDWORD compType, char *pDest, UDWORD compIndex)
   switch (compType)
   {
     case COMP_BODY:
-      psStats = static_cast<BASE_STATS *>(asBodyStats + compIndex);
+      psStats = static_cast<BASE_STATS *>(&asBodyStats[compIndex]);
       break;
     case COMP_BRAIN:
-      psStats = static_cast<BASE_STATS *>(asBrainStats + compIndex);
+      psStats = static_cast<BASE_STATS *>(&asBrainStats[compIndex]);
       break;
     case COMP_PROPULSION:
-      psStats = static_cast<BASE_STATS *>(asPropulsionStats + compIndex);
+      psStats = static_cast<BASE_STATS *>(&asPropulsionStats[compIndex]);
       break;
     case COMP_REPAIRUNIT:
-      psStats = static_cast<BASE_STATS *>(asRepairStats + compIndex);
+      psStats = static_cast<BASE_STATS *>(&asRepairStats[compIndex]);
       break;
     case COMP_ECM:
-      psStats = static_cast<BASE_STATS *>(asECMStats + compIndex);
+      psStats = static_cast<BASE_STATS *>(&asECMStats[compIndex]);
       break;
     case COMP_SENSOR:
-      psStats = static_cast<BASE_STATS *>(asSensorStats + compIndex);
+      psStats = static_cast<BASE_STATS *>(&asSensorStats[compIndex]);
       break;
     case COMP_CONSTRUCT:
-      psStats = static_cast<BASE_STATS *>(asConstructStats + compIndex);
+      psStats = static_cast<BASE_STATS *>(&asConstructStats[compIndex]);
       break;
     /*case COMP_PROGRAM:
       psStats = (BASE_STATS*)(asProgramStats + compIndex);
       break;*/
     case COMP_WEAPON:
-      psStats = static_cast<BASE_STATS *>(asWeaponStats + compIndex);
+      psStats = static_cast<BASE_STATS *>(&asWeaponStats[compIndex]);
       break;
     default: Fatal("Invalid component type - game.c");
       return FALSE;

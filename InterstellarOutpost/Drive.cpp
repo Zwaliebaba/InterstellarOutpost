@@ -490,7 +490,7 @@ void driveUpdate(void)
 
         for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
         {
-          psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+          psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
 
           if ((psDroid->selected) && (psDroid != psDrivenDroid) && (psDroid->droidType != DROID_TRANSPORTER) &&
             //((psPropStats->propulsionType != LIFT) || (psDroid->droidType == DROID_CYBORG)) ) {

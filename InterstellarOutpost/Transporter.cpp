@@ -1340,7 +1340,7 @@ UDWORD transporterSpaceRequired(DROID* psDroid)
 {
   UDWORD size;
 
-  switch ((asBodyStats + psDroid->asBits[COMP_BODY].nStat)->size)
+  switch ((&asBodyStats[psDroid->asBits[COMP_BODY].nStat])->size)
   {
     case SIZE_LIGHT:
       size = LIGHT_DROID;

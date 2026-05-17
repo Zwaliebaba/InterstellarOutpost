@@ -645,7 +645,7 @@ void processVisibility(BASE_OBJECT* psObj)
   {
     case OBJ_DROID:
       psDroid = (DROID*)psObj;
-      psECMStats = asECMStats + psDroid->asBits[COMP_ECM].nStat;
+      psECMStats = &asECMStats[psDroid->asBits[COMP_ECM].nStat];
       ecmPoints = ecmPower(psECMStats, psDroid->player);
     //if (psECMStats->power < maxPower)
       if (ecmPoints < maxPower)

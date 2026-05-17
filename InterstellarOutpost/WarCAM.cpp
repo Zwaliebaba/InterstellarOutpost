@@ -327,7 +327,7 @@ void updateCameraAcceleration(uint8_t update)
   if (trackingCamera.target->type == OBJ_DROID)
   {
     DROID* psDroid = (DROID*)trackingCamera.target;
-    PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+    PROPULSION_STATS* psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
     if (psPropStats->propulsionType == LIFT)
       bFlying = TRUE;
   }
@@ -455,7 +455,7 @@ void updateCameraPosition(uint8_t update)
   if (trackingCamera.target->type == OBJ_DROID)
   {
     DROID* psDroid = (DROID*)(trackingCamera.target);
-    PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+    PROPULSION_STATS* psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
     if (psPropStats->propulsionType == LIFT)
       bFlying = TRUE;
   }
@@ -490,7 +490,7 @@ void updateCameraRotationAcceleration(uint8_t update)
   if (trackingCamera.target->type == OBJ_DROID)
   {
     psDroid = (DROID*)(trackingCamera.target);
-    PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+    PROPULSION_STATS* psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
     if (psPropStats->propulsionType == LIFT)
     {
       bGotFlying = TRUE;
@@ -657,7 +657,7 @@ BOOL camTrackCamera(void)
   if (trackingCamera.target->type == OBJ_DROID)
   {
     DROID* psDroid = (DROID*)(trackingCamera.target);
-    PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+    PROPULSION_STATS* psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
     if (psPropStats->propulsionType == LIFT)
       bFlying = TRUE;
   }

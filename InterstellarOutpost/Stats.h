@@ -1,24 +1,26 @@
 #pragma once
 
+#include <vector>
+
 #include "Deliverance.h"
 #include "StatsDef.h"
 
 /* The stores for the different stats */
-extern BODY_STATS* asBodyStats;
-extern BRAIN_STATS* asBrainStats;
+extern std::vector<BODY_STATS> asBodyStats;
+extern std::vector<BRAIN_STATS> asBrainStats;
 //extern POWER_STATS			*asPowerStats;
-extern PROPULSION_STATS* asPropulsionStats;
-extern SENSOR_STATS* asSensorStats;
-extern ECM_STATS* asECMStats;
+extern std::vector<PROPULSION_STATS> asPropulsionStats;
+extern std::vector<SENSOR_STATS> asSensorStats;
+extern std::vector<ECM_STATS> asECMStats;
 //extern ARMOUR_STATS			*asArmourStats;
-extern REPAIR_STATS* asRepairStats;
+extern std::vector<REPAIR_STATS> asRepairStats;
 //extern PROGRAM_STATS		*asProgramStats;
-extern WEAPON_STATS* asWeaponStats;
-extern CONSTRUCT_STATS* asConstructStats;
+extern std::vector<WEAPON_STATS> asWeaponStats;
+extern std::vector<CONSTRUCT_STATS> asConstructStats;
 
-extern PROPULSION_TYPES* asPropulsionTypes;
-extern TERRAIN_TABLE* asTerrainTable;
-extern SPECIAL_ABILITY* asSpecialAbility;
+extern std::vector<PROPULSION_TYPES> asPropulsionTypes;
+extern std::vector<TERRAIN_TABLE> asTerrainTable;
+extern std::vector<SPECIAL_ABILITY> asSpecialAbility;
 
 //used to hold the modifiers cross refd by weapon effect and propulsion type
 extern WEAPON_MODIFIER asWeaponModifier[WE_NUMEFFECTS][NUM_PROP_TYPES];
@@ -236,11 +238,8 @@ extern CONSTRUCT_STATS* statsGetConstruct(UDWORD ref);
 /*Load the stats from the Access database*/
 //extern BOOL loadStats(void);
 
-/*calls the STATS_DEALLOC macro for each set of stats*/
+/*empties each set of stats*/
 extern BOOL statsShutDown(void);
-
-/*Deallocate the stats passed in as parameter */
-extern void statsDealloc(COMP_BASE_STATS* pStats, UDWORD listSize, UDWORD structureSize);
 
 extern void deallocPropulsionTypes(void);
 extern void deallocTerrainTypes(void);

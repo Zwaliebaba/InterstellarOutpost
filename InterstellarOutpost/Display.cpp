@@ -1585,7 +1585,7 @@ void dealWithLMB(void)
                     //must be indirect weapon droid or VTOL weapon droid
                     if ((psCurr->droidType == DROID_WEAPON) && (psCurr->selected)
                       //&& (psCurr->numWeaps) && 
-                      && (psCurr->asWeaps[0].nStat > 0) && ((!proj_Direct(asWeaponStats + psCurr->asWeaps[0].nStat)) || vtolDroid(psCurr)) &&
+                      && (psCurr->asWeaps[0].nStat > 0) && ((!proj_Direct(&asWeaponStats[psCurr->asWeaps[0].nStat])) || vtolDroid(psCurr)) &&
                       droidSensorDroidWeapon((BASE_OBJECT*)psDroid, psCurr))
                     {
                       //bWeapDroidSelected = TRUE;
@@ -2355,7 +2355,7 @@ SELECTION_TYPE establishSelection(UDWORD selectedPlayer)
     switch (psDominant->droidType)
     {
       case DROID_WEAPON:
-        if (proj_Direct(asWeaponStats + psDominant->asWeaps[0].nStat))
+        if (proj_Direct(&asWeaponStats[psDominant->asWeaps[0].nStat]))
           selectionClass = SC_DROID_DIRECT;
         else
           selectionClass = SC_DROID_INDIRECT;

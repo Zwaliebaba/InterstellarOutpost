@@ -463,7 +463,7 @@ static void offscreenUpdate(DROID* psDroid, UDWORD dam, UDWORD x, UDWORD y, FRAC
   }
 
   // snap droid(if on ground)  to terrain level at x,y.
-  psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
     if (psPropStats->propulsionType != LIFT)		// if not airborne.
     psDroid->z = map_Height(psDroid->x, psDroid->y);
 }

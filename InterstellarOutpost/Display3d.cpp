@@ -2625,7 +2625,7 @@ void drawWeaponReloadBar(BASE_OBJECT *psObj, WEAPON *psWeap)
     // no weapon
     return;
 
-  WEAPON_STATS *psStats = asWeaponStats + psWeap->nStat;
+  WEAPON_STATS *psStats = &asWeaponStats[psWeap->nStat];
 
   /* Justifiable only when greater than a one second reload 
     or intra salvo time  */
