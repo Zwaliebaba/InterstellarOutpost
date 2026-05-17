@@ -94,6 +94,11 @@ namespace
   std::vector<Texture>           g_textures;       // index 0 == procedural default
   std::unordered_map<std::wstring, int> g_textureCache;
   int                            g_texturePages[kMaxTexturePages]; // page slot -> g_textures index, -1 if unset
+  // A dedicated command allocator + list for one-off texture uploads, kept
+  // separate from Core's per-frame command list (which is left open across
+  // resource loading -- resetting its allocator for an upload would collide).
+  com_ptr<ID3D12CommandAllocator>    g_uploadAllocator;
+  com_ptr<ID3D12GraphicsCommandList> g_uploadList;
 
   const wchar_t* BlendName(DX12DrawLayer::BlendMode mode)
   {
@@ -115,8 +120,19 @@ namespace
     }
   }
 
+  // Create the dedicated upload command allocator + list.
+  void CreateUploadContext()
+  {
+    auto* device = Core::GetD3DDevice();
+    check_hresult(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(g_uploadAllocator.put())));
+    check_hresult(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, g_uploadAllocator.get(), nullptr,
+                                            IID_PPV_ARGS(g_uploadList.put())));
+    check_hresult(g_uploadList->Close());
+  }
+
   // Create a GPU texture in the default heap, upload its subresources via a
-  // staging buffer and Core's command list, and create a shader-visible SRV.
+  // staging buffer and the dedicated upload command list, and create a
+  // shader-visible SRV.
   Texture CreateGpuTexture(const D3D12_RESOURCE_DESC& desc, D3D12_SUBRESOURCE_DATA* subresources, UINT subresourceCount)
   {
     auto* device = Core::GetD3DDevice();
@@ -135,13 +151,18 @@ namespace
                                                   D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
                                                   IID_PPV_ARGS(uploadBuffer.put())));
 
-    Core::ResetCommandAllocatorAndCommandlist();
-    auto* commandList = Core::GetCommandList();
-    UpdateSubresources(commandList, tex.resource.get(), uploadBuffer.get(), 0, 0, subresourceCount, subresources);
+    // Record the upload on the dedicated upload list (not Core's per-frame
+    // list, which may be mid-recording), execute it on the shared queue and
+    // wait so the staging buffer is safe to release.
+    check_hresult(g_uploadAllocator->Reset());
+    check_hresult(g_uploadList->Reset(g_uploadAllocator.get(), nullptr));
+    UpdateSubresources(g_uploadList.get(), tex.resource.get(), uploadBuffer.get(), 0, 0, subresourceCount, subresources);
     const CD3DX12_RESOURCE_BARRIER toShaderResource = CD3DX12_RESOURCE_BARRIER::Transition(
       tex.resource.get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-    commandList->ResourceBarrier(1, &toShaderResource);
-    Core::ExecuteCommandList(true);
+    g_uploadList->ResourceBarrier(1, &toShaderResource);
+    check_hresult(g_uploadList->Close());
+    ID3D12CommandList* lists[] = {g_uploadList.get()};
+    Core::GetCommandQueue()->ExecuteCommandLists(1, lists);
     Core::WaitForGpu(); // upload buffer is safe to release after this
 
     tex.srv = Core::AllocateDescriptor(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
@@ -315,6 +336,7 @@ bool DX12DrawLayer::Initialize()
   CreateRootSignature();
   CreatePipelineStates();
   CreateFrameBuffers();
+  CreateUploadContext();
   CreateDefaultTexture();
   for (int& page : g_texturePages)
     page = -1;
@@ -341,6 +363,8 @@ void DX12DrawLayer::Shutdown()
   }
   g_textures.clear();
   g_textureCache.clear();
+  g_uploadList = nullptr;
+  g_uploadAllocator = nullptr;
 
   // Release the pipeline states and root signature now, before
   // Core::Shutdown() reports live objects. The PSOs reference the root
