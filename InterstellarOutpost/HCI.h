@@ -291,6 +291,8 @@ extern iIMDShape* pNewDesignIMD;
 
 extern uint8_t* DisplayBuffer;
 extern int32_t displayBufferSize;
+void displayBufferAllocate(int32_t size);
+void displayBufferFree();
 
 extern bool ClosingMessageView;
 extern bool ClosingIntelMap;

@@ -126,8 +126,22 @@ bool ClosingTransDroids = false;
 bool ReticuleUp = false;
 bool Refreshing = false;
 
-uint8_t *DisplayBuffer;
+static std::vector<uint8_t> g_displayBuffer;
+uint8_t *DisplayBuffer = nullptr;
 int32_t displayBufferSize;
+
+void displayBufferAllocate(int32_t size)
+{
+  g_displayBuffer.resize(size);
+  DisplayBuffer = g_displayBuffer.data();
+}
+
+void displayBufferFree()
+{
+  g_displayBuffer.clear();
+  g_displayBuffer.shrink_to_fit();
+  DisplayBuffer = nullptr;
+}
 
 // hides the power bar from the display - NB static function now
 static void intHidePowerBar();

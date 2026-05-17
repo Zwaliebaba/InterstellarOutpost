@@ -675,9 +675,7 @@ bool systemInitialize()
 
   displayBufferSize = DISP_WIDTH() * DISP_HEIGHT * 2;
   displayBufferSize = std::max(displayBufferSize, 1500000);
-  DisplayBuffer = static_cast<uint8_t *>(malloc(displayBufferSize));
-  if (DisplayBuffer == nullptr)
-    Fatal("Unable to allocate memory for display buffer");
+  displayBufferAllocate(displayBufferSize);
 
 #ifdef AUDIO_DISABLED
   if (!audio_Init(frameGetWinHandle(), false, droidAudioTrackStopped))// audio.
@@ -732,7 +730,7 @@ bool systemShutdown(void)
   mixer_Close();
 #endif
 
-  free(DisplayBuffer);
+  displayBufferFree();
 
   iV_ShutDown();
 

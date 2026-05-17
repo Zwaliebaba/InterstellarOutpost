@@ -42,23 +42,13 @@ static ObjectList<STRUCTURE>& powerStructList(uint8_t player);
 //returns the relevant list based on OffWorld or OnWorld for the accruePower function
 //static STRUCTURE* powerUpdateStructList(uint8_t player);
 
-PLAYER_POWER* asPower[MAX_PLAYERS];
+std::unique_ptr<PLAYER_POWER> asPower[MAX_PLAYERS];
 
 /*allocate the space for the playerPower*/
 bool allocPlayerPower(void)
 {
-  uint32_t player;
-
-  //allocate the space for the structure
-  for (player = 0; player < MAX_PLAYERS; player++)
-  {
-    asPower[player] = static_cast<PLAYER_POWER*>(malloc(sizeof(PLAYER_POWER)));
-    if (asPower[player] == nullptr)
-    {
-      Fatal("Out of memory");
-      return false;
-    }
-  }
+  for (uint32_t player = 0; player < MAX_PLAYERS; player++)
+    asPower[player] = std::make_unique<PLAYER_POWER>();
   clearPlayerPower();
   powerCalculated = true;
   return true;
@@ -67,14 +57,11 @@ bool allocPlayerPower(void)
 /*clear the playerPower */
 void clearPlayerPower(void)
 {
-  uint32_t player;
-
-  //check power has been allocated!
-  if (asPower[0] == nullptr)
+  if (!asPower[0])
     return;
-  for (player = 0; player < MAX_PLAYERS; player++)
+  for (uint32_t player = 0; player < MAX_PLAYERS; player++)
   {
-    memset(asPower[player], 0, sizeof(PLAYER_POWER));
+    *asPower[player] = {};
     pwrcSetPlayerCryptPower(player, 0);
   }
 }
@@ -82,14 +69,8 @@ void clearPlayerPower(void)
 /*Free the space used for playerPower */
 void releasePlayerPower(void)
 {
-  uint32_t player;
-
-  //check power has been allocated!
-  if (asPower[0] == nullptr)
-    return;
-  for (player = 0; player < MAX_PLAYERS; player++)
-    if (asPower[player])
-      free(asPower[player]);
+  for (uint32_t player = 0; player < MAX_PLAYERS; player++)
+    asPower[player].reset();
 }
 
 /*check the current power - if enough return true, else return false */

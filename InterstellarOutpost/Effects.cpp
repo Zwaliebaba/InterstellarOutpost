@@ -2244,16 +2244,8 @@ bool writeFXData(char *pFileName)
   /* Calculate memory required */
   uint32_t fileSize = (sizeof(struct FX_SAVEHEADER) + (fxEntries * sizeof(struct EFFECT)));
 
-  /* Try and allocate it - freed up in same function */
-  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
-
-  /* Did we get it? */
-  if (!pFileData)
-  {
-    /* Nope, so do one */
-    Fatal("Saving FX data : Cannot get the memory! ({})", fileSize);
-    return (false);
-  }
+  std::vector<uint8_t> fileData(fileSize);
+  uint8_t* pFileData = fileData.data();
 
   /* We got the memory, so put the file header on the file */
   auto psHeader = (FX_SAVEHEADER *) pFileData;
@@ -2298,9 +2290,6 @@ bool writeFXData(char *pFileName)
     return (false);
   }
 
-  /* And free up the memory we used */
-  if (pFileData != nullptr)
-    free(pFileData);
   /* Everything is just fine! */
   return true;
 }

@@ -8,6 +8,7 @@
 #include "NetSystem.h"
 #include "NetPlayStub.h"
 #include <ctime>
+#include <memory>
 
 // ////////////////////////////////////////////////////////////////////////
 // Globals for compatibility with old code
@@ -313,17 +314,17 @@ bool NETchangePlayerName(uint32_t dpid, char* newName)
 
 // ////////////////////////////////////////////////////////////////////////
 // Player Data (simplified - stores locally only)
-static void* pSingleUserData = nullptr;
+static std::unique_ptr<uint8_t[]> pSingleUserData;
 static DWORD userDataSize = 0;
 
 bool NETgetLocalPlayerData(DPID dpid, void* pData, DWORD* pSize)
 {
-    if (!NetPlay.bComms || pSingleUserData == nullptr)
+    if (!NetPlay.bComms || !pSingleUserData)
         return false;
-    
+
     if (*pSize >= userDataSize)
     {
-        memcpy(pData, pSingleUserData, userDataSize);
+        memcpy(pData, pSingleUserData.get(), userDataSize);
         *pSize = userDataSize;
         return true;
     }
@@ -339,12 +340,12 @@ bool NETsetLocalPlayerData(DPID dpid, void* pData, DWORD size)
 {
     if (userDataSize == 0 && size > 0)
     {
-        pSingleUserData = malloc(size);
+        pSingleUserData = std::make_unique<uint8_t[]>(size);
         userDataSize = size;
     }
     if (pSingleUserData && size <= userDataSize)
     {
-        memcpy(pSingleUserData, pData, size);
+        memcpy(pSingleUserData.get(), pData, size);
         return true;
     }
     return false;
