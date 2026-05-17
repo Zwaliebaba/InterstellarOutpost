@@ -730,6 +730,21 @@ bool dataIMGPAGELoad(const char* pBuffer, uint32_t size, void** ppData)
     return false;
   *pData = {};
 
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    const int textureIndex = DX12DrawLayer::LoadTextureFromMemory(reinterpret_cast<const uint8_t*>(pBuffer), size);
+    if (textureIndex < 0)
+    {
+      free(pData);
+      DebugTrace("dataIMGPAGELoad: DX12 DDS load failed for IMGPAGE '{}'\n", resName);
+      return false;
+    }
+    DX12DrawLayer::GetTextureSize(textureIndex, pData->width, pData->height);
+    pData->dx12TextureIndex = textureIndex;
+    *ppData = pData;
+    return true;
+  }
+
   auto backend = Renderer::GetDX9Backend();
   if (backend == nullptr)
   {

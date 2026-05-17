@@ -4,6 +4,7 @@
 #include "ivispatch.h"
 #include "rendmode.h"
 #include "tex.h"
+#include "DX12DrawLayer.h"
 
 static bool LoadTextureFile(char* FileName, iSprite* TPage, int* TPageID);
 
@@ -124,9 +125,17 @@ static bool LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
     pSprite->width  = static_cast<uint16_t>(pPage->width);
     pSprite->height = static_cast<uint16_t>(pPage->height);
   }
-  *texPageID = pie_AddNativeTextureToTexPages(pPage->pTexture,
-                                              pPage->width, pPage->height,
-                                              FileName, iV_TEX_TYPE_DDS, false);
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    *texPageID = pie_AddNativeTextureToTexPages(nullptr, pPage->width, pPage->height, FileName, iV_TEX_TYPE_DDS, false);
+    if (*texPageID >= 0)
+      DX12DrawLayer::SetTexturePage(*texPageID, pPage->dx12TextureIndex);
+  }
+  else
+  {
+    *texPageID = pie_AddNativeTextureToTexPages(pPage->pTexture, pPage->width, pPage->height, FileName, iV_TEX_TYPE_DDS,
+                                                false);
+  }
   DebugTrace("ltf: '{}' loaded as DDS IMGPAGE -> slot {} ({}x{})\n", FileName, *texPageID, pPage->width, pPage->height);
 
   return true;
