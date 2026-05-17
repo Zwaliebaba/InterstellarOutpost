@@ -28,7 +28,7 @@ struct WAVFormatChunk { uint16_t audioFormat, numChannels; uint32_t sampleRate, 
 // Module State
 //-----------------------------------------------------------------------------
 
-static IXAudio2* g_pXAudio2 = nullptr;
+static com_ptr<IXAudio2> g_pXAudio2;
 static IXAudio2MasteringVoice* g_pMasterVoice = nullptr;
 static X3DAUDIO_HANDLE g_x3dInstance = {};
 static bool g_bInitialized = false;
@@ -162,7 +162,7 @@ bool Initialize()
     }
     
     // Create XAudio2
-    hr = XAudio2Create(&g_pXAudio2, 0, XAUDIO2_DEFAULT_PROCESSOR);
+    hr = XAudio2Create(g_pXAudio2.put(), 0, XAUDIO2_DEFAULT_PROCESSOR);
     if (FAILED(hr))
     {
         Fatal("AudioSystem: XAudio2Create failed: 0x%08X", hr);
@@ -175,7 +175,6 @@ bool Initialize()
     if (FAILED(hr))
     {
         Fatal("AudioSystem: CreateMasteringVoice failed: 0x%08X", hr);
-        g_pXAudio2->Release();
         g_pXAudio2 = nullptr;
         return false;
     }
@@ -246,7 +245,7 @@ void Shutdown()
     }
     
     if (g_pMasterVoice) { g_pMasterVoice->DestroyVoice(); g_pMasterVoice = nullptr; }
-    if (g_pXAudio2) { g_pXAudio2->Release(); g_pXAudio2 = nullptr; }
+    g_pXAudio2 = nullptr;
     
     g_bInitialized = false;
     DebugTrace("AudioSystem: Shutdown complete\n");

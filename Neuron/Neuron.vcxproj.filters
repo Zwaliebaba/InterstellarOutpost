@@ -278,9 +278,6 @@
     <ClCompile Include="Dx6TexMan.cpp">
       <Filter>Graphics\Backends\DX9</Filter>
     </ClCompile>
-    <ClCompile Include="DX12Backend.cpp">
-      <Filter>Graphics\Backends\DX12</Filter>
-    </ClCompile>
     <ClCompile Include="DescriptorHeap.cpp">
       <Filter>Graphics\Backends\DX12</Filter>
     </ClCompile>
@@ -611,9 +608,6 @@
     </ClInclude>
     <ClInclude Include="Screen.h">
       <Filter>Graphics\Backends\DX9</Filter>
-    </ClInclude>
-    <ClInclude Include="DX12Backend.h">
-      <Filter>Graphics\Backends\DX12</Filter>
     </ClInclude>
     <ClInclude Include="DescriptorHeap.h">
       <Filter>Graphics\Backends\DX12</Filter>

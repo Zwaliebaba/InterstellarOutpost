@@ -16,89 +16,97 @@ Two-project solution:
 - Use `SetGameMode()` for transitions; check `gameStatus` for frontend vs gameplay branches
 
 ## Object Model
-All entities inherit `BASE_OBJECT` via macros in `Base.h`:
+All entities inherit `BASE_OBJECT` via macros in `Base.h` (types: `OBJ_DROID`,
+`OBJ_STRUCTURE`, `OBJ_FEATURE`, `OBJ_BULLET`, `OBJ_TARGET`).
+
+Per-player object storage is `ObjectList<T>` (declared in `ObjMem.h`, defined in
+`Base.h`). It is an owning container backed by
+`std::list<std::unique_ptr<T>>` — the old intrusive `psNext`/`psPrev` linked
+lists are gone. Iteration yields raw non-owning `T*`:
 ```cpp
-// Types: OBJ_DROID, OBJ_STRUCTURE, OBJ_FEATURE, OBJ_BULLET, OBJ_TARGET
-// Per-player linked lists in ObjMem.h:
-for (DROID* psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext) { ... }
-for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext) { ... }
+for (DROID* psCurr : apsDroidLists[player]) { ... }
+for (STRUCTURE* psStruct : apsStructLists[player]) { ... }
 ```
+Ownership crosses the add/detach boundary as a raw pointer: `detach()` hands a
+pointer back unowned, `addFront()` adopts one.
 
 ## Memory Management
-**Current migration status** (as of 2025):
+The legacy allocator layer is gone. There is no `MALLOC`/`FREE` macro, no
+`Mem.h`, no block heap, and no custom containers (`HASHTABLE`, `QUEUE`,
+`PTRLIST`, `TREAP` were all deleted — use the STL).
 
-### Already Modern (✅ Complete)
-- **Game objects**: `DROID`, `STRUCTURE`, `FEATURE`, `FLAG_POSITION` use `new`/`delete` via the `NEW` macro
-  ```cpp
-  DROID* psDroid = NEW DROID();  // Debug: tracks file/line; Release: plain new
-  delete psDroid;
-  ```
-- **Supporting objects**: `DROID_GROUP`, `FORMATION` use `new(std::nothrow)` / `delete`
-- **Block heap removed**: `MALLOC`/`FREE` macros now directly call `malloc()`/`free()` (no custom heap)
-- **String resources**: `StrRes.cpp` uses `std::string` and `std::unordered_map`
+### Already modern
+- **Game objects**: `DROID`, `STRUCTURE`, `FEATURE`, `FLAG_POSITION` are owned
+  by `ObjectList<T>` (`std::list<std::unique_ptr<T>>`); allocate with the `NEW`
+  macro (Debug: tracks file/line; Release: plain `new`).
+- **Supporting objects**: `DROID_GROUP`, `FORMATION` use `new(std::nothrow)` /
+  `delete`.
+- **Stats arrays**: `asBodyStats`, `asWeaponStats`, etc. are `std::vector<T>`.
+- **String resources**: `StrRes.cpp` uses `std::string` / `std::unordered_map`
+  (the lex/yacc `StrRes` grammar was replaced by JSON).
 
-### In Migration (🔄 Active)
-- **Stats arrays**: `asBodyStats`, `asWeaponStats`, etc. still use `malloc()` via `ALLOC_STATS` macro
-  - **Target**: Convert to `std::vector<BODY_STATS>`, etc.
-- **Temporary buffers**: Scattered `malloc()`/`free()` in loading code (`Data.cpp`, `AStar.cpp`)
-  - **Target**: Convert to `std::vector<uint8_t>` or stack arrays
-- **Sound/Track arrays**: `g_apTrack` uses `malloc()` in `Track.cpp`
-  - **Target**: Convert to `std::vector<TRACK*>`
+### Still raw `malloc` (do not rely on, convert opportunistically)
+- Mission pointer-swap globals: `psMapTiles` / `aMapLinePoints` in `Map.cpp`.
+- Zone array-of-arrays in `Gateway.cpp` (`aZoneReachable`, `apRLEZones`,
+  `apEquivZones`).
 
-### Deprecated (❌ Scheduled for Removal)
-- **Ptrlist system** (`Neuron/Ptrlist.cpp`): Uses mixed `malloc()`/`free()` and `new`/`delete`
-  - Will be replaced by `std::vector` or `std::list` in Phase C cleanup
-
-### New Code Guidelines
+### New code guidelines
 ```cpp
 // ✅ PREFERRED for new code:
-auto psDroid = std::make_unique<DROID>();
+auto buffer = std::vector<uint8_t>(size);
 std::vector<WEAPON_STATS> weapons;
-std::vector<uint8_t> buffer(size);
+auto thing = std::make_unique<Thing>();
 
 // ⚠️ ACCEPTABLE for game objects (existing pattern):
-DROID* psDroid = NEW DROID();  // Will be modernized later
-delete psDroid;
+DROID* psDroid = NEW DROID();
+delete psDroid;        // or hand ownership to an ObjectList
 
 // ❌ AVOID:
-void* p = malloc(size);  // Legacy pattern
+void* p = malloc(size);
 free(p);
 ```
 
 ## Types & Conventions
-Legacy types in `Neuron/types.h` – **new code can use modern C++ types**:
-| Legacy | Modern (preferred for new code) |
-|--------|--------------------------------|
-| `BOOL`, `TRUE`, `FALSE` | `bool`, `true`, `false` |
-| `UDWORD`, `SDWORD` | `uint32_t`, `int32_t` |
-| `UWORD`, `SWORD` | `uint16_t`, `int16_t` |
+The codebase uses standard `<cstdint>` types and `bool` directly. The legacy
+`BOOL`/`TRUE`/`FALSE` and `UDWORD`/`SDWORD`/`UWORD`/`SWORD` aliases — and the
+`Neuron/types.h` header that defined them — have been **removed**. Use
+`bool`/`true`/`false` and `uint32_t`/`int32_t`/`uint16_t`/`int16_t`. The Windows
+API still uses `BOOL` at its own boundary; that is expected.
 
-Naming: `moduleAction()` – e.g., `droidUpdate()`, `structureShutdown()`, `fpathInitialize()`
-Headers: Use `#pragma once`
+Naming: `moduleAction()` – e.g., `droidUpdate()`, `structureShutdown()`,
+`fpathInitialize()`. Headers use `#pragma once`.
 
 ## Rendering
-**Current:** DX9 via `Renderer.h` facade
-**Migration target:** DX12 using `GraphicsCore.h` (`Neuron::Graphics::Core`)
+**Two layers exist. Know which one you are touching.**
 
-```cpp
-// Current DX9 API:
-#include "Renderer.h"
-Renderer::BeginFrame();
-Renderer::DrawLine(0, 0, 100, 100, COL_WHITE);
-Renderer::EndFrame();
-Renderer::Present(ClearMode::Black);
+- **DX9 (current, working).** Game code draws through the `Renderer` facade
+  (`Renderer.h`), which routes to an `IRenderBackend`. `DX9Backend` is the
+  **only** `IRenderBackend` implementation. The 3D world path (`pie_*`,
+  `D3drender.cpp`) still talks to the DX9 device directly and does **not** go
+  through `IRenderBackend` yet.
+  ```cpp
+  #include "Renderer.h"
+  Renderer::BeginFrame();
+  Renderer::DrawLine(0, 0, 100, 100, COL_WHITE);
+  Renderer::EndFrame();
+  Renderer::Present(ClearMode::Black);
+  ```
+- **DX12 (migration target).** `Neuron::Graphics::Core` (`GraphicsCore.h`) plus
+  `FrameResource`, `DescriptorHeap`, `RootSignature`, `PipelineState`,
+  `GpuBuffer`, `d3dx12.h`. The DX12 renderer is being built on **GraphicsCore**,
+  not as an `IRenderBackend`. The earlier `DX12Backend` (an `IRenderBackend`
+  stub) and its `CreateDX12Backend`/`CreateBestBackend` factories have been
+  **deleted** — there is one DX12 effort, and it is GraphicsCore.
 
-// Future DX12 API (GraphicsCore.h):
-Neuron::Graphics::Core::Startup();
-Neuron::Graphics::Core::Prepare();
-// ... render commands via command list ...
-Neuron::Graphics::Core::Present();
-```
+The DX9 renderer, the `Renderer` facade, and `IRenderBackend` will all be
+retired once the GraphicsCore migration completes. **The phased migration plan
+is `dx12-migration.md` at the repo root — consult it before doing renderer
+work.**
 
 ## Widget System (UI)
-Init struct pattern – replace `memset` with {} before use:
+Init struct pattern – zero-initialize with `{}` before use:
 ```cpp
-W_FORMINIT sFormInit = {};  // Zero-initialize
+W_FORMINIT sFormInit = {};
 sFormInit.formID = PARENT_ID;
 sFormInit.id = MY_FORM_ID;
 sFormInit.style = WFORM_PLAIN;
@@ -111,38 +119,46 @@ widgAddForm(psWScreen, &sFormInit);
 ```powershell
 msbuild InterstellarOutpost.sln /p:Configuration=Debug /p:Platform=x86
 ```
-**Currently x86** – legacy codebase, but no technical x86-only dependencies remain (DirectSound + Windows Multimedia API both support x64).
-- When editing project files (e.g., .vcxproj):
-  - Preserve valid XML structure; avoid introducing stray text nodes or invalid XML.
-  - Before adding any ClCompile or ClInclude entry, check whether that entry already exists in the file (e.g., using Select-String or grep) to avoid duplicate project item errors in Visual Studio.
+Build is **MSBuild / Visual Studio only** (there is no `CMakeLists.txt`). Both
+projects have Win32 and x64 configurations; the game currently ships **x86**.
+All four configs set `LanguageStandard = stdcpplatest`.
+- When editing `.vcxproj` / `.vcxproj.filters`:
+  - Preserve valid XML; do not introduce stray text nodes.
+  - Before adding a `ClCompile`/`ClInclude` entry, grep the file to confirm it
+    is not already present (duplicate items break the project load).
 
 ## Debugging
 ```cpp
-DebugTrace("Message: {}", value);  // Debug trace (double parens required)
-Fatal("Fatal error message");  // Fatal in debug builds
-DEBUG_ASSERT(condition, "message");      // Debug assertion
+DebugTrace("Loading {} entries\n", count);  // std::format-style, single parens
+Fatal("Fatal error message");               // fatal, always on
+DEBUG_ASSERT(condition, "message");          // assertion, debug builds only
+ASSERT(condition, "message");                // assertion
 ```
+`DebugTrace` takes a `std::format` string with `{}` placeholders and **single**
+parentheses (the old `DebugTrace((...))` double-paren macro is gone).
 
-## Subsystems & Migration Status
+## Subsystems & Status
 | Area | Key Files | Status | Notes |
 |------|-----------|--------|-------|
-| **Memory Management** | `ObjMem.cpp`, `Stats.cpp` | 🔄 **Migrating** | Game objects use `new`/`delete`; stats arrays still use `malloc()` |
+| **Memory Management** | `ObjMem.cpp`, `Stats.cpp`, `Base.h` | ✅ Mostly done | Objects use `ObjectList<T>`; stats are `std::vector`; a few `malloc` globals remain in `Map.cpp`/`Gateway.cpp` |
+| **Containers** | (deleted) | ✅ Done | All custom containers removed — use STL |
 | **AI/Orders** | `AI.cpp`, `Order.cpp`, `CmdDroid.cpp` | ✅ Stable | No migration needed |
-| **Pathfinding** | `AStar.cpp`, `FPath.cpp`, `Gateway.cpp` | ⚠️ Stable | Has 2 `malloc()` calls in `AStar.cpp` |
-| **Scripting** | `LexYacc/*.y`, `Script*.cpp` | ❌ **Legacy** | Will be replaced; don't modernize |
-| **Rendering** | `Renderer.h`, `DX9Backend.*` | 🔄 **Migrating** | DX9 → DX12 via `GraphicsCore.h` |
-| **Networking** | `Multi*.cpp`, `Net*.cpp` | 🔄 **Replacing** | DirectPlay → WinSock2 UDP |
-| **Containers** | `Ptrlist.cpp`, `HashTabl.*` | ❌ **Deprecated** | Scheduled for Phase C removal |
-| **String Resources** | `StrRes.cpp` | ✅ Modern | Uses `std::string`, `std::unordered_map` |
+| **Pathfinding** | `AStar.cpp`, `FPath.cpp`, `Gateway.cpp` | ✅ Stable | — |
+| **Scripting** | `LexYacc/Script.*`, `Script*.cpp` | ❌ Legacy | Slated for replacement; don't modernize |
+| **Rendering** | `Renderer.*`, `DX9Backend.*`, `GraphicsCore.*` | 🔄 Migrating | DX9 → DX12 (GraphicsCore); see `dx12-migration.md` |
+| **Networking** | `NetSystem.cpp`, `NetPlayCompat.cpp` | ✅ Done | WinSock2 UDP transport; DirectPlay removed |
+| **String Resources** | `StrRes.cpp` | ✅ Modern | `std::string` / `std::unordered_map` (JSON-backed) |
 
-**Legend**: ✅ Complete | 🔄 In Progress | ⚠️ Minor Issues | ❌ To Be Removed
+**Legend**: ✅ Done/Stable | 🔄 In Progress | ❌ Legacy / to be replaced
 
 ## Migration Guidelines
 When writing **new code**, prefer:
-- Modern C++ (`std::unique_ptr`, `std::vector`, `uint32_t`, `bool`)
+- Modern C++ (`std::unique_ptr`, `std::vector`, `<cstdint>` types, `bool`)
 - `#pragma once` for headers
-- `GraphicsCore.h` patterns for new rendering code
-- WinSock2 for new networking code
-- `winrt::com_ptr<T>` for COM objects and `winrt::check_hresult()` for HRESULT error handling
+- `GraphicsCore` patterns for new rendering code (see `dx12-migration.md`)
+- `NetSystem` (WinSock2) for new networking code
+- `winrt::com_ptr<T>` for COM objects and `winrt::check_hresult()` for `HRESULT`
+  error handling
 
-When modifying **existing code**, match surrounding style until migration.
+When modifying **existing code**, match surrounding style until its subsystem
+is migrated.

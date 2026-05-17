@@ -47,10 +47,9 @@ namespace Renderer
      * @param width     Back buffer width
      * @param height    Back buffer height
      * @param windowed  TRUE for windowed mode
-     * @param useDX12   TRUE to prefer DX12 backend (falls back to DX9 if unavailable)
      * @return          TRUE on success, FALSE on failure
      */
-    bool Initialize(HWND hwnd, uint32_t width, uint32_t height, bool windowed, bool useDX12 = false);
+    bool Initialize(HWND hwnd, uint32_t width, uint32_t height, bool windowed);
 
     /*
      * Legacy initialization (for compatibility during transition).
