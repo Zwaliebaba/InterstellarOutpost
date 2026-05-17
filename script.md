@@ -395,6 +395,10 @@ Refresh decisions to lock down in the Phase 0 grammar doc:
 - `instance run { ... }` / `instance store "id" { ... }` for the value section,
   replacing the `.vlo`'s `run` / `store` directives.
 
+> The complete Phase 0 grammar specification — full EBNF, lexical grammar,
+> `import` semantics, type-name normalization, and the old→new mapping — is in
+> **`script-grammar.md`**.
+
 The language stays statically typed against the game's type table; `ScriptSema`
 is where `SCR_USER_TYPES` and `TYPE_EQUIV` equivalence rules are enforced.
 
