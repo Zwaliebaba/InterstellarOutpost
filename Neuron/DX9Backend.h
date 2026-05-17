@@ -139,6 +139,10 @@ public:
 
     // State Binding
     void SetPipelineState(PipelineStateHandle handle) override;
+    // Forget the cached pipeline-state handle so the next SetPipelineState
+    // re-applies blend / alpha-test. Called when the legacy translucency
+    // path has written those device states directly.
+    void InvalidatePipelineStateCache();
     void BindTexture(uint32_t slot, TextureHandle handle) override;
     void SetSamplerState(uint32_t slot, const SamplerDesc& desc) override;
     void SetViewport(const Viewport& viewport) override;

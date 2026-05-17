@@ -73,6 +73,12 @@ extern SDWORD pieStateCount;
 extern void pie_SetBlendMode(BlendMode mode);
 extern BlendMode pie_GetBlendMode(void);
 
+// Invalidate the cached translucency state so the next pie_SetBlendMode /
+// pie_SetTranslucencyMode re-issues blend / alpha-test to the device. Used
+// when another path (the modern PipelineState API) has written those render
+// states directly, leaving this cache stale.
+extern void pie_DirtyTranslucencyCache(void);
+
 /*
  *	Legacy API (kept for backward compatibility)
  */

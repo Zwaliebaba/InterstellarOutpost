@@ -112,22 +112,11 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   if (frame == 0)
     frame = team;
 
-  if (!pie_Translucent())
-  {
-    if ((pieFlag & pie_ADDITIVE) || (pieFlag & pie_TRANSLUCENT))
-    {
-      pieFlag &= (pie_FLAG_MASK - pie_TRANSLUCENT - pie_ADDITIVE);
-      pieFlag |= pie_NO_BILINEAR;
-    }
-  }
-  else if (!pie_Additive())
-    if (pieFlag & pie_ADDITIVE)//Assume also translucent
-    {
-      pieFlag -= pie_ADDITIVE;
-      pieFlag |= pie_TRANSLUCENT;
-      pieFlag |= pie_NO_BILINEAR;
-      pieFlagData /= 2;
-    }
+  // The pie_Translucent()/pie_Additive() capability gates that used to strip
+  // these flags here were software-renderer legacy. Stripping them sent
+  // smoke/explosion billboards down the opaque path, where the colour-keyed
+  // FX atlas cell renders as a solid quad ("yellow box"). Hardware always
+  // supports alpha and additive blending, so the flags are now honoured.
 
   // Keep fog state explicit per draw type: additive/translucent UI-style draws disable
   // hardware fog, while opaque world geometry re-enables it.

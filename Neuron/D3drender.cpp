@@ -165,6 +165,10 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   pDevice->SetRenderState(D3DRS_SRCBLEND, row.src);
   pDevice->SetRenderState(D3DRS_DESTBLEND, row.dst);
   pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, row.blendEnable);
+  // Every legacy translucency mode combines the weighted source and
+  // destination additively. Set it explicitly so this path cannot inherit a
+  // non-ADD blend op left behind by the modern PipelineState path.
+  pDevice->SetRenderState(D3DRS_BLENDOP, D3DBLENDOP_ADD);
 
   // Alpha test is the inverse of alpha blend in this codebase:
   //   - opaque (TRANS_DECAL): alpha-test ON  (colour-key / DDS cutout)
@@ -181,6 +185,13 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   pDevice->SetTextureStageState(0, D3DTSS_COLOROP, row.colorOp);
   pDevice->SetTextureStageState(0, D3DTSS_COLORARG1, row.colorArg1);
   pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, row.colorArg2);
+
+  // This legacy path and the modern PipelineState path both drive the same
+  // blend / alpha-test device state behind separate caches. Drop the modern
+  // cache so the next SetPipelineState re-applies instead of trusting a now
+  // stale handle (the desync that left effect billboards as opaque quads).
+  if (DX9Backend* backend = Renderer::GetDX9Backend())
+    backend->InvalidatePipelineStateCache();
 }
 
 static IDirect3DDevice9* GetDevice(void)
