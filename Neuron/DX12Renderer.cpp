@@ -33,6 +33,10 @@ namespace
   // True once Core has been started and has a swap chain.
   bool g_coreReady = false;
 
+  // Draw-layer texture index for an optional "validation.dds" dropped next to
+  // the working directory; -1 (and the procedural default) when absent.
+  int g_validationTexture = -1;
+
   // Record and present one frame: clear the back buffer to a slowly cycling
   // colour so it is visually obvious that frames are being presented.
   void RenderFrame()
@@ -58,10 +62,11 @@ namespace
     commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
     commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
-    // Phase 1c: dynamic geometry submitted through the draw layer, with a
-    // pipeline state selected per blend mode.
+    // Phase 1c/1d: dynamic geometry through the draw layer, a pipeline state
+    // per blend mode, and a DDS-loaded texture when available.
+    const int mainTexture = g_validationTexture >= 0 ? g_validationTexture : DX12DrawLayer::kDefaultTexture;
     DX12DrawLayer::BeginFrame();
-    DX12DrawLayer::DrawQuad(340.0f, 160.0f, 940.0f, 560.0f, 0xFFFFFFFFu, DX12DrawLayer::BlendMode::Alpha);
+    DX12DrawLayer::DrawQuad(340.0f, 160.0f, 940.0f, 560.0f, 0xFFFFFFFFu, DX12DrawLayer::BlendMode::Alpha, mainTexture);
     DX12DrawLayer::DrawQuad(120.0f, 110.0f, 380.0f, 370.0f, 0xC0FF6040u, DX12DrawLayer::BlendMode::Alpha);
     DX12DrawLayer::DrawQuad(910.0f, 360.0f, 1170.0f, 620.0f, 0x9040C0FFu, DX12DrawLayer::BlendMode::Additive);
 
@@ -126,6 +131,7 @@ int DX12Renderer::RunValidation(HINSTANCE hInstance, int nCmdShow)
     Core::SetWindow(hwnd, kWidth, kHeight);
     g_coreReady = true;
     DX12DrawLayer::Initialize();
+    g_validationTexture = DX12DrawLayer::LoadTexture(L"validation.dds");
   }
   catch (const winrt::hresult_error& e)
   {

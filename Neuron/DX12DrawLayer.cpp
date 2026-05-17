@@ -6,8 +6,8 @@
  *
  * Immediate-mode 2D draw layer on Neuron::Graphics::Core: a root signature,
  * one pipeline state per blend mode, a per-frame dynamic vertex buffer and a
- * procedural texture. BeginFrame() / DrawQuad() submit screen-space quads.
- * The DDS file loader and a general texture manager are deferred to Phase 1d.
+ * texture registry (a procedural default plus DDS files loaded on demand).
+ * BeginFrame() / DrawQuad() submit screen-space quads.
  */
 #include "pch.h"
 #include "DX12DrawLayer.h"
@@ -15,9 +15,11 @@
 #include "GraphicsCommon.h"
 #include "RootSignature.h"
 #include "PipelineState.h"
+#include "LoaderHelpers.h" // DirectX::LoaderHelpers DDS parsing; pulls in DDS.h + FileSys.h
 #include "d3dx12.h"
 
 #include <memory>
+#include <unordered_map>
 #include <vector>
 
 // Shader bytecode, generated from Neuron/Shaders/*.hlsl by the FxCompile build
@@ -42,6 +44,15 @@ namespace
   struct UIConstants
   {
     float scaleX, scaleY, biasX, biasY;
+  };
+
+  // A GPU texture plus its shader-visible SRV.
+  struct Texture
+  {
+    com_ptr<ID3D12Resource> resource;
+    DescriptorHandle        srv;
+    uint32_t                width = 0;
+    uint32_t                height = 0;
   };
 
   const D3D12_INPUT_ELEMENT_DESC kInputLayout[] = {
@@ -78,8 +89,8 @@ namespace
   std::unique_ptr<GraphicsPSO>   g_pso[kBlendModeCount];
   FrameBuffers                   g_frames[kMaxFrames];
   UINT                           g_currentFrame = 0;
-  com_ptr<ID3D12Resource>        g_texture;
-  DescriptorHandle               g_textureSrv;
+  std::vector<Texture>           g_textures;       // index 0 == procedural default
+  std::unordered_map<std::wstring, int> g_textureCache;
 
   const wchar_t* BlendName(DX12DrawLayer::BlendMode mode)
   {
@@ -98,6 +109,132 @@ namespace
     case DX12DrawLayer::BlendMode::Opaque:   return BlendDisable;
     case DX12DrawLayer::BlendMode::Additive: return BlendAdditive;
     default:                                 return BlendTraditional;
+    }
+  }
+
+  // Create a GPU texture in the default heap, upload its subresources via a
+  // staging buffer and Core's command list, and create a shader-visible SRV.
+  Texture CreateGpuTexture(const D3D12_RESOURCE_DESC& desc, D3D12_SUBRESOURCE_DATA* subresources, UINT subresourceCount)
+  {
+    auto* device = Core::GetD3DDevice();
+    const CD3DX12_HEAP_PROPERTIES defaultHeap(D3D12_HEAP_TYPE_DEFAULT);
+    const CD3DX12_HEAP_PROPERTIES uploadHeap(D3D12_HEAP_TYPE_UPLOAD);
+
+    Texture tex;
+    check_hresult(device->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &desc,
+                                                  D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
+                                                  IID_PPV_ARGS(tex.resource.put())));
+
+    const UINT64 uploadBytes = GetRequiredIntermediateSize(tex.resource.get(), 0, subresourceCount);
+    const CD3DX12_RESOURCE_DESC uploadDesc = CD3DX12_RESOURCE_DESC::Buffer(uploadBytes);
+    com_ptr<ID3D12Resource> uploadBuffer;
+    check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &uploadDesc,
+                                                  D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                                  IID_PPV_ARGS(uploadBuffer.put())));
+
+    Core::ResetCommandAllocatorAndCommandlist();
+    auto* commandList = Core::GetCommandList();
+    UpdateSubresources(commandList, tex.resource.get(), uploadBuffer.get(), 0, 0, subresourceCount, subresources);
+    const CD3DX12_RESOURCE_BARRIER toShaderResource = CD3DX12_RESOURCE_BARRIER::Transition(
+      tex.resource.get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    commandList->ResourceBarrier(1, &toShaderResource);
+    Core::ExecuteCommandList(true);
+    Core::WaitForGpu(); // upload buffer is safe to release after this
+
+    tex.srv = Core::AllocateDescriptor(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+    D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
+    srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+    srvDesc.Format = desc.Format;
+    srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+    srvDesc.Texture2D.MipLevels = desc.MipLevels;
+    device->CreateShaderResourceView(tex.resource.get(), &srvDesc, tex.srv);
+
+    tex.width = static_cast<uint32_t>(desc.Width);
+    tex.height = desc.Height;
+    return tex;
+  }
+
+  // Texture registry index 0: a procedural 8x8-cell checkerboard.
+  void CreateDefaultTexture()
+  {
+    std::vector<uint32_t> pixels(static_cast<size_t>(kTextureSize) * kTextureSize);
+    for (UINT y = 0; y < kTextureSize; ++y)
+      for (UINT x = 0; x < kTextureSize; ++x)
+      {
+        const bool light = (((x >> 3) ^ (y >> 3)) & 1u) != 0u;
+        pixels[static_cast<size_t>(y) * kTextureSize + x] = light ? 0xFFFFFFFFu : 0xFF404040u;
+      }
+
+    const CD3DX12_RESOURCE_DESC desc =
+      CD3DX12_RESOURCE_DESC::Tex2D(DXGI_FORMAT_R8G8B8A8_UNORM, kTextureSize, kTextureSize, 1, 1);
+    D3D12_SUBRESOURCE_DATA sub = {};
+    sub.pData = pixels.data();
+    sub.RowPitch = static_cast<LONG_PTR>(kTextureSize) * 4;
+    sub.SlicePitch = sub.RowPitch * kTextureSize;
+
+    g_textures.push_back(CreateGpuTexture(desc, &sub, 1));
+  }
+
+  // Load a legacy-header DDS file into a GPU texture (BC-compressed or
+  // uncompressed, with mip chain). DX10-extended-header DDS is not supported.
+  bool LoadDDSFile(const std::wstring& path, Texture& out)
+  {
+    try
+    {
+      const Neuron::byte_buffer_t ddsData = Neuron::BinaryFile::ReadFile(path);
+      if (ddsData.empty())
+        return false;
+
+      const DirectX::DDS_HEADER* header = nullptr;
+      const uint8_t* bitData = nullptr;
+      size_t bitSize = 0;
+      if (FAILED(DirectX::LoaderHelpers::LoadTextureDataFromMemory(ddsData, &header, &bitData, &bitSize)))
+        return false;
+
+      const DXGI_FORMAT format = DirectX::LoaderHelpers::GetDXGIFormat(header->ddspf);
+      if (format == DXGI_FORMAT_UNKNOWN)
+        return false;
+
+      const uint32_t width = header->width;
+      const uint32_t height = header->height;
+      const uint32_t declaredMips = header->mipMapCount ? header->mipMapCount : 1;
+
+      // Slice the DDS bit data into one subresource per mip level.
+      std::vector<D3D12_SUBRESOURCE_DATA> subresources;
+      const uint8_t* src = bitData;
+      const uint8_t* const srcEnd = bitData + bitSize;
+      uint32_t w = width;
+      uint32_t h = height;
+      for (uint32_t mip = 0; mip < declaredMips; ++mip)
+      {
+        size_t numBytes = 0;
+        size_t rowBytes = 0;
+        size_t numRows = 0;
+        DirectX::LoaderHelpers::GetSurfaceInfo(w, h, format, &numBytes, &rowBytes, &numRows);
+        if (numBytes == 0 || src + numBytes > srcEnd)
+          break; // truncated, or fewer mips present than declared
+
+        D3D12_SUBRESOURCE_DATA sub = {};
+        sub.pData = src;
+        sub.RowPitch = static_cast<LONG_PTR>(rowBytes);
+        sub.SlicePitch = static_cast<LONG_PTR>(numBytes);
+        subresources.push_back(sub);
+
+        src += numBytes;
+        w = w > 1 ? w >> 1 : 1;
+        h = h > 1 ? h >> 1 : 1;
+      }
+      if (subresources.empty())
+        return false;
+
+      const CD3DX12_RESOURCE_DESC desc =
+        CD3DX12_RESOURCE_DESC::Tex2D(format, width, height, 1, static_cast<UINT16>(subresources.size()));
+      out = CreateGpuTexture(desc, subresources.data(), static_cast<UINT>(subresources.size()));
+      return true;
+    }
+    catch (...)
+    {
+      return false; // a texture load failure must not abort the program
     }
   }
 
@@ -157,72 +294,6 @@ namespace
       check_hresult(fb.constantBuffer->Map(0, &noRead, reinterpret_cast<void**>(&fb.constantData)));
     }
   }
-
-  void CreateTexture()
-  {
-    auto* device = Core::GetD3DDevice();
-    const CD3DX12_HEAP_PROPERTIES uploadHeap(D3D12_HEAP_TYPE_UPLOAD);
-    const CD3DX12_HEAP_PROPERTIES defaultHeap(D3D12_HEAP_TYPE_DEFAULT);
-    const CD3DX12_RANGE noRead(0, 0);
-
-    // Procedural 8x8-cell checkerboard (placeholder until the Phase 1d DDS
-    // loader lands).
-    std::vector<uint32_t> pixels(static_cast<size_t>(kTextureSize) * kTextureSize);
-    for (UINT y = 0; y < kTextureSize; ++y)
-      for (UINT x = 0; x < kTextureSize; ++x)
-      {
-        const bool light = (((x >> 3) ^ (y >> 3)) & 1u) != 0u;
-        pixels[static_cast<size_t>(y) * kTextureSize + x] = light ? 0xFFFFFFFFu : 0xFF404040u;
-      }
-
-    const CD3DX12_RESOURCE_DESC texDesc =
-      CD3DX12_RESOURCE_DESC::Tex2D(DXGI_FORMAT_R8G8B8A8_UNORM, kTextureSize, kTextureSize, 1, 1);
-    check_hresult(device->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &texDesc,
-                                                  D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
-                                                  IID_PPV_ARGS(g_texture.put())));
-
-    D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint{};
-    UINT64 uploadSize = 0;
-    device->GetCopyableFootprints(&texDesc, 0, 1, 0, &footprint, nullptr, nullptr, &uploadSize);
-
-    com_ptr<ID3D12Resource> texUpload;
-    const CD3DX12_RESOURCE_DESC upDesc = CD3DX12_RESOURCE_DESC::Buffer(uploadSize);
-    check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &upDesc,
-                                                  D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-                                                  IID_PPV_ARGS(texUpload.put())));
-
-    uint8_t* dst = nullptr;
-    check_hresult(texUpload->Map(0, &noRead, reinterpret_cast<void**>(&dst)));
-    for (UINT y = 0; y < kTextureSize; ++y)
-      memcpy(dst + footprint.Offset + static_cast<size_t>(y) * footprint.Footprint.RowPitch,
-             pixels.data() + static_cast<size_t>(y) * kTextureSize, static_cast<size_t>(kTextureSize) * sizeof(uint32_t));
-    texUpload->Unmap(0, nullptr);
-
-    // Record the upload on Core's command list, execute it and wait so the
-    // staging buffer can be released here.
-    Core::ResetCommandAllocatorAndCommandlist();
-    auto* commandList = Core::GetCommandList();
-
-    const CD3DX12_TEXTURE_COPY_LOCATION dstLoc(g_texture.get(), 0u);
-    const CD3DX12_TEXTURE_COPY_LOCATION srcLoc(texUpload.get(), footprint);
-    commandList->CopyTextureRegion(&dstLoc, 0, 0, 0, &srcLoc, nullptr);
-
-    const CD3DX12_RESOURCE_BARRIER toShaderResource = CD3DX12_RESOURCE_BARRIER::Transition(
-      g_texture.get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-    commandList->ResourceBarrier(1, &toShaderResource);
-
-    Core::ExecuteCommandList(true);
-    Core::WaitForGpu();
-
-    // Shader resource view in a shader-visible heap (bound by Core::Prepare).
-    g_textureSrv = Core::AllocateDescriptor(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-    D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
-    srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-    srvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-    srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
-    srvDesc.Texture2D.MipLevels = 1;
-    device->CreateShaderResourceView(g_texture.get(), &srvDesc, g_textureSrv);
-  }
 }
 
 bool DX12DrawLayer::Initialize()
@@ -235,7 +306,7 @@ bool DX12DrawLayer::Initialize()
   CreateRootSignature();
   CreatePipelineStates();
   CreateFrameBuffers();
-  CreateTexture();
+  CreateDefaultTexture();
 
   g_ready = true;
   return true;
@@ -257,7 +328,8 @@ void DX12DrawLayer::Shutdown()
     fb.vertexBuffer = nullptr;
     fb.constantBuffer = nullptr;
   }
-  g_texture = nullptr;
+  g_textures.clear();
+  g_textureCache.clear();
 
   // Release the pipeline states and root signature now, before
   // Core::Shutdown() reports live objects. The PSOs reference the root
@@ -267,6 +339,24 @@ void DX12DrawLayer::Shutdown()
   g_rootSig.reset();
 
   g_ready = false;
+}
+
+int DX12DrawLayer::LoadTexture(const std::wstring& path)
+{
+  if (!g_ready)
+    return -1;
+
+  if (const auto it = g_textureCache.find(path); it != g_textureCache.end())
+    return it->second;
+
+  Texture texture;
+  if (!LoadDDSFile(path, texture))
+    return -1;
+
+  const int index = static_cast<int>(g_textures.size());
+  g_textures.push_back(std::move(texture));
+  g_textureCache.emplace(path, index);
+  return index;
 }
 
 void DX12DrawLayer::BeginFrame()
@@ -289,10 +379,13 @@ void DX12DrawLayer::BeginFrame()
   fb.constantData->biasY = 1.0f;
 }
 
-void DX12DrawLayer::DrawQuad(float left, float top, float right, float bottom, uint32_t color, BlendMode blend)
+void DX12DrawLayer::DrawQuad(float left, float top, float right, float bottom, uint32_t color, BlendMode blend,
+                             int textureIndex)
 {
   if (!g_ready)
     return;
+  if (textureIndex < 0 || textureIndex >= static_cast<int>(g_textures.size()))
+    textureIndex = kDefaultTexture;
 
   FrameBuffers& fb = g_frames[g_currentFrame];
   constexpr UINT kQuadBytes = 4 * sizeof(UIVertex);
@@ -320,7 +413,7 @@ void DX12DrawLayer::DrawQuad(float left, float top, float right, float bottom, u
   commandList->SetGraphicsRootSignature(g_rootSig->GetSignature());
   commandList->SetPipelineState(g_pso[static_cast<UINT>(blend)]->GetPipelineStateObject());
   commandList->SetGraphicsRootConstantBufferView(0, fb.constantBuffer->GetGPUVirtualAddress());
-  commandList->SetGraphicsRootDescriptorTable(1, g_textureSrv);
+  commandList->SetGraphicsRootDescriptorTable(1, g_textures[textureIndex].srv);
   commandList->RSSetViewports(1, &viewport);
   commandList->RSSetScissorRects(1, &scissor);
   commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);

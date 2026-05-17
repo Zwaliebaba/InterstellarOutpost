@@ -4,10 +4,10 @@ Plan for replacing the legacy DirectX 9 renderer with a DirectX 12 renderer
 built on `Neuron::Graphics::Core`. This is the authoritative plan for the
 rendering work; `copilot-instructions.md` links here.
 
-**Status:** Phases 0–1b verified on Windows (a textured quad renders under
-`--renderer=dx12`). Phase 1c — dynamic vertex buffer + per-blend-mode pipeline
-states — implemented (pending verification); the DDS file loader and texture
-manager (1d) remain. Open questions O1–O5 resolved (see §4).
+**Status:** Phases 0–1b verified on Windows. Phases 1c (dynamic vertex buffer,
+per-blend-mode pipeline states, object-leak fix) and 1d (DDS texture loader +
+registry) implemented, pending verification — these complete Phase 1. Phase 2
+(the `Renderer` facade) is next. Open questions O1–O5 resolved (see §4).
 
 ---
 
@@ -156,10 +156,14 @@ reported (file-scope objects were destroyed only at process exit, after the
 live-object report). The validation harness draws three quads in two blend
 modes.
 
-**Phase 1d — asset pipeline — remaining.** The DDS *file* loader (the GPU-side
-texture path — resource, upload, SRV — is already exercised by the procedural
-texture, so only file parsing is left) and a general texture/SRV manager that
-hands out per-texture descriptors.
+**Phase 1d — asset pipeline — done.** `DX12DrawLayer` has a texture registry:
+index 0 is the procedural checkerboard; `LoadTexture(path)` loads a
+legacy-header DDS file (BC-compressed or uncompressed, with mip chain) — DDS
+parsing via `DirectX::LoaderHelpers`, GPU upload via `d3dx12`'s
+`UpdateSubresources` — caches it by path and returns an index. `DrawQuad`
+takes a texture index. The validation harness loads an optional
+`validation.dds` from the working directory. DX10-extended-header DDS is not
+yet supported (a follow-up if game assets need it).
 
 1. **Texture loader.** Port `DDSTextureLoader` to DX12 (DirectXTK
    `DDSTextureLoader12` is the reference; `LoaderHelpers.h` already in the tree
