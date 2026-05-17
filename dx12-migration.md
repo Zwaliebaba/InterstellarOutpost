@@ -4,10 +4,10 @@ Plan for replacing the legacy DirectX 9 renderer with a DirectX 12 renderer
 built on `Neuron::Graphics::Core`. This is the authoritative plan for the
 rendering work; `copilot-instructions.md` links here.
 
-**Status:** Phases 0–1b verified on Windows. Phases 1c (dynamic vertex buffer,
-per-blend-mode pipeline states, object-leak fix) and 1d (DDS texture loader +
-registry) implemented, pending verification — these complete Phase 1. Phase 2
-(the `Renderer` facade) is next. Open questions O1–O5 resolved (see §4).
+**Status:** Phase 1 complete and verified on Windows. Phase 2 started —
+Phase 2a (2D primitives on the draw layer) implemented, pending verification;
+2b (facade routing) and 2c (game-loop integration) remain. Open questions
+O1–O5 resolved (see §4).
 
 ---
 
@@ -202,18 +202,33 @@ an unrelated name collision, not a real dependency.
 
 **Goal:** title screen, menus and HUD render under DX12.
 
-- Implement the `Renderer::*` 2D operations on the DX12 draw layer (lines,
-  blits, text, `BeginFrame`/`EndFrame`/`Present`). Keep every facade signature
-  identical so the ~183 call sites do not change.
-- 2D is the lower-risk half: pre-transformed vertices, no lighting, the `ui`
-  shader and a handful of PSOs.
+Split into three sub-steps by blast radius:
 
-**Touches:** `Renderer.cpp` (DX12 routing behind the switch), the DX12 draw
-layer.
+**Phase 2a — 2D primitives — done.** `DX12DrawLayer` gained the primitive set
+the `Renderer` facade's 2D section decomposes into: `DrawLine` (a rotated thin
+quad) and `DrawRectOutline` (four edge quads), alongside the existing
+`DrawQuad`. A shared `SubmitQuad` helper records each. All additive — no
+existing file outside the DX12 path is touched; the harness demonstrates them.
+
+**Phase 2b — facade routing — next.** Implement the `Renderer::*` 2D operations
+(`DrawLine`/`DrawBox`/`DrawFilledBox`/`DrawTransBox`/`DrawImage`/…,
+`BeginFrame`/`EndFrame`/`Present`, `SetColor`/`SetBlendMode`) on these
+primitives, behind a renderer-mode switch in `Renderer.cpp`. Facade signatures
+stay identical so the ~183 call sites do not change. `DrawImage` needs the
+`IMAGEFILE` → DX12 texture path. The DX9 routing in `Renderer.cpp` is left
+intact; the DX12 path is exercised first via the harness.
+
+**Phase 2c — game-loop integration — next, invasive.** Make `--renderer=dx12`
+run the actual game: `Screen.cpp` brings up `Core` + `DX12DrawLayer` instead of
+the DX9 device, and `screenFlip` presents through `Core`. This is the step that
+touches the live game; the 3D `pie_*` path still no-ops here (Phase 3). End
+state: `--renderer=dx12` boots to the title screen and menus under DX12.
+
+**Touches:** 2a — DX12 draw layer only. 2b — `Renderer.cpp`. 2c — `Screen.cpp`,
+`WinMain.cpp`.
 **Checkpoint:** `--renderer=dx12` boots to the title screen; main menu and
-in-game HUD elements render and are interactive. Compare pixel-for-pixel
-against DX9.
-**Risk:** medium.
+in-game HUD elements render. Compare against DX9.
+**Risk:** 2a low, 2b medium, 2c high (live-game surgery).
 
 ### Phase 3 — 3D world path (`pie_*` / `D3drender.cpp`)
 

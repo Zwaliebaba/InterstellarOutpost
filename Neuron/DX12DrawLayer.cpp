@@ -18,6 +18,7 @@
 #include "LoaderHelpers.h" // DirectX::LoaderHelpers DDS parsing; pulls in DDS.h + FileSys.h
 #include "d3dx12.h"
 
+#include <cmath>
 #include <memory>
 #include <unordered_map>
 #include <vector>
@@ -379,25 +380,18 @@ void DX12DrawLayer::BeginFrame()
   fb.constantData->biasY = 1.0f;
 }
 
-void DX12DrawLayer::DrawQuad(float left, float top, float right, float bottom, uint32_t color, BlendMode blend,
-                             int textureIndex)
+// Append a 4-vertex quad (triangle strip) to the current frame's dynamic
+// vertex buffer and record the draw.
+static void SubmitQuad(const UIVertex (&verts)[4], DX12DrawLayer::BlendMode blend, int textureIndex)
 {
-  if (!g_ready)
-    return;
   if (textureIndex < 0 || textureIndex >= static_cast<int>(g_textures.size()))
-    textureIndex = kDefaultTexture;
+    textureIndex = DX12DrawLayer::kDefaultTexture;
 
   FrameBuffers& fb = g_frames[g_currentFrame];
   constexpr UINT kQuadBytes = 4 * sizeof(UIVertex);
   if (fb.vertexOffset + kQuadBytes > kVertexBufferBytes)
     return; // dynamic vertex buffer full for this frame
 
-  const UIVertex verts[4] = {
-    {left, top, 0.0f, 1.0f, color, 0u, 0.0f, 0.0f},
-    {right, top, 0.0f, 1.0f, color, 0u, 1.0f, 0.0f},
-    {left, bottom, 0.0f, 1.0f, color, 0u, 0.0f, 1.0f},
-    {right, bottom, 0.0f, 1.0f, color, 0u, 1.0f, 1.0f},
-  };
   memcpy(fb.vertexData + fb.vertexOffset, verts, kQuadBytes);
 
   D3D12_VERTEX_BUFFER_VIEW vbView;
@@ -419,4 +413,55 @@ void DX12DrawLayer::DrawQuad(float left, float top, float right, float bottom, u
   commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
   commandList->IASetVertexBuffers(0, 1, &vbView);
   commandList->DrawInstanced(4, 1, 0, 0);
+}
+
+void DX12DrawLayer::DrawQuad(float left, float top, float right, float bottom, uint32_t color, BlendMode blend,
+                             int textureIndex)
+{
+  if (!g_ready)
+    return;
+
+  const UIVertex verts[4] = {
+    {left, top, 0.0f, 1.0f, color, 0u, 0.0f, 0.0f},
+    {right, top, 0.0f, 1.0f, color, 0u, 1.0f, 0.0f},
+    {left, bottom, 0.0f, 1.0f, color, 0u, 0.0f, 1.0f},
+    {right, bottom, 0.0f, 1.0f, color, 0u, 1.0f, 1.0f},
+  };
+  SubmitQuad(verts, blend, textureIndex);
+}
+
+void DX12DrawLayer::DrawLine(float x0, float y0, float x1, float y1, float thickness, uint32_t color, BlendMode blend)
+{
+  if (!g_ready)
+    return;
+
+  const float dx = x1 - x0;
+  const float dy = y1 - y0;
+  const float length = sqrtf(dx * dx + dy * dy);
+  if (length < 1e-4f)
+    return;
+
+  // Perpendicular offset, half the thickness to each side of the line.
+  const float nx = -dy / length * (thickness * 0.5f);
+  const float ny = dx / length * (thickness * 0.5f);
+
+  const UIVertex verts[4] = {
+    {x0 + nx, y0 + ny, 0.0f, 1.0f, color, 0u, 0.0f, 0.0f},
+    {x1 + nx, y1 + ny, 0.0f, 1.0f, color, 0u, 1.0f, 0.0f},
+    {x0 - nx, y0 - ny, 0.0f, 1.0f, color, 0u, 0.0f, 1.0f},
+    {x1 - nx, y1 - ny, 0.0f, 1.0f, color, 0u, 1.0f, 1.0f},
+  };
+  SubmitQuad(verts, blend, kDefaultTexture);
+}
+
+void DX12DrawLayer::DrawRectOutline(float left, float top, float right, float bottom, float thickness, uint32_t color,
+                                    BlendMode blend)
+{
+  if (!g_ready)
+    return;
+
+  DrawQuad(left, top, right, top + thickness, color, blend);       // top edge
+  DrawQuad(left, bottom - thickness, right, bottom, color, blend); // bottom edge
+  DrawQuad(left, top, left + thickness, bottom, color, blend);     // left edge
+  DrawQuad(right - thickness, top, right, bottom, color, blend);   // right edge
 }

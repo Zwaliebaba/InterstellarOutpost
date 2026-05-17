@@ -69,6 +69,8 @@ namespace
     DX12DrawLayer::DrawQuad(340.0f, 160.0f, 940.0f, 560.0f, 0xFFFFFFFFu, DX12DrawLayer::BlendMode::Alpha, mainTexture);
     DX12DrawLayer::DrawQuad(120.0f, 110.0f, 380.0f, 370.0f, 0xC0FF6040u, DX12DrawLayer::BlendMode::Alpha);
     DX12DrawLayer::DrawQuad(910.0f, 360.0f, 1170.0f, 620.0f, 0x9040C0FFu, DX12DrawLayer::BlendMode::Additive);
+    DX12DrawLayer::DrawRectOutline(60.0f, 60.0f, 1220.0f, 660.0f, 3.0f, 0xFFFFFF00u, DX12DrawLayer::BlendMode::Alpha);
+    DX12DrawLayer::DrawLine(60.0f, 660.0f, 1220.0f, 60.0f, 2.0f, 0xFF00FF00u, DX12DrawLayer::BlendMode::Alpha);
 
     // The back buffer must be in PRESENT state before Core::Present().
     Core::GetGpuResourceStateTracker()->TransitionResource(Core::GetRenderTarget(), D3D12_RESOURCE_STATE_PRESENT, true);
