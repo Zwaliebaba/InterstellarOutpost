@@ -12,7 +12,6 @@
 #include "FindPath.h"
 #include "Group.h"
 #include "gtime.h"
-#include "hashtabl.h"
 #include "Loop.h"
 #include "map.h"
 #include "multiplay.h"
@@ -22,18 +21,9 @@
 #include "Scores.h"
 #include "ivispatch.h"
 
+#include <list>
+#include <memory>
 #include <vector>
-
-/* max number of slots in hash table - prime numbers are best because hash
- * function used here is modulous of object pointer with table size -
- * prime number nearest 100 is 97.
- * Table of nearest primes in Binstock+Rex, "Practical Algorithms" p 91.
- */
-
-#define	PROJ_HASH_TABLE_SIZE	97
-#define PROJ_INIT				200
-
-#define PROJ_EXT				10
 
 #define	ACC_GRAVITY				1000
 #define	DIRECT_PROJ_SPEED		500
@@ -47,7 +37,21 @@
 /*#define GFX_VISIBLE(psObj)		 ((psObj->psSource != NULL) && psObj->psSource->visible[selectedPlayer]) || \
 								 ((psObj->psDest != NULL) && psObj->psDest->visible[selectedPlayer] )*/
 
-static HASHTABLE* g_pProjObjTable;
+static std::list<std::unique_ptr<PROJ_OBJECT>> g_projList;
+static std::list<std::unique_ptr<PROJ_OBJECT>>::iterator g_projIter;
+
+static void proj_Remove(PROJ_OBJECT* psObj)
+{
+  for (auto it = g_projList.begin(); it != g_projList.end(); ++it)
+  {
+    if (it->get() == psObj)
+    {
+      if (it == g_projIter) ++g_projIter;
+      g_projList.erase(it);
+      return;
+    }
+  }
+}
 
 // the last unit that did damage - used by script functions
 BASE_OBJECT* g_pProjLastAttacker;
@@ -106,31 +110,36 @@ bool gfxVisible(PROJ_OBJECT* psObj)
 
 bool proj_InitSystem(void)
 {
-  /* allocate object hashtable */
-  hashTable_Create(&g_pProjObjTable, PROJ_HASH_TABLE_SIZE, PROJ_INIT, PROJ_EXT, sizeof(PROJ_OBJECT));
-
+  g_projList.clear();
+  g_projIter = g_projList.end();
   return true;
 }
 
 void proj_FreeAllProjectiles(void)
 {
-  if (g_pProjObjTable)
-    hashTable_Clear(g_pProjObjTable);
+  g_projList.clear();
+  g_projIter = g_projList.end();
 }
 
 bool proj_Shutdown(void)
 {
-  /* destroy hash table */
-  hashTable_Destroy(g_pProjObjTable);
-
-  g_pProjObjTable = nullptr;
-
+  g_projList.clear();
+  g_projIter = g_projList.end();
   return true;
 }
 
-PROJ_OBJECT* proj_GetFirst(void) { return static_cast<PROJ_OBJECT*>(hashTable_GetFirst(g_pProjObjTable)); }
+PROJ_OBJECT* proj_GetFirst(void)
+{
+  g_projIter = g_projList.begin();
+  if (g_projIter == g_projList.end()) return nullptr;
+  return (*g_projIter++).get();
+}
 
-PROJ_OBJECT* proj_GetNext(void) { return static_cast<PROJ_OBJECT*>(hashTable_GetNext(g_pProjObjTable)); }
+PROJ_OBJECT* proj_GetNext(void)
+{
+  if (g_projIter == g_projList.end()) return nullptr;
+  return (*g_projIter++).get();
+}
 
 // update the kills after a target is destroyed
 void proj_UpdateKills(PROJ_OBJECT* psObj)
@@ -184,8 +193,8 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
   WEAPON_STATS* psWeapStats = &asWeaponStats[psWeap->nStat];
 
   
-  /* get unused projectile object from hashtable*/
-  psObj = static_cast<PROJ_OBJECT*>(hashTable_GetElement(g_pProjObjTable));
+  g_projList.push_back(std::make_unique<PROJ_OBJECT>());
+  psObj = g_projList.back().get();
 
   /* get muzzle offset */
   if (psAttacker == nullptr)
@@ -370,8 +379,7 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
     psObj->pInFlightFunc = proj_InFlightIndirectFunc;
   }
 
-  /* put object in hashtable */
-  hashTable_InsertElement(g_pProjObjTable, psObj, (int)psObj, UNUSED_KEY);
+  /* projectile is already in g_projList from allocation above */
 
   /* play firing audio */
   // only play if either object is visible, i know it's a bit of a hack, but it avoids the problem
@@ -1046,8 +1054,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
     }
 
     /* This was just a simple bullet - release it and return */
-    if (hashTable_RemoveElement(g_pProjObjTable, psObj, (int)psObj, UNUSED_KEY) == false)
-      DebugTrace("proj_ImpactFunc: couldn't remove projectile from table\n");
+    proj_Remove(psObj);
     return;
   }
 
@@ -1219,8 +1226,7 @@ void proj_PostImpactFunc(PROJ_OBJECT* psObj)
   /* Time to finish postimpact effect? */
   if (age > static_cast<int32_t>(psStats->radiusLife) && age > static_cast<int32_t>(psStats->incenTime))
   {
-    if (hashTable_RemoveElement(g_pProjObjTable, psObj, (int)psObj, UNUSED_KEY) == false)
-      DebugTrace("proj_PostImpactFunc: couldn't remove projectile from table\n");
+    proj_Remove(psObj);
     return;
   }
 
@@ -1277,16 +1283,11 @@ void proj_Update(PROJ_OBJECT* psObj)
 
 void proj_UpdateAll(void)
 {
-  PROJ_OBJECT* psObj;
-
-  psObj = static_cast<PROJ_OBJECT*>(hashTable_GetFirst(g_pProjObjTable));
-
-  while (psObj != nullptr)
-  {
+  std::vector<PROJ_OBJECT*> snapshot;
+  snapshot.reserve(g_projList.size());
+  for (auto& up : g_projList) snapshot.push_back(up.get());
+  for (PROJ_OBJECT* psObj : snapshot)
     proj_Update(psObj);
-
-    psObj = static_cast<PROJ_OBJECT*>(hashTable_GetNext(g_pProjObjTable));
-  }
 }
 
 void proj_checkBurnDamage(const std::vector<BASE_OBJECT*>& apsList, PROJ_OBJECT* psProj, FIRE_BOX* pFireBox)

@@ -60,7 +60,6 @@
     <ClCompile Include="GraphicsCommon.cpp" />
     <ClCompile Include="GraphicsCore.cpp" />
     <ClCompile Include="GTime.cpp" />
-    <ClCompile Include="HashTabl.cpp" />
     <ClCompile Include="Imd.cpp" />
     <ClCompile Include="Imdload.cpp" />
     <ClCompile Include="Input.cpp" />
@@ -91,8 +90,6 @@
     <ClCompile Include="PieState.cpp" />
     <ClCompile Include="PieTexture.cpp" />
     <ClCompile Include="PipelineState.cpp" />
-    <ClCompile Include="PQueue.cpp" />
-    <ClCompile Include="Ptrlist.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="Rendfunc.cpp" />
     <ClCompile Include="Rendmode.cpp" />
@@ -196,7 +193,6 @@
     <ClInclude Include="GraphicsCore.h" />
     <ClInclude Include="GTime.h" />
     <ClInclude Include="Hash.h" />
-    <ClInclude Include="hashtabl.h" />
     <ClInclude Include="imd.h" />
     <ClInclude Include="ImdLoad.h" />
     <ClInclude Include="Input.h" />
@@ -228,9 +224,7 @@
     <ClInclude Include="pieTypes.h" />
     <ClInclude Include="PipelineState.h" />
     <ClInclude Include="PixProfiler.h" />
-    <ClInclude Include="PQueue.h" />
     <ClInclude Include="priority.h" />
-    <ClInclude Include="Ptrlist.h" />
     <ClInclude Include="RenderCompat.h" />
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="RenderHandles.h" />

@@ -9,7 +9,6 @@
 #include "ListMacs.h"
 #include "StrRes.h"
 #include "surface.h"
-#include "Treap.h"
 #include "Trig.h"
 
 /* Initialize the frame work library */
