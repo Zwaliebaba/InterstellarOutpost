@@ -6,8 +6,9 @@ rendering work; `copilot-instructions.md` links here.
 
 **Status:** Phase 1 complete and verified on Windows. Phase 2 in progress —
 2a/2b/2c-1 done and verified; 2c-2 (running the game's UI under DX12) in
-progress — moving the UI off `pie_*` onto the `Renderer` facade. Open
-questions O1–O5 resolved (see §4).
+progress — steps 1–2 done (UV-subrect drawing, texture pages, image routing);
+steps 3–5 (text, caller migration, `pie_*` 3D inert, `WinMain` flip) remain.
+Open questions O1–O5 resolved (see §4).
 
 ---
 
@@ -240,15 +241,19 @@ directly (widgets → `pie_BoxFillIndex`/`pie_Line`; text → `pie_DrawImage`; t
 *inside* `pie_*` (which deepens reliance on PIE), the UI is moved *onto* the
 `Renderer` facade, which is already DX9/DX12-routed. Sub-steps:
 
-- **2c-2 step 1 — image primitive.** `DX12DrawLayer` gains UV-subrect textured
-  drawing (`DrawTexturedQuad`) — the foundation for images and text glyphs,
-  which are sub-rectangles of a texture page. Additive, no live-game impact.
-- **2c-2 step 2 — texture pages + `Renderer::DrawImage`.** Texture pages
-  loaded as DX12 textures (reusing the Phase 1d DDS loader); give
-  `Renderer::DrawImage`/`DrawImageTile` a real DX12 branch (resolve the
-  `IMAGEDEF` → `DrawTexturedQuad`). The facade's DX9 branch keeps delegating
-  to `pie_*` (decision: DX12-path-only — the legacy DX9 path is removed
-  wholesale in Phase 4).
+- **2c-2 step 1 — image primitive — done.** `DX12DrawLayer::DrawTexturedQuad`
+  draws a UV sub-rectangle of a texture — the foundation for images and text
+  glyphs.
+- **2c-2 step 2 — texture pages + `Renderer::DrawImage` — done.**
+  `DX12DrawLayer` gained `LoadTextureFromMemory`, a texture-page table
+  (`SetTexturePage`) and `DrawImageRegion` (texel rect → normalised UVs →
+  `DrawTexturedQuad`). `Renderer::DrawImage`/`DrawImageTile` got a DX12 branch
+  that resolves the `IMAGEDEF`. `Data.cpp`'s texture-page loader
+  (`dataCreateTexturePage`/`dataReloadTexturePage`) got a guarded DX12 branch:
+  it loads the DDS page into the DX12 draw layer instead of creating a DX9
+  texture. The facade's DX9 branch is unchanged (`pie_*`) — DX12-path-only,
+  per decision. Not harness-verifiable (texture pages need the game's asset
+  loader); exercised once the game runs under DX12 (step 5).
 - **2c-2 step 3 — text renderer** drawn through the facade's image path.
 - **2c-2 step 4 — migrate callers off `pie_*`.** Repoint the `iV_*` macros
   and the direct `pie_BoxFillIndex`/`pie_Line` widget call sites to

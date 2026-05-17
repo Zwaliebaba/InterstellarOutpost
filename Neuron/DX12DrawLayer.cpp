@@ -69,6 +69,7 @@ namespace
   constexpr UINT kVerticesPerFrame = 4096;
   constexpr UINT kVertexBufferBytes = kVerticesPerFrame * sizeof(UIVertex);
   constexpr UINT kConstantBufferBytes = 256;
+  constexpr int kMaxTexturePages = 256;
 
   // Per-frame upload buffers, indexed by Core's back-buffer index. Core's
   // fence (MoveToNextFrame) guarantees a frame's buffers are no longer read
@@ -92,6 +93,7 @@ namespace
   UINT                           g_currentFrame = 0;
   std::vector<Texture>           g_textures;       // index 0 == procedural default
   std::unordered_map<std::wstring, int> g_textureCache;
+  int                            g_texturePages[kMaxTexturePages]; // page slot -> g_textures index, -1 if unset
 
   const wchar_t* BlendName(DX12DrawLayer::BlendMode mode)
   {
@@ -176,13 +178,13 @@ namespace
     g_textures.push_back(CreateGpuTexture(desc, &sub, 1));
   }
 
-  // Load a legacy-header DDS file into a GPU texture (BC-compressed or
-  // uncompressed, with mip chain). DX10-extended-header DDS is not supported.
-  bool LoadDDSFile(const std::wstring& path, Texture& out)
+  // Parse a legacy-header DDS image in memory (BC-compressed or uncompressed,
+  // with mip chain) into a GPU texture. DX10-extended-header DDS is not
+  // supported.
+  bool LoadDDSFromBuffer(const Neuron::byte_buffer_t& ddsData, Texture& out)
   {
     try
     {
-      const Neuron::byte_buffer_t ddsData = Neuron::BinaryFile::ReadFile(path);
       if (ddsData.empty())
         return false;
 
@@ -237,6 +239,12 @@ namespace
     {
       return false; // a texture load failure must not abort the program
     }
+  }
+
+  // Load a DDS file from disk into a GPU texture.
+  bool LoadDDSFile(const std::wstring& path, Texture& out)
+  {
+    return LoadDDSFromBuffer(Neuron::BinaryFile::ReadFile(path), out);
   }
 
   void CreateRootSignature()
@@ -308,6 +316,8 @@ bool DX12DrawLayer::Initialize()
   CreatePipelineStates();
   CreateFrameBuffers();
   CreateDefaultTexture();
+  for (int& page : g_texturePages)
+    page = -1;
 
   g_ready = true;
   return true;
@@ -358,6 +368,56 @@ int DX12DrawLayer::LoadTexture(const std::wstring& path)
   g_textures.push_back(std::move(texture));
   g_textureCache.emplace(path, index);
   return index;
+}
+
+int DX12DrawLayer::LoadTextureFromMemory(const uint8_t* ddsData, size_t size)
+{
+  if (!g_ready || ddsData == nullptr || size == 0)
+    return -1;
+
+  Texture texture;
+  if (!LoadDDSFromBuffer(Neuron::byte_buffer_t(ddsData, ddsData + size), texture))
+    return -1;
+
+  const int index = static_cast<int>(g_textures.size());
+  g_textures.push_back(std::move(texture));
+  return index;
+}
+
+void DX12DrawLayer::SetTexturePage(int pageId, int textureIndex)
+{
+  if (pageId >= 0 && pageId < kMaxTexturePages)
+    g_texturePages[pageId] = textureIndex;
+}
+
+bool DX12DrawLayer::GetTextureSize(int textureIndex, uint32_t& width, uint32_t& height)
+{
+  if (textureIndex < 0 || textureIndex >= static_cast<int>(g_textures.size()))
+    return false;
+  width = g_textures[textureIndex].width;
+  height = g_textures[textureIndex].height;
+  return true;
+}
+
+void DX12DrawLayer::DrawImageRegion(int pageId, int srcX, int srcY, int srcWidth, int srcHeight, float dstLeft,
+                                    float dstTop, float dstRight, float dstBottom, uint32_t color, BlendMode blend)
+{
+  if (!g_ready || pageId < 0 || pageId >= kMaxTexturePages)
+    return;
+
+  const int textureIndex = g_texturePages[pageId];
+  if (textureIndex < 0 || textureIndex >= static_cast<int>(g_textures.size()))
+    return; // texture page not loaded
+
+  const Texture& tex = g_textures[textureIndex];
+  if (tex.width == 0 || tex.height == 0)
+    return;
+
+  const float invW = 1.0f / static_cast<float>(tex.width);
+  const float invH = 1.0f / static_cast<float>(tex.height);
+  DrawTexturedQuad(dstLeft, dstTop, dstRight, dstBottom, static_cast<float>(srcX) * invW,
+                   static_cast<float>(srcY) * invH, static_cast<float>(srcX + srcWidth) * invW,
+                   static_cast<float>(srcY + srcHeight) * invH, color, blend, textureIndex);
 }
 
 void DX12DrawLayer::BeginFrame()

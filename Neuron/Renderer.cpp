@@ -15,6 +15,7 @@
 #include "pieBlitFunc.h"
 #include "pieClip.h"
 #include "piedef.h"
+#include "ivisdef.h"
 #include "Transform.h"
 #include "d3drender.h"
 #include "Screen.h"
@@ -513,12 +514,41 @@ void DrawTransBoxColored(int x0, int y0, int x1, int y1, uint32_t rgb, uint32_t 
 
 void DrawImage(IMAGEFILE* imageFile, uint16_t imageID, int x, int y)
 {
+    if (s_mode == RenderMode::DX12)
+    {
+        if (imageFile && imageID < imageFile->Header.NumImages)
+        {
+            const IMAGEDEF& image = imageFile->ImageDefs[imageID];
+            const int page = imageFile->TPageIDs[image.TPageID];
+            const float left = static_cast<float>(x + image.XOffset);
+            const float top = static_cast<float>(y + image.YOffset);
+            DX12DrawLayer::DrawImageRegion(page, image.Tu, image.Tv, image.Width, image.Height, left, top,
+                                           left + image.Width, top + image.Height, 0xFFFFFFFFu,
+                                           DX12DrawLayer::BlendMode::Alpha);
+        }
+        return;
+    }
     pie_ImageFileID(imageFile, imageID, x, y);
 }
 
 void DrawImageTile(IMAGEFILE* imageFile, uint16_t imageID, int x, int y,
                    int srcX, int srcY, int width, int height)
 {
+    if (s_mode == RenderMode::DX12)
+    {
+        if (imageFile && imageID < imageFile->Header.NumImages)
+        {
+            const IMAGEDEF& image = imageFile->ImageDefs[imageID];
+            const int page = imageFile->TPageIDs[image.TPageID];
+            // First pass: stretch the image over the tile rectangle; exact
+            // repeat-tiling is a later refinement.
+            DX12DrawLayer::DrawImageRegion(page, image.Tu, image.Tv, image.Width, image.Height,
+                                           static_cast<float>(x), static_cast<float>(y),
+                                           static_cast<float>(x + width), static_cast<float>(y + height),
+                                           0xFFFFFFFFu, DX12DrawLayer::BlendMode::Alpha);
+        }
+        return;
+    }
     pie_ImageFileIDTile(imageFile, imageID, x, y, srcX, srcY, width, height);
 }
 
