@@ -1,15 +1,12 @@
 #pragma once
 
-#include "dderror.h"
 #include "LegacyDebug.h"
 #include "DXInput.h"
 #include "Fractions.h"
 #include "FrameResource.h"
 #include "input.h"
-#include "ListMacs.h"
 #include "StrRes.h"
 #include "surface.h"
-#include "Treap.h"
 #include "Trig.h"
 
 /* Initialize the frame work library */

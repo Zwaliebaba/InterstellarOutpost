@@ -3,6 +3,7 @@
 #include "Transform.h"
 #include "maxpidef.h"
 #include "Json.h"
+#include "ListMacs.h"
 
 ANIMGLOBALS g_animGlobals;
 

@@ -4,6 +4,7 @@
 #include "HCI.h"
 #include "Init.h"
 #include "Json.h"
+#include "ListMacs.h"
 #include "Script.h"
 #include "ScriptTabs.h"
 #include "game.h"

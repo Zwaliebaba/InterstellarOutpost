@@ -2,6 +2,7 @@
 #include "Gateway.h"
 #include "Astar.h"
 #include "FPath.h"
+#include "ListMacs.h"
 #include "Map.h"
 
 // the list of gateways on the current map
