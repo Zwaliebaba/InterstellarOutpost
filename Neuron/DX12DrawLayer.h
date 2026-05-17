@@ -67,6 +67,14 @@ namespace DX12DrawLayer
                 int textureIndex = kDefaultTexture);
 
   /*
+   * Append a textured quad sampling the sub-rectangle (u0,v0)-(u1,v1) of the
+   * texture -- the basis for drawing images and text glyphs. DrawQuad is the
+   * (0,0)-(1,1) special case. Call between BeginFrame() and Core::Present().
+   */
+  void DrawTexturedQuad(float left, float top, float right, float bottom, float u0, float v0, float u1, float v1,
+                        uint32_t color, BlendMode blend, int textureIndex = kDefaultTexture);
+
+  /*
    * Append a line of the given thickness between two screen-pixel endpoints,
    * drawn with the default (white) texture. Call between BeginFrame() and
    * Core::Present().

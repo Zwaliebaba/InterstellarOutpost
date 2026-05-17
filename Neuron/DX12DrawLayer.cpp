@@ -415,19 +415,25 @@ static void SubmitQuad(const UIVertex (&verts)[4], DX12DrawLayer::BlendMode blen
   commandList->DrawInstanced(4, 1, 0, 0);
 }
 
-void DX12DrawLayer::DrawQuad(float left, float top, float right, float bottom, uint32_t color, BlendMode blend,
-                             int textureIndex)
+void DX12DrawLayer::DrawTexturedQuad(float left, float top, float right, float bottom, float u0, float v0, float u1,
+                                     float v1, uint32_t color, BlendMode blend, int textureIndex)
 {
   if (!g_ready)
     return;
 
   const UIVertex verts[4] = {
-    {left, top, 0.0f, 1.0f, color, 0u, 0.0f, 0.0f},
-    {right, top, 0.0f, 1.0f, color, 0u, 1.0f, 0.0f},
-    {left, bottom, 0.0f, 1.0f, color, 0u, 0.0f, 1.0f},
-    {right, bottom, 0.0f, 1.0f, color, 0u, 1.0f, 1.0f},
+    {left, top, 0.0f, 1.0f, color, 0u, u0, v0},
+    {right, top, 0.0f, 1.0f, color, 0u, u1, v0},
+    {left, bottom, 0.0f, 1.0f, color, 0u, u0, v1},
+    {right, bottom, 0.0f, 1.0f, color, 0u, u1, v1},
   };
   SubmitQuad(verts, blend, textureIndex);
+}
+
+void DX12DrawLayer::DrawQuad(float left, float top, float right, float bottom, uint32_t color, BlendMode blend,
+                             int textureIndex)
+{
+  DrawTexturedQuad(left, top, right, bottom, 0.0f, 0.0f, 1.0f, 1.0f, color, blend, textureIndex);
 }
 
 void DX12DrawLayer::DrawLine(float x0, float y0, float x1, float y1, float thickness, uint32_t color, BlendMode blend)

@@ -5,10 +5,9 @@ built on `Neuron::Graphics::Core`. This is the authoritative plan for the
 rendering work; `copilot-instructions.md` links here.
 
 **Status:** Phase 1 complete and verified on Windows. Phase 2 in progress —
-2a (2D primitives), 2b (`Renderer` facade routing) and 2c-1 (`Screen.cpp`
-display path) implemented, pending verification; 2c-2 (running the game under
-DX12) remains and is the large invasive step. Open questions O1–O5 resolved
-(see §4).
+2a/2b/2c-1 done and verified; 2c-2 (running the game's UI under DX12) in
+progress — moving the UI off `pie_*` onto the `Renderer` facade. Open
+questions O1–O5 resolved (see §4).
 
 ---
 
@@ -234,18 +233,34 @@ sets DX12 mode) is untouched. The validation harness now drives this exact
 path — `screenInitialize` / `screenFlip` / `screenShutDown` — instead of
 calling `Core` directly, so the game's display path is verified.
 
-**Phase 2c-2 — run the game under DX12 — remaining, invasive.** Flip
-`WinMain` so `--renderer=dx12` runs the actual game instead of the harness,
-and make the game loop's rendering DX12-safe. This needs: `DrawImage`/
-`DrawImageTile` routed (the `IMAGEFILE` → DX12 texture path); the text
-renderer and widget rendering on the DX12 draw layer; and the 3D `pie_*`
-path made inert in DX12 mode (it renders in Phase 3). This is the large,
-genuinely invasive part — it cannot land as one blind step; it needs tight
-build/run iteration. End state: `--renderer=dx12` boots to the title screen
-and menus under DX12.
+**Phase 2c-2 — run the game's UI under DX12 — in progress.** The menus,
+widgets and text do **not** call the `Renderer` facade — they call `pie_*`
+directly (widgets → `pie_BoxFillIndex`/`pie_Line`; text → `pie_DrawImage`; the
+`iV_*` macros in `rendmode.h` alias to `pie_*`). Rather than add DX12 branches
+*inside* `pie_*` (which deepens reliance on PIE), the UI is moved *onto* the
+`Renderer` facade, which is already DX9/DX12-routed. Sub-steps:
+
+- **2c-2 step 1 — image primitive.** `DX12DrawLayer` gains UV-subrect textured
+  drawing (`DrawTexturedQuad`) — the foundation for images and text glyphs,
+  which are sub-rectangles of a texture page. Additive, no live-game impact.
+- **2c-2 step 2 — texture pages + `Renderer::DrawImage`.** Texture pages
+  loaded as DX12 textures (reusing the Phase 1d DDS loader); give
+  `Renderer::DrawImage`/`DrawImageTile` a real DX12 branch (resolve the
+  `IMAGEDEF` → `DrawTexturedQuad`). The facade's DX9 branch keeps delegating
+  to `pie_*` (decision: DX12-path-only — the legacy DX9 path is removed
+  wholesale in Phase 4).
+- **2c-2 step 3 — text renderer** drawn through the facade's image path.
+- **2c-2 step 4 — migrate callers off `pie_*`.** Repoint the `iV_*` macros
+  and the direct `pie_BoxFillIndex`/`pie_Line` widget call sites to
+  `Renderer::*`. Open design point: the facade's DX9 path for the 2D
+  primitives currently has two sub-paths (`DrawPrimitivesImmediate` vs
+  `pie_*`); the migration must keep DX9 behaviour identical.
+- **2c-2 step 5 — pie_ 3D inert in DX12 mode; flip `WinMain`** so
+  `--renderer=dx12` runs the actual game.
 
 **Touches:** 2a — DX12 draw layer only. 2b — `Renderer.cpp`. 2c-1 —
-`Screen.cpp`. 2c-2 — `WinMain.cpp`, the text/widget/image renderers, `pie_*`.
+`Screen.cpp`. 2c-2 — DX12 draw layer, `Renderer.cpp`, `rendmode.h`, the widget
+files, `TextDraw.cpp`, `WinMain.cpp`.
 **Checkpoint:** 2c-1 — the harness drives the game display path under DX12.
 2c-2 — `--renderer=dx12` boots to the title screen; menus render.
 **Risk:** 2a low, 2b medium, 2c-1 medium, 2c-2 high (live-game surgery).
