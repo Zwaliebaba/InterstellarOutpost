@@ -120,8 +120,6 @@
     </ClCompile>
     <ClCompile Include="Stack.cpp" />
     <ClCompile Include="StrRes.cpp" />
-    <ClCompile Include="StrRes_l.cpp" />
-    <ClCompile Include="StrRes_y.cpp" />
     <ClCompile Include="Surface.cpp" />
     <ClCompile Include="Tex.cpp" />
     <ClCompile Include="Texd3d.cpp" />
@@ -256,8 +254,6 @@
     </ClInclude>
     <ClInclude Include="stack.h" />
     <ClInclude Include="StrRes.h" />
-    <ClInclude Include="StrResLY.h" />
-    <ClInclude Include="StrRes_y.h" />
     <ClInclude Include="Surface.h" />
     <ClInclude Include="tex.h" />
     <ClInclude Include="Texd3d.h" />

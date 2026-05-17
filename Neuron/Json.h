@@ -38,6 +38,9 @@ public:
   bool Has(const std::wstring& key) const;
   const JsonValue& operator[](const std::wstring& key) const;
 
+  // All object members, keyed by name. Empty when this is not an object.
+  const std::map<std::wstring, JsonValue>& Members() const { return m_object; }
+
   // Array access. Returns a shared null value for out-of-range indices.
   size_t Size() const { return m_array.size(); }
   const JsonValue& operator[](size_t index) const;

@@ -7,7 +7,7 @@
 
 // NOTE THE NEW LOCATION FOLKS - ALEXM !!!!!!
 directory	"messages/strings"
-file		STR_RES		"Names.txt"
+file		STR_RES		"Names.json"
 
 directory 	"stats"
 file 		SWEAPON		"Weapons.txt"

@@ -3,38 +3,39 @@
  *
  * String resource interface functions
  *
+ * String resources are loaded from flat JSON objects that map a string
+ * identifier to its text, e.g. { "MISC_CLOSE": "Close" }. This replaced the
+ * original lex/yacc ".txt" parser. The WRF resource files that list which
+ * string files to load are still parsed by LexYacc/Resource.l / Resource.y.
  */
 #ifndef _strres_h
 #define _strres_h
-#include "Treap.h"
 
-/* A string block */
-using STR_BLOCK = struct _str_block
-{
-  char** apStrings;
-  UDWORD idStart, idEnd;
+#include "types.h"
 
-#ifdef _DEBUG
-  UDWORD* aUsage;
-#endif
+#include <deque>
+#include <string>
+#include <unordered_map>
 
-  struct _str_block* psNext;
-};
-
-/* An ID entry */
+/* An ID entry - used to register the fixed string identifiers (see Text.cpp) */
 using STR_ID = struct _str_id
 {
   UDWORD id;
   char* pIDStr;
 };
 
-/* A String Resource */
-using STR_RES = struct _str_res
+/* A String Resource.
+ *
+ * idToIndex maps an identifier ("MISC_CLOSE") to its numeric id, and strings
+ * holds the text for each id. id 0 is the default string, returned when a
+ * lookup fails. A deque keeps element addresses stable as further strings are
+ * loaded, so pointers handed out by strresGetString remain valid.
+ */
+struct STR_RES
 {
-  TREAP* psIDTreap;		// The treap to store string identifiers
-  STR_BLOCK* psStrings;		// The store for the strings themselves
-  UDWORD init, ext;		// Sizes for the string blocks
-  UDWORD nextID;			// The next free ID
+  std::unordered_map<std::string, UDWORD> idToIndex;
+  std::deque<std::string> strings;
+  UDWORD nextID;
 };
 
 /* Create a string resource object */
@@ -63,7 +64,7 @@ extern BOOL strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID);
 /* Get the string from an ID number */
 extern char* strresGetString(STR_RES* psRes, UDWORD id);
 
-/* Load a string resource file */
+/* Load a string resource file (a flat JSON object of id -> text) */
 extern BOOL strresLoad(STR_RES* psRes, const char* pData, UDWORD size);
 
 /* Return the the length of a STRING */
