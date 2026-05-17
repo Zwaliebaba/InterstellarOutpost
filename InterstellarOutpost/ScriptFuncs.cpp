@@ -258,7 +258,7 @@ bool scrStructInArea(void)
 
 bool scrSeenStructInArea(void)
 {
-  bool walls = false, found = false;
+  int32_t walls = 0, found = 0;
   int32_t player, enemy, x1, y1, x2, y2;
 
   // player, enemyplayer, walls, x1,r1,x2,y2
@@ -976,7 +976,7 @@ bool scrAddReticuleButton(void)
 bool scrRemoveReticuleButton(void)
 {
   int32_t val;
-  bool bReset;
+  int32_t bReset;
 
   if (!stackPopParams(2, VAL_INT, &val, VAL_BOOL, &bReset))
     return false;
@@ -1021,7 +1021,7 @@ bool scrRemoveReticuleButton(void)
 bool scrAddMessage(void)
 {
   int32_t msgType, player;
-  bool playImmediate;
+  int32_t playImmediate;
   VIEWDATA* psViewData;
 
   if (!stackPopParams(4, ST_INTMESSAGE, &psViewData, VAL_INT, &msgType, VAL_INT, &player, VAL_BOOL, &playImmediate))
@@ -2332,7 +2332,7 @@ bool scrAnyDroidsLeft(void)
 //
 bool scrGameOverMessage(void)
 {
-  bool gameOver;
+  int32_t gameOver;
   int32_t msgType, player;
   VIEWDATA* psViewData;
 
@@ -2370,7 +2370,7 @@ bool scrGameOverMessage(void)
 //function to call when the game is over
 bool scrGameOver(void)
 {
-  bool gameOver;
+  int32_t gameOver;
 
   if (!stackPopParams(1, VAL_BOOL, &gameOver))
     return false;
@@ -2679,7 +2679,7 @@ bool scrStartMission(void)
 //set Snow (enable disable snow)
 bool scrSetSnow(void)
 {
-  bool bState;
+  int32_t bState;
 
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return false;
@@ -2694,7 +2694,7 @@ bool scrSetSnow(void)
 //set Rain (enable disable Rain)
 bool scrSetRain(void)
 {
-  bool bState;
+  int32_t bState;
 
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return false;
@@ -2709,7 +2709,7 @@ bool scrSetRain(void)
 //set Background Fog (replace fade out with fog)
 bool scrSetBackgroundFog(void)
 {
-  bool bState;
+  int32_t bState;
 
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return false;
@@ -2773,7 +2773,7 @@ bool scrSetBackgroundFog(void)
 //set Depth Fog (gradual fog from mid range to edge of world)
 bool scrSetDepthFog(void)
 {
-  bool bState;
+  int32_t bState;
 
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return false;
@@ -3675,8 +3675,8 @@ bool scrDistanceTwoPts(void)
 bool scrLOSTwoBaseObjects(void)
 {
   BASE_OBJECT* psSource,* psDest;
-  bool bWallsBlock;
-  bool retVal;
+  int32_t bWallsBlock;
+  int32_t retVal;
 
   if (!stackPopParams(3, ST_BASEOBJECT, &psSource, ST_BASEOBJECT, &psDest, VAL_BOOL, &bWallsBlock))
   {
@@ -3703,7 +3703,7 @@ bool scrDestroyStructuresInArea(void)
   int32_t x1, y1, x2, y2;
   uint32_t typeRef;
   uint32_t player;
-  bool bVisible, bTakeFeatures;
+  int32_t bVisible, bTakeFeatures;
   int32_t sX, sY;
 
   if (!stackPopParams(8, VAL_INT, &player, VAL_INT, &typeRef, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2, VAL_BOOL, &bVisible, VAL_BOOL,
@@ -3762,7 +3762,7 @@ bool scrThreatInArea(void)
   int32_t x1, y1, x2, y2;
   int32_t ldThreat, mdThreat, hdThreat;
   uint32_t playerLooking, playerTarget;
-  bool bVisible;
+  int32_t bVisible;
 
   if (!stackPopParams(10, VAL_INT, &playerLooking, VAL_INT, &playerTarget, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2, VAL_INT, &ldThreat,
                       VAL_INT, &mdThreat, VAL_INT, &hdThreat, VAL_BOOL, &bVisible))
@@ -4328,7 +4328,7 @@ bool scrSetTransporterExit(void)
 bool scrFlyTransporterIn(void)
 {
   int32_t iPlayer, iEntryTileX, iEntryTileY;
-  bool bTrackTransporter;
+  int32_t bTrackTransporter;
 
   if (!stackPopParams(4, VAL_INT, &iPlayer, VAL_INT, &iEntryTileX, VAL_INT, &iEntryTileY, VAL_BOOL, &bTrackTransporter))
     return false;
@@ -4717,7 +4717,7 @@ bool scrTakeOverStructsInArea(void)
 //set Flag for defining what happens to the droids in a Transporter
 bool scrSetDroidsToSafetyFlag(void)
 {
-  bool bState;
+  int32_t bState;
 
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return false;
@@ -4730,7 +4730,7 @@ bool scrSetDroidsToSafetyFlag(void)
 //set Flag for defining whether the coded countDown is called
 bool scrSetPlayCountDown(void)
 {
-  bool bState;
+  int32_t bState;
 
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return false;

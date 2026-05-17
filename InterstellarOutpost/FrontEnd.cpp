@@ -194,7 +194,8 @@ bool runTitleMenu(void)
       changeTitleMode(MULTI);
       break;
     case FRONTEND_SINGLEPLAYER:
-      changeTitleMode(SINGLE);
+      strcpy(pLevelName, DEFAULT_LEVEL);
+      changeTitleMode(STARTGAME);
       break;
     case FRONTEND_OPTIONS:
       changeTitleMode(OPTIONS);
