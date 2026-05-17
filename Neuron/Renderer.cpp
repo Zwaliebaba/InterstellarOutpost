@@ -512,7 +512,7 @@ void DrawTransBoxColored(int x0, int y0, int x1, int y1, uint32_t rgb, uint32_t 
     }
 }
 
-void DrawImage(IMAGEFILE* imageFile, uint16_t imageID, int x, int y)
+void DrawImage(IMAGEFILE* imageFile, uint16_t imageID, int x, int y, uint32_t color)
 {
     if (s_mode == RenderMode::DX12)
     {
@@ -523,7 +523,7 @@ void DrawImage(IMAGEFILE* imageFile, uint16_t imageID, int x, int y)
             const float left = static_cast<float>(x + image.XOffset);
             const float top = static_cast<float>(y + image.YOffset);
             DX12DrawLayer::DrawImageRegion(page, image.Tu, image.Tv, image.Width, image.Height, left, top,
-                                           left + image.Width, top + image.Height, 0xFFFFFFFFu,
+                                           left + image.Width, top + image.Height, color,
                                            DX12DrawLayer::BlendMode::Alpha);
         }
         return;

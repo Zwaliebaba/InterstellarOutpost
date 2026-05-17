@@ -6,9 +6,9 @@ rendering work; `copilot-instructions.md` links here.
 
 **Status:** Phase 1 complete and verified on Windows. Phase 2 in progress —
 2a/2b/2c-1 done and verified; 2c-2 (running the game's UI under DX12) in
-progress — steps 1–2 done (UV-subrect drawing, texture pages, image routing);
-steps 3–5 (text, caller migration, `pie_*` 3D inert, `WinMain` flip) remain.
-Open questions O1–O5 resolved (see §4).
+progress — steps 1–3 done (UV-subrect drawing, texture pages, image routing,
+text); steps 4–5 (caller migration off `pie_*`, `pie_*` 3D inert, `WinMain`
+flip) remain. Open questions O1–O5 resolved (see §4).
 
 ---
 
@@ -254,7 +254,13 @@ directly (widgets → `pie_BoxFillIndex`/`pie_Line`; text → `pie_DrawImage`; t
   texture. The facade's DX9 branch is unchanged (`pie_*`) — DX12-path-only,
   per decision. Not harness-verifiable (texture pages need the game's asset
   loader); exercised once the game runs under DX12 (step 5).
-- **2c-2 step 3 — text renderer** drawn through the facade's image path.
+- **2c-2 step 3 — text renderer — done.** `pie_TextRender` /
+  `pie_TextRender270` got a DX12 branch that draws each glyph (a sub-image of
+  the font's texture page) through `Renderer::DrawImage`, modulated by the
+  current text colour. `Renderer::DrawImage` gained an ARGB `color` parameter
+  for this. (270-rotated text is drawn upright for now. Open item: glyph and
+  image atlases may rely on black colour-keying for transparency — if so the
+  DX12 image path needs a black-discard; assess once the game renders.)
 - **2c-2 step 4 — migrate callers off `pie_*`.** Repoint the `iV_*` macros
   and the direct `pie_BoxFillIndex`/`pie_Line` widget call sites to
   `Renderer::*`. Open design point: the facade's DX9 path for the 2D
