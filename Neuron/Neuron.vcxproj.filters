@@ -52,6 +52,17 @@
     <Filter Include="Transform">
       <UniqueIdentifier>{0b40a153-3536-4c61-a642-453d159ce57e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Shaders">
+      <UniqueIdentifier>{2f9d5a41-7c3e-4b18-9a6d-1e8c4f5b2d70}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Shaders\UI_VS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\UI_PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">
@@ -265,6 +276,12 @@
     </ClCompile>
     <ClCompile Include="DX9Backend.cpp">
       <Filter>Graphics\Backends\DX9</Filter>
+    </ClCompile>
+    <ClCompile Include="DX12DrawLayer.cpp">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClCompile>
+    <ClCompile Include="DX12Renderer.cpp">
+      <Filter>Graphics\Backends\DX12</Filter>
     </ClCompile>
     <ClCompile Include="Screen.cpp">
       <Filter>Graphics\Backends\DX9</Filter>
@@ -605,6 +622,12 @@
     </ClInclude>
     <ClInclude Include="DX9Backend.h">
       <Filter>Graphics\Backends\DX9</Filter>
+    </ClInclude>
+    <ClInclude Include="DX12DrawLayer.h">
+      <Filter>Graphics\Backends\DX12</Filter>
+    </ClInclude>
+    <ClInclude Include="DX12Renderer.h">
+      <Filter>Graphics\Backends\DX12</Filter>
     </ClInclude>
     <ClInclude Include="Screen.h">
       <Filter>Graphics\Backends\DX9</Filter>

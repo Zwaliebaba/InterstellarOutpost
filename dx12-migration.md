@@ -4,8 +4,11 @@ Plan for replacing the legacy DirectX 9 renderer with a DirectX 12 renderer
 built on `Neuron::Graphics::Core`. This is the authoritative plan for the
 rendering work; `copilot-instructions.md` links here.
 
-**Status:** planning. No migration phase has started. This document is for
-review before execution.
+**Status:** Phase 0 implemented. Phase 1 in progress — the shader pipeline +
+UI shaders (1a) and the UI draw pipeline + textured-quad checkpoint (1b) are
+implemented; the DDS loader, texture manager, dynamic geometry and PSO-cache
+generalisation (1c) remain. Open questions O1–O5 resolved (see §4). All work
+is pending Windows build + run verification.
 
 ---
 
@@ -85,29 +88,71 @@ device/swapchain layer; the draw layer is the new code.
 
 Phases are sequential. Each ends at a buildable, runnable checkpoint.
 
-### Phase 0 — Bring up GraphicsCore on the real window
+### Phase 0 — Bring up GraphicsCore — **implemented**
 
-**Goal:** prove device + swapchain + present on the actual game HWND.
+**Goal:** prove the DX12 device, swap chain and present loop work.
 
-- Add the `--renderer` switch and a `RendererKind` selector in `Screen.cpp`.
-- When DX12 is selected: call `Core::Startup()` then `Core::SetWindow(hwnd, w,
-  h)`; per frame call `Core::Prepare()`, clear the back buffer to a solid
-  colour via the command list, `Core::ExecuteCommandList()`, `Core::Present()`.
-- DX9 path untouched and still the default. The game does **not** render in
-  DX12 mode yet — this phase only validates the device/present loop.
-- Hook `Core::WindowSizeChanged` and device-lost (`HandleDeviceLost`) to the
-  existing Win32 `WM_SIZE` / focus handling.
+**Implemented as a self-contained validation harness** rather than by threading
+branches through the DX9-entangled game loop. The earlier draft proposed a
+`RendererKind` switch inside `Screen.cpp`; that would have required guarding
+dozens of DX9 entry points so `--renderer=dx12` could "boot without crashing"
+for a mode that cannot render the game anyway. The harness reaches the same
+goal — validate device/swapchain/present — with **zero changes to the working
+DX9 renderer**. The real game-window/frame-loop integration happens in Phase 2,
+once there is actually something to draw.
 
-**Touches:** `Screen.cpp`, `WinMain.cpp` (message routing), project files (no
-new files yet).
-**Checkpoint:** launch with `--renderer=dx12` → window shows the clear colour,
-resizes cleanly, exits cleanly; `--renderer=dx9` unchanged.
-**Risk:** low. **Investigate first:** does `Core` need `CreateDeviceResources`
-called explicitly, or does `Startup` cover it? Confirm FL 12.0 on the test GPU.
+- New files `Neuron/DX12Renderer.{h,cpp}`: `DX12Renderer::RunValidation()`
+  registers a standalone Win32 window, calls `Core::Startup()` +
+  `Core::SetWindow()`, and runs a `PeekMessage` loop that each idle iteration
+  records `Core::Prepare()` → `ClearRenderTargetView`/`ClearDepthStencilView` →
+  transition to `PRESENT` → `Core::Present()`. The clear colour cycles so it is
+  visually obvious frames are presenting. `WM_SIZE` → `Core::WindowSizeChanged`;
+  device-lost is handled inside `Core::Present`.
+- `WinMain.cpp`: if the command line contains `--renderer=dx12`, dispatch to
+  `DX12Renderer::RunValidation()` and return — the DX9 game path is not entered.
+- `DX12Renderer.cpp` carries `#pragma comment(lib, ...)` for `d3d12.lib`,
+  `dxgi.lib`, `dxguid.lib` (the project did not previously link them, since
+  nothing referenced GraphicsCore's symbols).
 
-### Phase 1 — DX12 draw-layer infrastructure
+**Touches:** new `Neuron/DX12Renderer.{h,cpp}`; `WinMain.cpp` (one dispatch);
+`Neuron.vcxproj` / `.filters`. The DX9 renderer is untouched.
+**Checkpoint (needs Windows):** build x86 Debug + Release; launch with
+`--renderer=dx12` → a window shows a cycling clear colour, resizes cleanly,
+closes on Esc/close; launch without the switch → game runs on DX9 unchanged.
+**Risk:** low — additive, isolated in new files.
+
+### Phase 1 — DX12 draw-layer infrastructure — in progress
 
 **Goal:** the pieces every draw needs, with nothing drawing yet.
+
+**Phase 1a — shader build pipeline + UI shaders — done.** `Neuron/Shaders/`
+holds the HLSL sources; `Neuron.vcxproj` compiles each `.hlsl` as an
+`FxCompile` item (shader model 5.1) to a byte-array header in
+`Neuron/CompiledShaders/` (`g_<name>`), which the renderer will `#include`.
+The generated headers are git-ignored build output; `CompiledShaders/.gitkeep`
+keeps the directory present for the compiler. The first shaders are
+`UI_VS.hlsl` / `UI_PS.hlsl` — the 2D path: pre-transformed screen-space verts
+to clip space, vertex colour modulated by a texture (untextured draws bind a
+1×1 white texture). Their register layout (`b0` projection CBV, `t0` texture,
+`s0` sampler) is the contract the Phase 1b root signature must match.
+
+**Phase 1b — UI draw pipeline + textured-quad checkpoint — done.**
+`Neuron/DX12DrawLayer.{h,cpp}` builds, on `Core`, the UI root signature
+(`b0` CBV, `t0` SRV table, `s0` static sampler), the UI `GraphicsPSO` (the
+compiled `UI_VS`/`UI_PS`, the `TransformedVertex` input layout, alpha blend,
+no depth, no cull), a constant buffer, a vertex buffer and a procedural
+checkerboard texture (created + uploaded via `Core`'s command list).
+`DrawTexturedQuad()` records the quad; the validation harness
+(`DX12Renderer.cpp`) calls it each frame after the clear. The vertex shader's
+pixel→clip transform is a scale+bias (no matrix), avoiding HLSL packing
+ambiguity.
+
+**Phase 1c — generalise — remaining.** Items 1, 2, 6 below: the DDS *file*
+loader (1b uses a procedural texture, so the GPU-side texture path —
+resource, upload, SRV — is already exercised; only file parsing is left), a
+general texture/SRV manager, the per-frame dynamic vertex/index ring buffer
+(1b uses a static vertex buffer), and turning the single UI PSO into the
+render-state-keyed PSO cache (item 5).
 
 1. **Texture loader.** Port `DDSTextureLoader` to DX12 (DirectXTK
    `DDSTextureLoader12` is the reference; `LoaderHelpers.h` already in the tree
@@ -123,6 +168,10 @@ called explicitly, or does `Startup` cover it? Confirm FL 12.0 on the test GPU.
    - `world` — untransformed, vertex-lit, fogged, textured (`Vertex3D` /
      `PIEVERTEX`); world/view/projection from `Transform`.
    Fixed-function fog and vertex lighting move into these shaders.
+   Sources live in `Neuron/Shaders/` and are compiled offline to byte-array
+   headers in `Neuron/CompiledShaders/` via an MSBuild step (decision O2) —
+   set this build step up first, with the first shader, so the rest of
+   Phase 1 can `#include` compiled shaders directly.
 5. **PSO cache.** Map a render-state key (blend mode, depth test/write, cull,
    topology, shader) → cached `ID3D12PipelineState`. Each distinct DX9
    `SetRenderState`/`SetTextureStageState` combination becomes one PSO key.
@@ -135,9 +184,8 @@ shaders + a build step to compile them (DXC, offline or at load).
 **Checkpoint:** unit/eyeball harness — load one DDS texture and draw one
 textured quad through the new layer in `--renderer=dx12`.
 **Risk:** medium. **Investigate first:** is `LoaderHelpers.h` already a DX12
-DDS loader? How are shaders expected to ship — precompiled `.cso` or runtime
-DXC? Confirm `FrameResource.h` being `#include`d by `Resource_y.cpp` is an
-unrelated name collision, not a real dependency.
+DDS loader? Confirm `FrameResource.h` being `#include`d by `Resource_y.cpp` is
+an unrelated name collision, not a real dependency.
 
 ### Phase 2 — 2D / UI path (the `Renderer` facade)
 
@@ -200,21 +248,25 @@ runs. Compare against DX9.
 
 ---
 
-## 4. Open questions
+## 4. Resolved decisions (was: open questions)
 
-- **O1 — Minimum hardware.** `Core` requires feature level **12.0**, which
-  drops GPUs older than ~2015 that DX9 supported. Acceptable?
-- **O2 — Shader delivery.** Precompiled `.cso` checked in / built by MSBuild,
-  or runtime DXC compilation? Affects the Phase 1 build step.
-- **O3 — App model.** `NeuronClient`/`ClientEngine`/`GameMain` is a UWP-style
-  shell, currently dead. This plan drives `Core` from the Win32 loop and leaves
-  that shell alone. Confirm the future WinRT/UWP move is a *separate* project
-  after this migration, not interleaved with it.
-- **O4 — MSAA / HDR.** `Core` exposes `ENABLE_HDR` and `ALLOW_TEARING`. Match
-  DX9 (no MSAA, SDR) for parity, or adopt MSAA during Phase 3?
-- **O5 — x64.** The renderer port does not block x64, but x64 has its own
-  blocker (32-bit audio mixer). Keep the DX12 work x86 and x64 clean as it
-  lands, but treat x64 as a separate effort.
+- **O1 — Minimum hardware: feature level 12.0.** Accepted. GPUs older than
+  ~2015 are dropped; `Core::Startup` already requires FL 12.0.
+- **O2 — Shader delivery: offline-compiled headers.** HLSL sources live in
+  `Neuron/Shaders/`; the build compiles each to a C header (byte-array) in
+  `Neuron/CompiledShaders/`, which the renderer `#include`s. No runtime
+  compiler dependency. Implemented at the **start of Phase 1**, alongside the
+  first real shaders (set up earlier would be empty scaffolding — the input
+  layouts and root signature it depends on are Phase 1 design).
+- **O3 — App model: Win32 now.** Confirmed. The migration drives `Core`
+  directly from the Win32 path; `NeuronClient`/`ClientEngine`/`GameMain` (the
+  UWP-style shell) is left untouched. Any WinRT/UWP move is a separate project
+  after this migration.
+- **O4 — MSAA / HDR: match DX9.** No MSAA, SDR. `Core::Startup` is called with
+  default flags (no `ENABLE_HDR`, no `ALLOW_TEARING`).
+- **O5 — x64: separate effort.** Confirmed. The DX12 work keeps x86 and x64
+  configurations clean as it lands, but x64 enablement (blocked by the 32-bit
+  audio mixer) is its own project.
 
 ## 5. Effort and sequencing
 
