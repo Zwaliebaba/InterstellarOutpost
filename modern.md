@@ -23,9 +23,20 @@ text below is annotated to match.
 
 ### Already done — close these items
 
-- **Phase A.1 — `AND`/`OR`/`NOT`/`ONEINx`/`ABSDIF` macros removed.** Confirmed:
-  `Neuron/types.h` is 32 lines and defines only `UWORD/SWORD/UDWORD/SDWORD`
-  plus the `*_MAX/_MIN` constants.
+- **Phase A.1 — `AND`/`OR`/`NOT`/`ONEINx`/`ABSDIF` macros removed.** Long done.
+- **Phase A.2 — redundant `extern` on function declarations removed.** 2332
+  function prototypes across 145 headers had the `extern` keyword dropped;
+  variable declarations, the lone function-pointer variable, and `extern "C"`
+  keep it.
+- **Phase A.3 — `using FOO = struct FOO` replaced with plain `struct`.** All
+  ~246 occurrences converted; struct tags were renamed to the public alias.
+  The two pointer-alias forms in `bspimd.h` were split into a struct plus a
+  `using ... = T*;` alias. Generated lexer/parser output was left untouched.
+- **Phase B — type system done.** `BOOL`/`TRUE`/`FALSE` → `bool`/`true`/`false`
+  (~10100 sites); `UDWORD/SDWORD/UWORD/SWORD` → the `<cstdint>` fixed-width
+  types and the `*_MAX/_MIN` constants → `UINT8_MAX`/`INT32_MIN`/... (~12200
+  sites); `Neuron/types.h` is deleted and its three includers now pull
+  `<cstdint>` directly. Comments and string literals were left untouched.
 - **Phase A.4 / idiom #4 — `MALLOC`/`FREE` macros are GONE.** `Neuron/Mem.h`
   no longer exists. There is no macro definition of `MALLOC`/`FREE` anywhere,
   and grep finds only ~12 stray matches, all in comments or string literals
@@ -83,13 +94,6 @@ text below is annotated to match.
 
 ### Still accurate — work that remains
 
-- **Phase A.2 — `extern` on function decls:** ~2863 occurrences across ~158
-  headers. Not started.
-- **Phase A.3 — `using FOO = struct FOO { ... };`:** **183** occurrences (the
-  original estimate of ~129 has drifted *up*). Not started.
-- **Phase B — type system:** `BOOL` appears ~4142 times across 156 headers;
-  `TRUE`/`FALSE` ~7647 times; the `UDWORD/SDWORD/UWORD/SWORD` family ~12692
-  times. `Neuron/types.h` still exists. Not started.
 - **Phase C — remaining containers:** `HashTabl.cpp`, `PQueue.cpp`,
   `Ptrlist.cpp`, `Treap.cpp` are all still present and compiled in
   `Neuron.vcxproj`. (`Heap`/`Block` are already done, above.)
@@ -129,10 +133,6 @@ both projects.
 
 Concrete legacy signatures still found by grep:
 
-- `BOOL`/`TRUE`/`FALSE` and the `UDWORD/SDWORD/UWORD/SWORD` typedef family are
-  pervasive (see §0 for counts) — Phase B has not started.
-- `extern` on function prototypes (~2863) and the `using FOO = struct FOO`
-  pattern (183) are untouched.
 - The custom containers `HASHTABLE`, `PQueue`, `Ptrlist`, `Treap` still exist
   and compile. (`Heap`/`Block` slab allocators have been deleted.)
 - The lex/yacc **script** toolchain (`script.l/.y`, `Script_l/_y`,
@@ -169,8 +169,8 @@ Non-goals: a new engine (the DX12 port is tracked separately), 64-bit migration
 
 | # | Idiom | Where | Status / Today | Target |
 | --- | --- | --- | --- | --- |
-| 1 | `BOOL` / `TRUE` / `FALSE` | ~156 headers | **Open** — Windows.h typedef leak | `bool` / `true` / `false` |
-| 2 | `UDWORD` / `SDWORD` / `UWORD` / `SWORD` | everywhere | **Open** — `Neuron/types.h:15-18` | `<cstdint>` |
+| 1 | `BOOL` / `TRUE` / `FALSE` | (tree-wide) | **Done** — converted to `bool`/`true`/`false` | `bool` / `true` / `false` |
+| 2 | `UDWORD` / `SDWORD` / `UWORD` / `SWORD` | (tree-wide) | **Done** — converted to `<cstdint>`; `types.h` deleted | `<cstdint>` |
 | 3 | `AND` / `OR` / `NOT` / `ONEINx` / `ABSDIF` | (formerly `types.h`) | **Done** — already removed | Keep deleted; use `&&`/`||`/`!`/`rand()%n==0`/`std::abs` |
 | 4 | `MALLOC` / `FREE` macros | (formerly `Mem.h`) | **Done** — `Mem.h` deleted, macros gone | `std::unique_ptr`, `std::vector`, `new`/`delete` |
 | 5 | Custom `OBJ_HEAP` / `BLOCK_HEAP` slab allocators | (formerly `Heap.*`/`Block.*`) | **Done** — files deleted | direct heap alloc |
@@ -180,13 +180,13 @@ Non-goals: a new engine (the DX12 port is tracked separately), 64-bit migration
 | 9 | `TREAP` | `Treap.cpp`, `TreapInt.h` | **Open** — random BST | `std::map` (or delete if cold) |
 | 10 | Per-player object lists | `ObjMem.h` | **Done** — now `ObjectList<T>` (`std::list<unique_ptr<T>>`) | n/a |
 | 11 | `memset(&s, 0, sizeof(s))` + `W_FORMINIT sFormInit;` | UI code | Open (low priority) | `W_FORMINIT s = {};` |
-| 12 | `extern` function prototypes in headers | ~158 headers | **Open** | Implicit external linkage; delete `extern` |
+| 12 | `extern` function prototypes in headers | (headers) | **Done** — `extern` dropped from function decls | Implicit external linkage; delete `extern` |
 | 13 | DirectPlay compatibility surface (`NetPlayStub.*`, `NetPlayCompat.cpp`) | networking | **Partly done** — `dplay` deps + `IDirectPlay*` gone; transport still stubbed | WinSock2 UDP behind the existing compat API |
 | 14 | Manual COM `Release()` | DX9, DInput | Open — ~20 manual `Release()` in `Neuron/`; `winrt::com_ptr`/`check_hresult` used in ~14 files | `winrt::com_ptr<T>` |
 | 15 | `HRESULT` `if (FAILED(hr)) return FALSE;` | rendering/audio | Open | `winrt::check_hresult` |
 | 16 | `DebugTrace((...))` double-paren macro | (engine-wide) | **Done** — now single-paren `std::format` | n/a |
 | 17 | `pch.cpp`/`pch.h` precompiled headers | both projects | **Keep** | — |
-| 18 | `using FOO = struct FOO { ... };` C-tag-name pattern | 183 sites | **Open** | `struct FOO { ... };` |
+| 18 | `using FOO = struct FOO { ... };` C-tag-name pattern | (tree-wide) | **Done** — replaced with plain `struct` | `struct FOO { ... };` |
 
 ---
 
@@ -199,13 +199,11 @@ keeps the game runnable at every commit.
 
 **Goal:** Delete macros and dead code that nobody depends on.
 
-1. **Done:** `AND`/`OR`/`NOT`/`ONEINx`/`ABSDIF` are no longer in `types.h`.
-2. **Open — drop the `extern` keyword on function declarations.** It's the
-   default for functions. Mechanical sed across `*.h`. ~158 headers, ~2863
-   `extern` occurrences.
-3. **Open — replace `using FOO = struct FOO { ... };` with plain
-   `struct FOO { ... };`** in every header. 183 occurrences. The `using` form
-   was needed in C89, never in C++.
+1. **Done:** `AND`/`OR`/`NOT`/`ONEINx`/`ABSDIF` are no longer in the tree.
+2. **Done:** the redundant `extern` keyword was dropped from 2332 function
+   declarations across 145 headers.
+3. **Done:** `using FOO = struct FOO { ... };` was replaced with plain
+   `struct FOO { ... };` tree-wide (~246 sites).
 4. **Done:** the block-heap shim and `MALLOC`/`FREE` macros are gone; `Mem.h`
    was deleted. No remaining call sites.
 5. **Mostly done:** `pieMatrix.h` is now a forwarding shim to `Transform.h`.
@@ -213,23 +211,22 @@ keeps the game runnable at every commit.
    forwarding macros in `Transform.h`/`ivispatch.h`. Finish by porting that
    last call site and deleting the shim + the forwarding macros.
 
-### Phase B — Type system cleanup
+### Phase B — Type system cleanup — **Done**
 
 **Goal:** Make `bool` actually mean `bool` and integer widths self-documenting.
-**Not started.**
 
-1. **`BOOL` → `bool` / `TRUE` → `true` / `FALSE` → `false`.** The most
-   pervasive change but also the safest: `BOOL` is `int` in `windows.h`, so the
-   only places this matters are bitfields (grep finds zero `BOOL :1` bitfields)
-   and `printf("%d", b)` formatting (cosmetic). The Windows API still uses
-   `BOOL` at its boundary — that's fine, one cast at the call site.
-2. **`UDWORD`/`SDWORD` → `uint32_t`/`int32_t`, `UWORD`/`SWORD` →
-   `uint16_t`/`int16_t`.** Add `<cstdint>` includes in the same commit per file.
-3. **Delete `Neuron/types.h` entirely** once items 1–2 are done. `UBYTE_MAX`
-   et al. live in `<cstdint>` as `UINT8_MAX`.
+1. **Done:** `BOOL` → `bool`, `TRUE` → `true`, `FALSE` → `false` tree-wide.
+2. **Done:** `UDWORD`/`SDWORD` → `uint32_t`/`int32_t`, `UWORD`/`SWORD` →
+   `uint16_t`/`int16_t`; the `UBYTE_MAX`/`SDWORD_MIN`-style constants → their
+   `<cstdint>` equivalents (`UINT8_MAX`, `INT32_MIN`, …).
+3. **Done:** `Neuron/types.h` deleted; its three includers (`NeuronCore.h`,
+   `Treap.h`, `StrRes.h`) now `#include <cstdint>` directly.
 
-**Risk:** Low and mechanical; `.clang-tidy` is present and already enforces
-some of this.
+**Build note:** these conversions were applied mechanically with a
+comment/string-aware mask but could not be compiled in the authoring
+environment — a Win32 Debug+Release build is the verification step. The Windows
+API still uses `BOOL` at its boundary; any `bool`/`BOOL` callback-signature
+mismatches surface as compile errors, not silent breakage.
 
 ### Phase C — Replace the remaining custom containers
 
@@ -326,19 +323,16 @@ Deliberately out of scope — the change would *add* code for no reader benefit:
 ## 6. Suggested execution order
 
 Phases are independent except as noted. Recommended order maximizes "delete
-first, simplify second" — and skips everything already done in §0:
+first, simplify second" — and skips everything already done in §0 (Phases
+A.2/A.3 and B are now complete):
 
-1. **Phase A.2 / A.3 — `extern` + `using struct` sweeps.** One day. Pure
-   readability, zero behavior change.
-2. **Phase B — Type system.** Two days. Mechanical; touches every file but no
-   semantic change.
-3. **Phase C — Remaining containers.** Per-container commits; each one deletes
+1. **Phase C — Remaining containers.** Per-container commits; each one deletes
    a custom file.
-4. **Phase D — Memory hot files.** Opportunistic; stop when grep stops paying
+2. **Phase D — Memory hot files.** Opportunistic; stop when grep stops paying
    out.
-5. **Phase F.2 — Assert consolidation.** Half day.
-6. **Phase G.1 / G.3 — Resource lex/yacc + CMake.**
-7. **Phase E — WinSock2 transport.** Largest behavior risk; wants its own QA
+3. **Phase F.2 — Assert consolidation.** Half day.
+4. **Phase G.1 / G.3 — Resource lex/yacc + CMake.**
+5. **Phase E — WinSock2 transport.** Largest behavior risk; wants its own QA
    cycle. Only if LAN multiplayer is in scope (see §8).
 
 At each phase boundary: build x86 Debug + Release, boot to title screen, load a
@@ -356,11 +350,12 @@ changed the baseline. Re-measure before quoting a target. The remaining
 
 | Area | Approx. delta |
 | --- | --- |
-| `Neuron/types.h` + `BOOL`/`UDWORD` typedef declarations | ~−1.5k |
-| `extern` keyword on function decls | ~−14k chars |
 | `HashTabl.cpp` / `Ptrlist.cpp` / `Treap.cpp` / `PQueue.cpp` | ~−950 |
 | `DebugTrace`/`Fatal`/`ASSERT` consolidation | ~−40 |
 | Resource lex/yacc generated output | re-measure |
+
+(`Neuron/types.h`, the `BOOL`/`UDWORD` typedefs, and the `extern` keyword on
+function decls have already been removed — Phases A.2/A.3/B.)
 
 ---
 
@@ -387,7 +382,7 @@ changed the baseline. Re-measure before quoting a target. The remaining
 A future maintainer should be able to read any new file in the codebase and
 not need to learn project-specific:
 
-- type aliases (`UDWORD`, `BOOL`),
+- type aliases (`UDWORD` ✓ gone, `BOOL` ✓ gone),
 - macros (`MALLOC` ✓ gone, `AND` ✓ gone, `pie_MatBegin`),
 - container APIs (`hashTable_Create`, `queue_Enqueue`),
 - transport (`DirectPlay` ✓ deps gone).
