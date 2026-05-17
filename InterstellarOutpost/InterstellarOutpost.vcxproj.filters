@@ -3873,6 +3873,33 @@
     <None Include="Assets\Anims\BLDerik.json">
       <Filter>Assets\Anims</Filter>
     </None>
+    <None Include="Assets\Messages\Strings\Cam1Strings.json">
+      <Filter>Assets\Messages\Strings</Filter>
+    </None>
+    <None Include="Assets\Messages\Strings\Cam2Strings.json">
+      <Filter>Assets\Messages\Strings</Filter>
+    </None>
+    <None Include="Assets\Messages\Strings\Cam3Strings.json">
+      <Filter>Assets\Messages\Strings</Filter>
+    </None>
+    <None Include="Assets\Messages\Strings\GenStrings.json">
+      <Filter>Assets\Messages\Strings</Filter>
+    </None>
+    <None Include="Assets\Messages\Strings\Names.json">
+      <Filter>Assets\Messages\Strings</Filter>
+    </None>
+    <None Include="Assets\Messages\Strings\ResStrings.json">
+      <Filter>Assets\Messages\Strings</Filter>
+    </None>
+    <None Include="Assets\Messages\Strings\ScrStrings.json">
+      <Filter>Assets\Messages\Strings</Filter>
+    </None>
+    <None Include="Assets\Messages\Strings\Strings.json">
+      <Filter>Assets\Messages\Strings</Filter>
+    </None>
+    <None Include="Assets\Messages\Strings\TutStrings.json">
+      <Filter>Assets\Messages\Strings</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Action.cpp" />
@@ -6074,6 +6101,7 @@
     <Text Include="Assets\Multiplay\Players\readme.txt">
       <Filter>Assets\Multiplay\Players</Filter>
     </Text>
+    <Text Include="Assets\Messages\multiplay.txt" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Assets\Images\frend0.dds">

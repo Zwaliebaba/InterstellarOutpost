@@ -15,38 +15,37 @@
 #define WIDG_STREXT			10
 
 /* the widget to be returned by widgRunScreen */
-static WIDGET* psRetWidget;
+static WIDGET *psRetWidget;
 
 static BOOL bWidgetsActive = TRUE;
 
 /* The widget the mouse is over this update */
-static WIDGET* psMouseOverWidget;
+static WIDGET *psMouseOverWidget;
 
 static UDWORD pressed, released;
-
 
 static WIDGET_AUDIOCALLBACK AudioCallback = nullptr;
 static SWORD HilightAudioID = -1;
 static SWORD ClickedAudioID = -1;
 
 /* Function prototypes */
-void widgHiLite(WIDGET* psWidget, W_CONTEXT* psContext);
-void widgHiLiteLost(WIDGET* psWidget, W_CONTEXT* psContext);
-static void widgClicked(WIDGET* psWidget, UDWORD key, W_CONTEXT* psContext);
-static void widgReleased(WIDGET* psWidget, UDWORD key, W_CONTEXT* psContext);
-static void widgRun(WIDGET* psWidget, W_CONTEXT* psContext);
-static void widgDisplayForm(W_FORM* psForm, UDWORD xOffset, UDWORD yOffset);
+void widgHiLite(WIDGET *psWidget, W_CONTEXT *psContext);
+void widgHiLiteLost(WIDGET *psWidget, W_CONTEXT *psContext);
+static void widgClicked(WIDGET *psWidget, UDWORD key, W_CONTEXT *psContext);
+static void widgReleased(WIDGET *psWidget, UDWORD key, W_CONTEXT *psContext);
+static void widgRun(WIDGET *psWidget, W_CONTEXT *psContext);
+static void widgDisplayForm(W_FORM *psForm, UDWORD xOffset, UDWORD yOffset);
 
 /* Buffer to return strings in */
 static char aStringRetBuffer[WIDG_MAXSTR];
 
 /* Initialize the widget module */
-BOOL widgInitialize(W_HEAPINIT* psInit)
+BOOL widgInitialize(W_HEAPINIT *psInit)
 {
 
   tipInitialize();
 
-	psInit = psInit;
+  psInit = psInit;
   return TRUE;
 }
 
@@ -55,16 +54,13 @@ BOOL widgInitialize(W_HEAPINIT* psInit)
 void widgReset(void) { tipInitialize(); }
 
 /* Shut down the widget module */
-void widgShutDown(void)
-{
-}
+void widgShutDown(void) {}
 
 /* Get a string from the string heap */
-BOOL widgAllocString(char** ppStr)
+BOOL widgAllocString(char **ppStr)
 {
-  *ppStr = static_cast<char*>(malloc(WIDG_MAXSTR));
-  if (!*ppStr)
-    return FALSE;
+  *ppStr = static_cast<char *>(malloc(WIDG_MAXSTR));
+  if (!*ppStr) return FALSE;
 
   return TRUE;
 }
@@ -72,7 +68,7 @@ BOOL widgAllocString(char** ppStr)
 /* Copy one string to another
  * The string to copy will be truncated if it is longer than WIDG_MAXSTR.
  */
-void widgCopyString(char* pDest, const char* pSrc)
+void widgCopyString(char *pDest, const char *pSrc)
 {
   /* See if we need to clip the string, then copy */
   if (strlen(pSrc) >= WIDG_MAXSTR)
@@ -80,16 +76,15 @@ void widgCopyString(char* pDest, const char* pSrc)
     memcpy(pDest, pSrc, WIDG_MAXSTR - 1);
     *(pDest + WIDG_MAXSTR - 1) = 0;
   }
-  else
-    strcpy(pDest, pSrc);
+  else strcpy(pDest, pSrc);
 }
 
 /* Get a string from the heap and copy in some data.
  * The string to copy will be truncated if it is too long.
  */
-BOOL widgAllocCopyString(char** ppDest, char* pSrc)
+BOOL widgAllocCopyString(char **ppDest, char *pSrc)
 {
-  *ppDest = static_cast<char*>(malloc(WIDG_MAXSTR));
+  *ppDest = static_cast<char *>(malloc(WIDG_MAXSTR));
   if (!*ppDest)
   {
     *ppDest = nullptr;
@@ -102,18 +97,15 @@ BOOL widgAllocCopyString(char** ppDest, char* pSrc)
 }
 
 /* Return a string to the string heap */
-void widgFreeString(char* pStr)
-{
-  free(pStr);
-}
+void widgFreeString(char *pStr) { free(pStr); }
 
 /* Create an empty widget screen */
-BOOL widgCreateScreen(W_SCREEN** ppsScreen)
+BOOL widgCreateScreen(W_SCREEN **ppsScreen)
 {
-  W_FORM* psForm;
+  W_FORM *psForm;
   W_FORMINIT sInit;
 
-  *ppsScreen = static_cast<W_SCREEN*>(malloc(sizeof(W_SCREEN)));
+  *ppsScreen = static_cast<W_SCREEN *>(malloc(sizeof(W_SCREEN)));
   if (*ppsScreen == nullptr)
   {
     Fatal("Out of memory");
@@ -127,10 +119,9 @@ BOOL widgCreateScreen(W_SCREEN** ppsScreen)
   sInit.y = 0;
   sInit.width = static_cast<UWORD>(screenWidth - 1);
   sInit.height = static_cast<UWORD>(screenHeight - 1);
-  if (!formCreate(&psForm, &sInit))
-    return FALSE;
+  if (!formCreate(&psForm, &sInit)) return FALSE;
 
-  (*ppsScreen)->psForm = (WIDGET*)psForm;
+  (*ppsScreen)->psForm = static_cast<WIDGET *>(psForm);
   (*ppsScreen)->psFocus = nullptr;
   (*ppsScreen)->TipFontID = 0;
 
@@ -138,9 +129,9 @@ BOOL widgCreateScreen(W_SCREEN** ppsScreen)
 }
 
 /* Release a list of widgets */
-void widgReleaseWidgetList(WIDGET* psWidgets)
+void widgReleaseWidgetList(WIDGET *psWidgets)
 {
-  WIDGET* psCurr,* psNext;
+  WIDGET *psCurr, *psNext;
 
   for (psCurr = psWidgets; psCurr; psCurr = psNext)
   {
@@ -148,70 +139,70 @@ void widgReleaseWidgetList(WIDGET* psWidgets)
     switch (psCurr->type)
     {
       case WIDG_FORM:
-        formFree((W_FORM*)psCurr);
+        formFree(static_cast<W_FORM *>(psCurr));
         break;
       case WIDG_LABEL:
-        labelFree((W_LABEL*)psCurr);
+        labelFree(static_cast<W_LABEL *>(psCurr));
         break;
       case WIDG_BUTTON:
-        buttonFree((W_BUTTON*)psCurr);
+        buttonFree(static_cast<W_BUTTON *>(psCurr));
         break;
       case WIDG_EDITBOX:
-        editBoxFree((W_EDITBOX*)psCurr);
+        editBoxFree(static_cast<W_EDITBOX *>(psCurr));
         break;
       case WIDG_BARGRAPH:
-        barGraphFree((W_BARGRAPH*)psCurr);
+        barGraphFree(static_cast<W_BARGRAPH *>(psCurr));
         break;
       case WIDG_SLIDER:
-        sliderFree((W_SLIDER*)psCurr);
+        sliderFree(static_cast<W_SLIDER *>(psCurr));
         break;
-      default: ASSERT_TEXT(FALSE,"widgReleaseWidgetList: Unknown widget type");
+      default: ASSERT_TEXT(FALSE, "widgReleaseWidgetList: Unknown widget type");
         break;
     }
   }
 }
 
 /* Release a screen and all its associated data */
-void widgReleaseScreen(W_SCREEN* psScreen)
+void widgReleaseScreen(W_SCREEN *psScreen)
 {
-  
-  formFree((W_FORM*)psScreen->psForm);
+
+  formFree(static_cast<W_FORM *>(psScreen->psForm));
 
   free(psScreen);
 }
 
 /* Release a widget */
-void widgRelease(WIDGET* psWidget)
+void widgRelease(WIDGET *psWidget)
 {
   switch (psWidget->type)
   {
     case WIDG_FORM:
-      formFree((W_FORM*)psWidget);
+      formFree(static_cast<W_FORM *>(psWidget));
       break;
     case WIDG_LABEL:
-      labelFree((W_LABEL*)psWidget);
+      labelFree(static_cast<W_LABEL *>(psWidget));
       break;
     case WIDG_BUTTON:
-      buttonFree((W_BUTTON*)psWidget);
+      buttonFree(static_cast<W_BUTTON *>(psWidget));
       break;
     case WIDG_EDITBOX:
-      editBoxFree((W_EDITBOX*)psWidget);
+      editBoxFree(static_cast<W_EDITBOX *>(psWidget));
       break;
     case WIDG_BARGRAPH:
-      barGraphFree((W_BARGRAPH*)psWidget);
+      barGraphFree(static_cast<W_BARGRAPH *>(psWidget));
       break;
     case WIDG_SLIDER:
-      sliderFree((W_SLIDER*)psWidget);
+      sliderFree(static_cast<W_SLIDER *>(psWidget));
       break;
-    default: ASSERT_TEXT(FALSE,"widgRelease: Unknown widget type");
+    default: ASSERT_TEXT(FALSE, "widgRelease: Unknown widget type");
       break;
   }
 }
 
 /* Check whether an ID has been used on a form */
-static BOOL widgCheckIDForm(W_FORM* psForm, UDWORD id)
+static BOOL widgCheckIDForm(W_FORM *psForm, UDWORD id)
 {
-  WIDGET* psCurr;
+  WIDGET *psCurr;
   W_FORMGETALL sGetAll;
 
   /* Check the widgets on the form */
@@ -219,13 +210,13 @@ static BOOL widgCheckIDForm(W_FORM* psForm, UDWORD id)
   psCurr = formGetAllWidgets(&sGetAll);
   while (psCurr != nullptr)
   {
-    if (psCurr->id == id)
-      return TRUE;
+    if (psCurr->id == id) return TRUE;
 
     if (psCurr->type == WIDG_FORM)
+    {
       /* Another form so recurse */
-      if (widgCheckIDForm((W_FORM*)psCurr, id))
-        return TRUE;
+      if (widgCheckIDForm(static_cast<W_FORM *>(psCurr), id)) return TRUE;
+    }
 
     psCurr = psCurr->psNext;
     if (!psCurr)
@@ -237,18 +228,14 @@ static BOOL widgCheckIDForm(W_FORM* psForm, UDWORD id)
 }
 
 /* Set the tool tip font for a screen */
-void widgSetTipFont(W_SCREEN* psScreen, int FontID)
-{
-  psScreen->TipFontID = FontID;
-}
+void widgSetTipFont(W_SCREEN *psScreen, int FontID) { psScreen->TipFontID = FontID; }
 
 /* Add a form to the widget screen */
-BOOL widgAddForm(W_SCREEN* psScreen, W_FORMINIT* psInit)
+BOOL widgAddForm(W_SCREEN *psScreen, W_FORMINIT *psInit)
 {
-  W_FORM* psParent,* psForm;
+  W_FORM *psParent, *psForm;
 
-  
-  if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
+  if (widgCheckIDForm(static_cast<W_FORM *>(psScreen->psForm), psInit->id))
   {
     Fatal("widgAddForm: ID number has already been used");
     return FALSE;
@@ -257,10 +244,10 @@ BOOL widgAddForm(W_SCREEN* psScreen, W_FORMINIT* psInit)
   /* Find the form to add the widget to */
   if (psInit->formID == 0)
   /* Add to the base form */
-    psParent = (W_FORM*)psScreen->psForm;
+    psParent = static_cast<W_FORM *>(psScreen->psForm);
   else
   {
-    psParent = (W_FORM*)widgGetFromID(psScreen, psInit->formID);
+    psParent = static_cast<W_FORM *>(widgGetFromID(psScreen, psInit->formID));
     if (!psParent || psParent->type != WIDG_FORM)
     {
       Fatal("widgAddForm: Could not find parent form from formID");
@@ -269,35 +256,31 @@ BOOL widgAddForm(W_SCREEN* psScreen, W_FORMINIT* psInit)
   }
 
   /* Create the form structure */
-  if (!formCreate(&psForm, psInit))
-    return FALSE;
+  if (!formCreate(&psForm, psInit)) return FALSE;
 
   /* Add it to the screen */
-  if (!formAddWidget(psParent, (WIDGET*)psForm, (W_INIT*)psInit))
-    return FALSE;
+  if (!formAddWidget(psParent, psForm, (W_INIT *) psInit)) return FALSE;
 
   return TRUE;
 }
 
 /* Add a label to the widget screen */
-BOOL widgAddLabel(W_SCREEN* psScreen, W_LABINIT* psInit)
+BOOL widgAddLabel(W_SCREEN *psScreen, W_LABINIT *psInit)
 {
-  W_LABEL* psLabel;
-  W_FORM* psForm;
+  W_LABEL *psLabel;
+  W_FORM *psForm;
 
-  
-  if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
+  if (widgCheckIDForm(static_cast<W_FORM *>(psScreen->psForm), psInit->id))
   {
     Fatal("widgAddLabel: ID number has already been used");
     return FALSE;
   }
 
   /* Find the form to put the button on */
-  if (psInit->formID == 0)
-    psForm = (W_FORM*)psScreen->psForm;
+  if (psInit->formID == 0) psForm = static_cast<W_FORM *>(psScreen->psForm);
   else
   {
-    psForm = (W_FORM*)widgGetFromID(psScreen, psInit->formID);
+    psForm = static_cast<W_FORM *>(widgGetFromID(psScreen, psInit->formID));
     if (psForm == nullptr || psForm->type != WIDG_FORM)
     {
       Fatal("widgAddLabel: Could not find parent form from formID");
@@ -306,35 +289,31 @@ BOOL widgAddLabel(W_SCREEN* psScreen, W_LABINIT* psInit)
   }
 
   /* Create the button structure */
-  if (!labelCreate(&psLabel, psInit))
-    return FALSE;
+  if (!labelCreate(&psLabel, psInit)) return FALSE;
 
   /* Add it to the form */
-  if (!formAddWidget(psForm, (WIDGET*)psLabel, (W_INIT*)psInit))
-    return FALSE;
+  if (!formAddWidget(psForm, psLabel, (W_INIT *) psInit)) return FALSE;
 
   return TRUE;
 }
 
 /* Add a button to the widget screen */
-BOOL widgAddButton(W_SCREEN* psScreen, W_BUTINIT* psInit)
+BOOL widgAddButton(W_SCREEN *psScreen, W_BUTINIT *psInit)
 {
-  W_BUTTON* psButton;
-  W_FORM* psForm;
+  W_BUTTON *psButton;
+  W_FORM *psForm;
 
-  
-  if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
+  if (widgCheckIDForm(static_cast<W_FORM *>(psScreen->psForm), psInit->id))
   {
     Fatal("widgAddButton: ID number has already been used");
     return FALSE;
   }
 
   /* Find the form to put the button on */
-  if (psInit->formID == 0)
-    psForm = (W_FORM*)psScreen->psForm;
+  if (psInit->formID == 0) psForm = static_cast<W_FORM *>(psScreen->psForm);
   else
   {
-    psForm = (W_FORM*)widgGetFromID(psScreen, psInit->formID);
+    psForm = static_cast<W_FORM *>(widgGetFromID(psScreen, psInit->formID));
     if (psForm == nullptr || psForm->type != WIDG_FORM)
     {
       Fatal("widgAddButton: Could not find parent form from formID");
@@ -343,35 +322,31 @@ BOOL widgAddButton(W_SCREEN* psScreen, W_BUTINIT* psInit)
   }
 
   /* Create the button structure */
-  if (!buttonCreate(&psButton, psInit))
-    return FALSE;
+  if (!buttonCreate(&psButton, psInit)) return FALSE;
 
   /* Add it to the form */
-  if (!formAddWidget(psForm, (WIDGET*)psButton, (W_INIT*)psInit))
-    return FALSE;
+  if (!formAddWidget(psForm, psButton, (W_INIT *) psInit)) return FALSE;
 
   return TRUE;
 }
 
 /* Add an edit box to the widget screen */
-BOOL widgAddEditBox(W_SCREEN* psScreen, W_EDBINIT* psInit)
+BOOL widgAddEditBox(W_SCREEN *psScreen, W_EDBINIT *psInit)
 {
-  W_EDITBOX* psEdBox;
-  W_FORM* psForm;
+  W_EDITBOX *psEdBox;
+  W_FORM *psForm;
 
-  
-  if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
+  if (widgCheckIDForm(static_cast<W_FORM *>(psScreen->psForm), psInit->id))
   {
     Fatal("widgAddEditBox: ID number has already been used");
     return FALSE;
   }
 
   /* Find the form to put the edit box on */
-  if (psInit->formID == 0)
-    psForm = (W_FORM*)psScreen->psForm;
+  if (psInit->formID == 0) psForm = static_cast<W_FORM *>(psScreen->psForm);
   else
   {
-    psForm = (W_FORM*)widgGetFromID(psScreen, psInit->formID);
+    psForm = static_cast<W_FORM *>(widgGetFromID(psScreen, psInit->formID));
     if (!psForm || psForm->type != WIDG_FORM)
     {
       Fatal("widgAddEditBox: Could not find parent form from formID");
@@ -380,35 +355,31 @@ BOOL widgAddEditBox(W_SCREEN* psScreen, W_EDBINIT* psInit)
   }
 
   /* Create the edit box structure */
-  if (!editBoxCreate(&psEdBox, psInit))
-    return FALSE;
+  if (!editBoxCreate(&psEdBox, psInit)) return FALSE;
 
   /* Add it to the form */
-  if (!formAddWidget(psForm, (WIDGET*)psEdBox, (W_INIT*)psInit))
-    return FALSE;
+  if (!formAddWidget(psForm, psEdBox, (W_INIT *) psInit)) return FALSE;
 
   return TRUE;
 }
 
 /* Add a bar graph to the widget screen */
-BOOL widgAddBarGraph(W_SCREEN* psScreen, W_BARINIT* psInit)
+BOOL widgAddBarGraph(W_SCREEN *psScreen, W_BARINIT *psInit)
 {
-  W_BARGRAPH* psBarGraph;
-  W_FORM* psForm;
+  W_BARGRAPH *psBarGraph;
+  W_FORM *psForm;
 
-  
-  if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
+  if (widgCheckIDForm(static_cast<W_FORM *>(psScreen->psForm), psInit->id))
   {
     Fatal("widgAddBarGraph: ID number has already been used");
     return FALSE;
   }
 
   /* Find the form to put the bar graph on */
-  if (psInit->formID == 0)
-    psForm = (W_FORM*)psScreen->psForm;
+  if (psInit->formID == 0) psForm = static_cast<W_FORM *>(psScreen->psForm);
   else
   {
-    psForm = (W_FORM*)widgGetFromID(psScreen, psInit->formID);
+    psForm = static_cast<W_FORM *>(widgGetFromID(psScreen, psInit->formID));
     if (!psForm || psForm->type != WIDG_FORM)
     {
       Fatal("widgAddBarGraph: Could not find parent form from formID");
@@ -417,35 +388,31 @@ BOOL widgAddBarGraph(W_SCREEN* psScreen, W_BARINIT* psInit)
   }
 
   /* Create the bar graph structure */
-  if (!barGraphCreate(&psBarGraph, psInit))
-    return FALSE;
+  if (!barGraphCreate(&psBarGraph, psInit)) return FALSE;
 
   /* Add it to the form */
-  if (!formAddWidget(psForm, (WIDGET*)psBarGraph, (W_INIT*)psInit))
-    return FALSE;
+  if (!formAddWidget(psForm, psBarGraph, (W_INIT *) psInit)) return FALSE;
 
   return TRUE;
 }
 
 /* Add a slider to a form */
-BOOL widgAddSlider(W_SCREEN* psScreen, W_SLDINIT* psInit)
+BOOL widgAddSlider(W_SCREEN *psScreen, W_SLDINIT *psInit)
 {
-  W_SLIDER* psSlider;
-  W_FORM* psForm;
+  W_SLIDER *psSlider;
+  W_FORM *psForm;
 
-  
-  if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
+  if (widgCheckIDForm(static_cast<W_FORM *>(psScreen->psForm), psInit->id))
   {
     Fatal("widgSlider: ID number has already been used");
     return FALSE;
   }
 
   /* Find the form to put the slider on */
-  if (psInit->formID == 0)
-    psForm = (W_FORM*)psScreen->psForm;
+  if (psInit->formID == 0) psForm = static_cast<W_FORM *>(psScreen->psForm);
   else
   {
-    psForm = (W_FORM*)widgGetFromID(psScreen, psInit->formID);
+    psForm = static_cast<W_FORM *>(widgGetFromID(psScreen, psInit->formID));
     if (!psForm || psForm->type != WIDG_FORM)
     {
       Fatal("widgAddSlider: Could not find parent form from formID");
@@ -454,24 +421,22 @@ BOOL widgAddSlider(W_SCREEN* psScreen, W_SLDINIT* psInit)
   }
 
   /* Create the slider structure */
-  if (!sliderCreate(&psSlider, psInit))
-    return FALSE;
+  if (!sliderCreate(&psSlider, psInit)) return FALSE;
 
   /* Add it to the form */
-  if (!formAddWidget(psForm, (WIDGET*)psSlider, (W_INIT*)psInit))
-    return FALSE;
+  if (!formAddWidget(psForm, psSlider, (W_INIT *) psInit)) return FALSE;
 
   return TRUE;
 }
 
 /* Delete a widget from a form */
-BOOL widgDeleteFromForm(W_FORM* psForm, UDWORD id, W_CONTEXT* psContext)
+BOOL widgDeleteFromForm(W_FORM *psForm, UDWORD id, W_CONTEXT *psContext)
 {
-  WIDGET* psPrev = nullptr,* psCurr,* psNext;
-  W_TABFORM* psTabForm;
+  WIDGET *psPrev = nullptr, *psCurr, *psNext;
+  W_TABFORM *psTabForm;
   UDWORD minor, major;
-  W_MAJORTAB* psMajor;
-  W_MINORTAB* psMinor;
+  W_MAJORTAB *psMajor;
+  W_MINORTAB *psMinor;
   W_CONTEXT sNewContext;
 
   /* Clear the last hilite if necessary */
@@ -483,8 +448,8 @@ BOOL widgDeleteFromForm(W_FORM* psForm, UDWORD id, W_CONTEXT* psContext)
 
   if (psForm->style & WFORM_TABBED)
   {
-    psTabForm = (W_TABFORM*)psForm;
-    
+    psTabForm = static_cast<W_TABFORM *>(psForm);
+
     /* loop through all the tabs */
     psMajor = psTabForm->asMajor;
     for (major = 0; major < psTabForm->numMajor; major++)
@@ -514,13 +479,12 @@ BOOL widgDeleteFromForm(W_FORM* psForm, UDWORD id, W_CONTEXT* psContext)
           {
             /* Recurse down to other form */
             sNewContext.psScreen = psContext->psScreen;
-            sNewContext.psForm = (W_FORM*)psCurr;
+            sNewContext.psForm = static_cast<W_FORM *>(psCurr);
             sNewContext.xOffset = psContext->xOffset - psCurr->x;
             sNewContext.yOffset = psContext->yOffset - psCurr->y;
             sNewContext.mx = psContext->mx - psCurr->x;
             sNewContext.my = psContext->my - psCurr->y;
-            if (widgDeleteFromForm((W_FORM*)psCurr, id, &sNewContext))
-              return TRUE;
+            if (widgDeleteFromForm(static_cast<W_FORM *>(psCurr), id, &sNewContext)) return TRUE;
           }
           psPrev = psCurr;
         }
@@ -531,7 +495,7 @@ BOOL widgDeleteFromForm(W_FORM* psForm, UDWORD id, W_CONTEXT* psContext)
   }
   else
   {
-    
+
     /* Delete from a normal form */
     if (psForm->psWidgets && psForm->psWidgets->id == id)
     {
@@ -556,13 +520,12 @@ BOOL widgDeleteFromForm(W_FORM* psForm, UDWORD id, W_CONTEXT* psContext)
       {
         /* Recurse down to other form */
         sNewContext.psScreen = psContext->psScreen;
-        sNewContext.psForm = (W_FORM*)psCurr;
+        sNewContext.psForm = static_cast<W_FORM *>(psCurr);
         sNewContext.xOffset = psContext->xOffset - psCurr->x;
         sNewContext.yOffset = psContext->yOffset - psCurr->y;
         sNewContext.mx = psContext->mx - psCurr->x;
         sNewContext.my = psContext->my - psCurr->y;
-        if (widgDeleteFromForm((W_FORM*)psCurr, id, &sNewContext))
-          return TRUE;
+        if (widgDeleteFromForm(static_cast<W_FORM *>(psCurr), id, &sNewContext)) return TRUE;
       }
       psPrev = psCurr;
     }
@@ -572,29 +535,27 @@ BOOL widgDeleteFromForm(W_FORM* psForm, UDWORD id, W_CONTEXT* psContext)
 }
 
 /* Delete a widget from the screen */
-void widgDelete(W_SCREEN* psScreen, UDWORD id)
+void widgDelete(W_SCREEN *psScreen, UDWORD id)
 {
   W_CONTEXT sContext;
 
-  
   /* Clear the keyboard focus if necessary */
-  if ((psScreen->psFocus != nullptr) && (psScreen->psFocus->id == id))
-    screenClearFocus(psScreen);
+  if ((psScreen->psFocus != nullptr) && (psScreen->psFocus->id == id)) screenClearFocus(psScreen);
 
   /* Set up the initial context */
   sContext.psScreen = psScreen;
-  sContext.psForm = (W_FORM*)psScreen->psForm;
+  sContext.psForm = static_cast<W_FORM *>(psScreen->psForm);
   sContext.xOffset = 0;
   sContext.yOffset = 0;
   sContext.mx = mouseX();
   sContext.my = mouseY();
-  (void)widgDeleteFromForm((W_FORM*)psScreen->psForm, id, &sContext);
+  (void) widgDeleteFromForm(static_cast<W_FORM *>(psScreen->psForm), id, &sContext);
 }
 
 /* Initialize a form and all it's widgets */
-static void widgStartForm(W_FORM* psForm)
+static void widgStartForm(W_FORM *psForm)
 {
-  WIDGET* psCurr;
+  WIDGET *psCurr;
   W_FORMGETALL sGetAll;
 
   /* Initialize this form */
@@ -608,22 +569,22 @@ static void widgStartForm(W_FORM* psForm)
     switch (psCurr->type)
     {
       case WIDG_FORM:
-        widgStartForm((W_FORM*)psCurr);
+        widgStartForm(static_cast<W_FORM *>(psCurr));
         break;
       case WIDG_LABEL:
         break;
       case WIDG_BUTTON:
-        buttonInitialize((W_BUTTON*)psCurr);
+        buttonInitialize(static_cast<W_BUTTON *>(psCurr));
         break;
       case WIDG_EDITBOX:
-        editBoxInitialize((W_EDITBOX*)psCurr);
+        editBoxInitialize(static_cast<W_EDITBOX *>(psCurr));
         break;
       case WIDG_BARGRAPH:
         break;
       case WIDG_SLIDER:
-        sliderInitialize((W_SLIDER*)psCurr);
+        sliderInitialize(static_cast<W_SLIDER *>(psCurr));
         break;
-      default: ASSERT_TEXT(FALSE,"widgStartScreen: Unknown widget type");
+      default: ASSERT_TEXT(FALSE, "widgStartScreen: Unknown widget type");
         break;
     }
 
@@ -635,24 +596,23 @@ static void widgStartForm(W_FORM* psForm)
 }
 
 /* Initialize the set of widgets that make up a screen */
-void widgStartScreen(W_SCREEN* psScreen)
+void widgStartScreen(W_SCREEN *psScreen)
 {
   psScreen->psFocus = nullptr;
-  widgStartForm((W_FORM*)psScreen->psForm);
+  widgStartForm(static_cast<W_FORM *>(psScreen->psForm));
 }
 
 /* Clean up after a screen has been run */
-void widgEndScreen(W_SCREEN* psScreen) { (void)psScreen; }
+void widgEndScreen(W_SCREEN *psScreen) { (void) psScreen; }
 
 /* Find a widget on a form from it's id number */
-static WIDGET* widgFormGetFromID(W_FORM* psForm, UDWORD id)
+static WIDGET *widgFormGetFromID(W_FORM *psForm, UDWORD id)
 {
-  WIDGET* psCurr,* psFound;
+  WIDGET *psCurr, *psFound;
   W_FORMGETALL sGetAll;
 
   /* See if the form matches the ID */
-  if (psForm->id == id)
-    return (WIDGET*)psForm;
+  if (psForm->id == id) return psForm;
 
   /* Now search the widgets on the form */
   psFound = nullptr;
@@ -660,10 +620,8 @@ static WIDGET* widgFormGetFromID(W_FORM* psForm, UDWORD id)
   psCurr = formGetAllWidgets(&sGetAll);
   while (psCurr && !psFound)
   {
-    if (psCurr->id == id)
-      psFound = psCurr;
-    else if (psCurr->type == WIDG_FORM)
-      psFound = widgFormGetFromID((W_FORM*)psCurr, id);
+    if (psCurr->id == id) psFound = psCurr;
+    else if (psCurr->type == WIDG_FORM) psFound = widgFormGetFromID(static_cast<W_FORM *>(psCurr), id);
 
     psCurr = psCurr->psNext;
     if (!psCurr)
@@ -675,36 +633,30 @@ static WIDGET* widgFormGetFromID(W_FORM* psForm, UDWORD id)
 }
 
 /* Find a widget in a screen from its ID number */
-WIDGET* widgGetFromID(W_SCREEN* psScreen, UDWORD id)
-{
-  
-  return widgFormGetFromID((W_FORM*)psScreen->psForm, id);
-}
+WIDGET *widgGetFromID(W_SCREEN *psScreen, UDWORD id) { return widgFormGetFromID(static_cast<W_FORM *>(psScreen->psForm), id); }
 
 /* Hide a widget */
-void widgHide(W_SCREEN* psScreen, UDWORD id)
+void widgHide(W_SCREEN *psScreen, UDWORD id)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
   psWidget = widgGetFromID(psScreen, id);
-    if (psWidget)
-    psWidget->style |= WIDG_HIDDEN;
+  if (psWidget) psWidget->style |= WIDG_HIDDEN;
 }
 
 /* Reveal a widget */
-void widgReveal(W_SCREEN* psScreen, UDWORD id)
+void widgReveal(W_SCREEN *psScreen, UDWORD id)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
   psWidget = widgGetFromID(psScreen, id);
-    if (psWidget)
-    psWidget->style &= ~WIDG_HIDDEN;
+  if (psWidget) psWidget->style &= ~WIDG_HIDDEN;
 }
 
 /* Get the current position of a widget */
-void widgGetPos(W_SCREEN* psScreen, UDWORD id, SWORD* pX, SWORD* pY)
+void widgGetPos(W_SCREEN *psScreen, UDWORD id, SWORD *pX, SWORD *pY)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
   /* Find the widget */
   psWidget = widgGetFromID(psScreen, id);
@@ -722,247 +674,218 @@ void widgGetPos(W_SCREEN* psScreen, UDWORD id, SWORD* pX, SWORD* pY)
 }
 
 /* Return the ID of the widget the mouse was over this frame */
-UDWORD widgGetMouseOver(W_SCREEN* psScreen)
+UDWORD widgGetMouseOver(W_SCREEN *psScreen)
 {
   /* Don't actually need the screen parameter at the moment - but it might be
      handy if psMouseOverWidget needs to stop being a static and moves into
      the screen structure */
-  (void)psScreen;
+  (void) psScreen;
 
-  if (psMouseOverWidget == nullptr)
-    return 0;
+  if (psMouseOverWidget == nullptr) return 0;
 
   return psMouseOverWidget->id;
 }
 
 /* Return the user data for a widget */
-void* widgGetUserData(W_SCREEN* psScreen, UDWORD id)
+void *widgGetUserData(W_SCREEN *psScreen, UDWORD id)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
   psWidget = widgGetFromID(psScreen, id);
-  if (psWidget)
-    return psWidget->pUserData;
+  if (psWidget) return psWidget->pUserData;
 
   return nullptr;
 }
 
 /* Return the user data for a widget */
-UDWORD widgGetUserData2(W_SCREEN* psScreen, UDWORD id)
+UDWORD widgGetUserData2(W_SCREEN *psScreen, UDWORD id)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
   psWidget = widgGetFromID(psScreen, id);
-  if (psWidget)
-    return psWidget->UserData;
+  if (psWidget) return psWidget->UserData;
 
   return 0;
 }
 
 /* Set user data for a widget */
-void widgSetUserData(W_SCREEN* psScreen, UDWORD id, void* UserData)
+void widgSetUserData(W_SCREEN *psScreen, UDWORD id, void *UserData)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
   psWidget = widgGetFromID(psScreen, id);
-  if (psWidget)
-    psWidget->pUserData = UserData;
+  if (psWidget) psWidget->pUserData = UserData;
 }
 
 /* Set user data for a widget */
-void widgSetUserData2(W_SCREEN* psScreen, UDWORD id, UDWORD UserData)
+void widgSetUserData2(W_SCREEN *psScreen, UDWORD id, UDWORD UserData)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
   psWidget = widgGetFromID(psScreen, id);
-  if (psWidget)
-    psWidget->UserData = UserData;
+  if (psWidget) psWidget->UserData = UserData;
 }
 
 /* Return the user data for the returned widget */
-void* widgGetLastUserData(W_SCREEN* psScreen)
+void *widgGetLastUserData(W_SCREEN *psScreen)
 {
   /* Don't actually need the screen parameter at the moment - but it might be
      handy if psRetWidget needs to stop being a static and moves into
      the screen structure */
-  (void)psScreen;
+  (void) psScreen;
 
-  if (psRetWidget)
-    return psRetWidget->pUserData;
+  if (psRetWidget) return psRetWidget->pUserData;
 
   return nullptr;
 }
 
 /* Set tip string for a widget */
-void widgSetTip(W_SCREEN* psScreen, UDWORD id, char* pTip)
+void widgSetTip(W_SCREEN *psScreen, UDWORD id, char *pTip)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
   psWidget = widgGetFromID(psScreen, id);
   if (psWidget)
+  {
     switch (psWidget->type)
     {
       case WIDG_FORM:
-        if (psWidget->style & WFORM_CLICKABLE)
-          ((W_CLICKFORM*)psWidget)->pTip = pTip;
-        else if (psWidget->style & WFORM_TABBED)
-          Fatal("widgSetTip: tabbed forms do not have a tip");
-        else
-          Fatal("widgSetTip: plain forms do not have a tip");
+        if (psWidget->style & WFORM_CLICKABLE) static_cast<W_CLICKFORM *>(psWidget)->pTip = pTip;
+        else if (psWidget->style & WFORM_TABBED) Fatal("widgSetTip: tabbed forms do not have a tip");
+        else Fatal("widgSetTip: plain forms do not have a tip");
         break;
 
       case WIDG_LABEL:
-        ((W_LABEL*)psWidget)->pTip = pTip;
+        static_cast<W_LABEL *>(psWidget)->pTip = pTip;
         break;
 
       case WIDG_BUTTON:
-        ((W_BUTTON*)psWidget)->pTip = pTip;
+        static_cast<W_BUTTON *>(psWidget)->pTip = pTip;
         break;
 
       case WIDG_BARGRAPH:
-        ((W_BARGRAPH*)psWidget)->pTip = pTip;
+        static_cast<W_BARGRAPH *>(psWidget)->pTip = pTip;
         break;
 
       case WIDG_SLIDER:
-        ((W_SLIDER*)psWidget)->pTip = pTip;
+        static_cast<W_SLIDER *>(psWidget)->pTip = pTip;
         break;
 
-      case WIDG_EDITBOX: Fatal("widgSetTip: edit boxes do not have a tip");
+      case WIDG_EDITBOX:
+        Fatal("widgSetTip: edit boxes do not have a tip");
         break;
 
-      default: ASSERT_TEXT(FALSE,"widgSetTip: Unknown widget type");
+      default: ASSERT_TEXT(FALSE, "widgSetTip: Unknown widget type");
         break;
     }
+  }
 }
 
 /* Return which key was used to press the last returned widget */
-UDWORD widgGetButtonKey(W_SCREEN* psScreen)
+UDWORD widgGetButtonKey(W_SCREEN *psScreen)
 {
   /* Don't actually need the screen parameter at the moment - but it might be
      handy if released needs to stop being a static and moves into
      the screen structure */
-  (void)psScreen;
+  (void) psScreen;
 
   return released;
 }
 
 /* Get a button or clickable form's state */
-UDWORD widgGetButtonState(W_SCREEN* psScreen, UDWORD id)
+UDWORD widgGetButtonState(W_SCREEN *psScreen, UDWORD id)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
   /* Get the button */
   psWidget = widgGetFromID(psScreen, id);
-  if (psWidget == nullptr)
-    Fatal("widgGetButtonState: Couldn't find button/click form from ID");
-  else if (psWidget->type == WIDG_BUTTON)
-    return buttonGetState((W_BUTTON*)psWidget);
-  else if ((psWidget->type == WIDG_FORM) && (psWidget->style & WFORM_CLICKABLE))
-    return formGetClickState((W_CLICKFORM*)psWidget);
-  else
-  {
-    Fatal("widgGetButtonState: Couldn't find button/click form from ID");
-    return 0;
-  }
-  return 0;
+  if (psWidget == nullptr) Fatal("widgGetButtonState: Couldn't find button/click form from ID");
+  if (psWidget->type == WIDG_BUTTON) return buttonGetState(static_cast<W_BUTTON *>(psWidget));
+  if ((psWidget->type == WIDG_FORM) && (psWidget->style & WFORM_CLICKABLE)) return formGetClickState(static_cast<W_CLICKFORM *>(psWidget));
+  Fatal("widgGetButtonState: Couldn't find button/click form from ID");
 }
 
-void widgSetButtonFlash(W_SCREEN* psScreen, UDWORD id)
+void widgSetButtonFlash(W_SCREEN *psScreen, UDWORD id)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
   /* Get the button */
   psWidget = widgGetFromID(psScreen, id);
-  if (psWidget == nullptr)
-    Fatal("widgSetButtonFlash: Couldn't find button/click form from ID");
-  else if (psWidget->type == WIDG_BUTTON)
-    buttonSetFlash((W_BUTTON*)psWidget);
-  else if ((psWidget->type == WIDG_FORM) && (psWidget->style & WFORM_CLICKABLE))
-    formSetFlash((W_FORM*)psWidget);
-  else if ((psWidget->type == WIDG_EDITBOX))
-  {
-    //		editBoxSetState((W_EDITBOX *)psWidget, state);
-  }
-  else
-    Fatal("widgSetButtonFlash: Couldn't find button/click form from ID");
+  if (psWidget == nullptr) Fatal("widgSetButtonFlash: Couldn't find button/click form from ID");
+  if (psWidget->type == WIDG_BUTTON) buttonSetFlash(static_cast<W_BUTTON *>(psWidget));
+  else if ((psWidget->type == WIDG_FORM) && (psWidget->style & WFORM_CLICKABLE)) formSetFlash(static_cast<W_FORM *>(psWidget));
+  else if (psWidget->type != WIDG_EDITBOX) Fatal("widgSetButtonFlash: Couldn't find button/click form from ID");
 }
 
-void formClearFlash(W_FORM* psWidget);
+void formClearFlash(W_FORM *psWidget);
 
-void widgClearButtonFlash(W_SCREEN* psScreen, UDWORD id)
+void widgClearButtonFlash(W_SCREEN *psScreen, UDWORD id)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
   /* Get the button */
   psWidget = widgGetFromID(psScreen, id);
-  if (psWidget == nullptr)
-    Fatal("widgSetButtonFlash: Couldn't find button/click form from ID");
-  else if (psWidget->type == WIDG_BUTTON)
-    buttonClearFlash((W_BUTTON*)psWidget);
-  else if ((psWidget->type == WIDG_FORM) && (psWidget->style & WFORM_CLICKABLE))
-    formClearFlash((W_FORM*)psWidget);
-  else if ((psWidget->type == WIDG_EDITBOX)) { }
-  else
-    Fatal("widgClearButtonFlash: Couldn't find button/click form from ID");
+  if (psWidget == nullptr) Fatal("widgSetButtonFlash: Couldn't find button/click form from ID");
+  if (psWidget->type == WIDG_BUTTON) buttonClearFlash(static_cast<W_BUTTON *>(psWidget));
+  else if ((psWidget->type == WIDG_FORM) && (psWidget->style & WFORM_CLICKABLE)) formClearFlash(static_cast<W_FORM *>(psWidget));
+  else if ((psWidget->type == WIDG_EDITBOX)) {}
+  else Fatal("widgClearButtonFlash: Couldn't find button/click form from ID");
 }
 
 /* Set a button or clickable form's state */
-void widgSetButtonState(W_SCREEN* psScreen, UDWORD id, UDWORD state)
+void widgSetButtonState(W_SCREEN *psScreen, UDWORD id, UDWORD state)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
   /* Get the button */
   psWidget = widgGetFromID(psScreen, id);
-  if (psWidget == nullptr)
-    Fatal("widgSetButtonState: Couldn't find button/click form from ID");
-  else if (psWidget->type == WIDG_BUTTON)
-    buttonSetState((W_BUTTON*)psWidget, state);
-  else if ((psWidget->type == WIDG_FORM) && (psWidget->style & WFORM_CLICKABLE))
-    formSetClickState((W_CLICKFORM*)psWidget, state);
-  else if ((psWidget->type == WIDG_EDITBOX))
-    editBoxSetState((W_EDITBOX*)psWidget, state);
-  else
-    Fatal("widgSetButtonState: Couldn't find button/click form from ID");
+  if (psWidget == nullptr) Fatal("widgSetButtonState: Couldn't find button/click form from ID");
+  if (psWidget->type == WIDG_BUTTON) buttonSetState(static_cast<W_BUTTON *>(psWidget), state);
+  else if ((psWidget->type == WIDG_FORM) && (psWidget->style & WFORM_CLICKABLE)) formSetClickState(static_cast<W_CLICKFORM *>(psWidget), state);
+  else if ((psWidget->type == WIDG_EDITBOX)) editBoxSetState(static_cast<W_EDITBOX *>(psWidget), state);
+  else Fatal("widgSetButtonState: Couldn't find button/click form from ID");
 }
 
 /* Return a pointer to a buffer containing the current string of a widget.
  * NOTE: The string must be copied out of the buffer
  */
-char* widgGetString(W_SCREEN* psScreen, UDWORD id)
+char *widgGetString(W_SCREEN *psScreen, UDWORD id)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
-  
   /* Get the widget */
   psWidget = widgGetFromID(psScreen, id);
   if (psWidget != nullptr)
+  {
     switch (psWidget->type)
     {
-      case WIDG_FORM: Fatal("widgGetString: Forms do not have a string");
+      case WIDG_FORM:
+        Fatal("widgGetString: Forms do not have a string");
         aStringRetBuffer[0] = 0;
         break;
       case WIDG_LABEL:
-        strcpy(aStringRetBuffer, ((W_LABEL*)psWidget)->aText);
+        strcpy(aStringRetBuffer, static_cast<W_LABEL *>(psWidget)->aText);
         break;
       case WIDG_BUTTON:
-        if (((W_BUTTON*)psWidget)->pText)
-          strcpy(aStringRetBuffer, ((W_BUTTON*)psWidget)->pText);
-        else
-          aStringRetBuffer[0] = 0;
+        if (static_cast<W_BUTTON *>(psWidget)->pText) strcpy(aStringRetBuffer, static_cast<W_BUTTON *>(psWidget)->pText);
+        else aStringRetBuffer[0] = 0;
         break;
       case WIDG_EDITBOX:
-        strcpy(aStringRetBuffer, ((W_EDITBOX*)psWidget)->aText);
+        strcpy(aStringRetBuffer, static_cast<W_EDITBOX *>(psWidget)->aText);
         break;
-      case WIDG_BARGRAPH: Fatal("widgGetString: Bar Graphs do not have a string");
+      case WIDG_BARGRAPH:
+        Fatal("widgGetString: Bar Graphs do not have a string");
         aStringRetBuffer[0] = 0;
         break;
-      case WIDG_SLIDER: Fatal("widgGetString: Sliders do not have a string");
+      case WIDG_SLIDER:
+        Fatal("widgGetString: Sliders do not have a string");
         aStringRetBuffer[0] = 0;
         break;
-      default: ASSERT_TEXT(FALSE,"widgGetString: Unknown widget type");
+      default: ASSERT_TEXT(FALSE, "widgGetString: Unknown widget type");
         aStringRetBuffer[0] = 0;
         break;
     }
+  }
   else
   {
     Fatal("widgGetString: couldn't get widget from id");
@@ -973,44 +896,46 @@ char* widgGetString(W_SCREEN* psScreen, UDWORD id)
 }
 
 /* Set the text in a widget */
-void widgSetString(W_SCREEN* psScreen, UDWORD id, const char* pText)
+void widgSetString(W_SCREEN *psScreen, UDWORD id, const char *pText)
 {
-  WIDGET* psWidget;
+  WIDGET *psWidget;
 
-  
   /* Get the widget */
   psWidget = widgGetFromID(psScreen, id);
   if (psWidget != nullptr)
+  {
     switch (psWidget->type)
     {
-      case WIDG_FORM: Fatal("widgSetString: forms do not have a string");
+      case WIDG_FORM:
+        Fatal("widgSetString: forms do not have a string");
         break;
       case WIDG_LABEL:
-        widgCopyString(((W_LABEL*)psWidget)->aText, pText);
+        widgCopyString(static_cast<W_LABEL *>(psWidget)->aText, pText);
         break;
       case WIDG_BUTTON:
-        ((W_BUTTON*)psWidget)->pText = pText;
+        static_cast<W_BUTTON *>(psWidget)->pText = pText;
         break;
       case WIDG_EDITBOX:
-        if (psScreen->psFocus == psWidget)
-          screenClearFocus(psScreen);
-        editBoxSetString((W_EDITBOX*)psWidget, pText);
+        if (psScreen->psFocus == psWidget) screenClearFocus(psScreen);
+        editBoxSetString(static_cast<W_EDITBOX *>(psWidget), pText);
         break;
-      case WIDG_BARGRAPH: Fatal("widgGetString: Bar graphs do not have a string");
+      case WIDG_BARGRAPH:
+        Fatal("widgGetString: Bar graphs do not have a string");
         break;
-      case WIDG_SLIDER: Fatal("widgGetString: Sliders do not have a string");
+      case WIDG_SLIDER:
+        Fatal("widgGetString: Sliders do not have a string");
         break;
-      default: ASSERT_TEXT(FALSE,"widgSetString: Unknown widget type");
+      default: ASSERT_TEXT(FALSE, "widgSetString: Unknown widget type");
         break;
     }
-  else
-    Fatal("widgSetString: couldn't get widget from id");
+  }
+  else Fatal("widgSetString: couldn't get widget from id");
 }
 
 /* Call any callbacks for the widgets on a form */
-static void widgProcessCallbacks(W_CONTEXT* psContext)
+static void widgProcessCallbacks(W_CONTEXT *psContext)
 {
-  WIDGET* psCurr;
+  WIDGET *psCurr;
   W_CONTEXT sFormContext, sWidgContext;
   SDWORD xOrigin, yOrigin;
   W_FORMGETALL sFormCtl;
@@ -1042,13 +967,12 @@ static void widgProcessCallbacks(W_CONTEXT* psContext)
             }*/
 
       /* Call the callback */
-      if (psCurr->callback)
-        psCurr->callback(psCurr, &sWidgContext);
+      if (psCurr->callback) psCurr->callback(psCurr, &sWidgContext);
 
       /* and then recurse */
       if (psCurr->type == WIDG_FORM)
       {
-        sFormContext.psForm = (W_FORM*)psCurr;
+        sFormContext.psForm = static_cast<W_FORM *>(psCurr);
         sFormContext.mx = sWidgContext.mx - psCurr->x;
         sFormContext.my = sWidgContext.my - psCurr->y;
         sFormContext.xOffset = sWidgContext.xOffset + psCurr->x;
@@ -1065,11 +989,11 @@ static void widgProcessCallbacks(W_CONTEXT* psContext)
 /* Process all the widgets on a form.
  * mx and my are the coords of the mouse relative to the form origin.
  */
-static void widgProcessForm(W_CONTEXT* psContext)
+static void widgProcessForm(W_CONTEXT *psContext)
 {
-  WIDGET* psCurr,* psOver;
+  WIDGET *psCurr, *psOver;
   SDWORD mx, my, omx, omy, xOffset, yOffset, xOrigin, yOrigin;
-  W_FORM* psForm;
+  W_FORM *psForm;
   W_CONTEXT sFormContext, sWidgContext;
 
   /* Note current form */
@@ -1104,13 +1028,12 @@ static void widgProcessForm(W_CONTEXT* psContext)
   for (psCurr = formGetWidgets(psForm); psCurr; psCurr = psCurr->psNext)
   {
     /* Skip any hidden widgets */
-    if (psCurr->style & WIDG_HIDDEN)
-      continue;
+    if (psCurr->style & WIDG_HIDDEN) continue;
 
     if (psCurr->type == WIDG_FORM)
     {
       /* Found a sub form, so set up the context */
-      sFormContext.psForm = (W_FORM*)psCurr;
+      sFormContext.psForm = static_cast<W_FORM *>(psCurr);
       sFormContext.mx = mx - psCurr->x - xOrigin;
       sFormContext.my = my - psCurr->y - yOrigin;
       sFormContext.xOffset = xOffset + psCurr->x + xOrigin;
@@ -1135,14 +1058,12 @@ static void widgProcessForm(W_CONTEXT* psContext)
     for (psCurr = formGetWidgets(psForm); psCurr; psCurr = psCurr->psNext)
     {
       /* Skip any hidden widgets */
-      if (psCurr->style & WIDG_HIDDEN)
-        continue;
+      if (psCurr->style & WIDG_HIDDEN) continue;
 
       if (omx >= psCurr->x && omy >= psCurr->y && omx <= psCurr->x + psCurr->width && omy <= psCurr->y + psCurr->height)
       {
         /* Note the widget the mouse is over */
-        if (!psMouseOverWidget)
-          psMouseOverWidget = psCurr;
+        if (!psMouseOverWidget) psMouseOverWidget = psCurr;
         psOver = psCurr;
 
         /* Don't check the widgets if it is a clickable form */
@@ -1158,36 +1079,33 @@ static void widgProcessForm(W_CONTEXT* psContext)
       }
     }
     /* Note that the mouse is over this form */
-    if (!psMouseOverWidget)
-      psMouseOverWidget = (WIDGET*)psForm;
+    if (!psMouseOverWidget) psMouseOverWidget = static_cast<WIDGET *>(psForm);
 
     /* Only send the Clicked or Released messages if a widget didn't get the message */
     if (pressed != WKEY_NONE && (psOver == nullptr || (psForm->style & WFORM_CLICKABLE)))
       /* Tell the form it has been clicked */
-      widgClicked((WIDGET*)psForm, pressed, psContext);
+      widgClicked(psForm, pressed, psContext);
     if (released != WKEY_NONE && (psOver == nullptr || (psForm->style & WFORM_CLICKABLE)))
       /* Tell the form the mouse button has gone up */
-      widgReleased((WIDGET*)psForm, released, psContext);
+      widgReleased(psForm, released, psContext);
   }
 
   /* See if the mouse has moved onto or off a widget */
   if (psForm->psLastHiLite != psOver)
   {
-    if (psOver != nullptr)
-      widgHiLite(psOver, &sWidgContext);
-    if (psForm->psLastHiLite != nullptr)
-      widgHiLiteLost(psForm->psLastHiLite, &sWidgContext);
+    if (psOver != nullptr) widgHiLite(psOver, &sWidgContext);
+    if (psForm->psLastHiLite != nullptr) widgHiLiteLost(psForm->psLastHiLite, &sWidgContext);
     psForm->psLastHiLite = psOver;
   }
 
   /* Run this form */
-  widgRun((WIDGET*)psForm, psContext);
+  widgRun(psForm, psContext);
 }
 
 /* Execute a set of widgets for one cycle.
  * Return the id of the widget that was activated, or 0 for none.
  */
-UDWORD widgRunScreen(W_SCREEN* psScreen)
+UDWORD widgRunScreen(W_SCREEN *psScreen)
 {
   W_CONTEXT sContext;
   UDWORD returnID;
@@ -1198,19 +1116,15 @@ UDWORD widgRunScreen(W_SCREEN* psScreen)
   pressed = WKEY_NONE;
   if (getWidgetsStatus())
   {
-    if (mousePressed(MOUSE_LMB))
-      pressed = WKEY_PRIMARY;
-    else if (mousePressed(MOUSE_RMB))
-      pressed = WKEY_SECONDARY;
+    if (mousePressed(MOUSE_LMB)) pressed = WKEY_PRIMARY;
+    else if (mousePressed(MOUSE_RMB)) pressed = WKEY_SECONDARY;
     released = WKEY_NONE;
-    if (mouseReleased(MOUSE_LMB))
-      released = WKEY_PRIMARY;
-    else if (mouseReleased(MOUSE_RMB))
-      released = WKEY_SECONDARY;
+    if (mouseReleased(MOUSE_LMB)) released = WKEY_PRIMARY;
+    else if (mouseReleased(MOUSE_RMB)) released = WKEY_SECONDARY;
   }
   /* Initialize the context */
   sContext.psScreen = psScreen;
-  sContext.psForm = (W_FORM*)psScreen->psForm;
+  sContext.psForm = static_cast<W_FORM *>(psScreen->psForm);
   sContext.xOffset = 0;
   sContext.yOffset = 0;
   sContext.mx = mouseX();
@@ -1224,27 +1138,23 @@ UDWORD widgRunScreen(W_SCREEN* psScreen)
   widgProcessCallbacks(&sContext);
 
   /* Return the ID of a pressed button or finished edit box if any */
-  if (psRetWidget)
-    returnID = psRetWidget->id;
-  else
-    returnID = 0;
+  if (psRetWidget) returnID = psRetWidget->id;
+  else returnID = 0;
   return returnID;
 }
 
 /* Set the id number for widgRunScreen to return */
-void widgSetReturn(WIDGET* psWidget) { psRetWidget = psWidget; }
+void widgSetReturn(WIDGET *psWidget) { psRetWidget = psWidget; }
 
 /* Display the widgets on a form */
-static void _widgDisplayForm(W_FORM* psForm, UDWORD xOffset, UDWORD yOffset)
+static void _widgDisplayForm(W_FORM *psForm, UDWORD xOffset, UDWORD yOffset)
 {
-  WIDGET* psCurr;
+  WIDGET *psCurr;
   SDWORD xOrigin, yOrigin;
 
-
   /* Display the form */
-  psForm->display((WIDGET*)psForm, xOffset, yOffset, (UDWORD*)psForm->aColours);
-  if (psForm->disableChildren == TRUE)
-    return;
+  psForm->display(static_cast<WIDGET *>(psForm), xOffset, yOffset, (UDWORD *) psForm->aColours);
+  if (psForm->disableChildren == TRUE) return;
 
   /* Update the offset from the current form's position */
   formGetOrigin(psForm, &xOrigin, &yOrigin);
@@ -1253,56 +1163,49 @@ static void _widgDisplayForm(W_FORM* psForm, UDWORD xOffset, UDWORD yOffset)
 
   /* If this is a clickable form, the widgets on it have to move when it's down */
   if (!(psForm->style & WFORM_NOCLICKMOVE))
-    if ((psForm->style & WFORM_CLICKABLE) && (((W_CLICKFORM*)psForm)->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK)))
+  {
+    if ((psForm->style & WFORM_CLICKABLE) && (static_cast<W_CLICKFORM *>(psForm)->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK)))
     {
       xOffset += 1;
       yOffset += 1;
     }
+  }
 
   /* Display the widgets on the form */
   for (psCurr = formGetWidgets(psForm); psCurr; psCurr = psCurr->psNext)
   {
     /* Skip any hidden widgets */
-    if (psCurr->style & WIDG_HIDDEN)
-      continue;
+    if (psCurr->style & WIDG_HIDDEN) continue;
 
-    if (psCurr->type == WIDG_FORM)
-      widgDisplayForm((W_FORM*)psCurr, xOffset, yOffset);
-    else
-    {
-      psCurr->display(psCurr, xOffset, yOffset, (UDWORD*)psForm->aColours);
-    }
+    if (psCurr->type == WIDG_FORM) widgDisplayForm(static_cast<W_FORM *>(psCurr), xOffset, yOffset);
+    else psCurr->display(psCurr, xOffset, yOffset, (UDWORD *) psForm->aColours);
   }
 }
 
-static void widgDisplayForm(W_FORM* psForm, UDWORD xOffset, UDWORD yOffset)
-{
-  _widgDisplayForm(psForm, xOffset, yOffset);
-}
+static void widgDisplayForm(W_FORM *psForm, UDWORD xOffset, UDWORD yOffset) { _widgDisplayForm(psForm, xOffset, yOffset); }
 
 /* Display the screen's widgets in their current state
  * (Call after calling widgRunScreen, this allows the input
  *  processing to be seperated from the display of the widgets).
  */
-void widgDisplayScreen(W_SCREEN* psScreen)
+void widgDisplayScreen(W_SCREEN *psScreen)
 {
   /* Display the widgets */
-  widgDisplayForm((W_FORM*)psScreen->psForm, 0, 0);
+  widgDisplayForm(static_cast<W_FORM *>(psScreen->psForm), 0, 0);
 
   /* Display the tool tip if there is one */
   tipDisplay();
 }
 
 /* Set the keyboard focus for the screen */
-void screenSetFocus(W_SCREEN* psScreen, WIDGET* psWidget)
+void screenSetFocus(W_SCREEN *psScreen, WIDGET *psWidget)
 {
-  if (psScreen->psFocus != nullptr)
-    widgFocusLost(psScreen->psFocus);
+  if (psScreen->psFocus != nullptr) widgFocusLost(psScreen->psFocus);
   psScreen->psFocus = psWidget;
 }
 
 /* Clear the keyboard focus */
-void screenClearFocus(W_SCREEN* psScreen)
+void screenClearFocus(W_SCREEN *psScreen)
 {
   if (psScreen->psFocus != nullptr)
   {
@@ -1312,7 +1215,7 @@ void screenClearFocus(W_SCREEN* psScreen)
 }
 
 /* Call the correct function for loss of focus */
-void widgFocusLost(WIDGET* psWidget)
+void widgFocusLost(WIDGET *psWidget)
 {
   switch (psWidget->type)
   {
@@ -1323,149 +1226,149 @@ void widgFocusLost(WIDGET* psWidget)
     case WIDG_BUTTON:
       break;
     case WIDG_EDITBOX:
-      editBoxFocusLost((W_EDITBOX*)psWidget);
+      editBoxFocusLost(static_cast<W_EDITBOX *>(psWidget));
       break;
     case WIDG_BARGRAPH:
       break;
     case WIDG_SLIDER:
       break;
-    default: ASSERT_TEXT(FALSE,"widgFocusLost: Unknown widget type");
+    default: ASSERT_TEXT(FALSE, "widgFocusLost: Unknown widget type");
       break;
   }
 }
 
 /* Call the correct function for mouse over */
-void widgHiLite(WIDGET* psWidget, W_CONTEXT* psContext)
+void widgHiLite(WIDGET *psWidget, W_CONTEXT *psContext)
 {
-  (void)psContext;
+  (void) psContext;
   switch (psWidget->type)
   {
     case WIDG_FORM:
-      formHiLite((W_FORM*)psWidget, psContext);
+      formHiLite(static_cast<W_FORM *>(psWidget), psContext);
       break;
     case WIDG_LABEL:
-      labelHiLite((W_LABEL*)psWidget, psContext);
+      labelHiLite(static_cast<W_LABEL *>(psWidget), psContext);
       break;
     case WIDG_BUTTON:
-      buttonHiLite((W_BUTTON*)psWidget, psContext);
+      buttonHiLite(static_cast<W_BUTTON *>(psWidget), psContext);
       break;
     case WIDG_EDITBOX:
-      editBoxHiLite((W_EDITBOX*)psWidget);
+      editBoxHiLite(static_cast<W_EDITBOX *>(psWidget));
       break;
     case WIDG_BARGRAPH:
-      barGraphHiLite((W_BARGRAPH*)psWidget, psContext);
+      barGraphHiLite(static_cast<W_BARGRAPH *>(psWidget), psContext);
       break;
     case WIDG_SLIDER:
-      sliderHiLite((W_SLIDER*)psWidget);
+      sliderHiLite(static_cast<W_SLIDER *>(psWidget));
       break;
-    default: ASSERT_TEXT(FALSE,"widgHiLite: Unknown widget type");
+    default: ASSERT_TEXT(FALSE, "widgHiLite: Unknown widget type");
       break;
   }
 }
 
 /* Call the correct function for mouse moving off */
-void widgHiLiteLost(WIDGET* psWidget, W_CONTEXT* psContext)
+void widgHiLiteLost(WIDGET *psWidget, W_CONTEXT *psContext)
 {
-  (void)psContext;
+  (void) psContext;
   switch (psWidget->type)
   {
     case WIDG_FORM:
-      formHiLiteLost((W_FORM*)psWidget, psContext);
+      formHiLiteLost(static_cast<W_FORM *>(psWidget), psContext);
       break;
     case WIDG_LABEL:
-      labelHiLiteLost((W_LABEL*)psWidget);
+      labelHiLiteLost(static_cast<W_LABEL *>(psWidget));
       break;
     case WIDG_BUTTON:
-      buttonHiLiteLost((W_BUTTON*)psWidget);
+      buttonHiLiteLost(static_cast<W_BUTTON *>(psWidget));
       break;
     case WIDG_EDITBOX:
-      editBoxHiLiteLost((W_EDITBOX*)psWidget);
+      editBoxHiLiteLost(static_cast<W_EDITBOX *>(psWidget));
       break;
     case WIDG_BARGRAPH:
-      barGraphHiLiteLost((W_BARGRAPH*)psWidget);
+      barGraphHiLiteLost(static_cast<W_BARGRAPH *>(psWidget));
       break;
     case WIDG_SLIDER:
-      sliderHiLiteLost((W_SLIDER*)psWidget);
+      sliderHiLiteLost(static_cast<W_SLIDER *>(psWidget));
       break;
-    default: ASSERT_TEXT(FALSE,"widgHiLiteLost: Unknown widget type");
+    default: ASSERT_TEXT(FALSE, "widgHiLiteLost: Unknown widget type");
       break;
   }
 }
 
 /* Call the correct function for mouse pressed */
-static void widgClicked(WIDGET* psWidget, UDWORD key, W_CONTEXT* psContext)
+static void widgClicked(WIDGET *psWidget, UDWORD key, W_CONTEXT *psContext)
 {
   switch (psWidget->type)
   {
     case WIDG_FORM:
-      formClicked((W_FORM*)psWidget, key);
+      formClicked(static_cast<W_FORM *>(psWidget), key);
       break;
     case WIDG_LABEL:
       break;
     case WIDG_BUTTON:
-      buttonClicked((W_BUTTON*)psWidget, key);
+      buttonClicked(static_cast<W_BUTTON *>(psWidget), key);
       break;
     case WIDG_EDITBOX:
-      editBoxClicked((W_EDITBOX*)psWidget, psContext);
+      editBoxClicked(static_cast<W_EDITBOX *>(psWidget), psContext);
       break;
     case WIDG_BARGRAPH:
       break;
     case WIDG_SLIDER:
-      sliderClicked((W_SLIDER*)psWidget, psContext);
+      sliderClicked(static_cast<W_SLIDER *>(psWidget), psContext);
       break;
-    default: ASSERT_TEXT(FALSE,"widgClicked: Unknown widget type");
+    default: ASSERT_TEXT(FALSE, "widgClicked: Unknown widget type");
       break;
   }
 }
 
 /* Call the correct function for mouse released */
-static void widgReleased(WIDGET* psWidget, UDWORD key, W_CONTEXT* psContext)
+static void widgReleased(WIDGET *psWidget, UDWORD key, W_CONTEXT *psContext)
 {
   switch (psWidget->type)
   {
     case WIDG_FORM:
-      formReleased((W_FORM*)psWidget, key, psContext);
+      formReleased(static_cast<W_FORM *>(psWidget), key, psContext);
       break;
     case WIDG_LABEL:
       break;
     case WIDG_BUTTON:
-      buttonReleased((W_BUTTON*)psWidget, key);
+      buttonReleased(static_cast<W_BUTTON *>(psWidget), key);
       break;
     case WIDG_EDITBOX:
-      editBoxReleased((W_EDITBOX*)psWidget);
+      editBoxReleased(static_cast<W_EDITBOX *>(psWidget));
       break;
     case WIDG_BARGRAPH:
       break;
     case WIDG_SLIDER:
-      sliderReleased((W_SLIDER*)psWidget);
+      sliderReleased(static_cast<W_SLIDER *>(psWidget));
       break;
-    default: ASSERT_TEXT(FALSE,"widgReleased: Unknown widget type");
+    default: ASSERT_TEXT(FALSE, "widgReleased: Unknown widget type");
       break;
   }
 }
 
 /* Call the correct function to run a widget */
-static void widgRun(WIDGET* psWidget, W_CONTEXT* psContext)
+static void widgRun(WIDGET *psWidget, W_CONTEXT *psContext)
 {
   switch (psWidget->type)
   {
     case WIDG_FORM:
-      formRun((W_FORM*)psWidget, psContext);
+      formRun(static_cast<W_FORM *>(psWidget), psContext);
       break;
     case WIDG_LABEL:
       break;
     case WIDG_BUTTON:
-      buttonRun((W_BUTTON*)psWidget);
+      buttonRun(static_cast<W_BUTTON *>(psWidget));
       break;
     case WIDG_EDITBOX:
-      editBoxRun((W_EDITBOX*)psWidget, psContext);
+      editBoxRun(static_cast<W_EDITBOX *>(psWidget), psContext);
       break;
     case WIDG_BARGRAPH:
       break;
     case WIDG_SLIDER:
-      sliderRun((W_SLIDER*)psWidget, psContext);
+      sliderRun(static_cast<W_SLIDER *>(psWidget), psContext);
       break;
-    default: ASSERT_TEXT(FALSE,"widgRun: Unknown widget type");
+    default: ASSERT_TEXT(FALSE, "widgRun: Unknown widget type");
       break;
   }
 }
