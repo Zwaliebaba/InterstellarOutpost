@@ -25,15 +25,44 @@ for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct
 ```
 
 ## Memory Management
-**Legacy code** uses block heap – being migrated to modern C++:
-```cpp
-// LEGACY (existing code):
-memSetBlockHeap(psGameHeap);
-void* p = MALLOC(size);
-FREE(p);
-memSetBlockHeap(nullptr);
+**Current migration status** (as of 2025):
 
-// NEW CODE: prefer std::unique_ptr, std::vector, std::make_unique
+### Already Modern (✅ Complete)
+- **Game objects**: `DROID`, `STRUCTURE`, `FEATURE`, `FLAG_POSITION` use `new`/`delete` via the `NEW` macro
+  ```cpp
+  DROID* psDroid = NEW DROID();  // Debug: tracks file/line; Release: plain new
+  delete psDroid;
+  ```
+- **Supporting objects**: `DROID_GROUP`, `FORMATION` use `new(std::nothrow)` / `delete`
+- **Block heap removed**: `MALLOC`/`FREE` macros now directly call `malloc()`/`free()` (no custom heap)
+- **String resources**: `StrRes.cpp` uses `std::string` and `std::unordered_map`
+
+### In Migration (🔄 Active)
+- **Stats arrays**: `asBodyStats`, `asWeaponStats`, etc. still use `malloc()` via `ALLOC_STATS` macro
+  - **Target**: Convert to `std::vector<BODY_STATS>`, etc.
+- **Temporary buffers**: Scattered `malloc()`/`free()` in loading code (`Data.cpp`, `AStar.cpp`)
+  - **Target**: Convert to `std::vector<uint8_t>` or stack arrays
+- **Sound/Track arrays**: `g_apTrack` uses `malloc()` in `Track.cpp`
+  - **Target**: Convert to `std::vector<TRACK*>`
+
+### Deprecated (❌ Scheduled for Removal)
+- **Ptrlist system** (`Neuron/Ptrlist.cpp`): Uses mixed `malloc()`/`free()` and `new`/`delete`
+  - Will be replaced by `std::vector` or `std::list` in Phase C cleanup
+
+### New Code Guidelines
+```cpp
+// ✅ PREFERRED for new code:
+auto psDroid = std::make_unique<DROID>();
+std::vector<WEAPON_STATS> weapons;
+std::vector<uint8_t> buffer(size);
+
+// ⚠️ ACCEPTABLE for game objects (existing pattern):
+DROID* psDroid = NEW DROID();  // Will be modernized later
+delete psDroid;
+
+// ❌ AVOID:
+void* p = malloc(size);  // Legacy pattern
+free(p);
 ```
 
 ## Types & Conventions
@@ -95,14 +124,18 @@ DEBUG_ASSERT(condition, "message");      // Debug assertion
 ```
 
 ## Subsystems & Migration Status
-| Area | Key Files | Status |
-|------|-----------|--------|
-| AI/Orders | `AI.cpp`, `Order.cpp`, `CmdDroid.cpp` | Stable |
-| Pathfinding | `AStar.cpp`, `FPath.cpp`, `Gateway.cpp` | Stable |
-| Scripting | `LexYacc/*.y`, `Script*.cpp` | **Legacy** – will be replaced |
-| Rendering | `Renderer.h`, `DX9Backend.*` | **Migrating** to DX12 via `GraphicsCore.h` |
-| Networking | `Multi*.cpp`, `Net*.cpp` | **Replacing** DirectPlay with WinSock2 UDP |
-| Memory | `Mem.h`, `Block.h`, `Heap.h` | **Migrating** to modern C++ |
+| Area | Key Files | Status | Notes |
+|------|-----------|--------|-------|
+| **Memory Management** | `ObjMem.cpp`, `Stats.cpp` | 🔄 **Migrating** | Game objects use `new`/`delete`; stats arrays still use `malloc()` |
+| **AI/Orders** | `AI.cpp`, `Order.cpp`, `CmdDroid.cpp` | ✅ Stable | No migration needed |
+| **Pathfinding** | `AStar.cpp`, `FPath.cpp`, `Gateway.cpp` | ⚠️ Stable | Has 2 `malloc()` calls in `AStar.cpp` |
+| **Scripting** | `LexYacc/*.y`, `Script*.cpp` | ❌ **Legacy** | Will be replaced; don't modernize |
+| **Rendering** | `Renderer.h`, `DX9Backend.*` | 🔄 **Migrating** | DX9 → DX12 via `GraphicsCore.h` |
+| **Networking** | `Multi*.cpp`, `Net*.cpp` | 🔄 **Replacing** | DirectPlay → WinSock2 UDP |
+| **Containers** | `Ptrlist.cpp`, `HashTabl.*` | ❌ **Deprecated** | Scheduled for Phase C removal |
+| **String Resources** | `StrRes.cpp` | ✅ Modern | Uses `std::string`, `std::unordered_map` |
+
+**Legend**: ✅ Complete | 🔄 In Progress | ⚠️ Minor Issues | ❌ To Be Removed
 
 ## Migration Guidelines
 When writing **new code**, prefer:

@@ -1413,9 +1413,6 @@
     <None Include="Assets\WRF\Cam1\Cam1a\Struct.bjo">
       <Filter>Assets\WRF\Cam1\Cam1a</Filter>
     </None>
-    <None Include="Assets\WRF\Cam1\Cam1a\TagList.tag">
-      <Filter>Assets\WRF\Cam1\Cam1a</Filter>
-    </None>
     <None Include="Assets\WRF\Cam1\Cam1a\TTypes.ttp">
       <Filter>Assets\WRF\Cam1\Cam1a</Filter>
     </None>
@@ -1426,9 +1423,6 @@
       <Filter>Assets\WRF\Cam1\Cam1b</Filter>
     </None>
     <None Include="Assets\WRF\Cam1\Cam1b\Struct.bjo">
-      <Filter>Assets\WRF\Cam1\Cam1b</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam1\Cam1b\TagList.tag">
       <Filter>Assets\WRF\Cam1\Cam1b</Filter>
     </None>
     <None Include="Assets\WRF\Cam1\Cam1c\DInit.bjo">
@@ -1443,9 +1437,6 @@
     <None Include="Assets\WRF\Cam1\Cam1c\Struct.bjo">
       <Filter>Assets\WRF\Cam1\Cam1c</Filter>
     </None>
-    <None Include="Assets\WRF\Cam1\Cam1c\TagList.tag">
-      <Filter>Assets\WRF\Cam1\Cam1c</Filter>
-    </None>
     <None Include="Assets\WRF\Cam1\Cam1c\TTypes.ttp">
       <Filter>Assets\WRF\Cam1\Cam1c</Filter>
     </None>
@@ -1458,9 +1449,6 @@
     <None Include="Assets\WRF\Cam1\Cam1ca\Struct.bjo">
       <Filter>Assets\WRF\Cam1\Cam1ca</Filter>
     </None>
-    <None Include="Assets\WRF\Cam1\Cam1ca\TagList.tag">
-      <Filter>Assets\WRF\Cam1\Cam1ca</Filter>
-    </None>
     <None Include="Assets\WRF\Cam1\Sub1-D\DInit.bjo">
       <Filter>Assets\WRF\Cam1\Sub1-D</Filter>
     </None>
@@ -1471,9 +1459,6 @@
       <Filter>Assets\WRF\Cam1\Sub1-D</Filter>
     </None>
     <None Include="Assets\WRF\Cam1\Sub1-D\Struct.bjo">
-      <Filter>Assets\WRF\Cam1\Sub1-D</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam1\Sub1-D\TagList.tag">
       <Filter>Assets\WRF\Cam1\Sub1-D</Filter>
     </None>
     <None Include="Assets\WRF\Cam1\Sub1-D\TTypes.ttp">
@@ -1491,9 +1476,6 @@
     <None Include="Assets\WRF\Cam1\Sub1-1\Struct.bjo">
       <Filter>Assets\WRF\Cam1\Sub1-1</Filter>
     </None>
-    <None Include="Assets\WRF\Cam1\Sub1-1\TagList.tag">
-      <Filter>Assets\WRF\Cam1\Sub1-1</Filter>
-    </None>
     <None Include="Assets\WRF\Cam1\Sub1-1\TTypes.ttp">
       <Filter>Assets\WRF\Cam1\Sub1-1</Filter>
     </None>
@@ -1507,9 +1489,6 @@
       <Filter>Assets\WRF\Cam1\Sub1-2</Filter>
     </None>
     <None Include="Assets\WRF\Cam1\Sub1-2\Struct.bjo">
-      <Filter>Assets\WRF\Cam1\Sub1-2</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam1\Sub1-2\TagList.tag">
       <Filter>Assets\WRF\Cam1\Sub1-2</Filter>
     </None>
     <None Include="Assets\WRF\Cam1\Sub1-2\TTypes.ttp">
@@ -1527,9 +1506,6 @@
     <None Include="Assets\WRF\Cam1\Sub1-3\Struct.bjo">
       <Filter>Assets\WRF\Cam1\Sub1-3</Filter>
     </None>
-    <None Include="Assets\WRF\Cam1\Sub1-3\TagList.tag">
-      <Filter>Assets\WRF\Cam1\Sub1-3</Filter>
-    </None>
     <None Include="Assets\WRF\Cam1\Sub1-3\TTypes.ttp">
       <Filter>Assets\WRF\Cam1\Sub1-3</Filter>
     </None>
@@ -1543,9 +1519,6 @@
       <Filter>Assets\WRF\Cam1\Sub1-4</Filter>
     </None>
     <None Include="Assets\WRF\Cam1\Sub1-4\Struct.bjo">
-      <Filter>Assets\WRF\Cam1\Sub1-4</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam1\Sub1-4\TagList.tag">
       <Filter>Assets\WRF\Cam1\Sub1-4</Filter>
     </None>
     <None Include="Assets\WRF\Cam1\Sub1-4\TTypes.ttp">
@@ -1563,9 +1536,6 @@
     <None Include="Assets\WRF\Cam1\Sub1-5\Struct.bjo">
       <Filter>Assets\WRF\Cam1\Sub1-5</Filter>
     </None>
-    <None Include="Assets\WRF\Cam1\Sub1-5\TagList.tag">
-      <Filter>Assets\WRF\Cam1\Sub1-5</Filter>
-    </None>
     <None Include="Assets\WRF\Cam1\Sub1-5\TTypes.ttp">
       <Filter>Assets\WRF\Cam1\Sub1-5</Filter>
     </None>
@@ -1579,9 +1549,6 @@
       <Filter>Assets\WRF\Cam1\Sub1-7</Filter>
     </None>
     <None Include="Assets\WRF\Cam1\Sub1-7\Struct.bjo">
-      <Filter>Assets\WRF\Cam1\Sub1-7</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam1\Sub1-7\TagList.tag">
       <Filter>Assets\WRF\Cam1\Sub1-7</Filter>
     </None>
     <None Include="Assets\WRF\Cam1\Sub1-7\TTypes.ttp">
@@ -1683,9 +1650,6 @@
     <None Include="Assets\WRF\Cam2\Cam2b\Struct.bjo">
       <Filter>Assets\WRF\Cam2\Cam2b</Filter>
     </None>
-    <None Include="Assets\WRF\Cam2\Cam2b\TagList.tag">
-      <Filter>Assets\WRF\Cam2\Cam2b</Filter>
-    </None>
     <None Include="Assets\WRF\Cam2\Cam2c\DInit.bjo">
       <Filter>Assets\WRF\Cam2\Cam2c</Filter>
     </None>
@@ -1693,9 +1657,6 @@
       <Filter>Assets\WRF\Cam2\Cam2c</Filter>
     </None>
     <None Include="Assets\WRF\Cam2\Cam2c\Struct.bjo">
-      <Filter>Assets\WRF\Cam2\Cam2c</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam2\Cam2c\TagList.tag">
       <Filter>Assets\WRF\Cam2\Cam2c</Filter>
     </None>
     <None Include="Assets\WRF\Cam2\Cam2Start\DInit.bjo">
@@ -1708,9 +1669,6 @@
       <Filter>Assets\WRF\Cam2\Cam2Start</Filter>
     </None>
     <None Include="Assets\WRF\Cam2\Cam2Start\Struct.bjo">
-      <Filter>Assets\WRF\Cam2\Cam2Start</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam2\Cam2Start\TagList.tag">
       <Filter>Assets\WRF\Cam2\Cam2Start</Filter>
     </None>
     <None Include="Assets\WRF\Cam2\Cam2Start\TTypes.ttp">
@@ -1728,9 +1686,6 @@
     <None Include="Assets\WRF\Cam2\Sub2-1\Struct.bjo">
       <Filter>Assets\WRF\Cam2\Sub2-1</Filter>
     </None>
-    <None Include="Assets\WRF\Cam2\Sub2-1\TagList.tag">
-      <Filter>Assets\WRF\Cam2\Sub2-1</Filter>
-    </None>
     <None Include="Assets\WRF\Cam2\Sub2-1\TTypes.ttp">
       <Filter>Assets\WRF\Cam2\Sub2-1</Filter>
     </None>
@@ -1744,9 +1699,6 @@
       <Filter>Assets\WRF\Cam2\Sub2-2</Filter>
     </None>
     <None Include="Assets\WRF\Cam2\Sub2-2\Struct.bjo">
-      <Filter>Assets\WRF\Cam2\Sub2-2</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam2\Sub2-2\TagList.tag">
       <Filter>Assets\WRF\Cam2\Sub2-2</Filter>
     </None>
     <None Include="Assets\WRF\Cam2\Sub2-2\TTypes.ttp">
@@ -1764,9 +1716,6 @@
     <None Include="Assets\WRF\Cam2\Sub2-5\Struct.bjo">
       <Filter>Assets\WRF\Cam2\Sub2-5</Filter>
     </None>
-    <None Include="Assets\WRF\Cam2\Sub2-5\TagList.tag">
-      <Filter>Assets\WRF\Cam2\Sub2-5</Filter>
-    </None>
     <None Include="Assets\WRF\Cam2\Sub2-5\TTypes.ttp">
       <Filter>Assets\WRF\Cam2\Sub2-5</Filter>
     </None>
@@ -1780,9 +1729,6 @@
       <Filter>Assets\WRF\Cam2\Sub2-6</Filter>
     </None>
     <None Include="Assets\WRF\Cam2\Sub2-6\Struct.bjo">
-      <Filter>Assets\WRF\Cam2\Sub2-6</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam2\Sub2-6\TagList.tag">
       <Filter>Assets\WRF\Cam2\Sub2-6</Filter>
     </None>
     <None Include="Assets\WRF\Cam2\Sub2-6\TTypes.ttp">
@@ -1800,9 +1746,6 @@
     <None Include="Assets\WRF\Cam2\Sub2-7\Struct.bjo">
       <Filter>Assets\WRF\Cam2\Sub2-7</Filter>
     </None>
-    <None Include="Assets\WRF\Cam2\Sub2-7\TagList.tag">
-      <Filter>Assets\WRF\Cam2\Sub2-7</Filter>
-    </None>
     <None Include="Assets\WRF\Cam2\Sub2-7\TTypes.ttp">
       <Filter>Assets\WRF\Cam2\Sub2-7</Filter>
     </None>
@@ -1818,9 +1761,6 @@
     <None Include="Assets\WRF\Cam2\Sub2-8\Struct.bjo">
       <Filter>Assets\WRF\Cam2\Sub2-8</Filter>
     </None>
-    <None Include="Assets\WRF\Cam2\Sub2-8\TagList.tag">
-      <Filter>Assets\WRF\Cam2\Sub2-8</Filter>
-    </None>
     <None Include="Assets\WRF\Cam2\Sub2-8\TTypes.ttp">
       <Filter>Assets\WRF\Cam2\Sub2-8</Filter>
     </None>
@@ -1834,9 +1774,6 @@
       <Filter>Assets\WRF\Cam2\Sub2-D</Filter>
     </None>
     <None Include="Assets\WRF\Cam2\Sub2-D\Struct.bjo">
-      <Filter>Assets\WRF\Cam2\Sub2-D</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam2\Sub2-D\TagList.tag">
       <Filter>Assets\WRF\Cam2\Sub2-D</Filter>
     </None>
     <None Include="Assets\WRF\Cam2\Sub2-D\TTypes.ttp">
@@ -1932,9 +1869,6 @@
     <None Include="Assets\WRF\Cam3\Cam3-4\Struct.bjo">
       <Filter>Assets\WRF\Cam3\Cam3-4</Filter>
     </None>
-    <None Include="Assets\WRF\Cam3\Cam3-4\TagList.tag">
-      <Filter>Assets\WRF\Cam3\Cam3-4</Filter>
-    </None>
     <None Include="Assets\WRF\Cam3\Cam3-4\TTypes.ttp">
       <Filter>Assets\WRF\Cam3\Cam3-4</Filter>
     </None>
@@ -1950,9 +1884,6 @@
     <None Include="Assets\WRF\Cam3\Cam3a\Struct.bjo">
       <Filter>Assets\WRF\Cam3\Cam3a</Filter>
     </None>
-    <None Include="Assets\WRF\Cam3\Cam3a\TagList.tag">
-      <Filter>Assets\WRF\Cam3\Cam3a</Filter>
-    </None>
     <None Include="Assets\WRF\Cam3\Cam3a\TTypes.ttp">
       <Filter>Assets\WRF\Cam3\Cam3a</Filter>
     </None>
@@ -1965,9 +1896,6 @@
     <None Include="Assets\WRF\Cam3\Cam3a-b\Struct.bjo">
       <Filter>Assets\WRF\Cam3\Cam3a-b</Filter>
     </None>
-    <None Include="Assets\WRF\Cam3\Cam3a-b\TagList.tag">
-      <Filter>Assets\WRF\Cam3\Cam3a-b</Filter>
-    </None>
     <None Include="Assets\WRF\Cam3\Cam3ad\DInit.bjo">
       <Filter>Assets\WRF\Cam3\Cam3ad</Filter>
     </None>
@@ -1975,9 +1903,6 @@
       <Filter>Assets\WRF\Cam3\Cam3ad</Filter>
     </None>
     <None Include="Assets\WRF\Cam3\Cam3ad\Struct.bjo">
-      <Filter>Assets\WRF\Cam3\Cam3ad</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam3\Cam3ad\TagList.tag">
       <Filter>Assets\WRF\Cam3\Cam3ad</Filter>
     </None>
     <None Include="Assets\WRF\Cam3\Cam3b\DInit.bjo">
@@ -1992,9 +1917,6 @@
     <None Include="Assets\WRF\Cam3\Cam3b\Struct.bjo">
       <Filter>Assets\WRF\Cam3\Cam3b</Filter>
     </None>
-    <None Include="Assets\WRF\Cam3\Cam3b\TagList.tag">
-      <Filter>Assets\WRF\Cam3\Cam3b</Filter>
-    </None>
     <None Include="Assets\WRF\Cam3\Cam3b\TTypes.ttp">
       <Filter>Assets\WRF\Cam3\Cam3b</Filter>
     </None>
@@ -2007,9 +1929,6 @@
     <None Include="Assets\WRF\Cam3\Cam3c\Struct.bjo">
       <Filter>Assets\WRF\Cam3\Cam3c</Filter>
     </None>
-    <None Include="Assets\WRF\Cam3\Cam3c\TagList.tag">
-      <Filter>Assets\WRF\Cam3\Cam3c</Filter>
-    </None>
     <None Include="Assets\WRF\Cam3\Cam3d\DInit.bjo">
       <Filter>Assets\WRF\Cam3\Cam3d</Filter>
     </None>
@@ -2017,9 +1936,6 @@
       <Filter>Assets\WRF\Cam3\Cam3d</Filter>
     </None>
     <None Include="Assets\WRF\Cam3\Cam3d\Struct.bjo">
-      <Filter>Assets\WRF\Cam3\Cam3d</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam3\Cam3d\TagList.tag">
       <Filter>Assets\WRF\Cam3\Cam3d</Filter>
     </None>
     <None Include="Assets\WRF\Cam3\Sub3-1\DInit.bjo">
@@ -2032,9 +1948,6 @@
       <Filter>Assets\WRF\Cam3\Sub3-1</Filter>
     </None>
     <None Include="Assets\WRF\Cam3\Sub3-1\Struct.bjo">
-      <Filter>Assets\WRF\Cam3\Sub3-1</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam3\Sub3-1\TagList.tag">
       <Filter>Assets\WRF\Cam3\Sub3-1</Filter>
     </None>
     <None Include="Assets\WRF\Cam3\Sub3-1\TTypes.ttp">
@@ -2052,9 +1965,6 @@
     <None Include="Assets\WRF\Cam3\Sub3-2\Struct.bjo">
       <Filter>Assets\WRF\Cam3\Sub3-2</Filter>
     </None>
-    <None Include="Assets\WRF\Cam3\Sub3-2\TagList.tag">
-      <Filter>Assets\WRF\Cam3\Sub3-2</Filter>
-    </None>
     <None Include="Assets\WRF\Cam3\Sub3-2\TTypes.ttp">
       <Filter>Assets\WRF\Cam3\Sub3-2</Filter>
     </None>
@@ -2070,9 +1980,6 @@
     <None Include="Assets\WRF\Cam3\Sub3-3\Struct.bjo">
       <Filter>Assets\WRF\Cam3\Sub3-3</Filter>
     </None>
-    <None Include="Assets\WRF\Cam3\Sub3-3\TagList.tag">
-      <Filter>Assets\WRF\Cam3\Sub3-3</Filter>
-    </None>
     <None Include="Assets\WRF\Cam3\Sub3-3\TTypes.ttp">
       <Filter>Assets\WRF\Cam3\Sub3-3</Filter>
     </None>
@@ -2086,9 +1993,6 @@
       <Filter>Assets\WRF\Cam3\Sub3-X</Filter>
     </None>
     <None Include="Assets\WRF\Cam3\Sub3-X\Struct.bjo">
-      <Filter>Assets\WRF\Cam3\Sub3-X</Filter>
-    </None>
-    <None Include="Assets\WRF\Cam3\Sub3-X\TagList.tag">
       <Filter>Assets\WRF\Cam3\Sub3-X</Filter>
     </None>
     <None Include="Assets\WRF\Cam3\Sub3-X\TTypes.ttp">
@@ -2121,9 +2025,6 @@
     <None Include="Assets\WRF\FastPlay\FastDemo\Struct.bjo">
       <Filter>Assets\WRF\FastPlay\FastDemo</Filter>
     </None>
-    <None Include="Assets\WRF\FastPlay\FastDemo\TagList.tag">
-      <Filter>Assets\WRF\FastPlay\FastDemo</Filter>
-    </None>
     <None Include="Assets\WRF\FastPlay\FastDemo\TTypes.ttp">
       <Filter>Assets\WRF\FastPlay\FastDemo</Filter>
     </None>
@@ -2137,9 +2038,6 @@
       <Filter>Assets\WRF\FastPlay\SubDemo</Filter>
     </None>
     <None Include="Assets\WRF\FastPlay\SubDemo\Struct.bjo">
-      <Filter>Assets\WRF\FastPlay\SubDemo</Filter>
-    </None>
-    <None Include="Assets\WRF\FastPlay\SubDemo\TagList.tag">
       <Filter>Assets\WRF\FastPlay\SubDemo</Filter>
     </None>
     <None Include="Assets\WRF\FastPlay\SubDemo\TTypes.ttp">
@@ -2191,9 +2089,6 @@
       <Filter>Assets\WRF\Tutorial\NewTut</Filter>
     </None>
     <None Include="Assets\WRF\Tutorial\NewTut\Struct.bjo">
-      <Filter>Assets\WRF\Tutorial\NewTut</Filter>
-    </None>
-    <None Include="Assets\WRF\Tutorial\NewTut\TagList.tag">
       <Filter>Assets\WRF\Tutorial\NewTut</Filter>
     </None>
     <None Include="Assets\WRF\Tutorial\NewTut\TTypes.ttp">
@@ -3624,9 +3519,6 @@
     <None Include="Assets\Multiplay\Maps\2c-HighGround\Struct.bjo">
       <Filter>Assets\Multiplay\Maps\2c-HighGround</Filter>
     </None>
-    <None Include="Assets\Multiplay\Maps\2c-HighGround\TagList.tag">
-      <Filter>Assets\Multiplay\Maps\2c-HighGround</Filter>
-    </None>
     <None Include="Assets\Multiplay\Maps\2c-HighGround\TTypes.ttp">
       <Filter>Assets\Multiplay\Maps\2c-HighGround</Filter>
     </None>
@@ -3640,9 +3532,6 @@
       <Filter>Assets\Multiplay\Maps\2c-StartUp</Filter>
     </None>
     <None Include="Assets\Multiplay\Maps\2c-StartUp\Struct.bjo">
-      <Filter>Assets\Multiplay\Maps\2c-StartUp</Filter>
-    </None>
-    <None Include="Assets\Multiplay\Maps\2c-StartUp\TagList.tag">
       <Filter>Assets\Multiplay\Maps\2c-StartUp</Filter>
     </None>
     <None Include="Assets\Multiplay\Maps\2c-StartUp\TTypes.ttp">
@@ -3660,9 +3549,6 @@
     <None Include="Assets\Multiplay\Maps\2c-UrbanChasm\Struct.bjo">
       <Filter>Assets\Multiplay\Maps\2c-UrbanChasm</Filter>
     </None>
-    <None Include="Assets\Multiplay\Maps\2c-UrbanChasm\TagList.tag">
-      <Filter>Assets\Multiplay\Maps\2c-UrbanChasm</Filter>
-    </None>
     <None Include="Assets\Multiplay\Maps\2c-UrbanChasm\TTypes.ttp">
       <Filter>Assets\Multiplay\Maps\2c-UrbanChasm</Filter>
     </None>
@@ -3676,9 +3562,6 @@
       <Filter>Assets\Multiplay\Maps\4c-Mountain</Filter>
     </None>
     <None Include="Assets\Multiplay\Maps\4c-Mountain\Struct.bjo">
-      <Filter>Assets\Multiplay\Maps\4c-Mountain</Filter>
-    </None>
-    <None Include="Assets\Multiplay\Maps\4c-Mountain\TagList.tag">
       <Filter>Assets\Multiplay\Maps\4c-Mountain</Filter>
     </None>
     <None Include="Assets\Multiplay\Maps\4c-Mountain\TTypes.ttp">
@@ -3699,9 +3582,6 @@
     <None Include="Assets\Multiplay\Maps\4c-rush\Struct.bjo">
       <Filter>Assets\Multiplay\Maps\4c-rush</Filter>
     </None>
-    <None Include="Assets\Multiplay\Maps\4c-rush\TagList.tag">
-      <Filter>Assets\Multiplay\Maps\4c-rush</Filter>
-    </None>
     <None Include="Assets\Multiplay\Maps\4c-rush\Templ.bjo">
       <Filter>Assets\Multiplay\Maps\4c-rush</Filter>
     </None>
@@ -3720,9 +3600,6 @@
     <None Include="Assets\Multiplay\Maps\4c-Rush2\Struct.bjo">
       <Filter>Assets\Multiplay\Maps\4c-Rush2</Filter>
     </None>
-    <None Include="Assets\Multiplay\Maps\4c-Rush2\TagList.tag">
-      <Filter>Assets\Multiplay\Maps\4c-Rush2</Filter>
-    </None>
     <None Include="Assets\Multiplay\Maps\4c-Rush2\TTypes.ttp">
       <Filter>Assets\Multiplay\Maps\4c-Rush2</Filter>
     </None>
@@ -3736,9 +3613,6 @@
       <Filter>Assets\Multiplay\Maps\4c-UrbanDuel</Filter>
     </None>
     <None Include="Assets\Multiplay\Maps\4c-UrbanDuel\Struct.bjo">
-      <Filter>Assets\Multiplay\Maps\4c-UrbanDuel</Filter>
-    </None>
-    <None Include="Assets\Multiplay\Maps\4c-UrbanDuel\TagList.tag">
       <Filter>Assets\Multiplay\Maps\4c-UrbanDuel</Filter>
     </None>
     <None Include="Assets\Multiplay\Maps\4c-UrbanDuel\TTypes.ttp">
@@ -3756,9 +3630,6 @@
     <None Include="Assets\Multiplay\Maps\8c-Bananas\Struct.bjo">
       <Filter>Assets\Multiplay\Maps\8c-Bananas</Filter>
     </None>
-    <None Include="Assets\Multiplay\Maps\8c-Bananas\TagList.tag">
-      <Filter>Assets\Multiplay\Maps\8c-Bananas</Filter>
-    </None>
     <None Include="Assets\Multiplay\Maps\8c-Bananas\TTypes.ttp">
       <Filter>Assets\Multiplay\Maps\8c-Bananas</Filter>
     </None>
@@ -3772,9 +3643,6 @@
       <Filter>Assets\Multiplay\Maps\8c-Clover</Filter>
     </None>
     <None Include="Assets\Multiplay\Maps\8c-Clover\Struct.bjo">
-      <Filter>Assets\Multiplay\Maps\8c-Clover</Filter>
-    </None>
-    <None Include="Assets\Multiplay\Maps\8c-Clover\TagList.tag">
       <Filter>Assets\Multiplay\Maps\8c-Clover</Filter>
     </None>
     <None Include="Assets\Multiplay\Maps\8c-Clover\TTypes.ttp">
@@ -3792,9 +3660,6 @@
     <None Include="Assets\Multiplay\Maps\8c-Manhattan\Struct.bjo">
       <Filter>Assets\Multiplay\Maps\8c-Manhattan</Filter>
     </None>
-    <None Include="Assets\Multiplay\Maps\8c-Manhattan\TagList.tag">
-      <Filter>Assets\Multiplay\Maps\8c-Manhattan</Filter>
-    </None>
     <None Include="Assets\Multiplay\Maps\8c-Manhattan\TTypes.ttp">
       <Filter>Assets\Multiplay\Maps\8c-Manhattan</Filter>
     </None>
@@ -3808,9 +3673,6 @@
       <Filter>Assets\Multiplay\Maps\8c-MizaMaze</Filter>
     </None>
     <None Include="Assets\Multiplay\Maps\8c-MizaMaze\Struct.bjo">
-      <Filter>Assets\Multiplay\Maps\8c-MizaMaze</Filter>
-    </None>
-    <None Include="Assets\Multiplay\Maps\8c-MizaMaze\TagList.tag">
       <Filter>Assets\Multiplay\Maps\8c-MizaMaze</Filter>
     </None>
     <None Include="Assets\Multiplay\Maps\8c-MizaMaze\TTypes.ttp">
@@ -5929,33 +5791,6 @@
     </Text>
     <Text Include="Assets\WRF\Cam2\Sub2-6\Gates.txt">
       <Filter>Assets\WRF\Cam2\Sub2-6</Filter>
-    </Text>
-    <Text Include="Assets\Messages\Strings\Cam1Strings.txt">
-      <Filter>Assets\Messages\Strings</Filter>
-    </Text>
-    <Text Include="Assets\Messages\Strings\Cam2Strings.txt">
-      <Filter>Assets\Messages\Strings</Filter>
-    </Text>
-    <Text Include="Assets\Messages\Strings\Cam3Strings.txt">
-      <Filter>Assets\Messages\Strings</Filter>
-    </Text>
-    <Text Include="Assets\Messages\Strings\GenStrings.txt">
-      <Filter>Assets\Messages\Strings</Filter>
-    </Text>
-    <Text Include="Assets\Messages\Strings\Names.txt">
-      <Filter>Assets\Messages\Strings</Filter>
-    </Text>
-    <Text Include="Assets\Messages\Strings\ResStrings.txt">
-      <Filter>Assets\Messages\Strings</Filter>
-    </Text>
-    <Text Include="Assets\Messages\Strings\ScrStrings.txt">
-      <Filter>Assets\Messages\Strings</Filter>
-    </Text>
-    <Text Include="Assets\Messages\Strings\Strings.txt">
-      <Filter>Assets\Messages\Strings</Filter>
-    </Text>
-    <Text Include="Assets\Messages\Strings\TutStrings.txt">
-      <Filter>Assets\Messages\Strings</Filter>
     </Text>
     <Text Include="Assets\Messages\MESSAGES.TXT">
       <Filter>Assets\Messages</Filter>
