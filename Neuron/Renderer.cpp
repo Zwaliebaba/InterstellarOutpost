@@ -7,6 +7,7 @@
 #include "pch.h"
 #include "Renderer.h"
 #include "DX9Backend.h"
+#include "DX12DrawLayer.h"
 
 // Include existing PIE system headers
 #include "pieMode.h"
@@ -30,6 +31,21 @@ static uint32_t s_screenWidth = 640;
 static uint32_t s_screenHeight = 480;
 static IMAGEFILE* s_mouseImageFile = nullptr;
 static uint16_t s_mouseImageID = 0;
+static RenderMode s_mode = RenderMode::DX9;
+
+//-----------------------------------------------------------------------------
+// Renderer mode
+//-----------------------------------------------------------------------------
+
+void SetRenderMode(RenderMode mode)
+{
+    s_mode = mode;
+}
+
+RenderMode GetRenderMode()
+{
+    return s_mode;
+}
 
 //-----------------------------------------------------------------------------
 // Lifecycle
@@ -37,6 +53,14 @@ static uint16_t s_mouseImageID = 0;
 
 bool Initialize(HWND hwnd, uint32_t width, uint32_t height, bool windowed)
 {
+    if (s_mode == RenderMode::DX12)
+    {
+        // DX12: Core and DX12DrawLayer are brought up by the DX12 frame owner.
+        s_screenWidth = width;
+        s_screenHeight = height;
+        return true;
+    }
+
     if (s_pBackend)
         return true; // Already initialized
 
@@ -65,6 +89,9 @@ bool InitializeLegacy(int32_t mode)
 
 void Shutdown()
 {
+    if (s_mode == RenderMode::DX12)
+        return;
+
     if (s_pBackend)
     {
         s_pBackend->Shutdown();
@@ -100,6 +127,12 @@ const BackendCaps* GetCaps()
 
 void BeginFrame()
 {
+    if (s_mode == RenderMode::DX12)
+    {
+        DX12DrawLayer::BeginFrame();
+        return;
+    }
+
     if (s_pBackend)
     {
         s_pBackend->BeginFrame();
@@ -108,6 +141,9 @@ void BeginFrame()
 
 void EndFrame()
 {
+    if (s_mode == RenderMode::DX12)
+        return; // the DX12 frame owner drives Core::Present
+
     if (s_pBackend)
     {
         s_pBackend->EndFrame();
@@ -116,6 +152,9 @@ void EndFrame()
 
 void Present(ClearMode clearMode)
 {
+    if (s_mode == RenderMode::DX12)
+        return; // the DX12 frame owner drives Core::Present
+
     CLEAR_MODE legacyClear;
     switch (clearMode)
     {
@@ -291,6 +330,13 @@ uint32_t GetColor()
 
 void DrawLine(int x0, int y0, int x1, int y1, uint32_t color)
 {
+    if (s_mode == RenderMode::DX12)
+    {
+        DX12DrawLayer::DrawLine(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
+                                static_cast<float>(y1), 1.0f, color, DX12DrawLayer::BlendMode::Alpha);
+        return;
+    }
+
     if (s_pBackend)
     {
         uint32_t argbColor = color;
@@ -325,6 +371,13 @@ void DrawLine(int x0, int y0, int x1, int y1, uint32_t color)
 
 void DrawBox(int x0, int y0, int x1, int y1, uint32_t color)
 {
+    if (s_mode == RenderMode::DX12)
+    {
+        DX12DrawLayer::DrawRectOutline(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
+                                       static_cast<float>(y1), 1.0f, color, DX12DrawLayer::BlendMode::Alpha);
+        return;
+    }
+
     if (s_pBackend)
     {
         // Draw 4 lines
@@ -341,6 +394,13 @@ void DrawBox(int x0, int y0, int x1, int y1, uint32_t color)
 
 void DrawFilledBox(int x0, int y0, int x1, int y1, uint32_t color)
 {
+    if (s_mode == RenderMode::DX12)
+    {
+        DX12DrawLayer::DrawQuad(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
+                                static_cast<float>(y1), color, DX12DrawLayer::BlendMode::Alpha);
+        return;
+    }
+
     if (s_pBackend)
     {
         TransformedVertex vertices[4];
@@ -375,6 +435,12 @@ void DrawFilledBox(int x0, int y0, int x1, int y1, uint32_t color)
 
 void DrawFilledBoxIndex(int x0, int y0, int x1, int y1, uint32_t color)
 {
+    if (s_mode == RenderMode::DX12)
+    {
+        DrawFilledBox(x0, y0, x1, y1, color);
+        return;
+    }
+
     if (s_pBackend)
     {
         DrawFilledBox(x0, y0, x1, y1, color);
@@ -387,6 +453,14 @@ void DrawFilledBoxIndex(int x0, int y0, int x1, int y1, uint32_t color)
 
 void DrawTransBox(int x0, int y0, int x1, int y1)
 {
+    if (s_mode == RenderMode::DX12)
+    {
+        DX12DrawLayer::DrawQuad(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
+                                static_cast<float>(y1), MAKE_COLOR_ARGB(128, 16, 16, 128),
+                                DX12DrawLayer::BlendMode::Alpha);
+        return;
+    }
+
     if (s_pBackend)
     {
         // Semi-transparent box with default color
@@ -409,6 +483,15 @@ void DrawTransBox(int x0, int y0, int x1, int y1)
 
 void DrawTransBoxColored(int x0, int y0, int x1, int y1, uint32_t rgb, uint32_t transparency)
 {
+    if (s_mode == RenderMode::DX12)
+    {
+        DX12DrawLayer::DrawQuad(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
+                                static_cast<float>(y1),
+                                MAKE_COLOR_ARGB(transparency, COLOR_GET_R(rgb), COLOR_GET_G(rgb), COLOR_GET_B(rgb)),
+                                DX12DrawLayer::BlendMode::Alpha);
+        return;
+    }
+
     if (s_pBackend)
     {
         uint32_t transColor = MAKE_COLOR_ARGB(transparency, COLOR_GET_R(rgb), COLOR_GET_G(rgb), COLOR_GET_B(rgb));

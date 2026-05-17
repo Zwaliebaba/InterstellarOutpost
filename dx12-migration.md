@@ -4,10 +4,11 @@ Plan for replacing the legacy DirectX 9 renderer with a DirectX 12 renderer
 built on `Neuron::Graphics::Core`. This is the authoritative plan for the
 rendering work; `copilot-instructions.md` links here.
 
-**Status:** Phases 0–1b verified on Windows. Phases 1c (dynamic vertex buffer,
-per-blend-mode pipeline states, object-leak fix) and 1d (DDS texture loader +
-registry) implemented, pending verification — these complete Phase 1. Phase 2
-(the `Renderer` facade) is next. Open questions O1–O5 resolved (see §4).
+**Status:** Phase 1 complete and verified on Windows. Phase 2 in progress —
+2a (2D primitives), 2b (`Renderer` facade routing) and 2c-1 (`Screen.cpp`
+display path) implemented, pending verification; 2c-2 (running the game under
+DX12) remains and is the large invasive step. Open questions O1–O5 resolved
+(see §4).
 
 ---
 
@@ -202,18 +203,52 @@ an unrelated name collision, not a real dependency.
 
 **Goal:** title screen, menus and HUD render under DX12.
 
-- Implement the `Renderer::*` 2D operations on the DX12 draw layer (lines,
-  blits, text, `BeginFrame`/`EndFrame`/`Present`). Keep every facade signature
-  identical so the ~183 call sites do not change.
-- 2D is the lower-risk half: pre-transformed vertices, no lighting, the `ui`
-  shader and a handful of PSOs.
+Split into three sub-steps by blast radius:
 
-**Touches:** `Renderer.cpp` (DX12 routing behind the switch), the DX12 draw
-layer.
-**Checkpoint:** `--renderer=dx12` boots to the title screen; main menu and
-in-game HUD elements render and are interactive. Compare pixel-for-pixel
-against DX9.
-**Risk:** medium.
+**Phase 2a — 2D primitives — done.** `DX12DrawLayer` gained the primitive set
+the `Renderer` facade's 2D section decomposes into: `DrawLine` (a rotated thin
+quad) and `DrawRectOutline` (four edge quads), alongside the existing
+`DrawQuad`. A shared `SubmitQuad` helper records each. All additive — no
+existing file outside the DX12 path is touched; the harness demonstrates them.
+
+**Phase 2b — facade routing — done.** `Renderer.cpp` gained a `RenderMode`
+(`DX9` default / `DX12`, set via `Renderer::SetRenderMode`). Each routed
+function early-returns into `DX12DrawLayer` when the mode is `DX12`, leaving
+the DX9 / PIE path completely untouched below the guard. Routed: `BeginFrame`
+and the colour 2D primitives (`DrawLine`, `DrawBox`, `DrawFilledBox`,
+`DrawFilledBoxIndex`, `DrawTransBox`, `DrawTransBoxColored`); `Initialize`,
+`Shutdown`, `EndFrame` and `Present` are made DX12-safe (no-op / record-dims).
+Facade signatures are unchanged, so the ~183 game call sites do not change.
+The validation harness now drives these facade ops to verify the routing.
+Still to route: `DrawImage`/`DrawImageTile` — they need the `IMAGEFILE` → DX12
+texture path, folded into Phase 2c.
+
+**Phase 2c-1 — `Screen.cpp` display path — done.** `Screen.cpp` gained
+guarded DX12 branches: when the renderer mode is `DX12`, `screenInitialize`
+brings up `Core` + `DX12DrawLayer` (instead of the DX9 device) and opens the
+first frame; `screenFlip` presents through `Core` and opens the next;
+`screenShutDown`/`screenClear`/`screenTestCooperativeLevel`/`screenToggleMode`
+are made DX12-safe. A static `PrepareDX12Frame` helper does the per-frame
+`Core::Prepare` + clear. Every branch is guarded, so the DX9 game (which never
+sets DX12 mode) is untouched. The validation harness now drives this exact
+path — `screenInitialize` / `screenFlip` / `screenShutDown` — instead of
+calling `Core` directly, so the game's display path is verified.
+
+**Phase 2c-2 — run the game under DX12 — remaining, invasive.** Flip
+`WinMain` so `--renderer=dx12` runs the actual game instead of the harness,
+and make the game loop's rendering DX12-safe. This needs: `DrawImage`/
+`DrawImageTile` routed (the `IMAGEFILE` → DX12 texture path); the text
+renderer and widget rendering on the DX12 draw layer; and the 3D `pie_*`
+path made inert in DX12 mode (it renders in Phase 3). This is the large,
+genuinely invasive part — it cannot land as one blind step; it needs tight
+build/run iteration. End state: `--renderer=dx12` boots to the title screen
+and menus under DX12.
+
+**Touches:** 2a — DX12 draw layer only. 2b — `Renderer.cpp`. 2c-1 —
+`Screen.cpp`. 2c-2 — `WinMain.cpp`, the text/widget/image renderers, `pie_*`.
+**Checkpoint:** 2c-1 — the harness drives the game display path under DX12.
+2c-2 — `--renderer=dx12` boots to the title screen; menus render.
+**Risk:** 2a low, 2b medium, 2c-1 medium, 2c-2 high (live-game surgery).
 
 ### Phase 3 — 3D world path (`pie_*` / `D3drender.cpp`)
 

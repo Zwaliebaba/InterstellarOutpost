@@ -65,4 +65,18 @@ namespace DX12DrawLayer
    */
   void DrawQuad(float left, float top, float right, float bottom, uint32_t color, BlendMode blend,
                 int textureIndex = kDefaultTexture);
+
+  /*
+   * Append a line of the given thickness between two screen-pixel endpoints,
+   * drawn with the default (white) texture. Call between BeginFrame() and
+   * Core::Present().
+   */
+  void DrawLine(float x0, float y0, float x1, float y1, float thickness, uint32_t color, BlendMode blend);
+
+  /*
+   * Append a rectangle outline (screen-pixel coordinates, given edge
+   * thickness). Call between BeginFrame() and Core::Present().
+   */
+  void DrawRectOutline(float left, float top, float right, float bottom, float thickness, uint32_t color,
+                       BlendMode blend);
 }

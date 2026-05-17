@@ -10,7 +10,7 @@ namespace Neuron::Graphics
   SamplerDesc SamplerLinearClampDesc = { D3D12_COMPARISON_FUNC_NONE };
   SamplerDesc SamplerVolumeWrapDesc = { D3D12_COMPARISON_FUNC_NONE };
   SamplerDesc SamplerPointClampDesc = { D3D12_COMPARISON_FUNC_NONE };
-  SamplerDesc SamplerPointBorderDesc;
+  SamplerDesc SamplerPointBorderDesc = { D3D12_COMPARISON_FUNC_NONE };
   SamplerDesc SamplerLinearBorderDesc = { D3D12_COMPARISON_FUNC_NONE };
 
   D3D12_CPU_DESCRIPTOR_HANDLE SamplerLinearWrap;
