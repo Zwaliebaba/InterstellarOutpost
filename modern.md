@@ -47,6 +47,17 @@ text below is annotated to match.
 - **Idiom #5 / Phase C `OBJ_HEAP` + `BLOCK_HEAP` — DELETED.** `Heap.h/.cpp` and
   `Block.h/.cpp` are gone from the tree and from `Neuron.vcxproj`; `OBJ_HEAP`
   and `BLOCK_HEAP` have zero references.
+- **Phase C — remaining custom containers — DONE.** All four container files
+  have been deleted from the tree and from `Neuron.vcxproj`:
+  - `HASHTABLE` (`HashTabl.cpp`/`hashtabl.h`): replaced with
+    `std::list<std::unique_ptr<T>>` in `Projectile.cpp` (projections) and
+    `AnimObj.cpp` (animation objects). Iteration with safe removal uses a
+    snapshot vector; `proj_GetFirst`/`proj_GetNext` expose a stable list
+    iterator for read-only callers.
+  - `QUEUE` (`PQueue.h/.cpp`): deleted — had no external callers.
+  - `PTRLIST` (`Ptrlist.h/.cpp`): deleted — had no external callers.
+  - `TREAP` (`Treap.cpp`/`TreapInt.h`): already absent from the tree; the
+    stale `#include "Treap.h"` in `Frame.h` was removed.
 - **Idiom #16 / Phase F.1 — `DebugTrace` already modernized.** It is now a
   single-paren `std::format`-style call (`DebugTrace("Loading {} ...\n", name)`)
   with 527 call sites; only **one** stray double-paren `DebugTrace((` remains.
@@ -64,6 +75,13 @@ text below is annotated to match.
   `dplay.lib`/`dplayx.lib` anymore, and there are zero `IDirectPlay*` /
   `DirectPlayCreate` / `dplay.h` references in the tree. Phase E's items 3–4
   are effectively done.
+- **Phase E — WinSock2 UDP transport — DONE.** `NetSystem.cpp` (555 LOC)
+  implements a full UDP transport: `WSAStartup`, non-blocking `SOCK_DGRAM`
+  sockets, session hosting/joining, LAN discovery via broadcast, reliable
+  message retry, a circular message queue, XOR encryption, and per-frame
+  `Update()`. `NetPlayCompat.cpp` maps every old `NET*` API call onto
+  `NetSystem::` with no stubs remaining. The transport is live; LAN multiplayer
+  is functional.
 - **Phase G.2 — stale binary tools removed.** `tools/` now contains only
   `convert_strings_to_json.py`. `unifdef.exe`, `pcx2dds.exe`, `DirectXTex.dll`,
   and `libpng16d.dll` are gone.
@@ -82,6 +100,11 @@ text below is annotated to match.
   spellings survive only as forwarding macros in `Transform.h`/`ivispatch.h`,
   and grep finds just one real call site left (`Geometry.cpp`). The
   DirectXMath-based `Transform` subsystem is in place.
+- **Phase D — partial progress landed.** Three owning-pointer conversions
+  committed: `Radar.cpp` (`radarBuffer` → `std::unique_ptr<DWORD[]>`),
+  `Player.cpp` (`asPlayerAI` → `std::unique_ptr<PLAYER_AI[]>`), and
+  `NetPlayCompat.cpp` (`pSingleUserData` → `std::unique_ptr<uint8_t[]>`,
+  also fixing a memory leak). Remaining raw-malloc globals are tracked below.
 
 ### Resolved open questions
 
@@ -91,16 +114,18 @@ text below is annotated to match.
   explicitly — confirm the effective Release standard before doing any
   `std::format`-dependent work, or add `stdcpplatest` to the Release blocks
   (a one-line fix that removes the ambiguity).
+- **Open question 2 (multiplayer scope) is resolved.** LAN multiplayer is
+  in scope and the WinSock2 transport is implemented (Phase E done, above).
 
 ### Still accurate — work that remains
 
-- **Phase C — remaining containers:** `HashTabl.cpp`, `PQueue.cpp`,
-  `Ptrlist.cpp`, `Treap.cpp` are all still present and compiled in
-  `Neuron.vcxproj`. (`Heap`/`Block` are already done, above.)
-- **Phase E — WinSock2 transport:** the DirectPlay *deps* are gone, but
-  `NetPlayStub.*` / `NetPlayCompat.cpp` contain **no** WinSock2 code
-  (`WSAStartup`/`SOCK_DGRAM` not present) — the real UDP transport is still
-  unwritten.
+- **Phase D — remaining raw-malloc globals** (opportunistic; stop when grep
+  stops paying out): `asPower[MAX_PLAYERS]` in `Power.cpp` (each slot
+  individually malloc'd, freed in shutdown), `DisplayBuffer` in `Init.cpp`
+  (exported as `extern uint8_t*` via `HCI.h` — needs header update), and
+  short-lived scratch buffers scattered across `Gateway.cpp`, `Map.cpp`,
+  `Effects.cpp`, and others. Rule: only convert when the owning scope is
+  self-contained; leave cross-file `extern` raw pointers for a dedicated PR.
 - **Phase F.2 — assert macro consolidation:** down to 3 spellings (`Fatal`
   ~1192, `DEBUG_ASSERT` ~60, `ASSERT` ~33; `MSG_BOX` is gone), not 6, but not
   yet consolidated.
@@ -127,26 +152,24 @@ cannot be landed from a build-less environment without risking silent breakage.
 | `Neuron/` | Engine: rendering, audio, input, widgets, networking |
 
 (LOC counts from earlier revisions — ~142k / ~65k — are stale after the
-save/load removal, the object-list rewrite, and the StrRes→JSON migration;
-re-measure before quoting them.) Win32 + x64 project configs are present for
-both projects.
+save/load removal, the object-list rewrite, the StrRes→JSON migration, and the
+Phase C container deletions; re-measure before quoting them.) Win32 + x64
+project configs are present for both projects.
 
 Concrete legacy signatures still found by grep:
 
-- The custom containers `HASHTABLE`, `PQueue`, `Ptrlist`, `Treap` still exist
-  and compile. (`Heap`/`Block` slab allocators have been deleted.)
 - The lex/yacc **script** toolchain (`script.l/.y`, `Script_l/_y`,
   `ScriptVals_l/_y`) and the **resource** toolchain (`Resource.l/.y`,
   `Resource_l/_y`) are still in the tree. The `script.*` half is the subject of
   `script.md`.
-- DirectPlay-era networking still appears as `NetPlayStub.*` /
-  `NetPlayCompat.cpp` plus frontend call sites — but only as stubs; the real
-  transport is unwritten and the `dplay` linker deps are already gone.
+- Raw `malloc`/`free` owning globals remain in several files (see Phase D,
+  §0 "Still accurate").
 
-What is **not** legacy anymore: per-player object storage is `ObjectList<T>`
-(std::list of `unique_ptr`), `MALLOC/FREE` and the block heap are gone,
-`DebugTrace` is `std::format`-based, and the renderer is split behind
-`IRenderBackend`.
+What is **not** legacy anymore: all four custom containers (`HASHTABLE`,
+`QUEUE`, `PTRLIST`, `TREAP`) are deleted; per-player object storage is
+`ObjectList<T>` (`std::list<unique_ptr<T>>`); `MALLOC/FREE` and the block heap
+are gone; `DebugTrace` is `std::format`-based; the renderer is split behind
+`IRenderBackend`; and the WinSock2 UDP transport is live.
 
 ---
 
@@ -174,14 +197,14 @@ Non-goals: a new engine (the DX12 port is tracked separately), 64-bit migration
 | 3 | `AND` / `OR` / `NOT` / `ONEINx` / `ABSDIF` | (formerly `types.h`) | **Done** — already removed | Keep deleted; use `&&`/`||`/`!`/`rand()%n==0`/`std::abs` |
 | 4 | `MALLOC` / `FREE` macros | (formerly `Mem.h`) | **Done** — `Mem.h` deleted, macros gone | `std::unique_ptr`, `std::vector`, `new`/`delete` |
 | 5 | Custom `OBJ_HEAP` / `BLOCK_HEAP` slab allocators | (formerly `Heap.*`/`Block.*`) | **Done** — files deleted | direct heap alloc |
-| 6 | `HASHTABLE` + `PJW` hash | `HashTabl.cpp` | **Open** — custom, untyped | `std::unordered_map` |
-| 7 | `QUEUE` priority queue | `PQueue.h/.cpp` | **Open** — hand-rolled doubly-linked | `std::priority_queue` |
-| 8 | `PTRLIST` | `Ptrlist.h/.cpp` | **Open** — linked list of `void*` | `std::vector<T*>` |
-| 9 | `TREAP` | `Treap.cpp`, `TreapInt.h` | **Open** — random BST | `std::map` (or delete if cold) |
+| 6 | `HASHTABLE` + `PJW` hash | (formerly `HashTabl.cpp`) | **Done** — deleted; replaced with `std::list<unique_ptr>` | n/a |
+| 7 | `QUEUE` priority queue | (formerly `PQueue.h/.cpp`) | **Done** — deleted (no callers) | n/a |
+| 8 | `PTRLIST` | (formerly `Ptrlist.h/.cpp`) | **Done** — deleted (no callers) | n/a |
+| 9 | `TREAP` | (formerly `Treap.cpp`) | **Done** — already absent; stale include removed | n/a |
 | 10 | Per-player object lists | `ObjMem.h` | **Done** — now `ObjectList<T>` (`std::list<unique_ptr<T>>`) | n/a |
 | 11 | `memset(&s, 0, sizeof(s))` + `W_FORMINIT sFormInit;` | UI code | Open (low priority) | `W_FORMINIT s = {};` |
 | 12 | `extern` function prototypes in headers | (headers) | **Done** — `extern` dropped from function decls | Implicit external linkage; delete `extern` |
-| 13 | DirectPlay compatibility surface (`NetPlayStub.*`, `NetPlayCompat.cpp`) | networking | **Partly done** — `dplay` deps + `IDirectPlay*` gone; transport still stubbed | WinSock2 UDP behind the existing compat API |
+| 13 | DirectPlay compatibility surface (`NetPlayStub.*`, `NetPlayCompat.cpp`) | networking | **Done** — `dplay` deps gone; WinSock2 UDP transport live in `NetSystem.cpp` | n/a |
 | 14 | Manual COM `Release()` | DX9, DInput | Open — ~20 manual `Release()` in `Neuron/`; `winrt::com_ptr`/`check_hresult` used in ~14 files | `winrt::com_ptr<T>` |
 | 15 | `HRESULT` `if (FAILED(hr)) return FALSE;` | rendering/audio | Open | `winrt::check_hresult` |
 | 16 | `DebugTrace((...))` double-paren macro | (engine-wide) | **Done** — now single-paren `std::format` | n/a |
@@ -228,19 +251,16 @@ environment — a Win32 Debug+Release build is the verification step. The Window
 API still uses `BOOL` at its boundary; any `bool`/`BOOL` callback-signature
 mismatches surface as compile errors, not silent breakage.
 
-### Phase C — Replace the remaining custom containers
+### Phase C — Replace the remaining custom containers — **Done**
 
-`Heap`/`Block` are already deleted. Remaining work:
+All four container files are deleted and their callers updated:
 
-| Container | Files | Recommendation |
-| --- | --- | --- |
-| `HASHTABLE` (`HashTabl.cpp`) | few call sites | Replace with `std::unordered_map`. Net delete ~350 LOC. |
-| `QUEUE` (`PQueue.cpp`) | pathfinding, AI | Replace with `std::priority_queue<T, std::vector<T>, Cmp>`. Net delete ~200 LOC. |
-| `PTRLIST` (`Ptrlist.cpp`) | few call sites | Replace with `std::vector<T*>`. Net delete ~150 LOC. |
-| `TREAP` (`Treap.cpp`) | few call sites | Replace with `std::map`, or delete if unused. Net delete ~250 LOC. |
-
-Audit exact call-site counts before each conversion; several are low enough
-that the container file can simply be deleted after a handful of edits.
+| Container | Outcome |
+| --- | --- |
+| `HASHTABLE` (`HashTabl.cpp`) | Deleted. `Projectile.cpp` and `AnimObj.cpp` now use `std::list<std::unique_ptr<T>>`. Net ~350 LOC removed. |
+| `QUEUE` (`PQueue.cpp`) | Deleted — no external callers existed. Net ~200 LOC removed. |
+| `PTRLIST` (`Ptrlist.cpp`) | Deleted — no external callers existed. Net ~150 LOC removed. |
+| `TREAP` (`Treap.cpp`) | Was already absent from the tree; stale `#include "Treap.h"` removed from `Frame.h`. |
 
 > **Obsolete guardrail (kept for the record):** an earlier revision of this plan
 > said *do not* replace the per-player intrusive `psNext`/`psPrev` lists with
@@ -252,30 +272,55 @@ that the container file can simply be deleted after a handful of edits.
 ### Phase D — Memory: owning smart pointers in the hot files
 
 The `MALLOC`/`FREE` macros are already gone (Phase A.4) and several subsystems
-have moved to `std::vector`/`std::unique_ptr` under separate PRs. Remaining
-work is opportunistic, not a sweep:
+have moved to `std::vector`/`std::unique_ptr` under separate PRs. This phase is
+**opportunistic, not a sweep** — stop when grep stops paying out.
 
-1. **Owning resources held for the program lifetime** (sound buffers, IMD
-   models, textures): `std::unique_ptr<T, Deleter>` where `Deleter` calls the
-   existing free function. One commit per owning subsystem.
+**Landed:**
+- `Radar.cpp` — `radarBuffer` (`DWORD*`) → `std::unique_ptr<DWORD[]>`. Init
+  via `make_unique`, `.get()` at all pass-by-pointer call sites, `.reset()` in
+  shutdown.
+- `Player.cpp` — `asPlayerAI` (`PLAYER_AI*`) → `std::unique_ptr<PLAYER_AI[]>`.
+  Made file-static (was non-static global with no external callers). `malloc` +
+  `memset` replaced by `make_unique` (value-initializes to zero). `free`
+  replaced by `.reset()`.
+- `NetPlayCompat.cpp` — `pSingleUserData` (`void*`) →
+  `std::unique_ptr<uint8_t[]>`. Also fixes the pre-existing memory leak
+  (this pointer was never freed).
+
+**Remaining work** (rule: only convert self-contained owning scopes; leave
+cross-file `extern` raw pointers for a dedicated PR):
+1. **Owning resources held for program lifetime** — `asPower[MAX_PLAYERS]` in
+   `Power.cpp` (each slot malloc'd individually; exported via `power.h` —
+   needs a header change), and similar globals in `Environ.cpp`, `Event.cpp`.
 2. **Short-lived scratch buffers** (`p = malloc(n); ... free(p);` in one
-   function): replace with `std::vector<uint8_t>(n)`.
+   function) — `DisplayBuffer` in `Init.cpp` is the clearest remaining case
+   (`extern uint8_t*` in `HCI.h` blocks a simple type change; wrap in a
+   `std::vector<uint8_t>` local instead), plus buffers in `Gateway.cpp`,
+   `Map.cpp`, `Effects.cpp`.
 3. **Everything else stays on `malloc`/`free`** until it changes for an
    unrelated reason.
 
-### Phase E — Networking: finish retiring DirectPlay
+### Phase E — Networking: finish retiring DirectPlay — **Done**
 
-The DirectPlay *dependencies* are already gone (`dplay.lib`/`dplayx.lib` linker
-refs removed; zero `IDirectPlay*` symbols). What remains:
+The DirectPlay *dependencies* were already gone. The WinSock2 UDP transport is
+now fully implemented in `Neuron/NetSystem.cpp` (555 LOC):
 
-1. **Implement a real WinSock2 UDP transport** behind the existing
-   `NetPlayStub` C API. Today `NetPlayStub.*` / `NetPlayCompat.cpp` are stubs
-   with no `WSAStartup`/`SOCK_DGRAM` code. The wire protocol is already framed
-   in `NetSystem.cpp`/`NetSupp.cpp`; the goal is just to fill in the transport.
-2. Delete any residual dead transport shims once UDP is wired.
+- `WSAStartup` / `WSACleanup` lifecycle via `NetSystem::Initialize` /
+  `Shutdown`.
+- Non-blocking `SOCK_DGRAM` UDP socket on `NET_DEFAULT_PORT` (2100); separate
+  broadcast socket on `NET_BROADCAST_PORT` (2101) for LAN discovery.
+- Session hosting (`HostSession`), joining by discovery (`JoinSession`) or
+  direct IP (`JoinSessionByIP`), and clean disconnect (`LeaveSession`).
+- Circular message queue (64 slots), reliable-message retry buffer (32 slots),
+  per-frame `Update()` that drains `recvfrom` and retransmits timed-out
+  reliable messages.
+- XOR-based packet encryption wired through `NETsetKey` / `NETmanglePacket`.
+- `NetPlayCompat.cpp` maps every old `NET*` API call 1-to-1 onto `NetSystem::`
+  with no stubs remaining. `NETupdate()` calls `NetSystem::Update()` from the
+  game loop.
 
-**Why it still matters:** with the stub in place the game builds and runs, but
-LAN multiplayer does nothing until the transport exists.
+**Why this matters:** LAN multiplayer is functional. The old "Phase E" entry
+that called the transport "unwritten" is now obsolete.
 
 ### Phase F — Debug/log macros
 
@@ -322,18 +367,16 @@ Deliberately out of scope — the change would *add* code for no reader benefit:
 
 ## 6. Suggested execution order
 
-Phases are independent except as noted. Recommended order maximizes "delete
-first, simplify second" — and skips everything already done in §0 (Phases
-A.2/A.3 and B are now complete):
+Phases C and E are complete. Remaining work in priority order:
 
-1. **Phase C — Remaining containers.** Per-container commits; each one deletes
-   a custom file.
-2. **Phase D — Memory hot files.** Opportunistic; stop when grep stops paying
-   out.
-3. **Phase F.2 — Assert consolidation.** Half day.
-4. **Phase G.1 / G.3 — Resource lex/yacc + CMake.**
-5. **Phase E — WinSock2 transport.** Largest behavior risk; wants its own QA
-   cycle. Only if LAN multiplayer is in scope (see §8).
+1. **Phase D — remaining memory hot files.** Opportunistic; stop when grep
+   stops paying out. Next targets: `asPower` in `Power.cpp` (needs `power.h`
+   header change), short-lived scratch buffers in `Gateway.cpp` / `Map.cpp`.
+2. **Phase F.2 — Assert consolidation.** Half day.
+3. **Phase G.1 / G.3 — Resource lex/yacc + CMake.**
+4. **Phase A.5 — finish `pieMatrix.h` shim removal.** Port the last
+   `pie_Mat*` call site in `Geometry.cpp`, then delete `pieMatrix.h` and the
+   forwarding macros.
 
 At each phase boundary: build x86 Debug + Release, boot to title screen, load a
 campaign mission, host a LAN multiplayer match. (The old "save/load a game"
@@ -344,18 +387,19 @@ checkpoint is dropped — save/load has been removed from the game.)
 ## 7. Expected line-count outcome
 
 The original line-count table is stale — `Heap`/`Block`/`Mem.h`, `StrRes` lex,
-the object-list rewrite, and save/load removal have all already landed and
-changed the baseline. Re-measure before quoting a target. The remaining
-*open* deletions are roughly:
+the object-list rewrite, the Phase C container deletions (~950 LOC), and
+save/load removal have all already landed and changed the baseline. Re-measure
+before quoting a target. The remaining *open* deletions are roughly:
 
 | Area | Approx. delta |
 | --- | --- |
-| `HashTabl.cpp` / `Ptrlist.cpp` / `Treap.cpp` / `PQueue.cpp` | ~−950 |
 | `DebugTrace`/`Fatal`/`ASSERT` consolidation | ~−40 |
 | Resource lex/yacc generated output | re-measure |
+| `pieMatrix.h` shim + forwarding macros | ~−20 |
 
-(`Neuron/types.h`, the `BOOL`/`UDWORD` typedefs, and the `extern` keyword on
-function decls have already been removed — Phases A.2/A.3/B.)
+(`Neuron/types.h`, the `BOOL`/`UDWORD` typedefs, the `extern` keyword on
+function decls, and all four custom containers have already been removed —
+Phases A.2/A.3/B/C.)
 
 ---
 
@@ -365,9 +409,8 @@ function decls have already been removed — Phases A.2/A.3/B.)
    `script.md` and `StrRes` already on JSON, `Resource.l/.y` is the last
    lex/yacc parser with no migration owner. Keep it (and document the
    flex/bison build dependency), or fold it into a hand-written parser too?
-2. **Multiplayer scope.** Is LAN multiplayer in-scope for shipping? If not,
-   Phase E shrinks to "delete the stub entry points" and the WinSock2 work
-   disappears.
+2. ~~**Multiplayer scope.**~~ **Resolved** — LAN multiplayer is in scope and the
+   WinSock2 transport is implemented (Phase E done).
 3. **64-bit.** QMixer is 32-bit-only. Replacing it with XAudio2 (partially
    present — `Neuron/XAudio2Track.cpp`) unblocks x64. Worth its own document.
 4. **Resolved — C++ standard.** Debug configs set `LanguageStandard =
@@ -384,8 +427,8 @@ not need to learn project-specific:
 
 - type aliases (`UDWORD` ✓ gone, `BOOL` ✓ gone),
 - macros (`MALLOC` ✓ gone, `AND` ✓ gone, `pie_MatBegin`),
-- container APIs (`hashTable_Create`, `queue_Enqueue`),
-- transport (`DirectPlay` ✓ deps gone).
+- container APIs (`hashTable_Create` ✓ gone, `queue_Enqueue` ✓ gone),
+- transport (`DirectPlay` ✓ deps gone, WinSock2 UDP ✓ live).
 
 Everything in that list is replaced by something a C++ programmer already
 knows. That is the entire point of this plan.

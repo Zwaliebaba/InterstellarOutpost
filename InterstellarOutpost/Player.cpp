@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Player.h"
+#include <memory>
 #include "Order.h"
 #include "MultiPlay.h"
 
@@ -30,29 +31,25 @@ struct PLAYER_AI
   bool building;			// Whether the player is building an attack group
 };
 
-PLAYER_AI* asPlayerAI;
+static std::unique_ptr<PLAYER_AI[]> asPlayerAI;
 
 /* Initialize the player AI system */
 bool playerInitialize(void)
 {
-  asPlayerAI = static_cast<PLAYER_AI*>(malloc(sizeof(PLAYER_AI) * MAX_PLAYERS));
-  if (!asPlayerAI)
-  {
-    Fatal("Out of memory");
-    return false;
-  }
-  memset(asPlayerAI, 0, sizeof(PLAYER_AI) * MAX_PLAYERS);
-
+  asPlayerAI = std::make_unique<PLAYER_AI[]>(MAX_PLAYERS);
   return true;
 }
 
 /* Reset the player AI after a load game */
-void playerReset(void) { memset(asPlayerAI, 0, sizeof(PLAYER_AI) * MAX_PLAYERS); }
+void playerReset(void)
+{
+  for (uint32_t i = 0; i < MAX_PLAYERS; i++) asPlayerAI[i] = {};
+}
 
 /* Shutdown the player AI system */
 void playerShutDown(void)
 {
-  free(asPlayerAI);
+  asPlayerAI.reset();
 }
 
 /* Check a group list for dead droids */

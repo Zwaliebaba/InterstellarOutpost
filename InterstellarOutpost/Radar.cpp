@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Radar.h"
+#include <memory>
 #include "Display.h"
 #include "Display3D.h"
 #include "component.h"
@@ -59,7 +60,7 @@ static DWORD flashColours[CAMPAIGNS][MAX_PLAYERS] = {
 static DWORD tileColours[NUM_TILES];  // Now stores direct ARGB colors
 static bool radarStrobe;
 static uint32_t radarStrobeX, radarStrobeY, radarStrobeIndex, sweepStrobeIndex;
-static DWORD* radarBuffer;  // Now 32-bit ARGB buffer
+static std::unique_ptr<DWORD[]> radarBuffer;
 
 static int32_t RadarScrollX;
 static int32_t RadarScrollY;
@@ -105,10 +106,9 @@ void resetRadarRedraw(void) { RadarRedraw = true; }
 
 bool InitRadar(void)
 {
-  radarBuffer = static_cast<DWORD*>(malloc(RADWIDTH*RADHEIGHT*sizeof(DWORD)));
-  if (radarBuffer == nullptr)
+  radarBuffer = std::make_unique<DWORD[]>(RADWIDTH * RADHEIGHT);
+  if (!radarBuffer)
     return false;
-  memset(radarBuffer, 0, RADWIDTH * RADHEIGHT * sizeof(DWORD));
 
   RadarImage.TPageID = RADAR_3DFX_TPAGEID;	// 3dfx only,radar is hard coded to texture page 31 - sort this out?
   RadarImage.Tu = 0;
@@ -129,7 +129,7 @@ bool InitRadar(void)
 
 bool ShutdownRadar(void)
 {
-  free(radarBuffer);
+  radarBuffer.reset();
   return true;
 }
 
@@ -351,15 +351,15 @@ void drawRadar(void)
 
   if (RadarRedraw)
     if ((RadVisWidth != RadarWidth) || (RadVisHeight != RadarHeight))
-      ClearRadar(radarBuffer,RADWIDTH, boxSizeH, boxSizeV);
-  DrawRadarTiles(radarBuffer,RADWIDTH, boxSizeH, boxSizeV);
-  DrawRadarObjects(radarBuffer,RADWIDTH, boxSizeH, boxSizeV);
+      ClearRadar(radarBuffer.get(),RADWIDTH, boxSizeH, boxSizeV);
+  DrawRadarTiles(radarBuffer.get(),RADWIDTH, boxSizeH, boxSizeV);
+  DrawRadarObjects(radarBuffer.get(),RADWIDTH, boxSizeH, boxSizeV);
 
-  pie_DownLoadRadar(radarBuffer,RADAR_3DFX_TPAGEID);
+  pie_DownLoadRadar(radarBuffer.get(),RADAR_3DFX_TPAGEID);
 
     iV_TransBoxFill(RADTLX,RADTLY, RADTLX + RADWIDTH,RADTLY + RADHEIGHT);
 
-  pie_RenderRadar(&RadarImage, radarBuffer, RadarWidth,RADTLX,RADTLY);
+  pie_RenderRadar(&RadarImage, radarBuffer.get(), RadarWidth,RADTLX,RADTLY);
 
   DrawRadarExtras(boxSizeH, boxSizeV);
 
@@ -368,7 +368,7 @@ void drawRadar(void)
   RadarRedraw = false;
 }
 
-void downloadAtStartOfFrame(void) { pie_DownLoadRadar(radarBuffer,RADAR_3DFX_TPAGEID); }
+void downloadAtStartOfFrame(void) { pie_DownLoadRadar(radarBuffer.get(),RADAR_3DFX_TPAGEID); }
 
 static void UpdateRadar(uint16_t boxSizeH, uint16_t boxSizeV)
 {
