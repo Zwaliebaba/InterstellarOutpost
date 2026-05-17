@@ -4,463 +4,2208 @@
 
     /* beeps */
 
-    { "file": "Beep1.wav", "volume": 30, "priority": 1, "range": 1800 },  // Close Window
-    { "file": "Beep2.wav", "volume": 30, "priority": 1, "range": 1800 },  // Open New Window
-    { "file": "Beep4.wav", "volume": 15, "priority": 1, "range": 1800 },  // Select
-    { "file": "Beep5.wav", "volume": 30, "priority": 1, "range": 1800 },
-    { "file": "Beep6.wav", "volume": 30, "priority": 1, "range": 1800 },
-    { "file": "Beep7.wav", "volume": 30, "priority": 1, "range": 1800 },  // Zoom On Radar
-    { "file": "Beep8.wav", "volume": 30, "priority": 1, "range": 1800 },  // Buzzer
-    { "file": "Beep9.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "GmeShtDn.wav", "volume": 100, "priority": 1, "range": 1800 },  // Game Shutdown
+    {
+      "file": "Beep1.wav",
+      "volume": 30,
+      "priority": 1,
+      "range": 1800
+    }, // Close Window
+    {
+      "file": "Beep2.wav",
+      "volume": 30,
+      "priority": 1,
+      "range": 1800
+    }, // Open New Window
+    {
+      "file": "Beep4.wav",
+      "volume": 15,
+      "priority": 1,
+      "range": 1800
+    }, // Select
+    {
+      "file": "Beep5.wav",
+      "volume": 30,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Beep6.wav",
+      "volume": 30,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Beep7.wav",
+      "volume": 30,
+      "priority": 1,
+      "range": 1800
+    }, // Zoom On Radar
+    {
+      "file": "Beep8.wav",
+      "volume": 30,
+      "priority": 1,
+      "range": 1800
+    }, // Buzzer
+    {
+      "file": "Beep9.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "GmeShtDn.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Game Shutdown
     /* Design Sequence */
 
-    { "file": "PCV331.wav", "volume": 100, "priority": 2, "range": 1800 },  // Turret Selected
-    { "file": "PCV332.wav", "volume": 100, "priority": 2, "range": 1800 },  // Body Selected
-    { "file": "PCV333.wav", "volume": 100, "priority": 2, "range": 1800 },  // Propulsion Selected
-    { "file": "PCV334.wav", "volume": 100, "priority": 2, "range": 1800 },  // Design Completed
+    {
+      "file": "PCV331.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Turret Selected
+    {
+      "file": "PCV332.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Body Selected
+    {
+      "file": "PCV333.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Propulsion Selected
+    {
+      "file": "PCV334.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Design Completed
 
     /* Structures */
 
-    { "file": "PCV335.wav", "volume": 100, "priority": 2, "range": 1800 },  // Construction Started
-    { "file": "PCV336.wav", "volume": 100, "priority": 2, "range": 1800 },  // Construction Completed
-    { "file": "PCV337.wav", "volume": 100, "priority": 2, "range": 1800 },  // Structure Under Attack
-    { "file": "PCV339.wav", "volume": 100, "priority": 2, "range": 1800 },  // Structure Repair In Progress
-    { "file": "PCV340.wav", "volume": 100, "priority": 2, "range": 1800 },  // Structure Demolished
+    {
+      "file": "PCV335.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Construction Started
+    {
+      "file": "PCV336.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Construction Completed
+    {
+      "file": "PCV337.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Structure Under Attack
+    {
+      "file": "PCV339.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Structure Repair In Progress
+    {
+      "file": "PCV340.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Structure Demolished
 
     /* Power */
 
-    { "file": "PCV341.wav", "volume": 100, "priority": 2, "range": 1800 },  // Power Generator Under Attack
-    { "file": "PCV342.wav", "volume": 100, "priority": 2, "range": 1800 },  // Power Generator Destroyed
-    { "file": "PCV343.wav", "volume": 100, "priority": 2, "range": 1800 },  // Power Low
-    { "file": "PCV344.wav", "volume": 100, "priority": 2, "range": 1800 },  // Power Resource
-    { "file": "PCV345.wav", "volume": 100, "priority": 2, "range": 1800 },  // Derrick Under Attack
-    { "file": "PCV346.wav", "volume": 100, "priority": 2, "range": 1800 },  // Derrick Destroyed
-    { "file": "PCV347.wav", "volume": 100, "priority": 2, "range": 1800 },  // Resource Depleted
-    { "file": "PCV348.wav", "volume": 100, "priority": 2, "range": 1800 },  // Power Transfer in Progress
-    { "file": "PCV349.wav", "volume": 100, "priority": 2, "range": 1800 },  // Power Generator Required
+    {
+      "file": "PCV341.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Power Generator Under Attack
+    {
+      "file": "PCV342.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Power Generator Destroyed
+    {
+      "file": "PCV343.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Power Low
+    {
+      "file": "PCV344.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Power Resource
+    {
+      "file": "PCV345.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Derrick Under Attack
+    {
+      "file": "PCV346.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Derrick Destroyed
+    {
+      "file": "PCV347.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Resource Depleted
+    {
+      "file": "PCV348.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Power Transfer in Progress
+    {
+      "file": "PCV349.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Power Generator Required
 
     /* Research */
 
-    { "file": "PCV350.wav", "volume": 100, "priority": 2, "range": 1800 },  // Research Facility Required
-    { "file": "PCV351.wav", "volume": 100, "priority": 2, "range": 1800 },  // Artefact
-    { "file": "PCV352.wav", "volume": 100, "priority": 2, "range": 1800 },  // Artefact Recovered
-    { "file": "PCV353.wav", "volume": 100, "priority": 2, "range": 1800 },  // New Research Project Available
-    { "file": "PCV354.wav", "volume": 100, "priority": 2, "range": 1800 },  // New Structure Available
-    { "file": "PCV355.wav", "volume": 100, "priority": 2, "range": 1800 },  // New Component Available
-    { "file": "PCV356.wav", "volume": 100, "priority": 2, "range": 1800 },  // New Cyborg Available
-    { "file": "PCV357.wav", "volume": 100, "priority": 2, "range": 1800 },  // Research Completed
-    { "file": "PCV358.wav", "volume": 100, "priority": 2, "range": 1800 },  // Major Research Completed
-    { "file": "PCV359.wav", "volume": 100, "priority": 2, "range": 1800 },  // Structure Research Completed
-    { "file": "PCV360.wav", "volume": 100, "priority": 2, "range": 1800 },  // Power Research Completed
-    { "file": "PCV361.wav", "volume": 100, "priority": 2, "range": 1800 },  // Computer Research Completed
-    { "file": "PCV362.wav", "volume": 100, "priority": 2, "range": 1800 },  // Vehicle Research Completed
-    { "file": "PCV363.wav", "volume": 100, "priority": 2, "range": 1800 },  // Systems Research Completed
-    { "file": "PCV364.wav", "volume": 100, "priority": 2, "range": 1800 },  // Weapon Research Completed
-    { "file": "PCV365.wav", "volume": 100, "priority": 2, "range": 1800 },  // Cyborg Research Completed
+    {
+      "file": "PCV350.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Research Facility Required
+    {
+      "file": "PCV351.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Artefact
+    {
+      "file": "PCV352.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Artefact Recovered
+    {
+      "file": "PCV353.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // New Research Project Available
+    {
+      "file": "PCV354.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // New Structure Available
+    {
+      "file": "PCV355.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // New Component Available
+    {
+      "file": "PCV356.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // New Cyborg Available
+    {
+      "file": "PCV357.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Research Completed
+    {
+      "file": "PCV358.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Major Research Completed
+    {
+      "file": "PCV359.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Structure Research Completed
+    {
+      "file": "PCV360.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Power Research Completed
+    {
+      "file": "PCV361.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Computer Research Completed
+    {
+      "file": "PCV362.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Vehicle Research Completed
+    {
+      "file": "PCV363.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Systems Research Completed
+    {
+      "file": "PCV364.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Weapon Research Completed
+    {
+      "file": "PCV365.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Cyborg Research Completed
 
     /* Production */
 
-    { "file": "PCV366.wav", "volume": 100, "priority": 2, "range": 1800 },  // Production Started
-    { "file": "PCV367.wav", "volume": 100, "priority": 2, "range": 1800 },  // Production Completed
-    { "file": "PCV368.wav", "volume": 100, "priority": 2, "range": 1800 },  // Production Paused
-    { "file": "PCV369.wav", "volume": 100, "priority": 2, "range": 1800 },  // Production Cancelled
-    { "file": "PCV370.wav", "volume": 100, "priority": 2, "range": 1800 },  // Delivery Point Assigned
-    { "file": "PCV371.wav", "volume": 100, "priority": 2, "range": 1800 },  // Delivery Point Assigned to
+    {
+      "file": "PCV366.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Production Started
+    {
+      "file": "PCV367.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Production Completed
+    {
+      "file": "PCV368.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Production Paused
+    {
+      "file": "PCV369.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Production Cancelled
+    {
+      "file": "PCV370.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Delivery Point Assigned
+    {
+      "file": "PCV371.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Delivery Point Assigned to
 
     /* Repair */
 
-    { "file": "PCV372.wav", "volume": 100, "priority": 2, "range": 1800 },  // Unit Repaired
+    {
+      "file": "PCV372.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Unit Repaired
 
     /* Detection */
 
-    { "file": "PCV373.wav", "volume": 100, "priority": 2, "range": 1800 },  // Scavengers Detected
-    { "file": "PCV374.wav", "volume": 100, "priority": 2, "range": 1800 },  // Scavenger Base Detected
-    { "file": "PCV375.wav", "volume": 100, "priority": 2, "range": 1800 },  // Scavenger Outpost Detected
-    { "file": "PCV376.wav", "volume": 100, "priority": 2, "range": 1800 },  // Resource Detected
-    { "file": "PCV377.wav", "volume": 100, "priority": 2, "range": 1800 },  // Artefact Detected
-    { "file": "PCV378.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Unit Detected
-    { "file": "PCV379.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Base Detected
-    { "file": "PCV380.wav", "volume": 100, "priority": 2, "range": 1800 },  // Ally Detected
-    { "file": "PCV381.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Transport Detected
-    { "file": "PCV382.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy LZ Detected
-    { "file": "PCV383.wav", "volume": 100, "priority": 2, "range": 1800 },  // Friendly Landing Zone Detected
-    { "file": "PCV384.wav", "volume": 100, "priority": 2, "range": 1800 },  // NEXUS Tower Detected
-    { "file": "PCV385.wav", "volume": 100, "priority": 2, "range": 1800 },  // NEXUS Turret Detected
-    { "file": "PCV386.wav", "volume": 100, "priority": 2, "range": 1800 },  // NEXUS Unit Detected
-    { "file": "PCV387.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Battery Detected
-    { "file": "PCV388.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy VTOLs Detected
+    {
+      "file": "PCV373.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Scavengers Detected
+    {
+      "file": "PCV374.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Scavenger Base Detected
+    {
+      "file": "PCV375.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Scavenger Outpost Detected
+    {
+      "file": "PCV376.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Resource Detected
+    {
+      "file": "PCV377.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Artefact Detected
+    {
+      "file": "PCV378.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Unit Detected
+    {
+      "file": "PCV379.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Base Detected
+    {
+      "file": "PCV380.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Ally Detected
+    {
+      "file": "PCV381.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Transport Detected
+    {
+      "file": "PCV382.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy LZ Detected
+    {
+      "file": "PCV383.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Friendly Landing Zone Detected
+    {
+      "file": "PCV384.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // NEXUS Tower Detected
+    {
+      "file": "PCV385.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // NEXUS Turret Detected
+    {
+      "file": "PCV386.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // NEXUS Unit Detected
+    {
+      "file": "PCV387.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Battery Detected
+    {
+      "file": "PCV388.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy VTOLs Detected
 
     /* Status */
 
-    { "file": "PCV389.wav", "volume": 100, "priority": 2, "range": 1800 },  // Scavenger Base
-    { "file": "PCV390.wav", "volume": 100, "priority": 2, "range": 1800 },  // Scavenger Outpost
-    { "file": "PCV391.wav", "volume": 100, "priority": 2, "range": 1800 },  // Scavenger  Outpost Eradicated
-    { "file": "PCV392.wav", "volume": 100, "priority": 2, "range": 1800 },  // Scavenger Base Eradicated
-    { "file": "PCV393.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Base
-    { "file": "PCV394.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Base Eradicated
-    { "file": "PCV395.wav", "volume": 100, "priority": 2, "range": 1800 },  // Incoming Enemy Transport
-    { "file": "PCV396.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Landing Zone
-    { "file": "PCV397.wav", "volume": 100, "priority": 2, "range": 1800 },  // LZ 1
-    { "file": "PCV398.wav", "volume": 100, "priority": 2, "range": 1800 },  // LZ 2
+    {
+      "file": "PCV389.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Scavenger Base
+    {
+      "file": "PCV390.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Scavenger Outpost
+    {
+      "file": "PCV391.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Scavenger  Outpost Eradicated
+    {
+      "file": "PCV392.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Scavenger Base Eradicated
+    {
+      "file": "PCV393.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Base
+    {
+      "file": "PCV394.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Base Eradicated
+    {
+      "file": "PCV395.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Incoming Enemy Transport
+    {
+      "file": "PCV396.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Landing Zone
+    {
+      "file": "PCV397.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // LZ 1
+    {
+      "file": "PCV398.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // LZ 2
 
     /* Combat */
 
-    { "file": "PCV399.wav", "volume": 100, "priority": 2, "range": 1800 },  // Unit Under Attack
-    { "file": "PCV400.wav", "volume": 100, "priority": 2, "range": 1800 },  // Unit Destroyed
-    { "file": "PCV401.wav", "volume": 100, "priority": 2, "range": 1800 },  // Unit Retreating
-    { "file": "PCV402.wav", "volume": 100, "priority": 2, "range": 1800 },  // Unit Returning for Repair
+    {
+      "file": "PCV399.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Unit Under Attack
+    {
+      "file": "PCV400.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Unit Destroyed
+    {
+      "file": "PCV401.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Unit Retreating
+    {
+      "file": "PCV402.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Unit Returning for Repair
 
     /* Artillery Batteries */
 
-    { "file": "PCV403.wav", "volume": 100, "priority": 2, "range": 1800 },  // Assigned to Sensor
-    { "file": "PCV404.wav", "volume": 100, "priority": 2, "range": 1800 },  // Sensor Locked On
-    { "file": "PCV405.wav", "volume": 100, "priority": 2, "range": 1800 },  // Assigned to Counter-battery Radar
-    { "file": "PCV406.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Battery Located
-    { "file": "PCV407.wav", "volume": 100, "priority": 2, "range": 1800 },  // Battery Firing Counter Attack
+    {
+      "file": "PCV403.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Assigned to Sensor
+    {
+      "file": "PCV404.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Sensor Locked On
+    {
+      "file": "PCV405.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Assigned to Counter-battery Radar
+    {
+      "file": "PCV406.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Battery Located
+    {
+      "file": "PCV407.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Battery Firing Counter Attack
 
     /* VTOLs */
 
-    { "file": "PCV408.wav", "volume": 100, "priority": 2, "range": 1800 },  // Interceptors Launched
-    { "file": "PCV409.wav", "volume": 100, "priority": 2, "range": 1800 },  // Re-arming
-    { "file": "PCV410.wav", "volume": 100, "priority": 2, "range": 1800 },  // VTOLs Engaging
-    { "file": "PCV411.wav", "volume": 100, "priority": 2, "range": 1800 },  // Assigned
-    { "file": "PCV412.wav", "volume": 100, "priority": 2, "range": 1800 },  // Interceptors Assigned
+    {
+      "file": "PCV408.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Interceptors Launched
+    {
+      "file": "PCV409.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Re-arming
+    {
+      "file": "PCV410.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // VTOLs Engaging
+    {
+      "file": "PCV411.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Assigned
+    {
+      "file": "PCV412.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Interceptors Assigned
 
     /* Command Console */
 
-    { "file": "PCV413.wav", "volume": 100, "priority": 2, "range": 1800 },  // Command Console Activated
-    { "file": "PCV414.wav", "volume": 100, "priority": 2, "range": 1800 },  // Short Range
-    { "file": "PCV415.wav", "volume": 100, "priority": 2, "range": 1800 },  // Long Range
-    { "file": "PCV416.wav", "volume": 100, "priority": 2, "range": 1800 },  // Optimum Range
-    { "file": "PCV417.wav", "volume": 100, "priority": 2, "range": 1800 },  // Retreat at Medium Damage
-    { "file": "PCV418.wav", "volume": 100, "priority": 2, "range": 1800 },  // Retreat at Heavy Damage
-    { "file": "PCV419.wav", "volume": 100, "priority": 2, "range": 1800 },  // No Retreat
-    { "file": "PCV420.wav", "volume": 100, "priority": 2, "range": 1800 },  // Fire-At-Will
-    { "file": "PCV421.wav", "volume": 100, "priority": 2, "range": 1800 },  // Return Fire
-    { "file": "PCV422.wav", "volume": 100, "priority": 2, "range": 1800 },  // Cease Fire
-    { "file": "PCV423.wav", "volume": 100, "priority": 2, "range": 1800 },  // Hold Position
-    { "file": "PCV424.wav", "volume": 100, "priority": 2, "range": 1800 },  // Guard
-    { "file": "PCV425.wav", "volume": 100, "priority": 2, "range": 1800 },  // Pursue
-    { "file": "PCV426.wav", "volume": 100, "priority": 2, "range": 1800 },  // Patrol
-    { "file": "PCV427.wav", "volume": 100, "priority": 2, "range": 1800 },  // Return to LZ
-    { "file": "PCV428.wav", "volume": 100, "priority": 2, "range": 1800 },  // Recycling
-    { "file": "PCV429.wav", "volume": 100, "priority": 2, "range": 1800 },  // Scatter
+    {
+      "file": "PCV413.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Command Console Activated
+    {
+      "file": "PCV414.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Short Range
+    {
+      "file": "PCV415.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Long Range
+    {
+      "file": "PCV416.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Optimum Range
+    {
+      "file": "PCV417.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Retreat at Medium Damage
+    {
+      "file": "PCV418.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Retreat at Heavy Damage
+    {
+      "file": "PCV419.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // No Retreat
+    {
+      "file": "PCV420.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Fire-At-Will
+    {
+      "file": "PCV421.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Return Fire
+    {
+      "file": "PCV422.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Cease Fire
+    {
+      "file": "PCV423.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Hold Position
+    {
+      "file": "PCV424.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Guard
+    {
+      "file": "PCV425.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Pursue
+    {
+      "file": "PCV426.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Patrol
+    {
+      "file": "PCV427.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Return to LZ
+    {
+      "file": "PCV428.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Recycling
+    {
+      "file": "PCV429.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Scatter
 
     /* Tutorial Stuff */
 
-    { "file": "PCV430.wav", "volume": 100, "priority": 2, "range": 1800 },  // Not possible. Try again
-    { "file": "PCV431.wav", "volume": 100, "priority": 2, "range": 1800 },  // No
-    { "file": "PCV432.wav", "volume": 100, "priority": 2, "range": 1800 },  // That is incorrect
-    { "file": "PCV433.wav", "volume": 100, "priority": 2, "range": 1800 },  // Well done
-    { "file": "PCV434.wav", "volume": 100, "priority": 2, "range": 1800 },  // Excellent
+    {
+      "file": "PCV430.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Not possible. Try again
+    {
+      "file": "PCV431.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // No
+    {
+      "file": "PCV432.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // That is incorrect
+    {
+      "file": "PCV433.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Well done
+    {
+      "file": "PCV434.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Excellent
 
     /* Group & Commander Assignment */
 
-    { "file": "PCV435.wav", "volume": 100, "priority": 2, "range": 1800 },  // Assigned to Commander
-    { "file": "PCV436.wav", "volume": 100, "priority": 2, "range": 1800 },  // Group Reporting:
-    { "file": "PCV437.wav", "volume": 100, "priority": 2, "range": 1800 },  // Commander  Reporting:
+    {
+      "file": "PCV435.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Assigned to Commander
+    {
+      "file": "PCV436.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Group Reporting:
+    {
+      "file": "PCV437.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Commander  Reporting:
 
     /* Routing */
 
-    { "file": "PCV438.wav", "volume": 100, "priority": 2, "range": 1800 },  // Route Obstructed
-    { "file": "PCV439.wav", "volume": 100, "priority": 2, "range": 1800 },  // No Route Available
+    {
+      "file": "PCV438.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Route Obstructed
+    {
+      "file": "PCV439.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // No Route Available
 
     /* Transports & LZs */
 
-    { "file": "PCV440.wav", "volume": 100, "priority": 2, "range": 1800 },  // Reinforcements are available
-    { "file": "PCV441.wav", "volume": 100, "priority": 2, "range": 1800 },  // Reinforcements in Transit
-    { "file": "PCV442.wav", "volume": 100, "priority": 2, "range": 1800 },  // Reinforcements Landing
-    { "file": "PCV443.wav", "volume": 100, "priority": 2, "range": 1800 },  // Transport Under Attack
-    { "file": "PCV444.wav", "volume": 100, "priority": 2, "range": 1800 },  // Transport Repairing
-    { "file": "PCV445.wav", "volume": 100, "priority": 2, "range": 1800 },  // LZ Compromised
-    { "file": "LZ-clear.wav", "volume": 100, "priority": 2, "range": 1800 },  // LZ Clear
-    { "file": "PCV446.wav", "volume": 100, "priority": 2, "range": 1800 },  // Transport Returning to Base
-    { "file": "PCV447.wav", "volume": 100, "priority": 2, "range": 1800 },  // Transport Unable to Land.  Aborting drop
+    {
+      "file": "PCV440.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Reinforcements are available
+    {
+      "file": "PCV441.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Reinforcements in Transit
+    {
+      "file": "PCV442.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Reinforcements Landing
+    {
+      "file": "PCV443.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Transport Under Attack
+    {
+      "file": "PCV444.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Transport Repairing
+    {
+      "file": "PCV445.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // LZ Compromised
+    {
+      "file": "LZ-clear.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // LZ Clear
+    {
+      "file": "PCV446.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Transport Returning to Base
+    {
+      "file": "PCV447.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Transport Unable to Land.  Aborting drop
 
     /* Mission Messages */
 
-    { "file": "PCV448.wav", "volume": 100, "priority": 2, "range": 1800 },  // Mission Objective
-    { "file": "PCV449.wav", "volume": 100, "priority": 2, "range": 1800 },  // Mission Update
-    { "file": "PCV450.wav", "volume": 100, "priority": 2, "range": 1800 },  // Warzone Paused
-    { "file": "PCV451.wav", "volume": 100, "priority": 2, "range": 1800 },  // Warzone Active
-    { "file": "PCV452.wav", "volume": 100, "priority": 2, "range": 1800 },  // Mission Results
-    { "file": "PCV453.wav", "volume": 100, "priority": 2, "range": 1800 },  // Research Stolen
-    { "file": "PCV454.wav", "volume": 100, "priority": 2, "range": 1800 },  // Technology Taken
-    { "file": "PCV455.wav", "volume": 100, "priority": 2, "range": 1800 },  // Incoming Transmission
-    { "file": "PCV456.wav", "volume": 100, "priority": 2, "range": 1800 },  // Incoming Intelligence Report
-    { "file": "PCV458.wav", "volume": 100, "priority": 2, "range": 1800 },  // Mission Failed
-    { "file": "PCV459.wav", "volume": 100, "priority": 2, "range": 1800 },  // Mission Successful
-    { "file": "PCV460.wav", "volume": 100, "priority": 2, "range": 1800 },  // Objective Accomplished
-    { "file": "PCV461.wav", "volume": 100, "priority": 2, "range": 1800 },  // Objective Failed
-    { "file": "PCV462.wav", "volume": 100, "priority": 2, "range": 1800 },  // Mission Timer Activated
-    { "file": "PCV463.wav", "volume": 100, "priority": 2, "range": 1800 },  // 10 Minutes Remaining
-    { "file": "PCV464.wav", "volume": 100, "priority": 2, "range": 1800 },  // 5 Minutes Remaining
-    { "file": "PCV465.wav", "volume": 100, "priority": 2, "range": 1800 },  // 3 Minutes Remaining
-    { "file": "PCV466.wav", "volume": 100, "priority": 2, "range": 1800 },  // 2 Minutes Remaining
-    { "file": "PCV467.wav", "volume": 100, "priority": 2, "range": 1800 },  // 1 Minute Remaining
-    { "file": "PCV468.wav", "volume": 100, "priority": 2, "range": 1800 },  // Unit Captured
-    { "file": "PCV469.wav", "volume": 100, "priority": 2, "range": 1800 },  // Warning! System Failure Imminent
-    { "file": "PCV470.wav", "volume": 100, "priority": 2, "range": 1800 },  // You are defeated!
-    { "file": "PCV471.wav", "volume": 100, "priority": 2, "range": 1800 },  // Missile Codes Deciphered
-    { "file": "PCV472.wav", "volume": 100, "priority": 2, "range": 1800 },  // First Stage Missile Codes Deciphered
-    { "file": "PCV473.wav", "volume": 100, "priority": 2, "range": 1800 },  // Second Stage Missile Codes Deciphered
-    { "file": "PCV474.wav", "volume": 100, "priority": 2, "range": 1800 },  // Third Stage Missile Codes Deciphered
-    { "file": "PCV475.wav", "volume": 100, "priority": 2, "range": 1800 },  // Missile Codes Cracked
-    { "file": "PCV476.wav", "volume": 100, "priority": 2, "range": 1800 },  // Entering Warzone
-    { "file": "PCV477.wav", "volume": 100, "priority": 2, "range": 1800 },  // Alliance Accepted
-    { "file": "PCV478.wav", "volume": 100, "priority": 2, "range": 1800 },  // Alliance Broken
-    { "file": "PCV479.wav", "volume": 100, "priority": 2, "range": 1800 },  // Alliance Offered
-    { "file": "PCV480.wav", "volume": 100, "priority": 2, "range": 1800 },  // Player Entering Warzone
-    { "file": "PCV481.wav", "volume": 100, "priority": 2, "range": 1800 },  // Player Exiting Warzone
-    { "file": "PCV482.wav", "volume": 100, "priority": 2, "range": 1800 },  // Gift Received
-    { "file": "PCV483.wav", "volume": 100, "priority": 2, "range": 1800 },  // Power Transferred
-    { "file": "PCV484.wav", "volume": 100, "priority": 2, "range": 1800 },  // Sensor Download
-    { "file": "PCV485.wav", "volume": 100, "priority": 2, "range": 1800 },  // Technology Transferred
-    { "file": "PCV486.wav", "volume": 100, "priority": 2, "range": 1800 },  // Units Transferred
+    {
+      "file": "PCV448.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Mission Objective
+    {
+      "file": "PCV449.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Mission Update
+    {
+      "file": "PCV450.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Warzone Paused
+    {
+      "file": "PCV451.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Warzone Active
+    {
+      "file": "PCV452.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Mission Results
+    {
+      "file": "PCV453.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Research Stolen
+    {
+      "file": "PCV454.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Technology Taken
+    {
+      "file": "PCV455.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Incoming Transmission
+    {
+      "file": "PCV456.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Incoming Intelligence Report
+    {
+      "file": "PCV458.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Mission Failed
+    {
+      "file": "PCV459.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Mission Successful
+    {
+      "file": "PCV460.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Objective Accomplished
+    {
+      "file": "PCV461.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Objective Failed
+    {
+      "file": "PCV462.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Mission Timer Activated
+    {
+      "file": "PCV463.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // 10 Minutes Remaining
+    {
+      "file": "PCV464.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // 5 Minutes Remaining
+    {
+      "file": "PCV465.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // 3 Minutes Remaining
+    {
+      "file": "PCV466.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // 2 Minutes Remaining
+    {
+      "file": "PCV467.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // 1 Minute Remaining
+    {
+      "file": "PCV468.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Unit Captured
+    {
+      "file": "PCV469.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Warning! System Failure Imminent
+    {
+      "file": "PCV470.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // You are defeated!
+    {
+      "file": "PCV471.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Missile Codes Deciphered
+    {
+      "file": "PCV472.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // First Stage Missile Codes Deciphered
+    {
+      "file": "PCV473.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Second Stage Missile Codes Deciphered
+    {
+      "file": "PCV474.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Third Stage Missile Codes Deciphered
+    {
+      "file": "PCV475.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Missile Codes Cracked
+    {
+      "file": "PCV476.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Entering Warzone
+    {
+      "file": "PCV477.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Alliance Accepted
+    {
+      "file": "PCV478.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Alliance Broken
+    {
+      "file": "PCV479.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Alliance Offered
+    {
+      "file": "PCV480.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Player Entering Warzone
+    {
+      "file": "PCV481.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Player Exiting Warzone
+    {
+      "file": "PCV482.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Gift Received
+    {
+      "file": "PCV483.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Power Transferred
+    {
+      "file": "PCV484.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Sensor Download
+    {
+      "file": "PCV485.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Technology Transferred
+    {
+      "file": "PCV486.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Units Transferred
 
     /* Group & Commander Voices - Male */
 
-    { "file": "Group.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "9.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "8.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "7.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "6.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "5.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "4.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "3.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "2.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "1.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "0.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "Reprting.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "Commnder.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "COM021.wav", "volume": 100, "priority": 2, "range": 1800 },  // Scavengers Detected
-    { "file": "COM022.wav", "volume": 100, "priority": 2, "range": 1800 },  // Scavenger Base Detected
-    { "file": "COM023.wav", "volume": 100, "priority": 2, "range": 1800 },  // Scavenger Outpost Detected
-    { "file": "COM024.wav", "volume": 100, "priority": 2, "range": 1800 },  // Resource Detected
-    { "file": "COM025.wav", "volume": 100, "priority": 2, "range": 1800 },  // Artefact Detected
-    { "file": "COM026.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Detected
-    { "file": "COM027.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Base Detected
-    { "file": "COM028.wav", "volume": 100, "priority": 2, "range": 1800 },  // Ally Detected
-    { "file": "COM029.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Transport Detected
-    { "file": "COM030.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy LZ Detected
-    { "file": "COM031.wav", "volume": 100, "priority": 2, "range": 1800 },  // Friendly Landing Zone Detected
-    { "file": "COM032.wav", "volume": 100, "priority": 2, "range": 1800 },  // NEXUS Tower Detected
-    { "file": "COM033.wav", "volume": 100, "priority": 2, "range": 1800 },  // NEXUS Turret Detected
-    { "file": "COM034.wav", "volume": 100, "priority": 2, "range": 1800 },  // NEXUS Detected
-    { "file": "COM035.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Battery Detected
-    { "file": "COM036.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy VTOLs Detected
-    { "file": "COM037.wav", "volume": 100, "priority": 2, "range": 1800 },  // Route Obstructed
-    { "file": "COM038.wav", "volume": 100, "priority": 2, "range": 1800 },  // No Route Available
-    { "file": "COM039.wav", "volume": 100, "priority": 2, "range": 1800 },  // Unable to Comply
-    { "file": "COM040.wav", "volume": 100, "priority": 2, "range": 1800 },  // Returning for Repair
-    { "file": "COM041.wav", "volume": 100, "priority": 2, "range": 1800 },  // Heading for Rally Point
+    {
+      "file": "Group.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "9.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "8.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "7.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "6.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "5.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "4.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "3.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "2.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "1.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "0.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "Reprting.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "Commnder.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "COM021.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Scavengers Detected
+    {
+      "file": "COM022.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Scavenger Base Detected
+    {
+      "file": "COM023.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Scavenger Outpost Detected
+    {
+      "file": "COM024.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Resource Detected
+    {
+      "file": "COM025.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Artefact Detected
+    {
+      "file": "COM026.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Detected
+    {
+      "file": "COM027.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Base Detected
+    {
+      "file": "COM028.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Ally Detected
+    {
+      "file": "COM029.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Transport Detected
+    {
+      "file": "COM030.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy LZ Detected
+    {
+      "file": "COM031.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Friendly Landing Zone Detected
+    {
+      "file": "COM032.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // NEXUS Tower Detected
+    {
+      "file": "COM033.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // NEXUS Turret Detected
+    {
+      "file": "COM034.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // NEXUS Detected
+    {
+      "file": "COM035.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Battery Detected
+    {
+      "file": "COM036.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy VTOLs Detected
+    {
+      "file": "COM037.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Route Obstructed
+    {
+      "file": "COM038.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // No Route Available
+    {
+      "file": "COM039.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Unable to Comply
+    {
+      "file": "COM040.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Returning for Repair
+    {
+      "file": "COM041.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Heading for Rally Point
 
 
     /* RADIO CLICKS */
 
-    { "file": "RadClik1.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "RadClik2.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "RadClik3.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "RadClik4.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "RadClik5.wav", "volume": 100, "priority": 2, "range": 1800 },
-    { "file": "RadClik6.wav", "volume": 100, "priority": 2, "range": 1800 },
+    {
+      "file": "RadClik1.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "RadClik2.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "RadClik3.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "RadClik4.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "RadClik5.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
+    {
+      "file": "RadClik6.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    },
 
     /* TRANSPORT PILOTS */
 
-    { "file": "T-AproLZ.wav", "volume": 100, "priority": 2, "range": 1800 },  // Approaching LZ
-    { "file": "T-ARBoys.wav", "volume": 100, "priority": 2, "range": 1800 },  // Alright boys
-    { "file": "T-GrnLi5.wav", "volume": 100, "priority": 2, "range": 1800 },  // You will have a green light in 5
-    { "file": "T-GrnLi4.wav", "volume": 100, "priority": 2, "range": 1800 },  // 4
-    { "file": "T-GrnLi3.wav", "volume": 100, "priority": 2, "range": 1800 },  // 3
-    { "file": "T-GrnLi2.wav", "volume": 100, "priority": 2, "range": 1800 },  // 2
-    { "file": "T-GoGoGo.wav", "volume": 100, "priority": 2, "range": 1800 },  // Go Go Go!
-    { "file": "T-DustOf.wav", "volume": 100, "priority": 2, "range": 1800 },  // Prepare for dust off
+    {
+      "file": "T-AproLZ.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Approaching LZ
+    {
+      "file": "T-ARBoys.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Alright boys
+    {
+      "file": "T-GrnLi5.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // You will have a green light in 5
+    {
+      "file": "T-GrnLi4.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // 4
+    {
+      "file": "T-GrnLi3.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // 3
+    {
+      "file": "T-GrnLi2.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // 2
+    {
+      "file": "T-GoGoGo.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Go Go Go!
+    {
+      "file": "T-DustOf.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Prepare for dust off
 
     /* VTOL Pilots */
 
     /* Ver-1 */
 
-    { "file": "V-Eloc1.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy located
-    { "file": "V-OnWay1.wav", "volume": 100, "priority": 2, "range": 1800 },  // On our way
-    { "file": "V-RetBa1.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Returning to base
-    { "file": "V-LocOn1.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Locked-on
-    { "file": "V-AtkRn1.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Commencing attack run
-    { "file": "V-AbtRn1.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Aborting attack run
+    {
+      "file": "V-Eloc1.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy located
+    {
+      "file": "V-OnWay1.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // On our way
+    {
+      "file": "V-RetBa1.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Returning to base
+    {
+      "file": "V-LocOn1.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Locked-on
+    {
+      "file": "V-AtkRn1.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Commencing attack run
+    {
+      "file": "V-AbtRn1.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Aborting attack run
 
 
     /* Ver-2 */
 
-    { "file": "V-Eloc2.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy located
-    { "file": "V-OnWay2.wav", "volume": 100, "priority": 2, "range": 1800 },  // On our way
-    { "file": "V-RetBa2.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Returning to base
-    { "file": "V-LocOn2.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Locked-on
-    { "file": "V-AtkRn2.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Commencing attack run
-    { "file": "V-AbtRn2.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Aborting attack run
+    {
+      "file": "V-Eloc2.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy located
+    {
+      "file": "V-OnWay2.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // On our way
+    {
+      "file": "V-RetBa2.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Returning to base
+    {
+      "file": "V-LocOn2.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Locked-on
+    {
+      "file": "V-AtkRn2.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Commencing attack run
+    {
+      "file": "V-AbtRn2.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Aborting attack run
 
     /* Ver-3 */
 
-    { "file": "V-Eloc3.wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy located
-    { "file": "V-OnWay3.wav", "volume": 100, "priority": 2, "range": 1800 },  // On our way
-    { "file": "V-RetBa3.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Returning to base
-    { "file": "V-LocOn3.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Locked-on
-    { "file": "V-AtkRn3.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Commencing attack run
-    { "file": "V-AbtRn3.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Aborting attack run
+    {
+      "file": "V-Eloc3.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy located
+    {
+      "file": "V-OnWay3.wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // On our way
+    {
+      "file": "V-RetBa3.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Returning to base
+    {
+      "file": "V-LocOn3.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Locked-on
+    {
+      "file": "V-AtkRn3.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Commencing attack run
+    {
+      "file": "V-AbtRn3.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Aborting attack run
 
     /* THE COLLECTIVE */
 
-    { "file": "COl011a.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Cleanse & Destroy
-    { "file": "COl012a.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Affirmative destroying biologicals
-    { "file": "COl013a.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Attack
-    { "file": "COl014a.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Fire!
-    { "file": "COl015a.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Detected
-    { "file": "COl016a.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Engaging
-    { "file": "COl017a.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Starting Attack Run
-    { "file": "COl018a.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Die!
-    { "file": "COl019a.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Intercept and Destroy
-    { "file": "COl020a.Wav", "volume": 100, "priority": 2, "range": 1800 },  // Enemy Destroyed
+    {
+      "file": "COl011a.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Cleanse & Destroy
+    {
+      "file": "COl012a.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Affirmative destroying biologicals
+    {
+      "file": "COl013a.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Attack
+    {
+      "file": "COl014a.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Fire!
+    {
+      "file": "COl015a.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Detected
+    {
+      "file": "COl016a.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Engaging
+    {
+      "file": "COl017a.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Starting Attack Run
+    {
+      "file": "COl018a.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Die!
+    {
+      "file": "COl019a.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Intercept and Destroy
+    {
+      "file": "COl020a.Wav",
+      "volume": 100,
+      "priority": 2,
+      "range": 1800
+    }, // Enemy Destroyed
 
     /* SFX */
 
     /* weapon sounds */
 
-    { "file": "rocket.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "RotLsr.wav", "volume": 100, "priority": 1, "range": 1800 },  // Rotary Laser
-    { "file": "GaussGun.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "LrgCan.wav", "volume": 100, "priority": 1, "range": 1800 },  // Large Cannon
-    { "file": "SmlCan.wav", "volume": 100, "priority": 1, "range": 1800 },  // Small Cannon
-    { "file": "MedCan.wav", "volume": 100, "priority": 1, "range": 1800 },  // Medium Cannon
-    { "file": "FlmThrow.wav", "volume": 100, "priority": 1, "range": 1800 },  // Flame Thrower
-    { "file": "PlsLsr.wav", "volume": 100, "priority": 1, "range": 1800 },  // Pulse Laser
-    { "file": "BemLsr.wav", "volume": 100, "priority": 1, "range": 1800 },  // Beam Laser
-    { "file": "Mortar.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "HwtzFlgt.wav", "volume": 100, "priority": 1, "range": 1800 },  // Howitz Flight
-    { "file": "MgBar1.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "MgBar2.wav", "volume": 70, "priority": 1, "range": 1800 },
-    { "file": "MgBar3.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "MgHeavy.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "MgTower.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Splash.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "AsltMG.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "RapdCan.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "HiVelCan.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "NxsTower.wav", "volume": 100, "priority": 1, "range": 1800 },
+    {
+      "file": "rocket.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "RotLsr.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Rotary Laser
+    {
+      "file": "GaussGun.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "LrgCan.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Large Cannon
+    {
+      "file": "SmlCan.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Small Cannon
+    {
+      "file": "MedCan.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Medium Cannon
+    {
+      "file": "FlmThrow.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Flame Thrower
+    {
+      "file": "PlsLsr.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Pulse Laser
+    {
+      "file": "BemLsr.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Beam Laser
+    {
+      "file": "Mortar.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "HwtzFlgt.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Howitz Flight
+    {
+      "file": "MgBar1.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "MgBar2.wav",
+      "volume": 70,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "MgBar3.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "MgHeavy.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "MgTower.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Splash.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "AsltMG.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "RapdCan.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "HiVelCan.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "NxsTower.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
 
     /* Construction sounds */
 
-    { "file": "Weld-1.wav", "volume": 20, "priority": 1, "range": 1800 },
-    { "file": "Weld-2.wav", "volume": 20, "priority": 1, "range": 1800 },
-    { "file": "BldStart.wav", "volume": 20, "priority": 1, "range": 1800 },
-    { "file": "BldLoop.wav", "loop": true, "volume": 20, "priority": 1, "range": 1800 },
-    { "file": "Build1.wav", "volume": 20, "priority": 1, "range": 1800 },
-    { "file": "Build2.wav", "volume": 20, "priority": 1, "range": 1800 },
-    { "file": "Build3.wav", "volume": 20, "priority": 1, "range": 1800 },
-    { "file": "Build4.wav", "volume": 20, "priority": 1, "range": 1800 },
+    {
+      "file": "Weld-1.wav",
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Weld-2.wav",
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "BldStart.wav",
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "BldLoop.wav",
+      "loop": true,
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Build1.wav",
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Build2.wav",
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Build3.wav",
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Build4.wav",
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
 
     /* Explosions */
 
-    { "file": "SmlExpl.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "LsrExpl.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "LrgExpl.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "ATnkExpl.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Richet1.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Richet2.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Richet3.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Squish.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "BldFall.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "NxsExpld.wav", "volume": 100, "priority": 1, "range": 1800 },
+    {
+      "file": "SmlExpl.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "LsrExpl.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "LrgExpl.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "ATnkExpl.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Richet1.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Richet2.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Richet3.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Squish.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "BldFall.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "NxsExpld.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
 
     /* Gazza's droid engine noises */
 
     /* Constructor droid */
-    { "file": "Con-Move Off.wav", "volume": 15, "priority": 1, "range": 1800 },
-    { "file": "Con-Move.wav", "loop": true, "volume": 15, "priority": 1, "range": 1800 },
-    { "file": "Con-Shut down.wav", "volume": 15, "priority": 1, "range": 1800 },
+    {
+      "file": "Con-Move Off.wav",
+      "volume": 15,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Con-Move.wav",
+      "loop": true,
+      "volume": 15,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Con-Shut down.wav",
+      "volume": 15,
+      "priority": 1,
+      "range": 1800
+    },
 
     /* Transport */
-    { "file": "TFlight.wav", "loop": true, "volume": 30, "priority": 1, "range": 1800 },  // Blimp Flight
-    { "file": "THover.wav", "loop": true, "volume": 30, "priority": 1, "range": 1800 },  // Blimp Idle
-    { "file": "TLand.wav", "volume": 30, "priority": 1, "range": 1800 },  // Blimp Land
-    { "file": "TStart.wav", "volume": 30, "priority": 1, "range": 1800 },  // Blimp Take off
+    {
+      "file": "TFlight.wav",
+      "loop": true,
+      "volume": 30,
+      "priority": 1,
+      "range": 1800
+    }, // Blimp Flight
+    {
+      "file": "THover.wav",
+      "loop": true,
+      "volume": 30,
+      "priority": 1,
+      "range": 1800
+    }, // Blimp Idle
+    {
+      "file": "TLand.wav",
+      "volume": 30,
+      "priority": 1,
+      "range": 1800
+    }, // Blimp Land
+    {
+      "file": "TStart.wav",
+      "volume": 30,
+      "priority": 1,
+      "range": 1800
+    }, // Blimp Take off
 
     /* VTOLS */
-    { "file": "VtolLand.wav", "volume": 15, "priority": 1, "range": 1800 },
-    { "file": "VtolOff.wav", "volume": 15, "priority": 1, "range": 1800 },
-    { "file": "Vtol-Move.wav", "loop": true, "volume": 15, "priority": 1, "range": 1800 },
+    {
+      "file": "VtolLand.wav",
+      "volume": 15,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "VtolOff.wav",
+      "volume": 15,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Vtol-Move.wav",
+      "loop": true,
+      "volume": 15,
+      "priority": 1,
+      "range": 1800
+    },
 
     /* Treads */
-    { "file": "Tread.wav", "loop": true, "volume": 15, "priority": 1, "range": 1800 },
+    {
+      "file": "Tread.wav",
+      "loop": true,
+      "volume": 15,
+      "priority": 1,
+      "range": 1800
+    },
 
     /* Hover */
-    { "file": "HovMove.wav", "loop": true, "volume": 15, "priority": 1, "range": 1800 },
-    { "file": "HovStart.wav", "volume": 15, "priority": 1, "range": 1800 },
-    { "file": "HovStop.wav", "volume": 15, "priority": 1, "range": 1800 },
+    {
+      "file": "HovMove.wav",
+      "loop": true,
+      "volume": 15,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "HovStart.wav",
+      "volume": 15,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "HovStop.wav",
+      "volume": 15,
+      "priority": 1,
+      "range": 1800
+    },
 
     /* Cyborgs */
-    { "file": "Cyber-Move.wav", "loop": true, "volume": 15, "priority": 1, "range": 1800 },
+    {
+      "file": "Cyber-Move.wav",
+      "loop": true,
+      "volume": 15,
+      "priority": 1,
+      "range": 1800
+    },
 
     /* Building FX */
 
-    { "file": "OilPump.wav", "loop": true, "volume": 20, "priority": 1, "range": 1800 },
-    { "file": "PowerHum.wav", "loop": true, "volume": 20, "priority": 1, "range": 1800 },
-    { "file": "PowerSpk.wav", "volume": 20, "priority": 1, "range": 1800 },
-    { "file": "Steam.wav", "volume": 20, "priority": 1, "range": 1800 },
-    { "file": "ECMTower.wav", "volume": 20, "priority": 1, "range": 1800 },
-    { "file": "FreRoar.wav", "volume": 100, "priority": 1, "range": 1800 },
+    {
+      "file": "OilPump.wav",
+      "loop": true,
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "PowerHum.wav",
+      "loop": true,
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "PowerSpk.wav",
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Steam.wav",
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "ECMTower.wav",
+      "volume": 20,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "FreRoar.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
 
     /* Miscellaneous */
 
-    { "file": "Help.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Scream.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Scream2.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Scream3.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Scream4.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Silence.wav", "volume": 100, "priority": 1, "range": 1800 },
+    {
+      "file": "Help.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Scream.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Scream2.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Scream3.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Scream4.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Silence.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
 
     /* Extra */
 
-    { "file": "LndgZne.wav", "volume": 100, "priority": 1, "range": 1800 },  // Landing Zone
-    { "file": "Pcv652.wav", "volume": 100, "priority": 1, "range": 1800 },  // Satellite Uplink
-    { "file": "Pcv653.wav", "volume": 100, "priority": 1, "range": 1800 },  // NASDA Central
-    { "file": "Pcv654.wav", "volume": 100, "priority": 1, "range": 1800 },  // Nuclear Reactor
-    { "file": "Pcv655.wav", "volume": 100, "priority": 1, "range": 1800 },  // SAM Site
-    { "file": "Pcv656.wav", "volume": 100, "priority": 1, "range": 1800 },  // Missile Silo
-    { "file": "NmeDeted.wav", "volume": 100, "priority": 1, "range": 1800 },  // Enemy Detected
-    { "file": "Pcv611.wav", "volume": 100, "priority": 1, "range": 1800 },  // Structure Captured
-    { "file": "Pcv612.wav", "volume": 100, "priority": 1, "range": 1800 },  // Civilian Rescued
-    { "file": "Pcv613.wav", "volume": 100, "priority": 1, "range": 1800 },  // Civilians Rescued
-    { "file": "Pcv615.wav", "volume": 100, "priority": 1, "range": 1800 },  // Units Rescued
-    { "file": "Pcv616.wav", "volume": 100, "priority": 1, "range": 1800 },  // Group Rescued
-    { "file": "Pcv618.wav", "volume": 100, "priority": 1, "range": 1800 },  // Group Captured
-    { "file": "Pcv621.wav", "volume": 100, "priority": 1, "range": 1800 },  // Objective Captured
-    { "file": "Pcv622.wav", "volume": 100, "priority": 1, "range": 1800 },  // Objective Destroyed
-    { "file": "Pcv623.wav", "volume": 100, "priority": 1, "range": 1800 },  // Structure Infected
-    { "file": "Pcv625.wav", "volume": 100, "priority": 1, "range": 1800 },  // Group Infected
-    { "file": "Pcv629.wav", "volume": 100, "priority": 1, "range": 1800 },  // Out Of Time
-    { "file": "Pcv631.wav", "volume": 100, "priority": 1, "range": 1800 },  // Enemy Escaped
-    { "file": "Pcv632.wav", "volume": 100, "priority": 1, "range": 1800 },  // Enemy Escaping
-    { "file": "Pcv633.wav", "volume": 100, "priority": 1, "range": 1800 },  // Enemy Transport Landing
-    { "file": "Pcv635.wav", "volume": 100, "priority": 1, "range": 1800 },  // Team Alpha Eradicated
-    { "file": "Pcv636.wav", "volume": 100, "priority": 1, "range": 1800 },  // Team Beta Eradicated
-    { "file": "Pcv637.wav", "volume": 100, "priority": 1, "range": 1800 },  // Team Gamma Eradicated
-    { "file": "Pcv638.wav", "volume": 100, "priority": 1, "range": 1800 },  // Team Alpha Rescued
-    { "file": "Pcv639.wav", "volume": 100, "priority": 1, "range": 1800 },  // Team Beta Rescued
-    { "file": "Pcv640.wav", "volume": 100, "priority": 1, "range": 1800 },  // Team Gamma Rescued
-    { "file": "Pcv650.wav", "volume": 100, "priority": 1, "range": 1800 },  // Laser Satellite firing
-    { "file": "Pcv657.wav", "volume": 100, "priority": 1, "range": 1800 },  // Incoming Laser Satellite Strike
+    {
+      "file": "LndgZne.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Landing Zone
+    {
+      "file": "Pcv652.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Satellite Uplink
+    {
+      "file": "Pcv653.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // NASDA Central
+    {
+      "file": "Pcv654.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Nuclear Reactor
+    {
+      "file": "Pcv655.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // SAM Site
+    {
+      "file": "Pcv656.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Missile Silo
+    {
+      "file": "NmeDeted.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Enemy Detected
+    {
+      "file": "Pcv611.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Structure Captured
+    {
+      "file": "Pcv612.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Civilian Rescued
+    {
+      "file": "Pcv613.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Civilians Rescued
+    {
+      "file": "Pcv615.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Units Rescued
+    {
+      "file": "Pcv616.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Group Rescued
+    {
+      "file": "Pcv618.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Group Captured
+    {
+      "file": "Pcv621.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Objective Captured
+    {
+      "file": "Pcv622.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Objective Destroyed
+    {
+      "file": "Pcv623.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Structure Infected
+    {
+      "file": "Pcv625.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Group Infected
+    {
+      "file": "Pcv629.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Out Of Time
+    {
+      "file": "Pcv631.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Enemy Escaped
+    {
+      "file": "Pcv632.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Enemy Escaping
+    {
+      "file": "Pcv633.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Enemy Transport Landing
+    {
+      "file": "Pcv635.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Team Alpha Eradicated
+    {
+      "file": "Pcv636.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Team Beta Eradicated
+    {
+      "file": "Pcv637.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Team Gamma Eradicated
+    {
+      "file": "Pcv638.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Team Alpha Rescued
+    {
+      "file": "Pcv639.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Team Beta Rescued
+    {
+      "file": "Pcv640.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Team Gamma Rescued
+    {
+      "file": "Pcv650.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Laser Satellite firing
+    {
+      "file": "Pcv657.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    }, // Incoming Laser Satellite Strike
 
     /* Nexus */
-    { "file": "DefAbsrd.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "DefNut.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Laugh1.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Laugh2.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "Laugh3.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "PordComp.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "ResAbsrd.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "StrutAbs.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "StrutNut.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "SynpLnk.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "UntAbsrd.wav", "volume": 100, "priority": 1, "range": 1800 },
-    { "file": "UntNut.wav", "volume": 100, "priority": 1, "range": 1800 },
+    {
+      "file": "DefAbsrd.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "DefNut.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Laugh1.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Laugh2.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "Laugh3.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "PordComp.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "ResAbsrd.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "StrutAbs.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "StrutNut.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "SynpLnk.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "UntAbsrd.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
+    {
+      "file": "UntNut.wav",
+      "volume": 100,
+      "priority": 1,
+      "range": 1800
+    },
   ]
 }

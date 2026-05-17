@@ -402,9 +402,6 @@
     <None Include="Assets\Anims\anim.json">
       <Filter>Assets\Anims</Filter>
     </None>
-    <None Include="Assets\Anims\BLDerik.json">
-      <Filter>Assets\Anims</Filter>
-    </None>
     <None Include="Assets\Anims\cybd_run.json">
       <Filter>Assets\Anims</Filter>
     </None>
@@ -3872,6 +3869,9 @@
     </None>
     <None Include="Assets\Multiplay\Script\skirmishAI7.vlo">
       <Filter>Assets\Multiplay\Script</Filter>
+    </None>
+    <None Include="Assets\Anims\BLDerik.json">
+      <Filter>Assets\Anims</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
