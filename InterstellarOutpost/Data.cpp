@@ -29,13 +29,44 @@
 #include "Texture.h"
 #include "Radar.h"
 #include "DDSTextureLoader.h"
+#include "DX12DrawLayer.h"
 
 #ifndef RELEASE
 #define RELEASE(x) if ((x) != nullptr) { (x)->Release(); (x) = nullptr; }
 #endif
 
+// DX12 path: load DDS texture-page data into the DX12 draw layer and map its
+// game texture-page slot. Shared by texture-page create and reload.
+static bool dataLoadTexturePageDX12(const char* pBuffer, uint32_t size, const char* texfile)
+{
+  const int textureIndex = DX12DrawLayer::LoadTextureFromMemory(reinterpret_cast<const uint8_t*>(pBuffer), size);
+  if (textureIndex < 0)
+  {
+    DebugTrace("dataLoadTexturePageDX12: DDS load failed for '{}'\n", texfile);
+    return false;
+  }
+
+  uint32_t width = 0;
+  uint32_t height = 0;
+  DX12DrawLayer::GetTextureSize(textureIndex, width, height);
+
+  const int slot = pie_AddNativeTextureToTexPages(nullptr, width, height, texfile, iV_TEX_TYPE_DDS, true);
+  if (slot < 0)
+    return false;
+
+  DX12DrawLayer::SetTexturePage(slot, textureIndex);
+  DebugTrace("dataLoadTexturePageDX12: '{}' -> slot {} ({}x{})\n", texfile, slot, width, height);
+  return true;
+}
+
 static bool dataCreateTexturePage(const char* pBuffer, uint32_t size, TEXTUREPAGE* NewTexturePage, const char* texfile)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    NewTexturePage->NativeTexture = nullptr;
+    return dataLoadTexturePageDX12(pBuffer, size, texfile);
+  }
+
   auto backend = Renderer::GetDX9Backend();
   if (backend == nullptr)
   {
@@ -74,6 +105,9 @@ static bool dataCreateTexturePage(const char* pBuffer, uint32_t size, TEXTUREPAG
 
 static bool dataReloadTexturePage(const char* pBuffer, uint32_t size, const char* texfile)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    return dataLoadTexturePageDX12(pBuffer, size, texfile);
+
   auto Tpage = static_cast<TEXTUREPAGE*>(resGetData("TEXPAGE", texfile));
   if (Tpage == nullptr)
     return false;

@@ -47,10 +47,12 @@ namespace
 
     const int mainTexture = g_validationTexture >= 0 ? g_validationTexture : DX12DrawLayer::kDefaultTexture;
 
-    // Textured / additive quads go straight to the draw layer; the colour 2D
-    // primitives go through the Renderer facade (DX12-routed).
+    // Textured quads go straight to the draw layer; the colour 2D primitives
+    // go through the Renderer facade (DX12-routed). The second quad samples a
+    // sub-rectangle of the texture, exercising DrawTexturedQuad.
     DX12DrawLayer::DrawQuad(340.0f, 160.0f, 940.0f, 560.0f, 0xFFFFFFFFu, DX12DrawLayer::BlendMode::Alpha, mainTexture);
-    DX12DrawLayer::DrawQuad(910.0f, 360.0f, 1170.0f, 620.0f, 0x9040C0FFu, DX12DrawLayer::BlendMode::Additive);
+    DX12DrawLayer::DrawTexturedQuad(910.0f, 360.0f, 1170.0f, 620.0f, 0.25f, 0.25f, 0.75f, 0.75f, 0xFFFFFFFFu,
+                                    DX12DrawLayer::BlendMode::Alpha, mainTexture);
     Renderer::DrawFilledBox(120, 110, 380, 370, 0xC0FF6040u);
     Renderer::DrawTransBox(440, 600, 840, 690);
     Renderer::DrawBox(60, 60, 1220, 660, 0xFFFFFF00u);

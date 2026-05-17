@@ -67,6 +67,14 @@ namespace DX12DrawLayer
                 int textureIndex = kDefaultTexture);
 
   /*
+   * Append a textured quad sampling the sub-rectangle (u0,v0)-(u1,v1) of the
+   * texture -- the basis for drawing images and text glyphs. DrawQuad is the
+   * (0,0)-(1,1) special case. Call between BeginFrame() and Core::Present().
+   */
+  void DrawTexturedQuad(float left, float top, float right, float bottom, float u0, float v0, float u1, float v1,
+                        uint32_t color, BlendMode blend, int textureIndex = kDefaultTexture);
+
+  /*
    * Append a line of the given thickness between two screen-pixel endpoints,
    * drawn with the default (white) texture. Call between BeginFrame() and
    * Core::Present().
@@ -79,4 +87,34 @@ namespace DX12DrawLayer
    */
   void DrawRectOutline(float left, float top, float right, float bottom, float thickness, uint32_t color,
                        BlendMode blend);
+
+  /*
+   * Load a legacy-header DDS image from a memory buffer (the game's asset
+   * loader supplies texture pages this way). Returns the texture registry
+   * index, or -1 on failure.
+   */
+  int LoadTextureFromMemory(const uint8_t* ddsData, size_t size);
+
+  /*
+   * Map a game texture-page slot to a texture registry index (typically a
+   * LoadTextureFromMemory result). DrawImageRegion resolves pages through
+   * this table.
+   */
+  void SetTexturePage(int pageId, int textureIndex);
+
+  /*
+   * Report a registry texture's pixel dimensions; returns false for an
+   * out-of-range index.
+   */
+  bool GetTextureSize(int textureIndex, uint32_t& width, uint32_t& height);
+
+  /*
+   * Draw a sub-image: the texel rectangle (srcX,srcY,srcWidth,srcHeight) of
+   * texture page `pageId` into the screen rectangle
+   * (dstLeft,dstTop)-(dstRight,dstBottom). Texel coordinates are normalised
+   * against the page's pixel size. A page that is not loaded draws nothing.
+   * Call between BeginFrame() and Core::Present().
+   */
+  void DrawImageRegion(int pageId, int srcX, int srcY, int srcWidth, int srcHeight, float dstLeft, float dstTop,
+                       float dstRight, float dstBottom, uint32_t color, BlendMode blend);
 }
