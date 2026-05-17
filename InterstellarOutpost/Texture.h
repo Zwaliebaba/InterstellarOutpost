@@ -6,7 +6,7 @@ extern UDWORD getTileXIndex(UDWORD tileNumber);
 extern UDWORD getTileYIndex(UDWORD tileNumber);
 extern void buildTileIndexes(void);
 
-using TILE_TEX_INFO = struct _tileTexInfo
+struct TILE_TEX_INFO
 {
   UDWORD xOffset;	// Offset into texture page to left hand edge
   UDWORD yOffset;	// Offset into texture page to top hand edge

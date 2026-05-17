@@ -17,7 +17,7 @@ using GROUP_TYPE = enum _group_type
   GT_TRANSPORTER,		// transporter group
 };
 
-using DROID_GROUP = struct _droid_group
+struct DROID_GROUP
 {
   SWORD type;
   SWORD refCount;
@@ -51,8 +51,8 @@ SDWORD grpNumMembers(DROID_GROUP* psGroup);
 void grpReset(DROID_GROUP* psGroup);
 
 /* Give a group an order */
-struct _droid_order_data;
-//extern void orderGroupBase(DROID_GROUP *psGroup, struct _droid_order_data *psData);
+struct DROID_ORDER_DATA;
+//extern void orderGroupBase(DROID_GROUP *psGroup, struct DROID_ORDER_DATA *psData);
 
 /* Give a group an order */
 extern void orderGroup(DROID_GROUP* psGroup, DROID_ORDER order);

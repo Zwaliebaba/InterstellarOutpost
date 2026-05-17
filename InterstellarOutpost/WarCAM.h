@@ -39,13 +39,13 @@ enum
 
 // We define and use this struct instead of iVector because iVector is 32 bit on pc
 // but only 16 bit on Playstation and we definitly need 32 bits for the war camera stuff.
-using iVector32 = struct
+struct iVector32
 {
   int32 x, y, z;
 };
 
 /* Storage for old viewnagles etc */
-using WARCAM = struct _warcam
+struct WARCAM
 {
   UDWORD status;
   UDWORD trackClass;

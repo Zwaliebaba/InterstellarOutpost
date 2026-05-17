@@ -11,7 +11,7 @@
 #define BRIDGE_MID_HORIZ 3
 #define BRIDGE_MID_VERT  4
 
-using BRIDGE_INFO = struct _bridge_info
+struct BRIDGE_INFO
 {
   UDWORD startX, startY, endX, endY;			// Copy of coordinates of bridge. 
   UDWORD heightChange;						// How much to raise lowest end by.

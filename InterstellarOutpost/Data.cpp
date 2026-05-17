@@ -1170,7 +1170,7 @@ static BOOL dataSaveGameLoad(char* pFile, void** ppData)
 // New reduced resource type ... 
 // These are statically defined in data.c
 // this is also defined in frameresource.c - needs moving to a .h file
-using RES_TYPE_MIN = struct
+struct RES_TYPE_MIN
 {
   const char* aType;     // points to the string defining the type (e.g. SCRIPT) - NULL indicates end of list
   RES_BUFFERLOAD buffLoad; // routine to process the data for this type 

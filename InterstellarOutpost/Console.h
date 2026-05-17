@@ -20,7 +20,7 @@ using CONSOLE_TEXT_JUSTIFICATION = enum
   DEFAULT_JUSTIFY
 };
 
-using CONSOLE = struct _console
+struct CONSOLE
 {
   UDWORD topX;
   UDWORD topY;
@@ -30,13 +30,13 @@ using CONSOLE = struct _console
 };
 
 /* Definition of a message */
-using CONSOLE_MESSAGE = struct _console_message
+struct CONSOLE_MESSAGE
 {
   char text[MAX_CONSOLE_STRING_LENGTH];		// Text of the message
   UDWORD timeAdded;								// When was it added to our list?
   UDWORD JustifyType;
   UDWORD id;
-  struct _console_message* psNext;
+  struct CONSOLE_MESSAGE* psNext;
 };
 
 extern char ConsoleString[MAX_CONSOLE_TMP_STRING_LENGTH];

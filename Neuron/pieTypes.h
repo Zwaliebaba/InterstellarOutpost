@@ -9,7 +9,7 @@ using uint8 = unsigned char;
 using uint16 = unsigned short;
 using uint32 = unsigned int;
 
-using iClip = struct
+struct iClip
 {
   int left, top, right, bottom;
 };
@@ -17,69 +17,69 @@ using iBitmap = uint8;
 
 using iBool = int;
 
-using iPoint = struct
+struct iPoint
 {
   int32 x, y;
 };
 
-using iSprite = struct
+struct iSprite
 {
   int width, height;
   iBitmap* bmp;
 };
 
-using iRGB8 = struct
+struct iRGB8
 {
   uint8 r, g, b, p;
 };
 
-using iRGB16 = struct
+struct iRGB16
 {
   uint16 r, g, b, p;
 };
 
-using iRGB32 = struct
+struct iRGB32
 {
   uint32 r, g, b, p;
 };
 
-using iPoint8 = struct
+struct iPoint8
 {
   int8 x, y;
 };
 
-using iPoint16 = struct
+struct iPoint16
 {
   int16 x, y;
 };
 
-using iPoint32 = struct
+struct iPoint32
 {
   int32 x, y;
 };
 
-using iVector = struct
+struct iVector
 {
   int32 x, y, z;
 };
 
-using iVectorf = struct
+struct iVectorf
 {
   double x, y, z;
 };
 
-using iVertex = struct
+struct iVertex
 {
   int32 x, y, z, u, v;
   uint8 g;
 };
 
-using PIEVECTORF = struct
+struct PIEVECTORF
 {
   FRACT x, y, z;
 };
 
-using iView = struct
+struct iView
 {
   iVector p, r;
 };

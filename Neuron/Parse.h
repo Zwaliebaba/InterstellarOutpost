@@ -4,7 +4,7 @@
 #define TEXT_BUFFERS 10
 
 /* Definition for the chunks of code that are used within the compiler */
-using CODE_BLOCK = struct _code_block
+struct CODE_BLOCK
 {
   UDWORD size;		// size of the code block
   UDWORD* pCode;		// pointer to the code data
@@ -14,7 +14,7 @@ using CODE_BLOCK = struct _code_block
 };
 
 /* The chunk of code returned from parsing a parameter list. */
-using PARAM_BLOCK = struct _param_block
+struct PARAM_BLOCK
 {
   UDWORD numParams;
   INTERP_TYPE* aParams;	// List of parameter types
@@ -23,14 +23,14 @@ using PARAM_BLOCK = struct _param_block
 };
 
 /* The types of a functions parameters, returned from parsing a parameter declaration */
-using PARAM_DECL = struct _param_decl
+struct PARAM_DECL
 {
   UDWORD numParams;
   INTERP_TYPE* aParams;
 };
 
 /* The chunk of code used while parsing a conditional statement */
-using COND_BLOCK = struct _cond_block
+struct COND_BLOCK
 {
   UDWORD numOffsets;
   UDWORD* aOffsets;	// Positions in the code that have to be
@@ -90,7 +90,7 @@ struct VAR_SYMBOL
 };
 
 /* Type for an array access block */
-using ARRAY_BLOCK = struct _array_block
+struct ARRAY_BLOCK
 {
   VAR_SYMBOL* psArrayVar;
   SDWORD dimensions;
@@ -102,7 +102,7 @@ using ARRAY_BLOCK = struct _array_block
 };
 
 /* Type for a constant symbol */
-using CONST_SYMBOL = struct _const_symbol
+struct CONST_SYMBOL
 {
   const char* pIdent;	// variable's identifier
   INTERP_TYPE type;		// variable type
@@ -118,7 +118,7 @@ using CONST_SYMBOL = struct _const_symbol
 };
 
 /* The chunk of code used to reference an object variable */
-using OBJVAR_BLOCK = struct _objvar_block
+struct OBJVAR_BLOCK
 {
   VAR_SYMBOL* psObjVar;	// The object variables symbol
 
@@ -130,7 +130,7 @@ using OBJVAR_BLOCK = struct _objvar_block
 #define INST_MAXPARAMS		20
 
 /* Type for a function symbol */
-using FUNC_SYMBOL = struct _func_symbol
+struct FUNC_SYMBOL
 {
 #ifndef NOSCRIPT
   const char* pIdent;	// function's identifier
@@ -149,19 +149,19 @@ using FUNC_SYMBOL = struct _func_symbol
   UDWORD debugEntries;	// Number of debugging entries in psDebug.
   SCRIPT_DEBUG* psDebug;		// Debugging info for the script.
 
-  struct _func_symbol* psNext;
+  struct FUNC_SYMBOL* psNext;
 #endif
 };
 
 /* The type for a variable declaration */
-using VAR_DECL = struct _var_decl
+struct VAR_DECL
 {
   INTERP_TYPE type;
   STORAGE_TYPE storage;
 };
 
 /* The type for a trigger sub declaration */
-using TRIGGER_DECL = struct _trigger_decl
+struct TRIGGER_DECL
 {
   TRIGGER_TYPE type;
   UDWORD size;
@@ -170,7 +170,7 @@ using TRIGGER_DECL = struct _trigger_decl
 };
 
 /* Type for a trigger symbol */
-using TRIGGER_SYMBOL = struct _trigger_symbol
+struct TRIGGER_SYMBOL
 {
   char* pIdent;	// Trigger's identifier
   UDWORD index;		// The triggers index number
@@ -182,11 +182,11 @@ using TRIGGER_SYMBOL = struct _trigger_symbol
   UDWORD debugEntries;
   SCRIPT_DEBUG* psDebug;
 
-  struct _trigger_symbol* psNext;
+  struct TRIGGER_SYMBOL* psNext;
 };
 
 /* The type for a callback trigger symbol */
-using CALLBACK_SYMBOL = struct _callback_symbol
+struct CALLBACK_SYMBOL
 {
   const char* pIdent;	// Callback identifier
   TRIGGER_TYPE type;		// user defined callback id >= TR_CALLBACKSTART
@@ -197,7 +197,7 @@ using CALLBACK_SYMBOL = struct _callback_symbol
 };
 
 /* Type for an event symbol */
-using EVENT_SYMBOL = struct _event_symbol
+struct EVENT_SYMBOL
 {
   char* pIdent;	// Event's identifier
   UDWORD index;		// the events index number
@@ -208,7 +208,7 @@ using EVENT_SYMBOL = struct _event_symbol
   UDWORD debugEntries;
   SCRIPT_DEBUG* psDebug;
 
-  struct _event_symbol* psNext;
+  struct EVENT_SYMBOL* psNext;
 };
 
 /* The table of user types */

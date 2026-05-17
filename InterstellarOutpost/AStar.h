@@ -3,7 +3,7 @@
 // the buffer to store a route in
 #define ASTAR_MAXROUTE		50
 
-using ASTAR_ROUTE = struct _astar_route
+struct ASTAR_ROUTE
 {
   POINT asPos[ASTAR_MAXROUTE];
   SDWORD finalX, finalY, numPoints;

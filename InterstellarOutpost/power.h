@@ -13,7 +13,7 @@
 #define POWER_FACTOR        100          //used to multiply all repair calculations by to avaoid rounding errors
 
 //NEW PLAYER_POWER
-using PLAYER_POWER = struct _player_power
+struct PLAYER_POWER
 {
   //UDWORD		initialPower;	    HAVEN'T FOUND A USE FOR IT YET! AB 26/8/98	
   /* what the initial power level is - set 

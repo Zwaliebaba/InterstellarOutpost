@@ -38,7 +38,7 @@ static TILE_COORD* aLOSPoints;
 #define VIS_ATTACK_MOD_LEVEL	150
 
 /* direction array for missed bullets */
-using BUL_DIR = struct _bul_dir
+struct BUL_DIR
 {
   SDWORD x, y;
 };

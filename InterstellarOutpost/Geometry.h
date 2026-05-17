@@ -10,12 +10,12 @@
 #define deg pi/SIZE_SINE_TABLE
 #define RESTRICT_iV_ANGLE(x)		((x) & (iV_RMULTP - 1))
 
-using TRI = struct _t_tri
+struct TRI
 {
   POINT coords[3];
 };
 
-using QUAD = struct _t_quad
+struct QUAD
 {
   POINT coords[4];
 };

@@ -180,7 +180,7 @@ static_assert(sizeof(POWER_GEN)        <= MAX_FUNCTIONALITY_SIZE, "POWER_GEN exc
 static_assert(sizeof(FACTORY)          <= MAX_FUNCTIONALITY_SIZE, "FACTORY exceeds MAX_FUNCTIONALITY_SIZE");
 static_assert(sizeof(RESEARCH_FACILITY)<= MAX_FUNCTIONALITY_SIZE, "RESEARCH_FACILITY exceeds MAX_FUNCTIONALITY_SIZE");
 
-using REPAIR_FACILITY = struct REPAIR_FACILITY
+struct REPAIR_FACILITY
 {
   UDWORD power;				/* Power used in repairing */
   UDWORD timeStarted;		/* Time repair started on current object */
@@ -193,11 +193,11 @@ using REPAIR_FACILITY = struct REPAIR_FACILITY
                                                that is being worked on */
 
   // The group the droids to be repaired by this facility belong to
-  struct _droid_group* psGroup;
+  struct DROID_GROUP* psGroup;
   DROID* psGrpNext;
 };
 
-using REARM_PAD = struct _rearm_pad
+struct REARM_PAD
 {
   UDWORD reArmPoints;		/* rearm points per cycle				 */
   UDWORD timeStarted;		/* Time reArm started on current object	 */
@@ -210,7 +210,7 @@ static_assert(sizeof(REPAIR_FACILITY) <= MAX_FUNCTIONALITY_SIZE, "REPAIR_FACILIT
 static_assert(sizeof(REARM_PAD)       <= MAX_FUNCTIONALITY_SIZE, "REARM_PAD exceeds MAX_FUNCTIONALITY_SIZE");
 
 //this structure is used whenever an instance of a building is required in game
-using STRUCTURE = struct STRUCTURE : public BASE_OBJECT
+struct STRUCTURE : public BASE_OBJECT
 {
   //	UDWORD		ref;
   STRUCTURE_STATS* pStructureType;		/* pointer to the structure stats for this 
@@ -271,7 +271,7 @@ using STRUCTURE = struct STRUCTURE : public BASE_OBJECT
 
 #define LOTS_OF	255						/*highest number the limit can be set to */
 
-using STRUCTURE_LIMITS = struct _structure_limits
+struct STRUCTURE_LIMITS
 {
   uint8_t limit;				/* the number allowed to be built */
   uint8_t currentQuantity;	/* the number of the type currently 
@@ -292,7 +292,7 @@ using STRUCTURE_LIMITS = struct _structure_limits
 //this is used for module graphics - factory and vtol factory
 #define NUM_FACMOD_TYPES	2
 
-using PRODUCTION_RUN = struct _production_run
+struct PRODUCTION_RUN
 {
   uint8_t quantity;			//number to build
   uint8_t built;				//number built on current run
@@ -300,7 +300,7 @@ using PRODUCTION_RUN = struct _production_run
 };
 
 /* structure stats which can be upgraded by research*/
-using STRUCTURE_UPGRADE = struct _structure_upgrade
+struct STRUCTURE_UPGRADE
 {
   UWORD armour;
   UWORD body;
@@ -308,13 +308,13 @@ using STRUCTURE_UPGRADE = struct _structure_upgrade
 };
 
 /* wall/Defence structure stats which can be upgraded by research*/
-using WALLDEFENCE_UPGRADE = struct _wallDefence_upgrade
+struct WALLDEFENCE_UPGRADE
 {
   UWORD armour;
   UWORD body;
 };
 
-using UPGRADE = struct _upgrade
+struct UPGRADE
 {
   UWORD modifier;		//% to increase the stat by
 };

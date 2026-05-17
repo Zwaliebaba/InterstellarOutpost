@@ -5,7 +5,7 @@
 
 static BOOL bAllowCheatCodes = TRUE;
 
-using CHEAT_ENTRY = struct _cheat_entry
+struct CHEAT_ENTRY
 {
   const char* pName;
   void (*function)(void);	// pointer to void* function

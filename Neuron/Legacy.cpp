@@ -15,7 +15,7 @@
 
 #define	LOWERED_VOL				(AUDIO_VOL_MAX/4)
 
-using SDWVEC3D = struct SDWVEC3D
+struct SDWVEC3D
 {
   SDWORD x, y, z;
 };

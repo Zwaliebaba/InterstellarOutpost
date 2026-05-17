@@ -1011,7 +1011,7 @@ iIMDShape* iV_ProcessBPIE(iIMDShape* InputPie, UDWORD SizeOfInputData) { return 
 #define TP_MAX_PIES	1024
 #define TP_MAX_LEVELS 16
 
-using TPPIELIST = struct
+struct TPPIELIST
 {
   char Name[256];
   iIMDShape* pIMD;

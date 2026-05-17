@@ -74,20 +74,20 @@ enum
   GTYPE_SAVE_MIDMISSION,	// User saved game - in the middle of a level
 };
 
-using VIS_SAVEHEADER = struct _vis_save_header
+struct VIS_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
 };
 
-using FX_SAVEHEADER = struct _fx_save_header
+struct FX_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
   UDWORD entries;
 };
 
-using SCORE_SAVEHEADER = struct _score_save_header
+struct SCORE_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;

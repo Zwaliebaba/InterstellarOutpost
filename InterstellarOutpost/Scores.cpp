@@ -417,7 +417,7 @@ BOOL writeScoreData(char* pFileName)
   SCORE_SAVEHEADER* psHeader;		// Pointer to the header part of the file
 
   /* Calculate memory required */
-  fileSize = (sizeof(struct _score_save_header) + sizeof(struct mission_data));
+  fileSize = (sizeof(struct SCORE_SAVEHEADER) + sizeof(struct MISSION_DATA));
 
   /* Try and allocate it - freed up in same function */
   pFileData = static_cast<uint8_t*>(malloc(fileSize));
@@ -442,10 +442,10 @@ BOOL writeScoreData(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
 
   /* Skip past the header to the raw data area */
-  pScoreData = (MISSION_DATA*)(pFileData + sizeof(struct _score_save_header));
+  pScoreData = (MISSION_DATA*)(pFileData + sizeof(struct SCORE_SAVEHEADER));
 
   /* copy over the score data */
-  memcpy(pScoreData, &missionData, sizeof(struct mission_data));
+  memcpy(pScoreData, &missionData, sizeof(struct MISSION_DATA));
 
   /* Have a bash at opening the file to write */
   pFile = fopen(pFileName, "wb");
@@ -494,7 +494,7 @@ BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize)
   }
 
   /* How much data are we expecting? */
-  expectedFileSize = (sizeof(struct _score_save_header) + (psHeader->entries * sizeof(struct mission_data)));
+  expectedFileSize = (sizeof(struct SCORE_SAVEHEADER) + (psHeader->entries * sizeof(struct MISSION_DATA)));
 
   /* Is that what we've been given? */
   if (fileSize != expectedFileSize)
@@ -505,9 +505,9 @@ BOOL readScoreData(uint8_t* pFileData, UDWORD fileSize)
   }
 
   /* Skip past the header gubbins - can check version number here too */
-  pScoreData = (MISSION_DATA*)(pFileData + sizeof(struct _score_save_header));
+  pScoreData = (MISSION_DATA*)(pFileData + sizeof(struct SCORE_SAVEHEADER));
 
-  memcpy(&missionData, pScoreData, sizeof(struct mission_data));
+  memcpy(&missionData, pScoreData, sizeof(struct MISSION_DATA));
 
   /* Hopefully everything's just fine by now */
   return (TRUE);

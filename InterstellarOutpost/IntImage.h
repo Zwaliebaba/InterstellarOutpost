@@ -8,7 +8,7 @@
 #define FILLTRANS 128
 
 // Sprite image structure.
-using IMAGE = struct
+struct IMAGE
 {
   UDWORD BMPNum;	// Source bitmap index.
   UDWORD Offset;	// byte offset within source bitmap.
@@ -35,7 +35,7 @@ enum
   FR_KEYED,	// Bitmap drawn with colour 0 transparent.
 };
 
-using FRAMERECT = struct
+struct FRAMERECT
 {
   UWORD Type;					// One of the FR_... values.
   SWORD TLXOffset, TLYOffset;	// Offsets for the rect fill.
@@ -44,7 +44,7 @@ using FRAMERECT = struct
 };
 
 // Frame definition structure.
-using IMAGEFRAME = struct
+struct IMAGEFRAME
 {
   SWORD OffsetX0, OffsetY0;	// Offset top left of frame.
   SWORD OffsetX1, OffsetY1;	// Offset bottom right of frame.
@@ -59,7 +59,7 @@ using IMAGEFRAME = struct
   FRAMERECT FRect[5];			// Fill rectangles.
 };
 
-using TABDEF = struct
+struct TABDEF
 {
   SWORD MajorUp;			// Index of image to use for tab not pressed.
   SWORD MajorDown;		// Index of image to use for tab pressed.

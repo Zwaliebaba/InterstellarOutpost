@@ -13,7 +13,7 @@ using INIT_TYPE = enum _init_type
 };
 
 // All the possible values that may be used to initialise a variable
-using VAR_INIT = struct _var_init
+struct VAR_INIT
 {
   INIT_TYPE type;
   SDWORD index;
@@ -21,7 +21,7 @@ using VAR_INIT = struct _var_init
 };
 
 // store array access data
-using ARRAY_INDEXES = struct _array_indexes
+struct ARRAY_INDEXES
 {
   SDWORD dimensions;
   SDWORD elements[VAR_MAX_DIMENSIONS];

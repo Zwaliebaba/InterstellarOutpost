@@ -67,7 +67,7 @@ struct WALL_FUNCTION : FUNCTION
 };
 
 /*function used by Resource Extractor to indicate how much resource is available*/
-using RESOURCE_FUNCTION = struct _resource_function : FUNCTION
+struct RESOURCE_FUNCTION : FUNCTION
 {
   UDWORD maxPower;			/*The max amount output from the resource*/
 };

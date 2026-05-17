@@ -132,14 +132,14 @@ using enum_STORAGE_TYPE = enum _storage_type
 using STORAGE_TYPE = uint8_t;
 
 /* Variable debugging info for a script */
-using VAR_DEBUG = struct _var_debug
+struct VAR_DEBUG
 {
   char* pIdent;
   STORAGE_TYPE storage;
 };
 
 /* Array info for a script */
-using ARRAY_DATA = struct _array_data
+struct ARRAY_DATA
 {
   UDWORD base;			// the base index of the array values
   uint8_t type;			// the array data type
@@ -148,14 +148,14 @@ using ARRAY_DATA = struct _array_data
 };
 
 /* Array debug info for a script */
-using ARRAY_DEBUG = struct _array_debug
+struct ARRAY_DEBUG
 {
   char* pIdent;
   uint8_t storage;
 };
 
 /* Line debugging information for a script */
-using SCRIPT_DEBUG = struct _script_debug
+struct SCRIPT_DEBUG
 {
   UDWORD offset;		// Offset in the compiled script that corresponds to
   UDWORD line;		// this line in the original script.
@@ -175,7 +175,7 @@ using TRIGGER_TYPE = enum _trigger_type
 };
 
 /* Description of a trigger for the SCRIPT_CODE */
-using TRIGGER_DATA = struct _trigger_data
+struct TRIGGER_DATA
 {
   UWORD type;		// Type of trigger
   UWORD code;		// BOOL - is there code with this trigger
@@ -183,7 +183,7 @@ using TRIGGER_DATA = struct _trigger_data
 };
 
 /* A compiled script and its associated data */
-using SCRIPT_CODE = struct _script_code
+struct SCRIPT_CODE
 {
   UDWORD size;			// The size (in bytes) of the compiled code
   UDWORD* pCode;			// Pointer to the compiled code

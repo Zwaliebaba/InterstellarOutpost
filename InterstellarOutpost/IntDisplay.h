@@ -41,20 +41,20 @@ enum
   IMDTYPE_STRUCTURESTAT,
 };
 
-using TOKENID = struct
+struct TOKENID
 {
   char* Token;
   SWORD ID;
 };
 
-using RESEARCHICON = struct
+struct RESEARCHICON
 {
   char* Token;
   SWORD ID;
   SWORD IMD;
 };
 
-using BUTTON_SURFACE = struct
+struct BUTTON_SURFACE
 {
   uint8* Buffer;		// Bitmap buffer.
   struct iSurface* Surface;	// Ivis surface definition.
@@ -72,7 +72,7 @@ using BUTTON_SURFACE = struct
 #define IsBufferInitialized(x) ((x)->Initialized)
 #define IsBufferInUse(x) ((x)->InUse)
 
-using RENDERED_BUTTON = struct
+struct RENDERED_BUTTON
 {
   BOOL InUse;			// Is it in use.
   BOOL Initialized;	// Is it initialised.

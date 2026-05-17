@@ -20,7 +20,7 @@ struct IDirect3DTexture9;
 
 //*************************************************************************
 
-using iTexPage = struct
+struct iTexPage
 {
   char name[80];
   int bResource;       // Was page provided by resource handler?

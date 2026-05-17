@@ -15,7 +15,7 @@ extern SDWORD DisplayXFactor;
 
 #define MAX_IVIS_FONTS	8
 
-using IVIS_FONT = struct
+struct IVIS_FONT
 {
   IMAGEFILE* FontFile;	// The image data that contains the font.
   int FontAbove;			// Max pixels above the base line.

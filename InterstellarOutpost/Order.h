@@ -167,7 +167,7 @@ extern void orderSelectedObj(UDWORD player, BASE_OBJECT* psObj);
 extern void orderSelectedObjAdd(UDWORD player, BASE_OBJECT* psObj, BOOL add);
 
 // add an order to a droids order list
-extern void orderDroidAdd(DROID* psDroid, struct _droid_order_data* psOrder);
+extern void orderDroidAdd(DROID* psDroid, struct DROID_ORDER_DATA* psOrder);
 // do the next order from a droids order list
 extern BOOL orderDroidList(DROID* psDroid);
 
@@ -199,7 +199,7 @@ extern void secondarySetAverageGroupState(UDWORD player, UDWORD group);
 extern void orderMoralCheck(UDWORD player);
 
 // do a moral check for a group
-extern void orderGroupMoralCheck(struct _droid_group* psGroup);
+extern void orderGroupMoralCheck(struct DROID_GROUP* psGroup);
 
 extern DROID* FindATransporter(void);
 

@@ -1473,7 +1473,7 @@ void swapMissionPointers(void)
   //swap gateway zones
   pVoid = static_cast<void*>(psGateways);
   psGateways = mission.psGateways;
-  mission.psGateways = static_cast<_gateway*>(pVoid);
+  mission.psGateways = static_cast<GATEWAY*>(pVoid);
   void** ppVoid = (void**)apRLEZones;
   apRLEZones = mission.apRLEZones;
   mission.apRLEZones = (uint8_t**)ppVoid;

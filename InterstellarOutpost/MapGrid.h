@@ -6,11 +6,11 @@
 #define MAX_GRID_ARRAY_CHUNK 32
 
 // Objects are stored in an extensible array for each grid
-using GRID_ARRAY = struct _grid_array
+struct GRID_ARRAY
 {
   BASE_OBJECT* apsObjects[MAX_GRID_ARRAY_CHUNK];
 
-  struct _grid_array* psNext;
+  struct GRID_ARRAY* psNext;
 };
 
 // The number of tiles per grid

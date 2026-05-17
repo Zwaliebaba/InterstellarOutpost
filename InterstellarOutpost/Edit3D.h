@@ -21,7 +21,7 @@ extern void raiseTile(UDWORD tile3dX, UDWORD tile3dY);
 extern void lowerTile(UDWORD tile3dX, UDWORD tile3dY);
 BOOL inHighlight(UDWORD realX, UDWORD realY);
 
-using HIGHLIGHT = struct _highlight
+struct HIGHLIGHT
 {
   UWORD xTL, yTL;		// Top left of box to highlight
   UWORD xBR, yBR;		// Bottom right of box to highlight
@@ -34,7 +34,7 @@ extern HIGHLIGHT buildSite;
 #define BUILD3D_FINISHED	101
 #define BUILD3D_VALID		102
 
-using BUILDDETAILS = struct _build_details
+struct BUILDDETAILS
 {
   BUILDCALLBACK CallBack;
   void* UserData;  //this holds the OBJECT_POSITION pointer for a Deliv Point

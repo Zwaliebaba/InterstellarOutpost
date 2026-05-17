@@ -3,7 +3,7 @@
 #include "AdvVis.h"
 #include "pieState.h"
 
-using WARZONE_GLOBALS = struct _warzoneGlobals
+struct WARZONE_GLOBALS
 {
   WAR_REND_MODE renderMode;
 

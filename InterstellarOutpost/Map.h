@@ -153,7 +153,7 @@ extern uint8_t terrainTypes[MAX_TILE_TEXTURES];
 /* Information stored with each tile */
 // The name is now changed to MAPTILE to allow correct compilation on the PlayStation
 
-using MAPTILE = struct _maptile
+struct MAPTILE
 {
   uint8_t tileInfoBits;
   uint8_t tileVisBits;	// COMPRESSED - bit per player
@@ -266,7 +266,7 @@ FUNCINLINE BOOL worldOnMap(SDWORD x, SDWORD y)
 }
 
 /* Store a map coordinate and it's associated tile, used by mapCalcLine */
-using TILE_COORD = struct _tile_coord
+struct TILE_COORD
 {
   UDWORD x, y;
   MAPTILE* psTile;

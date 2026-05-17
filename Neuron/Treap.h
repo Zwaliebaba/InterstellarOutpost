@@ -38,20 +38,20 @@ using TREAP_CMP = SDWORD(*)(uintptr_t key1, uintptr_t key2);
 	uintptr_t			key;				/* The key to sort the node on */ \
 	UDWORD				priority;			/* Treap priority */ \
 	void				*pObj;				/* The object stored in the treap */ \
-	struct _treap_node	*psLeft, *psRight	/* The sub trees */
+	struct TREAP_NODE	*psLeft, *psRight	/* The sub trees */
 
 /* The debug info */
 #define TREAP_NODE_DEBUG \
 	const char* pFile;	/* file the node was created in */ \
 	SDWORD				line	/* line the node was created at */
 
-using TREAP_NODE = struct _treap_node
+struct TREAP_NODE
 {
   TREAP_NODE_BASE;
 };
 
 /* Treap data structure */
-using TREAP = struct _treap
+struct TREAP
 {
   TREAP_CMP cmp;		// comparison function
   TREAP_NODE* psRoot;	// root of the tree

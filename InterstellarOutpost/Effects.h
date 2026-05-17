@@ -169,7 +169,7 @@ using LAND_LIGHT_SPEC = enum
 	for the PlayStation? 
 */
 
-using EFFECT = struct _effect_def
+struct EFFECT
 {
   uint8_t status;			// what status is the present effect - active/inactive/dormant
   uint8_t control;		// Controls the bits above - essential,flips etc

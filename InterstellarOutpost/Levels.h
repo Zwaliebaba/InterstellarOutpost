@@ -39,7 +39,7 @@ using LEVEL_TYPE = UDWORD;
 // the WRF/WDG files needed for a particular level
 // the WRF/WDG files needed for a particular level
 
-using LEVEL_DATASET = struct _level_dataset
+struct LEVEL_DATASET
 {
   SWORD type;							// type of map
   SWORD players;						// number of players for the map
@@ -47,10 +47,10 @@ using LEVEL_DATASET = struct _level_dataset
   char* pName;							// title for the level
   char* apDataFiles[LEVEL_MAXFILES];	// the WRF/WDG files for the level
   // in load order
-  struct _level_dataset* psBaseData;		// LEVEL_DATASET that must be loaded for this level to load
-  struct _level_dataset* psChange;		// LEVEL_DATASET used when changing to this level from another
+  struct LEVEL_DATASET* psBaseData;		// LEVEL_DATASET that must be loaded for this level to load
+  struct LEVEL_DATASET* psChange;		// LEVEL_DATASET used when changing to this level from another
 
-  struct _level_dataset* psNext;
+  struct LEVEL_DATASET* psNext;
 };
 
 

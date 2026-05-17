@@ -15,7 +15,7 @@ extern UDWORD selectedPlayer;
 
 #define MAX_TARGETS	32
 
-using TARGET = struct
+struct TARGET
 {
   UWORD Type;
   BASE_OBJECT* psObj;

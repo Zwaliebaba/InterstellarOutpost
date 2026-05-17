@@ -29,9 +29,9 @@
 // Depth scaling factor for screen radius calculation
 #define SCALE_DEPTH (1)
 
-using BUCKET_TAG = struct _bucket_tag
+struct BUCKET_TAG
 {
-  struct _bucket_tag* psNextTag;
+  struct BUCKET_TAG* psNextTag;
   RENDER_TYPE objectType; //type of object held
   void* pObject; //pointer to the object
   SDWORD actualZ;

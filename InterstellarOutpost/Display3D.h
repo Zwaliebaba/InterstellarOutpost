@@ -111,7 +111,7 @@ extern UDWORD visibleXTiles;
 extern UDWORD visibleYTiles;
 
 // Expanded PIEVERTEX.
-using SVMESH = struct
+struct SVMESH
 {
   // PIEVERTEX.
   SDWORD sx, sy, sz;

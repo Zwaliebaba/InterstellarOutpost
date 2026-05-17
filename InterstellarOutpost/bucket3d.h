@@ -24,7 +24,7 @@ enum RENDER_TYPE
   RENDER_PARTICLE
 };
 
-using TILE_BUCKET = struct _tile_bucket
+struct TILE_BUCKET
 {
   UDWORD i;
   UDWORD j;

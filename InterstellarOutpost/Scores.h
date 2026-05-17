@@ -18,7 +18,7 @@ using DATA_INDEX = enum data_index
 
 // --------------------------------------------------------------------
 /* The mission results data */
-using MISSION_DATA = struct mission_data
+struct MISSION_DATA
 {
   UDWORD unitsBuilt;		// How many units were built
   UDWORD unitsKilled;	// How many enemy units you blew up
@@ -34,7 +34,7 @@ using MISSION_DATA = struct mission_data
 };
 
 // Could use widgets, but hey.....
-using STAT_BAR = struct _stat_bar
+struct STAT_BAR
 {
   UDWORD topX, topY;		// Obvious
   UDWORD width, height;	// Height down screen and width _unfilled_

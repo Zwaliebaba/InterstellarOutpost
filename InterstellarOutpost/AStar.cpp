@@ -16,20 +16,20 @@ SDWORD firstHit, secondHit;
 SDWORD astarInner, astarOuter, astarRemove;
 
 // The structure to store a node of the route
-using FP_NODE = struct _fp_node
+struct FP_NODE
 {
   SWORD x, y;		// map coords
   SWORD dist, est;	// distance so far and estimate to end
   SWORD type;		// open or closed node
 
 #if OPEN_LIST == 0
-	struct _fp_node *psLeft, *psRight;	// Open list pointer
+	struct FP_NODE *psLeft, *psRight;	// Open list pointer
 #else
-  struct _fp_node* psOpen;
+  struct FP_NODE* psOpen;
 #endif
-  struct _fp_node* psRoute;	// Previous point in the route
+  struct FP_NODE* psRoute;	// Previous point in the route
 
-  struct _fp_node* psNext;
+  struct FP_NODE* psNext;
 };
 
 // types of node

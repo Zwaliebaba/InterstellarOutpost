@@ -44,12 +44,12 @@ struct BASEANIM;
 	iIMDShape	*psFrames;						\
 	iIMDShape	**apFrame;
 
-using VECTOR3D = struct VECTOR3D
+struct VECTOR3D
 {
   SDWORD x, y, z;
 };
 
-using ANIM_STATE = struct ANIM_STATE
+struct ANIM_STATE
 {
   UWORD uwFrame;		/* frame to play           */
   VECTOR3D vecPos;
@@ -57,24 +57,24 @@ using ANIM_STATE = struct ANIM_STATE
   VECTOR3D vecScale;
 };
 
-using BASEANIM = struct BASEANIM
+struct BASEANIM
 {
   ANIM_BASE_ELEMENTS
 };
 
-using ANIM2D = struct ANIM2D
+struct ANIM2D
 {
   ANIM_2D_ELEMENTS
 };
 
-using ANIM3D = struct ANIM3D
+struct ANIM3D
 {
   ANIM_3D_ELEMENTS
 };
 
 using GETSHAPEFUNC = void* (*)(const char* pStr);
 
-using ANIMGLOBALS = struct ANIMGLOBALS
+struct ANIMGLOBALS
 {
   BASEANIM* psAnimList;
   UWORD uwCurObj, uwCurState;

@@ -10,7 +10,7 @@
 #include "power.h"
 #include "FeatureDef.h"
 
-using LANDING_ZONE = struct _landing_zone
+struct LANDING_ZONE
 {
   uint8_t x1;
   uint8_t y1;
@@ -19,7 +19,7 @@ using LANDING_ZONE = struct _landing_zone
 };
 
 //storage structure for values that need to be kept between missions
-using MISSION = struct _mission
+struct MISSION
 {
   //MISSION_TYPE		type;							//defines which start and end functions to use
   UDWORD type;							//defines which start and end functions to use - see levels_type in levels.h
@@ -27,7 +27,7 @@ using MISSION = struct _mission
   TILE_COORD* aMapLinePoints;				//the original mapLinePoints
   UDWORD mapWidth;						//the original mapWidth
   UDWORD mapHeight;						//the original mapHeight
-  struct _gateway* psGateways;					//the gateway list
+  struct GATEWAY* psGateways;					//the gateway list
   uint8_t** apRLEZones;					//the RLE map zones
   SDWORD gwNumZones;						//the number of map zones
   uint8_t* aNumEquiv;						//zone equivalence data

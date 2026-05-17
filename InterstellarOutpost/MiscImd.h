@@ -47,7 +47,7 @@ extern iIMDShape* landingImd;
 extern iIMDShape* shockImd;
 
 /* An imd entry */
-using MISC_IMD = struct _misc_imd
+struct MISC_IMD
 {
   iIMDShape* pImd;
   const char* pName;

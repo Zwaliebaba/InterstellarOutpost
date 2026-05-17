@@ -123,7 +123,7 @@ using TAB_DISPLAY = void(*)(WIDGET* psWidget, UDWORD TabType, UDWORD Position, U
 using FONT_DISPLAY = void(*)(UDWORD x, UDWORD y, char* String);
 
 /* Form initialisation structure */
-using W_FORMINIT = struct _w_forminit
+struct W_FORMINIT
 {
   /* The basic init entries */
   WINIT_BASE;
@@ -150,7 +150,7 @@ using W_FORMINIT = struct _w_forminit
 };
 
 /* Label initialisation structure */
-using W_LABINIT = struct _w_labinit
+struct W_LABINIT
 {
   /* The basic init entries */
   WINIT_BASE;
@@ -161,7 +161,7 @@ using W_LABINIT = struct _w_labinit
 };
 
 /* Button initialisation structure */
-using W_BUTINIT = struct _w_butinit
+struct W_BUTINIT
 {
   /* The basic init entries */
   WINIT_BASE;
@@ -172,7 +172,7 @@ using W_BUTINIT = struct _w_butinit
 };
 
 /* Edit box initialisation structure */
-using W_EDBINIT = struct _w_edbinit
+struct W_EDBINIT
 {
   /* The basic init entries */
   WINIT_BASE;
@@ -190,7 +190,7 @@ using W_EDBINIT = struct _w_edbinit
 #define WBAR_BOTTOM		0x0004		// Bar graph fills from bottom to top
 
 /* Bar Graph initialisation structure */
-using W_BARINIT = struct _w_barinit
+struct W_BARINIT
 {
   /* The basic init entries */
   WINIT_BASE;
@@ -211,7 +211,7 @@ using W_BARINIT = struct _w_barinit
 #define WSLD_BOTTOM		0x0004		// Slider is vertical and starts at the bottom
 
 /* Slider initialisation structure */
-using W_SLDINIT = struct _w_sldinit
+struct W_SLDINIT
 {
   /* The basic init entries */
   WINIT_BASE;
@@ -231,7 +231,7 @@ using W_SLDINIT = struct _w_sldinit
 #define WBAR_SCALE		100
 
 /* Structure to specify the heap sizes for the widget library */
-using W_HEAPINIT = struct _w_heapinit
+struct W_HEAPINIT
 {
   UDWORD barInit, barExt;		// bar graph heap
   UDWORD butInit, butExt;		// button heap

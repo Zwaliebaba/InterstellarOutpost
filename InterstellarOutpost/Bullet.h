@@ -15,7 +15,7 @@
 inline PROJ_OBJECT* psActiveBullets;
 
 //used for passing data to the checkBurnDamage function
-using FIRE_BOX = struct _fire_box
+struct FIRE_BOX
 {
   SWORD x1, y1;
   SWORD x2, y2;

@@ -8,13 +8,13 @@
 #include "text.h"
 
 // Keep all the loaded script contexts
-using SCRV_STORE = struct _scrv_store
+struct SCRV_STORE
 {
   SCRV_TYPE type;
   char* pIDString;
   SCRIPT_CONTEXT* psContext;
 
-  struct _scrv_store* psNext;
+  struct SCRV_STORE* psNext;
 };
 
 // The list of script contexts

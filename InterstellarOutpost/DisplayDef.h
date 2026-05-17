@@ -10,7 +10,7 @@ inline UDWORD DISP_WIDTH() { return pie_GetVideoBufferWidth(); }
 #define	BOUNDARY_X			(16)
 #define BOUNDARY_Y			(16)
 
-using SCREEN_DISP_DATA = struct _screen_disp_data
+struct SCREEN_DISP_DATA
 {
   //UDWORD		dummy;
   iIMDShape* imd;

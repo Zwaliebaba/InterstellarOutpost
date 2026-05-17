@@ -29,7 +29,7 @@ KEY_MAPPING* keyGetMappingFromFunction(void* function)
 /* Some win32 specific stuff allowing the user to add key mappings themselves */
 #define	NUM_QWERTY_KEYS	26
 
-using KEYMAP_MARKER = struct _keymap_Marker
+struct KEYMAP_MARKER
 {
   KEY_MAPPING* psMapping;
   UDWORD xPos, yPos;

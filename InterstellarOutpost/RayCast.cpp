@@ -18,7 +18,7 @@
 #define RAY_CLIP	1
 
 // ray point
-using RAY_POINT = struct _ray_point
+struct RAY_POINT
 {
   SDWORD x, y;
 };

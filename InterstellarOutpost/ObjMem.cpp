@@ -51,7 +51,7 @@ ObjectList<BASE_OBJECT> psDestroyedObj;
 
 #if defined(_DEBUG) && defined(_WIN32)
 // store a record of units that recently died
-using MORGUE = struct _morgue
+struct MORGUE
 {
   BASE_OBJECT* pMem;
   SDWORD type;

@@ -30,13 +30,13 @@ typedef struct
   uint8_t padding[4];					// used to fill encryption array & confuse enduser.
 } SAVEDPLAYERSTATS,* LPSAVEDPLAYERSTATS;
 
-using FORCE_MEMBER = struct _forcemember
+struct FORCE_MEMBER
 {
   DROID_TEMPLATE* pTempl;			// pointer to template to use for this droid
-  struct _forcemember* psNext;			// Pointer to next template
+  struct FORCE_MEMBER* psNext;			// Pointer to next template
 };
 
-using FORCE = struct _force
+struct FORCE
 {
   DROID_TEMPLATE* pForceTemplates;
   FORCE_MEMBER* pMembers;

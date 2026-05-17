@@ -297,7 +297,7 @@ UDWORD boxPulseColours[BOX_PULSE_SIZE] = {
 UDWORD lightLevel = 12;
 UDWORD tCon, tIgn, tCal;
 
-using DEF_COLOURS = struct _defaultColours
+struct DEF_COLOURS
 {
   UDWORD red, green, blue, yellow, purple, white, black, cyan;
 };

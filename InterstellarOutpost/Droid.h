@@ -37,7 +37,7 @@ extern DROID_TEMPLATE* apsDroidTemplates[MAX_PLAYERS];
 #define TOO_NEAR_EDGE	3
 
 /* Info stored for each droid neighbour */
-using NAYBOR_INFO = struct _naybor_info
+struct NAYBOR_INFO
 {
   BASE_OBJECT* psObj;			// The neighbouring object
   UDWORD distSqr;		// The square of the distance to the object

@@ -2,7 +2,7 @@
 
 using QUEUE_CLEAR_FUNC = void(*)(void* psElement);
 
-using QUEUE_NODE = struct QUEUE_NODE
+struct QUEUE_NODE
 {
   void* psElement;
   int iPriority;
@@ -10,7 +10,7 @@ using QUEUE_NODE = struct QUEUE_NODE
   struct QUEUE_NODE* psNext;
 };
 
-using QUEUE = struct QUEUE
+struct QUEUE
 {
   QUEUE_NODE* psFreeNodeList;
   QUEUE_NODE* psNodeQHead;

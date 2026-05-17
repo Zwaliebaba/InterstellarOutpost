@@ -18,7 +18,7 @@ MAPTILE* tileHasNeighbourType(UDWORD x, UDWORD y, TYPE_OF_TERRAIN type);
 SDWORD scrollMinX, scrollMaxX, scrollMinY, scrollMaxY;
 
 /* Structure definitions for loading and saving map data */
-using MAP_SAVEHEADER = struct _map_save_header
+struct MAP_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
@@ -30,41 +30,41 @@ using MAP_SAVEHEADER = struct _map_save_header
 	UWORD		texture; \
 	uint8_t		height
 
-using MAP_SAVETILEV2 = struct _map_save_tilev2
+struct MAP_SAVETILEV2
 {
   SAVE_MAP_V2;
 };
 
-using MAP_SAVETILEV1 = struct _map_save_tilev1
+struct MAP_SAVETILEV1
 {
   UDWORD texture;
   uint8_t type;
   uint8_t height;
 };
 
-using MAP_SAVETILE = struct _map_save_tile
+struct MAP_SAVETILE
 {
   SAVE_MAP_V2;
 };
 
-using GATEWAY_SAVEHEADER = struct _gateway_save_header
+struct GATEWAY_SAVEHEADER
 {
   UDWORD version;
   UDWORD numGateways;
 };
 
-using GATEWAY_SAVE = struct _gateway_save
+struct GATEWAY_SAVE
 {
   uint8_t x0, y0, x1, y1;
 };
 
-using ZONEMAP_SAVEHEADER_V1 = struct _zonemap_save_header_v1
+struct ZONEMAP_SAVEHEADER_V1
 {
   UWORD version;
   UWORD numZones;
 };
 
-using ZONEMAP_SAVEHEADER = struct _zonemap_save_header
+struct ZONEMAP_SAVEHEADER
 {
   UWORD version;
   UWORD numZones;
@@ -887,7 +887,7 @@ BOOL writeVisibilityData(char* pFileName)
   UDWORD mapEntries = mapWidth * mapHeight;
 
   /* Calculate memory required */
-  UDWORD fileSize = (sizeof(struct _vis_save_header) + (mapEntries * sizeof(uint8_t)));
+  UDWORD fileSize = (sizeof(struct VIS_SAVEHEADER) + (mapEntries * sizeof(uint8_t)));
 
   /* Try and allocate it - freed up in same function */
   uint8_t* pFileData = static_cast<uint8_t*>(malloc(fileSize));
@@ -911,7 +911,7 @@ BOOL writeVisibilityData(char* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
 
   /* Skip past the header to the raw data area */
-  uint8_t* pVisData = pFileData + sizeof(struct _vis_save_header);
+  uint8_t* pVisData = pFileData + sizeof(struct VIS_SAVEHEADER);
 
   for (UDWORD i = 0; i < mapWidth * mapHeight; i++)
     pVisData[i] = psMapTiles[i].tileVisBits;
@@ -960,7 +960,7 @@ BOOL readVisibilityData(uint8_t* pFileData, UDWORD fileSize)
 
   /* How much data are we expecting? */
   UDWORD mapEntries = (mapWidth * mapHeight);
-  UDWORD expectedFileSize = (sizeof(struct _vis_save_header) + (mapEntries * sizeof(uint8_t)));
+  UDWORD expectedFileSize = (sizeof(struct VIS_SAVEHEADER) + (mapEntries * sizeof(uint8_t)));
 
   /* Is that what we've been given? */
   if (fileSize != expectedFileSize)
@@ -971,7 +971,7 @@ BOOL readVisibilityData(uint8_t* pFileData, UDWORD fileSize)
   }
 
   /* Skip past the header gubbins - can check version number here too */
-  uint8_t* pVisData = pFileData + sizeof(struct _vis_save_header);
+  uint8_t* pVisData = pFileData + sizeof(struct VIS_SAVEHEADER);
 
   /* For every tile... */
   for (UDWORD i = 0; i < mapWidth * mapHeight; i++)

@@ -127,7 +127,7 @@ struct DROID : public BASE_OBJECT
   WEAPON asWeaps[DROID_MAXWEAPS];
 
   // The group the droid belongs to
-  struct _droid_group* psGroup;
+  struct DROID_GROUP* psGroup;
   DROID* psGrpNext;
 
   struct STRUCTURE* psBaseStruct;      //a structure that this droid might be associated with

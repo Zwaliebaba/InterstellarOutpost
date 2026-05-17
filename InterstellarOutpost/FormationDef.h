@@ -11,7 +11,7 @@
 // a linked list of the formation members on this line is maintained
 // using their index in the asMembers array.  (-1 == 'NULL')
 // (cuts down the memory use over proper pointers)
-using F_LINE = struct _f_line
+struct F_LINE
 {
   SWORD xoffset, yoffset;	// position relative to center
   SWORD dir;				// orientation of line

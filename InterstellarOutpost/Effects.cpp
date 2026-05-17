@@ -2242,7 +2242,7 @@ BOOL writeFXData(char *pFileName)
     if (asEffectsList[i].status == ES_ACTIVE) fxEntries++;
 
   /* Calculate memory required */
-  UDWORD fileSize = (sizeof(struct _fx_save_header) + (fxEntries * sizeof(struct _effect_def)));
+  UDWORD fileSize = (sizeof(struct FX_SAVEHEADER) + (fxEntries * sizeof(struct EFFECT)));
 
   /* Try and allocate it - freed up in same function */
   auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
@@ -2267,12 +2267,12 @@ BOOL writeFXData(char *pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
 
   /* Skip past the header to the raw data area */
-  auto pFXData = (EFFECT *) (pFileData + sizeof(struct _fx_save_header));
+  auto pFXData = (EFFECT *) (pFileData + sizeof(struct FX_SAVEHEADER));
 
   for (i = 0; i < MAX_EFFECTS; i++)
     if (asEffectsList[i].status == ES_ACTIVE)
     {
-      memcpy(pFXData, &asEffectsList[i], sizeof(struct _effect_def));
+      memcpy(pFXData, &asEffectsList[i], sizeof(struct EFFECT));
       /* Is there an imd? */
       if (asEffectsList[i].imd)
       {
@@ -2320,7 +2320,7 @@ BOOL readFXData(uint8_t *pFileData, UDWORD fileSize)
   }
 
   /* How much data are we expecting? */
-  UDWORD expectedFileSize = (sizeof(struct _fx_save_header) + (psHeader->entries * sizeof(struct _effect_def)));
+  UDWORD expectedFileSize = (sizeof(struct FX_SAVEHEADER) + (psHeader->entries * sizeof(struct EFFECT)));
 
   /* Is that what we've been given? */
   if (fileSize != expectedFileSize)
@@ -2331,7 +2331,7 @@ BOOL readFXData(uint8_t *pFileData, UDWORD fileSize)
   }
 
   /* Skip past the header gubbins - can check version number here too */
-  auto pFXData = (EFFECT *) (pFileData + sizeof(struct _fx_save_header));
+  auto pFXData = (EFFECT *) (pFileData + sizeof(struct FX_SAVEHEADER));
 
   /* Clear out anything that's there already! */
   initEffectsSystem();
@@ -2339,7 +2339,7 @@ BOOL readFXData(uint8_t *pFileData, UDWORD fileSize)
   /* For every FX... */
   for (i = 0; i < psHeader->entries; i++)
   {
-    memcpy(&asEffectsList[i], pFXData++, sizeof(struct _effect_def));
+    memcpy(&asEffectsList[i], pFXData++, sizeof(struct EFFECT));
     if (asEffectsList[i].imd)
       /* Restore the pointer from the hashed ID */
       asEffectsList[i].imd = static_cast<iIMDShape *>(resGetDataFromHash("IMD", (UDWORD) asEffectsList[i].imd));

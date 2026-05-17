@@ -85,7 +85,7 @@ using ORDBUTTONJUSTIFY = enum
 #define ORD_JUSTIFY_MASK	0x0f
 #define ORD_JUSTIFY_NEWLINE	0x10	// Or with ORDBUTTONJUSTIFY enum type to specify start on new line.
 
-using ORDERBUTTONS = struct
+struct ORDERBUTTONS
 {
   ORDBUTTONCLASS Class;					// The class of button.
   SECONDARY_ORDER Order;					// The droid order.
@@ -102,7 +102,7 @@ using ORDERBUTTONS = struct
   SECONDARY_STATE States[MAX_ORDER_BUTS];	// Order state relating to each button.
 };
 
-using AVORDER = struct
+struct AVORDER
 {
   UWORD OrderIndex;		// Index into ORDERBUTTONS array of available orders.
   UWORD RefCount;			// Number of times this order is referenced.

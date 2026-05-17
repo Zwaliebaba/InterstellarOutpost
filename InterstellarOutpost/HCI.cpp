@@ -69,14 +69,14 @@ enum
   RETBUT_COMMAND,
 };
 
-using BUTSTATE = struct
+struct BUTSTATE
 {
   UDWORD id;
   BOOL Enabled;
   BOOL Hidden;
 };
 
-using BUTOFFSET = struct
+struct BUTOFFSET
 {
   SWORD x;
   SWORD y;
@@ -6462,7 +6462,7 @@ BOOL intSelectDroidsInDroidCluster(DROID *psCurDroid)
 {
   UWORD NumSelected = 0;
 
-  using DROIDDIST = struct
+  struct DROIDDIST
   {
     DROID *psDroid;
     UDWORD Dist;

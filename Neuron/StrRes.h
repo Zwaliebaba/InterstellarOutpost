@@ -18,7 +18,7 @@
 #include <unordered_map>
 
 /* An ID entry - used to register the fixed string identifiers (see Text.cpp) */
-using STR_ID = struct _str_id
+struct STR_ID
 {
   UDWORD id;
   char* pIDStr;

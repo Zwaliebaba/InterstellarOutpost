@@ -34,12 +34,12 @@ using ANIMOBJDIEDTESTFUNC = BOOL(*)(void* psParent);
 	/* this must be the last entry in this structure */		\
 	COMPONENT_OBJECT	apComponents[ANIM_MAX_COMPONENTS];
 
-using COMPONENT_OBJECT = struct COMPONENT_OBJECT
+struct COMPONENT_OBJECT
 {
   COMPONENT_ELEMENTS(struct COMPONENT_OBJECT)
 };
 
-using ANIM_OBJECT = struct ANIM_OBJECT
+struct ANIM_OBJECT
 {
   struct ANIM_OBJECT* psNext;
 

@@ -12,7 +12,7 @@ using HASHFREEFUNC = void(*)(void* psElement);
 /* structs
  */
 
-using HASHNODE = struct HASHNODE
+struct HASHNODE
 {
   int iKey1;
   int iKey2;
@@ -20,7 +20,7 @@ using HASHNODE = struct HASHNODE
   struct HASHNODE* psNext;
 };
 
-using HASHTABLE = struct HASHTABLE
+struct HASHTABLE
 {
   HASHNODE** ppsNode;
   HASHNODE* psNextNode;

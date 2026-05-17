@@ -14,12 +14,12 @@ struct PROJ_OBJECT;
 
 using PROJECTILE_FUNC = void(*)(struct PROJ_OBJECT* psObj);
 
-using PROJECTILE = struct PROJECTILE
+struct PROJECTILE
 {
   struct PROJECTILE* psNext;
 };
 
-using PROJ_OBJECT = struct PROJ_OBJECT
+struct PROJ_OBJECT
 {
   /* Use only simple object elements */
   SIMPLE_ELEMENTS(struct PROJ_OBJECT);

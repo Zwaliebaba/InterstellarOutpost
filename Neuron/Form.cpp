@@ -13,7 +13,7 @@
 static void formFreeTips(W_TABFORM* psForm);
 
 /* Store the position of a tab */
-using TAB_POS = struct _tab_pos
+struct TAB_POS
 {
   SDWORD index;
   SDWORD x, y;

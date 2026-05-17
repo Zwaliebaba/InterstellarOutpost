@@ -10,7 +10,7 @@
 #define PWRC_MESSAGE_PAUSE		10000
 
 // store copies of the power value encrypted to foil cheaters
-using PWRC_STORE = struct _pwrc_store
+struct PWRC_STORE
 {
   UDWORD key;	// xor key
   UWORD pad1;	// get of a DWORD boundary

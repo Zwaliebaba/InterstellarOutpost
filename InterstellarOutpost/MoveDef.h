@@ -2,13 +2,13 @@
 
 #define TRAVELSIZE			100
 
-using PATH_POINT = struct _path_point
+struct PATH_POINT
 {
   //	SDWORD		XCoordinate,YCoordinate;
   uint8_t x, y;
 };
 
-using MOVE_CONTROL = struct _move_control
+struct MOVE_CONTROL
 {
   uint8_t Status;						// Inactive, Navigating or moving point to point status
   uint8_t Mask;						// Mask used for the creation of this path	

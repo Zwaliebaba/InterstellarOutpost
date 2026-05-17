@@ -5,7 +5,7 @@
 #include "StatsDef.h"
 
 // data for barbarians retreating
-using RUN_DATA = struct _run_data
+struct RUN_DATA
 {
   POINT sPos;		 // position to retreat to
   uint8_t forceLevel;	 // number of units below which might run
@@ -13,7 +13,7 @@ using RUN_DATA = struct _run_data
   uint8_t leadership;	 // basic chance to run
 };
 
-using DROID_ORDER_DATA = struct _droid_order_data
+struct DROID_ORDER_DATA
 {
   SDWORD order;
   //UDWORD			x,y;

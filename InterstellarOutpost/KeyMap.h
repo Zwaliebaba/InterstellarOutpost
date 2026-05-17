@@ -21,7 +21,7 @@ using KEY_STATUS = enum
 
 #define KEY_IGNORE	(KEY_CODE)5190
 
-using KEY_MAPPING = struct _keyMapping
+struct KEY_MAPPING
 {
   void (*function)(void);
   BOOL active;
@@ -32,7 +32,7 @@ using KEY_MAPPING = struct _keyMapping
   KEY_CODE subKeyCode;
   KEY_ACTION action;
   char* pName;
-  struct _keyMapping* psNext;
+  struct KEY_MAPPING* psNext;
 };
 
 extern KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subcode, KEY_ACTION action, void (*pKeyMapFunc)(void),

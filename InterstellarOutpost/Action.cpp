@@ -48,7 +48,7 @@
 #define PULL_BACK_DIST		10
 
 // data required for any action
-using DROID_ACTION_DATA = struct _droid_action_data
+struct DROID_ACTION_DATA
 {
   DROID_ACTION action;
   UDWORD x, y;

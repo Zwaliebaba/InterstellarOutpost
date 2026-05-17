@@ -55,42 +55,34 @@
 
 UDWORD RemapPlayerNumber(UDWORD OldNumber);
 
-using GAME_SAVEHEADER = struct _game_save_header
+struct GAME_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
 };
 
-using DROID_SAVEHEADER = struct _droid_save_header
-{
-  char aFileType[4];
-  UDWORD version;
-  UDWORD quantity;
-};
-
-using STRUCT_SAVEHEADER = struct _struct_save_header
+struct DROID_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
   UDWORD quantity;
 };
 
-using TEMPLATE_SAVEHEADER = struct _template_save_header
+struct STRUCT_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
   UDWORD quantity;
 };
 
-using FEATURE_SAVEHEADER = struct _feature_save_header
+struct TEMPLATE_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
   UDWORD quantity;
 };
 
-/* Structure definitions for loading and saving map data */
-using TILETYPE_SAVEHEADER = struct
+struct FEATURE_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
@@ -98,7 +90,7 @@ using TILETYPE_SAVEHEADER = struct
 };
 
 /* Structure definitions for loading and saving map data */
-using COMPLIST_SAVEHEADER = struct _compList_save_header
+struct TILETYPE_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
@@ -106,55 +98,63 @@ using COMPLIST_SAVEHEADER = struct _compList_save_header
 };
 
 /* Structure definitions for loading and saving map data */
-using STRUCTLIST_SAVEHEADER = struct _structList_save_header
+struct COMPLIST_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
   UDWORD quantity;
 };
 
-using RESEARCH_SAVEHEADER = struct _research_save_header
+/* Structure definitions for loading and saving map data */
+struct STRUCTLIST_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
   UDWORD quantity;
 };
 
-using MESSAGE_SAVEHEADER = struct _message_save_header
+struct RESEARCH_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
   UDWORD quantity;
 };
 
-using PROXIMITY_SAVEHEADER = struct _proximity_save_header
+struct MESSAGE_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
   UDWORD quantity;
 };
 
-using FLAG_SAVEHEADER = struct _flag_save_header
+struct PROXIMITY_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
   UDWORD quantity;
 };
 
-using PRODUCTION_SAVEHEADER = struct _production_save_header
-{
-  char aFileType[4];
-  UDWORD version;
-};
-
-using STRUCTLIMITS_SAVEHEADER = struct _structLimits_save_header
+struct FLAG_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
   UDWORD quantity;
 };
 
-using COMMAND_SAVEHEADER = struct _command_save_header
+struct PRODUCTION_SAVEHEADER
+{
+  char aFileType[4];
+  UDWORD version;
+};
+
+struct STRUCTLIMITS_SAVEHEADER
+{
+  char aFileType[4];
+  UDWORD version;
+  UDWORD quantity;
+};
+
+struct COMMAND_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
@@ -202,17 +202,17 @@ using COMMAND_SAVEHEADER = struct _command_save_header
 	UDWORD				burnStart; \
 	UDWORD				burnDamage
 
-using SAVE_COMPONENT_V19 = struct _save_component_v19
+struct SAVE_COMPONENT_V19
 {
   char name[MAX_SAVE_NAME_SIZE_V19];
 };
 
-using SAVE_COMPONENT = struct _save_component
+struct SAVE_COMPONENT
 {
   char name[MAX_SAVE_NAME_SIZE];
 };
 
-using SAVE_WEAPON_V19 = struct _save_weapon_v19
+struct SAVE_WEAPON_V19
 {
   char name[MAX_SAVE_NAME_SIZE_V19];
   UDWORD hitPoints;//- remove at some point
@@ -220,7 +220,7 @@ using SAVE_WEAPON_V19 = struct _save_weapon_v19
   UDWORD lastFired;
 };
 
-using SAVE_WEAPON = struct _save_weapon
+struct SAVE_WEAPON
 {
   char name[MAX_SAVE_NAME_SIZE];
   UDWORD hitPoints;//- remove at some point
@@ -228,7 +228,7 @@ using SAVE_WEAPON = struct _save_weapon
   UDWORD lastFired;
 };
 
-using SAVE_POWER = struct _savePower
+struct SAVE_POWER
 {
   UDWORD currentPower;
   UDWORD extractedPower;
@@ -243,7 +243,7 @@ using SAVE_POWER = struct _savePower
 	UDWORD	ScrollMaxY; \
 	char	levelName[MAX_LEVEL_SIZE]	//name of the level to load up when mid game
 
-using SAVE_GAME_V7 = struct save_game_v7
+struct SAVE_GAME_V7
 {
   GAME_SAVE_V7;
 };
@@ -252,7 +252,7 @@ using SAVE_GAME_V7 = struct save_game_v7
 	GAME_SAVE_V7;		\
 	SAVE_POWER	power[MAX_PLAYERS]
 
-using SAVE_GAME_V10 = struct save_game_v10
+struct SAVE_GAME_V10
 {
   GAME_SAVE_V10;
 };
@@ -261,7 +261,7 @@ using SAVE_GAME_V10 = struct save_game_v10
 	GAME_SAVE_V10;		\
 	iView currentPlayerPos
 
-using SAVE_GAME_V11 = struct save_game_v11
+struct SAVE_GAME_V11
 {
   GAME_SAVE_V11;
 };
@@ -271,7 +271,7 @@ using SAVE_GAME_V11 = struct save_game_v11
 	UDWORD	missionTime;\
 	UDWORD	saveKey
 
-using SAVE_GAME_V12 = struct save_game_v12
+struct SAVE_GAME_V12
 {
   GAME_SAVE_V12;
 };
@@ -292,7 +292,7 @@ using SAVE_GAME_V12 = struct save_game_v12
 	UDWORD	aDefaultECM[MAX_PLAYERS];		\
 	UDWORD	aDefaultRepair[MAX_PLAYERS]
 
-using SAVE_GAME_V14 = struct save_game_v14
+struct SAVE_GAME_V14
 {
   GAME_SAVE_V14;
 };
@@ -306,7 +306,7 @@ using SAVE_GAME_V14 = struct save_game_v14
 	UDWORD	fogColour;\
 	UDWORD	fogState
 
-using SAVE_GAME_V15 = struct save_game_v15
+struct SAVE_GAME_V15
 {
   GAME_SAVE_V15;
 };
@@ -315,7 +315,7 @@ using SAVE_GAME_V15 = struct save_game_v15
 	GAME_SAVE_V15;				\
 	LANDING_ZONE   sLandingZone[MAX_NOGO_AREAS]
 
-using SAVE_GAME_V16 = struct save_game_v16
+struct SAVE_GAME_V16
 {
   GAME_SAVE_V16;
 };
@@ -324,7 +324,7 @@ using SAVE_GAME_V16 = struct save_game_v16
 	GAME_SAVE_V16;				\
 	UDWORD   objId
 
-using SAVE_GAME_V17 = struct save_game_v17
+struct SAVE_GAME_V17
 {
   GAME_SAVE_V17;
 };
@@ -335,7 +335,7 @@ using SAVE_GAME_V17 = struct save_game_v17
 	UDWORD		oldestVersion;	\
 	UDWORD		validityKey
 
-using SAVE_GAME_V18 = struct save_game_v18
+struct SAVE_GAME_V18
 {
   GAME_SAVE_V18;
 };
@@ -346,7 +346,7 @@ using SAVE_GAME_V18 = struct save_game_v18
 	uint8_t playerColour[MAX_PLAYERS];\
 	uint8_t radarZoom
 
-using SAVE_GAME_V19 = struct save_game_v19
+struct SAVE_GAME_V19
 {
   GAME_SAVE_V19;
 };
@@ -356,7 +356,7 @@ using SAVE_GAME_V19 = struct save_game_v19
 	uint8_t bDroidsToSafetyFlag;	\
 	POINT	asVTOLReturnPos[MAX_PLAYERS]
 
-using SAVE_GAME_V20 = struct save_game_v20
+struct SAVE_GAME_V20
 {
   GAME_SAVE_V20;
 };
@@ -365,7 +365,7 @@ using SAVE_GAME_V20 = struct save_game_v20
 	GAME_SAVE_V20;				\
 	RUN_DATA	asRunData[MAX_PLAYERS]
 
-using SAVE_GAME_V22 = struct save_game_v22
+struct SAVE_GAME_V22
 {
   GAME_SAVE_V22;
 };
@@ -378,7 +378,7 @@ using SAVE_GAME_V22 = struct save_game_v22
 	uint8_t bPlayerHasLost;	\
 	uint8_t dummy3
 
-using SAVE_GAME_V24 = struct save_game_v24
+struct SAVE_GAME_V24
 {
   GAME_SAVE_V24;
 };
@@ -432,7 +432,7 @@ using SAVE_GAME_V24 = struct save_game_v24
 	uint8_t	bPlayerHasLost;	\
 	uint8_t	dummy3
 
-typedef struct save_game_v27
+typedef struct SAVE_GAME_V27
 {
 	GAME_SAVE_V27;
 } SAVE_GAME_V27;
@@ -441,7 +441,7 @@ typedef struct save_game_v27
 	GAME_SAVE_V24;				\
 	UWORD	awDroidExperience[MAX_PLAYERS][MAX_RECYCLED_DROIDS]
 
-using SAVE_GAME_V27 = struct save_game_v27
+struct SAVE_GAME_V27
 {
   GAME_SAVE_V27;
 };
@@ -453,7 +453,7 @@ using SAVE_GAME_V27 = struct save_game_v27
 	UWORD	missionScrollMaxX;  \
 	UWORD	missionScrollMaxY
 
-using SAVE_GAME_V29 = struct save_game_v29
+struct SAVE_GAME_V29
 {
   GAME_SAVE_V29;
 };
@@ -465,7 +465,7 @@ using SAVE_GAME_V29 = struct save_game_v29
     uint8_t   bExtraFailFlag;     \
     uint8_t   bTrackTransporter
 
-using SAVE_GAME_V30 = struct save_game_v30
+struct SAVE_GAME_V30
 {
   GAME_SAVE_V30;
 };
@@ -475,7 +475,7 @@ using SAVE_GAME_V30 = struct save_game_v30
     GAME_SAVE_V30;				\
     SDWORD	missionCheatTime
 
-using SAVE_GAME_V31 = struct save_game_v31
+struct SAVE_GAME_V31
 {
   GAME_SAVE_V31;
 };
@@ -490,12 +490,12 @@ using SAVE_GAME_V31 = struct save_game_v31
 	BOOL			multiPlayer;\
 	DPID			sPlayer2dpid[MAX_PLAYERS]
 
-using SAVE_GAME_V33 = struct save_game_v33
+struct SAVE_GAME_V33
 {
   GAME_SAVE_V33;
 };
 
-using SAVE_GAME = struct save_game
+struct SAVE_GAME
 {
   GAME_SAVE_V33;
 };
@@ -504,7 +504,7 @@ using SAVE_GAME = struct save_game
 #define	SAVE_COMP_PROGRAM	8
 #define SAVE_COMP_WEAPON	9
 
-using SAVE_MOVE_CONTROL = struct _save_move_control
+struct SAVE_MOVE_CONTROL
 {
   uint8_t Status;// Inactive, Navigating or moving point to point status
   uint8_t Mask;// Mask used for the creation of this path	
@@ -571,7 +571,7 @@ using SAVE_MOVE_CONTROL = struct _save_move_control
 	SAVE_WEAPON_V19	asWeaps[TEMP_DROID_MAXPROGS];	\
 	UDWORD		numKills
 
-using SAVE_DROID_V9 = struct _save_droid_v9
+struct SAVE_DROID_V9
 {
   DROID_SAVE_V9;
 };
@@ -589,7 +589,7 @@ using SAVE_DROID_V9 = struct _save_droid_v9
 	UWORD	turretRotation;	\
 	UWORD	turretPitch
 
-using SAVE_DROID_V11 = struct _save_droid_v11
+struct SAVE_DROID_V11
 {
   DROID_SAVE_V11;
 };
@@ -611,7 +611,7 @@ using SAVE_DROID_V11 = struct _save_droid_v11
 	UDWORD	actionPoints;	\
 	UWORD	actionHeight
 
-using SAVE_DROID_V12 = struct _save_droid_v12
+struct SAVE_DROID_V12
 {
   DROID_SAVE_V12;
 };
@@ -627,7 +627,7 @@ using SAVE_DROID_V12 = struct _save_droid_v12
 	UDWORD	died;			\
 	UDWORD	lastEmission
 
-using SAVE_DROID_V14 = struct _save_droid_v14
+struct SAVE_DROID_V14
 {
   DROID_SAVE_V14;
 };
@@ -644,7 +644,7 @@ using SAVE_DROID_V14 = struct _save_droid_v14
 	UDWORD	died;			\
 	UDWORD	lastEmission
 
-using SAVE_DROID_V18 = struct _save_droid_v18
+struct SAVE_DROID_V18
 {
   DROID_SAVE_V18;
 };
@@ -682,7 +682,7 @@ using SAVE_DROID_V18 = struct _save_droid_v18
 	UDWORD	died;			\
 	UDWORD	lastEmission
 
-using SAVE_DROID_V20 = struct _save_droid_v20
+struct SAVE_DROID_V20
 {
   DROID_SAVE_V20;
 };
@@ -691,7 +691,7 @@ using SAVE_DROID_V20 = struct _save_droid_v20
 	DROID_SAVE_V20;			\
 	UDWORD	commandId
 
-using SAVE_DROID_V21 = struct _save_droid_v21
+struct SAVE_DROID_V21
 {
   DROID_SAVE_V21;
 };
@@ -704,24 +704,24 @@ using SAVE_DROID_V21 = struct _save_droid_v21
 	SDWORD		formationX;	\
 	SDWORD		formationY
 
-using SAVE_DROID_V24 = struct _save_droid_v24
+struct SAVE_DROID_V24
 {
   DROID_SAVE_V24;
 };
 
-using SAVE_DROID = struct _save_droid
+struct SAVE_DROID
 {
   DROID_SAVE_V24;
 };
 
-using DROIDINIT_SAVEHEADER = struct _droidinit_save_header
+struct DROIDINIT_SAVEHEADER
 {
   char aFileType[4];
   UDWORD version;
   UDWORD quantity;
 };
 
-using SAVE_DROIDINIT = struct _save_droidinit
+struct SAVE_DROIDINIT
 {
   OBJECT_SAVE_V19;
 };
@@ -744,7 +744,7 @@ using SAVE_DROIDINIT = struct _save_droidinit
 	UDWORD				capacity; \
 	UDWORD				quantity
 
-using SAVE_STRUCTURE_V2 = struct _save_structure_v2
+struct SAVE_STRUCTURE_V2
 {
   STRUCTURE_SAVE_V2;
 };
@@ -759,7 +759,7 @@ using SAVE_STRUCTURE_V2 = struct _save_structure_v2
 	UDWORD				timeToBuild;		\
 	UDWORD				timeStartHold
 
-using SAVE_STRUCTURE_V12 = struct _save_structure_v12
+struct SAVE_STRUCTURE_V12
 {
   STRUCTURE_SAVE_V12;
 };
@@ -768,7 +768,7 @@ using SAVE_STRUCTURE_V12 = struct _save_structure_v12
 	STRUCTURE_SAVE_V12; \
 	uint8_t	visible[MAX_PLAYERS]
 
-using SAVE_STRUCTURE_V14 = struct _save_structure_v14
+struct SAVE_STRUCTURE_V14
 {
   STRUCTURE_SAVE_V14;
 };
@@ -777,7 +777,7 @@ using SAVE_STRUCTURE_V14 = struct _save_structure_v14
 	STRUCTURE_SAVE_V14; \
 	char	researchName[MAX_SAVE_NAME_SIZE_V19]
 
-using SAVE_STRUCTURE_V15 = struct _save_structure_v15
+struct SAVE_STRUCTURE_V15
 {
   STRUCTURE_SAVE_V15;
 };
@@ -786,7 +786,7 @@ using SAVE_STRUCTURE_V15 = struct _save_structure_v15
 	STRUCTURE_SAVE_V15;\
 	SWORD				currentPowerAccrued
 
-using SAVE_STRUCTURE_V17 = struct _save_structure_v17
+struct SAVE_STRUCTURE_V17
 {
   STRUCTURE_SAVE_V17;
 };
@@ -815,7 +815,7 @@ using SAVE_STRUCTURE_V17 = struct _save_structure_v17
 	char				researchName[MAX_SAVE_NAME_SIZE]; \
 	SWORD				currentPowerAccrued
 
-using SAVE_STRUCTURE_V20 = struct _save_structure_v20
+struct SAVE_STRUCTURE_V20
 {
   STRUCTURE_SAVE_V20;
 };
@@ -824,12 +824,12 @@ using SAVE_STRUCTURE_V20 = struct _save_structure_v20
 	STRUCTURE_SAVE_V20; \
 	UDWORD				commandId
 
-using SAVE_STRUCTURE_V21 = struct _save_structure_v21
+struct SAVE_STRUCTURE_V21
 {
   STRUCTURE_SAVE_V21;
 };
 
-using SAVE_STRUCTURE = struct _save_structure
+struct SAVE_STRUCTURE
 {
   STRUCTURE_SAVE_V21;
 };
@@ -868,22 +868,22 @@ using SAVE_STRUCTURE = struct _save_structure
 	char				asWeaps[TEMP_DROID_MAXPROGS][MAX_SAVE_NAME_SIZE]; \
 	UDWORD				multiPlayerID
 
-using SAVE_TEMPLATE_V2 = struct _save_template_v2
+struct SAVE_TEMPLATE_V2
 {
   TEMPLATE_SAVE_V2;
 };
 
-using SAVE_TEMPLATE_V14 = struct _save_template_v14
+struct SAVE_TEMPLATE_V14
 {
   TEMPLATE_SAVE_V14;
 };
 
-using SAVE_TEMPLATE_V20 = struct _save_template_v20
+struct SAVE_TEMPLATE_V20
 {
   TEMPLATE_SAVE_V20;
 };
 
-using SAVE_TEMPLATE = struct _save_template
+struct SAVE_TEMPLATE
 {
   TEMPLATE_SAVE_V20;
 };
@@ -891,7 +891,7 @@ using SAVE_TEMPLATE = struct _save_template
 #define FEATURE_SAVE_V2 \
 	OBJECT_SAVE_V19
 
-using SAVE_FEATURE_V2 = struct _save_feature_v2
+struct SAVE_FEATURE_V2
 {
   FEATURE_SAVE_V2;
 };
@@ -900,7 +900,7 @@ using SAVE_FEATURE_V2 = struct _save_feature_v2
 	FEATURE_SAVE_V2; \
 	uint8_t	visible[MAX_PLAYERS]
 
-using SAVE_FEATURE_V14 = struct _save_feature_v14
+struct SAVE_FEATURE_V14
 {
   FEATURE_SAVE_V14;
 };
@@ -909,12 +909,12 @@ using SAVE_FEATURE_V14 = struct _save_feature_v14
 	OBJECT_SAVE_V20; \
 	uint8_t	visible[MAX_PLAYERS]
 
-using SAVE_FEATURE_V20 = struct _save_feature_v20
+struct SAVE_FEATURE_V20
 {
   FEATURE_SAVE_V20;
 };
 
-using SAVE_FEATURE = struct _save_feature
+struct SAVE_FEATURE
 {
   FEATURE_SAVE_V20;
 };
@@ -931,17 +931,17 @@ using SAVE_FEATURE = struct _save_feature
 	uint8_t				state; \
 	uint8_t				player
 
-using SAVE_COMPLIST_V6 = struct _save_compList_v6
+struct SAVE_COMPLIST_V6
 {
   COMPLIST_SAVE_V6;
 };
 
-using SAVE_COMPLIST_V20 = struct _save_compList_v20
+struct SAVE_COMPLIST_V20
 {
   COMPLIST_SAVE_V20;
 };
 
-using SAVE_COMPLIST = struct _save_compList
+struct SAVE_COMPLIST
 {
   COMPLIST_SAVE_V20;
 };
@@ -956,17 +956,17 @@ using SAVE_COMPLIST = struct _save_compList
 	uint8_t				state; \
 	uint8_t				player
 
-using SAVE_STRUCTLIST_V6 = struct _save_structList_v6
+struct SAVE_STRUCTLIST_V6
 {
   STRUCTLIST_SAVE_V6;
 };
 
-using SAVE_STRUCTLIST_V20 = struct _save_structList_v20
+struct SAVE_STRUCTLIST_V20
 {
   STRUCTLIST_SAVE_V20;
 };
 
-using SAVE_STRUCTLIST = struct _save_structList
+struct SAVE_STRUCTLIST
 {
   STRUCTLIST_SAVE_V20;
 };
@@ -983,22 +983,22 @@ using SAVE_STRUCTLIST = struct _save_structList
 	uint8_t				researched[MAX_PLAYERS]; \
 	UDWORD				currentPoints[MAX_PLAYERS]
 
-using SAVE_RESEARCH_V8 = struct _save_research_v8
+struct SAVE_RESEARCH_V8
 {
   RESEARCH_SAVE_V8;
 };
 
-using SAVE_RESEARCH_V20 = struct _save_research_v20
+struct SAVE_RESEARCH_V20
 {
   RESEARCH_SAVE_V20;
 };
 
-using SAVE_RESEARCH = struct _save_research
+struct SAVE_RESEARCH
 {
   RESEARCH_SAVE_V20;
 };
 
-using SAVE_MESSAGE = struct _save_message
+struct SAVE_MESSAGE
 {
   MESSAGE_TYPE type;//The type of message 
   BOOL bObj;
@@ -1008,7 +1008,7 @@ using SAVE_MESSAGE = struct _save_message
   UDWORD player;//which player this message belongs to
 };
 
-using SAVE_PROXIMITY = struct _save_proximity
+struct SAVE_PROXIMITY
 {
   POSITION_TYPE type;/*the type of position obj - FlagPos or ProxDisp*/
   UDWORD frameNumber;/*when the Position was last drawn*/
@@ -1025,7 +1025,7 @@ using SAVE_PROXIMITY = struct _save_proximity
   UDWORD buttonID;//id of the button for the interface
 };
 
-using SAVE_FLAG_V18 = struct _save_flag_v18
+struct SAVE_FLAG_V18
 {
   POSITION_TYPE type;/*the type of position obj - FlagPos or ProxDisp*/
   UDWORD frameNumber;/*when the Position was last drawn*/
@@ -1041,7 +1041,7 @@ using SAVE_FLAG_V18 = struct _save_flag_v18
   uint8_t dummyNOTUSED2;
 };
 
-using SAVE_FLAG = struct _save_flag
+struct SAVE_FLAG
 {
   POSITION_TYPE type;/*the type of position obj - FlagPos or ProxDisp*/
   UDWORD frameNumber;/*when the Position was last drawn*/
@@ -1059,7 +1059,7 @@ using SAVE_FLAG = struct _save_flag
 };
 
 //PRODUCTION_RUN		asProductionRun[NUM_FACTORY_TYPES][MAX_FACTORY][MAX_PROD_RUN];
-using SAVE_PRODUCTION = struct _save_production
+struct SAVE_PRODUCTION
 {
   uint8_t quantity;//number to build
   uint8_t built;//number built on current run
@@ -1071,7 +1071,7 @@ using SAVE_PRODUCTION = struct _save_production
 	uint8_t				limit; \
 	uint8_t				player
 
-using SAVE_STRUCTLIMITS_V2 = struct _save_structLimits_v2
+struct SAVE_STRUCTLIMITS_V2
 {
   STRUCTLIMITS_SAVE_V2;
 };
@@ -1081,12 +1081,12 @@ using SAVE_STRUCTLIMITS_V2 = struct _save_structLimits_v2
 	uint8_t				limit; \
 	uint8_t				player
 
-using SAVE_STRUCTLIMITS_V20 = struct _save_structLimits_v20
+struct SAVE_STRUCTLIMITS_V20
 {
   STRUCTLIMITS_SAVE_V20;
 };
 
-using SAVE_STRUCTLIMITS = struct _save_structLimits
+struct SAVE_STRUCTLIMITS
 {
   STRUCTLIMITS_SAVE_V20;
 };
@@ -1094,12 +1094,12 @@ using SAVE_STRUCTLIMITS = struct _save_structLimits
 #define COMMAND_SAVE_V20 \
 	UDWORD				droidID
 
-using SAVE_COMMAND_V20 = struct _save_command_v20
+struct SAVE_COMMAND_V20
 {
   COMMAND_SAVE_V20;
 };
 
-using SAVE_COMMAND = struct _save_command
+struct SAVE_COMMAND
 {
   COMMAND_SAVE_V20;
 };

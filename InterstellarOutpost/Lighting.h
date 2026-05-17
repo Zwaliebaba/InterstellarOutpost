@@ -19,7 +19,7 @@ using LIGHT_COLOUR = enum _lightcols
   LIGHT_WHITE
 };
 
-using LIGHT = struct _light
+struct LIGHT
 {
   iVector position;
   uint8_t type;

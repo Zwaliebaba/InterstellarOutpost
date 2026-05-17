@@ -3,7 +3,7 @@
 #include "Script.h"
 
 // the event save file header
-using EVENT_SAVE_HDR = struct _event_save_header
+struct EVENT_SAVE_HDR
 {
   char aFileType[4];
   UDWORD version;
