@@ -1,0 +1,3 @@
+# This directory holds shader headers generated from Neuron/Shaders/*.hlsl by
+# the FxCompile build step (see dx12-migration.md, decision O2).
+# The generated *.h files are build output and are not committed.

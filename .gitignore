@@ -362,3 +362,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# DX12 migration: shader headers generated from Neuron/Shaders/*.hlsl by the
+# FxCompile build step (see dx12-migration.md). Build output, not committed.
+/Neuron/CompiledShaders/*
+!/Neuron/CompiledShaders/.gitkeep

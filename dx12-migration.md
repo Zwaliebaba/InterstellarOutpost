@@ -4,8 +4,10 @@ Plan for replacing the legacy DirectX 9 renderer with a DirectX 12 renderer
 built on `Neuron::Graphics::Core`. This is the authoritative plan for the
 rendering work; `copilot-instructions.md` links here.
 
-**Status:** Phase 0 implemented (pending Windows build + run verification).
-Open questions O1–O5 resolved (see §4). Phases 1–4 planned.
+**Status:** Phase 0 implemented. Phase 1 started — the shader build pipeline
+and the UI shaders are in place (Phase 1a); the C++ draw layer (Phase 1b)
+remains. Open questions O1–O5 resolved (see §4). All work is pending Windows
+build + run verification.
 
 ---
 
@@ -118,9 +120,23 @@ once there is actually something to draw.
 closes on Esc/close; launch without the switch → game runs on DX9 unchanged.
 **Risk:** low — additive, isolated in new files.
 
-### Phase 1 — DX12 draw-layer infrastructure
+### Phase 1 — DX12 draw-layer infrastructure — in progress
 
 **Goal:** the pieces every draw needs, with nothing drawing yet.
+
+**Phase 1a — shader build pipeline + UI shaders — done.** `Neuron/Shaders/`
+holds the HLSL sources; `Neuron.vcxproj` compiles each `.hlsl` as an
+`FxCompile` item (shader model 5.1) to a byte-array header in
+`Neuron/CompiledShaders/` (`g_<name>`), which the renderer will `#include`.
+The generated headers are git-ignored build output; `CompiledShaders/.gitkeep`
+keeps the directory present for the compiler. The first shaders are
+`UI_VS.hlsl` / `UI_PS.hlsl` — the 2D path: pre-transformed screen-space verts
+to clip space, vertex colour modulated by a texture (untextured draws bind a
+1×1 white texture). Their register layout (`b0` projection CBV, `t0` texture,
+`s0` sampler) is the contract the Phase 1b root signature must match.
+
+**Phase 1b — the C++ draw layer — remaining.** Items 1–3, 5, 6 below plus the
+root signature and the input layout for the UI shaders.
 
 1. **Texture loader.** Port `DDSTextureLoader` to DX12 (DirectXTK
    `DDSTextureLoader12` is the reference; `LoaderHelpers.h` already in the tree
