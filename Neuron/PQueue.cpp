@@ -10,7 +10,7 @@ BOOL queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR
   QUEUE_NODE* psNode;
 
   /* allocate queue */
-  (*ppQueue) = static_cast<QUEUE*>(MALLOC(sizeof(QUEUE)));
+  (*ppQueue) = static_cast<QUEUE*>(malloc(sizeof(QUEUE)));
 
   if ((*ppQueue) == nullptr)
   {
@@ -23,7 +23,7 @@ BOOL queue_Init(QUEUE** ppQueue, int iMaxElements, int iElementSize, QUEUE_CLEAR
   for (i = 0; i < iMaxElements; i++)
   {
     /* allocate node */
-    psNode = static_cast<QUEUE_NODE*>(MALLOC(sizeof(QUEUE_NODE)));
+    psNode = static_cast<QUEUE_NODE*>(malloc(sizeof(QUEUE_NODE)));
 
     if ((*ppQueue) == nullptr)
     {
@@ -66,7 +66,7 @@ void queue_Destroy(QUEUE* pQueue)
   {
     psNode = pQueue->psFreeNodeList;
     pQueue->psFreeNodeList = pQueue->psFreeNodeList->psNext;
-    FREE(psNode);
+    free(psNode);
   }
 
   /* free up node queue */
@@ -74,9 +74,9 @@ void queue_Destroy(QUEUE* pQueue)
   {
     psNode = pQueue->psNodeQHead;
     pQueue->psNodeQHead = pQueue->psNodeQHead->psNext;
-    FREE(psNode);
+    free(psNode);
   }
-  FREE(pQueue);
+  free(pQueue);
 }
 
 void queue_Clear(QUEUE* pQueue)

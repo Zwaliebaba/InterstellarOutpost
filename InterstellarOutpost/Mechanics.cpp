@@ -43,7 +43,7 @@ BOOL allocComponentList(COMPONENT_TYPE type, SDWORD number)
   //allocate the space for the Players' component lists
   for (inc = 0; inc < MAX_PLAYERS; inc++)
   {
-    apCompLists[inc][type] = static_cast<uint8_t*>(MALLOC(sizeof(uint8_t) * number));
+    apCompLists[inc][type] = static_cast<uint8_t*>(malloc(sizeof(uint8_t) * number));
     if (apCompLists[inc][type] == nullptr)
     {
       Fatal("Out of memory assigning Player Component Lists");
@@ -66,15 +66,15 @@ void freeComponentLists(void)
   for (inc = 0; inc < MAX_PLAYERS; inc++)
   {
     //free the component lists
-    FREE(apCompLists[inc][COMP_BODY]);
-    FREE(apCompLists[inc][COMP_BRAIN]);
-    FREE(apCompLists[inc][COMP_PROPULSION]);
-    FREE(apCompLists[inc][COMP_SENSOR]);
-    FREE(apCompLists[inc][COMP_ECM]);
-    FREE(apCompLists[inc][COMP_REPAIRUNIT]);
-    FREE(apCompLists[inc][COMP_CONSTRUCT]);
-    FREE(apCompLists[inc][COMP_WEAPON]);
-    //FREE(apCompLists[inc][COMP_PROGRAM]);
+    free(apCompLists[inc][COMP_BODY]);
+    free(apCompLists[inc][COMP_BRAIN]);
+    free(apCompLists[inc][COMP_PROPULSION]);
+    free(apCompLists[inc][COMP_SENSOR]);
+    free(apCompLists[inc][COMP_ECM]);
+    free(apCompLists[inc][COMP_REPAIRUNIT]);
+    free(apCompLists[inc][COMP_CONSTRUCT]);
+    free(apCompLists[inc][COMP_WEAPON]);
+    //free(apCompLists[inc][COMP_PROGRAM]);
   }
 }
 
@@ -86,7 +86,7 @@ BOOL allocStructLists(void)
   for (inc = 0; inc < MAX_PLAYERS; inc++)
     if (numStructureStats)
     {
-      apStructTypeLists[inc] = static_cast<uint8_t*>(MALLOC(sizeof(uint8_t) * numStructureStats));
+      apStructTypeLists[inc] = static_cast<uint8_t*>(malloc(sizeof(uint8_t) * numStructureStats));
       if (apStructTypeLists[inc] == nullptr)
       {
         Fatal("Out of memory assigning Player Structure Lists");
@@ -109,7 +109,7 @@ void freeStructureLists(void)
   for (inc = 0; inc < MAX_PLAYERS; inc++)
     //free the structure lists
     if (apStructTypeLists[inc])
-      FREE(apStructTypeLists[inc]);
+      free(apStructTypeLists[inc]);
 }
 
 //initialises the players list for the start of the DEMO

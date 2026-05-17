@@ -47,12 +47,12 @@ void levShutDown(void)
 {
   while (psLevels)
   {
-    FREE(psLevels->pName);
+    free(psLevels->pName);
     for (SDWORD i = 0; i < LEVEL_MAXFILES; i++)
       if (psLevels->apDataFiles[i] != nullptr)
-        FREE(psLevels->apDataFiles[i]);
+        free(psLevels->apDataFiles[i]);
     LEVEL_DATASET* psNext = psLevels->psNext;
-    FREE(psLevels);
+    free(psLevels);
     psLevels = psNext;
   }
 }
@@ -116,7 +116,7 @@ BOOL levParse(const std::wstring& levelData)
     const JsonValue& level = levels[i];
 
     // start a new level data set
-    LEVEL_DATASET* psDataSet = static_cast<LEVEL_DATASET*>(MALLOC(sizeof(LEVEL_DATASET)));
+    LEVEL_DATASET* psDataSet = static_cast<LEVEL_DATASET*>(malloc(sizeof(LEVEL_DATASET)));
     if (!psDataSet)
       Fatal("levParse: Out of memory");
     memset(psDataSet, 0, sizeof(LEVEL_DATASET));
@@ -147,7 +147,7 @@ BOOL levParse(const std::wstring& levelData)
 #endif
 
     // store the level name
-    psDataSet->pName = static_cast<char*>(MALLOC(name.size() + 1));
+    psDataSet->pName = static_cast<char*>(malloc(name.size() + 1));
     if (!psDataSet->pName)
       Fatal("levParse: Out of memory");
     strcpy(psDataSet->pName, name.c_str());
@@ -202,7 +202,7 @@ BOOL levParse(const std::wstring& levelData)
       }
 
       // store the data file name
-      psDataSet->apDataFiles[currData] = static_cast<char*>(MALLOC(fileName.size() + 1));
+      psDataSet->apDataFiles[currData] = static_cast<char*>(malloc(fileName.size() + 1));
       if (!psDataSet->apDataFiles[currData])
         Fatal("levParse: Out of memory");
       strcpy(psDataSet->apDataFiles[currData], fileName.c_str());
@@ -227,13 +227,11 @@ BOOL levReleaseMissionData(void)
     if (!stageThreeShutDown())
       return FALSE;
 
-    if ((psCurrLevel->type == LDS_COMPLETE || psCurrLevel->type >= MULTI_TYPE_START) && psCurrLevel->game == -1) { BLOCK_RESET(psMissionHeap); }
 
     // free up the old data
     for (SDWORD i = LEVEL_MAXFILES - 1; i >= 0; i--)
       if (i == psCurrLevel->game)
       {
-        BLOCK_RESET(psMissionHeap);
         if (psCurrLevel->psBaseData == nullptr)
           if (!stageTwoShutDown())
             return FALSE;
@@ -241,7 +239,6 @@ BOOL levReleaseMissionData(void)
       else// if (psCurrLevel->apDataFiles[i])
         resReleaseBlockData(i + CURRENT_DATAID);
     //#ifndef COVERMOUNT
-    if (psCurrLevel->type == LDS_BETWEEN) { BLOCK_RESET(psMissionHeap); }
     //#endif
   }
 
@@ -270,7 +267,6 @@ BOOL levReleaseAll(void)
     if (!stageOneShutDown())
       return FALSE;
 
-    BLOCK_RESET(psGameHeap);
   }
 
   psCurrLevel = nullptr;
@@ -291,15 +287,11 @@ BOOL levLoadSingleWRF(const char* pName)
   // load up the WRF
   if (!stageOneInitialize())
     return FALSE;
-  BLOCK_RESET(psGameHeap);
-  memSetBlockHeap(psGameHeap);
   // load the data
   DebugTrace("Loading {} ...\n", pName);
   if (!resLoad(pName, 0, DisplayBuffer, displayBufferSize))
     return FALSE;
 
-  BLOCK_RESET(psMissionHeap);
-  memSetBlockHeap(psMissionHeap);
 
   if (!stageThreeInitialize())
     return FALSE;
@@ -337,10 +329,8 @@ BOOL levLoadBaseData(const char* pName)
   levReleaseAll();
 
   // basic game data is loaded in the game heap
-  memSetBlockHeap(psGameHeap);
 
   // initialise
-  BLOCK_RESET(psGameHeap);
   if (!stageOneInitialize())
     return FALSE;
 
@@ -445,14 +435,12 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
 
   // basic game data is loaded in the game heap
   DBP0("levLoadData: Setting game heap\n");
-  memSetBlockHeap(psGameHeap);
 
   // initialise if necessary
   if (psNewLevel->type == LDS_COMPLETE || //psNewLevel->type >= MULTI_TYPE_START ||
     psBaseData != nullptr)
   {
     DBP0("levLoadData: reset game heap\n");
-    BLOCK_RESET(psGameHeap);
     if (!stageOneInitialize())
       return FALSE;
   }
@@ -489,8 +477,6 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
           return FALSE;
 
       DBP0("levLoadData: setting map heap\n");
-      BLOCK_RESET(psMapHeap);
-      memSetBlockHeap(psMapHeap);
 
       //set the mission type before the saveGame data is loaded
       if (saveType == GTYPE_SAVE_MIDMISSION)
@@ -519,8 +505,6 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
     }
 
     DBP0("levLoadData: setting mission heap\n");
-    BLOCK_RESET(psMissionHeap);
-    memSetBlockHeap(psMissionHeap);
   }
 
   //we need to load up the save game data here for a camchange
@@ -534,8 +518,6 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
           return FALSE;
 
       DBP0("levLoadData: setting map heap\n");
-      BLOCK_RESET(psMapHeap);
-      memSetBlockHeap(psMapHeap);
 
       DBP0(("levLoadData: loading savegame: %s\n", pSaveName));
       if (!loadGame(pSaveName, FALSE, TRUE,TRUE))
@@ -559,8 +541,6 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
           return FALSE;
 
         DBP0("levLoadData: setting map heap\n");
-        BLOCK_RESET(psMapHeap);
-        memSetBlockHeap(psMapHeap);
       }
 
       // missions with a seperate map have to use the mission heap now
@@ -571,8 +551,6 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
       ) && pSaveName == nullptr)
       {
         DBP0("levLoadData: setting mission heap\n");
-        BLOCK_RESET(psMissionHeap);
-        memSetBlockHeap(psMissionHeap);
       }
 
       // load a savegame if there is one - but not if already done so
@@ -580,8 +558,6 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
       {
         // make sure the map gets loaded into the right heap
         DBP0("levLoadData: setting map heap\n");
-        BLOCK_RESET(psMapHeap);
-        memSetBlockHeap(psMapHeap);
 
         //set the mission type before the saveGame data is loaded
         if (saveType == GTYPE_SAVE_MIDMISSION)
@@ -659,14 +635,6 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
       )
         if (!newMapInitialize())
           return FALSE;
-
-      // set the mission heap now if it isn't already being used
-      if (memGetBlockHeap() != psMissionHeap)
-      {
-        DBP0("levLoadData: setting mission heap\n");
-        BLOCK_RESET(psMissionHeap);
-        memSetBlockHeap(psMissionHeap);
-      }
     }
     else if (psNewLevel->apDataFiles[i])
     {
@@ -677,14 +645,6 @@ BOOL levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
     }
 
   dataClearSaveFlag();
-
-  // set the mission heap now if it isn't already being used
-  if (memGetBlockHeap() != psMissionHeap)
-  {
-    DBP0("levLoadData: setting mission heap\n");
-    BLOCK_RESET(psMissionHeap);
-    memSetBlockHeap(psMissionHeap);
-  }
 
   //if (pSaveName != NULL && saveType == GTYPE_SAVE_MIDMISSION)
   if (pSaveName != nullptr)

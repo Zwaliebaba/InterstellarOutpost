@@ -6,9 +6,6 @@
 #include "Widget.h"
 #include "WidgInt.h"
 
-/* The widget heaps */
-OBJ_HEAP* psLabHeap;
-
 /* Create a button widget data structure */
 BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
 {
@@ -20,7 +17,7 @@ BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
   }
 
   /* Allocate the required memory */
-	*ppsWidget = (W_LABEL *)MALLOC(sizeof(W_LABEL));
+	*ppsWidget = (W_LABEL *)malloc(sizeof(W_LABEL));
 	if (*ppsWidget == NULL)
   {
     Fatal("Out of memory");
@@ -64,7 +61,7 @@ BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
 /* Free the memory used by a button */
 void labelFree(W_LABEL* psWidget)
 {
-	FREE(psWidget);
+	free(psWidget);
 }
 
 /* label display function */

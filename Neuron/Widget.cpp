@@ -37,9 +37,6 @@ static void widgReleased(WIDGET* psWidget, UDWORD key, W_CONTEXT* psContext);
 static void widgRun(WIDGET* psWidget, W_CONTEXT* psContext);
 static void widgDisplayForm(W_FORM* psForm, UDWORD xOffset, UDWORD yOffset);
 
-/* The heap for widget strings */
-static OBJ_HEAP* psStrHeap;
-
 /* Buffer to return strings in */
 static char aStringRetBuffer[WIDG_MAXSTR];
 
@@ -65,7 +62,8 @@ void widgShutDown(void)
 /* Get a string from the string heap */
 BOOL widgAllocString(char** ppStr)
 {
-  if (!HEAP_ALLOC(psStrHeap, (void**)ppStr))
+  *ppStr = static_cast<char*>(malloc(WIDG_MAXSTR));
+  if (!*ppStr)
     return FALSE;
 
   return TRUE;
@@ -91,7 +89,8 @@ void widgCopyString(char* pDest, const char* pSrc)
  */
 BOOL widgAllocCopyString(char** ppDest, char* pSrc)
 {
-  if (!HEAP_ALLOC(psStrHeap, (void**)ppDest))
+  *ppDest = static_cast<char*>(malloc(WIDG_MAXSTR));
+  if (!*ppDest)
   {
     *ppDest = nullptr;
     return FALSE;
@@ -105,7 +104,7 @@ BOOL widgAllocCopyString(char** ppDest, char* pSrc)
 /* Return a string to the string heap */
 void widgFreeString(char* pStr)
 {
-  HEAP_FREE(psStrHeap, pStr);
+  free(pStr);
 }
 
 /* Create an empty widget screen */
@@ -114,7 +113,7 @@ BOOL widgCreateScreen(W_SCREEN** ppsScreen)
   W_FORM* psForm;
   W_FORMINIT sInit;
 
-  *ppsScreen = static_cast<W_SCREEN*>(MALLOC(sizeof(W_SCREEN)));
+  *ppsScreen = static_cast<W_SCREEN*>(malloc(sizeof(W_SCREEN)));
   if (*ppsScreen == nullptr)
   {
     Fatal("Out of memory");
@@ -178,7 +177,7 @@ void widgReleaseScreen(W_SCREEN* psScreen)
   
   formFree((W_FORM*)psScreen->psForm);
 
-  FREE(psScreen);
+  free(psScreen);
 }
 
 /* Release a widget */

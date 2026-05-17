@@ -35,7 +35,6 @@
     <ClCompile Include="AudioSystem.cpp" />
     <ClCompile Include="Bar.cpp" />
     <ClCompile Include="BitImage.cpp" />
-    <ClCompile Include="Block.cpp" />
     <ClCompile Include="Bspimd.cpp" />
     <ClCompile Include="Bug.cpp" />
     <ClCompile Include="Button.cpp" />
@@ -62,14 +61,12 @@
     <ClCompile Include="GraphicsCore.cpp" />
     <ClCompile Include="GTime.cpp" />
     <ClCompile Include="HashTabl.cpp" />
-    <ClCompile Include="Heap.cpp" />
     <ClCompile Include="Imd.cpp" />
     <ClCompile Include="Imdload.cpp" />
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="Interp.cpp" />
     <ClCompile Include="Ivi.cpp" />
     <ClCompile Include="Label.cpp" />
-    <ClCompile Include="Mem.cpp" />
     <ClCompile Include="Mixer.cpp" />
     <ClCompile Include="NetCrypt.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
@@ -163,7 +160,6 @@
     <ClInclude Include="AudioSystem.h" />
     <ClInclude Include="Bar.h" />
     <ClInclude Include="BitImage.h" />
-    <ClInclude Include="Block.h" />
     <ClInclude Include="bspimd.h" />
     <ClInclude Include="bug.h" />
     <ClInclude Include="Button.h" />
@@ -204,7 +200,6 @@
     <ClInclude Include="GTime.h" />
     <ClInclude Include="Hash.h" />
     <ClInclude Include="hashtabl.h" />
-    <ClInclude Include="Heap.h" />
     <ClInclude Include="imd.h" />
     <ClInclude Include="ImdLoad.h" />
     <ClInclude Include="Input.h" />
@@ -218,8 +213,6 @@
     <ClInclude Include="ListMacs.h" />
     <ClInclude Include="MathCommon.h" />
     <ClInclude Include="maxpidef.h" />
-    <ClInclude Include="Mem.h" />
-    <ClInclude Include="MemInt.h" />
     <ClInclude Include="Mixer.h" />
     <ClInclude Include="NetPlayStub.h" />
     <ClInclude Include="NetSystem.h" />

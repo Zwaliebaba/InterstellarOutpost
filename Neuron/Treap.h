@@ -13,8 +13,7 @@
 #define _treap_h
 
 #include "LegacyDebug.h"
-#include "Heap.h"
-#include "Mem.h"
+#include "types.h"
 #include <cstdint>
 
 /* Turn on and off the treap debugging */
@@ -55,7 +54,6 @@ using TREAP_NODE = struct _treap_node
 using TREAP = struct _treap
 {
   TREAP_CMP cmp;		// comparison function
-  OBJ_HEAP* psNodes;	// node heap
   TREAP_NODE* psRoot;	// root of the tree
 
 };

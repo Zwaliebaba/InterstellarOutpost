@@ -50,9 +50,9 @@ IMAGEFILE* iV_LoadImageFile(uint8_t* FileData, UDWORD FileSize)
   auto Header = (IMAGEHEADER*)Ptr;
   Ptr += sizeof(IMAGEHEADER);
 
-  auto ImageFile = static_cast<IMAGEFILE*>(MALLOC(sizeof(IMAGEFILE)));
-  ImageFile->TexturePages = static_cast<iSprite*>(MALLOC(sizeof(iSprite)*Header->NumTPages));
-  ImageFile->ImageDefs = static_cast<IMAGEDEF*>(MALLOC(sizeof(IMAGEDEF)*Header->NumImages));
+  auto ImageFile = static_cast<IMAGEFILE*>(malloc(sizeof(IMAGEFILE)));
+  ImageFile->TexturePages = static_cast<iSprite*>(malloc(sizeof(iSprite)*Header->NumTPages));
+  ImageFile->ImageDefs = static_cast<IMAGEDEF*>(malloc(sizeof(IMAGEDEF)*Header->NumImages));
   ImageFile->Header = *Header;
 
   // Load the texture pages.
@@ -75,9 +75,9 @@ IMAGEFILE* iV_LoadImageFile(uint8_t* FileData, UDWORD FileSize)
 
 void iV_FreeImageFile(const IMAGEFILE* ImageFile)
 {
-  FREE(ImageFile->TexturePages);
-  FREE(ImageFile->ImageDefs);
-  FREE((void*)ImageFile);
+  free(ImageFile->TexturePages);
+  free(ImageFile->ImageDefs);
+  free((void*)ImageFile);
 }
 
 static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)

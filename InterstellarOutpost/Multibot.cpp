@@ -1180,7 +1180,7 @@ BOOL receiveWholeDroid(NETMSG* m)
     sizecount += sizeof(pD->psTarStats);	//later!
 
     //store the droid for later.
-    tempDroid = static_cast<DROIDSTORE*>(MALLOC(sizeof(DROIDSTORE)));
+    tempDroid = static_cast<DROIDSTORE*>(malloc(sizeof(DROIDSTORE)));
     tempDroid->psDroid = pD;
     tempDroid->psNext = tempDroidList;
     tempDroidList = tempDroid;

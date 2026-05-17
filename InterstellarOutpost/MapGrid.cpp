@@ -2,6 +2,7 @@
 #include "MapGrid.h"
 #include "Map.h"
 #include "Objects.h"
+#include <new>
 
 // The number of world units per grid
 #define GRID_UNITS	(GRID_SIZE * TILE_UNITS)
@@ -13,10 +14,7 @@
 
 UDWORD gridWidth, gridHeight;
 
-// The heap for the grid arrays
-OBJ_HEAP* psGridHeap;
-
-// The map grid 
+// The map grid
 GRID_ARRAY* apsMapGrid[GRID_MAXAREA];
 #define GridIndex(a,b) (((b)*gridWidth) + (a))
 
@@ -46,9 +44,6 @@ SDWORD gridObjRange(BASE_OBJECT* psObj);
 // initialise the grid system
 BOOL gridInitialize(void)
 {
-  if (!HEAP_CREATE(&psGridHeap, sizeof(GRID_ARRAY), GRID_HEAPINIT, GRID_HEAPEXT))
-    return FALSE;
-
   //	memset(apsMapGrid, 0, sizeof(GRID_ARRAY *) * GRID_WIDTH * GRID_HEIGHT);
   memset(apsMapGrid, 0, sizeof(GRID_ARRAY*) * GRID_MAXAREA);
 
@@ -77,7 +72,7 @@ void gridClear(void)
       for (psCurr = apsMapGrid[GridIndex(x, y)]; psCurr; psCurr = psNext)
       {
         psNext = psCurr->psNext;
-        HEAP_FREE(psGridHeap, psCurr);
+        delete psCurr;
       }
       //			apsMapGrid[x][y] = NULL;
       apsMapGrid[GridIndex(x, y)] = nullptr;
@@ -115,8 +110,6 @@ void gridShutDown(void)
 {
   //gridReset();
   gridClear();
-
-  HEAP_DESTROY(psGridHeap);
 }
 
 // find the grid's that are covered by the object and either
@@ -293,7 +286,8 @@ void gridAddArrayObject(SDWORD x, SDWORD y, BASE_OBJECT* psObj)
   }
 
   // allocate a new array chunk
-  if (!HEAP_ALLOC(psGridHeap, (void**)&psNew))
+  psNew = new(std::nothrow) GRID_ARRAY();
+  if (!psNew)
   {
     DebugTrace("help - {}\n", psObj->id);
     return;
@@ -380,7 +374,7 @@ void gridCompactArray(SDWORD x, SDWORD y)
   while (psDone)
   {
     psNext = psDone->psNext;
-    HEAP_FREE(psGridHeap, psDone);
+    delete psDone;
     psDone = psNext;
   }
 }

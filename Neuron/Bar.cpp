@@ -8,9 +8,6 @@
 #include "WidgInt.h"
 #include "pieBlitFunc.h"
 
-/* The widget heap */
-OBJ_HEAP* psBarHeap;
-
 /* Create a barGraph widget data structure */
 BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
 {
@@ -34,7 +31,7 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
   }
 
   /* Allocate the required memory */
-	*ppsWidget = (W_BARGRAPH *)MALLOC(sizeof(W_BARGRAPH));
+	*ppsWidget = (W_BARGRAPH *)malloc(sizeof(W_BARGRAPH));
 
   /* Allocate the memory for the tip and copy it if necessary */
   if (psInit->pTip)
@@ -85,7 +82,7 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
 /* Free the memory used by a barGraph */
 void barGraphFree(W_BARGRAPH* psWidget)
 {
-	FREE(psWidget);
+	free(psWidget);
 }
 
 /* Initialize a barGraph widget before running it */

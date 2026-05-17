@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "aud.h"
 #include "tracklib.h"
+#include <new>
 
 #define	NO_SAMPLE				(-2)
 
@@ -19,7 +20,6 @@ using SDWVEC3D = struct SDWVEC3D
   SDWORD x, y, z;
 };
 
-static OBJ_HEAP* g_psSampleHeap = nullptr;
 static AUDIO_SAMPLE* g_psSampleList = nullptr;
 static AUDIO_SAMPLE* g_psSampleQueue = nullptr;
 
@@ -49,13 +49,6 @@ BOOL audio_Init(HWND hWnd, BOOL bEnabled, AUDIO_CALLBACK pStopTrackCallback)
 
   if (g_bAudioEnabled == TRUE)
   {
-    /* allocate sample heap */
-    if (!HEAP_CREATE(&g_psSampleHeap, AUDIO_SAMPLE_HEAP_INIT, AUDIO_SAMPLE_HEAP_EXT, sizeof(AUDIO_SAMPLE)))
-    {
-      Fatal("audio_Init: couldn't create sample queue\n");
-      return FALSE;
-    }
-
     sound_SetStoppedCallback(pStopTrackCallback);
 
     InitializeCriticalSection(&critSecAudio);
@@ -85,7 +78,7 @@ BOOL audio_Shutdown()
   while (psSample != nullptr)
   {
     psSampleTemp = psSample->psNext;
-    HEAP_FREE(g_psSampleHeap, psSample);
+    delete psSample;
     psSample = psSampleTemp;
   }
 
@@ -94,15 +87,12 @@ BOOL audio_Shutdown()
   while (psSample != nullptr)
   {
     psSampleTemp = psSample->psNext;
-    HEAP_FREE(g_psSampleHeap, psSample);
+    delete psSample;
     psSample = psSampleTemp;
   }
 
   LeaveCriticalSection(&critSecAudio);
 
-  /* free sample heap */
-  HEAP_DESTROY(g_psSampleHeap);
-  g_psSampleHeap = nullptr;
   g_psSampleList = nullptr;
   g_psSampleQueue = nullptr;
 
@@ -237,7 +227,7 @@ AUDIO_SAMPLE* audio_QueueSample(SDWORD iTrack)
     return nullptr;
 
   printf("audio_queuetrack called1\n");
-  HEAP_ALLOC(g_psSampleHeap, (void**)&psSample);
+  psSample = new(std::nothrow) AUDIO_SAMPLE();
 
   if (psSample != nullptr)
   {
@@ -361,7 +351,7 @@ void audio_UpdateQueue(void)
       else
       {
         DebugTrace("audio_UpdateQueue: couldn't play sample\n");
-        HEAP_FREE(g_psSampleHeap, psSample);
+        delete psSample;
       }
     }
   }
@@ -398,7 +388,7 @@ BOOL audio_Update(void)
     {
       audio_RemoveSample(&g_psSampleList, psSample);
       AUDIO_SAMPLE* psSampleTemp = psSample->psNext;
-      HEAP_FREE(g_psSampleHeap, psSample);
+      delete psSample;
       psSample = psSampleTemp;
     }
     /* check looping sound callbacks for finished condition */
@@ -556,7 +546,7 @@ static BOOL audio_Play3DTrack(SDWORD iX, SDWORD iY, SDWORD iZ, int iTrack, void*
   if (audio_CheckSame3DTracksPlaying(iTrack, iX, iY, iZ) == FALSE)
     return FALSE;
 
-  HEAP_ALLOC(g_psSampleHeap, (void**)&psSample);
+  psSample = new(std::nothrow) AUDIO_SAMPLE();
   if (psSample == nullptr)
     return FALSE;
   /* setup sample */
@@ -576,7 +566,7 @@ static BOOL audio_Play3DTrack(SDWORD iX, SDWORD iY, SDWORD iZ, int iTrack, void*
     return TRUE;
   }
   DebugTrace("audio_Play3DTrack: couldn't play sample\n");
-  HEAP_FREE(g_psSampleHeap, psSample);
+  delete psSample;
   return FALSE;
 }
 
@@ -636,7 +626,7 @@ BOOL audio_PlayStream(const char szFileName[], SDWORD iVol, AUDIO_CALLBACK pUser
   if (g_bAudioEnabled == FALSE)
     return FALSE;
 
-  HEAP_ALLOC(g_psSampleHeap, (void**)&psSample);
+  psSample = new(std::nothrow) AUDIO_SAMPLE();
 
   if (psSample != nullptr)
   {
@@ -688,7 +678,7 @@ void audio_PlayTrack(int iTrack)
     return;
 
 
-  HEAP_ALLOC(g_psSampleHeap, (void**)&psSample);
+  psSample = new(std::nothrow) AUDIO_SAMPLE();
   if (psSample != nullptr)
   {
     /* setup sample */
@@ -702,7 +692,7 @@ void audio_PlayTrack(int iTrack)
     else
     {
       DebugTrace("audio_PlayTrack: couldn't play sample\n");
-      HEAP_FREE(g_psSampleHeap, psSample);
+      delete psSample;
     }
   }
 }
@@ -777,7 +767,7 @@ void audio_StopAll(void)
   while (psSample != nullptr)
   {
     AUDIO_SAMPLE* psSampleTemp = psSample->psNext;
-    HEAP_FREE(g_psSampleHeap, psSample);
+    delete psSample;
     psSample = psSampleTemp;
   }
   g_psSampleQueue = nullptr;

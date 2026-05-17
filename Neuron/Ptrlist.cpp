@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "ptrlist.h"
+#include <new>
 
 extern void* g_ElementToBeRemoved;
 
@@ -10,14 +11,7 @@ static void ptrList_Init(PTRLIST* ptrList);
 BOOL ptrList_Create(PTRLIST** ppsList, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize)
 {
   /* create ptr list struct */
-  (*ppsList) = static_cast<PTRLIST*>(MALLOC(sizeof(PTRLIST)));
-
-  /* allocate heaps */
-  if (!HEAP_CREATE(&(*ppsList)->psNodeHeap, sizeof(LISTNODE), udwInitElements, udwExtElements))
-    return FALSE;
-
-  if (!HEAP_CREATE(&(*ppsList)->psElementHeap, udwElementSize, udwInitElements, udwExtElements))
-    return FALSE;
+  (*ppsList) = static_cast<PTRLIST*>(malloc(sizeof(PTRLIST)));
 
   /* init members */
   (*ppsList)->udwElements = udwInitElements;
@@ -34,12 +28,8 @@ void ptrList_Destroy(PTRLIST* ptrList)
   
   ptrList_Clear(ptrList);
 
-  /* destroy heaps */
-  HEAP_DESTROY(ptrList->psNodeHeap);
-  HEAP_DESTROY(ptrList->psElementHeap);
-
   /* free struct */
-  FREE(ptrList);
+  free(ptrList);
   DeleteCriticalSection(&critSecAudio);
 }
 
@@ -68,11 +58,11 @@ void ptrList_Clear(PTRLIST* ptrList)
   while (psNode != nullptr)
   {
     /* return node element to heap */
-        HEAP_FREE(ptrList->psElementHeap, psNode->psElement);
+    free(psNode->psElement);
 
     /* return node to heap */
-        psNodeTmp = psNode->psNext;
-    HEAP_FREE(ptrList->psNodeHeap, psNode);
+    psNodeTmp = psNode->psNext;
+    delete psNode;
     psNode = psNodeTmp;
   }
 
@@ -89,7 +79,7 @@ void* ptrList_GetElement(PTRLIST* ptrList)
 {
   void* psElement;
 
-  HEAP_ALLOC(ptrList->psElementHeap, &psElement);
+  psElement = malloc(ptrList->udwElementSize);
 
   return psElement;
 }
@@ -104,8 +94,7 @@ void* ptrList_GetElement(PTRLIST* ptrList)
 void ptrList_FreeElement(PTRLIST* ptrList, void* psElement)
 {
   
-  if (HEAP_FREE(ptrList->psElementHeap, psElement) == FALSE)
-    DebugTrace("ptrList_FreeElement: couldn't free element\n");
+  free(psElement);
 }
 
 void ptrList_InsertElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
@@ -113,7 +102,7 @@ void ptrList_InsertElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
   LISTNODE* psNode,* psCurNode,* psPrevNode;
 
   /* get node from heap */
-  HEAP_ALLOC(ptrList->psNodeHeap, (void**)&psNode);
+  psNode = new(std::nothrow) LISTNODE();
 
   /* set node elements */
   psNode->sdwKey = sdwKey;
@@ -196,10 +185,10 @@ BOOL ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
 
     /* return element to heap */
     ASSERT_TEXT(psCurNode->psElement == psElement, "ptrList_RemoveElement: removing wrong element!\n");
-    HEAP_FREE(ptrList->psElementHeap, psCurNode->psElement);
+    free(psCurNode->psElement);
 
     /* return node to heap */
-    HEAP_FREE(ptrList->psNodeHeap, psCurNode);
+    delete psCurNode;
 
     bOK = TRUE;
   }

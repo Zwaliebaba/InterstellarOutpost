@@ -120,7 +120,7 @@ static BOOL ParseWAV(const uint8_t* pData, UDWORD size, AudioTrack* pTrack)
         }
         else if (chunk->chunkID == DATA_ID)
         {
-            pTrack->pData = static_cast<uint8_t*>(MALLOC(chunk->chunkSize));
+            pTrack->pData = static_cast<uint8_t*>(malloc(chunk->chunkSize));
             if (!pTrack->pData)
                 return FALSE;
             memcpy(pTrack->pData, chunkData, chunk->chunkSize);
@@ -137,7 +137,7 @@ static BOOL ParseWAV(const uint8_t* pData, UDWORD size, AudioTrack* pTrack)
         return TRUE;
     }
     
-    if (pTrack->pData) { FREE(pTrack->pData); pTrack->pData = nullptr; }
+    if (pTrack->pData) { free(pTrack->pData); pTrack->pData = nullptr; }
     return FALSE;
 }
 
@@ -235,12 +235,12 @@ void Shutdown()
     {
         if (g_tracks[i].pData)
         {
-            FREE(g_tracks[i].pData);
+            free(g_tracks[i].pData);
             g_tracks[i].pData = nullptr;
         }
         if (g_tracks[i].name)
         {
-            FREE(g_tracks[i].name);
+            free(g_tracks[i].name);
             g_tracks[i].name = nullptr;
         }
     }
@@ -318,12 +318,12 @@ void SetTrackName(AudioTrackID track, const char* name, UDWORD hash)
         return;
     
     if (g_tracks[track].name)
-        FREE(g_tracks[track].name);
+        free(g_tracks[track].name);
     
     if (name)
     {
         size_t len = strlen(name) + 1;
-        g_tracks[track].name = static_cast<char*>(MALLOC(len));
+        g_tracks[track].name = static_cast<char*>(malloc(len));
         strcpy(g_tracks[track].name, name);
     }
     g_tracks[track].nameHash = hash;
@@ -360,8 +360,8 @@ void ReleaseTrack(AudioTrackID track)
     }
     
     // Now safe to free the buffer
-    if (t.pData) { FREE(t.pData); t.pData = nullptr; }
-    if (t.name) { FREE(t.name); t.name = nullptr; }
+    if (t.pData) { free(t.pData); t.pData = nullptr; }
+    if (t.name) { free(t.name); t.name = nullptr; }
     memset(&t, 0, sizeof(AudioTrack));
     g_numTracks--;
 }

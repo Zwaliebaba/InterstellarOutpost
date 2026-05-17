@@ -49,7 +49,7 @@ void gwShutDown(void)
 
   if (aZoneReachable != nullptr)
   {
-    FREE(aZoneReachable);
+    free(aZoneReachable);
     aZoneReachable = nullptr;
   }
 }
@@ -65,7 +65,7 @@ BOOL gwNewGateway(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
     return FALSE;
   }
 
-  auto psNew = static_cast<GATEWAY *>(MALLOC(sizeof(GATEWAY)));
+  auto psNew = static_cast<GATEWAY *>(malloc(sizeof(GATEWAY)));
   if (!psNew)
   {
     Fatal("gwNewGateway: out of memory");
@@ -126,7 +126,7 @@ BOOL gwNewLinkGateway(SDWORD x, SDWORD y)
     return FALSE;
   }
 
-  auto psNew = static_cast<GATEWAY *>(MALLOC(sizeof(GATEWAY)));
+  auto psNew = static_cast<GATEWAY *>(malloc(sizeof(GATEWAY)));
   if (!psNew)
   {
     Fatal("gwNewGateway: out of memory");
@@ -346,8 +346,8 @@ void gwFreeGateway(GATEWAY *psDel)
   }
 
   if (psDel->psLinks != nullptr)
-    FREE(psDel->psLinks);
-  FREE(psDel);
+    free(psDel->psLinks);
+  free(psDel);
 }
 
 // load a gateway list
@@ -469,7 +469,7 @@ BOOL gwLinkGateways(void)
   SDWORD x, y;
 
   // note which zones have a gateway
-  aZoneReachable = static_cast<uint8_t *>(MALLOC(sizeof(uint8_t) * gwNumZones));
+  aZoneReachable = static_cast<uint8_t *>(malloc(sizeof(uint8_t) * gwNumZones));
   if (aZoneReachable == nullptr) Fatal("gwLinkGateways: out of memory");
   memset(aZoneReachable, 0, sizeof(uint8_t) * gwNumZones);
 
@@ -526,7 +526,7 @@ BOOL gwLinkGateways(void)
     }
     if (zone1Links + zone2Links > 0)
     {
-      psCurr->psLinks = static_cast<GATEWAY_LINK *>(MALLOC(sizeof(GATEWAY_LINK) * (zone1Links+zone2Links)));
+      psCurr->psLinks = static_cast<GATEWAY_LINK *>(malloc(sizeof(GATEWAY_LINK) * (zone1Links+zone2Links)));
       if (psCurr->psLinks == nullptr) Fatal("gwLinkGateways: out of memory");
     }
     else psCurr->psLinks = nullptr;
@@ -607,7 +607,7 @@ BOOL gwNewZoneMap(void)
 {
   if (apRLEZones != nullptr) gwFreeZoneMap();
 
-  apRLEZones = static_cast<uint8_t **>(MALLOC(sizeof(uint8_t *) * gwMapHeight()));
+  apRLEZones = static_cast<uint8_t **>(malloc(sizeof(uint8_t *) * gwMapHeight()));
   if (apRLEZones == nullptr) Fatal("gwNewZoneMap: Out of memory");
 
   for (UWORD i = 0; i < gwMapHeight(); i++) apRLEZones[i] = nullptr;
@@ -623,9 +623,9 @@ uint8_t *gwNewZoneLine(UDWORD Line, UDWORD Size)
   ASSERT_TEXT(apRLEZones != NULL, "gwNewZoneLine : NULL Zone map");
 
   if (apRLEZones[Line] != nullptr)
-    FREE(apRLEZones[Line]);
+    free(apRLEZones[Line]);
 
-  apRLEZones[Line] = static_cast<uint8_t *>(MALLOC(Size));
+  apRLEZones[Line] = static_cast<uint8_t *>(malloc(Size));
   if (apRLEZones[Line] == nullptr) Fatal("gwNewZoneLine: Out of memory");
 
   return apRLEZones[Line];
@@ -654,10 +654,10 @@ void gwFreeZoneMap(void)
   {
     for (SDWORD i = 0; i < gwMapHeight(); i++)
     {
-      FREE(apRLEZones[i]);
+      free(apRLEZones[i]);
       apRLEZones[i] = nullptr;
     }
-    FREE(apRLEZones);
+    free(apRLEZones);
     apRLEZones = nullptr;
   }
 }
@@ -693,11 +693,11 @@ BOOL gwNewEquivTable(SDWORD numZones)
   ASSERT_TEXT(numZones < UBYTE_MAX, "gwNewEquivTable: invalid number of zones");
 
   gwNumZones = numZones;
-  aNumEquiv = static_cast<uint8_t *>(MALLOC(sizeof(uint8_t) * numZones));
+  aNumEquiv = static_cast<uint8_t *>(malloc(sizeof(uint8_t) * numZones));
   if (aNumEquiv == nullptr) Fatal("gwNewEquivTable: out of memory");
   for (i = 0; i < numZones; i += 1) aNumEquiv[i] = 0;
 
-  apEquivZones = static_cast<uint8_t **>(MALLOC(sizeof(uint8_t *) * numZones));
+  apEquivZones = static_cast<uint8_t **>(malloc(sizeof(uint8_t *) * numZones));
   if (apEquivZones == nullptr) Fatal("gwNewEquivTable: out of memory");
   for (i = 0; i < numZones; i += 1) apEquivZones[i] = nullptr;
 
@@ -711,7 +711,7 @@ void gwFreeEquivTable(void)
 
   if (aNumEquiv)
   {
-    FREE(aNumEquiv);
+    free(aNumEquiv);
     aNumEquiv = nullptr;  // Prevent double-free
   }
 
@@ -721,11 +721,11 @@ void gwFreeEquivTable(void)
     {
       if (apEquivZones[i])
       {
-        FREE(apEquivZones[i]);
+        free(apEquivZones[i]);
         apEquivZones[i] = nullptr;
       }
     }
-    FREE(apEquivZones);
+    free(apEquivZones);
     apEquivZones = nullptr;  // Prevent double-free
   }
 
@@ -739,7 +739,7 @@ BOOL gwSetZoneEquiv(SDWORD zone, SDWORD numEquiv, uint8_t *pEquiv)
   ASSERT_TEXT(zone < gwNumZones, "gwSetZoneEquiv: invalid zone");
   ASSERT_TEXT(numEquiv <= gwNumZones, "gwSetZoneEquiv: invalid number of zone equivalents");
 
-  apEquivZones[zone] = static_cast<uint8_t *>(MALLOC(sizeof(uint8_t) * numEquiv));
+  apEquivZones[zone] = static_cast<uint8_t *>(malloc(sizeof(uint8_t) * numEquiv));
   if (apEquivZones[zone] == nullptr) Fatal("gwSetZoneEquiv: out of memory");
 
   aNumEquiv[zone] = static_cast<uint8_t>(numEquiv);

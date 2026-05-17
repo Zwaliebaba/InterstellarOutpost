@@ -363,13 +363,13 @@ void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX)
   DX9Backend* backend = Renderer::GetDX9Backend();
   if (!backend)
   {
-    FREE(pData);
+    free(pData);
     return;
   }
 
   IDirect3DTexture9* pTex = nullptr;
   HRESULT hr = DirectX::CreateDDSTextureFromMemory(backend->GetDevice(), pData, dataSize, &pTex);
-  FREE(pData);
+  free(pData);
 
   if (FAILED(hr) || pTex == nullptr)
   {

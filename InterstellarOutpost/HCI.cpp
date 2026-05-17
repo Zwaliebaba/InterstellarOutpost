@@ -600,7 +600,7 @@ BOOL intInitialize(void)
     WidgSetAudio(WidgetAudioCallback, -1, ID_SOUND_SELECT);
 
   /* Create storage for Structures that can be built */
-  apsStructStatsList = static_cast<STRUCTURE_STATS **>(MALLOC(sizeof(STRUCTURE_STATS *) * MAXSTRUCTURES));
+  apsStructStatsList = static_cast<STRUCTURE_STATS **>(malloc(sizeof(STRUCTURE_STATS *) * MAXSTRUCTURES));
   if (!apsStructStatsList)
   {
     Fatal("Out of memory");
@@ -608,7 +608,7 @@ BOOL intInitialize(void)
   }
 
   // create the storage for Research topics - max possible size
-  ppResearchList = static_cast<RESEARCH **>(MALLOC(sizeof(RESEARCH *) * MAXRESEARCH));
+  ppResearchList = static_cast<RESEARCH **>(malloc(sizeof(RESEARCH *) * MAXRESEARCH));
   if (ppResearchList == nullptr)
   {
     Fatal("Unable to allocate memory for research list");
@@ -617,8 +617,8 @@ BOOL intInitialize(void)
 
   // create the list for the selected player
   // needs to be UWORD sized for Patches
-  pList = static_cast<UWORD *>(MALLOC(sizeof(UWORD) * MAXRESEARCH));
-  pSList = static_cast<UWORD *>(MALLOC(sizeof(UWORD) * MAXRESEARCH));
+  pList = static_cast<UWORD *>(malloc(sizeof(UWORD) * MAXRESEARCH));
+  pSList = static_cast<UWORD *>(malloc(sizeof(UWORD) * MAXRESEARCH));
 
   if (pList == nullptr)
   {
@@ -632,7 +632,7 @@ BOOL intInitialize(void)
   }
 
   /* Create storage for Templates that can be built */
-  apsTemplateList = static_cast<DROID_TEMPLATE **>(MALLOC(sizeof(DROID_TEMPLATE *) * MAXTEMPLATES));
+  apsTemplateList = static_cast<DROID_TEMPLATE **>(malloc(sizeof(DROID_TEMPLATE *) * MAXTEMPLATES));
   if (apsTemplateList == nullptr)
   {
     Fatal("Unable to allocate memory for template list");
@@ -640,7 +640,7 @@ BOOL intInitialize(void)
   }
 
   /* Create storage for the feature list */
-  apsFeatureList = static_cast<FEATURE_STATS **>(MALLOC(sizeof(FEATURE_STATS *) * MAXFEATURES));
+  apsFeatureList = static_cast<FEATURE_STATS **>(malloc(sizeof(FEATURE_STATS *) * MAXFEATURES));
   if (apsFeatureList == nullptr)
   {
     Fatal("Unable to allocate memory for feature list");
@@ -648,7 +648,7 @@ BOOL intInitialize(void)
   }
 
   /* Create storage for the component list */
-  apsComponentList = static_cast<COMP_BASE_STATS **>(MALLOC(sizeof(COMP_BASE_STATS *) * MAXCOMPONENT));
+  apsComponentList = static_cast<COMP_BASE_STATS **>(malloc(sizeof(COMP_BASE_STATS *) * MAXCOMPONENT));
   if (apsComponentList == nullptr)
   {
     Fatal("Unable to allocate memory for component list");
@@ -656,7 +656,7 @@ BOOL intInitialize(void)
   }
 
   /* Create storage for the extra systems list */
-  apsExtraSysList = static_cast<COMP_BASE_STATS **>(MALLOC(sizeof(COMP_BASE_STATS *) * MAXEXTRASYS));
+  apsExtraSysList = static_cast<COMP_BASE_STATS **>(malloc(sizeof(COMP_BASE_STATS *) * MAXEXTRASYS));
   if (apsExtraSysList == nullptr)
   {
     Fatal("Unable to allocate memory for extra systems list");
@@ -664,7 +664,7 @@ BOOL intInitialize(void)
   }
 
   // allocate the object list
-  apsObjectList = static_cast<BASE_OBJECT **>(MALLOC(sizeof(BASE_OBJECT *) * MAX_OBJECTS));
+  apsObjectList = static_cast<BASE_OBJECT **>(malloc(sizeof(BASE_OBJECT *) * MAX_OBJECTS));
   if (!apsObjectList)
   {
     Fatal("Out of memory");
@@ -672,7 +672,7 @@ BOOL intInitialize(void)
   }
 
   // allocate the order list - ONLY SIZED FOR FACTORIES AT PRESENT!!
-  apsListToOrder = static_cast<BASE_OBJECT **>(MALLOC(sizeof(BASE_OBJECT *) * ORDERED_LIST_SIZE));
+  apsListToOrder = static_cast<BASE_OBJECT **>(malloc(sizeof(BASE_OBJECT *) * ORDERED_LIST_SIZE));
   if (!apsListToOrder)
   {
     Fatal("Out of memory");
@@ -777,16 +777,16 @@ void intShutDown(void)
   ed2dShutDown();
 #endif
 
-  FREE(apsStructStatsList);
-  FREE(ppResearchList);
-  FREE(pList);
-  FREE(pSList);
-  FREE(apsTemplateList);
-  FREE(apsFeatureList);
-  FREE(apsComponentList);
-  FREE(apsExtraSysList);
-  FREE(apsObjectList);
-  FREE(apsListToOrder);
+  free(apsStructStatsList);
+  free(ppResearchList);
+  free(pList);
+  free(pSList);
+  free(apsTemplateList);
+  free(apsFeatureList);
+  free(apsComponentList);
+  free(apsExtraSysList);
+  free(apsObjectList);
+  free(apsListToOrder);
 
   // release the message buffer
   releaseMapSurface(pIntelMapSurface);

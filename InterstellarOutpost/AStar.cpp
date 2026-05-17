@@ -3,6 +3,8 @@
 #include "Map.h"
 #include "RayCast.h"
 #include "AStar.h"
+#include <new>
+#include <vector>
 
 // open list storage methods :
 // binary tree - 0
@@ -51,8 +53,8 @@ FP_NODE		**apsClosed;
 FP_NODE		**apsOpen;
 #endif
 
-// object heap to store nodes
-OBJ_HEAP* psFPNodeHeap;
+// list of every allocated node, so they can all be released on reset
+static std::vector<FP_NODE*> g_fpNodes;
 
 /*#define NUM_DIR		4
 // Convert a direction into an offset
@@ -89,11 +91,7 @@ UDWORD GetApsNodesSize(void) { return (sizeof(FP_NODE*) * FPATH_TABLESIZE); }
 // Initialize the findpath routine
 BOOL astarInitialize(void)
 {
-  // Create the node heap
-  if (!HEAP_CREATE(&psFPNodeHeap, sizeof(FP_NODE), FPATH_NODEINIT, FPATH_NODEEXT))
-    return FALSE;
-
-  apsNodes = static_cast<FP_NODE**>(MALLOC(sizeof(FP_NODE *) * FPATH_TABLESIZE));
+  apsNodes = static_cast<FP_NODE**>(malloc(sizeof(FP_NODE *) * FPATH_TABLESIZE));
   if (!apsNodes)
     return FALSE;
   ClearAstarNodes();
@@ -104,8 +102,10 @@ BOOL astarInitialize(void)
 // Shutdown the findpath routine
 void fpathShutDown(void)
 {
-  HEAP_DESTROY(psFPNodeHeap);
-  FREE(apsNodes);
+  for (FP_NODE* psNode : g_fpNodes)
+    delete psNode;
+  g_fpNodes.clear();
+  free(apsNodes);
 }
 
 // calculate a hash table index
@@ -248,20 +248,12 @@ FP_NODE* fpathHashCondRemove(FP_NODE* apsTable[], SDWORD x, SDWORD y, SDWORD dis
 // Reset the hash tables
 void fpathHashReset(void)
 {
-  SDWORD i;
-  FP_NODE* psNext;
+  for (SDWORD i = 0; i < FPATH_TABLESIZE; i++)
+    apsNodes[i] = nullptr;
 
-  for (i = 0; i < FPATH_TABLESIZE; i++)
-  {
-    while (apsNodes[i])
-    {
-      psNext = apsNodes[i]->psNext;
-      HEAP_FREE(psFPNodeHeap, apsNodes[i]);
-      apsNodes[i] = psNext;
-    }
-  }
-
-  HEAP_RESET(psFPNodeHeap);
+  for (FP_NODE* psNode : g_fpNodes)
+    delete psNode;
+  g_fpNodes.clear();
 }
 
 // Compare two nodes
@@ -383,8 +375,10 @@ FP_NODE* fpathNewNode(SDWORD x, SDWORD y, SDWORD dist, FP_NODE* psRoute)
 {
   FP_NODE* psNode;
 
-  if (!HEAP_ALLOC(psFPNodeHeap, &psNode))
+  psNode = new(std::nothrow) FP_NODE();
+  if (!psNode)
     return nullptr;
+  g_fpNodes.push_back(psNode);
 
   psNode->x = static_cast<SWORD>(x);
   psNode->y = static_cast<SWORD>(y);

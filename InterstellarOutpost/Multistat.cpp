@@ -21,7 +21,7 @@ BOOL addToForce(const DROID_TEMPLATE* templ)
        psTempl && psTempl->ref != templ->ref; psTempl = psTempl->psNext);
   if (!psTempl)
   {
-    pT = static_cast<DROID_TEMPLATE*>(MALLOC(sizeof(DROID_TEMPLATE)));
+    pT = static_cast<DROID_TEMPLATE*>(malloc(sizeof(DROID_TEMPLATE)));
     if (!pT)
       return FALSE;
     memcpy(pT, templ, sizeof(DROID_TEMPLATE));
@@ -38,7 +38,7 @@ BOOL addToForce(const DROID_TEMPLATE* templ)
     pT = psTempl;		// set up to point to existing template.
 
   // add droid.
-  auto pF = static_cast<FORCE_MEMBER*>(MALLOC(sizeof(FORCE_MEMBER)));						// create a slot in the force.
+  auto pF = static_cast<FORCE_MEMBER*>(malloc(sizeof(FORCE_MEMBER)));						// create a slot in the force.
   if (!pF)
     return FALSE;
   pF->pTempl = pT;										// add this droid.
@@ -75,7 +75,7 @@ BOOL removeFromForce(UDWORD number)
   }
 
   UDWORD templateid = pF->pTempl->ref;
-  FREE(pF);
+  free(pF);
 
   // now check if template is still in use.
   BOOL inuse = FALSE;
@@ -100,7 +100,7 @@ BOOL removeFromForce(UDWORD number)
         psPrev->psNext = psCurr->psNext;		// It's down the list somewhere
       else
         Force.pForceTemplates = psCurr->psNext;	// It's at the root 	
-      FREE(psCurr);			// Delete the template.
+      free(psCurr);			// Delete the template.
     }
   }
 
@@ -287,7 +287,7 @@ BOOL loadForce(char* name)
 	// old method
 	for(tcount;tcount!=0;tcount--)											// get templates
 	{
-		psTempl = MALLOC(sizeof(DROID_TEMPLATE));
+		psTempl = malloc(sizeof(DROID_TEMPLATE));
 		if (psTempl == NULL)	//!HEAP_ALLOC(psTemplateHeap, &psTempl))
 		{
 			Fatal("Couldn't allocate template for {}", fileName);

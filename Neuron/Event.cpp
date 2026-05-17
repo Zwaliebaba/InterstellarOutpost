@@ -3,6 +3,7 @@
 #include "Interp.h"
 #include "Script.h"
 #include "Stack.h"
+#include <new>
 
 // event tracing printf's
 #define DEBUG_GROUP0
@@ -11,13 +12,6 @@
 static VAL_CREATE_FUNC* asCreateFuncs;
 static VAL_RELEASE_FUNC* asReleaseFuncs;
 static SDWORD numFuncs;
-
-// Heap for value chunks
-static OBJ_HEAP* psValHeap;
-// Heap for active triggers
-static OBJ_HEAP* psTrigHeap;
-// Heap for contexts
-static OBJ_HEAP* psContHeap;
 
 // The list of currently active triggers
 ACTIVE_TRIGGER* psTrigList;
@@ -72,16 +66,6 @@ void eventTimeReset(UDWORD initTime) { updateTime = initTime; }
 /* Initialize the event system */
 BOOL eventInitialize(EVENT_INIT* psInit)
 {
-  // Create the value heap
-  if (!HEAP_CREATE(&psValHeap, sizeof(VAL_CHUNK), psInit->valInit, psInit->valExt))
-    return FALSE;
-  // Create the trigger heap
-  if (!HEAP_CREATE(&psTrigHeap, sizeof(ACTIVE_TRIGGER), psInit->trigInit, psInit->trigExt))
-    return FALSE;
-  // Create the context heap
-  if (!HEAP_CREATE(&psContHeap, sizeof(SCRIPT_CONTEXT), psInit->contInit, psInit->contExt))
-    return FALSE;
-
   psTrigList = nullptr;
   psCallbackList = nullptr;
   psContList = nullptr;
@@ -110,7 +94,7 @@ void eventReset(void)
       count += 1;
 #endif
     eventRemoveContext(psCurr->psContext);
-    HEAP_FREE(psTrigHeap, psCurr);
+    delete psCurr;
   }
   // Free any active callback triggers and their context's
   while (psCallbackList)
@@ -122,7 +106,7 @@ void eventReset(void)
       count += 1;
 #endif
     eventRemoveContext(psCurr->psContext);
-    HEAP_FREE(psTrigHeap, psCurr);
+    delete psCurr;
   }
 
   // Now free any context's that are left
@@ -146,14 +130,10 @@ void eventShutDown(void)
 {
   eventReset();
 
-  HEAP_DESTROY(psValHeap);
-  HEAP_DESTROY(psTrigHeap);
-  HEAP_DESTROY(psContHeap);
-
   if (asCreateFuncs)
-    FREE(asCreateFuncs);
+    free(asCreateFuncs);
   if (asReleaseFuncs)
-    FREE(asReleaseFuncs);
+    free(asReleaseFuncs);
 }
 
 // get the trigger id string
@@ -250,13 +230,13 @@ BOOL eventInitValueFuncs(SDWORD maxType)
 {
   ASSERT_TEXT(asReleaseFuncs == NULL, "eventInitValueFuncs: array already initialised");
 
-  asCreateFuncs = static_cast<VAL_CREATE_FUNC*>(MALLOC(sizeof(VAL_CREATE_FUNC) * maxType));
+  asCreateFuncs = static_cast<VAL_CREATE_FUNC*>(malloc(sizeof(VAL_CREATE_FUNC) * maxType));
   if (!asCreateFuncs)
   {
     Fatal("eventInitValueFuncs: Out of memory");
     return FALSE;
   }
-  asReleaseFuncs = static_cast<VAL_RELEASE_FUNC*>(MALLOC(sizeof(VAL_RELEASE_FUNC) * maxType));
+  asReleaseFuncs = static_cast<VAL_RELEASE_FUNC*>(malloc(sizeof(VAL_RELEASE_FUNC) * maxType));
   if (!asReleaseFuncs)
   {
     Fatal("eventInitValueFuncs: Out of memory");
@@ -306,7 +286,8 @@ BOOL eventNewContext(SCRIPT_CODE* psCode, CONTEXT_RELEASE release, SCRIPT_CONTEX
   VAL_CHUNK* psNewChunk,* psNextChunk;
 
   // Get a new context
-  if (!HEAP_ALLOC(psContHeap, (void**)&psContext))
+  psContext = new(std::nothrow) SCRIPT_CONTEXT();
+  if (!psContext)
     return FALSE;
 
   // Initialize the context
@@ -323,14 +304,15 @@ BOOL eventNewContext(SCRIPT_CODE* psCode, CONTEXT_RELEASE release, SCRIPT_CONTEX
       arraySize *= psCode->psArrayInfo[arrayNum].elements[i];
   while (val >= 0)
   {
-    if (!HEAP_ALLOC(psValHeap, (void**)&psNewChunk))
+    psNewChunk = new(std::nothrow) VAL_CHUNK();
+    if (!psNewChunk)
     {
       for (psNewChunk = psContext->psGlobals; psNewChunk; psNewChunk = psNextChunk)
       {
         psNextChunk = psNewChunk->psNext;
-        HEAP_FREE(psValHeap, psNewChunk);
+        delete psNewChunk;
       }
-      HEAP_FREE(psContHeap, psContext);
+      delete psContext;
       return FALSE;
     }
 
@@ -347,13 +329,13 @@ BOOL eventNewContext(SCRIPT_CODE* psCode, CONTEXT_RELEASE release, SCRIPT_CONTEX
       if (asCreateFuncs != nullptr && type < numFuncs && asCreateFuncs[type])
         if (!asCreateFuncs[type](psNewChunk->asVals + storeIndex))
         {
-          HEAP_FREE(psValHeap, psNewChunk);
+          delete psNewChunk;
           for (psNewChunk = psContext->psGlobals; psNewChunk; psNewChunk = psNextChunk)
           {
             psNextChunk = psNewChunk->psNext;
-            HEAP_FREE(psValHeap, psNewChunk);
+            delete psNewChunk;
           }
-          HEAP_FREE(psContHeap, psContext);
+          delete psContext;
           return FALSE;
         }
       storeIndex -= 1;
@@ -510,7 +492,7 @@ void eventRemoveContext(SCRIPT_CONTEXT* psContext)
   for (psCChunk = psContext->psGlobals; psCChunk; psCChunk = psNChunk)
   {
     psNChunk = psCChunk->psNext;
-    HEAP_FREE(psValHeap, psCChunk);
+    delete psCChunk;
   }
 
   // Remove it from the context list
@@ -518,7 +500,7 @@ void eventRemoveContext(SCRIPT_CONTEXT* psContext)
   {
     psCCont = psContList;
     psContList = psContList->psNext;
-    HEAP_FREE(psContHeap, psCCont);
+    delete psCCont;
   }
   else
   {
@@ -527,7 +509,7 @@ void eventRemoveContext(SCRIPT_CONTEXT* psContext)
     if (psCCont)
     {
       psPCont->psNext = psCCont->psNext;
-      HEAP_FREE(psContHeap, psContext);
+      delete psContext;
     }
     else
       Fatal("eventRemoveContext: context not found");
@@ -632,7 +614,8 @@ static BOOL eventInitTrigger(ACTIVE_TRIGGER** ppsTrigger, SCRIPT_CONTEXT* psCont
     return FALSE;
 
   // Get a trigger object
-  if (!HEAP_ALLOC(psTrigHeap, (void**)&psNewTrig))
+  psNewTrig = new(std::nothrow) ACTIVE_TRIGGER();
+  if (!psNewTrig)
     return FALSE;
 
   // Initialize the trigger
@@ -660,7 +643,8 @@ BOOL eventLoadTrigger(UDWORD time, SCRIPT_CONTEXT* psContext, SDWORD type, SDWOR
   ASSERT_TEXT(trigger < psContext->psCode->numTriggers, "eventLoadTrigger: Trigger out of range");
 
   // Get a trigger object
-  if (!HEAP_ALLOC(psTrigHeap, (void**)&psNewTrig))
+  psNewTrig = new(std::nothrow) ACTIVE_TRIGGER();
+  if (!psNewTrig)
   {
     Fatal("eventLoadTrigger: out of memory");
     return FALSE;
@@ -690,7 +674,8 @@ BOOL eventAddPauseTrigger(SCRIPT_CONTEXT* psContext, UDWORD event, UDWORD offset
   ASSERT_TEXT(event < psContext->psCode->numEvents, "eventAddTrigger: Event out of range");
 
   // Get a trigger object
-  if (!HEAP_ALLOC(psTrigHeap, (void**)&psNewTrig))
+  psNewTrig = new(std::nothrow) ACTIVE_TRIGGER();
+  if (!psNewTrig)
     return FALSE;
 
   // figure out what type of trigger will go into the system when the pause
@@ -736,7 +721,7 @@ static void eventFreeTrigger(ACTIVE_TRIGGER* psTrigger)
   if (psTrigger->psContext->release && psTrigger->psContext->triggerCount <= 1)
     // Free the context as well
     eventRemoveContext(psTrigger->psContext);
-  HEAP_FREE(psTrigHeap, psTrigger);
+  delete psTrigger;
 }
 
 // Activate a callback trigger
@@ -953,7 +938,7 @@ void eventRemoveTriggerFromList(ACTIVE_TRIGGER** ppsList, SCRIPT_CONTEXT* psCont
     {
       psCurr = *ppsList;
       *ppsList = (*ppsList)->psNext;
-      HEAP_FREE(psTrigHeap, psCurr);
+      delete psCurr;
     }
   }
   else
@@ -974,7 +959,7 @@ void eventRemoveTriggerFromList(ACTIVE_TRIGGER** ppsList, SCRIPT_CONTEXT* psCont
     else if (psCurr)
     {
       psPrev->psNext = psCurr->psNext;
-      HEAP_FREE(psTrigHeap, psCurr);
+      delete psCurr;
     }
   }
 }

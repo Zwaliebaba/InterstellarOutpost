@@ -27,7 +27,7 @@ UDWORD intelColours[MAX_INTEL_SHADES];
 iSurface* setUpMapSurface(UDWORD width, UDWORD height)
 {
   /* Get the required memory for the render surface */
-  void* bufSpace = MALLOC(width*height);
+  void* bufSpace = malloc(width*height);
 
   //initialise the buffer
   memset(bufSpace, 0, (width * height));
@@ -53,8 +53,8 @@ void releaseMapSurface(iSurface* pSurface)
   {
     /* Free up old buffer if necessary */
     if (pSurface->buffer != nullptr)
-      FREE(pSurface->buffer);
-    FREE(pSurface);
+      free(pSurface->buffer);
+    free(pSurface);
   }
 }
 

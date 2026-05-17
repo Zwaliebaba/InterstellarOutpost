@@ -258,7 +258,7 @@ void createLimitSet(void)
   if (ingame.numStructureLimits)									// free the old set if required.
   {
     ingame.numStructureLimits = 0;
-    FREE(ingame.pStructureLimits);
+    free(ingame.pStructureLimits);
   }
 
   UDWORD numchanges = 0;													// count number of changes
@@ -267,7 +267,7 @@ void createLimitSet(void)
       numchanges++;
 
   //close your eyes now
-  void* pChanges = MALLOC(numchanges*(sizeof(UDWORD)+sizeof(uint8_t)));	// allocate some mem for this.
+  void* pChanges = malloc(numchanges*(sizeof(UDWORD)+sizeof(uint8_t)));	// allocate some mem for this.
   auto pEntry = static_cast<uint8_t*>(pChanges);
 
   for (i = 0; i < numStructureStats; i++)								// prepare chunk.
@@ -321,7 +321,7 @@ void applyLimitSet(void)
   // free.
   if (ingame.numStructureLimits)
   {
-    FREE(ingame.pStructureLimits);
+    free(ingame.pStructureLimits);
     ingame.numStructureLimits = 0;
   }
 }

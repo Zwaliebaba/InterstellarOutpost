@@ -69,7 +69,7 @@ BOOL sound_Init(HWND hWnd, SDWORD iMaxSameSamples)
   }
 
   /* init audio array */
-  g_apTrack = static_cast<TRACK**>(MALLOC(sizeof(TRACK *) * MAX_TRACKS));
+  g_apTrack = static_cast<TRACK**>(malloc(sizeof(TRACK *) * MAX_TRACKS));
   for (SDWORD i = 0; i < MAX_TRACKS; i++)
     g_apTrack[i] = nullptr;
 
@@ -81,7 +81,7 @@ BOOL sound_Init(HWND hWnd, SDWORD iMaxSameSamples)
 
 BOOL sound_Shutdown()
 {
-  FREE(g_apTrack);
+  free(g_apTrack);
 
   /* set inactive flag to prevent callbacks coming after shutdown */
   g_bSystemActive = FALSE;
@@ -151,7 +151,7 @@ void* sound_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize)
 {
 
   /* allocate track */
-  TRACK* pTrack = static_cast<TRACK*>(MALLOC(sizeof(TRACK)));
+  TRACK* pTrack = static_cast<TRACK*>(malloc(sizeof(TRACK)));
 
   if (pTrack == nullptr)
   {
@@ -159,11 +159,11 @@ void* sound_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize)
     return nullptr;
   }
   pTrack->bMemBuffer = TRUE;
-  pTrack->pName = static_cast<char*>(MALLOC(strlen(GetLastResourceFilename()) + 1));
+  pTrack->pName = static_cast<char*>(malloc(strlen(GetLastResourceFilename()) + 1));
   if (pTrack->pName == nullptr)
   {
     Fatal("sound_LoadTrackFromBuffer: couldn't allocate memory\n");
-    FREE(pTrack);
+    free(pTrack);
     return nullptr;
   }
   strcpy(pTrack->pName, GetLastResourceFilename());
@@ -180,12 +180,12 @@ void* sound_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize)
 BOOL sound_LoadTrackFromFile(char szFileName[])
 {
   /* allocate track */
-  TRACK* pTrack = static_cast<TRACK*>(MALLOC(sizeof(TRACK)));
+  TRACK* pTrack = static_cast<TRACK*>(malloc(sizeof(TRACK)));
 
   if (pTrack != nullptr)
   {
     pTrack->bMemBuffer = FALSE;
-    pTrack->pName = static_cast<char*>(MALLOC(strlen(szFileName)+1));
+    pTrack->pName = static_cast<char*>(malloc(strlen(szFileName)+1));
     if (pTrack->pName == nullptr)
     {
       Fatal("sound_LoadTrackFromFile: Out of memory");
@@ -206,7 +206,7 @@ BOOL sound_LoadTrackFromFile(char szFileName[])
 BOOL sound_ReleaseTrack(const TRACK* psTrack)
 {
   if (psTrack->pName != nullptr)
-    FREE(psTrack->pName);
+    free(psTrack->pName);
 
   for (SDWORD iTrack = 0; iTrack < g_iCurTracks; iTrack++)
     if (g_apTrack[iTrack] == psTrack)

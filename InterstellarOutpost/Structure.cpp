@@ -538,11 +538,11 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
   NumStructures = numCR((uint8_t*)pStructData, bufferSize);
 
   //#ifdef DEMO
-  //	asStructureStats = (STRUCTURE_STATS *)MALLOC(sizeof(STRUCTURE_STATS)*
+  //	asStructureStats = (STRUCTURE_STATS *)malloc(sizeof(STRUCTURE_STATS)*
   //		(NumStructures + NUM_DEMO_STRUCTS));
   //	//numStructureStats is added to in in demoStructs()
   //#else
-  asStructureStats = static_cast<STRUCTURE_STATS*>(MALLOC(sizeof(STRUCTURE_STATS)* NumStructures));
+  asStructureStats = static_cast<STRUCTURE_STATS*>(malloc(sizeof(STRUCTURE_STATS)* NumStructures));
   //#endif
   numStructureStats = NumStructures;
 
@@ -696,9 +696,9 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
     //if (psStructure->numWeaps > 0)
     /*if (numWeaps > 0)
 {
-  //psStructure->asWeapList = (WEAPON_STATS **)MALLOC(psStructure->weaponSlots*
+  //psStructure->asWeapList = (WEAPON_STATS **)malloc(psStructure->weaponSlots*
   //	sizeof(WEAPON_STATS*));
-  psStructure->asWeapList = (WEAPON_STATS **)MALLOC(numWeaps * 
+  psStructure->asWeapList = (WEAPON_STATS **)malloc(numWeaps * 
             sizeof(WEAPON_STATS*));
   if (psStructure->asWeapList == NULL)
   {
@@ -710,7 +710,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
     psStructure->defaultFunc = -1;
     if (psStructure->numFuncs > 0)
     {
-      psStructure->asFuncList = static_cast<FUNCTION**>(MALLOC(psStructure->numFuncs* sizeof(FUNCTION*)));
+      psStructure->asFuncList = static_cast<FUNCTION**>(malloc(psStructure->numFuncs* sizeof(FUNCTION*)));
       if (psStructure->asFuncList == nullptr)
       {
         Fatal("Out of memory assigning structure Functions");
@@ -723,7 +723,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
     psStructure++;
   }
 
-  //	FREE(pData);
+  //	free(pData);
 
   asStructureStats = pStartStats;
 
@@ -750,7 +750,7 @@ BOOL loadStructureStats(const char* pStructData, UDWORD bufferSize)
   //allocate the structureLimits structure
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
   {
-    asStructLimits[player] = static_cast<STRUCTURE_LIMITS*>(MALLOC(sizeof(STRUCTURE_LIMITS) * numStructureStats));
+    asStructLimits[player] = static_cast<STRUCTURE_LIMITS*>(malloc(sizeof(STRUCTURE_LIMITS) * numStructureStats));
     if (asStructLimits[player] == nullptr)
     {
       Fatal("Unable to allocate structure limits");
@@ -901,7 +901,7 @@ BOOL loadStructureWeapons(const char* pWeaponData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pWeaponData = strchr(pWeaponData, '\n') + 1;
   }
-  //	FREE(pStartWeaponData);
+  //	free(pStartWeaponData);
   return TRUE;
 }
 
@@ -975,7 +975,7 @@ BOOL loadStructureFunctions(const char* pFunctionData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pFunctionData = strchr(pFunctionData, '\n') + 1;
   }
-  //	FREE(pStartFunctionData);
+  //	free(pStartFunctionData);
 
   /**************************************************************************/
   //Wall Function requires a structure stat so can allocate it now
@@ -1072,24 +1072,24 @@ BOOL structureStatsShutDown(void)
   {
     //#ifndef RESOURCE_NAMES
 #if !defined (RESOURCE_NAMES) && !defined (STORE_RESOURCE_ID)
-    FREE(pStructure->pName);
+    free(pStructure->pName);
 #endif
     /*if (pStructure->numWeaps > 0)
     {
-      FREE(pStructure->asWeapList);
+      free(pStructure->asWeapList);
     }*/
     if (pStructure->numFuncs > 0)
-      FREE(pStructure->asFuncList);
+      free(pStructure->asFuncList);
   }
 
   if (numStructureStats)
-    FREE(asStructureStats);
+    free(asStructureStats);
 
   //free up the structLimits structure
   for (inc = 0; inc < MAX_PLAYERS; inc++)
   {
     if (asStructLimits[inc])
-      FREE(asStructLimits[inc]);
+      free(asStructLimits[inc]);
   }
 
   return TRUE;
@@ -1953,7 +1953,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
         return FALSE;
       }
       //allocate the necessary space
-      /*psBuilding->pFunctionality = (FUNCTIONALITY *) MALLOC(sizeof(FACTORY));
+      /*psBuilding->pFunctionality = (FUNCTIONALITY *) malloc(sizeof(FACTORY));
       if (psBuilding->pFunctionality == NULL)
       {
         DBERROR(("Out of memory"));
@@ -2059,7 +2059,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
         return FALSE;
       }
       //allocate the necessary space
-      /*psBuilding->pFunctionality = (FUNCTIONALITY *) MALLOC(sizeof(RESEARCH_FACILITY));
+      /*psBuilding->pFunctionality = (FUNCTIONALITY *) malloc(sizeof(RESEARCH_FACILITY));
       if (psBuilding->pFunctionality == NULL)
       {
         DBERROR(("Out of memory"));
@@ -2121,7 +2121,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
         return FALSE;
       }
       //allocate the necessary space
-      /*psBuilding->pFunctionality = (FUNCTIONALITY *) MALLOC(sizeof(POWER_GEN));
+      /*psBuilding->pFunctionality = (FUNCTIONALITY *) malloc(sizeof(POWER_GEN));
       if (psBuilding->pFunctionality == NULL)
       {
         DBERROR(("Out of memory"));
@@ -2154,7 +2154,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
         return FALSE;
       }
       //allocate the necessary space
-      /*psBuilding->pFunctionality = (FUNCTIONALITY *) MALLOC(sizeof(RES_EXTRACTOR));
+      /*psBuilding->pFunctionality = (FUNCTIONALITY *) malloc(sizeof(RES_EXTRACTOR));
       if (psBuilding->pFunctionality == NULL)
       {
         DBERROR(("Out of memory"));
@@ -2212,7 +2212,7 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
       }
 
       //allocate the necessary space
-      /*psBuilding->pFunctionality = (FUNCTIONALITY *) MALLOC(sizeof(REPAIR_FACILITY));
+      /*psBuilding->pFunctionality = (FUNCTIONALITY *) malloc(sizeof(REPAIR_FACILITY));
       if (psBuilding->pFunctionality == NULL)
       {
         DBERROR(("Out of memory"));

@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "Treap.h"
-#include "Heap.h"
-#include "Mem.h"
+#include <new>
 
 /* Position of the last call */
 static SDWORD cLine;
@@ -13,7 +12,7 @@ void treapSetCallPos(const char* pFileName, SDWORD lineNumber)
 {
   cLine = lineNumber;
 
-  pCFile = static_cast<char*>(MALLOC(strlen(pFileName) + 1));
+  pCFile = static_cast<char*>(malloc(strlen(pFileName) + 1));
   if (pCFile)
     strcpy(pCFile, pFileName);
   else
@@ -52,17 +51,10 @@ SDWORD treapStringCmp(uintptr_t key1, uintptr_t key2)
  */
 BOOL treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext)
 {
-  *ppsTreap = static_cast<TREAP*>(MALLOC(sizeof(TREAP)));
+  *ppsTreap = static_cast<TREAP*>(malloc(sizeof(TREAP)));
   if (!(*ppsTreap))
   {
     Fatal("treapCreate: Out of memory");
-    return FALSE;
-  }
-
-  if (!HEAP_CREATE(&((*ppsTreap)->psNodes), sizeof(TREAP_NODE), init, ext))
-  {
-    Fatal("treapCreate: Out of memory");
-    FREE(*ppsTreap);
     return FALSE;
   }
 
@@ -134,9 +126,9 @@ void treapAddNode(TREAP_NODE** ppsRoot, TREAP_NODE* psNew, TREAP_CMP cmp)
  */
 BOOL treapAdd(TREAP* psTreap, uintptr_t key, void* pObj)
 {
-  TREAP_NODE* psNew;
+  TREAP_NODE* psNew = new(std::nothrow) TREAP_NODE();
 
-  if (!HEAP_ALLOC(psTreap->psNodes, (void**)&psNew))
+  if (!psNew)
     return FALSE;
   psNew->priority = static_cast<UDWORD>(rand());
   psNew->key = key;
@@ -219,7 +211,7 @@ BOOL treapDel(TREAP* psTreap, uintptr_t key)
     return FALSE;
 
   // Release the node
-  HEAP_FREE(psTreap->psNodes, psDel);
+  delete psDel;
 
   return TRUE;
 }
@@ -252,23 +244,23 @@ void* treapFind(TREAP* psTreap, uintptr_t key) { return treapFindRec(psTreap->ps
 
 
 /* Recursively free a treap */
-static void treapDestroyRec(TREAP_NODE* psRoot, OBJ_HEAP* psHeap)
+static void treapDestroyRec(TREAP_NODE* psRoot)
 {
   if (psRoot == nullptr)
     return;
 
   // free the sub branches
-  treapDestroyRec(psRoot->psLeft, psHeap);
-  treapDestroyRec(psRoot->psRight, psHeap);
+  treapDestroyRec(psRoot->psLeft);
+  treapDestroyRec(psRoot->psRight);
 
   // free the root
-  HEAP_FREE(psHeap, psRoot);
+  delete psRoot;
 }
 
 /* Release all the nodes in the treap */
 void treapReset(TREAP* psTreap)
 {
-  treapDestroyRec(psTreap->psRoot, psTreap->psNodes);
+  treapDestroyRec(psTreap->psRoot);
   psTreap->psRoot = nullptr;
 }
 
@@ -276,9 +268,8 @@ void treapReset(TREAP* psTreap)
 void treapDestroy(TREAP* psTreap)
 {
 
-  treapDestroyRec(psTreap->psRoot, psTreap->psNodes);
-  HEAP_DESTROY(psTreap->psNodes);
-  FREE(psTreap);
+  treapDestroyRec(psTreap->psRoot);
+  free(psTreap);
 }
 
 /* Recursively display the treap structure */
