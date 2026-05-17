@@ -4,10 +4,10 @@ Plan for replacing the legacy DirectX 9 renderer with a DirectX 12 renderer
 built on `Neuron::Graphics::Core`. This is the authoritative plan for the
 rendering work; `copilot-instructions.md` links here.
 
-**Status:** Phase 1 complete and verified on Windows. Phase 2 started —
-Phase 2a (2D primitives on the draw layer) implemented, pending verification;
-2b (facade routing) and 2c (game-loop integration) remain. Open questions
-O1–O5 resolved (see §4).
+**Status:** Phase 1 complete and verified on Windows. Phase 2 in progress —
+2a (2D primitives) and 2b (`Renderer` facade routing) implemented, pending
+verification; 2c (game-loop integration) remains. Open questions O1–O5
+resolved (see §4).
 
 ---
 
@@ -210,13 +210,17 @@ quad) and `DrawRectOutline` (four edge quads), alongside the existing
 `DrawQuad`. A shared `SubmitQuad` helper records each. All additive — no
 existing file outside the DX12 path is touched; the harness demonstrates them.
 
-**Phase 2b — facade routing — next.** Implement the `Renderer::*` 2D operations
-(`DrawLine`/`DrawBox`/`DrawFilledBox`/`DrawTransBox`/`DrawImage`/…,
-`BeginFrame`/`EndFrame`/`Present`, `SetColor`/`SetBlendMode`) on these
-primitives, behind a renderer-mode switch in `Renderer.cpp`. Facade signatures
-stay identical so the ~183 call sites do not change. `DrawImage` needs the
-`IMAGEFILE` → DX12 texture path. The DX9 routing in `Renderer.cpp` is left
-intact; the DX12 path is exercised first via the harness.
+**Phase 2b — facade routing — done.** `Renderer.cpp` gained a `RenderMode`
+(`DX9` default / `DX12`, set via `Renderer::SetRenderMode`). Each routed
+function early-returns into `DX12DrawLayer` when the mode is `DX12`, leaving
+the DX9 / PIE path completely untouched below the guard. Routed: `BeginFrame`
+and the colour 2D primitives (`DrawLine`, `DrawBox`, `DrawFilledBox`,
+`DrawFilledBoxIndex`, `DrawTransBox`, `DrawTransBoxColored`); `Initialize`,
+`Shutdown`, `EndFrame` and `Present` are made DX12-safe (no-op / record-dims).
+Facade signatures are unchanged, so the ~183 game call sites do not change.
+The validation harness now drives these facade ops to verify the routing.
+Still to route: `DrawImage`/`DrawImageTile` — they need the `IMAGEFILE` → DX12
+texture path, folded into Phase 2c.
 
 **Phase 2c — game-loop integration — next, invasive.** Make `--renderer=dx12`
 run the actual game: `Screen.cpp` brings up `Core` + `DX12DrawLayer` instead of

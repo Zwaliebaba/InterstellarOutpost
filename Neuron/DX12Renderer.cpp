@@ -14,6 +14,7 @@
 #include "DX12Renderer.h"
 #include "DX12DrawLayer.h"
 #include "GraphicsCore.h"
+#include "Renderer.h"
 
 #include <cmath>
 
@@ -62,15 +63,16 @@ namespace
     commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
     commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
-    // Phase 1c/1d: dynamic geometry through the draw layer, a pipeline state
-    // per blend mode, and a DDS-loaded texture when available.
+    // Phase 2b: 2D primitives go through the Renderer facade (DX12-routed);
+    // textured and additive quads still use the draw layer directly.
     const int mainTexture = g_validationTexture >= 0 ? g_validationTexture : DX12DrawLayer::kDefaultTexture;
-    DX12DrawLayer::BeginFrame();
+    Renderer::BeginFrame();
     DX12DrawLayer::DrawQuad(340.0f, 160.0f, 940.0f, 560.0f, 0xFFFFFFFFu, DX12DrawLayer::BlendMode::Alpha, mainTexture);
-    DX12DrawLayer::DrawQuad(120.0f, 110.0f, 380.0f, 370.0f, 0xC0FF6040u, DX12DrawLayer::BlendMode::Alpha);
     DX12DrawLayer::DrawQuad(910.0f, 360.0f, 1170.0f, 620.0f, 0x9040C0FFu, DX12DrawLayer::BlendMode::Additive);
-    DX12DrawLayer::DrawRectOutline(60.0f, 60.0f, 1220.0f, 660.0f, 3.0f, 0xFFFFFF00u, DX12DrawLayer::BlendMode::Alpha);
-    DX12DrawLayer::DrawLine(60.0f, 660.0f, 1220.0f, 60.0f, 2.0f, 0xFF00FF00u, DX12DrawLayer::BlendMode::Alpha);
+    Renderer::DrawFilledBox(120, 110, 380, 370, 0xC0FF6040u);
+    Renderer::DrawTransBox(440, 600, 840, 690);
+    Renderer::DrawBox(60, 60, 1220, 660, 0xFFFFFF00u);
+    Renderer::DrawLine(60, 660, 1220, 60, 0xFF00FF00u);
 
     // The back buffer must be in PRESENT state before Core::Present().
     Core::GetGpuResourceStateTracker()->TransitionResource(Core::GetRenderTarget(), D3D12_RESOURCE_STATE_PRESENT, true);
@@ -132,6 +134,7 @@ int DX12Renderer::RunValidation(HINSTANCE hInstance, int nCmdShow)
     Core::Startup();
     Core::SetWindow(hwnd, kWidth, kHeight);
     g_coreReady = true;
+    Renderer::SetRenderMode(Renderer::RenderMode::DX12);
     DX12DrawLayer::Initialize();
     g_validationTexture = DX12DrawLayer::LoadTexture(L"validation.dds");
   }
