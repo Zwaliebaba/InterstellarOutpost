@@ -3811,7 +3811,7 @@ static BOOL _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   displayForm = 0;
   for (i = 0; i < static_cast<UDWORD>(numObjects); i++)
   {
-    psObj = apsObjectList[i];
+    auto psObj = apsObjectList[i];
     if (psObj->died == 0)
     { // Don't add the button if the objects dead.
       IsFactory = FALSE;

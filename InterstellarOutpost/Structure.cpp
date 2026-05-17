@@ -4342,39 +4342,7 @@ map has been edited this hack can be removed*/
                 {
                   if (TILE_HAS_STRUCTURE(mapTile(i,j)))
                   {
-                    //// On Playstation, to try and reduce the number of structures on screen.. defence
-//// structures can only be build next to walls, otherwise there has to be a gap.
-                    //#ifdef PSX
-                    //										psStruct = getTileStructure(i,j);
-                    //										if (psStruct)
-                    //                                        {
-                    //										    //defence structures can be built next to a wall, but nothing else.
-                    //										    if (psBuilding->type == REF_DEFENSE)
-                    //										    {   
-                    //												if (!(psStruct->pStructureType->type == REF_WALL ||
-                    //													psStruct->pStructureType->type == REF_WALLCORNER))
-                    //												{
-                    //													valid = FALSE;
-                    //												}
-                    //    										}
-                    //                                            //and walls can be built next to corner walls and defensive structures
-                    //	    									else if (psBuilding->type == REF_WALL)
-                    //                                            {
-                    //												if (!(psStruct->pStructureType->type == REF_DEFENSE ||
-                    //													psStruct->pStructureType->type == REF_WALLCORNER))
-                    //												{
-                    //													valid = FALSE;
-                    //												}
-                    //                                            }
-                    //                                            else
-                    //		    								{
-                    //			    								valid = FALSE;
-                    //				    						}
-                    //                                        }
-                    //#else
-                    psStruct = getTileStructure(i, j);
-
-                    if (psStruct)
+                    if (auto psStruct = getTileStructure(i, j))
                     {
                       //you can build anything next to a defensive structure
                       if (psStruct->pStructureType->type != REF_DEFENSE && psStruct->pStructureType->type != REF_WALL && psStruct->pStructureType->type != REF_WALLCORNER)
@@ -4423,7 +4391,7 @@ map has been edited this hack can be removed*/
               {
                 if ((psBuilding->type == REF_DEFENSE || psBuilding->type == REF_WALL) && psTile->tileInfoBits & BITS_WALL)
                 {
-                  psStruct = getTileStructure(i, j);
+                  auto psStruct = getTileStructure(i, j);
                   if (psStruct != nullptr && psStruct->player != player)
                     valid = FALSE;
                 }
@@ -4438,7 +4406,7 @@ map has been edited this hack can be removed*/
         valid = FALSE;
         if (TILE_HAS_STRUCTURE(mapTile(x,y)))
         {
-          psStruct = getTileStructure(x, y);
+          auto psStruct = getTileStructure(x, y);
           if (psStruct && (psStruct->pStructureType->type == REF_FACTORY || psStruct->pStructureType->type == REF_VTOL_FACTORY) &&
             psStruct->status == SS_BUILT)
             valid = TRUE;
@@ -4449,7 +4417,7 @@ map has been edited this hack can be removed*/
         //check that there is a research facility at the location
         if (TILE_HAS_STRUCTURE(mapTile(x,y)))
         {
-          psStruct = getTileStructure(x, y);
+          auto psStruct = getTileStructure(x, y);
           if (psStruct && psStruct->pStructureType->type == REF_RESEARCH && psStruct->status == SS_BUILT)
             valid = TRUE;
         }
@@ -4459,7 +4427,7 @@ map has been edited this hack can be removed*/
         valid = FALSE;
         if (TILE_HAS_STRUCTURE(mapTile(x,y)))
         {
-          psStruct = getTileStructure(x, y);
+          auto psStruct = getTileStructure(x, y);
           if (psStruct && psStruct->pStructureType->type == REF_POWER_GEN && psStruct->status == SS_BUILT)
             valid = TRUE;
         }

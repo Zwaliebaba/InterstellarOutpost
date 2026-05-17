@@ -104,7 +104,7 @@ BOOL bTrackingTransporter = FALSE;
 /*lists of droids that are held seperate over several missions. There should 
 only be selectedPlayer's droids but have possibility for MAX_PLAYERS - 
 also saves writing out list functions to cater for just one player*/
-DROID* apsLimboDroids[MAX_PLAYERS];
+ObjectList<DROID> apsLimboDroids[MAX_PLAYERS];
 
 
 /**********TEST************/
