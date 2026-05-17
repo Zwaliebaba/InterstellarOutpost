@@ -384,11 +384,7 @@ GAMECODE gameLoop(void)
       widgval = widgRunScreen(psWScreen);
       intProcessInGameOptions(widgval);
       if (widgval == INTINGAMEOP_QUIT_CONFIRM)
-      {
-        if (gamePaused())
-          kf_TogglePauseMode();
         intRetVal = INT_QUIT;
-      }
     }
 
     if (bLoadSaveUp)
