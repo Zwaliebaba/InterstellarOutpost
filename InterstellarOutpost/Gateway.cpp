@@ -707,17 +707,28 @@ BOOL gwNewEquivTable(SDWORD numZones)
 // release the equivalence table
 void gwFreeEquivTable(void)
 {
+  SDWORD numZones = gwNumZones;  // Save the count first
+
   if (aNumEquiv)
+  {
     FREE(aNumEquiv);
+    aNumEquiv = nullptr;  // Prevent double-free
+  }
+
   if (apEquivZones)
   {
-    for (SDWORD i = 0; i < gwNumZones; i += 1)
+    for (SDWORD i = 0; i < numZones; i += 1)  // Use saved value
     {
       if (apEquivZones[i])
+      {
         FREE(apEquivZones[i]);
+        apEquivZones[i] = nullptr;
+      }
     }
     FREE(apEquivZones);
+    apEquivZones = nullptr;  // Prevent double-free
   }
+
   gwNumZones = 0;
 }
 
