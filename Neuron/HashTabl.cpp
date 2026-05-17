@@ -1,5 +1,6 @@
 #include "pch.h"
 #include <limits.h>
+#include <new>
 #include "hashtabl.h"
 
 extern void* g_ElementToBeRemoved;
@@ -50,18 +51,10 @@ BOOL hashTable_Create(HASHTABLE** ppsTable, UDWORD udwTableSize, UDWORD udwInitE
 
   /* allocate and init table */
 
-  (*ppsTable) = static_cast<HASHTABLE*>(MALLOC(sizeof(HASHTABLE)));
+  (*ppsTable) = static_cast<HASHTABLE*>(malloc(sizeof(HASHTABLE)));
   udwSize = udwTableSize * sizeof(HASHNODE*);
-  (*ppsTable)->ppsNode = static_cast<HASHNODE**>(MALLOC(udwSize));
+  (*ppsTable)->ppsNode = static_cast<HASHNODE**>(malloc(udwSize));
   memset((*ppsTable)->ppsNode, 0, udwSize);
-
-  /* allocate heaps */
-  if (!HEAP_CREATE(&(*ppsTable)->psNodeHeap, sizeof(HASHNODE), udwInitElements, udwExtElements))
-    return FALSE;
-
-  if (!HEAP_CREATE(&(*ppsTable)->psElementHeap, udwElementSize, udwInitElements, udwExtElements))
-    //		my_error("",0,"","htc FAIL!\n");
-    return FALSE;
 
   /* init members */
   (*ppsTable)->udwTableSize = udwTableSize;
@@ -86,13 +79,9 @@ void hashTable_Destroy(HASHTABLE* psTable)
 {
   hashTable_Clear(psTable);
 
-  /* destroy heaps */
-  HEAP_DESTROY(psTable->psNodeHeap);
-  HEAP_DESTROY(psTable->psElementHeap);
-
   /* free table */
-  FREE(psTable->ppsNode);
-  FREE(psTable);
+  free(psTable->ppsNode);
+  free(psTable);
 }
 
 /*
@@ -118,11 +107,11 @@ void hashTable_Clear(HASHTABLE* psTable)
         (psTable->pFreeFunc)(psNode->psElement);
 
       /* free element */
-      HEAP_FREE(psTable->psElementHeap, psNode->psElement);
+      free(psNode->psElement);
 
       /* return node to heap */
       psNodeTmp = psNode->psNext;
-      HEAP_FREE(psTable->psNodeHeap, psNode);
+      delete psNode;
       psNode = psNodeTmp;
     }
 
@@ -150,12 +139,11 @@ void hashTable_SetFreeElementFunction(HASHTABLE* psTable, HASHFREEFUNC pFreeFunc
 void* hashTable_GetElement(HASHTABLE* psTable)
 {
   void* psElement;
-  BOOL result;
 
-  result = HEAP_ALLOC(psTable->psElementHeap, &psElement);
+  psElement = malloc(psTable->udwElementSize);
 
   // if the alloc fails then return NULL
-  if (result == FALSE)
+  if (psElement == nullptr)
     return nullptr;
 
   return psElement;
@@ -176,7 +164,7 @@ void hashTable_InsertElement(HASHTABLE* psTable, void* psElement, int iKey1, int
   udwHashIndex = hashTable_GetHashKey(psTable, iKey1, iKey2);
 
   /* get node from heap */
-  HEAP_ALLOC(psTable->psNodeHeap, (void**)&psNode);
+  psNode = new(std::nothrow) HASHNODE();
 
   /* set node elements */
   psNode->iKey1 = iKey1;
@@ -281,10 +269,10 @@ BOOL hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int
   hashTable_SetNextNode(psTable, TRUE);
 
   /* return element to heap */
-  HEAP_FREE(psTable->psElementHeap, psNode->psElement);
+  free(psNode->psElement);
 
   /* return node to heap */
-  HEAP_FREE(psTable->psNodeHeap, psNode);
+  delete psNode;
 
   return TRUE;
 }

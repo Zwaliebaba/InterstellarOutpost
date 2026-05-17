@@ -2245,7 +2245,7 @@ BOOL writeFXData(char *pFileName)
   UDWORD fileSize = (sizeof(struct _fx_save_header) + (fxEntries * sizeof(struct _effect_def)));
 
   /* Try and allocate it - freed up in same function */
-  auto pFileData = static_cast<uint8_t *>(MALLOC(fileSize));
+  auto pFileData = static_cast<uint8_t *>(malloc(fileSize));
 
   /* Did we get it? */
   if (!pFileData)
@@ -2300,7 +2300,7 @@ BOOL writeFXData(char *pFileName)
 
   /* And free up the memory we used */
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   /* Everything is just fine! */
   return TRUE;
 }

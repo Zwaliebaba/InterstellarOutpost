@@ -97,7 +97,7 @@ BOOL researchInitVars(void)
   psCBLastResearch = nullptr;
   asResearch = nullptr;
   //research is a pre-defined size now
-  asResearch = static_cast<RESEARCH*>(MALLOC(sizeof(RESEARCH)* MAX_RESEARCH));
+  asResearch = static_cast<RESEARCH*>(malloc(sizeof(RESEARCH)* MAX_RESEARCH));
   if (asResearch == nullptr)
   {
     Fatal("Research Stats - Out of memory");
@@ -108,7 +108,7 @@ BOOL researchInitVars(void)
   //create the PLAYER_RESEARCH arrays
   for (i = 0; i < MAX_PLAYERS; i++)
   {
-    asPlayerResList[i] = static_cast<PLAYER_RESEARCH*>(MALLOC(MAX_RESEARCH * sizeof(PLAYER_RESEARCH)));
+    asPlayerResList[i] = static_cast<PLAYER_RESEARCH*>(malloc(MAX_RESEARCH * sizeof(PLAYER_RESEARCH)));
     if (asPlayerResList[i] == nullptr)
     {
       Fatal("Out of memory assigning Player_Research");
@@ -121,8 +121,8 @@ BOOL researchInitVars(void)
 
   //and deal with all the other arrays for research
   //needs to be UWORD sized for the Patches
-  pResearchPR = static_cast<UWORD*>(MALLOC(sizeof(UWORD) * MAX_RESEARCH_PR));
-  //pResearchPR = (uint8_t *) MALLOC(sizeof(uint8_t) * MAX_RESEARCH_PR);
+  pResearchPR = static_cast<UWORD*>(malloc(sizeof(UWORD) * MAX_RESEARCH_PR));
+  //pResearchPR = (uint8_t *) malloc(sizeof(uint8_t) * MAX_RESEARCH_PR);
   if (pResearchPR == nullptr)
   {
     Fatal("Research Stats - Out of memory");
@@ -132,7 +132,7 @@ BOOL researchInitVars(void)
   memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(UWORD)));
   //memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(uint8_t)));
 
-  pResearchStructPR = static_cast<UWORD*>(MALLOC(sizeof(UWORD) * MAX_RESEARCH_STRUCT_PR));
+  pResearchStructPR = static_cast<UWORD*>(malloc(sizeof(UWORD) * MAX_RESEARCH_STRUCT_PR));
   if (pResearchStructPR == nullptr)
   {
     Fatal("Research Stats - Out of memory");
@@ -140,7 +140,7 @@ BOOL researchInitVars(void)
   }
   memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(UWORD)));
 
-  pResearchFunc = static_cast<FUNCTION**>(MALLOC(sizeof(FUNCTION *) * MAX_RESEARCH_FUNC));
+  pResearchFunc = static_cast<FUNCTION**>(malloc(sizeof(FUNCTION *) * MAX_RESEARCH_FUNC));
   if (pResearchFunc == nullptr)
   {
     Fatal("Research Stats - Out of memory");
@@ -148,7 +148,7 @@ BOOL researchInitVars(void)
   }
   memset(pResearchFunc, 0, (MAX_RESEARCH_FUNC * sizeof(FUNCTION*)));
 
-  pResearchStructRed = static_cast<UWORD*>(MALLOC(sizeof(UWORD) * MAX_RESEARCH_STRUCT_RED));
+  pResearchStructRed = static_cast<UWORD*>(malloc(sizeof(UWORD) * MAX_RESEARCH_STRUCT_RED));
   if (pResearchStructRed == nullptr)
   {
     Fatal("Research Stats - Out of memory");
@@ -156,7 +156,7 @@ BOOL researchInitVars(void)
   }
   memset(pResearchStructRed, 0, (MAX_RESEARCH_STRUCT_RED * sizeof(UWORD)));
 
-  pResearchArteRed = static_cast<COMP_BASE_STATS**>(MALLOC(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RED));
+  pResearchArteRed = static_cast<COMP_BASE_STATS**>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RED));
   if (pResearchArteRed == nullptr)
   {
     Fatal("Research Stats - Out of memory");
@@ -164,7 +164,7 @@ BOOL researchInitVars(void)
   }
   memset(pResearchArteRed, 0, (MAX_RESEARCH_ARTE_RED * sizeof(COMP_BASE_STATS*)));
 
-  pResearchStructRes = static_cast<UWORD*>(MALLOC(sizeof(UWORD) * MAX_RESEARCH_STRUCT_RES));
+  pResearchStructRes = static_cast<UWORD*>(malloc(sizeof(UWORD) * MAX_RESEARCH_STRUCT_RES));
   if (pResearchStructRes == nullptr)
   {
     Fatal("Research Stats - Out of memory");
@@ -172,7 +172,7 @@ BOOL researchInitVars(void)
   }
   memset(pResearchStructRes, 0, (MAX_RESEARCH_STRUCT_RES * sizeof(UWORD)));
 
-  pResearchArteRes = static_cast<COMP_BASE_STATS**>(MALLOC(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RES));
+  pResearchArteRes = static_cast<COMP_BASE_STATS**>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RES));
   if (pResearchArteRes == nullptr)
   {
     Fatal("Research Stats - Out of memory");
@@ -180,7 +180,7 @@ BOOL researchInitVars(void)
   }
   memset(pResearchArteRes, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
 
-  pResearchArteRep = static_cast<COMP_BASE_STATS**>(MALLOC(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RES));
+  pResearchArteRep = static_cast<COMP_BASE_STATS**>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RES));
   if (pResearchArteRep == nullptr)
   {
     Fatal("Research Stats - Out of memory");
@@ -526,7 +526,7 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
     //results
     if (pResearch->numStructResults > 0)
     {
-      /*pResearch->pStructureResults = (UDWORD *) MALLOC(pResearch->
+      /*pResearch->pStructureResults = (UDWORD *) malloc(pResearch->
         numStructResults*sizeof(UDWORD));
       if (pResearch->pStructureResults == NULL)
       {
@@ -563,14 +563,14 @@ BOOL loadResearch(const char* pResearchData, UDWORD bufferSize)
     //increment the list to the start of the next storage block
     pResearch++;
   }
-  //	FREE(pStartResearchData);
+  //	free(pStartResearchData);
 
   //Do this in initResearch now since there is a Max Research
   //now we know how many research topics there are we can create the 
   //PLAYER_RESEARCH arrays
   /*for (i=0; i < MAX_PLAYERS; i++)
   {
-    asPlayerResList[i] = (PLAYER_RESEARCH*)MALLOC(numResearch * 
+    asPlayerResList[i] = (PLAYER_RESEARCH*)malloc(numResearch * 
       sizeof(PLAYER_RESEARCH));
     if (asPlayerResList[i] == NULL)
     {
@@ -660,7 +660,7 @@ BOOL loadResearchPR(const char* pPRData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pPRData = strchr(pPRData, '\n') + 1;
   }
-  //	FREE(pStartPRData);
+  //	free(pStartPRData);
   return TRUE;
 }
 
@@ -788,7 +788,7 @@ BOOL loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD list
     //increment the pointer to the start of the next record
     pArteData = strchr(pArteData, '\n') + 1;
   }
-  //	FREE(pStartArteData);
+  //	free(pStartArteData);
   return TRUE;
 }
 
@@ -917,7 +917,7 @@ BOOL loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
     //increment the pointer to the start of the next record
     pStructData = strchr(pStructData, '\n') + 1;
   }
-  //	FREE(pStartStructData);
+  //	free(pStartStructData);
   return TRUE;
 }
 
@@ -1002,7 +1002,7 @@ BOOL loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pFunctionData = strchr(pFunctionData, '\n') + 1;
   }
-  //	FREE(pStartFunctionData);
+  //	free(pStartFunctionData);
   return TRUE;
 }
 
@@ -1571,17 +1571,17 @@ void researchResult(UDWORD researchIndex, uint8_t player, BOOL bDisplay)
       uint8_t i;
 
       //free all the pre-defined arrays for research
-      FREE(asResearch);
+      free(asResearch);
       for (i = 0; i < MAX_PLAYERS; i++)
-        FREE(asPlayerResList[i]);
-      FREE(pResearchPR);
-      FREE(pResearchStructPR);
-      FREE(pResearchFunc);
-      FREE(pResearchStructRed);
-      FREE(pResearchArteRed);
-      FREE(pResearchStructRes);
-      FREE(pResearchArteRes);
-      FREE(pResearchArteRep);
+        free(asPlayerResList[i]);
+      free(pResearchPR);
+      free(pResearchStructPR);
+      free(pResearchFunc);
+      free(pResearchStructRed);
+      free(pResearchArteRed);
+      free(pResearchStructRes);
+      free(pResearchArteRes);
+      free(pResearchArteRep);
 
       return TRUE;
     }

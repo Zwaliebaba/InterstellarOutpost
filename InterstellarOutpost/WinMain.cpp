@@ -67,9 +67,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 init: //jump here from the end if re_initialising
 
-  if (!blkInitialize())
-    return FALSE;
-
   loadRenderMode(); //get the registry entry for clRendMode
 
   bDisableLobby = TRUE;

@@ -39,39 +39,39 @@ void scriptFreeCode(SCRIPT_CODE* psCode)
 {
   UDWORD i;
 
-  FREE(psCode->pCode);
+  free(psCode->pCode);
   if (psCode->pTriggerTab)
-    FREE(psCode->pTriggerTab);
+    free(psCode->pTriggerTab);
   if (psCode->psTriggerData)
-    FREE(psCode->psTriggerData);
-  FREE(psCode->pEventTab);
-  FREE(psCode->pEventLinks);
+    free(psCode->psTriggerData);
+  free(psCode->pEventTab);
+  free(psCode->pEventLinks);
   if (psCode->pGlobals != nullptr)
-    FREE(psCode->pGlobals);
+    free(psCode->pGlobals);
   if (psCode->psArrayInfo != nullptr)
-    FREE(psCode->psArrayInfo);
+    free(psCode->psArrayInfo);
   if (psCode->psDebug)
   {
     for (i = 0; i < psCode->debugEntries; i++)
       if (psCode->psDebug[i].pLabel)
-        FREE(psCode->psDebug[i].pLabel);
-    FREE(psCode->psDebug);
+        free(psCode->psDebug[i].pLabel);
+    free(psCode->psDebug);
   }
   if (psCode->psVarDebug)
   {
     for (i = 0; i < psCode->numGlobals; i++)
       if (psCode->psVarDebug[i].pIdent)
-        FREE(psCode->psVarDebug[i].pIdent);
-    FREE(psCode->psVarDebug);
+        free(psCode->psVarDebug[i].pIdent);
+    free(psCode->psVarDebug);
   }
   if (psCode->psArrayDebug)
   {
     for (i = 0; i < psCode->numArrays; i++)
       if (psCode->psArrayDebug[i].pIdent)
-        FREE(psCode->psArrayDebug[i].pIdent);
-    FREE(psCode->psArrayDebug);
+        free(psCode->psArrayDebug[i].pIdent);
+    free(psCode->psArrayDebug);
   }
-  FREE(psCode);
+  free(psCode);
 }
 
 /* Lookup a script variable */

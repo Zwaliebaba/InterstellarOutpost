@@ -287,25 +287,20 @@ void keyInitMappings(BOOL bForceDefaults)
 KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subCode, KEY_ACTION action, void (*pKeyMapFunc)(void), const char* name)
 {
   KEY_MAPPING* newMapping;
-  BLOCK_HEAP* psHeap;
 
 #ifdef COVERMOUNT
 #endif
 
-  psHeap = memGetBlockHeap();
-  memSetBlockHeap(nullptr);
   /* Get some memory for our binding */
-  newMapping = static_cast<KEY_MAPPING*>(MALLOC(sizeof(KEY_MAPPING)));
+  newMapping = static_cast<KEY_MAPPING*>(malloc(sizeof(KEY_MAPPING)));
 
   ASSERT_TEXT((int)newMapping, "Couldn't allocate memory for a key mapping");
 
   /* Plus one for the terminator */
 
 
-  newMapping->pName = static_cast<char*>(MALLOC(strlen(name) + 1));
+  newMapping->pName = static_cast<char*>(malloc(strlen(name) + 1));
   ASSERT_TEXT((int)newMapping->pName, "Couldn't allocate the memory for the string in a mapping");
-
-  memSetBlockHeap(psHeap);
 
   /* Copy over the name */
   strcpy(newMapping->pName, name);
@@ -388,8 +383,8 @@ BOOL keyRemoveMappingPt(KEY_MAPPING* psToRemove)
   if (psToRemove == keyMappings && keyMappings->psNext == nullptr)
   {
     if (keyMappings->pName)
-      FREE(keyMappings->pName);		// ffs
-    FREE(keyMappings);
+      free(keyMappings->pName);		// ffs
+    free(keyMappings);
     keyMappings = nullptr;
     numActiveMappings = 0;
     return (TRUE);
@@ -413,9 +408,9 @@ BOOL keyRemoveMappingPt(KEY_MAPPING* psToRemove)
       keyMappings = psCurr->psNext;
     /* Free up the memory, first for the string  */
     if (psCurr->pName)
-      FREE(psCurr->pName);		// only free it if it was allocated in the first place (ffs)
+      free(psCurr->pName);		// only free it if it was allocated in the first place (ffs)
     /* and then for the mapping itself */
-    FREE(psCurr);
+    free(psCurr);
     numActiveMappings--;
     return (TRUE);
   }

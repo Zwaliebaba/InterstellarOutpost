@@ -104,7 +104,7 @@ static	char NotUsedString[50];	// Dummy area for scanf
 #define ALLOC_STATS(numEntries, list, listSize, type) \
 	ASSERT_TEXT((numEntries) < REF_RANGE, \
 	"allocStats: number of stats entries too large for " #type );\
-	(list) = (type *)MALLOC(sizeof(type) * (numEntries)); \
+	(list) = (type *)malloc(sizeof(type) * (numEntries)); \
 	if ((list) == NULL) \
 	{ \
 		Fatal("Out of memory"); \
@@ -168,7 +168,7 @@ void statsInitVars(void)
 /*Deallocate all the stats assigned from input data*/
 void statsDealloc(COMP_BASE_STATS* pStats, UDWORD listSize, UDWORD structureSize)
 {
-  FREE(pStats);
+  free(pStats);
 }
 
 static BOOL allocateStatName(BASE_STATS* pStat, char* Name)
@@ -183,9 +183,9 @@ void deallocBodyStats(void)
   {
     BODY_STATS* psStat = &asBodyStats[inc];
 
-    FREE(psStat->ppIMDList);
+    free(psStat->ppIMDList);
   }
-  FREE(asBodyStats);
+  free(asBodyStats);
 }
 
 /*Deallocate all the stats assigned from input data*/
@@ -314,7 +314,7 @@ BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
   //pData = pWeaponData;
 
   psStats = &sStats;
-  /*	psStats = (WEAPON_STATS *)MALLOC(sizeof(WEAPON_STATS));
+  /*	psStats = (WEAPON_STATS *)malloc(sizeof(WEAPON_STATS));
     if (psStats == NULL)
     {
       DBERROR(("Weapon Stats - Out of memory"));
@@ -680,7 +680,7 @@ BOOL loadBodyStats(const char* pBodyData, UDWORD bufferSize)
 #endif
 
     //allocate storage for the name
-    /*psStats->pName = (STRING *)MALLOC((strlen(BodyName))+1);
+    /*psStats->pName = (STRING *)malloc((strlen(BodyName))+1);
     if (psStats->pName == NULL)
     {
       DBERROR(("Body Stats Name - Out of memory"));
@@ -751,8 +751,8 @@ BOOL loadBodyStats(const char* pBodyData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pBodyData = strchr(pBodyData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
   return TRUE;
 }
 
@@ -767,7 +767,7 @@ BOOL loadBrainStats(const char* pBrainData, UDWORD bufferSize)
   //pData = pBrainData;
 
   BRAIN_STATS* psStats = &sStats;
-  /*	psStats = (BRAIN_STATS *)MALLOC(sizeof(BRAIN_STATS));
+  /*	psStats = (BRAIN_STATS *)malloc(sizeof(BRAIN_STATS));
     if (psStats == NULL)
     {
       DBERROR(("Brain Stats - Out of memory"));
@@ -834,8 +834,8 @@ BOOL loadBrainStats(const char* pBrainData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pBrainData = strchr(pBrainData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
   return TRUE;
 }
 
@@ -876,7 +876,7 @@ BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize)
   //pData = pPropulsionData;
 
   PROPULSION_STATS* psStats = &sStats;
-  /*	psStats = (PROPULSION_STATS *)MALLOC(sizeof(PROPULSION_STATS));
+  /*	psStats = (PROPULSION_STATS *)malloc(sizeof(PROPULSION_STATS));
     if (psStats == NULL)
     {
       DBERROR(("Propulsion Stats - Out of memory"));
@@ -954,8 +954,8 @@ BOOL loadPropulsionStats(const char* pPropulsionData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pPropulsionData = strchr(pPropulsionData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
 
   /*since propulsion weight is a multiple of body weight we may need to
   adjust the max component weight value*/
@@ -1092,8 +1092,8 @@ BOOL loadSensorStats(const char* pSensorData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pSensorData = strchr(pSensorData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
   return TRUE;
 }
 
@@ -1110,7 +1110,7 @@ BOOL loadECMStats(const char* pECMData, UDWORD bufferSize)
   //pData = pECMData;
 
   ECM_STATS* psStats = &sStats;
-  /*	psStats = (ECM_STATS *)MALLOC(sizeof(ECM_STATS));
+  /*	psStats = (ECM_STATS *)malloc(sizeof(ECM_STATS));
     if (psStats == NULL)
     {
       DBERROR(("ECM Stats - Out of memory"));
@@ -1207,8 +1207,8 @@ BOOL loadECMStats(const char* pECMData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pECMData = strchr(pECMData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
   return TRUE;
 }
 
@@ -1410,8 +1410,8 @@ BOOL loadConstructStats(const char* pConstructData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pConstructData = strchr(pConstructData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
   return TRUE;
 }
 
@@ -1431,7 +1431,7 @@ BOOL loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize)
   UDWORD NumTypes = NUM_PROP_TYPES;
 
   //allocate storage for the stats
-  asPropulsionTypes = static_cast<PROPULSION_TYPES*>(MALLOC(sizeof(PROPULSION_TYPES) * NumTypes));
+  asPropulsionTypes = static_cast<PROPULSION_TYPES*>(malloc(sizeof(PROPULSION_TYPES) * NumTypes));
   if (asPropulsionTypes == nullptr)
   {
     Fatal("PropulsionTypes - Out of memory");
@@ -1451,7 +1451,7 @@ BOOL loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize)
     /*#ifdef HASH_NAMES
         asPropulsionTypes->NameHash=HashString(PropulsionName);
     #else
-        asPropulsionTypes->pName = (STRING *)MALLOC((strlen(PropulsionName))+1);
+        asPropulsionTypes->pName = (STRING *)malloc((strlen(PropulsionName))+1);
         if (asPropulsionTypes->pName == NULL)
         {
           DBERROR(("Propulsion Type Name - Out of memory"));
@@ -1498,7 +1498,7 @@ BOOL loadPropulsionTypes(const char* pPropTypeData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pPropTypeData = strchr(pPropTypeData, '\n') + 1;
   }
-  //	FREE(pData);
+  //	free(pData);
 
   return TRUE;
 }
@@ -1516,7 +1516,7 @@ BOOL loadTerrainTable(const char* pTerrainTableData, UDWORD bufferSize)
   UDWORD NumEntries = numCR((uint8_t*)pTerrainTableData, bufferSize);
 
   //allocate storage for the stats
-  asTerrainTable = static_cast<TERRAIN_TABLE*>(MALLOC(sizeof(TERRAIN_TABLE) *
+  asTerrainTable = static_cast<TERRAIN_TABLE*>(malloc(sizeof(TERRAIN_TABLE) *
                                                       //numPropulsionTypes * TERRAIN_TYPES);
                                                       NUM_PROP_TYPES * TERRAIN_TYPES));
 
@@ -1548,7 +1548,7 @@ BOOL loadTerrainTable(const char* pTerrainTableData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pTerrainTableData = strchr(pTerrainTableData, '\n') + 1;
   }
-  //	FREE(pData);
+  //	free(pData);
 
   //check that none of the entries are 0 otherwise this will stop a droid dead in its tracks
   //and it will not be able to move again!
@@ -1579,7 +1579,7 @@ BOOL loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize)
   UDWORD NumTypes = numCR((uint8_t*)pSAbilityData, bufferSize);
 
   //allocate storage for the stats
-  asSpecialAbility = static_cast<SPECIAL_ABILITY*>(MALLOC(sizeof(SPECIAL_ABILITY) * NumTypes));
+  asSpecialAbility = static_cast<SPECIAL_ABILITY*>(malloc(sizeof(SPECIAL_ABILITY) * NumTypes));
 
   if (asSpecialAbility == nullptr)
   {
@@ -1605,7 +1605,7 @@ BOOL loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize)
       return FALSE;
     }
     //allocate storage for the name
-    asSpecialAbility->pName = static_cast<char*>(MALLOC((strlen(SAbilityName)) + 1));
+    asSpecialAbility->pName = static_cast<char*>(malloc((strlen(SAbilityName)) + 1));
     if (asSpecialAbility->pName == nullptr)
     {
       Fatal("Special Ability Name - Out of memory");
@@ -1617,7 +1617,7 @@ BOOL loadSpecialAbility(const char* pSAbilityData, UDWORD bufferSize)
     pSAbilityData = strchr(pSAbilityData, '\n') + 1;
     asSpecialAbility++;
   }
-  //	FREE(pData);
+  //	free(pData);
 
   //reset the pointer to the start of the special ability stats
   asSpecialAbility = pSAbility;
@@ -1646,7 +1646,7 @@ BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
   for (numStats = 0; numStats < numBodyStats; numStats++)
   {
     psBodyStat = &asBodyStats[numStats];
-    psBodyStat->ppIMDList = static_cast<iIMDShape**>(MALLOC(numPropulsionStats * NUM_PROP_SIDES * sizeof(iIMDShape*)));
+    psBodyStat->ppIMDList = static_cast<iIMDShape**>(malloc(numPropulsionStats * NUM_PROP_SIDES * sizeof(iIMDShape*)));
     if (psBodyStat->ppIMDList == nullptr)
       Fatal("Out of memory");
     //initialise the pointer space
@@ -1745,7 +1745,7 @@ BOOL loadBodyPropulsionIMDs(const char* pData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pData = strchr(pData, '\n') + 1;
   }
-  //	FREE(pStartData);
+  //	free(pStartData);
   return (TRUE);
 }
 
@@ -2144,16 +2144,16 @@ void deallocPropulsionTypes(void)
   /*#ifndef HASH_NAMES
     for (inc=0; inc < numPropulsionTypes; inc++, pList++)
     {
-      FREE(pList->pName);
+      free(pList->pName);
     }
   #endif*/
-  FREE(asPropulsionTypes);
+  free(asPropulsionTypes);
 }
 
 //dealloc the storage assigned for the terrain table
 void deallocTerrainTable(void)
 {
-  FREE(asTerrainTable);
+  free(asTerrainTable);
 }
 
 //dealloc the storage assigned for the Special Ability stats
@@ -2162,8 +2162,8 @@ void deallocSpecialAbility(void)
   SPECIAL_ABILITY* pList = asSpecialAbility;
 
   for (uint8_t inc = 0; inc < numSpecialAbility; inc++, pList++)
-    FREE(pList->pName);
-  FREE(asSpecialAbility);
+    free(pList->pName);
+  free(asSpecialAbility);
 }
 
 //store the speed Factor in the terrain table

@@ -35,7 +35,7 @@ BOOL loadFunctionStats(const char* pFunctionData, UDWORD bufferSize)
   UDWORD totalFunctions = numCR((uint8_t*)pFunctionData, bufferSize);
 
   //allocate storage for the Function pointer array
-  asFunctions = static_cast<FUNCTION**>(MALLOC(totalFunctions*sizeof(FUNCTION*)));
+  asFunctions = static_cast<FUNCTION**>(malloc(totalFunctions*sizeof(FUNCTION*)));
   if (!asFunctions)
   {
     Fatal("Out of memory");
@@ -67,7 +67,7 @@ BOOL loadFunctionStats(const char* pFunctionData, UDWORD bufferSize)
 // Allocate storage for the name
 BOOL storeName(FUNCTION* pFunction, char* pNameToStore)
 {
-  pFunction->pName = static_cast<char*>(MALLOC(strlen(pNameToStore)+1));
+  pFunction->pName = static_cast<char*>(malloc(strlen(pNameToStore)+1));
   if (pFunction->pName == nullptr)
   {
     Fatal("Function Name - Out of memory");
@@ -82,7 +82,7 @@ BOOL loadProduction(const char* pData)
   char functionName[MAX_NAME_SIZE], bodySize[MAX_NAME_SIZE];
   UDWORD productionOutput;
   //allocate storage
-  PRODUCTION_FUNCTION* psFunction = static_cast<PRODUCTION_FUNCTION*>(MALLOC(sizeof(PRODUCTION_FUNCTION)));
+  PRODUCTION_FUNCTION* psFunction = static_cast<PRODUCTION_FUNCTION*>(malloc(sizeof(PRODUCTION_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("Production Function - Out of memory");
@@ -131,7 +131,7 @@ BOOL loadProductionUpgradeFunction(const char* pData)
   UDWORD outputModifier;
 
   //allocate storage
-  PRODUCTION_UPGRADE_FUNCTION* psFunction = static_cast<PRODUCTION_UPGRADE_FUNCTION*>(MALLOC(sizeof (PRODUCTION_UPGRADE_FUNCTION)));
+  PRODUCTION_UPGRADE_FUNCTION* psFunction = static_cast<PRODUCTION_UPGRADE_FUNCTION*>(malloc(sizeof (PRODUCTION_UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("Production Upgrade Function - Out of memory");
@@ -180,7 +180,7 @@ BOOL loadResearchFunction(const char* pData)
   char functionName[MAX_NAME_SIZE];
 
   //allocate storage
-  RESEARCH_FUNCTION* psFunction = static_cast<RESEARCH_FUNCTION*>(MALLOC(sizeof(RESEARCH_FUNCTION)));
+  RESEARCH_FUNCTION* psFunction = static_cast<RESEARCH_FUNCTION*>(malloc(sizeof(RESEARCH_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("Research Function - Out of memory");
@@ -212,7 +212,7 @@ BOOL loadReArmFunction(const char* pData)
   char functionName[MAX_NAME_SIZE];
 
   //allocate storage
-  REARM_FUNCTION* psFunction = static_cast<REARM_FUNCTION*>(MALLOC(sizeof(REARM_FUNCTION)));
+  REARM_FUNCTION* psFunction = static_cast<REARM_FUNCTION*>(malloc(sizeof(REARM_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("ReArm Function - Out of memory");
@@ -303,7 +303,7 @@ BOOL loadUpgradeFunction(const char* pData, uint8_t type)
   UDWORD modifier;
 
   //allocate storage
-  UPGRADE_FUNCTION* psFunction = static_cast<UPGRADE_FUNCTION*>(MALLOC(sizeof(UPGRADE_FUNCTION)));
+  UPGRADE_FUNCTION* psFunction = static_cast<UPGRADE_FUNCTION*>(malloc(sizeof(UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("Upgrade Function - Out of memory");
@@ -345,7 +345,7 @@ BOOL loadDroidBodyUpgradeFunction(const char* pData)
   UDWORD modifier, armourKinetic, armourHeat, body, droid, cyborg;
 
   //allocate storage
-  DROIDBODY_UPGRADE_FUNCTION* psFunction = static_cast<DROIDBODY_UPGRADE_FUNCTION*>(MALLOC(sizeof(DROIDBODY_UPGRADE_FUNCTION)));
+  DROIDBODY_UPGRADE_FUNCTION* psFunction = static_cast<DROIDBODY_UPGRADE_FUNCTION*>(malloc(sizeof(DROIDBODY_UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("UnitBody Upgrade Function - Out of memory");
@@ -399,7 +399,7 @@ BOOL loadDroidSensorUpgradeFunction(const char* pData)
 
   //allocate storage
   DROIDSENSOR_UPGRADE_FUNCTION* psFunction = static_cast<DROIDSENSOR_UPGRADE_FUNCTION*>(
-    MALLOC(sizeof(DROIDSENSOR_UPGRADE_FUNCTION)));
+    malloc(sizeof(DROIDSENSOR_UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("UnitSensor Upgrade Function - Out of memory");
@@ -442,7 +442,7 @@ BOOL loadWeaponUpgradeFunction(const char* pData)
   UDWORD firePause, shortHit, longHit, damage, radiusDamage, incenDamage, radiusHit;
 
   //allocate storage
-  WEAPON_UPGRADE_FUNCTION* psFunction = static_cast<WEAPON_UPGRADE_FUNCTION*>(MALLOC(sizeof (WEAPON_UPGRADE_FUNCTION)));
+  WEAPON_UPGRADE_FUNCTION* psFunction = static_cast<WEAPON_UPGRADE_FUNCTION*>(malloc(sizeof (WEAPON_UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("Weapon Upgrade Function - Out of memory");
@@ -501,7 +501,7 @@ BOOL loadStructureUpgradeFunction(const char* pData)
   UDWORD armour, body, resistance;
 
   //allocate storage
-  STRUCTURE_UPGRADE_FUNCTION* psFunction = static_cast<STRUCTURE_UPGRADE_FUNCTION*>(MALLOC(sizeof (STRUCTURE_UPGRADE_FUNCTION)));
+  STRUCTURE_UPGRADE_FUNCTION* psFunction = static_cast<STRUCTURE_UPGRADE_FUNCTION*>(malloc(sizeof (STRUCTURE_UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("Structure Upgrade Function - Out of memory");
@@ -546,7 +546,7 @@ BOOL loadWallDefenceUpgradeFunction(const char* pData)
   UDWORD armour, body;
 
   //allocate storage
-  WALLDEFENCE_UPGRADE_FUNCTION* psFunction = static_cast<WALLDEFENCE_UPGRADE_FUNCTION*>(MALLOC(
+  WALLDEFENCE_UPGRADE_FUNCTION* psFunction = static_cast<WALLDEFENCE_UPGRADE_FUNCTION*>(malloc(
     sizeof (WALLDEFENCE_UPGRADE_FUNCTION)));
   if (psFunction == nullptr)
   {
@@ -590,7 +590,7 @@ BOOL loadPowerGenFunction(const char* pData)
   char functionName[MAX_NAME_SIZE];
 
   //allocate storage
-  POWER_GEN_FUNCTION* psFunction = static_cast<POWER_GEN_FUNCTION*>(MALLOC(sizeof (POWER_GEN_FUNCTION)));
+  POWER_GEN_FUNCTION* psFunction = static_cast<POWER_GEN_FUNCTION*>(malloc(sizeof (POWER_GEN_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("Power Gen Function - Out of memory");
@@ -626,7 +626,7 @@ BOOL loadResourceFunction(const char* pData)
   char functionName[MAX_NAME_SIZE];
 
   //allocate storage
-  RESOURCE_FUNCTION* psFunction = static_cast<RESOURCE_FUNCTION*>(MALLOC(sizeof (RESOURCE_FUNCTION)));
+  RESOURCE_FUNCTION* psFunction = static_cast<RESOURCE_FUNCTION*>(malloc(sizeof (RESOURCE_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("Resource Function - Out of memory");
@@ -658,7 +658,7 @@ BOOL loadRepairDroidFunction(const char* pData)
   char functionName[MAX_NAME_SIZE];
 
   //allocate storage
-  REPAIR_DROID_FUNCTION* psFunction = static_cast<REPAIR_DROID_FUNCTION*>(MALLOC(sizeof (REPAIR_DROID_FUNCTION)));
+  REPAIR_DROID_FUNCTION* psFunction = static_cast<REPAIR_DROID_FUNCTION*>(malloc(sizeof (REPAIR_DROID_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("Repair Droid Function - Out of memory");
@@ -692,7 +692,7 @@ BOOL loadWallFunction(const char* pData)
   char structureName[MAX_NAME_SIZE];
 
   //allocate storage
-  WALL_FUNCTION* psFunction = static_cast<WALL_FUNCTION*>(MALLOC(sizeof(WALL_FUNCTION)));
+  WALL_FUNCTION* psFunction = static_cast<WALL_FUNCTION*>(malloc(sizeof(WALL_FUNCTION)));
   if (psFunction == nullptr)
   {
     Fatal("Wall Function - Out of memory");
@@ -718,7 +718,7 @@ BOOL loadWallFunction(const char* pData)
 
   //store the structure name - cannot set the stat pointer here because structures 
   //haven't been loaded in yet!
-  /*psFunction->pStructName = (STRING *)MALLOC(strlen(structureName)+1);
+  /*psFunction->pStructName = (STRING *)malloc(strlen(structureName)+1);
   if (psFunction->pStructName == NULL)
   {
     DBERROR(("Function Name - Out of memory"));
@@ -1141,18 +1141,18 @@ BOOL FunctionShutDown()
   for (UDWORD inc = 0; inc < numFunctions; inc++)
   {
     FUNCTION* pFunction = *asFunctions;
-    FREE(pFunction->pName);
+    free(pFunction->pName);
 
 #if !defined (RESOURCE_NAMES) && !defined(STORE_RESOURCE_ID)
 		if (pFunction->type == WALL_TYPE)
 		{
-			FREE(((WALL_FUNCTION *)pFunction)->pStructName);
+			free(((WALL_FUNCTION *)pFunction)->pStructName);
 		}
 #endif
-    FREE(pFunction);
+    free(pFunction);
     asFunctions++;
   }
-  FREE(pStartList);
+  free(pStartList);
   return TRUE;
 }
 

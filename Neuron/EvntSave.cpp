@@ -488,7 +488,7 @@ BOOL eventSaveState(SDWORD version, uint8_t** ppBuffer, UDWORD* pFileSize)
   totalSize += size;
 
   // Allocate the buffer to save to
-  auto pBuffer = static_cast<uint8_t*>(MALLOC(totalSize));
+  auto pBuffer = static_cast<uint8_t*>(malloc(totalSize));
   if (pBuffer == nullptr)
   {
     Fatal("eventSaveState: out of memory");

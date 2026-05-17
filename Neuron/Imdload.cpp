@@ -260,7 +260,7 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
   IMDPolycount += s->npolys;
   s->numFrames = 0;
   s->animInterval = 0;
-  s->polys = static_cast<iIMDPoly*>(MALLOC(sizeof(iIMDPoly) * s->npolys));
+  s->polys = static_cast<iIMDPoly*>(malloc(sizeof(iIMDPoly) * s->npolys));
 
   if (s->polys)
   {
@@ -285,9 +285,9 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
 
       IMDVertexcount += poly->npnts;
 
-      poly->pindex = static_cast<VERTEXID*>(MALLOC(sizeof(VERTEXID) * poly->npnts));
+      poly->pindex = static_cast<VERTEXID*>(malloc(sizeof(VERTEXID) * poly->npnts));
 
-      if ((poly->vrt = static_cast<iVertex*>(MALLOC(sizeof(iVertex) * poly->npnts))) == nullptr)
+      if ((poly->vrt = static_cast<iVertex*>(malloc(sizeof(iVertex) * poly->npnts))) == nullptr)
       {
         Fatal("(_load_polys) [poly %d] memory alloc fail (vertex struct)", i);
         return FALSE;
@@ -339,7 +339,7 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
       if (poly->flags & iV_IMD_TEXANIM)
       {
         IMDTexAnims++;
-        if ((poly->pTexAnim = static_cast<iTexAnim*>(MALLOC(sizeof(iTexAnim)))) == nullptr)
+        if ((poly->pTexAnim = static_cast<iTexAnim*>(malloc(sizeof(iTexAnim)))) == nullptr)
         {
           Fatal("(_load_polys) [poly %d] memory alloc fail (iTexAnim struct)", i);
           return FALSE;
@@ -420,7 +420,7 @@ static iBool _imd_load_bsp(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape
     Fatal("(_imd_load_bsp) Too many polygons in IMD for BSP to handle");
 
   // Build table of nodes - we sort out the links later 
-  auto NodeList = static_cast<BSPTREENODE*>(MALLOC((sizeof(BSPTREENODE))*BSPNodeCount));	// Allocate the entire node tree
+  auto NodeList = static_cast<BSPTREENODE*>(malloc((sizeof(BSPTREENODE))*BSPNodeCount));	// Allocate the entire node tree
 
   memset(NodeList, 0, (sizeof(BSPTREENODE)) * BSPNodeCount);	// Zero it out ... we need to make all pointers NULL
 
@@ -641,7 +641,7 @@ static iBool _imd_load_points(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSh
 
   IMDPoints += s->npoints;
 
-  s->points = p = static_cast<iVector*>(MALLOC(sizeof(iVector) * s->npoints));
+  s->points = p = static_cast<iVector*>(malloc(sizeof(iVector) * s->npoints));
   if (p == nullptr)
     return FALSE;
 
@@ -857,7 +857,7 @@ static iBool _imd_load_connectors(uint8_t** ppFileData, uint8_t* FileDataEnd, iI
 
   IMDConnectors += s->nconnectors;
 
-  if ((s->connectors = static_cast<iVector*>(MALLOC(sizeof(iVector) * s->nconnectors))) == nullptr)
+  if ((s->connectors = static_cast<iVector*>(malloc(sizeof(iVector) * s->nconnectors))) == nullptr)
   {
     Fatal("(_load_connectors) MALLOC fail");
     return FALSE;
@@ -908,7 +908,7 @@ static iIMDShape* _imd_load_level(uint8_t** ppFileData, uint8_t* FileDataEnd, in
   if (nlevels == 0)
     return nullptr;
 
-  iIMDShape* s = static_cast<iIMDShape*>(MALLOC(sizeof(iIMDShape)));
+  iIMDShape* s = static_cast<iIMDShape*>(malloc(sizeof(iIMDShape)));
 
   if (s)
   {

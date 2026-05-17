@@ -26,17 +26,12 @@ static STACK_CHUNK* psCurrChunk = nullptr;
 /* The current free entry on the current stack chunk */
 static UDWORD currEntry = 0;
 
-/* The block heap the stack was created in */
-static BLOCK_HEAP* psStackBlock;
-
 /* Check if the stack is empty */
 BOOL stackEmpty(void) { return psCurrChunk == psStackBase && currEntry == 0; }
 
 /* Allocate a new chunk for the stack */
 static BOOL stackNewChunk(UDWORD size)
 {
-  BLOCK_HEAP* psHeap;
-
   /* see if a chunk has already been alocated */
   if (psCurrChunk->psNext != nullptr)
   {
@@ -45,17 +40,14 @@ static BOOL stackNewChunk(UDWORD size)
   }
   else
   {
-    psHeap = memGetBlockHeap();
-    memSetBlockHeap(psStackBlock);
-
     /* Allocate a new chunk */
-    psCurrChunk->psNext = static_cast<STACK_CHUNK*>(MALLOC(sizeof(STACK_CHUNK)));
+    psCurrChunk->psNext = static_cast<STACK_CHUNK*>(malloc(sizeof(STACK_CHUNK)));
     if (!psCurrChunk->psNext)
       return FALSE;
-    psCurrChunk->psNext->aVals = static_cast<INTERP_VAL*>(MALLOC(sizeof(INTERP_VAL) * size));
+    psCurrChunk->psNext->aVals = static_cast<INTERP_VAL*>(malloc(sizeof(INTERP_VAL) * size));
     if (!psCurrChunk->psNext->aVals)
     {
-      FREE(psCurrChunk->psNext);
+      free(psCurrChunk->psNext);
       return FALSE;
     }
 
@@ -64,8 +56,6 @@ static BOOL stackNewChunk(UDWORD size)
     psCurrChunk->psNext->psNext = nullptr;
     psCurrChunk = psCurrChunk->psNext;
     currEntry = 0;
-
-    memSetBlockHeap(psHeap);
   }
 
   return TRUE;
@@ -438,15 +428,13 @@ BOOL stackUnaryOp(OPCODE opcode)
 /* Initialize the stack */
 BOOL stackInitialize(void)
 {
-  psStackBlock = memGetBlockHeap();
-
-  psStackBase = static_cast<STACK_CHUNK*>(MALLOC(sizeof(STACK_CHUNK)));
+  psStackBase = static_cast<STACK_CHUNK*>(malloc(sizeof(STACK_CHUNK)));
   if (psStackBase == nullptr)
   {
     Fatal("Out of memory");
     return FALSE;
   }
-  psStackBase->aVals = static_cast<INTERP_VAL*>(MALLOC(sizeof(INTERP_VAL) * INIT_SIZE));
+  psStackBase->aVals = static_cast<INTERP_VAL*>(malloc(sizeof(INTERP_VAL) * INIT_SIZE));
   if (!psStackBase->aVals)
   {
     Fatal("Out of memory");
@@ -472,8 +460,8 @@ void stackShutDown(void)
   for (psCurr = psStackBase; psCurr != nullptr; psCurr = psNext)
   {
     psNext = psCurr->psNext;
-    FREE(psCurr->aVals);
-    FREE(psCurr);
+    free(psCurr->aVals);
+    free(psCurr);
   }
 }
 

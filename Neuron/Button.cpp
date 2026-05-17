@@ -8,9 +8,6 @@
 #include "WidgInt.h"
 #include "pieBlitFunc.h"
 
-/* The widget heap */
-OBJ_HEAP* psButHeap;
-
 /* Initialize the button module */
 
 /* Create a button widget data structure */
@@ -22,7 +19,7 @@ BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
   }
 
   /* Allocate the required memory */
-	*ppsWidget = (W_BUTTON *)MALLOC(sizeof(W_BUTTON));
+	*ppsWidget = (W_BUTTON *)malloc(sizeof(W_BUTTON));
 	if (*ppsWidget == NULL)
   {
     Fatal("buttonCreate: Out of memory");
@@ -73,7 +70,7 @@ BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
 /* Free the memory used by a button */
 void buttonFree(W_BUTTON* psWidget)
 {
-	FREE(psWidget);
+	free(psWidget);
 }
 
 /* Initialize a button widget before it is run */

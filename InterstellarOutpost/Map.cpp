@@ -172,9 +172,9 @@ BOOL mapNew(UDWORD width, UDWORD height)
     freeAllStructs();
     freeAllFeatures();
     proj_FreeAllProjectiles();
-    //		FREE(psMapTiles);
+    //		free(psMapTiles);
     //		mapFreeTilesAndStrips();
-    FREE(aMapLinePoints);
+    free(aMapLinePoints);
     psMapTiles = nullptr;
     aMapLinePoints = nullptr;
   }
@@ -207,7 +207,7 @@ BOOL mapNew(UDWORD width, UDWORD height)
   }
   */
 
-  psMapTiles = static_cast<MAPTILE*>(MALLOC(sizeof(MAPTILE) * width*height));
+  psMapTiles = static_cast<MAPTILE*>(malloc(sizeof(MAPTILE) * width*height));
   if (psMapTiles == nullptr)
   {
     Fatal("mapNew: Out of memory");
@@ -445,7 +445,7 @@ BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize)
   if (psHeader->aFileType[0] != 'm' || psHeader->aFileType[1] != 'a' || psHeader->aFileType[2] != 'p' || psHeader->aFileType[3] != ' ')
   {
     Fatal("mapLoad: Incorrect file type");
-    FREE(pFileData);
+    free(pFileData);
     return FALSE;
   }
 
@@ -454,7 +454,7 @@ BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize)
   if (psHeader->version < VERSION_7)
   {
     Fatal("MapLoad: unsupported save format version {}", psHeader->version);
-    FREE(pFileData);
+    free(pFileData);
     return FALSE;
   }
   if (psHeader->version <= VERSION_9)
@@ -464,7 +464,7 @@ BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize)
   else
   {
     Fatal("MapLoad: undefined save format version {}", psHeader->version);
-    FREE(pFileData);
+    free(pFileData);
     return FALSE;
   }
 
@@ -513,9 +513,9 @@ BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize)
       freeAllStructs();
       freeAllFeatures();
       proj_FreeAllProjectiles();
-      //			FREE(psMapTiles);
+      //			free(psMapTiles);
       //			mapFreeTilesAndStrips();
-      FREE(aMapLinePoints);
+      free(aMapLinePoints);
       psMapTiles = nullptr;
       aMapLinePoints = nullptr;
     }
@@ -525,7 +525,7 @@ BOOL mapLoad(uint8_t* pFileData, UDWORD fileSize)
   if (mapAlloc)
   {
 
-    psMapTiles = static_cast<MAPTILE*>(MALLOC(sizeof(MAPTILE) * width*height));
+    psMapTiles = static_cast<MAPTILE*>(malloc(sizeof(MAPTILE) * width*height));
     if (psMapTiles == nullptr)
     {
       Fatal("mapLoad: Out of memory");
@@ -576,7 +576,7 @@ BOOL mapSave(uint8_t** ppFileData, UDWORD* pFileSize)
   for (i = 0; i < static_cast<UDWORD>(gwNumZones); i++)
     *pFileSize += 1 + aNumEquiv[i];
 
-  *ppFileData = static_cast<uint8_t*>(MALLOC(*pFileSize));
+  *ppFileData = static_cast<uint8_t*>(malloc(*pFileSize));
   if (*ppFileData == nullptr)
   {
     Fatal("Out of memory");
@@ -666,7 +666,7 @@ BOOL mapSave(uint8_t** ppFileData, UDWORD* pFileSize)
 BOOL mapShutdown(void)
 {
   if (psMapTiles)
-    FREE(psMapTiles);
+    free(psMapTiles);
   psMapTiles = nullptr;
   mapWidth = mapHeight = 0;
   return TRUE;
@@ -890,7 +890,7 @@ BOOL writeVisibilityData(char* pFileName)
   UDWORD fileSize = (sizeof(struct _vis_save_header) + (mapEntries * sizeof(uint8_t)));
 
   /* Try and allocate it - freed up in same function */
-  uint8_t* pFileData = static_cast<uint8_t*>(MALLOC(fileSize));
+  uint8_t* pFileData = static_cast<uint8_t*>(malloc(fileSize));
 
   /* Did we get it? */
   if (!pFileData)
@@ -940,7 +940,7 @@ BOOL writeVisibilityData(char* pFileName)
 
   /* And free up the memory we used */
   if (pFileData != nullptr)
-    FREE(pFileData);
+    free(pFileData);
   /* Everything is just fine! */
   return TRUE;
 }
