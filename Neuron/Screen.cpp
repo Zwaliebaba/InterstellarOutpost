@@ -149,7 +149,7 @@ bool screenInitialize(uint32_t width, uint32_t height, uint32_t bitDepth, bool f
   /*
    * Initialize via Renderer (which creates DX9Backend)
    */
-  if (!Renderer::Initialize(hWindow, width, height, !fullScreen, false))
+  if (!Renderer::Initialize(hWindow, width, height, !fullScreen))
   {
     /* Try the other mode if the requested mode failed */
     if (fullScreen)
@@ -157,7 +157,7 @@ bool screenInitialize(uint32_t width, uint32_t height, uint32_t bitDepth, bool f
       DebugTrace("D3D9: Fullscreen failed, trying windowed via Renderer\n");
       screenMode = SCREEN_WINDOWED;
       SetupWindowForMode(false, width, height);
-      if (!Renderer::Initialize(hWindow, width, height, true, false))
+      if (!Renderer::Initialize(hWindow, width, height, true))
       {
         return false;
       }
@@ -167,7 +167,7 @@ bool screenInitialize(uint32_t width, uint32_t height, uint32_t bitDepth, bool f
       DebugTrace("D3D9: Windowed failed, trying fullscreen via Renderer\n");
       screenMode = SCREEN_FULLSCREEN;
       SetupWindowForMode(true, width, height);
-      if (!Renderer::Initialize(hWindow, width, height, false, false))
+      if (!Renderer::Initialize(hWindow, width, height, false))
       {
         return false;
       }

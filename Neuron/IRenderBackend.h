@@ -2,10 +2,12 @@
  * IRenderBackend.h
  *
  * Abstract interface for graphics API backends.
- * Implementations: DX9Backend (current), DX12Backend (future).
+ * Sole implementation: DX9Backend.
  *
- * This interface is designed to work with both DX9's immediate mode
- * and DX12's command list model. State changes are batched where possible.
+ * This interface fronts the legacy DX9 renderer. The DX12 renderer is being
+ * built separately on Neuron::Graphics::Core and does not implement this
+ * interface; see dx12-migration.md. This abstraction will be retired once the
+ * GraphicsCore migration is complete.
  *
  * Usage:
  *   IRenderBackend* backend = CreateDX9Backend(hwnd, width, height);
@@ -465,17 +467,9 @@ public:
 /*
  * Create the DirectX 9 backend.
  * Returns nullptr if DX9 is not available.
+ *
+ * This is the only IRenderBackend implementation. The DX12 renderer is
+ * being built on Neuron::Graphics::Core, not as an IRenderBackend; see
+ * dx12-migration.md.
  */
 IRenderBackend *CreateDX9Backend();
-
-/*
- * Create the DirectX 12 backend.
- * Returns nullptr if DX12 is not available (future implementation).
- */
-IRenderBackend *CreateDX12Backend();
-
-/*
- * Create the best available backend for the system.
- * Prefers DX12, falls back to DX9.
- */
-IRenderBackend *CreateBestBackend();

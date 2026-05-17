@@ -1521,25 +1521,3 @@ uint32_t DX9Backend::CalculatePrimitiveCount(PrimitiveTopology topology, uint32_
     default:                                return 0;
     }
 }
-
-//=============================================================================
-// Factory Functions
-//=============================================================================
-
-// DX12 backend stub (not implemented yet)
-IRenderBackend* CreateDX12Backend()
-{
-    // TODO: Implement DX12 backend
-    return nullptr;
-}
-
-IRenderBackend* CreateBestBackend()
-{
-    // Try DX12 first (when implemented)
-    IRenderBackend* backend = CreateDX12Backend();
-    if (backend)
-        return backend;
-
-    // Fall back to DX9
-    return CreateDX9Backend();
-}

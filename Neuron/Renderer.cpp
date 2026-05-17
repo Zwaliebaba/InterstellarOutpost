@@ -35,22 +35,12 @@ static uint16_t s_mouseImageID = 0;
 // Lifecycle
 //-----------------------------------------------------------------------------
 
-bool Initialize(HWND hwnd, uint32_t width, uint32_t height, bool windowed, bool useDX12)
+bool Initialize(HWND hwnd, uint32_t width, uint32_t height, bool windowed)
 {
     if (s_pBackend)
         return true; // Already initialized
 
-    // Try DX12 if requested
-    if (useDX12)
-    {
-        s_pBackend = CreateDX12Backend();
-    }
-
-    // Fall back to DX9
-    if (!s_pBackend)
-    {
-        s_pBackend = CreateDX9Backend();
-    }
+    s_pBackend = CreateDX9Backend();
 
     if (!s_pBackend)
         return false;
