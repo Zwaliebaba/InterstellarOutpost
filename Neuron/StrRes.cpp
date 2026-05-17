@@ -1,70 +1,38 @@
 #include "pch.h"
 #include "StrRes.h"
+#include "Json.h"
 #include "LegacyDebug.h"
-#include "StrResLY.h"
-#include "Treap.h"
-#include <cstdint>
 
-/* The string resource currently being loaded */
-STR_RES* psCurrRes;
-
-/* The id number of ID strings allocated by the system is ORed with this */
-#define ID_ALLOC	0x80000000
-
-/* Allocate a string block */
-static BOOL strresAllocBlock(STR_BLOCK** ppsBlock, UDWORD size)
+/* Store a string under its identifier, allocating a new id when the
+ * identifier has not been seen before. Identifiers registered as fixed IDs
+ * already have an index, so their text simply fills the reserved slot.
+ */
+static void strresStoreString(STR_RES* psRes, const std::string& id, const std::string& str)
 {
-  *ppsBlock = static_cast<STR_BLOCK*>(malloc(sizeof(STR_BLOCK)));
-  if (!*ppsBlock)
+  UDWORD index;
+
+  auto it = psRes->idToIndex.find(id);
+  if (it != psRes->idToIndex.end())
   {
-    Fatal("strresAllocBlock: Out of memory - 1");
+    index = it->second;
+  }
+  else
+  {
+    index = psRes->nextID;
+    psRes->idToIndex.emplace(id, index);
+    psRes->nextID += 1;
   }
 
-  (*ppsBlock)->apStrings = static_cast<char**>(malloc(sizeof(char *) * size));
-  if (!(*ppsBlock)->apStrings)
-  {
-    Fatal("strresAllocBlock: Out of memory - 2");
-  }
-  memset((*ppsBlock)->apStrings, 0, sizeof(char*) * size);
-
-#ifdef _DEBUG
-  (*ppsBlock)->aUsage = static_cast<UDWORD*>(malloc(sizeof(UDWORD) * size));
-  memset((*ppsBlock)->aUsage, 0, sizeof(UDWORD) * size);
-#endif
-
-  return TRUE;
+  if (index >= psRes->strings.size())
+    psRes->strings.resize(index + 1);
+  psRes->strings[index] = str;
 }
 
 /* Initialize the string system */
-BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext)
+BOOL strresCreate(STR_RES** ppsRes, [[maybe_unused]] UDWORD init, [[maybe_unused]] UDWORD ext)
 {
-  STR_RES* psRes = static_cast<STR_RES*>(malloc(sizeof(STR_RES)));
-  if (!psRes)
-  {
-    Fatal("strresCreate: Out of memory");
-    return FALSE;
-  }
-  psRes->init = init;
-  psRes->ext = ext;
+  STR_RES* psRes = new STR_RES();
   psRes->nextID = 0;
-
-  if (!TREAP_CREATE(&psRes->psIDTreap, treapStringCmp, init, ext))
-  {
-    Fatal("strresCreate: Out of memory");
-    free(psRes);
-    return FALSE;
-  }
-
-  if (!strresAllocBlock(&psRes->psStrings, init))
-  {
-    TREAP_DESTROY(psRes->psIDTreap);
-    free(psRes);
-    return FALSE;
-  }
-  psRes->psStrings->psNext = nullptr;
-  psRes->psStrings->idStart = 0;
-  psRes->psStrings->idEnd = init - 1;
-
   *ppsRes = psRes;
 
   return TRUE;
@@ -73,78 +41,28 @@ BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext)
 /* Release the id strings, but not the strings themselves,
  * (they can be accessed only by id number).
  */
-void strresReleaseIDStrings(STR_RES* psRes)
-{
-  for (STR_ID* psID = static_cast<STR_ID*>(TREAP_GETSMALLEST(psRes->psIDTreap)); psID; psID = static_cast<STR_ID*>(TREAP_GETSMALLEST(psRes->psIDTreap)))
-  {
-    TREAP_DEL(psRes->psIDTreap, reinterpret_cast<uintptr_t>(psID->pIDStr));
-    if (psID->id & ID_ALLOC)
-    {
-      free(psID->pIDStr);
-      free(psID);
-    }
-  }
-}
+void strresReleaseIDStrings(STR_RES* psRes) { psRes->idToIndex.clear(); }
 
 /* Shutdown the string system */
-void strresDestroy(STR_RES* psRes)
-{
-  STR_BLOCK* psNext = nullptr;
+void strresDestroy(STR_RES* psRes) { delete psRes; }
 
-  // Free the string id's
-  strresReleaseIDStrings(psRes);
-
-  // Free the strings themselves
-  for (STR_BLOCK* psBlock = psRes->psStrings; psBlock; psBlock = psNext)
-  {
-    for (UDWORD i = psBlock->idStart; i <= psBlock->idEnd; i++)
-    {
-#ifdef DEBUG_GROUP0
-			if (psBlock->aUsage[i - psBlock->idStart] == 0
-				&& i != 0 && i < psRes->nextID)
-			{
-				DBP0(("strresDestroy: String id %d not used:\n"
-						  "               \"%s\"\n",
-					i, psBlock->apStrings[i - psBlock->idStart]));
-			}
-#endif
-      if (psBlock->apStrings[i - psBlock->idStart])
-        free(psBlock->apStrings[i - psBlock->idStart]);
-#ifdef _DEBUG
-      else if (i < psRes->nextID)
-        DebugTrace("strresDestroy: No string loaded for id {}\n", i);
-#endif
-    }
-    psNext = psBlock->psNext;
-    free(psBlock->apStrings);
-#ifdef _DEBUG
-    free(psBlock->aUsage);
-#endif
-    free(psBlock);
-  }
-
-  // Release the treap and free the final memory
-  TREAP_DESTROY(psRes->psIDTreap);
-  free(psRes);
-}
-
-/* Load a list of string ID's from a memory buffer */
+/* Load a list of fixed string ID's - this registers the identifiers only,
+ * the text for each is filled in later by strresLoad.
+ */
 BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
 {
   for (UDWORD i = 0; i < numID; i++)
   {
     ASSERT_TEXT(psID->id == psRes->nextID, "strresLoadFixedID: id out of sequence");
 
-    // Store the ID string
-    if (!TREAP_ADD(psRes->psIDTreap, reinterpret_cast<uintptr_t>(psID->pIDStr), psID))
-    {
-      Fatal("strresLoadFixedID: Out of memory");
-      return FALSE;
-    }
+    psRes->idToIndex.emplace(psID->pIDStr, psID->id);
+    psRes->nextID += 1;
 
     psID += 1;
-    psRes->nextID += 1;
   }
+
+  if (psRes->strings.size() < psRes->nextID)
+    psRes->strings.resize(psRes->nextID);
 
   return TRUE;
 }
@@ -152,133 +70,71 @@ BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
 /* Return the ID number for an ID string */
 BOOL strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum)
 {
-  STR_ID* psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, reinterpret_cast<uintptr_t>(pIDStr)));
-  if (!psID)
+  auto it = psRes->idToIndex.find(pIDStr);
+  if (it == psRes->idToIndex.end())
   {
     *pIDNum = 0;
     return FALSE;
   }
 
-  if (psID->id & ID_ALLOC)
-    *pIDNum = psID->id & ~ID_ALLOC;
-  else
-    *pIDNum = psID->id;
+  *pIDNum = it->second;
   return TRUE;
 }
 
-/* Return the ID stored ID string that matches the string passed in */
+/* Return the stored ID string that matches the string passed in */
 BOOL strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID)
 {
-  STR_ID* psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, reinterpret_cast<uintptr_t>(pIDStr)));
-  if (!psID)
+  auto it = psRes->idToIndex.find(pIDStr);
+  if (it == psRes->idToIndex.end())
   {
     *ppStoredID = nullptr;
     return FALSE;
   }
 
-  *ppStoredID = psID->pIDStr;
-
-  return TRUE;
-}
-
-/* Store a string */
-BOOL strresStoreString(STR_RES* psRes, char* pID, char* pString)
-{
-  STR_BLOCK* psBlock;
-
-  // Find the id for the string
-  STR_ID* psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, reinterpret_cast<uintptr_t>(pID)));
-  if (!psID)
-  {
-    // No ID yet so generate a new one
-    psID = static_cast<STR_ID*>(malloc(sizeof(STR_ID)));
-    if (!psID)
-    {
-      Fatal("strresStoreString: Out of memory");
-      return FALSE;
-    }
-    psID->pIDStr = static_cast<char*>(malloc(sizeof(char) * (stringLen(pID) + 1)));
-    if (!psID->pIDStr)
-    {
-      Fatal("strresStoreString: Out of memory");
-      free(psID);
-      return FALSE;
-    }
-    stringCpy(psID->pIDStr, pID);
-    psID->id = psRes->nextID | ID_ALLOC;
-    psRes->nextID += 1;
-    TREAP_ADD(psRes->psIDTreap, reinterpret_cast<uintptr_t>(psID->pIDStr), psID);
-  }
-  UDWORD id = psID->id & ~ID_ALLOC;
-
-  // Find the block to store the string in
-  for (psBlock = psRes->psStrings; psBlock->idEnd < id; psBlock = psBlock->psNext)
-    if (!psBlock->psNext)
-    {
-      // Need to allocate a new string block
-      if (!strresAllocBlock(&psBlock->psNext, psRes->ext))
-        return FALSE;
-      psBlock->psNext->idStart = psBlock->idEnd + 1;
-      psBlock->psNext->idEnd = psBlock->idEnd + psRes->ext;
-      psBlock->psNext->psNext = nullptr;
-    }
-
-  // Put the new string in the string block
-  if (psBlock->apStrings[id - psBlock->idStart] != nullptr)
-  {
-    Fatal("strresStoreString: Duplicate string for id: {}", psID->pIDStr);
-    return FALSE;
-  }
-
-  // Allocate a copy of the string
-  char* pNew = static_cast<char*>(malloc(sizeof(char) * (stringLen(pString) + 1)));
-  if (!pNew)
-  {
-    Fatal("strresStoreString: Out of memory");
-    return FALSE;
-  }
-  stringCpy(pNew, pString);
-  psBlock->apStrings[id - psBlock->idStart] = pNew;
-
+  *ppStoredID = const_cast<char*>(it->first.c_str());
   return TRUE;
 }
 
 /* Get the string from an ID number */
 char* strresGetString(STR_RES* psRes, UDWORD id)
 {
-  STR_BLOCK* psBlock;
+  if (id < psRes->strings.size())
+    return const_cast<char*>(psRes->strings[id].c_str());
 
-  
-  // find the block the string is in
-  for (psBlock = psRes->psStrings; psBlock && psBlock->idEnd < id; psBlock = psBlock->psNext);
+  Fatal("strresGetString: String id {} not found", id);
 
-  if (!psBlock)
-  {
-    Fatal("strresGetString: String not found");
-    // Return the default string
-    return psRes->psStrings->apStrings[0];
-  }
-
-  ASSERT_TEXT(psBlock->apStrings[id - psBlock->idStart] != NULL, "strresGetString: String not found");
-
-#ifdef _DEBUG
-  psBlock->aUsage[id - psBlock->idStart] += 1;
-#endif
-
-  if (psBlock->apStrings[id - psBlock->idStart] == nullptr)
-    // Return the default string
-    return psRes->psStrings->apStrings[0];
-
-  return psBlock->apStrings[id - psBlock->idStart];
+  // Return the default string
+  return const_cast<char*>(psRes->strings[0].c_str());
 }
 
-/* Load a string resource file */
+/* Load a string resource file - a flat JSON object of identifier -> text */
 BOOL strresLoad(STR_RES* psRes, const char* pData, UDWORD size)
 {
-  psCurrRes = psRes;
-  strresSetInputBuffer(pData, size);
-  if (strres_parse() != 0)
+  std::wstring text = jsonWiden(pData, size);
+  JsonValue root;
+  std::wstring error;
+  if (!jsonParse(text.data(), text.size(), root, error))
+  {
+    Fatal("strresLoad: JSON parse error: {}", jsonNarrow(error));
     return FALSE;
+  }
+
+  if (!root.IsObject())
+  {
+    Fatal("strresLoad: expected a JSON object of string resources");
+    return FALSE;
+  }
+
+  for (const auto& member : root.Members())
+  {
+    if (!member.second.IsString())
+    {
+      Fatal("strresLoad: value for '{}' is not a string", jsonNarrow(member.first));
+      return FALSE;
+    }
+
+    strresStoreString(psRes, jsonNarrow(member.first), jsonNarrow(member.second.AsString()));
+  }
 
   return TRUE;
 }
@@ -304,16 +160,9 @@ void stringCpy(char* pDest, const char* pSrc)
 /* Get the ID number for a string*/
 UDWORD strresGetIDfromString(const STR_RES* psRes, const char* pString)
 {
-  STR_BLOCK* psNext;
+  for (UDWORD i = 0; i < psRes->strings.size(); i++)
+    if (psRes->strings[i] == pString)
+      return i;
 
-  // Search through all the blocks to find the string
-  for (STR_BLOCK* psBlock = psRes->psStrings; psBlock; psBlock = psNext)
-  {
-    for (UDWORD i = psBlock->idStart; i <= psBlock->idEnd; i++)
-      if (psBlock->apStrings[i - psBlock->idStart])
-        if (!strcmp(psBlock->apStrings[i - psBlock->idStart], pString))
-          return i;
-    psNext = psBlock->psNext;
-  }
   return 0;
 }

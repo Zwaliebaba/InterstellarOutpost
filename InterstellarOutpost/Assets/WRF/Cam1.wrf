@@ -6,10 +6,10 @@
  */
 
 directory 	"messages\strings"
-file		STR_RES		"Strings.txt"
-file		STR_RES		"GenStrings.txt"
-file		STR_RES		"Cam1Strings.txt"
-file		STR_RES		"Cam2Strings.txt"
-file		STR_RES		"Cam3Strings.txt"
-file		STR_RES		"ResStrings.txt"
-file		STR_RES		"ScrStrings.txt"
+file		STR_RES		"Strings.json"
+file		STR_RES		"GenStrings.json"
+file		STR_RES		"Cam1Strings.json"
+file		STR_RES		"Cam2Strings.json"
+file		STR_RES		"Cam3Strings.json"
+file		STR_RES		"ResStrings.json"
+file		STR_RES		"ScrStrings.json"

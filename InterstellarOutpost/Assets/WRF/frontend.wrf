@@ -54,6 +54,6 @@ directory	"audio"
 file		AUDIOCFG	"frontaud.json"
 
 directory	"messages\strings"
-file		STR_RES		"Strings.txt"
-file		STR_RES		"Names.txt"
+file		STR_RES		"Strings.json"
+file		STR_RES		"Names.json"
 

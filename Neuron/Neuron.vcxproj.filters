@@ -120,12 +120,6 @@
     <ClCompile Include="StrRes.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
-    <ClCompile Include="StrRes_l.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
-    <ClCompile Include="StrRes_y.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
     <ClCompile Include="Treap.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
@@ -423,12 +417,6 @@
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="StrRes.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
-    <ClInclude Include="StrResLY.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
-    <ClInclude Include="StrRes_y.h">
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="Surface.h">
