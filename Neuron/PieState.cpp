@@ -378,6 +378,10 @@ void pie_SetColourKeyedBlack(BOOL keyingOn)
     DX9Backend* backend = Renderer::GetDX9Backend();
     if (backend != nullptr)
       backend->SetLegacyColorKeying(keyingOn != FALSE, TRUE);
+
+    // SetLegacyColorKeying writes D3DRS_ALPHATESTENABLE directly, which the
+    // translucency path also owns. Force that path to re-issue its state.
+    pie_DirtyTranslucencyCache();
   }
 }
 
@@ -535,4 +539,11 @@ BlendMode pie_GetBlendMode(void)
     case TRANS_DECAL_FOG:
     default:             return BlendMode::Opaque;
   }
+}
+
+void pie_DirtyTranslucencyCache(void)
+{
+  // Force the next pie_SetBlendMode / pie_SetTranslucencyMode to re-issue the
+  // device state even if the logical mode looks unchanged.
+  rendStates.transMode = TRANS_UNKNOWN;
 }

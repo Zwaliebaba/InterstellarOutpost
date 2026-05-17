@@ -6,6 +6,7 @@
  */
 #include "pch.h"
 #include "DX9Backend.h"
+#include "pieState.h"
 #include <bit>
 #include <cstring>
 #include <algorithm>
@@ -958,6 +959,11 @@ void DX9Backend::SetPipelineState(PipelineStateHandle handle)
     m_currentPipelineState = handle;
 }
 
+void DX9Backend::InvalidatePipelineStateCache()
+{
+    m_currentPipelineState = PipelineStateHandle::Invalid();
+}
+
 void DX9Backend::ApplyPipelineState(const PipelineStateDesc& desc)
 {
     // Blend state
@@ -989,6 +995,11 @@ void DX9Backend::ApplyPipelineState(const PipelineStateDesc& desc)
         m_pDevice->SetRenderState(D3DRS_ALPHAFUNC, ToD3DCmpFunc(desc.alphaFunc));
         m_pDevice->SetRenderState(D3DRS_ALPHAREF, desc.alphaRef);
     }
+
+    // The legacy translucency path (D3DSetTranslucencyMode) caches blend and
+    // alpha-test state behind a separate variable. Invalidate it so the next
+    // legacy draw re-applies instead of inheriting the state this PSO set.
+    pie_DirtyTranslucencyCache();
 }
 
 void DX9Backend::BindTexture(uint32_t slot, TextureHandle handle)
