@@ -128,7 +128,6 @@
     <ClCompile Include="Tip.cpp" />
     <ClCompile Include="Track.cpp" />
     <ClCompile Include="Transform.cpp" />
-    <ClCompile Include="Treap.cpp" />
     <ClCompile Include="Trig.cpp" />
     <ClCompile Include="WAVFileReader.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
@@ -264,8 +263,6 @@
     <ClInclude Include="Track.h" />
     <ClInclude Include="Tracklib.h" />
     <ClInclude Include="Transform.h" />
-    <ClInclude Include="Treap.h" />
-    <ClInclude Include="TreapInt.h" />
     <ClInclude Include="Trig.h" />
     <ClInclude Include="VertexTypes.h" />
     <ClInclude Include="vid.h" />

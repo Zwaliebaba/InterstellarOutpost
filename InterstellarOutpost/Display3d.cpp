@@ -121,7 +121,6 @@ bool clipDroid(DROID *psDroid);
 bool clipXY(int32_t x, int32_t y);
 void moveDroids(void);
 void adjustTileHeight(MAPTILE *psTile, int32_t adjust);
-bool init3DView(void);
 int makeTileTextures(void);
 int remakeTileTextures(void);
 void flipsAndRots(int texture);

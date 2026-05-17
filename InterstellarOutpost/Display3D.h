@@ -55,7 +55,7 @@ uint32_t getSuggestedPitch(void);
 
 bool clipXY(int32_t x, int32_t y);
 
-int init3DView(void);
+bool init3DView(void);
 void initViewPosition(void);
 extern iView g_player, camera;
 extern iVector imdRot;

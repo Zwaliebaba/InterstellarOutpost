@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "TextDraw.h"
 #include <algorithm>
-#include <ddraw.h>
 #include "BitImage.h"
 #include "ivisdef.h"
 #include "ivispatch.h"

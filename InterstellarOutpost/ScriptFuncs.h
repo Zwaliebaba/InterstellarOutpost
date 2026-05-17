@@ -350,7 +350,7 @@ bool scrSetRadarZoom(void);
 bool scrSetReinforcementTime(void);
 
 //set how long an offworld mission can last -1 = no limit
-int scrSetMissionTime(void);
+bool scrSetMissionTime(void);
 
 // this returns how long is left for the current mission time is 1/100th sec - same units as passed in
 bool scrMissionTimeRemaining(void);

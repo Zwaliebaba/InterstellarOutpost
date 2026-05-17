@@ -259,7 +259,7 @@ iIMDShape* StatGetStructureIMD(BASE_STATS* Stat, uint32_t Player);
 bool StatIsTemplate(BASE_STATS* Stat);
 bool StatIsFeature(BASE_STATS* Stat);
 
-bool StatIsComponent(BASE_STATS* Stat);
+int32_t StatIsComponent(BASE_STATS* Stat);
 bool StatGetComponentIMD(BASE_STATS* Stat, int32_t compID, iIMDShape** CompIMD, iIMDShape** MountIMD);
 
 bool StatIsResearch(BASE_STATS* Stat);
