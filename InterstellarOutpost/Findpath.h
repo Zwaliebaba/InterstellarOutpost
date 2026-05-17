@@ -25,18 +25,18 @@
 #define MOVESHUFFLE			12
 #define MOVEROUTESHUFFLE	13
 
-bool blockingTile(UDWORD x, UDWORD y, UDWORD mask);
+bool blockingTile(uint32_t x, uint32_t y, uint32_t mask);
 
-void FindPath(SDWORD StartX, SDWORD StartY, SDWORD DestinationX, SDWORD DestinationY, MOVE_CONTROL* MoveData, uint8_t Mask);
-SDWORD WallHug(PATH_POINT* WallPoints, int8_t DirectionAdjustment, SDWORD StartX, SDWORD StartY, SDWORD EndX, SDWORD EndY, SDWORD Direction,
+void FindPath(int32_t StartX, int32_t StartY, int32_t DestinationX, int32_t DestinationY, MOVE_CONTROL* MoveData, uint8_t Mask);
+int32_t WallHug(PATH_POINT* WallPoints, int8_t DirectionAdjustment, int32_t StartX, int32_t StartY, int32_t EndX, int32_t EndY, int32_t Direction,
                       uint8_t Mask);
-bool LineOfSight(SDWORD StartX, SDWORD StartY, SDWORD EndX, SDWORD EndY, uint8_t Mask);
+bool LineOfSight(int32_t StartX, int32_t StartY, int32_t EndX, int32_t EndY, uint8_t Mask);
 bool MovementUpdate(BASE_OBJECT* Obj, MOVE_CONTROL* MoveData);
 bool NewMovementUpdate(BASE_OBJECT* Obj, MOVE_CONTROL* MoveData);
 /* Turn towards a target */
-void TurnToTarget(BASE_OBJECT* Obj, MOVE_CONTROL* MoveData, UDWORD tarX, UDWORD tarY);
+void TurnToTarget(BASE_OBJECT* Obj, MOVE_CONTROL* MoveData, uint32_t tarX, uint32_t tarY);
 /* Return the difference in directions */
-UDWORD dirDiff(SDWORD start, SDWORD end);
+uint32_t dirDiff(int32_t start, int32_t end);
 
 #define POS	0
 #define NEG 1

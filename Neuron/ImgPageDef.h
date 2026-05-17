@@ -8,6 +8,6 @@ struct IDirect3DTexture9;
 struct IMGPAGE_DATA
 {
   IDirect3DTexture9* pTexture = nullptr;
-  UDWORD             width    = 0;
-  UDWORD             height   = 0;
+  uint32_t             width    = 0;
+  uint32_t             height   = 0;
 };

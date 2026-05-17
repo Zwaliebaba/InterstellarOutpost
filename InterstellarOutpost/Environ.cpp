@@ -46,10 +46,10 @@ static bool bWaterOnMap = false;
 bool waterOnMap(void);
 bool environInit(void);
 void environUpdate(void);
-UDWORD environGetValue(UDWORD x, UDWORD y);
-UDWORD environGetData(UDWORD x, UDWORD y);
-extern UDWORD map_MistValue(UDWORD x, UDWORD y);
-FUNCINLINE UDWORD map_TileMistValue(UDWORD x, UDWORD y);
+uint32_t environGetValue(uint32_t x, uint32_t y);
+uint32_t environGetData(uint32_t x, uint32_t y);
+extern uint32_t map_MistValue(uint32_t x, uint32_t y);
+FUNCINLINE uint32_t map_TileMistValue(uint32_t x, uint32_t y);
 
 // -------------------------------------------------------------------------------
 bool waterOnMap(void) { return (bWaterOnMap); }
@@ -69,7 +69,7 @@ bool environInit(void)
 //this function is called whenever the map changes - load new level or return from an offWorld map
 void environReset(void)
 {
-  UDWORD i, j, index;
+  uint32_t i, j, index;
   MAPTILE* psTile;
 
   if (pEnvironData == nullptr) // loading map preview..
@@ -104,13 +104,13 @@ void environReset(void)
 // -------------------------------------------------------------------------------
 void environUpdate(void)
 {
-  UDWORD i, j;
-  UDWORD index;
+  uint32_t i, j;
+  uint32_t index;
   FRACT value, newValue;
   FRACT increment;
   FRACT lowest;
   FRACT highest;
-  SDWORD startX, startY, endX, endY;
+  int32_t startX, startY, endX, endY;
   FRACT fraction;
 
   //at the moment this function is getting called between levels and so crashes - quick check here for now
@@ -198,9 +198,9 @@ void environUpdate(void)
 }
 
 // -------------------------------------------------------------------------------
-UDWORD environGetValue(UDWORD x, UDWORD y)
+uint32_t environGetValue(uint32_t x, uint32_t y)
 {
-  SDWORD retVal;
+  int32_t retVal;
 
   retVal = MAKEINT(pEnvironData[(y * mapWidth) + x].val);
   if (retVal < 0)
@@ -209,9 +209,9 @@ UDWORD environGetValue(UDWORD x, UDWORD y)
 }
 
 // -------------------------------------------------------------------------------
-UDWORD environGetData(UDWORD x, UDWORD y)
+uint32_t environGetData(uint32_t x, uint32_t y)
 {
-  SDWORD retVal;
+  int32_t retVal;
   retVal = (pEnvironData[(y * mapWidth) + x].data);
   if (retVal < 0)
     retVal = 0;
@@ -220,20 +220,20 @@ UDWORD environGetData(UDWORD x, UDWORD y)
 
 // -------------------------------------------------------------------------------
 /* Return linear interpolated mist value of x,y */
-extern UDWORD map_MistValue(UDWORD x, UDWORD y)
+extern uint32_t map_MistValue(uint32_t x, uint32_t y)
 {
-  UDWORD retVal;
-  UDWORD tileX, tileY, tileYOffset;
-  SDWORD h0, hx, hy, hxy;
-  SDWORD dx, dy, ox, oy;
+  uint32_t retVal;
+  uint32_t tileX, tileY, tileYOffset;
+  int32_t h0, hx, hy, hxy;
+  int32_t dx, dy, ox, oy;
   /*	ASSERT_TEXT(x < (mapWidth << TILE_SHIFT),
       "mapHeight: x coordinate bigger than map width"));
     ASSERT_TEXT(y < (mapHeight<< TILE_SHIFT),
       "mapHeight: y coordinate bigger than map height"));
   */
-  x = x > SDWORD_MAX ? 0 : x;//negative SDWORD passed as UDWORD
+  x = x > INT32_MAX ? 0 : x;//negative SDWORD passed as UDWORD
   x = x >= (mapWidth << TILE_SHIFT) ? ((mapWidth - 1) << TILE_SHIFT) : x;
-  y = y > SDWORD_MAX ? 0 : y;//negative SDWORD passed as UDWORD
+  y = y > INT32_MAX ? 0 : y;//negative SDWORD passed as UDWORD
   y = y >= (mapHeight << TILE_SHIFT) ? ((mapHeight - 1) << TILE_SHIFT) : y;
 
   /* Tile comp */
@@ -272,7 +272,7 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
       dx = ((hy - hxy) * ox) / TILE_UNITS;
       dy = ((hx - hxy) * oy) / TILE_UNITS;
 
-      retVal = static_cast<UDWORD>(hxy + dx + dy);
+      retVal = static_cast<uint32_t>(hxy + dx + dy);
       return (retVal * 4);
     }
     //tile split top right to bottom left object if in top left half
@@ -283,7 +283,7 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
     dx = ((hx - h0) * ox) / TILE_UNITS;
     dy = ((hy - h0) * oy) / TILE_UNITS;
 
-    retVal = static_cast<UDWORD>(h0 + dx + dy);
+    retVal = static_cast<uint32_t>(h0 + dx + dy);
     return (retVal * 4);
   }
   if (ox > oy) //tile split topleft to bottom right object if in top right half
@@ -294,7 +294,7 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
 
     dx = ((hx - h0) * ox) / TILE_UNITS;
     dy = ((hxy - hx) * oy) / TILE_UNITS;
-    retVal = static_cast<UDWORD>(h0 + dx + dy);
+    retVal = static_cast<uint32_t>(h0 + dx + dy);
     return (retVal * 4);
   }
   //tile split topleft to bottom right object if in bottom left half
@@ -305,14 +305,14 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
   dx = ((hxy - hy) * ox) / TILE_UNITS;
   dy = ((hy - h0) * oy) / TILE_UNITS;
 
-  retVal = static_cast<UDWORD>(h0 + dx + dy);
+  retVal = static_cast<uint32_t>(h0 + dx + dy);
   return (retVal * 4);
   return 0;
 }
 
 // -------------------------------------------------------------------------------
 /* Return height of tile at x,y */
-FUNCINLINE UDWORD map_TileMistValue(UDWORD x, UDWORD y)
+FUNCINLINE uint32_t map_TileMistValue(uint32_t x, uint32_t y)
 {
   x = x >= (mapWidth) ? (mapWidth - 1) : x;
   y = y >= (mapHeight) ? (mapHeight - 1) : y;

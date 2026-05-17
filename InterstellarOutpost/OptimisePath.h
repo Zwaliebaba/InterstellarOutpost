@@ -2,5 +2,5 @@
 
 #include "DroidDef.h"
 
-UDWORD getBisectingDirectionAway(UDWORD angleA, UDWORD angleB);
+uint32_t getBisectingDirectionAway(uint32_t angleA, uint32_t angleB);
 void optimisePathForDroid(DROID* psDroid);

@@ -24,17 +24,17 @@ bool moveInitialize(void);
 void moveUpdateBaseSpeed(void);
 
 /* Set a target location for a droid to move to  - returns a BOOL based on if there is a path to the destination (TRUE if there is a path)*/
-bool moveDroidTo(DROID* psDroid, UDWORD x, UDWORD y);
+bool moveDroidTo(DROID* psDroid, uint32_t x, uint32_t y);
 
 /* Set a target location for a droid to move to  - returns a BOOL based on if there is a path to the destination (TRUE if there is a path)*/
 // the droid will not join a formation when it gets to the location
-bool moveDroidToNoFormation(DROID* psDroid, UDWORD x, UDWORD y);
+bool moveDroidToNoFormation(DROID* psDroid, uint32_t x, uint32_t y);
 
 // move a droid directly to a location (used by vtols only)
-void moveDroidToDirect(DROID* psDroid, UDWORD x, UDWORD y);
+void moveDroidToDirect(DROID* psDroid, uint32_t x, uint32_t y);
 
 // Get a droid to turn towards a locaton
-void moveTurnDroid(DROID* psDroid, UDWORD x, UDWORD y);
+void moveTurnDroid(DROID* psDroid, uint32_t x, uint32_t y);
 
 /* Stop a droid */
 void moveStopDroid(DROID* psDroid);
@@ -63,6 +63,6 @@ bool moveCheckDroidMovingAndVisible(AUDIO_SAMPLE* psSample);
 // set a vtol to be hovering in the air
 void moveMakeVtolHover(DROID* psDroid);
 
-SDWORD moveCalcDroidSpeed(DROID* psDroid);
+int32_t moveCalcDroidSpeed(DROID* psDroid);
 
 #endif

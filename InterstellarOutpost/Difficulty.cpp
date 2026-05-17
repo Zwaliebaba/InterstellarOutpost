@@ -52,9 +52,9 @@ void setDifficultyLevel(DIFFICULTY_LEVEL lev)
 /* Returns the difficulty level */
 DIFFICULTY_LEVEL getDifficultyLevel(void) { return (presDifLevel); }
 
-SDWORD modifyForDifficultyLevel(SDWORD basicVal, bool IsPlayer)
+int32_t modifyForDifficultyLevel(int32_t basicVal, bool IsPlayer)
 {
-  SDWORD retVal;
+  int32_t retVal;
 
   // You can't garantee that we don't want damage modifiers in normal difficulty.	
   //	/* Unmodified! */

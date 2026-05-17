@@ -57,7 +57,7 @@ MISC_IMD miscImds[] = {						// Previous imd pointer names
 // Load up all the imds into an array
 bool multiLoadMiscImds(void)
 {
-  UDWORD i = 0;
+  uint32_t i = 0;
   bool bMoreToProcess = true;
   char name[15];	// hopefully!
 
@@ -86,7 +86,7 @@ bool multiLoadMiscImds(void)
 
 // -------------------------------------------------------------------------------
 // Returns a pointer to the imd from a #define number passed in - see above
-iIMDShape* getImdFromIndex(UDWORD index)
+iIMDShape* getImdFromIndex(uint32_t index)
 {
   ASSERT_TEXT(index<MI_TOO_MANY,"Out of range index in getImdFromIndex");
 
@@ -131,7 +131,7 @@ bool initMiscImds(void)
   char cybName[] = "MICNUM0.pie";
   char vtolName[] = "MIVNUM0.pie";
   char pieNum[2];
-  UDWORD i;
+  uint32_t i;
 
   /* Do the new loading system */
   multiLoadMiscImds();

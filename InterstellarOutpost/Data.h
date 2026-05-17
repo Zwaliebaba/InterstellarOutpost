@@ -11,7 +11,7 @@
 /* Pass all the data loading functions to the framework library */
 bool dataInitLoadFuncs(void);
 
-bool dataIMGPAGELoad(const char* pBuffer, UDWORD size, void** ppData);
+bool dataIMGPAGELoad(const char* pBuffer, uint32_t size, void** ppData);
 void dataIMGPAGERelease(const void* pData);
 
 void dataSetSaveFlag(void);
@@ -52,6 +52,6 @@ void dataClearSaveFlag(void);
 
 void resetCheatHash();
 
-extern UDWORD cheatHash[CHEAT_MAXCHEAT];
+extern uint32_t cheatHash[CHEAT_MAXCHEAT];
 
 #endif

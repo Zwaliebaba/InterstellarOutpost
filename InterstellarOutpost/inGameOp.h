@@ -9,7 +9,7 @@ bool intAddInGameOptions(void);
 bool intCloseInGameOptions(bool bResetMissionWidgets);
 void intCloseInGameOptionsNoAnim(bool bResetMissionWidgets);
 bool intRunInGameOptions(void);
-void intProcessInGameOptions(UDWORD);
+void intProcessInGameOptions(uint32_t);
 
 // status bools.
 extern bool ClosingInGameOp;

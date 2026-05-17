@@ -26,7 +26,7 @@
 #define MINPITCH (768)
 #define PITCHCHANGE (512)
 
-static SWORD DrivingAudioTrack = -1;		// Which hardware channel are we using for the car driving noise
+static int16_t DrivingAudioTrack = -1;		// Which hardware channel are we using for the car driving noise
 
 // Driving characteristics.
 #define DRIVE_TURNSPEED	(4)
@@ -42,15 +42,15 @@ static SWORD DrivingAudioTrack = -1;		// Which hardware channel are we using for
 
 DROID* psDrivenDroid = nullptr;		// The droid that's being driven.
 static bool bDriveMode = false;
-static SDWORD driveDir;					// Driven droid's direction.
-static SDWORD driveSpeed;				// Driven droid's speed.
+static int32_t driveDir;					// Driven droid's direction.
+static int32_t driveSpeed;				// Driven droid's speed.
 static int driveBumpTime;				// Time that followers get a kick up the ass.
 static bool DoFollowRangeCheck = true;
 static bool AllInRange = true;
 static bool ClearFollowRangeCheck = false;
 static bool DriveControlEnabled = false;
 static bool DriveInterfaceEnabled = false;
-static UDWORD IdleTime;
+static uint32_t IdleTime;
 static bool TacticalActive = false;
 static bool WasDriving = false;
 
@@ -60,7 +60,7 @@ enum
   CONTROLMODE_DRIVE,
 };
 
-UWORD ControlMode = CONTROLMODE_DRIVE;
+uint16_t ControlMode = CONTROLMODE_DRIVE;
 bool TargetFeatures = false;
 
 // Intialise drive statics, call with TRUE if coming from frontend, FALSE if
@@ -326,7 +326,7 @@ void driveNextDriver(void)
 static bool driveControl(DROID* psDroid)
 {
   bool Input = false;
-  SDWORD MaxSpeed = moveCalcDroidSpeed(psDroid);
+  int32_t MaxSpeed = moveCalcDroidSpeed(psDroid);
 
   if (!DriveControlEnabled)
     return false;
@@ -534,15 +534,15 @@ void driveUpdate(void)
   }
 }
 
-SDWORD driveGetMoveSpeed(void) { return driveSpeed; }
+int32_t driveGetMoveSpeed(void) { return driveSpeed; }
 
-SDWORD driveGetMoveDir(void) { return driveDir; }
+int32_t driveGetMoveDir(void) { return driveDir; }
 
 void driveSetDroidMove(DROID* psDroid)
 {
   //	psDroid->sMove.speed = MAKEFRACT(driveSpeed);
   //	psDroid->sMove.dir = driveDir;
-  psDroid->direction = static_cast<UWORD>(driveDir);
+  psDroid->direction = static_cast<uint16_t>(driveDir);
 }
 
 // Dissable user control of droid, ie when interface is up.
@@ -670,10 +670,10 @@ void driveTacticalSelectionChanged(void)
 //
 void driveProcessRadarInput(int x, int y)
 {
-  SDWORD PosX, PosY;
+  int32_t PosX, PosY;
 
   // when drive mode is active, clicking on the radar orders all selected droids
   // to move to this position.
-  CalcRadarPosition(x, y, (UDWORD*)&PosX, (UDWORD*)&PosY);
+  CalcRadarPosition(x, y, (uint32_t*)&PosX, (uint32_t*)&PosY);
   orderSelectedLoc(selectedPlayer, PosX * TILE_UNITS, PosY * TILE_UNITS);
 }

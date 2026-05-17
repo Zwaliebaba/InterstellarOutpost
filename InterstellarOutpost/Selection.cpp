@@ -14,18 +14,18 @@
 
 // ---------------------------------------------------------------------
 // EXTERNALLY REFERENCED FUNCTIONS
-UDWORD selDroidSelection(UDWORD player, SELECTION_CLASS droidClass, SELECTIONTYPE droidType, bool bOnScreen);
-UDWORD selDroidDeselect(UDWORD player);
-UDWORD selNumSelected(UDWORD player);
+uint32_t selDroidSelection(uint32_t player, SELECTION_CLASS droidClass, SELECTIONTYPE droidType, bool bOnScreen);
+uint32_t selDroidDeselect(uint32_t player);
+uint32_t selNumSelected(uint32_t player);
 
 // ---------------------------------------------------------------------
 //  SUPPORT FUNCTIONS
-UDWORD selSelectAllUnits(UDWORD player, bool bOnScreen);
-UDWORD selSelectAllSameProp(UDWORD player, PROPULSION_TYPE propType, bool bOnScreen);
-UDWORD selSelectAllCombat(UDWORD player, bool bOnScreen);
-UDWORD selSelectAllDamaged(UDWORD player, bool bOnScreen);
-UDWORD selSelectAllSame(UDWORD player, bool bOnScreen);
-UDWORD selNameSelect(char* droidName, UDWORD player, bool bOnScreen);
+uint32_t selSelectAllUnits(uint32_t player, bool bOnScreen);
+uint32_t selSelectAllSameProp(uint32_t player, PROPULSION_TYPE propType, bool bOnScreen);
+uint32_t selSelectAllCombat(uint32_t player, bool bOnScreen);
+uint32_t selSelectAllDamaged(uint32_t player, bool bOnScreen);
+uint32_t selSelectAllSame(uint32_t player, bool bOnScreen);
+uint32_t selNameSelect(char* droidName, uint32_t player, bool bOnScreen);
 // ---------------------------------------------------------------------
 /*	
 	Selects the units of a given player according to given criteria.
@@ -36,9 +36,9 @@ DROID* psOldRD = nullptr;	// pointer to last selected repair unit
 DROID* psOldNS = nullptr;
 STRUCTURE* psOldStruct = nullptr;
 
-UDWORD selDroidSelection(UDWORD player, SELECTION_CLASS droidClass, SELECTIONTYPE droidType, bool bOnScreen)
+uint32_t selDroidSelection(uint32_t player, SELECTION_CLASS droidClass, SELECTIONTYPE droidType, bool bOnScreen)
 {
-  UDWORD retVal;
+  uint32_t retVal;
   char selInfo[255];
 
   /* So far, we haven't selected any */
@@ -92,9 +92,9 @@ UDWORD selDroidSelection(UDWORD player, SELECTION_CLASS droidClass, SELECTIONTYP
 
 // ---------------------------------------------------------------------
 // Selects all units owned by the player - onscreen toggle.
-UDWORD selSelectAllUnits(UDWORD player, bool bOnScreen)
+uint32_t selSelectAllUnits(uint32_t player, bool bOnScreen)
 {
-  UDWORD count;
+  uint32_t count;
 
   selDroidDeselect(player);
   /* Go thru' all */
@@ -116,10 +116,10 @@ UDWORD selSelectAllUnits(UDWORD player, bool bOnScreen)
 // ---------------------------------------------------------------------
 // Selects all units owned by the player of a certain propulsion type.
 // On Screen toggle.
-UDWORD selSelectAllSameProp(UDWORD player, PROPULSION_TYPE propType, bool bOnScreen)
+uint32_t selSelectAllSameProp(uint32_t player, PROPULSION_TYPE propType, bool bOnScreen)
 {
   PROPULSION_STATS* psPropStats;
-  UDWORD count;
+  uint32_t count;
 
   selDroidDeselect(player);
   /* Go thru' them all */
@@ -144,9 +144,9 @@ UDWORD selSelectAllSameProp(UDWORD player, PROPULSION_TYPE propType, bool bOnScr
 // ---------------------------------------------------------------------
 // Selects all units owned by the player that have a weapon. On screen
 // toggle.
-UDWORD selSelectAllCombat(UDWORD player, bool bOnScreen)
+uint32_t selSelectAllCombat(uint32_t player, bool bOnScreen)
 {
-  UDWORD count;
+  uint32_t count;
 
   selDroidDeselect(player);
   count = 0;
@@ -167,10 +167,10 @@ UDWORD selSelectAllCombat(UDWORD player, bool bOnScreen)
 
 // ---------------------------------------------------------------------
 // Selects all damaged units - on screen toggle.
-UDWORD selSelectAllDamaged(UDWORD player, bool bOnScreen)
+uint32_t selSelectAllDamaged(uint32_t player, bool bOnScreen)
 {
-  UDWORD damage;
-  UDWORD count;
+  uint32_t damage;
+  uint32_t count;
 
   selDroidDeselect(player);
   count = 0;
@@ -196,9 +196,9 @@ UDWORD selSelectAllDamaged(UDWORD player, bool bOnScreen)
 
 // ---------------------------------------------------------------------
 // Deselects all units for the player
-UDWORD selDroidDeselect(UDWORD player)
+uint32_t selDroidDeselect(uint32_t player)
 {
-  UDWORD count;
+  uint32_t count;
 
   count = 0;
   for (DROID* psDroid : apsDroidLists[player])
@@ -213,9 +213,9 @@ UDWORD selDroidDeselect(UDWORD player)
 
 // ---------------------------------------------------------------------
 // Lets you know how many are selected for a given player
-UDWORD selNumSelected(UDWORD player)
+uint32_t selNumSelected(uint32_t player)
 {
-  UDWORD count;
+  uint32_t count;
 
   count = 0;
   for (DROID* psDroid : apsDroidLists[player])
@@ -226,10 +226,10 @@ UDWORD selNumSelected(UDWORD player)
 
 // ---------------------------------------------------------------------
 // Selects all units the same as the one(s) selected
-UDWORD selSelectAllSame(UDWORD player, bool bOnScreen)
+uint32_t selSelectAllSame(uint32_t player, bool bOnScreen)
 {
 
-  UDWORD count;
+  uint32_t count;
 
   count = 0;
   for (DROID* psDroid : apsDroidLists[player])
@@ -240,9 +240,9 @@ UDWORD selSelectAllSame(UDWORD player, bool bOnScreen)
 
 // ---------------------------------------------------------------------
 // sub-function - selects all units with same name as one passed in
-UDWORD selNameSelect(char* droidName, UDWORD player, bool bOnScreen)
+uint32_t selNameSelect(char* droidName, uint32_t player, bool bOnScreen)
 {
-  UDWORD count;
+  uint32_t count;
 
   count = 0;
   for (DROID* psDroid : apsDroidLists[player])
@@ -260,7 +260,7 @@ UDWORD selNameSelect(char* droidName, UDWORD player, bool bOnScreen)
 }
 // ffs am
 // ---------------------------------------------------------------------
-void selNextSpecifiedUnit(UDWORD unitType)
+void selNextSpecifiedUnit(uint32_t unitType)
 {
   DROID* psResult;
   DROID* psFirst;
@@ -286,7 +286,7 @@ void selNextSpecifiedUnit(UDWORD unitType)
       if (psCurr->droidType == DROID_REPAIR || psCurr->droidType == DROID_CYBORG_REPAIR)
         bMatch = true;
     }
-    else if (psCurr->droidType == static_cast<SDWORD>(unitType))
+    else if (psCurr->droidType == static_cast<int32_t>(unitType))
       bMatch = true;
     if (bMatch)
     {
@@ -446,7 +446,7 @@ void selNextUnassignedUnit(void)
     if (psResult)
       break;
     /* Only look at unselected ones */
-    if (psCurr->group == UBYTE_MAX)
+    if (psCurr->group == UINT8_MAX)
     {
       /* Keep a record of first one */
       if (!psFirst)
@@ -493,7 +493,7 @@ void selNextUnassignedUnit(void)
 }
 
 // ---------------------------------------------------------------------
-void selNextSpecifiedBuilding(UDWORD structType)
+void selNextSpecifiedBuilding(uint32_t structType)
 {
   STRUCTURE* psResult;
   STRUCTURE* psFirst;
@@ -541,9 +541,9 @@ void selNextSpecifiedBuilding(UDWORD structType)
 // ---------------------------------------------------------------------
 
 // see if a commander is the n'th command droid
-bool droidIsCommanderNum(DROID* psDroid, SDWORD n)
+bool droidIsCommanderNum(DROID* psDroid, int32_t n)
 {
-  SDWORD numLess;
+  int32_t numLess;
 
   if (psDroid->droidType != DROID_COMMAND)
     return false;
@@ -560,7 +560,7 @@ bool droidIsCommanderNum(DROID* psDroid, SDWORD n)
 }
 
 // select the n'th command droid
-void selCommander(SDWORD n)
+void selCommander(int32_t n)
 {
   for (DROID* psCurr : apsDroidLists[selectedPlayer])
     if (droidIsCommanderNum(psCurr, n))
@@ -587,7 +587,7 @@ void selCommander(SDWORD n)
           /* Centre display on him if warcam isn't active */
           setViewPos(psCurr->x >> TILE_SHIFT, psCurr->y >> TILE_SHIFT,true);
       }
-      setSelectedCommander(static_cast<UDWORD>(n));
+      setSelectedCommander(static_cast<uint32_t>(n));
       return;
     }
 }

@@ -3,12 +3,12 @@
 #include <new>
 
 /* Position of the last call */
-static SDWORD cLine;
+static int32_t cLine;
 static char* pCFile;
 static char pCFileNone[] = "None";
 
 /* Store the location in C code at which a call to the heap was made */
-void treapSetCallPos(const char* pFileName, SDWORD lineNumber)
+void treapSetCallPos(const char* pFileName, int32_t lineNumber)
 {
   cLine = lineNumber;
 
@@ -20,7 +20,7 @@ void treapSetCallPos(const char* pFileName, SDWORD lineNumber)
 }
 
 /* Default comparison function - assumes keys are ints */
-static SDWORD defaultCmp(uintptr_t key1, uintptr_t key2)
+static int32_t defaultCmp(uintptr_t key1, uintptr_t key2)
 {
   if (key1 < key2)
     return -1;
@@ -31,12 +31,12 @@ static SDWORD defaultCmp(uintptr_t key1, uintptr_t key2)
 }
 
 /* A useful comparison function - keys are string pointers */
-SDWORD treapStringCmp(uintptr_t key1, uintptr_t key2)
+int32_t treapStringCmp(uintptr_t key1, uintptr_t key2)
 {
   auto pStr1 = reinterpret_cast<const char*>(key1);
   auto pStr2 = reinterpret_cast<const char*>(key2);
 
-  SDWORD result = strcmp(pStr1, pStr2);
+  int32_t result = strcmp(pStr1, pStr2);
   if (result < 0)
     return -1;
   if (result > 0)
@@ -49,7 +49,7 @@ SDWORD treapStringCmp(uintptr_t key1, uintptr_t key2)
  * initial number of nodes to allocate,
  * number of additional nodes to allocate when extending.
  */
-bool treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext)
+bool treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, uint32_t init, uint32_t ext)
 {
   *ppsTreap = static_cast<TREAP*>(malloc(sizeof(TREAP)));
   if (!(*ppsTreap))
@@ -130,7 +130,7 @@ bool treapAdd(TREAP* psTreap, uintptr_t key, void* pObj)
 
   if (!psNew)
     return false;
-  psNew->priority = static_cast<UDWORD>(rand());
+  psNew->priority = static_cast<uint32_t>(rand());
   psNew->key = key;
   psNew->pObj = pObj;
   psNew->psLeft = nullptr;
@@ -273,9 +273,9 @@ void treapDestroy(TREAP* psTreap)
 }
 
 /* Recursively display the treap structure */
-void treapDisplayRec(TREAP_NODE* psRoot, UDWORD indent)
+void treapDisplayRec(TREAP_NODE* psRoot, uint32_t indent)
 {
-  UDWORD i;
+  uint32_t i;
 
   // Display the root
   DebugTrace("{} {}\n", psRoot->key, psRoot->priority);

@@ -12,14 +12,14 @@
 // store copies of the power value encrypted to foil cheaters
 struct PWRC_STORE
 {
-  UDWORD key;	// xor key
-  UWORD pad1;	// get of a DWORD boundary
-  UWORD xorHigh;
-  UWORD xorLow;
+  uint32_t key;	// xor key
+  uint16_t pad1;	// get of a DWORD boundary
+  uint16_t xorHigh;
+  uint16_t xorLow;
   uint8_t pad2;		// get even more off a DWORD boundary
   uint8_t aShuffle[4];
   bool valid;
-  UDWORD lastSent;
+  uint32_t lastSent;
 };
 
 PWRC_STORE asPCrypt[MAX_PLAYERS];
@@ -27,16 +27,16 @@ PWRC_STORE asPCrypt[MAX_PLAYERS];
 bool invalidPower[MAX_PLAYERS];
 
 // set the current power value
-void pwrcSetPlayerCryptPower(UDWORD player, UDWORD power)
+void pwrcSetPlayerCryptPower(uint32_t player, uint32_t power)
 {
   uint8_t* pPower;
 
   ASSERT_TEXT(player < MAX_PLAYERS, "pwrcSetPlayerCryptPower: invalid player number");
 
-  asPCrypt[player].pad1 = static_cast<UWORD>(rand());
-  asPCrypt[player].key = static_cast<UDWORD>(rand());
-  asPCrypt[player].xorHigh = static_cast<UWORD>((power >> 16) ^ (asPCrypt[player].key >> 16));
-  asPCrypt[player].xorLow = static_cast<UWORD>(power ^ asPCrypt[player].key);
+  asPCrypt[player].pad1 = static_cast<uint16_t>(rand());
+  asPCrypt[player].key = static_cast<uint32_t>(rand());
+  asPCrypt[player].xorHigh = static_cast<uint16_t>((power >> 16) ^ (asPCrypt[player].key >> 16));
+  asPCrypt[player].xorLow = static_cast<uint16_t>(power ^ asPCrypt[player].key);
   asPCrypt[player].pad2 = static_cast<uint8_t>(rand());
 
   pPower = (uint8_t*)&power;
@@ -52,7 +52,7 @@ void pwrcSetPlayerCryptPower(UDWORD player, UDWORD power)
 }
 
 // get the current power value
-UDWORD pwrcGetPlayerCryptPower(UDWORD player)
+uint32_t pwrcGetPlayerCryptPower(uint32_t player)
 {
   ASSERT_TEXT(player < MAX_PLAYERS, "pwrcGetPlayerCryptPower: invalid player number");
 
@@ -60,11 +60,11 @@ UDWORD pwrcGetPlayerCryptPower(UDWORD player)
 }
 
 // check the current power value
-bool pwrcCheckPlayerCryptPower(UDWORD player, UDWORD power)
+bool pwrcCheckPlayerCryptPower(uint32_t player, uint32_t power)
 {
   uint8_t aPower[4];
   bool match;
-  UWORD res;
+  uint16_t res;
 
   ASSERT_TEXT(player < MAX_PLAYERS, "pwrcCheckPlayerCryptPower: invalid player number");
 
@@ -73,11 +73,11 @@ bool pwrcCheckPlayerCryptPower(UDWORD player, UDWORD power)
 
   match = true;
 
-  res = static_cast<UWORD>((power >> 16) ^ (asPCrypt[player].key >> 16));
+  res = static_cast<uint16_t>((power >> 16) ^ (asPCrypt[player].key >> 16));
   if (res != asPCrypt[player].xorHigh)
     match = false;
 
-  res = static_cast<UWORD>(power ^ asPCrypt[player].key);
+  res = static_cast<uint16_t>(power ^ asPCrypt[player].key);
   if (asPCrypt[player].xorLow != res)
     match = false;
 
@@ -97,14 +97,14 @@ bool pwrcCheckPlayerCryptPower(UDWORD player, UDWORD power)
 // check the valid flags and scream if the power isn't valid
 void pwrcUpdate(void)
 {
-  SDWORD i;
+  int32_t i;
   char aBuff[1024];
 
   if (!bMultiPlayer || !NetPlay.bComms)
     return;
 
   for (i = 0; i < MAX_PLAYERS; i++)
-    if ((i == static_cast<SDWORD>(selectedPlayer)) && !asPCrypt[i].valid && (asPCrypt[i].lastSent + PWRC_MESSAGE_PAUSE < gameTime))
+    if ((i == static_cast<int32_t>(selectedPlayer)) && !asPCrypt[i].valid && (asPCrypt[i].lastSent + PWRC_MESSAGE_PAUSE < gameTime))
     {
       sprintf(aBuff, "WARNING %s IS CHEATING (Power Changed)", getPlayerName(i));
       sendTextMessage(aBuff, true);

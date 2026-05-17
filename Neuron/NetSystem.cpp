@@ -19,7 +19,7 @@ static bool g_logging = false;
 // Sockets
 static SOCKET g_socket = INVALID_SOCKET;
 static SOCKET g_broadcastSocket = INVALID_SOCKET;
-static UWORD g_port = NET_DEFAULT_PORT;
+static uint16_t g_port = NET_DEFAULT_PORT;
 
 // Session state
 static bool g_inSession = false;
@@ -33,19 +33,19 @@ static char g_localPlayerName[NET_STRING_SIZE] = {};
 
 // Players
 static NetPlayer g_players[NET_MAX_PLAYERS] = {};
-static UDWORD g_playerCount = 0;
+static uint32_t g_playerCount = 0;
 
 // Discovered games
 static NetSession g_discoveredGames[NET_MAX_GAMES] = {};
-static UDWORD g_discoveredGameCount = 0;
+static uint32_t g_discoveredGameCount = 0;
 static bool g_discovering = false;
-static UDWORD g_lastDiscoveryTime = 0;
+static uint32_t g_lastDiscoveryTime = 0;
 
 // Message queue
 #define NET_MESSAGE_QUEUE_SIZE 64
 static NetMessage g_messageQueue[NET_MESSAGE_QUEUE_SIZE] = {};
-static UDWORD g_messageQueueHead = 0;
-static UDWORD g_messageQueueTail = 0;
+static uint32_t g_messageQueueHead = 0;
+static uint32_t g_messageQueueTail = 0;
 
 // Reliable message tracking
 #define NET_RELIABLE_BUFFER_SIZE 32
@@ -53,8 +53,8 @@ struct ReliableMessage
 {
     NetMessage msg;
     sockaddr_in dest;
-    UDWORD sendTime;
-    UDWORD retryCount;
+    uint32_t sendTime;
+    uint32_t retryCount;
     bool pending;
 };
 static ReliableMessage g_reliableOutgoing[NET_RELIABLE_BUFFER_SIZE] = {};
@@ -69,7 +69,7 @@ static NetMessageCallback g_messageCallback = nullptr;
 
 // Encryption
 static bool g_encryptionEnabled = false;
-static UDWORD g_encryptKey[4] = {};
+static uint32_t g_encryptKey[4] = {};
 
 //-----------------------------------------------------------------------------
 // Logging Helper
@@ -134,7 +134,7 @@ static void CloseSockets()
     if (g_broadcastSocket != INVALID_SOCKET) { closesocket(g_broadcastSocket); g_broadcastSocket = INVALID_SOCKET; }
 }
 
-static bool RawSend(const sockaddr_in* dest, const void* data, UDWORD size)
+static bool RawSend(const sockaddr_in* dest, const void* data, uint32_t size)
 {
     if (g_socket == INVALID_SOCKET || !dest) return false;
     int sent = sendto(g_socket, (const char*)data, size, 0, (const sockaddr*)dest, sizeof(sockaddr_in));
@@ -188,7 +188,7 @@ static void DoRemovePlayer(NetPlayerID player)
 
 static void DoQueueMessage(const NetMessage* msg)
 {
-    UDWORD nextHead = (g_messageQueueHead + 1) % NET_MESSAGE_QUEUE_SIZE;
+    uint32_t nextHead = (g_messageQueueHead + 1) % NET_MESSAGE_QUEUE_SIZE;
     if (nextHead == g_messageQueueTail)
     {
         g_messageQueueTail = (g_messageQueueTail + 1) % NET_MESSAGE_QUEUE_SIZE;
@@ -304,7 +304,7 @@ static void ProcessPackets()
 namespace NetSystem
 {
 
-bool Initialize(UWORD port)
+bool Initialize(uint16_t port)
 {
     if (g_initialized) return true;
     
@@ -345,12 +345,12 @@ void Shutdown()
 
 bool IsInitialized() { return g_initialized; }
 
-bool HostSession(const char* sessionName, const char* playerName, UDWORD maxPlayers)
+bool HostSession(const char* sessionName, const char* playerName, uint32_t maxPlayers)
 {
     if (!g_initialized || g_inSession) return false;
     
     memset(&g_currentSession, 0, sizeof(g_currentSession));
-    g_currentSession.id = (NetSessionID)(gameTime ^ (UDWORD)time(nullptr));
+    g_currentSession.id = (NetSessionID)(gameTime ^ (uint32_t)time(nullptr));
     strncpy(g_currentSession.name, sessionName, NET_STRING_SIZE - 1);
     strncpy(g_currentSession.hostName, playerName, NET_STRING_SIZE - 1);
     g_currentSession.maxPlayers = (maxPlayers < NET_MAX_PLAYERS) ? maxPlayers : NET_MAX_PLAYERS;
@@ -368,8 +368,8 @@ bool HostSession(const char* sessionName, const char* playerName, UDWORD maxPlay
     return true;
 }
 
-void SetSessionFlag(UDWORD index, UDWORD value) { if (index < 4) g_currentSession.flags[index] = value; }
-UDWORD GetSessionFlag(UDWORD index) { return (index < 4) ? g_currentSession.flags[index] : 0; }
+void SetSessionFlag(uint32_t index, uint32_t value) { if (index < 4) g_currentSession.flags[index] = value; }
+uint32_t GetSessionFlag(uint32_t index) { return (index < 4) ? g_currentSession.flags[index] : 0; }
 void SetSessionOpen(bool open) { g_sessionOpen = open; g_currentSession.isOpen = open; }
 bool IsSessionOpen() { return g_sessionOpen; }
 
@@ -384,8 +384,8 @@ bool StartDiscovery()
 }
 
 void StopDiscovery() { g_discovering = false; }
-UDWORD GetDiscoveredGameCount() { return g_discoveredGameCount; }
-const NetSession* GetDiscoveredGame(UDWORD index) { return (index < g_discoveredGameCount) ? &g_discoveredGames[index] : nullptr; }
+uint32_t GetDiscoveredGameCount() { return g_discoveredGameCount; }
+const NetSession* GetDiscoveredGame(uint32_t index) { return (index < g_discoveredGameCount) ? &g_discoveredGames[index] : nullptr; }
 
 bool JoinSession(const NetSession* session, const char* playerName)
 {
@@ -399,7 +399,7 @@ bool JoinSession(const NetSession* session, const char* playerName)
     return JoinSessionByIP(ip, ntohs(session->hostAddress.sin_port), playerName);
 }
 
-bool JoinSessionByIP(const char* ipAddress, UWORD port, const char* playerName)
+bool JoinSessionByIP(const char* ipAddress, uint16_t port, const char* playerName)
 {
     if (!g_initialized || g_inSession) return false;
     
@@ -444,13 +444,13 @@ void LeaveSession()
 }
 
 NetPlayerID GetLocalPlayerID() { return g_localPlayerID; }
-UDWORD GetPlayerCount() { return g_playerCount; }
+uint32_t GetPlayerCount() { return g_playerCount; }
 const NetPlayer* GetPlayer(NetPlayerID id) { return (id < NET_MAX_PLAYERS && g_players[id].isConnected) ? &g_players[id] : nullptr; }
 
-const NetPlayer* GetPlayerByIndex(UDWORD index)
+const NetPlayer* GetPlayerByIndex(uint32_t index)
 {
-    UDWORD count = 0;
-    for (UDWORD i = 0; i < NET_MAX_PLAYERS; i++)
+    uint32_t count = 0;
+    for (uint32_t i = 0; i < NET_MAX_PLAYERS; i++)
         if (g_players[i].isConnected && count++ == index)
             return &g_players[i];
     return nullptr;
@@ -475,7 +475,7 @@ bool KickPlayer(NetPlayerID player)
     return true;
 }
 
-bool Send(NetPlayerID player, const void* data, UDWORD size, bool reliable)
+bool Send(NetPlayerID player, const void* data, uint32_t size, bool reliable)
 {
     if (!g_inSession || !data || size == 0 || size > NET_MAX_MESSAGE_SIZE) return false;
     
@@ -489,17 +489,17 @@ bool Send(NetPlayerID player, const void* data, UDWORD size, bool reliable)
     return SendToPlayer(player, &msg);
 }
 
-bool Broadcast(const void* data, UDWORD size, bool reliable)
+bool Broadcast(const void* data, uint32_t size, bool reliable)
 {
     if (!g_inSession || !data || size == 0) return false;
     bool success = true;
-    for (UDWORD i = 0; i < NET_MAX_PLAYERS; i++)
+    for (uint32_t i = 0; i < NET_MAX_PLAYERS; i++)
         if (g_players[i].isConnected && i != g_localPlayerID)
             if (!Send(i, data, size, reliable)) success = false;
     return success;
 }
 
-bool Receive(NetPlayerID* sender, void* data, UDWORD* size)
+bool Receive(NetPlayerID* sender, void* data, uint32_t* size)
 {
     if (g_messageQueueHead == g_messageQueueTail) return false;
     
@@ -541,9 +541,9 @@ void Update()
 void SetPlayerCallback(NetPlayerCallback callback) { g_playerCallback = callback; }
 void SetMessageCallback(NetMessageCallback callback) { g_messageCallback = callback; }
 const NetStats* GetStats() { return &g_stats; }
-UDWORD GetPing(NetPlayerID player) { return (player < NET_MAX_PLAYERS) ? g_players[player].latency : 0; }
+uint32_t GetPing(NetPlayerID player) { return (player < NET_MAX_PLAYERS) ? g_players[player].latency : 0; }
 
-void SetEncryptionKey(UDWORD k0, UDWORD k1, UDWORD k2, UDWORD k3)
+void SetEncryptionKey(uint32_t k0, uint32_t k1, uint32_t k2, uint32_t k3)
 {
     g_encryptKey[0] = k0; g_encryptKey[1] = k1; g_encryptKey[2] = k2; g_encryptKey[3] = k3;
 }

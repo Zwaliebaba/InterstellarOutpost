@@ -8,7 +8,7 @@
 #define _scriptextern_h
 
 // current game level
-extern SDWORD scrGameLevel;
+extern int32_t scrGameLevel;
 // whether the tutorial is active
 extern bool bInTutorial;
 // whether any additional special case victory/failure conditions have been met
@@ -42,9 +42,9 @@ enum _externids
 void scrExternReset(void);
 
 // General function to get some basic game values
-bool scrGenExternGet(UDWORD index);
+bool scrGenExternGet(uint32_t index);
 
 // General function to set some basic game values
-bool scrGenExternSet(UDWORD index);
+bool scrGenExternSet(uint32_t index);
 
 #endif

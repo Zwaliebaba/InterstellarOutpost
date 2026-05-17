@@ -9,7 +9,7 @@
 #define TRANSRECT
 
 static bool EnableLocks = true;
-static SDWORD LockRefs = 0;
+static int32_t LockRefs = 0;
 
 IMAGEFILE *IntImages;
 
@@ -72,22 +72,22 @@ void DrawEnd(void)
   }
 }
 
-void RenderWindowFrame(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height) { RenderWindow(Frame, x, y, Width, Height,false); }
+void RenderWindowFrame(IMAGEFRAME *Frame, uint32_t x, uint32_t y, uint32_t Width, uint32_t Height) { RenderWindow(Frame, x, y, Width, Height,false); }
 
-void RenderOpaqueWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height) { RenderWindow(Frame, x, y, Width, Height,true); }
+void RenderOpaqueWindow(IMAGEFRAME *Frame, uint32_t x, uint32_t y, uint32_t Width, uint32_t Height) { RenderWindow(Frame, x, y, Width, Height,true); }
 
 // Render a window frame.
 //
-void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height, bool Opaque)
+void RenderWindow(IMAGEFRAME *Frame, uint32_t x, uint32_t y, uint32_t Width, uint32_t Height, bool Opaque)
 {
-  SWORD WTopRight = 0;
-  SWORD WTopLeft = 0;
-  SWORD WBottomRight = 0;
-  SWORD WBottomLeft = 0;
-  SWORD HTopRight = 0;
-  SWORD HTopLeft = 0;
-  SWORD HBottomRight = 0;
-  SWORD HBottomLeft = 0;
+  int16_t WTopRight = 0;
+  int16_t WTopLeft = 0;
+  int16_t WBottomRight = 0;
+  int16_t WBottomLeft = 0;
+  int16_t HTopRight = 0;
+  int16_t HTopLeft = 0;
+  int16_t HBottomRight = 0;
+  int16_t HBottomLeft = 0;
   bool Masked = false;
 
   x += Frame->OffsetX0;
@@ -95,7 +95,7 @@ void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
   Width -= Frame->OffsetX1 + Frame->OffsetX0;
   Height -= Frame->OffsetY1 + Frame->OffsetY0;
 
-  for (UWORD RectI = 0; RectI < 5; RectI++)
+  for (uint16_t RectI = 0; RectI < 5; RectI++)
   {
     FRAMERECT *Rect = &Frame->FRect[RectI];
 
@@ -175,29 +175,29 @@ void RenderWindow(IMAGEFRAME *Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
 
   if (Frame->TopLeft >= 0)
   {
-    WTopLeft = static_cast<SWORD>(iV_GetImageWidth(IntImages, Frame->TopLeft));
-    HTopLeft = static_cast<SWORD>(iV_GetImageHeight(IntImages, Frame->TopLeft));
+    WTopLeft = static_cast<int16_t>(iV_GetImageWidth(IntImages, Frame->TopLeft));
+    HTopLeft = static_cast<int16_t>(iV_GetImageHeight(IntImages, Frame->TopLeft));
     iV_DrawTransImage(IntImages, Frame->TopLeft, x, y);
   }
 
   if (Frame->TopRight >= 0)
   {
-    WTopRight = static_cast<SWORD>(iV_GetImageWidth(IntImages, Frame->TopRight));
-    HTopRight = static_cast<SWORD>(iV_GetImageHeight(IntImages, Frame->TopRight));
+    WTopRight = static_cast<int16_t>(iV_GetImageWidth(IntImages, Frame->TopRight));
+    HTopRight = static_cast<int16_t>(iV_GetImageHeight(IntImages, Frame->TopRight));
     iV_DrawTransImage(IntImages, Frame->TopRight, x + Width - WTopRight, y);
   }
 
   if (Frame->BottomRight >= 0)
   {
-    WBottomRight = static_cast<SWORD>(iV_GetImageWidth(IntImages, Frame->BottomRight));
-    HBottomRight = static_cast<SWORD>(iV_GetImageHeight(IntImages, Frame->BottomRight));
+    WBottomRight = static_cast<int16_t>(iV_GetImageWidth(IntImages, Frame->BottomRight));
+    HBottomRight = static_cast<int16_t>(iV_GetImageHeight(IntImages, Frame->BottomRight));
     iV_DrawTransImage(IntImages, Frame->BottomRight, x + Width - WBottomRight, y + Height - HBottomRight);
   }
 
   if (Frame->BottomLeft >= 0)
   {
-    WBottomLeft = static_cast<SWORD>(iV_GetImageWidth(IntImages, Frame->BottomLeft));
-    HBottomLeft = static_cast<SWORD>(iV_GetImageHeight(IntImages, Frame->BottomLeft));
+    WBottomLeft = static_cast<int16_t>(iV_GetImageWidth(IntImages, Frame->BottomLeft));
+    HBottomLeft = static_cast<int16_t>(iV_GetImageHeight(IntImages, Frame->BottomLeft));
     iV_DrawTransImage(IntImages, Frame->BottomLeft, x, y + Height - HBottomLeft);
   }
 

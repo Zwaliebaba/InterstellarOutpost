@@ -19,8 +19,8 @@ using GROUP_TYPE = enum _group_type
 
 struct DROID_GROUP
 {
-  SWORD type;
-  SWORD refCount;
+  int16_t type;
+  int16_t refCount;
   DROID* psList;			// list of droids in the group
   DROID* psCommander;		// the command droid of a command group
   RUN_DATA sRunData;			// where the group should retreat to
@@ -45,7 +45,7 @@ void grpJoinEnd(DROID_GROUP* psGroup, DROID* psDroid);
 void grpLeave(DROID_GROUP* psGroup, DROID* psDroid);
 
 // count the members of a group
-SDWORD grpNumMembers(DROID_GROUP* psGroup);
+int32_t grpNumMembers(DROID_GROUP* psGroup);
 
 // remove all droids from a group
 void grpReset(DROID_GROUP* psGroup);
@@ -58,7 +58,7 @@ struct DROID_ORDER_DATA;
 void orderGroup(DROID_GROUP* psGroup, DROID_ORDER order);
 
 /* Give a group of droids an order */
-void orderGroupLoc(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y);
+void orderGroupLoc(DROID_GROUP* psGroup, DROID_ORDER order, uint32_t x, uint32_t y);
 
 /* Give a group of droids an order */
 void orderGroupObj(DROID_GROUP* psGroup, DROID_ORDER order, BASE_OBJECT* psObj);

@@ -9,11 +9,11 @@
 
 struct W_SLIDER : public WIDGET
 {
-  UWORD orientation;		// The orientation of the slider
-  UWORD numStops;			// Number of stop positions on the slider
-  UWORD barSize;			// Thickness of slider bar
-  UWORD pos;				// Current stop position of the slider
-  UWORD state;				// Slider state
+  uint16_t orientation;		// The orientation of the slider
+  uint16_t numStops;			// Number of stop positions on the slider
+  uint16_t barSize;			// Thickness of slider bar
+  uint16_t pos;				// Current stop position of the slider
+  uint16_t state;				// Slider state
   char* pTip;				// Tool tip
 };
 
@@ -42,4 +42,4 @@ void sliderHiLite(W_SLIDER* psWidget);
 void sliderHiLiteLost(W_SLIDER* psWidget);
 
 /* The slider display function */
-void sliderDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void sliderDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);

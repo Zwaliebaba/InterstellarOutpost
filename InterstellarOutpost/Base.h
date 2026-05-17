@@ -22,11 +22,11 @@ enum OBJECT_TYPE
 
 #define BASE_ELEMENTS1(pointerType) \
 	OBJECT_TYPE			type;		/* The type of object */ \
-	UDWORD				id;			/* ID number of the object */ \
-	UWORD				x,y,z;		/* Object's location */ \
-	UWORD				direction;	/* Object's direction +ve rotation about y axis*/ \
-	SWORD				pitch;		/* Object's pitch +ve nose up*/ \
-	SWORD				roll		/* Object's roll +ve left up, right down */
+	uint32_t				id;			/* ID number of the object */ \
+	uint16_t				x,y,z;		/* Object's location */ \
+	uint16_t				direction;	/* Object's direction +ve rotation about y axis*/ \
+	int16_t				pitch;		/* Object's pitch +ve nose up*/ \
+	int16_t				roll		/* Object's roll +ve left up, right down */
 
 #define BASE_ELEMENTS2(pointerType) \
 	SCREEN_DISP_DATA	sDisplay;	/* screen coordinate details */ \
@@ -36,12 +36,12 @@ enum OBJECT_TYPE
 									/* might want this elsewhere */ \
 	uint8_t				cluster;	/* Which cluster the object is a member of */ \
 	uint8_t				visible[MAX_PLAYERS];	/* Whether object is visible to specific player */	\
-	UDWORD				died;		/* When an object was destroyed, if 0 still alive */ \
-	UDWORD				lastEmission;	/* when did it last puff out smoke? */ \
+	uint32_t				died;		/* When an object was destroyed, if 0 still alive */ \
+	uint32_t				lastEmission;	/* when did it last puff out smoke? */ \
 	/* Data for fire damage */ \
 	bool				inFire;		/* TRUE if the object is in a fire */ \
-	UDWORD				burnStart;	/* When the object entered the fire */ \
-	UDWORD				burnDamage /* How much damage has been done since the object */ \
+	uint32_t				burnStart;	/* When the object entered the fire */ \
+	uint32_t				burnDamage /* How much damage has been done since the object */ \
 									/* entered the fire */
 
 /* Intrusive next-pointer, still used by SIMPLE_OBJECT / PROJECTILE lists */

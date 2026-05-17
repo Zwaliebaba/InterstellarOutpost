@@ -11,10 +11,10 @@ static PIEVERTEX pieVrts[pie_MAX_POLY_VERTS];
 static PIEVERTEX clippedVrts[pie_MAX_POLY_VERTS];
 static uint8_t aByteScale[256][256];
 
-void pie_CornerBox(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, uint8_t a, uint8_t b, uint8_t c, uint8_t d) {}
+void pie_CornerBox(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t colour, uint8_t a, uint8_t b, uint8_t c, uint8_t d) {}
 
 #define D3D_VIEW_WINDOW
-void pie_DrawViewingWindow(iVector* v, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2, UDWORD colour)
+void pie_DrawViewingWindow(iVector* v, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2, uint32_t colour)
 {
   {
     pie_SetTexturePage(-1);
@@ -45,7 +45,7 @@ void pie_DrawViewingWindow(iVector* v, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y
     pieVrts[3].sy = v[3].y;
 
     pie_Set2DClip(x1, y1, x2 - 1, y2 - 1);
-    SDWORD clip = pie_ClipTextured(4, &pieVrts[0], &clippedVrts[0], false);
+    int32_t clip = pie_ClipTextured(4, &pieVrts[0], &clippedVrts[0], false);
     pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
 
 #ifndef NO_RENDER
@@ -56,7 +56,7 @@ void pie_DrawViewingWindow(iVector* v, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y
         D3D_PIEPolygon(clip, &clippedVrts[0]);
       else
       {
-        for (SDWORD i = 0; i < (clip - 1); i++)
+        for (int32_t i = 0; i < (clip - 1); i++)
           pie_Line(clippedVrts[i].sx, clippedVrts[i].sy, clippedVrts[i + 1].sx, clippedVrts[i + 1].sy, colour);
         pie_Line(clippedVrts[clip - 1].sx, clippedVrts[clip - 1].sy, clippedVrts[0].sx, clippedVrts[0].sy, colour);
       }
@@ -65,10 +65,10 @@ void pie_DrawViewingWindow(iVector* v, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y
   }
 }
 
-void pie_TransColouredTriangle(PIEVERTEX* vrt, UDWORD rgb, UDWORD trans)
+void pie_TransColouredTriangle(PIEVERTEX* vrt, uint32_t rgb, uint32_t trans)
 {
   // Give us a D3D version jezza!
-  UDWORD clip = pie_ClipTexturedTriangleFast(&vrt[0], &vrt[1], &vrt[2], &clippedVrts[0], true);
+  uint32_t clip = pie_ClipTexturedTriangleFast(&vrt[0], &vrt[1], &vrt[2], &clippedVrts[0], true);
 
   if (clip >= 3)
   {
@@ -82,12 +82,12 @@ void pie_TransColouredTriangle(PIEVERTEX* vrt, UDWORD rgb, UDWORD trans)
 
 void pie_InitMaths(void)
 {
-  for (UDWORD a = 0; a <= UBYTE_MAX; a++)
-    for (UDWORD b = 0; b <= UBYTE_MAX; b++)
+  for (uint32_t a = 0; a <= UINT8_MAX; a++)
+    for (uint32_t b = 0; b <= UINT8_MAX; b++)
     {
-      UDWORD bigC = a * b;
-      bigC /= UBYTE_MAX;
-      ASSERT_TEXT(bigC <= UBYTE_MAX,"light_InitMaths; rounding error");
+      uint32_t bigC = a * b;
+      bigC /= UINT8_MAX;
+      ASSERT_TEXT(bigC <= UINT8_MAX,"light_InitMaths; rounding error");
       uint8_t c = static_cast<uint8_t>(bigC);
       aByteScale[a][b] = c;
     }

@@ -6,9 +6,9 @@
 /* Definition for the chunks of code that are used within the compiler */
 struct CODE_BLOCK
 {
-  UDWORD size;		// size of the code block
-  UDWORD* pCode;		// pointer to the code data
-  UDWORD debugEntries;
+  uint32_t size;		// size of the code block
+  uint32_t* pCode;		// pointer to the code data
+  uint32_t debugEntries;
   SCRIPT_DEBUG* psDebug;	// Debugging info for the script.
   INTERP_TYPE type;		// The type of the code block
 };
@@ -16,29 +16,29 @@ struct CODE_BLOCK
 /* The chunk of code returned from parsing a parameter list. */
 struct PARAM_BLOCK
 {
-  UDWORD numParams;
+  uint32_t numParams;
   INTERP_TYPE* aParams;	// List of parameter types
-  UDWORD size;
-  UDWORD* pCode;		// The code that puts the parameters onto the stack
+  uint32_t size;
+  uint32_t* pCode;		// The code that puts the parameters onto the stack
 };
 
 /* The types of a functions parameters, returned from parsing a parameter declaration */
 struct PARAM_DECL
 {
-  UDWORD numParams;
+  uint32_t numParams;
   INTERP_TYPE* aParams;
 };
 
 /* The chunk of code used while parsing a conditional statement */
 struct COND_BLOCK
 {
-  UDWORD numOffsets;
-  UDWORD* aOffsets;	// Positions in the code that have to be
+  uint32_t numOffsets;
+  uint32_t* aOffsets;	// Positions in the code that have to be
   // replaced with the offset to the end of the
   // conditional statment (for the jumps).
-  UDWORD size;
-  UDWORD* pCode;
-  UDWORD debugEntries;	// Number of debugging entries in psDebug.
+  uint32_t size;
+  uint32_t* pCode;
+  uint32_t debugEntries;	// Number of debugging entries in psDebug.
   SCRIPT_DEBUG* psDebug;		// Debugging info for the script.
 };
 
@@ -52,15 +52,15 @@ using ACCESS_TYPE = enum _access_type
 // function pointer for script variable saving
 // if pBuffer is NULL the script system is just asking how much space the saved variable will require
 // otherwise pBuffer points to an array to store the value in
-using SCR_VAL_SAVE = bool(*)(INTERP_TYPE type, UDWORD data, uint8_t* pBuffer, UDWORD* pSize);
+using SCR_VAL_SAVE = bool(*)(INTERP_TYPE type, uint32_t data, uint8_t* pBuffer, uint32_t* pSize);
 // function pointer for script variable loading
-using SCR_VAL_LOAD = bool(*)(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD size, UDWORD* pData);
+using SCR_VAL_LOAD = bool(*)(int32_t version, INTERP_TYPE type, uint8_t* pBuffer, uint32_t size, uint32_t* pData);
 
 /* Type for a user type symbol */
 struct TYPE_SYMBOL
 {
-  SWORD typeID;		// The type id to use in the type field of values
-  SWORD accessType;	// Whether the type is an object or a simple value
+  int16_t typeID;		// The type id to use in the type field of values
+  int16_t accessType;	// Whether the type is an object or a simple value
   const char* pIdent;	// Type identifier
   SCR_VAL_SAVE saveFunc;	// load and save functions
   SCR_VAL_LOAD loadFunc;	// 
@@ -70,8 +70,8 @@ struct TYPE_SYMBOL
 struct VAR_IDENT_DECL
 {
   char* pIdent;						// variable identifier
-  SDWORD dimensions;						// number of dimensions of an array - 0 for normal var
-  SDWORD elements[VAR_MAX_DIMENSIONS];	// number of elements in an array 
+  int32_t dimensions;						// number of dimensions of an array - 0 for normal var
+  int32_t elements[VAR_MAX_DIMENSIONS];	// number of elements in an array 
 };
 
 /* Type for a variable symbol */
@@ -81,10 +81,10 @@ struct VAR_SYMBOL
   INTERP_TYPE type;		// variable type
   STORAGE_TYPE storage;	// Where the variable is stored
   INTERP_TYPE objType;	// The object type if this is an object variable
-  UDWORD index;		// Index of the variable in its data space
+  uint32_t index;		// Index of the variable in its data space
   SCRIPT_VARFUNC get, set;	// Access functions if the variable is stored in an object/in-game
-  SDWORD dimensions;						// number of dimensions of an array - 0 for normal var
-  SDWORD elements[VAR_MAX_DIMENSIONS];	// number of elements in an array 
+  int32_t dimensions;						// number of dimensions of an array - 0 for normal var
+  int32_t elements[VAR_MAX_DIMENSIONS];	// number of elements in an array 
 
   VAR_SYMBOL* psNext;
 };
@@ -93,11 +93,11 @@ struct VAR_SYMBOL
 struct ARRAY_BLOCK
 {
   VAR_SYMBOL* psArrayVar;
-  SDWORD dimensions;
+  int32_t dimensions;
 
-  UDWORD size;
-  UDWORD* pCode;
-  UDWORD debugEntries;	// Number of debugging entries in psDebug.
+  uint32_t size;
+  uint32_t* pCode;
+  uint32_t debugEntries;	// Number of debugging entries in psDebug.
   SCRIPT_DEBUG* psDebug;		// Debugging info for the script.
 };
 
@@ -112,7 +112,7 @@ struct CONST_SYMBOL
 	 * A union is not used as a union cannot be statically initialised
 	 */
   bool bval;
-  SDWORD ival;
+  int32_t ival;
   void* oval;
   //	float			fval;
 };
@@ -122,8 +122,8 @@ struct OBJVAR_BLOCK
 {
   VAR_SYMBOL* psObjVar;	// The object variables symbol
 
-  UDWORD size;
-  UDWORD* pCode;		// The code to get the object value on the stack
+  uint32_t size;
+  uint32_t* pCode;		// The code to get the object value on the stack
 };
 
 /* The maximum number of parameters for an instinct function */
@@ -138,15 +138,15 @@ struct FUNC_SYMBOL
   SCRIPT_FUNC pFunc;		// Pointer to the instinct function
 #ifndef NOSCRIPT
   INTERP_TYPE type;		// function type
-  UDWORD numParams;	// Number of parameters to the function
+  uint32_t numParams;	// Number of parameters to the function
   INTERP_TYPE aParams[INST_MAXPARAMS];
   // List of parameter types
   bool script;		// Whether the function is defined in the script
   // or a C instinct function
-  UDWORD size;		// The size of script code
-  UDWORD* pCode;		// The code for a function if it is defined in the script
-  UDWORD location;	// The position of the function in the final code block
-  UDWORD debugEntries;	// Number of debugging entries in psDebug.
+  uint32_t size;		// The size of script code
+  uint32_t* pCode;		// The code for a function if it is defined in the script
+  uint32_t location;	// The position of the function in the final code block
+  uint32_t debugEntries;	// Number of debugging entries in psDebug.
   SCRIPT_DEBUG* psDebug;		// Debugging info for the script.
 
   struct FUNC_SYMBOL* psNext;
@@ -164,22 +164,22 @@ struct VAR_DECL
 struct TRIGGER_DECL
 {
   TRIGGER_TYPE type;
-  UDWORD size;
-  UDWORD* pCode;
-  UDWORD time;
+  uint32_t size;
+  uint32_t* pCode;
+  uint32_t time;
 };
 
 /* Type for a trigger symbol */
 struct TRIGGER_SYMBOL
 {
   char* pIdent;	// Trigger's identifier
-  UDWORD index;		// The triggers index number
+  uint32_t index;		// The triggers index number
   TRIGGER_TYPE type;		// Trigger type
-  UDWORD size;		// Code size for the trigger
-  UDWORD* pCode;		// The trigger code
-  UDWORD time;		// How often to check the trigger
+  uint32_t size;		// Code size for the trigger
+  uint32_t* pCode;		// The trigger code
+  uint32_t time;		// How often to check the trigger
 
-  UDWORD debugEntries;
+  uint32_t debugEntries;
   SCRIPT_DEBUG* psDebug;
 
   struct TRIGGER_SYMBOL* psNext;
@@ -191,7 +191,7 @@ struct CALLBACK_SYMBOL
   const char* pIdent;	// Callback identifier
   TRIGGER_TYPE type;		// user defined callback id >= TR_CALLBACKSTART
   SCRIPT_FUNC pFunc;		// Pointer to the instinct function
-  UDWORD numParams;	// Number of parameters to the function
+  uint32_t numParams;	// Number of parameters to the function
   INTERP_TYPE aParams[INST_MAXPARAMS];
   // List of parameter types
 };
@@ -200,12 +200,12 @@ struct CALLBACK_SYMBOL
 struct EVENT_SYMBOL
 {
   char* pIdent;	// Event's identifier
-  UDWORD index;		// the events index number
-  UDWORD size;		// Code size for the event
-  UDWORD* pCode;		// Event code
-  SDWORD trigger;	// Index of the event's trigger
+  uint32_t index;		// the events index number
+  uint32_t size;		// Code size for the event
+  uint32_t* pCode;		// Event code
+  int32_t trigger;	// Index of the event's trigger
 
-  UDWORD debugEntries;
+  uint32_t debugEntries;
   SCRIPT_DEBUG* psDebug;
 
   struct EVENT_SYMBOL* psNext;
@@ -230,7 +230,7 @@ extern CONST_SYMBOL* asScrConstantTab;
 extern CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Set the current input buffer for the lexer */
-void scriptSetInputBuffer(const char* pBuffer, UDWORD size);
+void scriptSetInputBuffer(const char* pBuffer, uint32_t size);
 
 /* Set off the scenario file parser */
 #ifdef __cplusplus
@@ -251,13 +251,13 @@ bool scriptLookUpType(char* pIdent, INTERP_TYPE* pType);
 bool scriptAddVariable(VAR_DECL* psStorage, VAR_IDENT_DECL* psVarIdent);
 
 /* Add a new trigger symbol */
-bool scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, UDWORD line);
+bool scriptAddTrigger(const char* pIdent, TRIGGER_DECL* psDecl, uint32_t line);
 
 /* Add a new event symbol */
 bool scriptDeclareEvent(char* pIdent, EVENT_SYMBOL** ppsEvent);
 
 // Add the code to a defined event
-bool scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger);
+bool scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, int32_t trigger);
 
 /* Look up a variable symbol */
 bool scriptLookUpVariable(char* pIdent, VAR_SYMBOL** ppsSym);

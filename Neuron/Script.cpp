@@ -37,7 +37,7 @@ void scriptShutDown(void)
 /* Free a SCRIPT_CODE structure */
 void scriptFreeCode(SCRIPT_CODE* psCode)
 {
-  UDWORD i;
+  uint32_t i;
 
   free(psCode->pCode);
   if (psCode->pTriggerTab)
@@ -75,9 +75,9 @@ void scriptFreeCode(SCRIPT_CODE* psCode)
 }
 
 /* Lookup a script variable */
-bool scriptGetVarIndex(SCRIPT_CODE* psCode, char* pID, UDWORD* pIndex)
+bool scriptGetVarIndex(SCRIPT_CODE* psCode, char* pID, uint32_t* pIndex)
 {
-  UDWORD index;
+  uint32_t index;
 
   if (!psCode->psVarDebug)
     return false;

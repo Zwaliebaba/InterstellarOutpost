@@ -252,13 +252,13 @@ extern int WFont;
 extern int SmallWFont;
 
 /* Which is the currently selected player */
-extern UDWORD selectedPlayer;
+extern uint32_t selectedPlayer;
 
 // The last widget ID from widgRunScreen
-extern UDWORD intLastWidget;
+extern uint32_t intLastWidget;
 
 /* The button ID of the objects stat when the stat screen is displayed */
-extern UDWORD objStatID;
+extern uint32_t objStatID;
 
 /* The flag to specify if the Intelligence screen is up */
 //extern BOOL				intelMapUp;
@@ -268,16 +268,16 @@ extern DROID_TEMPLATE* psCurrTemplate;
 extern DROID_TEMPLATE** apsTemplateList;
 
 //two colours used for drawing the footprint outline for objects in 2D
-extern UDWORD outlineOK;
-extern UDWORD outlineNotOK;
+extern uint32_t outlineOK;
+extern uint32_t outlineNotOK;
 
 //two colours used for drawing the footprint outline for objects in 3D (opaque ARGB)
 #define			outlineOK3D		0xFFFFFFFFu
 #define			outlineNotOK3D	0xFFFF0000u
 
 //value gets set to colour used for drawing
-extern UDWORD outlineColour;
-extern UDWORD outlineColour3D;
+extern uint32_t outlineColour;
+extern uint32_t outlineColour3D;
 
 //Buffer to hold the 3D view for the Intelligence Screen
 extern iSurface* pIntelMapSurface;
@@ -290,7 +290,7 @@ as big as Pie View in Research Msg now*/
 extern iIMDShape* pNewDesignIMD;
 
 extern uint8_t* DisplayBuffer;
-extern SDWORD displayBufferSize;
+extern int32_t displayBufferSize;
 
 extern bool ClosingMessageView;
 extern bool ClosingIntelMap;
@@ -329,10 +329,10 @@ bool intAddReticule(void);
 void intRemoveReticule(void);
 
 /* Set the map view point to the world coordinates x,y */
-void intSetMapPos(UDWORD x, UDWORD y);
+void intSetMapPos(uint32_t x, uint32_t y);
 
 /* Set the map view point to the world coordinates x,y */
-void intSetMapPos(UDWORD x, UDWORD y);
+void intSetMapPos(uint32_t x, uint32_t y);
 
 /* Tell the interface when an object is created
  * - it may have to be added to a screen
@@ -360,14 +360,14 @@ bool intBuildMode(void);
 // add the construction interface if a constructor droid is selected
 void intCommanderSelected(DROID* psDroid);
 
-UWORD numForms(UDWORD total, UDWORD perForm);
+uint16_t numForms(uint32_t total, uint32_t perForm);
 
 //sets up the Intelligence Screen as far as the interface is concerned
 //extern void addIntelScreen(BOOL playImmediate);
 void addIntelScreen(void);
 
 // update shadow...
-void intSetShadowPower(UDWORD quantity);
+void intSetShadowPower(uint32_t quantity);
 
 /* Reset the widget screen to just the reticule */
 void intResetScreen(bool NoAnim);
@@ -391,10 +391,10 @@ ObjectList<STRUCTURE> &interfaceStructList(void);
 void addTransporterInterface(DROID* psSelected, bool onMission);
 
 /*causes a reticule button to start flashing*/
-void flashReticuleButton(UDWORD buttonID);
+void flashReticuleButton(uint32_t buttonID);
 
 // stop a reticule button flashing
-void stopReticuleButtonFlash(UDWORD buttonID);
+void stopReticuleButtonFlash(uint32_t buttonID);
 
 //toggles the Power Bar display on and off
 void togglePowerBar(void);
@@ -406,23 +406,23 @@ void intShowPowerBar(void);
 void forceHidePowerBar(void);
 
 /* Add the Proximity message buttons */
-bool intAddProximityButton(PROXIMITY_DISPLAY* psProxDisp, UDWORD inc);
+bool intAddProximityButton(PROXIMITY_DISPLAY* psProxDisp, uint32_t inc);
 
 /*Remove a Proximity Button - when the message is deleted*/
 void intRemoveProximityButton(PROXIMITY_DISPLAY* psProxDisp);
 
 /* Allows us to fool the widgets with a keypress */
-void setKeyButtonMapping(UDWORD val);
+void setKeyButtonMapping(uint32_t val);
 
 STRUCTURE* intFindAStructure(void);
-STRUCTURE* intGotoNextStructureType(UDWORD structType, bool JumpTo, bool CancelDrive);
-DROID* intGotoNextDroidType(DROID* CurrDroid, UDWORD droidType, bool AllowGroup);
+STRUCTURE* intGotoNextStructureType(uint32_t structType, bool JumpTo, bool CancelDrive);
+DROID* intGotoNextDroidType(DROID* CurrDroid, uint32_t droidType, bool AllowGroup);
 
 /*Checks to see if there are any research topics to do and flashes the button*/
 void intCheckResearchButton(void);
 
 // see if a reticule button is enabled
-bool intCheckReticuleButEnabled(UDWORD id);
+bool intCheckReticuleButEnabled(uint32_t id);
 
 //access function for selected object in the interface
 BASE_OBJECT* getCurrentSelected(void);

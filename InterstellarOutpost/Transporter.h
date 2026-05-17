@@ -26,7 +26,7 @@ bool intAddTransporter(DROID* psSelected, bool offWorld);
 void intRemoveTrans(void);
 void intRemoveTransNoAnim(void);
 /* Process return codes from the Transporter Screen*/
-void intProcessTransporter(UDWORD id);
+void intProcessTransporter(uint32_t id);
 
 /*Adds a droid to the transporter, removing it from the world*/
 void transporterAddDroid(DROID* psTransporter, DROID* psDroidToAdd);
@@ -34,7 +34,7 @@ void transporterAddDroid(DROID* psTransporter, DROID* psDroidToAdd);
 bool checkTransporterSpace(DROID* psTransporter, DROID* psAssigned);
 /*calculates how much space is remaining on the transporter - allows droids to take 
 up different amount depending on their body size - currently all are set to one!*/
-UDWORD calcRemainingCapacity(DROID* psTransporter);
+uint32_t calcRemainingCapacity(DROID* psTransporter);
 
 /*launches the defined transporter to the offworld map*/
 bool launchTransporter(DROID* psTransporter);
@@ -56,7 +56,7 @@ void intRemoveTransporterLaunch(void);
 //process the launch transporter button click
 void processLaunchTransporter(void);
 
-SDWORD bobTransporterHeight(void);
+int32_t bobTransporterHeight(void);
 
 /*This is used to display the transporter button and capacity when at the home base ONLY*/
 bool intAddTransporterLaunch(DROID* psDroid);
@@ -74,13 +74,13 @@ DROID* transporterGetScriptCurrent(void);
 void resetTransporter(DROID* psTransporter);
 
 /* get time transporter launch button was pressed */
-UDWORD transporterGetLaunchTime(void);
+uint32_t transporterGetLaunchTime(void);
 
 /*set the time for the Launch*/
-void transporterSetLaunchTime(UDWORD time);
+void transporterSetLaunchTime(uint32_t time);
 
-void flashMissionButton(UDWORD buttonID);
-void stopMissionButtonFlash(UDWORD buttonID);
+void flashMissionButton(uint32_t buttonID);
+void stopMissionButtonFlash(uint32_t buttonID);
 /*checks the order of the droid to see if its currenly flying*/
 bool transporterFlying(DROID* psTransporter);
 //initialise the flag to indicate the first transporter has arrived - set in startMission()

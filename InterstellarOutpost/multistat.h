@@ -14,13 +14,13 @@ typedef struct
   DWORD wins;
   DWORD loses;
   DWORD totalKills;
-  SDWORD totalScore;
+  int32_t totalScore;
 
   DWORD recentKills;				// score/kills in last game.
-  SDWORD recentScore;
+  int32_t recentScore;
 
   DWORD killsToAdd;					// things to add next time score is updated.
-  SDWORD scoreToAdd;
+  int32_t scoreToAdd;
 } PLAYERSTATS,* LPPLAYERSTATS;
 
 typedef struct
@@ -45,7 +45,7 @@ struct FORCE
 extern FORCE Force;														// the selected force.
 
 //  Force defs.
-bool removeFromForce(UDWORD number);					// remove a droid from force
+bool removeFromForce(uint32_t number);					// remove a droid from force
 bool addToForce(const DROID_TEMPLATE* templ);			// add a droid (templ) to force
 void useTheForce(bool bAddTempl);					// place the force in the game
 bool loadForce(char* name);
@@ -53,10 +53,10 @@ bool loadForce(char* name);
 // stat defs
 SAVEDPLAYERSTATS defaultMultiStats(char* sFName, char* sPlayerName, PLAYERSTATS* playerStats);	// to disk 
 bool loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats);					// form disk
-PLAYERSTATS getMultiStats(UDWORD player, bool bLocal);									// get from net
+PLAYERSTATS getMultiStats(uint32_t player, bool bLocal);									// get from net
 bool setMultiStats(DWORD playerDPID, PLAYERSTATS plStats, bool bLocal);			// send to net.
-void updateMultiStatsDamage(UDWORD attacker, UDWORD defender, UDWORD inflicted);
+void updateMultiStatsDamage(uint32_t attacker, uint32_t defender, uint32_t inflicted);
 void updateMultiStatsGames(void);
 void updateMultiStatsWins(void);
 void updateMultiStatsLoses(void);
-void updateMultiStatsKills(BASE_OBJECT* psKilled, UDWORD player);
+void updateMultiStatsKills(BASE_OBJECT* psKilled, uint32_t player);

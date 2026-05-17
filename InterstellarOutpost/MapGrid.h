@@ -42,7 +42,7 @@ void gridAddObject(BASE_OBJECT* psObj);
 
 // move an object within the grid
 // oldX,oldY are the old position of the object in world coords
-void gridMoveObject(BASE_OBJECT* psObj, SDWORD oldX, SDWORD oldY);
+void gridMoveObject(BASE_OBJECT* psObj, int32_t oldX, int32_t oldY);
 
 // remove an object from the grid system
 void gridRemoveObject(BASE_OBJECT* psObj);
@@ -55,7 +55,7 @@ void gridDisplayCoverage(BASE_OBJECT* psObj);
 
 // initialise the grid system to start iterating through units that
 // could affect a location (x,y in world coords)
-void gridStartIterate(SDWORD x, SDWORD y);
+void gridStartIterate(int32_t x, int32_t y);
 
 // get the next object that could affect a location,
 // should only be called after gridStartIterate

@@ -15,12 +15,12 @@ static bool DIMouseAcquired = false;
 #define DINP_MOUSESCALE		2
 
 // mouse coordinates
-static SDWORD mickeyX, mickeyY, mickeyScale;
+static int32_t mickeyX, mickeyY, mickeyScale;
 
 // Initialize the DXInput system
 
 // Aquire or release input for the mouse
-bool DInpMouseAcc(UDWORD aquireType)
+bool DInpMouseAcc(uint32_t aquireType)
 {
   HRESULT hr;
 
@@ -61,7 +61,7 @@ bool DInpMouseAcc(UDWORD aquireType)
 }
 
 // Get the current state of the mouse
-bool DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons)
+bool DInpGetMouseState(int32_t* pX, int32_t* pY, int32_t* pButtons)
 {
   HRESULT hr;
   DIMOUSESTATE sState;
@@ -83,13 +83,13 @@ bool DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons)
   mickeyX += sState.lX;
   if (mickeyX < 0)
     mickeyX = 0;
-  if (mickeyX >= static_cast<SDWORD>(screenWidth) * mickeyScale)
-    mickeyX = static_cast<SDWORD>(screenWidth) * mickeyScale - 1;
+  if (mickeyX >= static_cast<int32_t>(screenWidth) * mickeyScale)
+    mickeyX = static_cast<int32_t>(screenWidth) * mickeyScale - 1;
   mickeyY += sState.lY;
   if (mickeyY < 0)
     mickeyY = 0;
-  if (mickeyY >= static_cast<SDWORD>(screenHeight) * mickeyScale)
-    mickeyY = static_cast<SDWORD>(screenHeight) * mickeyScale - 1;
+  if (mickeyY >= static_cast<int32_t>(screenHeight) * mickeyScale)
+    mickeyY = static_cast<int32_t>(screenHeight) * mickeyScale - 1;
 
   *pX = mickeyX / mickeyScale;
   *pY = mickeyY / mickeyScale;

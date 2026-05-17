@@ -15,13 +15,13 @@
 struct TEXTURECONTAINER_D3D9
 {
   IDirect3DTexture9* pTexture;
-  UDWORD width;
-  UDWORD height;
+  uint32_t width;
+  uint32_t height;
 };
 
 static TEXTURECONTAINER_D3D9 aTextures[MAX_TEX_PAGES];
 static IDirect3DTexture9* pRadarTexture = nullptr;
-static SDWORD radarTexSize = BIG_TEXTURE_SIZE;
+static int32_t radarTexSize = BIG_TEXTURE_SIZE;
 
 /*
  * Helper to get D3D device from Renderer
@@ -36,11 +36,11 @@ static IDirect3DDevice9* GetD3DDevice()
  *	Local ProtoTypes
  */
 
-static bool dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD height, D3DFORMAT format);
+static bool dtm_CreateTexture(IDirect3DTexture9** ppTexture, int32_t width, int32_t height, D3DFORMAT format);
 static void SetTextureStageStates(void);
-static bool ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height);
+static bool ValidateTextureParams(int32_t index, uint32_t width, uint32_t height);
 
-bool dtm_SetNativeTexturePage(SDWORD index, IDirect3DTexture9* pTexture, UDWORD width, UDWORD height)
+bool dtm_SetNativeTexturePage(int32_t index, IDirect3DTexture9* pTexture, uint32_t width, uint32_t height)
 {
   if (pTexture == nullptr || !ValidateTextureParams(index, width, height))
     return false;
@@ -71,7 +71,7 @@ bool dtm_SetNativeTexturePage(SDWORD index, IDirect3DTexture9* pTexture, UDWORD 
  *
  * Validate texture index and dimensions
  */
-static bool ValidateTextureParams(SDWORD index, UDWORD width, UDWORD height)
+static bool ValidateTextureParams(int32_t index, uint32_t width, uint32_t height)
 {
   if (index < 0 || index >= MAX_TEX_PAGES)
     return false;
@@ -98,7 +98,7 @@ bool dtm_Initialize(void)
   }
 
   /* Clear texture pointers - textures will be created on demand */
-  for (SDWORD i = 0; i < MAX_TEX_PAGES; i++)
+  for (int32_t i = 0; i < MAX_TEX_PAGES; i++)
   {
     aTextures[i].pTexture = nullptr;
     aTextures[i].width = 0;
@@ -121,7 +121,7 @@ bool dtm_Initialize(void)
 bool dtm_ReleaseTextures(void)
 {
   /* Release all texture pages */
-  for (SDWORD i = 0; i < MAX_TEX_PAGES; i++)
+  for (int32_t i = 0; i < MAX_TEX_PAGES; i++)
   {
     RELEASE(aTextures[i].pTexture);
     aTextures[i].width = 0;
@@ -135,7 +135,7 @@ bool dtm_ReleaseTextures(void)
   return true;
 }
 
-bool dtm_ReLoadTexture(SDWORD i)
+bool dtm_ReLoadTexture(int32_t i)
 {
   if (i < 0 || i >= MAX_TEX_PAGES)
     return false;
@@ -148,7 +148,7 @@ bool dtm_ReLoadTexture(SDWORD i)
 
 bool dtm_ReloadAllTextures(void)
 {
-  for (SDWORD i = 0; i < MAX_TEX_PAGES; i++)
+  for (int32_t i = 0; i < MAX_TEX_PAGES; i++)
   {
     if (_TEX_PAGE[i].pNativeTexture != nullptr)
       dtm_SetNativeTexturePage(i, _TEX_PAGE[i].pNativeTexture, _TEX_PAGE[i].width, _TEX_PAGE[i].height);
@@ -170,7 +170,7 @@ bool dtm_RestoreTextures(void)
  * Using CreateTexture directly instead of D3DXCreateTexture to avoid
  * automatic power-of-2 resizing which can break texture coordinate mapping.
  */
-bool dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD height, D3DFORMAT format)
+bool dtm_CreateTexture(IDirect3DTexture9** ppTexture, int32_t width, int32_t height, D3DFORMAT format)
 {
   IDirect3DDevice9* pDevice = GetD3DDevice();
   if (pDevice == nullptr || ppTexture == nullptr)
@@ -196,7 +196,7 @@ bool dtm_CreateTexture(IDirect3DTexture9** ppTexture, SDWORD width, SDWORD heigh
   return true;
 }
 
-void dtm_SetTexturePage(SDWORD i)
+void dtm_SetTexturePage(int32_t i)
 {
   IDirect3DDevice9* pDevice = GetD3DDevice();
   if (pDevice == nullptr)
@@ -264,15 +264,15 @@ bool dtm_LoadRadarSurface(const BYTE* radarBuffer)
   const DWORD* pSrc = reinterpret_cast<const DWORD*>(radarBuffer);
   uint8_t* pDest = static_cast<uint8_t*>(lockedRect.pBits);
 
-  UDWORD copyWidth = (128 < desc.Width) ? 128 : desc.Width;
-  UDWORD copyHeight = (128 < desc.Height) ? 128 : desc.Height;
+  uint32_t copyWidth = (128 < desc.Width) ? 128 : desc.Width;
+  uint32_t copyHeight = (128 < desc.Height) ? 128 : desc.Height;
 
-  for (UDWORD y = 0; y < copyHeight; y++)
+  for (uint32_t y = 0; y < copyHeight; y++)
   {
     DWORD* pDestRow = reinterpret_cast<DWORD*>(pDest + y * lockedRect.Pitch);
     const DWORD* pSrcRow = pSrc + y * 128;  // Radar buffer is 128 pixels wide
 
-    for (UDWORD x = 0; x < copyWidth; x++)
+    for (uint32_t x = 0; x < copyWidth; x++)
     {
       pDestRow[x] = pSrcRow[x];
     }
@@ -282,7 +282,7 @@ bool dtm_LoadRadarSurface(const BYTE* radarBuffer)
   return true;
 }
 
-SDWORD dtm_GetRadarTexImageSize(void)
+int32_t dtm_GetRadarTexImageSize(void)
 {
   return radarTexSize;
 }
@@ -327,7 +327,7 @@ void SetTextureStageStates(void)
 }
 
 /* Accessor functions for texture dimensions */
-UDWORD dtm_GetTextureWidth(SDWORD index)
+uint32_t dtm_GetTextureWidth(int32_t index)
 {
   if (index < 0 || index >= MAX_TEX_PAGES) return 256;
   if (index == 31 && pRadarTexture) return radarTexSize;
@@ -335,7 +335,7 @@ UDWORD dtm_GetTextureWidth(SDWORD index)
   return aTextures[index].width;
 }
 
-UDWORD dtm_GetTextureHeight(SDWORD index)
+uint32_t dtm_GetTextureHeight(int32_t index)
 {
   if (index < 0 || index >= MAX_TEX_PAGES) return 256;
   if (index == 31 && pRadarTexture) return radarTexSize;

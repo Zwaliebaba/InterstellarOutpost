@@ -66,7 +66,7 @@
 
 bool iV_setImagePath(char* path);
 iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd);
-iIMDShape* iV_ProcessBPIE(iIMDShape*, UDWORD size);
+iIMDShape* iV_ProcessBPIE(iIMDShape*, uint32_t size);
 
 void iV_IMDDebug(iIMDShape* s);
 

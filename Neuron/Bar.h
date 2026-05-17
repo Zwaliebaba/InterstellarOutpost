@@ -4,13 +4,13 @@
 
 struct W_BARGRAPH : public WIDGET
 {
-  UWORD barPos;				// Orientation of the bar on the widget
-  UWORD majorSize;			// Percentage of the main bar that is filled
-  UWORD minorSize;			// Percentage of the minor bar if there is one
-  UWORD iRange;				// Maximum range
-  UWORD iValue;				// Current value
-  UDWORD majorCol;			// Colour for the major bar (ARGB)
-  UDWORD minorCol;			// Colour for the minor bar (ARGB)
+  uint16_t barPos;				// Orientation of the bar on the widget
+  uint16_t majorSize;			// Percentage of the main bar that is filled
+  uint16_t minorSize;			// Percentage of the minor bar if there is one
+  uint16_t iRange;				// Maximum range
+  uint16_t iValue;				// Current value
+  uint32_t majorCol;			// Colour for the major bar (ARGB)
+  uint32_t minorCol;			// Colour for the minor bar (ARGB)
   char* pTip;				// The tool tip for the graph
 };
 
@@ -30,10 +30,10 @@ void barGraphHiLite(W_BARGRAPH* psWidget, W_CONTEXT* psContext);
 void barGraphHiLiteLost(W_BARGRAPH* psWidget);
 
 /* The bar graph display function */
-void barGraphDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void barGraphDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 /* The double bar graph display function */
-void barGraphDisplayDouble(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void barGraphDisplayDouble(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 /* The trough bar graph display function */
-void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void barGraphDisplayTrough(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);

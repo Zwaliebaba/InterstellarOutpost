@@ -49,16 +49,16 @@
 /*
  * Global variables
  */
-SDWORD loopPieCount;
-SDWORD loopTileCount;
-SDWORD loopPolyCount;
-SDWORD loopStateChanges;
+int32_t loopPieCount;
+int32_t loopTileCount;
+int32_t loopPolyCount;
+int32_t loopStateChanges;
 /*
  * local variables
  */
 
 static bool paused = false;
-static SDWORD clearCount = 0;
+static int32_t clearCount = 0;
 
 //holds which pause is valid at any one time
 struct PAUSE_STATE
@@ -71,24 +71,24 @@ struct PAUSE_STATE
 };
 
 static PAUSE_STATE pauseState;
-static UDWORD numDroids[MAX_PLAYERS];
-static UDWORD numMissionDroids[MAX_PLAYERS];
-static UDWORD numTransporterDroids[MAX_PLAYERS];
-static UDWORD numCommandDroids[MAX_PLAYERS];
-static UDWORD numConstructorDroids[MAX_PLAYERS];
+static uint32_t numDroids[MAX_PLAYERS];
+static uint32_t numMissionDroids[MAX_PLAYERS];
+static uint32_t numTransporterDroids[MAX_PLAYERS];
+static uint32_t numCommandDroids[MAX_PLAYERS];
+static uint32_t numConstructorDroids[MAX_PLAYERS];
 // flag to signal a quick exit from the game
 static bool fastExit;
-static SDWORD videoMode;
+static int32_t videoMode;
 
-static SDWORD g_iGlobalVol;
+static int32_t g_iGlobalVol;
 
 LOOP_MISSION_STATE loopMissionState = LMS_NORMAL;
 
 // this is set by scrStartMission to say what type of new level is to be started
-SDWORD nextMissionType = LDS_NONE;//MISSION_NONE;
+int32_t nextMissionType = LDS_NONE;//MISSION_NONE;
 
 /* Force 3D display */
-UDWORD mcTime;
+uint32_t mcTime;
 bool display3D = true;
 extern bool godMode;
 
@@ -105,7 +105,7 @@ void loopFastExit(void) { fastExit = true; }
 /* The main game loop */
 GAMECODE gameLoop(void)
 {
-  UDWORD i, widgval;
+  uint32_t i, widgval;
   bool quitting = false;
   INT_RETVAL intRetVal;
   ClearMode clearMode;
@@ -551,17 +551,17 @@ void setAllPauseStates(bool state)
   setConsolePause(state);
 }
 
-UDWORD getNumDroids(UDWORD player) { return (numDroids[player]); }
+uint32_t getNumDroids(uint32_t player) { return (numDroids[player]); }
 
-UDWORD getNumTransporterDroids(UDWORD player) { return (numTransporterDroids[player]); }
+uint32_t getNumTransporterDroids(uint32_t player) { return (numTransporterDroids[player]); }
 
-UDWORD getNumMissionDroids(UDWORD player) { return (numMissionDroids[player]); }
+uint32_t getNumMissionDroids(uint32_t player) { return (numMissionDroids[player]); }
 
-UDWORD getNumCommandDroids(UDWORD player) { return numCommandDroids[player]; }
+uint32_t getNumCommandDroids(uint32_t player) { return numCommandDroids[player]; }
 
-UDWORD getNumConstructorDroids(UDWORD player) { return numConstructorDroids[player]; }
+uint32_t getNumConstructorDroids(uint32_t player) { return numConstructorDroids[player]; }
 
 // increase the droid counts - used by update factory to keep the counts in sync
-void incNumDroids(UDWORD player) { numDroids[player] += 1; }
-void incNumCommandDroids(UDWORD player) { numCommandDroids[player] += 1; }
-void incNumConstructorDroids(UDWORD player) { numConstructorDroids[player] += 1; }
+void incNumDroids(uint32_t player) { numDroids[player] += 1; }
+void incNumCommandDroids(uint32_t player) { numCommandDroids[player] += 1; }
+void incNumConstructorDroids(uint32_t player) { numConstructorDroids[player] += 1; }

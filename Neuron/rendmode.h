@@ -58,4 +58,4 @@ iSurface* iV_SurfaceCreate(uint32 flags, int width, int height, int xp, int yp, 
 #define TRANS_GREY	1
 
 void iV_DrawMousePointer(int x, int y);
-void iV_SetMousePointer(IMAGEFILE* ImageFile, UWORD ImageID);
+void iV_SetMousePointer(IMAGEFILE* ImageFile, uint16_t ImageID);

@@ -35,4 +35,4 @@ void* queue_GetHead(QUEUE* pQueue);
 void* queue_GetNext(QUEUE* pQueue);
 bool queue_RemoveCurrent(QUEUE* pQueue);
 bool queue_RemoveNode(QUEUE* pQueue, QUEUE_NODE* psNode);
-SDWORD queue_GetFreeElements(QUEUE* pQueue);
+int32_t queue_GetFreeElements(QUEUE* pQueue);

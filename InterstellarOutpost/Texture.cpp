@@ -8,12 +8,12 @@
 
 TILE_TEX_INFO tileTexInfo[MAX_TILES];
 
-UDWORD getTileXIndex(UDWORD tileNumber)
+uint32_t getTileXIndex(uint32_t tileNumber)
 {
   return tileNumber % TILES_PER_ROW;
 }
 
-UDWORD getTileYIndex(UDWORD tileNumber)
+uint32_t getTileYIndex(uint32_t tileNumber)
 {
   return tileNumber / TILES_PER_ROW;
 }
@@ -21,7 +21,7 @@ UDWORD getTileYIndex(UDWORD tileNumber)
 void buildTileIndexes(void)
 {
   // texPage is overridden by the DDS loader after this call.
-  for (UDWORD i = 0; i < MAX_TILES; i++)
+  for (uint32_t i = 0; i < MAX_TILES; i++)
   {
     tileTexInfo[i].xOffset = getTileXIndex(i);
     tileTexInfo[i].yOffset = getTileYIndex(i);

@@ -16,7 +16,7 @@ extern bool frontendInitialized;
 extern bool reInit;
 extern bool bDisableLobby;
 
-UDWORD GetGameMode(void);
-void SetGameMode(UDWORD status);
+uint32_t GetGameMode(void);
+void SetGameMode(uint32_t status);
 
 #endif

@@ -13,7 +13,6 @@
 #define _treap_h
 
 #include "LegacyDebug.h"
-#include "types.h"
 #include <cstdint>
 
 /* Turn on and off the treap debugging */
@@ -28,7 +27,7 @@
  *         1 for more
  *         0 for equal
  */
-using TREAP_CMP = SDWORD(*)(uintptr_t key1, uintptr_t key2);
+using TREAP_CMP = int32_t(*)(uintptr_t key1, uintptr_t key2);
 
 /* The basic elements in the treap node.
  * These are done as macros so that the memory system
@@ -36,14 +35,14 @@ using TREAP_CMP = SDWORD(*)(uintptr_t key1, uintptr_t key2);
  */
 #define TREAP_NODE_BASE \
 	uintptr_t			key;				/* The key to sort the node on */ \
-	UDWORD				priority;			/* Treap priority */ \
+	uint32_t				priority;			/* Treap priority */ \
 	void				*pObj;				/* The object stored in the treap */ \
 	struct TREAP_NODE	*psLeft, *psRight	/* The sub trees */
 
 /* The debug info */
 #define TREAP_NODE_DEBUG \
 	const char* pFile;	/* file the node was created in */ \
-	SDWORD				line	/* line the node was created at */
+	int32_t				line	/* line the node was created at */
 
 struct TREAP_NODE
 {
@@ -64,7 +63,7 @@ struct TREAP
 /*      These should not be called directly - use the macros below                      */
 
 /* Store the location in C code at which a call to the heap was made */
-void treapSetCallPos(const char* pFileName, SDWORD lineNumber);
+void treapSetCallPos(const char* pFileName, int32_t lineNumber);
 
 /* Function type for object equality */
 //typedef BOOL (*TREAP_EQUAL)(void *pObj1, void *pObj2);
@@ -74,7 +73,7 @@ void treapSetCallPos(const char* pFileName, SDWORD lineNumber);
  * Initial number of nodes to allocate
  * Number of additional nodes to allocate when extending
  */
-bool treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext);
+bool treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, uint32_t init, uint32_t ext);
 
 /* Add an object to a treap
  */
@@ -105,7 +104,7 @@ void* treapGetSmallest(TREAP* psTreap);
 /*                            Comparison Functions                                      */
 
 /* A useful comparison function - keys are string pointers */
-SDWORD treapStringCmp(uintptr_t key1, uintptr_t key2);
+int32_t treapStringCmp(uintptr_t key1, uintptr_t key2);
 
 /****************************************************************************************/
 /*                            Macro definitions                                         */

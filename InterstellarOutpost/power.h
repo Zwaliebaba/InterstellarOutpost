@@ -19,9 +19,9 @@ struct PLAYER_POWER
   /* what the initial power level is - set 
 									    in script not sure if will need it, but 
 									    keeping for now*/
-  UDWORD currentPower;		    /* the current amount of power avaialble 
+  uint32_t currentPower;		    /* the current amount of power avaialble 
 									    to the player*/
-  UDWORD extractedPower;		    /* the power extracted but not converted */
+  uint32_t extractedPower;		    /* the power extracted but not converted */
   BASE_OBJECT* psLastPowered;	/*the last object that received power 
 									    before it ran out*/
 };
@@ -36,37 +36,37 @@ void clearPlayerPower(void);
 //extern initPlayerPower(void);
 
 /*reset the power levels when a power_gen or resource_extractor is destroyed */
-bool resetPlayerPower(UDWORD player, STRUCTURE* psStruct);
+bool resetPlayerPower(uint32_t player, STRUCTURE* psStruct);
 
 /*Free the space used for playerPower */
 void releasePlayerPower(void);
 
 /*check the available power*/
-bool checkPower(UDWORD player, UDWORD quantity, bool playAudio);
+bool checkPower(uint32_t player, uint32_t quantity, bool playAudio);
 
 /*subtract the power required */
-bool usePower(UDWORD player, UDWORD quantity);
+bool usePower(uint32_t player, uint32_t quantity);
 
 //return the power when a structure/droid is deliberately destroyed
-void addPower(UDWORD player, UDWORD quantity);
+void addPower(uint32_t player, uint32_t quantity);
 
 /* Each Resource Extractor yields EXTRACT_POINTS per second until there are none
    left in the resource. */
 //extern void updateExtractedPower(STRUCTURE	*psBuilding);
-UDWORD updateExtractedPower(STRUCTURE* psBuilding);
+uint32_t updateExtractedPower(STRUCTURE* psBuilding);
 
 /* Update current power based on what was extracted during the last cycle and 
    what Power Generators exist */
-void updatePlayerPower(UDWORD player);
+void updatePlayerPower(uint32_t player);
 
 // used in multiplayer to force power levels.
-void setPower(UDWORD player, UDWORD avail);
+void setPower(uint32_t player, uint32_t avail);
 
 /*resets the power levels for all players when power is turned back on*/
 void powerCalc(bool on);
 
 /*sets the initial value for the power*/
-void setPlayerPower(UDWORD power, UDWORD player);
+void setPlayerPower(uint32_t power, uint32_t player);
 
 /*Temp function to give all players some power when a new game has been loaded*/
 void newGameInitPower(void);

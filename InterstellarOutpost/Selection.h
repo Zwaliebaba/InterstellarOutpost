@@ -22,15 +22,15 @@ using SELECTIONTYPE = enum _selectiontype
 
 // ---------------------------------------------------------------------
 // EXTERNALLY REFERENCED FUNCTIONS
-UDWORD selDroidSelection(UDWORD player, SELECTION_CLASS droidClass, SELECTIONTYPE droidType, bool bOnScreen);
-UDWORD selDroidDeselect(UDWORD player);
-UDWORD selNumSelected(UDWORD player);
+uint32_t selDroidSelection(uint32_t player, SELECTION_CLASS droidClass, SELECTIONTYPE droidType, bool bOnScreen);
+uint32_t selDroidDeselect(uint32_t player);
+uint32_t selNumSelected(uint32_t player);
 void selNextRepairUnit(void);
 void selNextUnassignedUnit(void);
-void selNextSpecifiedBuilding(UDWORD structType);
-void selNextSpecifiedUnit(UDWORD unitType);
+void selNextSpecifiedBuilding(uint32_t structType);
+void selNextSpecifiedUnit(uint32_t unitType);
 // select the n'th command droid
-void selCommander(SDWORD n);
+void selCommander(int32_t n);
 
 // ---------------------------------------------------------------------
 

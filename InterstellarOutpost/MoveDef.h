@@ -21,8 +21,8 @@ struct MOVE_CONTROL
   // When initialised list is terminated by (0xffff,0xffff)
   // Values prefixed by 0x8000 are pixel coordinates instead of
   // block coordinates
-  SDWORD DestinationX;				// DestinationX,Y should match objects current X,Y
-  SDWORD DestinationY;				//		location for this movement to be complete.
+  int32_t DestinationX;				// DestinationX,Y should match objects current X,Y
+  int32_t DestinationY;				//		location for this movement to be complete.
   //   	UDWORD	Direction3D;				// *** not necessary
   //	UDWORD	TargetDir;					// *** not necessary Direction the object should be facing
   //	SDWORD	Gradient;					// Gradient of line
@@ -32,29 +32,29 @@ struct MOVE_CONTROL
   //	SDWORD	YStep;						// Adjustment to the characters Y position each movement
   //	SDWORD	DestPixelX;					// Pixel coordinate destination for pixel movement (NOT the final X)
   //	SDWORD	DestPixelY;					// Pixel coordiante destination for pixel movement (NOT the final Y)
-  SDWORD srcX, srcY, targetX, targetY;
+  int32_t srcX, srcY, targetX, targetY;
 
   /* Stuff for John's movement update */
   FRACT fx, fy;						// droid location as a fract
   //	FRACT	dx,dy;						// x and y change for current direction
   // NOTE: this is supposed to replace Speed
   FRACT speed;						// Speed of motion
-  SWORD boundX, boundY;				// Vector for the end of path boundary
-  SWORD dir;						// direction of motion (not the direction the droid is facing)
+  int16_t boundX, boundY;				// Vector for the end of path boundary
+  int16_t dir;						// direction of motion (not the direction the droid is facing)
 
-  SWORD bumpDir;					// direction at last bump
-  UDWORD bumpTime;					// time of first bump with something
-  UWORD lastBump;					// time of last bump with a droid - relative to bumpTime
-  UWORD pauseTime;					// when MOVEPAUSE started - relative to bumpTime
-  UWORD bumpX, bumpY;				// position of last bump
+  int16_t bumpDir;					// direction at last bump
+  uint32_t bumpTime;					// time of first bump with something
+  uint16_t lastBump;					// time of last bump with a droid - relative to bumpTime
+  uint16_t pauseTime;					// when MOVEPAUSE started - relative to bumpTime
+  uint16_t bumpX, bumpY;				// position of last bump
 
-  UDWORD shuffleStart;				// when a shuffle started
+  uint32_t shuffleStart;				// when a shuffle started
 
   struct FORMATION* psFormation;			// formation the droid is currently a member of
 
   /* vtol movement - GJ */
-  SWORD iVertSpeed;
-  UWORD iAttackRuns;
+  int16_t iVertSpeed;
+  uint16_t iAttackRuns;
 
   // added for vtol movement
   FRACT fz;

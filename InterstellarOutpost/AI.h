@@ -23,7 +23,7 @@
 extern uint8_t alliances[MAX_PLAYERS][MAX_PLAYERS];
 
 /* Check no alliance has formed*/
-bool aiCheckAlliances(UDWORD s1, UDWORD s2);
+bool aiCheckAlliances(uint32_t s1, uint32_t s2);
 
 /* Initialize the AI system */
 bool aiInitialize(void);

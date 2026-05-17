@@ -9,7 +9,7 @@
 #define INTERP_MAXINSTRUCTIONS		100000
 
 /* The size of each opcode */
-SDWORD aOpSize[] = {
+int32_t aOpSize[] = {
   2,	// OP_PUSH | type, value
   2,	// OP_PUSHREF | type, value
   1,	// OP_POP
@@ -84,7 +84,7 @@ bool interpTrace;
 bool interpProcessorActive(void) { return bInterpRunning; }
 
 /* Find the value store for a global variable */
-__inline INTERP_VAL* interpGetVarData(VAL_CHUNK* psGlobals, UDWORD index)
+__inline INTERP_VAL* interpGetVarData(VAL_CHUNK* psGlobals, uint32_t index)
 {
   VAL_CHUNK* psChunk = psGlobals;
   while (index >= CONTEXT_VALS)
@@ -97,17 +97,17 @@ __inline INTERP_VAL* interpGetVarData(VAL_CHUNK* psGlobals, UDWORD index)
 }
 
 // get the array data for an array operation
-bool interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psProg, INTERP_VAL** ppsVal)
+bool interpGetArrayVarData(uint32_t** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psProg, INTERP_VAL** ppsVal)
 {
-  SDWORD i, vals[VAR_MAX_DIMENSIONS];
-  SDWORD val;//, elementDWords;
-  UDWORD* ip = *pip;
+  int32_t i, vals[VAR_MAX_DIMENSIONS];
+  int32_t val;//, elementDWords;
+  uint32_t* ip = *pip;
 
   // get the base index of the array
-  UDWORD base = (*ip) & ARRAY_BASE_MASK;
+  uint32_t base = (*ip) & ARRAY_BASE_MASK;
 
   // get the number of dimensions
-  SDWORD dimensions = ((*ip) & ARRAY_DIMENSION_MASK) >> ARRAY_DIMENSION_SHIFT;
+  int32_t dimensions = ((*ip) & ARRAY_DIMENSION_MASK) >> ARRAY_DIMENSION_SHIFT;
 
   if (base >= psProg->numArrays)
   {
@@ -131,8 +131,8 @@ bool interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
     }*/
 
   // calculate the index of the array element
-  SDWORD size = 1;
-  UDWORD index = 0;
+  int32_t size = 1;
+  uint32_t index = 0;
   for (i = dimensions - 1; i >= 0; i -= 1)
   {
     if (!stackPopParams(1, VAL_INT, &val))
@@ -186,11 +186,11 @@ bool interpInitialize(void)
 }
 
 /* Run a compiled script */
-bool interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD index, UDWORD offset)
+bool interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, uint32_t index, uint32_t offset)
 {
-  UDWORD* ip, data;
+  uint32_t* ip, data;
   INTERP_VAL sVal,* psVar;
-  UDWORD* pCodeStart,* pCodeEnd,* pCodeBase;
+  uint32_t* pCodeStart,* pCodeEnd,* pCodeBase;
   SCRIPT_FUNC scriptFunc;
   SCRIPT_VARFUNC scriptVarFunc;
 
@@ -211,7 +211,7 @@ bool interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
   interpTrace = false;
 
   /* Get the global variables */
-  UDWORD numGlobals = psProg->numGlobals;
+  uint32_t numGlobals = psProg->numGlobals;
   VAL_CHUNK* psGlobals = psContext->psGlobals;
 
   // Find the code range
@@ -241,8 +241,8 @@ bool interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
 
   // Get the first opcode
   ip = pCodeStart;
-  UDWORD opcode = (*ip) >> OPCODE_SHIFT;
-  SDWORD instructionCount = 0;
+  uint32_t opcode = (*ip) >> OPCODE_SHIFT;
+  int32_t instructionCount = 0;
 
   // Run the code
   while (ip < pCodeEnd)// && opcode != OP_EXIT)
@@ -262,7 +262,7 @@ bool interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
         // The type of the value is stored in with the opcode
         sVal.type = static_cast<INTERP_TYPE>((*ip) & OPCODE_DATAMASK);
       // Copy the data as a DWORD
-        sVal.v.ival = static_cast<SDWORD>(*(ip + 1));
+        sVal.v.ival = static_cast<int32_t>(*(ip + 1));
         TRCPRINTF(("PUSH        "));
         TRCPRINTVAL(&sVal);
         TRCPRINTF(("\n"));
@@ -343,14 +343,14 @@ bool interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
         if (!stackPopType(psVar))
           goto exit_with_error;
         break;
-      case OP_JUMPFALSE: TRCPRINTF(("JUMPFALSE   %d (%d)", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data)));
+      case OP_JUMPFALSE: TRCPRINTF(("JUMPFALSE   %d (%d)", static_cast<int16_t>(data), ip - psProg->pCode + static_cast<int16_t>(data)));
         if (!stackPop(&sVal))
           goto exit_with_error;
         if (!sVal.v.bval)
         {
           // Do the jump
           TRCPRINTF((" - done -\n"));
-          ip += static_cast<SWORD>(data);
+          ip += static_cast<int16_t>(data);
           if (ip < pCodeStart || ip > pCodeEnd)
           {
             Fatal("interpRunScript: jump out of range");
@@ -362,9 +362,9 @@ bool interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
           ip += aOpSize[opcode];
         }
         break;
-      case OP_JUMP: TRCPRINTF(("JUMP        %d (%d)\n", static_cast<SWORD>(data), ip - psProg->pCode + static_cast<SWORD>(data)));
+      case OP_JUMP: TRCPRINTF(("JUMP        %d (%d)\n", static_cast<int16_t>(data), ip - psProg->pCode + static_cast<int16_t>(data)));
       // Do the jump
-        ip += static_cast<SWORD>(data);
+        ip += static_cast<int16_t>(data);
         if (ip < pCodeStart || ip > pCodeEnd)
         {
           Fatal("interpRunScript: jump out of range");
@@ -419,7 +419,7 @@ void scriptSetTypeEquiv(TYPE_EQUIV* psTypeTab)
 {
 #ifdef _DEBUG
 
-  for (SDWORD i = 0; psTypeTab[i].base != 0; i++)
+  for (int32_t i = 0; psTypeTab[i].base != 0; i++)
     ASSERT_TEXT(psTypeTab[i].base >= VAL_USERTYPESTART, "scriptSetTypeEquiv: can only set type equivalence for user types");
 #endif
 
@@ -448,9 +448,9 @@ bool interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from)
   if (to == from)
     return true;
   if (asInterpTypeEquiv)
-    for (SDWORD i = 0; asInterpTypeEquiv[i].base != 0; i++)
+    for (int32_t i = 0; asInterpTypeEquiv[i].base != 0; i++)
       if (asInterpTypeEquiv[i].base == to)
-        for (SDWORD j = 0; j < asInterpTypeEquiv[i].numEquiv; j++)
+        for (int32_t j = 0; j < asInterpTypeEquiv[i].numEquiv; j++)
           if (asInterpTypeEquiv[i].aEquivTypes[j] == from)
             return true;
 

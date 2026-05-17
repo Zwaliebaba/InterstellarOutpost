@@ -23,11 +23,11 @@ char aResDir[FILE_MAXCHAR];
 char aCurrResDir[FILE_MAXCHAR];
 
 // the current resource block ID
-static SDWORD resBlockID;
+static int32_t resBlockID;
 
 // buffer to load file data into
 static uint8_t* pFileBuffer = nullptr;
-static SDWORD fileBufferSize = 0;
+static int32_t fileBufferSize = 0;
 
 void ResetResourceFile(void);
 
@@ -77,10 +77,10 @@ void resShutDown(void)
 void resSetBaseDir(char* pResDir) { strncpy(aResDir, pResDir, FILE_MAXCHAR - 1); }
 
 /* Parse the res file */
-bool resLoad(const char* pResFile, SDWORD blockID, uint8_t* pLoadBuffer, SDWORD bufferSize)
+bool resLoad(const char* pResFile, int32_t blockID, uint8_t* pLoadBuffer, int32_t bufferSize)
 {
   uint8_t* pBuffer;
-  UDWORD size;
+  uint32_t size;
 
   strcpy(aCurrResDir, aResDir);
 
@@ -197,16 +197,16 @@ void SetLastResourceFilename(const char* pName)
   LastResourceFilename[FILE_MAXCHAR - 1] = 0;
 }
 
-static UDWORD LastHashName;
+static uint32_t LastHashName;
 
 // Returns the filename of the last resource file loaded
-UDWORD GetLastHashName(void) { return (LastHashName); }
+uint32_t GetLastHashName(void) { return (LastHashName); }
 
 // Set the resource name of the last resource file loaded
-void SetLastHashName(UDWORD HashName) { LastHashName = HashName; }
+void SetLastHashName(uint32_t HashName) { LastHashName = HashName; }
 
 // load a file from disk into a fixed memory buffer
-bool resLoadFromDisk(char* pFileName, uint8_t** ppBuffer, UDWORD* pSize)
+bool resLoadFromDisk(char* pFileName, uint8_t** ppBuffer, uint32_t* pSize)
 {
   DWORD bytesRead;
 
@@ -222,7 +222,7 @@ bool resLoadFromDisk(char* pFileName, uint8_t** ppBuffer, UDWORD* pSize)
 
   // get the size of the file
   *pSize = GetFileSize(hFile, nullptr);
-  if (*pSize >= static_cast<UDWORD>(fileBufferSize))
+  if (*pSize >= static_cast<uint32_t>(fileBufferSize))
   {
     Fatal("file too big !!:{} size {}n", pFileName, *pSize);
   }
@@ -248,7 +248,7 @@ bool resLoadFromDisk(char* pFileName, uint8_t** ppBuffer, UDWORD* pSize)
 struct RESOURCEFILE
 {
   uint8_t* pBuffer;	// a pointer to the data
-  UDWORD size;	// number of bytes
+  uint32_t size;	// number of bytes
   uint8_t type;	// what type of resource is it
 };
 
@@ -262,14 +262,14 @@ static RESOURCEFILE LoadedResourceFiles[MAXLOADEDRESOURCES];
 // Clear out the resource list ... needs to be called during init.
 void ResetResourceFile(void)
 {
-  for (UWORD i = 0; i < MAXLOADEDRESOURCES; i++)
+  for (uint16_t i = 0; i < MAXLOADEDRESOURCES; i++)
     LoadedResourceFiles[i].type = RESFILETYPE_EMPTY;
 }
 
 // Returns an empty resource entry or -1 if none exsist
-SDWORD FindEmptyResourceFile(void)
+int32_t FindEmptyResourceFile(void)
 {
-  for (UWORD i = 0; i < MAXLOADEDRESOURCES; i++)
+  for (uint16_t i = 0; i < MAXLOADEDRESOURCES; i++)
     if (LoadedResourceFiles[i].type == RESFILETYPE_EMPTY)
       return (i);
   return (-1);			// ERROR
@@ -278,10 +278,10 @@ SDWORD FindEmptyResourceFile(void)
 // Get a resource data file ... either loads it or just returns a pointer
 bool RetreiveResourceFile(char* ResourceName, RESOURCEFILE** NewResource)
 {
-  UDWORD size;
+  uint32_t size;
   uint8_t* pBuffer;
 
-  SDWORD ResID = FindEmptyResourceFile();
+  int32_t ResID = FindEmptyResourceFile();
   if (ResID == -1)
     return (false);		// all resource files are full
 
@@ -334,12 +334,12 @@ void FreeResourceFile(RESOURCEFILE* OldResource)
 #define MAXBINTYPENAME (6)	// Max number of letters that the type of name can be binary (i.e. SCRIPT = 6)
 #define MAXBINTYPES (4)		// only four different types supported
 char BinaryTypeNames[MAXBINTYPES][MAXBINTYPENAME + 1];
-UDWORD BinaryResourceTypeCount = 0;
+uint32_t BinaryResourceTypeCount = 0;
 
 // Clear out the table of resource types that are stored as binary
 void ResetBinaryResourceTypeCount(void) { BinaryResourceTypeCount = 0; }
 
-void resDataInit(RES_DATA* psRes, const char* DebugName, UDWORD DataIDHash, void* pData, UDWORD BlockID)
+void resDataInit(RES_DATA* psRes, const char* DebugName, uint32_t DataIDHash, void* pData, uint32_t BlockID)
 {
 
   psRes->pData = pData;
@@ -371,7 +371,7 @@ bool resLoadFile(const char* pType, char* pFile)
 
   if (loadresource == true)
   {
-    UDWORD HashedType = HashString(pType);
+    uint32_t HashedType = HashString(pType);
 
     for (psT = psResTypes; resValidType(psT); psT = resNextType(psT))
       if (psT->HashedType == HashedType)
@@ -383,7 +383,7 @@ bool resLoadFile(const char* pType, char* pFile)
       return false;
     }
 
-    UDWORD HashedName = HashStringIgnoreCase(pFile);
+    uint32_t HashedName = HashStringIgnoreCase(pFile);
     for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
       if (psRes->HashedID == HashedName)
       {
@@ -402,7 +402,7 @@ bool resLoadFile(const char* pType, char* pFile)
     strcpy(aFileName, aCurrResDir);
 
     // Check to see if it's a type of file that is stored as BINARY , if it is then add .bin to the directory name
-    for (UDWORD BinaryType = 0; BinaryType < BinaryResourceTypeCount; BinaryType++)
+    for (uint32_t BinaryType = 0; BinaryType < BinaryResourceTypeCount; BinaryType++)
       if (strcmp(pType, BinaryTypeNames[BinaryType]) == 0)
       {
         aFileName[strlen(aFileName) - 1] = 0;	// shorten string by 1 character to remove slash
@@ -472,13 +472,13 @@ bool resLoadFile(const char* pType, char* pFile)
 #endif	// ifndef FINALBUILD
 
 /* Return the resource for a type and hashedname */
-void* resGetDataFromHash(const char* pType, UDWORD HashedID)
+void* resGetDataFromHash(const char* pType, uint32_t HashedID)
 {
   RES_TYPE* psT;
   RES_DATA* psRes;
   // Find the correct type
 
-  UDWORD HashedType = HashString(pType);	// la da la
+  uint32_t HashedType = HashString(pType);	// la da la
 
   for (psT = psResTypes; resValidType(psT); psT = resNextType(psT))
     if (psT->HashedType == HashedType)
@@ -512,7 +512,7 @@ void* resGetData(const char* pType, const char* pID)
   RES_DATA* psRes;
   // Find the correct type
 
-  UDWORD HashedType = HashString(pType);	// la da la
+  uint32_t HashedType = HashString(pType);	// la da la
 
   for (psT = psResTypes; resValidType(psT); psT = resNextType(psT))
     if (psT->HashedType == HashedType)
@@ -522,7 +522,7 @@ void* resGetData(const char* pType, const char* pID)
     Fatal("resGetData: Unknown type: %s", pType);
   }
 
-  UDWORD HashedID = HashStringIgnoreCase(pID);
+  uint32_t HashedID = HashStringIgnoreCase(pID);
   for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
     if (psRes->HashedID == HashedID)
       /* We found it */
@@ -541,13 +541,13 @@ void* resGetData(const char* pType, const char* pID)
   return resGetResDataPointer(psRes);
 }
 
-bool resGetHashfromData(const char* pType, void* pData, UDWORD* pHash)
+bool resGetHashfromData(const char* pType, void* pData, uint32_t* pHash)
 {
   RES_TYPE* psT;
   RES_DATA* psRes;
 
   // Find the correct type
-  UDWORD HashedType = HashString(pType);
+  uint32_t HashedType = HashString(pType);
 
   for (psT = psResTypes; resValidType(psT); psT = resNextType(psT))
     if (psT->HashedType == HashedType)
@@ -580,7 +580,7 @@ bool resPresent(const char* pType, const char* pID)
   RES_DATA* psRes;
 
   // Find the correct type
-  UDWORD HashedType = HashString(pType);
+  uint32_t HashedType = HashString(pType);
 
   for (psT = psResTypes; resValidType(psT); psT = resNextType(psT))
     if (psT->HashedType == HashedType)
@@ -590,7 +590,7 @@ bool resPresent(const char* pType, const char* pID)
   if (psT == nullptr)
     return false;
 
-  UDWORD HashedID = HashStringIgnoreCase(pID);
+  uint32_t HashedID = HashStringIgnoreCase(pID);
   for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
     if (psRes->HashedID == HashedID)
       /* We found it */
@@ -634,7 +634,7 @@ void resReleaseAll(void)
 }
 
 // release the data for a particular block ID
-void resReleaseBlockData(SDWORD blockID)
+void resReleaseBlockData(int32_t blockID)
 {
   RES_TYPE* psNT;
   RES_DATA* psNRes;
@@ -710,7 +710,7 @@ void resReleaseAllData(void)
 
 #ifndef FINALBUILD	// don't allow wrfs in final build
 
-bool LoadWRF(const char* pResFile, uint8_t** pBuffer, UDWORD* size)
+bool LoadWRF(const char* pResFile, uint8_t** pBuffer, uint32_t* size)
 {
   return (loadFile2(pResFile, pBuffer, size,true));		// on the PC (and now the PSX) we just allocate the memory 
 }

@@ -55,11 +55,11 @@ void runLimitScreen(void);
 void applyLimitSet(void);
 void createLimitSet(void);
 
-void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void displayStructureBar(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 // ////////////////////////////////////////////////////////////////////////////
 
-bool useStruct(UDWORD count, UDWORD i)
+bool useStruct(uint32_t count, uint32_t i)
 {
   //	STRUCTURE_STATS	*pStat = asStructureStats+i;
 
@@ -78,8 +78,8 @@ bool startLimitScreen(void)
 {
   W_FORMINIT sButInit;
   W_FORMINIT sFormInit;
-  UDWORD numButtons = 0;
-  UDWORD i;
+  uint32_t numButtons = 0;
+  uint32_t i;
 
   addBackdrop();											//background
 
@@ -208,12 +208,12 @@ void runLimitScreen(void)
 {
   frontendMultiMessages();							// network stuff.
 
-  UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
+  uint32_t id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
   // sliders 
   if ((id > IDLIMITS_ENTRIES_START) && (id < IDLIMITS_ENTRIES_END))
   {
-    UDWORD statid = (UDWORD)widgGetFromID(psWScreen, id - 1)->pUserData;
+    uint32_t statid = (uint32_t)widgGetFromID(psWScreen, id - 1)->pUserData;
     if (statid)
       asStructLimits[0][statid].limit = static_cast<uint8_t>(((W_SLIDER*)(widgGetFromID(psWScreen, id)))->pos);
   }
@@ -252,7 +252,7 @@ void runLimitScreen(void)
 // ////////////////////////////////////////////////////////////////////////////
 void createLimitSet(void)
 {
-  UDWORD i;
+  uint32_t i;
 
   if (ingame.numStructureLimits)									// free the old set if required.
   {
@@ -260,20 +260,20 @@ void createLimitSet(void)
     free(ingame.pStructureLimits);
   }
 
-  UDWORD numchanges = 0;													// count number of changes
+  uint32_t numchanges = 0;													// count number of changes
   for (i = 0; i < numStructureStats; i++)
     if (asStructLimits[0][i].limit != LOTS_OF)
       numchanges++;
 
   //close your eyes now
-  void* pChanges = malloc(numchanges*(sizeof(UDWORD)+sizeof(uint8_t)));	// allocate some mem for this.
+  void* pChanges = malloc(numchanges*(sizeof(uint32_t)+sizeof(uint8_t)));	// allocate some mem for this.
   auto pEntry = static_cast<uint8_t*>(pChanges);
 
   for (i = 0; i < numStructureStats; i++)								// prepare chunk.
     if (asStructLimits[0][i].limit != LOTS_OF)
     {
-      memcpy(pEntry, &i, sizeof(UDWORD));
-      pEntry += sizeof(UDWORD);
+      memcpy(pEntry, &i, sizeof(uint32_t));
+      pEntry += sizeof(uint32_t);
       memcpy(pEntry, &asStructLimits[0][i].limit, sizeof(uint8_t));
       pEntry += sizeof(uint8_t);
     }
@@ -289,7 +289,7 @@ void createLimitSet(void)
 void applyLimitSet(void)
 {
   uint8_t val;
-  UDWORD id;
+  uint32_t id;
 
   if (ingame.numStructureLimits == 0)
     return;
@@ -297,10 +297,10 @@ void applyLimitSet(void)
   // get the limits
   // decode and apply
   uint8_t* pEntry = ingame.pStructureLimits;
-  for (UDWORD i = 0; i < ingame.numStructureLimits; i++)								// prepare chunk.
+  for (uint32_t i = 0; i < ingame.numStructureLimits; i++)								// prepare chunk.
   {
-    memcpy(&id, pEntry, sizeof(UDWORD));
-    pEntry += sizeof(UDWORD);
+    memcpy(&id, pEntry, sizeof(uint32_t));
+    pEntry += sizeof(uint32_t);
     memcpy(&val, pEntry, sizeof(uint8_t));
     pEntry += sizeof(uint8_t);
 
@@ -327,17 +327,17 @@ void applyLimitSet(void)
 
 // ////////////////////////////////////////////////////////////////////////////
 
-void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayStructureBar(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
-  UDWORD w = psWidget->width;
-  UDWORD h = psWidget->height;
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y;
+  uint32_t w = psWidget->width;
+  uint32_t h = psWidget->height;
   STRUCTURE_STATS* stat = asStructureStats + psWidget->UserData;  // Use UserData field for array index
   iVector Rotation, Position;
   CHAR str[3];
 
-  UDWORD scale;
+  uint32_t scale;
 
   UNUSEDPARAMETER(pColours);
 
@@ -352,7 +352,7 @@ void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
   Position.y = 0;
   Position.z = BUTTON_DEPTH * 2;//getStructureStatSize(stat)  * 38 * OBJECT_RADIUS;
 
-  UDWORD Radius = getStructureStatSize(stat);
+  uint32_t Radius = getStructureStatSize(stat);
   if (Radius <= 128)
     scale = SMALL_STRUCT_SCALE;
   else if (Radius <= 256)

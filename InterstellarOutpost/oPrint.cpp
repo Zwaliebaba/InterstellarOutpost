@@ -182,7 +182,7 @@ void printWeaponInfo(WEAPON_STATS* psStats)
     // print out information about a droid and it's components
     void printDroidInfo(DROID* psDroid)
     {
-      SDWORD i;
+      int32_t i;
       BODY_STATS* psBdyStats;
       PROPULSION_STATS* psPropStats;
       ECM_STATS* psECMStats;

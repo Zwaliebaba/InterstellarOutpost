@@ -12,15 +12,15 @@
 // unordered list - 2
 #define OPEN_LIST		2
 
-SDWORD firstHit, secondHit;
-SDWORD astarInner, astarOuter, astarRemove;
+int32_t firstHit, secondHit;
+int32_t astarInner, astarOuter, astarRemove;
 
 // The structure to store a node of the route
 struct FP_NODE
 {
-  SWORD x, y;		// map coords
-  SWORD dist, est;	// distance so far and estimate to end
-  SWORD type;		// open or closed node
+  int16_t x, y;		// map coords
+  int16_t dist, est;	// distance so far and estimate to end
+  int16_t type;		// open or closed node
 
 #if OPEN_LIST == 0
 	struct FP_NODE *psLeft, *psRight;	// Open list pointer
@@ -86,7 +86,7 @@ void ClearAstarNodes(void)
   memset(apsNodes, 0, sizeof(FP_NODE*) * FPATH_TABLESIZE);
 }
 
-UDWORD GetApsNodesSize(void) { return (sizeof(FP_NODE*) * FPATH_TABLESIZE); }
+uint32_t GetApsNodesSize(void) { return (sizeof(FP_NODE*) * FPATH_TABLESIZE); }
 
 // Initialize the findpath routine
 bool astarInitialize(void)
@@ -130,7 +130,7 @@ void fpathShutDown(void)
  * Hack to use coordinates instead of a string by John.
  */
 
-SDWORD fpathHashFunc(SDWORD x, SDWORD y)
+int32_t fpathHashFunc(int32_t x, int32_t y)
 {
   UINT iHashValue, i;
   CHAR* c;
@@ -157,7 +157,7 @@ SDWORD fpathHashFunc(SDWORD x, SDWORD y)
 // Add a node to the hash table
 void fpathHashAdd(FP_NODE* apsTable[], FP_NODE* psNode)
 {
-  SDWORD index;
+  int32_t index;
 
   index = fpathHashFunc(psNode->x, psNode->y);
 
@@ -166,9 +166,9 @@ void fpathHashAdd(FP_NODE* apsTable[], FP_NODE* psNode)
 }
 
 // See if a node is in the hash table
-FP_NODE* fpathHashPresent(FP_NODE* apsTable[], SDWORD x, SDWORD y)
+FP_NODE* fpathHashPresent(FP_NODE* apsTable[], int32_t x, int32_t y)
 {
-  SDWORD index;
+  int32_t index;
   FP_NODE* psFound;
 
   index = fpathHashFunc(x, y);
@@ -187,9 +187,9 @@ FP_NODE* fpathHashPresent(FP_NODE* apsTable[], SDWORD x, SDWORD y)
 }*/
 
 // Remove a node from the hash table
-FP_NODE* fpathHashRemove(FP_NODE* apsTable[], SDWORD x, SDWORD y)
+FP_NODE* fpathHashRemove(FP_NODE* apsTable[], int32_t x, int32_t y)
 {
-  SDWORD index;
+  int32_t index;
   FP_NODE* psPrev,* psFound;
 
   index = fpathHashFunc(x, y);
@@ -215,9 +215,9 @@ FP_NODE* fpathHashRemove(FP_NODE* apsTable[], SDWORD x, SDWORD y)
 }
 
 // Remove a node from the hash table
-FP_NODE* fpathHashCondRemove(FP_NODE* apsTable[], SDWORD x, SDWORD y, SDWORD dist)
+FP_NODE* fpathHashCondRemove(FP_NODE* apsTable[], int32_t x, int32_t y, int32_t dist)
 {
-  SDWORD index;
+  int32_t index;
   FP_NODE* psPrev,* psFound;
 
   index = fpathHashFunc(x, y);
@@ -248,7 +248,7 @@ FP_NODE* fpathHashCondRemove(FP_NODE* apsTable[], SDWORD x, SDWORD y, SDWORD dis
 // Reset the hash tables
 void fpathHashReset(void)
 {
-  for (SDWORD i = 0; i < FPATH_TABLESIZE; i++)
+  for (int32_t i = 0; i < FPATH_TABLESIZE; i++)
     apsNodes[i] = nullptr;
 
   for (FP_NODE* psNode : g_fpNodes)
@@ -257,9 +257,9 @@ void fpathHashReset(void)
 }
 
 // Compare two nodes
-__inline SDWORD fpathCompare(FP_NODE* psFirst, FP_NODE* psSecond)
+__inline int32_t fpathCompare(FP_NODE* psFirst, FP_NODE* psSecond)
 {
-  SDWORD first, second;
+  int32_t first, second;
 
   first = psFirst->dist + psFirst->est;
   second = psSecond->dist + psSecond->est;
@@ -279,14 +279,14 @@ __inline SDWORD fpathCompare(FP_NODE* psFirst, FP_NODE* psSecond)
 }
 
 // make a 50/50 random choice
-static UWORD seed = 1234;
+static uint16_t seed = 1234;
 
 bool fpathRandChoice(void)
 {
-  UDWORD val;
+  uint32_t val;
 
   val = (seed * RAND_MULTI + RAND_INC) & RAND_MOD;
-  seed = static_cast<UWORD>(val);
+  seed = static_cast<uint16_t>(val);
 
   return val & 1;
 }
@@ -302,7 +302,7 @@ void fpathOpenAdd(FP_NODE* psNode)
 FP_NODE* fpathOpenGet(void)
 {
   FP_NODE* psNode,* psCurr,* psPrev,* psParent = nullptr;
-  SDWORD comp;
+  int32_t comp;
 
   if (psOpen == nullptr)
     return nullptr;
@@ -357,9 +357,9 @@ void fpathOpenRemove(FP_NODE* psNode)
 }
 
 // estimate the distance to the target point
-SDWORD fpathEstimate(SDWORD x, SDWORD y, SDWORD fx, SDWORD fy)
+int32_t fpathEstimate(int32_t x, int32_t y, int32_t fx, int32_t fy)
 {
-  SDWORD xdiff, ydiff;
+  int32_t xdiff, ydiff;
 
   xdiff = x > fx ? x - fx : fx - x;
   ydiff = y > fy ? y - fy : fy - y;
@@ -371,7 +371,7 @@ SDWORD fpathEstimate(SDWORD x, SDWORD y, SDWORD fx, SDWORD fy)
 }
 
 // Generate a new node
-FP_NODE* fpathNewNode(SDWORD x, SDWORD y, SDWORD dist, FP_NODE* psRoute)
+FP_NODE* fpathNewNode(int32_t x, int32_t y, int32_t dist, FP_NODE* psRoute)
 {
   FP_NODE* psNode;
 
@@ -380,9 +380,9 @@ FP_NODE* fpathNewNode(SDWORD x, SDWORD y, SDWORD dist, FP_NODE* psRoute)
     return nullptr;
   g_fpNodes.push_back(psNode);
 
-  psNode->x = static_cast<SWORD>(x);
-  psNode->y = static_cast<SWORD>(y);
-  psNode->dist = static_cast<SWORD>(dist);
+  psNode->x = static_cast<int16_t>(x);
+  psNode->y = static_cast<int16_t>(y);
+  psNode->dist = static_cast<int16_t>(dist);
   psNode->psRoute = psRoute;
   psNode->type = NT_OPEN;
 
@@ -428,13 +428,13 @@ FP_NODE* fpathNewNode(SDWORD x, SDWORD y, SDWORD dist, FP_NODE* psRoute)
 }*/
 
 // Variables for the callback
-static SDWORD finalX, finalY, vectorX, vectorY;
+static int32_t finalX, finalY, vectorX, vectorY;
 static bool obstruction;
 
 // The visibility ray callback
-bool fpathVisCallback(SDWORD x, SDWORD y, SDWORD dist)
+bool fpathVisCallback(int32_t x, int32_t y, int32_t dist)
 {
-  SDWORD vx, vy;
+  int32_t vx, vy;
 
   dist = dist;
 
@@ -455,7 +455,7 @@ bool fpathVisCallback(SDWORD x, SDWORD y, SDWORD dist)
 }
 
 // Check los between two tiles
-bool fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
+bool fpathTileLOS(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
 {
   // convert to world coords
   x1 = (x1 << TILE_SHIFT) + TILE_UNITS / 2;
@@ -507,17 +507,17 @@ void fpathOptimise(FP_NODE* psRoute)
 }
 
 // A* findpath
-SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy)
+int32_t fpathAStarRoute(int32_t routeMode, ASTAR_ROUTE* psRoutePoints, int32_t sx, int32_t sy, int32_t fx, int32_t fy)
 {
   FP_NODE* psFound,* psCurr,* psNew,* psParent,* psNext;
   static FP_NODE* psNearest,* psRoute;
-  SDWORD tileSX, tileSY, tileFX, tileFY;
-  SDWORD dir, x, y, currDist;
-  SDWORD index;
-  SDWORD retval;
+  int32_t tileSX, tileSY, tileFX, tileFY;
+  int32_t dir, x, y, currDist;
+  int32_t index;
+  int32_t retval;
 
 #ifdef DEBUG_GROUP2
-	SDWORD		count, maxuse, hashUse, hashLists;
+	int32_t		count, maxuse, hashUse, hashLists;
 #endif
 
   tileSX = sx >> TILE_SHIFT;
@@ -533,7 +533,7 @@ SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, 
     psCurr = fpathNewNode(tileSX, tileSY, 0, nullptr);
     if (!psCurr)
       goto exit_error;
-    psCurr->est = static_cast<SWORD>(fpathEstimate(psCurr->x, psCurr->y, tileFX, tileFY));
+    psCurr->est = static_cast<int16_t>(fpathEstimate(psCurr->x, psCurr->y, tileFX, tileFY));
     psOpen = nullptr;
     fpathOpenAdd(psCurr);
     fpathHashAdd(apsNodes, psCurr);
@@ -600,7 +600,7 @@ SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, 
         psNew = fpathNewNode(x, y, currDist, psCurr);
         if (psNew)
         {
-          psNew->est = static_cast<SWORD>(fpathEstimate(x, y, tileFX, tileFY));
+          psNew->est = static_cast<int16_t>(fpathEstimate(x, y, tileFX, tileFY));
           fpathOpenAdd(psNew);
           fpathHashAdd(apsNodes, psNew);
           DBP0(("new              : %3d, %3d (%d,%d) = %d\n", x,y, currDist, psNew->est, currDist + psNew->est));
@@ -611,7 +611,7 @@ SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, 
         astarRemove += 1;
 
         // already in the open list but this is shorter
-        psFound->dist = static_cast<SWORD>(currDist);
+        psFound->dist = static_cast<int16_t>(currDist);
         psFound->psRoute = psCurr;
         DBP0(("replace open     : %3d, %3d dist %d\n", x,y, currDist, psFound->est, currDist + psFound->est));
       }
@@ -619,7 +619,7 @@ SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, 
       {
         // already in the closed list but this is shorter
         psFound->type = NT_OPEN;
-        psFound->dist = static_cast<SWORD>(currDist);
+        psFound->dist = static_cast<int16_t>(currDist);
         psFound->psRoute = psCurr;
         fpathOpenAdd(psFound);
         DBP0(("replace closed   : %3d, %3d dist %d\n", x,y, currDist, psFound->est, currDist + psFound->est));

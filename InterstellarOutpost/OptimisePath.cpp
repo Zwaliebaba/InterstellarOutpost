@@ -9,7 +9,7 @@ signed char markerSteps[8][2] = {{0, 0}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1
 
 // -------------------------------------------------------------------------
 /* Returns the index into the above table for a given angle */
-UDWORD getStepIndexFromAngle(UDWORD angle);
+uint32_t getStepIndexFromAngle(uint32_t angle);
 
 /*
 	Attempts to make the droid's path more 'followable' by moving
@@ -27,15 +27,15 @@ void optimisePathForDroid(DROID* psDroid)
 #if 0
 	// didn't bother to get this to compile when I changed the PATH_POINT structure
 	// I'll sort it out later - John.
-UDWORD	index,stepIndex;
-UDWORD	angleA,angleB;
-SDWORD	x1,y1,x2,y2;
-UDWORD	bisectingAngle;
-SDWORD	xAlt,yAlt;
-UDWORD	tileX,tileY;
+uint32_t	index,stepIndex;
+uint32_t	angleA,angleB;
+int32_t	x1,y1,x2,y2;
+uint32_t	bisectingAngle;
+int32_t	xAlt,yAlt;
+uint32_t	tileX,tileY;
 iVector	pos;
-SDWORD	xDif,yDif;
-SDWORD	xRec,yRec;
+int32_t	xDif,yDif;
+int32_t	xRec,yRec;
 PATH_POINT	*moveList;
 
 	index = 0;
@@ -160,11 +160,11 @@ PATH_POINT	*moveList;
 	of course ambiguous in the case where the two given angles
 	are 180 degrees apart
 */
-UDWORD getBisectingDirectionAway(UDWORD angleA, UDWORD angleB)
+uint32_t getBisectingDirectionAway(uint32_t angleA, uint32_t angleB)
 {
   FRACT xVec, yVec;
   FRACT angle;
-  UDWORD retVal;
+  uint32_t retVal;
 
   /* Get the component vectors */
   xVec = trigSin(angleA) + trigSin(angleB);
@@ -188,10 +188,10 @@ UDWORD getBisectingDirectionAway(UDWORD angleA, UDWORD angleB)
 	A hack function - could be done by dividing the angle by 45 
 	and establishing the right quadrant 
 */
-UDWORD getStepIndexFromAngle(UDWORD angle)
+uint32_t getStepIndexFromAngle(uint32_t angle)
 {
   FRACT accA;
-  UDWORD retVal;
+  uint32_t retVal;
 
   accA = MAKEFRACT(angle);
 

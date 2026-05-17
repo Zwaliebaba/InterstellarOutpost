@@ -48,9 +48,9 @@ bool addToForce(const DROID_TEMPLATE* templ)
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-bool removeFromForce(UDWORD number)
+bool removeFromForce(uint32_t number)
 {
-  UDWORD i;
+  uint32_t i;
   FORCE_MEMBER* pF2 = nullptr;
 
   FORCE_MEMBER* pF = Force.pMembers;
@@ -74,7 +74,7 @@ bool removeFromForce(UDWORD number)
     pF2->psNext = pF->psNext;
   }
 
-  UDWORD templateid = pF->pTempl->ref;
+  uint32_t templateid = pF->pTempl->ref;
   free(pF);
 
   // now check if template is still in use.
@@ -112,7 +112,7 @@ bool removeFromForce(UDWORD number)
 void useTheForce(bool bAddTempl)//Luke
 {
   iVector position;
-  UDWORD x, y;
+  uint32_t x, y;
   DROID_TEMPLATE* psTempl;
 
   UNUSEDPARAMETER(bAddTempl);
@@ -129,8 +129,8 @@ void useTheForce(bool bAddTempl)//Luke
   }
   //	}
 
-  UDWORD x1 = x;													// now we have a coord, place droids
-  UDWORD y1 = y;
+  uint32_t x1 = x;													// now we have a coord, place droids
+  uint32_t y1 = y;
 
   while (Force.pMembers)									// for each force member
   {
@@ -170,7 +170,7 @@ void useTheForce(bool bAddTempl)//Luke
 bool loadForce(char* name)
 {
   char fileName[255] = "";
-  UDWORD tcount, fcount = 0, ref;
+  uint32_t tcount, fcount = 0, ref;
   DROID_TEMPLATE* psTempl;
 
   strcpy(fileName, name);
@@ -188,14 +188,14 @@ bool loadForce(char* name)
   Force.pMembers = nullptr;
 
   // load in new force.
-  if (fread(&tcount, sizeof(UDWORD), 1, pFileHandle) != 1)				// get number of templates
+  if (fread(&tcount, sizeof(uint32_t), 1, pFileHandle) != 1)				// get number of templates
   {
     Fatal("Read failed for {}", fileName);
     fclose(pFileHandle);
     return false;
   }
 
-  if (fread(&fcount, sizeof(UDWORD), 1, pFileHandle) != 1)				// get number of droids in force	
+  if (fread(&fcount, sizeof(uint32_t), 1, pFileHandle) != 1)				// get number of droids in force	
   {
     Fatal("read failed for {}", fileName);
     fclose(pFileHandle);
@@ -276,7 +276,7 @@ bool loadForce(char* name)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Get Player's stats
-PLAYERSTATS getMultiStats(UDWORD player, bool bLocal)
+PLAYERSTATS getMultiStats(uint32_t player, bool bLocal)
 {
   DWORD statSize = sizeof(PLAYERSTATS);
   PLAYERSTATS stat;
@@ -310,7 +310,7 @@ bool loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats)
 {
   PLAYERSTATS blankstats = {0};
   SAVEDPLAYERSTATS st;
-  UDWORD tmp[4];
+  uint32_t tmp[4];
 
   // check player already exists 
   auto codedst = defaultMultiStats(sPlayerName, sPlayerName, &blankstats);		// alaways create.
@@ -348,7 +348,7 @@ bool loadMultiStats(char* sPlayerName, PLAYERSTATS* playerStats)
 SAVEDPLAYERSTATS defaultMultiStats(char* sFileName, char* sPlayerName, PLAYERSTATS* playerStats)
 {
   SAVEDPLAYERSTATS codedst, st;
-  UDWORD tmp[4];
+  uint32_t tmp[4];
 
   // prepare file.
   memcpy(&st.stats, playerStats, sizeof(PLAYERSTATS));
@@ -375,7 +375,7 @@ SAVEDPLAYERSTATS defaultMultiStats(char* sFileName, char* sPlayerName, PLAYERSTA
 // score update functions
 
 // update players damage stats.
-void updateMultiStatsDamage(UDWORD attacker, UDWORD defender, UDWORD inflicted)
+void updateMultiStatsDamage(uint32_t attacker, uint32_t defender, uint32_t inflicted)
 {
   PLAYERSTATS st;
 
@@ -429,7 +429,7 @@ void updateMultiStatsLoses(void)
 }
 
 // update kills
-void updateMultiStatsKills(BASE_OBJECT* psKilled, UDWORD player)
+void updateMultiStatsKills(BASE_OBJECT* psKilled, uint32_t player)
 {
   psKilled;
 

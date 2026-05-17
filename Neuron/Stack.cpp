@@ -12,7 +12,7 @@
 struct STACK_CHUNK
 {
   INTERP_VAL* aVals;
-  UDWORD size;
+  uint32_t size;
 
   STACK_CHUNK* psNext,* psPrev;
 };
@@ -24,13 +24,13 @@ static STACK_CHUNK* psStackBase = nullptr;
 static STACK_CHUNK* psCurrChunk = nullptr;
 
 /* The current free entry on the current stack chunk */
-static UDWORD currEntry = 0;
+static uint32_t currEntry = 0;
 
 /* Check if the stack is empty */
 bool stackEmpty(void) { return psCurrChunk == psStackBase && currEntry == 0; }
 
 /* Allocate a new chunk for the stack */
-static bool stackNewChunk(UDWORD size)
+static bool stackNewChunk(uint32_t size)
 {
   /* see if a chunk has already been alocated */
   if (psCurrChunk->psNext != nullptr)
@@ -140,21 +140,21 @@ bool stackPopType(INTERP_VAL* psVal)
 /* Pop a number of values off the stack checking their types
  * This is used by instinct functions to get their parameters
  */
-bool stackPopParams(SDWORD numParams, ...)
+bool stackPopParams(int32_t numParams, ...)
 {
   va_list args;
-  SDWORD i;
+  int32_t i;
   INTERP_TYPE type;
-  UDWORD* pData;
+  uint32_t* pData;
   INTERP_VAL* psVal;
-  UDWORD index, params;
+  uint32_t index, params;
   STACK_CHUNK* psCurr;
 
   va_start(args, numParams);
 
   // Find the position of the first parameter, and set
   // the stack top to it
-  if (static_cast<UDWORD>(numParams) <= currEntry)
+  if (static_cast<uint32_t>(numParams) <= currEntry)
   {
     // parameters are all on current chunk
     currEntry = currEntry - numParams;
@@ -188,7 +188,7 @@ bool stackPopParams(SDWORD numParams, ...)
   for (i = 0; i < numParams; i++)
   {
     type = va_arg(args, INTERP_TYPE);
-    pData = va_arg(args, UDWORD *);
+    pData = va_arg(args, uint32_t *);
 
     psVal = psCurr->aVals + index;
     if (!interpCheckEquiv(type, psVal->type))
@@ -197,7 +197,7 @@ bool stackPopParams(SDWORD numParams, ...)
       va_end(args);
       return false;
     }
-    *pData = static_cast<UDWORD>(psVal->v.ival);
+    *pData = static_cast<uint32_t>(psVal->v.ival);
 
     index += 1;
     if (index >= psCurr->size)
@@ -212,7 +212,7 @@ bool stackPopParams(SDWORD numParams, ...)
 }
 
 /* Push a value onto the stack without using a value structure */
-bool stackPushResult(INTERP_TYPE type, SDWORD data)
+bool stackPushResult(INTERP_TYPE type, int32_t data)
 {
   // Store the value
   psCurrChunk->aVals[currEntry].type = type;
@@ -233,7 +233,7 @@ bool stackPushResult(INTERP_TYPE type, SDWORD data)
  * index is how far down the stack to look.
  * Index 0 is the top entry on the stack.
  */
-bool stackPeek(INTERP_VAL* psVal, UDWORD index)
+bool stackPeek(INTERP_VAL* psVal, uint32_t index)
 {
   STACK_CHUNK* psCurr;
 

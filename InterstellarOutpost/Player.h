@@ -12,7 +12,7 @@ void playerReset(void);
 void playerShutDown(void);
 
 /* Update the AI for a player */
-void playerUpdate(UDWORD player);
+void playerUpdate(uint32_t player);
 
 /* deal with a new droid being built by a factory */
 void playerNewDroid(DROID* psDroid);
@@ -24,5 +24,5 @@ void playerNewDroid(DROID* psDroid);
 //extern void setAssemblyPoint(UDWORD x, UDWORD y, UDWORD player);
 
 /* sends players droids to attack a specified x/y */
-void attackLocation(UDWORD x, UDWORD y, UDWORD player);
+void attackLocation(uint32_t x, uint32_t y, uint32_t player);
 

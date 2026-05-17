@@ -23,12 +23,12 @@ using ANIMOBJDIEDTESTFUNC = bool(*)(void* psParent);
 	iIMDShape	*psShape;
 
 #define	ANIM_OBJECT_ELEMENTS(pointerType)					\
-	UWORD				uwID;								\
+	uint16_t				uwID;								\
 	ANIM3D				*psAnim;							\
 	void				*psParent;							\
-	UDWORD				udwStartTime;						\
-	UDWORD				udwStartDelay;						\
-	UWORD				uwCycles;							\
+	uint32_t				udwStartTime;						\
+	uint32_t				udwStartDelay;						\
+	uint16_t				uwCycles;							\
 	bool				bVisible;							\
 	ANIMOBJDONEFUNC		pDoneFunc;							\
 	/* this must be the last entry in this structure */		\
@@ -53,8 +53,8 @@ bool animObj_Shutdown(void);
 void animObj_SetDoneFunc(ANIM_OBJECT* psObj, ANIMOBJDONEFUNC pDoneFunc);
 
 /* uwCycles=0 for infinite looping */
-ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, UDWORD udwStartDelay, UWORD uwCycles);
+ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, uint32_t udwStartDelay, uint16_t uwCycles);
 bool animObj_Remove(ANIM_OBJECT** ppsObj, int iAnimID);
 
 ANIM_OBJECT* animObj_Find(void* pParentObj, int iAnimID);
-UWORD animObj_GetFrame3D(ANIM_OBJECT* psObj, UWORD uwObj, VECTOR3D* psPos, VECTOR3D* psVecRot, VECTOR3D* psVecScale);
+uint16_t animObj_GetFrame3D(ANIM_OBJECT* psObj, uint16_t uwObj, VECTOR3D* psPos, VECTOR3D* psVecRot, VECTOR3D* psVecScale);

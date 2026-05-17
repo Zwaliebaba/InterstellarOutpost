@@ -132,13 +132,13 @@ struct PIELIGHTBYTES
 union PIELIGHT
 {
   PIELIGHTBYTES byte;
-  UDWORD argb;
+  uint32_t argb;
 };
 
 struct PIEVERTEX
 {
-  SDWORD sx, sy, sz;
-  UWORD tu, tv;
+  int32_t sx, sy, sz;
+  uint16_t tu, tv;
   PIELIGHT light, specular;
 };
 
@@ -149,18 +149,18 @@ struct PIEPIXEL
 
 struct PIERECT
 {
-  SWORD x, y, w, h;
+  int16_t x, y, w, h;
 }; //screen rectangle
 
 struct PIEIMAGE
 {
-  SDWORD texPage;
-  SWORD tu, tv, tw, th;
+  int32_t texPage;
+  int16_t tu, tv, tw, th;
 }; //an area of texture
 
 struct PIESTYLE
 {
-  UDWORD pieFlag;
+  uint32_t pieFlag;
   PIELIGHT colour, specular;
   uint8_t light, trans, scale, height;
 }; //render style for pie draw functions
@@ -175,16 +175,16 @@ struct TEXTUREPAGE
 
 struct PIED3DPOLY
 {
-  UDWORD flags;
-  SDWORD nVrts;
+  uint32_t flags;
+  int32_t nVrts;
   D3D9TLVERTEX* pVrts;
   iTexAnim* pTexAnim;
 };
 
 struct PIEPOLY
 {
-  UDWORD flags;
-  SDWORD nVrts;
+  uint32_t flags;
+  int32_t nVrts;
   PIEVERTEX* pVrts;
   iTexAnim* pTexAnim;
 };
@@ -197,21 +197,21 @@ struct PIEPOLY
  *	Global ProtoTypes
  */
 
-void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD colour, UDWORD specular, int pieFlag, int pieData);
+void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t colour, uint32_t specular, int pieFlag, int pieData);
 void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 
 //PIEVERTEX line draw for all hardware modes
-void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, bool bclip);
+void pie_DrawLine(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t colour, bool bclip);
 //iVetrex triangle draw for software modes
-void pie_DrawTriangle(iVertex* pv, UDWORD renderFlags, iPoint* offset);
+void pie_DrawTriangle(iVertex* pv, uint32_t renderFlags, iPoint* offset);
 //PIEVERTEX poly draw for all hardware modes
-void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffects);
+void pie_DrawPoly(int32_t numVrts, PIEVERTEX* aVrts, int32_t texPage, void* psEffects);
 
-void pie_GetResetCounts(SDWORD* pPieCount, SDWORD* pTileCount, SDWORD* pPolyCount, SDWORD* pStateCount);
+void pie_GetResetCounts(int32_t* pPieCount, int32_t* pTileCount, int32_t* pPolyCount, int32_t* pStateCount);
 
-void SetBSPObjectPos(SDWORD x, SDWORD y, SDWORD z);
-void SetBSPCameraPos(SDWORD x, SDWORD y, SDWORD z);
+void SetBSPObjectPos(int32_t x, int32_t y, int32_t z);
+void SetBSPCameraPos(int32_t x, int32_t y, int32_t z);
 
 //piedraw functions used in piefunc.c 
 void pie_D3DPoly(PIED3DPOLY* poly);

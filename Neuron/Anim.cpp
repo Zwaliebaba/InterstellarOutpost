@@ -61,20 +61,20 @@ bool anim_Shutdown(void)
   return true;
 }
 
-static void anim_InitBaseMembers(BASEANIM* psAnim, UWORD uwStates, UWORD uwFrameRate, UWORD uwObj, uint8_t ubType, UWORD uwID)
+static void anim_InitBaseMembers(BASEANIM* psAnim, uint16_t uwStates, uint16_t uwFrameRate, uint16_t uwObj, uint8_t ubType, uint16_t uwID)
 {
   psAnim->uwStates = uwStates;
   psAnim->uwFrameRate = uwFrameRate;
   psAnim->uwObj = uwObj;
   psAnim->ubType = ubType;
   psAnim->uwID = uwID;
-  psAnim->uwAnimTime = static_cast<UWORD>(uwStates * 1000 / psAnim->uwFrameRate);
+  psAnim->uwAnimTime = static_cast<uint16_t>(uwStates * 1000 / psAnim->uwFrameRate);
 
   /* allocate frames */
   psAnim->psStates = static_cast<ANIM_STATE*>(malloc(uwObj*psAnim->uwStates*sizeof(ANIM_STATE)));
 }
 
-bool anim_Create3D(char szPieFileName[], UWORD uwStates, UWORD uwFrameRate, UWORD uwObj, uint8_t ubType, UWORD uwID)
+bool anim_Create3D(char szPieFileName[], uint16_t uwStates, uint16_t uwFrameRate, uint16_t uwObj, uint8_t ubType, uint16_t uwID)
 {
   ANIM3D* psAnim3D;
 
@@ -87,7 +87,7 @@ bool anim_Create3D(char szPieFileName[], UWORD uwStates, UWORD uwFrameRate, UWOR
 
   /* count frames in imd */
   iIMDShape* psFrames = psAnim3D->psFrames;
-  UWORD uwFrames = 0;
+  uint16_t uwFrames = 0;
   while (psFrames != nullptr)
   {
     uwFrames++;
@@ -104,7 +104,7 @@ bool anim_Create3D(char szPieFileName[], UWORD uwStates, UWORD uwFrameRate, UWOR
   /* get pointers to individual frames */
   psAnim3D->apFrame = static_cast<iIMDShape**>(malloc(uwFrames*sizeof(iIMDShape *)));
   psFrames = psAnim3D->psFrames;
-  for (UWORD i = 0; i < uwFrames; i++)
+  for (uint16_t i = 0; i < uwFrames; i++)
   {
     psAnim3D->apFrame[i] = psFrames;
     psFrames = psFrames->next;
@@ -159,11 +159,11 @@ bool anim_AddFrameToAnim(int iFrame, VECTOR3D vecPos, VECTOR3D vecRot, VECTOR3D 
   ASSERT_TEXT(iFrame<psAnim->uwStates, "anim_AddFrameToAnim: frame number %i > %i frames in imd\n", iFrame, psAnim->uwObj);
 
   /* get state */
-  UWORD uwState = (g_animGlobals.uwCurObj * psAnim->uwStates) + g_animGlobals.uwCurState;
+  uint16_t uwState = (g_animGlobals.uwCurObj * psAnim->uwStates) + g_animGlobals.uwCurState;
   ANIM_STATE* psState = &psAnim->psStates[uwState];
 
   /* set state pointer */
-  psState->uwFrame = static_cast<UWORD>(iFrame);
+  psState->uwFrame = static_cast<uint16_t>(iFrame);
 
   psState->vecPos.x = vecPos.x;
   psState->vecPos.y = vecPos.y;
@@ -184,7 +184,7 @@ bool anim_AddFrameToAnim(int iFrame, VECTOR3D vecPos, VECTOR3D vecRot, VECTOR3D 
   return true;
 }
 
-BASEANIM* anim_GetAnim(UWORD uwAnimID)
+BASEANIM* anim_GetAnim(uint16_t uwAnimID)
 {
   /* find matching anim id in list */
   BASEANIM* psAnim = g_animGlobals.psAnimList;
@@ -194,7 +194,7 @@ BASEANIM* anim_GetAnim(UWORD uwAnimID)
   return psAnim;
 }
 
-void anim_SetVals(char szFileName[], UWORD uwAnimID)
+void anim_SetVals(char szFileName[], uint16_t uwAnimID)
 {
   /* get track pointer from resource */
   auto psAnim = static_cast<BASEANIM*>(resGetData("ANI", szFileName));
@@ -228,7 +228,7 @@ static void anim_LoadStates(const JsonValue& states)
   }
 }
 
-BASEANIM* anim_LoadFromBuffer(const char* pBuffer, UDWORD size)
+BASEANIM* anim_LoadFromBuffer(const char* pBuffer, uint32_t size)
 {
   std::wstring text = jsonWiden(pBuffer, size);
   JsonValue root;
@@ -238,13 +238,13 @@ BASEANIM* anim_LoadFromBuffer(const char* pBuffer, UDWORD size)
 
   std::string model = jsonNarrow(root[L"model"].AsString());
   std::string type = jsonNarrow(root[L"type"].AsString());
-  UWORD frames = static_cast<UWORD>(root[L"frames"].AsInt());
-  UWORD frameRate = static_cast<UWORD>(root[L"frameRate"].AsInt());
+  uint16_t frames = static_cast<uint16_t>(root[L"frames"].AsInt());
+  uint16_t frameRate = static_cast<uint16_t>(root[L"frameRate"].AsInt());
 
   if (type == "frames")
   {
     /* single-object animation: one script of frame states */
-    anim_Create3D(model.data(), frames, frameRate, 1, ANIM_3D_FRAMES, static_cast<UWORD>(g_iCurAnimID));
+    anim_Create3D(model.data(), frames, frameRate, 1, ANIM_3D_FRAMES, static_cast<uint16_t>(g_iCurAnimID));
     anim_BeginScript();
     anim_LoadStates(root[L"states"]);
     anim_EndScript();
@@ -254,8 +254,8 @@ BASEANIM* anim_LoadFromBuffer(const char* pBuffer, UDWORD size)
   {
     /* multi-object animation: one script per object */
     const JsonValue& objects = root[L"objects"];
-    anim_Create3D(model.data(), frames, frameRate, static_cast<UWORD>(objects.Size()), ANIM_3D_TRANS,
-                  static_cast<UWORD>(g_iCurAnimID));
+    anim_Create3D(model.data(), frames, frameRate, static_cast<uint16_t>(objects.Size()), ANIM_3D_TRANS,
+                  static_cast<uint16_t>(g_iCurAnimID));
     for (size_t i = 0; i < objects.Size(); i++)
     {
       anim_BeginScript();
@@ -273,7 +273,7 @@ BASEANIM* anim_LoadFromBuffer(const char* pBuffer, UDWORD size)
   return g_animGlobals.psAnimList;
 }
 
-UWORD anim_GetFrame3D(ANIM3D* psAnim, UWORD uwObj, UDWORD udwGameTime, UDWORD udwStartTime, UDWORD udwStartDelay, VECTOR3D* psVecPos,
+uint16_t anim_GetFrame3D(ANIM3D* psAnim, uint16_t uwObj, uint32_t udwGameTime, uint32_t udwStartTime, uint32_t udwStartDelay, VECTOR3D* psVecPos,
                       VECTOR3D* psVecRot, VECTOR3D* psVecScale)
 {
   /* calculate current anim frame */
@@ -283,13 +283,13 @@ UWORD anim_GetFrame3D(ANIM3D* psAnim, UWORD uwObj, UDWORD udwGameTime, UDWORD ud
   if (dwTime < 0)
     return ANIM_DELAYED;
 
-  UWORD uwFrame = static_cast<UWORD>((dwTime % psAnim->uwAnimTime) * psAnim->uwFrameRate / 1000);
+  uint16_t uwFrame = static_cast<uint16_t>((dwTime % psAnim->uwAnimTime) * psAnim->uwFrameRate / 1000);
 
   /* check in range */
   ASSERT_TEXT(uwFrame<psAnim->uwStates, "anim_GetObjectFrame3D: error in animation calculation\n");
 
   /* find current state */
-  UWORD uwState = (uwObj * psAnim->uwStates) + uwFrame;
+  uint16_t uwState = (uwObj * psAnim->uwStates) + uwFrame;
   ANIM_STATE* psState = &psAnim->psStates[uwState];
 
   psVecPos->x = psState->vecPos.x / INT_SCALE;

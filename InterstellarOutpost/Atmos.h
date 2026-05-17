@@ -7,7 +7,7 @@ struct ATPART
 {
   uint8_t status;
   uint8_t type;
-  UDWORD size;
+  uint32_t size;
   PIEVECTORF position;
   PIEVECTORF velocity;
   iIMDShape* imd;

@@ -34,11 +34,11 @@ extern bool multiRequestUp;
 bool sendVersionCheck();
 bool recvVersionCheck(const NETMSG *pMsg);
 bool intDisplayMultiJoiningStatus(uint8_t joinCount);
-void clearPlayer(UDWORD player, bool quietly, bool removeOil);// what to do when a arena player leaves.
+void clearPlayer(uint32_t player, bool quietly, bool removeOil);// what to do when a arena player leaves.
 bool MultiPlayerLeave(DPID dp);// remote player has left.
 bool MultiPlayerJoin(DPID dp);// remote player has just joined.
-void setupNewPlayer(DPID dpid, UDWORD player);// stuff to do when player joins.	
-void resetMultiVisibility(UDWORD player);
+void setupNewPlayer(DPID dpid, uint32_t player);// stuff to do when player joins.	
+void resetMultiVisibility(uint32_t player);
 
 // ////////////////////////////////////////////////////////////////////////////
 // Version Check
@@ -57,7 +57,7 @@ bool sendVersionCheck()
 
 bool recvVersionCheck(const NETMSG *pMsg)
 {
-  UDWORD extCheat[CHEAT_MAXCHEAT];
+  uint32_t extCheat[CHEAT_MAXCHEAT];
   uint8_t pl;
   CHAR sTmp[128];
   NetGet(pMsg, 1, extCheat);
@@ -85,7 +85,7 @@ FAILURE:
 
 bool intDisplayMultiJoiningStatus(uint8_t joinCount)
 {
-  UDWORD x, y, w, h;
+  uint32_t x, y, w, h;
   CHAR sTmp[6];
 
   w = RET_FORMWIDTH;
@@ -105,9 +105,9 @@ bool intDisplayMultiJoiningStatus(uint8_t joinCount)
 }
 
 // when a remote player leaves an arena game do this!
-void clearPlayer(UDWORD player, bool quietly, bool removeOil)
+void clearPlayer(uint32_t player, bool quietly, bool removeOil)
 {
-  UDWORD i;
+  uint32_t i;
   bool bTemp;
 
   player2dpid[player] = 0;// remove player, make computer controlled
@@ -140,9 +140,9 @@ void clearPlayer(UDWORD player, bool quietly, bool removeOil)
 }
 
 // Reset visibilty, so a new player can't see the old stuff!!
-void resetMultiVisibility(UDWORD player)
+void resetMultiVisibility(uint32_t player)
 {
-  UDWORD owned;
+  uint32_t owned;
 
   for (owned = 0; owned < MAX_PLAYERS; owned++)// for each player
   {
@@ -160,7 +160,7 @@ void resetMultiVisibility(UDWORD player)
 // A remote player has left the game
 bool MultiPlayerLeave(DPID dp)
 {
-  UDWORD i = 0;
+  uint32_t i = 0;
   char buf[255];
 
   while ((player2dpid[i] != dp) && (i < MAX_PLAYERS))
@@ -196,7 +196,7 @@ bool MultiPlayerLeave(DPID dp)
 // A Remote Player has joined the game.
 bool MultiPlayerJoin(DPID dpid)
 {
-  UDWORD i;
+  uint32_t i;
 
   if (widgGetFromID(psWScreen,IDRET_FORM))// if ingame.
     audio_QueueTrack(ID_CLAN_ENTER);
@@ -233,9 +233,9 @@ bool MultiPlayerJoin(DPID dpid)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Setup Stuff for a new player.
-void setupNewPlayer(DPID dpid, UDWORD player)
+void setupNewPlayer(DPID dpid, uint32_t player)
 {
-  UDWORD i;//,col;
+  uint32_t i;//,col;
   char buf[255];
 
   player2dpid[player] = dpid;// assign them a player too.

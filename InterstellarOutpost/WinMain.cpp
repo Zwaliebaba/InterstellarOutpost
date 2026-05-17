@@ -35,8 +35,8 @@
 //		multidemo	- used with covermount to make a multiplayer demo.
 //
 
-UDWORD gameStatus = GS_TITLE_SCREEN; // Start game in title mode.
-UDWORD lastStatus = GS_TITLE_SCREEN;
+uint32_t gameStatus = GS_TITLE_SCREEN; // Start game in title mode.
+uint32_t lastStatus = GS_TITLE_SCREEN;
 //flag to indicate when initialisation is complete
 bool videoInitialized = false;
 bool gameInitialized = false;
@@ -50,7 +50,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
   FRAME_STATUS frameRet;
   bool paused = false; //, firstTime = TRUE;
   bool bVidMem;
-  SDWORD dispBitDepth;
+  int32_t dispBitDepth;
   GAMECODE loopStatus = {};
 
   wchar_t filename[MAX_PATH];
@@ -339,9 +339,9 @@ exit: DebugTrace("Shutting down after fail\n");
   return 1;
 }
 
-UDWORD GetGameMode(void) { return gameStatus; }
+uint32_t GetGameMode(void) { return gameStatus; }
 
-void SetGameMode(UDWORD status)
+void SetGameMode(uint32_t status)
 {
   ASSERT_TEXT(
     status == GS_TITLE_SCREEN || status == GS_MISSION_SCREEN || status == GS_NORMAL || status == GS_VIDEO_MODE || status == GS_SAVEGAMELOAD,

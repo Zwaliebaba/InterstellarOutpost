@@ -216,7 +216,7 @@ extern void scr_error YY_ARGS((char *fmt, ...));
 
 /* Store for any string values */
 static char aText[TEXT_BUFFERS][YYLMAX];
-static UDWORD currText = 0;
+static uint32_t currText = 0;
 
 // Note if we are in a comment
 static bool inComment = false;
@@ -229,7 +229,7 @@ static const char* pEndBuffer = nullptr;
 #define scr_getc() (pInputBuffer != pEndBuffer ? *(pInputBuffer++) : EOF)
 
 /* Get the token type for a variable symbol */
-SDWORD scriptGetVarToken(VAR_SYMBOL* psVar)
+int32_t scriptGetVarToken(VAR_SYMBOL* psVar)
 {
   bool object;
 
@@ -296,7 +296,7 @@ SDWORD scriptGetVarToken(VAR_SYMBOL* psVar)
 }
 
 /* Get the token type for a constant symbol */
-SDWORD scriptGetConstToken(CONST_SYMBOL* psConst)
+int32_t scriptGetConstToken(CONST_SYMBOL* psConst)
 {
   bool object;
 
@@ -326,7 +326,7 @@ SDWORD scriptGetConstToken(CONST_SYMBOL* psConst)
 }
 
 /* Get the token type for a function symbol */
-SDWORD scriptGetFuncToken(FUNC_SYMBOL* psFunc)
+int32_t scriptGetFuncToken(FUNC_SYMBOL* psFunc)
 {
   bool object;
 
@@ -842,7 +842,7 @@ void scr__reset()
 }
 
 /* Set the current input buffer for the lexer */
-void scriptSetInputBuffer(const char* pBuffer, UDWORD size)
+void scriptSetInputBuffer(const char* pBuffer, uint32_t size)
 {
   pInputBuffer = pBuffer;
   pEndBuffer = pBuffer + size;

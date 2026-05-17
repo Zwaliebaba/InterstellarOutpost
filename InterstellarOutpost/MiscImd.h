@@ -3,7 +3,7 @@
 #include "Structure.h"
 
 bool initMiscImds(void);
-iIMDShape* getImdFromIndex(UDWORD index);
+iIMDShape* getImdFromIndex(uint32_t index);
 iIMDShape* getRandomWreckageImd(void);
 iIMDShape* getRandomDebrisImd(void);
 

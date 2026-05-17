@@ -36,13 +36,13 @@ struct PROJ_OBJECT
   BASE_OBJECT* psSource;		/* what fired the projectile */
   BASE_OBJECT* psDest;		/* projectile target */
 
-  UDWORD startX, startY;	/* Where projectile started */
-  UDWORD tarX, tarY;		/* The target coordinates */
-  SDWORD vXY, vZ;		/* axis velocities */
-  UDWORD srcHeight;		/* Height of origin */
-  SDWORD altChange;		/* Change in altitude */
-  UDWORD born;
-  UDWORD targetRadius;	// needed to backtrack the projectiles..
+  uint32_t startX, startY;	/* Where projectile started */
+  uint32_t tarX, tarY;		/* The target coordinates */
+  int32_t vXY, vZ;		/* axis velocities */
+  uint32_t srcHeight;		/* Height of origin */
+  int32_t altChange;		/* Change in altitude */
+  uint32_t born;
+  uint32_t targetRadius;	// needed to backtrack the projectiles..
 
   PROJECTILE_FUNC pInFlightFunc;
 };

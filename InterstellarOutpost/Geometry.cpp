@@ -15,7 +15,7 @@ uint8_t sineHeightTable[SIZE_SINE_TABLE];
 
 void initBulletTable(void)
 {
-  for (UDWORD i = 0; i < SIZE_SINE_TABLE; i++)
+  for (uint32_t i = 0; i < SIZE_SINE_TABLE; i++)
   {
     uint8_t height = static_cast<uint8_t>((AMPLITUDE_HEIGHT * sin(i * deg)));
     sineHeightTable[i] = height;
@@ -23,15 +23,15 @@ void initBulletTable(void)
 }
 
 /* Angle returned is reflected in line x=0 */
-SDWORD calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1)
+int32_t calcDirection(uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1)
 {
-  SDWORD xDif = (x1 - x0);
+  int32_t xDif = (x1 - x0);
 
   /* Watch out here - should really be y1-y0, but coordinate system is reversed in Y */
-  SDWORD yDif = (y0 - y1);
+  int32_t yDif = (y0 - y1);
   double angle = atan2(yDif, xDif);
   angle = 180 * (angle / pi);
-  SDWORD angleInt = static_cast<SDWORD>(angle);
+  int32_t angleInt = static_cast<int32_t>(angle);
 
   angleInt += 90;
   if (angleInt < 0)
@@ -50,24 +50,24 @@ SDWORD calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1)
   NB*****THIS WON'T PICK A VTOL DROID*****
 */
 
-DROID* getNearestDroid(UDWORD x, UDWORD y, bool bSelected)
+DROID* getNearestDroid(uint32_t x, uint32_t y, bool bSelected)
 {
   DROID* psBestUnit;
-  UDWORD bestSoFar;
+  uint32_t bestSoFar;
 
   /* Go thru' all the droids  - how often have we seen this - a MACRO maybe? */
   psBestUnit = nullptr;
-  bestSoFar = UDWORD_MAX;
+  bestSoFar = UINT32_MAX;
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if (!vtolDroid(psDroid))
       /* Clever (?) bit that reads whether we're interested in droids being selected or not */
       if ((bSelected ? psDroid->selected : true))
       {
         /* Get the differences */
-        UDWORD xDif = fabs(psDroid->x - x);
-        UDWORD yDif = fabs(psDroid->y - y);
+        uint32_t xDif = fabs(psDroid->x - x);
+        uint32_t yDif = fabs(psDroid->y - y);
         /* Approximates the distance away - using a sqrt approximation */
-        UDWORD dist = std::max(xDif, yDif) + (std::min(xDif, yDif)) / 2;	// approximates, but never more than 11% out...
+        uint32_t dist = std::max(xDif, yDif) + (std::min(xDif, yDif)) / 2;	// approximates, but never more than 11% out...
         /* Is this the nearest one we got so far? */
         if (dist < bestSoFar)
         {
@@ -95,26 +95,26 @@ int inQuad(POINT* pt, QUAD* quad)
   return c;
 }
 
-UDWORD adjustDirection(SDWORD present, SDWORD difference)
+uint32_t adjustDirection(int32_t present, int32_t difference)
 {
-  SDWORD sum = present + difference;
+  int32_t sum = present + difference;
   if (sum >= 0 && sum <= 360)
-    return static_cast<UDWORD>(sum);
+    return static_cast<uint32_t>(sum);
 
   if (sum < 0)
-    return static_cast<UDWORD>(360 + sum);
+    return static_cast<uint32_t>(360 + sum);
 
   if (sum > 360)
-    return static_cast<UDWORD>(sum - 360);
+    return static_cast<uint32_t>(sum - 360);
   return 0;
 }
 
 /* Return a signed difference in direction : a - b
  * result is 180 .. -180
  */
-SDWORD directionDiff(SDWORD a, SDWORD b)
+int32_t directionDiff(int32_t a, int32_t b)
 {
-  SDWORD diff = a - b;
+  int32_t diff = a - b;
 
   if (diff > 180)
     return diff - 360;
@@ -153,8 +153,8 @@ void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt)
   null.z = 0;
 
   /* Pull out coords now, because we use them twice */
-  UDWORD worldX = worldPt->x;
-  UDWORD worldY = worldPt->y;
+  uint32_t worldX = worldPt->x;
+  uint32_t worldY = worldPt->y;
 
   /* Get the coordinates of the object into the grid */
   vec.x = (worldX - g_player.p.x) - terrainMidX * TILE_UNITS;
@@ -170,8 +170,8 @@ void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt)
 
   /* Translate */
   iV_TRANSLATE(vec.x, vec.y, vec.z);
-  SDWORD xShift = g_player.p.x & (TILE_UNITS - 1);
-  SDWORD zShift = g_player.p.z & (TILE_UNITS - 1);
+  int32_t xShift = g_player.p.x & (TILE_UNITS - 1);
+  int32_t zShift = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   iV_TRANSLATE(xShift, 0, -zShift);
@@ -203,7 +203,7 @@ void baseObjScreenCoords(BASE_OBJECT* baseObj, iPoint* pt)
 }
 
 /* Get the structure pointer for a specified tile coord. NULL if no structure */
-STRUCTURE* getTileStructure(UDWORD x, UDWORD y)
+STRUCTURE* getTileStructure(uint32_t x, uint32_t y)
 {
   /* No point in checking if there's no structure here! */
   if (!TILE_HAS_STRUCTURE(mapTile(x,y)))
@@ -212,22 +212,22 @@ STRUCTURE* getTileStructure(UDWORD x, UDWORD y)
   /* Otherwise - see which one it is! */
   STRUCTURE* psReturn = nullptr;
   /* Get the world coords for the tile centre */
-  UDWORD centreX = (x << TILE_SHIFT) + (TILE_UNITS / 2);
-  UDWORD centreY = (y << TILE_SHIFT) + (TILE_UNITS / 2);
+  uint32_t centreX = (x << TILE_SHIFT) + (TILE_UNITS / 2);
+  uint32_t centreY = (y << TILE_SHIFT) + (TILE_UNITS / 2);
 
   /* Go thru' all players - drop out if match though */
-  for (UDWORD i = 0; i < MAX_PLAYERS && !psReturn; i++)
+  for (uint32_t i = 0; i < MAX_PLAYERS && !psReturn; i++)
     /* Got thru' all structures for this player - again drop out if match */
     for (STRUCTURE* psStructure : apsStructLists[i])
     {
       if (psReturn)
         break;
       /* Get structure coords */
-      UDWORD strX = psStructure->x;
-      UDWORD strY = psStructure->y;
+      uint32_t strX = psStructure->x;
+      uint32_t strY = psStructure->y;
       /* And extents */
-      UDWORD width = psStructure->pStructureType->baseWidth * TILE_UNITS;
-      UDWORD breadth = psStructure->pStructureType->baseBreadth * TILE_UNITS;
+      uint32_t width = psStructure->pStructureType->baseWidth * TILE_UNITS;
+      uint32_t breadth = psStructure->pStructureType->baseBreadth * TILE_UNITS;
       /* Within x boundary? */
 
       if ((centreX > (strX - (width / 2))) && (centreX < (strX + (width / 2))))
@@ -239,7 +239,7 @@ STRUCTURE* getTileStructure(UDWORD x, UDWORD y)
 }
 
 /* Sends back the feature on the specified tile - NULL if no feature */
-FEATURE* getTileFeature(UDWORD x, UDWORD y)
+FEATURE* getTileFeature(uint32_t x, uint32_t y)
 {
   /* No point in checking if there's no feature here! */
   if (!TILE_HAS_FEATURE(mapTile(x,y)))
@@ -248,8 +248,8 @@ FEATURE* getTileFeature(UDWORD x, UDWORD y)
   /* Otherwise - see which one it is! */
   FEATURE* psReturn = nullptr;
   /* Get the world coords for the tile centre */
-  UDWORD centreX = (x << TILE_SHIFT) + (TILE_UNITS / 2);
-  UDWORD centreY = (y << TILE_SHIFT) + (TILE_UNITS / 2);
+  uint32_t centreX = (x << TILE_SHIFT) + (TILE_UNITS / 2);
+  uint32_t centreY = (y << TILE_SHIFT) + (TILE_UNITS / 2);
 
   /* Go through all features for this player - again drop out if we get one */
   for (FEATURE* psFeature : apsFeatureLists[0])
@@ -257,11 +257,11 @@ FEATURE* getTileFeature(UDWORD x, UDWORD y)
     if (psReturn)
       break;
     /* Get the features coords */
-    UDWORD strX = psFeature->x;
-    UDWORD strY = psFeature->y;
+    uint32_t strX = psFeature->x;
+    uint32_t strY = psFeature->y;
     /* And it's base dimensions */
-    UDWORD width = psFeature->psStats->baseWidth * TILE_UNITS;
-    UDWORD breadth = psFeature->psStats->baseBreadth * TILE_UNITS;
+    uint32_t width = psFeature->psStats->baseWidth * TILE_UNITS;
+    uint32_t breadth = psFeature->psStats->baseBreadth * TILE_UNITS;
     /* Does tile centre lie within the area covered by base of feature? */
     /* First check for x */
     if ((centreX > (strX - (width / 2))) && (centreX < (strX + (width / 2))))
@@ -277,7 +277,7 @@ FEATURE* getTileFeature(UDWORD x, UDWORD y)
 
 /*	Will return a base_object pointer to either a structure or feature - depending 
 	what's on tile. Returns NULL if nothing */
-BASE_OBJECT* getTileOccupier(UDWORD x, UDWORD y)
+BASE_OBJECT* getTileOccupier(uint32_t x, uint32_t y)
 {
   //DBPRINTF(("gto x=%d y=%d (%d,%d)\n",x,y,x*TILE_UNITS,y*TILE_UNITS);
   /* Firsty - check there is something on it?! */
@@ -305,10 +305,10 @@ BASE_OBJECT* getTileOccupier(UDWORD x, UDWORD y)
 }
 
 /* Will return the player who presently has a structure on the specified tile */
-UDWORD getTileOwner(UDWORD x, UDWORD y)
+uint32_t getTileOwner(uint32_t x, uint32_t y)
 {
   /* Arbitrary error code - player 8 (non existent) owns tile from invalid request */
-  UDWORD retVal = MAX_PLAYERS;
+  uint32_t retVal = MAX_PLAYERS;
 
   /* Check it has a structure - cannot have owner otherwise */
   if (!TILE_HAS_STRUCTURE(mapTile(x,y)))
@@ -338,30 +338,30 @@ void getObjectsOnTile(MAPTILE* psTile)
 }
 
 // Approximates a square root - never more than 11% out...
-UDWORD dirtySqrt(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
+uint32_t dirtySqrt(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
 {
-  UDWORD xDif = fabs(x1 - x2);
-  UDWORD yDif = fabs(y1 - y2);
+  uint32_t xDif = fabs(x1 - x2);
+  uint32_t yDif = fabs(y1 - y2);
 
-  UDWORD retVal = (std::max(xDif, yDif) + (std::min(xDif, yDif) / 2));
+  uint32_t retVal = (std::max(xDif, yDif) + (std::min(xDif, yDif) / 2));
   return (retVal);
 }
 
-bool droidOnScreen(DROID* psDroid, SDWORD tolerance)
+bool droidOnScreen(DROID* psDroid, int32_t tolerance)
 {
   if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) == true)
   {
-    SDWORD dX = psDroid->sDisplay.screenX;
-    SDWORD dY = psDroid->sDisplay.screenY;
+    int32_t dX = psDroid->sDisplay.screenX;
+    int32_t dY = psDroid->sDisplay.screenY;
     /* Is it on screen */
-    if (dX > (0 - tolerance) && dY > (0 - tolerance) && dX < static_cast<SDWORD>(DISP_WIDTH() + tolerance) && dY < static_cast<SDWORD>((DISP_HEIGHT
+    if (dX > (0 - tolerance) && dY > (0 - tolerance) && dX < static_cast<int32_t>(DISP_WIDTH() + tolerance) && dY < static_cast<int32_t>((DISP_HEIGHT
       + tolerance)))
       return (true);
   }
   return (false);
 }
 
-void processImpact(UDWORD worldX, UDWORD worldY, uint8_t severity, UDWORD tilesAcross)
+void processImpact(uint32_t worldX, uint32_t worldY, uint8_t severity, uint32_t tilesAcross)
 {
   //MAPTILE	*psTile;
 
@@ -369,25 +369,25 @@ void processImpact(UDWORD worldX, UDWORD worldY, uint8_t severity, UDWORD tilesA
   /* Make sure it's odd */
   if (!(tilesAcross & 0x01))
     tilesAcross -= 1;
-  SDWORD tileX = ((worldX >> TILE_SHIFT) - (tilesAcross / 2 - 1));
-  SDWORD tileY = ((worldY >> TILE_SHIFT) - (tilesAcross / 2 - 1));
-  UDWORD maxDisplacement = ((tilesAcross / 2 + 1) * TILE_UNITS);
-  maxDisplacement = static_cast<UDWORD>((float)maxDisplacement * (float)1.42);
-  UDWORD maxDistance = static_cast<UDWORD>(sqrt(((float)maxDisplacement * (float)maxDisplacement)));
+  int32_t tileX = ((worldX >> TILE_SHIFT) - (tilesAcross / 2 - 1));
+  int32_t tileY = ((worldY >> TILE_SHIFT) - (tilesAcross / 2 - 1));
+  uint32_t maxDisplacement = ((tilesAcross / 2 + 1) * TILE_UNITS);
+  maxDisplacement = static_cast<uint32_t>((float)maxDisplacement * (float)1.42);
+  uint32_t maxDistance = static_cast<uint32_t>(sqrt(((float)maxDisplacement * (float)maxDisplacement)));
 
   if (tileX < 0)
     tileX = 0;
   if (tileY < 0)
     tileY = 0;
 
-  for (UDWORD i = tileX; i < tileX + tilesAcross - 1; i++)
-    for (UDWORD j = tileY; j < tileY + tilesAcross - 1; j++)
+  for (uint32_t i = tileX; i < tileX + tilesAcross - 1; i++)
+    for (uint32_t j = tileY; j < tileY + tilesAcross - 1; j++)
       /* Only process tiles that are on the map */
-      if (tileX < static_cast<SDWORD>(mapWidth) && tileY < static_cast<SDWORD>(mapHeight))
+      if (tileX < static_cast<int32_t>(mapWidth) && tileY < static_cast<int32_t>(mapHeight))
       {
-        UDWORD xDif = fabs(worldX - (i << TILE_SHIFT));
-        UDWORD yDif = fabs(worldY - (j << TILE_SHIFT));
-        UDWORD distance = static_cast<UDWORD>(sqrt(((float)(xDif * xDif) + (float)(yDif * yDif))));
+        uint32_t xDif = fabs(worldX - (i << TILE_SHIFT));
+        uint32_t yDif = fabs(worldY - (j << TILE_SHIFT));
+        uint32_t distance = static_cast<uint32_t>(sqrt(((float)(xDif * xDif) + (float)(yDif * yDif))));
         float multiplier = (1 - static_cast<float>(distance) / static_cast<float>(maxDistance));
         multiplier = static_cast<float>(1.0 - ((float)distance / (float)maxDistance));
         /* Are we talking less than 15% damage? i.e - at the edge of carater? */
@@ -395,9 +395,9 @@ void processImpact(UDWORD worldX, UDWORD worldY, uint8_t severity, UDWORD tilesA
           /* In which case make the crater edge have jagged edges */
           multiplier += static_cast<float>((float)(20 - rand() % 40) * 0.01);
 
-        UDWORD height = mapTile(i, j)->height;
-        UDWORD damage = static_cast<UDWORD>((float)severity * multiplier);
-        SDWORD newHeight = height - damage;
+        uint32_t height = mapTile(i, j)->height;
+        uint32_t damage = static_cast<uint32_t>((float)severity * multiplier);
+        int32_t newHeight = height - damage;
         if (newHeight < 0)
           newHeight = 0;
         setTileHeight(i, j, newHeight);

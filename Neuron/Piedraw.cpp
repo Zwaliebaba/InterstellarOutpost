@@ -21,13 +21,13 @@ static PIEVERTEX pieVrts[pie_MAX_POLY_VERTS];
 static PIEVERTEX clippedVrts[pie_MAX_POLY_VERTS];
 static D3D9TLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
 static iVertex imdVrts[pie_MAX_POLY_VERTS];
-static SDWORD pieCount = 0;
-static SDWORD tileCount = 0;
-static SDWORD polyCount = 0;
+static int32_t pieCount = 0;
+static int32_t tileCount = 0;
+static int32_t polyCount = 0;
 
 //pievertex draw poly (low level) //all modes from PIEVERTEX data
 static void pie_PiePoly(PIEPOLY* poly, bool bClip);
-static void pie_PiePolyFrame(PIEPOLY* poly, SDWORD frame, bool bClip);
+static void pie_PiePolyFrame(PIEPOLY* poly, int32_t frame, bool bClip);
 
 /*
  *	Source
@@ -36,8 +36,8 @@ static void pie_PiePolyFrame(PIEPOLY* poly, SDWORD frame, bool bClip);
 #ifdef BSPIMD
 extern iIMDShape* BSPimd;	// global defined here for speed 
 extern iIMDPoly* BSPScrVertices;
-UDWORD ShapeTexPage;
-UDWORD ShapeFrame;
+uint32_t ShapeTexPage;
+uint32_t ShapeFrame;
 
 // This is a BSP routine that draws a linked list of polygon
 // .. Its in here becuase it uses in inline function "DrawPoly"
@@ -45,9 +45,9 @@ UDWORD ShapeFrame;
 // BSP object position
 static iVector BSPObject;
 static iVector BSPCamera;
-static SDWORD BSPObject_Yaw = 0, BSPObject_Pitch = 0;
+static int32_t BSPObject_Yaw = 0, BSPObject_Pitch = 0;
 
-void SetBSPObjectPos(SDWORD x, SDWORD y, SDWORD z)
+void SetBSPObjectPos(int32_t x, int32_t y, int32_t z)
 {
   BSPObject.x = x;
   BSPObject.y = y;
@@ -61,14 +61,14 @@ void SetBSPObjectPos(SDWORD x, SDWORD y, SDWORD z)
 
 // This MUST be called after SetBSPObjectPos ...
 
-void SetBSPObjectRot(SDWORD Yaw, SDWORD Pitch)
+void SetBSPObjectRot(int32_t Yaw, int32_t Pitch)
 {
   BSPObject_Yaw = Yaw;
   BSPObject_Pitch = Pitch;
 }
 
 // This must be called once per frame after the terrainMidX & player.p values have been updated
-void SetBSPCameraPos(SDWORD x, SDWORD y, SDWORD z)
+void SetBSPCameraPos(int32_t x, int32_t y, int32_t z)
 {
   BSPCamera.x = x;
   BSPCamera.y = y;
@@ -77,7 +77,7 @@ void SetBSPCameraPos(SDWORD x, SDWORD y, SDWORD z)
 
 #endif
 
-void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD spec, int pieFlag, int pieFlagData)
+void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32_t spec, int pieFlag, int pieFlagData)
 {
   int32 tempY;
 
@@ -284,7 +284,7 @@ void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
   //set up 4 pie verts
   pieVrts[0].sx = dest->x;
   pieVrts[0].sy = dest->y;
-  pieVrts[0].sz = static_cast<SDWORD>(INTERFACE_DEPTH);
+  pieVrts[0].sz = static_cast<int32_t>(INTERFACE_DEPTH);
   pieVrts[0].tu = image->tu;
   pieVrts[0].tv = image->tv;
   pieVrts[0].light.argb = style->colour.argb;
@@ -292,7 +292,7 @@ void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
 
   pieVrts[1].sx = dest->x + dest->w + EDGE_CORRECTION;
   pieVrts[1].sy = dest->y;
-  pieVrts[1].sz = static_cast<SDWORD>(INTERFACE_DEPTH);
+  pieVrts[1].sz = static_cast<int32_t>(INTERFACE_DEPTH);
   pieVrts[1].tu = image->tu + image->tw + EDGE_CORRECTION;
   pieVrts[1].tv = image->tv;
   pieVrts[1].light.argb = style->colour.argb;
@@ -300,7 +300,7 @@ void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
 
   pieVrts[2].sx = dest->x + dest->w + EDGE_CORRECTION;
   pieVrts[2].sy = dest->y + dest->h + EDGE_CORRECTION;
-  pieVrts[2].sz = static_cast<SDWORD>(INTERFACE_DEPTH);
+  pieVrts[2].sz = static_cast<int32_t>(INTERFACE_DEPTH);
   pieVrts[2].tu = image->tu + image->tw + EDGE_CORRECTION;
   pieVrts[2].tv = image->tv + image->th + EDGE_CORRECTION;
   pieVrts[2].light.argb = style->colour.argb;
@@ -308,7 +308,7 @@ void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
 
   pieVrts[3].sx = dest->x;
   pieVrts[3].sy = dest->y + dest->h + EDGE_CORRECTION;
-  pieVrts[3].sz = static_cast<SDWORD>(INTERFACE_DEPTH);
+  pieVrts[3].sz = static_cast<int32_t>(INTERFACE_DEPTH);
   pieVrts[3].tu = image->tu;
   pieVrts[3].tv = image->tv + image->th + EDGE_CORRECTION;
   pieVrts[3].light.argb = style->colour.argb;
@@ -341,7 +341,7 @@ void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
   //set up 4 pie verts
   pieVrts[0].sx = dest->x;
   pieVrts[0].sy = dest->y;
-  pieVrts[0].sz = static_cast<SDWORD>(INTERFACE_DEPTH);
+  pieVrts[0].sz = static_cast<int32_t>(INTERFACE_DEPTH);
   pieVrts[3].tu = image->tu;
   pieVrts[3].tv = image->tv;
   pieVrts[0].light.argb = style->colour.argb;
@@ -349,7 +349,7 @@ void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
 
   pieVrts[1].sx = dest->x + dest->h + EDGE_CORRECTION;
   pieVrts[1].sy = dest->y;
-  pieVrts[1].sz = static_cast<SDWORD>(INTERFACE_DEPTH);
+  pieVrts[1].sz = static_cast<int32_t>(INTERFACE_DEPTH);
   pieVrts[0].tu = image->tu + image->tw + EDGE_CORRECTION;
   pieVrts[0].tv = image->tv;
   pieVrts[1].light.argb = style->colour.argb;
@@ -357,7 +357,7 @@ void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
 
   pieVrts[2].sx = dest->x + dest->h + EDGE_CORRECTION;
   pieVrts[2].sy = dest->y + dest->w + EDGE_CORRECTION;
-  pieVrts[2].sz = static_cast<SDWORD>(INTERFACE_DEPTH);
+  pieVrts[2].sz = static_cast<int32_t>(INTERFACE_DEPTH);
   pieVrts[1].tu = image->tu + image->tw + EDGE_CORRECTION;
   pieVrts[1].tv = image->tv + image->th + EDGE_CORRECTION;
   pieVrts[2].light.argb = style->colour.argb;
@@ -365,7 +365,7 @@ void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
 
   pieVrts[3].sx = dest->x;
   pieVrts[3].sy = dest->y + dest->w + EDGE_CORRECTION;
-  pieVrts[3].sz = static_cast<SDWORD>(INTERFACE_DEPTH);
+  pieVrts[3].sz = static_cast<int32_t>(INTERFACE_DEPTH);
   pieVrts[2].tu = image->tu;
   pieVrts[2].tv = image->tv + image->th + EDGE_CORRECTION;
   pieVrts[3].light.argb = style->colour.argb;
@@ -374,7 +374,7 @@ void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
   D3D_PIEPolygon(4, pieVrts);
 }
 
-void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, bool bClip)
+void pie_DrawLine(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t colour, bool bClip)
 {
   polyCount++;
 
@@ -382,7 +382,7 @@ void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, boo
 
   if (bClip)
   {
-    SDWORD n = pie_ClipFlat2dLine(x0, y0, x1, y1);
+    int32_t n = pie_ClipFlat2dLine(x0, y0, x1, y1);
     if (n != 2)
       return;
   }
@@ -415,9 +415,9 @@ void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, boo
  ***************************************************************************/
 # define D3D_RECT_CORRECTION 0
 
-void pie_DrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, bool bClip)
+void pie_DrawRect(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t colour, bool bClip)
 {
-  SDWORD swap;
+  int32_t swap;
   polyCount++;
 
   if (bClip)
@@ -498,7 +498,7 @@ static void pie_PiePoly(PIEPOLY* poly, bool bClip)
 
   if (bClip)
   {
-    SDWORD n = pie_ClipTextured(poly->nVrts, poly->pVrts, &clippedVrts[0],true);
+    int32_t n = pie_ClipTextured(poly->nVrts, poly->pVrts, &clippedVrts[0],true);
     poly->nVrts = n;
     poly->pVrts = &clippedVrts[0];
   }
@@ -539,8 +539,8 @@ static void pie_PiePolyFrame(PIEPOLY* poly, int frame, bool bClip)
         frame %= (-poly->pTexAnim->nFrames);
       if (frame > 0)
       {
-        const SDWORD texPage = pie_GetTexturePage();
-        const SDWORD textureWidth = iV_TEXWIDTH(texPage);
+        const int32_t texPage = pie_GetTexturePage();
+        const int32_t textureWidth = iV_TEXWIDTH(texPage);
         if (poly->pTexAnim->textureWidth > 0 && textureWidth > 0)
           framesPerLine = textureWidth / poly->pTexAnim->textureWidth;
         else
@@ -591,17 +591,17 @@ void pie_D3DPoly(PIED3DPOLY* poly)
 }
 
 //ivis style draw function
-void pie_DrawTriangle(iVertex* pv, UDWORD renderFlags, iPoint* offset)
+void pie_DrawTriangle(iVertex* pv, uint32_t renderFlags, iPoint* offset)
 {
   iVertex clip[iV_POLY_MAX_POINTS];
 
   if (!pie_CLOCKWISE(pv[0].x, pv[0].y, pv[1].x, pv[1].y, pv[2].x, pv[2].y))
     return;
 
-  UDWORD n = pie_PolyClipTex2D(3, pv, &clip[0]);
+  uint32_t n = pie_PolyClipTex2D(3, pv, &clip[0]);
 }
 
-void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffects)
+void pie_DrawPoly(int32_t numVrts, PIEVERTEX* aVrts, int32_t texPage, void* psEffects)
 {
   PIED3DPOLY renderPoly;
 
@@ -635,7 +635,7 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
   // tu/tv are pixel coords in the bound texture; normalize against its real size.
   const float invW = (iV_TEXWIDTH(texPage) > 0) ? 1.0f / static_cast<float>(iV_TEXWIDTH(texPage)) : INV_TEX_SIZE;
   const float invH = (iV_TEXHEIGHT(texPage) > 0) ? 1.0f / static_cast<float>(iV_TEXHEIGHT(texPage)) : INV_TEX_SIZE;
-  for (SDWORD i = 0; i < renderPoly.nVrts; i++)
+  for (int32_t i = 0; i < renderPoly.nVrts; i++)
   {
     d3dVrts[i].x = static_cast<float>(clippedVrts[i].sx);
     d3dVrts[i].y = static_cast<float>(clippedVrts[i].sy);
@@ -664,7 +664,7 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffe
     pie_D3DPoly(&renderPoly);
 }
 
-void pie_GetResetCounts(SDWORD* pPieCount, SDWORD* pTileCount, SDWORD* pPolyCount, SDWORD* pStateCount)
+void pie_GetResetCounts(int32_t* pPieCount, int32_t* pTileCount, int32_t* pPolyCount, int32_t* pStateCount)
 {
   *pPieCount = pieCount;
   *pTileCount = tileCount;

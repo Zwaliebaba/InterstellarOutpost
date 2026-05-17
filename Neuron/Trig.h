@@ -16,8 +16,8 @@ void trigShutDown();
  * These call std::sin/std::cos with radians internally.
  * For new code, prefer using std::sin/std::cos directly with radians.
  */
-FRACT trigSin(SDWORD angle);
-FRACT trigCos(SDWORD angle);
+FRACT trigSin(int32_t angle);
+FRACT trigCos(int32_t angle);
 
 /* Inverse trig - returns angle in degrees */
 FRACT trigInvCos(FRACT val);

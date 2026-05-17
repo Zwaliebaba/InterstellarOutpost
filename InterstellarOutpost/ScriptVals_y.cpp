@@ -43,9 +43,9 @@ static ARRAY_INDEXES sCurrArrayIndexes;
 #pragma warning ( disable : 4305 4102)
 
 // check that an array index is valid
-bool scrvCheckArrayIndex(SDWORD base, ARRAY_INDEXES* psIndexes, UDWORD* pIndex)
+bool scrvCheckArrayIndex(int32_t base, ARRAY_INDEXES* psIndexes, uint32_t* pIndex)
 {
-  SDWORD i;
+  int32_t i;
 
   if (!psCurrScript || psCurrScript->psDebug == nullptr)
     return false;
@@ -70,7 +70,7 @@ bool scrvCheckArrayIndex(SDWORD base, ARRAY_INDEXES* psIndexes, UDWORD* pIndex)
     }
 
   *pIndex = 0;
-  SDWORD size = 1;
+  int32_t size = 1;
   for (i = psCurrScript->psArrayInfo[base].dimensions - 1; i >= 0; i--)
   {
     *pIndex += psIndexes->elements[i] * size;
@@ -87,8 +87,8 @@ union YYSTYPE
   bool bval;
   INTERP_TYPE tval;
   char* sval;
-  UDWORD vindex;
-  SDWORD ival;
+  uint32_t vindex;
+  int32_t ival;
   VAR_INIT sInit;
   ARRAY_INDEXES* arrayIndex;
 };
@@ -276,12 +276,12 @@ bool scrvLookUpType(char* pIdent, INTERP_TYPE* pType)
 }
 
 // Lookup a variable identifier
-bool scrvLookUpVar(char* pIdent, UDWORD* pIndex)
+bool scrvLookUpVar(char* pIdent, uint32_t* pIndex)
 {
   if (!psCurrScript || psCurrScript->psDebug == nullptr)
     return false;
 
-  for (UDWORD i = 0; i < psCurrScript->numGlobals; i++)
+  for (uint32_t i = 0; i < psCurrScript->numGlobals; i++)
     if (psCurrScript->psVarDebug[i].pIdent != nullptr && strcmp(psCurrScript->psVarDebug[i].pIdent, pIdent) == 0)
     {
       *pIndex = i;
@@ -292,12 +292,12 @@ bool scrvLookUpVar(char* pIdent, UDWORD* pIndex)
 }
 
 // Lookup an array identifier
-bool scrvLookUpArray(char* pIdent, UDWORD* pIndex)
+bool scrvLookUpArray(char* pIdent, uint32_t* pIndex)
 {
   if (!psCurrScript || psCurrScript->psDebug == nullptr)
     return false;
 
-  for (UDWORD i = 0; i < psCurrScript->numArrays; i++)
+  for (uint32_t i = 0; i < psCurrScript->numArrays; i++)
     if (psCurrScript->psArrayDebug[i].pIdent != nullptr && strcmp(psCurrScript->psArrayDebug[i].pIdent, pIdent) == 0)
     {
       *pIndex = i;
@@ -308,7 +308,7 @@ bool scrvLookUpArray(char* pIdent, UDWORD* pIndex)
 }
 
 // Load a script value file
-bool scrvLoad(const char* pData, UDWORD size)
+bool scrvLoad(const char* pData, uint32_t size)
 {
   scrvSetInputBuffer(pData, size);
 
@@ -563,7 +563,7 @@ yyEncore:
       {	/* var_init :  var_entry TYPE var_value */
 
         BASE_OBJECT* psObj;
-        SDWORD compIndex;
+        int32_t compIndex;
         DROID_TEMPLATE* psTemplate;
         VIEWDATA* psViewData;
         char* pString;
@@ -573,7 +573,7 @@ yyEncore:
         {
           case VAL_INT:
             if (yypvt[0].sInit.type != IT_INDEX || !eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval,
-                                                                       static_cast<UDWORD>(yypvt[0].sInit.index)))
+                                                                       static_cast<uint32_t>(yypvt[0].sInit.index)))
             {
               scrv_error("Typemismatch for variable %d", yypvt[-2].vindex);
               YYABORT;
@@ -585,17 +585,17 @@ yyEncore:
               scrv_error("Typemismatch for variable %d", yypvt[-2].vindex);
               YYABORT;
             }
-            if (!scrvGetBaseObj(static_cast<UDWORD>(yypvt[0].sInit.index), &psObj))
+            if (!scrvGetBaseObj(static_cast<uint32_t>(yypvt[0].sInit.index), &psObj))
             {
-              scrv_error("Droid id %d not found", static_cast<UDWORD>(yypvt[0].sInit.index));
+              scrv_error("Droid id %d not found", static_cast<uint32_t>(yypvt[0].sInit.index));
               YYABORT;
             }
             if (psObj->type != OBJ_DROID)
             {
-              scrv_error("Object id %d is not a droid", static_cast<UDWORD>(yypvt[0].sInit.index));
+              scrv_error("Object id %d is not a droid", static_cast<uint32_t>(yypvt[0].sInit.index));
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (UDWORD)psObj))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (uint32_t)psObj))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -608,17 +608,17 @@ yyEncore:
               scrv_error("Typemismatch for variable %d", yypvt[-2].vindex);
               YYABORT;
             }
-            if (!scrvGetBaseObj(static_cast<UDWORD>(yypvt[0].sInit.index), &psObj))
+            if (!scrvGetBaseObj(static_cast<uint32_t>(yypvt[0].sInit.index), &psObj))
             {
-              scrv_error("Structure id %d not found", static_cast<UDWORD>(yypvt[0].sInit.index));
+              scrv_error("Structure id %d not found", static_cast<uint32_t>(yypvt[0].sInit.index));
               YYABORT;
             }
             if (psObj->type != OBJ_STRUCTURE)
             {
-              scrv_error("Object id %d is not a structure", static_cast<UDWORD>(yypvt[0].sInit.index));
+              scrv_error("Object id %d is not a structure", static_cast<uint32_t>(yypvt[0].sInit.index));
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (UDWORD)psObj))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (uint32_t)psObj))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -630,17 +630,17 @@ yyEncore:
               scrv_error("Typemismatch for variable %d", yypvt[-2].vindex);
               YYABORT;
             }
-            if (!scrvGetBaseObj(static_cast<UDWORD>(yypvt[0].sInit.index), &psObj))
+            if (!scrvGetBaseObj(static_cast<uint32_t>(yypvt[0].sInit.index), &psObj))
             {
-              scrv_error("Feature id %d not found", static_cast<UDWORD>(yypvt[0].sInit.index));
+              scrv_error("Feature id %d not found", static_cast<uint32_t>(yypvt[0].sInit.index));
               YYABORT;
             }
             if (psObj->type != OBJ_FEATURE)
             {
-              scrv_error("Object id %d is not a feature", static_cast<UDWORD>(yypvt[0].sInit.index));
+              scrv_error("Object id %d is not a feature", static_cast<uint32_t>(yypvt[0].sInit.index));
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (UDWORD)psObj))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (uint32_t)psObj))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -658,7 +658,7 @@ yyEncore:
               scrv_error("Feature Stat %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(compIndex)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(compIndex)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -666,7 +666,7 @@ yyEncore:
             break;
           case VAL_BOOL:
             if (yypvt[0].sInit.type != IT_BOOL || !eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval,
-                                                                      static_cast<UDWORD>(yypvt[0].sInit.index)))
+                                                                      static_cast<uint32_t>(yypvt[0].sInit.index)))
             {
               scrv_error("Typemismatch for variable %d", yypvt[-2].vindex);
               YYABORT;
@@ -684,7 +684,7 @@ yyEncore:
               scrv_error("body component %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(compIndex)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(compIndex)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -702,7 +702,7 @@ yyEncore:
               scrv_error("Propulsion component %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(compIndex)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(compIndex)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -720,7 +720,7 @@ yyEncore:
               scrv_error("ECM component %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(compIndex)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(compIndex)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -738,7 +738,7 @@ yyEncore:
               scrv_error("Sensor component %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(compIndex)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(compIndex)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -756,7 +756,7 @@ yyEncore:
               scrv_error("Construct component %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(compIndex)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(compIndex)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -774,7 +774,7 @@ yyEncore:
               scrv_error("Repair component %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(compIndex)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(compIndex)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -792,7 +792,7 @@ yyEncore:
               scrv_error("Brain component %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(compIndex)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(compIndex)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -810,7 +810,7 @@ yyEncore:
               scrv_error("Weapon component %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(compIndex)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(compIndex)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -828,7 +828,7 @@ yyEncore:
               scrv_error("Template %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (UDWORD)psTemplate))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (uint32_t)psTemplate))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -846,7 +846,7 @@ yyEncore:
               scrv_error("Structure Stat %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(compIndex)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(compIndex)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -858,17 +858,17 @@ yyEncore:
               scrv_error("Typemismatch for variable %d", yypvt[-2].vindex);
               YYABORT;
             }
-            if (!scrvGetBaseObj(static_cast<UDWORD>(yypvt[0].sInit.index), &psObj))
+            if (!scrvGetBaseObj(static_cast<uint32_t>(yypvt[0].sInit.index), &psObj))
             {
-              scrv_error("Structure id %d not found", static_cast<UDWORD>(yypvt[0].sInit.index));
+              scrv_error("Structure id %d not found", static_cast<uint32_t>(yypvt[0].sInit.index));
               YYABORT;
             }
             if (psObj->type != OBJ_STRUCTURE)
             {
-              scrv_error("Object id %d is not a structure", static_cast<UDWORD>(yypvt[0].sInit.index));
+              scrv_error("Object id %d is not a structure", static_cast<uint32_t>(yypvt[0].sInit.index));
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(yypvt[0].sInit.index)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(yypvt[0].sInit.index)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -880,17 +880,17 @@ yyEncore:
               scrv_error("Typemismatch for variable %d", yypvt[-2].vindex);
               YYABORT;
             }
-            if (!scrvGetBaseObj(static_cast<UDWORD>(yypvt[0].sInit.index), &psObj))
+            if (!scrvGetBaseObj(static_cast<uint32_t>(yypvt[0].sInit.index), &psObj))
             {
-              scrv_error("Droid id %d not found", static_cast<UDWORD>(yypvt[0].sInit.index));
+              scrv_error("Droid id %d not found", static_cast<uint32_t>(yypvt[0].sInit.index));
               YYABORT;
             }
             if (psObj->type != OBJ_DROID)
             {
-              scrv_error("Object id %d is not a droid", static_cast<UDWORD>(yypvt[0].sInit.index));
+              scrv_error("Object id %d is not a droid", static_cast<uint32_t>(yypvt[0].sInit.index));
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(yypvt[0].sInit.index)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(yypvt[0].sInit.index)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -908,7 +908,7 @@ yyEncore:
               scrv_error("Message %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (UDWORD)psViewData))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (uint32_t)psViewData))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -925,7 +925,7 @@ yyEncore:
               scrv_error("String %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (UDWORD)pString))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (uint32_t)pString))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -946,7 +946,7 @@ yyEncore:
                 scrv_error("Level %s not found", yypvt[0].sInit.pString);
                 YYABORT;
               }
-              if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(reinterpret_cast<uintptr_t>(psLevel->pName))))
+              if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(psLevel->pName))))
               {
                 scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
                 YYABORT;
@@ -965,7 +965,7 @@ yyEncore:
             if (compIndex == SAMPLE_NOT_FOUND)
               audio_SetTrackVals(yypvt[0].sInit.pString, false, &compIndex, 100, 1, 1800, 0);
 
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<UDWORD>(compIndex)))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, static_cast<uint32_t>(compIndex)))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -983,7 +983,7 @@ yyEncore:
               scrv_error("Research %s not found", yypvt[0].sInit.pString);
               YYABORT;
             }
-            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (UDWORD)psResearch))
+            if (!eventSetContextVar(psCurrContext, yypvt[-2].vindex, yypvt[-1].tval, (uint32_t)psResearch))
             {
               scrv_error("Set Value Failed for %s", yypvt[-2].vindex);
               YYABORT;
@@ -1037,7 +1037,7 @@ yyEncore:
     case YYr16:
       {	/* var_entry :  ARRAY array_index_list */
 
-        UDWORD index;
+        uint32_t index;
 
         if (!scrvCheckArrayIndex(yypvt[-1].vindex, yypvt[0].arrayIndex, &index)) { YYABORT; }
 

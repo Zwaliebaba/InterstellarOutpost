@@ -22,7 +22,7 @@
 
 // The stores for the research stats
 RESEARCH* asResearch;
-UDWORD numResearch;
+uint32_t numResearch;
 
 //used for Callbacks to say which topic was last researched
 RESEARCH* psCBLastResearch;
@@ -44,22 +44,22 @@ RESEARCH* psCBLastResearch;
 
 //need corresponding arrays for the above 
 //needs to be a UWORD* for the Patches
-UWORD* pResearchPR;
-UWORD* pResearchStructPR;
+uint16_t* pResearchPR;
+uint16_t* pResearchStructPR;
 FUNCTION** pResearchFunc;
-UWORD* pResearchStructRed;
+uint16_t* pResearchStructRed;
 COMP_BASE_STATS** pResearchArteRed;
-UWORD* pResearchStructRes;
+uint16_t* pResearchStructRes;
 COMP_BASE_STATS** pResearchArteRes;
 COMP_BASE_STATS** pResearchArteRep;
 
-UWORD numResearchPR;
+uint16_t numResearchPR;
 
-UWORD numResearchStructPR;
+uint16_t numResearchStructPR;
 uint8_t numResearchFunc;
-UWORD numResearchStructRed;
+uint16_t numResearchStructRed;
 uint8_t numResearchArteRed;
-UWORD numResearchStructRes;
+uint16_t numResearchStructRes;
 uint8_t numResearchArteRes;
 uint8_t numResearchArteRep;
 
@@ -67,16 +67,16 @@ uint8_t numResearchArteRep;
 PLAYER_RESEARCH* asPlayerResList[MAX_PLAYERS];
 
 /* Default level of sensor, Repair and ECM */
-UDWORD aDefaultSensor[MAX_PLAYERS];
-UDWORD aDefaultECM[MAX_PLAYERS];
-UDWORD aDefaultRepair[MAX_PLAYERS];
+uint32_t aDefaultSensor[MAX_PLAYERS];
+uint32_t aDefaultECM[MAX_PLAYERS];
+uint32_t aDefaultRepair[MAX_PLAYERS];
 
 //set the iconID based on the name read in in the stats
-static UWORD setIconID(char* pIconName, char* pName);
+static uint16_t setIconID(char* pIconName, char* pName);
 
 static COMP_BASE_STATS* getComponentDetails(const char* pName, char* pCompName);
 static void replaceComponent(COMP_BASE_STATS* pNewComponent, COMP_BASE_STATS* pOldComponent, uint8_t player);
-static bool checkResearchName(RESEARCH* psRes, UDWORD numStats);
+static bool checkResearchName(RESEARCH* psRes, uint32_t numStats);
 
 char* getResearchName(RESEARCH* pResearch)
 {
@@ -85,10 +85,10 @@ char* getResearchName(RESEARCH* pResearch)
 
 //flag that indicates whether the player can self repair
 static uint8_t bSelfRepair[MAX_PLAYERS];
-static void replaceDroidComponent(ObjectList<DROID>& pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc);
-static void replaceStructureComponent(ObjectList<STRUCTURE>& pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc, uint8_t player);
-static void switchComponent(DROID* psDroid, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc);
-static void replaceTransDroidComponents(DROID* psTransporter, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc);
+static void replaceDroidComponent(ObjectList<DROID>& pList, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc);
+static void replaceStructureComponent(ObjectList<STRUCTURE>& pList, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc, uint8_t player);
+static void switchComponent(DROID* psDroid, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc);
+static void replaceTransDroidComponents(DROID* psTransporter, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc);
 
 bool researchInitVars(void)
 {
@@ -121,7 +121,7 @@ bool researchInitVars(void)
 
   //and deal with all the other arrays for research
   //needs to be UWORD sized for the Patches
-  pResearchPR = static_cast<UWORD*>(malloc(sizeof(UWORD) * MAX_RESEARCH_PR));
+  pResearchPR = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_PR));
   //pResearchPR = (uint8_t *) malloc(sizeof(uint8_t) * MAX_RESEARCH_PR);
   if (pResearchPR == nullptr)
   {
@@ -129,16 +129,16 @@ bool researchInitVars(void)
     return false;
   }
   //needs to be UWORD sized for the Patches
-  memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(UWORD)));
+  memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(uint16_t)));
   //memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(uint8_t)));
 
-  pResearchStructPR = static_cast<UWORD*>(malloc(sizeof(UWORD) * MAX_RESEARCH_STRUCT_PR));
+  pResearchStructPR = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_PR));
   if (pResearchStructPR == nullptr)
   {
     Fatal("Research Stats - Out of memory");
     return false;
   }
-  memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(UWORD)));
+  memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(uint16_t)));
 
   pResearchFunc = static_cast<FUNCTION**>(malloc(sizeof(FUNCTION *) * MAX_RESEARCH_FUNC));
   if (pResearchFunc == nullptr)
@@ -148,13 +148,13 @@ bool researchInitVars(void)
   }
   memset(pResearchFunc, 0, (MAX_RESEARCH_FUNC * sizeof(FUNCTION*)));
 
-  pResearchStructRed = static_cast<UWORD*>(malloc(sizeof(UWORD) * MAX_RESEARCH_STRUCT_RED));
+  pResearchStructRed = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_RED));
   if (pResearchStructRed == nullptr)
   {
     Fatal("Research Stats - Out of memory");
     return false;
   }
-  memset(pResearchStructRed, 0, (MAX_RESEARCH_STRUCT_RED * sizeof(UWORD)));
+  memset(pResearchStructRed, 0, (MAX_RESEARCH_STRUCT_RED * sizeof(uint16_t)));
 
   pResearchArteRed = static_cast<COMP_BASE_STATS**>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RED));
   if (pResearchArteRed == nullptr)
@@ -164,13 +164,13 @@ bool researchInitVars(void)
   }
   memset(pResearchArteRed, 0, (MAX_RESEARCH_ARTE_RED * sizeof(COMP_BASE_STATS*)));
 
-  pResearchStructRes = static_cast<UWORD*>(malloc(sizeof(UWORD) * MAX_RESEARCH_STRUCT_RES));
+  pResearchStructRes = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_RES));
   if (pResearchStructRes == nullptr)
   {
     Fatal("Research Stats - Out of memory");
     return false;
   }
-  memset(pResearchStructRes, 0, (MAX_RESEARCH_STRUCT_RES * sizeof(UWORD)));
+  memset(pResearchStructRes, 0, (MAX_RESEARCH_STRUCT_RES * sizeof(uint16_t)));
 
   pResearchArteRes = static_cast<COMP_BASE_STATS**>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RES));
   if (pResearchArteRes == nullptr)
@@ -196,12 +196,12 @@ bool researchInitVars(void)
 }
 
 /*Load the research stats from the file exported from Access*/
-bool loadResearch(const char* pResearchData, UDWORD bufferSize)
+bool loadResearch(const char* pResearchData, uint32_t bufferSize)
 {
   RESEARCH* pResearch;
   COMP_BASE_STATS* psComp;
-  SDWORD structID;
-  UDWORD researchCount = 0, i, keyTopic, techCode, resPoints;
+  int32_t structID;
+  uint32_t researchCount = 0, i, keyTopic, techCode, resPoints;
   char ResearchName[MAX_NAME_SIZE];
   char msgName[MAX_STR_SIZE], iconID[MAX_NAME_SIZE];
   char imdName[MAX_NAME_SIZE], imdName2[MAX_NAME_SIZE];
@@ -312,13 +312,13 @@ bool loadResearch(const char* pResearchData, UDWORD bufferSize)
     compType[0] = '\0';
 
     {
-      UDWORD numPRRequired;
-      UDWORD numFunctions;
-      UDWORD numStructures;
-      UDWORD numRedStructs;
-      UDWORD numStructResults;
-      UDWORD numRedArtefacts;
-      UDWORD numArteResults;
+      uint32_t numPRRequired;
+      uint32_t numFunctions;
+      uint32_t numStructures;
+      uint32_t numRedStructs;
+      uint32_t numStructResults;
+      uint32_t numRedArtefacts;
+      uint32_t numArteResults;
 
       sscanf(pResearchData, "%d,%[^','],%[^','],%[^','],%[^','],%[^','], \
                 %[^','],%[^','],%d,%d,%d,%d,%d,%d,%d,%d,%d", &techCode, &iconID, &imdName, &imdName2, &msgName, &structName, &compName, &compType,
@@ -491,7 +491,7 @@ bool loadResearch(const char* pResearchData, UDWORD bufferSize)
       pResearch->pPRList = pResearchPR + numResearchPR;
       //pResearchPR += pResearch->numPRRequired;
       //keep track on how many are being allocated
-      numResearchPR = static_cast<UWORD>(numResearchPR + pResearch->numPRRequired);
+      numResearchPR = static_cast<uint16_t>(numResearchPR + pResearch->numPRRequired);
     }
 
     //allocate storage for the structures
@@ -546,12 +546,12 @@ bool loadResearch(const char* pResearchData, UDWORD bufferSize)
     }
 
     //set the researchPoints
-    if (resPoints > UWORD_MAX)
+    if (resPoints > UINT16_MAX)
     {
       Fatal("Research Points too high for research topic - {} ", getResearchName(pResearch));
       return false;
     }
-    pResearch->researchPoints = static_cast<UWORD>(resPoints);
+    pResearch->researchPoints = static_cast<uint16_t>(resPoints);
 
     //set the research power
     pResearch->researchPower = pResearch->researchPoints / RESEARCH_FACTOR;
@@ -584,12 +584,12 @@ bool loadResearch(const char* pResearchData, UDWORD bufferSize)
 }
 
 //Load the pre-requisites for a research list
-bool loadResearchPR(const char* pPRData, UDWORD bufferSize)
+bool loadResearchPR(const char* pPRData, uint32_t bufferSize)
 {
-  UDWORD NumToAlloc = 0, i;
+  uint32_t NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], PRName[MAX_NAME_SIZE];
   //uint8_t				incR, incPR;
-  UWORD incR, incPR;
+  uint16_t incR, incPR;
   RESEARCH* pResearch = asResearch,* pPRResearch = asResearch;
   bool recFound;
 
@@ -624,7 +624,7 @@ bool loadResearchPR(const char* pPRData, UDWORD bufferSize)
           if (!(strcmp(PRName, pPRResearch[incPR].pName)))
           {
             //check not allocating more than allowed
-            if ((pResearch[incR].storeCount + 1) > static_cast<SDWORD>(pResearch[incR].numPRRequired))
+            if ((pResearch[incR].storeCount + 1) > static_cast<int32_t>(pResearch[incR].numPRRequired))
             {
               Fatal("Trying to allocate more pre-requisites than allowed for research {}", getResearchName(pResearch));
               return false;
@@ -665,14 +665,14 @@ bool loadResearchPR(const char* pPRData, UDWORD bufferSize)
 }
 
 //Load the artefacts for a research list
-bool loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD listNumber)
+bool loadResearchArtefacts(const char* pArteData, uint32_t bufferSize, uint32_t listNumber)
 {
-  UDWORD NumToAlloc = 0, i;
+  uint32_t NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], ArteName[MAX_NAME_SIZE], TypeName[MAX_NAME_SIZE];
-  UDWORD incR;
+  uint32_t incR;
   RESEARCH* pResearch = asResearch;
   COMP_BASE_STATS* pArtefact;
-  UDWORD newType;
+  uint32_t newType;
   uint8_t maxArtefacts;
 
   //initialise the storage flags
@@ -793,16 +793,16 @@ bool loadResearchArtefacts(const char* pArteData, UDWORD bufferSize, UDWORD list
 }
 
 //Load the Structures for a research list
-bool loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD listNumber)
+bool loadResearchStructures(const char* pStructData, uint32_t bufferSize, uint32_t listNumber)
 {
-  UDWORD NumToAlloc = 0, i;
+  uint32_t NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], StructureName[MAX_NAME_SIZE];
-  UWORD incR;
-  UWORD incS;
+  uint16_t incR;
+  uint16_t incS;
   RESEARCH* pResearch = asResearch;
   STRUCTURE_STATS* pStructure = asStructureStats;
   bool recFound;
-  UDWORD numToFind;
+  uint32_t numToFind;
 
 
   //initialise the storage flags
@@ -884,7 +884,7 @@ bool loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
             }
             recFound = true;
             //check not allocating more than allowed
-            if (pResearch[incR].storeCount > static_cast<SDWORD>(numToFind))
+            if (pResearch[incR].storeCount > static_cast<int32_t>(numToFind))
             {
               Fatal("Trying to allocate more Structures than allowed for research {}", getResearchName(pResearch));
               return false;
@@ -922,11 +922,11 @@ bool loadResearchStructures(const char* pStructData, UDWORD bufferSize, UDWORD l
 }
 
 //Load the pre-requisites for a research list
-bool loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
+bool loadResearchFunctions(const char* pFunctionData, uint32_t bufferSize)
 {
-  UDWORD NumToAlloc = 0, i;
+  uint32_t NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], FunctionName[MAX_NAME_SIZE];
-  UDWORD incR, incF;
+  uint32_t incR, incF;
   RESEARCH* pResearch = asResearch;
   FUNCTION** pFunction = asFunctions;
   bool recFound;
@@ -970,7 +970,7 @@ bool loadResearchFunctions(const char* pFunctionData, UDWORD bufferSize)
 
             recFound = true;
             //check not allocating more than allowed
-            if (pResearch[incR].storeCount > static_cast<SDWORD>(pResearch[incR].numFunctions))
+            if (pResearch[incR].storeCount > static_cast<int32_t>(pResearch[incR].numFunctions))
             {
               Fatal("Trying to allocate more Functions than allowed \
 								for research {}", ResearchName);
@@ -1026,16 +1026,16 @@ There can only be 'limit' number of entries
 
 // NOTE by AJL may 99 - skirmish now has it's own version of this, skTopicAvail.
 
-UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit)
+uint16_t fillResearchList(uint16_t* plist, uint32_t playerID, uint16_t topic, uint16_t limit)
 {
   //uint8_t				inc, count=0;
-  UWORD inc, count = 0;
-  UDWORD incPR, incS;
+  uint16_t inc, count = 0;
+  uint32_t incPR, incS;
   PLAYER_RESEARCH* pPlayerRes = asPlayerResList[playerID];
   bool bPRFound, bStructFound;
 
   //needs to be UWORD sized for Patches
-  ASSERT_TEXT(numResearch < UWORD_MAX, "fillResearchList: only using a UWORD for storage - need more!");
+  ASSERT_TEXT(numResearch < UINT16_MAX, "fillResearchList: only using a UWORD for storage - need more!");
   //ASSERT_TEXT(numResearch < UBYTE_MAX, 
   //	"fillResearchList: only using a uint8_t for storage - need more!"));
   for (inc = 0; inc < numResearch; inc++)
@@ -1104,12 +1104,12 @@ UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit)
 }
 
 /* process the results of a completed research topic */
-void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
+void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
 {
   RESEARCH* pResearch = asResearch + researchIndex;
-  UDWORD type, inc;//, upgrade;
+  uint32_t type, inc;//, upgrade;
   FUNCTION* pFunction;
-  UDWORD compInc;
+  uint32_t compInc;
   MESSAGE* pMessage;
   PLAYER_RESEARCH* pPlayerRes = asPlayerResList[player];
 
@@ -1511,7 +1511,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
     //only check if selectedPlayer has done the research
     if (player == selectedPlayer)
     {
-      UDWORD vtolCompInc;
+      uint32_t vtolCompInc;
 
       compInc = vtolCompInc = 0;
       for (inc = 0; inc < numWeaponStats; inc++)
@@ -1551,12 +1551,12 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
 
       //and init all the other arrays used
       //needs to be UWORD sized for the Patches
-      memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(UWORD)));
-      memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(UWORD)));
+      memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(uint16_t)));
+      memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(uint16_t)));
       memset(pResearchFunc, 0, (MAX_RESEARCH_FUNC * sizeof(FUNCTION*)));
-      memset(pResearchStructRed, 0, (MAX_RESEARCH_STRUCT_RED * sizeof(UWORD)));
+      memset(pResearchStructRed, 0, (MAX_RESEARCH_STRUCT_RED * sizeof(uint16_t)));
       memset(pResearchArteRed, 0, (MAX_RESEARCH_ARTE_RED * sizeof(COMP_BASE_STATS*)));
-      memset(pResearchStructRes, 0, (MAX_RESEARCH_STRUCT_RES * sizeof(UWORD)));
+      memset(pResearchStructRes, 0, (MAX_RESEARCH_STRUCT_RES * sizeof(uint16_t)));
       memset(pResearchArteRes, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
       memset(pResearchArteRep, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
 
@@ -1624,7 +1624,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
     /*
       Cancel All Research for player 0
     */
-    void CancelAllResearch(UDWORD pl)
+    void CancelAllResearch(uint32_t pl)
     {
       for (STRUCTURE* psCurr : apsStructLists[pl])
         if (psCurr->pStructureType->type == REF_RESEARCH)
@@ -1638,7 +1638,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
     /* sets the status of the topic to cancelled and stores the current research points accquired */
     void cancelResearch(STRUCTURE* psBuilding)
     {
-      UDWORD topicInc;
+      uint32_t topicInc;
       PLAYER_RESEARCH* pPlayerRes;
       RESEARCH_FACILITY* psResFac;
 
@@ -1687,7 +1687,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
     /* For a given view data get the research this is related to */
     RESEARCH* getResearchForMsg(VIEWDATA* pViewData)
     {
-      UDWORD inc;
+      uint32_t inc;
       RESEARCH* psResearch;
 
       for (inc = 0; inc < numResearch; inc++)
@@ -1702,7 +1702,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
 
 
     //set the iconID based on the name read in in the stats
-    static UWORD setIconID(char* pIconName, char* pName)
+    static uint16_t setIconID(char* pIconName, char* pName)
     {
       //compare the names with those created in 'Framer'
       if (!strcmp(pIconName, "IMAGE_ROCKET"))
@@ -1767,7 +1767,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
     }
 
 
-    SDWORD mapRIDToIcon(UDWORD rid)
+    int32_t mapRIDToIcon(uint32_t rid)
     {
       switch (rid)
       {
@@ -1838,7 +1838,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
       }
     }
 
-    SDWORD mapIconToRID(UDWORD iconID)
+    int32_t mapIconToRID(uint32_t iconID)
     {
       switch (iconID)
       {
@@ -1911,7 +1911,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
     /* returns a pointer to a component based on the name - used to load in the research */
     COMP_BASE_STATS* getComponentDetails(const char* pName, char* pCompName)
     {
-      UDWORD stat, size, quantity, address, inc;
+      uint32_t stat, size, quantity, address, inc;
       COMP_BASE_STATS* pArtefact;
 
       stat = componentType(pName);
@@ -1993,7 +1993,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
         //return a pointer to a research topic based on the name
         RESEARCH* getResearch(const char* pName, bool resName)
         {
-          UDWORD inc;
+          uint32_t inc;
 
           //need to get the in game name if a resource name has been passed in
           if (resName)
@@ -2014,7 +2014,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
         void replaceComponent(COMP_BASE_STATS* pNewComponent, COMP_BASE_STATS* pOldComponent, uint8_t player)
         {
           DROID_TEMPLATE* psTemplates;
-          UDWORD inc, oldType, newType, oldCompInc, newCompInc;
+          uint32_t inc, oldType, newType, oldCompInc, newCompInc;
 
           //get the type and index of the old component
           oldType = statType(pOldComponent->ref);
@@ -2042,7 +2042,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
               case COMP_ECM:
               case COMP_SENSOR:
               case COMP_CONSTRUCT:
-                if (psTemplates->asParts[oldType] == static_cast<SDWORD>(oldCompInc))
+                if (psTemplates->asParts[oldType] == static_cast<int32_t>(oldCompInc))
                   psTemplates->asParts[oldType] = newCompInc;
                 break;
               //case COMP_PROGRAM:
@@ -2115,9 +2115,9 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
 
         /*Looks through all the currently allocated stats to check the name is not 
         a duplicate*/
-        static bool checkResearchName(RESEARCH* psResearch, UDWORD numStats)
+        static bool checkResearchName(RESEARCH* psResearch, uint32_t numStats)
         {
-          UDWORD inc;
+          uint32_t inc;
 
           char* pName = psResearch->pName;
 
@@ -2134,9 +2134,9 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
 
         /* Sets the 'possible' flag for a player's research so the topic will appear in 
         the research list next time the Research Facilty is selected */
-        bool enableResearch(RESEARCH* psResearch, UDWORD player)
+        bool enableResearch(RESEARCH* psResearch, uint32_t player)
         {
-          UDWORD inc;
+          uint32_t inc;
           PLAYER_RESEARCH* pPlayerRes = asPlayerResList[player];
           bool resFree = false;
 
@@ -2171,7 +2171,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
         'give' the results to the reward player*/
         void researchReward(uint8_t losingPlayer, uint8_t rewardPlayer)
         {
-          UDWORD topicIndex, researchPoints, rewardID;
+          uint32_t topicIndex, researchPoints, rewardID;
           RESEARCH_FACILITY* psFacility;
 
           topicIndex = researchPoints = rewardID = 0;
@@ -2220,7 +2220,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
         all research parts have been loaded*/
         bool checkResearchStats(void)
         {
-          UDWORD resInc, inc;
+          uint32_t resInc, inc;
           for (resInc = 0; resInc < numResearch; resInc++)
           {
             if (asResearch[resInc].numPRRequired == 0)
@@ -2334,7 +2334,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
         }
 
         /*for a given list of droids, replace the old component if exists*/
-        void replaceDroidComponent(ObjectList<DROID>& pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc)
+        void replaceDroidComponent(ObjectList<DROID>& pList, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc)
         {
           //check thru the droids
           for (DROID* psDroid : pList)
@@ -2347,7 +2347,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
         }
 
         /*replaces any components necessary for units that are inside a transporter*/
-        void replaceTransDroidComponents(DROID* psTransporter, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc)
+        void replaceTransDroidComponents(DROID* psTransporter, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc)
         {
           DROID* psCurr;
 
@@ -2358,7 +2358,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
               switchComponent(psCurr, oldType, oldCompInc, newCompInc);
         }
 
-        void replaceStructureComponent(ObjectList<STRUCTURE>& pList, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc, uint8_t player)
+        void replaceStructureComponent(ObjectList<STRUCTURE>& pList, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc, uint8_t player)
         {
           //if the type is not one we are interested in, then don't bother checking
           if (!(oldType == COMP_ECM || oldType == COMP_SENSOR || oldType == COMP_WEAPON))
@@ -2370,15 +2370,15 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
             {
               case COMP_ECM:
                 if (psStructure->pStructureType->pECM == (&asECMStats[oldCompInc]))
-                  psStructure->ecmPower = static_cast<UWORD>((&asECMStats[newCompInc])->power);
+                  psStructure->ecmPower = static_cast<uint16_t>((&asECMStats[newCompInc])->power);
                 break;
               case COMP_SENSOR:
                 if (psStructure->pStructureType->pSensor == (&asSensorStats[oldCompInc]))
                 {
                   //psStructure->sensorPower = (asSensorStats + newCompInc)->power;
-                  psStructure->sensorPower = static_cast<UWORD>(sensorPower(&asSensorStats[newCompInc], player));
+                  psStructure->sensorPower = static_cast<uint16_t>(sensorPower(&asSensorStats[newCompInc], player));
                   //psStructure->sensorRange = (asSensorStats + newCompInc)->range;
-                  psStructure->sensorRange = static_cast<UWORD>(sensorRange(&asSensorStats[newCompInc], player));
+                  psStructure->sensorRange = static_cast<uint16_t>(sensorRange(&asSensorStats[newCompInc], player));
                 }
                 break;
               case COMP_WEAPON:
@@ -2399,7 +2399,7 @@ void researchResult(UDWORD researchIndex, uint8_t player, bool bDisplay)
                   }
 
                   /*swaps the old component for the new one for a specific droid*/
-                  void switchComponent(DROID* psDroid, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc)
+                  void switchComponent(DROID* psDroid, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc)
                   {
                     
                     switch (oldType)

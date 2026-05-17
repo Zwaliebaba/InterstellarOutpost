@@ -67,7 +67,7 @@ bool getCheatCodeStatus(void) { return (bAllowCheatCodes); }
 
 bool attemptCheatCode(char* pName)
 {
-  UDWORD index;
+  uint32_t index;
   char errorString[255];
   char* xored;
 

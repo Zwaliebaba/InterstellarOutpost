@@ -18,6 +18,6 @@ void _renderBegin_D3D(void);
 void _renderEnd_D3D(void);
 
 // Obsolete stub - does nothing
-void TransBoxFill_D3D(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
+void TransBoxFill_D3D(uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1);
 
 #endif	/* _D3DMODE_H_ */

@@ -11,7 +11,7 @@ struct D3DINFO
 
 bool InitD3D(D3DINFO* psD3Dinfo);
 void ShutDownD3D(void);
-void D3D_PIEPolygon(SDWORD numVerts, PIEVERTEX* pVrts);
+void D3D_PIEPolygon(int32_t numVerts, PIEVERTEX* pVrts);
 void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert);
 
 void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode);

@@ -26,11 +26,11 @@ using CLEAR_MODE = enum CLEAR_MODE
  *	Global ProtoTypes
  */
 
-bool pie_Initialize(SDWORD mode);
+bool pie_Initialize(int32_t mode);
 void pie_ShutDown(void);
 void pie_ScreenFlip(CLEAR_MODE ClearMode);
 void pie_GlobalRenderBegin();
 void pie_GlobalRenderEnd();
-UDWORD pie_GetResScalingFactor(void);
+uint32_t pie_GetResScalingFactor(void);
 
 #endif // 

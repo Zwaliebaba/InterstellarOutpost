@@ -111,30 +111,30 @@ extern W_SCREEN* psWScreen;
 static DROID* psCurrTransporter;
 static DROID* g_psCurScriptTransporter = nullptr;
 static bool onMission;
-static UDWORD g_iLaunchTime = 0;
+static uint32_t g_iLaunchTime = 0;
 //used for audio message for reinforcements
 static bool bFirstTransporter;
 //the tab positions of the DroidsAvail window
-static UWORD objMajor = 0, objMinor = 0;
+static uint16_t objMajor = 0, objMinor = 0;
 
 /*functions */
 static bool intAddTransporterContents(void);
-static void transporterRemoveDroid(UDWORD id);
-static void setCurrentTransporter(UDWORD id);
+static void transporterRemoveDroid(uint32_t id);
+static void setCurrentTransporter(uint32_t id);
 static void intRemoveTransContentNoAnim(void);
 static bool intAddTransButtonForm(void);
 static bool intAddTransContentsForm(void);
 static bool intAddDroidsAvailForm(void);
 void intRemoveTransContent(void);
-static UDWORD transporterSpaceRequired(DROID* psDroid);
+static uint32_t transporterSpaceRequired(DROID* psDroid);
 static ObjectList<DROID>& transInterfaceDroidList(void);
-static void intTransporterAddDroid(UDWORD id);
+static void intTransporterAddDroid(uint32_t id);
 static void intRemoveTransDroidsAvail(void);
 static void intRemoveTransDroidsAvailNoAnim(void);
 
 static bool _intRefreshTransporter(void);
 static bool _intAddTransporter(DROID* psSelected, bool offWorld);
-static void _intProcessTransporter(UDWORD id);
+static void _intProcessTransporter(uint32_t id);
 
 DROID* GetCurrTransporter(void) { return psCurrTransporter; }
 
@@ -207,8 +207,8 @@ static bool _intAddTransporter(DROID* psSelected, bool offWorld)
   sFormInit.formID = 0;
   sFormInit.id = IDTRANS_FORM;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>(TRANS_X);
-  sFormInit.y = static_cast<SWORD>(TRANS_Y);
+  sFormInit.x = static_cast<int16_t>(TRANS_X);
+  sFormInit.y = static_cast<int16_t>(TRANS_Y);
   sFormInit.width = TRANS_WIDTH;
   sFormInit.height = TRANS_HEIGHT;
   // If the window was closed then do open animation.
@@ -280,8 +280,8 @@ bool intAddTransporterContents(void)
   sFormInit.formID = 0;
   sFormInit.id = IDTRANS_CONTENTFORM;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>(TRANSCONT_X);
-  sFormInit.y = static_cast<SWORD>(TRANSCONT_Y);
+  sFormInit.x = static_cast<int16_t>(TRANSCONT_X);
+  sFormInit.y = static_cast<int16_t>(TRANSCONT_Y);
   sFormInit.width = TRANSCONT_WIDTH;
   sFormInit.height = TRANSCONT_HEIGHT;
   // If the window was closed then do open animation.
@@ -321,7 +321,7 @@ bool intAddTransporterContents(void)
     sButFInit.id = IDTRANS_LAUNCH;
     sButFInit.style = WFORM_CLICKABLE | WFORM_NOCLICKMOVE;
     sButFInit.x = OBJ_STARTX;
-    sButFInit.y = static_cast<UWORD>((STAT_SLDY - 1));
+    sButFInit.y = static_cast<uint16_t>((STAT_SLDY - 1));
     sButFInit.width = iV_GetImageWidth(IntImages, IMAGE_LAUNCHUP);
     sButFInit.height = iV_GetImageHeight(IntImages, IMAGE_LAUNCHUP);
     sButFInit.pTip = strresGetString(psStringRes, STR_INT_TRANSLAUNCH);
@@ -343,7 +343,7 @@ bool intAddTransporterLaunch(DROID* psDroid)
   //W_BUTINIT		sButInit;
   W_FORMINIT sButInit;		//needs to be a clickable form now
   W_LABINIT sLabInit;
-  UDWORD capacity;
+  uint32_t capacity;
   DROID* psCurr,* psNext;
 
   if (bMultiPlayer)
@@ -362,8 +362,8 @@ bool intAddTransporterLaunch(DROID* psDroid)
   sButInit.id = IDTRANS_LAUNCH;
   sButInit.style = WFORM_CLICKABLE | WFORM_NOCLICKMOVE;
   sButInit.x = RET_X;
-  sButInit.y = static_cast<SWORD>(TIMER_Y);
-  sButInit.width = static_cast<UWORD>(10 + iV_GetImageWidth(IntImages, IMAGE_LAUNCHUP));
+  sButInit.y = static_cast<int16_t>(TIMER_Y);
+  sButInit.width = static_cast<uint16_t>(10 + iV_GetImageWidth(IntImages, IMAGE_LAUNCHUP));
   sButInit.height = iV_GetImageHeight(IntImages, IMAGE_LAUNCHUP);
   sButInit.pTip = strresGetString(psStringRes, STR_INT_TRANSLAUNCH);
   sButInit.pDisplay = intDisplayImageHilight;
@@ -376,7 +376,7 @@ bool intAddTransporterLaunch(DROID* psDroid)
   sLabInit.formID = IDTRANS_LAUNCH;
   sLabInit.id = IDTRANS_CAPACITY;
   sLabInit.style = WLAB_PLAIN;
-  sLabInit.x = static_cast<SWORD>(sButInit.x + 20);
+  sLabInit.x = static_cast<int16_t>(sButInit.x + 20);
   sLabInit.y = 0;
   sLabInit.width = 16;
   sLabInit.height = 16;
@@ -416,8 +416,8 @@ bool intAddTransButtonForm(void)
 {
   W_FORMINIT sFormInit;
   W_FORMINIT sBFormInit, sBFormInit2;
-  UDWORD numButtons, i;
-  SDWORD BufferID;
+  uint32_t numButtons, i;
+  int32_t BufferID;
 
   /* Add the button form */
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -553,8 +553,8 @@ bool intAddTransContentsForm(void)
 {
   W_FORMINIT sFormInit;
   W_FORMINIT sBFormInit;
-  UDWORD numButtons, i;
-  SDWORD BufferID;
+  uint32_t numButtons, i;
+  int32_t BufferID;
   DROID* psDroid,* psNext;
 
   /* Add the contents form */
@@ -655,8 +655,8 @@ bool intAddDroidsAvailForm(void)
   W_FORMINIT sBFormInit;
   W_BARINIT sBarInit;
   //W_LABINIT		sLabInit;
-  UDWORD numButtons, i, butPerForm;
-  SDWORD BufferID;
+  uint32_t numButtons, i, butPerForm;
+  int32_t BufferID;
   bool Animate = true;
 
   // Is the form already up?
@@ -677,8 +677,8 @@ bool intAddDroidsAvailForm(void)
   sFormInit.style = WFORM_PLAIN;
   sFormInit.width = TRANSDROID_WIDTH;
   sFormInit.height = TRANSDROID_HEIGHT;
-  sFormInit.x = static_cast<SWORD>(TRANSDROID_X);
-  sFormInit.y = static_cast<SWORD>(TRANSDROID_Y);
+  sFormInit.x = static_cast<int16_t>(TRANSDROID_X);
+  sFormInit.y = static_cast<int16_t>(TRANSDROID_Y);
 
   // If the window was closed then do open animation.
   if (Animate)
@@ -855,7 +855,7 @@ bool intAddDroidsAvailForm(void)
         return false;
 
       //add bar to indicate stare of repair
-      sBarInit.size = static_cast<UWORD>(PERCENT(psDroid->body, psDroid->originalBody));
+      sBarInit.size = static_cast<uint16_t>(PERCENT(psDroid->body, psDroid->originalBody));
       if (sBarInit.size > 100)
         sBarInit.size = 100;
 
@@ -886,9 +886,9 @@ bool intAddDroidsAvailForm(void)
   }
 
   //reset which tab we were on
-  if (objMajor > static_cast<UWORD>(sFormInit.numMajor - 1))
+  if (objMajor > static_cast<uint16_t>(sFormInit.numMajor - 1))
     //set to last if have lost a tab
-    widgSetTabs(psWScreen, IDTRANS_DROIDTAB, static_cast<UWORD>(sFormInit.numMajor - 1), objMinor);
+    widgSetTabs(psWScreen, IDTRANS_DROIDTAB, static_cast<uint16_t>(sFormInit.numMajor - 1), objMinor);
   else
     //set to same tab we were on previously
     widgSetTabs(psWScreen, IDTRANS_DROIDTAB, objMajor, objMinor);
@@ -898,9 +898,9 @@ bool intAddDroidsAvailForm(void)
 
 /*calculates how much space is remaining on the transporter - allows droids to take 
 up different amount depending on their body size - currently all are set to one!*/
-UDWORD calcRemainingCapacity(DROID* psTransporter)
+uint32_t calcRemainingCapacity(DROID* psTransporter)
 {
-  SDWORD capacity = TRANSPORTER_CAPACITY;
+  int32_t capacity = TRANSPORTER_CAPACITY;
   DROID* psDroid,* psNext;
 
   // If it's dead, and it really is dead then just return 0.
@@ -916,7 +916,7 @@ UDWORD calcRemainingCapacity(DROID* psTransporter)
   if (capacity < 0)
     capacity = 0;
 
-  return static_cast<UDWORD>(capacity);
+  return static_cast<uint32_t>(capacity);
 }
 
 #define MAX_TRANSPORTERS	8
@@ -925,8 +925,8 @@ UDWORD calcRemainingCapacity(DROID* psTransporter)
 //
 bool OrderDroidsToEmbark(void)
 {
-  UWORD NumTransporters = 0;
-  UWORD CurrentTransporter;
+  uint16_t NumTransporters = 0;
+  uint16_t CurrentTransporter;
   DROID* psTransporters[MAX_TRANSPORTERS];
   bool Ok = false;
 
@@ -980,7 +980,7 @@ bool OrderDroidToEmbark(DROID* psDroid)
 
 void intSetTransCapacityLabel(char* Label)
 {
-  UDWORD capacity = TRANSPORTER_CAPACITY;
+  uint32_t capacity = TRANSPORTER_CAPACITY;
 
   if (psCurrTransporter)
   {
@@ -1006,9 +1006,9 @@ void intUpdateTransCapacity(WIDGET* psWidget, struct W_CONTEXT* psContext)
 }
 
 /* Process return codes from the Transporter Screen*/
-void intProcessTransporter(UDWORD id) { _intProcessTransporter(id); }
+void intProcessTransporter(uint32_t id) { _intProcessTransporter(id); }
 
-static void _intProcessTransporter(UDWORD id)
+static void _intProcessTransporter(uint32_t id)
 {
   if (id >= IDTRANS_START && id <= IDTRANS_END)
   {
@@ -1162,10 +1162,10 @@ void intRemoveTransDroidsAvailNoAnim(void)
 }
 
 /*sets psCurrTransporter */
-void setCurrentTransporter(UDWORD id)
+void setCurrentTransporter(uint32_t id)
 {
   DROID* psDroid = nullptr;
-  UDWORD currID;
+  uint32_t currID;
 
   psCurrTransporter = nullptr;
   currID = IDTRANS_START;
@@ -1190,11 +1190,11 @@ void setCurrentTransporter(UDWORD id)
 }
 
 /*removes a droid from the group associated with the transporter*/
-void transporterRemoveDroid(UDWORD id)
+void transporterRemoveDroid(uint32_t id)
 {
   DROID* psDroid,* psNext;
-  UDWORD currID;
-  UDWORD droidX, droidY;
+  uint32_t currID;
+  uint32_t droidX, droidY;
   DROID_GROUP* psGroup;
 
   ASSERT_TEXT(psCurrTransporter != NULL, "transporterRemoveUnit:can't remove units");
@@ -1232,8 +1232,8 @@ void transporterRemoveDroid(UDWORD id)
       }
       if (!pickATileGen(&droidX, &droidY,LOOK_FOR_EMPTY_TILE, zonedPAT))
         Fatal("transporterRemoveUnit: Unable to find a valid location");
-      psDroid->x = static_cast<UWORD>(droidX << TILE_SHIFT);
-      psDroid->y = static_cast<UWORD>(droidY << TILE_SHIFT);
+      psDroid->x = static_cast<uint16_t>(droidX << TILE_SHIFT);
+      psDroid->y = static_cast<uint16_t>(droidY << TILE_SHIFT);
       psDroid->z = map_Height(psDroid->x, psDroid->y);
       updateDroidOrientation(psDroid);
       //initialise the movement data
@@ -1265,10 +1265,10 @@ void transporterRemoveDroid(UDWORD id)
 }
 
 /*adds a droid to the current transporter via the interface*/
-void intTransporterAddDroid(UDWORD id)
+void intTransporterAddDroid(uint32_t id)
 {
   DROID* psDroid = nullptr;
-  UDWORD currID;
+  uint32_t currID;
 
   ASSERT_TEXT(psCurrTransporter != NULL, "intTransporterAddUnit:can't remove units");
 
@@ -1317,7 +1317,7 @@ void transporterAddDroid(DROID* psTransporter, DROID* psDroidToAdd)
 bool checkTransporterSpace(DROID* psTransporter, DROID* psAssigned)
 {
   DROID* psDroid,* psNext;
-  UDWORD capacity;
+  uint32_t capacity;
 
       ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "checkTransporterSpace: Droid is not a Transporter");
   ASSERT_TEXT(psTransporter->psGroup != NULL, "checkTransporterSpace: tranporter doesn't have a group");
@@ -1340,9 +1340,9 @@ bool checkTransporterSpace(DROID* psTransporter, DROID* psAssigned)
 }
 
 /*returns the space the droid occupies on a transporter based on the body size*/
-UDWORD transporterSpaceRequired(DROID* psDroid)
+uint32_t transporterSpaceRequired(DROID* psDroid)
 {
-  UDWORD size;
+  uint32_t size;
 
   switch ((&asBodyStats[psDroid->asBits[COMP_BODY].nStat])->size)
   {
@@ -1372,14 +1372,14 @@ ObjectList<DROID>& transInterfaceDroidList(void)
   return apsDroidLists[selectedPlayer];
 }
 
-UDWORD transporterGetLaunchTime(void) { return g_iLaunchTime; }
+uint32_t transporterGetLaunchTime(void) { return g_iLaunchTime; }
 
-void transporterSetLaunchTime(UDWORD time) { g_iLaunchTime = time; }
+void transporterSetLaunchTime(uint32_t time) { g_iLaunchTime = time; }
 
 /*launches the defined transporter to the offworld map*/
 bool launchTransporter(DROID* psTransporter)
 {
-  UWORD iX, iY;
+  uint16_t iX, iY;
 
   //close the interface
   intResetScreen(true);
@@ -1528,7 +1528,7 @@ bool updateTransporter(DROID* psTransporter)
 //process the launch transporter button click
 void processLaunchTransporter(void)
 {
-  UDWORD capacity = TRANSPORTER_CAPACITY;
+  uint32_t capacity = TRANSPORTER_CAPACITY;
   W_CLICKFORM* psForm;
 
   //launch the Transporter
@@ -1557,10 +1557,10 @@ void processLaunchTransporter(void)
   }
 }
 
-SDWORD bobTransporterHeight(void)
+int32_t bobTransporterHeight(void)
 {
-  SDWORD val;
-  UDWORD angle;
+  int32_t val;
+  uint32_t angle;
 
 
   // Because 4320/12 = 360 degrees
@@ -1574,11 +1574,11 @@ SDWORD bobTransporterHeight(void)
   val = angle / 12;
   float sinVal = 10 * SINd(val);
 
-  return static_cast<SDWORD>(sinVal);
+  return static_cast<int32_t>(sinVal);
 }
 
 /*causes one of the mission buttons (Launch Button or Mission Timer) to start flashing*/
-void flashMissionButton(UDWORD buttonID)
+void flashMissionButton(uint32_t buttonID)
 {
   W_TABFORM* psForm;
 
@@ -1601,7 +1601,7 @@ void flashMissionButton(UDWORD buttonID)
 }
 
 /*stops one of the mission buttons (Launch Button or Mission Timer) flashing*/
-void stopMissionButtonFlash(UDWORD buttonID)
+void stopMissionButtonFlash(uint32_t buttonID)
 {
   W_TABFORM* psForm;
 

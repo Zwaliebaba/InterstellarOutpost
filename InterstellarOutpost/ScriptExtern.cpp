@@ -12,7 +12,7 @@
 #include "WinMain.h"
 
 // current game level
-SDWORD scrGameLevel = 0;
+int32_t scrGameLevel = 0;
 
 // whether the tutorial is active
 bool bInTutorial = false;
@@ -37,10 +37,10 @@ void scrExternReset(void)
 }
 
 // General function to get some basic game values
-bool scrGenExternGet(UDWORD index)
+bool scrGenExternGet(uint32_t index)
 {
   INTERP_TYPE type;
-  SDWORD val;
+  int32_t val;
 
   switch (index)
   {
@@ -74,7 +74,7 @@ bool scrGenExternGet(UDWORD index)
       break;
     case EXTID_GAMETIME:
       type = VAL_INT;
-      val = static_cast<SDWORD>(gameTime / SCR_TICKRATE);
+      val = static_cast<int32_t>(gameTime / SCR_TICKRATE);
       break;
     case EXTID_TUTORIAL:
       type = VAL_BOOL;
@@ -127,7 +127,7 @@ bool scrGenExternGet(UDWORD index)
 }
 
 // General function to set some basic game values
-bool scrGenExternSet(UDWORD index)
+bool scrGenExternSet(uint32_t index)
 {
   INTERP_VAL sVal;
 
@@ -136,7 +136,7 @@ bool scrGenExternSet(UDWORD index)
     return false;
 
   INTERP_TYPE type = sVal.type;
-  SDWORD val = sVal.v.ival;
+  int32_t val = sVal.v.ival;
 
   switch (index)
   {

@@ -155,7 +155,7 @@ extern void res_error YY_ARGS((const char *fmt, ...));
 
 /* Store for any string values */
 char aText[TEXT_BUFFERS][YYLMAX];		// No longer static ... lets use this area globally
-static UDWORD currText = 0;
+static uint32_t currText = 0;
 
 // Note if we are in a comment
 static bool inComment = false;
@@ -511,7 +511,7 @@ void res__reset()
 }
 
 /* Set the current input buffer for the lexer */
-void resSetInputBuffer(uint8_t* pBuffer, UDWORD size)
+void resSetInputBuffer(uint8_t* pBuffer, uint32_t size)
 {
   pInputBuffer = pBuffer;
   pEndBuffer = pBuffer + size;

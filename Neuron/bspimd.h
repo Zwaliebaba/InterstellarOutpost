@@ -2,8 +2,8 @@
 
 #include "ivisdef.h"
 
-using WORLDCOORD = UDWORD;
-using ANGLE = SWORD;
+using WORLDCOORD = uint32_t;
+using ANGLE = int16_t;
 
 struct OBJPOS
 {
@@ -74,9 +74,9 @@ using PSBSPTREENODE = BSPTREENODE*;
 
 #define SPLITTING_ERROR (-1)
 
-void GetRealCameraPos(OBJPOS* Camera, SDWORD Distance, iVector* CameraLoc);
+void GetRealCameraPos(OBJPOS* Camera, int32_t Distance, iVector* CameraLoc);
 
 PSBSPTREENODE InitNode(PSBSPTREENODE psBSPNode);
 
-void GetPlane(iIMDShape* s, UDWORD PolygonID, PSPLANE psPlane);
+void GetPlane(iIMDShape* s, uint32_t PolygonID, PSPLANE psPlane);
 

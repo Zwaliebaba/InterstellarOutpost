@@ -32,8 +32,8 @@ KEY_MAPPING* keyGetMappingFromFunction(void* function)
 struct KEYMAP_MARKER
 {
   KEY_MAPPING* psMapping;
-  UDWORD xPos, yPos;
-  SDWORD spin;
+  uint32_t xPos, yPos;
+  int32_t spin;
 };
 static KEYMAP_MARKER qwertyKeyMappings[NUM_QWERTY_KEYS];
 
@@ -45,7 +45,7 @@ static bool bDoingDebugMappings = false; // PSX needs this too...
 KEY_MAPPING* keyMappings;
 
 /* Holds number of active mappings */
-UDWORD numActiveMappings;
+uint32_t numActiveMappings;
 
 /* Last meta and sub key that were recorded */
 static KEY_CODE lastMetaKey, lastSubKey;
@@ -87,7 +87,7 @@ _keymapsave keyMapSaveTable[] = {
 */
 void keyInitMappings(bool bForceDefaults)
 {
-  UDWORD i;
+  uint32_t i;
   keyMappings = nullptr;
   numActiveMappings = 0;
   bKeyProcessing = true;
@@ -419,7 +419,7 @@ bool keyRemoveMappingPt(KEY_MAPPING* psToRemove)
 
 // ----------------------------------------------------------------------------------
 /* Just returns how many are active */
-UDWORD getNumMappings(void) { return (numActiveMappings); }
+uint32_t getNumMappings(void) { return (numActiveMappings); }
 
 // ----------------------------------------------------------------------------------
 /* Manages update of all the active function mappings */
@@ -529,7 +529,7 @@ void keyProcessMappings(bool bExclude)
 bool checkQwertyKeys(void)
 {
   KEY_CODE qKey;
-  UDWORD tableEntry;
+  uint32_t tableEntry;
   bool aquired;
 
   aquired = false;
@@ -624,7 +624,7 @@ void keySetMappingStatus(KEY_MAPPING* psMapping, bool state) { psMapping->active
 /* Returns the key code of the first ascii key that its finds has been PRESSED */
 KEY_CODE getQwertyKey(void)
 {
-  UDWORD i;
+  uint32_t i;
 
   for (i = KEY_Q; i <= KEY_P; i++)
     if (keyPressed(static_cast<KEY_CODE>(i)))
@@ -644,7 +644,7 @@ KEY_CODE getQwertyKey(void)
 /*	Returns the number (0 to 26) of a key on the keyboard
   from it's keycode. Q is zero, through to M being 25
 */
-UDWORD asciiKeyCodeToTable(KEY_CODE code)
+uint32_t asciiKeyCodeToTable(KEY_CODE code)
 {
   if (code <= KEY_P)
     code = static_cast<KEY_CODE>(code - KEY_Q);  // q is the first of the ascii scan codes
@@ -653,32 +653,32 @@ UDWORD asciiKeyCodeToTable(KEY_CODE code)
   else if (code <= KEY_M)
     code = static_cast<KEY_CODE>((code - KEY_Z) + 19);	// 19 keys before, the 10 from q..p and the 9 from a..l
 
-  return static_cast<UDWORD>(code);
+  return static_cast<uint32_t>(code);
 }
 
 // ----------------------------------------------------------------------------------
 /* Returns the map X position associated with the passed in keycode */
-UDWORD getMarkerX(KEY_CODE code)
+uint32_t getMarkerX(KEY_CODE code)
 {
-  UDWORD entry;
+  uint32_t entry;
   entry = asciiKeyCodeToTable(code);
   return (qwertyKeyMappings[entry].xPos);
 }
 
 // ----------------------------------------------------------------------------------
 /* Returns the map Y position associated with the passed in keycode */
-UDWORD getMarkerY(KEY_CODE code)
+uint32_t getMarkerY(KEY_CODE code)
 {
-  UDWORD entry;
+  uint32_t entry;
   entry = asciiKeyCodeToTable(code);
   return (qwertyKeyMappings[entry].yPos);
 }
 
 // ----------------------------------------------------------------------------------
 /* Returns the map Y rotation associated with the passed in keycode */
-SDWORD getMarkerSpin(KEY_CODE code)
+int32_t getMarkerSpin(KEY_CODE code)
 {
-  UDWORD entry;
+  uint32_t entry;
   entry = asciiKeyCodeToTable(code);
   return (qwertyKeyMappings[entry].spin);
 }

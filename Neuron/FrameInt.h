@@ -20,9 +20,9 @@ extern HWND hWndMain;
 
 /* Initialize the double buffered display */
 
-bool screenInitialize(UDWORD width,			// Display width
-                             UDWORD height,			// Display height
-                             UDWORD bitDepth,		// Display bit depth
+bool screenInitialize(uint32_t width,			// Display width
+                             uint32_t height,			// Display height
+                             uint32_t bitDepth,		// Display bit depth
                              bool fullScreen,		// Whether to start windowed
                              // or full screen.
                              bool bVidMem,		// Whether to put surfaces in
@@ -56,9 +56,9 @@ extern IDirect3D9* g_pD3D;
 extern IDirect3DDevice9* g_pD3DDevice;
 
 /* The Current screen size and bit depth */
-extern UDWORD screenWidth;
-extern UDWORD screenHeight;
-extern UDWORD screenDepth;
+extern uint32_t screenWidth;
+extern uint32_t screenHeight;
+extern uint32_t screenDepth;
 
 /* Which modes the library can run in */
 enum DISPLAY_MODES

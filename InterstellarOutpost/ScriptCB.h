@@ -75,7 +75,7 @@ bool scrCBTransporterOffMap(void);
 bool scrCBTransporterLanded(void);
 
 // tell the scripts when a cluster is no longer valid
-extern SDWORD scrCBEmptyClusterID;
+extern int32_t scrCBEmptyClusterID;
 bool scrCBClusterEmpty(void);
 
 // note when a vtol has finished returning to base - used to vanish
@@ -91,5 +91,5 @@ bool scrCBPlayerLeft(void);
 
 // alliance offered.
 bool scrCBAllianceOffer(void);
-extern UDWORD CBallFrom, CBallTo;
+extern uint32_t CBallFrom, CBallTo;
 

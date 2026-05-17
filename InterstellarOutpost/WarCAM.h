@@ -47,9 +47,9 @@ struct iVector32
 /* Storage for old viewnagles etc */
 struct WARCAM
 {
-  UDWORD status;
-  UDWORD trackClass;
-  UDWORD lastUpdate;
+  uint32_t status;
+  uint32_t trackClass;
+  uint32_t lastUpdate;
   iView oldView;
 
   PIEVECTORF acceleration;
@@ -60,7 +60,7 @@ struct WARCAM
   PIEVECTORF rotVel;
   PIEVECTORF rotAccel;
 
-  UDWORD oldDistance;
+  uint32_t oldDistance;
   BASE_OBJECT* target;
 };
 
@@ -71,17 +71,17 @@ bool getWarCamStatus(void);
 void camToggleStatus(void);
 bool processWarCam(void);
 void camToggleInfo(void);
-void requestRadarTrack(SDWORD x, SDWORD y);
+void requestRadarTrack(int32_t x, int32_t y);
 bool getRadarTrackingStatus(void);
 void toggleRadarAllignment(void);
 void camInformOfRotation(iVector* rotation);
 BASE_OBJECT* camFindDroidTarget(void);
 DROID* getTrackingDroid(void);
-SDWORD getPresAngle(void);
-UDWORD getNumDroidsSelected(void);
+int32_t getPresAngle(void);
+uint32_t getNumDroidsSelected(void);
 void camAllignWithTarget(BASE_OBJECT* psTarget);
 
 extern FRACT accelConstant, velocityConstant, rotAccelConstant, rotVelocityConstant;
-UDWORD getTestAngle(void);
+uint32_t getTestAngle(void);
 void updateTestAngle(void);
 #define BEHIND_DROID_DIRECTION(d)	  (360-((d->direction+180)%360))

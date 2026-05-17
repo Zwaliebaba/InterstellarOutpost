@@ -26,8 +26,8 @@ static HCURSOR hCursor;
 /* Handle for the internal cursor */
 static HCURSOR hInternalCursor;
 
-static WORD currentCursorResID = UWORD_MAX;
-static SDWORD nextCursor;
+static WORD currentCursorResID = UINT16_MAX;
+static int32_t nextCursor;
 CURSOR_RESOURCE aCursors[MAX_CURSORS];
 
 /* The default window function */
@@ -61,11 +61,11 @@ static bool displayMouse = true;
 #define DEF_CURSOR_HEIGHT	32
 #define DEF_CURSOR_X		0
 #define DEF_CURSOR_Y		0
-static UDWORD aCursorData[DEF_CURSOR_HEIGHT] = {
+static uint32_t aCursorData[DEF_CURSOR_HEIGHT] = {
   0x00000000, 0x00000000, 0x00000040, 0x00000060, 0x00000070, 0x00000078, 0x0000007C, 0x0000007E, 0x0000007F, 0x0000807F, 0x0000007C,
   0x0000006C, 0x00000046, 0x00000006, 0x00000003, 0x00000003, 0x00008001, 0x00008001, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
-static UDWORD aCursorMask[DEF_CURSOR_HEIGHT] = {
+static uint32_t aCursorMask[DEF_CURSOR_HEIGHT] = {
   0xffffff7f, 0xffffff3f, 0xffffff1f, 0xffffff0f, 0xffffff07, 0xffffff03, 0xffffff01, 0xffffff00, 0xffff7f00, 0xffff3f00, 0xffff1f00,
   0xffffff01, 0xffffff10, 0xffffff30, 0xffff7f78, 0xffff7ff8, 0xffff3ffc, 0xffff3ffc, 0xffff7ffe, 0xffffffff, 0xffffffff, 0xffffffff,
   0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
@@ -83,21 +83,21 @@ static UDWORD aCursorMask[DEF_CURSOR_HEIGHT] = {
 #define  IN_A_FRAME 70
 
 /* Global variables for the frame rate stuff */
-static SDWORD FrameCounts[TIMESPAN];
-static SDWORD Frames; // Number of frames elapsed since start
-static SDWORD LastFrames;
-static SDWORD RecentFrames; // Number of frames in last second
-static SDWORD PresSeconds; // Number of seconds since execution started
-static SDWORD LastSeconds;
-static SDWORD FrameRate; // Average frame rate since start
-static SDWORD FrameIndex;
-static SDWORD Total;
-static SDWORD RecentAverage; // Average frame rate over last TIMSPAN seconds
+static int32_t FrameCounts[TIMESPAN];
+static int32_t Frames; // Number of frames elapsed since start
+static int32_t LastFrames;
+static int32_t RecentFrames; // Number of frames in last second
+static int32_t PresSeconds; // Number of seconds since execution started
+static int32_t LastSeconds;
+static int32_t FrameRate; // Average frame rate since start
+static int32_t FrameIndex;
+static int32_t Total;
+static int32_t RecentAverage; // Average frame rate over last TIMSPAN seconds
 
 /* InitFrameStuff - needs to be called once before frame loop commences */
 static void InitFrameStuff(void)
 {
-  for (SDWORD i = 0; i < TIMESPAN; i++)
+  for (int32_t i = 0; i < TIMESPAN; i++)
     FrameCounts[i] = IN_A_FRAME;
 
   Frames = 0;
@@ -124,7 +124,7 @@ static void MaintainFrameStuff(void)
       FrameIndex = 0;
 
     Total = 0;
-    for (SDWORD i = 0; i < TIMESPAN; i++)
+    for (int32_t i = 0; i < TIMESPAN; i++)
       Total += FrameCounts[i];
     RecentAverage = Total / TIMESPAN;
 
@@ -134,9 +134,9 @@ static void MaintainFrameStuff(void)
 }
 
 /* Return the current frame rate */
-UDWORD frameGetFrameRate(void) { return RecentAverage; }
+uint32_t frameGetFrameRate(void) { return RecentAverage; }
 
-UDWORD frameGetFrameNumber(void) { return Frames; }
+uint32_t frameGetFrameNumber(void) { return Frames; }
 
 /* Return the handle for the application window */
 HWND frameGetWinHandle(void) { return hWndMain; }
@@ -145,7 +145,7 @@ HWND frameGetWinHandle(void) { return hWndMain; }
 static char winErrorString[255];
 
 // Return a string for a windows error code
-char* winErrorToString(SDWORD error)
+char* winErrorToString(int32_t error)
 {
   char* lpMsgBuf;
 
@@ -186,7 +186,7 @@ void frameSetCursorFromRes(WORD resID)
   if (resID != currentCursorResID)
   {
     //if its loaded then get cursor handle
-    for (SDWORD i = 0; i < nextCursor && hNewCursor == nullptr; i++)
+    for (int32_t i = 0; i < nextCursor && hNewCursor == nullptr; i++)
     {
       if (aCursors[i].resID == resID)
         hNewCursor = aCursors[i].hCursor;
@@ -227,7 +227,7 @@ void frameSetCursorFromRes(WORD resID)
  */
 static LRESULT CALLBACK Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-  SDWORD res;
+  int32_t res;
 
   if (message >= WM_MOUSEFIRST && message <= WM_MOUSELAST || message >= WM_KEYFIRST && message <= WM_KEYLAST)
   {
@@ -348,7 +348,7 @@ static LRESULT CALLBACK Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
   return DefWindowProc(hWnd, message, wParam, lParam);
 }
 
-static bool winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD width, UDWORD height)
+static bool winInitApp(HINSTANCE hInstance, const char* pWindowName, uint32_t width, uint32_t height)
 {
   WNDCLASSA wc;
   RECT sWinSize;
@@ -430,7 +430,7 @@ static bool winInitApp(HINSTANCE hInstance, const char* pWindowName, UDWORD widt
   return true;
 }
 
-bool frameInitialize(HINSTANCE hInst, const char* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth, bool fullScreen,
+bool frameInitialize(HINSTANCE hInst, const char* pWindowName, uint32_t width, uint32_t height, uint32_t bitDepth, bool fullScreen,
                      bool bVidMem)
 {
   HWND hWndPrev;
@@ -558,15 +558,15 @@ void frameShutDown(void)
   UnregisterClassA(WINDOW_CLASS_NAME, hInstance);
 }
 
-bool loadFile(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize) { return loadFile2(pFileName, ppFileData, pFileSize, true); }
+bool loadFile(const char* pFileName, uint8_t** ppFileData, uint32_t* pFileSize) { return loadFile2(pFileName, ppFileData, pFileSize, true); }
 
 /* Load the file with name pointed to by pFileName into a memory buffer. */
 // if allocate mem is true then the memory is allocated ... else it is already in ppFileData, and the max size is in pFileSize ... this is adjusted to the actual loaded file size
 //   
-bool loadFile2(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize, bool AllocateMem)
+bool loadFile2(const char* pFileName, uint8_t** ppFileData, uint32_t* pFileSize, bool AllocateMem)
 {
   FILE* pFileHandle;
-  UDWORD FileSize;
+  uint32_t FileSize;
 
   // Not in WDG so we try to load it the old fashion way !
   // This will never work on the final build of the PSX because we can *ONLY* load files
@@ -613,7 +613,7 @@ bool loadFile2(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize, b
 }
 
 // load a file from disk into a fixed memory buffer
-bool loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, UDWORD bufferSize, UDWORD* pSize)
+bool loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, uint32_t bufferSize, uint32_t* pSize)
 {
   DWORD bytesRead;
 
@@ -644,7 +644,7 @@ bool loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, UDWORD buffer
 // as above but returns quietly if no file found
 
 /* Save the data in the buffer into the given file */
-bool saveFile(char* pFileName, uint8_t* pFileData, UDWORD fileSize)
+bool saveFile(char* pFileName, uint8_t* pFileData, uint32_t fileSize)
 {
   /* open the file */
   FILE* pFile = fopen(pFileName, "wb");
@@ -717,7 +717,7 @@ UINT HashStringIgnoreCase(const char* String)
 
 #ifdef _DEBUG
 
-SDWORD PercentFunc(const char* File, UDWORD Line, SDWORD a, SDWORD b)
+int32_t PercentFunc(const char* File, uint32_t Line, int32_t a, int32_t b)
 {
   if (b)
     return a * 100 / b;
@@ -726,7 +726,7 @@ SDWORD PercentFunc(const char* File, UDWORD Line, SDWORD a, SDWORD b)
   return 100;
 }
 
-SDWORD PerNumFunc(const char* File, UDWORD Line, SDWORD range, SDWORD a, SDWORD b)
+int32_t PerNumFunc(const char* File, uint32_t Line, int32_t range, int32_t a, int32_t b)
 {
   if (b)
     return a * range / b;

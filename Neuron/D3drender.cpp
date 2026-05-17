@@ -94,13 +94,13 @@ void D3DDrawPoly(int nVerts, D3D9TLVERTEX* psVert)
 /*
  * PIEVERTEX poly draw - DX9 version
  */
-void D3D_PIEPolygon(SDWORD numVerts, PIEVERTEX* pVrts)
+void D3D_PIEPolygon(int32_t numVerts, PIEVERTEX* pVrts)
 {
   // tu/tv are pixel coords in the bound texture; normalize against its real size.
-  const SDWORD curPage = pie_GetTexturePage();
+  const int32_t curPage = pie_GetTexturePage();
   const float invW = (curPage >= 0 && iV_TEXWIDTH(curPage) > 0) ? 1.0f / static_cast<float>(iV_TEXWIDTH(curPage)) : INV_TEX_SIZE;
   const float invH = (curPage >= 0 && iV_TEXHEIGHT(curPage) > 0) ? 1.0f / static_cast<float>(iV_TEXHEIGHT(curPage)) : INV_TEX_SIZE;
-  for (SDWORD i = 0; i < numVerts; i++)
+  for (int32_t i = 0; i < numVerts; i++)
   {
     d3dVrts[i].x = static_cast<float>(pVrts[i].sx);
     d3dVrts[i].y = static_cast<float>(pVrts[i].sy);

@@ -10,7 +10,7 @@
 
 // not used in scripts, but used in code.
 #include <vector>
-bool objectInRange(const std::vector<BASE_OBJECT*>& objList, SDWORD x, SDWORD y, SDWORD range);
+bool objectInRange(const std::vector<BASE_OBJECT*>& objList, int32_t x, int32_t y, int32_t range);
 
 // Check for any player object being within a certain range of a position
 bool scrObjectInRange(void);

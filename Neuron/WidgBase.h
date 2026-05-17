@@ -22,7 +22,7 @@ enum WIDGET_TYPE
 #define	WBUTC_HILITE	4			// Hilite colour
 
 /* The display function prototype */
-using WIDGET_DISPLAY = void(*)(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+using WIDGET_DISPLAY = void(*)(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 /* The optional user callback function */
 using WIDGET_CALLBACK = void(*)(WIDGET* psWidget, W_CONTEXT* psContext);
@@ -32,16 +32,16 @@ using WIDGET_AUDIOCALLBACK = void(*)(int AudioID);
 /* The base widget data type */
 struct WIDGET
 {
-  UDWORD formID;
-  UDWORD id;
+  uint32_t formID;
+  uint32_t id;
   WIDGET_TYPE type;
-  UDWORD style;
-  SWORD x, y;
-  UWORD width, height;
+  uint32_t style;
+  int16_t x, y;
+  uint16_t width, height;
   WIDGET_DISPLAY display;
   WIDGET_CALLBACK callback;
   void* pUserData;
-  UDWORD UserData;
+  uint32_t UserData;
   WIDGET* psNext;
 };
 

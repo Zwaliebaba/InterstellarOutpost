@@ -63,7 +63,7 @@ using TEX_CAP = enum TEX_CAP
  *	Global Variables
  */
 
-extern SDWORD pieStateCount;
+extern int32_t pieStateCount;
 
 /*
  *	New Simplified API (preferred for new code)
@@ -105,11 +105,11 @@ bool pie_GetFogEnabled(void);
 //fog currently on
 void pie_SetFogStatus(bool val);
 bool pie_GetFogStatus(void);
-void pie_SetFogColour(UDWORD colour);
-UDWORD pie_GetFogColour(void);
+void pie_SetFogColour(uint32_t colour);
+uint32_t pie_GetFogColour(void);
 //render states
-void pie_SetTexturePage(SDWORD num);
-SDWORD pie_GetTexturePage(void);
+void pie_SetTexturePage(int32_t num);
+int32_t pie_GetTexturePage(void);
 void pie_SetBilinear(bool bilinearOn);
 bool pie_GetBilinear(void);
 
@@ -118,12 +118,12 @@ bool pie_GetBilinear(void);
 void pie_SetColourKeyedBlack(bool keyingOn);
 void pie_SetRendMode(REND_MODE rendMode);
 
-void pie_SetColour(UDWORD val);
-UDWORD pie_GetColour(void);
+void pie_SetColour(uint32_t val);
+uint32_t pie_GetColour(void);
 //mouse states
 void pie_DrawMouse(int x, int y);
-void pie_SetMouse(IMAGEFILE* ImageFile, UWORD ImageID);
-UDWORD pie_GetMouseID(void);
+void pie_SetMouse(IMAGEFILE* ImageFile, uint16_t ImageID);
+uint32_t pie_GetMouseID(void);
 bool pie_SwirlyBoxes(void);
 void pie_SetSwirlyBoxes(bool val);
 bool pie_WaveBlit(void);

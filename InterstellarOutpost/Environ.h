@@ -5,9 +5,9 @@
 bool waterOnMap(void);
 bool environInit(void);
 void environUpdate(void);
-UDWORD environGetValue(UDWORD x, UDWORD y);
-UDWORD environGetData(UDWORD x, UDWORD y);
-UDWORD map_MistValue(UDWORD x, UDWORD y);
+uint32_t environGetValue(uint32_t x, uint32_t y);
+uint32_t environGetData(uint32_t x, uint32_t y);
+uint32_t map_MistValue(uint32_t x, uint32_t y);
 void environShutDown(void);
 //this function is called whenever the map changes - load new level or return from an offWorld map
 void environReset(void);

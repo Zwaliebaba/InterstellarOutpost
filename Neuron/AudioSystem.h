@@ -29,8 +29,8 @@
 // Audio Handle Types
 //-----------------------------------------------------------------------------
 
-using AudioTrackID = SDWORD;    // Index into track array
-using AudioVoiceID = SDWORD;    // Index into voice array
+using AudioTrackID = int32_t;    // Index into track array
+using AudioVoiceID = int32_t;    // Index into voice array
 
 #define AUDIO_INVALID_TRACK     (-1)
 #define AUDIO_INVALID_VOICE     (-1)
@@ -43,23 +43,23 @@ struct AudioTrack
 {
     // PCM data
     uint8_t* pData;
-    UDWORD dataSize;
+    uint32_t dataSize;
     WAVEFORMATEX format;
     
     // Track properties
-    SDWORD durationMs;
-    SDWORD volume;          // 0-100
-    SDWORD priority;
-    SDWORD audibleRadius;
+    int32_t durationMs;
+    int32_t volume;          // 0-100
+    int32_t priority;
+    int32_t audibleRadius;
     bool loop;
     
     // Resource info
     char* name;
-    UDWORD nameHash;
+    uint32_t nameHash;
     
     // Playback state
-    UDWORD numPlaying;
-    UDWORD lastPlayedTime;
+    uint32_t numPlaying;
+    uint32_t lastPlayedTime;
 };
 
 //-----------------------------------------------------------------------------
@@ -101,28 +101,28 @@ namespace AudioSystem
     //-------------------------------------------------------------------------
     
     // Load a track from memory (WAV data)
-    AudioTrackID LoadTrack(const uint8_t* pWavData, UDWORD wavSize);
+    AudioTrackID LoadTrack(const uint8_t* pWavData, uint32_t wavSize);
     
     // Set track properties
-    void SetTrackProperties(AudioTrackID track, SDWORD volume, SDWORD priority, 
-                            SDWORD audibleRadius, bool loop);
+    void SetTrackProperties(AudioTrackID track, int32_t volume, int32_t priority, 
+                            int32_t audibleRadius, bool loop);
     
     // Set track name/hash for lookup
-    void SetTrackName(AudioTrackID track, const char* name, UDWORD hash);
+    void SetTrackName(AudioTrackID track, const char* name, uint32_t hash);
     
     // Release a track
     void ReleaseTrack(AudioTrackID track);
     
     // Get track info
     AudioTrack* GetTrack(AudioTrackID track);
-    SDWORD GetTrackDuration(AudioTrackID track);
-    SDWORD GetTrackVolume(AudioTrackID track);
+    int32_t GetTrackDuration(AudioTrackID track);
+    int32_t GetTrackVolume(AudioTrackID track);
     const char* GetTrackName(AudioTrackID track);
-    UDWORD GetTrackHash(AudioTrackID track);
+    uint32_t GetTrackHash(AudioTrackID track);
     
     // Find track by name/hash
     AudioTrackID FindTrackByName(const char* name);
-    AudioTrackID FindTrackByHash(UDWORD hash);
+    AudioTrackID FindTrackByHash(uint32_t hash);
     
     // Get available track slot
     AudioTrackID GetAvailableTrackID();
@@ -144,16 +144,16 @@ namespace AudioSystem
     //-------------------------------------------------------------------------
     
     // Play at position
-    AudioVoiceID Play3D(AudioTrackID track, SDWORD x, SDWORD y, SDWORD z);
-    AudioVoiceID Play3DWithCallback(AudioTrackID track, SDWORD x, SDWORD y, SDWORD z,
+    AudioVoiceID Play3D(AudioTrackID track, int32_t x, int32_t y, int32_t z);
+    AudioVoiceID Play3DWithCallback(AudioTrackID track, int32_t x, int32_t y, int32_t z,
                                      AudioCallback callback, void* userData);
     
     // Update 3D position of playing voice
-    void SetVoicePosition(AudioVoiceID voice, SDWORD x, SDWORD y, SDWORD z);
+    void SetVoicePosition(AudioVoiceID voice, int32_t x, int32_t y, int32_t z);
     
     // Set listener (player) position and orientation
-    void SetListenerPosition(SDWORD x, SDWORD y, SDWORD z);
-    void SetListenerOrientation(SDWORD fx, SDWORD fy, SDWORD fz);
+    void SetListenerPosition(int32_t x, int32_t y, int32_t z);
+    void SetListenerOrientation(int32_t fx, int32_t fy, int32_t fz);
     
     //-------------------------------------------------------------------------
     // Voice Control
@@ -168,9 +168,9 @@ namespace AudioSystem
     void SetVoiceUserData(AudioVoiceID voice, void* userData);
     
     // Volume/pan for individual voice
-    void SetVoiceVolume(AudioVoiceID voice, SDWORD volume);
-    void SetVoicePan(AudioVoiceID voice, SDWORD pan);
-    void SetVoiceFrequency(AudioVoiceID voice, SDWORD freq);
+    void SetVoiceVolume(AudioVoiceID voice, int32_t volume);
+    void SetVoicePan(AudioVoiceID voice, int32_t pan);
+    void SetVoiceFrequency(AudioVoiceID voice, int32_t freq);
     
     //-------------------------------------------------------------------------
     // Global Control
@@ -180,8 +180,8 @@ namespace AudioSystem
     void PauseAll();
     void ResumeAll();
     
-    void SetMasterVolume(SDWORD volume);
-    SDWORD GetMasterVolume();
+    void SetMasterVolume(int32_t volume);
+    int32_t GetMasterVolume();
     
     //-------------------------------------------------------------------------
     // Update (call once per frame)
@@ -199,7 +199,7 @@ namespace AudioSystem
     // Stats
     //-------------------------------------------------------------------------
     
-    SDWORD GetActiveVoiceCount();
-    SDWORD GetLoadedTrackCount();
+    int32_t GetActiveVoiceCount();
+    int32_t GetLoadedTrackCount();
 
 } // namespace AudioSystem

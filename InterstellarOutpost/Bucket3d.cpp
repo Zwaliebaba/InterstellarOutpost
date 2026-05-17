@@ -23,9 +23,9 @@
 
 #define BUCKET_CLIP
 #define CLIP_LEFT	(0)
-#define CLIP_RIGHT	((SDWORD)DISP_WIDTH())
+#define CLIP_RIGHT	((int32_t)DISP_WIDTH())
 #define CLIP_TOP	(0)
-#define CLIP_BOTTOM ((SDWORD)DISP_HEIGHT)
+#define CLIP_BOTTOM ((int32_t)DISP_HEIGHT)
 // Depth scaling factor for screen radius calculation
 #define SCALE_DEPTH (1)
 
@@ -34,39 +34,39 @@ struct BUCKET_TAG
   struct BUCKET_TAG* psNextTag;
   RENDER_TYPE objectType; //type of object held
   void* pObject; //pointer to the object
-  SDWORD actualZ;
+  int32_t actualZ;
 };
 
 BUCKET_TAG tagResource[NUM_OBJECTS];
 BUCKET_TAG* bucketArray[NUM_BUCKETS];
-UDWORD resourceCounter;
-SDWORD zMax;
-SDWORD zMin;
-SDWORD worldMax, worldMin;
+uint32_t resourceCounter;
+int32_t zMax;
+int32_t zMin;
+int32_t worldMax, worldMin;
 #ifdef _DEBUG
-UDWORD rejected;
+uint32_t rejected;
 #endif
 
 /* function prototypes */
-SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject);
-SDWORD bucketCalculateState(RENDER_TYPE objectType, void* pObject);
+int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject);
+int32_t bucketCalculateState(RENDER_TYPE objectType, void* pObject);
 
 /* code */
 #ifdef _DEBUG
-UDWORD getBucketRejected(void) { return (rejected); }
+uint32_t getBucketRejected(void) { return (rejected); }
 #endif
 /* reset object list */
 bool bucketSetupList(void)
 {
 
-  zMax = SDWORD_MIN;
-  zMin = SDWORD_MAX;
-  worldMax = SDWORD_MIN;
-  worldMin = SDWORD_MAX;
+  zMax = INT32_MIN;
+  zMin = INT32_MAX;
+  worldMax = INT32_MIN;
+  worldMin = INT32_MAX;
   //reset resource
   resourceCounter = 0;
   //reset buckets
-  for (UDWORD i = 0; i < NUM_BUCKETS; i++)
+  for (uint32_t i = 0; i < NUM_BUCKETS; i++)
     bucketArray[i] = nullptr;
 #ifdef _DEBUG
   rejected = 0;
@@ -77,7 +77,7 @@ bool bucketSetupList(void)
 /* add an object to the current render list */
 extern bool bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
 {
-  SDWORD z;
+  int32_t z;
 
   //get next Tag
   BUCKET_TAG* newTag = &tagResource[resourceCounter];
@@ -156,7 +156,7 @@ extern bool bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
 extern bool bucketRenderCurrentList(void)
 {
 
-  for (SDWORD z = NUM_BUCKETS - 1; z >= 0; z--) // render from back to front
+  for (int32_t z = NUM_BUCKETS - 1; z >= 0; z--) // render from back to front
   {
     BUCKET_TAG* thisTag = bucketArray[z];
     while (thisTag != nullptr)
@@ -217,20 +217,20 @@ extern bool bucketRenderCurrentList(void)
   resourceCounter = 0;
   //	iV_NumberOut(worldMax,100,100,255);
   //	iV_NumberOut(worldMin,100,200,255);
-  zMax = SDWORD_MIN;
-  zMin = SDWORD_MAX;
-  worldMax = SDWORD_MIN;
-  worldMin = SDWORD_MAX;
+  zMax = INT32_MIN;
+  zMin = INT32_MAX;
+  worldMax = INT32_MIN;
+  worldMin = INT32_MAX;
   return true;
 }
 
-SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
+int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 {
-  SDWORD z = 0, radius;
-  SDWORD px, pz;
+  int32_t z = 0, radius;
+  int32_t px, pz;
   iPoint pixel;
   iVector position;
-  UDWORD droidSize;
+  uint32_t droidSize;
   DROID* psDroid;
   BODY_STATS* psBStats;
   SIMPLE_OBJECT* psSimpObj;
@@ -248,12 +248,12 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     /* Translate */
       iV_TRANSLATE(px, 0, -pz);
 
-      position.x = static_cast<UDWORD>(MAKEINT(static_cast<ATPART*>(pObject)->position.x));
-      position.y = static_cast<UDWORD>(MAKEINT(static_cast<ATPART*>(pObject)->position.y));
-      position.z = static_cast<UDWORD>(MAKEINT(static_cast<ATPART*>(pObject)->position.z));
+      position.x = static_cast<uint32_t>(MAKEINT(static_cast<ATPART*>(pObject)->position.x));
+      position.y = static_cast<uint32_t>(MAKEINT(static_cast<ATPART*>(pObject)->position.y));
+      position.z = static_cast<uint32_t>(MAKEINT(static_cast<ATPART*>(pObject)->position.z));
 
       position.x = position.x - g_player.p.x - terrainMidX * TILE_UNITS;
-      position.z = static_cast<SDWORD>(terrainMidY * TILE_UNITS - (position.z - g_player.p.z));
+      position.z = static_cast<int32_t>(terrainMidY * TILE_UNITS - (position.z - g_player.p.z));
       position.y = position.y;
 
     /* 16 below is HACK!!! */
@@ -507,9 +507,9 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
   /* Translate */
     iV_TRANSLATE(px, 0, -pz);
 
-    position.x = static_cast<SDWORD>(static_cast<EFFECT*>(pObject)->position.x - g_player.p.x) - terrainMidX * TILE_UNITS;
-    position.z = static_cast<SDWORD>(terrainMidY * TILE_UNITS - (static_cast<EFFECT*>(pObject)->position.z - g_player.p.z));
-    position.y = static_cast<SDWORD>(static_cast<EFFECT*>(pObject)->position.y);
+    position.x = static_cast<int32_t>(static_cast<EFFECT*>(pObject)->position.x - g_player.p.x) - terrainMidX * TILE_UNITS;
+    position.z = static_cast<int32_t>(terrainMidY * TILE_UNITS - (static_cast<EFFECT*>(pObject)->position.z - g_player.p.z));
+    position.y = static_cast<int32_t>(static_cast<EFFECT*>(pObject)->position.y);
 
   /* 16 below is HACK!!! */
     z = pie_RotProj(&position, &pixel) - 16;
@@ -565,9 +565,9 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     return z;
     }
 
-    SDWORD bucketCalculateState(RENDER_TYPE objectType, void* pObject)
+    int32_t bucketCalculateState(RENDER_TYPE objectType, void* pObject)
     {
-      SDWORD z = 0;
+      int32_t z = 0;
       iIMDShape* pie;
 
 #ifdef BUCKET_CLIP

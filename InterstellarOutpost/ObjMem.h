@@ -31,7 +31,7 @@ void objmemShutdown(void);
 void objmemUpdate(void);
 
 /* Create a new droid */
-bool createDroid(UDWORD player, DROID** ppsNew);
+bool createDroid(uint32_t player, DROID** ppsNew);
 
 /* add the droid to the Droid Lists */
 void addDroid(DROID* psDroidToAdd, ObjectList<DROID> pList[MAX_PLAYERS]);
@@ -52,7 +52,7 @@ void freeAllMissionDroids(void);
 void freeAllLimboDroids(void);
 
 /* Create a new structure */
-bool createStruct(UDWORD player, STRUCTURE** ppsNew);
+bool createStruct(uint32_t player, STRUCTURE** ppsNew);
 
 /* add the structure to the Structure Lists */
 void addStructure(STRUCTURE* psStructToAdd);
@@ -79,7 +79,7 @@ void killFeature(FEATURE* psDel);
 void freeAllFeatures(void);
 
 /* Create a new Flag Position */
-bool createFlagPosition(FLAG_POSITION** ppsNew, UDWORD player);
+bool createFlagPosition(FLAG_POSITION** ppsNew, uint32_t player);
 /* add the Flag Position to the Flag Position Lists */
 void addFlagPosition(FLAG_POSITION* psFlagPosToAdd);
 /* Remove a Flag Position from the Lists */
@@ -94,10 +94,10 @@ bool createStructFunc(FUNCTIONALITY** ppsNew);
 void removeStructFunc(FUNCTIONALITY* psDel);
 
 // Find a base object from it's id
-BASE_OBJECT* getBaseObjFromId(UDWORD id);
-bool checkValidId(UDWORD id);
+BASE_OBJECT* getBaseObjFromId(uint32_t id);
+bool checkValidId(uint32_t id);
 
-UDWORD getRepairIdFromFlag(FLAG_POSITION* psFlag);
+uint32_t getRepairIdFromFlag(FLAG_POSITION* psFlag);
 
 #ifdef _DEBUG
 void checkFactoryFlags(void);

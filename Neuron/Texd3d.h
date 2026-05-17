@@ -8,10 +8,10 @@ struct TEXPAGE_D3D
 {
   IDirect3DTexture9* psTexture;    /* D3D9 Texture         */
   IDirect3DSurface9* psSurface;    /* D3D9 Surface         */
-  UWORD iWidth;
-  UWORD iHeight;
-  SWORD widthShift;
-  SWORD heightShift;
+  uint16_t iWidth;
+  uint16_t iHeight;
+  int16_t widthShift;
+  int16_t heightShift;
   bool bInVideo;
   bool bColourKeyed;
 };

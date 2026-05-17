@@ -11,7 +11,7 @@
 // array to store release functions
 static VAL_CREATE_FUNC* asCreateFuncs;
 static VAL_RELEASE_FUNC* asReleaseFuncs;
-static SDWORD numFuncs;
+static int32_t numFuncs;
 
 // The list of currently active triggers
 ACTIVE_TRIGGER* psTrigList;
@@ -25,13 +25,13 @@ static ACTIVE_TRIGGER* psAddedTriggers;
 // The trigger which is currently firing
 static ACTIVE_TRIGGER* psFiringTrigger;
 static bool triggerChanged;
-static UDWORD updateTime;
+static uint32_t updateTime;
 
 // The currently allocated contexts
 SCRIPT_CONTEXT* psContList;
 
 // The current event trace level
-static SDWORD eventTraceLevel = 3;
+static int32_t eventTraceLevel = 3;
 
 // print info on trigger
 #ifdef _DEBUG
@@ -52,7 +52,7 @@ static SDWORD eventTraceLevel = 3;
 #endif
 
 // Initialize a trigger
-static bool eventInitTrigger(ACTIVE_TRIGGER** ppsTrigger, SCRIPT_CONTEXT* psContext, UDWORD event, SDWORD trigger, UDWORD currTime);
+static bool eventInitTrigger(ACTIVE_TRIGGER** ppsTrigger, SCRIPT_CONTEXT* psContext, uint32_t event, int32_t trigger, uint32_t currTime);
 
 // Add a trigger to the list in order
 static void eventAddTrigger(ACTIVE_TRIGGER* psTrigger);
@@ -61,7 +61,7 @@ static void eventAddTrigger(ACTIVE_TRIGGER* psTrigger);
 static void eventFreeTrigger(ACTIVE_TRIGGER* psTrigger);
 
 //resets the event timer - updateTime
-void eventTimeReset(UDWORD initTime) { updateTime = initTime; }
+void eventTimeReset(uint32_t initTime) { updateTime = initTime; }
 
 /* Initialize the event system */
 bool eventInitialize(EVENT_INIT* psInit)
@@ -81,7 +81,7 @@ void eventReset(void)
 {
   ACTIVE_TRIGGER* psCurr;
 #ifdef _DEBUG
-  SDWORD count = 0;
+  int32_t count = 0;
 #endif
 
   // Free any active triggers and their context's
@@ -137,7 +137,7 @@ void eventShutDown(void)
 }
 
 // get the trigger id string
-const char* eventGetTriggerID(SCRIPT_CODE* psCode, SDWORD trigger)
+const char* eventGetTriggerID(SCRIPT_CODE* psCode, int32_t trigger)
 {
   static char aIDNum[255];
   TRIGGER_TYPE type;
@@ -176,7 +176,7 @@ const char* eventGetTriggerID(SCRIPT_CODE* psCode, SDWORD trigger)
   else
   {
     auto pID = "NOT FOUND";
-    for (SDWORD i = 0; i < psCode->debugEntries; i++)
+    for (int32_t i = 0; i < psCode->debugEntries; i++)
       if (psCode->psDebug[i].offset == psCode->pTriggerTab[trigger])
       {
         pID = psCode->psDebug[i].pLabel;
@@ -189,7 +189,7 @@ const char* eventGetTriggerID(SCRIPT_CODE* psCode, SDWORD trigger)
 }
 
 // get the event id string
-const char* eventGetEventID(SCRIPT_CODE* psCode, SDWORD event)
+const char* eventGetEventID(SCRIPT_CODE* psCode, int32_t event)
 {
   static char aIDNum[255];
 
@@ -200,7 +200,7 @@ const char* eventGetEventID(SCRIPT_CODE* psCode, SDWORD event)
   }
 
   auto pID = "NOT FOUND";
-  for (SDWORD i = 0; i < psCode->debugEntries; i++)
+  for (int32_t i = 0; i < psCode->debugEntries; i++)
     if (psCode->psDebug[i].offset == psCode->pEventTab[event])
     {
       pID = psCode->psDebug[i].pLabel;
@@ -226,7 +226,7 @@ void eventPrintTriggerInfo(ACTIVE_TRIGGER* psTrigger)
 }
 
 // Initialize the create/release function array - specify the maximum value type
-bool eventInitValueFuncs(SDWORD maxType)
+bool eventInitValueFuncs(int32_t maxType)
 {
   ASSERT_TEXT(asReleaseFuncs == NULL, "eventInitValueFuncs: array already initialised");
 
@@ -282,7 +282,7 @@ bool eventAddValueRelease(INTERP_TYPE type, VAL_RELEASE_FUNC release)
 bool eventNewContext(SCRIPT_CODE* psCode, CONTEXT_RELEASE release, SCRIPT_CONTEXT** ppsContext)
 {
   SCRIPT_CONTEXT* psContext;
-  SDWORD type, i;
+  int32_t type, i;
   VAL_CHUNK* psNewChunk,* psNextChunk;
 
   // Get a new context
@@ -296,9 +296,9 @@ bool eventNewContext(SCRIPT_CODE* psCode, CONTEXT_RELEASE release, SCRIPT_CONTEX
   psContext->release = static_cast<CONTEXT_RELEASE>(release == CR_RELEASE ? true : false);
   psContext->psGlobals = nullptr;
   psContext->id = -1;		// only used by the save game
-  SDWORD val = psCode->numGlobals + psCode->arraySize - 1;
-  SDWORD arrayNum = psCode->numArrays - 1;
-  SDWORD arraySize = 1;
+  int32_t val = psCode->numGlobals + psCode->arraySize - 1;
+  int32_t arrayNum = psCode->numArrays - 1;
+  int32_t arraySize = 1;
   if (psCode->numArrays > 0)
     for (i = 0; i < psCode->psArrayInfo[arrayNum].dimensions; i++)
       arraySize *= psCode->psArrayInfo[arrayNum].elements[i];
@@ -317,7 +317,7 @@ bool eventNewContext(SCRIPT_CODE* psCode, CONTEXT_RELEASE release, SCRIPT_CONTEX
     }
 
     // Set the value types
-    SDWORD storeIndex = val % CONTEXT_VALS;
+    int32_t storeIndex = val % CONTEXT_VALS;
     while (storeIndex >= 0)
     {
       if (val >= psCode->numGlobals)
@@ -380,7 +380,7 @@ bool eventCopyContext(SCRIPT_CONTEXT* psContext, SCRIPT_CONTEXT** ppsNew)
   VAL_CHUNK* psOChunk = psContext->psGlobals;
   while (psChunk)
   {
-    for (SDWORD val = 0; val < CONTEXT_VALS; val++)
+    for (int32_t val = 0; val < CONTEXT_VALS; val++)
       psChunk->asVals[val].v.ival = psOChunk->asVals[val].v.ival;
     psChunk = psChunk->psNext;
     psOChunk = psOChunk->psNext;
@@ -393,7 +393,7 @@ bool eventCopyContext(SCRIPT_CONTEXT* psContext, SCRIPT_CONTEXT** ppsNew)
 
 // Add a new object to the trigger system
 // Time is the application time at which all the triggers are to be started
-bool eventRunContext(SCRIPT_CONTEXT* psContext, UDWORD time)
+bool eventRunContext(SCRIPT_CONTEXT* psContext, uint32_t time)
 {
   ACTIVE_TRIGGER* psTrigger;
 
@@ -401,7 +401,7 @@ bool eventRunContext(SCRIPT_CONTEXT* psContext, UDWORD time)
   // Now setup all the triggers
   psContext->triggerCount = 0;
   SCRIPT_CODE* psCode = psContext->psCode;
-  for (SDWORD event = 0; event < psCode->numEvents; event++)
+  for (int32_t event = 0; event < psCode->numEvents; event++)
     if (psCode->pEventLinks[event] >= 0)
     {
       // See if this is an init event
@@ -473,8 +473,8 @@ void eventRemoveContext(SCRIPT_CONTEXT* psContext)
   if (asReleaseFuncs != nullptr)
   {
     psCChunk = psContext->psGlobals;
-    SDWORD chunkStart = 0;
-    for (SDWORD i = 0; i < psContext->psCode->numGlobals; i++)
+    int32_t chunkStart = 0;
+    for (int32_t i = 0; i < psContext->psCode->numGlobals; i++)
     {
       if (i - chunkStart >= CONTEXT_VALS)
       {
@@ -517,7 +517,7 @@ void eventRemoveContext(SCRIPT_CONTEXT* psContext)
 }
 
 // Get the value pointer for a variable index
-bool eventGetContextVal(SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_VAL** ppsVal)
+bool eventGetContextVal(SCRIPT_CONTEXT* psContext, uint32_t index, INTERP_VAL** ppsVal)
 {
   // Find the chunk for the variable
   VAL_CHUNK* psChunk = psContext->psGlobals;
@@ -538,7 +538,7 @@ bool eventGetContextVal(SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_VAL** pp
 }
 
 // Set a global variable value for a context
-bool eventSetContextVar(SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_TYPE type, UDWORD data)
+bool eventSetContextVar(SCRIPT_CONTEXT* psContext, uint32_t index, INTERP_TYPE type, uint32_t data)
 {
   INTERP_VAL* psVal;
 
@@ -552,7 +552,7 @@ bool eventSetContextVar(SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_TYPE typ
   }
 
   // Store the data
-  psVal->v.ival = static_cast<SDWORD>(data);
+  psVal->v.ival = static_cast<int32_t>(data);
 
   return true;
 }
@@ -561,7 +561,7 @@ bool eventSetContextVar(SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_TYPE typ
 static void eventAddTrigger(ACTIVE_TRIGGER* psTrigger)
 {
   ACTIVE_TRIGGER* psCurr,* psPrev = nullptr;
-  UDWORD testTime = psTrigger->testTime;
+  uint32_t testTime = psTrigger->testTime;
 
   if (psTrigger->type >= TR_CALLBACKSTART)
   {
@@ -604,7 +604,7 @@ static void eventAddTrigger(ACTIVE_TRIGGER* psTrigger)
 }
 
 // Initialize a trigger
-static bool eventInitTrigger(ACTIVE_TRIGGER** ppsTrigger, SCRIPT_CONTEXT* psContext, UDWORD event, SDWORD trigger, UDWORD currTime)
+static bool eventInitTrigger(ACTIVE_TRIGGER** ppsTrigger, SCRIPT_CONTEXT* psContext, uint32_t event, int32_t trigger, uint32_t currTime)
 {
   ACTIVE_TRIGGER* psNewTrig;
 
@@ -622,11 +622,11 @@ static bool eventInitTrigger(ACTIVE_TRIGGER** ppsTrigger, SCRIPT_CONTEXT* psCont
   psNewTrig->psContext = psContext;
   psContext->triggerCount += 1;
   TRIGGER_DATA* psTrigData = psContext->psCode->psTriggerData + trigger;
-  UDWORD testTime = currTime + psTrigData->time;
+  uint32_t testTime = currTime + psTrigData->time;
   psNewTrig->testTime = testTime;
-  psNewTrig->trigger = static_cast<SWORD>(trigger);
-  psNewTrig->type = static_cast<SWORD>(psTrigData->type);
-  psNewTrig->event = static_cast<UWORD>(event);
+  psNewTrig->trigger = static_cast<int16_t>(trigger);
+  psNewTrig->type = static_cast<int16_t>(psTrigData->type);
+  psNewTrig->event = static_cast<uint16_t>(event);
   psNewTrig->offset = 0;
 
   *ppsTrigger = psNewTrig;
@@ -635,7 +635,7 @@ static bool eventInitTrigger(ACTIVE_TRIGGER** ppsTrigger, SCRIPT_CONTEXT* psCont
 }
 
 // Load a trigger into the system from a save game
-bool eventLoadTrigger(UDWORD time, SCRIPT_CONTEXT* psContext, SDWORD type, SDWORD trigger, UDWORD event, UDWORD offset)
+bool eventLoadTrigger(uint32_t time, SCRIPT_CONTEXT* psContext, int32_t type, int32_t trigger, uint32_t event, uint32_t offset)
 {
   ACTIVE_TRIGGER* psNewTrig;
 
@@ -655,10 +655,10 @@ bool eventLoadTrigger(UDWORD time, SCRIPT_CONTEXT* psContext, SDWORD type, SDWOR
   psContext->triggerCount += 1;
   TRIGGER_DATA* psTrigData = psContext->psCode->psTriggerData + trigger;
   psNewTrig->testTime = time;
-  psNewTrig->trigger = static_cast<SWORD>(trigger);
-  psNewTrig->type = static_cast<SWORD>(type);
-  psNewTrig->event = static_cast<UWORD>(event);
-  psNewTrig->offset = static_cast<UWORD>(offset);
+  psNewTrig->trigger = static_cast<int16_t>(trigger);
+  psNewTrig->type = static_cast<int16_t>(type);
+  psNewTrig->event = static_cast<uint16_t>(event);
+  psNewTrig->offset = static_cast<uint16_t>(offset);
 
   eventAddTrigger(psNewTrig);
 
@@ -666,10 +666,10 @@ bool eventLoadTrigger(UDWORD time, SCRIPT_CONTEXT* psContext, SDWORD type, SDWOR
 }
 
 // add a TR_PAUSE trigger to the event system.
-bool eventAddPauseTrigger(SCRIPT_CONTEXT* psContext, UDWORD event, UDWORD offset, UDWORD time)
+bool eventAddPauseTrigger(SCRIPT_CONTEXT* psContext, uint32_t event, uint32_t offset, uint32_t time)
 {
   ACTIVE_TRIGGER* psNewTrig;
-  SDWORD trigger;
+  int32_t trigger;
 
   ASSERT_TEXT(event < psContext->psCode->numEvents, "eventAddTrigger: Event out of range");
 
@@ -700,10 +700,10 @@ bool eventAddPauseTrigger(SCRIPT_CONTEXT* psContext, UDWORD event, UDWORD offset
   psNewTrig->psContext = psContext;
   psContext->triggerCount += 1;
   psNewTrig->testTime = updateTime + time;
-  psNewTrig->trigger = static_cast<SWORD>(trigger);
+  psNewTrig->trigger = static_cast<int16_t>(trigger);
   psNewTrig->type = TR_PAUSE;
-  psNewTrig->event = static_cast<UWORD>(event);
-  psNewTrig->offset = static_cast<UWORD>(offset);
+  psNewTrig->event = static_cast<uint16_t>(event);
+  psNewTrig->offset = static_cast<uint16_t>(offset);
 
   // store the new trigger
   psNewTrig->psNext = psAddedTriggers;
@@ -863,7 +863,7 @@ static bool eventFireTrigger(ACTIVE_TRIGGER* psTrigger)
 }
 
 // Process all the currently active triggers
-void eventProcessTriggers(UDWORD currTime)
+void eventProcessTriggers(uint32_t currTime)
 {
   ACTIVE_TRIGGER* psCurr,* psNext,* psNew;
 
@@ -921,7 +921,7 @@ void eventProcessTriggers(UDWORD currTime)
 }
 
 // remove a trigger from a list
-void eventRemoveTriggerFromList(ACTIVE_TRIGGER** ppsList, SCRIPT_CONTEXT* psContext, SDWORD event, SDWORD* pTrigger)
+void eventRemoveTriggerFromList(ACTIVE_TRIGGER** ppsList, SCRIPT_CONTEXT* psContext, int32_t event, int32_t* pTrigger)
 {
   ACTIVE_TRIGGER* psCurr,* psPrev = nullptr;
 
@@ -931,7 +931,7 @@ void eventRemoveTriggerFromList(ACTIVE_TRIGGER** ppsList, SCRIPT_CONTEXT* psCont
     {
       // pause trigger, don't remove it,
       // just note the type for when the pause finishes
-      (*ppsList)->trigger = static_cast<SWORD>(*pTrigger);
+      (*ppsList)->trigger = static_cast<int16_t>(*pTrigger);
       *pTrigger = -1;
     }
     else
@@ -953,7 +953,7 @@ void eventRemoveTriggerFromList(ACTIVE_TRIGGER** ppsList, SCRIPT_CONTEXT* psCont
     {
       // pause trigger, don't remove it,
       // just note the type for when the pause finishes
-      psCurr->trigger = static_cast<SWORD>(*pTrigger);
+      psCurr->trigger = static_cast<int16_t>(*pTrigger);
       *pTrigger = -1;
     }
     else if (psCurr)
@@ -968,8 +968,8 @@ void eventRemoveTriggerFromList(ACTIVE_TRIGGER** ppsList, SCRIPT_CONTEXT* psCont
 bool eventSetTrigger(void)
 {
   ACTIVE_TRIGGER* psTrigger;
-  UDWORD event;
-  SDWORD trigger;
+  uint32_t event;
+  int32_t trigger;
 
   if (!stackPopParams(2, VAL_EVENT, &event, VAL_TRIGGER, &trigger))
     return false;
@@ -1071,7 +1071,7 @@ bool eventSetTrigger(void)
 // set the event tracing level - to be called from script functions
 bool eventSetTraceLevel(void)
 {
-  SDWORD level;
+  int32_t level;
 
   if (!stackPopParams(1, VAL_INT, &level))
     return false;

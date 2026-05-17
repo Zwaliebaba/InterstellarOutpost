@@ -85,12 +85,12 @@ typedef struct
   char name[128];					// game name   (to be used)
   bool bComputerPlayers;			// Allow computer players
   bool fog;
-  UDWORD power;						// power level for arena game
+  uint32_t power;						// power level for arena game
   //	UDWORD		techLevel;					// tech levels to use . 0= all levels.
   uint8_t base;						// clean/base/base&defence
   uint8_t alliance;					// none/groupwin/nogroupwin.
   uint8_t limit;						// limit no/time/frag
-  UWORD bytesPerSec;				// maximum bitrate achieved before dropping checks.
+  uint16_t bytesPerSec;				// maximum bitrate achieved before dropping checks.
   uint8_t packetsPerSec;				// maximum packets to send before dropping checks.
   uint8_t encryptKey;					// key to use for encryption.
   //	uint8_t		skirmishPlayers[MAX_PLAYERS];// players to use in skirmish game.
@@ -100,17 +100,17 @@ typedef struct
 // info used inside games.
 typedef struct
 {
-  UDWORD PingTimes[MAX_PLAYERS];				// store for pings.
+  uint32_t PingTimes[MAX_PLAYERS];				// store for pings.
   bool localOptionsReceived;				// used to show if we have game options yet..
   bool localJoiningInProgress;				// used before we know our player number.
   bool JoiningInProgress[MAX_PLAYERS];
   bool bHostSetup;
-  UDWORD startTime;
-  UDWORD modem;								// modem to use.
-  UDWORD numStructureLimits;					// number of limits
+  uint32_t startTime;
+  uint32_t modem;								// modem to use.
+  uint32_t numStructureLimits;					// number of limits
   uint8_t* pStructureLimits;					// limits chunk.
 
-  UDWORD skScores[MAX_PLAYERS][2];			// score+kills for local skirmish players.
+  uint32_t skScores[MAX_PLAYERS][2];			// score+kills for local skirmish players.
 
   CHAR phrases[5][255];					// 5 favourite text messages.
 } MULTIPLAYERINGAME,* LPMULTIPLAYERINGAME;
@@ -121,7 +121,7 @@ extern MULTIPLAYERGAME game;						// the game description.
 extern MULTIPLAYERINGAME ingame;						// the game description.
 
 extern bool bMultiPlayer;				// true when more than 1 player.
-extern UDWORD selectedPlayer;
+extern uint32_t selectedPlayer;
 extern DWORD player2dpid[MAX_PLAYERS];	// note this is of type DPID, not DWORD
 extern bool openchannels[MAX_PLAYERS];
 extern uint8_t bDisplayMultiJoiningStatus;	// draw load progress?
@@ -187,26 +187,26 @@ extern uint8_t bDisplayMultiJoiningStatus;	// draw load progress?
 // ////////////////////////////////////////////////////////////////////////////
 // functions
 
-BASE_OBJECT* IdToPointer(UDWORD id, UDWORD player);
-STRUCTURE* IdToStruct(UDWORD id, UDWORD player);
-bool IdToDroid(UDWORD id, UDWORD player, DROID** psDroid);
-FEATURE* IdToFeature(UDWORD id, UDWORD player);
-DROID_TEMPLATE* IdToTemplate(UDWORD tempId, UDWORD player);
-DROID_TEMPLATE* NameToTemplate(CHAR* sName, UDWORD player);
+BASE_OBJECT* IdToPointer(uint32_t id, uint32_t player);
+STRUCTURE* IdToStruct(uint32_t id, uint32_t player);
+bool IdToDroid(uint32_t id, uint32_t player, DROID** psDroid);
+FEATURE* IdToFeature(uint32_t id, uint32_t player);
+DROID_TEMPLATE* IdToTemplate(uint32_t tempId, uint32_t player);
+DROID_TEMPLATE* NameToTemplate(CHAR* sName, uint32_t player);
 
-char* getPlayerName(UDWORD player);
-bool isHumanPlayer(UDWORD player);				//to tell if the player is a computer or not.
-bool myResponsibility(UDWORD player);
-bool responsibleFor(UDWORD player, UDWORD playerinquestion);
-UDWORD whosResponsible(UDWORD player);
-iVector cameraToHome(UDWORD player, bool scroll);
+char* getPlayerName(uint32_t player);
+bool isHumanPlayer(uint32_t player);				//to tell if the player is a computer or not.
+bool myResponsibility(uint32_t player);
+bool responsibleFor(uint32_t player, uint32_t playerinquestion);
+uint32_t whosResponsible(uint32_t player);
+iVector cameraToHome(uint32_t player, bool scroll);
 
 bool multiPlayerLoop(void);							// for loop.c						
 
 bool recvMessage(void);
 bool sendTemplate(DROID_TEMPLATE* t);
 bool SendDestroyTemplate(DROID_TEMPLATE* t);
-bool SendResearch(uint8_t player, UDWORD index);
+bool SendResearch(uint8_t player, uint32_t index);
 bool SendDestroyFeature(FEATURE* pF);					// send a destruct feature message.      
 bool sendTextMessage(const char* pStr, bool cast);			// send a text message
 
@@ -224,15 +224,15 @@ bool SendBuildFinished(STRUCTURE* psStruct);
 bool sendLasSat(uint8_t player, STRUCTURE* psStruct, BASE_OBJECT* psObj);
 
 // droids . multibot
-bool SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, uint8_t player, UDWORD id);
+bool SendDroid(DROID_TEMPLATE* pTemplate, uint32_t x, uint32_t y, uint8_t player, uint32_t id);
 bool SendDestroyDroid(DROID* d);
 bool SendDemolishFinished(STRUCTURE* psS, DROID* psD);
-bool SendDroidInfo(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
-bool SendDroidMove(DROID* psDroid, UDWORD x, UDWORD y, bool bFormation);
-bool SendGroupOrderSelected(uint8_t player, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
-bool SendCmdGroup(DROID_GROUP* psGroup, UWORD x, UWORD y, BASE_OBJECT* psObj);
+bool SendDroidInfo(DROID* psDroid, DROID_ORDER order, uint32_t x, uint32_t y, BASE_OBJECT* psObj);
+bool SendDroidMove(DROID* psDroid, uint32_t x, uint32_t y, bool bFormation);
+bool SendGroupOrderSelected(uint8_t player, uint32_t x, uint32_t y, BASE_OBJECT* psObj);
+bool SendCmdGroup(DROID_GROUP* psGroup, uint16_t x, uint16_t y, BASE_OBJECT* psObj);
 
-bool SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
+bool SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, uint32_t x, uint32_t y, BASE_OBJECT* psObj);
 
 bool sendDroidSecondary(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE state);
 bool sendDroidSecondaryAll(DROID* psDroid);
@@ -250,23 +250,23 @@ bool multiShutdown(void);
 bool sendLeavingMsg(void);
 
 bool hostCampaign(char* sGame, char* sPlayer);
-bool joinCampaign(UDWORD gameNumber, char* playername);
+bool joinCampaign(uint32_t gameNumber, char* playername);
 
 void playerResponding(void);
 bool multiGameInit(void);
 bool multiGameShutdown(void);
-bool copyTemplateSet(UDWORD from, UDWORD to);
-bool addTemplateSet(UDWORD from, UDWORD to);
-bool addTemplate(UDWORD player, DROID_TEMPLATE* psNew);
+bool copyTemplateSet(uint32_t from, uint32_t to);
+bool addTemplateSet(uint32_t from, uint32_t to);
+bool addTemplate(uint32_t player, DROID_TEMPLATE* psNew);
 
 // syncing.
 bool sendCheck(void);							//send/recv  check info
 bool sendScoreCheck(void);							//score check only(frontend)
 bool sendPowerCheck(bool now);
 bool sendPing(void);							// allow game to request pings.
-UDWORD averagePing(void);
+uint32_t averagePing(void);
 
 // multijoin
 void modifyResources(POWER_GEN_FUNCTION* psFunction);
 
-bool sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, uint8_t player, bool bStart);
+bool sendReseachStatus(STRUCTURE* psBuilding, uint32_t index, uint8_t player, bool bStart);

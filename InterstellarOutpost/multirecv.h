@@ -33,7 +33,7 @@ bool recvAlliance(NETMSG* pMsg, bool allowAudio);
 bool recvColourRequest(NETMSG* pMsg);
 bool sendWholeDroid(DROID* pD, DPID dest);
 void recvOptions(NETMSG* pMsg);
-void sendOptions(DPID dest, UDWORD play);
+void sendOptions(DPID dest, uint32_t play);
 bool recvScoreSubmission(NETMSG* pMsg);
 bool recvDestroyExtra(NETMSG* pMsg);
 bool recvAudioMsg(NETMSG* pMsg);

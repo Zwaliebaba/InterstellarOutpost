@@ -15,23 +15,23 @@ static void formFreeTips(W_TABFORM* psForm);
 /* Store the position of a tab */
 struct TAB_POS
 {
-  SDWORD index;
-  SDWORD x, y;
-  UDWORD width, height;
+  int32_t index;
+  int32_t x, y;
+  uint32_t width, height;
 };
 
 /* Set default colours for a form */
 static void formSetDefaultColours(W_FORM* psForm)
 {
   static bool bDefaultsSet = false;
-  static SDWORD wcol_bkgrnd;
-  static SDWORD wcol_text;
-  static SDWORD wcol_light;
-  static SDWORD wcol_dark;
-  static SDWORD wcol_hilite;
-  static SDWORD wcol_cursor;
-  static SDWORD wcol_tipbkgrnd;
-  static SDWORD wcol_disable;
+  static int32_t wcol_bkgrnd;
+  static int32_t wcol_text;
+  static int32_t wcol_light;
+  static int32_t wcol_dark;
+  static int32_t wcol_hilite;
+  static int32_t wcol_cursor;
+  static int32_t wcol_tipbkgrnd;
+  static int32_t wcol_disable;
 
   if (bDefaultsSet)
   {
@@ -176,7 +176,7 @@ static void formFreeClickable(W_CLICKFORM* psWidget)
 /* Create a tabbed form widget */
 static bool formCreateTabbed(W_TABFORM** ppsWidget, W_FORMINIT* psInit)
 {
-  UDWORD major, minor;
+  uint32_t major, minor;
   W_MAJORTAB* psMajor;
 
   if (psInit->numMajor == 0)
@@ -383,9 +383,9 @@ bool formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit)
 }
 
 /* Get the button state of a click form */
-UDWORD formGetClickState(W_CLICKFORM* psForm)
+uint32_t formGetClickState(W_CLICKFORM* psForm)
 {
-  UDWORD State = 0;
+  uint32_t State = 0;
 
   if (psForm->state & WCLICK_GREY)
     State |= WBUT_DISABLE;
@@ -400,7 +400,7 @@ UDWORD formGetClickState(W_CLICKFORM* psForm)
 }
 
 /* Set the button state of a click form */
-void formSetClickState(W_CLICKFORM* psForm, UDWORD state)
+void formSetClickState(W_CLICKFORM* psForm, uint32_t state)
 {
   ASSERT_TEXT(!((state & WBUT_LOCK) && (state & WBUT_CLICKLOCK)), "widgSetButtonState: Cannot have WBUT_LOCK and WBUT_CLICKLOCK");
 
@@ -485,7 +485,7 @@ WIDGET* formGetAllWidgets(W_FORMGETALL* psCtrl)
 }
 
 /* Set the current tabs for a tab form */
-void widgSetTabs(W_SCREEN* psScreen, UDWORD id, UWORD major, UWORD minor)
+void widgSetTabs(W_SCREEN* psScreen, uint32_t id, uint16_t major, uint16_t minor)
 {
   W_TABFORM* psForm;
 
@@ -508,7 +508,7 @@ void widgSetTabs(W_SCREEN* psScreen, UDWORD id, UWORD major, UWORD minor)
 }
 
 /* Get the current tabs for a tab form */
-void widgGetTabs(W_SCREEN* psScreen, UDWORD id, UWORD* pMajor, UWORD* pMinor)
+void widgGetTabs(W_SCREEN* psScreen, uint32_t id, uint16_t* pMajor, uint16_t* pMinor)
 {
   W_TABFORM* psForm;
 
@@ -524,7 +524,7 @@ void widgGetTabs(W_SCREEN* psScreen, UDWORD id, UWORD* pMajor, UWORD* pMinor)
 }
 
 /* Set a colour on a form */
-void widgSetColour(W_SCREEN* psScreen, UDWORD id, UDWORD colour, uint8_t red, uint8_t green, uint8_t blue)
+void widgSetColour(W_SCREEN* psScreen, uint32_t id, uint32_t colour, uint8_t red, uint8_t green, uint8_t blue)
 {
   W_TABFORM* psForm;
 
@@ -544,7 +544,7 @@ void widgSetColour(W_SCREEN* psScreen, UDWORD id, UDWORD colour, uint8_t red, ui
 }
 
 /* Return the origin on the form from which button locations are calculated */
-void formGetOrigin(W_FORM* psWidget, SDWORD* pXOrigin, SDWORD* pYOrigin)
+void formGetOrigin(W_FORM* psWidget, int32_t* pXOrigin, int32_t* pYOrigin)
 {
   W_TABFORM* psTabForm;
 
@@ -595,14 +595,14 @@ void formInitialize(W_FORM* psWidget)
 {
   W_TABFORM* psTabForm;
   W_CLICKFORM* psClickForm;
-  UDWORD i;
+  uint32_t i;
 
   if (psWidget->style & WFORM_TABBED)
   {
         psTabForm = (W_TABFORM*)psWidget;
     psTabForm->majorT = 0;
     psTabForm->minorT = 0;
-    psTabForm->tabHiLite = static_cast<UWORD>(-1);
+    psTabForm->tabHiLite = static_cast<uint16_t>(-1);
     for (i = 0; i < psTabForm->numMajor; i++)
       psTabForm->asMajor[i].lastMinor = 0;
   }
@@ -617,10 +617,10 @@ void formInitialize(W_FORM* psWidget)
 }
 
 /* Choose a horizontal tab from a coordinate */
-static bool formPickHTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, UDWORD height, UDWORD gap, UDWORD number, SDWORD fx, SDWORD fy)
+static bool formPickHTab(TAB_POS* psTabPos, int32_t x0, int32_t y0, uint32_t width, uint32_t height, uint32_t gap, uint32_t number, int32_t fx, int32_t fy)
 {
-  SDWORD x, y1;
-  UDWORD i;
+  int32_t x, y1;
+  uint32_t i;
 
 #if NO_DISPLAY_SINGLE_TABS
   if (number == 1)
@@ -633,7 +633,7 @@ static bool formPickHTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, 
   for (i = 0; i < number; i++)
   {
     //		if (fx >= x && fx <= x + (SDWORD)(width - gap) &&
-    if (fx >= x && fx <= x + static_cast<SDWORD>(width) && fy >= y0 && fy <= y1)
+    if (fx >= x && fx <= x + static_cast<int32_t>(width) && fy >= y0 && fy <= y1)
     {
       /* found a tab under the coordinate */
       psTabPos->index = i;
@@ -652,10 +652,10 @@ static bool formPickHTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, 
 }
 
 /* Choose a vertical tab from a coordinate */
-static bool formPickVTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, UDWORD height, UDWORD gap, UDWORD number, SDWORD fx, SDWORD fy)
+static bool formPickVTab(TAB_POS* psTabPos, int32_t x0, int32_t y0, uint32_t width, uint32_t height, uint32_t gap, uint32_t number, int32_t fx, int32_t fy)
 {
-  SDWORD x1, y;
-  UDWORD i;
+  int32_t x1, y;
+  uint32_t i;
 
 #if NO_DISPLAY_SINGLE_TABS
   if (number == 1)
@@ -665,9 +665,9 @@ static bool formPickVTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, 
 
   x1 = x0 + width;
   y = y0;
-  for (i = 0; i < static_cast<SDWORD>(number); i++)
+  for (i = 0; i < static_cast<int32_t>(number); i++)
   {
-    if (fx >= x0 && fx <= x1 && fy >= y && fy <= y + static_cast<SDWORD>(height))
+    if (fx >= x0 && fx <= x1 && fy >= y && fy <= y + static_cast<int32_t>(height))
     //			fy >= y && fy <= y + (SDWORD)(height - gap))
     {
       /* found a tab under the coordinate */
@@ -687,12 +687,12 @@ static bool formPickVTab(TAB_POS* psTabPos, SDWORD x0, SDWORD y0, UDWORD width, 
 }
 
 /* Find which tab is under a form coordinate */
-static bool formPickTab(W_TABFORM* psForm, UDWORD fx, UDWORD fy, TAB_POS* psTabPos)
+static bool formPickTab(W_TABFORM* psForm, uint32_t fx, uint32_t fy, TAB_POS* psTabPos)
 {
-  SDWORD x0, y0, x1, y1;
+  int32_t x0, y0, x1, y1;
   W_MAJORTAB* psMajor;
-  SDWORD xOffset, yOffset;
-  SDWORD xOffset2, yOffset2;
+  int32_t xOffset, yOffset;
+  int32_t xOffset2, yOffset2;
 
   /* Get the basic position of the form */
   x0 = 0;
@@ -828,12 +828,12 @@ static bool formPickTab(W_TABFORM* psForm, UDWORD fx, UDWORD fy, TAB_POS* psTabP
   return false;
 }
 
-extern UDWORD gameTime2;
+extern uint32_t gameTime2;
 
 /* Run a form widget */
 void formRun(W_FORM* psWidget, W_CONTEXT* psContext)
 {
-  SDWORD mx, my;
+  int32_t mx, my;
   TAB_POS sTabPos;
   char* pTip;
   W_TABFORM* psTabForm;
@@ -858,17 +858,17 @@ void formRun(W_FORM* psWidget, W_CONTEXT* psContext)
     {
       if (formPickTab(psTabForm, mx, my, &sTabPos))
       {
-        if (psTabForm->tabHiLite != static_cast<UWORD>(sTabPos.index))
+        if (psTabForm->tabHiLite != static_cast<uint16_t>(sTabPos.index))
         {
           /* Got a new tab - start the tool tip if there is one */
-          psTabForm->tabHiLite = static_cast<UWORD>(sTabPos.index);
+          psTabForm->tabHiLite = static_cast<uint16_t>(sTabPos.index);
           if (sTabPos.index >= psTabForm->numMajor)
             pTip = psTabForm->asMajor[psTabForm->majorT].asMinor[sTabPos.index - psTabForm->numMajor].pTip;
           else
             pTip = psTabForm->asMajor[sTabPos.index].pTip;
           if (pTip)
             /* Got a tip - start it off */
-            TipStart((WIDGET*)psTabForm, pTip, psContext->psScreen->TipFontID, (UDWORD*)psTabForm->aColours, sTabPos.x + psContext->xOffset,
+            TipStart((WIDGET*)psTabForm, pTip, psContext->psScreen->TipFontID, (uint32_t*)psTabForm->aColours, sTabPos.x + psContext->xOffset,
                      sTabPos.y + psContext->yOffset, sTabPos.width, sTabPos.height);
           else
             /* No tip - clear any old tip */
@@ -880,7 +880,7 @@ void formRun(W_FORM* psWidget, W_CONTEXT* psContext)
         /* No tab - clear the tool tip */
         tipStop((WIDGET*)psWidget);
         /* And clear the hilite */
-        psTabForm->tabHiLite = static_cast<UWORD>(-1);
+        psTabForm->tabHiLite = static_cast<uint16_t>(-1);
       }
     }
   }
@@ -902,7 +902,7 @@ void formClearFlash(W_FORM* psWidget)
 }
 
 /* Respond to a mouse click */
-void formClicked(W_FORM* psWidget, UDWORD key)
+void formClicked(W_FORM* psWidget, uint32_t key)
 {
   W_CLICKFORM* psClickForm;
 
@@ -927,7 +927,7 @@ void formClicked(W_FORM* psWidget, UDWORD key)
 }
 
 /* Respond to a mouse form up */
-void formReleased(W_FORM* psWidget, UDWORD key, W_CONTEXT* psContext)
+void formReleased(W_FORM* psWidget, uint32_t key, W_CONTEXT* psContext)
 {
   W_TABFORM* psTabForm;
   W_CLICKFORM* psClickForm;
@@ -942,14 +942,14 @@ void formReleased(W_FORM* psWidget, UDWORD key, W_CONTEXT* psContext)
       if (sTabPos.index >= psTabForm->numMajor)
       {
         /* Clicked on a minor tab */
-        psTabForm->minorT = static_cast<UWORD>(sTabPos.index - psTabForm->numMajor);
+        psTabForm->minorT = static_cast<uint16_t>(sTabPos.index - psTabForm->numMajor);
         psTabForm->asMajor[psTabForm->majorT].lastMinor = psTabForm->minorT;
         widgSetReturn((WIDGET*)psWidget);
       }
       else
       {
         /* Clicked on a major tab */
-        psTabForm->majorT = static_cast<UWORD>(sTabPos.index);
+        psTabForm->majorT = static_cast<uint16_t>(sTabPos.index);
         psTabForm->minorT = psTabForm->asMajor[sTabPos.index].lastMinor;
         widgSetReturn((WIDGET*)psWidget);
       }
@@ -981,7 +981,7 @@ void formHiLite(W_FORM* psWidget, W_CONTEXT* psContext)
 
     /* If there is a tip string start the tool tip */
     if (psClickForm->pTip)
-      TipStart((WIDGET*)psClickForm, psClickForm->pTip, psContext->psScreen->TipFontID, (UDWORD*)psContext->psForm->aColours,
+      TipStart((WIDGET*)psClickForm, psClickForm->pTip, psContext->psScreen->TipFontID, (uint32_t*)psContext->psForm->aColours,
                psWidget->x + psContext->xOffset, psWidget->y + psContext->yOffset, psWidget->width, psWidget->height);
 
     if (psClickForm->AudioCallback)
@@ -996,7 +996,7 @@ void formHiLiteLost(W_FORM* psWidget, W_CONTEXT* psContext)
   if (psWidget->psLastHiLite != nullptr)
     widgHiLiteLost(psWidget->psLastHiLite, psContext);
   if (psWidget->style & WFORM_TABBED)
-    ((W_TABFORM*)psWidget)->tabHiLite = static_cast<UWORD>(-1);
+    ((W_TABFORM*)psWidget)->tabHiLite = static_cast<uint16_t>(-1);
   if (psWidget->style & WFORM_CLICKABLE)
     ((W_CLICKFORM*)psWidget)->state &= ~(WCLICK_DOWN | WCLICK_HILITE);
   /* Clear the tool tip if there is one */
@@ -1004,9 +1004,9 @@ void formHiLiteLost(W_FORM* psWidget, W_CONTEXT* psContext)
 }
 
 /* Display a form */
-void formDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void formDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x0, y0, x1, y1;
+  uint32_t x0, y0, x1, y1;
 
   if (!(psWidget->style & WFORM_INVISIBLE))
   {
@@ -1024,9 +1024,9 @@ void formDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColo
 }
 
 /* Display a clickable form */
-void formDisplayClickable(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void formDisplayClickable(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x0, y0, x1, y1;
+  uint32_t x0, y0, x1, y1;
   W_CLICKFORM* psForm;
 
   psForm = (W_CLICKFORM*)psWidget;
@@ -1058,11 +1058,11 @@ void formDisplayClickable(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWO
 }
 
 /* Draw top tabs */
-static void formDisplayTTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD width, UDWORD height, UDWORD number, UDWORD selected, UDWORD hilite,
-                             UDWORD* pColours, UDWORD TabType, UDWORD TabGap)
+static void formDisplayTTabs(W_TABFORM* psForm, int32_t x0, int32_t y0, uint32_t width, uint32_t height, uint32_t number, uint32_t selected, uint32_t hilite,
+                             uint32_t* pColours, uint32_t TabType, uint32_t TabGap)
 {
-  SDWORD x, x1, y1;
-  UDWORD i;
+  int32_t x, x1, y1;
+  uint32_t i;
 
 #if NO_DISPLAY_SINGLE_TABS
   if (number == 1)
@@ -1109,11 +1109,11 @@ static void formDisplayTTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD wid
 }
 
 /* Draw bottom tabs */
-static void formDisplayBTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD width, UDWORD height, UDWORD number, UDWORD selected, UDWORD hilite,
-                             UDWORD* pColours, UDWORD TabType, UDWORD TabGap)
+static void formDisplayBTabs(W_TABFORM* psForm, int32_t x0, int32_t y0, uint32_t width, uint32_t height, uint32_t number, uint32_t selected, uint32_t hilite,
+                             uint32_t* pColours, uint32_t TabType, uint32_t TabGap)
 {
-  SDWORD x, x1, y1;
-  UDWORD i;
+  int32_t x, x1, y1;
+  uint32_t i;
 
 #if NO_DISPLAY_SINGLE_TABS
   if (number == 1)
@@ -1160,11 +1160,11 @@ static void formDisplayBTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD wid
 }
 
 /* Draw left tabs */
-static void formDisplayLTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD width, UDWORD height, UDWORD number, UDWORD selected, UDWORD hilite,
-                             UDWORD* pColours, UDWORD TabType, UDWORD TabGap)
+static void formDisplayLTabs(W_TABFORM* psForm, int32_t x0, int32_t y0, uint32_t width, uint32_t height, uint32_t number, uint32_t selected, uint32_t hilite,
+                             uint32_t* pColours, uint32_t TabType, uint32_t TabGap)
 {
-  SDWORD x1, y, y1;
-  UDWORD i;
+  int32_t x1, y, y1;
+  uint32_t i;
 
 #if NO_DISPLAY_SINGLE_TABS
   if (number == 1)
@@ -1175,7 +1175,7 @@ static void formDisplayLTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD wid
   x1 = x0 + width;
   y = y0 + 2;
   y1 = y + height - 2;
-  for (i = 0; i < static_cast<SDWORD>(number); i++)
+  for (i = 0; i < static_cast<int32_t>(number); i++)
   {
     if (psForm->pTabDisplay)
       psForm->pTabDisplay((WIDGET*)psForm, TabType,WFORM_TABLEFT, i, i == selected, i == hilite, x0, y, width, height);
@@ -1210,11 +1210,11 @@ static void formDisplayLTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD wid
 }
 
 /* Draw right tabs */
-static void formDisplayRTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD width, UDWORD height, UDWORD number, UDWORD selected, UDWORD hilite,
-                             UDWORD* pColours, UDWORD TabType, UDWORD TabGap)
+static void formDisplayRTabs(W_TABFORM* psForm, int32_t x0, int32_t y0, uint32_t width, uint32_t height, uint32_t number, uint32_t selected, uint32_t hilite,
+                             uint32_t* pColours, uint32_t TabType, uint32_t TabGap)
 {
-  SDWORD x1, y, y1;
-  UDWORD i;
+  int32_t x1, y, y1;
+  uint32_t i;
 
 #if NO_DISPLAY_SINGLE_TABS
   if (number == 1)
@@ -1225,7 +1225,7 @@ static void formDisplayRTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD wid
   x1 = x0 + width;
   y = y0 + 2;
   y1 = y + height - 2;
-  for (i = 0; i < static_cast<SDWORD>(number); i++)
+  for (i = 0; i < static_cast<int32_t>(number); i++)
   {
     if (psForm->pTabDisplay)
       psForm->pTabDisplay((WIDGET*)psForm, TabType,WFORM_TABRIGHT, i, i == selected, i == hilite, x0, y, width, height);
@@ -1260,9 +1260,9 @@ static void formDisplayRTabs(W_TABFORM* psForm, SDWORD x0, SDWORD y0, UDWORD wid
 }
 
 /* Display a tabbed form */
-void formDisplayTabbed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void formDisplayTabbed(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x0, y0, x1, y1;
+  uint32_t x0, y0, x1, y1;
   W_TABFORM* psForm;
   W_MAJORTAB* psMajor;
 
@@ -1311,7 +1311,7 @@ void formDisplayTabbed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   //	}
 
   if (psForm->pFormDisplay)
-    psForm->pFormDisplay((WIDGET*)psForm, xOffset, yOffset, (UDWORD*)psForm->aColours);
+    psForm->pFormDisplay((WIDGET*)psForm, xOffset, yOffset, (uint32_t*)psForm->aColours);
   else
   {
     /* Draw the form outline */

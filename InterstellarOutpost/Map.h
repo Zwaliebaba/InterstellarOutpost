@@ -46,7 +46,7 @@ using TYPE_SPEEDS = enum _tts
   SPEED,
   MARKER,
 };
-extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
+extern uint32_t relativeSpeeds[TERRAIN_TYPES][MARKER];
 
 #define TALLOBJECT_YMAX		(200)
 #define TALLOBJECT_ADJUST	(200)
@@ -123,8 +123,8 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 #define SET_TILE_EMPTY(x)		(x->tileInfoBits = (uint8_t) (x->tileInfoBits & (~BITS_OCCUPIED)) )
 #define SET_TILE_NODRAW(x)		(x->tileInfoBits = (uint8_t)((x)->tileInfoBits | BITS_NODRAWTILE))
 #define CLEAR_TILE_NODRAW(x)	(x->tileInfoBits = (uint8_t)((x)->tileInfoBits & (~BITS_NODRAWTILE)))
-#define SET_TILE_HIGHLIGHT(x)	(x->texture = (UWORD)((x)->texture | TILE_HILIGHT))
-#define CLEAR_TILE_HIGHLIGHT(x)	(x->texture = (UWORD)((x)->texture & (~TILE_HILIGHT)))
+#define SET_TILE_HIGHLIGHT(x)	(x->texture = (uint16_t)((x)->texture | TILE_HILIGHT))
+#define CLEAR_TILE_HIGHLIGHT(x)	(x->texture = (uint16_t)((x)->texture & (~TILE_HILIGHT)))
 #define SET_TILE_TALLSTRUCTURE(x)	(x->tileInfoBits = (uint8_t)((x)->tileInfoBits | BITS_TALLSTRUCTURE))
 #define CLEAR_TILE_TALLSTRUCTURE(x)	(x->tileInfoBits = (uint8_t)((x)->tileInfoBits & (~BITS_TALLSTRUCTURE)))
 #define SET_TILE_SMALLSTRUCTURE(x)	(x->tileInfoBits = (uint8_t)((x)->tileInfoBits | BITS_SMALLSTRUCTURE))
@@ -136,7 +136,7 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 /* Allows us to do if(TRI_FLIPPED(psTile)) */
 #define TRI_FLIPPED(x)		(x->texture & TILE_TRIFLIP)
 /* Flips the triangle partition on a tile pointer */
-#define TOGGLE_TRIFLIP(x)	(x->texture = (UWORD)(x->texture ^ TILE_TRIFLIP))
+#define TOGGLE_TRIFLIP(x)	(x->texture = (uint16_t)(x->texture ^ TILE_TRIFLIP))
 
 /* Can player number p see tile t? */
 #define TEST_TILE_VISIBLE(p,t)	( (t->tileVisBits) & (1<<p) )
@@ -159,7 +159,7 @@ struct MAPTILE
   uint8_t tileVisBits;	// COMPRESSED - bit per player
   uint8_t height;			// The height at the top left of the tile
   uint8_t illumination;	// How bright is this tile?
-  UWORD texture;		// Which graphics texture is on this tile
+  uint16_t texture;		// Which graphics texture is on this tile
   uint8_t bMaxed;
   uint8_t level;
 
@@ -174,11 +174,11 @@ struct MAPTILE
 #define TILE_MIN_HEIGHT		  0
 
 /* The size and contents of the map */
-extern UDWORD mapWidth, mapHeight;
+extern uint32_t mapWidth, mapHeight;
 extern MAPTILE* psMapTiles;
 
 /* The shift on the y coord when calculating into the map */
-extern UDWORD mapShift;
+extern uint32_t mapShift;
 
 #ifdef NECROMANCER
 /* The number of units accross a tile */
@@ -204,13 +204,13 @@ extern UDWORD mapShift;
 bool mapShutdown(void);
 
 /* Create a new map of a specified size */
-bool mapNew(UDWORD width, UDWORD height);
+bool mapNew(uint32_t width, uint32_t height);
 
 /* Load the map data */
-bool mapLoad(uint8_t* pFileData, UDWORD fileSize);
+bool mapLoad(uint8_t* pFileData, uint32_t fileSize);
 
 /* Save the map data */
-bool mapSave(uint8_t** ppFileData, UDWORD* pFileSize);
+bool mapSave(uint8_t** ppFileData, uint32_t* pFileSize);
 
 /* Load map texture info */
 void mapLoadTexture(void);
@@ -224,7 +224,7 @@ void mapWaterProcess(void);
 #define FUNCINLINE _inline
 
 /* Return a pointer to the tile structure at x,y */
-FUNCINLINE MAPTILE* mapTile(UDWORD x, UDWORD y)
+FUNCINLINE MAPTILE* mapTile(uint32_t x, uint32_t y)
 {
   ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
   ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
@@ -234,7 +234,7 @@ FUNCINLINE MAPTILE* mapTile(UDWORD x, UDWORD y)
 
 /* Return height of tile at x,y */
 //FUNCINLINE SDWORD map_TileHeight(UDWORD x, UDWORD y)
-FUNCINLINE SWORD map_TileHeight(UDWORD x, UDWORD y)
+FUNCINLINE int16_t map_TileHeight(uint32_t x, uint32_t y)
 {
   x = x >= (mapWidth) ? (mapWidth - 1) : x;
   y = y >= (mapHeight) ? (mapHeight - 1) : y;
@@ -242,11 +242,11 @@ FUNCINLINE SWORD map_TileHeight(UDWORD x, UDWORD y)
   ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
   ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
 
-  return static_cast<SWORD>((psMapTiles[x + (y * mapWidth)].height) * ELEVATION_SCALE);
+  return static_cast<int16_t>((psMapTiles[x + (y * mapWidth)].height) * ELEVATION_SCALE);
 }
 
 /*sets the tile height */
-FUNCINLINE void setTileHeight(UDWORD x, UDWORD y, UDWORD height)
+FUNCINLINE void setTileHeight(uint32_t x, uint32_t y, uint32_t height)
 {
   ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
   ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
@@ -254,21 +254,21 @@ FUNCINLINE void setTileHeight(UDWORD x, UDWORD y, UDWORD height)
 }
 
 /* Return whether a tile coordinate is on the map */
-FUNCINLINE bool tileOnMap(SDWORD x, SDWORD y)
+FUNCINLINE bool tileOnMap(int32_t x, int32_t y)
 {
-  return (x >= 0) && (x < static_cast<SDWORD>(mapWidth)) && (y >= 0) && (y < static_cast<SDWORD>(mapHeight));
+  return (x >= 0) && (x < static_cast<int32_t>(mapWidth)) && (y >= 0) && (y < static_cast<int32_t>(mapHeight));
 }
 
 /* Return whether a world coordinate is on the map */
-FUNCINLINE bool worldOnMap(SDWORD x, SDWORD y)
+FUNCINLINE bool worldOnMap(int32_t x, int32_t y)
 {
-  return (x >= 0) && (x < (static_cast<SDWORD>(mapWidth) << TILE_SHIFT)) && (y >= 0) && (y < (static_cast<SDWORD>(mapHeight) << TILE_SHIFT));
+  return (x >= 0) && (x < (static_cast<int32_t>(mapWidth) << TILE_SHIFT)) && (y >= 0) && (y < (static_cast<int32_t>(mapHeight) << TILE_SHIFT));
 }
 
 /* Store a map coordinate and it's associated tile, used by mapCalcLine */
 struct TILE_COORD
 {
-  UDWORD x, y;
+  uint32_t x, y;
   MAPTILE* psTile;
 };
 
@@ -279,31 +279,31 @@ extern TILE_COORD* aMapLinePoints;
  * pNumPoints is set to the number of points generated.
  * The start and end points are in TILE coordinates.
  */
-void mapCalcLine(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY, UDWORD* pNumPoints);
+void mapCalcLine(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t endY, uint32_t* pNumPoints);
 
 /* Same as mapCalcLine, but does a wider line in the map */
-void mapCalcAALine(SDWORD X1, SDWORD Y1, SDWORD X2, SDWORD Y2, UDWORD* pNumPoints);
+void mapCalcAALine(int32_t X1, int32_t Y1, int32_t X2, int32_t Y2, uint32_t* pNumPoints);
 
 /* Return height of x,y */
 //extern SDWORD map_Height(UDWORD x, UDWORD y);
-SWORD map_Height(UDWORD x, UDWORD y);
+int16_t map_Height(uint32_t x, uint32_t y);
 
 /* returns TRUE if object is above ground */
 bool mapObjIsAboveGround(BASE_OBJECT* psObj);
 
 /* returns the max and min height of a tile by looking at the four corners 
    in tile coords */
-void getTileMaxMin(UDWORD x, UDWORD y, UDWORD* pMax, UDWORD* pMin);
+void getTileMaxMin(uint32_t x, uint32_t y, uint32_t* pMax, uint32_t* pMin);
 
 MAPTILE* GetCurrentMap(void);	// returns a pointer to the current loaded map data
-UDWORD GetHeightOfMap(void);
-UDWORD GetWidthOfMap(void);
-bool readVisibilityData(uint8_t* pFileData, UDWORD fileSize);
+uint32_t GetHeightOfMap(void);
+uint32_t GetWidthOfMap(void);
+bool readVisibilityData(uint8_t* pFileData, uint32_t fileSize);
 bool writeVisibilityData(char* pFileName);
 void mapFreeTilesAndStrips(void);
 
 //scroll min and max values
-extern SDWORD scrollMinX, scrollMaxX, scrollMinY, scrollMaxY;
+extern int32_t scrollMinX, scrollMaxX, scrollMinY, scrollMaxY;
 extern bool bDoneWater;
 
 #endif

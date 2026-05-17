@@ -38,12 +38,12 @@ bool visGetBlockingWall(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget, STRUCTURE*
 void processVisibility(BASE_OBJECT* psCurr);
 
 // calculate the power at a given distance from a sensor/ecm
-UDWORD visCalcPower(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2, UDWORD power, UDWORD range);
+uint32_t visCalcPower(uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2, uint32_t power, uint32_t range);
 
 // update the visibility reduction
 void visUpdateLevel(void);
 
-void setUnderTilesVis(BASE_OBJECT* psObj, UDWORD player);
+void setUnderTilesVis(BASE_OBJECT* psObj, uint32_t player);
 
 // sensorrangedisplay.
 extern bool bDisplaySensorRange;
@@ -51,18 +51,18 @@ void stopSensorDisplay(void);
 void startSensorDisplay(void);
 
 // fast test for whether obj2 is in range of obj1
-__inline bool visObjInRange(BASE_OBJECT* psObj1, BASE_OBJECT* psObj2, SDWORD range)
+__inline bool visObjInRange(BASE_OBJECT* psObj1, BASE_OBJECT* psObj2, int32_t range)
 {
-  SDWORD xdiff, ydiff, distSq, rangeSq;
+  int32_t xdiff, ydiff, distSq, rangeSq;
 
-  xdiff = static_cast<SDWORD>(psObj1->x) - static_cast<SDWORD>(psObj2->x);
+  xdiff = static_cast<int32_t>(psObj1->x) - static_cast<int32_t>(psObj2->x);
   if (xdiff < 0)
     xdiff = -xdiff;
   if (xdiff > range)
     // too far away, reject
     return false;
 
-  ydiff = static_cast<SDWORD>(psObj1->y) - static_cast<SDWORD>(psObj2->y);
+  ydiff = static_cast<int32_t>(psObj1->y) - static_cast<int32_t>(psObj2->y);
   if (ydiff < 0)
     ydiff = -ydiff;
   if (ydiff > range)

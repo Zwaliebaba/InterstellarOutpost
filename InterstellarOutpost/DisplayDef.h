@@ -3,7 +3,7 @@
 #include "ivisdef.h"
 #include "pieclip.h"
 
-inline UDWORD DISP_WIDTH() { return pie_GetVideoBufferWidth(); }
+inline uint32_t DISP_WIDTH() { return pie_GetVideoBufferWidth(); }
 #define DISP_HEIGHT		(pie_GetVideoBufferHeight())
 #define DISP_HARDBITDEPTH	(32)
 #define DISP_BITDEPTH	(8)
@@ -15,11 +15,11 @@ struct SCREEN_DISP_DATA
   //UDWORD		dummy;
   iIMDShape* imd;
   //	BOOL		drawnThisFrame;		// for sorting - have we drawn the imd already?
-  UDWORD frameNumber;		// last frame it was drawn
+  uint32_t frameNumber;		// last frame it was drawn
   //	UDWORD		animFrame;			// anim Frame
   //	SDWORD		bucketDepth;
   //	BOOL		onScreen;
   //	UDWORD		numTiles;
-  UDWORD screenX, screenY;
-  UDWORD screenR;
+  uint32_t screenX, screenY;
+  uint32_t screenR;
 };

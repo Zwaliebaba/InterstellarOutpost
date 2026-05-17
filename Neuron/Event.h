@@ -28,9 +28,9 @@ struct SCRIPT_CONTEXT
 {
   SCRIPT_CODE* psCode;		// The actual script to run
   VAL_CHUNK* psGlobals;		// The objects copy of the global variables
-  SDWORD triggerCount;	// Number of currently active triggers
+  int32_t triggerCount;	// Number of currently active triggers
   enum CONTEXT_RELEASE release;		// Whether to release the context when there are no triggers
-  SWORD id;
+  int16_t id;
 
   struct SCRIPT_CONTEXT* psNext;
 };
@@ -38,9 +38,9 @@ struct SCRIPT_CONTEXT
 // The Event initialisation data
 struct EVENT_INIT
 {
-  UWORD valInit, valExt;	// value chunk init values
-  UWORD trigInit, trigExt;	// trigger chunk init values
-  UWORD contInit, contExt;	// context chunk init values
+  uint16_t valInit, valExt;	// value chunk init values
+  uint16_t trigInit, trigExt;	// trigger chunk init values
+  uint16_t contInit, contExt;	// context chunk init values
 };
 
 /*
@@ -50,12 +50,12 @@ struct EVENT_INIT
  */
 struct ACTIVE_TRIGGER
 {
-  UDWORD testTime;
+  uint32_t testTime;
   SCRIPT_CONTEXT* psContext;
-  SWORD type;			// enum - TRIGGER_TYPE
-  SWORD trigger;
-  UWORD event;
-  UWORD offset;
+  int16_t type;			// enum - TRIGGER_TYPE
+  int16_t trigger;
+  uint16_t event;
+  uint16_t offset;
 
   struct ACTIVE_TRIGGER* psNext;
 };
@@ -76,10 +76,10 @@ bool eventInitialize(EVENT_INIT* psInit);
 void eventShutDown(void);
 
 // add a TR_PAUSE trigger to the event system.
-bool eventAddPauseTrigger(SCRIPT_CONTEXT* psContext, UDWORD event, UDWORD offset, UDWORD time);
+bool eventAddPauseTrigger(SCRIPT_CONTEXT* psContext, uint32_t event, uint32_t offset, uint32_t time);
 
 // Load a trigger into the system from a save game
-bool eventLoadTrigger(UDWORD time, SCRIPT_CONTEXT* psContext, SDWORD type, SDWORD trigger, UDWORD event, UDWORD offset);
+bool eventLoadTrigger(uint32_t time, SCRIPT_CONTEXT* psContext, int32_t type, int32_t trigger, uint32_t event, uint32_t offset);
 
 //resets the event timer - updateTime
-void eventTimeReset(UDWORD initTime);
+void eventTimeReset(uint32_t initTime);

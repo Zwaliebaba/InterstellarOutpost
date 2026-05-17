@@ -30,7 +30,7 @@ struct INTERP_VAL
   union
   {
     bool bval;		// VAL_BOOL
-    SDWORD ival;		// VAL_INT
+    int32_t ival;		// VAL_INT
     //		float		fval;		// VAL_FLOAT
     char* sval;		// VAL_STRING
     void* oval;		// VAL_OBJECT
@@ -45,7 +45,7 @@ struct INTERP_VAL
 struct TYPE_EQUIV
 {
   INTERP_TYPE base;		// the type that the others are equivalent to
-  SDWORD numEquiv;	// number of equivalent types
+  int32_t numEquiv;	// number of equivalent types
   INTERP_TYPE aEquivTypes[INTERP_MAXEQUIV];
   // the equivalent types
 };
@@ -107,7 +107,7 @@ enum OPCODE
 
 // maximum sizes for arrays
 #define VAR_MAX_DIMENSIONS		4
-#define VAR_MAX_ELEMENTS		UBYTE_MAX
+#define VAR_MAX_ELEMENTS		UINT8_MAX
 
 /* The mask for the number of array elements stored in the data part of an opcode */
 #define ARRAY_BASE_MASK			0x000fffff
@@ -118,7 +118,7 @@ enum OPCODE
 using SCRIPT_FUNC = bool(*)();
 
 /* The type of function called to access an object or in-game variable */
-using SCRIPT_VARFUNC = bool(*)(UDWORD index);
+using SCRIPT_VARFUNC = bool(*)(uint32_t index);
 
 /* The possible storage types for a variable */
 using enum_STORAGE_TYPE = enum _storage_type
@@ -141,7 +141,7 @@ struct VAR_DEBUG
 /* Array info for a script */
 struct ARRAY_DATA
 {
-  UDWORD base;			// the base index of the array values
+  uint32_t base;			// the base index of the array values
   uint8_t type;			// the array data type
   uint8_t dimensions;
   uint8_t elements[VAR_MAX_DIMENSIONS];
@@ -157,8 +157,8 @@ struct ARRAY_DEBUG
 /* Line debugging information for a script */
 struct SCRIPT_DEBUG
 {
-  UDWORD offset;		// Offset in the compiled script that corresponds to
-  UDWORD line;		// this line in the original script.
+  uint32_t offset;		// Offset in the compiled script that corresponds to
+  uint32_t line;		// this line in the original script.
   char* pLabel;	// the trigger/event that starts at this line
 };
 
@@ -177,34 +177,34 @@ using TRIGGER_TYPE = enum _trigger_type
 /* Description of a trigger for the SCRIPT_CODE */
 struct TRIGGER_DATA
 {
-  UWORD type;		// Type of trigger
-  UWORD code;		// BOOL - is there code with this trigger
-  UDWORD time;		// How often to check the trigger
+  uint16_t type;		// Type of trigger
+  uint16_t code;		// BOOL - is there code with this trigger
+  uint32_t time;		// How often to check the trigger
 };
 
 /* A compiled script and its associated data */
 struct SCRIPT_CODE
 {
-  UDWORD size;			// The size (in bytes) of the compiled code
-  UDWORD* pCode;			// Pointer to the compiled code
+  uint32_t size;			// The size (in bytes) of the compiled code
+  uint32_t* pCode;			// Pointer to the compiled code
 
-  UWORD numTriggers;	// The number of triggers
-  UWORD numEvents;		// The number of events
-  UWORD* pTriggerTab;	// The table of trigger offsets
+  uint16_t numTriggers;	// The number of triggers
+  uint16_t numEvents;		// The number of events
+  uint16_t* pTriggerTab;	// The table of trigger offsets
   TRIGGER_DATA* psTriggerData;	// The extra info for each trigger
-  UWORD* pEventTab;		// The table of event offsets
-  SWORD* pEventLinks;	// The original trigger/event linkage
+  uint16_t* pEventTab;		// The table of event offsets
+  int16_t* pEventLinks;	// The original trigger/event linkage
   // -1 for no link
 
-  UWORD numGlobals;		// The number of global variables
-  UWORD numArrays;		// the number of arrays in the program
-  UDWORD arraySize;		// the number of elements in all the defined arrays
+  uint16_t numGlobals;		// The number of global variables
+  uint16_t numArrays;		// the number of arrays in the program
+  uint32_t arraySize;		// the number of elements in all the defined arrays
   INTERP_TYPE* pGlobals;		// Types of the global variables
   VAR_DEBUG* psVarDebug;	// The names and storage types of variables
   ARRAY_DATA* psArrayInfo;	// The sizes of the program arrays
   ARRAY_DEBUG* psArrayDebug;	// Debug info for the arrays
 
-  UWORD debugEntries;	// Number of entries in psDebug
+  uint16_t debugEntries;	// Number of entries in psDebug
   SCRIPT_DEBUG* psDebug;		// Debugging info for the script
 };
 
@@ -216,7 +216,7 @@ using INTERP_RUNTYPE = enum _interp_runtype
 };
 
 /* The size of each opcode */
-extern SDWORD aOpSize[];
+extern int32_t aOpSize[];
 
 /* Check if two types are equivalent */
 bool interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from);

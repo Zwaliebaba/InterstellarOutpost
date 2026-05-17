@@ -130,9 +130,9 @@ void mixer_Close(void)
     mixerClose(g_hMixer);
 }
 
-static SDWORD mixer_GetVolume(DWORD dwControlID, DWORD iVolRange)
+static int32_t mixer_GetVolume(DWORD dwControlID, DWORD iVolRange)
 {
-  SDWORD iVol = 0;
+  int32_t iVol = 0;
   MMRESULT mmRes;
   MIXERCONTROLDETAILS mixerCntlDetails;
   MIXERCONTROLDETAILS_UNSIGNED mxCntrlDetUnSigned;
@@ -155,7 +155,7 @@ static SDWORD mixer_GetVolume(DWORD dwControlID, DWORD iVolRange)
   return iVol;
 }
 
-static void mixer_SetVolume(DWORD dwControlID, DWORD iVolRange, SDWORD iVol)
+static void mixer_SetVolume(DWORD dwControlID, DWORD iVolRange, int32_t iVol)
 {
   MMRESULT mmRes;
   MIXERCONTROLDETAILS mixerCntlDetails;
@@ -179,22 +179,22 @@ static void mixer_SetVolume(DWORD dwControlID, DWORD iVolRange, SDWORD iVol)
   }
 }
 
-SDWORD mixer_GetCDVolume(void)
+int32_t mixer_GetCDVolume(void)
 {
   return mixer_GetVolume(g_dwCDControlID, g_iVolRangeCD);
 }
 
-void mixer_SetCDVolume(SDWORD iVol)
+void mixer_SetCDVolume(int32_t iVol)
 {
   mixer_SetVolume(g_dwCDControlID, g_iVolRangeCD, iVol);
 }
 
-SDWORD mixer_GetWavVolume(void)
+int32_t mixer_GetWavVolume(void)
 {
   return mixer_GetVolume(g_dwWavControlID, g_iVolRangeWav);
 }
 
-void mixer_SetWavVolume(SDWORD iVol)
+void mixer_SetWavVolume(int32_t iVol)
 {
   mixer_SetVolume(g_dwWavControlID, g_iVolRangeWav, iVol);
 }

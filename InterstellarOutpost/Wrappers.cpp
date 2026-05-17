@@ -24,8 +24,8 @@
 
 struct STAR
 {
-  UWORD xPos;
-  SDWORD speed;
+  uint16_t xPos;
+  int32_t speed;
 };
 
 STAR stars[30];	// quick hack for loading stuff
@@ -38,18 +38,18 @@ extern IMAGEFILE* FrontImages;
 extern int WFont;
 
 static bool firstcall;
-static UDWORD loadScreenCallNo = 0;
+static uint32_t loadScreenCallNo = 0;
 static bool bPlayerHasLost = false;
 static bool bPlayerHasWon = false;
 static uint8_t scriptWinLoseVideo = PLAY_NONE;
 
-UDWORD lastTick = 0;
+uint32_t lastTick = 0;
 
 void initStars(void)
 {
-  for (UDWORD i = 0; i < 20; i++)
+  for (uint32_t i = 0; i < 20; i++)
   {
-    stars[i].xPos = static_cast<UWORD>(rand() % 598);		// scatter them
+    stars[i].xPos = static_cast<uint16_t>(rand() % 598);		// scatter them
     stars[i].speed = rand() % 10 + 2;	// always move
   }
 }
@@ -194,7 +194,7 @@ void loadingScreenCallback(void)
   if (GetTickCount() - lastTick < 16)	
     return;
 
-  UDWORD currTick = GetTickCount();
+  uint32_t currTick = GetTickCount();
   if ((currTick - lastTick) > 500)
   {
     currTick -= lastTick;
@@ -207,19 +207,19 @@ void loadingScreenCallback(void)
   Renderer::DrawTransBoxColored(1, 1, 2, 2, 0x00010101, 32);
   /* Draw the black rectangle at the bottom */
 
-  UDWORD topX = 10 + D_W;
-  UDWORD topY = 450 + D_H - 1;
-  UDWORD botX = 630 + D_W;
-  UDWORD botY = 470 + D_H + 1;
+  uint32_t topX = 10 + D_W;
+  uint32_t topY = 450 + D_H - 1;
+  uint32_t botX = 630 + D_W;
+  uint32_t botY = 470 + D_H + 1;
 
   Renderer::DrawTransBoxColored(topX, topY, botX, botY, 0x00010101, 24);
 
-  for (UDWORD i = 1; i < 19; i++)
+  for (uint32_t i = 1; i < 19; i++)
   {
     if (stars[i].xPos + stars[i].speed >= 598)
       stars[i].xPos = 1;
     else
-      stars[i].xPos = static_cast<UWORD>(stars[i].xPos + stars[i].speed);
+      stars[i].xPos = static_cast<uint16_t>(stars[i].xPos + stars[i].speed);
       Renderer::DrawTransBoxColored(10 + stars[i].xPos + D_W, 450 + i + D_H, 10 + stars[i].xPos + (2 * stars[i].speed) + D_W, 450 + i + 2 + D_H, 0x00ffffff,
                           255);
   }
@@ -262,7 +262,7 @@ void initLoadingScreen(bool drawbdrop, bool bRenderActive)
     Renderer::BeginFrame();
 }
 
-UDWORD lastChange = 0;
+uint32_t lastChange = 0;
 
 // shut down the loading screen
 void closeLoadingScreen(void)

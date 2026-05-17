@@ -12,11 +12,11 @@
 static std::vector<TRACK*> g_apTrack;
 
 /* number of tracks loaded */
-static SDWORD g_iCurTracks = 0;
+static int32_t g_iCurTracks = 0;
 
-static SDWORD g_iSamples = 0;
-static SDWORD g_iMaxSamples;
-static SDWORD g_iMaxSameSamples;
+static int32_t g_iSamples = 0;
+static int32_t g_iMaxSamples;
+static int32_t g_iMaxSameSamples;
 
 /* flag set when system is active (for callbacks etc) */
 static bool g_bSystemActive = false;
@@ -51,7 +51,7 @@ bool sound_CheckDevice(void)
   return false;
 }
 
-bool sound_Init(HWND hWnd, SDWORD iMaxSameSamples)
+bool sound_Init(HWND hWnd, int32_t iMaxSameSamples)
 {
 
   hWnd;
@@ -96,7 +96,7 @@ bool sound_GetSystemActive(void) { return g_bSystemActive; }
  * szFileName just used on PC
  */
 
-bool sound_SetTrackVals(TRACK* psTrack, bool bLoop, SDWORD iTrack, SDWORD iVol, SDWORD iPriority, SDWORD iAudibleRadius, SDWORD VagID)
+bool sound_SetTrackVals(TRACK* psTrack, bool bLoop, int32_t iTrack, int32_t iVol, int32_t iPriority, int32_t iAudibleRadius, int32_t VagID)
 {
   ASSERT_TEXT(iPriority>=LOW_PRIORITY && iPriority<=HIGH_PRIORITY, "sound_CreateTrack: priority %i out of bounds\n", iPriority);
 
@@ -145,7 +145,7 @@ bool sound_AddTrack(TRACK* pTrack)
   return false;
 }
 
-void* sound_LoadTrackFromBuffer(uint8_t* pBuffer, UDWORD udwSize)
+void* sound_LoadTrackFromBuffer(uint8_t* pBuffer, uint32_t udwSize)
 {
 
   /* allocate track */
@@ -206,7 +206,7 @@ bool sound_ReleaseTrack(const TRACK* psTrack)
   if (psTrack->pName != nullptr)
     free(psTrack->pName);
 
-  for (SDWORD iTrack = 0; iTrack < g_iCurTracks; iTrack++)
+  for (int32_t iTrack = 0; iTrack < g_iCurTracks; iTrack++)
     if (g_apTrack[iTrack] == psTrack)
       g_apTrack[iTrack] = nullptr;
 
@@ -217,25 +217,25 @@ bool sound_ReleaseTrack(const TRACK* psTrack)
 
 void sound_CheckAllUnloaded(void)
 {
-  for (SDWORD iTrack = 0; iTrack < MAX_TRACKS; iTrack++)
+  for (int32_t iTrack = 0; iTrack < MAX_TRACKS; iTrack++)
     ASSERT_TEXT(g_apTrack[iTrack] == NULL, "sound_CheckAllUnloaded: check audio.json for duplicate IDs\n");
 }
 
-bool sound_TrackLooped(SDWORD iTrack)
+bool sound_TrackLooped(int32_t iTrack)
 {
   sound_CheckTrack(iTrack);
 
   return g_apTrack[iTrack]->bLoop;
 }
 
-SDWORD sound_TrackAudibleRadius(SDWORD iTrack)
+int32_t sound_TrackAudibleRadius(int32_t iTrack)
 {
   sound_CheckTrack(iTrack);
 
   return g_apTrack[iTrack]->iAudibleRadius;
 }
 
-SDWORD sound_GetNumPlaying(SDWORD iTrack)
+int32_t sound_GetNumPlaying(int32_t iTrack)
 {
   sound_CheckTrack(iTrack);
 
@@ -247,7 +247,7 @@ void sound_CheckSample(AUDIO_SAMPLE* psSample)
   ASSERT_TEXT(psSample->iSample >=0 || psSample->iSample == SAMPLE_NOT_ALLOCATED, "sound_CheckSample: sample %i out of range\n", psSample->iSample);
 }
 
-bool sound_CheckTrack(SDWORD iTrack)
+bool sound_CheckTrack(int32_t iTrack)
 {
   if (iTrack < 0 || iTrack > g_iCurTracks - 1)
   {
@@ -264,41 +264,41 @@ bool sound_CheckTrack(SDWORD iTrack)
   return true;
 }
 
-SDWORD sound_GetTrackTime(SDWORD iTrack)
+int32_t sound_GetTrackTime(int32_t iTrack)
 {
   sound_CheckTrack(iTrack);
 
   return g_apTrack[iTrack]->iTime;
 }
 
-SDWORD sound_GetTrackPriority(SDWORD iTrack)
+int32_t sound_GetTrackPriority(int32_t iTrack)
 {
   sound_CheckTrack(iTrack);
 
   return g_apTrack[iTrack]->iPriority;
 }
 
-SDWORD sound_GetTrackVolume(SDWORD iTrack)
+int32_t sound_GetTrackVolume(int32_t iTrack)
 {
   sound_CheckTrack(iTrack);
 
   return g_apTrack[iTrack]->iVol;
 }
 
-SDWORD sound_GetTrackAudibleRadius(SDWORD iTrack)
+int32_t sound_GetTrackAudibleRadius(int32_t iTrack)
 {
   sound_CheckTrack(iTrack);
 
   return g_apTrack[iTrack]->iAudibleRadius;
 }
 
-char* sound_GetTrackName(SDWORD iTrack)
+char* sound_GetTrackName(int32_t iTrack)
 {
   ASSERT_TEXT(g_apTrack[iTrack] != NULL, "sound_GetTrackName: unallocated track");
   return g_apTrack[iTrack]->pName;
 }
 
-UDWORD sound_GetTrackHashName(SDWORD iTrack)
+uint32_t sound_GetTrackHashName(int32_t iTrack)
 {
   ASSERT_TEXT(g_apTrack[iTrack] != NULL, "sound_GetTrackName: unallocated track");
   return g_apTrack[iTrack]->resID;
@@ -367,9 +367,9 @@ void sound_FinishedCallback(AUDIO_SAMPLE* psSample)
   psSample->bRemove = true;
 }
 
-SDWORD sound_GetTrackID(TRACK* psTrack)
+int32_t sound_GetTrackID(TRACK* psTrack)
 {
-  SDWORD i = 0;
+  int32_t i = 0;
 
   /* find matching track */
   for (i = 0; i < MAX_TRACKS; i++)
@@ -382,9 +382,9 @@ SDWORD sound_GetTrackID(TRACK* psTrack)
   return SAMPLE_NOT_FOUND;
 }
 
-SDWORD sound_GetAvailableID(void)
+int32_t sound_GetAvailableID(void)
 {
-  SDWORD i;
+  int32_t i;
 
   for (i = 0; i < MAX_TRACKS; i++)
     if (g_apTrack[i] == nullptr)
@@ -397,16 +397,16 @@ SDWORD sound_GetAvailableID(void)
   return SAMPLE_NOT_ALLOCATED;
 }
 
-SDWORD sound_GetGlobalVolume(void)
+int32_t sound_GetGlobalVolume(void)
 {
-  SDWORD iVol;
-  SDWORD iGlobVol = AUDIO_VOL_MAX;
+  int32_t iVol;
+  int32_t iGlobVol = AUDIO_VOL_MAX;
 
   if (g_bDevVolume == true)
   {
     MMRESULT mmRes = waveOutGetVolume(nullptr, (LPDWORD)&iVol);
     if (mmRes == MMSYSERR_NOERROR)
-      iGlobVol = static_cast<SDWORD>(LOWORD(iVol)) * AUDIO_VOL_MAX / 0xFFFF;
+      iGlobVol = static_cast<int32_t>(LOWORD(iVol)) * AUDIO_VOL_MAX / 0xFFFF;
     else
       DebugTrace("sound_GetGlobalVolume: waveOutGetVolume failed\n");
   }
@@ -414,12 +414,12 @@ SDWORD sound_GetGlobalVolume(void)
   return iGlobVol;
 }
 
-void sound_SetGlobalVolume(SDWORD iVol)
+void sound_SetGlobalVolume(int32_t iVol)
 {
   if (g_bDevVolume == true)
   {
-    SDWORD iWinVol = iVol * 0xFFFF / AUDIO_VOL_MAX;
-    SDWORD iNewVol = (iWinVol << 16) | iWinVol;
+    int32_t iWinVol = iVol * 0xFFFF / AUDIO_VOL_MAX;
+    int32_t iNewVol = (iWinVol << 16) | iWinVol;
 
     MMRESULT mmRes = waveOutSetVolume(nullptr, iNewVol);
     if (mmRes != MMSYSERR_NOERROR)
@@ -429,14 +429,14 @@ void sound_SetGlobalVolume(SDWORD iVol)
 
 void sound_SetStoppedCallback(AUDIO_CALLBACK pStopTrackCallback) { g_pStopTrackCallback = pStopTrackCallback; }
 
-UDWORD sound_GetTrackTimeLastFinished(SDWORD iTrack)
+uint32_t sound_GetTrackTimeLastFinished(int32_t iTrack)
 {
   sound_CheckTrack(iTrack);
 
   return g_apTrack[iTrack]->iTimeLastFinished;
 }
 
-void sound_SetTrackTimeLastFinished(SDWORD iTrack, UDWORD iTime)
+void sound_SetTrackTimeLastFinished(int32_t iTrack, uint32_t iTime)
 {
   sound_CheckTrack(iTrack);
 

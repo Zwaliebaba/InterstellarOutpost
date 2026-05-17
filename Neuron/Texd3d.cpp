@@ -23,7 +23,7 @@ static IDirect3DDevice9* GetDevice(void)
  *
  * Create a DX9 texture from parameters
  */
-static bool D3D9CreateTexture(TEXPAGE_D3D* psTexPage, UDWORD width, UDWORD height, D3DFORMAT format)
+static bool D3D9CreateTexture(TEXPAGE_D3D* psTexPage, uint32_t width, uint32_t height, D3DFORMAT format)
 {
   IDirect3DDevice9* pDevice = GetDevice();
   if (pDevice == nullptr || psTexPage == nullptr)
@@ -45,8 +45,8 @@ static bool D3D9CreateTexture(TEXPAGE_D3D* psTexPage, UDWORD width, UDWORD heigh
     return false;
   }
 
-  psTexPage->iWidth = static_cast<UWORD>(width);
-  psTexPage->iHeight = static_cast<UWORD>(height);
+  psTexPage->iWidth = static_cast<uint16_t>(width);
+  psTexPage->iHeight = static_cast<uint16_t>(height);
   psTexPage->bInVideo = true;
 
   return true;

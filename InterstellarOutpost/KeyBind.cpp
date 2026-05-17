@@ -107,9 +107,9 @@ void kf_ToggleDimension(void)
 /* Halves all the heights of the map tiles */
 void kf_HalveHeights(void)
 {
-  for (UDWORD i = 0; i < mapWidth; i++)
+  for (uint32_t i = 0; i < mapWidth; i++)
   {
-    for (UDWORD j = 0; j < mapHeight; j++)
+    for (uint32_t j = 0; j < mapHeight; j++)
     {
       MAPTILE* psTile = mapTile(i, j);
       psTile->height /= 2;
@@ -217,7 +217,7 @@ void kf_MaxPower(void)
 {
   if (!bMultiPlayer || (NetPlay.bComms == 0))
   {
-    asPower[selectedPlayer]->currentPower = SDWORD_MAX;
+    asPower[selectedPlayer]->currentPower = INT32_MAX;
     addConsoleMessage("Max Power!!", LEFT_JUSTIFY);
   }
 }
@@ -277,10 +277,10 @@ void kf_FrameRate(void)
 // display the total number of objects in the world
 void kf_ShowNumObjects(void)
 {
-  SDWORD droids = 0;
-  SDWORD structures = 0;
-  SDWORD features = 0;
-  for (SDWORD i = 0; i < MAX_PLAYERS; i++)
+  int32_t droids = 0;
+  int32_t structures = 0;
+  int32_t features = 0;
+  for (int32_t i = 0; i < MAX_PLAYERS; i++)
   {
     for (DROID* psDroid : apsDroidLists[i])
       droids += 1;
@@ -687,7 +687,7 @@ void kf_ShowMappings(void) { keyShowMappings(); }
 /*If this is performed twice then it changes the productionPlayer*/
 void kf_SelectPlayer(void)
 {
-  UDWORD playerNumber, prevPlayer;
+  uint32_t playerNumber, prevPlayer;
 
   //store the current player
   prevPlayer = selectedPlayer;
@@ -709,7 +709,7 @@ void kf_SelectGrouping(void)
   bool Selected;
 
   bool bAlreadySelected = false;
-  UDWORD groupNumber = (getLastSubKey() - KEY_1) + 1;
+  uint32_t groupNumber = (getLastSubKey() - KEY_1) + 1;
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
     /* Wipe out the ones in the wrong group */
@@ -744,7 +744,7 @@ void kf_SelectGrouping(void)
 
 void kf_AssignGrouping(void)
 {
-  UDWORD groupNumber;
+  uint32_t groupNumber;
 
   groupNumber = (getLastSubKey() - KEY_1) + 1;
   assignDroidsToGroup(selectedPlayer, groupNumber);
@@ -754,7 +754,7 @@ void kf_AssignGrouping(void)
 
 void kf_SelectCommander(void)
 {
-  SDWORD cmdNumber;
+  int32_t cmdNumber;
 
   cmdNumber = (getLastSubKey() - KEY_1) + 1;
 
@@ -765,7 +765,7 @@ void kf_SelectCommander(void)
 // --------------------------------------------------------------------------
 void kf_SelectMoveGrouping(void)
 {
-  UDWORD groupNumber;
+  uint32_t groupNumber;
 
   groupNumber = (getLastSubKey() - KEY_1) + 1;
   activateGroupAndMove(selectedPlayer, groupNumber);
@@ -986,8 +986,8 @@ void kf_JumpToResourceExtractor(void)
   STRUCTURE* psStruct = getRExtractor(psOldRE);
   if (psStruct)
   {
-    SDWORD xJump = (psStruct->x - ((visibleXTiles / 2) * TILE_UNITS));
-    SDWORD yJump = (psStruct->y - ((visibleYTiles / 2) * TILE_UNITS));
+    int32_t xJump = (psStruct->x - ((visibleXTiles / 2) * TILE_UNITS));
+    int32_t yJump = (psStruct->y - ((visibleYTiles / 2) * TILE_UNITS));
     g_player.p.x = xJump;
     g_player.p.z = yJump;
     g_player.r.y = 0; // face north
@@ -1105,7 +1105,7 @@ void kf_ToggleDrivingMode(void)
 // --------------------------------------------------------------------------
 void kf_MoveToLastMessagePos(void)
 {
-  SDWORD iX, iY, iZ;
+  int32_t iX, iY, iZ;
 
   if (audio_GetPreviousQueueTrackPos(&iX, &iY, &iZ))
     // Should use requestRadarTrack but the camera gets jammed so use setViewpos - GJ
@@ -1147,7 +1147,7 @@ void kf_SelectNextCyborgFactory(void) { selNextSpecifiedBuilding(REF_CYBORG_FACT
 
 void kf_KillEnemy(void)
 {
-  for (UDWORD player = 0; player < MAX_PLAYERS && !bMultiPlayer; player++)
+  for (uint32_t player = 0; player < MAX_PLAYERS && !bMultiPlayer; player++)
   {
     if (player != selectedPlayer)
     {
@@ -1556,7 +1556,7 @@ void kf_ScatterDroids(void)
 void kf_CentreOnBase(void)
 {
   bool bGotHQ;
-  UDWORD xJump, yJump;
+  uint32_t xJump, yJump;
 
   /* Got through our buildings */
   bGotHQ = false;
@@ -1634,7 +1634,7 @@ void kf_RightOrderMenu(void)
 void kf_ScriptTest(void)
 {
   uint8_t* pBuffer;
-  UDWORD size;
+  uint32_t size;
 
   eventSaveState(1, &pBuffer, &size);
 

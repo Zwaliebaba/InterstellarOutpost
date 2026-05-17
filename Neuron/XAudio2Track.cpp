@@ -24,16 +24,16 @@ struct SampleMapping
 };
 
 static SampleMapping g_sampleMap[MAX_SAMPLE_MAP] = {};
-static SDWORD g_numSamples = 0;
+static int32_t g_numSamples = 0;
 
 // Player position
-static SDWORD g_playerX = 0, g_playerY = 0, g_playerZ = 0;
+static int32_t g_playerX = 0, g_playerY = 0, g_playerZ = 0;
 
 //-----------------------------------------------------------------------------
 // Helper: Allocate sample mapping slot
 //-----------------------------------------------------------------------------
 
-static SDWORD AllocateSampleSlot()
+static int32_t AllocateSampleSlot()
 {
     for (int i = 0; i < MAX_SAMPLE_MAP; i++)
     {
@@ -49,7 +49,7 @@ static SDWORD AllocateSampleSlot()
     return -1;
 }
 
-static void FreeSampleSlot(SDWORD slot)
+static void FreeSampleSlot(int32_t slot)
 {
     if (slot >= 0 && slot < MAX_SAMPLE_MAP && g_sampleMap[slot].inUse)
     {
@@ -117,7 +117,7 @@ bool sound_ReadTrackFromFile(TRACK* psTrack, char szFileName[])
     return false;
 }
 
-bool sound_ReadTrackFromBuffer(TRACK* psTrack, void* pBuffer, UDWORD udwSize)
+bool sound_ReadTrackFromBuffer(TRACK* psTrack, void* pBuffer, uint32_t udwSize)
 {
     if (!psTrack || !pBuffer || udwSize == 0)
         return false;
@@ -173,7 +173,7 @@ bool sound_Play2DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample, bool bQueued)
                                      psTrack->iAudibleRadius, psTrack->bLoop);
     
     // Allocate sample mapping
-    SDWORD slot = AllocateSampleSlot();
+    int32_t slot = AllocateSampleSlot();
     if (slot < 0)
         return false;
     
@@ -211,7 +211,7 @@ bool sound_Play3DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample)
                                      psTrack->iAudibleRadius, psTrack->bLoop);
     
     // Allocate sample mapping
-    SDWORD slot = AllocateSampleSlot();
+    int32_t slot = AllocateSampleSlot();
     if (slot < 0)
         return false;
     
@@ -237,7 +237,7 @@ bool sound_Play3DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample)
 // Sample Control
 //-----------------------------------------------------------------------------
 
-void sound_StopSample(SDWORD iSample)
+void sound_StopSample(int32_t iSample)
 {
     if (iSample < 0 || iSample >= MAX_SAMPLE_MAP || !g_sampleMap[iSample].inUse)
         return;
@@ -251,7 +251,7 @@ void sound_ResumeSample(AUDIO_SAMPLE* psSample)
     if (!psSample || psSample->iSample < 0)
         return;
     
-    SDWORD slot = psSample->iSample;
+    int32_t slot = psSample->iSample;
     if (slot >= 0 && slot < MAX_SAMPLE_MAP && g_sampleMap[slot].inUse)
         AudioSystem::ResumeVoice(g_sampleMap[slot].voiceID);
 }
@@ -261,7 +261,7 @@ bool sound_SampleIsFinished(AUDIO_SAMPLE* psSample)
     if (!psSample || psSample->iSample < 0)
         return true;
     
-    SDWORD slot = psSample->iSample;
+    int32_t slot = psSample->iSample;
     if (slot >= 0 && slot < MAX_SAMPLE_MAP && g_sampleMap[slot].inUse)
         return !AudioSystem::IsVoicePlaying(g_sampleMap[slot].voiceID);
     return true;
@@ -271,29 +271,29 @@ bool sound_SampleIsFinished(AUDIO_SAMPLE* psSample)
 // Sample Properties
 //-----------------------------------------------------------------------------
 
-void sound_SetSamplePan(AUDIO_SAMPLE* psSample, SDWORD iPan)
+void sound_SetSamplePan(AUDIO_SAMPLE* psSample, int32_t iPan)
 {
     if (!psSample || psSample->iSample < 0)
         return;
-    SDWORD slot = psSample->iSample;
+    int32_t slot = psSample->iSample;
     if (slot >= 0 && slot < MAX_SAMPLE_MAP && g_sampleMap[slot].inUse)
         AudioSystem::SetVoicePan(g_sampleMap[slot].voiceID, iPan);
 }
 
-void sound_SetSampleFreq(AUDIO_SAMPLE* psSample, SDWORD iFreq)
+void sound_SetSampleFreq(AUDIO_SAMPLE* psSample, int32_t iFreq)
 {
     if (!psSample || psSample->iSample < 0)
         return;
-    SDWORD slot = psSample->iSample;
+    int32_t slot = psSample->iSample;
     if (slot >= 0 && slot < MAX_SAMPLE_MAP && g_sampleMap[slot].inUse)
         AudioSystem::SetVoiceFrequency(g_sampleMap[slot].voiceID, iFreq);
 }
 
-void sound_SetSampleVol(AUDIO_SAMPLE* psSample, SDWORD iVol, bool bScale3D)
+void sound_SetSampleVol(AUDIO_SAMPLE* psSample, int32_t iVol, bool bScale3D)
 {
     if (!psSample || psSample->iSample < 0)
         return;
-    SDWORD slot = psSample->iSample;
+    int32_t slot = psSample->iSample;
     if (slot >= 0 && slot < MAX_SAMPLE_MAP && g_sampleMap[slot].inUse)
         AudioSystem::SetVoiceVolume(g_sampleMap[slot].voiceID, iVol);
 }
@@ -322,7 +322,7 @@ bool sound_QueueSamplePlaying(void)
 // 3D Positioning
 //-----------------------------------------------------------------------------
 
-void sound_SetPlayerPos(SDWORD iX, SDWORD iY, SDWORD iZ)
+void sound_SetPlayerPos(int32_t iX, int32_t iY, int32_t iZ)
 {
     g_playerX = iX;
     g_playerY = iY;
@@ -330,12 +330,12 @@ void sound_SetPlayerPos(SDWORD iX, SDWORD iY, SDWORD iZ)
     AudioSystem::SetListenerPosition(iX, iY, iZ);
 }
 
-void sound_SetPlayerOrientation(SDWORD iX, SDWORD iY, SDWORD iZ)
+void sound_SetPlayerOrientation(int32_t iX, int32_t iY, int32_t iZ)
 {
     AudioSystem::SetListenerOrientation(iX, iY, iZ);
 }
 
-void sound_SetObjectPosition(SDWORD iSample, SDWORD iX, SDWORD iY, SDWORD iZ)
+void sound_SetObjectPosition(int32_t iSample, int32_t iX, int32_t iY, int32_t iZ)
 {
     if (iSample < 0 || iSample >= MAX_SAMPLE_MAP || !g_sampleMap[iSample].inUse)
         return;
@@ -346,20 +346,20 @@ void sound_SetObjectPosition(SDWORD iSample, SDWORD iX, SDWORD iY, SDWORD iZ)
 // Object/Callback
 //-----------------------------------------------------------------------------
 
-void* sound_GetObject(SDWORD iSample)
+void* sound_GetObject(int32_t iSample)
 {
     if (iSample < 0 || iSample >= MAX_SAMPLE_MAP || !g_sampleMap[iSample].inUse)
         return nullptr;
     return AudioSystem::GetVoiceUserData(g_sampleMap[iSample].voiceID);
 }
 
-void sound_SetObject(SDWORD iSample, void* pObj)
+void sound_SetObject(int32_t iSample, void* pObj)
 {
     if (iSample >= 0 && iSample < MAX_SAMPLE_MAP && g_sampleMap[iSample].inUse)
         AudioSystem::SetVoiceUserData(g_sampleMap[iSample].voiceID, pObj);
 }
 
-void sound_SetCallback(SDWORD iSample, AUDIO_CALLBACK pCallBack)
+void sound_SetCallback(int32_t iSample, AUDIO_CALLBACK pCallBack)
 {
     // Callbacks are handled through the sample's pCallback field
 }
@@ -395,7 +395,7 @@ void sound_Update(void)
 // Streaming (not implemented)
 //-----------------------------------------------------------------------------
 
-bool sound_PlayStream(AUDIO_SAMPLE* psSample, const char szFileName[], SDWORD iVol)
+bool sound_PlayStream(AUDIO_SAMPLE* psSample, const char szFileName[], int32_t iVol)
 {
     DebugTrace("sound_PlayStream: not implemented\n");
     return false;

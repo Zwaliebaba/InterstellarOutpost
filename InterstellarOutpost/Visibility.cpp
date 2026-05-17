@@ -28,16 +28,16 @@
 #define MAX_RAYTEST		100
 // List of objects that could intersect a ray
 static BASE_OBJECT* apsTestObjects[MAX_RAYTEST];
-static SDWORD numTestObjects = 0;
+static int32_t numTestObjects = 0;
 
 // maximum number of objects intersecting a ray
 #define MAX_RAYOBJ		20
 // list of objects intersecting a ray and the distance to them
 static BASE_OBJECT* apsRayObjects[MAX_RAYOBJ];
-static SDWORD aRayObjDist[MAX_RAYOBJ];
-static SDWORD numRayObjects = 0;
+static int32_t aRayObjDist[MAX_RAYOBJ];
+static int32_t numRayObjects = 0;
 // which object is being considered by the callback
-static SDWORD currObj;
+static int32_t currObj;
 
 // rate to change visibility level
 #define VIS_LEVEL_INC		(255*2)
@@ -45,7 +45,7 @@ static SDWORD currObj;
 // fractional accumulator of how much to change visibility this frame
 static FRACT visLevelIncAcc, visLevelDecAcc;
 // integer amount to change visiblility this turn
-static SDWORD visLevelInc, visLevelDec;
+static int32_t visLevelInc, visLevelDec;
 
 // percentage of power over which objects start to be visible
 #define VIS_LEVEL_START		100
@@ -63,24 +63,24 @@ static SDWORD visLevelInc, visLevelDec;
 /* Get all the objects that might intersect a ray.
  * Do not include psSource in the list as the ray comes from it
  */
-void visGetTestObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, BASE_OBJECT* psSource, BASE_OBJECT* psTarget);
+void visGetTestObjects(int32_t x1, int32_t y1, int32_t x2, int32_t y2, BASE_OBJECT* psSource, BASE_OBJECT* psTarget);
 
 /* Get the objects in the apsTestObjects array that intersect a ray */
-void visGetRayObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);
+void visGetRayObjects(int32_t x1, int32_t y1, int32_t x2, int32_t y2);
 
-void setUnderTilesVis(BASE_OBJECT* psObj, UDWORD player);
+void setUnderTilesVis(BASE_OBJECT* psObj, uint32_t player);
 
 /* Variables for the visibility callback */
-static SDWORD rayPlayer;				// The player the ray is being cast for
-static SDWORD startH;					// The height at the view point
-static SDWORD currG;					// The current obscuring gradient
-static SDWORD lastH, lastD;			// The last height and distance
+static int32_t rayPlayer;				// The player the ray is being cast for
+static int32_t startH;					// The height at the view point
+static int32_t currG;					// The current obscuring gradient
+static int32_t lastH, lastD;			// The last height and distance
 static bool rayStart;				// Whether this is the first point on the ray
-static SDWORD tarDist;				// The distance to the ray target
+static int32_t tarDist;				// The distance to the ray target
 static bool blockingWall;			// Whether walls block line of sight
-static SDWORD finalX, finalY;			// The final tile of the ray cast
-static SDWORD numWalls;				// Whether the LOS has hit a wall
-static SDWORD wallX, wallY;			// the position of a wall if it is on the LOS
+static int32_t finalX, finalY;			// The final tile of the ray cast
+static int32_t numWalls;				// Whether the LOS has hit a wall
+static int32_t wallX, wallY;			// the position of a wall if it is on the LOS
 
 // initialise the visibility stuff
 bool visInitialize(void)
@@ -105,9 +105,9 @@ void visUpdateLevel(void)
 }
 
 /* Return the radius a base object covers on the map */
-static SDWORD visObjRadius(BASE_OBJECT* psObject)
+static int32_t visObjRadius(BASE_OBJECT* psObject)
 {
-  SDWORD radius;
+  int32_t radius;
 
   switch (psObject->type)
   {
@@ -128,9 +128,9 @@ static SDWORD visObjRadius(BASE_OBJECT* psObject)
   return radius;
 }
 
-static SDWORD visObjHeight(BASE_OBJECT* psObject)
+static int32_t visObjHeight(BASE_OBJECT* psObject)
 {
-  SDWORD height;
+  int32_t height;
 
   switch (psObject->type)
   {
@@ -153,12 +153,12 @@ static SDWORD visObjHeight(BASE_OBJECT* psObject)
 }
 
 /* The terrain revealing ray callback */
-static bool rayTerrainCallback(SDWORD x, SDWORD y, SDWORD dist)
+static bool rayTerrainCallback(int32_t x, int32_t y, int32_t dist)
 {
-  SDWORD newH, newG;		// The new gradient
+  int32_t newH, newG;		// The new gradient
   MAPTILE* psTile;
 
-  ASSERT_TEXT(x >= 0 && x < (static_cast<SDWORD>(mapWidth) << TILE_SHIFT) && y >= 0 && y < (static_cast<SDWORD>(mapHeight) << TILE_SHIFT),
+  ASSERT_TEXT(x >= 0 && x < (static_cast<int32_t>(mapWidth) << TILE_SHIFT) && y >= 0 && y < (static_cast<int32_t>(mapHeight) << TILE_SHIFT),
            "rayTerrainCallback: coords off map");
 
   psTile = mapTile(x >> TILE_SHIFT, y >> TILE_SHIFT);
@@ -180,7 +180,7 @@ static bool rayTerrainCallback(SDWORD x, SDWORD y, SDWORD dist)
 
     SET_TILE_VISIBLE(rayPlayer, psTile);
     if (rayPlayer == selectedPlayer && !bDisplaySensorRange)
-      psTile->inRange = UBYTE_MAX;
+      psTile->inRange = UINT8_MAX;
 
     // new - ask alex M
     if ((selectedPlayer != rayPlayer) && (bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(selectedPlayer, rayPlayer)))
@@ -189,7 +189,7 @@ static bool rayTerrainCallback(SDWORD x, SDWORD y, SDWORD dist)
     // new - ask Alex M
     /* Not true visibility - done on sensor range */
     if (getRevealStatus())
-      if ((static_cast<UDWORD>(rayPlayer) == selectedPlayer) ||
+      if ((static_cast<uint32_t>(rayPlayer) == selectedPlayer) ||
         // new - ask AM
         (bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(selectedPlayer, rayPlayer)) // can see opponent moving
           // new - ask AM
@@ -202,15 +202,15 @@ static bool rayTerrainCallback(SDWORD x, SDWORD y, SDWORD dist)
 }
 
 /* The los ray callback */
-static bool rayLOSCallback(SDWORD x, SDWORD y, SDWORD dist)
+static bool rayLOSCallback(int32_t x, int32_t y, int32_t dist)
 {
-  SDWORD newG;		// The new gradient
+  int32_t newG;		// The new gradient
 
-  SDWORD distSq;
-  SDWORD tileX, tileY;
+  int32_t distSq;
+  int32_t tileX, tileY;
   MAPTILE* psTile;
 
-  ASSERT_TEXT(x >= 0 && x < (static_cast<SDWORD>(mapWidth) << TILE_SHIFT) && y >= 0 && y < (static_cast<SDWORD>(mapHeight) << TILE_SHIFT),
+  ASSERT_TEXT(x >= 0 && x < (static_cast<int32_t>(mapWidth) << TILE_SHIFT) && y >= 0 && y < (static_cast<int32_t>(mapHeight) << TILE_SHIFT),
            "rayLOSCallback: coords off map");
 
   /*	if(dist == 0) {	//Complete hack PD.. John what should happen if dist is 0 ???
@@ -254,7 +254,7 @@ static bool rayLOSCallback(SDWORD x, SDWORD y, SDWORD dist)
     psTile = mapTile(x >> TILE_SHIFT, y >> TILE_SHIFT);
     if ((psTile->tileInfoBits & BITS_WALL) && !TILE_HAS_SMALLSTRUCTURE(psTile))
     {
-      lastH = 2 * UBYTE_MAX * ELEVATION_SCALE;
+      lastH = 2 * UINT8_MAX * ELEVATION_SCALE;
 
       numWalls += 1;
       wallX = x;
@@ -262,10 +262,10 @@ static bool rayLOSCallback(SDWORD x, SDWORD y, SDWORD dist)
 
     }
     else
-      lastH = map_Height(static_cast<UDWORD>(x), static_cast<UDWORD>(y));
+      lastH = map_Height(static_cast<uint32_t>(x), static_cast<uint32_t>(y));
   }
   else
-    lastH = map_Height(static_cast<UDWORD>(x), static_cast<UDWORD>(y));
+    lastH = map_Height(static_cast<uint32_t>(x), static_cast<uint32_t>(y));
   lastD = dist;
 
   return true;
@@ -295,8 +295,8 @@ bool visTilesPending(BASE_OBJECT* psObj)
 /* Check which tiles can be seen by an object */
 void visTilesUpdate(BASE_OBJECT* psObj, bool SpreadLoad)
 {
-  SDWORD range;
-  SDWORD ray;
+  int32_t range;
+  int32_t ray;
 
   // Get the sensor Range and power
   switch (psObj->type)
@@ -319,7 +319,7 @@ void visTilesUpdate(BASE_OBJECT* psObj, bool SpreadLoad)
     // Just do 4 rays at right angles.
 
     auto psDroid = (DROID*)psObj;
-    SDWORD currRayAng;
+    int32_t currRayAng;
 
     if ((psDroid->updateFlags & DUPF_SCANTERRAIN) == 0)
     {
@@ -327,23 +327,23 @@ void visTilesUpdate(BASE_OBJECT* psObj, bool SpreadLoad)
       psDroid->updateFlags |= DUPF_SCANTERRAIN;
     }
 
-    currRayAng = static_cast<SDWORD>(psDroid->currRayAng);
+    currRayAng = static_cast<int32_t>(psDroid->currRayAng);
 
     // Cast the rays from the viewer
     startH = psObj->z + visObjHeight(psObj);
-    currG = -UBYTE_MAX * GRAD_MUL;
+    currG = -UINT8_MAX * GRAD_MUL;
     rayCast(psObj->x, psObj->y, currRayAng, range, rayTerrainCallback);
 
     startH = psObj->z + visObjHeight(psObj);
-    currG = -UBYTE_MAX * GRAD_MUL;
+    currG = -UINT8_MAX * GRAD_MUL;
     rayCast(psObj->x, psObj->y, (currRayAng + (NUM_RAYS / 4)) % 360, range, rayTerrainCallback);
 
     startH = psObj->z + visObjHeight(psObj);
-    currG = -UBYTE_MAX * GRAD_MUL;
+    currG = -UINT8_MAX * GRAD_MUL;
     rayCast(psObj->x, psObj->y, (currRayAng + (NUM_RAYS / 2)) % 360, range, rayTerrainCallback);
 
     startH = psObj->z + visObjHeight(psObj);
-    currG = -UBYTE_MAX * GRAD_MUL;
+    currG = -UINT8_MAX * GRAD_MUL;
     rayCast(psObj->x, psObj->y, (currRayAng + (NUM_RAYS / 2) + (NUM_RAYS / 4)) % 360, range, rayTerrainCallback);
 
     psDroid->currRayAng += VTRAYSTEP;
@@ -363,7 +363,7 @@ void visTilesUpdate(BASE_OBJECT* psObj, bool SpreadLoad)
       /*		startH = (mapTile(psObj->x >> TILE_SHIFT,psObj->y >> TILE_SHIFT)->height)
 						* ELEVATION_SCALE;*/
       startH = psObj->z + visObjHeight(psObj);
-      currG = -UBYTE_MAX * GRAD_MUL;
+      currG = -UINT8_MAX * GRAD_MUL;
 
       // Cast the rays from the viewer
       rayCast(psObj->x, psObj->y, ray, range, rayTerrainCallback);
@@ -379,11 +379,11 @@ void visTilesUpdate(BASE_OBJECT* psObj, bool SpreadLoad)
 //BOOL visibleObjectBlock(BASE_OBJECT *psViewer, BASE_OBJECT *psTarget, BOOL structBlock)
 bool visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
 {
-  SDWORD x, y, ray;
-  SDWORD xdiff, ydiff, rangeSquared;
-  SDWORD range;
-  UDWORD senPower, ecmPower;
-  SDWORD tarG, top;
+  int32_t x, y, ray;
+  int32_t xdiff, ydiff, rangeSquared;
+  int32_t range;
+  uint32_t senPower, ecmPower;
+  int32_t tarG, top;
   STRUCTURE* psStruct;
 
   /* Get the sensor Range and power */
@@ -458,16 +458,16 @@ bool visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
   */
 
   /* First see if the target is in sensor range */
-  x = static_cast<SDWORD>(psViewer->x);
-  xdiff = x - static_cast<SDWORD>(psTarget->x);
+  x = static_cast<int32_t>(psViewer->x);
+  xdiff = x - static_cast<int32_t>(psTarget->x);
   if (xdiff < 0)
     xdiff = -xdiff;
   if (xdiff > range)
     // too far away, reject
     return false;
 
-  y = static_cast<SDWORD>(psViewer->y);
-  ydiff = y - static_cast<SDWORD>(psTarget->y);
+  y = static_cast<int32_t>(psViewer->y);
+  ydiff = y - static_cast<int32_t>(psTarget->y);
   if (ydiff < 0)
     ydiff = -ydiff;
   if (ydiff > range)
@@ -486,7 +486,7 @@ bool visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
   // initialise the callback variables
   startH = psViewer->z;
   startH += visObjHeight(psViewer);
-  currG = -UBYTE_MAX * GRAD_MUL * ELEVATION_SCALE;
+  currG = -UINT8_MAX * GRAD_MUL * ELEVATION_SCALE;
   tarDist = rangeSquared;
   rayStart = true;
   currObj = 0;
@@ -503,7 +503,7 @@ bool visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
   rayCast(x, y, ray, range, rayLOSCallback);
 
   // See if the target can be seen
-  top = (static_cast<SDWORD>(psTarget->z) + visObjHeight(psTarget) - startH);
+  top = (static_cast<int32_t>(psTarget->z) + visObjHeight(psTarget) - startH);
   //	tarG = (top*top) * GRAD_MUL / rangeSquared;
   //	if (top < 0)
   //	{
@@ -529,7 +529,7 @@ bool visibleObjWallBlock(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
 // Find the wall that is blocking LOS to a target (if any)
 bool visGetBlockingWall(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget, STRUCTURE** ppsWall)
 {
-  SDWORD tileX, tileY, player;
+  int32_t tileX, tileY, player;
   STRUCTURE* psWall;
 
   blockingWall = true;
@@ -624,17 +624,17 @@ void processVisibility(BASE_OBJECT* psObj)
   //	DROID		*psCount;
   DROID* psDroid;
   STRUCTURE* psBuilding;
-  UDWORD i, maxPower, ecmPoints;
+  uint32_t i, maxPower, ecmPoints;
   //	UDWORD		currPower;
   ECM_STATS* psECMStats;
   bool prevVis[MAX_PLAYERS], currVis[MAX_PLAYERS];
   //	SDWORD		maxSensor[MAX_PLAYERS];
-  SDWORD visLevel;
+  int32_t visLevel;
   //	SDWORD		powerRatio;
   BASE_OBJECT* psViewer;
   //	BOOL		changed;
   MESSAGE* psMessage;
-  UDWORD player, ally;
+  uint32_t player, ally;
 
   // calculate the ecm power for the object based on other ECM's in the area
 
@@ -661,10 +661,10 @@ void processVisibility(BASE_OBJECT* psObj)
       psBuilding = (STRUCTURE*)psObj;
       psECMStats = psBuilding->pStructureType->pECM;
       if (psECMStats && psECMStats->power > maxPower)
-        psBuilding->ecmPower = static_cast<UWORD>(psECMStats->power);
+        psBuilding->ecmPower = static_cast<uint16_t>(psECMStats->power);
       else
       {
-        psBuilding->ecmPower = static_cast<UWORD>(maxPower);
+        psBuilding->ecmPower = static_cast<uint16_t>(maxPower);
         maxPower = psBuilding->ecmPower;
       }
       break;
@@ -737,13 +737,13 @@ void processVisibility(BASE_OBJECT* psObj)
   {
     if (i == psObj->player)
     {
-      psObj->visible[i] = UBYTE_MAX;
+      psObj->visible[i] = UINT8_MAX;
       continue;
     }
 
     visLevel = 0;
     if (currVis[i])
-      visLevel = UBYTE_MAX;
+      visLevel = UINT8_MAX;
 
     if ((visLevel < psObj->visible[i]) && (psObj->type == OBJ_DROID))
     {
@@ -754,8 +754,8 @@ void processVisibility(BASE_OBJECT* psObj)
     }
     else if (visLevel > psObj->visible[i])
     {
-      if (psObj->visible[i] + visLevelInc >= UBYTE_MAX)
-        psObj->visible[i] = UBYTE_MAX;
+      if (psObj->visible[i] + visLevelInc >= UINT8_MAX)
+        psObj->visible[i] = UINT8_MAX;
       else
         psObj->visible[i] = static_cast<uint8_t>(psObj->visible[i] + visLevelInc);
     }
@@ -799,10 +799,10 @@ void processVisibility(BASE_OBJECT* psObj)
   }
 }
 
-void setUnderTilesVis(BASE_OBJECT* psObj, UDWORD player)
+void setUnderTilesVis(BASE_OBJECT* psObj, uint32_t player)
 {
-  UDWORD i, j;
-  UDWORD mapX, mapY, width, breadth;
+  uint32_t i, j;
+  uint32_t mapX, mapY, width, breadth;
   FEATURE* psFeature;
   STRUCTURE* psStructure;
   FEATURE_STATS* psStats;
@@ -842,10 +842,10 @@ void setUnderTilesVis(BASE_OBJECT* psObj, UDWORD player)
 /* Get all the objects that might intersect a ray.
  * Do not include psSource in the list as the ray comes from it
  */
-void visGetTestObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, BASE_OBJECT* psSource, BASE_OBJECT* psTarget)
+void visGetTestObjects(int32_t x1, int32_t y1, int32_t x2, int32_t y2, BASE_OBJECT* psSource, BASE_OBJECT* psTarget)
 {
-  SDWORD player; //, bx1,by1, bx2,by2;
-  SDWORD radius;
+  int32_t player; //, bx1,by1, bx2,by2;
+  int32_t radius;
   BASE_OBJECT* psObj;
 
   // find the structures
@@ -855,8 +855,8 @@ void visGetTestObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, BASE_OBJECT* 
     {
       psObj = (BASE_OBJECT*)psStructObj;
       radius = visObjRadius(psObj);
-      if (((static_cast<SDWORD>(psObj->x) + radius) >= x1) && ((static_cast<SDWORD>(psObj->x) - radius) <= x2) && ((static_cast<SDWORD>(psObj->y) +
-        radius) >= y1) && ((static_cast<SDWORD>(psObj->y) - radius) <= y2) && psObj != psSource && psObj != psTarget && numTestObjects < MAX_RAYTEST)
+      if (((static_cast<int32_t>(psObj->x) + radius) >= x1) && ((static_cast<int32_t>(psObj->x) - radius) <= x2) && ((static_cast<int32_t>(psObj->y) +
+        radius) >= y1) && ((static_cast<int32_t>(psObj->y) - radius) <= y2) && psObj != psSource && psObj != psTarget && numTestObjects < MAX_RAYTEST)
         apsTestObjects[numTestObjects++] = psObj;
     }
 
@@ -865,27 +865,27 @@ void visGetTestObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, BASE_OBJECT* 
   {
     psObj = (BASE_OBJECT*)psFeatObj;
     radius = visObjRadius(psObj);
-    if (((static_cast<SDWORD>(psObj->x) + radius) >= x1) && ((static_cast<SDWORD>(psObj->x) - radius) <= x2) && ((static_cast<SDWORD>(psObj->y) +
-      radius) >= y1) && ((static_cast<SDWORD>(psObj->y) - radius) <= y2) && psObj != psSource && psObj != psTarget && numTestObjects < MAX_RAYTEST)
+    if (((static_cast<int32_t>(psObj->x) + radius) >= x1) && ((static_cast<int32_t>(psObj->x) - radius) <= x2) && ((static_cast<int32_t>(psObj->y) +
+      radius) >= y1) && ((static_cast<int32_t>(psObj->y) - radius) <= y2) && psObj != psSource && psObj != psTarget && numTestObjects < MAX_RAYTEST)
       apsTestObjects[numTestObjects++] = psObj;
   }
 }
 
 /* Get the objects in the apsTestObjects array that intersect a ray */
-void visGetRayObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
+void visGetRayObjects(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
 {
   BASE_OBJECT* apsObjs[MAX_RAYOBJ];
-  SDWORD aObjDist[MAX_RAYOBJ];
+  int32_t aObjDist[MAX_RAYOBJ];
   BASE_OBJECT* psObj;
-  SDWORD i, j, x, y, dist, xdiff, ydiff, furthest = 0;
+  int32_t i, j, x, y, dist, xdiff, ydiff, furthest = 0;
 
   // find the objects that intersect the ray
   numRayObjects = 0;
   for (i = 0; i < numTestObjects; i++)
   {
     psObj = apsTestObjects[i];
-    x = static_cast<SDWORD>(psObj->x);
-    y = static_cast<SDWORD>(psObj->y);
+    x = static_cast<int32_t>(psObj->x);
+    y = static_cast<int32_t>(psObj->y);
     dist = rayPointDist(x1, y1, x2, y2, x, y);
     if (dist < visObjRadius(psObj) && numRayObjects < MAX_RAYOBJ)
     {
@@ -901,7 +901,7 @@ void visGetRayObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
   // reorder the objects on distance
   for (i = 0; i < numRayObjects; i++)
   {
-    dist = SDWORD_MAX;
+    dist = INT32_MAX;
 #ifdef _DEBUG
     furthest = -1;
 #else
@@ -917,7 +917,7 @@ void visGetRayObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
 
     apsRayObjects[i] = apsObjs[furthest];
     aRayObjDist[i] = aObjDist[furthest];
-    aObjDist[furthest] = SDWORD_MAX;
+    aObjDist[furthest] = INT32_MAX;
   }
 }
 
@@ -974,13 +974,13 @@ bool bDisplaySensorRange;
 void startSensorDisplay()
 {
   MAPTILE* psTile;
-  UDWORD x;
+  uint32_t x;
   //	SDWORD		range;
   //	SDWORD		ray;
 
   // clear each sensor bit.
   psTile = psMapTiles;
-  for (x = 0; x < static_cast<SDWORD>(mapWidth * mapHeight); x += 1)
+  for (x = 0; x < static_cast<int32_t>(mapWidth * mapHeight); x += 1)
   {
     psTile->inRange = 0;
     psTile += 1;

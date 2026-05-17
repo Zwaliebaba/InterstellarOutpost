@@ -32,7 +32,7 @@ has been used*/
 //static UDWORD calcPlayerUsedPower(UDWORD player);
 
 /* Updates the current power based on the extracted power and a Power Generator*/
-static void updateCurrentPower(POWER_GEN* psPowerGen, UDWORD player);
+static void updateCurrentPower(POWER_GEN* psPowerGen, uint32_t player);
 
 /*accrue the power in the facilities that require it*/
 //static void accruePower(STRUCTURE *psStructure);
@@ -47,7 +47,7 @@ PLAYER_POWER* asPower[MAX_PLAYERS];
 /*allocate the space for the playerPower*/
 bool allocPlayerPower(void)
 {
-  UDWORD player;
+  uint32_t player;
 
   //allocate the space for the structure
   for (player = 0; player < MAX_PLAYERS; player++)
@@ -67,7 +67,7 @@ bool allocPlayerPower(void)
 /*clear the playerPower */
 void clearPlayerPower(void)
 {
-  UDWORD player;
+  uint32_t player;
 
   //check power has been allocated!
   if (asPower[0] == nullptr)
@@ -82,7 +82,7 @@ void clearPlayerPower(void)
 /*Free the space used for playerPower */
 void releasePlayerPower(void)
 {
-  UDWORD player;
+  uint32_t player;
 
   //check power has been allocated!
   if (asPower[0] == nullptr)
@@ -93,7 +93,7 @@ void releasePlayerPower(void)
 }
 
 /*check the current power - if enough return true, else return false */
-bool checkPower(UDWORD player, UDWORD quantity, bool playAudio)
+bool checkPower(uint32_t player, uint32_t quantity, bool playAudio)
 {
   UNUSEDPARAMETER(playAudio);
 
@@ -125,7 +125,7 @@ bool checkPower(UDWORD player, UDWORD quantity, bool playAudio)
 /*check the current power - if enough subtracts the amount
  required to perform the task and returns true, else returns
  false */
-bool usePower(UDWORD player, UDWORD quantity)
+bool usePower(uint32_t player, uint32_t quantity)
 {
   //if not doing a check on the power - just return TRUE
   if (!powerCalculated)
@@ -156,7 +156,7 @@ bool usePower(UDWORD player, UDWORD quantity)
 }
 
 //return the power when a structure/droid is deliberately destroyed
-void addPower(UDWORD player, UDWORD quantity)
+void addPower(uint32_t player, uint32_t quantity)
 {
   if (!pwrcCheckPlayerCryptPower(player, asPower[player]->currentPower))
     return;
@@ -176,10 +176,10 @@ void powerCalc(bool on)
 
 /* Each Resource Extractor yields EXTRACT_POINTS per second until there are none
    left in the resource. */
-UDWORD updateExtractedPower(STRUCTURE* psBuilding)
+uint32_t updateExtractedPower(STRUCTURE* psBuilding)
 {
   RES_EXTRACTOR* pResExtractor;
-  UDWORD pointsToAdd, extractedPoints, timeDiff;
+  uint32_t pointsToAdd, extractedPoints, timeDiff;
   uint8_t modifier;
 
   pResExtractor = (RES_EXTRACTOR*)psBuilding->pFunctionality;
@@ -277,7 +277,7 @@ ObjectList<STRUCTURE>& powerStructList(uint8_t player)
 }
 
 /* Update current power based on what Power Generators exist */
-void updatePlayerPower(UDWORD player)
+void updatePlayerPower(uint32_t player)
 {
   //for (psStruct = psList; psStruct != NULL; psStruct = psStruct->psNext)
   for (STRUCTURE* psStruct : powerStructList(static_cast<uint8_t>(player)))
@@ -289,9 +289,9 @@ void updatePlayerPower(UDWORD player)
 }
 
 /* Updates the current power based on the extracted power and a Power Generator*/
-void updateCurrentPower(POWER_GEN* psPowerGen, UDWORD player)
+void updateCurrentPower(POWER_GEN* psPowerGen, uint32_t player)
 {
-  UDWORD power, i, extractedPower;
+  uint32_t power, i, extractedPower;
 
   if (!pwrcCheckPlayerCryptPower(player, asPower[player]->currentPower))
     return;
@@ -348,7 +348,7 @@ void updateCurrentPower(POWER_GEN* psPowerGen, UDWORD player)
 }*/
 
 // only used in multiplayer games.
-void setPower(UDWORD player, UDWORD avail)
+void setPower(uint32_t player, uint32_t avail)
 {
   if (!pwrcCheckPlayerCryptPower(player, asPower[player]->currentPower))
     return;
@@ -360,7 +360,7 @@ void setPower(UDWORD player, UDWORD avail)
 
 
 /*sets the initial value for the power*/
-void setPlayerPower(UDWORD power, UDWORD player)
+void setPlayerPower(uint32_t power, uint32_t player)
 {
   if (!pwrcCheckPlayerCryptPower(player, asPower[player]->currentPower))
     return;
@@ -374,7 +374,7 @@ void setPlayerPower(UDWORD power, UDWORD player)
 /*Temp function to give all players some power when a new game has been loaded*/
 void newGameInitPower(void)
 {
-  UDWORD inc;
+  uint32_t inc;
 
   for (inc = 0; inc < MAX_PLAYERS; inc++)
     //setPlayerPower(400, inc);
@@ -388,8 +388,8 @@ bool accruePower(BASE_OBJECT* psObject)
   FACTORY* psFactory;
   RESEARCH_FACILITY* psResearch;
   REPAIR_FACILITY* psRepair;
-  SDWORD powerDiff;
-  UDWORD count;
+  int32_t powerDiff;
+  uint32_t count;
   bool bPowerUsed = false;
   STRUCTURE* psStructure;
   DROID* psDroid,* psTarget;

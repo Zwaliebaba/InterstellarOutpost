@@ -23,10 +23,10 @@ void* glpDPL = nullptr;
 // ////////////////////////////////////////////////////////////////////////
 // Stats tracking
 static struct {
-    UDWORD bytesRecvd;
-    UDWORD bytesSent;
-    UDWORD packetsSent;
-    UDWORD packetsRecvd;
+    uint32_t bytesRecvd;
+    uint32_t bytesSent;
+    uint32_t packetsSent;
+    uint32_t packetsRecvd;
 } nStats;
 
 // ////////////////////////////////////////////////////////////////////////
@@ -99,33 +99,33 @@ HRESULT NETclose(void)
 
 // ////////////////////////////////////////////////////////////////////////
 // Statistics
-UDWORD NETgetBytesSent(void)
+uint32_t NETgetBytesSent(void)
 {
     const NetStats* stats = NetSystem::GetStats();
     return stats ? stats->bytesSent : 0;
 }
 
-UDWORD NETgetBytesRecvd(void)
+uint32_t NETgetBytesRecvd(void)
 {
     const NetStats* stats = NetSystem::GetStats();
     return stats ? stats->bytesReceived : 0;
 }
 
-UDWORD NETgetPacketsSent(void)
+uint32_t NETgetPacketsSent(void)
 {
     const NetStats* stats = NetSystem::GetStats();
     return stats ? stats->packetsSent : 0;
 }
 
-UDWORD NETgetPacketsRecvd(void)
+uint32_t NETgetPacketsRecvd(void)
 {
     const NetStats* stats = NetSystem::GetStats();
     return stats ? stats->packetsReceived : 0;
 }
 
-UDWORD NETgetRecentBytesSent(void) { return NETgetBytesSent(); }
-UDWORD NETgetRecentPacketsSent(void) { return NETgetPacketsSent(); }
-UDWORD NETgetRecentBytesRecvd(void) { return NETgetBytesRecvd(); }
+uint32_t NETgetRecentBytesSent(void) { return NETgetBytesSent(); }
+uint32_t NETgetRecentPacketsSent(void) { return NETgetPacketsSent(); }
+uint32_t NETgetRecentBytesRecvd(void) { return NETgetBytesRecvd(); }
 
 // ////////////////////////////////////////////////////////////////////////
 // Send/Receive
@@ -145,7 +145,7 @@ bool NETsend(NETMSG* msg, DPID player, bool guarantee)
     if (NetPlay.bEncryptAllPackets && msg->type != AUDIOMSG)
         NETmanglePacket(msg);
     
-    UDWORD totalSize = msg->size + sizeof(msg->size) + sizeof(msg->type) + sizeof(msg->paddedBytes);
+    uint32_t totalSize = msg->size + sizeof(msg->size) + sizeof(msg->type) + sizeof(msg->paddedBytes);
     return NetSystem::Send(player, msg, totalSize, guarantee);
 }
 
@@ -165,7 +165,7 @@ bool NETbcast(NETMSG* msg, bool guarantee)
     if (NetPlay.bEncryptAllPackets && msg->type != AUDIOMSG)
         NETmanglePacket(msg);
     
-    UDWORD totalSize = msg->size + sizeof(msg->size) + sizeof(msg->type) + sizeof(msg->paddedBytes);
+    uint32_t totalSize = msg->size + sizeof(msg->size) + sizeof(msg->type) + sizeof(msg->paddedBytes);
     return NetSystem::Broadcast(msg, totalSize, guarantee);
 }
 
@@ -175,7 +175,7 @@ bool NETrecv(NETMSG* pMsg)
         return false;
     
     NetPlayerID sender;
-    UDWORD size = sizeof(NETMSG);
+    uint32_t size = sizeof(NETMSG);
     
     if (!NetSystem::Receive(&sender, pMsg, &size))
         return false;
@@ -217,7 +217,7 @@ bool NETfindGame(bool asynchronously)
     return NetSystem::StartDiscovery();
 }
 
-DWORD NETgetGameFlagsUnjoined(UDWORD gameid, UDWORD flag)
+DWORD NETgetGameFlagsUnjoined(uint32_t gameid, uint32_t flag)
 {
     const NetSession* session = NetSystem::GetDiscoveredGame(gameid);
     if (session && flag < 4)
@@ -228,7 +228,7 @@ DWORD NETgetGameFlagsUnjoined(UDWORD gameid, UDWORD flag)
 // ////////////////////////////////////////////////////////////////////////
 // Game Hosting/Joining
 bool NEThostGame(char* SessionName, char* PlayerName, 
-                 DWORD one, DWORD two, DWORD three, DWORD four, UDWORD plyrs)
+                 DWORD one, DWORD two, DWORD three, DWORD four, uint32_t plyrs)
 {
     if (!NetSystem::HostSession(SessionName, PlayerName, plyrs))
         return false;
@@ -281,7 +281,7 @@ bool NEThaltJoining(void)
     return true;
 }
 
-bool NETsetGameFlags(UDWORD flag, DWORD value)
+bool NETsetGameFlags(uint32_t flag, DWORD value)
 {
     if (flag < 4)
     {
@@ -299,12 +299,12 @@ bool NETuseNetwork(bool val)
     return true;
 }
 
-UDWORD NETplayerInfo(NETPLAY_GUID* guidinstance)
+uint32_t NETplayerInfo(NETPLAY_GUID* guidinstance)
 {
     return NetSystem::GetPlayerCount();
 }
 
-bool NETchangePlayerName(UDWORD dpid, char* newName)
+bool NETchangePlayerName(uint32_t dpid, char* newName)
 {
     if (dpid == NetPlay.dpidPlayer)
         return NetSystem::SetPlayerName(newName);
@@ -366,7 +366,7 @@ bool NETsetupTCPIP(void** lpCon, const char* ipAddress)
     return true;
 }
 
-bool NETsetupModem(void** lpCon, char* modemName, UDWORD lineNumber)
+bool NETsetupModem(void** lpCon, char* modemName, uint32_t lineNumber)
 {
     // Modem connections not supported in modern implementation
     DebugTrace("NETsetupModem: Modem connections are deprecated\n");
@@ -405,7 +405,7 @@ bool NETstopLogging(void)
     return true;
 }
 
-bool NETlogEntry(const char* str, UDWORD a, UDWORD b)
+bool NETlogEntry(const char* str, uint32_t a, uint32_t b)
 {
     if (g_loggingEnabled)
     {
@@ -418,7 +418,7 @@ bool NETlogEntry(const char* str, UDWORD a, UDWORD b)
 // Encryption functions
 // Simple XOR-based encryption for compatibility
 
-bool NETsetKey(UDWORD c1, UDWORD c2, UDWORD c3, UDWORD c4)
+bool NETsetKey(uint32_t c1, uint32_t c2, uint32_t c3, uint32_t c4)
 {
     NetPlay.cryptKey[0] = c1;
     NetPlay.cryptKey[1] = c2;
@@ -437,9 +437,9 @@ NETMSG* NETmanglePacket(NETMSG* msg)
     msg->type = static_cast<unsigned char>(msg->type + ENCRYPTFLAG);
     
     // Simple XOR encryption of body
-    UDWORD* data = reinterpret_cast<UDWORD*>(msg->body);
-    UDWORD words = msg->size / sizeof(UDWORD);
-    for (UDWORD i = 0; i < words; i++)
+    uint32_t* data = reinterpret_cast<uint32_t*>(msg->body);
+    uint32_t words = msg->size / sizeof(uint32_t);
+    for (uint32_t i = 0; i < words; i++)
     {
         data[i] ^= NetPlay.cryptKey[i % 4];
     }
@@ -456,25 +456,25 @@ void NETunmanglePacket(NETMSG* msg)
     msg->type = static_cast<unsigned char>(msg->type - ENCRYPTFLAG);
     
     // Simple XOR decryption of body
-    UDWORD* data = reinterpret_cast<UDWORD*>(msg->body);
-    UDWORD words = msg->size / sizeof(UDWORD);
-    for (UDWORD i = 0; i < words; i++)
+    uint32_t* data = reinterpret_cast<uint32_t*>(msg->body);
+    uint32_t words = msg->size / sizeof(uint32_t);
+    for (uint32_t i = 0; i < words; i++)
     {
         data[i] ^= NetPlay.cryptKey[i % 4];
     }
 }
 
-bool NETmangleData(long* input, long* result, UDWORD dataSize)
+bool NETmangleData(long* input, long* result, uint32_t dataSize)
 {
-    UDWORD words = dataSize / sizeof(long);
-    for (UDWORD i = 0; i < words; i++)
+    uint32_t words = dataSize / sizeof(long);
+    for (uint32_t i = 0; i < words; i++)
     {
         result[i] = input[i] ^ static_cast<long>(NetPlay.cryptKey[i % 4]);
     }
     return true;
 }
 
-bool NETunmangleData(long* input, long* result, UDWORD dataSize)
+bool NETunmangleData(long* input, long* result, uint32_t dataSize)
 {
     // XOR is symmetric
     return NETmangleData(input, result, dataSize);

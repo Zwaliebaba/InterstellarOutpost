@@ -56,12 +56,12 @@ bool loadConfig(bool bResourceAvailable)
   // //////////////////////////
   // fx vol
   if (getWarzoneKeyNumeric("fxvol", &val))
-    mixer_SetWavVolume(static_cast<SDWORD>(val));
+    mixer_SetWavVolume(static_cast<int32_t>(val));
 
   // //////////////////////////
   // cdvol
   if (getWarzoneKeyNumeric("cdvol", &val))
-    mixer_SetCDVolume(static_cast<SDWORD>(val));
+    mixer_SetCDVolume(static_cast<int32_t>(val));
 
   // //////////////////////////
   // gamma

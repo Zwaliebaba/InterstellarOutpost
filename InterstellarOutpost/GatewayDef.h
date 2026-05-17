@@ -10,8 +10,8 @@
 struct GATEWAY_LINK
 {
   struct GATEWAY* psGateway;
-  SWORD dist;
-  SWORD flags;
+  int16_t dist;
+  int16_t flags;
 };
 
 // flags for the gateway links
@@ -40,7 +40,7 @@ struct GATEWAY
 
   // Data for the gateway router
   uint8_t flags;		// open or closed node
-  SWORD dist, est;	// distance so far and estimate to end
+  int16_t dist, est;	// distance so far and estimate to end
 
   struct GATEWAY* psOpen;
   struct GATEWAY* psRoute;	// Previous point in the route

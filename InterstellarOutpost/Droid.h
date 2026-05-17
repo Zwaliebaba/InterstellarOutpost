@@ -40,7 +40,7 @@ extern DROID_TEMPLATE* apsDroidTemplates[MAX_PLAYERS];
 struct NAYBOR_INFO
 {
   BASE_OBJECT* psObj;			// The neighbouring object
-  UDWORD distSqr;		// The square of the distance to the object
+  uint32_t distSqr;		// The square of the distance to the object
   //UDWORD			dist;			// The distance to the object
 };
 
@@ -54,12 +54,12 @@ using PICKTILE = enum
 /* Store for the objects near the droid currently being updated */
 #define MAX_NAYBORS		100
 extern NAYBOR_INFO asDroidNaybors[MAX_NAYBORS];
-extern UDWORD numNaybors;
+extern uint32_t numNaybors;
 
 // the structure that was last hit
 extern DROID* psLastDroidHit;
 
-extern UWORD aDroidExperience[MAX_PLAYERS][MAX_RECYCLED_DROIDS];
+extern uint16_t aDroidExperience[MAX_PLAYERS][MAX_RECYCLED_DROIDS];
 
 // initialise droid module
 bool droidInit(void);
@@ -70,48 +70,48 @@ void removeDroidBase(DROID* psDel);
 // this only does anything if the naybor list is out of date
 void droidGetNaybors(DROID* psDroid);
 
-bool loadDroidTemplates(const char* pDroidData, UDWORD bufferSize);
-bool loadDroidWeapons(const char* pWeaponData, UDWORD bufferSize);
+bool loadDroidTemplates(const char* pDroidData, uint32_t bufferSize);
+bool loadDroidWeapons(const char* pWeaponData, uint32_t bufferSize);
 //extern BOOL loadDroidPrograms(int8_t *pProgramData, UDWORD bufferSize);
 
 /*initialise the template build and power points */
 void initTemplatePoints(void);
 
 /*Builds an instance of a Structure - the x/y passed in are in world coords.*/
-DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, bool onMission);
+DROID* buildDroid(DROID_TEMPLATE* pTemplate, uint32_t x, uint32_t y, uint32_t player, bool onMission);
 
 /* Set the asBits in a DROID structure given it's template. */
 void droidSetBits(DROID_TEMPLATE* pTemplate, DROID* psDroid);
 
 // calculate the experience level of a droid
-SDWORD droidCalcExp(DROID* psDroid);
+int32_t droidCalcExp(DROID* psDroid);
 
 /* Calculate the weight of a droid from it's template */
-UDWORD calcDroidWeight(DROID_TEMPLATE* psTemplate);
+uint32_t calcDroidWeight(DROID_TEMPLATE* psTemplate);
 
 /* Calculate the power points required to build/maintain a droid */
-UDWORD calcDroidPower(DROID* psDroid);
+uint32_t calcDroidPower(DROID* psDroid);
 
 /* Calculate the body points of a droid from it's template */
-UDWORD calcTemplateBody(DROID_TEMPLATE* psTemplate, uint8_t player);
+uint32_t calcTemplateBody(DROID_TEMPLATE* psTemplate, uint8_t player);
 
 /* Calculate the base body points of a droid without upgrades*/
-UDWORD calcDroidBaseBody(DROID* psDroid);
+uint32_t calcDroidBaseBody(DROID* psDroid);
 
 /* Calculate the base speed of a droid from it's template */
-UDWORD calcDroidBaseSpeed(DROID_TEMPLATE* psTemplate, UDWORD weight, uint8_t player);
+uint32_t calcDroidBaseSpeed(DROID_TEMPLATE* psTemplate, uint32_t weight, uint8_t player);
 
 /* Calculate the speed of a droid over a terrain */
-UDWORD calcDroidSpeed(UDWORD baseSpeed, UDWORD terrainType, UDWORD propIndex);
+uint32_t calcDroidSpeed(uint32_t baseSpeed, uint32_t terrainType, uint32_t propIndex);
 
 /* Calculate the points required to build the template */
-UDWORD calcTemplateBuild(DROID_TEMPLATE* psTemplate);
+uint32_t calcTemplateBuild(DROID_TEMPLATE* psTemplate);
 
 /* Calculate the points required to build the droid */
 //UDWORD calcDroidBuild(DROID *psDroid);
 
 /* Calculate the power points required to build/maintain the droid */
-UDWORD calcTemplatePower(DROID_TEMPLATE* psTemplate);
+uint32_t calcTemplatePower(DROID_TEMPLATE* psTemplate);
 
 // return whether a template is for an IDF droid
 bool templateIsIDF(DROID_TEMPLATE* psTemplate);
@@ -120,7 +120,7 @@ bool templateIsIDF(DROID_TEMPLATE* psTemplate);
 bool idfDroid(DROID* psDroid);
 
 /* Do damage to a droid */
-bool droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass);
+bool droidDamage(DROID* psDroid, uint32_t damage, uint32_t weaponClass, uint32_t weaponSubClass);
 
 /* The main update routine for all droids */
 void droidUpdate(DROID* psDroid);
@@ -197,33 +197,33 @@ DROID_TYPE droidType(DROID* psDroid);
 DROID_TYPE droidTemplateType(DROID_TEMPLATE* psTemplate);
 
 //fills the list with Templates that can be manufactured in the Factory - based on size
-UDWORD fillTemplateList(DROID_TEMPLATE** pList, STRUCTURE* psFactory, UDWORD limit);
+uint32_t fillTemplateList(DROID_TEMPLATE** pList, STRUCTURE* psFactory, uint32_t limit);
 
 // Get an IMD index from a droid template.
-UDWORD GetIMDFromTemplate(DROID_TEMPLATE* Template, UDWORD Player);
+uint32_t GetIMDFromTemplate(DROID_TEMPLATE* Template, uint32_t Player);
 
-void assignDroidsToGroup(UDWORD playerNumber, UDWORD groupNumber);
+void assignDroidsToGroup(uint32_t playerNumber, uint32_t groupNumber);
 
-bool activateGroup(UDWORD playerNumber, UDWORD groupNumber);
+bool activateGroup(uint32_t playerNumber, uint32_t groupNumber);
 
-UDWORD getNumDroidsForLevel(UDWORD level);
+uint32_t getNumDroidsForLevel(uint32_t level);
 
-bool activateGroupAndMove(UDWORD playerNumber, UDWORD groupNumber);
+bool activateGroupAndMove(uint32_t playerNumber, uint32_t groupNumber);
 /* calculate muzzle tip location in 3d world */
 bool calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle);
 
 /* gets a template from its name - relies on the name being unique */
 DROID_TEMPLATE* getTemplateFromName(const char* pName);
 /*getTemplateFromSinglePlayerID gets template for unique ID  searching one players list */
-DROID_TEMPLATE* getTemplateFromSinglePlayerID(UDWORD multiPlayerID, UDWORD player);
+DROID_TEMPLATE* getTemplateFromSinglePlayerID(uint32_t multiPlayerID, uint32_t player);
 /*getTemplateFromMultiPlayerID gets template for unique ID  searching all lists */
-DROID_TEMPLATE* getTemplateFromMultiPlayerID(UDWORD multiPlayerID);
+DROID_TEMPLATE* getTemplateFromMultiPlayerID(uint32_t multiPlayerID);
 
 // finds a droid for the player and sets it to be the current selected droid
-bool selectDroidByID(UDWORD id, UDWORD player);
+bool selectDroidByID(uint32_t id, uint32_t player);
 
 /* Droid experience stuff */
-UDWORD getDroidLevel(DROID* psDroid);
+uint32_t getDroidLevel(DROID* psDroid);
 char* getDroidLevelName(DROID* psDroid);
 
 // Get a droid's name.
@@ -239,16 +239,16 @@ void droidDeleteName(DROID* psDroid);
 void templateSetName(DROID_TEMPLATE* psTemplate, char* pName);
 
 // returns true when no droid on x,y square.
-bool noDroid(UDWORD x, UDWORD y);				// true if no droid at x,y
+bool noDroid(uint32_t x, uint32_t y);				// true if no droid at x,y
 // returns true if it's a sensible place to put that droid.
-bool sensiblePlace(SDWORD x, SDWORD y);				// true if x,y is an ok place
+bool sensiblePlace(int32_t x, int32_t y);				// true if x,y is an ok place
 // returns an x/y coord to place a droid
-bool pickATile(UDWORD* x0, UDWORD* y0, uint8_t numIterations);
-PICKTILE pickHalfATile(UDWORD* x, UDWORD* y, uint8_t numIterations);
-bool pickATile2(UDWORD* x, UDWORD* y, UDWORD numIterations);
-bool normalPAT(UDWORD x, UDWORD y);
-bool zonedPAT(UDWORD x, UDWORD y);
-bool pickATileGen(UDWORD* x, UDWORD* y, uint8_t numIterations, bool (*function)(UDWORD x, UDWORD y));
+bool pickATile(uint32_t* x0, uint32_t* y0, uint8_t numIterations);
+PICKTILE pickHalfATile(uint32_t* x, uint32_t* y, uint8_t numIterations);
+bool pickATile2(uint32_t* x, uint32_t* y, uint32_t numIterations);
+bool normalPAT(uint32_t x, uint32_t y);
+bool zonedPAT(uint32_t x, uint32_t y);
+bool pickATileGen(uint32_t* x, uint32_t* y, uint8_t numIterations, bool (*function)(uint32_t x, uint32_t y));
 
 //initialises the droid movement model
 void initDroidMovement(DROID* psDroid);
@@ -280,10 +280,10 @@ char* getTemplateName(DROID_TEMPLATE* psTemplate);
 bool droidIsDamaged(DROID* psDroid);
 
 /* Returns currently active (selected) group */
-UDWORD getSelectedGroup(void);
-void setSelectedGroup(UDWORD groupNumber);
-UDWORD getSelectedCommander(void);
-void setSelectedCommander(UDWORD commander);
+uint32_t getSelectedGroup(void);
+void setSelectedGroup(uint32_t groupNumber);
+uint32_t getSelectedCommander(void);
+void setSelectedCommander(uint32_t commander);
 
 bool getDroidResourceName(char* pName);
 
@@ -319,7 +319,7 @@ void mendVtol(DROID* psDroid);
 /*checks if the droid is a VTOL droid and updates the attack runs as required*/
 void updateVtolAttackRun(DROID* psDroid);
 /*returns a count of the base number of attack runs for the weapon attached to the droid*/
-UWORD getNumAttackRuns(DROID* psDroid);
+uint16_t getNumAttackRuns(DROID* psDroid);
 //assign rearmPad to the VTOL
 void assignVTOLPad(DROID* psNewDroid, STRUCTURE* psReArmPad);
 //don't use this function any more - the droid checks each frame for this to have died
@@ -343,16 +343,16 @@ bool droidSensorDroidWeapon(BASE_OBJECT* psObj, DROID* psDroid);
 bool cbSensorDroid(DROID* psDroid);
 
 // give a droid from one player to another - used in Electronic Warfare and multiplayer
-DROID* giftSingleDroid(DROID* psD, UDWORD to);
+DROID* giftSingleDroid(DROID* psD, uint32_t to);
 /*calculates the electronic resistance of a droid based on its experience level*/
-SWORD droidResistance(DROID* psDroid);
+int16_t droidResistance(DROID* psDroid);
 
 /*this is called to check the weapon is 'allowed'. Check if VTOL, the weapon is 
 direct fire. Also check numVTOLattackRuns for the weapon is not zero - return 
 TRUE if valid weapon*/
 bool checkValidWeaponForProp(DROID_TEMPLATE* psTemplate);
 
-char* getDroidNameForRank(UDWORD rank);
+char* getDroidNameForRank(uint32_t rank);
 
 /*called when a Template is deleted in the Design screen*/
 void deleteTemplateFromProduction(DROID_TEMPLATE* psTemplate, uint8_t player);
@@ -364,10 +364,10 @@ void SelectDroid(DROID* psDroid);
 void DeSelectDroid(DROID* psDroid);
 
 /*calculate the power cost to repair a droid*/
-UWORD powerReqForDroidRepair(DROID* psDroid);
+uint16_t powerReqForDroidRepair(DROID* psDroid);
 
 /*power cost for One repair point*/
-UWORD repairPowerPoint(DROID* psDroid);
+uint16_t repairPowerPoint(DROID* psDroid);
 
 /* audio finished callback */
 bool droidAudioTrackStopped(AUDIO_SAMPLE* psSample);

@@ -16,19 +16,19 @@ using INIT_TYPE = enum _init_type
 struct VAR_INIT
 {
   INIT_TYPE type;
-  SDWORD index;
+  int32_t index;
   char* pString;
 };
 
 // store array access data
 struct ARRAY_INDEXES
 {
-  SDWORD dimensions;
-  SDWORD elements[VAR_MAX_DIMENSIONS];
+  int32_t dimensions;
+  int32_t elements[VAR_MAX_DIMENSIONS];
 };
 
 /* Set the current input buffer for the lexer */
-void scrvSetInputBuffer(const char* pBuffer, UDWORD size);
+void scrvSetInputBuffer(const char* pBuffer, uint32_t size);
 
 void scrvGetErrorData(int* pLine, char** ppText);
 
@@ -42,10 +42,10 @@ int scrv_parse(void);
 bool scrvLookUpType(char* pIdent, INTERP_TYPE* pType);
 
 // Lookup a variable identifier
-bool scrvLookUpVar(char* pIdent, UDWORD* pIndex);
+bool scrvLookUpVar(char* pIdent, uint32_t* pIndex);
 
 // Lookup an array identifier
-bool scrvLookUpArray(char* pIdent, UDWORD* pIndex);
+bool scrvLookUpArray(char* pIdent, uint32_t* pIndex);
 
 // Whether the script is run immediately or stored for later use
 using SCRV_TYPE = enum _scrv_type
@@ -85,13 +85,13 @@ void scrvShutDown(void);
 void scrvReset(void);
 
 // Load a script value file
-bool scrvLoad(const char* pData, UDWORD size);
+bool scrvLoad(const char* pData, uint32_t size);
 
 // Link any object types to the actual pointer values
 //extern BOOL scrvLinkValues(void);
 
 // Find a base object from it's id
-bool scrvGetBaseObj(UDWORD id, BASE_OBJECT** ppsObj);
+bool scrvGetBaseObj(uint32_t id, BASE_OBJECT** ppsObj);
 
 // Find a string from it's (string)id
 bool scrvGetString(char* pStringID, char** ppString);

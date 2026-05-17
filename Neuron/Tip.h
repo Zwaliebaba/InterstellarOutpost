@@ -16,7 +16,7 @@ void tipInitialize(void);
  * x,y,width,height - specify the position of the button to place the
  * tip by.
  */
-void TipStart(WIDGET* psSource, const char* pTip, int NewFontID, UDWORD* pColours, SDWORD x, SDWORD y, UDWORD width, UDWORD height);
+void TipStart(WIDGET* psSource, const char* pTip, int NewFontID, uint32_t* pColours, int32_t x, int32_t y, uint32_t width, uint32_t height);
 
 /* Stop a tool tip (e.g. if the hilite is lost on a button).
  * psSource should be the same as the widget that started the tip.

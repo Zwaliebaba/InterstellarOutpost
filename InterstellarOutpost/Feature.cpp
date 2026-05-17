@@ -20,14 +20,14 @@
 
 /* The statistics for the features */
 FEATURE_STATS* asFeatureStats;
-UDWORD numFeatureStats;
+uint32_t numFeatureStats;
 
 #define	DRIVE_OVER_RUBBLE_TILE		54
 #define NO_DRIVE_OVER_RUBBLE_TILE	67
 
 //Value is stored for easy access to this feature in destroyDroid()/destroyStruct()
-UDWORD structFeature;
-UDWORD oilResFeature;
+uint32_t structFeature;
+uint32_t oilResFeature;
 
 /* other house droid to add */
 #define DROID_TEMPLINDEX	0
@@ -116,7 +116,7 @@ void featureType(FEATURE_STATS* psFeature, char* pType)
 }
 
 /* Load the feature stats */
-bool loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
+bool loadFeatureStats(const char* pFeatureData, uint32_t bufferSize)
 {
   char featureName[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], type[MAX_NAME_SIZE];
 
@@ -131,9 +131,9 @@ bool loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
   }
 
   FEATURE_STATS* psFeature = asFeatureStats;
-  for (UDWORD i = 0; i < numFeatureStats; i++)
+  for (uint32_t i = 0; i < numFeatureStats; i++)
   {
-    UDWORD Width, Breadth;
+    uint32_t Width, Breadth;
 
     memset(psFeature, 0, sizeof(FEATURE_STATS));
     featureName[0] = '\0';
@@ -150,8 +150,8 @@ bool loadFeatureStats(const char* pFeatureData, UDWORD bufferSize)
            &psFeature->armour, &psFeature->body, &GfxFile, &type, &psFeature->tileDraw, &psFeature->allowLOS, &psFeature->visibleAtStart);
 
     // These are now only 16 bits wide - so we need to copy them
-    psFeature->baseWidth = static_cast<UWORD>(Width);
-    psFeature->baseBreadth = static_cast<UWORD>(Breadth);
+    psFeature->baseWidth = static_cast<uint16_t>(Width);
+    psFeature->baseBreadth = static_cast<uint16_t>(Breadth);
 
     if (!allocateName(&psFeature->pName, featureName))
       return false;
@@ -208,7 +208,7 @@ void featureStatsShutDown(void)
 }
 
 /* Deal with damage to a feature */
-bool featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass)
+bool featureDamage(FEATURE* psFeature, uint32_t damage, uint32_t weaponClass, uint32_t weaponSubClass)
 {
   /* this is ignored for features */
   //(void)weaponClass;
@@ -224,7 +224,7 @@ bool featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD
   if (damage > psFeature->psStats->armour)
   {
     /* Damage has penetrated - reduce body points */
-    UDWORD penDamage = damage - psFeature->psStats->armour;
+    uint32_t penDamage = damage - psFeature->psStats->armour;
     DBP1(("        penetrated: %d\n", penDamage));
     if (penDamage >= psFeature->body)
     {
@@ -259,22 +259,22 @@ void setFeatTileDraw(FEATURE* psFeat)
 {
   FEATURE_STATS* psStats = psFeat->psStats;
 
-  UDWORD mapX = (psFeat->x >> TILE_SHIFT) - (psStats->baseWidth / 2);
-  UDWORD mapY = (psFeat->y >> TILE_SHIFT) - (psStats->baseBreadth / 2);
+  uint32_t mapX = (psFeat->x >> TILE_SHIFT) - (psStats->baseWidth / 2);
+  uint32_t mapY = (psFeat->y >> TILE_SHIFT) - (psStats->baseBreadth / 2);
   if (!psStats->tileDraw)
-    for (UDWORD width = 0; width < psStats->baseWidth; width++)
-      for (UDWORD breadth = 0; breadth < psStats->baseBreadth; breadth++)
+    for (uint32_t width = 0; width < psStats->baseWidth; width++)
+      for (uint32_t breadth = 0; breadth < psStats->baseBreadth; breadth++)
         SET_TILE_NODRAW(mapTile(mapX+width,mapY+breadth));
 }
 
 /* Create a feature on the map */
-FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, bool FromSave)
+FEATURE* buildFeature(FEATURE_STATS* psStats, uint32_t x, uint32_t y, bool FromSave)
 {
   FEATURE* psFeature;
-  UDWORD mapX, mapY;
-  UDWORD width, breadth;
+  uint32_t mapX, mapY;
+  uint32_t width, breadth;
   MAPTILE* psTile;
-  UDWORD max, min;
+  uint32_t max, min;
   uint8_t vis;
 
   //try and create the Feature
@@ -284,10 +284,10 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, bool FromSave)
   addFeature(psFeature);
 
   // get the terrain average height
-  UDWORD startX = x >> TILE_SHIFT;
-  UDWORD startY = y >> TILE_SHIFT;
-  UDWORD foundationMin = TILE_MAX_HEIGHT;
-  UDWORD foundationMax = TILE_MIN_HEIGHT;
+  uint32_t startX = x >> TILE_SHIFT;
+  uint32_t startY = y >> TILE_SHIFT;
+  uint32_t foundationMin = TILE_MAX_HEIGHT;
+  uint32_t foundationMax = TILE_MIN_HEIGHT;
   for (breadth = 0; breadth < psStats->baseBreadth; breadth++)
     for (width = 0; width < psStats->baseWidth; width++)
     {
@@ -298,7 +298,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, bool FromSave)
         foundationMax = max;
     }
   //return the average of max/min height
-  UDWORD height = (foundationMin + foundationMax) / 2;
+  uint32_t height = (foundationMin + foundationMax) / 2;
 
   // check you can reach an oil resource
   if ((psStats->subType == FEAT_OIL_RESOURCE) && !gwZoneReachable(gwGetZone(startX, startY)))
@@ -306,25 +306,25 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, bool FromSave)
 
   if (FromSave == true)
   {
-    psFeature->x = static_cast<UWORD>(x);
-    psFeature->y = static_cast<UWORD>(y);
+    psFeature->x = static_cast<uint16_t>(x);
+    psFeature->y = static_cast<uint16_t>(y);
   }
   else
   {
-    psFeature->x = static_cast<UWORD>((x & (~TILE_MASK)) + psStats->baseWidth * TILE_UNITS / 2);
-    psFeature->y = static_cast<UWORD>((y & (~TILE_MASK)) + psStats->baseBreadth * TILE_UNITS / 2);
+    psFeature->x = static_cast<uint16_t>((x & (~TILE_MASK)) + psStats->baseWidth * TILE_UNITS / 2);
+    psFeature->y = static_cast<uint16_t>((y & (~TILE_MASK)) + psStats->baseBreadth * TILE_UNITS / 2);
   }
 
   /* Dump down the building wrecks at random angles - still looks shit though */
   if (psStats->subType == FEAT_BUILD_WRECK)
   {
-    psFeature->direction = static_cast<UWORD>(rand() % 360);
-    psFeature->gfxScaling = static_cast<UWORD>(80 + (10 - rand() % 20)); // put into define
+    psFeature->direction = static_cast<uint16_t>(rand() % 360);
+    psFeature->gfxScaling = static_cast<uint16_t>(80 + (10 - rand() % 20)); // put into define
   }
   else if (psStats->subType == FEAT_TREE)
   {
-    psFeature->direction = static_cast<UWORD>(rand() % 360);
-    psFeature->gfxScaling = static_cast<UWORD>(100 + (14 - rand() % 28));
+    psFeature->direction = static_cast<uint16_t>(rand() % 360);
+    psFeature->gfxScaling = static_cast<uint16_t>(100 + (14 - rand() % 28));
   }
   else
   {
@@ -346,13 +346,13 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, bool FromSave)
   {
     if (psStats->visibleAtStart)
     {
-      vis = UBYTE_MAX;
+      vis = UINT8_MAX;
       setFeatTileDraw(psFeature);
     }
     else
       vis = 0;
   }
-  for (SDWORD i = 0; i < MAX_PLAYERS; i++)
+  for (int32_t i = 0; i < MAX_PLAYERS; i++)
     psFeature->visible[i] = 0;//vis;
   //load into the map data
 
@@ -457,7 +457,7 @@ void featureUpdate(FEATURE* psFeat)
 // free up a feature with no visual effects
 void removeFeature(FEATURE* psDel)
 {
-  UDWORD mapX, mapY;
+  uint32_t mapX, mapY;
   MAPTILE* psTile;
   MESSAGE* psMessage;
   iVector pos;
@@ -480,8 +480,8 @@ void removeFeature(FEATURE* psDel)
   //remove from the map data
   mapX = (psDel->x - psDel->psStats->baseWidth * TILE_UNITS / 2) >> TILE_SHIFT;
   mapY = (psDel->y - psDel->psStats->baseBreadth * TILE_UNITS / 2) >> TILE_SHIFT;
-  for (UDWORD width = 0; width < psDel->psStats->baseWidth; width++)
-    for (UDWORD breadth = 0; breadth < psDel->psStats->baseBreadth; breadth++)
+  for (uint32_t width = 0; width < psDel->psStats->baseWidth; width++)
+    for (uint32_t breadth = 0; breadth < psDel->psStats->baseBreadth; breadth++)
     {
       //psor		mapTile(mapX+width, mapY+breadth)->psObject = NULL;
       psTile = mapTile(mapX + width, mapY + breadth);
@@ -505,7 +505,7 @@ void removeFeature(FEATURE* psDel)
 
   if ((psDel->psStats->subType == FEAT_GEN_ARTE) || (psDel->psStats->subType == FEAT_OIL_RESOURCE))
     // have to check all players cos if you cheat you'll get em.
-    for (UDWORD player = 0; player < MAX_PLAYERS; player ++)
+    for (uint32_t player = 0; player < MAX_PLAYERS; player ++)
     {
       //see if there is a proximity message FOR THE SELECTED PLAYER at this location
       psMessage = findMessage((MSG_VIEWDATA*)psDel, MSG_PROXIMITY, selectedPlayer);
@@ -544,9 +544,9 @@ void removeFeature(FEATURE* psDel)
 /* Remove a Feature and free it's memory */
 void destroyFeature(FEATURE* psDel)
 {
-  UDWORD explosionSize;
+  uint32_t explosionSize;
   iVector pos;
-  UDWORD texture;
+  uint32_t texture;
 
   
   //---------------------------------------------------------------------------------------
@@ -555,9 +555,9 @@ void destroyFeature(FEATURE* psDel)
   {
     /* Set off a destruction effect */
     /* First Explosions */
-    UDWORD widthScatter = TILE_UNITS / 2;
-    UDWORD breadthScatter = TILE_UNITS / 2;
-    UDWORD heightScatter = TILE_UNITS / 4;
+    uint32_t widthScatter = TILE_UNITS / 2;
+    uint32_t breadthScatter = TILE_UNITS / 2;
+    uint32_t heightScatter = TILE_UNITS / 4;
     //set which explosion to use based on size of feature
     if (psDel->psStats->baseWidth < 2 && psDel->psStats->baseBreadth < 2)
       explosionSize = EXPLOSION_TYPE_SMALL;
@@ -565,7 +565,7 @@ void destroyFeature(FEATURE* psDel)
       explosionSize = EXPLOSION_TYPE_MEDIUM;
     else
       explosionSize = EXPLOSION_TYPE_LARGE;
-    for (UDWORD i = 0; i < 4; i++)
+    for (uint32_t i = 0; i < 4; i++)
     {
       pos.x = psDel->x + widthScatter - rand() % (2 * widthScatter);
       pos.z = psDel->y + breadthScatter - rand() % (2 * breadthScatter);
@@ -584,13 +584,13 @@ void destroyFeature(FEATURE* psDel)
 
       // ----- Flip all the tiles under the skyscraper to a rubble tile
       // smoke effect should disguise this happening
-      UDWORD mapX = (psDel->x - psDel->psStats->baseWidth * TILE_UNITS / 2) >> TILE_SHIFT;
-      UDWORD mapY = (psDel->y - psDel->psStats->baseBreadth * TILE_UNITS / 2) >> TILE_SHIFT;
+      uint32_t mapX = (psDel->x - psDel->psStats->baseWidth * TILE_UNITS / 2) >> TILE_SHIFT;
+      uint32_t mapY = (psDel->y - psDel->psStats->baseBreadth * TILE_UNITS / 2) >> TILE_SHIFT;
       //			if(psDel->sDisplay.imd->ymax>300)
       if (psDel->psStats->subType == FEAT_SKYSCRAPER)
       {
-        for (UDWORD width = 0; width < psDel->psStats->baseWidth; width++)
-          for (UDWORD breadth = 0; breadth < psDel->psStats->baseBreadth; breadth++)
+        for (uint32_t width = 0; width < psDel->psStats->baseWidth; width++)
+          for (uint32_t breadth = 0; breadth < psDel->psStats->baseBreadth; breadth++)
           {
             MAPTILE* psTile = mapTile(mapX + width, mapY + breadth);
             // stops water texture chnaging for underwateer festures
@@ -602,7 +602,7 @@ void destroyFeature(FEATURE* psDel)
                 SET_TILE_EMPTY(mapTile(mapX+width,mapY+breadth));
                 texture = (psTile->texture & (~TILE_NUMMASK));
                 texture |= DRIVE_OVER_RUBBLE_TILE;//getRubbleTileNum();
-                psTile->texture = static_cast<UWORD>(texture);
+                psTile->texture = static_cast<uint16_t>(texture);
               }
               else
               {
@@ -610,7 +610,7 @@ void destroyFeature(FEATURE* psDel)
                 SET_TILE_EMPTY(mapTile(mapX+width,mapY+breadth));
                 texture = (psTile->texture & (~TILE_NUMMASK));
                 texture |= NO_DRIVE_OVER_RUBBLE_TILE;//getRubbleTileNum();
-                psTile->texture = static_cast<UWORD>(texture);
+                psTile->texture = static_cast<uint16_t>(texture);
               }
             }
           }
@@ -636,13 +636,13 @@ void destroyFeature(FEATURE* psDel)
   removeFeature(psDel);
 }
 
-SDWORD getFeatureStatFromName(const char* pName)
+int32_t getFeatureStatFromName(const char* pName)
 {
   FEATURE_STATS* psStat;
 
 
 
-  for (UDWORD inc = 0; inc < numFeatureStats; inc++)
+  for (uint32_t inc = 0; inc < numFeatureStats; inc++)
   {
     psStat = &asFeatureStats[inc];
     if (!strcmp(psStat->pName, pName))
@@ -656,18 +656,18 @@ wreckage to clear*/
 FEATURE* checkForWreckage(DROID* psDroid)
 {
   FEATURE* psFeature;
-  UDWORD incX, incY;
-  SDWORD x = 0;
+  uint32_t incX, incY;
+  int32_t x = 0;
 
-  UDWORD startX = psDroid->x >> TILE_SHIFT;
-  UDWORD startY = psDroid->y >> TILE_SHIFT;
+  uint32_t startX = psDroid->x >> TILE_SHIFT;
+  uint32_t startY = psDroid->y >> TILE_SHIFT;
 
   //look around the droid - max 2 tiles distance
   for (incX = 1, incY = 1; incX < WRECK_SEARCH; incX++, incY++)
   {
     /* across the top */
-    SDWORD y = startY - incY;
-    for (x = startX - incX; x < static_cast<SDWORD>(startX + incX); x++)
+    int32_t y = startY - incY;
+    for (x = startX - incX; x < static_cast<int32_t>(startX + incX); x++)
       if (TILE_HAS_FEATURE(mapTile(x,y)))
       {
         psFeature = getTileFeature(x, y);
@@ -676,7 +676,7 @@ FEATURE* checkForWreckage(DROID* psDroid)
       }
     /* the right */
     x = startX + incX;
-    for (y = startY - incY; y < static_cast<SDWORD>(startY + incY); y++)
+    for (y = startY - incY; y < static_cast<int32_t>(startY + incY); y++)
       if (TILE_HAS_FEATURE(mapTile(x,y)))
       {
         psFeature = getTileFeature(x, y);
@@ -685,7 +685,7 @@ FEATURE* checkForWreckage(DROID* psDroid)
       }
     /* across the bottom*/
     y = startY + incY;
-    for (x = startX + incX; x > static_cast<SDWORD>(startX - incX); x--)
+    for (x = startX + incX; x > static_cast<int32_t>(startX - incX); x--)
       if (TILE_HAS_FEATURE(mapTile(x,y)))
       {
         psFeature = getTileFeature(x, y);
@@ -695,7 +695,7 @@ FEATURE* checkForWreckage(DROID* psDroid)
 
     /* the left */
     x = startX - incX;
-    for (y = startY + incY; y > static_cast<SDWORD>(startY - incY); y--)
+    for (y = startY + incY; y > static_cast<int32_t>(startY - incY); y--)
       if (TILE_HAS_FEATURE(mapTile(x,y)))
       {
         psFeature = getTileFeature(x, y);

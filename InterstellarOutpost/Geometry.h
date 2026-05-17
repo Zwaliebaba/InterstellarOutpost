@@ -20,22 +20,22 @@ struct QUAD
   POINT coords[4];
 };
 
-void processImpact(UDWORD worldX, UDWORD worldY, uint8_t severity, UDWORD tilesAcross);
-UDWORD getTileOwner(UDWORD x, UDWORD y);
-BASE_OBJECT* getTileOccupier(UDWORD x, UDWORD y);
-STRUCTURE* getTileStructure(UDWORD x, UDWORD y);
-FEATURE* getTileFeature(UDWORD x, UDWORD y);
+void processImpact(uint32_t worldX, uint32_t worldY, uint8_t severity, uint32_t tilesAcross);
+uint32_t getTileOwner(uint32_t x, uint32_t y);
+BASE_OBJECT* getTileOccupier(uint32_t x, uint32_t y);
+STRUCTURE* getTileStructure(uint32_t x, uint32_t y);
+FEATURE* getTileFeature(uint32_t x, uint32_t y);
 
 void baseObjScreenCoords(BASE_OBJECT* baseObj, iPoint* pt);
 void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt);
-UDWORD adjustDirection(SDWORD present, SDWORD difference);
-SDWORD calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
+uint32_t adjustDirection(int32_t present, int32_t difference);
+int32_t calcDirection(uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1);
 void initBulletTable(void);
 int inQuad(POINT* pt, QUAD* quad);
-DROID* getNearestDroid(UDWORD x, UDWORD y, bool bSelected);
+DROID* getNearestDroid(uint32_t x, uint32_t y, bool bSelected);
 
 extern uint8_t sineHeightTable[SIZE_SINE_TABLE];
-bool droidOnScreen(DROID* psDroid, SDWORD tolerance);
+bool droidOnScreen(DROID* psDroid, int32_t tolerance);
 
 #define BOTLEFT		11
 #define BOTRIGHT	21
@@ -49,6 +49,6 @@ bool droidOnScreen(DROID* psDroid, SDWORD tolerance);
 /* Return a signed difference in direction : a - b
  * result is 180 .. -180
  */
-SDWORD directionDiff(SDWORD a, SDWORD b);
-UDWORD dirtySqrt(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);
+int32_t directionDiff(int32_t a, int32_t b);
+uint32_t dirtySqrt(int32_t x1, int32_t y1, int32_t x2, int32_t y2);
 

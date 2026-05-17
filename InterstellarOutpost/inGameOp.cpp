@@ -19,7 +19,7 @@
 #include "pieState.h"
 #include "resource.h"
 
-extern void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, char* txt, UDWORD attachID, bool* State);
+extern void addText(int FontID, uint32_t FormID, uint32_t id, uint32_t PosX, uint32_t PosY, char* txt, uint32_t attachID, bool* State);
 
 //status bools.(for hci.h)
 bool ClosingInGameOp = false;
@@ -30,8 +30,8 @@ bool InGameOpUp = false;
 
 // ////////////////////////////////////////////////////////////////////////////
 
-void AddMaxStringWidth(STR_RES* psRes, UDWORD StringID);
-UDWORD GetMaxStringWidth(void);
+void AddMaxStringWidth(STR_RES* psRes, uint32_t StringID);
+uint32_t GetMaxStringWidth(void);
 void ResetMaxStringWidth(void);
 
 static bool addQuitOptions(void)
@@ -49,8 +49,8 @@ static bool addQuitOptions(void)
   sFormInit.formID = 0;
   sFormInit.id = INTINGAMEOP;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>(INTINGAMEOP3_X);
-  sFormInit.y = static_cast<SWORD>(INTINGAMEOP3_Y);
+  sFormInit.x = static_cast<int16_t>(INTINGAMEOP3_X);
+  sFormInit.y = static_cast<int16_t>(INTINGAMEOP3_Y);
   sFormInit.height = INTINGAMEOP3_H;
   sFormInit.pDisplay = intOpenPlainForm;
   sFormInit.disableChildren = true;
@@ -78,8 +78,8 @@ static bool _addSlideOptions()
   sFormInit.formID = 0;
   sFormInit.id = INTINGAMEOP;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>(INTINGAMEOP2_X);
-  sFormInit.y = static_cast<SWORD>(INTINGAMEOP2_Y);
+  sFormInit.x = static_cast<int16_t>(INTINGAMEOP2_X);
+  sFormInit.y = static_cast<int16_t>(INTINGAMEOP2_Y);
   sFormInit.width = INTINGAMEOP2_W;
   sFormInit.height = INTINGAMEOP2_H;
   sFormInit.pDisplay = intOpenPlainForm;
@@ -105,18 +105,18 @@ static bool addSlideOptions(void) { return _addSlideOptions(); }
 
 // ////////////////////////////////////////////////////////////////////////////
 
-static UDWORD MaxStringWidth;
+static uint32_t MaxStringWidth;
 
 void ResetMaxStringWidth(void) { MaxStringWidth = 0; }
 
-void AddMaxStringWidth(STR_RES* psRes, UDWORD StringID)
+void AddMaxStringWidth(STR_RES* psRes, uint32_t StringID)
 {
-  UDWORD StringWidth = iV_GetTextWidth(strresGetString(psRes, StringID));
+  uint32_t StringWidth = iV_GetTextWidth(strresGetString(psRes, StringID));
   if (StringWidth > MaxStringWidth)
     MaxStringWidth = StringWidth;
 }
 
-UDWORD GetMaxStringWidth(void) { return MaxStringWidth; }
+uint32_t GetMaxStringWidth(void) { return MaxStringWidth; }
 
 static bool _intAddInGameOptions(void)
 {
@@ -146,8 +146,8 @@ static bool _intAddInGameOptions(void)
   sFormInit.formID = 0;
   sFormInit.id = INTINGAMEOP;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>(INTINGAMEOP_X);
-  sFormInit.y = static_cast<SWORD>(INTINGAMEOP_Y);
+  sFormInit.x = static_cast<int16_t>(INTINGAMEOP_X);
+  sFormInit.y = static_cast<int16_t>(INTINGAMEOP_Y);
   sFormInit.height = INTINGAMEOP_HS;
 
   sFormInit.pDisplay = intOpenPlainForm;
@@ -229,7 +229,7 @@ bool intRunInGameOptions(void)
 
 // ////////////////////////////////////////////////////////////////////////////
 // process clicks made by user.
-void intProcessInGameOptions(UDWORD id)
+void intProcessInGameOptions(uint32_t id)
 {
   switch (id)
   {

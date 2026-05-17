@@ -29,14 +29,14 @@ void trigShutDown(void)
 }
 
 /* Sine of angle in degrees - calls std::sin with radians internally */
-FRACT trigSin(SDWORD angle)
+FRACT trigSin(int32_t angle)
 {
   float radians = static_cast<float>(angle) * kDegToRad;
   return std::sin(radians);
 }
 
 /* Cosine of angle in degrees - calls std::cos with radians internally */
-FRACT trigCos(SDWORD angle)
+FRACT trigCos(int32_t angle)
 {
   float radians = static_cast<float>(angle) * kDegToRad;
   return std::cos(radians);

@@ -9,7 +9,7 @@
  */
 static void strresStoreString(STR_RES* psRes, const std::string& id, const std::string& str)
 {
-  UDWORD index;
+  uint32_t index;
 
   auto it = psRes->idToIndex.find(id);
   if (it != psRes->idToIndex.end())
@@ -29,7 +29,7 @@ static void strresStoreString(STR_RES* psRes, const std::string& id, const std::
 }
 
 /* Initialize the string system */
-bool strresCreate(STR_RES** ppsRes, [[maybe_unused]] UDWORD init, [[maybe_unused]] UDWORD ext)
+bool strresCreate(STR_RES** ppsRes, [[maybe_unused]] uint32_t init, [[maybe_unused]] uint32_t ext)
 {
   STR_RES* psRes = new STR_RES();
   psRes->nextID = 0;
@@ -49,9 +49,9 @@ void strresDestroy(STR_RES* psRes) { delete psRes; }
 /* Load a list of fixed string ID's - this registers the identifiers only,
  * the text for each is filled in later by strresLoad.
  */
-bool strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
+bool strresLoadFixedID(STR_RES* psRes, STR_ID* psID, uint32_t numID)
 {
-  for (UDWORD i = 0; i < numID; i++)
+  for (uint32_t i = 0; i < numID; i++)
   {
     ASSERT_TEXT(psID->id == psRes->nextID, "strresLoadFixedID: id out of sequence");
 
@@ -68,7 +68,7 @@ bool strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
 }
 
 /* Return the ID number for an ID string */
-bool strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum)
+bool strresGetIDNum(STR_RES* psRes, const char* pIDStr, uint32_t* pIDNum)
 {
   auto it = psRes->idToIndex.find(pIDStr);
   if (it == psRes->idToIndex.end())
@@ -96,7 +96,7 @@ bool strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID)
 }
 
 /* Get the string from an ID number */
-char* strresGetString(STR_RES* psRes, UDWORD id)
+char* strresGetString(STR_RES* psRes, uint32_t id)
 {
   if (id < psRes->strings.size())
     return const_cast<char*>(psRes->strings[id].c_str());
@@ -108,7 +108,7 @@ char* strresGetString(STR_RES* psRes, UDWORD id)
 }
 
 /* Load a string resource file - a flat JSON object of identifier -> text */
-bool strresLoad(STR_RES* psRes, const char* pData, UDWORD size)
+bool strresLoad(STR_RES* psRes, const char* pData, uint32_t size)
 {
   std::wstring text = jsonWiden(pData, size);
   JsonValue root;
@@ -140,9 +140,9 @@ bool strresLoad(STR_RES* psRes, const char* pData, UDWORD size)
 }
 
 /* Return the the length of a STRING */
-UDWORD stringLen(const char* pStr)
+uint32_t stringLen(const char* pStr)
 {
-  UDWORD count = 0;
+  uint32_t count = 0;
 
   while (*pStr++)
     count += 1;
@@ -158,9 +158,9 @@ void stringCpy(char* pDest, const char* pSrc)
 }
 
 /* Get the ID number for a string*/
-UDWORD strresGetIDfromString(const STR_RES* psRes, const char* pString)
+uint32_t strresGetIDfromString(const STR_RES* psRes, const char* pString)
 {
-  for (UDWORD i = 0; i < psRes->strings.size(); i++)
+  for (uint32_t i = 0; i < psRes->strings.size(); i++)
     if (psRes->strings[i] == pString)
       return i;
 

@@ -66,10 +66,10 @@ static std::vector<BASE_OBJECT*> objectListSnapshot(ObjectList<T>& list)
 }
 
 // check for a base object being in range of a point
-bool objectInRange(const std::vector<BASE_OBJECT*>& objList, SDWORD x, SDWORD y, SDWORD range)
+bool objectInRange(const std::vector<BASE_OBJECT*>& objList, int32_t x, int32_t y, int32_t range)
 {
   // See if there is a droid in range
-  SDWORD rangeSq = range * range;
+  int32_t rangeSq = range * range;
   for (BASE_OBJECT* psCurr : objList)
   {
     // skip partially build structures
@@ -80,8 +80,8 @@ bool objectInRange(const std::vector<BASE_OBJECT*>& objList, SDWORD x, SDWORD y,
     if ((psCurr->type == OBJ_DROID) && vtolDroid((DROID*)psCurr) && ((DROID*)psCurr)->sMove.Status != MOVEINACTIVE)
       continue;
 
-    SDWORD xdiff = static_cast<SDWORD>(psCurr->x) - x;
-    SDWORD ydiff = static_cast<SDWORD>(psCurr->y) - y;
+    int32_t xdiff = static_cast<int32_t>(psCurr->x) - x;
+    int32_t ydiff = static_cast<int32_t>(psCurr->y) - y;
     if (xdiff * xdiff + ydiff * ydiff < rangeSq)
       return true;
   }
@@ -92,7 +92,7 @@ bool objectInRange(const std::vector<BASE_OBJECT*>& objList, SDWORD x, SDWORD y,
 // Check for any player object being within a certain range of a position
 bool scrObjectInRange(void)
 {
-  SDWORD range, player, x, y;
+  int32_t range, player, x, y;
 
   if (!stackPopParams(4, VAL_INT, &player, VAL_INT, &x, VAL_INT, &y, VAL_INT, &range))
     return false;
@@ -113,7 +113,7 @@ bool scrObjectInRange(void)
 // Check for a droid being within a certain range of a position
 bool scrDroidInRange(void)
 {
-  SDWORD range, player, x, y;
+  int32_t range, player, x, y;
 
   if (!stackPopParams(4, VAL_INT, &player, VAL_INT, &x, VAL_INT, &y, VAL_INT, &range))
     return false;
@@ -135,7 +135,7 @@ bool scrDroidInRange(void)
 // Check for a struct being within a certain range of a position
 bool scrStructInRange(void)
 {
-  SDWORD range, player, x, y;
+  int32_t range, player, x, y;
 
   if (!stackPopParams(4, VAL_INT, &player, VAL_INT, &x, VAL_INT, &y, VAL_INT, &range))
     return false;
@@ -156,7 +156,7 @@ bool scrStructInRange(void)
 
 bool scrPlayerPower(void)
 {
-  SDWORD player;
+  int32_t player;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return false;
@@ -171,7 +171,7 @@ bool scrPlayerPower(void)
 }
 
 // check for a base object being in an area
-static bool objectInArea(const std::vector<BASE_OBJECT*>& objList, SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
+static bool objectInArea(const std::vector<BASE_OBJECT*>& objList, int32_t x1, int32_t y1, int32_t x2, int32_t y2)
 {
   // See if there is a droid in Area
   for (BASE_OBJECT* psCurr : objList)
@@ -180,8 +180,8 @@ static bool objectInArea(const std::vector<BASE_OBJECT*>& objList, SDWORD x1, SD
     if ((psCurr->type == OBJ_STRUCTURE) && (((STRUCTURE*)psCurr)->status != SS_BUILT))
       continue;
 
-    SDWORD ox = psCurr->x;
-    SDWORD oy = psCurr->y;
+    int32_t ox = psCurr->x;
+    int32_t oy = psCurr->y;
     if (ox >= x1 && ox <= x2 && oy >= y1 && oy <= y2)
       return true;
   }
@@ -192,7 +192,7 @@ static bool objectInArea(const std::vector<BASE_OBJECT*>& objList, SDWORD x1, SD
 // Check for any player object being within a certain area
 bool scrObjectInArea(void)
 {
-  SDWORD player, x1, y1, x2, y2;
+  int32_t player, x1, y1, x2, y2;
 
   if (!stackPopParams(5, VAL_INT, &player, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -215,7 +215,7 @@ bool scrObjectInArea(void)
 // Check for a droid being within a certain area
 bool scrDroidInArea(void)
 {
-  SDWORD player, x1, y1, x2, y2;
+  int32_t player, x1, y1, x2, y2;
 
   if (!stackPopParams(5, VAL_INT, &player, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -237,7 +237,7 @@ bool scrDroidInArea(void)
 // Check for a struct being within a certain Area of a position
 bool scrStructInArea(void)
 {
-  SDWORD player, x1, y1, x2, y2;
+  int32_t player, x1, y1, x2, y2;
 
   if (!stackPopParams(5, VAL_INT, &player, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -259,7 +259,7 @@ bool scrStructInArea(void)
 bool scrSeenStructInArea(void)
 {
   bool walls = false, found = false;
-  SDWORD player, enemy, x1, y1, x2, y2;
+  int32_t player, enemy, x1, y1, x2, y2;
 
   // player, enemyplayer, walls, x1,r1,x2,y2
   if (!stackPopParams(7, VAL_INT, &player, VAL_INT, &enemy, VAL_BOOL, &walls, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
@@ -281,8 +281,8 @@ bool scrSeenStructInArea(void)
     if (walls && (psCurr->pStructureType->type != REF_WALL || psCurr->pStructureType->type != REF_WALLCORNER))
       continue;
 
-    SDWORD ox = psCurr->x;
-    SDWORD oy = psCurr->y;
+    int32_t ox = psCurr->x;
+    int32_t oy = psCurr->y;
     if (ox >= x1 && ox <= x2 && oy >= y1 && oy <= y2)
       // structure is in area.
       if (psCurr->visible[player])
@@ -298,8 +298,8 @@ bool scrSeenStructInArea(void)
 // Check for a players structures but no walls being within a certain area
 bool scrStructButNoWallsInArea(void)
 {
-  SDWORD player, x1, y1, x2, y2;
-  SDWORD found = false;
+  int32_t player, x1, y1, x2, y2;
+  int32_t found = false;
 
   if (!stackPopParams(5, VAL_INT, &player, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -313,8 +313,8 @@ bool scrStructButNoWallsInArea(void)
   for (STRUCTURE* psStruct : apsStructLists[player])
     if ((psStruct->pStructureType->type != REF_WALL) && (psStruct->pStructureType->type != REF_WALLCORNER) && (psStruct->status == SS_BUILT))
     {
-      SDWORD ox = psStruct->x;
-      SDWORD oy = psStruct->y;
+      int32_t ox = psStruct->x;
+      int32_t oy = psStruct->y;
       if ((ox >= x1) && (ox <= x2) && (oy >= y1) && (oy <= y2))
       {
         found = true;
@@ -329,18 +329,18 @@ bool scrStructButNoWallsInArea(void)
 }
 
 // check for the number of base objects in an area
-static SDWORD numObjectsInArea(const std::vector<BASE_OBJECT*>& objList, SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
+static int32_t numObjectsInArea(const std::vector<BASE_OBJECT*>& objList, int32_t x1, int32_t y1, int32_t x2, int32_t y2)
 {
   // See if there is a droid in Area
-  SDWORD count = 0;
+  int32_t count = 0;
   for (BASE_OBJECT* psCurr : objList)
   {
     // skip partially build structures
     if ((psCurr->type == OBJ_STRUCTURE) && (((STRUCTURE*)psCurr)->status != SS_BUILT))
       continue;
 
-    SDWORD ox = psCurr->x;
-    SDWORD oy = psCurr->y;
+    int32_t ox = psCurr->x;
+    int32_t oy = psCurr->y;
     if (ox >= x1 && ox <= x2 && oy >= y1 && oy <= y2)
       count += 1;
   }
@@ -351,7 +351,7 @@ static SDWORD numObjectsInArea(const std::vector<BASE_OBJECT*>& objList, SDWORD 
 // Count the number of player objects within a certain area
 bool scrNumObjectsInArea(void)
 {
-  SDWORD player, x1, y1, x2, y2;
+  int32_t player, x1, y1, x2, y2;
 
   if (!stackPopParams(5, VAL_INT, &player, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -362,7 +362,7 @@ bool scrNumObjectsInArea(void)
     return false;
   }
 
-  SDWORD count = numObjectsInArea(objectListSnapshot(apsDroidLists[player]), x1, y1, x2, y2) + numObjectsInArea(objectListSnapshot(apsStructLists[player]), x1,
+  int32_t count = numObjectsInArea(objectListSnapshot(apsDroidLists[player]), x1, y1, x2, y2) + numObjectsInArea(objectListSnapshot(apsStructLists[player]), x1,
     y1, x2, y2);
 
   if (!stackPushResult(VAL_INT, count))
@@ -374,7 +374,7 @@ bool scrNumObjectsInArea(void)
 // Count the number of player droids within a certain area
 bool scrNumDroidsInArea(void)
 {
-  SDWORD player, x1, y1, x2, y2;
+  int32_t player, x1, y1, x2, y2;
 
   if (!stackPopParams(5, VAL_INT, &player, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -385,7 +385,7 @@ bool scrNumDroidsInArea(void)
     return false;
   }
 
-  SDWORD count = numObjectsInArea(objectListSnapshot(apsDroidLists[player]), x1, y1, x2, y2);
+  int32_t count = numObjectsInArea(objectListSnapshot(apsDroidLists[player]), x1, y1, x2, y2);
 
   if (!stackPushResult(VAL_INT, count))
     return false;
@@ -396,7 +396,7 @@ bool scrNumDroidsInArea(void)
 // Count the number of player structures within a certain area
 bool scrNumStructsInArea(void)
 {
-  SDWORD player, x1, y1, x2, y2;
+  int32_t player, x1, y1, x2, y2;
 
   if (!stackPopParams(5, VAL_INT, &player, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -407,7 +407,7 @@ bool scrNumStructsInArea(void)
     return false;
   }
 
-  SDWORD count = numObjectsInArea(objectListSnapshot(apsStructLists[player]), x1, y1, x2, y2);
+  int32_t count = numObjectsInArea(objectListSnapshot(apsStructLists[player]), x1, y1, x2, y2);
 
   if (!stackPushResult(VAL_INT, count))
     return false;
@@ -418,7 +418,7 @@ bool scrNumStructsInArea(void)
 // Count the number of player structures but not walls within a certain area
 bool scrNumStructsButNotWallsInArea(void)
 {
-  SDWORD player, x1, y1, x2, y2;
+  int32_t player, x1, y1, x2, y2;
 
   if (!stackPopParams(5, VAL_INT, &player, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -429,12 +429,12 @@ bool scrNumStructsButNotWallsInArea(void)
     return false;
   }
 
-  SDWORD count = 0;
+  int32_t count = 0;
   for (STRUCTURE* psStruct : apsStructLists[player])
     if ((psStruct->pStructureType->type != REF_WALL) && (psStruct->pStructureType->type != REF_WALLCORNER) && (psStruct->status == SS_BUILT))
     {
-      SDWORD ox = psStruct->x;
-      SDWORD oy = psStruct->y;
+      int32_t ox = psStruct->x;
+      int32_t oy = psStruct->y;
       if ((ox >= x1) && (ox <= x2) && (oy >= y1) && (oy <= y2))
         count += 1;
     }
@@ -448,7 +448,7 @@ bool scrNumStructsButNotWallsInArea(void)
 // Count the number of structures in an area of a certain type
 bool scrNumStructsByTypeInArea(void)
 {
-  SDWORD player, type, x1, y1, x2, y2;
+  int32_t player, type, x1, y1, x2, y2;
 
   if (!stackPopParams(6, VAL_INT, &player, VAL_INT, &type, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -459,12 +459,12 @@ bool scrNumStructsByTypeInArea(void)
     return false;
   }
 
-  SDWORD count = 0;
+  int32_t count = 0;
   for (STRUCTURE* psStruct : apsStructLists[player])
-    if ((psStruct->pStructureType->type == static_cast<UDWORD>(type)) && (psStruct->status == SS_BUILT))
+    if ((psStruct->pStructureType->type == static_cast<uint32_t>(type)) && (psStruct->status == SS_BUILT))
     {
-      SDWORD ox = psStruct->x;
-      SDWORD oy = psStruct->y;
+      int32_t ox = psStruct->x;
+      int32_t oy = psStruct->y;
       if ((ox >= x1) && (ox <= x2) && (oy >= y1) && (oy <= y2))
         count += 1;
     }
@@ -478,7 +478,7 @@ bool scrNumStructsByTypeInArea(void)
 // Check for a droid having seen a certain object
 bool scrDroidHasSeen(void)
 {
-  SDWORD player;
+  int32_t player;
   BASE_OBJECT* psObj;
 
   if (!stackPopParams(2, ST_BASEOBJECT, &psObj, VAL_INT, &player))
@@ -510,8 +510,8 @@ bool scrDroidHasSeen(void)
 // Check for a droid being within range of a position
 bool scrDroidInRangeOfPosition(void)
 {
-  SDWORD range, player;
-  SDWORD iX, iY, iZ;
+  int32_t range, player;
+  int32_t iX, iY, iZ;
 
   if (!stackPopParams(5, VAL_INT, &range, VAL_INT, &player, VAL_INT, &iX, VAL_INT, &iY, VAL_INT, &iZ))
     return false;
@@ -523,13 +523,13 @@ bool scrDroidInRangeOfPosition(void)
   }
 
   // See if there is a droid in range
-  SDWORD rangeSquared = range * range;
+  int32_t rangeSquared = range * range;
   bool found = false;
   for (DROID* psCurr : apsDroidLists[player])
   {
-    SDWORD dx = static_cast<SDWORD>(psCurr->x) - iX;
-    SDWORD dy = static_cast<SDWORD>(psCurr->y) - iY;
-    SDWORD dz = static_cast<SDWORD>(psCurr->z) - iZ;
+    int32_t dx = static_cast<int32_t>(psCurr->x) - iX;
+    int32_t dy = static_cast<int32_t>(psCurr->y) - iY;
+    int32_t dz = static_cast<int32_t>(psCurr->z) - iZ;
 
     if ((dx * dx + dy * dy + dz * dz) < rangeSquared)
     {
@@ -547,7 +547,7 @@ bool scrDroidInRangeOfPosition(void)
 // Enable a component to be researched
 bool scrEnableComponent(void)
 {
-  SDWORD player;
+  int32_t player;
   INTERP_VAL sVal;
 
   if (!stackPopParams(1, VAL_INT, &player))
@@ -598,7 +598,7 @@ bool scrEnableComponent(void)
 // Make a component available
 bool scrMakeComponentAvailable(void)
 {
-  SDWORD player;
+  int32_t player;
   INTERP_VAL sVal;
 
   if (!stackPopParams(1, VAL_INT, &player))
@@ -649,7 +649,7 @@ bool scrMakeComponentAvailable(void)
 // Add a droid
 bool scrAddDroidToMissionList(void)
 {
-  SDWORD player;
+  int32_t player;
   DROID_TEMPLATE* psTemplate;
   DROID* psDroid;
 
@@ -680,7 +680,7 @@ bool scrAddDroidToMissionList(void)
 #endif
     psDroid = buildMissionDroid(psTemplate, 128, 128, player);
 
-  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (SDWORD)psDroid))
+  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (int32_t)psDroid))
     return false;
 
   return true;
@@ -689,7 +689,7 @@ bool scrAddDroidToMissionList(void)
 // Add a droid
 bool scrAddDroid(void)
 {
-  SDWORD x, y, player;
+  int32_t x, y, player;
   //	INTERP_VAL		sVal;
   DROID_TEMPLATE* psTemplate;
   DROID* psDroid;
@@ -734,7 +734,7 @@ bool scrAddDroid(void)
     }
   }
 
-  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (SDWORD)psDroid))
+  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (int32_t)psDroid))
     return false;
 
   return true;
@@ -769,8 +769,8 @@ bool scrAddDroidToTransporter(void)
 //check for a building to have been destroyed
 bool scrBuildingDestroyed(void)
 {
-  SDWORD player;
-  UDWORD structureID;
+  int32_t player;
+  uint32_t structureID;
 
   if (!stackPopParams(2, ST_STRUCTUREID, &structureID, VAL_INT, &player))
     return false;
@@ -807,7 +807,7 @@ bool scrBuildingDestroyed(void)
 // Enable a structure to be built
 bool scrEnableStructure(void)
 {
-  SDWORD player, index;
+  int32_t player, index;
   //	INTERP_VAL	sVal;
 
   if (!stackPopParams(2, ST_STRUCTURESTAT, &index, VAL_INT, &player))
@@ -828,7 +828,7 @@ bool scrEnableStructure(void)
     return false;
   }
 
-  if (index < 0 || index > static_cast<SDWORD>(numStructureStats))
+  if (index < 0 || index > static_cast<int32_t>(numStructureStats))
   {
     Fatal("scrEnableStructure:invalid structure stat");
     return false;
@@ -845,7 +845,7 @@ bool scrEnableStructure(void)
 // currently PC skirmish only.
 bool scrIsStructureAvailable(void)
 {
-  SDWORD player, index;
+  int32_t player, index;
   bool result;
 
   if (!stackPopParams(2, ST_STRUCTURESTAT, &index, VAL_INT, &player))
@@ -863,7 +863,7 @@ bool scrIsStructureAvailable(void)
 //make the droid with the matching id the currently selected droid
 bool scrSelectDroidByID(void)
 {
-  SDWORD player, droidID;
+  int32_t player, droidID;
 
   if (!stackPopParams(2, ST_DROIDID, &droidID, VAL_INT, &player))
     return false;
@@ -897,7 +897,7 @@ bool scrSelectDroidByID(void)
 // Pop up a message box with a number value in it
 bool scrNumMB(void)
 {
-  SDWORD val;
+  int32_t val;
 
   if (!stackPopParams(1, VAL_INT, &val))
     return false;
@@ -913,7 +913,7 @@ bool scrNumMB(void)
 // Do an approximation to a square root
 bool scrApproxRoot(void)
 {
-  SDWORD val1, val2;
+  int32_t val1, val2;
 
   if (!stackPopParams(2, VAL_INT, &val1, VAL_INT, &val2))
     return false;
@@ -928,11 +928,11 @@ bool scrApproxRoot(void)
   return true;
 }
 
-extern void intShowReticuleButton(UDWORD id, bool Show);
+extern void intShowReticuleButton(uint32_t id, bool Show);
 // Add a reticule button to the interface
 bool scrAddReticuleButton(void)
 {
-  SDWORD val;
+  int32_t val;
 
   if (!stackPopParams(1, VAL_INT, &val))
     return false;
@@ -975,7 +975,7 @@ bool scrAddReticuleButton(void)
 //Remove a reticule button from the interface
 bool scrRemoveReticuleButton(void)
 {
-  SDWORD val;
+  int32_t val;
   bool bReset;
 
   if (!stackPopParams(2, VAL_INT, &val, VAL_BOOL, &bReset))
@@ -1020,7 +1020,7 @@ bool scrRemoveReticuleButton(void)
 // add a message to the Intelligence Display
 bool scrAddMessage(void)
 {
-  SDWORD msgType, player;
+  int32_t msgType, player;
   bool playImmediate;
   VIEWDATA* psViewData;
 
@@ -1041,7 +1041,7 @@ bool scrAddMessage(void)
     if (msgType == MSG_PROXIMITY && psMessage->pViewData)
     {
       //check the z value is at least the height of the terrain
-      UDWORD height = map_Height(static_cast<VIEW_PROXIMITY*>(psViewData->pData)->x, static_cast<VIEW_PROXIMITY*>(psViewData->pData)->y);
+      uint32_t height = map_Height(static_cast<VIEW_PROXIMITY*>(psViewData->pData)->x, static_cast<VIEW_PROXIMITY*>(psViewData->pData)->y);
       if (static_cast<VIEW_PROXIMITY*>(psViewData->pData)->z < height)
         static_cast<VIEW_PROXIMITY*>(psViewData->pData)->z = height;
     }
@@ -1059,7 +1059,7 @@ bool scrAddMessage(void)
 // remove a message from the Intelligence Display
 bool scrRemoveMessage(void)
 {
-  SDWORD msgType, player;
+  int32_t msgType, player;
   VIEWDATA* psViewData;
 
   if (!stackPopParams(3, ST_INTMESSAGE, &psViewData, VAL_INT, &msgType, VAL_INT, &player))
@@ -1086,7 +1086,7 @@ bool scrRemoveMessage(void)
 /*builds a droid in the specified factory*/
 bool scrBuildDroid(void)
 {
-  SDWORD player, productionRun;
+  int32_t player, productionRun;
   //	INTERP_VAL		sVal, sVal2;
   STRUCTURE* psFactory;
   DROID_TEMPLATE* psTemplate;
@@ -1106,7 +1106,7 @@ bool scrBuildDroid(void)
     return false;
   }
 
-  if (productionRun > UBYTE_MAX)
+  if (productionRun > UINT8_MAX)
   {
     Fatal("scrBuildUnit: production run too high");
     return false;
@@ -1129,7 +1129,7 @@ bool scrBuildDroid(void)
 // for a specified structure, set the assembly point droids go to when built
 bool scrSetAssemblyPoint(void)
 {
-  SDWORD x, y;
+  int32_t x, y;
   STRUCTURE* psBuilding;
 
   if (!stackPopParams(3, ST_STRUCTURE, &psBuilding, VAL_INT, &x, VAL_INT, &y))
@@ -1185,7 +1185,7 @@ bool scrStructureIdle(void)
 // sends a players droids to a location to attack
 bool scrAttackLocation(void)
 {
-  SDWORD player, x, y;
+  int32_t player, x, y;
 
   if (!stackPopParams(3, VAL_INT, &x, VAL_INT, &y, VAL_INT, &player))
     return false;
@@ -1219,14 +1219,14 @@ bool scrDestroyFeature(void)
 
 // static vars to enum features.
 static FEATURE_STATS* psFeatureStatToFind[MAX_PLAYERS];
-static SDWORD playerToEnum[MAX_PLAYERS];
-static SDWORD getFeatureCount[MAX_PLAYERS] = {0};
+static int32_t playerToEnum[MAX_PLAYERS];
+static int32_t getFeatureCount[MAX_PLAYERS] = {0};
 //static	FEATURE			*psCurrEnumFeature[MAX_PLAYERS];
 
 // init enum visible features.
 bool scrInitGetFeature(void)
 {
-  SDWORD player, iFeat, bucket;
+  int32_t player, iFeat, bucket;
 
   if (!stackPopParams(3, ST_FEATURESTAT, &iFeat, VAL_INT, &player, VAL_INT, &bucket))
     return false;
@@ -1245,19 +1245,19 @@ bool scrInitGetFeature(void)
 //			Skirmish Only, dunno if kev uses this?
 bool scrGetFeature(void)
 {
-  SDWORD bucket;
+  int32_t bucket;
   FEATURE* psFeat;
 
   if (!stackPopParams(1, VAL_INT, &bucket))
     return false;
 
   std::vector<FEATURE*> featSnapshot(apsFeatureLists[0].begin(), apsFeatureLists[0].end());
-  SDWORD count = 0;
+  int32_t count = 0;
   // go to the correct start point in the feature list.
-  while (count < getFeatureCount[bucket] && count < static_cast<SDWORD>(featSnapshot.size()))
+  while (count < getFeatureCount[bucket] && count < static_cast<int32_t>(featSnapshot.size()))
     count++;
 
-  if (count >= static_cast<SDWORD>(featSnapshot.size()))		// no more to find.
+  if (count >= static_cast<int32_t>(featSnapshot.size()))		// no more to find.
   {
     if (!stackPushResult(static_cast<INTERP_TYPE>(ST_FEATURE), NULL))
       return false;
@@ -1275,14 +1275,14 @@ bool scrGetFeature(void)
   }
 
   // begin searching the feature list for the required stat.
-  while (count < static_cast<SDWORD>(featSnapshot.size()))
+  while (count < static_cast<int32_t>(featSnapshot.size()))
   {
     psFeat = featSnapshot[count];
     if ((psFeat->psStats->subType == psFeatureStatToFind[bucket]->subType) && (psFeat->visible[playerToEnum[bucket]] != 0) && !
       TILE_HAS_STRUCTURE(mapTile(psFeat->x>>TILE_SHIFT,psFeat->y>>TILE_SHIFT)) && !fireOnLocation(psFeat->x, psFeat->y)		// not burning.
     )
     {
-      if (!stackPushResult(static_cast<INTERP_TYPE>(ST_FEATURE), (SDWORD)psFeat))	//	push result
+      if (!stackPushResult(static_cast<INTERP_TYPE>(ST_FEATURE), (int32_t)psFeat))	//	push result
         return false;
 
       getFeatureCount[bucket]++;
@@ -1293,7 +1293,7 @@ bool scrGetFeature(void)
   }
 
   // none found
-  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_FEATURE), static_cast<UDWORD>(NULL)))
+  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_FEATURE), static_cast<uint32_t>(NULL)))
     return false;
   return true;
 }
@@ -1344,7 +1344,7 @@ BOOL scrGetFeature(void)
 bool scrAddFeature(void)
 {
   FEATURE* psFeat = nullptr;
-  SDWORD iX, iY, iFeat;
+  int32_t iX, iY, iFeat;
 
   if (!stackPopParams(3, ST_FEATURESTAT, &iFeat, VAL_INT, &iX, VAL_INT, &iY))
     return false;
@@ -1354,16 +1354,16 @@ bool scrAddFeature(void)
   
   if (psStat != nullptr)
   {
-    SDWORD iMapX = iX >> TILE_SHIFT;
-    SDWORD iMapY = iY >> TILE_SHIFT;
+    int32_t iMapX = iX >> TILE_SHIFT;
+    int32_t iMapY = iY >> TILE_SHIFT;
 
     /* check for wrecked feature already on-tile and remove */
     std::vector<FEATURE*> featCheck(apsFeatureLists[0].begin(), apsFeatureLists[0].end());
     for (FEATURE* psFeatCheck : featCheck)
     {
       psFeat = psFeatCheck;
-      SDWORD iTestX = psFeat->x >> TILE_SHIFT;
-      SDWORD iTestY = psFeat->y >> TILE_SHIFT;
+      int32_t iTestX = psFeat->x >> TILE_SHIFT;
+      int32_t iTestY = psFeat->y >> TILE_SHIFT;
 
       if ((iTestX == iMapX) && (iTestY == iMapY))
       {
@@ -1380,7 +1380,7 @@ bool scrAddFeature(void)
     psFeat = buildFeature(psStat, iX, iY, false);
   }
 
-  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_FEATURE), (UDWORD)psFeat))
+  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_FEATURE), (uint32_t)psFeat))
     return false;
 
   return true;
@@ -1390,8 +1390,8 @@ bool scrAddFeature(void)
 bool scrAddStructure(void)
 {
   STRUCTURE* psStruct = nullptr;
-  SDWORD iX, iY;//, iWidth, iBreadth;
-  SDWORD iStruct, iPlayer;//, iW, iB;
+  int32_t iX, iY;//, iWidth, iBreadth;
+  int32_t iStruct, iPlayer;//, iW, iB;
 
   if (!stackPopParams(4, ST_STRUCTURESTAT, &iStruct, VAL_INT, &iPlayer, VAL_INT, &iX, VAL_INT, &iY))
     return false;
@@ -1406,8 +1406,8 @@ bool scrAddStructure(void)
         iX -= psStat->baseWidth*TILE_UNITS/2;
         iY -= psStat->baseBreadth*TILE_UNITS/2;*/
 
-    SDWORD iMapX = iX >> TILE_SHIFT;
-    SDWORD iMapY = iY >> TILE_SHIFT;
+    int32_t iMapX = iX >> TILE_SHIFT;
+    int32_t iMapY = iY >> TILE_SHIFT;
 
     /* check for structure already on-tile */
     if (TILE_HAS_STRUCTURE(mapTile(iMapX,iMapY)))
@@ -1438,7 +1438,7 @@ for ( iW=iMapX; iW<=iMapX+(SDWORD)psStat->baseWidth; iW+=iWidth )
     }
   }
 
-  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (UDWORD)psStruct))
+  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (uint32_t)psStruct))
     return false;
 
   return true;
@@ -1462,14 +1462,14 @@ bool scrDestroyStructure(void)
 //NEXT 2 FUNCS ONLY USED IN MULTIPLAYER AS FAR AS I KNOW (25 AUG98) alexl.
 // static vars to enum structs;
 static STRUCTURE_STATS* psStructStatToFind;
-static UDWORD playerToEnumStruct;
-static UDWORD enumStructCount;
+static uint32_t playerToEnumStruct;
+static uint32_t enumStructCount;
 static bool structfindany;
 
 // init enum visible structures.
 bool scrInitEnumStruct(void)
 {
-  SDWORD player, iStat, targetplayer, any;
+  int32_t player, iStat, targetplayer, any;
 
   if (!stackPopParams(4, VAL_BOOL, &any, ST_STRUCTURESTAT, &iStat, VAL_INT, &player, VAL_INT, &targetplayer))
     return false;
@@ -1479,7 +1479,7 @@ bool scrInitEnumStruct(void)
   else
     structfindany = false;
   psStructStatToFind = asStructureStats + iStat;
-  playerToEnumStruct = static_cast<UDWORD>(player);
+  playerToEnumStruct = static_cast<uint32_t>(player);
   enumStructCount = 0;
   return true;
 }
@@ -1490,7 +1490,7 @@ bool scrEnumStruct(void)
 
   std::vector<STRUCTURE*> structSnapshot(apsStructLists[playerToEnumStruct].begin(), apsStructLists[playerToEnumStruct].end());
   // go to the correct start point in the structure list.
-  UDWORD count = 0;
+  uint32_t count = 0;
   while (count < enumStructCount && count < structSnapshot.size())
     count++;
 
@@ -1508,7 +1508,7 @@ bool scrEnumStruct(void)
     //		if(	(structfindany || (psStruct->pStructureType->type == psStructStatToFind->type))
     if ((structfindany || (psStruct->pStructureType->ref == psStructStatToFind->ref)) && (psStruct->visible[playerToEnumStruct]))
     {
-      if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (UDWORD)psStruct))			//	push result
+      if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (uint32_t)psStruct))			//	push result
         return false;
       enumStructCount++;
       return true;
@@ -1517,7 +1517,7 @@ bool scrEnumStruct(void)
     count++;
   }
   // push NULL, none found;
-  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), static_cast<UDWORD>(NULL)))
+  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), static_cast<uint32_t>(NULL)))
     return false;
   return true;
 }
@@ -1526,8 +1526,8 @@ bool scrEnumStruct(void)
 bool scrStructureBeingBuilt(void)
 {
   //	INTERP_VAL			sVal;
-  UDWORD structInc;
-  SDWORD player;
+  uint32_t structInc;
+  int32_t player;
 
   if (!stackPopParams(2, ST_STRUCTURESTAT, &structInc, VAL_INT, &player))
     return false;
@@ -1585,8 +1585,8 @@ bool scrStructureComplete(void)
 bool scrStructureBuilt(void)
 {
   //	INTERP_VAL			sVal;
-  UDWORD structInc;
-  SDWORD player;
+  uint32_t structInc;
+  int32_t player;
 
   if (!stackPopParams(2, ST_STRUCTURESTAT, &structInc, VAL_INT, &player))
     return false;
@@ -1643,12 +1643,12 @@ bool scrCentreView(void)
 /*centre the view on a position */
 bool scrCentreViewPos(void)
 {
-  SDWORD x, y;
+  int32_t x, y;
 
   if (!stackPopParams(2, VAL_INT, &x, VAL_INT, &y))
     return false;
 
-  if ((x < 0) || (x >= static_cast<SDWORD>(mapWidth) * TILE_UNITS) || (y < 0) || (y >= static_cast<SDWORD>(mapHeight) * TILE_UNITS))
+  if ((x < 0) || (x >= static_cast<int32_t>(mapWidth) * TILE_UNITS) || (y < 0) || (y >= static_cast<int32_t>(mapHeight) * TILE_UNITS))
   {
     Fatal("scrCenterViewPos: coords off map");
     return false;
@@ -1663,7 +1663,7 @@ bool scrCentreViewPos(void)
 // Get a pointer to a structure based on a stat - returns NULL if cannot find one
 bool scrGetStructure(void)
 {
-  SDWORD player, index;
+  int32_t player, index;
   STRUCTURE* psStruct;
 
   if (!stackPopParams(2, ST_STRUCTURESTAT, &index, VAL_INT, &player))
@@ -1675,7 +1675,7 @@ bool scrGetStructure(void)
     return false;
   }
 
-  UDWORD structType = asStructureStats[index].ref;
+  uint32_t structType = asStructureStats[index].ref;
 
   //search the players' list of built structures to see if one exists
   bool found = false;
@@ -1692,7 +1692,7 @@ bool scrGetStructure(void)
   if (!found)
     psStruct = nullptr;
 
-  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (UDWORD)psStruct))
+  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (uint32_t)psStruct))
     return false;
 
   return true;
@@ -1701,10 +1701,10 @@ bool scrGetStructure(void)
 // Get a pointer to a template based on a component stat - returns NULL if cannot find one
 bool scrGetTemplate(void)
 {
-  SDWORD player;
+  int32_t player;
   DROID_TEMPLATE* psTemplate;
   INTERP_VAL sVal;
-  UDWORD i;
+  uint32_t i;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return false;
@@ -1750,7 +1750,7 @@ bool scrGetTemplate(void)
         break;
       case ST_WEAPON:
         for (i = 0; i < DROID_MAXWEAPS; i++)
-          if (psTemplate->asWeaps[i] == static_cast<UDWORD>(sVal.v.ival))
+          if (psTemplate->asWeaps[i] == static_cast<uint32_t>(sVal.v.ival))
           {
             found = true;
             break;
@@ -1768,7 +1768,7 @@ bool scrGetTemplate(void)
   if (!found)
     psTemplate = nullptr;
 
-  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_TEMPLATE), (UDWORD)psTemplate))
+  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_TEMPLATE), (uint32_t)psTemplate))
     return false;
 
   return true;
@@ -1777,10 +1777,10 @@ bool scrGetTemplate(void)
 // Get a pointer to a droid based on a component stat - returns NULL if cannot find one
 bool scrGetDroid(void)
 {
-  SDWORD player;
+  int32_t player;
   DROID* psDroid;
   INTERP_VAL sVal;
-  UDWORD i;
+  uint32_t i;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return false;
@@ -1803,32 +1803,32 @@ bool scrGetDroid(void)
     switch (sVal.type)
     {
       case ST_BODY:
-        if (psDroid->asBits[COMP_BODY].nStat == static_cast<UDWORD>(sVal.v.ival))
+        if (psDroid->asBits[COMP_BODY].nStat == static_cast<uint32_t>(sVal.v.ival))
           found = true;
         break;
       case ST_PROPULSION:
-        if (psDroid->asBits[COMP_PROPULSION].nStat == static_cast<UDWORD>(sVal.v.ival))
+        if (psDroid->asBits[COMP_PROPULSION].nStat == static_cast<uint32_t>(sVal.v.ival))
           found = true;
         break;
       case ST_ECM:
-        if (psDroid->asBits[COMP_ECM].nStat == static_cast<UDWORD>(sVal.v.ival))
+        if (psDroid->asBits[COMP_ECM].nStat == static_cast<uint32_t>(sVal.v.ival))
           found = true;
         break;
       case ST_SENSOR:
-        if (psDroid->asBits[COMP_SENSOR].nStat == static_cast<UDWORD>(sVal.v.ival))
+        if (psDroid->asBits[COMP_SENSOR].nStat == static_cast<uint32_t>(sVal.v.ival))
           found = true;
         break;
       case ST_CONSTRUCT:
-        if (psDroid->asBits[COMP_CONSTRUCT].nStat == static_cast<UDWORD>(sVal.v.ival))
+        if (psDroid->asBits[COMP_CONSTRUCT].nStat == static_cast<uint32_t>(sVal.v.ival))
           found = true;
         break;
       case ST_REPAIR:
-        if (psDroid->asBits[COMP_REPAIRUNIT].nStat == static_cast<UDWORD>(sVal.v.ival))
+        if (psDroid->asBits[COMP_REPAIRUNIT].nStat == static_cast<uint32_t>(sVal.v.ival))
           found = true;
         break;
       case ST_WEAPON:
         for (i = 0; i < DROID_MAXWEAPS; i++)
-          if (psDroid->asWeaps[i].nStat == static_cast<UDWORD>(sVal.v.ival))
+          if (psDroid->asWeaps[i].nStat == static_cast<uint32_t>(sVal.v.ival))
           {
             found = true;
             break;
@@ -1846,7 +1846,7 @@ bool scrGetDroid(void)
   if (!found)
     psDroid = nullptr;
 
-  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (UDWORD)psDroid))
+  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (uint32_t)psDroid))
     return false;
 
   return true;
@@ -1855,7 +1855,7 @@ bool scrGetDroid(void)
 // Sets all the scroll params for the map
 bool scrSetScrollParams(void)
 {
-  SDWORD minX, minY, maxX, maxY;
+  int32_t minX, minY, maxX, maxY;
 
   if (!stackPopParams(4, VAL_INT, &minX, VAL_INT, &minY, VAL_INT, &maxX, VAL_INT, &maxY))
     return false;
@@ -1868,19 +1868,19 @@ bool scrSetScrollParams(void)
   }
   if (minY < 0)
     Fatal("Minimum scroll y value is less than zero - ", minY);
-  if (maxX > static_cast<SDWORD>(mapWidth))
+  if (maxX > static_cast<int32_t>(mapWidth))
     Fatal("Maximum scroll x value is greater than mapWidth - ", maxX);
-  if (maxX < static_cast<SDWORD>(visibleXTiles + 1))
+  if (maxX < static_cast<int32_t>(visibleXTiles + 1))
     Fatal("Maximum scroll x has to be bigger than Visible Width(22) - ", maxX);
-  if (maxY > static_cast<SDWORD>(mapHeight))
+  if (maxY > static_cast<int32_t>(mapHeight))
     Fatal("Maximum scroll y value is greater than mapWidth - ", maxY);
-  if (maxY < static_cast<SDWORD>(visibleYTiles + 1))
+  if (maxY < static_cast<int32_t>(visibleYTiles + 1))
     Fatal("Maximum scroll y has to be bigger than Visible Height(22) - ", maxY);
 
-  SDWORD prevMinX = scrollMinX;
-  SDWORD prevMinY = scrollMinY;
-  SDWORD prevMaxX = scrollMaxX;
-  SDWORD prevMaxY = scrollMaxY;
+  int32_t prevMinX = scrollMinX;
+  int32_t prevMinY = scrollMinY;
+  int32_t prevMaxX = scrollMaxX;
+  int32_t prevMaxY = scrollMaxY;
 
   scrollMinX = minX;
   scrollMaxX = maxX;
@@ -1898,7 +1898,7 @@ bool scrSetScrollParams(void)
 // Sets the scroll minX separately for the map
 bool scrSetScrollMinX(void)
 {
-  SDWORD minX;
+  int32_t minX;
 
   if (!stackPopParams(1, VAL_INT, &minX))
     return false;
@@ -1910,7 +1910,7 @@ bool scrSetScrollMinX(void)
     return false;
   }
 
-  SDWORD prevMinX = scrollMinX;
+  int32_t prevMinX = scrollMinX;
 
   scrollMinX = minX;
 
@@ -1924,7 +1924,7 @@ bool scrSetScrollMinX(void)
 // Sets the scroll minY separately for the map
 bool scrSetScrollMinY(void)
 {
-  SDWORD minY;
+  int32_t minY;
 
   if (!stackPopParams(1, VAL_INT, &minY))
     return false;
@@ -1936,7 +1936,7 @@ bool scrSetScrollMinY(void)
     return false;
   }
 
-  SDWORD prevMinY = scrollMinY;
+  int32_t prevMinY = scrollMinY;
 
   scrollMinY = minY;
 
@@ -1950,19 +1950,19 @@ bool scrSetScrollMinY(void)
 // Sets the scroll maxX separately for the map
 bool scrSetScrollMaxX(void)
 {
-  SDWORD maxX;
+  int32_t maxX;
 
   if (!stackPopParams(1, VAL_INT, &maxX))
     return false;
 
   //check the value entered are valid
-  if (maxX > static_cast<SDWORD>(mapWidth))
+  if (maxX > static_cast<int32_t>(mapWidth))
   {
     Fatal("Maximum scroll x value is greater than mapWidth - ", maxX);
     return false;
   }
 
-  SDWORD prevMaxX = scrollMaxX;
+  int32_t prevMaxX = scrollMaxX;
 
   scrollMaxX = maxX;
 
@@ -1976,19 +1976,19 @@ bool scrSetScrollMaxX(void)
 // Sets the scroll maxY separately for the map
 bool scrSetScrollMaxY(void)
 {
-  SDWORD maxY;
+  int32_t maxY;
 
   if (!stackPopParams(1, VAL_INT, &maxY))
     return false;
 
   //check the value entered are valid
-  if (maxY > static_cast<SDWORD>(mapHeight))
+  if (maxY > static_cast<int32_t>(mapHeight))
   {
     Fatal("Maximum scroll y value is greater than mapWidth - ", maxY);
     return false;
   }
 
-  SDWORD prevMaxY = scrollMaxY;
+  int32_t prevMaxY = scrollMaxY;
 
   scrollMaxY = maxY;
 
@@ -2002,8 +2002,8 @@ bool scrSetScrollMaxY(void)
 // Sets which sensor will be used as the default for a player
 bool scrSetDefaultSensor(void)
 {
-  SDWORD player;
-  UDWORD sensorInc;
+  int32_t player;
+  uint32_t sensorInc;
 
   if (!stackPopParams(2, ST_SENSOR, &sensorInc, VAL_INT, &player))
     return false;
@@ -2037,8 +2037,8 @@ bool scrSetDefaultSensor(void)
 // Sets which ECM will be used as the default for a player
 bool scrSetDefaultECM(void)
 {
-  SDWORD player;
-  UDWORD ecmInc;
+  int32_t player;
+  uint32_t ecmInc;
 
   if (!stackPopParams(2, ST_ECM, &ecmInc, VAL_INT, &player))
     return false;
@@ -2072,8 +2072,8 @@ bool scrSetDefaultECM(void)
 // Sets which RepairUnit will be used as the default for a player
 bool scrSetDefaultRepair(void)
 {
-  SDWORD player;
-  UDWORD repairInc;
+  int32_t player;
+  uint32_t repairInc;
 
   if (!stackPopParams(2, ST_REPAIR, &repairInc, VAL_INT, &player))
     return false;
@@ -2107,8 +2107,8 @@ bool scrSetDefaultRepair(void)
 // Sets the structure limits for a player
 bool scrSetStructureLimits(void)
 {
-  SDWORD player, limit;
-  UDWORD structInc;
+  int32_t player, limit;
+  uint32_t structInc;
 
   if (!stackPopParams(3, ST_STRUCTURESTAT, &structInc, VAL_INT, &limit, VAL_INT, &player))
     return false;
@@ -2155,7 +2155,7 @@ bool scrApplyLimitSet()
 // specified player = selectedPlayer
 bool scrPlaySound(void)
 {
-  SDWORD player, soundID;
+  int32_t player, soundID;
 
   if (!stackPopParams(2, ST_SOUND, &soundID, VAL_INT, &player))
     return false;
@@ -2166,7 +2166,7 @@ bool scrPlaySound(void)
     return false;
   }
 
-  if (player == static_cast<SDWORD>(selectedPlayer))
+  if (player == static_cast<int32_t>(selectedPlayer))
   {
     audio_QueueTrack(soundID);
     if (bInTutorial)
@@ -2179,7 +2179,7 @@ bool scrPlaySound(void)
 // specified player = selectedPlayer - saves position
 bool scrPlaySoundPos(void)
 {
-  SDWORD player, soundID, iX, iY, iZ;
+  int32_t player, soundID, iX, iY, iZ;
 
   if (!stackPopParams(5, ST_SOUND, &soundID, VAL_INT, &player, VAL_INT, &iX, VAL_INT, &iY, VAL_INT, &iZ))
     return false;
@@ -2190,7 +2190,7 @@ bool scrPlaySoundPos(void)
     return false;
   }
 
-  if (player == static_cast<SDWORD>(selectedPlayer))
+  if (player == static_cast<int32_t>(selectedPlayer))
     audio_QueueTrackPos(soundID, iX, iY, iZ);
   return true;
 }
@@ -2199,7 +2199,7 @@ bool scrPlaySoundPos(void)
 bool scrShowConsoleText(void)
 {
   char* pText;
-  SDWORD player;
+  int32_t player;
 
   if (!stackPopParams(2, ST_TEXTSTRING, &pText, VAL_INT, &player))
     return false;
@@ -2210,7 +2210,7 @@ bool scrShowConsoleText(void)
     return false;
   }
 
-  if (player == static_cast<SDWORD>(selectedPlayer))
+  if (player == static_cast<int32_t>(selectedPlayer))
   {
     permitNewConsoleMessages(true);
     addConsoleMessage(pText, CENTRE_JUSTIFY);
@@ -2223,7 +2223,7 @@ bool scrShowConsoleText(void)
 bool scrAddConsoleText(void)
 {
   char* pText;
-  SDWORD player;
+  int32_t player;
 
   if (!stackPopParams(2, ST_TEXTSTRING, &pText, VAL_INT, &player))
     return false;
@@ -2234,7 +2234,7 @@ bool scrAddConsoleText(void)
     return false;
   }
 
-  if (player == static_cast<SDWORD>(selectedPlayer))
+  if (player == static_cast<int32_t>(selectedPlayer))
   {
     permitNewConsoleMessages(true);
     setConsolePermanence(true,true);
@@ -2250,7 +2250,7 @@ bool scrAddConsoleText(void)
 bool scrTagConsoleText(void)
 {
   char* pText;
-  SDWORD player;
+  int32_t player;
 
   if (!stackPopParams(2, ST_TEXTSTRING, &pText, VAL_INT, &player))
     return false;
@@ -2261,7 +2261,7 @@ bool scrTagConsoleText(void)
     return false;
   }
 
-  if (player == static_cast<SDWORD>(selectedPlayer))
+  if (player == static_cast<int32_t>(selectedPlayer))
   {
     permitNewConsoleMessages(true);
     setConsolePermanence(true,false);
@@ -2306,7 +2306,7 @@ bool scrTutorialEnd(void)
 //checks to see if there are any droids for the specified player
 bool scrAnyDroidsLeft(void)
 {
-  SDWORD player;
+  int32_t player;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return false;
@@ -2333,7 +2333,7 @@ bool scrAnyDroidsLeft(void)
 bool scrGameOverMessage(void)
 {
   bool gameOver;
-  SDWORD msgType, player;
+  int32_t msgType, player;
   VIEWDATA* psViewData;
 
   if (!stackPopParams(4, ST_INTMESSAGE, &psViewData, VAL_INT, &msgType, VAL_INT, &player, VAL_BOOL, &gameOver))
@@ -2380,7 +2380,7 @@ bool scrGameOver(void)
 
 bool scrAnyFactoriesLeft(void)
 {
-  SDWORD player;
+  int32_t player;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return false;
@@ -2413,7 +2413,7 @@ bool scrAnyFactoriesLeft(void)
 //checks to see if there are any structures (except walls) for the specified player
 bool scrAnyStructButWallsLeft(void)
 {
-  SDWORD player;
+  int32_t player;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return false;
@@ -2448,7 +2448,7 @@ bool scrAnyStructButWallsLeft(void)
 // set the retreat point for a player
 bool scrSetRetreatPoint(void)
 {
-  SDWORD player, x, y;
+  int32_t player, x, y;
 
   if (!stackPopParams(3, VAL_INT, &player, VAL_INT, &x, VAL_INT, &y))
     return false;
@@ -2458,7 +2458,7 @@ bool scrSetRetreatPoint(void)
     Fatal("scrSetRetreatPoint: player out of range");
     return false;
   }
-  if (x < 0 || x >= static_cast<SDWORD>(mapWidth) * TILE_UNITS || y < 0 || y >= static_cast<SDWORD>(mapHeight) * TILE_UNITS)
+  if (x < 0 || x >= static_cast<int32_t>(mapWidth) * TILE_UNITS || y < 0 || y >= static_cast<int32_t>(mapHeight) * TILE_UNITS)
   {
     Fatal("scrSetRetreatPoint: coords off map");
     return false;
@@ -2473,7 +2473,7 @@ bool scrSetRetreatPoint(void)
 // set the retreat force level
 bool scrSetRetreatForce(void)
 {
-  SDWORD player, level;
+  int32_t player, level;
 
   if (!stackPopParams(2, VAL_INT, &player, VAL_INT, &level))
     return false;
@@ -2491,7 +2491,7 @@ bool scrSetRetreatForce(void)
   }
 
   // count up the current number of droids
-  SDWORD numDroids = 0;
+  int32_t numDroids = 0;
   for (DROID* psCurr : apsDroidLists[player])
     numDroids += 1;
 
@@ -2503,7 +2503,7 @@ bool scrSetRetreatForce(void)
 // set the retreat leadership
 bool scrSetRetreatLeadership(void)
 {
-  SDWORD player, level;
+  int32_t player, level;
 
   if (!stackPopParams(2, VAL_INT, &player, VAL_INT, &level))
     return false;
@@ -2528,13 +2528,13 @@ bool scrSetRetreatLeadership(void)
 // set the retreat point for a group
 bool scrSetGroupRetreatPoint(void)
 {
-  SDWORD x, y;
+  int32_t x, y;
   DROID_GROUP* psGroup;
 
   if (!stackPopParams(3, ST_GROUP, &psGroup, VAL_INT, &x, VAL_INT, &y))
     return false;
 
-  if (x < 0 || x >= static_cast<SDWORD>(mapWidth) * TILE_UNITS || y < 0 || y >= static_cast<SDWORD>(mapHeight) * TILE_UNITS)
+  if (x < 0 || x >= static_cast<int32_t>(mapWidth) * TILE_UNITS || y < 0 || y >= static_cast<int32_t>(mapHeight) * TILE_UNITS)
   {
     Fatal("scrSetRetreatPoint: coords off map");
     return false;
@@ -2548,7 +2548,7 @@ bool scrSetGroupRetreatPoint(void)
 
 bool scrSetGroupRetreatForce(void)
 {
-  SDWORD level;
+  int32_t level;
   DROID_GROUP* psGroup;
 
   if (!stackPopParams(2, ST_GROUP, &psGroup, VAL_INT, &level))
@@ -2561,7 +2561,7 @@ bool scrSetGroupRetreatForce(void)
   }
 
   // count up the current number of droids
-  SDWORD numDroids = 0;
+  int32_t numDroids = 0;
   for (DROID* psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
     numDroids += 1;
 
@@ -2573,7 +2573,7 @@ bool scrSetGroupRetreatForce(void)
 // set the retreat health level
 bool scrSetRetreatHealth(void)
 {
-  SDWORD player, health;
+  int32_t player, health;
 
   if (!stackPopParams(2, VAL_INT, &player, VAL_INT, &health))
     return false;
@@ -2597,7 +2597,7 @@ bool scrSetRetreatHealth(void)
 
 bool scrSetGroupRetreatHealth(void)
 {
-  SDWORD health;
+  int32_t health;
   DROID_GROUP* psGroup;
 
   if (!stackPopParams(2, ST_GROUP, &psGroup, VAL_INT, &health))
@@ -2617,7 +2617,7 @@ bool scrSetGroupRetreatHealth(void)
 // set the retreat leadership
 bool scrSetGroupRetreatLeadership(void)
 {
-  SDWORD level;
+  int32_t level;
   DROID_GROUP* psGroup;
 
   if (!stackPopParams(2, ST_GROUP, &psGroup, VAL_INT, &level))
@@ -2638,7 +2638,7 @@ bool scrSetGroupRetreatLeadership(void)
 bool scrStartMission(void)
 {
   char* pGame;
-  SDWORD missionType;
+  int32_t missionType;
   LEVEL_DATASET* psNewLevel;
 
   if (!stackPopParams(2, VAL_INT, &missionType, ST_LEVEL, &pGame))
@@ -2836,8 +2836,8 @@ bool scrSetDepthFog(void)
 //set Mission Fog colour, may be modified by weather effects
 bool scrSetFogColour(void)
 {
-  SDWORD red, green, blue;
-  SDWORD scrFogColour;
+  int32_t red, green, blue;
+  int32_t scrFogColour;
 
   if (!stackPopParams(3, VAL_INT, &red, VAL_INT, &green, VAL_INT, &blue))
     return false;
@@ -2856,7 +2856,7 @@ bool scrSetFogColour(void)
 // test function to test variable references
 bool scrRefTest(void)
 {
-  SDWORD Num = 0;
+  int32_t Num = 0;
 
   if (!stackPopParams(1, VAL_INT, Num))
   {
@@ -2871,7 +2871,7 @@ bool scrRefTest(void)
 // is player a human or computer player? (multiplayer only)
 bool scrIsHumanPlayer(void)
 {
-  SDWORD player;
+  int32_t player;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return false;
@@ -2885,7 +2885,7 @@ bool scrIsHumanPlayer(void)
 // Set an alliance between two players
 bool scrCreateAlliance(void)
 {
-  SDWORD player1, player2;
+  int32_t player1, player2;
 
   if (!stackPopParams(2, VAL_INT, &player1, VAL_INT, &player2))
     return false;
@@ -2932,7 +2932,7 @@ bool scrCreateAlliance(void)
 // offer an alliance
 bool scrOfferAlliance(void)
 {
-  SDWORD player1, player2;
+  int32_t player1, player2;
   if (!stackPopParams(2, VAL_INT, &player1, VAL_INT, &player2))
     return false;
   if (game.alliance == NO_ALLIANCES || player1 < 0 || player1 >= MAX_PLAYERS || player2 < 0 || player2 >= MAX_PLAYERS)
@@ -2948,7 +2948,7 @@ bool scrOfferAlliance(void)
 // Break an alliance between two players
 bool scrBreakAlliance(void)
 {
-  SDWORD player1, player2;
+  int32_t player1, player2;
 
   if (!stackPopParams(2, VAL_INT, &player1, VAL_INT, &player2))
     return false;
@@ -2990,8 +2990,8 @@ bool scrBreakAlliance(void)
 // returns true if 2 or more players are in alliance.
 bool scrAllianceExists(void)
 {
-  for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-    for (UDWORD j = 0; j < MAX_PLAYERS; j++)
+  for (uint32_t i = 0; i < MAX_PLAYERS; i++)
+    for (uint32_t j = 0; j < MAX_PLAYERS; j++)
       if (alliances[i][j] == ALLIANCE_FORMED)
       {
         if (!stackPushResult(VAL_BOOL, true))
@@ -3008,7 +3008,7 @@ bool scrAllianceExists(void)
 
 bool scrAllianceExistsBetween(void)
 {
-  UDWORD i, j;
+  uint32_t i, j;
 
   if (!stackPopParams(2, VAL_INT, &i, VAL_INT, &j))
     return false;
@@ -3027,12 +3027,12 @@ bool scrAllianceExistsBetween(void)
 
 bool scrPlayerInAlliance(void)
 {
-  UDWORD player;
+  uint32_t player;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return false;
 
-  for (UDWORD j = 0; j < MAX_PLAYERS; j++)
+  for (uint32_t j = 0; j < MAX_PLAYERS; j++)
     if (alliances[player][j] == ALLIANCE_FORMED)
     {
       if (!stackPushResult(VAL_BOOL, true))
@@ -3048,8 +3048,8 @@ bool scrPlayerInAlliance(void)
 // returns true if a single alliance is dominant.
 bool scrDominatingAlliance(void)
 {
-  for (UDWORD i = 0; i < MAX_PLAYERS; i++)
-    for (UDWORD j = 0; j < MAX_PLAYERS; j++)
+  for (uint32_t i = 0; i < MAX_PLAYERS; i++)
+    for (uint32_t j = 0; j < MAX_PLAYERS; j++)
       if (isHumanPlayer(j) && isHumanPlayer(i) && i != j && alliances[i][j] != ALLIANCE_FORMED)
       {
         if (!stackPushResult(VAL_BOOL, false))
@@ -3066,7 +3066,7 @@ bool scrDominatingAlliance(void)
 
 bool scrMyResponsibility(void)
 {
-  SDWORD player;
+  int32_t player;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return false;
@@ -3088,7 +3088,7 @@ bool scrMyResponsibility(void)
 specified range of an XY location */
 bool scrStructureBuiltInRange(void)
 {
-  SDWORD player, index, x, y, range;
+  int32_t player, index, x, y, range;
   STRUCTURE* psCurr;
 
   if (!stackPopParams(5, ST_STRUCTURESTAT, &index, VAL_INT, &x, VAL_INT, &y, VAL_INT, &range, VAL_INT, &player))
@@ -3100,17 +3100,17 @@ bool scrStructureBuiltInRange(void)
     return false;
   }
 
-  if (x < 0 || (x >> TILE_SHIFT) > static_cast<SDWORD>(mapWidth))
+  if (x < 0 || (x >> TILE_SHIFT) > static_cast<int32_t>(mapWidth))
   {
     Fatal("scrStructureBuiltInRange : invalid X coord");
     return false;
   }
-  if (y < 0 || (y >> TILE_SHIFT) > static_cast<SDWORD>(mapHeight))
+  if (y < 0 || (y >> TILE_SHIFT) > static_cast<int32_t>(mapHeight))
   {
     ASSERT_TEXT(false,"scrStructureBuiltInRange : invalid Y coord");
     return false;
   }
-  if (index < 0 || index > static_cast<SDWORD>(numStructureStats))
+  if (index < 0 || index > static_cast<int32_t>(numStructureStats))
   {
     Fatal("scrStructureBuiltInRange : Invalid structure stat");
     return false;
@@ -3124,14 +3124,14 @@ bool scrStructureBuiltInRange(void)
   //now look through the players list of structures to see if this type 
   //exists within range
   STRUCTURE_STATS* psTarget = &asStructureStats[index];
-  SDWORD rangeSquared = range * range;
+  int32_t rangeSquared = range * range;
   bool found = false;
   psCurr = nullptr;
   for (STRUCTURE* psCheck : apsStructLists[player])
   {
     psCurr = psCheck;
-    SDWORD xdiff = static_cast<SDWORD>(psCurr->x) - x;
-    SDWORD ydiff = static_cast<SDWORD>(psCurr->y) - y;
+    int32_t xdiff = static_cast<int32_t>(psCurr->x) - x;
+    int32_t ydiff = static_cast<int32_t>(psCurr->y) - y;
     if (xdiff * xdiff + ydiff * ydiff <= rangeSquared)
     {
       if (strcmp(psCurr->pStructureType->pName, psTarget->pName) == 0)
@@ -3146,7 +3146,7 @@ bool scrStructureBuiltInRange(void)
   if (!found)
     psCurr = nullptr;
 
-  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (UDWORD)psCurr))
+  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (uint32_t)psCurr))
     return false;
 
   return true;
@@ -3155,7 +3155,7 @@ bool scrStructureBuiltInRange(void)
 // generate a random number
 bool scrRandom(void)
 {
-  SDWORD range, result;
+  int32_t range, result;
 
   if (!stackPopParams(1, VAL_INT, &range))
     return false;
@@ -3176,7 +3176,7 @@ bool scrRandom(void)
 // randomise the random number seed
 bool scrRandomiseSeed(void)
 {
-  srand(static_cast<UDWORD>(::clock()));
+  srand(static_cast<uint32_t>(::clock()));
 
   return true;
 }
@@ -3184,7 +3184,7 @@ bool scrRandomiseSeed(void)
 //explicitly enables a research topic
 bool scrEnableResearch(void)
 {
-  SDWORD player;
+  int32_t player;
   RESEARCH* psResearch;
 
   if (!stackPopParams(2, ST_RESEARCH, &psResearch, VAL_INT, &player))
@@ -3204,7 +3204,7 @@ bool scrEnableResearch(void)
 //acts as if the research topic was completed - used to jump into the tree
 bool scrCompleteResearch(void)
 {
-  SDWORD player;
+  int32_t player;
   RESEARCH* psResearch;
 
   if (!stackPopParams(2, ST_RESEARCH, &psResearch, VAL_INT, &player))
@@ -3222,7 +3222,7 @@ bool scrCompleteResearch(void)
     return false;
   }
 
-  UDWORD researchIndex = psResearch - asResearch;
+  uint32_t researchIndex = psResearch - asResearch;
   if (researchIndex > numResearch)
   {
     Fatal("scrCompleteResearch: invalid research index");
@@ -3241,7 +3241,7 @@ bool scrCompleteResearch(void)
 //   .. now it starts any button flashing (awaiting implmentation from widget library)
 bool scrFlashOn(void)
 {
-  SDWORD button;
+  int32_t button;
 
   if (!stackPopParams(1, VAL_INT, &button))
     return false;
@@ -3260,7 +3260,7 @@ bool scrFlashOn(void)
 // stop a generic button flashing
 bool scrFlashOff(void)
 {
-  SDWORD button;
+  int32_t button;
 
   if (!stackPopParams(1, VAL_INT, &button))
     return false;
@@ -3278,7 +3278,7 @@ bool scrFlashOff(void)
 //set the initial power level settings for a player
 bool scrSetPowerLevel(void)
 {
-  SDWORD player, power;
+  int32_t player, power;
 
   if (!stackPopParams(2, VAL_INT, &power, VAL_INT, &player))
     return false;
@@ -3297,7 +3297,7 @@ bool scrSetPowerLevel(void)
 //add some power for a player
 bool scrAddPower(void)
 {
-  SDWORD player, power;
+  int32_t player, power;
 
   if (!stackPopParams(2, VAL_INT, &power, VAL_INT, &player))
     return false;
@@ -3317,7 +3317,7 @@ bool scrAddPower(void)
 scrapped and replaced by setNoGoAreas, left in for compatibility*/
 bool scrSetLandingZone(void)
 {
-  SDWORD x1, x2, y1, y2;
+  int32_t x1, x2, y1, y2;
 
   if (!stackPopParams(4, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -3348,9 +3348,9 @@ bool scrSetLandingZone(void)
     return false;
   }
   //check won't overflow!
-  if (x1 > UBYTE_MAX || y1 > UBYTE_MAX || x2 > UBYTE_MAX || y2 > UBYTE_MAX)
+  if (x1 > UINT8_MAX || y1 > UINT8_MAX || x2 > UINT8_MAX || y2 > UINT8_MAX)
   {
-    Fatal("scrSetLandingZone: one coord is greater than %s", UBYTE_MAX);
+    Fatal("scrSetLandingZone: one coord is greater than %s", UINT8_MAX);
     return false;
   }
 
@@ -3363,7 +3363,7 @@ bool scrSetLandingZone(void)
 to the world at the location*/
 bool scrSetLimboLanding(void)
 {
-  SDWORD x1, x2, y1, y2;
+  int32_t x1, x2, y1, y2;
 
   if (!stackPopParams(4, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -3394,9 +3394,9 @@ bool scrSetLimboLanding(void)
     return false;
   }
   //check won't overflow!
-  if (x1 > UBYTE_MAX || y1 > UBYTE_MAX || x2 > UBYTE_MAX || y2 > UBYTE_MAX)
+  if (x1 > UINT8_MAX || y1 > UINT8_MAX || x2 > UINT8_MAX || y2 > UINT8_MAX)
   {
-    Fatal("scrSetLimboLanding: one coord is greater than %s", UBYTE_MAX);
+    Fatal("scrSetLimboLanding: one coord is greater than %s", UINT8_MAX);
     return false;
   }
 
@@ -3419,7 +3419,7 @@ bool scrInitAllNoGoAreas(void)
 //set a no go area for the map - landing zones for the enemy, or player 0
 bool scrSetNoGoArea(void)
 {
-  SDWORD x1, x2, y1, y2, area;
+  int32_t x1, x2, y1, y2, area;
 
   if (!stackPopParams(5, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2, VAL_INT, &area))
     return false;
@@ -3456,9 +3456,9 @@ bool scrSetNoGoArea(void)
     return false;
   }
   //check won't overflow!
-  if (x1 > UBYTE_MAX || y1 > UBYTE_MAX || x2 > UBYTE_MAX || y2 > UBYTE_MAX)
+  if (x1 > UINT8_MAX || y1 > UINT8_MAX || x2 > UINT8_MAX || y2 > UINT8_MAX)
   {
-    Fatal("scrSetNoGoArea: one coord is greater than %s", UBYTE_MAX);
+    Fatal("scrSetNoGoArea: one coord is greater than %s", UINT8_MAX);
     return false;
   }
 
@@ -3476,7 +3476,7 @@ bool scrSetNoGoArea(void)
 // set the zoom level for the radar
 bool scrSetRadarZoom(void)
 {
-  SDWORD level;
+  int32_t level;
 
   if (!stackPopParams(1, VAL_INT, &level))
     return true;
@@ -3497,7 +3497,7 @@ bool scrSetRadarZoom(void)
 //set how long an offworld mission can last -1 = no limit
 bool scrSetMissionTime(void)
 {
-  SDWORD time;
+  int32_t time;
 
   if (!stackPopParams(1, VAL_INT, &time))
     return false;
@@ -3537,7 +3537,7 @@ bool scrSetMissionTime(void)
 // this returns how long is left for the current mission time is 1/100th sec - same units as passed in
 bool scrMissionTimeRemaining(void)
 {
-  SDWORD timeRemaining = mission.time - (gameTime - mission.startTime);
+  int32_t timeRemaining = mission.time - (gameTime - mission.startTime);
 
   if (timeRemaining < 0)
     timeRemaining = 0;
@@ -3552,7 +3552,7 @@ bool scrMissionTimeRemaining(void)
 //set the time delay for reinforcements for an offworld mission
 bool scrSetReinforcementTime(void)
 {
-  SDWORD time;
+  int32_t time;
   DROID* psDroid;
 
   if (!stackPopParams(1, VAL_INT, &time))
@@ -3607,7 +3607,7 @@ bool scrSetReinforcementTime(void)
 // Sets all structure limits for a player to a specified value
 bool scrSetAllStructureLimits(void)
 {
-  SDWORD player, limit;
+  int32_t player, limit;
 
   if (!stackPopParams(2, VAL_INT, &limit, VAL_INT, &player))
     return false;
@@ -3632,7 +3632,7 @@ bool scrSetAllStructureLimits(void)
 
   //set all the limits to the value specified
   STRUCTURE_LIMITS* psStructLimits = asStructLimits[player];
-  for (UDWORD i = 0; i < numStructureStats; i++)
+  for (uint32_t i = 0; i < numStructureStats; i++)
   {
     psStructLimits[i].limit = static_cast<uint8_t>(limit);
     psStructLimits[i].globalLimit = static_cast<uint8_t>(limit);
@@ -3652,7 +3652,7 @@ bool scrFlushConsoleMessages(void)
 // Establishes the distance between two points - uses an approximation
 bool scrDistanceTwoPts(void)
 {
-  SDWORD x1, y1, x2, y2;
+  int32_t x1, y1, x2, y2;
 
   if (!stackPopParams(4, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
   {
@@ -3661,7 +3661,7 @@ bool scrDistanceTwoPts(void)
   }
 
   /* Approximate the distance */
-  SDWORD retVal = dirtySqrt(x1, y1, x2, y2);
+  int32_t retVal = dirtySqrt(x1, y1, x2, y2);
 
   if (!stackPushResult(VAL_INT, retVal))
   {
@@ -3700,11 +3700,11 @@ bool scrLOSTwoBaseObjects(void)
 // Destroys all structures within a certain bounding area.
 bool scrDestroyStructuresInArea(void)
 {
-  SDWORD x1, y1, x2, y2;
-  UDWORD typeRef;
-  UDWORD player;
+  int32_t x1, y1, x2, y2;
+  uint32_t typeRef;
+  uint32_t player;
   bool bVisible, bTakeFeatures;
-  SDWORD sX, sY;
+  int32_t sX, sY;
 
   if (!stackPopParams(8, VAL_INT, &player, VAL_INT, &typeRef, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2, VAL_BOOL, &bVisible, VAL_BOOL,
                       &bTakeFeatures))
@@ -3759,9 +3759,9 @@ bool scrDestroyStructuresInArea(void)
 // Returns a value representing the threat from droids in a given area
 bool scrThreatInArea(void)
 {
-  SDWORD x1, y1, x2, y2;
-  SDWORD ldThreat, mdThreat, hdThreat;
-  UDWORD playerLooking, playerTarget;
+  int32_t x1, y1, x2, y2;
+  int32_t ldThreat, mdThreat, hdThreat;
+  uint32_t playerLooking, playerTarget;
   bool bVisible;
 
   if (!stackPopParams(10, VAL_INT, &playerLooking, VAL_INT, &playerTarget, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2, VAL_INT, &ldThreat,
@@ -3777,7 +3777,7 @@ bool scrThreatInArea(void)
     return (false);
   }
 
-  SDWORD totalThreat = 0;
+  int32_t totalThreat = 0;
 
   for (DROID* psDroid : apsDroidLists[playerTarget])
   {
@@ -3785,8 +3785,8 @@ bool scrThreatInArea(void)
       DROID_CYBORG_SUPER)
       continue;
 
-    SDWORD dX = psDroid->x;
-    SDWORD dY = psDroid->y;
+    int32_t dX = psDroid->x;
+    int32_t dY = psDroid->y;
     /* Do we care if the droid is visible or not */
     if (bVisible ? psDroid->visible[playerLooking] : true)
       /* Have we found a droid in this area */
@@ -3819,9 +3819,9 @@ bool scrThreatInArea(void)
 // returns the nearest gateway bottleneck to a specified point
 bool scrGetNearestGateway(void)
 {
-  SDWORD x, y;
-  SDWORD retY;
-  SDWORD* rX,* rY;
+  int32_t x, y;
+  int32_t retY;
+  int32_t* rX,* rY;
 
   if (!stackPopParams(4, VAL_INT, &x, VAL_INT, &y, VAL_REF | VAL_INT, &rX, VAL_REF | VAL_INT, &rY))
   {
@@ -3829,7 +3829,7 @@ bool scrGetNearestGateway(void)
     return (false);
   }
 
-  if (x < 0 || x > static_cast<SDWORD>(mapWidth) || y < 0 || y > static_cast<SDWORD>(mapHeight))
+  if (x < 0 || x > static_cast<int32_t>(mapWidth) || y < 0 || y > static_cast<int32_t>(mapHeight))
   {
     ASSERT_TEXT(false,"SCRIPT : Invalid coordinates in getNearestGateway");
     return (false);
@@ -3841,17 +3841,17 @@ bool scrGetNearestGateway(void)
     return (false);
   }
 
-  UDWORD nearestSoFar = UDWORD_MAX;
-  SDWORD retX = retY = 0;
+  uint32_t nearestSoFar = UINT32_MAX;
+  int32_t retX = retY = 0;
   bool success = false;
   for (GATEWAY* psGateway = psGateways; psGateway; psGateway = psGateway->psNext)
   {
     /* Get gateway midpoint */
-    SDWORD gX = (psGateway->x1 + psGateway->x2) / 2;
-    SDWORD gY = (psGateway->y1 + psGateway->y2) / 2;
+    int32_t gX = (psGateway->x1 + psGateway->x2) / 2;
+    int32_t gY = (psGateway->y1 + psGateway->y2) / 2;
 
     /* Estimate the distance to it */
-    UDWORD dist = dirtySqrt(x, y, gX, gY);
+    uint32_t dist = dirtySqrt(x, y, gX, gY);
 
     /* Is it best we've found? */
     if (dist < nearestSoFar)
@@ -3878,7 +3878,7 @@ bool scrGetNearestGateway(void)
 
 bool scrSetWaterTile(void)
 {
-  UDWORD tileNum;
+  uint32_t tileNum;
 
   if (!stackPopParams(1, VAL_INT, &tileNum))
   {
@@ -3898,7 +3898,7 @@ bool scrSetWaterTile(void)
 
 bool scrSetRubbleTile(void)
 {
-  UDWORD tileNum;
+  uint32_t tileNum;
 
   if (!stackPopParams(1, VAL_INT, &tileNum))
   {
@@ -3918,7 +3918,7 @@ bool scrSetRubbleTile(void)
 
 bool scrSetCampaignNumber(void)
 {
-  UDWORD campaignNumber;
+  uint32_t campaignNumber;
 
   if (!stackPopParams(1, VAL_INT, &campaignNumber))
   {
@@ -3937,7 +3937,7 @@ bool scrGetUnitCount(void) { return true; }
 // has this module if structure is null
 bool scrTestStructureModule(void)
 {
-  SDWORD player, refId;
+  int32_t player, refId;
   STRUCTURE* psStructure;
 
   if (!stackPopParams(3, VAL_INT, &player, ST_STRUCTURE, &psStructure, VAL_INT, &refId))
@@ -3990,8 +3990,8 @@ bool scrForceDamage(void)
   STRUCTURE* psStructure;
   FEATURE* psFeature;
   BASE_OBJECT* psObj;
-  UDWORD damagePercent;
-  UDWORD newVal;
+  uint32_t damagePercent;
+  uint32_t newVal;
 
   /* OK - let's get the vars */
   if (!stackPopParams(2, ST_BASEOBJECT, &psObj, VAL_INT, &damagePercent))
@@ -4022,7 +4022,7 @@ bool scrForceDamage(void)
     case OBJ_STRUCTURE:
       psStructure = (STRUCTURE*)psObj;
       newVal = MAKEINT((divisor * structureBody(psStructure)));
-      psStructure->body = static_cast<UWORD>(newVal);
+      psStructure->body = static_cast<uint16_t>(newVal);
       break;
     case OBJ_FEATURE:
       psFeature = (FEATURE*)psObj;
@@ -4045,9 +4045,9 @@ bool scrForceDamage(void)
 
 bool scrDestroyUnitsInArea(void)
 {
-  SDWORD x1, y1, x2, y2;
-  UDWORD player;
-  UDWORD count = 0;
+  int32_t x1, y1, x2, y2;
+  uint32_t player;
+  uint32_t count = 0;
 
   if (!stackPopParams(5, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2, VAL_INT, &player))
   {
@@ -4142,7 +4142,7 @@ bool structHasModule(STRUCTURE* psStruct)
 bool scrAddTemplate(void)
 {
   DROID_TEMPLATE* psTemplate;
-  UDWORD player;
+  uint32_t player;
 
   if (!stackPopParams(2, ST_TEMPLATE, &psTemplate, VAL_INT, &player))
     return false;
@@ -4167,20 +4167,20 @@ bool scrAddTemplate(void)
 }
 
 // additional structure check
-bool structDoubleCheck(BASE_STATS* psStat, UDWORD xx, UDWORD yy)
+bool structDoubleCheck(BASE_STATS* psStat, uint32_t xx, uint32_t yy)
 {
-  UDWORD x;
+  uint32_t x;
   uint8_t count = 0;
 
   auto psBuilding = (STRUCTURE_STATS*)psStat;
 
-  UDWORD xTL = xx - 1;
-  UDWORD yTL = yy - 1;
-  UDWORD xBR = (xx + psBuilding->baseWidth);
-  UDWORD yBR = (yy + psBuilding->baseBreadth);
+  uint32_t xTL = xx - 1;
+  uint32_t yTL = yy - 1;
+  uint32_t xBR = (xx + psBuilding->baseWidth);
+  uint32_t yBR = (yy + psBuilding->baseBreadth);
   // can you get past it?
 
-  UDWORD y = yTL;	// top
+  uint32_t y = yTL;	// top
   for (x = xTL; x != xBR + 1; x++)
     if (fpathGroundBlockingTile(x, y))
     {
@@ -4220,13 +4220,13 @@ bool structDoubleCheck(BASE_STATS* psStat, UDWORD xx, UDWORD yy)
 // pick a structure location(only used in skirmish game at 27Aug) ajl.
 bool scrPickStructLocation(void)
 {
-  SDWORD* pX,* pY;
-  SDWORD index;
-  UDWORD numIterations = 30;
+  int32_t* pX,* pY;
+  int32_t index;
+  uint32_t numIterations = 30;
   bool found = false;
-  UDWORD incX, incY;
-  SDWORD x = 0, y = 0;
-  UDWORD player;
+  uint32_t incX, incY;
+  int32_t x = 0, y = 0;
+  uint32_t player;
 
   if (!stackPopParams(4, ST_STRUCTURESTAT, &index, VAL_REF | VAL_INT, &pX, VAL_REF | VAL_INT, &pY, VAL_INT, &player))
     return false;
@@ -4238,19 +4238,19 @@ bool scrPickStructLocation(void)
   }
 
   // check for wacky coords.
-  if (*pX < 0 || *pX > static_cast<SDWORD>(mapWidth << TILE_SHIFT) || *pY < 0 || *pY > static_cast<SDWORD>(mapHeight << TILE_SHIFT))
+  if (*pX < 0 || *pX > static_cast<int32_t>(mapWidth << TILE_SHIFT) || *pY < 0 || *pY > static_cast<int32_t>(mapHeight << TILE_SHIFT))
     goto failedstructloc;
 
   STRUCTURE_STATS* psStat = &asStructureStats[index];			// get stat.
-  UDWORD startX = *pX >> TILE_SHIFT;					// change to tile coords.
-  UDWORD startY = *pY >> TILE_SHIFT;
+  uint32_t startX = *pX >> TILE_SHIFT;					// change to tile coords.
+  uint32_t startY = *pY >> TILE_SHIFT;
 
   for (incX = 1, incY = 1; incX < numIterations; incX++, incY++)
   {
     if (!found)
     {			//top
       y = startY - incY;
-      for (x = startX - incX; x < static_cast<SDWORD>(startX + incX); x++)
+      for (x = startX - incX; x < static_cast<int32_t>(startX + incX); x++)
         if (validLocation((BASE_STATS*)psStat, x, y, player, false) && structDoubleCheck((BASE_STATS*)psStat, x, y))
         {
           found = true;
@@ -4261,7 +4261,7 @@ bool scrPickStructLocation(void)
     if (!found)
     {			//right
       x = startX + incX;
-      for (y = startY - incY; y < static_cast<SDWORD>(startY + incY); y++)
+      for (y = startY - incY; y < static_cast<int32_t>(startY + incY); y++)
         if (validLocation((BASE_STATS*)psStat, x, y, player, false) && structDoubleCheck((BASE_STATS*)psStat, x, y))
         {
           found = true;
@@ -4272,7 +4272,7 @@ bool scrPickStructLocation(void)
     if (!found)
     {			//bot
       y = startY + incY;
-      for (x = startX + incX; x > static_cast<SDWORD>(startX - incX); x--)
+      for (x = startX + incX; x > static_cast<int32_t>(startX - incX); x--)
         if (validLocation((BASE_STATS*)psStat, x, y, player, false) && structDoubleCheck((BASE_STATS*)psStat, x, y))
         {
           found = true;
@@ -4283,7 +4283,7 @@ bool scrPickStructLocation(void)
     if (!found)
     {			//left
       x = startX - incX;
-      for (y = startY + incY; y > static_cast<SDWORD>(startY - incY); y--)
+      for (y = startY + incY; y > static_cast<int32_t>(startY - incY); y--)
         if (validLocation((BASE_STATS*)psStat, x, y, player, false) && structDoubleCheck((BASE_STATS*)psStat, x, y))
         {
           found = true;
@@ -4314,7 +4314,7 @@ failedstructloc: if (!stackPushResult(VAL_BOOL,false))		// failed!
 // Sets the transporter entry and exit points for the map
 bool scrSetTransporterExit(void)
 {
-  SDWORD iPlayer, iExitTileX, iExitTileY;
+  int32_t iPlayer, iExitTileX, iExitTileY;
 
   if (!stackPopParams(3, VAL_INT, &iPlayer, VAL_INT, &iExitTileX, VAL_INT, &iExitTileY))
     return false;
@@ -4327,7 +4327,7 @@ bool scrSetTransporterExit(void)
 // Fly transporters in at start of map
 bool scrFlyTransporterIn(void)
 {
-  SDWORD iPlayer, iEntryTileX, iEntryTileY;
+  int32_t iPlayer, iEntryTileX, iEntryTileY;
   bool bTrackTransporter;
 
   if (!stackPopParams(4, VAL_INT, &iPlayer, VAL_INT, &iEntryTileX, VAL_INT, &iEntryTileY, VAL_BOOL, &bTrackTransporter))
@@ -4355,7 +4355,7 @@ bool scrFlyTransporterIn(void)
  */
 bool scrGetGameStatus(void)
 {
-  SDWORD GameChoice;
+  int32_t GameChoice;
 
   if (!stackPopParams(1, VAL_INT, &GameChoice))
     return false;
@@ -4397,7 +4397,7 @@ bool scrGetGameStatus(void)
 //get the colour number used by a player
 bool scrGetPlayerColour(void)
 {
-  SDWORD player;
+  int32_t player;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return false;
@@ -4408,7 +4408,7 @@ bool scrGetPlayerColour(void)
     return false;
   }
 
-  SDWORD colour = getPlayerColour(player);
+  int32_t colour = getPlayerColour(player);
 
   if (!stackPushResult(VAL_INT, colour))
     return false;
@@ -4419,7 +4419,7 @@ bool scrGetPlayerColour(void)
 //set the colour number to use for a player
 bool scrSetPlayerColour(void)
 {
-  SDWORD player, colour;
+  int32_t player, colour;
 
   if (!stackPopParams(2, VAL_INT, &colour, VAL_INT, &player))
     return false;
@@ -4445,7 +4445,7 @@ bool scrSetPlayerColour(void)
 //set all droids in an area to belong to a different player - returns the number of droids changed
 bool scrTakeOverDroidsInArea(void)
 {
-  SDWORD fromPlayer, toPlayer, x1, x2, y1, y2;
+  int32_t fromPlayer, toPlayer, x1, x2, y1, y2;
 
   if (!stackPopParams(6, VAL_INT, &fromPlayer, VAL_INT, &toPlayer, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -4480,7 +4480,7 @@ bool scrTakeOverDroidsInArea(void)
     return false;
   }
 
-  SDWORD numChanged = 0;
+  int32_t numChanged = 0;
   std::vector<DROID*> droidSnapshot(apsDroidLists[fromPlayer].begin(), apsDroidLists[fromPlayer].end());
   for (DROID* psDroid : droidSnapshot)
   {
@@ -4500,7 +4500,7 @@ bool scrTakeOverDroidsInArea(void)
 /*this takes over a single droid and passes a pointer back to the new one*/
 bool scrTakeOverSingleDroid(void)
 {
-  SDWORD playerToGain;
+  int32_t playerToGain;
   DROID* psDroidToTake;
 
   if (!stackPopParams(2, ST_DROID, &psDroidToTake, VAL_INT, &playerToGain))
@@ -4521,7 +4521,7 @@ bool scrTakeOverSingleDroid(void)
   
   DROID* psNewDroid = giftSingleDroid(psDroidToTake, playerToGain);
 
-  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (SDWORD)psNewDroid))
+  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (int32_t)psNewDroid))
     return false;
   return true;
 }
@@ -4530,7 +4530,7 @@ bool scrTakeOverSingleDroid(void)
 // a different player - returns the number of droids changed
 bool scrTakeOverDroidsInAreaExp(void)
 {
-  SDWORD fromPlayer, toPlayer, x1, x2, y1, y2, level, maxUnits;
+  int32_t fromPlayer, toPlayer, x1, x2, y1, y2, level, maxUnits;
 
   if (!stackPopParams(8, VAL_INT, &fromPlayer, VAL_INT, &toPlayer, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2, VAL_INT, &level, VAL_INT,
                       &maxUnits))
@@ -4566,7 +4566,7 @@ bool scrTakeOverDroidsInAreaExp(void)
     return false;
   }
 
-  SDWORD numChanged = 0;
+  int32_t numChanged = 0;
   std::vector<DROID*> droidSnapshot(apsDroidLists[fromPlayer].begin(), apsDroidLists[fromPlayer].end());
   for (DROID* psDroid : droidSnapshot)
   {
@@ -4574,7 +4574,7 @@ bool scrTakeOverDroidsInAreaExp(void)
     if ((psDroid->droidType != DROID_CONSTRUCT) && (psDroid->droidType != DROID_REPAIR) && (psDroid->droidType != DROID_CYBORG_CONSTRUCT) && (psDroid
         ->droidType != DROID_CYBORG_REPAIR) &&
       //			((SDWORD)getDroidLevel(psDroid) <= level) &&
-      (static_cast<SDWORD>(psDroid->numKills) <= level) && psDroid->x >= x1 && psDroid->x <= x2 && psDroid->y >= y1 && psDroid->y <= y2)
+      (static_cast<int32_t>(psDroid->numKills) <= level) && psDroid->x >= x1 && psDroid->x <= x2 && psDroid->y >= y1 && psDroid->y <= y2)
       //give the droid away
       if (giftSingleDroid(psDroid, toPlayer))
         numChanged++;
@@ -4592,7 +4592,7 @@ bool scrTakeOverDroidsInAreaExp(void)
 /*this takes over a single structure and passes a pointer back to the new one*/
 bool scrTakeOverSingleStructure(void)
 {
-  SDWORD playerToGain;
+  int32_t playerToGain;
   STRUCTURE* psStructToTake,* psNewStruct;
 
   if (!stackPopParams(2, ST_STRUCTURE, &psStructToTake, VAL_INT, &playerToGain))
@@ -4611,8 +4611,8 @@ bool scrTakeOverSingleStructure(void)
   }
 
   
-  UDWORD structureInc = psStructToTake->pStructureType->ref - REF_STRUCTURE_START;
-  if (playerToGain == static_cast<SDWORD>(selectedPlayer) && StructIsFactory(psStructToTake) && asStructLimits[playerToGain][structureInc].
+  uint32_t structureInc = psStructToTake->pStructureType->ref - REF_STRUCTURE_START;
+  if (playerToGain == static_cast<int32_t>(selectedPlayer) && StructIsFactory(psStructToTake) && asStructLimits[playerToGain][structureInc].
     currentQuantity >= MAX_FACTORY)
   {
     DebugTrace("scrTakeOverSingleStructure - factory ignored for selectedPlayer\n");
@@ -4627,12 +4627,12 @@ bool scrTakeOverSingleStructure(void)
       if (asStructLimits[playerToGain][structureInc].currentQuantity > asStructLimits[playerToGain][structureInc].limit)
         asStructLimits[playerToGain][structureInc].limit = asStructLimits[playerToGain][structureInc].currentQuantity;
       //for each structure taken - add graphical effect if the selectedPlayer
-      if (playerToGain == static_cast<SDWORD>(selectedPlayer))
+      if (playerToGain == static_cast<int32_t>(selectedPlayer))
         assignSensorTarget((BASE_OBJECT*)psNewStruct);
     }
   }
 
-  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (SDWORD)psNewStruct))
+  if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (int32_t)psNewStruct))
     return false;
   return true;
 }
@@ -4641,7 +4641,7 @@ bool scrTakeOverSingleStructure(void)
 //will not work on factories for the selectedPlayer
 bool scrTakeOverStructsInArea(void)
 {
-  SDWORD fromPlayer, toPlayer, x1, x2, y1, y2;
+  int32_t fromPlayer, toPlayer, x1, x2, y1, y2;
 
   if (!stackPopParams(6, VAL_INT, &fromPlayer, VAL_INT, &toPlayer, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return false;
@@ -4676,7 +4676,7 @@ bool scrTakeOverStructsInArea(void)
     return false;
   }
 
-  SDWORD numChanged = 0;
+  int32_t numChanged = 0;
   std::vector<STRUCTURE*> structSnapshot(apsStructLists[fromPlayer].begin(), apsStructLists[fromPlayer].end());
   for (STRUCTURE* psStruct : structSnapshot)
   {
@@ -4685,8 +4685,8 @@ bool scrTakeOverStructsInArea(void)
     {
       //changed this so allows takeOver is have less than 5 factories
       //don't work on factories for the selectedPlayer
-      UDWORD structureInc = psStruct->pStructureType->ref - REF_STRUCTURE_START;
-      if (toPlayer == static_cast<SDWORD>(selectedPlayer) && StructIsFactory(psStruct) && asStructLimits[toPlayer][structureInc].currentQuantity >=
+      uint32_t structureInc = psStruct->pStructureType->ref - REF_STRUCTURE_START;
+      if (toPlayer == static_cast<int32_t>(selectedPlayer) && StructIsFactory(psStruct) && asStructLimits[toPlayer][structureInc].currentQuantity >=
         MAX_FACTORY)
         DebugTrace("scrTakeOverStructsInArea - factory ignored for selectedPlayer\n");
       else
@@ -4701,7 +4701,7 @@ bool scrTakeOverStructsInArea(void)
           if (asStructLimits[toPlayer][structureInc].currentQuantity > asStructLimits[toPlayer][structureInc].limit)
             asStructLimits[toPlayer][structureInc].limit = asStructLimits[toPlayer][structureInc].currentQuantity;
           //for each structure taken - add graphical effect if the selectedPlayer
-          if (toPlayer == static_cast<SDWORD>(selectedPlayer))
+          if (toPlayer == static_cast<int32_t>(selectedPlayer))
             assignSensorTarget((BASE_OBJECT*)psNewStruct);
         }
       }
@@ -4743,7 +4743,7 @@ bool scrSetPlayCountDown(void)
 //get the number of droids currently onthe map for a player
 bool scrGetDroidCount(void)
 {
-  SDWORD player;
+  int32_t player;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return false;
@@ -4763,7 +4763,7 @@ bool scrGetDroidCount(void)
 // fire a weapon stat at an object
 bool scrFireWeaponAtObj(void)
 {
-  SDWORD wIndex;
+  int32_t wIndex;
   BASE_OBJECT* psTarget;
   WEAPON sWeapon;
 
@@ -4788,7 +4788,7 @@ bool scrFireWeaponAtObj(void)
 // fire a weapon stat at a location
 bool scrFireWeaponAtLoc(void)
 {
-  SDWORD wIndex, x, y;
+  int32_t wIndex, x, y;
   WEAPON sWeapon;
 
   if (!stackPopParams(3, ST_WEAPON, &wIndex, VAL_INT, &x, VAL_INT, &y))
@@ -4807,7 +4807,7 @@ bool scrFireWeaponAtLoc(void)
 bool scrSetDroidKills(void)
 {
   DROID* psDroid;
-  SDWORD kills;
+  int32_t kills;
 
   if (!stackPopParams(2, ST_DROID, &psDroid, VAL_INT, &kills))
     return true;
@@ -4818,7 +4818,7 @@ bool scrSetDroidKills(void)
     return false;
   }
 
-  psDroid->numKills = static_cast<UWORD>(kills);
+  psDroid->numKills = static_cast<uint16_t>(kills);
 
   return true;
 }
@@ -4826,7 +4826,7 @@ bool scrSetDroidKills(void)
 // reset the visibility for a player
 bool scrResetPlayerVisibility(void)
 {
-  SDWORD player;
+  int32_t player;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return false;
@@ -4837,7 +4837,7 @@ bool scrResetPlayerVisibility(void)
     return false;
   }
 
-  for (SDWORD i = 0; i < MAX_PLAYERS; i++)
+  for (int32_t i = 0; i < MAX_PLAYERS; i++)
   {
     if (i == player)
       continue;
@@ -4860,7 +4860,7 @@ bool scrResetPlayerVisibility(void)
 // set the vtol return pos for a player
 bool scrSetVTOLReturnPos(void)
 {
-  SDWORD player, tx, ty;
+  int32_t player, tx, ty;
 
   if (!stackPopParams(3, VAL_INT, &player, VAL_INT, &tx, VAL_INT, &ty))
     return false;

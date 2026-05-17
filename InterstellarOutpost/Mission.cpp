@@ -108,7 +108,7 @@ DROID* apsLimboDroids[MAX_PLAYERS];
 
 
 /**********TEST************/
-static UDWORD addCount = 0;
+static uint32_t addCount = 0;
 
 //#ifdef COVERMOUNT
 //BOOL		DemoStart;
@@ -134,7 +134,7 @@ static uint8_t missionCountDown;
 static uint8_t bPlayCountDown;
 
 //FUNCTIONS**************
-static void addLandingLights(UDWORD x, UDWORD y);
+static void addLandingLights(uint32_t x, uint32_t y);
 static bool startMissionOffClear(char* pGame);
 static bool startMissionOffKeep(char* pGame);
 static bool startMissionCampaignStart(char* pGame);
@@ -162,10 +162,10 @@ static bool intAddMissionTimer(void);
 static void intUpdateTransporterTimer(WIDGET* psWidget, struct W_CONTEXT* psContext);
 static void adjustMissionPower(void);
 static void saveMissionPower(void);
-static UDWORD getHomeLandingX(void);
-static UDWORD getHomeLandingY(void);
+static uint32_t getHomeLandingX(void);
+static uint32_t getHomeLandingY(void);
 void swapMissionPointers(void);
-static void fillTimeDisplay(char* psText, UDWORD time, bool bHours);
+static void fillTimeDisplay(char* psText, uint32_t time, bool bHours);
 static void processPreviousCampDroids(void);
 static bool intAddTransporterTimer(void);
 static void clearCampaignUnits(void);
@@ -178,11 +178,11 @@ bool intAddMissionResult(bool result, bool bPlaySucess);
 bool MissionResUp = false;
 bool ClosingMissionRes = false;
 
-static SDWORD g_iReinforceTime = 0;
+static int32_t g_iReinforceTime = 0;
 static DROID_GROUP* g_CurrentScriptGroup = nullptr;
 
 /* Which campaign are we dealing with? */
-static UDWORD camNumber = 1;
+static uint32_t camNumber = 1;
 
 //static iSprite *pMissionBackDrop; //pointer to backdrop piccy
 
@@ -236,7 +236,7 @@ bool missionLimboExpand(void)
 //mission initialisation game code
 void initMission(void)
 {
-  UDWORD inc;
+  uint32_t inc;
 
   DebugTrace("***Init Mission ***\n");
   //mission.type = MISSION_NONE;
@@ -318,7 +318,7 @@ bool missionShutDown(void)
     //		mapFreeTilesAndStrips();
     //free(aMapLinePoints);
 
-    for (UDWORD inc = 0; inc < MAX_PLAYERS; inc++)
+    for (uint32_t inc = 0; inc < MAX_PLAYERS; inc++)
     {
       apsDroidLists[inc] = std::move(mission.apsDroidLists[inc]);
       mission.apsDroidLists[inc].clear();
@@ -352,7 +352,7 @@ bool missionShutDown(void)
 /*on the PC - sets the countdown played flag*/
 void setMissionCountDown(void)
 {
-  SDWORD timeRemaining = mission.time - (gameTime - mission.startTime);
+  int32_t timeRemaining = mission.time - (gameTime - mission.startTime);
   if (timeRemaining < 0)
     timeRemaining = 0;
 
@@ -554,7 +554,7 @@ bool startMission(LEVEL_TYPE missionType, char* pGame)
 }
 
 // initialise the mission stuff for a save game
-bool startMissionSave(SDWORD missionType)
+bool startMissionSave(int32_t missionType)
 {
   mission.type = missionType;
 
@@ -634,39 +634,39 @@ void addTransporterTimerInterface(void)
 #define OFFSCREEN_HEIGHT	600
 
 /* get offscreen point */
-void missionGetOffScreenPoint(UWORD iX, UWORD iY, UWORD* piOffX, UWORD* piOffY, UWORD* piOffZ)
+void missionGetOffScreenPoint(uint16_t iX, uint16_t iY, uint16_t* piOffX, uint16_t* piOffY, uint16_t* piOffZ)
 {
   //	UDWORD	iMapWidth  = GetWidthOfMap()  << TILE_SHIFT,
   //			iMapHeight = GetHeightOfMap() << TILE_SHIFT;
-  SDWORD iTestX = static_cast<SDWORD>(iX) - OFFSCREEN_RADIUS, iTestY = static_cast<SDWORD>(iY) - OFFSCREEN_RADIUS;
+  int32_t iTestX = static_cast<int32_t>(iX) - OFFSCREEN_RADIUS, iTestY = static_cast<int32_t>(iY) - OFFSCREEN_RADIUS;
 
   if (iTestX > 0)
-    *piOffX = static_cast<UWORD>(iTestX);
+    *piOffX = static_cast<uint16_t>(iTestX);
   else
-    *piOffX = static_cast<UWORD>(static_cast<SDWORD>(iX) - OFFSCREEN_RADIUS);
+    *piOffX = static_cast<uint16_t>(static_cast<int32_t>(iX) - OFFSCREEN_RADIUS);
 
   if (iTestY > 0)
-    *piOffY = static_cast<UWORD>(iTestY);
+    *piOffY = static_cast<uint16_t>(iTestY);
   else
-    *piOffY = static_cast<UWORD>(static_cast<SDWORD>(iY) - OFFSCREEN_RADIUS);
+    *piOffY = static_cast<uint16_t>(static_cast<int32_t>(iY) - OFFSCREEN_RADIUS);
 
-  *piOffZ = static_cast<UWORD>(map_Height(iX, iY) + OFFSCREEN_HEIGHT);
+  *piOffZ = static_cast<uint16_t>(map_Height(iX, iY) + OFFSCREEN_HEIGHT);
 }
 
 #define	EDGE_SIZE	1
 
 /* fly in transporters at start of level */
-void missionFlyTransportersIn(SDWORD iPlayer, bool bTrackTransporter)
+void missionFlyTransportersIn(int32_t iPlayer, bool bTrackTransporter)
 {
-  UWORD iX, iY;
+  uint16_t iX, iY;
   FRACT_D fR;
 
   bTrackingTransporter = bTrackTransporter;
 
-  SDWORD iLandX = getLandingX(iPlayer);
-  SDWORD iLandY = getLandingY(iPlayer);
+  int32_t iLandX = getLandingX(iPlayer);
+  int32_t iLandY = getLandingY(iPlayer);
   missionGetTransporterEntry(iPlayer, &iX, &iY);
-  UWORD iZ = static_cast<UWORD>(map_Height(iX, iY) + OFFSCREEN_HEIGHT);
+  uint16_t iZ = static_cast<uint16_t>(map_Height(iX, iY) + OFFSCREEN_HEIGHT);
 
   //get the droids for the mission
   std::vector<DROID*> snapshot(mission.apsDroidLists[iPlayer].begin(), mission.apsDroidLists[iPlayer].end());
@@ -687,16 +687,16 @@ void missionFlyTransportersIn(SDWORD iPlayer, bool bTrackTransporter)
         psTransporter->z = iZ;
 
         /* set start direction */
-        SDWORD iDx = iLandX - iX;
-        SDWORD iDy = iLandY - iY;
+        int32_t iDx = iLandX - iX;
+        int32_t iDy = iLandY - iY;
 
         fR = static_cast<FRACT_D>(atan2(iDx, iDy));
         if (fR < 0.0)
           fR += static_cast<FRACT_D>(2 * PI);
-        psTransporter->direction = static_cast<UWORD>((RAD_TO_DEG(fR)));
+        psTransporter->direction = static_cast<uint16_t>((RAD_TO_DEG(fR)));
 
         // Camera track requested and it's the selected player.
-        if ((bTrackTransporter == true) && (iPlayer == static_cast<SDWORD>(selectedPlayer)))
+        if ((bTrackTransporter == true) && (iPlayer == static_cast<int32_t>(selectedPlayer)))
         {
           /* deselect all droids */
           selDroidDeselect(selectedPlayer);
@@ -725,7 +725,7 @@ void missionFlyTransportersIn(SDWORD iPlayer, bool bTrackTransporter)
 mission*/
 void saveMissionData(void)
 {
-  UDWORD inc;
+  uint32_t inc;
   DROID* psDroid;
   STRUCTURE* psStructBeingBuilt;
 
@@ -867,7 +867,7 @@ void restoreMissionData(void)
   //flag positions go with structs
 
   //restore the game pointers
-  for (UDWORD inc = 0; inc < MAX_PLAYERS; inc++)
+  for (uint32_t inc = 0; inc < MAX_PLAYERS; inc++)
   {
     apsDroidLists[inc] = std::move(mission.apsDroidLists[inc]);
     mission.apsDroidLists[inc].clear();
@@ -1025,7 +1025,7 @@ void saveMissionLimboData(void)
 //this is called via a script function to place the Limbo droids once the mission has started
 void placeLimboDroids(void)
 {
-  UDWORD droidX, droidY;
+  uint32_t droidX, droidY;
 
   //copy the droids across for the selected Player
   std::vector<DROID*> snapshot(apsLimboDroids[selectedPlayer].begin(), apsLimboDroids[selectedPlayer].end());
@@ -1046,8 +1046,8 @@ void placeLimboDroids(void)
       PICKTILE pickRes = pickHalfATile(&droidX, &droidY,LOOK_FOR_EMPTY_TILE);
       if (pickRes == NO_FREE_TILE)
         Fatal("placeLimboUnits: Unable to find a free location");
-      psDroid->x = static_cast<UWORD>(droidX << TILE_SHIFT);
-      psDroid->y = static_cast<UWORD>(droidY << TILE_SHIFT);
+      psDroid->x = static_cast<uint16_t>(droidX << TILE_SHIFT);
+      psDroid->y = static_cast<uint16_t>(droidY << TILE_SHIFT);
       if (pickRes == HALF_FREE_TILE)
       {
         psDroid->x += TILE_UNITS;
@@ -1359,7 +1359,7 @@ void clearCampaignUnits(void)
 /*This deals with droids at the end of an offworld mission*/
 void processMission()
 {
-  UDWORD droidX, droidY;
+  uint32_t droidX, droidY;
 
   //and the rest on the mission map  - for now?
   std::vector<DROID*> snapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
@@ -1389,8 +1389,8 @@ void processMission()
       PICKTILE pickRes = pickHalfATile(&droidX, &droidY,LOOK_FOR_EMPTY_TILE);
       if (pickRes == NO_FREE_TILE)
         Fatal("processMission: Unable to find a free location");
-      psDroid->x = static_cast<UWORD>(droidX << TILE_SHIFT);
-      psDroid->y = static_cast<UWORD>(droidY << TILE_SHIFT);
+      psDroid->x = static_cast<uint16_t>(droidX << TILE_SHIFT);
+      psDroid->y = static_cast<uint16_t>(droidY << TILE_SHIFT);
       if (pickRes == HALF_FREE_TILE)
       {
         psDroid->x += TILE_UNITS;
@@ -1421,7 +1421,7 @@ void processMission()
 /*This deals with droids at the end of an offworld Limbo mission*/
 void processMissionLimbo(void)
 {
-  UDWORD numDroidsAddedToLimboList = 0;
+  uint32_t numDroidsAddedToLimboList = 0;
 
   //all droids (for selectedPlayer only) are placed into the limbo list
   std::vector<DROID*> snapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
@@ -1464,7 +1464,7 @@ void swapMissionPointers(void)
   psMapTiles = mission.psMapTiles;
   mission.psMapTiles = static_cast<MAPTILE*>(pVoid);
   //swap map sizes
-  UDWORD udwTemp = mapWidth;
+  uint32_t udwTemp = mapWidth;
   mapWidth = mission.mapWidth;
   mission.mapWidth = udwTemp;
   udwTemp = mapHeight;
@@ -1477,9 +1477,9 @@ void swapMissionPointers(void)
   void** ppVoid = (void**)apRLEZones;
   apRLEZones = mission.apRLEZones;
   mission.apRLEZones = (uint8_t**)ppVoid;
-  udwTemp = static_cast<UDWORD>(gwNumZones);
+  udwTemp = static_cast<uint32_t>(gwNumZones);
   gwNumZones = mission.gwNumZones;
-  mission.gwNumZones = static_cast<SDWORD>(udwTemp);
+  mission.gwNumZones = static_cast<int32_t>(udwTemp);
   pVoid = static_cast<void*>(aNumEquiv);
   aNumEquiv = mission.aNumEquiv;
   mission.aNumEquiv = static_cast<uint8_t*>(pVoid);
@@ -1502,7 +1502,7 @@ void swapMissionPointers(void)
   udwTemp = scrollMaxY;
   scrollMaxY = mission.scrollMaxY;
   mission.scrollMaxY = udwTemp;
-  for (UDWORD inc = 0; inc < MAX_PLAYERS; inc++)
+  for (uint32_t inc = 0; inc < MAX_PLAYERS; inc++)
   {
     std::swap(apsDroidLists[inc], mission.apsDroidLists[inc]);
     std::swap(apsStructLists[inc], mission.apsStructLists[inc]);
@@ -1713,9 +1713,9 @@ void resetLimboMission(void)
 void aiUpdateMissionStructure(STRUCTURE* psStructure)
 {
   BASE_STATS* pSubject = nullptr;
-  UDWORD pointsToAdd;
+  uint32_t pointsToAdd;
   PLAYER_RESEARCH* pPlayerRes = asPlayerResList[psStructure->player];
-  UDWORD structureMode = 0;
+  uint32_t structureMode = 0;
   DROID* psNewDroid;
   uint8_t Quantity;
   FACTORY* psFactory;
@@ -1987,10 +1987,10 @@ void missionResetDroids()
   STRUCTURE* psStruct;
   FACTORY* psFactory = nullptr;
   //	UDWORD			mapX, mapY;
-  UDWORD x, y;
+  uint32_t x, y;
   PICKTILE pickRes;
 
-  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
+  for (uint32_t player = 0; player < MAX_PLAYERS; player++)
   {
     std::vector<DROID*> snapshot(apsDroidLists[player].begin(), apsDroidLists[player].end());
     for (DROID* psDroid : snapshot)
@@ -2075,13 +2075,13 @@ void missionResetDroids()
         //use factory DP if one
         if (psFactory->psAssemblyPoint)
         {
-          x = static_cast<UWORD>(psFactory->psAssemblyPoint->coords.x >> TILE_SHIFT);
-          y = static_cast<UWORD>(psFactory->psAssemblyPoint->coords.y >> TILE_SHIFT);
+          x = static_cast<uint16_t>(psFactory->psAssemblyPoint->coords.x >> TILE_SHIFT);
+          y = static_cast<uint16_t>(psFactory->psAssemblyPoint->coords.y >> TILE_SHIFT);
         }
         else
         {
-          x = static_cast<UWORD>(psStruct->x >> TILE_SHIFT);
-          y = static_cast<UWORD>(psStruct->y >> TILE_SHIFT);
+          x = static_cast<uint16_t>(psStruct->x >> TILE_SHIFT);
+          y = static_cast<uint16_t>(psStruct->y >> TILE_SHIFT);
         }
         pickRes = pickHalfATile(&x, &y,LOOK_FOR_EMPTY_TILE);
         if (pickRes == NO_FREE_TILE)
@@ -2091,8 +2091,8 @@ void missionResetDroids()
         }
         else
         {
-          psDroid->x = static_cast<UWORD>(x << TILE_SHIFT);
-          psDroid->y = static_cast<UWORD>(y << TILE_SHIFT);
+          psDroid->x = static_cast<uint16_t>(x << TILE_SHIFT);
+          psDroid->y = static_cast<uint16_t>(y << TILE_SHIFT);
           if (pickRes == HALF_FREE_TILE)
           {
             psDroid->x += TILE_UNITS;
@@ -2114,8 +2114,8 @@ void missionResetDroids()
 						placed = TRUE;
 						break;*/
             //use pickATile again...
-            x = static_cast<UWORD>(psStruct->x >> TILE_SHIFT);
-            y = static_cast<UWORD>(psStruct->y >> TILE_SHIFT);
+            x = static_cast<uint16_t>(psStruct->x >> TILE_SHIFT);
+            y = static_cast<uint16_t>(psStruct->y >> TILE_SHIFT);
             pickRes = pickHalfATile(&x, &y,LOOK_FOR_EMPTY_TILE);
             if (pickRes == NO_FREE_TILE)
             {
@@ -2124,8 +2124,8 @@ void missionResetDroids()
             }
             else
             {
-              psDroid->x = static_cast<UWORD>(x << TILE_SHIFT);
-              psDroid->y = static_cast<UWORD>(y << TILE_SHIFT);
+              psDroid->x = static_cast<uint16_t>(x << TILE_SHIFT);
+              psDroid->y = static_cast<uint16_t>(y << TILE_SHIFT);
               if (pickRes == HALF_FREE_TILE)
               {
                 psDroid->x += TILE_UNITS;
@@ -2168,12 +2168,12 @@ void missionResetDroids()
 
 /*unloads the Transporter passed into the mission at the specified x/y
 goingHome = TRUE when returning from an off World mission*/
-void unloadTransporter(DROID* psTransporter, UDWORD x, UDWORD y, bool goingHome)
+void unloadTransporter(DROID* psTransporter, uint32_t x, uint32_t y, bool goingHome)
 {
   DROID* psNext;
   ObjectList<DROID>* ppCurrentList;
-  UDWORD droidX, droidY;
-  UWORD iX, iY;
+  uint32_t droidX, droidY;
+  uint16_t iX, iY;
   DROID_GROUP* psGroup;
 
   if (goingHome)
@@ -2211,8 +2211,8 @@ void unloadTransporter(DROID* psTransporter, UDWORD x, UDWORD y, bool goingHome)
         swapMissionPointers();
       if (!pickATileGen(&droidX, &droidY,LOOK_FOR_EMPTY_TILE, zonedPAT))
         Fatal("unloadTransporter: Unable to find a valid location");
-      psDroid->x = static_cast<UWORD>(droidX << TILE_SHIFT);
-      psDroid->y = static_cast<UWORD>(droidY << TILE_SHIFT);
+      psDroid->x = static_cast<uint16_t>(droidX << TILE_SHIFT);
+      psDroid->y = static_cast<uint16_t>(droidY << TILE_SHIFT);
       psDroid->z = map_Height(psDroid->x, psDroid->y);
       updateDroidOrientation(psDroid);
       // a commander needs to get it's group back
@@ -2347,8 +2347,8 @@ bool intAddMissionTimer(void)
   sFormInit.style = WFORM_PLAIN;
   sFormInit.width = iV_GetImageWidth(IntImages, IMAGE_MISSION_CLOCK);//TIMER_WIDTH;
   sFormInit.height = iV_GetImageHeight(IntImages, IMAGE_MISSION_CLOCK);//TIMER_HEIGHT;
-  sFormInit.x = static_cast<SWORD>((RADTLX + RADWIDTH - sFormInit.width));
-  sFormInit.y = static_cast<SWORD>(TIMER_Y);
+  sFormInit.x = static_cast<int16_t>((RADTLX + RADWIDTH - sFormInit.width));
+  sFormInit.y = static_cast<int16_t>(TIMER_Y);
   sFormInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_MISSION_CLOCK, IMAGE_MISSION_CLOCK_UP);
   sFormInit.pDisplay = intDisplayMissionClock;
 
@@ -2435,16 +2435,16 @@ bool intAddTransporterTimer(void)
   return true;
 }
 
-void missionSetReinforcementTime(UDWORD iTime) { g_iReinforceTime = iTime; }
+void missionSetReinforcementTime(uint32_t iTime) { g_iReinforceTime = iTime; }
 
-UDWORD missionGetReinforcementTime(void) { return g_iReinforceTime; }
+uint32_t missionGetReinforcementTime(void) { return g_iReinforceTime; }
 
 //fills in a hours(if bHours = TRUE), minutes and seconds display for a given time in 1000th sec
-void fillTimeDisplay(char* psText, UDWORD time, bool bHours)
+void fillTimeDisplay(char* psText, uint32_t time, bool bHours)
 {
-  UDWORD calcTime;
+  uint32_t calcTime;
 
-  UDWORD inc = 0;
+  uint32_t inc = 0;
 
   //this is only for the transporter timer - never have hours!
   if (time == LZ_COMPROMISED_TIME)
@@ -2490,7 +2490,7 @@ void fillTimeDisplay(char* psText, UDWORD time, bool bHours)
 void intUpdateMissionTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
 {
   auto Label = static_cast<W_LABEL*>(psWidget);
-  UDWORD timeElapsed;//, calcTime;
+  uint32_t timeElapsed;//, calcTime;
 
   UNUSEDPARAMETER(psContext);
 
@@ -2512,7 +2512,7 @@ void intUpdateMissionTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
     return;
   }
 
-  SDWORD timeRemaining = mission.time - timeElapsed;
+  int32_t timeRemaining = mission.time - timeElapsed;
   if (timeRemaining < 0)
     timeRemaining = 0;
 
@@ -2571,11 +2571,11 @@ void intUpdateMissionTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
 void intUpdateTransporterTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
 {
   auto Label = static_cast<W_LABEL*>(psWidget);
-  SDWORD timeRemaining;
+  int32_t timeRemaining;
 
   UNUSEDPARAMETER(psContext);
 
-  SDWORD ETA = mission.ETA;
+  int32_t ETA = mission.ETA;
   if (ETA < 0)
     ETA = 0;
 
@@ -2653,7 +2653,7 @@ void intRemoveTransporterTimer(void)
 // ////////////////////////////////////////////////////////////
 // mission result functions for the interface.
 
-void intDisplayMissionBackDrop(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void intDisplayMissionBackDrop(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
   UNUSEDPARAMETER(pColours);
   UNUSEDPARAMETER(yOffset);
@@ -2685,7 +2685,7 @@ static bool _intAddMissionResult(bool result, bool bPlaySuccess)
   W_FORMINIT sFormInit;
   W_LABINIT sLabInit;
   W_BUTINIT sButInit;
-  UDWORD fileSize = 0;
+  uint32_t fileSize = 0;
 
   missionResetInGameState();
 
@@ -2696,8 +2696,8 @@ static bool _intAddMissionResult(bool result, bool bPlaySuccess)
   sFormInit.formID = 0;
   sFormInit.id = IDMISSIONRES_BACKFORM;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>(0 + D_W);
-  sFormInit.y = static_cast<SWORD>(0 + D_H);
+  sFormInit.x = static_cast<int16_t>(0 + D_W);
+  sFormInit.y = static_cast<int16_t>(0 + D_H);
   sFormInit.width = 640;
   sFormInit.height = 480;
   sFormInit.pDisplay = intDisplayMissionBackDrop;
@@ -2872,7 +2872,7 @@ void missionContineButtonPressed(void)
 #endif
 }
 
-void intProcessMissionResult(UDWORD id)
+void intProcessMissionResult(uint32_t id)
 {
     switch (id)
     {
@@ -2895,7 +2895,7 @@ void intProcessMissionResult(UDWORD id)
 
 /*builds a droid back at the home base whilst on a mission - stored in a list made
 available to the transporter interface*/
-DROID* buildMissionDroid(DROID_TEMPLATE* psTempl, UDWORD x, UDWORD y, UDWORD player)
+DROID* buildMissionDroid(DROID_TEMPLATE* psTempl, uint32_t x, uint32_t y, uint32_t player)
 {
   DROID* psNewDroid = buildDroid(psTempl, x << TILE_SHIFT, y << TILE_SHIFT, player, true);
   if (!psNewDroid)
@@ -2938,7 +2938,7 @@ void intCDCancel(void)
 
 //sets up the game to start a new mission
 //BOOL setUpMission(MISSION_TYPE type)
-bool setUpMission(UDWORD type)
+bool setUpMission(uint32_t type)
 {
   //close the interface
   intResetScreen(true);
@@ -3009,7 +3009,7 @@ bool setUpMission(UDWORD type)
 //save the power settings before loading in the new map data
 void saveMissionPower(void)
 {
-  for (UDWORD inc = 0; inc < MAX_PLAYERS; inc++)
+  for (uint32_t inc = 0; inc < MAX_PLAYERS; inc++)
   {
     //mission.asPower[inc].initialPower = asPower[inc]->initialPower;
     mission.asPower[inc].extractedPower = asPower[inc]->extractedPower;
@@ -3020,7 +3020,7 @@ void saveMissionPower(void)
 //add the power from the home base to the current power levels for the mission map
 void adjustMissionPower(void)
 {
-  for (UDWORD inc = 0; inc < MAX_PLAYERS; inc++)
+  for (uint32_t inc = 0; inc < MAX_PLAYERS; inc++)
   {
     //asPower[inc]->initialPower += mission.asPower[inc].initialPower;
     asPower[inc]->extractedPower += mission.asPower[inc].extractedPower;
@@ -3060,7 +3060,7 @@ void resetMissionPauseState(void)
 }
 
 //gets the coords for a no go area
-LANDING_ZONE* getLandingZone(SDWORD i)
+LANDING_ZONE* getLandingZone(int32_t i)
 {
   ASSERT_TEXT((i >= 0) && (i < MAX_NOGO_AREAS), "getLandingZone out of range.");
   return &sLandingZone[i];
@@ -3132,7 +3132,7 @@ void setNoGoArea(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, uint8_t area)
     addLandingLights(getLandingX(area) + 64, getLandingY(area) + 64);
 }
 
-void addLandingLights(UDWORD x, UDWORD y)
+void addLandingLights(uint32_t x, uint32_t y)
 {
   iVector pos;
 
@@ -3185,34 +3185,34 @@ void addLandingLights(UDWORD x, UDWORD y)
 
 /*	checks the x,y passed in are not within the boundary of any Landing Zone
 	x and y in tile coords*/
-bool withinLandingZone(UDWORD x, UDWORD y)
+bool withinLandingZone(uint32_t x, uint32_t y)
 {
   ASSERT_TEXT( x < mapWidth, "withinLandingZone: x coord bigger than mapWidth");
   ASSERT_TEXT( y < mapHeight, "withinLandingZone: y coord bigger than mapHeight");
 
-  for (UDWORD inc = 0; inc < MAX_NOGO_AREAS; inc++)
-    if ((x >= static_cast<UDWORD>(sLandingZone[inc].x1) && x <= static_cast<UDWORD>(sLandingZone[inc].x2)) && (y >= static_cast<UDWORD>(sLandingZone
-      [inc].y1) && y <= static_cast<UDWORD>(sLandingZone[inc].y2)))
+  for (uint32_t inc = 0; inc < MAX_NOGO_AREAS; inc++)
+    if ((x >= static_cast<uint32_t>(sLandingZone[inc].x1) && x <= static_cast<uint32_t>(sLandingZone[inc].x2)) && (y >= static_cast<uint32_t>(sLandingZone
+      [inc].y1) && y <= static_cast<uint32_t>(sLandingZone[inc].y2)))
       return true;
   return false;
 }
 
 //returns the x coord for where the Transporter can land (for player 0)
-UWORD getLandingX(SDWORD iPlayer)
+uint16_t getLandingX(int32_t iPlayer)
 {
   ASSERT_TEXT(iPlayer<MAX_NOGO_AREAS, "getLandingX: player %i out of range");
-  return static_cast<UWORD>((sLandingZone[iPlayer].x1 + (sLandingZone[iPlayer].x2 - sLandingZone[iPlayer].x1) / 2) << TILE_SHIFT);
+  return static_cast<uint16_t>((sLandingZone[iPlayer].x1 + (sLandingZone[iPlayer].x2 - sLandingZone[iPlayer].x1) / 2) << TILE_SHIFT);
 }
 
 //returns the y coord for where the Transporter can land
-UWORD getLandingY(SDWORD iPlayer)
+uint16_t getLandingY(int32_t iPlayer)
 {
   ASSERT_TEXT(iPlayer<MAX_NOGO_AREAS, "getLandingY: player %i out of range");
-  return static_cast<UWORD>((sLandingZone[iPlayer].y1 + (sLandingZone[iPlayer].y2 - sLandingZone[iPlayer].y1) / 2) << TILE_SHIFT);
+  return static_cast<uint16_t>((sLandingZone[iPlayer].y1 + (sLandingZone[iPlayer].y2 - sLandingZone[iPlayer].y1) / 2) << TILE_SHIFT);
 }
 
 //returns the x coord for where the Transporter can land back at home base
-UDWORD getHomeLandingX(void)
+uint32_t getHomeLandingX(void)
 {
   //return ((mission.homeLZ.x1 + (mission.homeLZ.x2 - 
   //	mission.homeLZ.x1)/2) << TILE_SHIFT);
@@ -3220,69 +3220,69 @@ UDWORD getHomeLandingX(void)
 }
 
 //returns the y coord for where the Transporter can land back at home base
-UDWORD getHomeLandingY(void)
+uint32_t getHomeLandingY(void)
 {
   //return ((mission.homeLZ.y1 + (mission.homeLZ.y2 - 
   //	mission.homeLZ.y1)/2) << TILE_SHIFT);
   return (mission.homeLZ_Y >> TILE_SHIFT);
 }
 
-void missionSetTransporterEntry(SDWORD iPlayer, SDWORD iEntryTileX, SDWORD iEntryTileY)
+void missionSetTransporterEntry(int32_t iPlayer, int32_t iEntryTileX, int32_t iEntryTileY)
 {
   ASSERT_TEXT(iPlayer<MAX_PLAYERS, "missionSetTransporterEntry: player %i too high", iPlayer);
 
   if ((iEntryTileX > scrollMinX) && (iEntryTileX < scrollMaxX))
-    mission.iTranspEntryTileX[iPlayer] = static_cast<UWORD>(iEntryTileX);
+    mission.iTranspEntryTileX[iPlayer] = static_cast<uint16_t>(iEntryTileX);
   else
   {
     DebugTrace("missionSetTransporterEntry: entry point x {} outside scroll limits {}->{}\n", iEntryTileX, scrollMinX, scrollMaxX);
-    mission.iTranspEntryTileX[iPlayer] = static_cast<UWORD>(scrollMinX + EDGE_SIZE);
+    mission.iTranspEntryTileX[iPlayer] = static_cast<uint16_t>(scrollMinX + EDGE_SIZE);
   }
 
   if ((iEntryTileY > scrollMinY) && (iEntryTileY < scrollMaxY))
-    mission.iTranspEntryTileY[iPlayer] = static_cast<UWORD>(iEntryTileY);
+    mission.iTranspEntryTileY[iPlayer] = static_cast<uint16_t>(iEntryTileY);
   else
   {
     DebugTrace("missionSetTransporterEntry: entry point y {} outside scroll limits {}->{}\n", iEntryTileY, scrollMinY, scrollMaxY);
-    mission.iTranspEntryTileY[iPlayer] = static_cast<UWORD>(scrollMinY + EDGE_SIZE);
+    mission.iTranspEntryTileY[iPlayer] = static_cast<uint16_t>(scrollMinY + EDGE_SIZE);
   }
 }
 
-void missionSetTransporterExit(SDWORD iPlayer, SDWORD iExitTileX, SDWORD iExitTileY)
+void missionSetTransporterExit(int32_t iPlayer, int32_t iExitTileX, int32_t iExitTileY)
 {
   ASSERT_TEXT(iPlayer<MAX_PLAYERS, "missionSetTransporterExit: player %i too high", iPlayer);
 
   if ((iExitTileX > scrollMinX) && (iExitTileX < scrollMaxX))
-    mission.iTranspExitTileX[iPlayer] = static_cast<UWORD>(iExitTileX);
+    mission.iTranspExitTileX[iPlayer] = static_cast<uint16_t>(iExitTileX);
   else
   {
     DebugTrace("missionSetTransporterExit: entry point x {} outside scroll limits {}->{}\n", iExitTileX, scrollMinX, scrollMaxX);
-    mission.iTranspExitTileX[iPlayer] = static_cast<UWORD>(scrollMinX + EDGE_SIZE);
+    mission.iTranspExitTileX[iPlayer] = static_cast<uint16_t>(scrollMinX + EDGE_SIZE);
   }
 
   if ((iExitTileY > scrollMinY) && (iExitTileY < scrollMaxY))
-    mission.iTranspExitTileY[iPlayer] = static_cast<UWORD>(iExitTileY);
+    mission.iTranspExitTileY[iPlayer] = static_cast<uint16_t>(iExitTileY);
   else
   {
     DebugTrace("missionSetTransporterExit: entry point y {} outside scroll limits {}->{}\n", iExitTileY, scrollMinY, scrollMaxY);
-    mission.iTranspExitTileY[iPlayer] = static_cast<UWORD>(scrollMinY + EDGE_SIZE);
+    mission.iTranspExitTileY[iPlayer] = static_cast<uint16_t>(scrollMinY + EDGE_SIZE);
   }
 }
 
-void missionGetTransporterEntry(SDWORD iPlayer, UWORD* iX, UWORD* iY)
+void missionGetTransporterEntry(int32_t iPlayer, uint16_t* iX, uint16_t* iY)
 {
   ASSERT_TEXT(iPlayer<MAX_PLAYERS, "missionGetTransporterEntry: player %i too high", iPlayer);
 
-  *iX = static_cast<UWORD>(mission.iTranspEntryTileX[iPlayer] << TILE_SHIFT);
-  *iY = static_cast<UWORD>(mission.iTranspEntryTileY[iPlayer] << TILE_SHIFT);
+  *iX = static_cast<uint16_t>(mission.iTranspEntryTileX[iPlayer] << TILE_SHIFT);
+  *iY = static_cast<uint16_t>(mission.iTranspEntryTileY[iPlayer] << TILE_SHIFT);
 }
 
-void missionGetTransporterExit(SDWORD iPlayer, UWORD* iX, UWORD* iY)
+void missionGetTransporterExit(int32_t iPlayer, uint16_t* iX, uint16_t* iY)
 {
   ASSERT_TEXT(iPlayer<MAX_PLAYERS, "missionGetTransporterExit: player %i too high", iPlayer);
 
-  *iX = static_cast<UWORD>(mission.iTranspExitTileX[iPlayer] << TILE_SHIFT);
-  *iY = static_cast<UWORD>(mission.iTranspExitTileY[iPlayer] << TILE_SHIFT);
+  *iX = static_cast<uint16_t>(mission.iTranspExitTileX[iPlayer] << TILE_SHIFT);
+  *iY = static_cast<uint16_t>(mission.iTranspExitTileY[iPlayer] << TILE_SHIFT);
 }
 
 /*update routine for mission details */
@@ -3296,7 +3296,7 @@ void missionTimerUpdate(void)
       //mission.type == LDS_MKEEP || mission.type == LDS_MKEEP_LIMBO || 
       //mission.type == LDS_MCLEAR || mission.type == LDS_BETWEEN))
       //check if time is up
-      if (static_cast<SDWORD>(gameTime - mission.startTime) > mission.time)
+      if (static_cast<int32_t>(gameTime - mission.startTime) > mission.time)
         //the script can call the end game cos have failed!
         eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_MISSION_TIME));
 }
@@ -3412,7 +3412,7 @@ void setPlayCountDown(uint8_t set) { bPlayCountDown = set; }
 bool getPlayCountDown(void) { return bPlayCountDown; }
 
 //checks to see if the player has any droids (except Transporters left)
-bool missionDroidsRemaining(UDWORD player)
+bool missionDroidsRemaining(uint32_t player)
 {
   bool bDroidsRemaining = false;
   for (DROID* psDroid : apsDroidLists[player])
@@ -3499,13 +3499,13 @@ void resetMissionWidgets(void)
   }
 }
 
-void setCampaignNumber(UDWORD number)
+void setCampaignNumber(uint32_t number)
 {
   ASSERT_TEXT(number<4,"Campaign Number too high!");
   camNumber = number;
 }
 
-UDWORD getCampaignNumber(void) { return (camNumber); }
+uint32_t getCampaignNumber(void) { return (camNumber); }
 
 /*deals with any selectedPlayer's transporters that are flying in when the 
 mission ends. bOffWorld is TRUE if the Mission is currenly offWorld*/

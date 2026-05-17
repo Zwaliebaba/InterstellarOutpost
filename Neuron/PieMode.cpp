@@ -11,9 +11,9 @@
 #include "Renderer.h"
 #include "tex.h"
 
-static SDWORD d3dActive = 0;
+static int32_t d3dActive = 0;
 
-bool pie_Initialize(SDWORD mode)
+bool pie_Initialize(int32_t mode)
 {
   pie_InitMaths();
   pie_TexInit();
@@ -78,7 +78,7 @@ void pie_GlobalRenderEnd()
   }
 }
 
-UDWORD pie_GetResScalingFactor()
+uint32_t pie_GetResScalingFactor()
 {
   // The game world is authored against a 640-wide base resolution, so the
   // scale factor is simply the width expressed as a percentage of 640.

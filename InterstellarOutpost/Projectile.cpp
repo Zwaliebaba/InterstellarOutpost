@@ -54,7 +54,7 @@ BASE_OBJECT* g_pProjLastAttacker;
 
 extern bool godMode;
 
-static UDWORD establishTargetRadius(BASE_OBJECT* psTarget);
+static uint32_t establishTargetRadius(BASE_OBJECT* psTarget);
 static void proj_InFlightDirectFunc(PROJ_OBJECT* psObj);
 static void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj);
 static void proj_ImpactFunc(PROJ_OBJECT* psObj);
@@ -63,7 +63,7 @@ static void proj_PostImpactFunc(PROJ_OBJECT* psObj);
 static void proj_MachineGunInFlightFunc(PROJ_OBJECT* psObj);
 
 static void proj_checkBurnDamage(const std::vector<BASE_OBJECT*>& apsList, PROJ_OBJECT* psProj, FIRE_BOX* pFireBox);
-static bool objectDamage(BASE_OBJECT* psObj, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass);
+static bool objectDamage(BASE_OBJECT* psObj, uint32_t damage, uint32_t weaponClass, uint32_t weaponSubClass);
 
 bool gfxVisible(PROJ_OBJECT* psObj)
 {
@@ -171,16 +171,16 @@ void proj_UpdateKills(PROJ_OBJECT* psObj)
   }
 }
 
-bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player, UDWORD tarX, UDWORD tarY, UDWORD tarZ, BASE_OBJECT* psTarget,
+bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player, uint32_t tarX, uint32_t tarY, uint32_t tarZ, BASE_OBJECT* psTarget,
                          bool bVisible)
 {
   PROJ_OBJECT* psObj;
-  SDWORD tarHeight, srcHeight, iMinSq;
-  SDWORD altChange, dx, dy, dz, iVelSq, iVel;
+  int32_t tarHeight, srcHeight, iMinSq;
+  int32_t altChange, dx, dy, dz, iVelSq, iVel;
   FRACT_D fR, fA, fS, fT, fC;			// 52.12 fixed point on PSX, float on PC.
   iVector muzzle;
-  SDWORD iRadSq, iPitchLow, iPitchHigh, iTemp;
-  UDWORD heightVariance;
+  int32_t iRadSq, iPitchLow, iPitchHigh, iTemp;
+  uint32_t heightVariance;
   WEAPON_STATS* psWeapStats = &asWeaponStats[psWeap->nStat];
 
   
@@ -192,9 +192,9 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   {
     // if there isn't an attacker just start at the target position
     // NB this is for the script function to fire the las sats
-    muzzle.x = static_cast<SDWORD>(tarX);
-    muzzle.y = static_cast<SDWORD>(tarY);
-    muzzle.z = static_cast<SDWORD>(tarZ);
+    muzzle.x = static_cast<int32_t>(tarX);
+    muzzle.y = static_cast<int32_t>(tarY);
+    muzzle.z = static_cast<int32_t>(tarZ);
   }
   else if (psAttacker->type == OBJ_DROID)
   {
@@ -217,9 +217,9 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   psObj->type = OBJ_BULLET;
   psObj->state = PROJ_INFLIGHT;
   psObj->psWStats = &asWeaponStats[psWeap->nStat];
-  psObj->x = static_cast<UWORD>(muzzle.x);
-  psObj->y = static_cast<UWORD>(muzzle.y);
-  psObj->z = static_cast<UWORD>(muzzle.z);
+  psObj->x = static_cast<uint16_t>(muzzle.x);
+  psObj->y = static_cast<uint16_t>(muzzle.y);
+  psObj->z = static_cast<uint16_t>(muzzle.z);
   psObj->startX = muzzle.x;
   psObj->startY = muzzle.y;
   psObj->tarX = tarX;
@@ -231,7 +231,7 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   psObj->player = static_cast<uint8_t>(player);
   psObj->bVisible = false;
   psObj->airTarget = static_cast<uint8_t>(((psTarget != nullptr) && (psTarget->type == OBJ_DROID) && (vtolDroid((DROID*)psTarget))) || ((psTarget ==
-    nullptr) && (static_cast<SDWORD>(tarZ) > map_Height(tarX, tarY))));
+    nullptr) && (static_cast<int32_t>(tarZ) > map_Height(tarX, tarY))));
 
   if (psTarget)
   {
@@ -255,7 +255,7 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   else
   {
     //		tarHeight = map_Height(tarX,tarY);
-    tarHeight = static_cast<SDWORD>(tarZ);
+    tarHeight = static_cast<int32_t>(tarZ);
     scoreUpdateVar(WD_SHOTS_OFF_TARGET);
   }
 
@@ -265,8 +265,8 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   psObj->srcHeight = srcHeight;
   psObj->altChange = altChange;
 
-  dx = static_cast<SDWORD>(psObj->tarX) - muzzle.x;
-  dy = static_cast<SDWORD>(psObj->tarY) - muzzle.y;
+  dx = static_cast<int32_t>(psObj->tarX) - muzzle.x;
+  dy = static_cast<int32_t>(psObj->tarY) - muzzle.y;
   dz = tarHeight - muzzle.z;
 
   /* roll never set */
@@ -275,19 +275,19 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   fR = static_cast<FRACT_D>(atan2(dx, dy));
   if (fR < 0.0)
     fR += static_cast<FRACT_D>(2 * PI);
-  psObj->direction = static_cast<UWORD>((RAD_TO_DEG(fR)));
+  psObj->direction = static_cast<uint16_t>((RAD_TO_DEG(fR)));
 
   /* get target distance */
   iRadSq = dx * dx + dy * dy + dz * dz;
   fR = sqrt(iRadSq);
-  iMinSq = static_cast<SDWORD>(psWeapStats->minRange * psWeapStats->minRange);
+  iMinSq = static_cast<int32_t>(psWeapStats->minRange * psWeapStats->minRange);
 
   if (proj_Direct(psObj->psWStats) || (!proj_Direct(psWeapStats) && (iRadSq <= iMinSq)))
   {
     fR = static_cast<FRACT_D>(atan2(dz, fR));
     if (fR < 0.0)
       fR += static_cast<FRACT_D>(2 * PI);
-    psObj->pitch = static_cast<SWORD>((RAD_TO_DEG(fR)));
+    psObj->pitch = static_cast<int16_t>((RAD_TO_DEG(fR)));
 
     //	DBPRINTF(("dx=%d dy=%d dir=%d\n",dx,dy,psObj->direction);
     //DBPRINTF(("direct- pitch=%d direction=%d\n",psObj->pitch,psObj->direction);
@@ -349,9 +349,9 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
 
       /* chooselow pitch unless -ve */
       if (iPitchLow > 0)
-        psObj->pitch = static_cast<SWORD>(iPitchLow);
+        psObj->pitch = static_cast<int16_t>(iPitchLow);
       else
-        psObj->pitch = static_cast<SWORD>(iPitchHigh);
+        psObj->pitch = static_cast<int16_t>(iPitchHigh);
     }
 
     /* if droid set muzzle pitch */
@@ -414,9 +414,9 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
 void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
 {
   WEAPON_STATS* psStats;
-  SDWORD timeSoFar;
-  SDWORD dx, dy, dz, iX, iY, dist, xdiff, ydiff;
-  SDWORD rad;
+  int32_t timeSoFar;
+  int32_t dx, dy, dz, iX, iY, dist, xdiff, ydiff;
+  int32_t rad;
   iVector pos;
 
   
@@ -450,15 +450,15 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
   /* If it's homing and it has a target (not a miss)... */
   if (psStats->movementModel == MM_HOMINGDIRECT && psObj->psDest)
   {
-    dx = static_cast<SDWORD>(psObj->psDest->x) - static_cast<SDWORD>(psObj->startX);
-    dy = static_cast<SDWORD>(psObj->psDest->y) - static_cast<SDWORD>(psObj->startY);
-    dz = static_cast<SDWORD>(psObj->psDest->z) - static_cast<SDWORD>(psObj->srcHeight);
+    dx = static_cast<int32_t>(psObj->psDest->x) - static_cast<int32_t>(psObj->startX);
+    dy = static_cast<int32_t>(psObj->psDest->y) - static_cast<int32_t>(psObj->startY);
+    dz = static_cast<int32_t>(psObj->psDest->z) - static_cast<int32_t>(psObj->srcHeight);
   }
   else
   {
-    dx = static_cast<SDWORD>(psObj->tarX) - static_cast<SDWORD>(psObj->startX);
-    dy = static_cast<SDWORD>(psObj->tarY) - static_cast<SDWORD>(psObj->startY);
-    dz = static_cast<SDWORD>(psObj->srcHeight + psObj->altChange) - static_cast<SDWORD>(psObj->srcHeight);
+    dx = static_cast<int32_t>(psObj->tarX) - static_cast<int32_t>(psObj->startX);
+    dy = static_cast<int32_t>(psObj->tarY) - static_cast<int32_t>(psObj->startY);
+    dz = static_cast<int32_t>(psObj->srcHeight + psObj->altChange) - static_cast<int32_t>(psObj->srcHeight);
   }
 
   /*
@@ -467,7 +467,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
   */
 
   //	rad = fastRoot(dx,dy);
-  rad = static_cast<SDWORD>(iSQRT(dx*dx + dy*dy));
+  rad = static_cast<int32_t>(iSQRT(dx*dx + dy*dy));
 
   if (rad == 0)
     rad = 1;
@@ -486,10 +486,10 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
     DebugTrace("**** projectile off map - removed ****\n");
     return;
   }
-  psObj->x = static_cast<UWORD>(iX);
-  psObj->y = static_cast<UWORD>(iY);
+  psObj->x = static_cast<uint16_t>(iX);
+  psObj->y = static_cast<uint16_t>(iY);
 
-  psObj->z = static_cast<UWORD>(psObj->srcHeight + (dist * dz / rad));
+  psObj->z = static_cast<uint16_t>(psObj->srcHeight + (dist * dz / rad));
 
   if (psStats->weaponSubClass == WSC_FLAME)
   {
@@ -543,12 +543,12 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
   /* See if effect has finished */
   if ((psStats->movementModel == MM_HOMINGDIRECT) && psObj->psDest)
   {
-    xdiff = static_cast<SDWORD>(psObj->x) - static_cast<SDWORD>(psObj->psDest->x);
-    ydiff = static_cast<SDWORD>(psObj->y) - static_cast<SDWORD>(psObj->psDest->y);
-    if ((xdiff * xdiff + ydiff * ydiff) < (static_cast<SDWORD>(psObj->targetRadius) * static_cast<SDWORD>(psObj->targetRadius)))
+    xdiff = static_cast<int32_t>(psObj->x) - static_cast<int32_t>(psObj->psDest->x);
+    ydiff = static_cast<int32_t>(psObj->y) - static_cast<int32_t>(psObj->psDest->y);
+    if ((xdiff * xdiff + ydiff * ydiff) < (static_cast<int32_t>(psObj->targetRadius) * static_cast<int32_t>(psObj->targetRadius)))
       psObj->state = PROJ_IMPACT;
   }
-  else if (dist > (rad - static_cast<SDWORD>(psObj->targetRadius)))
+  else if (dist > (rad - static_cast<int32_t>(psObj->targetRadius)))
     /* It's damage time */
     //		psObj->x = psObj->tarX;		// leave it there, but use tarX and tarY for damage
     //		psObj->y = psObj->tarY;
@@ -578,7 +578,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
 void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
 {
   WEAPON_STATS* psStats;
-  SDWORD iTime, iRad, iDist, dx, dy, dz, iX, iY;
+  int32_t iTime, iRad, iDist, dx, dy, dz, iX, iY;
   iVector pos;
   FRACT fVVert;
   bool bOver = false;
@@ -588,8 +588,8 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   
   iTime = gameTime - psObj->born;
 
-  dx = static_cast<SDWORD>(psObj->tarX) - static_cast<SDWORD>(psObj->startX);
-  dy = static_cast<SDWORD>(psObj->tarY) - static_cast<SDWORD>(psObj->startY);
+  dx = static_cast<int32_t>(psObj->tarX) - static_cast<int32_t>(psObj->startX);
+  dy = static_cast<int32_t>(psObj->tarY) - static_cast<int32_t>(psObj->startY);
 
   iRad = fastRoot(dx, dy);
 
@@ -607,16 +607,16 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
     DebugTrace("**** projectile off map - removed ****\n");
     return;
   }
-  psObj->x = static_cast<UWORD>(iX);
-  psObj->y = static_cast<UWORD>(iY);
+  psObj->x = static_cast<uint16_t>(iX);
+  psObj->y = static_cast<uint16_t>(iY);
 
   dz = (psObj->vZ - (iTime * ACC_GRAVITY / GAME_TICKS_PER_SEC / 2)) * iTime / GAME_TICKS_PER_SEC;
-  psObj->z = static_cast<UWORD>(psObj->srcHeight + dz);
+  psObj->z = static_cast<uint16_t>(psObj->srcHeight + dz);
 
   //DBPRINTF(("missile: dist=%d time=%d x=%d y=%d z=%d vxy=%d\n",iDist,iTime,psObj->x,psObj->y,psObj->z,psObj->vXY);
 
   fVVert = MAKEFRACT(psObj->vZ - (iTime*ACC_GRAVITY/GAME_TICKS_PER_SEC));
-  psObj->pitch = static_cast<SWORD>((RAD_TO_DEG(atan2(fVVert, psObj->vXY))));
+  psObj->pitch = static_cast<int16_t>((RAD_TO_DEG(atan2(fVVert, psObj->vXY))));
 
   if (psStats->weaponSubClass == WSC_FLAME)
   {
@@ -666,7 +666,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
 	*/
 
   /* See if effect has finished */
-  if (iDist > (iRad - static_cast<SDWORD>(psObj->targetRadius)))
+  if (iDist > (iRad - static_cast<int32_t>(psObj->targetRadius)))
   {
     pos.x = psObj->x;
     pos.z = psObj->y;
@@ -675,7 +675,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
     /* It's damage time */
     //		psObj->x = psObj->tarX;		 // leave it where it is, but use tarX, tarY for damage
     //		psObj->y = psObj->tarY;
-    psObj->z = static_cast<UWORD>(pos.y + 8);//map_Height(psObj->x,psObj->y) + 8;	// bring up the impact explosion
+    psObj->z = static_cast<uint16_t>(pos.y + 8);//map_Height(psObj->x,psObj->y) + 8;	// bring up the impact explosion
     psObj->state = PROJ_IMPACT;
     bOver = true;
   }
@@ -710,13 +710,13 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
 void proj_ImpactFunc(PROJ_OBJECT* psObj)
 {
   WEAPON_STATS* psStats;
-  SDWORD i, iAudioImpactID;
-  UDWORD dice;
-  SDWORD tarX0, tarY0, tarX1, tarY1;
-  SDWORD radSquared, xDiff, yDiff;
+  int32_t i, iAudioImpactID;
+  uint32_t dice;
+  int32_t tarX0, tarY0, tarX1, tarY1;
+  int32_t radSquared, xDiff, yDiff;
   bool bKilled;//,bMultiTemp;
   iVector position, scatter;
-  UDWORD damage;	//optimisation - were all being calculated twice on PC
+  uint32_t damage;	//optimisation - were all being calculated twice on PC
 
   
   psStats = psObj->psWStats;
@@ -951,9 +951,9 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       /***********************************************************/
       /*  MIGHT WANT TO CHANGE THIS                              */
       /***********************************************************/
-      if ((psObj->psDest->type == OBJ_STRUCTURE) || (psObj->psDest->type == OBJ_FEATURE) || ((static_cast<SDWORD>(psObj->psDest->x) >= static_cast<
-        SDWORD>(psObj->x) - TILE_UNITS) && (static_cast<SDWORD>(psObj->psDest->x) <= static_cast<SDWORD>(psObj->x) + TILE_UNITS) && (static_cast<
-        SDWORD>(psObj->psDest->y) >= static_cast<SDWORD>(psObj->y) - TILE_UNITS) && (static_cast<SDWORD>(psObj->psDest->y) <= static_cast<SDWORD>(
+      if ((psObj->psDest->type == OBJ_STRUCTURE) || (psObj->psDest->type == OBJ_FEATURE) || ((static_cast<int32_t>(psObj->psDest->x) >= static_cast<
+        int32_t>(psObj->x) - TILE_UNITS) && (static_cast<int32_t>(psObj->psDest->x) <= static_cast<int32_t>(psObj->x) + TILE_UNITS) && (static_cast<
+        int32_t>(psObj->psDest->y) >= static_cast<int32_t>(psObj->y) - TILE_UNITS) && (static_cast<int32_t>(psObj->psDest->y) <= static_cast<int32_t>(
         psObj->y) + TILE_UNITS)))
       {
         damage = calcDamage(weaponDamage(psStats, psObj->player), psStats->weaponEffect, psObj->psDest);
@@ -1060,10 +1060,10 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
     psObj->born = gameTime;
 
     /* Work out the bounding box for the blast radius */
-    tarX0 = static_cast<SDWORD>(psObj->x) - static_cast<SDWORD>(psStats->radius);
-    tarY0 = static_cast<SDWORD>(psObj->y) - static_cast<SDWORD>(psStats->radius);
-    tarX1 = static_cast<SDWORD>(psObj->x) + static_cast<SDWORD>(psStats->radius);
-    tarY1 = static_cast<SDWORD>(psObj->y) + static_cast<SDWORD>(psStats->radius);
+    tarX0 = static_cast<int32_t>(psObj->x) - static_cast<int32_t>(psStats->radius);
+    tarY0 = static_cast<int32_t>(psObj->y) - static_cast<int32_t>(psStats->radius);
+    tarX1 = static_cast<int32_t>(psObj->x) + static_cast<int32_t>(psStats->radius);
+    tarY1 = static_cast<int32_t>(psObj->y) + static_cast<int32_t>(psStats->radius);
 
     /* Store the radius squared */
     radSquared = psStats->radius * psStats->radius;
@@ -1079,8 +1079,8 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
           continue;
 
         /* see if psCurrD is hit (don't hit main target twice) */
-        if (((BASE_OBJECT*)psCurrD != psObj->psDest) && (static_cast<SDWORD>(psCurrD->x) >= tarX0) && (static_cast<SDWORD>(psCurrD->x) <= tarX1) && (
-          static_cast<SDWORD>(psCurrD->y) >= tarY0) && (static_cast<SDWORD>(psCurrD->y) <= tarY1))
+        if (((BASE_OBJECT*)psCurrD != psObj->psDest) && (static_cast<int32_t>(psCurrD->x) >= tarX0) && (static_cast<int32_t>(psCurrD->x) <= tarX1) && (
+          static_cast<int32_t>(psCurrD->y) >= tarY0) && (static_cast<int32_t>(psCurrD->y) <= tarY1))
         {
           /* Within the bounding box, now check the radius */
           xDiff = psCurrD->x - psObj->x;
@@ -1120,8 +1120,8 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       for (STRUCTURE* psCurrS : structSnapshot)
       {
         /* see if psCurrS is hit (don't hit main target twice) */
-        if (((BASE_OBJECT*)psCurrS != psObj->psDest) && (static_cast<SDWORD>(psCurrS->x) >= tarX0) && (static_cast<SDWORD>(psCurrS->x) <= tarX1) && (
-          static_cast<SDWORD>(psCurrS->y) >= tarY0) && (static_cast<SDWORD>(psCurrS->y) <= tarY1))
+        if (((BASE_OBJECT*)psCurrS != psObj->psDest) && (static_cast<int32_t>(psCurrS->x) >= tarX0) && (static_cast<int32_t>(psCurrS->x) <= tarX1) && (
+          static_cast<int32_t>(psCurrS->y) >= tarY0) && (static_cast<int32_t>(psCurrS->y) <= tarY1))
         {
           /* Within the bounding box, now check the radius */
           xDiff = psCurrS->x - psObj->x;
@@ -1166,8 +1166,8 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       if (!psCurrF->psStats->damageable)
         continue;
       /* see if psCurrS is hit (don't hit main target twice) */
-      if (((BASE_OBJECT*)psCurrF != psObj->psDest) && (static_cast<SDWORD>(psCurrF->x) >= tarX0) && (static_cast<SDWORD>(psCurrF->x) <= tarX1) && (
-        static_cast<SDWORD>(psCurrF->y) >= tarY0) && (static_cast<SDWORD>(psCurrF->y) <= tarY1))
+      if (((BASE_OBJECT*)psCurrF != psObj->psDest) && (static_cast<int32_t>(psCurrF->x) >= tarX0) && (static_cast<int32_t>(psCurrF->x) <= tarX1) && (
+        static_cast<int32_t>(psCurrF->y) >= tarY0) && (static_cast<int32_t>(psCurrF->y) <= tarY1))
       {
         /* Within the bounding box, now check the radius */
         xDiff = psCurrF->x - psObj->x;
@@ -1208,16 +1208,16 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
 void proj_PostImpactFunc(PROJ_OBJECT* psObj)
 {
   WEAPON_STATS* psStats;
-  SDWORD i, age;
+  int32_t i, age;
   FIRE_BOX flame;
 
   
   psStats = psObj->psWStats;
   
-  age = static_cast<SDWORD>(gameTime) - static_cast<SDWORD>(psObj->born);
+  age = static_cast<int32_t>(gameTime) - static_cast<int32_t>(psObj->born);
 
   /* Time to finish postimpact effect? */
-  if (age > static_cast<SDWORD>(psStats->radiusLife) && age > static_cast<SDWORD>(psStats->incenTime))
+  if (age > static_cast<int32_t>(psStats->radiusLife) && age > static_cast<int32_t>(psStats->incenTime))
   {
     if (hashTable_RemoveElement(g_pProjObjTable, psObj, (int)psObj, UNUSED_KEY) == false)
       DebugTrace("proj_PostImpactFunc: couldn't remove projectile from table\n");
@@ -1230,11 +1230,11 @@ void proj_PostImpactFunc(PROJ_OBJECT* psObj)
     /* See if anything is in the fire and burn it */
 
     /* Calculate the fire's bounding box */
-    flame.x1 = static_cast<SWORD>(psObj->x - psStats->incenRadius);
-    flame.y1 = static_cast<SWORD>(psObj->y - psStats->incenRadius);
-    flame.x2 = static_cast<SWORD>(psObj->x + psStats->incenRadius);
-    flame.y2 = static_cast<SWORD>(psObj->y + psStats->incenRadius);
-    flame.rad = static_cast<SWORD>(psStats->incenRadius * psStats->incenRadius);
+    flame.x1 = static_cast<int16_t>(psObj->x - psStats->incenRadius);
+    flame.y1 = static_cast<int16_t>(psObj->y - psStats->incenRadius);
+    flame.x2 = static_cast<int16_t>(psObj->x + psStats->incenRadius);
+    flame.y2 = static_cast<int16_t>(psObj->y + psStats->incenRadius);
+    flame.rad = static_cast<int16_t>(psStats->incenRadius * psStats->incenRadius);
 
     for (i = 0; i < MAX_PLAYERS; i++)
       /* Don't damage your own droids - unrealistic, but better */
@@ -1291,10 +1291,10 @@ void proj_UpdateAll(void)
 
 void proj_checkBurnDamage(const std::vector<BASE_OBJECT*>& apsList, PROJ_OBJECT* psProj, FIRE_BOX* pFireBox)
 {
-  SDWORD xDiff, yDiff;
+  int32_t xDiff, yDiff;
   WEAPON_STATS* psStats;
-  UDWORD damageSoFar;
-  SDWORD damageToDo;
+  uint32_t damageSoFar;
+  int32_t damageToDo;
   bool bKilled;
   //	BOOL			bMultiTemp;
 
@@ -1309,8 +1309,8 @@ void proj_checkBurnDamage(const std::vector<BASE_OBJECT*>& apsList, PROJ_OBJECT*
       continue;
 
     /* see if psCurr is hit (don't hit main target twice) */
-    if ((static_cast<SDWORD>(psCurr->x) >= pFireBox->x1) && (static_cast<SDWORD>(psCurr->x) <= pFireBox->x2) && (static_cast<SDWORD>(psCurr->y) >=
-      pFireBox->y1) && (static_cast<SDWORD>(psCurr->y) <= pFireBox->y2))
+    if ((static_cast<int32_t>(psCurr->x) >= pFireBox->x1) && (static_cast<int32_t>(psCurr->x) <= pFireBox->x2) && (static_cast<int32_t>(psCurr->y) >=
+      pFireBox->y1) && (static_cast<int32_t>(psCurr->y) <= pFireBox->y2))
     {
       /* Within the bounding box, now check the radius */
       xDiff = psCurr->x - psProj->x;
@@ -1333,7 +1333,7 @@ void proj_checkBurnDamage(const std::vector<BASE_OBJECT*>& apsList, PROJ_OBJECT*
           damageSoFar = (gameTime - psCurr->burnStart)
               //* psStats->incenDamage
               * weaponIncenDamage(psStats, psProj->player) / GAME_TICKS_PER_SEC;
-          damageToDo = static_cast<SDWORD>(damageSoFar) - static_cast<SDWORD>(psCurr->burnDamage);
+          damageToDo = static_cast<int32_t>(damageSoFar) - static_cast<int32_t>(psCurr->burnDamage);
           if (damageToDo > 0)
           {
             DBP1(("Burn damage of %d to object %d, player %d\n", damageToDo, psCurr->id, psCurr->player));
@@ -1396,16 +1396,16 @@ bool proj_Direct(WEAPON_STATS* psStats)
 }
 
 // return the maximum range for a weapon
-SDWORD proj_GetLongRange(WEAPON_STATS* psStats, SDWORD dz)
+int32_t proj_GetLongRange(WEAPON_STATS* psStats, int32_t dz)
 {
   dz;
-  return static_cast<SDWORD>(psStats->longRange);
+  return static_cast<int32_t>(psStats->longRange);
 }
 
 
-UDWORD establishTargetRadius(BASE_OBJECT* psTarget)
+uint32_t establishTargetRadius(BASE_OBJECT* psTarget)
 {
-  UDWORD radius;
+  uint32_t radius;
   STRUCTURE* psStructure;
   FEATURE* psFeat;
 
@@ -1434,9 +1434,9 @@ UDWORD establishTargetRadius(BASE_OBJECT* psTarget)
 
 /*the damage depends on the weapon effect and the target propulsion type or 
 structure strength*/
-UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* psTarget)
+uint32_t calcDamage(uint32_t baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* psTarget)
 {
-  UDWORD damage;
+  uint32_t damage;
 
   //default value
   damage = baseDamage;
@@ -1451,9 +1451,9 @@ UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* ps
 
 #if(0)
 	{
-		UDWORD Mod;
-		UDWORD PropType=  (( STRUCTURE *)psTarget)->pStructureType->strength;
-		UDWORD damage1;
+		uint32_t Mod;
+		uint32_t PropType=  (( STRUCTURE *)psTarget)->pStructureType->strength;
+		uint32_t damage1;
 
 		Mod=asStructStrengthModifier[weaponEffect][PropType];
 
@@ -1475,9 +1475,9 @@ UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* ps
 
 #if(0)
 	{
-		UDWORD Mod;
-		UDWORD PropType=	  (&asPropulsionStats[((DROID *)psTarget)->asBits[COMP_PROPULSION].nStat])->propulsionType;
-		UDWORD damage1;
+		uint32_t Mod;
+		uint32_t PropType=	  (&asPropulsionStats[((DROID *)psTarget)->asBits[COMP_PROPULSION].nStat])->propulsionType;
+		uint32_t damage1;
 
 		Mod=asWeaponModifier[weaponEffect][PropType];
 
@@ -1492,7 +1492,7 @@ UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* ps
   return damage;
 }
 
-bool objectDamage(BASE_OBJECT* psObj, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass)
+bool objectDamage(BASE_OBJECT* psObj, uint32_t damage, uint32_t weaponClass, uint32_t weaponSubClass)
 {
   switch (psObj->type)
   {

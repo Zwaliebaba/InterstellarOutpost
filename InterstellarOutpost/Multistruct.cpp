@@ -18,7 +18,7 @@
 
 // ////////////////////////////////////////////////////////////////////////////
 // External Variables
-extern UDWORD objID;					// unique ID creation thing..
+extern uint32_t objID;					// unique ID creation thing..
 
 // ////////////////////////////////////////////////////////////////////////////
 // Local Functions
@@ -42,7 +42,7 @@ bool recvLasSat(NETMSG* pMsg);
 bool sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid)
 {
   NETMSG msg;
-  UDWORD zero = 0;
+  uint32_t zero = 0;
   NetAdd(msg, 0, ((uint8_t)psDroid->player));			//player
   NetAdd(msg, 1, psDroid->psTarStats->ref);	//id of thing to build
   NetAdd(msg, 5, psDroid->orderX);					// x 
@@ -68,11 +68,11 @@ bool sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid)
 bool recvBuildStarted(NETMSG* pMsg)
 {
   //UDWORD			targetId,order,droidId,structId,x,z,y,structStat,player;
-  UDWORD targetId, order, droidId, structId, structStat;
-  UWORD x, z, y, player;
+  uint32_t targetId, order, droidId, structId, structStat;
+  uint16_t x, z, y, player;
   STRUCTURE_STATS* psStats;
   DROID* psDroid;
-  UDWORD typeindex, actionX, actionY;
+  uint32_t typeindex, actionX, actionY;
 
   player = pMsg->body[0];					// decode message.
   NetGet(pMsg, 1, structStat);
@@ -142,10 +142,10 @@ bool SendBuildFinished(STRUCTURE* psStruct)
 // ////////////////////////////////////////////////////////////////////////////
 bool recvBuildFinished(NETMSG* m)
 {
-  UDWORD strId;//,i;
+  uint32_t strId;//,i;
   STRUCTURE* psStr;
-  UWORD x, y, z;
-  UDWORD type, typeindex;
+  uint16_t x, y, z;
+  uint32_t type, typeindex;
   uint8_t player;
 
   NetGet(m, 0, strId);									// get the struct id.
@@ -220,7 +220,7 @@ bool SendDemolishFinished(STRUCTURE* psStruct, DROID* psDroid)
   NetAdd(m, 0, psStruct->id);
   NetAdd(m, 4, psDroid->id);
 
-  m.size = 2 * sizeof(UDWORD);
+  m.size = 2 * sizeof(uint32_t);
   m.type = NET_DEMOLISH;
   return (NETbcast(&m,false));
 }
@@ -228,7 +228,7 @@ bool SendDemolishFinished(STRUCTURE* psStruct, DROID* psDroid)
 bool recvDemolishFinished(NETMSG* m)
 {
   STRUCTURE* psStruct;
-  UDWORD s, d;
+  uint32_t s, d;
   DROID* psDroid;
 
   NetGet(m, 0, s);
@@ -255,7 +255,7 @@ bool SendDestroyStructure(STRUCTURE* s)
   technologyGiveAway(s);
 
   NetAdd(m, 0, s->id);									// struct to destroy
-  m.size = sizeof(UDWORD);
+  m.size = sizeof(uint32_t);
   m.type = NET_STRUCTDEST;
   return (NETbcast(&m,false));
 }
@@ -264,7 +264,7 @@ bool SendDestroyStructure(STRUCTURE* s)
 // acknowledge the destruction of a structure, from another player.
 bool recvDestroyStructure(NETMSG* m)
 {
-  UDWORD s;
+  uint32_t s;
   STRUCTURE* psStr;
 
   NetGet(m, 0, s);								// struct to destory
@@ -307,7 +307,7 @@ bool recvLasSat(NETMSG* pMsg)
   BASE_OBJECT* psObj;
   uint8_t player, targetplayer;
   STRUCTURE* psStruct;
-  UDWORD id, tid;
+  uint32_t id, tid;
 
   NetGet(pMsg, 0, player);
   NetGet(pMsg, 1, id);

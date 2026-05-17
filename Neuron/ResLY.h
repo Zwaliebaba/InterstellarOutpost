@@ -17,7 +17,7 @@ extern char aResDir[FILE_MAXCHAR];
 extern char aCurrResDir[FILE_MAXCHAR];
 
 /* Set the current input buffer for the lexer - used by resLoad */
-void resSetInputBuffer(uint8_t* pBuffer, UDWORD size);
+void resSetInputBuffer(uint8_t* pBuffer, uint32_t size);
 
 /* Give access to the line number and current text for error messages */
 void resGetErrorData(int* pLine, char** ppText);

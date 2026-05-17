@@ -33,10 +33,10 @@ enum _groupids
 };
 
 // Get values from a base object
-bool scrBaseObjGet(UDWORD index);
+bool scrBaseObjGet(uint32_t index);
 
 // Set values from a base object
-bool scrBaseObjSet(UDWORD index);
+bool scrBaseObjSet(uint32_t index);
 
 // convert a base object to a droid if it is the right type
 bool scrObjToDroid(void);
@@ -48,11 +48,11 @@ bool scrObjToStructure(void);
 bool scrObjToFeature(void);
 
 // Get values from a group
-bool scrGroupObjGet(UDWORD index);
+bool scrGroupObjGet(uint32_t index);
 
 // default value save routine
-bool scrValDefSave(INTERP_TYPE type, UDWORD data, uint8_t* pBuffer, UDWORD* pSize);
+bool scrValDefSave(INTERP_TYPE type, uint32_t data, uint8_t* pBuffer, uint32_t* pSize);
 
 // default value load routine
-bool scrValDefLoad(SDWORD version, INTERP_TYPE type, uint8_t* pBuffer, UDWORD size, UDWORD* pData);
+bool scrValDefLoad(int32_t version, INTERP_TYPE type, uint8_t* pBuffer, uint32_t size, uint32_t* pData);
 

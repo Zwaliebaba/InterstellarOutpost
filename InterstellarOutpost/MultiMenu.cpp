@@ -33,11 +33,11 @@
 W_SCREEN* psRScreen;			// requester stuff.
 
 extern IMAGEFILE* FrontImages;
-extern void displayMultiBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+extern void displayMultiBut(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 bool MultiMenuUp = false;
 bool ClosingMultiMenu = false;
-static UDWORD context;
+static uint32_t context;
 
 #define MULTIMENU_FORM_X		10 + D_W
 #define MULTIMENU_FORM_Y		23 + D_H
@@ -106,7 +106,7 @@ static bool giftsUp[MAX_PLAYERS] = {true};		//gift buttons for player are up.
 // enumerates maps in the gamedesc file.
 // returns only maps that are valid the right 'type'
 
-bool enumerateMultiMaps(char* found, UDWORD* players, bool first, uint8_t camToUse)
+bool enumerateMultiMaps(char* found, uint32_t* players, bool first, uint8_t camToUse)
 {
   static LEVEL_DATASET* lev;
   uint8_t cam;
@@ -181,11 +181,11 @@ bool enumerateMultiMaps(char* found, UDWORD* players, bool first, uint8_t camToU
 
 // ////////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////////////////////////
-void displayRequestOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayRequestOption(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
-  UDWORD count;
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y;
+  uint32_t count;
   char butString[255];
   UNUSEDPARAMETER(pColours);
 
@@ -210,10 +210,10 @@ void displayRequestOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWO
 // ////////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////////////////////////
 
-void displayCamTypeBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayCamTypeBut(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y;
   //	UDWORD	count;
   UNUSEDPARAMETER(pColours);
 
@@ -221,16 +221,16 @@ void displayCamTypeBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   pie_DrawText((const char*)&(psWidget->UserData), x + 2, y + 12);
 }
 
-void addMultiRequest(const char* ToFindb, UDWORD mode, uint8_t mapCam)
+void addMultiRequest(const char* ToFindb, uint32_t mode, uint8_t mapCam)
 {
   W_FORMINIT sFormInit;
   W_BUTINIT sButInit;
-  UDWORD players, numButtons, butPerForm, i;
+  uint32_t players, numButtons, butPerForm, i;
   WIN32_FIND_DATAA found;
   HANDLE dir;
   char ToFind[255], sTemp[64];
   static char tips[40][MAX_STR_SIZE];
-  UDWORD count;
+  uint32_t count;
 
   numButtons = 0;
 
@@ -270,8 +270,8 @@ void addMultiRequest(const char* ToFindb, UDWORD mode, uint8_t mapCam)
   sFormInit.formID = 0;
   sFormInit.id = M_REQUEST;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>((M_REQUEST_X + D_W));
-  sFormInit.y = static_cast<SWORD>((M_REQUEST_Y + D_H));
+  sFormInit.x = static_cast<int16_t>((M_REQUEST_X + D_W));
+  sFormInit.y = static_cast<int16_t>((M_REQUEST_Y + D_H));
   sFormInit.width = M_REQUEST_W;
   sFormInit.height = M_REQUEST_H;
   sFormInit.disableChildren = true;
@@ -363,11 +363,11 @@ void addMultiRequest(const char* ToFindb, UDWORD mode, uint8_t mapCam)
 
       /* Update the init struct for the next button */
       sButInit.id += 1;
-      sButInit.x = static_cast<SWORD>(sButInit.x + (R_BUT_W + 4));
+      sButInit.x = static_cast<int16_t>(sButInit.x + (R_BUT_W + 4));
       if (sButInit.x + R_BUT_W + 2 > M_REQUEST_W)
       {
         sButInit.x = 17;
-        sButInit.y = static_cast<SWORD>(sButInit.y + R_BUT_H + 4);
+        sButInit.y = static_cast<int16_t>(sButInit.y + R_BUT_H + 4);
       }
       if (sButInit.y + R_BUT_H + 4 > M_REQUEST_H)
       {
@@ -395,11 +395,11 @@ void addMultiRequest(const char* ToFindb, UDWORD mode, uint8_t mapCam)
         widgAddButton(psRScreen, &sButInit);
 
         sButInit.id += 1;
-        sButInit.x = static_cast<SWORD>(sButInit.x + (R_BUT_W + 4));
+        sButInit.x = static_cast<int16_t>(sButInit.x + (R_BUT_W + 4));
         if (sButInit.x + R_BUT_W + 2 > M_REQUEST_W)
         {
           sButInit.x = 17;
-          sButInit.y = static_cast<SWORD>(sButInit.y + R_BUT_H + 4);
+          sButInit.y = static_cast<int16_t>(sButInit.y + R_BUT_H + 4);
         }
         if (sButInit.y + R_BUT_H + 4 > M_REQUEST_H)
         {
@@ -457,7 +457,7 @@ void closeMultiRequester()
   widgReleaseScreen(psRScreen);		// move this to the frontend shutdown...
 }
 
-bool runMultiRequester(UDWORD id, UDWORD* mode, char* chosen, UDWORD* chosenValue)
+bool runMultiRequester(uint32_t id, uint32_t* mode, char* chosen, uint32_t* chosenValue)
 {
   if (id == M_REQUEST_CLOSE)							// close
   {
@@ -474,7 +474,7 @@ bool runMultiRequester(UDWORD id, UDWORD* mode, char* chosen, UDWORD* chosenValu
     //			strcpy(chosen, strrchr(chosen,')')+1  );	
     //		}
 
-    *chosenValue = (UDWORD)((W_BUTTON*)widgGetFromID(psRScreen, id))->pUserData;
+    *chosenValue = (uint32_t)((W_BUTTON*)widgGetFromID(psRScreen, id))->pUserData;
     closeMultiRequester();
     *mode = context;
     return true;
@@ -503,7 +503,7 @@ bool runMultiRequester(UDWORD id, UDWORD* mode, char* chosen, UDWORD* chosenValu
 
 // Display Functions 
 
-void displayExtraGubbins(UDWORD height)
+void displayExtraGubbins(uint32_t height)
 {
   char str[128];
 
@@ -544,12 +544,12 @@ void displayExtraGubbins(UDWORD height)
 #endif
 }
 
-void displayMultiPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayMultiPlayer(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
   char str[128];
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
-  UDWORD player;
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y;
+  uint32_t player;
   iVector Rotation, Position;
 
   UNUSEDPARAMETER(pColours);
@@ -667,9 +667,9 @@ void displayMultiPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 // ////////////////////////////////////////////////////////////////////////////
 // alliance display funcs
 
-void displayAllianceState(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayAllianceState(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD a, b, c, player;
+  uint32_t a, b, c, player;
 
   player = psWidget->UserData;  // Use UserData field for player index
   switch (alliances[selectedPlayer][player])
@@ -702,9 +702,9 @@ void displayAllianceState(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWO
   psWidget->pUserData = (void*)player;
 }
 
-void displayChannelState(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayChannelState(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD a, b, c, player;
+  uint32_t a, b, c, player;
 
   player = psWidget->UserData;  // Use UserData field for player index
   switch (openchannels[player])
@@ -728,9 +728,9 @@ void displayChannelState(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
 
 // ////////////////////////////////////////////////////////////////////////////
 
-void addMultiPlayer(UDWORD player, UDWORD pos)
+void addMultiPlayer(uint32_t player, uint32_t pos)
 {
-  UDWORD y, id;
+  uint32_t y, id;
   W_BUTINIT sButInit;
   W_FORMINIT sFormInit;
   y = MULTIMENU_PLAYER_H * (pos + 1);					// this is the top of the pos.
@@ -828,7 +828,7 @@ bool intAddMultiMenu(void)
 {
   W_FORMINIT sFormInit;
   W_BUTINIT sButInit;
-  UDWORD i, pos = 0, formHeight = 0;
+  uint32_t i, pos = 0, formHeight = 0;
 
   //check for already open.
   if (widgGetFromID(psWScreen,MULTIMENU_FORM))
@@ -851,10 +851,10 @@ bool intAddMultiMenu(void)
   sFormInit.formID = 0;
   sFormInit.id = MULTIMENU_FORM;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>((MULTIMENU_FORM_X));
-  sFormInit.y = static_cast<SWORD>((MULTIMENU_FORM_Y));
+  sFormInit.x = static_cast<int16_t>((MULTIMENU_FORM_X));
+  sFormInit.y = static_cast<int16_t>((MULTIMENU_FORM_Y));
   sFormInit.width = MULTIMENU_FORM_W;
-  sFormInit.height = static_cast<UWORD>(formHeight);			//MULTIMENU_FORM_H;
+  sFormInit.height = static_cast<uint16_t>(formHeight);			//MULTIMENU_FORM_H;
   sFormInit.pDisplay = intOpenPlainForm;
   sFormInit.disableChildren = true;
 
@@ -965,7 +965,7 @@ bool intCheckAllianceValid(uint8_t player1, uint8_t player2)
 
 // ////////////////////////////////////////////////////////////////////////////
 // process clicks made by user.
-void intProcessMultiMenu(UDWORD id)
+void intProcessMultiMenu(uint32_t id)
 {
   uint8_t i;
 

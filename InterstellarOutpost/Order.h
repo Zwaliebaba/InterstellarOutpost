@@ -134,10 +134,10 @@ void orderDroid(DROID* psDroid, DROID_ORDER order);
 bool orderState(DROID* psDroid, DROID_ORDER order);
 
 /* Give a droid an order with a location target */
-void orderDroidLoc(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y);
+void orderDroidLoc(DROID* psDroid, DROID_ORDER order, uint32_t x, uint32_t y);
 
 /* Get the state of a droid order with a location */
-bool orderStateLoc(DROID* psDroid, DROID_ORDER order, UDWORD* pX, UDWORD* pY);
+bool orderStateLoc(DROID* psDroid, DROID_ORDER order, uint32_t* pX, uint32_t* pY);
 
 /* Give a droid an order with an object target */
 void orderDroidObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj);
@@ -146,25 +146,25 @@ void orderDroidObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj);
 bool orderStateObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT** ppsObj);
 
 /* Give a droid an order with a location and a stat */
-void orderDroidStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, UDWORD x, UDWORD y);
+void orderDroidStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, uint32_t x, uint32_t y);
 
 /* Get the state of a droid order with a location and a stat */
-bool orderStateStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS** ppsStats, UDWORD* pX, UDWORD* pY);
+bool orderStateStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS** ppsStats, uint32_t* pX, uint32_t* pY);
 
 /* Give a droid an order with a location and a stat */
-void orderDroidStatsTwoLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2);
+void orderDroidStatsTwoLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2);
 
 /* Give selected droids an order with a location target */
-void orderSelectedLoc(UDWORD player, UDWORD x, UDWORD y);
-void orderSelectedLocAdd(UDWORD player, UDWORD x, UDWORD y, bool add);
+void orderSelectedLoc(uint32_t player, uint32_t x, uint32_t y);
+void orderSelectedLocAdd(uint32_t player, uint32_t x, uint32_t y, bool add);
 
 /* Give selected droids a new waypoint to add to move*/
 //extern void orderSelectedWaypoint(UDWORD player, UDWORD x, UDWORD y);
 //extern BOOL orderAddWayPoint(DROID *psDroid ,UDWORD dX,UDWORD dY);
 
 /* Give selected droids an order with an object target */
-void orderSelectedObj(UDWORD player, BASE_OBJECT* psObj);
-void orderSelectedObjAdd(UDWORD player, BASE_OBJECT* psObj, bool add);
+void orderSelectedObj(uint32_t player, BASE_OBJECT* psObj);
+void orderSelectedObjAdd(uint32_t player, BASE_OBJECT* psObj, bool add);
 
 // add an order to a droids order list
 void orderDroidAdd(DROID* psDroid, struct DROID_ORDER_DATA* psOrder);
@@ -172,13 +172,13 @@ void orderDroidAdd(DROID* psDroid, struct DROID_ORDER_DATA* psOrder);
 bool orderDroidList(DROID* psDroid);
 
 /* order all selected droids with a location and a stat */
-void orderSelectedStatsLoc(UDWORD player, DROID_ORDER order, BASE_STATS* psStats, UDWORD x, UDWORD y, bool add);
+void orderSelectedStatsLoc(uint32_t player, DROID_ORDER order, BASE_STATS* psStats, uint32_t x, uint32_t y, bool add);
 
 /* add an order with a location and a stat to the droids order list*/
-void orderDroidStatsLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, UDWORD x, UDWORD y);
+void orderDroidStatsLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, uint32_t x, uint32_t y);
 
 /* order all selected droids with two a locations and a stat */
-void orderSelectedStatsTwoLoc(UDWORD player, DROID_ORDER order, BASE_STATS* psStats, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2, bool add);
+void orderSelectedStatsTwoLoc(uint32_t player, DROID_ORDER order, BASE_STATS* psStats, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2, bool add);
 
 // see if a droid supports a secondary order
 bool secondarySupported(DROID* psDroid, SECONDARY_ORDER sec);
@@ -193,10 +193,10 @@ bool secondarySetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE Stat
 void secondaryCheckDamageLevel(DROID* psDroid);
 
 // make all the members of a numeric group have the same secondary states
-void secondarySetAverageGroupState(UDWORD player, UDWORD group);
+void secondarySetAverageGroupState(uint32_t player, uint32_t group);
 
 // do a moral check for a player
-void orderMoralCheck(UDWORD player);
+void orderMoralCheck(uint32_t player);
 
 // do a moral check for a group
 void orderGroupMoralCheck(struct DROID_GROUP* psGroup);
@@ -216,8 +216,8 @@ bool setFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE S
 bool getFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE* pState);
 
 //lasSat structure can select a target
-void orderStructureObj(UDWORD player, BASE_OBJECT* psObj);
+void orderStructureObj(uint32_t player, BASE_OBJECT* psObj);
 
-void orderDroidStatsTwoLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2);
+void orderDroidStatsTwoLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2);
 
 #endif

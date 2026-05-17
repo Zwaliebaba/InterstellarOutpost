@@ -35,7 +35,7 @@
 #define VERSION_STRING	"VER 1.10"
 
 extern void intUpdateOptionText(WIDGET* psWidget, struct W_CONTEXT* psContext);
-static void displayTextAt270(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+static void displayTextAt270(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 static void startSinglePlayerMenu(void);
 
 int StartWithGame = 1;	// New game starts in Cam 1.
@@ -80,8 +80,8 @@ bool startGameOptions2Menu(void);
 void removeTopForm(void);
 void removeBottomForm(void);
 void removeBackdrop(void);
-void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, char* txt, UDWORD attachID, bool* State);
-static void displayBigSlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void addText(int FontID, uint32_t FormID, uint32_t id, uint32_t PosX, uint32_t PosY, char* txt, uint32_t attachID, bool* State);
+static void displayBigSlider(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 // Returns TRUE if escape key pressed on PC or close button pressed on Playstation.
 //
@@ -183,7 +183,7 @@ bool startTitleMenu(void)
 
 bool runTitleMenu(void)
 {
-  UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
+  uint32_t id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
   switch (id)
   {
@@ -253,7 +253,7 @@ void frontEndNewGame(void)
 
 bool runSinglePlayerMenu(void)
 {
-  UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets
+  uint32_t id = widgRunScreen(psWScreen);						// Run the current set of widgets
 
   switch (id)
   {
@@ -308,7 +308,7 @@ bool startMultiPlayerMenu(void)
 
 bool runMultiPlayerMenu(void)
 {
-  UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
+  uint32_t id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
   {
     case FRONTEND_HOST:
@@ -377,7 +377,7 @@ bool startOptionsMenu(void)
 
 bool runOptionsMenu(void)
 {
-  UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
+  uint32_t id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
   {
     case FRONTEND_GAMEOPTIONS:
@@ -484,7 +484,7 @@ bool startGameOptions2Menu(void)
 
 bool runGameOptions2Menu(void)
 {
-  UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
+  uint32_t id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
   {
     case FRONTEND_SSHAKE:
@@ -613,8 +613,8 @@ bool startGameOptionsMenu(void)
               FRONTEND_MUSIC);
 
   // colour stuff	
-  UDWORD w = iV_GetImageWidth(FrontImages, IMAGE_PLAYER0);
-  UDWORD h = iV_GetImageHeight(FrontImages, IMAGE_PLAYER0);
+  uint32_t w = iV_GetImageWidth(FrontImages, IMAGE_PLAYER0);
+  uint32_t h = iV_GetImageHeight(FrontImages, IMAGE_PLAYER0);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P0, FRONTEND_POS7M + (0 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER0,
               IMAGE_PLAYERX,true);
   //	addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P1, FRONTEND_POS6M-(3*(w+4)),FRONTEND_POS6Y,w,h,0,IMAGE_PLAYER1	,IMAGE_HI34,TRUE);
@@ -642,7 +642,7 @@ bool startGameOptionsMenu(void)
 
 bool runGameOptionsMenu(void)
 {
-  UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
+  uint32_t id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
   {
     case FRONTEND_SCROLLSPEED:
@@ -759,8 +759,8 @@ void addBackdrop(void)
   sFormInit.formID = 0;
   sFormInit.id = FRONTEND_BACKDROP;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>((DISP_WIDTH() - HIDDEN_FRONTEND_WIDTH) / 2);
-  sFormInit.y = static_cast<SWORD>((DISP_HEIGHT - HIDDEN_FRONTEND_HEIGHT) / 2);
+  sFormInit.x = static_cast<int16_t>((DISP_WIDTH() - HIDDEN_FRONTEND_WIDTH) / 2);
+  sFormInit.y = static_cast<int16_t>((DISP_HEIGHT - HIDDEN_FRONTEND_HEIGHT) / 2);
   sFormInit.width = HIDDEN_FRONTEND_WIDTH - 1;
   sFormInit.height = HIDDEN_FRONTEND_HEIGHT - 1;
   sFormInit.pDisplay = displayTitleBitmap;
@@ -834,7 +834,7 @@ void addTopForm(void)
 void removeTopForm(void) { widgDelete(psWScreen, FRONTEND_TOPFORM); }
 
 // ////////////////////////////////////////////////////////////////////////////
-void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, bool bAlign, bool bGrey)
+void addTextButton(uint32_t id, uint32_t PosX, uint32_t PosY, const char* txt, bool bAlign, bool bGrey)
 {
   W_BUTINIT sButInit;
   memset(&sButInit, 0, sizeof(W_BUTINIT));
@@ -868,7 +868,7 @@ void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, bool bA
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDWORD pos, UDWORD attachID)
+void addFESlider(uint32_t id, uint32_t parent, uint32_t x, uint32_t y, uint32_t stops, uint32_t pos, uint32_t attachID)
 {
   W_SLDINIT sSldInit;
   attachID;
@@ -891,7 +891,7 @@ void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDW
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt)
+void addSideText(uint32_t id, uint32_t PosX, uint32_t PosY, const char* txt)
 {
   W_LABINIT sLabInit;
   memset(&sLabInit, 0, sizeof(W_LABINIT));
@@ -908,7 +908,7 @@ void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt)
   widgAddLabel(psWScreen, &sLabInit);
 }
 
-void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, char* txt, UDWORD attachID, bool* State)
+void addText(int FontID, uint32_t FormID, uint32_t id, uint32_t PosX, uint32_t PosY, char* txt, uint32_t attachID, bool* State)
 {
   W_LABINIT sLabInit;
 
@@ -933,7 +933,7 @@ void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, cha
 // drawing functions
 
 // show a background piccy
-void displayTitleBitmap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayTitleBitmap(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
   char sTmp[128];
 
@@ -951,7 +951,7 @@ void displayTitleBitmap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 
 // ////////////////////////////////////////////////////////////////////////////
 // show warzone logo
-void displayLogo(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayLogo(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
   UNUSEDPARAMETER(pColours);
   iV_DrawTransImage(FrontImages, IMAGE_FE_LOGO, xOffset + psWidget->x, yOffset + psWidget->y);
@@ -959,9 +959,9 @@ void displayLogo(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColo
 
 // ////////////////////////////////////////////////////////////////////////////
 // show a text option.
-void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayTextOption(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  SDWORD fx;
+  int32_t fx;
   bool hilight = false;
   bool greyOut = (bool)psWidget->pUserData;			// if option is unavailable.
 
@@ -972,8 +972,8 @@ void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   if (widgGetMouseOver(psWScreen) == psBut->id)					// if mouse is over text then hilight. 
     hilight = true;
 
-  SDWORD fw = iV_GetTextWidth(psBut->pText);
-  SDWORD fy = yOffset + psWidget->y + (psWidget->height - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
+  int32_t fw = iV_GetTextWidth(psBut->pText);
+  int32_t fy = yOffset + psWidget->y + (psWidget->height - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
 
   if (psWidget->style & WBUT_TXTCENTRE)							//check for centering, calculate offset.
     fx = xOffset + psWidget->x + ((psWidget->width - fw) / 2);
@@ -994,9 +994,9 @@ void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 }
 
 // show text written on its side.
-void displayTextAt270(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayTextAt270(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  SDWORD fx, fy;
+  int32_t fx, fy;
   UNUSEDPARAMETER(pColours);
   UNUSEDPARAMETER(yOffset);
 
@@ -1013,23 +1013,23 @@ void displayTextAt270(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
 
 // ////////////////////////////////////////////////////////////////////////////
 // show, well have a guess..
-static void displayBigSlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+static void displayBigSlider(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
   auto Slider = static_cast<W_SLIDER*>(psWidget);
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
-  SWORD sx;
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y;
+  int16_t sx;
   UNUSEDPARAMETER(pColours);
 
   iV_DrawTransImage(IntImages, IMAGE_SLIDER_BIG, x + STAT_SLD_OX, y + STAT_SLD_OY);			// draw bdrop
 
-  sx = static_cast<SWORD>((Slider->width - 3 - Slider->barSize) * Slider->pos / Slider->numStops);	// determine pos.
+  sx = static_cast<int16_t>((Slider->width - 3 - Slider->barSize) * Slider->pos / Slider->numStops);	// determine pos.
   iV_DrawTransImage(IntImages, IMAGE_SLIDER_BIGBUT, x + 3 + sx, y + 3);								//draw amount
 }
 
 // Placed here to avoid automatic inlining in InGameOp.c by the Playstation compiler.
 //
-bool addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style)
+bool addIGTextButton(uint32_t id, uint16_t y, uint32_t StringID, uint32_t Style)
 {
   W_BUTINIT sButInit = {};
 

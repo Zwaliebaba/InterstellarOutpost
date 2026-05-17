@@ -6,7 +6,7 @@
 /* macros
  */
 
-using HASHFUNC = UDWORD(*)(int iKey1, int iKey2);
+using HASHFUNC = uint32_t(*)(int iKey1, int iKey2);
 using HASHFREEFUNC = void(*)(void* psElement);
 
 /* structs
@@ -26,17 +26,17 @@ struct HASHTABLE
   HASHNODE* psNextNode;
   HASHFUNC pHashFunc;
   HASHFREEFUNC pFreeFunc;
-  UDWORD udwTableSize;
-  UDWORD udwElements;
-  UDWORD udwExtElements;
-  UDWORD udwElementSize;
-  UDWORD sdwCurIndex;
+  uint32_t udwTableSize;
+  uint32_t udwElements;
+  uint32_t udwExtElements;
+  uint32_t udwElementSize;
+  uint32_t sdwCurIndex;
 };
 
 /* functions
  */
 
-bool hashTable_Create(HASHTABLE** ppsTable, UDWORD udwTableSize, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize);
+bool hashTable_Create(HASHTABLE** ppsTable, uint32_t udwTableSize, uint32_t udwInitElements, uint32_t udwExtElements, uint32_t udwElementSize);
 void hashTable_Destroy(HASHTABLE* psTable);
 void hashTable_Clear(HASHTABLE* psTable);
 

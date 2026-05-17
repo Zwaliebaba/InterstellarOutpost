@@ -18,7 +18,7 @@ static IDirect3DDevice9* GetDevice(void)
 
 /* Create a D3D9 texture */
 bool surfCreate(IDirect3DTexture9** ppTexture,
-                UDWORD width, UDWORD height,
+                uint32_t width, uint32_t height,
                 D3DFORMAT format,
                 bool bColourKey)
 {
@@ -110,14 +110,14 @@ bool surfLoadFromSurface(IDirect3DTexture9* pDest, IDirect3DTexture9* pSrc)
   }
 
   /* Copy row by row - surfaces must share the same dimensions and format */
-  UDWORD copyHeight = (srcDesc.Height < destDesc.Height) ? srcDesc.Height : destDesc.Height;
-  UDWORD rowBytes   = (srcDesc.Width  < destDesc.Width)  ? srcDesc.Width  : destDesc.Width;
+  uint32_t copyHeight = (srcDesc.Height < destDesc.Height) ? srcDesc.Height : destDesc.Height;
+  uint32_t rowBytes   = (srcDesc.Width  < destDesc.Width)  ? srcDesc.Width  : destDesc.Width;
   rowBytes *= 4; /* D3DFMT_A8R8G8B8 = 4 bytes per pixel */
 
   const uint8_t* pSrcRow  = static_cast<const uint8_t*>(srcLocked.pBits);
   uint8_t*       pDestRow = static_cast<uint8_t*>(destLocked.pBits);
 
-  for (UDWORD y = 0; y < copyHeight; y++)
+  for (uint32_t y = 0; y < copyHeight; y++)
   {
     memcpy(pDestRow, pSrcRow, rowBytes);
     pSrcRow  += srcLocked.Pitch;

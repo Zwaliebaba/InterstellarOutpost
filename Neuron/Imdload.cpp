@@ -48,12 +48,12 @@ bool AtEndOfFile(char* CurPos, char* EndOfFile)
 
 #define POST_LEVEL_TEXTURELOAD			// load the polygon level ... then load the texture     .... Gareths code
 
-static UDWORD IMDcount = 0;
-static UDWORD IMDPolycount = 0;
-static UDWORD IMDVertexcount = 0;
-static UDWORD IMDPoints = 0;
-static UDWORD IMDTexAnims = 0;
-static UDWORD IMDConnectors = 0;
+static uint32_t IMDcount = 0;
+static uint32_t IMDPolycount = 0;
+static uint32_t IMDVertexcount = 0;
+static uint32_t IMDPoints = 0;
+static uint32_t IMDTexAnims = 0;
+static uint32_t IMDConnectors = 0;
 
 static char texfile[64];	//Last loaded texture page filename
 
@@ -67,7 +67,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd)
   iIMDShape *s, *psShape;
   bool bTextured = false;
 #ifdef BSPIMD
-  UDWORD level;
+  uint32_t level;
 #endif
 
   IMDcount++;
@@ -162,7 +162,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd)
       resToLower(texfile);
       if (strncmp(texfile, "page-", 5) == 0)
       {
-        for (i = 5; i < static_cast<SDWORD>(strlen(texfile)); i++)
+        for (i = 5; i < static_cast<int32_t>(strlen(texfile)); i++)
         {
           if (!isdigit(texfile[i]))
             break;
@@ -269,7 +269,7 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
     for (int i = 0; i < s->npolys; i++, poly++)
     {
       {
-        UDWORD flags, npnts;
+        uint32_t flags, npnts;
 
         if (sscanf(pFileData, "%x %d%n", &flags, &npnts, &cnt) != 2)
           Fatal("(_load_polys) [poly %d] error loading flags and npoints", i);
@@ -408,11 +408,11 @@ static iBool _imd_load_polys(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSha
 
 #define GETBSPTRIANGLE(polyid) (&(s->polys[(polyid)]))
 
-static iBool _imd_load_bsp(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s, UWORD BSPNodeCount)
+static iBool _imd_load_bsp(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s, uint16_t BSPNodeCount)
 {
   auto pFileData = (char*)*ppFileData;
   int cnt;
-  UWORD Node;
+  uint16_t Node;
   iIMDPoly* IMDTri;			// pointer to a polygon ... for handling the link list in the bsp
   iV_DEBUG1("imd[_load_bsp] = number of nodes =%d\n", BSPNodeCount);
 
@@ -426,12 +426,12 @@ static iBool _imd_load_bsp(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape
 
   for (Node = 0; Node < BSPNodeCount; Node++)
   {
-    SDWORD NodeID;	// Temp storage area for a node ID
-    SDWORD PolygonID;	// Temp storage area for a polygon ID
+    int32_t NodeID;	// Temp storage area for a node ID
+    int32_t PolygonID;	// Temp storage area for a polygon ID
 
     BSPTREENODE* psNode = &(NodeList[Node]);
 
-    SDWORD FirstPolygonID = -1;	// This indicates the first polygon in the forward facing BSP list
+    int32_t FirstPolygonID = -1;	// This indicates the first polygon in the forward facing BSP list
 
     InitNode(psNode);
 
@@ -522,7 +522,7 @@ static iBool _imd_load_bsp(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape
 
     BSPTREENODE* psNode = &(NodeList[Node]);
 
-    if ((SDWORD)(psNode->link[LEFT]) == -1)
+    if ((int32_t)(psNode->link[LEFT]) == -1)
       psNode->link[LEFT] = nullptr;	// if its zero then its an empty link 
     else
     {
@@ -530,7 +530,7 @@ static iBool _imd_load_bsp(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape
       psNode->link[LEFT] = &NodeList[NodeID];
     }
 
-    if ((SDWORD)(psNode->link[RIGHT]) == -1)
+    if ((int32_t)(psNode->link[RIGHT]) == -1)
       psNode->link[RIGHT] = nullptr;	// if its zero then its an empty link 
     else
     {
@@ -554,7 +554,7 @@ bool ReadPoints(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
   auto pFileData = (char*)*ppFileData;
   int cnt;
   int i;
-  SDWORD newX, newY, newZ;
+  int32_t newX, newY, newZ;
 
   iVector* p = s->points;
 
@@ -748,7 +748,7 @@ static iBool _imd_load_points(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSh
 
   s->radius = pie_MAX(xmax, (pie_MAX(ymax,zmax)));
 
-  s->sradius = static_cast<SDWORD>(static_cast<float>(sqrt(xmax * xmax + ymax * ymax + zmax * zmax)));
+  s->sradius = static_cast<int32_t>(static_cast<float>(sqrt(xmax * xmax + ymax * ymax + zmax * zmax)));
 
   // START: tight bounding sphere
 
@@ -853,7 +853,7 @@ static iBool _imd_load_connectors(uint8_t** ppFileData, uint8_t* FileDataEnd, iI
 {
   auto pFileData = (char*)*ppFileData;
   int cnt;
-  SDWORD newX, newY, newZ;
+  int32_t newX, newY, newZ;
 
   IMDConnectors += s->nconnectors;
 
@@ -976,7 +976,7 @@ static iIMDShape* _imd_load_level(uint8_t** ppFileData, uint8_t* FileDataEnd, in
         s->next = _imd_load_level((uint8_t**)&pFileData, FileDataEnd, nlevels - 1, texpage);
       }
       else if (strcmp(buffer, "BSP") == 0)
-        _imd_load_bsp((uint8_t**)&pFileData, FileDataEnd, s, static_cast<UWORD>(n));
+        _imd_load_bsp((uint8_t**)&pFileData, FileDataEnd, s, static_cast<uint16_t>(n));
       else if (strcmp(buffer, "CONNECTORS") == 0)
       {
         //load connector stuff
@@ -1004,7 +1004,7 @@ bool iV_setImagePath(char* path)
 }
 
 // Load a binary pie file - now handles multiple levels !
-iIMDShape* iV_ProcessBPIE(iIMDShape* InputPie, UDWORD SizeOfInputData) { return (nullptr); }
+iIMDShape* iV_ProcessBPIE(iIMDShape* InputPie, uint32_t SizeOfInputData) { return (nullptr); }
 
 #ifndef FINALBUILD
 

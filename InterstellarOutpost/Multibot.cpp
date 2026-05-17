@@ -26,7 +26,7 @@ std::vector<DROID*> tempDroidList;
 
 // ////////////////////////////////////////////////////////////////////////////
 // External Stuff.
-extern DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y);
+extern DROID_ORDER chooseOrderLoc(DROID* psDroid, uint32_t x, uint32_t y);
 extern DROID_ORDER chooseOrderObj(DROID* psDroid, BASE_OBJECT* psObj);
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -42,22 +42,22 @@ bool recvDroidSecondary(NETMSG* pMsg);
 //BOOL		SendDroidWaypoint	(uint8_t player,UDWORD	x, UDWORD y);
 //BOOL		recvDroidWaypoint	(NETMSG *pMsg);
 
-bool SendDroidMove(DROID* pDroid, UDWORD x, UDWORD y, bool bFormation);
+bool SendDroidMove(DROID* pDroid, uint32_t x, uint32_t y, bool bFormation);
 bool recvDroidMove(NETMSG* pMsg);
-bool SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, uint8_t player, UDWORD id);
+bool SendDroid(DROID_TEMPLATE* pTemplate, uint32_t x, uint32_t y, uint8_t player, uint32_t id);
 bool recvDroid(NETMSG* pMsg);
-bool SendDroidInfo(DROID* pDroid, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
+bool SendDroidInfo(DROID* pDroid, DROID_ORDER order, uint32_t x, uint32_t y, BASE_OBJECT* psObj);
 bool recvDroidInfo(NETMSG* pMsg);
-bool SendGroupOrderSelected(uint8_t player, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
-bool SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
-bool SendCmdGroup(DROID_GROUP* group, UWORD x, UWORD y, BASE_OBJECT* psObj);
+bool SendGroupOrderSelected(uint8_t player, uint32_t x, uint32_t y, BASE_OBJECT* psObj);
+bool SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, uint32_t x, uint32_t y, BASE_OBJECT* psObj);
+bool SendCmdGroup(DROID_GROUP* group, uint16_t x, uint16_t y, BASE_OBJECT* psObj);
 bool recvGroupOrder(NETMSG* pMsg);
-static void ProcessDroidOrder(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y, OBJECT_TYPE desttype, UDWORD destid);
+static void ProcessDroidOrder(DROID* psDroid, DROID_ORDER order, uint32_t x, uint32_t y, OBJECT_TYPE desttype, uint32_t destid);
 bool SendDestroyDroid(DROID* pD);
 bool recvDestroyDroid(NETMSG* pMsg);
 bool sendWholeDroid(DROID* pD, DPID dest);
 bool receiveWholeDroid(NETMSG* pMsg);
-bool sendRequestDroid(UDWORD droidId);
+bool sendRequestDroid(uint32_t droidId);
 bool recvRequestDroid(NETMSG* pMsg);
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -87,7 +87,7 @@ bool recvHappyVtol(NETMSG* pMsg)
 {
   DROID* pD;
   uint8_t player;
-  UDWORD id;
+  uint32_t id;
 
   NetGet(pMsg, 0, player);
   NetGet(pMsg, 1, id);
@@ -107,7 +107,7 @@ bool recvHappyVtol(NETMSG* pMsg)
 bool sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, uint8_t chosen)
 {
   NETMSG msg;
-  UDWORD blank = 0;
+  uint32_t blank = 0;
 
   if (!myResponsibility(psDroid->player))
     return false;
@@ -135,7 +135,7 @@ bool recvVtolRearm(NETMSG* pMsg)
 {
   DROID* psDroid;
   uint8_t player, chosen, aruns, amm;
-  UDWORD id, ids;
+  uint32_t id, ids;
   STRUCTURE* psStruct = nullptr;
 
   NetGet(pMsg, 0, player);
@@ -205,7 +205,7 @@ bool recvDroidSecondary(NETMSG* pMsg)
   DROID* psDroid;
   SECONDARY_ORDER sec;
   SECONDARY_STATE state;
-  UDWORD id, player;
+  uint32_t id, player;
 
   NetGet(pMsg, 0, id);
   NetGet(pMsg, 4, sec);
@@ -237,7 +237,7 @@ bool sendDroidSecondaryAll(DROID* psDroid)
 bool recvDroidSecondaryAll(NETMSG* pMsg)
 {
   DROID* psDroid;
-  UDWORD id, player, sorder;
+  uint32_t id, player, sorder;
 
   NetGet(pMsg, 0, id);
   NetGet(pMsg, 4, sorder);
@@ -268,7 +268,7 @@ bool sendDroidEmbark(DROID* psDroid)
 bool recvDroidEmbark(NETMSG* pMsg)
 {
   DROID* psDroid;
-  UDWORD id, player;
+  uint32_t id, player;
 
   NetGet(pMsg, 0, id);
   player = pMsg->body[4];
@@ -307,8 +307,8 @@ bool sendDroidDisEmbark(DROID* psDroid)
 bool recvDroidDisEmbark(NETMSG* pMsg)
 {
   DROID* psDroid;
-  UDWORD id, player;
-  UWORD x, y;
+  uint32_t id, player;
+  uint16_t x, y;
 
   NetGet(pMsg, 0, id);
   NetGet(pMsg, 4, x);
@@ -427,7 +427,7 @@ BOOL recvDroidWaypoint(NETMSG *pMsg)
 // Droids
 
 // posibly Send an updated droid movement order.
-bool SendDroidMove(DROID* pDroid, UDWORD x, UDWORD y, bool bFormation)
+bool SendDroidMove(DROID* pDroid, uint32_t x, uint32_t y, bool bFormation)
 {
   NETMSG m;
   bool sendit = true;								// wether or not to send
@@ -475,7 +475,7 @@ bool SendDroidMove(DROID* pDroid, UDWORD x, UDWORD y, bool bFormation)
 // recv and updated droid position
 bool recvDroidMove(NETMSG* m)
 {
-  UDWORD player, id, x, y;
+  uint32_t player, id, x, y;
   DROID* psDroid;
   uint8_t bFormation;
 
@@ -503,7 +503,7 @@ bool recvDroidMove(NETMSG* m)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Send a new Droid to the other players
-bool SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, uint8_t player, UDWORD id)
+bool SendDroid(DROID_TEMPLATE* pTemplate, uint32_t x, uint32_t y, uint8_t player, uint32_t id)
 {
   NETMSG m;
 
@@ -538,9 +538,9 @@ bool SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, uint8_t player, UD
 bool recvDroid(NETMSG* m)
 {
   DROID_TEMPLATE* pT;
-  UDWORD x, y, id;
-  UDWORD player;
-  UDWORD targetRef;
+  uint32_t x, y, id;
+  uint32_t player;
+  uint32_t targetRef;
   DROID* d;
 
   player = m->body[0];
@@ -589,7 +589,7 @@ bool recvDroid(NETMSG* m)
 // Droid Group/selection orders. 
 // minimises comms by sending orders for whole groups, rather than each droid
 
-bool SendCmdGroup(DROID_GROUP* psGroup, UWORD x, UWORD y, BASE_OBJECT* psObj)
+bool SendCmdGroup(DROID_GROUP* psGroup, uint16_t x, uint16_t y, BASE_OBJECT* psObj)
 {
   //NETMSG	m;
   //DROID	*pDroid;
@@ -642,7 +642,7 @@ bool SendCmdGroup(DROID_GROUP* psGroup, UWORD x, UWORD y, BASE_OBJECT* psObj)
   */
 }
 
-bool SendGroupOrderSelected(uint8_t player, UDWORD x, UDWORD y, BASE_OBJECT* psObj)
+bool SendGroupOrderSelected(uint8_t player, uint32_t x, uint32_t y, BASE_OBJECT* psObj)
 {
   NETMSG m;
   USHORT droidcount = 0;
@@ -671,7 +671,7 @@ bool SendGroupOrderSelected(uint8_t player, UDWORD x, UDWORD y, BASE_OBJECT* psO
     if (pDroid->selected)
     {
       NetAdd(m, m.size, pDroid->id);
-      m.size += sizeof(UDWORD);
+      m.size += sizeof(uint32_t);
       droidcount++;
     }
 
@@ -686,7 +686,7 @@ bool SendGroupOrderSelected(uint8_t player, UDWORD x, UDWORD y, BASE_OBJECT* psO
   return false;
 }
 
-bool SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj)
+bool SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, uint32_t x, uint32_t y, BASE_OBJECT* psObj)
 {
   NETMSG m;
   DROID* pDroid;
@@ -717,7 +717,7 @@ bool SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWO
   for (pDroid = psGroup->psList; pDroid; pDroid = pDroid->psGrpNext)
   {
     NetAdd(m, m.size, pDroid->id);
-    m.size += sizeof(UDWORD);
+    m.size += sizeof(uint32_t);
     droidcount++;
   }
 
@@ -731,7 +731,7 @@ bool SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWO
 // receive a group order.
 bool recvGroupOrder(NETMSG* pMsg)
 {
-  UDWORD x, y, id, destid;
+  uint32_t x, y, id, destid;
   DROID* psDroid = nullptr;
   OBJECT_TYPE desttype;
   USHORT droidcount;
@@ -764,7 +764,7 @@ bool recvGroupOrder(NETMSG* pMsg)
   // for each droid
   for (droidcount; droidcount > 0; droidcount--)
   {
-    NetGet(pMsg, 13 + ((droidcount - 1) * sizeof(UDWORD)), id);
+    NetGet(pMsg, 13 + ((droidcount - 1) * sizeof(uint32_t)), id);
     IdToDroid(id, ANYPLAYER, &psDroid);							// find the droid
     if (psDroid == nullptr)
     {
@@ -785,7 +785,7 @@ bool recvGroupOrder(NETMSG* pMsg)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Droid update information
-bool SendDroidInfo(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj)
+bool SendDroidInfo(DROID* psDroid, DROID_ORDER order, uint32_t x, uint32_t y, BASE_OBJECT* psObj)
 {
   NETMSG m;
 
@@ -814,7 +814,7 @@ bool SendDroidInfo(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y, BASE_O
     m.body[16] = 1;												// subtype flag
   }
 
-  m.size = (4 * (sizeof(UDWORD))) + 1;
+  m.size = (4 * (sizeof(uint32_t))) + 1;
   m.type = NET_DROIDINFO;											// set the type
   return (NETbcast(&m, false));										// send it.
 }
@@ -823,7 +823,7 @@ bool SendDroidInfo(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y, BASE_O
 // receive droid information form other players. 
 bool recvDroidInfo(NETMSG* pMsg)
 {
-  UDWORD x, y, id, destid;
+  uint32_t x, y, id, destid;
   DROID_ORDER order;
   DROID* psDroid = nullptr;
   OBJECT_TYPE desttype;
@@ -861,9 +861,9 @@ bool recvDroidInfo(NETMSG* pMsg)
 
 // ////////////////////////////////////////////////////////////////////////////
 // process droid order
-static void ProcessDroidOrder(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y, OBJECT_TYPE desttype, UDWORD destid)
+static void ProcessDroidOrder(DROID* psDroid, DROID_ORDER order, uint32_t x, uint32_t y, OBJECT_TYPE desttype, uint32_t destid)
 {
-  UDWORD i;
+  uint32_t i;
   DROID* pD;
   STRUCTURE* pS;
   FEATURE* pF;
@@ -941,7 +941,7 @@ bool SendDestroyDroid(DROID* pD)
   NETMSG m;
 
   NetAdd(m, 0, pD->id);								// id of the droid to be destroyed
-  m.size = sizeof(UDWORD);
+  m.size = sizeof(uint32_t);
   m.type = NET_DROIDDEST;
 
   return (NETbcast(&m, true));						//guaranteed msg?????
@@ -952,7 +952,7 @@ bool SendDestroyDroid(DROID* pD)
 bool recvDestroyDroid(NETMSG* pMsg)
 {
   DROID* pD;
-  UDWORD r;
+  uint32_t r;
 
   NetGet(pMsg, 0, r);								// get the id of the droid.
   if (IdToDroid(r, ANYPLAYER, &pD))
@@ -974,10 +974,10 @@ bool recvDestroyDroid(NETMSG* pMsg)
 bool sendWholeDroid(DROID* pD, DPID dest)
 {
   NETMSG m;
-  UDWORD sizecount = 0;
-  UDWORD noTarget = 0;
-  SDWORD asParts[DROID_MAXCOMP] = {0};
-  UDWORD asWeaps[DROID_MAXWEAPS];
+  uint32_t sizecount = 0;
+  uint32_t noTarget = 0;
+  int32_t asParts[DROID_MAXCOMP] = {0};
+  uint32_t asWeaps[DROID_MAXWEAPS];
 
   if (pD->asWeaps[0].nStat > 0)									// build some bits for the template.
     asWeaps[0] = pD->asWeaps[0].nStat;
@@ -1007,7 +1007,7 @@ bool sendWholeDroid(DROID* pD, DPID dest)
   sizecount += sizeof(pD->player);
 
   NetAddSt(m, sizecount, pD->aName);
-  const UDWORD droidNameLength = static_cast<UDWORD>(strlen(pD->aName));
+  const uint32_t droidNameLength = static_cast<uint32_t>(strlen(pD->aName));
   sizecount += droidNameLength + 1;
 
   // that's enough to build a template, now the specific stuff!
@@ -1070,7 +1070,7 @@ bool sendWholeDroid(DROID* pD, DPID dest)
   }
 
   m.type = NET_WHOLEDROID;
-  m.size = static_cast<UWORD>(sizecount);
+  m.size = static_cast<uint16_t>(sizecount);
   return NETsend(&m, dest, false);
 }
 
@@ -1078,14 +1078,14 @@ bool sendWholeDroid(DROID* pD, DPID dest)
 // receive a whole droid!!!!
 bool receiveWholeDroid(NETMSG* m)
 {
-  UDWORD sizecount = 0;
+  uint32_t sizecount = 0;
   DROID_TEMPLATE dt;
   DROID* pD,* existingdroid;
   //	BOOL			temp= FALSE;
 
   //UDWORD x,y,z,id;
-  UWORD x, y, z;
-  UDWORD id;
+  uint16_t x, y, z;
+  uint32_t id;
   uint8_t player;
 
   // get the stuff
@@ -1106,7 +1106,7 @@ bool receiveWholeDroid(NETMSG* m)
   dt.pName = (CHAR*)&dt.aName;
   strncpy(dt.aName, &(m->body[sizecount]), DROID_MAXNAME - 1);
   dt.aName[DROID_MAXNAME - 1] = 0;		// just in case.
-  const UDWORD templateNameLength = static_cast<UDWORD>(strlen(dt.pName));
+  const uint32_t templateNameLength = static_cast<uint32_t>(strlen(dt.pName));
   sizecount += templateNameLength + 1;		// name is pointed at directly into the buffer.
 
   if (dt.asWeaps[0] == 0)
@@ -1201,7 +1201,7 @@ bool receiveWholeDroid(NETMSG* m)
 // Functions for cases where a machine receives a netmessage about a certain 
 // droid. The droid is unknown, so the machine uses tese functions in order to
 // find out about it.
-bool sendRequestDroid(UDWORD droidId)
+bool sendRequestDroid(uint32_t droidId)
 {
   NETMSG msg;
 
@@ -1214,7 +1214,7 @@ bool sendRequestDroid(UDWORD droidId)
   DebugTrace("multibot: unknown droid {} requesting info\n", droidId);
 
   msg.type = NET_REQUESTDROID;
-  msg.size = sizeof(DPID) + sizeof(UDWORD);
+  msg.size = sizeof(DPID) + sizeof(uint32_t);
 
   NETbcast(&msg, false);
   return true;
@@ -1224,7 +1224,7 @@ bool sendRequestDroid(UDWORD droidId)
 bool recvRequestDroid(NETMSG* pMsg)
 {
   DROID* pDroid;
-  UDWORD droidid, dpid;
+  uint32_t droidid, dpid;
 
   NetGet(pMsg, 0, droidid);									// get the droid's id
   NetGet(pMsg, 4, dpid);									// get the player who needs it.

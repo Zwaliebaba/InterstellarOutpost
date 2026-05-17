@@ -80,9 +80,9 @@ void buttonInitialize(W_BUTTON* psWidget)
 }
 
 /* Get a button's state */
-UDWORD buttonGetState(W_BUTTON* psButton)
+uint32_t buttonGetState(W_BUTTON* psButton)
 {
-  UDWORD State = 0;
+  uint32_t State = 0;
 
   if (psButton->state & WBUTS_GREY)
     State |= WBUT_DISABLE;
@@ -108,7 +108,7 @@ void buttonClearFlash(W_BUTTON* psButton)
 }
 
 /* Set a button's state */
-void buttonSetState(W_BUTTON* psButton, UDWORD state)
+void buttonSetState(W_BUTTON* psButton, uint32_t state)
 {
   ASSERT_TEXT(!((state & WBUT_LOCK) && (state & WBUT_CLICKLOCK)), "widgSetButtonState: Cannot have WBUT_LOCK and WBUT_CLICKLOCK");
 
@@ -126,7 +126,7 @@ void buttonSetState(W_BUTTON* psButton, UDWORD state)
     psButton->state &= ~WBUTS_CLICKLOCK;
 }
 
-extern UDWORD gameTime2;
+extern uint32_t gameTime2;
 
 /* Run a button widget */
 void buttonRun(W_BUTTON* psButton)
@@ -142,7 +142,7 @@ void buttonRun(W_BUTTON* psButton)
 }
 
 /* Respond to a mouse click */
-void buttonClicked(W_BUTTON* psWidget, UDWORD key)
+void buttonClicked(W_BUTTON* psWidget, uint32_t key)
 {
   /* Can't click a button if it is disabled or locked down */
   if (!(psWidget->state & (WBUTS_GREY | WBUTS_LOCKED)))
@@ -162,7 +162,7 @@ void buttonClicked(W_BUTTON* psWidget, UDWORD key)
 }
 
 /* Respond to a mouse button up */
-void buttonReleased(W_BUTTON* psWidget, UDWORD key)
+void buttonReleased(W_BUTTON* psWidget, uint32_t key)
 {
   if (psWidget->state & WBUTS_DOWN)
     // Check this is the correct key
@@ -183,7 +183,7 @@ void buttonHiLite(W_BUTTON* psWidget, W_CONTEXT* psContext)
 
   /* If there is a tip string start the tool tip */
   if (psWidget->pTip)
-    TipStart((WIDGET*)psWidget, psWidget->pTip, psContext->psScreen->TipFontID, (UDWORD*)psContext->psForm->aColours,
+    TipStart((WIDGET*)psWidget, psWidget->pTip, psContext->psScreen->TipFontID, (uint32_t*)psContext->psForm->aColours,
              psWidget->x + psContext->xOffset, psWidget->y + psContext->yOffset, psWidget->width, psWidget->height);
 }
 
@@ -196,17 +196,17 @@ void buttonHiLiteLost(W_BUTTON* psWidget)
 }
 
 /* Display a button */
-void buttonDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void buttonDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  SDWORD fx, fy, fw;
+  int32_t fx, fy, fw;
 
   
   auto psButton = (W_BUTTON*)psWidget;
 
-  SDWORD x0 = psButton->x + xOffset;
-  SDWORD y0 = psButton->y + yOffset;
-  SDWORD x1 = x0 + psButton->width;
-  SDWORD y1 = y0 + psButton->height;
+  int32_t x0 = psButton->x + xOffset;
+  int32_t y0 = psButton->y + yOffset;
+  int32_t x1 = x0 + psButton->width;
+  int32_t y1 = y0 + psButton->height;
 
   if (psButton->state & (WBUTS_DOWN | WBUTS_LOCKED | WBUTS_CLICKLOCK))
   {

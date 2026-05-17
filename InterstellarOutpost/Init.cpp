@@ -89,7 +89,7 @@ extern void initMiscVars(void);
 // Ascii to font image id lookup table for frontend font.
 // Same for _WIN32 and PSX.
 //
-UWORD FEAsciiLookup[256] = {IMAGE_TFONT_63,//0		0..32 are all mapped to question marks
+uint16_t FEAsciiLookup[256] = {IMAGE_TFONT_63,//0		0..32 are all mapped to question marks
                             IMAGE_TFONT_63,//1
                             IMAGE_TFONT_63,//2
                             IMAGE_TFONT_63,//3
@@ -354,7 +354,7 @@ UWORD FEAsciiLookup[256] = {IMAGE_TFONT_63,//0		0..32 are all mapped to question
 //UWORD AsciiLookup[256] = 
 //#else
 //// We can use bytes as long as we ensure the font images are the 1st 256 in the image file.
-UWORD AsciiLookup[256] =
+uint16_t AsciiLookup[256] =
     //#endif
     {IMAGE_ASCII63,//0		0..32 are all mapped to question marks
      IMAGE_ASCII63,//1
@@ -1230,6 +1230,6 @@ void initMiscVars(void)
 
   setEnergyBarDisplay(true);
 
-  setSelectedGroup(UBYTE_MAX);
+  setSelectedGroup(UINT8_MAX);
   processDebugMappings(false);
 }

@@ -8,7 +8,7 @@
 #include "ivispatch.h"
 #include "vid.h"
 
-extern UDWORD selectedPlayer;
+extern uint32_t selectedPlayer;
 
 #define TARGET_RESOURCES		// Allow targeting of resources.
 #define TARGET_WALLS			// Allow targeting of walls.
@@ -17,27 +17,27 @@ extern UDWORD selectedPlayer;
 
 struct TARGET
 {
-  UWORD Type;
+  uint16_t Type;
   BASE_OBJECT* psObj;
 };
 
 static bool FoundCurrent;
-static UWORD NumTargets;
-static UWORD TargetCurrent;
-static UDWORD TargetCurrentID;
+static uint16_t NumTargets;
+static uint16_t TargetCurrent;
+static uint32_t TargetCurrentID;
 static TARGET TargetList[MAX_TARGETS];
-static UDWORD TargetEndTime;
+static uint32_t TargetEndTime;
 static BASE_OBJECT* TargetingObject;
-static UWORD TargetingType;
+static uint16_t TargetingType;
 
-extern UDWORD currentGameFrame;
+extern uint32_t currentGameFrame;
 
 // Initialize the targeting system.
 //
 void targetInitialize(void)
 {
   TargetCurrent = 0;
-  TargetCurrentID = UDWORD_MAX;
+  TargetCurrentID = UINT32_MAX;
 }
 
 // Reset the target list, call once per frame.
@@ -98,7 +98,7 @@ void targetCloseList(void)
 
 // Tell the targeting system what type of droid is doing the targeting.
 //
-void targetSetTargetable(UWORD DroidType) { TargetingType = DroidType; }
+void targetSetTargetable(uint16_t DroidType) { TargetingType = DroidType; }
 
 void targetAdd(BASE_OBJECT* psObj)
 {
@@ -152,13 +152,13 @@ void targetKilledObject(BASE_OBJECT* psObj)
 
 // Aquire the target nearest the vector from x,y to the top of the screen.
 //
-BASE_OBJECT* targetAquireNearestView(SWORD x, SWORD y, UWORD TargetType)
+BASE_OBJECT* targetAquireNearestView(int16_t x, int16_t y, uint16_t TargetType)
 {
-  UWORD i;
-  UWORD Nearesti = 0;
+  uint16_t i;
+  uint16_t Nearesti = 0;
   //	UDWORD NearestDsq = UDWORD_MAX;
-  UDWORD NearestDx = UDWORD_MAX;
-  UDWORD dx, dy;
+  uint32_t NearestDx = UINT32_MAX;
+  uint32_t dx, dy;
   //	UDWORD Dsq;
   BASE_OBJECT* NearestObj = nullptr;
   BASE_OBJECT* psObj;
@@ -198,7 +198,7 @@ BASE_OBJECT* targetAquireNearestView(SWORD x, SWORD y, UWORD TargetType)
     }
   }
   else
-    TargetCurrentID = UDWORD_MAX;
+    TargetCurrentID = UINT32_MAX;
 
   return NearestObj;
 }
@@ -216,10 +216,10 @@ BASE_OBJECT* targetAquireNearestView(SWORD x, SWORD y, UWORD TargetType)
 
 // Aquire the target nearest to the specified object.
 //
-BASE_OBJECT* targetAquireNearestObjView(BASE_OBJECT* psObj, UWORD TargetType)
+BASE_OBJECT* targetAquireNearestObjView(BASE_OBJECT* psObj, uint16_t TargetType)
 {
   if (psObj != nullptr)
-    return targetAquireNearestView(static_cast<SWORD>(psObj->sDisplay.screenX), static_cast<SWORD>(psObj->sDisplay.screenY), TargetType);
+    return targetAquireNearestView(static_cast<int16_t>(psObj->sDisplay.screenX), static_cast<int16_t>(psObj->sDisplay.screenY), TargetType);
   return nullptr;
 }
 
@@ -276,7 +276,7 @@ BASE_OBJECT* targetAquireNearestObjView(BASE_OBJECT* psObj, UWORD TargetType)
 //
 BASE_OBJECT* targetGetCurrent(void)
 {
-  if (TargetCurrentID != UDWORD_MAX)
+  if (TargetCurrentID != UINT32_MAX)
     return TargetList[TargetCurrent].psObj;
 
   return nullptr;
@@ -290,28 +290,28 @@ void targetStartAnim(void) { TargetEndTime = gameTime + GAME_TICKS_PER_SEC / 2; 
 //
 void targetMarkCurrent(void)
 {
-  SWORD x, y;
-  SWORD Offset;
-  SWORD x0, y0, x1, y1;
+  int16_t x, y;
+  int16_t Offset;
+  int16_t x0, y0, x1, y1;
 
   //printf("%d\n",TargetCurrentID);
-  if (TargetCurrentID == UDWORD_MAX)
+  if (TargetCurrentID == UINT32_MAX)
     return;
 
-  x = static_cast<SWORD>(TargetList[TargetCurrent].psObj->sDisplay.screenX);
-  y = static_cast<SWORD>(TargetList[TargetCurrent].psObj->sDisplay.screenY);
+  x = static_cast<int16_t>(TargetList[TargetCurrent].psObj->sDisplay.screenX);
+  y = static_cast<int16_t>(TargetList[TargetCurrent].psObj->sDisplay.screenY);
 
   // Make it zoom in.
   if (TargetEndTime > gameTime)
-    Offset = static_cast<SWORD>(16 + (TargetEndTime - gameTime) / 2);
+    Offset = static_cast<int16_t>(16 + (TargetEndTime - gameTime) / 2);
   else
     Offset = 16;
 
 
-  x0 = static_cast<SWORD>(x - Offset);
-  y0 = static_cast<SWORD>(y - Offset);
-  x1 = static_cast<SWORD>(x + Offset);
-  y1 = static_cast<SWORD>(y + Offset);
+  x0 = static_cast<int16_t>(x - Offset);
+  y0 = static_cast<int16_t>(y - Offset);
+  x1 = static_cast<int16_t>(x + Offset);
+  y1 = static_cast<int16_t>(y + Offset);
 
   iV_Line(x0, y0, x0 + 8, y0,Color::YELLOW);
   iV_Line(x0, y0, x0, y0 + 8,Color::YELLOW);

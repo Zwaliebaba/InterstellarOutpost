@@ -26,7 +26,7 @@ bool stackPopType(INTERP_VAL * psVal);
  * index is how far down the stack to look.
  * Index 0 is the top entry on the stack.
  */
-bool stackPeek(INTERP_VAL* psVal, UDWORD index);
+bool stackPeek(INTERP_VAL* psVal, uint32_t index);
 
 /* Print the top value on the stack */
 void stackPrintTop(void);

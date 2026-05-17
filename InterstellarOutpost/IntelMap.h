@@ -26,7 +26,7 @@ bool intAddMessageView(MESSAGE* psMessage);
 void intRemoveMessageView(bool animated);
 
 /* Process return codes from the Intelligence Map */
-void intProcessIntelMap(UDWORD id);
+void intProcessIntelMap(uint32_t id);
 /* Process return code from the Message View for Tutorial Mode*/
 //extern void intProcessMessageView(UDWORD id);
 

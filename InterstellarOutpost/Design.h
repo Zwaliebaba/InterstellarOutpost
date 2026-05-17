@@ -108,14 +108,14 @@
 
 bool intAddDesign(bool bShowCentreScreen);
 void intRemoveDesign(void);
-void intProcessDesign(UDWORD id);
+void intProcessDesign(uint32_t id);
 void intRunDesign(void);
 
-void intDisplayComponentForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayComponentForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayDesignForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayDesignForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
-void intDisplayViewForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void intDisplayViewForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 void SetDesignWidgetName(char* Name);
 

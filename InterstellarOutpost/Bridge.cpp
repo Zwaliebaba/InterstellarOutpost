@@ -24,7 +24,7 @@ and end points. We can also check other stuff here like what it's going
 over. Also, it has to be between a minimum and maximum length and 
 one of the axes must share the same values.
 */
-bool bridgeValid(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY)
+bool bridgeValid(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t endY)
 {
   /* Establish axes allignment */
   bool xBridge = ((startX == endX) ? true : false);
@@ -37,7 +37,7 @@ bool bridgeValid(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY)
     return (false);
 
   /* Get the bridge length */
-  UDWORD bridgeLength = (xBridge ? fabs(startY - endY) : fabs(startX - endX));
+  uint32_t bridgeLength = (xBridge ? fabs(startY - endY) : fabs(startX - endX));
 
   /* check it's not too long or short */
   if (bridgeLength < MINIMUM_BRIDGE_SPAN || bridgeLength > MAXIMUM_BRIDGE_SPAN)
@@ -46,17 +46,17 @@ bool bridgeValid(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY)
 
   /*	Check intervening tiles to see if they're lower 
 	so first get the start and end heights */
-  UDWORD startHeight = mapTile(startX, startY)->height;
-  UDWORD endHeight = mapTile(endX, endY)->height;
+  uint32_t startHeight = mapTile(startX, startY)->height;
+  uint32_t endHeight = mapTile(endX, endY)->height;
 
   /*	
     Don't whinge about this piece of code please! It's nice and short
     and is called very infrequently. Could be made slightly faster. 
   */
-  for (UDWORD i = (xBridge ? (std::min(startY, endY)) : (std::min(startX, endX))); i < (xBridge ? (std::max(startY, endY)) : (std::max(startX, endX))); i++)
+  for (uint32_t i = (xBridge ? (std::min(startY, endY)) : (std::min(startX, endX))); i < (xBridge ? (std::max(startY, endY)) : (std::max(startX, endX))); i++)
   {
     /* Get the height of a bridge section */
-    UDWORD sectionHeight = mapTile((xBridge ? startX : startY), i)->height;
+    uint32_t sectionHeight = mapTile((xBridge ? startX : startY), i)->height;
     /* Is it higher than BOTH end points? */
     if (sectionHeight > std::max(startHeight, endHeight))
       /* Cry out */
@@ -83,9 +83,9 @@ bool renderBridgeSection(const STRUCTURE* _psStructure)
     return (false);
 
   /* Get it's x and y coordinates so we don't have to deref. struct later */
-  SDWORD structX = _psStructure->x;
-  SDWORD structY = _psStructure->y;
-  SDWORD structZ = _psStructure->z;
+  int32_t structX = _psStructure->x;
+  int32_t structY = _psStructure->y;
+  int32_t structZ = _psStructure->z;
 
   /* Establish where it is in the world */
   dv.x = (structX - g_player.p.x) - terrainMidX * TILE_UNITS;
@@ -101,8 +101,8 @@ bool renderBridgeSection(const STRUCTURE* _psStructure)
   Transform::Translate(dv.x, dv.y, dv.z);
 
   /* Get the x,z translation components */
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);
-  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
+  int32_t rx = g_player.p.x & (TILE_UNITS - 1);
+  int32_t rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   Transform::Translate(rx, 0, -rz);
@@ -119,7 +119,7 @@ bool renderBridgeSection(const STRUCTURE* _psStructure)
 	what you need to alter start and end terrain heights by to establish to
 	connection.
 */
-void getBridgeInfo(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY, BRIDGE_INFO* info)
+void getBridgeInfo(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t endY, BRIDGE_INFO* info)
 {
   /* Copy over the location coordinates */
   info->startX = startX;
@@ -128,8 +128,8 @@ void getBridgeInfo(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY, BRIDG
   info->endY = endY;
 
   /* Get the heights of the start and end positions */
-  UDWORD startHeight = map_TileHeight(startX, startY);
-  UDWORD endHeight = map_TileHeight(endX, endY);
+  uint32_t startHeight = map_TileHeight(startX, startY);
+  uint32_t endHeight = map_TileHeight(endX, endY);
 
   /* Find out which is higher */
   bool startHigher = (startHeight >= endHeight ? true : false);
@@ -186,10 +186,10 @@ void getBridgeInfo(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY, BRIDG
     Fatal("Weirdy Bridge requested - no axes allignment");
 }
 
-void testBuildBridge(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY)
+void testBuildBridge(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t endY)
 {
   BRIDGE_INFO bridge;
-  UDWORD i;
+  uint32_t i;
   iVector dv;
 
   if (bridgeValid(startX, startY, endX, endY))

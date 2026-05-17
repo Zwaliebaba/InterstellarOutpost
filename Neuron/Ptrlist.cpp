@@ -11,7 +11,7 @@ static CRITICAL_SECTION critSecAudio;
 
 static void ptrList_Init(PTRLIST* ptrList);
 
-bool ptrList_Create(PTRLIST** ppsList, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize)
+bool ptrList_Create(PTRLIST** ppsList, uint32_t udwInitElements, uint32_t udwExtElements, uint32_t udwElementSize)
 {
   /* create ptr list struct */
   (*ppsList) = static_cast<PTRLIST*>(malloc(sizeof(PTRLIST)));
@@ -100,7 +100,7 @@ void ptrList_FreeElement(PTRLIST* ptrList, void* psElement)
   free(psElement);
 }
 
-void ptrList_InsertElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
+void ptrList_InsertElement(PTRLIST* ptrList, void* psElement, int32_t sdwKey)
 {
   LISTNODE* psNode,* psCurNode,* psPrevNode;
 
@@ -142,7 +142,7 @@ void ptrList_InsertElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
   LeaveCriticalSection(&critSecAudio);
 }
 
-bool ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey)
+bool ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, int32_t sdwKey)
 {
   LISTNODE* psCurNode,* psPrevNode;
   bool bOK;

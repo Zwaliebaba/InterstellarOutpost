@@ -29,16 +29,16 @@ bool initMessage(void);
 bool messageShutdown(void);
 
 /*Add a messgae to the list */
-MESSAGE* addMessage(UDWORD msgType, bool proxPos, UDWORD player);
+MESSAGE* addMessage(uint32_t msgType, bool proxPos, uint32_t player);
 /*remove a message */
-void removeMessage(MESSAGE* psDel, UDWORD player);
+void removeMessage(MESSAGE* psDel, uint32_t player);
 /* Remove all Messages*/
 void freeMessages(void);
 /* removes all the proximity displays */
 void releaseAllProxDisp(void);
 
 /*load the view data for the messages from the file exported from the world editor*/
-VIEWDATA* loadViewData(const char* pViewMsgData, UDWORD bufferSize);
+VIEWDATA* loadViewData(const char* pViewMsgData, uint32_t bufferSize);
 /*get the view data that contains the text message pointer passed in */
 VIEWDATA* getViewData(const char* pTextMsg);
 /* Release the viewdata memory */
@@ -46,7 +46,7 @@ void viewDataShutDown(const VIEWDATA* psViewData);
 
 /* Looks through the players list of messages to find one with the same viewData
 pointer and which is the same type of message - used in scriptFuncs */
-MESSAGE* findMessage(MSG_VIEWDATA* pViewdata, MESSAGE_TYPE type, UDWORD player);
+MESSAGE* findMessage(MSG_VIEWDATA* pViewdata, MESSAGE_TYPE type, uint32_t player);
 
 /*'displays' a proximity display*/
 void displayProximityMessage(PROXIMITY_DISPLAY* psProxDisp);

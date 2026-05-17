@@ -35,11 +35,11 @@ static bool g_bInitialized = false;
 
 // Track storage
 static AudioTrack g_tracks[AUDIO_MAX_TRACKS] = {};
-static SDWORD g_numTracks = 0;
+static int32_t g_numTracks = 0;
 
 // Voice pool
 static AudioVoice g_voices[AUDIO_MAX_VOICES] = {};
-static SDWORD g_numActiveVoices = 0;
+static int32_t g_numActiveVoices = 0;
 
 // Listener state
 static X3DAUDIO_LISTENER g_listener = {};
@@ -49,7 +49,7 @@ static float g_listenerX = 0, g_listenerY = 0, g_listenerZ = 0;
 static AudioCallback g_globalStopCallback = nullptr;
 
 // Master volume
-static SDWORD g_masterVolume = AUDIO_VOL_MAX;
+static int32_t g_masterVolume = AUDIO_VOL_MAX;
 
 //-----------------------------------------------------------------------------
 // Voice Callback Class
@@ -82,7 +82,7 @@ static VoiceCallback* g_voiceCallbacks[AUDIO_MAX_VOICES] = {};
 // WAV Parsing Helper
 //-----------------------------------------------------------------------------
 
-static bool ParseWAV(const uint8_t* pData, UDWORD size, AudioTrack* pTrack)
+static bool ParseWAV(const uint8_t* pData, uint32_t size, AudioTrack* pTrack)
 {
     if (!pData || size < sizeof(RIFFHeader) || !pTrack)
         return false;
@@ -258,7 +258,7 @@ bool IsInitialized() { return g_bInitialized; }
 // Track Management
 //-----------------------------------------------------------------------------
 
-AudioTrackID LoadTrack(const uint8_t* pWavData, UDWORD wavSize)
+AudioTrackID LoadTrack(const uint8_t* pWavData, uint32_t wavSize)
 {
     if (!g_bInitialized || !pWavData || wavSize == 0)
         return AUDIO_INVALID_TRACK;
@@ -300,8 +300,8 @@ AudioTrackID LoadTrack(const uint8_t* pWavData, UDWORD wavSize)
     return id;
 }
 
-void SetTrackProperties(AudioTrackID track, SDWORD volume, SDWORD priority, 
-                        SDWORD audibleRadius, bool loop)
+void SetTrackProperties(AudioTrackID track, int32_t volume, int32_t priority, 
+                        int32_t audibleRadius, bool loop)
 {
     if (track < 0 || track >= AUDIO_MAX_TRACKS || !g_tracks[track].pData)
         return;
@@ -312,7 +312,7 @@ void SetTrackProperties(AudioTrackID track, SDWORD volume, SDWORD priority,
     g_tracks[track].loop = loop;
 }
 
-void SetTrackName(AudioTrackID track, const char* name, UDWORD hash)
+void SetTrackName(AudioTrackID track, const char* name, uint32_t hash)
 {
     if (track < 0 || track >= AUDIO_MAX_TRACKS || !g_tracks[track].pData)
         return;
@@ -373,13 +373,13 @@ AudioTrack* GetTrack(AudioTrackID track)
     return &g_tracks[track];
 }
 
-SDWORD GetTrackDuration(AudioTrackID track)
+int32_t GetTrackDuration(AudioTrackID track)
 {
     AudioTrack* t = GetTrack(track);
     return t ? t->durationMs : 0;
 }
 
-SDWORD GetTrackVolume(AudioTrackID track)
+int32_t GetTrackVolume(AudioTrackID track)
 {
     AudioTrack* t = GetTrack(track);
     return t ? t->volume : 0;
@@ -391,7 +391,7 @@ const char* GetTrackName(AudioTrackID track)
     return t ? t->name : nullptr;
 }
 
-UDWORD GetTrackHash(AudioTrackID track)
+uint32_t GetTrackHash(AudioTrackID track)
 {
     AudioTrack* t = GetTrack(track);
     return t ? t->nameHash : 0;
@@ -406,7 +406,7 @@ AudioTrackID FindTrackByName(const char* name)
     return AUDIO_INVALID_TRACK;
 }
 
-AudioTrackID FindTrackByHash(UDWORD hash)
+AudioTrackID FindTrackByHash(uint32_t hash)
 {
     for (int i = 0; i < AUDIO_MAX_TRACKS; i++)
         if (g_tracks[i].pData && g_tracks[i].nameHash == hash)
@@ -447,7 +447,7 @@ static AudioVoiceID AcquireVoice(AudioTrackID track, bool is3D)
     if (voiceIdx < 0)
     {
         // Try to steal lowest priority voice
-        SDWORD lowestPri = t.priority;
+        int32_t lowestPri = t.priority;
         for (int i = 0; i < AUDIO_MAX_VOICES; i++)
         {
             AudioTrack* vt = GetTrack(g_voices[i].trackID);
@@ -591,7 +591,7 @@ bool IsQueuePlaying()
 // 3D Playback
 //-----------------------------------------------------------------------------
 
-AudioVoiceID Play3D(AudioTrackID track, SDWORD x, SDWORD y, SDWORD z)
+AudioVoiceID Play3D(AudioTrackID track, int32_t x, int32_t y, int32_t z)
 {
     AudioVoiceID voice = AcquireVoice(track, true);
     if (voice != AUDIO_INVALID_VOICE)
@@ -605,7 +605,7 @@ AudioVoiceID Play3D(AudioTrackID track, SDWORD x, SDWORD y, SDWORD z)
     return voice;
 }
 
-AudioVoiceID Play3DWithCallback(AudioTrackID track, SDWORD x, SDWORD y, SDWORD z,
+AudioVoiceID Play3DWithCallback(AudioTrackID track, int32_t x, int32_t y, int32_t z,
                                  AudioCallback callback, void* userData)
 {
     AudioVoiceID voice = Play3D(track, x, y, z);
@@ -614,7 +614,7 @@ AudioVoiceID Play3DWithCallback(AudioTrackID track, SDWORD x, SDWORD y, SDWORD z
     return voice;
 }
 
-void SetVoicePosition(AudioVoiceID voice, SDWORD x, SDWORD y, SDWORD z)
+void SetVoicePosition(AudioVoiceID voice, int32_t x, int32_t y, int32_t z)
 {
     if (voice < 0 || voice >= AUDIO_MAX_VOICES || !g_voices[voice].inUse || !g_voices[voice].is3D)
         return;
@@ -651,7 +651,7 @@ void SetVoicePosition(AudioVoiceID voice, SDWORD x, SDWORD y, SDWORD z)
     v.pVoice->SetFrequencyRatio(dsp.DopplerFactor);
 }
 
-void SetListenerPosition(SDWORD x, SDWORD y, SDWORD z)
+void SetListenerPosition(int32_t x, int32_t y, int32_t z)
 {
     g_listenerX = static_cast<float>(x);
     g_listenerY = static_cast<float>(y);
@@ -659,7 +659,7 @@ void SetListenerPosition(SDWORD x, SDWORD y, SDWORD z)
     g_listener.Position = { g_listenerX, g_listenerY, g_listenerZ };
 }
 
-void SetListenerOrientation(SDWORD fx, SDWORD fy, SDWORD fz)
+void SetListenerOrientation(int32_t fx, int32_t fy, int32_t fz)
 {
     g_listener.OrientFront = { static_cast<float>(fx), static_cast<float>(fy), static_cast<float>(fz) };
 }
@@ -730,7 +730,7 @@ void SetVoiceUserData(AudioVoiceID voice, void* userData)
         g_voices[voice].userData = userData;
 }
 
-void SetVoiceVolume(AudioVoiceID voice, SDWORD volume)
+void SetVoiceVolume(AudioVoiceID voice, int32_t volume)
 {
     if (voice < 0 || voice >= AUDIO_MAX_VOICES || !g_voices[voice].pVoice)
         return;
@@ -738,7 +738,7 @@ void SetVoiceVolume(AudioVoiceID voice, SDWORD volume)
     g_voices[voice].pVoice->SetVolume(vol);
 }
 
-void SetVoicePan(AudioVoiceID voice, SDWORD pan)
+void SetVoicePan(AudioVoiceID voice, int32_t pan)
 {
     if (voice < 0 || voice >= AUDIO_MAX_VOICES || !g_voices[voice].pVoice || !g_pMasterVoice)
         return;
@@ -754,7 +754,7 @@ void SetVoicePan(AudioVoiceID voice, SDWORD pan)
     }
 }
 
-void SetVoiceFrequency(AudioVoiceID voice, SDWORD freq)
+void SetVoiceFrequency(AudioVoiceID voice, int32_t freq)
 {
     if (voice < 0 || voice >= AUDIO_MAX_VOICES || !g_voices[voice].pVoice)
         return;
@@ -787,14 +787,14 @@ void ResumeAll()
             ResumeVoice(i);
 }
 
-void SetMasterVolume(SDWORD volume)
+void SetMasterVolume(int32_t volume)
 {
     g_masterVolume = volume;
     if (g_pMasterVoice)
         g_pMasterVoice->SetVolume(volume / (float)AUDIO_VOL_MAX);
 }
 
-SDWORD GetMasterVolume()
+int32_t GetMasterVolume()
 {
     return g_masterVolume;
 }
@@ -833,9 +833,9 @@ void Update()
     {
         if (g_voices[i].inUse && g_voices[i].is3D)
         {
-            SetVoicePosition(i, static_cast<SDWORD>(g_voices[i].x),
-                            static_cast<SDWORD>(g_voices[i].y),
-                            static_cast<SDWORD>(g_voices[i].z));
+            SetVoicePosition(i, static_cast<int32_t>(g_voices[i].x),
+                            static_cast<int32_t>(g_voices[i].y),
+                            static_cast<int32_t>(g_voices[i].z));
         }
     }
 }
@@ -849,12 +849,12 @@ void SetGlobalStopCallback(AudioCallback callback)
     g_globalStopCallback = callback;
 }
 
-SDWORD GetActiveVoiceCount()
+int32_t GetActiveVoiceCount()
 {
     return g_numActiveVoices;
 }
 
-SDWORD GetLoadedTrackCount()
+int32_t GetLoadedTrackCount()
 {
     return g_numTracks;
 }

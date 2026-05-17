@@ -16,9 +16,9 @@
 #include "ivisdef.h"
 
 /* The Current screen size and bit depth */
-UDWORD screenWidth = 0;
-UDWORD screenHeight = 0;
-UDWORD screenDepth = 0;
+uint32_t screenWidth = 0;
+uint32_t screenHeight = 0;
+uint32_t screenDepth = 0;
 
 /* The current screen mode (full screen/windowed) */
 SCREEN_MODE screenMode = SCREEN_WINDOWED;
@@ -52,7 +52,7 @@ HANDLE hScreenFlipSemaphore;
 #define BACKDROP_WIDTH	640
 #define BACKDROP_HEIGHT	480
 
-static UWORD* pBackDropData = nullptr;
+static uint16_t* pBackDropData = nullptr;
 static bool bBackDrop = false;
 static IDirect3DTexture9* pBackDropTexture = nullptr;
 static bool bBackDropTextureDirty = true;
@@ -71,8 +71,8 @@ D3DCOLOR fogColour = 0;
 /* flag forcing buffers into video memory */
 static bool g_bVidMem;
 
-static UDWORD backDropWidth = BACKDROP_WIDTH;
-static UDWORD backDropHeight = BACKDROP_HEIGHT;
+static uint32_t backDropWidth = BACKDROP_WIDTH;
+static uint32_t backDropHeight = BACKDROP_HEIGHT;
 
 static void SyncPresentFormatsFromBackend(DX9Backend* backend)
 {
@@ -89,7 +89,7 @@ static void SyncPresentFormatsFromBackend(DX9Backend* backend)
  *
  * Configure window style for windowed or fullscreen mode
  */
-static void SetupWindowForMode(bool fullScreen, UDWORD width, UDWORD height)
+static void SetupWindowForMode(bool fullScreen, uint32_t width, uint32_t height)
 {
   /* A window that fills the desktop is treated as borderless full-screen,
      even when the D3D device itself stays in windowed mode. This keeps the
@@ -130,7 +130,7 @@ static void SetupWindowForMode(bool fullScreen, UDWORD width, UDWORD height)
 }
 
 /* Initialize the display system */
-bool screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, bool fullScreen, bool bVidMem, bool bDDraw, HWND hWindow)
+bool screenInitialize(uint32_t width, uint32_t height, uint32_t bitDepth, bool fullScreen, bool bVidMem, bool bDDraw, HWND hWindow)
 {
   /* Store the screen information */
   screenWidth = width;
@@ -275,7 +275,7 @@ void screenRestoreSurfaces(void)
   screenTestCooperativeLevel();
 }
 
-void screen_SetBackDrop(UWORD* newBackDropBmp, UDWORD width, UDWORD height)
+void screen_SetBackDrop(uint16_t* newBackDropBmp, uint32_t width, uint32_t height)
 {
   bBackDrop = true;
   pBackDropData = newBackDropBmp;
@@ -288,7 +288,7 @@ void screen_StopBackDrop(void) { bBackDrop = false; }
 
 void screen_RestartBackDrop(void) { bBackDrop = true; }
 
-void screen_Upload(UWORD* newBackDropBmp)
+void screen_Upload(uint16_t* newBackDropBmp)
 {
   /* TODO: Implement texture-based backdrop upload for DX9 */
   /* This would require creating a texture and copying data to it */
@@ -298,12 +298,12 @@ void screen_Upload(UWORD* newBackDropBmp)
   DebugTrace("screen_Upload: Not yet implemented for DX9\n");
 }
 
-void screen_SetFogColour(UDWORD newFogColour)
+void screen_SetFogColour(uint32_t newFogColour)
 {
   /* Convert to D3DCOLOR (ARGB format) */
-  UDWORD red = (newFogColour >> 16) & 0xFF;
-  UDWORD green = (newFogColour >> 8) & 0xFF;
-  UDWORD blue = newFogColour & 0xFF;
+  uint32_t red = (newFogColour >> 16) & 0xFF;
+  uint32_t green = (newFogColour >> 8) & 0xFF;
+  uint32_t blue = newFogColour & 0xFF;
   fogColour = D3DCOLOR_XRGB(red, green, blue);
 }
 
@@ -345,12 +345,12 @@ static void UpdateBackDropTexture(IDirect3DDevice9* pDevice)
   HRESULT hr = pBackDropTexture->LockRect(0, &lockedRect, nullptr, 0);
   if (SUCCEEDED(hr))
   {
-    UWORD* pSrc = pBackDropData;
+    uint16_t* pSrc = pBackDropData;
     uint8_t* pDst = static_cast<uint8_t*>(lockedRect.pBits);
     
-    for (UDWORD y = 0; y < backDropHeight; y++)
+    for (uint32_t y = 0; y < backDropHeight; y++)
     {
-      memcpy(pDst, pSrc, backDropWidth * sizeof(UWORD));
+      memcpy(pDst, pSrc, backDropWidth * sizeof(uint16_t));
       pSrc += backDropWidth;
       pDst += lockedRect.Pitch;
     }
@@ -514,7 +514,7 @@ void screenToggleMode(void)
 
 SCREEN_MODE screenGetMode(void) { return screenMode; }
 
-UDWORD screenGetCacheColour(uint8_t red, uint8_t green, uint8_t blue)
+uint32_t screenGetCacheColour(uint8_t red, uint8_t green, uint8_t blue)
 {
   /* Return D3DCOLOR format */
   return D3DCOLOR_XRGB(red, green, blue);

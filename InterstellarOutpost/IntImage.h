@@ -10,13 +10,13 @@
 // Sprite image structure.
 struct IMAGE
 {
-  UDWORD BMPNum;	// Source bitmap index.
-  UDWORD Offset;	// byte offset within source bitmap.
-  UDWORD Width;	// Width of image.
-  UDWORD Height;	// Height of image.
-  UDWORD Modulus;	// Width of source bitmap.
-  SDWORD XOffset;	// X offset for drawing.
-  SDWORD YOffset;	// Y offset for drawing.
+  uint32_t BMPNum;	// Source bitmap index.
+  uint32_t Offset;	// byte offset within source bitmap.
+  uint32_t Width;	// Width of image.
+  uint32_t Height;	// Height of image.
+  uint32_t Modulus;	// Width of source bitmap.
+  int32_t XOffset;	// X offset for drawing.
+  int32_t YOffset;	// Y offset for drawing.
 };
 
 enum
@@ -37,39 +37,39 @@ enum
 
 struct FRAMERECT
 {
-  UWORD Type;					// One of the FR_... values.
-  SWORD TLXOffset, TLYOffset;	// Offsets for the rect fill.
-  SWORD BRXOffset, BRYOffset;
-  UDWORD ColourIndex;			// Fill colour (ARGB).
+  uint16_t Type;					// One of the FR_... values.
+  int16_t TLXOffset, TLYOffset;	// Offsets for the rect fill.
+  int16_t BRXOffset, BRYOffset;
+  uint32_t ColourIndex;			// Fill colour (ARGB).
 };
 
 // Frame definition structure.
 struct IMAGEFRAME
 {
-  SWORD OffsetX0, OffsetY0;	// Offset top left of frame.
-  SWORD OffsetX1, OffsetY1;	// Offset bottom right of frame.
-  SWORD TopLeft;				// Image indecies for the corners ( -1 = don't draw).
-  SWORD TopRight;
-  SWORD BottomLeft;
-  SWORD BottomRight;
-  SWORD TopEdge, TopType;		// Image indecies for the edges ( -1 = don't draw). Type ie FR_SOLID or FR_KEYED.
-  SWORD RightEdge, RightType;
-  SWORD BottomEdge, BottomType;
-  SWORD LeftEdge, LeftType;
+  int16_t OffsetX0, OffsetY0;	// Offset top left of frame.
+  int16_t OffsetX1, OffsetY1;	// Offset bottom right of frame.
+  int16_t TopLeft;				// Image indecies for the corners ( -1 = don't draw).
+  int16_t TopRight;
+  int16_t BottomLeft;
+  int16_t BottomRight;
+  int16_t TopEdge, TopType;		// Image indecies for the edges ( -1 = don't draw). Type ie FR_SOLID or FR_KEYED.
+  int16_t RightEdge, RightType;
+  int16_t BottomEdge, BottomType;
+  int16_t LeftEdge, LeftType;
   FRAMERECT FRect[5];			// Fill rectangles.
 };
 
 struct TABDEF
 {
-  SWORD MajorUp;			// Index of image to use for tab not pressed.
-  SWORD MajorDown;		// Index of image to use for tab pressed.
-  SWORD MajorHilight;		// Index of image to use for tab hilighted by mouse.
-  SWORD MajorSelected;	// Index of image to use for tab selected ( same as pressed ).
+  int16_t MajorUp;			// Index of image to use for tab not pressed.
+  int16_t MajorDown;		// Index of image to use for tab pressed.
+  int16_t MajorHilight;		// Index of image to use for tab hilighted by mouse.
+  int16_t MajorSelected;	// Index of image to use for tab selected ( same as pressed ).
 
-  SWORD MinorUp;			// As above but for minot tabs.
-  SWORD MinorDown;
-  SWORD MinorHilight;
-  SWORD MinorSelected;
+  int16_t MinorUp;			// As above but for minot tabs.
+  int16_t MinorDown;
+  int16_t MinorHilight;
+  int16_t MinorSelected;
 };
 
 extern IMAGEFILE* IntImages;	// All the 2d graphics for the user interface.
@@ -125,11 +125,11 @@ void DrawBegin(void);
 void DrawEnd(void);
 
 // Draws a transparent window
-void RenderWindowFrame(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height);
+void RenderWindowFrame(IMAGEFRAME* Frame, uint32_t x, uint32_t y, uint32_t Width, uint32_t Height);
 
 // Draws a solid window
-void RenderOpaqueWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height);
+void RenderOpaqueWindow(IMAGEFRAME* Frame, uint32_t x, uint32_t y, uint32_t Width, uint32_t Height);
 
 // Called by RenderWindowFrame and RenderOpaqueWindow but you can call it yourself if you want.
-void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height, bool Opaque);
+void RenderWindow(IMAGEFRAME* Frame, uint32_t x, uint32_t y, uint32_t Width, uint32_t Height, bool Opaque);
 

@@ -11,7 +11,7 @@ extern bool OrderUp;
 bool intUpdateOrder(DROID* psDroid);	 
 bool intAddOrder(BASE_OBJECT* psObj);		 
 void intRunOrder(void);
-void intProcessOrder(UDWORD id);
+void intProcessOrder(uint32_t id);
 void intRemoveOrder(void);
 void intRemoveOrderNoAnim(void);
 bool intRefreshOrder(void);

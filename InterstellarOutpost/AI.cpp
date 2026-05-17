@@ -16,7 +16,7 @@
 uint8_t alliances[MAX_PLAYERS][MAX_PLAYERS];
 
 /* alliance code for ai. return true if an alliance has formed. */
-bool aiCheckAlliances(UDWORD s1, UDWORD s2)
+bool aiCheckAlliances(uint32_t s1, uint32_t s2)
 {
   //features have their player number set to (MAX_PLAYERS + 1)
   if (s1 == (MAX_PLAYERS + 1) || s2 == (MAX_PLAYERS + 1))
@@ -30,8 +30,8 @@ bool aiCheckAlliances(UDWORD s1, UDWORD s2)
 /* Initialize the AI system */
 bool aiInitialize(void)
 {
-  for (SDWORD i = 0; i < MAX_PLAYERS; i++)
-    for (SDWORD j = 0; j < MAX_PLAYERS; j++)
+  for (int32_t i = 0; i < MAX_PLAYERS; i++)
+    for (int32_t j = 0; j < MAX_PLAYERS; j++)
       alliances[i][j] = ALLIANCE_BROKEN;
 
   if (!playerInitialize())
@@ -63,7 +63,7 @@ bool aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj)
   //electronic warfare can only be used against structures at present - not any more! AB 6/11/98
   bool electronic = electronicDroid(psDroid);
   BASE_OBJECT* psTarget = nullptr;
-  for (UDWORD i = 0; i < numNaybors; i++)
+  for (uint32_t i = 0; i < numNaybors; i++)
     if (asDroidNaybors[i].psObj->player != psDroid->player && (asDroidNaybors[i].psObj->type == OBJ_DROID || asDroidNaybors[i].psObj->type ==
       OBJ_STRUCTURE) && asDroidNaybors[i].psObj->visible[psDroid->player] && !aiCheckAlliances(asDroidNaybors[i].psObj->player, psDroid->player))
     {
@@ -138,9 +138,9 @@ bool aiStructHasRange(STRUCTURE* psStruct, BASE_OBJECT* psTarget)
 
   WEAPON_STATS* psWStats = psStruct->asWeaps[0].nStat + asWeaponStats.data();
 
-  SDWORD xdiff = static_cast<SDWORD>(psStruct->x) - static_cast<SDWORD>(psTarget->x);
-  SDWORD ydiff = static_cast<SDWORD>(psStruct->y) - static_cast<SDWORD>(psTarget->y);
-  SDWORD longRange = proj_GetLongRange(psWStats, 0);
+  int32_t xdiff = static_cast<int32_t>(psStruct->x) - static_cast<int32_t>(psTarget->x);
+  int32_t ydiff = static_cast<int32_t>(psStruct->y) - static_cast<int32_t>(psTarget->y);
+  int32_t longRange = proj_GetLongRange(psWStats, 0);
   if (xdiff * xdiff + ydiff * ydiff < longRange * longRange)
     // in range
     return true;
@@ -163,11 +163,11 @@ bool aiObjIsWall(BASE_OBJECT* psObj)
 /* See if there is a target in range */
 bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
 {
-  UDWORD radSquared;
+  uint32_t radSquared;
   //	UDWORD	player;
   BASE_OBJECT* psTarget;
-  SDWORD xdiff, ydiff, distSq;//, longRange;
-  UDWORD sensorRange;
+  int32_t xdiff, ydiff, distSq;//, longRange;
+  uint32_t sensorRange;
 
   /* Get the sensor range */
   switch (psObj->type)
@@ -209,7 +209,7 @@ bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
         /* See if in sensor range */
         xdiff = psTarget->x - psObj->x;
         ydiff = psTarget->y - psObj->y;
-        if (xdiff * xdiff + ydiff * ydiff < static_cast<SDWORD>(radSquared))
+        if (xdiff * xdiff + ydiff * ydiff < static_cast<int32_t>(radSquared))
         {
           *ppsTarget = psTarget;
           return true;
@@ -245,8 +245,8 @@ bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
     }
 
     // indirect fire structures use sensor towers first
-    SDWORD tarDist = SDWORD_MAX;
-    SDWORD minDist = psWStats->minRange * psWStats->minRange;
+    int32_t tarDist = INT32_MAX;
+    int32_t minDist = psWStats->minRange * psWStats->minRange;
     bool bCBTower = false;
     if (psTarget == nullptr && !bCommanderBlock && !proj_Direct(psWStats))
       for (STRUCTURE* psCStruct : apsStructLists[psObj->player])
@@ -260,8 +260,8 @@ bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
           /*check its a valid target*/
           if (validTarget(psObj, psCStruct->psTarget) && aiStructHasRange((STRUCTURE*)psObj, psCStruct->psTarget))
           {
-            xdiff = static_cast<SDWORD>(psCStruct->psTarget->x) - static_cast<SDWORD>(psObj->x);
-            ydiff = static_cast<SDWORD>(psCStruct->psTarget->y) - static_cast<SDWORD>(psObj->y);
+            xdiff = static_cast<int32_t>(psCStruct->psTarget->x) - static_cast<int32_t>(psObj->x);
+            ydiff = static_cast<int32_t>(psCStruct->psTarget->y) - static_cast<int32_t>(psObj->y);
             distSq = xdiff * xdiff + ydiff * ydiff;
             if ((distSq < tarDist) && (distSq > minDist))
             {
@@ -274,8 +274,8 @@ bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
           /*check its a valid target*/
           if (validTarget(psObj, psCStruct->psTarget) && aiStructHasRange((STRUCTURE*)psObj, psCStruct->psTarget))
           {
-            xdiff = static_cast<SDWORD>(psCStruct->psTarget->x) - static_cast<SDWORD>(psObj->x);
-            ydiff = static_cast<SDWORD>(psCStruct->psTarget->y) - static_cast<SDWORD>(psObj->y);
+            xdiff = static_cast<int32_t>(psCStruct->psTarget->x) - static_cast<int32_t>(psObj->x);
+            ydiff = static_cast<int32_t>(psCStruct->psTarget->y) - static_cast<int32_t>(psObj->y);
             distSq = xdiff * xdiff + ydiff * ydiff;
             if ((!bCBTower || (distSq < tarDist)) && (distSq > minDist))
             {
@@ -302,7 +302,7 @@ bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
               xdiff = psCurr->x - psObj->x;
               ydiff = psCurr->y - psObj->y;
               distSq = xdiff * xdiff + ydiff * ydiff;
-              if (distSq < static_cast<SDWORD>(radSquared) && psCurr->visible[psObj->player] && distSq < tarDist)
+              if (distSq < static_cast<int32_t>(radSquared) && psCurr->visible[psObj->player] && distSq < tarDist)
               {
                 psTarget = psCurr;
                 tarDist = distSq;
@@ -375,10 +375,10 @@ bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
 /* See if there is a target in range for Sensor objects*/
 bool aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
 {
-  UDWORD radSquared;
+  uint32_t radSquared;
   //	UDWORD	player;
   BASE_OBJECT* psTarget;
-  SDWORD xdiff, ydiff;
+  int32_t xdiff, ydiff;
   //    BOOL    bSuperSensor = FALSE;
 
   /* Get the sensor range */
@@ -415,7 +415,7 @@ bool aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
       /* See if in sensor range */
       xdiff = psTarget->x - psObj->x;
       ydiff = psTarget->y - psObj->y;
-      if (xdiff * xdiff + ydiff * ydiff < static_cast<SDWORD>(radSquared))
+      if (xdiff * xdiff + ydiff * ydiff < static_cast<int32_t>(radSquared))
       {
         *ppsTarget = psTarget;
         return true;
@@ -424,7 +424,7 @@ bool aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
   }
   else
   {
-    SDWORD tarDist = SDWORD_MAX;
+    int32_t tarDist = INT32_MAX;
     psTarget = nullptr;
     gridStartIterate(psObj->x, psObj->y);
     BASE_OBJECT* psCurr = gridIterate();
@@ -437,8 +437,8 @@ bool aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
           // See if in sensor range and visible
           xdiff = psCurr->x - psObj->x;
           ydiff = psCurr->y - psObj->y;
-          SDWORD distSq = xdiff * xdiff + ydiff * ydiff;
-          if (distSq < static_cast<SDWORD>(radSquared) && psCurr->visible[psObj->player] && distSq < tarDist)
+          int32_t distSq = xdiff * xdiff + ydiff * ydiff;
+          if (distSq < static_cast<int32_t>(radSquared) && psCurr->visible[psObj->player] && distSq < tarDist)
           {
             psTarget = psCurr;
             tarDist = distSq;

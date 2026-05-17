@@ -15,7 +15,7 @@ extern GATEWAY* psGateways;
 extern uint8_t** apRLEZones;
 
 // the number of map zones
-extern SDWORD gwNumZones;
+extern int32_t gwNumZones;
 
 // The zone equivalence tables
 extern uint8_t* aNumEquiv;
@@ -30,10 +30,10 @@ bool gwInitialize(void);
 void gwShutDown(void);
 
 // Add a gateway to the system
-bool gwNewGateway(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);
+bool gwNewGateway(int32_t x1, int32_t y1, int32_t x2, int32_t y2);
 
 // Add a land/water link gateway to the system
-bool gwNewLinkGateway(SDWORD x, SDWORD y);
+bool gwNewLinkGateway(int32_t x, int32_t y);
 
 // add the land/water link gateways
 bool gwGenerateLinkGates(void);
@@ -56,19 +56,19 @@ bool gwLinkGateways(void);
 void gwCheckZoneSizes(void);
 
 // check if a zone is in the equivalence table for a water zone
-bool gwZoneInEquiv(SDWORD mainZone, SDWORD checkZone);
+bool gwZoneInEquiv(int32_t mainZone, int32_t checkZone);
 
 // Set the zone for a coordinate
-void gwSetZone(SDWORD x, SDWORD y, SDWORD zone);
+void gwSetZone(int32_t x, int32_t y, int32_t zone);
 
 // Look up the zone for a coordinate
-SDWORD gwGetZone(SDWORD x, SDWORD y);
+int32_t gwGetZone(int32_t x, int32_t y);
 
 // Create a new empty zone map but don't allocate the actual zones yet.
 bool gwNewZoneMap(void);
 
 // Create a new empty zone map line in the zone map.
-uint8_t* gwNewZoneLine(UDWORD Line, UDWORD Size);
+uint8_t* gwNewZoneLine(uint32_t Line, uint32_t Size);
 
 // Create a NULL zone map for when there is no zone info loaded
 bool gwCreateNULLZoneMap(void);
@@ -77,36 +77,36 @@ bool gwCreateNULLZoneMap(void);
 void gwFreeZoneMap(void);
 
 // get the size of the map
-SDWORD gwMapWidth(void);
-SDWORD gwMapHeight(void);
+int32_t gwMapWidth(void);
+int32_t gwMapHeight(void);
 
 // set the gateway flag on a tile
-void gwSetGatewayFlag(SDWORD x, SDWORD y);
+void gwSetGatewayFlag(int32_t x, int32_t y);
 // clear the gateway flag on a tile
-void gwClearGatewayFlag(SDWORD x, SDWORD y);
+void gwClearGatewayFlag(int32_t x, int32_t y);
 
 // check whether a tile is water
-bool gwTileIsWater(UDWORD x, UDWORD y);
+bool gwTileIsWater(uint32_t x, uint32_t y);
 
 // Get the gateway list.
 GATEWAY* gwGetGateways(void);
 
 // Get number of zone lines.
-UDWORD gwNumZoneLines(void);
+uint32_t gwNumZoneLines(void);
 
 // Get size of a zone line in bytes.
-UDWORD gwZoneLineSize(UDWORD Line);
+uint32_t gwZoneLineSize(uint32_t Line);
 
 // create an empty equivalence table
-bool gwNewEquivTable(SDWORD numZones);
+bool gwNewEquivTable(int32_t numZones);
 
 // release the equivalence table
 void gwFreeEquivTable(void);
 
 // set the zone equivalence for a zone
-bool gwSetZoneEquiv(SDWORD zone, SDWORD numEquiv, uint8_t* pEquiv);
+bool gwSetZoneEquiv(int32_t zone, int32_t numEquiv, uint8_t* pEquiv);
 
 // see if a zone is reachable
-bool gwZoneReachable(SDWORD zone);
+bool gwZoneReachable(int32_t zone);
 
 #endif

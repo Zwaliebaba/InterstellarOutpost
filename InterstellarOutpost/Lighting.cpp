@@ -10,16 +10,16 @@
 
 /*	The vector that holds the sun's lighting direction - planar */
 iVector theSun;
-UDWORD fogStatus = 0;
+uint32_t fogStatus = 0;
 /*	Module function Prototypes */
 
-UDWORD calcDistToTile(UDWORD tileX, UDWORD tileY, iVector* pos);
-void colourTile(SDWORD xIndex, SDWORD yIndex, LIGHT_COLOUR colour, uint8_t percent);
+uint32_t calcDistToTile(uint32_t tileX, uint32_t tileY, iVector* pos);
+void colourTile(int32_t xIndex, int32_t yIndex, LIGHT_COLOUR colour, uint8_t percent);
 //void	initLighting( void );
-void normalsOnTile(UDWORD tileX, UDWORD tileY, UDWORD quadrant);
-UDWORD numNormals;		// How many normals have we got?
+void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant);
+uint32_t numNormals;		// How many normals have we got?
 iVector normals[8];		// Maximum 8 possible normals
-extern void draw3dLine(iVector* src, iVector* dest, UDWORD col);
+extern void draw3dLine(iVector* src, iVector* dest, uint32_t col);
 
 /*****************************************************************************/
 /*
@@ -99,7 +99,7 @@ MAPTILE	*psTile;
 //should do the same as above except cuts down on the loop count!
 //By passing in params - it means that if the scroll limits are changed mid-mission
 //we can re-do over the area that hasn't been seen
-void initLighting(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2)
+void initLighting(uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2)
 {
   //quick check not trying to go off the map - don't need to check for < 0 since UWORD's!!
   if (x1 > mapWidth || x2 > mapWidth || y1 > mapHeight || y2 > mapHeight)
@@ -108,8 +108,8 @@ void initLighting(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2)
     return;
   }
 
-  for (UDWORD i = x1; i < x2; i++)
-    for (UDWORD j = y1; j < y2; j++)
+  for (uint32_t i = x1; i < x2; i++)
+    for (uint32_t j = y1; j < y2; j++)
     {
       MAPTILE* psTile = mapTile(i, j);
       //always make the edge tiles dark
@@ -126,13 +126,13 @@ void initLighting(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2)
       // Cheers to paul for this idea - works on PC too 
       //	Basically darkens down the tiles that are outside the scroll
       //	limits - thereby emphasising the cannot-go-there-ness of them 
-      if (static_cast<SDWORD>(i) < (scrollMinX + 4) || static_cast<SDWORD>(i) > (scrollMaxX - 4) || static_cast<SDWORD>(j) < (scrollMinY + 4) ||
-        static_cast<SDWORD>(j) > (scrollMaxY - 4))
+      if (static_cast<int32_t>(i) < (scrollMinX + 4) || static_cast<int32_t>(i) > (scrollMaxX - 4) || static_cast<int32_t>(j) < (scrollMinY + 4) ||
+        static_cast<int32_t>(j) > (scrollMaxY - 4))
         psTile->illumination /= 3;
     }
 }
 
-void calcTileIllum(UDWORD tileX, UDWORD tileY)
+void calcTileIllum(uint32_t tileX, uint32_t tileY)
 {
   iVector finalVector;
 
@@ -167,7 +167,7 @@ void calcTileIllum(UDWORD tileX, UDWORD tileY)
   /* The number or normals that we got is in numNormals*/
   finalVector.x = finalVector.y = finalVector.z = 0;
 
-  for (UDWORD i = 0; i < numNormals; i++)
+  for (uint32_t i = 0; i < numNormals; i++)
   {
     finalVector.x += normals[i].x;
     finalVector.y += normals[i].y;
@@ -178,11 +178,11 @@ void calcTileIllum(UDWORD tileX, UDWORD tileY)
 
   // Dot product of normalized vectors (both scaled by 1000 from pie_VectorNormalise)
   // Result is in range [-1000000, 1000000], divide by 1000 to get [-1000, 1000]
-  SDWORD dotProduct = (finalVector.x * theSun.x + finalVector.y * theSun.y + finalVector.z * theSun.z) / 1000;
+  int32_t dotProduct = (finalVector.x * theSun.x + finalVector.y * theSun.y + finalVector.z * theSun.z) / 1000;
 
   // Convert to illumination value (0-255)
   // dotProduct is now in range [-1000, 1000], take absolute and scale
-  UDWORD val = static_cast<UDWORD>(std::abs(dotProduct)) / 4;
+  uint32_t val = static_cast<uint32_t>(std::abs(dotProduct)) / 4;
   if (val == 0)
     val = 1;
   if (val > 254)
@@ -190,12 +190,12 @@ void calcTileIllum(UDWORD tileX, UDWORD tileY)
   mapTile(tileX, tileY)->illumination = static_cast<uint8_t>(val);
 }
 
-void normalsOnTile(UDWORD tileX, UDWORD tileY, UDWORD quadrant)
+void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant)
 {
-  UDWORD normalsFound = 0;
+  uint32_t normalsFound = 0;
   iVector corner1, corner2, corner3;
   MAPTILE* psTile,* tileRight,* tileDownRight,* tileDown;
-  SDWORD rMod, drMod, dMod, nMod;
+  int32_t rMod, drMod, dMod, nMod;
 
   /* Get a pointer to our tile */
   psTile = mapTile(tileX, tileY);
@@ -360,80 +360,80 @@ void processLight(LIGHT* psLight)
   if (clipXY(psLight->position.x, psLight->position.z) == false)
     return;
 
-  SDWORD tileX = psLight->position.x / TILE_UNITS;
-  SDWORD tileY = psLight->position.z / TILE_UNITS;
+  int32_t tileX = psLight->position.x / TILE_UNITS;
+  int32_t tileY = psLight->position.z / TILE_UNITS;
 
-  SDWORD rangeSkip = (psLight->range * psLight->range);
+  int32_t rangeSkip = (psLight->range * psLight->range);
   rangeSkip *= 2;
-  rangeSkip = static_cast<UDWORD>(sqrt(rangeSkip));
+  rangeSkip = static_cast<uint32_t>(sqrt(rangeSkip));
   rangeSkip /= TILE_UNITS;
   rangeSkip += 1;
   /* Rough guess? */
-  SDWORD startX = tileX - rangeSkip;
-  SDWORD endX = tileX + rangeSkip;
-  SDWORD startY = tileY - rangeSkip;
-  SDWORD endY = tileY + rangeSkip;
+  int32_t startX = tileX - rangeSkip;
+  int32_t endX = tileX + rangeSkip;
+  int32_t startY = tileY - rangeSkip;
+  int32_t endY = tileY + rangeSkip;
 
   /* Clip to grid limits */
   if (startX < 0)
     startX = 0;
-  else if (startX > static_cast<SDWORD>(mapWidth - 1))
+  else if (startX > static_cast<int32_t>(mapWidth - 1))
     startX = mapWidth - 1;
   if (endX < 0)
     endX = 0;
-  else if (endX > static_cast<SDWORD>(mapWidth - 1))
+  else if (endX > static_cast<int32_t>(mapWidth - 1))
     endX = mapWidth - 1;
 
   /* Clip to grid limits */
   if (startY < 0)
     startY = 0;
-  else if (startY > static_cast<SDWORD>(mapHeight - 1))
+  else if (startY > static_cast<int32_t>(mapHeight - 1))
     startY = mapHeight - 1;
   if (endY < 0)
     endY = 0;
-  else if (endY > static_cast<SDWORD>(mapHeight - 1))
+  else if (endY > static_cast<int32_t>(mapHeight - 1))
     endY = mapHeight - 1;
 
-  for (SDWORD i = startX; i <= endX; i++)
-    for (SDWORD j = startY; j <= endY; j++)
+  for (int32_t i = startX; i <= endX; i++)
+    for (int32_t j = startY; j <= endY; j++)
     {
-      SDWORD distToCorner = calcDistToTile(i, j, &psLight->position);
+      int32_t distToCorner = calcDistToTile(i, j, &psLight->position);
       /* If we're inside the range of the light */
-      if (distToCorner < static_cast<SDWORD>(psLight->range))
+      if (distToCorner < static_cast<int32_t>(psLight->range))
       {
         /* Find how close we are to it */
-        UDWORD percent = 100 - PERCENT(distToCorner, psLight->range);
-        SDWORD xIndex = i - playerXTile;
-        SDWORD yIndex = j - playerZTile;
+        uint32_t percent = 100 - PERCENT(distToCorner, psLight->range);
+        int32_t xIndex = i - playerXTile;
+        int32_t yIndex = j - playerZTile;
         // Might go off the grid for light ranges > one tile
         //					if(i<visibleXTiles && j<visibleYTiles && i>=0 && j>=0)
-        if (xIndex >= 0 && yIndex >= 0 && xIndex < static_cast<SDWORD>(visibleXTiles) && yIndex < static_cast<SDWORD>(visibleYTiles))
+        if (xIndex >= 0 && yIndex >= 0 && xIndex < static_cast<int32_t>(visibleXTiles) && yIndex < static_cast<int32_t>(visibleYTiles))
           colourTile(xIndex, yIndex, static_cast<LIGHT_COLOUR>(psLight->colour), static_cast<uint8_t>(2 * percent));
       }
     }
 }
 
-UDWORD calcDistToTile(UDWORD tileX, UDWORD tileY, iVector* pos)
+uint32_t calcDistToTile(uint32_t tileX, uint32_t tileY, iVector* pos)
 {
   /* The coordinates of the tile corner */
-  UDWORD x1 = tileX * TILE_UNITS;
-  UDWORD y1 = map_TileHeight(tileX, tileY);
-  UDWORD z1 = tileY * TILE_UNITS;
+  uint32_t x1 = tileX * TILE_UNITS;
+  uint32_t y1 = map_TileHeight(tileX, tileY);
+  uint32_t z1 = tileY * TILE_UNITS;
 
   /* The coordinates of the position */
-  UDWORD x2 = pos->x;
-  UDWORD y2 = pos->y;
-  UDWORD z2 = pos->z;
+  uint32_t x2 = pos->x;
+  uint32_t y2 = pos->y;
+  uint32_t z2 = pos->z;
 
-  UDWORD xDif = fabs(x1 - x2);
-  UDWORD yDif = fabs(y1 - y2);
-  UDWORD zDif = fabs(z1 - z2);
+  uint32_t xDif = fabs(x1 - x2);
+  uint32_t yDif = fabs(y1 - y2);
+  uint32_t zDif = fabs(z1 - z2);
 
-  UDWORD total = (xDif * xDif) + (yDif * yDif) + (zDif * zDif);
-  return static_cast<UDWORD>(sqrt(total));
+  uint32_t total = (xDif * xDif) + (yDif * yDif) + (zDif * zDif);
+  return static_cast<uint32_t>(sqrt(total));
 }
 
-void colourTile(SDWORD xIndex, SDWORD yIndex, LIGHT_COLOUR colour, uint8_t percent)
+void colourTile(int32_t xIndex, int32_t yIndex, LIGHT_COLOUR colour, uint8_t percent)
 {
   ASSERT_TEXT(xIndex<LAND_XGRD,"X Colour Value out of range (above) for lighting");
   ASSERT_TEXT(yIndex<LAND_YGRD,"Y Colour Value out of range (above)for lighting");
@@ -510,14 +510,14 @@ void colourTile(SDWORD xIndex, SDWORD yIndex, LIGHT_COLOUR colour, uint8_t perce
 
 void calcDroidIllumination(DROID* psDroid)
 {
-  UDWORD lightVal;	// sum of light vals
+  uint32_t lightVal;	// sum of light vals
 
   /* Establish how long the last game frame took */
   float fraction = MAKEFRACT(frameTime) / GAME_TICKS_PER_SEC;
 
   /* See if the droid's at the edge of the map */
-  UDWORD tileX = psDroid->x / TILE_UNITS;
-  UDWORD tileY = psDroid->y / TILE_UNITS;
+  uint32_t tileX = psDroid->x / TILE_UNITS;
+  uint32_t tileY = psDroid->y / TILE_UNITS;
   /* Are we at the edge */
   if (tileX <= 1 || tileX >= mapWidth - 2 || tileY <= 1 || tileY >= mapHeight - 2)
   {
@@ -538,10 +538,10 @@ void calcDroidIllumination(DROID* psDroid)
   /* Saturation */
   if (lightVal > 255)
     lightVal = 255;
-  UDWORD presVal = psDroid->illumination;
+  uint32_t presVal = psDroid->illumination;
   float adjust = MAKEFRACT(lightVal) - MAKEFRACT(presVal);
   adjust *= (fraction * DROID_SEEK_LIGHT_SPEED);
-  UDWORD retVal = presVal + MAKEINT(adjust);
+  uint32_t retVal = presVal + MAKEINT(adjust);
   if (retVal > 255)
     retVal = 255;
   psDroid->illumination = static_cast<uint8_t>(retVal);
@@ -549,18 +549,18 @@ void calcDroidIllumination(DROID* psDroid)
 
 //#define EDGE_FOG
 
-UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWORD* pSpecular)
+uint32_t lightDoFogAndIllumination(uint8_t brightness, int32_t dx, int32_t dz, uint32_t* pSpecular)
 {
-  SDWORD umbra;
+  int32_t umbra;
   PIELIGHT lighting, specular;
-  SDWORD depth = 0;
-  SDWORD fog = 0;
+  int32_t depth = 0;
+  int32_t fog = 0;
 
-  SDWORD distance = static_cast<SDWORD>(sqrt(dx * dx + dz * dz));
+  int32_t distance = static_cast<int32_t>(sqrt(dx * dx + dz * dz));
 
-  SDWORD penumbraRadius = (visibleXTiles / 2) << TILE_SHIFT;
+  int32_t penumbraRadius = (visibleXTiles / 2) << TILE_SHIFT;
 
-  SDWORD umbraRadius = penumbraRadius - UMBRA_RADIUS;
+  int32_t umbraRadius = penumbraRadius - UMBRA_RADIUS;
 
   if (distance < umbraRadius)
     umbra = 255;
@@ -578,7 +578,7 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
     {
       float cosA = COS(g_player.r.y);
       float sinA = SIN(g_player.r.y);
-      depth = static_cast<SDWORD>(sinA * dx + cosA * dz);
+      depth = static_cast<int32_t>(sinA * dx + cosA * dz);
       depth += FOG_START;
       depth /= FOG_RATE;
     }
@@ -633,7 +633,7 @@ UDWORD lightDoFogAndIllumination(uint8_t brightness, SDWORD dx, SDWORD dz, UDWOR
     specular.byte.b = 0;
     *pSpecular = specular.argb;
   }
-  lighting.byte.a = UBYTE_MAX;
+  lighting.byte.a = UINT8_MAX;
   lighting.byte.r = brightness;
   lighting.byte.g = brightness;
   lighting.byte.b = brightness;

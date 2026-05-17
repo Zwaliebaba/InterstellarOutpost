@@ -7,7 +7,7 @@
  * Creates a managed texture for use with Direct3D 9.
  */
 bool surfCreate(IDirect3DTexture9** ppTexture,     // The created texture
-                       UDWORD width, UDWORD height,       // The size of the texture
+                       uint32_t width, uint32_t height,       // The size of the texture
                        D3DFORMAT format,                  // The pixel format for the texture
                        bool bColourKey);                  // Colour key flag (use alpha channel)
 

@@ -11,7 +11,7 @@
 #ifndef _strres_h
 #define _strres_h
 
-#include "types.h"
+#include <cstdint>
 
 #include <deque>
 #include <string>
@@ -20,7 +20,7 @@
 /* An ID entry - used to register the fixed string identifiers (see Text.cpp) */
 struct STR_ID
 {
-  UDWORD id;
+  uint32_t id;
   char* pIDStr;
 };
 
@@ -33,13 +33,13 @@ struct STR_ID
  */
 struct STR_RES
 {
-  std::unordered_map<std::string, UDWORD> idToIndex;
+  std::unordered_map<std::string, uint32_t> idToIndex;
   std::deque<std::string> strings;
-  UDWORD nextID;
+  uint32_t nextID;
 };
 
 /* Create a string resource object */
-bool strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext);
+bool strresCreate(STR_RES** ppsRes, uint32_t init, uint32_t ext);
 
 /* Release a string resource object */
 void strresDestroy(STR_RES* psRes);
@@ -53,27 +53,27 @@ void strresReleaseIDStrings(STR_RES* psRes);
  * id == 0 should be a default string which is returned if the
  * requested string is not found.
  */
-bool strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID);
+bool strresLoadFixedID(STR_RES* psRes, STR_ID* psID, uint32_t numID);
 
 /* Return the ID number for an ID string */
-bool strresGetIDNum(STR_RES* psRes, const char* pIDStr, UDWORD* pIDNum);
+bool strresGetIDNum(STR_RES* psRes, const char* pIDStr, uint32_t* pIDNum);
 
 /* Return the stored ID string that matches the string passed in */
 bool strresGetIDString(STR_RES* psRes, char* pIDStr, char** ppStoredID);
 
 /* Get the string from an ID number */
-char* strresGetString(STR_RES* psRes, UDWORD id);
+char* strresGetString(STR_RES* psRes, uint32_t id);
 
 /* Load a string resource file (a flat JSON object of id -> text) */
-bool strresLoad(STR_RES* psRes, const char* pData, UDWORD size);
+bool strresLoad(STR_RES* psRes, const char* pData, uint32_t size);
 
 /* Return the the length of a STRING */
-UDWORD stringLen(const char * pStr);
+uint32_t stringLen(const char * pStr);
 
 /* Copy a STRING */
 void stringCpy(char * pDest, const char * pSrc);
 
 /* Get the ID number for a string*/
-UDWORD strresGetIDfromString(const STR_RES * psRes, const char * pString);
+uint32_t strresGetIDfromString(const STR_RES * psRes, const char * pString);
 
 #endif

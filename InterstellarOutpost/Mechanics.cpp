@@ -25,9 +25,9 @@ bool mechShutdown(void)
 }
 
 // Allocate the list for a component
-bool allocComponentList(COMPONENT_TYPE type, SDWORD number)
+bool allocComponentList(COMPONENT_TYPE type, int32_t number)
 {
-  SDWORD inc, comp;
+  int32_t inc, comp;
 
   //allocate the space for the Players' component lists
   for (inc = 0; inc < MAX_PLAYERS; inc++)
@@ -50,7 +50,7 @@ bool allocComponentList(COMPONENT_TYPE type, SDWORD number)
 // release all the component lists
 void freeComponentLists(void)
 {
-  UDWORD inc;
+  uint32_t inc;
 
   for (inc = 0; inc < MAX_PLAYERS; inc++)
   {
@@ -70,7 +70,7 @@ void freeComponentLists(void)
 //allocate the space for the Players' structure lists
 bool allocStructLists(void)
 {
-  SDWORD inc, stat;
+  int32_t inc, stat;
 
   for (inc = 0; inc < MAX_PLAYERS; inc++)
     if (numStructureStats)
@@ -81,7 +81,7 @@ bool allocStructLists(void)
         Fatal("Out of memory assigning Player Structure Lists");
         return false;
       }
-      for (stat = 0; stat < static_cast<SDWORD>(numStructureStats); stat++)
+      for (stat = 0; stat < static_cast<int32_t>(numStructureStats); stat++)
         apStructTypeLists[inc][stat] = UNAVAILABLE;
     }
     else
@@ -93,7 +93,7 @@ bool allocStructLists(void)
 // release the structure lists
 void freeStructureLists(void)
 {
-  UDWORD inc;
+  uint32_t inc;
 
   for (inc = 0; inc < MAX_PLAYERS; inc++)
     //free the structure lists
@@ -106,7 +106,7 @@ void freeStructureLists(void)
 //TEST FUNCTION - MAKE EVERYTHING AVAILABLE
 void makeAllAvailable(void)
 {
-  UDWORD comp, i;
+  uint32_t comp, i;
 
   for (i = 0; i < MAX_PLAYERS; i++)
   {

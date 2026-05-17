@@ -45,9 +45,9 @@ UINT HashPJW(int iKey1, int iKey2)
   return iHashValue;
 }
 
-bool hashTable_Create(HASHTABLE** ppsTable, UDWORD udwTableSize, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize)
+bool hashTable_Create(HASHTABLE** ppsTable, uint32_t udwTableSize, uint32_t udwInitElements, uint32_t udwExtElements, uint32_t udwElementSize)
 {
-  UDWORD udwSize;
+  uint32_t udwSize;
 
   /* allocate and init table */
 
@@ -93,7 +93,7 @@ void hashTable_Destroy(HASHTABLE* psTable)
 void hashTable_Clear(HASHTABLE* psTable)
 {
   HASHNODE* psNode,* psNodeTmp;
-  UDWORD i;
+  uint32_t i;
 
   /* free nodes */
   for (i = 0; i < psTable->udwTableSize; i++)
@@ -149,7 +149,7 @@ void* hashTable_GetElement(HASHTABLE* psTable)
   return psElement;
 }
 
-UDWORD hashTable_GetHashKey(HASHTABLE* psTable, int iKey1, int iKey2)
+uint32_t hashTable_GetHashKey(HASHTABLE* psTable, int iKey1, int iKey2)
 {
   /* get hashed index */
   return (psTable->pHashFunc)(iKey1, iKey2) % psTable->udwTableSize;
@@ -157,7 +157,7 @@ UDWORD hashTable_GetHashKey(HASHTABLE* psTable, int iKey1, int iKey2)
 
 void hashTable_InsertElement(HASHTABLE* psTable, void* psElement, int iKey1, int iKey2)
 {
-  UDWORD udwHashIndex;
+  uint32_t udwHashIndex;
   HASHNODE* psNode;
 
   /* get hashed index */
@@ -184,7 +184,7 @@ void hashTable_InsertElement(HASHTABLE* psTable, void* psElement, int iKey1, int
 
 void* hashTable_FindElement(HASHTABLE* psTable, int iKey1, int iKey2)
 {
-  UDWORD udwHashIndex;
+  uint32_t udwHashIndex;
   HASHNODE* psNode;
 
   /* get hashed index */
@@ -233,7 +233,7 @@ static void hashTable_SetNextNode(HASHTABLE* psTable, bool bMoveToNextNode)
 
 bool hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int iKey2)
 {
-  UDWORD udwHashIndex;
+  uint32_t udwHashIndex;
   HASHNODE* psNode,* psPrev;
 
   /* get hashed index */

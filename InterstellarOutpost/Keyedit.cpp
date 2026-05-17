@@ -50,18 +50,18 @@ static KEY_MAPPING* selectedKeyMap;
 
 bool runKeyMapEditor(void);
 static bool keyMapToString(char* pStr, KEY_MAPPING* psMapping);
-void displayKeyMap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void displayKeyMap(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 bool startKeyMapEditor(bool first);
 bool saveKeyMap(void);
 bool loadKeyMap(void);
-static bool pushedKeyMap(UDWORD key);
+static bool pushedKeyMap(uint32_t key);
 
 extern char buildTime[8];
 
 // ////////////////////////////////////////////////////////////////////////////
 // funcs
 
-static bool pushedKeyMap(UDWORD key)
+static bool pushedKeyMap(uint32_t key)
 {
   selectedKeyMap = static_cast<KEY_MAPPING*>(widgGetFromID(psWScreen, key)->pUserData);
   if (selectedKeyMap && selectedKeyMap->status != KEYMAP_ASSIGNABLE)
@@ -74,7 +74,7 @@ static bool pushedKeyMap(UDWORD key)
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-static bool pushedKeyCombo(UDWORD subkey)
+static bool pushedKeyCombo(uint32_t subkey)
 {
   auto metakey = KEY_IGNORE;
 
@@ -128,9 +128,9 @@ static bool pushedKeyCombo(UDWORD subkey)
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-static UDWORD scanKeyBoardForBinding()
+static uint32_t scanKeyBoardForBinding()
 {
-  for (UDWORD i = KEY_1; i <= KEY_DELETE; i++)
+  for (uint32_t i = KEY_1; i <= KEY_DELETE; i++)
     if (keyPressed(static_cast<KEY_CODE>(i)))
       if (i != KEY_RALT			// exceptions
         && i != KEY_LALT && i != KEY_RCTRL && i != KEY_LCTRL && i != KEY_RSHIFT && i != KEY_LSHIFT)
@@ -141,7 +141,7 @@ static UDWORD scanKeyBoardForBinding()
 // ////////////////////////////////////////////////////////////////////////////
 bool runKeyMapEditor(void)
 {
-  UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
+  uint32_t id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
   if (id == KM_RETURN)			// return
   {
@@ -195,12 +195,12 @@ static bool keyMapToString(char* pStr, KEY_MAPPING* psMapping)
 
 // ////////////////////////////////////////////////////////////////////////////
 // display a keymap on the interface.
-void displayKeyMap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
+void displayKeyMap(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
-  UDWORD w = psWidget->width;
-  UDWORD h = psWidget->height;
+  uint32_t x = xOffset + psWidget->x;
+  uint32_t y = yOffset + psWidget->y;
+  uint32_t w = psWidget->width;
+  uint32_t h = psWidget->height;
   auto psMapping = static_cast<KEY_MAPPING*>(psWidget->pUserData);
   char sKey[MAX_NAME_SIZE];// was just 40
   UNUSEDPARAMETER(pColours);
@@ -229,8 +229,8 @@ bool startKeyMapEditor(bool first)
   W_BUTINIT sButInit;
   W_FORMINIT sFormInit;
   KEY_MAPPING* psMapping;
-  UDWORD i, mapcount = 0;
-  UDWORD bubbleCount;
+  uint32_t i, mapcount = 0;
+  uint32_t bubbleCount;
   bool bAtEnd, bGotOne;
   KEY_MAPPING* psPresent = nullptr,* psNext;
   char test[255];
@@ -363,7 +363,7 @@ bool startKeyMapEditor(bool first)
 bool saveKeyMap(void)
 {
   KEY_MAPPING* psMapping;
-  SDWORD count;
+  int32_t count;
   char name[128];
 
   FILE* pFileHandle = fopen("keymap.map", "wb");								// open the file
@@ -377,7 +377,7 @@ bool saveKeyMap(void)
   count = 0;
   for (psMapping = keyMappings; psMapping; psMapping = psMapping->psNext)
     count++;
-  if (fwrite(&count, sizeof(SDWORD), 1, pFileHandle) != 1)
+  if (fwrite(&count, sizeof(int32_t), 1, pFileHandle) != 1)
   {
     Fatal("Keymap Write failed");
     return false;
@@ -434,7 +434,7 @@ bool saveKeyMap(void)
     if (keyMapSaveTable[count] == nullptr)
       Fatal("can't find keymapped function in the keymap save table!!");
 
-    if (fwrite(&count, sizeof(UDWORD), 1, pFileHandle) != 1)
+    if (fwrite(&count, sizeof(uint32_t), 1, pFileHandle) != 1)
     {
       Fatal("Keymap Write failed");
       return false;
@@ -460,8 +460,8 @@ bool loadKeyMap(void)
   KEY_CODE subCode;
   KEY_ACTION action;
   char name[128];
-  SDWORD count;
-  UDWORD funcmap;
+  int32_t count;
+  uint32_t funcmap;
   char ver[8];
 
   // throw away any keymaps!!
@@ -471,7 +471,7 @@ bool loadKeyMap(void)
   if (pFileHandle == nullptr)
     return false;														// failed
 
-  if (fread(&count, sizeof(UDWORD), 1, pFileHandle) != 1)
+  if (fread(&count, sizeof(uint32_t), 1, pFileHandle) != 1)
   {
     Fatal("Read failed for keymap load");
     fclose(pFileHandle);
@@ -530,7 +530,7 @@ bool loadKeyMap(void)
       return false;
     }
     // function
-    if (fread(&funcmap, sizeof(UDWORD), 1, pFileHandle) != 1)
+    if (fread(&funcmap, sizeof(uint32_t), 1, pFileHandle) != 1)
     {
       Fatal("Read failed for keymap load");
       fclose(pFileHandle);

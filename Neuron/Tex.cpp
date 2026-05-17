@@ -40,7 +40,7 @@ int pie_FindTexturePage(const char* filename)
   return texFindPage(filename);
 }
 
-int pie_AddNativeTextureToTexPages(IDirect3DTexture9* pTexture, UDWORD width, UDWORD height, const char* filename, int type, iBool bResource)
+int pie_AddNativeTextureToTexPages(IDirect3DTexture9* pTexture, uint32_t width, uint32_t height, const char* filename, int type, iBool bResource)
 {
   int i = texFindPage(filename);
   const bool bReuse = (i >= 0);
@@ -103,7 +103,7 @@ void pie_TexInit(void)
 }
 
 // Return TRUE if the given value is 2^n.
-bool iV_IsPower2(UDWORD Value)
+bool iV_IsPower2(uint32_t Value)
 {
   int Bits = 0;
 

@@ -12,7 +12,7 @@
 #define GRID_HEAPINIT	(GRID_MAXAREA)
 #define GRID_HEAPEXT	4
 
-UDWORD gridWidth, gridHeight;
+uint32_t gridWidth, gridHeight;
 
 // The map grid
 GRID_ARRAY* apsMapGrid[GRID_MAXAREA];
@@ -21,11 +21,11 @@ GRID_ARRAY* apsMapGrid[GRID_MAXAREA];
 //GRID_ARRAY	*apsMapGrid[GRID_WIDTH][GRID_HEIGHT];
 
 // which grid to garbage collect on next
-SDWORD garbageX, garbageY;
+int32_t garbageX, garbageY;
 
 // the current state of the iterator
 GRID_ARRAY* psIterateGrid;
-SDWORD iterateEntry;
+int32_t iterateEntry;
 
 // what to do when calculating the coverage of an object
 using COVERAGE_MODE = enum _coverage_mode
@@ -35,11 +35,11 @@ using COVERAGE_MODE = enum _coverage_mode
 };
 
 // Function prototypes
-bool gridIntersect(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, SDWORD cx, SDWORD cy, SDWORD Rad);
-void gridAddArrayObject(SDWORD x, SDWORD y, BASE_OBJECT* psObj);
-void gridRemoveArrayObject(SDWORD x, SDWORD y, BASE_OBJECT* psObj);
-void gridCompactArray(SDWORD x, SDWORD y);
-SDWORD gridObjRange(BASE_OBJECT* psObj);
+bool gridIntersect(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t cx, int32_t cy, int32_t Rad);
+void gridAddArrayObject(int32_t x, int32_t y, BASE_OBJECT* psObj);
+void gridRemoveArrayObject(int32_t x, int32_t y, BASE_OBJECT* psObj);
+void gridCompactArray(int32_t x, int32_t y);
+int32_t gridObjRange(BASE_OBJECT* psObj);
 
 // initialise the grid system
 bool gridInitialize(void)
@@ -60,7 +60,7 @@ bool gridInitialize(void)
 void gridClear(void)
 {
   GRID_ARRAY* psCurr,* psNext;
-  SDWORD x, y;
+  int32_t x, y;
 
   DebugTrace("gridClear {} {}\n", gridWidth, gridHeight);
   //	for(x=0; x<GRID_WIDTH; x+=1)
@@ -111,9 +111,9 @@ void gridShutDown(void)
 
 // find the grid's that are covered by the object and either
 // add or remove the object
-void gridCalcCoverage(BASE_OBJECT* psObj, SDWORD objx, SDWORD objy, COVERAGE_MODE mode)
+void gridCalcCoverage(BASE_OBJECT* psObj, int32_t objx, int32_t objy, COVERAGE_MODE mode)
 {
-  SDWORD range, x, y, minx, maxx, miny, maxy;
+  int32_t range, x, y, minx, maxx, miny, maxy;
 
   range = gridObjRange(psObj);
 
@@ -154,9 +154,9 @@ void gridAddObject(BASE_OBJECT* psObj) { gridCalcCoverage(psObj, psObj->x, psObj
 
 // move an object within the grid
 // oldX,oldY are the old position of the object in world coords
-void gridMoveObject(BASE_OBJECT* psObj, SDWORD oldX, SDWORD oldY)
+void gridMoveObject(BASE_OBJECT* psObj, int32_t oldX, int32_t oldY)
 {
-  if (((psObj->x >> TILE_SHIFT) == (static_cast<UDWORD>(oldX) >> TILE_SHIFT)) && ((psObj->y >> TILE_SHIFT) == (static_cast<UDWORD>(oldY) >>
+  if (((psObj->x >> TILE_SHIFT) == (static_cast<uint32_t>(oldX) >> TILE_SHIFT)) && ((psObj->y >> TILE_SHIFT) == (static_cast<uint32_t>(oldY) >>
     TILE_SHIFT)))
     // havn't changed the tile the object is on, don't bother updating
     return;
@@ -173,7 +173,7 @@ void gridRemoveObject(BASE_OBJECT* psObj)
 #if defined(_DEBUG) && defined(_WIN32)
   {
     GRID_ARRAY* psCurr;
-    SDWORD i, x, y;
+    int32_t i, x, y;
 
     //		for (x=0; x<GRID_WIDTH; x++)
     for (x = 0; x < gridWidth; x++)
@@ -193,7 +193,7 @@ void gridRemoveObject(BASE_OBJECT* psObj)
 
 // initialise the grid system to start iterating through units that
 // could affect a location (x,y in world coords)
-void gridStartIterate(SDWORD x, SDWORD y)
+void gridStartIterate(int32_t x, int32_t y)
 {
   ASSERT_TEXT( (x >= 0) && (x < gridWidth*GRID_UNITS) && (y >= 0) && (y < gridHeight*GRID_UNITS), "gridStartIterate: coords off grid");
 
@@ -262,10 +262,10 @@ void gridGarbageCollect(void)
 }
 
 // add an object to a grid array
-void gridAddArrayObject(SDWORD x, SDWORD y, BASE_OBJECT* psObj)
+void gridAddArrayObject(int32_t x, int32_t y, BASE_OBJECT* psObj)
 {
   GRID_ARRAY* psPrev,* psCurr,* psNew;
-  SDWORD i;
+  int32_t i;
 
   // see if there is an empty slot in the currently allocated array
   psPrev = nullptr;
@@ -303,10 +303,10 @@ void gridAddArrayObject(SDWORD x, SDWORD y, BASE_OBJECT* psObj)
 }
 
 // remove an object from a grid array
-void gridRemoveArrayObject(SDWORD x, SDWORD y, BASE_OBJECT* psObj)
+void gridRemoveArrayObject(int32_t x, int32_t y, BASE_OBJECT* psObj)
 {
   GRID_ARRAY* psCurr;
-  SDWORD i;
+  int32_t i;
 
   //	for (psCurr = apsMapGrid[x][y]; psCurr; psCurr = psCurr->psNext)
   for (psCurr = apsMapGrid[GridIndex(x, y)]; psCurr; psCurr = psCurr->psNext)
@@ -319,10 +319,10 @@ void gridRemoveArrayObject(SDWORD x, SDWORD y, BASE_OBJECT* psObj)
 }
 
 // Compact a grid array to remove any NULL objects
-void gridCompactArray(SDWORD x, SDWORD y)
+void gridCompactArray(int32_t x, int32_t y)
 {
   GRID_ARRAY* psDone,* psMove,* psPrev,* psNext;
-  SDWORD done, move;
+  int32_t done, move;
 
   //	psDone = psMove = apsMapGrid[x][y];
   psDone = psMove = apsMapGrid[GridIndex(x, y)];
@@ -382,7 +382,7 @@ void gridDisplayCoverage(BASE_OBJECT* psObj)
   UNUSEDPARAMETER(psObj);
 #ifdef _DEBUG
   {
-    SDWORD x, y, i;
+    int32_t x, y, i;
     GRID_ARRAY* psCurr;
 
     DebugTrace("Grid coverage for object {} ({},{}) - range {}\n", psObj->id, psObj->x, psObj->y, gridObjRange(psObj));
@@ -414,9 +414,9 @@ void gridDisplayCoverage(BASE_OBJECT* psObj)
 // by Clifford A Shaffer
 /* Return TRUE iff rectangle R intersects circle with centerpoint C and
    radius Rad. */
-bool gridIntersect(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, SDWORD cx, SDWORD cy, SDWORD Rad)
+bool gridIntersect(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t cx, int32_t cy, int32_t Rad)
 {
-  SDWORD Rad2;
+  int32_t Rad2;
 
   Rad2 = Rad * Rad;
 
@@ -454,7 +454,7 @@ bool gridIntersect(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, SDWORD cx, SDWORD
 }
 
 // Get the range of effect of an object
-SDWORD gridObjRange(BASE_OBJECT* psObj)
+int32_t gridObjRange(BASE_OBJECT* psObj)
 {
   /*	SDWORD	range;
   

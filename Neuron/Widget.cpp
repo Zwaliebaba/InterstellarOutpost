@@ -22,19 +22,19 @@ static bool bWidgetsActive = true;
 /* The widget the mouse is over this update */
 static WIDGET *psMouseOverWidget;
 
-static UDWORD pressed, released;
+static uint32_t pressed, released;
 
 static WIDGET_AUDIOCALLBACK AudioCallback = nullptr;
-static SWORD HilightAudioID = -1;
-static SWORD ClickedAudioID = -1;
+static int16_t HilightAudioID = -1;
+static int16_t ClickedAudioID = -1;
 
 /* Function prototypes */
 void widgHiLite(WIDGET *psWidget, W_CONTEXT *psContext);
 void widgHiLiteLost(WIDGET *psWidget, W_CONTEXT *psContext);
-static void widgClicked(WIDGET *psWidget, UDWORD key, W_CONTEXT *psContext);
-static void widgReleased(WIDGET *psWidget, UDWORD key, W_CONTEXT *psContext);
+static void widgClicked(WIDGET *psWidget, uint32_t key, W_CONTEXT *psContext);
+static void widgReleased(WIDGET *psWidget, uint32_t key, W_CONTEXT *psContext);
 static void widgRun(WIDGET *psWidget, W_CONTEXT *psContext);
-static void widgDisplayForm(W_FORM *psForm, UDWORD xOffset, UDWORD yOffset);
+static void widgDisplayForm(W_FORM *psForm, uint32_t xOffset, uint32_t yOffset);
 
 /* Buffer to return strings in */
 static char aStringRetBuffer[WIDG_MAXSTR];
@@ -117,8 +117,8 @@ bool widgCreateScreen(W_SCREEN **ppsScreen)
   sInit.style = WFORM_PLAIN | WFORM_INVISIBLE;
   sInit.x = 0;
   sInit.y = 0;
-  sInit.width = static_cast<UWORD>(screenWidth - 1);
-  sInit.height = static_cast<UWORD>(screenHeight - 1);
+  sInit.width = static_cast<uint16_t>(screenWidth - 1);
+  sInit.height = static_cast<uint16_t>(screenHeight - 1);
   if (!formCreate(&psForm, &sInit)) return false;
 
   (*ppsScreen)->psForm = static_cast<WIDGET *>(psForm);
@@ -200,7 +200,7 @@ void widgRelease(WIDGET *psWidget)
 }
 
 /* Check whether an ID has been used on a form */
-static bool widgCheckIDForm(W_FORM *psForm, UDWORD id)
+static bool widgCheckIDForm(W_FORM *psForm, uint32_t id)
 {
   WIDGET *psCurr;
   W_FORMGETALL sGetAll;
@@ -430,11 +430,11 @@ bool widgAddSlider(W_SCREEN *psScreen, W_SLDINIT *psInit)
 }
 
 /* Delete a widget from a form */
-bool widgDeleteFromForm(W_FORM *psForm, UDWORD id, W_CONTEXT *psContext)
+bool widgDeleteFromForm(W_FORM *psForm, uint32_t id, W_CONTEXT *psContext)
 {
   WIDGET *psPrev = nullptr, *psCurr, *psNext;
   W_TABFORM *psTabForm;
-  UDWORD minor, major;
+  uint32_t minor, major;
   W_MAJORTAB *psMajor;
   W_MINORTAB *psMinor;
   W_CONTEXT sNewContext;
@@ -535,7 +535,7 @@ bool widgDeleteFromForm(W_FORM *psForm, UDWORD id, W_CONTEXT *psContext)
 }
 
 /* Delete a widget from the screen */
-void widgDelete(W_SCREEN *psScreen, UDWORD id)
+void widgDelete(W_SCREEN *psScreen, uint32_t id)
 {
   W_CONTEXT sContext;
 
@@ -606,7 +606,7 @@ void widgStartScreen(W_SCREEN *psScreen)
 void widgEndScreen(W_SCREEN *psScreen) { (void) psScreen; }
 
 /* Find a widget on a form from it's id number */
-static WIDGET *widgFormGetFromID(W_FORM *psForm, UDWORD id)
+static WIDGET *widgFormGetFromID(W_FORM *psForm, uint32_t id)
 {
   WIDGET *psCurr, *psFound;
   W_FORMGETALL sGetAll;
@@ -633,10 +633,10 @@ static WIDGET *widgFormGetFromID(W_FORM *psForm, UDWORD id)
 }
 
 /* Find a widget in a screen from its ID number */
-WIDGET *widgGetFromID(W_SCREEN *psScreen, UDWORD id) { return widgFormGetFromID(static_cast<W_FORM *>(psScreen->psForm), id); }
+WIDGET *widgGetFromID(W_SCREEN *psScreen, uint32_t id) { return widgFormGetFromID(static_cast<W_FORM *>(psScreen->psForm), id); }
 
 /* Hide a widget */
-void widgHide(W_SCREEN *psScreen, UDWORD id)
+void widgHide(W_SCREEN *psScreen, uint32_t id)
 {
   WIDGET *psWidget;
 
@@ -645,7 +645,7 @@ void widgHide(W_SCREEN *psScreen, UDWORD id)
 }
 
 /* Reveal a widget */
-void widgReveal(W_SCREEN *psScreen, UDWORD id)
+void widgReveal(W_SCREEN *psScreen, uint32_t id)
 {
   WIDGET *psWidget;
 
@@ -654,7 +654,7 @@ void widgReveal(W_SCREEN *psScreen, UDWORD id)
 }
 
 /* Get the current position of a widget */
-void widgGetPos(W_SCREEN *psScreen, UDWORD id, SWORD *pX, SWORD *pY)
+void widgGetPos(W_SCREEN *psScreen, uint32_t id, int16_t *pX, int16_t *pY)
 {
   WIDGET *psWidget;
 
@@ -674,7 +674,7 @@ void widgGetPos(W_SCREEN *psScreen, UDWORD id, SWORD *pX, SWORD *pY)
 }
 
 /* Return the ID of the widget the mouse was over this frame */
-UDWORD widgGetMouseOver(W_SCREEN *psScreen)
+uint32_t widgGetMouseOver(W_SCREEN *psScreen)
 {
   /* Don't actually need the screen parameter at the moment - but it might be
      handy if psMouseOverWidget needs to stop being a static and moves into
@@ -687,7 +687,7 @@ UDWORD widgGetMouseOver(W_SCREEN *psScreen)
 }
 
 /* Return the user data for a widget */
-void *widgGetUserData(W_SCREEN *psScreen, UDWORD id)
+void *widgGetUserData(W_SCREEN *psScreen, uint32_t id)
 {
   WIDGET *psWidget;
 
@@ -698,7 +698,7 @@ void *widgGetUserData(W_SCREEN *psScreen, UDWORD id)
 }
 
 /* Return the user data for a widget */
-UDWORD widgGetUserData2(W_SCREEN *psScreen, UDWORD id)
+uint32_t widgGetUserData2(W_SCREEN *psScreen, uint32_t id)
 {
   WIDGET *psWidget;
 
@@ -709,7 +709,7 @@ UDWORD widgGetUserData2(W_SCREEN *psScreen, UDWORD id)
 }
 
 /* Set user data for a widget */
-void widgSetUserData(W_SCREEN *psScreen, UDWORD id, void *UserData)
+void widgSetUserData(W_SCREEN *psScreen, uint32_t id, void *UserData)
 {
   WIDGET *psWidget;
 
@@ -718,7 +718,7 @@ void widgSetUserData(W_SCREEN *psScreen, UDWORD id, void *UserData)
 }
 
 /* Set user data for a widget */
-void widgSetUserData2(W_SCREEN *psScreen, UDWORD id, UDWORD UserData)
+void widgSetUserData2(W_SCREEN *psScreen, uint32_t id, uint32_t UserData)
 {
   WIDGET *psWidget;
 
@@ -740,7 +740,7 @@ void *widgGetLastUserData(W_SCREEN *psScreen)
 }
 
 /* Set tip string for a widget */
-void widgSetTip(W_SCREEN *psScreen, UDWORD id, char *pTip)
+void widgSetTip(W_SCREEN *psScreen, uint32_t id, char *pTip)
 {
   WIDGET *psWidget;
 
@@ -782,7 +782,7 @@ void widgSetTip(W_SCREEN *psScreen, UDWORD id, char *pTip)
 }
 
 /* Return which key was used to press the last returned widget */
-UDWORD widgGetButtonKey(W_SCREEN *psScreen)
+uint32_t widgGetButtonKey(W_SCREEN *psScreen)
 {
   /* Don't actually need the screen parameter at the moment - but it might be
      handy if released needs to stop being a static and moves into
@@ -793,7 +793,7 @@ UDWORD widgGetButtonKey(W_SCREEN *psScreen)
 }
 
 /* Get a button or clickable form's state */
-UDWORD widgGetButtonState(W_SCREEN *psScreen, UDWORD id)
+uint32_t widgGetButtonState(W_SCREEN *psScreen, uint32_t id)
 {
   WIDGET *psWidget;
 
@@ -805,7 +805,7 @@ UDWORD widgGetButtonState(W_SCREEN *psScreen, UDWORD id)
   Fatal("widgGetButtonState: Couldn't find button/click form from ID");
 }
 
-void widgSetButtonFlash(W_SCREEN *psScreen, UDWORD id)
+void widgSetButtonFlash(W_SCREEN *psScreen, uint32_t id)
 {
   WIDGET *psWidget;
 
@@ -819,7 +819,7 @@ void widgSetButtonFlash(W_SCREEN *psScreen, UDWORD id)
 
 void formClearFlash(W_FORM *psWidget);
 
-void widgClearButtonFlash(W_SCREEN *psScreen, UDWORD id)
+void widgClearButtonFlash(W_SCREEN *psScreen, uint32_t id)
 {
   WIDGET *psWidget;
 
@@ -833,7 +833,7 @@ void widgClearButtonFlash(W_SCREEN *psScreen, UDWORD id)
 }
 
 /* Set a button or clickable form's state */
-void widgSetButtonState(W_SCREEN *psScreen, UDWORD id, UDWORD state)
+void widgSetButtonState(W_SCREEN *psScreen, uint32_t id, uint32_t state)
 {
   WIDGET *psWidget;
 
@@ -849,7 +849,7 @@ void widgSetButtonState(W_SCREEN *psScreen, UDWORD id, UDWORD state)
 /* Return a pointer to a buffer containing the current string of a widget.
  * NOTE: The string must be copied out of the buffer
  */
-char *widgGetString(W_SCREEN *psScreen, UDWORD id)
+char *widgGetString(W_SCREEN *psScreen, uint32_t id)
 {
   WIDGET *psWidget;
 
@@ -896,7 +896,7 @@ char *widgGetString(W_SCREEN *psScreen, UDWORD id)
 }
 
 /* Set the text in a widget */
-void widgSetString(W_SCREEN *psScreen, UDWORD id, const char *pText)
+void widgSetString(W_SCREEN *psScreen, uint32_t id, const char *pText)
 {
   WIDGET *psWidget;
 
@@ -937,7 +937,7 @@ static void widgProcessCallbacks(W_CONTEXT *psContext)
 {
   WIDGET *psCurr;
   W_CONTEXT sFormContext, sWidgContext;
-  SDWORD xOrigin, yOrigin;
+  int32_t xOrigin, yOrigin;
   W_FORMGETALL sFormCtl;
 
   /* Initialize the form context */
@@ -992,7 +992,7 @@ static void widgProcessCallbacks(W_CONTEXT *psContext)
 static void widgProcessForm(W_CONTEXT *psContext)
 {
   WIDGET *psCurr, *psOver;
-  SDWORD mx, my, omx, omy, xOffset, yOffset, xOrigin, yOrigin;
+  int32_t mx, my, omx, omy, xOffset, yOffset, xOrigin, yOrigin;
   W_FORM *psForm;
   W_CONTEXT sFormContext, sWidgContext;
 
@@ -1105,10 +1105,10 @@ static void widgProcessForm(W_CONTEXT *psContext)
 /* Execute a set of widgets for one cycle.
  * Return the id of the widget that was activated, or 0 for none.
  */
-UDWORD widgRunScreen(W_SCREEN *psScreen)
+uint32_t widgRunScreen(W_SCREEN *psScreen)
 {
   W_CONTEXT sContext;
-  UDWORD returnID;
+  uint32_t returnID;
 
   psRetWidget = nullptr;
 
@@ -1147,13 +1147,13 @@ UDWORD widgRunScreen(W_SCREEN *psScreen)
 void widgSetReturn(WIDGET *psWidget) { psRetWidget = psWidget; }
 
 /* Display the widgets on a form */
-static void _widgDisplayForm(W_FORM *psForm, UDWORD xOffset, UDWORD yOffset)
+static void _widgDisplayForm(W_FORM *psForm, uint32_t xOffset, uint32_t yOffset)
 {
   WIDGET *psCurr;
-  SDWORD xOrigin, yOrigin;
+  int32_t xOrigin, yOrigin;
 
   /* Display the form */
-  psForm->display(static_cast<WIDGET *>(psForm), xOffset, yOffset, (UDWORD *) psForm->aColours);
+  psForm->display(static_cast<WIDGET *>(psForm), xOffset, yOffset, (uint32_t *) psForm->aColours);
   if (psForm->disableChildren == true) return;
 
   /* Update the offset from the current form's position */
@@ -1178,11 +1178,11 @@ static void _widgDisplayForm(W_FORM *psForm, UDWORD xOffset, UDWORD yOffset)
     if (psCurr->style & WIDG_HIDDEN) continue;
 
     if (psCurr->type == WIDG_FORM) widgDisplayForm(static_cast<W_FORM *>(psCurr), xOffset, yOffset);
-    else psCurr->display(psCurr, xOffset, yOffset, (UDWORD *) psForm->aColours);
+    else psCurr->display(psCurr, xOffset, yOffset, (uint32_t *) psForm->aColours);
   }
 }
 
-static void widgDisplayForm(W_FORM *psForm, UDWORD xOffset, UDWORD yOffset) { _widgDisplayForm(psForm, xOffset, yOffset); }
+static void widgDisplayForm(W_FORM *psForm, uint32_t xOffset, uint32_t yOffset) { _widgDisplayForm(psForm, xOffset, yOffset); }
 
 /* Display the screen's widgets in their current state
  * (Call after calling widgRunScreen, this allows the input
@@ -1296,7 +1296,7 @@ void widgHiLiteLost(WIDGET *psWidget, W_CONTEXT *psContext)
 }
 
 /* Call the correct function for mouse pressed */
-static void widgClicked(WIDGET *psWidget, UDWORD key, W_CONTEXT *psContext)
+static void widgClicked(WIDGET *psWidget, uint32_t key, W_CONTEXT *psContext)
 {
   switch (psWidget->type)
   {
@@ -1322,7 +1322,7 @@ static void widgClicked(WIDGET *psWidget, UDWORD key, W_CONTEXT *psContext)
 }
 
 /* Call the correct function for mouse released */
-static void widgReleased(WIDGET *psWidget, UDWORD key, W_CONTEXT *psContext)
+static void widgReleased(WIDGET *psWidget, uint32_t key, W_CONTEXT *psContext)
 {
   switch (psWidget->type)
   {
@@ -1373,7 +1373,7 @@ static void widgRun(WIDGET *psWidget, W_CONTEXT *psContext)
   }
 }
 
-void WidgSetAudio(WIDGET_AUDIOCALLBACK Callback, SWORD HilightID, SWORD ClickedID)
+void WidgSetAudio(WIDGET_AUDIOCALLBACK Callback, int16_t HilightID, int16_t ClickedID)
 {
   AudioCallback = Callback;
   HilightAudioID = HilightID;
@@ -1382,9 +1382,9 @@ void WidgSetAudio(WIDGET_AUDIOCALLBACK Callback, SWORD HilightID, SWORD ClickedI
 
 WIDGET_AUDIOCALLBACK WidgGetAudioCallback(void) { return AudioCallback; }
 
-SWORD WidgGetHilightAudioID(void) { return HilightAudioID; }
+int16_t WidgGetHilightAudioID(void) { return HilightAudioID; }
 
-SWORD WidgGetClickedAudioID(void) { return ClickedAudioID; }
+int16_t WidgGetClickedAudioID(void) { return ClickedAudioID; }
 
 void setWidgetsStatus(bool var) { bWidgetsActive = var; }
 

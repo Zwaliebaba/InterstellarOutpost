@@ -71,15 +71,15 @@ enum
 
 struct BUTSTATE
 {
-  UDWORD id;
+  uint32_t id;
   bool Enabled;
   bool Hidden;
 };
 
 struct BUTOFFSET
 {
-  SWORD x;
-  SWORD y;
+  int16_t x;
+  int16_t y;
 };
 
 BUTOFFSET ReticuleOffsets[NUMRETBUTS] = {
@@ -106,17 +106,17 @@ BUTSTATE ReticuleEnabled[NUMRETBUTS] = {
 
 // Set the x,y members of a button widget initialiser given a reticule button index.
 //
-void SetReticuleButPos(UWORD ButId, W_BUTINIT *sButInit)
+void SetReticuleButPos(uint16_t ButId, W_BUTINIT *sButInit)
 {
   ASSERT_TEXT(ButId < NUMRETBUTS, "SetReticuleButPos : Bad button index");
 
-  sButInit->x = static_cast<SWORD>(ReticuleOffsets[ButId].x + RETXOFFSET);
-  sButInit->y = static_cast<SWORD>(ReticuleOffsets[ButId].y + RETYOFFSET);
+  sButInit->x = static_cast<int16_t>(ReticuleOffsets[ButId].x + RETXOFFSET);
+  sButInit->y = static_cast<int16_t>(ReticuleOffsets[ButId].y + RETYOFFSET);
 }
 
 static bool ClosingObject = false;
 static bool ClosingStats = false;
-static UDWORD keyButtonMapping = 0;
+static uint32_t keyButtonMapping = 0;
 bool ClosingMessageView = false;
 bool ClosingIntelMap = false;
 bool ClosingOrder = false;
@@ -127,12 +127,12 @@ bool ReticuleUp = false;
 bool Refreshing = false;
 
 uint8_t *DisplayBuffer;
-SDWORD displayBufferSize;
+int32_t displayBufferSize;
 
 // hides the power bar from the display - NB static function now
 static void intHidePowerBar();
 
-void setKeyButtonMapping(UDWORD val);
+void setKeyButtonMapping(uint32_t val);
 
 static void orderObjectInterface(void);
 static void orderFactories(void);
@@ -284,20 +284,20 @@ W_SCREEN *psWScreen;
 int WFont; // Ivis Font ID.
 
 /* The current player */
-UDWORD selectedPlayer = 0;
+uint32_t selectedPlayer = 0;
 
 /* The flag to specify if the Intelligence screen is up */
 // BOOL				intelMapUp = FALSE;
 
 // two colours used for drawing the footprint outline for objects in 2D
-UDWORD outlineOK;
-UDWORD outlineNotOK;
+uint32_t outlineOK;
+uint32_t outlineNotOK;
 // value gets set to colour used for drawing
-UDWORD outlineColour;
-UDWORD outlineColour3D;
+uint32_t outlineColour;
+uint32_t outlineColour3D;
 
 // The last widget ID from widgRunScreen
-UDWORD intLastWidget;
+uint32_t intLastWidget;
 
 ///* The current mode of the widget screen */
 // enum _int_mode
@@ -362,29 +362,29 @@ static bool objectsChanged;
 
 /* The current stats list being used by the stats screen */
 static BASE_STATS **ppsStatsList;
-static UDWORD numStatsListEntries;
+static uint32_t numStatsListEntries;
 
 /* The selected object on the object screen when the stats screen is displayed */
 static BASE_OBJECT *psObjSelected;
 
 /* The button ID of the objects stat when the stat screen is displayed */
-UDWORD objStatID;
+uint32_t objStatID;
 
 /* The button ID of an objects stat on the stat screen if it is locked down */
-static UDWORD statID;
+static uint32_t statID;
 
 /* The stats for the current getStructPos */
 static BASE_STATS *psPositionStats;
 
 /* The number of tabs on the object form (used by intObjDestroyed to tell whether */
 /* the number of tabs has changed).                                             */
-static UWORD objNumTabs;
+static uint16_t objNumTabs;
 
 /* The tab positions of the object form when the structure form is displayed */
-static UWORD objMajor, objMinor;
+static uint16_t objMajor, objMinor;
 
 /* The current map width and height in the new map edit boxes */
-static UDWORD newMapWidth, newMapHeight;
+static uint32_t newMapWidth, newMapHeight;
 
 /* Store a list of stats pointers from the main structure stats */
 static STRUCTURE_STATS **apsStructStatsList;
@@ -401,22 +401,22 @@ static FEATURE_STATS **apsFeatureList;
 
 /*Store a list of research indices which can be performed*/
 // needs to be UWORD sized for Patches
-static UWORD *pList;
-static UWORD *pSList;
+static uint16_t *pList;
+static uint16_t *pSList;
 // static uint8_t			*pList;
 // static uint8_t			*pSList;
 
 /* Store a list of component stats pointers for the design screen */
-UDWORD numComponent;
+uint32_t numComponent;
 COMP_BASE_STATS **apsComponentList;
-UDWORD numExtraSys;
+uint32_t numExtraSys;
 COMP_BASE_STATS **apsExtraSysList;
 
 // defined in HCI.h now
 //  store the objects that are being used for the object bar
 // #define			MAX_OBJECTS		15//10 we need at least 15 for the 3 different types of factory
 BASE_OBJECT **apsObjectList;
-SDWORD numObjects;
+int32_t numObjects;
 // this list is used for sorting the objects - at the mo' this is just factories
 BASE_OBJECT **apsListToOrder;
 /*max size required to store unordered factories */
@@ -469,16 +469,16 @@ bool intAddOptions(void);
 /* Remove the options widgets from the widget screen */
 static void intRemoveOptions(void);
 /* Process return codes from the Options screen */
-static void intProcessOptions(UDWORD id);
+static void intProcessOptions(uint32_t id);
 /* Process return codes from the object placement stats screen */
-static void intProcessEditStats(UDWORD id);
+static void intProcessEditStats(uint32_t id);
 
 /* Add the edit widgets to the widget screen */
 static bool intAddEdit(void);
 /* Remove the edit widgets from the widget screen */
 static void intRemoveEdit(void);
 /* Process return codes from the edit screen */
-static void intProcessEdit(UDWORD id);
+static void intProcessEdit(uint32_t id);
 
 /* The int AddObject function is only called by :
  * intAddBuild, intAddManufacture and intAddResearch
@@ -489,24 +489,24 @@ static bool intUpdateObject(const std::vector<BASE_OBJECT *> &psObjects, BASE_OB
 void intRemoveObject(void);
 static void intRemoveObjectNoAnim(void);
 /* Process the object widgets */
-static void intProcessObject(UDWORD id);
+static void intProcessObject(uint32_t id);
 /* Get the object refered to by a button ID on the object screen.
  * This works for droid or structure buttons
  */
-static BASE_OBJECT *intGetObject(UDWORD id);
+static BASE_OBJECT *intGetObject(uint32_t id);
 /* Reset the stats button for an object */
-static void intSetStats(UDWORD id, BASE_STATS *psStats);
+static void intSetStats(uint32_t id, BASE_STATS *psStats);
 
 /* Add the stats widgets to the widget screen */
 /* If psSelected != NULL it specifies which stat should be hilited */
-static bool intAddStats(BASE_STATS **ppsStatsList, UDWORD numStats, BASE_STATS *psSelected, BASE_OBJECT *psOwner);
+static bool intAddStats(BASE_STATS **ppsStatsList, uint32_t numStats, BASE_STATS *psSelected, BASE_OBJECT *psOwner);
 /* Remove the stats widgets from the widget screen */
 void intRemoveStats(void);
 void intRemoveStatsNoAnim(void);
 /* Process return codes from the stats screen */
-static void intProcessStats(UDWORD id);
+static void intProcessStats(uint32_t id);
 // clean up when an object dies
-void intObjectDied(UDWORD objID);
+void intObjectDied(uint32_t objID);
 
 #ifdef INTBOTHWIND
 static bool intAddBuildScreens(DROID *pSelected);
@@ -535,15 +535,15 @@ static void intStartStructPosition(BASE_STATS *psStats, DROID *psDroid);
 /* Stop looking for a structure location */
 static void intStopStructPosition(void);
 /* See if a structure location has been found */
-static bool intGetStructPosition(UDWORD *pX, UDWORD *pY);
+static bool intGetStructPosition(uint32_t *pX, uint32_t *pY);
 
 // adds the transporter screen when a Transporter is clicked on
 static void addTransporter(void);
 
 static STRUCTURE *CurrentStruct = nullptr;
-static SWORD CurrentStructType = 0;
+static int16_t CurrentStructType = 0;
 static DROID *CurrentDroid = nullptr;
-static SWORD CurrentDroidType = 0;
+static int16_t CurrentDroidType = 0;
 
 static void intInitStructureCycle(void);
 static void intInitDroidCycle(void);
@@ -560,27 +560,27 @@ static void intRunPower(void);
 static void intRunStats(void);
 
 /*Deals with the RMB click for the stats screen */
-static void intStatsRMBPressed(UDWORD id);
+static void intStatsRMBPressed(uint32_t id);
 
 /*Deals with the RMB click for the object screen */
-static void intObjectRMBPressed(UDWORD id);
+static void intObjectRMBPressed(uint32_t id);
 
 /*Deals with the RMB click for the Object Stats buttons */
-static void intObjStatRMBPressed(UDWORD id);
+static void intObjStatRMBPressed(uint32_t id);
 
 // proximity display stuff
-static void processProximityButtons(UDWORD id);
+static void processProximityButtons(uint32_t id);
 
 static void intInitializeReticule(void);
-static DROID *intCheckForDroid(UDWORD droidType);
-static STRUCTURE *intCheckForStructure(UDWORD structType);
+static DROID *intCheckForDroid(uint32_t droidType);
+static STRUCTURE *intCheckForStructure(uint32_t structType);
 
 static void intCheckReticuleButtons(void);
 
 // count the number of selected droids of a type
-SDWORD intNumSelectedDroids(UDWORD droidType);
+int32_t intNumSelectedDroids(uint32_t droidType);
 
-extern UWORD AsciiLookup[256];
+extern uint16_t AsciiLookup[256];
 
 /***************************GAME CODE ****************************/
 /* Initialize the in game interface */
@@ -615,8 +615,8 @@ bool intInitialize(void)
 
   // create the list for the selected player
   // needs to be UWORD sized for Patches
-  pList = static_cast<UWORD *>(malloc(sizeof(UWORD) * MAXRESEARCH));
-  pSList = static_cast<UWORD *>(malloc(sizeof(UWORD) * MAXRESEARCH));
+  pList = static_cast<uint16_t *>(malloc(sizeof(uint16_t) * MAXRESEARCH));
+  pSList = static_cast<uint16_t *>(malloc(sizeof(uint16_t) * MAXRESEARCH));
 
   if (pList == nullptr)
   {
@@ -743,10 +743,10 @@ bool intInitialize(void)
 
   /* make demolish stat always available */
   if (!bInTutorial)
-    for (UDWORD comp = 0; comp < numStructureStats; comp++)
+    for (uint32_t comp = 0; comp < numStructureStats; comp++)
       // if (!strcmp(asStructureStats[comp].pName, "Demolish Structure"))
       if (asStructureStats[comp].type == REF_DEMOLISH)
-        for (UDWORD inc = 0; inc < MAX_PLAYERS; inc++)
+        for (uint32_t inc = 0; inc < MAX_PLAYERS; inc++)
           apStructTypeLists[inc][comp] = AVAILABLE;
 
   return true;
@@ -817,7 +817,7 @@ FLAG_POSITION *intFindSelectedDelivPoint(void)
 //
 void intDoScreenRefresh(void)
 {
-  UWORD objMajor = 0, objMinor = 0, statMajor = 0, statMinor = 0;
+  uint16_t objMajor = 0, objMinor = 0, statMajor = 0, statMinor = 0;
 
   if (IntRefreshPending)
   {
@@ -1074,10 +1074,10 @@ void intResetScreen(bool NoAnim)
 
 // calulate the center world coords for a structure stat given
 // top left tile coords
-void intCalcStructCenter(STRUCTURE_STATS *psStats, UDWORD tilex, UDWORD tiley, UDWORD *pcx, UDWORD *pcy)
+void intCalcStructCenter(STRUCTURE_STATS *psStats, uint32_t tilex, uint32_t tiley, uint32_t *pcx, uint32_t *pcy)
 {
-  SDWORD width = psStats->baseWidth * TILE_UNITS;
-  SDWORD height = psStats->baseBreadth * TILE_UNITS;
+  int32_t width = psStats->baseWidth * TILE_UNITS;
+  int32_t height = psStats->baseBreadth * TILE_UNITS;
 
   *pcx = tilex * TILE_UNITS + width / 2;
   *pcy = tiley * TILE_UNITS + height / 2;
@@ -1085,7 +1085,7 @@ void intCalcStructCenter(STRUCTURE_STATS *psStats, UDWORD tilex, UDWORD tiley, U
 
 // Returns TRUE if the widget specified by id should filter input.
 //
-bool AllowWidgetIntercept(UDWORD id)
+bool AllowWidgetIntercept(uint32_t id)
 {
   switch (id)
   {
@@ -1102,13 +1102,13 @@ bool AllowWidgetIntercept(UDWORD id)
 /* Run the widgets for the in game interface */
 INT_RETVAL intRunWidgets(void)
 {
-  UDWORD retID;
+  uint32_t retID;
   bool quitting = false;
-  UDWORD structX, structY, structX2, structY2;
-  UWORD objMajor, objMinor;
+  uint32_t structX, structY, structX2, structY2;
+  uint16_t objMajor, objMinor;
   STRUCTURE *psStructure;
   DROID *psDroid;
-  SDWORD i;
+  int32_t i;
 
   intDoScreenRefresh();
 
@@ -1118,7 +1118,7 @@ INT_RETVAL intRunWidgets(void)
     for (i = 0; i < numObjects; i++)
       if (apsObjectList[i] && apsObjectList[i]->died)
       {
-        intObjectDied(static_cast<UDWORD>(i + IDOBJ_OBJSTART));
+        intObjectDied(static_cast<uint32_t>(i + IDOBJ_OBJSTART));
         apsObjectList[i] = nullptr;
       }
 
@@ -1537,7 +1537,7 @@ INT_RETVAL intRunWidgets(void)
       }
   }
 
-  UDWORD widgOverID = widgGetMouseOver(psWScreen);
+  uint32_t widgOverID = widgGetMouseOver(psWScreen);
 
   INT_RETVAL retCode = INT_NONE;
   if (quitting)
@@ -1571,7 +1571,7 @@ void intIncrementPlayerNumber(void)
 
 void intAddEditDroids(void)
 {
-  UDWORD i = 0;
+  uint32_t i = 0;
   DROID_TEMPLATE* psTempl = apsDroidTemplates[selectedPlayer];
   while ((psTempl != nullptr) && (i < MAXTEMPLATES))
   {
@@ -1588,7 +1588,7 @@ void intAddEditDroids(void)
 
 void intAddEditStructures(void)
 {
-  UDWORD i;
+  uint32_t i;
 
   for (i = 0; i < numStructureStats && i < MAXSTRUCTURES; i++)
     apsStructStatsList[i] = asStructureStats + i;
@@ -1600,9 +1600,9 @@ void intAddEditStructures(void)
 }
 
 /* Process return codes from the Options screen */
-static void intProcessOptions(UDWORD id)
+static void intProcessOptions(uint32_t id)
 {
-  UDWORD i;
+  uint32_t i;
   DROID_TEMPLATE *psTempl;
 
   if (id >= IDOPT_PLAYERSTART && id <= IDOPT_PLAYEREND)
@@ -1739,7 +1739,7 @@ static void intProcessOptions(UDWORD id)
 }
 
 /* Process return codes from the object placement stats screen */
-static void intProcessEditStats(UDWORD id)
+static void intProcessEditStats(uint32_t id)
 {
   if (id >= IDSTAT_START && id <= IDSTAT_END)
   {
@@ -1769,7 +1769,7 @@ static void intProcessEditStats(UDWORD id)
 
 #ifdef EDIT_OPTIONS
 /* Process return codes from the edit screen */
-static void intProcessEdit(UDWORD id)
+static void intProcessEdit(uint32_t id)
 {
   switch (id)
   {
@@ -1790,10 +1790,10 @@ static void intProcessEdit(UDWORD id)
 /* Set the shadow for the PowerBar */
 static void intRunPower(void)
 {
-  UDWORD quantity = 0;
+  uint32_t quantity = 0;
 
   /* Find out which button was hilited */
-  UDWORD statID = widgGetMouseOver(psWScreen);
+  uint32_t statID = widgGetMouseOver(psWScreen);
   if (statID >= IDSTAT_START && statID <= IDSTAT_END)
   {
     BASE_STATS* psStat = ppsStatsList[statID - IDSTAT_START];
@@ -1833,8 +1833,8 @@ static void intRunPower(void)
 static void intRunStats(void)
 {
 #ifdef INCLUDE_PRODSLIDER
-  UDWORD statID;
-  UDWORD Power = 0;
+  uint32_t statID;
+  uint32_t Power = 0;
   uint8_t Quantity;
   BASE_OBJECT *psOwner;
   STRUCTURE *psStruct;
@@ -1924,11 +1924,11 @@ static void intRunStats(void)
 }
 
 /* Add the stats screen for a given object */
-static void intAddObjectStats(BASE_OBJECT *psObj, UDWORD id)
+static void intAddObjectStats(BASE_OBJECT *psObj, uint32_t id)
 {
-  UWORD statMajor = 0, statMinor = 0;
-  UDWORD i, j;
-  SDWORD iconNumber;
+  uint16_t statMajor = 0, statMinor = 0;
+  uint32_t i, j;
+  int32_t iconNumber;
 
   /* Clear a previous structure pos if there is one */
   intStopStructPosition();
@@ -1975,21 +1975,21 @@ static void intAddObjectStats(BASE_OBJECT *psObj, UDWORD id)
   if (objMode == IOBJ_RESEARCH)
   {
     // set to value that won't be reached in fillResearchList
-    UDWORD index = numResearch + 1;
+    uint32_t index = numResearch + 1;
     if (psStats)
       index = (RESEARCH *)psStats - asResearch;
     // recalculate the list
-    numStatsListEntries = fillResearchList(pList, selectedPlayer, static_cast<UWORD>(index), MAXRESEARCH);
+    numStatsListEntries = fillResearchList(pList, selectedPlayer, static_cast<uint16_t>(index), MAXRESEARCH);
 
     //	-- Alex's reordering of the list
 
-    UDWORD count = 0;
+    uint32_t count = 0;
     for (i = 0; i < RID_MAXRID; i++)
     {
       iconNumber = mapRIDToIcon(i);
       for (j = 0; j < numStatsListEntries; j++)
       {
-        SDWORD entryIN = asResearch[pList[j]].iconID;
+        int32_t entryIN = asResearch[pList[j]].iconID;
         if (entryIN == iconNumber)
           pSList[count++] = pList[j];
       }
@@ -2018,8 +2018,8 @@ static void intAddObjectStats(BASE_OBJECT *psObj, UDWORD id)
   W_TABFORM* psForm = (W_TABFORM*)widgGetFromID(psWScreen, IDSTAT_TABFORM);
   if (psForm != nullptr)
   {
-    UWORD newStatMajor = psForm->numMajor;
-    UWORD newStatMinor = psForm->asMajor[statMajor].numMinor;
+    uint16_t newStatMajor = psForm->numMajor;
+    uint16_t newStatMinor = psForm->asMajor[statMajor].numMinor;
 
     // Restore the tab positions.
     if ((!psStats) && (widgGetFromID(psWScreen, IDSTAT_FORM) != nullptr))
@@ -2079,12 +2079,12 @@ static void intResetWindows(BASE_OBJECT *psObj)
 }
 
 /* Process return codes from the object screen */
-static void intProcessObject(UDWORD id)
+static void intProcessObject(uint32_t id)
 {
   BASE_OBJECT *psObj;
   bool IsDeliveryRepos = false;
-  SDWORD butIndex;
-  UDWORD statButID;
+  int32_t butIndex;
+  uint32_t statButID;
 
   ASSERT_TEXT(widgGetFromID(psWScreen, IDOBJ_TABFORM) != NULL, "intProcessObject, missing form\n");
 
@@ -2153,9 +2153,9 @@ static void intProcessObject(UDWORD id)
               butIndex = id - IDOBJ_OBJSTART;
               if (butIndex >= 0 && butIndex < IOBJ_MAX)
               {
-                if (((asJumpPos[butIndex].x == 0) && (asJumpPos[butIndex].y == 0)) || !DrawnInLastFrame(static_cast<SDWORD>(psObj->sDisplay.frameNumber)) || ((psObj->sDisplay.screenX > DISP_WIDTH()) || (psObj->sDisplay.screenY > DISP_HEIGHT)))
+                if (((asJumpPos[butIndex].x == 0) && (asJumpPos[butIndex].y == 0)) || !DrawnInLastFrame(static_cast<int32_t>(psObj->sDisplay.frameNumber)) || ((psObj->sDisplay.screenX > DISP_WIDTH()) || (psObj->sDisplay.screenY > DISP_HEIGHT)))
                 {
-                  getPlayerPos((SDWORD *)&asJumpPos[butIndex].x, (SDWORD *)&asJumpPos[butIndex].y);
+                  getPlayerPos((int32_t *)&asJumpPos[butIndex].x, (int32_t *)&asJumpPos[butIndex].y);
 
                   setPlayerPos(psObj->x, psObj->y);
                   if (getWarCamStatus())
@@ -2237,7 +2237,7 @@ static void intProcessObject(UDWORD id)
 }
 
 /* Process return codes from the stats screen */
-static void intProcessStats(UDWORD id)
+static void intProcessStats(uint32_t id)
 {
   BASE_STATS *psStats;
   STRUCTURE *psStruct;
@@ -2484,7 +2484,7 @@ static void intProcessStats(UDWORD id)
 }
 
 /* Set the map view point to the world coordinates x,y */
-void intSetMapPos(UDWORD x, UDWORD y)
+void intSetMapPos(uint32_t x, uint32_t y)
 {
   if (!driveModeActive())
   {
@@ -2591,7 +2591,7 @@ void intCommanderSelected(DROID *psDroid)
   widgHide(psWScreen, IDOBJ_FORM);
 }
 
-extern void FinishStructurePosition(UDWORD xPos, UDWORD yPos, void *UserData);
+extern void FinishStructurePosition(uint32_t xPos, uint32_t yPos, void *UserData);
 
 /* Start looking for a structure location */
 // static void intStartStructPosition(UDWORD width, UDWORD height)
@@ -2644,7 +2644,7 @@ static void intStopStructPosition(void)
 }
 
 /* See if a structure location has been found */
-static bool intGetStructPosition(UDWORD *pX, UDWORD *pY)
+static bool intGetStructPosition(uint32_t *pX, uint32_t *pY)
 {
   bool retVal = false;
 
@@ -2730,7 +2730,7 @@ void intNewObj(BASE_OBJECT *psObj)
 }
 
 // clean up when an object dies
-void intObjectDied(UDWORD objID)
+void intObjectDied(uint32_t objID)
 {
   // clear the object button
   RENDERED_BUTTON* psBut = static_cast<RENDERED_BUTTON*>(widgGetUserData(psWScreen, objID));
@@ -2738,7 +2738,7 @@ void intObjectDied(UDWORD objID)
   {
     psBut->Data = nullptr;
     // and its gubbins
-    UDWORD gubbinsID = IDOBJ_FACTORYSTART + objID - IDOBJ_OBJSTART;
+    uint32_t gubbinsID = IDOBJ_FACTORYSTART + objID - IDOBJ_OBJSTART;
     widgSetUserData(psWScreen, gubbinsID, nullptr);
     gubbinsID = IDOBJ_COUNTSTART + objID - IDOBJ_OBJSTART;
     widgSetUserData(psWScreen, gubbinsID, nullptr);
@@ -2746,7 +2746,7 @@ void intObjectDied(UDWORD objID)
     widgSetUserData(psWScreen, gubbinsID, nullptr);
 
     // clear the stats button
-    UDWORD statsID = IDOBJ_STATSTART + objID - IDOBJ_OBJSTART;
+    uint32_t statsID = IDOBJ_STATSTART + objID - IDOBJ_OBJSTART;
     intSetStats(statsID, nullptr);
     psBut = static_cast<RENDERED_BUTTON *>(widgGetUserData(psWScreen, statsID));
     // and disable it
@@ -2769,7 +2769,7 @@ void intBuildFinished(DROID *psDroid)
       objMode == IOBJ_BUILD)
   {
     /* Find which button the droid is on and clear it's stats */
-    UDWORD droidID = 0;
+    uint32_t droidID = 0;
     for (DROID* psCurr : apsDroidLists[selectedPlayer])
       if (objSelectFunc((BASE_OBJECT *)psCurr))
       {
@@ -2791,7 +2791,7 @@ void intBuildStarted(DROID *psDroid)
       objMode == IOBJ_BUILD)
   {
     /* Find which button the droid is on and clear it's stats */
-    UDWORD droidID = 0;
+    uint32_t droidID = 0;
     for (DROID* psCurr : apsDroidLists[selectedPlayer])
       if (objSelectFunc((BASE_OBJECT *)psCurr))
       {
@@ -2844,7 +2844,7 @@ void intManufactureFinished(STRUCTURE *psBuilding)
   if ((intMode == INT_OBJECT || intMode == INT_STAT) && (objMode == IOBJ_MANUFACTURE))
   {
     /* Find which button the structure is on and clear it's stats */
-    SDWORD structureID = 0;
+    int32_t structureID = 0;
     numObjects = 0;
     memset(apsObjectList, 0, sizeof(BASE_OBJECT *) * MAX_OBJECTS);
     // for (psCurr = apsStructLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
@@ -2934,14 +2934,14 @@ void intResearchFinished(STRUCTURE *psBuilding)
  * buttons per page.
  * A simple div just doesn't quite do it....
  */
-UWORD numForms(UDWORD total, UDWORD perForm)
+uint16_t numForms(uint32_t total, uint32_t perForm)
 {
   /* If the buttons fit exactly, don't have to add one */
   if (total != 0 && (total % perForm) == 0)
-    return static_cast<UWORD>(total / perForm);
+    return static_cast<uint16_t>(total / perForm);
 
   /* Otherwise add one to the div */
-  return static_cast<UWORD>(total / perForm + 1);
+  return static_cast<uint16_t>(total / perForm + 1);
 }
 
 // Add...
@@ -2970,7 +2970,7 @@ bool _intAddReticule(void)
     sFormInit.id = IDRET_FORM;
     sFormInit.style = WFORM_PLAIN;
     sFormInit.x = RET_X;
-    sFormInit.y = static_cast<SWORD>(RET_Y);
+    sFormInit.y = static_cast<int16_t>(RET_Y);
     sFormInit.width = RET_FORMWIDTH;
     sFormInit.height = RET_FORMHEIGHT;
     sFormInit.pDisplay = intDisplayPlainForm;
@@ -3112,8 +3112,8 @@ bool intAddPower(void)
   // start the power bar off in view (default)
   sBarInit.style = WBAR_TROUGH;
   sBarInit.orientation = WBAR_LEFT;
-  sBarInit.x = static_cast<SWORD>(POW_X);
-  sBarInit.y = static_cast<SWORD>(POW_Y);
+  sBarInit.x = static_cast<int16_t>(POW_X);
+  sBarInit.y = static_cast<int16_t>(POW_Y);
   sBarInit.width = POW_BARWIDTH;
   sBarInit.height = iV_GetImageHeight(IntImages, IMAGE_PBAR_EMPTY);
   sBarInit.sCol.red = POW_CLICKBARMAJORRED;
@@ -3141,7 +3141,7 @@ bool intAddPower(void)
 
 /* Set the shadow power for the selected player */
 // Now just sets the global variable ManuPower which is used in the power bar display callback. PD
-void intSetShadowPower(UDWORD quantity) { ManuPower = quantity; }
+void intSetShadowPower(uint32_t quantity) { ManuPower = quantity; }
 
 /* Add the options widgets to the widget screen */
 bool _intAddOptions(void)
@@ -3150,7 +3150,7 @@ bool _intAddOptions(void)
   W_EDBINIT sEdInit;
   W_BUTINIT sButInit;
   W_LABINIT sLabInit;
-  UDWORD player;
+  uint32_t player;
   //	STRING		aText[WIDG_MAXSTR];//, aTip[WIDG_MAXSTR];
 
   //	widgEndScreen(psWScreen);
@@ -3499,12 +3499,12 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   W_BARINIT sBarInit;
   W_BARINIT sBarInit2;
   W_BUTINIT sButInit;
-  UDWORD displayForm;
-  UDWORD i, statID = 0;
-  SDWORD objLoop;
+  uint32_t displayForm;
+  uint32_t i, statID = 0;
+  int32_t objLoop;
   BASE_OBJECT *psFirst;
   BASE_STATS *psStats;
-  SDWORD BufferID;
+  int32_t BufferID;
   DROID *Droid;
   STRUCTURE *Structure;
   W_LABINIT sLabInit;
@@ -3515,7 +3515,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   //	W_LABINIT		sLabInitCmdFacts;
   bool IsFactory;
   bool Animate = true;
-  UWORD FormX, FormY;
+  uint16_t FormX, FormY;
 
   // Is the form already up?
   if (widgGetFromID(psWScreen, IDOBJ_FORM) != nullptr)
@@ -3644,8 +3644,8 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   sFormInit.formID = 0;
   sFormInit.id = IDOBJ_FORM;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>(OBJ_BACKX);
-  sFormInit.y = static_cast<SWORD>(OBJ_BACKY);
+  sFormInit.x = static_cast<int16_t>(OBJ_BACKX);
+  sFormInit.y = static_cast<int16_t>(OBJ_BACKY);
   FormX = sFormInit.x;
   FormY = sFormInit.y;
   sFormInit.width = OBJ_BACKWIDTH;
@@ -3809,7 +3809,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   sLabInitCmdExp.FontID = WFont;
 
   displayForm = 0;
-  for (i = 0; i < static_cast<UDWORD>(numObjects); i++)
+  for (i = 0; i < static_cast<uint32_t>(numObjects); i++)
   {
     psObj = apsObjectList[i];
     if (psObj->died == 0)
@@ -3827,7 +3827,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
           ASSERT_TEXT(Droid->asBits[COMP_CONSTRUCT].nStat, "intUpdateProgressBar: invalid droid type");
           psStats = (BASE_STATS *)(&asConstructStats[Droid->asBits[COMP_CONSTRUCT].nStat]);
           // sBarInit2.size = (UWORD)((CONSTRUCT_STATS*)psStats)->constructPoints;	// Need to scale? YEP!
-          sBarInit2.size = static_cast<UWORD>(constructorPoints((CONSTRUCT_STATS *)psStats, Droid->player));
+          sBarInit2.size = static_cast<uint16_t>(constructorPoints((CONSTRUCT_STATS *)psStats, Droid->player));
           if (sBarInit2.size > WBAR_SCALE)
             sBarInit2.size = WBAR_SCALE;
         }
@@ -3843,7 +3843,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
         case REF_FACTORY:
         case REF_CYBORG_FACTORY:
         case REF_VTOL_FACTORY:
-          sBarInit2.size = static_cast<UWORD>(((FACTORY *)Structure->pFunctionality)->productionOutput); // Need to scale?
+          sBarInit2.size = static_cast<uint16_t>(((FACTORY *)Structure->pFunctionality)->productionOutput); // Need to scale?
           if (sBarInit2.size > WBAR_SCALE)
             sBarInit2.size = WBAR_SCALE;
           IsFactory = true;
@@ -3852,7 +3852,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
           break;
 
         case REF_RESEARCH:
-          sBarInit2.size = static_cast<UWORD>(((RESEARCH_FACILITY *)Structure->pFunctionality)->researchPoints); // Need to scale?
+          sBarInit2.size = static_cast<uint16_t>(((RESEARCH_FACILITY *)Structure->pFunctionality)->researchPoints); // Need to scale?
           if (sBarInit2.size > WBAR_SCALE)
             sBarInit2.size = WBAR_SCALE;
           break;
@@ -4083,7 +4083,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   }
 
   //	widgStartScreen(psWScreen);
-  widgSetTabs(psWScreen, IDOBJ_TABFORM, static_cast<UWORD>(displayForm), 0);
+  widgSetTabs(psWScreen, IDOBJ_TABFORM, static_cast<uint16_t>(displayForm), 0);
 
   // if the selected object isn't on one of the main buttons (too many objects)
   // reset the selected pointer
@@ -4436,7 +4436,7 @@ void HandleClosingWindows(void)
 /* Get the object refered to by a button ID on the object screen.
  * This works for object or stats buttons
  */
-static BASE_OBJECT *intGetObject(UDWORD id)
+static BASE_OBJECT *intGetObject(uint32_t id)
 {
   //	UDWORD			objID;
 
@@ -4445,7 +4445,7 @@ static BASE_OBJECT *intGetObject(UDWORD id)
     id = IDOBJ_OBJSTART + id - IDOBJ_STATSTART;
 
   /* Find the object that the ID refers to */
-  ASSERT_TEXT((static_cast<SDWORD>(id) - IDOBJ_OBJSTART >= 0) && (static_cast<SDWORD>(id) - IDOBJ_OBJSTART < numObjects),
+  ASSERT_TEXT((static_cast<int32_t>(id) - IDOBJ_OBJSTART >= 0) && (static_cast<int32_t>(id) - IDOBJ_OBJSTART < numObjects),
           "intGetObject: invalid button ID");
   BASE_OBJECT* psObj = apsObjectList[id - IDOBJ_OBJSTART];
   /*	objID = IDOBJ_OBJSTART;
@@ -4469,13 +4469,13 @@ static BASE_OBJECT *intGetObject(UDWORD id)
 }
 
 /* Reset the stats button for an object */
-static void _intSetStats(UDWORD id, BASE_STATS *psStats)
+static void _intSetStats(uint32_t id, BASE_STATS *psStats)
 {
   W_FORMINIT sFormInit;
   W_BARINIT sBarInit;
   W_LABINIT sLabInit;
-  UDWORD butPerForm, butPos;
-  SDWORD BufferID;
+  uint32_t butPerForm, butPos;
+  int32_t BufferID;
   BASE_OBJECT *psObj;
 
   /* Update the button on the object screen */
@@ -4486,12 +4486,12 @@ static void _intSetStats(UDWORD id, BASE_STATS *psStats)
 
   sFormInit.formID = IDOBJ_TABFORM;
   butPerForm = (OBJ_WIDTH - OBJ_GAP) / (OBJ_BUTWIDTH + OBJ_GAP);
-  sFormInit.majorID = static_cast<UWORD>((id - IDOBJ_STATSTART) / butPerForm);
+  sFormInit.majorID = static_cast<uint16_t>((id - IDOBJ_STATSTART) / butPerForm);
   sFormInit.minorID = 0;
   sFormInit.id = id;
   sFormInit.style = WFORM_CLICKABLE | WFORM_SECONDARY;
   butPos = (id - IDOBJ_STATSTART) % butPerForm;
-  sFormInit.x = static_cast<UWORD>(butPos * (OBJ_BUTWIDTH + OBJ_GAP) + OBJ_STARTX);
+  sFormInit.x = static_cast<uint16_t>(butPos * (OBJ_BUTWIDTH + OBJ_GAP) + OBJ_STARTX);
   sFormInit.y = OBJ_STATSTARTY;
   sFormInit.width = OBJ_BUTWIDTH;
   sFormInit.height = OBJ_BUTHEIGHT;
@@ -4598,8 +4598,8 @@ static void _intSetStats(UDWORD id, BASE_STATS *psStats)
 void intUpdateManufactureLimits(WIDGET *psWidget, struct W_CONTEXT *psContext)
 {
   auto Label = (W_LABEL *)psWidget;
-  UDWORD MaxDroids = getMaxDroids(selectedPlayer);
-  UDWORD CurDroids = getNumDroids(selectedPlayer) + getNumMissionDroids(selectedPlayer) + getNumTransporterDroids(selectedPlayer);
+  uint32_t MaxDroids = getMaxDroids(selectedPlayer);
+  uint32_t CurDroids = getNumDroids(selectedPlayer) + getNumMissionDroids(selectedPlayer) + getNumTransporterDroids(selectedPlayer);
 
   UNUSEDPARAMETER(psContext);
 
@@ -4615,14 +4615,14 @@ void intUpdateManufactureLimits(WIDGET *psWidget, struct W_CONTEXT *psContext)
 /* Add the stats widgets to the widget screen */
 /* If psSelected != NULL it specifies which stat should be hilited
    psOwner specifies which object is hilighted on the object bar for this stat*/
-static bool _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS *psSelected, BASE_OBJECT *psOwner)
+static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STATS *psSelected, BASE_OBJECT *psOwner)
 {
   W_FORMINIT sFormInit;
   W_BUTINIT sButInit;
   W_FORMINIT sBFormInit;
   W_BARINIT sBarInit;
-  UDWORD i, butPerForm, statForm;
-  SDWORD BufferID;
+  uint32_t i, butPerForm, statForm;
+  int32_t BufferID;
   BASE_STATS *Stat;
   bool Animate = true;
   W_LABINIT sLabInit;
@@ -4671,7 +4671,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
   sFormInit.id = IDSTAT_FORM;
   sFormInit.style = WFORM_PLAIN;
   sFormInit.x = STAT_X;
-  sFormInit.y = static_cast<SWORD>(STAT_Y);
+  sFormInit.y = static_cast<int16_t>(STAT_Y);
   sFormInit.width = STAT_WIDTH;
   sFormInit.height = STAT_HEIGHT;
   // If the window was closed then do open animation.
@@ -4721,7 +4721,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
     sLabInit.formID = IDSTAT_FORM; // 0;
     sLabInit.id = IDSTAT_SLIDERCOUNT;
     sLabInit.style = WLAB_PLAIN;
-    sLabInit.x = (SWORD)(STAT_SLDX + STAT_SLDWIDTH + sButInit.width + 2);
+    sLabInit.x = (int16_t)(STAT_SLDX + STAT_SLDWIDTH + sButInit.width + 2);
     sLabInit.y = STAT_SLDY + 3;
     sLabInit.width = 16;
     sLabInit.height = 16;
@@ -4757,7 +4757,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
         }
         else
         {
-          sSldInit.pos = (UWORD)psFactory->quantity;
+          sSldInit.pos = (uint16_t)psFactory->quantity;
         }
       }
     }
@@ -4824,7 +4824,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
     sLabInit.id = IDSTAT_LOOP_LABEL;
     sLabInit.style = WLAB_PLAIN | WIDG_HIDDEN;
     // #ifdef _WIN32
-    sLabInit.x = static_cast<UWORD>(sButInit.x - 15);
+    sLabInit.x = static_cast<uint16_t>(sButInit.x - 15);
     sLabInit.y = sButInit.y;
     // #else
     //		sLabInit.x = sButInit.x - 15;
@@ -4966,7 +4966,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
 
     if (Stat->ref >= REF_STRUCTURE_START && Stat->ref < REF_STRUCTURE_START + REF_RANGE)
     { // It's a structure.
-      sBarInit.size = static_cast<UWORD>(((STRUCTURE_STATS *)Stat)->powerToBuild / POWERPOINTS_DROIDDIV);
+      sBarInit.size = static_cast<uint16_t>(((STRUCTURE_STATS *)Stat)->powerToBuild / POWERPOINTS_DROIDDIV);
       if (sBarInit.size > 100)
         sBarInit.size = 100;
 
@@ -4979,7 +4979,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
     { // It's a droid.
 
       // sBarInit.size = (UWORD)(((DROID_TEMPLATE*)Stat)->buildPoints  / BUILDPOINTS_DROIDDIV);
-      sBarInit.size = static_cast<UWORD>(((DROID_TEMPLATE *)Stat)->powerPoints / POWERPOINTS_DROIDDIV);
+      sBarInit.size = static_cast<uint16_t>(((DROID_TEMPLATE *)Stat)->powerPoints / POWERPOINTS_DROIDDIV);
       // sBarInit.pTip = strresGetString(psStringRes, STR_INT_PWRUSAGE);
       if (sBarInit.size > 100)
         sBarInit.size = 100;
@@ -5013,7 +5013,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
       widgAddLabel(psWScreen, &sLabInit);
 
       // add power bar as well
-      sBarInit.size = static_cast<UWORD>(((RESEARCH *)Stat)->researchPower / POWERPOINTS_DROIDDIV);
+      sBarInit.size = static_cast<uint16_t>(((RESEARCH *)Stat)->researchPower / POWERPOINTS_DROIDDIV);
       // sBarInit.pTip = strresGetString(psStringRes, STR_INT_PWRUSAGE);
       if (sBarInit.size > 100)
         sBarInit.size = 100;
@@ -5081,7 +5081,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, UDWORD numStats, BASE_STATS
   /* Set the correct page and button if necessary */
   if (statID)
   {
-    widgSetTabs(psWScreen, IDSTAT_TABFORM, static_cast<UWORD>(statForm), 0);
+    widgSetTabs(psWScreen, IDSTAT_TABFORM, static_cast<uint16_t>(statForm), 0);
     widgSetButtonState(psWScreen, statID, WBUT_CLICKLOCK);
   }
 
@@ -5171,7 +5171,7 @@ static BASE_STATS *getConstructionStats(BASE_OBJECT *psObj)
 {
   BASE_STATS *Stats;
   STRUCTURE *Structure;
-  UDWORD x, y;
+  uint32_t x, y;
 
     DROID* psDroid = (DROID*)psObj;
 
@@ -5317,7 +5317,7 @@ static bool setResearchStats(BASE_OBJECT *psObj, BASE_STATS *psStats)
   {
     RESEARCH* pResearch = (RESEARCH*)psStats;
 
-    UDWORD count = pResearch->ref - REF_RESEARCH_START;
+    uint32_t count = pResearch->ref - REF_RESEARCH_START;
     // meant to still be in the list but greyed out
     PLAYER_RESEARCH* pPlayerRes = asPlayerResList[selectedPlayer] + count;
 
@@ -5459,7 +5459,7 @@ static bool setManufactureStats(BASE_OBJECT *psObj, BASE_STATS *psStats)
     else
     {*/
     // #ifdef INCLUDE_PRODSLIDER
-    widgSetSliderPos(psWScreen, IDSTAT_SLIDER, (UWORD)(ProductionRun - 1));
+    widgSetSliderPos(psWScreen, IDSTAT_SLIDER, (uint16_t)(ProductionRun - 1));
     // #endif
     // }
   }
@@ -5650,7 +5650,7 @@ static bool intAddCommand(DROID *psSelected)
 }
 
 /*Deals with the RMB click for the stats screen */
-static void intStatsRMBPressed(UDWORD id)
+static void intStatsRMBPressed(uint32_t id)
 {
   DROID_TEMPLATE *psStats;
 #ifdef INCLUDE_FACTORYLISTS
@@ -5743,9 +5743,9 @@ static void intStatsRMBPressed(UDWORD id)
 }
 
 /*Deals with the RMB click for the Object screen */
-static void intObjectRMBPressed(UDWORD id)
+static void intObjectRMBPressed(uint32_t id)
 {
-  ASSERT_TEXT(static_cast<SDWORD>(id) - IDOBJ_OBJSTART < numObjects, "intObjectRMBPressed: Invalid object id");
+  ASSERT_TEXT(static_cast<int32_t>(id) - IDOBJ_OBJSTART < numObjects, "intObjectRMBPressed: Invalid object id");
 
   /* Find the object that the ID refers to */
   BASE_OBJECT* psObj = intGetObject(id);
@@ -5762,9 +5762,9 @@ static void intObjectRMBPressed(UDWORD id)
 }
 
 /*Deals with the RMB click for the Object Stats buttons */
-static void intObjStatRMBPressed(UDWORD id)
+static void intObjStatRMBPressed(uint32_t id)
 {
-  ASSERT_TEXT(static_cast<SDWORD>(id) - IDOBJ_STATSTART < numObjects, "intObjStatRMBPressed: Invalid stat id");
+  ASSERT_TEXT(static_cast<int32_t>(id) - IDOBJ_STATSTART < numObjects, "intObjStatRMBPressed: Invalid stat id");
 
   /* Find the object that the ID refers to */
   BASE_OBJECT* psObj = intGetObject(id);
@@ -5890,7 +5890,7 @@ ObjectList<STRUCTURE> &interfaceStructList(void)
 }
 
 /*causes a reticule button to start flashing*/
-void flashReticuleButton(UDWORD buttonID)
+void flashReticuleButton(uint32_t buttonID)
 {
 
   // get the button for the id
@@ -5898,13 +5898,13 @@ void flashReticuleButton(UDWORD buttonID)
   if (psButton)
   {
     // set flashing byte to true
-    UDWORD flash = (static_cast<uint8_t>(true) & 0xff) << 24;
+    uint32_t flash = (static_cast<uint8_t>(true) & 0xff) << 24;
     psButton->pUserData = reinterpret_cast<void*>(flash | static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(psButton->pUserData)));
   }
 }
 
 // stop a reticule button flashing
-void stopReticuleButtonFlash(UDWORD buttonID)
+void stopReticuleButtonFlash(uint32_t buttonID)
 {
 
   WIDGET* psButton = widgGetFromID(psWScreen, buttonID);
@@ -5912,10 +5912,10 @@ void stopReticuleButtonFlash(UDWORD buttonID)
   {
     // clear flashing byte
     uintptr_t userData = reinterpret_cast<uintptr_t>(psButton->pUserData);
-    uint8_t DownTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_C(static_cast<UDWORD>(userData)));
-    uint8_t Index = static_cast<uint8_t>(UNPACKDWORD_QUAD_D(static_cast<UDWORD>(userData)));
-    uint8_t flashing = static_cast<uint8_t>(UNPACKDWORD_QUAD_A(static_cast<UDWORD>(userData)));
-    uint8_t flashTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_B(static_cast<UDWORD>(userData)));
+    uint8_t DownTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_C(static_cast<uint32_t>(userData)));
+    uint8_t Index = static_cast<uint8_t>(UNPACKDWORD_QUAD_D(static_cast<uint32_t>(userData)));
+    uint8_t flashing = static_cast<uint8_t>(UNPACKDWORD_QUAD_A(static_cast<uint32_t>(userData)));
+    uint8_t flashTime = static_cast<uint8_t>(UNPACKDWORD_QUAD_B(static_cast<uint32_t>(userData)));
 
     flashing = static_cast<uint8_t>(false);
     flashTime = 0;
@@ -5949,10 +5949,10 @@ void forceHidePowerBar(void)
 }
 
 /* Add the Proximity message buttons */
-static bool _intAddProximityButton(PROXIMITY_DISPLAY *psProxDisp, UDWORD inc)
+static bool _intAddProximityButton(PROXIMITY_DISPLAY *psProxDisp, uint32_t inc)
 {
   W_FORMINIT sBFormInit;
-  UDWORD cnt;
+  uint32_t cnt;
 
   // #ifdef PSX
   //	WidgSetOTIndex(OT2D_FARFORE);
@@ -6002,7 +6002,7 @@ static bool _intAddProximityButton(PROXIMITY_DISPLAY *psProxDisp, UDWORD inc)
 }
 
 /* Add the Proximity message buttons */
-bool intAddProximityButton(PROXIMITY_DISPLAY *psProxDisp, UDWORD inc)
+bool intAddProximityButton(PROXIMITY_DISPLAY *psProxDisp, uint32_t inc)
 {
 
   return _intAddProximityButton(psProxDisp, inc);
@@ -6012,7 +6012,7 @@ bool intAddProximityButton(PROXIMITY_DISPLAY *psProxDisp, UDWORD inc)
 void intRemoveProximityButton(PROXIMITY_DISPLAY *psProxDisp) { widgDelete(psWScreen, psProxDisp->buttonID); }
 
 /*deals with the proximity message when clicked on*/
-void processProximityButtons(UDWORD id)
+void processProximityButtons(uint32_t id)
 {
   PROXIMITY_DISPLAY *psProxDisp;
 
@@ -6030,12 +6030,12 @@ void processProximityButtons(UDWORD id)
 }
 
 /*	Fools the widgets by setting a key value */
-void setKeyButtonMapping(UDWORD val) { keyButtonMapping = val; }
+void setKeyButtonMapping(uint32_t val) { keyButtonMapping = val; }
 
 /*Looks through the players list of structures to see if there is one selected
 of the required type. If there is more than one, they are all deselected and
 the first one reselected*/
-STRUCTURE *intCheckForStructure(UDWORD structType)
+STRUCTURE *intCheckForStructure(uint32_t structType)
 {
   STRUCTURE*psSel = nullptr;
 
@@ -6059,13 +6059,13 @@ STRUCTURE *intCheckForStructure(UDWORD structType)
 of the required type. If there is more than one, they are all deselected and
 the first one reselected*/
 // no longer do this for constructor droids - (gleeful its-near-the-end-of-the-project hack - JOHN)
-DROID *intCheckForDroid(UDWORD droidType)
+DROID *intCheckForDroid(uint32_t droidType)
 {
   DROID*psSel = nullptr;
 
   //	clearSelection();
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
-    if (psDroid->selected && psDroid->droidType == static_cast<SDWORD>(droidType))
+    if (psDroid->selected && psDroid->droidType == static_cast<int32_t>(droidType))
     {
       if (psSel != nullptr)
       {
@@ -6085,17 +6085,17 @@ DROID *intCheckForDroid(UDWORD droidType)
 }
 
 // count the number of selected droids of a type
-SDWORD intNumSelectedDroids(UDWORD droidType)
+int32_t intNumSelectedDroids(uint32_t droidType)
 {
-  SDWORD num = 0;
+  int32_t num = 0;
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
-    if (psDroid->selected && psDroid->droidType == static_cast<SDWORD>(droidType))
+    if (psDroid->selected && psDroid->droidType == static_cast<int32_t>(droidType))
       num += 1;
 
   return num;
 }
 
-void intShowReticuleButton(UDWORD id, bool Show)
+void intShowReticuleButton(uint32_t id, bool Show)
 {
   for (int i = 0; i < NUMRETBUTS; i++)
     if (ReticuleEnabled[i].id == id)
@@ -6197,10 +6197,10 @@ void intCheckResearchButton(void)
   {
     // set to value that won't be reached in fillResearchList
     // needs to be UWORD sized for the Patches
-    UWORD index = static_cast<UWORD>(numResearch + 1);
+    uint16_t index = static_cast<uint16_t>(numResearch + 1);
     // index = (uint8_t)(numResearch + 1);
     // calculate the list
-    UWORD count = fillResearchList(pList, selectedPlayer, index, MAXRESEARCH);
+    uint16_t count = fillResearchList(pList, selectedPlayer, index, MAXRESEARCH);
     if (count)
       // set the research reticule button to flash
       flashReticuleButton(IDRET_RESEARCH);
@@ -6208,9 +6208,9 @@ void intCheckResearchButton(void)
 }
 
 // see if a reticule button is enabled
-bool intCheckReticuleButEnabled(UDWORD id)
+bool intCheckReticuleButEnabled(uint32_t id)
 {
-  for (SDWORD i = 0; i < NUMRETBUTS; i++)
+  for (int32_t i = 0; i < NUMRETBUTS; i++)
     if (ReticuleEnabled[i].id == id)
       return ReticuleEnabled[i].Enabled;
 
@@ -6219,7 +6219,7 @@ bool intCheckReticuleButEnabled(UDWORD id)
 
 // #ifdef PSX
 
-bool InterfaceIsUp(UWORD Type) { return ((intMode == INT_OBJECT || intMode == INT_STAT) && objMode == Type); }
+bool InterfaceIsUp(uint16_t Type) { return ((intMode == INT_OBJECT || intMode == INT_STAT) && objMode == Type); }
 
 // Do any maintenance on the interface that's needed when a structure is destroyed.
 //
@@ -6291,14 +6291,14 @@ STRUCTURE *intFindAStructure(void)
 
 // Look through the players structures and find the next one of type structType.
 //
-STRUCTURE *intGotoNextStructureType(UDWORD structType, bool JumpTo, bool CancelDrive)
+STRUCTURE *intGotoNextStructureType(uint32_t structType, bool JumpTo, bool CancelDrive)
 {
   bool Found = false;
 
-  if (static_cast<SWORD>(structType) != CurrentStructType)
+  if (static_cast<int16_t>(structType) != CurrentStructType)
   {
     CurrentStruct = nullptr;
-    CurrentStructType = static_cast<SWORD>(structType);
+    CurrentStructType = static_cast<int16_t>(structType);
   }
 
   std::vector<STRUCTURE *> structSnapshot(interfaceStructList().begin(), interfaceStructList().end());
@@ -6373,7 +6373,7 @@ enum
   WMC_EMP,
 };
 
-UDWORD GetWeaponMajorClass(WEAPON_STATS *psWeapStats)
+uint32_t GetWeaponMajorClass(WEAPON_STATS *psWeapStats)
 {
   switch (psWeapStats->weaponSubClass)
   {
@@ -6433,8 +6433,8 @@ UDWORD GetWeaponMajorClass(WEAPON_STATS *psWeapStats)
 //
 bool DroidTypesMatch(DROID *psDroid1, DROID *psDroid2)
 {
-  UDWORD Type1 = psDroid1->droidType;
-  UDWORD Type2 = psDroid2->droidType;
+  uint32_t Type1 = psDroid1->droidType;
+  uint32_t Type2 = psDroid2->droidType;
   bool IsLift1 = ((&asPropulsionStats[psDroid1->asBits[COMP_PROPULSION].nStat])->propulsionType == LIFT);
   bool IsLift2 = ((&asPropulsionStats[psDroid2->asBits[COMP_PROPULSION].nStat])->propulsionType == LIFT);
 
@@ -6460,18 +6460,18 @@ bool DroidTypesMatch(DROID *psDroid1, DROID *psDroid2)
 //
 bool intSelectDroidsInDroidCluster(DROID *psCurDroid)
 {
-  UWORD NumSelected = 0;
+  uint16_t NumSelected = 0;
 
   struct DROIDDIST
   {
     DROID *psDroid;
-    UDWORD Dist;
+    uint32_t Dist;
   };
 
   DROIDDIST NearDroids[MAX_GROUP_SIZE];
   int i;
   WEAPON_STATS *psWeapStats = &asWeaponStats[psCurDroid->asWeaps[0].nStat];
-  UDWORD WeapClass = GetWeaponMajorClass(psWeapStats);
+  uint32_t WeapClass = GetWeaponMajorClass(psWeapStats);
 
   // Can't select a transporter.
   if (psCurDroid->droidType == DROID_TRANSPORTER)
@@ -6480,9 +6480,9 @@ bool intSelectDroidsInDroidCluster(DROID *psCurDroid)
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
     if ((psDroid->cluster == psCurDroid->cluster) && (DroidTypesMatch(psDroid, psCurDroid)))
     {
-      UDWORD dx = fabs(psCurDroid->x - psDroid->x);
-      UDWORD dy = fabs(psCurDroid->y - psDroid->y);
-      UDWORD dist = dx * dx + dy * dy;
+      uint32_t dx = fabs(psCurDroid->x - psDroid->x);
+      uint32_t dy = fabs(psCurDroid->y - psDroid->y);
+      uint32_t dist = dx * dx + dy * dy;
       //,k;
       WEAPON_STATS *psWStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
 
@@ -6531,17 +6531,17 @@ bool intSelectDroidsInDroidCluster(DROID *psCurDroid)
 // Look through the players droids and find the next one of type droidType.
 // If Current=NULL then start at the beginning overwise start at Current.
 //
-DROID *intGotoNextDroidType(DROID *CurrDroid, UDWORD droidType, bool AllowGroup)
+DROID *intGotoNextDroidType(DROID *CurrDroid, uint32_t droidType, bool AllowGroup)
 {
   bool Found = false;
 
   if (CurrDroid != nullptr)
     CurrentDroid = CurrDroid;
 
-  if ((static_cast<SWORD>(droidType) != CurrentDroidType) && (droidType != DROID_ANY))
+  if ((static_cast<int16_t>(droidType) != CurrentDroidType) && (droidType != DROID_ANY))
   {
     CurrentDroid = nullptr;
-    CurrentDroidType = static_cast<SWORD>(droidType);
+    CurrentDroidType = static_cast<int16_t>(droidType);
   }
 
   std::vector<DROID *> droidSnapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
@@ -6559,9 +6559,9 @@ DROID *intGotoNextDroidType(DROID *CurrDroid, UDWORD droidType, bool AllowGroup)
   for (size_t i = startIndex; i < droidSnapshot.size(); i++)
   {
     DROID *psDroid = droidSnapshot[i];
-    if (((static_cast<UDWORD>(psDroid->droidType) == droidType) || ((droidType == DROID_ANY) && (psDroid->droidType !=
+    if (((static_cast<uint32_t>(psDroid->droidType) == droidType) || ((droidType == DROID_ANY) && (psDroid->droidType !=
                                                                                                  DROID_TRANSPORTER))) &&
-        ((psDroid->group == UBYTE_MAX) || AllowGroup))
+        ((psDroid->group == UINT8_MAX) || AllowGroup))
       if (psDroid != CurrentDroid)
       {
         clearSel();
@@ -6580,9 +6580,9 @@ DROID *intGotoNextDroidType(DROID *CurrDroid, UDWORD droidType, bool AllowGroup)
       DROID *psDroid = droidSnapshot[i];
       if (psDroid == CurrentDroid)
         break;
-      if (((static_cast<UDWORD>(psDroid->droidType) == droidType) || ((droidType == DROID_ANY) && (psDroid->droidType !=
+      if (((static_cast<uint32_t>(psDroid->droidType) == droidType) || ((droidType == DROID_ANY) && (psDroid->droidType !=
                                                                                                    DROID_TRANSPORTER))) &&
-          ((psDroid->group == UBYTE_MAX) || AllowGroup))
+          ((psDroid->group == UINT8_MAX) || AllowGroup))
         if (psDroid != CurrentDroid)
         {
           clearSel();
@@ -6644,22 +6644,22 @@ cyborg factories 1-5 and then Vtol factories 1-5*/
 void orderFactories(void)
 {
   STRUCTURE*psNext;
-  UDWORD inc, objectInc;
+  uint32_t inc, objectInc;
 
   ASSERT_TEXT(numObjects <= NUM_FACTORY_TYPES * MAX_FACTORY, "orderFactories : too many factories!");
 
   // copy the object list into the list to order
   memcpy(apsListToOrder, apsObjectList, sizeof(BASE_OBJECT *) * ORDERED_LIST_SIZE);
 
-  SDWORD entry = objectInc = inc = 0;
-  UDWORD type = FACTORY_FLAG;
+  int32_t entry = objectInc = inc = 0;
+  uint32_t type = FACTORY_FLAG;
   // go through the list of structures and extract them in order
   while (entry < numObjects)
   {
     for (STRUCTURE* psStruct = (STRUCTURE*)apsListToOrder[objectInc]; psStruct != nullptr; psStruct = psNext)
     {
       psNext = (STRUCTURE *)apsListToOrder[++objectInc];
-      if (static_cast<SDWORD>(objectInc) >= numObjects)
+      if (static_cast<int32_t>(objectInc) >= numObjects)
         psNext = nullptr;
 
       ASSERT_TEXT(StructIsFactory(psStruct), "orderFactories: structure is not a factory");
@@ -6689,8 +6689,8 @@ void orderFactories(void)
 // reorder the research facilities so that first built is first in the list
 void orderResearch(void)
 {
-  UDWORD maxLoop = static_cast<UDWORD>(numObjects / 2);
-  for (UDWORD i = 0; i < maxLoop; i++)
+  uint32_t maxLoop = static_cast<uint32_t>(numObjects / 2);
+  for (uint32_t i = 0; i < maxLoop; i++)
   {
     BASE_OBJECT* psTemp = apsObjectList[i];
     apsObjectList[i] = apsObjectList[(numObjects - 1) - i];
@@ -6704,8 +6704,8 @@ void orderDroids(void)
   DebugTrace("orderUnit\n");
 
   // bubble sort on the ID - first built will always be first in the list
-  for (SDWORD i = 0; i < MAX_OBJECTS; i++)
-    for (SDWORD j = i + 1; j < MAX_OBJECTS; j++)
+  for (int32_t i = 0; i < MAX_OBJECTS; i++)
+    for (int32_t j = i + 1; j < MAX_OBJECTS; j++)
       if (apsObjectList[i] != nullptr && apsObjectList[j] != nullptr && apsObjectList[i]->id > apsObjectList[j]->id)
       {
         BASE_OBJECT* psTemp = apsObjectList[i];
@@ -6751,12 +6751,12 @@ static bool intUpdateObject(const std::vector<BASE_OBJECT *> &psObjects, BASE_OB
   return _intUpdateObject(psObjects, psSelected, bForceStats);
 }
 
-static void intSetStats(UDWORD id, BASE_STATS *psStats)
+static void intSetStats(uint32_t id, BASE_STATS *psStats)
 {
   _intSetStats(id, psStats);
 }
 
-static bool intAddStats(BASE_STATS **ppsStatsList, UDWORD numStats, BASE_STATS *psSelected, BASE_OBJECT *psOwner)
+static bool intAddStats(BASE_STATS **ppsStatsList, uint32_t numStats, BASE_STATS *psSelected, BASE_OBJECT *psOwner)
 {
   return _intAddStats(ppsStatsList, numStats, psSelected, psOwner);
 }

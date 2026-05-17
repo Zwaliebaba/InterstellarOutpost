@@ -10,7 +10,7 @@
  *	Global Variables
  */
 
-SDWORD pieStateCount = 0;
+int32_t pieStateCount = 0;
 bool bSwirls = false;
 bool bWave = false;
 
@@ -49,7 +49,7 @@ struct RENDER_STATE
   FOG_CAP fogCap;
   bool fogEnabled;
   TEX_CAP texCap;
-  SDWORD texPage;
+  int32_t texPage;
   REND_MODE rendMode;
   bool bilinearOn;
   bool keyingOn;
@@ -57,7 +57,7 @@ struct RENDER_STATE
   TEX_MODE texCombine;
   ALPHA_MODE alphaCombine;
   TRANSLUCENCY_MODE transMode;
-  UDWORD colour;
+  uint32_t colour;
   char DDrawDriverName[256];
   char D3DDriverName[256];
 };
@@ -120,7 +120,7 @@ void pie_SetDefaultStates(void)//Sets all states
 
 void pie_ResetStates(void)//Sets all states
 {
-  SDWORD temp;
+  int32_t temp;
 
   // Re-apply current fog status through the Renderer so the hardware state
   // matches the gameplay-facing capability gate.
@@ -290,11 +290,11 @@ void pie_SetFogStatus(bool val)
 
 bool pie_GetFogStatus(void) { return Renderer::IsFogEnabled(); }
 
-void pie_SetFogColour(UDWORD colour) { Renderer::SetFogColor(colour); }
+void pie_SetFogColour(uint32_t colour) { Renderer::SetFogColor(colour); }
 
-UDWORD pie_GetFogColour(void) { return Renderer::GetFogColor(); }
+uint32_t pie_GetFogColour(void) { return Renderer::GetFogColor(); }
 
-void pie_SetTexturePage(SDWORD num)
+void pie_SetTexturePage(int32_t num)
 {
   if (num != rendStates.texPage)
   {
@@ -310,7 +310,7 @@ void pie_SetTexturePage(SDWORD num)
   }
 }
 
-SDWORD pie_GetTexturePage(void)
+int32_t pie_GetTexturePage(void)
 {
   return rendStates.texPage;
 }
@@ -458,7 +458,7 @@ static void pie_SetTranslucencyMode(TRANSLUCENCY_MODE transMode)
 
 // set the constant colour used in text and flat render modes
 
-void pie_SetColour(UDWORD colour)
+void pie_SetColour(uint32_t colour)
 {
   if (colour != rendStates.colour)
   {
@@ -469,22 +469,22 @@ void pie_SetColour(UDWORD colour)
 
 // get the constant colour used in text and flat render modes
 
-UDWORD pie_GetColour(void) { return rendStates.colour; }
+uint32_t pie_GetColour(void) { return rendStates.colour; }
 
 void pie_SetGammaValue(float val) { pieStateCount++; }
 
-void pie_DrawMouse(SDWORD x, SDWORD y)
+void pie_DrawMouse(int32_t x, int32_t y)
 {
 }
 
-UWORD presentMouseID;
+uint16_t presentMouseID;
 
-void pie_SetMouse(IMAGEFILE* psImageFile, UWORD ImageID)
+void pie_SetMouse(IMAGEFILE* psImageFile, uint16_t ImageID)
 {
   presentMouseID = ImageID;
 }
 
-UDWORD pie_GetMouseID(void) { return (presentMouseID); }
+uint32_t pie_GetMouseID(void) { return (presentMouseID); }
 
 bool pie_SwirlyBoxes(void) { return (bSwirls); }
 

@@ -26,9 +26,9 @@ enum RENDER_TYPE
 
 struct TILE_BUCKET
 {
-  UDWORD i;
-  UDWORD j;
-  SDWORD depth;
+  uint32_t i;
+  uint32_t j;
+  int32_t depth;
 };
 
 //function prototypes
@@ -41,6 +41,6 @@ bool bucketAddTypeToList(RENDER_TYPE objectType, void* object);
 
 /* render Objects in list */
 bool bucketRenderCurrentList(void);
-extern SDWORD worldMax, worldMin;
+extern int32_t worldMax, worldMin;
 
 #endif

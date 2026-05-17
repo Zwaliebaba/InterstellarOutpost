@@ -34,16 +34,16 @@ enum _level_type
   //already on one - ****LEAVE AS LAST ONE****
 };
 
-using LEVEL_TYPE = UDWORD;
+using LEVEL_TYPE = uint32_t;
 
 // the WRF/WDG files needed for a particular level
 // the WRF/WDG files needed for a particular level
 
 struct LEVEL_DATASET
 {
-  SWORD type;							// type of map
-  SWORD players;						// number of players for the map
-  SWORD game;							// index of WRF/WDG that loads the scenario file
+  int16_t type;							// type of map
+  int16_t players;						// number of players for the map
+  int16_t game;							// index of WRF/WDG that loads the scenario file
   char* pName;							// title for the level
   char* apDataFiles[LEVEL_MAXFILES];	// the WRF/WDG files for the level
   // in load order
@@ -69,7 +69,7 @@ void levShutDown(void);
 bool levLoadBaseData(const char* pName);
 
 // load up the data for a level
-bool levLoadData(const char* pName, char* pSaveName, SDWORD saveType);
+bool levLoadData(const char* pName, char* pSaveName, int32_t saveType);
 
 // find the level dataset
 bool levFindDataSet(const char* pName, LEVEL_DATASET** ppsDataSet);
@@ -81,7 +81,7 @@ bool levReleaseAll(void);
 bool levReleaseMissionData(void);
 
 //get the type of level currently being loaded of GTYPE type
-SDWORD getLevelLoadType(void);
+int32_t getLevelLoadType(void);
 
 const char* getLevelName(void);
 

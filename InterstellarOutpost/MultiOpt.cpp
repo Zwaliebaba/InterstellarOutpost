@@ -35,21 +35,21 @@ extern void stopJoining(void);
 // ////////////////////////////////////////////////////////////////////////////
 // Local Functions
 
-void sendOptions(DPID dest, UDWORD player);
+void sendOptions(DPID dest, uint32_t player);
 void recvOptions(NETMSG* pMsg);
 static bool dMatchInit(void);
 static bool campInit(void);
 bool hostCampaign(char* sGame, char* sPlayer);
-bool joinCampaign(UDWORD gameNumber, char* playername);
+bool joinCampaign(uint32_t gameNumber, char* playername);
 bool LobbyLaunched(void);
 void playerResponding(void);
 bool multiInitialize(void);		//only once.
 bool lobbyInitialize(void);		//only once.
 bool sendLeavingMsg(void);
 bool multiShutdown(void);
-bool addTemplate(UDWORD player, DROID_TEMPLATE* psNew);
-bool addTemplateSet(UDWORD from, UDWORD to);
-bool copyTemplateSet(UDWORD from, UDWORD to);
+bool addTemplate(uint32_t player, DROID_TEMPLATE* psNew);
+bool addTemplateSet(uint32_t from, uint32_t to);
+bool copyTemplateSet(uint32_t from, uint32_t to);
 bool multiGameInit(void);		// every game
 bool multiGameShutdown(void);
 
@@ -58,7 +58,7 @@ bool multiGameShutdown(void);
 
 // send complete game info set!
 // dpid == 0 for no new players.
-void sendOptions(DPID dest, UDWORD play)
+void sendOptions(DPID dest, uint32_t play)
 {
   NETMSG m;
   uint8_t checkval;
@@ -92,8 +92,8 @@ void sendOptions(DPID dest, UDWORD play)
   m.size += sizeof(ingame.numStructureLimits);
   if (ingame.numStructureLimits)
   {
-    memcpy(&(m.body[m.size]), ingame.pStructureLimits, ingame.numStructureLimits * (sizeof(uint8_t) + sizeof(UDWORD)));
-    m.size = static_cast<UWORD>(m.size + ingame.numStructureLimits * (sizeof(uint8_t) + sizeof(UDWORD)));
+    memcpy(&(m.body[m.size]), ingame.pStructureLimits, ingame.numStructureLimits * (sizeof(uint8_t) + sizeof(uint32_t)));
+    m.size = static_cast<uint16_t>(m.size + ingame.numStructureLimits * (sizeof(uint8_t) + sizeof(uint32_t)));
   }
 
   //
@@ -132,7 +132,7 @@ void loadMapPreview(void);
 // options for a game. (usually recvd in frontend)
 void recvOptions(NETMSG* pMsg)
 {
-  UDWORD pos = 0, play, id;
+  uint32_t pos = 0, play, id;
   DPID newPl;
   uint8_t checkval;
 
@@ -187,8 +187,8 @@ void recvOptions(NETMSG* pMsg)
   pos += sizeof(ingame.numStructureLimits);
   if (ingame.numStructureLimits)
   {
-    ingame.pStructureLimits = static_cast<uint8_t*>(malloc(ingame.numStructureLimits*(sizeof(UDWORD)+sizeof(uint8_t))));	// malloc some room
-    memcpy(ingame.pStructureLimits, &(pMsg->body[pos]), ingame.numStructureLimits * (sizeof(UDWORD) + sizeof(uint8_t)));
+    ingame.pStructureLimits = static_cast<uint8_t*>(malloc(ingame.numStructureLimits*(sizeof(uint32_t)+sizeof(uint8_t))));	// malloc some room
+    memcpy(ingame.pStructureLimits, &(pMsg->body[pos]), ingame.numStructureLimits * (sizeof(uint32_t) + sizeof(uint8_t)));
   }
 
   // process
@@ -230,7 +230,7 @@ void recvOptions(NETMSG* pMsg)
 bool hostCampaign(char* sGame, char* sPlayer)
 {
   PLAYERSTATS playerStats;
-  UDWORD pl, numpl, i, j;
+  uint32_t pl, numpl, i, j;
 
   freeMessages();
   if (!NetPlay.bLobbyLaunched)
@@ -282,7 +282,7 @@ bool hostCampaign(char* sGame, char* sPlayer)
 // ////////////////////////////////////////////////////////////////////////////
 // Join Campaign 
 
-bool joinCampaign(UDWORD gameNumber, char* sPlayer)
+bool joinCampaign(uint32_t gameNumber, char* sPlayer)
 {
   PLAYERSTATS playerStats;
 
@@ -307,7 +307,7 @@ bool joinCampaign(UDWORD gameNumber, char* sPlayer)
 // Lobby launched. fires the correct routine when the game was lobby launched.
 bool LobbyLaunched(void)
 {
-  UDWORD i;
+  uint32_t i;
   PLAYERSTATS pl = {0};
 
   // set the player info as soon as possible to avoid screwy scores appearing elsewhere.
@@ -421,7 +421,7 @@ bool multiShutdown(void)
 // ////////////////////////////////////////////////////////////////////////////
 // copy tempates from one player to another.
 
-bool addTemplate(UDWORD player, DROID_TEMPLATE* psNew)
+bool addTemplate(uint32_t player, DROID_TEMPLATE* psNew)
 {
   DROID_TEMPLATE* psTempl = NEW DROID_TEMPLATE();
 
@@ -437,7 +437,7 @@ bool addTemplate(UDWORD player, DROID_TEMPLATE* psNew)
   return true;
 }
 
-bool addTemplateSet(UDWORD from, UDWORD to)
+bool addTemplateSet(uint32_t from, uint32_t to)
 {
   DROID_TEMPLATE* psCurr;
 
@@ -450,7 +450,7 @@ bool addTemplateSet(UDWORD from, UDWORD to)
   return true;
 }
 
-bool copyTemplateSet(UDWORD from, UDWORD to)
+bool copyTemplateSet(uint32_t from, uint32_t to)
 {
   DROID_TEMPLATE* psTempl;
 
@@ -471,7 +471,7 @@ bool copyTemplateSet(UDWORD from, UDWORD to)
 // setup templates
 bool multiTemplateSetup()
 {
-  UDWORD player, pcPlayer;
+  uint32_t player, pcPlayer;
   CHAR sTemp[256];
 
   if (game.type == CAMPAIGN && game.base == CAMP_WALLS)
@@ -551,7 +551,7 @@ bool multiTemplateSetup()
 
 // ////////////////////////////////////////////////////////////////////////////
 // remove structures from map before campaign play.
-bool cleanMap(UDWORD player)
+bool cleanMap(uint32_t player)
 {
   bool firstFact, firstRes;
 
@@ -609,7 +609,7 @@ bool cleanMap(UDWORD player)
                     asFuncList[0])->productionOutput);
 
                   psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
-                  psStruct->body = static_cast<UWORD>(structureBody(psStruct));
+                  psStruct->body = static_cast<uint16_t>(structureBody(psStruct));
                 }
               }
             }
@@ -628,7 +628,7 @@ bool cleanMap(UDWORD player)
                   ((RESEARCH_FACILITY*)psStruct->pFunctionality)->researchPoints = ((RESEARCH_FUNCTION*)psStruct->pStructureType->asFuncList[0])->
                       researchPoints;
                   psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
-                  psStruct->body = static_cast<UWORD>(structureBody(psStruct));
+                  psStruct->body = static_cast<uint16_t>(structureBody(psStruct));
                 }
               }
             }
@@ -641,7 +641,7 @@ bool cleanMap(UDWORD player)
                 ((POWER_GEN*)psStruct->pFunctionality)->multiplier += ((POWER_GEN_FUNCTION*)psStruct->pStructureType->asFuncList[0])->powerMultiplier;
 
                 psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
-                psStruct->body = static_cast<UWORD>(structureBody(psStruct));
+                psStruct->body = static_cast<uint16_t>(structureBody(psStruct));
               }
             }
           }
@@ -734,9 +734,9 @@ static BOOL dMatchInit()
 // setup a campaign game
 static bool campInit()
 {
-  UDWORD player;
+  uint32_t player;
   uint8_t newPlayerArray[MAX_PLAYERS];
-  UDWORD i, j;
+  uint32_t i, j;
 
   // if this is from a savegame, stop here!
   if ((getSaveGameType() == GTYPE_SAVE_START) || (getSaveGameType() == GTYPE_SAVE_MIDMISSION))
@@ -767,7 +767,7 @@ static bool campInit()
           j++; // dont do this one again.
         }
       }
-      else if (game.skDiff[i] == UBYTE_MAX)		// human player.
+      else if (game.skDiff[i] == UINT8_MAX)		// human player.
       {
         // do nothing.
       }
@@ -809,7 +809,7 @@ static bool campInit()
 void playerResponding(void)
 {
   NETMSG msg;
-  UDWORD i;
+  uint32_t i;
 
   ingame.startTime = gameTime;
   ingame.localJoiningInProgress = false;				// no longer joining. 
@@ -819,7 +819,7 @@ void playerResponding(void)
   cameraToHome(selectedPlayer,false);						// home the camera to the player.
 
   NetAdd(msg, 0, selectedPlayer);						// tell the world we're here.
-  msg.size = sizeof(UDWORD);
+  msg.size = sizeof(uint32_t);
   msg.type = NET_PLAYERRESPONDING;
   NETbcast(&msg,true);
 
@@ -834,7 +834,7 @@ void playerResponding(void)
 //called when the game finally gets fired up.
 bool multiGameInit(void)
 {
-  UDWORD player;
+  uint32_t player;
 
   for (player = 0; player < MAX_PLAYERS; player++)
     openchannels[player] = true;								//open comms to this player.

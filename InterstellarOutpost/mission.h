@@ -35,14 +35,14 @@ void releaseMission(void);
 /*on the PC - sets the countdown played flag*/
 void setMissionCountDown(void);
 
-bool startMission(UDWORD missionType, char* pGame);
+bool startMission(uint32_t missionType, char* pGame);
 void endMission(void);
 // initialise the mission stuff for a save game
-bool startMissionSave(SDWORD missionType);
+bool startMissionSave(int32_t missionType);
 
 //sets up the game to start a new mission
 //extern BOOL setUpMission(MISSION_TYPE type);
-bool setUpMission(UDWORD type);
+bool setUpMission(uint32_t type);
 //this causes the new mission data to be loaded up
 void launchMission(void);
 
@@ -82,19 +82,19 @@ extern bool MissionResUp;
 extern bool ClosingMissionRes;
 
 void intRemoveMissionResultNoAnim(void);
-void intProcessMissionResult(UDWORD id);
+void intProcessMissionResult(uint32_t id);
 void intRunMissionResult(void);
 
-void unloadTransporter(DROID* psTransporter, UDWORD x, UDWORD y, bool goingHome);
+void unloadTransporter(DROID* psTransporter, uint32_t x, uint32_t y, bool goingHome);
 /*sets the appropriate pause states for when the interface is up but the 
 game needs to be paused*/
 void setMissionPauseState(void);
 /*resets the pause states */
 void resetMissionPauseState(void);
 //returns the x coord for where the Transporter can land
-UWORD getLandingX(SDWORD iPlayer);
+uint16_t getLandingX(int32_t iPlayer);
 //returns the y coord for where the Transporter can land
-UWORD getLandingY(SDWORD iPlayer);
+uint16_t getLandingY(int32_t iPlayer);
 /*checks that the timer has been set and that a Transporter exists before 
 adding the timer button*/
 void addTransporterTimerInterface(void);
@@ -112,40 +112,40 @@ bool getPlayCountDown(void);
 
 /*	checks the x,y passed in are not within the boundary of the Landing Zone
 	x and y in tile coords */
-bool withinLandingZone(UDWORD x, UDWORD y);
+bool withinLandingZone(uint32_t x, uint32_t y);
 //sets the coords for the Transporter to land
 void setLandingZone(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2);
-LANDING_ZONE* getLandingZone(SDWORD i);
+LANDING_ZONE* getLandingZone(int32_t i);
 
 /*Initializes all the nogo areas to 0*/
 void initNoGoAreas(void);
 //sets the coords for a no go area
 void setNoGoArea(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, uint8_t area);
 /* fly in transporters at start of level */
-void missionFlyTransportersIn(SDWORD iPlayer, bool bTrackTransporter);
+void missionFlyTransportersIn(int32_t iPlayer, bool bTrackTransporter);
 /* move transporter offworld */
 void missionMoveTransporterOffWorld(DROID* psTransporter);
 
-void missionSetReinforcementTime(UDWORD iTime);
-UDWORD missionGetReinforcementTime(void);
+void missionSetReinforcementTime(uint32_t iTime);
+uint32_t missionGetReinforcementTime(void);
 
 /*builds a droid back at the home base whilst on a mission - stored in a list made
 available to the transporter interface*/
-DROID* buildMissionDroid(DROID_TEMPLATE* psTempl, UDWORD x, UDWORD y, UDWORD player);
+DROID* buildMissionDroid(DROID_TEMPLATE* psTempl, uint32_t x, uint32_t y, uint32_t player);
 
 //This is just a very big number - bigger than a map width/height could ever be!
 #define		INVALID_XY				(512 * 127)
 
-void missionSetTransporterEntry(SDWORD iPlayer, SDWORD iEntryTileX, SDWORD iEntryTileY);
-void missionSetTransporterExit(SDWORD iPlayer, SDWORD iExitTileX, SDWORD iExitTileY);
-void missionGetTransporterEntry(SDWORD iPlayer, UWORD* iX, UWORD* iY);
-void missionGetTransporterExit(SDWORD iPlayer, UWORD* iX, UWORD* iY);
+void missionSetTransporterEntry(int32_t iPlayer, int32_t iEntryTileX, int32_t iEntryTileY);
+void missionSetTransporterExit(int32_t iPlayer, int32_t iExitTileX, int32_t iExitTileY);
+void missionGetTransporterEntry(int32_t iPlayer, uint16_t* iX, uint16_t* iY);
+void missionGetTransporterExit(int32_t iPlayer, uint16_t* iX, uint16_t* iY);
 
 //access functions for droidsToSafety flag
 void setDroidsToSafetyFlag(bool set);
 bool getDroidsToSafetyFlag(void);
 //checks to see if the player has any droids (except Transporters left)
-bool missionDroidsRemaining(UDWORD player);
+bool missionDroidsRemaining(uint32_t player);
 /*called when a Transporter gets to the edge of the world and the droids are 
 being flown to safety. The droids inside the Transporter are placed into the 
 mission list for later use*/
@@ -156,8 +156,8 @@ void clearMissionWidgets(void);
 //resets if return to game after an ESC
 void resetMissionWidgets(void);
 
-UDWORD getCampaignNumber(void);
-void setCampaignNumber(UDWORD number);
+uint32_t getCampaignNumber(void);
+void setCampaignNumber(uint32_t number);
 bool intAddMissionResult(bool result, bool bPlaySuccess);
 // reset the vtol landing pos
 void resetVTOLLandingPos(void);

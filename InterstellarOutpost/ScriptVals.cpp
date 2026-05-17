@@ -90,7 +90,7 @@ bool scrvAddContext(char* pID, SCRIPT_CONTEXT* psContext, SCRV_TYPE type)
 // Add a new base pointer variable
 bool scrvAddBasePointer(INTERP_VAL* psVal)
 {
-  for (SDWORD i = 0; i < MAX_BASEPOINTER; i++)
+  for (int32_t i = 0; i < MAX_BASEPOINTER; i++)
     if (asBasePointers[i] == nullptr)
     {
       asBasePointers[i] = psVal;
@@ -103,7 +103,7 @@ bool scrvAddBasePointer(INTERP_VAL* psVal)
 // remove a base pointer from the list
 void scrvReleaseBasePointer(INTERP_VAL* psVal)
 {
-  for (SDWORD i = 0; i < MAX_BASEPOINTER; i++)
+  for (int32_t i = 0; i < MAX_BASEPOINTER; i++)
     if (asBasePointers[i] == psVal)
     {
       asBasePointers[i] = nullptr;
@@ -114,7 +114,7 @@ void scrvReleaseBasePointer(INTERP_VAL* psVal)
 // Check all the base pointers to see if they have died
 void scrvUpdateBasePointers(void)
 {
-  for (SDWORD i = 0; i < MAX_BASEPOINTER; i++)
+  for (int32_t i = 0; i < MAX_BASEPOINTER; i++)
     if (asBasePointers[i] != nullptr)
     {
       INTERP_VAL* psVal = asBasePointers[i];
@@ -168,7 +168,7 @@ bool scrvGetContext(char* pID, SCRIPT_CONTEXT** ppsContext)
 }
 
 // Find a base object from it's id
-bool scrvGetBaseObj(UDWORD id, BASE_OBJECT** ppsObj)
+bool scrvGetBaseObj(uint32_t id, BASE_OBJECT** ppsObj)
 {
   BASE_OBJECT* psObj = getBaseObjFromId(id);
   *ppsObj = psObj;
@@ -181,7 +181,7 @@ bool scrvGetBaseObj(UDWORD id, BASE_OBJECT** ppsObj)
 // Find a string from it's (string)id
 bool scrvGetString(char* pStringID, char** ppString)
 {
-  UDWORD id;
+  uint32_t id;
 
   //get the ID for the string
   if (!strresGetIDNum(psStringRes, pStringID, &id))

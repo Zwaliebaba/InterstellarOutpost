@@ -16,7 +16,7 @@
 
 // the last unit that did damage - used by script functions
 extern BASE_OBJECT* g_pProjLastAttacker;
-extern UDWORD selectedPlayer;
+extern uint32_t selectedPlayer;
 
 // whether an object is in a fire
 #define IN_FIRE		0x01
@@ -36,14 +36,14 @@ PROJ_OBJECT* proj_GetFirst(void);
 PROJ_OBJECT* proj_GetNext(void);
 
 void proj_FreeAllProjectiles(void);
-bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player, UDWORD tarX, UDWORD tarY, UDWORD tarZ, BASE_OBJECT* psTarget,
+bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player, uint32_t tarX, uint32_t tarY, uint32_t tarZ, BASE_OBJECT* psTarget,
                          bool bVisible);
 
 // return whether a weapon is direct or indirect
 bool proj_Direct(WEAPON_STATS* psStats);
 
 // return the maximum range for a weapon
-SDWORD proj_GetLongRange(WEAPON_STATS* psStats, SDWORD dz);
+int32_t proj_GetLongRange(WEAPON_STATS* psStats, int32_t dz);
 
 /*
 // The fattest macro around - change this little bastard at your peril
@@ -79,7 +79,7 @@ SDWORD proj_GetLongRange(WEAPON_STATS* psStats, SDWORD dz);
 	)													\
 )														
 */
-UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* psTarget);
+uint32_t calcDamage(uint32_t baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* psTarget);
 bool gfxVisible(PROJ_OBJECT* psObj);
 
 bool justBeenHitByEW(BASE_OBJECT* psObj);

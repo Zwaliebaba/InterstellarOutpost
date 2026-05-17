@@ -3,7 +3,7 @@
 
 struct AUDIO_ID
 {
-  SDWORD iID;
+  int32_t iID;
   const char* pWavStr;
 };
 
@@ -823,9 +823,9 @@ static AUDIO_ID asAudioID[] = {
   "LasStrk.wav",
 };
 
-bool audioID_GetIDFromStr(char* pWavStr, SDWORD* piID)
+bool audioID_GetIDFromStr(char* pWavStr, int32_t* piID)
 {
-  for (SDWORD i = 0; i < ID_MAX_SOUND; i++)
+  for (int32_t i = 0; i < ID_MAX_SOUND; i++)
   {
     if (_stricmp(pWavStr, asAudioID[i].pWavStr) == 0)
     {

@@ -54,7 +54,7 @@ STAT_BAR infoBars[] = {
 };
 
 // --------------------------------------------------------------------
-void constructTime(char* psText, UDWORD hours, UDWORD minutes, UDWORD seconds);
+void constructTime(char* psText, uint32_t hours, uint32_t minutes, uint32_t seconds);
 void drawDroidBars(void);
 void drawUnitBars(void);
 void drawStatBars(void);
@@ -64,9 +64,9 @@ void dispAdditionalInfo(void);
 
 /* The present mission data */
 static MISSION_DATA missionData;
-static UDWORD numUnits;
-static UDWORD numStrs;
-static UDWORD dispST;
+static uint32_t numUnits;
+static uint32_t numStrs;
+static uint32_t dispST;
 static bool bDispStarted = false;
 static char text[255];
 static char text2[255];
@@ -141,10 +141,10 @@ void scoreDataToScreen(void) { drawStatBars(); }
 
 // --------------------------------------------------------------------
 /* Builds an ascii string for the passed in components 04:02:23 for example */
-void constructTime(char* psText, UDWORD hours, UDWORD minutes, UDWORD seconds)
+void constructTime(char* psText, uint32_t hours, uint32_t minutes, uint32_t seconds)
 {
-  UDWORD index;
-  UDWORD div;
+  uint32_t index;
+  uint32_t div;
 
   index = 0;
   // Hours do not have trailing zeros
@@ -189,9 +189,9 @@ void constructTime(char* psText, UDWORD hours, UDWORD minutes, UDWORD seconds)
 
 // --------------------------------------------------------------------
 /* Builds an ascii string for the passed in time */
-void getAsciiTime(char* psText, UDWORD time)
+void getAsciiTime(char* psText, uint32_t time)
 {
-  UDWORD hours, minutes, seconds;
+  uint32_t hours, minutes, seconds;
 
   getTimeComponents(time, &hours, &minutes, &seconds);
   constructTime(psText, hours, minutes, seconds);
@@ -200,13 +200,13 @@ void getAsciiTime(char* psText, UDWORD time)
 // -----------------------------------------------------------------------------------
 void drawStatBars(void)
 {
-  UDWORD index;
+  uint32_t index;
   bool bMoreBars;
-  UDWORD x, y;
-  UDWORD width, height;
+  uint32_t x, y;
+  uint32_t width, height;
   FRACT length;
   FRACT mul;
-  UDWORD div;
+  uint32_t div;
 
   if (!bDispStarted)
   {
@@ -281,7 +281,7 @@ void drawStatBars(void)
 
       /* If we're beyond STAT_ROOKIE, then we're on rankings */
       if (index >= STAT_GREEN && index <= STAT_ACE)
-        iV_DrawTransImage(IntImages, static_cast<UWORD>(IMAGE_LEV_0 + (index - STAT_GREEN)), x - 8, y + 2);
+        iV_DrawTransImage(IntImages, static_cast<uint16_t>(IMAGE_LEV_0 + (index - STAT_GREEN)), x - 8, y + 2);
     }
     /* Move onto the next bar */
     index++;
@@ -315,11 +315,11 @@ void dispAdditionalInfo(void)
 // -----------------------------------------------------------------------------------
 void fillUpStats(void)
 {
-  UDWORD i;
-  UDWORD maxi, num;
+  uint32_t i;
+  uint32_t maxi, num;
   FRACT scaleFactor;
-  UDWORD length;
-  UDWORD numUnits;
+  uint32_t length;
+  uint32_t numUnits;
   DROID* psDroid;
 
   /* Do rankings first cos they're easier */
@@ -412,7 +412,7 @@ bool writeScoreData(char* pFileName)
 {
   uint8_t* pFileData;		// Pointer to the necessary allocated memory
   MISSION_DATA* pScoreData;
-  UDWORD fileSize;		// How many bytes we need - depends on compression
+  uint32_t fileSize;		// How many bytes we need - depends on compression
   FILE* pFile;			// File pointer
   SCORE_SAVEHEADER* psHeader;		// Pointer to the header part of the file
 
@@ -478,9 +478,9 @@ bool writeScoreData(char* pFileName)
 
 // -----------------------------------------------------------------------------------
 /* This will read in the score data */
-bool readScoreData(uint8_t* pFileData, UDWORD fileSize)
+bool readScoreData(uint8_t* pFileData, uint32_t fileSize)
 {
-  UDWORD expectedFileSize;
+  uint32_t expectedFileSize;
   SCORE_SAVEHEADER* psHeader;
   MISSION_DATA* pScoreData;
 

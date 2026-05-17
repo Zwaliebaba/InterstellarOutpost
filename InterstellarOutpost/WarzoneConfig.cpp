@@ -11,7 +11,7 @@ struct WARZONE_GLOBALS
   bool bFog;
   bool bTranslucent;
   bool bAdditive;
-  SWORD effectsLevel;
+  int16_t effectsLevel;
   char DDrawDriverName[256];
   char D3DDriverName[256];
 };

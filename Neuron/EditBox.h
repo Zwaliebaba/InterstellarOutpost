@@ -13,18 +13,18 @@
 
 struct W_EDITBOX : public WIDGET
 {
-  UDWORD state;						// The current edit box state
+  uint32_t state;						// The current edit box state
   char aText[WIDG_MAXSTR];			// The text in the edit box
   //	PROP_FONT	*psFont;					// The font for the edit box
   int FontID;
-  UWORD insPos;						// The insertion point in the buffer
-  UWORD printStart;					// Where in the string appears at the far left of the box
-  UWORD printChars;					// The number of characters appearing in the box
-  UWORD printWidth;					// The pixel width of the characters in the box
+  uint16_t insPos;						// The insertion point in the buffer
+  uint16_t printStart;					// Where in the string appears at the far left of the box
+  uint16_t printChars;					// The number of characters appearing in the box
+  uint16_t printWidth;					// The pixel width of the characters in the box
   WIDGET_DISPLAY pBoxDisplay;			// Optional callback to display the edit box background.
     // Optional callback to display a string.
-  SWORD HilightAudioID;					// Audio ID for form clicked sound
-  SWORD ClickedAudioID;					// Audio ID for form hilighted sound
+  int16_t HilightAudioID;					// Audio ID for form clicked sound
+  int16_t ClickedAudioID;					// Audio ID for form hilighted sound
   WIDGET_AUDIOCALLBACK AudioCallback;		// Pointer to audio callback function
 };
 
@@ -59,7 +59,7 @@ void editBoxHiLite(W_EDITBOX* psWidget);
 void editBoxHiLiteLost(W_EDITBOX* psWidget);
 
 /* The edit box display function */
-void editBoxDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void editBoxDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 /* set state of edit box */
-void editBoxSetState(W_EDITBOX* psEditBox, UDWORD state);
+void editBoxSetState(W_EDITBOX* psEditBox, uint32_t state);

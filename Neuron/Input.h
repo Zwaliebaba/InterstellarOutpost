@@ -109,13 +109,13 @@ enum KEY_CODE
 #define KEY_MAXSCAN  (KEY_CODE)512
 
 /* Converts the key code into an ascii string */
-void keyScanToString(KEY_CODE code, char* ascii, UDWORD maxStringSize);
+void keyScanToString(KEY_CODE code, char* ascii, uint32_t maxStringSize);
 
 /* Initialize the input module */
 void inputInitialize(void);
 
 /* Add a key press to the key buffer */
-void inputAddBuffer(UDWORD code, UDWORD count);
+void inputAddBuffer(uint32_t code, uint32_t count);
 
 /* This returns true if the key is currently depressed */
 bool keyDown(KEY_CODE code);
@@ -134,8 +134,8 @@ using MOUSE_KEY_CODE = enum _mouse_key_code
 };
 
 /* These two functions return the current position of the mouse */
-SDWORD mouseX(void);
-SDWORD mouseY(void);
+int32_t mouseX(void);
+int32_t mouseY(void);
 
 bool mouseWheelForward(void);
 bool mouseWheelBackwards(void);
@@ -154,7 +154,7 @@ bool mousePressed(MOUSE_KEY_CODE code);
 bool mouseReleased(MOUSE_KEY_CODE code);
 
 /* Check for a mouse drag, return the drag start coords if dragging */
-bool mouseDrag(MOUSE_KEY_CODE code, UDWORD* px, UDWORD* py);
+bool mouseDrag(MOUSE_KEY_CODE code, uint32_t* px, uint32_t* py);
 
 /* The input buffer can contain normal character codes and these control codes */
 #define INPBUF_LEFT		0x010000
@@ -179,7 +179,7 @@ bool mouseDrag(MOUSE_KEY_CODE code, UDWORD* px, UDWORD* py);
  * windows key map.
  * All key presses are buffered up (including windows auto repeat).
  */
-UDWORD inputGetKey();
+uint32_t inputGetKey();
 
 /* Clear the input buffer */
 void inputClearBuffer();

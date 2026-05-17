@@ -50,22 +50,22 @@ extern PLAYER_RESEARCH* asPlayerResList[MAX_PLAYERS];
 bool turnOffMultiMsg(bool bDoit);
 
 bool multiPlayerLoop(void);
-bool IdToDroid(UDWORD id, UDWORD player, DROID** psDroid);
-STRUCTURE* IdToStruct(UDWORD id, UDWORD player);
-BASE_OBJECT* IdToPointer(UDWORD id, UDWORD player);
-FEATURE* IdToFeature(UDWORD id, UDWORD player);
-DROID_TEMPLATE* IdToTemplate(UDWORD tempId, UDWORD player);
-DROID_TEMPLATE* NameToTemplate(CHAR* sName, UDWORD player);
+bool IdToDroid(uint32_t id, uint32_t player, DROID** psDroid);
+STRUCTURE* IdToStruct(uint32_t id, uint32_t player);
+BASE_OBJECT* IdToPointer(uint32_t id, uint32_t player);
+FEATURE* IdToFeature(uint32_t id, uint32_t player);
+DROID_TEMPLATE* IdToTemplate(uint32_t tempId, uint32_t player);
+DROID_TEMPLATE* NameToTemplate(CHAR* sName, uint32_t player);
 
-char* getPlayerName(UDWORD player);
-bool isHumanPlayer(UDWORD player);				// determine if human
-bool myResponsibility(UDWORD player);				// this pc has comms responsibility 
-bool responsibleFor(UDWORD player, UDWORD player2);	// has player responsibility for player2
-UDWORD whosResponsible(UDWORD player);				// returns player responsible for 'player'
-iVector cameraToHome(UDWORD player, bool scroll);
+char* getPlayerName(uint32_t player);
+bool isHumanPlayer(uint32_t player);				// determine if human
+bool myResponsibility(uint32_t player);				// this pc has comms responsibility 
+bool responsibleFor(uint32_t player, uint32_t player2);	// has player responsibility for player2
+uint32_t whosResponsible(uint32_t player);				// returns player responsible for 'player'
+iVector cameraToHome(uint32_t player, bool scroll);
 bool DirectPlaySystemMessageHandler(LPVOID msg);			// interpret DP messages
 bool recvMessage(void);							// process an incoming message
-bool SendResearch(uint8_t player, UDWORD index);	// send/recv Research issues
+bool SendResearch(uint8_t player, uint32_t index);	// send/recv Research issues
 bool recvResearch(NETMSG* pMsg);
 bool sendTextMessage(char* pStr, bool bcast);		// send/recv a text message
 bool recvTextMessage(NETMSG* pMsg);
@@ -113,7 +113,7 @@ bool multiplayerWinSequence(bool firstCall)
 {
   static iVector pos;
   iVector pos2;
-  static UDWORD last = 0;
+  static uint32_t last = 0;
   FRACT fraction;
   FRACT rotAmount;
 
@@ -171,7 +171,7 @@ bool multiplayerWinSequence(bool firstCall)
 // MultiPlayer main game loop code.
 bool multiPlayerLoop(void)
 {
-  UDWORD i;
+  uint32_t i;
   uint8_t joinCount;
 
   sendCheck();						// send some checking info if possible	
@@ -229,9 +229,9 @@ bool multiPlayerLoop(void)
 // quikie functions.
 
 // to get droids ...
-bool IdToDroid(UDWORD id, UDWORD player, DROID** psDroid)
+bool IdToDroid(uint32_t id, uint32_t player, DROID** psDroid)
 {
-  UDWORD i;
+  uint32_t i;
 
   if (player == ANYPLAYER)
   {
@@ -256,9 +256,9 @@ bool IdToDroid(UDWORD id, UDWORD player, DROID** psDroid)
 }
 
 // find a structure
-STRUCTURE* IdToStruct(UDWORD id, UDWORD player)
+STRUCTURE* IdToStruct(uint32_t id, uint32_t player)
 {
-  UDWORD i;
+  uint32_t i;
 
   if (player == ANYPLAYER)
     for (i = 0; i < MAX_PLAYERS; i++)
@@ -275,9 +275,9 @@ STRUCTURE* IdToStruct(UDWORD id, UDWORD player)
 }
 
 // find a feature
-FEATURE* IdToFeature(UDWORD id, UDWORD player)
+FEATURE* IdToFeature(uint32_t id, uint32_t player)
 {
-  UDWORD i;
+  uint32_t i;
 
   if (player == ANYPLAYER)
     for (i = 0; i < MAX_PLAYERS; i++)
@@ -293,10 +293,10 @@ FEATURE* IdToFeature(UDWORD id, UDWORD player)
   return nullptr;
 }
 
-DROID_TEMPLATE* IdToTemplate(UDWORD tempId, UDWORD player)
+DROID_TEMPLATE* IdToTemplate(uint32_t tempId, uint32_t player)
 {
   DROID_TEMPLATE* psTempl = nullptr;
-  UDWORD i;
+  uint32_t i;
   if (player != ANYPLAYER)
     for (psTempl = apsDroidTemplates[player];			// follow templates
          (psTempl && (psTempl->multiPlayerID != tempId)); psTempl = psTempl->psNext);
@@ -316,7 +316,7 @@ DROID_TEMPLATE* IdToTemplate(UDWORD tempId, UDWORD player)
 }
 
 // the same as above, but only checks names in similarity.
-DROID_TEMPLATE* NameToTemplate(CHAR* sName, UDWORD player)
+DROID_TEMPLATE* NameToTemplate(CHAR* sName, uint32_t player)
 {
   DROID_TEMPLATE* psTempl = nullptr;
 
@@ -328,7 +328,7 @@ DROID_TEMPLATE* NameToTemplate(CHAR* sName, UDWORD player)
 
 /////////////////////////////////////////////////////////////////////////////////
 //  Returns a pointer to base object, given an id and optionally a player.
-BASE_OBJECT* IdToPointer(UDWORD id, UDWORD player)
+BASE_OBJECT* IdToPointer(uint32_t id, uint32_t player)
 {
   DROID* pD;
   STRUCTURE* pS;
@@ -351,9 +351,9 @@ BASE_OBJECT* IdToPointer(UDWORD id, UDWORD player)
 }
 
 // return a players name.
-char* getPlayerName(UDWORD player)
+char* getPlayerName(uint32_t player)
 {
-  UDWORD i;
+  uint32_t i;
   for (i = 0; i < MAX_PLAYERS; i++)
     if (player2dpid[player] == NetPlay.players[i].dpid)
     {
@@ -398,17 +398,17 @@ char* getPlayerName(UDWORD player)
 }
 
 // to determine human/computer players and responsibilities of each..
-bool isHumanPlayer(UDWORD player)
+bool isHumanPlayer(uint32_t player)
 {
   bool val = (player2dpid[player] != 0);
   return val;
 }
 
 // returns player responsible for 'player'
-UDWORD whosResponsible(UDWORD player)
+uint32_t whosResponsible(uint32_t player)
 {
-  UDWORD c;
-  SDWORD i;
+  uint32_t c;
+  int32_t i;
 
   c = ANYPLAYER;
   if (isHumanPlayer(player))
@@ -435,7 +435,7 @@ UDWORD whosResponsible(UDWORD player)
 }
 
 //returns true if selected player is responsible for 'player'
-bool myResponsibility(UDWORD player)
+bool myResponsibility(uint32_t player)
 {
   if (whosResponsible(player) == selectedPlayer)
     return true;
@@ -443,7 +443,7 @@ bool myResponsibility(UDWORD player)
 }
 
 //returns true if 'player' is responsible for 'playerinquestion'
-bool responsibleFor(UDWORD player, UDWORD playerinquestion)
+bool responsibleFor(uint32_t player, uint32_t playerinquestion)
 {
   if (whosResponsible(playerinquestion) == player)
     return true;
@@ -451,10 +451,10 @@ bool responsibleFor(UDWORD player, UDWORD playerinquestion)
 }
 
 // probably temporary. Places the camera on the players 1st droid or struct.
-iVector cameraToHome(UDWORD player, bool scroll)
+iVector cameraToHome(uint32_t player, bool scroll)
 {
   iVector res;
-  UDWORD x, y;
+  uint32_t x, y;
   STRUCTURE* psBuilding = nullptr;
 
   for (STRUCTURE* psS : apsStructLists[player])
@@ -525,7 +525,7 @@ bool recvMessage(void)
 {
   NETMSG msg;
   DPID dp;
-  UDWORD a;
+  uint32_t a;
 
   while (NETrecv(&msg) == true)			// for all incoming messages.
   {
@@ -734,7 +734,7 @@ bool recvMessage(void)
 
 // Research Stuff. Nat games only send the result of research procedures.
 
-bool SendResearch(uint8_t player, UDWORD index)
+bool SendResearch(uint8_t player, uint32_t index)
 {
   NETMSG m;
   uint8_t i;
@@ -772,7 +772,7 @@ bool SendResearch(uint8_t player, UDWORD index)
 bool recvResearch(NETMSG* m)
 {
   uint8_t player, i;
-  UDWORD index;
+  uint32_t index;
   PLAYER_RESEARCH* pPlayerRes;
   RESEARCH* pResearch;
 
@@ -812,10 +812,10 @@ bool recvResearch(NETMSG* m)
 
 // inform others, I'm researching this.
 
-bool sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, uint8_t player, bool bStart)
+bool sendReseachStatus(STRUCTURE* psBuilding, uint32_t index, uint8_t player, bool bStart)
 {
   NETMSG m;
-  UDWORD nil = 0;
+  uint32_t nil = 0;
   if (!myResponsibility(player) || gameTime < 5)
     return true;
 
@@ -841,7 +841,7 @@ bool recvResearchStatus(NETMSG* pMsg)
   RESEARCH_FACILITY* psResFacilty;
   RESEARCH* pResearch;
   uint8_t player, bStart;
-  UDWORD index, buildingId;
+  uint32_t index, buildingId;
 
   NetGet(pMsg, 0, player);				// player researching
   NetGet(pMsg, 1, bStart);				// start stop..	
@@ -906,7 +906,7 @@ bool sendTextMessage(const char* pStr, bool all)
   NETMSG m;
   bool normal = true;
   bool sendto[MAX_PLAYERS];
-  UDWORD i;
+  uint32_t i;
   CHAR display[MAX_CONSOLE_STRING_LENGTH];
   bool bEncrypting;
 
@@ -927,7 +927,7 @@ bool sendTextMessage(const char* pStr, bool all)
 
   NetAdd(m, 0, NetPlay.dpidPlayer);
   memcpy(&(m.body[4]), &(pStr[i]), strlen(&(pStr[i])) + 1);		// copy message in.
-  m.size = static_cast<UWORD>(strlen(&(pStr[i])) + 5);						// package the message up and send it.
+  m.size = static_cast<uint16_t>(strlen(&(pStr[i])) + 5);						// package the message up and send it.
   m.type = NET_TEXTMSG;
 
   if (all)
@@ -956,7 +956,7 @@ bool sendTextMessage(const char* pStr, bool all)
 bool recvTextMessage(NETMSG* pMsg)
 {
   DPID dpid;
-  UDWORD i;
+  uint32_t i;
   char msg[MAX_CONSOLE_STRING_LENGTH];
 
   NetGet(pMsg, 0, dpid);
@@ -993,7 +993,7 @@ bool sendTemplate(DROID_TEMPLATE* pTempl)
 
   m.body[0] = static_cast<uint8_t>(selectedPlayer);						//player to attach template to
   memcpy(&(m.body[1]), pTempl, sizeof(DROID_TEMPLATE));			//the template itself
-  m.size = static_cast<UWORD>(sizeof(DROID_TEMPLATE) + 1);
+  m.size = static_cast<uint16_t>(sizeof(DROID_TEMPLATE) + 1);
   m.type = NET_TEMPLATE;
   return (NETbcast(&m, false));
 }
@@ -1053,7 +1053,7 @@ bool SendDestroyTemplate(DROID_TEMPLATE* t)
 // acknowledge another player no longer has a template
 bool recvDestroyTemplate(NETMSG* m)
 {
-  UDWORD player, targetref;
+  uint32_t player, targetref;
   DROID_TEMPLATE* psTempl,* psTempPrev;
 
   player = m->body[0];								// decode the message
@@ -1097,7 +1097,7 @@ bool SendDestroyFeature(FEATURE* pF)
 bool recvDestroyFeature(NETMSG* pMsg)
 {
   FEATURE* pF;
-  UDWORD id;
+  uint32_t id;
 
   NetGet(pMsg, 0, id);														// get feature id
 
@@ -1118,7 +1118,7 @@ bool recvDestroyFeature(NETMSG* pMsg)
 bool sendDestroyExtra(BASE_OBJECT* psKilled, BASE_OBJECT* psKiller)
 {
   NETMSG m;
-  UDWORD n = 0;
+  uint32_t n = 0;
 
   UNUSEDPARAMETER(psKilled);
   /*	if(psKilled != NULL)
@@ -1147,7 +1147,7 @@ bool recvDestroyExtra(NETMSG* pMsg)
   //	UDWORD		 killedId;
 
   BASE_OBJECT* psSrc;
-  UDWORD srcId;
+  uint32_t srcId;
 
   DROID* psKiller;
   /*

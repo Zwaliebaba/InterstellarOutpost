@@ -47,20 +47,20 @@ bool runOptionsMenu(void);
 void addTopForm(void);
 void addBottomForm(void);
 void addBackdrop(void);
-void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, bool bAlignLeft, bool bGrey);
-void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt);
-void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDWORD pos, UDWORD attachID);
+void addTextButton(uint32_t id, uint32_t PosX, uint32_t PosY, const char* txt, bool bAlignLeft, bool bGrey);
+void addSideText(uint32_t id, uint32_t PosX, uint32_t PosY, const char* txt);
+void addFESlider(uint32_t id, uint32_t parent, uint32_t x, uint32_t y, uint32_t stops, uint32_t pos, uint32_t attachID);
 
-void displayLogo(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-void displayTitleBitmap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+void displayLogo(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+void displayTitleBitmap(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
+void displayTextOption(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours);
 
 bool CancelPressed(void);
 bool runGameOptions2Menu(void);
 
 bool GetInFastPlay(void);
 
-bool addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
+bool addIGTextButton(uint32_t id, uint16_t y, uint32_t StringID, uint32_t Style);
 
 // ////////////////////////////////////////////////////////////////////////////
 // defines.

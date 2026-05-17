@@ -10,7 +10,7 @@
 #include "pieclip.h"
 
 extern void pie_DrawTextNew(unsigned char* string, int x, int y);
-extern SDWORD DisplayXFactor;
+extern int32_t DisplayXFactor;
 
 
 #define MAX_IVIS_FONTS	8
@@ -23,7 +23,7 @@ struct IVIS_FONT
   int FontLineSize;		// Pixel spacing used for new lines.
   int FontSpaceSize;		// Pixel spacing used for spaces.
   uint32 FontColourIndex;	// The text colour (ARGB).
-  UWORD* AsciiTable;
+  uint16_t* AsciiTable;
 };
 
 /*
@@ -36,8 +36,8 @@ static int ActiveFontID;
 static IVIS_FONT iVFonts[MAX_IVIS_FONTS];
 
 void pie_BeginTextRender(uint32 colour);
-void pie_TextRender(IMAGEFILE* ImageFile, UWORD ID, int x, int y);
-void pie_TextRender270(IMAGEFILE* ImageFile, UWORD ImageID, int x, int y);//prototype
+void pie_TextRender(IMAGEFILE* ImageFile, uint16_t ID, int x, int y);
+void pie_TextRender270(IMAGEFILE* ImageFile, uint16_t ImageID, int x, int y);//prototype
 
 void iV_ClearFonts(void)
 {
@@ -52,7 +52,7 @@ void iV_ClearFonts(void)
 // int SpaceSize			Pixel size of a space.
 // BOOL bInGame				Specifies that the font is used in game (WHY?)
 //
-int iV_CreateFontIndirect(IMAGEFILE* ImageFile, UWORD* AsciiTable, int SpaceSize)
+int iV_CreateFontIndirect(IMAGEFILE* ImageFile, uint16_t* AsciiTable, int SpaceSize)
 {
   ASSERT(NumFonts < MAX_IVIS_FONTS-1);
 
@@ -66,9 +66,9 @@ int iV_CreateFontIndirect(IMAGEFILE* ImageFile, UWORD* AsciiTable, int SpaceSize
   Font->FontBelow = 0;
 
   // Initialize the font metrics.
-  for (UWORD c = 0; c < 256; c++)
+  for (uint16_t c = 0; c < 256; c++)
   {
-    UWORD Index = AsciiTable[c];
+    uint16_t Index = AsciiTable[c];
     int Above = iV_GetImageYOffset(Font->FontFile, Index);
     int Below = Above + iV_GetImageHeight(Font->FontFile, Index);
     int Height = abs(Above) + abs(Below);
@@ -122,7 +122,7 @@ int iV_GetTextWidth(const char* String)
     {
       if (Index != ASCII_SPACE)
       {
-        UWORD ImageID = Font->AsciiTable[Index];
+        uint16_t ImageID = Font->AsciiTable[Index];
         MaxX += iV_GetImageWidth(Font->FontFile, ImageID) + 1;
       }
       else
@@ -134,7 +134,7 @@ int iV_GetTextWidth(const char* String)
   return MaxX;
 }
 
-bool iV_GetTextDetails(char Char, UWORD* Width, UWORD* Height, SWORD* YOffset, uint8_t* U, uint8_t* V, UWORD* TpageID)
+bool iV_GetTextDetails(char Char, uint16_t* Width, uint16_t* Height, int16_t* YOffset, uint8_t* U, uint8_t* V, uint16_t* TpageID)
 {
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
 
@@ -144,7 +144,7 @@ bool iV_GetTextDetails(char Char, UWORD* Width, UWORD* Height, SWORD* YOffset, u
   {
     if (Index != ASCII_SPACE)
     {
-      UWORD ImageID = Font->AsciiTable[Index];
+      uint16_t ImageID = Font->AsciiTable[Index];
 
       *Width = iV_GetImageWidth(Font->FontFile, ImageID);
       *Height = iV_GetImageHeight(Font->FontFile, ImageID);
@@ -174,7 +174,7 @@ int iV_GetCharWidth(char Char)
   {
     if (Index != ASCII_SPACE)
     {
-      UWORD ImageID = Font->AsciiTable[Index];
+      uint16_t ImageID = Font->AsciiTable[Index];
 
       Width = iV_GetImageWidth(Font->FontFile, ImageID) + 1;
     }
@@ -205,7 +205,7 @@ static char FWord[256];
 static int LastX;				// Cursor position after last draw.
 static int LastY;
 static int LastTWidth;			// Pixel width of the last string draw.
-static UDWORD FFlags = FTEXTF_SKIP_TRAILING_SPACES | FTEXTF_INSERT_SPACE_ON_APPEND;
+static uint32_t FFlags = FTEXTF_SKIP_TRAILING_SPACES | FTEXTF_INSERT_SPACE_ON_APPEND;
 static int RecordExtents = EXTENTS_NONE;
 static int ExtentsStartX;
 static int ExtentsStartY;
@@ -224,7 +224,7 @@ void SetExtentsMode_USELAST(void) { ExtentsMode = EXTENTS_USELASTX; }
 
 void SetExtentsMode_USEMAX(void) { ExtentsMode = EXTENTS_USEMAXWIDTH; }
 
-UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Width, UDWORD Justify, bool DrawBack)
+uint32_t pie_DrawFormattedText(const char* String, uint32_t x, uint32_t y, uint32_t Width, uint32_t Justify, bool DrawBack)
 {
   int Len = strlen(String);
   int jx = x;		// Default to left justify.
@@ -450,7 +450,7 @@ UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Widt
 
 static uint32 OldTextColourIndex = PIE_TEXT_WHITE;
 
-void pie_DrawText(const char* string, UDWORD x, UDWORD y)
+void pie_DrawText(const char* string, uint32_t x, uint32_t y)
 {
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
 
@@ -474,7 +474,7 @@ void pie_DrawText(const char* string, UDWORD x, UDWORD y)
     }
     else
     {
-      UWORD ImageID = Font->AsciiTable[Index];
+      uint16_t ImageID = Font->AsciiTable[Index];
       pie_TextRender(Font->FontFile, ImageID, x, y);
 
       x += iV_GetImageWidth(Font->FontFile, ImageID) + 1;
@@ -497,7 +497,7 @@ void pie_DrawText(const char* string, UDWORD x, UDWORD y)
 void pie_DrawText270(const char* String, int XPos, int YPos)
 {
   int Index;
-  UWORD ImageID;
+  uint16_t ImageID;
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
 
     YPos += iV_GetImageWidth(Font->FontFile, Font->AsciiTable[33]) + 1;
@@ -529,14 +529,14 @@ void pie_BeginTextRender(uint32 colour)
   pie_SetBilinear(false);
 }
 
-void pie_TextRender(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
+void pie_TextRender(IMAGEFILE* ImageFile, uint16_t ID, int x, int y)
 {
   pie_SetColour(TextColourIndex);
   pie_SetColourKeyedBlack(true);
   pie_DrawImageFileID(ImageFile, ID, x, y);
 }
 
-void pie_TextRender270(IMAGEFILE* ImageFile, UWORD ImageID, int x, int y)
+void pie_TextRender270(IMAGEFILE* ImageFile, uint16_t ImageID, int x, int y)
 {
   PIEIMAGE pieImage;
   PIERECT dest;

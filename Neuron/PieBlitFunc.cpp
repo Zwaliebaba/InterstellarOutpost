@@ -13,13 +13,13 @@
 #include "piefunc.h"
 #include "rendmode.h"
 
-UWORD backDropBmp[BACKDROP_WIDTH * BACKDROP_HEIGHT * 2];
-SDWORD gSurfaceOffsetX;
-SDWORD gSurfaceOffsetY;
-UWORD* pgSrcData = nullptr;
-SDWORD gSrcWidth;
-SDWORD gSrcHeight;
-SDWORD gSrcStride;
+uint16_t backDropBmp[BACKDROP_WIDTH * BACKDROP_HEIGHT * 2];
+int32_t gSurfaceOffsetX;
+int32_t gSurfaceOffsetY;
+uint16_t* pgSrcData = nullptr;
+int32_t gSrcWidth;
+int32_t gSrcHeight;
+int32_t gSrcStride;
 
 #define COLOURINTENSITY 0xffffffff
 
@@ -108,14 +108,14 @@ void pie_BoxFill(int x0, int y0, int x1, int y1, uint32 colour)
   pie_DrawRect(x0, y0, x1, y1, light.argb, false);
 }
 
-void pie_TransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
+void pie_TransBoxFill(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
 {
-  UDWORD rgb = (pie_FILLRED << 16) | (pie_FILLGREEN << 8) | pie_FILLBLUE;//blue
-  UDWORD transparency = pie_FILLTRANS;
+  uint32_t rgb = (pie_FILLRED << 16) | (pie_FILLGREEN << 8) | pie_FILLBLUE;//blue
+  uint32_t transparency = pie_FILLTRANS;
   pie_UniTransBoxFill(x0, y0, x1, y1, rgb, transparency);
 }
 
-void pie_UniTransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD rgb, UDWORD transparency)
+void pie_UniTransBoxFill(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t rgb, uint32_t transparency)
 {
   if (x0 > rendSurface.clip.right || x1 < rendSurface.clip.left || y0 > rendSurface.clip.bottom || y1 < rendSurface.clip.top)
     return;
@@ -129,11 +129,11 @@ void pie_UniTransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD rgb,
     transparency = 127;
   pie_SetTexturePage(-1);
   pie_SetBlendMode(BlendMode::Alpha);
-  UDWORD light = (rgb & 0x00ffffff) + (transparency << 24);
+  uint32_t light = (rgb & 0x00ffffff) + (transparency << 24);
   pie_DrawRect(x0, y0, x1, y1, light, false);
 }
 
-void pie_DrawImageFileID(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
+void pie_DrawImageFileID(IMAGEFILE* ImageFile, uint16_t ID, int x, int y)
 {
   PIEIMAGE pieImage;
   PIERECT dest;
@@ -154,11 +154,11 @@ void pie_DrawImageFileID(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
 }
 
 bool bAddSprites = false;
-UDWORD addSpriteLevel;
+uint32_t addSpriteLevel;
 
 bool pie_GetAdditiveSprites(void) { return (bAddSprites); }
 
-void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y)
+void pie_ImageFileID(const IMAGEFILE* ImageFile, uint16_t ID, int x, int y)
 {
   PIEIMAGE pieImage;
   PIERECT dest;
@@ -193,9 +193,9 @@ void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y)
   pie_DrawImage(&pieImage, &dest, &rendStyle);
 }
 
-void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, int y0, int Width, int Height)
+void pie_ImageFileIDTile(IMAGEFILE* ImageFile, uint16_t ID, int x, int y, int x0, int y0, int Width, int Height)
 {
-  SDWORD hRep, hRemainder;
+  int32_t hRep, hRemainder;
   PIEIMAGE pieImage;
   PIERECT dest;
   ASSERT(ID < ImageFile->Header.NumImages);
@@ -221,8 +221,8 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, i
   dest.w = Image->Width;
   dest.h = Image->Height;
 
-  SDWORD vRep = Height / Image->Height;
-  SDWORD vRemainder = Height - (vRep * Image->Height);
+  int32_t vRep = Height / Image->Height;
+  int32_t vRemainder = Height - (vRep * Image->Height);
 
   while (vRep > 0)
   {
@@ -280,14 +280,14 @@ void pie_UploadDisplayBuffer(const char* DisplayBuffer)
 {
   //only call inside D3D render
   pie_GlobalRenderEnd();
-  screen_Upload((UWORD*)DisplayBuffer);
-  screen_SetBackDrop((UWORD*)DisplayBuffer, pie_GetVideoBufferWidth(), pie_GetVideoBufferHeight());
+  screen_Upload((uint16_t*)DisplayBuffer);
+  screen_SetBackDrop((uint16_t*)DisplayBuffer, pie_GetVideoBufferWidth(), pie_GetVideoBufferHeight());
   pie_GlobalRenderBegin();
 }
 
-void pie_DownLoadRadar(const DWORD* buffer, UDWORD texPageID) { dtm_LoadRadarSurface(reinterpret_cast<const BYTE*>(buffer)); }
+void pie_DownLoadRadar(const DWORD* buffer, uint32_t texPageID) { dtm_LoadRadarSurface(reinterpret_cast<const BYTE*>(buffer)); }
 
-void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, UDWORD Modulus, int x, int y)
+void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, uint32_t Modulus, int x, int y)
 {
   PIEIMAGE pieImage;
   PIERECT dest;
@@ -317,7 +317,7 @@ void pie_LoadBackDrop(SCREENTYPE screenType, bool b3DFX)
   (void)b3DFX;
 
   srand(static_cast<unsigned>(time(nullptr)));
-  UDWORD chooser1 = rand() % 7;
+  uint32_t chooser1 = rand() % 7;
 
   char backd[128];
   switch (screenType)
@@ -353,7 +353,7 @@ void pie_LoadBackDrop(SCREENTYPE screenType, bool b3DFX)
   }
 
   uint8_t* pData = nullptr;
-  UDWORD dataSize = 0;
+  uint32_t dataSize = 0;
   if (!loadFile2(backd, &pData, &dataSize, true))
   {
     DebugTrace("pie_LoadBackDrop: failed to load '{}'", backd);
@@ -381,8 +381,8 @@ void pie_LoadBackDrop(SCREENTYPE screenType, bool b3DFX)
   pTex->Release();  // screen_SetBackDropTexture holds its own ref
 }
 
-void pie_D3DSetupRenderForFlip(SDWORD surfaceOffsetX, SDWORD surfaceOffsetY, UWORD* pSrcData, SDWORD srcWidth, SDWORD srcHeight,
-                               SDWORD srcStride)
+void pie_D3DSetupRenderForFlip(int32_t surfaceOffsetX, int32_t surfaceOffsetY, uint16_t* pSrcData, int32_t srcWidth, int32_t srcHeight,
+                               int32_t srcStride)
 {
   gSurfaceOffsetX = surfaceOffsetX;
   gSurfaceOffsetY = surfaceOffsetY;

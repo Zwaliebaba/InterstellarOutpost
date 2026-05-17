@@ -13,7 +13,7 @@
 #include "Trig.h"
 
 /* Initialize the frame work library */
-bool frameInitialize(HINSTANCE hInstance, const char* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth, bool fullScreen,
+bool frameInitialize(HINSTANCE hInstance, const char* pWindowName, uint32_t width, uint32_t height, uint32_t bitDepth, bool fullScreen,
                             bool bVidMem);
 
 /* Shut down the framework library.
@@ -49,10 +49,10 @@ void frameSetCursor(HCURSOR hNewCursor);
 void frameSetCursorFromRes(WORD resID);
 
 /* Returns the current frame we're on - used to establish whats on screen */
-UDWORD frameGetFrameNumber(void);
+uint32_t frameGetFrameNumber(void);
 
 /* Return the current frame rate */
-UDWORD frameGetFrameRate(void);
+uint32_t frameGetFrameRate(void);
 
 /* The handle for the application window */
 HWND frameGetWinHandle(void);
@@ -61,7 +61,7 @@ HWND frameGetWinHandle(void);
 bool frameDDEnumerate(void);
 
 // Return a string for a windows error code
-char* winErrorToString(SDWORD error);
+char* winErrorToString(int32_t error);
 
 /* The default window procedure for the library.
  * This is initially set to the standard DefWindowProc, but can be changed
@@ -73,18 +73,18 @@ using DEFWINPROCTYPE = LRESULT(*)(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lPa
 /* Load the file with name pointed to by pFileName into a memory buffer. */
 bool loadFile(const char* pFileName,		// The filename
                      uint8_t** ppFileData,	// A buffer containing the file contents
-                     UDWORD* pFileSize);	// The size of this buffer
+                     uint32_t* pFileSize);	// The size of this buffer
 
 /* Load the file with name pointed to by pFileName into a memory buffer. */
 // if allocate mem is true then the memory is allocated ... else it is already in ppFileData, and the max size is in pFileSize ... this is adjusted to the actual loaded file size
 //   
-bool loadFile2(const char* pFileName, uint8_t** ppFileData, UDWORD* pFileSize, bool AllocateMem);
+bool loadFile2(const char* pFileName, uint8_t** ppFileData, uint32_t* pFileSize, bool AllocateMem);
 
 /* Save the data in the buffer into the given file */
-bool saveFile(char* pFileName, uint8_t* pFileData, UDWORD fileSize);
+bool saveFile(char* pFileName, uint8_t* pFileData, uint32_t fileSize);
 
 // load a file from disk into a fixed memory buffer
-bool loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, UDWORD bufferSize, UDWORD* pSize);
+bool loadFileToBuffer(const char* pFileName, uint8_t* pFileBuffer, uint32_t bufferSize, uint32_t* pSize);
 
 UINT HashString(const char* String);
 UINT HashStringIgnoreCase(const char* String);

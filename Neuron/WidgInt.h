@@ -7,15 +7,15 @@ struct W_CONTEXT
 {
   W_SCREEN* psScreen;			// Parent screen of the widget
   struct W_FORM* psForm;			// Parent form of the widget
-  SDWORD xOffset, yOffset;	// Screen offset of the parent form
-  SDWORD mx, my;				// mouse position on the form
+  int32_t xOffset, yOffset;	// Screen offset of the parent form
+  int32_t mx, my;				// mouse position on the form
 };
 
 /* Set the id number for widgRunScreen to return */
 void widgSetReturn(WIDGET* psWidget);
 
 /* Find a widget in a screen from its ID number */
-WIDGET* widgGetFromID(W_SCREEN* psScreen, UDWORD id);
+WIDGET* widgGetFromID(W_SCREEN* psScreen, uint32_t id);
 
 /* Get a string from the string heap */
 bool widgAllocString(char** ppStr);

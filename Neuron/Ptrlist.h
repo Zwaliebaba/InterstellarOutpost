@@ -8,7 +8,7 @@
 struct LISTNODE
 {
   void* psElement;
-  SDWORD sdwKey;
+  int32_t sdwKey;
   struct LISTNODE* psNext;
 };
 
@@ -16,25 +16,25 @@ struct PTRLIST
 {
   LISTNODE* psNode;
   LISTNODE* psCurNode;
-  UDWORD udwTableSize;
-  UDWORD udwElements;
-  UDWORD udwExtElements;
-  UDWORD udwElementSize;
-  UDWORD sdwCurIndex;
+  uint32_t udwTableSize;
+  uint32_t udwElements;
+  uint32_t udwExtElements;
+  uint32_t udwElementSize;
+  uint32_t sdwCurIndex;
   bool bDontGetNext;
 };
 
 /* functions
  */
 
-bool ptrList_Create(PTRLIST** pptrList, UDWORD udwInitElements, UDWORD udwExtElements, UDWORD udwElementSize);
+bool ptrList_Create(PTRLIST** pptrList, uint32_t udwInitElements, uint32_t udwExtElements, uint32_t udwElementSize);
 void ptrList_Destroy(PTRLIST* ptrList);
 void ptrList_Clear(PTRLIST* ptrList);
 
 void* ptrList_GetElement(PTRLIST* ptrList);
 void ptrList_FreeElement(PTRLIST* ptrList, void* psElement);
-void ptrList_InsertElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey);
-bool ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, SDWORD sdwKey);
+void ptrList_InsertElement(PTRLIST* ptrList, void* psElement, int32_t sdwKey);
+bool ptrList_RemoveElement(PTRLIST* ptrList, void* psElement, int32_t sdwKey);
 
 void* ptrList_GetFirst(PTRLIST* ptrList);
 void* ptrList_GetNext(PTRLIST* ptrList);

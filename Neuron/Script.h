@@ -51,7 +51,7 @@ void scriptSetTypeEquiv(TYPE_EQUIV* psTypeTab);
  */
 
 /* Compile a script program */
-bool scriptCompile(const char* pData, UDWORD fileSize, SCRIPT_CODE** ppsProg, SCR_DEBUGTYPE debugType);
+bool scriptCompile(const char* pData, uint32_t fileSize, SCRIPT_CODE** ppsProg, SCR_DEBUGTYPE debugType);
 
 /* Free a SCRIPT_CODE structure */
 void scriptFreeCode(SCRIPT_CODE* psCode);
@@ -60,10 +60,10 @@ void scriptFreeCode(SCRIPT_CODE* psCode);
 void cpPrintProgram(SCRIPT_CODE* psProg);
 
 /* Lookup a script variable */
-bool scriptGetVarIndex(SCRIPT_CODE* psCode, char* pID, UDWORD* pIndex);
+bool scriptGetVarIndex(SCRIPT_CODE* psCode, char* pID, uint32_t* pIndex);
 
 /* Run a compiled script */
-bool interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD index, UDWORD offset);
+bool interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, uint32_t index, uint32_t offset);
 
 /***********************************************************************************
  *
@@ -81,7 +81,7 @@ enum CONTEXT_RELEASE
 void eventReset(void);
 
 // Initialize the create/release function array - specify the maximum value type
-bool eventInitValueFuncs(SDWORD maxType);
+bool eventInitValueFuncs(int32_t maxType);
 
 // a create function for data stored in an INTERP_VAL
 using VAL_CREATE_FUNC = bool(*)(INTERP_VAL* psVal);
@@ -103,20 +103,20 @@ bool eventCopyContext(SCRIPT_CONTEXT* psContext, SCRIPT_CONTEXT** ppsNew);
 
 // Add a new object to the trigger system
 // Time is the application time at which all the triggers are to be started
-bool eventRunContext(SCRIPT_CONTEXT* psContext, UDWORD time);
+bool eventRunContext(SCRIPT_CONTEXT* psContext, uint32_t time);
 
 // Remove a context from the event system
 void eventRemoveContext(SCRIPT_CONTEXT* psContext);
 
 // Set a global variable value for a context
-bool eventSetContextVar(SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_TYPE type, UDWORD data);
+bool eventSetContextVar(SCRIPT_CONTEXT* psContext, uint32_t index, INTERP_TYPE type, uint32_t data);
 
 // Get the value pointer for a variable index
-bool eventGetContextVal(SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_VAL** ppsVal);
+bool eventGetContextVal(SCRIPT_CONTEXT* psContext, uint32_t index, INTERP_VAL** ppsVal);
 
 // Process all the currently active triggers
 // Time is the application time at which all the triggers are to be processed
-void eventProcessTriggers(UDWORD currTime);
+void eventProcessTriggers(uint32_t currTime);
 
 // Activate a callback trigger
 void eventFireCallbackTrigger(TRIGGER_TYPE callback);
@@ -131,10 +131,10 @@ void eventFireCallbackTrigger(TRIGGER_TYPE callback);
  * The varargs part is a set of INTERP_TYPE, UDWORD * pairs.
  * The value of the parameter is stored in the DWORD pointed to by the UDWORD *
  */
-bool stackPopParams(SDWORD numParams, ...);
+bool stackPopParams(int32_t numParams, ...);
 
 /* Push a value onto the stack without using a value structure */
-bool stackPushResult(INTERP_TYPE type, SDWORD data);
+bool stackPushResult(INTERP_TYPE type, int32_t data);
 
 /***********************************************************************************
  *

@@ -11,7 +11,7 @@
 
 void iV_ClearFonts(void);
 void iV_SetFont(int FontID);
-int iV_CreateFontIndirect(IMAGEFILE* ImageFile, UWORD* AsciiTable, int SpaceSize);
+int iV_CreateFontIndirect(IMAGEFILE* ImageFile, uint16_t* AsciiTable, int SpaceSize);
 
 int iV_GetTextAboveBase(void);
 int iV_GetTextBelowBase(void);
@@ -44,12 +44,12 @@ enum
 // Inserts a space before the first word in the string, usefull when use FTEXT_LEFTJUSTIFYAPPEND
 #define	FTEXTF_INSERT_SPACE_ON_APPEND	4
 
-UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWORD Width, UDWORD Justify, bool DrawBack);
+uint32_t pie_DrawFormattedText(const char* String, uint32_t x, uint32_t y, uint32_t Width, uint32_t Justify, bool DrawBack);
 
-void pie_DrawText(const char* string, UDWORD x, UDWORD y);
+void pie_DrawText(const char* string, uint32_t x, uint32_t y);
 
 void pie_DrawText270(const char* String, int XPos, int YPos);
 
-using RENDERTEXT_CALLBACK = void(*)(const char* String, UDWORD X, UDWORD Y);
+using RENDERTEXT_CALLBACK = void(*)(const char* String, uint32_t X, uint32_t Y);
 
 #endif

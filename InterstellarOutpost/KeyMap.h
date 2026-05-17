@@ -26,7 +26,7 @@ struct KEY_MAPPING
   void (*function)(void);
   bool active;
   KEY_STATUS status;
-  UDWORD lastCalled;
+  uint32_t lastCalled;
   KEY_CODE metaKeyCode;
   KEY_CODE altMetaKeyCode;
   KEY_CODE subKeyCode;
@@ -44,7 +44,7 @@ KEY_MAPPING* keyFindMapping(KEY_CODE metaCode, KEY_CODE subCode);
 void keyClearMappings(void);
 void keyProcessMappings(bool bExclude);
 void keyInitMappings(bool bForceDefaults);
-UDWORD getNumMappings(void);
+uint32_t getNumMappings(void);
 KEY_CODE getLastSubKey(void);
 KEY_CODE getLastMetaKey(void);
 KEY_MAPPING* getLastMapping(void);
@@ -61,10 +61,10 @@ KEY_MAPPING* getKeyMapFromName(const char* pName);
 
 KEY_CODE getQwertyKey(void);
 
-UDWORD asciiKeyCodeToTable(KEY_CODE code);
-UDWORD getMarkerX(KEY_CODE code);
-UDWORD getMarkerY(KEY_CODE code);
-SDWORD getMarkerSpin(KEY_CODE code);
+uint32_t asciiKeyCodeToTable(KEY_CODE code);
+uint32_t getMarkerX(KEY_CODE code);
+uint32_t getMarkerY(KEY_CODE code);
+int32_t getMarkerSpin(KEY_CODE code);
 
 // for keymap editor.
 using _keymapsave = void(*)(void);

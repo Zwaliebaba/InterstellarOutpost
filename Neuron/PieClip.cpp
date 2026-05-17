@@ -6,7 +6,7 @@
 #include "rendmode.h"
 
 static bool bClipSpecular = true;
-static UDWORD videoBufferWidth = 640, videoBufferHeight = 480;
+static uint32_t videoBufferWidth = 640, videoBufferHeight = 480;
 
 // Arbitrary resolutions are supported. Values are only clamped to a sane
 // range so the UI and renderer always have a usable buffer: the 2D UI needs
@@ -21,7 +21,7 @@ static int _ytclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip);
 static int pie_ClipXT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip);
 static int pie_ClipYT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip);
 
-bool pie_SetVideoBufferWidth(UDWORD width)
+bool pie_SetVideoBufferWidth(uint32_t width)
 {
   if (width < MIN_VIDEO_BUFFER_WIDTH)
     width = MIN_VIDEO_BUFFER_WIDTH;
@@ -32,7 +32,7 @@ bool pie_SetVideoBufferWidth(UDWORD width)
   return (true);
 }
 
-bool pie_SetVideoBufferHeight(UDWORD height)
+bool pie_SetVideoBufferHeight(uint32_t height)
 {
   if (height < MIN_VIDEO_BUFFER_HEIGHT)
     height = MIN_VIDEO_BUFFER_HEIGHT;
@@ -43,9 +43,9 @@ bool pie_SetVideoBufferHeight(UDWORD height)
   return (true);
 }
 
-UDWORD pie_GetVideoBufferWidth(void) { return (videoBufferWidth); }
+uint32_t pie_GetVideoBufferWidth(void) { return (videoBufferWidth); }
 
-UDWORD pie_GetVideoBufferHeight(void) { return (videoBufferHeight); }
+uint32_t pie_GetVideoBufferHeight(void) { return (videoBufferHeight); }
 
 void pie_Set2DClip(int x0, int y0, int x1, int y1)
 {
@@ -159,12 +159,12 @@ int pie_ClipTexturedTriangleFast(PIEVERTEX* v1, PIEVERTEX* v2, PIEVERTEX* v3, PI
 {
   static PIEVERTEX xClip[iV_POLY_MAX_POINTS + 4];	// plus 4 hopefully is limit?
   static PIEVERTEX* p0,* p1;
-  UDWORD numAll;
-  UDWORD i;
+  uint32_t numAll;
+  uint32_t i;
 
   bClipSpecular = bSpecular;
 
-  UDWORD numPreY = 0;
+  uint32_t numPreY = 0;
   if ((v1->sx > LONG_TEST) || (v1->sy > LONG_TEST))
     /* bomb out for out of range points */
     return (0);
@@ -915,7 +915,7 @@ static int _yclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
   return n;
 }
 
-int pie_ClipFlat2dLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
+int pie_ClipFlat2dLine(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
 {
   if ((x0 > LONG_TEST) || (y0 > LONG_TEST))
     /* bomb out for out of range points */

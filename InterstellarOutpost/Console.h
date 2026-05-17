@@ -22,10 +22,10 @@ using CONSOLE_TEXT_JUSTIFICATION = enum
 
 struct CONSOLE
 {
-  UDWORD topX;
-  UDWORD topY;
-  UDWORD width;
-  UDWORD textDepth;
+  uint32_t topX;
+  uint32_t topY;
+  uint32_t width;
+  uint32_t textDepth;
   bool permanent;
 };
 
@@ -33,9 +33,9 @@ struct CONSOLE
 struct CONSOLE_MESSAGE
 {
   char text[MAX_CONSOLE_STRING_LENGTH];		// Text of the message
-  UDWORD timeAdded;								// When was it added to our list?
-  UDWORD JustifyType;
-  UDWORD id;
+  uint32_t timeAdded;								// When was it added to our list?
+  uint32_t JustifyType;
+  uint32_t id;
   struct CONSOLE_MESSAGE* psNext;
 };
 
@@ -45,7 +45,7 @@ void consolePrintf(const char* layout, ...);
 bool addConsoleMessage(const char* messageText, CONSOLE_TEXT_JUSTIFICATION jusType);
 void updateConsoleMessages(void);
 void initConsoleMessages(void);
-void setConsoleMessageDuration(UDWORD time);
+void setConsoleMessageDuration(uint32_t time);
 void removeTopConsoleMessage(void);
 void displayConsoleMessages(void);
 void flushConsoleMessages(void);
@@ -53,12 +53,12 @@ void setConsoleBackdropStatus(bool state);
 void enableConsoleDisplay(bool state);
 bool getConsoleDisplayStatus(void);
 void setDefaultConsoleJust(CONSOLE_TEXT_JUSTIFICATION defJ);
-void setConsoleSizePos(UDWORD x, UDWORD y, UDWORD width);
+void setConsoleSizePos(uint32_t x, uint32_t y, uint32_t width);
 void setConsolePermanence(bool state, bool bClearOld);
 bool mouseOverConsoleBox(void);
-UDWORD getNumberConsoleMessages(void);
-void setConsoleLineInfo(UDWORD vis);
-UDWORD getConsoleLineInfo(void);
+uint32_t getNumberConsoleMessages(void);
+void setConsoleLineInfo(uint32_t vis);
+uint32_t getConsoleLineInfo(void);
 void permitNewConsoleMessages(bool allow);
 void toggleConsoleDrop(void);
 

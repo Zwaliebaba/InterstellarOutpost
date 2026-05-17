@@ -13,21 +13,21 @@
 
 struct BRIDGE_INFO
 {
-  UDWORD startX, startY, endX, endY;			// Copy of coordinates of bridge. 
-  UDWORD heightChange;						// How much to raise lowest end by.
-  UDWORD bridgeHeight;						// How high are the sections?
-  UDWORD bridgeLength;						// How many tiles long?
+  uint32_t startX, startY, endX, endY;			// Copy of coordinates of bridge. 
+  uint32_t heightChange;						// How much to raise lowest end by.
+  uint32_t bridgeHeight;						// How high are the sections?
+  uint32_t bridgeLength;						// How many tiles long?
   bool bConstantX, startHighest;			// Which axis is it on and which end is highest?
 };
 
 /* Establishes whether a bridge could be built along the coordinates given */
-bool bridgeValid(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY);
+bool bridgeValid(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t endY);
 /* Draws a wall section - got to be in world matrix context thogh! */
 bool renderBridgeSection(const STRUCTURE* _psStructure);
 /* Will provide you with everything you ever wanted to know about your bridge but were afraid to ask */
-void getBridgeInfo(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY, BRIDGE_INFO* info);
+void getBridgeInfo(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t endY, BRIDGE_INFO* info);
 
 /* FIX ME - this is used in debug to test the bridge build code */
-void testBuildBridge(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY);
+void testBuildBridge(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t endY);
 
 #endif

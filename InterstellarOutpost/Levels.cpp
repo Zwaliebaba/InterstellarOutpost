@@ -28,7 +28,7 @@ LEVEL_DATASET* psCurrLevel;
 // dummy level data for single WRF loads
 LEVEL_DATASET sSingleWRF;
 
-SDWORD levelLoadType;
+int32_t levelLoadType;
 
 // initialise the level system
 bool levInitialize(void)
@@ -40,7 +40,7 @@ bool levInitialize(void)
   return true;
 }
 
-SDWORD getLevelLoadType(void) { return levelLoadType; }
+int32_t getLevelLoadType(void) { return levelLoadType; }
 
 // shutdown the level system
 void levShutDown(void)
@@ -48,7 +48,7 @@ void levShutDown(void)
   while (psLevels)
   {
     free(psLevels->pName);
-    for (SDWORD i = 0; i < LEVEL_MAXFILES; i++)
+    for (int32_t i = 0; i < LEVEL_MAXFILES; i++)
       if (psLevels->apDataFiles[i] != nullptr)
         free(psLevels->apDataFiles[i]);
     LEVEL_DATASET* psNext = psLevels->psNext;
@@ -90,7 +90,7 @@ static bool levSetKind(LEVEL_DATASET* psDataSet, const std::string& kind)
 }
 
 // true if a level of this type must reference a base dataset
-static bool levNeedsDataset(SWORD type)
+static bool levNeedsDataset(int16_t type)
 {
   return type == LDS_CAMSTART || type == LDS_MKEEP
 #ifndef COVERMOUNT
@@ -158,11 +158,11 @@ bool levParse(const std::wstring& levelData)
       int multiType = level[L"type"].AsInt();
       if (multiType < MULTI_TYPE_START)
         Fatal("levParse: invalid type number {} for {}", multiType, name);
-      psDataSet->type = static_cast<SWORD>(multiType);
+      psDataSet->type = static_cast<int16_t>(multiType);
     }
 
     if (level.Has(L"players"))
-      psDataSet->players = static_cast<SWORD>(level[L"players"].AsInt());
+      psDataSet->players = static_cast<int16_t>(level[L"players"].AsInt());
 
     // the base dataset that must be loaded for this level
     if (level.Has(L"dataset"))
@@ -178,7 +178,7 @@ bool levParse(const std::wstring& levelData)
 
     // the WRF/WDG data files in load order
     const JsonValue& files = level[L"files"];
-    SDWORD currData = 0;
+    int32_t currData = 0;
     for (size_t f = 0; f < files.Size(); f++)
     {
       const JsonValue& entry = files[f];
@@ -198,7 +198,7 @@ bool levParse(const std::wstring& levelData)
           Fatal("levParse: campaign {} cannot have a game file", name);
         if (psDataSet->game != -1)
           Fatal("levParse: more than one game file for {}", name);
-        psDataSet->game = static_cast<SWORD>(currData);
+        psDataSet->game = static_cast<int16_t>(currData);
       }
 
       // store the data file name
@@ -229,7 +229,7 @@ bool levReleaseMissionData(void)
 
 
     // free up the old data
-    for (SDWORD i = LEVEL_MAXFILES - 1; i >= 0; i--)
+    for (int32_t i = LEVEL_MAXFILES - 1; i >= 0; i--)
       if (i == psCurrLevel->game)
       {
         if (psCurrLevel->psBaseData == nullptr)
@@ -260,7 +260,7 @@ bool levReleaseAll(void)
         return false;
 
     if (psCurrLevel->psBaseData)
-      for (SDWORD i = LEVEL_MAXFILES - 1; i >= 0; i--)
+      for (int32_t i = LEVEL_MAXFILES - 1; i >= 0; i--)
         if (psCurrLevel->psBaseData->apDataFiles[i])
           resReleaseBlockData(i);
 
@@ -336,7 +336,7 @@ bool levLoadBaseData(const char* pName)
 
   // load up the base dataset
   LEVEL_DATASET* psBaseData = psNewLevel->psBaseData;
-  for (SDWORD i = 0; i < LEVEL_MAXFILES; i++)
+  for (int32_t i = 0; i < LEVEL_MAXFILES; i++)
     if (psBaseData->apDataFiles[i])
     {
       // load the data
@@ -353,10 +353,10 @@ bool levLoadBaseData(const char* pName)
 const char* getLevelName(void) { return currentLevelName; }
 
 // load up the data for a level
-bool levLoadData(const char* pName, char* pSaveName, SDWORD saveType)
+bool levLoadData(const char* pName, char* pSaveName, int32_t saveType)
 {
   LEVEL_DATASET* psNewLevel,* psBaseData;
-  SDWORD i;
+  int32_t i;
 
   DebugTrace ("Loading level {}\n", pName);
 

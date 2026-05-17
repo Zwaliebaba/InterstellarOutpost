@@ -11,15 +11,15 @@
 
 extern bool xInOrder, yInOrder, yBeforeX, spinScene;
 
-extern UDWORD mapX, mapY;
-void setViewAngle(SDWORD angle);
-UDWORD getViewDistance(void);
-void setViewDistance(UDWORD dist);
+extern uint32_t mapX, mapY;
+void setViewAngle(int32_t angle);
+uint32_t getViewDistance(void);
+void setViewDistance(uint32_t dist);
 extern bool radarOnScreen;
-void scaleMatrix(UDWORD percent);
-void setViewPos(UDWORD x, UDWORD y, bool Pan);
-void getPlayerPos(SDWORD* px, SDWORD* py);
-void setPlayerPos(SDWORD x, SDWORD y);
+void scaleMatrix(uint32_t percent);
+void setViewPos(uint32_t x, uint32_t y, bool Pan);
+void getPlayerPos(int32_t* px, int32_t* py);
+void setPlayerPos(int32_t x, int32_t y);
 void disp3d_setView(iView* newView);
 void disp3d_getView(iView* newView);
 
@@ -28,9 +28,9 @@ void renderDroid(DROID* psDroid);
 void renderStructure(STRUCTURE* psStructure);
 void renderFeature(FEATURE* psFeature);
 void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp);
-void drawTerrainTile(UDWORD i, UDWORD j);	//fast version - optimised
-void drawTerrainWaterTile(UDWORD i, UDWORD j);
-void drawTexturedTile(UDWORD i, UDWORD j);
+void drawTerrainTile(uint32_t i, uint32_t j);	//fast version - optimised
+void drawTerrainWaterTile(uint32_t i, uint32_t j);
+void drawTexturedTile(uint32_t i, uint32_t j);
 void renderProjectile(PROJ_OBJECT* psCurr);
 void renderAnimComponent(COMPONENT_OBJECT* psObj);
 void renderDeliveryPoint(FLAG_POSITION* psPosition);
@@ -51,50 +51,50 @@ void setBlipDraw(bool val);
 void setProximityDraw(bool val);
 void renderShadow(DROID* psDroid, iIMDShape* psShadowIMD);
 
-UDWORD getSuggestedPitch(void);
+uint32_t getSuggestedPitch(void);
 
-bool clipXY(SDWORD x, SDWORD y);
+bool clipXY(int32_t x, int32_t y);
 
 int init3DView(void);
 void initViewPosition(void);
 extern iView g_player, camera;
 extern iVector imdRot;
-extern UDWORD distance;
-extern UDWORD terrainOutline;
-extern SDWORD mouseTileX;
-extern SDWORD mouseTileY;
-extern UDWORD xOffset, yOffset;
+extern uint32_t distance;
+extern uint32_t terrainOutline;
+extern int32_t mouseTileX;
+extern int32_t mouseTileY;
+extern uint32_t xOffset, yOffset;
 extern bool selectAttempt;
 extern bool draggingTile;
 extern iIMDShape* g_imd;
-extern UDWORD cursor3D;
+extern uint32_t cursor3D;
 extern bool droidSelected;
-extern UDWORD terrainMidX, terrainMidY;
+extern uint32_t terrainMidX, terrainMidY;
 extern int32 playerXTile, playerZTile, rx, rz;
 
-extern SDWORD scrollSpeed;
+extern int32_t scrollSpeed;
 extern bool gouraudShading;
-extern UDWORD worldAngle;
-extern UDWORD stepIndex;
+extern uint32_t worldAngle;
+extern uint32_t stepIndex;
 //extern void	assignSensorTarget( DROID *psDroid );
 void assignSensorTarget(BASE_OBJECT* psObj);
 void assignDestTarget(void);
 void processSensorTarget(void);
 void setEnergyBarDisplay(bool val);
-UDWORD getWaterTileNum(void);
-void setUnderwaterTile(UDWORD num);
-UDWORD getRubbleTileNum(void);
-void setRubbleTile(UDWORD num);
+uint32_t getWaterTileNum(void);
+void setUnderwaterTile(uint32_t num);
+uint32_t getRubbleTileNum(void);
+void setRubbleTile(uint32_t num);
 
-SDWORD getCentreX(void);
-SDWORD getCentreZ(void);
+int32_t getCentreX(void);
+int32_t getCentreZ(void);
 
-extern SDWORD mouseTileX, mouseTileY;
+extern int32_t mouseTileX, mouseTileY;
 extern bool yBeforeX;
-extern UDWORD numDroidsSelected;
-extern UDWORD intensity1, intensity2, intensity3;
-extern UDWORD lightLevel;
-extern UDWORD demoTextPage;
+extern uint32_t numDroidsSelected;
+extern uint32_t intensity1, intensity2, intensity3;
+extern uint32_t lightLevel;
+extern uint32_t demoTextPage;
 extern bool updateVideoCard;
 //extern BOOL		bScreenClose;
 //extern UDWORD closingTimeStart;
@@ -107,18 +107,18 @@ extern bool updateVideoCard;
 
 extern bool bRender3DOnly;
 
-extern UDWORD visibleXTiles;
-extern UDWORD visibleYTiles;
+extern uint32_t visibleXTiles;
+extern uint32_t visibleYTiles;
 
 // Expanded PIEVERTEX.
 struct SVMESH
 {
   // PIEVERTEX.
-  SDWORD sx, sy, sz;
-  UWORD tu, tv;
+  int32_t sx, sy, sz;
+  uint16_t tu, tv;
   PIELIGHT light, specular;
   // Extra data for water.
-  SDWORD wx, wy, wz;
+  int32_t wx, wy, wz;
   PIELIGHT wlight;
   uint8_t drawInfo;
   uint8_t bWater;
@@ -130,7 +130,7 @@ extern SVMESH tileScreenInfo[LAND_YGRD][LAND_XGRD];
 bool loadExtraIMDs(void);
 
 /*returns the graphic ID for a droid rank*/
-UDWORD getDroidRankGraphic(DROID* psDroid);
+uint32_t getDroidRankGraphic(DROID* psDroid);
 
 #define	BASE_MUZZLE_FLASH_DURATION	(GAME_TICKS_PER_SEC/10)
 #define	EFFECT_MUZZLE_ADDITIVE		128
@@ -148,8 +148,8 @@ UDWORD getDroidRankGraphic(DROID* psDroid);
 #define BAR_BASIC	1
 #define BAR_DOT		2
 
-extern UDWORD barMode;
+extern uint32_t barMode;
 
-extern UDWORD geoOffset;
-extern UDWORD texPage;
+extern uint32_t geoOffset;
+extern uint32_t texPage;
 #endif

@@ -11,7 +11,7 @@
 
 //holder for all functions
 extern FUNCTION** asFunctions;
-extern UDWORD numFunctions;
+extern uint32_t numFunctions;
 
 //lists the current Upgrade level that can be applied to a structure through research
 //extern FUNCTION_UPGRADE		*apProductionUpgrades[MAX_PLAYERS];
@@ -29,7 +29,7 @@ extern UDWORD numFunctions;
 //extern FUNCTION_UPGRADE		*apWeaponUpgrades[MAX_PLAYERS];
 //extern UDWORD		numWeaponUpgrades;
 
-bool loadFunctionStats(const char* pFunctionData, UDWORD bufferSize);
+bool loadFunctionStats(const char* pFunctionData, uint32_t bufferSize);
 
 //load the specific stats for each function
 bool loadRepairDroidFunction(const char* pData);//, UDWORD functionType);
