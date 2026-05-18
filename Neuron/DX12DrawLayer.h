@@ -128,11 +128,13 @@ namespace DX12DrawLayer
   //---------------------------------------------------------------------------
 
   // A model-space 3D vertex. Transformed, projected and textured on the GPU.
+  // u,v are texel coordinates in the page texture; DrawWorldGeometry
+  // normalises them against the resolved texture's size.
   struct World3DVertex
   {
     float    x, y, z;  // model-space position
     uint32_t diffuse;  // ARGB8888 vertex colour
-    float    u, v;     // normalised texture coordinates
+    float    u, v;     // texture coordinates in texels
   };
 
   /*
