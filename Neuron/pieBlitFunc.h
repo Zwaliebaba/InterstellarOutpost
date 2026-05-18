@@ -29,7 +29,6 @@ void pie_ImageFileIDTile(const IMAGEFILE* ImageFile, uint16_t ID, int x, int y, 
 
 
 
-void pie_DownLoadRadar(const DWORD* buffer, uint32_t texPageID);
 void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, uint32_t Modulus, int x, int y);
 
 void pie_UploadDisplayBuffer(const char* DisplayBuffer);

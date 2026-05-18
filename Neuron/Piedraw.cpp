@@ -100,7 +100,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
   /* Set tranlucency */
   if (pieFlag & pie_ADDITIVE)//Assume also translucent
   {
-    pie_SetFogStatus(false);
+    Renderer::SetFogEnabled(false);
     pie_SetBlendMode(BlendMode::Additive);
     alpha = 255 - specular.byte.a;
     alpha = pie_ByteScale(alpha, static_cast<uint8_t>(pieFlagData));//scale transparency by fog value
@@ -113,7 +113,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
   }
   else if (pieFlag & pie_TRANSLUCENT)
   {
-    pie_SetFogStatus(false);
+    Renderer::SetFogEnabled(false);
     pie_SetBlendMode(BlendMode::Alpha);
     alpha = 255 - specular.byte.a;
     alpha = pie_ByteScale(alpha, static_cast<uint8_t>(pieFlagData));//scale transparency by fog value
@@ -125,10 +125,10 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
   {
     if (pieFlag & pie_BUTTON)
     {
-      pie_SetFogStatus(false);
+      Renderer::SetFogEnabled(false);
     }
     else
-      pie_SetFogStatus(true);
+      Renderer::SetFogEnabled(pie_GetFogEnabled());
     pie_SetBlendMode(BlendMode::Opaque);
     //if hardware fog then alpha is set else unused in decal mode
     //colour.byte.a = MAX_UB_LIGHT;

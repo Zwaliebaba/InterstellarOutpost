@@ -162,7 +162,7 @@ GAMECODE gameLoop(void)
       if ((dragBox3D.status != DRAG_DRAGGING) && (wallDrag.status != DRAG_DRAGGING))
         if ((intRetVal == INT_INTERCEPT) || (radarOnScreen && CoordInRadar(mouseX(), mouseY()) && getHQExists(selectedPlayer)))
         {
-          pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);
+          Renderer::SetMouseCursor(IntImages, IMAGE_CURSOR_DEFAULT);
           frameSetCursorFromRes(IDC_DEFAULT);
           intRetVal = INT_INTERCEPT;
         }

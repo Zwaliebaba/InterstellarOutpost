@@ -29,6 +29,7 @@
 #include "Objects.h"
 #include "Screen.h"
 #include "Renderer.h"      // New unified API
+#include "DX12DrawLayer.h"
 #include "pieclip.h"
 #include "piedef.h"
 #include "Transform.h"
@@ -3351,7 +3352,7 @@ void displayForceDroid(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uin
   Renderer::DrawFilledBox(tlx, tly, brx, bry, 0x006067a0);
   Renderer::DrawFilledBox(tlx + 1, tly + 1, brx - 1, bry - 1, 0x002f3050);
 
-    pie_Set2DClip(static_cast<uint16_t>(tlx + 1), static_cast<uint16_t>(tly + 1), static_cast<uint16_t>(brx - 1), static_cast<uint16_t>(bry - 1));
+    DX12DrawLayer::SetScissor(static_cast<uint16_t>(tlx + 1), static_cast<uint16_t>(tly + 1), static_cast<uint16_t>(brx - 1), static_cast<uint16_t>(bry - 1));
 
   Renderer::SetGeometricOffset(x, y);
   Rotation.x = -20;
@@ -3364,5 +3365,5 @@ void displayForceDroid(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uin
   if (Force.pMembers)
     displayComponentButtonTemplate(Force.pMembers->pTempl, &Rotation, &Position,true, 2 * DROID_BUT_SCALE);
 
-    pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
+    DX12DrawLayer::SetScissor(CLIP_BORDER, CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
 }

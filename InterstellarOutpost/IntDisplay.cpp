@@ -2166,7 +2166,7 @@ void OpenButtonRender(uint16_t XPos, uint16_t YPos, uint16_t Width, uint16_t Hei
   ButYPos = YPos;
   ButWidth = Width;
   ButHeight = Height;
-  pie_Set2DClip(XPos, YPos, static_cast<uint16_t>(XPos + Width), static_cast<uint16_t>(YPos + Height));
+  DX12DrawLayer::SetScissor(XPos, YPos, static_cast<uint16_t>(XPos + Width), static_cast<uint16_t>(YPos + Height));
 
   // (DX12) Give this form's 3D button previews a fresh depth region so they
   // depth-test among themselves, not against the leftover world depth.
@@ -2175,7 +2175,7 @@ void OpenButtonRender(uint16_t XPos, uint16_t YPos, uint16_t Width, uint16_t Hei
 
 void CloseButtonRender(void)
 {
-    pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
+    DX12DrawLayer::SetScissor(CLIP_BORDER, CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
 }
 
 // Clear a button bitmap. ( copy the button background ).

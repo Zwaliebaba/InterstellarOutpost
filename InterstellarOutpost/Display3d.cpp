@@ -458,7 +458,7 @@ void displayTerrain(void)
   camera.p.x = 0;
 
   /* SetUpClipping window - to below the backdrop */
-  pie_Set2DClip(xOffset, yOffset, rendSurface.width - xOffset, rendSurface.height - yOffset);
+  DX12DrawLayer::SetScissor(xOffset, yOffset, rendSurface.width - xOffset, rendSurface.height - yOffset);
 
   /* Set 3D world origins */
   Renderer::SetGeometricOffset(iV_SCREEN_WIDTH >> 1, geoOffset);
@@ -638,7 +638,7 @@ void drawTiles(iView *camera, iView *player)
           // specular alpha as "amount of vertex visible" (0 = full fog), so
           // mask the high byte to 0 explicitly even if the stored fog colour
           // already has alpha=0.
-          tileScreenInfo[i][j].specular.argb = pie_GetFogColour() & 0x00FFFFFF;
+          tileScreenInfo[i][j].specular.argb = Renderer::GetFogColor() & 0x00FFFFFF;
         }
         else
         {
@@ -4578,5 +4578,9 @@ static void addConstructionLine(DROID *psDroid, STRUCTURE *psStructure)
   /* Only do if at least one point is on-screen */
   if ((pts[0].sx > 0 && pts[0].sx < DISP_WIDTH() && pts[0].sy > 0 && pts[0].sy < DISP_HEIGHT) ||(pts[1].sx > 0 && pts[1].sx < DISP_WIDTH() && pts[1].sy > 0 && pts[1].sy < DISP_HEIGHT) ||(pts[2].sx > 0 && pts[2].sx < DISP_WIDTH() && pts[2]
                                                                                                                                                                                                                                    .sy > 0 && pts[2].sy < DISP_HEIGHT))
-    pie_TransColouredTriangle((PIEVERTEX *) &pts, colour, trans);
+    DX12DrawLayer::DrawTriangle(
+      static_cast<float>(pts[0].sx), static_cast<float>(pts[0].sy), pts[0].specular.argb | 0xFF000000u,
+      static_cast<float>(pts[1].sx), static_cast<float>(pts[1].sy), pts[1].specular.argb | 0xFF000000u,
+      static_cast<float>(pts[2].sx), static_cast<float>(pts[2].sy), pts[2].specular.argb | 0xFF000000u,
+      DX12DrawLayer::BlendMode::Additive);
 }

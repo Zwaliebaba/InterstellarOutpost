@@ -81,11 +81,6 @@ FOG_CAP pie_GetFogCap(void);
 //fog available
 void pie_EnableFog(bool val);
 bool pie_GetFogEnabled(void);
-//fog currently on
-void pie_SetFogStatus(bool val);
-bool pie_GetFogStatus(void);
-void pie_SetFogColour(uint32_t colour);
-uint32_t pie_GetFogColour(void);
 //render states
 void pie_SetTexturePage(int32_t num);
 int32_t pie_GetTexturePage(void);
@@ -94,5 +89,3 @@ bool pie_GetBilinear(void);
 
 void pie_SetColour(uint32_t val);
 uint32_t pie_GetColour(void);
-//mouse states
-void pie_SetMouse(IMAGEFILE* ImageFile, uint16_t ImageID);

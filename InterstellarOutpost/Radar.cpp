@@ -13,6 +13,7 @@
 #include "Objects.h"
 #include "ivispatch.h"
 #include "multiplay.h"
+#include "DX12DrawLayer.h"
 #include "pieBlitFunc.h"
 #include "pieFunc.h"
 #include "piedef.h"
@@ -355,7 +356,7 @@ void drawRadar(void)
   DrawRadarTiles(radarBuffer.get(),RADWIDTH, boxSizeH, boxSizeV);
   DrawRadarObjects(radarBuffer.get(),RADWIDTH, boxSizeH, boxSizeV);
 
-  pie_DownLoadRadar(radarBuffer.get(),RADAR_3DFX_TPAGEID);
+  DX12DrawLayer::UpdateRadarTexture(static_cast<int>(RADAR_3DFX_TPAGEID), reinterpret_cast<const uint8_t*>(radarBuffer.get()), 128, 128);
 
     iV_TransBoxFill(RADTLX,RADTLY, RADTLX + RADWIDTH,RADTLY + RADHEIGHT);
 
@@ -368,7 +369,7 @@ void drawRadar(void)
   RadarRedraw = false;
 }
 
-void downloadAtStartOfFrame(void) { pie_DownLoadRadar(radarBuffer.get(),RADAR_3DFX_TPAGEID); }
+void downloadAtStartOfFrame(void) { DX12DrawLayer::UpdateRadarTexture(static_cast<int>(RADAR_3DFX_TPAGEID), reinterpret_cast<const uint8_t*>(radarBuffer.get()), 128, 128); }
 
 static void UpdateRadar(uint16_t boxSizeH, uint16_t boxSizeV)
 {
