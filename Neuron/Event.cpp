@@ -729,7 +729,7 @@ void eventFireCallbackTrigger(TRIGGER_TYPE callback)
 {
   ACTIVE_TRIGGER* psCurr,* psNext;
   TRIGGER_DATA* psTrigDat;
-  bool fired;
+  int32_t fired;
 
   if (interpProcessorActive())
   {

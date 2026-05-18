@@ -2731,42 +2731,6 @@ bool scrSetBackgroundFog(void)
       Renderer::EnableFog(false);
     }
   }
-
-  /* jps 17 feb 99
-    if(getRevealStatus())		// fog'o war enabled
-    {
-      Renderer::SetFogEnabled(FALSE);
-      Renderer::EnableFog(FALSE);
-  //		fogStatus = 0;
-      return TRUE;
-    }
-  
-    if (bState)//true, so go to false
-    {
-      if (war_GetFog())
-      {
-        //restart fog if it was off
-        if (fogStatus == 0)
-        {
-          Renderer::EnableFog(TRUE);
-        }
-        fogStatus |= FOG_BACKGROUND;//set lowest bit of 3
-      }
-    }
-    else
-    {
-      if (war_GetFog())
-      {
-        fogStatus &= FOG_FLAGS-FOG_BACKGROUND;//clear middle bit of 3
-        //disable fog if it longer used
-        if (fogStatus == 0)
-        {
-          Renderer::SetFogEnabled(FALSE);
-          Renderer::EnableFog(FALSE);
-        }
-      }
-    }
-  */
   return true;
 }
 
