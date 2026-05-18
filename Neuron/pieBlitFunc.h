@@ -23,18 +23,11 @@ inline uint16_t pie_PackRGB565(uint8_t r, uint8_t g, uint8_t b)
   return static_cast<uint16_t>(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
 }
 
-void pie_Line(int x0, int y0, int x1, int y1, uint32 colour);
-void pie_Box(int x0, int y0, int x1, int y1, uint32 colour);
-void pie_BoxFillIndex(int x0, int y0, int x1, int y1, uint32 colour);
-void pie_BoxFill(int x0, int y0, int x1, int y1, uint32 colour);
 void pie_DrawImageFileID(IMAGEFILE* ImageFile, uint16_t ID, int x, int y);
 void pie_ImageFileID(const IMAGEFILE* ImageFile, uint16_t ID, int x, int y);
 void pie_ImageFileIDTile(IMAGEFILE* ImageFile, uint16_t ID, int x, int y, int x0, int y0, int Width, int Height);
 
-void pie_TransBoxFill(int32_t x0, int32_t y0, int32_t x1, int32_t y1);
-void pie_UniTransBoxFill(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t rgb, uint32_t transparency);
 
-void pie_DrawRect(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t colour, bool bClip);
 
 void pie_DownLoadRadar(const DWORD* buffer, uint32_t texPageID);
 void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, uint32_t Modulus, int x, int y);
