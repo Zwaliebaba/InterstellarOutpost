@@ -180,6 +180,31 @@ bool screenInitialize(uint32_t width, uint32_t height, uint32_t bitDepth, bool f
   screenMode = fullScreen ? SCREEN_FULLSCREEN : SCREEN_WINDOWED;
   displayMode = MODE_BOTH;
 
+  /* Initialize the render surface. Critical for PIE clipping and for the 3D
+     projection (rendSurface.xcentre / xpshift) -- both render modes need it,
+     so it must run before the DX12 early-return below. */
+  rendSurface.width = width;
+  rendSurface.height = height;
+  rendSurface.xcentre = width / 2;
+  rendSurface.ycentre = height / 2;
+  rendSurface.xpshift = 10;  // Perspective shift for X (1 << 10 = 1024)
+  rendSurface.ypshift = 10;  // Perspective shift for Y (1 << 10 = 1024)
+  rendSurface.clip.left = 0;
+  rendSurface.clip.top = 0;
+  rendSurface.clip.right = width - 1;
+  rendSurface.clip.bottom = height - 1;
+  rendSurface.usr = REND_D3D_RGB;
+  rendSurface.flags = REND_SURFACE_SCREEN;
+  rendSurface.buffer = nullptr;
+  rendSurface.size = width * height;
+  for (int i = 0; i < iV_SCANTABLE_MAX; i++)
+    rendSurface.scantable[i] = i * width;
+
+  DebugTrace("rendSurface initialized: {}x{}, clip=({},{})-({},{})\n",
+             width, height,
+             rendSurface.clip.left, rendSurface.clip.top,
+             rendSurface.clip.right, rendSurface.clip.bottom);
+
   /* DirectX 12 path (DX12 migration Phase 2c): bring up GraphicsCore and the
      DX12 draw layer instead of the DX9 device. */
   if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
@@ -259,29 +284,6 @@ bool screenInitialize(uint32_t width, uint32_t height, uint32_t bitDepth, bool f
     Fatal("Couldn't create flip semaphore");
     return false;
   }
-
-  /* Initialize the render surface (critical for PIE clipping/rendering) */
-  rendSurface.width = width;
-  rendSurface.height = height;
-  rendSurface.xcentre = width / 2;
-  rendSurface.ycentre = height / 2;
-  rendSurface.xpshift = 10;  // Perspective shift for X (1 << 10 = 1024)
-  rendSurface.ypshift = 10;  // Perspective shift for Y (1 << 10 = 1024)
-  rendSurface.clip.left = 0;
-  rendSurface.clip.top = 0;
-  rendSurface.clip.right = width - 1;
-  rendSurface.clip.bottom = height - 1;
-  rendSurface.usr = REND_D3D_RGB;
-  rendSurface.flags = REND_SURFACE_SCREEN;
-  rendSurface.buffer = nullptr;
-  rendSurface.size = width * height;
-  for (int i = 0; i < iV_SCANTABLE_MAX; i++)
-    rendSurface.scantable[i] = i * width;
-
-  DebugTrace("rendSurface initialized: {}x{}, clip=({},{})-({},{})\n", 
-            width, height, 
-            rendSurface.clip.left, rendSurface.clip.top,
-            rendSurface.clip.right, rendSurface.clip.bottom);
 
   return true;
 }
