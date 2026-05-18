@@ -525,6 +525,21 @@ void displayComponentObject(BASE_OBJECT* psObj)
 
   auto psDroid = (DROID*)psObj;
 
+  // (DX12 diagnostics) sample soldier-type droids to see whether they reach
+  // rendering with a valid body IMD.
+  if (psDroid->droidType == DROID_PERSON || cyborgDroid(psDroid))
+  {
+    static uint32_t s_dbgSoldier = 0;
+    if ((s_dbgSoldier++ % 64) == 0)
+    {
+      iIMDShape* dbgBody = BODY_IMD(psDroid, psDroid->player);
+      DebugTrace("soldier: type={} player={} vis={} body={} npolys={} npoints={}\n",
+                 static_cast<int>(psDroid->droidType), static_cast<int>(psDroid->player),
+                 static_cast<int>(psDroid->visible[selectedPlayer]), dbgBody ? "ok" : "NULL",
+                 dbgBody ? dbgBody->npolys : -1, dbgBody ? dbgBody->npoints : -1);
+    }
+  }
+
   uint32_t worldAngle = static_cast<uint32_t>(g_player.r.y) / DEG_1 % 360;
   int32_t difference = (worldAngle - psObj->direction);
 
