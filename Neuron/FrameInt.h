@@ -45,9 +45,6 @@ void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam);
  */
 void inputNewFrame(void);
 
-/* Release all the allocated surfaces */
-void surfShutDown(void);
-
 /* Free current currently open widget file */
 bool FreeCurrentWDG(void);
 
