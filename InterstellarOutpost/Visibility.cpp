@@ -706,9 +706,13 @@ void processVisibility(BASE_OBJECT* psObj)
         psObj->visible[player] = 1;
     }
 
+  int dbgViewers = 0, dbgSelViewers = 0;  // (DX12 diagnostics)
   psViewer = gridIterate();
   while (psViewer != nullptr)
   {
+    ++dbgViewers;
+    if (psViewer->type != OBJ_FEATURE && psViewer->player == selectedPlayer)
+      ++dbgSelViewers;
     // If we've got ranged line of sight...
     if ((psViewer->type != OBJ_FEATURE) && !currVis[psViewer->player] && visibleObject(psViewer, psObj))
     {
@@ -731,6 +735,20 @@ void processVisibility(BASE_OBJECT* psObj)
       for (ally = 0; ally < MAX_PLAYERS; ally ++)
         if (currVis[player] && aiCheckAlliances(player, ally))
           currVis[ally] = true;
+
+  // (DX12 diagnostics) why enemy droids never become visible to the player:
+  // gridViewers = objects the grid returned near this droid; selViewers =
+  // how many of them belong to the player; currVis = whether processVisibility
+  // concluded the player can see it.
+  if (psObj->type == OBJ_DROID && psObj->player != selectedPlayer)
+  {
+    static uint32_t s_dbgVis = 0;
+    if ((s_dbgVis++ % 64) == 0)
+      DebugTrace("procVis: player={} gridViewers={} selViewers={} currVis[sel]={} vis[sel]={}\n",
+                 static_cast<int>(psObj->player), dbgViewers, dbgSelViewers,
+                 currVis[selectedPlayer] ? 1 : 0,
+                 static_cast<int>(psObj->visible[selectedPlayer]));
+  }
 
   // update the visibility levels
   for (i = 0; i < MAX_PLAYERS; i++)

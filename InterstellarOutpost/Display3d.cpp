@@ -1,5 +1,4 @@
 #include "pch.h"
-#include "Debug.h"  // (DX12 diagnostics) DebugTrace
 #include "Action.h"
 #include "AdvVis.h"
 #include "Atmos.h"
@@ -1516,18 +1515,6 @@ void displayDynamicObjects(void)
   {
     for (DROID *psDroid : apsDroidLists[clan])
     {
-      // (DX12 diagnostics) log on-screen droids only -- pan the camera onto
-      // the enemy soldiers to capture them and see their visibility value.
-      if (clipXY(psDroid->x, psDroid->y))
-      {
-        static uint32_t s_dbgDyn = 0;
-        if ((s_dbgDyn++ % 4) == 0)
-          DebugTrace("onscreen: clan={} player={} type={} vis={} died={}\n",
-                     clan, static_cast<int>(psDroid->player),
-                     static_cast<int>(psDroid->droidType),
-                     static_cast<int>(psDroid->visible[selectedPlayer]),
-                     static_cast<unsigned>(psDroid->died));
-      }
       /* Find out whether the droid is worth rendering */
       if (clipXY(psDroid->x, psDroid->y))
       {
