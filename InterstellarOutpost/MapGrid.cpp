@@ -8,7 +8,6 @@
 #define GRID_UNITS	(GRID_SIZE * TILE_UNITS)
 
 // Initial and extension sizes for the grid heap
-//#define GRID_HEAPINIT	(GRID_WIDTH*GRID_HEIGHT)
 #define GRID_HEAPINIT	(GRID_MAXAREA)
 #define GRID_HEAPEXT	4
 
@@ -17,8 +16,6 @@ uint32_t gridWidth, gridHeight;
 // The map grid
 GRID_ARRAY* apsMapGrid[GRID_MAXAREA];
 #define GridIndex(a,b) (((b)*gridWidth) + (a))
-
-//GRID_ARRAY	*apsMapGrid[GRID_WIDTH][GRID_HEIGHT];
 
 // which grid to garbage collect on next
 int32_t garbageX, garbageY;
@@ -44,7 +41,6 @@ int32_t gridObjRange(BASE_OBJECT* psObj);
 // initialise the grid system
 bool gridInitialize(void)
 {
-  //	memset(apsMapGrid, 0, sizeof(GRID_ARRAY *) * GRID_WIDTH * GRID_HEIGHT);
   std::fill(std::begin(apsMapGrid), std::end(apsMapGrid), nullptr);
 
   garbageX = 0;
@@ -63,18 +59,14 @@ void gridClear(void)
   int32_t x, y;
 
   DebugTrace("gridClear {} {}\n", gridWidth, gridHeight);
-  //	for(x=0; x<GRID_WIDTH; x+=1)
   for (x = 0; x < gridWidth; x += 1)
-    //		for(y=0; y<GRID_HEIGHT; y+=1)
     for (y = 0; y < gridHeight; y += 1)
     {
-      //			for(psCurr = apsMapGrid[x][y]; psCurr; psCurr = psNext)
       for (psCurr = apsMapGrid[GridIndex(x, y)]; psCurr; psCurr = psNext)
       {
         psNext = psCurr->psNext;
         delete psCurr;
       }
-      //			apsMapGrid[x][y] = NULL;
       apsMapGrid[GridIndex(x, y)] = nullptr;
     }
 }
@@ -105,7 +97,6 @@ void gridReset(void)
 // shutdown the grid system
 void gridShutDown(void)
 {
-  //gridReset();
   gridClear();
 }
 
@@ -132,10 +123,8 @@ void gridCalcCoverage(BASE_OBJECT* psObj, int32_t objx, int32_t objy, COVERAGE_M
 
   // see which ones are covered by the object
   for (x = minx; x <= maxx; x++)
-    //		if ( (x >= 0) && (x < GRID_WIDTH) )
     if ((x >= 0) && (x < gridWidth))
       for (y = miny; y <= maxy; y++)
-        //				if ( (y >= 0) && (y < GRID_HEIGHT) &&
         if ((y >= 0) && (y < gridHeight) && gridIntersect(x * GRID_UNITS, y * GRID_UNITS, (x + 1) * GRID_UNITS, (y + 1) * GRID_UNITS, objx, objy,
                                                           range))
           switch (mode)
@@ -175,11 +164,8 @@ void gridRemoveObject(BASE_OBJECT* psObj)
     GRID_ARRAY* psCurr;
     int32_t i, x, y;
 
-    //		for (x=0; x<GRID_WIDTH; x++)
     for (x = 0; x < gridWidth; x++)
-      //			for(y=0; y<GRID_HEIGHT; y++)
       for (y = 0; y < gridHeight; y++)
-        //				for (psCurr = apsMapGrid[x][y]; psCurr; psCurr = psCurr->psNext)
         for (psCurr = apsMapGrid[GridIndex(x, y)]; psCurr; psCurr = psCurr->psNext)
           for (i = 0; i < MAX_GRID_ARRAY_CHUNK; i++)
             if (psCurr->apsObjects[i] == psObj)
@@ -200,7 +186,6 @@ void gridStartIterate(int32_t x, int32_t y)
   x = x / GRID_UNITS;
   y = y / GRID_UNITS;
 
-  //	psIterateGrid = apsMapGrid[x][y];
   psIterateGrid = apsMapGrid[GridIndex(x, y)];
   iterateEntry = 0;
 }
@@ -246,13 +231,11 @@ void gridGarbageCollect(void)
   gridCompactArray(garbageX, garbageY);
 
   garbageX += 1;
-  //	if (garbageX >= GRID_WIDTH)
   if (garbageX >= gridWidth)
   {
     garbageX = 0;
     garbageY += 1;
 
-    //		if (garbageY >= GRID_HEIGHT)
     if (garbageY >= gridHeight)
     {
       garbageX = 0;
@@ -269,7 +252,6 @@ void gridAddArrayObject(int32_t x, int32_t y, BASE_OBJECT* psObj)
 
   // see if there is an empty slot in the currently allocated array
   psPrev = nullptr;
-  //	for (psCurr = apsMapGrid[x][y]; psCurr; psCurr=psCurr->psNext)
   for (psCurr = apsMapGrid[GridIndex(x, y)]; psCurr; psCurr = psCurr->psNext)
   {
     for (i = 0; i < MAX_GRID_ARRAY_CHUNK; i++)
@@ -296,7 +278,6 @@ void gridAddArrayObject(int32_t x, int32_t y, BASE_OBJECT* psObj)
 
   // add the chunk to the end of the list
   if (psPrev == nullptr)
-    //		apsMapGrid[x][y] = psNew;
     apsMapGrid[GridIndex(x, y)] = psNew;
   else
     psPrev->psNext = psNew;
@@ -308,7 +289,6 @@ void gridRemoveArrayObject(int32_t x, int32_t y, BASE_OBJECT* psObj)
   GRID_ARRAY* psCurr;
   int32_t i;
 
-  //	for (psCurr = apsMapGrid[x][y]; psCurr; psCurr = psCurr->psNext)
   for (psCurr = apsMapGrid[GridIndex(x, y)]; psCurr; psCurr = psCurr->psNext)
     for (i = 0; i < MAX_GRID_ARRAY_CHUNK; i++)
       if (psCurr->apsObjects[i] == psObj)
@@ -324,7 +304,6 @@ void gridCompactArray(int32_t x, int32_t y)
   GRID_ARRAY* psDone,* psMove,* psPrev,* psNext;
   int32_t done, move;
 
-  //	psDone = psMove = apsMapGrid[x][y];
   psDone = psMove = apsMapGrid[GridIndex(x, y)];
   done = move = 0;
 
@@ -364,7 +343,6 @@ void gridCompactArray(int32_t x, int32_t y)
 
   // now release any unused chunks
   if (psPrev == nullptr)
-    //		apsMapGrid[x][y] = NULL;
     apsMapGrid[GridIndex(x, y)] = nullptr;
   else
     psPrev->psNext = nullptr;
@@ -386,11 +364,9 @@ void gridDisplayCoverage(BASE_OBJECT* psObj)
     GRID_ARRAY* psCurr;
 
     DebugTrace("Grid coverage for object {} ({},{}) - range {}\n", psObj->id, psObj->x, psObj->y, gridObjRange(psObj));
-    //		for (x=0; x<GRID_WIDTH; x++)
     for (x = 0; x < gridWidth; x++)
       for (y = 0; y < gridHeight; y++)
       {
-        //				psCurr = apsMapGrid[x][y];
         psCurr = apsMapGrid[GridIndex(x, y)];
         i = 0;
         while (psCurr != nullptr)
@@ -456,36 +432,5 @@ bool gridIntersect(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t cx, i
 // Get the range of effect of an object
 int32_t gridObjRange(BASE_OBJECT* psObj)
 {
-  /*	SDWORD	range;
-  
-    switch (psObj->type)
-    {
-    case OBJ_DROID:
-      range = ((DROID *)psObj)->sensorRange;
-      break;
-    case OBJ_STRUCTURE:
-      range = ((STRUCTURE *)psObj)->sensorRange;
-      if (structCBSensor((STRUCTURE *)psObj) ||
-        structVTOLCBSensor((STRUCTURE *)psObj))
-      {
-        range = MAP_MAXWIDTH > MAP_MAXHEIGHT ?
-          MAP_MAXWIDTH*TILE_UNITS : MAP_MAXHEIGHT*TILE_UNITS;
-      }
-      break;
-    case OBJ_FEATURE:
-      range = 0;
-      break;
-    default:
-      range = 0;
-      break;
-    }
-  
-    if (range < NAYBOR_RANGE)
-    {
-      range = NAYBOR_RANGE;
-    }
-  
-    return range;*/
-
   return (TILE_UNITS * 20);
 }

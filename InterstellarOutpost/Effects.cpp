@@ -117,7 +117,6 @@ static void effectSetupSmoke(EFFECT *psEffect);
 static void effectSetupGraviton(EFFECT *psEffect);
 static void effectSetupExplosion(EFFECT *psEffect);
 static void effectSetupConstruction(EFFECT *psEffect);
-//static void	effectSetupDust			( EFFECT *psEffect );
 static void effectSetupWayPoint(EFFECT *psEffect);
 static void effectSetupBlood(EFFECT *psEffect);
 static void effectSetupDestruction(EFFECT *psEffect);
@@ -126,7 +125,6 @@ static void effectSetUpSatLaser(EFFECT *psEffect);
 static void effectSetUpFirework(EFFECT *psEffect);
 bool validatePie(EFFECT_GROUP group, EFFECT_TYPE type, iIMDShape *pie);
 
-//void	initPerimeterSmoke			( EFFECT *psEffect );
 void initPerimeterSmoke(iIMDShape *pImd, uint32_t x, uint32_t y, uint32_t z);
 
 void effectStructureUpdates(void);
@@ -333,14 +331,7 @@ void addEffect(iVector *pos, EFFECT_GROUP group, EFFECT_TYPE type, bool specifie
   {
     /* We're specifying what the imd is - override */
     asEffectsList[freeEffect].imd = imd;
-    //		if(type == EXPLOSION_TYPE_SPECIFIED_FIXME)
-    //		{
-    //			asEffectsList[freeEffect].size = EXPLOSION_SIZE;
-    //		}
-    //		else
-    //		{
     asEffectsList[freeEffect].size = static_cast<uint16_t>(specifiedSize);
-    //		}
   }
 
   /* Do all the effect type specific stuff */
@@ -356,7 +347,6 @@ void addEffect(iVector *pos, EFFECT_GROUP group, EFFECT_TYPE type, bool specifie
       effectSetupExplosion(&asEffectsList[freeEffect]);
       break;
     case EFFECT_CONSTRUCTION:
-      //			effectSetupDust(&asEffectsList[freeEffect]);
       effectSetupConstruction(&asEffectsList[freeEffect]);
       break;
     case EFFECT_WAYPOINT:
@@ -559,14 +549,11 @@ void updateFirework(EFFECT *psEffect)
       addEffect(&dv, EFFECT_EXPLOSION, EXPLOSION_TYPE_MEDIUM,false, nullptr, 0);
       audio_PlayStaticTrack(MAKEINT(psEffect->position.x), MAKEINT(psEffect->position.z), ID_SOUND_EXPLOSION);
 
-      //			stepHeight = psEffect->radius/15;
-      //			stepAngle = psEffect->radius/15;
       for (uint32_t dif = 0; dif < (psEffect->radius * 2); dif += 20)
       {
         if (dif < psEffect->radius) drop = psEffect->radius - dif;
         else drop = dif - psEffect->radius;
         uint32_t radius = static_cast<uint32_t>(sqrt((psEffect->radius * psEffect->radius) - (drop * drop)));
-        //val = getStaticTimeValueRange(720,360);	// grab an angle - 4 seconds cyclic
         for (uint32_t val = 0; val <= 180; val += 20)
         {
           float xDif = radius * SINd(val);
@@ -591,11 +578,6 @@ void updateFirework(EFFECT *psEffect)
           dv.y = MAKEINT(psEffect->position.y) + dif;
           effectGiveAuxVar(100);
           addEffect(&dv, EFFECT_FIREWORK, FIREWORK_TYPE_STARBURST,false, nullptr, 0);
-
-          //   			dv.x = dv.x - (2*xDif); 
-          //   			dv.z = dv.z - (2*yDif);	// buildings are level!
-          //			effectGiveAuxVar(100);
-          //   			addEffect(&dv,EFFECT_FIREWORK, FIREWORK_TYPE_STARBURST,FALSE,NULL,0);
         }
       }
       KILL_EFFECT(psEffect);
@@ -745,14 +727,12 @@ void updateExplosion(EFFECT *psEffect)
     else percent = 100;
 
     uint32_t range = percent;
-    //#ifdef DOLIGHTS
     light.position.x = MAKEINT(psEffect->position.x);
     light.position.y = MAKEINT(psEffect->position.y);
     light.position.z = MAKEINT(psEffect->position.z);
     light.range = (3 * range) / 2;
     light.colour = LIGHT_RED;
     processLight(&light);
-    //#endif
   }
 
   if (psEffect->type == EXPLOSION_TYPE_SHOCKWAVE)

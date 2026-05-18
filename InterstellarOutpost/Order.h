@@ -12,7 +12,6 @@
 #include "StructureDef.h"
 
 //turn off the build queue availability until desired release date!
-//#define DISABLE_BUILD_QUEUE
 
 // The droid orders
 using DROID_ORDER = enum _droid_order
@@ -159,8 +158,6 @@ void orderSelectedLoc(uint32_t player, uint32_t x, uint32_t y);
 void orderSelectedLocAdd(uint32_t player, uint32_t x, uint32_t y, bool add);
 
 /* Give selected droids a new waypoint to add to move*/
-//extern void orderSelectedWaypoint(UDWORD player, UDWORD x, UDWORD y);
-//extern BOOL orderAddWayPoint(DROID *psDroid ,UDWORD dX,UDWORD dY);
 
 /* Give selected droids an order with an object target */
 void orderSelectedObj(uint32_t player, BASE_OBJECT* psObj);
@@ -183,10 +180,8 @@ void orderSelectedStatsTwoLoc(uint32_t player, DROID_ORDER order, BASE_STATS* ps
 // see if a droid supports a secondary order
 bool secondarySupported(DROID* psDroid, SECONDARY_ORDER sec);
 
-// get the state of a secondary order, return FALSE if unsupported
 bool secondaryGetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE* pState);
 
-// set the state of a secondary order, return FALSE if failed.
 bool secondarySetState(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE State);
 
 // check the damage level of a droid against it's secondary state
@@ -210,9 +205,7 @@ BASE_OBJECT* checkForDamagedStruct(DROID* psDroid, STRUCTURE* psTarget);
 // do a health check for a droid
 void orderHealthCheck(DROID* psDroid);
 
-// set the state of a secondary order for a Factory, return FALSE if failed.
 bool setFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE State);
-// get the state of a secondary order for a Factory, return FALSE if unsupported
 bool getFactoryState(STRUCTURE* psStruct, SECONDARY_ORDER sec, SECONDARY_STATE* pState);
 
 //lasSat structure can select a target

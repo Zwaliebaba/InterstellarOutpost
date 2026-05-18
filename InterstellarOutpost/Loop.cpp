@@ -296,12 +296,6 @@ GAMECODE gameLoop(void)
         for (STRUCTURE* psCBuilding : structSnapshot)
         {
           structureUpdate(psCBuilding);
-          //set animation flag
-          /*if (psCBuilding->pStructureType->type == REF_POWER_GEN &&
-            psCBuilding->status == SS_BUILT)
-          {
-            setPowerGenExists(TRUE, i);
-          }*/
           if (psCBuilding->pStructureType->type == REF_HQ && psCBuilding->status == SS_BUILT)
             setHQExists(true, i);
           if (psCBuilding->pStructureType->type == REF_SAT_UPLINK && psCBuilding->status == SS_BUILT)
@@ -395,16 +389,10 @@ GAMECODE gameLoop(void)
           processInput();
 
           //no key clicks or in Intelligence Screen
-          //				if (intRetVal == INT_INTELPAUSE)
-          if (intRetVal == INT_NONE && !InGameOpUp)// || intRetVal == INT_INTELPAUSE)
+          if (intRetVal == INT_NONE && !InGameOpUp)
           {
             DBP1(("loop: 3D input\n"));
-            //quitting = processInput();
-            //don't want to handle the mouse input here when in intelligence screen
-            //if (intRetVal != INT_INTELPAUSE)
-            //{
             processMouseClickInput();
-            //}
           }
           DBP1(("loop: display3D\n"));
           downloadAtStartOfFrame();
@@ -413,7 +401,7 @@ GAMECODE gameLoop(void)
         else
         {
           //no key clicks or in Intelligence Screen
-          if (intRetVal == INT_NONE)// || intRetVal == INT_INTELPAUSE)
+          if (intRetVal == INT_NONE)
           {
             DBP1(("loop: 2D input\n"));
 #ifdef DISP2D
@@ -427,8 +415,6 @@ GAMECODE gameLoop(void)
         }
       }
       /* Display the in game interface */
-      //			if(widgetsOn || forceWidgetsOn)
-      //			{
       Renderer::SetDepthMode(DepthMode::AlwaysWrite);
       Renderer::SetFogEnabled(false);
 
@@ -483,7 +469,6 @@ GAMECODE gameLoop(void)
       clearMode = ClearMode::Black;
       break;
     case LMS_NEWLEVEL:
-      //nextMissionType = MISSION_NONE;
       nextMissionType = LDS_NONE;
       return GAMECODE_NEWLEVEL;
       break;

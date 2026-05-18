@@ -189,7 +189,6 @@ bool _intAddIntelMap(void)
   // otherwise just recreate it.
     sFormInit.pDisplay = intDisplayPlainForm;
 
-  //sFormInit.pDisplay = intDisplayPlainForm;
   if (!widgAddForm(psWScreen, &sFormInit))
     return false;
 
@@ -227,7 +226,6 @@ static bool intAddMessageForm(bool playCurrent)
   sFormInit.tabMajorThickness = OBJ_TABHEIGHT;
 
   numButtons = 0;
-  //numProxMsg = 0;
   /*work out the number of buttons */
   for (psMessage = apsMessages[selectedPlayer]; psMessage; psMessage = psMessage->psNext)
   {

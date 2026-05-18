@@ -52,35 +52,9 @@ void playerShutDown(void)
   asPlayerAI.reset();
 }
 
-/* Check a group list for dead droids */
-/*static void playerCheckGroup(DROID **ppsDroid)
-{
-	UNUSEDPARAMETER(ppsDroid);
-	DROID	*psPrev = NULL, *psCurr;;
-
-	while (*ppsDroid && (*ppsDroid)->died)
-	{
-		*ppsDroid = (*ppsDroid)->sAI.psGroup;
-	}
-	for(psCurr = *ppsDroid; psCurr; psCurr = psCurr->sAI.psGroup)
-	{
-		if (psCurr->died)
-		{
-			psPrev->sAI.psGroup = psCurr->sAI.psGroup;
-		}
-		else
-		{
-			psPrev = psCurr;
-		}
-	}
-}*/
-
 /* Update the AI for a player */
 void playerUpdate(uint32_t player)
 {
-  //	DROID		*psCurr;
-  //	STRUCTURE	*psStruct;
-
   if ((!bMultiPlayer) && (player == 0))		// this'll have to come out to allow p1 AI
     // currently stops the whole thing crashing. 
     return;

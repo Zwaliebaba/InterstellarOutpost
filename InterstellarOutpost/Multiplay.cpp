@@ -28,7 +28,6 @@
 bool bMultiPlayer = false;	// true when more than 1 player.
 char sForceName[256] = "Default";
 DPID player2dpid[MAX_PLAYERS] = {0, 0, 0, 0, 0, 0, 0, 0};		//stores dpids of each player. FILTHY HACK (ASSUMES 8playerS)
-//UDWORD						arenaPlayersReceived=0;
 bool openchannels[MAX_PLAYERS] = {true};
 uint8_t bDisplayMultiJoiningStatus;
 
@@ -174,16 +173,9 @@ bool multiPlayerLoop(void)
   uint32_t i;
   uint8_t joinCount;
 
-  sendCheck();						// send some checking info if possible	
+  sendCheck();						// send some checking info if possible
   processMultiPlayerArtifacts();		// process artifacts
 
-  //	if( (game.type == DMATCH) && !ingame.localJoiningInProgress)
-  //	{
-  //		deathmatchCheck();
-  //	}
-
-  //	if (game.type != DMATCH)
-  //	{	
   joinCount = 0;
   for (i = 0; i < MAX_PLAYERS; i++)
     if (isHumanPlayer(i) && ingame.JoiningInProgress[i])
@@ -212,7 +204,6 @@ bool multiPlayerLoop(void)
       setWidgetsStatus(true);
     }
   }
-  //	}
 
   // process network audio
   if (game.bytesPerSec == IPXBYTESPERSEC)
@@ -387,7 +378,6 @@ char* getPlayerName(uint32_t player)
             strcpy(tempString, strresGetString(psStringRes, STR_FE_CYAN));
             break;
         }
-        //				sprintf(tempString,"%d",player);
         return tempString;
       }
 
@@ -577,9 +567,6 @@ bool recvMessage(void)
           recvDestroyStructure(&msg);
           break;
 
-        //			case NET_WAYPOINT:					// add waypoint to droids.
-        //				recvDroidWaypoint(&msg);
-        //				break;
         case NET_SECONDARY:					// set a droids secondary order level.
           recvDroidSecondary(&msg);
           break;
@@ -595,18 +582,12 @@ bool recvMessage(void)
         case NET_REQUESTDROID:				// player requires a droid that they dont have.
           recvRequestDroid(&msg);
           break;
-        //			case NET_REQUESTPLAYER:				// a new player requires information
-        //				multiPlayerRequest(&msg);
-        //				break;
         case NET_GIFT:						// an alliance gift from one player to another.
           recvGift(&msg);
           break;
         case NET_SCORESUBMIT:				//  a score update from another player
           recvScoreSubmission(&msg);
           break;
-        //			case NET_DMATCHWIN:					// someone has won!.
-        //				recvdMatchWinner(&msg);
-        //				break;
         case NET_VTOL:
           recvHappyVtol(&msg);
           break;
@@ -620,48 +601,6 @@ bool recvMessage(void)
         default:
           break;
       }
-    /*
-        // messages only during setup.
-        if(ingame.localJoiningInProgress)
-        {
-          switch(msg.type)
-          {
-          case NET_PLAYERCOMPLETE:			// don't care about this!
-            arenaPlayersReceived++;
-
-            if (arenaPlayersReceived == MAX_PLAYERS)
-            {
-              ProcessDroidOrders();						// set droid orders....
-              bMultiPlayer = TRUE;						// reinit mulitplay messaging
-
-              useTheForce(FALSE);							// use the force.
-              playerResponding();							// say hi.
-              addDMatchDroid(1);							// each player adds a newdroid point.
-            }
-            else
-            {
-              // request the next player
-              NetAdd(msg,0,NetPlay.dpidPlayer);				//our id
-              NetAdd(msg,4,arenaPlayersReceived);				//player we require.
-              msg.size = 8;
-              msg.type = NET_REQUESTPLAYER;
-              NETbcast(msg,TRUE);
-            }
-            break;
-
-          case NET_FEATURES:								// feature set
-            recvFeatures(&msg);							// **biggest message of them all!**
-            break;
-
-    //			case NET_STRUCT:								// structure set.
-    //				receiveWholeStructure(&msg);
-    //				break;
-
-          default:
-            break;
-          }
-        }
-    */
     // messages usable all the time
     switch (msg.type)
     {
@@ -722,9 +661,6 @@ bool recvMessage(void)
         break;
 
       default:
-        //			NetGet((&msg),4,a);
-        //			DBPRINTF(("wierdy message arrived, type:%d size:%d msg:%d ",msg.type,msg.size,a)); 
-        //			return FALSE;
         break;
     }
   }

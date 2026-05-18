@@ -52,7 +52,6 @@ void grpReset(DROID_GROUP* psGroup);
 
 /* Give a group an order */
 struct DROID_ORDER_DATA;
-//extern void orderGroupBase(DROID_GROUP *psGroup, struct DROID_ORDER_DATA *psData);
 
 /* Give a group an order */
 void orderGroup(DROID_GROUP* psGroup, DROID_ORDER order);

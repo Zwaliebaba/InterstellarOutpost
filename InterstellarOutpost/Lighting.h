@@ -28,7 +28,6 @@ struct LIGHT
 };
 
 void processLight(LIGHT* psLight);
-//extern void	initLighting( void );
 void initLighting(uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2);
 void lightValueForTile(uint32_t tileX, uint32_t tileY);
 void calcTileIllum(uint32_t tileX, uint32_t tileY);

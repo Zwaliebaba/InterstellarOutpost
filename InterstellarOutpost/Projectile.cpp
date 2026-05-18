@@ -34,9 +34,6 @@
 
 #define NOMINAL_DAMAGE	5
 
-/*#define GFX_VISIBLE(psObj)		 ((psObj->psSource != NULL) && psObj->psSource->visible[selectedPlayer]) || \
-								 ((psObj->psDest != NULL) && psObj->psDest->visible[selectedPlayer] )*/
-
 static std::list<std::unique_ptr<PROJ_OBJECT>> g_projList;
 static std::list<std::unique_ptr<PROJ_OBJECT>>::iterator g_projIter;
 
@@ -162,10 +159,6 @@ void proj_UpdateKills(PROJ_OBJECT* psObj)
     psDroid->numKills++;
     cmdDroidUpdateKills(psDroid);
     //can't assume the sensor object is a droid - it might be a structure
-    /*if (orderStateObj(psDroid, DORDER_FIRESUPPORT, (BASE_OBJECT **)&psSensor))
-    {
-      psSensor->numKills ++;
-    }*/
     if (orderStateObj(psDroid, DORDER_FIRESUPPORT, &psSensor))
       if (psSensor->type == OBJ_DROID)
         ((DROID*)psSensor)->numKills++;
@@ -219,7 +212,6 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
     muzzle.y = psAttacker->y;
     muzzle.z = psAttacker->z;
     /* GJ - horrible hack to get droid tower projectiles at correct height */
-    //muzzle.z = psAttacker->z + psAttacker->sDisplay.imd->ymax;
   }
 
   /* Initialize the structure */
@@ -263,7 +255,6 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
   }
   else
   {
-    //		tarHeight = map_Height(tarX,tarY);
     tarHeight = static_cast<int32_t>(tarZ);
     scoreUpdateVar(WD_SHOTS_OFF_TARGET);
   }
@@ -298,8 +289,6 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
       fR += static_cast<FRACT_D>(2 * PI);
     psObj->pitch = static_cast<int16_t>((RAD_TO_DEG(fR)));
 
-    //	DBPRINTF(("dx=%d dy=%d dir=%d\n",dx,dy,psObj->direction);
-    //DBPRINTF(("direct- pitch=%d direction=%d\n",psObj->pitch,psObj->direction);
     /* set function pointer */
     psObj->pInFlightFunc = proj_InFlightDirectFunc;
   }
@@ -384,9 +373,6 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
   /* play firing audio */
   // only play if either object is visible, i know it's a bit of a hack, but it avoids the problem
   // of having to calculate real visibility values for each projectile.
-  //	if(  ((psObj->psSource != NULL) && psObj->psSource->visible[selectedPlayer] ) ||
-  //		 ((psObj->psDest != NULL) && psObj->psDest->visible[selectedPlayer]     )    )
-  //	if(GFX_VISIBLE(psObj))
   if (bVisible || gfxVisible(psObj))
   {
     // note that the projectile is visible
@@ -439,22 +425,6 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
       if (timeSoFar < 8 * GAME_TICKS_PER_SEC)
         return;
 
-  /*
-	if(psObj->psDest)
-	{
-		erraticX = 128-rand()%256;
-		erraticY = 128-rand()%256;
-
-		dx = ( (SDWORD)psObj->psDest->x+erraticX) -(SDWORD)psObj->x;
-		dy = ( (SDWORD)psObj->psDest->y+erraticY) -(SDWORD)psObj->y;
-
-	}
-	else
-	{
-*/
-
-  //	}
-
   /* If it's homing and it has a target (not a miss)... */
   if (psStats->movementModel == MM_HOMINGDIRECT && psObj->psDest)
   {
@@ -469,12 +439,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
     dz = static_cast<int32_t>(psObj->srcHeight + psObj->altChange) - static_cast<int32_t>(psObj->srcHeight);
   }
 
-  /*
-  dx = (SDWORD)psObj->tarX-(SDWORD)psObj->startX;
-  dy = (SDWORD)psObj->tarY-(SDWORD)psObj->startY;
-  */
 
-  //	rad = fastRoot(dx,dy);
   rad = static_cast<int32_t>(iSQRT(dx*dx + dy*dy));
 
   if (rad == 0)
@@ -484,8 +449,6 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
 
   iX = psObj->startX + (dist * dx / rad);
   iY = psObj->startY + (dist * dy / rad);
-  //	iX = psObj->x + MAKEINT(FRACTmul(baseSpeed, MAKEFRACT(dx))) / rad;
-  //	iY = psObj->y + MAKEINT(FRACTmul(baseSpeed, MAKEFRACT(dy))) / rad;
 
   /* impact if about to go off map else update coordinates */
   if (worldOnMap(iX, iY) == false)
@@ -501,7 +464,6 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
 
   if (psStats->weaponSubClass == WSC_FLAME)
   {
-    //		if(GFX_VISIBLE(psObj))
     if (gfxVisible(psObj))
     {
       effectGiveAuxVar(PERCENT(dist, rad));
@@ -514,33 +476,16 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
 
   else if (psStats->weaponSubClass == WSC_COMMAND || psStats->weaponSubClass == WSC_ELECTRONIC || psStats->weaponSubClass == WSC_EMP)
     if (gfxVisible(psObj))
-    //		if(GFX_VISIBLE(psObj))
     {
       effectGiveAuxVar((PERCENT(dist, rad) / 2));
       pos.x = psObj->x;
       pos.y = psObj->z - 8;
       pos.z = psObj->y;
       addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,false, nullptr, 0);
-      //		addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_FLARE,FALSE,NULL,0);
     }
-  /*
-	else
-	if(psStats->weaponSubClass == WSC_ROCKET || psStats->weaponSubClass == WSC_MISSILE ||
-        psStats->weaponSubClass == WSC_SLOWROCKET || psStats->weaponSubClass == WSC_SLOWMISSILE)
-	{
-		if(GFX_VISIBLE(psObj))
-		{
-			pos.x = psObj->x;
-			pos.y = psObj->z-8;
-			pos.z = psObj->y;
-			addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_FLARE,FALSE,NULL,0);
-		}
-	}
-	*/
   if (psStats->weaponSubClass == WSC_ROCKET || psStats->weaponSubClass == WSC_MISSILE || psStats->weaponSubClass == WSC_SLOWROCKET || psStats->
     weaponSubClass == WSC_SLOWMISSILE)
     if (gfxVisible(psObj))
-    //		if(GFX_VISIBLE(psObj))
     {
       pos.x = psObj->x;
       pos.y = psObj->z + 8;
@@ -558,8 +503,6 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
   }
   else if (dist > (rad - static_cast<int32_t>(psObj->targetRadius)))
     /* It's damage time */
-    //		psObj->x = psObj->tarX;		// leave it there, but use tarX and tarY for damage
-    //		psObj->y = psObj->tarY;
     psObj->state = PROJ_IMPACT;
 
 #if CHECK_PROJ_ABOVE_GROUND
@@ -567,7 +510,6 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
   if (mapObjIsAboveGround((BASE_OBJECT*)psObj) == false)
   {
     psObj->state = PROJ_IMPACT;
-    /* miss registered if NULL target */
     psObj->psDest = nullptr;
     return;
   }
@@ -601,7 +543,6 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
 
   iRad = fastRoot(dx, dy);
 
-  //DBPRINTF(("dx=%d dy=%d irad=%d\n",dx,dy,iRad);
 
   iDist = iTime * psObj->vXY / GAME_TICKS_PER_SEC;
 
@@ -621,7 +562,6 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   dz = (psObj->vZ - (iTime * ACC_GRAVITY / GAME_TICKS_PER_SEC / 2)) * iTime / GAME_TICKS_PER_SEC;
   psObj->z = static_cast<uint16_t>(psObj->srcHeight + dz);
 
-  //DBPRINTF(("missile: dist=%d time=%d x=%d y=%d z=%d vxy=%d\n",iDist,iTime,psObj->x,psObj->y,psObj->z,psObj->vXY);
 
   fVVert = MAKEFRACT(psObj->vZ - (iTime*ACC_GRAVITY/GAME_TICKS_PER_SEC));
   psObj->pitch = static_cast<int16_t>((RAD_TO_DEG(atan2(fVVert, psObj->vXY))));
@@ -629,7 +569,6 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   if (psStats->weaponSubClass == WSC_FLAME)
   {
     if (gfxVisible(psObj))
-    //		if(GFX_VISIBLE(psObj))
     {
       effectGiveAuxVar(PERCENT(iDist, iRad));
       pos.x = psObj->x;
@@ -640,38 +579,13 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   }
   else if (psStats->weaponSubClass == WSC_COMMAND || psStats->weaponSubClass == WSC_ELECTRONIC || psStats->weaponSubClass == WSC_EMP)
     if (gfxVisible(psObj))
-    //		if(GFX_VISIBLE(psObj))
     {
       effectGiveAuxVar((PERCENT(iDist, iRad) / 2));
       pos.x = psObj->x;
       pos.y = psObj->z - 8;
       pos.z = psObj->y;
       addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,false, nullptr, 0);
-      //		addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_FLARE,FALSE,NULL,0);
     }
-  /*
-	else
-	if(psStats->weaponSubClass == WSC_ROCKET)
-	{
-		if(GFX_VISIBLE(psObj))
-		{
-			pos.x = psObj->x;
-			pos.y = psObj->z-8;
-			pos.z = psObj->y;
-			addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_FLARE,FALSE,NULL,0);
-		}
-	}
-	else
-	{
-		if(GFX_VISIBLE(psObj))
-		{
-			pos.x = psObj->x; 
-			pos.y = psObj->z; 
-			pos.z = psObj->y;
-			addEffect(&pos,EFFECT_SMOKE,SMOKE_TYPE_TRAIL,FALSE,NULL,0);
-		}
-	}
-	*/
 
   /* See if effect has finished */
   if (iDist > (iRad - static_cast<int32_t>(psObj->targetRadius)))
@@ -681,8 +595,6 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
     pos.y = map_Height(pos.x, pos.z) + 8;
 
     /* It's damage time */
-    //		psObj->x = psObj->tarX;		 // leave it where it is, but use tarX, tarY for damage
-    //		psObj->y = psObj->tarY;
     psObj->z = static_cast<uint16_t>(pos.y + 8);//map_Height(psObj->x,psObj->y) + 8;	// bring up the impact explosion
     psObj->state = PROJ_IMPACT;
     bOver = true;
@@ -693,7 +605,6 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   if (mapObjIsAboveGround((BASE_OBJECT*)psObj) == false)
   {
     psObj->state = PROJ_IMPACT;
-    /* miss registered if NULL target */
     psObj->psDest = nullptr;
     bOver = true;
   }
@@ -706,7 +617,6 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   if (psStats->weaponSubClass != WSC_FLAME && psStats->weaponSubClass != WSC_ENERGY && psStats->weaponSubClass != WSC_COMMAND && psStats->
     weaponSubClass != WSC_ELECTRONIC && psStats->weaponSubClass != WSC_EMP && !bOver)
     if (gfxVisible(psObj))
-    //		if(GFX_VISIBLE(psObj))// && psStats->pTrailGraphic )
     {
       pos.x = psObj->x;
       pos.y = psObj->z + 4;
@@ -754,14 +664,9 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
   g_pProjLastAttacker = psObj->psSource;
 
   if (gfxVisible(psObj))
-  //	if(GFX_VISIBLE(psObj))
   {
     /* Set stuff burning if it's a flame droid... */
-    //		if(psStats->weaponSubClass == WSC_FLAME)
     //		{
-    //			position.x = psObj->tarX;
-    //			position.z = psObj->tarY;
-    //			position.y = map_Height(position.x, position.z);
     /* Shouldn't need to do this check but the stats aren't all at a value yet... */ // FIXME
     if (psStats->incenRadius && psStats->incenTime)
     {
@@ -775,7 +680,6 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
     //		}
     // may want to add both a fire effect and the las sat effect
     if (psStats->weaponSubClass == WSC_LAS_SAT)
-    //		else if (psStats->weaponSubClass == 100)
     {
       position.x = psObj->tarX;
       position.z = psObj->tarY;
@@ -790,7 +694,6 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
   if (psObj->psDest != nullptr)
     
   if (psObj->psDest == nullptr)
-  //		 (psObj->x != psObj->psDest->x) || (psObj->y != psObj->psDest->y) )
   {
     /* The bullet missed or the target was destroyed in flight */
     /* So show the MISS effect */
@@ -809,14 +712,12 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         if (psStats->facePlayer)
         {
           if (gfxVisible(psObj))
-            //					if(GFX_VISIBLE(psObj))
             addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, psStats->pTargetMissGraphic, psStats->numExplosions,
                            psStats->lightWorld, psStats->effectSize);
         }
         else
         {
           if (gfxVisible(psObj))
-            //					if(GFX_VISIBLE(psObj))
             addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,true, psStats->pTargetMissGraphic, psStats->numExplosions,
                            psStats->lightWorld, psStats->effectSize);
         }
@@ -830,16 +731,12 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         if (psStats->facePlayer)
         {
           if (gfxVisible(psObj))
-            //				if(GFX_VISIBLE(psObj))
             addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, psStats->pWaterHitGraphic, psStats->numExplosions,
                            psStats->lightWorld, psStats->effectSize);
-          //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_SPECIFIED,TRUE,psStats->pWaterHitGraphic);
         }
         else
         {
-          //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_NOT_FACING,TRUE,psStats->pWaterHitGraphic);
           if (gfxVisible(psObj))
-            //				if(GFX_VISIBLE(psObj))
             addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,true, psStats->pWaterHitGraphic, psStats->numExplosions,
                            psStats->lightWorld, psStats->effectSize);
         }
@@ -848,17 +745,13 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       {
         if (psStats->facePlayer)
         {
-          //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_SPECIFIED,TRUE,psStats->pTargetMissGraphic);
           if (gfxVisible(psObj))
-            //				if(GFX_VISIBLE(psObj))
             addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, psStats->pTargetMissGraphic, psStats->numExplosions,
                            psStats->lightWorld, psStats->effectSize);
         }
         else
         {
-          //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_NOT_FACING,TRUE,psStats->pTargetMissGraphic);
           if (gfxVisible(psObj))
-            //				if(GFX_VISIBLE(psObj))
             addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,true, psStats->pTargetMissGraphic, psStats->numExplosions,
                            psStats->lightWorld, psStats->effectSize);
         }
@@ -874,17 +767,13 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
     scatter.z = psStats->radius;
     if (psStats->facePlayer)
     {
-      //			addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_SPECIFIED,TRUE,psStats->pTargetHitGraphic);
       if (gfxVisible(psObj))
-        //			if(GFX_VISIBLE(psObj))
         addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, psStats->pTargetHitGraphic, psStats->numExplosions,
                        psStats->lightWorld, psStats->effectSize);
     }
     else
     {
-      //			addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_NOT_FACING,TRUE,psStats->pTargetHitGraphic);
       if (gfxVisible(psObj))
-        //			if(GFX_VISIBLE(psObj))
         addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,true, psStats->pTargetHitGraphic, psStats->numExplosions,
                        psStats->lightWorld, psStats->effectSize);
     }
@@ -894,10 +783,8 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       /*Check for Electronic Warfare damage where we know the subclass 
             of the weapon*/
       if (psStats->weaponSubClass == WSC_ELECTRONIC)// && psObj->psDest->
-      //type == OBJ_STRUCTURE)
       {
         if (psObj->psSource)
-          //if (electronicDamage((STRUCTURE *)psObj->psDest, calcDamage(
           if (electronicDamage(psObj->psDest, calcDamage(weaponDamage(psStats, psObj->player), psStats->weaponEffect, psObj->psDest), psObj->player))
           {
             if (psObj->psSource->type == OBJ_DROID)
@@ -906,10 +793,6 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
               ((DROID*)psObj->psSource)->order = DORDER_NONE;
               actionDroid((DROID*)(psObj->psSource), DACTION_NONE);
             }
-            /*else
-						{
-							Fatal("proj_ImpactFunc: EW Weapon not attached to a droid"));
-						}*/
             else if (psObj->psSource->type == OBJ_STRUCTURE)
               //the droid has lost all resistance - init the structures target
               ((STRUCTURE*)psObj->psSource)->psTarget = nullptr;
@@ -923,31 +806,19 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         if (bMultiPlayer)
           if (psObj->psSource && myResponsibility(psObj->psSource->player))
             updateMultiStatsDamage(psObj->psSource->player, psObj->psDest->player, damage);
-        //				bMultiTemp = TRUE;
-        //				bMultiPlayer = FALSE;
         //			else
         //			{
-        //				bMultiTemp = FALSE;
         //			}
         DBP1(("Damage to object %d, player %d\n", psObj->psDest->id, psObj->psDest->player));
         /*the damage depends on the weapon effect and the target propulsion type or structure strength*/
         bKilled = objectDamage(psObj->psDest, damage, psStats->weaponClass, psStats->weaponSubClass);
 
-        //#ifdef _WIN32
-        //			if(bMultiTemp) 
         //			{
-        //				bMultiPlayer = TRUE;
         //			}
-        //#endif
         if (bKilled)
           proj_UpdateKills(psObj);
 
         // do the attacked callback
-        /*			psScrCBAttacker = psObj->psSource;
-              psScrCBTarget = psObj->psObj->psDest;
-              eventFireCallbackTrigger(CALL_ATTACKED);
-              psScrCBAttacker = NULL;
-              psScrCBTarget = NULL;*/
       }
     }
     else
@@ -967,40 +838,20 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         damage = calcDamage(weaponDamage(psStats, psObj->player), psStats->weaponEffect, psObj->psDest);
         if (bMultiPlayer)
           if (psObj->psSource && myResponsibility(psObj->psSource->player))
-            //updateMultiStatsDamage(psObj->psSource->player,psObj->psDest->player,psStats->damage);
             updateMultiStatsDamage(psObj->psSource->player,
-                                   //psObj->psDest->player,	calcDamage(psStats->damage, 
                                    psObj->psDest->player, damage);
-        //					bMultiPlayer = FALSE;
-        //					bMultiTemp = TRUE;
         //				else
         //				{
-        //					bMultiTemp = FALSE;
         //				}
-        //my_error("",0,"","Damage to object %d, player %d\n",psObj->psDest->id, psObj->psDest->player);
 
         DBP1(("Damage to object %d, player %d\n", psObj->psDest->id, psObj->psDest->player));
-        //bKilled = psObj->psDest->damage(psObj->psDest, psStats->damage,psStats->weaponClass);
-        /*bKilled = psObj->psDest->damage(psObj->psDest, calcDamage(
-          //psStats->damage, psStats->weaponEffect, psObj->psDest),
-          weaponDamage(psStats,psObj->player), psStats->
-          weaponEffect, psObj->psDest), psStats->weaponClass);*/
         bKilled = objectDamage(psObj->psDest, damage, psStats->weaponClass, psStats->weaponSubClass);
-        //#ifdef _WIN32
-        //				if(bMultiTemp)
         //				{
-        //					bMultiPlayer = TRUE;
         //				}
-        //#endif
 
         if (bKilled)
           proj_UpdateKills(psObj);
         // do the attacked callback
-        /*				psScrCBAttacker = psObj->psSource;
-                psScrCBTarget = psObj->psObj->psDest;
-                eventFireCallbackTrigger(CALL_ATTACKED);
-                psScrCBAttacker = NULL;
-                psScrCBTarget = NULL;*/
       }
     }
   }
@@ -1018,17 +869,13 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
     {
       if (psStats->facePlayer)
       {
-        //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_SPECIFIED,TRUE,psStats->pWaterHitGraphic);
         if (gfxVisible(psObj))
-          //				if(GFX_VISIBLE(psObj))
           addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, psStats->pWaterHitGraphic, psStats->numExplosions,
                          psStats->lightWorld, psStats->effectSize);
       }
       else
       {
-        //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_NOT_FACING,TRUE,psStats->pWaterHitGraphic);
         if (gfxVisible(psObj))
-          //				if(GFX_VISIBLE(psObj))
           addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,true, psStats->pWaterHitGraphic, psStats->numExplosions,
                          psStats->lightWorld, psStats->effectSize);
       }
@@ -1037,17 +884,13 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
     {
       if (psStats->facePlayer)
       {
-        //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_SPECIFIED,TRUE,psStats->pTargetHitGraphic);
         if (gfxVisible(psObj))
-          //				if(GFX_VISIBLE(psObj))
           addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,true, psStats->pTargetHitGraphic, psStats->numExplosions,
                          psStats->lightWorld, psStats->effectSize);
       }
       else
       {
-        //				addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_NOT_FACING,TRUE,psStats->pTargetHitGraphic);
         if (gfxVisible(psObj))
-          //				if(GFX_VISIBLE(psObj))
           addMultiEffect(&position, &scatter, EFFECT_EXPLOSION, EXPLOSION_TYPE_NOT_FACING,true, psStats->pTargetHitGraphic, psStats->numExplosions,
                          psStats->lightWorld, psStats->effectSize);
       }
@@ -1095,7 +938,6 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
           if ((xDiff * xDiff + yDiff * yDiff) <= radSquared)
           {
             HIT_ROLL(dice);
-            //if (dice < psStats->radiusHit)
             if (dice < weaponRadiusHit(psStats, psObj->player))
             {
               DBP1(("Damage to object %d, player %d\n", psCurrD->id, psCurrD->player));
@@ -1107,12 +949,6 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
                 turnOffMultiMsg(true);
               }
 
-              //bKilled = psCurrD->damage(psCurrD, psStats->radiusDamage, psStats->weaponClass);
-              /*bKilled = psCurrD->damage(psCurrD, calcDamage(
-                //psStats->radiusDamage, psStats->weaponEffect, 
-                weaponRadDamage(psStats,psObj->player), 
-                psStats->weaponEffect, 
-                (BASE_OBJECT *)psCurrD), psStats->weaponClass);*/
               bKilled = droidDamage(psCurrD, damage, psStats->weaponClass, psStats->weaponSubClass);
 
               turnOffMultiMsg(false);	// multiplay msgs back on.
@@ -1136,7 +972,6 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
           if ((xDiff * xDiff + yDiff * yDiff) <= radSquared)
           {
             HIT_ROLL(dice);
-            //if (dice < psStats->radiusHit)
             if (dice < weaponRadiusHit(psStats, psObj->player))
             {
               damage = calcDamage(weaponRadDamage(psStats, psObj->player), psStats->weaponEffect, (BASE_OBJECT*)psCurrS);
@@ -1182,15 +1017,9 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         if ((xDiff * xDiff + yDiff * yDiff) <= radSquared)
         {
           HIT_ROLL(dice);
-          //if (dice < psStats->radiusHit)
           if (dice < weaponRadiusHit(psStats, psObj->player))
           {
             DBP1(("Damage to object %d, player %d\n", psCurrF->id, psCurrF->player));
-            //(void)psCurrF->damage(psCurrF, psStats->radiusDamage, psStats->weaponClass);
-            //(void)psCurrF->damage(psCurrF, calcDamage(psStats->radiusDamage, 
-            /*(void)psCurrF->damage(psCurrF, calcDamage(weaponRadDamage(
-              psStats, psObj->player), psStats->weaponEffect, 
-              (BASE_OBJECT *)psCurrF), psStats->weaponClass);*/
             bKilled = featureDamage(psCurrF, calcDamage(weaponRadDamage(psStats, psObj->player), psStats->weaponEffect, (BASE_OBJECT*)psCurrF),
                                     psStats->weaponClass, psStats->weaponSubClass);
             if (bKilled)
@@ -1297,7 +1126,6 @@ void proj_checkBurnDamage(const std::vector<BASE_OBJECT*>& apsList, PROJ_OBJECT*
   uint32_t damageSoFar;
   int32_t damageToDo;
   bool bKilled;
-  //	BOOL			bMultiTemp;
 
   // note the attacker if any
   g_pProjLastAttacker = psProj->psSource;
@@ -1332,35 +1160,23 @@ void proj_checkBurnDamage(const std::vector<BASE_OBJECT*>& apsList, PROJ_OBJECT*
           /* Calculate how much damage should have
              been done up till now */
           damageSoFar = (gameTime - psCurr->burnStart)
-              //* psStats->incenDamage
               * weaponIncenDamage(psStats, psProj->player) / GAME_TICKS_PER_SEC;
           damageToDo = static_cast<int32_t>(damageSoFar) - static_cast<int32_t>(psCurr->burnDamage);
           if (damageToDo > 0)
           {
             DBP1(("Burn damage of %d to object %d, player %d\n", damageToDo, psCurr->id, psCurr->player));
 
-            //#ifdef _WIN32
-            //						if(bMultiPlayer)
             //						{
-            //							bMultiPlayer = FALSE;
-            //							bMultiTemp = TRUE;
             //						}
             //						else
             //						{
-            //							bMultiTemp = FALSE;
             //						}
-            //#endif
 
-            //bKilled = psCurr->damage(psCurr, damageToDo, psStats->weaponClass);
             bKilled = objectDamage(psCurr, damageToDo, psStats->weaponClass, psStats->weaponSubClass);
             psCurr->burnDamage += damageToDo;
 
-            //#ifdef _WIN32
-            //						if(bMultiTemp)
             //						{
-            //							bMultiPlayer = TRUE;
             //						}
-            //#endif
 
             if (bKilled)
               proj_UpdateKills(psProj);
@@ -1424,7 +1240,6 @@ uint32_t establishTargetRadius(BASE_OBJECT* psTarget)
       radius = ((std::max(psStructure->pStructureType->baseBreadth, psStructure->pStructureType->baseWidth)) * TILE_UNITS) / 2;
       break;
     case OBJ_FEATURE:
-      //			radius = TILE_UNITS/4;	// how will we arrive at this?
       psFeat = (FEATURE*)psTarget;
       radius = ((std::max(psFeat->psStats->baseBreadth, psFeat->psStats->baseWidth)) * TILE_UNITS) / 2;
       break;
@@ -1450,20 +1265,6 @@ uint32_t calcDamage(uint32_t baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT
     if (damage == 0 && baseDamage != 0)
       damage = 1;
 
-#if(0)
-	{
-		uint32_t Mod;
-		uint32_t PropType=  (( STRUCTURE *)psTarget)->pStructureType->strength;
-		uint32_t damage1;
-
-		Mod=asStructStrengthModifier[weaponEffect][PropType];
-
-		damage1 = baseDamage * Mod / 100;
-
-
-//	my_error("",0,"","STRUCT damage1=%d damage=%d baseDamage=%d mod=%d (weaponEffect=%d proptype=%d) \n",damage1,damage,baseDamage,Mod,weaponEffect,PropType);
-	}
-#endif
   }
   else if (psTarget->type == OBJ_DROID)
   {
@@ -1474,20 +1275,6 @@ uint32_t calcDamage(uint32_t baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT
     if (damage == 0 && baseDamage != 0)
       damage = 1;
 
-#if(0)
-	{
-		uint32_t Mod;
-		uint32_t PropType=	  (&asPropulsionStats[((DROID *)psTarget)->asBits[COMP_PROPULSION].nStat])->propulsionType;
-		uint32_t damage1;
-
-		Mod=asWeaponModifier[weaponEffect][PropType];
-
-		damage1 = baseDamage * Mod / 100;
-
-
-		DBPRINTF(("damage1=%d damage=%d baseDamage=%d mod=%d (weaponEffect=%d proptype=%d) \n",damage1,damage,baseDamage,Mod,weaponEffect,PropType);
-	}
-#endif
   }
 
   return damage;

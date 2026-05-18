@@ -115,8 +115,6 @@ bool validLocation(BASE_STATS* psStats, uint32_t x, uint32_t y, uint32_t player,
 
 /* for a new structure, find a location along an edge which the droid can get
 to and return this as the destination for the droid */
-//extern BOOL getDroidDestination(STRUCTURE_STATS *psPositionStats, UDWORD structX, 
-//	UDWORD structY, UDWORD * pDroidX, UDWORD *pDroidY);
 /*for a structure or feature, find a location along an edge which the droid can get
 to and return this as the destination for the droid*/
 bool getDroidDestination(BASE_STATS* psPositionStats, uint32_t structX, uint32_t structY, uint32_t* pDroidX, uint32_t* pDroidY);
@@ -140,7 +138,6 @@ bool structureIdle(STRUCTURE* psBuilding);
 bool checkStructureStatus(STRUCTURE_STATS* psStats, uint32_t player, uint32_t status);
 /*sets the point new droids go to - x/y in world coords for a Factory*/
 void setAssemblyPoint(FLAG_POSITION* psAssemblyPoint, uint32_t x, uint32_t y, uint32_t player, bool bCheck);
-//extern void createAssemblyPoint(STRUCTURE* psStruct);
 
 /* consider delivery points when selected by player*/
 void processDeliveryPoint(uint32_t player, uint32_t x, uint32_t y);
@@ -159,11 +156,6 @@ STRUCTURE_STATS* structGetDemolishStat(void);
 
 /*find a location near to the factory to start the droid of*/
 bool placeDroid(const STRUCTURE* psStructure, uint32_t* droidX, uint32_t* droidY);
-
-/*sets the flag to indicate a Power Generator Exists - so do Oil Derrick anim*/
-//extern void setPowerGenExists(BOOL state, UDWORD player);
-/*returns teh status of the flag*/
-//extern BOOL getPowerGenExists(UDWORD player);
 
 /*sets the flag to indicate a HQ Exists - so draw Radar*/
 void setHQExists(bool state, uint32_t player);
@@ -191,7 +183,6 @@ through the list of structures at Home Base when on an offWorld mission map*/
 bool radarCheckForHQ(uint32_t player);
 
 // Set the command droid that factory production should go to
-//struct COMMAND_DROID;
 void assignFactoryCommandDroid(STRUCTURE* psStruct, DROID* psCommander);
 
 // remove all factories from a command droid
@@ -218,8 +209,6 @@ if not a good combination!*/
 bool validTemplateForFactory(DROID_TEMPLATE* psTemplate, STRUCTURE* psFactory);
 
 /*calculates the damage caused to the resistance levels of structures*/
-//extern BOOL electronicDamage(STRUCTURE *psStructure, UDWORD damage, uint8_t attackPlayer);
-//electronic damage can be targetted at droids as well as structures now - AB 5/11/98
 bool electronicDamage(BASE_OBJECT* psTarget, uint32_t damage, uint8_t attackPlayer);
 
 /* EW works differently in multiplayer mode compared with single player.*/

@@ -32,9 +32,6 @@
 
 // time to pause before a droid blows up
 #define  ACTION_DESTRUCT_TIME	2000
-//#define PITCH_UPPER_LIMIT	60
-//#define PITCH_LOWER_LIMIT	-15
-
 #define ACTION_TURRET_ROTATION_RATE 180
 #define REPAIR_PITCH_LOWER		30
 #define	REPAIR_PITCH_UPPER		-15
@@ -76,7 +73,6 @@ bool actionInAttackRange(DROID* psDroid, BASE_OBJECT* psObj)
   int32_t longRange;
   SECONDARY_STATE state;
 
-  //if (psDroid->numWeaps == 0)
   if (psDroid->asWeaps[0].nStat == 0)
     return false;
 
@@ -98,7 +94,6 @@ bool actionInAttackRange(DROID* psDroid, BASE_OBJECT* psObj)
     switch (psDroid->secondaryOrder & DSS_ARANGE_MASK)
     {
     case DSS_ARANGE_DEFAULT:
-      //if (psStats->shortHit > psStats->longHit)
       if (weaponShortHit(psStats, psDroid->player) > weaponLongHit(psStats, psDroid->player))
         rangeSq = psStats->shortRange * psStats->shortRange;
       else
@@ -138,7 +133,6 @@ bool actionInAttackRange(DROID* psDroid, BASE_OBJECT* psObj)
 // check if a target is within weapon range
 bool actionInRange(DROID* psDroid, BASE_OBJECT* psObj)
 {
-  //if (psDroid->numWeaps == 0)
   if (psDroid->asWeaps[0].nStat == 0)
     return false;
 
@@ -169,7 +163,6 @@ bool actionInRange(DROID* psDroid, BASE_OBJECT* psObj)
 // check if a target is inside minimum weapon range
 bool actionInsideMinRange(DROID* psDroid, BASE_OBJECT* psObj)
 {
-  //if (psDroid->numWeaps == 0)
   if (psDroid->asWeaps[0].nStat == 0)
     return false;
 
@@ -196,8 +189,6 @@ void actionAlignTurret(BASE_OBJECT* psObj)
 {
   uint16_t tRot, tPitch, nearest = 0;
   //get the maximum rotation this frame
-
-  //rotation = (psDroid->turretRotRate * frameTime) / (4 * GAME_TICKS_PER_SEC);
   uint32_t rotation = (ACTION_TURRET_ROTATION_RATE * frameTime) / (4 * GAME_TICKS_PER_SEC);
   if (rotation == 0)
     rotation = 1;
@@ -280,10 +271,6 @@ void actionAlignTurret(BASE_OBJECT* psObj)
 
 /* returns true if on target */
 
-//BOOL actionTargetTurret(BASE_OBJECT *psAttacker, BASE_OBJECT *psTarget, UDWORD *pRotation,
-//		UDWORD *pPitch, SDWORD rotRate, SDWORD pitchRate, BOOL bDirectFire, BOOL bInvert)
-//BOOL actionTargetTurret(BASE_OBJECT *psAttacker, BASE_OBJECT *psTarget, UWORD *pRotation,
-//		UWORD *pPitch, SWORD rotRate, SWORD pitchRate, BOOL bDirectFire, BOOL bInvert)
 bool actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, uint16_t* pRotation, uint16_t* pPitch, WEAPON_STATS* psWeapStats,
                         bool bInvert)
 {
@@ -292,7 +279,6 @@ bool actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, uint16_t
   bool onTarget = false;
   int32_t pitchUpperLimit;
   DROID* psDroid = nullptr;
-  //	iVector	muzzle;
 
   //these are constants now and can be set up at the start of the function
   int16_t rotRate = ACTION_TURRET_ROTATION_RATE;
@@ -394,7 +380,6 @@ bool actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, uint16_t
   }
 
   /* set muzzle pitch if direct fire */
-  //	if ( asWeaponStats[psAttacker->asWeaps->nStat].direct == TRUE )
   if (psWeapStats != nullptr && (proj_Direct(psWeapStats) || ((psAttacker->type == OBJ_DROID) && !proj_Direct(psWeapStats) &&
     actionInsideMinRange(psDroid, psDroid->psActionTarget))))
   {
@@ -467,7 +452,6 @@ bool actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, uint16_t
 // return whether a droid can see a target to fire on it
 bool actionVisibleTarget(DROID* psDroid, BASE_OBJECT* psTarget)
 {
-  //if (psDroid->numWeaps == 0)
   if ((psDroid->asWeaps[0].nStat == 0) || vtolDroid(psDroid))
     return visibleObject((BASE_OBJECT*)psDroid, psTarget);
 
@@ -520,7 +504,6 @@ void actionAddVtolAttackRun(DROID* psDroid)
   /* add waypoint behind target attack length away*/
   iX = psTarget->x + (iVNx * VTOL_ATTACK_LENGTH / iA);
   iY = psTarget->y + (iVNy * VTOL_ATTACK_LENGTH / iA);
-  //	orderAddWayPoint( psDroid, iX, iY );
 
   if (iX <= 0 || iY <= 0 || iX > static_cast<int32_t>(GetWidthOfMap() << TILE_SHIFT) || iY > static_cast<int32_t>(GetHeightOfMap() <<
     TILE_SHIFT))
@@ -529,7 +512,6 @@ void actionAddVtolAttackRun(DROID* psDroid)
     moveDroidToDirect(psDroid, iX, iY);
 
   /* update attack run count - done in projectile.c now every time a bullet is fired*/
-  //psDroid->sMove.iAttackRuns++;
 }
 
 void actionUpdateVtolAttack(DROID* psDroid)
@@ -540,14 +522,12 @@ void actionUpdateVtolAttack(DROID* psDroid)
   if (psDroid->order == DORDER_RTB)
     return;
 
-  //if (psDroid->numWeaps > 0)
   if (psDroid->asWeaps[0].nStat > 0)
     psWeapStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
 
   /* order back to base after fixed number of attack runs */
   if (psWeapStats != nullptr)
   {
-    //if ( psDroid->sMove.iAttackRuns >= psWeapStats->vtolAttackRuns )
     if (vtolEmpty(psDroid))
     {
       moveToRearm(psDroid);
@@ -557,7 +537,6 @@ void actionUpdateVtolAttack(DROID* psDroid)
 
   /* circle around target if hovering and not cyborg */
   if (psDroid->sMove.Status == MOVEHOVER &&
-    //psDroid->droidType != DROID_CYBORG    )
     !cyborgDroid(psDroid))
     actionAddVtolAttackRun(psDroid);
 }
@@ -577,7 +556,6 @@ void actionUpdateTransporter(DROID* psDroid)
     psDroid->psActionTarget = nullptr;
 
   /* check for weapon */
-  //if ( psDroid->numWeaps > 0 )
   if (psDroid->asWeaps[0].nStat > 0)
   {
     if (psDroid->psActionTarget == nullptr)
@@ -1470,17 +1448,12 @@ void actionUpdateDroid(DROID* psDroid)
     }
 
     if (DROID_STOPPED(psDroid) && !actionReachedBuildPos(psDroid, psDroid->orderX, psDroid->orderY, psDroid->psTarStats))
-      //			psDroid->action = DACTION_MOVETOBUILD;
       moveDroidToNoFormation(psDroid, psDroid->actionX, psDroid->actionY);
     else if (!DROID_STOPPED(psDroid) && psDroid->sMove.Status != MOVETURNTOTARGET && psDroid->sMove.Status != MOVESHUFFLE &&
       actionReachedBuildPos(psDroid, psDroid->orderX, psDroid->orderY, psDroid->psTarStats))
       moveStopDroid(psDroid);
     if (droidUpdateBuild(psDroid))
     {
-      /*			if ( (psDroid->psTarget) && (psDroid->sMove.Status != MOVESHUFFLE) )
-      {
-           moveTurnDroid(psDroid,psDroid->psTarget->x,psDroid->psTarget->y);
-      }*/
       actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation), &(psDroid->turretPitch), nullptr,
                          false);
     }
@@ -1705,7 +1678,6 @@ void actionUpdateDroid(DROID* psDroid)
         xdiff = static_cast<int32_t>(psDroid->x) - static_cast<int32_t>(psDroid->psTarget->x);
         ydiff = static_cast<int32_t>(psDroid->y) - static_cast<int32_t>(psDroid->psTarget->y);
         // make sure the weapon droid is within 2/3 weapon range of the sensor
-        //rangeSq = 2 * proj_GetLongRange(asWeaponStats + psDroid->asWeaps[0].nStat, 0) / 3;
         rangeSq = asWeaponStats[psDroid->asWeaps[0].nStat].shortRange;
         rangeSq = rangeSq * rangeSq;
         if (xdiff * xdiff + ydiff * ydiff < rangeSq)
@@ -2296,12 +2268,7 @@ bool actionVTOLLandingPos(DROID* psDroid, uint32_t* px, uint32_t* py)
 {
   int32_t endX, endY, tx, ty;
 
-  //	ASSERT_TEXT((psDroid->psActionTarget != NULL),
-  //		"actionVTOLLandingPos: no rearm pad set for the VTOL"));
-
   /* Initial box dimensions and set iteration count to zero */
-  //	startX = endX = (SDWORD)psDroid->psActionTarget->x >> TILE_SHIFT;
-  //	startY = endY = (SDWORD)psDroid->psActionTarget->y >> TILE_SHIFT;
   int32_t startX = endX = static_cast<int32_t>(*px) >> TILE_SHIFT;
   int32_t startY = endY = static_cast<int32_t>(*py) >> TILE_SHIFT;
   uint32_t passes = 0;

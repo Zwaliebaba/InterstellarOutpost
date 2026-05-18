@@ -81,11 +81,6 @@ void atmosUpdateSystem(void)
   /* Establish how long the last game frame took */
   fraction = MAKEFRACT(frameTime) / GAME_TICKS_PER_SEC;
 
-  //	if(weather==WT_NONE)
-  //	{
-  //		return;
-  //	}
-
   for (i = 0; i < MAX_ATMOS_PARTICLES; i++)
     /* See if it's active */
     if (asAtmosParts[i].status == APS_ACTIVE)

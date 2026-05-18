@@ -22,7 +22,6 @@ extern uint32_t objID;					// unique ID creation thing..
 
 // ////////////////////////////////////////////////////////////////////////////
 // Local Functions
-//BOOL		levelGround				(UDWORD atx, UDWORD aty, UDWORD atz, UDWORD baseWidth,UDWORD baseBreadth);
 bool sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid);
 bool recvBuildStarted(NETMSG* m);
 

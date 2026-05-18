@@ -40,7 +40,6 @@ void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, bool Ro
 
 uint32_t droidScale = 100;
 void displayComponentTemplate(DROID_TEMPLATE* psTemplate);
-//void displayComponentObject(BASE_OBJECT *psObj);
 static void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton);
 static iIMDShape* getLeftPropulsionIMD(DROID* psDroid);
 static iIMDShape* getRightPropulsionIMD(DROID* psDroid);
@@ -548,10 +547,6 @@ void displayComponentObject(BASE_OBJECT* psObj)
   position.z = terrainMidY * TILE_UNITS - (psDroid->y - g_player.p.z);
   position.y = psDroid->z;
 
-  //{
-  //	position.y += bobTransporterHeight();
-  //}
-  //if(psPropStats->propulsionType == LIFT)
   if (psDroid->droidType == DROID_TRANSPORTER)
     position.y += bobTransporterHeight();
 
@@ -792,7 +787,6 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
             }
 
             /* translate for weapon mount point if cyborg */
-            //if( psDroid->droidType == DROID_CYBORG &&
             if (cyborgDroid(psDroid) && psShape && psShape->nconnectors)
             {
               Transform::Translate(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
@@ -1002,11 +996,9 @@ void destroyFXDroid(DROID* psDroid)
             if (psDroid->asWeaps[0].nStat > 0)
               psImd = WEAPON_MOUNT_IMD(psDroid, psDroid->player);
             else
-              //					psImd = debrisImds[rand()%MAX_DEBRIS];
               psImd = getRandomDebrisImd();
             break;
           default:
-            //				psImd = debrisImds[rand()%MAX_DEBRIS];
             psImd = getRandomDebrisImd();
             break;
         }
@@ -1021,15 +1013,12 @@ void destroyFXDroid(DROID* psDroid)
           case DROID_CYBORG_REPAIR:
           case DROID_WEAPON:
           case DROID_COMMAND:
-            //if(psDroid->numWeaps)
             if (psDroid->asWeaps[0].nStat > 0)
               psImd = WEAPON_IMD(psDroid, psDroid->player);
             else
-              //					psImd = debrisImds[rand()%MAX_DEBRIS];
               psImd = getRandomDebrisImd();
             break;
           default:
-            //				psImd = debrisImds[rand()%MAX_DEBRIS];
             psImd = getRandomDebrisImd();
             break;
         }

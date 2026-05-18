@@ -26,21 +26,16 @@
 bool powerCalculated;
 
 /*Update the capcity and available power if necessary */
-//static void availablePowerUpdate(STRUCTURE *psBuilding);
-/*looks through the player's list of droids and structures to see what power 
+/*looks through the player's list of droids and structures to see what power
 has been used*/
-//static UDWORD calcPlayerUsedPower(UDWORD player);
 
 /* Updates the current power based on the extracted power and a Power Generator*/
 static void updateCurrentPower(POWER_GEN* psPowerGen, uint32_t player);
 
 /*accrue the power in the facilities that require it*/
-//static void accruePower(STRUCTURE *psStructure);
 
 //returns the relevant list based on OffWorld or OnWorld
 static ObjectList<STRUCTURE>& powerStructList(uint8_t player);
-//returns the relevant list based on OffWorld or OnWorld for the accruePower function
-//static STRUCTURE* powerUpdateStructList(uint8_t player);
 
 std::unique_ptr<PLAYER_POWER> asPower[MAX_PLAYERS];
 
@@ -88,18 +83,6 @@ bool checkPower(uint32_t player, uint32_t quantity, bool playAudio)
   if (asPower[player]->currentPower >= quantity)
     return true;
   //Not playing the power low message anymore - 6/1/99
-  /*else if (player == selectedPlayer)
-  {
-//#ifdef PSX
-//#warning POWER LOW IS DISABLED
-//		return TRUE;
-//#endif
-    if (playAudio && player == selectedPlayer)
-    {
-      audio_QueueTrack( ID_SOUND_POWER_LOW );
-      return FALSE;
-    }
-  }*/
   return false;
 }
 
@@ -123,16 +106,10 @@ bool usePower(uint32_t player, uint32_t quantity)
     return true;
   }
   if (player == selectedPlayer)
-    //#ifdef PSX
-    //#warning POWER LOW IS DISABLED
-    //		return TRUE;
-    //#endif
-
     if (titleMode == FORCESELECT) //|| (titleMode == DESIGNSCREEN))
       return false;
 
   //Not playing the power low message anymore - 6/1/99
-  //audio_QueueTrack( ID_SOUND_POWER_LOW );
   return false;
 }
 
@@ -184,7 +161,6 @@ uint32_t updateExtractedPower(STRUCTURE* psBuilding)
     {
       //lose a lot on rounding this way
       pResExtractor->timeLastUpdated = gameTime;
-      //pResExtractor->timeLastUpdated = gameTime - (timeDiff - GAME_TICKS_PER_SEC);
       if (pResExtractor->power > pointsToAdd)
       {
         extractedPoints += pointsToAdd;
@@ -197,57 +173,12 @@ uint32_t updateExtractedPower(STRUCTURE* psBuilding)
       }
 
       if (pResExtractor->power == 0)
-        //if not having unlimited power, put the 2 lines below back in
-        //set the extractor to be inactive
-        //pResExtractor->active = FALSE;
-        //break the link between the power gen and the res extractor
-        //releaseResExtractor(psBuilding);
-
         //for now, when the power = 0 set it back to the max level!
         pResExtractor->power = ((RESOURCE_FUNCTION*)psBuilding->pStructureType->asFuncList[0])->maxPower;
     }
   }
   return extractedPoints;
 }
-
-/* Each Resource Extractor yields EXTRACT_POINTS per second until there are none
-   left in the resource. */
-/*void updateExtractedPower(STRUCTURE	*psBuilding)
-{
-	RES_EXTRACTOR		*pResExtractor;
-	UDWORD				pointsToAdd;
-
-	pResExtractor = (RES_EXTRACTOR *) psBuilding->pFunctionality;
-
-	//only extracts points whilst its active ie associated with a power gen
-	if (pResExtractor->active)
-	{
-		pointsToAdd = EXTRACT_POINTS * (gameTime - pResExtractor->timeLastUpdated) / 
-			GAME_TICKS_PER_SEC; 
-
-		if (pointsToAdd)
-		{
-			pResExtractor->timeLastUpdated = gameTime;
-			if (pResExtractor->power > pointsToAdd)
-			{
-				asPower[psBuilding->player]->extractedPower += pointsToAdd;
-				pResExtractor->power -= pointsToAdd;
-			}
-			else
-			{
-				asPower[psBuilding->player]->extractedPower += pResExtractor->power;
-				pResExtractor->power = 0;
-			}
-
-			//for now, when the power = 0 set it back to the max level!
-			if (pResExtractor->power == 0)
-			{
-				pResExtractor->power = ((POWER_REG_FUNCTION*)psBuilding->pStructureType->
-					asFuncList[0])->maxPower;
-			}
-		}
-	}
-}*/
 
 //returns the relevant list based on OffWorld or OnWorld
 ObjectList<STRUCTURE>& powerStructList(uint8_t player)
@@ -346,7 +277,6 @@ void setPlayerPower(uint32_t power, uint32_t player)
   if (!pwrcCheckPlayerCryptPower(player, asPower[player]->currentPower))
     return;
 
-  //asPower[player]->initialPower = power;
   asPower[player]->currentPower = power;
 
   pwrcSetPlayerCryptPower(player, asPower[player]->currentPower);
@@ -358,7 +288,6 @@ void newGameInitPower(void)
   uint32_t inc;
 
   for (inc = 0; inc < MAX_PLAYERS; inc++)
-    //setPlayerPower(400, inc);
     //add as opposed to set
     addPower(inc, 400);
 }

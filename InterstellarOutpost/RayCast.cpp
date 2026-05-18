@@ -26,7 +26,6 @@ struct RAY_POINT
 /* x and y increments for each ray angle */
 static int32_t rayDX[NUM_RAYS], rayDY[NUM_RAYS];
 static int32_t rayHDist[NUM_RAYS], rayVDist[NUM_RAYS];
-//static FRACT	rayTan[NUM_RAYS], rayCos[NUM_RAYS], raySin[NUM_RAYS];
 static int32_t rayFPTan[NUM_RAYS], rayFPInvTan[NUM_RAYS];
 static int32_t rayFPInvCos[NUM_RAYS], rayFPInvSin[NUM_RAYS];
 
@@ -345,10 +344,8 @@ int32_t rayPointDist(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t px,
 
 //-----------------------------------------------------------------------------------
 /*	Gets the maximum terrain height along a certain direction to the edge of the grid
-	from wherever you specify, as well as the distance away 
+	from wherever you specify, as well as the distance away
 */
-// typedef BOOL (*RAY_CALLBACK)(SDWORD x, SDWORD y, SDWORD dist);
-//void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callback)
 
 //#define TEST_RAY
 
@@ -384,7 +381,6 @@ static bool getTileHighestCallback(int32_t x, int32_t y, int32_t dist)
 {
   int32_t heightDif;
   uint32_t height;
-  //iVector	pos;
   if (clipXY(x, y))
   {
     height = map_Height(x, y);
@@ -394,10 +390,6 @@ static bool getTileHighestCallback(int32_t x, int32_t y, int32_t dist)
       gHPitch = RAD_TO_DEG(atan2(MAKEFRACT(heightDif), MAKEFRACT(6*TILE_UNITS)));//MAKEFRACT(dist-(TILE_UNITS*3))));
       gHighestHeight = height;
     }
-    //		pos.x = x;
-    //		pos.y = height;
-    //		pos.z = y;
-    //		addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_SMALL,FALSE,NULL,0);
   }
   else
     return (false);
@@ -425,9 +417,6 @@ iVector	pos;
     {
       // Only do it the current tile is > TILE_UNITS away from the starting tile. Or..
       // there is a tall structure  on the current tile and the current tile is not the starting tile.
-      //		if( (dist>TILE_UNITS) ||
-      //			( (HasTallStructure = TILE_HAS_TALLSTRUCTURE(mapTile(x>>TILE_SHIFT,y>>TILE_SHIFT))) &&
-      //			((x >> TILE_SHIFT != gStartTileX) || (y >> TILE_SHIFT != gStartTileY)) ) ) {
       /* Get height at this intersection point */
       height = map_Height(x, y);
 
@@ -446,20 +435,12 @@ iVector	pos;
       if (newPitch > gPitch)
         /* Yes, then keep a record of it */
         gPitch = newPitch;
-      //---
-
 #ifdef TEST_RAY
 			pos.x = x;
 			pos.y = height;
 			pos.z = y;
 			addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_SMALL,false,NULL,0);
 #endif
-      //		if(height > gMaxRayHeight)
-      //		{
-      //			gMaxRayHeight = height;
-      //			gRayDist = dist;
-      //			return(TRUE);
-      //		}
     }
   }
   else
@@ -477,9 +458,6 @@ void getBestPitchToEdgeOfGrid(uint32_t x, uint32_t y, uint32_t direction, int32_
   gHeight = map_Height(x, y);
   gStartTileX = x >> TILE_SHIFT;
   gStartTileY = y >> TILE_SHIFT;
-  //#ifdef TEST_RAY
-  //DBPRINTF(("%d\n",direction);
-  //#endif
   rayCast(x, y, direction % 360, 5430, getTileHeightCallback);
   *pitch = MAKEINT(gPitch);
 }

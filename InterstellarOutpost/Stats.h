@@ -8,13 +8,10 @@
 /* The stores for the different stats */
 extern std::vector<BODY_STATS> asBodyStats;
 extern std::vector<BRAIN_STATS> asBrainStats;
-//extern POWER_STATS			*asPowerStats;
 extern std::vector<PROPULSION_STATS> asPropulsionStats;
 extern std::vector<SENSOR_STATS> asSensorStats;
 extern std::vector<ECM_STATS> asECMStats;
-//extern ARMOUR_STATS			*asArmourStats;
 extern std::vector<REPAIR_STATS> asRepairStats;
-//extern PROGRAM_STATS		*asProgramStats;
 extern std::vector<WEAPON_STATS> asWeaponStats;
 extern std::vector<CONSTRUCT_STATS> asConstructStats;
 
@@ -40,30 +37,24 @@ extern BODY_UPGRADE asBodyUpgrade[MAX_PLAYERS][BODY_TYPE];
 /* The number of different stats stored */
 extern uint32_t numBodyStats;
 extern uint32_t numBrainStats;
-//extern UDWORD		numPowerStats;
 extern uint32_t numPropulsionStats;
 extern uint32_t numSensorStats;
 extern uint32_t numECMStats;
-//extern UDWORD		numArmourStats;
 extern uint32_t numRepairStats;
 extern uint32_t numProgramStats;
 extern uint32_t numWeaponStats;
 extern uint32_t numConstructStats;
 
-//extern UDWORD		numPropulsionTypes;
 extern uint32_t numTerrainTypes;
 extern uint32_t numSpecialAbility;
 
 /* What number the ref numbers start at for each type of stat */
 #define REF_BODY_START			0x010000
 #define REF_BRAIN_START			0x020000
-//#define REF_POWER_START			0x030000
 #define REF_PROPULSION_START	0x040000
 #define REF_SENSOR_START		0x050000
 #define REF_ECM_START			0x060000
-//#define REF_ARMOUR_START		0x070000
 #define REF_REPAIR_START		0x080000
-//#define REF_PROGRAM_START		0x090000
 #define REF_WEAPON_START		0x0a0000
 #define REF_RESEARCH_START		0x0b0000
 #define REF_TEMPLATE_START		0x0c0000
@@ -92,17 +83,11 @@ extern uint8_t* apStructTypeLists[MAX_PLAYERS];
 /* Allocate Weapon stats */
 bool statsAllocWeapons(uint32_t numEntries);
 
-/*Allocate Armour stats*/
-//extern BOOL statsAllocArmour(UDWORD numEntries);
-
 /*Allocate Body stats*/
 bool statsAllocBody(uint32_t numEntries);
 
 /*Allocate Brain stats*/
 bool statsAllocBrain(uint32_t numEntries);
-
-/*Allocate Power stats*/
-//extern BOOL statsAllocPower(UDWORD numEntries);
 
 /*Allocate Propulsion stats*/
 bool statsAllocPropulsion(uint32_t numEntries);
@@ -130,9 +115,6 @@ uint32_t numCR(const uint8_t* pFileBuffer, uint32_t fileSize);
 
 /*Load the weapon stats from the file exported from Access*/
 bool loadWeaponStats(const char* pWeaponData, uint32_t bufferSize);
-
-/*Load the armour stats from the file exported from Access*/
-//extern BOOL loadArmourStats(void);
 
 /*Load the body stats from the file exported from Access*/
 bool loadBodyStats(const char* pBodyData, uint32_t bufferSize);
@@ -187,17 +169,11 @@ bool loadWeaponModifiers(const char* pWeapModData, uint32_t bufferSize);
  */
 void statsSetWeapon(WEAPON_STATS* psStats, uint32_t index);
 
-/*Set the stats for a particular armour type*/
-//extern void statsSetArmour(ARMOUR_STATS	*psStats, UDWORD index);
-
 /*Set the stats for a particular body type*/
 void statsSetBody(BODY_STATS* psStats, uint32_t index);
 
 /*Set the stats for a particular brain type*/
 void statsSetBrain(BRAIN_STATS* psStats, uint32_t index);
-
-/*Set the stats for a particular power type*/
-//extern void statsSetPower(POWER_STATS	*psStats, UDWORD index);
 
 /*Set the stats for a particular propulsion type*/
 void statsSetPropulsion(PROPULSION_STATS* psStats, uint32_t index);
@@ -211,9 +187,6 @@ void statsSetECM(ECM_STATS* psStats, uint32_t index);
 /*Set the stats for a particular repair type*/
 void statsSetRepair(REPAIR_STATS* psStats, uint32_t index);
 
-/*Set the stats for a particular program type*/
-//extern void statsSetProgram(PROGRAM_STATS	*psStats, UDWORD index);
-
 /*Set the stats for a particular construct type*/
 void statsSetConstruct(CONSTRUCT_STATS* psStats, uint32_t index);
 
@@ -221,23 +194,17 @@ void statsSetConstruct(CONSTRUCT_STATS* psStats, uint32_t index);
 *		Get stats functions
 *******************************************************************************/
 WEAPON_STATS* statsGetWeapon(uint32_t ref);
-//extern ARMOUR_STATS *statsGetArmour(UDWORD ref);
 BODY_STATS* statsGetBody(uint32_t ref);
 BRAIN_STATS* statsGetBrain(uint32_t ref);
-//extern POWER_STATS *statsGetPower(UDWORD ref);
 PROPULSION_STATS* statsGetPropulsion(uint32_t ref);
 SENSOR_STATS* statsGetSensor(uint32_t ref);
 ECM_STATS* statsGetECM(uint32_t ref);
 REPAIR_STATS* statsGetRepair(uint32_t ref);
-//extern PROGRAM_STATS *statsGetProgram(UDWORD ref);
 CONSTRUCT_STATS* statsGetConstruct(uint32_t ref);
 
 /*******************************************************************************
 *		Generic stats functions
 *******************************************************************************/
-/*Load the stats from the Access database*/
-//extern BOOL loadStats(void);
-
 /*empties each set of stats*/
 bool statsShutDown(void);
 

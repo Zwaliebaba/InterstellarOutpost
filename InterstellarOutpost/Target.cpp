@@ -53,34 +53,8 @@ void targetCloseList(void)
 {
   if (!FoundCurrent)
   {
-    //		targetAquireNew();
   }
-  //DBPRINTF(("%d %d %d\n",NumTargets,TargetCurrent,TargetCurrentID);
 }
-
-//// Aquire a new target.
-////
-//BASE_OBJECT *targetAquireNew(void)
-//{
-//	BASE_OBJECT *psObj;
-//
-//	// First try and target the nearest threat.
-//	if( (psObj=targetAquireNearestObj(TargetingObject,TARGET_TYPE_THREAT)) != NULL) {
-//		DBPRINTF(("Targeting threat\n"));
-//		return psObj;
-//	}
-//
-//	// if that failed then attempt to target the nearest object.
-//	if( (psObj=targetAquireNearestObj(TargetingObject,TARGET_TYPE_ANY)) != NULL) {
-//		DBPRINTF(("Targeting any\n"));
-//		return psObj;
-//	}
-//
-//	TargetCurrent = 0;
-//	TargetCurrentID = UDWORD_MAX;
-//
-//	return NULL;
-//}
 
 /*
 	DROID_WEAPON,		// Weapon droid
@@ -113,53 +87,14 @@ void targetKilledObject(BASE_OBJECT* psObj)
   UNUSEDPARAMETER(psObj);
 }
 
-//// Aquire the target nearest to the specified screen coords.
-////
-//BASE_OBJECT *targetAquireNearestScreen(SWORD x,SWORD y,UWORD TargetType)
-//{
-//	UWORD i;
-//	UWORD Nearesti = 0;
-//	UDWORD NearestDsq = UDWORD_MAX;
-//	UDWORD dx,dy;
-//	UDWORD Dsq;
-//	BASE_OBJECT *NearestObj = NULL;
-//	BASE_OBJECT *psObj;
-//
-//	for(i=0; i<NumTargets; i++) {
-//		psObj = TargetList[i].psObj;
-//		dx = fabs(psObj->sDisplay.screenX - x);
-//		dy = fabs(psObj->sDisplay.screenY - y);
-//		Dsq = dx*dx+dy*dy;
-//		if(Dsq < NearestDsq) {
-//			if(TargetList[i].Type & TargetType) {
-//				NearestDsq = Dsq;
-//				Nearesti = i;
-//				NearestObj = psObj;
-//			}
-//		}
-//	}
-//
-//	if(NearestObj != NULL) {
-//		TargetCurrent = Nearesti;
-//		if(TargetCurrentID != NearestObj->id) {
-//			TargetCurrentID = NearestObj->id;
-//			targetStartAnim();
-//		}
-//	}
-//
-//	return NearestObj;
-//}
-
 // Aquire the target nearest the vector from x,y to the top of the screen.
 //
 BASE_OBJECT* targetAquireNearestView(int16_t x, int16_t y, uint16_t TargetType)
 {
   uint16_t i;
   uint16_t Nearesti = 0;
-  //	UDWORD NearestDsq = UDWORD_MAX;
   uint32_t NearestDx = UINT32_MAX;
   uint32_t dx, dy;
-  //	UDWORD Dsq;
   BASE_OBJECT* NearestObj = nullptr;
   BASE_OBJECT* psObj;
 
@@ -177,14 +112,6 @@ BASE_OBJECT* targetAquireNearestView(int16_t x, int16_t y, uint16_t TargetType)
         Nearesti = i;
         NearestObj = psObj;
       }
-
-    //		if(Dsq < NearestDsq) {
-    //			if(TargetList[i].Type & TargetType) {
-    //				NearestDsq = Dsq;
-    //				Nearesti = i;
-    //				NearestObj = psObj;
-    //			}
-    //		}
   }
 
   if (NearestObj != nullptr)
@@ -192,7 +119,6 @@ BASE_OBJECT* targetAquireNearestView(int16_t x, int16_t y, uint16_t TargetType)
     TargetCurrent = Nearesti;
     if (TargetCurrentID != NearestObj->id)
     {
-      //printf("set1 %d\n",TargetCurrentID);
       TargetCurrentID = NearestObj->id;
       targetStartAnim();
     }
@@ -203,17 +129,6 @@ BASE_OBJECT* targetAquireNearestView(int16_t x, int16_t y, uint16_t TargetType)
   return NearestObj;
 }
 
-//// Aquire the target nearest to the specified object.
-////
-//BASE_OBJECT *targetAquireNearestObj(BASE_OBJECT *psObj,UWORD TargetType)
-//{
-//	if(psObj != NULL) {
-//		return targetAquireNearestScreen(psObj->sDisplay.screenX,psObj->sDisplay.screenY,TargetType);
-//	} else {
-//		return NULL;
-//	}
-//}
-
 // Aquire the target nearest to the specified object.
 //
 BASE_OBJECT* targetAquireNearestObjView(BASE_OBJECT* psObj, uint16_t TargetType)
@@ -222,55 +137,6 @@ BASE_OBJECT* targetAquireNearestObjView(BASE_OBJECT* psObj, uint16_t TargetType)
     return targetAquireNearestView(static_cast<int16_t>(psObj->sDisplay.screenX), static_cast<int16_t>(psObj->sDisplay.screenY), TargetType);
   return nullptr;
 }
-
-//// Aquire the next target in the target list.
-////
-//BASE_OBJECT *targetAquireNext(UWORD TargetType)
-//{
-//	BASE_OBJECT *Target = NULL;
-//
-//	if(NumTargets) {
-//		UWORD OldCurrent = TargetCurrent;
-//
-//		TargetCurrent++;
-//
-//		while( (Target == NULL) && (TargetCurrent < NumTargets) ) {
-//			// Target is of required type?
-//			if(TargetList[TargetCurrent].Type & TargetType) {
-//				Target = TargetList[TargetCurrent].psObj;
-//			}
-//
-//			TargetCurrent++;
-//		}
-//
-//
-//		if(Target == NULL) {
-//			TargetCurrent = 0;
-//
-//			while( (Target == NULL) && (TargetCurrent < OldCurrent) ) {
-//				// Target is of required type?
-//				if(TargetList[TargetCurrent].Type & TargetType) {
-//					Target = TargetList[TargetCurrent].psObj;
-//				}
-//
-//				TargetCurrent++;
-//			}
-//		}
-//
-//		if(TargetCurrent >= NumTargets) {
-//			TargetCurrent = 0;
-//		}
-//	}
-//
-//	if(Target != NULL) {
-//		if(TargetCurrentID != Target->id) {
-//			TargetCurrentID = Target->id;
-//			targetStartAnim();
-//		}
-//	}
-//
-//	return Target;
-//}
 
 // Get the currently targeted object.
 //
@@ -294,7 +160,6 @@ void targetMarkCurrent(void)
   int16_t Offset;
   int16_t x0, y0, x1, y1;
 
-  //printf("%d\n",TargetCurrentID);
   if (TargetCurrentID == UINT32_MAX)
     return;
 

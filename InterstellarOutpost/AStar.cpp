@@ -40,7 +40,6 @@ struct FP_NODE
 FP_NODE* psOpen;
 
 // Size of closed hash table
-//#define FPATH_TABLESIZE		20671
 #define FPATH_TABLESIZE		4091
 
 #if OPEN_LIST == 2
@@ -55,17 +54,6 @@ FP_NODE		**apsOpen;
 
 // list of every allocated node, so they can all be released on reset
 static std::vector<FP_NODE*> g_fpNodes;
-
-/*#define NUM_DIR		4
-// Convert a direction into an offset
-// dir 0 => x = 0, y = -1
-static POINT aDirOffset[NUM_DIR] =
-{
-	 0, 1,
-	-1, 0,
-	 0,-1,
-	 1, 0,
-};*/
 
 #define NUM_DIR		8
 // Convert a direction into an offset
@@ -178,13 +166,6 @@ FP_NODE* fpathHashPresent(FP_NODE* apsTable[], int32_t x, int32_t y)
 
   return psFound;
 }
-
-/*	FP_NODE		*psPrev, *psFound;
-
-	index = fpathHashFunc(x,y);
-
-	return psFound;
-}*/
 
 // Remove a node from the hash table
 FP_NODE* fpathHashRemove(FP_NODE* apsTable[], int32_t x, int32_t y)
@@ -395,38 +376,6 @@ FP_NODE* fpathNewNode(int32_t x, int32_t y, int32_t dist, FP_NODE* psRoute)
 
 // Compare a location with those in the hash table and return a new one
 // if necessary
-/*FP_NODE *fpathHashCompare(SDWORD x, SDWORD y, SDWORD dist)
-{
-	FP_NODE	*psNew, *psPrev, *psFound;
-	SDWORD	index;
-
-	index = fpathHashFunc(x,y);
-	if (apsClosed[index] &&
-		apsClosed[index]->x == x && apsClosed[index]->y == y)
-	{
-		psFound = apsClosed[index];
-		apsClosed[index] = apsClosed[index]->psNext;
-	}
-	else
-	{
-		psPrev = NULL;
-		for(psFound = apsClosed[index]; psFound; psFound = psFound->psNext)
-		{
-			if (psFound->x == x && psFound->y == y)
-			{
-				break;
-			}
-			psPrev = psFound;
-		}
-		if (psFound)
-		{
-			psPrev->psNext = psFound->psNext;
-		}
-	}
-
-	return psNew;
-}*/
-
 // Variables for the callback
 static int32_t finalX, finalY, vectorX, vectorY;
 static bool obstruction;
@@ -636,7 +585,6 @@ int32_t fpathAStarRoute(int32_t routeMode, ASTAR_ROUTE* psRoutePoints, int32_t s
 
   // return the nearest route if no actual route was found
   if (!psRoute && psNearest)
-  //		!((psNearest->x == tileSX) && (psNearest->y == tileSY)))
   {
     psRoute = psNearest;
     fx = (psNearest->x << TILE_SHIFT) + TILE_UNITS / 2;
@@ -650,9 +598,6 @@ int32_t fpathAStarRoute(int32_t routeMode, ASTAR_ROUTE* psRoutePoints, int32_t s
     fpathOptimise(psRoute);
 
     // get the route in the correct order
-    //	If as I suspect this is to reverse the list, then it's my suspicion that
-    //	we could route from destination to source as opposed to source to
-    //	destination. We could then save the reversal. to risky to try now...Alex M
     psParent = nullptr;
     for (psCurr = psRoute; psCurr; psCurr = psNext)
     {
@@ -704,11 +649,9 @@ int32_t fpathAStarRoute(int32_t routeMode, ASTAR_ROUTE* psRoutePoints, int32_t s
 #endif
 
   fpathHashReset();
-  //	fpathOpenReset();
 
   return retval;
 
 exit_error: fpathHashReset();
-  //	fpathOpenReset();
   return ASR_FAILED;
 }

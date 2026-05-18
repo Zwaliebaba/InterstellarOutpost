@@ -81,8 +81,6 @@ struct RENDERED_BUTTON
   void* Data;			// Any data we want to attach.
   void* Data2;		// Any data we want to attach.
   BUTTON_SURFACE* ButSurf;	// Surface to render the button into.
-  //	uint8 *Buffer;		// Bitmap buffer.
-  //	iSurface *Surface;	// Ivis surface definition.
 };
 
 
@@ -90,8 +88,6 @@ extern RENDERED_BUTTON TopicBuffers[NUM_TOPICBUFFERS];
 extern RENDERED_BUTTON ObjectBuffers[NUM_OBJECTBUFFERS];
 extern RENDERED_BUTTON StatBuffers[NUM_STATBUFFERS];
 extern RENDERED_BUTTON System0Buffers[NUM_SYSTEM0BUFFERS];
-//extern RENDERED_BUTTON System1Buffers[NUM_OBJECTBUFFERS];
-//extern RENDERED_BUTTON System2Buffers[NUM_OBJECTBUFFERS];
 extern BUTTON_SURFACE TopicSurfaces[NUM_TOPICSURFACES];
 extern BUTTON_SURFACE ObjectSurfaces[NUM_OBJECTSURFACES];
 extern BUTTON_SURFACE StatSurfaces[NUM_STATSURFACES];
@@ -136,8 +132,6 @@ void ClearTopicButtonBuffer(int32_t BufferID);
 
 void RefreshObjectButtons(void);
 void RefreshSystem0Buttons(void);
-//void RefreshSystem1Buttons(void);
-//void RefreshSystem2Buttons(void);
 void RefreshTopicButtons(void);
 void RefreshStatsButtons(void);
 
@@ -234,8 +228,6 @@ void CreateBlankButton(RENDERED_BUTTON* Buffer, bool Down, uint32_t buttonType);
 void RenderButton(WIDGET* psWidget, RENDERED_BUTTON* Buffer, uint32_t x, uint32_t y, uint32_t buttonType, bool Down);
 void RenderImageToButton(IMAGEFILE* ImageFile, uint16_t ImageID, RENDERED_BUTTON* Buffer, bool Down, uint32_t buttonType);
 void RenderBlankToButton(RENDERED_BUTTON* Buffer, bool Down, uint32_t buttonType);
-
-//void RenderCompositeDroid(UDWORD Index,iVector *Rotation,iVector *Position);
 
 bool DroidIsRepairing(DROID* Droid);
 

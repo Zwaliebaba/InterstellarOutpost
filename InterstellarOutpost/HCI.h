@@ -68,7 +68,6 @@
 #define IDSTAT_TABFORM			4004		// The tab form with the stats buttons
 #define IDSTAT_START			4100		// The first stats ID
 #define IDSTAT_END				4179		// The last stats ID
-//#define IDSTAT_BARSTART		4200
 #define IDSTAT_BAREND			4299
 #define IDSTAT_TIMEBARSTART		4300
 #define IDSTAT_TIMEBAREND		4399
@@ -168,10 +167,7 @@
 #define UNPACKDWORD_QUAD_C(a) ( ((a)>>8) & 0xff )
 #define UNPACKDWORD_QUAD_D(a) ( (a) & 0xff)
 
-//#define BUILDPOINTS_STRUCTDIV 1
-//#define BUILDPOINTS_DROIDDIV 5
-//#define POWERPOINTS_STRUCTDIV 1
-#define POWERPOINTS_DROIDDIV	5 //3 
+#define POWERPOINTS_DROIDDIV	5 //3
 
 #define OBJ_BUTWIDTH		60		// Button width.
 #define OBJ_BUTHEIGHT		46		// Button height.
@@ -233,14 +229,7 @@ using INTMODE = enum
   INT_MAXMODE,   //leave as last so we can start the objMode at this value
 };
 
-//NOT ANYMORE! 10/08/98 AB
-//#ifdef _WIN32
-//#define INCLUDE_PRODSLIDER	// Include quantity slider in manufacture window.
-//#endif
-
-//#ifdef _WIN32
 #define INCLUDE_FACTORYLISTS
-//#endif
 
 extern INTMODE intMode;
 
@@ -259,9 +248,6 @@ extern uint32_t intLastWidget;
 
 /* The button ID of the objects stat when the stat screen is displayed */
 extern uint32_t objStatID;
-
-/* The flag to specify if the Intelligence screen is up */
-//extern BOOL				intelMapUp;
 
 /* The current template for the design screen to start with*/
 extern DROID_TEMPLATE* psCurrTemplate;
@@ -311,10 +297,6 @@ using INT_RETVAL = enum _int_retval
 {
   INT_NONE,		// no key clicks have been intercepted
   INT_INTERCEPT,	// key clicks have been intercepted
-  //INT_FULLSCREENPAUSE,	// The widget interface is full screen and
-  // the rest of the game should pause
-  //INT_INTELPAUSE,			// The Intelligence Map is up and all update 
-  // routines should pause - hopefully!
   INT_INTELNOSCROLL,		//The 3DView of the intelligence screen is up
   // and we don't want scroll (or update!)
   INT_QUIT,		// The game should quit
@@ -365,7 +347,6 @@ void intCommanderSelected(DROID* psDroid);
 uint16_t numForms(uint32_t total, uint32_t perForm);
 
 //sets up the Intelligence Screen as far as the interface is concerned
-//extern void addIntelScreen(BOOL playImmediate);
 void addIntelScreen(void);
 
 // update shadow...

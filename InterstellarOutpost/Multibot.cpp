@@ -38,10 +38,6 @@ bool recvVtolRearm(NETMSG* pMsg);
 bool sendDroidSecondary(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE state);
 bool recvDroidSecondary(NETMSG* pMsg);
 
-//BOOL		SendSingleDroidWaypoint(DROID *psDroid, UDWORD x,UDWORD y);
-//BOOL		SendDroidWaypoint	(uint8_t player,UDWORD	x, UDWORD y);
-//BOOL		recvDroidWaypoint	(NETMSG *pMsg);
-
 bool SendDroidMove(DROID* pDroid, uint32_t x, uint32_t y, bool bFormation);
 bool recvDroidMove(NETMSG* pMsg);
 bool SendDroid(DROID_TEMPLATE* pTemplate, uint32_t x, uint32_t y, uint8_t player, uint32_t id);
@@ -338,92 +334,6 @@ bool recvDroidDisEmbark(NETMSG* pMsg)
 
 // ////////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////////////////////////
-// Waypoints
-
-// send
-
-/*
-// occasionally need to send non seleceted waypoints.
-BOOL SendSingleDroidWaypoint(DROID *psDroid, UDWORD x,UDWORD y)
-{
-  NETMSG m;
-  UDWORD	count =1;
-  NetAdd(m,0,(psDroid->player));			// player
-  NetAdd(m,1,x);							// waypoint x
-  NetAdd(m,5,y);							// waypoint y
-  NetAdd(m,9,count);
-  NetAdd(m,13,psDroid->id);
-  m.type = NET_WAYPOINT;
-  m.size =17;
-  return NETbcast(m,FALSE);
-}
-
-BOOL SendDroidWaypoint	(uint8_t player,UDWORD	x, UDWORD y)
-{
-  NETMSG	m;
-  UDWORD	count=0;
-  NetAdd(m,0,player);				// player
-  NetAdd(m,1,x);					// waypoint x
-  NetAdd(m,5,y);					// waypoint y
-  m.size = 13;
-  m.type = NET_WAYPOINT;
-
-  // find each droid under instruction
-  for(DROID* psCurr : apsDroidLists[player])
-  {
-    if (psCurr->selected)
-    {
-      NetAdd(m,m.size,psCurr->id);
-      count++;
-      m.size += 4;
-    }
-  }
-  NetAdd(m,9,count);
-
-  if(count>0)
-  {
-    return NETbcast(m,FALSE);
-  }
-  else
-  {
-    return TRUE;
-  }
-}
-
-// recv
-BOOL recvDroidWaypoint(NETMSG *pMsg)
-{
-  uint8_t	play;
-  UDWORD	x,y,count,i,id;
-  DROID	*psDroid;
-  FORMATION	*psFormation=NULL;
-  DROID		*psPrev=NULL;
-
-  NetGet(pMsg,0,play);
-  NetGet(pMsg,1,x);
-  NetGet(pMsg,5,y);
-  NetGet(pMsg,9,count);
-
-  for(i=0;i<count;i++)
-  {
-    NetGet(pMsg,13+(i*4),id);			// get droid id.
-    if(!IdToDroid(id,play,&psDroid))	//find droid.
-    {
-      sendRequestDroid(id);			// request it.
-      return FALSE;
-    }
-
-    turnOffMultiMsg(TRUE);
-    orderAddWayPoint(psDroid,x,y);		// add waypoint to that droid.
-    turnOffMultiMsg(FALSE);
-  }
-  return TRUE;
-}
-
-*/
-
-// ////////////////////////////////////////////////////////////////////////////
-// ////////////////////////////////////////////////////////////////////////////
 // Droids
 
 // posibly Send an updated droid movement order.
@@ -507,7 +417,6 @@ bool SendDroid(DROID_TEMPLATE* pTemplate, uint32_t x, uint32_t y, uint8_t player
 {
   NETMSG m;
 
-  //	if( ingame.localJoiningInProgress &&  (game.type != DMATCH) )
   if (ingame.localJoiningInProgress)
     return true;								// dont send other droids during campaign setup.
 
@@ -562,10 +471,8 @@ bool recvDroid(NETMSG* m)
 
   if (m->body[13] != 0)
     if (!usePower(player, pT->powerPoints))// take the power.
-      //			DBCONPRINTF(ConsoleString,(ConsoleString,"MULTIPLAYER: not enough power to build remote droid."));
       NETlogEntry("not enough power to build recvd droid, val=player", 0, player);
   // build anyway..
-  //			return FALSE;
 
   turnOffMultiMsg(true);
   d = buildDroid(pT, x, y, player, false);			// create that droid on this machine.
@@ -591,55 +498,12 @@ bool recvDroid(NETMSG* m)
 
 bool SendCmdGroup(DROID_GROUP* psGroup, uint16_t x, uint16_t y, BASE_OBJECT* psObj)
 {
-  //NETMSG	m;
-  //DROID	*pDroid;
-  //USHORT	droidcount=0;
-
   UNUSEDPARAMETER(psObj);
   UNUSEDPARAMETER(x);
   UNUSEDPARAMETER(y);
   UNUSEDPARAMETER(psGroup);
 
   return false;	//doesnt fukin work. return FALSE and use other msgs to cope with this (about 2 packet overhead)
-  /*
-    if (psObj == NULL)							//it's a position order
-    {
-      NetAdd(m,0,x);
-      NetAdd(m,4,y);
-      m.body[8] = 0;							// subtype flag
-    }
-    else										// it's a object order
-    {
-      NetAdd(m,0, psObj->id);
-      NetAdd(m,4, psObj->type);
-      m.body[8]=1;							// subtype flag
-    }
-    m.body[10]=1;		//  a cmd order.
-    m.size=12;
-  
-    for (pDroid = psGroup->psList; pDroid; pDroid=pDroid->psGrpNext)
-    {
-  
-      if (!orderState(pDroid, DORDER_RTR))	// CHANGE THIS BIT WHEN REQD!!!
-      {
-        NetAdd(m,m.size,pDroid->id);
-        m.size += sizeof(UDWORD);
-        droidcount ++;
-      }
-    }
-  
-    if( droidcount > 0	) 							// return TRUE if it's worth using.
-    {
-      NetAdd(m,9,droidcount);						// note how many in this message.
-      m.type = NET_GROUPORDER;					// send it
-      NETbcast(&m,FALSE);
-      return TRUE;
-    }
-    else
-    {
-      return FALSE;								// didn't bother using it, so return false, to allow individiual orders.
-    }
-  */
 }
 
 bool SendGroupOrderSelected(uint8_t player, uint32_t x, uint32_t y, BASE_OBJECT* psObj)
@@ -736,8 +600,6 @@ bool recvGroupOrder(NETMSG* pMsg)
   OBJECT_TYPE desttype;
   USHORT droidcount;
 
-  //	DROID		*psPrev = NULL;	// fomation vars.
-  //	FORMATION	*psFormation = NULL;
   bool bCmdOr = false;
   DROID_ORDER order;
 
@@ -1081,9 +943,6 @@ bool receiveWholeDroid(NETMSG* m)
   uint32_t sizecount = 0;
   DROID_TEMPLATE dt;
   DROID* pD,* existingdroid;
-  //	BOOL			temp= FALSE;
-
-  //UDWORD x,y,z,id;
   uint16_t x, y, z;
   uint32_t id;
   uint8_t player;
@@ -1091,7 +950,6 @@ bool receiveWholeDroid(NETMSG* m)
   // get the stuff
   NetGet(m, sizecount, dt.asParts);
   sizecount += sizeof(dt.asParts);		// build a template
-  //	NetGet(m,sizecount,dt.powerPoints);			sizecount+=sizeof(dt.powerPoints);	
   NetGet(m, sizecount, dt.asWeaps);
   sizecount += sizeof(dt.asWeaps);
   NetGet(m, sizecount, x);

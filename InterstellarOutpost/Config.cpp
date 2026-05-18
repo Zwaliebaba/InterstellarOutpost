@@ -131,7 +131,6 @@ bool loadConfig(bool bResourceAvailable)
   else
   {
     barMode = BAR_FULL;
-    //		setDifficultyLevel(DL_NORMAL);
     setWarzoneKeyNumeric("barmode",BAR_FULL);
   }
 
@@ -459,7 +458,6 @@ bool getWarzoneKeyString(const char* pName, char* pString)
 
   // check guid exists
   if (RegQueryValueExA(ghWarzoneKey, pName, nullptr, &type, (UCHAR*)&result, &resultsize) != ERROR_SUCCESS)
-    //	RegCloseKey(ghWarzoneKey);
     return false;
   if (type == REG_SZ)
   {

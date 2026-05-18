@@ -87,9 +87,6 @@ void scrvReset(void);
 // Load a script value file
 bool scrvLoad(const char* pData, uint32_t size);
 
-// Link any object types to the actual pointer values
-//extern BOOL scrvLinkValues(void);
-
 // Find a base object from it's id
 bool scrvGetBaseObj(uint32_t id, BASE_OBJECT** ppsObj);
 

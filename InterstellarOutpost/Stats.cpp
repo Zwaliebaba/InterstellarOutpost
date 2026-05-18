@@ -258,11 +258,6 @@ bool statsAllocRepair(uint32_t numStats)
 }
 
 /* Allocate Program Stats */
-/*BOOL statsAllocProgram(UDWORD	numStats)
-{
-  ALLOC_STATS(numStats, asProgramStats, numProgramStats, PROGRAM_STATS);
-}*/
-
 /* Allocate Construct Stats */
 bool statsAllocConstruct(uint32_t numStats)
 {
@@ -282,7 +277,6 @@ char* getStatName(void* Stat)
 /*Load the weapon stats from the file exported from Access*/
 bool loadWeaponStats(const char* pWeaponData, uint32_t bufferSize)
 {
-  //int8_t			*pData;
   WEAPON_STATS sStats,* psStats,* psStartStats;
   uint32_t NumWeapons = 0, i, rotate, maxElevation, surfaceToAir;
   int32_t minElevation;
@@ -296,16 +290,7 @@ bool loadWeaponStats(const char* pWeaponData, uint32_t bufferSize)
 
   char* StatsName;
 
-  //keep the start so we release it at the end
-  //pData = pWeaponData;
-
   psStats = &sStats;
-  /*	psStats = (WEAPON_STATS *)malloc(sizeof(WEAPON_STATS));
-    if (psStats == NULL)
-    {
-      DBERROR(("Weapon Stats - Out of memory"));
-      return FALSE;
-    }*/
   //reserve the start of the data
   psStartStats = psStats;
 
@@ -354,7 +339,6 @@ bool loadWeaponStats(const char* pWeaponData, uint32_t bufferSize)
 
     psStats->numRounds = static_cast<uint8_t>(numRounds);
 
-    //#ifdef _DEBUG
     // Hack to get the current stats working... a zero flight speed value will cause an assert in projectile.c line 957
     //  I'm not sure if this should be on debug only...
     //    ... the last thing we want is for a zero value to get through on release (with no asserts!)
@@ -475,12 +459,10 @@ bool loadWeaponStats(const char* pWeaponData, uint32_t bufferSize)
     if (!strcmp(weaponClass, "KINETIC"))
       psStats->weaponClass = WC_KINETIC;
     else if (!strcmp(weaponClass, "EXPLOSIVE"))
-      //psStats->weaponClass = WC_EXPLOSIVE;
       psStats->weaponClass = WC_KINETIC;
     else if (!strcmp(weaponClass, "HEAT"))
       psStats->weaponClass = WC_HEAT;
     else if (!strcmp(weaponClass, "MISC"))
-    //psStats->weaponClass = WC_MISC;
       psStats->weaponClass = WC_HEAT;
     else
     {
@@ -509,15 +491,6 @@ bool loadWeaponStats(const char* pWeaponData, uint32_t bufferSize)
     StatsName = psStats->pName;
 
     //covered by the movement model now - AB 15/06/98
-    //set the homing round
-    /*if (compareYes(homingRound, StatsName))
-    {
-      psStats->homingRound = TRUE;
-    }
-    else
-    {
-      psStats->homingRound = FALSE;
-    }*/
 
     //set the face Player value
     if (compareYes(facePlayer, StatsName))
@@ -658,21 +631,13 @@ bool loadBodyStats(const char* pBodyData, uint32_t bufferSize)
     sscanf(pBodyData, "%[^','],%[^','],%[^','],%d,%d,%d,%d,%[^','],\
 			%d,%d,%d,%d,%d,%[^','],%d", (char*)&BodyName, (char*)&techLevel, (char*)&size, &psStats->buildPower, &psStats->buildPoints, &psStats->weight,
            &psStats->body, (char*)&GfxFile, &psStats->systemPoints, &psStats->weaponSlots, &psStats->powerOutput, &psStats->armourValue[WC_KINETIC],
-           &psStats->armourValue[WC_HEAT], (char*)&flameIMD, &designable);//, &psStats->armourValue[WC_EXPLOSIVE], 
-    //&psStats->armourValue[WC_MISC]);
+           &psStats->armourValue[WC_HEAT], (char*)&flameIMD, &designable);
 
 #if (MAX_PLAYERS!=4 && MAX_PLAYERS!=8)
 #error Invalid number of players
 #endif
 
     //allocate storage for the name
-    /*psStats->pName = (STRING *)malloc((strlen(BodyName))+1);
-    if (psStats->pName == NULL)
-    {
-      DBERROR(("Body Stats Name - Out of memory"));
-      return FALSE;
-    }
-    strcpy(psStats->pName,BodyName);*/
     if (!allocateStatName((BASE_STATS*)psStats, BodyName))
       return false;
 
@@ -737,28 +702,16 @@ bool loadBodyStats(const char* pBodyData, uint32_t bufferSize)
     //increment the pointer to the start of the next record
     pBodyData = strchr(pBodyData, '\n') + 1;
   }
-  //	free(pData);
-  //	free(psStats);
   return true;
 }
 
 /*Load the Brain stats from the file exported from Access*/
 bool loadBrainStats(const char* pBrainData, uint32_t bufferSize)
 {
-  //int8_t		*pData;
   BRAIN_STATS sStats;
   char BrainName[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], weaponName[MAX_NAME_SIZE];
 
-  //keep the start so we can release it at the end
-  //pData = pBrainData;
-
   BRAIN_STATS* psStats = &sStats;
-  /*	psStats = (BRAIN_STATS *)malloc(sizeof(BRAIN_STATS));
-    if (psStats == NULL)
-    {
-      DBERROR(("Brain Stats - Out of memory"));
-      return FALSE;
-    }*/
   //reserve the start of the data
   BRAIN_STATS* psStartStats = psStats;
 
@@ -777,7 +730,7 @@ bool loadBrainStats(const char* pBrainData, uint32_t bufferSize)
     //read the data into the storage - the data is delimeted using comma's
     sscanf(pBrainData, "%[^','],%[^','],%d,%d,%d,%d,%d,%[^','],%d", (char*)&BrainName, (char*)&techLevel, &psStats->buildPower, &psStats->buildPoints,
            &psStats->weight, &psStats->hitPoints, &psStats->systemPoints, (char*)&weaponName,
-           &psStats->progCap); //, &psStats->AICap, &psStats->AISpeed);
+           &psStats->progCap);
 
     if (!allocateStatName((BASE_STATS*)psStats, BrainName))
       return false;
@@ -820,8 +773,6 @@ bool loadBrainStats(const char* pBrainData, uint32_t bufferSize)
     //increment the pointer to the start of the next record
     pBrainData = strchr(pBrainData, '\n') + 1;
   }
-  //	free(pData);
-  //	free(psStats);
   return true;
 }
 
@@ -853,21 +804,11 @@ uint8_t getPropulsionType(char* pType)
 /*Load the Propulsion stats from the file exported from Access*/
 bool loadPropulsionStats(const char* pPropulsionData, uint32_t bufferSize)
 {
-  //int8_t				*pData;
   PROPULSION_STATS sStats;
   uint32_t i, designable;
   char PropulsionName[MAX_NAME_SIZE], imdName[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], type[MAX_NAME_SIZE];
 
-  //keep the start so we release it at the end
-  //pData = pPropulsionData;
-
   PROPULSION_STATS* psStats = &sStats;
-  /*	psStats = (PROPULSION_STATS *)malloc(sizeof(PROPULSION_STATS));
-    if (psStats == NULL)
-    {
-      DBERROR(("Propulsion Stats - Out of memory"));
-      return FALSE;
-    }*/
   //reserve the start of the data
   PROPULSION_STATS* psStartStats = psStats;
 
@@ -934,14 +875,11 @@ bool loadPropulsionStats(const char* pPropulsionData, uint32_t bufferSize)
     //set the max stat values for the design screen
     if (psStats->design)
       setMaxPropulsionSpeed(psStats->maxSpeed);
-    //setMaxComponentWeight(psStats->weight);
 
     psStats = psStartStats;
     //increment the pointer to the start of the next record
     pPropulsionData = strchr(pPropulsionData, '\n') + 1;
   }
-  //	free(pData);
-  //	free(psStats);
 
   /*since propulsion weight is a multiple of body weight we may need to
   adjust the max component weight value*/
@@ -967,9 +905,6 @@ bool loadSensorStats(const char* pSensorData, uint32_t bufferSize)
   uint32_t designable;
   char SensorName[MAX_NAME_SIZE], location[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], type[MAX_NAME_SIZE];
   char mountGfx[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE];
-
-  //keep the start so we release it at the end
-  //pData = pSensorData;
 
   SENSOR_STATS* psStats = &sStats;
 
@@ -1078,30 +1013,18 @@ bool loadSensorStats(const char* pSensorData, uint32_t bufferSize)
     //increment the pointer to the start of the next record
     pSensorData = strchr(pSensorData, '\n') + 1;
   }
-  //	free(pData);
-  //	free(psStats);
   return true;
 }
 
 /*Load the ECM stats from the file exported from Access*/
 bool loadECMStats(const char* pECMData, uint32_t bufferSize)
 {
-  //int8_t		*pData;
   ECM_STATS sStats;
   uint32_t designable;
   char ECMName[MAX_NAME_SIZE], location[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE];
   char mountGfx[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE];
 
-  //keep the start so we release it at the end
-  //pData = pECMData;
-
   ECM_STATS* psStats = &sStats;
-  /*	psStats = (ECM_STATS *)malloc(sizeof(ECM_STATS));
-    if (psStats == NULL)
-    {
-      DBERROR(("ECM Stats - Out of memory"));
-      return FALSE;
-    }*/
   //reserve the start of the data
   ECM_STATS* psStartStats = psStats;
 
@@ -1193,15 +1116,12 @@ bool loadECMStats(const char* pECMData, uint32_t bufferSize)
     //increment the pointer to the start of the next record
     pECMData = strchr(pECMData, '\n') + 1;
   }
-  //	free(pData);
-  //	free(psStats);
   return true;
 }
 
 /*Load the Repair stats from the file exported from Access*/
 bool loadRepairStats(const char* pRepairData, uint32_t bufferSize)
 {
-  //int8_t			*pData;
   REPAIR_STATS sStats;
   uint32_t designable;
   char RepairName[MAX_NAME_SIZE], techLevel[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], mountGfx[MAX_NAME_SIZE], location[MAX_NAME_SIZE];
@@ -1396,49 +1316,27 @@ bool loadConstructStats(const char* pConstructData, uint32_t bufferSize)
     //increment the pointer to the start of the next record
     pConstructData = strchr(pConstructData, '\n') + 1;
   }
-  //	free(pData);
-  //	free(psStats);
   return true;
 }
 
 /*Load the Propulsion Types from the file exported from Access*/
 bool loadPropulsionTypes(const char* pPropTypeData, uint32_t bufferSize)
 {
-  //int8_t				*pData;
   uint32_t multiplier;
   char PropulsionName[MAX_NAME_SIZE], flightName[MAX_NAME_SIZE];
 
   UNUSEDPARAMETER(bufferSize);
 
-  //keep the start so we can release it at the end
-  //pData = pPropTypeData;
-
-  //NumTypes = numCR((uint8_t *)pPropTypeData, bufferSize);
   uint32_t NumTypes = NUM_PROP_TYPES;
 
   //allocate storage for the stats
   asPropulsionTypes.assign(NumTypes, PROPULSION_TYPES{});
-
-  //	numPropulsionTypes = NumTypes;
 
   for (uint32_t i = 0; i < NumTypes; i++)
   {
     //read the data into the storage - the data is delimeted using comma's
     sscanf(pPropTypeData, "%[^','],%[^','],%d", (char*)&PropulsionName, (char*)&flightName, &multiplier);
 
-    //allocate storage for the name
-    /*#ifdef HASH_NAMES
-        asPropulsionTypes->NameHash=HashString(PropulsionName);
-    #else
-        asPropulsionTypes->pName = (STRING *)malloc((strlen(PropulsionName))+1);
-        if (asPropulsionTypes->pName == NULL)
-        {
-          DBERROR(("Propulsion Type Name - Out of memory"));
-          return FALSE;
-        }
-        strcpy(asPropulsionTypes->pName,PropulsionName);
-    #endif
-    */
     //set the pointer for this record based on the name
     uint32_t type = getPropulsionType(PropulsionName);
     if (type == INVALID_PROP_TYPE)
@@ -1477,7 +1375,6 @@ bool loadPropulsionTypes(const char* pPropTypeData, uint32_t bufferSize)
     //increment the pointer to the start of the next record
     pPropTypeData = strchr(pPropTypeData, '\n') + 1;
   }
-  //	free(pData);
 
   return true;
 }
@@ -1485,12 +1382,9 @@ bool loadPropulsionTypes(const char* pPropTypeData, uint32_t bufferSize)
 /*Load the Terrain Table from the file exported from Access*/
 bool loadTerrainTable(const char* pTerrainTableData, uint32_t bufferSize)
 {
-  //int8_t			*pData;
   TERRAIN_TABLE* pTerrainTable;
   uint32_t i, j;
   uint32_t terrainType, propulsionType, speedFactor;
-
-  //pData = pTerrainTableData;
 
   uint32_t NumEntries = numCR((uint8_t*)pTerrainTableData, bufferSize);
 
@@ -1498,8 +1392,6 @@ bool loadTerrainTable(const char* pTerrainTableData, uint32_t bufferSize)
   asTerrainTable.assign(NUM_PROP_TYPES * TERRAIN_TYPES, TERRAIN_TABLE{});
 
   //initialise the storage to 100
-  //memset(asTerrainTable, 0, (sizeof(TERRAIN_TABLE) * numPropulsionTypes 
-  //* TERRAIN_TYPES));
   for (i = 0; i < TERRAIN_TYPES; i++)
     for (j = 0; j < NUM_PROP_TYPES; j++)
     {
@@ -1507,19 +1399,15 @@ bool loadTerrainTable(const char* pTerrainTableData, uint32_t bufferSize)
       pTerrainTable->speedFactor = 100;
     }
 
-  //copy the start location
-  //pTerrainTable = asTerrainTable;
-
   for (i = 0; i < NumEntries; i++)
   {
     //read the data into the storage - the data is delimeted using comma's
     sscanf(pTerrainTableData, "%d,%d,%d", &terrainType, &propulsionType, &speedFactor);
-    //store the speed factor at the correct location from the start	
+    //store the speed factor at the correct location from the start
     storeSpeedFactor(terrainType, propulsionType, speedFactor);
     //increment the pointer to the start of the next record
     pTerrainTableData = strchr(pTerrainTableData, '\n') + 1;
   }
-  //	free(pData);
 
   //check that none of the entries are 0 otherwise this will stop a droid dead in its tracks
   //and it will not be able to move again!
@@ -1540,12 +1428,8 @@ bool loadTerrainTable(const char* pTerrainTableData, uint32_t bufferSize)
 /*Load the Special Ability stats from the file exported from Access*/
 bool loadSpecialAbility(const char* pSAbilityData, uint32_t bufferSize)
 {
-  //int8_t			*pData;
   uint32_t accessID;
   char SAbilityName[MAX_NAME_SIZE];
-
-  //keep the start so we can release it at the end
-  //pData = pSAbilityData;
 
   uint32_t NumTypes = numCR((uint8_t*)pSAbilityData, bufferSize);
 
@@ -1571,7 +1455,6 @@ bool loadSpecialAbility(const char* pSAbilityData, uint32_t bufferSize)
     //increment the pointer to the start of the next record
     pSAbilityData = strchr(pSAbilityData, '\n') + 1;
   }
-  //	free(pData);
 
   return true;
 }
@@ -1579,7 +1462,6 @@ bool loadSpecialAbility(const char* pSAbilityData, uint32_t bufferSize)
 /* load the IMDs to use for each body-propulsion combination */
 bool loadBodyPropulsionIMDs(const char* pData, uint32_t bufferSize)
 {
-  //	int8_t				*pStartData;
   BODY_STATS* psBodyStat;
   PROPULSION_STATS* psPropulsionStat;
   uint32_t NumTypes = 0, numStats;
@@ -1600,9 +1482,6 @@ bool loadBodyPropulsionIMDs(const char* pData, uint32_t bufferSize)
     psBodyStat = &asBodyStats[numStats];
     psBodyStat->ppIMDList = new iIMDShape*[numPropulsionStats * NUM_PROP_SIDES]();
   }
-
-  //keep the start so we can release it at the end
-  //pStartData = pData;
 
   NumTypes = numCR((uint8_t*)pData, bufferSize);
 
@@ -1693,7 +1572,6 @@ bool loadBodyPropulsionIMDs(const char* pData, uint32_t bufferSize)
     //increment the pointer to the start of the next record
     pData = strchr(pData, '\n') + 1;
   }
-  //	free(pStartData);
   return (true);
 }
 
@@ -1762,15 +1640,12 @@ bool loadWeaponSounds(const char* pSoundData, uint32_t bufferSize)
     {
       Fatal("loadWeaponSounds: Weapon stat not found - {}", WeaponName);
       Ok = false;
-      //			return FALSE;
     }
     //increment the pointer to the start of the next record
     pSoundData = strchr(pSoundData, '\n') + 1;
   }
 
-  //	return Ok;
   return true;
-  //#endif
 }
 
 /*Load the Weapon Effect Modifiers from the file exported from Access*/
@@ -1779,7 +1654,6 @@ bool loadWeaponModifiers(const char* pWeapModData, uint32_t bufferSize)
   uint32_t i, modifier;
   char weaponEffectName[MAX_NAME_SIZE], propulsionName[MAX_NAME_SIZE];
 
-  //memset(asWeaponModifier, 0, (sizeof(WEAPON_MODIFIER)*WE_NUMEFFECTS*NUM_PROP_TYPES));
   //initialise to 100%
   for (i = 0; i < WE_NUMEFFECTS; i++)
     for (uint32_t j = 0; j < NUM_PROP_TYPES; j++)
@@ -1902,11 +1776,6 @@ void statsSetBrain(BRAIN_STATS* psStats, uint32_t index)
 }
 
 /* Set the stats for a particular power type */
-/*void statsSetPower(POWER_STATS	*psStats, UDWORD index)
-{
-  SET_STATS(psStats, asPowerStats, index, POWER_STATS, REF_POWER_START);
-}*/
-/* Set the stats for a particular power type */
 void statsSetPropulsion(PROPULSION_STATS* psStats, uint32_t index)
 {
   SET_STATS(psStats, asPropulsionStats, index, PROPULSION_STATS, REF_PROPULSION_START);
@@ -1930,11 +1799,6 @@ void statsSetRepair(REPAIR_STATS* psStats, uint32_t index)
   SET_STATS(psStats, asRepairStats, index, REPAIR_STATS, REF_REPAIR_START);
 }
 
-/* Set the stats for a particular program type */
-/*void statsSetProgram(PROGRAM_STATS	*psStats, UDWORD index)
-{
-  SET_STATS(psStats, asProgramStats, index, PROGRAM_STATS, REF_PROGRAM_START);
-}*/
 /* Set the stats for a particular construct type */
 void statsSetConstruct(CONSTRUCT_STATS* psStats, uint32_t index)
 {
@@ -1954,22 +1818,6 @@ WEAPON_STATS* statsGetWeapon(uint32_t ref)
   Fatal("statsGetWeapon: Reference number not found in list: %x", ref);
   return nullptr;	// should never get here, but this stops the compiler complaining.
 }
-
-/*ARMOUR_STATS *statsGetArmour(UDWORD ref)
-{
-  UDWORD index;
-  ASSERT_TEXT( (ref >= REF_ARMOUR_START) && (ref < REF_ARMOUR_START + REF_RANGE),
-    "statsGetArmour: Invalid reference number: %x", ref));
-
-  for (index = 0; index < numArmourStats; index++)
-  {
-    if (asArmourStats[index].ref == ref)
-    {
-      return &asArmourStats[index];
-    }
-  }
-  ASSERT_TEXT( FALSE, "statsGetArmour: Reference number not found in list: %x", ref));
-}*/
 
 BODY_STATS* statsGetBody(uint32_t ref)
 {
@@ -1992,22 +1840,6 @@ BRAIN_STATS* statsGetBrain(uint32_t ref)
   Fatal("statsGetBrain: Reference number not found in list: %x", ref);
   return nullptr;	// should never get here, but this stops the compiler complaining.
 }
-
-/*POWER_STATS *statsGetPower(UDWORD ref)
-{
-  UDWORD index;
-  ASSERT_TEXT( (ref >= REF_POWER_START) && (ref < REF_POWER_START + REF_RANGE),
-    "statsGetPower: Invalid reference number: %x", ref));
-
-  for (index = 0; index < numPowerStats; index++)
-  {
-    if (asPowerStats[index].ref == ref)
-    {
-      return &asPowerStats[index];
-    }
-  }
-  ASSERT_TEXT( FALSE, "statsGetPower: Reference number not found in list: %x", ref));
-}*/
 
 PROPULSION_STATS* statsGetPropulsion(uint32_t ref)
 {
@@ -2053,22 +1885,6 @@ REPAIR_STATS* statsGetRepair(uint32_t ref)
   return nullptr;	// should never get here, but this stops the compiler complaining.
 }
 
-/*PROGRAM_STATS *statsGetProgram(UDWORD ref)
-{
-  UDWORD index;
-  ASSERT_TEXT( (ref >= REF_PROGRAM_START) && (ref < REF_PROGRAM_START + REF_RANGE),
-    "statsGetProgram: Invalid reference number: %x", ref));
-
-  for (index = 0; index < numProgramStats; index++)
-  {
-    if (asProgramStats[index].ref == ref)
-    {
-      return &asProgramStats[index];
-    }
-  }
-  ASSERT_TEXT( FALSE, "statsGetProgram: Reference number not found in list: %x", ref));
-}*/
-
 CONSTRUCT_STATS* statsGetConstruct(uint32_t ref)
 {
   ASSERT_TEXT((ref >= REF_CONSTRUCT_START) && (ref < REF_CONSTRUCT_START + REF_RANGE), "statsGetConstruct: Invalid reference number: %x", ref);
@@ -2086,15 +1902,6 @@ CONSTRUCT_STATS* statsGetConstruct(uint32_t ref)
 //Deallocate the storage assigned for the Propulsion Types table
 void deallocPropulsionTypes(void)
 {
-  //uint8_t inc;
-  //	PROPULSION_TYPES* pList = asPropulsionTypes;
-
-  /*#ifndef HASH_NAMES
-    for (inc=0; inc < numPropulsionTypes; inc++, pList++)
-    {
-      free(pList->pName);
-    }
-  #endif*/
   asPropulsionTypes.clear();
 }
 
@@ -2136,34 +1943,18 @@ uint32_t statType(uint32_t ref)
     return COMP_BODY;
   if (ref >= REF_BRAIN_START && ref < REF_BRAIN_START + REF_RANGE)
     return COMP_BRAIN;
-  /*if (ref >REF_POWER_START && ref < REF_POWER_START +
-    REF_RANGE)
-  {
-    return COMP_POWERPLANT;
-  }*/
   if (ref >= REF_PROPULSION_START && ref < REF_PROPULSION_START + REF_RANGE)
     return COMP_PROPULSION;
   if (ref >= REF_SENSOR_START && ref < REF_SENSOR_START + REF_RANGE)
     return COMP_SENSOR;
   if (ref >= REF_ECM_START && ref < REF_ECM_START + REF_RANGE)
     return COMP_ECM;
-  /*if (ref >REF_ARMOUR_START && ref < REF_ARMOUR_START +
-    REF_RANGE)
-  {
-    return COMP_ARMOUR;
-  }*/
   if (ref >= REF_REPAIR_START && ref < REF_REPAIR_START + REF_RANGE)
     return COMP_REPAIRUNIT;
-  /*if (ref >=REF_PROGRAM_START && ref < REF_PROGRAM_START +
-    REF_RANGE)
-  {
-    return COMP_PROGRAM;
-  }*/
   if (ref >= REF_WEAPON_START && ref < REF_WEAPON_START + REF_RANGE)
     return COMP_WEAPON;
   if (ref >= REF_CONSTRUCT_START && ref < REF_CONSTRUCT_START + REF_RANGE)
     return COMP_CONSTRUCT;
-  //else
   Fatal("Invalid stat pointer - cannot determine Stat Type");
 }
 
@@ -2184,11 +1975,6 @@ uint32_t statRefStart(uint32_t stat)
         start = REF_BRAIN_START;
         break;
       }
-    /*case COMP_POWERPLANT:
-    {
-      start = REF_POWER_START;
-      break;
-    }*/
     case COMP_PROPULSION:
       {
         start = REF_PROPULSION_START;
@@ -2204,11 +1990,6 @@ uint32_t statRefStart(uint32_t stat)
         start = REF_ECM_START;
         break;
       }
-    /*case COMP_ARMOUR:
-    {
-      start = REF_ARMOUR_START;
-      break;
-    }*/
     case COMP_REPAIRUNIT:
       {
         start = REF_REPAIR_START;
@@ -2262,7 +2043,6 @@ bool compareYes(const char* strToCompare, const char* strOwner)
   if (!strcmp(strToCompare, "NO"))
     return false;
   //set default to FALSE but continue
-  //DBERROR(("Invalid yes/no for record %s", strOwner));
   Fatal("Invalid yes/no for record {}", getName(strOwner));
   return false;
 }

@@ -70,14 +70,11 @@ FAILURE:
   // what should we do now ?
   NetGet(pMsg, 0, pl);
 
-  //	DBERROR(("%s has different data to you CHEATING?"));
-
   sprintf(sTmp, "%s has different data. CHEATING or wrong version", getPlayerName(pl));
   addConsoleMessage(sTmp, DEFAULT_JUSTIFY);
   sendTextMessage(sTmp,true);
 
   if (NetPlay.bHost) kickPlayer(player2dpid[pl]);
-  //	setPlayerHasLost(TRUE);
   return true;
 }
 
@@ -93,7 +90,6 @@ bool intDisplayMultiJoiningStatus(uint8_t joinCount)
   x = RET_X;
   y = RET_Y;
 
-  //	cameraToHome(selectedPlayer);				// home the camera to the player.
   RenderWindowFrame(&FrameNormal, x, y, w, h);// draw a wee blu box.
 
   // display how far done..
@@ -241,12 +237,6 @@ void setupNewPlayer(DPID dpid, uint32_t player)
   player2dpid[player] = dpid;// assign them a player too.
   ingame.PingTimes[player] = 0;// reset ping time
   ingame.JoiningInProgress[player] = true;// note that player is now joining.
-
-  //	if (game.type == DMATCH)
-  //	{
-  //		// set the power level for that player..	
-  //		setPower(player, game.power);
-  //	}
 
   for (i = 0; i < MAX_PLAYERS; i++)// set all alliances to broken.
   {

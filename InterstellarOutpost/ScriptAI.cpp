@@ -430,11 +430,6 @@ bool scrOrderDroidStatsLoc(void)
   // limit has been reached.
   if (IsPlayerStructureLimitReached(psDroid->player) == false)
     orderDroidStatsLoc(psDroid, static_cast<DROID_ORDER>(order), psStats, static_cast<uint32_t>(x), static_cast<uint32_t>(y));
-  //#ifdef PSX
-  //	else {
-  //		BeepMessage(STR_GAM_MAXSTRUCTSREACHED);
-  //#endif
-  //	}
 
   return true;
 }
@@ -596,13 +591,10 @@ uint32_t scrStructTargetMask(STRUCTURE* psStruct)
       mask = SCR_ST_RESOURCE_EXTRACTOR;
       break;
     case REF_DEFENSE:
-      //if (psStats->numWeaps == 0 && psStats->pSensor != NULL)
       if (psStats->psWeapStat == nullptr && psStats->pSensor != nullptr)
         mask = SCR_ST_SENSOR;
-        //else if (psStats->numWeaps > 0)
       else if (psStats->psWeapStat != nullptr)
       {
-        //psWStats = psStats->asWeapList[0];
         WEAPON_STATS* psWStats = psStats->psWeapStat;
         if (!proj_Direct(psWStats))
           mask = SCR_ST_DEF_IDF;
@@ -669,7 +661,6 @@ uint32_t scrDroidTargetMask(DROID* psDroid)
     case DROID_CYBORG:
     case DROID_CYBORG_SUPER:
     case DROID_WEAPON:
-      //if (psDroid->numWeaps > 0)
       if (psDroid->asWeaps[0].nStat > 0)
       {
         WEAPON_STATS* psWStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
@@ -764,7 +755,6 @@ void scrDroidTargetPriority(DROID** ppsTarget, DROID* psCurr)
 {
   // priority to things with weapons
   if (*ppsTarget == nullptr ||
-    //((*ppsTarget)->numWeaps == 0) )
     (*ppsTarget)->asWeaps[0].nStat == 0)
     *ppsTarget = psCurr;
 }
@@ -1047,7 +1037,7 @@ failTempl:
 // gives a target location given a player to attack.
 bool scrSkLocateEnemy(void)
 {
-  int32_t player;//,*x,*y;
+  int32_t player;
   STRUCTURE* psStruct = nullptr;
 
   if (!stackPopParams(1, VAL_INT, &player))
@@ -1120,8 +1110,6 @@ bool skTopicAvail(uint16_t inc, uint32_t player)
     bool bStructFound = true;
     for (uint32_t incS = 0; incS < asResearch[inc].numStructures; incS++)
     {
-      //if (!checkStructureStatus(asStructureStats + asResearch[inc].
-      //	pStructList[incS], playerID, SS_BUILT))
       if (!checkSpecificStructExists(asResearch[inc].pStructList[incS], player))
       {
         //if not built, quit checking
@@ -1141,7 +1129,7 @@ bool skTopicAvail(uint16_t inc, uint32_t player)
 // ********************************************************************************************
 bool scrSkDoResearch(void)
 {
-  int32_t structure, player, bias;//,timeToResearch;//,*x,*y;
+  int32_t structure, player, bias;
   uint16_t i;
 
   char sTemp[128];
@@ -1186,30 +1174,6 @@ bool scrSkDoResearch(void)
   }
 
   return true;
-  /*
-    // do it.
-    if(i != numResearch)
-    {
-      researchResult(i,(uint8_t)player,FALSE);
-      
-      sprintf(sTemp,"player:%d did topic: %s",player, asResearch[i].pName );
-      NETlogEntry(sTemp,0,0);
-  
-      SendResearch((uint8_t)player,i );
-    }
-  
-    // set delay for next topic.
-  
-    
-    timeToResearch = (asResearch+i)->researchPoints / ((RESEARCH_FACILITY*)psResearch->pFunctionality)->researchPoints;;
-    
-    if (!stackPushResult(VAL_INT, timeToResearch))		// return time to do it..
-    {
-      return FALSE;
-    }
-  */
-
-  //	UDWORD				count;
 }
 
 // ********************************************************************************************
@@ -1282,11 +1246,6 @@ bool scrSkDifficultyModifier(void)
     {
       auto psResFacility = (RESEARCH_FACILITY*)psStr->pFunctionality;
 
-      /*if(psResFacility->timeToResearch )
-			{
-				amount = psResFacility->timeToResearch;
-				psResFacility->timeToResearch  = amount - ( (amount*3*game.skDiff[player])/100);
-			}*/
       //this is not appropriate now the timeToResearch is not used - 10/06/99 so...
       //add 0-60% to the amount required to research
       if (psResFacility->psSubject)

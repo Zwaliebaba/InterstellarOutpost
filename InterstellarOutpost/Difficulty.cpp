@@ -56,20 +56,11 @@ int32_t modifyForDifficultyLevel(int32_t basicVal, bool IsPlayer)
 {
   int32_t retVal;
 
-  // You can't garantee that we don't want damage modifiers in normal difficulty.	
-  //	/* Unmodified! */
-  //	if(getDifficultyLevel() == DL_NORMAL)
-  //	{
-  //		return(basicVal);
-  //	}
-
-  //	retVal = basicVal*fDifModifier;
+  // You can't garantee that we don't want damage modifiers in normal difficulty.
   if (IsPlayer)
     retVal = ROUND(basicVal*fDifPlayerModifier);
   else
     retVal = ROUND(basicVal*fDifEnemyModifier);
-
-  //	DBPRINTF(("%d : %d %d\n",IsPlayer,basicVal,retVal));
 
   return retVal;
 }

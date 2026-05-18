@@ -112,11 +112,6 @@ ObjectList<DROID> apsLimboDroids[MAX_PLAYERS];
 /**********TEST************/
 static uint32_t addCount = 0;
 
-//#ifdef COVERMOUNT
-//BOOL		DemoStart;
-//BOOL		DemoExpand;
-//#endif
-
 //STATICS***************
 //Where the Transporter lands for player 0 (sLandingZone[0]), and the rest are 
 //a list of areas that cannot be built on, used for landing the enemy transporters
@@ -186,9 +181,6 @@ static DROID_GROUP* g_CurrentScriptGroup = nullptr;
 /* Which campaign are we dealing with? */
 static uint32_t camNumber = 1;
 
-//static iSprite *pMissionBackDrop; //pointer to backdrop piccy
-
-
 //returns TRUE if on an off world mission
 bool missionIsOffworld(void)
 {
@@ -215,11 +207,8 @@ bool missionForReInforcements(void)
 //returns TRUE if the correct type of mission and a reinforcement time has been set
 bool missionCanReEnforce(void)
 {
-  //	return missionIsOffworld() && (mission.ETA >= 0);
   if (mission.ETA >= 0)
     //added CAMSTART for when load up a save game on Cam2A - AB 17/12/98
-    //if (missionIsOffworld() || (mission.type == LDS_CAMCHANGE) || 
-    //    (mission.type == LDS_CAMSTART))
     if (missionForReInforcements())
       return true;
   return false;
@@ -241,14 +230,12 @@ void initMission(void)
   uint32_t inc;
 
   DebugTrace("***Init Mission ***\n");
-  //mission.type = MISSION_NONE;
   mission.type = LDS_NONE;
   for (inc = 0; inc < MAX_PLAYERS; inc++)
   {
     mission.apsStructLists[inc].clear();
     mission.apsDroidLists[inc].clear();
     mission.apsFeatureLists[inc].clear();
-    //mission.apsProxDisp[inc] = NULL;
     mission.apsFlagPosLists[inc] = nullptr;
     apsLimboDroids[inc].clear();
   }
@@ -279,11 +266,6 @@ void initMission(void)
 
   //start as not cheating!
   mission.cheatTime = 0;
-
-  //#ifdef COVERMOUNT
-  //	DemoStart = TRUE;
-  //	DemoExpand = TRUE;
-  //#endif
 }
 
 // reset the vtol landing pos
@@ -304,8 +286,7 @@ void releaseMission(void)
 //called to shut down when mid-mission on an offWorld map
 bool missionShutDown(void)
 {
-  //if (mission.type == MISSION_OFFKEEP || mission.type == MISSION_OFFCLEAR)
-  if (missionIsOffworld()) //mission.type == LDS_MKEEP || mission.type == LDS_MCLEAR)
+  if (missionIsOffworld())
   {
     //clear out the audio
     audio_StopAll();
@@ -316,10 +297,6 @@ bool missionShutDown(void)
     releaseAllProxDisp();
     gwShutDown();
     //flag positions go with structs
-    //		free(psMapTiles);
-    //		mapFreeTilesAndStrips();
-    //free(aMapLinePoints);
-
     for (uint32_t inc = 0; inc < MAX_PLAYERS; inc++)
     {
       apsDroidLists[inc] = std::move(mission.apsDroidLists[inc]);
@@ -328,7 +305,6 @@ bool missionShutDown(void)
       mission.apsStructLists[inc].clear();
       apsFeatureLists[inc] = std::move(mission.apsFeatureLists[inc]);
       mission.apsFeatureLists[inc].clear();
-      //apsProxDisp[inc] = mission.apsProxDisp[inc];
       apsFlagPosLists[inc] = mission.apsFlagPosLists[inc];
       mission.apsFlagPosLists[inc] = nullptr;
     }
@@ -388,38 +364,6 @@ bool startMission(LEVEL_TYPE missionType, char* pGame)
   //this inits the flag so that 'reinforcements have arrived' message isn't played for the first transporter load
   initFirstTransporterFlag();
 
-  //	if (missionType == LDS_CAMSTART)
-  //	{
-  //only load up one campaign start
-  //		if (!DemoStart)
-  //		{
-  //			DBERROR(("Unable to load mission"));
-  //			return FALSE;
-  //		}
-  //		DemoStart = FALSE;
-  //	}
-  //	else if (missionType == LDS_MKEEP)
-  //	{
-  //only load up one other mission
-  //		if (!DemoExpand)
-  //		{
-  //			DBERROR(("Unable to load mission"));
-  //			return FALSE;
-  //		}
-  //		DemoExpand = FALSE;
-  //	}
-  //	else if(missionType == LDS_BETWEEN)
-  //	{
-  //		// do nothing.
-  //	}
-  //	else
-  //	{ 
-  //		//don't want to load up any other type of mission
-  //		DBERROR(("Unable to load mission"));
-  //		return FALSE;
-  //	}
-
-  //if (mission.type != MISSION_NONE)
   if (mission.type != LDS_NONE)
   {
     /*mission type gets set to none when you have returned from a mission 
@@ -433,10 +377,7 @@ bool startMission(LEVEL_TYPE missionType, char* pGame)
   initEffectsSystem();
 
   //load the game file for all types of mission except a Between Mission
-  //if (missionType != MISSION_BETWEEN)
-  //#ifndef COVERMOUNT
   if (missionType != LDS_BETWEEN)
-    //#endif
     loadGameInit(pGame,true);
 
   //all proximity messages are removed between missions now
@@ -470,30 +411,6 @@ bool startMission(LEVEL_TYPE missionType, char* pGame)
 #ifndef COVERMOUNT
     case LDS_CAMCHANGE:
       {
-        /*if (getCampaignNumber() == 1)
-        {
-          //play the cam 2 video
-          seq_ClearSeqList();
-        #ifdef _WIN32
-          seq_AddSeqToList("CAM2\\c002.rpl",NULL,"CAM2\\c002.txa",FALSE);
-        #else
-          seq_AddSeqToList("CAM2\\C002.STR","1656f");
-        #endif
-          seq_StartNextFullScreenVideo();
-        }
-        else
-        {
-          //play the cam 3 video
-          seq_ClearSeqList();
-        #ifdef _WIN32
-          seq_AddSeqToList("CAM2\\cam2out.rpl",NULL,NULL,FALSE);
-          seq_AddSeqToList("CAM3\\c003.rpl",NULL,"CAM3\\c003.txa",FALSE);
-        #else
-          seq_AddSeqToList("CAM3\\C003.STR","1656f");
-        #endif
-          seq_StartNextFullScreenVideo();
-        }*/
-
         if (!startMissionCampaignChange(pGame))
           loaded = false;
         break;
@@ -597,18 +514,6 @@ void addTransporterTimerInterface(void)
       }
     if (psTransporter)
     //don't bother checking for reinforcements - always add it if you've got a Transporter
-    //check the player has some reinforcements back at home
-    /*psDroid = NULL;
-            for (psDroid = mission.apsDroidLists[selectedPlayer]; psDroid != 
-                NULL; psDroid = psDroid->psNext)
-            {
-                if (psDroid->droidType != DROID_TRANSPORTER)
-                {
-                    break;
-                }
-            }
-            //if reinforcements available
-            if (psDroid)*/
     {
       bAddInterface = true;
       //check timer is not already on the screen
@@ -638,8 +543,6 @@ void addTransporterTimerInterface(void)
 /* get offscreen point */
 void missionGetOffScreenPoint(uint16_t iX, uint16_t iY, uint16_t* piOffX, uint16_t* piOffY, uint16_t* piOffZ)
 {
-  //	UDWORD	iMapWidth  = GetWidthOfMap()  << TILE_SHIFT,
-  //			iMapHeight = GetHeightOfMap() << TILE_SHIFT;
   int32_t iTestX = static_cast<int32_t>(iX) - OFFSCREEN_RADIUS, iTestY = static_cast<int32_t>(iY) - OFFSCREEN_RADIUS;
 
   if (iTestX > 0)
@@ -810,16 +713,13 @@ void saveMissionData(void)
       orderDroid(psDroid, DORDER_STOP);
 
   //THIS HAPPENS AT THE END OF THE CAMCHANGE MISSION NOW - AB 22/12/98
-  //before copy the pointers over check selectedPlayer's mission.droids since 
+  //before copy the pointers over check selectedPlayer's mission.droids since
   //there might be some from the previous camapign
-  //processPreviousCampDroids();
-
   for (inc = 0; inc < MAX_PLAYERS; inc++)
   {
     mission.apsStructLists[inc] = std::move(apsStructLists[inc]);
     mission.apsDroidLists[inc] = std::move(apsDroidLists[inc]);
     mission.apsFeatureLists[inc] = std::move(apsFeatureLists[inc]);
-    //mission.apsProxDisp[inc] = apsProxDisp[inc];
     mission.apsFlagPosLists[inc] = apsFlagPosLists[inc];
   }
 
@@ -828,9 +728,6 @@ void saveMissionData(void)
 
   //save the power settings
   saveMissionPower();
-
-  //reset before loading in the new game
-  //resetFactoryNumFlag();
 
   //init before loading in the new game
   initFactoryNumFlag();
@@ -855,18 +752,12 @@ void restoreMissionData(void)
   audio_StopAll();
 
   //clear all the lists
-  //clearPlayerPower();
   proj_FreeAllProjectiles();
   freeAllDroids();
   freeAllStructs();
   freeAllFeatures();
   gwShutDown();
   mapShutdown();
-  //	free(psMapTiles);
-  //	mapFreeTilesAndStrips();
-  //free(aMapLinePoints);
-  //releaseAllProxDisp();
-  //flag positions go with structs
 
   //restore the game pointers
   for (uint32_t inc = 0; inc < MAX_PLAYERS; inc++)
@@ -892,9 +783,6 @@ void restoreMissionData(void)
 
     apsFlagPosLists[inc] = mission.apsFlagPosLists[inc];
     mission.apsFlagPosLists[inc] = nullptr;
-    //apsProxDisp[inc] = mission.apsProxDisp[inc];
-    //mission.apsProxDisp[inc] = NULL;
-    //asPower[inc]->usedPower = mission.usedPower[inc];
     //init the next structure to be powered
     asPower[inc]->psLastPowered = nullptr;
   }
@@ -933,15 +821,10 @@ void restoreMissionData(void)
   //reset the current structure lists
   setCurrentStructQuantity(false);
 
-  //initPlayerPower();
-
   initFactoryNumFlag();
   resetFactoryNumFlag();
 
   //terrain types? - hopefully not! otherwise we have to load in the terrain texture pages.
-
-  //reset the game time
-  //gameTimeReset(mission.startTime);
 
   offWorldKeepLists = false;
 
@@ -949,16 +832,11 @@ void restoreMissionData(void)
 
   //reset the environ map back to the homebase settings
   environReset();
-
-  //intSetMapPos(mission.playerX, mission.playerY);
 }
 
 /*Saves the necessary data when moving from one mission to a limbo expand Mission*/
 void saveMissionLimboData(void)
 {
-  //UDWORD			droidX, droidY;
-  //PICKTILE		pickRes;
-
   //clear out the audio
   audio_StopAll();
 
@@ -966,10 +844,7 @@ void saveMissionLimboData(void)
   //there might be some from the previous camapign
   processPreviousCampDroids();
 
-  //only need to keep the selectedPlayer's droid's separate
-  //mission.apsDroidLists[selectedPlayer] = apsDroidLists[selectedPlayer];
-  //apsDroidLists[selectedPlayer] = NULL;
-  //move droids properly - does all the clean up code
+  //only need to keep the selectedPlayer's droid's separate - move droids properly - does all the clean up code
   std::vector<DROID*> snapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
   for (DROID* psDroid : snapshot)
   {
@@ -977,43 +852,6 @@ void saveMissionLimboData(void)
       addDroid(psDroid, mission.apsDroidLists);
   }
   apsDroidLists[selectedPlayer].clear();
-
-  //this is happening in a separate function now so can be called once the mission has started
-  /*apsDroidLists[selectedPlayer] = apsLimboDroids[selectedPlayer];
-  apsLimboDroids[selectedPlayer] = NULL;
-
-  //set up location for each of the droids
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid != NULL; psDroid = 
-      psDroid->psNext)
-  {
-  droidX = getLandingX(LIMBO_LANDING) >> TILE_SHIFT;
-  droidY = getLandingY(LIMBO_LANDING) >> TILE_SHIFT;
-  pickRes = pickHalfATile(&droidX, &droidY,LOOK_FOR_EMPTY_TILE);
-  if (pickRes == NO_FREE_TILE )
-  {
-    Fatal("saveMissionLimboData: Unable to find a free location"));
-  }
-  psDroid->x = (UWORD)(droidX << TILE_SHIFT);
-  psDroid->y = (UWORD)(droidY << TILE_SHIFT);
-  if (pickRes == HALF_FREE_TILE )
-  {
-    psDroid->x += TILE_UNITS;
-    psDroid->y += TILE_UNITS;
-  }
-  psDroid->z = map_Height(psDroid->x, psDroid->y);
-  updateDroidOrientation(psDroid);
-  //psDroid->lastTile = mapTile(psDroid->x >> TILE_SHIFT, 
-  //	psDroid->y >> TILE_SHIFT);
-  psDroid->selected = FALSE;
-      //this is mainly for VTOLs
-      psDroid->psBaseStruct = NULL;
-  psDroid->cluster = 0;
-  //initialise the movement data
-  initDroidMovement(psDroid);
-      //make sure the died flag is not set
-      psDroid->died = FALSE;
-
-  }*/
 
   //any selectedPlayer's factories/research need to be put on holdProduction/holdresearch
   for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
@@ -1057,8 +895,6 @@ void placeLimboDroids(void)
       }
       psDroid->z = map_Height(psDroid->x, psDroid->y);
       updateDroidOrientation(psDroid);
-      //psDroid->lastTile = mapTile(psDroid->x >> TILE_SHIFT, 
-      //	psDroid->y >> TILE_SHIFT);
       psDroid->selected = false;
       //this is mainly for VTOLs
       psDroid->psBaseStruct = nullptr;
@@ -1113,31 +949,6 @@ void saveCampaignData(void)
         /*Now - we want to empty the transporter and make it turn up 
         with the first ten out of the previous mission*/
 
-        //we want to make sure they are full
-        /*if (calcRemainingCapacity(psDroid))
-        //before we move the droid into the mission list - check to see if it's empty
-        //if (psDroid->psGroup && psDroid->psGroup->refCount == 1)
-        {
-            //fill it with droids from the mission list
-            for (psSafeDroid = mission.apsDroidLists[selectedPlayer]; 
-                psSafeDroid != NULL; psSafeDroid = psNextSafe)
-            {
-                psNextSafe = psSafeDroid->psNext;
-                //add to the Transporter, checking for when full
-              if (checkTransporterSpace(psDroid, psSafeDroid))
-              {
-                if (droidRemove(psSafeDroid, mission.apsDroidLists))
-                    {
-                      grpJoin(psDroid->psGroup, psSafeDroid);
-                    }
-                }
-                else
-                {
-                    //setting this will cause the loop to end
-                    psNextSafe = NULL;
-                }
-            }
-        }*/
         //empty the transporter into the mission list
         ASSERT_TEXT(psDroid->psGroup != NULL, "saveCampaignData: Transporter does not have a group");
 
@@ -1234,14 +1045,9 @@ bool startMissionOffClear(char* pGame)
   if (!loadGame(pGame, !KEEPOBJECTS, !FREEMEM,false))
     return false;
 
-  //call after everything has been loaded up - done on stageThreeInit
-  //gridReset();
-
   offWorldKeepLists = false;
   intResetPreviousObj();
 
-  //this gets set when the timer is added in scriptFuncs
-  //mission.startTime = gameTime;
   //the message should have been played at the between stage
   missionCountDown &= ~NOT_PLAYED_ACTIVATED;
   return true;
@@ -1256,14 +1062,9 @@ bool startMissionOffKeep(char* pGame)
   if (!loadGame(pGame, !KEEPOBJECTS, !FREEMEM,false))
     return false;
 
-  //call after everything has been loaded up - done on stageThreeInit
-  //gridReset();
-
   offWorldKeepLists = true;
   intResetPreviousObj();
 
-  //this gets set when the timer is added in scriptFuncs
-  //mission.startTime = gameTime;
   //the message should have been played at the between stage
   missionCountDown &= ~NOT_PLAYED_ACTIVATED;
   return true;
@@ -1280,9 +1081,6 @@ bool startMissionCampaignStart(char* pGame)
   //load in the new game details
   if (!loadGame(pGame, !KEEPOBJECTS, FREEMEM, false))
     return false;
-
-  //call after everything has been loaded up - done on stageThreeInit
-  //gridReset();
 
   offWorldKeepLists = false;
 
@@ -1318,9 +1116,6 @@ bool startMissionCampaignExpand(char* pGame)
   if (!loadGame(pGame, KEEPOBJECTS, !FREEMEM, false))
     return false;
 
-  //call after everything has been loaded up - done on stageThreeInit
-  //gridReset();
-
   offWorldKeepLists = false;
   return true;
 }
@@ -1332,9 +1127,6 @@ bool startMissionCampaignExpandLimbo(char* pGame)
   //load in the new game details
   if (!loadGame(pGame, KEEPOBJECTS, !FREEMEM, false))
     return false;
-
-  //call after everything has been loaded up - done on stageThreeInit
-  //gridReset();
 
   offWorldKeepLists = false;
 
@@ -1377,12 +1169,6 @@ void processMission()
       // just remove the droid from the grid cos
       //   there is only one grid which gets reset when we go back to the
       //   campaign map
-      //gridRemoveObject((BASE_OBJECT *)psDroid); - happens in droidRemove()
-      //set the x/y for now
-      //psDroid->x = getHomeLandingX() + 256;
-      //psDroid->y = getHomeLandingY() + 256;
-      //droidX = getLandingX(psDroid->player) >> TILE_SHIFT; //getHomeLandingX() >> TILE_SHIFT;
-      //droidY = getLandingY(psDroid->player) >> TILE_SHIFT; //getHomeLandingY() >> TILE_SHIFT;
       droidX = getHomeLandingX();
       droidY = getHomeLandingY();
       //swap the droid and map pointers
@@ -1400,9 +1186,6 @@ void processMission()
       }
       psDroid->z = map_Height(psDroid->x, psDroid->y);
       updateDroidOrientation(psDroid);
-      /*		    psDroid->lastTile = mapTile(psDroid->x >> TILE_SHIFT, 
-            psDroid->y >> TILE_SHIFT);
-      */
       //swap the droid and map pointers back again
       swapMissionPointers();
       psDroid->selected = false;
@@ -1411,9 +1194,6 @@ void processMission()
       psDroid->cluster = 0;
       //initialise the movement data
       initDroidMovement(psDroid);
-
-      //orderSelectedLoc(psDroid->player, psDroid->x + 3 * TILE_UNITS, 
-      //	psDroid->y + 3 * TILE_UNITS);
     }
   }
 }
@@ -1514,43 +1294,9 @@ void swapMissionPointers(void)
     mission.apsFlagPosLists[inc] = static_cast<FLAG_POSITION*>(pVoid);
   }
 
-  /*
-    for (inc = 0; inc < MAX_PLAYERS; inc++)
-    {
-      udwTemp = iTranspEntryTileX[inc];
-      iTranspEntryTileX[inc] = mission.iTranspEntryTileX[inc];
-      mission.iTranspEntryTileX[inc] = udwTemp;
-      udwTemp = iTranspEntryTileY[inc];
-      iTranspEntryTileY[inc] = mission.iTranspEntryTileY[inc];
-      mission.iTranspEntryTileY[inc] = udwTemp;
-      udwTemp = iTranspExitTileX[inc];
-      iTranspExitTileX[inc] = mission.iTranspExitTileX[inc];
-      mission.iTranspExitTileX[inc] = udwTemp;
-      udwTemp = iTranspExitTileY[inc];
-      iTranspExitTileY[inc] = mission.iTranspExitTileY[inc];
-      mission.iTranspExitTileY[inc] = udwTemp;
-    }
-  */
   // NOTE: none of the gateway pointers are swapped at the moment
   // which isn't a problem for the current usage - might need to be
   // added later
-  /* stuff to add
-    UDWORD				type;							//defines which start and end functions to use - see levels_type in levels.h
-    //struct PROXIMITY_DISPLAY	*apsProxDisp[MAX_PLAYERS];
-    FLAG_POSITION				*apsFlagPosLists[MAX_PLAYERS];
-    PLAYER_POWER				asPower[MAX_PLAYERS];
-  
-  //stuff for save game
-    UDWORD				startTime;			//time the mission started
-    SDWORD				time;				//how long the mission can last
-                        // < 0 = no limit
-    SDWORD				ETA;				//time taken for reinforcements to arrive
-                        // < 0 = none allowed
-      UWORD               homeLZ_X;           //selectedPlayer's LZ x and y
-      UWORD               homeLZ_Y;
-    SDWORD				playerX;			//original view position
-    SDWORD				playerY;
-  */
 }
 
 void endMission(void)
@@ -1639,14 +1385,12 @@ void endMission(void)
   //at end of mission always do this
   intRemoveTransporterLaunch();
 
-  //and this...
   //make sure the cheat time is not set for the next mission
   mission.cheatTime = 0;
 
   //reset the bSetPlayCountDown flag
   setPlayCountDown(true);
 
-  //mission.type = MISSION_NONE;
   mission.type = LDS_NONE;
 
   // reset the transporters
@@ -1663,7 +1407,6 @@ void endMissionOffClear(void)
 {
   processMission();
   //called in setUpMission now - AB 6/4/98
-  //intAddMissionResult(result);// ajl. fire up interface.	
   restoreMissionData();
 
   //reset variables in Droids
@@ -1674,7 +1417,6 @@ void endMissionOffKeep(void)
 {
   processMission();
   //called in setUpMission now - AB 6/4/98
-  //intAddMissionResult(result);// ajl. fire up interface.	
   restoreMissionData();
 
   //reset variables in Droids
@@ -1792,8 +1534,6 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
         pointsToAdd = (psResFacility->researchPoints * (gameTime - psResFacility->timeStarted)) / GAME_TICKS_PER_SEC;
 
         //check if Research is complete
-        //if ((pointsToAdd + pPlayerRes->currentPoints) > psResFacility->
-        //	timeToResearch)
         if ((pointsToAdd + pPlayerRes->currentPoints) > ((RESEARCH*)pSubject)->researchPoints)
         {
           //store the last topic researched - if its the best
@@ -1827,17 +1567,6 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
       //if on hold don't do anything
       if (psFactory->timeStartHold)
         return;
-
-      //			if (psFactory->timeStarted == ACTION_START_TIME)
-      //			{
-      //				// also need to check if a command droid's group is full
-      //				if ( ( psFactory->psCommander != NULL ) &&
-      //					 ( grpNumMembers( psFactory->psCommander->psGroup ) >=
-      //							cmdDroidMaxGroup( psFactory->psCommander ) ) )
-      //				{
-      //					return;
-      //				}
-      //			}
 
       if (CheckHaltOnMaxUnitsReached(psStructure) == true)
         return;
@@ -1873,23 +1602,6 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
             intRefreshScreen();	// update the interface.
 
           //store the factory as the droid's baseStructure instead
-          //add it to the factory group
-          /*if (!psFactory->psGroup)
-          {
-            //create the factory group
-            if (!grpCreate(&psFactory->psGroup))
-            {
-              DBPRINTF(("missionUpdateStructure: unable to create group\n"));
-            }
-            else
-            {
-              grpJoin(psFactory->psGroup, psNewDroid);
-            }
-          }
-          else
-          {
-            grpJoin(psFactory->psGroup, psNewDroid);
-          }*/
           psNewDroid->psBaseStruct = psStructure;
 
           //reset the start time
@@ -1925,7 +1637,6 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
             {
               // Manufacture another.
               structSetManufacture(psStructure, (DROID_TEMPLATE*)pSubject, Quantity);
-              //playerNewDroid(psNewDroid);
               return;
             }
             //when quantity = 0, reset the Subject and Tab on HCI Form
@@ -1941,12 +1652,7 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
 /* The update routine for all Structures left back at base during a Mission*/
 void missionStructureUpdate(STRUCTURE* psBuilding)
 {
-  
   //update the manufacture/research of the building
-  //	if (psBuilding->pStructureType->type == REF_FACTORY ||
-  //		psBuilding->pStructureType->type == REF_CYBORG_FACTORY ||
-  //		psBuilding->pStructureType->type == REF_VTOL_FACTORY ||
-  //		psBuilding->pStructureType->type == REF_RESEARCH)
   if (StructIsFactory(psBuilding) || psBuilding->pStructureType->type == REF_RESEARCH)
     if (psBuilding->status == SS_BUILT)
       aiUpdateMissionStructure(psBuilding);
@@ -1988,7 +1694,6 @@ void missionResetDroids()
   DROID* psDroid;
   STRUCTURE* psStruct;
   FACTORY* psFactory = nullptr;
-  //	UDWORD			mapX, mapY;
   uint32_t x, y;
   PICKTILE pickRes;
 
@@ -1998,7 +1703,6 @@ void missionResetDroids()
     for (DROID* psDroid : snapshot)
     {
       //reset order - unless constructor droid that is mid-build
-      //if (psDroid->droidType == DROID_CONSTRUCT && orderStateObj(psDroid, 
       if ((psDroid->droidType == DROID_CONSTRUCT || psDroid->droidType == DROID_CYBORG_CONSTRUCT) && orderStateObj(psDroid, DORDER_BUILD,
         (BASE_OBJECT**)&psStruct))
         //need to set the action time to ignore the previous mission time
@@ -2014,48 +1718,13 @@ void missionResetDroids()
 
   //don't need to implement this hack now since using pickATile - oh what a wonderful routine...
   //only need to look through the selected players list
-  /*need to put all the droids that were built whilst off on the mission into
-  a temp list so can add them back into the world one by one so that the
-  path blocking routines do not fail*/
-  /*for (psDroid = apsDroidLists[selectedPlayer]; psDroid != NULL; psDroid = 
-    psNext)
-  {
-    psNext = psDroid->psNext;
-    //for all droids that have never left home base
-    if (psDroid->x == INVALID_XY && psDroid->y == INVALID_XY)
-    {
-      if (droidRemove(psDroid, apsDroidLists))
-            {
-          addDroid(psDroid, mission.apsDroidLists);
-            }
-    }
-  }*/
-
   std::vector<DROID*> resetSnapshot(apsDroidLists[selectedPlayer].begin(), apsDroidLists[selectedPlayer].end());
   for (DROID* psDroid : resetSnapshot)
-  //for (psDroid = mission.apsDroidLists[selectedPlayer]; psDroid != NULL;
-  //	psDroid = psNext)
   {
     //for all droids that have never left home base
     if (psDroid->x == INVALID_XY && psDroid->y == INVALID_XY)
     {
       //this is now stored as the baseStruct when the droid is built...
-      //find which factory produced the droid
-      /*psFactory = NULL;
-      for (psStruct = apsStructLists[psDroid->player]; psStruct != 
-        NULL; psStruct = psStruct->psNext)
-      {
-        if(StructIsFactory(psStruct))
-        {
-          if (((FACTORY *)psStruct->pFunctionality)->psGroup == 
-            psDroid->psGroup)
-          {
-            //found the right factory
-            psFactory = (FACTORY *)psStruct->pFunctionality;
-            break;
-          }
-        }
-      }*/
       psStruct = psDroid->psBaseStruct;
       if (psStruct && StructIsFactory(psStruct))
         psFactory = (FACTORY*)psStruct->pFunctionality;
@@ -2063,16 +1732,6 @@ void missionResetDroids()
       //find a location next to the factory
       if (psStruct)
       {
-        /*placed = placeDroid(psStruct, &x, &y);
-        if (placed)
-        {
-          psDroid->x = (UWORD)(x << TILE_SHIFT);
-          psDroid->y = (UWORD)(y << TILE_SHIFT);
-        }
-        else
-        {
-          psStruct = NULL;
-        }*/
         //use pickATile now - yipeee!
         //use factory DP if one
         if (psFactory->psAssemblyPoint)
@@ -2107,10 +1766,6 @@ void missionResetDroids()
           psStruct = psHQ;
           if (psStruct->pStructureType->type == REF_HQ)
           {
-            /*psDroid->x = (UWORD)(psStruct->x + 128);
-						psDroid->y = (UWORD)(psStruct->y + 128);
-						placed = TRUE;
-						break;*/
             //use pickATile again...
             x = static_cast<uint16_t>(psStruct->x >> TILE_SHIFT);
             y = static_cast<uint16_t>(psStruct->y >> TILE_SHIFT);

@@ -43,7 +43,6 @@ void featureInitVars(void)
 {
   asFeatureStats = nullptr;
   numFeatureStats = 0;
-  //droidFeature = 0;
   structFeature = 0;
   oilResFeature = 0;
 }
@@ -211,7 +210,6 @@ void featureStatsShutDown(void)
 bool featureDamage(FEATURE* psFeature, uint32_t damage, uint32_t weaponClass, uint32_t weaponSubClass)
 {
   /* this is ignored for features */
-  //(void)weaponClass;
   UNUSEDPARAMETER(weaponClass);
 
   
@@ -247,10 +245,7 @@ bool featureDamage(FEATURE* psFeature, uint32_t damage, uint32_t weaponClass, ui
     }
     psFeature->body -= 1;
   }
-  //	if(psFeature->sDisplay.imd->ymax > 300)
-  //	{
   psFeature->timeLastHit = gameTime;
-  //	}
   return false;
 }
 
@@ -331,10 +326,8 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, uint32_t x, uint32_t y, bool FromS
     psFeature->direction = 0;
     psFeature->gfxScaling = 100;	// but irrelevant anyway, cos it's not scaled
   }
-  //psFeature->damage = featureDamage;
   psFeature->selected = false;
   psFeature->psStats = psStats;
-  //psFeature->subType = psStats->subType;
   psFeature->body = psStats->body;
   psFeature->player = MAX_PLAYERS + 1;	//set the player out of range to avoid targeting confusions
   psFeature->bTargetted = false;
@@ -370,12 +363,10 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, uint32_t x, uint32_t y, bool FromS
   // set up the imd for the feature
   if (psFeature->psStats->subType == FEAT_BUILD_WRECK)
   {
-    //		psFeature->sDisplay.imd = wreckageImds[rand()%MAX_WRECKAGE];
     psFeature->sDisplay.imd = getRandomWreckageImd();
   }
   else
     psFeature->sDisplay.imd = psStats->psImd;
-  //DBPRINTF(("%d %d\n",psStats->psImd->ymin,psStats->psImd->ymax);
 
   ASSERT(psFeature->sDisplay.imd);		// make sure we have an imd.
 
@@ -411,17 +402,6 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, uint32_t x, uint32_t y, bool FromS
 
   //store the time it was built for removing wrecked droids/structures
   psFeature->startTime = gameTime;
-
-  //	// set up the imd for the feature
-  //	if(psFeature->psStats->subType==FEAT_BUILD_WRECK)
-  //	{
-  //		psFeature->sDisplay.imd = wreckageImds[rand()%MAX_WRECKAGE];
-  //	}
-  //	else
-  //	{
-  //		psFeature->sDisplay.imd = psStats->psImd;
-  //DBPRINTF(("%d %d\n",psStats->psImd->ymin,psStats->psImd->ymax);
-  // 	}
 
   // add the feature to the grid
   gridAddObject((BASE_OBJECT*)psFeature);

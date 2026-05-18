@@ -16,8 +16,6 @@ struct RUN_DATA
 struct DROID_ORDER_DATA
 {
   int32_t order;
-  //UDWORD			x,y;
-  //UDWORD			x2,y2;
   uint16_t x, y;
   uint16_t x2, y2;
   BASE_OBJECT* psObj;

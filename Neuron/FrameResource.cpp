@@ -359,8 +359,6 @@ void resDataInit(RES_DATA* psRes, const char* DebugName, uint32_t DataIDHash, vo
 bool resLoadFile(const char* pType, char* pFile)
 {
   RES_TYPE* psT;
-  //	uint8_t		*pBuffer;
-  //	UDWORD		size;
   void* pData;
   RES_DATA* psRes;
   char aFileName[FILE_MAXCHAR];

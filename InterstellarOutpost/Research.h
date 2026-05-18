@@ -59,7 +59,6 @@ extern uint32_t aDefaultSensor[MAX_PLAYERS];
 extern uint32_t aDefaultECM[MAX_PLAYERS];
 extern uint32_t aDefaultRepair[MAX_PLAYERS];
 
-//extern BOOL loadResearch(void);
 bool loadResearch(const char* pResearchData, uint32_t bufferSize);
 //Load the pre-requisites for a research list
 bool loadResearchPR(const char* pPRData, uint32_t bufferSize);
@@ -72,9 +71,6 @@ bool loadResearchStructures(const char* pStructData, uint32_t bufferSize, uint32
 
 /*function to check what can be researched for a particular player at any one 
   instant. Returns the number to research*/
-//extern uint8_t fillResearchList(uint8_t *plist, UDWORD playerID, UWORD topic, 
-//							   UWORD limit);
-//needs to be UWORD sized for Patches
 uint16_t fillResearchList(uint16_t* plist, uint32_t playerID, uint16_t topic, uint16_t limit);
 
 /* process the results of a completed research topic */

@@ -15,10 +15,6 @@
 //NEW PLAYER_POWER
 struct PLAYER_POWER
 {
-  //UDWORD		initialPower;	    HAVEN'T FOUND A USE FOR IT YET! AB 26/8/98	
-  /* what the initial power level is - set 
-									    in script not sure if will need it, but 
-									    keeping for now*/
   uint32_t currentPower;		    /* the current amount of power avaialble 
 									    to the player*/
   uint32_t extractedPower;		    /* the power extracted but not converted */
@@ -33,7 +29,6 @@ bool allocPlayerPower(void);
 void clearPlayerPower(void);
 
 /*initialise the PlayerPower list */
-//extern initPlayerPower(void);
 
 /*reset the power levels when a power_gen or resource_extractor is destroyed */
 bool resetPlayerPower(uint32_t player, STRUCTURE* psStruct);
@@ -52,7 +47,6 @@ void addPower(uint32_t player, uint32_t quantity);
 
 /* Each Resource Extractor yields EXTRACT_POINTS per second until there are none
    left in the resource. */
-//extern void updateExtractedPower(STRUCTURE	*psBuilding);
 uint32_t updateExtractedPower(STRUCTURE* psBuilding);
 
 /* Update current power based on what was extracted during the last cycle and 
@@ -74,11 +68,9 @@ void newGameInitPower(void);
 //informs the power array that a Object has been destroyed
 void powerDestroyObject(BASE_OBJECT* psObject);
 
-//extern void spreadPower(uint8_t player);
 /*accrue the power in the facilities that require it*/
 bool accruePower(BASE_OBJECT* psObject);
 //returns the relevant list based on OffWorld or OnWorld for the accruePower function
-//extern STRUCTURE* powerUpdateStructList(uint8_t player);
 
 /*inform the players power struct that the last Object to receive power has changed*/
 void updateLastPowered(BASE_OBJECT* psObject, uint8_t player);

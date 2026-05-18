@@ -41,7 +41,6 @@ void endMission(void);
 bool startMissionSave(int32_t missionType);
 
 //sets up the game to start a new mission
-//extern BOOL setUpMission(MISSION_TYPE type);
 bool setUpMission(uint32_t type);
 //this causes the new mission data to be loaded up
 void launchMission(void);

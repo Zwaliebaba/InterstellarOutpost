@@ -67,15 +67,6 @@ static void formSetDefaultColours(W_FORM* psForm)
     psForm->aColours[WCOL_TIPBKGRND] = wcol_tipbkgrnd;
     psForm->aColours[WCOL_DISABLE] = wcol_disable;
   }
-  //old colours ??
-  //	psForm->aColours[WCOL_BKGRND] = screenGetCacheColour(0xbf,0xbf,0xbf);
-  //	psForm->aColours[WCOL_TEXT] = -1;	// use bmp colours  was screenGetCacheColour(0,0,0);
-  //	psForm->aColours[WCOL_LIGHT] = screenGetCacheColour(0xff,0xff,0xff);
-  //	psForm->aColours[WCOL_DARK] = screenGetCacheColour(0,0,0);
-  //	psForm->aColours[WCOL_HILITE] = screenGetCacheColour(0x44,0x44,0x44);
-  //	psForm->aColours[WCOL_CURSOR] = screenGetCacheColour(0xff,0,0);
-  //	psForm->aColours[WCOL_TIPBKGRND] = screenGetCacheColour(50,50,100); //was screenGetCacheColour(0xcc,0xcc,0xcc);
-  //	psForm->aColours[WCOL_DISABLE] = screenGetCacheColour(0x7f,0x7f,0x7f);
 }
 
 /* Create a plain form widget */
@@ -570,24 +561,6 @@ void formGetOrigin(W_FORM* psWidget, int32_t* pXOrigin, int32_t* pYOrigin)
       *pXOrigin = psTabForm->tabMinorThickness;
     else
       *pXOrigin = 0;
-    //		if ((psTabForm->majorPos == WFORM_TABTOP) ||
-    //			(psTabForm->minorPos == WFORM_TABTOP))
-    //		{
-    //			*pYOrigin = psTabForm->tabThickness;
-    //		}
-    //		else
-    //		{
-    //			*pYOrigin = 0;
-    //		}
-    //		if ((psTabForm->majorPos == WFORM_TABLEFT) ||
-    //			(psTabForm->minorPos == WFORM_TABLEFT))
-    //		{
-    //			*pXOrigin = psTabForm->tabThickness;
-    //		}
-    //		else
-    //		{
-    //			*pXOrigin = 0;
-    //		}
   }
   else
   {
@@ -638,7 +611,6 @@ static bool formPickHTab(TAB_POS* psTabPos, int32_t x0, int32_t y0, uint32_t wid
   y1 = y0 + height;
   for (i = 0; i < number; i++)
   {
-    //		if (fx >= x && fx <= x + (SDWORD)(width - gap) &&
     if (fx >= x && fx <= x + static_cast<int32_t>(width) && fy >= y0 && fy <= y1)
     {
       /* found a tab under the coordinate */
@@ -674,7 +646,6 @@ static bool formPickVTab(TAB_POS* psTabPos, int32_t x0, int32_t y0, uint32_t wid
   for (i = 0; i < static_cast<int32_t>(number); i++)
   {
     if (fx >= x0 && fx <= x1 && fy >= y && fy <= y + static_cast<int32_t>(height))
-    //			fy >= y && fy <= y + (SDWORD)(height - gap))
     {
       /* found a tab under the coordinate */
       psTabPos->index = i;
@@ -723,24 +694,6 @@ static bool formPickTab(W_TABFORM* psForm, uint32_t fx, uint32_t fy, TAB_POS* ps
     y1 -= psForm->tabMajorThickness;
   else if (psForm->minorPos == WFORM_TABBOTTOM)
     y1 -= psForm->tabMinorThickness;
-
-  //		/* Adjust for where the tabs are */
-  //	if (psForm->majorPos == WFORM_TABLEFT || psForm->minorPos == WFORM_TABLEFT)
-  //	{
-  //		x0 += psForm->tabThickness;
-  //	}
-  //	if (psForm->majorPos == WFORM_TABRIGHT || psForm->minorPos == WFORM_TABRIGHT)
-  //	{
-  //		x1 -= psForm->tabThickness;
-  //	}
-  //	if (psForm->majorPos == WFORM_TABTOP || psForm->minorPos == WFORM_TABTOP)
-  //	{
-  //		y0 += psForm->tabThickness;
-  //	}
-  //	if (psForm->majorPos == WFORM_TABBOTTOM || psForm->minorPos == WFORM_TABBOTTOM)
-  //	{
-  //		y1 -= psForm->tabThickness;
-  //	}
 
   xOffset = yOffset = 0;
   switch (psForm->minorPos)
@@ -1297,24 +1250,6 @@ void formDisplayTabbed(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uin
     y1 -= psForm->tabMajorThickness - psForm->tabVertOffset;
   else if (psForm->minorPos == WFORM_TABBOTTOM)
     y1 -= psForm->tabMinorThickness - psForm->tabVertOffset;
-
-  /* Adjust for where the tabs are */
-  //	if (psForm->majorPos == WFORM_TABLEFT || psForm->minorPos == WFORM_TABLEFT)
-  //	{
-  //		x0 += psForm->tabThickness - psForm->tabHorzOffset;
-  //	}
-  //	if (psForm->majorPos == WFORM_TABRIGHT || psForm->minorPos == WFORM_TABRIGHT)
-  //	{
-  //		x1 -= psForm->tabThickness - psForm->tabHorzOffset;
-  //	}
-  //	if (psForm->majorPos == WFORM_TABTOP || psForm->minorPos == WFORM_TABTOP)
-  //	{
-  //		y0 += psForm->tabThickness - psForm->tabVertOffset;
-  //	}
-  //	if (psForm->majorPos == WFORM_TABBOTTOM || psForm->minorPos == WFORM_TABBOTTOM)
-  //	{
-  //		y1 -= psForm->tabThickness - psForm->tabVertOffset;
-  //	}
 
   if (psForm->pFormDisplay)
     psForm->pFormDisplay((WIDGET*)psForm, xOffset, yOffset, (uint32_t*)psForm->aColours);

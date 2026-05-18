@@ -114,7 +114,6 @@ struct CONST_SYMBOL
   bool bval;
   int32_t ival;
   void* oval;
-  //	float			fval;
 };
 
 /* The chunk of code used to reference an object variable */

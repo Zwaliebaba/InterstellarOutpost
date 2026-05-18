@@ -307,14 +307,8 @@ void clustDisplay(void)
       found = false;
       for (player = 0; player < MAX_PLAYERS; player++)
       {
-        //				if (player == (SDWORD)selectedPlayer)
-        //				{
-        //					continue;
-        //				}
-
         for (DROID* psDroid : apsDroidLists[player])
           if ((psDroid->cluster == cluster) &&
-            //						(psDroid->visible[selectedPlayer]))
             (psDroid->player == selectedPlayer))
           {
             if (!found)
@@ -330,7 +324,6 @@ void clustDisplay(void)
           }
         for (STRUCTURE* psStruct : apsStructLists[player])
           if ((psStruct->cluster == cluster) &&
-            //						(psStruct->visible[selectedPlayer]))
             (psStruct->player == selectedPlayer))
           {
             if (!found)
@@ -373,7 +366,6 @@ void clustUpdateObject(BASE_OBJECT* psObj)
         // found the old cluster - change it to the new one
         aClusterMap[i] = static_cast<uint8_t>(newCluster);
         aClusterAttacked[newCluster] = aClusterAttacked[oldCluster];
-        //				aClusterVisibility[newCluster] = aClusterVisibility[oldCluster];
         aClusterVisibility[newCluster] = 0;
         for (player = 0; player < MAX_PLAYERS; player++)
           if (psObj->visible[player])

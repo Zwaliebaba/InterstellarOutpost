@@ -351,12 +351,7 @@ uint16_t FEAsciiLookup[256] = {IMAGE_TFONT_63,//0		0..32 are all mapped to quest
 // Ascii to font image id lookup table for in game font.
 // Same for _WIN32 and PSX.
 //
-//#ifdef _WIN32
-//UWORD AsciiLookup[256] = 
-//#else
-//// We can use bytes as long as we ensure the font images are the 1st 256 in the image file.
 uint16_t AsciiLookup[256] =
-    //#endif
     {IMAGE_ASCII63,//0		0..32 are all mapped to question marks
      IMAGE_ASCII63,//1
      IMAGE_ASCII63,//2
@@ -1066,7 +1061,6 @@ bool stageThreeInitialize(void)
     return false;
 
   effectResetUpdates();
-  //initLighting();
   initLighting(0, 0, mapWidth, mapHeight);
 
   if (bMultiPlayer)
@@ -1143,7 +1137,6 @@ bool stageThreeShutDown(void)
   /*
     When this line wasn't at this point. The PSX version always failed on the next script after the tutorial ... unexplained why?
   */
-  //	bInTutorial=FALSE;
   scrExternReset();
 
   //reset the run data so that doesn't need to be initialised in the scripts

@@ -213,27 +213,12 @@ static bool rayLOSCallback(int32_t x, int32_t y, int32_t dist)
   ASSERT_TEXT(x >= 0 && x < (static_cast<int32_t>(mapWidth) << TILE_SHIFT) && y >= 0 && y < (static_cast<int32_t>(mapHeight) << TILE_SHIFT),
            "rayLOSCallback: coords off map");
 
-  /*	if(dist == 0) {	//Complete hack PD.. John what should happen if dist is 0 ???
-  #ifdef _WIN32
-      DBPRINTF(("rayTerrainCallback: dist == 0, will divide by zero\n"));
-  #endif
-      dist = 1;
-    }*/
-
   distSq = dist * dist;
 
   if (rayStart)
     rayStart = false;
   else
   {
-    // see if the ray hit an object on the last tile
-    /*		if (currObj < numRayObjects &&
-          distSq > aRayObjDist[currObj])
-        {
-          lastH += visObjHeight(apsRayObjects[currObj]);
-          currObj += 1;
-        }*/
-
     // Calculate the current LOS gradient
     newG = (lastH - startH) * GRAD_MUL / lastD;
     if (newG >= currG)
@@ -360,9 +345,7 @@ void visTilesUpdate(BASE_OBJECT* psObj, bool SpreadLoad)
     for (ray = 0; ray < NUM_RAYS; ray += NUM_RAYS / 80)
     {
       // initialise the callback variables
-      /*		startH = (mapTile(psObj->x >> TILE_SHIFT,psObj->y >> TILE_SHIFT)->height)
-						* ELEVATION_SCALE;*/
-      startH = psObj->z + visObjHeight(psObj);
+          startH = psObj->z + visObjHeight(psObj);
       currG = -UINT8_MAX * GRAD_MUL;
 
       // Cast the rays from the viewer
@@ -442,20 +425,6 @@ bool visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
       ecmPower = 0;
       break;
   }
-
-  // fix to see units and structures of your ally in teamplay mode
-  /*
-  if(bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(psViewer->player,psTarget->player))
-  {
-    if( (psViewer->type == OBJ_DROID) || (psViewer->type == OBJ_STRUCTURE) )
-      {
-        if( (psTarget->type == OBJ_DROID) || (psTarget->type == OBJ_STRUCTURE) )
-        {
-          return(TRUE);	
-        }
-      }
-  }
-  */
 
   /* First see if the target is in sensor range */
   x = static_cast<int32_t>(psViewer->x);
@@ -557,82 +526,16 @@ found: *ppsWall = psWall;
   return psWall != nullptr;
 }
 
-/* Check whether psViewer can see psTarget.
- * psViewer should be an object that has some form of sensor,
- * currently droids and structures.
- * psTarget can be any type of BASE_OBJECT (e.g. a tree).
- */
-/*BOOL visibleObject(BASE_OBJECT *psViewer, BASE_OBJECT *psTarget)
-{
-	BOOL	structBlock;
-
-	switch (psTarget->type)
-	{
-	case OBJ_DROID:
-		structBlock = FALSE;
-//		structBlock = TRUE;
-		break;
-	default:
-		structBlock = FALSE;
-		break;
-	}
-
-	return visibleObjectBlock(psViewer,psTarget, structBlock);
-}*/
-
-/*BOOL	blockingTile(UDWORD x, UDWORD y)
-{
-	TILE	*psTile;
-
-	// get a pointer to the tile 
-	psTile = mapTile(x,y);
-
-	// Is it anything other than grass or sand? 
-	if (psTile->type != TER_GRASS && psTile->type!=TER_SAND)
-		return(TRUE);
-	else
-		return(FALSE);
-}*/
-
-//#ifdef _WIN32
-//
-//void processVisibility(BASE_OBJECT *psObj)
-//{
-//	processVis(psObj);
-//}
-//
-//#else
-//
-//
-//void processVisibility(BASE_OBJECT *psObj)
-//{
-//	static BASE_OBJECT *psTmpObj;
-//
-//	// Stack in the DCache.
-//	psTmpObj = psObj;
-//	SetSpDCache();
-//	processVis(psTmpObj);
-//	SetSpNormal();
-//}
-//
-//#endif
-//
-//
 /* Find out what can see this object */
 void processVisibility(BASE_OBJECT* psObj)
 {
-  //	DROID		*psCount;
   DROID* psDroid;
   STRUCTURE* psBuilding;
   uint32_t i, maxPower, ecmPoints;
-  //	UDWORD		currPower;
   ECM_STATS* psECMStats;
   bool prevVis[MAX_PLAYERS], currVis[MAX_PLAYERS];
-  //	SDWORD		maxSensor[MAX_PLAYERS];
   int32_t visLevel;
-  //	SDWORD		powerRatio;
   BASE_OBJECT* psViewer;
-  //	BOOL		changed;
   MESSAGE* psMessage;
   uint32_t player, ally;
 
@@ -647,12 +550,10 @@ void processVisibility(BASE_OBJECT* psObj)
       psDroid = (DROID*)psObj;
       psECMStats = &asECMStats[psDroid->asBits[COMP_ECM].nStat];
       ecmPoints = ecmPower(psECMStats, psDroid->player);
-    //if (psECMStats->power < maxPower)
       if (ecmPoints < maxPower)
         psDroid->ECMMod = maxPower;
       else
       {
-        //psDroid->ECMMod = psECMStats->power;
         psDroid->ECMMod = ecmPoints;
         maxPower = psDroid->ECMMod;
       }

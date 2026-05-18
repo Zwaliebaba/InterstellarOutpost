@@ -236,13 +236,11 @@ MESSAGE* addMessage(uint32_t msgType, bool proxPos, uint32_t player)
   if (!psMsgToAdd)
     return nullptr;
   //then add to the players' list
-  //ADD_MSG(apsMessages, psMsgToAdd, player);
   add_msg(apsMessages, psMsgToAdd, player);
 
   //initialise the message data
   psMsgToAdd->player = player;
   psMsgToAdd->pViewData = nullptr;
-  //psMsgToAdd->frameNumber = 0;
   psMsgToAdd->read = false;
 
   //add a proximity display

@@ -27,24 +27,14 @@ uint32_t NEThashFile(char* pFileName)
   }
 
   // multibyte/buff version
-  while (fread(&inBuff, sizeof(inBuff), 1, pFileHandle) == 1)				// get number of droids in force	
+  while (fread(&inBuff, sizeof(inBuff), 1, pFileHandle) == 1)				// get number of droids in force
     for (c = 0; c < 2048; c += 4)
     {
       uint32_t* val = (uint32_t*)&inBuff[c];
       hashval = hashval ^ *val;
     }
 
-#if 0 // 1 byte version
-	// xor the file with it's self.
-	while((c=getc(pFileHandle))!=EOF)
-	{
-		hashval = hashval ^ c;
-	}
-	fclose(pFileHandle);
-#endif
-
   DebugTrace("NEThashFile: Hash Complete :   *****  {}  ***** is todays magic number.\n", hashval);
-  //	DBERROR(("%d",hashval));
 
   return hashval;
 }
@@ -121,10 +111,6 @@ NETMSG* NETmanglePacket(NETMSG* msg)
 {
   NETMSG result;
   uint32_t pos = 0;
-
-#if 0
-	return msg;
-#endif
 
   if (msg->size > MaxMsgSize - NIBBLELENGTH)
   {

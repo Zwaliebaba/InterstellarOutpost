@@ -256,7 +256,6 @@ bool moveInitialize(void)
 /* Update the base speed for all movement */
 void moveUpdateBaseSpeed(void)
 {
-  //	UDWORD	totalTime=0, numFrames=0, i;
   uint32_t totalTime = 0, i;
 
   // Update the list of frame times
@@ -270,7 +269,6 @@ void moveUpdateBaseSpeed(void)
 
   // Set the base speed
   // here is the original calculation before the fract stuff
-  // baseSpeed = (totalTime * BASE_SPEED) / (GAME_TICKS_PER_SEC * BASE_FRAMES);
   baseSpeed = FRACTdiv(FRACTmul(MAKEFRACT(BASE_SPEED), MAKEFRACT(totalTime)), FRACTmul(MAKEFRACT(GAME_TICKS_PER_SEC), MAKEFRACT(BASE_FRAMES)));
 
   // Set the base turn rate
@@ -301,8 +299,6 @@ bool _moveDroidToBase(DROID* psDroid, uint32_t x, uint32_t y, bool bFormation)
     if (SendDroidMove(psDroid, x, y, bFormation) == false)
       // dont make the move since we'll recv it anyway
       return false;
-
-  //	DBPRINTF(("movedroidto (%d,%d) -> (%d,%d)\n",psDroid->x,psDroid->y,x,y);
 
 #if FORMATIONS_DISABLE
 	retVal = FPR_OK;
@@ -353,8 +349,6 @@ bool _moveDroidToBase(DROID* psDroid, uint32_t x, uint32_t y, bool bFormation)
       psNextRouteDroid = nullptr;
     }
 
-    //		DBPRINTF(("moveDroidTo: form %p id %d\n",psDroid->sMove.psFormation, psDroid->id));
-
     // leave any old formation
     if (psDroid->sMove.psFormation)
     {
@@ -393,7 +387,6 @@ bool _moveDroidToBase(DROID* psDroid, uint32_t x, uint32_t y, bool bFormation)
           formationJoin(psDroid->sMove.psFormation, (BASE_OBJECT*)psDroid);
       }
     }
-    //		DBPRINTF(("moveDroidTo: form %p id %d end\n",psDroid->sMove.psFormation, psDroid->id));
 #endif
   }
   else if (retVal == FPR_RESCHEDULE)
@@ -412,8 +405,6 @@ bool _moveDroidToBase(DROID* psDroid, uint32_t x, uint32_t y, bool bFormation)
 
       // note when the unit first tried to route
       psDroid->sMove.bumpTime = gameTime;
-
-      //			psDroid->sMove.bumpTime = gameTime + REROUTE_BASETIME + REROUTE_RNDTIME - (rand()%REROUTE_RNDTIME);
     }
   }
   else if (retVal == FPR_WAIT)
@@ -434,7 +425,6 @@ bool _moveDroidToBase(DROID* psDroid, uint32_t x, uint32_t y, bool bFormation)
   {
     psDroid->sMove.Status = MOVEINACTIVE;
     actionDroid(psDroid, DACTION_SULK);
-    //		DBPRINTF(("mdt: FALSE\n");
     return (false);
   }
 
@@ -509,33 +499,6 @@ int32_t moveDirDiff(int32_t start, int32_t end)
   return retval;
 }
 
-// initialise a droid for a shuffle move
-/*void moveShuffleInit(DROID *psDroid, SDWORD mx, SDWORD my)
-{
-	// set up the move state
-	psDroid->sMove.Status = MOVESHUFFLE;
-	psDroid->sMove.shuffleX = (SWORD)mx;
-	psDroid->sMove.shuffleY = (SWORD)my;
-	psDroid->sMove.srcX = (SDWORD)psDroid->x;
-	psDroid->sMove.srcY = (SDWORD)psDroid->y;
-	psDroid->sMove.targetX = (SDWORD)psDroid->x + mx;
-	psDroid->sMove.targetY = (SDWORD)psDroid->y + my;
-	psDroid->sMove.DestinationX = psDroid->sMove.targetX;
-	psDroid->sMove.DestinationY = psDroid->sMove.targetY;
-	psDroid->sMove.numPoints = 0;
-	psDroid->sMove.Position = 0;
-	psDroid->sMove.fx = MAKEFRACT(psDroid->x);
-	psDroid->sMove.fy = MAKEFRACT(psDroid->y);
-	psDroid->sMove.bumpTime = 0;
-	moveCalcBoundary(psDroid);
-
-	if (psDroid->sMove.psFormation != NULL)
-	{
-		formationLeave(psDroid->sMove.psFormation, (BASE_OBJECT *)psDroid);
-		psDroid->sMove.psFormation = NULL;
-	}
-}*/
-
 // Tell a droid to move out the way for a shuffle
 void moveShuffleDroid(DROID* psDroid, uint32_t shuffleStart, int32_t sx, int32_t sy)
 {
@@ -553,10 +516,6 @@ void moveShuffleDroid(DROID* psDroid, uint32_t shuffleStart, int32_t sx, int32_t
     return;
 
   shuffleMove = SHUFFLE_MOVE;
-  /*	if (vtolDroid(psDroid))
-    {
-      shuffleMove /= 4;
-    }*/
 
   // calculate the possible movement vectors
   lvx = -sy * shuffleMove / shuffleMag;
@@ -624,20 +583,13 @@ void moveShuffleDroid(DROID* psDroid, uint32_t shuffleStart, int32_t sx, int32_t
     psDroid->sMove.Status = MOVEROUTESHUFFLE;
   else
     psDroid->sMove.Status = MOVESHUFFLE;
-  //	psDroid->sMove.shuffleX = (SWORD)sx;
-  //	psDroid->sMove.shuffleY = (SWORD)sy;
   psDroid->sMove.shuffleStart = shuffleStart;
   psDroid->sMove.srcX = static_cast<int32_t>(psDroid->x);
   psDroid->sMove.srcY = static_cast<int32_t>(psDroid->y);
-  //	psDroid->sMove.targetX = (SDWORD)psDroid->x + mx;
-  //	psDroid->sMove.targetY = (SDWORD)psDroid->y + my;
   psDroid->sMove.targetX = tarX;
   psDroid->sMove.targetY = tarY;
   // setting the Destination could overwrite a MOVEROUTE's destination
   // it is not actually needed for a shuffle anyway
-  //	psDroid->sMove.DestinationX = psDroid->sMove.targetX;
-  //	psDroid->sMove.DestinationY = psDroid->sMove.targetY;
-  //	psDroid->sMove.bumpTime = 0;
   psDroid->sMove.numPoints = 0;
   psDroid->sMove.Position = 0;
   psDroid->sMove.fx = MAKEFRACT(psDroid->x);
@@ -728,23 +680,6 @@ void updateDroidOrientation(DROID* psDroid)
 }
 
 
-/* Calculate the normalised vector between a droid and a point */
-/*void moveCalcVector(DROID *psDroid, UDWORD x, UDWORD y, FRACT *pVX, FRACT *pVY)
-{
-	SDWORD	dx,dy, mag;
-	FRACT	root;
-
-	// Calc the basic vector
-	dx = (SDWORD)x - (SDWORD)psDroid->x;
-	dy = (SDWORD)y - (SDWORD)psDroid->y;
-
-	// normalise
-	mag = dx*dx + dy*dy;
-	root = fSQRT(MAKEFRACT(mag));
-	*pVX = FRACTdiv(dx, root);
-	*pVY = FRACTdiv(dy, root);
-}*/
-
 /* Turn a vector into an angle - returns a FRACT (!) */
 static FRACT vectorToAngle(FRACT vx, FRACT vy)
 {
@@ -787,8 +722,6 @@ static void moveCalcTurn(FRACT* pCurr, FRACT target, uint32_t rate)
   diff = target - *pCurr;
 
   // calculate the change in direction
-
-  //	change = FRACTmul( baseTurn, MAKEFRACT(rate) );
 
   change = (baseTurn * rate);		// constant rate so we can use a normal mult
   if (change < FRACTCONST(1, 1))
@@ -852,14 +785,9 @@ static bool moveNextTarget(DROID* psDroid)
   uint32_t srcX, srcY, tarX, tarY;
 
   // See if there is anything left in the move list
-  //	if (psDroid->sMove.MovementList[psDroid->sMove.Position].XCoordinate == -1)
   if (psDroid->sMove.Position == psDroid->sMove.numPoints)
     return false;
 
-  /*	tarX = (psDroid->sMove.MovementList[psDroid->sMove.Position].XCoordinate
-				<< TILE_SHIFT) + TILE_UNITS/2;
-	tarY = (psDroid->sMove.MovementList[psDroid->sMove.Position].YCoordinate
-				<< TILE_SHIFT) + TILE_UNITS/2;*/
   tarX = (psDroid->sMove.asPath[psDroid->sMove.Position].x << TILE_SHIFT) + TILE_UNITS / 2;
   tarY = (psDroid->sMove.asPath[psDroid->sMove.Position].y << TILE_SHIFT) + TILE_UNITS / 2;
   if (psDroid->sMove.Position == 0)
@@ -897,10 +825,6 @@ static void movePeekNextTarget(DROID* psDroid, int32_t* pX, int32_t* pY)
   }
   else
   {
-    /*		*pX = (psDroid->sMove.MovementList[psDroid->sMove.Position].XCoordinate
-              << TILE_SHIFT) + TILE_UNITS/2;
-        *pY = (psDroid->sMove.MovementList[psDroid->sMove.Position].YCoordinate
-              << TILE_SHIFT) + TILE_UNITS/2;*/
     *pX = (psDroid->sMove.asPath[psDroid->sMove.Position].x << TILE_SHIFT) + TILE_UNITS / 2;
     *pY = (psDroid->sMove.asPath[psDroid->sMove.Position].y << TILE_SHIFT) + TILE_UNITS / 2;
   }
@@ -958,82 +882,6 @@ static int32_t moveObjRadius(BASE_OBJECT* psObj)
 
   return radius;
 }
-
-// Find any object in the naybors list that the droid has hit
-/*BOOL moveFindObstacle(DROID *psDroid, FRACT mx, FRACT my, BASE_OBJECT **ppsObst)
-{
-	SDWORD		i, droidR, rad, radSq;
-	SDWORD		objR;
-	FRACT		xdiff,ydiff, distSq;
-	NAYBOR_INFO	*psInfo;
-	SDWORD		distSq1;
-#ifndef _WIN32
-	SDWORD		x1,y1;
-#endif
-
-	droidR = moveObjRadius((BASE_OBJECT *)psDroid);
-
-	droidGetNaybors(psDroid);
-
-	for(i=0; i<(SDWORD)numNaybors; i++)
-	{
-		psInfo = asDroidNaybors + i;
-		if (psInfo->psObj->type == OBJ_DROID &&
-			((DROID *)psInfo->psObj)->droidType != DROID_PERSON)
-		{
-			// ignore droids
-			continue;
-		}
-		objR = moveObjRadius(psInfo->psObj);
-		rad = droidR + objR;
-		radSq = rad*rad;
-
-		xdiff = MAKEFRACT(psDroid->x) + mx - MAKEFRACT(psInfo->psObj->x);
-		ydiff = MAKEFRACT(psDroid->y) + my - MAKEFRACT(psInfo->psObj->y);
-#ifdef _WIN32
-
-		distSq = FRACTmul(xdiff,xdiff) + FRACTmul(ydiff,ydiff);
-		distSq1 = MAKEINT(distSq);
-#else
-		x1 = MAKEINT (xdiff);
-		y1 = MAKEINT (ydiff);
-		distSq1 = (x1*x1)+(y1*y1);
-#endif
-
-		if (radSq > (distSq1))
-		{
-			if ((psDroid->droidType != DROID_PERSON) &&
-				(psInfo->psObj->type == OBJ_DROID) &&
-				((DROID *)psInfo->psObj)->droidType == DROID_PERSON &&
-				psDroid->player != psInfo->psObj->player)
-			{	// run over a bloke - kill him
-
-				destroyDroid((DROID*)psInfo->psObj);
-				continue;
-			}
-			else
-			{
-				*ppsObst = psInfo->psObj;
-				// note the bump time and position if necessary
-				if (psDroid->sMove.bumpTime == 0)
-				{
-					psDroid->sMove.bumpTime = gameTime;
-					psDroid->sMove.bumpX = psDroid->x;
-					psDroid->sMove.bumpY = psDroid->y;
-					psDroid->sMove.bumpDir = (SDWORD)psDroid->direction;
-				}
-				return TRUE;
-			}
-		}
-		else if (psInfo->distSqr > OBJ_MAXRADIUS*OBJ_MAXRADIUS)
-		{
-			// object is too far away to be hit
-			break;
-		}
-	}
-
-	return FALSE;
-}*/
 
 // see if a Droid has run over a person
 void moveCheckSquished(DROID* psDroid, FRACT mx, FRACT my)
@@ -1155,41 +1003,6 @@ bool moveObjOnTarget(DROID* psDroid, BASE_OBJECT* psObst)
     return true;
 
   return false;
-
-  /*	SDWORD	absX, absY;
-  SDWORD	tarX, tarY, tarMag;
-  SDWORD	obstX, obstY, obstMag;
-  FRACT	distRatio, dot;
-
-  // Calculate the vectors to the target and obstruction
-  tarX = (SDWORD)psDroid->x - psDroid->sMove.targetX;
-  tarY = (SDWORD)psDroid->y - psDroid->sMove.targetY;
-  absX = labs(tarX); absY = labs(tarY);
-  tarMag = absX > absY ? absX + absY/2 : absY + absX/2;
-  obstX = (SDWORD)psDroid->x - (SDWORD)psObst->x;
-  obstY = (SDWORD)psDroid->y - (SDWORD)psObst->y;
-  absX = labs(obstX); absY = labs(obstY);
-  obstMag = absX > absY ? absX + absY/2 : absY + absX/2;
-
-  // If the difference in distance is too big, obstruction cannot be
-  // on target
-  distRatio = FRACTdiv(MAKEFRACT(obstMag), MAKEFRACT(tarMag));
-  if (distRatio < BLOCK_MINRATIO || distRatio > BLOCK_MAXRATIO)
-  {
-    return FALSE;
-  }
-
-  // Do the dot product to see if the vectors are the same direction
-  dot = FRACTmul(FRACTdiv(MAKEFRACT(tarX), MAKEFRACT(tarMag)),
-           FRACTdiv(MAKEFRACT(obstX), MAKEFRACT(obstMag))) +
-      FRACTmul(FRACTdiv(MAKEFRACT(tarY), MAKEFRACT(tarMag)),
-           FRACTdiv(MAKEFRACT(obstY), MAKEFRACT(obstMag)));
-  if (dot > BLOCK_DOTVAL)
-  {
-    return TRUE;
-  }
-
-  return FALSE;*/
 }
 
 // Calculate the actual movement to slide around 
@@ -1281,82 +1094,6 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, int32_t tarDi
   // is the new tile blocking?
   if (fpathBlockingTile(ntx, nty))
     blocked = true;
-
-  // now test ahead of the droid
-  /*	if (!blocked)
-    {
-      rad = MKF(moveObjRadius((BASE_OBJECT *)psDroid));
-      mag = fSQRT(mx*mx + my*my);
-  
-      if (mag==0)
-      {
-        *pmx = MKF(0);
-        *pmy = MKF(0);
-        return;
-      }
-  
-      radx = (rad * mx) / mag;
-      rady = (rad * my) / mag;
-  
-      nx = psDroid->sMove.fx + radx;
-      ny = psDroid->sMove.fy + rady;
-      tx = MAKEINT(nx) >> TILE_SHIFT;
-      ty = MAKEINT(ny) >> TILE_SHIFT;
-      nx += mx;
-      ny += my;
-      ntx = MAKEINT(nx) >> TILE_SHIFT;
-      nty = MAKEINT(ny) >> TILE_SHIFT;
-  
-      // is the new tile blocking?
-      if (fpathBlockingTile(ntx,nty))
-      {
-        blocked = TRUE;
-      }
-    }
-  
-    // now test one side of the droid
-    if (!blocked)
-    {
-      nx = psDroid->sMove.fx - rady;
-      ny = psDroid->sMove.fy + radx;
-      tx = MAKEINT(nx) >> TILE_SHIFT;
-      ty = MAKEINT(ny) >> TILE_SHIFT;
-      nx += mx;
-      ny += my;
-      ntx = MAKEINT(nx) >> TILE_SHIFT;
-      nty = MAKEINT(ny) >> TILE_SHIFT;
-  
-      // is the new tile blocking?
-      if (fpathBlockingTile(ntx,nty))
-      {
-        blocked = TRUE;
-        temp = radx;
-        radx = -rady;
-        rady = radx;
-      }
-    }
-  
-    // now test the other side of the droid
-    if (!blocked)
-    {
-      nx = psDroid->sMove.fx + rady;
-      ny = psDroid->sMove.fy - radx;
-      tx = MAKEINT(nx) >> TILE_SHIFT;
-      ty = MAKEINT(ny) >> TILE_SHIFT;
-      nx += mx;
-      ny += my;
-      ntx = MAKEINT(nx) >> TILE_SHIFT;
-      nty = MAKEINT(ny) >> TILE_SHIFT;
-  
-      // is the new tile blocking?
-      if (fpathBlockingTile(ntx,nty))
-      {
-        blocked = TRUE;
-        temp = radx;
-        radx = rady;
-        rady = -radx;
-      }
-    }*/
 
   blkCX = (ntx << TILE_SHIFT) + TILE_UNITS / 2;
   blkCY = (nty << TILE_SHIFT) + TILE_UNITS / 2;
@@ -1506,12 +1243,6 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, int32_t tarDi
     jumpy = static_cast<int32_t>(psDroid->y);
     bJumped = false;
 
-    /*		jumpx = MAKEINT(nx - mx);
-        jumpy = MAKEINT(ny - my);
-        intx = jumpx & TILE_MASK;
-        inty = jumpy & TILE_MASK;
-        bJumped = FALSE;*/
-
     if (intx < TILE_UNITS / 2)
     {
       if (inty < TILE_UNITS / 2)
@@ -1595,6 +1326,7 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, int32_t tarDi
     }
   }
 
+
   slideDir = MKI(vectorToAngle(*pmx,*pmy));
   if (ntx != tx)
   {
@@ -1617,9 +1349,6 @@ void moveCalcBlockingSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy, int32_t tarDi
 #ifdef _DEBUG
   nx = psDroid->sMove.fx + *pmx;
   ny = psDroid->sMove.fy + *pmy;
-
-  //	ASSERT_TEXT(slide || (!fpathBlockingTile(MAKEINT(nx)>>TILE_SHIFT, MAKEINT(ny)>>TILE_SHIFT)),
-  //		"moveCalcBlockingSlide: slid onto a blocking tile"));
 #endif
 }
 
@@ -1685,7 +1414,6 @@ void moveCalcDroidSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy)
         psObst = nullptr;
         break;
       }
-      //				if (((DROID *)psInfo->psObj)->sMove.Status == MOVEINACTIVE)
       psObst = psInfo->psObj;
 
       // note the bump time and position if necessary
@@ -1702,8 +1430,7 @@ void moveCalcDroidSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy)
         psDroid->sMove.lastBump = static_cast<uint16_t>(gameTime - psDroid->sMove.bumpTime);
 
       // tell inactive droids to get out the way
-      if ((psObst->type == OBJ_DROID) && aiCheckAlliances(psObst->player, psDroid->player) && ((((DROID*)psObst)->sMove.Status == MOVEINACTIVE) || (((
-        DROID*)psObst)->sMove.Status == MOVEROUTE)))
+      if ((psObst->type == OBJ_DROID) && aiCheckAlliances(psObst->player, psDroid->player) && ((((DROID*)psObst)->sMove.Status == MOVEINACTIVE) || (((DROID*)psObst)->sMove.Status == MOVEROUTE)))
       {
         if (psDroid->sMove.Status == MOVESHUFFLE)
           moveShuffleDroid((DROID*)psObst, psDroid->sMove.shuffleStart, psDroid->sMove.targetX - static_cast<int32_t>(psDroid->x),
@@ -1723,113 +1450,6 @@ void moveCalcDroidSlide(DROID* psDroid, FRACT* pmx, FRACT* pmy)
     moveCalcSlideVector(psDroid, psObst->x, psObst->y, pmx, pmy);
 }
 
-// Get the movement vector for an object
-/*void moveGetObstMove(BASE_OBJECT *psObj, FRACT *pX, FRACT *pY)
-{
-	switch (psObj->type)
-	{
-	case OBJ_DROID:
-		if (((DROID *)psObj)->sMove.Status == MOVEPOINTTOPOINT)
-		{
-			*pX=((DROID *)psObj)->sMove.dx;
-			*pY=((DROID *)psObj)->sMove.dy;
-		}
-		else
-		{
-			*pX=(FRACT)0;
-			*pY=(FRACT)0;
-		}
-		break;
-	case OBJ_STRUCTURE:
-		*pX=(FRACT)0;
-		*pY=(FRACT)0;
-		break;
-	case OBJ_FEATURE:
-		*pX=(FRACT)0;
-		*pY=(FRACT)0;
-		break;
-	default:
-		ASSERT_TEXT(FALSE,"moveGetObstMove: unknown object type"));
-		*pX = (FRACT)0;
-		*pY = (FRACT)0;
-		break;
-	}
-}*/
-
-// Get a charged particle vector from an object
-/*BOOL moveGetObstVector(DROID *psDroid, BASE_OBJECT *psObj, FRACT *pX, FRACT *pY)
-{
-	SDWORD		xdiff,ydiff, absX,absY, mag;
-	FRACT		normX,normY;
-	FRACT		mx,my;//, omx,omy;
-	FRACT		avoidX, avoidY, resMag;
-//	SDWORD		obstRad, obstBound, obstRange;
-
-	xdiff = (SDWORD)psDroid->x - (SDWORD)psObj->x;
-	ydiff = (SDWORD)psDroid->y - (SDWORD)psObj->y;
-	mx = psDroid->sMove.dx;
-	my = psDroid->sMove.dy;
-
-	if (xdiff* (*pX) + ydiff* (*pY) >= 0 ||
-		moveObjOnTarget(psDroid,psObj))
-	{
-		return FALSE;
-	}
-//	moveGetObstMove(psObj, &omx,&omy);
-//	obstRad = moveObjRadius(psObj);
-//	obstBound = 3 * obstRad;
-//	obstRange = obstBound - obstRad;
-
-	// Calculate the normalised vector from the obstacle to the droid
-	absX = labs(xdiff);
-	absY = labs(ydiff);
-	mag = absX > absY ? absX + absY/2 : absY + absX/2;
-	normX = FRACTdiv(MAKEFRACT(xdiff), MAKEFRACT(mag));
-	normY = FRACTdiv(MAKEFRACT(ydiff), MAKEFRACT(mag));
-	DBP3(("mag %d\n", mag));
-	
-	// Create the avoid vector
-	if (FRACTmul(*pX, normY) + FRACTmul(*pY,-normX) < 0)
-	{
-		DBP3(("First perp\n"));
-		avoidX = -normY;
-		avoidY = normX;
-	}
-	else
-	{
-		DBP3(("Second perp\n"));
-		avoidX = normY;
-		avoidY = -normX;
-	}
-
-
-//	if (mag > obstBound)
-//	{
-//		DBP3(("mag > obstBound\n"));
-		*pX = *pX * (float)mag / AVOID_DIST + 
-			  avoidX * (AVOID_DIST - (float)mag)/AVOID_DIST;
-		*pY = *pY * (float)mag / AVOID_DIST + 
-			  avoidY * (AVOID_DIST - (float)mag)/AVOID_DIST;
-
-		resMag = FRACTmul(*pX, *pX) + FRACTmul(*pY,*pY);
-		resMag = fSQRT(resMag);
-		*pX = FRACTdiv((*pX),resMag);
-		*pY = FRACTdiv((*pY),resMag);
-//	}
-//	else
-//	{
-//		DBP3(("mag < obstBound\n"));
-//		*pX = *pX * (float)mag / AVOID_DIST + 
-//			  normX * (float)(obstBound - mag)/obstRange +
-//			  avoidX * (mag - obstRad)/obstBound;
-//		*pY = *pY * (float)mag / AVOID_DIST + 
-//			  normY * (float)(obstBound - mag)/obstRange +
-//			  avoidY * (mag - obstRad)/obstBound;
-//	}
-
-	return TRUE;
-}*/
-
 // Get the distance to a tile if it is on the map
 bool moveGetTileObst(int32_t cx, int32_t cy, int32_t ox, int32_t oy, int32_t* pDist)
 {
@@ -1838,7 +1458,6 @@ bool moveGetTileObst(int32_t cx, int32_t cy, int32_t ox, int32_t oy, int32_t* pD
   if ((cx + ox < 0) || (cx + ox >= static_cast<int32_t>(mapWidth)) || (cy + oy < 0) || (cy + oy >= static_cast<int32_t>(mapHeight)))
     return false;
 
-  //	if (TERRAIN_TYPE(mapTile(cx+ox, cy+oy)) != TER_CLIFFFACE)
   if (!fpathBlockingTile(cx + ox, cy + oy))
     return false;
 
@@ -1939,8 +1558,6 @@ void moveGetObstVector2(DROID* psDroid, FRACT* pX, FRACT* pY)
 
   if (size != 0)
   {
-    /*		normX = FRACTdiv(normX, MAKEFRACT(size));
-        normY = FRACTdiv(normY, MAKEFRACT(size));*/
     resMag = fSQRT(FRACTmul(normX,normX) + FRACTmul(normY,normY));
 
     {
@@ -2236,43 +1853,6 @@ void moveGetObstVector4(DROID* psDroid, FRACT* pX, FRACT* pY)
   }
 }
 
-/*void moveUpdateRepulsiveVector( FRACT fVObstX, FRACT fVObstY, FRACT fVTarX, FRACT fVTarY,
-					FRACT *pfVRepX, FRACT *pfVRepY, FRACT *pfDistTot )
-{
-	FRACT	fDistObjSq, fDistObj, fDistTar;
-	FRACT	fDot, fCos, fCross, fAngle, fScale;
-
-	fDistTar   = fSQRT( Fmul( fVTarX, fVTarX ) + Fmul( fVTarY, fVTarY ) );
-
-	fDistObjSq = Fmul( fVObstX, fVObstX ) + Fmul( fVObstY, fVObstY );
-	fDistObj   = fSQRT( fDistObjSq );
-
-	fDot = Fmul(fVObstX,fVTarX) + Fmul(fVObstY,fVTarY);
-	fCos = Fdiv( fDot, Fmul( fDistTar, fDistObj ) );
-	fAngle = trigInvCos( fCos );
-
-	// scale by angle to obstacle (zero repulsion for objects directly behind)
-	fScale = Fdiv((MKF(180) - fAngle), MKF(180));
-
-	// scale by distance to obstacle squared
-	fScale = Fdiv( fScale, fDistObjSq );
-
-	// decide which avoidance perpendicular to use
-	fCross = FRACTmul(fVTarX, fVObstY) + FRACTmul(fVTarY,-fVObstX);
-	if ( fCross < 0 )
-	{
-		*pfVRepX += Fmul( -fVObstY, fScale );
-		*pfVRepY += Fmul(  fVObstX, fScale );
-	}
-	else
-	{
-		*pfVRepX += Fmul(  fVObstY, fScale );
-		*pfVRepY += Fmul( -fVObstX, fScale );
-	}
-
-	*pfDistTot += fDistObjSq;
-}*/
-
 void moveUpdateRepulsiveVector(FRACT fVObstX, FRACT fVObstY, FRACT fVTarX, FRACT fVTarY, FRACT* pfVRepX, FRACT* pfVRepY, FRACT* pfDistTot)
 {
   FRACT fDistObjSq, fDistObj;
@@ -2341,23 +1921,6 @@ void moveGetObstVector5(DROID* psDroid, FRACT* pX, FRACT* pY)
 
       fDx = MKF(xdiff);
       fDy = MKF(ydiff);
-
-      /* stop droids shagging an inactive droid which is
-       * sitting on their target */
-      /*			if ( psObj->type == OBJ_STRUCTURE || psObj->type == OBJ_FEATURE ||
-               (psObj->type == OBJ_DROID &&
-                ((DROID *) psObj)->sMove.Status == MOVEINACTIVE) )
-            {
-              SDWORD	iDx = (SDWORD)psObj->x - psDroid->sMove.targetX,
-                  iDy = (SDWORD)psObj->y - psDroid->sMove.targetY,
-                  iRad = moveObjRadius(psObj)*2;
-      
-              if ( iDx*iDx + iDy*iDy < iRad*iRad )
-              {
-                moveStopDroid( psDroid );
-                return;
-              }
-            }*/
 
       moveUpdateRepulsiveVector(fDx, fDy, *pX, *pY, &dirX, &dirY, &fDistTot);
 
@@ -2633,13 +2196,6 @@ int32_t moveCalcDroidSpeed(DROID* psDroid)
   mapY = psDroid->y >> TILE_SHIFT;
   speed = static_cast<int32_t>(calcDroidSpeed(psDroid->baseSpeed, TERRAIN_TYPE(mapTile(mapX,mapY)), psDroid->asBits[COMP_PROPULSION].nStat));
 
-
-  /*	if ( vtolDroid(psDroid) &&
-       ((asBodyStats + psDroid->asBits[COMP_BODY].nStat)->size == SIZE_HEAVY) )
-    {
-      speed /= 2;
-    }*/
-
   pitch = psDroid->pitch;
   if (pitch > MAX_SPEED_PITCH)
     pitch = MAX_SPEED_PITCH;
@@ -2648,17 +2204,12 @@ int32_t moveCalcDroidSpeed(DROID* psDroid)
   // now offset the speed for the slope of the droid
   speed = (MAX_SPEED_PITCH - pitch) * speed / MAX_SPEED_PITCH;
 
-  //#ifdef PSX
-  //	pitch=0;		// hack for the demo
-  //#endif
-
   // slow down damaged droids
   damLevel = PERCENT(psDroid->body, psDroid->originalBody);
   if (damLevel < HEAVY_DAMAGE_LEVEL)
     speed = 2 * speed / 3;
 
   // stop droids that have just fired a no fire while moving weapon
-  //if (psDroid->numWeaps > 0 && psDroid->asWeaps[0].lastFired + FOM_MOVEPAUSE > gameTime)
   if (psDroid->asWeaps[0].nStat > 0 && psDroid->asWeaps[0].lastFired + FOM_MOVEPAUSE > gameTime)
   {
     psWStats = &asWeaponStats[psDroid->asWeaps[0].nStat];
@@ -2678,20 +2229,6 @@ int32_t moveCalcDroidSpeed(DROID* psDroid)
   // slow down shuffling VTOLs
   if (vtolDroid(psDroid) && (psDroid->sMove.Status == MOVESHUFFLE) && (speed > MIN_END_SPEED))
     speed = MIN_END_SPEED;
-
-  //	/* adjust speed for formation */
-  //	if ( moveFormationSpeedLimitingOn() &&
-  //		 psDroid->sMove.psFormation &&
-  //		 speed > (SDWORD)psDroid->sMove.psFormation->iSpeed )
-  //	{
-  //		speed = psDroid->sMove.psFormation->iSpeed;
-  //	}
-
-  //#if(1)
-  //	if(psDroid->selected) {
-  //		printf("%d : %d : %d\n",driveGetSpeed(),psDroid->baseSpeed,speed);
-  //	}
-  //#endif
 
   return speed;
 }
@@ -2877,44 +2414,7 @@ void moveUpdateDroidPos(DROID* psDroid, FRACT dx, FRACT dy)
 
   psDroid->sMove.fx += dx;
   psDroid->sMove.fy += dy;
-  //	psDroid->sMove.dx = dx;
-  //	psDroid->sMove.dy = dy;
 
-  //#ifdef PSX
-  //	psDroid->x = (UDWORD)MAKEINT(psDroid->sMove.fx);
-  //	psDroid->y = (UDWORD)MAKEINT(psDroid->sMove.fy);
-  //
-  //	if ( psDroid->x > 0x80000000)
-  //	{
-  //		DBPRINTF(("Droid off edge of map ... fixing (a)\n"));
-  //		psDroid->x=1;
-  //	} 
-  //	else
-  //	{
-  //		if ( psDroid->x > mapWidth*TILE_UNITS )
-  //		{
-  //			DBPRINTF(("Droid off edge of map ... fixing (b)\n"));
-  //			psDroid->x= mapWidth*TILE_UNITS-1;
-  //			
-  //		}
-  //	}
-  //
-  //
-  //	if ( psDroid->y > 0x80000000)
-  //	{
-  //		DBPRINTF(("Droid off edge of map ... fixing (c)\n"));
-  //		psDroid->y=1;
-  //	} 
-  //	else
-  //	{
-  //		if ( psDroid->y > mapHeight*TILE_UNITS )
-  //		{
-  //			DBPRINTF(("Droid off edge of map ... fixing (d)\n"));
-  //			psDroid->y= mapHeight*TILE_UNITS-1;
-  //			
-  //		}
-  //	}
-  //#else
   iX = MAKEINT(psDroid->sMove.fx);
   iY = MAKEINT(psDroid->sMove.fy);
 

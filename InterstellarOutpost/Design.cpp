@@ -308,8 +308,7 @@ static void intSetBodyPoints(DROID_TEMPLATE* psTemplate);
 /* Sets the Body Points shadow Bar for the current Template with new stat*/
 static void intSetTemplateBodyShadowStats(COMP_BASE_STATS* psStats);
 /* Return the location of a COMP_BASE_STATS */
-//static LOC intGetLocation(COMP_BASE_STATS *psStats);
-/*Function to set the shadow bars for all the stats when the mouse is over 
+/*Function to set the shadow bars for all the stats when the mouse is over
 the Template buttons*/
 static void runTemplateShadowStats(uint32_t id);
 
@@ -323,10 +322,6 @@ static uint16_t weaponROF(WEAPON_STATS* psStat);
 bool saveTemplate(void);
 
 void desCreateDefaultTemplate(void);
-
-//extern iIMDShape *CurrentStatsTemplate;
-//extern iIMDShape *CurrentStatsShape;
-//extern SWORD CurrentStatsIndex;
 
 uint32_t ViewRotation = 0;
 iIMDShape* ViewShape = nullptr;
@@ -602,7 +597,6 @@ bool _intAddDesign(bool bShowCentreScreen)
   sLabInit.y = DES_CLICKBARY - DES_CLICKBARHEIGHT / 3;
   sLabInit.width = DES_CLICKBARNAMEWIDTH;
   sLabInit.height = DES_CLICKBARHEIGHT;
-  //	sLabInit.pText = "Armour against Kinetic weapons";
   sLabInit.pTip = strresGetString(psStringRes, STR_DES_ARMOUR_KIN);
   sLabInit.FontID = WFont;
   sLabInit.pDisplay = intDisplayImage;
@@ -612,7 +606,6 @@ bool _intAddDesign(bool bShowCentreScreen)
     return true;
   sLabInit.id = IDDES_BODYARMOURHLAB;
   sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
-  //	sLabInit.pText = "Armour against Heat weapons";
   sLabInit.pTip = strresGetString(psStringRes, STR_DES_ARMOUR_HEAT);
   sLabInit.pDisplay = intDisplayImage;
   sLabInit.pUserData = (void*)IMAGE_DES_ARMOUR_KINETIC;//IMAGE_DES_ARMOUR_EXPLOSIVE;
@@ -737,7 +730,6 @@ void desSetupDesignTemplates(void)
      */
     if (psTempl->droidType != DROID_TRANSPORTER && psTempl->droidType != DROID_CYBORG && psTempl->droidType != DROID_CYBORG_SUPER && psTempl->
       droidType != DROID_CYBORG_CONSTRUCT && psTempl->droidType != DROID_CYBORG_REPAIR &&
-      //			 psTempl->droidType != DROID_COMMAND     &&
       psTempl->droidType != DROID_PERSON)
     {
       apsTemplateList[i] = psTempl;
@@ -983,7 +975,6 @@ static void intSetDesignMode(DES_COMPMODE newCompMode)
                                             sizeof(WEAPON_STATS)));
         weaponIndex = (sCurrDesign.numWeaps > 0) ? sCurrDesign.asWeaps[0] : 0;
         intAddComponentButtons((COMP_BASE_STATS*)asWeaponStats.data(), sizeof(WEAPON_STATS), apCompLists[selectedPlayer][COMP_WEAPON],
-                               //NumWeapons, weaponIndex,TAB_USEMINOR);
                                numWeaponStats, weaponIndex,TAB_USEMAJOR);
         intAddSystemButtons(IDES_TURRET);
         widgSetButtonState(psWScreen, IDDES_SYSTEMFORM, WBUT_LOCK);
@@ -991,7 +982,6 @@ static void intSetDesignMode(DES_COMPMODE newCompMode)
       case IDES_BODY:
         intAddComponentForm(intNumAvailable(apCompLists[selectedPlayer][COMP_BODY], numBodyStats, (COMP_BASE_STATS*)asBodyStats.data(), sizeof(BODY_STATS)));
         intAddComponentButtons((COMP_BASE_STATS*)asBodyStats.data(), sizeof(BODY_STATS), apCompLists[selectedPlayer][COMP_BODY],
-                               //NumComponents, sCurrDesign.asParts[COMP_BODY],TAB_USEMAJOR);
                                numBodyStats, sCurrDesign.asParts[COMP_BODY],TAB_USEMAJOR);
         widgSetButtonState(psWScreen, IDDES_BODYFORM, WBUT_LOCK);
         break;
@@ -999,7 +989,6 @@ static void intSetDesignMode(DES_COMPMODE newCompMode)
         intAddComponentForm(intNumAvailable(apCompLists[selectedPlayer][COMP_PROPULSION], numPropulsionStats, (COMP_BASE_STATS*)asPropulsionStats.data(),
                                             sizeof(PROPULSION_STATS)));
         intAddComponentButtons((COMP_BASE_STATS*)asPropulsionStats.data(), sizeof(PROPULSION_STATS), apCompLists[selectedPlayer][COMP_PROPULSION],
-                               //NumComponents, sCurrDesign.asParts[COMP_PROPULSION],TAB_USEMAJOR);
                                numPropulsionStats, sCurrDesign.asParts[COMP_PROPULSION], TAB_USEMAJOR);
         widgSetButtonState(psWScreen, IDDES_PROPFORM, WBUT_LOCK);
         break;
@@ -1272,7 +1261,6 @@ static bool _intSetSystemForm(COMP_BASE_STATS* psStats)
       return false;
     sLabInit.id = IDDES_SENSORPOWERLAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
-    //		sLabInit.pText = " Sensor Power";
     sLabInit.pTip = strresGetString(psStringRes, STR_DES_SENSOR_POWER);
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_POWER;
@@ -1280,20 +1268,11 @@ static bool _intSetSystemForm(COMP_BASE_STATS* psStats)
       return false;
     sLabInit.id = IDDES_SENSORWEIGHTLAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
-    //		sLabInit.pText = "Weight";
     sLabInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_WEIGHT;
     if (!widgAddLabel(psWScreen, &sLabInit))
       return false;
-
-    //		/* Add the title label */
-    //		sTitleInit.id = IDDES_SYSTEMLAB;
-    //		sTitleInit.pText = "Sensor";
-    //		if (!widgAddLabel(psWScreen, &sTitleInit))
-    //		{
-    //			return FALSE;
-    //		}
   }
   else if (psStats->ref >= REF_ECM_START && psStats->ref < REF_ECM_START + REF_RANGE)
   {
@@ -1312,7 +1291,6 @@ static bool _intSetSystemForm(COMP_BASE_STATS* psStats)
 
     /* Add the labels */
     sLabInit.id = IDDES_ECMPOWERLAB;
-    //		sLabInit.pText = "ECM Power";
     sLabInit.pTip = strresGetString(psStringRes, STR_DES_ECM_POWER);
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_POWER;
@@ -1320,20 +1298,11 @@ static bool _intSetSystemForm(COMP_BASE_STATS* psStats)
       return false;
     sLabInit.id = IDDES_ECMWEIGHTLAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
-    //		sLabInit.pText = "Weight";
     sLabInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_WEIGHT;
     if (!widgAddLabel(psWScreen, &sLabInit))
       return false;
-
-    //		/* Add the title label */
-    //		sTitleInit.id = IDDES_SYSTEMLAB;
-    //		sTitleInit.pText = "ECM";
-    //		if (!widgAddLabel(psWScreen, &sTitleInit))
-    //		{
-    //			return FALSE;
-    //		}
   }
   else if (psStats->ref >= REF_CONSTRUCT_START && psStats->ref < REF_CONSTRUCT_START + REF_RANGE)
   {
@@ -1366,14 +1335,6 @@ static bool _intSetSystemForm(COMP_BASE_STATS* psStats)
     sLabInit.pUserData = (void*)IMAGE_DES_WEIGHT;
     if (!widgAddLabel(psWScreen, &sLabInit))
       return false;
-
-    //		/* Add the title label */
-    //		sTitleInit.id = IDDES_SYSTEMLAB;
-    //		sTitleInit.pText = "Constructor";
-    //		if (!widgAddLabel(psWScreen, &sTitleInit))
-    //		{
-    //			return FALSE;
-    //		}
   }
   else if (psStats->ref >= REF_REPAIR_START && psStats->ref < REF_REPAIR_START + REF_RANGE)
   {
@@ -1438,7 +1399,6 @@ static bool _intSetSystemForm(COMP_BASE_STATS* psStats)
 
     /* Add the labels */
     sLabInit.id = IDDES_WEAPRANGELAB;
-    //		sLabInit.pText = "Range";
     sLabInit.pTip = strresGetString(psStringRes, STR_DES_RANGE);
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_RANGE;
@@ -1446,7 +1406,6 @@ static bool _intSetSystemForm(COMP_BASE_STATS* psStats)
       return false;
     sLabInit.id = IDDES_WEAPDAMAGELAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
-    //		sLabInit.pText = "Dam";
     sLabInit.pTip = strresGetString(psStringRes, STR_DES_DAMAGE);
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_DAMAGE;
@@ -1454,7 +1413,6 @@ static bool _intSetSystemForm(COMP_BASE_STATS* psStats)
       return false;
     sLabInit.id = IDDES_WEAPROFLAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
-    //		sLabInit.pText = "ROF";
     sLabInit.pTip = strresGetString(psStringRes, STR_DES_ROF);
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_FIRERATE;
@@ -1462,27 +1420,17 @@ static bool _intSetSystemForm(COMP_BASE_STATS* psStats)
       return false;
     sLabInit.id = IDDES_WEAPWEIGHTLAB;
     sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
-    //		sLabInit.pText = "Weight";
     sLabInit.pTip = strresGetString(psStringRes, STR_DES_WEIGHT);
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_WEIGHT;
     if (!widgAddLabel(psWScreen, &sLabInit))
       return false;
 
-    //		/* Add the title label */
-    //		sTitleInit.id = IDDES_SYSTEMLAB;
-    //		sTitleInit.pText = "Weapon";
-    //		if (!widgAddLabel(psWScreen, &sTitleInit))
-    //		{
-    //			return FALSE;
-    //		}
   }
 
   // Add the correct component form
   switch (desSysMode)
   {
-    //	case IDES_COMMAND:
-    //		intSetDesignMode(IDES_BRAIN);
       break;
     case IDES_SENSOR:
     case IDES_CONSTRUCT:
@@ -1609,13 +1557,6 @@ static bool intSetPropulsionForm(PROPULSION_STATS* psStats)
       if (!widgAddLabel(psWScreen, &sLabInit))
         return false;
 
-    //		/* Add the title label */
-    //		sTitleInit.id = IDDES_PROPLAB;
-    //		sTitleInit.pText = "Air Prop";
-    //		if (!widgAddLabel(psWScreen, &sTitleInit))
-    //		{
-    //			return FALSE;
-    //		}
       break;
     case IDES_GROUND:
       /* Add the bar graphs */
@@ -1672,13 +1613,6 @@ static bool intSetPropulsionForm(PROPULSION_STATS* psStats)
       if (!widgAddLabel(psWScreen, &sLabInit))
         return false;
 
-    //		/* Add the title label */
-    //		sTitleInit.id = IDDES_PROPLAB;
-    //		sTitleInit.pText = "Grnd Prop";
-    //		if (!widgAddLabel(psWScreen, &sTitleInit))
-    //		{
-    //			return FALSE;
-    //		}
       break;
   }
 
@@ -1699,11 +1633,8 @@ static uint32_t intNumAvailable(uint8_t* aAvailable, uint32_t numEntries, COMP_B
   COMP_BASE_STATS* psCurrStats = asStats;
   for (uint32_t i = 0; i < numEntries; i++)
   {
-    /*all components have a flag which indicates whether they can be seen 
+    /*all components have a flag which indicates whether they can be seen
     in design screen now so don't need to check for default location*/
-    //if ((aAvailable[i] & AVAILABLE) &&
-    //	intGetLocation(psCurrStats) != LOC_DEFAULT)
-
     if (psCurrStats->design && (aAvailable[i] & AVAILABLE))
       numButtons++;
 
@@ -1868,8 +1799,6 @@ static bool intAddComponentButtons(COMP_BASE_STATS* psStats, uint32_t size, uint
   {
     /* If we are out of space in the list - stop */
     if (numComponent >= maxComponents)
-      //ASSERT_TEXT(FALSE,
-      //	"intAddComponentButtons: Too many components for the list"));
       break;
 
     /* Skip unavailable entries and non-design ones*/
@@ -1986,28 +1915,6 @@ static bool intAddComponentButtons(COMP_BASE_STATS* psStats, uint32_t size, uint
 
   return true;
 }
-
-/* Return the location of a COMP_BASE_STATS */
-/*static LOC intGetLocation(COMP_BASE_STATS *psStats)
-{
-  switch (statType(psStats->ref))
-  {
-  case COMP_SENSOR:
-    return ((SENSOR_STATS *)psStats)->location;
-    break;
-  case COMP_ECM:
-    return ((ECM_STATS *)psStats)->location;
-    break;
-  case COMP_REPAIRUNIT:
-    return ((REPAIR_STATS *)psStats)->location;
-    break;
-  }
-
-  // Nothing else has a location, so return Turret so it can be
-  // selected on the design screen.
-  //
-  return LOC_TURRET;
-}*/
 
 /* Add the component buttons to the main tab of the component form */
 static bool intAddExtraSystemButtons(uint32_t sensorIndex, uint32_t ecmIndex, uint32_t constIndex, uint32_t repairIndex, uint32_t brainIndex)
@@ -2256,10 +2163,8 @@ static void intSetSensorStats(SENSOR_STATS* psStats)
     ASSERT_TEXT((psStats->ref >= REF_SENSOR_START) && (psStats->ref < REF_SENSOR_START + REF_RANGE), "intSetSensorStats: stats ref is out of range");
 
   /* range */
-  //widgSetBarSize(psWScreen, IDDES_SENSORRANGE, psStats->range);
   widgSetBarSize(psWScreen, IDDES_SENSORRANGE, sensorRange(psStats, static_cast<uint8_t>(selectedPlayer)));
   /* power */
-  //widgSetBarSize(psWScreen, IDDES_SENSORPOWER, psStats->power);
   widgSetBarSize(psWScreen, IDDES_SENSORPOWER, sensorPower(psStats, static_cast<uint8_t>(selectedPlayer)));
   /* weight */
   widgSetBarSize(psWScreen, IDDES_SENSORWEIGHT, psStats->weight);
@@ -2274,10 +2179,8 @@ static void intSetSensorShadowStats(SENSOR_STATS* psStats)
   if (psStats)
   {
     /* range */
-    //widgSetMinorBarSize(psWScreen, IDDES_SENSORRANGE, psStats->range);
     widgSetMinorBarSize(psWScreen, IDDES_SENSORRANGE, sensorRange(psStats, static_cast<uint8_t>(selectedPlayer)));
     /* power */
-    //widgSetMinorBarSize(psWScreen, IDDES_SENSORPOWER, psStats->power);
     widgSetMinorBarSize(psWScreen, IDDES_SENSORPOWER, sensorPower(psStats, static_cast<uint8_t>(selectedPlayer)));
     /* weight */
     widgSetMinorBarSize(psWScreen, IDDES_SENSORWEIGHT, psStats->weight);
@@ -2297,7 +2200,6 @@ static void intSetECMStats(ECM_STATS* psStats)
     ASSERT_TEXT((psStats->ref >= REF_ECM_START) && (psStats->ref < REF_ECM_START + REF_RANGE), "intSetECMStats: stats ref is out of range");
 
   /* power */
-  //widgSetBarSize(psWScreen, IDDES_ECMPOWER, psStats->power);
   widgSetBarSize(psWScreen, IDDES_ECMPOWER, ecmPower(psStats, static_cast<uint8_t>(selectedPlayer)));
   /* weight */
   widgSetBarSize(psWScreen, IDDES_ECMWEIGHT, psStats->weight);
@@ -2312,7 +2214,6 @@ static void intSetECMShadowStats(ECM_STATS* psStats)
   if (psStats)
   {
     /* power */
-    //widgSetMinorBarSize(psWScreen, IDDES_ECMPOWER, psStats->power);
     widgSetMinorBarSize(psWScreen, IDDES_ECMPOWER, ecmPower(psStats, static_cast<uint8_t>(selectedPlayer)));
     /* weight */
     widgSetMinorBarSize(psWScreen, IDDES_ECMWEIGHT, psStats->weight);
@@ -2332,7 +2233,6 @@ static void intSetConstructStats(CONSTRUCT_STATS* psStats)
          );
 
   /* power */
-  //widgSetBarSize(psWScreen, IDDES_CONSTPOINTS, psStats->constructPoints);
   widgSetBarSize(psWScreen, IDDES_CONSTPOINTS, constructorPoints(psStats, static_cast<uint8_t>(selectedPlayer)));
   /* weight */
   widgSetBarSize(psWScreen, IDDES_CONSTWEIGHT, psStats->weight);
@@ -2347,7 +2247,6 @@ static void intSetConstructShadowStats(CONSTRUCT_STATS* psStats)
   if (psStats)
   {
     /* power */
-    //widgSetMinorBarSize(psWScreen, IDDES_CONSTPOINTS, psStats->constructPoints);
     widgSetMinorBarSize(psWScreen, IDDES_CONSTPOINTS, constructorPoints(psStats, static_cast<uint8_t>(selectedPlayer)));
     /* weight */
     widgSetMinorBarSize(psWScreen, IDDES_CONSTWEIGHT, psStats->weight);
@@ -2366,7 +2265,6 @@ static void intSetRepairStats(REPAIR_STATS* psStats)
     ASSERT_TEXT((psStats->ref >= REF_REPAIR_START) && (psStats->ref < REF_REPAIR_START + REF_RANGE), "intSetRepairStats: stats ref is out of range");
 
   /* power */
-  //widgSetBarSize(psWScreen, IDDES_REPAIRPOINTS, psStats->repairPoints);
   widgSetBarSize(psWScreen, IDDES_REPAIRPOINTS, repairPoints(psStats, static_cast<uint8_t>(selectedPlayer)));
   /* weight */
   widgSetBarSize(psWScreen, IDDES_REPAIRWEIGHT, psStats->weight);
@@ -2381,7 +2279,6 @@ static void intSetRepairShadowStats(REPAIR_STATS* psStats)
   if (psStats)
   {
     /* power */
-    //widgSetMinorBarSize(psWScreen, IDDES_REPAIRPOINTS, psStats->repairPoints);
     widgSetMinorBarSize(psWScreen, IDDES_REPAIRPOINTS, repairPoints(psStats, static_cast<uint8_t>(selectedPlayer)));
     /* weight */
     widgSetMinorBarSize(psWScreen, IDDES_REPAIRWEIGHT, psStats->weight);
@@ -2402,25 +2299,9 @@ static void intSetWeaponStats(WEAPON_STATS* psStats)
   /* range */
   widgSetBarSize(psWScreen, IDDES_WEAPRANGE, proj_GetLongRange(psStats, 0));
   /* rate of fire */
-  /*size = (DBAR_WEAPMAXROF - (psStats->firePause + (psStats->
-    firePause *	asWeaponUpgrade[selectedPlayer][psStats->weaponSubClass].
-    firePause)/100));*/
-  //size = DBAR_WEAPMAXROF - weaponFirePause(psStats, (uint8_t)selectedPlayer);
-  //size = weaponFirePause(psStats, (uint8_t)selectedPlayer);
   uint32_t size = weaponROF(psStats);
-  /*if (size != 0)
-  {
-    size = ONEMIN / size;
-  }*/
-  //This Hack not needed anymore!!!
-  /* Hack to set the ROF to zero for the NULL weapon */
-  /*if (psStats == asWeaponStats)
-  {
-    size = 0;
-  }*/
   widgSetBarSize(psWScreen, IDDES_WEAPROF, size);
   /* damage */
-  //widgSetBarSize(psWScreen, IDDES_WEAPDAMAGE, psStats->damage);
   widgSetBarSize(psWScreen, IDDES_WEAPDAMAGE, static_cast<uint16_t>(weaponDamage(psStats, static_cast<uint8_t>(selectedPlayer))));
   /* weight */
   widgSetBarSize(psWScreen, IDDES_WEAPWEIGHT, psStats->weight);
@@ -2437,15 +2318,8 @@ static void intSetWeaponShadowStats(WEAPON_STATS* psStats)
     /* range */
     widgSetMinorBarSize(psWScreen, IDDES_WEAPRANGE, proj_GetLongRange(psStats, 0));
     uint32_t size = weaponROF(psStats);
-    //This Hack not needed anymore!!!
-    /* Hack to set the ROF to zero for the NULL weapon */
-    /*if (psStats == asWeaponStats)
-    {
-      size = 0;
-    }*/
     widgSetMinorBarSize(psWScreen, IDDES_WEAPROF, size);
     /* damage */
-    //widgSetMinorBarSize(psWScreen, IDDES_WEAPDAMAGE, psStats->damage);
     widgSetMinorBarSize(psWScreen, IDDES_WEAPDAMAGE, static_cast<uint16_t>(weaponDamage(psStats, static_cast<uint8_t>(selectedPlayer))));
     /* weight */
     widgSetMinorBarSize(psWScreen, IDDES_WEAPWEIGHT, psStats->weight);
@@ -2469,22 +2343,9 @@ static void intSetBodyStats(BODY_STATS* psStats)
   widgSetTip(psWScreen, IDDES_BODYFORM, getStatName(psStats));
 
   /* armour */
-  //	size = WBAR_SCALE * psStats->armourValue/DBAR_BODYMAXARMOUR;
-  //do kinetic armour
-  //widgSetBarSize(psWScreen, IDDES_BODYARMOUR_K, psStats->armourValue[WC_KINETIC]);
   widgSetBarSize(psWScreen, IDDES_BODYARMOUR_K, bodyArmour(psStats, static_cast<uint8_t>(selectedPlayer), DROID_BODY_UPGRADE, WC_KINETIC));
-  //do heat armour
-  //widgSetBarSize(psWScreen, IDDES_BODYARMOUR_H, psStats->armourValue[WC_HEAT] );
   widgSetBarSize(psWScreen, IDDES_BODYARMOUR_H, bodyArmour(psStats, static_cast<uint8_t>(selectedPlayer), DROID_BODY_UPGRADE, WC_HEAT));
-  /* body points */
-  /*size = WBAR_SCALE * psStats->body/DBAR_BODYMAXPOINTS;
-  if (size > WBAR_SCALE)
-  {
-    size = WBAR_SCALE;
-  }
-  widgSetBarSize(psWScreen, IDDES_BODYPOINTS, size);*/
   /* power */
-  //widgSetBarSize(psWScreen, IDDES_BODYPOWER, psStats->powerOutput);
   widgSetBarSize(psWScreen, IDDES_BODYPOWER, bodyPower(psStats, static_cast<uint8_t>(selectedPlayer),DROID_BODY_UPGRADE));
 
   /* weight */
@@ -2534,7 +2395,6 @@ static void intSetDesignPower(DROID_TEMPLATE* psTemplate)
 /* Set the shadow bar graphs for the template power points - psStats is new hilited stats*/
 static void intSetTemplatePowerShadowStats(COMP_BASE_STATS* psStats)
 {
-  //SDWORD				Avail, Used, Total;
   DROID_TEMPLATE compTempl;
 
   if (&sCurrDesign != nullptr && psStats != nullptr)
@@ -2585,8 +2445,6 @@ static void intSetTemplatePowerShadowStats(COMP_BASE_STATS* psStats)
       case COMP_WEAPON:
         compTempl.asWeaps[0] = (WEAPON_STATS*)psStats - asWeaponStats.data();
         break;
-      //default:
-      //don't want to draw for unknown comp
     }
 
     widgSetMinorBarSize(psWScreen, IDDES_POWERBAR, calcTemplatePower(&compTempl));
@@ -2654,11 +2512,8 @@ static void intSetTemplateBodyShadowStats(COMP_BASE_STATS* psStats)
         compTempl.asParts[COMP_REPAIRUNIT] = (REPAIR_STATS*)psStats - asRepairStats.data();
         break;
       case COMP_WEAPON:
-        //			compTempl.asWeaps[COMP_WEAPON] = (WEAPON_STATS *)psStats - asWeaponStats;
         compTempl.asWeaps[0] = (WEAPON_STATS*)psStats - asWeaponStats.data();
         break;
-      //default:
-      //don't want to draw for unknown comp
     }
 
     widgSetMinorBarSize(psWScreen, IDDES_BODYPOINTS, calcTemplateBody(&compTempl, static_cast<uint8_t>(selectedPlayer)));
@@ -2715,14 +2570,10 @@ static void intSetPropulsionStats(PROPULSION_STATS* psStats)
       break;
   }
 
-  /* weight */
-  //widgSetBarSize(psWScreen, IDDES_PROPWEIGHT, psStats->weight);
-
   /* propulsion weight is a percentage of the body weight */
   if (sCurrDesign.asParts[COMP_BODY] != 0)
     weight = psStats->weight * (&asBodyStats[sCurrDesign.asParts[COMP_BODY]])->weight / 100;
   else
-    //if haven't got a body - can't calculate a value
     weight = 0;
   widgSetBarSize(psWScreen, IDDES_PROPWEIGHT, weight);
 }
@@ -2772,14 +2623,10 @@ static void intSetPropulsionShadowStats(PROPULSION_STATS* psStats)
 
   if (psStats)
   {
-    /* weight */
-    //widgSetMinorBarSize(psWScreen, IDDES_PROPWEIGHT, psStats->weight);
-
     /* propulsion weight is a percentage of the body weight */
     if (sCurrDesign.asParts[COMP_BODY] != 0)
       weight = psStats->weight * (&asBodyStats[sCurrDesign.asParts[COMP_BODY]])->weight / 100;
     else
-      //if haven't got a body - can't calculate a value
       weight = 0;
     widgSetMinorBarSize(psWScreen, IDDES_PROPWEIGHT, weight);
   }
@@ -2787,27 +2634,6 @@ static void intSetPropulsionShadowStats(PROPULSION_STATS* psStats)
   /* Reset the shadow bar */
     widgSetMinorBarSize(psWScreen, IDDES_PROPWEIGHT, 0);
 }
-
-/* Return a program for a specific order */
-/*static UDWORD intGetProgram(PROGRAM_ORDERS order)
-{
-  UDWORD		index;
-
-  for (index = 0; index < numProgramStats; index++)
-  {
-    if (asProgramStats[index].order == (UDWORD)order)
-    {
-      break;
-    }
-  }
-
-  if (index == numProgramStats)
-  {
-    return 0;
-  }
-
-  return index;
-}*/
 
 /* Check whether a droid template is valid */
 static bool intValidTemplate(DROID_TEMPLATE* psTempl)
@@ -2817,7 +2643,6 @@ static bool intValidTemplate(DROID_TEMPLATE* psTempl)
   {
     psTempl->numWeaps = 1;
     psTempl->asWeaps[0] = asBrainStats[psTempl->asParts[COMP_BRAIN]].psWeaponStat - asWeaponStats.data();
-    //			asCommandDroids[selectedPlayer][psTempl->asParts[COMP_BRAIN]].nWeapStat;
   }
 
   /* Check all the components have been set */
@@ -2854,31 +2679,6 @@ static bool intValidTemplate(DROID_TEMPLATE* psTempl)
     psTempl->asParts[COMP_REPAIRUNIT] = aDefaultRepair[selectedPlayer];
 
   psTempl->ref = REF_TEMPLATE_START;
-
-  /* Set a default program */
-  /*psTempl->numProgs = 1;
-  psTempl->droidType = droidTemplateType(psTempl);
-  switch ( psTempl->droidType )
-  {
-  case DROID_WEAPON:
-  case DROID_PERSON:
-  case DROID_CYBORG:
-  case DROID_DEFAULT:
-    psTempl->asProgs[0] = intGetProgram(ORDER_ATTACK);
-    break;
-  case DROID_SENSOR:
-    psTempl->asProgs[0] = intGetProgram(ORDER_GUARD);
-    break;
-  case DROID_ECM:
-    psTempl->asProgs[0] = intGetProgram(ORDER_GUARD);
-    break;
-  case DROID_CONSTRUCT:
-    psTempl->asProgs[0] = intGetProgram(ORDER_BUILD);
-    break;
-  case DROID_REPAIR:
-    psTempl->asProgs[0] = intGetProgram(ORDER_REPAIR);
-    break;
-  }*/
 
   /* Calculate build points */
   psTempl->buildPoints = calcTemplateBuild(psTempl);
@@ -2983,7 +2783,6 @@ void intProcessDesign(uint32_t id)
 
       /* hide body and system component buttons */
       widgHide(psWScreen, IDDES_SYSTEMBUTTON);
-      //			widgHide( psWScreen, IDDES_BODYBUTTON );
       widgHide(psWScreen, IDDES_PROPBUTTON);
 
       /* set button render routines to flash */
@@ -3010,7 +2809,6 @@ void intProcessDesign(uint32_t id)
       {
         /* Set the new template */
         memcpy(&sCurrDesign, psTempl, sizeof(DROID_TEMPLATE));
-        //strcpy( sCurrDesign.aName, aCurrName );
         strncpy(aCurrName, getTemplateName(psTempl), WIDG_MAXSTR - 1);
         /* reveal body and propulsion component buttons */
         widgReveal(psWScreen, IDDES_BODYBUTTON);
@@ -3060,7 +2858,6 @@ void intProcessDesign(uint32_t id)
     droidTemplID = id;
 
     /* Update the component form */
-    //		currCompMode = desCompMode;
     widgDelete(psWScreen, IDDES_COMPFORM);
     widgDelete(psWScreen, IDDES_RIGHTBASE);
     desCompMode = IDES_NOCOMPONENT;
@@ -3318,14 +3115,12 @@ void intProcessDesign(uint32_t id)
           case IDDES_BIN:
             /* Find the template for the current button */
             currID = IDDES_TEMPLSTART + 1;
-          //psTempPrev = NULL;
             for (i = 1; i < MAXTEMPLATES; i++)
             {
               psTempl = apsTemplateList[i];
               if (currID == droidTemplID && psTempl != &sCurrDesign)
                 break;
               currID ++;
-              //psTempPrev = psTempl;
             }
 
           /* remove template if found */
@@ -3333,18 +3128,6 @@ void intProcessDesign(uint32_t id)
             {
               if (bMultiPlayer)		//ajl. inform others of template destruction.
                 SendDestroyTemplate(psTempl);
-
-              /*CAN'T ASSUME THIS - there are some templates that don't get passed 
-            into the design screen*/
-              /* update player template list.
-            if( psTempPrev )
-            {
-              psTempPrev->psNext = psTempl->psNext;
-            }
-            else
-            {
-              apsDroidTemplates[selectedPlayer] = psTempl->psNext;
-            }*/
 
               //update player template list.
               {
@@ -3383,7 +3166,6 @@ void intProcessDesign(uint32_t id)
 
               /* Set the new template */
               memcpy(&sCurrDesign, psTempl, sizeof(DROID_TEMPLATE));
-              //strcpy( sCurrDesign.aName, aCurrName );
               strncpy(aCurrName, getTemplateName(psTempl), WIDG_MAXSTR - 1);
               intSetEditBoxTextFromTemplate(psTempl);
 
@@ -3412,10 +3194,6 @@ void intProcessDesign(uint32_t id)
             switch (droidTemplateType(&sCurrDesign))
             {
               case DROID_COMMAND:
-              /*
-            intSetDesignMode(IDES_BRAIN);
-            break;
-    */
             case DROID_SENSOR:
             case DROID_CONSTRUCT:
             case DROID_ECM:
@@ -3615,7 +3393,6 @@ void intProcessDesign(uint32_t id)
               {
                 auto Form = (W_CLICKFORM*)psWidget;
                 static uint32_t iRY = 45;
-                //	BOOL			Hilight = FALSE;
                 iVector Rotation, Position;
 
                 UNUSEDPARAMETER(pColours);
@@ -3654,7 +3431,6 @@ void intProcessDesign(uint32_t id)
 
                 Position.x = 0;
                 Position.y = -templateRadius / 4;
-                //	Position.z = templateRadius * 12;
                 Position.z = BUTTON_DEPTH;
 
                 //scale the object around the BUTTON_RADIUS so that half size objects are draw are draw 75% the size of normal objects
@@ -3855,7 +3631,6 @@ void intProcessDesign(uint32_t id)
                 DROID_TEMPLATE* psTempl = nullptr;
 
                 /* Find the template for the new button */
-                //currID = IDDES_TEMPLSTART;
                 //we're ignoring the Blank Design so start at the second button
                 uint32_t currID = IDDES_TEMPLSTART + 1;
                 for (uint32_t i = 1; i < MAXTEMPLATES; i++)
@@ -3893,18 +3668,13 @@ void intProcessDesign(uint32_t id)
                       case DROID_REPAIR:
                         psStats = (COMP_BASE_STATS*)(&asRepairStats[psTempl->asParts[COMP_REPAIRUNIT]]);
                         break;
-                      //default:
-                      //not interested in other types!
                     }
 
                   if (psStats)
                     intSetSystemShadowStats(psStats);
-                  //set the template shadow stats
-                  //intSetTemplateBodyShadowStats(psStats);
                   //haven't got a stat so just do the code required here...
                   widgSetMinorBarSize(psWScreen, IDDES_BODYPOINTS, calcTemplateBody(psTempl, static_cast<uint8_t>(selectedPlayer)));
 
-                  //intSetTemplatePowerShadowStats(psStats);
                   widgSetMinorBarSize(psWScreen, IDDES_POWERBAR, calcTemplatePower(psTempl));
                 }
               }

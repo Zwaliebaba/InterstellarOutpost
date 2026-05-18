@@ -67,12 +67,6 @@ int fogCol = 0;//start in nicks mode
 void kfsf_SelectAllSameProp(PROPULSION_TYPE propType);
 void kfsf_SelectAllSameName(char* droidName);
 void kfsf_SetSelectedDroidsState(SECONDARY_ORDER sec, SECONDARY_STATE State);
-/*	
-	KeyBind.c
-	Holds all the functions that can be mapped to a key.
-	All functions at the moment must be 'void func(void)'.
-	Alex McLean, Pumpkin Studios, EIDOS Interactive.
-*/
 
 // --------------------------------------------------------------------------
 void kf_ToggleMissionTimer(void)
@@ -269,7 +263,6 @@ void kf_FrameRate(void)
   gameStats = !gameStats;
 
   CONPRINTF(ConsoleString, (ConsoleString,"Built at %s on %s",__TIME__,__DATE__));
-  //		addConsoleMessage("Game statistics display toggled",DEFAULT_JUSTIFY);
 }
 
 // --------------------------------------------------------------------------
@@ -301,7 +294,6 @@ void kf_ShowNumObjects(void)
 void kf_ToggleRadar(void)
 {
   radarOnScreen = !radarOnScreen;
-  //		addConsoleMessage("Radar display toggled",DEFAULT_JUSTIFY);
 }
 
 // --------------------------------------------------------------------------
@@ -313,7 +305,6 @@ void kf_ToggleOutline(void)
     terrainOutline = false;
   else
     terrainOutline = true;
-  //		addConsoleMessage("Tile outline display toggled",DEFAULT_JUSTIFY);
 }
 
 // --------------------------------------------------------------------------
@@ -339,7 +330,6 @@ void kf_TogglePower(void)
 /* Recalculates the lighting values for a tile */
 void kf_RecalcLighting(void)
 {
-  //initLighting();
   initLighting(0, 0, mapWidth, mapHeight);
   addConsoleMessage("Lighting values for all tiles recalculated", DEFAULT_JUSTIFY);
 }
@@ -477,7 +467,6 @@ void kf_ToggleFogColour(void)
       break;
     case 0: default:
       Renderer::SetFogColor(0x00B08f5f);//nicks colour Arizona 
-      //Renderer::SetFogColor(0x0078684f);//(nicks colour + 404040)/2
       break;
   }
 }
@@ -491,13 +480,11 @@ void kf_ToggleFog(void)
     fogEnabled = false;
     Renderer::SetFogEnabled(false);
     Renderer::EnableFog(fogEnabled);
-    //			addConsoleMessage("Fog Off",DEFAULT_JUSTIFY);
   }
   else
   {
     fogEnabled = true;
     Renderer::EnableFog(fogEnabled);
-    //			addConsoleMessage("Fog On",DEFAULT_JUSTIFY);
   }
 }
 
@@ -506,12 +493,10 @@ void kf_ToggleFog(void)
 /* Toggles fog on/off */
 void kf_ToggleWidgets(void)
 {
-  //	 	widgetsOn = !widgetsOn;
   if (getWidgetsStatus())
     setWidgetsStatus(false);
   else
     setWidgetsStatus(true);
-  //	addConsoleMessage("Widgets display toggled",DEFAULT_JUSTIFY);
 }
 
 // --------------------------------------------------------------------------
@@ -545,7 +530,6 @@ void kf_RaiseTile(void) { raiseTile(mouseTileX, mouseTileY); }
 /* Lowers the tile under the mouse */
 void kf_LowerTile(void)
 {
-  //	lowerTile(mouseTileX,mouseTileY);
   selNextSpecifiedBuilding(REF_FACTORY);
 }
 
@@ -554,7 +538,6 @@ void kf_LowerTile(void)
 /* Quick game exit */
 void kf_SystemClose(void)
 {
-  //	ExitProcess(4);
   loopFastExit();
 }
 
@@ -697,7 +680,6 @@ void kf_SelectPlayer(void)
     selectedPlayer = 0;
   else
     selectedPlayer = playerNumber;
-  //	godMode = TRUE;
 
   if (prevPlayer == selectedPlayer)
     changeProductionPlayer(static_cast<uint8_t>(selectedPlayer));
@@ -832,7 +814,6 @@ void kf_JumpToMapMarker(void)
   if (!getRadarTrackingStatus())
   {
     KEY_CODE entry = getLastSubKey();
-    //		CONPRINTF(ConsoleString,(ConsoleString,"Restoring map position %d:%d",getMarkerX(entry),getMarkerY(entry)));
     g_player.p.x = getMarkerX(entry);
     g_player.p.z = getMarkerY(entry);
     g_player.r.y = getMarkerSpin(entry);
@@ -919,12 +900,10 @@ void kf_SeekNorth(void)
 // finish all the research for the selected player
 void kf_FinishResearch(void)
 {
-  //for (psCurr=apsStructLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
   for (STRUCTURE* psCurr : interfaceStructList())
   {
     if (psCurr->pStructureType->type == REF_RESEARCH)
     {
-      //((RESEARCH_FACILITY *)psCurr->pFunctionality)->timeStarted = 0;
       ((RESEARCH_FACILITY*)psCurr->pFunctionality)->timeStarted = gameTime + 100000;
       //set power accrued to high value so that will trigger straight away
       ((RESEARCH_FACILITY*)psCurr->pFunctionality)->powerAccrued = 10000;
@@ -933,10 +912,7 @@ void kf_FinishResearch(void)
 }
 
 // --------------------------------------------------------------------------
-//void	kf_ToggleRadarAllign( void )
 //{
-//	toggleRadarAllignment();
-//	addConsoleMessage("Radar allignment toggled",LEFT_JUSTIFY);
 //}
 
 // --------------------------------------------------------------------------
@@ -956,7 +932,6 @@ void kf_ToggleReloadBars(void)
 // --------------------------------------------------------------------------
 void kf_ChooseOptions(void)
 {
-  //	if(!widgetsOn) widgetsOn = TRUE;
   intResetScreen(true);
   setWidgetsStatus(true);
   intAddOptions();
@@ -1077,13 +1052,6 @@ void kf_ChooseCancel(void)
 {
   setKeyButtonMapping(IDRET_CANCEL);
 
-  /*
-  WIDGET *psWidg;
-  W_BUTTON *psButton;
-    psWidg = widgGetFromID(psWScreen,IDRET_CANCEL);
-    psButton = (W_BUTTON*)psWidg;
-    buttonClicked(psButton,WKEY_PRIMARY);
-    */
 }
 
 // --------------------------------------------------------------------------
@@ -1109,7 +1077,6 @@ void kf_MoveToLastMessagePos(void)
 
   if (audio_GetPreviousQueueTrackPos(&iX, &iY, &iZ))
     // Should use requestRadarTrack but the camera gets jammed so use setViewpos - GJ
-    //		requestRadarTrack( iX, iY );
     setViewPos(iX >> TILE_SHIFT, iY >> TILE_SHIFT, true);
 }
 
@@ -1168,7 +1135,6 @@ void kf_KillSelected(void)
   for (DROID* psCDroid : droidSnapshot)
   {
     if (psCDroid->selected)
-      //		  	removeDroid(psCDroid);
       destroyDroid(psCDroid);
   }
   std::vector<STRUCTURE*> structSnapshot(apsStructLists[selectedPlayer].begin(), apsStructLists[selectedPlayer].end());
@@ -1225,10 +1191,8 @@ void kf_SendTextMessage(void)
       if ((ch == INPBUF_CR) || (strlen(sTextToSend) >= MAX_CONSOLE_STRING_LENGTH -
           16) // Prefixes with ERROR: and terminates with '?'
         || iV_GetTextWidth(sTextToSend) > (DISP_WIDTH() - 64))// sendit
-      //	if((ch == INPBUF_CR) || (strlen(sTextToSend)==MAX_TYPING_LENGTH) 
       {
         bAllowOtherKeyPresses = true;
-        //	flushConsoleMessages();					
         if (bMultiPlayer && NetPlay.bComms)
           sendTextMessage(sTextToSend,false);
         else if (getCheatCodeStatus())
@@ -1243,7 +1207,6 @@ void kf_SendTextMessage(void)
       else if (ch == INPBUF_ESC)								//abort.
       {
         bAllowOtherKeyPresses = true;
-        //	flushConsoleMessages();						
         return;
       }
       else							 						// display
@@ -1261,7 +1224,6 @@ void kf_SendTextMessage(void)
       {
         strcpy(sTextToSend, ingame.phrases[0]);
         bAllowOtherKeyPresses = true;
-        //	flushConsoleMessages();					
         sendTextMessage(sTextToSend,false);
         return;
       }
@@ -1274,7 +1236,6 @@ void kf_SendTextMessage(void)
       {
         strcpy(sTextToSend, ingame.phrases[1]);
         bAllowOtherKeyPresses = true;
-        //	flushConsoleMessages();					
         sendTextMessage(sTextToSend,false);
         return;
       }
@@ -1287,7 +1248,6 @@ void kf_SendTextMessage(void)
       {
         strcpy(sTextToSend, ingame.phrases[2]);
         bAllowOtherKeyPresses = true;
-        //	flushConsoleMessages();					
         sendTextMessage(sTextToSend,false);
         return;
       }
@@ -1300,7 +1260,6 @@ void kf_SendTextMessage(void)
       {
         strcpy(sTextToSend, ingame.phrases[3]);
         bAllowOtherKeyPresses = true;
-        //	flushConsoleMessages();					
         sendTextMessage(sTextToSend,false);
         return;
       }
@@ -1313,7 +1272,6 @@ void kf_SendTextMessage(void)
       {
         strcpy(sTextToSend, ingame.phrases[4]);
         bAllowOtherKeyPresses = true;
-        //	flushConsoleMessages();					
         sendTextMessage(sTextToSend,false);
       }
     }
@@ -1334,23 +1292,6 @@ void kf_SelectAllOnScreenUnits(void)
 {
   selDroidSelection(selectedPlayer, DS_ALL_UNITS, DST_UNUSED, true);
 
-  /*
-  DROID	*psDroid;
-  UDWORD	dX,dY;
-  
-    for(psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-    {
-      if (DrawnInLastFrame(psDroid->sDisplay.frameNumber)==TRUE)
-      {
-        dX = psDroid->sDisplay.screenX;
-        dY = psDroid->sDisplay.screenY;
-        if(dX>0 && dY>0 && dX<DISP_WIDTH() && dY<DISP_HEIGHT)
-        {
-          psDroid->selected = TRUE;
-        }
-      }
-    }
-  */
 }
 
 // --------------------------------------------------------------------------
@@ -1358,47 +1299,35 @@ void kf_SelectAllUnits(void)
 {
   selDroidSelection(selectedPlayer, DS_ALL_UNITS, DST_UNUSED, false);
 
-  /*
-  DROID	*psDroid;
-    for(psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-    {
-      psDroid->selected = TRUE;
-    }
-  */
 }
 
 // --------------------------------------------------------------------------
 void kf_SelectAllVTOLs(void)
 {
-  //	kfsf_SelectAllSameProp(LIFT);
   selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_VTOL,false);
 }
 
 // --------------------------------------------------------------------------
 void kf_SelectAllHovers(void)
 {
-  //	kfsf_SelectAllSameProp(HOVER);
   selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_HOVER,false);
 }
 
 // --------------------------------------------------------------------------
 void kf_SelectAllWheeled(void)
 {
-  //	kfsf_SelectAllSameProp(WHEELED);
   selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_WHEELED,false);
 }
 
 // --------------------------------------------------------------------------
 void kf_SelectAllTracked(void)
 {
-  //	kfsf_SelectAllSameProp(TRACKED);
   selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_TRACKED,false);
 }
 
 // --------------------------------------------------------------------------
 void kf_SelectAllHalfTracked(void)
 {
-  //	kfsf_SelectAllSameProp(HALF_TRACKED);
   selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_HALF_TRACKED,false);
 }
 
@@ -1406,19 +1335,6 @@ void kf_SelectAllHalfTracked(void)
 void kf_SelectAllDamaged(void)
 {
   selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_ALL_DAMAGED,false);
-  /*
-  DROID	*psDroid;
-  UDWORD	damage;
-  
-    for(psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-    {
-      damage = PERCENT(psDroid->body,psDroid->originalBody);
-      if(damage<REPAIRLEV_LOW)
-      {
-        psDroid->selected = TRUE;
-      }
-    }
-  */
 }
 
 // --------------------------------------------------------------------------
@@ -1426,16 +1342,6 @@ void kf_SelectAllCombatUnits(void)
 {
   selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_ALL_COMBAT,false);
 
-  /*
-  DROID	*psDroid;
-    for(psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-    {
-      if(psDroid->numWeaps)
-      {
-        psDroid->selected = TRUE;
-      }	
-    }
-  */
 }
 
 // --------------------------------------------------------------------------
@@ -1445,7 +1351,6 @@ void kfsf_SelectAllSameProp(PROPULSION_TYPE propType)
 }
 
 // --------------------------------------------------------------------------
-// this is worst case (size of apsDroidLists[selectedPlayer] squared).
 // --------------------------------------------------------------------------
 void kf_SelectAllSameType(void)
 {
@@ -1516,10 +1421,7 @@ void kfsf_SetSelectedDroidsState(SECONDARY_ORDER sec, SECONDARY_STATE state)
       secondarySetState(psDroid, sec, state);
   }
   /* Kick him out of group if he's going for repair */	  // Now done in secondarySetState
-  //	if ((sec == DSO_RETURN_TO_LOC) && (state == DSS_RTL_REPAIR))
   //	{
-  //		psDroid->group = UBYTE_MAX;
-  //		psDroid->selected = FALSE;
   //	}
 }
 
@@ -1540,9 +1442,6 @@ void kf_TriggerRayCast(void)
 
   if (found)
   {
-    //		 getBlockHeightDirToEdgeOfGrid(UDWORD x, UDWORD y, uint8_t direction, UDWORD *height, UDWORD *dist)
-    //		getBlockHeightDirToEdgeOfGrid(psOther->x,psOther->y,psOther->direction,&height,&dist);
-    //		getBlockHeightDirToEdgeOfGrid(mouseTileX*TILE_UNITS,mouseTileY*TILE_UNITS,getTestAngle(),&height,&dist);
   }
 }
 

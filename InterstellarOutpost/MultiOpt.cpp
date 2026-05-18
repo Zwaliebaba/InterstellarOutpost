@@ -288,7 +288,6 @@ bool joinCampaign(uint32_t gameNumber, char* sPlayer)
 
   if (!ingame.localJoiningInProgress)
   {
-    //		game.type = CAMPAIGN;
     if (!NetPlay.bLobbyLaunched)
       NETjoinGame(NetPlay.games[gameNumber].desc.guidInstance, sPlayer);	// join 
     ingame.localJoiningInProgress = true;
@@ -481,18 +480,10 @@ bool multiTemplateSetup()
     strcat(sTemp, ".For");
 
     loadForce(sTemp);
-    //		useTheForce(TRUE);	
   }
 
   switch (game.type)
   {
-    //	case DMATCH:
-    //		for(player=0;player<MAX_PLAYERS;player++)
-    //		{
-    //			 copyTemplateSet(DEATHMATCHTEMPLATES,player);
-    //		}
-    //		break;
-
     case TEAMPLAY:
     case CAMPAIGN:
       for (player = 0; player < game.maxPlayers; player++)
@@ -560,9 +551,6 @@ bool cleanMap(uint32_t player)
   firstFact = true;
   firstRes = true;
 
-  // reverse so we always remove the last object. re-reverse afterwards.
-  //	reverseObjectList((BASE_OBJECT**)&apsStructLists[player]);	
-
   switch (game.base)
   {
     case CAMP_CLEAN:									//clean map
@@ -572,7 +560,6 @@ bool cleanMap(uint32_t player)
         std::vector<DROID*> snapshot(apsDroidLists[player].begin(), apsDroidLists[player].end());
         for (DROID* psD : snapshot)
         {
-          //if(psD->droidType != DROID_CONSTRUCT)
           if (!(psD->droidType == DROID_CONSTRUCT || psD->droidType == DROID_CYBORG_CONSTRUCT))
             killDroid(psD);
         }
