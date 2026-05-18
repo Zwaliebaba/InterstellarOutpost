@@ -178,16 +178,12 @@ namespace
     return tex;
   }
 
-  // Texture registry index 0: a procedural 8x8-cell checkerboard.
+  // Texture registry index 0: a solid-white texture. Untextured primitives
+  // (lines, filled boxes, plain quads) sample it so the vertex colour passes
+  // through unmodified; it is also the fallback for an out-of-range index.
   void CreateDefaultTexture()
   {
-    std::vector<uint32_t> pixels(static_cast<size_t>(kTextureSize) * kTextureSize);
-    for (UINT y = 0; y < kTextureSize; ++y)
-      for (UINT x = 0; x < kTextureSize; ++x)
-      {
-        const bool light = (((x >> 3) ^ (y >> 3)) & 1u) != 0u;
-        pixels[static_cast<size_t>(y) * kTextureSize + x] = light ? 0xFFFFFFFFu : 0xFF404040u;
-      }
+    std::vector<uint32_t> pixels(static_cast<size_t>(kTextureSize) * kTextureSize, 0xFFFFFFFFu);
 
     const CD3DX12_RESOURCE_DESC desc =
       CD3DX12_RESOURCE_DESC::Tex2D(DXGI_FORMAT_R8G8B8A8_UNORM, kTextureSize, kTextureSize, 1, 1);
