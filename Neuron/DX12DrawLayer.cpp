@@ -58,7 +58,8 @@ namespace
     float modelView[16];               // row-major modelview
     float projA, projB, projC, projD;  // projection coeffs (see SetWorldProjection)
     float depthScale;
-    float pad0, pad1, pad2;
+    float alphaRef;                    // opaque draws clip texels below this alpha
+    float pad0, pad1;
   };
 
   // A GPU texture plus its shader-visible SRV.
@@ -715,7 +716,10 @@ void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCoun
   cb->projC = g_worldProjC;
   cb->projD = g_worldProjD;
   cb->depthScale = g_worldDepthScale;
-  cb->pad0 = cb->pad1 = cb->pad2 = 0.0f;
+  // Opaque world geometry alpha-tests at 0.5 (the DX9 colour-key / DDS-cutout
+  // equivalent); blended geometry relies on the blend instead.
+  cb->alphaRef = (blend == BlendMode::Opaque) ? 0.5f : 0.0f;
+  cb->pad0 = cb->pad1 = 0.0f;
 
   D3D12_VERTEX_BUFFER_VIEW vbView;
   vbView.BufferLocation = fb.worldVertexBuffer->GetGPUVirtualAddress() + fb.worldVertexOffset;

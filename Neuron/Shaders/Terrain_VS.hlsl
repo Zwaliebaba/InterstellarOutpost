@@ -30,7 +30,8 @@ cbuffer WorldConstants : register(b0)
     row_major float4x4 ModelView;  // Transform-stack matrix at draw time
     float4 Proj;                   // x,y: X coeffs   z,w: Y coeffs
     float  DepthScale;             // ndc.z = eye.z * DepthScale
-    float3 _pad;
+    float  AlphaRef;               // opaque draws clip texels below this alpha
+    float2 _pad;
 };
 
 struct VSInput
@@ -42,9 +43,10 @@ struct VSInput
 
 struct VSOutput
 {
-    float4 pos   : SV_Position;
-    float4 color : COLOR0;
-    float2 uv    : TEXCOORD0;
+    float4 pos      : SV_Position;
+    float4 color    : COLOR0;
+    float2 uv       : TEXCOORD0;
+    float  alphaRef : TEXCOORD1;
 };
 
 VSOutput main(VSInput input)
@@ -60,7 +62,8 @@ VSOutput main(VSInput input)
                         eye.y * Proj.z + ez * Proj.w,
                         ez * ez * DepthScale,
                         ez);
-    output.color = input.diffuse;
-    output.uv    = input.uv;
+    output.color    = input.diffuse;
+    output.uv       = input.uv;
+    output.alphaRef = AlphaRef;
     return output;
 }
