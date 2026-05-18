@@ -1516,15 +1516,15 @@ void displayDynamicObjects(void)
   {
     for (DROID *psDroid : apsDroidLists[clan])
     {
-      // (DX12 diagnostics) sample every droid in every clan's list, before the
-      // clip / visibility filters, to see why enemy droids never get rendered.
+      // (DX12 diagnostics) log on-screen droids only -- pan the camera onto
+      // the enemy soldiers to capture them and see their visibility value.
+      if (clipXY(psDroid->x, psDroid->y))
       {
         static uint32_t s_dbgDyn = 0;
-        if ((s_dbgDyn++ % 16) == 0)
-          DebugTrace("dynobj: clan={} player={} type={} clip={} vis={} died={}\n",
+        if ((s_dbgDyn++ % 4) == 0)
+          DebugTrace("onscreen: clan={} player={} type={} vis={} died={}\n",
                      clan, static_cast<int>(psDroid->player),
                      static_cast<int>(psDroid->droidType),
-                     clipXY(psDroid->x, psDroid->y) ? 1 : 0,
                      static_cast<int>(psDroid->visible[selectedPlayer]),
                      static_cast<unsigned>(psDroid->died));
       }
