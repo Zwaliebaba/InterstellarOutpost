@@ -416,7 +416,12 @@ namespace
       pso->SetInputLayout(&inputLayout);
       pso->SetBlendState(BlendDescFor(mode));
       pso->SetRasterizerState(RasterizerTwoSided); // the pie_* path culls on the CPU
-      pso->SetDepthStencilState(DepthStateReadWrite);
+      // Opaque world geometry writes depth; translucent / additive draws
+      // depth-test but must not write -- otherwise a transparent quad (e.g. an
+      // additive landing light) punches a hole in the depth buffer and the
+      // terrain behind it fails the test, leaving a dark box.
+      pso->SetDepthStencilState(mode == DX12DrawLayer::BlendMode::Opaque ? DepthStateReadWrite
+                                                                        : DepthStateReadOnly);
       pso->SetSampleMask(UINT_MAX);
       pso->SetPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE);
       pso->SetRenderTargetFormat(Core::GetBackBufferFormat(), Core::GetDepthBufferFormat());
