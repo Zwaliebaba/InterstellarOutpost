@@ -287,15 +287,13 @@ void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
 }
 
 
-//ivis style draw function
+// No-op: this ivis-style triangle path has no GPU draw; terrain (its only
+// caller) renders through the GPU world path. Kept as a stub for its callers.
 void pie_DrawTriangle(iVertex* pv, uint32_t renderFlags, iPoint* offset)
 {
-  iVertex clip[iV_POLY_MAX_POINTS];
-
-  if (!pie_CLOCKWISE(pv[0].x, pv[0].y, pv[1].x, pv[1].y, pv[2].x, pv[2].y))
-    return;
-
-  uint32_t n = pie_PolyClipTex2D(3, pv, &clip[0]);
+  (void)pv;
+  (void)renderFlags;
+  (void)offset;
 }
 
 

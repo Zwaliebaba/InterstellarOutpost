@@ -163,6 +163,10 @@ namespace
   float g_worldProjD = 0.0f;
   float g_worldDepthScale = 1.0f;
 
+  // Current 2D / world clip rectangle (screen pixels) used as the GPU scissor.
+  // pie_Set2DClip feeds it; defaults to effectively unclipped.
+  D3D12_RECT g_scissorRect = {0, 0, 16384, 16384};
+
   // Radar dynamic texture: registry index (-1 == not yet created) and the
   // resource state it was last left in.
   int                   g_radarTextureIndex = -1;
@@ -174,6 +178,7 @@ namespace
   struct DeferredDraw
   {
     WorldConstants           cb;
+    D3D12_RECT               scissor;     // scissor snapshot at submit time
     UINT                     vertOffset;  // index into g_deferredVerts
     int                      vertCount;
     int                      pageId;
@@ -677,7 +682,7 @@ static void SubmitQuad(const UIVertex (&verts)[4], DX12DrawLayer::BlendMode blen
 
   auto* commandList = Core::GetCommandList();
   const D3D12_VIEWPORT viewport = Core::GetScreenViewport();
-  const D3D12_RECT scissor = Core::GetScissorRect();
+  const D3D12_RECT scissor = g_scissorRect;
 
   commandList->SetGraphicsRootSignature(g_rootSig->GetSignature());
   commandList->SetPipelineState(g_pso[static_cast<UINT>(blend)]->GetPipelineStateObject());
@@ -780,11 +785,19 @@ void DX12DrawLayer::SetWorldProjection(float perspX, float perspY, float centreX
   g_worldDepthScale = depthScale;
 }
 
+void DX12DrawLayer::SetScissor(int left, int top, int right, int bottom)
+{
+  g_scissorRect.left   = static_cast<LONG>(left < 0 ? 0 : left);
+  g_scissorRect.top    = static_cast<LONG>(top  < 0 ? 0 : top);
+  g_scissorRect.right  = static_cast<LONG>(right  < left ? left : right);
+  g_scissorRect.bottom = static_cast<LONG>(bottom < top  ? top  : bottom);
+}
+
 // Record one world draw into the current frame's buffers and command list.
 // The constant data (modelview, projection, alpha ref) is supplied ready-made
 // so deferred draws keep the projection from when they were issued.
 static void RecordWorld(const WorldConstants& cbData, const World3DVertex* verts, int vertexCount, int pageId,
-                        DX12DrawLayer::BlendMode blend)
+                        DX12DrawLayer::BlendMode blend, const D3D12_RECT& scissor)
 {
   int textureIndex = DX12DrawLayer::kDefaultTexture;
   if (pageId >= 0 && pageId < kMaxTexturePages)
@@ -826,7 +839,6 @@ static void RecordWorld(const WorldConstants& cbData, const World3DVertex* verts
 
   auto* commandList = Core::GetCommandList();
   const D3D12_VIEWPORT viewport = Core::GetScreenViewport();
-  const D3D12_RECT scissor = Core::GetScissorRect();
 
   commandList->SetGraphicsRootSignature(g_rootSig->GetSignature());
   commandList->SetPipelineState(g_pso3D[static_cast<UINT>(blend)]->GetPipelineStateObject());
@@ -864,12 +876,13 @@ void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCoun
   // opaque scene.
   if (blend == BlendMode::Opaque)
   {
-    RecordWorld(cb, verts, vertexCount, pageId, blend);
+    RecordWorld(cb, verts, vertexCount, pageId, blend, g_scissorRect);
     return;
   }
 
   DeferredDraw d;
   d.cb = cb;
+  d.scissor = g_scissorRect;
   d.vertOffset = static_cast<UINT>(g_deferredVerts.size());
   d.vertCount = vertexCount;
   d.pageId = pageId;
@@ -883,7 +896,7 @@ void DX12DrawLayer::FlushWorldTransparent()
   if (!g_ready)
     return;
   for (const DeferredDraw& d : g_deferredDraws)
-    RecordWorld(d.cb, &g_deferredVerts[d.vertOffset], d.vertCount, d.pageId, d.blend);
+    RecordWorld(d.cb, &g_deferredVerts[d.vertOffset], d.vertCount, d.pageId, d.blend, d.scissor);
   g_deferredDraws.clear();
   g_deferredVerts.clear();
 }
