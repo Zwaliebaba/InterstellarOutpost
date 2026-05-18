@@ -18,6 +18,12 @@
 #include "LoaderHelpers.h" // DirectX::LoaderHelpers DDS parsing; pulls in DDS.h + FileSys.h
 #include "d3dx12.h"
 
+// GraphicsCore / d3dx12 pull in the DirectX 12 runtime; link its import
+// libraries here (the project file does not list them otherwise).
+#pragma comment(lib, "d3d12.lib")
+#pragma comment(lib, "dxgi.lib")
+#pragma comment(lib, "dxguid.lib")
+
 #include <cmath>
 #include <memory>
 #include <unordered_map>

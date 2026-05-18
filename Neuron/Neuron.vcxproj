@@ -45,7 +45,6 @@
     <ClCompile Include="DDSTextureLoader.cpp" />
     <ClCompile Include="DescriptorHeap.cpp" />
     <ClCompile Include="DX12DrawLayer.cpp" />
-    <ClCompile Include="DX12Renderer.cpp" />
     <ClCompile Include="Dx6TexMan.cpp" />
     <ClCompile Include="DX9Backend.cpp" />
     <ClCompile Include="DXInput.cpp" />
@@ -173,7 +172,6 @@
     <ClInclude Include="DeviceNotify.h" />
     <ClInclude Include="DirectXHelper.h" />
     <ClInclude Include="DX12DrawLayer.h" />
-    <ClInclude Include="DX12Renderer.h" />
     <ClInclude Include="dx6TexMan.h" />
     <ClInclude Include="DX9Backend.h" />
     <ClInclude Include="DXInput.h" />
