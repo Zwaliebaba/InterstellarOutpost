@@ -511,7 +511,7 @@ void setBlipDraw(bool val) { bDrawBlips = val; }
 void setProximityDraw(bool val) { bDrawProximitys = val; }
 
 // (DX12) The terrain modelview matrix captured this frame for the GPU world
-// path; drawTexturedTile submits tile geometry against it.
+// path; drawTerrainTile submits tile geometry against it.
 static XMFLOAT4X4 g_terrainModelView;
 
 void drawTiles(iView *camera, iView *player)
@@ -1261,41 +1261,6 @@ void drawTexturedTile(uint32_t i, uint32_t j)
 
     /* Check for flipped and rotated tiles */
     flipsAndRots(tileNumber & ~TILE_NUMMASK);
-
-    // (DX12) Submit the tile's two triangles to the GPU world path using the
-    // stored model-space corners; the vertex shader transforms and projects.
-    if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
-    {
-      auto corner = [&](int ci, int cj, int pu, int pv, uint32_t lit) -> DX12DrawLayer::World3DVertex {
-        const SVMESH& m = tileScreenInfo[ci][cj];
-        return {static_cast<float>(m.mx), static_cast<float>(m.my), static_cast<float>(m.mz),
-                lit, static_cast<float>(pu), static_cast<float>(pv)};
-      };
-
-      DX12DrawLayer::World3DVertex tri[6];
-      if (TRI_FLIPPED(psTile))
-      {
-        tri[0] = corner(i + 0, j + 0, psP1->x, psP1->y, topL);
-        tri[1] = corner(i + 0, j + 1, psP2->x, psP2->y, topR);
-        tri[2] = corner(i + 1, j + 0, psP4->x, psP4->y, botL);
-        tri[3] = corner(i + 0, j + 1, psP2->x, psP2->y, topR);
-        tri[4] = corner(i + 1, j + 1, psP3->x, psP3->y, botR);
-        tri[5] = corner(i + 1, j + 0, psP4->x, psP4->y, botL);
-      }
-      else
-      {
-        tri[0] = corner(i + 0, j + 0, psP1->x, psP1->y, topL);
-        tri[1] = corner(i + 0, j + 1, psP2->x, psP2->y, topR);
-        tri[2] = corner(i + 1, j + 1, psP3->x, psP3->y, botR);
-        tri[3] = corner(i + 0, j + 0, psP1->x, psP1->y, topL);
-        tri[4] = corner(i + 1, j + 1, psP3->x, psP3->y, botR);
-        tri[5] = corner(i + 1, j + 0, psP4->x, psP4->y, botL);
-      }
-      DX12DrawLayer::DrawWorldGeometry(tri, 6, &g_terrainModelView.m[0][0],
-                                      tileTexInfo[tileNumber & TILE_NUMMASK].texPage,
-                                      DX12DrawLayer::BlendMode::Opaque);
-      return;
-    }
 
     if (TRI_FLIPPED(psTile))
     {
@@ -4001,6 +3966,41 @@ void drawTerrainTile(uint32_t i, uint32_t j)//hardware only
 
   tileScreenInfo[i + 1][j + 0].tu = static_cast<uint16_t>(psP4->x + offset.x);
   tileScreenInfo[i + 1][j + 0].tv = static_cast<uint16_t>(psP4->y + offset.y);
+
+  // (DX12) Submit the tile's two triangles to the GPU world path using the
+  // stored model-space corners; the vertex shader transforms and projects.
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    auto corner = [&](int ci, int cj) -> DX12DrawLayer::World3DVertex {
+      const SVMESH& m = tileScreenInfo[ci][cj];
+      return {static_cast<float>(m.mx), static_cast<float>(m.my), static_cast<float>(m.mz),
+              m.light.argb, static_cast<float>(m.tu), static_cast<float>(m.tv)};
+    };
+
+    DX12DrawLayer::World3DVertex tri[6];
+    if (TRI_FLIPPED(psTile))
+    {
+      tri[0] = corner(i + 0, j + 0);
+      tri[1] = corner(i + 0, j + 1);
+      tri[2] = corner(i + 1, j + 0);
+      tri[3] = corner(i + 0, j + 1);
+      tri[4] = corner(i + 1, j + 1);
+      tri[5] = corner(i + 1, j + 0);
+    }
+    else
+    {
+      tri[0] = corner(i + 0, j + 0);
+      tri[1] = corner(i + 0, j + 1);
+      tri[2] = corner(i + 1, j + 1);
+      tri[3] = corner(i + 0, j + 0);
+      tri[4] = corner(i + 1, j + 1);
+      tri[5] = corner(i + 1, j + 0);
+    }
+    DX12DrawLayer::DrawWorldGeometry(tri, 6, &g_terrainModelView.m[0][0],
+                                    tileTexInfo[tileNumber & TILE_NUMMASK].texPage,
+                                    DX12DrawLayer::BlendMode::Opaque);
+    return;
+  }
 
   /* The first triangle */
   if (TRI_FLIPPED(psTile))
