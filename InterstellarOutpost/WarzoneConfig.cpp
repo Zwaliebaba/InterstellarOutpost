@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "warzoneConfig.h"
 #include "AdvVis.h"
-#include "pieState.h"
+#include "Renderer.h"
 
 struct WARZONE_GLOBALS
 {
@@ -69,7 +69,7 @@ void war_SetFog(bool val)
   else
   {
     setRevealStatus(true);
-    pie_SetFogColour(0);
+    Renderer::SetFogColor(0);
   }
 }
 

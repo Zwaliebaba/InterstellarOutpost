@@ -44,16 +44,6 @@
 #define pie_TransBoxFill(x0, y0, x1, y1)     Renderer::DrawTransBox(x0, y0, x1, y1)
 */
 
-// Uncomment to redirect state management:
-/*
-#define pie_SetFogStatus(e)          Renderer::SetFogEnabled(e)
-#define pie_SetFogColour(c)          Renderer::SetFogColor(c)
-#define pie_GetFogColour()           Renderer::GetFogColor()
-#define pie_GetFogStatus()           Renderer::IsFogEnabled()
-#define pie_SetBilinear(e)           Renderer::SetBilinearFilter(e)
-#define pie_GetBilinear()            Renderer::GetBilinearFilter()
-*/
-
 // Uncomment to redirect frame management:
 /*
 #define pie_GlobalRenderBegin()      Renderer::BeginFrame()

@@ -57,6 +57,7 @@
 #include "multiplay.h"
 #include "pieMode.h"
 #include "pieState.h"
+#include "Renderer.h"
 #include "piedef.h"
 #include "power.h"
 #include "projectile.h"
@@ -811,7 +812,7 @@ bool frontendInitialize(const char *ResourceFile)
   keyClearMappings();
   keyInitMappings(false);
 
-  pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);// Set the default cursor shape.
+  Renderer::SetMouseCursor(IntImages, IMAGE_CURSOR_DEFAULT);// Set the default cursor shape.
   frameSetCursorFromRes(IDC_DEFAULT);
 
   SetFormAudioIDs(-1, ID_SOUND_WINDOWCLOSE);// disable the open noise since distorted in 3dfx builds.
@@ -1005,7 +1006,7 @@ bool stageTwoInitialize(void)
   keyClearMappings();
   keyInitMappings(false);
 
-  pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);// Set the default cursor shape.
+  Renderer::SetMouseCursor(IntImages, IMAGE_CURSOR_DEFAULT);// Set the default cursor shape.
   frameSetCursorFromRes(IDC_DEFAULT);
 
   SetFormAudioIDs(ID_SOUND_WINDOWOPEN, ID_SOUND_WINDOWCLOSE);

@@ -17,6 +17,7 @@
 #include "mixer.h"
 #include "multiplay.h"
 #include "pieState.h"
+#include "Renderer.h"
 #include "resource.h"
 
 extern void addText(int FontID, uint32_t FormID, uint32_t id, uint32_t PosX, uint32_t PosY, char* txt, uint32_t attachID, bool* State);
@@ -167,7 +168,7 @@ static bool _intAddInGameOptions(void)
   intMode = INT_INGAMEOP;			// change interface mode.
   InGameOpUp = true;					// inform interface.
 
-  pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);			// reset cursor (hw)
+  Renderer::SetMouseCursor(IntImages, IMAGE_CURSOR_DEFAULT);			// reset cursor (hw)
   frameSetCursorFromRes(IDC_DEFAULT);						// reset cursor	(sw)
 
   return true;
