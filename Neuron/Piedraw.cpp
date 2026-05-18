@@ -177,6 +177,15 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
   // list and the whole shape batched into one draw call.
   if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
   {
+    // Refresh the projection from the current geometric offset. World draws
+    // share the terrain's offset; button renders move it per slot
+    // (SetGeometricOffset), so this must track it per shape.
+    DX12DrawLayer::SetWorldProjection(static_cast<float>(1 << rendSurface.xpshift),
+                                      static_cast<float>(1 << rendSurface.ypshift),
+                                      static_cast<float>(rendSurface.xcentre),
+                                      static_cast<float>(rendSurface.ycentre),
+                                      1.0f / 128000.0f);
+
     DX12DrawLayer::BlendMode blend = DX12DrawLayer::BlendMode::Opaque;
     if (pieFlag & pie_ADDITIVE)
       blend = DX12DrawLayer::BlendMode::Additive;

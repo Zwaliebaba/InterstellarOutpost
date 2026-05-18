@@ -173,4 +173,11 @@ namespace DX12DrawLayer
    * frame is complete (end of the 3D scene), before the 2D HUD.
    */
   void FlushWorldTransparent();
+
+  /*
+   * Clear the depth buffer over a screen rectangle to far (1.0). Used before
+   * rendering 3D models into HUD buttons so they depth-test among themselves
+   * rather than against the leftover world depth.
+   */
+  void ClearWorldDepthRegion(int x, int y, int width, int height);
 }
