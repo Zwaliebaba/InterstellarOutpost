@@ -85,27 +85,8 @@ void Present(ClearMode clearMode)
 
 void SetDepthMode(DepthMode mode)
 {
-    DEPTH_MODE legacyDepth;
-    switch (mode)
-    {
-        case DepthMode::TestAndWrite:
-            legacyDepth = DEPTH_CMP_LEQ_WRT_ON;
-            break;
-        case DepthMode::TestOnly:
-            legacyDepth = DEPTH_CMP_LEQ_WRT_OFF;
-            break;
-        case DepthMode::AlwaysWrite:
-            legacyDepth = DEPTH_CMP_ALWAYS_WRT_ON;
-            break;
-        case DepthMode::Disabled:
-            legacyDepth = DEPTH_CMP_ALWAYS_WRT_OFF;
-            break;
-        default:
-            legacyDepth = DEPTH_CMP_LEQ_WRT_ON;
-            break;
-    }
-
-    pie_SetDepthBufferStatus(legacyDepth);
+    // Depth is PSO-baked in DX12; no runtime state change needed.
+    (void)mode;
 }
 
 void SetBlendMode(BlendMode mode)
@@ -177,7 +158,7 @@ void SetMouseCursor(IMAGEFILE* imageFile, uint16_t imageID)
 
 void DrawMouseCursor(int32_t x, int32_t y)
 {
-    pie_DrawMouse(x, y);
+    (void)x; (void)y;
 }
 
 void SetTexturePage(int32_t pageIndex)

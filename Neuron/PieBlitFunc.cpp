@@ -171,7 +171,6 @@ void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, uint32_t Modulus, int x,
   pie_SetBilinear(true);
   pie_SetBlendMode(BlendMode::Opaque);
   pie_SetColour(COLOURINTENSITY);
-  pie_SetColourKeyedBlack(true);
   //special case function because texture is held outside of texture list
   pieImage.texPage = RADAR_TEXPAGE_D3D;
   pieImage.tu = 0;

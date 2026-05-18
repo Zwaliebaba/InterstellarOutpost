@@ -147,7 +147,6 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
     if (pieFlag & pie_BUTTON)
     {
       pie_SetFogStatus(false);
-      pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
     }
     else
       pie_SetFogStatus(true);
@@ -232,8 +231,6 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
                                     &mv._11, shape->m_texpage, blend);
   }
 
-  if (pieFlag & pie_BUTTON)
-    pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
 }
 
 /***************************************************************************

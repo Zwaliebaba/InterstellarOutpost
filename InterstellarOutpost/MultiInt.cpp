@@ -32,7 +32,7 @@
 #include "pieclip.h"
 #include "piedef.h"
 #include "Transform.h"
-#include "pieState.h"      // Still needed for pie_SetSwirlyBoxes
+#include "pieState.h"
 #include "power.h"
 #include "Script.h"
 #include "Text.h"
@@ -3193,9 +3193,7 @@ void displayMultiEditBox(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, u
 
   if (((W_EDITBOX*)psWidget)->state & WEDBS_DISABLE)					// disabled
   {
-    pie_SetSwirlyBoxes(false);
     Renderer::DrawTransBoxColored(x, y, x + psWidget->width + psWidget->height, y + psWidget->height, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
-    pie_SetSwirlyBoxes(true);
   }
 }
 

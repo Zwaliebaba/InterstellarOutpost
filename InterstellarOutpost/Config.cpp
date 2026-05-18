@@ -10,7 +10,7 @@
 #include "multiplay.h"
 #include "NetPlayStub.h"
 #include "Renderer.h"  // New unified API
-#include "piestate.h"  // Still needed for pie_SetGammaValue
+#include "piestate.h"
 #include "text.h"
 #include "warzoneConfig.h"
 
@@ -69,12 +69,10 @@ bool loadConfig(bool bResourceAvailable)
     gamma = static_cast<float>(val) / static_cast<float>(25);
     if (gamma < 0.5)
       gamma = static_cast<float>(.5);
-    pie_SetGammaValue(gamma);
   }
   else
   {
     gamma = static_cast<float>(DEFAULTGAMMA) / static_cast<float>(25);
-    pie_SetGammaValue(gamma);
     if (gamma < 0.5)
       gamma = static_cast<float>(.5);
     setWarzoneKeyNumeric("gamma",DEFAULTGAMMA);

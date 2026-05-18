@@ -828,8 +828,6 @@ bool init3DView(void)
   gridCentreX = g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT);
   gridCentreZ = g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT);
 
-  pie_SetGammaValue(gamma);
-
   edgeTile.texture = 0;
 
   bEnergyBars = true;
