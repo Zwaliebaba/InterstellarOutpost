@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "d3drender.h"
+#include "DX12DrawLayer.h"
 #include "imd.h"
 #include "ivisdef.h"
 #include "pieclip.h"
@@ -8,8 +9,11 @@
 #include "Transform.h"
 #include "pieState.h"
 #include "rendmode.h"
+#include "Renderer.h"
 #include "tex.h"
 #include "dx6TexMan.h"
+
+#include <vector>
 
 #define MIST
 
@@ -167,7 +171,66 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
 
   pie_SetTexturePage(shape->m_texpage);
 
-  //now draw the shape	
+  // (DX12) Submit the shape to the GPU world path: model-space vertices and
+  // the object's modelview matrix go to the vertex shader, which transforms,
+  // projects and textures. Each polygon (a fan) is expanded to a triangle
+  // list and the whole shape batched into one draw call.
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    DX12DrawLayer::BlendMode blend = DX12DrawLayer::BlendMode::Opaque;
+    if (pieFlag & pie_ADDITIVE)
+      blend = DX12DrawLayer::BlendMode::Additive;
+    else if (pieFlag & pie_TRANSLUCENT)
+      blend = DX12DrawLayer::BlendMode::Alpha;
+
+    static std::vector<DX12DrawLayer::World3DVertex> worldTris;
+    worldTris.clear();
+
+    pPolys = shape->polys;
+    for (i = 0; i < shape->npolys; i++, pPolys++)
+    {
+      const int np = pPolys->npnts;
+      if (np < 3)
+        continue;
+      index = pPolys->pindex;
+      DX12DrawLayer::World3DVertex pv[pie_MAX_POLY_VERTS];
+      for (n = 0; n < np; n++)
+      {
+        const iVector& mv = shape->points[index[n]];
+        int32_t vy = mv.y;
+        if (pieFlag & pie_RAISE)
+        {
+          vy = mv.y - pieFlagData;
+          if (vy < 0)
+            vy = 0;
+        }
+        else if ((pieFlag & pie_HEIGHT_SCALED) && mv.y > 0)
+          vy = (mv.y * pieFlagData) / pie_RAISE_SCALE;
+        pv[n] = {static_cast<float>(mv.x), static_cast<float>(vy), static_cast<float>(mv.z),
+                 colour.argb, static_cast<float>(pPolys->vrt[n].u), static_cast<float>(pPolys->vrt[n].v)};
+      }
+      // Triangulate the polygon fan into a triangle list.
+      for (n = 1; n < np - 1; n++)
+      {
+        worldTris.push_back(pv[0]);
+        worldTris.push_back(pv[n]);
+        worldTris.push_back(pv[n + 1]);
+      }
+    }
+
+    if (!worldTris.empty())
+    {
+      const XMFLOAT4X4& mv = Transform::GetMatrixF();
+      DX12DrawLayer::DrawWorldGeometry(worldTris.data(), static_cast<int>(worldTris.size()),
+                                      &mv._11, shape->m_texpage, blend);
+    }
+
+    if (pieFlag & pie_BUTTON)
+      pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
+    return;
+  }
+
+  //now draw the shape
   //rotate and project points from shape->points to scrPoints
   pVertices = shape->points;
   pPixels = &scrPoints[0];

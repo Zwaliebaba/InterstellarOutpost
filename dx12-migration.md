@@ -345,8 +345,12 @@ perspective-correct. Fog and lighting follow.
   from the stored model-space corners and submits them via
   `DrawWorldGeometry`. One draw call per tile for now (batching is a 3e
   optimisation). Checkpoint: a mission loads and terrain renders.
-- **3c — IMD models — next.** DX12 branch in `pie_Draw3DShape`: units,
-  structures.
+- **3c — IMD models — done.** `pie_Draw3DShape` got a DX12 branch that
+  triangulates each polygon fan, batches the whole shape into one
+  `DrawWorldGeometry` call against the object's modelview matrix, and maps
+  the pie translucency flags to the blend mode. Texture animation and
+  back-face culling are deferred to a later pass. Checkpoint: units and
+  structures render.
 - **3d — effects + water.** The `effects` and `water` shaders.
 - **3e — translucency / fog / GPU lighting parity pass.**
 
