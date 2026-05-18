@@ -136,6 +136,13 @@ namespace DX12DrawLayer
   void DrawImageRegion(int pageId, int srcX, int srcY, int srcWidth, int srcHeight, float dstLeft, float dstTop,
                        float dstRight, float dstBottom, uint32_t color, BlendMode blend);
 
+  /*
+   * Set the rectangular clip (scissor) for subsequent 2D and world draws, in
+   * screen pixels -- the GPU rasterizer discards fragments outside it. The
+   * legacy pie_Set2DClip clip region feeds this.
+   */
+  void SetScissor(int left, int top, int right, int bottom);
+
   //---------------------------------------------------------------------------
   // 3D world geometry (DX12 migration, Phase 3).
   //
