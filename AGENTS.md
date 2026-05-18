@@ -65,7 +65,7 @@ Avoid reintroducing removed aliases such as `UDWORD`, `SDWORD`, `BOOL`, `TRUE`, 
 For intentionally unused parameters, use `[[maybe_unused]]`.
 
 ## Rendering guidance
-Rendering work is mid-migration.
+DX12 is the active renderer.
 
 Current important layers/files:
 - `Neuron/Renderer.*`
@@ -74,9 +74,11 @@ Current important layers/files:
 - `Neuron/DX12DrawLayer.*`
 
 Important rules:
-- Assume the codebase is fully DX12
+- Do not describe renderer work as mid-migration or transitional
+- The DX9 → DX12 migration is not an active workstream; Phase 1 is complete
+- The active renderer path is DX12
 - The DX12 path is built on `GraphicsCore` and `DX12DrawLayer`, not on an `IRenderBackend` implementation
-- Keep changes aligned with the current migration phase instead of inventing a parallel renderer path
+- Do not invent or maintain a parallel DX9 path unless a task explicitly requires historical investigation
 
 ## UI and frontend guidance
 The widget/UI code frequently uses zero-initialized init structs, for example:

@@ -386,8 +386,8 @@ bool audio_Update(void)
     /* remove finished samples from list */
     if (psSample->bRemove == true)
     {
-      audio_RemoveSample(&g_psSampleList, psSample);
       AUDIO_SAMPLE* psSampleTemp = psSample->psNext;
+      audio_RemoveSample(&g_psSampleList, psSample);
       delete psSample;
       psSample = psSampleTemp;
     }
@@ -752,15 +752,16 @@ void audio_StopAll(void)
 
   g_bStopAll = true;
 
-  /* empty list - audio_Update will free samples
-   * because callbacks have to come in first
-   */
+  /* stop and free all active samples immediately */
   AUDIO_SAMPLE* psSample = g_psSampleList;
   while (psSample != nullptr)
   {
+    AUDIO_SAMPLE* psSampleTemp = psSample->psNext;
     sound_StopTrack(psSample);
-    psSample = psSample->psNext;
+    delete psSample;
+    psSample = psSampleTemp;
   }
+  g_psSampleList = nullptr;
 
   /* empty sample queue */
   psSample = g_psSampleQueue;

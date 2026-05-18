@@ -3800,6 +3800,26 @@ void drawTerrainTile(uint32_t i, uint32_t j)//hardware only
   DX12DrawLayer::DrawWorldGeometry(tri, 6, &g_terrainModelView.m[0][0],
                                   tileTexInfo[tileNumber & TILE_NUMMASK].texPage,
                                   DX12DrawLayer::BlendMode::Opaque);
+
+  // Restore per-vertex lighting after temporary foundation highlighting so
+  // adjacent, non-highlighted tiles do not inherit bright vertices.
+  if (bOutlined && i < LAND_XGRD - 1 && j < LAND_YGRD - 1)
+  {
+    if (outlineColour3D == outlineOK3D)
+    {
+      tileScreenInfo[i + 0][j + 0].light.argb = oldColoursWord[0];
+      tileScreenInfo[i + 0][j + 1].light.argb = oldColoursWord[1];
+      tileScreenInfo[i + 1][j + 1].light.argb = oldColoursWord[2];
+      tileScreenInfo[i + 1][j + 0].light.argb = oldColoursWord[3];
+    }
+    else
+    {
+      tileScreenInfo[i + 0][j + 0].light.byte.r = oldColours[0];
+      tileScreenInfo[i + 0][j + 1].light.byte.r = oldColours[1];
+      tileScreenInfo[i + 1][j + 1].light.byte.r = oldColours[2];
+      tileScreenInfo[i + 1][j + 0].light.byte.r = oldColours[3];
+    }
+  }
 }
 
 // Render a water edge tile.
