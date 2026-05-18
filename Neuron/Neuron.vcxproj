@@ -274,7 +274,7 @@
   <ItemGroup>
     <FxCompile Include="Shaders\UI_VS.hlsl">
       <ShaderType>Vertex</ShaderType>
-      <ShaderModel>5.1</ShaderModel>
+      <ShaderModel>6.7</ShaderModel>
       <EntryPointName>main</EntryPointName>
       <HeaderFileOutput>$(ProjectDir)CompiledShaders\%(Filename).h</HeaderFileOutput>
       <VariableName>g_%(Filename)</VariableName>
@@ -283,7 +283,7 @@
     </FxCompile>
     <FxCompile Include="Shaders\UI_PS.hlsl">
       <ShaderType>Pixel</ShaderType>
-      <ShaderModel>5.1</ShaderModel>
+      <ShaderModel>6.7</ShaderModel>
       <EntryPointName>main</EntryPointName>
       <HeaderFileOutput>$(ProjectDir)CompiledShaders\%(Filename).h</HeaderFileOutput>
       <VariableName>g_%(Filename)</VariableName>
@@ -292,7 +292,7 @@
     </FxCompile>
     <FxCompile Include="Shaders\Terrain_VS.hlsl">
       <ShaderType>Vertex</ShaderType>
-      <ShaderModel>5.1</ShaderModel>
+      <ShaderModel>6.7</ShaderModel>
       <EntryPointName>main</EntryPointName>
       <HeaderFileOutput>$(ProjectDir)CompiledShaders\%(Filename).h</HeaderFileOutput>
       <VariableName>g_%(Filename)</VariableName>
@@ -301,7 +301,7 @@
     </FxCompile>
     <FxCompile Include="Shaders\Terrain_PS.hlsl">
       <ShaderType>Pixel</ShaderType>
-      <ShaderModel>5.1</ShaderModel>
+      <ShaderModel>6.7</ShaderModel>
       <EntryPointName>main</EntryPointName>
       <HeaderFileOutput>$(ProjectDir)CompiledShaders\%(Filename).h</HeaderFileOutput>
       <VariableName>g_%(Filename)</VariableName>
