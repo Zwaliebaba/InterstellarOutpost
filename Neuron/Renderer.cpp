@@ -154,7 +154,13 @@ void EndFrame()
 void Present(ClearMode clearMode)
 {
     if (s_mode == RenderMode::DX12)
-        return; // the DX12 frame owner drives Core::Present
+    {
+        // Present the frame recorded so far and open the next one.
+        // screenFlip ignores its argument in DX12 mode (PrepareDX12Frame
+        // always clears).
+        screenFlip(true);
+        return;
+    }
 
     CLEAR_MODE legacyClear;
     switch (clearMode)
