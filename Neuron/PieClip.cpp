@@ -3,6 +3,7 @@
 #include "pieclip.h"
 #include "piedef.h"
 #include "rendmode.h"
+#include "DX12DrawLayer.h"
 
 static bool bClipSpecular = true;
 static uint32_t videoBufferWidth = 640, videoBufferHeight = 480;
@@ -59,6 +60,10 @@ void pie_Set2DClip(int x0, int y0, int x1, int y1)
   rendSurface.clip.top = y0;
   rendSurface.clip.right = x1;
   rendSurface.clip.bottom = y1;
+
+  // DX12: the GPU rasterizer does the clipping -- feed the clip region to the
+  // hardware scissor rectangle.
+  DX12DrawLayer::SetScissor(x0, y0, x1, y1);
 }
 
 //*************************************************************************

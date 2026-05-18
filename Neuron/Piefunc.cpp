@@ -8,65 +8,23 @@
 #include "pieState.h"
 #include "rendMode.h"
 
-static PIEVERTEX pieVrts[pie_MAX_POLY_VERTS];
-static PIEVERTEX clippedVrts[pie_MAX_POLY_VERTS];
 static uint8_t aByteScale[256][256];
 
 void pie_CornerBox(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t colour, uint8_t a, uint8_t b, uint8_t c, uint8_t d) {}
 
-#define D3D_VIEW_WINDOW
 void pie_DrawViewingWindow(iVector* v, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2, uint32_t colour)
 {
-  {
-    pie_SetTexturePage(-1);
-    pie_SetBlendMode(BlendMode::Alpha);
-    //PIE verts
-    pieVrts[0].sx = v[1].x;
-    pieVrts[0].sy = v[1].y;
-    //cull triangles with off screen points
-    pieVrts[0].sz = INTERFACE_DEPTH;
+  // The viewing window is the camera-view trapezoid drawn over the radar.
+  // Clip it to the radar rectangle with the GPU scissor and draw the outline;
+  // the rasterizer discards anything outside -- no CPU clipping needed.
+  pie_Set2DClip(x1, y1, x2 - 1, y2 - 1);
 
-    pieVrts[0].tu = 0.0;
-    pieVrts[0].tv = 0.0;
-    pieVrts[0].light.argb = colour;//0x7fffffff;
-    pieVrts[0].specular.argb = 0;
+  const int32_t xs[4] = {v[1].x, v[0].x, v[2].x, v[3].x};
+  const int32_t ys[4] = {v[1].y, v[0].y, v[2].y, v[3].y};
+  for (int32_t i = 0; i < 4; i++)
+    Renderer::DrawLine(xs[i], ys[i], xs[(i + 1) & 3], ys[(i + 1) & 3], colour);
 
-    memcpy(&pieVrts[1], &pieVrts[0], sizeof(PIEVERTEX));
-    memcpy(&pieVrts[2], &pieVrts[0], sizeof(PIEVERTEX));
-    memcpy(&pieVrts[3], &pieVrts[0], sizeof(PIEVERTEX));
-    memcpy(&pieVrts[4], &pieVrts[0], sizeof(PIEVERTEX));
-
-    pieVrts[1].sx = v[0].x;
-    pieVrts[1].sy = v[0].y;
-
-    pieVrts[2].sx = v[2].x;
-    pieVrts[2].sy = v[2].y;
-
-    pieVrts[3].sx = v[3].x;
-    pieVrts[3].sy = v[3].y;
-
-    pie_Set2DClip(x1, y1, x2 - 1, y2 - 1);
-    int32_t clip = pie_ClipTextured(4, &pieVrts[0], &clippedVrts[0], false);
-    pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
-
-#ifndef NO_RENDER
-
-    if (clip >= 3)
-    {
-      if (pie_Translucent())
-      {
-        // TODO(dx12): reimplement the radar viewing-window draw
-        // D3D_PIEPolygon(clip, &clippedVrts[0]);
-      }
-      else
-      {
-        for (int32_t i = 0; i < (clip - 1); i++)
-          Renderer::DrawLine(clippedVrts[i].sx, clippedVrts[i].sy, clippedVrts[i + 1].sx, clippedVrts[i + 1].sy, colour);
-        Renderer::DrawLine(clippedVrts[clip - 1].sx, clippedVrts[clip - 1].sy, clippedVrts[0].sx, clippedVrts[0].sy, colour);
-      }
-    }
-#endif
-  }
+  pie_Set2DClip(CLIP_BORDER, CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
 }
 
 void pie_TransColouredTriangle(PIEVERTEX* vrt, uint32_t rgb, uint32_t trans)
