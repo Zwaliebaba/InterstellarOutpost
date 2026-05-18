@@ -339,6 +339,18 @@ void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
   /* Set transparent color to be 0 red, 0 green, 0 blue, 0 alpha */
   polyCount++;
 
+  // (DX12) Route 2D image blits through the DX12 draw layer; the legacy
+  // D3D_PIEPolygon path is inert under DX12.
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    DX12DrawLayer::DrawImageRegion(image->texPage, image->tu, image->tv, image->tw, image->th,
+                                   static_cast<float>(dest->x), static_cast<float>(dest->y),
+                                   static_cast<float>(dest->x + dest->w),
+                                   static_cast<float>(dest->y + dest->h),
+                                   pie_GetColour(), DX12DrawLayer::BlendMode::Alpha);
+    return;
+  }
+
   pie_SetTexturePage(image->texPage);
 
   style->colour.argb = pie_GetColour();
@@ -394,6 +406,18 @@ void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
 {
   /* Set transparent color to be 0 red, 0 green, 0 blue, 0 alpha */
   polyCount++;
+
+  // (DX12) Drawn upright for now (matching the 270-rotated text path); the
+  // legacy D3D_PIEPolygon path is inert under DX12.
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    DX12DrawLayer::DrawImageRegion(image->texPage, image->tu, image->tv, image->tw, image->th,
+                                   static_cast<float>(dest->x), static_cast<float>(dest->y),
+                                   static_cast<float>(dest->x + dest->h),
+                                   static_cast<float>(dest->y + dest->w),
+                                   pie_GetColour(), DX12DrawLayer::BlendMode::Alpha);
+    return;
+  }
 
   pie_SetTexturePage(image->texPage);
 
