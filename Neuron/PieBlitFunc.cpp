@@ -1,11 +1,8 @@
 #include "pch.h"
 #include "Screen.h"
-#include "dx6TexMan.h"
-#include "DDSTextureLoader.h"
 #include "DX12DrawLayer.h"
 #include "Frame.h"
 #include "Renderer.h"
-#include "DX9Backend.h"
 #include "pieBlitFunc.h"
 #include "pieMode.h"
 #include "pieState.h"
@@ -288,14 +285,9 @@ void pie_UploadDisplayBuffer(const char* DisplayBuffer)
 
 void pie_DownLoadRadar(const DWORD* buffer, uint32_t texPageID)
 {
-  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
-  {
-    // Upload the 128x128 radar buffer into the DX12 radar texture (page 31).
-    DX12DrawLayer::UpdateRadarTexture(static_cast<int>(texPageID),
-                                      reinterpret_cast<const uint8_t*>(buffer), 128, 128);
-    return;
-  }
-  dtm_LoadRadarSurface(reinterpret_cast<const BYTE*>(buffer));
+  // Upload the 128x128 radar buffer into the DX12 radar texture (page 31).
+  DX12DrawLayer::UpdateRadarTexture(static_cast<int>(texPageID),
+                                    reinterpret_cast<const uint8_t*>(buffer), 128, 128);
 }
 
 void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, uint32_t Modulus, int x, int y)
@@ -371,38 +363,14 @@ void pie_LoadBackDrop(SCREENTYPE screenType, bool b3DFX)
     return;
   }
 
-  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
-  {
-    const int textureIndex = DX12DrawLayer::LoadTextureFromMemory(pData, dataSize);
-    free(pData);
-    if (textureIndex < 0)
-    {
-      DebugTrace("pie_LoadBackDrop: DX12 DDS load failed for '{}'", backd);
-      return;
-    }
-    screen_SetBackDropTextureDX12(textureIndex);
-    return;
-  }
-
-  DX9Backend* backend = Renderer::GetDX9Backend();
-  if (!backend)
-  {
-    free(pData);
-    return;
-  }
-
-  IDirect3DTexture9* pTex = nullptr;
-  HRESULT hr = DirectX::CreateDDSTextureFromMemory(backend->GetDevice(), pData, dataSize, &pTex);
+  const int textureIndex = DX12DrawLayer::LoadTextureFromMemory(pData, dataSize);
   free(pData);
-
-  if (FAILED(hr) || pTex == nullptr)
+  if (textureIndex < 0)
   {
-    DebugTrace("pie_LoadBackDrop: CreateDDSTextureFromMemory failed for '{}' (0x{:x})", backd, hr);
+    DebugTrace("pie_LoadBackDrop: DX12 DDS load failed for '{}'", backd);
     return;
   }
-
-  screen_SetBackDropTexture(pTex);
-  pTex->Release();  // screen_SetBackDropTexture holds its own ref
+  screen_SetBackDropTextureDX12(textureIndex);
 }
 
 void pie_D3DSetupRenderForFlip(int32_t surfaceOffsetX, int32_t surfaceOffsetY, uint16_t* pSrcData, int32_t srcWidth, int32_t srcHeight,

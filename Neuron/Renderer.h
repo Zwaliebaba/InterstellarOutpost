@@ -30,9 +30,6 @@ struct IMAGEDEF;
 enum _screenType;
 using SCREENTYPE = enum _screenType;
 
-// Forward declaration for DX9Backend
-class DX9Backend;
-
 namespace Renderer
 {
     //-------------------------------------------------------------------------
@@ -75,25 +72,6 @@ namespace Renderer
      * Shutdown the rendering system and release all resources.
      */
     void Shutdown();
-
-    /*
-     * Get the active render backend.
-     * Use sparingly - prefer Renderer API when possible.
-     *
-     * @return  Pointer to active backend, or nullptr if not initialized
-     */
-    IRenderBackend* GetBackend();
-
-    /*
-     * Get the DX9 backend (for legacy code that needs direct D3D9 access).
-     * Returns nullptr if backend is not DX9 or not initialized.
-     */
-    DX9Backend* GetDX9Backend();
-
-    /*
-     * Get backend capabilities.
-     */
-    const BackendCaps* GetCaps();
 
     //-------------------------------------------------------------------------
     // Frame Management
@@ -169,7 +147,8 @@ namespace Renderer
      * Legacy equivalent: pie_SetFogCap()
      *
      * Renderer forwards this to PIE so PIE remains the logical source of truth
-     * for fog capability, while DX9Backend remains the hardware fog writer.
+     * for fog capability. DX12 fog rendering is not yet wired through this
+     * facade, so the capability flag has no hardware writer at present.
      *
      * @param hasFog    TRUE if fog is supported/desired
      */
@@ -452,67 +431,6 @@ namespace Renderer
      * @deprecated Use texture-based backgrounds instead.
      */
     void ResetBackdrop();
-
-    //-------------------------------------------------------------------------
-    // Resource Management (new API)
-    //-------------------------------------------------------------------------
-
-    /*
-     * Create a texture from descriptor.
-     *
-     * @param desc      Texture descriptor
-     * @return          Handle to texture, or Invalid if failed
-     */
-    TextureHandle CreateTexture(const TextureDesc& desc);
-
-    /*
-     * Destroy a texture.
-     *
-     * @param handle    Texture to destroy
-     */
-    void DestroyTexture(TextureHandle handle);
-
-    /*
-     * Bind a texture to a slot for rendering.
-     *
-     * @param slot      Texture slot (0-7)
-     * @param handle    Texture to bind, or Invalid to unbind
-     */
-    void BindTexture(uint32_t slot, TextureHandle handle);
-
-    //-------------------------------------------------------------------------
-    // Pipeline State (new API for DX12 compatibility)
-    //-------------------------------------------------------------------------
-
-    /*
-     * Get or create a cached pipeline state.
-     *
-     * @param desc      Pipeline state descriptor
-     * @return          Handle to pipeline state
-     */
-    PipelineStateHandle GetPipelineState(const PipelineStateDesc& desc);
-
-    /*
-     * Set the active pipeline state.
-     *
-     * @param handle    Pipeline state to activate
-     */
-    void SetPipelineState(PipelineStateHandle handle);
-
-    //-------------------------------------------------------------------------
-    // Immediate Drawing (new backend-routed API)
-    //-------------------------------------------------------------------------
-
-    /*
-     * Draw transformed vertices directly.
-     *
-     * @param topology      Primitive type
-     * @param vertices      Vertex data
-     * @param vertexCount   Number of vertices
-     */
-    void DrawVertices(PrimitiveTopology topology,
-                      const TransformedVertex* vertices,
-                      uint32_t vertexCount);
 
 } // namespace Renderer
 

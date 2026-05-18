@@ -1,56 +1,49 @@
 /*
  * d3dmode.cpp
  *
- * PIE-mode bridge functions that forward into Renderer.
+ * Legacy DX9 PIE-mode bridge. The renderer is now permanently DX12 and the
+ * DX12 frame is driven by Screen.cpp, so these functions are no longer
+ * referenced. They are reduced to inert no-ops here and the whole file is
+ * scheduled for removal.
  */
 #include "pch.h"
 #include "d3dmode.h"
-#include "Renderer.h"
-#include "DX9Backend.h"
-#include "d3drender.h"
 
 /*
  * _mode_D3D
  *
- * Returns TRUE if DX9 rendering is active and ready.
+ * No-op. The renderer is always available under DX12.
  */
 iBool _mode_D3D(void)
 {
-    DX9Backend* backend = Renderer::GetDX9Backend();
-    return (backend && backend->GetDevice()) ? true : false;
+    return true;
 }
 
 /*
  * _close_D3D
  *
- * Releases d3drender-side resources.
- * Device shutdown itself is handled by Renderer::Shutdown().
+ * No-op. Device shutdown is handled by Renderer::Shutdown().
  */
 void _close_D3D(void)
 {
-    ShutDownD3D();
 }
 
 /*
  * _renderBegin_D3D
  *
- * Begin a D3D rendering pass.
- * Routes through Renderer so DX9Backend owns BeginScene.
+ * No-op. The DX12 frame is driven by Screen.cpp.
  */
 void _renderBegin_D3D(void)
 {
-    Renderer::BeginFrame();
 }
 
 /*
  * _renderEnd_D3D
  *
- * End a D3D rendering pass.
- * Routes through Renderer so DX9Backend owns EndScene.
+ * No-op. The DX12 frame is driven by Screen.cpp.
  */
 void _renderEnd_D3D(void)
 {
-    Renderer::EndFrame();
 }
 
 /*
