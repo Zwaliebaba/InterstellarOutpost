@@ -1,5 +1,4 @@
 #include "pch.h"
-#include "d3drender.h"
 #include "ivi.h"
 #include "pieclip.h"
 #include "piedef.h"

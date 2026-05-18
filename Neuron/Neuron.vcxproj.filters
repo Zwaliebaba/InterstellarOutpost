@@ -227,12 +227,8 @@
     <ClCompile Include="Stack.cpp">
       <Filter>Script</Filter>
     </ClCompile>
-    <ClCompile Include="Cursor.cpp" />
     <ClCompile Include="AudioSystem.cpp">
       <Filter>Sound</Filter>
-    </ClCompile>
-    <ClCompile Include="Dderror.cpp">
-      <Filter>Graphics</Filter>
     </ClCompile>
     <ClCompile Include="XAudio2Track.cpp">
       <Filter>Sound</Filter>
@@ -268,9 +264,6 @@
     <ClCompile Include="NeuronClient.cpp" />
     <ClCompile Include="NetPlayStub.cpp" />
     <ClCompile Include="d3dmode.cpp" />
-    <ClCompile Include="TextureManager.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
     <ClCompile Include="DX9Backend.cpp">
       <Filter>Graphics\Backends\DX9</Filter>
     </ClCompile>
@@ -386,12 +379,6 @@
     </ClInclude>
     <ClInclude Include="TimerCore.h">
       <Filter>Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Cursor.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
-    <ClInclude Include="Dderror.h">
-      <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="DXInput.h">
       <Filter>Framework</Filter>
@@ -602,9 +589,6 @@
       <Filter>Graphics</Filter>
     </ClInclude>
     <ClInclude Include="NetPlayStub.h" />
-    <ClInclude Include="TextureManager.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
     <ClInclude Include="DX9Backend.h">
       <Filter>Graphics\Backends\DX9</Filter>
     </ClInclude>

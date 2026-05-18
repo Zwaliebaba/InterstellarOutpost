@@ -4,9 +4,7 @@
 #include <cstring>
 #include "LegacyAudio.h"
 #include "config.h"
-#include "d3drender.h"
 #include "Display.h"
-#include "dx6texman.h"
 #include "frontend.h"
 #include "game.h"
 #include "GTime.h"
