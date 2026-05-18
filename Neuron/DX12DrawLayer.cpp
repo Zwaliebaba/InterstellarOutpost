@@ -862,6 +862,27 @@ void DX12DrawLayer::FlushWorldTransparent()
   g_deferredVerts.clear();
 }
 
+void DX12DrawLayer::ClearWorldDepthRegion(int x, int y, int width, int height)
+{
+  if (!g_ready || width <= 0 || height <= 0)
+    return;
+
+  const D3D12_VIEWPORT vp = Core::GetScreenViewport();
+  D3D12_RECT rect;
+  rect.left = x < 0 ? 0 : x;
+  rect.top = y < 0 ? 0 : y;
+  rect.right = x + width;
+  rect.bottom = y + height;
+  if (rect.right > static_cast<LONG>(vp.Width))
+    rect.right = static_cast<LONG>(vp.Width);
+  if (rect.bottom > static_cast<LONG>(vp.Height))
+    rect.bottom = static_cast<LONG>(vp.Height);
+  if (rect.right <= rect.left || rect.bottom <= rect.top)
+    return;
+
+  Core::GetCommandList()->ClearDepthStencilView(Core::GetDepthStencilView(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 1, &rect);
+}
+
 void DX12DrawLayer::UpdateRadarTexture(int pageId, const uint8_t* bgra, uint32_t width, uint32_t height)
 {
   if (!g_ready || bgra == nullptr || width == 0 || height == 0)
