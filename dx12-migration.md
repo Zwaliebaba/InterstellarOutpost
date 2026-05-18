@@ -360,14 +360,8 @@ perspective-correct. Fog and lighting follow.
   the planned per-category shader split is deferred as a future optimisation.
 - **3e — translucency / fog / GPU lighting parity pass.** Deferred-transparent
   ordering and the SrcAlpha,One additive blend already landed here early
-  (needed by the effects). **GPU fog — done:** the world shaders apply linear
-  distance fog from eye-space depth (`Terrain_VS`/`Terrain_PS`); the fog
-  colour/enable feed from `Renderer::SetFogColor`/`SetFogEnabled` into the draw
-  layer (`SetWorldFog`) and the per-draw `WorldConstants`. The fog start/end
-  are fixed eye-space depths derived from the DX9 `FOG_START`/`FOG_RATE`
-  constants. Remaining: a colour/lighting parity sweep against DX9 — tuning the
-  fog start/end and the umbra/penumbra term that the linear approximation
-  drops.
+  (needed by the effects). Remaining: GPU fog and a colour/lighting parity
+  sweep against DX9.
 
 **Touches:** `D3drender.*`, `PieClip.cpp`, `Piedraw.cpp`, `PieState.cpp`,
 `PieBlitFunc.cpp`, `Display3d.cpp`, the DX12 draw layer.
