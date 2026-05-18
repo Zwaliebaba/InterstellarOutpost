@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Debug.h"  // (DX12 diagnostics) DebugTrace
 #include "Action.h"
 #include "AdvVis.h"
 #include "Atmos.h"
@@ -1515,6 +1516,18 @@ void displayDynamicObjects(void)
   {
     for (DROID *psDroid : apsDroidLists[clan])
     {
+      // (DX12 diagnostics) sample every droid in every clan's list, before the
+      // clip / visibility filters, to see why enemy droids never get rendered.
+      {
+        static uint32_t s_dbgDyn = 0;
+        if ((s_dbgDyn++ % 16) == 0)
+          DebugTrace("dynobj: clan={} player={} type={} clip={} vis={} died={}\n",
+                     clan, static_cast<int>(psDroid->player),
+                     static_cast<int>(psDroid->droidType),
+                     clipXY(psDroid->x, psDroid->y) ? 1 : 0,
+                     static_cast<int>(psDroid->visible[selectedPlayer]),
+                     static_cast<unsigned>(psDroid->died));
+      }
       /* Find out whether the droid is worth rendering */
       if (clipXY(psDroid->x, psDroid->y))
       {

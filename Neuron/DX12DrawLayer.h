@@ -165,15 +165,6 @@ namespace DX12DrawLayer
   void SetWorldProjection(float perspX, float perspY, float centreX, float centreY, float depthScale);
 
   /*
-   * Set the world fog applied by the world pixel shader: `color` is ARGB8888
-   * (the alpha byte is ignored). When disabled, world geometry renders with no
-   * fog. The fog start/end distances are fixed (derived from the DX9 fog
-   * constants). Fog state is snapshotted per draw, so it may change between
-   * draws within a frame.
-   */
-  void SetWorldFog(bool enabled, uint32_t color);
-
-  /*
    * Submit world geometry as a triangle list (vertexCount a multiple of 3).
    * `modelView` is a row-major 4x4 (the Transform stack matrix at draw time);
    * `pageId` selects a texture page (SetTexturePage). A page that is not
