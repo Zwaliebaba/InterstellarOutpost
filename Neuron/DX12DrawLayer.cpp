@@ -145,12 +145,6 @@ namespace
   float g_worldProjD = 0.0f;
   float g_worldDepthScale = 1.0f;
 
-  // (DX12 Phase 3 diagnostics) per-frame world-geometry counters.
-  int      g_worldDrawsThisFrame = 0;
-  int      g_worldVertsThisFrame = 0;
-  int      g_worldSkippedThisFrame = 0;
-  uint64_t g_worldFrame = 0;
-
   const wchar_t* BlendName(DX12DrawLayer::BlendMode mode)
   {
     switch (mode)
@@ -555,15 +549,6 @@ void DX12DrawLayer::BeginFrame()
   if (!g_ready)
     return;
 
-  // (DX12 Phase 3 diagnostics) report the previous frame's world-draw totals.
-  if ((g_worldFrame % 60) == 0)
-    DebugTrace("DX12 world frame {}: {} draws, {} verts, {} skipped\n",
-               g_worldFrame, g_worldDrawsThisFrame, g_worldVertsThisFrame, g_worldSkippedThisFrame);
-  ++g_worldFrame;
-  g_worldDrawsThisFrame = 0;
-  g_worldVertsThisFrame = 0;
-  g_worldSkippedThisFrame = 0;
-
   g_currentFrame = Core::GetCurrentFrameIndex();
   if (g_currentFrame >= kMaxFrames)
     g_currentFrame = 0;
@@ -693,10 +678,7 @@ void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCoun
                                       BlendMode blend)
 {
   if (!g_ready || verts == nullptr || modelView == nullptr || vertexCount < 3)
-  {
-    ++g_worldSkippedThisFrame;
     return;
-  }
   vertexCount -= vertexCount % 3; // whole triangles only
 
   int textureIndex = kDefaultTexture;
@@ -710,33 +692,9 @@ void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCoun
   FrameBuffers& fb = g_frames[g_currentFrame];
   const UINT bytes = static_cast<UINT>(vertexCount) * sizeof(World3DVertex);
   if (fb.worldVertexOffset + bytes > kWorldVertexBufferBytes)
-  {
-    ++g_worldSkippedThisFrame; // world vertex buffer full this frame
-    return;
-  }
+    return; // world vertex buffer full this frame
   if (fb.worldConstantOffset + kWorldConstantSlotBytes > kWorldConstantBufferBytes)
-  {
-    ++g_worldSkippedThisFrame; // world constant buffer full this frame
-    return;
-  }
-
-  // (DX12 Phase 3 diagnostics) log where the first world draw of the frame
-  // lands -- model space, eye space and the resulting NDC.
-  if (g_worldDrawsThisFrame == 0 && (g_worldFrame % 60) == 0)
-  {
-    const World3DVertex& v = verts[0];
-    const float* m = modelView;
-    const float ex = v.x * m[0] + v.y * m[4] + v.z * m[8] + m[12];
-    const float ey = v.x * m[1] + v.y * m[5] + v.z * m[9] + m[13];
-    const float ez = v.x * m[2] + v.y * m[6] + v.z * m[10] + m[14];
-    DebugTrace("DX12 world v0: model({},{},{}) eye({},{},{}) ndc({},{}) tex={} page={}\n",
-               v.x, v.y, v.z, ex, ey, ez,
-               ez != 0.0f ? (ex * g_worldProjA + ez * g_worldProjB) / ez : 0.0f,
-               ez != 0.0f ? (ey * g_worldProjC + ez * g_worldProjD) / ez : 0.0f,
-               textureIndex, pageId);
-  }
-  ++g_worldDrawsThisFrame;
-  g_worldVertsThisFrame += vertexCount;
+    return; // world constant buffer full this frame
 
   // Copy the geometry, normalising the texel uv against the resolved texture.
   const Texture& tex = g_textures[textureIndex];
