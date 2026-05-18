@@ -633,6 +633,9 @@ void drawTiles(iView *camera, iView *player)
         tileScreenInfo[i][j].mx = tileXYZ.x;
         tileScreenInfo[i][j].my = tileXYZ.y;
         tileScreenInfo[i][j].mz = tileXYZ.z;
+        tileScreenInfo[i][j].wmx = tileXYZ.x;
+        tileScreenInfo[i][j].wmy = tileXYZ.y;
+        tileScreenInfo[i][j].wmz = tileXYZ.z;
         tileScreenInfo[i][j].sz = pie_RotProj(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].sx);
 
         if (pie_GetFogEnabled())
@@ -726,6 +729,9 @@ void drawTiles(iView *camera, iView *player)
             tileXYZ.y += shiftVal + 2 * altVal;
 
           // Transform it into the wx,wy mesh members.
+          tileScreenInfo[i][j].wmx = tileXYZ.x;
+          tileScreenInfo[i][j].wmy = tileXYZ.y;
+          tileScreenInfo[i][j].wmz = tileXYZ.z;
           tileScreenInfo[i][j].wz = pie_RotProj(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].wx);
           tileScreenInfo[i][j].wlight.argb = lightDoFogAndIllumination(TileIllum, rx - tileXYZ.x,// cos altval can go to 20
                                                                        rz - ((i - terrainMidY) << TILE_SHIFT), &specular);
@@ -737,6 +743,9 @@ void drawTiles(iView *camera, iView *player)
           tileScreenInfo[i][j].wx = tileScreenInfo[i][j].sx;
           tileScreenInfo[i][j].wy = tileScreenInfo[i][j].sy;
           tileScreenInfo[i][j].wz = tileScreenInfo[i][j].sz;
+          tileScreenInfo[i][j].wmx = tileScreenInfo[i][j].mx;
+          tileScreenInfo[i][j].wmy = tileScreenInfo[i][j].my;
+          tileScreenInfo[i][j].wmz = tileScreenInfo[i][j].mz;
         }
       }
     }
@@ -4111,6 +4120,41 @@ void drawTerrainWEdgeTile(uint32_t i, uint32_t j)
   tileScreenInfo[i + 1][j + 0].tu = static_cast<uint16_t>(psP4->x + offset.x);
   tileScreenInfo[i + 1][j + 0].tv = static_cast<uint16_t>(psP4->y + offset.y);
 
+  // (DX12) Submit the opaque water-edge tile to the GPU world path from the
+  // stored model-space water corners (wmx/wmy/wmz).
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    auto ecorner = [&](int ci, int cj) -> DX12DrawLayer::World3DVertex {
+      const SVMESH& m = tileScreenInfo[ci][cj];
+      return {static_cast<float>(m.wmx), static_cast<float>(m.wmy), static_cast<float>(m.wmz),
+              m.light.argb, static_cast<float>(m.tu), static_cast<float>(m.tv)};
+    };
+
+    DX12DrawLayer::World3DVertex tri[6];
+    if (TRI_FLIPPED(psTile))
+    {
+      tri[0] = ecorner(i + 0, j + 0);
+      tri[1] = ecorner(i + 0, j + 1);
+      tri[2] = ecorner(i + 1, j + 0);
+      tri[3] = ecorner(i + 0, j + 1);
+      tri[4] = ecorner(i + 1, j + 1);
+      tri[5] = ecorner(i + 1, j + 0);
+    }
+    else
+    {
+      tri[0] = ecorner(i + 0, j + 0);
+      tri[1] = ecorner(i + 0, j + 1);
+      tri[2] = ecorner(i + 1, j + 1);
+      tri[3] = ecorner(i + 0, j + 0);
+      tri[4] = ecorner(i + 1, j + 1);
+      tri[5] = ecorner(i + 1, j + 0);
+    }
+    DX12DrawLayer::DrawWorldGeometry(tri, 6, &g_terrainModelView.m[0][0],
+                                    tileTexInfo[tileNumber & TILE_NUMMASK].texPage,
+                                    DX12DrawLayer::BlendMode::Opaque);
+    return;
+  }
+
   /* The first triangle */
   if (TRI_FLIPPED(psTile))
   {
@@ -4221,6 +4265,34 @@ void drawTerrainWaterTile(uint32_t i, uint32_t j)//hardware only
 
     tileScreenInfo[i + 1][j + 0].tu = static_cast<uint16_t>(offset.x + 1);
     tileScreenInfo[i + 1][j + 0].tv = static_cast<uint16_t>(offset.y + 31 + vOffset);
+
+    // (DX12) Submit the translucent water surface to the GPU world path from
+    // the stored model-space water corners (wmx/wmy/wmz).
+    if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    {
+      auto wcorner = [&](int ci, int cj) -> DX12DrawLayer::World3DVertex {
+        const SVMESH& m = tileScreenInfo[ci][cj];
+        const uint8_t a = pie_ByteScale(WATER_ALPHA_LEVEL, static_cast<uint8_t>(255 - m.light.byte.a));
+        const uint32_t col = (m.wlight.argb & 0x00FFFFFFu) | (static_cast<uint32_t>(a) << 24);
+        return {static_cast<float>(m.wmx), static_cast<float>(m.wmy), static_cast<float>(m.wmz),
+                col, static_cast<float>(m.tu), static_cast<float>(m.tv)};
+      };
+
+      DX12DrawLayer::World3DVertex tri[6];
+      tri[0] = wcorner(i + 0, j + 0);
+      tri[1] = wcorner(i + 0, j + 1);
+      tri[2] = wcorner(i + 1, j + 1);
+      tri[3] = wcorner(i + 0, j + 0);
+      tri[4] = wcorner(i + 1, j + 1);
+      tri[5] = wcorner(i + 1, j + 0);
+      DX12DrawLayer::DrawWorldGeometry(tri, 6, &g_terrainModelView.m[0][0],
+                                      tileTexInfo[tileNumber & TILE_NUMMASK].texPage,
+                                      DX12DrawLayer::BlendMode::Alpha);
+
+      if ((psTile->texture & TILE_NUMMASK) != WaterTileID)
+        drawTerrainWEdgeTile(i, j);
+      return;
+    }
 
     memcpy(&aVrts[0], &tileScreenInfo[i + 0][j + 0], sizeof(PIEVERTEX));
     aVrts[0].sx = tileScreenInfo[i + 0][j + 0].wx;
