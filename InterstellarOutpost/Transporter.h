@@ -67,9 +67,6 @@ void transporterSetScriptCurrent(DROID* psTransporter);
 /* get current transporter (for script callbacks) */
 DROID* transporterGetScriptCurrent(void);
 
-/* check whether transporter on mission */
-//extern BOOL transporterOnMission( void );
-
 /*called when a Transporter has arrived back at the LZ when sending droids to safety*/
 void resetTransporter(DROID* psTransporter);
 

@@ -122,13 +122,6 @@ bool interpGetArrayVarData(uint32_t** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* ps
 
   // get the number of elements for each dimension
   uint8_t* elements = psProg->psArrayInfo[base].elements;
-  /*	pElem = (uint8_t *) (ip + 1);
-    for(i=0; i<dimensions; i+=1)
-    {
-      elements[i] = *pElem;
-  
-      pElem += 1;
-    }*/
 
   // calculate the index of the array element
   int32_t size = 1;
@@ -167,9 +160,6 @@ bool interpGetArrayVarData(uint32_t** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* ps
 
   // get the variable data
   *ppsVal = interpGetVarData(psGlobals, psProg->psArrayInfo[base].base + index);
-
-  // calculate the number of DWORDs needed to store the number of elements for each dimension of the array
-  //	elementDWords = (dimensions - 1)/4 + 1;
 
   // update the insrtuction pointer
   *pip += 1;// + elementDWords;

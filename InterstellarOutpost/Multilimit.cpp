@@ -61,8 +61,6 @@ void displayStructureBar(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, u
 
 bool useStruct(uint32_t count, uint32_t i)
 {
-  //	STRUCTURE_STATS	*pStat = asStructureStats+i;
-
   if (count >= (4 * BUTPERFORM))
     return false;
 
@@ -113,19 +111,6 @@ bool startLimitScreen(void)
   widgAddForm(psWScreen, &sFormInit);
 
   // return button.
-  //	addMultiBut(psWScreen,IDLIMITS,IDLIMITS_RETURN,
-  //					8,5,
-  //					iV_GetImageWidth(FrontImages,IMAGE_RETURN),
-  //					iV_GetImageHeight(FrontImages,IMAGE_RETURN),
-  //					STR_MUL_CANCEL,IMAGE_RETURN,IMAGE_RETURN_HI,TRUE);
-
-  // ok button
-  //	addMultiBut(psWScreen,IDLIMITS,IDLIMITS_OK,
-  //					LIMITS_OKX,LIMITS_OKY,
-  //					iV_GetImageWidth(FrontImages,IMAGE_BIGOK),
-  //					iV_GetImageHeight(FrontImages,IMAGE_BIGOK),
-  //					STR_MUL_OK,IMAGE_BIGOK,IMAGE_BIGOK,TRUE);
-
   addMultiBut(psWScreen,IDLIMITS,IDLIMITS_RETURN, LIMITS_OKX - 40,LIMITS_OKY, iV_GetImageWidth(FrontImages, IMAGE_RETURN),
               iV_GetImageHeight(FrontImages, IMAGE_RETURN), STR_MUL_CANCEL, IMAGE_NO, IMAGE_NO,true);
 

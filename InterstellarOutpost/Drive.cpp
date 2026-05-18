@@ -109,8 +109,6 @@ bool StartDriverMode(DROID* psOldDroid)
 {
   DROID* psLastDriven;
 
-  //	DBPRINTF(("StartDriveMode\n"));
-
   IdleTime = gameTime;
 
   psLastDriven = psDrivenDroid;
@@ -125,7 +123,6 @@ bool StartDriverMode(DROID* psOldDroid)
         // The first droid found becomes the driven droid.
         if (!(DroidIsBuilding(psDroid) || DroidGoingToBuild(psDroid)))
         {
-          //					psDroid->sMove.Status = MOVEDRIVE;
         }
         psDrivenDroid = psDroid;
         DebugTrace("New driven droid\n");
@@ -133,7 +130,6 @@ bool StartDriverMode(DROID* psOldDroid)
       else if (psDroid != psDrivenDroid)
       {
         // All the others become followers of the driven droid.
-        //				psDroid->sMove.Status = MOVEDRIVEFOLLOW;
       }
     }
 
@@ -154,7 +150,6 @@ bool StartDriverMode(DROID* psOldDroid)
     if (psDrivenDroid == nullptr)
       psDrivenDroid = intGotoNextDroidType(nullptr, DROID_TRANSPORTER,true);
 
-    //		DBPRINTF(("Selected a new driven droid : %p\n",psDrivenDroid));
   }
 
   if (psDrivenDroid)
@@ -234,17 +229,13 @@ void StopDriverMode(void)
 //
 bool driveDroidKilled(DROID* psDroid)
 {
-  //	DROID *NewDroid;
-
   if (driveModeActive())
     if (psDroid == psDrivenDroid)
     {
       ChangeDriver();
-      //		StopDriverMode();
 
       psDrivenDroid = nullptr;
 
-      //			psDroid->selected = FALSE;
       DeSelectDroid(psDroid);
 
       if (!StartDriverMode(psDroid))
@@ -270,7 +261,6 @@ void driveSelectionChanged(void)
   {
     if (psDrivenDroid)
     {
-      //		StopDriverMode();
       ChangeDriver();
       StartDriverMode(nullptr);
       driveTacticalSelectionChanged();
@@ -293,8 +283,6 @@ void driveNextDriver(void)
     if ((psDroid->selected) && (psDroid != psDrivenDroid))
     {
       // Found one so make it the driven droid.
-      //			psDrivenDroid->sMove.Status = MOVEINACTIVE;
-      //			psDroid->sMove.Status = MOVEDRIVE;
       psDrivenDroid = psDroid;
       camAllignWithTarget((BASE_OBJECT*)psDroid);
       driveTacticalSelectionChanged();
@@ -302,7 +290,6 @@ void driveNextDriver(void)
     }
   }
 
-  //	if(!Found) {
   // Not found so start at the begining.
   for (DROID* psDroid : apsDroidLists[selectedPlayer])
   {
@@ -311,15 +298,12 @@ void driveNextDriver(void)
     if (psDroid->selected)
     {
       // Found one so make it the driven droid.
-      //				psDrivenDroid->sMove.Status = MOVEINACTIVE;
-      //				psDroid->sMove.Status = MOVEDRIVE;
       psDrivenDroid = psDroid;
       camAllignWithTarget((BASE_OBJECT*)psDroid);
       driveTacticalSelectionChanged();
       return;
     }
   }
-  //	}
   // No other selected droids found. Oh well...
 }
 
@@ -496,7 +480,6 @@ void driveUpdate(void)
           psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
 
           if ((psDroid->selected) && (psDroid != psDrivenDroid) && (psDroid->droidType != DROID_TRANSPORTER) &&
-            //((psPropStats->propulsionType != LIFT) || (psDroid->droidType == DROID_CYBORG)) ) {
             ((psPropStats->propulsionType != LIFT) || cyborgDroid(psDroid)))
             // Send new orders to it's followers.
             driveMoveFollower(psDroid);
@@ -514,20 +497,8 @@ void driveUpdate(void)
     {
 #ifdef DRIVEFIXED
       // Start driving
-      //DBPRINTF(("StartDriveMode\n");
       if (StartDriverMode(nullptr) == false)
       {
-        //DBPRINTF(("StartObjectOrbit\n");
-        //				// No droids to drive so start orbiting a structure.
-        //				if(!OrbitIsValid()) {
-        //					if(StartObjectOrbit((BASE_OBJECT*)intFindAStructure())) {
-        //						MouseMovement(FALSE);
-        //						setDrivingStatus(TRUE);
-        //						DriveControlEnabled = TRUE;
-        //					} else {
-        //	DBPRINTF(("** Failed to start drive mode **\n");
-        //					}
-        //				}
       }
 #endif
     }
@@ -540,8 +511,6 @@ int32_t driveGetMoveDir(void) { return driveDir; }
 
 void driveSetDroidMove(DROID* psDroid)
 {
-  //	psDroid->sMove.speed = MAKEFRACT(driveSpeed);
-  //	psDroid->sMove.dir = driveDir;
   psDroid->direction = static_cast<uint16_t>(driveDir);
 }
 
@@ -645,9 +614,6 @@ void driveDisableTactical(void)
   if (driveModeActive() && TacticalActive)
   {
     CancelTacticalScroll();
-    //	MouseMovement(FALSE);
-    //	SetMouseRange(0,16,16,639-16,479-16);
-    //	SetMousePos(0,320,160);
     TacticalActive = false;
     DebugTrace("Tactical Mode Canceled\n");
   }

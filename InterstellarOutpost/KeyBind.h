@@ -126,7 +126,6 @@ extern bool bAllowOtherKeyPresses;
 
 void kf_TriggerRayCast(void);
 void kf_ToggleFormationSpeedLimiting(void);
-//extern void	kf_ToggleSensorDisplay( void );
 void kf_SensorDisplayOn(void);
 void kf_SensorDisplayOff(void);
 void kf_JumpToResourceExtractor(void);

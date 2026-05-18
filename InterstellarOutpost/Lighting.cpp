@@ -15,7 +15,6 @@ uint32_t fogStatus = 0;
 
 uint32_t calcDistToTile(uint32_t tileX, uint32_t tileY, iVector* pos);
 void colourTile(int32_t xIndex, int32_t yIndex, LIGHT_COLOUR colour, uint8_t percent);
-//void	initLighting( void );
 void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant);
 uint32_t numNormals;		// How many normals have we got?
 iVector normals[8];		// Maximum 8 possible normals
@@ -26,75 +25,6 @@ extern void draw3dLine(iVector* src, iVector* dest, uint32_t col);
  * SOURCE
  */
 /*****************************************************************************/
-
-/*Rewrote the function so it takes parameters and also doesn't loop thru'
-the map 4 times!*/
-/*void initLighting( void )
-{
-UDWORD	i,j;
-MAPTILE	*psTile;
-
-	for(i=0; i<mapWidth; i++)
-	{
-		for(j=0; j<mapHeight; j++)
-		{
-			if (pie_Hardware())
-			{
-				mapTile(i,j)->illumination = 16;
-			}
-			else
-			{
-				mapTile(i,j)->illumination = 2;
-			}
-		}	
-	}
-
-	//for(i=2; i<mapHeight-2; i++)
-	//{
-	//	for(j=2; j<mapWidth-2; j++)
-	//	{
-	//		calcTileIllum(j,i);
-	//	}
-	//}
-
-	for(i=1; i<mapHeight-1; i++)
-	{
-		for(j=1; j<mapWidth-1; j++)
-		{
-			calcTileIllum(j,i);
-		}
-	}
-
-	for(i=0; i<mapWidth; i++)
-	{
-		for(j=0; j<mapHeight; j++)
-		{
-			if(i==0 || j==0 || i>=mapWidth-1 || j>=mapHeight-1)
-			{
-//				mapTile(i,j)->height = 0;
-				psTile = mapTile(i,j);
-				if(TERRAIN_TYPE(psTile) == TER_WATER)
-				{
-					psTile->texture = 0;
-				}
-			}
-		}	
-	}
-
-	// Cheers to paul for this idea - works on PC too 
-	//	Basically darkens down the tiles that are outside the scroll
-	//	limits - thereby emphasising the cannot-go-there-ness of them 
-	for(i=0; i<mapWidth; i++)
-	{
-		for(j=0; j<mapHeight; j++)
-		{
-			if(i<(scrollMinX+4) || i>(scrollMaxX-4) || j<(scrollMinY+4) || j>(scrollMaxY-4))
-			{
-				mapTile(i,j)->illumination/=3;
-			}
-		}
-	}
-}*/
 
 //should do the same as above except cuts down on the loop count!
 //By passing in params - it means that if the scroll limits are changed mid-mission
@@ -123,9 +53,7 @@ void initLighting(uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2)
       }
       else
         calcTileIllum(i, j);
-      // Cheers to paul for this idea - works on PC too 
-      //	Basically darkens down the tiles that are outside the scroll
-      //	limits - thereby emphasising the cannot-go-there-ness of them 
+      // Cheers to paul for this idea - works on PC too
       if (static_cast<int32_t>(i) < (scrollMinX + 4) || static_cast<int32_t>(i) > (scrollMaxX - 4) || static_cast<int32_t>(j) < (scrollMinY + 4) ||
         static_cast<int32_t>(j) > (scrollMaxY - 4))
         psTile->illumination /= 3;
@@ -220,7 +148,6 @@ void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant)
     case 0:
     case 2:
       /* Is it flipped? In this case one triangle  */
-      //		if(psTile->triangleFlip)
       if (TRI_FLIPPED(psTile))
       {
         if (quadrant == 0)
@@ -287,7 +214,6 @@ void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant)
     case 1:
     case 3:
       /* Is it flipped? In this case two triangles  */
-      //		if(psTile->triangleFlip)
       if (TRI_FLIPPED(psTile))
       {
         corner1.x = tileX << TILE_SHIFT;
@@ -406,7 +332,6 @@ void processLight(LIGHT* psLight)
         int32_t xIndex = i - playerXTile;
         int32_t yIndex = j - playerZTile;
         // Might go off the grid for light ranges > one tile
-        //					if(i<visibleXTiles && j<visibleYTiles && i>=0 && j>=0)
         if (xIndex >= 0 && yIndex >= 0 && xIndex < static_cast<int32_t>(visibleXTiles) && yIndex < static_cast<int32_t>(visibleYTiles))
           colourTile(xIndex, yIndex, static_cast<LIGHT_COLOUR>(psLight->colour), static_cast<uint8_t>(2 * percent));
       }
@@ -546,8 +471,6 @@ void calcDroidIllumination(DROID* psDroid)
     retVal = 255;
   psDroid->illumination = static_cast<uint8_t>(retVal);
 }
-
-//#define EDGE_FOG
 
 uint32_t lightDoFogAndIllumination(uint8_t brightness, int32_t dx, int32_t dz, uint32_t* pSpecular)
 {

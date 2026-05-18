@@ -216,7 +216,6 @@ static RENDERTEXT_CALLBACK Indirect_pie_DrawText = pie_DrawText;
 
 #define EXTENTS_USEMAXWIDTH (0)
 #define EXTENTS_USELASTX (1)
-//uint8_t ExtentsMode=EXTENTS_USEMAXWIDTH;
 
 uint8_t ExtentsMode = EXTENTS_USEMAXWIDTH;
 
@@ -264,7 +263,6 @@ uint32_t pie_DrawFormattedText(const char* String, uint32_t x, uint32_t y, uint3
     while ((si < strlen(String)) && (WWidth <= Width) && (!NewLine))
     {
       int osi = si;
-      //DBPRINTF(("[%s] si=%d wwidth=%d width=%d factor=%d\n",FWord,si,WWidth,Width,DisplayXFactor));
 
       // Get the next word.
       int i = 0;

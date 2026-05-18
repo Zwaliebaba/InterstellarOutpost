@@ -70,7 +70,6 @@ _keymapsave keyMapSaveTable[] = {
   kf_FaceNorth, kf_FaceSouth, kf_FaceWest, kf_FaceEast, kf_SpeedUp, kf_SlowDown, kf_NormalSpeed, kf_ToggleRadarJump,
   kf_ToggleReopenBuildMenu, kf_SensorDisplayOn, kf_SensorDisplayOff,
 
-  //#ifdef _DEBUG	// debug mappings only
   kf_AllAvailable, kf_ToggleDebugMappings, kf_NewPlayerPower, kf_MaxScrollLimits, kf_DebugDroidInfo, kf_RecalcLighting,
   kf_ToggleFog, kf_ChooseOptions, kf_TogglePower, kf_ToggleWeather, kf_SelectPlayer, kf_ToggleMistFog, kf_ToggleFogColour, kf_AddMissionOffWorld,
   kf_KillSelected, kf_ShowMappings, kf_GiveTemplateSet, kf_ToggleVisibility,
@@ -118,7 +117,6 @@ void keyInitMappings(bool bForceDefaults)
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_F8, KEYMAP_PRESSED, kf_ToggleConsole, strresGetString(psStringRes, STR_BIND_TOGCON));
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_F9, KEYMAP_PRESSED, kf_ToggleEnergyBars, strresGetString(psStringRes, STR_BIND_BARS));
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_F10, KEYMAP_PRESSED, kf_ScreenDump, strresGetString(psStringRes, STR_BIND_SHOT));
-  //	keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_F10,KEYMAP_PRESSED,kf_ScreenDump,				strresGetString(psStringRes,STR_BIND_SHOT));
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_F11, KEYMAP_PRESSED, kf_ToggleFormationSpeedLimiting,
                 strresGetString(psStringRes, STR_BIND_SPLIM));
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_F12, KEYMAP_PRESSED, kf_MoveToLastMessagePos, strresGetString(psStringRes, STR_BIND_PREV));
@@ -283,7 +281,6 @@ void keyInitMappings(bool bForceDefaults)
 
 // ----------------------------------------------------------------------------------
 /* Adds a new mapping to the list */
-//BOOL	keyAddMapping(KEY_CODE metaCode, KEY_CODE subCode, KEY_ACTION action,void *function, STRING *name)
 KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subCode, KEY_ACTION action, void (*pKeyMapFunc)(void), const char* name)
 {
   KEY_MAPPING* newMapping;
@@ -314,7 +311,6 @@ KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subCod
   newMapping->lastCalled = gameTime;
 
   /* And what gets called when it's activated */
-  //newMapping->function	= function;
   newMapping->function = pKeyMapFunc;
 
   /* Is it functional on the key being down or just pressed */
@@ -351,7 +347,6 @@ bool keyRemoveMapping(KEY_CODE metaCode, KEY_CODE subCode)
 }
 
 // ----------------------------------------------------------------------------------
-/* Returns a pointer to a mapping if it exists - NULL otherwise */
 KEY_MAPPING* keyFindMapping(KEY_CODE metaCode, KEY_CODE subCode)
 {
   KEY_MAPPING* psCurr;

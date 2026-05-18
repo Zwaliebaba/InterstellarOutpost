@@ -171,7 +171,6 @@ struct POWER_GEN
   uint32_t multiplier;			/*Factor to multiply output by - percentage*/
   uint32_t capacity;			/* Number of upgrade modules added*/
 
-  //struct STRUCTURE	*apResExtractors[NUM_POWER_MODULES + 1];/*pointers to the res ext
   struct STRUCTURE* apResExtractors[NUM_POWER_MODULES];/*pointers to the res ext
 																associated with this gen*/
 };
@@ -212,29 +211,21 @@ static_assert(sizeof(REARM_PAD)       <= MAX_FUNCTIONALITY_SIZE, "REARM_PAD exce
 //this structure is used whenever an instance of a building is required in game
 struct STRUCTURE : public BASE_OBJECT
 {
-  //	UDWORD		ref;
-  STRUCTURE_STATS* pStructureType;		/* pointer to the structure stats for this 
+  STRUCTURE_STATS* pStructureType;		/* pointer to the structure stats for this
 											   type of building */
   uint8_t status;						/* defines whether the structure is being 
 											   built, doing nothing or performing a function*/
-  //SDWORD		currentBuildPts;			/* the build points currently assigned to this 
-  int16_t currentBuildPts;			/* the build points currently assigned to this 
+  int16_t currentBuildPts;			/* the build points currently assigned to this
 											   structure */
   int16_t currentPowerAccrued;        /* the power accrued for building this structure*/
   uint16_t body;						/* current body points */
-  //UDWORD		body;						/* current body points */
-  //UDWORD		baseBodyPoints;				/* undamaged body points */
   uint16_t armour;						/* current armour points */
-  //UDWORD		armour;						/* current armour points */
-  //SDWORD		resistance;					/* current resistance points 
-  int16_t resistance;					/* current resistance points 
+  int16_t resistance;					/* current resistance points
 											   0 = cannot be attacked electrically*/
   uint32_t lastResistance;				/* time the resistance was last increased*/
-  //UDWORD		repair;						/* current repair points */
 
   // repair doesn't seem to be used anywhere ... I'll take it out for the mo. and remove it from the new savegame stuff
   // talk to me if you are having problems with this
-  //	UWORD		repair;						/* current repair points */
 
   /* The other structure data.  These are all derived from the functions
    * but stored here for easy access - will need to add more for variable stuff!
@@ -242,11 +233,7 @@ struct STRUCTURE : public BASE_OBJECT
   //the sensor stats need to be stored since the actual sensor stat can change with research
   uint16_t sensorRange;
   uint16_t sensorPower;
-  /*UDWORD		turretRotation;				// weapon, ECM and sensor direction and pitch
-  UDWORD		turretRotRate;				// weapon, ECM and sensor direction and pitch
-  UDWORD		turretPitch;				// weapon, ECM and sensor direction and pitch*/
   uint16_t turretRotation;				// weapon, ECM and sensor direction and pitch
-  //UWORD		turretRotRate;				// weapon, ECM and sensor direction and pitch - THIS IS A CONSTANT
   uint16_t turretPitch;				// weapon, ECM and sensor direction and pitch
 
   uint32_t timeLastHit;				//the time the structure was last attacked
@@ -255,12 +242,9 @@ struct STRUCTURE : public BASE_OBJECT
   uint16_t radarY;
   //the ecm power needs to be stored since the actual ecm stat can change with research
   uint16_t ecmPower;
-  //FRACT		heightScale;	
-
   FUNCTIONALITY* pFunctionality;		/* pointer to structure that contains fields
 											   necessary for functionality */
   /* The weapons on the structure */
-  //UWORD		numWeaps;
   uint8_t targetted;
   WEAPON asWeaps[STRUCT_MAXWEAPS];
   BASE_OBJECT* psTarget;

@@ -27,8 +27,6 @@
 #define RADAR_3DFX_TU	0
 #define RADAR_3DFX_TV	0
 #define RADAR_DRAW_VIEW_BOX		// If defined then draw a box to show the viewing area.
-//#define	RADAR_TRIANGLE_TOPLEFT	// If defined then put direction triangle in top left
-// otherwise put in view box and scale it by zoom level.
 #ifdef RADAR_TRIANGLE_TOPLEFT
 #define RADAR_TRIANGLE_SIZE		16
 #define RADAR_TRIANGLE_X	(RADTLX+2+RADAR_TRIANGLE_SIZE/2)

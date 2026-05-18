@@ -75,7 +75,6 @@ bool bridgeValid(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t endY)
 */
 bool renderBridgeSection(const STRUCTURE* _psStructure)
 {
-  //iIMDShape		*imd;
   iVector dv;
 
   /* Bomb out if it's not visible and there's no active god mode */
@@ -202,7 +201,6 @@ void testBuildBridge(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t e
         dv.z = ((i * 128) + 64);
         dv.y = bridge.bridgeHeight;
         addEffect(&dv, EFFECT_SMOKE, SMOKE_TYPE_DRIFTING,false, nullptr, 0);
-        //				addExplosion(&dv,TYPE_EXPLOSION_SMOKE_CLOUD,NULL);
       }
     else
       for (i = std::min(bridge.startX, bridge.endX); i < (std::max(bridge.startX, bridge.endX) + 1); i++)
@@ -211,7 +209,6 @@ void testBuildBridge(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t e
         dv.z = ((bridge.startY * 128) + 64);
         dv.y = bridge.bridgeHeight;
         addEffect(&dv, EFFECT_SMOKE, SMOKE_TYPE_DRIFTING,false, nullptr, 0);
-        //				addExplosion(&dv,TYPE_EXPLOSION_SMOKE_CLOUD,NULL);
       }
     /* Flatten the start tile */
     setTileHeight(bridge.startX, bridge.startY, bridge.bridgeHeight);
@@ -235,7 +232,6 @@ void testBuildBridge(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t e
         dv.z = ((i * 128) + 64);
         dv.y = bridge.bridgeHeight;
         addEffect(&dv, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,false, nullptr, 0);
-        //				addExplosion(&dv,TYPE_EXPLOSION_MED,NULL);
       }
     else
       for (i = std::min(bridge.startX, bridge.endX); i < (std::max(bridge.startX, bridge.endX) + 1); i++)
@@ -244,7 +240,6 @@ void testBuildBridge(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t e
         dv.z = ((bridge.startY * 128) + 64);
         dv.y = bridge.bridgeHeight;
         addEffect(&dv, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,false, nullptr, 0);
-        //				addExplosion(&dv,TYPE_EXPLOSION_MED,NULL);
       }
   }
 }

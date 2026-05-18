@@ -32,18 +32,10 @@
 ///////////////////////////////////////////////////////////////////////////////
 // prototypes
 static void giftRadar(uint32_t from, uint32_t to, bool send);
-//static void		giftSingleDroid					(DROID *psD,UDWORD from,UDWORD to);
 static void recvGiftDroids(uint32_t from, uint32_t to, NETMSG* pMsg);
 static void sendGiftDroids(uint32_t from, uint32_t to);
 static void giftResearch(uint32_t from, uint32_t to, bool send);
 
-//DROID_TEMPLATE *pickDistribTempl				(UDWORD player);
-
-//BOOL			addDMatchDroid					(UDWORD count);
-//BOOL			foundDMatchDroid				(UDWORD player,UDWORD x,UDWORD y);
-//BOOL			deathmatchCheck					(void);
-//static BOOL		dMatchWinner					(UDWORD winplayer,BOOL bcast);
-//BOOL			recvdMatchWinner				(NETMSG *pMsg);
 void addLoserGifts(void);
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -159,7 +151,6 @@ static void recvGiftDroids(uint32_t from, uint32_t to, NETMSG* pMsg)
     pos += sizeof(uint32_t);
 
     if (IdToDroid(id, from, &pD))	// find the droid.
-      //giftSingleDroid(pD,from,to);	// give it away.
       (void)giftSingleDroid(pD, to);	// give it away.
   }
 
@@ -186,7 +177,6 @@ static void sendGiftDroids(uint32_t from, uint32_t to)
   {
     if (psD->selected)
       // check if recv has too many droids..
-      //		if(! IsPlayerDroidLimitReached(to) )
       if (getNumDroids(to) + count < getMaxDroids(to))
       {
         (void)giftSingleDroid(psD, to);
@@ -218,13 +208,6 @@ static void giftResearch(uint32_t from, uint32_t to, bool send)
         researchResult(i, static_cast<uint8_t>(to),false);
       }
 
-  /*	pPlayerRes = asPlayerResList[player];		
-	pPlayerRes += index;
-	if(IsResearchCompleted(pPlayerRes)==FALSE)
-	{
-		MakeResearchCompleted(pPlayerRes);
-		rese
-*/
   if (send)
   {
     m.body[0] = RESEARCH_GIFT;
@@ -248,7 +231,6 @@ void giftPower(uint32_t from, uint32_t to, bool send)
   else
   {
     gifval = asPower[from]->currentPower / 3;
-    //		asPower[from]->currentPower -= gifval;
     usePower(from, gifval);
   }
 
@@ -385,15 +367,6 @@ void sendAlliance(uint8_t from, uint8_t to, uint8_t state, int32_t value)
 
   m.type = NET_ALLIANCE;
   NETbcast(&m,true);
-
-  /*
-    // teamplay init others vis.
-    if(bMultiPlayer && state == ALLIANCE_FORMED && game.type == TEAMPLAY && (from == selectedPlayer || to== selectedPlayer))
-    {
-      giftRadar(from,to,FALSE);
-      giftRadar(to,from,FALSE);
-    }
-  */
 }
 
 bool recvAlliance(NETMSG* pMsg, bool allowAudio)
@@ -484,9 +457,6 @@ void technologyGiveAway(const STRUCTURE* pS)
 
 void addLoserGifts(void)
 {
-  //	DROID			*psD;
-  //	DROID_TEMPLATE	*psTempl;
-  //	iVector			position;
   static uint32_t lastgift = 0;
   uint32_t i, x, y;
   NETMSG m;
@@ -549,48 +519,6 @@ void addLoserGifts(void)
     NETbcast(&m,false);		// tell everyone.
   }
 
-  /* removed. too confusing.. con droids all over!	
-    // player has no construction droids
-    for(psD=apsDroidLists[selectedPlayer];(psD != NULL)&&(psD->droidType !=DROID_CONSTRUCT);psD = psD->psNext);
-    if(!psD)
-    {
-      for(psTempl=apsDroidTemplates[selectedPlayer];
-      psTempl && (psTempl->asParts[COMP_CONSTRUCT] == 0);
-      psTempl = psTempl->psNext);
-  
-      if(psTempl)
-      {
-        // give player a construction Droid.right now!
-        if(apsStructLists[selectedPlayer])
-        {
-          x = apsStructLists[selectedPlayer]->x >>TILE_SHIFT;
-          y = apsStructLists[selectedPlayer]->y >>TILE_SHIFT;
-          z = apsStructLists[selectedPlayer]->z >>TILE_SHIFT;
-        
-          pickATileGen(&x,&y,LOOK_FOR_EMPTY_TILE,normalPAT);
-  
-          position.x = x<<TILE_SHIFT;				// Add an effect
-          position.z = y<<TILE_SHIFT;	
-          position.y = z<<TILE_SHIFT;
-        
-          if(gameTime - lastgift< GIFTFREQ)
-          {
-            return;
-          }
-          lastgift = gameTime;
-          powerCalc(FALSE);											
-          psD=buildDroid(	psTempl, x<<TILE_SHIFT,  y<<TILE_SHIFT, selectedPlayer, FALSE);
-          if(psD)
-          {	
-            audio_QueueTrack(ID_GIFT);
-            addDroid(psD,apsDroidLists);							// add droid. telling everyone
-            addEffect(&position,EFFECT_EXPLOSION,EXPLOSION_TYPE_DISCOVERY,FALSE,NULL,FALSE);
-          }
-          powerCalc(TRUE);											// power back on.
-        }	
-      }
-    }
-    */
 }
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -105,7 +105,6 @@ uint32_t selSelectAllUnits(uint32_t player, bool bOnScreen)
       /* can select everything except transporters */
       if (psDroid->droidType != DROID_TRANSPORTER)
       {
-        //					psDroid->selected = TRUE;
         SelectDroid(psDroid);
         count++;
       }
@@ -152,7 +151,6 @@ uint32_t selSelectAllCombat(uint32_t player, bool bOnScreen)
   count = 0;
   for (DROID* psDroid : apsDroidLists[player])
     /* Does it have a weapon? */
-    //if(psDroid->numWeaps)
     if (psDroid->asWeaps[0].nStat > 0)
       /* Is on screen relevant? */
       if (bOnScreen ? droidOnScreen(psDroid, 0) : true)
@@ -186,7 +184,6 @@ uint32_t selSelectAllDamaged(uint32_t player, bool bOnScreen)
         //we don't want to get the Transporter
         if (psDroid->droidType != DROID_TRANSPORTER)
         {
-          //    					psDroid->selected = TRUE;
           SelectDroid(psDroid);
           count ++;
         }
@@ -205,7 +202,6 @@ uint32_t selDroidDeselect(uint32_t player)
   {
     if (psDroid->selected)
       count++;
-    //			psDroid->selected = FALSE;
     DeSelectDroid(psDroid);
   }
   return (count);
@@ -250,7 +246,6 @@ uint32_t selNameSelect(char* droidName, uint32_t player, bool bOnScreen)
       if (bOnScreen ? droidOnScreen(psDroid, 0) : true)
         if (!strcmp(droidName, psDroid->aName))
         {
-          //						psDroid->selected = TRUE;
           SelectDroid(psDroid);
           count++;
         }
@@ -273,7 +268,6 @@ void selNextSpecifiedUnit(uint32_t unitType)
   {
     if (psResult)
       break;
-    //if( psCurr->droidType == (SDWORD)unitType )
     //exceptions - as always...
     bMatch = false;
     if (unitType == DROID_CONSTRUCT)
@@ -316,17 +310,14 @@ void selNextSpecifiedUnit(uint32_t unitType)
   if (psResult && !psResult->died)
   {
     selDroidDeselect(selectedPlayer);
-    //		psResult->selected = TRUE;
     SelectDroid(psResult);
     if (getWarCamStatus())
     {
       camToggleStatus();			 // messy - fix this
-      //		setViewPos(psCentreDroid->x>>TILE_SHIFT,psCentreDroid->y>>TILE_SHIFT);
       processWarCam(); //odd, but necessary
       camToggleStatus();				// messy - FIXME
     }
     else if (!getWarCamStatus())
-      //				camToggleStatus();
       /* Centre display on him if warcam isn't active */
       setViewPos(psResult->x >> TILE_SHIFT, psResult->y >> TILE_SHIFT,true);
     psOldRD = psResult;
@@ -348,89 +339,6 @@ void selNextSpecifiedUnit(uint32_t unitType)
         break;
     }
 }
-#if 0
-// ---------------------------------------------------------------------
-void	selNextRepairUnit( void )
-{
-DROID	*psResult;
-DROID	*psFirst;
-bool	bLaterInList;
-
-	psFirst = NULL;
-	psResult = NULL;
-	bLaterInList = false;
-	for(DROID* psCurr : apsDroidLists[selectedPlayer])
-	{
-		if(psResult)
-			break;
-		if( psCurr->droidType == DROID_REPAIR ||
-            psCurr->droidType == DROID_CYBORG_REPAIR )
-		{
-			
-		 	/* Always store away the first one we find */
-			if(!psFirst)
-			{
-				psFirst = psCurr;
-			}
-		 
-			if(psCurr == psOldRD)
-			{
-				bLaterInList = true;
-			}
-
-			/* Nothing previously found... */
-			if(!psOldRD)
-			{
-				psResult = psCurr;
-			}
-
-			/* Only select is this isn't the old one and it's further on in list */
-			else if(psCurr!=psOldRD && bLaterInList)
-			{
-				psResult = psCurr;
-			} 	
-
-		 }
-	}
-
-	/* Did we get one? */
-	if(!psResult)
-	{
-		/* was there at least one - the first one? Resetting */
-		if(psFirst)
-		{
-			psResult = psFirst;
-		}
-	}
-
-	if(psResult && !psResult->died)
-	{
-	 	selDroidDeselect(selectedPlayer);
-//		psResult->selected = TRUE;
-		SelectDroid(psResult);
-		if(getWarCamStatus())
-		{
-			camToggleStatus();			 // messy - fix this
-	//		setViewPos(psCentreDroid->x>>TILE_SHIFT,psCentreDroid->y>>TILE_SHIFT);
-			processWarCam(); //odd, but necessary
-			camToggleStatus();				// messy - FIXME
-		}
-		else
-			if(!getWarCamStatus())
-			{
-//				camToggleStatus();
-				/* Centre display on him if warcam isn't active */
-				setViewPos(psResult->x>>TILE_SHIFT,psResult->y>>TILE_SHIFT,true);
-			}
-		psOldRD = psResult;
-	}
-	else
-	{
-		addConsoleMessage(strresGetString(psStringRes,STR_GAM_REPNOTFOUND),LEFT_JUSTIFY);
-	}
-}
-// ---------------------------------------------------------------------
-#endif
 // ---------------------------------------------------------------------
 void selNextUnassignedUnit(void)
 {
@@ -473,17 +381,14 @@ void selNextUnassignedUnit(void)
   if (psResult && !psResult->died)
   {
     selDroidDeselect(selectedPlayer);
-    //		psResult->selected = TRUE;
     SelectDroid(psResult);
     if (getWarCamStatus())
     {
       camToggleStatus();			 // messy - fix this
-      //		setViewPos(psCentreDroid->x>>TILE_SHIFT,psCentreDroid->y>>TILE_SHIFT);
       processWarCam(); //odd, but necessary
       camToggleStatus();				// messy - FIXME
     }
     else if (!getWarCamStatus())
-      //				camToggleStatus();
       /* Centre display on him if warcam isn't active */
       setViewPos(psResult->x >> TILE_SHIFT, psResult->y >> TILE_SHIFT,true);
     psOldNS = psResult;

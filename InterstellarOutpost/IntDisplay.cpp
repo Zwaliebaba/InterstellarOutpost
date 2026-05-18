@@ -37,15 +37,11 @@
 
 // Is a clickable form widget hilited, either because the cursor is over it or it is flashing.
 //
-//#define formIsHilite(p) ( (((W_CLICKFORM*)p)->state & WCLICK_HILITE) || \
-//						  (((W_CLICKFORM*)p)->state & WCLICK_FLASHON) )
 #define formIsHilite(p) 	(((W_CLICKFORM*)p)->state & WCLICK_HILITE)
 #define formIsFlashing(p)	(((W_CLICKFORM*)p)->state & WCLICK_FLASHON)
 
 // Is a button widget hilited, either because the cursor is over it or it is flashing.
 //
-//#define buttonIsHilite(p) ( (((W_BUTTON*)p)->state & WBUTS_HILITE) ||	\
-//						    (((W_BUTTON*)p)->state & WBUTS_FLASHON) )
 #define buttonIsHilite(p) 	(((W_BUTTON*)p)->state & WBUTS_HILITE)
 #define buttonIsFlashing(p)  (((W_BUTTON*)p)->state & WBUTS_FLASHON)
 
@@ -72,56 +68,6 @@ BASE_STATS* CurrentStatsTemplate = nullptr;
 
 // Token look up table for matching IMD's to droid components.
 //
-/*TOKENID CompIMDIDs[]={
-//COMP_BODY:
-	{"Viper Body",IMD_BD_VIPER},
-	{"Cobra Body",IMD_BD_COBRA},
-
-//COMP_WEAPON:
-	{"Single Rocket",IMD_TR_SINGROCK},
-	{"Rocket Pod",IMD_TR_ROCKPOD},
-	{"Light Machine Gun",IMD_TR_LGUN},
-	{"Light Cannon",IMD_TR_LCAN},
-	{"Heavy Cannon",IMD_TR_HCAN},
-
-//COMP_PROPULSION:
-	{"Wheeled Propulsion",IMD_PR_WHEELS},
-	{"Tracked Propulsion",IMD_PR_TRACKS},
-	{"Hover Propulsion",IMD_PR_HOVER},
-
-//COMP_CONSTRUCT:
-	{"Building Constructor",IMD_TR_BUILDER},
-
-//COMP_REPAIRUNIT:
-	{"Light Repair #1",IMD_TR_LGUN},
-
-//COMP_ECM:
-	{"Light ECM #1",IMD_TR_ECM},
-	{"Heavy ECM #1",IMD_TR_ECM},
-
-//COMP_SENSOR:
-	{"EM Sensor",IMD_TR_SENS},
-	{"Default Sensor",IMD_TR_SENS},
-
-	{NULL,-1},
-};*/
-
-// Token look up table for matching Images and IMD's to research projects.
-//
-/*RESEARCHICON ResearchIMAGEIDs[]={
-	{"Tracks",			IMAGE_RES_MINOR_TRACKS,		IMD_PR_TRACKS},
-	{"Hovercraft",		IMAGE_RES_MINOR_HOVER,		IMD_PR_HOVER},
-	{"Light Cannon",	IMAGE_RES_MINOR_HEAVYWEP,	IMD_TR_LCAN},
-	{"Heavy Cannon",	IMAGE_RES_MINOR_HEAVYWEP,	IMD_TR_HCAN},
-	{"Rocket Launcher",	IMAGE_RES_MINOR_ROCKET,		IMD_TR_SINGROCK},
-	{"ECM PickUp",		IMAGE_RES_MINOR_ELECTRONIC,	IMD_TR_ECM},
-	{"PlasCrete",		IMAGE_RES_MINOR_PLASCRETE,	IMD_PLASCRETE},
-	{"EM Sensor",		IMAGE_RES_MINOR_ELECTRONIC,	IMD_TR_SENS},
-	{" Rocket Pod",		IMAGE_RES_MINOR_ROCKET,		IMD_TR_ROCKPOD},
-
-	{NULL,-1},
-};*/
-
 uint32_t ManuPower = 0;	// Power required to manufacture the current item.
 
 // Display surfaces for rendered buttons.
@@ -132,8 +78,6 @@ BUTTON_SURFACE System0Surfaces[NUM_SYSTEM0SURFACES];
 
 // Working buffers for rendered buttons.
 RENDERED_BUTTON System0Buffers[NUM_SYSTEM0BUFFERS];	// References ObjectSurfaces.
-//RENDERED_BUTTON System1Buffers[NUM_OBJECTBUFFERS];	// References ObjectSurfaces.
-//RENDERED_BUTTON System2Buffers[NUM_OBJECTBUFFERS];	// References ObjectSurfaces.
 RENDERED_BUTTON ObjectBuffers[NUM_OBJECTBUFFERS];	// References ObjectSurfaces.
 RENDERED_BUTTON TopicBuffers[NUM_TOPICBUFFERS];		// References TopicSurfaces.
 RENDERED_BUTTON StatBuffers[NUM_STATBUFFERS];		// References StatSurfaces.
@@ -144,9 +88,6 @@ STRUCTURE* droidGetCommandFactory(DROID* psDroid);
 
 static int32_t ButtonDrawXOffset;
 static int32_t ButtonDrawYOffset;
-
-//static UDWORD DisplayQuantity = 1;
-//static SDWORD ActualQuantity = -1;
 
 // Set audio IDs for form opening/closing anims.
 // Use -1 to dissable audio.
@@ -178,7 +119,6 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
     return;
   }
 
-  //	ASSERT_TEXT(!psObj->died,"intUpdateProgressBar: object is dead"));
   if (psObj->died && psObj->died != NOT_CURRENT_LIST)
     return;
 
@@ -196,11 +136,9 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
         {
           //check if have all the power to build yet
           uint32_t BuildPower = structPowerToBuild(Structure);
-          //if (Structure->currentPowerAccrued < (SWORD)Structure->pStructureType->powerToBuild)
           if (Structure->currentPowerAccrued < static_cast<int16_t>(BuildPower))
           {
             //if not started building show how much power accrued
-            //Range = Structure->pStructureType->powerToBuild;
             Range = BuildPower;
             BuildPoints = Structure->currentPowerAccrued;
             //set the colour of the bar to green
@@ -245,7 +183,6 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
         //check started to build
         if (Manufacture->timeStarted == ACTION_START_TIME)
         {
-          //BuildPoints = 0;
           //if not started building show how much power accrued
           Range = ((DROID_TEMPLATE*)Manufacture->psSubject)->powerPoints;
           BuildPoints = Manufacture->powerAccrued;
@@ -277,12 +214,10 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
         RESEARCH_FACILITY* Research = StructureGetResearch(Structure);
         PLAYER_RESEARCH* pPlayerRes = asPlayerResList[selectedPlayer] + ((RESEARCH*)Research->psSubject - asResearch);
         //this is no good if you change which lab is researching the topic and one lab is faster
-        //Range = Research->timeToResearch;
         Range = ((RESEARCH*)((RESEARCH_FACILITY*)Structure->pFunctionality)->psSubject)->researchPoints;
         //check started to research
         if (Research->timeStarted == ACTION_START_TIME)
         {
-          //BuildPoints = 0;
           //if not started building show how much power accrued
           Range = ((RESEARCH*)Research->psSubject)->researchPower;
           BuildPoints = Research->powerAccrued;
@@ -341,21 +276,7 @@ void intUpdateQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
   {
     ASSERT_TEXT(!psObj->died,"intUpdateQuantity: object is dead");
 
-    /*Quantity = StructureGetFactory(Structure)->quantity;
-    if (Quantity == NON_STOP_PRODUCTION)
-    {
-      Label->aText[0] = (uint8_t)('*');
-      Label->aText[1] = (uint8_t)('\0');
-    }
-    else
-    {
-      Label->aText[0] = (uint8_t)('0'+Quantity / 10);
-      Label->aText[1] = (uint8_t)('0'+Quantity % 10);
-    }*/
-
     DROID_TEMPLATE* psTemplate = (DROID_TEMPLATE*)StructureGetFactory(Structure)->psSubject;
-    //Quantity = getProductionQuantity(Structure, psTemplate) - 
-    //					getProductionBuilt(Structure, psTemplate);
     uint32_t Quantity = getProductionQuantity(Structure, psTemplate);
     uint32_t Remaining = getProductionBuilt(Structure, psTemplate);
     if (Quantity > Remaining)
@@ -588,9 +509,7 @@ void intUpdateCommandFact(WIDGET* psWidget, struct W_CONTEXT* psContext)
   }
 }
 
-//#ifdef _WIN32
 #define DRAW_POWER_BAR_TEXT true
-//#endif
 
 #define BARXOFFSET	46
 
@@ -607,7 +526,6 @@ void intDisplayPowerBar(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, ui
 #if	DRAW_POWER_BAR_TEXT && !defined(PSX)
   static char szVal[8];
 #endif
-  //SDWORD Used,Avail,ManPow;
   UNUSEDPARAMETER(pColours);
 
   //	asPower[selectedPlayer]->availablePower+=32;	// temp to test.
@@ -651,7 +569,6 @@ void intDisplayPowerBar(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, ui
   y0 = yOffset + BarGraph->y;
 
 
-  //	pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_OFF);
   Renderer::SetDepthMode(DepthMode::AlwaysWrite);
   Renderer::SetFogEnabled(false);
 
@@ -666,14 +583,6 @@ void intDisplayPowerBar(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, ui
 #endif
 
   x0 += iV_GetImageWidthNoCC(IntImages, IMAGE_PBAR_TOP);
-
-  /* indent to allow text value */
-  //draw used section
-  /*iV_DrawImageRect(IntImages,IMAGE_PBAR_USED,
-            x0,y0,
-            0,0,
-            Used, iV_GetImageHeight(IntImages,IMAGE_PBAR_USED));
-  x0 += Used;*/
 
   //fill in the empty section behind text
   if (textWidth > 0)
@@ -747,8 +656,6 @@ void intDisplayStatusButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset
 
   Buffer->State = Form->state;
 
-  //		Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
-
   Object = nullptr;
   Image = -1;
   BASE_OBJECT* psObj = static_cast<BASE_OBJECT*>(Buffer->Data);	// Get the object associated with this widget.
@@ -763,7 +670,6 @@ void intDisplayStatusButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset
   }
 
   if (psObj)
-    //			screenTextOut(64,48,"psObj: %p",psObj);
     switch (psObj->type)
     {
     case OBJ_DROID:						// If it's a droid...
@@ -834,14 +740,6 @@ void intDisplayStatusButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset
           Stats = static_cast<BASE_STATS*>(Buffer->Data2);
           if (Stats)
           {
-            /*StatGetResearchImage(Stats,&Image,(iIMDShape**)&Object,FALSE);
-									//if Object != NULL the there must be a IMD so set the object to 
-									//equal the Research stat
-									if (Object != NULL)
-									{
-										Object = (void*)Stats;
-									}
-    								IMDType = IMDTYPE_RESEARCH;*/
             if (((RESEARCH_FACILITY*)Structure->pFunctionality)->timeStartHold)
               bOnHold = true;
             StatGetResearchImage(Stats, &Image, (iIMDShape**)&Object, &psResGraphic, false);
@@ -926,12 +824,9 @@ void intDisplayStatusButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset
     else
       iV_DrawTransImage(IntImages, IMAGE_BUT_HILITE, xOffset + Form->x, yOffset + Form->y);
   }
-  else
+  else if (Hilight)
   {
-    if (Hilight)
-    {
-      iV_DrawTransImage(IntImages, IMAGE_BUT_HILITE, xOffset + Form->x, yOffset + Form->y);
-    }
+    iV_DrawTransImage(IntImages, IMAGE_BUT_HILITE, xOffset + Form->x, yOffset + Form->y);
   }
 }
 
@@ -980,7 +875,6 @@ void intDisplayObjectButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset
 
     case OBJ_STRUCTURE:					// If it's a structure...
       IMDType = IMDTYPE_STRUCTURE;
-      //					Object = (void*)StructureGetIMD((STRUCTURE*)psObj);
       Object = static_cast<void*>(psObj);
       break;
 
@@ -1055,11 +949,6 @@ void intDisplayStatsButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset,
     }
     else
     {
-      //if(StatIsComponent(Stat)) 
-      //{
-      //	IMDType = IMDTYPE_COMPONENT;
-      //	Shape = StatGetComponentIMD(Stat);
-      //}
       int32_t compID = StatIsComponent(Stat); // This failes for viper body.
       if (compID != COMP_UNKNOWN)
       {
@@ -1068,14 +957,6 @@ void intDisplayStatsButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset,
       }
       else if (StatIsResearch(Stat))
       {
-        /*IMDType = IMDTYPE_RESEARCH;
-          StatGetResearchImage(Stat,&Image,(iIMDShape**)&Object,TRUE);
-          //if Object != NULL the there must be a IMD so set the object to 
-          //equal the Research stat
-          if (Object != NULL)
-          {
-            Object = (void*)Stat;
-          }*/
         StatGetResearchImage(Stat, &Image, (iIMDShape**)&Object, &psResGraphic, true);
         if (psResGraphic)
         {
@@ -1122,8 +1003,6 @@ void intDisplayStatsButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset,
 
     if (Down)
       CurrentStatsTemplate = Stat;
-    //				CurrentStatsShape = Object;
-    //				CurrentStatsIndex = (SWORD)IMDIndex;
   }
   else
   {
@@ -1131,8 +1010,6 @@ void intDisplayStatsButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset,
     //BLANK button for now - AB 9/1/98
     Object = nullptr;
     CurrentStatsTemplate = nullptr;
-    //			CurrentStatsShape = NULL;
-    //			CurrentStatsIndex = -1;
   }
 
   if (Object)
@@ -1202,15 +1079,6 @@ void intDisplayObjectForm(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, 
   UNUSEDPARAMETER(xOffset);
   UNUSEDPARAMETER(yOffset);
   UNUSEDPARAMETER(pColours);
-  //
-  //	x0 = xOffset+Form->x;
-  //	y0 = yOffset+Form->y;
-  //	x1 = x0 + Form->width;
-  //	y1 = y0 + Form->height;
-  //
-  //	AdjustTabFormSize(Form,&x0,&y0,&x1,&y1);
-  //
-  //	RenderWindowFrame(&FrameObject,x0,y0,x1-x0,y1-y0);
 }
 
 // Widget callback function to do the open form animation. Doesn't just open Plain Forms!!
@@ -1393,16 +1261,10 @@ void intDisplayImageHilight(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset
   {
     case WIDG_FORM:
       Hilight = formIsHilite(psWidget);
-    //			if( ((W_CLICKFORM*)psWidget)->state & WCLICK_HILITE) ||  {
-    //				Hilight = TRUE;
-    //			}
       break;
 
     case WIDG_BUTTON:
       Hilight = buttonIsHilite(psWidget);
-    //			if( ((W_BUTTON*)psWidget)->state & WBUTS_HILITE) {
-    //				Hilight = TRUE;
-    //			}
       break;
 
     case WIDG_EDITBOX:
@@ -1445,9 +1307,6 @@ void GetButtonState(WIDGET* psWidget, bool* Hilight, uint32_t* Down, bool* Grey)
   {
     case WIDG_FORM:
       *Hilight = formIsHilite(psWidget);
-    //			if( ((W_CLICKFORM*)psWidget)->state & WCLICK_HILITE) {
-    //				Hilight = TRUE;
-    //			}
       if (((W_CLICKFORM*)psWidget)->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK))
         *Down = 1;
       if (((W_CLICKFORM*)psWidget)->state & WCLICK_GREY)
@@ -1456,9 +1315,6 @@ void GetButtonState(WIDGET* psWidget, bool* Hilight, uint32_t* Down, bool* Grey)
 
     case WIDG_BUTTON:
       *Hilight = buttonIsHilite(psWidget);
-    //			if( ((W_BUTTON*)psWidget)->state & WBUTS_HILITE) {
-    //				*Hilight = TRUE;
-    //			}
       if (((W_BUTTON*)psWidget)->state & (WBUTS_DOWN | WBUTS_LOCKED | WBUTS_CLICKLOCK))
         *Down = 1;
       if (((W_BUTTON*)psWidget)->state & WBUTS_GREY)
@@ -1495,50 +1351,6 @@ void intDisplayButtonHilight(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffse
   UNUSEDPARAMETER(pColours);
 
   GetButtonState(psWidget, &Hilight, &Down, &Grey);
-
-  //	switch(psWidget->type) {
-  //		case WIDG_FORM:
-  //			if( ((W_CLICKFORM*)psWidget)->state & WCLICK_HILITE) {
-  //				Hilight = TRUE;
-  //			}
-  //			if( ((W_CLICKFORM*)psWidget)->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK)) {
-  //				Down = 1;
-  //			}
-  //			if( ((W_CLICKFORM*)psWidget)->state & WCLICK_GREY) {
-  //				Grey = 1;
-  //			}
-  //			break;
-  //
-  //		case WIDG_BUTTON:
-  //			if( ((W_BUTTON*)psWidget)->state & WBUTS_HILITE) {
-  //				Hilight = TRUE;
-  //			}
-  //			if( ((W_BUTTON*)psWidget)->state & (WBUTS_DOWN | WBUTS_LOCKED | WBUTS_CLICKLOCK)) {
-  //				Down = 1;
-  //			}
-  //			if( ((W_BUTTON*)psWidget)->state & WBUTS_GREY) {
-  //				Grey = 1;
-  //			}
-  //			break;
-  //
-  //		case WIDG_EDITBOX:
-  //			if( ((W_EDITBOX*)psWidget)->state & WEDBS_HILITE) {
-  //				Hilight = TRUE;
-  //			}
-  //			break;
-  //
-  //		case WIDG_SLIDER:
-  //			if( ((W_SLIDER*)psWidget)->state & SLD_HILITE) {
-  //				Hilight = TRUE;
-  //			}
-  //			if( ((W_SLIDER*)psWidget)->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK)) {
-  //				Down = 1;
-  //			}
-  //			break;
-  //
-  //		default:
-  //			Hilight = FALSE;
-  //	}
 
   uintptr_t userData = reinterpret_cast<uintptr_t>(psWidget->pUserData);
   if (Grey)
@@ -1635,7 +1447,6 @@ void intDisplayReticuleButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffs
   }
 
   bool Down = ((W_BUTTON*)psWidget)->state & (WBUTS_DOWN | WBUTS_CLICKLOCK);
-  //	Hilight = ((W_BUTTON*)psWidget)->state & WBUTS_HILITE;
   bool Hilight = buttonIsHilite(psWidget);
 
   if (Down)
@@ -1693,15 +1504,9 @@ void intDisplayTab(WIDGET* psWidget, uint32_t TabType, uint32_t Position, uint32
   UNUSEDPARAMETER(Height);
   UNUSEDPARAMETER(Number);
 
-  //	ASSERT_TEXT(Number < 4,"intDisplayTab : Too many tabs."));
   //Number represents which tab we are on but not interested since they all look the same now - AB 25/01/99
-  /*if(Number > 3) {
-    Number = 3;
-  }*/
-
   if (TabType == TAB_MAJOR)
   {
-    //iV_DrawTransImage(IntImages,(UWORD)(Tab->MajorUp+Number),x,y);
     iV_DrawTransImage(IntImages, static_cast<uint16_t>(Tab->MajorUp), x, y);
 
     if (Hilight)
@@ -1711,7 +1516,6 @@ void intDisplayTab(WIDGET* psWidget, uint32_t TabType, uint32_t Position, uint32
   }
   else
   {
-    //iV_DrawTransImage(IntImages,(UWORD)(Tab->MinorUp+Number),x,y);
     iV_DrawTransImage(IntImages, static_cast<uint16_t>(Tab->MinorUp), x, y);
 
     if (Hilight)
@@ -1739,10 +1543,6 @@ void intDisplayButtonPressed(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffse
     ImageID = static_cast<uint16_t>((UNPACKDWORD_TRI_C(static_cast<uint32_t>(userData))));
 
   uint8_t Hilight = static_cast<uint8_t>(buttonIsHilite(psButton));
-  //	if (psButton->state & WBUTS_HILITE) 
-  //	{
-  //		Hilight = 1;
-  //	}
 
   iV_DrawTransImage(IntImages, ImageID, x, y);
   if (Hilight)
@@ -1769,10 +1569,6 @@ void intDisplayDPButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, ui
       down = true;
 
     uint8_t hilight = static_cast<uint8_t>(buttonIsHilite(psButton));
-    //		if (psButton->state & WBUTS_HILITE) 
-    //		{
-    //			hilight = TRUE;
-    //		}
 
     switch (psStruct->pStructureType->type)
     {
@@ -1808,7 +1604,6 @@ void intDisplaySlider(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint
   auto Slider = (W_SLIDER*)psWidget;
   uint32_t x = xOffset + psWidget->x;
   uint32_t y = yOffset + psWidget->y;
-  //SWORD x0,y0, x1;
 
   UNUSEDPARAMETER(pColours);
   iV_DrawTransImage(IntImages, IMAGE_SLIDER_BACK, x + STAT_SLD_OX, y + STAT_SLD_OY);
@@ -1866,7 +1661,6 @@ void intDisplayNumber(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint
   uint32_t i = 0;
   uint32_t x = Label->x + xOffset;
   uint32_t y = Label->y + yOffset;
-  // = (UDWORD)Label->pUserData;
 
   UNUSEDPARAMETER(pColours);
 
@@ -1876,15 +1670,7 @@ void intDisplayNumber(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint
   {
     STRUCTURE* psStruct = static_cast<STRUCTURE*>(Label->pUserData);
     FACTORY* psFactory = (FACTORY*)psStruct->pFunctionality;
-    //psFactory = (FACTORY *)((STRUCTURE *)Label->pUserData)->pFunctionality;
-    //if (psFactory->psSubject)
-    {
-      Quantity = psFactory->quantity;
-    }
-    /*else
-    {
-      Quantity = 1;
-    }*/
+    Quantity = psFactory->quantity;
   }
 
   if (Quantity >= STAT_SLDSTOPS)
@@ -1922,17 +1708,6 @@ void intDeleteGraphics(void)
   DeleteButtonData();
   imageDeleteBitmaps();
 }
-
-//#ifdef PSX
-//// This sets up a test button for rendering on the playstation
-//void InitializeTestButton(UDWORD Width,UDWORD Height)
-//{
-//	TestButtonBuffer.InUse=FALSE;
-//  	TestButtonBuffer.Surface = iV_SurfaceCreate(REND_SURFACE_USR,Width,Height,0,0,NULL);	// This allocates the surface in psx VRAM
-//	ASSERT_TEXT(TestButtonBuffer.Surface!=NULL,"intInitialize : Failed to create TestButton surface"));
-//}
-//
-//#endif
 
 static RENDERED_BUTTON* CurrentOpenButton = nullptr;
 
@@ -2185,10 +1960,8 @@ void ClearButton(bool Down, uint32_t Size, uint32_t buttonType)
   UNUSEDPARAMETER(Size);
 
   if (Down)
-    //		pie_ImageFileID(IntImages,(UWORD)(IMAGE_BUT0_DOWN+(Size*2)+(buttonType*6)),ButXPos,ButYPos);
     pie_ImageFileID(IntImages, static_cast<uint16_t>(IMAGE_BUT0_DOWN + (buttonType * 2)), ButXPos, ButYPos);
   else
-    //		pie_ImageFileID(IntImages,(UWORD)(IMAGE_BUT0_UP+(Size*2)+(buttonType*6)),ButXPos,ButYPos);
     pie_ImageFileID(IntImages, static_cast<uint16_t>(IMAGE_BUT0_UP + (buttonType * 2)), ButXPos, ButYPos);
 }
 
@@ -2327,7 +2100,6 @@ void CreateIMDButton(IMAGEFILE* ImageFile, uint16_t ImageID, void* Object, uint3
       {
         Size = 2;//small structure
         scale = rescaleButtonObject(Radius, COMP_BUT_SCALE, COMPONENT_RADIUS);
-        //scale = COMP_BUT_SCALE;
       }
       else if (Radius <= 128)
       {
@@ -2503,7 +2275,6 @@ bool DroidIsRepairing(DROID* Droid)
 {
   BASE_OBJECT* psObject;
 
-  //if(droidType(Droid) != DROID_REPAIR)
   if (!(droidType(Droid) == DROID_REPAIR || droidType(Droid) == DROID_CYBORG_REPAIR))
     return false;
 
@@ -2521,7 +2292,6 @@ bool DroidIsBuilding(DROID* Droid)
   STRUCTURE* Structure;
   uint32_t x, y;
 
-  //if(droidType(Droid) != DROID_CONSTRUCT) return FALSE;
   if (!(droidType(Droid) == DROID_CONSTRUCT || droidType(Droid) == DROID_CYBORG_CONSTRUCT))
     return false;
 
@@ -2542,7 +2312,6 @@ bool DroidGoingToBuild(DROID* Droid)
   BASE_STATS* Stats;
   uint32_t x, y;
 
-  //if(droidType(Droid) != DROID_CONSTRUCT) return FALSE;
   if (!(droidType(Droid) == DROID_CONSTRUCT || droidType(Droid) == DROID_CYBORG_CONSTRUCT))
     return false;
 
@@ -2641,38 +2410,29 @@ bool StatIsTemplate(BASE_STATS* Stat) { return (Stat->ref >= REF_TEMPLATE_START 
 int32_t StatIsComponent(BASE_STATS* Stat)
 {
   if (Stat->ref >= REF_BODY_START && Stat->ref < REF_BODY_START + REF_RANGE)
-    //return TRUE;
     return COMP_BODY;
 
   if (Stat->ref >= REF_BRAIN_START && Stat->ref < REF_BRAIN_START + REF_RANGE)
-    //return TRUE;
     return COMP_BRAIN;
 
   if (Stat->ref >= REF_PROPULSION_START && Stat->ref < REF_PROPULSION_START + REF_RANGE)
-    //return TRUE;
     return COMP_PROPULSION;
 
   if (Stat->ref >= REF_WEAPON_START && Stat->ref < REF_WEAPON_START + REF_RANGE)
-    //return TRUE;
     return COMP_WEAPON;
 
   if (Stat->ref >= REF_SENSOR_START && Stat->ref < REF_SENSOR_START + REF_RANGE)
-    //return TRUE;
     return COMP_SENSOR;
 
   if (Stat->ref >= REF_ECM_START && Stat->ref < REF_ECM_START + REF_RANGE)
-    //return TRUE;
     return COMP_ECM;
 
   if (Stat->ref >= REF_CONSTRUCT_START && Stat->ref < REF_CONSTRUCT_START + REF_RANGE)
-    //return TRUE;
     return COMP_CONSTRUCT;
 
   if (Stat->ref >= REF_REPAIR_START && Stat->ref < REF_REPAIR_START + REF_RANGE)
-    //return TRUE;
     return COMP_REPAIRUNIT;
 
-  //return FALSE;
   return COMP_UNKNOWN;
 }
 
@@ -2911,7 +2671,7 @@ void intDisplayTransportButton(WIDGET* psWidget, uint32_t xOffset, uint32_t yOff
   if (Hilight)
     iV_DrawTransImage(IntImages, IMAGE_BUT_HILITE, xOffset + Form->x, yOffset + Form->y);
 
-  //if (psDroid && missionIsOffworld()) Want this on all reInforcement missions
+  //Want this on all reInforcement missions
   if (psDroid && missionForReInforcements())
   {
     //add the experience level for each droid
@@ -2980,10 +2740,7 @@ void intDisplayProximityBlips(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffs
   auto psButton = (W_CLICKFORM*)psWidget;
   auto psProxDisp = static_cast<PROXIMITY_DISPLAY*>(psButton->pUserData);
   MESSAGE* psMsg = psProxDisp->psMessage;
-  //BOOL				Hilight = FALSE;
-  //	UWORD				imageID;
   uint32_t delay = 100;
-  //VIEW_PROXIMITY		*pViewProximity;
   int32_t x, y;
 
   UNUSEDPARAMETER(pColours);
@@ -2995,7 +2752,6 @@ void intDisplayProximityBlips(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffs
   //if no data - ignore message
   if (psMsg->pViewData == nullptr)
     return;
-  //pViewProximity = (VIEW_PROXIMITY*)psProxDisp->psMessage->pViewData->pData;
   if (psProxDisp->type == POS_PROXDATA)
   {
     x = static_cast<VIEW_PROXIMITY*>(((VIEWDATA*)psProxDisp->psMessage->pViewData)->pData)->x;
@@ -3008,50 +2764,15 @@ void intDisplayProximityBlips(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffs
   }
 
   //if not within view ignore message
-  //if (!clipXY(pViewProximity->x, pViewProximity->y))
   if (!clipXY(x, y))
     return;
-
-  /*Hilight = psButton->state & WBUTS_HILITE;
-
-	//if hilighted
-	if (Hilight)
-	{
-		imageID = IMAGE_DES_ROAD;
-		//set the button's x/y so that can be clicked on
-		psButton->x = (SWORD)psProxDisp->screenX;
-		psButton->y = (SWORD)psProxDisp->screenY;
-
-		//draw the 'button'
-		iV_DrawTransImage(IntImages,imageID, psButton->x, psButton->y);
-		return;
-	}*/
 
   //if the message is read - don't draw
   if (!psMsg->read)
   {
-    //draw animated
-    /*
-    if ((gameTime2 - psProxDisp->timeLastDrawn) > delay)
-    {
-      psProxDisp->strobe++;
-      if (psProxDisp->strobe > (NUM_PULSES-1))
-      {
-        psProxDisp->strobe = 0;
-      }
-      psProxDisp->timeLastDrawn = gameTime2;
-    }
-    imageID = (UWORD)(IMAGE_GAM_ENM1 + psProxDisp->strobe + 
-      (pViewProximity->proxType * (NUM_PULSES + 1)));
-    */
     //set the button's x/y so that can be clicked on
     psButton->x = static_cast<int16_t>(psProxDisp->screenX - psButton->width / 2);
     psButton->y = static_cast<int16_t>(psProxDisp->screenY - psButton->height / 2);
-    /*
-        //draw the 'button'
-        iV_DrawTransImage(IntImages,imageID, psProxDisp->screenX, 
-          psProxDisp->screenY);
-          */
   }
 }
 
@@ -3126,7 +2847,6 @@ void intDisplayAllyIcon(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, ui
   auto Label = (W_LABEL*)psWidget;
   uint32_t x = Label->x + xOffset;
   uint32_t y = Label->y + yOffset;
-  //	char		str[2];
   UNUSEDPARAMETER(pColours);
 
   iV_DrawTransImage(IntImages, IMAGE_DES_BODYPOINTS, x, y);

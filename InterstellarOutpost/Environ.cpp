@@ -226,11 +226,6 @@ extern uint32_t map_MistValue(uint32_t x, uint32_t y)
   uint32_t tileX, tileY, tileYOffset;
   int32_t h0, hx, hy, hxy;
   int32_t dx, dy, ox, oy;
-  /*	ASSERT_TEXT(x < (mapWidth << TILE_SHIFT),
-      "mapHeight: x coordinate bigger than map width"));
-    ASSERT_TEXT(y < (mapHeight<< TILE_SHIFT),
-      "mapHeight: y coordinate bigger than map height"));
-  */
   x = x > INT32_MAX ? 0 : x;//negative SDWORD passed as UDWORD
   x = x >= (mapWidth << TILE_SHIFT) ? ((mapWidth - 1) << TILE_SHIFT) : x;
   y = y > INT32_MAX ? 0 : y;//negative SDWORD passed as UDWORD
@@ -249,9 +244,6 @@ extern uint32_t map_MistValue(uint32_t x, uint32_t y)
     return (map_TileMistValue(tileX, tileY));
 
   tileYOffset = (tileY * mapWidth);
-
-  //	ox = (SDWORD)x - (SDWORD)(tileX << TILE_SHIFT);
-  //	oy = (SDWORD)y - (SDWORD)(tileY << TILE_SHIFT);
 
   ASSERT_TEXT(ox < TILE_UNITS, "mapHeight: x offset too big");
   ASSERT_TEXT(oy < TILE_UNITS, "mapHeight: y offset too big");

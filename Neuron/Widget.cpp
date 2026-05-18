@@ -959,13 +959,6 @@ static void widgProcessCallbacks(W_CONTEXT *psContext)
   {
     for (; psCurr; psCurr = psCurr->psNext)
     {
-      /* Skip any hidden widgets */
-      /*  Not sure if we want to skip hidden widgets or not ....
-            if (psCurr->style & WIDG_HIDDEN)
-            {
-              continue;
-            }*/
-
       /* Call the callback */
       if (psCurr->callback) psCurr->callback(psCurr, &sWidgContext);
 
@@ -998,10 +991,6 @@ static void widgProcessForm(W_CONTEXT *psContext)
 
   /* Note current form */
   psForm = psContext->psForm;
-
-  //	if(psForm->disableChildren == TRUE) {
-  //		return;
-  //	}
 
   /* Note the current mouse position */
   mx = psContext->mx;

@@ -170,7 +170,6 @@ void cmdSelectSubDroids(DROID* psDroid)
   for (DROID* psCurr : apsDroidLists[selectedPlayer])
     if ((psCurr->psGroup != nullptr) && (psCurr->psGroup->type == GT_COMMAND))
       if (psCurr->psGroup->psCommander == psDroid)
-        //				psCurr->selected = TRUE;
         SelectDroid(psCurr);
 }
 

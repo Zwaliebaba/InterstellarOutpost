@@ -75,7 +75,6 @@ extern int32_t scrollSpeed;
 extern bool gouraudShading;
 extern uint32_t worldAngle;
 extern uint32_t stepIndex;
-//extern void	assignSensorTarget( DROID *psDroid );
 void assignSensorTarget(BASE_OBJECT* psObj);
 void assignDestTarget(void);
 void processSensorTarget(void);
@@ -95,11 +94,6 @@ extern uint32_t intensity1, intensity2, intensity3;
 extern uint32_t lightLevel;
 extern uint32_t demoTextPage;
 extern bool updateVideoCard;
-//extern BOOL		bScreenClose;
-//extern UDWORD closingTimeStart;
-//extern UDWORD screenCloseState;
-//extern BOOL	bPlayerHasHQ;
-
 #define	INITIAL_DESIRED_PITCH		(325)
 #define INITIAL_STARTING_PITCH		(-75)
 #define INITIAL_DESIRED_ROTATION	(-45)

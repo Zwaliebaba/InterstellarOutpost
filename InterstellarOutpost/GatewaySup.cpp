@@ -110,8 +110,6 @@ void gwSeedFill(int32_t x, int32_t y, int32_t nv)
     while (x <= x2);
   }
 #else
-	//	GODDAM *#!! LOWERCASE assert IS ABSOLUTELY NO %^$## USE ON THE PC
-//	ASSERT(2+2==5);
 	Fatal("gwSeedFill disabled"));
 #endif
 }

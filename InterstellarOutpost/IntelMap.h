@@ -18,7 +18,6 @@ extern MESSAGE* psCurrentMsg;
 extern TEXT_DISPLAY currentTextDisplay;
 
 /* Add the Intelligence Map widgets to the widget screen */
-//extern BOOL intAddIntelMap(BOOL playCurrent);
 bool intAddIntelMap(void);
 /*Add the 3D world view for the current message */
 bool intAddMessageView(MESSAGE* psMessage);
@@ -27,24 +26,12 @@ void intRemoveMessageView(bool animated);
 
 /* Process return codes from the Intelligence Map */
 void intProcessIntelMap(uint32_t id);
-/* Process return code from the Message View for Tutorial Mode*/
-//extern void intProcessMessageView(UDWORD id);
-
-/* rotate the view so looking directly down if forward = TRUE or
- back to previous view if forward = FALSE */
-//extern void intelMapView(BOOL forward);
 
 /* Remove the Intelligence Map widgets from the screen */
 void intRemoveIntelMap(void);
 
 /* Remove the Intelligence Map widgets from the screen without animation*/
 void intRemoveIntelMapNoAnim(void);
-
-//initialise the text display stats for the current message
-//extern void initTextDisplay(MESSAGE *psMessage, UDWORD fontID, UWORD fontColour);
-
-/* scroll the text message from left to right - aka tickertape messages */
-//extern void scrollMessage(STRING *pText, UDWORD startX, UDWORD endX, UDWORD y, UDWORD gap);
 
 /*sets psCurrentMsg for the Intelligence screen*/
 void setCurrentMsg(void);

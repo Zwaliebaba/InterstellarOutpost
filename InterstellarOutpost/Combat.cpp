@@ -21,10 +21,6 @@
 /* The buffer to store LOS points */
 static TILE_COORD* aLOSPoints;
 
-/* Number of tiles that missed bullets scatter from target */
-//#define DIRECT_SCATTERDIST 3
-//#define INDIRECT_SCATTERDIST 2
-
 /* minimum miss distance */
 #define MIN_MISSDIST	(TILE_UNITS/6)
 
@@ -147,41 +143,6 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     }
   }
 
-  /*	if ( proj_Direct(psStats) ||
-       ((psAttacker->type == OBJ_DROID) &&
-        !proj_Direct(psStats) &&
-         actionInsideMinRange(psDroid, psDroid->psActionTarget)) )
-    {
-      switch (psAttacker->type)
-      {
-      case OBJ_DROID:
-        if (!visibleObjWallBlock(psAttacker, psTarget))
-        {
-          // Can't see the target - can't hit it with direct fire 
-          DBP3(("directLOS failed\n"));
-          return;
-        }
-        break;
-      default:
-        if (!visibleObject(psAttacker, psTarget))
-        {
-          // Can't see the target - can't hit it with direct fire 
-          DBP3(("directLOS failed\n"));
-          return;
-        }
-        break;
-      }
-    }
-    else
-    {
-      if (!psTarget->visible[psAttacker->player])
-      {
-        // Can't get an indirect LOS - can't hit it with the weapon 
-        DBP3(("indirectLOS failed\n"));
-        return;
-      }
-    }*/
-
   // if the turret doesn't turn, check the attacker is in alignment with the
   // target
   if (psAttacker->type == OBJ_DROID && !psStats->rotate)
@@ -197,15 +158,9 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
   // base hit increment of zero
   int32_t hitInc = 0;
 
-  // apply upgrades - do these when know if its longHit or shortHit
-  //hitMod = hitMod * (asWeaponUpgrade[psAttacker->player]
-  //							[psStats->weaponSubClass].shortHit + 100) / 100;
-
   // add the attackers experience modifier
   if (psAttacker->type == OBJ_DROID)
   {
-    //		hitMod = hitMod + (hitMod * 5) * getDroidLevel((DROID *)psAttacker) / 100;
-    //		hitMod = hitMod + hitMod * cmdDroidHitMod((DROID *)psAttacker) / 100;
     int32_t level = getDroidLevel((DROID*)psAttacker);
     int32_t cmdLevel = cmdGetCommanderLevel((DROID*)psAttacker);
     if (level > cmdLevel)
@@ -213,23 +168,6 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     else
       hitInc += 5 * cmdLevel;
   }
-
-  // subtract the defenders experience modifier
-  /*	if (psTarget->type == OBJ_DROID)
-    {
-  //		hitMod = hitMod - hitMod * 2 * getDroidLevel((DROID *)psTarget) / 100;
-  //		hitMod = hitMod - hitMod * cmdDroidEvasionMod((DROID *)psTarget) / 100;
-      level = getDroidLevel((DROID *)psTarget);
-      cmdLevel = cmdGetCommanderLevel((DROID *)psTarget);
-      if (level > cmdLevel)
-      {
-        hitInc -= 5 * level;
-      }
-      else
-      {
-        hitInc -= 5 * cmdLevel;
-      }
-    }*/
 
   // fire while moving modifiers
   if (psAttacker->type == OBJ_DROID && ((DROID*)psAttacker)->sMove.Status != MOVEINACTIVE)
@@ -271,7 +209,6 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     /* NEED TO TAKE ACCOUNT OF ECM, BODY SHAPE ETC. */
     /************************************************/
     HIT_ROLL(dice);
-    //if (dice <= psStats->shortHit * hitMod /100)
     if (dice <= (weaponShortHit(psStats, psAttacker->player) * hitMod / 100) + hitInc)
     {
       /* Kerrrbaaang !!!!! a hit */
@@ -300,7 +237,6 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     /* NEED TO TAKE ACCOUNT OF ECM, BODY SHAPE ETC. */
     /************************************************/
     HIT_ROLL(dice);
-    //if (dice <= psStats->longHit * hitMod /100)
     if (dice <= (weaponLongHit(psStats, psAttacker->player) * hitMod / 100) + hitInc)
     {
       /* Kerrrbaaang !!!!! a hit */
@@ -384,9 +320,6 @@ void counterBatteryFire(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     {
       auto psDroid = (DROID*)psViewer;
       //must be a CB sensor
-      /*if (asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].type == 
-        INDIRECT_CB_SENSOR || asSensorStats[psDroid->asBits[COMP_SENSOR].
-        nStat].type == VTOL_CB_SENSOR)*/
       if (cbSensorDroid(psDroid))
         sensorRange = asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].range;
     }

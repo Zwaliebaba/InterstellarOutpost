@@ -400,8 +400,6 @@ uint32_t displayOldMessages(void)
   bool bGotIt;
   uint32_t marker;
   uint32_t linePitch;
-  //UDWORD	buildWidth;
-  //STRING	buildData[255];
 
   /* Check there actually are any messages */
   uint32_t thisIndex = messageId;
@@ -446,7 +444,6 @@ uint32_t displayOldMessages(void)
 
   if (count)
   {
-    /* Get the line pitch */
     linePitch = iV_GetTextLineSize();
 
     iV_TransBoxFill(mainConsole.topX - CON_BORDER_WIDTH, mainConsole.topY - mainConsole.textDepth - CON_BORDER_HEIGHT,

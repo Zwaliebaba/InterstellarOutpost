@@ -91,7 +91,6 @@ bool scrRemoveReticuleButton(void);
 bool scrAddMessage(void);
 
 // add a tutorial message to the Intelligence Display
-//extern BOOL scrAddTutorialMessage(void);
 
 //make the droid with the matching id the currently selected droid
 bool scrSelectDroidByID(void);
@@ -105,7 +104,6 @@ bool scrStructureIdle(void);
 // sends a players droids to a location to attack
 bool scrAttackLocation(void);
 
-// enumerate features;
 bool scrInitGetFeature(void);
 bool scrGetFeature(void);
 
@@ -141,13 +139,10 @@ bool scrCentreView(void);
 /*centre the view on a position */
 bool scrCentreViewPos(void);
 
-// Get a pointer to a structure based on a stat - returns NULL if cannot find one
 bool scrGetStructure(void);
 
-// Get a pointer to a template based on a component stat - returns NULL if cannot find one
 bool scrGetTemplate(void);
 
-// Get a pointer to a droid based on a component stat - returns NULL if cannot find one
 bool scrGetDroid(void);
 
 // Sets all the scroll params for the map
@@ -184,11 +179,9 @@ bool scrSetAllStructureLimits(void);
 bool scrApplyLimitSet(void);
 
 // plays a sound for the specified player - only plays the sound if the 
-//specified player = selectedPlayer
 bool scrPlaySound(void);
 
 // plays a sound for the specified player - only plays the sound if the 
-// specified player = selectedPlayer - saves position
 bool scrPlaySoundPos(void);
 
 /* add a text message tothe top of the screen for the selected player*/
@@ -248,7 +241,6 @@ bool scrSetGroupRetreatHealth(void);
 bool scrStartMission(void);
 
 //end a mission NO LONGER CALLED FROM SCRIPT
-//extern BOOL scrEndMission(void);
 
 //set Snow (enable disable snow)
 bool scrSetSnow(void);
@@ -295,7 +287,6 @@ bool scrAllianceExistsBetween(void);
 bool scrPlayerInAlliance(void);
 
 // push true if group wins are allowed.
-//extern BOOL scrAllianceState(void);
 
 // push true if a single alliance is dominant.
 bool scrDominatingAlliance(void);
@@ -349,7 +340,6 @@ bool scrSetRadarZoom(void);
 //set the time delay for reinforcements for an offworld mission
 bool scrSetReinforcementTime(void);
 
-//set how long an offworld mission can last -1 = no limit
 bool scrSetMissionTime(void);
 
 // this returns how long is left for the current mission time is 1/100th sec - same units as passed in

@@ -48,7 +48,6 @@ bool editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
   (*ppsWidget)->y = psInit->y;
   (*ppsWidget)->width = psInit->width;
   (*ppsWidget)->height = psInit->height;
-  //	(*ppsWidget)->psFont = psInit->psFont;
   (*ppsWidget)->FontID = psInit->FontID;
   if (psInit->pDisplay)
     (*ppsWidget)->display = psInit->pDisplay;
@@ -194,13 +193,11 @@ static void fitStringStart(char* pBuffer, uint32_t boxWidth, uint16_t* pCount, u
   uint32_t len;
   uint16_t printWidth, printChars, width;
   char* pCurr;
-  //	PROP_FONT	*psCurrFont;
 
   len = strlen(pBuffer);
   printWidth = 0;
   printChars = 0;
   pCurr = pBuffer;
-  //	psCurrFont = fontGet();
 
   /* Find the number of characters that will fit in boxWidth */
   while (printChars < len)
@@ -225,11 +222,9 @@ static void fitStringEnd(char* pBuffer, uint32_t boxWidth, uint16_t* pStart, uin
   uint32_t len;
   uint16_t printWidth, printChars, width;
   char* pCurr;
-  //	PROP_FONT	*psCurrFont;
 
   len = strlen(pBuffer);
 
-  //	psCurrFont = fontGet();
   pCurr = pBuffer + len - 1;
   printChars = 0;
   printWidth = 0;
@@ -515,7 +510,6 @@ void editBoxDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32
 {
   W_EDITBOX* psEdBox;
   int32_t x0, y0, x1, y1, fx, fy, cx, cy;
-  //	PROP_FONT	*psCurrFont;
   int CurrFontID;
   char ch,* pInsPoint,* pPrint;
 #if CURSOR_BLINK
@@ -523,7 +517,6 @@ void editBoxDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32
 #endif
 
   psEdBox = (W_EDITBOX*)psWidget;
-  //	psCurrFont = psEdBox->psFont;
   CurrFontID = psEdBox->FontID;
 
   x0 = psEdBox->x + xOffset;
@@ -545,7 +538,6 @@ void editBoxDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32
   fx = x0 + WEDB_XGAP;
 
   iV_SetFont(CurrFontID);
-  //	fontSet(psCurrFont);
   iV_SetTextColour(*(pColours + WCOL_TEXT));
 
   fy = y0 + (psEdBox->height - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
@@ -589,7 +581,6 @@ void editBoxDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32
     cx = x0 + WEDB_XGAP + iV_GetTextWidth(psEdBox->aText + psEdBox->printStart);
     *pInsPoint = ch;
     cy = fy;
-    //		cy = fy + psCurrFont->height - (psCurrFont->baseLine >> 1);
     iV_Line(cx, cy, cx + WEDB_CURSORSIZE, cy, *(pColours + WCOL_CURSOR));
   }
 

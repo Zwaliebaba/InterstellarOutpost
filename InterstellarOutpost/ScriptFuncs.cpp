@@ -656,11 +656,6 @@ bool scrAddDroidToMissionList(void)
   if (!stackPopParams(2, ST_TEMPLATE, &psTemplate, VAL_INT, &player))
     return false;
 
-  /*	if ((uint8_t)player == selectedPlayer )
-	{
-		ASSERT( (FALSE, "scrAddDroidToMissionList: can't add own player to list") );
-		return FALSE;
-	}*/
 
   if (player >= MAX_PLAYERS)
   {
@@ -690,23 +685,11 @@ bool scrAddDroidToMissionList(void)
 bool scrAddDroid(void)
 {
   int32_t x, y, player;
-  //	INTERP_VAL		sVal;
   DROID_TEMPLATE* psTemplate;
   DROID* psDroid;
 
   if (!stackPopParams(4, ST_TEMPLATE, &psTemplate, VAL_INT, &x, VAL_INT, &y, VAL_INT, &player))
     return false;
-  /*	if (!stackPop(&sVal))
-	{
-		return FALSE;
-	}
-	if (sVal.type != ST_TEMPLATE)
-	{
-		Fatal("scrAddDroid: type mismatch for object"));
-		return FALSE;
-	}
-	psTemplate = (DROID_TEMPLATE *)sVal.v.ival;
-*/
   if (player >= MAX_PLAYERS)
   {
     Fatal("scrAddUnit:player number is too high");
@@ -774,18 +757,6 @@ bool scrBuildingDestroyed(void)
 
   if (!stackPopParams(2, ST_STRUCTUREID, &structureID, VAL_INT, &player))
     return false;
-  /*	if (!stackPop(&sVal))
-	{
-		return FALSE;
-	}
-
-	if (sVal.type != ST_STRUCTUREID)
-	{
-		Fatal("scrBuildingDestroyed: type mismatch for object"));
-		return FALSE;
-	}
-	structureID = (UDWORD)sVal.v.ival;
-*/
   if (player >= MAX_PLAYERS)
   {
     Fatal("scrBuildingDestroyed:player number is too high");
@@ -808,20 +779,9 @@ bool scrBuildingDestroyed(void)
 bool scrEnableStructure(void)
 {
   int32_t player, index;
-  //	INTERP_VAL	sVal;
 
   if (!stackPopParams(2, ST_STRUCTURESTAT, &index, VAL_INT, &player))
     return false;
-  /*	if (!stackPop(&sVal))
-	{
-		return FALSE;
-	}
-
-	if (sVal.type != ST_STRUCTURESTAT)
-	{
-		Fatal("scrEnableStructure: type mismatch for object"));
-		return FALSE;
-	}*/
   if (player >= MAX_PLAYERS)
   {
     Fatal("scrEnableStructure:player number is too high");
@@ -867,17 +827,6 @@ bool scrSelectDroidByID(void)
 
   if (!stackPopParams(2, ST_DROIDID, &droidID, VAL_INT, &player))
     return false;
-  /*	if (!stackPop(&sVal))
-	{
-		return FALSE;
-	}
-
-	if (sVal.type != ST_DROIDID)
-	{
-		Fatal("scrSelectDroidByID: type mismatch for object"));
-		return FALSE;
-	}
-*/
   if (player >= MAX_PLAYERS)
   {
     Fatal("scrSelectUnitByID:player number is too high");
@@ -902,9 +851,6 @@ bool scrNumMB(void)
   if (!stackPopParams(1, VAL_INT, &val))
     return false;
 
-  /*	gameTimeStop();
-	DBERROR(("scrNumMB: called by script with value: %d", val));
-	gameTimeStart();*/
   DebugTrace("scrNumMB: called by script with value: {}\n", val);
 
   return true;
@@ -1087,7 +1033,6 @@ bool scrRemoveMessage(void)
 bool scrBuildDroid(void)
 {
   int32_t player, productionRun;
-  //	INTERP_VAL		sVal, sVal2;
   STRUCTURE* psFactory;
   DROID_TEMPLATE* psTemplate;
 
@@ -1156,12 +1101,10 @@ bool scrSetAssemblyPoint(void)
 // test for structure is idle or not
 bool scrStructureIdle(void)
 {
-  //	INTERP_VAL	sVal;
   STRUCTURE* psBuilding;
 
   if (!stackPopParams(1, ST_STRUCTURE, &psBuilding))
     return false;
-  //	DBPRINTF(("scrStructureIdle called\n"));
 
   if (psBuilding == nullptr)
   {
@@ -1174,7 +1117,6 @@ bool scrStructureIdle(void)
   if (structureIdle(psBuilding))
     idle = true;
 
-  //	DBPRINTF(("structure %p is %d\n",psBuilding,idle));
 
   if (!stackPushResult(VAL_BOOL, idle))
     return false;
@@ -1205,7 +1147,6 @@ bool scrAttackLocation(void)
 bool scrDestroyFeature(void)
 {
   FEATURE* psFeature;
-  //	INTERP_VAL	sVal;
 
   if (!stackPopParams(1, ST_FEATURE, &psFeature))
     return false;
@@ -1217,11 +1158,9 @@ bool scrDestroyFeature(void)
   return true;
 }
 
-// static vars to enum features.
 static FEATURE_STATS* psFeatureStatToFind[MAX_PLAYERS];
 static int32_t playerToEnum[MAX_PLAYERS];
 static int32_t getFeatureCount[MAX_PLAYERS] = {0};
-//static	FEATURE			*psCurrEnumFeature[MAX_PLAYERS];
 
 // init enum visible features.
 bool scrInitGetFeature(void)
@@ -1233,7 +1172,6 @@ bool scrInitGetFeature(void)
 
   psFeatureStatToFind[bucket] = asFeatureStats + iFeat;				// find this stat
   playerToEnum[bucket] = player;				// that this player can see
-  //	psCurrEnumFeature[bucket]		= apsFeatureLists[0];			
   getFeatureCount[bucket] = 0;					// start at the beginning of list.
   return true;
 }
@@ -1298,47 +1236,6 @@ bool scrGetFeature(void)
   return true;
 }
 
-/*
-
-// enum next visible feature of required type.
-// note: wont return features covered by structures (ie oil resources)
-// YUK NASTY BUG. CANT RELY ON THE FEATURE LIST BETWEEN CALLS.
-BOOL scrGetFeature(void)
-{
-	SDWORD	bucket;
-		
-	if ( !stackPopParams(1,VAL_INT,&bucket) )
-	{
-		return FALSE;
-	}
-
-	while(psCurrEnumFeature[bucket])
-	{
-		if(	( psCurrEnumFeature[bucket]->psStats->subType == psFeatureStatToFind[bucket]->subType)
-			&&
-			( psCurrEnumFeature[bucket]->visible[playerToEnum[bucket]]	!= 0)
-			&& 
-			!TILE_HAS_STRUCTURE(mapTile(psCurrEnumFeature[bucket]->x>>TILE_SHIFT,psCurrEnumFeature[bucket]->y>>TILE_SHIFT) )
-		   )
-		{
-			if (!stackPushResult(ST_FEATURE,(UDWORD) psCurrEnumFeature[bucket]))			//	push result
-			{
-				return FALSE;
-			}
-			psCurrEnumFeature[bucket] = psCurrEnumFeature[bucket]->psNext;				
-			return TRUE;
-		}
-
-		psCurrEnumFeature[bucket] = psCurrEnumFeature[bucket]->psNext;
-	}
-	// push NULL, none found;
-	if (!stackPushResult(ST_FEATURE, (UDWORD)NULL))
-	{
-		return FALSE;
-	}
-	return TRUE;
-}
-*/
 
 //Add a feature
 bool scrAddFeature(void)
@@ -1402,9 +1299,6 @@ bool scrAddStructure(void)
   if (psStat != nullptr)
   {
     /* offset coords so building centre at (iX, iY) */
-    /*		no longer necessary - buildStruct no longer uses top left
-        iX -= psStat->baseWidth*TILE_UNITS/2;
-        iY -= psStat->baseBreadth*TILE_UNITS/2;*/
 
     int32_t iMapX = iX >> TILE_SHIFT;
     int32_t iMapY = iY >> TILE_SHIFT;
@@ -1419,22 +1313,6 @@ bool scrAddStructure(void)
       psStruct->status = SS_BUILT;
       buildingComplete(psStruct);
 
-      /*
-      Apart from this being wrong (iWidth = 0 when psStat->baseWidth = 1 
-      and you end up in an infinite loop) we don't need to do this here 
-      since the map is flattened as part of buildStructure 
-
-iWidth   = psStat->baseWidth/2;
-iBreadth = psStat->baseBreadth/2;
-
-// flatten tiles across building base
-for ( iW=iMapX; iW<=iMapX+(SDWORD)psStat->baseWidth; iW+=iWidth )
-{
-  for ( iB=iMapY; iB<=iMapY+(SDWORD)psStat->baseBreadth; iB+=iBreadth )
-  {
-    setTileHeight(iW, iB, psStruct->z);
-  }
-}*/
     }
   }
 
@@ -1460,7 +1338,6 @@ bool scrDestroyStructure(void)
 }
 
 //NEXT 2 FUNCS ONLY USED IN MULTIPLAYER AS FAR AS I KNOW (25 AUG98) alexl.
-// static vars to enum structs;
 static STRUCTURE_STATS* psStructStatToFind;
 static uint32_t playerToEnumStruct;
 static uint32_t enumStructCount;
@@ -1505,7 +1382,6 @@ bool scrEnumStruct(void)
   while (count < structSnapshot.size())	// find a visible structure of required type.
   {
     psStruct = structSnapshot[count];
-    //		if(	(structfindany || (psStruct->pStructureType->type == psStructStatToFind->type))
     if ((structfindany || (psStruct->pStructureType->ref == psStructStatToFind->ref)) && (psStruct->visible[playerToEnumStruct]))
     {
       if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (uint32_t)psStruct))			//	push result
@@ -1516,7 +1392,6 @@ bool scrEnumStruct(void)
     enumStructCount++;
     count++;
   }
-  // push NULL, none found;
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), static_cast<uint32_t>(NULL)))
     return false;
   return true;
@@ -1525,25 +1400,12 @@ bool scrEnumStruct(void)
 /*looks to see if a structure (specified by type) exists and is being built*/
 bool scrStructureBeingBuilt(void)
 {
-  //	INTERP_VAL			sVal;
   uint32_t structInc;
   int32_t player;
 
   if (!stackPopParams(2, ST_STRUCTURESTAT, &structInc, VAL_INT, &player))
     return false;
 
-  /*	if (!stackPop(&sVal))
-    {
-      return FALSE;
-    }
-  
-    if (sVal.type != ST_STRUCTURESTAT)
-    {
-      Fatal("scrStructureBeingBuilt: type mismatch for object"));
-      return FALSE;
-    }
-    psStats = (STRUCTURE_STATS *)(asStructureStats + sVal.v.ival);
-  */
   if (player >= MAX_PLAYERS)
   {
     Fatal("scrStructureBeingBuilt:player number is too high");
@@ -1563,7 +1425,6 @@ bool scrStructureBeingBuilt(void)
 
 
 // multiplayer skirmish only for now.
-// returns TRUE if a specific struct is complete. I know it's like the previous func, 
 bool scrStructureComplete(void)
 {
   STRUCTURE* psStruct;
@@ -1584,25 +1445,12 @@ bool scrStructureComplete(void)
 /*looks to see if a structure (specified by type) exists and built*/
 bool scrStructureBuilt(void)
 {
-  //	INTERP_VAL			sVal;
   uint32_t structInc;
   int32_t player;
 
   if (!stackPopParams(2, ST_STRUCTURESTAT, &structInc, VAL_INT, &player))
     return false;
 
-  /*	if (!stackPop(&sVal))
-    {
-      return FALSE;
-    }
-  
-    if (sVal.type != ST_STRUCTURESTAT)
-    {
-      Fatal("scrStructureBuilt: type mismatch for object"));
-      return FALSE;
-    }
-    psStats = (STRUCTURE_STATS *)(asStructureStats + sVal.v.ival);
-  */
   if (player >= MAX_PLAYERS)
   {
     Fatal("scrStructureBuilt:player number is too high");
@@ -1623,7 +1471,6 @@ bool scrStructureBuilt(void)
 bool scrCentreView(void)
 {
   BASE_OBJECT* psObj;
-  //	INTERP_VAL	sVal;
 
   if (!stackPopParams(1, ST_BASEOBJECT, &psObj))
     return false;
@@ -1660,7 +1507,6 @@ bool scrCentreViewPos(void)
   return true;
 }
 
-// Get a pointer to a structure based on a stat - returns NULL if cannot find one
 bool scrGetStructure(void)
 {
   int32_t player, index;
@@ -1688,7 +1534,6 @@ bool scrGetStructure(void)
       break;
     }
 
-  //make sure pass NULL back if not got one
   if (!found)
     psStruct = nullptr;
 
@@ -1698,7 +1543,6 @@ bool scrGetStructure(void)
   return true;
 }
 
-// Get a pointer to a template based on a component stat - returns NULL if cannot find one
 bool scrGetTemplate(void)
 {
   int32_t player;
@@ -1764,7 +1608,6 @@ bool scrGetTemplate(void)
       break;
   }
 
-  //make sure pass NULL back if not got one
   if (!found)
     psTemplate = nullptr;
 
@@ -1774,7 +1617,6 @@ bool scrGetTemplate(void)
   return true;
 }
 
-// Get a pointer to a droid based on a component stat - returns NULL if cannot find one
 bool scrGetDroid(void)
 {
   int32_t player;
@@ -1842,7 +1684,6 @@ bool scrGetDroid(void)
       break;
   }
 
-  //make sure pass NULL back if not got one
   if (!found)
     psDroid = nullptr;
 
@@ -1888,7 +1729,6 @@ bool scrSetScrollParams(void)
   scrollMaxY = maxY;
 
   //when the scroll limits change midgame - need to redo the lighting
-  //initLighting(scrollMinX, scrollMinY, scrollMaxX, scrollMaxY);
   initLighting(prevMinX < scrollMinX ? prevMinX : scrollMinX, prevMinY < scrollMinY ? prevMinY : scrollMinY,
                prevMaxX < scrollMaxX ? prevMaxX : scrollMaxX, prevMaxY < scrollMaxY ? prevMaxY : scrollMaxY);
 
@@ -1915,7 +1755,6 @@ bool scrSetScrollMinX(void)
   scrollMinX = minX;
 
   //when the scroll limits change midgame - need to redo the lighting
-  //initLighting(scrollMinX, scrollMinY, scrollMaxX, scrollMaxY);
   initLighting(prevMinX < scrollMinX ? prevMinX : scrollMinX, scrollMinY, scrollMaxX, scrollMaxY);
 
   return true;
@@ -1941,7 +1780,6 @@ bool scrSetScrollMinY(void)
   scrollMinY = minY;
 
   //when the scroll limits change midgame - need to redo the lighting
-  //initLighting(scrollMinX, scrollMinY, scrollMaxX, scrollMaxY);
   initLighting(scrollMinX, prevMinY < scrollMinY ? prevMinY : scrollMinY, scrollMaxX, scrollMaxY);
 
   return true;
@@ -1967,7 +1805,6 @@ bool scrSetScrollMaxX(void)
   scrollMaxX = maxX;
 
   //when the scroll limits change midgame - need to redo the lighting
-  //initLighting(scrollMinX, scrollMinY, scrollMaxX, scrollMaxY);
   initLighting(scrollMinX, scrollMinY, prevMaxX < scrollMaxX ? prevMaxX : scrollMaxX, scrollMaxY);
 
   return true;
@@ -1993,7 +1830,6 @@ bool scrSetScrollMaxY(void)
   scrollMaxY = maxY;
 
   //when the scroll limits change midgame - need to redo the lighting
-  //initLighting(scrollMinX, scrollMinY, scrollMaxX, scrollMaxY);
   initLighting(scrollMinX, scrollMinY, scrollMaxX, prevMaxY < scrollMaxY ? prevMaxY : scrollMaxY);
 
   return true;
@@ -2152,7 +1988,6 @@ bool scrApplyLimitSet()
 }
 
 // plays a sound for the specified player - only plays the sound if the 
-// specified player = selectedPlayer
 bool scrPlaySound(void)
 {
   int32_t player, soundID;
@@ -2176,7 +2011,6 @@ bool scrPlaySound(void)
 }
 
 // plays a sound for the specified player - only plays the sound if the 
-// specified player = selectedPlayer - saves position
 bool scrPlaySoundPos(void)
 {
   int32_t player, soundID, iX, iY, iZ;
@@ -2281,7 +2115,6 @@ bool scrClearConsole(void)
 //demo functions for turning the power on
 bool scrTurnPowerOff(void)
 {
-  //powerCalculated = FALSE;
   powerCalc(false);
 
   return true;
@@ -2290,7 +2123,6 @@ bool scrTurnPowerOff(void)
 //demo functions for turning the power off
 bool scrTurnPowerOn(void)
 {
-  //powerCalculated = TRUE;
   powerCalc(true);
 
   return true;
@@ -2362,7 +2194,6 @@ bool scrGameOverMessage(void)
   }
 
   //this now called when the video Quit is processed
-  //displayGameOver(gameOver);
 
   return true;
 }
@@ -2395,9 +2226,6 @@ bool scrAnyFactoriesLeft(void)
   bool result = false;
   if (apsStructLists[player])
     for (STRUCTURE* psCurr : apsStructLists[player])
-      //			if (psCurr->pStructureType->type	== REF_FACTORY ||
-      //				psCurr->pStructureType->type == REF_CYBORG_FACTORY ||
-      //				psCurr->pStructureType->type == REF_VTOL_FACTORY )
       if (StructIsFactory(psCurr))
       {
         result = true;
@@ -2644,7 +2472,6 @@ bool scrStartMission(void)
   if (!stackPopParams(2, VAL_INT, &missionType, ST_LEVEL, &pGame))
     return false;
 
-  //if (missionType > MISSION_NONE)
   if (missionType > LDS_NONE)
   {
     Fatal("Invalid Mission Type");
@@ -2652,14 +2479,8 @@ bool scrStartMission(void)
   }
 
   // check the last mission got finished
-  /*if (mission.type != MISSION_NONE)
-  {
-    DBMB(("scrStartMission: old mission incomplete\n   ending mission with success"));
-    endMission(TRUE);
-  }*/
 
   // tell the loop that a new level has to be loaded up - not yet!
-  //loopNewLevel = TRUE;
   strcpy(pLevelName, pGame);
 
   // find the level dataset
@@ -2760,40 +2581,6 @@ bool scrSetDepthFog(void)
     }
   }
 
-  /* jps 17 feb 99	if(getRevealStatus())		// fog'o war enabled
-    {	
-      Renderer::SetFogEnabled(FALSE);
-      Renderer::EnableFog(FALSE);
-  //		fogStatus = 0;
-      return TRUE;
-    }
-  
-    if (bState)//true, so go to false
-    {
-      if (war_GetFog())
-      {
-        //restart fog if it was off
-        if (fogStatus == 0)
-        {
-          Renderer::EnableFog(TRUE);
-        }
-        fogStatus |= FOG_DISTANCE;//set lowest bit of 3
-      }
-    }
-    else
-    {
-      if (war_GetFog())
-      {
-        fogStatus &= FOG_FLAGS-FOG_DISTANCE;//clear middle bit of 3
-        //disable fog if it longer used
-        if (fogStatus == 0)
-        {
-          Renderer::SetFogEnabled(FALSE);
-          Renderer::EnableFog(FALSE);
-        }
-      }
-    }
-  */
   return true;
 }
 
@@ -2806,7 +2593,6 @@ bool scrSetFogColour(void)
   if (!stackPopParams(3, VAL_INT, &red, VAL_INT, &green, VAL_INT, &blue))
     return false;
 
-  //	if (pie_GetRenderEngine() == ENGINE_GLIDE)
   //	{
   red &= 0xff;
   green &= 0xff;
@@ -2866,29 +2652,6 @@ bool scrCreateAlliance(void)
 
   formAlliance(player1, player2,true,false);
 
-  /*
-  #ifdef _WIN32	
-    if(bMultiPlayer) 
-    {
-  
-      if(game.alliance==NO_ALLIANCES || player1 >= game.maxPlayers || player2>=game.maxPlayers)
-      {
-        return TRUE;
-      }
-  
-      if(alliances[player1][player2] != ALLIANCE_FORMED)
-      {
-  #ifdef _DEBUG
-        CONPRINTF(ConsoleString,(ConsoleString,"%d and %d form an alliance.",player1,player2));
-  #endif
-        sendAlliance((uint8_t)player1,(uint8_t)player2,ALLIANCE_FORMED,0);
-      }
-    }
-  #endif
-  
-    alliances[player1][player2] = ALLIANCE_FORMED;
-    alliances[player2][player1] = ALLIANCE_FORMED;
-  */
   return true;
 }
 
@@ -2922,18 +2685,6 @@ bool scrBreakAlliance(void)
     Fatal("scrCreateAlliance: player out of range");
     return false;
   }
-  /*
-  if(bMultiPlayer)
-    {
-    
-  
-      if(alliances[player1][player2] != ALLIANCE_BROKEN)
-      {
-        CONPRINTF(ConsoleString,(ConsoleString,"%d and %d break alliance.",player1,player2));
-        sendAlliance((uint8_t)player1,(uint8_t)player2,ALLIANCE_BROKEN,0);
-      }
-  }
-  */
 
   if (bMultiPlayer)
   {
@@ -2943,10 +2694,6 @@ bool scrBreakAlliance(void)
   }
   else
     breakAlliance(player1, player2,false,true);
-  /*
-	alliances[player1][player2] = ALLIANCE_BROKEN;
-	alliances[player2][player1] = ALLIANCE_BROKEN;
-*/
   return true;
 }
 
@@ -3106,7 +2853,6 @@ bool scrStructureBuiltInRange(void)
         }
     }
   }
-  //make sure pass NULL back if not got one
   if (!found)
     psCurr = nullptr;
 
@@ -3287,25 +3033,21 @@ bool scrSetLandingZone(void)
     return false;
 
   //check the values - check against max possible since can set in one mission for the next
-  //if (x1 > (SDWORD)mapWidth)
   if (x1 > MAP_MAXWIDTH)
   {
     Fatal("scrSetLandingZone: x1 is greater than max mapWidth");
     return false;
   }
-  //if (x2 > (SDWORD)mapWidth)
   if (x2 > MAP_MAXWIDTH)
   {
     Fatal("scrSetLandingZone: x2 is greater than max mapWidth");
     return false;
   }
-  //if (y1 > (SDWORD)mapHeight)
   if (y1 > MAP_MAXHEIGHT)
   {
     Fatal("scrSetLandingZone: y1 is greater than max mapHeight");
     return false;
   }
-  //if (y2 > (SDWORD)mapHeight)
   if (y2 > MAP_MAXHEIGHT)
   {
     Fatal("scrSetLandingZone: y2 is greater than max mapHeight");
@@ -3333,25 +3075,21 @@ bool scrSetLimboLanding(void)
     return false;
 
   //check the values - check against max possible since can set in one mission for the next
-  //if (x1 > (SDWORD)mapWidth)
   if (x1 > MAP_MAXWIDTH)
   {
     Fatal("scrSetLimboLanding: x1 is greater than max mapWidth");
     return false;
   }
-  //if (x2 > (SDWORD)mapWidth)
   if (x2 > MAP_MAXWIDTH)
   {
     Fatal("scrSetLimboLanding: x2 is greater than max mapWidth");
     return false;
   }
-  //if (y1 > (SDWORD)mapHeight)
   if (y1 > MAP_MAXHEIGHT)
   {
     Fatal("scrSetLimboLanding: y1 is greater than max mapHeight");
     return false;
   }
-  //if (y2 > (SDWORD)mapHeight)
   if (y2 > MAP_MAXHEIGHT)
   {
     Fatal("scrSetLimboLanding: y2 is greater than max mapHeight");
@@ -3395,25 +3133,21 @@ bool scrSetNoGoArea(void)
   }
 
   //check the values - check against max possible since can set in one mission for the next
-  //if (x1 > (SDWORD)mapWidth)
   if (x1 > MAP_MAXWIDTH)
   {
     Fatal("scrSetNoGoArea: x1 is greater than max mapWidth");
     return false;
   }
-  //if (x2 > (SDWORD)mapWidth)
   if (x2 > MAP_MAXWIDTH)
   {
     Fatal("scrSetNoGoArea: x2 is greater than max mapWidth");
     return false;
   }
-  //if (y1 > (SDWORD)mapHeight)
   if (y1 > MAP_MAXHEIGHT)
   {
     Fatal("scrSetNoGoArea: y1 is greater than max mapHeight");
     return false;
   }
-  //if (y2 > (SDWORD)mapHeight)
   if (y2 > MAP_MAXHEIGHT)
   {
     Fatal("scrSetNoGoArea: y2 is greater than max mapHeight");
@@ -3458,7 +3192,6 @@ bool scrSetRadarZoom(void)
   return true;
 }
 
-//set how long an offworld mission can last -1 = no limit
 bool scrSetMissionTime(void)
 {
   int32_t time;
@@ -3469,7 +3202,6 @@ bool scrSetMissionTime(void)
   time *= 100;
 
   //check not more than one hour - the mission timers cannot cope at present! - (visually)
-  //if (time > 60*60*GAME_TICKS_PER_SEC)
   //check not more than 99 mins - the mission timers cannot cope at present! - (visually)
   //we're allowing up to 5 hours now!
   if (time > 5 * 60 * 60 * GAME_TICKS_PER_SEC)
@@ -3533,16 +3265,10 @@ bool scrSetReinforcementTime(void)
 
   //not interseted in this check any more -  AB 28/01/99
   //quick check of the value - don't check if time has not been set
-  /*if (mission.time > 0 && time != LZ_COMPROMISED_TIME && time > mission.time)
-  {
-    DBMB(("scrSetReinforcementTime: reinforcement time greater than mission time!"));
-  }*/
   //store the value
   mission.ETA = time;
 
   //if offworld or campaign change mission, then add the timer
-  //if (mission.type == LDS_MKEEP || mission.type == LDS_MCLEAR || 
-  //    mission.type == LDS_CAMCHANGE)
   if (missionCanReEnforce())
     addTransporterTimerInterface();
 
@@ -3705,8 +3431,6 @@ bool scrDestroyStructuresInArea(void)
       sY = psFeature->y;
 
       if (psFeature->psStats->subType == FEAT_BUILDING)
-        //		(psFeature->psStats->subType != FEAT_OIL_DRUM) &&
-        //		(psFeature->psStats->subType != FEAT_OIL_RESOURCE) )
 
         if (sX >= x1 && sX <= x2 && sY >= y1 && sY <= y2)
         {
@@ -3771,7 +3495,6 @@ bool scrThreatInArea(void)
             break;
         }
   }
-  //	DBPRINTF(("scrThreatInArea: returning %d\n", totalThreat));
   if (!stackPushResult(VAL_INT, totalThreat))
   {
     ASSERT_TEXT(false,"SCRIPT : Cannot push result in scrThreatInArea");
@@ -3925,7 +3648,6 @@ bool scrTestStructureModule(void)
     if (structHasModule(psStructure))
       bFound = true;
   }
-  /* psStructure was NULL - so test the general case */
   else
   {
     // Search them all, but exit if we get one!!
@@ -4303,20 +4025,6 @@ bool scrFlyTransporterIn(void)
   return true;
 }
 
-/*
- ** scrGetGameStatus
- *
- *  FILENAME: C:\Deliverance\SrcPSX\ScriptFuncs.c
- *
- *  PARAMETERS: The parameter passed must be one of the STATUS_ variable 
- *
- *  DESCRIPTION: Returns various BOOL options in the game	e.g. If the reticule is open 
- *      - You should use the externed variable intMode for other game mode options 
- *        e.g. in the intelligence screen or desgin screen)
- *
- *  RETURNS:
- *
- */
 bool scrGetGameStatus(void)
 {
   int32_t GameChoice;
@@ -4324,7 +4032,6 @@ bool scrGetGameStatus(void)
   if (!stackPopParams(1, VAL_INT, &GameChoice))
     return false;
 
-  //	DBPRINTF(("getgamestatus choice=%d\n",GameChoice));
 
   bool result = false;		// the default result is false
 
@@ -4336,7 +4043,6 @@ bool scrGetGameStatus(void)
       break;
 
     case STATUS_BattleMapViewEnabled:
-      //			if (driveTacticalActive()==TRUE) result=TRUE;
 
       if (result == true)
         DebugTrace("battle map active");
@@ -4537,7 +4243,6 @@ bool scrTakeOverDroidsInAreaExp(void)
     //check if within area specified
     if ((psDroid->droidType != DROID_CONSTRUCT) && (psDroid->droidType != DROID_REPAIR) && (psDroid->droidType != DROID_CYBORG_CONSTRUCT) && (psDroid
         ->droidType != DROID_CYBORG_REPAIR) &&
-      //			((SDWORD)getDroidLevel(psDroid) <= level) &&
       (static_cast<int32_t>(psDroid->numKills) <= level) && psDroid->x >= x1 && psDroid->x <= x2 && psDroid->y >= y1 && psDroid->y <= y2)
       //give the droid away
       if (giftSingleDroid(psDroid, toPlayer))
@@ -4661,7 +4366,6 @@ bool scrTakeOverStructsInArea(void)
         {
           numChanged++;
           //check the structure limits aren't compromised
-          //structureInc = psNewStruct->pStructureType->ref - REF_STRUCTURE_START;
           if (asStructLimits[toPlayer][structureInc].currentQuantity > asStructLimits[toPlayer][structureInc].limit)
             asStructLimits[toPlayer][structureInc].limit = asStructLimits[toPlayer][structureInc].currentQuantity;
           //for each structure taken - add graphical effect if the selectedPlayer

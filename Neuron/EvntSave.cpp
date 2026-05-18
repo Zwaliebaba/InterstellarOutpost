@@ -13,7 +13,6 @@ struct EVENT_SAVE_HDR
 static bool eventSaveContext(uint8_t* pBuffer, uint32_t* pSize)
 {
   uint32_t valSize;
-  //not hashed	STRING				*pScriptID;
   uint32_t hashedName;
   uint16_t* pValSize = nullptr;
 
@@ -32,7 +31,6 @@ static bool eventSaveContext(uint8_t* pBuffer, uint32_t* pSize)
     numContext += 1;
 
     // save the context info
-    //nothashed if (!resGetIDfromData("SCRIPT", psCCont->psCode, &hashedName))
     if (!resGetHashfromData("SCRIPT", psCCont->psCode, &hashedName))
     {
       Fatal("eventSaveContext: couldn't find script resource id");
@@ -42,8 +40,6 @@ static bool eventSaveContext(uint8_t* pBuffer, uint32_t* pSize)
 
     if (pBuffer != nullptr)
     {
-      //not hashed			strcpy((STRING *)pPos, pScriptID);
-      //not hashed			pPos += strlen(pScriptID) + 1;
       *((uint32_t*)pPos) = hashedName;
       pPos += sizeof(uint32_t);
 
@@ -54,7 +50,6 @@ static bool eventSaveContext(uint8_t* pBuffer, uint32_t* pSize)
       pPos += sizeof(uint8_t);
     }
 
-    //not hashed		size += strlen(pScriptID) + 1 + sizeof(SWORD) + sizeof(uint8_t);
     size += sizeof(uint32_t) + sizeof(int16_t) + sizeof(uint8_t);
 
     // save the context variables
@@ -542,12 +537,6 @@ bool eventLoadState(uint8_t* pBuffer, uint32_t fileSize, bool bHashed)
     Fatal("eventLoadState: invalid file header");
     return false;
   }
-  /*	if ((psHdr->version != 1) &&
-      (psHdr->version != 2))
-    {
-      DBERROR(("eventLoadState: invalid file version"));
-      return FALSE;
-    }*/
   uint32_t version = psHdr->version;
   pPos += sizeof(EVENT_SAVE_HDR);
   totalSize += sizeof(EVENT_SAVE_HDR);

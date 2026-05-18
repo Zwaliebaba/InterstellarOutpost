@@ -54,15 +54,9 @@ void printWeaponInfo(WEAPON_STATS* psStats)
     case WC_KINETIC:		//bullets etc
       pWC = "WC_KINETIC";
       break;
-    //case WC_EXPLOSIVE:	//rockets etc
-    //	pWC = "WC_EXPLOSIVE";
-    //	break;
     case WC_HEAT:		//laser etc
       pWC = "WC_HEAT";
       break;
-    //case WC_MISC:		//others we haven't thought of!
-    //	pWC = "WC_MISC";
-    //	break;
     default:
       pWC = "UNKNOWN CLASS";
       break;
@@ -75,9 +69,6 @@ void printWeaponInfo(WEAPON_STATS* psStats)
     case WSC_CANNON:
       pWSC = "WSC_CANNON";
       break;
-    /*case WSC_ARTILLARY:
-      pWSC = "WSC_ARTILLARY";
-      break;*/
     case WSC_MORTARS:
       pWSC = "WSC_MORTARS";
       break;
@@ -96,9 +87,6 @@ void printWeaponInfo(WEAPON_STATS* psStats)
     case WSC_FLAME:
       pWSC = "WSC_FLAME";
       break;
-    /*case WSC_CLOSECOMBAT:
-      pWSC = "WSC_CLOSECOMBAT";
-      break;*/
   case WSC_HOWITZERS:
     pWSC = "WSC_HOWITZERS";
     break;
@@ -160,7 +148,6 @@ void printWeaponInfo(WEAPON_STATS* psStats)
     OPRINTF(ConsoleString,
             (ConsoleString,"   sRng %d lRng %d mRng %d %s\n" "   sHt %d lHt %d pause %d dam %d\n", psStats->shortRange, proj_GetLongRange(psStats,0),
               psStats->minRange, proj_Direct(psStats) ? "direct" : "indirect",
-              //psStats->shortHit, psStats->longHit, psStats->firePause, psStats->damage));
               weaponShortHit(psStats,static_cast<uint8_t>(selectedPlayer)), weaponLongHit(psStats, static_cast<uint8_t>(selectedPlayer)), weaponFirePause(
                 psStats,static_cast<uint8_t>(selectedPlayer)), weaponDamage(psStats, static_cast<uint8_t>(selectedPlayer))));
     OPRINTF(ConsoleString,
@@ -170,10 +157,6 @@ void printWeaponInfo(WEAPON_STATS* psStats)
             (ConsoleString,"   flSpd %d inHt %d %s\n", psStats->flightSpeed, psStats->indirectHeight, psStats->fireOnMove ? "fireOnMove" :
               "not fireOnMove"));
     OPRINTF(ConsoleString, (ConsoleString,"   %s %s %s\n", pWC, pWSC, pMM));
-    /*OPRINTF(ConsoleString,(ConsoleString,"   %shoming %srotate recoil %d\n"
-          "   dLife %d radLife %d\n",
-          psStats->homingRound ? "" : "not ", psStats->rotate ? "" : "not ",
-          psStats->recoilValue, psStats->directLife, psStats->radiusLife));*/
     OPRINTF(ConsoleString,
             (ConsoleString,"   %srotate recoil %d\n" "   dLife %d radLife %d\n", psStats->rotate ? "" : "not ", psStats->recoilValue, psStats->
               directLife, psStats->radiusLife));
@@ -197,10 +180,6 @@ void printWeaponInfo(WEAPON_STATS* psStats)
                 ->
                 sensorPower,psDroid->ECMMod, psDroid->body));
 
-      /*for(i=0; i<(SDWORD)psDroid->numWeaps; i++)
-      {
-        printWeaponInfo(asWeaponStats + psDroid->asWeaps[i].nStat);
-      }*/
       if (psDroid->asWeaps[0].nStat > 0)
         printWeaponInfo(&asWeaponStats[psDroid->asWeaps[0].nStat]);
 
@@ -236,7 +215,6 @@ void printWeaponInfo(WEAPON_STATS* psStats)
               psECMStats = &asECMStats[psDroid->asBits[i].nStat];
               printComponentInfo((COMP_BASE_STATS*)psECMStats);
               OPRINTF(ConsoleString, (ConsoleString,"   pwr %d loc %d imd %p\n",
-                        //psECMStats->power, psECMStats->location, psECMStats->pMountGraphic));
                         ecmPower(psECMStats, psDroid->player), psECMStats->location, psECMStats->pMountGraphic));
             }
             else { OPRINTF(ConsoleString, (ConsoleString,"ZNULL ECM\n")); }
@@ -248,7 +226,6 @@ void printWeaponInfo(WEAPON_STATS* psStats)
               psSensStats = &asSensorStats[psDroid->asBits[i].nStat];
               printComponentInfo((COMP_BASE_STATS*)psSensStats);
               OPRINTF(ConsoleString, (ConsoleString,"   rng %d pwr %d loc %d imd %p\n",
-                        //psSensStats->range, psSensStats->power,
                         sensorRange(psSensStats,psDroid->player), sensorPower(psSensStats,psDroid->player), psSensStats->location, psSensStats->
                         pMountGraphic));
             }
@@ -261,7 +238,6 @@ void printWeaponInfo(WEAPON_STATS* psStats)
               psConstStats = &asConstructStats[psDroid->asBits[i].nStat];
               printComponentInfo((COMP_BASE_STATS*)psConstStats);
               OPRINTF(ConsoleString, (ConsoleString,"   cPnts %d imd %p\n",
-                        //psConstStats->constructPoints, psConstStats->pMountGraphic));
                         constructorPoints(psConstStats, psDroid->player), psConstStats->pMountGraphic));
             }
             break;
@@ -272,7 +248,6 @@ void printWeaponInfo(WEAPON_STATS* psStats)
               psRepairStats = &asRepairStats[psDroid->asBits[i].nStat];
               printComponentInfo((COMP_BASE_STATS*)psRepairStats);
               OPRINTF(ConsoleString, (ConsoleString,"   repPnts %d loc %d imd %p\n",
-                        //psRepairStats->repairPoints, psRepairStats->location, 
                         repairPoints(psRepairStats, psDroid->player), psRepairStats->location, psRepairStats->pMountGraphic));
             }
             break;

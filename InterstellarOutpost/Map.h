@@ -68,23 +68,11 @@ extern uint32_t relativeSpeeds[TERRAIN_TYPES][MARKER];
 #define BITS_STRUCTURE	0x1
 #define BITS_FEATURE	0x2
 #define BITS_NODRAWTILE	0x4
-//#define	BITS_TILE_HIGHLIGHT 0x8
 #define BITS_SMALLSTRUCTURE	0x8			// show small structures - tank traps / bunkers
 #define BITS_FPATHBLOCK	0x10		// bit set temporarily by find path to mark a blocking tile
 #define BITS_WALL		0x20
 #define BITS_GATEWAY	0x40		// bit set to show a gateway on the tile
 #define BITS_TALLSTRUCTURE 0x80		// bit set to show a tall structure which camera needs to avoid.
-
-/*#ifdef _WIN32	// Extra tile info bits.... _WIN32 only
-#define	EXTRA_BITS_SENSOR	0x1
-#define	EXTRA_BITS_2		0x2
-#define	EXTRA_BITS_3		0x4
-#define	EXTRA_BITS_4		0x8
-#define	EXTRA_BITS_5		0x10
-#define	EXTRA_BITS_6		0x20
-#define	EXTRA_BITS_7		0x40
-#define	EXTRA_BITS_8		0x80
-#endif*/
 
 #define BITS_STRUCTURE_MASK	0xfe
 #define BITS_FEATURE_MASK	0xfd
@@ -98,23 +86,10 @@ extern uint32_t relativeSpeeds[TERRAIN_TYPES][MARKER];
 #define TILE_HAS_STRUCTURE(x)	(x->tileInfoBits & BITS_STRUCTURE)
 #define TILE_HAS_FEATURE(x)		(x->tileInfoBits & BITS_FEATURE)
 #define TILE_DRAW(x)			(!((x)->tileInfoBits & BITS_NODRAWTILE))
-//#define TILE_HIGHLIGHT(x)		(x->tileInfoBits & BITS_TILE_HIGHLIGHT)
 #define TILE_HIGHLIGHT(x)		(x->texture & TILE_HILIGHT)
 #define TILE_HAS_TALLSTRUCTURE(x)	(x->tileInfoBits & BITS_TALLSTRUCTURE)
 #define TILE_HAS_SMALLSTRUCTURE(x)	(x->tileInfoBits & BITS_SMALLSTRUCTURE)
 
-/*
-#ifdef _WIN32		// I've even set them up for you...:-)
-#define TILE_IN_SENSORRANGE(x)	(x->tileExtraBits & EXTRA_BITS_SENSOR)
-#define TILE_EXTRA_BIT2_SET(x)	(x->tileExtraBits & EXTRA_BITS_2)
-#define TILE_EXTRA_BIT3_SET(x)	(x->tileExtraBits & EXTRA_BITS_3)
-#define TILE_EXTRA_BIT4_SET(x)	(x->tileExtraBits & EXTRA_BITS_4)
-#define TILE_EXTRA_BIT5_SET(x)	(x->tileExtraBits & EXTRA_BITS_5)
-#define TILE_EXTRA_BIT6_SET(x)	(x->tileExtraBits & EXTRA_BITS_6)
-#define TILE_EXTRA_BIT7_SET(x)	(x->tileExtraBits & EXTRA_BITS_7)
-#define TILE_EXTRA_BIT8_SET(x)	(x->tileExtraBits & EXTRA_BITS_8)
-#endif
-*/
 #define SET_TILE_NOTBLOCKING(x)	(x->texture |= TILE_NOTBLOCKING)
 #define CLEAR_TILE_NOTBLOCKING(x)	(x->texture &= ~TILE_NOTBLOCKING)
 
@@ -233,7 +208,6 @@ FUNCINLINE MAPTILE* mapTile(uint32_t x, uint32_t y)
 }
 
 /* Return height of tile at x,y */
-//FUNCINLINE SDWORD map_TileHeight(UDWORD x, UDWORD y)
 FUNCINLINE int16_t map_TileHeight(uint32_t x, uint32_t y)
 {
   x = x >= (mapWidth) ? (mapWidth - 1) : x;
@@ -285,7 +259,6 @@ void mapCalcLine(uint32_t startX, uint32_t startY, uint32_t endX, uint32_t endY,
 void mapCalcAALine(int32_t X1, int32_t Y1, int32_t X2, int32_t Y2, uint32_t* pNumPoints);
 
 /* Return height of x,y */
-//extern SDWORD map_Height(UDWORD x, UDWORD y);
 int16_t map_Height(uint32_t x, uint32_t y);
 
 /* returns TRUE if object is above ground */

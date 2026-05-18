@@ -63,7 +63,6 @@ void freeComponentLists(void)
     free(apCompLists[inc][COMP_REPAIRUNIT]);
     free(apCompLists[inc][COMP_CONSTRUCT]);
     free(apCompLists[inc][COMP_WEAPON]);
-    //free(apCompLists[inc][COMP_PROGRAM]);
   }
 }
 
@@ -126,10 +125,6 @@ void makeAllAvailable(void)
       apCompLists[i][COMP_BRAIN][comp] = AVAILABLE;
     for (comp = 0; comp < numRepairStats; comp++)
       apCompLists[i][COMP_REPAIRUNIT][comp] = AVAILABLE;
-    /*for (comp=i; comp <numProgramStats; comp++)
-		{
-			apCompLists[i][COMP_PROGRAM][comp] = AVAILABLE;
-		}*/
 
     //make all the structures available
     for (comp = 0; comp < numStructureStats; comp++)

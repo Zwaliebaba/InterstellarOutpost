@@ -115,32 +115,16 @@ bool enumerateMultiMaps(char* found, uint32_t* players, bool first, uint8_t camT
     lev = psLevels;
   while (lev)
   {
-    //		if(game.type == DMATCH)
-    //		{
-    //			if(lev->type == DMATCH)
-    //			{
-    //				strcpy(found,lev->pName);
-    //				*players = lev->players;
-    //				lev = lev->psNext;
-    //				return TRUE;
-    //			}
-    //		}
-    //		else
     if (game.type == SKIRMISH)
     {
       if (lev->type == MULTI_SKIRMISH2)
         cam = 2;
       else if (lev->type == MULTI_SKIRMISH3)
         cam = 3;
-        //			else if(lev->type == MULTI_SKIRMISHA)
-        //			{	
-        //				cam = 0;
-        //			}
       else
         cam = 1;
 
       if ((lev->type == SKIRMISH || lev->type == MULTI_SKIRMISH2 || lev->type == MULTI_SKIRMISH3)
-        //				|| lev->type == MULTI_SKIRMISHA)
         && cam == camToUse)
       {
         strcpy(found, lev->pName);
@@ -156,16 +140,10 @@ bool enumerateMultiMaps(char* found, uint32_t* players, bool first, uint8_t camT
         cam = 2;
       else if (lev->type == MULTI_CAMPAIGN3)
         cam = 3;
-        //			else if(lev->type == MULTI_CAMPAIGNA)
-        //			{	
-        //				cam = 0;
-        //			}
       else
         cam = 1;
-      //	end of service pack
 
       if ((lev->type == CAMPAIGN || lev->type == MULTI_CAMPAIGN2 || lev->type == MULTI_CAMPAIGN3)
-        //				||lev->type == MULTI_CAMPAIGNA)
         && cam == camToUse)
       {
         strcpy(found, lev->pName);
@@ -214,7 +192,6 @@ void displayCamTypeBut(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uin
 {
   uint32_t x = xOffset + psWidget->x;
   uint32_t y = yOffset + psWidget->y;
-  //	UDWORD	count;
   UNUSEDPARAMETER(pColours);
 
   drawBlueBox(x, y, psWidget->width, psWidget->height);	//draw box

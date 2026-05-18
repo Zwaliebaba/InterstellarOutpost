@@ -515,8 +515,6 @@ bool loadStructureStats(const char* pStructData, uint32_t bufferSize)
   ECM_STATS* pECMType;
   SENSOR_STATS* pSensorType;
   uint32_t module;
-  //UDWORD				length, module;
-  //STRING				charNum[2];
   uint32_t iID;
   uint32_t dummyVal;
 
@@ -538,13 +536,7 @@ bool loadStructureStats(const char* pStructData, uint32_t bufferSize)
 
   NumStructures = numCR((uint8_t*)pStructData, bufferSize);
 
-  //#ifdef DEMO
-  //	asStructureStats = (STRUCTURE_STATS *)malloc(sizeof(STRUCTURE_STATS)*
-  //		(NumStructures + NUM_DEMO_STRUCTS));
-  //	//numStructureStats is added to in in demoStructs()
-  //#else
   asStructureStats = static_cast<STRUCTURE_STATS*>(malloc(sizeof(STRUCTURE_STATS)* NumStructures));
-  //#endif
   numStructureStats = NumStructures;
 
   if (asStructureStats == nullptr)
@@ -577,13 +569,9 @@ bool loadStructureStats(const char* pStructData, uint32_t bufferSize)
 			%d,%d", &StructureName, &type, &techLevel, &strength, &psStructure->terrainType, &psStructure->baseWidth,
            &psStructure->baseBreadth, &foundation, &psStructure->buildPoints, &psStructure->height, &psStructure->armourValue,
            &psStructure->bodyPoints, &psStructure->repairSystem, &psStructure->powerToBuild,
-           //&psStructure->minimumPower, &psStructure->resistance, 
            &dummyVal, &psStructure->resistance,
-           //&psStructure->quantityLimit, &psStructure->sizeModifier, 
            &dummyVal, &psStructure->sizeModifier,
-           //&ecmType, &sensorType, &psStructure->weaponSlots, &GfxFile,
            &ecmType, &sensorType, &weapSlots, &GfxFile,
-           //&baseIMD, &psStructure->numFuncs, &psStructure->numWeaps);
            &baseIMD, &psStructure->numFuncs, &numWeaps);
 
 #if (MAX_PLAYERS!=4 && MAX_PLAYERS!=8)
@@ -650,7 +638,6 @@ bool loadStructureStats(const char* pStructData, uint32_t bufferSize)
       }
       //check not allocating a turret sensor if have weapons attached
       ASSERT_TEXT(psStructure->pSensor != NULL, "loadStructureStats: should have a sensor attached to %s!", StructureName);
-      //if (psStructure->pSensor->location == LOC_TURRET && psStructure->numWeaps)
       if (psStructure->pSensor->location == LOC_TURRET && numWeaps)
         Fatal("loadStructureStats: a Turret Sensor and weapon \
 					have been assigned to {}", StructureName);
@@ -683,30 +670,11 @@ bool loadStructureStats(const char* pStructData, uint32_t bufferSize)
 #endif
 
     //allocate storage for the weapons - if any
-    //psStructure->defaultWeap = -1;
-    //check haven't allocated more than allowed
-    //if (psStructure->numWeaps > psStructure->weaponSlots)
-    //Only having one weapon per structure now...AB 24/01/99
     if (weapSlots > STRUCT_MAXWEAPS || numWeaps > weapSlots)
     {
-      //DBERROR(("Allocated more weapons than allowed in Access DB for Structure"));
       Fatal("Allocated more weapons than allowed for Structure");
       return false;
     }
-    //Don't need to allocate space since thereis only one possible pointer now! AB 24/01/99
-    //if (psStructure->numWeaps > 0)
-    /*if (numWeaps > 0)
-{
-  //psStructure->asWeapList = (WEAPON_STATS **)malloc(psStructure->weaponSlots*
-  //	sizeof(WEAPON_STATS*));
-  psStructure->asWeapList = (WEAPON_STATS **)malloc(numWeaps * 
-            sizeof(WEAPON_STATS*));
-  if (psStructure->asWeapList == NULL)
-  {
-    DBERROR(("Out of memory assigning structure weapons"));
-    return FALSE;
-  }
-}*/
     //allocate storage for the functions - if any
     psStructure->defaultFunc = -1;
     if (psStructure->numFuncs > 0)
@@ -724,29 +692,17 @@ bool loadStructureStats(const char* pStructData, uint32_t bufferSize)
     psStructure++;
   }
 
-  //	free(pData);
-
   asStructureStats = pStartStats;
 
   /* get global dummy stat pointer - GJ */
-  /*strcpy(StructureName, "A00DemolishStructure");
-  iID = getStructStatFromName( StructureName );*/
   for (iID = 0; iID < numStructureStats; iID++)
   {
     if (asStructureStats[iID].type == REF_DEMOLISH)
       break;
   }
-  //if ( iID == -1 )
   if (iID > numStructureStats)
     Fatal("intAddObjectStats: destroy structure stat not found\n");
   g_psStatDestroyStruct = asStructureStats + iID;
-
-  //#ifdef DEMO
-  //	if (!demoStructs())
-  //	{
-  //		return FALSE;
-  //	}
-  //#endif
 
   //allocate the structureLimits structure
   for (uint32_t player = 0; player < MAX_PLAYERS; player++)
@@ -810,24 +766,6 @@ void setCurrentStructQuantity(bool displayError)
           Fatal("There appears to be too many %s on this map!", getStructName(&asStructureStats[inc] ));
       }
     }
-    /*		//also check the mission structures lists
-    
-        for (psCurr = mission.apsStructLists[player]; psCurr != NULL; psCurr = 
-          psCurr->psNext)
-        {
-          inc = psCurr->pStructureType - asStructureStats;
-          psStructLimits[inc].currentQuantity++;
-          if (displayError)
-          {
-            //check quantity never exceeds the limit
-            if (psStructLimits[inc].currentQuantity > psStructLimits[inc].limit)
-            {
-              Fatal("There appears to be too many %s on this map!", 
-                getStructName(&asStructureStats[inc] )));
-            }
-          }
-        }
-    */
   }
 }
 
@@ -870,12 +808,6 @@ bool loadStructureWeapons(const char* pWeaponData, uint32_t bufferSize)
           {
             weaponFound = true;
             //weapon found alloc this weapon to the current Structure
-            //pStructure[incS].defaultWeap++;
-            //pStructure[incS].asWeapList[pStructure[incS].defaultWeap] = 
-            //	&pWeapon[incW];
-            //check not allocating more than allowed
-            //if (pStructure[incS].defaultWeap > 
-            //				(SDWORD)pStructure[incS].weaponSlots)
             //see if we have already allocated one
             if (pStructure[incS].psWeapStat != nullptr)
             {
@@ -902,7 +834,6 @@ bool loadStructureWeapons(const char* pWeaponData, uint32_t bufferSize)
     //increment the pointer to the start of the next record
     pWeaponData = strchr(pWeaponData, '\n') + 1;
   }
-  //	free(pStartWeaponData);
   return true;
 }
 
@@ -927,10 +858,6 @@ bool loadStructureFunctions(const char* pFunctionData, uint32_t bufferSize)
 
     if (!getResourceName(StructureName))
       return false;
-    /*if (!getResourceName(FunctionName))
-		{
-			return FALSE;
-		}*/
 
     //loop through each Structure_Stat to compare the name
     for (uint32_t incS = 0; incS < numStructureStats; incS++)
@@ -976,8 +903,6 @@ bool loadStructureFunctions(const char* pFunctionData, uint32_t bufferSize)
     //increment the pointer to the start of the next record
     pFunctionData = strchr(pFunctionData, '\n') + 1;
   }
-  //	free(pStartFunctionData);
-
   /**************************************************************************/
   //Wall Function requires a structure stat so can allocate it now
   pStartFunctions = asFunctions;
@@ -1019,8 +944,6 @@ bool loadStructureStrengthModifiers(const char* pStrengthModData, uint32_t buffe
   uint32_t i, modifier;
   char weaponEffectName[MAX_NAME_SIZE], strengthName[MAX_NAME_SIZE];
 
-  //memset(asStructStrengthModifier, 0, (sizeof(STRUCTSTRENGTH_MODIFIER) *
-  //	WE_NUMEFFECTS * NUM_STRUCT_STRENGTH));
   //initialise to 100%
   for (i = 0; i < WE_NUMEFFECTS; i++)
   {
@@ -1071,14 +994,9 @@ bool structureStatsShutDown(void)
 
   for (inc = 0; inc < numStructureStats; inc++, pStructure++)
   {
-    //#ifndef RESOURCE_NAMES
 #if !defined (RESOURCE_NAMES) && !defined (STORE_RESOURCE_ID)
     free(pStructure->pName);
 #endif
-    /*if (pStructure->numWeaps > 0)
-    {
-      free(pStructure->asWeapList);
-    }*/
     if (pStructure->numFuncs > 0)
       free(pStructure->asFuncList);
   }
@@ -1112,7 +1030,6 @@ bool structureDamage(STRUCTURE* psStructure, uint32_t damage, uint32_t weaponCla
   if (weaponSubClass == WSC_EMP)
     return false;
 
-  //	if(selectedPlayer==0)
   if (psStructure->player != selectedPlayer)
     // Player inflicting damage on enemy.
     damage = static_cast<uint32_t>(modifyForDifficultyLevel(static_cast<int32_t>(damage),true));
@@ -1141,8 +1058,6 @@ bool structureDamage(STRUCTURE* psStructure, uint32_t damage, uint32_t weaponCla
 
     /* Do damage to armour */
     armourDamage = damage / PEN_ARMOUR_DAMAGE_FACTOR + 1;
-
-    //		DBP1(("penetrated: %d, armour: %d\n", penDamage, armourDamage));
   }
   else
   {
@@ -1155,18 +1070,9 @@ bool structureDamage(STRUCTURE* psStructure, uint32_t damage, uint32_t weaponCla
     {
       DBP1("        DESTROYED\n");
       return destroyStruct(psStructure);
-      //			return TRUE;
     }
     psStructure->body -= 1;
-
-    //		DBP1(("armour: %d\n", armourDamage));
   }
-
-  /* Actually reduce the Structure's armour */
-#if 0
-  if (armourDamage >= psStructure->armour) { psStructure->armour = 0; }
-  else { psStructure->armour -= armourDamage; }
-#endif
 
   DBP1(("        body left: %d armour left: %d\n", psStructure->body, psStructure->armour));
 
@@ -1382,31 +1288,17 @@ void buildFlatten(STRUCTURE_STATS* pStructureType, uint32_t atx, uint32_t aty, u
 {
   uint32_t x = atx >> TILE_SHIFT;
   uint32_t y = aty >> TILE_SHIFT;
-  //STRUCTURE           *psStruct;
-
-  for (uint8_t breadth = 0; breadth <= static_cast<uint8_t>(pStructureType->baseBreadth/* + 1*/); breadth++)
+  for (uint8_t breadth = 0; breadth <= static_cast<uint8_t>(pStructureType->baseBreadth); breadth++)
   {
-    for (uint8_t width = 0; width <= static_cast<uint8_t>(pStructureType->baseWidth /*+ 1*/); width++)
-    //			while((x+width-1)<0)width++;
-    //			while((y+breadth-1)<0)breadth++;
-
+    for (uint8_t width = 0; width <= static_cast<uint8_t>(pStructureType->baseWidth); width++)
     {
-      if (pStructureType->type != REF_WALL && pStructureType->type != REF_WALLCORNER) /*&&*/
-      /*				(pStructureType->type != REF_DEFENSE))*/
+      if (pStructureType->type != REF_WALL && pStructureType->type != REF_WALLCORNER)
       {
-        setTileHeight(x + width, y + breadth, h);//-1
+        setTileHeight(x + width, y + breadth, h);
         // We need to raise features on raised tiles to the new height
         if (TILE_HAS_FEATURE(mapTile(x+width,y+breadth)))
           getTileFeature(x + width, y + breadth)->z = static_cast<uint16_t>(h);
         //and defensive structures - the code for drawing defensive structures seems to cope
-        /*if(TILE_HAS_STRUCTURE(mapTile(x+width,y+breadth)))
-                {
-                    psStruct = getTileStructure(x+width, y+breadth);
-                    if (psStruct)
-                    {
-                        psStruct->z = (UWORD)h;
-                    }
-                }*/
       }
     }
   }
@@ -1631,7 +1523,6 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, uint32_t x, uint32_t 
       psBuilding->asWeaps[weapon].recoilValue = 0;
     }
 
-    //psBuilding->baseBodyPoints = psBuilding->body;
     psBuilding->armour = static_cast<uint16_t>(structureArmour(pStructureType, static_cast<uint8_t>(player)));
     psBuilding->resistance = static_cast<uint16_t>(structureResistance(pStructureType, static_cast<uint8_t>(player)));
     psBuilding->lastResistance = ACTION_START_TIME;
@@ -1836,17 +1727,11 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, uint32_t x, uint32_t 
       if (((POWER_GEN*)psBuilding->pFunctionality)->capacity < NUM_POWER_MODULES)
       {
         //this happends gradually now - AB 5/1/99
-        /*subtract the power required to build BEFORE do anything*/
-        /*if (!usePower(player, pStructureType->powerToBuild))
-        {
-          return NULL;
-        }*/
         //store the % difference in body points before upgrading
         bodyDiff = PERCENT(psBuilding->body, structureBody(psBuilding));
 
         //increment the power output, multiplier and capacity
         //add all the research modules in one go AB 24/06/98
-        //((POWER_GEN*)psBuilding->pFunctionality)->capacity++;
         ((POWER_GEN*)psBuilding->pFunctionality)->capacity = NUM_POWER_MODULES;
         ((POWER_GEN*)psBuilding->pFunctionality)->power += ((POWER_GEN_FUNCTION*)pStructureType->asFuncList[0])->powerOutput;
         ((POWER_GEN*)psBuilding->pFunctionality)->multiplier += ((POWER_GEN_FUNCTION*)pStructureType->asFuncList[0])->
@@ -1857,8 +1742,6 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, uint32_t x, uint32_t 
         //Need to do a check its not Barbarian really!
         if ((bMultiPlayer && isHumanPlayer(psBuilding->player)) || (bMultiPlayer && game.type == SKIRMISH && psBuilding->player <
           game.maxPlayers) || !bMultiPlayer)
-        //#else
-        //				if (psBuilding->player == 0)
         {
           capacity = ((POWER_GEN*)psBuilding->pFunctionality)->capacity;
           if (capacity < NUM_POWER_MODULES)
@@ -1873,11 +1756,8 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, uint32_t x, uint32_t 
     if (bUpgraded)
     {
       //calculate the new body points of the owning structure
-      //psBuilding->body = (UWORD)(psBuilding->body  + pStructureType->bodyPoints);
       psBuilding->body = static_cast<uint16_t>(structureBody(psBuilding) * bodyDiff / 100);
 
-      //and the base body points
-      //psBuilding->baseBodyPoints += pStructureType->bodyPoints;
       //initialise the build points
       psBuilding->currentBuildPts = 0;
       psBuilding->currentPowerAccrued = 0;
@@ -1888,7 +1768,6 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, uint32_t x, uint32_t 
       //inform power system that won't be needing power until built
       powerDestroyObject((BASE_OBJECT*)psBuilding);
     }
-    //return psBuilding;
   }
   if (pStructureType->type != REF_WALL && pStructureType->type != REF_WALLCORNER)
   {
@@ -1901,42 +1780,8 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, uint32_t x, uint32_t 
   return psBuilding;
 }
 
-/*
-void createAssemblyPoint(STRUCTURE* psStruct)
-{
-	FACTORY* psFactory;
-	UDWORD	x, y;
-
-		psFactory = (FACTORY *)psStruct->pFunctionality;
-		addFlagPosition(psFactory->psAssemblyPoint);
-		switch(psStruct->pStructureType->type)
-		{
-		case REF_FACTORY:
-			setFlagPositionInc(psFactory, psStruct->player, FACTORY_FLAG);
-			break;
-		case REF_CYBORG_FACTORY:
-			setFlagPositionInc(psFactory, psStruct->player, CYBORG_FLAG);
-			break;
-		case REF_VTOL_FACTORY:
-			setFlagPositionInc(psFactory, psStruct->player, VTOL_FLAG);
-			break;
-		default:
-			Fatal("setFunctionality: Invalid factory type"));
-		}
-		//initialise the assembly point position
-		x = psStruct->x+256 >> TILE_SHIFT;
-		y = psStruct->y+256 >> TILE_SHIFT;
-		// Belt and braces - shouldn't be able to build too near edge
-		getNearestBestValidTile(&x,&y);
-		setAssemblyPoint( psFactory->psAssemblyPoint, x << TILE_SHIFT, 
-			y << TILE_SHIFT );
-
-}
-*/
-
 bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
 {
-  //SDWORD					upgrade;
   uint32_t x, y;
 
   psBuilding->pFunctionality = nullptr;
@@ -1953,13 +1798,6 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
         return false;
       }
       //allocate the necessary space
-      /*psBuilding->pFunctionality = (FUNCTIONALITY *) malloc(sizeof(FACTORY));
-      if (psBuilding->pFunctionality == NULL)
-      {
-        DBERROR(("Out of memory"));
-        return FALSE;
-      }*/
-      //allocate the necessary space
       if (!createStructFunc(&psBuilding->pFunctionality))
         Fatal("Out of memory");
 
@@ -1968,8 +1806,6 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
 
       auto psFactory = (FACTORY*)psBuilding->pFunctionality;
       psFactory->capacity = static_cast<uint8_t>(((PRODUCTION_FUNCTION*)psBuilding->pStructureType->asFuncList[0])->capacity);
-      //psFactory->propulsionType = ((PRODUCTION_FUNCTION*)psBuilding->
-      //	pStructureType->asFuncList[0])->propulsionType;
       psFactory->productionOutput = static_cast<uint8_t>(((PRODUCTION_FUNCTION*)psBuilding->pStructureType->asFuncList[0])->
         productionOutput);
       psFactory->psSubject = nullptr;
@@ -1979,7 +1815,6 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
       //add the assembly point to the factory
       if (!createFlagPosition(&psFactory->psAssemblyPoint, psBuilding->player))
         return false;
-      //			psFactory->psAssemblyPoint->primary= TRUE;		// set prim. point.
 
       addFlagPosition(psFactory->psAssemblyPoint);
       switch (functionType)
@@ -1999,57 +1834,13 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
       x = psBuilding->x + 256 >> TILE_SHIFT;
       y = psBuilding->y + 256 >> TILE_SHIFT;
       // Belt and braces - shouldn't be able to build too near edge
-      //getNearestBestValidTile(&x,&y);
       setAssemblyPoint(psFactory->psAssemblyPoint, x << TILE_SHIFT, y << TILE_SHIFT, psBuilding->player, true);
 
       psFactory->psFormation = nullptr;
 
-      //this isn't used anymore-  AB 11/02/99
-      //Set the factory group
-      /*if (!grpCreate(&psFactory->psGroup))
-      {
-        DBPRINTF(("setFunctionality: unable to create group\n"));
-      }
-      else
-      {
-        //add the factory as a null droid
-        grpJoin(psFactory->psGroup, NULL);
-      }*/
-      //check for upgrades - work backwards since want the most recent
-      /*for (upgrade = numProductionUpgrades-1; upgrade >= 0; upgrade --)
-      {
-        if (apProductionUpgrades[psBuilding->player][upgrade].available)
-        {
-          productionUpgrade(asFunctions[apProductionUpgrades[
-            psBuilding->player][upgrade].functionInc], psBuilding);
-          break;
-        }
-      }*/
       structureProductionUpgrade(psBuilding);
       break;
     }
-    /*SET IN BUILD STRUCTURE case REF_FACTORY_MODULE:
-    {
-      // Find the owner structure if any 
-//psor			psOwner = (STRUCTURE *)mapTile(psBuilding->x >> TILE_SHIFT, psBuilding->
-//psor				y >> TILE_SHIFT)->psObject;
-      psOwner = getTileStructure(psBuilding->x>>TILE_SHIFT,psBuilding->y>>TILE_SHIFT);
-      // Check we've got the right owner type 
-      if (psOwner && psOwner->type != OBJ_STRUCTURE && psOwner->
-        pStructureType->type != REF_FACTORY)
-      {
-        return FALSE;
-      }
-
-      //increment the capacity and output for the owning structure
-      if (((FACTORY*)psOwner->pFunctionality)->capacity < SIZE_SUPER_HEAVY)
-      {
-        ((FACTORY*)psOwner->pFunctionality)->capacity++;
-      }
-      ((FACTORY*)psOwner->pFunctionality)->productionOutput += ((PRODUCTION_FUNCTION*)
-        psBuilding->pStructureType->asFuncList[0])->productionOutput;
-      break;
-    }*/
     case REF_RESEARCH:
     {
       //this structure must have a function assigned to the stat
@@ -2059,12 +1850,6 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
         return false;
       }
       //allocate the necessary space
-      /*psBuilding->pFunctionality = (FUNCTIONALITY *) malloc(sizeof(RESEARCH_FACILITY));
-      if (psBuilding->pFunctionality == NULL)
-      {
-        DBERROR(("Out of memory"));
-        return FALSE;
-      }*/
       //try and create the Structure
       if (!createStructFunc(&psBuilding->pFunctionality))
       {
@@ -2077,41 +1862,9 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
       auto psResFac = (RESEARCH_FACILITY*)psBuilding->pFunctionality;
       psResFac->researchPoints = ((RESEARCH_FUNCTION*)psBuilding->pStructureType->asFuncList[0])->researchPoints;
       //check for upgrades - work backwards since want the most recent
-      /*for (upgrade = numResearchUpgrades-1; upgrade >= 0; upgrade --)
-      {
-        if (apResearchUpgrades[psBuilding->player][upgrade].available)
-        {
-          researchUpgrade(asFunctions[apResearchUpgrades[
-            psBuilding->player][upgrade].functionInc], psBuilding);
-          break;
-        }
-      }*/
       structureResearchUpgrade(psBuilding);
       break;
     }
-    /*SET IN BUILD STRUCTURE case REF_RESEARCH_MODULE:
-    {
-      // Find the owner structure if any 
-  //psor			psOwner = (STRUCTURE *)mapTile(psBuilding->x >> TILE_SHIFT, psBuilding->
-  //psor				y >> TILE_SHIFT)->psObject;
-      psOwner = getTileStructure(psBuilding->x>>TILE_SHIFT,psBuilding->y>>TILE_SHIFT);
-      // Check we've got the right owner type 
-      if (psOwner && psOwner->type != OBJ_STRUCTURE && psOwner->
-        pStructureType->type != REF_RESEARCH)
-      {
-        return FALSE;
-      }
-  
-      //increment the research points for the owning structure
-      if (((RESEARCH_FACILITY*)psOwner->pFunctionality)->capacity < 4)
-      {
-        ((RESEARCH_FACILITY*)psOwner->pFunctionality)->capacity++;
-      }
-      ((RESEARCH_FACILITY*)psOwner->pFunctionality)->researchPoints += ((
-        RESEARCH_UPGRADE_FUNCTION*)psBuilding->pStructureType->asFuncList[0])->
-        researchPoints;
-      break;
-    }*/
     case REF_POWER_GEN:
     {
       //this structure must have a function assigned to the stat
@@ -2121,12 +1874,6 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
         return false;
       }
       //allocate the necessary space
-      /*psBuilding->pFunctionality = (FUNCTIONALITY *) malloc(sizeof(POWER_GEN));
-      if (psBuilding->pFunctionality == NULL)
-      {
-        DBERROR(("Out of memory"));
-        return FALSE;
-      }*/
       //try and create the Structure
       if (!createStructFunc(&psBuilding->pFunctionality))
       {
@@ -2154,12 +1901,6 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
         return false;
       }
       //allocate the necessary space
-      /*psBuilding->pFunctionality = (FUNCTIONALITY *) malloc(sizeof(RES_EXTRACTOR));
-      if (psBuilding->pFunctionality == NULL)
-      {
-        DBERROR(("Out of memory"));
-        return FALSE;
-      }*/
       //try and create the Structure
       if (!createStructFunc(&psBuilding->pFunctionality))
       {
@@ -2170,10 +1911,7 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
       memset(psBuilding->pFunctionality, 0, sizeof(FUNCTIONALITY));
 
       ((RES_EXTRACTOR*)psBuilding->pFunctionality)->power = ((
-        //POWER_REG_FUNCTION*)psBuilding->pStructureType->asFuncList[0])->
         RESOURCE_FUNCTION*)psBuilding->pStructureType->asFuncList[0])->maxPower;
-      //set the structure going
-      //((RES_EXTRACTOR*)psBuilding->pFunctionality)->timeLastUpdated = gameTime;
       //set the structure to inactive
       ((RES_EXTRACTOR*)psBuilding->pFunctionality)->active = false;
       ((RES_EXTRACTOR*)psBuilding->pFunctionality)->psPowerGen = nullptr;
@@ -2189,8 +1927,6 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
         Fatal("There must be a function assigned to this building - {}", getName(psBuilding->pStructureType->pName));
         return false;
       }
-      //this function is called once the structure has been built
-      //	extractedPowerUpdate(psBuilding);
       break;
     }
     case REF_WALL:
@@ -2212,12 +1948,6 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
       }
 
       //allocate the necessary space
-      /*psBuilding->pFunctionality = (FUNCTIONALITY *) malloc(sizeof(REPAIR_FACILITY));
-      if (psBuilding->pFunctionality == NULL)
-      {
-        DBERROR(("Out of memory"));
-        return FALSE;
-      }*/
       //try and create the Structure
       if (!createStructFunc(&psBuilding->pFunctionality))
       {
@@ -2250,7 +1980,6 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
       x = psBuilding->x + 256 >> TILE_SHIFT;
       y = psBuilding->y + 256 >> TILE_SHIFT;
       // Belt and braces - shouldn't be able to build too near edge
-      //getNearestBestValidTile(&x,&y);
       setAssemblyPoint(psRepairFac->psDeliveryPoint, x << TILE_SHIFT, y << TILE_SHIFT, psBuilding->player, true);
       break;
     }
@@ -2594,29 +2323,6 @@ static void structPlaceDroid(STRUCTURE* psStructure, DROID_TEMPLATE* psTempl, DR
     psFact = (FACTORY*)psStructure->pFunctionality;
     apx = psFact->psAssemblyPoint->coords.x;
     apy = psFact->psAssemblyPoint->coords.y;
-    //		orderDroidLoc(psNewDroid, DORDER_MOVE, apx,apy);		// factory waypoints handle this now.
-
-    //add it to the factory group
-    /*		if (psNewDroid->droidType != DROID_COMMAND)
-        {
-          if (!psFact->psGroup)
-          {
-            //create the factory group
-            if (!grpCreate(&psFact->psGroup))
-            {
-              DBPRINTF(("structPlaceDroid: unable to create group\n"));
-            }
-            else
-            {
-              grpJoin(psFact->psGroup, psNewDroid);
-            }
-          }
-          else
-          {
-            grpJoin(psFact->psGroup, psNewDroid);
-          }
-        }*/
-
     // if we've built a command droid - make sure that it isn't assigned to another commander
     assignCommander = false;
     if (psNewDroid->droidType == DROID_COMMAND && psFact->psCommander != nullptr)
@@ -2634,9 +2340,6 @@ static void structPlaceDroid(STRUCTURE* psStructure, DROID_TEMPLATE* psTempl, DR
       }
       else
         cmdDroidAddDroid(psFact->psCommander, psNewDroid);
-      /*				orderDroidLoc(psNewDroid, DORDER_MOVE,
-                psFact->psCommander->x,
-                psFact->psCommander->y);*/
     }
     else
     {
@@ -2650,14 +2353,6 @@ static void structPlaceDroid(STRUCTURE* psStructure, DROID_TEMPLATE* psTempl, DR
       placed = false;
       if (vtolDroid(psNewDroid))
         moveToRearm(psNewDroid);
-      /*                psReArmPad = findNearestReArmPad(psNewDroid, NULL, FALSE);
-        if (psReArmPad)
-        {
-            orderDroidLoc(psNewDroid, DORDER_MOVE, psReArmPad->x, psReArmPad->y);
-            placed = TRUE;
-            //assign rearmPad to the VTOL
-            assignVTOLPad(psNewDroid, psReArmPad);
-        }*/
       if (!placed)
       {
         //find flag in question.
@@ -2676,40 +2371,6 @@ static void structPlaceDroid(STRUCTURE* psStructure, DROID_TEMPLATE* psTempl, DR
         }
         else
           orderDroidLoc(psNewDroid, DORDER_MOVE, psFlag->coords.x, psFlag->coords.y);
-
-        /*			    // check and process factory waypoints for this droid.
-           // order droid to each in turn.
-           for(i = 0; i <= psFact->psAssemblyPoint->factorySub; i++)
-           {
-             //find flag in question.
-             for(psFlag = apsFlagPosLists[psFact->psAssemblyPoint->player];
-               !( (psFlag->factoryInc == psFact->psAssemblyPoint->factoryInc)	// correct fact.
-                 &&(psFlag->factoryType == factoryType)						// correct type
-                 &&(psFlag->factorySub == i));									// correct flag.
-               psFlag = psFlag->psNext);
- 
- #ifdef _WIN32
-               if(bMultiPlayer)
-               {
-                 bMultiPlayer = FALSE;
-                 bTemp = TRUE;
-                 SendSingleDroidWaypoint(psNewDroid,psFlag->coords.x,psFlag->coords.y);
-               }
-               else
-               {
-                 bTemp = FALSE;
-               }
-               orderAddWayPoint(psNewDroid ,psFlag->coords.x,psFlag->coords.y);
-               if(bTemp)
-               {
-                 bMultiPlayer = TRUE;
-               }
- #else
-               // psx version, only one delivery point, no waypoint, so just order droid.
-               orderDroidLoc(psNewDroid,DORDER_MOVE,psFlag->coords.x,psFlag->coords.y);
- //#endif
-                }
-       */
       }
     }
 
@@ -2816,15 +2477,6 @@ bool CheckHaltOnMaxUnitsReached(STRUCTURE* psStructure)
       addConsoleMessage(strresGetString(psStringRes, STR_GAM_MAXUNITSREACHED), DEFAULT_JUSTIFY);
       lastMaxUnitMessage = gameTime;
     }
-    /*
-#ifdef _DEBUG
-    else
-    {
-      addConsoleMessage("_DEBUG:OPPONENT HAS REACHED DROID LIMIT",DEFAULT_JUSTIFY);
-    }
-#endif*/
-
-    //		holdProduction(psStructure);
     return true;
   }
 
@@ -2846,7 +2498,7 @@ void aiUpdateStructure(STRUCTURE* psStructure)
   RESEARCH_FACILITY* psResFacility;
   REARM_PAD* psReArmPad;
   iVector iVecEffect;
-  bool bFinishAction;//bFinishRepair;
+  bool bFinishAction;
   WEAPON_STATS* psWStats;
   BASE_OBJECT* psTarget;
   int32_t xdiff, ydiff, mindist, currdist;
@@ -2858,9 +2510,7 @@ void aiUpdateStructure(STRUCTURE* psStructure)
   if (psStructure->psTarget && psStructure->psTarget->died)
     psStructure->psTarget = nullptr;
 
-  // Will go out into a building EVENT stats/text file
   /* Spin round yer sensors! */
-  //if (psStructure->numWeaps == 0)
   if (psStructure->asWeaps[0].nStat == 0 && psStructure->pStructureType->type != REF_REPAIR_FACILITY)
   {
     //////
@@ -2874,7 +2524,6 @@ void aiUpdateStructure(STRUCTURE* psStructure)
   structUpdateRecoil(psStructure);
 
   /* See if there is an enemy to attack */
-  //if (psStructure->numWeaps > 0) - don't bother looking for a target if Las Sat weapon
   if (psStructure->asWeaps[0].nStat > 0 && asWeaponStats[psStructure->asWeaps[0].nStat].weaponSubClass != WSC_LAS_SAT)
   {
     if (psStructure->id % 20 == frameGetFrameNumber() % 20)
@@ -2955,24 +2604,10 @@ void aiUpdateStructure(STRUCTURE* psStructure)
   //check if any power available
   if (structUsesPower(psStructure))
   {
-    //	    if ((asPower[psStructure->player]->currentPower > POWER_PER_CYCLE) || 
-    //		    (!powerCalculated))
     if (checkPower(psStructure->player, POWER_PER_CYCLE, false))
     {
       //check if this structure is due some power
       if (getLastPowered((BASE_OBJECT*)psStructure))
-      //DBPRINTF(("pStructureType  %d\n",psStructure->pStructureType->type));
-      //if(psStructure->pStructureType->type == REF_FACTORY) {
-      //	FACTORY *Fact = psStructure->pFunctionality;
-      //	DBPRINTF(("Subject %p\n",Fact->psSubject));
-      //	DBPRINTF(("Accrued %d\n",Fact->powerAccrued));
-      //	DBPRINTF(("Started %d\n",Fact->timeStarted));
-      //	DBPRINTF(("Start Hold %d\n",Fact->timeStartHold));
-      //	if(Fact->psSubject) {
-      //		DBPRINTF(("Required %d\n",((DROID_TEMPLATE*)Fact->psSubject)->powerPoints ));
-      //	}
-      //}
-
       {
         //get some power if necessary
         if (accruePower((BASE_OBJECT*)psStructure))
@@ -2987,9 +2622,6 @@ void aiUpdateStructure(STRUCTURE* psStructure)
    */
   switch (psStructure->pStructureType->type)
   {
-    /*case REF_RESOURCE_EXTRACTOR:
-      updateExtractedPower(psStructure);
-      break;*/
     case REF_RESEARCH:
     {
       pSubject = ((RESEARCH_FACILITY*)psStructure->pFunctionality)->psSubject;
@@ -3161,16 +2793,8 @@ void aiUpdateStructure(STRUCTURE* psStructure)
         pointsToAdd = psResFacility->researchPoints * (gameTime - psResFacility->timeStarted) / GAME_TICKS_PER_SEC;
 
         //check if Research is complete
-        //if ((pointsToAdd + pPlayerRes->currentPoints) > psResFacility->
-        //	timeToResearch)
         if (pointsToAdd + pPlayerRes->currentPoints > ((RESEARCH*)pSubject)->researchPoints)
         {
-          /*Done in research Result now - AB 31/1/98
-          gameTimeStop();
-          audio_PlayTrack( ID_SOUND_MAJOR_RESEARCH );
-          gameTimeStart();*/
-          //pPlayerRes->researched = RESEARCHED;
-
           if (bMultiPlayer)
             SendResearch(psStructure->player, pSubject->ref - REF_RESEARCH_START);
 
@@ -3221,15 +2845,6 @@ void aiUpdateStructure(STRUCTURE* psStructure)
 #endif
       if (psFactory->timeStarted == ACTION_START_TIME)
       {
-        /*if (Quantity == NON_STOP_PRODUCTION)
-        {
-          if (!checkPower(psStructure->player, 
-            ((DROID_TEMPLATE *)pSubject)->powerPoints, FALSE))
-          {
-            return;
-          }
-        }*/
-
         // also need to check if a command droid's group is full
 
         // If the factory commanders group is full - return 
@@ -3239,26 +2854,6 @@ void aiUpdateStructure(STRUCTURE* psStructure)
         if (CheckHaltOnMaxUnitsReached(psStructure) == true)
           return;
 
-        /*subtract the power required to build*/
-        /*if (usePower(psStructure->player, ((DROID_TEMPLATE *)pSubject)->
-          powerPoints))
-        {
-          //set the time started
-          psFactory->timeStarted = gameTime;
-        }
-        else
-        {
-          if(psStructure->player == selectedPlayer)
-          {
-            addConsoleMessage("Droid build: No Power",
-              DEFAULT_JUSTIFY);
-          }
-          //not got enough power so cancel
-          psFactory->quantity = 0;
-          psFactory->psSubject = NULL;
-          intManufactureFinished(psStructure);
-          return;
-        }*/
       }
 
       //check enough power has accrued to build the droid
@@ -3268,21 +2863,6 @@ void aiUpdateStructure(STRUCTURE* psStructure)
 
       /*must be enough power so subtract that required to build*/
       if (psFactory->timeStarted == ACTION_START_TIME)
-        /*if (usePower(psStructure->player, ((DROID_TEMPLATE *)pSubject)->
-          powerPoints))
-        {
-          //set the time started
-          psFactory->timeStarted = gameTime;
-        }
-        else
-        {
-          //This shouldn't happen so cancel!
-          psFactory->quantity = 0;
-          psFactory->psSubject = NULL;
-          intManufactureFinished(psStructure);
-          return;
-        }*/
-
         //set the time started
         psFactory->timeStarted = gameTime;
 
@@ -3326,24 +2906,8 @@ void aiUpdateStructure(STRUCTURE* psStructure)
           // If quantity not 0 then kick of another manufacture.
           if (Quantity)
           {
-            // Check enough power to continue production run.
-            /*if (!checkPower(psStructure->player, ((DROID_TEMPLATE *)pSubject)->
-              powerPoints, (Quantity != NON_STOP_PRODUCTION)))
-            {
-              // If not then stop the run. - only if not set to NON_STOP PRODUCTION
-              if (Quantity != NON_STOP_PRODUCTION)
-              {
-                psFactory->quantity = 0;
-                psFactory->psSubject = NULL;
-                intManufactureFinished(psStructure);
-                //playerNewDroid(psDroid);
-              }
-              return;
-            }*/
-
             // Manufacture another.
             structSetManufacture(psStructure, static_cast<DROID_TEMPLATE*>(pSubject), Quantity);
-            //playerNewDroid(psDroid);
             return;
           }
           //when quantity = 0, reset the Subject and Tab on HCI Form
@@ -3369,15 +2933,6 @@ void aiUpdateStructure(STRUCTURE* psStructure)
                                                                             &psStructure->turretPitch, nullptr, false))
       {
         //Do repair gradually as power comes in
-        //				POWER REQUIRMENTS REMOVED - AB  22/09/98 - and back again 07/01/99
-        /*iPower = powerReqForDroidRepair(psDroid);
-//check to see if enough power to research has accrued
-if (psRepairFac->powerAccrued < iPower)
-{
-  //wait until enough power
-  return;
-}*/
-
         //check droid is not healthy
         if (psDroid->body < psDroid->originalBody)
         {
@@ -3400,8 +2955,6 @@ if (psRepairFac->powerAccrued < iPower)
           bMultiPlayer = false;
 #endif
           //check if enough power to do any
-          //powerCost = (powerReqForDroidRepair(psDroid) - 
-          //  psDroid->powerAccrued) / POWER_FACTOR;
           powerCost = powerReqForDroidRepair(psDroid);
           if (powerCost > psDroid->powerAccrued)
             powerCost = (powerCost - psDroid->powerAccrued) / POWER_FACTOR;
@@ -3423,18 +2976,6 @@ if (psRepairFac->powerAccrued < iPower)
 
           if (psRepairFac->timeStarted == ACTION_START_TIME)
           {
-            //must be enough power so subtract that required to research
-            /*if (usePower(psStructure->player, iPower))
-            {
-              //set the time started
-              psRepairFac->timeStarted = gameTime;
-            }
-            else
-            {
-              //This shouldn't happen so cancel!
-              psRepairFac->psObj = NULL;
-              return;
-            }*/
             //set the time started
             psRepairFac->timeStarted = gameTime;
             //reset the points added
@@ -3445,7 +2986,6 @@ if (psRepairFac->powerAccrued < iPower)
           iDt = gameTime - psRepairFac->timeStarted;
           //- this was a bit exponential ...
           pointsToAdd = iDt * psRepairFac->power / GAME_TICKS_PER_SEC - psRepairFac->currentPtsAdded;
-          //bFinishRepair = FALSE;
           bFinishAction = false;
 
           //do some repair
@@ -3492,10 +3032,7 @@ if (psRepairFac->powerAccrued < iPower)
           //reset the power accrued
           psDroid->powerAccrued = 0;
 
-          /* flag repair finished */
-          //		bFinishRepair = TRUE;
-
-          // if completely repaired reset order 
+          // if completely repaired reset order
           secondarySetState(psDroid, DSO_RETURN_TO_LOC, static_cast<SECONDARY_STATE>(0));
 
           if (psDroid->psGroup != nullptr && psDroid->psGroup->type == GT_COMMAND && psDroid->droidType != DROID_COMMAND)
@@ -3503,33 +3040,13 @@ if (psRepairFac->powerAccrued < iPower)
             // return a droid to it's command group
             DROID* psCommander = psDroid->psGroup->psCommander;
 
-            //						orderDroidLoc(psDroid, DORDER_MOVE, psCommander->x, psCommander->y);
             orderDroidObj(psDroid, DORDER_GUARD, (BASE_OBJECT*)psCommander);
           }
           else if (psRepairFac->psDeliveryPoint != nullptr)
             // move the droid out the way
             orderDroidLoc(psDroid, DORDER_MOVE, psRepairFac->psDeliveryPoint->coords.x, psRepairFac->psDeliveryPoint->coords.y);
-          /*						orderDroidLoc( psDroid, DORDER_MOVE, psStructure->x,
-            psStructure->y +
-            (psStructure->pStructureType->baseBreadth<<TILE_SHIFT)/2 + 2*TILE_UNITS );*/
-          //						moveShuffleDroid(psDroid, -TILE_UNITS, 0);
         }
 
-        /* check whether repair finished */
-        /*if ( bFinishRepair == TRUE )
-        {
-          // release droid from structure 
-          ((REPAIR_FACILITY*)psStructure->pFunctionality)->psObj = NULL;
-#ifdef _WIN32
-          // This is very new Alex M - Ask John????
-         //		if(psDroid->psOldCommander && !psDroid->psOldCommander->died)
-         //		{
-         //			cmdDroidAddDroid(psDroid->psOldCommander, psDroid);
-         //		}
-          // This is very new Alex M - Ask John????
-#endif
-        }
-        else*/
         if (psStructure->visible[selectedPlayer] && psDroid->visible[selectedPlayer])
         {
           /* add plasma repair effect whilst being repaired */
@@ -3551,12 +3068,7 @@ if (psRepairFac->powerAccrued < iPower)
 
       //check hasn't died whilst waiting to be rearmed
       // also clear out any previously repaired droid
-      if (psDroid->died || ( //vtolHappy(psDroid) &&
-        // anything moving to/waiting for rearm will get chosen again if it is the nearest
-        // but it could be a long way from the rearm pad
-        //				   (psDroid->action != DACTION_MOVETOREARM) &&
-        //				   (psDroid->action != DACTION_WAITFORREARM) &&
-        psDroid->action != DACTION_MOVETOREARMPOINT && psDroid->action != DACTION_WAITDURINGREARM))
+      if (psDroid->died || (psDroid->action != DACTION_MOVETOREARMPOINT && psDroid->action != DACTION_WAITDURINGREARM))
       {
         psReArmPad->psObj = nullptr;
         return;
@@ -3581,7 +3093,6 @@ if (psRepairFac->powerAccrued < iPower)
             //amount required is a factor of the droids' weight
             uint32_t pointsRequired = psDroid->weight / REARM_FACTOR;
             pointsToAdd = psReArmPad->reArmPoints * (gameTime - psReArmPad->timeStarted) / GAME_TICKS_PER_SEC;
-            //if ((SDWORD)(psDroid->sMove.iAttackRuns - pointsToAdd) <= 0)
             if (pointsToAdd >= pointsRequired)
             {
               /* set rearm value to no runs made */
@@ -3676,41 +3187,7 @@ if (psRepairFac->powerAccrued < iPower)
           bFinishAction = true;
           psReArmPad->psObj = nullptr;
         }
-        /* check whether rearm finished */
-#if 0
-        if (!bFinishAction && ((rand() % 5 == 0)&&(psStructure->visible[selectedPlayer])))
-        {
-          /* add plasma repair effect whilst being repaired */
-          iVecEffect.x = psDroid->x;
-          iVecEffect.y = psDroid->z;
-          iVecEffect.z = psDroid->y;
-          effectSetSize(100);
-          addEffect(&iVecEffect, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED_SOLID, true, getImdFromIndex(MI_PLASMA), 0);
-        }
-#endif
       }
-      ////check for full vtol droid being assigned
-      //else if (!vtolEmpty(psDroid))
-      //check for fully armed and repaired vtol droid being assigned
-      /*			else if (vtolHappy(psDroid))
-            {
-              // release droid from structure
-              psReArmPad->psObj = NULL;
-            }*/
-      /*else if (psDroid->action == DACTION_NONE)
-      {
-        // release droid from structure
-        psReArmPad->psObj = NULL;
-        // halt droid if no order set else assume was waiting for rearm 
-        if ( psDroid->order == DORDER_NONE )
-        {
-          actionDroid(psDroid, DACTION_NONE );
-        }
-        else
-        {
-          actionDroidObj(psDroid, DACTION_MOVETOREARM, (BASE_OBJECT *)psStructure);
-        }
-      }*/
     }
   }
 }
@@ -3744,8 +3221,6 @@ void structureUpdate(STRUCTURE* psBuilding)
   /* Only add smoke if they're visible and they can 'burn' */
   if (psBuilding->visible[selectedPlayer] && canSmoke(psBuilding))
   {
-    //percentDamage = (100 - PERCENT(psBuilding->body, psBuilding->
-    //	baseBodyPoints));
     uint32_t percentDamage = 100 - PERCENT(psBuilding->body, structureBody(psBuilding));
     // Is there any damage? 
     if (percentDamage != 0)
@@ -3753,7 +3228,6 @@ void structureUpdate(STRUCTURE* psBuilding)
       if (percentDamage >= 100)
         percentDamage = 99;
       uint32_t emissionInterval = CALC_STRUCTURE_SMOKE_INTERVAL(percentDamage);
-      //if(gameTime > (psBuilding->lastEmission+psBuilding->emissionInterval))
       if (gameTime > psBuilding->lastEmission + emissionInterval)
       {
         uint32_t widthScatter = psBuilding->pStructureType->baseWidth * TILE_UNITS / 2 / 3;
@@ -3764,7 +3238,6 @@ void structureUpdate(STRUCTURE* psBuilding)
         dv.y += psBuilding->sDisplay.imd->ymax * 3 / 4;
         addEffect(&dv, EFFECT_SMOKE, SMOKE_TYPE_DRIFTING_HIGH,false, nullptr, 0);
         psBuilding->lastEmission = gameTime;
-        //psBuilding->emissionInterval = CALC_STRUCTURE_SMOKE_INTERVAL(percentDamage);
       }
     }
   }
@@ -3784,7 +3257,6 @@ void structureUpdate(STRUCTURE* psBuilding)
   }
 
   //check the resistance level of the structure
-  //if (psBuilding->resistance < (SDWORD)psBuilding->pStructureType->resistance)
   uint32_t iPointsRequired = structureResistance(psBuilding->pStructureType, psBuilding->player);
   if (psBuilding->resistance < static_cast<int16_t>(iPointsRequired))
   {
@@ -3867,13 +3339,6 @@ void structureRelease(STRUCTURE* psBuilding)
       // free up factory stuff
       if (((FACTORY*)psBuilding->pFunctionality)->psFormation)
         formationReset(((FACTORY*)psBuilding->pFunctionality)->psFormation);
-      //not used anymore - AB 11/02/99
-      //remove from the group it is in
-      /*if (((FACTORY *)psBuilding->pFunctionality)->psGroup != NULL)
-      {
-        grpLeave(((FACTORY *)psBuilding->pFunctionality)->psGroup, NULL);
-      }*/
-
       psAssemblyPoint = ((FACTORY*)psBuilding->pFunctionality)->psAssemblyPoint;
 
       // remove any commander from the factory
@@ -3910,7 +3375,6 @@ uint32_t fillStructureList(STRUCTURE_STATS** ppList, uint32_t selectedPlayer, ui
   bool researchModule = factoryModule = powerModule = false;
 
   //if currently on a mission can't build factory/research/power/derricks
-  //if (mission.type != LDS_MKEEP && mission.type != LDS_MCLEAR)
   if (!missionIsOffworld())
   {
     for (STRUCTURE* psCurr : apsStructLists[selectedPlayer])
@@ -3930,10 +3394,6 @@ uint32_t fillStructureList(STRUCTURE_STATS** ppList, uint32_t selectedPlayer, ui
   {
     //if the structure is flagged as available, add it to the list
     if (apStructTypeLists[selectedPlayer][inc] & AVAILABLE)
-    /*DBPRINTF(("Structure %d is avail - current = %d limit = %d\n",inc,
-      asStructLimits[selectedPlayer][inc].currentQuantity , 
-          asStructLimits[selectedPlayer][inc].limit));*/
-
     {
       //check not built the maximum allowed already
       if (asStructLimits[selectedPlayer][inc].currentQuantity < asStructLimits[selectedPlayer][inc].limit)
@@ -3953,7 +3413,6 @@ uint32_t fillStructureList(STRUCTURE_STATS** ppList, uint32_t selectedPlayer, ui
         }
 
         //can't build list when offworld
-        //if (mission.type == LDS_MKEEP || mission.type == LDS_MCLEAR)
         if (missionIsOffworld())
         {
           if (psBuilding->type == REF_FACTORY || psBuilding->type == REF_POWER_GEN || psBuilding->type == REF_RESOURCE_EXTRACTOR ||
@@ -3998,7 +3457,6 @@ uint32_t fillStructureList(STRUCTURE_STATS** ppList, uint32_t selectedPlayer, ui
 
         DBP3(("fillStructureList: adding %s (%x)\n", psBuilding->pName, apStructTypeLists[selectedPlayer][inc]));
         ppList[count++] = psBuilding;
-        //count++;
         //check haven't reached limit
         if (count == limit)
           return count;
@@ -4104,33 +3562,11 @@ bool validLocation(BASE_STATS* psStats, uint32_t x, uint32_t y, uint32_t player,
   }
 
   // This is now handled below by checking against scroll limits. PD,17/01/99.
-  //	/* Hackety hack hack hack!! */
-  //	/* Can't build too near the edge - problem solved - at least for now */
-  //	if(x<=2 || y<=2 || x>=mapWidth-5 || y>=mapHeight-5)
-  //	{
-  //#ifdef PSX
-  //		SetHilightColourNotOK();
-  //#else
-  //		outlineColour = outlineNotOK;
-  //		outlineColour3D = outlineNotOK3D;
-  //#endif
-  //		return(FALSE);
-  //	}
-
   for (i = site.xTL; i <= site.xBR && valid; i++)
   {
     for (j = site.yTL; j <= site.yBR && valid; j++)
     {
       //do this after the off-map check
-      /*#ifdef _DEBUG
-      if( gwZoneReachable(gwGetZone(i,j)) == FALSE)
-      {
-        // Can't ever drive there 
-        valid = FALSE;
-        goto failed;
-      }
-#endif*/
-
       // Can't build outside of scroll limits.
       if (i < scrollMinX + 2 || i > scrollMaxX - 5 || j < scrollMinY + 2 || j > scrollMaxY - 5)
       {
@@ -4301,11 +3737,6 @@ map has been edited this hack can be removed*/
             }
           }
         }
-        //		if(TERRAIN_TYPE(mapTile(i,j)) == TER_WATER) 
-        //		{
-        //			valid = FALSE;
-        //		}
-
         //walls/defensive structures can be built along any ground
         if (valid &&	// only do if necessary
           !(psBuilding->type == REF_REPAIR_FACILITY || psBuilding->type == REF_DEFENSE || psBuilding->type == REF_WALL))
@@ -4363,8 +3794,6 @@ map has been edited this hack can be removed*/
                           valid = false;
                       }
                     }
-
-                    //#endif
                   }
                   //cannot build within one tile of a oil resource
                   if (TILE_HAS_FEATURE(mapTile(i,j)))
@@ -4543,20 +3972,13 @@ failed:
   return true;
 }
 
-/* 
+/*
 for a new structure, find a location along an edge which the droid can get
 to and return this as the destination for the droid.
 */
-//BOOL getDroidDestination(STRUCTURE_STATS *psBuildingStats, UDWORD structX, 
 bool getDroidDestination(BASE_STATS* psStats, uint32_t structX, uint32_t structY, uint32_t* pDroidX, uint32_t* pDroidY)
 {
   uint32_t structTileX, structTileY, width = 0, breadth = 0;
-
-  /*	UDWORD	numIterations;
-    UDWORD	desiredX,desiredY;
-    BOOL	gotTarget;
-    UDWORD	xMod,yMod;
-    SDWORD	xVar,yVar;*/
 
   if (StatIsStructure(psStats))
   {
@@ -4568,131 +3990,68 @@ bool getDroidDestination(BASE_STATS* psStats, uint32_t structX, uint32_t structY
     width = ((FEATURE_STATS*)psStats)->baseWidth;
     breadth = ((FEATURE_STATS*)psStats)->baseBreadth;
   }
-  // -----------------------------------------------------------
-  /*
-  flushConsoleMessages();
-
-  numIterations = max(width,breadth);
-  xMod = (width);
-  yMod = (breadth);
-
-  gotTarget = FALSE;
-  while(!gotTarget)
-  {
-          xVar = xMod - rand()%((xMod*2)+1);
-    yVar = yMod - rand()%((yMod*2)+1);
-    desiredX = (structX>>TILE_SHIFT) + xVar;
-    desiredY = (structY>>TILE_SHIFT) + yVar;
-    if(desiredX <=0) desiredX = 1;
-    if(desiredY <=0) desiredY = 1;
-    if(desiredX >= mapWidth-1) desiredX = mapWidth-1;
-    if(desiredY >= mapHeight-1) desiredY = mapHeight-1;
-
-
-
-       DBCONPRINTF(ConsoleString,(ConsoleString,"Desired X : %d",desiredX));
-    DBCONPRINTF(ConsoleString,(ConsoleString,"Desired Y : %d",desiredY));
-    gotTarget = unfussyPickATile(&desiredX,&desiredY,numIterations);
-    numIterations++;
-  }
-  
-  *pDroidX = desiredX<<TILE_SHIFT;
-  *pDroidY = desiredY<<TILE_SHIFT;
-  DBCONPRINTF(ConsoleString,(ConsoleString,"Given X : %d",desiredX));
-  DBCONPRINTF(ConsoleString,(ConsoleString,"Given Y : %d",desiredY));
-
-  return(TRUE);
-  */
-
-  // -----------------------------------------------------------
 
   //get a random starting place 0=top left
-  //start = (UWORD)(rand() % ((psBuildingStats->baseWidth + psBuildingStats->
-  //	baseBreadth) * 2));
   uint16_t start = static_cast<uint16_t>(rand() % ((width + breadth) * 2));
 
   //search in a clockwise direction around the structure from the starting point
-  //if (start == 0 || start < psBuildingStats->baseWidth)
   if (start == 0 || start < width)
   {
     //top side first
     structTileX = structX >> TILE_SHIFT;
     structTileY = (structY >> TILE_SHIFT) - 1;
-    //if (checkWidth(psBuildingStats->baseWidth, structTileX, structTileY, 
     if (checkWidth(width, structTileX, structTileY, pDroidX, pDroidY))
       return true;
-    //structTileX += psBuildingStats->baseWidth;
     structTileX += width;
     structTileY += 1;
-    //if (checkLength(psBuildingStats->baseBreadth, structTileX, structTileY,
     if (checkLength(breadth, structTileX, structTileY, pDroidX, pDroidY))
       return true;
     structTileX = structX >> TILE_SHIFT;
-    //structTileY += psBuildingStats->baseBreadth;
     structTileY += breadth;
-    //if (checkWidth(psBuildingStats->baseWidth, structTileX, structTileY, 
     if (checkWidth(width, structTileX, structTileY, pDroidX, pDroidY))
       return true;
     structTileX -= 1;
     structTileY = structY >> TILE_SHIFT;
-    //if (checkLength(psBuildingStats->baseBreadth, structTileX, structTileY, 
     if (checkLength(breadth, structTileX, structTileY, pDroidX, pDroidY))
       return true;
   }
-  //else if (start == psBuildingStats->baseWidth || start < (psBuildingStats->
-  //	baseWidth + psBuildingStats->baseBreadth))
   else if (start == width || start < width + breadth)
   {
     //right side first
-    //structTileX = (structX >> TILE_SHIFT) + psBuildingStats->baseWidth;
     structTileX = (structX >> TILE_SHIFT) + width;
     structTileY = structY >> TILE_SHIFT;
-    //if (checkLength(psBuildingStats->baseBreadth, structTileX, structTileY,
     if (checkLength(breadth, structTileX, structTileY, pDroidX, pDroidY))
       return true;
     structTileX = structX >> TILE_SHIFT;
-    //structTileY += psBuildingStats->baseBreadth;
     structTileY += breadth;
-    //if (checkWidth(psBuildingStats->baseWidth, structTileX, structTileY, 
     if (checkWidth(width, structTileX, structTileY, pDroidX, pDroidY))
       return true;
     structTileX -= 1;
     structTileY = structY >> TILE_SHIFT;
-    //if (checkLength(psBuildingStats->baseBreadth, structTileX, structTileY, 
     if (checkLength(breadth, structTileX, structTileY, pDroidX, pDroidY))
       return true;
     structTileX += 1;
     structTileY -= 1;
-    //if (checkWidth(psBuildingStats->baseWidth, structTileX, structTileY, 
     if (checkWidth(width, structTileX, structTileY, pDroidX, pDroidY))
       return true;
   }
-  //else if (start == (psBuildingStats->baseWidth + psBuildingStats->
-  //	baseBreadth) || start < (psBuildingStats->baseWidth * 
-  //	psBuildingStats->baseBreadth))
   else if (start == width + breadth || start < width * breadth)
   {
     //bottom first
     structTileX = structX >> TILE_SHIFT;
-    //structTileY = (structY >> TILE_SHIFT) + psBuildingStats->baseBreadth;
     structTileY = (structY >> TILE_SHIFT) + breadth;
-    //if (checkWidth(psBuildingStats->baseWidth, structTileX, structTileY, 
     if (checkWidth(width, structTileX, structTileY, pDroidX, pDroidY))
       return true;
     structTileX -= 1;
     structTileY = structY >> TILE_SHIFT;
-    //if (checkLength(psBuildingStats->baseBreadth, structTileX, structTileY, 
     if (checkLength(breadth, structTileX, structTileY, pDroidX, pDroidY))
       return true;
     structTileX += 1;
     structTileY -= 1;
-    //if (checkWidth(psBuildingStats->baseWidth, structTileX, structTileY, 
     if (checkWidth(width, structTileX, structTileY, pDroidX, pDroidY))
       return true;
-    //structTileX += psBuildingStats->baseWidth;
     structTileX += width;
     structTileY += 1;
-    //if (checkLength(psBuildingStats->baseBreadth, structTileX, structTileY,
     if (checkLength(breadth, structTileX, structTileY, pDroidX, pDroidY))
       return true;
   }
@@ -4701,24 +4060,18 @@ bool getDroidDestination(BASE_STATS* psStats, uint32_t structX, uint32_t structY
     //left side first
     structTileX = (structX >> TILE_SHIFT) - 1;
     structTileY = structY >> TILE_SHIFT;
-    //if (checkLength(psBuildingStats->baseBreadth, structTileX, structTileY, 
     if (checkLength(breadth, structTileX, structTileY, pDroidX, pDroidY))
       return true;
     structTileX += 1;
     structTileY -= 1;
-    //if (checkWidth(psBuildingStats->baseWidth, structTileX, structTileY, 
     if (checkWidth(width, structTileX, structTileY, pDroidX, pDroidY))
       return true;
-    //structTileX += psBuildingStats->baseWidth;
     structTileX += width;
     structTileY += 1;
-    //if (checkLength(psBuildingStats->baseBreadth, structTileX, structTileY,
     if (checkLength(breadth, structTileX, structTileY, pDroidX, pDroidY))
       return true;
     structTileX = structX >> TILE_SHIFT;
-    //structTileY += psBuildingStats->baseBreadth;
     structTileY += breadth;
-    //if (checkWidth(psBuildingStats->baseWidth, structTileX, structTileY, 
     if (checkWidth(width, structTileX, structTileY, pDroidX, pDroidY))
       return true;
   }
@@ -4732,7 +4085,6 @@ bool checkWidth(uint32_t maxRange, uint32_t x, uint32_t y, uint32_t* pDroidX, ui
 {
   for (uint32_t side = 0; side < maxRange; side++)
   {
-    //psor		if (mapTile(x + side, y)->psObject == NULL)
     if (x + side < mapWidth && y < mapHeight)
     {
       if (!TILE_OCCUPIED(mapTile(x+side,y)))
@@ -4755,7 +4107,6 @@ bool checkLength(uint32_t maxRange, uint32_t x, uint32_t y, uint32_t* pDroidX, u
 {
   for (uint32_t side = 0; side < maxRange; side++)
   {
-    //psor		if (mapTile(x, y + side)->psObject == NULL)
     if (y + side < mapHeight && x < mapWidth)
     {
       if (!TILE_OCCUPIED(mapTile(x,y+side)))
@@ -5247,91 +4598,9 @@ bool checkSpecificStructExists(uint32_t structInc, uint32_t player)
   return found;
 }
 
-//This function not used
-/* return true if within range of a building */
-/*BOOL validAssemblyPoint(UDWORD x, UDWORD y,UDWORD player,FLAG_POSITION *psCurr,BOOL bNew)
-{
-  UNUSEDPARAMETER(x);
-  UNUSEDPARAMETER(y);
-  UNUSEDPARAMETER(player);
-  UNUSEDPARAMETER(psCurr);
-  UNUSEDPARAMETER(bNew);
-  return TRUE;
-}*/
-/*
-  STRUCTURE		*psStruct;
-  DWORD			xd,yd;
-  FLAG_POSITION	*psFlag;
-  
-  // valid if within x squares of another ass. point, or x squares within factory.
-  // close to the factory....
-  for(psStruct = apsStructLists[player];psStruct; psStruct=psStruct->psNext)
-  {
-    if ((psStruct->pStructureType->type == REF_FACTORY ||
-      psStruct->pStructureType->type == REF_CYBORG_FACTORY ||
-      psStruct->pStructureType->type == REF_VTOL_FACTORY )
-      && ((FACTORY *)psStruct->pFunctionality)->psAssemblyPoint->factoryInc == psCurr->factoryInc)
-    {
-      xd = (psStruct->x - x);
-      yd = (psStruct->y - y);
-      if( ((xd*xd)+(yd*yd)) < (DWORD)(ASSEMBLY_RANGE*ASSEMBLY_RANGE))
-      {
-        return TRUE;
-      }
-    }
-  }
-
-  // check the previous point.
-  if(bNew)
-  {
-    psFlag  = psCurr;
-  }
-  else
-  {
-    if(psCurr->factorySub == 0 )		// don't check first point.
-    {
-      return FALSE;
-    }
-    for(psFlag = apsFlagPosLists[player];
-    psFlag->factorySub != psCurr->factorySub-1;
-    psFlag= psFlag->psNext);
-  }
-
-  //check it.
-  xd = (psFlag->coords.x - x);
-  yd = (psFlag->coords.y - y);
-  if( ((xd*xd)+(yd*yd)) < (DWORD)(ASSEMBLY_RANGE*ASSEMBLY_RANGE))
-  {
-    return TRUE;
-  }
-
-  return FALSE;
-#endif
-*/
-
 /*finds a suitable position for the assembly point based on one passed in*/
 void findAssemblyPointPosition(uint32_t* pX, uint32_t* pY, uint32_t player)
 {
-  //check if valid location
-  /*if (TILE_OCCUPIED(mapTile(*pX,*pY)))
-  {
-    if (!pickATileGen(pX, pY, LOOK_FOR_EMPTY_TILE,normalPAT))
-    {
-      Fatal("findAssemblyPointPosition: Unable to find a free location"));
-    }
-  }
-  else
-  {
-    //check its not blocking or anything like that
-    if (!sensiblePlace(*pX,*pY))
-    {
-      if (!pickATileGen(pX, pY, LOOK_FOR_EMPTY_TILE,normalPAT))
-      {
-        Fatal("findAssemblyPointPosition: Unable to find a free location"));
-      }
-    }
-  }*/
-
   //set up a dummy stat pointer
   STRUCTURE_STATS sStats;
   int32_t endX, endY;
@@ -5474,107 +4743,19 @@ void setFlagPositionInc(void* pFunctionality, uint32_t player, uint8_t factoryTy
 /*now called from display.c */
 void processDeliveryPoint(uint32_t player, uint32_t x, uint32_t y)
 {
-  //,*psFlag;//,*psNewFlag
-  //	STRUCTURE		*psStruct;
-  //	FACTORY			*psFactory = NULL;
-  //	uint8_t			factoryFlag = 0;
-
-  //	if(bInTutorial)
-  //	{
-  //		eventFireCallbackTrigger(CALL_DELIVPOINTMOVED);
-  ///	}
-
   for (FLAG_POSITION* psCurrFlag = apsFlagPosLists[player]; psCurrFlag; psCurrFlag = psCurrFlag->psNext)
   {
     // must be selected and have a valid pos.
     if (psCurrFlag->selected)
     {
-      //find the factory belonging to this flag.
-      /*			for(psStruct=apsStructLists[player];psStruct;psStruct=psStruct->psNext)
-      {
-        if (((psStruct->pStructureType->type == REF_FACTORY && 
-          psCurrFlag->factoryType == FACTORY_FLAG)
-          ||
-          (psStruct->pStructureType->type == REF_CYBORG_FACTORY && 
-          psCurrFlag->factoryType == CYBORG_FLAG)
-          ||
-          (psStruct->pStructureType->type == REF_VTOL_FACTORY && 
-          psCurrFlag->factoryType == VTOL_FLAG)) && 
-          ((FACTORY *)psStruct->pFunctionality)->psAssemblyPoint->
-          factoryInc == psCurrFlag->factoryInc)
-        {
-          factoryFlag = FACTORY_FLAG;
-          if (psStruct->pStructureType->type == REF_CYBORG_FACTORY)
-          {
-            factoryFlag = CYBORG_FLAG;
-          }
-          else if (psStruct->pStructureType->type == REF_VTOL_FACTORY)
-          {
-            factoryFlag = VTOL_FLAG;
-          }
-          psFactory = (FACTORY *)psStruct->pFunctionality;
-          break;
-        }
-      }*/
-
-      //add additional assembly point
-      /*		if( (keyDown(KEY_LCTRL) || keyDown(KEY_RCTRL))
-        &&	validAssemblyPoint(x,y,player,psCurrFlag,TRUE) )						
-      {
-        psFactory->psAssemblyPoint->primary = FALSE;			//disable old priamry
-
-        if(createFlagPosition(&psNewFlag, psCurrFlag->player))
-        {
-          addFlagPosition(psNewFlag);								//create
-      
-          psNewFlag->factoryInc = psCurrFlag->factoryInc;			// factory to bind to.
-          psNewFlag->factoryType = factoryFlag;
-          psNewFlag->primary	  = TRUE;							// set primary.
-          psNewFlag->factorySub = (uint8_t)(psFactory->psAssemblyPoint->factorySub + 1);// number of fact points.
-          setAssemblyPoint(psNewFlag,x,y);
-          psFactory->psAssemblyPoint = psNewFlag;					//update factory to point to new point.
-        }
-        return;
-      }
-      else
-      {
-*/
       //this is not the right function to call anymore - and since there are no
       //intermediate DPs is no longer necessary
-      //if(validAssemblyPoint(x,y,player,psCurrFlag,FALSE))
       {
         // move existing point
-        /*we do need to check if its valid since the mouse click can 
-                be processed the frame after the interface has been up*/
-        //setAssemblyPoint(psCurrFlag, x, y, player, FALSE);
         setAssemblyPoint(psCurrFlag, x, y, player, true);
 
         //deselect once moved
         psCurrFlag->selected = false;
-        //if primary deliv point, then remove the other midpoint flags..
-        /*				if(psFactory->psAssemblyPoint == psCurrFlag)		// it's the primary
-        {						
-          psFlag = apsFlagPosLists[player];
-          while(psFlag)
-          {
-            // correct factory & not primary.
-            if( (psFlag->factoryInc == psFactory->psAssemblyPoint->factoryInc)
-              && (psFlag->factoryType == factoryFlag) 
-              && (psFlag != psFactory->psAssemblyPoint))
-            {
-              // remove waypoint.
-              removeFlagPosition(psFlag);
-              // reset back to begining incase we deleted the list head.
-              psFlag = apsFlagPosLists[player];
-            }
-            else
-            {
-              psFlag = psFlag->psNext;
-            }
-            // reset subpoints.
-//						((FACTORY *)psStruct->pFunctionality)->psAssemblyPoint->factorySub = 0;
-          }
-        }*/
       }
       return;	//will want to break if more than one can be selected?
     }
@@ -5603,31 +4784,12 @@ STRUCTURE_STATS* structGetDemolishStat(void)
   return g_psStatDestroyStruct;
 }
 
-/*sets the flag to indicate a Power Generator Exists - so do Oil Derrick anim*/
-/*void setPowerGenExists(BOOL state, UDWORD player)
-{
-  powerGenExists[player] = (uint8_t)state;
-}*/
-
-/*returns the status of the flag*/
-/*BOOL getPowerGenExists(UDWORD player)
-{
-  return powerGenExists[player];
-}*/
-
 /*sets the flag to indicate a HQ Exists - so draw Radar*/
 void setHQExists(bool state, uint32_t player) { hqExists[player] = static_cast<uint8_t>(state); }
 
 /*returns the status of the flag*/
 bool getHQExists(uint32_t player)
 {
-  //#ifdef _WIN32
-  //	if(bMultiPlayer && game.type == DMATCH)
-  //	{
-  //		return TRUE;
-  //	}
-  //#endif
-
   return hqExists[player];
 }
 
@@ -5717,7 +4879,6 @@ void checkForResExtractors(STRUCTURE* psBuilding)
   auto psPowerGen = (POWER_GEN*)psBuilding->pFunctionality;
   //count the number of allocated slots
   int32_t slot = 0;//-1;
-  //for (i=0; i < (NUM_POWER_MODULES + 1); i++)
   for (i = 0; i < NUM_POWER_MODULES; i++)
   {
     if (psPowerGen->apResExtractors[i] != nullptr)
@@ -5733,7 +4894,6 @@ void checkForResExtractors(STRUCTURE* psBuilding)
   psResExtractor = nullptr;
   //each Power Gen can cope with 4 Extractors now - 9/6/98 AB
   //check capacity against number of filled slots
-  //if (slot < (SDWORD)psPowerGen->capacity)
   if (slot < NUM_POWER_MODULES)
   {
     for (STRUCTURE* psCurr : apsStructLists[psBuilding->player])
@@ -5747,7 +4907,6 @@ void checkForResExtractors(STRUCTURE* psBuilding)
           pFunctionality)->power)
         {
           //assign the extractor to the power generator - use first vacant slot
-          //for (i = 0; i < (NUM_POWER_MODULES+1); i++)
           for (i = 0; i < NUM_POWER_MODULES; i++)
           {
             if (psPowerGen->apResExtractors[i] == nullptr)
@@ -5764,7 +4923,6 @@ void checkForResExtractors(STRUCTURE* psBuilding)
           slot++;
           //each Power Gen can cope with 4 Extractors now - 9/6/98 AB
           //check to see if any more vacant slots
-          //if (slot >= (SDWORD)psPowerGen->capacity)
           if (slot >= NUM_POWER_MODULES)
             //full up so quit out
             break;
@@ -5797,19 +4955,15 @@ void checkForPowerGen(STRUCTURE* psBuilding)
       auto psPG = (POWER_GEN*)psCurr->pFunctionality;
       //check capacity against number of filled slots
       int32_t slot = 0;//-1;
-      //for (i=0; i < (NUM_POWER_MODULES + 1); i++)
       for (i = 0; i < NUM_POWER_MODULES; i++)
       {
         if (psPG->apResExtractors[i] != nullptr)
           slot++;
       }
       //each Power Gen can cope with 4 Extractors now - 9/6/98 AB
-      //each Power Gen can cope with 4 extractors
-      //if ((SDWORD)psPG->capacity > slot)
       if (slot < NUM_POWER_MODULES)
       {
         //find the first vacant slot
-        //for (i=0; i < (NUM_POWER_MODULES + 1); i++)
         for (i = 0; i < NUM_POWER_MODULES; i++)
         {
           if (psPG->apResExtractors[i] == nullptr)
@@ -5839,7 +4993,6 @@ void informPowerGen(STRUCTURE* psStruct)
   auto psPowerGen = (POWER_GEN*)((RES_EXTRACTOR*)psStruct->pFunctionality)->psPowerGen->pFunctionality;
   if (psPowerGen)
   {
-    //for (i=0; i < NUM_POWER_MODULES + 1; i++)
     for (uint32_t i = 0; i < NUM_POWER_MODULES; i++)
     {
       if (psPowerGen->apResExtractors[i] == psStruct)
@@ -5892,7 +5045,6 @@ void releasePowerGen(STRUCTURE* psRelease)
 
   auto psPowerGen = (POWER_GEN*)psRelease->pFunctionality;
   //go through list of res extractors, setting them to inactive
-  //for (i=0; i < (NUM_POWER_MODULES + 1); i++)
   for (uint32_t i = 0; i < NUM_POWER_MODULES; i++)
   {
     if (psPowerGen->apResExtractors[i])
@@ -5953,71 +5105,23 @@ void buildingComplete(STRUCTURE* psBuilding)
 through the list of structures at Home Base when on an offWorld mission map*/
 bool radarCheckForHQ(uint32_t player)
 {
-  //	BOOL		bPlayerHasHQ = FALSE;
-  //STRUCTURE	*psStructure;
-
   return getHQExists(player);
-
-  //if on a mission, need to check mission structs
-  /*if (mission.type == LDS_MKEEP || mission.type == LDS_MCLEAR)
-  {
-    for (psStructure = mission.apsStructLists[player]; psStructure && 
-      !bPlayerHasHQ; psStructure = psStructure->psNext)
-    {
-      if (psStructure->pStructureType->type == REF_HQ && psStructure->
-        status == SS_BUILT)
-      {
-        bPlayerHasHQ = TRUE;
-      }
-    }
-  }
-  else
-  {
-    for (psStructure = apsStructLists[player]; psStructure && 
-      !bPlayerHasHQ; psStructure = psStructure->psNext)
-    {
-      if (psStructure->pStructureType->type == REF_HQ && psStructure->
-        status == SS_BUILT)
-      {
-        bPlayerHasHQ = TRUE;
-      }
-    }
-  }
-  return bPlayerHasHQ;*/
 }
 
 /*for a given structure, return a pointer to its module stat */
 STRUCTURE_STATS* getModuleStat(STRUCTURE* psStruct)
 {
-  //UDWORD				i;
-
-  
   STRUCTURE_STATS* psStat = nullptr;
   switch (psStruct->pStructureType->type)
   {
     case REF_POWER_GEN:
-      /*for (i = 0; (i < numStructureStats) && (asStructureStats[i].type != 
-        REF_POWER_MODULE);i++)
-      {
-        //keep looking for the Power Module stat...
-      }*/
       psStat = &asStructureStats[powerModuleStat];
       break;
     case REF_FACTORY:
     case REF_VTOL_FACTORY:
-      /*for (i = 0; (i < numStructureStats) && (asStructureStats[i].type != 
-        REF_FACTORY_MODULE);i++)
-      {
-        //keep looking for the Factory Module stat...
-      }*/
       psStat = &asStructureStats[factoryModuleStat];
       break;
     case REF_RESEARCH:
-      /*for (i = 0; (i < numStructureStats) && (asStructureStats[i].type != 
-        REF_RESEARCH_MODULE);i++)
-      {
-        //keep looking for the Research Module stat...
-      }*/
       psStat = &asStructureStats[researchModuleStat];
       break;
     default:
@@ -6038,15 +5142,6 @@ void printStructureInfo(STRUCTURE* psStructure)
   switch (psStructure->pStructureType->type)
   {
     case REF_RESOURCE_EXTRACTOR:
-      /*#ifdef _DEBUG
-          CONPRINTF(ConsoleString,(ConsoleString,"%s - Resource Remaining %d - Unique ID %d",
-            getStatName(psStructure->pStructureType), ((RES_EXTRACTOR *)psStructure->
-            pFunctionality)->power,psStructure->id));
-      #else
-          CONPRINTF(ConsoleString,(ConsoleString,strresGetString(psStringRes,STR_GAM_RESREM),
-            getStatName(psStructure->pStructureType), ((RES_EXTRACTOR *)psStructure->
-            pFunctionality)->power));
-      #endif*/
 #ifdef _DEBUG
       CONPRINTF(ConsoleString, (ConsoleString,"%s - Unique ID %d", getStatName(psStructure->pStructureType), psStructure->id));
 #else
@@ -6076,11 +5171,9 @@ void printStructureInfo(STRUCTURE* psStructure)
       CONPRINTF(ConsoleString,
                 (ConsoleString,"%s - Damage %d%% - Unique ID %d", getStatName(psStructure->pStructureType), 100 - PERCENT(
                   psStructure->body,
-                  //psStructure->baseBodyPoints),psStructure->id));
                   structureBody(psStructure)), psStructure->id));
 #else
       CONPRINTF(ConsoleString, (ConsoleString, getStatName(psStructure->pStructureType), 100 - PERCENT(psStructure->body,
-                  //psStructure->baseBodyPoints)));
                   structureBody(psStructure))));
 #endif
       break;
@@ -6113,10 +5206,9 @@ bool validTemplateForFactory(DROID_TEMPLATE* psTemplate, STRUCTURE* psFactory)
       return false;
   }
 
-  //check if cyborg factory 
+  //check if cyborg factory
   if (psFactory->pStructureType->type == REF_CYBORG_FACTORY)
   {
-    //if (psTemplate->droidType != DROID_CYBORG)
     if (!(psTemplate->droidType == DROID_CYBORG || psTemplate->droidType == DROID_CYBORG_SUPER || psTemplate->droidType ==
       DROID_CYBORG_CONSTRUCT || psTemplate->droidType == DROID_CYBORG_REPAIR))
       return false;
@@ -6134,8 +5226,6 @@ bool validTemplateForFactory(DROID_TEMPLATE* psTemplate, STRUCTURE* psFactory)
 
 /*calculates the damage caused to the resistance levels of structures - returns
 TRUE when captured*/
-//BOOL electronicDamage(STRUCTURE *psStructure, UDWORD damage, uint8_t attackPlayer)
-//electronic damage can be targetted at droids as well as structures now - AB 5/11/98
 bool electronicDamage(BASE_OBJECT* psTarget, uint32_t damage, uint8_t attackPlayer)
 {
   STRUCTURE* psStructure;
@@ -6155,10 +5245,9 @@ bool electronicDamage(BASE_OBJECT* psTarget, uint32_t damage, uint8_t attackPlay
     
     ASSERT_TEXT(psStructure->pStructureType->resistance != 0, "electronicDamage: invalid structure for EW");
 
-    //if resistance is already less than 0 don't do any more 
+    //if resistance is already less than 0 don't do any more
     if (psStructure->resistance < 0)
       bCompleted = true;
-    //return TRUE;
     else
     {
       //store the time it was hit
@@ -6179,16 +5268,11 @@ bool electronicDamage(BASE_OBJECT* psTarget, uint32_t damage, uint8_t attackPlay
           //tell the scripts if selectedPlayer has lost a structure
           eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_ELECTRONIC_TAKEOVER));
         }
-        //give a reward to the attacking player
-        //researchReward(psStructure->player, attackPlayer);
-        //electronicReward(psStructure, attackPlayer);
-        //return TRUE;
         bCompleted = true;
         //give the structure to the attacking player
         (void)giftSingleStructure(psStructure, attackPlayer, false);
       }
     }
-    //return FALSE;
   }
   //droid electronic damage
   else if (psTarget->type == OBJ_DROID)
@@ -6265,12 +5349,6 @@ bool electronicDamage(BASE_OBJECT* psTarget, uint32_t damage, uint8_t attackPlay
           recycleDroid(psDroid);
       }
     }
-    /* called in droidDamage now - AB 17/06/99
-#ifdef _WIN32
-psDroid->timeLastHit = gameTime;
-psDroid->lastHitWeapon = WSC_ELECTRONIC;
-#endif
-    */
   }
 
   return bCompleted;
@@ -6322,8 +5400,6 @@ bool validStructResistance(STRUCTURE* psStruct)
 /*Access functions for the upgradeable stats of a structure*/
 uint32_t structureBody(STRUCTURE* psStructure)
 {
-  //, i;
-
   STRUCTURE_STATS* psStats = psStructure->pStructureType;
   uint8_t player = psStructure->player;
 
@@ -6424,8 +5500,7 @@ uint32_t structureResistance(STRUCTURE_STATS* psStats, uint8_t player)
 {
   switch (psStats->type)
   {
-    //defense type can now be upgradede
-    //case REF_DEFENSE: 
+    //defense type can now be upgraded
     case REF_WALL:
     case REF_WALLCORNER:
     case REF_BLASTDOOR:
@@ -6482,8 +5557,6 @@ bool electronicReward(STRUCTURE* psStructure, uint8_t attackPlayer)
       bRewarded = true;
       break;
     default:
-      //Fatal("electronic Reward for a building not catered for - \
-      //	CANCEL will continue the game!"));
       bRewarded = false;
   }
 
@@ -6511,7 +5584,6 @@ void factoryReward(uint8_t losingPlayer, uint8_t rewardPlayer)
     apCompLists[rewardPlayer][COMP_PROPULSION][comp] = AVAILABLE;
     if (rewardPlayer == selectedPlayer)
     {
-      //addConsoleMessage(strresGetString(psStringRes,STR_GAM_REWPROP), DEFAULT_JUSTIFY);
       CONPRINTF(ConsoleString,
                 (ConsoleString,"%s :- %s", strresGetString(psStringRes,STR_GAM_REWPROP), getName(asPropulsionStats[comp].pName ) ));
     }
@@ -6532,7 +5604,6 @@ void factoryReward(uint8_t losingPlayer, uint8_t rewardPlayer)
     apCompLists[rewardPlayer][COMP_BODY][comp] = AVAILABLE;
     if (rewardPlayer == selectedPlayer)
     {
-      //addConsoleMessage(strresGetString(psStringRes,STR_GAM_REWBODY), DEFAULT_JUSTIFY);
       CONPRINTF(ConsoleString,
                 (ConsoleString,"%s :- %s", strresGetString(psStringRes,STR_GAM_REWBODY), getName(asBodyStats[comp].pName)));
     }
@@ -6553,7 +5624,6 @@ void factoryReward(uint8_t losingPlayer, uint8_t rewardPlayer)
     apCompLists[rewardPlayer][COMP_WEAPON][comp] = AVAILABLE;
     if (rewardPlayer == selectedPlayer)
     {
-      //addConsoleMessage(strresGetString(psStringRes,STR_GAM_REWWEAP), DEFAULT_JUSTIFY);
       CONPRINTF(ConsoleString,
                 (ConsoleString,"%s :- %s", strresGetString(psStringRes,STR_GAM_REWWEAP), getName(asWeaponStats[comp].pName)));
     }
@@ -6586,7 +5656,6 @@ void repairFacilityReward(uint8_t losingPlayer, uint8_t rewardPlayer)
     apCompLists[rewardPlayer][COMP_REPAIRUNIT][comp] = AVAILABLE;
     if (rewardPlayer == selectedPlayer)
     {
-      //addConsoleMessage(strresGetString(psStringRes,STR_GAM_REWREPA), DEFAULT_JUSTIFY);
       CONPRINTF(ConsoleString,
                 (ConsoleString,"%s :- %s", strresGetString(psStringRes,STR_GAM_REWREPA), getName(asRepairStats[comp].pName)));
     }
@@ -6852,9 +5921,6 @@ void factoryProdAdjust(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate, bool 
         asProductionRun[factoryType][factoryInc][inc].quantity++;
         if (asProductionRun[factoryType][factoryInc][inc].quantity > MAX_IN_RUN)
         {
-          //#ifdef PSX	// Don't wrap around, just max out.
-          //					asProductionRun[factoryType][factoryInc][inc].quantity = MAX_IN_RUN;
-          //#else
           asProductionRun[factoryType][factoryInc][inc].quantity = 0;
           //initialise the template
           asProductionRun[factoryType][factoryInc][inc].psTemplate = nullptr;
@@ -6866,16 +5932,12 @@ void factoryProdAdjust(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate, bool 
             //set the factory's power accrued back to zero
             psFactory->powerAccrued = 0;
           }
-          //#endif
         }
       }
       else
       {
         if (asProductionRun[factoryType][factoryInc][inc].quantity == 0)
-        //#ifdef PSX	// Don't wrap around
-        //#else
           asProductionRun[factoryType][factoryInc][inc].quantity = MAX_IN_RUN;
-        //#endif
         else
         {
           asProductionRun[factoryType][factoryInc][inc].quantity--;
@@ -6889,12 +5951,9 @@ void factoryProdAdjust(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate, bool 
 
           if (asProductionRun[factoryType][factoryInc][inc].quantity == 0)
           {
-            //#ifdef PSX	// Don't wrap around
-            //#else
             //initialise the template
             asProductionRun[factoryType][factoryInc][inc].psTemplate = nullptr;
             bCheckForCancel = true;
-            //#endif
           }
         }
       }
@@ -6913,11 +5972,8 @@ void factoryProdAdjust(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate, bool 
     if (add)
       asProductionRun[factoryType][factoryInc][spare].quantity = 1;
     else
-      //#ifdef PSX	// Don't wrap around.
-      //#else
       //wrap around to max value
       asProductionRun[factoryType][factoryInc][spare].quantity = MAX_IN_RUN;
-    //#endif
   }
   //if nothing is allocated then the current factory may have been cancelled
   if (bCheckForCancel)
@@ -6931,26 +5987,12 @@ void factoryProdAdjust(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate, bool 
       //must have cancelled eveything - so tell the struct
       psFactory->quantity = 0;
     //all the power is returned when the quantity is decreased now (see above addPower())- AB 8/2/99
-    //if started the subject then return half power, else return all accrued
-    /*if (psFactory->timeStarted == ACTION_START_TIME)
-    {
-      addPower(psStructure->player, psFactory->powerAccrued);
-    }
-    else
-    {
-      addPower(psStructure->player, ((DROID_TEMPLATE *)psFactory->
-        psSubject)->powerPoints / 2);
-    }*/
-    //psFactory->psSubject = NULL;
-    //intManufactureFinished(psStructure);
   }
 }
 
 //returns the quantity of a specific template in the production list
 uint32_t getProductionQuantity(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate)
 {
-  //ASSERT_TEXT(psStructure->player == selectedPlayer, 
-  //	"getProductionQuantity: should only be called for selectedPlayer"));
 
   if (psStructure->player == productionPlayer)
   {
@@ -6974,8 +6016,6 @@ uint32_t getProductionQuantity(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplat
 have already been built*/
 uint32_t getProductionBuilt(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate)
 {
-  //ASSERT_TEXT(psStructure->player == selectedPlayer, 
-  //	"getProductionBuilt: should only be called for selectedPlayer"));
 
   if (psStructure->player == productionPlayer)
   {
@@ -7000,9 +6040,6 @@ are being built*/
 uint8_t checkProductionForCommand(uint8_t player)
 {
   uint8_t mask = 1, quantity = 0;
-
-  //ASSERT_TEXT(player == selectedPlayer, 
-  //	"checkProductionForCommand: should only be called for selectedPlayer"));
 
   if (player == productionPlayer)
   {
@@ -7107,7 +6144,6 @@ void checkDeliveryPoints(uint32_t version)
               uint32_t x = psStruct->x + 256 >> TILE_SHIFT;
               uint32_t y = psStruct->y + 256 >> TILE_SHIFT;
               // Belt and braces - shouldn't be able to build too near edge
-              //getNearestBestValidTile(&x,&y);
               setAssemblyPoint(psRepair->psDeliveryPoint, x << TILE_SHIFT, y << TILE_SHIFT, inc, true);
             }
           }
@@ -7185,21 +6221,17 @@ FIRE_SUPPORT order can be assigned*/
 bool structSensorDroidWeapon(STRUCTURE* psStruct, DROID* psDroid)
 {
   //Standard Sensor Tower + indirect weapon droid (non VTOL)
-  //else if (structStandardSensor(psStruct) && (psDroid->numWeaps && 
   if (structStandardSensor(psStruct) && psDroid->asWeaps[0].nStat > 0 && !proj_Direct(&asWeaponStats[psDroid->asWeaps[0].nStat])
     && !vtolDroid(psDroid))
     return true;
   //CB Sensor Tower + indirect weapon droid (non VTOL)
-  //if (structCBSensor(psStruct) && (psDroid->numWeaps && 
   if (structCBSensor(psStruct) && psDroid->asWeaps[0].nStat > 0 && !proj_Direct(&asWeaponStats[psDroid->asWeaps[0].nStat]) && !
     vtolDroid(psDroid))
     return true;
   //VTOL Intercept Sensor Tower + any weapon VTOL droid
-  //else if (structVTOLSensor(psStruct) && psDroid->numWeaps &&
   if (structVTOLSensor(psStruct) && psDroid->asWeaps[0].nStat > 0 && vtolDroid(psDroid))
     return true;
-  //VTOL CB Sensor Tower + any weapon VTOL droid 
-  //else if (structVTOLCBSensor(psStruct) && psDroid->numWeaps &&
+  //VTOL CB Sensor Tower + any weapon VTOL droid
   if (structVTOLCBSensor(psStruct) && psDroid->asWeaps[0].nStat > 0 && vtolDroid(psDroid))
     return true;
 
@@ -7397,8 +6429,7 @@ STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, uint8_t attackPlayer, boo
     }
   }
 
-  //don't want the hassle in multiplayer either
-  //and now we do! - AB 13/05/99
+  //don't want the hassle in multiplayer either - and now we do! - AB 13/05/99
   if (bMultiPlayer)
   {
     //certain structures give specific results - the rest swap sides!
@@ -7471,8 +6502,6 @@ STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, uint8_t attackPlayer, boo
     bMultiPlayer = false;
 #endif
 
-    //ASSERT_TEXT(FALSE,
-    //    "giftSingleStructure: EW attack in multiplayer"));
     return nullptr;
   }
 
@@ -7688,11 +6717,6 @@ void resetResistanceLag(STRUCTURE* psBuilding)
             psFactory->timeStarted += gameTime - psBuilding->lastResistance;
         }
       }
-        /*
-          case REF_REPAIR_FACILITY: - this is catered for in the aiUpdateStructure function
-          case REF_REARM_PAD: - this structure is taken over completely
-          */
-        //default: //do nothing
     }
   }
 }

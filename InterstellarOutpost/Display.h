@@ -20,8 +20,6 @@ void shakeStart(void);
 bool dispModeChange();
 
 /* Process the user input. This just processes the key input and jumping around the radar*/
-//extern BOOL processInput(void);
-
 void ProcessRadarInput(void);
 
 void processInput(void);
@@ -54,9 +52,6 @@ void displayWorld(void);
 
 // Illumination value for standard light level "as the artist drew it" ... not darker, not lighter
 #define ILLUMINATION_NONE (13)
-
-//#define MAX_SCROLL_SPEED	1600
-//#define SCROLL_SPEED_ACCEL	800
 
 #define MAX_SCROLL_SPEED (800+scroll_speed_accel)	// make max speed dependant on accel chosen.
 
@@ -167,10 +162,8 @@ bool IsMouseAtLeft(void);
 bool CheckObjInScrollLimits(uint16_t* xPos, uint16_t* zPos);
 bool CheckInScrollLimits(int32_t* xPos, int32_t* zPos);
 bool CheckScrollLimits(void);
-//extern BOOL	widgetsOn;
 extern bool rotActive;
 extern float gamma;
-//extern BOOL	forceWidgetsOn;
 
 BASE_OBJECT* mouseTarget(void);
 

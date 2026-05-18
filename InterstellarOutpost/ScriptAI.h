@@ -169,6 +169,5 @@ bool scrSkDifficultyModifier(void);
 bool scrSkDefenseLocation(void);
 
 // line build.
-//BOOL scrSkOrderDroidLineBuild(void);
 
 #endif

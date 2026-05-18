@@ -130,7 +130,6 @@ int iV_FilePut(int fd, int8 c)
 
   if (fbf[fd].n == fbf[fd].buffersize)
   {
-    //i = fwrite(fbf[fd].fp,fbf[fd].buffer,fbf[fd].buffersize);
     i = fwrite(fbf[fd].buffer, sizeof(int8), fbf[fd].buffersize, fbf[fd].fp);
     fbf[fd].n = 0;
     fbf[fd].b = fbf[fd].buffer;

@@ -179,14 +179,10 @@ uint32_t scroll_speed_accel = 800;		// acceleration on scrolling. Game Option.
 
 bool buildingDamaged(STRUCTURE* psStructure);
 static bool repairDroidSelected(uint32_t player);
-//static DROID *constructorDroidSelected(UDWORD player);
 static bool vtolDroidSelected(uint32_t player);
 static bool anyDroidSelected(uint32_t player);
 static bool cyborgDroidSelected(uint32_t player);
-//static BOOL ctrlShiftDown(void);
 static bool bInvertMouse = true;
-//BOOL	widgetsOn=TRUE;	//FALSE;
-//BOOL	forceWidgetsOn = FALSE;
 SELECTION_TYPE establishSelection(uint32_t selectedPlayer);
 void dealWithLMB(void);
 void dealWithLMBDClick(void);
@@ -210,7 +206,6 @@ uint32_t worldAngle;
 uint32_t rotInitial;
 uint32_t rotInitialUp;
 uint32_t xMoved, yMoved;
-//DROID	*psSelected3D = NULL;
 bool gameStats = false;
 STRUCTURE* psBuilding;
 bool mouseAtEdge = false;
@@ -300,9 +295,7 @@ void shakeUpdate(void)
   /* Check if we're shaking the screen or not */
   if (bScreenShakeActive)
   {
-    //		screenShakePercentage = (((gameTime-screenShakeStarted)<<8) / screenShakeLength) * 100;
     screenShakePercentage = PERCENT(gameTime2-screenShakeStarted, screenShakeLength);
-    //		screenShakePercentage = screenShakePercentage >> 8;
 
     if (screenShakePercentage < 100)
       g_player.r.z = 0 + DEG(screenShakeTable[screenShakePercentage]);
@@ -403,7 +396,6 @@ void resetInput(void)
 }
 
 /* Process the user input. This just processes the key input and jumping around the radar*/
-//BOOL processInput(void)
 void processInput(void)
 {
   uint32_t x, y;
@@ -429,14 +421,9 @@ void processInput(void)
   mX = mouseX();
   mY = mouseY();
 
-  /* Process all of our key mappings */
-  //	keyProcessMappings();	// done later - see below.
-
-  //	if(mousePressed(MOUSE_LMB) && getRadarTrackingStatus() && !mOverR)
   if (mousePressed(MOUSE_LMB) && !mOverR && getRadarTrackingStatus())
     camToggleStatus();
 
-  //	if(mousePressed(MOUSE_RMB) && getRadarTrackingStatus() && !mOverR)
   if (mousePressed(MOUSE_LMB) && !mOverR && getRadarTrackingStatus())
     camToggleStatus();
 
@@ -569,9 +556,6 @@ bool CheckFinishedFindPosition(void)
       buildState = BUILD3D_FINISHED;
       return true;
     }
-  //uhoh no place to build here
-  //				audio_PlayTrack(ID_SOUND_BUILD_FAIL);
-  //	}
 
   return false;
 }
@@ -677,12 +661,9 @@ void processMouseClickInput(void)
     {
       if (mouseReleased(MOUSE_RMB) && !rotActive && !ignoreRMBC)
       {
-        //		clearSelection();
-        //		psSelected3D = NULL;
         dragBox3D.status = DRAG_INACTIVE;
         // Pretty sure we wan't set walldrag status here aswell.
         wallDrag.status = DRAG_INACTIVE;
-        //			printf("Cancel Wall Drag\n");
         bRadarDragging = false;
         dealWithRMB();
         // Why?
@@ -926,14 +907,7 @@ void scroll(void)
         bRetardScroll = true;
     }
   }
-  /* Time to update scroll - change to should be time */
-  //scrollAccel = (float)SCROLL_SPEED_ACCEL * (float)(gameTime - scrollRefTime)/(float)GAME_TICKS_PER_SEC;
   timeDiff = GetTickCount() - scrollRefTime;
-  //WHEN its fixed - you can uncomment it!
-  //if(bRetardScroll && FALSE)	//temp until fixed
-  //{
-  //	timeDiff/=2;
-  //}
   /* Store reference time */
   scrollRefTime = GetTickCount();
 
@@ -991,10 +965,7 @@ void scroll(void)
       scrollSpeedUpDown = static_cast<float>(0.0);
   }
 
-  // scrool speeds updated in proportion to frame time calculate how far to step in each direction 
-  //scrollStepLeftRight = scrollSpeedLeftRight * (float)(gameTime - scrollRefTime)/(float)GAME_TICKS_PER_SEC;
   scrollStepLeftRight = scrollSpeedLeftRight * static_cast<float>(timeDiff) / static_cast<float>(GAME_TICKS_PER_SEC);
-  //scrollStepUpDown = scrollSpeedUpDown * (float)(gameTime - scrollRefTime)/(float)GAME_TICKS_PER_SEC;
   scrollStepUpDown = scrollSpeedUpDown * static_cast<float>(timeDiff) / static_cast<float>(GAME_TICKS_PER_SEC);
 
   /* Get angle vector to scroll along */
@@ -1197,16 +1168,11 @@ BASE_OBJECT* mouseTarget(void)
     {
       dispX = psDroid->sDisplay.screenX;
       dispY = psDroid->sDisplay.screenY;
-      //#ifdef _WIN32
       dispR = psDroid->sDisplay.screenR;
-      //#else
-      //			dispR = psDroid->sDisplay.screenR*4;
-      //#endif
       /* Only check droids that're on screen */
 
       // Has the droid been drawn since the start of the last frame
       if (psDroid->visible[selectedPlayer] && DrawnInLastFrame(psDroid->sDisplay.frameNumber) == true)
-        // 			if(psDroid->sDisplay.frameNumber+1 == currentFrame)
         if (mouseInBox(dispX - dispR, dispY - dispR, dispX + dispR, dispY + dispR))
         {
           /* We HAVE clicked on droid! */
@@ -1260,7 +1226,6 @@ void StartDeliveryPosition(OBJECT_POSITION* psLocation, bool driveActive)
   FLAG_POSITION* psFlagPos;
   UNUSEDPARAMETER(driveActive);
   /* clear the selection */
-  //	clearSelection();
   //clear the Deliv Point if one
   for (psFlagPos = apsFlagPosLists[selectedPlayer]; psFlagPos; psFlagPos = psFlagPos->psNext)
     psFlagPos->selected = false;

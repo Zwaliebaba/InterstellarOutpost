@@ -72,9 +72,6 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, uint32_t O
 
   Renderer::SetGeometricOffset(OriginX + 10, OriginY + 10);
 
-  // Pitch down a bit 
-  //Transform::RotateX(DEG(-30));
-
   // Rotate round
   angle += ROTATE_ANGLE;
   if (angle > 360)

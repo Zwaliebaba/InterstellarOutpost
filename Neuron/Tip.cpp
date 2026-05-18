@@ -33,7 +33,6 @@ static int32_t fx, fy;				// Position of the text
 static const char* pTip;				// Tip text
 static uint32_t* pColours;			// The colours for the tool tip
 static WIDGET* psWidget;			// The button the tip is for
-//static PROP_FONT	*psFont;			// The font to display the tip with
 static int FontID = 0;	// ID for the Ivis Font.
 static int TipColour;
 
@@ -57,12 +56,8 @@ void widgSetTipColour(W_SCREEN* psScreen, uint8_t red, uint8_t green, uint8_t bl
  * x,y,width,height - specify the position of the button to place the
  * tip by.
  */
-//void tipStart(WIDGET *psSource, STRING *pNewTip, PROP_FONT *psNewFont,
 void TipStart(WIDGET* psSource, const char* pNewTip, int NewFontID, uint32_t* pNewColours, int32_t x, int32_t y, uint32_t width, uint32_t height)
 {
-    //	  //		"tipStart: Invalid tip pointer"));
-  //	  //		"tipStart: Invalid font pointer"));
-  
   tipState = TIP_WAIT;
   startTime = GetTickCount();
   mx = mouseX();
@@ -96,7 +91,6 @@ void tipDisplay(void)
   int32_t newMX, newMY;
   int32_t currTime;
   int32_t fw, topGap;
-  //	UDWORD		time;
 
   switch (tipState)
   {
@@ -158,7 +152,6 @@ void tipDisplay(void)
       iV_Line(tx + tw, ty + th - 1, tx + tw, ty, *(pColours + WCOL_DARK));
 
       iV_SetFont(FontID);
-    //		iV_SetTextColour((UWORD)*(pColours + WCOL_TEXT));
       iV_SetTextColour(static_cast<uint32>(TipColour));
       iV_DrawText(pTip, fx, fy);
       break;

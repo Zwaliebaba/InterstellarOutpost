@@ -12,14 +12,8 @@ inline uint32_t DISP_WIDTH() { return pie_GetVideoBufferWidth(); }
 
 struct SCREEN_DISP_DATA
 {
-  //UDWORD		dummy;
   iIMDShape* imd;
-  //	BOOL		drawnThisFrame;		// for sorting - have we drawn the imd already?
   uint32_t frameNumber;		// last frame it was drawn
-  //	UDWORD		animFrame;			// anim Frame
-  //	SDWORD		bucketDepth;
-  //	BOOL		onScreen;
-  //	UDWORD		numTiles;
   uint32_t screenX, screenY;
   uint32_t screenR;
 };

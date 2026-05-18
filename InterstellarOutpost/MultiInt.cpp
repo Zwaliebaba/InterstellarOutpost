@@ -367,8 +367,6 @@ static bool OptionsInet(uint32_t parentID)
   sEdInit.height = CON_NAMEBOXHEIGHT;
   sEdInit.pText = "";									//strresGetString(psStringRes, STR_MUL_IPADDR);
   sEdInit.FontID = WFont;
-  //	sEdInit.pUserData = (void*)PACKDWORD_TRI(0,IMAGE_DES_EDITBOXLEFTH , IMAGE_DES_EDITBOXLEFT);
-  //	sEdInit.pBoxDisplay = intDisplayButtonHilight;
   sEdInit.pBoxDisplay = intDisplayEditBox;
   if (!widgAddEditBox(psConScreen, &sEdInit))
     return false;
@@ -680,7 +678,6 @@ void runConnectionScreen(void)
       // swap comments below to allow other providers.
         finalconnection = NetPlay.protocols[id - CON_TYPESID_START].connection;
         break;
-      //			return;	//dont work on anything else!
     }
 
     if (NETselectProtocol(finalconnection))			// start the connection.
@@ -868,7 +865,6 @@ static void addBlueForm(uint32_t parent, uint32_t id, const char* txt, uint32_t 
     sLabInit.width = 80;
     sLabInit.height = 20;
     sLabInit.pText = txt;
-    //		sLabInit.pDisplay = displayFeText;
     sLabInit.FontID = WFont;
     widgAddLabel(psWScreen, &sLabInit);
   }
@@ -907,8 +903,6 @@ static void addGameOptions(bool bRedo)
 
   // game type
   addBlueForm(MULTIOP_OPTIONS,MULTIOP_GAMETYPE, strresGetString(psStringRes, STR_LABEL_TYPE),MCOL0,MROW5,MULTIOP_BLUEFORMW, 27);
-  //	addMultiBut(psWScreen,MULTIOP_GAMETYPE,MULTIOP_ARENA,	MCOL1, 2 , MULTIOP_BUTW,MULTIOP_BUTH, 
-  //				STR_MUL_ARENA,   IMAGE_ARENA,   IMAGE_ARENA_HI,TRUE);		//arena
   addMultiBut(psWScreen,MULTIOP_GAMETYPE,MULTIOP_CAMPAIGN,MCOL1, 2, MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_CAMPAIGN, IMAGE_CAMPAIGN, IMAGE_CAMPAIGN_HI,
               true);	//camp
 
@@ -918,16 +912,12 @@ static void addGameOptions(bool bRedo)
   addMultiBut(psWScreen,MULTIOP_GAMETYPE,MULTIOP_SKIRMISH,MCOL3, 2, MULTIOP_BUTW,MULTIOP_BUTH, STR_MUL_SKIRMISH, IMAGE_SKIRMISH, IMAGE_SKIRMISH_HI,
               true);	//skirmish
 
-  //	widgSetButtonState(psWScreen, MULTIOP_ARENA,	0);
   widgSetButtonState(psWScreen, MULTIOP_CAMPAIGN, 0);
   widgSetButtonState(psWScreen, MULTIOP_TEAMPLAY, 0);
   widgSetButtonState(psWScreen, MULTIOP_SKIRMISH, 0);
 
   switch (game.type)
   {
-    //	case DMATCH:
-    //		widgSetButtonState(psWScreen,MULTIOP_ARENA,WBUT_LOCK);
-    //		break;
     case CAMPAIGN:
       widgSetButtonState(psWScreen,MULTIOP_CAMPAIGN,WBUT_LOCK);
       break;
@@ -942,7 +932,6 @@ static void addGameOptions(bool bRedo)
   if (!NetPlay.bComms)
   {
     widgSetButtonState(psWScreen, MULTIOP_CAMPAIGN, WBUT_DISABLE);
-    //		widgSetButtonState(psWScreen, MULTIOP_ARENA,	WBUT_DISABLE);	
     widgSetButtonState(psWScreen, MULTIOP_TEAMPLAY, WBUT_DISABLE);
   }
 
@@ -964,9 +953,7 @@ static void addGameOptions(bool bRedo)
   if (game.type != TEAMPLAY)
   {
     // alliances
-    //		if(game.type == DMATCH)
     //		{
-    //			addBlueForm(MULTIOP_OPTIONS,MULTIOP_ALLIANCES,strresGetString(psStringRes,STR_LABEL_ALLI),MCOL0,MROW7,MULTIOP_BLUEFORMW,27);	
     //		}
     //		else
     //		{
@@ -989,34 +976,6 @@ static void addGameOptions(bool bRedo)
     }
   }
 
-  /*	if(game.type == DMATCH)
-    {
-  
-      // limit options		
-      addBlueForm(MULTIOP_OPTIONS,MULTIOP_LIMIT,strresGetString(psStringRes,STR_LABEL_LIMIT) ,MCOL0,MROW8,MULTIOP_BLUEFORMW,27);
-      addMultiBut(psWScreen,MULTIOP_LIMIT,MULTIOP_NOLIMIT,MCOL1,2,MULTIOP_BUTW,MULTIOP_BUTH,
-        STR_MUL_NOLIM,IMAGE_NOLIMIT,IMAGE_NOLIMIT_HI,TRUE);		
-      addMultiBut(psWScreen,MULTIOP_LIMIT,MULTIOP_FRAGLIMIT,MCOL2,2,MULTIOP_BUTW,MULTIOP_BUTH,
-        STR_MUL_FRAGLIM,IMAGE_FRAGLIMIT,IMAGE_FRAGLIMIT_HI,TRUE);	
-      addMultiBut(psWScreen,MULTIOP_LIMIT,MULTIOP_TIMELIMIT, MCOL3, 2,MULTIOP_BUTW,MULTIOP_BUTH,
-        STR_MUL_TIMELIM,IMAGE_TIMELIMIT,IMAGE_TIMELIMIT_HI,TRUE);	
-      widgSetButtonState(psWScreen, MULTIOP_NOLIMIT,0);		//hilight correct entry
-      widgSetButtonState(psWScreen, MULTIOP_FRAGLIMIT,0);
-      widgSetButtonState(psWScreen, MULTIOP_TIMELIMIT ,0);
-      switch(game.limit)
-      {
-      case NOLIMIT:
-        widgSetButtonState(psWScreen, MULTIOP_NOLIMIT,WBUT_LOCK);
-        break;
-      case FRAGLIMIT:
-        widgSetButtonState(psWScreen, MULTIOP_FRAGLIMIT,WBUT_LOCK);
-        break;
-      case TIMELIMIT:
-        widgSetButtonState(psWScreen, MULTIOP_TIMELIMIT,WBUT_LOCK);
-        break;
-      }
-    }
-  */
   if (game.type == SKIRMISH || game.base != CAMP_WALLS)
   //	  ||(game.type != DMATCH && game.base != CAMP_WALLS))
   {
@@ -1127,11 +1086,8 @@ static void addGameOptions(bool bRedo)
 
   //disable demo options
 #ifdef MULTIDEMO
-//	widgSetButtonState(psWScreen, MULTIOP_MAP,WEDBS_DISABLE);	
-//	widgSetButtonState(psWScreen, MULTIOP_MAP_ICON,WBUT_DISABLE);	
 
 	widgSetButtonState(psWScreen, MULTIOP_DEFENCE,WBUT_DISABLE);	
-//	widgSetButtonState(psWScreen, MULTIOP_ARENA,WBUT_DISABLE);
 	widgSetButtonState(psWScreen, MULTIOP_SKIRMISH,WBUT_DISABLE);
 #endif
 }
@@ -1151,21 +1107,6 @@ static bool safeToUseColour(uint32_t player, uint32_t col)
       return false;
 
   // no computer player is using it
-  /*	if(game.type == SKIRMISH)
-    {
-      if( (col<game.maxPlayers) )
-      {
-        for(i=0;i<game.maxPlayers;i++)
-        {
-          // check no player is using it...
-          if( (i!=player) && !isHumanPlayer(i) && (getPlayerColour(i) == col) )
-          {
-            return FALSE;
-          }
-        }
-      }
-    }
-    */
   return true;
 }
 
@@ -1274,7 +1215,6 @@ bool recvColourRequest(NETMSG* pMsg)
     uint32_t oldcol = getPlayerColour(chosenPlayer);
     setPlayerColour(chosenPlayer, getPlayerColour(player));// retain player colour
     setPlayerColour(player, oldcol);			// reset old colour
-    //		chooseColour	(chosenPlayer);				// pick an unused colour.
     setupNewPlayer(dpid, chosenPlayer);		// setup all the guff for that player.
     sendOptions(dpid, chosenPlayer);
 
@@ -1456,7 +1396,6 @@ static void disableMultiButs(void)
 
   // force choice.
   if (game.type == SKIRMISH || game.base != CAMP_WALLS)
-  //	if  (game.type == SKIRMISH ||(game.type != DMATCH && game.base != CAMP_WALLS ))
   {
     widgSetButtonState(psWScreen,MULTIOP_FNAME_ICON,WBUT_DISABLE);
     widgSetButtonState(psWScreen,MULTIOP_FNAME, WEDBS_DISABLE);
@@ -1464,7 +1403,6 @@ static void disableMultiButs(void)
 
   if (game.type != CAMPAIGN)
     widgSetButtonState(psWScreen, MULTIOP_CAMPAIGN, WBUT_DISABLE);
-  //	if(game.type != DMATCH)		widgSetButtonState(psWScreen, MULTIOP_ARENA,	WBUT_DISABLE);	
   if (game.type != SKIRMISH)
     widgSetButtonState(psWScreen, MULTIOP_SKIRMISH, WBUT_DISABLE);
   if (game.type != TEAMPLAY)
@@ -1477,11 +1415,7 @@ static void disableMultiButs(void)
     if (!game.fog)
       widgSetButtonState(psWScreen,MULTIOP_FOG_ON,WBUT_DISABLE);
 
-    //		if(  game.type == DMATCH )
     //		{
-    //			if(game.limit != NOLIMIT)	widgSetButtonState(psWScreen, MULTIOP_NOLIMIT,WBUT_DISABLE);	// limit levels
-    //			if(game.limit != FRAGLIMIT)	widgSetButtonState(psWScreen, MULTIOP_FRAGLIMIT,WBUT_DISABLE);
-    //			if(game.limit != TIMELIMIT)	widgSetButtonState(psWScreen, MULTIOP_TIMELIMIT,WBUT_DISABLE);
     //		}
 
     if (game.type == CAMPAIGN)
@@ -1539,7 +1473,6 @@ void stopJoining(void)
     NETclose();										// quit running game.
     bHosted = false;								// stop host mode.
     widgDelete(psWScreen,FRONTEND_BACKDROP);		// refresh options screen.
-    //			startMultiOptions(FALSE);
     startMultiOptions(true);
     ingame.localJoiningInProgress = false;
     return;
@@ -1634,7 +1567,6 @@ static void processMultiopWidgets(uint32_t id)
 
       case MULTIOP_MAP:
         widgSetString(psWScreen, MULTIOP_MAP, game.map);
-      //			strcpy(game.map,widgGetString(psWScreen, MULTIOP_MAP));
         break;
 
       case MULTIOP_GNAME_ICON:
@@ -1647,24 +1579,7 @@ static void processMultiopWidgets(uint32_t id)
         addMultiRequest("\\multiplay\\customMaps\\*.wrf",MULTIOP_MAP, 1);
         break;
 
-      //		case MULTIOP_ARENA:										// turn on arena game	
-      //			widgSetButtonState(psWScreen, MULTIOP_ARENA, WBUT_LOCK);		
-      //			widgSetButtonState(psWScreen, MULTIOP_CAMPAIGN, 0);	
-      //			widgSetButtonState(psWScreen, MULTIOP_SKIRMISH,0);
-      //			widgSetButtonState(psWScreen, MULTIOP_TEAMPLAY,0);
-      //			game.type = DMATCH;
-      //
-      //			widgSetString(psWScreen, MULTIOP_MAP, "DeadValley");	
-      //			strcpy(game.map,widgGetString(psWScreen, MULTIOP_MAP));
-      //			game.maxPlayers =8;
-      //
-      //			addGameOptions();
-      //			widgSetButtonState(psWScreen, MULTIOP_FNAME,WEDBS_FIXED);
-      //			widgSetButtonState(psWScreen, MULTIOP_FNAME_ICON,0);		
-      //			break;
-
       case MULTIOP_CAMPAIGN:									// turn on campaign game
-        //			widgSetButtonState(psWScreen, MULTIOP_ARENA, 0);		
         widgSetButtonState(psWScreen, MULTIOP_CAMPAIGN, WBUT_LOCK);
         widgSetButtonState(psWScreen, MULTIOP_SKIRMISH, 0);
         widgSetButtonState(psWScreen, MULTIOP_TEAMPLAY, 0);
@@ -1677,7 +1592,6 @@ static void processMultiopWidgets(uint32_t id)
         break;
 
       case MULTIOP_SKIRMISH:
-        //			widgSetButtonState(psWScreen, MULTIOP_ARENA, 0);		
         widgSetButtonState(psWScreen, MULTIOP_CAMPAIGN, 0);
         widgSetButtonState(psWScreen, MULTIOP_SKIRMISH,WBUT_LOCK);
         widgSetButtonState(psWScreen, MULTIOP_TEAMPLAY, 0);
@@ -1691,7 +1605,6 @@ static void processMultiopWidgets(uint32_t id)
         break;
 
       case MULTIOP_TEAMPLAY:
-        //			widgSetButtonState(psWScreen, MULTIOP_ARENA, 0);		
         widgSetButtonState(psWScreen, MULTIOP_CAMPAIGN, 0);
         widgSetButtonState(psWScreen, MULTIOP_SKIRMISH, 0);
         widgSetButtonState(psWScreen, MULTIOP_TEAMPLAY,WBUT_LOCK);
@@ -1912,10 +1825,7 @@ static void processMultiopWidgets(uint32_t id)
       removeWildcards(sPlayer);
       removeWildcards(sForceName);
 
-    //		if (game.type == DMATCH)
     //		{
-    //			hostArena((STRING*)game.name,(STRING*)sPlayer);		
-    //			bHosted = TRUE;
     //		}
     //		else
     //		{
@@ -2201,22 +2111,6 @@ void runMultiOptions(void)
     sendPing();
   }
 
-  // check for being able to go!
-  //	if(ingame.localJoiningInProgress 
-  //		&& (widgGetFromID(psWScreen,CON_OK) == NULL)	// oks not yet there.
-  //		&& ingame.localOptionsReceived					// weve got the options	
-  //		&& (game.type == DMATCH))						// it's a dmatch game
-  //	{
-  //		for(i=0;i<MAX_PLAYERS;i++)
-  //		{	
-  //			if( isHumanPlayer(i) && !ingame.JoiningInProgress[i])			// only go when someones ready..
-  //			{
-  //				addOkBut();
-  //				break;
-  //			}
-  //		}
-  //	}
-
   // if typing and not in an edit box then jump to chat box.
   KEY_CODE k = getQwertyKey();
   if (k && psWScreen->psFocus == nullptr)
@@ -2310,9 +2204,7 @@ void runMultiOptions(void)
 
   runWhiteBoard();
 
-  //	if(psMapTiles)
   //	{
-  //		displayMapPreview();
   //	}
 
   DrawEnd();
@@ -2633,7 +2525,6 @@ void runForceSelect(void)
         changeTitleMode(MULTI);
 
         eventReset();
-      //			resReleaseBlockData(500);
         resReleaseBlockData(501);
         resReleaseBlockData(502);
         bForceEditorLoaded = false;
@@ -2712,7 +2603,6 @@ bool startForceSelect(void)
   sFormInit.width = 100;
   sFormInit.height = 100;
   sFormInit.pDisplay = displayForceDroid;
-  //	sFormInit.pUserData		= (void*)Force->pTempl;
   widgAddForm(psWScreen, &sFormInit);
 
   // name/techlevel/powerrequired/powerleft
@@ -2819,7 +2709,6 @@ void displayWhiteBoard(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uin
   UNUSEDPARAMETER(pColours);
 
   // white poly
-  //	Renderer::DrawFilledBoxIndex(x,y,x+w,y+h,Color::WHITE);
 
   // each line.
   for (uint32_t i = 0; i < MAX_PLAYERS; i++)
@@ -2934,9 +2823,7 @@ void displayRemoteGame(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uin
   iV_SetTextColour(-1);												//colour
 
   //draw type overlay.
-  //	if(NETgetGameFlagsUnjoined(i,1) == DMATCH)
   //	{
-  //		iV_DrawTransImage(FrontImages,IMAGE_ARENA_OVER,x+59,y+3);
   //	}
   //	else
   if (NETgetGameFlagsUnjoined(i, 1) == CAMPAIGN)
@@ -3035,7 +2922,6 @@ void displayPlayer(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_
       iV_DrawTransImage(FrontImages, IMAGE_LAMP_RED, x, y);
 
     // player number	
-    //		iV_DrawTransImage(FrontImages,IMAGE_WEE_GUY,x,y+23);
     switch (j)
     {
       case 0: iV_DrawTransImage(IntImages, IMAGE_GN_0, x + 4, y + 29);
@@ -3150,7 +3036,6 @@ void displayPlayer(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_
         break;
     }
     //unknown bugfix
-    //		game.skirmishPlayers[i] =TRUE;	// don't clear this one!
     game.skDiff[i] = UINT8_MAX;	// don't clear this one!
   }
   else
@@ -3159,7 +3044,6 @@ void displayPlayer(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_
     drawBlueBox(x, y, psWidget->width, psWidget->height);							// right
     drawBlueBox(x, y, 31, psWidget->height);										// left.
 
-    //		if(game.type == SKIRMISH && game.skirmishPlayers[i])
     if (game.type == SKIRMISH && game.skDiff[i])
       iV_DrawTransImage(FrontImages, IMAGE_PLAYER_PC, x + 2, y + 9);
   }
@@ -3210,7 +3094,6 @@ void displayMultiBut(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint3
   uint16_t im = static_cast<uint16_t>(UNPACKDWORD_TRI_B(static_cast<uint32_t>(userData)));
   uint16_t im2 = static_cast<uint16_t>((UNPACKDWORD_TRI_C(static_cast<uint32_t>(userData))));
   bool usehl = static_cast<uint16_t>((UNPACKDWORD_TRI_A(static_cast<uint32_t>(userData))));
-  //	BOOL	snap = 1;
 
   UNUSEDPARAMETER(pColours);
 
@@ -3243,7 +3126,6 @@ void displayMultiBut(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint3
         break;
       default:
         hiToUse = 0;
-      //			DBPRINTF(("no multibut highlight for width = %d",iV_GetImageWidth(FrontImages,im)));
         break;
     }
 

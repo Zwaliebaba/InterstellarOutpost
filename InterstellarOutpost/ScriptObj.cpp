@@ -135,7 +135,6 @@ bool scrBaseObjGet(uint32_t index)
         case OBJ_STRUCTURE:
           psStruct = (STRUCTURE*)psObj;
           type = VAL_INT;
-        //val = psStruct->body * 100 / psStruct->baseBodyPoints;
           val = psStruct->body * 100 / structureBody(psStruct);
           break;
       }
@@ -165,7 +164,6 @@ bool scrBaseObjGet(uint32_t index)
         return false;
       }
       type = static_cast<INTERP_TYPE>(ST_WEAPON);
-    //if (((DROID *)psObj)->numWeaps == 0)
       if (((DROID*)psObj)->asWeaps[0].nStat == 0)
         val = 0;
       else

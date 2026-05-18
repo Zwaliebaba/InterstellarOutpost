@@ -16,7 +16,6 @@ extern FEATURE_STATS* asFeatureStats;
 extern uint32_t numFeatureStats;
 
 //Value is stored for easy access to this feature in destroyDroid()/destroyStruct()
-//extern UDWORD			droidFeature;
 extern uint32_t structFeature;
 extern uint32_t oilResFeature;
 

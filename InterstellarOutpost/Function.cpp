@@ -26,10 +26,8 @@ bool (*pLoadFunction[NUMFUNCTIONS])(const char* pData) = //, UDWORD functionType
   loadDroidSensorUpgradeFunction, loadDroidConstUpgradeFunction, loadReArmFunction, loadReArmUpgradeFunction,
 };
 
-//BOOL loadFunctionStats(void)
 bool loadFunctionStats(const char* pFunctionData, uint32_t bufferSize)
 {
-  //, player;
   char FunctionType[MAX_NAME_SIZE];
 
   uint32_t totalFunctions = numCR((uint8_t*)pFunctionData, bufferSize);
@@ -101,7 +99,6 @@ bool loadProduction(const char* pData)
 
   //read the data in
   functionName[0] = '\0';
-  //propulsionType[0] = '\0';
   bodySize[0] = '\0';
   sscanf(pData, "%[^','],%[^','],%d", &functionName, &bodySize, &productionOutput);
 
@@ -170,8 +167,6 @@ bool loadProductionUpgradeFunction(const char* pData)
   else
     psFunction->vtolFactory = false;
 
-  //increment the number of upgrades
-  //numProductionUpgrades++;
   return true;
 }
 
@@ -239,7 +234,6 @@ bool loadReArmFunction(const char* pData)
   return true;
 }
 
-//BOOL loadResearchUpgradeFunction(int8_t *pData, UDWORD functionType)
 bool loadResearchUpgradeFunction(const char* pData)
 {
   if (!loadUpgradeFunction(pData, RESEARCH_UPGRADE_TYPE))
@@ -489,9 +483,6 @@ bool loadWeaponUpgradeFunction(const char* pData)
   psFunction->incenDamage = static_cast<uint16_t>(incenDamage);
   psFunction->radiusHit = static_cast<uint16_t>(radiusHit);
 
-  //increment the number of upgrades
-  //numWeaponUpgrades++;
-
   return true;
 }
 
@@ -716,15 +707,8 @@ bool loadWallFunction(const char* pData)
   //allocate storage for the name
   storeName((FUNCTION*)psFunction, functionName);
 
-  //store the structure name - cannot set the stat pointer here because structures 
+  //store the structure name - cannot set the stat pointer here because structures
   //haven't been loaded in yet!
-  /*psFunction->pStructName = (STRING *)malloc(strlen(structureName)+1);
-  if (psFunction->pStructName == NULL)
-  {
-    DBERROR(("Function Name - Out of memory"));
-    return FALSE;
-  }	
-  strcpy(psFunction->pStructName,structureName);*/
   if (!allocateName(&psFunction->pStructName, structureName))
   {
     Fatal("Structure Stats Invalid for function - {}", functionName);
@@ -805,13 +789,10 @@ void structureBodyUpgrade(FUNCTION* pFunction, STRUCTURE* psBuilding)
   }
 
   uint16_t prevBaseBody = static_cast<uint16_t>(structureBody(psBuilding));
-  //newBaseBody = (UWORD)(psBuilding->pStructureType->bodyPoints + (psBuilding->
-  //	pStructureType->bodyPoints * increase) / 100);
   uint16_t newBaseBody = static_cast<uint16_t>(structureBaseBody(psBuilding) + (structureBaseBody(psBuilding) * increase) / 100);
 
   if (newBaseBody > prevBaseBody)
     psBuilding->body = static_cast<uint16_t>((psBuilding->body * newBaseBody) / prevBaseBody);
-  //psBuilding->baseBodyPoints = newBaseBody;
 }
 
 void structureArmourUpgrade(FUNCTION* pFunction, STRUCTURE* psBuilding)
@@ -1135,7 +1116,6 @@ void upgradeTransporterDroids(DROID* psTransporter, void (*pUpgradeFunction)(DRO
 
 bool FunctionShutDown()
 {
-  //, player;
   FUNCTION** pStartList = asFunctions;
 
   for (uint32_t inc = 0; inc < numFunctions; inc++)

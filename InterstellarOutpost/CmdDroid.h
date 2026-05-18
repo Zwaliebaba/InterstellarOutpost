@@ -3,12 +3,6 @@
 #include "DroidDef.h"
 #include "StatsDef.h"
 
-// The number of available command droids for each player
-//extern SWORD	numCommandDroids[MAX_PLAYERS];
-
-// The command droids for each player
-//extern COMMAND_DROID	asCommandDroids[MAX_PLAYERS][MAX_CMDDROIDS];
-
 // Initialize the command droids
 bool cmdDroidInit(void);
 
@@ -17,12 +11,6 @@ void cmdDroidShutDown(void);
 
 // Make new command droids available
 void cmdDroidAvailable(BRAIN_STATS* psBrainStats, int32_t player);
-
-// create a command droid
-//extern BOOL buildCommandDroid(SDWORD player, SDWORD droid, DROID *psDroid);
-
-// destroy a command droid
-//extern void destroyCommandDroid(SDWORD player, SDWORD droid);
 
 // update the command droids
 void cmdDroidUpdate(void);

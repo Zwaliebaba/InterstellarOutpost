@@ -228,8 +228,6 @@ void cpPrintVarFunc(SCRIPT_VARFUNC pFunc, uint32_t index)
 /* Print the array information */
 void cpPrintArrayInfo(uint32_t** pip, SCRIPT_CODE* psProg)
 {
-  //	SDWORD		elementDWords;
-  //	uint8_t		*pElem;
   uint32_t* ip = *pip;
 
   // get the base index of the array
@@ -238,20 +236,9 @@ void cpPrintArrayInfo(uint32_t** pip, SCRIPT_CODE* psProg)
   // get the number of dimensions
   int32_t dimensions = ((*ip) & ARRAY_DIMENSION_MASK) >> ARRAY_DIMENSION_SHIFT;
 
-  // get the number of elements for each dimension
-  /*	pElem = (uint8_t *) (ip + 1);
-    for(i=0; i<dimensions; i+=1)
-    {
-      elements[i] = *pElem;
-  
-      pElem += 1;
-    }*/
-
   DebugTrace("{}->", base);
   for (int32_t i = 0; i < psProg->psArrayInfo[base].dimensions; i += 1)
     DebugTrace("[{}]", psProg->psArrayInfo[base].elements[i]);
-  // calculate the number of DWORDs needed to store the number of elements for each dimension of the array
-  //	elementDWords = (dimensions - 1)/4 + 1;
 
   // update the insrtuction pointer
   *pip += 1;// + elementDWords;

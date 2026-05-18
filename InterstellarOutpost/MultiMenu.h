@@ -24,8 +24,6 @@ bool intAddMultiMenu(void);
 extern bool MultiMenuUp;
 extern bool ClosingMultiMenu;
 
-//extern void		intDisplayMiniMultiMenu		(void);
-
 #define MULTIMENU			10600
 #define MULTIMENU_FORM		MULTIMENU
 

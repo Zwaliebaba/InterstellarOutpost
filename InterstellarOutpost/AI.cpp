@@ -107,7 +107,6 @@ bool aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj)
             break;
           }
         }
-        //else if (((STRUCTURE *)psObj)->numWeaps > 0)
         else if (((STRUCTURE*)psObj)->asWeaps[0].nStat > 0)
         {
           // structure with weapons - go for this
@@ -164,23 +163,20 @@ bool aiObjIsWall(BASE_OBJECT* psObj)
 bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
 {
   uint32_t radSquared;
-  //	UDWORD	player;
   BASE_OBJECT* psTarget;
-  int32_t xdiff, ydiff, distSq;//, longRange;
+  int32_t xdiff, ydiff, distSq;
   uint32_t sensorRange;
 
   /* Get the sensor range */
   switch (psObj->type)
   {
     case OBJ_DROID:
-      //if (((DROID *)psObj)->numWeaps == 0)
       if (((DROID*)psObj)->asWeaps[0].nStat == 0 && ((DROID*)psObj)->droidType != DROID_SENSOR)
         // Can't attack without a weapon
         return false;
       radSquared = ((DROID*)psObj)->sensorRange * ((DROID*)psObj)->sensorRange;
       break;
     case OBJ_STRUCTURE:
-      //if (((STRUCTURE *)psObj)->numWeaps == 0)
       if (((STRUCTURE*)psObj)->asWeaps[0].nStat == 0)
         // Can't attack without a weapon
         return false;
@@ -218,8 +214,7 @@ bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
   }
   else if (psObj->type == OBJ_STRUCTURE)
   {
-    //ASSERT_TEXT(((STRUCTURE *)psObj)->numWeaps > 0,
-    ASSERT_TEXT(((STRUCTURE *)psObj)->asWeaps[0].nStat > 0, "aiChooseTarget: no weapons on structure");
+    ASSERT_TEXT(((STRUCTURE*)psObj)->asWeaps[0].nStat > 0, "aiChooseTarget: no weapons on structure");
     WEAPON_STATS* psWStats = ((STRUCTURE*)psObj)->asWeaps[0].nStat + asWeaponStats.data();
 
     // see if there is a target from the command droids
@@ -312,56 +307,6 @@ bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
       }
     }
 
-    /*		for(player = 0; player < MAX_PLAYERS; player++)
-        {
-          if (player != psObj->player && !aiCheckAlliances(player,psObj->player) )
-          {
-            for(psCurr = (BASE_OBJECT *)apsDroidLists[player]; psCurr;
-              psCurr = psCurr->psNext)
-            {
-              // See if in sensor range and visible
-              xdiff = psCurr->x - psObj->x;
-              ydiff = psCurr->y - psObj->y;
-              distSq = xdiff*xdiff + ydiff*ydiff;
-              if (distSq < (SDWORD)radSquared &&
-                psCurr->visible[psObj->player] &&
-                distSq < tarDist)
-              {
-                psTarget = psCurr;
-                tarDist = distSq;
-              }
-            }
-          }
-        }
-    
-        if (psTarget)
-        {
-          *ppsTarget = psTarget;
-          return TRUE;
-        }
-    
-        for(player = 0; player < MAX_PLAYERS; player++)
-        {
-          if (player != psObj->player  && !aiCheckAlliances(player,psObj->player) )
-          {
-            for(psCurr = (BASE_OBJECT *)apsStructLists[player]; psCurr;
-              psCurr = psCurr->psNext)
-            {
-              // See if in sensor range and visible
-              xdiff = psCurr->x - psObj->x;
-              ydiff = psCurr->y - psObj->y;
-              distSq = xdiff*xdiff + ydiff*ydiff;
-              if (distSq < (SDWORD)radSquared &&
-                psCurr->visible[psObj->player] &&
-                distSq < tarDist)
-              {
-                psTarget = psCurr;
-                tarDist = distSq;
-              }
-            }
-          }
-        }*/
-
     if (psTarget)
     {
       *ppsTarget = psTarget;
@@ -376,10 +321,8 @@ bool aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
 bool aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
 {
   uint32_t radSquared;
-  //	UDWORD	player;
   BASE_OBJECT* psTarget;
   int32_t xdiff, ydiff;
-  //    BOOL    bSuperSensor = FALSE;
 
   /* Get the sensor range */
   switch (psObj->type)
@@ -395,12 +338,6 @@ bool aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
         // to be used for Standard and VTOL intercept Turret Sensors only
         return false;
       radSquared = ((STRUCTURE*)psObj)->sensorRange * ((STRUCTURE*)psObj)->sensorRange;
-    //AB 3/9/99 - the SUPER_SENSOR now uses the stat defined range - same as all other sensors
-    //if we've got a SUPER sensor attached, then the whole of the map can be seen
-    /*if (((STRUCTURE *)psObj)->pStructureType->pSensor->type == SUPER_SENSOR)
-    {
-        bSuperSensor = TRUE;
-    }*/
       break;
     default:
       radSquared = 0;
@@ -489,12 +426,6 @@ void aiUpdateDroid(DROID* psDroid)
   // do not choose another target if doing anything while guarding
   if (orderState(psDroid, DORDER_GUARD) && (psDroid->action != DACTION_NONE))
     lookForTarget = false;
-  //do not look for a target if droid is an empty vtol
-  /*    if (vtolEmpty(psDroid))
-      {
-          lookForTarget = FALSE;
-      }*/
-
   // do not look for a target if droid is currently under direct control.
   if (driveModeActive() && (psDroid == driveGetDriven()))
     lookForTarget = false;
@@ -513,9 +444,6 @@ void aiUpdateDroid(DROID* psDroid)
   /* Null target - see if there is an enemy to attack */
   if (lookForTarget && aiChooseTarget((BASE_OBJECT*)psDroid, &psTarget))
   {
-    //			my_error("",0,"","Droid(%s) attacking : %d\n",
-    //					psDroid->pName, psTarget->id );
-
     turnOffMultiMsg(true);
     if (psDroid->droidType == DROID_SENSOR)
       orderDroidObj(psDroid, DORDER_OBSERVE, psTarget);
@@ -560,7 +488,6 @@ bool validTarget(BASE_OBJECT* psObject, BASE_OBJECT* psTarget)
   {
     case OBJ_DROID:
       // Can't attack without a weapon
-      //if (((DROID *)psObject)->numWeaps != 0)
       if (((DROID*)psObject)->asWeaps[0].nStat != 0)
         surfaceToAir = asWeaponStats[((DROID*)psObject)->asWeaps[0].nStat].surfaceToAir;
       else
@@ -568,7 +495,6 @@ bool validTarget(BASE_OBJECT* psObject, BASE_OBJECT* psTarget)
       break;
     case OBJ_STRUCTURE:
       // Can't attack without a weapon
-      //if (((STRUCTURE *)psObject)->numWeaps != 0)
       if (((STRUCTURE*)psObject)->asWeaps[0].nStat != 0)
         surfaceToAir = asWeaponStats[((STRUCTURE*)psObject)->asWeaps[0].nStat].surfaceToAir;
       else

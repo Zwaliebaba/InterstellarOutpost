@@ -102,9 +102,6 @@ void* resGetData(const char* pType, const char* pID);
 bool resPresent(const char* pType, const char* pID);
 void resToLower(char* pStr);
 
-// return the ID string for a piece of data
-//extern BOOL resGetIDfromData(const char* pType, void *pData, STRING **ppID); // no longer valid use the function below
-
 // return the HashedID string for a piece of data
 bool resGetHashfromData(const char* pType, void* pData, uint32_t* pHash);
 

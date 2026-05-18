@@ -21,7 +21,6 @@ struct LANDING_ZONE
 //storage structure for values that need to be kept between missions
 struct MISSION
 {
-  //MISSION_TYPE		type;							//defines which start and end functions to use
   uint32_t type;							//defines which start and end functions to use - see levels_type in levels.h
   MAPTILE* psMapTiles;					//the original mapTiles
   TILE_COORD* aMapLinePoints;				//the original mapLinePoints
@@ -40,7 +39,6 @@ struct MISSION
   ObjectList<STRUCTURE> apsStructLists[MAX_PLAYERS];	//original object lists
   ObjectList<DROID> apsDroidLists[MAX_PLAYERS];
   ObjectList<FEATURE> apsFeatureLists[MAX_PLAYERS];
-  //struct PROXIMITY_DISPLAY	*apsProxDisp[MAX_PLAYERS];
   FLAG_POSITION* apsFlagPosLists[MAX_PLAYERS];
   PLAYER_POWER asPower[MAX_PLAYERS];
 
@@ -51,7 +49,6 @@ struct MISSION
   // < 0 = none allowed
   uint32_t cheatTime;			//time the cheating started (mission time-wise!)
 
-  //LANDING_ZONE		homeLZ;
   uint16_t homeLZ_X;           //selectedPlayer's LZ x and y
   uint16_t homeLZ_Y;
   int32_t playerX;			//original view position

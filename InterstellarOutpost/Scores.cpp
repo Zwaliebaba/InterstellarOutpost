@@ -238,7 +238,6 @@ void drawStatBars(void)
         infoBars[index].bQueued = true;
 
       /* Play a sound */
-      //				audio_PlayTrack(ID_SOUND_BUTTON_CLICK_5);
       x = infoBars[index].topX + D_W;
       y = infoBars[index].topY + D_H;
       width = infoBars[index].width;
@@ -247,11 +246,9 @@ void drawStatBars(void)
       iV_Box(x, y, x + width, y + height, 0);
 
       /* Draw the background border box */
-      //	Renderer::DrawTransBoxColored(x-1,y-1,x+width+1,y+height+1,0x00010101,255);
       iV_BoxFill(x - 1, y - 1, x + width + 1, y + height + 1, 1);
 
       /* Draw the interior grey */
-      //	Renderer::DrawTransBoxColored(x,y,x+width,y+height,0x00888888,96);
       iV_BoxFill(x, y, x + width, y + height, 222);
 
       if (((gameTime2 - dispST) > infoBars[index].queTime))

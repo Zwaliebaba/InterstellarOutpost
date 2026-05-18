@@ -31,8 +31,6 @@ uint32_t averagePing(void);
 bool sendPing(void);							// send/recv Ping information
 
 static void highLevelDroidUpdate(DROID* psDroid, uint32_t x, uint32_t y, uint32_t state, uint32_t order,
-                                 //UDWORD orderX,
-                                 //UDWORD orderY, 
                                  BASE_OBJECT* psTarget, uint32_t numKills);
 
 static void onscreenUpdate(DROID* pDroid, uint32_t dam,		// the droid and its damage
@@ -206,7 +204,6 @@ static bool sendDroidCheck(void)
 // Send a Single Droid Check message
 static void packageCheck(uint32_t i, NETMSG* pMsg, DROID* pD)
 {
-  //	UDWORD packtemp;
   pMsg->body[i + 0] = static_cast<CHAR>(pD->player);
   pMsg->body[i + 1] = static_cast<CHAR>(pD->order);		// order being executed
   NetAdd2(pMsg, i+2, pD->id);				// droid id
@@ -311,12 +308,6 @@ bool recvDroidCheck(NETMSG* m)
     if (ingame.PingTimes[player] > PING_LIMIT)		// if it's a big ping then don't do a smooth move.
       onscreen = false;
 
-    //		if( pD->lastSync > gameTime)pD->lastSync =0;
-    //		if(  (gameTime - pD->lastSync) > SYNC_PANIC )	// if it's been a while then jump it.
-    //		{
-    //			onscreen = FALSE;
-    //		}
-
     //////////////////////////////////////
     /// now do the update.
 
@@ -348,7 +339,6 @@ bool recvDroidCheck(NETMSG* m)
 // ////////////////////////////////////////////////////////////////////////////
 // higher order droid updating. Works mainly at the order level. comes after the main sync.
 static void highLevelDroidUpdate(DROID* psDroid, uint32_t x, uint32_t y,
-                                 //UDWORD state, UDWORD order,UDWORD orderX,UDWORD orderY,
                                  uint32_t state, uint32_t order, BASE_OBJECT* psTarget, uint32_t numKills)
 {
   // update kill rating.
@@ -398,11 +388,6 @@ static void onscreenUpdate(DROID* psDroid, uint32_t dam, uint32_t x, uint32_t y,
 
   if (!bMouseOver)
     psDroid->body = dam;						// update damage
-
-  //	if(psDroid->order == DORDER_NONE || (psDroid->order == DORDER_GUARD && psDroid->action == DACTION_NONE) )
-  //	{
-  //		psDroid->direction	 = dir  %360;				//update rotation
-  //	}
 }
 
 // ////////////////////////////////////////////////////////////////////////////

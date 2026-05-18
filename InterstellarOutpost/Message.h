@@ -14,9 +14,6 @@
 
 /* The lists of messages allocated */
 extern MESSAGE* apsMessages[MAX_PLAYERS];
-/* The current tutorial message - there is only ever one at a time. They are displayed 
-when called by the script. They are not to be re-displayed*/
-//extern MESSAGE		tutorialMessage;
 /* The IMD to use for the proximity messages */
 extern struct iIMDShape* pProximityMsgIMD;
 

@@ -48,7 +48,6 @@ char strTrans[MAX_STR_LENGTH];
 
 // ////////////////////////////////////////////////////////////////////////////
 // Local Definitions
-// iPalette			titlePalette;
 int FEFont;
 char pLevelName[MAX_LEVEL_NAME_SIZE + 1];	//256];			// vital! the wrf file to use.
 bool bForceEditorLoaded = false;
@@ -67,8 +66,6 @@ bool GetInFastPlay(void)
 
 // ////////////////////////////////////////////////////////////////////////////
 // extern Definitions
-
-//extern W_SCREEN		*psWScreen;					//The widget screen
 
 extern bool firstcall;
 extern IMAGEFILE* FrontImages;
@@ -165,7 +162,6 @@ void changeTitleMode(tMode mode)
 bool startTitleMenu(void)
 {
 
-  //	widgDelete(psWScreen,1);	// close reticule if it's open. MAGIC NUMBERS?
   intRemoveReticule();
 
   addBackdrop();
@@ -618,9 +614,6 @@ bool startGameOptionsMenu(void)
   uint32_t h = iV_GetImageHeight(FrontImages, IMAGE_PLAYER0);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P0, FRONTEND_POS7M + (0 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER0,
               IMAGE_PLAYERX,true);
-  //	addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P1, FRONTEND_POS6M-(3*(w+4)),FRONTEND_POS6Y,w,h,0,IMAGE_PLAYER1	,IMAGE_HI34,TRUE);
-  //	addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P2, FRONTEND_POS6M-(2*(w+4)),FRONTEND_POS6Y,w,h,0,IMAGE_PLAYER2	,IMAGE_HI34,TRUE);
-  //	addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P3, FRONTEND_POS6M-(1*(w+4)),FRONTEND_POS6Y,w,h,0,IMAGE_PLAYER3	,IMAGE_HI34,TRUE);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P4, FRONTEND_POS7M + (1 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER4,
               IMAGE_PLAYERX,true);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P5, FRONTEND_POS7M + (2 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER5,
@@ -689,9 +682,6 @@ bool runGameOptionsMenu(void)
 
     case FE_P0:
       widgSetButtonState(psWScreen, FE_P0, WBUT_LOCK);
-      //		widgSetButtonState(psWScreen, FE_P1, 0);		
-      //		widgSetButtonState(psWScreen, FE_P2, 0);		
-      //		widgSetButtonState(psWScreen, FE_P3, 0);		
       widgSetButtonState(psWScreen, FE_P4, 0);
       widgSetButtonState(psWScreen, FE_P5, 0);
       widgSetButtonState(psWScreen, FE_P6, 0);
@@ -700,9 +690,6 @@ bool runGameOptionsMenu(void)
       break;
     case FE_P4:
       widgSetButtonState(psWScreen, FE_P0, 0);
-      //	widgSetButtonState(psWScreen, FE_P1, 0);		
-      //	widgSetButtonState(psWScreen, FE_P2, 0);		
-      //	widgSetButtonState(psWScreen, FE_P3, 0);		
       widgSetButtonState(psWScreen, FE_P4, WBUT_LOCK);
       widgSetButtonState(psWScreen, FE_P5, 0);
       widgSetButtonState(psWScreen, FE_P6, 0);
@@ -711,9 +698,6 @@ bool runGameOptionsMenu(void)
       break;
     case FE_P5:
       widgSetButtonState(psWScreen, FE_P0, 0);
-      //	widgSetButtonState(psWScreen, FE_P1, 0);		
-      //	widgSetButtonState(psWScreen, FE_P2, 0);		
-      //	widgSetButtonState(psWScreen, FE_P3, 0);		
       widgSetButtonState(psWScreen, FE_P4, 0);
       widgSetButtonState(psWScreen, FE_P5, WBUT_LOCK);
       widgSetButtonState(psWScreen, FE_P6, 0);
@@ -722,9 +706,6 @@ bool runGameOptionsMenu(void)
       break;
     case FE_P6:
       widgSetButtonState(psWScreen, FE_P0, 0);
-      //	widgSetButtonState(psWScreen, FE_P1, 0);		
-      //	widgSetButtonState(psWScreen, FE_P2, 0);		
-      //	widgSetButtonState(psWScreen, FE_P3, 0);		
       widgSetButtonState(psWScreen, FE_P4, 0);
       widgSetButtonState(psWScreen, FE_P5, 0);
       widgSetButtonState(psWScreen, FE_P6, WBUT_LOCK);

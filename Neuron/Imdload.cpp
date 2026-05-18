@@ -569,14 +569,12 @@ bool ReadPoints(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
     }
     pFileData += cnt;
 
-    //		DBPRINTF(("%d) x=%d y=%x z=%d\n",i,newX,newY,newZ));
     //check for duplicate points
     int match = -1;
     int j = 0;
 
     // scan through list upto the number of points added (lastPoint) ... not up to the number of points scanned in (i)  (which will include duplicates)
     while ((j < lastPoint) && (match == -1))
-    //		while((j < i) && (match == -1))
     {
       if (newX == p[j].x)
       {

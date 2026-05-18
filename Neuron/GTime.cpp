@@ -1,12 +1,9 @@
 #include "pch.h"
 #include <time.h>
 
-//#define DEBUG_GROUP1
-
 #include "GTime.h"
 
 #define TIME_FIX
-//#define RATE_LIMIT
 
 #define GTIME_MINFRAME	(GAME_TICKS_PER_SEC/80)
 

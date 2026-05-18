@@ -27,7 +27,6 @@ bool addToForce(const DROID_TEMPLATE* templ)
     memcpy(pT, templ, sizeof(DROID_TEMPLATE));
 
     // calculate power etc for this template
-    //		initTemplatePoints();
     pT->buildPoints = calcTemplateBuild(pT);
     pT->powerPoints = calcTemplatePower(pT);
 
@@ -182,8 +181,6 @@ bool loadForce(char* name)
   while (Force.pMembers)													// clear current force
     removeFromForce(0);
 
-  //	DBERROR(("tem %d   :   mem %d",Force.pForceTemplates ,	Force.pMembers));
-
   Force.pForceTemplates = nullptr;
   Force.pMembers = nullptr;
 
@@ -202,50 +199,6 @@ bool loadForce(char* name)
     return false;
   }
 
-#if 0
-	// old method
-	for(tcount;tcount!=0;tcount--)											// get templates
-	{
-		psTempl = malloc(sizeof(DROID_TEMPLATE));
-		if (psTempl == NULL)	//!HEAP_ALLOC(psTemplateHeap, &psTempl))
-		{
-			Fatal("Couldn't allocate template for {}", fileName);
-			return false;
-		}
-		if (fread(psTempl, sizeof(DROID_TEMPLATE), 1, pFileHandle) != 1)	// read in a template.		
-		{
-			Fatal("read failed for {}", fileName);
-			fclose(pFileHandle);
-			return false;
-		}
-		psTempl->pName = (CHAR*)&psTempl->aName;
-		fgetc(pFileHandle);													// remove the template separator in the force file.	
-		psTempl->psNext = Force.pForceTemplates;
-		Force.pForceTemplates=psTempl;
-	}
-	for(fcount;fcount!=0;fcount--)											// get forces.
-	{
-		if (fread(&ref, sizeof(ref), 1, pFileHandle) != 1)					// read in a template ref code.
-		{
-			Fatal("read failed for {}", fileName);
-			fclose(pFileHandle);
-			return false;
-		}
-		
-		for( psTempl = Force.pForceTemplates;								// find relevant template
-			 psTempl && (psTempl->ref != ref);
-			 psTempl = psTempl->psNext); 
-	
-		if(!psTempl)
-		{
-			Fatal("failed to load. invalid file.");
-			fclose(pFileHandle);
-			return false;
-		}
-
-		addToForce(psTempl);												// add it to the force.
-	}
-#else
   // new method.
   for (fcount; fcount != 0; fcount--)											// get forces.
   {
@@ -260,7 +213,6 @@ bool loadForce(char* name)
     if (psTempl)
       addToForce(psTempl);												// add it to the force.
   }
-#endif
 
   if (fclose(pFileHandle) != 0)
   {

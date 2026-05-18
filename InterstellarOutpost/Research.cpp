@@ -28,7 +28,6 @@ uint32_t numResearch;
 RESEARCH* psCBLastResearch;
 
 //research is now loaded per campaign - this hopefully is the max there will be in any one campaign!
-//changing above a uint8_t size will require changes throughout research - put the designers off if you can!
 //new levels required for Patch
 #define MAX_RESEARCH        (450)
 
@@ -120,17 +119,13 @@ bool researchInitVars(void)
   numResearch = 0;
 
   //and deal with all the other arrays for research
-  //needs to be UWORD sized for the Patches
   pResearchPR = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_PR));
-  //pResearchPR = (uint8_t *) malloc(sizeof(uint8_t) * MAX_RESEARCH_PR);
   if (pResearchPR == nullptr)
   {
     Fatal("Research Stats - Out of memory");
     return false;
   }
-  //needs to be UWORD sized for the Patches
   memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(uint16_t)));
-  //memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(uint8_t)));
 
   pResearchStructPR = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_PR));
   if (pResearchStructPR == nullptr)
@@ -189,7 +184,6 @@ bool researchInitVars(void)
   memset(pResearchArteRep, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
 
   for (i = 0; i < MAX_PLAYERS; i++)
-    //asPlayerResList[i] = NULL;
     bSelfRepair[i] = false;
 
   return true;
@@ -210,7 +204,6 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
   researchCount = numCR((uint8_t*)pResearchData, bufferSize);
 
   numResearch = researchCount;
-  //ASSERT_TEXT((numResearch) < REF_RANGE, "Too many ResearchStats!!"));
   ASSERT_TEXT((numResearch) <= MAX_RESEARCH, "Too many ResearchStats!! - max allowed %d", MAX_RESEARCH);
 
   //init all the counts
@@ -253,47 +246,6 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
 
     //subGroup value now holds which category the research comes under for yet another icon!
     // store subgroup. may differ from tech level at some point?
-    /*if(strcmp(ResearchName,"Sub Group One") == 0)
-    {
-      pResearch->subGroup	= 1;
-    }
-    else if(strcmp(ResearchName,"Sub Group Two") == 0)
-    {
-      pResearch->subGroup	= 2;
-    }
-    else if(strcmp(ResearchName,"Sub Group Three") == 0)
-    {
-      pResearch->subGroup	= 3;
-    }
-    // now support for future 'add on packs' (hey I can be hopeful).
-    else if(strcmp(ResearchName,"Sub Group Four") == 0)
-    {
-      pResearch->subGroup	= 4;
-    }
-    else if(strcmp(ResearchName,"Sub Group Five") == 0)
-    {
-      pResearch->subGroup	= 5;
-    }
-    else if(strcmp(ResearchName,"Sub Group Six") == 0)
-    {
-      pResearch->subGroup	= 6;
-    }
-    else if(strcmp(ResearchName,"Sub Group Seven") == 0)
-    {
-      pResearch->subGroup	= 7;
-    }
-    else if(strcmp(ResearchName,"Sub Group Eight") == 0)
-    {
-      pResearch->subGroup	= 8;
-    }
-    else if(strcmp(ResearchName,"Sub Group Nine") == 0)
-    {
-      pResearch->subGroup	= 9;
-    }
-    else
-    {
-      DBERROR(("Unknown Research Subgroup."));
-    }*/
     if (strcmp(ResearchName, "0"))
     {
       pResearch->subGroup = setIconID(ResearchName, pResearch->pName);
@@ -343,7 +295,6 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
 
     //check the tech code is valid
     if (techCode > 1)
-    //if (pResearch->techCode != TC_MAJOR && pResearch->techCode != TC_MINOR)
     {
       Fatal("Invalid tech code for research topic - {} ", getResearchName(pResearch));
       return false;
@@ -432,7 +383,6 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pRedArtefacts = pResearchArteRed + numResearchArteRed;
-      //pResearchArteRed += pResearch->numRedArtefacts;
       //keep track on how many are being allocated
       numResearchArteRed = static_cast<uint8_t>(numResearchArteRed + pResearch->numRedArtefacts);
     }
@@ -474,7 +424,6 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pFunctionList = pResearchFunc + numResearchFunc;
-      //pResearchFunc += pResearch->numFunctions;
       //keep track on how many are being allocated
       numResearchFunc = static_cast<uint8_t>(numResearchFunc + pResearch->numFunctions);
     }
@@ -489,7 +438,6 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pPRList = pResearchPR + numResearchPR;
-      //pResearchPR += pResearch->numPRRequired;
       //keep track on how many are being allocated
       numResearchPR = static_cast<uint16_t>(numResearchPR + pResearch->numPRRequired);
     }
@@ -519,20 +467,12 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pRedStructs = pResearchStructRed + numResearchStructRed;
-      //pResearchStructRed += pResearch->numRedStructs;
       //keep track on how many are being allocated
       numResearchStructRed = static_cast<uint8_t>(numResearchStructRed + pResearch->numRedStructs);
     }
     //results
     if (pResearch->numStructResults > 0)
     {
-      /*pResearch->pStructureResults = (UDWORD *) malloc(pResearch->
-        numStructResults*sizeof(UDWORD));
-      if (pResearch->pStructureResults == NULL)
-      {
-        DBERROR(("Out of memory assigning research structures - results"));
-        return FALSE;
-      }*/
       if (numResearchStructRes >= MAX_RESEARCH_STRUCT_RES)
       {
         Fatal("Out of memory assigning research structures - results");
@@ -540,7 +480,6 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pStructureResults = pResearchStructRes + numResearchStructRes;
-      //pResearchStructRes += pResearch->numStructResults;
       //keep track on how many are being allocated
       numResearchStructRes = static_cast<uint8_t>(numResearchStructRes + pResearch->numStructResults);
     }
@@ -563,22 +502,10 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
     //increment the list to the start of the next storage block
     pResearch++;
   }
-  //	free(pStartResearchData);
 
   //Do this in initResearch now since there is a Max Research
   //now we know how many research topics there are we can create the 
   //PLAYER_RESEARCH arrays
-  /*for (i=0; i < MAX_PLAYERS; i++)
-  {
-    asPlayerResList[i] = (PLAYER_RESEARCH*)malloc(numResearch * 
-      sizeof(PLAYER_RESEARCH));
-    if (asPlayerResList[i] == NULL)
-    {
-      DBERROR(("Out of memory assigning Player_Research"));
-      return FALSE;
-    }
-    memset(asPlayerResList[i], 0, (numResearch * sizeof(PLAYER_RESEARCH)));
-  }*/
 
   return true;
 }
@@ -588,7 +515,6 @@ bool loadResearchPR(const char* pPRData, uint32_t bufferSize)
 {
   uint32_t NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], PRName[MAX_NAME_SIZE];
-  //uint8_t				incR, incPR;
   uint16_t incR, incPR;
   RESEARCH* pResearch = asResearch,* pPRResearch = asResearch;
   bool recFound;
@@ -660,7 +586,6 @@ bool loadResearchPR(const char* pPRData, uint32_t bufferSize)
     //increment the pointer to the start of the next record
     pPRData = strchr(pPRData, '\n') + 1;
   }
-  //	free(pStartPRData);
   return true;
 }
 
@@ -788,7 +713,6 @@ bool loadResearchArtefacts(const char* pArteData, uint32_t bufferSize, uint32_t 
     //increment the pointer to the start of the next record
     pArteData = strchr(pArteData, '\n') + 1;
   }
-  //	free(pStartArteData);
   return true;
 }
 
@@ -917,7 +841,6 @@ bool loadResearchStructures(const char* pStructData, uint32_t bufferSize, uint32
     //increment the pointer to the start of the next record
     pStructData = strchr(pStructData, '\n') + 1;
   }
-  //	free(pStartStructData);
   return true;
 }
 
@@ -1002,7 +925,6 @@ bool loadResearchFunctions(const char* pFunctionData, uint32_t bufferSize)
     //increment the pointer to the start of the next record
     pFunctionData = strchr(pFunctionData, '\n') + 1;
   }
-  //	free(pStartFunctionData);
   return true;
 }
 
@@ -1021,23 +943,17 @@ the 'possible' flag set.
 There can only be 'limit' number of entries
 'topic' is the currently researched topic
 */
-//needs to be UWORD sized for Patches
-//uint8_t fillResearchList(uint8_t *plist, UDWORD playerID, UWORD topic, UWORD limit)
 
 // NOTE by AJL may 99 - skirmish now has it's own version of this, skTopicAvail.
 
 uint16_t fillResearchList(uint16_t* plist, uint32_t playerID, uint16_t topic, uint16_t limit)
 {
-  //uint8_t				inc, count=0;
   uint16_t inc, count = 0;
   uint32_t incPR, incS;
   PLAYER_RESEARCH* pPlayerRes = asPlayerResList[playerID];
   bool bPRFound, bStructFound;
 
-  //needs to be UWORD sized for Patches
   ASSERT_TEXT(numResearch < UINT16_MAX, "fillResearchList: only using a UWORD for storage - need more!");
-  //ASSERT_TEXT(numResearch < UBYTE_MAX, 
-  //	"fillResearchList: only using a uint8_t for storage - need more!"));
   for (inc = 0; inc < numResearch; inc++)
   {
     //if the inc matches the 'topic' - automatically add to the list
@@ -1081,7 +997,6 @@ uint16_t fillResearchList(uint16_t* plist, uint32_t playerID, uint16_t topic, ui
       //check for structure effects
       bStructFound = true;
       for (incS = 0; incS < asResearch[inc].numStructures; incS++)
-        //if (!checkStructureStatus(asStructureStats + asResearch[inc].
         //	pStructList[incS], playerID, SS_BUILT))
         if (!checkSpecificStructExists(asResearch[inc].pStructList[incS], playerID))
         {
@@ -1188,13 +1103,6 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
 
           //search the list of players structures for a Factory
           for (STRUCTURE* psCurr : apsStructLists[player])
-            /*if (psCurr->pStructureType->type == REF_FACTORY ||
-              psCurr->pStructureType->type == REF_CYBORG_FACTORY ||
-              psCurr->pStructureType->type == REF_VTOL_FACTORY)
-            {
-              //upgrade the Output
-              productionUpgrade(pFunction, psCurr);
-            }*/
             if ((psCurr->pStructureType->type == REF_FACTORY && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->factory) || (psCurr->pStructureType->type
               == REF_CYBORG_FACTORY && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->cyborgFactory) || (psCurr->pStructureType->type == REF_VTOL_FACTORY
               && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->vtolFactory))
@@ -1202,15 +1110,6 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
               structureProductionUpgrade(psCurr);
 
           //set the function upgrade flag for future factories being built
-          /*for (upgrade = 0; upgrade < numProductionUpgrades; upgrade++)
-          {
-            if (apProductionUpgrades[player][upgrade].functionInc == pFunction->
-              ref - REF_FUNCTION_START)
-            {
-              apProductionUpgrades[player][upgrade].available = TRUE;
-              break;
-            }
-          }*/
           //and the mission structures
           for (STRUCTURE* psCurr : mission.apsStructLists[player])
             if ((psCurr->pStructureType->type == REF_FACTORY && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->factory) || (psCurr->pStructureType->type
@@ -1229,18 +1128,8 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
           for (STRUCTURE* psCurr : apsStructLists[player])
             if (psCurr->pStructureType->type == REF_RESEARCH)
               //upgrade the research points
-              //researchUpgrade(pFunction, psCurr);
               structureResearchUpgrade(psCurr);
           //set the function upgrade flag for future factories being built
-          /*for (upgrade = 0; upgrade < numResearchUpgrades; upgrade++)
-          {
-            if (apResearchUpgrades[player][upgrade].functionInc == pFunction->
-              ref - REF_FUNCTION_START)
-            {
-              apResearchUpgrades[player][upgrade].available = TRUE;
-              break;
-            }
-          }*/
           //and the mission structures
           for (STRUCTURE* psCurr : mission.apsStructLists[player])
             if (psCurr->pStructureType->type == REF_RESEARCH)
@@ -1550,7 +1439,6 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
         memset(asPlayerResList[i], 0, (MAX_RESEARCH * sizeof(PLAYER_RESEARCH)));
 
       //and init all the other arrays used
-      //needs to be UWORD sized for the Patches
       memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(uint16_t)));
       memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(uint16_t)));
       memset(pResearchFunc, 0, (MAX_RESEARCH_FUNC * sizeof(FUNCTION*)));
@@ -1680,7 +1568,6 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
         psResFac->psSubject = nullptr;
 
         //set the researched flag - only set the flag to cancelled if it got past the accruePower stage
-        //pPlayerRes->researched = CANCELLED_RESEARCH;
       }
     }
 
@@ -2046,14 +1933,10 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
                   psTemplates->asParts[oldType] = newCompInc;
                 break;
               //case COMP_PROGRAM:
-              //	for (inc=0; inc < psTemplates->numProgs; inc++)
               //	{
-              //		if (psTemplates->asProgs[inc] == oldCompInc)
               //		{
-              //			psTemplates->asProgs[inc] = newCompInc;
               //		}
               //	}
-              //	break;
               case COMP_WEAPON:
                 for (inc = 0; inc < psTemplates->numWeaps; inc++)
                   if (psTemplates->asWeaps[inc] == oldCompInc)
@@ -2069,48 +1952,6 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
           replaceStructureComponent(mission.apsStructLists[player], oldType, oldCompInc, newCompInc, player);
 
           //check thru the structures
-          /*for (psStructure = apsStructLists[player]; psStructure != NULL; psStructure = 
-            psStructure->psNext)
-          {
-            switch (oldType)
-            {
-              case COMP_ECM:
-                if (psStructure->pStructureType->pECM == (asECMStats + oldCompInc))
-                {
-                  psStructure->ecmPower = (UWORD)(asECMStats + newCompInc)->power;
-                }
-                break;
-              case COMP_SENSOR:
-                if (psStructure->pStructureType->pSensor == (asSensorStats + oldCompInc))
-                {
-                  //psStructure->sensorPower = (asSensorStats + newCompInc)->power;
-                  psStructure->sensorPower = (UWORD)sensorPower(asSensorStats + 
-                    newCompInc,player);
-                  //psStructure->sensorRange = (asSensorStats + newCompInc)->range;
-                  psStructure->sensorRange = (UWORD)sensorRange(asSensorStats + 
-                    newCompInc,player);
-                }
-                break;
-              case COMP_WEAPON:
-                //for (inc=0; inc < psStructure->numWeaps; inc++)
-                        //can only be one weapon now
-                        if (psStructure->asWeaps[0].nStat > 0)
-                {
-                  //if (psStructure->asWeaps[inc].nStat == oldCompInc)
-                  //{
-                  //	psStructure->asWeaps[inc].nStat = newCompInc;
-                  //}
-                  if (psStructure->asWeaps[0].nStat == oldCompInc)
-                  {
-                    psStructure->asWeaps[0].nStat = newCompInc;
-                  }
-                }
-                break;
-              default:
-                //ignore all other component types
-                break;
-            }
-          }*/
         }
 
         /*Looks through all the currently allocated stats to check the name is not 
@@ -2200,18 +2041,11 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
             researchResult(rewardID, rewardPlayer, true);
             if (rewardPlayer == selectedPlayer)
             {
-              //addConsoleMessage(strresGetString(psStringRes,STR_GAM_RESREWARD), DEFAULT_JUSTIFY);
               //name the actual reward
-              //addConsoleMessage(asResearch[rewardID].pName, DEFAULT_JUSTIFY);
               CONPRINTF(ConsoleString,
                         (ConsoleString,"%s :- %s", strresGetString(psStringRes,STR_GAM_RESREWARD), getName(asResearch[rewardID].pName)));
             }
           }
-          /* Not worth mentioning if nothing useful to gain?
-            if (rewardPlayer == selectedPlayer)
-          {
-            addConsoleMessage(strresGetString(psStringRes,STR_GAM_RESREWARD), DEFAULT_JUSTIFY);
-          }*/
         }
 
 #define	getResearchName(res) (res.pName)
@@ -2375,20 +2209,13 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
               case COMP_SENSOR:
                 if (psStructure->pStructureType->pSensor == (&asSensorStats[oldCompInc]))
                 {
-                  //psStructure->sensorPower = (asSensorStats + newCompInc)->power;
                   psStructure->sensorPower = static_cast<uint16_t>(sensorPower(&asSensorStats[newCompInc], player));
-                  //psStructure->sensorRange = (asSensorStats + newCompInc)->range;
                   psStructure->sensorRange = static_cast<uint16_t>(sensorRange(&asSensorStats[newCompInc], player));
                 }
                 break;
               case COMP_WEAPON:
-                //for (inc=0; inc < psStructure->numWeaps; inc++)
                 //can only be one weapon now
                 if (psStructure->asWeaps[0].nStat > 0)
-                  /*if (psStructure->asWeaps[inc].nStat == oldCompInc)
-                  {
-                    psStructure->asWeaps[inc].nStat = newCompInc;
-                  }*/
                     if (psStructure->asWeaps[0].nStat == oldCompInc)
                       psStructure->asWeaps[0].nStat = newCompInc;
                   break;
@@ -2414,23 +2241,10 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
                         if (psDroid->asBits[oldType].nStat == oldCompInc)
                           psDroid->asBits[oldType].nStat = static_cast<uint8_t>(newCompInc);
                         break;
-                      /*case COMP_PROGRAM:
-                        for (inc=0; inc < psDroid->numProgs; inc++)
-                        {
-                          if ((psDroid->asProgs[inc].psStats->ref - REF_PROGRAM_START) == 
-                            oldCompInc)
-                          {
-                            psDroid->asProgs[inc].psStats = (asProgramStats + newCompInc);
-                          }
-                        }
-                        break;*/
                     case COMP_WEAPON:
                       //can only be one weapon now
-                      //for (inc=0; inc < psDroid->numWeaps; inc++)
                       if (psDroid->asWeaps[0].nStat > 0)
-                        //if (psDroid->asWeaps[inc].nStat == oldCompInc)
                         if (psDroid->asWeaps[0].nStat == oldCompInc)
-                          //psDroid->asWeaps[inc].nStat = newCompInc;
                           psDroid->asWeaps[0].nStat = newCompInc;
                       break;
                     default:

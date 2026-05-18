@@ -216,7 +216,6 @@ void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
         /* now see if a drag has started */
         if ((aMouseState[dragKey] == KEY_PRESSED || aMouseState[dragKey] == KEY_DOWN) && (std::abs(dragX - mouseXPos) > DRAG_THRESHOLD ||
           std::abs(dragY - mouseYPos) > DRAG_THRESHOLD))
-          //		DBPRINTF(("dragging\n"));
           aMouseState[dragKey] = KEY_DRAG;
       }
       break;

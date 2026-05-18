@@ -18,9 +18,6 @@
 #include "Stats.h"
 #include "Visibility.h"
 
-/* Initialize the mechanics system */
-//extern BOOL mechInitialize(void);
-
 /* Shutdown the mechanics system */
 bool mechShutdown(void);
 
