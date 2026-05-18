@@ -1,12 +1,8 @@
 #include "pch.h"
-#include "ivisdef.h"
 #include "bug.h"
-#include "ivispatch.h"
-#include "rendmode.h"
 #include "tex.h"
-#include "Renderer.h"
 
-static void texInitPage(iTexPage* psPage, const char* filename, iBool bResource)
+static void texInitPage(iTexPage *psPage, const char *filename, iBool bResource)
 {
   strcpy(psPage->name, filename);
   psPage->bResource = bResource;
@@ -15,31 +11,22 @@ static void texInitPage(iTexPage* psPage, const char* filename, iBool bResource)
   psPage->height = 0;
 }
 
-static int texFindPage(const char* filename)
+static int texFindPage(const char *filename)
 {
-  for (int i = 0; i < _TEX_INDEX; i++)
-    if (_stricmp(filename, _TEX_PAGE[i].name) == 0)
-      return i;
+  for (int i = 0; i < _TEX_INDEX; i++) { if (_stricmp(filename, _TEX_PAGE[i].name) == 0) return i; }
 
   return -1;
 }
 
-//*************************************************************************
-
 iTexPage _TEX_PAGE[iV_TEX_MAX];
-
-//*************************************************************************
 
 int _TEX_INDEX;
 
 //*************************************************************************
 
-int pie_FindTexturePage(const char* filename)
-{
-  return texFindPage(filename);
-}
+int pie_FindTexturePage(const char *filename) { return texFindPage(filename); }
 
-int pie_AddNativeTextureToTexPages(void* pTexture, uint32_t width, uint32_t height, const char* filename, int type, iBool bResource)
+int pie_AddNativeTextureToTexPages(void *pTexture, uint32_t width, uint32_t height, const char *filename, int type, iBool bResource)
 {
   int i = texFindPage(filename);
   const bool bReuse = (i >= 0);
@@ -60,11 +47,9 @@ int pie_AddNativeTextureToTexPages(void* pTexture, uint32_t width, uint32_t heig
 
   // In DX12 mode the page is held by the DX12 draw layer.
 
-  if (!bReuse)
-    _TEX_INDEX++;
+  if (!bReuse) _TEX_INDEX++;
 
-  DebugTrace("pie_AddNativeTextureToTexPages: '{}' -> slot {} ({}x{}, {})\n",
-             filename, i, width, height, bReuse ? "reused" : "new");
+  DebugTrace("pie_AddNativeTextureToTexPages: '{}' -> slot {} ({}x{}, {})\n", filename, i, width, height, bReuse ? "reused" : "new");
   return i;
 }
 
@@ -101,13 +86,11 @@ bool iV_IsPower2(uint32_t Value)
 
   while (Value)
   {
-    if (Value & 1)
-      Bits++;
+    if (Value & 1) Bits++;
     Value = Value >> 1;
   }
 
-  if (Bits != 1)
-    return false;
+  if (Bits != 1) return false;
 
   return true;
 }

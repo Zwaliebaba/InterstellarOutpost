@@ -149,11 +149,11 @@ void statsInitVars(void)
     apStructTypeLists[i] = nullptr;
 
   //initialise the upgrade structures
-  memset(asWeaponUpgrade, 0, MAX_PLAYERS * NUM_WEAPON_SUBCLASS * sizeof(WEAPON_UPGRADE));
-  memset(asSensorUpgrade, 0, MAX_PLAYERS * sizeof(SENSOR_UPGRADE));
-  memset(asECMUpgrade, 0, MAX_PLAYERS * sizeof(ECM_UPGRADE));
-  memset(asRepairUpgrade, 0, MAX_PLAYERS * sizeof(REPAIR_UPGRADE));
-  memset(asBodyUpgrade, 0, MAX_PLAYERS * sizeof(BODY_UPGRADE) * BODY_TYPE);
+  std::fill(&asWeaponUpgrade[0][0], &asWeaponUpgrade[0][0] + MAX_PLAYERS * NUM_WEAPON_SUBCLASS, WEAPON_UPGRADE{});
+  std::fill(std::begin(asSensorUpgrade), std::end(asSensorUpgrade), SENSOR_UPGRADE{});
+  std::fill(std::begin(asECMUpgrade), std::end(asECMUpgrade), ECM_UPGRADE{});
+  std::fill(std::begin(asRepairUpgrade), std::end(asRepairUpgrade), REPAIR_UPGRADE{});
+  std::fill(&asBodyUpgrade[0][0], &asBodyUpgrade[0][0] + MAX_PLAYERS * BODY_TYPE, BODY_UPGRADE{});
 
   //init the max values
   maxComponentWeight = maxBodyArmour = maxBodyPower = maxBodyPoints = maxSensorRange = maxSensorPower = maxECMPower = maxConstPoints = maxRepairPoints

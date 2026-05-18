@@ -91,28 +91,20 @@ Both projects use precompiled headers.
 When adding new `.cpp` files to either project, match the existing PCH pattern unless there is a strong reason not to.
 
 ## Rendering
-### Current renderer split
-There are still multiple rendering layers in play.
-
-- **DX9 path**: the existing shipping/default path remains tied to the `Renderer` facade and legacy PIE/DX9 world rendering
-- **DX12 migration path**: built on `Neuron::Graphics::Core` plus `DX12DrawLayer`
-
-The DX12 work is not an `IRenderBackend` implementation. The old `DX12Backend` direction was abandoned. `GraphicsCore` is the migration target.
+### Current renderer
+DX12 is the active renderer for the codebase.
 
 Important files include:
 - `Neuron/GraphicsCore.*`
 - `Neuron/DX12DrawLayer.*`
 - `Neuron/Renderer.*`
 - `Neuron/Screen.*`
-- `dx12-migration.md`
 
-The migration plan in `dx12-migration.md` is authoritative for renderer work. Read it before changing rendering architecture.
+The DX9 → DX12 migration is not an active workstream for routine changes. Phase 1 is complete, DX12 is active, and agents should not describe renderer work as mid-migration or transitional unless a task explicitly calls out historical migration cleanup.
 
-### Current DX12 status
-The migration is already beyond a simple clear-screen harness.
-`dx12-migration.md` currently states that `--renderer=dx12` runs the game under DX12 with the 2D UI on the DX12 path, with continued iteration/debugging still expected.
+The DX12 path is built on `GraphicsCore` and `DX12DrawLayer`. The old `DX12Backend` / `IRenderBackend` direction is not the architecture to extend.
 
-Do not assume the renderer is either fully DX9-only or fully migrated. Check the current path and keep changes consistent with the active migration phase.
+For rendering changes, target the active DX12 path only and do not frame work as maintaining parallel DX9 and DX12 implementations unless the task explicitly requires historical investigation.
 
 ## UI and Widgets
 The widget system uses init structs that are typically zero-initialized first.

@@ -20,10 +20,11 @@ bool buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
   }
 
   /* Allocate the required memory */
-	*ppsWidget = (W_BUTTON *)malloc(sizeof(W_BUTTON));
-	if (*ppsWidget == NULL)
+  *ppsWidget = new(std::nothrow) W_BUTTON{};
+  if (*ppsWidget == nullptr)
   {
     Fatal("buttonCreate: Out of memory");
+    return false;
   }
   /* Allocate memory for the text and copy it if necessary */
   if (psInit->pText)
@@ -71,7 +72,7 @@ bool buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
 /* Free the memory used by a button */
 void buttonFree(W_BUTTON* psWidget)
 {
-	free(psWidget);
+  delete psWidget;
 }
 
 /* Initialize a button widget before it is run */

@@ -32,7 +32,12 @@ bool barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
   }
 
   /* Allocate the required memory */
-	*ppsWidget = (W_BARGRAPH *)malloc(sizeof(W_BARGRAPH));
+  *ppsWidget = new(std::nothrow) W_BARGRAPH{};
+  if (*ppsWidget == nullptr)
+  {
+    Fatal("barGraphCreate: Out of memory");
+    return false;
+  }
 
   /* Allocate the memory for the tip and copy it if necessary */
   if (psInit->pTip)
@@ -69,11 +74,11 @@ bool barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
   else
     (*ppsWidget)->display = barGraphDisplay;
 
-    (*ppsWidget)->majorCol = Color::FROM_RGBA(psInit->sCol.red, psInit->sCol.green, psInit->sCol.blue, 255);
+  (*ppsWidget)->majorCol = Color::FROM_RGBA(psInit->sCol.red, psInit->sCol.green, psInit->sCol.blue, 255);
 
   /* Set the minor colour if necessary */
   if (psInit->style & WBAR_DOUBLE)
-    (*ppsWidget)->majorCol = Color::FROM_RGBA(psInit->sMinorCol.red, psInit->sMinorCol.green, psInit->sMinorCol.blue, 255);
+    (*ppsWidget)->minorCol = Color::FROM_RGBA(psInit->sMinorCol.red, psInit->sMinorCol.green, psInit->sMinorCol.blue, 255);
 
   barGraphInitialize(*ppsWidget);
 
@@ -83,7 +88,7 @@ bool barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
 /* Free the memory used by a barGraph */
 void barGraphFree(W_BARGRAPH* psWidget)
 {
-	free(psWidget);
+  delete psWidget;
 }
 
 /* Initialize a barGraph widget before running it */
@@ -92,10 +97,8 @@ void barGraphInitialize(W_BARGRAPH* psWidget) { (void)psWidget; }
 /* Set the current size of a bar graph */
 void widgSetBarSize(W_SCREEN* psScreen, uint32_t id, uint32_t iValue)
 {
-  W_BARGRAPH* psBGraph;
-  uint32_t size;
 
-  psBGraph = (W_BARGRAPH*)widgGetFromID(psScreen, id);
+  W_BARGRAPH* psBGraph = (W_BARGRAPH*)widgGetFromID(psScreen, id);
   if (psBGraph == nullptr || psBGraph->type != WIDG_BARGRAPH)
   {
     Fatal("widgSetBarSize: Couldn't find widget from id");
@@ -107,7 +110,7 @@ void widgSetBarSize(W_SCREEN* psScreen, uint32_t id, uint32_t iValue)
   else
     psBGraph->iValue = psBGraph->iRange;
 
-  size = WBAR_SCALE * psBGraph->iValue / WBAR_SCALE;
+  uint32_t size = WBAR_SCALE * psBGraph->iValue / WBAR_SCALE;
 
   psBGraph->majorSize = static_cast<uint16_t>(size);
 }
@@ -115,17 +118,14 @@ void widgSetBarSize(W_SCREEN* psScreen, uint32_t id, uint32_t iValue)
 /* Set the current size of a minor bar on a double graph */
 void widgSetMinorBarSize(W_SCREEN* psScreen, uint32_t id, uint32_t iValue)
 {
-  W_BARGRAPH* psBGraph;
-  uint32_t size;
 
-  psBGraph = (W_BARGRAPH*)widgGetFromID(psScreen, id);
+  W_BARGRAPH* psBGraph = (W_BARGRAPH*)widgGetFromID(psScreen, id);
   if (psBGraph == nullptr || psBGraph->type != WIDG_BARGRAPH)
   {
     Fatal("widgSetBarSize: Couldn't find widget from id");
-    return;
   }
 
-  size = WBAR_SCALE * iValue / psBGraph->iRange;
+  uint32_t size = WBAR_SCALE * iValue / psBGraph->iRange;
   if (size > WBAR_SCALE)
     size = WBAR_SCALE;
 
@@ -146,10 +146,9 @@ void barGraphHiLiteLost(W_BARGRAPH* psWidget) { tipStop((WIDGET*)psWidget); }
 /* The simple bar graph display function */
 void barGraphDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  int32_t x0, y0, x1, y1;
-  W_BARGRAPH* psBGraph;
+  int32_t x0 = 0, y0 = 0, x1 = 0, y1 = 0;
 
-  psBGraph = (W_BARGRAPH*)psWidget;
+  W_BARGRAPH* psBGraph = (W_BARGRAPH*)psWidget;
 
   /* figure out which way the bar graph fills */
   switch (psBGraph->barPos)
@@ -191,10 +190,9 @@ void barGraphDisplay(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint3
 /* The double bar graph display function */
 void barGraphDisplayDouble(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  int32_t x0, y0, x1, y1, x2, y2, x3, y3;
-  W_BARGRAPH* psBGraph;
+  int32_t x0 = 0, y0 = 0, x1 = 0, y1 = 0, x2 = 0, y2 = 0, x3 = 0, y3 = 0;
 
-  psBGraph = (W_BARGRAPH*)psWidget;
+  W_BARGRAPH* psBGraph = (W_BARGRAPH*)psWidget;
 
   /* figure out which way the bar graph fills */
   switch (psBGraph->barPos)
@@ -274,12 +272,11 @@ void barGraphDisplayDouble(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset,
 /* The trough bar graph display function */
 void barGraphDisplayTrough(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_t* pColours)
 {
-  int32_t x0, y0, x1, y1;		// Position of the bar
-  int32_t tx0, ty0, tx1, ty1;	// Position of the trough
-  W_BARGRAPH* psBGraph;
+  int32_t x0 = 0, y0 = 0, x1 = 0, y1 = 0;		// Position of the bar
+  int32_t tx0 = 0, ty0 = 0, tx1 = 0, ty1 = 0;	// Position of the trough
   bool showBar = true, showTrough = true;
 
-  psBGraph = (W_BARGRAPH*)psWidget;
+  W_BARGRAPH* psBGraph = (W_BARGRAPH*)psWidget;
 
   /* figure out which way the bar graph fills */
   switch (psBGraph->barPos)

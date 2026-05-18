@@ -25,11 +25,10 @@ inline uint16_t pie_PackRGB565(uint8_t r, uint8_t g, uint8_t b)
 
 void pie_DrawImageFileID(IMAGEFILE* ImageFile, uint16_t ID, int x, int y);
 void pie_ImageFileID(const IMAGEFILE* ImageFile, uint16_t ID, int x, int y);
-void pie_ImageFileIDTile(IMAGEFILE* ImageFile, uint16_t ID, int x, int y, int x0, int y0, int Width, int Height);
+void pie_ImageFileIDTile(const IMAGEFILE* ImageFile, uint16_t ID, int x, int y, int x0, int y0, int Width, int Height);
 
 
 
-void pie_DownLoadRadar(const DWORD* buffer, uint32_t texPageID);
 void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, uint32_t Modulus, int x, int y);
 
 void pie_UploadDisplayBuffer(const char* DisplayBuffer);

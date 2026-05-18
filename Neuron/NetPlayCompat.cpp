@@ -48,7 +48,7 @@ static void PlayerCallbackBridge(NetPlayerID player, bool joined)
     else
     {
         if (player < MaxNumberOfPlayers)
-            memset(&NetPlay.players[player], 0, sizeof(PLAYER));
+        NetPlay.players[player] = {};
     }
     NetPlay.playercount = NetSystem::GetPlayerCount();
 }
@@ -61,7 +61,7 @@ bool NETinit(NETPLAY_GUID g, bool bFirstCall)
     {
         DebugTrace("NETPLAY: Init called MORNIN' \n ");
         
-        memset(&NetPlay, 0, sizeof(NETPLAY));
+        NetPlay = {};
         NetPlay.bComms = true;
         NetPlay.bEncryptAllPackets = false;
         NETsetKey(0x2fe8f810, 0xb72a5, 0x114d0, 0x2a7);
@@ -205,7 +205,7 @@ bool NETselectProtocol(LPVOID lpConnection)
 bool NETfindProtocol(bool Lob)
 {
     // Populate with a single "UDP/IP" protocol
-    memset(NetPlay.protocols, 0, sizeof(NetPlay.protocols));
+    std::fill(std::begin(NetPlay.protocols), std::end(NetPlay.protocols), PROTO{});
     strcpy(NetPlay.protocols[0].name, "UDP/IP (WinSock2)");
     return true;
 }
@@ -214,7 +214,7 @@ bool NETfindProtocol(bool Lob)
 // Game Finding
 bool NETfindGame(bool asynchronously)
 {
-    memset(NetPlay.games, 0, sizeof(NetPlay.games));
+    std::fill(std::begin(NetPlay.games), std::end(NetPlay.games), GAMESTRUCT{});
     return NetSystem::StartDiscovery();
 }
 

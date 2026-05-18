@@ -43,10 +43,11 @@ bool sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
   }
 
   /* Allocate the required memory */
-	*ppsWidget = (W_SLIDER *)malloc(sizeof(W_SLIDER));
-	if (*ppsWidget == NULL)
+  *ppsWidget = new(std::nothrow) W_SLIDER{};
+  if (*ppsWidget == nullptr)
   {
     Fatal("sliderCreate: Out of memory");
+    return false;
   }
   /* Allocate the memory for the tip and copy it if necessary */
   if (psInit->pTip)
@@ -87,7 +88,7 @@ bool sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
 /* Free the memory used by a slider */
 void sliderFree(W_SLIDER* psWidget)
 {
-	free(psWidget);
+  delete psWidget;
 }
 
 /* Initialize a slider widget before running it */

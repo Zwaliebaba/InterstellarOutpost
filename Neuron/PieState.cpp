@@ -37,8 +37,8 @@ void pie_SetDefaultStates(void)//Sets all states
 {
   //fog off
   rendStates.fogEnabled = false;// capability gate stays in PIE
-  pie_SetFogStatus(false);
-  pie_SetFogColour(0x00000000);//nicks colour
+  Renderer::SetFogEnabled(false);
+  Renderer::SetFogColor(0x00000000);
 
   // Set initial texture page to -1 (none) so that first set (usually 0) is applied
   rendStates.texPage = -1;
@@ -76,36 +76,14 @@ void pie_EnableFog(bool val)
   {
     rendStates.fogEnabled = val;
     if (val == true)
-      //			pie_SetFogColour(0x0078684f);//(nicks colour + 404040)/2
-      pie_SetFogColour(0x00B08f5f);//nicks colour
+      //			Renderer::SetFogColor(0x0078684f);//(nicks colour + 404040)/2
+      Renderer::SetFogColor(0x00B08f5f);//nicks colour
     else
-      pie_SetFogColour(0x00000000);//clear background to black
+      Renderer::SetFogColor(0x00000000);//clear background to black
   }
 }
 
 bool pie_GetFogEnabled(void) { return rendStates.fogEnabled; }
-
-//***************************************************************************
-//
-// pie_SetFogStatus(BOOL val)
-//
-// Toggle fog on and off for rendering objects inside or outside the 3D world.
-// Forwards to Renderer::SetFogEnabled after applying the PIE capability gate.
-//
-//***************************************************************************
-
-void pie_SetFogStatus(bool val)
-{
-  if (!rendStates.fogEnabled)
-    val = false;
-  Renderer::SetFogEnabled(val);
-}
-
-bool pie_GetFogStatus(void) { return Renderer::IsFogEnabled(); }
-
-void pie_SetFogColour(uint32_t colour) { Renderer::SetFogColor(colour); }
-
-uint32_t pie_GetFogColour(void) { return Renderer::GetFogColor(); }
 
 void pie_SetTexturePage(int32_t num)
 {
@@ -149,13 +127,6 @@ void pie_SetColour(uint32_t colour)
 // get the constant colour used in text and flat render modes
 
 uint32_t pie_GetColour(void) { return rendStates.colour; }
-
-uint16_t presentMouseID;
-
-void pie_SetMouse(IMAGEFILE* psImageFile, uint16_t ImageID)
-{
-  presentMouseID = ImageID;
-}
 
 //=============================================================================
 // Blend Mode API

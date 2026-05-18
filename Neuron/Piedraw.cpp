@@ -1,30 +1,16 @@
 #include "pch.h"
 #include "DX12DrawLayer.h"
-#include "imd.h"
 #include "ivisdef.h"
-#include "pieclip.h"
 #include "piedef.h"
 #include "piefunc.h"
 #include "Transform.h"
 #include "pieState.h"
 #include "rendmode.h"
 #include "Renderer.h"
-#include "tex.h"
 
 #include <vector>
 
 #define MIST
-
-/* D3DVAL macro for DX9 compatibility */
-#define D3DVAL(x) ((float)(x))
-
-static PIEPIXEL scrPoints[pie_MAX_POINTS];
-static PIEVERTEX pieVrts[pie_MAX_POLY_VERTS];
-static PIEVERTEX clippedVrts[pie_MAX_POLY_VERTS];
-static iVertex imdVrts[pie_MAX_POLY_VERTS];
-static int32_t pieCount = 0;
-static int32_t tileCount = 0;
-static int32_t polyCount = 0;
 
 
 /*
@@ -77,18 +63,11 @@ void SetBSPCameraPos(int32_t x, int32_t y, int32_t z)
 
 void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32_t spec, int pieFlag, int pieFlagData)
 {
-  int32 tempY;
-
   int i, n;
-  iVector* pVertices;
-  PIEPIXEL* pPixels;
   iIMDPoly* pPolys;
-  PIEPOLY piePoly;
   VERTEXID* index;
   PIELIGHT colour, specular;
   uint8_t alpha;
-
-  pieCount++;
 
   // Fix for transparent buildings and features!! */
   if ((pieFlag & pie_TRANSLUCENT) && (pieFlagData > 220))
@@ -121,7 +100,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
   /* Set tranlucency */
   if (pieFlag & pie_ADDITIVE)//Assume also translucent
   {
-    pie_SetFogStatus(false);
+    Renderer::SetFogEnabled(false);
     pie_SetBlendMode(BlendMode::Additive);
     alpha = 255 - specular.byte.a;
     alpha = pie_ByteScale(alpha, static_cast<uint8_t>(pieFlagData));//scale transparency by fog value
@@ -134,7 +113,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
   }
   else if (pieFlag & pie_TRANSLUCENT)
   {
-    pie_SetFogStatus(false);
+    Renderer::SetFogEnabled(false);
     pie_SetBlendMode(BlendMode::Alpha);
     alpha = 255 - specular.byte.a;
     alpha = pie_ByteScale(alpha, static_cast<uint8_t>(pieFlagData));//scale transparency by fog value
@@ -146,10 +125,10 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
   {
     if (pieFlag & pie_BUTTON)
     {
-      pie_SetFogStatus(false);
+      Renderer::SetFogEnabled(false);
     }
     else
-      pie_SetFogStatus(true);
+      Renderer::SetFogEnabled(pie_GetFogEnabled());
     pie_SetBlendMode(BlendMode::Opaque);
     //if hardware fog then alpha is set else unused in decal mode
     //colour.byte.a = MAX_UB_LIGHT;
@@ -249,9 +228,6 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
 
 void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
 {
-  /* Set transparent color to be 0 red, 0 green, 0 blue, 0 alpha */
-  polyCount++;
-
   // (DX12) Route 2D image blits through the DX12 draw layer.
   DX12DrawLayer::DrawImageRegion(image->texPage, image->tu, image->tv, image->tw, image->th,
                                  static_cast<float>(dest->x), static_cast<float>(dest->y),
@@ -272,37 +248,10 @@ void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
 
 void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style)
 {
-  /* Set transparent color to be 0 red, 0 green, 0 blue, 0 alpha */
-  polyCount++;
-
   // (DX12) Drawn upright for now (matching the 270-rotated text path).
   DX12DrawLayer::DrawImageRegion(image->texPage, image->tu, image->tv, image->tw, image->th,
                                  static_cast<float>(dest->x), static_cast<float>(dest->y),
                                  static_cast<float>(dest->x + dest->h),
                                  static_cast<float>(dest->y + dest->w),
                                  pie_GetColour(), DX12DrawLayer::BlendMode::Alpha);
-}
-
-
-// No-op: this ivis-style triangle path has no GPU draw; terrain (its only
-// caller) renders through the GPU world path. Kept as a stub for its callers.
-void pie_DrawTriangle(iVertex* pv, uint32_t renderFlags, iPoint* offset)
-{
-  (void)pv;
-  (void)renderFlags;
-  (void)offset;
-}
-
-
-void pie_GetResetCounts(int32_t* pPieCount, int32_t* pTileCount, int32_t* pPolyCount, int32_t* pStateCount)
-{
-  *pPieCount = pieCount;
-  *pTileCount = tileCount;
-  *pPolyCount = polyCount;
-  *pStateCount = pieStateCount;
-
-  pieCount = 0;
-  tileCount = 0;
-  polyCount = 0;
-  pieStateCount = 0;
 }

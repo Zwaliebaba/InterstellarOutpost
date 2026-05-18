@@ -67,7 +67,7 @@ int32_t morgueEnd;
 
 void initMorgue(void)
 {
-  memset(asMorgue, 0, sizeof(asMorgue));
+  std::fill(std::begin(asMorgue), std::end(asMorgue), MORGUE{});
   morgueEnd = 0;
 }
 
@@ -75,7 +75,7 @@ void embalm(BASE_OBJECT* psDead)
 {
   MORGUE* psSlot = asMorgue + morgueEnd;
 
-  memset(psSlot, 0, sizeof(MORGUE));
+  *psSlot = {};
 
   psSlot->pMem = psDead;
   psSlot->type = psDead->type;

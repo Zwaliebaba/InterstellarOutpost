@@ -28,7 +28,7 @@ static INTERP_VAL* asBasePointers[MAX_BASEPOINTER];
 bool scrvInitialize(void)
 {
   psContextStore = nullptr;
-  memset(asBasePointers, 0, sizeof(asBasePointers));
+  std::fill(std::begin(asBasePointers), std::end(asBasePointers), nullptr);
 
   return true;
 }
@@ -59,7 +59,7 @@ void scrvReset(void)
   }
 
   psContextStore = nullptr;
-  memset(asBasePointers, 0, sizeof(asBasePointers));
+  std::fill(std::begin(asBasePointers), std::end(asBasePointers), nullptr);
 }
 
 // Add a new context to the list

@@ -184,9 +184,9 @@ bool Initialize()
     X3DAudioInitialize(channelMask, X3DAUDIO_SPEED_OF_SOUND, g_x3dInstance);
     
     // Initialize arrays
-    memset(g_tracks, 0, sizeof(g_tracks));
-    memset(g_voices, 0, sizeof(g_voices));
-    memset(g_voiceCallbacks, 0, sizeof(g_voiceCallbacks));
+    std::fill(std::begin(g_tracks), std::end(g_tracks), AudioTrack{});
+    std::fill(std::begin(g_voices), std::end(g_voices), AudioVoice{});
+    std::fill(std::begin(g_voiceCallbacks), std::end(g_voiceCallbacks), nullptr);
     
     // Initialize listener
     g_listener.Position = { 0, 0, 0 };
@@ -281,7 +281,7 @@ AudioTrackID LoadTrack(const uint8_t* pWavData, uint32_t wavSize)
     
     // Parse WAV
     AudioTrack& track = g_tracks[id];
-    memset(&track, 0, sizeof(AudioTrack));
+    track = {};
     
     if (!ParseWAV(pWavData, wavSize, &track))
     {
@@ -361,7 +361,7 @@ void ReleaseTrack(AudioTrackID track)
     // Now safe to free the buffer
     if (t.pData) { free(t.pData); t.pData = nullptr; }
     if (t.name) { free(t.name); t.name = nullptr; }
-    memset(&t, 0, sizeof(AudioTrack));
+    t = {};
     g_numTracks--;
 }
 

@@ -440,7 +440,7 @@ void displayTerrain(void)
   camera.p.x = 0;
 
   /* SetUpClipping window - to below the backdrop */
-  pie_Set2DClip(xOffset, yOffset, rendSurface.width - xOffset, rendSurface.height - yOffset);
+  DX12DrawLayer::SetScissor(xOffset, yOffset, rendSurface.width - xOffset, rendSurface.height - yOffset);
 
   /* Set 3D world origins */
   Renderer::SetGeometricOffset(iV_SCREEN_WIDTH >> 1, geoOffset);
@@ -620,7 +620,7 @@ void drawTiles(iView *camera, iView *player)
           // specular alpha as "amount of vertex visible" (0 = full fog), so
           // mask the high byte to 0 explicitly even if the stored fog colour
           // already has alpha=0.
-          tileScreenInfo[i][j].specular.argb = pie_GetFogColour() & 0x00FFFFFF;
+          tileScreenInfo[i][j].specular.argb = Renderer::GetFogColor() & 0x00FFFFFF;
         }
         else
         {
@@ -1172,205 +1172,15 @@ void renderAnimComponent(COMPONENT_OBJECT *psObj)
   }
 }
 
-/*	Renders ONE terrain tile and any droids, structures, features that are on it. Sorts the objects though, so's there
-	only drawn once and drawn at the appropriate time so tles aren't drawn over them */
-void drawTexturedTile(uint32_t i, uint32_t j)
-{
-
-  iVertex p[4];
-
-  MAPTILE *psTile;
-  uint32_t topL, botL, topR, botR;
-  iPoint offset;
-
-  bool bEdgeTile = false;
-  /* Get the actual tile to render */
-  uint32_t realX = playerXTile + j;
-  uint32_t realY = playerZTile + i;
-
-  /* Get a pointer to the tile we're going to render */
-  if (realX<0 || realY<0 || realX> mapWidth - 2 || realY> mapHeight - 2)
-  {
-    psTile = &edgeTile;
-    bEdgeTile = true;
-    CLEAR_TILE_HIGHLIGHT(psTile);
-  }
-  else
-    psTile = mapTile(realX, realY);
-
-  if (!TILE_DRAW(psTile))
-    /* Bomb out if we're not supposed to draw this tile! */
-    return;
-
-  // tiles are always visible for now - john.
-  bool tileOutlined = false;
-  uint32_t tileNumber;
-  numTiles++;
-
-  if (bEdgeTile)
-    topL = botL = botR = topR = 0;
-  else
-  {
-    topL = tileScreenInfo[i + 0][j + 0].light.argb;
-    botL = tileScreenInfo[i + 1][j + 0].light.argb;
-    botR = tileScreenInfo[i + 1][j + 1].light.argb;
-    topR = tileScreenInfo[i + 0][j + 1].light.argb;
-  }
-  /* get the appropriate tile texture */
-  if (TILE_HIGHLIGHT(psTile))
-  {
-    CLEAR_TILE_HIGHLIGHT(psTile);
-    //tileNumber = psTile->texture;
-    tileNumber = FOUNDATION_TEXTURE;
-    tileOutlined = true;
-  }
-  else
-    tileNumber = psTile->texture;
-
-  pie_SetTexturePage(tileTexInfo[tileNumber & TILE_NUMMASK].texPage);
-
-  /* Check for flipped and rotated tiles */
-  flipsAndRots(tileNumber & ~TILE_NUMMASK);
-
-  if (TRI_FLIPPED(psTile))
-  {
-    /* Get the screen coordinates to render into for the texturer */
-    p[0].x = tileScreenInfo[i + 0][j + 0].sx;
-    p[0].y = tileScreenInfo[i + 0][j + 0].sy;
-    p[0].z = tileScreenInfo[i + 0][j + 0].sz;
-    p[1].x = tileScreenInfo[i + 0][j + 1].sx;
-    p[1].y = tileScreenInfo[i + 0][j + 1].sy;
-    p[1].z = tileScreenInfo[i + 0][j + 1].sz;
-    p[2].x = tileScreenInfo[i + 1][j + 0].sx;
-    p[2].y = tileScreenInfo[i + 1][j + 0].sy;
-    p[2].z = tileScreenInfo[i + 1][j + 0].sz;
-
-    /* Get the U,V values for the indexing into the texture */
-    p[0].u = psP1->x;
-    p[0].v = psP1->y;
-    p[1].u = psP2->x;
-    p[1].v = psP2->y;
-    p[2].u = psP4->x;
-    p[2].v = psP4->y;
-
-    /* Get the intensity values	for shading */
-    p[0].g = static_cast<uint8_t>(topL);
-    p[1].g = static_cast<uint8_t>(topR);
-    p[2].g = static_cast<uint8_t>(botL);
-  }
-  else
-  {
-    /* Get the screen coordinates to render into for the texturer */
-    p[0].x = tileScreenInfo[i + 0][j + 0].sx;
-    p[0].y = tileScreenInfo[i + 0][j + 0].sy;
-    p[0].z = tileScreenInfo[i + 0][j + 0].sz;
-    p[1].x = tileScreenInfo[i + 0][j + 1].sx;
-    p[1].y = tileScreenInfo[i + 0][j + 1].sy;
-    p[1].z = tileScreenInfo[i + 0][j + 1].sz;
-    p[2].x = tileScreenInfo[i + 1][j + 1].sx;
-    p[2].y = tileScreenInfo[i + 1][j + 1].sy;
-    p[2].z = tileScreenInfo[i + 1][j + 1].sz;
-
-    /* Get the U,V values for the indexing into the texture */
-    p[0].u = psP1->x;
-    p[0].v = psP1->y;
-    p[1].u = psP2->x;
-    p[1].v = psP2->y;
-    p[2].u = psP3->x;
-    p[2].v = psP3->y;
-
-    /* Get the intensity values	for shading */
-    p[0].g = static_cast<uint8_t>(topL);
-    p[1].g = static_cast<uint8_t>(topR);
-    p[2].g = static_cast<uint8_t>(botR);
-  }
-
-  uint32_t renderFlag = 0;
-
-  pie_DrawTriangle(p, renderFlag, &offset);
-
-  if (TRI_FLIPPED(psTile))
-  {
-    /* Set up the texel coordinates */
-    p[0].x = tileScreenInfo[i + 0][j + 1].sx;
-    p[0].y = tileScreenInfo[i + 0][j + 1].sy;
-    p[0].z = tileScreenInfo[i + 0][j + 1].sz;
-    p[1].x = tileScreenInfo[i + 1][j + 1].sx;
-    p[1].y = tileScreenInfo[i + 1][j + 1].sy;
-    p[1].z = tileScreenInfo[i + 1][j + 1].sz;
-    p[2].x = tileScreenInfo[i + 1][j + 0].sx;
-    p[2].y = tileScreenInfo[i + 1][j + 0].sy;
-    p[2].z = tileScreenInfo[i + 1][j + 0].sz;
-
-    /* Set up U,V */
-    p[0].u = psP2->x;
-    p[0].v = psP2->y;
-    p[1].u = psP3->x;
-    p[1].v = psP3->y;
-    p[2].u = psP4->x;
-    p[2].v = psP4->y;
-
-    /* Set up shading vars */
-    p[0].g = static_cast<uint8_t>(topR);
-    p[1].g = static_cast<uint8_t>(botR);
-    p[2].g = static_cast<uint8_t>(botL);
-  }
-  else
-  {
-    /* Set up the texel coordinates */
-    p[0].x = tileScreenInfo[i + 0][j + 0].sx;
-    p[0].y = tileScreenInfo[i + 0][j + 0].sy;
-    p[0].z = tileScreenInfo[i + 0][j + 0].sz;
-    p[1].x = tileScreenInfo[i + 1][j + 1].sx;
-    p[1].y = tileScreenInfo[i + 1][j + 1].sy;
-    p[1].z = tileScreenInfo[i + 1][j + 1].sz;
-    p[2].x = tileScreenInfo[i + 1][j + 0].sx;
-    p[2].y = tileScreenInfo[i + 1][j + 0].sy;
-    p[2].z = tileScreenInfo[i + 1][j + 0].sz;
-
-    /* Set up U,V */
-    p[0].u = psP1->x;
-    p[0].v = psP1->y;
-    p[1].u = psP3->x;
-    p[1].v = psP3->y;
-    p[2].u = psP4->x;
-    p[2].v = psP4->y;
-
-    /* Set up shading vars */
-    p[0].g = static_cast<uint8_t>(topL);
-    p[1].g = static_cast<uint8_t>(botR);
-    p[2].g = static_cast<uint8_t>(botL);
-  }
-
-  pie_DrawTriangle(p, renderFlag, &offset);
-  // end tile-draw
-
-  // -------------------------------------------------------------------------
-  if (terrainOutline || tileOutlined)
-  {
-    iV_Line(tileScreenInfo[i + 0][j + 0].sx, tileScreenInfo[i + 0][j + 0].sy, tileScreenInfo[i + 0][j + 1].sx,
-            tileScreenInfo[i + 0][j + 1].sy, outlineColour3D);
-    iV_Line(tileScreenInfo[i + 0][j + 1].sx, tileScreenInfo[i + 0][j + 1].sy, tileScreenInfo[i + 1][j + 1].sx,
-            tileScreenInfo[i + 1][j + 1].sy, outlineColour3D);
-    iV_Line(tileScreenInfo[i + 1][j + 1].sx, tileScreenInfo[i + 1][j + 1].sy, tileScreenInfo[i + 1][j + 0].sx,
-            tileScreenInfo[i + 1][j + 0].sy, outlineColour3D);
-    iV_Line(tileScreenInfo[i + 1][j + 0].sx, tileScreenInfo[i + 1][j + 0].sy, tileScreenInfo[i + 0][j + 0].sx,
-            tileScreenInfo[i + 0][j + 0].sy, outlineColour3D);
-  }
-}
-
 /* Draw the buildings */
 void displayStaticObjects(void)
 {
-  uint32_t test = 0;
-
   /* Go through all the players */
   for (uint32_t clan = 0; clan < MAX_PLAYERS; clan++)
   {
     /* Now go all buildings for that player */
     for (STRUCTURE *psStructure : apsStructLists[clan])
     {
-      test++;
       /* Worth rendering the structure? */
       if (clipXY(psStructure->x, psStructure->y))
         renderStructure(psStructure);
@@ -1411,11 +1221,14 @@ void displayProximityMsgs(void)
   /* Go through all the proximity Displays*/
   for (PROXIMITY_DISPLAY *psProxDisp = apsProxDisp[selectedPlayer]; psProxDisp != nullptr; psProxDisp = psProxDisp->psNext)
   {
-    if (!(VIEW_PROXIMITY *) psProxDisp->psMessage->read && psProxDisp->psMessage->pViewData)
+    if (!psProxDisp->psMessage->read && psProxDisp->psMessage->pViewData)
     {
       if (psProxDisp->type == POS_PROXDATA)
       {
         auto pViewProximity = static_cast<VIEW_PROXIMITY *>(((VIEWDATA *) psProxDisp->psMessage->pViewData)->pData);
+        if (!pViewProximity)
+          continue;
+
         x = pViewProximity->x;
         y = pViewProximity->y;
       }
@@ -1538,7 +1351,7 @@ void setViewAngle(int32_t angle) { g_player.r.x = DEG(360 + angle); }
 
 uint32_t getViewDistance(void) { return distance; }
 
-void setViewDistance(uint32_t dist) { dist = distance; }
+void setViewDistance(uint32_t dist) { distance = dist; }
 
 void renderFeature(FEATURE *psFeature)
 {
@@ -1630,13 +1443,13 @@ void renderProximityMsg(PROXIMITY_DISPLAY *psProxDisp)
   if (psProxDisp->type == POS_PROXDATA)
   {
     pViewProximity = static_cast<VIEW_PROXIMITY *>(((VIEWDATA *) psProxDisp->psMessage->pViewData)->pData);
-    if (pViewProximity)
-    {
-      msgX = pViewProximity->x;
-      msgY = pViewProximity->y;
-      /* message sits at the height specified at input*/
-      dv.y = pViewProximity->z + 64;
-    }
+    if (!pViewProximity)
+      return;
+
+    msgX = pViewProximity->x;
+    msgY = pViewProximity->y;
+    /* message sits at the height specified at input*/
+    dv.y = pViewProximity->z + 64;
   }
   else if (psProxDisp->type == POS_PROXOBJ)
   {
@@ -1979,8 +1792,8 @@ void renderStructure(STRUCTURE *psStructure)
         for (i = 0; i < psStructure->sDisplay.imd->nconnectors; i++)
         {
           Transform::Push();
-          Transform::Translate(psStructure->sDisplay.imd->connectors->x, psStructure->sDisplay.imd->connectors->z,
-                       psStructure->sDisplay.imd->connectors->y);
+          Transform::Translate(psStructure->sDisplay.imd->connectors[i].x, psStructure->sDisplay.imd->connectors[i].z,
+                               psStructure->sDisplay.imd->connectors[i].y);
           lImd = getImdFromIndex(MI_LANDING);
           pie_Draw3DShape(lImd, getStaticTimeValueRange(1024, lImd->numFrames), 0, buildingBrightness, specular, 0,
                           0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
@@ -2235,8 +2048,8 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
         for (i = 0; i < psStructure->sDisplay.imd->nconnectors; i++)
         {
           Transform::Push();
-          Transform::Translate(psStructure->sDisplay.imd->connectors->x, psStructure->sDisplay.imd->connectors->z,
-                       psStructure->sDisplay.imd->connectors->y);
+          Transform::Translate(psStructure->sDisplay.imd->connectors[i].x, psStructure->sDisplay.imd->connectors[i].z,
+                               psStructure->sDisplay.imd->connectors[i].y);
           iIMDShape* lImd = getImdFromIndex(MI_LANDING);
           pie_Draw3DShape(lImd, getStaticTimeValueRange(1024, lImd->numFrames), 0, brightness, specular, 0,
                           0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
@@ -3873,6 +3686,26 @@ void drawTerrainTile(uint32_t i, uint32_t j)//hardware only
   DX12DrawLayer::DrawWorldGeometry(tri, 6, &g_terrainModelView.m[0][0],
                                   tileTexInfo[tileNumber & TILE_NUMMASK].texPage,
                                   DX12DrawLayer::BlendMode::Opaque);
+
+  // Restore per-vertex lighting after temporary foundation highlighting so
+  // adjacent, non-highlighted tiles do not inherit bright vertices.
+  if (bOutlined && i < LAND_XGRD - 1 && j < LAND_YGRD - 1)
+  {
+    if (outlineColour3D == outlineOK3D)
+    {
+      tileScreenInfo[i + 0][j + 0].light.argb = oldColoursWord[0];
+      tileScreenInfo[i + 0][j + 1].light.argb = oldColoursWord[1];
+      tileScreenInfo[i + 1][j + 1].light.argb = oldColoursWord[2];
+      tileScreenInfo[i + 1][j + 0].light.argb = oldColoursWord[3];
+    }
+    else
+    {
+      tileScreenInfo[i + 0][j + 0].light.byte.r = oldColours[0];
+      tileScreenInfo[i + 0][j + 1].light.byte.r = oldColours[1];
+      tileScreenInfo[i + 1][j + 1].light.byte.r = oldColours[2];
+      tileScreenInfo[i + 1][j + 0].light.byte.r = oldColours[3];
+    }
+  }
 }
 
 // Render a water edge tile.
@@ -3883,18 +3716,18 @@ void drawTerrainWEdgeTile(uint32_t i, uint32_t j)
   iPoint offset;
 
   /* Get the correct tile index for the x coordinate */
-  uint32_t actualX = playerXTile + j;
+  int32_t actualX = playerXTile + static_cast<int32_t>(j);
   /* Get the correct tile index for the y coordinate */
-  uint32_t actualY = playerZTile + i;
+  int32_t actualY = playerZTile + static_cast<int32_t>(i);
 
   /* Let's just get out now if we're not supposed to draw it */
-  if (actualX<0 || actualY<0 || actualX> mapWidth - 1 || actualY> mapHeight - 1)
+  if (actualX < 0 || actualY < 0 || actualX > static_cast<int32_t>(mapWidth - 1) || actualY > static_cast<int32_t>(mapHeight - 1))
   {
     psTile = &edgeTile;
     CLEAR_TILE_HIGHLIGHT(psTile);
   }
   else
-    psTile = mapTile(actualX, actualY);
+    psTile = mapTile(static_cast<uint32_t>(actualX), static_cast<uint32_t>(actualY));
 
   /* what tile texture number is it? */
   uint32_t tileNumber = psTile->texture;
@@ -3961,15 +3794,15 @@ void drawTerrainWaterTile(uint32_t i, uint32_t j)//hardware only
   iPoint offset;
 
   /* Get the correct tile index for the x coordinate */
-  uint32_t actualX = playerXTile + j;
+  int32_t actualX = playerXTile + static_cast<int32_t>(j);
   /* Get the correct tile index for the y coordinate */
-  uint32_t actualY = playerZTile + i;
+  int32_t actualY = playerZTile + static_cast<int32_t>(i);
 
   /* Let's just get out now if we're not supposed to draw it */
-  if (actualX<0 || actualY<0 || actualX> mapWidth - 1 || actualY> mapHeight - 1)
+  if (actualX < 0 || actualY < 0 || actualX > static_cast<int32_t>(mapWidth - 1) || actualY > static_cast<int32_t>(mapHeight - 1))
     return;
 
-  MAPTILE *psTile = mapTile(actualX, actualY);
+  MAPTILE *psTile = mapTile(static_cast<uint32_t>(actualX), static_cast<uint32_t>(actualY));
 
   // If it's a water tile then draw the water
   if (TERRAIN_TYPE(psTile) == TER_WATER)
@@ -4620,5 +4453,9 @@ static void addConstructionLine(DROID *psDroid, STRUCTURE *psStructure)
   /* Only do if at least one point is on-screen */
   if ((pts[0].sx > 0 && pts[0].sx < DISP_WIDTH() && pts[0].sy > 0 && pts[0].sy < DISP_HEIGHT) ||(pts[1].sx > 0 && pts[1].sx < DISP_WIDTH() && pts[1].sy > 0 && pts[1].sy < DISP_HEIGHT) ||(pts[2].sx > 0 && pts[2].sx < DISP_WIDTH() && pts[2]
                                                                                                                                                                                                                                    .sy > 0 && pts[2].sy < DISP_HEIGHT))
-    pie_TransColouredTriangle((PIEVERTEX *) &pts, colour, trans);
+    DX12DrawLayer::DrawTriangle(
+      static_cast<float>(pts[0].sx), static_cast<float>(pts[0].sy), pts[0].specular.argb | 0xFF000000u,
+      static_cast<float>(pts[1].sx), static_cast<float>(pts[1].sy), pts[1].specular.argb | 0xFF000000u,
+      static_cast<float>(pts[2].sx), static_cast<float>(pts[2].sy), pts[2].specular.argb | 0xFF000000u,
+      DX12DrawLayer::BlendMode::Additive);
 }

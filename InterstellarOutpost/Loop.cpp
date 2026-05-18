@@ -162,7 +162,7 @@ GAMECODE gameLoop(void)
       if ((dragBox3D.status != DRAG_DRAGGING) && (wallDrag.status != DRAG_DRAGGING))
         if ((intRetVal == INT_INTERCEPT) || (radarOnScreen && CoordInRadar(mouseX(), mouseY()) && getHQExists(selectedPlayer)))
         {
-          pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);
+          Renderer::SetMouseCursor(IntImages, IMAGE_CURSOR_DEFAULT);
           frameSetCursorFromRes(IDC_DEFAULT);
           intRetVal = INT_INTERCEPT;
         }
@@ -434,22 +434,17 @@ GAMECODE gameLoop(void)
 
   DBP1(("loop: flip\n"));
 
-  pie_GetResetCounts(&loopPieCount, &loopTileCount, &loopPolyCount, &loopStateChanges);
-
   if (fogStatus & FOG_BACKGROUND)
   {
     Renderer::EndFrame();//screen clear to fog colour 3DFX
-    clearMode = ClearMode::Fog;//screen clear to fog colour D3D
     if (loopMissionState == LMS_SAVECONTINUE)
     {
       Renderer::SetFogEnabled(false);
-      clearMode = ClearMode::Black;
     }
   }
   else
   {
-    Renderer::EndFrame();//force to black 3DFX
-    clearMode = ClearMode::Black;//force to black 3DFX
+    Renderer::EndFrame();
   }
 
   // deal with the mission state

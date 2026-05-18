@@ -90,7 +90,7 @@ bool sound_InitLibrary(void)
     if (!AudioSystem::Initialize())
         return false;
     
-    memset(g_sampleMap, 0, sizeof(g_sampleMap));
+    std::fill(std::begin(g_sampleMap), std::end(g_sampleMap), SampleMapping{});
     g_numSamples = 0;
     
     AudioSystem::SetGlobalStopCallback(AudioSystemCallback);
@@ -102,7 +102,7 @@ bool sound_InitLibrary(void)
 void sound_ShutdownLibrary(void)
 {
     AudioSystem::Shutdown();
-    memset(g_sampleMap, 0, sizeof(g_sampleMap));
+    std::fill(std::begin(g_sampleMap), std::end(g_sampleMap), SampleMapping{});
     g_numSamples = 0;
     DebugTrace("sound_ShutdownLibrary: complete\n");
 }

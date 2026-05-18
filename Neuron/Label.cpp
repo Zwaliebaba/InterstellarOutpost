@@ -17,8 +17,8 @@ bool labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
   }
 
   /* Allocate the required memory */
-	*ppsWidget = (W_LABEL *)malloc(sizeof(W_LABEL));
-	if (*ppsWidget == NULL)
+  *ppsWidget = new(std::nothrow) W_LABEL{};
+  if (*ppsWidget == nullptr)
   {
     Fatal("Out of memory");
     return false;
@@ -60,7 +60,7 @@ bool labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
 /* Free the memory used by a button */
 void labelFree(W_LABEL* psWidget)
 {
-	free(psWidget);
+  delete psWidget;
 }
 
 /* label display function */

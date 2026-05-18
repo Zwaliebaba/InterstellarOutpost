@@ -33,6 +33,7 @@
 #include "inGameOp.h"
 #include "multiplay.h"
 #include "pieState.h"
+#include "Renderer.h"
 #include "pieclip.h"		// ffs am
 #include "piedef.h"
 #include "projectile.h"
@@ -781,7 +782,7 @@ void processMouseClickInput(void)
       else if (item == MT_TERRAIN && TERRAIN_TYPE(mapTile(mouseTileX,mouseTileY)) == TER_CLIFFFACE)
         item = MT_BLOCKING;
 
-      pie_SetMouse(IntImages, MPointerImageIDs[arnMPointers[item][selection] - IDC_DEST]);
+      Renderer::SetMouseCursor(IntImages, MPointerImageIDs[arnMPointers[item][selection] - IDC_DEST]);
       frameSetCursorFromRes(static_cast<WORD>(arnMPointers[item][selection]));
     }
   }
@@ -797,19 +798,19 @@ void processMouseClickInput(void)
       if (item == MT_ENEMYDROID || item == MT_ENEMYSTR || item == MT_DAMFEATURE)
       {
         //display attack cursor
-        pie_SetMouse(IntImages, IMAGE_CURSOR_ATTACK);
+        Renderer::SetMouseCursor(IntImages, IMAGE_CURSOR_ATTACK);
         frameSetCursorFromRes(IDC_ATTACK);
       }
       else
       {
         //display block cursor
-        pie_SetMouse(IntImages, IMAGE_CURSOR_NOTPOS);
+        Renderer::SetMouseCursor(IntImages, IMAGE_CURSOR_NOTPOS);
         frameSetCursorFromRes(IDC_NOTPOSSIBLE);
       }
     }
     else
     {
-      pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);
+      Renderer::SetMouseCursor(IntImages, IMAGE_CURSOR_DEFAULT);
       frameSetCursorFromRes(IDC_DEFAULT);
     }
   }

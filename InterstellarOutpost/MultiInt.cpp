@@ -29,6 +29,7 @@
 #include "Objects.h"
 #include "Screen.h"
 #include "Renderer.h"      // New unified API
+#include "DX12DrawLayer.h"
 #include "pieclip.h"
 #include "piedef.h"
 #include "Transform.h"
@@ -840,10 +841,9 @@ void startGameFind(void)
 
 static void addBlueForm(uint32_t parent, uint32_t id, const char* txt, uint32_t x, uint32_t y, uint32_t w, uint32_t h)
 {
-  W_FORMINIT sFormInit;
-  W_LABINIT sLabInit;
+  W_FORMINIT sFormInit = {};
+  W_LABINIT sLabInit = {};
 
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));				// draw options box.
   sFormInit.formID = parent;
   sFormInit.id = id;
   sFormInit.x = static_cast<uint16_t>(x);
@@ -856,7 +856,7 @@ static void addBlueForm(uint32_t parent, uint32_t id, const char* txt, uint32_t 
 
   if (strlen(txt) > 0)
   {
-    memset(&sLabInit, 0, sizeof(W_LABINIT));
+    sLabInit = {};
     sLabInit.formID = id;
     sLabInit.id = id + 1;
     sLabInit.style = WLAB_PLAIN;
@@ -2769,13 +2769,12 @@ void displayWhiteBoard(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uin
 // add whiteboard
 bool addWhiteBoard()
 {
-  W_FORMINIT sFormInit;
+  W_FORMINIT sFormInit = {};
 
   // clear whiteboard
   memset(&whiteBoard, 0, sizeof(whiteBoard));
   widgCreateScreen(&psWhiteScreen);
   widgSetTipFont(psWhiteScreen, WFont);
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));		//Connection Settings
   sFormInit.formID = 0;
   sFormInit.id = 999;
   sFormInit.style = WFORM_PLAIN;
@@ -3235,7 +3234,7 @@ void displayForceDroid(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uin
   Renderer::DrawFilledBox(tlx, tly, brx, bry, 0x006067a0);
   Renderer::DrawFilledBox(tlx + 1, tly + 1, brx - 1, bry - 1, 0x002f3050);
 
-    pie_Set2DClip(static_cast<uint16_t>(tlx + 1), static_cast<uint16_t>(tly + 1), static_cast<uint16_t>(brx - 1), static_cast<uint16_t>(bry - 1));
+    DX12DrawLayer::SetScissor(static_cast<uint16_t>(tlx + 1), static_cast<uint16_t>(tly + 1), static_cast<uint16_t>(brx - 1), static_cast<uint16_t>(bry - 1));
 
   Renderer::SetGeometricOffset(x, y);
   Rotation.x = -20;
@@ -3248,5 +3247,5 @@ void displayForceDroid(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uin
   if (Force.pMembers)
     displayComponentButtonTemplate(Force.pMembers->pTempl, &Rotation, &Position,true, 2 * DROID_BUT_SCALE);
 
-    pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
+    DX12DrawLayer::SetScissor(CLIP_BORDER, CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
 }

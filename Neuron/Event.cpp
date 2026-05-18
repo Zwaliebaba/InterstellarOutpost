@@ -243,8 +243,8 @@ bool eventInitValueFuncs(int32_t maxType)
     return false;
   }
 
-  memset(asCreateFuncs, 0, sizeof(VAL_CREATE_FUNC) * maxType);
-  memset(asReleaseFuncs, 0, sizeof(VAL_RELEASE_FUNC) * maxType);
+  std::fill_n(asCreateFuncs, maxType, nullptr);
+  std::fill_n(asReleaseFuncs, maxType, nullptr);
   numFuncs = maxType;
 
   return true;
