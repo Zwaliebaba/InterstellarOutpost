@@ -33,8 +33,6 @@ static WARZONE_GLOBALS warGlobs;// use or write an access function if you need a
 void war_SetDefaultStates(void)//Sets all states
 {
   warGlobs.renderMode = REND_MODE_SOFTWARE;
-  pie_SetFogCap(FOG_CAP_UNDEFINED);//set here and reset in clParse or loadConfig
-  pie_SetTexCap(TEX_CAP_UNDEFINED);//set here and reset in clParse or loadConfig
   war_SetFog(false);//set here and reset in clParse or loadConfig
   war_SetTranslucent(false);//set here and reset in clParse or loadConfig
   war_SetAdditive(false);//set here and reset in clParse or loadConfig
@@ -79,7 +77,6 @@ bool war_GetFog(void) { return warGlobs.bFog; }
 
 void war_SetTranslucent(bool val)
 {
-  pie_SetTranslucent(val);
   if (warGlobs.bTranslucent != val)
     warGlobs.bTranslucent = val;
 }
@@ -88,7 +85,6 @@ bool war_GetTranslucent(void) { return warGlobs.bTranslucent; }
 
 void war_SetAdditive(bool val)
 {
-  pie_SetAdditive(val);
   if (warGlobs.bAdditive != val)
     warGlobs.bAdditive = val;
 }

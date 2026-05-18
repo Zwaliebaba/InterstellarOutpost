@@ -18,7 +18,7 @@
 #include "Objects.h"
 #include "Renderer.h"    // New unified API
 #include "pieMode.h"
-#include "pieState.h"    // Still needed for pie_SetSwirlyBoxes
+#include "pieState.h"
 #include "Screen.h"
 #include "research.h"
 #include "warzoneConfig.h"
@@ -184,7 +184,6 @@ init: //jump here from the end if re_initialising
         switch (gameStatus)
         {
         case GS_TITLE_SCREEN:
-          pie_SetSwirlyBoxes(true);
           switch (titleLoop())
           {
           case TITLECODE_QUITGAME: DebugTrace("TITLECODE_QUITGAME\n");
@@ -206,7 +205,6 @@ init: //jump here from the end if re_initialising
 
           default: Fatal("Unknown code returned by titleLoop");
           }
-          pie_SetSwirlyBoxes(false);
           break;
 
         case GS_NORMAL:

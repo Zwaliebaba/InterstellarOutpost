@@ -667,11 +667,7 @@ bool systemInitialize()
   if (levelData.empty()) return false;
   if (!levParse(levelData)) return false;
 
-  pie_SetDirect3DDeviceName("Direct3D HAL");
   if (!pie_Initialize(REND_D3D_HAL)) Fatal("Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected");
-
-  pie_SetTranslucent(war_GetTranslucent());
-  pie_SetAdditive(war_GetAdditive());
 
   displayBufferSize = DISP_WIDTH() * DISP_HEIGHT * 2;
   displayBufferSize = std::max(displayBufferSize, 1500000);

@@ -44,11 +44,6 @@ void pie_DrawImageFileID(IMAGEFILE* ImageFile, uint16_t ID, int x, int y)
   pie_DrawImage(&pieImage, &dest, &rendStyle);
 }
 
-bool bAddSprites = false;
-uint32_t addSpriteLevel;
-
-bool pie_GetAdditiveSprites(void) { return (bAddSprites); }
-
 void pie_ImageFileID(const IMAGEFILE* ImageFile, uint16_t ID, int x, int y)
 {
   PIEIMAGE pieImage;
@@ -57,20 +52,9 @@ void pie_ImageFileID(const IMAGEFILE* ImageFile, uint16_t ID, int x, int y)
   ASSERT(ID < ImageFile->Header.NumImages);
   IMAGEDEF* Image = &ImageFile->ImageDefs[ID];
 
-  if (pie_GetAdditiveSprites())
-  {
-    pie_SetBilinear(true);
-    pie_SetBlendMode(BlendMode::Alpha);
-    pie_SetColour(addSpriteLevel);
-    pie_SetColourKeyedBlack(true);
-  }
-  else
-  {
-    pie_SetBilinear(false);
-    pie_SetBlendMode(BlendMode::Opaque);
-    pie_SetColour(COLOURINTENSITY);
-    pie_SetColourKeyedBlack(true);
-  }
+  pie_SetBilinear(false);
+  pie_SetBlendMode(BlendMode::Opaque);
+  pie_SetColour(COLOURINTENSITY);
 
   pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
   pieImage.tu = Image->Tu;
@@ -99,7 +83,6 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, uint16_t ID, int x, int y, int x0
   pie_SetBilinear(false);
   pie_SetBlendMode(BlendMode::Opaque);
   pie_SetColour(COLOURINTENSITY);
-  pie_SetColourKeyedBlack(true);
 
   pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
   pieImage.tu = Image->Tu;
@@ -169,11 +152,8 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, uint16_t ID, int x, int y, int x0
 
 void pie_UploadDisplayBuffer(const char* DisplayBuffer)
 {
-  //only call inside D3D render
-  pie_GlobalRenderEnd();
   screen_Upload((uint16_t*)DisplayBuffer);
   screen_SetBackDrop((uint16_t*)DisplayBuffer, pie_GetVideoBufferWidth(), pie_GetVideoBufferHeight());
-  pie_GlobalRenderBegin();
 }
 
 void pie_DownLoadRadar(const DWORD* buffer, uint32_t texPageID)
@@ -191,7 +171,6 @@ void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, uint32_t Modulus, int x,
   pie_SetBilinear(true);
   pie_SetBlendMode(BlendMode::Opaque);
   pie_SetColour(COLOURINTENSITY);
-  pie_SetColourKeyedBlack(true);
   //special case function because texture is held outside of texture list
   pieImage.texPage = RADAR_TEXPAGE_D3D;
   pieImage.tu = 0;
