@@ -160,9 +160,17 @@ namespace DX12DrawLayer
    * Submit world geometry as a triangle list (vertexCount a multiple of 3).
    * `modelView` is a row-major 4x4 (the Transform stack matrix at draw time);
    * `pageId` selects a texture page (SetTexturePage). A page that is not
-   * loaded draws with the default white texture. Call between BeginFrame()
-   * and Core::Present().
+   * loaded draws with the default white texture. Opaque geometry is recorded
+   * immediately; translucent / additive geometry is deferred until
+   * FlushWorldTransparent. Call between BeginFrame() and Core::Present().
    */
   void DrawWorldGeometry(const World3DVertex* verts, int vertexCount, const float* modelView, int pageId,
                          BlendMode blend);
+
+  /*
+   * Replay the translucent / additive world draws deferred since the last
+   * flush, in submission order. Call once the opaque world geometry of the
+   * frame is complete (end of the 3D scene), before the 2D HUD.
+   */
+  void FlushWorldTransparent();
 }

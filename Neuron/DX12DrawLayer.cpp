@@ -162,6 +162,20 @@ namespace
   int                   g_radarTextureIndex = -1;
   D3D12_RESOURCE_STATES g_radarTextureState = D3D12_RESOURCE_STATE_COPY_DEST;
 
+  // Translucent / additive world draws are deferred and replayed after every
+  // opaque world draw of the frame, so they blend onto -- and depth-test
+  // against -- the finished opaque scene (see FlushWorldTransparent).
+  struct DeferredDraw
+  {
+    WorldConstants           cb;
+    UINT                     vertOffset;  // index into g_deferredVerts
+    int                      vertCount;
+    int                      pageId;
+    DX12DrawLayer::BlendMode blend;
+  };
+  std::vector<World3DVertex> g_deferredVerts;
+  std::vector<DeferredDraw>  g_deferredDraws;
+
   const wchar_t* BlendName(DX12DrawLayer::BlendMode mode)
   {
     switch (mode)
@@ -619,6 +633,11 @@ void DX12DrawLayer::BeginFrame()
   fb.worldVertexOffset = 0;
   fb.worldConstantOffset = 0;
 
+  // Drop any transparent draws left unflushed (defensive -- normally
+  // FlushWorldTransparent empties these at the end of the world pass).
+  g_deferredDraws.clear();
+  g_deferredVerts.clear();
+
   // Refresh the pixel-to-clip transform from the current back-buffer size.
   const D3D12_VIEWPORT viewport = Core::GetScreenViewport();
   fb.constantData->scaleX = 2.0f / viewport.Width;
@@ -735,14 +754,13 @@ void DX12DrawLayer::SetWorldProjection(float perspX, float perspY, float centreX
   g_worldDepthScale = depthScale;
 }
 
-void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCount, const float* modelView, int pageId,
-                                      BlendMode blend)
+// Record one world draw into the current frame's buffers and command list.
+// The constant data (modelview, projection, alpha ref) is supplied ready-made
+// so deferred draws keep the projection from when they were issued.
+static void RecordWorld(const WorldConstants& cbData, const World3DVertex* verts, int vertexCount, int pageId,
+                        DX12DrawLayer::BlendMode blend)
 {
-  if (!g_ready || verts == nullptr || modelView == nullptr || vertexCount < 3)
-    return;
-  vertexCount -= vertexCount % 3; // whole triangles only
-
-  int textureIndex = kDefaultTexture;
+  int textureIndex = DX12DrawLayer::kDefaultTexture;
   if (pageId >= 0 && pageId < kMaxTexturePages)
   {
     const int mapped = g_texturePages[pageId];
@@ -769,17 +787,7 @@ void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCoun
     dst[n].v = verts[n].v * invH;
   }
 
-  auto* cb = reinterpret_cast<WorldConstants*>(fb.worldConstantData + fb.worldConstantOffset);
-  memcpy(cb->modelView, modelView, sizeof(cb->modelView));
-  cb->projA = g_worldProjA;
-  cb->projB = g_worldProjB;
-  cb->projC = g_worldProjC;
-  cb->projD = g_worldProjD;
-  cb->depthScale = g_worldDepthScale;
-  // Opaque world geometry alpha-tests at 0.5 (the DX9 colour-key / DDS-cutout
-  // equivalent); blended geometry relies on the blend instead.
-  cb->alphaRef = (blend == BlendMode::Opaque) ? 0.5f : 0.0f;
-  cb->pad0 = cb->pad1 = 0.0f;
+  *reinterpret_cast<WorldConstants*>(fb.worldConstantData + fb.worldConstantOffset) = cbData;
 
   D3D12_VERTEX_BUFFER_VIEW vbView;
   vbView.BufferLocation = fb.worldVertexBuffer->GetGPUVirtualAddress() + fb.worldVertexOffset;
@@ -803,6 +811,55 @@ void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCoun
   commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
   commandList->IASetVertexBuffers(0, 1, &vbView);
   commandList->DrawInstanced(static_cast<UINT>(vertexCount), 1, 0, 0);
+}
+
+void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCount, const float* modelView, int pageId,
+                                      BlendMode blend)
+{
+  if (!g_ready || verts == nullptr || modelView == nullptr || vertexCount < 3)
+    return;
+  vertexCount -= vertexCount % 3; // whole triangles only
+
+  WorldConstants cb;
+  memcpy(cb.modelView, modelView, sizeof(cb.modelView));
+  cb.projA = g_worldProjA;
+  cb.projB = g_worldProjB;
+  cb.projC = g_worldProjC;
+  cb.projD = g_worldProjD;
+  cb.depthScale = g_worldDepthScale;
+  // Opaque world geometry alpha-tests at 0.5 (the DX9 colour-key / DDS-cutout
+  // equivalent); blended geometry relies on the blend instead.
+  cb.alphaRef = (blend == BlendMode::Opaque) ? 0.5f : 0.0f;
+  cb.pad0 = cb.pad1 = 0.0f;
+
+  // Opaque geometry records immediately. Translucent / additive geometry is
+  // deferred and replayed by FlushWorldTransparent after all opaque world
+  // geometry, so it cannot be overwritten by, or punch depth holes in, the
+  // opaque scene.
+  if (blend == BlendMode::Opaque)
+  {
+    RecordWorld(cb, verts, vertexCount, pageId, blend);
+    return;
+  }
+
+  DeferredDraw d;
+  d.cb = cb;
+  d.vertOffset = static_cast<UINT>(g_deferredVerts.size());
+  d.vertCount = vertexCount;
+  d.pageId = pageId;
+  d.blend = blend;
+  g_deferredVerts.insert(g_deferredVerts.end(), verts, verts + vertexCount);
+  g_deferredDraws.push_back(d);
+}
+
+void DX12DrawLayer::FlushWorldTransparent()
+{
+  if (!g_ready)
+    return;
+  for (const DeferredDraw& d : g_deferredDraws)
+    RecordWorld(d.cb, &g_deferredVerts[d.vertOffset], d.vertCount, d.pageId, d.blend);
+  g_deferredDraws.clear();
+  g_deferredVerts.clear();
 }
 
 void DX12DrawLayer::UpdateRadarTexture(int pageId, const uint8_t* bgra, uint32_t width, uint32_t height)

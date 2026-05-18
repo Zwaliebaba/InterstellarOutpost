@@ -811,6 +811,11 @@ void drawTiles(iView *camera, iView *player)
   if (!gamePaused())
     doConstructionLines();
 
+  // (DX12) Replay the deferred translucent / additive world geometry now that
+  // every opaque world draw of the frame is complete.
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    DX12DrawLayer::FlushWorldTransparent();
+
   /* Clear the matrix stack */
   iV_MatrixEnd();
   locateMouse();
