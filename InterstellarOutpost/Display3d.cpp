@@ -597,6 +597,14 @@ void drawTiles(iView *camera, iView *player)
                                       static_cast<float>(rendSurface.xcentre),
                                       static_cast<float>(rendSurface.ycentre),
                                       depthScale);
+
+    // (DX12 Phase 3 diagnostics)
+    static int s_dx12TerrainFrame = 0;
+    if ((s_dx12TerrainFrame++ % 60) == 0)
+      DebugTrace("DX12 drawTiles: mv.t=({},{},{}) centre=({},{}) xpshift={} visTiles={}x{}\n",
+                 g_terrainModelView._41, g_terrainModelView._42, g_terrainModelView._43,
+                 rendSurface.xcentre, rendSurface.ycentre, rendSurface.xpshift,
+                 visibleXTiles, visibleYTiles);
   }
 
   /* ---------------------------------------------------------------- */
