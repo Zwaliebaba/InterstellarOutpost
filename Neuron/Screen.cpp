@@ -59,6 +59,9 @@ static bool bBackDrop = false;
 static IDirect3DTexture9* pBackDropTexture = nullptr;
 static bool bBackDropTextureDirty = true;
 
+// DX12: backdrop texture as a DX12DrawLayer registry index (-1 == none).
+static int g_dx12BackdropTexture = -1;
+
 // Vertex structure for backdrop quad
 struct BACKDROP_VERTEX
 {
@@ -153,6 +156,11 @@ static void PrepareDX12Frame()
   commandList->ClearDepthStencilView(dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
   DX12DrawLayer::BeginFrame();
+
+  // Draw the menu backdrop (if loaded) as a full-screen quad behind the UI.
+  if (bBackDrop && g_dx12BackdropTexture >= 0)
+    DX12DrawLayer::DrawQuad(0.0f, 0.0f, static_cast<float>(screenWidth), static_cast<float>(screenHeight),
+                            0xFFFFFFFFu, DX12DrawLayer::BlendMode::Opaque, g_dx12BackdropTexture);
 }
 
 /* Initialize the display system */
@@ -494,6 +502,13 @@ void screen_SetBackDropTexture(IDirect3DTexture9* pTex)
   pBackDropData = nullptr;
   bBackDrop = true;
   bBackDropTextureDirty = false;
+}
+
+/* DX12: set the backdrop from a DX12DrawLayer texture-registry index */
+void screen_SetBackDropTextureDX12(int textureIndex)
+{
+  g_dx12BackdropTexture = textureIndex;
+  bBackDrop = true;
 }
 
 /* Flip back and front buffers (Present) */

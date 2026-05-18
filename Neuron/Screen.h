@@ -25,6 +25,8 @@ void screenFlip(bool clearBackBuffer);
 /* backDrop */
 void screen_SetBackDrop(uint16_t* newBackDropBmp, uint32_t width, uint32_t height);
 void screen_SetBackDropTexture(IDirect3DTexture9* pTex);
+/* DX12: set the backdrop from a DX12DrawLayer texture-registry index */
+void screen_SetBackDropTextureDX12(int textureIndex);
 void screen_StopBackDrop(void);
 void screen_RestartBackDrop(void);
 void screen_ReleaseBackDropTexture(void);
