@@ -1233,162 +1233,159 @@ void drawTexturedTile(uint32_t i, uint32_t j)
     return;
 
   // tiles are always visible for now - john.
-  //	if ( TEST_TILE_VISIBLE(selectedPlayer, psTile) || godMode)
+  bool tileOutlined = false;
+  uint32_t tileNumber;
+  numTiles++;
+
+  if (bEdgeTile)
+    topL = botL = botR = topR = 0;
+  else
   {
-    bool tileOutlined = false;
-    uint32_t tileNumber;
-    numTiles++;
+    topL = tileScreenInfo[i + 0][j + 0].light.argb;
+    botL = tileScreenInfo[i + 1][j + 0].light.argb;
+    botR = tileScreenInfo[i + 1][j + 1].light.argb;
+    topR = tileScreenInfo[i + 0][j + 1].light.argb;
+  }
+  /* get the appropriate tile texture */
+  if (TILE_HIGHLIGHT(psTile))
+  {
+    CLEAR_TILE_HIGHLIGHT(psTile);
+    //tileNumber = psTile->texture;
+    tileNumber = FOUNDATION_TEXTURE;
+    tileOutlined = true;
+  }
+  else
+    tileNumber = psTile->texture;
 
-    if (bEdgeTile)
-      topL = botL = botR = topR = 0;
-    else
-    {
-      topL = tileScreenInfo[i + 0][j + 0].light.argb;
-      botL = tileScreenInfo[i + 1][j + 0].light.argb;
-      botR = tileScreenInfo[i + 1][j + 1].light.argb;
-      topR = tileScreenInfo[i + 0][j + 1].light.argb;
-    }
-    /* get the appropriate tile texture */
-    if (TILE_HIGHLIGHT(psTile))
-    {
-      CLEAR_TILE_HIGHLIGHT(psTile);
-      //tileNumber = psTile->texture;
-      tileNumber = FOUNDATION_TEXTURE;
-      tileOutlined = true;
-    }
-    else
-      tileNumber = psTile->texture;
+  pie_SetTexturePage(tileTexInfo[tileNumber & TILE_NUMMASK].texPage);
 
-    pie_SetTexturePage(tileTexInfo[tileNumber & TILE_NUMMASK].texPage);
+  /* Check for flipped and rotated tiles */
+  flipsAndRots(tileNumber & ~TILE_NUMMASK);
 
-    /* Check for flipped and rotated tiles */
-    flipsAndRots(tileNumber & ~TILE_NUMMASK);
+  if (TRI_FLIPPED(psTile))
+  {
+    /* Get the screen coordinates to render into for the texturer */
+    p[0].x = tileScreenInfo[i + 0][j + 0].sx;
+    p[0].y = tileScreenInfo[i + 0][j + 0].sy;
+    p[0].z = tileScreenInfo[i + 0][j + 0].sz;
+    p[1].x = tileScreenInfo[i + 0][j + 1].sx;
+    p[1].y = tileScreenInfo[i + 0][j + 1].sy;
+    p[1].z = tileScreenInfo[i + 0][j + 1].sz;
+    p[2].x = tileScreenInfo[i + 1][j + 0].sx;
+    p[2].y = tileScreenInfo[i + 1][j + 0].sy;
+    p[2].z = tileScreenInfo[i + 1][j + 0].sz;
 
-    if (TRI_FLIPPED(psTile))
-    {
-      /* Get the screen coordinates to render into for the texturer */
-      p[0].x = tileScreenInfo[i + 0][j + 0].sx;
-      p[0].y = tileScreenInfo[i + 0][j + 0].sy;
-      p[0].z = tileScreenInfo[i + 0][j + 0].sz;
-      p[1].x = tileScreenInfo[i + 0][j + 1].sx;
-      p[1].y = tileScreenInfo[i + 0][j + 1].sy;
-      p[1].z = tileScreenInfo[i + 0][j + 1].sz;
-      p[2].x = tileScreenInfo[i + 1][j + 0].sx;
-      p[2].y = tileScreenInfo[i + 1][j + 0].sy;
-      p[2].z = tileScreenInfo[i + 1][j + 0].sz;
+    /* Get the U,V values for the indexing into the texture */
+    p[0].u = psP1->x;
+    p[0].v = psP1->y;
+    p[1].u = psP2->x;
+    p[1].v = psP2->y;
+    p[2].u = psP4->x;
+    p[2].v = psP4->y;
 
-      /* Get the U,V values for the indexing into the texture */
-      p[0].u = psP1->x;
-      p[0].v = psP1->y;
-      p[1].u = psP2->x;
-      p[1].v = psP2->y;
-      p[2].u = psP4->x;
-      p[2].v = psP4->y;
+    /* Get the intensity values	for shading */
+    p[0].g = static_cast<uint8_t>(topL);
+    p[1].g = static_cast<uint8_t>(topR);
+    p[2].g = static_cast<uint8_t>(botL);
+  }
+  else
+  {
+    /* Get the screen coordinates to render into for the texturer */
+    p[0].x = tileScreenInfo[i + 0][j + 0].sx;
+    p[0].y = tileScreenInfo[i + 0][j + 0].sy;
+    p[0].z = tileScreenInfo[i + 0][j + 0].sz;
+    p[1].x = tileScreenInfo[i + 0][j + 1].sx;
+    p[1].y = tileScreenInfo[i + 0][j + 1].sy;
+    p[1].z = tileScreenInfo[i + 0][j + 1].sz;
+    p[2].x = tileScreenInfo[i + 1][j + 1].sx;
+    p[2].y = tileScreenInfo[i + 1][j + 1].sy;
+    p[2].z = tileScreenInfo[i + 1][j + 1].sz;
 
-      /* Get the intensity values	for shading */
-      p[0].g = static_cast<uint8_t>(topL);
-      p[1].g = static_cast<uint8_t>(topR);
-      p[2].g = static_cast<uint8_t>(botL);
-    }
-    else
-    {
-      /* Get the screen coordinates to render into for the texturer */
-      p[0].x = tileScreenInfo[i + 0][j + 0].sx;
-      p[0].y = tileScreenInfo[i + 0][j + 0].sy;
-      p[0].z = tileScreenInfo[i + 0][j + 0].sz;
-      p[1].x = tileScreenInfo[i + 0][j + 1].sx;
-      p[1].y = tileScreenInfo[i + 0][j + 1].sy;
-      p[1].z = tileScreenInfo[i + 0][j + 1].sz;
-      p[2].x = tileScreenInfo[i + 1][j + 1].sx;
-      p[2].y = tileScreenInfo[i + 1][j + 1].sy;
-      p[2].z = tileScreenInfo[i + 1][j + 1].sz;
+    /* Get the U,V values for the indexing into the texture */
+    p[0].u = psP1->x;
+    p[0].v = psP1->y;
+    p[1].u = psP2->x;
+    p[1].v = psP2->y;
+    p[2].u = psP3->x;
+    p[2].v = psP3->y;
 
-      /* Get the U,V values for the indexing into the texture */
-      p[0].u = psP1->x;
-      p[0].v = psP1->y;
-      p[1].u = psP2->x;
-      p[1].v = psP2->y;
-      p[2].u = psP3->x;
-      p[2].v = psP3->y;
+    /* Get the intensity values	for shading */
+    p[0].g = static_cast<uint8_t>(topL);
+    p[1].g = static_cast<uint8_t>(topR);
+    p[2].g = static_cast<uint8_t>(botR);
+  }
 
-      /* Get the intensity values	for shading */
-      p[0].g = static_cast<uint8_t>(topL);
-      p[1].g = static_cast<uint8_t>(topR);
-      p[2].g = static_cast<uint8_t>(botR);
-    }
+  uint32_t renderFlag = 0;
 
-    uint32_t renderFlag = 0;
+  pie_DrawTriangle(p, renderFlag, &offset);
 
-    pie_DrawTriangle(p, renderFlag, &offset);
+  if (TRI_FLIPPED(psTile))
+  {
+    /* Set up the texel coordinates */
+    p[0].x = tileScreenInfo[i + 0][j + 1].sx;
+    p[0].y = tileScreenInfo[i + 0][j + 1].sy;
+    p[0].z = tileScreenInfo[i + 0][j + 1].sz;
+    p[1].x = tileScreenInfo[i + 1][j + 1].sx;
+    p[1].y = tileScreenInfo[i + 1][j + 1].sy;
+    p[1].z = tileScreenInfo[i + 1][j + 1].sz;
+    p[2].x = tileScreenInfo[i + 1][j + 0].sx;
+    p[2].y = tileScreenInfo[i + 1][j + 0].sy;
+    p[2].z = tileScreenInfo[i + 1][j + 0].sz;
 
-    if (TRI_FLIPPED(psTile))
-    {
-      /* Set up the texel coordinates */
-      p[0].x = tileScreenInfo[i + 0][j + 1].sx;
-      p[0].y = tileScreenInfo[i + 0][j + 1].sy;
-      p[0].z = tileScreenInfo[i + 0][j + 1].sz;
-      p[1].x = tileScreenInfo[i + 1][j + 1].sx;
-      p[1].y = tileScreenInfo[i + 1][j + 1].sy;
-      p[1].z = tileScreenInfo[i + 1][j + 1].sz;
-      p[2].x = tileScreenInfo[i + 1][j + 0].sx;
-      p[2].y = tileScreenInfo[i + 1][j + 0].sy;
-      p[2].z = tileScreenInfo[i + 1][j + 0].sz;
+    /* Set up U,V */
+    p[0].u = psP2->x;
+    p[0].v = psP2->y;
+    p[1].u = psP3->x;
+    p[1].v = psP3->y;
+    p[2].u = psP4->x;
+    p[2].v = psP4->y;
 
-      /* Set up U,V */
-      p[0].u = psP2->x;
-      p[0].v = psP2->y;
-      p[1].u = psP3->x;
-      p[1].v = psP3->y;
-      p[2].u = psP4->x;
-      p[2].v = psP4->y;
+    /* Set up shading vars */
+    p[0].g = static_cast<uint8_t>(topR);
+    p[1].g = static_cast<uint8_t>(botR);
+    p[2].g = static_cast<uint8_t>(botL);
+  }
+  else
+  {
+    /* Set up the texel coordinates */
+    p[0].x = tileScreenInfo[i + 0][j + 0].sx;
+    p[0].y = tileScreenInfo[i + 0][j + 0].sy;
+    p[0].z = tileScreenInfo[i + 0][j + 0].sz;
+    p[1].x = tileScreenInfo[i + 1][j + 1].sx;
+    p[1].y = tileScreenInfo[i + 1][j + 1].sy;
+    p[1].z = tileScreenInfo[i + 1][j + 1].sz;
+    p[2].x = tileScreenInfo[i + 1][j + 0].sx;
+    p[2].y = tileScreenInfo[i + 1][j + 0].sy;
+    p[2].z = tileScreenInfo[i + 1][j + 0].sz;
 
-      /* Set up shading vars */
-      p[0].g = static_cast<uint8_t>(topR);
-      p[1].g = static_cast<uint8_t>(botR);
-      p[2].g = static_cast<uint8_t>(botL);
-    }
-    else
-    {
-      /* Set up the texel coordinates */
-      p[0].x = tileScreenInfo[i + 0][j + 0].sx;
-      p[0].y = tileScreenInfo[i + 0][j + 0].sy;
-      p[0].z = tileScreenInfo[i + 0][j + 0].sz;
-      p[1].x = tileScreenInfo[i + 1][j + 1].sx;
-      p[1].y = tileScreenInfo[i + 1][j + 1].sy;
-      p[1].z = tileScreenInfo[i + 1][j + 1].sz;
-      p[2].x = tileScreenInfo[i + 1][j + 0].sx;
-      p[2].y = tileScreenInfo[i + 1][j + 0].sy;
-      p[2].z = tileScreenInfo[i + 1][j + 0].sz;
+    /* Set up U,V */
+    p[0].u = psP1->x;
+    p[0].v = psP1->y;
+    p[1].u = psP3->x;
+    p[1].v = psP3->y;
+    p[2].u = psP4->x;
+    p[2].v = psP4->y;
 
-      /* Set up U,V */
-      p[0].u = psP1->x;
-      p[0].v = psP1->y;
-      p[1].u = psP3->x;
-      p[1].v = psP3->y;
-      p[2].u = psP4->x;
-      p[2].v = psP4->y;
+    /* Set up shading vars */
+    p[0].g = static_cast<uint8_t>(topL);
+    p[1].g = static_cast<uint8_t>(botR);
+    p[2].g = static_cast<uint8_t>(botL);
+  }
 
-      /* Set up shading vars */
-      p[0].g = static_cast<uint8_t>(topL);
-      p[1].g = static_cast<uint8_t>(botR);
-      p[2].g = static_cast<uint8_t>(botL);
-    }
+  pie_DrawTriangle(p, renderFlag, &offset);
+  // end tile-draw
 
-    pie_DrawTriangle(p, renderFlag, &offset);
-    // end tile-draw
-
-    // -------------------------------------------------------------------------
-    if (terrainOutline || tileOutlined)
-    {
-      iV_Line(tileScreenInfo[i + 0][j + 0].sx, tileScreenInfo[i + 0][j + 0].sy, tileScreenInfo[i + 0][j + 1].sx,
-              tileScreenInfo[i + 0][j + 1].sy, outlineColour3D);
-      iV_Line(tileScreenInfo[i + 0][j + 1].sx, tileScreenInfo[i + 0][j + 1].sy, tileScreenInfo[i + 1][j + 1].sx,
-              tileScreenInfo[i + 1][j + 1].sy, outlineColour3D);
-      iV_Line(tileScreenInfo[i + 1][j + 1].sx, tileScreenInfo[i + 1][j + 1].sy, tileScreenInfo[i + 1][j + 0].sx,
-              tileScreenInfo[i + 1][j + 0].sy, outlineColour3D);
-      iV_Line(tileScreenInfo[i + 1][j + 0].sx, tileScreenInfo[i + 1][j + 0].sy, tileScreenInfo[i + 0][j + 0].sx,
-              tileScreenInfo[i + 0][j + 0].sy, outlineColour3D);
-    }
+  // -------------------------------------------------------------------------
+  if (terrainOutline || tileOutlined)
+  {
+    iV_Line(tileScreenInfo[i + 0][j + 0].sx, tileScreenInfo[i + 0][j + 0].sy, tileScreenInfo[i + 0][j + 1].sx,
+            tileScreenInfo[i + 0][j + 1].sy, outlineColour3D);
+    iV_Line(tileScreenInfo[i + 0][j + 1].sx, tileScreenInfo[i + 0][j + 1].sy, tileScreenInfo[i + 1][j + 1].sx,
+            tileScreenInfo[i + 1][j + 1].sy, outlineColour3D);
+    iV_Line(tileScreenInfo[i + 1][j + 1].sx, tileScreenInfo[i + 1][j + 1].sy, tileScreenInfo[i + 1][j + 0].sx,
+            tileScreenInfo[i + 1][j + 0].sy, outlineColour3D);
+    iV_Line(tileScreenInfo[i + 1][j + 0].sx, tileScreenInfo[i + 1][j + 0].sy, tileScreenInfo[i + 0][j + 0].sx,
+            tileScreenInfo[i + 0][j + 0].sy, outlineColour3D);
   }
 }
 
