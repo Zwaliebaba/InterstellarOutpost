@@ -32,7 +32,9 @@ static uint32_t s_screenWidth = 640;
 static uint32_t s_screenHeight = 480;
 static IMAGEFILE* s_mouseImageFile = nullptr;
 static uint16_t s_mouseImageID = 0;
-static RenderMode s_mode = RenderMode::DX9;
+// DX12 is the only renderer. The DX9 stack is being removed; this stays
+// fixed at DX12 so every legacy RenderMode::DX9 branch is dead code.
+static RenderMode s_mode = RenderMode::DX12;
 
 //-----------------------------------------------------------------------------
 // Renderer mode

@@ -46,12 +46,6 @@ bool bDisableLobby;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {
-  // DX12 migration: --renderer=dx12 runs the game with the DirectX 12
-  // renderer; screenInitialize then brings up GraphicsCore instead of the
-  // DX9 device. See dx12-migration.md.
-  if (lpCmdLine && strstr(lpCmdLine, "--renderer=dx12"))
-    Renderer::SetRenderMode(Renderer::RenderMode::DX12);
-
   FRAME_STATUS frameRet;
   bool bVidMem;
   int32_t dispBitDepth;
