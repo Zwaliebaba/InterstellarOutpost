@@ -52,13 +52,13 @@ namespace
   // Matches DX12DrawLayer::World3DVertex and the Terrain_VS.hlsl input layout.
   using World3DVertex = DX12DrawLayer::World3DVertex;
 
-  // Matches cbuffer WorldConstants (register b0) in Terrain_VS.hlsl. The 256
-  // padding is the constant-buffer-view alignment for one per-draw slot.
+  // Matches cbuffer WorldConstants (register b0) in Terrain_VS.hlsl.
   struct WorldConstants
   {
-    float modelView[16];                       // row-major modelview
-    float projScaleX, projScaleY, depthScale;  // projection (see SetWorldProjection)
-    float pad;
+    float modelView[16];               // row-major modelview
+    float projA, projB, projC, projD;  // projection coeffs (see SetWorldProjection)
+    float depthScale;
+    float pad0, pad1, pad2;
   };
 
   // A GPU texture plus its shader-visible SRV.
@@ -138,9 +138,11 @@ namespace
   com_ptr<ID3D12CommandAllocator>    g_uploadAllocator;
   com_ptr<ID3D12GraphicsCommandList> g_uploadList;
 
-  // Per-frame world projection constants (see SetWorldProjection).
-  float g_worldProjScaleX = 1.0f;
-  float g_worldProjScaleY = 1.0f;
+  // Per-frame world projection coefficients (see SetWorldProjection).
+  float g_worldProjA = 0.0f;
+  float g_worldProjB = 0.0f;
+  float g_worldProjC = 0.0f;
+  float g_worldProjD = 0.0f;
   float g_worldDepthScale = 1.0f;
 
   const wchar_t* BlendName(DX12DrawLayer::BlendMode mode)
@@ -656,10 +658,19 @@ void DX12DrawLayer::DrawRectOutline(float left, float top, float right, float bo
   DrawQuad(right - thickness, top, right, bottom, color, blend);   // right edge
 }
 
-void DX12DrawLayer::SetWorldProjection(float projScaleX, float projScaleY, float depthScale)
+void DX12DrawLayer::SetWorldProjection(float perspX, float perspY, float centreX, float centreY, float depthScale)
 {
-  g_worldProjScaleX = projScaleX;
-  g_worldProjScaleY = projScaleY;
+  // The DX9 projection is screen.x = centreX + eye.x*perspX/eye.z (and the y
+  // analogue). Folding the screen->clip conversion against the actual
+  // viewport and pre-multiplying by w = eye.z collapses to:
+  //   pos.x = eye.x*A + eye.z*B,  pos.y = eye.y*C + eye.z*D.
+  const D3D12_VIEWPORT vp = Core::GetScreenViewport();
+  const float w = vp.Width > 0.0f ? vp.Width : 1.0f;
+  const float h = vp.Height > 0.0f ? vp.Height : 1.0f;
+  g_worldProjA = 2.0f * perspX / w;
+  g_worldProjB = 2.0f * centreX / w - 1.0f;
+  g_worldProjC = 2.0f * perspY / h;
+  g_worldProjD = 1.0f - 2.0f * centreY / h;
   g_worldDepthScale = depthScale;
 }
 
@@ -699,10 +710,12 @@ void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCoun
 
   auto* cb = reinterpret_cast<WorldConstants*>(fb.worldConstantData + fb.worldConstantOffset);
   memcpy(cb->modelView, modelView, sizeof(cb->modelView));
-  cb->projScaleX = g_worldProjScaleX;
-  cb->projScaleY = g_worldProjScaleY;
+  cb->projA = g_worldProjA;
+  cb->projB = g_worldProjB;
+  cb->projC = g_worldProjC;
+  cb->projD = g_worldProjD;
   cb->depthScale = g_worldDepthScale;
-  cb->pad = 0.0f;
+  cb->pad0 = cb->pad1 = cb->pad2 = 0.0f;
 
   D3D12_VERTEX_BUFFER_VIEW vbView;
   vbView.BufferLocation = fb.worldVertexBuffer->GetGPUVirtualAddress() + fb.worldVertexOffset;

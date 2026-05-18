@@ -5,14 +5,21 @@
  * The GPU 3D pipeline: model-space vertices are transformed by the
  * Transform-stack modelview matrix here, then projected with the same
  * focal-length / screen-centre maths the DX9 path did on the CPU
- * (Transform::Project) -- expressed as a homogeneous SV_Position so the
- * rasterizer does the perspective divide and perspective-correct texturing.
+ * (Transform::Project):
  *
- *   eye   = modelPos * ModelView          (row-vector convention)
- *   ndc.x = eye.x * perspX / (xcentre*eye.z)
- *   ndc.y = eye.y * perspY / (ycentre*eye.z)
- *   ndc.z = eye.z * DepthScale
- * SV_Position = float4(ndc.xyz, 1) * eye.z   (rasterizer divides by w = eye.z)
+ *   eye      = modelPos * ModelView          (row-vector convention)
+ *   screen.x = centreX + eye.x*perspX/eye.z
+ *   screen.y = centreY - eye.y*perspY/eye.z
+ *
+ * The projection centre (centreX/Y) is independent of the viewport size, so
+ * the screen->clip conversion cannot be folded into a simple scale. The C++
+ * side (SetWorldProjection) collapses centre + focal length + viewport into
+ * four coefficients, leaving the homogeneous clip position as:
+ *
+ *   pos.x = eye.x*Proj.x + eye.z*Proj.y
+ *   pos.y = eye.y*Proj.z + eye.z*Proj.w
+ *   pos.z = eye.z*eye.z*DepthScale         (ndc.z = eye.z*DepthScale)
+ *   pos.w = eye.z                          (rasterizer divides by w)
  *
  * Root signature (shared with the UI path):
  *   b0 : WorldConstants   t0 : diffuse texture   s0 : sampler
@@ -21,10 +28,9 @@
 cbuffer WorldConstants : register(b0)
 {
     row_major float4x4 ModelView;  // Transform-stack matrix at draw time
-    float ProjScaleX;              // perspX / xcentre
-    float ProjScaleY;              // perspY / ycentre
-    float DepthScale;              // 1 / maxZ  -> ndc.z in [0,1]
-    float _pad;
+    float4 Proj;                   // x,y: X coeffs   z,w: Y coeffs
+    float  DepthScale;             // ndc.z = eye.z * DepthScale
+    float3 _pad;
 };
 
 struct VSInput
@@ -48,10 +54,10 @@ VSOutput main(VSInput input)
     float4 eye = mul(float4(input.pos, 1.0f), ModelView);
     float ez = eye.z;
 
-    // ndc * w, with w = ez: the rasterizer divides by w to recover ndc and
+    // Homogeneous clip position; the rasterizer divides by w = ez and
     // interpolates uv perspective-correctly.
-    output.pos = float4(eye.x * ProjScaleX,
-                        eye.y * ProjScaleY,
+    output.pos = float4(eye.x * Proj.x + ez * Proj.y,
+                        eye.y * Proj.z + ez * Proj.w,
                         ez * ez * DepthScale,
                         ez);
     output.color = input.diffuse;

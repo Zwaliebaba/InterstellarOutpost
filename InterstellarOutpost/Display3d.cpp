@@ -590,12 +590,12 @@ void drawTiles(iView *camera, iView *player)
   if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
   {
     g_terrainModelView = Transform::GetMatrixF();
-    const float perspX = static_cast<float>(1 << rendSurface.xpshift);
-    const float perspY = static_cast<float>(1 << rendSurface.ypshift);
     // DX9 depth: sz = eyeZ/4, then sz * INV_MAX_Z (1/32000) -> ndc.z.
     const float depthScale = 1.0f / 128000.0f;
-    DX12DrawLayer::SetWorldProjection(perspX / static_cast<float>(rendSurface.xcentre),
-                                      perspY / static_cast<float>(rendSurface.ycentre),
+    DX12DrawLayer::SetWorldProjection(static_cast<float>(1 << rendSurface.xpshift),
+                                      static_cast<float>(1 << rendSurface.ypshift),
+                                      static_cast<float>(rendSurface.xcentre),
+                                      static_cast<float>(rendSurface.ycentre),
                                       depthScale);
   }
 
