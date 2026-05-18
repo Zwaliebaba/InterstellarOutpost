@@ -10,12 +10,6 @@
 #define D3DX12_NO_STATE_OBJECT_HELPERS
 #include "d3dx12.h"
 
-//********************************************************
-#include <d3d9.h>
-
-#pragma comment(lib, "d3d9.lib")
-//********************************************************
-
 #pragma comment (lib, "dxgi.lib")
 #pragma comment (lib, "dxguid.lib")
 
