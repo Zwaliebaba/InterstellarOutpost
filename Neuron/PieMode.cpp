@@ -10,8 +10,6 @@
 #include "Renderer.h"
 #include "tex.h"
 
-static int32_t d3dActive = 0;
-
 bool pie_Initialize(int32_t mode)
 {
   pie_InitMaths();
@@ -25,10 +23,6 @@ bool pie_Initialize(int32_t mode)
 
   pie_SetDefaultStates();
   return true;
-}
-
-void pie_ShutDown(void)
-{
 }
 
 void pie_ScreenFlip(CLEAR_MODE clearMode)
@@ -50,22 +44,6 @@ void pie_ScreenFlip(CLEAR_MODE clearMode)
       screen_SetFogColour(0);
       screenFlip(true);
       break;
-  }
-}
-
-void pie_GlobalRenderBegin()
-{
-  if (d3dActive == 0)
-  {
-    d3dActive = 1;
-  }
-}
-
-void pie_GlobalRenderEnd()
-{
-  if (d3dActive != 0)
-  {
-    d3dActive = 0;
   }
 }
 
