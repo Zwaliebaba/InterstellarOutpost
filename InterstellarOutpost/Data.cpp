@@ -28,10 +28,6 @@
 #include "Radar.h"
 #include "DX12DrawLayer.h"
 
-#ifndef RELEASE
-#define RELEASE(x) if ((x) != nullptr) { (x)->Release(); (x) = nullptr; }
-#endif
-
 // DX12 path: load DDS texture-page data into the DX12 draw layer and map its
 // game texture-page slot. Shared by texture-page create and reload.
 static bool dataLoadTexturePageDX12(const char* pBuffer, uint32_t size, const char* texfile)
@@ -58,7 +54,7 @@ static bool dataLoadTexturePageDX12(const char* pBuffer, uint32_t size, const ch
 
 static bool dataCreateTexturePage(const char* pBuffer, uint32_t size, TEXTUREPAGE* NewTexturePage, const char* texfile)
 {
-  NewTexturePage->NativeTexture = nullptr;
+  (void)NewTexturePage;
   return dataLoadTexturePageDX12(pBuffer, size, texfile);
 }
 
@@ -804,8 +800,6 @@ static bool bufferTexPageLoad(const char* pBuffer, uint32_t size, void** ppData)
     if (!NewTexturePage)
       return false;
 
-    NewTexturePage->NativeTexture = nullptr;
-
     if (!dataCreateTexturePage(pBuffer, size, NewTexturePage, texfile))
     {
       free(NewTexturePage);
@@ -825,12 +819,6 @@ static void dataTexPageRelease(const void* pData)
 
   if (Tpage == nullptr)
     return;
-
-  if (Tpage->NativeTexture != nullptr)
-  {
-    DebugTrace("dataTexPageRelease: releasing DDS COM texture {:p}\n", static_cast<void*>(Tpage->NativeTexture));
-    RELEASE(Tpage->NativeTexture);
-  }
 
   free(Tpage);
 }

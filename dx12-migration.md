@@ -4,11 +4,10 @@ Plan for replacing the legacy DirectX 9 renderer with a DirectX 12 renderer
 built on `Neuron::Graphics::Core`. This is the authoritative plan for the
 rendering work; `copilot-instructions.md` links here.
 
-**Status:** Phase 1 complete and verified on Windows. Phase 2 — 2a/2b/2c-1
-done and verified; 2c-2 steps 1–5 implemented — `--renderer=dx12` now runs the
-game under DX12 with the 2D UI on the DX12 path. Pending Windows build and
-iterative debugging of any remaining un-guarded DX9 entry points. Open
-questions O1–O5 resolved (see §4).
+**Status:** Phases 1–4 complete. The migration is done — DX12 is the only
+renderer and the entire DX9 stack has been deleted. Phase 3e (fog / GPU
+lighting parity) was dropped by project decision. Open questions O1–O5
+resolved (see §4).
 
 ---
 
@@ -373,17 +372,20 @@ structures, projectiles and effects render correctly; LAN multiplayer match
 runs. Compare against DX9.
 **Risk:** high — this is the bulk of the work.
 
-### Phase 4 — Cutover and deletion
+### Phase 4 — Cutover and deletion — **done**
 
 **Goal:** one renderer.
 
-- Flip the default to DX12; keep `--renderer=dx9` for one release as a fallback.
-- After a stabilisation release, **delete** the DX9 stack: `DX9Backend.*`,
-  `IRenderBackend.h`, `Renderer`'s backend indirection, `D3drender.*`,
-  `Dx6TexMan.*`, `Texd3d.*`, the DX9 `DDSTextureLoader`, `d3d9`/`d3dx9`
-  linkage, and the `Graphics\Backends\DX9` project filter.
-- Collapse the `Renderer` facade directly onto the DX12 draw layer (no
-  `IRenderBackend`).
+- **Cutover** — the renderer mode defaults to DX12 and the `--renderer`
+  switch is gone; DX12 is unconditional.
+- **DX9 branch collapse** — every `RenderMode::DX9` branch across the engine
+  and game code was collapsed to unconditional DX12.
+- **DX9 stack deleted** — `DX9Backend`, `IRenderBackend.h`, `D3drender`,
+  `Dx6TexMan`, `Texd3d`, `Surface`, `Cursor`, `Dderror`, `TextureManager`,
+  the DX9 `DDSTextureLoader`, `d3dmode`, the `d3d9.h` / `d3d9.lib` linkage,
+  the DX9 structs in `piedef.h`, the `RenderMode` enum, and the
+  `Graphics\Backends\DX9` project filter — all removed. The `Renderer`
+  facade now sits directly on the DX12 draw layer.
 - Folded-in cleanup (deferred here from the general modernization list):
   - **`pieMatrix.h` shim removal — done.** All `pie_Mat*` / `iV_Matrix*` /
     `*_TRANSLATE` call sites were ported to direct `Transform::` calls; the

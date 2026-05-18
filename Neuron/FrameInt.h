@@ -45,15 +45,8 @@ void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam);
  */
 void inputNewFrame(void);
 
-/* Release all the allocated surfaces */
-void surfShutDown(void);
-
 /* Free current currently open widget file */
 bool FreeCurrentWDG(void);
-
-/* The Direct3D9 objects */
-extern IDirect3D9* g_pD3D;
-extern IDirect3DDevice9* g_pD3DDevice;
 
 /* The Current screen size and bit depth */
 extern uint32_t screenWidth;

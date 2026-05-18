@@ -453,21 +453,6 @@ static void pie_PiePolyFrame(PIEPOLY* poly, int frame, bool bClip)
 #endif
 }
 
-/***************************************************************************
- * pie_D3DPoly
- *
- * D3D specific poly draw function should change to use hardpoly
- *
- * Assumes render mode NOT set up externally
- *                     ---   
- ***************************************************************************/
-
-void pie_D3DPoly(PIED3DPOLY* poly)
-{
-  polyCount++;
-  // TODO(dx12): reimplement the D3D poly draw
-}
-
 //ivis style draw function
 void pie_DrawTriangle(iVertex* pv, uint32_t renderFlags, iPoint* offset)
 {
