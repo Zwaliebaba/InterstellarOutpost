@@ -525,20 +525,6 @@ void displayComponentObject(BASE_OBJECT* psObj)
 
   auto psDroid = (DROID*)psObj;
 
-  // (DX12 diagnostics) sample every droid reaching displayComponentObject to
-  // see which types / players actually get rendered.
-  {
-    static uint32_t s_dbgN = 0;
-    if ((s_dbgN++ % 16) == 0)
-    {
-      iIMDShape* dbgBody = BODY_IMD(psDroid, psDroid->player);
-      DebugTrace("droid: type={} player={} vis={} body={} npolys={}\n",
-                 static_cast<int>(psDroid->droidType), static_cast<int>(psDroid->player),
-                 static_cast<int>(psDroid->visible[selectedPlayer]), dbgBody ? "ok" : "NULL",
-                 dbgBody ? dbgBody->npolys : -1);
-    }
-  }
-
   uint32_t worldAngle = static_cast<uint32_t>(g_player.r.y) / DEG_1 % 360;
   int32_t difference = (worldAngle - psObj->direction);
 
