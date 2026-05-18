@@ -25,7 +25,6 @@
 #include "Lighting.h"
 #include "Loop.h"
 #include "Map.h"
-#include "MapDisplay.h"
 #include "Message.h"
 #include "MiscImd.h"
 #include "Order.h"
@@ -39,16 +38,13 @@
 #include "Transporter.h"
 #include "Visibility.h"
 #include "WarCAM.h"
-#include "anim_id.h"
 #include "animobj.h"
-#include "audio_id.h"
 #include "bucket3d.h"
 #include "drive.h"
 #include "fractions.h"
 #include "ivispatch.h"
 #include "messageDef.h"
 #include "multiplay.h"
-#include "pieBlitFunc.h"
 #include "Transform.h"
 #include "pieMode.h"
 #include "pieState.h"
@@ -1393,7 +1389,6 @@ void drawTexturedTile(uint32_t i, uint32_t j)
 void displayStaticObjects(void)
 {
   uint32_t test = 0;
-  ANIM_OBJECT *psAnimObj;
 
   /* Go through all the players */
   for (uint32_t clan = 0; clan < MAX_PLAYERS; clan++)

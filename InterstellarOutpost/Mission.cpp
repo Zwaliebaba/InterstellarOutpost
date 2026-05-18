@@ -47,6 +47,8 @@
 #include "resource.h"
 #include <vector>
 
+#include "Renderer.h"
+
 #define		IDMISSIONRES_TXT		11004
 #define     IDMISSIONRES_CONTINUE	11008
 
@@ -2087,19 +2089,15 @@ void missionResetDroids()
         if (pickRes == NO_FREE_TILE)
         {
           Fatal("missionResetUnits: Unable to find a free location");
-          psStruct = nullptr;
         }
-        else
+        psDroid->x = static_cast<uint16_t>(x << TILE_SHIFT);
+        psDroid->y = static_cast<uint16_t>(y << TILE_SHIFT);
+        if (pickRes == HALF_FREE_TILE)
         {
-          psDroid->x = static_cast<uint16_t>(x << TILE_SHIFT);
-          psDroid->y = static_cast<uint16_t>(y << TILE_SHIFT);
-          if (pickRes == HALF_FREE_TILE)
-          {
-            psDroid->x += TILE_UNITS;
-            psDroid->y += TILE_UNITS;
-          }
-          placed = true;
+          psDroid->x += TILE_UNITS;
+          psDroid->y += TILE_UNITS;
         }
+        placed = true;
       }
       //if couldn't find the factory - hmmm
       if (!psStruct)
@@ -2120,19 +2118,15 @@ void missionResetDroids()
             if (pickRes == NO_FREE_TILE)
             {
               Fatal("missionResetUnits: Unable to find a free location");
-              psStruct = nullptr;
             }
-            else
+            psDroid->x = static_cast<uint16_t>(x << TILE_SHIFT);
+            psDroid->y = static_cast<uint16_t>(y << TILE_SHIFT);
+            if (pickRes == HALF_FREE_TILE)
             {
-              psDroid->x = static_cast<uint16_t>(x << TILE_SHIFT);
-              psDroid->y = static_cast<uint16_t>(y << TILE_SHIFT);
-              if (pickRes == HALF_FREE_TILE)
-              {
-                psDroid->x += TILE_UNITS;
-                psDroid->y += TILE_UNITS;
-              }
-              placed = true;
+              psDroid->x += TILE_UNITS;
+              psDroid->y += TILE_UNITS;
             }
+            placed = true;
             break;
           }
         }
@@ -2685,13 +2679,12 @@ static bool _intAddMissionResult(bool result, bool bPlaySuccess)
   W_FORMINIT sFormInit;
   W_LABINIT sLabInit;
   W_BUTINIT sButInit;
-  uint32_t fileSize = 0;
 
   missionResetInGameState();
 
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
+  sFormInit = {};
   
-  pie_LoadBackDrop(SCREEN_MISSIONEND,false);
+  Renderer::LoadBackdrop(SCREEN_MISSIONEND);
 
   sFormInit.formID = 0;
   sFormInit.id = IDMISSIONRES_BACKFORM;

@@ -1579,11 +1579,7 @@ void stopJoining(void)
 
   if (ingame.bHostSetup)
   {
-#ifdef COVERMOUNT
-    pie_LoadBackDrop(SCREEN_COVERMOUNT,false);
-#else
-    pie_LoadBackDrop(SCREEN_RANDOMBDROP,false);
-#endif
+    Renderer::LoadBackdrop(SCREEN_RANDOMBDROP);
   }
 }
 

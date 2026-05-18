@@ -18,6 +18,8 @@
 #include "Transform.h"
 #include "Screen.h"
 
+uint16_t backDropBmp[BACKDROP_WIDTH * BACKDROP_HEIGHT * 2];
+
 namespace Renderer
 {
 
@@ -377,12 +379,63 @@ int32_t RotateProject(int32_t x, int32_t y, int32_t z, int32_t* outX, int32_t* o
 
 void LoadBackdrop(SCREENTYPE screenType)
 {
-    pie_LoadBackDrop(screenType, false);
+  srand(static_cast<unsigned>(time(nullptr)));
+  uint32_t chooser1 = rand() % 7;
+
+  char backd[128];
+  switch (screenType)
+  {
+    case SCREEN_RANDOMBDROP:
+      sprintf(backd, "texpages\\bdrops\\0%u-bdrop.dds", (unsigned) (chooser1));
+      break;
+    case SCREEN_COVERMOUNT:
+      sprintf(backd, "texpages\\bdrops\\demo-bdrop.dds");
+      break;
+    case SCREEN_MISSIONEND:
+      sprintf(backd, "texpages\\bdrops\\missionend.dds");
+      break;
+    case SCREEN_SLIDE1:
+      sprintf(backd, "texpages\\slides\\slide1.dds");
+      break;
+    case SCREEN_SLIDE2:
+      sprintf(backd, "texpages\\slides\\slide2.dds");
+      break;
+    case SCREEN_SLIDE3:
+      sprintf(backd, "texpages\\slides\\slide3.dds");
+      break;
+    case SCREEN_SLIDE4:
+      sprintf(backd, "texpages\\slides\\slide4.dds");
+      break;
+    case SCREEN_SLIDE5:
+      sprintf(backd, "texpages\\slides\\slide4.dds");// no slide5 asset, reuse slide4
+      break;
+    case SCREEN_CREDITS:
+    default:
+      sprintf(backd, "texpages\\bdrops\\credits.dds");
+      break;
+  }
+
+  uint8_t *pData = nullptr;
+  uint32_t dataSize = 0;
+  if (!loadFile2(backd, &pData, &dataSize, true))
+  {
+    DebugTrace("pie_LoadBackDrop: failed to load '{}'", backd);
+    return;
+  }
+
+  const int textureIndex = DX12DrawLayer::LoadTextureFromMemory(pData, dataSize);
+  free(pData);
+  if (textureIndex < 0)
+  {
+    DebugTrace("pie_LoadBackDrop: DX12 DDS load failed for '{}'", backd);
+    return;
+  }
+  screen_SetBackDropTextureDX12(textureIndex);
 }
 
 void ResetBackdrop()
 {
-    pie_ResetBackDrop();
+  screen_SetBackDrop(backDropBmp, BACKDROP_WIDTH, BACKDROP_HEIGHT);
 }
 
 } // namespace Renderer

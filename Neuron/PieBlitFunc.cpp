@@ -1,17 +1,14 @@
 #include "pch.h"
 #include "Screen.h"
 #include "DX12DrawLayer.h"
-#include "Frame.h"
 #include "Renderer.h"
 #include "pieBlitFunc.h"
 #include "pieMode.h"
 #include "pieState.h"
 #include "pieclip.h"
 #include "piedef.h"
-#include "piefunc.h"
 #include "rendmode.h"
 
-uint16_t backDropBmp[BACKDROP_WIDTH * BACKDROP_HEIGHT * 2];
 int32_t gSurfaceOffsetX;
 int32_t gSurfaceOffsetY;
 uint16_t* pgSrcData = nullptr;
@@ -207,86 +204,4 @@ void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, uint32_t Modulus, int x,
   dest.w = 128;
   dest.h = 128;
   pie_DrawImage(&pieImage, &dest, &rendStyle);
-}
-
-void pie_ResetBackDrop(void) { screen_SetBackDrop(backDropBmp, BACKDROP_WIDTH, BACKDROP_HEIGHT); }
-
-void pie_LoadBackDrop(SCREENTYPE screenType, bool b3DFX)
-{
-  (void)b3DFX;
-
-  srand(static_cast<unsigned>(time(nullptr)));
-  uint32_t chooser1 = rand() % 7;
-
-  char backd[128];
-  switch (screenType)
-  {
-    case SCREEN_RANDOMBDROP:
-      sprintf(backd, "texpages\\bdrops\\0%u-bdrop.dds", (unsigned)(chooser1));
-      break;
-    case SCREEN_COVERMOUNT:
-      sprintf(backd, "texpages\\bdrops\\demo-bdrop.dds");
-      break;
-    case SCREEN_MISSIONEND:
-      sprintf(backd, "texpages\\bdrops\\missionend.dds");
-      break;
-    case SCREEN_SLIDE1:
-      sprintf(backd, "texpages\\slides\\slide1.dds");
-      break;
-    case SCREEN_SLIDE2:
-      sprintf(backd, "texpages\\slides\\slide2.dds");
-      break;
-    case SCREEN_SLIDE3:
-      sprintf(backd, "texpages\\slides\\slide3.dds");
-      break;
-    case SCREEN_SLIDE4:
-      sprintf(backd, "texpages\\slides\\slide4.dds");
-      break;
-    case SCREEN_SLIDE5:
-      sprintf(backd, "texpages\\slides\\slide4.dds");  // no slide5 asset, reuse slide4
-      break;
-    case SCREEN_CREDITS:
-    default:
-      sprintf(backd, "texpages\\bdrops\\credits.dds");
-      break;
-  }
-
-  uint8_t* pData = nullptr;
-  uint32_t dataSize = 0;
-  if (!loadFile2(backd, &pData, &dataSize, true))
-  {
-    DebugTrace("pie_LoadBackDrop: failed to load '{}'", backd);
-    return;
-  }
-
-  const int textureIndex = DX12DrawLayer::LoadTextureFromMemory(pData, dataSize);
-  free(pData);
-  if (textureIndex < 0)
-  {
-    DebugTrace("pie_LoadBackDrop: DX12 DDS load failed for '{}'", backd);
-    return;
-  }
-  screen_SetBackDropTextureDX12(textureIndex);
-}
-
-void pie_D3DSetupRenderForFlip(int32_t surfaceOffsetX, int32_t surfaceOffsetY, uint16_t* pSrcData, int32_t srcWidth, int32_t srcHeight,
-                               int32_t srcStride)
-{
-  gSurfaceOffsetX = surfaceOffsetX;
-  gSurfaceOffsetY = surfaceOffsetY;
-  pgSrcData = pSrcData;
-  gSrcWidth = srcWidth;
-  gSrcHeight = srcHeight;
-  gSrcStride = srcStride;
-}
-
-void pie_D3DRenderForFlip(void)
-{
-  /* DX9: Rendering to surface is handled differently - through textures */
-  /* This function is kept for compatibility but does nothing in DX9 */
-  if (pgSrcData != nullptr)
-  {
-    /* TODO: Implement texture-based rendering if needed */
-    pgSrcData = nullptr;
-  }
 }

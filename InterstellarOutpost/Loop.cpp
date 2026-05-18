@@ -379,7 +379,7 @@ GAMECODE gameLoop(void)
     //quitting from the game to the front end
     //so get a new backdrop
     quitting = true;
-    pie_LoadBackDrop(SCREEN_RANDOMBDROP,false);
+    Renderer::LoadBackdrop(SCREEN_RANDOMBDROP);
   }
     if (!quitting)
     {

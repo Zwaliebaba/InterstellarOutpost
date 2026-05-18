@@ -264,7 +264,6 @@ void addEffect(iVector *pos, EFFECT_GROUP group, EFFECT_TYPE type, bool specifie
   if (gamePaused()) return;
 
   /* Quick optimsation to reject every second non-essential effect if it's off grid */
-  //	if(clipXY((UDWORD)MAKEINT(pos->x),(UDWORD)MAKEINT(pos->z)) == FALSE)
   if (clipXY(static_cast<uint32_t>(pos->x), static_cast<uint32_t>(pos->z)) == false)
     /* 	If effect is essentail - then let it through */
     if (!essentialEffect(group, type))

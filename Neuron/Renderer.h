@@ -25,9 +25,18 @@ struct iIMDShape;
 struct IMAGEFILE;
 struct IMAGEDEF;
 
-// Forward declare SCREENTYPE for backdrop functions (temporary, will be removed)
-enum _screenType;
-using SCREENTYPE = enum _screenType;
+enum SCREENTYPE
+{
+  SCREEN_RANDOMBDROP,
+  SCREEN_CREDITS,
+  SCREEN_MISSIONEND,
+  SCREEN_SLIDE1,
+  SCREEN_SLIDE2,
+  SCREEN_SLIDE3,
+  SCREEN_SLIDE4,
+  SCREEN_SLIDE5,
+  SCREEN_COVERMOUNT,
+};
 
 namespace Renderer
 {

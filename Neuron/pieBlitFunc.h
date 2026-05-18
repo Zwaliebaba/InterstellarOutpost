@@ -34,22 +34,3 @@ void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, uint32_t Modulus, int x,
 
 void pie_UploadDisplayBuffer(const char* DisplayBuffer);
 
-void pie_D3DSetupRenderForFlip(int32_t surfaceOffsetX, int32_t surfaceOffsetY, uint16_t* pSrcData, int32_t srcWidth, int32_t srcHeight,
-                                      int32_t srcStride);
-void pie_D3DRenderForFlip(void);
-
-using SCREENTYPE = enum _screenType
-{
-  SCREEN_RANDOMBDROP,
-  SCREEN_CREDITS,
-  SCREEN_MISSIONEND,
-  SCREEN_SLIDE1,
-  SCREEN_SLIDE2,
-  SCREEN_SLIDE3,
-  SCREEN_SLIDE4,
-  SCREEN_SLIDE5,
-  SCREEN_COVERMOUNT,
-};
-
-void pie_LoadBackDrop(SCREENTYPE screenType, bool b3DFX);
-void pie_ResetBackDrop(void);

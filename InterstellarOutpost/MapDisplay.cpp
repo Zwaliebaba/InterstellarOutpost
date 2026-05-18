@@ -127,8 +127,6 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, uint32_t O
       else
       {
         Fatal("intDisplayMessageButton: invalid stat");
-        IMDType = IMDTYPE_RESEARCH;
-        psResGraphic = (BASE_STATS*)psResearch;
       }
     }
   }

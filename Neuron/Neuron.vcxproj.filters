@@ -113,9 +113,6 @@
     <ClCompile Include="Json.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="DXInput.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
     <ClCompile Include="Frame.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
@@ -183,9 +180,6 @@
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="PieState.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
-    <ClCompile Include="PieTexture.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="Rendfunc.cpp">
@@ -358,9 +352,6 @@
     <ClInclude Include="TimerCore.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="DXInput.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
     <ClInclude Include="fractions.h">
       <Filter>Framework</Filter>
     </ClInclude>
@@ -455,9 +446,6 @@
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="pieState.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="pieTexture.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="pieTypes.h">

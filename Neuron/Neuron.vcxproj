@@ -80,7 +80,6 @@
     <ClCompile Include="Piefunc.cpp" />
     <ClCompile Include="PieMode.cpp" />
     <ClCompile Include="PieState.cpp" />
-    <ClCompile Include="PieTexture.cpp" />
     <ClCompile Include="PipelineState.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="Rendfunc.cpp" />
@@ -200,7 +199,6 @@
     <ClInclude Include="piefunc.h" />
     <ClInclude Include="pieMode.h" />
     <ClInclude Include="pieState.h" />
-    <ClInclude Include="pieTexture.h" />
     <ClInclude Include="pieTypes.h" />
     <ClInclude Include="PipelineState.h" />
     <ClInclude Include="PixProfiler.h" />
