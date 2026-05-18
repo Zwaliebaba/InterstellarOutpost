@@ -10,9 +10,3 @@
 
 // Matrix function aliases
 #define iV_setGeometricOffset		pie_setGeometricOffset
-#define iV_MatrixBegin				pie_MatBegin
-#define iV_MatrixEnd				pie_MatEnd
-#define iV_MatrixRotateX			pie_MatRotX
-#define iV_MatrixRotateY			pie_MatRotY
-#define iV_MatrixRotateZ			pie_MatRotZ
-#define iV_TRANSLATE				pie_TRANSLATE

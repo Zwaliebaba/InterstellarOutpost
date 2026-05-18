@@ -237,7 +237,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
   COMPONENT_OBJECT* psCompObj;
   iIMDShape* pImd;
 
-  iV_MatrixBegin();
+  Transform::Push();
 
   switch (objectType)
   {
@@ -246,7 +246,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       pz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
-      iV_TRANSLATE(px, 0, -pz);
+      Transform::Translate(px, 0, -pz);
 
       position.x = static_cast<uint32_t>(MAKEINT(static_cast<ATPART*>(pObject)->position.x));
       position.y = static_cast<uint32_t>(MAKEINT(static_cast<ATPART*>(pObject)->position.y));
@@ -288,7 +288,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
         pz = g_player.p.z & (TILE_UNITS - 1);
 
         /* Translate */
-        iV_TRANSLATE(px, 0, -pz);
+        Transform::Translate(px, 0, -pz);
 
         psSimpObj = static_cast<SIMPLE_OBJECT*>(pObject);
         position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
@@ -316,7 +316,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       pz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
-      iV_TRANSLATE(px, 0, -pz);
+      Transform::Translate(px, 0, -pz);
 
       psSimpObj = static_cast<SIMPLE_OBJECT*>(pObject);
       position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
@@ -359,7 +359,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       pz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
-      iV_TRANSLATE(px, 0, -pz);
+      Transform::Translate(px, 0, -pz);
 
       psSimpObj = static_cast<SIMPLE_OBJECT*>(pObject);
       position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
@@ -386,7 +386,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       pz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
-      iV_TRANSLATE(px, 0, -pz);
+      Transform::Translate(px, 0, -pz);
 
       psCompObj = static_cast<COMPONENT_OBJECT*>(pObject);
       psSimpObj = static_cast<SIMPLE_OBJECT*>(psCompObj->psParent);
@@ -400,12 +400,12 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       position.z -= psCompObj->psShape->ocen.y;
 
     /* object (animation) translations - ivis z and y flipped */
-      iV_TRANSLATE(psCompObj->position.x, psCompObj->position.z, psCompObj->position.y);
+      Transform::Translate(psCompObj->position.x, psCompObj->position.z, psCompObj->position.y);
 
     /* object (animation) rotations */
-      iV_MatrixRotateY(-psCompObj->orientation.z);
-      iV_MatrixRotateZ(-psCompObj->orientation.y);
-      iV_MatrixRotateX(-psCompObj->orientation.x);
+      Transform::RotateY(-psCompObj->orientation.z);
+      Transform::RotateZ(-psCompObj->orientation.y);
+      Transform::RotateX(-psCompObj->orientation.x);
 
       z = pie_RotProj(&position, &pixel);
 #ifdef BUCKET_CLIP
@@ -432,7 +432,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     pz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
-    iV_TRANSLATE(px, 0, -pz);
+    Transform::Translate(px, 0, -pz);
 
     psSimpObj = static_cast<SIMPLE_OBJECT*>(pObject);
     position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
@@ -462,7 +462,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     pz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
-    iV_TRANSLATE(px, 0, -pz);
+    Transform::Translate(px, 0, -pz);
     if (static_cast<PROXIMITY_DISPLAY*>(pObject)->type == POS_PROXDATA)
     {
       position.x = (static_cast<VIEW_PROXIMITY*>(((VIEWDATA*)static_cast<PROXIMITY_DISPLAY*>(pObject)->psMessage->pViewData)->pData)->x - g_player
@@ -505,7 +505,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     pz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
-    iV_TRANSLATE(px, 0, -pz);
+    Transform::Translate(px, 0, -pz);
 
     position.x = static_cast<int32_t>(static_cast<EFFECT*>(pObject)->position.x - g_player.p.x) - terrainMidX * TILE_UNITS;
     position.z = static_cast<int32_t>(terrainMidY * TILE_UNITS - (static_cast<EFFECT*>(pObject)->position.z - g_player.p.z));
@@ -536,7 +536,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     pz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
-    iV_TRANSLATE(px, 0, -pz);
+    Transform::Translate(px, 0, -pz);
     position.x = (static_cast<FLAG_POSITION*>(pObject)->coords.x - g_player.p.x) - terrainMidX * TILE_UNITS;
     position.z = terrainMidY * TILE_UNITS - (static_cast<FLAG_POSITION*>(pObject)->coords.y - g_player.p.z);
     position.y = static_cast<FLAG_POSITION*>(pObject)->coords.z;

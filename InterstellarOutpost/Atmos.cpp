@@ -284,14 +284,14 @@ void renderParticle(const ATPART* psPart)
   dv.x = (static_cast<uint32_t>(x) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<uint32_t>(y);
   dv.z = terrainMidY * TILE_UNITS - (static_cast<uint32_t>(z) - g_player.p.z);
-  iV_MatrixBegin();							/* Push the indentity matrix */
-  iV_TRANSLATE(dv.x, dv.y, dv.z);
+  Transform::Push();							/* Push the indentity matrix */
+  Transform::Translate(dv.x, dv.y, dv.z);
   rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
   rz = g_player.p.z & (TILE_UNITS - 1);
-  iV_TRANSLATE(rx, 0, -rz);						/* Translate */
+  Transform::Translate(rx, 0, -rz);						/* Translate */
   /* Make it face camera */
-  iV_MatrixRotateY(-g_player.r.y);
-  iV_MatrixRotateX(-g_player.r.x);
+  Transform::RotateY(-g_player.r.y);
+  Transform::RotateX(-g_player.r.x);
   /* Scale it... */
   scaleMatrix(psPart->size);
   /* Draw it... */
@@ -299,7 +299,7 @@ void renderParticle(const ATPART* psPart)
   int32_t centreZ = (g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
   uint32_t brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, centreX - x, centreZ - z, &specular);
   pie_Draw3DShape(psPart->imd, 0, 0, brightness, 0, pie_NO_BILINEAR, 0);
-  iV_MatrixEnd();
+  Transform::Pop();
 }
 
 // -----------------------------------------------------------------------------

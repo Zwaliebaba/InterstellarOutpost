@@ -1317,17 +1317,17 @@ void renderWaypointEffect(EFFECT *psEffect)
   dv.x = (static_cast<uint32_t>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<uint32_t>(MAKEINT(psEffect->position.y));
   dv.z = terrainMidY * TILE_UNITS - (static_cast<uint32_t>(MAKEINT(psEffect->position.z)) - g_player.p.z);
-  iV_MatrixBegin();/* Push the indentity matrix */
-  iV_TRANSLATE(dv.x, dv.y, dv.z);
+  Transform::Push();/* Push the indentity matrix */
+  Transform::Translate(dv.x, dv.y, dv.z);
   int32_t rx = g_player.p.x & (TILE_UNITS - 1);/* Get the x,z translation components */
   int32_t rz = g_player.p.z & (TILE_UNITS - 1);
-  iV_TRANSLATE(rx, 0, -rz);/* Translate */
+  Transform::Translate(rx, 0, -rz);/* Translate */
 
   // set up lighting
   uint32_t brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x), getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
   pie_Draw3DShape(psEffect->imd, 0, 0, brightness, specular, 0, 0);
-  iV_MatrixEnd();
+  Transform::Pop();
 }
 
 void renderFirework(EFFECT *psEffect)
@@ -1341,20 +1341,20 @@ void renderFirework(EFFECT *psEffect)
   dv.x = (static_cast<uint32_t>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<uint32_t>(MAKEINT(psEffect->position.y));
   dv.z = terrainMidY * TILE_UNITS - (static_cast<uint32_t>(MAKEINT(psEffect->position.z)) - g_player.p.z);
-  iV_MatrixBegin();/* Push the indentity matrix */
-  iV_TRANSLATE(dv.x, dv.y, dv.z);
+  Transform::Push();/* Push the indentity matrix */
+  Transform::Translate(dv.x, dv.y, dv.z);
   int32_t rx = g_player.p.x & (TILE_UNITS - 1);/* Get the x,z translation components */
   int32_t rz = g_player.p.z & (TILE_UNITS - 1);
-  iV_TRANSLATE(rx, 0, -rz);/* Translate */
+  Transform::Translate(rx, 0, -rz);/* Translate */
 
-  iV_MatrixRotateY(-g_player.r.y);
-  iV_MatrixRotateX(-g_player.r.x);
+  Transform::RotateY(-g_player.r.y);
+  Transform::RotateX(-g_player.r.x);
 
   uint32_t brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x), getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
   scaleMatrix(psEffect->size);
   pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, 0, pie_ADDITIVE, EFFECT_EXPLOSION_ADDITIVE);
-  iV_MatrixEnd();
+  Transform::Pop();
 }
 
 /* drawing func for blood. */
@@ -1366,13 +1366,13 @@ void renderBloodEffect(EFFECT *psEffect)
   dv.x = (static_cast<uint32_t>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<uint32_t>(MAKEINT(psEffect->position.y));
   dv.z = terrainMidY * TILE_UNITS - (static_cast<uint32_t>(MAKEINT(psEffect->position.z)) - g_player.p.z);
-  iV_MatrixBegin();/* Push the indentity matrix */
-  iV_TRANSLATE(dv.x, dv.y, dv.z);
+  Transform::Push();/* Push the indentity matrix */
+  Transform::Translate(dv.x, dv.y, dv.z);
   int32_t rx = g_player.p.x & (TILE_UNITS - 1);/* Get the x,z translation components */
   int32_t rz = g_player.p.z & (TILE_UNITS - 1);
-  iV_TRANSLATE(rx, 0, -rz);/* Translate */
-  iV_MatrixRotateY(-g_player.r.y);
-  iV_MatrixRotateX(-g_player.r.x);
+  Transform::Translate(rx, 0, -rz);/* Translate */
+  Transform::RotateY(-g_player.r.y);
+  Transform::RotateX(-g_player.r.x);
   scaleMatrix(psEffect->size);
 
   // set up lighting
@@ -1381,7 +1381,7 @@ void renderBloodEffect(EFFECT *psEffect)
   uint32_t brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x), getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
   pie_Draw3DShape(getImdFromIndex(MI_BLOOD), psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, EFFECT_BLOOD_TRANSPARENCY);
-  iV_MatrixEnd();
+  Transform::Pop();
 }
 
 void renderDestructionEffect(EFFECT *psEffect)
@@ -1396,11 +1396,11 @@ void renderDestructionEffect(EFFECT *psEffect)
   dv.x = (static_cast<uint32_t>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<uint32_t>(MAKEINT(psEffect->position.y));
   dv.z = terrainMidY * TILE_UNITS - (static_cast<uint32_t>(MAKEINT(psEffect->position.z)) - g_player.p.z);
-  iV_MatrixBegin();/* Push the indentity matrix */
-  iV_TRANSLATE(dv.x, dv.y, dv.z);
+  Transform::Push();/* Push the indentity matrix */
+  Transform::Translate(dv.x, dv.y, dv.z);
   int32_t rx = g_player.p.x & (TILE_UNITS - 1);/* Get the x,z translation components */
   int32_t rz = g_player.p.z & (TILE_UNITS - 1);
-  iV_TRANSLATE(rx, 0, -rz);/* Translate */
+  Transform::Translate(rx, 0, -rz);/* Translate */
 
   FRACT div = MAKEFRACT(gameTime - psEffect->birthTime) / psEffect->lifeSpan;
   if (div > 1.0) div = 1.0;//temporary!
@@ -1416,13 +1416,13 @@ void renderDestructionEffect(EFFECT *psEffect)
 
   if (!gamePaused())
   {
-    iV_MatrixRotateX(SKY_SHIMMY);
-    iV_MatrixRotateY(SKY_SHIMMY);
-    iV_MatrixRotateZ(SKY_SHIMMY);
+    Transform::RotateX(SKY_SHIMMY);
+    Transform::RotateY(SKY_SHIMMY);
+    Transform::RotateZ(SKY_SHIMMY);
   }
   pie_Draw3DShape(psEffect->imd, 0, 0, brightness, 0,pie_RAISE, percent);
 
-  iV_MatrixEnd();
+  Transform::Pop();
 }
 
 bool rejectLandLight(LAND_LIGHT_SPEC type)
@@ -1465,11 +1465,11 @@ void renderExplosionEffect(EFFECT *psEffect)
   dv.x = (static_cast<uint32_t>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<uint32_t>(MAKEINT(psEffect->position.y));
   dv.z = terrainMidY * TILE_UNITS - (static_cast<uint32_t>(MAKEINT(psEffect->position.z)) - g_player.p.z);
-  iV_MatrixBegin();/* Push the indentity matrix */
-  iV_TRANSLATE(dv.x, dv.y, dv.z);
+  Transform::Push();/* Push the indentity matrix */
+  Transform::Translate(dv.x, dv.y, dv.z);
   int32_t rx = g_player.p.x & (TILE_UNITS - 1);/* Get the x,z translation components */
   int32_t rz = g_player.p.z & (TILE_UNITS - 1);
-  iV_TRANSLATE(rx, 0, -rz);/* Translate */
+  Transform::Translate(rx, 0, -rz);/* Translate */
 
   /* Tesla explosions diminish in size */
   if (psEffect->type == EXPLOSION_TYPE_TESLA)
@@ -1494,7 +1494,7 @@ void renderExplosionEffect(EFFECT *psEffect)
     pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, pie_TRANSLUCENT, 128, 0, 0);
   else pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, 0, pie_ADDITIVE, EFFECT_EXPLOSION_ADDITIVE);
 
-  iV_MatrixEnd();
+  Transform::Pop();
 }
 
 void renderGravitonEffect(EFFECT *psEffect)
@@ -1508,21 +1508,21 @@ void renderGravitonEffect(EFFECT *psEffect)
   vec.z = terrainMidY * TILE_UNITS - (static_cast<uint32_t>(MAKEINT(psEffect->position.z)) - g_player.p.z);
 
   /* Push matrix */
-  iV_MatrixBegin();
+  Transform::Push();
 
   /* Move to position */
-  iV_TRANSLATE(vec.x, vec.y, vec.z);
+  Transform::Translate(vec.x, vec.y, vec.z);
 
   /* Offset from camera */
   int32_t rx = g_player.p.x & (TILE_UNITS - 1);
   int32_t rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Move to camera reference */
-  iV_TRANSLATE(rx, 0, -rz);
+  Transform::Translate(rx, 0, -rz);
 
-  iV_MatrixRotateX(psEffect->rotation.x);
-  iV_MatrixRotateY(psEffect->rotation.y);
-  iV_MatrixRotateZ(psEffect->rotation.z);
+  Transform::RotateX(psEffect->rotation.x);
+  Transform::RotateY(psEffect->rotation.y);
+  Transform::RotateZ(psEffect->rotation.z);
 
   /* Buildings emitted by gravitons are chunkier */
   if (psEffect->type == GRAVITON_TYPE_EMITTING_ST)
@@ -1534,7 +1534,7 @@ void renderGravitonEffect(EFFECT *psEffect)
   pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, 0, 0);
 
   /* Pop the matrix */
-  iV_MatrixEnd();
+  Transform::Pop();
 }
 
 void renderConstructionEffect(EFFECT *psEffect)
@@ -1552,25 +1552,25 @@ void renderConstructionEffect(EFFECT *psEffect)
   vec.z = terrainMidY * TILE_UNITS - (static_cast<uint32_t>(MAKEINT(psEffect->position.z)) - g_player.p.z);
 
   /* Push matrix */
-  iV_MatrixBegin();
+  Transform::Push();
 
   /* Move to position */
-  iV_TRANSLATE(vec.x, vec.y, vec.z);
+  Transform::Translate(vec.x, vec.y, vec.z);
 
   /* Offset from camera */
   int32_t rx = g_player.p.x & (TILE_UNITS - 1);
   int32_t rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Move to camera reference */
-  iV_TRANSLATE(rx, 0, -rz);
+  Transform::Translate(rx, 0, -rz);
 
   /* Bit in comments doesn't quite work yet? */
   if (TEST_FACING(psEffect))
   {
-    /*		TEST_FLIPPED_Y(psEffect) ? iV_MatrixRotateY(-player.r.y+iV_DEG(180)) :*/
-    iV_MatrixRotateY(-g_player.r.y);
-    /*		TEST_FLIPPED_X(psEffect) ? iV_MatrixRotateX(-player.r.x+iV_DEG(180)) :*/
-    iV_MatrixRotateX(-g_player.r.x);
+    /*		TEST_FLIPPED_Y(psEffect) ? Transform::RotateY(-player.r.y+iV_DEG(180)) :*/
+    Transform::RotateY(-g_player.r.y);
+    /*		TEST_FLIPPED_X(psEffect) ? Transform::RotateX(-player.r.x+iV_DEG(180)) :*/
+    Transform::RotateX(-g_player.r.x);
   }
 
   /* Scale size according to age */
@@ -1591,7 +1591,7 @@ void renderConstructionEffect(EFFECT *psEffect)
   pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<uint8_t>(translucency));
 
   /* Pop the matrix */
-  iV_MatrixEnd();
+  Transform::Pop();
 }
 
 /*
@@ -1610,24 +1610,24 @@ void renderSmokeEffect(EFFECT *psEffect)
   vec.z = terrainMidY * TILE_UNITS - (static_cast<uint32_t>(MAKEINT(psEffect->position.z)) - g_player.p.z);
 
   /* Push matrix */
-  iV_MatrixBegin();
+  Transform::Push();
 
   /* Move to position */
-  iV_TRANSLATE(vec.x, vec.y, vec.z);
+  Transform::Translate(vec.x, vec.y, vec.z);
 
   /* Offset from camera */
   int32_t rx = g_player.p.x & (TILE_UNITS - 1);
   int32_t rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Move to camera reference */
-  iV_TRANSLATE(rx, 0, -rz);
+  Transform::Translate(rx, 0, -rz);
 
   /* Bit in comments doesn't quite work yet? */
   if (TEST_FACING(psEffect))
   {
     /* Always face the viewer! */
-    iV_MatrixRotateY(-g_player.r.y);
-    iV_MatrixRotateX(-g_player.r.x);
+    Transform::RotateY(-g_player.r.y);
+    Transform::RotateX(-g_player.r.x);
   }
 
   if (TEST_SCALED(psEffect))
@@ -1652,7 +1652,7 @@ void renderSmokeEffect(EFFECT *psEffect)
   }
 
   /* Pop the matrix */
-  iV_MatrixEnd();
+  Transform::Pop();
 }
 
 // ALL THE SETUP FUNCTIONS

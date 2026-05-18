@@ -358,10 +358,11 @@ perspective-correct. Fog and lighting follow.
   and the geometry is submitted via `DrawWorldGeometry` (translucent surface,
   opaque edge). One world shader serves terrain, models, effects and water;
   the planned per-category shader split is deferred as a future optimisation.
-- **3e — translucency / fog / GPU lighting parity pass.** Deferred-transparent
-  ordering and the SrcAlpha,One additive blend already landed here early
-  (needed by the effects). Remaining: GPU fog and a colour/lighting parity
-  sweep against DX9.
+- **3e — translucency / fog / GPU lighting parity pass — closed.**
+  Deferred-transparent ordering and the SrcAlpha,One additive blend landed
+  here (needed by the effects). GPU fog and the colour / lighting parity
+  sweep were **dropped by project decision** — the DX9 fog/lighting look was
+  not wanted, so DX12 does not reproduce it.
 
 **Touches:** `D3drender.*`, `PieClip.cpp`, `Piedraw.cpp`, `PieState.cpp`,
 `PieBlitFunc.cpp`, `Display3d.cpp`, the DX12 draw layer.
@@ -382,9 +383,11 @@ runs. Compare against DX9.
 - Collapse the `Renderer` facade directly onto the DX12 draw layer (no
   `IRenderBackend`).
 - Folded-in cleanup (deferred here from the general modernization list):
-  - Finish the `pieMatrix.h` shim removal — port the `pie_Mat*` call sites in
-    `Geometry.cpp` / `MapDisplay.cpp` and the `iV_Matrix*` users to
-    `Transform::`, then delete `pieMatrix.h` and the forwarding macros.
+  - **`pieMatrix.h` shim removal — done.** All `pie_Mat*` / `iV_Matrix*` /
+    `*_TRANSLATE` call sites were ported to direct `Transform::` calls; the
+    forwarding macros were deleted from `Transform.h` and `ivispatch.h`; the
+    dead `pieMatrix.h` shim was removed (`RenderCompat.h`, its only includer,
+    now pulls `Transform.h` directly).
   - The ~19 manual COM `->Release()` calls in DX9 renderer files
     (`DX9Backend.cpp`, `Surface.cpp`, `Texd3d.cpp`, `Screen.*`,
     `PieBlitFunc.cpp`) disappear with those files; no separate `com_ptr`

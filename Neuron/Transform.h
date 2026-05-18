@@ -187,25 +187,8 @@ extern XMFLOAT4X4* g_pCurrentMatrix;
 //=============================================================================
 // Legacy iV_* and pie_* compatibility macros
 //=============================================================================
-// Matrix stack operations
-#define iV_MatrixBegin()        Transform::Push()
-#define iV_MatrixEnd()          Transform::Pop()
-#define pie_MatBegin()          Transform::Push()
-#define pie_MatEnd()            Transform::Pop()
-#define pie_MatInit()           Transform::Initialize()
-#define pie_MatReset()          Transform::Reset()
 
-// Rotation operations
-#define iV_MatrixRotateX(a)     Transform::RotateX(a)
-#define iV_MatrixRotateY(a)     Transform::RotateY(a)
-#define iV_MatrixRotateZ(a)     Transform::RotateZ(a)
-#define pie_MatRotX(a)          Transform::RotateX(a)
-#define pie_MatRotY(a)          Transform::RotateY(a)
-#define pie_MatRotZ(a)          Transform::RotateZ(a)
 
-// Translation operations
-#define iV_TRANSLATE(x, y, z)   Transform::Translate(x, y, z)
-#define pie_TRANSLATE(x, y, z)  Transform::Translate(x, y, z)
 #define pie_MATTRANS(x, y, z)   Transform::SetTranslation(x, y, z)
 
 // Projection and utility

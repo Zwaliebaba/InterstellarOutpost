@@ -134,18 +134,18 @@ void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt)
   int32 rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Push identity matrix onto stack */
-  iV_MatrixBegin();
+  Transform::Push();
 
   /* Set the camera position */
   pie_MATTRANS(camera.p.x, camera.p.y, camera.p.z);
 
   /* Rotate for the player */
-  iV_MatrixRotateZ(g_player.r.z);
-  iV_MatrixRotateX(g_player.r.x);
-  iV_MatrixRotateY(g_player.r.y);
+  Transform::RotateZ(g_player.r.z);
+  Transform::RotateX(g_player.r.x);
+  Transform::RotateY(g_player.r.y);
 
   /* Translate */
-  iV_TRANSLATE(-rx, -g_player.p.y, rz);
+  Transform::Translate(-rx, -g_player.p.y, rz);
 
   /* No rotation is necessary*/
   null.x = 0;
@@ -166,22 +166,22 @@ void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt)
   vec.y = map_Height(worldX / TILE_UNITS, worldY / TILE_UNITS);
 
   /* Set matrix context to local - get an identity matrix */
-  iV_MatrixBegin();
+  Transform::Push();
 
   /* Translate */
-  iV_TRANSLATE(vec.x, vec.y, vec.z);
+  Transform::Translate(vec.x, vec.y, vec.z);
   int32_t xShift = g_player.p.x & (TILE_UNITS - 1);
   int32_t zShift = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
-  iV_TRANSLATE(xShift, 0, -zShift);
+  Transform::Translate(xShift, 0, -zShift);
 
   /* Project - no rotation being done. So effectively mapping from 3 space to 2 space */
   pie_RotProj(&null, screenPt);
 
   /* Pop remaining matrices */
-  pie_MatEnd();
-  pie_MatEnd();
+  Transform::Pop();
+  Transform::Pop();
 }
 
 /*	Calculates the RELATIVE screen coords of a game object from its BASE_OBJECT pointer */
