@@ -212,8 +212,20 @@ void SetBlendMode(BlendMode mode)
     pie_SetBlendMode(mode);
 }
 
+// DX12 world fog state. The DX9 backend owns its own fog state; in DX12 mode
+// the facade keeps it here and forwards the combined enabled+colour to the
+// draw layer (which needs both at once).
+static uint32_t s_dx12FogColor = 0;
+static bool     s_dx12FogEnabled = false;
+
 void SetFogEnabled(bool enable)
 {
+    if (s_mode == RenderMode::DX12)
+    {
+        s_dx12FogEnabled = (enable != false);
+        DX12DrawLayer::SetWorldFog(s_dx12FogEnabled, s_dx12FogColor);
+        return;
+    }
     if (s_pBackend)
     {
         s_pBackend->SetFogEnabled(enable != false);
@@ -243,6 +255,13 @@ void SetFogColor(uint32_t color)
             break;
     }
 
+    if (s_mode == RenderMode::DX12)
+    {
+        s_dx12FogColor = color;
+        DX12DrawLayer::SetWorldFog(s_dx12FogEnabled, color);
+        return;
+    }
+
     if (s_pBackend)
     {
         s_pBackend->SetFogColor(color);
@@ -251,11 +270,15 @@ void SetFogColor(uint32_t color)
 
 uint32_t GetFogColor()
 {
+    if (s_mode == RenderMode::DX12)
+        return s_dx12FogColor;
     return s_pBackend ? s_pBackend->GetFogColor() : 0;
 }
 
 bool IsFogEnabled()
 {
+    if (s_mode == RenderMode::DX12)
+        return s_dx12FogEnabled;
     return (s_pBackend && s_pBackend->GetFogEnabled()) ? true : false;
 }
 
