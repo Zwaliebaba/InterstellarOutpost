@@ -3,8 +3,10 @@
  * See dx12-migration.md.
  *
  * Modulates the interpolated vertex colour (carrying the CPU-side terrain
- * illumination for now) by the terrain atlas sample. Fog and GPU-side
- * lighting are layered on in a later Phase 3 step.
+ * illumination for now) by the texture sample. Opaque draws alpha-test the
+ * texel against alphaRef -- the DX9 colour-key / DDS-cutout equivalent
+ * (D3DRS_ALPHATESTENABLE on TRANS_DECAL); blended draws pass alphaRef 0.
+ * Fog and GPU-side lighting are layered on in a later Phase 3 step.
  *
  * Root signature (shared with the UI path):
  *   t0 : diffuse texture   s0 : sampler
@@ -15,12 +17,15 @@ SamplerState DiffuseSampler : register(s0);
 
 struct PSInput
 {
-    float4 pos   : SV_Position;
-    float4 color : COLOR0;
-    float2 uv    : TEXCOORD0;
+    float4 pos      : SV_Position;
+    float4 color    : COLOR0;
+    float2 uv       : TEXCOORD0;
+    float  alphaRef : TEXCOORD1;
 };
 
 float4 main(PSInput input) : SV_Target
 {
-    return input.color * DiffuseTexture.Sample(DiffuseSampler, input.uv);
+    float4 texColor = DiffuseTexture.Sample(DiffuseSampler, input.uv);
+    clip(texColor.a - input.alphaRef);
+    return input.color * texColor;
 }
