@@ -138,12 +138,14 @@ namespace DX12DrawLayer
   };
 
   /*
-   * Set the per-frame projection constants the world vertex shader applies
-   * after the modelview transform: projScaleX = perspX/xcentre,
-   * projScaleY = perspY/ycentre, depthScale = 1/maxZ. Call once per frame
-   * before submitting world geometry.
+   * Set the per-frame projection the world vertex shader applies after the
+   * modelview transform: focal lengths perspX/perspY (1<<xpshift), the
+   * projection centre centreX/centreY (rendSurface), and depthScale = 1/maxZ.
+   * The viewport size is taken from GraphicsCore, so the projection centre
+   * need not coincide with the viewport centre. Call once per frame before
+   * submitting world geometry.
    */
-  void SetWorldProjection(float projScaleX, float projScaleY, float depthScale);
+  void SetWorldProjection(float perspX, float perspY, float centreX, float centreY, float depthScale);
 
   /*
    * Submit world geometry as a triangle list (vertexCount a multiple of 3).
