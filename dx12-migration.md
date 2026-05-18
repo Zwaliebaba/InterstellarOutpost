@@ -338,11 +338,15 @@ perspective-correct. Fog and lighting follow.
   ring of per-draw constant-buffer slots, and the `SetWorldProjection` /
   `DrawWorldGeometry` (triangle-list) submission API. Not yet called — the game
   is unchanged; this is the buildable foundation 3b builds on.
-- **3b — terrain — next.** A DX12 branch in the terrain draw path
-  (`Display3d.cpp` `drawTiles`/`drawTexturedTile`) builds model-space tile
-  geometry and submits it via `DrawWorldGeometry`. Checkpoint: a mission loads
-  and terrain renders.
-- **3c — IMD models.** DX12 branch in `pie_Draw3DShape`: units, structures.
+- **3b — terrain — done.** `SVMESH` gained the model-space land-vertex
+  position; `drawTiles` stores it in the projection loop and captures the
+  terrain modelview matrix + projection scalars (`SetWorldProjection`).
+  `drawTexturedTile` got a DX12 branch that builds each tile's two triangles
+  from the stored model-space corners and submits them via
+  `DrawWorldGeometry`. One draw call per tile for now (batching is a 3e
+  optimisation). Checkpoint: a mission loads and terrain renders.
+- **3c — IMD models — next.** DX12 branch in `pie_Draw3DShape`: units,
+  structures.
 - **3d — effects + water.** The `effects` and `water` shaders.
 - **3e — translucency / fog / GPU lighting parity pass.**
 

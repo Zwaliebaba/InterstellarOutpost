@@ -122,6 +122,8 @@ struct SVMESH
   PIELIGHT wlight;
   uint8_t drawInfo;
   uint8_t bWater;
+  // Model-space land-vertex position (DX12 GPU world path).
+  int32_t mx, my, mz;
 };
 
 extern SVMESH tileScreenInfo[LAND_YGRD][LAND_XGRD];

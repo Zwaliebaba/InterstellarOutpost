@@ -32,6 +32,7 @@
 #include "Radar.h"
 #include "RayCast.h"
 #include "Renderer.h"// New unified rendering API
+#include "DX12DrawLayer.h"
 #include "Scores.h"
 #include "TextDraw.h"
 #include "Texture.h"
@@ -509,6 +510,10 @@ void setBlipDraw(bool val) { bDrawBlips = val; }
 
 void setProximityDraw(bool val) { bDrawProximitys = val; }
 
+// (DX12) The terrain modelview matrix captured this frame for the GPU world
+// path; drawTexturedTile submits tile geometry against it.
+static XMFLOAT4X4 g_terrainModelView;
+
 void drawTiles(iView *camera, iView *player)
 {
   int32_t i, j;
@@ -579,6 +584,21 @@ void drawTiles(iView *camera, iView *player)
   /* Translate */
   Transform::Translate(-rx, -player->p.y, rz);
 
+  // (DX12) Capture the terrain modelview and projection for the GPU world
+  // path. The vertex shader applies the same focal-length / screen-centre
+  // projection the CPU pie_RotProj does below.
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    g_terrainModelView = Transform::GetMatrixF();
+    const float perspX = static_cast<float>(1 << rendSurface.xpshift);
+    const float perspY = static_cast<float>(1 << rendSurface.ypshift);
+    // DX9 depth: sz = eyeZ/4, then sz * INV_MAX_Z (1/32000) -> ndc.z.
+    const float depthScale = 1.0f / 128000.0f;
+    DX12DrawLayer::SetWorldProjection(perspX / static_cast<float>(rendSurface.xcentre),
+                                      perspY / static_cast<float>(rendSurface.ycentre),
+                                      depthScale);
+  }
+
   /* ---------------------------------------------------------------- */
   /* Rotate and project all the tiles within the grid                 */
   /* ---------------------------------------------------------------- */
@@ -610,6 +630,9 @@ void drawTiles(iView *camera, iView *player)
         tileXYZ.x = (j - terrainMidX) << TILE_SHIFT;
         tileXYZ.y = 0;//map_TileHeight(edgeX,edgeY);
         tileXYZ.z = (terrainMidY - i) << TILE_SHIFT;
+        tileScreenInfo[i][j].mx = tileXYZ.x;
+        tileScreenInfo[i][j].my = tileXYZ.y;
+        tileScreenInfo[i][j].mz = tileXYZ.z;
         tileScreenInfo[i][j].sz = pie_RotProj(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].sx);
 
         if (pie_GetFogEnabled())
@@ -684,6 +707,9 @@ void drawTiles(iView *camera, iView *player)
           TileIllum = static_cast<uint8_t>(TileIllum * 3 / 4);
         }
 #endif
+        tileScreenInfo[i][j].mx = tileXYZ.x;
+        tileScreenInfo[i][j].my = tileXYZ.y;
+        tileScreenInfo[i][j].mz = tileXYZ.z;
         tileScreenInfo[i][j].sz = pie_RotProj(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].sx);
 
         tileScreenInfo[i][j].light.argb = lightDoFogAndIllumination(TileIllum, rx - tileXYZ.x,
@@ -1227,6 +1253,41 @@ void drawTexturedTile(uint32_t i, uint32_t j)
 
     /* Check for flipped and rotated tiles */
     flipsAndRots(tileNumber & ~TILE_NUMMASK);
+
+    // (DX12) Submit the tile's two triangles to the GPU world path using the
+    // stored model-space corners; the vertex shader transforms and projects.
+    if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+    {
+      auto corner = [&](int ci, int cj, int pu, int pv, uint32_t lit) -> DX12DrawLayer::World3DVertex {
+        const SVMESH& m = tileScreenInfo[ci][cj];
+        return {static_cast<float>(m.mx), static_cast<float>(m.my), static_cast<float>(m.mz),
+                lit, static_cast<float>(pu), static_cast<float>(pv)};
+      };
+
+      DX12DrawLayer::World3DVertex tri[6];
+      if (TRI_FLIPPED(psTile))
+      {
+        tri[0] = corner(i + 0, j + 0, psP1->x, psP1->y, topL);
+        tri[1] = corner(i + 0, j + 1, psP2->x, psP2->y, topR);
+        tri[2] = corner(i + 1, j + 0, psP4->x, psP4->y, botL);
+        tri[3] = corner(i + 0, j + 1, psP2->x, psP2->y, topR);
+        tri[4] = corner(i + 1, j + 1, psP3->x, psP3->y, botR);
+        tri[5] = corner(i + 1, j + 0, psP4->x, psP4->y, botL);
+      }
+      else
+      {
+        tri[0] = corner(i + 0, j + 0, psP1->x, psP1->y, topL);
+        tri[1] = corner(i + 0, j + 1, psP2->x, psP2->y, topR);
+        tri[2] = corner(i + 1, j + 1, psP3->x, psP3->y, botR);
+        tri[3] = corner(i + 0, j + 0, psP1->x, psP1->y, topL);
+        tri[4] = corner(i + 1, j + 1, psP3->x, psP3->y, botR);
+        tri[5] = corner(i + 1, j + 0, psP4->x, psP4->y, botL);
+      }
+      DX12DrawLayer::DrawWorldGeometry(tri, 6, &g_terrainModelView.m[0][0],
+                                      tileTexInfo[tileNumber & TILE_NUMMASK].texPage,
+                                      DX12DrawLayer::BlendMode::Opaque);
+      return;
+    }
 
     if (TRI_FLIPPED(psTile))
     {

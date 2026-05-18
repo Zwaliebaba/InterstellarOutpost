@@ -685,7 +685,17 @@ void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCoun
   if (fb.worldConstantOffset + kWorldConstantSlotBytes > kWorldConstantBufferBytes)
     return; // world constant buffer full this frame
 
-  memcpy(fb.worldVertexData + fb.worldVertexOffset, verts, bytes);
+  // Copy the geometry, normalising the texel uv against the resolved texture.
+  const Texture& tex = g_textures[textureIndex];
+  const float invW = tex.width > 0 ? 1.0f / static_cast<float>(tex.width) : 1.0f;
+  const float invH = tex.height > 0 ? 1.0f / static_cast<float>(tex.height) : 1.0f;
+  auto* dst = reinterpret_cast<World3DVertex*>(fb.worldVertexData + fb.worldVertexOffset);
+  for (int n = 0; n < vertexCount; ++n)
+  {
+    dst[n] = verts[n];
+    dst[n].u = verts[n].u * invW;
+    dst[n].v = verts[n].v * invH;
+  }
 
   auto* cb = reinterpret_cast<WorldConstants*>(fb.worldConstantData + fb.worldConstantOffset);
   memcpy(cb->modelView, modelView, sizeof(cb->modelView));
