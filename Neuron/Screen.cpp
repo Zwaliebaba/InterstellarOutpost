@@ -92,8 +92,7 @@ static void SetupWindowForMode(bool fullScreen, uint32_t width, uint32_t height)
  * PrepareDX12Frame
  *
  * DX12 frame setup: open the command list, bind and clear the back buffer and
- * begin the draw layer's frame. Mirrors the "clear for the next frame" tail of
- * the DX9 screenFlip. Used only when the renderer mode is DX12.
+ * begin the draw layer's frame. Clears the back buffer for the next frame.
  */
 static void PrepareDX12Frame()
 {
