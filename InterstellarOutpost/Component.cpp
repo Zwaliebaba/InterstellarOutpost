@@ -525,18 +525,17 @@ void displayComponentObject(BASE_OBJECT* psObj)
 
   auto psDroid = (DROID*)psObj;
 
-  // (DX12 diagnostics) sample soldier-type droids to see whether they reach
-  // rendering with a valid body IMD.
-  if (psDroid->droidType == DROID_PERSON || cyborgDroid(psDroid))
+  // (DX12 diagnostics) sample every droid reaching displayComponentObject to
+  // see which types / players actually get rendered.
   {
-    static uint32_t s_dbgSoldier = 0;
-    if ((s_dbgSoldier++ % 64) == 0)
+    static uint32_t s_dbgN = 0;
+    if ((s_dbgN++ % 16) == 0)
     {
       iIMDShape* dbgBody = BODY_IMD(psDroid, psDroid->player);
-      DebugTrace("soldier: type={} player={} vis={} body={} npolys={} npoints={}\n",
+      DebugTrace("droid: type={} player={} vis={} body={} npolys={}\n",
                  static_cast<int>(psDroid->droidType), static_cast<int>(psDroid->player),
                  static_cast<int>(psDroid->visible[selectedPlayer]), dbgBody ? "ok" : "NULL",
-                 dbgBody ? dbgBody->npolys : -1, dbgBody ? dbgBody->npoints : -1);
+                 dbgBody ? dbgBody->npolys : -1);
     }
   }
 
