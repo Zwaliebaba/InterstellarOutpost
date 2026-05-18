@@ -90,6 +90,14 @@ namespace DX12DrawLayer
                        BlendMode blend);
 
   /*
+   * Append a single triangle in screen-pixel space with a per-vertex ARGB
+   * colour, drawn with the default (white) texture. Call between BeginFrame()
+   * and Core::Present().
+   */
+  void DrawTriangle(float x0, float y0, uint32_t color0, float x1, float y1, uint32_t color1, float x2, float y2,
+                    uint32_t color2, BlendMode blend);
+
+  /*
    * Load a legacy-header DDS image from a memory buffer (the game's asset
    * loader supplies texture pages this way). Returns the texture registry
    * index, or -1 on failure.
