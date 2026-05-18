@@ -19,7 +19,6 @@
 #pragma once
 
 #include "RenderTypes.h"
-#include "IRenderBackend.h"
 
 // Forward declarations for legacy types (during transition)
 struct iIMDShape;
@@ -32,20 +31,6 @@ using SCREENTYPE = enum _screenType;
 
 namespace Renderer
 {
-    //-------------------------------------------------------------------------
-    // Renderer mode (DX12 migration)
-    //-------------------------------------------------------------------------
-
-    /*
-     * Selects which renderer the facade routes to. DX9 (the default) keeps the
-     * legacy IRenderBackend / PIE path unchanged. DX12 routes 2D drawing to the
-     * GraphicsCore-based draw layer (DX12DrawLayer). See dx12-migration.md.
-     */
-    enum class RenderMode { DX9, DX12 };
-
-    void SetRenderMode(RenderMode mode);
-    RenderMode GetRenderMode();
-
     //-------------------------------------------------------------------------
     // Lifecycle
     //-------------------------------------------------------------------------

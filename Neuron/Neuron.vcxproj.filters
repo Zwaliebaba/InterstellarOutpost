@@ -591,9 +591,6 @@
     <ClInclude Include="d3dx12.h">
       <Filter>Graphics\Backends\DX12</Filter>
     </ClInclude>
-    <ClInclude Include="IRenderBackend.h">
-      <Filter>Renderer</Filter>
-    </ClInclude>
     <ClInclude Include="Renderer.h">
       <Filter>Renderer</Filter>
     </ClInclude>

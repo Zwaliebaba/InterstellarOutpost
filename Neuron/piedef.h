@@ -2,17 +2,6 @@
 
 #include "ivisdef.h"
 
-/* DX9 Transformed and Lit Vertex (replaces D3DTLVERTEX) */
-struct D3D9TLVERTEX
-{
-  float x, y, z, rhw;
-  D3DCOLOR color;
-  D3DCOLOR specular;
-  float tu, tv;
-};
-
-#define D3D9_FVF_TLVERTEX (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX1)
-
 /*
  *	Global Definitions (CONSTANTS)
  */
@@ -167,18 +156,11 @@ struct PIESTYLE
 
 using fixed = int32;
 
-// This is the new resource loaded structure (TEXPAGE)
+// Resource handle for a loaded texture page (TEXPAGE). The DX12 texture lives
+// in the DX12DrawLayer registry; this struct is just the resource-system hook.
 struct TEXTUREPAGE
 {
-  IDirect3DTexture9* NativeTexture;
-};
-
-struct PIED3DPOLY
-{
-  uint32_t flags;
-  int32_t nVrts;
-  D3D9TLVERTEX* pVrts;
-  iTexAnim* pTexAnim;
+  int unused;
 };
 
 struct PIEPOLY
@@ -212,6 +194,3 @@ void pie_GetResetCounts(int32_t* pPieCount, int32_t* pTileCount, int32_t* pPolyC
 
 void SetBSPObjectPos(int32_t x, int32_t y, int32_t z);
 void SetBSPCameraPos(int32_t x, int32_t y, int32_t z);
-
-//piedraw functions used in piefunc.c 
-void pie_D3DPoly(PIED3DPOLY* poly);

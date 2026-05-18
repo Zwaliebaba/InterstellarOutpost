@@ -180,7 +180,6 @@
     <ClInclude Include="ImdLoad.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="Interp.h" />
-    <ClInclude Include="IRenderBackend.h" />
     <ClInclude Include="ivi.h" />
     <ClInclude Include="ivisdef.h" />
     <ClInclude Include="ivispatch.h" />

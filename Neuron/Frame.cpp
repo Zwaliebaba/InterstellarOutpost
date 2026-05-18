@@ -489,8 +489,6 @@ void frameShutDown(void)
 {
   if (bActiveDDraw)
   {
-    surfShutDown();
-
     screenShutDown();
   }
   /* DX9: D3D object is managed by screen module */
