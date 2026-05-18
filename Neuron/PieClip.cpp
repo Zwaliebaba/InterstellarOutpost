@@ -1,9 +1,5 @@
 #include "pch.h"
-#include "ivi.h"
 #include "pieclip.h"
-#include "piedef.h"
-#include "rendmode.h"
-#include "DX12DrawLayer.h"
 
 static uint32_t videoBufferWidth = 640, videoBufferHeight = 480;
 
@@ -41,21 +37,3 @@ uint32_t pie_GetVideoBufferWidth(void) { return (videoBufferWidth); }
 
 uint32_t pie_GetVideoBufferHeight(void) { return (videoBufferHeight); }
 
-void pie_Set2DClip(int x0, int y0, int x1, int y1)
-{
-  static bool bFirstCall = true;
-  if (bFirstCall)
-  {
-    DebugTrace("pie_Set2DClip: Initial clip region set to ({},{})-({},{})\n", x0, y0, x1, y1);
-    bFirstCall = false;
-  }
-
-  rendSurface.clip.left = x0;
-  rendSurface.clip.top = y0;
-  rendSurface.clip.right = x1;
-  rendSurface.clip.bottom = y1;
-
-  // DX12: the GPU rasterizer does the clipping -- feed the clip region to the
-  // hardware scissor rectangle.
-  DX12DrawLayer::SetScissor(x0, y0, x1, y1);
-}

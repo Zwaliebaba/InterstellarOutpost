@@ -35,7 +35,7 @@ void pie_ScreenFlip(CLEAR_MODE clearMode)
       break;
     case CLEAR_FOG:
       if (pie_GetFogEnabled())
-        screen_SetFogColour(pie_GetFogColour());
+        screen_SetFogColour(Renderer::GetFogColor());
       else
         screen_SetFogColour(0);
       screenFlip(true);

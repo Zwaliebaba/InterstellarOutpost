@@ -2827,7 +2827,7 @@ void intRemoveMissionResultNoAnim(void)
 
 void intRunMissionResult()
 {
-  pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);
+  Renderer::SetMouseCursor(IntImages, IMAGE_CURSOR_DEFAULT);
   frameSetCursorFromRes(IDC_DEFAULT);
 }
 

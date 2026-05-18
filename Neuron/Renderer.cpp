@@ -153,7 +153,6 @@ void SetMouseCursor(IMAGEFILE* imageFile, uint16_t imageID)
 {
     s_mouseImageFile = imageFile;
     s_mouseImageID = imageID;
-    pie_SetMouse(imageFile, imageID);
 }
 
 void DrawMouseCursor(int32_t x, int32_t y)

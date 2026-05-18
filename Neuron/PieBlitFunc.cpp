@@ -156,13 +156,6 @@ void pie_UploadDisplayBuffer(const char* DisplayBuffer)
   screen_SetBackDrop((uint16_t*)DisplayBuffer, pie_GetVideoBufferWidth(), pie_GetVideoBufferHeight());
 }
 
-void pie_DownLoadRadar(const DWORD* buffer, uint32_t texPageID)
-{
-  // Upload the 128x128 radar buffer into the DX12 radar texture (page 31).
-  DX12DrawLayer::UpdateRadarTexture(static_cast<int>(texPageID),
-                                    reinterpret_cast<const uint8_t*>(buffer), 128, 128);
-}
-
 void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, uint32_t Modulus, int x, int y)
 {
   PIEIMAGE pieImage;
