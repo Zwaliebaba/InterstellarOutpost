@@ -286,7 +286,17 @@ void pie_UploadDisplayBuffer(const char* DisplayBuffer)
   pie_GlobalRenderBegin();
 }
 
-void pie_DownLoadRadar(const DWORD* buffer, uint32_t texPageID) { dtm_LoadRadarSurface(reinterpret_cast<const BYTE*>(buffer)); }
+void pie_DownLoadRadar(const DWORD* buffer, uint32_t texPageID)
+{
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    // Upload the 128x128 radar buffer into the DX12 radar texture (page 31).
+    DX12DrawLayer::UpdateRadarTexture(static_cast<int>(texPageID),
+                                      reinterpret_cast<const uint8_t*>(buffer), 128, 128);
+    return;
+  }
+  dtm_LoadRadarSurface(reinterpret_cast<const BYTE*>(buffer));
+}
 
 void pie_RenderRadar(IMAGEDEF* Image, const DWORD* Bmp, uint32_t Modulus, int x, int y)
 {
