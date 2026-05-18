@@ -118,4 +118,38 @@ namespace DX12DrawLayer
    */
   void DrawImageRegion(int pageId, int srcX, int srcY, int srcWidth, int srcHeight, float dstLeft, float dstTop,
                        float dstRight, float dstBottom, uint32_t color, BlendMode blend);
+
+  //---------------------------------------------------------------------------
+  // 3D world geometry (DX12 migration, Phase 3).
+  //
+  // The world path transforms and projects model-space vertices on the GPU
+  // (Terrain_VS.hlsl) with depth testing enabled, so it can coexist with the
+  // depth-disabled 2D UI in the same frame.
+  //---------------------------------------------------------------------------
+
+  // A model-space 3D vertex. Transformed, projected and textured on the GPU.
+  struct World3DVertex
+  {
+    float    x, y, z;  // model-space position
+    uint32_t diffuse;  // ARGB8888 vertex colour
+    float    u, v;     // normalised texture coordinates
+  };
+
+  /*
+   * Set the per-frame projection constants the world vertex shader applies
+   * after the modelview transform: projScaleX = perspX/xcentre,
+   * projScaleY = perspY/ycentre, depthScale = 1/maxZ. Call once per frame
+   * before submitting world geometry.
+   */
+  void SetWorldProjection(float projScaleX, float projScaleY, float depthScale);
+
+  /*
+   * Submit world geometry as a triangle list (vertexCount a multiple of 3).
+   * `modelView` is a row-major 4x4 (the Transform stack matrix at draw time);
+   * `pageId` selects a texture page (SetTexturePage). A page that is not
+   * loaded draws with the default white texture. Call between BeginFrame()
+   * and Core::Present().
+   */
+  void DrawWorldGeometry(const World3DVertex* verts, int vertexCount, const float* modelView, int pageId,
+                         BlendMode blend);
 }

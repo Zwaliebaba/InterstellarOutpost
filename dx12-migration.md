@@ -320,8 +320,34 @@ models (instancing, team colour) can diverge without a later refactor. Shader
 count and PSO count are separate axes: one shader still yields several PSOs
 (blend / depth / cull permutations from `D3DSetTranslucencyMode`).
 
+**GPU-transform decision (confirmed).** The DX9 path transforms and lights
+every vertex on the CPU (`Transform::Project` + `lightDoFogAndIllumination`),
+handing `D3D_PIEPolygon` pre-projected screen-space vertices. Phase 3 instead
+moves transform onto the GPU: model-space vertices + the `Transform` modelview
+matrix go to the vertex shader, which applies the *same* focal-length /
+screen-centre projection maths the CPU did — expressed as a homogeneous
+`SV_Position` so no separate projection matrix is needed and texturing stays
+perspective-correct. Fog and lighting follow.
+
+**Implementation sub-steps:**
+
+- **3a — 3D draw infrastructure — done.** `DX12DrawLayer` gained a depth-tested
+  world path: `World3DVertex` (model-space), the `Terrain_VS`/`Terrain_PS`
+  shaders (GPU transform + projection), three depth-enabled PSOs (per blend
+  mode, reusing the UI root signature), a per-frame world vertex buffer and a
+  ring of per-draw constant-buffer slots, and the `SetWorldProjection` /
+  `DrawWorldGeometry` (triangle-list) submission API. Not yet called — the game
+  is unchanged; this is the buildable foundation 3b builds on.
+- **3b — terrain — next.** A DX12 branch in the terrain draw path
+  (`Display3d.cpp` `drawTiles`/`drawTexturedTile`) builds model-space tile
+  geometry and submits it via `DrawWorldGeometry`. Checkpoint: a mission loads
+  and terrain renders.
+- **3c — IMD models.** DX12 branch in `pie_Draw3DShape`: units, structures.
+- **3d — effects + water.** The `effects` and `water` shaders.
+- **3e — translucency / fog / GPU lighting parity pass.**
+
 **Touches:** `D3drender.*`, `PieClip.cpp`, `Piedraw.cpp`, `PieState.cpp`,
-`PieBlitFunc.cpp`, the DX12 draw layer.
+`PieBlitFunc.cpp`, `Display3d.cpp`, the DX12 draw layer.
 **Checkpoint:** `--renderer=dx12` loads a campaign mission; terrain, units,
 structures, projectiles and effects render correctly; LAN multiplayer match
 runs. Compare against DX9.

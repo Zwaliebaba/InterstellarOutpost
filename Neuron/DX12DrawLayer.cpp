@@ -27,6 +27,8 @@
 // step into Neuron/CompiledShaders/ (see dx12-migration.md, decision O2).
 #include "CompiledShaders/UI_VS.h"
 #include "CompiledShaders/UI_PS.h"
+#include "CompiledShaders/Terrain_VS.h"
+#include "CompiledShaders/Terrain_PS.h"
 
 using namespace Neuron::Graphics;
 
@@ -47,6 +49,18 @@ namespace
     float scaleX, scaleY, biasX, biasY;
   };
 
+  // Matches DX12DrawLayer::World3DVertex and the Terrain_VS.hlsl input layout.
+  using World3DVertex = DX12DrawLayer::World3DVertex;
+
+  // Matches cbuffer WorldConstants (register b0) in Terrain_VS.hlsl. The 256
+  // padding is the constant-buffer-view alignment for one per-draw slot.
+  struct WorldConstants
+  {
+    float modelView[16];                       // row-major modelview
+    float projScaleX, projScaleY, depthScale;  // projection (see SetWorldProjection)
+    float pad;
+  };
+
   // A GPU texture plus its shader-visible SRV.
   struct Texture
   {
@@ -63,6 +77,13 @@ namespace
     {"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 24, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
   };
 
+  // Matches DX12DrawLayer::World3DVertex (Terrain_VS.hlsl input).
+  const D3D12_INPUT_ELEMENT_DESC kWorldInputLayout[] = {
+    {"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+    {"COLOR", 0, DXGI_FORMAT_B8G8R8A8_UNORM, 0, 12, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+    {"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 16, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+  };
+
   constexpr UINT kTextureSize = 64;
   constexpr UINT kBlendModeCount = 3;
   constexpr UINT kMaxFrames = 3; // >= Core's back-buffer count
@@ -70,6 +91,14 @@ namespace
   constexpr UINT kVertexBufferBytes = kVerticesPerFrame * sizeof(UIVertex);
   constexpr UINT kConstantBufferBytes = 256;
   constexpr int kMaxTexturePages = 256;
+
+  // 3D world path: a larger per-frame vertex buffer (world geometry dwarfs the
+  // UI) and a ring of 256-byte constant-buffer slots, one per world draw call.
+  constexpr UINT kWorldVerticesPerFrame = 262144;
+  constexpr UINT kWorldVertexBufferBytes = kWorldVerticesPerFrame * sizeof(World3DVertex);
+  constexpr UINT kWorldConstantSlotBytes = 256;
+  constexpr UINT kWorldConstantSlots = 4096;
+  constexpr UINT kWorldConstantBufferBytes = kWorldConstantSlots * kWorldConstantSlotBytes;
 
   // Per-frame upload buffers, indexed by Core's back-buffer index. Core's
   // fence (MoveToNextFrame) guarantees a frame's buffers are no longer read
@@ -81,6 +110,14 @@ namespace
     UINT                    vertexOffset = 0;       // bytes written this frame
     com_ptr<ID3D12Resource> constantBuffer;
     UIConstants*            constantData = nullptr; // persistently mapped
+
+    // 3D world path.
+    com_ptr<ID3D12Resource> worldVertexBuffer;
+    uint8_t*                worldVertexData = nullptr;   // persistently mapped
+    UINT                    worldVertexOffset = 0;       // bytes written this frame
+    com_ptr<ID3D12Resource> worldConstantBuffer;
+    uint8_t*                worldConstantData = nullptr; // persistently mapped
+    UINT                    worldConstantOffset = 0;     // bytes written this frame
   };
 
   bool                           g_ready = false;
@@ -89,6 +126,7 @@ namespace
   // otherwise be destroyed only at process exit, after the report).
   std::unique_ptr<RootSignature> g_rootSig;
   std::unique_ptr<GraphicsPSO>   g_pso[kBlendModeCount];
+  std::unique_ptr<GraphicsPSO>   g_pso3D[kBlendModeCount]; // depth-tested 3D world PSOs
   FrameBuffers                   g_frames[kMaxFrames];
   UINT                           g_currentFrame = 0;
   std::vector<Texture>           g_textures;       // index 0 == procedural default
@@ -100,6 +138,11 @@ namespace
   com_ptr<ID3D12CommandAllocator>    g_uploadAllocator;
   com_ptr<ID3D12GraphicsCommandList> g_uploadList;
 
+  // Per-frame world projection constants (see SetWorldProjection).
+  float g_worldProjScaleX = 1.0f;
+  float g_worldProjScaleY = 1.0f;
+  float g_worldDepthScale = 1.0f;
+
   const wchar_t* BlendName(DX12DrawLayer::BlendMode mode)
   {
     switch (mode)
@@ -107,6 +150,16 @@ namespace
     case DX12DrawLayer::BlendMode::Opaque:   return L"UI PSO Opaque";
     case DX12DrawLayer::BlendMode::Additive: return L"UI PSO Additive";
     default:                                 return L"UI PSO Alpha";
+    }
+  }
+
+  const wchar_t* World3DName(DX12DrawLayer::BlendMode mode)
+  {
+    switch (mode)
+    {
+    case DX12DrawLayer::BlendMode::Opaque:   return L"World PSO Opaque";
+    case DX12DrawLayer::BlendMode::Additive: return L"World PSO Additive";
+    default:                                 return L"World PSO Alpha";
     }
   }
 
@@ -299,6 +352,32 @@ namespace
     }
   }
 
+  // Depth-tested 3D world PSOs (one per blend mode), reusing the UI root
+  // signature. The render-target description includes the depth-buffer format
+  // so depth testing works; the 2D UI PSOs leave it UNKNOWN.
+  void CreateWorldPipelineStates()
+  {
+    const D3D12_INPUT_LAYOUT_DESC inputLayout = {kWorldInputLayout, _countof(kWorldInputLayout)};
+
+    for (UINT i = 0; i < kBlendModeCount; ++i)
+    {
+      const auto mode = static_cast<DX12DrawLayer::BlendMode>(i);
+      auto& pso = g_pso3D[i];
+      pso = std::make_unique<GraphicsPSO>(World3DName(mode));
+      pso->SetRootSignature(*g_rootSig);
+      pso->SetVertexShader(g_Terrain_VS, sizeof(g_Terrain_VS));
+      pso->SetPixelShader(g_Terrain_PS, sizeof(g_Terrain_PS));
+      pso->SetInputLayout(&inputLayout);
+      pso->SetBlendState(BlendDescFor(mode));
+      pso->SetRasterizerState(RasterizerTwoSided); // the pie_* path culls on the CPU
+      pso->SetDepthStencilState(DepthStateReadWrite);
+      pso->SetSampleMask(UINT_MAX);
+      pso->SetPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE);
+      pso->SetRenderTargetFormat(Core::GetBackBufferFormat(), Core::GetDepthBufferFormat());
+      pso->Finalize();
+    }
+  }
+
   void CreateFrameBuffers()
   {
     auto* device = Core::GetD3DDevice();
@@ -318,6 +397,18 @@ namespace
                                                     D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
                                                     IID_PPV_ARGS(fb.constantBuffer.put())));
       check_hresult(fb.constantBuffer->Map(0, &noRead, reinterpret_cast<void**>(&fb.constantData)));
+
+      const CD3DX12_RESOURCE_DESC wvbDesc = CD3DX12_RESOURCE_DESC::Buffer(kWorldVertexBufferBytes);
+      check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &wvbDesc,
+                                                    D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                                    IID_PPV_ARGS(fb.worldVertexBuffer.put())));
+      check_hresult(fb.worldVertexBuffer->Map(0, &noRead, reinterpret_cast<void**>(&fb.worldVertexData)));
+
+      const CD3DX12_RESOURCE_DESC wcbDesc = CD3DX12_RESOURCE_DESC::Buffer(kWorldConstantBufferBytes);
+      check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &wcbDesc,
+                                                    D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                                    IID_PPV_ARGS(fb.worldConstantBuffer.put())));
+      check_hresult(fb.worldConstantBuffer->Map(0, &noRead, reinterpret_cast<void**>(&fb.worldConstantData)));
     }
   }
 }
@@ -331,6 +422,7 @@ bool DX12DrawLayer::Initialize()
 
   CreateRootSignature();
   CreatePipelineStates();
+  CreateWorldPipelineStates();
   CreateFrameBuffers();
   CreateUploadContext();
   CreateDefaultTexture();
@@ -352,10 +444,18 @@ void DX12DrawLayer::Shutdown()
       fb.vertexBuffer->Unmap(0, nullptr);
     if (fb.constantBuffer && fb.constantData)
       fb.constantBuffer->Unmap(0, nullptr);
+    if (fb.worldVertexBuffer && fb.worldVertexData)
+      fb.worldVertexBuffer->Unmap(0, nullptr);
+    if (fb.worldConstantBuffer && fb.worldConstantData)
+      fb.worldConstantBuffer->Unmap(0, nullptr);
     fb.vertexData = nullptr;
     fb.constantData = nullptr;
     fb.vertexBuffer = nullptr;
     fb.constantBuffer = nullptr;
+    fb.worldVertexData = nullptr;
+    fb.worldConstantData = nullptr;
+    fb.worldVertexBuffer = nullptr;
+    fb.worldConstantBuffer = nullptr;
   }
   g_textures.clear();
   g_textureCache.clear();
@@ -366,6 +466,8 @@ void DX12DrawLayer::Shutdown()
   // Core::Shutdown() reports live objects. The PSOs reference the root
   // signature, so release them first.
   for (auto& pso : g_pso)
+    pso.reset();
+  for (auto& pso : g_pso3D)
     pso.reset();
   g_rootSig.reset();
 
@@ -451,6 +553,8 @@ void DX12DrawLayer::BeginFrame()
 
   FrameBuffers& fb = g_frames[g_currentFrame];
   fb.vertexOffset = 0;
+  fb.worldVertexOffset = 0;
+  fb.worldConstantOffset = 0;
 
   // Refresh the pixel-to-clip transform from the current back-buffer size.
   const D3D12_VIEWPORT viewport = Core::GetScreenViewport();
@@ -550,4 +654,66 @@ void DX12DrawLayer::DrawRectOutline(float left, float top, float right, float bo
   DrawQuad(left, bottom - thickness, right, bottom, color, blend); // bottom edge
   DrawQuad(left, top, left + thickness, bottom, color, blend);     // left edge
   DrawQuad(right - thickness, top, right, bottom, color, blend);   // right edge
+}
+
+void DX12DrawLayer::SetWorldProjection(float projScaleX, float projScaleY, float depthScale)
+{
+  g_worldProjScaleX = projScaleX;
+  g_worldProjScaleY = projScaleY;
+  g_worldDepthScale = depthScale;
+}
+
+void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCount, const float* modelView, int pageId,
+                                      BlendMode blend)
+{
+  if (!g_ready || verts == nullptr || modelView == nullptr || vertexCount < 3)
+    return;
+  vertexCount -= vertexCount % 3; // whole triangles only
+
+  int textureIndex = kDefaultTexture;
+  if (pageId >= 0 && pageId < kMaxTexturePages)
+  {
+    const int mapped = g_texturePages[pageId];
+    if (mapped >= 0 && mapped < static_cast<int>(g_textures.size()))
+      textureIndex = mapped;
+  }
+
+  FrameBuffers& fb = g_frames[g_currentFrame];
+  const UINT bytes = static_cast<UINT>(vertexCount) * sizeof(World3DVertex);
+  if (fb.worldVertexOffset + bytes > kWorldVertexBufferBytes)
+    return; // world vertex buffer full this frame
+  if (fb.worldConstantOffset + kWorldConstantSlotBytes > kWorldConstantBufferBytes)
+    return; // world constant buffer full this frame
+
+  memcpy(fb.worldVertexData + fb.worldVertexOffset, verts, bytes);
+
+  auto* cb = reinterpret_cast<WorldConstants*>(fb.worldConstantData + fb.worldConstantOffset);
+  memcpy(cb->modelView, modelView, sizeof(cb->modelView));
+  cb->projScaleX = g_worldProjScaleX;
+  cb->projScaleY = g_worldProjScaleY;
+  cb->depthScale = g_worldDepthScale;
+  cb->pad = 0.0f;
+
+  D3D12_VERTEX_BUFFER_VIEW vbView;
+  vbView.BufferLocation = fb.worldVertexBuffer->GetGPUVirtualAddress() + fb.worldVertexOffset;
+  vbView.SizeInBytes = bytes;
+  vbView.StrideInBytes = sizeof(World3DVertex);
+  const D3D12_GPU_VIRTUAL_ADDRESS cbAddr = fb.worldConstantBuffer->GetGPUVirtualAddress() + fb.worldConstantOffset;
+
+  fb.worldVertexOffset += bytes;
+  fb.worldConstantOffset += kWorldConstantSlotBytes;
+
+  auto* commandList = Core::GetCommandList();
+  const D3D12_VIEWPORT viewport = Core::GetScreenViewport();
+  const D3D12_RECT scissor = Core::GetScissorRect();
+
+  commandList->SetGraphicsRootSignature(g_rootSig->GetSignature());
+  commandList->SetPipelineState(g_pso3D[static_cast<UINT>(blend)]->GetPipelineStateObject());
+  commandList->SetGraphicsRootConstantBufferView(0, cbAddr);
+  commandList->SetGraphicsRootDescriptorTable(1, g_textures[textureIndex].srv);
+  commandList->RSSetViewports(1, &viewport);
+  commandList->RSSetScissorRects(1, &scissor);
+  commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+  commandList->IASetVertexBuffers(0, 1, &vbView);
+  commandList->DrawInstanced(static_cast<UINT>(vertexCount), 1, 0, 0);
 }
