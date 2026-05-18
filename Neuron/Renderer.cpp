@@ -129,10 +129,7 @@ const BackendCaps* GetCaps()
 void BeginFrame()
 {
     if (s_mode == RenderMode::DX12)
-    {
-        DX12DrawLayer::BeginFrame();
-        return;
-    }
+        return; // the DX12 frame is opened by PrepareDX12Frame / screenFlip
 
     if (s_pBackend)
     {

@@ -796,10 +796,87 @@ void dataIMGPAGERelease(const void* pData)
   free((void*)pPage);
 }
 
+// Sample per-tile average colours for the radar from the terrain atlas DDS
+// buffer. GPU textures are not CPU-readable, so the source file is read
+// directly: the atlas is uncompressed 32-bit BGRA with pixel data at byte 128.
+static void sampleTileRadarColours(const uint8_t* pBuffer, uint32_t size, uint32_t width, uint32_t height)
+{
+  if (size < 128 + width * height * 4)
+  {
+    DebugTrace("sampleTileRadarColours: unexpected atlas size; radar colours skipped (size={})\n", size);
+    return;
+  }
+
+  const uint8_t* pixels = pBuffer + 128;
+  const uint32_t pitch = width * 4;
+  const uint32_t tw = 64;
+  const uint32_t th = 64;
+  const uint32_t samples = 8;
+  const uint32_t stepX = tw / samples;
+  const uint32_t stepY = th / samples;
+  const uint32_t startX = stepX / 2;
+  const uint32_t startY = stepY / 2;
+  for (uint32_t t = 0; t < MAX_TILES; t++)
+  {
+    const uint32_t col = tileTexInfo[t].xOffset;
+    const uint32_t row = tileTexInfo[t].yOffset;
+    if ((col + 1) * tw > width || (row + 1) * th > height)
+    {
+      setTileRadarColour(t, 0xFF000000);
+      continue;
+    }
+    uint32_t rSum = 0, gSum = 0, bSum = 0;
+    for (uint32_t sy = 0; sy < samples; sy++)
+    {
+      const uint32_t y = row * th + startY + sy * stepY;
+      const uint8_t* line = pixels + y * pitch;
+      for (uint32_t sx = 0; sx < samples; sx++)
+      {
+        const uint32_t x = col * tw + startX + sx * stepX;
+        const uint8_t* px = line + x * 4;
+        bSum += px[0];
+        gSum += px[1];
+        rSum += px[2];
+      }
+    }
+    const uint32_t n = samples * samples;
+    const uint8_t r = static_cast<uint8_t>(rSum / n);
+    const uint8_t g = static_cast<uint8_t>(gSum / n);
+    const uint8_t b = static_cast<uint8_t>(bSum / n);
+    setTileRadarColour(t, 0xFF000000u | (r << 16) | (g << 8) | b);
+  }
+}
+
 // Terrain tile atlas loader — single DDS page.
 static bool dataTERTILESLoad(const char* pBuffer, uint32_t size, void** ppData)
 {
   DebugTrace("Loading terrain tiles (DDS)\n");
+
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    const int textureIndex = DX12DrawLayer::LoadTextureFromMemory(
+      reinterpret_cast<const uint8_t*>(pBuffer), size);
+    if (textureIndex < 0)
+      Fatal("dataTERTILESLoad: DX12 DDS load failed");
+
+    uint32_t width = 0, height = 0;
+    DX12DrawLayer::GetTextureSize(textureIndex, width, height);
+
+    const int slot = pie_AddNativeTextureToTexPages(nullptr, width, height, "terrain", iV_TEX_TYPE_DDS, false);
+    if (slot < 0)
+      Fatal("dataTERTILESLoad: pie_AddNativeTextureToTexPages failed");
+    DX12DrawLayer::SetTexturePage(slot, textureIndex);
+
+    buildTileIndexes();
+    for (uint32_t i = 0; i < MAX_TILES; i++)
+      tileTexInfo[i].texPage = slot;
+
+    sampleTileRadarColours(reinterpret_cast<const uint8_t*>(pBuffer), size, width, height);
+
+    DebugTrace("Tiles loaded (DX12 DDS, {}x{}, slot {})\n", width, height, slot);
+    *ppData = nullptr; // no IDirect3DTexture9 to own in DX12 mode
+    return true;
+  }
 
   auto backend = Renderer::GetDX9Backend();
   if (backend == nullptr)
@@ -836,56 +913,7 @@ static bool dataTERTILESLoad(const char* pBuffer, uint32_t size, void** ppData)
   for (uint32_t i = 0; i < MAX_TILES; i++)
     tileTexInfo[i].texPage = slot;
 
-  // Sample per-tile average colours for the radar. D3DPOOL_DEFAULT textures
-  // are not lockable, so read from the source DDS buffer instead. The atlas
-  // is uncompressed 32-bit BGRA, pixel data starts at byte 128 of the file.
-  if ((desc.Format == D3DFMT_A8R8G8B8 || desc.Format == D3DFMT_X8R8G8B8) &&
-      size >= 128 + desc.Width * desc.Height * 4)
-  {
-    const uint8_t* pixels = reinterpret_cast<const uint8_t*>(pBuffer) + 128;
-    const uint32_t pitch = desc.Width * 4;
-    const uint32_t tw = 64;
-    const uint32_t th = 64;
-    const uint32_t samples = 8;
-    const uint32_t stepX = tw / samples;
-    const uint32_t stepY = th / samples;
-    const uint32_t startX = stepX / 2;
-    const uint32_t startY = stepY / 2;
-    for (uint32_t t = 0; t < MAX_TILES; t++)
-    {
-      const uint32_t col = tileTexInfo[t].xOffset;
-      const uint32_t row = tileTexInfo[t].yOffset;
-      if ((col + 1) * tw > desc.Width || (row + 1) * th > desc.Height)
-      {
-        setTileRadarColour(t, 0xFF000000);
-        continue;
-      }
-      uint32_t rSum = 0, gSum = 0, bSum = 0;
-      for (uint32_t sy = 0; sy < samples; sy++)
-      {
-        const uint32_t y = row * th + startY + sy * stepY;
-        const uint8_t* line = pixels + y * pitch;
-        for (uint32_t sx = 0; sx < samples; sx++)
-        {
-          const uint32_t x = col * tw + startX + sx * stepX;
-          const uint8_t* px = line + x * 4;
-          bSum += px[0];
-          gSum += px[1];
-          rSum += px[2];
-        }
-      }
-      const uint32_t n = samples * samples;
-      const uint8_t r = static_cast<uint8_t>(rSum / n);
-      const uint8_t g = static_cast<uint8_t>(gSum / n);
-      const uint8_t b = static_cast<uint8_t>(bSum / n);
-      setTileRadarColour(t, 0xFF000000u | (r << 16) | (g << 8) | b);
-    }
-  }
-  else
-  {
-    DebugTrace("dataTERTILESLoad: unexpected atlas format/size; radar colours skipped (fmt={}, size={})\n",
-               static_cast<unsigned>(desc.Format), size);
-  }
+  sampleTileRadarColours(reinterpret_cast<const uint8_t*>(pBuffer), size, desc.Width, desc.Height);
 
   DebugTrace("Tiles loaded (DDS, {}x{}, slot {})\n", desc.Width, desc.Height, slot);
   *ppData = pTexture; // ownership transferred; released in dataTERTILESRelease

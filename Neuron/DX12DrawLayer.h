@@ -25,7 +25,8 @@ namespace DX12DrawLayer
     Additive, // src 1,    dst 1
   };
 
-  // Texture index 0 is always the built-in procedural checkerboard.
+  // Texture index 0 is always a built-in solid-white texture, used to draw
+  // untextured primitives (lines, filled boxes) with their vertex colour.
   constexpr int kDefaultTexture = 0;
 
   /*

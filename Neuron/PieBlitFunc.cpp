@@ -2,6 +2,7 @@
 #include "Screen.h"
 #include "dx6TexMan.h"
 #include "DDSTextureLoader.h"
+#include "DX12DrawLayer.h"
 #include "Frame.h"
 #include "Renderer.h"
 #include "DX9Backend.h"
@@ -357,6 +358,19 @@ void pie_LoadBackDrop(SCREENTYPE screenType, bool b3DFX)
   if (!loadFile2(backd, &pData, &dataSize, true))
   {
     DebugTrace("pie_LoadBackDrop: failed to load '{}'", backd);
+    return;
+  }
+
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    const int textureIndex = DX12DrawLayer::LoadTextureFromMemory(pData, dataSize);
+    free(pData);
+    if (textureIndex < 0)
+    {
+      DebugTrace("pie_LoadBackDrop: DX12 DDS load failed for '{}'", backd);
+      return;
+    }
+    screen_SetBackDropTextureDX12(textureIndex);
     return;
   }
 
