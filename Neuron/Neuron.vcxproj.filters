@@ -40,9 +40,6 @@
     <Filter Include="Graphics\Backends">
       <UniqueIdentifier>{c47d224f-acef-42a3-849e-f5e659488ab1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Graphics\Backends\DX9">
-      <UniqueIdentifier>{b1d5bfdf-7664-4f03-880c-4bb765c99a18}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Graphics\Backends\DX12">
       <UniqueIdentifier>{6c98b514-a814-4600-9ea9-9015f9e3c390}</UniqueIdentifier>
     </Filter>
@@ -233,9 +230,6 @@
     <ClCompile Include="XAudio2Track.cpp">
       <Filter>Sound</Filter>
     </ClCompile>
-    <ClCompile Include="Surface.cpp">
-      <Filter>Graphics</Filter>
-    </ClCompile>
     <ClCompile Include="NetSystem.cpp">
       <Filter>Network</Filter>
     </ClCompile>
@@ -263,24 +257,11 @@
     </ClCompile>
     <ClCompile Include="NeuronClient.cpp" />
     <ClCompile Include="NetPlayStub.cpp" />
-    <ClCompile Include="d3dmode.cpp" />
-    <ClCompile Include="DX9Backend.cpp">
-      <Filter>Graphics\Backends\DX9</Filter>
-    </ClCompile>
     <ClCompile Include="DX12DrawLayer.cpp">
       <Filter>Graphics\Backends\DX12</Filter>
     </ClCompile>
     <ClCompile Include="Screen.cpp">
-      <Filter>Graphics\Backends\DX9</Filter>
-    </ClCompile>
-    <ClCompile Include="D3drender.cpp">
-      <Filter>Graphics\Backends\DX9</Filter>
-    </ClCompile>
-    <ClCompile Include="Texd3d.cpp">
-      <Filter>Graphics\Backends\DX9</Filter>
-    </ClCompile>
-    <ClCompile Include="Dx6TexMan.cpp">
-      <Filter>Graphics\Backends\DX9</Filter>
+      <Filter>Graphics\Backends</Filter>
     </ClCompile>
     <ClCompile Include="DescriptorHeap.cpp">
       <Filter>Graphics\Backends\DX12</Filter>
@@ -311,9 +292,6 @@
     </ClCompile>
     <ClCompile Include="Transform.cpp">
       <Filter>Transform</Filter>
-    </ClCompile>
-    <ClCompile Include="DDSTextureLoader.cpp">
-      <Filter>Graphics</Filter>
     </ClCompile>
     <ClCompile Include="Tex.cpp" />
   </ItemGroup>
@@ -410,9 +388,6 @@
     <ClInclude Include="StrRes.h">
       <Filter>Framework</Filter>
     </ClInclude>
-    <ClInclude Include="Surface.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
     <ClInclude Include="Trig.h">
       <Filter>Framework</Filter>
     </ClInclude>
@@ -444,15 +419,6 @@
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="bug.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="d3dmode.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="d3drender.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="dx6TexMan.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="fbf.h">
@@ -504,9 +470,6 @@
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="tex.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="Texd3d.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="TextDraw.h">
@@ -589,14 +552,11 @@
       <Filter>Graphics</Filter>
     </ClInclude>
     <ClInclude Include="NetPlayStub.h" />
-    <ClInclude Include="DX9Backend.h">
-      <Filter>Graphics\Backends\DX9</Filter>
-    </ClInclude>
     <ClInclude Include="DX12DrawLayer.h">
       <Filter>Graphics\Backends\DX12</Filter>
     </ClInclude>
     <ClInclude Include="Screen.h">
-      <Filter>Graphics\Backends\DX9</Filter>
+      <Filter>Graphics\Backends</Filter>
     </ClInclude>
     <ClInclude Include="DescriptorHeap.h">
       <Filter>Graphics\Backends\DX12</Filter>
@@ -653,8 +613,5 @@
       <Filter>Transform</Filter>
     </ClInclude>
     <ClInclude Include="ImgPageDef.h" />
-    <ClInclude Include="DDSTextureLoader.h">
-      <Filter>Graphics</Filter>
-    </ClInclude>
   </ItemGroup>
 </Project>

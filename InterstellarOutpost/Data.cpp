@@ -4,7 +4,6 @@
 #include "LegacyAudio.h"
 #include "BitImage.h"
 #include "Droid.h"
-#include "dx6TexMan.h"
 #include "Feature.h"
 #include "FrameResource.h"
 #include "function.h"
@@ -19,7 +18,6 @@
 #include "piedef.h"
 #include "Research.h"
 #include "Renderer.h"
-#include "DX9Backend.h"
 #include "Script.h"
 #include "ScriptVals.h"
 #include "Stats.h"
@@ -28,7 +26,6 @@
 #include "Text.h"
 #include "Texture.h"
 #include "Radar.h"
-#include "DDSTextureLoader.h"
 #include "DX12DrawLayer.h"
 
 #ifndef RELEASE
@@ -61,97 +58,13 @@ static bool dataLoadTexturePageDX12(const char* pBuffer, uint32_t size, const ch
 
 static bool dataCreateTexturePage(const char* pBuffer, uint32_t size, TEXTUREPAGE* NewTexturePage, const char* texfile)
 {
-  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
-  {
-    NewTexturePage->NativeTexture = nullptr;
-    return dataLoadTexturePageDX12(pBuffer, size, texfile);
-  }
-
-  auto backend = Renderer::GetDX9Backend();
-  if (backend == nullptr)
-  {
-    Fatal("bufferTexPageLoad: DX9 backend not available for DDS texture page {}", texfile);
-  }
-
-  IDirect3DTexture9* pTexture = nullptr;
-  HRESULT hr = DirectX::CreateDDSTextureFromMemory(backend->GetDevice(), reinterpret_cast<const uint8_t*>(pBuffer), size, &pTexture);
-  if (FAILED(hr) || pTexture == nullptr)
-  {
-    DebugTrace("bufferTexPageLoad: failed to load DDS texture page '{}' (0x{:x})\n", texfile, hr);
-    return false;
-  }
-
-  D3DSURFACE_DESC surfaceDesc = {};
-  hr = pTexture->GetLevelDesc(0, &surfaceDesc);
-  if (FAILED(hr))
-  {
-    RELEASE(pTexture);
-    DebugTrace("bufferTexPageLoad: failed to inspect DDS texture page '{}' (0x{:x})\n", texfile, hr);
-    return false;
-  }
-
-  NewTexturePage->NativeTexture = pTexture;
-
-  if (pie_AddNativeTextureToTexPages(pTexture, surfaceDesc.Width, surfaceDesc.Height, texfile, iV_TEX_TYPE_DDS, true) < 0)
-  {
-    RELEASE(pTexture);
-    NewTexturePage->NativeTexture = nullptr;
-    return false;
-  }
-
-  DebugTrace("bufferTexPageLoad: loaded DDS texture page '{}' ({}x{})\n", texfile, surfaceDesc.Width, surfaceDesc.Height);
-  return true;
+  NewTexturePage->NativeTexture = nullptr;
+  return dataLoadTexturePageDX12(pBuffer, size, texfile);
 }
 
 static bool dataReloadTexturePage(const char* pBuffer, uint32_t size, const char* texfile)
 {
-  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
-    return dataLoadTexturePageDX12(pBuffer, size, texfile);
-
-  auto Tpage = static_cast<TEXTUREPAGE*>(resGetData("TEXPAGE", texfile));
-  if (Tpage == nullptr)
-    return false;
-
-  auto backend = Renderer::GetDX9Backend();
-  if (backend == nullptr)
-  {
-    Fatal("bufferTexPageLoad: DX9 backend not available for DDS reload {}", texfile);
-  }
-
-  IDirect3DTexture9* pTexture = nullptr;
-  HRESULT hr = DirectX::CreateDDSTextureFromMemory(backend->GetDevice(), reinterpret_cast<const uint8_t*>(pBuffer), size, &pTexture);
-  if (FAILED(hr) || pTexture == nullptr)
-  {
-    DebugTrace("bufferTexPageLoad: failed to reload DDS texture page '{}' (0x{:x})\n", texfile, hr);
-    return false;
-  }
-
-  D3DSURFACE_DESC surfaceDesc = {};
-  hr = pTexture->GetLevelDesc(0, &surfaceDesc);
-  if (FAILED(hr))
-  {
-    RELEASE(pTexture);
-    return false;
-  }
-
-  RELEASE(Tpage->NativeTexture);
-  Tpage->NativeTexture = pTexture;
-
-  for (int32_t i = 0; i < _TEX_INDEX; i++)
-  {
-    if (_stricmp(texfile, _TEX_PAGE[i].name) == 0)
-    {
-      _TEX_PAGE[i].pNativeTexture = pTexture;
-      _TEX_PAGE[i].width = surfaceDesc.Width;
-      _TEX_PAGE[i].height = surfaceDesc.Height;
-      dtm_SetNativeTexturePage(i, pTexture, surfaceDesc.Width, surfaceDesc.Height);
-      DebugTrace("bufferTexPageLoad: reloaded DDS texture page '{}' (slot {}, {}x{})\n", texfile, i, surfaceDesc.Width, surfaceDesc.Height);
-      return true;
-    }
-  }
-
-  RELEASE(pTexture);
-  return false;
+  return dataLoadTexturePageDX12(pBuffer, size, texfile);
 }
 
 // whether a save game is currently being loaded
@@ -730,70 +643,24 @@ bool dataIMGPAGELoad(const char* pBuffer, uint32_t size, void** ppData)
     return false;
   *pData = {};
 
-  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
-  {
-    const int textureIndex = DX12DrawLayer::LoadTextureFromMemory(reinterpret_cast<const uint8_t*>(pBuffer), size);
-    if (textureIndex < 0)
-    {
-      free(pData);
-      DebugTrace("dataIMGPAGELoad: DX12 DDS load failed for IMGPAGE '{}'\n", resName);
-      return false;
-    }
-    DX12DrawLayer::GetTextureSize(textureIndex, pData->width, pData->height);
-    pData->dx12TextureIndex = textureIndex;
-    *ppData = pData;
-    return true;
-  }
-
-  auto backend = Renderer::GetDX9Backend();
-  if (backend == nullptr)
+  const int textureIndex = DX12DrawLayer::LoadTextureFromMemory(reinterpret_cast<const uint8_t*>(pBuffer), size);
+  if (textureIndex < 0)
   {
     free(pData);
-    Fatal("dataIMGPAGELoad: DX9 backend not available for IMGPAGE '{}'", resName);
+    DebugTrace("dataIMGPAGELoad: DX12 DDS load failed for IMGPAGE '{}'\n", resName);
     return false;
   }
-
-  IDirect3DTexture9* pTexture = nullptr;
-  HRESULT hr = DirectX::CreateDDSTextureFromMemory(
-    backend->GetDevice(),
-    reinterpret_cast<const uint8_t*>(pBuffer), size,
-    &pTexture);
-  if (FAILED(hr) || pTexture == nullptr)
-  {
-    free(pData);
-    DebugTrace("dataIMGPAGELoad: failed to load DDS IMGPAGE '{}' (0x{:x})\n", resName, static_cast<unsigned>(hr));
-    return false;
-  }
-
-  D3DSURFACE_DESC desc = {};
-  hr = pTexture->GetLevelDesc(0, &desc);
-  if (FAILED(hr))
-  {
-    DebugTrace("dataIMGPAGELoad: GetLevelDesc failed for DDS IMGPAGE '{}' (0x{:x})\n", resName, static_cast<unsigned>(hr));
-    RELEASE(pTexture);
-    free(pData);
-    return false;
-  }
-
-  pData->pTexture = pTexture;
-  pData->width    = desc.Width;
-  pData->height   = desc.Height;
-  DebugTrace("dataIMGPAGELoad: loaded DDS IMGPAGE '{}' ({}x{})\n", resName, desc.Width, desc.Height);
-
+  DX12DrawLayer::GetTextureSize(textureIndex, pData->width, pData->height);
+  pData->dx12TextureIndex = textureIndex;
   *ppData = pData;
   return true;
 }
 
 void dataIMGPAGERelease(const void* pData)
 {
-  auto pPage = static_cast<const IMGPAGE_DATA*>(pData);
-  if (!pPage)
-    return;
-
-  auto pTex = const_cast<IDirect3DTexture9*>(pPage->pTexture);
-  RELEASE(pTex);
-
-  free((void*)pPage);
+  // The DDS texture itself lives in the DX12 draw layer's registry; only the
+  // IMGPAGE_DATA wrapper allocated by dataIMGPAGELoad needs to be freed here.
+  free(const_cast<void*>(pData));
 }
 
 // Sample per-tile average colours for the radar from the terrain atlas DDS
@@ -852,80 +719,33 @@ static bool dataTERTILESLoad(const char* pBuffer, uint32_t size, void** ppData)
 {
   DebugTrace("Loading terrain tiles (DDS)\n");
 
-  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
-  {
-    const int textureIndex = DX12DrawLayer::LoadTextureFromMemory(
-      reinterpret_cast<const uint8_t*>(pBuffer), size);
-    if (textureIndex < 0)
-      Fatal("dataTERTILESLoad: DX12 DDS load failed");
+  const int textureIndex = DX12DrawLayer::LoadTextureFromMemory(
+    reinterpret_cast<const uint8_t*>(pBuffer), size);
+  if (textureIndex < 0)
+    Fatal("dataTERTILESLoad: DX12 DDS load failed");
 
-    uint32_t width = 0, height = 0;
-    DX12DrawLayer::GetTextureSize(textureIndex, width, height);
+  uint32_t width = 0, height = 0;
+  DX12DrawLayer::GetTextureSize(textureIndex, width, height);
 
-    const int slot = pie_AddNativeTextureToTexPages(nullptr, width, height, "terrain", iV_TEX_TYPE_DDS, false);
-    if (slot < 0)
-      Fatal("dataTERTILESLoad: pie_AddNativeTextureToTexPages failed");
-    DX12DrawLayer::SetTexturePage(slot, textureIndex);
-
-    buildTileIndexes();
-    for (uint32_t i = 0; i < MAX_TILES; i++)
-      tileTexInfo[i].texPage = slot;
-
-    sampleTileRadarColours(reinterpret_cast<const uint8_t*>(pBuffer), size, width, height);
-
-    DebugTrace("Tiles loaded (DX12 DDS, {}x{}, slot {})\n", width, height, slot);
-    *ppData = nullptr; // no IDirect3DTexture9 to own in DX12 mode
-    return true;
-  }
-
-  auto backend = Renderer::GetDX9Backend();
-  if (backend == nullptr)
-  {
-    Fatal("dataTERTILESLoad: DX9 backend not available");
-  }
-
-  IDirect3DTexture9* pTexture = nullptr;
-  HRESULT hr = DirectX::CreateDDSTextureFromMemory(
-    backend->GetDevice(),
-    reinterpret_cast<const uint8_t*>(pBuffer), size,
-    &pTexture);
-  if (FAILED(hr) || pTexture == nullptr)
-  {
-    Fatal("dataTERTILESLoad: failed to load DDS terrain atlas (0x{:x})", static_cast<unsigned>(hr));
-  }
-
-  D3DSURFACE_DESC desc = {};
-  hr = pTexture->GetLevelDesc(0, &desc);
-  if (FAILED(hr))
-  {
-    RELEASE(pTexture);
-    Fatal("dataTERTILESLoad: GetLevelDesc failed (0x{:x})", static_cast<unsigned>(hr));
-  }
-
-  int slot = pie_AddNativeTextureToTexPages(pTexture, desc.Width, desc.Height, "terrain", iV_TEX_TYPE_DDS, false);
+  const int slot = pie_AddNativeTextureToTexPages(nullptr, width, height, "terrain", iV_TEX_TYPE_DDS, false);
   if (slot < 0)
-  {
-    RELEASE(pTexture);
     Fatal("dataTERTILESLoad: pie_AddNativeTextureToTexPages failed");
-  }
+  DX12DrawLayer::SetTexturePage(slot, textureIndex);
 
   buildTileIndexes();
   for (uint32_t i = 0; i < MAX_TILES; i++)
     tileTexInfo[i].texPage = slot;
 
-  sampleTileRadarColours(reinterpret_cast<const uint8_t*>(pBuffer), size, desc.Width, desc.Height);
+  sampleTileRadarColours(reinterpret_cast<const uint8_t*>(pBuffer), size, width, height);
 
-  DebugTrace("Tiles loaded (DDS, {}x{}, slot {})\n", desc.Width, desc.Height, slot);
-  *ppData = pTexture; // ownership transferred; released in dataTERTILESRelease
+  DebugTrace("Tiles loaded (DX12 DDS, {}x{}, slot {})\n", width, height, slot);
+  *ppData = nullptr; // no native texture to own in DX12 mode
   return true;
 }
 
 static void dataTERTILESRelease(const void* pData)
 {
-  freeTileTextures();
-  auto pTexture = static_cast<IDirect3DTexture9*>(const_cast<void*>(pData));
-  RELEASE(pTexture);
-  pie_TexShutDown();
+  UNUSEDPARAMETER(pData);
 }
 
 static bool dataIMGLoad(const char* pBuffer, uint32_t size, void** ppData)

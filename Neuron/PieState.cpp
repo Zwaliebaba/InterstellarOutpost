@@ -1,10 +1,7 @@
 #include "pch.h"
 #include "pieState.h"
-#include "d3dRender.h"
-#include "dx6TexMan.h"
 #include "piedef.h"
 #include "Renderer.h"
-#include "DX9Backend.h"
 
 /*
  *	Global Variables
@@ -182,28 +179,6 @@ void pie_SetDepthBufferStatus(DEPTH_MODE depthMode)
   if (rendStates.depthBuffer != depthMode)
   {
     rendStates.depthBuffer = depthMode;
-
-    DX9Backend* backend = Renderer::GetDX9Backend();
-    if (backend == nullptr)
-      return;
-
-    switch (depthMode)
-    {
-      case DEPTH_CMP_LEQ_WRT_ON:
-        backend->SetLegacyDepthState(D3DCMP_LESSEQUAL, true);
-        break;
-      case DEPTH_CMP_ALWAYS_WRT_ON:
-        backend->SetLegacyDepthState(D3DCMP_ALWAYS, true);
-        break;
-      case DEPTH_CMP_LEQ_WRT_OFF:
-        backend->SetLegacyDepthState(D3DCMP_LESSEQUAL, false);
-        break;
-      case DEPTH_CMP_ALWAYS_WRT_OFF:
-        backend->SetLegacyDepthState(D3DCMP_ALWAYS, false);
-        break;
-      default:
-        break;
-    }
   }
 }
 
@@ -299,14 +274,6 @@ void pie_SetTexturePage(int32_t num)
   if (num != rendStates.texPage)
   {
     rendStates.texPage = num;
-    if (num < 0)
-    {
-        dtm_SetTexturePage(-1);
-    }
-    else
-    {
-        dtm_SetTexturePage(num);
-    }
   }
 }
 
@@ -374,14 +341,6 @@ void pie_SetColourKeyedBlack(bool keyingOn)
   {
     rendStates.keyingOn = keyingOn;
     pieStateCount++;
-
-    DX9Backend* backend = Renderer::GetDX9Backend();
-    if (backend != nullptr)
-      backend->SetLegacyColorKeying(keyingOn != false, true);
-
-    // SetLegacyColorKeying writes D3DRS_ALPHATESTENABLE directly, which the
-    // translucency path also owns. Force that path to re-issue its state.
-    pie_DirtyTranslucencyCache();
   }
 }
 
@@ -391,7 +350,6 @@ void pie_SetBilinear(bool bilinearOn)
   {
     rendStates.bilinearOn = bilinearOn;
     pieStateCount++;
-      dx6_SetBilinear(bilinearOn);
   }
 }
 
@@ -451,8 +409,6 @@ static void pie_SetTranslucencyMode(TRANSLUCENCY_MODE transMode)
   {
     rendStates.transMode = transMode;
     pieStateCount++;
-    D3DSetTranslucencyMode(transMode);
-    rendStates.transMode = transMode;
   }
 }
 
@@ -499,8 +455,8 @@ void pie_SetWaveBlit(bool val) { bWave = val; }
 //=============================================================================
 //
 // pie_SetBlendMode and pie_SetRendMode/pie_SetTranslucencyMode are two
-// entry points that ultimately drive the same DX9 blend / alpha-test state
-// in D3DSetTranslucencyMode. Use rendStates.transMode as the single source
+// entry points that ultimately drive the same logical blend mode.
+// Use rendStates.transMode as the single source
 // of truth so the two paths can't desync (a previously cached
 // g_currentBlendMode could early-out and leave alpha-test in the wrong
 // state, which made DDS billboards render as opaque quads).
@@ -524,7 +480,6 @@ void pie_SetBlendMode(BlendMode mode)
   {
     rendStates.transMode = transMode;
     pieStateCount++;
-    D3DSetTranslucencyMode(transMode);
   }
 }
 

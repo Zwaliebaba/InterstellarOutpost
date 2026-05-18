@@ -26,7 +26,6 @@
     <ClCompile Include="Anim.cpp" />
     <ClCompile Include="AnimObj.cpp" />
     <ClCompile Include="Json.cpp" />
-    <ClCompile Include="d3dmode.cpp" />
     <ClCompile Include="Legacy.cpp" />
     <ClCompile Include="AudioEngine.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
@@ -39,12 +38,8 @@
     <ClCompile Include="Bug.cpp" />
     <ClCompile Include="Button.cpp" />
     <ClCompile Include="CodePrint.cpp" />
-    <ClCompile Include="D3drender.cpp" />
-    <ClCompile Include="DDSTextureLoader.cpp" />
     <ClCompile Include="DescriptorHeap.cpp" />
     <ClCompile Include="DX12DrawLayer.cpp" />
-    <ClCompile Include="Dx6TexMan.cpp" />
-    <ClCompile Include="DX9Backend.cpp" />
     <ClCompile Include="DXInput.cpp" />
     <ClCompile Include="EditBox.cpp" />
     <ClCompile Include="Event.cpp" />
@@ -115,9 +110,7 @@
     </ClCompile>
     <ClCompile Include="Stack.cpp" />
     <ClCompile Include="StrRes.cpp" />
-    <ClCompile Include="Surface.cpp" />
     <ClCompile Include="Tex.cpp" />
-    <ClCompile Include="Texd3d.cpp" />
     <ClCompile Include="TextDraw.cpp" />
     <ClCompile Include="Tip.cpp" />
     <ClCompile Include="Track.cpp" />
@@ -156,19 +149,14 @@
     <ClInclude Include="Button.h" />
     <ClInclude Include="CodePrint.h" />
     <ClInclude Include="Color.h" />
-    <ClInclude Include="d3dmode.h" />
-    <ClInclude Include="d3drender.h" />
     <ClInclude Include="d3dx12.h" />
     <ClInclude Include="DataReader.h" />
     <ClInclude Include="DataWriter.h" />
-    <ClInclude Include="DDSTextureLoader.h" />
     <ClInclude Include="Debug.h" />
     <ClInclude Include="DescriptorHeap.h" />
     <ClInclude Include="DeviceNotify.h" />
     <ClInclude Include="DirectXHelper.h" />
     <ClInclude Include="DX12DrawLayer.h" />
-    <ClInclude Include="dx6TexMan.h" />
-    <ClInclude Include="DX9Backend.h" />
     <ClInclude Include="DXInput.h" />
     <ClInclude Include="EditBox.h" />
     <ClInclude Include="Event.h" />
@@ -242,9 +230,7 @@
     </ClInclude>
     <ClInclude Include="stack.h" />
     <ClInclude Include="StrRes.h" />
-    <ClInclude Include="Surface.h" />
     <ClInclude Include="tex.h" />
-    <ClInclude Include="Texd3d.h" />
     <ClInclude Include="TextDraw.h" />
     <ClInclude Include="TimerCore.h" />
     <ClInclude Include="Tip.h" />

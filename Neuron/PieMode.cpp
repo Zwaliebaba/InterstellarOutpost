@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "Pieclip.h"
 #include "Screen.h"
-#include "d3dmode.h"
 #include "pieBlitFunc.h"
 #include "pieFunc.h"
 #include "Transform.h"
@@ -24,22 +23,16 @@ bool pie_Initialize(int32_t mode)
   //mode specific initialisation
   rendSurface.usr = mode;
 
-  if (_mode_D3D())
-  {
-    pie_SetDefaultStates();
-  }
+  pie_SetDefaultStates();
   return true;
 }
 
 void pie_ShutDown(void)
 {
-  _close_D3D();
 }
 
 void pie_ScreenFlip(CLEAR_MODE clearMode)
 {
-  pie_D3DRenderForFlip();
-
   switch (clearMode)
   {
     case CLEAR_OFF:
@@ -65,7 +58,6 @@ void pie_GlobalRenderBegin()
   if (d3dActive == 0)
   {
     d3dActive = 1;
-    _renderBegin_D3D();
   }
 }
 
@@ -74,7 +66,6 @@ void pie_GlobalRenderEnd()
   if (d3dActive != 0)
   {
     d3dActive = 0;
-    _renderEnd_D3D();
   }
 }
 

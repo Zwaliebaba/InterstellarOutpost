@@ -531,50 +531,14 @@ void pie_BeginTextRender(uint32 colour)
 
 void pie_TextRender(IMAGEFILE* ImageFile, uint16_t ID, int x, int y)
 {
-  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
-  {
-    // Glyphs are sub-images of the font's texture page; draw through the
-    // facade modulated by the current text colour.
-    Renderer::DrawImage(ImageFile, ID, x, y, TextColourIndex);
-    return;
-  }
-
-  pie_SetColour(TextColourIndex);
-  pie_SetColourKeyedBlack(true);
-  pie_DrawImageFileID(ImageFile, ID, x, y);
+  // Glyphs are sub-images of the font's texture page; draw through the
+  // facade modulated by the current text colour.
+  Renderer::DrawImage(ImageFile, ID, x, y, TextColourIndex);
 }
 
 void pie_TextRender270(IMAGEFILE* ImageFile, uint16_t ImageID, int x, int y)
 {
-  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
-  {
-    // 270-rotated text is drawn upright for now; rotation is a refinement.
-    const uint32 colour = (TextColourIndex == PIE_TEXT_WHITE) ? (PIE_TEXT_WHITE & 0x80ffffff) : TextColourIndex;
-    Renderer::DrawImage(ImageFile, ImageID, x, y, colour);
-    return;
-  }
-
-  PIEIMAGE pieImage;
-  PIERECT dest;
-  PIESTYLE rendStyle;
-
-  IMAGEDEF* Image = &(ImageFile->ImageDefs[ImageID]);
-  if (TextColourIndex == PIE_TEXT_WHITE)
-  {
-    pie_SetColour(PIE_TEXT_WHITE & 0x80ffffff);//special case semi transparent for rotated text
-    pie_SetBlendMode(BlendMode::Alpha);
-  }
-  else
-    pie_SetColour(TextColourIndex);
-  pie_SetColourKeyedBlack(true);
-  pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
-  pieImage.tu = Image->Tu;
-  pieImage.tv = Image->Tv;
-  pieImage.tw = Image->Width;
-  pieImage.th = Image->Height;
-  dest.x = x + Image->YOffset;
-  dest.y = y + Image->XOffset - Image->Width;
-  dest.w = Image->Width;
-  dest.h = Image->Height;
-  pie_DrawImage270(&pieImage, &dest, &rendStyle);
+  // 270-rotated text is drawn upright for now; rotation is a refinement.
+  const uint32 colour = (TextColourIndex == PIE_TEXT_WHITE) ? (PIE_TEXT_WHITE & 0x80ffffff) : TextColourIndex;
+  Renderer::DrawImage(ImageFile, ImageID, x, y, colour);
 }

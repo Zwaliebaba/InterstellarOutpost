@@ -1,11 +1,9 @@
 #include "pch.h"
 #include "ivisdef.h"
-#include "dx6TexMan.h"
 #include "bug.h"
 #include "ivispatch.h"
 #include "rendmode.h"
 #include "tex.h"
-#include "d3drender.h"
 #include "Renderer.h"
 
 static void texInitPage(iTexPage* psPage, const char* filename, iBool bResource)
@@ -41,7 +39,7 @@ int pie_FindTexturePage(const char* filename)
   return texFindPage(filename);
 }
 
-int pie_AddNativeTextureToTexPages(IDirect3DTexture9* pTexture, uint32_t width, uint32_t height, const char* filename, int type, iBool bResource)
+int pie_AddNativeTextureToTexPages(void* pTexture, uint32_t width, uint32_t height, const char* filename, int type, iBool bResource)
 {
   int i = texFindPage(filename);
   const bool bReuse = (i >= 0);
@@ -60,17 +58,7 @@ int pie_AddNativeTextureToTexPages(IDirect3DTexture9* pTexture, uint32_t width, 
   _TEX_PAGE[i].width = width;
   _TEX_PAGE[i].height = height;
 
-  // dtm_* is the DX9 texture manager; in DX12 mode the page is held by the
-  // DX12 draw layer instead, so skip it.
-  if (Renderer::GetRenderMode() != Renderer::RenderMode::DX12 &&
-      rendSurface.usr >= REND_D3D_RGB && rendSurface.usr <= REND_D3D_REF)
-  {
-    if (dtm_SetNativeTexturePage(i, pTexture, width, height) == false)
-    {
-      DebugTrace("pie_AddNativeTextureToTexPages: dtm_SetNativeTexturePage failed for '{}' slot {}\n", filename, i);
-      return -1;
-    }
-  }
+  // In DX12 mode the page is held by the DX12 draw layer.
 
   if (!bReuse)
     _TEX_INDEX++;

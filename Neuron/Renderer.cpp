@@ -6,7 +6,6 @@
  */
 #include "pch.h"
 #include "Renderer.h"
-#include "DX9Backend.h"
 #include "DX12DrawLayer.h"
 
 // Include existing PIE system headers
@@ -17,7 +16,6 @@
 #include "piedef.h"
 #include "ivisdef.h"
 #include "Transform.h"
-#include "d3drender.h"
 #include "Screen.h"
 
 namespace Renderer
@@ -27,7 +25,6 @@ namespace Renderer
 // Internal State
 //-----------------------------------------------------------------------------
 
-static IRenderBackend* s_pBackend = nullptr;
 static uint32_t s_screenWidth = 640;
 static uint32_t s_screenHeight = 480;
 static IMAGEFILE* s_mouseImageFile = nullptr;
@@ -56,32 +53,11 @@ RenderMode GetRenderMode()
 
 bool Initialize(HWND hwnd, uint32_t width, uint32_t height, bool windowed)
 {
-    if (s_mode == RenderMode::DX12)
-    {
-        // DX12: Core and DX12DrawLayer are brought up by the DX12 frame owner.
-        s_screenWidth = width;
-        s_screenHeight = height;
-        return true;
-    }
-
-    if (s_pBackend)
-        return true; // Already initialized
-
-    s_pBackend = CreateDX9Backend();
-
-    if (!s_pBackend)
-        return false;
-
-    if (!s_pBackend->Initialize(hwnd, width, height, windowed != false))
-    {
-        delete s_pBackend;
-        s_pBackend = nullptr;
-        return false;
-    }
-
+    // DX12: Core and DX12DrawLayer are brought up by the DX12 frame owner.
+    (void)hwnd;
+    (void)windowed;
     s_screenWidth = width;
     s_screenHeight = height;
-
     return true;
 }
 
@@ -92,35 +68,7 @@ bool InitializeLegacy(int32_t mode)
 
 void Shutdown()
 {
-    if (s_mode == RenderMode::DX12)
-        return;
-
-    if (s_pBackend)
-    {
-        s_pBackend->Shutdown();
-        delete s_pBackend;
-        s_pBackend = nullptr;
-    }
-
-    pie_ShutDown();
-}
-
-IRenderBackend* GetBackend()
-{
-    return s_pBackend;
-}
-
-DX9Backend* GetDX9Backend()
-{
-    // Dynamic cast to DX9Backend - returns nullptr if not DX9
-    return dynamic_cast<DX9Backend*>(s_pBackend);
-}
-
-const BackendCaps* GetCaps()
-{
-    if (!s_pBackend)
-        return nullptr;
-    return &s_pBackend->GetCaps();
+    // DX12: the DX12 frame owner tears down Core / DX12DrawLayer.
 }
 
 //-----------------------------------------------------------------------------
@@ -130,54 +78,21 @@ const BackendCaps* GetCaps()
 
 void BeginFrame()
 {
-    if (s_mode == RenderMode::DX12)
-        return; // the DX12 frame is opened by PrepareDX12Frame / screenFlip
-
-    if (s_pBackend)
-    {
-        s_pBackend->BeginFrame();
-    }
+    // DX12: the frame is opened by PrepareDX12Frame / screenFlip.
 }
 
 void EndFrame()
 {
-    if (s_mode == RenderMode::DX12)
-        return; // the DX12 frame owner drives Core::Present
-
-    if (s_pBackend)
-    {
-        s_pBackend->EndFrame();
-    }
+    // DX12: the frame owner drives Core::Present.
 }
 
 void Present(ClearMode clearMode)
 {
-    if (s_mode == RenderMode::DX12)
-    {
-        // Present the frame recorded so far and open the next one.
-        // screenFlip ignores its argument in DX12 mode (PrepareDX12Frame
-        // always clears).
-        screenFlip(true);
-        return;
-    }
-
-    CLEAR_MODE legacyClear;
-    switch (clearMode)
-    {
-        case ClearMode::None:
-            legacyClear = CLEAR_OFF;
-            break;
-        case ClearMode::Black:
-            legacyClear = CLEAR_BLACK;
-            break;
-        case ClearMode::Fog:
-            legacyClear = CLEAR_FOG;
-            break;
-        default:
-            legacyClear = CLEAR_BLACK;
-            break;
-    }
-    pie_ScreenFlip(legacyClear);
+    (void)clearMode;
+    // Present the frame recorded so far and open the next one.
+    // screenFlip ignores its argument in DX12 mode (PrepareDX12Frame
+    // always clears).
+    screenFlip(true);
 }
 
 //-----------------------------------------------------------------------------
@@ -216,49 +131,28 @@ void SetBlendMode(BlendMode mode)
 
 void SetFogEnabled(bool enable)
 {
-    if (s_pBackend)
-    {
-        s_pBackend->SetFogEnabled(enable != false);
-    }
+    // Stub: the DX9 backend was the fog state writer. DX12 fog is not yet
+    // wired through this facade; retained as a no-op for existing callers.
+    (void)enable;
 }
 
 void SetFogColor(uint32_t color)
 {
-    // Apply legacy fog-capability conversion here so PIE no longer has to
-    // round-trip back into this function. PIE still owns the capability flag
-    // itself (pie_SetFogCap / pie_GetFogCap) as gameplay-facing state.
-    switch (pie_GetFogCap())
-    {
-        case FOG_CAP_GREY:
-        {
-            uint32_t grey = (color & 0xff)
-                          + ((color >> 8) & 0xff)
-                          + ((color >> 16) & 0xff);
-            grey = (grey / 3) & 0xff;
-            color = grey | (grey << 8) | (grey << 16);
-            break;
-        }
-        case FOG_CAP_NO:
-            color = 0;
-            break;
-        default:
-            break;
-    }
-
-    if (s_pBackend)
-    {
-        s_pBackend->SetFogColor(color);
-    }
+    // Stub: the DX9 backend was the fog colour writer. DX12 fog is not yet
+    // wired through this facade; retained as a no-op for existing callers.
+    (void)color;
 }
 
 uint32_t GetFogColor()
 {
-    return s_pBackend ? s_pBackend->GetFogColor() : 0;
+    // Stub: no fog backend in DX12-only mode yet; return a neutral default.
+    return 0;
 }
 
 bool IsFogEnabled()
 {
-    return (s_pBackend && s_pBackend->GetFogEnabled()) ? true : false;
+    // Stub: no fog backend in DX12-only mode yet; report disabled.
+    return false;
 }
 
 void SetFogCapability(bool hasFog)
@@ -336,116 +230,72 @@ uint32_t GetColor()
 
 void DrawLine(int x0, int y0, int x1, int y1, uint32_t color)
 {
-    if (s_mode == RenderMode::DX12)
-    {
-        DX12DrawLayer::DrawLine(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
-                                static_cast<float>(y1), 1.0f, color, DX12DrawLayer::BlendMode::Alpha);
-        return;
-    }
-
-    pie_Line(x0, y0, x1, y1, color);
+    DX12DrawLayer::DrawLine(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
+                            static_cast<float>(y1), 1.0f, color, DX12DrawLayer::BlendMode::Alpha);
 }
 
 void DrawBox(int x0, int y0, int x1, int y1, uint32_t color)
 {
-    if (s_mode == RenderMode::DX12)
-    {
-        DX12DrawLayer::DrawRectOutline(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
-                                       static_cast<float>(y1), 1.0f, color, DX12DrawLayer::BlendMode::Alpha);
-        return;
-    }
-
-    pie_Box(x0, y0, x1, y1, color);
+    DX12DrawLayer::DrawRectOutline(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
+                                   static_cast<float>(y1), 1.0f, color, DX12DrawLayer::BlendMode::Alpha);
 }
 
 void DrawFilledBox(int x0, int y0, int x1, int y1, uint32_t color)
 {
-    if (s_mode == RenderMode::DX12)
-    {
-        DX12DrawLayer::DrawQuad(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
-                                static_cast<float>(y1), color, DX12DrawLayer::BlendMode::Alpha);
-        return;
-    }
-
-    pie_BoxFill(x0, y0, x1, y1, color);
+    DX12DrawLayer::DrawQuad(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
+                            static_cast<float>(y1), color, DX12DrawLayer::BlendMode::Alpha);
 }
 
 void DrawFilledBoxIndex(int x0, int y0, int x1, int y1, uint32_t color)
 {
-    if (s_mode == RenderMode::DX12)
-    {
-        DrawFilledBox(x0, y0, x1, y1, color);
-        return;
-    }
-
-    pie_BoxFillIndex(x0, y0, x1, y1, color);
+    DrawFilledBox(x0, y0, x1, y1, color);
 }
 
 void DrawTransBox(int x0, int y0, int x1, int y1)
 {
-    if (s_mode == RenderMode::DX12)
-    {
-        DX12DrawLayer::DrawQuad(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
-                                static_cast<float>(y1), MAKE_COLOR_ARGB(128, 16, 16, 128),
-                                DX12DrawLayer::BlendMode::Alpha);
-        return;
-    }
-
-    pie_TransBoxFill(x0, y0, x1, y1);
+    DX12DrawLayer::DrawQuad(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
+                            static_cast<float>(y1), MAKE_COLOR_ARGB(128, 16, 16, 128),
+                            DX12DrawLayer::BlendMode::Alpha);
 }
 
 void DrawTransBoxColored(int x0, int y0, int x1, int y1, uint32_t rgb, uint32_t transparency)
 {
-    if (s_mode == RenderMode::DX12)
-    {
-        DX12DrawLayer::DrawQuad(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
-                                static_cast<float>(y1),
-                                MAKE_COLOR_ARGB(transparency, COLOR_GET_R(rgb), COLOR_GET_G(rgb), COLOR_GET_B(rgb)),
-                                DX12DrawLayer::BlendMode::Alpha);
-        return;
-    }
-
-    pie_UniTransBoxFill(x0, y0, x1, y1, rgb, transparency);
+    DX12DrawLayer::DrawQuad(static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
+                            static_cast<float>(y1),
+                            MAKE_COLOR_ARGB(transparency, COLOR_GET_R(rgb), COLOR_GET_G(rgb), COLOR_GET_B(rgb)),
+                            DX12DrawLayer::BlendMode::Alpha);
 }
 
 void DrawImage(IMAGEFILE* imageFile, uint16_t imageID, int x, int y, uint32_t color)
 {
-    if (s_mode == RenderMode::DX12)
+    if (imageFile && imageID < imageFile->Header.NumImages)
     {
-        if (imageFile && imageID < imageFile->Header.NumImages)
-        {
-            const IMAGEDEF& image = imageFile->ImageDefs[imageID];
-            const int page = imageFile->TPageIDs[image.TPageID];
-            const float left = static_cast<float>(x + image.XOffset);
-            const float top = static_cast<float>(y + image.YOffset);
-            DX12DrawLayer::DrawImageRegion(page, image.Tu, image.Tv, image.Width, image.Height, left, top,
-                                           left + image.Width, top + image.Height, color,
-                                           DX12DrawLayer::BlendMode::Alpha);
-        }
-        return;
+        const IMAGEDEF& image = imageFile->ImageDefs[imageID];
+        const int page = imageFile->TPageIDs[image.TPageID];
+        const float left = static_cast<float>(x + image.XOffset);
+        const float top = static_cast<float>(y + image.YOffset);
+        DX12DrawLayer::DrawImageRegion(page, image.Tu, image.Tv, image.Width, image.Height, left, top,
+                                       left + image.Width, top + image.Height, color,
+                                       DX12DrawLayer::BlendMode::Alpha);
     }
-    pie_ImageFileID(imageFile, imageID, x, y);
 }
 
 void DrawImageTile(IMAGEFILE* imageFile, uint16_t imageID, int x, int y,
                    int srcX, int srcY, int width, int height)
 {
-    if (s_mode == RenderMode::DX12)
+    (void)srcX;
+    (void)srcY;
+    if (imageFile && imageID < imageFile->Header.NumImages)
     {
-        if (imageFile && imageID < imageFile->Header.NumImages)
-        {
-            const IMAGEDEF& image = imageFile->ImageDefs[imageID];
-            const int page = imageFile->TPageIDs[image.TPageID];
-            // First pass: stretch the image over the tile rectangle; exact
-            // repeat-tiling is a later refinement.
-            DX12DrawLayer::DrawImageRegion(page, image.Tu, image.Tv, image.Width, image.Height,
-                                           static_cast<float>(x), static_cast<float>(y),
-                                           static_cast<float>(x + width), static_cast<float>(y + height),
-                                           0xFFFFFFFFu, DX12DrawLayer::BlendMode::Alpha);
-        }
-        return;
+        const IMAGEDEF& image = imageFile->ImageDefs[imageID];
+        const int page = imageFile->TPageIDs[image.TPageID];
+        // First pass: stretch the image over the tile rectangle; exact
+        // repeat-tiling is a later refinement.
+        DX12DrawLayer::DrawImageRegion(page, image.Tu, image.Tv, image.Width, image.Height,
+                                       static_cast<float>(x), static_cast<float>(y),
+                                       static_cast<float>(x + width), static_cast<float>(y + height),
+                                       0xFFFFFFFFu, DX12DrawLayer::BlendMode::Alpha);
     }
-    pie_ImageFileIDTile(imageFile, imageID, x, y, srcX, srcY, width, height);
 }
 
 //-----------------------------------------------------------------------------
@@ -551,70 +401,6 @@ void LoadBackdrop(SCREENTYPE screenType)
 void ResetBackdrop()
 {
     pie_ResetBackDrop();
-}
-
-//-----------------------------------------------------------------------------
-// Resource Management (new API)
-//-----------------------------------------------------------------------------
-
-TextureHandle CreateTexture(const TextureDesc& desc)
-{
-    if (s_pBackend)
-    {
-        return s_pBackend->CreateTexture(desc);
-    }
-    return TextureHandle::Invalid();
-}
-
-void DestroyTexture(TextureHandle handle)
-{
-    if (s_pBackend)
-    {
-        s_pBackend->DestroyTexture(handle);
-    }
-}
-
-void BindTexture(uint32_t slot, TextureHandle handle)
-{
-    if (s_pBackend)
-    {
-        s_pBackend->BindTexture(slot, handle);
-    }
-}
-
-//-----------------------------------------------------------------------------
-// Pipeline State (new API)
-//-----------------------------------------------------------------------------
-
-PipelineStateHandle GetPipelineState(const PipelineStateDesc& desc)
-{
-    if (s_pBackend)
-    {
-        return s_pBackend->GetOrCreatePipelineState(desc);
-    }
-    return PipelineStateHandle::Invalid();
-}
-
-void SetPipelineState(PipelineStateHandle handle)
-{
-    if (s_pBackend)
-    {
-        s_pBackend->SetPipelineState(handle);
-    }
-}
-
-//-----------------------------------------------------------------------------
-// Immediate Drawing (new API)
-//-----------------------------------------------------------------------------
-
-void DrawVertices(PrimitiveTopology topology,
-                  const TransformedVertex* vertices,
-                  uint32_t vertexCount)
-{
-    if (s_pBackend && vertices && vertexCount > 0)
-    {
-        s_pBackend->DrawPrimitivesImmediate(topology, vertices, vertexCount);
-    }
 }
 
 } // namespace Renderer

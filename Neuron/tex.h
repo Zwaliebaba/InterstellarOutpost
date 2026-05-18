@@ -3,8 +3,6 @@
 
 #include "ivi.h"
 
-struct IDirect3DTexture9;
-
 //*************************************************************************
 
 #define iV_TEX_MAX		48
@@ -24,7 +22,7 @@ struct iTexPage
 {
   char name[80];
   int bResource;       // Was page provided by resource handler?
-  IDirect3DTexture9* pNativeTexture;
+  void* pNativeTexture;
   uint32_t width;
   uint32_t height;
 };
@@ -35,7 +33,7 @@ extern iTexPage _TEX_PAGE[iV_TEX_MAX];
 
 //*************************************************************************
 
-int pie_AddNativeTextureToTexPages(IDirect3DTexture9* pTexture, uint32_t width, uint32_t height, const char* filename, int type, iBool bResource);
+int pie_AddNativeTextureToTexPages(void* pTexture, uint32_t width, uint32_t height, const char* filename, int type, iBool bResource);
 int  pie_FindTexturePage(const char* filename);
 void pie_TexInit(void);
 void pie_TexShutDown(void);
