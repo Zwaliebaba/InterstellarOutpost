@@ -2170,8 +2170,7 @@ void OpenButtonRender(uint16_t XPos, uint16_t YPos, uint16_t Width, uint16_t Hei
 
   // (DX12) Give this form's 3D button previews a fresh depth region so they
   // depth-test among themselves, not against the leftover world depth.
-  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
-    DX12DrawLayer::ClearWorldDepthRegion(XPos, YPos, Width, Height);
+  DX12DrawLayer::ClearWorldDepthRegion(XPos, YPos, Width, Height);
 }
 
 void CloseButtonRender(void)
