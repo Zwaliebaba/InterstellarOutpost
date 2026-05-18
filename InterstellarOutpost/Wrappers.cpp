@@ -238,7 +238,6 @@ void initLoadingScreen(bool drawbdrop, bool bRenderActive)
     // setup the callback....
     Renderer::SetFogEnabled(false);
     Renderer::Present(ClearMode::Black);//init loading
-    Renderer::Present(ClearMode::Black);//init loading
     resSetLoadCallback(loadingScreenCallback);
     loadScreenCallNo = 0;
     return;
@@ -249,7 +248,6 @@ void initLoadingScreen(bool drawbdrop, bool bRenderActive)
   Renderer::ResetBackdrop();
 
   Renderer::SetFogEnabled(false);
-  Renderer::Present(ClearMode::Black);//init loading
   Renderer::Present(ClearMode::Black);//init loading
 
   // setup the callback....

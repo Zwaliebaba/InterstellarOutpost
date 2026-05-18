@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "Screen.h"
 #include "DX12DrawLayer.h"
-#include "Renderer.h"
 #include "pieBlitFunc.h"
 #include "pieMode.h"
 #include "pieState.h"

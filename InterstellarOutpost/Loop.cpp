@@ -448,22 +448,17 @@ GAMECODE gameLoop(void)
 
   DBP1(("loop: flip\n"));
 
-  pie_GetResetCounts(&loopPieCount, &loopTileCount, &loopPolyCount, &loopStateChanges);
-
   if (fogStatus & FOG_BACKGROUND)
   {
     Renderer::EndFrame();//screen clear to fog colour 3DFX
-    clearMode = ClearMode::Fog;//screen clear to fog colour D3D
     if (loopMissionState == LMS_SAVECONTINUE)
     {
       Renderer::SetFogEnabled(false);
-      clearMode = ClearMode::Black;
     }
   }
   else
   {
-    Renderer::EndFrame();//force to black 3DFX
-    clearMode = ClearMode::Black;//force to black 3DFX
+    Renderer::EndFrame();
   }
 
   // deal with the mission state

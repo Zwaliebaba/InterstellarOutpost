@@ -183,10 +183,5 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t colour, uin
 void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 
-//iVertex triangle draw
-void pie_DrawTriangle(iVertex* pv, uint32_t renderFlags, iPoint* offset);
-
-void pie_GetResetCounts(int32_t* pPieCount, int32_t* pTileCount, int32_t* pPolyCount, int32_t* pStateCount);
-
 void SetBSPObjectPos(int32_t x, int32_t y, int32_t z);
 void SetBSPCameraPos(int32_t x, int32_t y, int32_t z);
