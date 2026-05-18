@@ -351,8 +351,17 @@ perspective-correct. Fog and lighting follow.
   the pie translucency flags to the blend mode. Texture animation and
   back-face culling are deferred to a later pass. Checkpoint: units and
   structures render.
-- **3d — effects + water.** The `effects` and `water` shaders.
-- **3e — translucency / fog / GPU lighting parity pass.**
+- **3d — effects + water — done.** Effects already render through the 3c
+  `pie_Draw3DShape` path (additive / translucent blend). The water surface
+  and water-edge tiles got DX12 branches in `drawTerrainWaterTile` /
+  `drawTerrainWEdgeTile`: `SVMESH` gained model-space water-vertex positions,
+  and the geometry is submitted via `DrawWorldGeometry` (translucent surface,
+  opaque edge). One world shader serves terrain, models, effects and water;
+  the planned per-category shader split is deferred as a future optimisation.
+- **3e — translucency / fog / GPU lighting parity pass.** Deferred-transparent
+  ordering and the SrcAlpha,One additive blend already landed here early
+  (needed by the effects). Remaining: GPU fog and a colour/lighting parity
+  sweep against DX9.
 
 **Touches:** `D3drender.*`, `PieClip.cpp`, `Piedraw.cpp`, `PieState.cpp`,
 `PieBlitFunc.cpp`, `Display3d.cpp`, the DX12 draw layer.
