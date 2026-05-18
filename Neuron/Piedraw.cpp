@@ -192,6 +192,11 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
     else if (pieFlag & pie_TRANSLUCENT)
       blend = DX12DrawLayer::BlendMode::Alpha;
 
+    // Additive shapes pre-multiply rgb by alpha in `colour`; the SrcAlpha,One
+    // blend needs the texture alpha alone, so force the vertex alpha to 1.
+    const uint32_t vertColour =
+      (blend == DX12DrawLayer::BlendMode::Additive) ? (colour.argb | 0xFF000000u) : colour.argb;
+
     static std::vector<DX12DrawLayer::World3DVertex> worldTris;
     worldTris.clear();
 
@@ -216,7 +221,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
         else if ((pieFlag & pie_HEIGHT_SCALED) && mv.y > 0)
           vy = (mv.y * pieFlagData) / pie_RAISE_SCALE;
         pv[n] = {static_cast<float>(mv.x), static_cast<float>(vy), static_cast<float>(mv.z),
-                 colour.argb, static_cast<float>(pPolys->vrt[n].u), static_cast<float>(pPolys->vrt[n].v)};
+                 vertColour, static_cast<float>(pPolys->vrt[n].u), static_cast<float>(pPolys->vrt[n].v)};
       }
       // Triangulate the polygon fan into a triangle list.
       for (n = 1; n < np - 1; n++)
