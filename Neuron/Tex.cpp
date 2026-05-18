@@ -6,6 +6,7 @@
 #include "rendmode.h"
 #include "tex.h"
 #include "d3drender.h"
+#include "Renderer.h"
 
 static void texInitPage(iTexPage* psPage, const char* filename, iBool bResource)
 {
@@ -59,7 +60,10 @@ int pie_AddNativeTextureToTexPages(IDirect3DTexture9* pTexture, uint32_t width, 
   _TEX_PAGE[i].width = width;
   _TEX_PAGE[i].height = height;
 
-  if (rendSurface.usr >= REND_D3D_RGB && rendSurface.usr <= REND_D3D_REF)
+  // dtm_* is the DX9 texture manager; in DX12 mode the page is held by the
+  // DX12 draw layer instead, so skip it.
+  if (Renderer::GetRenderMode() != Renderer::RenderMode::DX12 &&
+      rendSurface.usr >= REND_D3D_RGB && rendSurface.usr <= REND_D3D_REF)
   {
     if (dtm_SetNativeTexturePage(i, pTexture, width, height) == false)
     {
