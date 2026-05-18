@@ -40,7 +40,6 @@
     <ClCompile Include="CodePrint.cpp" />
     <ClCompile Include="DescriptorHeap.cpp" />
     <ClCompile Include="DX12DrawLayer.cpp" />
-    <ClCompile Include="DXInput.cpp" />
     <ClCompile Include="EditBox.cpp" />
     <ClCompile Include="Event.cpp" />
     <ClCompile Include="EvntSave.cpp" />
@@ -157,7 +156,6 @@
     <ClInclude Include="DeviceNotify.h" />
     <ClInclude Include="DirectXHelper.h" />
     <ClInclude Include="DX12DrawLayer.h" />
-    <ClInclude Include="DXInput.h" />
     <ClInclude Include="EditBox.h" />
     <ClInclude Include="Event.h" />
     <ClInclude Include="EvntSave.h" />

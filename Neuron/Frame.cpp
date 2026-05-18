@@ -223,25 +223,11 @@ static LRESULT CALLBACK Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
   switch (message)
   {
   case WM_SETFOCUS: DBP1("WM_SETFOCUS\n");
-    DInpMouseAcc(DINP_MOUSEACQUIRE);
     return 0;
   case WM_KILLFOCUS: DBP1("WM_KILLFOCUS\n");
-    DInpMouseAcc(DINP_MOUSERELEASE);
     /* Have to tell the input system that we've lost focus */
     inputProcessMessages(message, wParam, lParam);
     return 0;
-  /* might need to catch this as well for direct input
-       - but I think it is covered by WM_ACTIVATEAPP
-
-        case WM_ACTIVATE:
-          res = LOWORD(wParam);
-          if (res == WA_ACTIVE || res == WA_CLICKACTIVE)
-          {
-          }
-          else
-          {
-          }
-          break;*/
   case WM_ACTIVATEAPP:
     /* Surprise Surprise windows doesn't always sent a WM_SETFOCUS
      * or WM_KILLFOCUS when the active application changes, so we've
