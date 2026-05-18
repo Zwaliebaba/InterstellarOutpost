@@ -183,12 +183,8 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t colour, uin
 void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 
-//PIEVERTEX line draw for all hardware modes
-void pie_DrawLine(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t colour, bool bclip);
-//iVetrex triangle draw for software modes
+//iVertex triangle draw
 void pie_DrawTriangle(iVertex* pv, uint32_t renderFlags, iPoint* offset);
-//PIEVERTEX poly draw for all hardware modes
-void pie_DrawPoly(int32_t numVrts, PIEVERTEX* aVrts, int32_t texPage, void* psEffects);
 
 void pie_GetResetCounts(int32_t* pPieCount, int32_t* pTileCount, int32_t* pPolyCount, int32_t* pStateCount);
 
