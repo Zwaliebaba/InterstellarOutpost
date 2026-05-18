@@ -203,9 +203,6 @@ void screenRestoreSurfaces(void)
 
 void screen_SetBackDrop(uint16_t* newBackDropBmp, uint32_t width, uint32_t height)
 {
-  UNUSEDPARAMETER(newBackDropBmp);
-  UNUSEDPARAMETER(width);
-  UNUSEDPARAMETER(height);
   bBackDrop = true;
 }
 
@@ -240,8 +237,6 @@ void screen_SetBackDropTextureDX12(int textureIndex)
 /* Flip back and front buffers (Present) */
 void screenFlip(bool clearBackBuffer)
 {
-  UNUSEDPARAMETER(clearBackBuffer);
-
   using namespace Neuron::Graphics;
   // Present the frame just recorded, then open the next one.
   Core::GetGpuResourceStateTracker()->TransitionResource(Core::GetRenderTarget(), D3D12_RESOURCE_STATE_PRESENT, true);

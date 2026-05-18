@@ -6,7 +6,6 @@
 #include "FrameResource.h"
 #include "input.h"
 #include "StrRes.h"
-#include "surface.h"
 #include "Trig.h"
 
 /* Initialize the frame work library */
