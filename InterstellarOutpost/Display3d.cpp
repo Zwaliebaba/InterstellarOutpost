@@ -2621,7 +2621,7 @@ void drawDragBox(void)
            mX - dragBox3D.boxColourIndex / 2, mY - dragBox3D.boxColourIndex / 2, boxPulseColours[dragBox3D.boxColourIndex]);
     if (war_GetTranslucent())
       Renderer::DrawTransBoxColored(dragBox3D.x1 + dragBox3D.boxColourIndex / 2 + 1, dragBox3D.y1 + dragBox3D.boxColourIndex / 2 + 1,
-                          mX - dragBox3D.boxColourIndex / 2 - 1, mY - dragBox3D.boxColourIndex / 2 - 1, 0x00ffffff, 16);
+                          mX - dragBox3D.boxColourIndex / 2 - 1, mY - dragBox3D.boxColourIndex / 2 - 1, 0xffffffff, 16);
     Renderer::SetDepthMode(DepthMode::TestAndWrite);
   }
 }
@@ -2654,8 +2654,8 @@ void drawWeaponReloadBar(BASE_OBJECT *psObj, WEAPON *psWeap)
     if (firingStage >= static_cast<uint32_t>(2 * scrR))
       firingStage = 2 * scrR - 1;
 
-    Renderer::DrawFilledBox(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 3, 0x00020202);
-    Renderer::DrawFilledBox(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 2, 0x00ffffff);
+    Renderer::DrawFilledBox(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 3, 0xff020202);
+    Renderer::DrawFilledBox(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 2, 0xffffffff);
     return;
   }
   /* ******** ********/
@@ -2735,8 +2735,8 @@ void drawWeaponReloadBar(BASE_OBJECT *psObj, WEAPON *psWeap)
       if (firingStage >= static_cast<uint32_t>(2 * scrR))
         firingStage = 2 * scrR - 1;
       /* Power bars */
-      Renderer::DrawFilledBox(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 3, 0x00020202);
-      Renderer::DrawFilledBox(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 2, 0x00ffffff);
+      Renderer::DrawFilledBox(scrX - scrR - 1, 6 + scrY + 0, scrX - scrR + 2 * scrR, 6 + scrY + 3, 0xff020202);
+      Renderer::DrawFilledBox(scrX - scrR, 6 + scrY + 1, scrX - scrR + firingStage, 6 + scrY + 2, 0xffffffff);
     }
   }
 }
@@ -2795,11 +2795,11 @@ void drawStructureSelections(void)
           health = 100;
 
         if (health > REPAIRLEV_HIGH)
-          longPowerCol = 0x0000ff00;//green
+          longPowerCol = 0xff00ff00;//green
         else if (health >= REPAIRLEV_LOW)
-          longPowerCol = 0x00ffff00;//yellow
+          longPowerCol = 0xffffff00;//yellow
         else
-          longPowerCol = 0x00ff0000;//red
+          longPowerCol = 0xffff0000;//red
 
         mulH = MAKEFRACT(health) / 100;
         mulH *= MAKEFRACT(width);
@@ -2809,7 +2809,7 @@ void drawStructureSelections(void)
           health = width;
         health *= 2;
 
-        Renderer::DrawFilledBox(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
+        Renderer::DrawFilledBox(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0xff020202);
         Renderer::DrawFilledBox(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
 
         drawWeaponReloadBar((BASE_OBJECT *) psStruct, psStruct->asWeaps);
@@ -2893,16 +2893,16 @@ void drawStructureSelections(void)
           health = PERCENT(psStruct->body, structureBody(psStruct));
 
         if (health > REPAIRLEV_HIGH)
-          longPowerCol = 0x0000ff00;//green
+          longPowerCol = 0xff00ff00;//green
         else if (health > REPAIRLEV_LOW)
-          longPowerCol = 0x00ffff00;//yellow
+          longPowerCol = 0xffffff00;//yellow
         else
-          longPowerCol = 0x00ff0000;//red
+          longPowerCol = 0xffff0000;//red
 
         health = width * 10000 / 100 * health / 10000;
         health *= 2;
 
-        Renderer::DrawFilledBox(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
+        Renderer::DrawFilledBox(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0xff020202);
         Renderer::DrawFilledBox(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
       }
       else if (psStruct->status == SS_BEING_BUILT)
@@ -3067,11 +3067,11 @@ void drawDroidSelections(void)
       damage = PERCENT(psDroid->body, psDroid->originalBody);
 
       if (damage > REPAIRLEV_HIGH)
-        longPowerCol = 0x0000ff00;//green
+        longPowerCol = 0xff00ff00;//green
       else if (damage > REPAIRLEV_LOW)
-        longPowerCol = 0x00ffff00;//yellow
+        longPowerCol = 0xffffff00;//yellow
       else
-        longPowerCol = 0x00ff0000;//red
+        longPowerCol = 0xffff0000;//red
 
       mulH = MAKEFRACT(psDroid->body) / MAKEFRACT(psDroid->originalBody);
 
@@ -3087,12 +3087,12 @@ void drawDroidSelections(void)
       if (!driveModeActive() || driveIsDriven(psDroid))
       {
         boxCol = defaultColours.white;
-        longBoxCol = 0x00ffffff;
+        longBoxCol = 0xffffffff;
       }
       else
       {
         boxCol = defaultColours.green;
-        longBoxCol = 0x0000ff00;
+        longBoxCol = 0xff00ff00;
       }
 
       if (psDroid->selected)
@@ -3107,7 +3107,7 @@ void drawDroidSelections(void)
         }
         else if (bTinyBars)
         {
-          Renderer::DrawFilledBox(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 0x00010101);
+          Renderer::DrawFilledBox(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 0xff010101);
           Renderer::DrawFilledBox(scrX - scrR - 2, scrY - 2, scrX - scrR + 2, scrY + 2, longPowerCol);
         }
         else
@@ -3121,7 +3121,7 @@ void drawDroidSelections(void)
       if (bEnergyBars)
       {
         /* Power bars */
-        Renderer::DrawFilledBox(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0x00020202);
+        Renderer::DrawFilledBox(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0xff020202);
         Renderer::DrawFilledBox(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, longPowerCol);
       }
 
@@ -3160,11 +3160,11 @@ void drawDroidSelections(void)
           damage = PERCENT(psDroid->body, psDroid->originalBody);
 
         if (damage > REPAIRLEV_HIGH)
-          longPowerCol = 0x0000ff00;//green
+          longPowerCol = 0xff00ff00;//green
         else if (damage > REPAIRLEV_LOW)
-          longPowerCol = 0x00ffff00;//yellow
+          longPowerCol = 0xffffff00;//yellow
         else
-          longPowerCol = 0x00ff0000;//red
+          longPowerCol = 0xffff0000;//red
 
         //show resistance values if CTRL/SHIFT depressed
         if (ctrlShiftDown())
@@ -3189,7 +3189,7 @@ void drawDroidSelections(void)
         {
           //we always want to show the enemy health/resistance as energyBar - AB 18/06/99
           /* Power bars */
-          Renderer::DrawFilledBox(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0x00020202);
+          Renderer::DrawFilledBox(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0xff020202);
           Renderer::DrawFilledBox(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, longPowerCol);
         }
       }
