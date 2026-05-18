@@ -36,20 +36,6 @@ static DEFWINPROCTYPE frameWinProc;
 /* Stores whether a windows quit message has been received */
 static bool winQuit = false;
 
-using FOCUS_STATE = enum _focus_state
-{
-  FOCUS_OUT,
-  // Window does not have the focus
-  FOCUS_SET,
-  // Just received WM_SETFOCUS
-  FOCUS_IN,
-  // Window has got the focus
-  FOCUS_KILL,
-  // Just received WM_KILLFOCUS
-};
-
-FOCUS_STATE focusState, focusLast;
-
 /* Whether the mouse is currently being displayed or not */
 static bool mouseOn = true;
 
@@ -237,20 +223,10 @@ static LRESULT CALLBACK Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
   switch (message)
   {
   case WM_SETFOCUS: DBP1("WM_SETFOCUS\n");
-    if (focusState != FOCUS_IN)
-    {
-      DBP1("FOCUS_SET\n");
-      focusState = FOCUS_SET;
-      DInpMouseAcc(DINP_MOUSEACQUIRE);
-    }
+    DInpMouseAcc(DINP_MOUSEACQUIRE);
     return 0;
   case WM_KILLFOCUS: DBP1("WM_KILLFOCUS\n");
-    if (focusState != FOCUS_OUT)
-    {
-      DBP1("FOCUS_KILL\n");
-      focusState = FOCUS_KILL;
-      DInpMouseAcc(DINP_MOUSERELEASE);
-    }
+    DInpMouseAcc(DINP_MOUSERELEASE);
     /* Have to tell the input system that we've lost focus */
     inputProcessMessages(message, wParam, lParam);
     return 0;
@@ -443,8 +419,6 @@ bool frameInitialize(HINSTANCE hInst, const char* pWindowName, uint32_t width, u
   }
 
   winQuit = false;
-  focusState = FOCUS_IN;
-  focusLast = FOCUS_IN;
   mouseOn = true;
   displayMouse = true;
   hInstance = hInst;
@@ -495,34 +469,10 @@ FRAME_STATUS frameUpdate(void)
   }
 
   /* Now figure out what to return */
-  FRAME_STATUS retVal = FRAME_OK;
-  if (winQuit)
-    retVal = FRAME_QUIT;
-  else if (focusState == FOCUS_SET && focusLast == FOCUS_OUT)
-  {
-    DBP1("Returning SETFOCUS\n");
-    focusState = FOCUS_IN;
-    retVal = FRAME_SETFOCUS;
-  }
-  else if (focusState == FOCUS_KILL && focusLast == FOCUS_IN)
-  {
-    DBP1("Returning KILLFOCUS\n");
-    focusState = FOCUS_OUT;
-    retVal = FRAME_KILLFOCUS;
-  }
-
-  if (focusState == FOCUS_SET || focusState == FOCUS_KILL)
-    /* Got a SET or KILL when we were already in or out of
-       focus respectively */
-    focusState = focusLast;
-  else if (focusLast != focusState)
-  {
-    DBP1(("focusLast changing from %d to %d\n", focusLast, focusState));
-    focusLast = focusState;
-  }
+  const FRAME_STATUS retVal = winQuit ? FRAME_QUIT : FRAME_OK;
 
   /* If things are running normally, restore the surfaces and update the framerate */
-  if (!winQuit && focusState == FOCUS_IN)
+  if (!winQuit)
   {
     /* Restore any surfaces that have been lost */
     if (bActiveDDraw)

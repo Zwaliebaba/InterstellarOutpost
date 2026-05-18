@@ -23,8 +23,6 @@ void frameShutDown(void);
 enum FRAME_STATUS
 {
   FRAME_OK,			// Everything normal
-  FRAME_KILLFOCUS,	// The main app window has lost focus (might well want to pause)
-  FRAME_SETFOCUS,		// The main app window has focus back
   FRAME_QUIT,			// The main app window has been told to quit
 };
 
