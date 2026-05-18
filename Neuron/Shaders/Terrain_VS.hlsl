@@ -31,7 +31,9 @@ cbuffer WorldConstants : register(b0)
     float4 Proj;                   // x,y: X coeffs   z,w: Y coeffs
     float  DepthScale;             // ndc.z = eye.z * DepthScale
     float  AlphaRef;               // opaque draws clip texels below this alpha
-    float2 _pad;
+    float  FogStart;               // eye.z where fog begins (factor 1, no fog)
+    float  FogEnd;                 // eye.z where fog is full (factor 0)
+    float4 FogColor;               // rgb: fog colour   a: fog enabled (0/1)
 };
 
 struct VSInput
@@ -47,6 +49,7 @@ struct VSOutput
     float4 color    : COLOR0;
     float2 uv       : TEXCOORD0;
     float  alphaRef : TEXCOORD1;
+    float4 fog      : TEXCOORD2;   // rgb: fog colour   a: fog factor (1 = clear)
 };
 
 VSOutput main(VSInput input)
@@ -62,8 +65,16 @@ VSOutput main(VSInput input)
                         eye.y * Proj.z + ez * Proj.w,
                         ez * ez * DepthScale,
                         ez);
+    // Linear distance fog from eye-space depth: clear at FogStart, full fog
+    // colour by FogEnd. FogColor.a gates it, so a fog-disabled frame leaves
+    // the factor at 1 and the pixel shader's lerp is a pass-through.
+    float fogFactor = 1.0f;
+    if (FogColor.a > 0.0f)
+        fogFactor = saturate((FogEnd - ez) / (FogEnd - FogStart));
+
     output.color    = input.diffuse;
     output.uv       = input.uv;
     output.alphaRef = AlphaRef;
+    output.fog      = float4(FogColor.rgb, fogFactor);
     return output;
 }

@@ -59,7 +59,9 @@ namespace
     float projA, projB, projC, projD;  // projection coeffs (see SetWorldProjection)
     float depthScale;
     float alphaRef;                    // opaque draws clip texels below this alpha
-    float pad0, pad1;
+    float fogStart;                    // eye.z where fog begins (factor 1)
+    float fogEnd;                      // eye.z where fog is full (factor 0)
+    float fogColor[4];                 // rgb: fog colour   a: fog enabled (0/1)
   };
 
   // A GPU texture plus its shader-visible SRV.
@@ -156,6 +158,14 @@ namespace
   float g_worldProjC = 0.0f;
   float g_worldProjD = 0.0f;
   float g_worldDepthScale = 1.0f;
+
+  // World fog state (see SetWorldFog). The fog start/end are eye-space depths
+  // derived from the DX9 fog constants (FOG_START 3000, FOG_RATE 40 in
+  // Lighting.cpp): fog ramps over eye.z in [-FOG_START, FOG_RATE*255-FOG_START].
+  bool     g_worldFogEnabled = false;
+  uint32_t g_worldFogColor = 0;
+  float    g_worldFogStart = -3000.0f;
+  float    g_worldFogEnd = 7200.0f;
 
   // Radar dynamic texture: registry index (-1 == not yet created) and the
   // resource state it was last left in.
@@ -774,6 +784,12 @@ void DX12DrawLayer::SetWorldProjection(float perspX, float perspY, float centreX
   g_worldDepthScale = depthScale;
 }
 
+void DX12DrawLayer::SetWorldFog(bool enabled, uint32_t color)
+{
+  g_worldFogEnabled = enabled;
+  g_worldFogColor = color;
+}
+
 // Record one world draw into the current frame's buffers and command list.
 // The constant data (modelview, projection, alpha ref) is supplied ready-made
 // so deferred draws keep the projection from when they were issued.
@@ -850,7 +866,14 @@ void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCoun
   // Opaque world geometry alpha-tests at 0.5 (the DX9 colour-key / DDS-cutout
   // equivalent); blended geometry relies on the blend instead.
   cb.alphaRef = (blend == BlendMode::Opaque) ? 0.5f : 0.0f;
-  cb.pad0 = cb.pad1 = 0.0f;
+  // Fog: snapshot the current state into the per-draw constants so deferred
+  // (translucent / additive) draws keep the fog they were issued with.
+  cb.fogStart = g_worldFogStart;
+  cb.fogEnd = g_worldFogEnd;
+  cb.fogColor[0] = static_cast<float>((g_worldFogColor >> 16) & 0xFF) / 255.0f;
+  cb.fogColor[1] = static_cast<float>((g_worldFogColor >> 8) & 0xFF) / 255.0f;
+  cb.fogColor[2] = static_cast<float>(g_worldFogColor & 0xFF) / 255.0f;
+  cb.fogColor[3] = g_worldFogEnabled ? 1.0f : 0.0f;
 
   // Opaque geometry records immediately. Translucent / additive geometry is
   // deferred and replayed by FlushWorldTransparent after all opaque world
