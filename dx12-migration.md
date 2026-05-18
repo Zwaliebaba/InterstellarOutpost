@@ -277,8 +277,10 @@ directly (widgets → `pie_BoxFillIndex`/`pie_Line`; text → `pie_DrawImage`; t
   `D3DDrawPoly`, `InitD3D`, `D3DReInit`, `D3DSetTranslucencyMode`,
   `D3DTestCooperativeLevel`, `ShutDownD3D`) early-out in DX12 mode, so the DX9
   immediate-mode draw path — the choke point all `pie_*` 3D rendering funnels
-  through — is inert. The `DX12Renderer` standalone harness is now superseded
-  (unreferenced; can be deleted).
+  through — is inert. The `DX12Renderer` standalone harness was superseded
+  here and **deleted in the Phase 4 cleanup** (`Neuron/DX12Renderer.{h,cpp}`
+  removed; its `d3d12`/`dxgi`/`dxguid` link pragmas moved to
+  `DX12DrawLayer.cpp`).
 
   **This is the first runnable point.** `--renderer=dx12` will boot the game
   under DX12; the 2D UI renders through the DX12 path. Expect iteration:
