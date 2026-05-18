@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Renderer.h"
+#include "DX12DrawLayer.h"
 #include "d3drender.h"
 #include "pieBlitFunc.h"
 #include "pieClip.h"
@@ -68,6 +69,19 @@ void pie_DrawViewingWindow(iVector* v, uint32_t x1, uint32_t y1, uint32_t x2, ui
 
 void pie_TransColouredTriangle(PIEVERTEX* vrt, uint32_t rgb, uint32_t trans)
 {
+  if (Renderer::GetRenderMode() == Renderer::RenderMode::DX12)
+  {
+    // Untextured additive triangle in screen space; the colour rides in the
+    // vertex specular (the DX9 path adds it via fixed-function specular).
+    // Force the alpha opaque so the SrcAlpha,One blend keeps the colour.
+    DX12DrawLayer::DrawTriangle(
+      static_cast<float>(vrt[0].sx), static_cast<float>(vrt[0].sy), vrt[0].specular.argb | 0xFF000000u,
+      static_cast<float>(vrt[1].sx), static_cast<float>(vrt[1].sy), vrt[1].specular.argb | 0xFF000000u,
+      static_cast<float>(vrt[2].sx), static_cast<float>(vrt[2].sy), vrt[2].specular.argb | 0xFF000000u,
+      DX12DrawLayer::BlendMode::Additive);
+    return;
+  }
+
   // Give us a D3D version jezza!
   uint32_t clip = pie_ClipTexturedTriangleFast(&vrt[0], &vrt[1], &vrt[2], &clippedVrts[0], true);
 

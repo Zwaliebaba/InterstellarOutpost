@@ -200,8 +200,11 @@ namespace
   {
     switch (mode)
     {
-    case DX12DrawLayer::BlendMode::Opaque:   return BlendDisable;
-    case DX12DrawLayer::BlendMode::Additive: return BlendAdditive;
+    case DX12DrawLayer::BlendMode::Opaque: return BlendDisable;
+    // The DX9 TRANS_ADDITIVE mode is SrcAlpha,One -- the source-alpha weight
+    // is what makes a non-black "transparent" texel (alpha 0) contribute
+    // nothing. Plain One,One would add its raw colour as a halo.
+    case DX12DrawLayer::BlendMode::Additive: return BlendTraditionalAdditive;
     default:                                 return BlendTraditional;
     }
   }
@@ -736,6 +739,23 @@ void DX12DrawLayer::DrawRectOutline(float left, float top, float right, float bo
   DrawQuad(left, bottom - thickness, right, bottom, color, blend); // bottom edge
   DrawQuad(left, top, left + thickness, bottom, color, blend);     // left edge
   DrawQuad(right - thickness, top, right, bottom, color, blend);   // right edge
+}
+
+void DX12DrawLayer::DrawTriangle(float x0, float y0, uint32_t color0, float x1, float y1, uint32_t color1, float x2,
+                                 float y2, uint32_t color2, BlendMode blend)
+{
+  if (!g_ready)
+    return;
+
+  // A 4-vertex strip with the last vertex doubled draws one triangle; the
+  // second (degenerate) triangle has zero area and is not rasterized.
+  const UIVertex verts[4] = {
+    {x0, y0, 0.0f, 1.0f, color0, 0u, 0.0f, 0.0f},
+    {x1, y1, 0.0f, 1.0f, color1, 0u, 1.0f, 0.0f},
+    {x2, y2, 0.0f, 1.0f, color2, 0u, 0.0f, 1.0f},
+    {x2, y2, 0.0f, 1.0f, color2, 0u, 0.0f, 1.0f},
+  };
+  SubmitQuad(verts, blend, kDefaultTexture);
 }
 
 void DX12DrawLayer::SetWorldProjection(float perspX, float perspY, float centreX, float centreY, float depthScale)
