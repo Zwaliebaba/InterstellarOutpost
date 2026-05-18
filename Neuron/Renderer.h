@@ -389,25 +389,25 @@ namespace Renderer
 
     /*
      * Push a copy of current transform matrix onto stack.
-     * Legacy equivalent: pie_MatBegin()
+     * Legacy equivalent: Transform::Push()
      */
     void PushMatrix();
 
     /*
      * Pop transform matrix from stack.
-     * Legacy equivalent: pie_MatEnd()
+     * Legacy equivalent: Transform::Pop()
      */
     void PopMatrix();
 
     /*
      * Translate (move) the current transform.
-     * Legacy equivalent: pie_TRANSLATE(x, y, z)
+     * Legacy equivalent: Transform::Translate(x, y, z)
      */
     void Translate(int32_t x, int32_t y, int32_t z);
 
     /*
      * Rotate around X axis.
-     * Legacy equivalent: pie_MatRotX(angle)
+     * Legacy equivalent: Transform::RotateX(angle)
      *
      * @param angle     Angle in legacy units (65536 = 360 degrees)
      */
@@ -415,13 +415,13 @@ namespace Renderer
 
     /*
      * Rotate around Y axis.
-     * Legacy equivalent: pie_MatRotY(angle)
+     * Legacy equivalent: Transform::RotateY(angle)
      */
     void RotateY(int32_t angle);
 
     /*
      * Rotate around Z axis.
-     * Legacy equivalent: pie_MatRotZ(angle)
+     * Legacy equivalent: Transform::RotateZ(angle)
      */
     void RotateZ(int32_t angle);
 

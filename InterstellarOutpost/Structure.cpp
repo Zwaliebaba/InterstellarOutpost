@@ -5666,7 +5666,7 @@ bool calcStructureMuzzleLocation(STRUCTURE* psStructure, iVector* muzzle)
     Transform::RotateY(DEG(static_cast<int32_t>(psStructure->direction)));
     Transform::RotateX(DEG(psStructure->pitch));
     Transform::RotateZ(DEG(-static_cast<int32_t>(psStructure->roll)));
-    //		pie_TRANSLATE(100,0,0);			//	(left,-height,forward)
+    //		Transform::Translate(100,0,0);			//	(left,-height,forward)
     Transform::Translate(psShape->connectors->x, -psShape->connectors->z, -psShape->connectors->y);//note y and z flipped
 
     //matrix = the gun and turret mount on the body

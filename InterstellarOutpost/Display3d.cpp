@@ -826,7 +826,7 @@ void drawTiles(iView *camera, iView *player)
     DX12DrawLayer::FlushWorldTransparent();
 
   /* Clear the matrix stack */
-  iV_MatrixEnd();
+  Transform::Pop();
   locateMouse();
 }
 
@@ -1066,24 +1066,24 @@ void renderProjectile(PROJ_OBJECT *psCurr)
     /* What's the present height of the bullet? */
     dv.y = psCurr->z;
     /* Set up the matrix */
-    iV_MatrixBegin();
+    Transform::Push();
 
     /* Translate to the correct position */
-    iV_TRANSLATE(dv.x, dv.y, dv.z);
+    Transform::Translate(dv.x, dv.y, dv.z);
     /* Get the x,z translation components */
     rx = g_player.p.x & TILE_UNITS - 1;
     rz = g_player.p.z & TILE_UNITS - 1;
 
     /* Translate */
-    iV_TRANSLATE(rx, 0, -rz);
+    Transform::Translate(rx, 0, -rz);
 
     /* Rotate it to the direction it's facing */
     imdRot2.y = DEG(psCurr->direction);
-    iV_MatrixRotateY(-imdRot2.y);
+    Transform::RotateY(-imdRot2.y);
 
     /* pitch it */
     imdRot2.x = DEG(psCurr->pitch);
-    iV_MatrixRotateX(imdRot2.x);
+    Transform::RotateX(imdRot2.x);
 
     /* Spin the bullet around - remove later */
     //		centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
@@ -1098,7 +1098,7 @@ void renderProjectile(PROJ_OBJECT *psCurr)
     else
       pie_Draw3DShape(pIMD, 0, 0, brightness, specular, pie_NO_BILINEAR, 0);
 
-    iV_MatrixEnd();
+    Transform::Pop();
   }
   /* Flush matrices */
 }
@@ -1126,7 +1126,7 @@ void renderAnimComponent(COMPONENT_OBJECT *psObj)
   {
     psParentObj->sDisplay.frameNumber = currentGameFrame;
     /* Push the indentity matrix */
-    iV_MatrixBegin();
+    Transform::Push();
 
     /* get parent object translation */
     dv.x = psParentObj->x - g_player.p.x - terrainMidX * TILE_UNITS;
@@ -1134,28 +1134,28 @@ void renderAnimComponent(COMPONENT_OBJECT *psObj)
     dv.y = psParentObj->z;
 
     /* parent object translation */
-    iV_TRANSLATE(dv.x, dv.y, dv.z);
+    Transform::Translate(dv.x, dv.y, dv.z);
 
     /* Get the x,z translation components */
     rx = g_player.p.x & TILE_UNITS - 1;
     rz = g_player.p.z & TILE_UNITS - 1;
 
     /* Translate */
-    iV_TRANSLATE(rx, 0, -rz);
+    Transform::Translate(rx, 0, -rz);
 
     /* parent object rotations */
     imdRot2.y = DEG(psParentObj->direction);
-    iV_MatrixRotateY(-imdRot2.y);
+    Transform::RotateY(-imdRot2.y);
     imdRot2.x = DEG(psParentObj->pitch);
-    iV_MatrixRotateX(imdRot2.x);
+    Transform::RotateX(imdRot2.x);
 
     /* object (animation) translations - ivis z and y flipped */
-    iV_TRANSLATE(psObj->position.x, psObj->position.z, psObj->position.y);
+    Transform::Translate(psObj->position.x, psObj->position.z, psObj->position.y);
 
     /* object (animation) rotations */
-    iV_MatrixRotateY(-psObj->orientation.z);
-    iV_MatrixRotateZ(-psObj->orientation.y);
-    iV_MatrixRotateX(-psObj->orientation.x);
+    Transform::RotateY(-psObj->orientation.z);
+    Transform::RotateZ(-psObj->orientation.y);
+    Transform::RotateX(-psObj->orientation.x);
 
     /* Set frame numbers - look into this later?? FIXME!!!!!!!! */
     if (psParentObj->type == OBJ_DROID)
@@ -1202,7 +1202,7 @@ void renderAnimComponent(COMPONENT_OBJECT *psObj)
     pie_Draw3DShape(psObj->psShape, 0, iPlayer, brightness, specular, pie_NO_BILINEAR, 0);
 
     /* clear stack */
-    iV_MatrixEnd();
+    Transform::Pop();
   }
 }
 
@@ -1608,20 +1608,20 @@ void renderFeature(FEATURE *psFeature)
     SetBSPObjectPos(featX, dv.y, featY);// world x,y,z coord of structure ... this is needed for the BSP code
 
     /* Push the indentity matrix */
-    iV_MatrixBegin();
+    Transform::Push();
 
     /* Translate the feature  - N.B. We can also do rotations here should we require
        buildings to face different ways - Don't know if this is necessary - should be IMO */
-    iV_TRANSLATE(dv.x, dv.y, dv.z);
+    Transform::Translate(dv.x, dv.y, dv.z);
     /* Get the x,z translation components */
     rx = g_player.p.x & TILE_UNITS - 1;
     rz = g_player.p.z & TILE_UNITS - 1;
 
     /* Translate */
-    iV_TRANSLATE(rx, 0, -rz);
+    Transform::Translate(rx, 0, -rz);
     int32_t rotation = DEG(psFeature->direction);
 
-    iV_MatrixRotateY(-rotation);
+    Transform::RotateY(-rotation);
 
     uint32_t brightness = 200;//? HUH?
 
@@ -1655,7 +1655,7 @@ void renderFeature(FEATURE *psFeature)
       targetAdd((BASE_OBJECT *) psFeature);
     }
 
-    iV_MatrixEnd();
+    Transform::Pop();
   }
 }
 
@@ -1701,16 +1701,16 @@ void renderProximityMsg(PROXIMITY_DISPLAY *psProxDisp)
   dv.z = terrainMidY * TILE_UNITS - (msgY - g_player.p.z);
 
   /* Push the indentity matrix */
-  iV_MatrixBegin();
+  Transform::Push();
 
   /* Translate the message */
-  iV_TRANSLATE(dv.x, dv.y, dv.z);
+  Transform::Translate(dv.x, dv.y, dv.z);
   /* Get the x,z translation components */
   rx = g_player.p.x & TILE_UNITS - 1;
   rz = g_player.p.z & TILE_UNITS - 1;
 
   /* Translate */
-  iV_TRANSLATE(rx, 0, -rz);
+  Transform::Translate(rx, 0, -rz);
   //get the appropriate IMD
   if (pViewProximity)
   {
@@ -1743,9 +1743,9 @@ void renderProximityMsg(PROXIMITY_DISPLAY *psProxDisp)
       proxImd = getImdFromIndex(MI_BLIP_ARTEFACT);
   }
 
-  //	iV_MatrixRotateY(DEG(gameTime/10));
-  iV_MatrixRotateY(-g_player.r.y);
-  iV_MatrixRotateX(-g_player.r.x);
+  //	Transform::RotateY(DEG(gameTime/10));
+  Transform::RotateY(-g_player.r.y);
+  Transform::RotateX(-g_player.r.x);
 
   if (!gamePaused())
     pie_Draw3DShape(proxImd, getTimeValueRange(1000, 4), 0, brightness, specular, pie_ADDITIVE, 192);
@@ -1759,7 +1759,7 @@ void renderProximityMsg(PROXIMITY_DISPLAY *psProxDisp)
   psProxDisp->screenR = r;
   //storeProximityScreenCoords(psMessage, x, y);
 
-  iV_MatrixEnd();
+  Transform::Pop();
 }
 
 #define STRUCTURE_ANIM_RATE 4
@@ -1837,22 +1837,22 @@ void renderStructure(STRUCTURE *psStructure)
     dv.y = map_TileHeight(structX >> TILE_SHIFT, structY >> TILE_SHIFT);
     SetBSPObjectPos(structX, dv.y, structY);// world x,y,z coord of structure ... this is needed for the BSP code
     /* Push the indentity matrix */
-    iV_MatrixBegin();
+    Transform::Push();
 
     /* Translate the building  - N.B. We can also do rotations here should we require
        buildings to face different ways - Don't know if this is necessary - should be IMO */
-    iV_TRANSLATE(dv.x, dv.y, dv.z);
+    Transform::Translate(dv.x, dv.y, dv.z);
     /* Get the x,z translation components */
     rx = g_player.p.x & TILE_UNITS - 1;
     rz = g_player.p.z & TILE_UNITS - 1;
 
     /* Translate */
-    iV_TRANSLATE(rx, 0, -rz);
+    Transform::Translate(rx, 0, -rz);
     /* OK - here is where we establish which IMD to draw for the building - luckily static objects,
     buildings in other words are NOT made up of components - much quicker! */
 
     rotation = DEG(psStructure->direction);
-    iV_MatrixRotateY(-rotation);
+    Transform::RotateY(-rotation);
     //		centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
     //		centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
 
@@ -1965,8 +1965,8 @@ void renderStructure(STRUCTURE *psStructure)
         //draw Weapon/ECM/Sensor for structure
         if (weaponImd != nullptr)
         {
-          iV_MatrixBegin();
-          iV_TRANSLATE(strImd->connectors->x, strImd->connectors->z, strImd->connectors->y);
+          Transform::Push();
+          Transform::Translate(strImd->connectors->x, strImd->connectors->z, strImd->connectors->y);
           Transform::RotateY(DEG(-static_cast<int32_t>(psStructure->turretRotation)));
           if (mountImd != nullptr)
           {
@@ -1974,9 +1974,9 @@ void renderStructure(STRUCTURE *psStructure)
 
             pie_Draw3DShape(mountImd, animFrame, 0, buildingBrightness, specular, 0,
                             0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
-            if (mountImd->nconnectors) iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y);
+            if (mountImd->nconnectors) Transform::Translate(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y);
           }
-          iV_MatrixRotateX(DEG(psStructure->turretPitch));
+          Transform::RotateX(DEG(psStructure->turretPitch));
           Transform::Translate(0, 0, psStructure->asWeaps[0].recoilValue);
 
           pie_Draw3DShape(weaponImd, playerFrame, 0, buildingBrightness, specular, 0,
@@ -1987,18 +1987,18 @@ void renderStructure(STRUCTURE *psStructure)
             //draw repair flash if the Repair Facility has a target which it has started work on
             if (weaponImd->nconnectors && psRepairFac->psObj != nullptr && psRepairFac->psObj->type == OBJ_DROID &&((DROID *) psRepairFac->psObj)->action == DACTION_WAITDURINGREPAIR)
             {
-              iV_TRANSLATE(weaponImd->connectors->x, weaponImd->connectors->z - 12, weaponImd->connectors->y);
+              Transform::Translate(weaponImd->connectors->x, weaponImd->connectors->z - 12, weaponImd->connectors->y);
               pRepImd = getImdFromIndex(MI_FLAME);
 
               Transform::RotateY(DEG(static_cast<int32_t>(psStructure->turretRotation)));
 
-              iV_MatrixRotateY(-g_player.r.y);
-              iV_MatrixRotateX(-g_player.r.x);
+              Transform::RotateY(-g_player.r.y);
+              Transform::RotateX(-g_player.r.x);
               pie_Draw3DShape(pRepImd, getStaticTimeValueRange(100, pRepImd->numFrames), 0, buildingBrightness, 0, pie_ADDITIVE,
                               192);
 
-              iV_MatrixRotateX(g_player.r.x);
-              iV_MatrixRotateY(g_player.r.y);
+              Transform::RotateX(g_player.r.x);
+              Transform::RotateY(g_player.r.y);
               Transform::RotateY(DEG(static_cast<int32_t>(psStructure->turretRotation)));
             }
           }
@@ -2026,20 +2026,20 @@ void renderStructure(STRUCTURE *psStructure)
               }
             }
           }
-          iV_MatrixEnd();
+          Transform::Pop();
         }
       }
       else if (psStructure->sDisplay.imd->nconnectors > 1)// add some lights if we have the connectors for it
       {
         for (i = 0; i < psStructure->sDisplay.imd->nconnectors; i++)
         {
-          iV_MatrixBegin();
-          iV_TRANSLATE(psStructure->sDisplay.imd->connectors->x, psStructure->sDisplay.imd->connectors->z,
+          Transform::Push();
+          Transform::Translate(psStructure->sDisplay.imd->connectors->x, psStructure->sDisplay.imd->connectors->z,
                        psStructure->sDisplay.imd->connectors->y);
           lImd = getImdFromIndex(MI_LANDING);
           pie_Draw3DShape(lImd, getStaticTimeValueRange(1024, lImd->numFrames), 0, buildingBrightness, specular, 0,
                           0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
-          iV_MatrixEnd();
+          Transform::Pop();
         }
       }
       else//its a baba machine gun
@@ -2054,20 +2054,20 @@ void renderStructure(STRUCTURE *psStructure)
           //draw Weapon/ECM/Sensor for structure
           if (flashImd != nullptr)
           {
-            iV_MatrixBegin();
+            Transform::Push();
             if (strImd->ymax > 80)//babatower
             {
-              iV_TRANSLATE(0, 80, 0);
+              Transform::Translate(0, 80, 0);
               Transform::RotateY(DEG(-static_cast<int32_t>(psStructure->turretRotation)));
-              iV_TRANSLATE(0, 0, -20);
+              Transform::Translate(0, 0, -20);
             }
             else//baba bunker
             {
-              iV_TRANSLATE(0, 10, 0);
+              Transform::Translate(0, 10, 0);
               Transform::RotateY(DEG(-static_cast<int32_t>(psStructure->turretRotation)));
-              iV_TRANSLATE(0, 0, -40);
+              Transform::Translate(0, 0, -40);
             }
-            iV_MatrixRotateX(DEG(psStructure->turretPitch));
+            Transform::RotateX(DEG(psStructure->turretPitch));
             //and draw the muzzle flash
             //animate for the duration of the flash only
             //assume no clan colours formuzzle effects
@@ -2082,7 +2082,7 @@ void renderStructure(STRUCTURE *psStructure)
               if (frame < flashImd->numFrames)
                 pie_Draw3DShape(flashImd, 0, 0, buildingBrightness, specular, 0, 0);//muzzle flash
             }
-            iV_MatrixEnd();
+            Transform::Pop();
           }
         }
     }
@@ -2092,7 +2092,7 @@ void renderStructure(STRUCTURE *psStructure)
       psStructure->sDisplay.screenX = sX;
       psStructure->sDisplay.screenY = sY;
     }
-    iV_MatrixEnd();
+    Transform::Pop();
 
     targetAdd((BASE_OBJECT *) psStructure);
   }
@@ -2151,20 +2151,20 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
 
     SetBSPObjectPos(structX, dv.y, structY);// world x,y,z coord of structure ... this is needed for the BSP code
     /* Push the indentity matrix */
-    iV_MatrixBegin();
+    Transform::Push();
 
     /* Translate the building  - N.B. We can also do rotations here should we require
        buildings to face different ways - Don't know if this is necessary - should be IMO */
-    iV_TRANSLATE(dv.x, dv.y, dv.z);
+    Transform::Translate(dv.x, dv.y, dv.z);
     /* Get the x,z translation components */
     rx = g_player.p.x & TILE_UNITS - 1;
     rz = g_player.p.z & TILE_UNITS - 1;
 
     /* Translate */
-    iV_TRANSLATE(rx, 0, -rz);
+    Transform::Translate(rx, 0, -rz);
 
     int32_t rotation = DEG(psStructure->direction);
-    iV_MatrixRotateY(-rotation);
+    Transform::RotateY(-rotation);
 
     /* Get the buildings brightness level - proportional to how damaged it is */
     uint32_t buildingBrightness = 200 - (100 - PERCENT(psStructure->body, structureBody(psStructure)));
@@ -2248,17 +2248,17 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
         //draw Weapon/ECM/Sensor for structure
         if (weaponImd != nullptr)
         {
-          iV_MatrixBegin();
-          iV_TRANSLATE(strImd->connectors->x, strImd->connectors->z, strImd->connectors->y);
+          Transform::Push();
+          Transform::Translate(strImd->connectors->x, strImd->connectors->z, strImd->connectors->y);
           Transform::RotateY(DEG(-static_cast<int32_t>(psStructure->turretRotation)));
           if (mountImd != nullptr)
           {
             Transform::Translate(0, 0, psStructure->asWeaps[0].recoilValue / 3);
 
             pie_Draw3DShape(mountImd, animFrame, 0, brightness, specular, 0, 0);
-            if (mountImd->nconnectors) iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y);
+            if (mountImd->nconnectors) Transform::Translate(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y);
           }
-          iV_MatrixRotateX(DEG(psStructure->turretPitch));
+          Transform::RotateX(DEG(psStructure->turretPitch));
           Transform::Translate(0, 0, psStructure->asWeaps[0].recoilValue);
 
           pie_Draw3DShape(weaponImd, animFrame, 0, brightness, specular, 0, 0);
@@ -2286,20 +2286,20 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
               }
             }
           }
-          iV_MatrixEnd();
+          Transform::Pop();
         }
       }
       else if (psStructure->sDisplay.imd->nconnectors > 1)// add some lights if we have the connectors for it
       {
         for (i = 0; i < psStructure->sDisplay.imd->nconnectors; i++)
         {
-          iV_MatrixBegin();
-          iV_TRANSLATE(psStructure->sDisplay.imd->connectors->x, psStructure->sDisplay.imd->connectors->z,
+          Transform::Push();
+          Transform::Translate(psStructure->sDisplay.imd->connectors->x, psStructure->sDisplay.imd->connectors->z,
                        psStructure->sDisplay.imd->connectors->y);
           iIMDShape* lImd = getImdFromIndex(MI_LANDING);
           pie_Draw3DShape(lImd, getStaticTimeValueRange(1024, lImd->numFrames), 0, brightness, specular, 0,
                           0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
-          iV_MatrixEnd();
+          Transform::Pop();
         }
       }
       else//its a baba machine gun
@@ -2314,21 +2314,21 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
           //draw Weapon/ECM/Sensor for structure
           if (flashImd != nullptr)
           {
-            iV_MatrixBegin();
+            Transform::Push();
             //horrendous hack
             if (strImd->ymax > 80)//babatower
             {
-              iV_TRANSLATE(0, 80, 0);
+              Transform::Translate(0, 80, 0);
               Transform::RotateY(DEG(-static_cast<int32_t>(psStructure->turretRotation)));
-              iV_TRANSLATE(0, 0, -20);
+              Transform::Translate(0, 0, -20);
             }
             else//baba bunker
             {
-              iV_TRANSLATE(0, 10, 0);
+              Transform::Translate(0, 10, 0);
               Transform::RotateY(DEG(-static_cast<int32_t>(psStructure->turretRotation)));
-              iV_TRANSLATE(0, 0, -40);
+              Transform::Translate(0, 0, -40);
             }
-            iV_MatrixRotateX(DEG(psStructure->turretPitch));
+            Transform::RotateX(DEG(psStructure->turretPitch));
             //and draw the muzzle flash
             //animate for the duration of the flash only
             //assume no clan colours formuzzle effects
@@ -2343,7 +2343,7 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
               if (frame < flashImd->numFrames)
                 pie_Draw3DShape(flashImd, 0, 0, brightness, specular, 0, 0);//muzzle flash
             }
-            iV_MatrixEnd();
+            Transform::Pop();
           }
         }
     }
@@ -2356,7 +2356,7 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
       psStructure->sDisplay.screenX = sX;
       psStructure->sDisplay.screenY = sY;
     }
-    iV_MatrixEnd();
+    Transform::Pop();
 
     targetAdd((BASE_OBJECT *) psStructure);
   }
@@ -2377,16 +2377,16 @@ void renderDeliveryPoint(FLAG_POSITION *psPosition)
   dv.y = psPosition->coords.z;
 
   /* Push the indentity matrix */
-  iV_MatrixBegin();
+  Transform::Push();
 
-  iV_TRANSLATE(dv.x, dv.y, dv.z);
+  Transform::Translate(dv.x, dv.y, dv.z);
 
   /* Get the x,z translation components */
   rx = g_player.p.x & TILE_UNITS - 1;
   rz = g_player.p.z & TILE_UNITS - 1;
 
   /* Translate */
-  iV_TRANSLATE(rx, 0, -rz);
+  Transform::Translate(rx, 0, -rz);
 
   //quick check for invalid data
   ASSERT_TEXT(psPosition->factoryType < NUM_FLAG_TYPES && psPosition->factoryInc < MAX_FACTORY, "Invalid assembly point");
@@ -2416,7 +2416,7 @@ void renderDeliveryPoint(FLAG_POSITION *psPosition)
   psPosition->screenY = y;
   psPosition->screenR = r;
 
-  iV_MatrixEnd();
+  Transform::Pop();
 }
 
 bool renderWallSection(STRUCTURE *psStructure)
@@ -2489,20 +2489,20 @@ bool renderWallSection(STRUCTURE *psStructure)
     SetBSPObjectPos(structX, dv.y, structY);// world x,y,z coord of structure ... this is needed for the BSP code
 
     /* Push the indentity matrix */
-    iV_MatrixBegin();
+    Transform::Push();
 
     /* Translate */
-    iV_TRANSLATE(dv.x, dv.y, dv.z);
+    Transform::Translate(dv.x, dv.y, dv.z);
 
     /* Get the x,z translation components */
     rx = g_player.p.x & TILE_UNITS - 1;
     rz = g_player.p.z & TILE_UNITS - 1;
 
     /* Translate */
-    iV_TRANSLATE(rx, 0, -rz);
+    Transform::Translate(rx, 0, -rz);
 
     int32_t rotation = DEG(psStructure->direction);
-    iV_MatrixRotateY(-rotation);
+    Transform::RotateY(-rotation);
     //	objectShimmy((BASE_OBJECT*)psStructure);
     if (imd != nullptr)
     {
@@ -2534,7 +2534,7 @@ bool renderWallSection(STRUCTURE *psStructure)
       psStructure->sDisplay.screenX = sX;
       psStructure->sDisplay.screenY = sY;
     }
-    iV_MatrixEnd();
+    Transform::Pop();
 
     return true;
   }
@@ -2555,19 +2555,19 @@ void renderShadow(DROID *psDroid, iIMDShape *psShadowIMD)
   dv.y = map_Height(psDroid->x, psDroid->y);
 
   /* Push the indentity matrix */
-  iV_MatrixBegin();
+  Transform::Push();
 
-  iV_TRANSLATE(dv.x, dv.y, dv.z);
+  Transform::Translate(dv.x, dv.y, dv.z);
 
   /* Get the x,z translation components */
   rx = g_player.p.x & TILE_UNITS - 1;
   rz = g_player.p.z & TILE_UNITS - 1;
 
   /* Translate */
-  iV_TRANSLATE(rx, 0, -rz);
+  Transform::Translate(rx, 0, -rz);
 
   if (psDroid->droidType == DROID_TRANSPORTER)
-    iV_MatrixRotateY(DEG(-psDroid->direction));
+    Transform::RotateY(DEG(-psDroid->direction));
 
   iVector *pVecTemp = psShadowIMD->points;
   if (psDroid->droidType == DROID_TRANSPORTER)
@@ -2594,7 +2594,7 @@ void renderShadow(DROID *psDroid, iIMDShape *psShadowIMD)
   pie_Draw3DShape(psShadowIMD, 0, 0, brightness, specular, pie_TRANSLUCENT, 128);
   psShadowIMD->points = pVecTemp;
 
-  iV_MatrixEnd();
+  Transform::Pop();
 }
 
 /* Draw the droids */
@@ -3413,7 +3413,7 @@ void draw3dLine(iVector *src, iVector *dest, uint32_t col)
   vec.z = terrainMidY * TILE_UNITS - (dest->z - g_player.p.z);
   vec.y = dest->y;
 
-  iV_MatrixBegin();
+  Transform::Push();
 
   /* Translate */
   Transform::Translate(vec.x, vec.y, vec.z);

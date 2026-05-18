@@ -311,18 +311,18 @@ void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* 
     //draw Weapon/ECM/Sensor for structure
     if (weaponImd != nullptr)
     {
-      iV_MatrixBegin();
-      iV_TRANSLATE(strImd->connectors->x, strImd->connectors->z, strImd->connectors->y);
+      Transform::Push();
+      Transform::Translate(strImd->connectors->x, strImd->connectors->z, strImd->connectors->y);
       Transform::RotateY(DEG(-(static_cast<int32_t>(psStructure->turretRotation))));
       if (mountImd != nullptr)
       {
         pie_Draw3DShape(mountImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
-        if (mountImd->nconnectors) { iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y); }
+        if (mountImd->nconnectors) { Transform::Translate(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y); }
       }
-      iV_MatrixRotateX(DEG(psStructure->turretPitch));
+      Transform::RotateX(DEG(psStructure->turretPitch));
       pie_Draw3DShape(weaponImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
       //we have a droid weapon so do we draw a muzzle flash
-      iV_MatrixEnd();
+      Transform::Pop();
     }
   }
   unsetMatrix();
@@ -387,18 +387,18 @@ void displayStructureStatButton(STRUCTURE_STATS* Stats, uint32_t Player, iVector
     //draw Weapon/ECM/Sensor for structure
     if (weaponImd != nullptr)
     {
-      iV_MatrixBegin();
-      iV_TRANSLATE(strImd->connectors->x, strImd->connectors->z, strImd->connectors->y);
+      Transform::Push();
+      Transform::Translate(strImd->connectors->x, strImd->connectors->z, strImd->connectors->y);
       Transform::RotateY(DEG(0));
       if (mountImd != nullptr)
       {
         pie_Draw3DShape(mountImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
-        if (mountImd->nconnectors) { iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y); }
+        if (mountImd->nconnectors) { Transform::Translate(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y); }
       }
-      iV_MatrixRotateX(DEG(0));
+      Transform::RotateX(DEG(0));
       pie_Draw3DShape(weaponImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
       //we have a droid weapon so do we draw a muzzle flash
-      iV_MatrixEnd();
+      Transform::Pop();
     }
   }
 
@@ -931,13 +931,13 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
               Transform::RotateZ(DEG(-psDroid->roll));
               Transform::RotateY(DEG(-mountRotation->y));
 
-              iV_MatrixRotateY(-g_player.r.y);
-              iV_MatrixRotateX(-g_player.r.x);
+              Transform::RotateY(-g_player.r.y);
+              Transform::RotateX(-g_player.r.x);
 
               pie_Draw3DShape(psShape, getStaticTimeValueRange(100, psShape->numFrames), 0, brightness, 0, pie_ADDITIVE, 140);
 
-              iV_MatrixRotateX(g_player.r.x);
-              iV_MatrixRotateY(g_player.r.y);
+              Transform::RotateX(g_player.r.x);
+              Transform::RotateY(g_player.r.y);
             }
           }
           break;
