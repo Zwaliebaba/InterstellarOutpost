@@ -39,9 +39,7 @@
     <ClCompile Include="Bug.cpp" />
     <ClCompile Include="Button.cpp" />
     <ClCompile Include="CodePrint.cpp" />
-    <ClCompile Include="Cursor.cpp" />
     <ClCompile Include="D3drender.cpp" />
-    <ClCompile Include="Dderror.cpp" />
     <ClCompile Include="DDSTextureLoader.cpp" />
     <ClCompile Include="DescriptorHeap.cpp" />
     <ClCompile Include="DX12DrawLayer.cpp" />
@@ -121,7 +119,6 @@
     <ClCompile Include="Tex.cpp" />
     <ClCompile Include="Texd3d.cpp" />
     <ClCompile Include="TextDraw.cpp" />
-    <ClCompile Include="TextureManager.cpp" />
     <ClCompile Include="Tip.cpp" />
     <ClCompile Include="Track.cpp" />
     <ClCompile Include="Transform.cpp" />
@@ -159,13 +156,11 @@
     <ClInclude Include="Button.h" />
     <ClInclude Include="CodePrint.h" />
     <ClInclude Include="Color.h" />
-    <ClInclude Include="Cursor.h" />
     <ClInclude Include="d3dmode.h" />
     <ClInclude Include="d3drender.h" />
     <ClInclude Include="d3dx12.h" />
     <ClInclude Include="DataReader.h" />
     <ClInclude Include="DataWriter.h" />
-    <ClInclude Include="Dderror.h" />
     <ClInclude Include="DDSTextureLoader.h" />
     <ClInclude Include="Debug.h" />
     <ClInclude Include="DescriptorHeap.h" />
@@ -251,7 +246,6 @@
     <ClInclude Include="tex.h" />
     <ClInclude Include="Texd3d.h" />
     <ClInclude Include="TextDraw.h" />
-    <ClInclude Include="TextureManager.h" />
     <ClInclude Include="TimerCore.h" />
     <ClInclude Include="Tip.h" />
     <ClInclude Include="Track.h" />

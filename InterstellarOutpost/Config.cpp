@@ -2,7 +2,6 @@
 #include "AdvVis.h"
 #include "ai.h"
 #include "component.h"
-#include "d3drender.h"
 #include "difficulty.h"
 #include "display.h"
 #include "display3d.h"
