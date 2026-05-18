@@ -27,10 +27,7 @@ using CLEAR_MODE = enum CLEAR_MODE
  */
 
 bool pie_Initialize(int32_t mode);
-void pie_ShutDown(void);
 void pie_ScreenFlip(CLEAR_MODE ClearMode);
-void pie_GlobalRenderBegin();
-void pie_GlobalRenderEnd();
 uint32_t pie_GetResScalingFactor(void);
 
 #endif // 

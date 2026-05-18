@@ -145,13 +145,6 @@ namespace Transform
 }
 
 //=============================================================================
-// Rendering Utilities (legacy PIE functions)
-//=============================================================================
-
-// Backface culling check (returns TRUE if clockwise)
-bool pie_PieClockwise(PIEVERTEX* s);
-
-//=============================================================================
 // Legacy Compatibility Macros
 // These will be removed once all code is migrated
 //=============================================================================

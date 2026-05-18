@@ -287,9 +287,3 @@ namespace Transform
         }
     }
 }
-
-// Backface culling check
-bool pie_PieClockwise(PIEVERTEX* s)
-{
-    return (((s[1].sy - s[0].sy) * (s[2].sx - s[1].sx)) <= ((s[1].sx - s[0].sx) * (s[2].sy - s[1].sy)));
-}

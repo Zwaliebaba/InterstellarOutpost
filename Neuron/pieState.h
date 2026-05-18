@@ -49,14 +49,6 @@ using FOG_CAP = enum FOG_CAP
   FOG_CAP_UNDEFINED
 };
 
-using TEX_CAP = enum TEX_CAP
-{
-  TEX_CAP_2M,
-  TEX_CAP_8BIT,
-  TEX_CAP_FULL,
-  TEX_CAP_UNDEFINED
-};
-
 #define RADAR_TEXPAGE_D3D 31
 
 /*
@@ -69,7 +61,7 @@ extern int32_t pieStateCount;
  *	New Simplified API (preferred for new code)
  */
 
-// Set blend mode directly (replaces pie_SetRendMode for simple cases)
+// Set blend mode directly
 void pie_SetBlendMode(BlendMode mode);
 BlendMode pie_GetBlendMode(void);
 
@@ -84,21 +76,8 @@ void pie_DirtyTranslucencyCache(void);
  */
 
 void pie_SetDefaultStates();//Sets all states
-void pie_SetDepthBufferStatus(DEPTH_MODE depthMode);
-void pie_SetGammaValue(float val);
-void pie_SetDirectDrawDeviceName(char* pDDDeviceName);
-char* pie_GetDirectDrawDeviceName(void);
-void pie_SetDirect3DDeviceName(const char* pD3DDeviceName);
-char* pie_GetDirect3DDeviceName(void);
-//renderer capability
-void pie_SetTranslucent(bool val);
-bool pie_Translucent(void);
-void pie_SetAdditive(bool val);
-bool pie_Additive(void);
 void pie_SetFogCap(FOG_CAP val);
 FOG_CAP pie_GetFogCap(void);
-void pie_SetTexCap(TEX_CAP val);
-TEX_CAP pie_GetTexCap(void);
 //fog available
 void pie_EnableFog(bool val);
 bool pie_GetFogEnabled(void);
@@ -113,19 +92,7 @@ int32_t pie_GetTexturePage(void);
 void pie_SetBilinear(bool bilinearOn);
 bool pie_GetBilinear(void);
 
-// DEPRECATED: Use pie_SetBlendMode() instead
-// Kept for backward compatibility only
-void pie_SetColourKeyedBlack(bool keyingOn);
-void pie_SetRendMode(REND_MODE rendMode);
-
 void pie_SetColour(uint32_t val);
 uint32_t pie_GetColour(void);
 //mouse states
-void pie_DrawMouse(int x, int y);
 void pie_SetMouse(IMAGEFILE* ImageFile, uint16_t ImageID);
-uint32_t pie_GetMouseID(void);
-bool pie_SwirlyBoxes(void);
-void pie_SetSwirlyBoxes(bool val);
-bool pie_WaveBlit(void);
-void pie_SetWaveBlit(bool val);
-void pie_ResetStates(void);//Sets all states
