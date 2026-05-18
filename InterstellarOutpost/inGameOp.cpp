@@ -67,12 +67,10 @@ static bool addQuitOptions(void)
 
 static bool _addSlideOptions()
 {
-  W_FORMINIT sFormInit;
+  W_FORMINIT sFormInit = {};
 
   if (widgGetFromID(psWScreen,INTINGAMEOP))
     widgDelete(psWScreen, INTINGAMEOP);		// get rid of the old stuff.
-
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
 
   // add form
   sFormInit.formID = 0;

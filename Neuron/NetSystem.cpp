@@ -178,7 +178,7 @@ static void DoRemovePlayer(NetPlayerID player)
     if (player >= NET_MAX_PLAYERS || !g_players[player].isConnected) return;
     NetLog("Player %d '%s' left", player, g_players[player].name);
     if (g_playerCallback) g_playerCallback(player, false);
-    memset(&g_players[player], 0, sizeof(NetPlayer));
+    g_players[player] = {};
     g_playerCount--;
 }
 
@@ -314,10 +314,10 @@ bool Initialize(uint16_t port)
     if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) return false;
     if (!InitSockets()) { WSACleanup(); return false; }
     
-    memset(g_players, 0, sizeof(g_players));
-    memset(g_discoveredGames, 0, sizeof(g_discoveredGames));
-    memset(&g_stats, 0, sizeof(g_stats));
-    memset(&g_currentSession, 0, sizeof(g_currentSession));
+    std::fill(std::begin(g_players), std::end(g_players), NetPlayer{});
+    std::fill(std::begin(g_discoveredGames), std::end(g_discoveredGames), NetSession{});
+    g_stats = {};
+    g_currentSession = {};
     
     g_playerCount = 0;
     g_discoveredGameCount = 0;
@@ -349,7 +349,7 @@ bool HostSession(const char* sessionName, const char* playerName, uint32_t maxPl
 {
     if (!g_initialized || g_inSession) return false;
     
-    memset(&g_currentSession, 0, sizeof(g_currentSession));
+    g_currentSession = {};
     g_currentSession.id = (NetSessionID)(gameTime ^ (uint32_t)time(nullptr));
     strncpy(g_currentSession.name, sessionName, NET_STRING_SIZE - 1);
     strncpy(g_currentSession.hostName, playerName, NET_STRING_SIZE - 1);
@@ -435,7 +435,7 @@ void LeaveSession()
     msg.header.sender = g_localPlayerID;
     Broadcast(&msg, sizeof(NetMessageHeader), false);
     
-    memset(g_players, 0, sizeof(g_players));
+    std::fill(std::begin(g_players), std::end(g_players), NetPlayer{});
     g_playerCount = 0;
     g_inSession = false;
     g_isHost = false;

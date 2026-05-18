@@ -1245,11 +1245,14 @@ void displayProximityMsgs(void)
   /* Go through all the proximity Displays*/
   for (PROXIMITY_DISPLAY *psProxDisp = apsProxDisp[selectedPlayer]; psProxDisp != nullptr; psProxDisp = psProxDisp->psNext)
   {
-    if (!(VIEW_PROXIMITY *) psProxDisp->psMessage->read && psProxDisp->psMessage->pViewData)
+    if (!psProxDisp->psMessage->read && psProxDisp->psMessage->pViewData)
     {
       if (psProxDisp->type == POS_PROXDATA)
       {
         auto pViewProximity = static_cast<VIEW_PROXIMITY *>(((VIEWDATA *) psProxDisp->psMessage->pViewData)->pData);
+        if (!pViewProximity)
+          continue;
+
         x = pViewProximity->x;
         y = pViewProximity->y;
       }
@@ -1372,7 +1375,7 @@ void setViewAngle(int32_t angle) { g_player.r.x = DEG(360 + angle); }
 
 uint32_t getViewDistance(void) { return distance; }
 
-void setViewDistance(uint32_t dist) { dist = distance; }
+void setViewDistance(uint32_t dist) { distance = dist; }
 
 void renderFeature(FEATURE *psFeature)
 {
@@ -1472,13 +1475,13 @@ void renderProximityMsg(PROXIMITY_DISPLAY *psProxDisp)
   if (psProxDisp->type == POS_PROXDATA)
   {
     pViewProximity = static_cast<VIEW_PROXIMITY *>(((VIEWDATA *) psProxDisp->psMessage->pViewData)->pData);
-    if (pViewProximity)
-    {
-      msgX = pViewProximity->x;
-      msgY = pViewProximity->y;
-      /* message sits at the height specified at input*/
-      dv.y = pViewProximity->z + 64;
-    }
+    if (!pViewProximity)
+      return;
+
+    msgX = pViewProximity->x;
+    msgY = pViewProximity->y;
+    /* message sits at the height specified at input*/
+    dv.y = pViewProximity->z + 64;
   }
   else if (psProxDisp->type == POS_PROXOBJ)
   {
@@ -1830,8 +1833,8 @@ void renderStructure(STRUCTURE *psStructure)
         for (i = 0; i < psStructure->sDisplay.imd->nconnectors; i++)
         {
           Transform::Push();
-          Transform::Translate(psStructure->sDisplay.imd->connectors->x, psStructure->sDisplay.imd->connectors->z,
-                       psStructure->sDisplay.imd->connectors->y);
+          Transform::Translate(psStructure->sDisplay.imd->connectors[i].x, psStructure->sDisplay.imd->connectors[i].z,
+                               psStructure->sDisplay.imd->connectors[i].y);
           lImd = getImdFromIndex(MI_LANDING);
           pie_Draw3DShape(lImd, getStaticTimeValueRange(1024, lImd->numFrames), 0, buildingBrightness, specular, 0,
                           0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
@@ -2090,8 +2093,8 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
         for (i = 0; i < psStructure->sDisplay.imd->nconnectors; i++)
         {
           Transform::Push();
-          Transform::Translate(psStructure->sDisplay.imd->connectors->x, psStructure->sDisplay.imd->connectors->z,
-                       psStructure->sDisplay.imd->connectors->y);
+          Transform::Translate(psStructure->sDisplay.imd->connectors[i].x, psStructure->sDisplay.imd->connectors[i].z,
+                               psStructure->sDisplay.imd->connectors[i].y);
           iIMDShape* lImd = getImdFromIndex(MI_LANDING);
           pie_Draw3DShape(lImd, getStaticTimeValueRange(1024, lImd->numFrames), 0, brightness, specular, 0,
                           0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
@@ -3828,18 +3831,18 @@ void drawTerrainWEdgeTile(uint32_t i, uint32_t j)
   iPoint offset;
 
   /* Get the correct tile index for the x coordinate */
-  uint32_t actualX = playerXTile + j;
+  int32_t actualX = playerXTile + static_cast<int32_t>(j);
   /* Get the correct tile index for the y coordinate */
-  uint32_t actualY = playerZTile + i;
+  int32_t actualY = playerZTile + static_cast<int32_t>(i);
 
   /* Let's just get out now if we're not supposed to draw it */
-  if (actualX<0 || actualY<0 || actualX> mapWidth - 1 || actualY> mapHeight - 1)
+  if (actualX < 0 || actualY < 0 || actualX > static_cast<int32_t>(mapWidth - 1) || actualY > static_cast<int32_t>(mapHeight - 1))
   {
     psTile = &edgeTile;
     CLEAR_TILE_HIGHLIGHT(psTile);
   }
   else
-    psTile = mapTile(actualX, actualY);
+    psTile = mapTile(static_cast<uint32_t>(actualX), static_cast<uint32_t>(actualY));
 
   /* what tile texture number is it? */
   uint32_t tileNumber = psTile->texture;
@@ -3906,15 +3909,15 @@ void drawTerrainWaterTile(uint32_t i, uint32_t j)//hardware only
   iPoint offset;
 
   /* Get the correct tile index for the x coordinate */
-  uint32_t actualX = playerXTile + j;
+  int32_t actualX = playerXTile + static_cast<int32_t>(j);
   /* Get the correct tile index for the y coordinate */
-  uint32_t actualY = playerZTile + i;
+  int32_t actualY = playerZTile + static_cast<int32_t>(i);
 
   /* Let's just get out now if we're not supposed to draw it */
-  if (actualX<0 || actualY<0 || actualX> mapWidth - 1 || actualY> mapHeight - 1)
+  if (actualX < 0 || actualY < 0 || actualX > static_cast<int32_t>(mapWidth - 1) || actualY > static_cast<int32_t>(mapHeight - 1))
     return;
 
-  MAPTILE *psTile = mapTile(actualX, actualY);
+  MAPTILE *psTile = mapTile(static_cast<uint32_t>(actualX), static_cast<uint32_t>(actualY));
 
   // If it's a water tile then draw the water
   if (TERRAIN_TYPE(psTile) == TER_WATER)

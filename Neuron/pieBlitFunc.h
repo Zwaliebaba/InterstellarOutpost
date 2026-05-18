@@ -25,7 +25,7 @@ inline uint16_t pie_PackRGB565(uint8_t r, uint8_t g, uint8_t b)
 
 void pie_DrawImageFileID(IMAGEFILE* ImageFile, uint16_t ID, int x, int y);
 void pie_ImageFileID(const IMAGEFILE* ImageFile, uint16_t ID, int x, int y);
-void pie_ImageFileIDTile(IMAGEFILE* ImageFile, uint16_t ID, int x, int y, int x0, int y0, int Width, int Height);
+void pie_ImageFileIDTile(const IMAGEFILE* ImageFile, uint16_t ID, int x, int y, int x0, int y0, int Width, int Height);
 
 
 

@@ -1609,14 +1609,13 @@ break;
 /* Give a droid an order */
 void orderDroid(DROID* psDroid, DROID_ORDER order)
 {
-  DROID_ORDER_DATA sOrder;
+  DROID_ORDER_DATA sOrder = {};
 
     ASSERT_TEXT(order == DORDER_NONE || order == DORDER_RETREAT || order == DORDER_DESTRUCT || order == DORDER_RTR || order == DORDER_RTB || order
            == DORDER_RECYCLE || order == DORDER_RUN || order == DORDER_RUNBURN || order == DORDER_TRANSPORTIN || order == DORDER_STOP
            ,		// Added this PD.
            "orderUnit: Invalid order");
 
-  memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
   orderDroidBase(psDroid, &sOrder);
 
@@ -2007,7 +2006,7 @@ bool orderDroidList(DROID* psDroid)
 void orderClearDroidList(DROID* psDroid)
 {
   psDroid->listSize = 0;
-  memset(psDroid->asOrderList, 0, sizeof(ORDER_LIST) * ORDER_LIST_MAX);
+  std::fill(std::begin(psDroid->asOrderList), std::end(psDroid->asOrderList), ORDER_LIST{});
 }
 
 // check all the orders in the list for died objects

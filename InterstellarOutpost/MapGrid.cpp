@@ -45,7 +45,7 @@ int32_t gridObjRange(BASE_OBJECT* psObj);
 bool gridInitialize(void)
 {
   //	memset(apsMapGrid, 0, sizeof(GRID_ARRAY *) * GRID_WIDTH * GRID_HEIGHT);
-  memset(apsMapGrid, 0, sizeof(GRID_ARRAY*) * GRID_MAXAREA);
+  std::fill(std::begin(apsMapGrid), std::end(apsMapGrid), nullptr);
 
   garbageX = 0;
   garbageY = 0;

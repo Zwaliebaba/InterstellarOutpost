@@ -103,7 +103,7 @@ void widgFreeString(char *pStr) { free(pStr); }
 bool widgCreateScreen(W_SCREEN **ppsScreen)
 {
   W_FORM *psForm;
-  W_FORMINIT sInit;
+  W_FORMINIT sInit = {};
 
   *ppsScreen = static_cast<W_SCREEN *>(malloc(sizeof(W_SCREEN)));
   if (*ppsScreen == nullptr)
@@ -112,7 +112,6 @@ bool widgCreateScreen(W_SCREEN **ppsScreen)
     return false;
   }
 
-  memset(&sInit, 0, sizeof(W_FORMINIT));
   sInit.id = 0;
   sInit.style = WFORM_PLAIN | WFORM_INVISIBLE;
   sInit.x = 0;

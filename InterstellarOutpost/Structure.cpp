@@ -227,7 +227,7 @@ void structureInitVars(void)
     lasSatExists[i] = false;
   }
   //initialise the selectedPlayer's production run
-  memset(&asProductionRun, 0, sizeof(PRODUCTION_RUN) * NUM_FACTORY_TYPES * MAX_FACTORY * MAX_PROD_RUN);
+  std::fill(&asProductionRun[0][0][0], &asProductionRun[0][0][0] + NUM_FACTORY_TYPES * MAX_FACTORY * MAX_PROD_RUN, PRODUCTION_RUN{});
   //set up at beginning of game which player will have a production list
   productionPlayer = static_cast<int8_t>(selectedPlayer);
 }
@@ -1964,7 +1964,7 @@ bool setFunctionality(STRUCTURE* psBuilding, uint32_t functionType)
         Fatal("Out of memory");
 
       //initialise the memory
-      memset(psBuilding->pFunctionality, 0, sizeof(FUNCTIONALITY));
+      *psBuilding->pFunctionality = {};
 
       auto psFactory = (FACTORY*)psBuilding->pFunctionality;
       psFactory->capacity = static_cast<uint8_t>(((PRODUCTION_FUNCTION*)psBuilding->pStructureType->asFuncList[0])->capacity);

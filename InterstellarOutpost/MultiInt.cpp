@@ -843,10 +843,9 @@ void startGameFind(void)
 
 static void addBlueForm(uint32_t parent, uint32_t id, const char* txt, uint32_t x, uint32_t y, uint32_t w, uint32_t h)
 {
-  W_FORMINIT sFormInit;
-  W_LABINIT sLabInit;
+  W_FORMINIT sFormInit = {};
+  W_LABINIT sLabInit = {};
 
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));				// draw options box.
   sFormInit.formID = parent;
   sFormInit.id = id;
   sFormInit.x = static_cast<uint16_t>(x);
@@ -859,7 +858,7 @@ static void addBlueForm(uint32_t parent, uint32_t id, const char* txt, uint32_t 
 
   if (strlen(txt) > 0)
   {
-    memset(&sLabInit, 0, sizeof(W_LABINIT));
+    sLabInit = {};
     sLabInit.formID = id;
     sLabInit.id = id + 1;
     sLabInit.style = WLAB_PLAIN;
@@ -2880,13 +2879,12 @@ void displayWhiteBoard(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uin
 // add whiteboard
 bool addWhiteBoard()
 {
-  W_FORMINIT sFormInit;
+  W_FORMINIT sFormInit = {};
 
   // clear whiteboard
   memset(&whiteBoard, 0, sizeof(whiteBoard));
   widgCreateScreen(&psWhiteScreen);
   widgSetTipFont(psWhiteScreen, WFont);
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));		//Connection Settings
   sFormInit.formID = 0;
   sFormInit.id = 999;
   sFormInit.style = WFORM_PLAIN;

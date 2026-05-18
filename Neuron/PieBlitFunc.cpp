@@ -2,7 +2,6 @@
 #include "Screen.h"
 #include "DX12DrawLayer.h"
 #include "pieBlitFunc.h"
-#include "pieMode.h"
 #include "pieState.h"
 #include "pieclip.h"
 #include "piedef.h"

@@ -37,7 +37,12 @@ bool editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
   }
 
   /* Allocate the required memory */
-	*ppsWidget = (W_EDITBOX *)malloc(sizeof(W_EDITBOX));
+  *ppsWidget = new(std::nothrow) W_EDITBOX{};
+  if (*ppsWidget == nullptr)
+  {
+    Fatal("editBoxCreate: Out of memory");
+    return false;
+  }
 
   /* Initialize the structure */
   (*ppsWidget)->type = WIDG_EDITBOX;
@@ -75,7 +80,7 @@ bool editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
 /* Free the memory used by an edit box */
 void editBoxFree(W_EDITBOX* psWidget)
 {
-	free(psWidget);
+  delete psWidget;
 }
 
 /* Initialize an edit box widget */

@@ -225,7 +225,7 @@ static bool _intAddTransporter(DROID* psSelected, bool offWorld)
     return false;
 
   /* Add the close button */
-  memset(&sButInit, 0, sizeof(W_BUTINIT));
+  sButInit = {};
   sButInit.formID = IDTRANS_FORM;
   sButInit.id = IDTRANS_CLOSE;
   sButInit.style = WBUT_PLAIN;
@@ -275,7 +275,7 @@ bool intAddTransporterContents(void)
   if (intIsRefreshing())
     Animate = false;
 
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
+  sFormInit = {};
 
   sFormInit.formID = 0;
   sFormInit.id = IDTRANS_CONTENTFORM;
@@ -463,7 +463,7 @@ bool intAddTransButtonForm(void)
     return false;
 
   /* Add the transporter and status buttons */
-  memset(&sBFormInit, 0, sizeof(W_FORMINIT));
+  sBFormInit = {};
   memset(&sBFormInit2, 0, sizeof(W_FORMINIT));
   sBFormInit.formID = IDTRANS_TABFORM;
   sBFormInit.id = IDTRANS_START;
@@ -776,7 +776,7 @@ bool intAddDroidsAvailForm(void)
   ClearSystem0Buffers();
 
   /* Add the state of repair bar for each droid*/
-  memset(&sBarInit, 0, sizeof(W_BARINIT));
+  sBarInit = {};
   sBarInit.id = IDTRANS_REPAIRBARSTART;
   sBarInit.style = WBAR_PLAIN;
   sBarInit.orientation = WBAR_LEFT;

@@ -753,7 +753,7 @@ bool intInitialize(void)
   intResetPreviousObj();
 
   // reset the jump positions
-  memset(asJumpPos, 0, sizeof(asJumpPos));
+  std::fill(std::begin(asJumpPos), std::end(asJumpPos), POINT{});
 
   /* make demolish stat always available */
   if (!bInTutorial)
@@ -776,7 +776,7 @@ void intResetPreviousObj(void)
   // make sure stats screen doesn't think it should be up
   StatsUp = false;
   // reset the previous objects
-  memset(apsPreviousObj, 0, sizeof(apsPreviousObj));
+  std::fill(std::begin(apsPreviousObj), std::end(apsPreviousObj), nullptr);
 }
 
 /* Shut down the in game interface */
@@ -2975,11 +2975,10 @@ bool _intAddReticule(void)
 {
   if (ReticuleUp == false)
   {
-    W_FORMINIT sFormInit;
-    W_BUTINIT sButInit;
+    W_FORMINIT sFormInit = {};
+    W_BUTINIT sButInit = {};
 
     /* Create the basic form */
-    memset(&sFormInit, 0, sizeof(W_FORMINIT));
     sFormInit.formID = 0;
     sFormInit.id = IDRET_FORM;
     sFormInit.style = WFORM_PLAIN;
@@ -2993,7 +2992,6 @@ bool _intAddReticule(void)
 
     /* Now add the buttons */
     // set up default button data
-    memset(&sButInit, 0, sizeof(W_BUTINIT));
     sButInit.formID = IDRET_FORM;
     sButInit.id = IDRET_COMMAND;
     sButInit.width = RET_BUTWIDTH;
@@ -3115,10 +3113,8 @@ void togglePowerBar(void)
 /* Add the power bars to the screen */
 bool intAddPower(void)
 {
-  W_BARINIT sBarInit;
+  W_BARINIT sBarInit = {};
 
-
-  memset(&sBarInit, 0, sizeof(W_BARINIT));
 
   /* Add the trough bar */
   sBarInit.formID = 0; // IDPOW_FORM;
@@ -3160,19 +3156,14 @@ void intSetShadowPower(uint32_t quantity) { ManuPower = quantity; }
 /* Add the options widgets to the widget screen */
 bool _intAddOptions(void)
 {
-  W_FORMINIT sFormInit;
-  W_EDBINIT sEdInit;
-  W_BUTINIT sButInit;
-  W_LABINIT sLabInit;
+  W_FORMINIT sFormInit = {};
+  W_EDBINIT sEdInit = {};
+  W_BUTINIT sButInit = {};
+  W_LABINIT sLabInit = {};
   uint32_t player;
   //	STRING		aText[WIDG_MAXSTR];//, aTip[WIDG_MAXSTR];
 
   //	widgEndScreen(psWScreen);
-
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
-  memset(&sLabInit, 0, sizeof(W_LABINIT));
-  memset(&sButInit, 0, sizeof(W_BUTINIT));
-  memset(&sEdInit, 0, sizeof(W_EDBINIT));
 
   /* Add the option form */
   sFormInit.formID = 0;
@@ -3433,15 +3424,11 @@ static void intRemoveOptions(void)
 /* Add the edit widgets to the widget screen */
 static bool intAddEdit(void)
 {
-  W_FORMINIT sFormInit;
-  W_LABINIT sLabInit;
-  W_BUTINIT sButInit;
+  W_FORMINIT sFormInit = {};
+  W_LABINIT sLabInit = {};
+  W_BUTINIT sButInit = {};
 
   //	widgEndScreen(psWScreen);
-
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
-  memset(&sLabInit, 0, sizeof(W_LABINIT));
-  memset(&sButInit, 0, sizeof(W_BUTINIT));
 
   /* Add the edit form */
   sFormInit.formID = 0;
@@ -3508,11 +3495,11 @@ static void intRemoveEdit(void)
  */
 static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BASE_OBJECT *psSelected, bool bForceStats)
 {
-  W_FORMINIT sFormInit;
-  W_FORMINIT sBFormInit, sBFormInit2;
-  W_BARINIT sBarInit;
-  W_BARINIT sBarInit2;
-  W_BUTINIT sButInit;
+  W_FORMINIT sFormInit = {};
+  W_FORMINIT sBFormInit = {}, sBFormInit2 = {};
+  W_BARINIT sBarInit = {};
+  W_BARINIT sBarInit2 = {};
+  W_BUTINIT sButInit = {};
   uint32_t displayForm;
   uint32_t i, statID = 0;
   int32_t objLoop;
@@ -3521,11 +3508,11 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   int32_t BufferID;
   DROID *Droid;
   STRUCTURE *Structure;
-  W_LABINIT sLabInit;
-  W_LABINIT sLabIntObjText;
-  W_LABINIT sLabInitCmdExp;
-  W_LABINIT sLabInitCmdFac;
-  W_LABINIT sLabInitCmdFac2;
+  W_LABINIT sLabInit = {};
+  W_LABINIT sLabIntObjText = {};
+  W_LABINIT sLabInitCmdExp = {};
+  W_LABINIT sLabInitCmdFac = {};
+  W_LABINIT sLabInitCmdFac2 = {};
   //	W_LABINIT		sLabInitCmdFacts;
   bool IsFactory;
   bool Animate = true;
@@ -3539,22 +3526,18 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   }
   else
     // reset the object position array
-    memset(asJumpPos, 0, sizeof(asJumpPos));
+    for (auto& jumpPos : asJumpPos)
+      jumpPos = {};
 
   Animate = false;
 
   ClearObjectBuffers();
   ClearTopicBuffers();
 
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
-  memset(&sBFormInit, 0, sizeof(W_FORMINIT));
-  memset(&sBFormInit2, 0, sizeof(W_FORMINIT));
-  memset(&sBarInit, 0, sizeof(W_BARINIT));
-
   /* See how many objects the player has */
   numObjects = 0;
   psFirst = nullptr;
-  memset(apsObjectList, 0, sizeof(BASE_OBJECT *) * MAX_OBJECTS);
+  std::fill(apsObjectList, apsObjectList + MAX_OBJECTS, nullptr);
   for (BASE_OBJECT* psObjIt : psObjects)
     if (objSelectFunc(psObjIt))
     {
@@ -3683,7 +3666,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
 
 
   /* Add the close button */
-  memset(&sButInit, 0, sizeof(W_BUTINIT));
+  sButInit = {};
   sButInit.formID = IDOBJ_FORM;
   sButInit.id = IDOBJ_CLOSE;
   sButInit.style = WBUT_PLAIN;
@@ -3699,7 +3682,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
     return false;
 
   /*add the tabbed form */
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
+  sFormInit = {};
   sFormInit.formID = IDOBJ_FORM;
   sFormInit.id = IDOBJ_TABFORM;
   sFormInit.style = WFORM_TABBED;
@@ -3772,7 +3755,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   // sBarInit2.pTip = strresGetString(psStringRes, STR_INT_BLDSPEED);
   sBarInit2.pTip = nullptr;
 
-  memset(&sLabInit, 0, sizeof(W_LABINIT));
+  sLabInit = {};
   sLabInit.id = IDOBJ_COUNTSTART;
   sLabInit.style = WLAB_PLAIN | WIDG_HIDDEN;
   sLabInit.x = OBJ_TEXTX;
@@ -3782,7 +3765,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   sLabInit.pText = "10";
   sLabInit.FontID = WFont;
 
-  memset(&sLabInitCmdFac, 0, sizeof(W_LABINIT));
+  sLabInitCmdFac = {};
   sLabInitCmdFac.id = IDOBJ_CMDFACSTART;
   sLabInitCmdFac.style = WLAB_PLAIN | WIDG_HIDDEN;
   sLabInitCmdFac.x = OBJ_TEXTX;
@@ -3792,7 +3775,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   sLabInitCmdFac.pText = "10";
   sLabInitCmdFac.FontID = WFont;
 
-  memset(&sLabInitCmdFac2, 0, sizeof(W_LABINIT));
+  sLabInitCmdFac2 = {};
   sLabInitCmdFac2.id = IDOBJ_CMDVTOLFACSTART;
   sLabInitCmdFac2.style = WLAB_PLAIN | WIDG_HIDDEN;
   sLabInitCmdFac2.x = OBJ_TEXTX;
@@ -3802,7 +3785,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   sLabInitCmdFac2.pText = "10";
   sLabInitCmdFac2.FontID = WFont;
 
-  memset(&sLabIntObjText, 0, sizeof(W_LABINIT));
+  sLabIntObjText = {};
   sLabIntObjText.id = IDOBJ_FACTORYSTART;
   sLabIntObjText.style = WLAB_PLAIN | WIDG_HIDDEN;
   sLabIntObjText.x = OBJ_TEXTX;
@@ -3812,7 +3795,7 @@ static bool _intAddObjectWindow(const std::vector<BASE_OBJECT *> &psObjects, BAS
   sLabIntObjText.pText = "xxx/xxx - overrun";
   sLabIntObjText.FontID = WFont;
 
-  memset(&sLabInitCmdExp, 0, sizeof(W_LABINIT));
+  sLabInitCmdExp = {};
   sLabInitCmdExp.id = IDOBJ_CMDEXPSTART;
   sLabInitCmdExp.style = WLAB_PLAIN | WIDG_HIDDEN;
   sLabInitCmdExp.x = STAT_POWERBARX;
@@ -4631,18 +4614,18 @@ void intUpdateManufactureLimits(WIDGET *psWidget, struct W_CONTEXT *psContext)
    psOwner specifies which object is hilighted on the object bar for this stat*/
 static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STATS *psSelected, BASE_OBJECT *psOwner)
 {
-  W_FORMINIT sFormInit;
-  W_BUTINIT sButInit;
-  W_FORMINIT sBFormInit;
-  W_BARINIT sBarInit;
+  W_FORMINIT sFormInit = {};
+  W_BUTINIT sButInit = {};
+  W_FORMINIT sBFormInit = {};
+  W_BARINIT sBarInit = {};
   uint32_t i, butPerForm, statForm;
   int32_t BufferID;
   BASE_STATS *Stat;
   bool Animate = true;
-  W_LABINIT sLabInit;
+  W_LABINIT sLabInit = {};
   FACTORY *psFactory;
 #ifdef INCLUDE_PRODSLIDER
-  W_SLDINIT sSldInit;
+  W_SLDINIT sSldInit = {};
 #endif
   // STRING				sCaption[6];
 
@@ -4680,7 +4663,6 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STA
   widgEndScreen(psWScreen);
 
   /* Create the basic form */
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
   sFormInit.formID = 0;
   sFormInit.id = IDSTAT_FORM;
   sFormInit.style = WFORM_PLAIN;
@@ -4711,7 +4693,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STA
   if (objMode == IOBJ_MANUFACTURE)
   {
     // add the non stop production button
-    memset(&sButInit, 0, sizeof(W_BUTINIT));
+    sButInit = {};
     sButInit.formID = IDSTAT_FORM;
     sButInit.id = IDSTAT_INFINITE_BUTTON;
     sButInit.style = WBUT_PLAIN;
@@ -4731,7 +4713,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STA
     }
 
     // add the number display
-    memset(&sLabInit, 0, sizeof(W_LABINIT));
+    sLabInit = {};
     sLabInit.formID = IDSTAT_FORM; // 0;
     sLabInit.id = IDSTAT_SLIDERCOUNT;
     sLabInit.style = WLAB_PLAIN;
@@ -4748,7 +4730,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STA
       return false;
     }
 
-    memset(&sSldInit, 0, sizeof(W_SLDINIT));
+    sSldInit = {};
     sSldInit.formID = IDSTAT_FORM;
     sSldInit.id = IDSTAT_SLIDER;
     sSldInit.style = WSLD_PLAIN;
@@ -4789,7 +4771,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STA
   if (objMode == IOBJ_MANUFACTURE)
   {
              // add the Factory DP button
-    memset(&sButInit, 0, sizeof(W_BUTINIT));
+    sButInit = {};
     sButInit.formID = IDSTAT_FORM;
     sButInit.id = IDSTAT_DP_BUTTON;
     sButInit.style = WBUT_PLAIN | WFORM_SECONDARY;
@@ -4809,7 +4791,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STA
     // #endif
 
              // add the Factory Loop button!
-    memset(&sButInit, 0, sizeof(W_BUTINIT));
+    sButInit = {};
     sButInit.formID = IDSTAT_FORM;
     sButInit.id = IDSTAT_LOOP_BUTTON;
     sButInit.style = WBUT_PLAIN | WFORM_SECONDARY;
@@ -4833,7 +4815,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STA
     }
 
     // create a text label for the loop quantity.
-    memset(&sLabInit, 0, sizeof(W_LABINIT));
+    sLabInit = {};
     sLabInit.formID = IDSTAT_FORM;
     sLabInit.id = IDSTAT_LOOP_LABEL;
     sLabInit.style = WLAB_PLAIN | WIDG_HIDDEN;
@@ -4854,7 +4836,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STA
 
     /* store the common values for the text labels for the quantity
     to produce (on each button).*/
-    memset(&sLabInit, 0, sizeof(W_LABINIT));
+    sLabInit = {};
     sLabInit.id = IDSTAT_PRODSTART;
     sLabInit.style = WLAB_PLAIN | WIDG_HIDDEN;
     sLabInit.x = STAT_BUTWIDTH - 12;
@@ -4868,7 +4850,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STA
 
 
   /* Add the close button */
-  memset(&sButInit, 0, sizeof(W_BUTINIT));
+  sButInit = {};
   sButInit.formID = IDSTAT_FORM;
   sButInit.id = IDSTAT_CLOSE;
   sButInit.style = WBUT_PLAIN;
@@ -4887,7 +4869,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STA
   butPerForm = ((STAT_WIDTH - STAT_GAP) / (STAT_BUTWIDTH + STAT_GAP)) * ((STAT_HEIGHT - STAT_GAP) / (STAT_BUTHEIGHT + STAT_GAP));
 
   /* Add the tabbed form */
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
+  sFormInit = {};
   sFormInit.formID = IDSTAT_FORM;
   sFormInit.id = IDSTAT_TABFORM;
   sFormInit.style = WFORM_TABBED;
@@ -4918,7 +4900,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STA
     return false;
 
   /* Add the stat buttons */
-  memset(&sBFormInit, 0, sizeof(W_FORMINIT));
+  sBFormInit = {};
   sBFormInit.formID = IDSTAT_TABFORM;
   sBFormInit.majorID = 0;
   sBFormInit.minorID = 0;
@@ -4929,7 +4911,7 @@ static bool _intAddStats(BASE_STATS **_ppsStatsList, uint32_t numStats, BASE_STA
   sBFormInit.width = STAT_BUTWIDTH;
   sBFormInit.height = STAT_BUTHEIGHT;
 
-  memset(&sBarInit, 0, sizeof(W_BARINIT));
+  sBarInit = {};
   sBarInit.id = IDSTAT_TIMEBARSTART;
   sBarInit.style = WBAR_PLAIN;
   sBarInit.orientation = WBAR_LEFT;
@@ -5972,7 +5954,7 @@ static bool _intAddProximityButton(PROXIMITY_DISPLAY *psProxDisp, uint32_t inc)
   //	WidgSetOTIndex(OT2D_FARFORE);
   // #endif
 
-  memset(&sBFormInit, 0, sizeof(W_FORMINIT));
+  sBFormInit = {};
   sBFormInit.formID = 0;
   sBFormInit.id = IDPROX_START + inc;
   // store the ID so we can detect which one has been clicked on

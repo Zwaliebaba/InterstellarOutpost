@@ -22,29 +22,12 @@ constexpr float PI_F = 3.14159265358979323846f;
 constexpr float TWO_PI_F = 6.28318530717958647692f;
 constexpr float HALF_PI_F = 1.57079632679489661923f;
 
-// Conversion: Legacy angle (65536=360�) <-> Radians
-#define ANGLE_TO_RAD(a)    ((static_cast<float>(a) / 65536.0f) * TWO_PI_F)
-#define RAD_TO_ANGLE(r)    (static_cast<int32>((r) / TWO_PI_F * 65536.0f))
-
-// Conversion: Degrees (360=360�) <-> Radians
-#define DEGREES_TO_RAD(d)  ((d) * (PI_F / 180.0f))
-#define RAD_TO_DEGREES(r)  ((r) * (180.0f / PI_F))
-
-// Direct radian trig (for new code - calls std:: functions directly)
-#define SIN_RAD(r)    std::sin(r)
-#define COS_RAD(r)    std::cos(r)
-#define TAN_RAD(r)    std::tan(r)
-#define ASIN_RAD(v)   std::asin(v)
-#define ACOS_RAD(v)   std::acos(v)
-#define ATAN2_RAD(y,x) std::atan2(y, x)
 
 // Depth/projection constants
-#define	MAX_Z					(32000.0f)
 #define	INV_MAX_Z				(0.00003125f)			//1/32000
 #define MIN_STRETCHED_Z			4						// Minimum depth before vertex is rejected (d3dz = rz/4, so rz < 16 is rejected)
 #define	LONG_WAY				(1<<15)
 #define	LONG_TEST				(1<<14)
-#define INTERFACE_DEPTH			(MAX_Z - 1.0f)
 #define BUTTON_DEPTH			(2000)
 
 #define TEXTURE_SIZE			(256.0f)
@@ -68,29 +51,7 @@ constexpr float HALF_PI_F = 1.57079632679489661923f;
 
 #define pie_RAISE_SCALE			256
 
-#define pie_BAND_BLUE			0xc0
-
-#define pie_DRAW_DISC			0x800
-#define pie_DRAW_DISC_RED		0x900
-#define pie_DRAW_DISC_GREEN		0xa00
-#define pie_DRAW_DISC_YELLOW	0xb00
-#define pie_DRAW_DISC_BLUE		0xc00
-
-#define pie_GLOW				0x8000
-#define pie_GLOW_RED			0x9000
-#define pie_GLOW_GREEN			0xa000
-#define pie_GLOW_YELLOW			0xb000
-#define pie_GLOW_BLUE			0xc000
-#define pie_GLOW_STRENGTH		63
-
-#define pie_MAX_POINTS	256
-#define pie_MAX_POLYS	256
 #define pie_MAX_POLY_VERTS 10
-
-#define pie_FILLRED 16
-#define pie_FILLGREEN 16
-#define pie_FILLBLUE 128
-#define pie_FILLTRANS 128
 
 #define MAX_UB_LIGHT		((uint8_t)255)
 #define MIN_UB_LIGHT		((uint8_t)0)
@@ -104,10 +65,6 @@ constexpr float HALF_PI_F = 1.57079632679489661923f;
 #define pie_MAX(a,b)	(((a) > (b)) ? (a) : (b))
 #define pie_ABS(a)		(((a) < 0) ? (-(a)) : (a))
 
-#define pie_ADDLIGHT(l,x)						\
-(((l)->byte.r > (MAX_UB_LIGHT - (x))) ? ((l)->byte.r = MAX_UB_LIGHT) : ((l)->byte.r +=(x)));		\
-(((l)->byte.g > (MAX_UB_LIGHT - (x))) ? ((l)->byte.g = MAX_UB_LIGHT) : ((l)->byte.g +=(x)));		\
-(((l)->byte.b > (MAX_UB_LIGHT - (x))) ? ((l)->byte.b = MAX_UB_LIGHT) : ((l)->byte.b +=(x)));
 
 /*
  *	Global Definitions (STRUCTURES)
@@ -131,16 +88,11 @@ struct PIEVERTEX
   PIELIGHT light, specular;
 };
 
-struct PIEPIXEL
-{
-  float d3dx, d3dy, d3dz;
-};
-
 struct PIERECT
 {
   int16_t x, y, w, h;
 }; //screen rectangle
-
+ 
 struct PIEIMAGE
 {
   int32_t texPage;
@@ -163,14 +115,6 @@ struct TEXTUREPAGE
   int unused;
 };
 
-struct PIEPOLY
-{
-  uint32_t flags;
-  int32_t nVrts;
-  PIEVERTEX* pVrts;
-  iTexAnim* pTexAnim;
-};
-
 /*
  *	Global Variables
  */
@@ -181,7 +125,6 @@ struct PIEPOLY
 
 void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t colour, uint32_t specular, int pieFlag, int pieData);
 void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
-void pie_DrawImage270(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
 
 void SetBSPObjectPos(int32_t x, int32_t y, int32_t z);
 void SetBSPCameraPos(int32_t x, int32_t y, int32_t z);

@@ -412,7 +412,7 @@ _Use_decl_annotations_ HRESULT Audio::LoadWAVAudioInMemory(_In_ const byte_buffe
 
 _Use_decl_annotations_ HRESULT Audio::LoadWAVAudioInMemoryEx(_In_ const byte_buffer_t& _wavData, WAVData& result)
 {
-  memset(&result, 0, sizeof(result));
+  result = {};
 
   // Need at least enough data to have a valid minimal WAV file
   if (_wavData.size() < (sizeof(RIFFChunk) * 2 + sizeof(DWORD) + sizeof(WAVEFORMAT)))

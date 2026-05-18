@@ -2,8 +2,6 @@
 
 #include "Deliverance.h"
 #include "DisplayDef.h"
-
-#include <cstddef>
 #include <iterator>
 #include <list>
 #include <memory>

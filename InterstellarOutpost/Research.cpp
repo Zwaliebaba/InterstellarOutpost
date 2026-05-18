@@ -129,7 +129,7 @@ bool researchInitVars(void)
     return false;
   }
   //needs to be UWORD sized for the Patches
-  memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(uint16_t)));
+  std::fill_n(pResearchPR, MAX_RESEARCH_PR, uint16_t{});
   //memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(uint8_t)));
 
   pResearchStructPR = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_PR));
@@ -138,7 +138,7 @@ bool researchInitVars(void)
     Fatal("Research Stats - Out of memory");
     return false;
   }
-  memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(uint16_t)));
+  std::fill_n(pResearchStructPR, MAX_RESEARCH_STRUCT_PR, uint16_t{});
 
   pResearchFunc = static_cast<FUNCTION**>(malloc(sizeof(FUNCTION *) * MAX_RESEARCH_FUNC));
   if (pResearchFunc == nullptr)
@@ -146,7 +146,7 @@ bool researchInitVars(void)
     Fatal("Research Stats - Out of memory");
     return false;
   }
-  memset(pResearchFunc, 0, (MAX_RESEARCH_FUNC * sizeof(FUNCTION*)));
+  std::fill_n(pResearchFunc, MAX_RESEARCH_FUNC, static_cast<FUNCTION*>(nullptr));
 
   pResearchStructRed = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_RED));
   if (pResearchStructRed == nullptr)
@@ -154,7 +154,7 @@ bool researchInitVars(void)
     Fatal("Research Stats - Out of memory");
     return false;
   }
-  memset(pResearchStructRed, 0, (MAX_RESEARCH_STRUCT_RED * sizeof(uint16_t)));
+  std::fill_n(pResearchStructRed, MAX_RESEARCH_STRUCT_RED, uint16_t{});
 
   pResearchArteRed = static_cast<COMP_BASE_STATS**>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RED));
   if (pResearchArteRed == nullptr)
@@ -162,7 +162,7 @@ bool researchInitVars(void)
     Fatal("Research Stats - Out of memory");
     return false;
   }
-  memset(pResearchArteRed, 0, (MAX_RESEARCH_ARTE_RED * sizeof(COMP_BASE_STATS*)));
+  std::fill_n(pResearchArteRed, MAX_RESEARCH_ARTE_RED, static_cast<COMP_BASE_STATS*>(nullptr));
 
   pResearchStructRes = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_RES));
   if (pResearchStructRes == nullptr)
@@ -170,7 +170,7 @@ bool researchInitVars(void)
     Fatal("Research Stats - Out of memory");
     return false;
   }
-  memset(pResearchStructRes, 0, (MAX_RESEARCH_STRUCT_RES * sizeof(uint16_t)));
+  std::fill_n(pResearchStructRes, MAX_RESEARCH_STRUCT_RES, uint16_t{});
 
   pResearchArteRes = static_cast<COMP_BASE_STATS**>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RES));
   if (pResearchArteRes == nullptr)
@@ -178,7 +178,7 @@ bool researchInitVars(void)
     Fatal("Research Stats - Out of memory");
     return false;
   }
-  memset(pResearchArteRes, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
+  std::fill_n(pResearchArteRes, MAX_RESEARCH_ARTE_RES, static_cast<COMP_BASE_STATS*>(nullptr));
 
   pResearchArteRep = static_cast<COMP_BASE_STATS**>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RES));
   if (pResearchArteRep == nullptr)
@@ -186,7 +186,7 @@ bool researchInitVars(void)
     Fatal("Research Stats - Out of memory");
     return false;
   }
-  memset(pResearchArteRep, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
+  std::fill_n(pResearchArteRep, MAX_RESEARCH_ARTE_RES, static_cast<COMP_BASE_STATS*>(nullptr));
 
   for (i = 0; i < MAX_PLAYERS; i++)
     //asPlayerResList[i] = NULL;

@@ -81,15 +81,13 @@ static void formSetDefaultColours(W_FORM* psForm)
 /* Create a plain form widget */
 static bool formCreatePlain(W_FORM** ppsWidget, W_FORMINIT* psInit)
 {
-	*ppsWidget = (W_FORM *)malloc(sizeof(W_FORM));
-	if (*ppsWidget == NULL)
+  *ppsWidget = new(std::nothrow) W_FORM{};
+  if (*ppsWidget == nullptr)
   {
     Fatal("formCreatePlain: Out of memory");
     return false;
   }
 
-  /* Initialize the structure */
-  memset(*ppsWidget, 0, sizeof(W_FORM));
   (*ppsWidget)->type = WIDG_FORM;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -120,17 +118,20 @@ static bool formCreatePlain(W_FORM** ppsWidget, W_FORMINIT* psInit)
 static void formFreePlain(W_FORM* psWidget)
 {
   widgReleaseWidgetList(psWidget->psWidgets);
-	free(psWidget);
+  delete psWidget;
 }
 
 /* Create a plain form widget */
 static bool formCreateClickable(W_CLICKFORM** ppsWidget, W_FORMINIT* psInit)
 {
   /* Allocate the required memory */
-  *ppsWidget = (W_CLICKFORM*)malloc(sizeof(W_CLICKFORM));
+  *ppsWidget = new(std::nothrow) W_CLICKFORM{};
+  if (*ppsWidget == nullptr)
+  {
+    Fatal("formCreateClickable: Out of memory");
+    return false;
+  }
 
-  /* Initialize the structure */
-  memset(*ppsWidget, 0, sizeof(W_CLICKFORM));
   (*ppsWidget)->type = WIDG_FORM;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -171,7 +172,7 @@ static bool formCreateClickable(W_CLICKFORM** ppsWidget, W_FORMINIT* psInit)
 static void formFreeClickable(W_CLICKFORM* psWidget)
 {
   widgReleaseWidgetList(psWidget->psWidgets);
-	free(psWidget);
+  delete psWidget;
 }
 
 /* Create a tabbed form widget */
@@ -210,8 +211,12 @@ static bool formCreateTabbed(W_TABFORM** ppsWidget, W_FORMINIT* psInit)
   }
 
   /* Allocate the required memory */
-  *ppsWidget = (W_TABFORM*)malloc(sizeof(W_TABFORM));
-  memset(*ppsWidget, 0, sizeof(W_TABFORM));
+  *ppsWidget = new(std::nothrow) W_TABFORM{};
+  if (*ppsWidget == nullptr)
+  {
+    Fatal("formCreateTabbed: Out of memory");
+    return false;
+  }
 
   /* Allocate the memory for tool tips and copy them in */
   psMajor = (*ppsWidget)->asMajor;
@@ -267,7 +272,7 @@ static bool formCreateTabbed(W_TABFORM** ppsWidget, W_FORMINIT* psInit)
   formSetDefaultColours((W_FORM*)(*ppsWidget));
 
   /* Set up the tab data.
-   * All widget pointers have been zeroed by the memset above.
+   * All widget pointers have been zeroed by value-initialization above.
    */
   (*ppsWidget)->numMajor = psInit->numMajor;
   for (major = 0; major < psInit->numMajor; major++)
@@ -300,7 +305,7 @@ static void formFreeTabbed(W_TABFORM* psWidget)
     widgReleaseWidgetList(psCurr);
     psCurr = formGetAllWidgets(&sGetAll);
   }
-	free(psWidget);
+  delete psWidget;
 }
 
 /* Create a form widget data structure */

@@ -678,7 +678,7 @@ void processVisibility(BASE_OBJECT* psObj)
     prevVis[i] = psObj->visible[i] != 0;
   if (psObj->type == OBJ_DROID)
   {
-    memset(currVis, 0, sizeof(bool) * MAX_PLAYERS);
+    std::fill(std::begin(currVis), std::end(currVis), false);
 
     // one can trivially see oneself
     currVis[psObj->player] = true;

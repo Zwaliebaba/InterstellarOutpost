@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "aud.h"
 #include "tracklib.h"
-#include <new>
 
 #define	NO_SAMPLE				(-2)
 
