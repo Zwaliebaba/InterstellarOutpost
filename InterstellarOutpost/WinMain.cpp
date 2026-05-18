@@ -55,7 +55,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     Renderer::SetRenderMode(Renderer::RenderMode::DX12);
 
   FRAME_STATUS frameRet;
-  bool paused = false; //, firstTime = TRUE;
   bool bVidMem;
   int32_t dispBitDepth;
   GAMECODE loopStatus = {};
@@ -180,41 +179,15 @@ init: //jump here from the end if re_initialising
     {
       frameRet = frameUpdate();
 
-      if (frameRet == FRAME_SETFOCUS)
-        D3DTestCooperativeLevel(true);
-      else
-        D3DTestCooperativeLevel(false);
-
-      switch (frameRet)
+      if (frameRet == FRAME_QUIT)
       {
-      case FRAME_KILLFOCUS:
-        paused = true;
-        gameTimeStop();
-        mixer_SaveIngameVols();
-        mixer_RestoreWinVols();
-        audio_StopAll();
-        break;
-      case FRAME_SETFOCUS:
-        paused = false;
-        gameTimeStart();
-        if (!dispModeChange())
-        {
-          quit = true;
-          Restart = true;
-        }
-        dtm_RestoreTextures();
-        mixer_SaveWinVols();
-        mixer_RestoreIngameVols();
-        break;
-      case FRAME_QUIT:
         quit = true;
         Restart = true;
-        break;
       }
 
       lastStatus = gameStatus;
 
-      if ((!paused) && (!quit))
+      if (!quit)
       {
         switch (gameStatus)
         {

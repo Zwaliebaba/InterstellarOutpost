@@ -300,10 +300,25 @@ files, `TextDraw.cpp`, `WinMain.cpp`.
 - Route `D3D_PIEPolygon`, `D3DDrawPoly`, `pie_Draw*` and the rest of the
   `pie_*` 3D path through the DX12 draw layer instead of `IDirect3DDevice9`.
   `D3drender.cpp`'s direct `GetDevice()` is the last DX9 leak — remove it.
-- Implement fog + vertex lighting in the `world` shader; feed matrices from
+- Implement fog + vertex lighting in the 3D shaders; feed matrices from
   `Transform` as a constant buffer.
 - Cover terrain, IMD models, effects, water, translucency
   (`D3DSetTranslucencyMode` → PSO blend permutations).
+
+**Shader split (decided).** A separate shader per 3D content category, so each
+is tunable independently for later optimization (DX12 wants a PSO per state
+anyway):
+
+- **`terrain`** — the terrain mesh.
+- **`model`** — IMD models (droids, structures, objects).
+- **`effects`** — additive / billboard particles.
+- **`water`** — animated / blended water surface.
+
+`terrain` and `model` start nearly identical (textured, vertex-lit, fogged)
+but are kept separate from the outset so terrain (LOD, tile blending) and
+models (instancing, team colour) can diverge without a later refactor. Shader
+count and PSO count are separate axes: one shader still yields several PSOs
+(blend / depth / cull permutations from `D3DSetTranslucencyMode`).
 
 **Touches:** `D3drender.*`, `PieClip.cpp`, `Piedraw.cpp`, `PieState.cpp`,
 `PieBlitFunc.cpp`, the DX12 draw layer.
