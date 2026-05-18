@@ -101,6 +101,12 @@ namespace
   constexpr UINT kWorldConstantSlots = 4096;
   constexpr UINT kWorldConstantBufferBytes = kWorldConstantSlots * kWorldConstantSlotBytes;
 
+  // Radar minimap: a dynamic texture re-uploaded each frame from a CPU buffer.
+  // The staging row pitch is rounded to the D3D12 texture-copy alignment.
+  constexpr UINT kRadarMaxSize = 128;
+  constexpr UINT kRadarUploadRowPitch = ((kRadarMaxSize * 4) + 255) & ~255u;
+  constexpr UINT kRadarUploadBytes = kRadarUploadRowPitch * kRadarMaxSize;
+
   // Per-frame upload buffers, indexed by Core's back-buffer index. Core's
   // fence (MoveToNextFrame) guarantees a frame's buffers are no longer read
   // by the GPU before that frame index is reused.
@@ -119,6 +125,11 @@ namespace
     com_ptr<ID3D12Resource> worldConstantBuffer;
     uint8_t*                worldConstantData = nullptr; // persistently mapped
     UINT                    worldConstantOffset = 0;     // bytes written this frame
+
+    // Radar staging upload (one per frame so the GPU copy never races the
+    // next CPU write).
+    com_ptr<ID3D12Resource> radarUpload;
+    uint8_t*                radarUploadData = nullptr;   // persistently mapped
   };
 
   bool                           g_ready = false;
@@ -145,6 +156,11 @@ namespace
   float g_worldProjC = 0.0f;
   float g_worldProjD = 0.0f;
   float g_worldDepthScale = 1.0f;
+
+  // Radar dynamic texture: registry index (-1 == not yet created) and the
+  // resource state it was last left in.
+  int                   g_radarTextureIndex = -1;
+  D3D12_RESOURCE_STATES g_radarTextureState = D3D12_RESOURCE_STATE_COPY_DEST;
 
   const wchar_t* BlendName(DX12DrawLayer::BlendMode mode)
   {
@@ -249,6 +265,33 @@ namespace
     sub.SlicePitch = sub.RowPitch * kTextureSize;
 
     g_textures.push_back(CreateGpuTexture(desc, &sub, 1));
+  }
+
+  // Create an empty GPU texture for the radar minimap, left in COPY_DEST so
+  // UpdateRadarTexture can copy fresh pixels into it each frame.
+  Texture CreateRadarTexture(uint32_t width, uint32_t height)
+  {
+    auto* device = Core::GetD3DDevice();
+    const CD3DX12_HEAP_PROPERTIES defaultHeap(D3D12_HEAP_TYPE_DEFAULT);
+    const CD3DX12_RESOURCE_DESC desc =
+      CD3DX12_RESOURCE_DESC::Tex2D(DXGI_FORMAT_B8G8R8A8_UNORM, width, height, 1, 1);
+
+    Texture tex;
+    check_hresult(device->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &desc,
+                                                  D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
+                                                  IID_PPV_ARGS(tex.resource.put())));
+
+    tex.srv = Core::AllocateDescriptor(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+    D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
+    srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+    srvDesc.Format = desc.Format;
+    srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+    srvDesc.Texture2D.MipLevels = 1;
+    device->CreateShaderResourceView(tex.resource.get(), &srvDesc, tex.srv);
+
+    tex.width = width;
+    tex.height = height;
+    return tex;
   }
 
   // Parse a legacy-header DDS image in memory (BC-compressed or uncompressed,
@@ -412,6 +455,12 @@ namespace
                                                     D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
                                                     IID_PPV_ARGS(fb.worldConstantBuffer.put())));
       check_hresult(fb.worldConstantBuffer->Map(0, &noRead, reinterpret_cast<void**>(&fb.worldConstantData)));
+
+      const CD3DX12_RESOURCE_DESC radarDesc = CD3DX12_RESOURCE_DESC::Buffer(kRadarUploadBytes);
+      check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &radarDesc,
+                                                    D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                                    IID_PPV_ARGS(fb.radarUpload.put())));
+      check_hresult(fb.radarUpload->Map(0, &noRead, reinterpret_cast<void**>(&fb.radarUploadData)));
     }
   }
 }
@@ -451,6 +500,8 @@ void DX12DrawLayer::Shutdown()
       fb.worldVertexBuffer->Unmap(0, nullptr);
     if (fb.worldConstantBuffer && fb.worldConstantData)
       fb.worldConstantBuffer->Unmap(0, nullptr);
+    if (fb.radarUpload && fb.radarUploadData)
+      fb.radarUpload->Unmap(0, nullptr);
     fb.vertexData = nullptr;
     fb.constantData = nullptr;
     fb.vertexBuffer = nullptr;
@@ -459,9 +510,13 @@ void DX12DrawLayer::Shutdown()
     fb.worldConstantData = nullptr;
     fb.worldVertexBuffer = nullptr;
     fb.worldConstantBuffer = nullptr;
+    fb.radarUploadData = nullptr;
+    fb.radarUpload = nullptr;
   }
   g_textures.clear();
   g_textureCache.clear();
+  g_radarTextureIndex = -1;
+  g_radarTextureState = D3D12_RESOURCE_STATE_COPY_DEST;
   g_uploadList = nullptr;
   g_uploadAllocator = nullptr;
 
@@ -743,4 +798,61 @@ void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCoun
   commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
   commandList->IASetVertexBuffers(0, 1, &vbView);
   commandList->DrawInstanced(static_cast<UINT>(vertexCount), 1, 0, 0);
+}
+
+void DX12DrawLayer::UpdateRadarTexture(int pageId, const uint8_t* bgra, uint32_t width, uint32_t height)
+{
+  if (!g_ready || bgra == nullptr || width == 0 || height == 0)
+    return;
+  if (width > kRadarMaxSize || height > kRadarMaxSize)
+    return;
+
+  // Lazily create the radar texture and register it as a texture page.
+  if (g_radarTextureIndex < 0)
+  {
+    g_radarTextureIndex = static_cast<int>(g_textures.size());
+    g_textures.push_back(CreateRadarTexture(width, height));
+    if (pageId >= 0 && pageId < kMaxTexturePages)
+      g_texturePages[pageId] = g_radarTextureIndex;
+    g_radarTextureState = D3D12_RESOURCE_STATE_COPY_DEST;
+  }
+
+  FrameBuffers& fb = g_frames[g_currentFrame];
+
+  // Copy the radar pixels into this frame's staging buffer, forcing alpha
+  // opaque so the minimap is not blended away (the source alpha channel is
+  // the DX9 colour-key, not coverage).
+  for (uint32_t y = 0; y < height; ++y)
+  {
+    const uint32_t* srcRow = reinterpret_cast<const uint32_t*>(bgra) + static_cast<size_t>(y) * width;
+    uint32_t* dstRow = reinterpret_cast<uint32_t*>(fb.radarUploadData + static_cast<size_t>(y) * kRadarUploadRowPitch);
+    for (uint32_t x = 0; x < width; ++x)
+      dstRow[x] = srcRow[x] | 0xFF000000u;
+  }
+
+  ID3D12Resource* radar = g_textures[g_radarTextureIndex].resource.get();
+  auto* commandList = Core::GetCommandList();
+
+  if (g_radarTextureState != D3D12_RESOURCE_STATE_COPY_DEST)
+  {
+    const auto toCopyDest =
+      CD3DX12_RESOURCE_BARRIER::Transition(radar, g_radarTextureState, D3D12_RESOURCE_STATE_COPY_DEST);
+    commandList->ResourceBarrier(1, &toCopyDest);
+  }
+
+  D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint = {};
+  footprint.Offset = 0;
+  footprint.Footprint.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+  footprint.Footprint.Width = width;
+  footprint.Footprint.Height = height;
+  footprint.Footprint.Depth = 1;
+  footprint.Footprint.RowPitch = kRadarUploadRowPitch;
+  const CD3DX12_TEXTURE_COPY_LOCATION src(fb.radarUpload.get(), footprint);
+  const CD3DX12_TEXTURE_COPY_LOCATION dst(radar, 0u);
+  commandList->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
+
+  const auto toRead = CD3DX12_RESOURCE_BARRIER::Transition(
+    radar, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+  commandList->ResourceBarrier(1, &toRead);
+  g_radarTextureState = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
 }

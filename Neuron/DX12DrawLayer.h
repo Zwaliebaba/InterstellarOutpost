@@ -104,6 +104,15 @@ namespace DX12DrawLayer
   void SetTexturePage(int pageId, int textureIndex);
 
   /*
+   * Upload a CPU pixel buffer (BGRA, up to 128x128) into the radar minimap
+   * texture and map it to texture page `pageId`. The texture is created on
+   * the first call. The alpha channel is forced opaque. Records the copy on
+   * the current frame's command list, so call between BeginFrame() and
+   * Core::Present(), before the radar is drawn.
+   */
+  void UpdateRadarTexture(int pageId, const uint8_t* bgra, uint32_t width, uint32_t height);
+
+  /*
    * Report a registry texture's pixel dimensions; returns false for an
    * out-of-range index.
    */
