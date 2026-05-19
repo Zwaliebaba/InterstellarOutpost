@@ -614,6 +614,13 @@ bool DX12DrawLayer::GetTextureSize(int textureIndex, uint32_t& width, uint32_t& 
   return true;
 }
 
+D3D12_GPU_DESCRIPTOR_HANDLE DX12DrawLayer::GetTextureSRV(int textureIndex)
+{
+  if (textureIndex < 0 || textureIndex >= static_cast<int>(g_textures.size()))
+    textureIndex = kDefaultTexture;
+  return g_textures[textureIndex].srv;
+}
+
 void DX12DrawLayer::DrawImageRegion(int pageId, int srcX, int srcY, int srcWidth, int srcHeight, float dstLeft,
                                     float dstTop, float dstRight, float dstBottom, uint32_t color, BlendMode blend)
 {
