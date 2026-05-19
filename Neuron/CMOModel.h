@@ -77,4 +77,20 @@ namespace CMO
   private:
     std::vector<ModelMesh> m_meshes;
   };
+
+  // One skin matrix per bone, ready for the skinned vertex shader: for a
+  // vertex with bone indices b_i and weights w_i, the skinned position is
+  //   sum_i( w_i * vertex_pos * Palette[b_i] )    (row-vector convention).
+  // Each palette entry is invBindPos[i] * currentWorld[i], so a vertex in its
+  // bind pose with the current animation pose evaluates to its animated pose.
+  using BonePalette = std::vector<DirectX::XMFLOAT4X4>;
+
+  // Sample one named clip on `mesh` at `time` and return the per-bone palette.
+  // `time` is clamped to the clip's [startTime, endTime]. If `mesh` has no
+  // skeleton or the clip name is unknown, returns the bind-pose palette.
+  BonePalette EvaluateClip(const ModelMesh& mesh, const std::wstring& clipName, float time);
+
+  // The bind-pose palette: all identity matrices (skinning leaves the vertex
+  // at its bind position). Empty for an unskinned mesh.
+  BonePalette EvaluateBindPose(const ModelMesh& mesh);
 }
