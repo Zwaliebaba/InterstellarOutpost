@@ -37,6 +37,9 @@
     <ClCompile Include="Bspimd.cpp" />
     <ClCompile Include="Bug.cpp" />
     <ClCompile Include="Button.cpp" />
+    <ClCompile Include="Camera.cpp" />
+    <ClCompile Include="CMOModel.cpp" />
+    <ClCompile Include="CMORenderer.cpp" />
     <ClCompile Include="CodePrint.cpp" />
     <ClCompile Include="DescriptorHeap.cpp" />
     <ClCompile Include="DX12DrawLayer.cpp" />
@@ -145,6 +148,10 @@
     <ClInclude Include="bspimd.h" />
     <ClInclude Include="bug.h" />
     <ClInclude Include="Button.h" />
+    <ClInclude Include="Camera.h" />
+    <ClInclude Include="CMOFormat.h" />
+    <ClInclude Include="CMOModel.h" />
+    <ClInclude Include="CMORenderer.h" />
     <ClInclude Include="CodePrint.h" />
     <ClInclude Include="Color.h" />
     <ClInclude Include="d3dx12.h" />
@@ -276,6 +283,26 @@
       <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">/Qembed_debug %(AdditionalOptions)</AdditionalOptions>
     </FxCompile>
     <FxCompile Include="Shaders\Terrain_PS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>6.7</ShaderModel>
+      <EntryPointName>main</EntryPointName>
+      <HeaderFileOutput>$(ProjectDir)CompiledShaders\%(Filename).h</HeaderFileOutput>
+      <VariableName>g_%(Filename)</VariableName>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </ObjectFileOutput>
+      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">/Qembed_debug %(AdditionalOptions)</AdditionalOptions>
+    </FxCompile>
+    <FxCompile Include="Shaders\CMO_VS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ShaderModel>6.7</ShaderModel>
+      <EntryPointName>main</EntryPointName>
+      <HeaderFileOutput>$(ProjectDir)CompiledShaders\%(Filename).h</HeaderFileOutput>
+      <VariableName>g_%(Filename)</VariableName>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </ObjectFileOutput>
+      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">/Qembed_debug %(AdditionalOptions)</AdditionalOptions>
+    </FxCompile>
+    <FxCompile Include="Shaders\CMO_PS.hlsl">
       <ShaderType>Pixel</ShaderType>
       <ShaderModel>6.7</ShaderModel>
       <EntryPointName>main</EntryPointName>

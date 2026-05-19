@@ -1,0 +1,411 @@
+/*
+ * CMORenderer.cpp - native-DX12 rendering of CMO mesh assets.
+ *
+ * Builds static GPU vertex/index buffers from a parsed CMO::Model and draws
+ * them with one directional light. The shared GPU pipeline (root signature,
+ * PSO, per-frame constant ring) is created lazily on first use.
+ */
+#include "pch.h"
+#include "CMORenderer.h"
+#include "CMOModel.h"
+#include "Camera.h"
+#include "GraphicsCore.h"
+#include "GraphicsCommon.h"
+#include "RootSignature.h"
+#include "PipelineState.h"
+#include "d3dx12.h"
+
+#pragma comment(lib, "d3d12.lib")
+#pragma comment(lib, "dxgi.lib")
+#pragma comment(lib, "dxguid.lib")
+
+// Shader bytecode, generated from Neuron/Shaders/*.hlsl by the FxCompile build
+// step into Neuron/CompiledShaders/.
+#include "CompiledShaders/CMO_VS.h"
+#include "CompiledShaders/CMO_PS.h"
+
+#include <cstring>
+#include <memory>
+#include <vector>
+
+using namespace Neuron::Graphics;
+using namespace DirectX;
+
+namespace
+{
+  // Matches cbuffer CMOConstants (register b0) in CMO_VS.hlsl / CMO_PS.hlsl.
+  struct CMOConstants
+  {
+    XMFLOAT4X4 world;
+    XMFLOAT4X4 viewProj;
+    XMFLOAT4   lightDir;    // xyz: normalized direction TO the light
+    XMFLOAT4   lightColor;
+    XMFLOAT4   ambient;
+    XMFLOAT4   matDiffuse;
+    XMFLOAT4   matAmbient;
+    XMFLOAT4   matEmissive;
+  };
+  static_assert(sizeof(CMOConstants) == 224, "CMOConstants layout mismatch");
+
+  // The subset of CMO::Vertex (52-byte stride) consumed by CMO_VS.
+  const D3D12_INPUT_ELEMENT_DESC kCmoInputLayout[] = {
+    {"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+    {"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+    {"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, 40, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+  };
+
+  constexpr UINT kMaxFrames = 3; // >= Core's back-buffer count
+  constexpr UINT kConstantSlotBytes = 256;
+  constexpr UINT kConstantsPerFrame = 512;
+  constexpr UINT kConstantRingBytes = kConstantSlotBytes * kConstantsPerFrame;
+
+  // One frame's constant ring: an upload buffer written by Render and read by
+  // the GPU; reset when that frame index next comes round.
+  struct FrameRing
+  {
+    com_ptr<ID3D12Resource> buffer;
+    uint8_t*                data = nullptr;
+    UINT                    offset = 0;
+  };
+
+  std::unique_ptr<RootSignature> g_rootSig;
+  std::unique_ptr<GraphicsPSO>   g_pso;
+  FrameRing                      g_rings[kMaxFrames];
+  com_ptr<ID3D12CommandAllocator>    g_uploadAllocator;
+  com_ptr<ID3D12GraphicsCommandList> g_uploadList;
+  bool g_ready = false;
+  UINT g_lastFrameIndex = 0xffffffffu;
+
+  void CreateRootSignature()
+  {
+    // b0: per-object constants, used by both the vertex and pixel shader.
+    g_rootSig = std::make_unique<RootSignature>();
+    g_rootSig->Reset(1, 0);
+    (*g_rootSig)[0].InitAsConstantBuffer(0);
+    g_rootSig->Finalize(L"CMO Root Signature", D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
+  }
+
+  void CreatePipelineState()
+  {
+    const D3D12_INPUT_LAYOUT_DESC inputLayout = {kCmoInputLayout, _countof(kCmoInputLayout)};
+
+    g_pso = std::make_unique<GraphicsPSO>(L"CMO Opaque PSO");
+    g_pso->SetRootSignature(*g_rootSig);
+    g_pso->SetVertexShader(g_CMO_VS, sizeof(g_CMO_VS));
+    g_pso->SetPixelShader(g_CMO_PS, sizeof(g_CMO_PS));
+    g_pso->SetInputLayout(&inputLayout);
+    g_pso->SetBlendState(BlendDisable);
+    // Two-sided: CMO_PS flips the normal toward the viewer on back faces, so
+    // lighting is correct without depending on the source triangle winding.
+    g_pso->SetRasterizerState(RasterizerTwoSided);
+    g_pso->SetDepthStencilState(DepthStateReadWrite);
+    g_pso->SetSampleMask(UINT_MAX);
+    g_pso->SetPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE);
+    g_pso->SetRenderTargetFormat(Core::GetBackBufferFormat(), Core::GetDepthBufferFormat());
+    g_pso->Finalize();
+  }
+
+  void CreateConstantRings()
+  {
+    auto* device = Core::GetD3DDevice();
+    const CD3DX12_HEAP_PROPERTIES uploadHeap(D3D12_HEAP_TYPE_UPLOAD);
+    const CD3DX12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Buffer(kConstantRingBytes);
+    const CD3DX12_RANGE noRead(0, 0);
+
+    for (FrameRing& ring : g_rings)
+    {
+      check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &desc,
+                                                    D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                                    IID_PPV_ARGS(ring.buffer.put())));
+      check_hresult(ring.buffer->Map(0, &noRead, reinterpret_cast<void**>(&ring.data)));
+      ring.offset = 0;
+    }
+  }
+
+  // Dedicated upload command allocator + list, used to copy geometry from
+  // staging buffers into the default heap.
+  void CreateUploadContext()
+  {
+    auto* device = Core::GetD3DDevice();
+    check_hresult(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT,
+                                                 IID_PPV_ARGS(g_uploadAllocator.put())));
+    check_hresult(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, g_uploadAllocator.get(), nullptr,
+                                            IID_PPV_ARGS(g_uploadList.put())));
+    check_hresult(g_uploadList->Close());
+  }
+
+  bool EnsureInitialized()
+  {
+    if (g_ready)
+      return true;
+    if (!Core::GetD3DDevice())
+      return false;
+
+    CreateRootSignature();
+    CreatePipelineState();
+    CreateConstantRings();
+    CreateUploadContext();
+
+    g_ready = true;
+    return true;
+  }
+
+  // Create a default-heap buffer and copy `bytes` of `data` into it via a
+  // staging buffer, leaving it in `finalState`. Returns nullptr on failure.
+  com_ptr<ID3D12Resource> UploadDefaultBuffer(const void* data, size_t bytes, D3D12_RESOURCE_STATES finalState)
+  {
+    if (data == nullptr || bytes == 0)
+      return nullptr;
+
+    auto* device = Core::GetD3DDevice();
+    const CD3DX12_HEAP_PROPERTIES defaultHeap(D3D12_HEAP_TYPE_DEFAULT);
+    const CD3DX12_HEAP_PROPERTIES uploadHeap(D3D12_HEAP_TYPE_UPLOAD);
+    const CD3DX12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Buffer(bytes);
+
+    com_ptr<ID3D12Resource> dst;
+    check_hresult(device->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &desc,
+                                                  D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
+                                                  IID_PPV_ARGS(dst.put())));
+    com_ptr<ID3D12Resource> upload;
+    check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &desc,
+                                                  D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                                  IID_PPV_ARGS(upload.put())));
+
+    void* mapped = nullptr;
+    const CD3DX12_RANGE noRead(0, 0);
+    check_hresult(upload->Map(0, &noRead, &mapped));
+    std::memcpy(mapped, data, bytes);
+    upload->Unmap(0, nullptr);
+
+    // Record the copy on the dedicated upload list, execute it on the shared
+    // queue and wait so the staging buffer is safe to release.
+    check_hresult(g_uploadAllocator->Reset());
+    check_hresult(g_uploadList->Reset(g_uploadAllocator.get(), nullptr));
+    g_uploadList->CopyBufferRegion(dst.get(), 0, upload.get(), 0, bytes);
+    const CD3DX12_RESOURCE_BARRIER toFinal =
+      CD3DX12_RESOURCE_BARRIER::Transition(dst.get(), D3D12_RESOURCE_STATE_COPY_DEST, finalState);
+    g_uploadList->ResourceBarrier(1, &toFinal);
+    check_hresult(g_uploadList->Close());
+    ID3D12CommandList* lists[] = {g_uploadList.get()};
+    Core::GetCommandQueue()->ExecuteCommandLists(1, lists);
+    Core::WaitForGpu(); // upload buffer is safe to release after this
+
+    return dst;
+  }
+
+  // Reset the ring for the current frame the first time it is seen this
+  // frame; return that frame index.
+  UINT AdvanceFrameIfNeeded()
+  {
+    UINT frame = Core::GetCurrentFrameIndex();
+    if (frame >= kMaxFrames)
+      frame = 0;
+    if (frame != g_lastFrameIndex)
+    {
+      g_rings[frame].offset = 0;
+      g_lastFrameIndex = frame;
+    }
+    return frame;
+  }
+
+  // Append one constant block to the frame's ring. Returns the GPU address,
+  // or 0 if the ring is exhausted this frame.
+  D3D12_GPU_VIRTUAL_ADDRESS WriteConstants(UINT frame, const CMOConstants& cb)
+  {
+    FrameRing& ring = g_rings[frame];
+    if (ring.offset + kConstantSlotBytes > kConstantRingBytes)
+      return 0;
+    std::memcpy(ring.data + ring.offset, &cb, sizeof(cb));
+    const D3D12_GPU_VIRTUAL_ADDRESS addr = ring.buffer->GetGPUVirtualAddress() + ring.offset;
+    ring.offset += kConstantSlotBytes;
+    return addr;
+  }
+}
+
+// One drawable submesh: a vertex/index buffer view plus its material colours.
+struct CMO::GpuModel::Impl
+{
+  struct Draw
+  {
+    D3D12_VERTEX_BUFFER_VIEW vbv;
+    D3D12_INDEX_BUFFER_VIEW  ibv;
+    UINT                     indexCount;
+    UINT                     startIndex;
+    XMFLOAT4                 matDiffuse;
+    XMFLOAT4                 matAmbient;
+    XMFLOAT4                 matEmissive;
+  };
+
+  std::vector<com_ptr<ID3D12Resource>> buffers; // keeps VB/IB resources alive
+  std::vector<Draw>                    draws;
+};
+
+CMO::GpuModel::GpuModel() : m_impl(std::make_unique<Impl>()) {}
+CMO::GpuModel::~GpuModel() = default;
+
+std::unique_ptr<CMO::GpuModel> CMO::GpuModel::Create(const std::wstring& path)
+{
+  if (!EnsureInitialized())
+    return nullptr;
+
+  std::unique_ptr<Model> model = Model::Load(path);
+  if (!model)
+    return nullptr;
+
+  auto gpu = std::unique_ptr<GpuModel>(new GpuModel());
+  Impl& impl = *gpu->m_impl;
+
+  for (const ModelMesh& mesh : model->Meshes())
+  {
+    // Upload this mesh's vertex buffers.
+    std::vector<D3D12_VERTEX_BUFFER_VIEW> vbViews;
+    vbViews.reserve(mesh.vertexBuffers.size());
+    for (const std::vector<Vertex>& vb : mesh.vertexBuffers)
+    {
+      D3D12_VERTEX_BUFFER_VIEW view = {};
+      if (!vb.empty())
+      {
+        const size_t bytes = vb.size() * sizeof(Vertex);
+        com_ptr<ID3D12Resource> res =
+          UploadDefaultBuffer(vb.data(), bytes, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
+        if (!res)
+          return nullptr;
+        view.BufferLocation = res->GetGPUVirtualAddress();
+        view.SizeInBytes = static_cast<UINT>(bytes);
+        view.StrideInBytes = sizeof(Vertex);
+        impl.buffers.push_back(std::move(res));
+      }
+      vbViews.push_back(view);
+    }
+
+    // Upload this mesh's index buffers.
+    std::vector<D3D12_INDEX_BUFFER_VIEW> ibViews;
+    std::vector<UINT>                    ibCounts;
+    ibViews.reserve(mesh.indexBuffers.size());
+    ibCounts.reserve(mesh.indexBuffers.size());
+    for (const std::vector<uint16_t>& ib : mesh.indexBuffers)
+    {
+      D3D12_INDEX_BUFFER_VIEW view = {};
+      if (!ib.empty())
+      {
+        const size_t bytes = ib.size() * sizeof(uint16_t);
+        com_ptr<ID3D12Resource> res = UploadDefaultBuffer(ib.data(), bytes, D3D12_RESOURCE_STATE_INDEX_BUFFER);
+        if (!res)
+          return nullptr;
+        view.BufferLocation = res->GetGPUVirtualAddress();
+        view.SizeInBytes = static_cast<UINT>(bytes);
+        view.Format = DXGI_FORMAT_R16_UINT;
+        impl.buffers.push_back(std::move(res));
+      }
+      ibViews.push_back(view);
+      ibCounts.push_back(static_cast<UINT>(ib.size()));
+    }
+
+    // One draw per submesh that references valid buffers.
+    for (const SubMesh& sub : mesh.submeshes)
+    {
+      if (sub.vertexBufferIndex >= vbViews.size() || sub.indexBufferIndex >= ibViews.size())
+        continue;
+      const D3D12_VERTEX_BUFFER_VIEW& vbv = vbViews[sub.vertexBufferIndex];
+      const D3D12_INDEX_BUFFER_VIEW& ibv = ibViews[sub.indexBufferIndex];
+      if (vbv.SizeInBytes == 0 || ibv.SizeInBytes == 0 || sub.primCount == 0)
+        continue;
+
+      const uint64_t indexCount = static_cast<uint64_t>(sub.primCount) * 3;
+      if (static_cast<uint64_t>(sub.startIndex) + indexCount > ibCounts[sub.indexBufferIndex])
+        continue; // submesh index range runs past its index buffer
+
+      Impl::Draw draw = {};
+      draw.vbv = vbv;
+      draw.ibv = ibv;
+      draw.indexCount = static_cast<UINT>(indexCount);
+      draw.startIndex = sub.startIndex;
+
+      ModelMaterial mat; // sane defaults if the material index is out of range
+      if (sub.materialIndex < mesh.materials.size())
+        mat = mesh.materials[sub.materialIndex];
+      draw.matDiffuse = mat.diffuse;
+      draw.matAmbient = mat.ambient;
+      draw.matEmissive = mat.emissive;
+
+      impl.draws.push_back(draw);
+    }
+  }
+
+  if (impl.draws.empty())
+    return nullptr;
+
+  return gpu;
+}
+
+void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world, const Light& light) const
+{
+  if (cmdList == nullptr || !EnsureInitialized() || m_impl->draws.empty())
+    return;
+
+  const UINT frame = AdvanceFrameIfNeeded();
+
+  // The shared world camera supplies the view-projection.
+  const XMMATRIX viewProj = GetWorldCamera().ViewProjection();
+
+  // CMO_PS wants the direction TO the light; Light::direction points away.
+  XMFLOAT3 toLight;
+  XMStoreFloat3(&toLight, XMVector3Normalize(XMVectorNegate(XMLoadFloat3(&light.direction))));
+
+  CMOConstants cb{};
+  XMStoreFloat4x4(&cb.world, world);
+  XMStoreFloat4x4(&cb.viewProj, viewProj);
+  cb.lightDir = XMFLOAT4(toLight.x, toLight.y, toLight.z, 0.0f);
+  cb.lightColor = XMFLOAT4(light.color.x, light.color.y, light.color.z, 1.0f);
+  cb.ambient = XMFLOAT4(light.ambient.x, light.ambient.y, light.ambient.z, 1.0f);
+
+  cmdList->SetGraphicsRootSignature(g_rootSig->GetSignature());
+  cmdList->SetPipelineState(g_pso->GetPipelineStateObject());
+  const D3D12_VIEWPORT viewport = Core::GetScreenViewport();
+  const D3D12_RECT scissor = {0, 0, static_cast<LONG>(viewport.Width), static_cast<LONG>(viewport.Height)};
+  cmdList->RSSetViewports(1, &viewport);
+  cmdList->RSSetScissorRects(1, &scissor);
+  cmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+  for (const Impl::Draw& d : m_impl->draws)
+  {
+    cb.matDiffuse = d.matDiffuse;
+    cb.matAmbient = d.matAmbient;
+    cb.matEmissive = d.matEmissive;
+
+    const D3D12_GPU_VIRTUAL_ADDRESS cbAddr = WriteConstants(frame, cb);
+    if (cbAddr == 0)
+      break; // constant ring exhausted this frame
+
+    cmdList->SetGraphicsRootConstantBufferView(0, cbAddr);
+    cmdList->IASetVertexBuffers(0, 1, &d.vbv);
+    cmdList->IASetIndexBuffer(&d.ibv);
+    cmdList->DrawIndexedInstanced(d.indexCount, 1, d.startIndex, 0, 0);
+  }
+}
+
+void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world) const
+{
+  Render(cmdList, world, Light{});
+}
+
+void CMO::ShutdownRenderer()
+{
+  if (!g_ready)
+    return;
+
+  for (FrameRing& ring : g_rings)
+  {
+    if (ring.buffer && ring.data)
+      ring.buffer->Unmap(0, nullptr);
+    ring.data = nullptr;
+    ring.offset = 0;
+    ring.buffer = nullptr;
+  }
+  g_uploadList = nullptr;
+  g_uploadAllocator = nullptr;
+  g_pso.reset();
+  g_rootSig.reset();
+  g_lastFrameIndex = 0xffffffffu;
+  g_ready = false;
+}

@@ -155,7 +155,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
                                     static_cast<float>(1 << rendSurface.ypshift),
                                     static_cast<float>(rendSurface.xcentre),
                                     static_cast<float>(rendSurface.ycentre),
-                                    1.0f / 128000.0f);
+                                    128000.0f);
 
   DX12DrawLayer::BlendMode blend = DX12DrawLayer::BlendMode::Opaque;
   if (pieFlag & pie_ADDITIVE)
