@@ -566,13 +566,13 @@ void drawTiles(iView *camera, iView *player)
   // path. The vertex shader applies the same focal-length / screen-centre
   // projection the CPU pie_RotProj does for the per-tile screen coords.
   g_terrainModelView = Transform::GetMatrixF();
-  // Depth: sz = eyeZ/4, then sz * INV_MAX_Z (1/32000) -> ndc.z.
-  const float depthScale = 1.0f / 128000.0f;
+  // World far plane; depth is standard hyperbolic over [near, farZ].
+  const float farZ = 128000.0f;
   DX12DrawLayer::SetWorldProjection(static_cast<float>(1 << rendSurface.xpshift),
                                     static_cast<float>(1 << rendSurface.ypshift),
                                     static_cast<float>(rendSurface.xcentre),
                                     static_cast<float>(rendSurface.ycentre),
-                                    depthScale);
+                                    farZ);
 
   /* ---------------------------------------------------------------- */
   /* Rotate and project all the tiles within the grid                 */
