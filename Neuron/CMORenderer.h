@@ -18,6 +18,8 @@
  * have been drawn.
  */
 
+#include "CMOModel.h"
+
 #include <DirectXMath.h>
 
 #include <memory>
@@ -49,8 +51,17 @@ namespace CMO
     // Record draw calls for this model into cmdList. `world` places the mesh;
     // the view-projection comes from GetWorldCamera(). The render target and
     // depth buffer must already be bound on the command list.
+    //
+    // Overloads taking a `palette` apply per-bone skin matrices (from
+    // CMO::EvaluateClip) to skinned submeshes; pass an empty palette to draw
+    // skinned meshes in their bind pose. Unskinned submeshes ignore the
+    // palette.
     void Render(ID3D12GraphicsCommandList* cmdList, DirectX::FXMMATRIX world, const Light& light) const;
     void Render(ID3D12GraphicsCommandList* cmdList, DirectX::FXMMATRIX world) const;
+    void Render(ID3D12GraphicsCommandList* cmdList, DirectX::FXMMATRIX world,
+                const BonePalette& palette, const Light& light) const;
+    void Render(ID3D12GraphicsCommandList* cmdList, DirectX::FXMMATRIX world,
+                const BonePalette& palette) const;
 
   private:
     GpuModel();

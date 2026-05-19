@@ -298,15 +298,16 @@ namespace
   // row-major XMFLOAT4X4 array of length `count` (clamped to kMaxBones); any
   // trailing slots up to kMaxBones are filled with identity. Returns the GPU
   // address, or 0 if the ring is exhausted this frame.
-  [[maybe_unused]] D3D12_GPU_VIRTUAL_ADDRESS WritePalette(UINT frame, const DirectX::XMFLOAT4X4* bones, UINT count)
+  D3D12_GPU_VIRTUAL_ADDRESS WritePalette(UINT frame, const DirectX::XMFLOAT4X4* bones, UINT count)
   {
     FrameRing& ring = g_paletteRings[frame];
     if (ring.offset + kPaletteSlotBytes > kPaletteRingBytes)
       return 0;
 
     uint8_t* dst = ring.data + ring.offset;
-    const UINT used = count < kMaxBones ? count : kMaxBones;
-    std::memcpy(dst, bones, static_cast<size_t>(used) * sizeof(DirectX::XMFLOAT4X4));
+    const UINT used = (count < kMaxBones) ? count : kMaxBones;
+    if (used > 0 && bones != nullptr)
+      std::memcpy(dst, bones, static_cast<size_t>(used) * sizeof(DirectX::XMFLOAT4X4));
     if (used < kMaxBones)
     {
       DirectX::XMFLOAT4X4 identity;
@@ -471,7 +472,8 @@ std::unique_ptr<CMO::GpuModel> CMO::GpuModel::Create(const std::wstring& path)
   return gpu;
 }
 
-void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world, const Light& light) const
+void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world,
+                           const BonePalette& palette, const Light& light) const
 {
   if (cmdList == nullptr || !EnsureInitialized() || m_impl->draws.empty())
     return;
@@ -492,16 +494,41 @@ void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world, 
   cb.lightColor = XMFLOAT4(light.color.x, light.color.y, light.color.z, 1.0f);
   cb.ambient = XMFLOAT4(light.ambient.x, light.ambient.y, light.ambient.z, 1.0f);
 
-  cmdList->SetGraphicsRootSignature(g_rootSig->GetSignature());
-  cmdList->SetPipelineState(g_pso->GetPipelineStateObject());
   const D3D12_VIEWPORT viewport = Core::GetScreenViewport();
   const D3D12_RECT scissor = {0, 0, static_cast<LONG>(viewport.Width), static_cast<LONG>(viewport.Height)};
   cmdList->RSSetViewports(1, &viewport);
   cmdList->RSSetScissorRects(1, &scissor);
   cmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
+  // An empty palette draws skinned meshes in the bind pose: WritePalette
+  // fills identity for all kMaxBones entries when count is 0.
+  const XMFLOAT4X4* paletteData = palette.empty() ? nullptr : palette.data();
+  const UINT        paletteCount = static_cast<UINT>(palette.size());
+
+  bool boundOnce = false;
+  bool boundSkinned = false;
+
   for (const Impl::Draw& d : m_impl->draws)
   {
+    const bool drawSkinned = d.boneCount > 0;
+
+    // Switch root signature and PSO only when the skinned state changes.
+    if (!boundOnce || drawSkinned != boundSkinned)
+    {
+      if (drawSkinned)
+      {
+        cmdList->SetGraphicsRootSignature(g_skinnedRootSig->GetSignature());
+        cmdList->SetPipelineState(g_skinnedPso->GetPipelineStateObject());
+      }
+      else
+      {
+        cmdList->SetGraphicsRootSignature(g_rootSig->GetSignature());
+        cmdList->SetPipelineState(g_pso->GetPipelineStateObject());
+      }
+      boundSkinned = drawSkinned;
+      boundOnce = true;
+    }
+
     cb.matDiffuse = d.matDiffuse;
     cb.matAmbient = d.matAmbient;
     cb.matEmissive = d.matEmissive;
@@ -509,17 +536,42 @@ void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world, 
     const D3D12_GPU_VIRTUAL_ADDRESS cbAddr = WriteConstants(frame, cb);
     if (cbAddr == 0)
       break; // constant ring exhausted this frame
-
     cmdList->SetGraphicsRootConstantBufferView(0, cbAddr);
-    cmdList->IASetVertexBuffers(0, 1, &d.vbv);
+
+    if (drawSkinned)
+    {
+      const D3D12_GPU_VIRTUAL_ADDRESS palAddr = WritePalette(frame, paletteData, paletteCount);
+      if (palAddr == 0)
+        break; // palette ring exhausted this frame
+      cmdList->SetGraphicsRootConstantBufferView(1, palAddr);
+
+      const D3D12_VERTEX_BUFFER_VIEW streams[2] = {d.vbv, d.skinVbv};
+      cmdList->IASetVertexBuffers(0, 2, streams);
+    }
+    else
+    {
+      cmdList->IASetVertexBuffers(0, 1, &d.vbv);
+    }
+
     cmdList->IASetIndexBuffer(&d.ibv);
     cmdList->DrawIndexedInstanced(d.indexCount, 1, d.startIndex, 0, 0);
   }
 }
 
+void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world, const Light& light) const
+{
+  Render(cmdList, world, BonePalette{}, light);
+}
+
+void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world,
+                           const BonePalette& palette) const
+{
+  Render(cmdList, world, palette, Light{});
+}
+
 void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world) const
 {
-  Render(cmdList, world, Light{});
+  Render(cmdList, world, BonePalette{}, Light{});
 }
 
 void CMO::ShutdownRenderer()
