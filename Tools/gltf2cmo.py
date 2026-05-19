@@ -6,10 +6,11 @@ cmodump.cpp in the Microsoft/DirectXMesh wiki:
 
     https://raw.githubusercontent.com/wiki/Microsoft/DirectXMesh/cmodump.cpp
 
-This tool consumes glTF files produced by pie2gltf.py. It reads the standard
-glTF object graph (nodes/meshes/materials/animations) plus one tool-specific
-annotation, the ``CMOBone`` node ``extras`` key, which marks the bone a mesh
-is rigidly skinned to.
+This tool consumes glTF files from pie2gltf.py, optionally after a rig has
+been added in a DCC tool. It reads the standard glTF object graph
+(nodes/meshes/materials/animations) plus one tool-specific annotation, the
+``CMOBone`` node ``extras`` key, which names the node a mesh is rigidly
+skinned to. If no rig is present the CMO is geometry-only.
 
 Usage:
     python gltf2cmo.py model.gltf [-o model.cmo]
@@ -79,6 +80,38 @@ def compose_trs(t, quat, s):
     """Local transform = Scale * Rotation * Translation (row-vector)."""
     return mat_mul(mat_mul(mat_scale(*s), quat_to_matrix(*quat)),
                    mat_translate(*t))
+
+
+# ==========================================================================
+# Normal helpers
+# ==========================================================================
+
+def normalize(vec):
+    """Return the unit vector; falls back to +Y for a degenerate input."""
+    length = math.sqrt(vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2])
+    if length < 1e-9:
+        return (0.0, 1.0, 0.0)
+    return (vec[0] / length, vec[1] / length, vec[2] / length)
+
+
+def compute_normals(positions, indices):
+    """Recompute per-vertex normals from a triangle list. Used when a glTF
+    primitive omits the NORMAL attribute (e.g. after hand-editing): face
+    normals are accumulated per vertex, then normalised."""
+    accum = [[0.0, 0.0, 0.0] for _ in positions]
+    for t in range(0, len(indices) - 2, 3):
+        i0, i1, i2 = indices[t], indices[t + 1], indices[t + 2]
+        p0, p1, p2 = positions[i0], positions[i1], positions[i2]
+        e1 = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
+        e2 = (p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2])
+        face = (e1[1] * e2[2] - e1[2] * e2[1],
+                e1[2] * e2[0] - e1[0] * e2[2],
+                e1[0] * e2[1] - e1[1] * e2[0])
+        for idx in (i0, i1, i2):
+            accum[idx][0] += face[0]
+            accum[idx][1] += face[1]
+            accum[idx][2] += face[2]
+    return [normalize(tuple(n)) for n in accum]
 
 
 # ==========================================================================
@@ -291,12 +324,21 @@ def convert(gltf_path, cmo_path):
 
         for primitive in mesh["primitives"]:
             attributes = primitive["attributes"]
-            positions = read_accessor(gltf, buffers, attributes["POSITION"])
-            normals = (read_accessor(gltf, buffers, attributes["NORMAL"])
-                       if "NORMAL" in attributes else None)
+            positions = [tuple(float(c) for c in p) for p in
+                         read_accessor(gltf, buffers,
+                                       attributes["POSITION"])]
+            indices = [int(i) for i in
+                       read_accessor(gltf, buffers, primitive["indices"])]
             uvs = (read_accessor(gltf, buffers, attributes["TEXCOORD_0"])
                    if "TEXCOORD_0" in attributes else None)
-            indices = read_accessor(gltf, buffers, primitive["indices"])
+            if "NORMAL" in attributes:
+                # normalise defensively in case a hand-edited glTF drifted
+                normals = [normalize(tuple(float(c) for c in n)) for n in
+                           read_accessor(gltf, buffers,
+                                         attributes["NORMAL"])]
+            else:
+                # a hand-edited glTF may omit normals; recompute them
+                normals = compute_normals(positions, indices)
 
             if len(positions) > 0xFFFF:
                 raise ValueError("%s: primitive has %d vertices (>65535)"
@@ -310,13 +352,11 @@ def convert(gltf_path, cmo_path):
 
             vertices = []
             for v in range(len(positions)):
-                pos = tuple(float(c) for c in positions[v])
-                normal = (tuple(float(c) for c in normals[v]) if normals
-                          else (0.0, 0.0, 0.0))
+                pos = positions[v]
                 # glTF and CMO/DirectX share an upper-left texture origin.
                 uv = (tuple(float(c) for c in uvs[v]) if uvs
                       else (0.0, 0.0))
-                vertices.append((pos, normal, uv))
+                vertices.append((pos, normals[v], uv))
                 all_positions.append(pos)
 
             slot = len(vertex_buffers)

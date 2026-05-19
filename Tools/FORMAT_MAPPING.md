@@ -1,28 +1,27 @@
-# PIE / ANI → glTF → CMO Conversion
+# PIE → glTF → CMO Conversion
 
 This directory contains two asset converters and this document, which records
-how every field of the source formats is mapped along the pipeline.
+how every field of the formats is mapped along the pipeline.
 
 ```
-  model.pie  ─┐
-              ├─► pie2gltf.py ─► model.gltf + model.bin ─► gltf2cmo.py ─► model.cmo
-  anim.json  ─┘   (glTF 2.0)                                              (binary CMO)
+  model.pie ─► pie2gltf.py ─► model.gltf + model.bin ─► gltf2cmo.py ─► model.cmo
+               (geometry)     (glTF 2.0 — editable)                    (binary CMO)
 ```
 
 | File           | Purpose                                                |
 |----------------|--------------------------------------------------------|
-| `pie2gltf.py`  | PIE model (+ optional ANI animation) → glTF 2.0        |
-| `gltf2cmo.py`  | glTF 2.0 → CMO binary                                  |
+| `pie2gltf.py`  | PIE model → glTF 2.0 (geometry, materials, connectors) |
+| `gltf2cmo.py`  | glTF 2.0 → CMO binary (geometry, and a rig if present) |
 
 glTF 2.0 is the interim format because it imports natively into Blender and
-other DCC tools — the intermediate is genuinely editable — while remaining a
-text (JSON) file. ASCII FBX was evaluated first and rejected: Blender's
-importer only accepts *binary* FBX (see §5).
+other DCC tools, so the model can be inspected and **rigged by hand** there.
+`pie2gltf` produces only geometry; any skeleton/animation is authored in the
+DCC tool and carried into the CMO by `gltf2cmo` (see §4).
 
 ## Usage
 
 ```sh
-python pie2gltf.py model.pie [animation.json] [-o model.gltf]
+python pie2gltf.py model.pie [-o model.gltf]
 python gltf2cmo.py model.gltf [-o model.cmo]
 ```
 
@@ -33,9 +32,9 @@ the extension swapped.
 
 ---
 
-## 1. Source formats
+## 1. Formats
 
-### 1.1 PIE (model)
+### 1.1 PIE (model — input)
 
 PIE is the ASCII model format parsed by `Neuron/Imdload.cpp`
 (`iV_ProcessIMD`). Coordinates are integers, Y-up.
@@ -60,31 +59,7 @@ LEVEL 2
 * A PIE has **no normals**; the engine derives a flat per-polygon normal with
   `Transform::SurfaceNormal` — `n = (p_last − p0) × (p1 − p0)`.
 
-### 1.2 ANI (animation)
-
-Despite the name, animations are JSON files in `Assets/Anims/`, parsed by
-`Neuron/Anim.cpp` (`anim_LoadFromBuffer`). Two kinds exist:
-
-* **`frames`** — one logical object; each state names the PIE *level* to
-  display plus a transform. A mesh-swap (flip-book) animation.
-* **`trans`** — one `objects[]` entry per PIE level; each is a persistent
-  sub-object with its own per-frame transform track.
-
-```json
-{ "type": "frames", "model": "RunAnim.pie", "frames": 4, "frameRate": 10,
-  "states": [ { "frame": 0, "pos": [0,0,0],
-                "rotation": [0,0,0], "scale": [1000,1000,1000] }, ... ] }
-```
-
-Engine units (`Neuron/Anim.cpp`, `INT_SCALE = 1000`, `DEG_1 = 65536/360`):
-
-| ANI field  | Engine conversion                  | Real value           |
-|------------|------------------------------------|----------------------|
-| `pos`      | `pos / 1000`                       | world units          |
-| `rotation` | `rotation * DEG_1 / 1000` (bu)     | **degrees = val/1000**|
-| `scale`    | `scale` raw, `1000` = identity     | **factor = val/1000** |
-
-### 1.3 CMO (compiled mesh object)
+### 1.2 CMO (compiled mesh object — output)
 
 Binary mesh format from the Visual Studio 3D content pipeline, per
 [`cmodump.cpp`](https://raw.githubusercontent.com/wiki/Microsoft/DirectXMesh/cmodump.cpp).
@@ -95,10 +70,11 @@ animation clip. Strings are `UINT` character-count + UTF-16-LE characters
 
 ---
 
-## 2. PIE / ANI → glTF (`pie2gltf.py`)
+## 2. PIE → glTF (`pie2gltf.py`)
 
 Output is glTF 2.0. The scene is a root node with one child node per PIE
 level; each level node references a `mesh` with a single triangle `primitive`.
+This stage carries **geometry only** — no animation.
 
 ### 2.1 Geometry
 
@@ -111,42 +87,27 @@ per-polygon-vertex UVs, so shared points are split where those differ).
 | `LEVEL` *i*                      | a `mesh` (one primitive) + a `node` referencing it, child of the root node |
 | `POINTS` `x y z`                 | `POSITION` accessor (per unique vertex)            |
 | `POLYGONS` triangles/quads       | fan-triangulated into the `indices` accessor       |
-| derived per-polygon normal       | `NORMAL` accessor                                  |
 | `POLYGONS` `u v` (texture pixels)| `TEXCOORD_0` accessor — `u/texW`, `v/texH` (normalised; **no V flip** — glTF and PIE share an upper-left origin) |
 | `TEXTURE name w h`               | `material.pbrMetallicRoughness.baseColorTexture` → `texture` → `image` (`uri` = the DDS name) |
 | `CONNECTORS x y z`               | empty child `node` with `translation` = position and `extras.PIEConnector` |
 | `TYPE` flags, texture size, etc. | `extras` on the root node (`PIE_*` keys)           |
 | `BSP` tree                       | **dropped** (render-acceleration data; rebuildable)|
 
-All vertex/index data lives in the binary buffer (`model.bin`); accessors and
-buffer-views describe it.
+### 2.2 Normals
 
-### 2.2 Animation
-
-A PIE/ANI animation is rigid (whole-object transforms), which is exactly what
-glTF node-transform animation expresses, so no skeleton is fabricated in the
-interim — animation `channels` drive node `translation`/`rotation`/`scale`.
-
-| ANI                       | glTF                                                      |
-|---------------------------|-----------------------------------------------------------|
-| `frameRate`, `frames`     | sampler `input` accessor — key times = `frame/frameRate` seconds |
-| `frames`-type track       | drives the **root** node; each level node tagged `extras.CMOBone` = root |
-| `trans` object *i*        | drives level node *i*; that node tagged `extras.CMOBone` = itself |
-| `pos / 1000`              | `translation` channel (VEC3)                              |
-| `rotation / 1000` degrees | `rotation` channel — Euler XYZ converted to a **quaternion** (VEC4) |
-| `scale / 1000`            | `scale` channel (VEC3)                                    |
-| `frames`-type `frame`     | recorded as `extras.PIE_FrameLevels` on the root (see §4) |
-
-`CMOBone` is a tool-specific `extras` key naming the node that becomes the
-mesh's rigid bone downstream. It is the explicit, in-file contract between the
-two converters, and Blender preserves `extras` as object custom properties.
+PIE stores no normals. `pie2gltf` computes a flat per-polygon normal the same
+way the engine does (`Transform::SurfaceNormal`: `n = (p_last − p0) × (p1 − p0)`,
+normalised) and assigns it to every vertex of the polygon. Because a shared
+point then carries different normals on different polygons, the de-dup step
+splits it — the result is **faceted/flat shading**, matching the engine. Smooth
+shading, if wanted, is a recalculation done in the DCC tool after import.
 
 ---
 
 ## 3. glTF → CMO (`gltf2cmo.py`)
 
-All PIE levels become **sub-meshes of a single CMO mesh** (CMO sub-meshes each
-reference their own vertex/index buffer). A glTF primitive is already a flat
+All mesh nodes become **sub-meshes of a single CMO mesh** (each CMO sub-mesh
+references its own vertex/index buffer). A glTF primitive is already a flat
 per-vertex indexed triangle list, so it maps almost directly onto a CMO
 vertex/index buffer.
 
@@ -164,22 +125,40 @@ vertex/index buffer.
 
 A primitive with > 65535 vertices is rejected (CMO index buffers are 16-bit).
 
-### 3.2 Skeleton & animation (synthetic rigid skeleton)
+### 3.2 Normals
 
-CMO animation is skeletal, so each distinct `CMOBone` target becomes one CMO
-`Bone`, and every mesh is rigidly skinned to its bone (`SkinningVertex` with
-`boneIndex[0]` set, `boneWeight[0] = 1.0`).
+`NORMAL` values are read and written verbatim into `Vertex.Normal`
+(normalised defensively in case a hand-edited glTF drifted off unit length).
+If a primitive has **no** `NORMAL` attribute — possible after hand-editing —
+`gltf2cmo` recomputes one per vertex by accumulating adjacent face normals
+(`cross(p1−p0, p2−p0)`, glTF/CCW winding) and normalising. CMO stores normals
+in the mesh's bind/local space; the runtime rotates them by the bone
+transform, so no transform is applied here.
+
+### 3.3 Skeleton & animation (authored in the DCC tool)
+
+`pie2gltf` emits no rig. To get a skeletal CMO, rig the model in the DCC tool
+and annotate it so `gltf2cmo` can translate it. The contract is:
+
+* **`extras.CMOBone`** — on every mesh node, a string naming the node that is
+  the mesh's bone. (In Blender this is an object custom property; the glTF
+  exporter writes object custom properties into `extras`.)
+* The named bone node carries the **animation** — standard glTF
+  `translation` / `rotation` (quaternion) / `scale` channels.
+
+`gltf2cmo` then builds a synthetic **rigid** skeleton:
 
 | glTF                                      | CMO                                          |
 |-------------------------------------------|----------------------------------------------|
-| distinct `extras.CMOBone` names           | `Bone[]` (`ParentIndex = −1`, flat; bind/inv-bind/local = identity) |
-| mesh node → its `CMOBone`                 | `SkinningVertex` buffer, full weight to that bone |
+| distinct `extras.CMOBone` names           | `Bone[]` (`ParentIndex = −1`, flat; bind / inverse-bind / local = identity) |
+| mesh node → its `CMOBone`                 | `SkinningVertex` buffer, full weight (`1.0`) to that bone |
 | animation `channels` targeting a bone node| `Keyframe[]` — `Time` (seconds), `Transform` = `Scale·Rotation·Translation` (rotation rebuilt from the quaternion) |
 | animation time range                      | `Clip` `StartTime` / `EndTime`; `keys` = total keyframes across all bones |
-| no `CMOBone` anywhere                     | skeleton flag = 0; no skinning/bones/clips written |
+| no `CMOBone` on any mesh node             | skeleton flag = 0; CMO is geometry-only (no skinning/bones/clips) |
 
-If the glTF has no animation, the CMO is geometry-only (skeleton flag `0`, an
-empty skinning-buffer count, and the file ends after `MeshExtents`).
+Each mesh is rigidly skinned to one bone, so multiple sub-meshes can each ride
+their own bone — which is the intended use for hand-built rigs (e.g. a
+rotating turret as a child bone).
 
 ---
 
@@ -190,17 +169,16 @@ empty skinning-buffer count, and the file ends after `MeshExtents`).
   (glTF is right-handed, CMO/DirectX left-handed); polygon winding and the
   engine-derived normal direction are preserved as-is, so a model may appear
   mirrored in a right-handed viewer. This keeps the round-trip exact.
-* **`frames`-type animation** — CMO has no mesh-visibility track, so the
-  flip-book "show level *k* at frame *t*" behaviour cannot be reproduced. The
-  transform track is baked onto a single root bone and **all** level meshes are
-  emitted as sub-meshes (visible together). The original frame→level list is
-  preserved in the glTF as `extras.PIE_FrameLevels` for reference.
-* **BSP trees** are dropped — they are a legacy render-acceleration structure
-  derived from the polygons, not source data.
+* **No ANI input.** The `Assets/Anims/` JSON animation scripts are *not*
+  consumed; `pie2gltf` converts the model only. Animation is authored in the
+  DCC tool (§3.3).
+* **BSP trees** are dropped — a legacy render-acceleration structure derived
+  from the polygons, not source data.
 * **Texture animation** (`0x4000` polygons) — UVs are still converted; the
   scrolling-animation block itself is not represented and is dropped.
 * **Connectors** survive into the glTF as empty nodes but are not part of the
-  CMO format, so `gltf2cmo` ignores them.
+  CMO format, so `gltf2cmo` ignores them. They are useful anchors when hand-
+  rigging (e.g. a turret bone placed at a connector).
 * **DDS textures** — glTF nominally expects PNG/JPEG; the `.dds` filename is
   kept verbatim as the `image.uri` so the reference reaches the CMO. Blender
   imports the mesh but will not display the texture itself.
@@ -208,34 +186,36 @@ empty skinning-buffer count, and the file ends after `MeshExtents`).
   placeholder tangent `(1,0,0,1)` and opaque-white colour.
 * **CMO strings** are written as a `UINT` character count followed by
   UTF-16-LE characters with **no** null terminator, matching `cmodump.cpp`.
-* `gltf2cmo.py` targets the glTF subset emitted by `pie2gltf.py`; it is not a
-  general-purpose glTF importer.
+* `gltf2cmo.py` targets the glTF subset emitted by `pie2gltf.py` (extended
+  with the §3.3 rig annotations); it is not a general-purpose glTF importer.
 
 ---
 
 ## 5. Validation status
 
-* **Conversion coverage** — all 516 PIE assets and all 10 ANI scripts in
-  `Assets/` convert through `pie2gltf.py` → `gltf2cmo.py` without error.
+* **Conversion coverage** — all 516 PIE assets in `Assets/` convert through
+  `pie2gltf.py` → `gltf2cmo.py` without error.
 * **CMO layout** — every produced CMO re-parses cleanly against the
   `cmodump.cpp` read order with zero trailing/short bytes; spot-checked
-  positions, normals, UVs, materials and keyframe counts against the sources.
-* **Editor import** — Blender 4.0.2 imports the glTF output successfully:
-  meshes, sub-objects and animation actions all load. (The earlier ASCII-FBX
-  prototype failed here — Blender rejects ASCII FBX with
-  `ASCII FBX files are not supported`; its importer is binary-only. That is
-  why the pipeline uses glTF.)
+  positions, normals, UVs and materials against the sources.
+* **Skeleton path** — a hand-authored test rig (a mesh tagged `extras.CMOBone`
+  with a rotation animation on the bone node) converts to a CMO with the
+  expected bone, `SkinningVertex` buffer, and `Clip`; the keyframe matrices
+  match the source quaternions.
+* **Normal fallback** — a glTF primitive with the `NORMAL` attribute removed
+  converts, with `gltf2cmo` recomputing unit-length normals.
+* **Editor import** — Blender 4.0.2 imports the `pie2gltf` output (meshes,
+  sub-objects). glTF object custom properties survive an import/export round
+  trip, so the `CMOBone` annotation can be set in Blender.
 
 ## 6. Follow-ups
 
-1. **Round-trip importing.** `gltf2cmo.py` reads the glTF subset that
-   `pie2gltf.py` emits. Ingesting an arbitrary DCC-edited, re-exported glTF
-   would need a more tolerant reader: interleaved buffer views, sparse
-   accessors, multiple primitives per mesh, 8/16/32-bit index types, and a
-   fallback when `extras.CMOBone` is absent (e.g. infer bones from glTF
-   `skins`). Blender does preserve `extras` as custom properties, so the
-   annotation itself survives an edit round-trip.
-2. **`frames`-type flip-book animation** has no CMO representation (see §4);
-   only a different runtime model format could carry it.
-3. **Texture format** — if the CMO consumer needs in-tool texture preview,
-   convert the referenced `.dds` pages to PNG and update the `image.uri`.
+1. **General glTF import.** `gltf2cmo.py` reads the glTF subset emitted by
+   `pie2gltf.py` plus the §3.3 rig annotations. An arbitrary DCC-exported glTF
+   may use interleaved buffer views, sparse accessors, multiple primitives per
+   mesh, or a real `skin` with `JOINTS_0`/`WEIGHTS_0` instead of the
+   `extras.CMOBone` convention — supporting those would broaden the importer.
+2. **Texture animation** — the dropped `0x4000` scrolling effect could be
+   carried as a `KHR_texture_transform` animation in glTF.
+3. **Texture format** — convert the referenced `.dds` pages to PNG and update
+   `image.uri` if in-tool texture preview is needed.

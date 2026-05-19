@@ -1,22 +1,20 @@
 #!/usr/bin/env python3
-"""Convert a PIE model (and an optional ANI animation) to a glTF 2.0 file.
+"""Convert a PIE model to a glTF 2.0 file.
 
 PIE is the Interstellar Outpost / Warzone-lineage 3D model format parsed by
-``Neuron/Imdload.cpp``. ANI files are the JSON animation scripts in
-``Assets/Anims/`` parsed by ``Neuron/Anim.cpp`` (``anim_LoadFromBuffer``).
+``Neuron/Imdload.cpp``.
 
 Output is a glTF 2.0 file (``.gltf`` JSON) plus a side-car binary buffer
 (``.bin``). glTF imports natively into Blender and other DCC tools, so the
-intermediate is genuinely editable; see FORMAT_MAPPING.md for the full
-field-by-field mapping rationale.
+result is editable; rig/animation work is done there and converted onward by
+``gltf2cmo.py``. See FORMAT_MAPPING.md for the full mapping rationale.
 
 Usage:
-    python pie2gltf.py model.pie [animation.json] [-o out.gltf]
+    python pie2gltf.py model.pie [-o out.gltf]
 """
 
 import argparse
 import json
-import math
 import os
 import struct
 import sys
@@ -26,13 +24,8 @@ IV_IMD_XTEX = 0x00000200       # model header: a texture page is referenced
 POLY_TEX = 0x00000200          # polygon has per-vertex texture coordinates
 POLY_TEXANIM = 0x00004000      # polygon carries a texture-animation block
 
-# ANI engine constants (Neuron/maxpidef.h, Neuron/Anim.cpp). Rotation reduces
-# to (ANI value / 1000) degrees; scale and position both divide by 1000.
-INT_SCALE = 1000.0
-
 # glTF enum constants.
 GLTF_FLOAT = 5126
-GLTF_USHORT = 5123
 GLTF_UINT = 5125
 ARRAY_BUFFER = 34962
 ELEMENT_ARRAY_BUFFER = 34963
@@ -162,64 +155,6 @@ def parse_pie(path):
 
 
 # ==========================================================================
-# ANI parsing
-# ==========================================================================
-
-class AniTrack:
-    def __init__(self, name):
-        self.name = name
-        self.frames = []   # list of dicts: frame, pos, rot, scale
-
-
-class AniData:
-    def __init__(self):
-        self.kind = "none"
-        self.model = ""
-        self.frame_count = 0
-        self.frame_rate = 1
-        self.tracks = []
-        self.frame_levels = []
-
-
-def _read_states(states):
-    frames = []
-    for state in states:
-        frames.append({
-            "frame": int(state["frame"]),
-            "pos": [int(v) for v in state["pos"]],
-            "rot": [int(v) for v in state["rotation"]],
-            "scale": [int(v) for v in state["scale"]],
-        })
-    return frames
-
-
-def parse_ani(path):
-    with open(path, "r", encoding="utf-8") as handle:
-        root = json.load(handle)
-
-    ani = AniData()
-    ani.kind = root["type"]
-    ani.model = root.get("model", "")
-    ani.frame_count = int(root["frames"])
-    ani.frame_rate = max(1, int(root["frameRate"]))
-
-    if ani.kind == "frames":
-        track = AniTrack(ani.model or "object")
-        track.frames = _read_states(root["states"])
-        ani.tracks.append(track)
-        ani.frame_levels = [f["frame"] for f in track.frames]
-    elif ani.kind == "trans":
-        for obj in root["objects"]:
-            track = AniTrack(obj.get("name", "object%d" % obj.get("index", 0)))
-            track.frames = _read_states(obj["states"])
-            ani.tracks.append(track)
-    else:
-        raise ValueError("%s: unknown ANI type %r" % (path, ani.kind))
-
-    return ani
-
-
-# ==========================================================================
 # Geometry helpers
 # ==========================================================================
 
@@ -289,25 +224,6 @@ def build_level_mesh(level, texture):
 # glTF assembly
 # ==========================================================================
 
-def euler_xyz_to_quat(rx_deg, ry_deg, rz_deg):
-    """Euler XYZ degrees -> quaternion (x, y, z, w), applying X then Y then Z."""
-    rx, ry, rz = (math.radians(rx_deg) / 2.0, math.radians(ry_deg) / 2.0,
-                  math.radians(rz_deg) / 2.0)
-
-    def mul(a, b):
-        ax, ay, az, aw = a
-        bx, by, bz, bw = b
-        return (aw * bx + ax * bw + ay * bz - az * by,
-                aw * by - ax * bz + ay * bw + az * bx,
-                aw * bz + ax * by - ay * bx + az * bw,
-                aw * bw - ax * bx - ay * by - az * bz)
-
-    qx = (math.sin(rx), 0.0, 0.0, math.cos(rx))
-    qy = (0.0, math.sin(ry), 0.0, math.cos(ry))
-    qz = (0.0, 0.0, math.sin(rz), math.cos(rz))
-    return mul(mul(qz, qy), qx)
-
-
 class GltfBuilder:
     """Accumulates the binary buffer and the accessor/bufferView tables."""
 
@@ -330,8 +246,7 @@ class GltfBuilder:
     def accessor(self, component_type, type_name, rows, target,
                  minmax=False):
         ncomp = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[type_name]
-        fmt = {GLTF_FLOAT: "f", GLTF_UINT: "I", GLTF_USHORT: "H"}[
-            component_type]
+        fmt = {GLTF_FLOAT: "f", GLTF_UINT: "I"}[component_type]
         flat = []
         if ncomp == 1:
             flat = list(rows)
@@ -354,45 +269,8 @@ class GltfBuilder:
         return len(self.accessors) - 1
 
 
-def build_animation(builder, ani, node_index_by_track):
-    samplers = []
-    channels = []
-    for track, node_index in zip(ani.tracks, node_index_by_track):
-        times = [_f32(i / ani.frame_rate) for i in range(len(track.frames))]
-        translations = [(f["pos"][0] / INT_SCALE, f["pos"][1] / INT_SCALE,
-                         f["pos"][2] / INT_SCALE) for f in track.frames]
-        rotations = [euler_xyz_to_quat(f["rot"][0] / INT_SCALE,
-                                       f["rot"][1] / INT_SCALE,
-                                       f["rot"][2] / INT_SCALE)
-                     for f in track.frames]
-        scales = [(f["scale"][0] / INT_SCALE, f["scale"][1] / INT_SCALE,
-                   f["scale"][2] / INT_SCALE) for f in track.frames]
-
-        time_acc = builder.accessor(GLTF_FLOAT, "SCALAR", times, None,
-                                    minmax=True)
-        t_acc = builder.accessor(GLTF_FLOAT, "VEC3", translations, None)
-        r_acc = builder.accessor(GLTF_FLOAT, "VEC4", rotations, None)
-        s_acc = builder.accessor(GLTF_FLOAT, "VEC3", scales, None)
-
-        base = len(samplers)
-        samplers.append({"input": time_acc, "output": t_acc,
-                         "interpolation": "LINEAR"})
-        samplers.append({"input": time_acc, "output": r_acc,
-                         "interpolation": "LINEAR"})
-        samplers.append({"input": time_acc, "output": s_acc,
-                         "interpolation": "LINEAR"})
-        for offset, path in ((0, "translation"), (1, "rotation"),
-                             (2, "scale")):
-            channels.append({"sampler": base + offset,
-                             "target": {"node": node_index, "path": path}})
-
-    return {"name": ani.model or "Take", "samplers": samplers,
-            "channels": channels}
-
-
-def build_gltf(model, ani, model_name, bin_uri):
+def build_gltf(model, model_name, bin_uri):
     builder = GltfBuilder()
-    ani_kind = ani.kind if ani else "none"
 
     # --- meshes ---------------------------------------------------------
     meshes = []
@@ -444,12 +322,8 @@ def build_gltf(model, ani, model_name, bin_uri):
 
     level_indices = []
     for i, _level in enumerate(model.levels):
-        node = {"name": "%s_L%d" % (model_name, i), "mesh": i}
-        if ani_kind == "trans":
-            node["extras"] = {"CMOBone": node["name"]}
-        elif ani_kind == "frames":
-            node["extras"] = {"CMOBone": model_name}
-        level_indices.append(add_node(node))
+        level_indices.append(add_node({"name": "%s_L%d" % (model_name, i),
+                                       "mesh": i}))
 
     for level_node, level in zip(level_indices, model.levels):
         connector_children = []
@@ -464,31 +338,13 @@ def build_gltf(model, ani, model_name, bin_uri):
             nodes[level_node]["children"] = connector_children
 
     nodes[root_index]["children"] = level_indices
-
-    meta = {"PIE_Version": model.version,
-            "PIE_TypeFlags": "0x%X" % model.type_flags,
-            "PIE_LevelCount": len(model.levels), "ANI_Type": ani_kind}
+    nodes[root_index]["extras"] = {
+        "PIE_Version": model.version,
+        "PIE_TypeFlags": "0x%X" % model.type_flags,
+        "PIE_LevelCount": len(model.levels),
+    }
     if model.texture:
-        meta["PIE_Texture"] = "%s %d %d" % model.texture
-    if ani:
-        meta["ANI_FrameRate"] = ani.frame_rate
-        meta["ANI_Frames"] = ani.frame_count
-        if ani.frame_levels:
-            meta["PIE_FrameLevels"] = ",".join(str(v)
-                                               for v in ani.frame_levels)
-    nodes[root_index]["extras"] = meta
-
-    # --- animation ------------------------------------------------------
-    animations = []
-    if ani:
-        if ani.kind == "trans":
-            if len(ani.tracks) > len(level_indices):
-                raise ValueError("ANI has %d objects but PIE has %d levels"
-                                  % (len(ani.tracks), len(model.levels)))
-            targets = level_indices[:len(ani.tracks)]
-        else:
-            targets = [root_index]
-        animations.append(build_animation(builder, ani, targets))
+        nodes[root_index]["extras"]["PIE_Texture"] = "%s %d %d" % model.texture
 
     # --- document -------------------------------------------------------
     gltf = {
@@ -507,8 +363,6 @@ def build_gltf(model, ani, model_name, bin_uri):
         gltf["images"] = images
         gltf["textures"] = textures
         gltf["samplers"] = samplers
-    if animations:
-        gltf["animations"] = animations
 
     return gltf, bytes(builder.blob)
 
@@ -519,22 +373,18 @@ def build_gltf(model, ani, model_name, bin_uri):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Convert a PIE model (+ optional ANI) to glTF 2.0.")
+        description="Convert a PIE model to glTF 2.0.")
     parser.add_argument("pie", help="input .pie model file")
-    parser.add_argument("ani", nargs="?",
-                        help="optional .json animation script")
     parser.add_argument("-o", "--output", help="output .gltf path")
     args = parser.parse_args(argv)
 
     model = parse_pie(args.pie)
-    ani = parse_ani(args.ani) if args.ani else None
 
     model_name = os.path.splitext(os.path.basename(args.pie))[0]
     output = args.output or (os.path.splitext(args.pie)[0] + ".gltf")
     bin_path = os.path.splitext(output)[0] + ".bin"
 
-    gltf, blob = build_gltf(model, ani, model_name,
-                            os.path.basename(bin_path))
+    gltf, blob = build_gltf(model, model_name, os.path.basename(bin_path))
 
     with open(bin_path, "wb") as handle:
         handle.write(blob)
@@ -542,9 +392,8 @@ def main(argv=None):
         json.dump(gltf, handle, indent=2)
         handle.write("\n")
 
-    print("pie2gltf: wrote %s + %s (%d level(s)%s)" % (
-        output, os.path.basename(bin_path), len(model.levels),
-        ", %s animation" % ani.kind if ani else ""))
+    print("pie2gltf: wrote %s + %s (%d level(s))" % (
+        output, os.path.basename(bin_path), len(model.levels)))
     return 0
 
 
