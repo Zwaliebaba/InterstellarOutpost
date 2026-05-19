@@ -66,6 +66,12 @@
     <FxCompile Include="Shaders\Terrain_PS.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
+    <FxCompile Include="Shaders\CMO_VS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\CMO_PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">
@@ -171,6 +177,9 @@
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="CMOModel.cpp">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="CMORenderer.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="Piedraw.cpp">
@@ -604,6 +613,9 @@
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="CMOModel.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="CMORenderer.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="Camera.h">
