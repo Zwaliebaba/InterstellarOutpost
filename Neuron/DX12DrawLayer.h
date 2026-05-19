@@ -173,6 +173,13 @@ namespace DX12DrawLayer
   void SetWorldProjection(float perspX, float perspY, float centreX, float centreY, float farZ);
 
   /*
+   * The row-major world projection matrix most recently built by
+   * SetWorldProjection (16 floats). Lets the world camera mirror the
+   * projection submitted to the GPU.
+   */
+  const float* GetWorldProjectionMatrix();
+
+  /*
    * Submit world geometry as a triangle list (vertexCount a multiple of 3).
    * `modelView` is a row-major 4x4 (the Transform stack matrix at draw time);
    * `pageId` selects a texture page (SetTexturePage). A page that is not

@@ -32,6 +32,7 @@
 #include "RayCast.h"
 #include "Renderer.h"// New unified rendering API
 #include "DX12DrawLayer.h"
+#include "Camera.h"
 #include "Scores.h"
 #include "TextDraw.h"
 #include "Texture.h"
@@ -573,6 +574,16 @@ void drawTiles(iView *camera, iView *player)
                                     static_cast<float>(rendSurface.xcentre),
                                     static_cast<float>(rendSurface.ycentre),
                                     farZ);
+
+  // Publish this frame's world view + projection into the shared camera so
+  // native-DX12 meshes can render in the same scene as PIE/terrain.
+  {
+    Camera& worldCam = GetWorldCamera();
+    worldCam.SetViewMatrix(XMLoadFloat4x4(&g_terrainModelView));
+    XMFLOAT4X4 worldProj;
+    memcpy(&worldProj, DX12DrawLayer::GetWorldProjectionMatrix(), sizeof(worldProj));
+    worldCam.SetProjectionMatrix(XMLoadFloat4x4(&worldProj));
+  }
 
   /* ---------------------------------------------------------------- */
   /* Rotate and project all the tiles within the grid                 */

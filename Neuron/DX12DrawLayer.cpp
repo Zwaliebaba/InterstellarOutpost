@@ -800,6 +800,11 @@ void DX12DrawLayer::SetWorldProjection(float perspX, float perspY, float centreX
   m[14] = -nearZ * farClip / zRange;
 }
 
+const float* DX12DrawLayer::GetWorldProjectionMatrix()
+{
+  return g_worldProjection;
+}
+
 void DX12DrawLayer::SetScissor(int left, int top, int right, int bottom)
 {
   g_scissorRect.left   = static_cast<LONG>(left < 0 ? 0 : left);

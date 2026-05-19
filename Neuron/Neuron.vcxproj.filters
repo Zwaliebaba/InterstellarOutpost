@@ -284,6 +284,9 @@
     <ClCompile Include="Renderer.cpp">
       <Filter>Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Camera.cpp">
+      <Filter>Transform</Filter>
+    </ClCompile>
     <ClCompile Include="Transform.cpp">
       <Filter>Transform</Filter>
     </ClCompile>
@@ -593,6 +596,9 @@
     </ClInclude>
     <ClInclude Include="VertexTypes.h">
       <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Camera.h">
+      <Filter>Transform</Filter>
     </ClInclude>
     <ClInclude Include="Transform.h">
       <Filter>Transform</Filter>
