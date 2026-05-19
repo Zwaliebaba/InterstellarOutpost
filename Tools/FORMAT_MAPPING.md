@@ -194,3 +194,37 @@ empty skinning-buffer count, and the file ends after `MeshExtents`).
   UTF-16-LE characters with **no** null terminator, matching `cmodump.cpp`.
 * `fbx2cmo.py` targets the FBX subset emitted by `pie2fbx.py`; it is not a
   general-purpose FBX importer.
+
+---
+
+## 5. Validation status
+
+* **Conversion coverage** — all 516 PIE assets and all 10 ANI scripts in
+  `Assets/` convert through `pie2fbx.py` → `fbx2cmo.py` without error.
+* **CMO layout** — every produced CMO re-parses cleanly against the
+  `cmodump.cpp` read order with zero trailing/short bytes.
+* **FBX integrity** — output is internally consistent: every `Connections`
+  id resolves to a real object, all `PolygonVertexIndex` values are in range,
+  normal/UV layer element counts match the polygon-vertex count, and the
+  `Definitions` count matches the object count.
+* **Editor import — FAILS.** Blender 4.0.2 rejects the output with
+  `ASCII FBX files are not supported`. Blender's `io_scene_fbx` importer
+  only accepts **binary** FBX. The ASCII FBX written here is editable in a
+  *text* editor and by the Autodesk FBX SDK, but **not** in Blender.
+
+## 6. Follow-ups
+
+1. **Editor (Blender) editability.** To make the interim openable in Blender,
+   either (a) add a binary-FBX writer to `pie2fbx.py` and a binary-FBX reader
+   to `fbx2cmo.py`, or (b) switch the interim to glTF 2.0 — Blender imports it
+   natively, `.gltf` is JSON (text, diff-able), and glTF node animation +
+   skinning map onto CMO exactly as the FBX path does. A text-only bridge
+   (Autodesk FBX Converter / FBX SDK ASCII→binary) also works without code
+   changes.
+2. **Round-trip importing.** `fbx2cmo.py` only reads the FBX subset that
+   `pie2fbx.py` emits. Consuming a DCC-edited, re-exported FBX needs a more
+   tolerant reader: arbitrary layer mapping/reference modes, smoothing data,
+   pre-triangulated meshes, and a fallback when the `CMOBone` custom property
+   is absent (e.g. infer bones from the FBX skin/cluster deformers).
+3. **`frames`-type flip-book animation** has no CMO representation (see §4);
+   only a different runtime model format could carry it.
