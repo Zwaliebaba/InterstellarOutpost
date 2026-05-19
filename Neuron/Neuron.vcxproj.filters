@@ -170,6 +170,9 @@
     <ClCompile Include="PieClip.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
+    <ClCompile Include="CMOModel.cpp">
+      <Filter>ivis02</Filter>
+    </ClCompile>
     <ClCompile Include="Piedraw.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -596,6 +599,12 @@
     </ClInclude>
     <ClInclude Include="VertexTypes.h">
       <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="CMOFormat.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="CMOModel.h">
+      <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="Camera.h">
       <Filter>Transform</Filter>

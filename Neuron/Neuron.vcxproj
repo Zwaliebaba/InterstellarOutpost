@@ -38,6 +38,7 @@
     <ClCompile Include="Bug.cpp" />
     <ClCompile Include="Button.cpp" />
     <ClCompile Include="Camera.cpp" />
+    <ClCompile Include="CMOModel.cpp" />
     <ClCompile Include="CodePrint.cpp" />
     <ClCompile Include="DescriptorHeap.cpp" />
     <ClCompile Include="DX12DrawLayer.cpp" />
@@ -147,6 +148,8 @@
     <ClInclude Include="bug.h" />
     <ClInclude Include="Button.h" />
     <ClInclude Include="Camera.h" />
+    <ClInclude Include="CMOFormat.h" />
+    <ClInclude Include="CMOModel.h" />
     <ClInclude Include="CodePrint.h" />
     <ClInclude Include="Color.h" />
     <ClInclude Include="d3dx12.h" />
