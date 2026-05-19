@@ -334,6 +334,8 @@ struct CMO::GpuModel::Impl
     XMFLOAT4                 matDiffuse;
     XMFLOAT4                 matAmbient;
     XMFLOAT4                 matEmissive;
+    D3D12_VERTEX_BUFFER_VIEW skinVbv;    // slot 1 for skinned draws; zeroed otherwise
+    UINT                     boneCount;  // 0 for static draws
   };
 
   std::vector<com_ptr<ID3D12Resource>> buffers; // keeps VB/IB resources alive
@@ -401,6 +403,28 @@ std::unique_ptr<CMO::GpuModel> CMO::GpuModel::Create(const std::wstring& path)
       ibCounts.push_back(static_cast<UINT>(ib.size()));
     }
 
+    // Upload this mesh's skinning vertex buffers (parallel to the vertex
+    // buffers above). Empty for an unskinned mesh.
+    std::vector<D3D12_VERTEX_BUFFER_VIEW> skinVbViews;
+    skinVbViews.reserve(mesh.skinningBuffers.size());
+    for (const std::vector<SkinningVertex>& sb : mesh.skinningBuffers)
+    {
+      D3D12_VERTEX_BUFFER_VIEW view = {};
+      if (!sb.empty())
+      {
+        const size_t bytes = sb.size() * sizeof(SkinningVertex);
+        com_ptr<ID3D12Resource> res =
+          UploadDefaultBuffer(sb.data(), bytes, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
+        if (!res)
+          return nullptr;
+        view.BufferLocation = res->GetGPUVirtualAddress();
+        view.SizeInBytes = static_cast<UINT>(bytes);
+        view.StrideInBytes = sizeof(SkinningVertex);
+        impl.buffers.push_back(std::move(res));
+      }
+      skinVbViews.push_back(view);
+    }
+
     // One draw per submesh that references valid buffers.
     for (const SubMesh& sub : mesh.submeshes)
     {
@@ -427,6 +451,15 @@ std::unique_ptr<CMO::GpuModel> CMO::GpuModel::Create(const std::wstring& path)
       draw.matDiffuse = mat.diffuse;
       draw.matAmbient = mat.ambient;
       draw.matEmissive = mat.emissive;
+
+      // Skinned mesh with a parallel skinning buffer: keep its VBV and bone
+      // count so Render can switch to the skinned PSO.
+      if (mesh.skinned && sub.vertexBufferIndex < skinVbViews.size() &&
+          skinVbViews[sub.vertexBufferIndex].SizeInBytes > 0)
+      {
+        draw.skinVbv = skinVbViews[sub.vertexBufferIndex];
+        draw.boneCount = static_cast<UINT>(mesh.bones.size());
+      }
 
       impl.draws.push_back(draw);
     }
