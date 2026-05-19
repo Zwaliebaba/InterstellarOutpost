@@ -22,6 +22,7 @@
 // Shader bytecode, generated from Neuron/Shaders/*.hlsl by the FxCompile build
 // step into Neuron/CompiledShaders/.
 #include "CompiledShaders/CMO_VS.h"
+#include "CompiledShaders/CMO_VS_Skinned.h"
 #include "CompiledShaders/CMO_PS.h"
 
 #include <cstring>
@@ -54,10 +55,28 @@ namespace
     {"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, 40, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
   };
 
+  // Skinned variant: the static layout above on slot 0 plus the parallel
+  // CMO::SkinningVertex (32-byte stride) on slot 1, supplying the per-vertex
+  // bone indices and weights consumed by CMO_VS_Skinned.
+  const D3D12_INPUT_ELEMENT_DESC kCmoSkinnedInputLayout[] = {
+    {"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+    {"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+    {"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, 40, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+    {"BLENDINDICES", 0, DXGI_FORMAT_R32G32B32A32_UINT, 1, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+    {"BLENDWEIGHT", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 16, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+  };
+
   constexpr UINT kMaxFrames = 3; // >= Core's back-buffer count
   constexpr UINT kConstantSlotBytes = 256;
   constexpr UINT kConstantsPerFrame = 512;
   constexpr UINT kConstantRingBytes = kConstantSlotBytes * kConstantsPerFrame;
+
+  // Bone palette: one matrix per bone, capped to kMaxBones (must match
+  // CMO_MAX_BONES in CMO_VS_Skinned.hlsl). Each slot is one palette upload.
+  constexpr UINT kMaxBones = 96;
+  constexpr UINT kPaletteSlotBytes = kMaxBones * 64;   // 6144 bytes, 256-aligned
+  constexpr UINT kPalettesPerFrame = 64;
+  constexpr UINT kPaletteRingBytes = kPaletteSlotBytes * kPalettesPerFrame;
 
   // One frame's constant ring: an upload buffer written by Render and read by
   // the GPU; reset when that frame index next comes round.
@@ -71,6 +90,9 @@ namespace
   std::unique_ptr<RootSignature> g_rootSig;
   std::unique_ptr<GraphicsPSO>   g_pso;
   FrameRing                      g_rings[kMaxFrames];
+  std::unique_ptr<RootSignature> g_skinnedRootSig;
+  std::unique_ptr<GraphicsPSO>   g_skinnedPso;
+  FrameRing                      g_paletteRings[kMaxFrames];
   com_ptr<ID3D12CommandAllocator>    g_uploadAllocator;
   com_ptr<ID3D12GraphicsCommandList> g_uploadList;
   bool g_ready = false;
@@ -134,6 +156,53 @@ namespace
     check_hresult(g_uploadList->Close());
   }
 
+  void CreateSkinnedRootSignature()
+  {
+    // b0: per-object constants (same layout as the static path).
+    // b1: bone palette, used only by the vertex shader.
+    g_skinnedRootSig = std::make_unique<RootSignature>();
+    g_skinnedRootSig->Reset(2, 0);
+    (*g_skinnedRootSig)[0].InitAsConstantBuffer(0);
+    (*g_skinnedRootSig)[1].InitAsConstantBuffer(1, D3D12_SHADER_VISIBILITY_VERTEX);
+    g_skinnedRootSig->Finalize(L"CMO Skinned Root Signature",
+                               D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
+  }
+
+  void CreateSkinnedPipelineState()
+  {
+    const D3D12_INPUT_LAYOUT_DESC inputLayout = {kCmoSkinnedInputLayout, _countof(kCmoSkinnedInputLayout)};
+
+    g_skinnedPso = std::make_unique<GraphicsPSO>(L"CMO Skinned Opaque PSO");
+    g_skinnedPso->SetRootSignature(*g_skinnedRootSig);
+    g_skinnedPso->SetVertexShader(g_CMO_VS_Skinned, sizeof(g_CMO_VS_Skinned));
+    g_skinnedPso->SetPixelShader(g_CMO_PS, sizeof(g_CMO_PS));
+    g_skinnedPso->SetInputLayout(&inputLayout);
+    g_skinnedPso->SetBlendState(BlendDisable);
+    g_skinnedPso->SetRasterizerState(RasterizerTwoSided);
+    g_skinnedPso->SetDepthStencilState(DepthStateReadWrite);
+    g_skinnedPso->SetSampleMask(UINT_MAX);
+    g_skinnedPso->SetPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE);
+    g_skinnedPso->SetRenderTargetFormat(Core::GetBackBufferFormat(), Core::GetDepthBufferFormat());
+    g_skinnedPso->Finalize();
+  }
+
+  void CreatePaletteRings()
+  {
+    auto* device = Core::GetD3DDevice();
+    const CD3DX12_HEAP_PROPERTIES uploadHeap(D3D12_HEAP_TYPE_UPLOAD);
+    const CD3DX12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Buffer(kPaletteRingBytes);
+    const CD3DX12_RANGE noRead(0, 0);
+
+    for (FrameRing& ring : g_paletteRings)
+    {
+      check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &desc,
+                                                    D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                                    IID_PPV_ARGS(ring.buffer.put())));
+      check_hresult(ring.buffer->Map(0, &noRead, reinterpret_cast<void**>(&ring.data)));
+      ring.offset = 0;
+    }
+  }
+
   bool EnsureInitialized()
   {
     if (g_ready)
@@ -144,6 +213,9 @@ namespace
     CreateRootSignature();
     CreatePipelineState();
     CreateConstantRings();
+    CreateSkinnedRootSignature();
+    CreateSkinnedPipelineState();
+    CreatePaletteRings();
     CreateUploadContext();
 
     g_ready = true;
@@ -203,6 +275,7 @@ namespace
     if (frame != g_lastFrameIndex)
     {
       g_rings[frame].offset = 0;
+      g_paletteRings[frame].offset = 0;
       g_lastFrameIndex = frame;
     }
     return frame;
@@ -218,6 +291,33 @@ namespace
     std::memcpy(ring.data + ring.offset, &cb, sizeof(cb));
     const D3D12_GPU_VIRTUAL_ADDRESS addr = ring.buffer->GetGPUVirtualAddress() + ring.offset;
     ring.offset += kConstantSlotBytes;
+    return addr;
+  }
+
+  // Append one bone palette upload to the frame's palette ring. `bones` is a
+  // row-major XMFLOAT4X4 array of length `count` (clamped to kMaxBones); any
+  // trailing slots up to kMaxBones are filled with identity. Returns the GPU
+  // address, or 0 if the ring is exhausted this frame.
+  [[maybe_unused]] D3D12_GPU_VIRTUAL_ADDRESS WritePalette(UINT frame, const DirectX::XMFLOAT4X4* bones, UINT count)
+  {
+    FrameRing& ring = g_paletteRings[frame];
+    if (ring.offset + kPaletteSlotBytes > kPaletteRingBytes)
+      return 0;
+
+    uint8_t* dst = ring.data + ring.offset;
+    const UINT used = count < kMaxBones ? count : kMaxBones;
+    std::memcpy(dst, bones, static_cast<size_t>(used) * sizeof(DirectX::XMFLOAT4X4));
+    if (used < kMaxBones)
+    {
+      DirectX::XMFLOAT4X4 identity;
+      DirectX::XMStoreFloat4x4(&identity, DirectX::XMMatrixIdentity());
+      DirectX::XMFLOAT4X4* slot = reinterpret_cast<DirectX::XMFLOAT4X4*>(dst) + used;
+      for (UINT i = used; i < kMaxBones; ++i, ++slot)
+        *slot = identity;
+    }
+
+    const D3D12_GPU_VIRTUAL_ADDRESS addr = ring.buffer->GetGPUVirtualAddress() + ring.offset;
+    ring.offset += kPaletteSlotBytes;
     return addr;
   }
 }
@@ -402,8 +502,18 @@ void CMO::ShutdownRenderer()
     ring.offset = 0;
     ring.buffer = nullptr;
   }
+  for (FrameRing& ring : g_paletteRings)
+  {
+    if (ring.buffer && ring.data)
+      ring.buffer->Unmap(0, nullptr);
+    ring.data = nullptr;
+    ring.offset = 0;
+    ring.buffer = nullptr;
+  }
   g_uploadList = nullptr;
   g_uploadAllocator = nullptr;
+  g_skinnedPso.reset();
+  g_skinnedRootSig.reset();
   g_pso.reset();
   g_rootSig.reset();
   g_lastFrameIndex = 0xffffffffu;
