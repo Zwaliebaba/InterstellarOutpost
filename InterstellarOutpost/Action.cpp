@@ -392,7 +392,7 @@ bool actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, uint16_t
     /* get target distance */
     FRACT fR = sqrt(dx * dx + dy * dy);
 
-    targetPitch = static_cast<int32_t>((RAD_TO_DEG(atan2(dz, fR))));
+    targetPitch = static_cast<int32_t>(Math::RadToDeg(static_cast<float>(atan2(dz, fR))));
     if (tPitch > 180)
       tPitch -= 360;
 

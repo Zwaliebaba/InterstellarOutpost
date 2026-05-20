@@ -45,7 +45,7 @@ uint32_t getBisectingDirectionAway(uint32_t angleA, uint32_t angleB)
   yVec = Math::CosDeg(angleA) + Math::CosDeg(angleB);
 
   /* Get the angle between them */
-  angle = RAD_TO_DEG(atan2(xVec,yVec));
+  angle = Math::RadToDeg(atan2(xVec,yVec));
   angle += 360;
   /* Get it as an integer */
   retVal = (MAKEINT(angle)) % 360;

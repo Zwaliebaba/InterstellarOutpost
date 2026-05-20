@@ -598,7 +598,7 @@ void missionFlyTransportersIn(int32_t iPlayer, bool bTrackTransporter)
         fR = static_cast<FRACT_D>(atan2(iDx, iDy));
         if (fR < 0.0)
           fR += static_cast<FRACT_D>(2 * PI);
-        psTransporter->direction = static_cast<uint16_t>((RAD_TO_DEG(fR)));
+        psTransporter->direction = static_cast<uint16_t>(Math::RadToDeg(fR));
 
         // Camera track requested and it's the selected player.
         if ((bTrackTransporter == true) && (iPlayer == static_cast<int32_t>(selectedPlayer)))

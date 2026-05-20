@@ -883,7 +883,7 @@ int32_t getGroupAverageTrackAngle(uint32_t groupNumber, bool bCheckOnScreen)
   if (droidCount)
   {
     retVal = (averageAngle / droidCount);
-    averageAngleFloat = RAD_TO_DEG(atan2(xTotal,yTotal));
+    averageAngleFloat = Math::RadToDeg(atan2(xTotal,yTotal));
   }
   else
     retVal = 0;
@@ -918,7 +918,7 @@ int32_t getAverageTrackAngle(bool bCheckOnScreen)
       }
   if (droidCount)
   {
-    averageAngleFloat = static_cast<float>(RAD_TO_DEG(atan2(xTotal,yTotal)));
+    averageAngleFloat = Math::RadToDeg(static_cast<float>(atan2(xTotal,yTotal)));
   }
   else
     averageAngleFloat = 0;
