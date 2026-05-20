@@ -10,6 +10,8 @@
 #include "piedef.h"
 #include "pieTypes.h"
 
+#include <DirectXMath.h>
+
 /* All the effect groups */
 using EFFECT_GROUP = enum
 {
@@ -179,8 +181,8 @@ struct EFFECT
   uint16_t size;			// Size in terms of percent of original imd.
   uint8_t baseScale;		// if scaled, what's bottom line?
   uint8_t specific;		// how many times has it bounced?
-  PIEVECTORF position;		// world coordinates of the effect - floats on the PC.
-  PIEVECTORF velocity;		// movement values per update
+  DirectX::XMFLOAT3 position;		// world coordinates of the effect - floats on the PC.
+  DirectX::XMFLOAT3 velocity;		// movement values per update
   iVector rotation;		// current rotation - only for gravitons
   iVector spin;			// rotation info for spinning things.
   uint32_t birthTime;		// what time was it introduced into the world?
