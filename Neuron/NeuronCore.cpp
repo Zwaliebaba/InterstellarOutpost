@@ -4,7 +4,7 @@ void CoreEngine::Startup()
 {
   winrt::init_apartment();
 
-  if (!XMVerifyCPUSupport())
+  if (!DirectX::XMVerifyCPUSupport())
     Fatal(L"CPU does not support the right technology");
 
   Timer::Core::Startup();

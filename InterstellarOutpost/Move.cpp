@@ -2503,8 +2503,6 @@ if(psDroid == driveGetDriven())	printf("%d ",speed);
 if(psDroid == driveGetDriven())	printf("%d ",speed);
 #endif
 
-  //	moveUpdateDroidDirection( psDroid, &speed, direction, TRACKED_SPIN_ANGLE,
-  //				TRACKED_SPIN_SPEED, TRACKED_TURN_SPEED, &iDroidDir, &fSpeed );
   moveUpdateDroidDirection(psDroid, &speed, direction, TRACKED_SPIN_ANGLE, spinSpeed, turnSpeed, &iDroidDir, &fSpeed);
 
 #ifdef DEBUG_DRIVE_SPEED
