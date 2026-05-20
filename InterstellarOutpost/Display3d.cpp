@@ -1427,7 +1427,7 @@ void renderFeature(FEATURE *psFeature)
       // If the .cmo is missing CMO::GetOrLoadModel returns nullptr and
       // logs once; we skip the draw rather than falling back to the IMD
       // path so the missing asset is visible (and bisectable) at runtime.
-      CMO::GpuModel* model = CMO::GetOrLoadModel(L"Art/Features/Mislick.cmo");
+      CMO::GpuModel* model = CMO::GetOrLoadModel(L"Features\\Mislick.cmo");
       if (model)
       {
         const float rotRad = -Neuron::Math::DegToRad(static_cast<float>(psFeature->direction));
