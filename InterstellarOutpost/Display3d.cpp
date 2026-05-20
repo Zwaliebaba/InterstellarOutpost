@@ -1423,6 +1423,10 @@ void renderFeature(FEATURE *psFeature)
       // and the animated UVs that the IMD path applies are intentionally
       // dropped for the first pass; if the model lands at the right place
       // they are easy follow-ups.
+      //
+      // If the .cmo is missing CMO::GetOrLoadModel returns nullptr and
+      // logs once; we skip the draw rather than falling back to the IMD
+      // path so the missing asset is visible (and bisectable) at runtime.
       CMO::GpuModel* model = CMO::GetOrLoadModel(L"Art/Features/Mislick.cmo");
       if (model)
       {
@@ -1432,15 +1436,6 @@ void renderFeature(FEATURE *psFeature)
             * DirectX::XMMatrixTranslation(static_cast<float>(rx), 0.0f, static_cast<float>(-rz))
             * DirectX::XMMatrixTranslation(static_cast<float>(dv.x), static_cast<float>(dv.y), static_cast<float>(dv.z));
         model->Render(Neuron::Graphics::Core::GetCommandList(), world);
-      }
-      else
-      {
-        // Asset missing or failed to upload: fall back to the legacy IMD
-        // path so the feature still renders.
-        iVector* vecTemp = psFeature->sDisplay.imd->points;
-        flattenImd(psFeature->sDisplay.imd, psFeature->x, psFeature->y, 0);
-        pie_Draw3DShape(psFeature->sDisplay.imd, currentGameFrame / 2, 0, brightness, specular, 0, 0);
-        psFeature->sDisplay.imd->points = vecTemp;
       }
     }
     else

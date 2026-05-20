@@ -648,6 +648,12 @@ CMO::GpuModel* CMO::GetOrLoadModel(const std::wstring& path)
 
   auto model = CMO::GpuModel::Create(path);
   CMO::GpuModel* raw = model.get();
+  if (raw == nullptr)
+  {
+    // First time we tried to load this path: emit an error. The null entry
+    // we are about to insert means we won't log again for the same path.
+    Neuron::DebugTrace(L"CMO::GetOrLoadModel: failed to load '{}'\n", path);
+  }
   g_modelCache.emplace(path, std::move(model));
   return raw;
 }
