@@ -40,7 +40,6 @@
 #include "display3d.h"
 #include "droid.h"
 #include "feature.h"
-#include "fractions.h"
 #include "gTime.h"
 #include "game.h"
 #include "group.h"

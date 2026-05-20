@@ -2,6 +2,7 @@
 
 #include "Base.h"
 #include "DroidDef.h"
+#include "MathCommon.h"
 #include "pieTypes.h"
 
 #include <DirectXMath.h>

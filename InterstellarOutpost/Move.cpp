@@ -15,7 +15,6 @@
 #include "Formation.h"
 #include "FormationDef.h"
 #include "FPath.h"
-#include "fractions.h"
 #include "Geometry.h"
 #include "MathCommon.h"
 #include "GTime.h"

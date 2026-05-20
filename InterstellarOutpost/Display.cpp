@@ -29,7 +29,7 @@
 #include "LegacyAudio.h"
 #include "audio_id.h"
 #include "drive.h"
-#include "fractions.h"
+#include "MathCommon.h"
 #include "inGameOp.h"
 #include "multiplay.h"
 #include "pieState.h"

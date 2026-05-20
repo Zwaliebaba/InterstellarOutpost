@@ -367,9 +367,6 @@
     <ClInclude Include="TimerCore.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="fractions.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
     <ClInclude Include="Frame.h">
       <Filter>Framework</Filter>
     </ClInclude>

@@ -1,6 +1,8 @@
 #ifndef _difficulty_h
 #define _difficulty_h
 
+#include "MathCommon.h"
+
 using DIFFICULTY_LEVEL = enum _difficulty_level
 {
   DL_EASY,

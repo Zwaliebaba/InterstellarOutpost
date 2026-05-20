@@ -20,6 +20,53 @@
 #include "pieTypes.h"
 
 #include <cmath>
+#include <cstdint>
+
+//=============================================================================
+// FRACT / fixed-point shim macros
+//
+// These date back to the PSX fixed-point arithmetic system; on the PC the
+// types collapse to `float` and the operations are plain * and /. Kept here
+// as a marker -- any TU referencing FRACT, MAKEINT, FRACTmul, etc. is still
+// working in the legacy idiom and would benefit from being rewritten as
+// straight float arithmetic.
+//=============================================================================
+
+using FRACT = float;
+using FRACT_D = float;
+
+#ifdef _DEBUG
+int32_t PercentFunc(const char* File, uint32_t Line, int32_t a, int32_t b);
+int32_t PerNumFunc(const char* File, uint32_t Line, int32_t range, int32_t a, int32_t b);
+
+#define PERCENT(a,b)        PercentFunc(__FILE__,__LINE__,a,b)
+#define PERNUM(range,a,b)   PerNumFunc(__FILE__,__LINE__,range,a,b)
+#else
+#define PERCENT(a,b)        (((a)*100)/(b))
+#define PERNUM(range,a,b)   (((a)*range)/(b))
+#endif
+
+#define ROUND(x)            ((x)>=0 ? static_cast<int32_t>((x) + 0.5f) : static_cast<int32_t>((x) - 0.5f))
+
+#define MAKEFRACT(x)        static_cast<float>(x)
+#define MAKEINT(x)          static_cast<int32_t>(x)
+#define MAKEFRACT_D(x)      static_cast<float>(x)
+#define MAKEINT_D(x)        static_cast<int32_t>(x)
+
+#define FRACTmul(x,y)       ((x)*(y))
+#define FRACTdiv(x,y)       ((x)/(y))
+#define FRACTmul_1(x,y)     ((x)*(y))
+#define FRACTdiv_1(x,y)     ((x)/(y))
+#define FRACTmul_D(x,y)     ((x)*(y))
+#define FRACTdiv_D(x,y)     ((x)/(y))
+
+#define FRACTCONST(a,b)     (static_cast<float>(a) / static_cast<float>(b))
+#define FRACTabs(a)         std::fabs(a)
+
+#define fSQRT(x)            std::sqrt(static_cast<float>(x))
+#define fSQRT_D(x)          std::sqrt(static_cast<float>(x))
+#define iSQRT(x)            std::sqrt(static_cast<float>(x))
+#define fastRoot(x,y)       std::sqrt((x)*(x) + (y)*(y))
 
 namespace Neuron::Math
 {

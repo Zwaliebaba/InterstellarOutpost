@@ -1,5 +1,6 @@
 #pragma once
 
+#include "MathCommon.h"
 #include "ObjectDef.h"
 #include "StructureDef.h"
 

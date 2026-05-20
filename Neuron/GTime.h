@@ -1,5 +1,7 @@
 #pragma once
 
+#include "MathCommon.h"
+
 /* The number of ticks per second for the game clock */
 #define GAME_TICKS_PER_SEC		1000
 

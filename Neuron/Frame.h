@@ -1,7 +1,6 @@
 #pragma once
 
 #include "LegacyDebug.h"
-#include "Fractions.h"
 #include "FrameResource.h"
 #include "input.h"
 #include "StrRes.h"

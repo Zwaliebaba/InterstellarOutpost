@@ -7,6 +7,7 @@
 	temporary world 'effects 
 	Alex McLean, Pumpkin Studios, EIDOS Interactive, 1998.
 */
+#include "MathCommon.h"
 #include "piedef.h"
 #include "pieTypes.h"
 
