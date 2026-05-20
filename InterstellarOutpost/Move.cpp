@@ -142,7 +142,7 @@
 /*             Tracked model defines                                               */
 
 // The magnitude of direction change required for a droid to spin on the spot
-#define TRACKED_SPIN_ANGLE		(TRIG_DEGREES/8)
+#define TRACKED_SPIN_ANGLE		(Math::TRIG_DEGREES/8)
 // The speed at which tracked droids spin
 #define TRACKED_SPIN_SPEED		200
 // The speed at which tracked droids turn while going forward
@@ -162,7 +162,7 @@
 /*             Person model defines                                                 */
 
 // The magnitude of direction change required for a person to spin on the spot
-#define PERSON_SPIN_ANGLE		(TRIG_DEGREES/8)
+#define PERSON_SPIN_ANGLE		(Math::TRIG_DEGREES/8)
 // The speed at which people spin
 #define PERSON_SPIN_SPEED		500
 // The speed at which people turn while going forward
@@ -176,7 +176,7 @@
 /*             VTOL model defines                                                 */
 
 // The magnitude of direction change required for a vtol to spin on the spot
-#define VTOL_SPIN_ANGLE			(TRIG_DEGREES)
+#define VTOL_SPIN_ANGLE			(Math::TRIG_DEGREES)
 // The speed at which vtols spin (ignored now!)
 #define VTOL_SPIN_SPEED			100
 // The speed at which vtols turn while going forward (ignored now!)
@@ -684,10 +684,10 @@ void updateDroidOrientation(DROID* psDroid)
 static FRACT vectorToAngle(FRACT vx, FRACT vy)
 {
   FRACT angle;	// Angle in degrees (0->360)
-  angle = static_cast<float>((TRIG_DEGREES * atan2(-vy, vx) / PI / 2));
-  angle += TRIG_DEGREES / 4;
+  angle = static_cast<float>((Math::TRIG_DEGREES * atan2(-vy, vx) / PI / 2));
+  angle += Math::TRIG_DEGREES / 4;
   if (angle < 0)
-    angle += TRIG_DEGREES;
+    angle += Math::TRIG_DEGREES;
 
   if (angle >= 360.0f)
     angle -= 360.0f;
@@ -739,7 +739,7 @@ static void moveCalcTurn(FRACT* pCurr, FRACT target, uint32_t rate)
   else if (diff > 0)
   {
     // Target dir is greater than current
-    if (diff < MKF(TRIG_DEGREES/2))
+    if (diff < MKF(Math::TRIG_DEGREES/2))
     {
       // Simple case - just increase towards target
       *pCurr += change;
@@ -754,7 +754,7 @@ static void moveCalcTurn(FRACT* pCurr, FRACT target, uint32_t rate)
   }
   else
   {
-    if (diff > MKF(-(TRIG_DEGREES/2)))
+    if (diff > MKF(-(Math::TRIG_DEGREES/2)))
     {
       // Simple case - just decrease towards target
       *pCurr -= change;
@@ -769,9 +769,9 @@ static void moveCalcTurn(FRACT* pCurr, FRACT target, uint32_t rate)
   }
 
   if (*pCurr < 0)
-    *pCurr += MKF(TRIG_DEGREES);
-  if (*pCurr >= MKF(TRIG_DEGREES))
-    *pCurr -= MKF(TRIG_DEGREES);
+    *pCurr += MKF(Math::TRIG_DEGREES);
+  if (*pCurr >= MKF(Math::TRIG_DEGREES))
+    *pCurr -= MKF(Math::TRIG_DEGREES);
 
   DBP2(("path %d: diff %f\n", path, diff));
 
@@ -2188,13 +2188,13 @@ bool moveFormationSpeedLimitingOn(void) { return g_bFormationSpeedLimitingOn; }
 // Calculate the new speed for a droid
 int32_t moveCalcDroidSpeed(DROID* psDroid)
 {
-  uint32_t mapX, mapY, damLevel;//, tarSpeed;
+  uint32_t tileX, tileY, damLevel;//, tarSpeed;
   int32_t speed, pitch;
   WEAPON_STATS* psWStats;
 
-  mapX = psDroid->x >> TILE_SHIFT;
-  mapY = psDroid->y >> TILE_SHIFT;
-  speed = static_cast<int32_t>(calcDroidSpeed(psDroid->baseSpeed, TERRAIN_TYPE(mapTile(mapX,mapY)), psDroid->asBits[COMP_PROPULSION].nStat));
+  tileX = psDroid->x >> TILE_SHIFT;
+  tileY = psDroid->y >> TILE_SHIFT;
+  speed = static_cast<int32_t>(calcDroidSpeed(psDroid->baseSpeed, TERRAIN_TYPE(mapTile(tileX,tileY)), psDroid->asBits[COMP_PROPULSION].nStat));
 
   pitch = psDroid->pitch;
   if (pitch > MAX_SPEED_PITCH)
@@ -2255,8 +2255,8 @@ void moveUpdateDroidDirection(DROID* psDroid, int32_t* pSpeed, int32_t direction
 
   temp = MKF(*pDroidDir);
   adiff = labs(direction - *pDroidDir);
-  if (adiff > TRIG_DEGREES / 2)
-    adiff = TRIG_DEGREES - adiff;
+  if (adiff > Math::TRIG_DEGREES / 2)
+    adiff = Math::TRIG_DEGREES - adiff;
   if (adiff > iSpinAngle)
   {
     // large change in direction, spin on the spot
@@ -2315,7 +2315,7 @@ void moveCombineNormalAndPerpSpeeds(DROID* psDroid, FRACT fNormalSpeed, FRACT fP
 
   // choose the finalDir on the same side as the old movement direction
   adiff = labs(iDroidDir - psDroid->sMove.dir);
-  if (adiff < TRIG_DEGREES / 2)
+  if (adiff < Math::TRIG_DEGREES / 2)
   {
     if (iDroidDir > psDroid->sMove.dir)
       finalDir = iDroidDir - finalDir;
@@ -2327,14 +2327,14 @@ void moveCombineNormalAndPerpSpeeds(DROID* psDroid, FRACT fNormalSpeed, FRACT fP
     if (iDroidDir > psDroid->sMove.dir)
     {
       finalDir = iDroidDir + finalDir;
-      if (finalDir >= TRIG_DEGREES)
-        finalDir -= TRIG_DEGREES;
+      if (finalDir >= Math::TRIG_DEGREES)
+        finalDir -= Math::TRIG_DEGREES;
     }
     else
     {
       finalDir = iDroidDir - finalDir;
       if (finalDir < 0)
-        finalDir += TRIG_DEGREES;
+        finalDir += Math::TRIG_DEGREES;
     }
   }
 
@@ -3593,7 +3593,7 @@ void moveUpdateDroid(DROID* psDroid)
   if (TERRAIN_TYPE(mapTile(psDroid->x/TILE_UNITS,psDroid->y/TILE_UNITS)) == TER_WATER)
     updateDroidOrientation(psDroid);
 
-  if ((psDroid->inFire && psDroid->type != DROID_PERSON) && psDroid->visible[selectedPlayer])
+  if (psDroid->inFire && psDroid->droidType != DROID_PERSON && psDroid->visible[selectedPlayer])
   {
     pos.x = psDroid->x + (18 - rand() % 36);
     pos.z = psDroid->y + (18 - rand() % 36);
