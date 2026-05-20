@@ -328,15 +328,17 @@ void updateCameraAcceleration(uint8_t update)
     /* Present direction is important */
     if (getNumDroidsSelected() > 2)
     {
-      if (trackingCamera.target->selected) multiAngle = getAverageTrackAngle(true);
-      else multiAngle = getGroupAverageTrackAngle(trackingCamera.target->group, true);
-      xBehind = static_cast<int>(camDroidYOffset * SINd(multiAngle));
-      yBehind = static_cast<int>(camDroidXOffset * COSd(multiAngle));
+      if (trackingCamera.target->selected)
+        multiAngle = getAverageTrackAngle(true);
+      else
+        multiAngle = getGroupAverageTrackAngle(trackingCamera.target->group,true);
+      xBehind = static_cast<int>(camDroidYOffset * Math::SinDeg(multiAngle));
+      yBehind = static_cast<int>(camDroidXOffset * Math::CosDeg(multiAngle));
     }
     else
     {
-      xBehind = static_cast<int>(camDroidYOffset * SINd(trackingCamera.target->direction));
-      yBehind = static_cast<int>(camDroidXOffset * COSd(trackingCamera.target->direction));
+      xBehind = static_cast<int>(camDroidYOffset * Math::SinDeg(trackingCamera.target->direction));
+      yBehind = static_cast<int>(camDroidXOffset * Math::CosDeg(trackingCamera.target->direction));
     }
   }
   else
@@ -811,12 +813,16 @@ int32_t getGroupAverageTrackAngle(uint32_t groupNumber, bool bCheckOnScreen)
       {
         droidCount++;
         averageAngle += psDroid->direction;
-        FRACT xShift = trigSin(psDroid->direction);
-        FRACT yShift = trigCos(psDroid->direction);
+        FRACT xShift = Math::SinDeg(psDroid->direction);
+        FRACT yShift = Math::CosDeg(psDroid->direction);
         xTotal += xShift;
         yTotal += yShift;
       }
-    }
+
+  if (droidCount)
+  {
+    retVal = (averageAngle / droidCount);
+    averageAngleFloat = Math::RadToDeg(atan2(xTotal,yTotal));
   }
 
   if (droidCount) averageAngleFloat = RAD_TO_DEG(atan2(xTotal,yTotal));
@@ -847,12 +853,14 @@ int32_t getAverageTrackAngle(bool bCheckOnScreen)
       {
         droidCount++;
         averageAngle += psDroid->direction;
-        FRACT xShift = trigSin(psDroid->direction);
-        FRACT yShift = trigCos(psDroid->direction);
+        FRACT xShift = Math::SinDeg(psDroid->direction);
+        FRACT yShift = Math::CosDeg(psDroid->direction);
         xTotal += xShift;
         yTotal += yShift;
       }
-    }
+  if (droidCount)
+  {
+    averageAngleFloat = Math::RadToDeg(static_cast<float>(atan2(xTotal,yTotal)));
   }
   if (droidCount) averageAngleFloat = static_cast<float>(RAD_TO_DEG(atan2(xTotal,yTotal)));
   else averageAngleFloat = 0;

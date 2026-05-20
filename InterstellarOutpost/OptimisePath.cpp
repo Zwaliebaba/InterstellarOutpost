@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "OptimisePath.h"
 #include "DroidDef.h"
+#include "MathCommon.h"
 #include "PieTypes.h"
 
 // -------------------------------------------------------------------------
@@ -40,11 +41,11 @@ uint32_t getBisectingDirectionAway(uint32_t angleA, uint32_t angleB)
   uint32_t retVal;
 
   /* Get the component vectors */
-  xVec = trigSin(angleA) + trigSin(angleB);
-  yVec = trigCos(angleA) + trigCos(angleB);
+  xVec = Math::SinDeg(angleA) + Math::SinDeg(angleB);
+  yVec = Math::CosDeg(angleA) + Math::CosDeg(angleB);
 
   /* Get the angle between them */
-  angle = RAD_TO_DEG(atan2(xVec,yVec));
+  angle = Math::RadToDeg(atan2(xVec,yVec));
   angle += 360;
   /* Get it as an integer */
   retVal = (MAKEINT(angle)) % 360;

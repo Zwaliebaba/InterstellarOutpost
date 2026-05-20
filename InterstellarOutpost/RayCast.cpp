@@ -387,7 +387,7 @@ static bool getTileHighestCallback(int32_t x, int32_t y, int32_t dist)
     if ((height > gHighestHeight) && (dist >= gHMinDist))
     {
       heightDif = height - gHOrigHeight;
-      gHPitch = RAD_TO_DEG(atan2(MAKEFRACT(heightDif), MAKEFRACT(6*TILE_UNITS)));//MAKEFRACT(dist-(TILE_UNITS*3))));
+      gHPitch = Math::RadToDeg(atan2(MAKEFRACT(heightDif), MAKEFRACT(6*TILE_UNITS)));//MAKEFRACT(dist-(TILE_UNITS*3))));
       gHighestHeight = height;
     }
   }
@@ -429,7 +429,7 @@ iVector	pos;
         heightDif = height - gHeight;
 
       /* Work out the angle to this point from start point */
-      newPitch = RAD_TO_DEG(atan2(MAKEFRACT(heightDif),MAKEFRACT(dist)));
+      newPitch = Math::RadToDeg(atan2(MAKEFRACT(heightDif),MAKEFRACT(dist)));
 
       /* Is this the steepest we've found? */
       if (newPitch > gPitch)

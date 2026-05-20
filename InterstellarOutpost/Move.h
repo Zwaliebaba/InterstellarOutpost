@@ -8,6 +8,7 @@
 #define _move_h
 
 #include "LegacyAudio.h"
+#include "MathCommon.h"
 #include "ObjectDef.h"
 
 /* The base movement speed */

@@ -19,7 +19,6 @@
 #include "FindPath.h"
 #include "Formation.h"
 #include "fPath.h"
-#include "fractions.h"
 #include "game.h"
 #include "Gateway.h"
 #include "Transform.h"
@@ -2628,7 +2627,7 @@ bool calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle)
       barrel.z = 0;
     }
 
-    pie_ROTATE_TRANSLATE(barrel.x, barrel.z, barrel.y, muzzle->x, muzzle->z, muzzle->y);
+    Transform::RotateTranslate(barrel.x, barrel.z, barrel.y, muzzle->x, muzzle->z, muzzle->y);
     muzzle->z = -muzzle->z;
 
     Transform::Pop();

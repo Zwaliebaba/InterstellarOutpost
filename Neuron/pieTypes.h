@@ -74,11 +74,6 @@ struct iVertex
   uint8 g;
 };
 
-struct PIEVECTORF
-{
-  FRACT x, y, z;
-};
-
 struct iView
 {
   iVector p, r;

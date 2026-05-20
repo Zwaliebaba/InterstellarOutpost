@@ -1,5 +1,7 @@
 #pragma once
 
+#include "MathCommon.h"
+
 #define TRAVELSIZE			100
 
 struct PATH_POINT

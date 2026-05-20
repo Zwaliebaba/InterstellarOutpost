@@ -732,8 +732,8 @@ static void DrawRadarObjects(DWORD* screen, uint32_t Modulus, uint16_t boxSizeH,
 //
 void RotateVector2D(iVector* Vector, iVector* TVector, iVector* Pos, int Angle, int Count)
 {
-  float Cos = COS(Angle);
-  float Sin = SIN(Angle);
+  float Cos = Math::CosF(Angle);
+  float Sin = Math::SinF(Angle);
   int ox = 0;
   int oy = 0;
   iVector* Vec = Vector;

@@ -2,7 +2,10 @@
 
 #include "Base.h"
 #include "DroidDef.h"
+#include "MathCommon.h"
 #include "pieTypes.h"
+
+#include <DirectXMath.h>
 
 #define X_UPDATE 0x1
 #define Y_UPDATE 0x2
@@ -52,13 +55,13 @@ struct WARCAM
   uint32_t lastUpdate;
   iView oldView;
 
-  PIEVECTORF acceleration;
-  PIEVECTORF velocity;
-  PIEVECTORF position;
+  DirectX::XMFLOAT3 acceleration;
+  DirectX::XMFLOAT3 velocity;
+  DirectX::XMFLOAT3 position;
 
-  PIEVECTORF rotation;
-  PIEVECTORF rotVel;
-  PIEVECTORF rotAccel;
+  DirectX::XMFLOAT3 rotation;
+  DirectX::XMFLOAT3 rotVel;
+  DirectX::XMFLOAT3 rotAccel;
 
   uint32_t oldDistance;
   BASE_OBJECT* target;

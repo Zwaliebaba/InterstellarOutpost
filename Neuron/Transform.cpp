@@ -10,6 +10,8 @@
 #include "piedef.h"
 #include <cmath>
 
+using namespace DirectX;
+
 namespace
 {
     // Matrix stack
@@ -206,10 +208,37 @@ namespace Transform
         XMVECTOR point = XMVectorSet(x, y, z, 1.0f);
         XMMATRIX mat = XMLoadFloat4x4(g_pCurrentMatrix);
         XMVECTOR transformed = XMVector3Transform(point, mat);
-        
+
         outX = XMVectorGetX(transformed);
         outY = XMVectorGetY(transformed);
         outZ = XMVectorGetZ(transformed);
+    }
+
+    void RotateProject(int32_t x, int32_t y, int32_t z, int32_t& outX, int32_t& outY)
+    {
+        float rx, ry, rz;
+        TransformPoint(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z), rx, ry, rz);
+        if (rz > 1.0f)
+        {
+            float perspX = static_cast<float>(1 << rendSurface.xpshift);
+            float perspY = static_cast<float>(1 << rendSurface.ypshift);
+            outX = rendSurface.xcentre + static_cast<int32_t>(rx * perspX / rz);
+            outY = rendSurface.ycentre - static_cast<int32_t>(ry * perspY / rz);
+        }
+        else
+        {
+            outX = LONG_WAY;
+            outY = LONG_WAY;
+        }
+    }
+
+    void RotateTranslate(int32_t x, int32_t y, int32_t z, int32_t& outX, int32_t& outY, int32_t& outZ)
+    {
+        float ox, oy, oz;
+        TransformPoint(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z), ox, oy, oz);
+        outX = static_cast<int32_t>(ox);
+        outY = static_cast<int32_t>(oy);
+        outZ = static_cast<int32_t>(oz);
     }
     
     XMMATRIX GetMatrix()

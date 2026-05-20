@@ -1,7 +1,11 @@
 #pragma once
 
+#include <DirectXMath.h>
+
 namespace Neuron::Audio
 {
+  using namespace DirectX;
+
   class SoundEffectInstance;
 
   struct AudioStatistics

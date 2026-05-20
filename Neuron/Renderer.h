@@ -400,7 +400,7 @@ namespace Renderer
 
     /*
      * Project a 3D point to 2D screen coordinates.
-     * Legacy equivalent: pie_RotProj()
+     * Legacy equivalent: Transform::Project()
      *
      * @param x, y, z   3D world position
      * @param outX, outY Output screen position
