@@ -88,6 +88,17 @@ namespace Transform
     
     // Transform and project inline (for macros)
     void TransformPoint(float x, float y, float z, float& outX, float& outY, float& outZ);
+
+    // Transform a model-space point and project to 2D screen coordinates.
+    // outX/outY receive the screen X/Y; LONG_WAY is written if the point is
+    // at or behind the near plane. Equivalent to the legacy
+    // pie_ROTATE_PROJECT macro.
+    void RotateProject(int32_t x, int32_t y, int32_t z, int32_t& outX, int32_t& outY);
+
+    // Transform a model-space point without projection. outX/outY/outZ receive
+    // the post-transform position truncated to int. Equivalent to the legacy
+    // pie_ROTATE_TRANSLATE macro.
+    void RotateTranslate(int32_t x, int32_t y, int32_t z, int32_t& outX, int32_t& outY, int32_t& outZ);
     
     //=========================================================================
     // Matrix Access
@@ -143,82 +154,8 @@ namespace Transform
     }
 }
 
-//=============================================================================
-// Legacy Compatibility Macros
-// These will be removed once all code is migrated
-//=============================================================================
-
 // Matrix type alias
 using Matrix = XMFLOAT4X4;
 
 // Global matrix pointer (points to current matrix in stack)
 extern XMFLOAT4X4* g_pCurrentMatrix;
-
-// Shorthand for current matrix access
-#define psMatrix g_pCurrentMatrix
-
-//=============================================================================
-// Trig Macros
-//=============================================================================
-
-// Legacy angle format (65536 = 360 degrees) - converts to radians internally
-#define SIN(X) std::sin(Transform::AngleToRadians(X))
-#define COS(X) std::cos(Transform::AngleToRadians(X))
-
-// Degree-based trig (0-360 degrees) - use instead of SIN(DEG(x))
-#define SINd(d) std::sin(Transform::DegreesToRadians(static_cast<float>(d)))
-#define COSd(d) std::cos(Transform::DegreesToRadians(static_cast<float>(d)))
-#define TANd(d) std::tan(Transform::DegreesToRadians(static_cast<float>(d)))
-
-// Radian-based trig (preferred for new code)
-#define SINr(r) std::sin(r)
-#define COSr(r) std::cos(r)
-#define TANr(r) std::tan(r)
-
-
-//=============================================================================
-// Legacy iV_* and pie_* compatibility macros
-//=============================================================================
-
-
-#define pie_MATTRANS(x, y, z)   Transform::SetTranslation(x, y, z)
-
-// Projection and utility
-#define pie_SetGeometricOffset(x, y)        Transform::SetScreenCenter(x, y)
-#define pie_RotProj(v3d, v2d)               Transform::Project(v3d, v2d)
-#define pie_VectorNormalise(v)              Transform::NormalizeVector(v)
-#define pie_SurfaceNormal(p1, p2, p3, n)    Transform::SurfaceNormal(p1, p2, p3, n)
-
-
-//=============================================================================
-// Legacy complex macros (still in use - will be migrated to proper functions)
-//=============================================================================
-
-// Projection setup and execution
-#define pie_SETUP_ROTATE_PROJECT \
-    XMVECTOR _pt, _tr; float _rx, _ry, _rz
-
-#define pie_ROTATE_PROJECT(x, y, z, xs, ys) { \
-    Transform::TransformPoint(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z), _rx, _ry, _rz); \
-    if (_rz > 1.0f) { \
-        float _perspX = static_cast<float>(1 << rendSurface.xpshift); \
-        float _perspY = static_cast<float>(1 << rendSurface.ypshift); \
-        (xs) = rendSurface.xcentre + static_cast<int32>(_rx * _perspX / _rz); \
-        (ys) = rendSurface.ycentre - static_cast<int32>(_ry * _perspY / _rz); \
-    } else { \
-        (xs) = LONG_WAY; \
-        (ys) = LONG_WAY; \
-    } \
-}
-
-#define pie_ROTATE_TRANSLATE(x, y, z, xs, ys, zs) { \
-    float _ox, _oy, _oz; \
-    Transform::TransformPoint(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z), _ox, _oy, _oz); \
-    xs = static_cast<int32>(_ox); \
-    ys = static_cast<int32>(_oy); \
-    zs = static_cast<int32>(_oz); \
-}
-
-// Backface culling
-#define pie_CLOCKWISE(x0, y0, x1, y1, x2, y2) \
-    ((((y1)-(y0)) * ((x2)-(x1))) <= (((x1)-(x0)) * ((y2)-(y1))))

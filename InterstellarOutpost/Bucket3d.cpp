@@ -257,7 +257,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       position.y = position.y;
 
     /* 16 below is HACK!!! */
-      z = pie_RotProj(&position, &pixel) - 16;
+      z = Transform::Project(&position, &pixel) - 16;
 #ifdef BUCKET_CLIP
       if (z > 0)
       {
@@ -296,7 +296,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 
         position.y = psSimpObj->z;
 
-        z = pie_RotProj(&position, &pixel);
+        z = Transform::Project(&position, &pixel);
 #ifdef BUCKET_CLIP
         if (z > 0)
         {
@@ -341,7 +341,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 #endif
       }
 
-      z = pie_RotProj(&position, &pixel);
+      z = Transform::Project(&position, &pixel);
 #ifdef BUCKET_CLIP
       if (z > 0)
       {
@@ -367,7 +367,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 
       position.y = psSimpObj->z + 2;
 
-      z = pie_RotProj(&position, &pixel);
+      z = Transform::Project(&position, &pixel);
 #ifdef BUCKET_CLIP
       if (z > 0)
       {
@@ -407,7 +407,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       Transform::RotateZ(-psCompObj->orientation.y);
       Transform::RotateX(-psCompObj->orientation.x);
 
-      z = pie_RotProj(&position, &pixel);
+      z = Transform::Project(&position, &pixel);
 #ifdef BUCKET_CLIP
     /*	Don't do this for animations
     if (z > 0)
@@ -443,7 +443,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 
     psBStats = &asBodyStats[psDroid->asBits[COMP_BODY].nStat];
     droidSize = psBStats->pIMD->radius;
-    z = pie_RotProj(&position, &pixel) - (droidSize * 2);
+    z = Transform::Project(&position, &pixel) - (droidSize * 2);
 #ifdef BUCKET_CLIP
     if (z > 0)
     {
@@ -477,7 +477,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       position.z = terrainMidY * TILE_UNITS - (((BASE_OBJECT*)static_cast<PROXIMITY_DISPLAY*>(pObject)->psMessage->pViewData)->y - g_player.p.z);
       position.y = ((BASE_OBJECT*)static_cast<PROXIMITY_DISPLAY*>(pObject)->psMessage->pViewData)->z;
     }
-    z = pie_RotProj(&position, &pixel);
+    z = Transform::Project(&position, &pixel);
 #ifdef BUCKET_CLIP
     if (z > 0)
     {
@@ -512,7 +512,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     position.y = static_cast<int32_t>(static_cast<EFFECT*>(pObject)->position.y);
 
   /* 16 below is HACK!!! */
-    z = pie_RotProj(&position, &pixel) - 16;
+    z = Transform::Project(&position, &pixel) - 16;
 #ifdef BUCKET_CLIP
     if (z > 0)
     {
@@ -541,7 +541,7 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     position.z = terrainMidY * TILE_UNITS - (static_cast<FLAG_POSITION*>(pObject)->coords.y - g_player.p.z);
     position.y = static_cast<FLAG_POSITION*>(pObject)->coords.z;
 
-    z = pie_RotProj(&position, &pixel);
+    z = Transform::Project(&position, &pixel);
 #ifdef BUCKET_CLIP
     if (z > 0)
     {

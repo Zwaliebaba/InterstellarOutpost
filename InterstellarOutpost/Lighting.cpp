@@ -101,10 +101,10 @@ void calcTileIllum(uint32_t tileX, uint32_t tileY)
     finalVector.y += normals[i].y;
     finalVector.z += normals[i].z;
   }
-  pie_VectorNormalise(&finalVector);
-  pie_VectorNormalise(&theSun);
+  Transform::NormalizeVector(&finalVector);
+  Transform::NormalizeVector(&theSun);
 
-  // Dot product of normalized vectors (both scaled by 1000 from pie_VectorNormalise)
+  // Dot product of normalized vectors (both scaled by 1000 from Transform::NormalizeVector)
   // Result is in range [-1000000, 1000000], divide by 1000 to get [-1000, 1000]
   int32_t dotProduct = (finalVector.x * theSun.x + finalVector.y * theSun.y + finalVector.z * theSun.z) / 1000;
 
@@ -163,7 +163,7 @@ void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant)
           corner3.x = tileX << TILE_SHIFT;
           corner3.y = (tileY + 1) << TILE_SHIFT;
           corner3.z = tileDown->height - dMod;
-          pie_SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
+          Transform::SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
         }
         else
         {
@@ -178,7 +178,7 @@ void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant)
           corner3.x = tileX << TILE_SHIFT;
           corner3.y = (tileY + 1) << TILE_SHIFT;
           corner3.z = tileDown->height - dMod;
-          pie_SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
+          Transform::SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
         }
       }
       else
@@ -195,7 +195,7 @@ void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant)
         corner3.x = (tileX + 1) << TILE_SHIFT;
         corner3.y = (tileY + 1) << TILE_SHIFT;
         corner3.z = tileDownRight->height - drMod;
-        pie_SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
+        Transform::SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
 
         corner1.x = tileX << TILE_SHIFT;
         corner1.y = tileY << TILE_SHIFT;
@@ -208,7 +208,7 @@ void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant)
         corner3.x = tileX << TILE_SHIFT;
         corner3.y = (tileY + 1) << TILE_SHIFT;
         corner3.z = tileDown->height - dMod;
-        pie_SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
+        Transform::SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
       }
       break;
     case 1:
@@ -227,7 +227,7 @@ void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant)
         corner3.x = tileX << TILE_SHIFT;
         corner3.y = (tileY + 1) << TILE_SHIFT;
         corner3.z = tileDown->height - dMod;
-        pie_SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
+        Transform::SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
 
         corner1.x = (tileX + 1) << TILE_SHIFT;
         corner1.y = tileY << TILE_SHIFT;
@@ -240,7 +240,7 @@ void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant)
         corner3.x = tileX << TILE_SHIFT;
         corner3.y = (tileY + 1) << TILE_SHIFT;
         corner3.z = tileDown->height - dMod;
-        pie_SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
+        Transform::SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
       }
       else
       {
@@ -257,7 +257,7 @@ void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant)
           corner3.x = tileX << TILE_SHIFT;
           corner3.y = (tileY + 1) << TILE_SHIFT;
           corner3.z = tileDown->height - dMod;
-          pie_SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
+          Transform::SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
         }
         else
         {
@@ -272,7 +272,7 @@ void normalsOnTile(uint32_t tileX, uint32_t tileY, uint32_t quadrant)
           corner3.x = (tileX + 1) << TILE_SHIFT;
           corner3.y = (tileY + 1) << TILE_SHIFT;
           corner3.z = tileDownRight->height - drMod;
-          pie_SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
+          Transform::SurfaceNormal(&corner1, &corner2, &corner3, &normals[numNormals++]);
         }
       }
       break;
@@ -499,8 +499,8 @@ uint32_t lightDoFogAndIllumination(uint8_t brightness, int32_t dx, int32_t dz, u
     //add fog
     if (pie_GetFogEnabled())
     {
-      float cosA = COS(g_player.r.y);
-      float sinA = SIN(g_player.r.y);
+      float cosA = Math::CosF(g_player.r.y);
+      float sinA = Math::SinF(g_player.r.y);
       depth = static_cast<int32_t>(sinA * dx + cosA * dz);
       depth += FOG_START;
       depth /= FOG_RATE;

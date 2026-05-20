@@ -556,8 +556,8 @@ void updateFirework(EFFECT *psEffect)
         uint32_t radius = static_cast<uint32_t>(sqrt((psEffect->radius * psEffect->radius) - (drop * drop)));
         for (uint32_t val = 0; val <= 180; val += 20)
         {
-          float xDif = radius * SINd(val);
-          float yDif = radius * COSd(val);
+          float xDif = radius * Math::SinDeg(val);
+          float yDif = radius * Math::CosDeg(val);
           dv.x = MAKEINT(psEffect->position.x) + static_cast<int32_t>(xDif);
           dv.z = MAKEINT(psEffect->position.z) + static_cast<int32_t>(yDif);
           dv.y = MAKEINT(psEffect->position.y) + dif;
@@ -671,8 +671,8 @@ void updateSatLaser(EFFECT *psEffect)
       /* Add 36 around in a circle..! */
       for (uint32_t val = 0; val <= 180; val += 30)
       {
-        float xDif = radius * SINd(val);
-        float yDif = radius * COSd(val);
+        float xDif = radius * Math::SinDeg(val);
+        float yDif = radius * Math::CosDeg(val);
         dv.x = xPos + static_cast<int32_t>(xDif) + i / 64;
         dv.z = yPos + static_cast<int32_t>(yDif);
         dv.y = startHeight + i;
@@ -2090,8 +2090,8 @@ void effectDroidUpdates(void)
           if (static_cast<int32_t>(psDroid->sMove.speed) != 0)
           {
             /* Present direction is important */
-            int32_t xBehind = static_cast<int32_t>(50 * SINd(psDroid->direction));
-            int32_t yBehind = static_cast<int32_t>(50 * COSd(psDroid->direction));
+            int32_t xBehind = static_cast<int32_t>(50 * Math::SinDeg(psDroid->direction));
+            int32_t yBehind = static_cast<int32_t>(50 * Math::CosDeg(psDroid->direction));
             pos.x = psDroid->x - xBehind;
             pos.z = psDroid->y - yBehind;
             pos.y = map_Height(pos.x, pos.z);

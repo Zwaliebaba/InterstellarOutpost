@@ -137,7 +137,7 @@ void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt)
   Transform::Push();
 
   /* Set the camera position */
-  pie_MATTRANS(camera.p.x, camera.p.y, camera.p.z);
+  Transform::SetTranslation(camera.p.x, camera.p.y, camera.p.z);
 
   /* Rotate for the player */
   Transform::RotateZ(g_player.r.z);
@@ -177,7 +177,7 @@ void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt)
   Transform::Translate(xShift, 0, -zShift);
 
   /* Project - no rotation being done. So effectively mapping from 3 space to 2 space */
-  pie_RotProj(&null, screenPt);
+  Transform::Project(&null, screenPt);
 
   /* Pop remaining matrices */
   Transform::Pop();

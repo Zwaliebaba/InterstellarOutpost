@@ -349,13 +349,13 @@ void updateCameraAcceleration(uint8_t update)
         multiAngle = getAverageTrackAngle(true);
       else
         multiAngle = getGroupAverageTrackAngle(trackingCamera.target->group,true);
-      xBehind = static_cast<int>(camDroidYOffset * SINd(multiAngle));
-      yBehind = static_cast<int>(camDroidXOffset * COSd(multiAngle));
+      xBehind = static_cast<int>(camDroidYOffset * Math::SinDeg(multiAngle));
+      yBehind = static_cast<int>(camDroidXOffset * Math::CosDeg(multiAngle));
     }
     else
     {
-      xBehind = static_cast<int>(camDroidYOffset * SINd(trackingCamera.target->direction));
-      yBehind = static_cast<int>(camDroidXOffset * COSd(trackingCamera.target->direction));
+      xBehind = static_cast<int>(camDroidYOffset * Math::SinDeg(trackingCamera.target->direction));
+      yBehind = static_cast<int>(camDroidXOffset * Math::CosDeg(trackingCamera.target->direction));
     }
   }
   else
