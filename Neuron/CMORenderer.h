@@ -73,4 +73,12 @@ namespace CMO
   // Release the shared CMO GPU pipeline. Safe to call when it was never
   // initialised (no-op).
   void ShutdownRenderer();
+
+  // Process-lifetime cache. GetOrLoadModel parses and uploads a .cmo on the
+  // first call for a given path and returns a borrowed pointer on every
+  // subsequent call for the same path; nullptr if the file is missing or
+  // malformed. ClearModelCache releases every cached model -- call it before
+  // the D3D device is torn down (i.e. before Graphics::Core::Shutdown).
+  GpuModel* GetOrLoadModel(const std::wstring& path);
+  void      ClearModelCache();
 }

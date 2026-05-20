@@ -9,6 +9,7 @@
 #include "Renderer.h"
 #include "rendmode.h"
 #include "ivisdef.h"
+#include "CMORenderer.h"
 #include "GraphicsCore.h"
 #include "DX12DrawLayer.h"
 
@@ -176,6 +177,8 @@ bool screenInitialize(uint32_t width, uint32_t height, uint32_t bitDepth, bool f
 /* Release the display system */
 void screenShutDown(void)
 {
+  CMO::ClearModelCache();
+  CMO::ShutdownRenderer();
   DX12DrawLayer::Shutdown();
   Neuron::Graphics::Core::Shutdown();
   DebugTrace("DX12: Shutdown complete\n");
