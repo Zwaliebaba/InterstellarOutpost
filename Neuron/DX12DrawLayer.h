@@ -13,6 +13,8 @@
  * and Core::Present().
  */
 
+#include <d3d12.h>
+
 #include <cstdint>
 #include <string>
 
@@ -127,6 +129,13 @@ namespace DX12DrawLayer
   bool GetTextureSize(int textureIndex, uint32_t& width, uint32_t& height);
 
   /*
+   * The shader-visible SRV for a texture in the shared registry, suitable for
+   * binding via SetGraphicsRootDescriptorTable. Returns the default-texture
+   * SRV for an out-of-range index, so callers can fall through safely.
+   */
+  D3D12_GPU_DESCRIPTOR_HANDLE GetTextureSRV(int textureIndex);
+
+  /*
    * Draw a sub-image: the texel rectangle (srcX,srcY,srcWidth,srcHeight) of
    * texture page `pageId` into the screen rectangle
    * (dstLeft,dstTop)-(dstRight,dstBottom). Texel coordinates are normalised
@@ -162,14 +171,22 @@ namespace DX12DrawLayer
   };
 
   /*
-   * Set the per-frame projection the world vertex shader applies after the
-   * modelview transform: focal lengths perspX/perspY (1<<xpshift), the
-   * projection centre centreX/centreY (rendSurface), and depthScale = 1/maxZ.
-   * The viewport size is taken from GraphicsCore, so the projection centre
-   * need not coincide with the viewport centre. Call once per frame before
-   * submitting world geometry.
+   * Build the perspective projection the world vertex shader applies after
+   * the modelview transform: focal lengths perspX/perspY (1<<xpshift), the
+   * projection centre centreX/centreY (rendSurface) and the far plane farZ.
+   * The result is a standard off-centre perspective matrix -- the projection
+   * centre need not coincide with the viewport centre (button renders move
+   * it) -- with standard hyperbolic depth. The viewport size is taken from
+   * GraphicsCore. Call before submitting world geometry.
    */
-  void SetWorldProjection(float perspX, float perspY, float centreX, float centreY, float depthScale);
+  void SetWorldProjection(float perspX, float perspY, float centreX, float centreY, float farZ);
+
+  /*
+   * The row-major world projection matrix most recently built by
+   * SetWorldProjection (16 floats). Lets the world camera mirror the
+   * projection submitted to the GPU.
+   */
+  const float* GetWorldProjectionMatrix();
 
   /*
    * Submit world geometry as a triangle list (vertexCount a multiple of 3).

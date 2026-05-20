@@ -1,25 +1,11 @@
 /*
- * Terrain_VS.hlsl - 3D world vertex shader (DX12 migration, Phase 3).
- * See dx12-migration.md.
+ * Terrain_VS.hlsl - 3D world vertex shader.
  *
- * The GPU 3D pipeline: model-space vertices are transformed by the
- * Transform-stack modelview matrix here, then projected with the same
- * focal-length / screen-centre maths the DX9 path did on the CPU
- * (Transform::Project):
- *
- *   eye      = modelPos * ModelView          (row-vector convention)
- *   screen.x = centreX + eye.x*perspX/eye.z
- *   screen.y = centreY - eye.y*perspY/eye.z
- *
- * The projection centre (centreX/Y) is independent of the viewport size, so
- * the screen->clip conversion cannot be folded into a simple scale. The C++
- * side (SetWorldProjection) collapses centre + focal length + viewport into
- * four coefficients, leaving the homogeneous clip position as:
- *
- *   pos.x = eye.x*Proj.x + eye.z*Proj.y
- *   pos.y = eye.y*Proj.z + eye.z*Proj.w
- *   pos.z = eye.z*eye.z*DepthScale         (ndc.z = eye.z*DepthScale)
- *   pos.w = eye.z                          (rasterizer divides by w)
+ * Model-space vertices are transformed by the Transform-stack modelview
+ * matrix, then by a standard perspective projection matrix. The projection is
+ * off-centre: it carries the projection centre (rendSurface xcentre/ycentre),
+ * which button renders move away from the viewport centre. SetWorldProjection
+ * builds the matrix; depth is standard hyperbolic (z/w).
  *
  * Root signature (shared with the UI path):
  *   b0 : WorldConstants   t0 : diffuse texture   s0 : sampler
@@ -27,11 +13,10 @@
 
 cbuffer WorldConstants : register(b0)
 {
-    row_major float4x4 ModelView;  // Transform-stack matrix at draw time
-    float4 Proj;                   // x,y: X coeffs   z,w: Y coeffs
-    float  DepthScale;             // ndc.z = eye.z * DepthScale
-    float  AlphaRef;               // opaque draws clip texels below this alpha
-    float2 _pad;
+    row_major float4x4 ModelView;   // Transform-stack matrix at draw time
+    row_major float4x4 Projection;  // off-centre perspective (SetWorldProjection)
+    float  AlphaRef;                // opaque draws clip texels below this alpha
+    float3 _pad;
 };
 
 struct VSInput
@@ -54,14 +39,7 @@ VSOutput main(VSInput input)
     VSOutput output;
 
     float4 eye = mul(float4(input.pos, 1.0f), ModelView);
-    float ez = eye.z;
-
-    // Homogeneous clip position; the rasterizer divides by w = ez and
-    // interpolates uv perspective-correctly.
-    output.pos = float4(eye.x * Proj.x + ez * Proj.y,
-                        eye.y * Proj.z + ez * Proj.w,
-                        ez * ez * DepthScale,
-                        ez);
+    output.pos      = mul(eye, Projection);
     output.color    = input.diffuse;
     output.uv       = input.uv;
     output.alphaRef = AlphaRef;

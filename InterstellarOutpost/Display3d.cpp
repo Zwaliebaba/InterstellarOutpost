@@ -32,6 +32,7 @@
 #include "RayCast.h"
 #include "Renderer.h"// New unified rendering API
 #include "DX12DrawLayer.h"
+#include "Camera.h"
 #include "Scores.h"
 #include "TextDraw.h"
 #include "Texture.h"
@@ -566,13 +567,23 @@ void drawTiles(iView *camera, iView *player)
   // path. The vertex shader applies the same focal-length / screen-centre
   // projection the CPU pie_RotProj does for the per-tile screen coords.
   g_terrainModelView = Transform::GetMatrixF();
-  // Depth: sz = eyeZ/4, then sz * INV_MAX_Z (1/32000) -> ndc.z.
-  const float depthScale = 1.0f / 128000.0f;
+  // World far plane; depth is standard hyperbolic over [near, farZ].
+  const float farZ = 128000.0f;
   DX12DrawLayer::SetWorldProjection(static_cast<float>(1 << rendSurface.xpshift),
                                     static_cast<float>(1 << rendSurface.ypshift),
                                     static_cast<float>(rendSurface.xcentre),
                                     static_cast<float>(rendSurface.ycentre),
-                                    depthScale);
+                                    farZ);
+
+  // Publish this frame's world view + projection into the shared camera so
+  // native-DX12 meshes can render in the same scene as PIE/terrain.
+  {
+    Camera& worldCam = GetWorldCamera();
+    worldCam.SetViewMatrix(XMLoadFloat4x4(&g_terrainModelView));
+    XMFLOAT4X4 worldProj;
+    memcpy(&worldProj, DX12DrawLayer::GetWorldProjectionMatrix(), sizeof(worldProj));
+    worldCam.SetProjectionMatrix(XMLoadFloat4x4(&worldProj));
+  }
 
   /* ---------------------------------------------------------------- */
   /* Rotate and project all the tiles within the grid                 */

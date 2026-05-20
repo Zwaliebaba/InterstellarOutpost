@@ -61,11 +61,10 @@ namespace
   // Matches cbuffer WorldConstants (register b0) in Terrain_VS.hlsl.
   struct WorldConstants
   {
-    float modelView[16];               // row-major modelview
-    float projA, projB, projC, projD;  // projection coeffs (see SetWorldProjection)
-    float depthScale;
-    float alphaRef;                    // opaque draws clip texels below this alpha
-    float pad0, pad1;
+    float modelView[16];   // row-major modelview
+    float projection[16];  // row-major off-centre perspective (SetWorldProjection)
+    float alphaRef;        // opaque draws clip texels below this alpha
+    float pad0, pad1, pad2;
   };
 
   // A GPU texture plus its shader-visible SRV.
@@ -106,6 +105,12 @@ namespace
   constexpr UINT kWorldConstantSlotBytes = 256;
   constexpr UINT kWorldConstantSlots = 4096;
   constexpr UINT kWorldConstantBufferBytes = kWorldConstantSlots * kWorldConstantSlotBytes;
+
+  // World projection near plane. Matches the legacy cull (Transform::Project
+  // rejects eye.z/4 below MIN_STRETCHED_Z, i.e. eye.z < 16), so it clips no
+  // geometry the CPU path already kept. Adopt reverse-Z if distant z-fighting
+  // appears under the hyperbolic depth.
+  constexpr float kWorldNearZ = 16.0f;
 
   // Radar minimap: a dynamic texture re-uploaded each frame from a CPU buffer.
   // The staging row pitch is rounded to the D3D12 texture-copy alignment.
@@ -156,12 +161,9 @@ namespace
   com_ptr<ID3D12CommandAllocator>    g_uploadAllocator;
   com_ptr<ID3D12GraphicsCommandList> g_uploadList;
 
-  // Per-frame world projection coefficients (see SetWorldProjection).
-  float g_worldProjA = 0.0f;
-  float g_worldProjB = 0.0f;
-  float g_worldProjC = 0.0f;
-  float g_worldProjD = 0.0f;
-  float g_worldDepthScale = 1.0f;
+  // Per-frame world projection matrix (row-major; see SetWorldProjection).
+  float g_worldProjection[16] = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                                 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
   // Current 2D / world clip rectangle (screen pixels) used as the GPU scissor.
   // pie_Set2DClip feeds it; defaults to effectively unclipped.
@@ -612,6 +614,13 @@ bool DX12DrawLayer::GetTextureSize(int textureIndex, uint32_t& width, uint32_t& 
   return true;
 }
 
+D3D12_GPU_DESCRIPTOR_HANDLE DX12DrawLayer::GetTextureSRV(int textureIndex)
+{
+  if (textureIndex < 0 || textureIndex >= static_cast<int>(g_textures.size()))
+    textureIndex = kDefaultTexture;
+  return g_textures[textureIndex].srv;
+}
+
 void DX12DrawLayer::DrawImageRegion(int pageId, int srcX, int srcY, int srcWidth, int srcHeight, float dstLeft,
                                     float dstTop, float dstRight, float dstBottom, uint32_t color, BlendMode blend)
 {
@@ -769,20 +778,38 @@ void DX12DrawLayer::DrawTriangle(float x0, float y0, uint32_t color0, float x1, 
   SubmitQuad(verts, blend, kDefaultTexture);
 }
 
-void DX12DrawLayer::SetWorldProjection(float perspX, float perspY, float centreX, float centreY, float depthScale)
+void DX12DrawLayer::SetWorldProjection(float perspX, float perspY, float centreX, float centreY, float farZ)
 {
-  // The DX9 projection is screen.x = centreX + eye.x*perspX/eye.z (and the y
-  // analogue). Folding the screen->clip conversion against the actual
-  // viewport and pre-multiplying by w = eye.z collapses to:
-  //   pos.x = eye.x*A + eye.z*B,  pos.y = eye.y*C + eye.z*D.
+  // The legacy projection is screen.x = centreX + eye.x*perspX/eye.z (and the
+  // y analogue) -- a perspective projection whose principal point (centreX/Y)
+  // need not be the viewport centre (button renders move it). Build it as a
+  // standard off-centre perspective matrix (row-vector * row-major; eye.z runs
+  // into the screen so w = eye.z) with standard hyperbolic depth over
+  // [kWorldNearZ, farZ]:
+  //   ndc.x = (2perspX/w)(eye.x/eye.z) + (2centreX/w - 1)
+  //   ndc.y = (2perspY/h)(eye.y/eye.z) + (1 - 2centreY/h)
   const D3D12_VIEWPORT vp = Core::GetScreenViewport();
   const float w = vp.Width > 0.0f ? vp.Width : 1.0f;
   const float h = vp.Height > 0.0f ? vp.Height : 1.0f;
-  g_worldProjA = 2.0f * perspX / w;
-  g_worldProjB = 2.0f * centreX / w - 1.0f;
-  g_worldProjC = 2.0f * perspY / h;
-  g_worldProjD = 1.0f - 2.0f * centreY / h;
-  g_worldDepthScale = depthScale;
+  const float nearZ = kWorldNearZ;
+  const float farClip = farZ > nearZ ? farZ : nearZ + 1.0f;
+  const float zRange = farClip - nearZ;
+
+  float* m = g_worldProjection;
+  for (int i = 0; i < 16; ++i)
+    m[i] = 0.0f;
+  m[0]  = 2.0f * perspX / w;
+  m[5]  = 2.0f * perspY / h;
+  m[8]  = 2.0f * centreX / w - 1.0f;   // principal-point offset, folded on eye.z
+  m[9]  = 1.0f - 2.0f * centreY / h;
+  m[10] = farClip / zRange;            // standard D3D left-handed hyperbolic depth
+  m[11] = 1.0f;                        // w = eye.z
+  m[14] = -nearZ * farClip / zRange;
+}
+
+const float* DX12DrawLayer::GetWorldProjectionMatrix()
+{
+  return g_worldProjection;
 }
 
 void DX12DrawLayer::SetScissor(int left, int top, int right, int bottom)
@@ -860,15 +887,11 @@ void DX12DrawLayer::DrawWorldGeometry(const World3DVertex* verts, int vertexCoun
 
   WorldConstants cb;
   memcpy(cb.modelView, modelView, sizeof(cb.modelView));
-  cb.projA = g_worldProjA;
-  cb.projB = g_worldProjB;
-  cb.projC = g_worldProjC;
-  cb.projD = g_worldProjD;
-  cb.depthScale = g_worldDepthScale;
+  memcpy(cb.projection, g_worldProjection, sizeof(cb.projection));
   // Opaque world geometry alpha-tests at 0.5 (the DX9 colour-key / DDS-cutout
   // equivalent); blended geometry relies on the blend instead.
   cb.alphaRef = (blend == BlendMode::Opaque) ? 0.5f : 0.0f;
-  cb.pad0 = cb.pad1 = 0.0f;
+  cb.pad0 = cb.pad1 = cb.pad2 = 0.0f;
 
   // Opaque geometry records immediately. Translucent / additive geometry is
   // deferred and replayed by FlushWorldTransparent after all opaque world
