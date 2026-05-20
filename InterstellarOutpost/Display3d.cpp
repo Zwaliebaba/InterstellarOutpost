@@ -33,9 +33,6 @@
 #include "Renderer.h"// New unified rendering API
 #include "DX12DrawLayer.h"
 #include "Camera.h"
-#include "CMORenderer.h"
-#include "GraphicsCore.h"
-#include "MathCommon.h"
 #include "Scores.h"
 #include "TextDraw.h"
 #include "Texture.h"
@@ -1414,29 +1411,17 @@ void renderFeature(FEATURE *psFeature)
     brightness = lightDoFogAndIllumination(brightness, getCentreX() - featX, getCentreZ() - featY, &specular);
     if (psFeature->psStats->subType == FEAT_OIL_RESOURCE)
     {
-      // First CMO-rendered game object: oil-resource feature. The world
-      // matrix replays the Transform stack ops applied after drawTiles
-      // captured g_terrainModelView -- Translate(dv) * Translate(rx,0,-rz) *
-      // RotateY(-direction in radians). The shared world camera supplies
-      // view/projection, so this validates radians + DirectXMath
-      // end-to-end. Brightness/specular tint, the flattenImd water tweak
-      // and the animated UVs that the IMD path applies are intentionally
-      // dropped for the first pass; if the model lands at the right place
-      // they are easy follow-ups.
-      //
-      // If the .cmo is missing CMO::GetOrLoadModel returns nullptr and
-      // logs once; we skip the draw rather than falling back to the IMD
-      // path so the missing asset is visible (and bisectable) at runtime.
-      CMO::GpuModel* model = CMO::GetOrLoadModel(L"Features\\Mislick.cmo");
-      if (model)
-      {
-        const float rotRad = -Neuron::Math::DegToRad(static_cast<float>(psFeature->direction));
-        const DirectX::XMMATRIX world =
-            DirectX::XMMatrixRotationY(rotRad)
-            * DirectX::XMMatrixTranslation(static_cast<float>(rx), 0.0f, static_cast<float>(-rz))
-            * DirectX::XMMatrixTranslation(static_cast<float>(dv.x), static_cast<float>(dv.y), static_cast<float>(dv.z));
-        model->Render(Neuron::Graphics::Core::GetCommandList(), world);
-      }
+      // Oil resources animate their UVs in the legacy IMD path (the
+      // currentGameFrame/2 frame argument). The CMO path doesn't do UV
+      // animation yet, so this still calls into pie_Draw3DShape -- which
+      // itself dispatches to CMO if a .cmo was loaded for the mesh. The
+      // flattenImd call morphs the mesh to follow the terrain at each
+      // vertex's XZ; harmless for the CMO path since pie_Draw3DShape
+      // bails before reading those vertices.
+      iVector* vecTemp = psFeature->sDisplay.imd->points;
+      flattenImd(psFeature->sDisplay.imd, psFeature->x, psFeature->y, 0);
+      pie_Draw3DShape(psFeature->sDisplay.imd, currentGameFrame / 2, 0, brightness, specular, 0, 0);
+      psFeature->sDisplay.imd->points = vecTemp;
     }
     else
       pie_Draw3DShape(psFeature->sDisplay.imd, 0, 0, brightness, specular, 0,

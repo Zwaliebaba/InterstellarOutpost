@@ -2,6 +2,8 @@
 
 #include "pieTypes.h"
 
+namespace CMO { class GpuModel; }
+
 #define BSPIMD	// now defined for all versions (optional BSP handled on all formats)
 #define iV_DDX
 
@@ -92,6 +94,13 @@ struct iIMDShape
 #ifdef BSPIMD
   BSPTREENODE* BSPNode;	// Start of the BSP tree;
 #endif
+
+  // Matching CMO mesh, populated at PIE load time by dataIMDBufferLoad if a
+  // .cmo with the same relative path exists. When non-null, pie_Draw3DShape
+  // renders this GpuModel via the native-DX12 CMO path instead of the
+  // software/IMD pipeline. Owned by the CMO model cache; the iIMDShape just
+  // borrows.
+  CMO::GpuModel* pCmoModel = nullptr;
 };
 
 struct CLUTHEADER

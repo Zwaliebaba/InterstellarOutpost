@@ -63,6 +63,13 @@ namespace CMO
     void Render(ID3D12GraphicsCommandList* cmdList, DirectX::FXMMATRIX world,
                 const BonePalette& palette) const;
 
+    // Variant for callers (e.g. pie_Draw3DShape) whose existing matrix stack
+    // already combines model and view into one matrix. Internally computes
+    // world = modelView * inverse(camera View) so lighting math still sees a
+    // world-space normal, then proceeds like the Render overloads above.
+    void RenderModelView(ID3D12GraphicsCommandList* cmdList, DirectX::FXMMATRIX modelView) const;
+    void RenderModelView(ID3D12GraphicsCommandList* cmdList, DirectX::FXMMATRIX modelView, const Light& light) const;
+
   private:
     GpuModel();
 

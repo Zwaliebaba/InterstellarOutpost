@@ -3,6 +3,7 @@
 #include "anim.h"
 #include "LegacyAudio.h"
 #include "BitImage.h"
+#include "CMORenderer.h"
 #include "Droid.h"
 #include "Feature.h"
 #include "FrameResource.h"
@@ -623,6 +624,26 @@ static bool dataIMDBufferLoad(const char* pBuffer, uint32_t size, void** ppData)
     if (psIMD == nullptr)
     {
       Fatal("BinaryPIE load failed - {}", GetLastResourceFilename());
+    }
+  }
+
+  // Side-load the matching CMO so pie_Draw3DShape can render the native-DX12
+  // mesh instead of the legacy IMD pipeline. aCurrResDir carries the
+  // Assets-relative subdirectory ("Features\", "Components\Bodies\", ...)
+  // and LastResourceFilename is the bare lowercased basename ("mislick.pie");
+  // swapping the extension yields the CMO path FileSys expects. Every PIE in
+  // the asset set currently has a CMO at the same relative path, but a
+  // missing one is non-fatal -- pie_Draw3DShape falls back to the IMD path.
+  {
+    const char*  resFile = GetLastResourceFilename();
+    const size_t resLen = std::strlen(resFile);
+    if (resLen >= 4 && _stricmp(resFile + resLen - 4, ".pie") == 0)
+    {
+      std::string relPath(aCurrResDir);
+      relPath.append(resFile, resLen - 4);
+      relPath.append(".cmo");
+      const std::wstring wpath(relPath.begin(), relPath.end());
+      psIMD->pCmoModel = CMO::GetOrLoadModel(wpath);
     }
   }
 

@@ -1,5 +1,7 @@
 #include "pch.h"
+#include "CMORenderer.h"
 #include "DX12DrawLayer.h"
+#include "GraphicsCore.h"
 #include "ivisdef.h"
 #include "piedef.h"
 #include "piefunc.h"
@@ -63,6 +65,19 @@ void SetBSPCameraPos(int32_t x, int32_t y, int32_t z)
 
 void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32_t spec, int pieFlag, int pieFlagData)
 {
+  // CMO fast path: every PIE we loaded a matching .cmo for goes through the
+  // native-DX12 renderer. The Transform stack is already populated with the
+  // caller's model*view; the CMO path peels view back off and supplies its
+  // own projection from the shared world camera. The frame/team/col/spec/
+  // pieFlag arguments are intentionally ignored for now -- per-object
+  // brightness/specular/team-colour and UV animation are follow-ups.
+  if (shape != nullptr && shape->pCmoModel != nullptr)
+  {
+    const DirectX::XMMATRIX modelView = DirectX::XMLoadFloat4x4(&Transform::GetMatrixF());
+    shape->pCmoModel->RenderModelView(Neuron::Graphics::Core::GetCommandList(), modelView);
+    return;
+  }
+
   int i, n;
   iIMDPoly* pPolys;
   VERTEXID* index;
