@@ -21,11 +21,11 @@
 #define RESEARCH_MAX_POWER  450
 
 // The stores for the research stats
-RESEARCH* asResearch;
+RESEARCH *asResearch;
 uint32_t numResearch;
 
 //used for Callbacks to say which topic was last researched
-RESEARCH* psCBLastResearch;
+RESEARCH *psCBLastResearch;
 
 //research is now loaded per campaign - this hopefully is the max there will be in any one campaign!
 //new levels required for Patch
@@ -43,14 +43,14 @@ RESEARCH* psCBLastResearch;
 
 //need corresponding arrays for the above 
 //needs to be a UWORD* for the Patches
-uint16_t* pResearchPR;
-uint16_t* pResearchStructPR;
-FUNCTION** pResearchFunc;
-uint16_t* pResearchStructRed;
-COMP_BASE_STATS** pResearchArteRed;
-uint16_t* pResearchStructRes;
-COMP_BASE_STATS** pResearchArteRes;
-COMP_BASE_STATS** pResearchArteRep;
+uint16_t *pResearchPR;
+uint16_t *pResearchStructPR;
+FUNCTION **pResearchFunc;
+uint16_t *pResearchStructRed;
+COMP_BASE_STATS **pResearchArteRed;
+uint16_t *pResearchStructRes;
+COMP_BASE_STATS **pResearchArteRes;
+COMP_BASE_STATS **pResearchArteRep;
 
 uint16_t numResearchPR;
 
@@ -63,7 +63,7 @@ uint8_t numResearchArteRes;
 uint8_t numResearchArteRep;
 
 //List of pointers to arrays of PLAYER_RESEARCH[numResearch] for each player
-PLAYER_RESEARCH* asPlayerResList[MAX_PLAYERS];
+PLAYER_RESEARCH *asPlayerResList[MAX_PLAYERS];
 
 /* Default level of sensor, Repair and ECM */
 uint32_t aDefaultSensor[MAX_PLAYERS];
@@ -71,23 +71,20 @@ uint32_t aDefaultECM[MAX_PLAYERS];
 uint32_t aDefaultRepair[MAX_PLAYERS];
 
 //set the iconID based on the name read in in the stats
-static uint16_t setIconID(char* pIconName, char* pName);
+static uint16_t setIconID(char *pIconName, char *pName);
 
-static COMP_BASE_STATS* getComponentDetails(const char* pName, char* pCompName);
-static void replaceComponent(COMP_BASE_STATS* pNewComponent, COMP_BASE_STATS* pOldComponent, uint8_t player);
-static bool checkResearchName(RESEARCH* psRes, uint32_t numStats);
+static COMP_BASE_STATS *getComponentDetails(const char *pName, char *pCompName);
+static void replaceComponent(COMP_BASE_STATS *pNewComponent, COMP_BASE_STATS *pOldComponent, uint8_t player);
+static bool checkResearchName(RESEARCH *psRes, uint32_t numStats);
 
-char* getResearchName(RESEARCH* pResearch)
-{
-  return (getName(pResearch->pName));
-}
+char *getResearchName(const RESEARCH *pResearch) { return (getName(pResearch->pName)); }
 
 //flag that indicates whether the player can self repair
 static uint8_t bSelfRepair[MAX_PLAYERS];
-static void replaceDroidComponent(ObjectList<DROID>& pList, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc);
-static void replaceStructureComponent(ObjectList<STRUCTURE>& pList, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc, uint8_t player);
-static void switchComponent(DROID* psDroid, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc);
-static void replaceTransDroidComponents(DROID* psTransporter, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc);
+static void replaceDroidComponent(ObjectList<DROID> &pList, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc);
+static void replaceStructureComponent(ObjectList<STRUCTURE> &pList, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc, uint8_t player);
+static void switchComponent(DROID *psDroid, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc);
+static void replaceTransDroidComponents(DROID *psTransporter, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc);
 
 bool researchInitVars(void)
 {
@@ -96,124 +93,80 @@ bool researchInitVars(void)
   psCBLastResearch = nullptr;
   asResearch = nullptr;
   //research is a pre-defined size now
-  asResearch = static_cast<RESEARCH*>(malloc(sizeof(RESEARCH)* MAX_RESEARCH));
-  if (asResearch == nullptr)
-  {
-    Fatal("Research Stats - Out of memory");
-    return false;
-  }
+  asResearch = static_cast<RESEARCH *>(malloc(sizeof(RESEARCH) * MAX_RESEARCH));
+  if (asResearch == nullptr) Fatal("Research Stats - Out of memory");
   memset(asResearch, 0, (MAX_RESEARCH * sizeof(RESEARCH)));
 
   //create the PLAYER_RESEARCH arrays
   for (i = 0; i < MAX_PLAYERS; i++)
   {
-    asPlayerResList[i] = static_cast<PLAYER_RESEARCH*>(malloc(MAX_RESEARCH * sizeof(PLAYER_RESEARCH)));
-    if (asPlayerResList[i] == nullptr)
-    {
-      Fatal("Out of memory assigning Player_Research");
-      return false;
-    }
+    asPlayerResList[i] = static_cast<PLAYER_RESEARCH *>(malloc(MAX_RESEARCH * sizeof(PLAYER_RESEARCH)));
+    if (asPlayerResList[i] == nullptr) Fatal("Out of memory assigning Player_Research");
     memset(asPlayerResList[i], 0, (MAX_RESEARCH * sizeof(PLAYER_RESEARCH)));
   }
 
   numResearch = 0;
 
   //and deal with all the other arrays for research
-  pResearchPR = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_PR));
-  if (pResearchPR == nullptr)
-  {
-    Fatal("Research Stats - Out of memory");
-    return false;
-  }
+  pResearchPR = static_cast<uint16_t *>(malloc(sizeof(uint16_t) * MAX_RESEARCH_PR));
+  if (pResearchPR == nullptr) Fatal("Research Stats - Out of memory");
   std::fill_n(pResearchPR, MAX_RESEARCH_PR, uint16_t{});
 
-  pResearchStructPR = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_PR));
-  if (pResearchStructPR == nullptr)
-  {
-    Fatal("Research Stats - Out of memory");
-    return false;
-  }
+  pResearchStructPR = static_cast<uint16_t *>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_PR));
+  if (pResearchStructPR == nullptr) Fatal("Research Stats - Out of memory");
   std::fill_n(pResearchStructPR, MAX_RESEARCH_STRUCT_PR, uint16_t{});
 
-  pResearchFunc = static_cast<FUNCTION**>(malloc(sizeof(FUNCTION *) * MAX_RESEARCH_FUNC));
-  if (pResearchFunc == nullptr)
-  {
-    Fatal("Research Stats - Out of memory");
-    return false;
-  }
-  std::fill_n(pResearchFunc, MAX_RESEARCH_FUNC, static_cast<FUNCTION*>(nullptr));
+  pResearchFunc = static_cast<FUNCTION **>(malloc(sizeof(FUNCTION *) * MAX_RESEARCH_FUNC));
+  if (pResearchFunc == nullptr) Fatal("Research Stats - Out of memory");
+  std::fill_n(pResearchFunc, MAX_RESEARCH_FUNC, static_cast<FUNCTION *>(nullptr));
 
-  pResearchStructRed = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_RED));
-  if (pResearchStructRed == nullptr)
-  {
-    Fatal("Research Stats - Out of memory");
-    return false;
-  }
+  pResearchStructRed = static_cast<uint16_t *>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_RED));
+  if (pResearchStructRed == nullptr) Fatal("Research Stats - Out of memory");
   std::fill_n(pResearchStructRed, MAX_RESEARCH_STRUCT_RED, uint16_t{});
 
-  pResearchArteRed = static_cast<COMP_BASE_STATS**>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RED));
-  if (pResearchArteRed == nullptr)
-  {
-    Fatal("Research Stats - Out of memory");
-    return false;
-  }
-  std::fill_n(pResearchArteRed, MAX_RESEARCH_ARTE_RED, static_cast<COMP_BASE_STATS*>(nullptr));
+  pResearchArteRed = static_cast<COMP_BASE_STATS **>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RED));
+  if (pResearchArteRed == nullptr) Fatal("Research Stats - Out of memory");
+  std::fill_n(pResearchArteRed, MAX_RESEARCH_ARTE_RED, static_cast<COMP_BASE_STATS *>(nullptr));
 
-  pResearchStructRes = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_RES));
-  if (pResearchStructRes == nullptr)
-  {
-    Fatal("Research Stats - Out of memory");
-    return false;
-  }
+  pResearchStructRes = static_cast<uint16_t *>(malloc(sizeof(uint16_t) * MAX_RESEARCH_STRUCT_RES));
+  if (pResearchStructRes == nullptr) Fatal("Research Stats - Out of memory");
   std::fill_n(pResearchStructRes, MAX_RESEARCH_STRUCT_RES, uint16_t{});
 
-  pResearchArteRes = static_cast<COMP_BASE_STATS**>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RES));
-  if (pResearchArteRes == nullptr)
-  {
-    Fatal("Research Stats - Out of memory");
-    return false;
-  }
-  std::fill_n(pResearchArteRes, MAX_RESEARCH_ARTE_RES, static_cast<COMP_BASE_STATS*>(nullptr));
+  pResearchArteRes = static_cast<COMP_BASE_STATS **>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RES));
+  if (pResearchArteRes == nullptr) Fatal("Research Stats - Out of memory");
+  std::fill_n(pResearchArteRes, MAX_RESEARCH_ARTE_RES, static_cast<COMP_BASE_STATS *>(nullptr));
 
-  pResearchArteRep = static_cast<COMP_BASE_STATS**>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RES));
-  if (pResearchArteRep == nullptr)
-  {
-    Fatal("Research Stats - Out of memory");
-    return false;
-  }
-  std::fill_n(pResearchArteRep, MAX_RESEARCH_ARTE_RES, static_cast<COMP_BASE_STATS*>(nullptr));
+  pResearchArteRep = static_cast<COMP_BASE_STATS **>(malloc(sizeof(COMP_BASE_STATS *) * MAX_RESEARCH_ARTE_RES));
+  if (pResearchArteRep == nullptr) Fatal("Research Stats - Out of memory");
+  std::fill_n(pResearchArteRep, MAX_RESEARCH_ARTE_RES, static_cast<COMP_BASE_STATS *>(nullptr));
 
-  for (i = 0; i < MAX_PLAYERS; i++)
-    bSelfRepair[i] = false;
+  for (i = 0; i < MAX_PLAYERS; i++) bSelfRepair[i] = false;
 
   return true;
 }
 
 /*Load the research stats from the file exported from Access*/
-bool loadResearch(const char* pResearchData, uint32_t bufferSize)
+bool loadResearch(const char *pResearchData, uint32_t bufferSize)
 {
-  RESEARCH* pResearch;
-  COMP_BASE_STATS* psComp;
-  int32_t structID;
-  uint32_t researchCount = 0, i, keyTopic, techCode, resPoints;
+  uint32_t keyTopic, techCode, resPoints;
   char ResearchName[MAX_NAME_SIZE];
   char msgName[MAX_STR_SIZE], iconID[MAX_NAME_SIZE];
   char imdName[MAX_NAME_SIZE], imdName2[MAX_NAME_SIZE];
   char structName[MAX_NAME_SIZE], compName[MAX_NAME_SIZE], compType[MAX_STR_SIZE];
 
-  researchCount = numCR((uint8_t*)pResearchData, bufferSize);
+  uint32_t researchCount = numCR((uint8_t *) pResearchData, bufferSize);
 
   numResearch = researchCount;
-  ASSERT_TEXT((numResearch) <= MAX_RESEARCH, "Too many ResearchStats!! - max allowed %d", MAX_RESEARCH);
+  ASSERT_TEXT((numResearch) <= MAX_RESEARCH, "Too many ResearchStats!! - max allowed {}", MAX_RESEARCH);
 
   //init all the counts
   numResearchPR = numResearchFunc = numResearchArteRed = numResearchArteRes = numResearchArteRep = 0;
   numResearchStructPR = numResearchStructRed = numResearchStructRes = 0;
 
   //get the start of the research storage
-  pResearch = asResearch;
+  RESEARCH *pResearch = asResearch;
 
-  for (i = 0; i < researchCount; i++)
+  for (uint32_t i = 0; i < researchCount; i++)
   {
     memset(pResearch, 0, sizeof(RESEARCH));
 
@@ -222,12 +175,10 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
     sscanf(pResearchData, "%[^','],", &ResearchName);
     //allocate storage for the name
 
-    if (!allocateName(&pResearch->pName, ResearchName))
-      return false;
+    if (!allocateName(&pResearch->pName, ResearchName)) return false;
 
     //check the name hasn't been used already
-    if (!checkResearchName(pResearch, i))
-      return false;
+    if (!checkResearchName(pResearch, i)) return false;
 
     pResearchData += (strlen(ResearchName) + 1);
 
@@ -236,8 +187,7 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
     //determine the tech level
     ResearchName[0] = '\0';
     sscanf(pResearchData, "%[^','],", &ResearchName);
-    if (!setTechLevel((BASE_STATS*)pResearch, ResearchName))
-      return false;
+    if (!setTechLevel(pResearch, ResearchName)) return false;
 
     pResearchData += (strlen(ResearchName) + 1);
 
@@ -246,12 +196,8 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
 
     //subGroup value now holds which category the research comes under for yet another icon!
     // store subgroup. may differ from tech level at some point?
-    if (strcmp(ResearchName, "0"))
-    {
-      pResearch->subGroup = setIconID(ResearchName, pResearch->pName);
-    }
-    else
-      pResearch->subGroup = NO_RESEARCH_ICON;
+    if (strcmp(ResearchName, "0")) pResearch->subGroup = setIconID(ResearchName, pResearch->pName);
+    else pResearch->subGroup = NO_RESEARCH_ICON;
 
     pResearchData += (strlen(ResearchName) + 1);
 
@@ -273,9 +219,7 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
       uint32_t numArteResults;
 
       sscanf(pResearchData, "%d,%[^','],%[^','],%[^','],%[^','],%[^','], \
-                %[^','],%[^','],%d,%d,%d,%d,%d,%d,%d,%d,%d", &techCode, &iconID, &imdName, &imdName2, &msgName, &structName, &compName, &compType,
-             &resPoints, &keyTopic, &numPRRequired, &numFunctions, &numStructures, &numRedStructs, &numStructResults, &numRedArtefacts,
-             &numArteResults);
+                %[^','],%[^','],%d,%d,%d,%d,%d,%d,%d,%d,%d", &techCode, &iconID, &imdName, &imdName2, &msgName, &structName, &compName, &compType, &resPoints, &keyTopic, &numPRRequired, &numFunctions, &numStructures, &numRedStructs, &numStructResults, &numRedArtefacts, &numArteResults);
 
       pResearch->numPRRequired = static_cast<uint8_t>(numPRRequired);
       pResearch->numFunctions = static_cast<uint8_t>(numFunctions);
@@ -288,10 +232,8 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
     }
 
     //set keytopic flag
-    if (keyTopic)
-      pResearch->keyTopic = true;
-    else
-      pResearch->keyTopic = false;
+    if (keyTopic) pResearch->keyTopic = true;
+    else pResearch->keyTopic = false;
 
     //check the tech code is valid
     if (techCode > 1)
@@ -299,26 +241,19 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
       Fatal("Invalid tech code for research topic - {} ", getResearchName(pResearch));
       return false;
     }
-    if (techCode == 0)
-      pResearch->techCode = TC_MAJOR;
-    else
-      pResearch->techCode = TC_MINOR;
+    if (techCode == 0) pResearch->techCode = TC_MAJOR;
+    else pResearch->techCode = TC_MINOR;
 
     //set the iconID
-    if (strcmp(iconID, "0"))
-    {
-      pResearch->iconID = setIconID(iconID, pResearch->pName);
-    }
-    else
-      pResearch->iconID = NO_RESEARCH_ICON;
+    if (strcmp(iconID, "0")) pResearch->iconID = setIconID(iconID, pResearch->pName);
+    else pResearch->iconID = NO_RESEARCH_ICON;
 
     //get the IMDs used in the interface
     if (strcmp(structName, "0"))
     {
       //find the structure stat
-      structID = getStructStatFromName(structName);
-      if (structID >= 0)
-        pResearch->psStat = (BASE_STATS*)(asStructureStats + structID);
+      int32_t structID = getStructStatFromName(structName);
+      if (structID >= 0) pResearch->psStat = static_cast<BASE_STATS *>(asStructureStats + structID);
       else
       {
         Fatal("Cannot find the structure Stat for Research {}", getResearchName(pResearch));
@@ -328,49 +263,43 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
     else if (strcmp(compName, "0"))
     {
       //find the component stat
-      psComp = getComponentDetails(compType, compName);
-      if (psComp != nullptr)
-        pResearch->psStat = (BASE_STATS*)psComp;
+      COMP_BASE_STATS *psComp = getComponentDetails(compType, compName);
+      if (psComp != nullptr) pResearch->psStat = static_cast<BASE_STATS *>(psComp);
       else
       {
         Fatal("Cannot find the component Stat for Research {}", getResearchName(pResearch));
         return false;
       }
     }
-    else
-      pResearch->psStat = nullptr;
+    else pResearch->psStat = nullptr;
     if (strcmp(imdName, "0"))
     {
-      pResearch->pIMD = static_cast<iIMDShape*>(resGetData("IMD", imdName));
+      pResearch->pIMD = static_cast<iIMDShape *>(resGetData("IMD", imdName));
       if (pResearch->pIMD == nullptr)
       {
         Fatal("Cannot find the research PIE for record {}", getResearchName(pResearch));
         return false;
       }
     }
-    else
-      pResearch->pIMD = nullptr;
+    else pResearch->pIMD = nullptr;
 
     if (strcmp(imdName2, "0"))
     {
-      pResearch->pIMD2 = static_cast<iIMDShape*>(resGetData("IMD", imdName2));
+      pResearch->pIMD2 = static_cast<iIMDShape *>(resGetData("IMD", imdName2));
       if (pResearch->pIMD2 == nullptr)
       {
         Fatal("Cannot find the 2nd research PIE for record {}", getResearchName(pResearch));
         return false;
       }
     }
-    else
-      pResearch->pIMD2 = nullptr;
+    else pResearch->pIMD2 = nullptr;
 
     //get the message viewdata - if any
     if (strcmp(msgName, "0"))
     {
       //check its a major tech code
-      if (pResearch->techCode != TC_MAJOR)
-        Fatal("This research should not have a message associated with it {} the message will be ignored!", getResearchName(pResearch));
-      else
-        pResearch->pViewData = getViewData(msgName);
+      if (pResearch->techCode != TC_MAJOR) Fatal("This research should not have a message associated with it {} the message will be ignored!", getResearchName(pResearch));
+      pResearch->pViewData = getViewData(msgName);
     }
 
     //redundancies - artefacts
@@ -494,8 +423,7 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
 
     //set the research power
     pResearch->researchPower = pResearch->researchPoints / RESEARCH_FACTOR;
-    if (pResearch->researchPower > RESEARCH_MAX_POWER)
-      pResearch->researchPower = RESEARCH_MAX_POWER;
+    if (pResearch->researchPower > RESEARCH_MAX_POWER) pResearch->researchPower = RESEARCH_MAX_POWER;
 
     //increment the pointer to the start of the next record
     pResearchData = strchr(pResearchData, '\n') + 1;
@@ -511,41 +439,35 @@ bool loadResearch(const char* pResearchData, uint32_t bufferSize)
 }
 
 //Load the pre-requisites for a research list
-bool loadResearchPR(const char* pPRData, uint32_t bufferSize)
+bool loadResearchPR(const char *pPRData, uint32_t bufferSize)
 {
-  uint32_t NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], PRName[MAX_NAME_SIZE];
-  uint16_t incR, incPR;
-  RESEARCH* pResearch = asResearch,* pPRResearch = asResearch;
-  bool recFound;
+  RESEARCH *pResearch = asResearch, *pPRResearch = asResearch;
 
-
-  NumToAlloc = numCR((uint8_t*)pPRData, bufferSize);
+  uint32_t NumToAlloc = numCR((uint8_t *) pPRData, bufferSize);
 
   //check not going to go over max
   ASSERT_TEXT(NumToAlloc <= MAX_RESEARCH_PR, "loadResearchPR: too many!");
   numResearchPR = 0;
 
-  for (i = 0; i < NumToAlloc; i++)
+  for (uint32_t i = 0; i < NumToAlloc; i++)
   {
-    recFound = false;
+    bool recFound = false;
     //read the data into the storage - the data is delimited using comma's
     ResearchName[0] = '\0';
     PRName[0] = '\0';
     sscanf(pPRData, "%[^','],%[^','],%*d", &ResearchName, &PRName);
 
-    if (!getResourceName(ResearchName))
-      return false;
-    if (!getResourceName(PRName))
-      return false;
+    if (!getResourceName(ResearchName)) return false;
+    if (!getResourceName(PRName)) return false;
 
     //loop through each Research to compare the name
-    for (incR = 0; incR < numResearch; incR++)
+    for (uint16_t incR = 0; incR < numResearch; incR++)
     {
       if (!(strcmp(ResearchName, pResearch[incR].pName)))
       {
         //Research found
-        for (incPR = 0; incPR < numResearch; incPR++)
+        for (uint16_t incPR = 0; incPR < numResearch; incPR++)
         {
           if (!(strcmp(PRName, pPRResearch[incPR].pName)))
           {
@@ -590,22 +512,17 @@ bool loadResearchPR(const char* pPRData, uint32_t bufferSize)
 }
 
 //Load the artefacts for a research list
-bool loadResearchArtefacts(const char* pArteData, uint32_t bufferSize, uint32_t listNumber)
+bool loadResearchArtefacts(const char *pArteData, uint32_t bufferSize, uint32_t listNumber)
 {
-  uint32_t NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], ArteName[MAX_NAME_SIZE], TypeName[MAX_NAME_SIZE];
-  uint32_t incR;
-  RESEARCH* pResearch = asResearch;
-  COMP_BASE_STATS* pArtefact;
-  uint32_t newType;
+  RESEARCH *pResearch = asResearch;
   uint8_t maxArtefacts;
 
   //initialise the storage flags
-  for (incR = 0; incR < numResearch; incR++)
-    pResearch[incR].storeCount = 0;
+  for (uint32_t incR = 0; incR < numResearch; incR++) pResearch[incR].storeCount = 0;
   pResearch = asResearch;
 
-  NumToAlloc = numCR((uint8_t*)pArteData, bufferSize);
+  uint32_t NumToAlloc = numCR((uint8_t *) pArteData, bufferSize);
 
   //check not going to go over max
   switch (listNumber)
@@ -619,7 +536,7 @@ bool loadResearchArtefacts(const char* pArteData, uint32_t bufferSize, uint32_t 
       break;
   }
 
-  for (i = 0; i < NumToAlloc; i++)
+  for (uint32_t i = 0; i < NumToAlloc; i++)
   {
     //read the data into the storage - the data is delimited using comma's
     ResearchName[0] = '\0';
@@ -630,37 +547,34 @@ bool loadResearchArtefacts(const char* pArteData, uint32_t bufferSize, uint32_t 
     //increment the data pointer
     pArteData += (strlen(ResearchName) + 1 + strlen(ArteName) + 1 + strlen(TypeName) + 1);
 
-    if (!getResourceName(ResearchName))
-      return false;
-    if (!getResourceName(ArteName))
-      return false;
+    if (!getResourceName(ResearchName)) return false;
+    if (!getResourceName(ArteName)) return false;
 
-    pArtefact = getComponentDetails(TypeName, ArteName);
-    if (pArtefact == nullptr)
-      return false;
+    COMP_BASE_STATS *pArtefact = getComponentDetails(TypeName, ArteName);
+    if (pArtefact == nullptr) return false;
     //get the type for comparison later
-    newType = statType(pArtefact->ref);
+    uint32_t newType = statType(pArtefact->ref);
 
     pResearch = getResearch(ResearchName, false);
-    if (pResearch == nullptr)
-      return false;
+    if (pResearch == nullptr) return false;
 
     //ArtefactResearch found - alloc the artefact to the current Research topic
     switch (listNumber)
     {
       case RED_LIST:
         *(pResearch->pRedArtefacts + pResearch->storeCount) = pArtefact;
-      //keep tab on how many we have loaded in
+        //keep tab on how many we have loaded in
         numResearchArteRed++;
         maxArtefacts = pResearch->numRedArtefacts;
         break;
       case RES_LIST:
         *(pResearch->pArtefactResults + pResearch->storeCount) = pArtefact;
-      //keep tab on how many we have loaded in
+        //keep tab on how many we have loaded in
         numResearchArteRes++;
         maxArtefacts = pResearch->numArteResults;
         break;
-      default: Fatal("Unknown research list");
+      default:
+        Fatal("Unknown research list");
     }
     //deal with extra data
     switch (listNumber)
@@ -673,15 +587,12 @@ bool loadResearchArtefacts(const char* pArteData, uint32_t bufferSize, uint32_t 
         ArteName[0] = '\0';
         TypeName[0] = '\0';
         sscanf(pArteData, "%[^','],%[^','],%*d", &ArteName, &TypeName);
-        if (!strcmp(ArteName, "0"))
-          *(pResearch->pReplacedArtefacts + pResearch->storeCount) = nullptr;
+        if (!strcmp(ArteName, "0")) *(pResearch->pReplacedArtefacts + pResearch->storeCount) = nullptr;
         else
         {
-          if (!getResourceName(ArteName))
-            return false;
+          if (!getResourceName(ArteName)) return false;
           pArtefact = getComponentDetails(TypeName, ArteName);
-          if (pArtefact == nullptr)
-            return false;
+          if (pArtefact == nullptr) return false;
           //check the old and new types are the same
           if (statType(pArtefact->ref) != newType)
           {
@@ -694,7 +605,8 @@ bool loadResearchArtefacts(const char* pArteData, uint32_t bufferSize, uint32_t 
           numResearchArteRep++;
         }
         break;
-      default: Fatal("Unknown research list");
+      default:
+        Fatal("Unknown research list");
         return false;
     }
 
@@ -717,24 +629,18 @@ bool loadResearchArtefacts(const char* pArteData, uint32_t bufferSize, uint32_t 
 }
 
 //Load the Structures for a research list
-bool loadResearchStructures(const char* pStructData, uint32_t bufferSize, uint32_t listNumber)
+bool loadResearchStructures(const char *pStructData, uint32_t bufferSize, uint32_t listNumber)
 {
-  uint32_t NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], StructureName[MAX_NAME_SIZE];
   uint16_t incR;
-  uint16_t incS;
-  RESEARCH* pResearch = asResearch;
-  STRUCTURE_STATS* pStructure = asStructureStats;
-  bool recFound;
-  uint32_t numToFind;
-
+  RESEARCH *pResearch = asResearch;
+  STRUCTURE_STATS *pStructure = asStructureStats;
 
   //initialise the storage flags
-  for (incR = 0; incR < numResearch; incR++)
-    pResearch[incR].storeCount = 0;
+  for (incR = 0; incR < numResearch; incR++) pResearch[incR].storeCount = 0;
   pResearch = asResearch;
 
-  NumToAlloc = numCR((uint8_t*)pStructData, bufferSize);
+  uint32_t NumToAlloc = numCR((uint8_t *) pStructData, bufferSize);
   switch (listNumber)
   {
     case REQ_LIST:
@@ -754,21 +660,18 @@ bool loadResearchStructures(const char* pStructData, uint32_t bufferSize, uint32
       break;
   }
 
-  for (i = 0; i < NumToAlloc; i++)
+  for (uint32_t i = 0; i < NumToAlloc; i++)
   {
-    recFound = false;
-    numToFind = 0;
+    bool recFound = false;
+    uint32_t numToFind = 0;
 
     //read the data into the storage - the data is delimited using comma's
     ResearchName[0] = '\0';
     StructureName[0] = '\0';
     sscanf(pStructData, "%[^','],%[^','],%*d,%*d", &ResearchName, &StructureName);
 
-    if (!getResourceName(ResearchName))
-      return false;
-    if (!getResourceName(StructureName))
-      return false;
-
+    if (!getResourceName(ResearchName)) return false;
+    if (!getResourceName(StructureName)) return false;
 
     //loop through each Research to compare the name
     for (incR = 0; incR < numResearch; incR++)
@@ -776,7 +679,7 @@ bool loadResearchStructures(const char* pStructData, uint32_t bufferSize, uint32
       if (!(strcmp(ResearchName, pResearch[incR].pName)))
       {
         //Research found
-        for (incS = 0; incS < numStructureStats; incS++)
+        for (uint16_t incS = 0; incS < numStructureStats; incS++)
         {
           if (!(strcmp(StructureName, pStructure[incS].pName)))
           {
@@ -785,19 +688,19 @@ bool loadResearchStructures(const char* pStructData, uint32_t bufferSize, uint32
             {
               case REQ_LIST:
                 pResearch[incR].pStructList[pResearch[incR].storeCount] = incS;
-              //keep tab on how many we have loaded in
+                //keep tab on how many we have loaded in
                 numResearchStructPR++;
                 numToFind = pResearch[incR].numStructures;
                 break;
               case RED_LIST:
                 pResearch[incR].pRedStructs[pResearch[incR].storeCount] = incS;
-              //keep tab on how many we have loaded in
+                //keep tab on how many we have loaded in
                 numResearchStructRed++;
                 numToFind = pResearch[incR].numRedStructs;
                 break;
               case RES_LIST:
                 pResearch[incR].pStructureResults[pResearch[incR].storeCount] = incS;
-              //keep tab on how many we have loaded in
+                //keep tab on how many we have loaded in
                 numResearchStructRes++;
                 numToFind = pResearch[incR].numStructResults;
                 break;
@@ -834,8 +737,7 @@ bool loadResearchStructures(const char* pStructData, uint32_t bufferSize, uint32
     }
 
     //quick check that haven't reached max structs
-    if (numResearchStructPR >= MAX_RESEARCH_STRUCT_PR || numResearchStructRes >= MAX_RESEARCH_STRUCT_RES || numResearchStructRed >=
-      MAX_RESEARCH_STRUCT_RED)
+    if (numResearchStructPR >= MAX_RESEARCH_STRUCT_PR || numResearchStructRes >= MAX_RESEARCH_STRUCT_RES || numResearchStructRed >= MAX_RESEARCH_STRUCT_RED)
       //don't load any more since will write over memory!
       break;
     //increment the pointer to the start of the next record
@@ -845,36 +747,31 @@ bool loadResearchStructures(const char* pStructData, uint32_t bufferSize, uint32
 }
 
 //Load the pre-requisites for a research list
-bool loadResearchFunctions(const char* pFunctionData, uint32_t bufferSize)
+bool loadResearchFunctions(const char *pFunctionData, uint32_t bufferSize)
 {
-  uint32_t NumToAlloc = 0, i;
   char ResearchName[MAX_NAME_SIZE], FunctionName[MAX_NAME_SIZE];
-  uint32_t incR, incF;
-  RESEARCH* pResearch = asResearch;
-  FUNCTION** pFunction = asFunctions;
-  bool recFound;
+  uint32_t incR;
+  RESEARCH *pResearch = asResearch;
+  FUNCTION **pFunction = asFunctions;
 
   //initialise the storage flags
-  for (incR = 0; incR < numResearch; incR++)
-    pResearch[incR].storeCount = 0;
+  for (incR = 0; incR < numResearch; incR++) pResearch[incR].storeCount = 0;
   pResearch = asResearch;
 
-  NumToAlloc = numCR((uint8_t*)pFunctionData, bufferSize);
+  uint32_t NumToAlloc = numCR((uint8_t *) pFunctionData, bufferSize);
   //check not going to go over max
   ASSERT_TEXT(NumToAlloc <= MAX_RESEARCH_FUNC, "loadResearchFunctions: too many");
   numResearchFunc = 0;
 
-  for (i = 0; i < NumToAlloc; i++)
+  for (uint32_t i = 0; i < NumToAlloc; i++)
   {
-    recFound = false;
+    bool recFound = false;
     //read the data into the storage - the data is delimited using comma's
     ResearchName[0] = '\0';
     FunctionName[0] = '\0';
     sscanf(pFunctionData, "%[^','],%[^','],%*d", &ResearchName, &FunctionName);
 
-    if (!getResourceName(ResearchName))
-      return false;
-
+    if (!getResourceName(ResearchName)) return false;
 
     //loop through each Research to compare the name
     for (incR = 0; incR < numResearch; incR++)
@@ -882,9 +779,9 @@ bool loadResearchFunctions(const char* pFunctionData, uint32_t bufferSize)
       if (!(strcmp(ResearchName, pResearch[incR].pName)))
       {
         //Research found
-        for (incF = 0; incF < numFunctions; incF++)
+        for (uint32_t incF = 0; incF < numFunctions; incF++)
         {
-          if (!(strcmp(FunctionName, (*pFunction[incF]).pName)))
+          if (!(strcmp(FunctionName, pFunction[incF]->pName)))
           {
             //Function found alloc this to the current Research
             pResearch[incR].pFunctionList[pResearch[incR].storeCount] = pFunction[incF];
@@ -946,31 +843,24 @@ There can only be 'limit' number of entries
 
 // NOTE by AJL may 99 - skirmish now has it's own version of this, skTopicAvail.
 
-uint16_t fillResearchList(uint16_t* plist, uint32_t playerID, uint16_t topic, uint16_t limit)
+uint16_t fillResearchList(uint16_t *plist, uint32_t playerID, uint16_t topic, uint16_t limit)
 {
-  uint16_t inc, count = 0;
-  uint32_t incPR, incS;
-  PLAYER_RESEARCH* pPlayerRes = asPlayerResList[playerID];
+  uint16_t count = 0;
+  PLAYER_RESEARCH *pPlayerRes = asPlayerResList[playerID];
   bool bPRFound, bStructFound;
 
   ASSERT_TEXT(numResearch < UINT16_MAX, "fillResearchList: only using a UWORD for storage - need more!");
-  for (inc = 0; inc < numResearch; inc++)
+  for (uint16_t inc = 0; inc < numResearch; inc++)
   {
     //if the inc matches the 'topic' - automatically add to the list
-    if (inc == topic)
-      goto add_research;
+    if (inc == topic) goto add_research;
     //if its a cancelled topic - add to list
-    if (IsResearchCancelled(&pPlayerRes[inc]))
-      goto add_research;
+    if (IsResearchCancelled(&pPlayerRes[inc])) goto add_research;
     //if the topic is possible and has not already been researched - add to list
-    if ((IsResearchPossible(&pPlayerRes[inc])))
-      if ((IsResearchCompleted(&pPlayerRes[inc]) == false) && (IsResearchStarted(&pPlayerRes[inc]) == false))
-        goto add_research;
+    if ((IsResearchPossible(&pPlayerRes[inc]))) { if ((IsResearchCompleted(&pPlayerRes[inc]) == false) && (IsResearchStarted(&pPlayerRes[inc]) == false)) goto add_research; }
 
     //if single player mode and key topic, then ignore cos can't do it!
-    if (!bMultiPlayer)
-      if (asResearch[inc].keyTopic)
-        continue;
+    if (!bMultiPlayer) { if (asResearch[inc].keyTopic) continue; }
 
     // make sure that the research is not completed  or started by another researchfac 
     if ((IsResearchCompleted(&pPlayerRes[inc]) == false) && (IsResearchStarted(&pPlayerRes[inc]) == false))
@@ -978,25 +868,27 @@ uint16_t fillResearchList(uint16_t* plist, uint32_t playerID, uint16_t topic, ui
       // Research is not completed  ... also  it has not been started by another researchfac
 
       //if there aren't any PR's - go to next topic
-      if (!asResearch[inc].numPRRequired)
-        continue;
+      if (!asResearch[inc].numPRRequired) continue;
 
       //check for pre-requisites
       bPRFound = true;
-      for (incPR = 0; incPR < asResearch[inc].numPRRequired; incPR++)
+      for (uint32_t incPR = 0; incPR < asResearch[inc].numPRRequired; incPR++)
+      {
         if (IsResearchCompleted(&(pPlayerRes[asResearch[inc].pPRList[incPR]])) == 0)
         {
           //if haven't pre-requisite - quit checking rest
           bPRFound = false;
           break;
         }
+      }
       if (!bPRFound)
         //if haven't pre-requisites, skip the rest of the checks
         continue;
 
       //check for structure effects
       bStructFound = true;
-      for (incS = 0; incS < asResearch[inc].numStructures; incS++)
+      for (uint32_t incS = 0; incS < asResearch[inc].numStructures; incS++)
+      {
         //	pStructList[incS], playerID, SS_BUILT))
         if (!checkSpecificStructExists(asResearch[inc].pStructList[incS], playerID))
         {
@@ -1004,29 +896,34 @@ uint16_t fillResearchList(uint16_t* plist, uint32_t playerID, uint16_t topic, ui
           bStructFound = false;
           break;
         }
+      }
       if (!bStructFound)
         //if haven't all structs built, skip to next topic
         continue;
 
-    add_research: //if passed all the tests - add it to the list
+    add_research://if passed all the tests - add it to the list
       *plist++ = inc;
       count++;
       if (count == limit)
+      {
+        if (playerID == selectedPlayer) DebugTrace("fillResearchList: player {} topic {} reached limit {}\n", playerID, topic, count);
         return count;
+      }
     }
   }
+
+  if (playerID == selectedPlayer) DebugTrace("fillResearchList: player {} topic {} returned {} entries\n", playerID, topic, count);
+
   return count;
 }
 
 /* process the results of a completed research topic */
 void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
 {
-  RESEARCH* pResearch = asResearch + researchIndex;
+  RESEARCH *pResearch = asResearch + researchIndex;
   uint32_t type, inc;//, upgrade;
-  FUNCTION* pFunction;
   uint32_t compInc;
-  MESSAGE* pMessage;
-  PLAYER_RESEARCH* pPlayerRes = asPlayerResList[player];
+  PLAYER_RESEARCH *pPlayerRes = asPlayerResList[player];
 
   ASSERT_TEXT(researchIndex < numResearch, "researchResult: invalid research index");
 
@@ -1035,12 +932,10 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
   MakeResearchCompleted(&pPlayerRes[researchIndex]);
 
   //check for structures to be made available
-  for (inc = 0; inc < pResearch->numStructResults; inc++)
-    apStructTypeLists[player][pResearch->pStructureResults[inc]] = AVAILABLE;
+  for (inc = 0; inc < pResearch->numStructResults; inc++) apStructTypeLists[player][pResearch->pStructureResults[inc]] = AVAILABLE;
 
   //check for structures to be made redundant
-  for (inc = 0; inc < pResearch->numRedStructs; inc++)
-    apStructTypeLists[player][pResearch->pRedStructs[inc]] = UNAVAILABLE;
+  for (inc = 0; inc < pResearch->numRedStructs; inc++) apStructTypeLists[player][pResearch->pRedStructs[inc]] = UNAVAILABLE;
 
   //check for artefacts to be made available
   for (inc = 0; inc < pResearch->numArteResults; inc++)
@@ -1051,17 +946,11 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
     compInc = pResearch->pArtefactResults[inc]->ref - statRefStart(type);
     apCompLists[player][type][compInc] = AVAILABLE;
     //check for default sensor
-    if (type == COMP_SENSOR)
-      if ((&asSensorStats[compInc])->location == LOC_DEFAULT)
-        aDefaultSensor[player] = compInc;
+    if (type == COMP_SENSOR) { if (asSensorStats[compInc].location == LOC_DEFAULT) aDefaultSensor[player] = compInc; }
     //check for default ECM
-    if (type == COMP_ECM)
-      if ((&asECMStats[compInc])->location == LOC_DEFAULT)
-        aDefaultECM[player] = compInc;
+    if (type == COMP_ECM) { if (asECMStats[compInc].location == LOC_DEFAULT) aDefaultECM[player] = compInc; }
     //check for default Repair
-    if (type == COMP_REPAIRUNIT)
-      if ((&asRepairStats[compInc])->location == LOC_DEFAULT)
-        aDefaultRepair[player] = compInc;
+    if (type == COMP_REPAIRUNIT) { if (asRepairStats[compInc].location == LOC_DEFAULT) aDefaultRepair[player] = compInc; }
     //check if this component replaces an 'older' component
     if (pResearch->pReplacedArtefacts[inc] != nullptr)
     {
@@ -1073,12 +962,9 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
       apCompLists[player][type][compInc] = UNAVAILABLE;
     }
     //check if the component is a brain
-    if (type == COMP_BRAIN)
-      cmdDroidAvailable(&asBrainStats[compInc], player);
+    if (type == COMP_BRAIN) cmdDroidAvailable(&asBrainStats[compInc], player);
     //check if self repair has come on line
-    if (type == COMP_REPAIRUNIT)
-      if (asRepairStats[compInc].location == LOC_DEFAULT)
-        enableSelfRepair(player);
+    if (type == COMP_REPAIRUNIT) { if (asRepairStats[compInc].location == LOC_DEFAULT) enableSelfRepair(player); }
   }
 
   //check for artefacts to be made redundant
@@ -1093,1162 +979,1126 @@ void researchResult(uint32_t researchIndex, uint8_t player, bool bDisplay)
   //check for technology effects
   for (inc = 0; inc < pResearch->numFunctions; inc++)
   {
-    pFunction = pResearch->pFunctionList[inc];
+    FUNCTION *pFunction = pResearch->pFunctionList[inc];
 
     switch (pFunction->type)
     {
       case(PRODUCTION_UPGRADE_TYPE):
-        {
-          productionUpgrade(pFunction, player);
-
-          //search the list of players structures for a Factory
-          for (STRUCTURE* psCurr : apsStructLists[player])
-            if ((psCurr->pStructureType->type == REF_FACTORY && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->factory) || (psCurr->pStructureType->type
-              == REF_CYBORG_FACTORY && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->cyborgFactory) || (psCurr->pStructureType->type == REF_VTOL_FACTORY
-              && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->vtolFactory))
-              //upgrade the Output for the structure
-              structureProductionUpgrade(psCurr);
-
-          //set the function upgrade flag for future factories being built
-          //and the mission structures
-          for (STRUCTURE* psCurr : mission.apsStructLists[player])
-            if ((psCurr->pStructureType->type == REF_FACTORY && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->factory) || (psCurr->pStructureType->type
-              == REF_CYBORG_FACTORY && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->cyborgFactory) || (psCurr->pStructureType->type == REF_VTOL_FACTORY
-              && ((PRODUCTION_UPGRADE_FUNCTION*)pFunction)->vtolFactory))
-              //upgrade the Output for the structure
-              structureProductionUpgrade(psCurr);
-
-          // message/sound in here for production boost
-          break;
-        }
-      case(RESEARCH_UPGRADE_TYPE):
-        {
-          researchUpgrade(pFunction, player);
-          //search the list of players structures for a Research Facility
-          for (STRUCTURE* psCurr : apsStructLists[player])
-            if (psCurr->pStructureType->type == REF_RESEARCH)
-              //upgrade the research points
-              structureResearchUpgrade(psCurr);
-          //set the function upgrade flag for future factories being built
-          //and the mission structures
-          for (STRUCTURE* psCurr : mission.apsStructLists[player])
-            if (psCurr->pStructureType->type == REF_RESEARCH)
-              //upgrade the research points
-              structureResearchUpgrade(psCurr);
-          // Stuff a message in here/sound whatever for research boost.
-          break;
-        }
-      case(POWER_UPGRADE_TYPE):
-        {
-          powerUpgrade(pFunction, player);
-          //search the list of players structures for a Power Gens
-          for (STRUCTURE* psCurr : apsStructLists[player])
-            if (psCurr->pStructureType->type == REF_POWER_GEN)
-              //upgrade the power points
-              structurePowerUpgrade(psCurr);
-          //and the mission structure
-          for (STRUCTURE* psCurr : mission.apsStructLists[player])
-            if (psCurr->pStructureType->type == REF_POWER_GEN)
-              //upgrade the power points
-              structurePowerUpgrade(psCurr);
-          break;
-        }
-      case(REARM_UPGRADE_TYPE):
-        {
-          reArmUpgrade(pFunction, player);
-          //search the list of players structures for a ReArm pad
-          for (STRUCTURE* psCurr : apsStructLists[player])
-            if (psCurr->pStructureType->type == REF_REARM_PAD)
-              //upgrade the rearm points
-              structureReArmUpgrade(psCurr);
-          //and the mission structure
-          for (STRUCTURE* psCurr : mission.apsStructLists[player])
-            if (psCurr->pStructureType->type == REF_REARM_PAD)
-              //upgrade the rearm points
-              structureReArmUpgrade(psCurr);
-          break;
-        }
-      case(REPAIR_UPGRADE_TYPE):
-        {
-          repairFacUpgrade(pFunction, player);
-          //search the list of players structures for a Power Gens
-          for (STRUCTURE* psCurr : apsStructLists[player])
-            if (psCurr->pStructureType->type == REF_REPAIR_FACILITY)
-              //upgrade the repair points
-              structureRepairUpgrade(psCurr);
-          //and the mission structure
-          for (STRUCTURE* psCurr : mission.apsStructLists[player])
-            if (psCurr->pStructureType->type == REF_REPAIR_FACILITY)
-              //upgrade the repair points
-              structureRepairUpgrade(psCurr);
-          break;
-        }
-      case(WEAPON_UPGRADE_TYPE):
-        {
-          //for the current player, upgrade the weapon stats
-          weaponUpgrade(pFunction, player);
-          // message/sound for weapon upgrade
-          break;
-        }
-      case(DROIDSENSOR_UPGRADE_TYPE):
-        {
-          //for the current player, upgrade the sensor stats
-          sensorUpgrade(pFunction, player);
-          //for each structure in the player's list, upgrade the sensor stat
-          for (STRUCTURE* psCurr : apsStructLists[player])
-            structureSensorUpgrade(psCurr);
-          for (STRUCTURE* psCurr : mission.apsStructLists[player])
-            structureSensorUpgrade(psCurr);
-          //for each droid in the player's list, upgrade the sensor stat
-          for (DROID* psDroid : apsDroidLists[player])
-          {
-            droidSensorUpgrade(psDroid);
-            if (psDroid->droidType == DROID_TRANSPORTER)
-              upgradeTransporterDroids(psDroid, droidSensorUpgrade);
-          }
-          for (DROID* psDroid : mission.apsDroidLists[player])
-          {
-            droidSensorUpgrade(psDroid);
-            if (psDroid->droidType == DROID_TRANSPORTER)
-              upgradeTransporterDroids(psDroid, droidSensorUpgrade);
-          }
-          for (DROID* psDroid : apsLimboDroids[player])
-          {
-            droidSensorUpgrade(psDroid);
-            if (psDroid->droidType == DROID_TRANSPORTER)
-              upgradeTransporterDroids(psDroid, droidSensorUpgrade);
-          }
-          // message/sound for sensor upgrade
-          break;
-        }
-      case(DROIDECM_UPGRADE_TYPE):
-        {
-          //for the current player, upgrade the ecm stats
-          ecmUpgrade(pFunction, player);
-          //for each structure in the player's list, upgrade the ecm stat
-          for (STRUCTURE* psCurr : apsStructLists[player])
-            structureECMUpgrade(psCurr);
-          for (STRUCTURE* psCurr : mission.apsStructLists[player])
-            structureECMUpgrade(psCurr);
-          //for each droid in the player's list, upgrade the ecm stat
-          for (DROID* psDroid : apsDroidLists[player])
-          {
-            droidECMUpgrade(psDroid);
-            if (psDroid->droidType == DROID_TRANSPORTER)
-              upgradeTransporterDroids(psDroid, droidECMUpgrade);
-          }
-          for (DROID* psDroid : mission.apsDroidLists[player])
-          {
-            droidECMUpgrade(psDroid);
-            if (psDroid->droidType == DROID_TRANSPORTER)
-              upgradeTransporterDroids(psDroid, droidECMUpgrade);
-          }
-          for (DROID* psDroid : apsLimboDroids[player])
-          {
-            droidECMUpgrade(psDroid);
-            if (psDroid->droidType == DROID_TRANSPORTER)
-              upgradeTransporterDroids(psDroid, droidECMUpgrade);
-          }
-          // message/sound for ecm upgrade
-          break;
-        }
-      case(DROIDREPAIR_UPGRADE_TYPE):
-        {
-          //for the current player, upgrade the repair stats
-          repairUpgrade(pFunction, player);
-          // message/sound for repair upgrade
-          break;
-        }
-      case(DROIDCONST_UPGRADE_TYPE):
-        {
-          //for the current player, upgrade the constructor stats
-          constructorUpgrade(pFunction, player);
-          // message/sound for constructor upgrade
-          break;
-        }
-      case(DROIDBODY_UPGRADE_TYPE):
-        {
-          //for each droid in the player's list, upgrade the body points
-          for (DROID* psDroid : apsDroidLists[player])
-            droidBodyUpgrade(pFunction, psDroid);
-          for (DROID* psDroid : mission.apsDroidLists[player])
-          {
-            droidBodyUpgrade(pFunction, psDroid);
-            if (psDroid->droidType == DROID_TRANSPORTER)
-              upgradeTransporterDroids(psDroid, droidSensorUpgrade);
-          }
-          for (DROID* psDroid : apsLimboDroids[player])
-          {
-            droidBodyUpgrade(pFunction, psDroid);
-            if (psDroid->droidType == DROID_TRANSPORTER)
-              upgradeTransporterDroids(psDroid, droidSensorUpgrade);
-          }
-          //DO THIS AFTER so above calculations can use the previous upgrade values
-          //for the current player, upgrade the body stats
-          bodyUpgrade(pFunction, player);
-
-          // message/sound for body upgrade
-          break;
-        }
-      case(STRUCTURE_UPGRADE_TYPE):
-        {
-          //for each structure in the player's list, upgrade the stats
-          for (STRUCTURE* psCurr : apsStructLists[player])
-          {
-            //do this for none wallDefense structs
-            if (!wallDefenceStruct(psCurr->pStructureType))
-            {
-              structureBodyUpgrade(pFunction, psCurr);
-              structureArmourUpgrade(pFunction, psCurr);
-              structureResistanceUpgrade(pFunction, psCurr);
-            }
-            //defense type can have resistance upgrade now - AB 19/02/99
-            if (psCurr->pStructureType->type == REF_DEFENSE)
-              structureResistanceUpgrade(pFunction, psCurr);
-          }
-          for (STRUCTURE* psCurr : mission.apsStructLists[player])
-          {
-            //do this for none wallDefense structs
-            if (!wallDefenceStruct(psCurr->pStructureType))
-            {
-              structureBodyUpgrade(pFunction, psCurr);
-              structureArmourUpgrade(pFunction, psCurr);
-              structureResistanceUpgrade(pFunction, psCurr);
-            }
-            //defense type can have resistance upgrade now - AB 19/02/99
-            if (psCurr->pStructureType->type == REF_DEFENSE)
-              structureResistanceUpgrade(pFunction, psCurr);
-          }
-          //DO THIS AFTER so above calculations can use the previous upgrade values
-          //for the current player, upgrade the structure stats
-          structureUpgrade(pFunction, player);
-
-          // message/sound for structure upgrade
-          break;
-        }
-      case(WALLDEFENCE_UPGRADE_TYPE):
-        {
-          //for each structure in the player's list, upgrade the stats
-          for (STRUCTURE* psCurr : apsStructLists[player])
-            //do this for wallDefense structs
-            if (wallDefenceStruct(psCurr->pStructureType))
-            {
-              structureBodyUpgrade(pFunction, psCurr);
-              structureArmourUpgrade(pFunction, psCurr);
-            }
-          for (STRUCTURE* psCurr : mission.apsStructLists[player])
-            //do this for wallDefense structs
-            if (wallDefenceStruct(psCurr->pStructureType))
-            {
-              structureBodyUpgrade(pFunction, psCurr);
-              structureArmourUpgrade(pFunction, psCurr);
-            }
-          //DO THIS AFTER so above calculations can use the previous upgrade values
-          //for the current player, upgrade the wall/defence structure stats
-          wallDefenceUpgrade(pFunction, player);
-
-          // message/sound for wall/defence structure upgrade
-          break;
-        }
-
-  default: { ASSERT_TEXT(false,"Invalid function type"); }
-    }//end of switch
-    }//end of function loop
-
-    //Add message to player's list if Major Topic
-    if ((pResearch->techCode == TC_MAJOR) && bDisplay)
-    {
-      //only play sound if major topic
-      if (player == selectedPlayer)
       {
-        audio_QueueTrack(ID_SOUND_MAJOR_RESEARCH);
-        //add console text message
-        addConsoleMessage(strresGetString(psStringRes, STR_INT_RESCOMPLETED), LEFT_JUSTIFY);
+        productionUpgrade(pFunction, player);
+
+        //search the list of players structures for a Factory
+        for (STRUCTURE *psCurr: apsStructLists[player])
+        {
+          if ((psCurr->pStructureType->type == REF_FACTORY && static_cast<PRODUCTION_UPGRADE_FUNCTION *>(pFunction)->factory) || (psCurr->pStructureType->type == REF_CYBORG_FACTORY && static_cast<PRODUCTION_UPGRADE_FUNCTION *>(pFunction)->cyborgFactory) || (psCurr->pStructureType->type == REF_VTOL_FACTORY && static_cast<PRODUCTION_UPGRADE_FUNCTION *>(pFunction)->vtolFactory))
+            //upgrade the Output for the structure
+            structureProductionUpgrade(psCurr);
+        }
+
+        //set the function upgrade flag for future factories being built
+        //and the mission structures
+        for (STRUCTURE *psCurr: mission.apsStructLists[player])
+        {
+          if ((psCurr->pStructureType->type == REF_FACTORY && static_cast<PRODUCTION_UPGRADE_FUNCTION *>(pFunction)->factory) || (psCurr->pStructureType->type == REF_CYBORG_FACTORY && static_cast<PRODUCTION_UPGRADE_FUNCTION *>(pFunction)->cyborgFactory) || (psCurr->pStructureType->type == REF_VTOL_FACTORY && static_cast<PRODUCTION_UPGRADE_FUNCTION *>(pFunction)->vtolFactory))
+            //upgrade the Output for the structure
+            structureProductionUpgrade(psCurr);
+        }
+
+        // message/sound in here for production boost
+        break;
+      }
+      case(RESEARCH_UPGRADE_TYPE):
+      {
+        researchUpgrade(pFunction, player);
+        //search the list of players structures for a Research Facility
+        for (STRUCTURE *psCurr: apsStructLists[player])
+        {
+          if (psCurr->pStructureType->type == REF_RESEARCH)
+            //upgrade the research points
+            structureResearchUpgrade(psCurr);
+        }
+        //set the function upgrade flag for future factories being built
+        //and the mission structures
+        for (STRUCTURE *psCurr: mission.apsStructLists[player])
+        {
+          if (psCurr->pStructureType->type == REF_RESEARCH)
+            //upgrade the research points
+            structureResearchUpgrade(psCurr);
+        }
+        // Stuff a message in here/sound whatever for research boost.
+        break;
+      }
+      case(POWER_UPGRADE_TYPE):
+      {
+        powerUpgrade(pFunction, player);
+        //search the list of players structures for a Power Gens
+        for (STRUCTURE *psCurr: apsStructLists[player])
+        {
+          if (psCurr->pStructureType->type == REF_POWER_GEN)
+            //upgrade the power points
+            structurePowerUpgrade(psCurr);
+        }
+        //and the mission structure
+        for (STRUCTURE *psCurr: mission.apsStructLists[player])
+        {
+          if (psCurr->pStructureType->type == REF_POWER_GEN)
+            //upgrade the power points
+            structurePowerUpgrade(psCurr);
+        }
+        break;
+      }
+      case(REARM_UPGRADE_TYPE):
+      {
+        reArmUpgrade(pFunction, player);
+        //search the list of players structures for a ReArm pad
+        for (STRUCTURE *psCurr: apsStructLists[player])
+        {
+          if (psCurr->pStructureType->type == REF_REARM_PAD)
+            //upgrade the rearm points
+            structureReArmUpgrade(psCurr);
+        }
+        //and the mission structure
+        for (STRUCTURE *psCurr: mission.apsStructLists[player])
+        {
+          if (psCurr->pStructureType->type == REF_REARM_PAD)
+            //upgrade the rearm points
+            structureReArmUpgrade(psCurr);
+        }
+        break;
+      }
+      case(REPAIR_UPGRADE_TYPE):
+      {
+        repairFacUpgrade(pFunction, player);
+        //search the list of players structures for a Power Gens
+        for (STRUCTURE *psCurr: apsStructLists[player])
+        {
+          if (psCurr->pStructureType->type == REF_REPAIR_FACILITY)
+            //upgrade the repair points
+            structureRepairUpgrade(psCurr);
+        }
+        //and the mission structure
+        for (STRUCTURE *psCurr: mission.apsStructLists[player])
+        {
+          if (psCurr->pStructureType->type == REF_REPAIR_FACILITY)
+            //upgrade the repair points
+            structureRepairUpgrade(psCurr);
+        }
+        break;
+      }
+      case(WEAPON_UPGRADE_TYPE):
+      {
+        //for the current player, upgrade the weapon stats
+        weaponUpgrade(pFunction, player);
+        // message/sound for weapon upgrade
+        break;
+      }
+      case(DROIDSENSOR_UPGRADE_TYPE):
+      {
+        //for the current player, upgrade the sensor stats
+        sensorUpgrade(pFunction, player);
+        //for each structure in the player's list, upgrade the sensor stat
+        for (STRUCTURE *psCurr: apsStructLists[player]) structureSensorUpgrade(psCurr);
+        for (STRUCTURE *psCurr: mission.apsStructLists[player]) structureSensorUpgrade(psCurr);
+        //for each droid in the player's list, upgrade the sensor stat
+        for (DROID *psDroid: apsDroidLists[player])
+        {
+          droidSensorUpgrade(psDroid);
+          if (psDroid->droidType == DROID_TRANSPORTER) upgradeTransporterDroids(psDroid, droidSensorUpgrade);
+        }
+        for (DROID *psDroid: mission.apsDroidLists[player])
+        {
+          droidSensorUpgrade(psDroid);
+          if (psDroid->droidType == DROID_TRANSPORTER) upgradeTransporterDroids(psDroid, droidSensorUpgrade);
+        }
+        for (DROID *psDroid: apsLimboDroids[player])
+        {
+          droidSensorUpgrade(psDroid);
+          if (psDroid->droidType == DROID_TRANSPORTER) upgradeTransporterDroids(psDroid, droidSensorUpgrade);
+        }
+        // message/sound for sensor upgrade
+        break;
+      }
+      case(DROIDECM_UPGRADE_TYPE):
+      {
+        //for the current player, upgrade the ecm stats
+        ecmUpgrade(pFunction, player);
+        //for each structure in the player's list, upgrade the ecm stat
+        for (STRUCTURE *psCurr: apsStructLists[player]) structureECMUpgrade(psCurr);
+        for (STRUCTURE *psCurr: mission.apsStructLists[player]) structureECMUpgrade(psCurr);
+        //for each droid in the player's list, upgrade the ecm stat
+        for (DROID *psDroid: apsDroidLists[player])
+        {
+          droidECMUpgrade(psDroid);
+          if (psDroid->droidType == DROID_TRANSPORTER) upgradeTransporterDroids(psDroid, droidECMUpgrade);
+        }
+        for (DROID *psDroid: mission.apsDroidLists[player])
+        {
+          droidECMUpgrade(psDroid);
+          if (psDroid->droidType == DROID_TRANSPORTER) upgradeTransporterDroids(psDroid, droidECMUpgrade);
+        }
+        for (DROID *psDroid: apsLimboDroids[player])
+        {
+          droidECMUpgrade(psDroid);
+          if (psDroid->droidType == DROID_TRANSPORTER) upgradeTransporterDroids(psDroid, droidECMUpgrade);
+        }
+        // message/sound for ecm upgrade
+        break;
+      }
+      case(DROIDREPAIR_UPGRADE_TYPE):
+      {
+        //for the current player, upgrade the repair stats
+        repairUpgrade(pFunction, player);
+        // message/sound for repair upgrade
+        break;
+      }
+      case(DROIDCONST_UPGRADE_TYPE):
+      {
+        //for the current player, upgrade the constructor stats
+        constructorUpgrade(pFunction, player);
+        // message/sound for constructor upgrade
+        break;
+      }
+      case(DROIDBODY_UPGRADE_TYPE):
+      {
+        //for each droid in the player's list, upgrade the body points
+        for (DROID *psDroid: apsDroidLists[player]) droidBodyUpgrade(pFunction, psDroid);
+        for (DROID *psDroid: mission.apsDroidLists[player])
+        {
+          droidBodyUpgrade(pFunction, psDroid);
+          if (psDroid->droidType == DROID_TRANSPORTER) upgradeTransporterDroids(psDroid, droidSensorUpgrade);
+        }
+        for (DROID *psDroid: apsLimboDroids[player])
+        {
+          droidBodyUpgrade(pFunction, psDroid);
+          if (psDroid->droidType == DROID_TRANSPORTER) upgradeTransporterDroids(psDroid, droidSensorUpgrade);
+        }
+        //DO THIS AFTER so above calculations can use the previous upgrade values
+        //for the current player, upgrade the body stats
+        bodyUpgrade(pFunction, player);
+
+        // message/sound for body upgrade
+        break;
+      }
+      case(STRUCTURE_UPGRADE_TYPE):
+      {
+        //for each structure in the player's list, upgrade the stats
+        for (STRUCTURE *psCurr: apsStructLists[player])
+        {
+          //do this for none wallDefense structs
+          if (!wallDefenceStruct(psCurr->pStructureType))
+          {
+            structureBodyUpgrade(pFunction, psCurr);
+            structureArmourUpgrade(pFunction, psCurr);
+            structureResistanceUpgrade(pFunction, psCurr);
+          }
+          //defense type can have resistance upgrade now - AB 19/02/99
+          if (psCurr->pStructureType->type == REF_DEFENSE) structureResistanceUpgrade(pFunction, psCurr);
+        }
+        for (STRUCTURE *psCurr: mission.apsStructLists[player])
+        {
+          //do this for none wallDefense structs
+          if (!wallDefenceStruct(psCurr->pStructureType))
+          {
+            structureBodyUpgrade(pFunction, psCurr);
+            structureArmourUpgrade(pFunction, psCurr);
+            structureResistanceUpgrade(pFunction, psCurr);
+          }
+          //defense type can have resistance upgrade now - AB 19/02/99
+          if (psCurr->pStructureType->type == REF_DEFENSE) structureResistanceUpgrade(pFunction, psCurr);
+        }
+        //DO THIS AFTER so above calculations can use the previous upgrade values
+        //for the current player, upgrade the structure stats
+        structureUpgrade(pFunction, player);
+
+        // message/sound for structure upgrade
+        break;
+      }
+      case(WALLDEFENCE_UPGRADE_TYPE):
+      {
+        //for each structure in the player's list, upgrade the stats
+        for (STRUCTURE *psCurr: apsStructLists[player])
+        {
+          //do this for wallDefense structs
+          if (wallDefenceStruct(psCurr->pStructureType))
+          {
+            structureBodyUpgrade(pFunction, psCurr);
+            structureArmourUpgrade(pFunction, psCurr);
+          }
+        }
+        for (STRUCTURE *psCurr: mission.apsStructLists[player])
+        {
+          //do this for wallDefense structs
+          if (wallDefenceStruct(psCurr->pStructureType))
+          {
+            structureBodyUpgrade(pFunction, psCurr);
+            structureArmourUpgrade(pFunction, psCurr);
+          }
+        }
+        //DO THIS AFTER so above calculations can use the previous upgrade values
+        //for the current player, upgrade the wall/defence structure stats
+        wallDefenceUpgrade(pFunction, player);
+
+        // message/sound for wall/defence structure upgrade
+        break;
       }
 
-      //check there is viewdata for the research topic - just don't add message if not!
-      if (pResearch->pViewData != nullptr)
+      default: { ASSERT_TEXT(false, "Invalid function type"); }
+    }//end of switch
+  }//end of function loop
+
+  //Add message to player's list if Major Topic
+  if ((pResearch->techCode == TC_MAJOR) && bDisplay)
+  {
+    //only play sound if major topic
+    if (player == selectedPlayer)
+    {
+      audio_QueueTrack(ID_SOUND_MAJOR_RESEARCH);
+      //add console text message
+      addConsoleMessage(strresGetString(psStringRes, STR_INT_RESCOMPLETED), LEFT_JUSTIFY);
+    }
+
+    //check there is viewdata for the research topic - just don't add message if not!
+    if (pResearch->pViewData != nullptr)
+    {
+      MESSAGE *pMessage = addMessage(MSG_RESEARCH, false, player);
+      if (pMessage != nullptr) pMessage->pViewData = (MSG_VIEWDATA *) pResearch->pViewData;
+    }
+  }
+  else
+  {
+    if ((player == selectedPlayer) && bDisplay)
+    {
+      audio_QueueTrack(ID_SOUND_RESEARCH_COMPLETED);
+      //add console text message
+      addConsoleMessage(strresGetString(psStringRes, STR_INT_RESCOMPLETED), LEFT_JUSTIFY);
+    }
+  }
+
+#ifdef SCRIPTS
+  if ((player == selectedPlayer) && bDisplay)
+  {
+    psCBLastResearch = pResearch;
+    eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_RESEARCHCOMPLETED));
+    psCBLastResearch = nullptr;
+  }
+#endif
+
+  //just a debug check...
+#ifdef _DEBUG
+  /*this just checks that there are not more than 32 weapons now available for
+  the design screen - it'll give us grief in the design screen (which we may HAVE TO fix)!*/
+  //only check if selectedPlayer has done the research
+  if (player == selectedPlayer)
+  {
+    uint32_t vtolCompInc;
+
+    compInc = vtolCompInc = 0;
+    for (inc = 0; inc < numWeaponStats; inc++)
+    {
+      if (apCompLists[selectedPlayer][COMP_WEAPON][inc] == AVAILABLE && asWeaponStats[inc].design)
       {
-        pMessage = addMessage(MSG_RESEARCH, false, player);
-        if (pMessage != nullptr)
-          pMessage->pViewData = (MSG_VIEWDATA*)pResearch->pViewData;
+        if (asWeaponStats[inc].vtolAttackRuns) vtolCompInc++;
+        else compInc++;
+        if (compInc >= 32)
+        {
+          Fatal("researchResult - more than 32 weapons now available");
+          //don't bother checking any more
+          break;
+        }
+        if (vtolCompInc >= 32)
+        {
+          Fatal("researchResult - more than 32 vtol weapons now available");
+          //don't bother checking any more
+          break;
+        }
+      }
+    }
+  }
+#endif
+}
+
+/*This function is called when the research files are reloaded*/
+bool ResearchShutDown(void)
+{
+
+  //don't allocate the memory now - done in initResearch, so just initialise it
+  memset(asResearch, 0, (MAX_RESEARCH * sizeof(RESEARCH)));
+
+  for (uint8_t i = 0; i < MAX_PLAYERS; i++) memset(asPlayerResList[i], 0, (MAX_RESEARCH * sizeof(PLAYER_RESEARCH)));
+
+  //and init all the other arrays used
+  memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(uint16_t)));
+  memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(uint16_t)));
+  memset(pResearchFunc, 0, (MAX_RESEARCH_FUNC * sizeof(FUNCTION *)));
+  memset(pResearchStructRed, 0, (MAX_RESEARCH_STRUCT_RED * sizeof(uint16_t)));
+  memset(pResearchArteRed, 0, (MAX_RESEARCH_ARTE_RED * sizeof(COMP_BASE_STATS *)));
+  memset(pResearchStructRes, 0, (MAX_RESEARCH_STRUCT_RES * sizeof(uint16_t)));
+  memset(pResearchArteRes, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS *)));
+  memset(pResearchArteRep, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS *)));
+
+  return true;
+}
+
+/*This function is called when a game finishes*/
+bool ResearchRelease(void)
+{
+
+  //free all the pre-defined arrays for research
+  free(asResearch);
+  for (uint8_t i = 0; i < MAX_PLAYERS; i++) free(asPlayerResList[i]);
+  free(pResearchPR);
+  free(pResearchStructPR);
+  free(pResearchFunc);
+  free(pResearchStructRed);
+  free(pResearchArteRed);
+  free(pResearchStructRes);
+  free(pResearchArteRes);
+  free(pResearchArteRep);
+
+  return true;
+}
+
+/*puts research facility on hold*/
+void holdResearch(STRUCTURE *psBuilding)
+{
+
+  ASSERT_TEXT(psBuilding->pStructureType->type == REF_RESEARCH, "holdResearch: structure not a research facility");
+
+  auto psResFac = (RESEARCH_FACILITY *) psBuilding->pFunctionality;
+
+  if (psResFac->psSubject)
+  {
+    //set the time the research facilty was put on hold
+    psResFac->timeStartHold = gameTime;
+    //play audio to indicate on hold
+    if (psBuilding->player == selectedPlayer) audio_PlayTrack(ID_SOUND_WINDOWCLOSE);
+  }
+}
+
+/*release a research facility from hold*/
+void releaseResearch(STRUCTURE *psBuilding)
+{
+
+  ASSERT_TEXT(psBuilding->pStructureType->type == REF_RESEARCH, "releaseResearch: structure not a research facility");
+
+  auto psResFac = (RESEARCH_FACILITY *) psBuilding->pFunctionality;
+
+  if (psResFac->psSubject && psResFac->timeStartHold)
+  {
+    //adjust the start time for the current subject
+    if (psResFac->timeStarted != ACTION_START_TIME) psResFac->timeStarted += (gameTime - psResFac->timeStartHold);
+    psResFac->timeStartHold = 0;
+  }
+}
+
+/*
+  Cancel All Research for player 0
+*/
+void CancelAllResearch(uint32_t pl)
+{
+  for (STRUCTURE *psCurr: apsStructLists[pl])
+  {
+    if (psCurr->pStructureType->type == REF_RESEARCH)
+    {
+      if ((((RESEARCH_FACILITY *) psCurr->pFunctionality) != nullptr) && (((RESEARCH_FACILITY *) psCurr->pFunctionality)->psSubject != nullptr))
+      {
+        DebugTrace("canceling research for {}\n", (uintptr_t) psCurr);
+        cancelResearch(psCurr);
+      }
+    }
+  }
+}
+
+/* sets the status of the topic to cancelled and stores the current research points accquired */
+void cancelResearch(STRUCTURE *psBuilding)
+{
+
+  ASSERT_TEXT(psBuilding->pStructureType->type == REF_RESEARCH, "cancelResearch: structure not a research facility");
+
+  auto psResFac = (RESEARCH_FACILITY *) psBuilding->pFunctionality;
+  uint32_t topicInc = static_cast<RESEARCH *>(psResFac->psSubject) - asResearch;
+  if (topicInc > numResearch)
+  {
+    Fatal("cancelResearch: invalid research topic");
+    return;
+  }
+  PLAYER_RESEARCH *pPlayerRes = asPlayerResList[psBuilding->player] + topicInc;
+
+  if (psBuilding->pStructureType->type == REF_RESEARCH)
+  {
+    //check if waiting to accrue power
+    if (psResFac->timeStarted == ACTION_START_TIME)
+    {
+      //return the power
+      addPower(psBuilding->player, psResFac->powerAccrued);
+      psResFac->powerAccrued = 0;
+      //reset this topic as not having been researched
+      ResetResearchStatus(pPlayerRes);
+    }
+    else
+    {
+      /*store the points - need to keep this so can add points after the topic 
+      has been cancelled and restarted*/
+      pPlayerRes->currentPoints += (psResFac->researchPoints * (gameTime - psResFac->timeStarted)) / GAME_TICKS_PER_SEC;
+
+      //set the researched flag
+      MakeResearchCancelled(pPlayerRes);
+    }
+
+    sendReseachStatus(psBuilding, topicInc, psBuilding->player, false);
+
+    //initialise the research facility's subject
+    psResFac->psSubject = nullptr;
+
+    //set the researched flag - only set the flag to cancelled if it got past the accruePower stage
+  }
+}
+
+/* For a given view data get the research this is related to */
+RESEARCH *getResearchForMsg(VIEWDATA *pViewData)
+{
+
+  for (uint32_t inc = 0; inc < numResearch; inc++)
+  {
+    RESEARCH *psResearch = asResearch + inc;
+    //compare the pointer
+    if (psResearch->pViewData == pViewData) return psResearch;
+  }
+  return nullptr;
+}
+
+//set the iconID based on the name read in in the stats
+static uint16_t setIconID(char *pIconName, char *pName)
+{
+  //compare the names with those created in 'Framer'
+  if (!strcmp(pIconName, "IMAGE_ROCKET")) return IMAGE_ROCKET;
+  if (!strcmp(pIconName, "IMAGE_CANNON")) return IMAGE_CANNON;
+  if (!strcmp(pIconName, "IMAGE_HOVERCRAFT")) return IMAGE_HOVERCRAFT;
+  if (!strcmp(pIconName, "IMAGE_ECM")) return IMAGE_ECM;
+  if (!strcmp(pIconName, "IMAGE_PLASCRETE")) return IMAGE_PLASCRETE;
+  if (!strcmp(pIconName, "IMAGE_TRACKS")) return IMAGE_TRACKS;
+
+  if (!strcmp(pIconName, "IMAGE_RES_DROIDTECH")) return IMAGE_RES_DROIDTECH;
+
+  if (!strcmp(pIconName, "IMAGE_RES_WEAPONTECH")) return IMAGE_RES_WEAPONTECH;
+
+  if (!strcmp(pIconName, "IMAGE_RES_COMPUTERTECH")) return IMAGE_RES_COMPUTERTECH;
+
+  if (!strcmp(pIconName, "IMAGE_RES_POWERTECH")) return IMAGE_RES_POWERTECH;
+
+  if (!strcmp(pIconName, "IMAGE_RES_SYSTEMTECH")) return IMAGE_RES_SYSTEMTECH;
+
+  if (!strcmp(pIconName, "IMAGE_RES_STRUCTURETECH")) return IMAGE_RES_STRUCTURETECH;
+
+  if (!strcmp(pIconName, "IMAGE_RES_CYBORGTECH")) return IMAGE_RES_CYBORGTECH;
+
+  if (!strcmp(pIconName, "IMAGE_RES_DEFENCE")) return IMAGE_RES_DEFENCE;
+
+  if (!strcmp(pIconName, "IMAGE_RES_QUESTIONMARK")) return IMAGE_RES_QUESTIONMARK;
+
+  if (!strcmp(pIconName, "IMAGE_RES_GRPACC")) return IMAGE_RES_GRPACC;
+
+  if (!strcmp(pIconName, "IMAGE_RES_GRPUPG")) return IMAGE_RES_GRPUPG;
+
+  if (!strcmp(pIconName, "IMAGE_RES_GRPREP")) return IMAGE_RES_GRPREP;
+
+  if (!strcmp(pIconName, "IMAGE_RES_GRPROF")) return IMAGE_RES_GRPROF;
+
+  if (!strcmp(pIconName, "IMAGE_RES_GRPDAM")) return IMAGE_RES_GRPDAM;
+
+  //add more names as images are created
+  Fatal("Invalid icon graphic %s for topic %s", pIconName, pName);
+
+  return 0;// Should never get here.
+}
+
+int32_t mapRIDToIcon(uint32_t rid)
+{
+  switch (rid)
+  {
+    case RID_ROCKET:
+      return (IMAGE_ROCKET);
+      break;
+    case RID_CANNON:
+      return (IMAGE_CANNON);
+      break;
+    case RID_HOVERCRAFT:
+      return (IMAGE_HOVERCRAFT);
+      break;
+    case RID_ECM:
+      return (IMAGE_ECM);
+      break;
+    case RID_PLASCRETE:
+      return (IMAGE_PLASCRETE);
+      break;
+    case RID_TRACKS:
+      return (IMAGE_TRACKS);
+      break;
+    case RID_DROIDTECH:
+      return (IMAGE_RES_DROIDTECH);
+      break;
+    case RID_WEAPONTECH:
+      return (IMAGE_RES_WEAPONTECH);
+      break;
+    case RID_COMPUTERTECH:
+      return (IMAGE_RES_COMPUTERTECH);
+      break;
+    case RID_POWERTECH:
+      return (IMAGE_RES_POWERTECH);
+      break;
+    case RID_SYSTEMTECH:
+      return (IMAGE_RES_SYSTEMTECH);
+      break;
+    case RID_STRUCTURETECH:
+      return (IMAGE_RES_STRUCTURETECH);
+      break;
+    case RID_CYBORGTECH:
+      return (IMAGE_RES_CYBORGTECH);
+      break;
+    case RID_DEFENCE:
+      return (IMAGE_RES_DEFENCE);
+      break;
+    case RID_QUESTIONMARK:
+      return (IMAGE_RES_QUESTIONMARK);
+      break;
+    case RID_GRPACC:
+      return (IMAGE_RES_GRPACC);
+      break;
+    case RID_GRPUPG:
+      return (IMAGE_RES_GRPUPG);
+      break;
+    case RID_GRPREP:
+      return (IMAGE_RES_GRPREP);
+      break;
+    case RID_GRPROF:
+      return (IMAGE_RES_GRPROF);
+      break;
+    case RID_GRPDAM:
+      return (IMAGE_RES_GRPDAM);
+      break;
+
+    default: ASSERT_TEXT(false, "Weirdy mapping request for RID to icon");
+      return (-1);//pass back a value that can never have been set up
+      break;
+  }
+}
+
+int32_t mapIconToRID(uint32_t iconID)
+{
+  switch (iconID)
+  {
+    case IMAGE_ROCKET:
+      return (RID_ROCKET);
+      break;
+    case IMAGE_CANNON:
+      return (RID_CANNON);
+      break;
+    case IMAGE_HOVERCRAFT:
+      return (RID_HOVERCRAFT);
+      break;
+    case IMAGE_ECM:
+      return (RID_ECM);
+      break;
+    case IMAGE_PLASCRETE:
+      return (RID_PLASCRETE);
+      break;
+    case IMAGE_TRACKS:
+      return (RID_TRACKS);
+      break;
+    case IMAGE_RES_DROIDTECH:
+      return (RID_DROIDTECH);
+      break;
+    case IMAGE_RES_WEAPONTECH:
+      return (RID_WEAPONTECH);
+      break;
+    case IMAGE_RES_COMPUTERTECH:
+      return (RID_COMPUTERTECH);
+      break;
+    case IMAGE_RES_POWERTECH:
+      return (RID_POWERTECH);
+      break;
+    case IMAGE_RES_SYSTEMTECH:
+      return (RID_SYSTEMTECH);
+      break;
+    case IMAGE_RES_STRUCTURETECH:
+      return (RID_STRUCTURETECH);
+      break;
+    case IMAGE_RES_CYBORGTECH:
+      return (RID_CYBORGTECH);
+      break;
+    case IMAGE_RES_DEFENCE:
+      return (RID_DEFENCE);
+      break;
+    case IMAGE_RES_QUESTIONMARK:
+      return (RID_QUESTIONMARK);
+      break;
+    case IMAGE_RES_GRPACC:
+      return (RID_GRPACC);
+      break;
+    case IMAGE_RES_GRPUPG:
+      return (RID_GRPUPG);
+      break;
+    case IMAGE_RES_GRPREP:
+      return (RID_GRPREP);
+      break;
+    case IMAGE_RES_GRPROF:
+      return (RID_GRPROF);
+      break;
+    case IMAGE_RES_GRPDAM:
+      return (RID_GRPDAM);
+      break;
+    default:
+      return (-1);//pass back a value that can never have been set up
+      break;
+  }
+}
+
+/* returns a pointer to a component based on the name - used to load in the research */
+COMP_BASE_STATS *getComponentDetails(const char *pName, char *pCompName)
+{
+  uint32_t size, quantity, address;
+  COMP_BASE_STATS *pArtefact;
+
+  uint32_t stat = componentType(pName);
+  //get the stat list
+  switch (stat)
+  {
+    case COMP_BODY:
+    {
+      pArtefact = static_cast<COMP_BASE_STATS *>(asBodyStats.data());
+      size = sizeof(BODY_STATS);
+      quantity = numBodyStats;
+      break;
+    }
+    case COMP_BRAIN:
+    {
+      pArtefact = static_cast<COMP_BASE_STATS *>(asBrainStats.data());
+      size = sizeof(BRAIN_STATS);
+      quantity = numBrainStats;
+      break;
+    }
+    case COMP_PROPULSION:
+    {
+      pArtefact = static_cast<COMP_BASE_STATS *>(asPropulsionStats.data());
+      size = sizeof(PROPULSION_STATS);
+      quantity = numPropulsionStats;
+      break;
+    }
+    case COMP_REPAIRUNIT:
+    {
+      pArtefact = static_cast<COMP_BASE_STATS *>(asRepairStats.data());
+      size = sizeof(REPAIR_STATS);
+      quantity = numRepairStats;
+      break;
+    }
+    case COMP_ECM:
+    {
+      pArtefact = static_cast<COMP_BASE_STATS *>(asECMStats.data());
+      size = sizeof(ECM_STATS);
+      quantity = numECMStats;
+      break;
+    }
+    case COMP_SENSOR:
+    {
+      pArtefact = static_cast<COMP_BASE_STATS *>(asSensorStats.data());
+      size = sizeof(SENSOR_STATS);
+      quantity = numSensorStats;
+      break;
+    }
+    case COMP_WEAPON:
+    {
+      pArtefact = static_cast<COMP_BASE_STATS *>(asWeaponStats.data());
+      size = sizeof(WEAPON_STATS);
+      quantity = numWeaponStats;
+      break;
+    }
+    case COMP_CONSTRUCT:
+    {
+      pArtefact = static_cast<COMP_BASE_STATS *>(asConstructStats.data());
+      size = sizeof(CONSTRUCT_STATS);
+      quantity = numConstructStats;
+      break;
+    }
+    default:
+    {
+      //COMP_UNKNOWN should be an error
+      Fatal("Unknown artefact type  - {}", pName);
+    }
+  }
+  for (uint32_t inc = 0; inc < quantity; inc++)
+  {
+    if (!strcmp(pArtefact->pName, pCompName)) return pArtefact;
+    pArtefact = (COMP_BASE_STATS *) ((uint8_t *) pArtefact + size);
+  }
+
+  Fatal("Cannot find component {}", pCompName);
+}
+
+//return a pointer to a research topic based on the name
+RESEARCH *getResearch(const char *pName, bool resName)
+{
+
+  //need to get the in game name if a resource name has been passed in
+  if (resName) { if (!getResourceName(pName)) return nullptr; }
+
+  for (uint32_t inc = 0; inc < numResearch; inc++) { if (!strcmp(asResearch[inc].pName, pName)) return &asResearch[inc]; }
+
+  Fatal("Unknown research - {}", pName);
+}
+
+/* looks through the players lists of structures and droids to see if any are using
+ the old component - if any then replaces them with the new component */
+void replaceComponent(COMP_BASE_STATS *pNewComponent, COMP_BASE_STATS *pOldComponent, uint8_t player)
+{
+  uint32_t inc;
+
+  //get the type and index of the old component
+  uint32_t oldType = statType(pOldComponent->ref);
+  uint32_t oldCompInc = pOldComponent->ref - statRefStart(oldType);
+  //get the type and index of the new component
+  uint32_t newType = statType(pNewComponent->ref);
+  uint32_t newCompInc = pNewComponent->ref - statRefStart(newType);
+
+  //check old and new type are the same
+  if (oldType != newType) return;
+
+  replaceDroidComponent(apsDroidLists[player], oldType, oldCompInc, newCompInc);
+  replaceDroidComponent(mission.apsDroidLists[player], oldType, oldCompInc, newCompInc);
+  replaceDroidComponent(apsLimboDroids[player], oldType, oldCompInc, newCompInc);
+
+  //check thru the templates
+  for (DROID_TEMPLATE *psTemplates = apsDroidTemplates[player]; psTemplates != nullptr; psTemplates = psTemplates->psNext)
+  {
+    switch (oldType)
+    {
+      case COMP_BODY:
+      case COMP_BRAIN:
+      case COMP_PROPULSION:
+      case COMP_REPAIRUNIT:
+      case COMP_ECM:
+      case COMP_SENSOR:
+      case COMP_CONSTRUCT:
+        if (psTemplates->asParts[oldType] == static_cast<int32_t>(oldCompInc)) psTemplates->asParts[oldType] = newCompInc;
+        break;
+      //case COMP_PROGRAM:
+      //	{
+      //		{
+      //		}
+      //	}
+      case COMP_WEAPON:
+        for (inc = 0; inc < psTemplates->numWeaps; inc++) { if (psTemplates->asWeaps[inc] == oldCompInc) psTemplates->asWeaps[inc] = newCompInc; }
+        break;
+      default:
+        //unknown comp type
+        Fatal("Unknown component type - invalid Template");
+        return;
+    }
+  }
+
+  replaceStructureComponent(apsStructLists[player], oldType, oldCompInc, newCompInc, player);
+  replaceStructureComponent(mission.apsStructLists[player], oldType, oldCompInc, newCompInc, player);
+
+  //check thru the structures
+}
+
+/*Looks through all the currently allocated stats to check the name is not 
+a duplicate*/
+static bool checkResearchName(RESEARCH *psResearch, uint32_t numStats)
+{
+
+  char *pName = psResearch->pName;
+
+  for (uint32_t inc = 0; inc < numStats; inc++)
+  {
+    if (!strcmp(asResearch[inc].pName, pName))
+    {
+      //oops! found the name
+      Fatal("Research name has already been used - %s", pName);
+      return false;
+    }
+  }
+  return true;
+}
+
+/* Sets the 'possible' flag for a player's research so the topic will appear in 
+the research list next time the Research Facilty is selected */
+bool enableResearch(RESEARCH *psResearch, uint32_t player)
+{
+  PLAYER_RESEARCH *pPlayerRes = asPlayerResList[player];
+  bool resFree = false;
+
+  uint32_t inc = psResearch - asResearch;
+  if (inc > numResearch)
+  {
+    Fatal("enableResearch: Invalid research topic - %s", getResearchName(psResearch));
+    return false;
+  }
+
+  //found, so set the flag
+  MakeResearchPossible(&pPlayerRes[inc]);
+
+  if (player == selectedPlayer)
+  {
+    //set the research reticule button to flash if research facility is free
+    for (STRUCTURE *psStruct: apsStructLists[selectedPlayer])
+    {
+      if (psStruct->pStructureType->type == REF_RESEARCH && psStruct->status == SS_BUILT && ((RESEARCH_FACILITY *) psStruct->pFunctionality)->psSubject == nullptr)
+      {
+        resFree = true;
+        break;
+      }
+    }
+    if (resFree) flashReticuleButton(IDRET_RESEARCH);
+  }
+
+  return true;
+}
+
+/*find the last research topic of importance that the losing player did and 
+'give' the results to the reward player*/
+void researchReward(uint8_t losingPlayer, uint8_t rewardPlayer)
+{
+  uint32_t researchPoints, rewardID;
+
+  uint32_t topicIndex = researchPoints = rewardID = 0;
+  //look through the losing players structures to find a research facility
+  for (STRUCTURE *psStruct: apsStructLists[losingPlayer])
+  {
+    if (psStruct->pStructureType->type == REF_RESEARCH)
+    {
+      auto psFacility = (RESEARCH_FACILITY *) psStruct->pFunctionality;
+      if (psFacility->psBestTopic)
+      {
+        topicIndex = psFacility->psBestTopic->ref - REF_RESEARCH_START;
+        if (topicIndex)
+        {
+          //if it cost more - it is better (or should be)
+          if (researchPoints < asResearch[topicIndex].researchPoints)
+          {
+            //store the 'best' topic
+            researchPoints = asResearch[topicIndex].researchPoints;
+            rewardID = topicIndex;
+          }
+        }
+      }
+    }
+  }
+
+  //if a topic was found give the reward player the results of that research
+  if (rewardID)
+  {
+    researchResult(rewardID, rewardPlayer, true);
+    if (rewardPlayer == selectedPlayer)
+    {
+      //name the actual reward
+      CONPRINTF(ConsoleString, (ConsoleString,"%s :- %s", strresGetString(psStringRes,STR_GAM_RESREWARD), getName(asResearch[rewardID].pName)));
+    }
+  }
+}
+
+#define	getResearchName(res) (res.pName)
+
+/*checks that the research has loaded up as expected - must be done after 
+all research parts have been loaded*/
+bool checkResearchStats(void)
+{
+  uint32_t inc;
+  for (uint32_t resInc = 0; resInc < numResearch; resInc++)
+  {
+    if (asResearch[resInc].numPRRequired == 0)
+    {
+      if (asResearch[resInc].pPRList != nullptr)
+      {
+        Fatal("checkResearchStats: PreReq for topic %s should be NULL", getResearchName(asResearch[resInc]));
+        return false;
       }
     }
     else
     {
-      if ((player == selectedPlayer) && bDisplay)
+      for (inc = 0; inc < asResearch[resInc].numPRRequired; inc++)
       {
-        audio_QueueTrack(ID_SOUND_RESEARCH_COMPLETED);
-        //add console text message
-        addConsoleMessage(strresGetString(psStringRes, STR_INT_RESCOMPLETED), LEFT_JUSTIFY);
-      }
-    }
-
-#ifdef SCRIPTS
-    if ((player == selectedPlayer) && bDisplay)
-    {
-      psCBLastResearch = pResearch;
-      eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_RESEARCHCOMPLETED));
-      psCBLastResearch = nullptr;
-    }
-#endif
-
-    //just a debug check...
-#ifdef _DEBUG
-    /*this just checks that there are not more than 32 weapons now available for
-    the design screen - it'll give us grief in the design screen (which we may HAVE TO fix)!*/
-    //only check if selectedPlayer has done the research
-    if (player == selectedPlayer)
-    {
-      uint32_t vtolCompInc;
-
-      compInc = vtolCompInc = 0;
-      for (inc = 0; inc < numWeaponStats; inc++)
-        if (apCompLists[selectedPlayer][COMP_WEAPON][inc] == AVAILABLE && asWeaponStats[inc].design)
+        if (asResearch[resInc].pPRList[inc] > numResearch)
         {
-          if (asWeaponStats[inc].vtolAttackRuns)
-            vtolCompInc++;
-          else
-            compInc++;
-          if (compInc >= 32)
-          {
-            Fatal("researchResult - more than 32 weapons now available");
-            //don't bother checking any more
-            break;
-          }
-          if (vtolCompInc >= 32)
-          {
-            Fatal("researchResult - more than 32 vtol weapons now available");
-            //don't bother checking any more
-            break;
-          }
+          Fatal("checkResearchStats: Invalid PreReq for topic %s", getResearchName(asResearch[resInc]));
+          return false;
         }
-    }
-#endif
-    }
-
-    /*This function is called when the research files are reloaded*/
-    bool ResearchShutDown(void)
-    {
-      uint8_t i;
-
-      //don't allocate the memory now - done in initResearch, so just initialise it
-      memset(asResearch, 0, (MAX_RESEARCH * sizeof(RESEARCH)));
-
-      for (i = 0; i < MAX_PLAYERS; i++)
-        memset(asPlayerResList[i], 0, (MAX_RESEARCH * sizeof(PLAYER_RESEARCH)));
-
-      //and init all the other arrays used
-      memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(uint16_t)));
-      memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(uint16_t)));
-      memset(pResearchFunc, 0, (MAX_RESEARCH_FUNC * sizeof(FUNCTION*)));
-      memset(pResearchStructRed, 0, (MAX_RESEARCH_STRUCT_RED * sizeof(uint16_t)));
-      memset(pResearchArteRed, 0, (MAX_RESEARCH_ARTE_RED * sizeof(COMP_BASE_STATS*)));
-      memset(pResearchStructRes, 0, (MAX_RESEARCH_STRUCT_RES * sizeof(uint16_t)));
-      memset(pResearchArteRes, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
-      memset(pResearchArteRep, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
-
-      return true;
-    }
-
-    /*This function is called when a game finishes*/
-    bool ResearchRelease(void)
-    {
-      uint8_t i;
-
-      //free all the pre-defined arrays for research
-      free(asResearch);
-      for (i = 0; i < MAX_PLAYERS; i++)
-        free(asPlayerResList[i]);
-      free(pResearchPR);
-      free(pResearchStructPR);
-      free(pResearchFunc);
-      free(pResearchStructRed);
-      free(pResearchArteRed);
-      free(pResearchStructRes);
-      free(pResearchArteRes);
-      free(pResearchArteRep);
-
-      return true;
-    }
-
-    /*puts research facility on hold*/
-    void holdResearch(STRUCTURE* psBuilding)
-    {
-      RESEARCH_FACILITY* psResFac;
-
-      ASSERT_TEXT(psBuilding->pStructureType->type == REF_RESEARCH, "holdResearch: structure not a research facility");
-
-      psResFac = (RESEARCH_FACILITY*)psBuilding->pFunctionality;
-
-      if (psResFac->psSubject)
-      {
-        //set the time the research facilty was put on hold
-        psResFac->timeStartHold = gameTime;
-        //play audio to indicate on hold
-        if (psBuilding->player == selectedPlayer)
-          audio_PlayTrack(ID_SOUND_WINDOWCLOSE);
       }
     }
-
-    /*release a research facility from hold*/
-    void releaseResearch(STRUCTURE* psBuilding)
+    if (asResearch[resInc].numStructures == 0)
     {
-      RESEARCH_FACILITY* psResFac;
-
-      ASSERT_TEXT(psBuilding->pStructureType->type == REF_RESEARCH, "releaseResearch: structure not a research facility");
-
-      psResFac = (RESEARCH_FACILITY*)psBuilding->pFunctionality;
-
-      if (psResFac->psSubject && psResFac->timeStartHold)
+      if (asResearch[resInc].pStructList != nullptr)
       {
-        //adjust the start time for the current subject
-        if (psResFac->timeStarted != ACTION_START_TIME)
-          psResFac->timeStarted += (gameTime - psResFac->timeStartHold);
-        psResFac->timeStartHold = 0;
+        Fatal("checkResearchStats: StructureList for topic %s should be NULL", getResearchName(asResearch[resInc]));
+        return false;
       }
     }
-
-    /*
-      Cancel All Research for player 0
-    */
-    void CancelAllResearch(uint32_t pl)
+    else
     {
-      for (STRUCTURE* psCurr : apsStructLists[pl])
-        if (psCurr->pStructureType->type == REF_RESEARCH)
-          if ((((RESEARCH_FACILITY*)psCurr->pFunctionality) != nullptr) && (((RESEARCH_FACILITY*)psCurr->pFunctionality)->psSubject != nullptr))
-          {
-            DebugTrace("canceling research for {}\n", (uintptr_t)psCurr);
-            cancelResearch(psCurr);
-          }
-    }
-
-    /* sets the status of the topic to cancelled and stores the current research points accquired */
-    void cancelResearch(STRUCTURE* psBuilding)
-    {
-      uint32_t topicInc;
-      PLAYER_RESEARCH* pPlayerRes;
-      RESEARCH_FACILITY* psResFac;
-
-      ASSERT_TEXT(psBuilding->pStructureType->type == REF_RESEARCH, "cancelResearch: structure not a research facility");
-
-      psResFac = (RESEARCH_FACILITY*)psBuilding->pFunctionality;
-      topicInc = ((RESEARCH*)psResFac->psSubject) - asResearch;
-      if (topicInc > numResearch)
+      for (inc = 0; inc < asResearch[resInc].numStructures; inc++)
       {
-        Fatal("cancelResearch: invalid research topic");
-        return;
-      }
-      pPlayerRes = asPlayerResList[psBuilding->player] + topicInc;
-
-      if (psBuilding->pStructureType->type == REF_RESEARCH)
-      {
-        //check if waiting to accrue power
-        if (psResFac->timeStarted == ACTION_START_TIME)
+        if (asResearch[resInc].pStructList[inc] > numStructureStats)
         {
-          //return the power
-          addPower(psBuilding->player, psResFac->powerAccrued);
-          psResFac->powerAccrued = 0;
-          //reset this topic as not having been researched
-          ResetResearchStatus(pPlayerRes);
+          Fatal("checkResearchStats: Invalid Structure for topic %s", getResearchName(asResearch[resInc]));
+          return false;
         }
-        else
+      }
+    }
+    if (asResearch[resInc].numFunctions == 0)
+    {
+      if (asResearch[resInc].pFunctionList != nullptr)
+      {
+        Fatal("checkResearchStats: FunctionList for topic %s should be NULL", getResearchName(asResearch[resInc]));
+        return false;
+      }
+    }
+    else { for (inc = 0; inc < asResearch[resInc].numFunctions; inc++) { if (asResearch[resInc].pFunctionList[inc]->ref - REF_FUNCTION_START > numFunctions) Fatal("checkResearchStats: Invalid function for %s", getResearchName(asResearch[resInc])); } }
+    if (asResearch[resInc].numRedStructs == 0)
+    {
+      if (asResearch[resInc].pRedStructs != nullptr)
+      {
+        Fatal("checkResearchStats: Redundant StructList for topic %s should be NULL", getResearchName(asResearch[resInc]));
+        return false;
+      }
+    }
+    else
+    {
+      for (inc = 0; inc < asResearch[resInc].numRedStructs; inc++)
+      {
+        if (asResearch[resInc].pRedStructs[inc] > numStructureStats)
         {
-          /*store the points - need to keep this so can add points after the topic 
-          has been cancelled and restarted*/
-          pPlayerRes->currentPoints += (psResFac->researchPoints * (gameTime - psResFac->timeStarted)) / GAME_TICKS_PER_SEC;
-
-          //set the researched flag
-          MakeResearchCancelled(pPlayerRes);
+          Fatal("checkResearchStats: Invalid Redundant Structure for topic %s", getResearchName(asResearch[resInc]));
+          return false;
         }
-
-        sendReseachStatus(psBuilding, topicInc, psBuilding->player, false);
-
-        //initialise the research facility's subject
-        psResFac->psSubject = nullptr;
-
-        //set the researched flag - only set the flag to cancelled if it got past the accruePower stage
       }
     }
-
-    /* For a given view data get the research this is related to */
-    RESEARCH* getResearchForMsg(VIEWDATA* pViewData)
+    if (asResearch[resInc].numStructResults == 0)
     {
-      uint32_t inc;
-      RESEARCH* psResearch;
-
-      for (inc = 0; inc < numResearch; inc++)
+      if (asResearch[resInc].pStructureResults != nullptr)
       {
-        psResearch = asResearch + inc;
-        //compare the pointer
-        if (psResearch->pViewData == pViewData)
-          return psResearch;
-      }
-      return nullptr;
-    }
-
-
-    //set the iconID based on the name read in in the stats
-    static uint16_t setIconID(char* pIconName, char* pName)
-    {
-      //compare the names with those created in 'Framer'
-      if (!strcmp(pIconName, "IMAGE_ROCKET"))
-        return IMAGE_ROCKET;
-      if (!strcmp(pIconName, "IMAGE_CANNON"))
-        return IMAGE_CANNON;
-      if (!strcmp(pIconName, "IMAGE_HOVERCRAFT"))
-        return IMAGE_HOVERCRAFT;
-      if (!strcmp(pIconName, "IMAGE_ECM"))
-        return IMAGE_ECM;
-      if (!strcmp(pIconName, "IMAGE_PLASCRETE"))
-        return IMAGE_PLASCRETE;
-      if (!strcmp(pIconName, "IMAGE_TRACKS"))
-        return IMAGE_TRACKS;
-
-      if (!strcmp(pIconName, "IMAGE_RES_DROIDTECH"))
-        return IMAGE_RES_DROIDTECH;
-
-      if (!strcmp(pIconName, "IMAGE_RES_WEAPONTECH"))
-        return IMAGE_RES_WEAPONTECH;
-
-      if (!strcmp(pIconName, "IMAGE_RES_COMPUTERTECH"))
-        return IMAGE_RES_COMPUTERTECH;
-
-      if (!strcmp(pIconName, "IMAGE_RES_POWERTECH"))
-        return IMAGE_RES_POWERTECH;
-
-      if (!strcmp(pIconName, "IMAGE_RES_SYSTEMTECH"))
-        return IMAGE_RES_SYSTEMTECH;
-
-      if (!strcmp(pIconName, "IMAGE_RES_STRUCTURETECH"))
-        return IMAGE_RES_STRUCTURETECH;
-
-      if (!strcmp(pIconName, "IMAGE_RES_CYBORGTECH"))
-        return IMAGE_RES_CYBORGTECH;
-
-      if (!strcmp(pIconName, "IMAGE_RES_DEFENCE"))
-        return IMAGE_RES_DEFENCE;
-
-      if (!strcmp(pIconName, "IMAGE_RES_QUESTIONMARK"))
-        return IMAGE_RES_QUESTIONMARK;
-
-      if (!strcmp(pIconName, "IMAGE_RES_GRPACC"))
-        return IMAGE_RES_GRPACC;
-
-      if (!strcmp(pIconName, "IMAGE_RES_GRPUPG"))
-        return IMAGE_RES_GRPUPG;
-
-      if (!strcmp(pIconName, "IMAGE_RES_GRPREP"))
-        return IMAGE_RES_GRPREP;
-
-      if (!strcmp(pIconName, "IMAGE_RES_GRPROF"))
-        return IMAGE_RES_GRPROF;
-
-      if (!strcmp(pIconName, "IMAGE_RES_GRPDAM"))
-        return IMAGE_RES_GRPDAM;
-
-      //add more names as images are created
-      Fatal("Invalid icon graphic %s for topic %s", pIconName, pName);
-
-      return 0;	// Should never get here.
-    }
-
-
-    int32_t mapRIDToIcon(uint32_t rid)
-    {
-      switch (rid)
-      {
-        case RID_ROCKET:
-          return (IMAGE_ROCKET);
-          break;
-        case RID_CANNON:
-          return (IMAGE_CANNON);
-          break;
-        case RID_HOVERCRAFT:
-          return (IMAGE_HOVERCRAFT);
-          break;
-        case RID_ECM:
-          return (IMAGE_ECM);
-          break;
-        case RID_PLASCRETE:
-          return (IMAGE_PLASCRETE);
-          break;
-        case RID_TRACKS:
-          return (IMAGE_TRACKS);
-          break;
-        case RID_DROIDTECH:
-          return (IMAGE_RES_DROIDTECH);
-          break;
-        case RID_WEAPONTECH:
-          return (IMAGE_RES_WEAPONTECH);
-          break;
-        case RID_COMPUTERTECH:
-          return (IMAGE_RES_COMPUTERTECH);
-          break;
-        case RID_POWERTECH:
-          return (IMAGE_RES_POWERTECH);
-          break;
-        case RID_SYSTEMTECH:
-          return (IMAGE_RES_SYSTEMTECH);
-          break;
-        case RID_STRUCTURETECH:
-          return (IMAGE_RES_STRUCTURETECH);
-          break;
-        case RID_CYBORGTECH:
-          return (IMAGE_RES_CYBORGTECH);
-          break;
-        case RID_DEFENCE:
-          return (IMAGE_RES_DEFENCE);
-          break;
-        case RID_QUESTIONMARK:
-          return (IMAGE_RES_QUESTIONMARK);
-          break;
-        case RID_GRPACC:
-          return (IMAGE_RES_GRPACC);
-          break;
-        case RID_GRPUPG:
-          return (IMAGE_RES_GRPUPG);
-          break;
-        case RID_GRPREP:
-          return (IMAGE_RES_GRPREP);
-          break;
-        case RID_GRPROF:
-          return (IMAGE_RES_GRPROF);
-          break;
-        case RID_GRPDAM:
-          return (IMAGE_RES_GRPDAM);
-          break;
-
-        default: ASSERT_TEXT(false,"Weirdy mapping request for RID to icon");
-          return (-1); //pass back a value that can never have been set up
-          break;
+        Fatal("checkResearchStats: Result StructList for topic %s should be NULL", getResearchName(asResearch[resInc]));
+        return false;
       }
     }
-
-    int32_t mapIconToRID(uint32_t iconID)
+    else
     {
-      switch (iconID)
+      for (inc = 0; inc < asResearch[resInc].numStructResults; inc++)
       {
-        case IMAGE_ROCKET:
-          return (RID_ROCKET);
-          break;
-        case IMAGE_CANNON:
-          return (RID_CANNON);
-          break;
-        case IMAGE_HOVERCRAFT:
-          return (RID_HOVERCRAFT);
-          break;
-        case IMAGE_ECM:
-          return (RID_ECM);
-          break;
-        case IMAGE_PLASCRETE:
-          return (RID_PLASCRETE);
-          break;
-        case IMAGE_TRACKS:
-          return (RID_TRACKS);
-          break;
-        case IMAGE_RES_DROIDTECH:
-          return (RID_DROIDTECH);
-          break;
-        case IMAGE_RES_WEAPONTECH:
-          return (RID_WEAPONTECH);
-          break;
-        case IMAGE_RES_COMPUTERTECH:
-          return (RID_COMPUTERTECH);
-          break;
-        case IMAGE_RES_POWERTECH:
-          return (RID_POWERTECH);
-          break;
-        case IMAGE_RES_SYSTEMTECH:
-          return (RID_SYSTEMTECH);
-          break;
-        case IMAGE_RES_STRUCTURETECH:
-          return (RID_STRUCTURETECH);
-          break;
-        case IMAGE_RES_CYBORGTECH:
-          return (RID_CYBORGTECH);
-          break;
-        case IMAGE_RES_DEFENCE:
-          return (RID_DEFENCE);
-          break;
-        case IMAGE_RES_QUESTIONMARK:
-          return (RID_QUESTIONMARK);
-          break;
-        case IMAGE_RES_GRPACC:
-          return (RID_GRPACC);
-          break;
-        case IMAGE_RES_GRPUPG:
-          return (RID_GRPUPG);
-          break;
-        case IMAGE_RES_GRPREP:
-          return (RID_GRPREP);
-          break;
-        case IMAGE_RES_GRPROF:
-          return (RID_GRPROF);
-          break;
-        case IMAGE_RES_GRPDAM:
-          return (RID_GRPDAM);
-          break;
-        default:
-          return (-1); //pass back a value that can never have been set up
-          break;
+        if (asResearch[resInc].pStructureResults[inc] > numStructureStats)
+        {
+          Fatal("checkResearchStats: Invalid Result Structure for topic %s", getResearchName(asResearch[resInc]));
+          return false;
+        }
       }
     }
-
-    /* returns a pointer to a component based on the name - used to load in the research */
-    COMP_BASE_STATS* getComponentDetails(const char* pName, char* pCompName)
+    if (asResearch[resInc].numArteResults == 0)
     {
-      uint32_t stat, size, quantity, address, inc;
-      COMP_BASE_STATS* pArtefact;
-
-      stat = componentType(pName);
-      //get the stat list
-      switch (stat)
+      if (asResearch[resInc].pArtefactResults != nullptr)
       {
-        case COMP_BODY:
-          {
-            pArtefact = (COMP_BASE_STATS*)asBodyStats.data();
-            size = sizeof(BODY_STATS);
-            quantity = numBodyStats;
-            break;
-          }
-        case COMP_BRAIN:
-          {
-            pArtefact = (COMP_BASE_STATS*)asBrainStats.data();
-            size = sizeof(BRAIN_STATS);
-            quantity = numBrainStats;
-            break;
-          }
-        case COMP_PROPULSION:
-          {
-            pArtefact = (COMP_BASE_STATS*)asPropulsionStats.data();
-            size = sizeof(PROPULSION_STATS);
-            quantity = numPropulsionStats;
-            break;
-          }
-        case COMP_REPAIRUNIT:
-          {
-            pArtefact = (COMP_BASE_STATS*)asRepairStats.data();
-            size = sizeof(REPAIR_STATS);
-            quantity = numRepairStats;
-            break;
-          }
-        case COMP_ECM:
-          {
-            pArtefact = (COMP_BASE_STATS*)asECMStats.data();
-            size = sizeof(ECM_STATS);
-            quantity = numECMStats;
-            break;
-          }
-        case COMP_SENSOR:
-          {
-            pArtefact = (COMP_BASE_STATS*)asSensorStats.data();
-            size = sizeof(SENSOR_STATS);
-            quantity = numSensorStats;
-            break;
-          }
+        Fatal("checkResearchStats: CompResultList for topic %s should be NULL", getResearchName(asResearch[resInc]));
+        return false;
+      }
+    }
+    if (asResearch[resInc].numRedArtefacts == 0)
+    {
+      if (asResearch[resInc].pRedArtefacts != nullptr)
+      {
+        Fatal("checkResearchStats: RedundantCompList for topic %s should be NULL", getResearchName(asResearch[resInc]));
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*flag self repair so droids can start when idle*/
+void enableSelfRepair(uint8_t player) { bSelfRepair[player] = true; }
+
+/*check to see if any research has been completed that enables self repair*/
+bool selfRepairEnabled(uint8_t player)
+{
+  if (bSelfRepair[player]) return true;
+  return false;
+}
+
+/*checks the stat to see if its of type wall or defence*/
+bool wallDefenceStruct(STRUCTURE_STATS *psStats)
+{
+  if (psStats->type == REF_DEFENSE || psStats->type == REF_WALL || psStats->type == REF_WALLCORNER || psStats->type == REF_BLASTDOOR) return true;
+  return false;
+}
+
+/*for a given list of droids, replace the old component if exists*/
+void replaceDroidComponent(ObjectList<DROID> &pList, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc)
+{
+  //check thru the droids
+  for (DROID *psDroid: pList)
+  {
+    switchComponent(psDroid, oldType, oldCompInc, newCompInc);
+    //need to replace the units inside the transporter
+    if (psDroid->droidType == DROID_TRANSPORTER) replaceTransDroidComponents(psDroid, oldType, oldCompInc, newCompInc);
+  }
+}
+
+/*replaces any components necessary for units that are inside a transporter*/
+void replaceTransDroidComponents(DROID *psTransporter, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc)
+{
+
+  ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "replaceTransUnitComponents: invalid unit type");
+
+  for (DROID *psCurr = psTransporter->psGroup->psList; psCurr != nullptr; psCurr = psCurr->psGrpNext) { if (psCurr != psTransporter) switchComponent(psCurr, oldType, oldCompInc, newCompInc); }
+}
+
+void replaceStructureComponent(ObjectList<STRUCTURE> &pList, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc, uint8_t player)
+{
+  //if the type is not one we are interested in, then don't bother checking
+  if (!(oldType == COMP_ECM || oldType == COMP_SENSOR || oldType == COMP_WEAPON)) return;
+
+  //check thru the structures
+  for (STRUCTURE *psStructure: pList)
+  {
+    switch (oldType)
+    {
+      case COMP_ECM:
+        if (psStructure->pStructureType->pECM == (&asECMStats[oldCompInc])) psStructure->ecmPower = static_cast<uint16_t>(asECMStats[newCompInc].power);
+        break;
+      case COMP_SENSOR:
+        if (psStructure->pStructureType->pSensor == (&asSensorStats[oldCompInc]))
+        {
+          psStructure->sensorPower = static_cast<uint16_t>(sensorPower(&asSensorStats[newCompInc], player));
+          psStructure->sensorRange = static_cast<uint16_t>(sensorRange(&asSensorStats[newCompInc], player));
+        }
+        break;
       case COMP_WEAPON:
-        {
-          pArtefact = (COMP_BASE_STATS*)asWeaponStats.data();
-          size = sizeof(WEAPON_STATS);
-          quantity = numWeaponStats;
-          break;
-        }
-      case COMP_CONSTRUCT:
-        {
-          pArtefact = (COMP_BASE_STATS*)asConstructStats.data();
-          size = sizeof(CONSTRUCT_STATS);
-          quantity = numConstructStats;
-          break;
-        }
+        //can only be one weapon now
+        if (psStructure->asWeaps[0].nStat > 0) { if (psStructure->asWeaps[0].nStat == oldCompInc) psStructure->asWeaps[0].nStat = newCompInc; }
+        break;
       default:
-        {
-          //COMP_UNKNOWN should be an error
-          Fatal("Unknown artefact type  - {}", pName);
-        }
-        }
-        for (inc = 0; inc < quantity; inc++)
-        {
-          if (!strcmp(pArtefact->pName, pCompName))
-            return pArtefact;
-          pArtefact = (COMP_BASE_STATS*)((uint8_t*)pArtefact + size);
-        }
+        //ignore all other component types
+        break;
+    }
+  }
+}
 
-        Fatal("Cannot find component {}", pCompName);
-        }
-
-        //return a pointer to a research topic based on the name
-        RESEARCH* getResearch(const char* pName, bool resName)
-        {
-          uint32_t inc;
-
-          //need to get the in game name if a resource name has been passed in
-          if (resName)
-            if (!getResourceName(pName))
-              return nullptr;
-
-          for (inc = 0; inc < numResearch; inc++)
-          {
-            if (!strcmp(asResearch[inc].pName, pName))
-              return &asResearch[inc];
-          }
-
-          Fatal("Unknown research - {}", pName);
-        }
-
-        /* looks through the players lists of structures and droids to see if any are using
-         the old component - if any then replaces them with the new component */
-        void replaceComponent(COMP_BASE_STATS* pNewComponent, COMP_BASE_STATS* pOldComponent, uint8_t player)
-        {
-          DROID_TEMPLATE* psTemplates;
-          uint32_t inc, oldType, newType, oldCompInc, newCompInc;
-
-          //get the type and index of the old component
-          oldType = statType(pOldComponent->ref);
-          oldCompInc = pOldComponent->ref - statRefStart(oldType);
-          //get the type and index of the new component
-          newType = statType(pNewComponent->ref);
-          newCompInc = pNewComponent->ref - statRefStart(newType);
-
-          //check old and new type are the same
-          if (oldType != newType)
-            return;
-
-          replaceDroidComponent(apsDroidLists[player], oldType, oldCompInc, newCompInc);
-          replaceDroidComponent(mission.apsDroidLists[player], oldType, oldCompInc, newCompInc);
-          replaceDroidComponent(apsLimboDroids[player], oldType, oldCompInc, newCompInc);
-
-          //check thru the templates
-          for (psTemplates = apsDroidTemplates[player]; psTemplates != nullptr; psTemplates = psTemplates->psNext)
-            switch (oldType)
-            {
-              case COMP_BODY:
-              case COMP_BRAIN:
-              case COMP_PROPULSION:
-              case COMP_REPAIRUNIT:
-              case COMP_ECM:
-              case COMP_SENSOR:
-              case COMP_CONSTRUCT:
-                if (psTemplates->asParts[oldType] == static_cast<int32_t>(oldCompInc))
-                  psTemplates->asParts[oldType] = newCompInc;
-                break;
-              //case COMP_PROGRAM:
-              //	{
-              //		{
-              //		}
-              //	}
-              case COMP_WEAPON:
-                for (inc = 0; inc < psTemplates->numWeaps; inc++)
-                  if (psTemplates->asWeaps[inc] == oldCompInc)
-                    psTemplates->asWeaps[inc] = newCompInc;
-                break;
-              default:
-                //unknown comp type
-                Fatal("Unknown component type - invalid Template");
-                return;
-            }
-
-          replaceStructureComponent(apsStructLists[player], oldType, oldCompInc, newCompInc, player);
-          replaceStructureComponent(mission.apsStructLists[player], oldType, oldCompInc, newCompInc, player);
-
-          //check thru the structures
-        }
-
-        /*Looks through all the currently allocated stats to check the name is not 
-        a duplicate*/
-        static bool checkResearchName(RESEARCH* psResearch, uint32_t numStats)
-        {
-          uint32_t inc;
-
-          char* pName = psResearch->pName;
-
-          for (inc = 0; inc < numStats; inc++)
-            if (!strcmp(asResearch[inc].pName, pName))
-            {
-              //oops! found the name
-              Fatal("Research name has already been used - %s", pName);
-              return false;
-            }
-          return true;
-        }
-
-
-        /* Sets the 'possible' flag for a player's research so the topic will appear in 
-        the research list next time the Research Facilty is selected */
-        bool enableResearch(RESEARCH* psResearch, uint32_t player)
-        {
-          uint32_t inc;
-          PLAYER_RESEARCH* pPlayerRes = asPlayerResList[player];
-          bool resFree = false;
-
-          inc = psResearch - asResearch;
-          if (inc > numResearch)
-          {
-            Fatal("enableResearch: Invalid research topic - %s", getResearchName(psResearch));
-            return false;
-          }
-
-          //found, so set the flag
-          MakeResearchPossible(&pPlayerRes[inc]);
-
-          if (player == selectedPlayer)
-          {
-            //set the research reticule button to flash if research facility is free
-            for (STRUCTURE* psStruct : apsStructLists[selectedPlayer])
-              if (psStruct->pStructureType->type == REF_RESEARCH && psStruct->status == SS_BUILT && ((RESEARCH_FACILITY*)psStruct->pFunctionality)->
-                psSubject == nullptr)
-              {
-                resFree = true;
-                break;
-              }
-            if (resFree)
-              flashReticuleButton(IDRET_RESEARCH);
-          }
-
-          return true;
-        }
-
-        /*find the last research topic of importance that the losing player did and 
-        'give' the results to the reward player*/
-        void researchReward(uint8_t losingPlayer, uint8_t rewardPlayer)
-        {
-          uint32_t topicIndex, researchPoints, rewardID;
-          RESEARCH_FACILITY* psFacility;
-
-          topicIndex = researchPoints = rewardID = 0;
-          //look through the losing players structures to find a research facility
-          for (STRUCTURE* psStruct : apsStructLists[losingPlayer])
-            if (psStruct->pStructureType->type == REF_RESEARCH)
-            {
-              psFacility = (RESEARCH_FACILITY*)psStruct->pFunctionality;
-              if (psFacility->psBestTopic)
-              {
-                topicIndex = ((RESEARCH*)psFacility->psBestTopic)->ref - REF_RESEARCH_START;
-                if (topicIndex)
-                  //if it cost more - it is better (or should be)
-                  if (researchPoints < asResearch[topicIndex].researchPoints)
-                  {
-                    //store the 'best' topic
-                    researchPoints = asResearch[topicIndex].researchPoints;
-                    rewardID = topicIndex;
-                  }
-              }
-            }
-
-          //if a topic was found give the reward player the results of that research
-          if (rewardID)
-          {
-            researchResult(rewardID, rewardPlayer, true);
-            if (rewardPlayer == selectedPlayer)
-            {
-              //name the actual reward
-              CONPRINTF(ConsoleString,
-                        (ConsoleString,"%s :- %s", strresGetString(psStringRes,STR_GAM_RESREWARD), getName(asResearch[rewardID].pName)));
-            }
-          }
-        }
-
-#define	getResearchName(res) (res.pName)
-
-        /*checks that the research has loaded up as expected - must be done after 
-        all research parts have been loaded*/
-        bool checkResearchStats(void)
-        {
-          uint32_t resInc, inc;
-          for (resInc = 0; resInc < numResearch; resInc++)
-          {
-            if (asResearch[resInc].numPRRequired == 0)
-            {
-              if (asResearch[resInc].pPRList != nullptr)
-              {
-                Fatal("checkResearchStats: PreReq for topic %s should be NULL", getResearchName(asResearch[resInc]));
-                return false;
-              }
-            }
-            else
-              for (inc = 0; inc < asResearch[resInc].numPRRequired; inc++)
-                if (asResearch[resInc].pPRList[inc] > numResearch)
-                {
-                  Fatal("checkResearchStats: Invalid PreReq for topic %s", getResearchName(asResearch[resInc]));
-                  return false;
-                }
-            if (asResearch[resInc].numStructures == 0)
-            {
-              if (asResearch[resInc].pStructList != nullptr)
-              {
-                Fatal("checkResearchStats: StructureList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-                return false;
-              }
-            }
-            else
-              for (inc = 0; inc < asResearch[resInc].numStructures; inc++)
-                if (asResearch[resInc].pStructList[inc] > numStructureStats)
-                {
-                  Fatal("checkResearchStats: Invalid Structure for topic %s", getResearchName(asResearch[resInc]));
-                  return false;
-                }
-            if (asResearch[resInc].numFunctions == 0)
-            {
-              if (asResearch[resInc].pFunctionList != nullptr)
-              {
-                Fatal("checkResearchStats: FunctionList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-                return false;
-              }
-            }
-            else
-              for (inc = 0; inc < asResearch[resInc].numFunctions; inc++)
-                if (asResearch[resInc].pFunctionList[inc]->ref - REF_FUNCTION_START > numFunctions)
-                  Fatal("checkResearchStats: Invalid function for %s", getResearchName(asResearch[resInc]));
-            if (asResearch[resInc].numRedStructs == 0)
-            {
-              if (asResearch[resInc].pRedStructs != nullptr)
-              {
-                Fatal("checkResearchStats: Redundant StructList for topic %s should be NULL", getResearchName(asResearch[resInc]));return false;
-              }
-            }
-            else
-              for (inc = 0; inc < asResearch[resInc].numRedStructs; inc++)
-                if (asResearch[resInc].pRedStructs[inc] > numStructureStats)
-                {
-                  Fatal("checkResearchStats: Invalid Redundant Structure for topic %s", getResearchName(asResearch[resInc]));
-                  return false;
-                }
-            if (asResearch[resInc].numStructResults == 0)
-            {
-              if (asResearch[resInc].pStructureResults != nullptr)
-              {
-                Fatal("checkResearchStats: Result StructList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-                return false;
-              }
-            }
-            else
-              for (inc = 0; inc < asResearch[resInc].numStructResults; inc++)
-                if (asResearch[resInc].pStructureResults[inc] > numStructureStats)
-                {
-                  Fatal("checkResearchStats: Invalid Result Structure for topic %s", getResearchName(asResearch[resInc]));
-                  return false;
-                }
-            if (asResearch[resInc].numArteResults == 0)
-            {
-              if (asResearch[resInc].pArtefactResults != nullptr)
-              {
-                Fatal("checkResearchStats: CompResultList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-                return false;
-              }
-            }
-            if (asResearch[resInc].numRedArtefacts == 0)
-            {
-              if (asResearch[resInc].pRedArtefacts != nullptr)
-              {
-                Fatal("checkResearchStats: RedundantCompList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-                return false;
-              }
-            }
-          }
-          return true;
-        }
-
-        /*flag self repair so droids can start when idle*/
-        void enableSelfRepair(uint8_t player) { bSelfRepair[player] = true; }
-
-        /*check to see if any research has been completed that enables self repair*/
-        bool selfRepairEnabled(uint8_t player)
-        {
-          if (bSelfRepair[player])
-            return true;
-          return false;
-        }
-
-        /*checks the stat to see if its of type wall or defence*/
-        bool wallDefenceStruct(STRUCTURE_STATS* psStats)
-        {
-          if (psStats->type == REF_DEFENSE || psStats->type == REF_WALL || psStats->type == REF_WALLCORNER || psStats->type == REF_BLASTDOOR)
-            return true;
-          return false;
-        }
-
-        /*for a given list of droids, replace the old component if exists*/
-        void replaceDroidComponent(ObjectList<DROID>& pList, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc)
-        {
-          //check thru the droids
-          for (DROID* psDroid : pList)
-          {
-            switchComponent(psDroid, oldType, oldCompInc, newCompInc);
-            //need to replace the units inside the transporter
-            if (psDroid->droidType == DROID_TRANSPORTER)
-              replaceTransDroidComponents(psDroid, oldType, oldCompInc, newCompInc);
-          }
-        }
-
-        /*replaces any components necessary for units that are inside a transporter*/
-        void replaceTransDroidComponents(DROID* psTransporter, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc)
-        {
-          DROID* psCurr;
-
-          ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "replaceTransUnitComponents: invalid unit type");
-
-          for (psCurr = psTransporter->psGroup->psList; psCurr != nullptr; psCurr = psCurr->psGrpNext)
-            if (psCurr != psTransporter)
-              switchComponent(psCurr, oldType, oldCompInc, newCompInc);
-        }
-
-        void replaceStructureComponent(ObjectList<STRUCTURE>& pList, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc, uint8_t player)
-        {
-          //if the type is not one we are interested in, then don't bother checking
-          if (!(oldType == COMP_ECM || oldType == COMP_SENSOR || oldType == COMP_WEAPON))
-            return;
-
-          //check thru the structures
-          for (STRUCTURE* psStructure : pList)
-            switch (oldType)
-            {
-              case COMP_ECM:
-                if (psStructure->pStructureType->pECM == (&asECMStats[oldCompInc]))
-                  psStructure->ecmPower = static_cast<uint16_t>((&asECMStats[newCompInc])->power);
-                break;
-              case COMP_SENSOR:
-                if (psStructure->pStructureType->pSensor == (&asSensorStats[oldCompInc]))
-                {
-                  psStructure->sensorPower = static_cast<uint16_t>(sensorPower(&asSensorStats[newCompInc], player));
-                  psStructure->sensorRange = static_cast<uint16_t>(sensorRange(&asSensorStats[newCompInc], player));
-                }
-                break;
-              case COMP_WEAPON:
-                //can only be one weapon now
-                if (psStructure->asWeaps[0].nStat > 0)
-                    if (psStructure->asWeaps[0].nStat == oldCompInc)
-                      psStructure->asWeaps[0].nStat = newCompInc;
-                  break;
-                default:
-                  //ignore all other component types
-                  break;
-                  }
-                  }
-
-                  /*swaps the old component for the new one for a specific droid*/
-                  void switchComponent(DROID* psDroid, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc)
-                  {
-                    
-                    switch (oldType)
-                    {
-                      case COMP_BODY:
-                      case COMP_BRAIN:
-                      case COMP_PROPULSION:
-                      case COMP_REPAIRUNIT:
-                      case COMP_ECM:
-                      case COMP_SENSOR:
-                      case COMP_CONSTRUCT:
-                        if (psDroid->asBits[oldType].nStat == oldCompInc)
-                          psDroid->asBits[oldType].nStat = static_cast<uint8_t>(newCompInc);
-                        break;
-                    case COMP_WEAPON:
-                      //can only be one weapon now
-                      if (psDroid->asWeaps[0].nStat > 0)
-                        if (psDroid->asWeaps[0].nStat == oldCompInc)
-                          psDroid->asWeaps[0].nStat = newCompInc;
-                      break;
-                    default:
-                      //unknown comp type
-                      Fatal("Unknown component type - invalid droid");
-                      }
-                      }
+/*swaps the old component for the new one for a specific droid*/
+void switchComponent(DROID *psDroid, uint32_t oldType, uint32_t oldCompInc, uint32_t newCompInc)
+{
+  switch (oldType)
+  {
+    case COMP_BODY:
+    case COMP_BRAIN:
+    case COMP_PROPULSION:
+    case COMP_REPAIRUNIT:
+    case COMP_ECM:
+    case COMP_SENSOR:
+    case COMP_CONSTRUCT:
+      if (psDroid->asBits[oldType].nStat == oldCompInc) psDroid->asBits[oldType].nStat = static_cast<uint8_t>(newCompInc);
+      break;
+    case COMP_WEAPON:
+      //can only be one weapon now
+      if (psDroid->asWeaps[0].nStat > 0) { if (psDroid->asWeaps[0].nStat == oldCompInc) psDroid->asWeaps[0].nStat = newCompInc; }
+      break;
+    default:
+      //unknown comp type
+      Fatal("Unknown component type - invalid droid");
+  }
+}
