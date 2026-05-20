@@ -1,0 +1,168 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "InterstellarOutpost pie2gltf"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "Blguard1",
+      "children": [
+        1
+      ],
+      "extras": {
+        "PIE_Version": 2,
+        "PIE_TypeFlags": "0x200",
+        "PIE_LevelCount": 1,
+        "PIE_Texture": "page-12-player buildings.dds 256 256"
+      }
+    },
+    {
+      "name": "Blguard1_L0",
+      "mesh": 0,
+      "children": [
+        2
+      ]
+    },
+    {
+      "name": "Blguard1_L0_conn0",
+      "translation": [
+        0.0,
+        0.0,
+        122.0
+      ],
+      "extras": {
+        "PIEConnector": 0
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Blguard1_L0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "name": "page-12-player buildings.dds",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 1.0,
+        "baseColorTexture": {
+          "index": 0
+        }
+      }
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 100,
+      "type": "VEC3",
+      "min": [
+        -65.0,
+        0.0,
+        -65.0
+      ],
+      "max": [
+        65.0,
+        121.0,
+        65.0
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 100,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 100,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 126,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 1200,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1200,
+      "byteLength": 1200,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2400,
+      "byteLength": 800,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 3200,
+      "byteLength": 504,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "Blguard1.bin",
+      "byteLength": 3704
+    }
+  ],
+  "images": [
+    {
+      "uri": "page-12-player buildings.dds"
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ]
+}

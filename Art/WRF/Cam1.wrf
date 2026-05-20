@@ -1,0 +1,15 @@
+/*
+ * Cam1.wrf
+ *
+ * Files for Cam1
+ *
+ */
+
+directory 	"messages\strings"
+file		STR_RES		"Strings.json"
+file		STR_RES		"GenStrings.json"
+file		STR_RES		"Cam1Strings.json"
+file		STR_RES		"Cam2Strings.json"
+file		STR_RES		"Cam3Strings.json"
+file		STR_RES		"ResStrings.json"
+file		STR_RES		"ScrStrings.json"
