@@ -114,36 +114,14 @@ namespace RenderCompat
     // DirectXMath Conversion Helpers
     //=========================================================================
 
-    // Get XMFLOAT4X4 from Matrix
-    inline const XMFLOAT4X4& MatrixToXMFloat4x4(const Matrix* pMatrix)
-    {
-        static XMFLOAT4X4 identity;
-        if (pMatrix)
-        {
-            return pMatrix->xm;
-        }
-        XMStoreFloat4x4(&identity, XMMatrixIdentity());
-        return identity;
-    }
-
-    // Get XMMATRIX from Matrix
-    inline XMMATRIX MatrixToXMMatrix(const Matrix* pMatrix)
-    {
-        if (pMatrix)
-        {
-            return pMatrix->IsXMMatrix();
-        }
-        return XMMatrixIdentity();
-    }
-
     // Convert iVector <-> XMVECTOR. Forward to the canonical bridges in
     // MathCommon.h; kept here so existing call sites still compile.
-    inline XMVECTOR iVectorToXMVector(const iVector& v)
+    inline DirectX::XMVECTOR iVectorToXMVector(const iVector& v)
     {
         return Neuron::Math::ToXMVector(v);
     }
 
-    inline iVector XMVectorToiVector(FXMVECTOR v)
+    inline iVector XMVectorToiVector(DirectX::FXMVECTOR v)
     {
         return Neuron::Math::ToIVector(v);
     }

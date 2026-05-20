@@ -18,10 +18,12 @@
 #include "pieTypes.h"
 #include "piedef.h"
 
-using namespace DirectX;
-
 namespace Transform
 {
+    using DirectX::XMMATRIX;
+    using DirectX::XMFLOAT4X4;
+    using DirectX::FXMMATRIX;
+
     constexpr int MaxStackDepth = 8;
 
     //=========================================================================
@@ -154,8 +156,5 @@ namespace Transform
     }
 }
 
-// Matrix type alias
-using Matrix = XMFLOAT4X4;
-
 // Global matrix pointer (points to current matrix in stack)
-extern XMFLOAT4X4* g_pCurrentMatrix;
+extern DirectX::XMFLOAT4X4* g_pCurrentMatrix;

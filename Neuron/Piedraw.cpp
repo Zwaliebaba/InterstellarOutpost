@@ -205,7 +205,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
 
   if (!worldTris.empty())
   {
-    const XMFLOAT4X4& mv = Transform::GetMatrixF();
+    const DirectX::XMFLOAT4X4& mv = Transform::GetMatrixF();
     DX12DrawLayer::DrawWorldGeometry(worldTris.data(), static_cast<int>(worldTris.size()),
                                     &mv._11, shape->m_texpage, blend);
   }

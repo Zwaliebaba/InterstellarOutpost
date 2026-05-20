@@ -19,8 +19,6 @@
 #include <cstdint>
 #include <type_traits>
 
-using namespace DirectX;
-
 namespace Neuron::Math
 {
   //===========================================================================

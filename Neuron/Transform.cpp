@@ -10,6 +10,8 @@
 #include "piedef.h"
 #include <cmath>
 
+using namespace DirectX;
+
 namespace
 {
     // Matrix stack

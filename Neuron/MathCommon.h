@@ -101,17 +101,17 @@ namespace Neuron::Math
   // exist so callers crossing the boundary can convert in one spot.
   //===========================================================================
 
-  [[nodiscard]] inline XMVECTOR XM_CALLCONV ToXMVector(const iVector& v) noexcept
+  [[nodiscard]] inline DirectX::XMVECTOR XM_CALLCONV ToXMVector(const iVector& v) noexcept
   {
-    return XMVectorSet(static_cast<float>(v.x), static_cast<float>(v.y), static_cast<float>(v.z), 0.0f);
+    return DirectX::XMVectorSet(static_cast<float>(v.x), static_cast<float>(v.y), static_cast<float>(v.z), 0.0f);
   }
 
-  [[nodiscard]] inline iVector XM_CALLCONV ToIVector(FXMVECTOR v) noexcept
+  [[nodiscard]] inline iVector XM_CALLCONV ToIVector(DirectX::FXMVECTOR v) noexcept
   {
     iVector result;
-    result.x = static_cast<int32>(XMVectorGetX(v));
-    result.y = static_cast<int32>(XMVectorGetY(v));
-    result.z = static_cast<int32>(XMVectorGetZ(v));
+    result.x = static_cast<int32>(DirectX::XMVectorGetX(v));
+    result.y = static_cast<int32>(DirectX::XMVectorGetY(v));
+    result.z = static_cast<int32>(DirectX::XMVectorGetZ(v));
     return result;
   }
 }

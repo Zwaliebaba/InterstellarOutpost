@@ -1,5 +1,9 @@
 #pragma once
 
+#include <DirectXMath.h>
+#include <d3d12.h>
+#include <dxgiformat.h>
+
 struct VertexPosition
 {
   VertexPosition() = default;
@@ -10,12 +14,12 @@ struct VertexPosition
   VertexPosition(VertexPosition&&) = default;
   VertexPosition& operator=(VertexPosition&&) = default;
 
-  VertexPosition(const XMFLOAT3& iposition) noexcept
+  VertexPosition(const DirectX::XMFLOAT3& iposition) noexcept
     : m_position(iposition) {}
 
-  VertexPosition(FXMVECTOR iposition) noexcept { XMStoreFloat3(&this->m_position, iposition); }
+  VertexPosition(DirectX::FXMVECTOR iposition) noexcept { DirectX::XMStoreFloat3(&this->m_position, iposition); }
 
-  XMFLOAT3 m_position;
+  DirectX::XMFLOAT3 m_position;
 
   static constexpr unsigned int INPUT_ELEMENT_COUNT = 1;
 
@@ -27,4 +31,3 @@ struct VertexPosition
 };
 
 static_assert(sizeof(VertexPosition) == 12, "Vertex struct/layout mismatch");
-

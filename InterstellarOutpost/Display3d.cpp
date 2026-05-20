@@ -491,7 +491,7 @@ void setProximityDraw(bool val) { bDrawProximitys = val; }
 
 // (DX12) The terrain modelview matrix captured this frame for the GPU world
 // path; drawTerrainTile submits tile geometry against it.
-static XMFLOAT4X4 g_terrainModelView;
+static DirectX::XMFLOAT4X4 g_terrainModelView;
 
 void drawTiles(iView *camera, iView *player)
 {
@@ -579,10 +579,10 @@ void drawTiles(iView *camera, iView *player)
   // native-DX12 meshes can render in the same scene as PIE/terrain.
   {
     Camera& worldCam = GetWorldCamera();
-    worldCam.SetViewMatrix(XMLoadFloat4x4(&g_terrainModelView));
-    XMFLOAT4X4 worldProj;
+    worldCam.SetViewMatrix(DirectX::XMLoadFloat4x4(&g_terrainModelView));
+    DirectX::XMFLOAT4X4 worldProj;
     memcpy(&worldProj, DX12DrawLayer::GetWorldProjectionMatrix(), sizeof(worldProj));
-    worldCam.SetProjectionMatrix(XMLoadFloat4x4(&worldProj));
+    worldCam.SetProjectionMatrix(DirectX::XMLoadFloat4x4(&worldProj));
   }
 
   /* ---------------------------------------------------------------- */
