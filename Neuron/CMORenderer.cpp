@@ -606,6 +606,24 @@ void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world) 
   Render(cmdList, world, BonePalette{}, Light{});
 }
 
+void CMO::GpuModel::RenderModelView(ID3D12GraphicsCommandList* cmdList, FXMMATRIX modelView, const Light& light) const
+{
+  // The shared world camera carries View and Projection separately, so we
+  // can peel View back off to recover the model-to-world matrix that the VS
+  // expects. inverse(View) has no per-object component, so callers that draw
+  // many objects per frame still pay the inverse only once per object (it's
+  // a small cost compared to the Render path below).
+  const XMMATRIX view = GetWorldCamera().View();
+  const XMMATRIX invView = XMMatrixInverse(nullptr, view);
+  const XMMATRIX world = XMMatrixMultiply(modelView, invView);
+  Render(cmdList, world, light);
+}
+
+void CMO::GpuModel::RenderModelView(ID3D12GraphicsCommandList* cmdList, FXMMATRIX modelView) const
+{
+  RenderModelView(cmdList, modelView, Light{});
+}
+
 void CMO::ShutdownRenderer()
 {
   if (!g_ready)
