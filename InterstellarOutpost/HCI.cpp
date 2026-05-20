@@ -1116,7 +1116,6 @@ bool AllowWidgetIntercept(uint32_t id)
 /* Run the widgets for the in game interface */
 INT_RETVAL intRunWidgets(void)
 {
-  uint32_t retID;
   bool quitting = false;
   uint32_t structX, structY, structX2, structY2;
   uint16_t objMajor, objMinor;
@@ -1199,7 +1198,7 @@ INT_RETVAL intRunWidgets(void)
   }
 
   /* Run the current set of widgets */
-  retID = widgRunScreen(psWScreen);
+  uint32_t retID = widgRunScreen(psWScreen);
   /* We may need to trigger widgets with a key press */
   if (keyButtonMapping)
   {
@@ -1917,19 +1916,15 @@ static void intRunStats(void)
 #endif
 #ifdef INCLUDE_FACTORYLISTS
 
-  BASE_OBJECT *psOwner;
-  STRUCTURE *psStruct;
-  FACTORY *psFactory;
-
   if (intMode != INT_EDITSTAT && objMode == IOBJ_MANUFACTURE)
   {
-    psOwner = static_cast<BASE_OBJECT *>(widgGetUserData(psWScreen, IDSTAT_LOOP_LABEL));
+    BASE_OBJECT* psOwner = static_cast<BASE_OBJECT*>(widgGetUserData(psWScreen, IDSTAT_LOOP_LABEL));
     ASSERT_TEXT(psOwner->type == OBJ_STRUCTURE, "intRunStats: Invalid object type");
 
-    psStruct = (STRUCTURE *)psOwner;
+    STRUCTURE* psStruct = (STRUCTURE*)psOwner;
     ASSERT_TEXT(StructIsFactory(psStruct), "intRunStats: Invalid Structure type");
 
-    psFactory = (FACTORY *)psStruct->pFunctionality;
+    FACTORY* psFactory = (FACTORY*)psStruct->pFunctionality;
     // adjust the loop button if necessary
     if (psFactory->psSubject && psFactory->quantity)
       widgSetButtonState(psWScreen, IDSTAT_LOOP_BUTTON, WBUT_CLICKLOCK);
@@ -2023,6 +2018,12 @@ static void intAddObjectStats(BASE_OBJECT *psObj, uint32_t id)
     // fill up the list with topics
     for (i = 0; i < numStatsListEntries; i++)
       ppResearchList[i] = asResearch + pSList[i]; // note change from pList
+
+    DebugTrace("intAddObjectStats: research owner {} currentTopic {} entries {} sorted {}\n",
+               (uintptr_t)psObj,
+               index,
+               numStatsListEntries,
+               count);
   }
 
   // DBPRINTF(("intAddStats(%p,%d,%p,%p)\n",ppsStatsList, numStatsListEntries, psStats, psObj);
@@ -2097,7 +2098,6 @@ static void intProcessObject(uint32_t id)
 {
   BASE_OBJECT *psObj;
   bool IsDeliveryRepos = false;
-  int32_t butIndex;
   uint32_t statButID;
 
   ASSERT_TEXT(widgGetFromID(psWScreen, IDOBJ_TABFORM) != NULL, "intProcessObject, missing form\n");
@@ -2164,7 +2164,7 @@ static void intProcessObject(uint32_t id)
             if (!(psObj->type == OBJ_STRUCTURE && offWorldKeepLists))
             {
               // set the map position - either the object position, or the position jumped from
-              butIndex = id - IDOBJ_OBJSTART;
+              int32_t butIndex = id - IDOBJ_OBJSTART;
               if (butIndex >= 0 && butIndex < IOBJ_MAX)
               {
                 if (((asJumpPos[butIndex].x == 0) && (asJumpPos[butIndex].y == 0)) || !DrawnInLastFrame(static_cast<int32_t>(psObj->sDisplay.frameNumber)) || ((psObj->sDisplay.screenX > DISP_WIDTH()) || (psObj->sDisplay.screenY > DISP_HEIGHT)))
@@ -2858,7 +2858,6 @@ void intManufactureFinished(STRUCTURE *psBuilding)
   if ((intMode == INT_OBJECT || intMode == INT_STAT) && (objMode == IOBJ_MANUFACTURE))
   {
     /* Find which button the structure is on and clear it's stats */
-    int32_t structureID = 0;
     numObjects = 0;
     memset(apsObjectList, 0, sizeof(BASE_OBJECT *) * MAX_OBJECTS);
     // for (psCurr = apsStructLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
@@ -2878,7 +2877,7 @@ void intManufactureFinished(STRUCTURE *psBuilding)
     orderFactories();
 
     // now look thru the list to see which one corresponds to the factory that has just finished
-    structureID = 0;
+    int32_t structureID = 0;
     for (BASE_OBJECT* psObj = apsObjectList[structureID]; structureID < numObjects; structureID++)
       if ((STRUCTURE *)psObj == psBuilding)
       {
@@ -5811,10 +5810,8 @@ static void intObjStatRMBPressed(uint32_t id)
 }
 
 // sets up the Intelligence Screen as far as the interface is concerned
-// void addIntelScreen(BOOL playImmediate)
 void addIntelScreen(void)
 {
-  bool radOnScreen;
 
   if (driveModeActive() && !driveInterfaceEnabled())
   {
@@ -5823,19 +5820,6 @@ void addIntelScreen(void)
   }
 
   intResetScreen(false);
-
-  /*#ifdef _WIN32
-    if(!bMultiPlayer)
-    {
-  #endif
-      gameTimeStop();
-
-  #ifdef _WIN32
-    }
-  #endif*/
-
-  // done in intAddIntelMap()
-  // setIntelligencePauseState();
 
   // lock the reticule button
   widgSetButtonState(psWScreen, IDRET_INTEL_MAP, WBUT_CLICKLOCK);
@@ -5846,7 +5830,7 @@ void addIntelScreen(void)
   // Only do this in main game.
   if ((GetGameMode() == GS_NORMAL) && !bMultiPlayer)
   {
-    radOnScreen = radarOnScreen;
+    bool radOnScreen = radarOnScreen;
 
     bRender3DOnly = true;
     radarOnScreen = false;
@@ -6010,12 +5994,11 @@ void intRemoveProximityButton(PROXIMITY_DISPLAY *psProxDisp) { widgDelete(psWScr
 /*deals with the proximity message when clicked on*/
 void processProximityButtons(uint32_t id)
 {
-  PROXIMITY_DISPLAY *psProxDisp;
 
   if (!doWeDrawProximitys())
     return;
   // find which proximity display this relates to
-  psProxDisp = nullptr;
+  PROXIMITY_DISPLAY* psProxDisp = nullptr;
   for (psProxDisp = apsProxDisp[selectedPlayer]; psProxDisp; psProxDisp = psProxDisp->psNext)
     if (psProxDisp->buttonID == id)
       break;
