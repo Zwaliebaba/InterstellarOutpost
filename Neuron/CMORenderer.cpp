@@ -344,8 +344,9 @@ struct CMO::GpuModel::Impl
     XMFLOAT4                 matDiffuse;
     XMFLOAT4                 matAmbient;
     XMFLOAT4                 matEmissive;
-    D3D12_VERTEX_BUFFER_VIEW skinVbv;    // slot 1 for skinned draws; zeroed otherwise
-    UINT                     boneCount;  // 0 for static draws
+    D3D12_VERTEX_BUFFER_VIEW skinVbv;        // slot 1 for skinned draws; zeroed otherwise
+    UINT                     boneCount;      // 0 for static draws
+    int                      diffuseTexture; // shared-registry index; 0 = default white
   };
 
   std::vector<com_ptr<ID3D12Resource>> buffers; // keeps VB/IB resources alive
@@ -462,6 +463,17 @@ std::unique_ptr<CMO::GpuModel> CMO::GpuModel::Create(const std::wstring& path)
       draw.matAmbient = mat.ambient;
       draw.matEmissive = mat.emissive;
 
+      // Resolve the diffuse texture through the shared registry. An empty
+      // name or a failed load leaves diffuseTexture at the default white
+      // texture (kDefaultTexture == 0), so the lit colour passes through.
+      draw.diffuseTexture = DX12DrawLayer::kDefaultTexture;
+      if (!mat.diffuseTexture.empty())
+      {
+        const int loaded = DX12DrawLayer::LoadTexture(mat.diffuseTexture);
+        if (loaded >= 0)
+          draw.diffuseTexture = loaded;
+      }
+
       // Skinned mesh with a parallel skinning buffer: keep its VBV and bone
       // count so Render can switch to the skinned PSO.
       if (mesh.skinned && sub.vertexBufferIndex < skinVbViews.size() &&
@@ -547,11 +559,9 @@ void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world,
       break; // constant ring exhausted this frame
     cmdList->SetGraphicsRootConstantBufferView(0, cbAddr);
 
-    // Diffuse texture: bind the default white texture for now; per-material
-    // resolution comes next. Static and skinned root sigs put the SRV table
-    // at different parameter indices.
-    const D3D12_GPU_DESCRIPTOR_HANDLE diffuseSrv =
-      DX12DrawLayer::GetTextureSRV(DX12DrawLayer::kDefaultTexture);
+    // Diffuse texture for this draw, resolved at Create. Static and skinned
+    // root signatures put the SRV table at different parameter indices.
+    const D3D12_GPU_DESCRIPTOR_HANDLE diffuseSrv = DX12DrawLayer::GetTextureSRV(d.diffuseTexture);
 
     if (drawSkinned)
     {
