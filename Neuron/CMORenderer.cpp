@@ -631,3 +631,34 @@ void CMO::ShutdownRenderer()
   g_lastFrameIndex = 0xffffffffu;
   g_ready = false;
 }
+
+namespace
+{
+  // Path -> GPU model, populated on demand by CMO::GetOrLoadModel. Failed
+  // loads are stored as null entries so we do not retry parsing a missing or
+  // malformed file every frame.
+  std::unordered_map<std::wstring, std::unique_ptr<CMO::GpuModel>> g_modelCache;
+}
+
+CMO::GpuModel* CMO::GetOrLoadModel(const std::wstring& path)
+{
+  auto it = g_modelCache.find(path);
+  if (it != g_modelCache.end())
+    return it->second.get();
+
+  auto model = CMO::GpuModel::Create(path);
+  CMO::GpuModel* raw = model.get();
+  if (raw == nullptr)
+  {
+    // First time we tried to load this path: emit an error. The null entry
+    // we are about to insert means we won't log again for the same path.
+    Neuron::DebugTrace(L"CMO::GetOrLoadModel: failed to load '{}'\n", path);
+  }
+  g_modelCache.emplace(path, std::move(model));
+  return raw;
+}
+
+void CMO::ClearModelCache()
+{
+  g_modelCache.clear();
+}
