@@ -140,9 +140,6 @@
     <ClCompile Include="StrRes.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
-    <ClCompile Include="Trig.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
     <ClCompile Include="Anim.cpp">
       <Filter>GameLib</Filter>
     </ClCompile>
@@ -395,9 +392,6 @@
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="StrRes.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
-    <ClInclude Include="Trig.h">
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="ani.h">

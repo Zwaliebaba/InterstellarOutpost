@@ -874,8 +874,8 @@ int32_t getGroupAverageTrackAngle(uint32_t groupNumber, bool bCheckOnScreen)
       {
         droidCount++;
         averageAngle += psDroid->direction;
-        FRACT xShift = trigSin(psDroid->direction);
-        FRACT yShift = trigCos(psDroid->direction);
+        FRACT xShift = Math::SinDeg(psDroid->direction);
+        FRACT yShift = Math::CosDeg(psDroid->direction);
         xTotal += xShift;
         yTotal += yShift;
       }
@@ -911,8 +911,8 @@ int32_t getAverageTrackAngle(bool bCheckOnScreen)
       {
         droidCount++;
         averageAngle += psDroid->direction;
-        FRACT xShift = trigSin(psDroid->direction);
-        FRACT yShift = trigCos(psDroid->direction);
+        FRACT xShift = Math::SinDeg(psDroid->direction);
+        FRACT yShift = Math::CosDeg(psDroid->direction);
         xTotal += xShift;
         yTotal += yShift;
       }

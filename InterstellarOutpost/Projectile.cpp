@@ -307,8 +307,8 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
       /* set optimal pitch */
       psObj->pitch = PROJ_MAX_PITCH;
 
-      fS = trigSin(PROJ_MAX_PITCH);
-      fC = trigCos(PROJ_MAX_PITCH);
+      fS = Math::SinDeg(PROJ_MAX_PITCH);
+      fC = Math::CosDeg(PROJ_MAX_PITCH);
       fT = FRACTdiv_D(fS, fC);
       fS = ACC_GRAVITY * (MAKEFRACT_D(1) + FRACTmul_D(fT, fT));
       fS = FRACTdiv_D(fS, (2 * (FRACTmul_D(fR,fT) - MAKEFRACT_D(dz))));
@@ -361,8 +361,8 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
         ((STRUCTURE*)psAttacker)->turretPitch = psObj->pitch;
     }
 
-    psObj->vXY = MAKEINT_D(iVel * trigCos(psObj->pitch));
-    psObj->vZ = MAKEINT_D(iVel * trigSin(psObj->pitch));
+    psObj->vXY = MAKEINT_D(iVel * Math::CosDeg(psObj->pitch));
+    psObj->vZ = MAKEINT_D(iVel * Math::SinDeg(psObj->pitch));
 
     /* set function pointer */
     psObj->pInFlightFunc = proj_InFlightIndirectFunc;

@@ -57,6 +57,42 @@ namespace Neuron::Math
     return std::cos(LegacyAngleToRadians(angle));
   }
 
+  // Full-circle constant for the legacy degrees-based object angle system
+  // (DROID::direction, STRUCTURE::direction, ...). Equal to 360. Kept here
+  // as a marker: code that references TRIG_DEGREES is still working in
+  // degrees and needs migrating to radians.
+  inline constexpr int32_t TRIG_DEGREES = 360;
+
+  // sin/cos of an angle in degrees (0-360). The object angle system
+  // (DROID::direction, STRUCTURE::direction, projectile pitch, ...) stores
+  // values in degrees, so callers in that path use these. Replaces the
+  // standalone trigSin/trigCos wrappers.
+  [[nodiscard]] inline float SinDeg(float degrees) noexcept
+  {
+    return std::sin(DegToRad(degrees));
+  }
+
+  [[nodiscard]] inline float CosDeg(float degrees) noexcept
+  {
+    return std::cos(DegToRad(degrees));
+  }
+
+  // Inverse cos/sin returning degrees (0-360). Input is clamped to [-1, 1].
+  // Replaces the standalone trigInvCos / trigInvSin wrappers.
+  [[nodiscard]] inline float AcosDeg(float value) noexcept
+  {
+    if (value < -1.0f) value = -1.0f;
+    else if (value > 1.0f) value = 1.0f;
+    return RadToDeg(std::acos(value));
+  }
+
+  [[nodiscard]] inline float AsinDeg(float value) noexcept
+  {
+    if (value < -1.0f) value = -1.0f;
+    else if (value > 1.0f) value = 1.0f;
+    return RadToDeg(std::asin(value));
+  }
+
   //===========================================================================
   // iVector <-> XMVECTOR bridge
   //

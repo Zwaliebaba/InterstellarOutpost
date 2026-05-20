@@ -5,6 +5,7 @@
 #include "FormationDef.h"
 #include "Geometry.h"
 #include "Map.h"
+#include "MathCommon.h"
 #include "Objects.h"
 #include <new>
 
@@ -267,14 +268,14 @@ void formationCalcPos(FORMATION* psFormation, int32_t line, int32_t dist, int32_
 
   // calculate the offset of the line based on the rank
   int32_t dir = static_cast<int32_t>(adjustDirection(psFormation->dir, 180));
-  int32_t xoffset = MAKEINT(trigSin(dir) * (psFormation->rankDist * rank)) + psFormation->asLines[line].xoffset;
-  int32_t yoffset = MAKEINT(trigCos(dir) * (psFormation->rankDist * rank)) + psFormation->asLines[line].yoffset;
+  int32_t xoffset = MAKEINT(Math::SinDeg(dir) * (psFormation->rankDist * rank)) + psFormation->asLines[line].xoffset;
+  int32_t yoffset = MAKEINT(Math::CosDeg(dir) * (psFormation->rankDist * rank)) + psFormation->asLines[line].yoffset;
 
   // calculate the position of the gap
   dir = psFormation->asLines[line].dir;
   dist -= psFormation->size * rank;
-  *pX = MAKEINT(trigSin(dir)*dist) + xoffset + psFormation->x;
-  *pY = MAKEINT(trigCos(dir)*dist) + yoffset + psFormation->y;
+  *pX = MAKEINT(Math::SinDeg(dir)*dist) + xoffset + psFormation->x;
+  *pY = MAKEINT(Math::CosDeg(dir)*dist) + yoffset + psFormation->y;
 }
 
 // assign a unit to a free spot in the formation
