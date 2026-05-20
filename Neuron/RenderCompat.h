@@ -21,6 +21,7 @@
 
 // New unified API
 #include "Renderer.h"
+#include "MathCommon.h"
 
 // Legacy PIE headers (for compatibility during transition)
 #include "piedef.h"
@@ -135,30 +136,26 @@ namespace RenderCompat
         return XMMatrixIdentity();
     }
 
-    // Convert iVector to XMVECTOR
+    // Convert iVector <-> XMVECTOR. Forward to the canonical bridges in
+    // MathCommon.h; kept here so existing call sites still compile.
     inline XMVECTOR iVectorToXMVector(const iVector& v)
     {
-        return XMVectorSet(static_cast<float>(v.x), static_cast<float>(v.y), static_cast<float>(v.z), 0.0f);
+        return Neuron::Math::ToXMVector(v);
     }
 
-    // Convert XMVECTOR to iVector
     inline iVector XMVectorToiVector(FXMVECTOR v)
     {
-        iVector result;
-        result.x = static_cast<int32>(XMVectorGetX(v));
-        result.y = static_cast<int32>(XMVectorGetY(v));
-        result.z = static_cast<int32>(XMVectorGetZ(v));
-        return result;
+        return Neuron::Math::ToIVector(v);
     }
 
     // Angle conversion (65536 = 360 degrees)
     inline float LegacyAngleToRadians(int32_t angle)
     {
-        return (static_cast<float>(angle) / 65536.0f) * XM_2PI;
+        return Neuron::Math::LegacyAngleToRadians(angle);
     }
 
     inline int32_t RadiansToLegacyAngle(float radians)
     {
-        return static_cast<int32_t>((radians / XM_2PI) * 65536.0f);
+        return Neuron::Math::RadiansToLegacyAngle(radians);
     }
 }

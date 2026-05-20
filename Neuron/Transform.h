@@ -14,6 +14,7 @@
 #pragma once
 
 #include <DirectXMath.h>
+#include "MathCommon.h"
 #include "pieTypes.h"
 #include "piedef.h"
 
@@ -119,28 +120,26 @@ namespace Transform
     // Angle Conversion
     //=========================================================================
     
-    // Legacy angle (65536 = 360�) to radians
+    // Legacy angle (65536 = 360 deg) to radians. Forwards to the canonical
+    // implementation in MathCommon.h; kept here for source compatibility.
     inline float AngleToRadians(int32_t angle)
     {
-        return (static_cast<float>(angle) / 65536.0f) * XM_2PI;
+        return Neuron::Math::LegacyAngleToRadians(angle);
     }
-    
-    // Radians to legacy angle
+
     inline int32_t RadiansToAngle(float radians)
     {
-        return static_cast<int32_t>((radians / XM_2PI) * 65536.0f);
+        return Neuron::Math::RadiansToLegacyAngle(radians);
     }
-    
-    // Degrees (0-360) to radians
+
     inline float DegreesToRadians(float degrees)
     {
-        return degrees * (XM_PI / 180.0f);
+        return Neuron::Math::DegToRad(degrees);
     }
-    
-    // Radians to degrees (0-360)
+
     inline float RadiansToDegrees(float radians)
     {
-        return radians * (180.0f / XM_PI);
+        return Neuron::Math::RadToDeg(radians);
     }
 }
 
