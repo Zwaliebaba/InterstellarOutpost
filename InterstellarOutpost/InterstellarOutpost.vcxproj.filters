@@ -3762,6 +3762,1206 @@
     <None Include="Assets\Messages\Strings\TutStrings.json">
       <Filter>Assets\Messages\Strings</Filter>
     </None>
+    <None Include="Assets\Structs\Blaamnt1.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blaamnt2.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlAdvlab.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlAerolb.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLBCFACT.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLBDRDCM.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLBFact.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blbgen.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blbhq.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlbPower.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\blbrbbnk.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlBrbcr1.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlBrbfac.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlBrbgen.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlBrbtw1.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLBRBTW2.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlBrbwlh.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\blbrepr2.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlBResch.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLBRLOOK.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\blbrmrtp.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLBRTOWF.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlBrTOWR.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLBUNKMS.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLCANPIL.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLCFACT1.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLDerik.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Bldrdcm0.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLFact0.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLFact1.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLFact2.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\blgaurdn.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blgrdnex.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blguard1.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blguard2.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blguard3.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLGUARDM.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLGUARDR.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blgyrlab.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLhardpt.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlHevlab.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLHOWMNT.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blhq.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLHQ2.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blhq3.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blhq4.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlIndlab.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Bllaslab.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLMRTPIT.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blmssilo.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlNanlab.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\blnavbak.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\blnavbnk.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLPILBOX.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlPower0.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlPower4.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlPowlab.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlResch0.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlResch4.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blrotlab.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLRPAIR1.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blrpair2.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlRpair3.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blvfact0.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLVFACT1.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blvfact2.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLVTOLPD.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blwall2.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blwall3.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlWallc1.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BLWALLC2.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\BlWallc3.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\Blwallh.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\ExRocket.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\icdozer.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\MIBAR.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\mibcool.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\micool.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\minuke.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\MITRAP2.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\MITRAPST.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\miupbase.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\miupdish.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Structs\miuptrim.cmo">
+      <Filter>Assets\Structs</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\cybd_run.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\cybd_std.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\cybdpair.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\cybdpjmp.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\cybdplnd.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\cybdprun.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\cybdpstd.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\DRHBOD09.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\DRHBOD10.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\DRHBOD11.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\DRHBOD12.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\DRLBOD01.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\DRLBOD02.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\DRLBOD03.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\DRLBOD04.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\DRMBOD05.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\DRMBOD06.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\DRMBOD07.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\DRMBOD08.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\Drtrans.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\exbloke.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\exbuggy.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\EXBUGRK.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\EXFire.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\Exjeep.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\EXJEEPRK.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\EXSchool.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\extrike.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\FireKnee.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\FlamFall.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\Mibnkbod.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\RunAnim.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\RunFlame.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Bodies\walkanim.cmo">
+      <Filter>Assets\Components\Bodies</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\Mibnkdrl.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\Mibnkdrr.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\Prhhov1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHLHTR3.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\Prhltrk3.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHLVTL1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHLVTL2.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHLVTL3.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHLVTL4.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHLWHL1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHRHTR3.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHRTRK3.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHRVTL1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHRVTL2.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHRVTL3.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHRVTL4.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRHRWHL1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\Prlhov1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRLLHTR1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRLLTRK1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRLLVTL1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRLLVTL2.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRLLVTL3.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRLLWHL1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRLRHTR1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRLRTRK1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRLRVTL1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRLRVTL2.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRLRVTL3.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRLRWHL1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\Prmhov1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRMLHTR2.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRMLTRK2.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRMLVTL1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRMLWHL1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRMRHTR2.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRMRTRK2.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRMRVTL1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Prop\PRMRWHL1.cmo">
+      <Filter>Assets\Components\Prop</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Projectiles\FXBeam.cmo">
+      <Filter>Assets\Components\Weapons\Projectiles</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Projectiles\FXCAmmo.cmo">
+      <Filter>Assets\Components\Weapons\Projectiles</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Projectiles\FXFProj.cmo">
+      <Filter>Assets\Components\Weapons\Projectiles</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Projectiles\FXGAmmo.cmo">
+      <Filter>Assets\Components\Weapons\Projectiles</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Projectiles\FXIncend.cmo">
+      <Filter>Assets\Components\Weapons\Projectiles</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Projectiles\FXPLAmmo.cmo">
+      <Filter>Assets\Components\Weapons\Projectiles</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Projectiles\Fxscudm.cmo">
+      <Filter>Assets\Components\Weapons\Projectiles</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Projectiles\FXSRoc.cmo">
+      <Filter>Assets\Components\Weapons\Projectiles</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Projectiles\FXTracer.cmo">
+      <Filter>Assets\Components\Weapons\Projectiles</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Projectiles\FXTracr2.cmo">
+      <Filter>Assets\Components\Weapons\Projectiles</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\cy_can.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\cy_flame.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\cy_gun.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\cy_las.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\cy_miss.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\cy_rail.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\cy_rkt.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\cybody.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\cybodyjp.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\EXTurret.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\GNHAIR.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhair2.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\GNHBLAS.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhcan.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhecm3.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhgss.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhhowt.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhhowt2.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhmort.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhmort2.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhmsl.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhmslab.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhmsli.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnhmslsa.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\GNHPLASM.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhrckt.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\GNHREPAR.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnhsnsr3.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\GNHSUPER.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnhvcan.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnlacan.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnlair.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnlcan.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\GNLCMD1.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnlflmr.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnlgss.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnlmg1.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\GNLMG2.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnlmsl.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnlrckt.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnlrcktp.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnlsnsr1.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\GNMACAN.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\GNMAIR.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmcan.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmecm1.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmecm2.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmflmr.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnmgss.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmhowt.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmlas.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmmg1.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnmmg2.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmmort.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\GNMMSL.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnmmsla.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnmmslaa.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnmmslat.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnmmslbb.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnmmslsa.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmrckt.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmrckta.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnmrcktb.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmrepar.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnmrktbb.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmrlas.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnmsnsr2.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Gnmvcan.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\gnnavbig.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\MIBNKGUN.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\MIBNKTUR.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Misensor.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\TRHAIR.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\TRHCAN.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trhcon.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trhecm3.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trhgss.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trhhow2.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trhhowt.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trhlas.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trhmsl.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trhmslab.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trhmsli.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Trhmslsa.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\TRHPLASM.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trhrckt.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trhrmort.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trhsnsr3.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\TRHSUPER.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\TRHVCAN.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlacan.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlcan.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlcmd1.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlcon.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlflmr.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlgss.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlmg1.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlmg2.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlmsl.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlrckt.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlrcktp.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlsnsr1.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlvtlhe.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trlvtlin.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Trmacan.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\TRMAIR.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmcan.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmcon.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmecm1.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmecm2.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmflmr.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmgss.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmhowt.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmlas.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmmg.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmmort.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmmsl.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Trmmsla.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Trmmslaa.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Trmmslat.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Trmmslbb.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Trmmslsa.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Trmrckt.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Trmrckta.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Trmrcktb.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\Trmrktbb.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmsnsr2.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmvcan.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmvtlhe.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Components\Weapons\trmvtlin.cmo">
+      <Filter>Assets\Components\Weapons</Filter>
+    </None>
+    <None Include="Assets\Features\BLBRHUT1.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\BLFACTRD.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\BLWARE1.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\BLWARE2.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\BLWARE3.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\DrWreck.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\miairtrf.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\miarthov.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Mibldwa2.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Mibldwa3.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Mibldwat.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Miblucar.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiBould1.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiBould2.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiBould3.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\mibrdfuk.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiBuil10.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiBuil11.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiBuil12.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MIBUIL16.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Mibuil17.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MIbuild1.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MIBuild2.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiBuild3.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiBuild7.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\mibuild8.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MIBUILD9.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Micabin1.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MICABIN2.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MICABIN3.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MICABIN4.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MICABIN5.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiCamper.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Micapsul.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Michevy.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\micrane.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\mifactry.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiJeep.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MIOIL.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MIOILTOW.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Mipickup.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Mipipe.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Mipipe1.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Mipipe1A.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Mipipe2A.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Mipipe3A.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\mipylon.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Miruin1.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Miruin2.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Miruin3.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Miruin4.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Miruin5.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Mislick.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MISTREE1.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MISTREE2.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MISTREE3.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\Mitanker.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MitankerH.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiTrees.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiTrees2.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiTrees3.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MIWATOW.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiWreck.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiWrek1.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiWrek2.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiWrek3.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiWrek4.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Features\MiWrek5.cmo">
+      <Filter>Assets\Features</Filter>
+    </None>
+    <None Include="Assets\Misc\ResearchIMDs\dpvtol.cmo">
+      <Filter>Assets\Misc\ResearchIMDs</Filter>
+    </None>
+    <None Include="Assets\Misc\ResearchIMDs\icamrhot.cmo">
+      <Filter>Assets\Misc\ResearchIMDs</Filter>
+    </None>
+    <None Include="Assets\Misc\ResearchIMDs\icamrknt.cmo">
+      <Filter>Assets\Misc\ResearchIMDs</Filter>
+    </None>
+    <None Include="Assets\Misc\ResearchIMDs\iccccons.cmo">
+      <Filter>Assets\Misc\ResearchIMDs</Filter>
+    </None>
+    <None Include="Assets\Misc\ResearchIMDs\ICcybmg.cmo">
+      <Filter>Assets\Misc\ResearchIMDs</Filter>
+    </None>
+    <None Include="Assets\Misc\ResearchIMDs\iceng.cmo">
+      <Filter>Assets\Misc\ResearchIMDs</Filter>
+    </None>
+    <None Include="Assets\Misc\ResearchIMDs\icmolql.cmo">
+      <Filter>Assets\Misc\ResearchIMDs</Filter>
+    </None>
+    <None Include="Assets\Misc\ResearchIMDs\icmslcd.cmo">
+      <Filter>Assets\Misc\ResearchIMDs</Filter>
+    </None>
+    <None Include="Assets\Misc\ResearchIMDs\icspaner.cmo">
+      <Filter>Assets\Misc\ResearchIMDs</Filter>
+    </None>
+    <None Include="Assets\Misc\arrow.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\BlipArt.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\blipenm.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\BlipRes.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\iccamera.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\icsynapt.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\MICNUM1.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\MICNUM2.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\MICNUM3.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\MICNUM4.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\MICNUM5.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\Minum1.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\Minum2.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\Minum3.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\Minum4.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\Minum5.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\Mirnum1.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\MITRNSHD.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\MIVNUM1.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\MIVNUM2.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\MIVNUM3.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\MIVNUM4.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\MIVNUM5.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\tAljetfx.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\tBmjetfx.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
+    <None Include="Assets\Misc\tChjetfx.cmo">
+      <Filter>Assets\Misc</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Action.cpp" />
