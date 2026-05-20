@@ -1,14 +1,14 @@
 /*
- * CMO_PS.hlsl - lit CMO mesh pixel shader.
+ * CMO_PS.hlsl - lit, textured CMO mesh pixel shader.
  *
  * One directional light plus a constant ambient term, evaluated per pixel
- * from the interpolated world-space normal. CMO meshes render two-sided, so
- * the normal is flipped toward the viewer on back faces and lighting stays
- * correct regardless of triangle winding. Material textures are not sampled
- * yet -- shading uses the material and vertex colours only.
+ * from the interpolated world-space normal, then modulated by the material
+ * diffuse texture. CMO meshes render two-sided, so the normal is flipped
+ * toward the viewer on back faces and lighting stays correct regardless of
+ * triangle winding.
  *
  * Root signature:
- *   b0 : CMOConstants
+ *   b0 : CMOConstants    t0 : diffuse map    s0 : sampler
  */
 
 cbuffer CMOConstants : register(b0)
@@ -23,11 +23,15 @@ cbuffer CMOConstants : register(b0)
     float4 MatEmissive;
 };
 
+Texture2D    DiffuseMap     : register(t0);
+SamplerState DiffuseSampler : register(s0);
+
 struct PSInput
 {
     float4 pos     : SV_Position;
     float3 normal  : NORMAL;
     float4 color   : COLOR0;
+    float2 uv      : TEXCOORD0;
     bool   isFront : SV_IsFrontFace;
 };
 
@@ -43,5 +47,6 @@ float4 main(PSInput input) : SV_Target
     float3 diffuse = LightColor.rgb * MatDiffuse.rgb * ndotl;
     float3 lit = MatEmissive.rgb + ambient + diffuse;
 
-    return float4(lit, MatDiffuse.a) * input.color;
+    float4 texColor = DiffuseMap.Sample(DiffuseSampler, input.uv);
+    return float4(lit, MatDiffuse.a) * input.color * texColor;
 }

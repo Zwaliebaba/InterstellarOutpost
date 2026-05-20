@@ -9,6 +9,7 @@
 #include "CMORenderer.h"
 #include "CMOModel.h"
 #include "Camera.h"
+#include "DX12DrawLayer.h"
 #include "GraphicsCore.h"
 #include "GraphicsCommon.h"
 #include "RootSignature.h"
@@ -103,9 +104,12 @@ namespace
   void CreateRootSignature()
   {
     // b0: per-object constants, used by both the vertex and pixel shader.
+    // t0: diffuse texture, pixel-only.  s0: static linear-wrap sampler.
     g_rootSig = std::make_unique<RootSignature>();
-    g_rootSig->Reset(1, 0);
+    g_rootSig->Reset(2, 1);
     (*g_rootSig)[0].InitAsConstantBuffer(0);
+    (*g_rootSig)[1].InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 0, 1, D3D12_SHADER_VISIBILITY_PIXEL);
+    g_rootSig->InitStaticSampler(0, SamplerLinearWrapDesc, D3D12_SHADER_VISIBILITY_PIXEL);
     g_rootSig->Finalize(L"CMO Root Signature", D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
   }
 
@@ -161,11 +165,14 @@ namespace
   void CreateSkinnedRootSignature()
   {
     // b0: per-object constants (same layout as the static path).
-    // b1: bone palette, used only by the vertex shader.
+    // b1: bone palette, vertex-only.
+    // t0: diffuse texture, pixel-only.  s0: static linear-wrap sampler.
     g_skinnedRootSig = std::make_unique<RootSignature>();
-    g_skinnedRootSig->Reset(2, 0);
+    g_skinnedRootSig->Reset(3, 1);
     (*g_skinnedRootSig)[0].InitAsConstantBuffer(0);
     (*g_skinnedRootSig)[1].InitAsConstantBuffer(1, D3D12_SHADER_VISIBILITY_VERTEX);
+    (*g_skinnedRootSig)[2].InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 0, 1, D3D12_SHADER_VISIBILITY_PIXEL);
+    g_skinnedRootSig->InitStaticSampler(0, SamplerLinearWrapDesc, D3D12_SHADER_VISIBILITY_PIXEL);
     g_skinnedRootSig->Finalize(L"CMO Skinned Root Signature",
                                D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
   }
@@ -540,18 +547,26 @@ void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world,
       break; // constant ring exhausted this frame
     cmdList->SetGraphicsRootConstantBufferView(0, cbAddr);
 
+    // Diffuse texture: bind the default white texture for now; per-material
+    // resolution comes next. Static and skinned root sigs put the SRV table
+    // at different parameter indices.
+    const D3D12_GPU_DESCRIPTOR_HANDLE diffuseSrv =
+      DX12DrawLayer::GetTextureSRV(DX12DrawLayer::kDefaultTexture);
+
     if (drawSkinned)
     {
       const D3D12_GPU_VIRTUAL_ADDRESS palAddr = WritePalette(frame, paletteData, paletteCount);
       if (palAddr == 0)
         break; // palette ring exhausted this frame
       cmdList->SetGraphicsRootConstantBufferView(1, palAddr);
+      cmdList->SetGraphicsRootDescriptorTable(2, diffuseSrv);
 
       const D3D12_VERTEX_BUFFER_VIEW streams[2] = {d.vbv, d.skinVbv};
       cmdList->IASetVertexBuffers(0, 2, streams);
     }
     else
     {
+      cmdList->SetGraphicsRootDescriptorTable(1, diffuseSrv);
       cmdList->IASetVertexBuffers(0, 1, &d.vbv);
     }
 
