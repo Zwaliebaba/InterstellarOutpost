@@ -7,6 +7,10 @@
  * toward the viewer on back faces and lighting stays correct regardless of
  * triangle winding.
  *
+ * Opaque draws alpha-test the texel -- the DX9 colour-key / DDS-cutout
+ * equivalent (Terrain_PS does the same with a per-draw alphaRef; CMO uses
+ * a fixed 0.5 since the static path has no blended materials yet).
+ *
  * Root signature:
  *   b0 : CMOConstants    t0 : diffuse map    s0 : sampler
  */
@@ -37,6 +41,9 @@ struct PSInput
 
 float4 main(PSInput input) : SV_Target
 {
+    float4 texColor = DiffuseMap.Sample(DiffuseSampler, input.uv);
+    clip(texColor.a - 0.5);
+
     float3 n = normalize(input.normal);
     if (!input.isFront)
         n = -n;
@@ -47,6 +54,5 @@ float4 main(PSInput input) : SV_Target
     float3 diffuse = LightColor.rgb * MatDiffuse.rgb * ndotl;
     float3 lit = MatEmissive.rgb + ambient + diffuse;
 
-    float4 texColor = DiffuseMap.Sample(DiffuseSampler, input.uv);
     return float4(lit, MatDiffuse.a) * input.color * texColor;
 }
