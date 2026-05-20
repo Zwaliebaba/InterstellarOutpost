@@ -1,11 +1,9 @@
 #pragma once
 
 #include "LegacyDebug.h"
-#include "Fractions.h"
 #include "FrameResource.h"
 #include "input.h"
 #include "StrRes.h"
-#include "Trig.h"
 
 /* Initialize the frame work library */
 bool frameInitialize(HINSTANCE hInstance, const char* pWindowName, uint32_t width, uint32_t height, uint32_t bitDepth, bool fullScreen,

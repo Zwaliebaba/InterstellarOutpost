@@ -643,7 +643,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
   null.x = null.y = null.z = 0;
 
   /* We've got a z value here _and_ screen coords of origin */
-  pie_RotProj(&null, &screenCoords);
+  Transform::Project(&null, &screenCoords);
 
   /* set default components transparent */
   if (psDroid->asBits[COMP_PROPULSION].nStat == 0)

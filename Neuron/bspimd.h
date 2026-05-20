@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ivisdef.h"
+#include "MathCommon.h"
 
 using WORLDCOORD = uint32_t;
 using ANGLE = int16_t;

@@ -40,7 +40,6 @@
 #include "display3d.h"
 #include "droid.h"
 #include "feature.h"
-#include "fractions.h"
 #include "gTime.h"
 #include "game.h"
 #include "group.h"
@@ -4849,7 +4848,7 @@ bool calcStructureMuzzleLocation(STRUCTURE* psStructure, iVector* muzzle)
       barrel.z = 0;
     }
 
-    pie_ROTATE_TRANSLATE(barrel.x, barrel.z, barrel.y, muzzle->x, muzzle->z, muzzle->y);
+    Transform::RotateTranslate(barrel.x, barrel.z, barrel.y, muzzle->x, muzzle->z, muzzle->y);
     muzzle->z = -muzzle->z;
 
     Transform::Pop();

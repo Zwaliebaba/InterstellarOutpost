@@ -121,7 +121,7 @@ class ConstantBuffer : public GpuUploadBuffer
     void Create(ID3D12Device5* device, UINT numInstances = 1, LPCWSTR resourceName = nullptr)
     {
       m_numInstances = numInstances;
-      m_alignedInstanceSize = AlignUp(sizeof(T), D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT);
+      m_alignedInstanceSize = Math::AlignUp(sizeof(T), D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT);
       size_t bufferSize = numInstances * m_alignedInstanceSize;
       Allocate(device, bufferSize, resourceName);
       m_mappedConstantData = MapCpuWriteOnly();

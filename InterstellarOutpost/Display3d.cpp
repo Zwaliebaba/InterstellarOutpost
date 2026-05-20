@@ -42,7 +42,6 @@
 #include "animobj.h"
 #include "bucket3d.h"
 #include "drive.h"
-#include "fractions.h"
 #include "ivispatch.h"
 #include "messageDef.h"
 #include "multiplay.h"
@@ -491,7 +490,7 @@ void setProximityDraw(bool val) { bDrawProximitys = val; }
 
 // (DX12) The terrain modelview matrix captured this frame for the GPU world
 // path; drawTerrainTile submits tile geometry against it.
-static XMFLOAT4X4 g_terrainModelView;
+static DirectX::XMFLOAT4X4 g_terrainModelView;
 
 void drawTiles(iView *camera, iView *player)
 {
@@ -565,7 +564,7 @@ void drawTiles(iView *camera, iView *player)
 
   // (DX12) Capture the terrain modelview and projection for the GPU world
   // path. The vertex shader applies the same focal-length / screen-centre
-  // projection the CPU pie_RotProj does for the per-tile screen coords.
+  // projection the CPU Transform::Project does for the per-tile screen coords.
   g_terrainModelView = Transform::GetMatrixF();
   // World far plane; depth is standard hyperbolic over [near, farZ].
   const float farZ = 128000.0f;
@@ -579,10 +578,10 @@ void drawTiles(iView *camera, iView *player)
   // native-DX12 meshes can render in the same scene as PIE/terrain.
   {
     Camera& worldCam = GetWorldCamera();
-    worldCam.SetViewMatrix(XMLoadFloat4x4(&g_terrainModelView));
-    XMFLOAT4X4 worldProj;
+    worldCam.SetViewMatrix(DirectX::XMLoadFloat4x4(&g_terrainModelView));
+    DirectX::XMFLOAT4X4 worldProj;
     memcpy(&worldProj, DX12DrawLayer::GetWorldProjectionMatrix(), sizeof(worldProj));
-    worldCam.SetProjectionMatrix(XMLoadFloat4x4(&worldProj));
+    worldCam.SetProjectionMatrix(DirectX::XMLoadFloat4x4(&worldProj));
   }
 
   /* ---------------------------------------------------------------- */
@@ -622,7 +621,7 @@ void drawTiles(iView *camera, iView *player)
         tileScreenInfo[i][j].wmx = tileXYZ.x;
         tileScreenInfo[i][j].wmy = tileXYZ.y;
         tileScreenInfo[i][j].wmz = tileXYZ.z;
-        tileScreenInfo[i][j].sz = pie_RotProj(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].sx);
+        tileScreenInfo[i][j].sz = Transform::Project(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].sx);
 
         if (pie_GetFogEnabled())
         {
@@ -699,7 +698,7 @@ void drawTiles(iView *camera, iView *player)
         tileScreenInfo[i][j].mx = tileXYZ.x;
         tileScreenInfo[i][j].my = tileXYZ.y;
         tileScreenInfo[i][j].mz = tileXYZ.z;
-        tileScreenInfo[i][j].sz = pie_RotProj(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].sx);
+        tileScreenInfo[i][j].sz = Transform::Project(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].sx);
 
         tileScreenInfo[i][j].light.argb = lightDoFogAndIllumination(TileIllum, rx - tileXYZ.x,
                                                                     rz - ((i - terrainMidY) << TILE_SHIFT), &specular);
@@ -718,7 +717,7 @@ void drawTiles(iView *camera, iView *player)
           tileScreenInfo[i][j].wmx = tileXYZ.x;
           tileScreenInfo[i][j].wmy = tileXYZ.y;
           tileScreenInfo[i][j].wmz = tileXYZ.z;
-          tileScreenInfo[i][j].wz = pie_RotProj(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].wx);
+          tileScreenInfo[i][j].wz = Transform::Project(&tileXYZ, (iPoint *) &tileScreenInfo[i][j].wx);
           tileScreenInfo[i][j].wlight.argb = lightDoFogAndIllumination(TileIllum, rx - tileXYZ.x,// cos altval can go to 20
                                                                        rz - ((i - terrainMidY) << TILE_SHIFT), &specular);
         }
@@ -971,16 +970,13 @@ void calcFlagPosScreenCoords(int32_t *pX, int32_t *pY, int32_t *pR)
   int32_t centY, centZ;
   int32_t cX, cY;
 
-  /* Ensure correct context */
-  pie_SETUP_ROTATE_PROJECT;
-
   /* Get it's absolute dimensions */
   int32_t centX = centY = centZ = 0;
   /* How big a box do we want - will ultimately be calculated using xmax, ymax, zmax etc */
   uint32_t radius = 22;
 
   /* Pop matrices and get the screen coordinates for last point*/
-  pie_ROTATE_PROJECT(centX, centY, centZ, cX, cY);
+  Transform::RotateProject(centX, centY, centZ, cX, cY);
 
   /*store the coords*/
   *pX = cX;
@@ -1162,8 +1158,7 @@ void renderAnimComponent(COMPONENT_OBJECT *psObj)
                                         structureBody(psStructure)));
       {
         int32_t sX, sY;
-        pie_SETUP_ROTATE_PROJECT;
-        pie_ROTATE_PROJECT(0, 0, 0, sX, sY);
+        Transform::RotateProject(0, 0, 0, sX, sY);
         psStructure->sDisplay.screenX = sX;
         psStructure->sDisplay.screenY = sY;
       }
@@ -1428,8 +1423,7 @@ void renderFeature(FEATURE *psFeature)
 
     {
       int32_t sX, sY;
-      pie_SETUP_ROTATE_PROJECT;
-      pie_ROTATE_PROJECT(0, 0, 0, sX, sY);
+      Transform::RotateProject(0, 0, 0, sX, sY);
       psFeature->sDisplay.screenX = sX;
       psFeature->sDisplay.screenY = sY;
       targetAdd((BASE_OBJECT *) psFeature);
@@ -1856,8 +1850,7 @@ void renderStructure(STRUCTURE *psStructure)
         }
     }
     {
-      pie_SETUP_ROTATE_PROJECT;
-      pie_ROTATE_PROJECT(0, 0, 0, sX, sY);
+      Transform::RotateProject(0, 0, 0, sX, sY);
       psStructure->sDisplay.screenX = sX;
       psStructure->sDisplay.screenY = sY;
     }
@@ -2116,8 +2109,7 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
     temp = imd->points;
 
     {
-      pie_SETUP_ROTATE_PROJECT;
-      pie_ROTATE_PROJECT(0, 0, 0, sX, sY);
+      Transform::RotateProject(0, 0, 0, sX, sY);
       psStructure->sDisplay.screenX = sX;
       psStructure->sDisplay.screenY = sY;
     }
@@ -2294,8 +2286,7 @@ bool renderWallSection(STRUCTURE *psStructure)
     imd->points = temp;
     {
       // Macro definition declares variables so this needs to be bracketed and indented.
-      pie_SETUP_ROTATE_PROJECT;
-      pie_ROTATE_PROJECT(0, 0, 0, sX, sY);
+      Transform::RotateProject(0, 0, 0, sX, sY);
       psStructure->sDisplay.screenX = sX;
       psStructure->sDisplay.screenY = sY;
     }
@@ -3166,7 +3157,7 @@ void draw3dLine(iVector *src, iVector *dest, uint32_t col)
   Transform::Translate(rx, 0, -rz);
 
   /* Project - no rotation being done */
-  pie_RotProj(&null, &srcS);
+  Transform::Project(&null, &srcS);
   Transform::Pop();
 
   vec.x = dest->x - g_player.p.x - terrainMidX * TILE_UNITS;
@@ -3184,7 +3175,7 @@ void draw3dLine(iVector *src, iVector *dest, uint32_t col)
   Transform::Translate(rx, 0, -rz);
 
   /* Project - no rotation being done */
-  pie_RotProj(&null, &destS);
+  Transform::Project(&null, &destS);
   Transform::Pop();
 
   iV_Line(srcS.x, srcS.y, destS.x, destS.y, col);
@@ -3199,9 +3190,6 @@ void calcScreenCoords(DROID *psDroid)
   int32_t cX, cY;
   uint32_t radius;
   POINT pt;
-
-  /* Ennsure correct context */
-  pie_SETUP_ROTATE_PROJECT;
 
   /* which IMD are we using? */
   iIMDShape *imd = psDroid->sDisplay.imd;
@@ -3218,7 +3206,7 @@ void calcScreenCoords(DROID *psDroid)
   radius = radius * pie_GetResScalingFactor() / 100;
 
   /* Pop matrices and get the screen corrdinates */
-  pie_ROTATE_PROJECT(centX, centY, centZ, cX, cY);
+  Transform::RotateProject(centX, centY, centZ, cX, cY);
 
   /* Deselect all the droids if we've released the drag box */
   if (dragBox3D.status == DRAG_RELEASED)
@@ -4111,8 +4099,8 @@ void testEffect2(uint32_t player)
         for (i = 0; i < numConnected; i++)
         {
           radius = 32 - i * 2;// around the spire
-          xDif = radius * SINd(val);
-          yDif = radius * COSd(val);
+          xDif = radius * Math::SinDeg(val);
+          yDif = radius * Math::CosDeg(val);
 
           pos.x = psStructure->x + static_cast<int32_t>(xDif);
           pos.z = psStructure->y + static_cast<int32_t>(yDif);
@@ -4146,8 +4134,8 @@ void testEffect2(uint32_t player)
             else
               val = lastSpinVal;
             radius = psStructure->sDisplay.imd->radius;
-            xDif = radius * SINd(val);
-            yDif = radius * COSd(val);
+            xDif = radius * Math::SinDeg(val);
+            yDif = radius * Math::CosDeg(val);
             pos.x = psStructure->x + static_cast<int32_t>(xDif);
             pos.z = psStructure->y + static_cast<int32_t>(yDif);
             pos.y = map_Height(pos.x, pos.z) + psStructure->sDisplay.imd->ymax;
@@ -4201,8 +4189,8 @@ void showSensorRange1(DROID *psDroid)
   int32_t val = angle / 10;
   uint32_t sensorRange = asSensorStats[psDroid->asBits[COMP_SENSOR].nStat].range;
   int32_t radius = sensorRange;
-  float xDif = radius * SINd(val);
-  float yDif = radius * COSd(val);
+  float xDif = radius * Math::SinDeg(val);
+  float yDif = radius * Math::CosDeg(val);
 
   pos.x = psDroid->x - static_cast<int32_t>(xDif);
   pos.z = psDroid->y - static_cast<int32_t>(yDif);
@@ -4232,8 +4220,8 @@ void showSensorRange2(BASE_OBJECT *psObj)
     }
 
     int32_t radius = sensorRange;
-    float xDif = radius * SINd(i);
-    float yDif = radius * COSd(i);
+    float xDif = radius * Math::SinDeg(i);
+    float yDif = radius * Math::CosDeg(i);
 
     pos.x = psObj->x - static_cast<int32_t>(xDif);
     pos.z = psObj->y - static_cast<int32_t>(yDif);
@@ -4379,7 +4367,7 @@ static void addConstructionLine(DROID *psDroid, STRUCTURE *psStructure)
   int32_t rx = g_player.p.x & TILE_UNITS - 1;
   int32_t rz = g_player.p.z & TILE_UNITS - 1;
   Transform::Translate(rx, 0, -rz);
-  uint32_t pt1Z = pie_RotProj(&null, &pt1);
+  uint32_t pt1Z = Transform::Project(&null, &pt1);
   Transform::Pop();
 
   uint32_t pointIndex = rand() % (psStructure->sDisplay.imd->npoints - 1);
@@ -4406,7 +4394,7 @@ static void addConstructionLine(DROID *psDroid, STRUCTURE *psStructure)
 
   rz = g_player.p.z & TILE_UNITS - 1;
   Transform::Translate(rx, 0, -rz);
-  uint32_t pt2Z = pie_RotProj(&null, &pt2);
+  uint32_t pt2Z = Transform::Project(&null, &pt2);
   Transform::Pop();
 
   pointIndex = rand() % (psStructure->sDisplay.imd->npoints - 1);
@@ -4426,7 +4414,7 @@ static void addConstructionLine(DROID *psDroid, STRUCTURE *psStructure)
   rx = g_player.p.x & TILE_UNITS - 1;
   rz = g_player.p.z & TILE_UNITS - 1;
   Transform::Translate(rx, 0, -rz);
-  uint32_t pt3Z = pie_RotProj(&null, &pt3);
+  uint32_t pt3Z = Transform::Project(&null, &pt3);
   Transform::Pop();
 
   // set the colour

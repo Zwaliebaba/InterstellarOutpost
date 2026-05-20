@@ -72,7 +72,7 @@ struct ZONEMAP_SAVEHEADER
 };
 
 /* Floating point type for the aaLine */
-// AAFLOAT's are interchangable with the FRACT type used in fractions.h
+// AAFLOAT's are interchangable with the FRACT type defined in MathCommon.h
 //
 // - I couldn't bring myself to rewrite John's execellent fixed/floating point code
 //

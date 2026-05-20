@@ -3,13 +3,15 @@
 #include "ivisdef.h"
 #include "pieTypes.h"
 
+#include <DirectXMath.h>
+
 struct ATPART
 {
   uint8_t status;
   uint8_t type;
   uint32_t size;
-  PIEVECTORF position;
-  PIEVECTORF velocity;
+  DirectX::XMFLOAT3 position;
+  DirectX::XMFLOAT3 velocity;
   iIMDShape* imd;
 };
 

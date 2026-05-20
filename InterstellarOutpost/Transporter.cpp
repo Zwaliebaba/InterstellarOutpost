@@ -1459,7 +1459,7 @@ int32_t bobTransporterHeight(void)
 
   angle = gameTime % 4320;
   val = angle / 12;
-  float sinVal = 10 * SINd(val);
+  float sinVal = 10 * Math::SinDeg(val);
 
   return static_cast<int32_t>(sinVal);
 }

@@ -275,7 +275,7 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
   fR = static_cast<FRACT_D>(atan2(dx, dy));
   if (fR < 0.0)
     fR += static_cast<FRACT_D>(2 * PI);
-  psObj->direction = static_cast<uint16_t>((RAD_TO_DEG(fR)));
+  psObj->direction = static_cast<uint16_t>(Math::RadToDeg(fR));
 
   /* get target distance */
   iRadSq = dx * dx + dy * dy + dz * dz;
@@ -287,7 +287,7 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
     fR = static_cast<FRACT_D>(atan2(dz, fR));
     if (fR < 0.0)
       fR += static_cast<FRACT_D>(2 * PI);
-    psObj->pitch = static_cast<int16_t>((RAD_TO_DEG(fR)));
+    psObj->pitch = static_cast<int16_t>(Math::RadToDeg(fR));
 
     /* set function pointer */
     psObj->pInFlightFunc = proj_InFlightDirectFunc;
@@ -307,8 +307,8 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
       /* set optimal pitch */
       psObj->pitch = PROJ_MAX_PITCH;
 
-      fS = trigSin(PROJ_MAX_PITCH);
-      fC = trigCos(PROJ_MAX_PITCH);
+      fS = Math::SinDeg(PROJ_MAX_PITCH);
+      fC = Math::CosDeg(PROJ_MAX_PITCH);
       fT = FRACTdiv_D(fS, fC);
       fS = ACC_GRAVITY * (MAKEFRACT_D(1) + FRACTmul_D(fT, fT));
       fS = FRACTdiv_D(fS, (2 * (FRACTmul_D(fR,fT) - MAKEFRACT_D(dz))));
@@ -330,13 +330,13 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
       /* make sure angle positive */
       if (fT < 0)
         fT += static_cast<FRACT_D>(2 * PI);
-      iPitchLow = MAKEINT_D(RAD_TO_DEG(fT));
+      iPitchLow = MAKEINT_D(Math::RadToDeg(static_cast<float>(fT)));
 
       fT = atan2(fR - fS, 2 * fA);
       /* make sure angle positive */
       if (fT < 0)
         fT += static_cast<FRACT_D>(2 * PI);
-      iPitchHigh = MAKEINT_D(RAD_TO_DEG(fT));
+      iPitchHigh = MAKEINT_D(Math::RadToDeg(static_cast<float>(fT)));
       /* swap pitches if wrong way round */
       if (iPitchLow > iPitchHigh)
       {
@@ -361,8 +361,8 @@ bool proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, int32_t player
         ((STRUCTURE*)psAttacker)->turretPitch = psObj->pitch;
     }
 
-    psObj->vXY = MAKEINT_D(iVel * trigCos(psObj->pitch));
-    psObj->vZ = MAKEINT_D(iVel * trigSin(psObj->pitch));
+    psObj->vXY = MAKEINT_D(iVel * Math::CosDeg(psObj->pitch));
+    psObj->vZ = MAKEINT_D(iVel * Math::SinDeg(psObj->pitch));
 
     /* set function pointer */
     psObj->pInFlightFunc = proj_InFlightIndirectFunc;
@@ -564,7 +564,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
 
 
   fVVert = MAKEFRACT(psObj->vZ - (iTime*ACC_GRAVITY/GAME_TICKS_PER_SEC));
-  psObj->pitch = static_cast<int16_t>((RAD_TO_DEG(atan2(fVVert, psObj->vXY))));
+  psObj->pitch = static_cast<int16_t>(Math::RadToDeg(static_cast<float>(atan2(fVVert, psObj->vXY))));
 
   if (psStats->weaponSubClass == WSC_FLAME)
   {

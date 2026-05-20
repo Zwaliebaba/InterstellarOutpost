@@ -15,8 +15,8 @@
 #include "Formation.h"
 #include "FormationDef.h"
 #include "FPath.h"
-#include "fractions.h"
 #include "Geometry.h"
+#include "MathCommon.h"
 #include "GTime.h"
 #include "Map.h"
 #include "MapGrid.h"
@@ -212,7 +212,7 @@ static FRACT vectorToAngle(FRACT vx, FRACT vy);
 
 /* Calculate the angle between two normalised vectors */
 #define VECTOR_ANGLE(vx1,vy1, vx2,vy2) \
-	trigInvCos(FRACTmul(vx1, vx2) + FRACTmul(vy1,vy2))
+	Math::AcosDeg(FRACTmul(vx1, vx2) + FRACTmul(vy1,vy2))
 
 // Abbreviate some of the FRACT defines
 #define MKF(x)		MAKEFRACT(x)
@@ -699,8 +699,8 @@ static FRACT vectorToAngle(FRACT vx, FRACT vy)
 /* Turn an angle into a vector */
 static void angleToVector(int32_t angle, FRACT* pX, FRACT* pY)
 {
-  *pX = trigSin(angle);
-  *pY = trigCos(angle);
+  *pX = Math::SinDeg(angle);
+  *pY = Math::CosDeg(angle);
 }
 
 /* Calculate the change in direction given a target angle and turn rate */
@@ -2282,7 +2282,7 @@ FRACT moveCalcPerpSpeed(DROID* psDroid, int32_t iDroidDir, int32_t iSkidDecel)
   FRACT perpSpeed;
 
   adiff = labs(iDroidDir - psDroid->sMove.dir);
-  perpSpeed = Fmul(psDroid->sMove.speed, trigSin(adiff));
+  perpSpeed = Fmul(psDroid->sMove.speed, Math::SinDeg(adiff));
 
   // decelerate the perpendicular speed
   perpSpeed -= (iSkidDecel * baseSpeed);
@@ -2311,7 +2311,7 @@ void moveCombineNormalAndPerpSpeeds(DROID* psDroid, FRACT fNormalSpeed, FRACT fP
   finalSpeed = fSQRT(Fmul(fNormalSpeed,fNormalSpeed) + Fmul(fPerpSpeed,fPerpSpeed));
 
   // calculate the angle between the droid facing and movement direction
-  finalDir = MAKEINT(trigInvCos(Fdiv(fNormalSpeed,finalSpeed)));
+  finalDir = MAKEINT(Math::AcosDeg(Fdiv(fNormalSpeed,finalSpeed)));
 
   // choose the finalDir on the same side as the old movement direction
   adiff = labs(iDroidDir - psDroid->sMove.dir);
@@ -2350,7 +2350,7 @@ FRACT moveCalcNormalSpeed(DROID* psDroid, FRACT fSpeed, int32_t iDroidDir, int32
   FRACT normalSpeed;
 
   adiff = labs(iDroidDir - psDroid->sMove.dir);
-  normalSpeed = Fmul(psDroid->sMove.speed, trigCos(adiff));
+  normalSpeed = Fmul(psDroid->sMove.speed, Math::CosDeg(adiff));
 
   if (normalSpeed < fSpeed)
   {
@@ -2376,8 +2376,8 @@ void moveGetDroidPosDiffs(DROID* psDroid, FRACT* pDX, FRACT* pDY)
 
   move = Fmul(psDroid->sMove.speed, baseSpeed);
 
-  *pDX = Fmul(move, trigSin(psDroid->sMove.dir));
-  *pDY = Fmul(move, trigCos(psDroid->sMove.dir));
+  *pDX = Fmul(move, Math::SinDeg(psDroid->sMove.dir));
+  *pDY = Fmul(move, Math::CosDeg(psDroid->sMove.dir));
 }
 
 // see if the droid is close to the final way point

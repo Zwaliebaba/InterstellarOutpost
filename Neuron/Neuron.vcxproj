@@ -116,7 +116,6 @@
     <ClCompile Include="Tip.cpp" />
     <ClCompile Include="Track.cpp" />
     <ClCompile Include="Transform.cpp" />
-    <ClCompile Include="Trig.cpp" />
     <ClCompile Include="WAVFileReader.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
@@ -168,7 +167,6 @@
     <ClInclude Include="fbf.h" />
     <ClInclude Include="FileSys.h" />
     <ClInclude Include="Form.h" />
-    <ClInclude Include="fractions.h" />
     <ClInclude Include="Frame.h" />
     <ClInclude Include="FrameInt.h" />
     <ClInclude Include="FrameResource.h" />
@@ -239,7 +237,6 @@
     <ClInclude Include="Track.h" />
     <ClInclude Include="Tracklib.h" />
     <ClInclude Include="Transform.h" />
-    <ClInclude Include="Trig.h" />
     <ClInclude Include="VertexTypes.h" />
     <ClInclude Include="vid.h" />
     <ClInclude Include="WAVFileReader.h">
