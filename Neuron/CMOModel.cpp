@@ -236,6 +236,14 @@ std::unique_ptr<CMO::Model> CMO::Model::Load(const std::wstring& path)
       }
     }
 
+    // Connectors (always present, count may be 0). Sits last in the
+    // per-mesh section: after extents for unskinned meshes, after bones
+    // and clips for skinned ones.
+    const uint32_t connectorCount = r.Read<uint32_t>();
+    if (!r.Ok() || connectorCount > kCountLimit)
+      return nullptr;
+    r.ReadArray(mesh.connectors, connectorCount);
+
     if (!r.Ok())
       return nullptr;
   }

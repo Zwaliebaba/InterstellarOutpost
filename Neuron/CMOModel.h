@@ -58,8 +58,9 @@ namespace CMO
     std::vector<std::vector<SkinningVertex>> skinningBuffers;
     MeshExtents                              extents = {};
     bool                                     skinned = false;
-    std::vector<ModelBone>                   bones; // skinned meshes only
-    std::vector<AnimationClip>               clips; // skinned meshes only
+    std::vector<ModelBone>                   bones;      // skinned meshes only
+    std::vector<AnimationClip>               clips;      // skinned meshes only
+    std::vector<Connector>                   connectors; // PIE-style attachment points; ordered by original PIE index
   };
 
   // A parsed .cmo asset (CPU side).

@@ -86,6 +86,17 @@ namespace CMO
     DirectX::XMFLOAT4X4 transform;
   };
 
+  // Named attachment point carried over from the PIE format. Game code uses
+  // connectors as weapon mounts, exhaust/muzzle positions, repair-arm tips,
+  // factory delivery points -- anywhere an offset relative to the mesh
+  // origin needs to be queried by index. Connectors keep PIE's coordinate
+  // convention (no axis flip), so the values match the iVector slots in
+  // iIMDShape::connectors when the loader populates them.
+  struct Connector
+  {
+    DirectX::XMFLOAT3 position;
+  };
+
   static_assert(sizeof(Material) == 132, "CMO Material layout mismatch");
   static_assert(sizeof(SubMesh) == 20, "CMO SubMesh layout mismatch");
   static_assert(sizeof(Vertex) == 52, "CMO Vertex layout mismatch");
@@ -93,4 +104,5 @@ namespace CMO
   static_assert(sizeof(MeshExtents) == 40, "CMO MeshExtents layout mismatch");
   static_assert(sizeof(Bone) == 196, "CMO Bone layout mismatch");
   static_assert(sizeof(Keyframe) == 72, "CMO Keyframe layout mismatch");
+  static_assert(sizeof(Connector) == 12, "CMO Connector layout mismatch");
 }
