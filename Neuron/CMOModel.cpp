@@ -5,6 +5,7 @@
 #include "CMOModel.h"
 #include "FileSys.h"
 
+#include <algorithm>
 #include <cstring>
 
 namespace
@@ -240,4 +241,108 @@ std::unique_ptr<CMO::Model> CMO::Model::Load(const std::wstring& path)
   }
 
   return model;
+}
+
+namespace
+{
+  // Component-wise lerp of two 4x4 transforms. Rotation isn't truly linear in
+  // matrix form, but with reasonably-spaced keyframes the artefacts are small
+  // and this matches what the VS CMO content pipeline does at runtime.
+  DirectX::XMFLOAT4X4 LerpMatrix(const DirectX::XMFLOAT4X4& a, const DirectX::XMFLOAT4X4& b, float t)
+  {
+    DirectX::XMFLOAT4X4 out;
+    const float* pa = &a.m[0][0];
+    const float* pb = &b.m[0][0];
+    float* po = &out.m[0][0];
+    const float u = 1.0f - t;
+    for (int i = 0; i < 16; ++i)
+      po[i] = pa[i] * u + pb[i] * t;
+    return out;
+  }
+}
+
+CMO::BonePalette CMO::EvaluateBindPose(const ModelMesh& mesh)
+{
+  if (mesh.bones.empty())
+    return {};
+  DirectX::XMFLOAT4X4 identity;
+  DirectX::XMStoreFloat4x4(&identity, DirectX::XMMatrixIdentity());
+  return BonePalette(mesh.bones.size(), identity);
+}
+
+CMO::BonePalette CMO::EvaluateClip(const ModelMesh& mesh, const std::wstring& clipName, float time)
+{
+  if (mesh.bones.empty())
+    return {};
+
+  const AnimationClip* clip = nullptr;
+  for (const AnimationClip& c : mesh.clips)
+  {
+    if (c.name == clipName)
+    {
+      clip = &c;
+      break;
+    }
+  }
+  if (clip == nullptr)
+    return EvaluateBindPose(mesh);
+
+  const float t = std::clamp(time, clip->startTime, clip->endTime);
+  const size_t nBones = mesh.bones.size();
+
+  // Start each bone at its rest local transform; override with bracketing
+  // keyframes interpolated at time t.
+  std::vector<DirectX::XMFLOAT4X4> localTransforms(nBones);
+  for (size_t i = 0; i < nBones; ++i)
+    localTransforms[i] = mesh.bones[i].data.localTransform;
+
+  for (size_t b = 0; b < nBones; ++b)
+  {
+    const Keyframe* prev = nullptr;
+    const Keyframe* next = nullptr;
+    for (const Keyframe& kf : clip->keyframes)
+    {
+      if (kf.boneIndex != b)
+        continue;
+      if (kf.time <= t && (prev == nullptr || kf.time > prev->time))
+        prev = &kf;
+      if (kf.time >= t && (next == nullptr || kf.time < next->time))
+        next = &kf;
+    }
+    if (prev != nullptr && next != nullptr && prev != next)
+    {
+      const float dt = next->time - prev->time;
+      const float frac = dt > 0.0f ? (t - prev->time) / dt : 0.0f;
+      localTransforms[b] = LerpMatrix(prev->transform, next->transform, frac);
+    }
+    else if (prev != nullptr)
+      localTransforms[b] = prev->transform;
+    else if (next != nullptr)
+      localTransforms[b] = next->transform;
+  }
+
+  // Hierarchy walk: world[i] = local[i] * world[parent[i]]. Bones are stored
+  // parent-before-child by the CMO content pipeline; a bone whose parent
+  // index points past it is treated as a root.
+  std::vector<DirectX::XMMATRIX> worldTransforms(nBones);
+  for (size_t i = 0; i < nBones; ++i)
+  {
+    const DirectX::XMMATRIX local = DirectX::XMLoadFloat4x4(&localTransforms[i]);
+    const int32_t parent = mesh.bones[i].data.parentIndex;
+    if (parent >= 0 && static_cast<size_t>(parent) < i)
+      worldTransforms[i] = DirectX::XMMatrixMultiply(local, worldTransforms[parent]);
+    else
+      worldTransforms[i] = local;
+  }
+
+  // Skin matrix: invBindPos[i] * currentWorld[i]. A bind-pose vertex
+  // transformed by this lands at its animated position.
+  BonePalette palette(nBones);
+  for (size_t i = 0; i < nBones; ++i)
+  {
+    const DirectX::XMMATRIX invBind = DirectX::XMLoadFloat4x4(&mesh.bones[i].data.invBindPos);
+    const DirectX::XMMATRIX skin = DirectX::XMMatrixMultiply(invBind, worldTransforms[i]);
+    DirectX::XMStoreFloat4x4(&palette[i], skin);
+  }
+  return palette;
 }

@@ -27,6 +27,7 @@ struct VSInput
     float3 pos    : POSITION;
     float3 normal : NORMAL;
     float4 color  : COLOR0;
+    float2 uv     : TEXCOORD0;
 };
 
 struct VSOutput
@@ -34,6 +35,7 @@ struct VSOutput
     float4 pos    : SV_Position;
     float3 normal : NORMAL;  // world space
     float4 color  : COLOR0;
+    float2 uv     : TEXCOORD0;
 };
 
 VSOutput main(VSInput input)
@@ -44,5 +46,6 @@ VSOutput main(VSInput input)
     output.pos      = mul(worldPos, ViewProj);
     output.normal   = mul(input.normal, (float3x3)World);
     output.color    = input.color;
+    output.uv       = input.uv;
     return output;
 }

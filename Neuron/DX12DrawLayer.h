@@ -13,6 +13,8 @@
  * and Core::Present().
  */
 
+#include <d3d12.h>
+
 #include <cstdint>
 #include <string>
 
@@ -125,6 +127,13 @@ namespace DX12DrawLayer
    * out-of-range index.
    */
   bool GetTextureSize(int textureIndex, uint32_t& width, uint32_t& height);
+
+  /*
+   * The shader-visible SRV for a texture in the shared registry, suitable for
+   * binding via SetGraphicsRootDescriptorTable. Returns the default-texture
+   * SRV for an out-of-range index, so callers can fall through safely.
+   */
+  D3D12_GPU_DESCRIPTOR_HANDLE GetTextureSRV(int textureIndex);
 
   /*
    * Draw a sub-image: the texel rectangle (srcX,srcY,srcWidth,srcHeight) of
