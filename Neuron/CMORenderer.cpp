@@ -463,13 +463,18 @@ std::unique_ptr<CMO::GpuModel> CMO::GpuModel::Create(const std::wstring& path)
       draw.matAmbient = mat.ambient;
       draw.matEmissive = mat.emissive;
 
-      // Resolve the diffuse texture through the shared registry. An empty
-      // name or a failed load leaves diffuseTexture at the default white
-      // texture (kDefaultTexture == 0), so the lit colour passes through.
+      // Resolve the diffuse texture through the shared registry. CMO
+      // materials store a bare filename (e.g. "page-16-droid drives.dds");
+      // the runtime layout puts texture pages under Assets\TexPages\, so we
+      // prefix before handing the path to LoadTexture (which goes through
+      // FileSys and prepends the Assets root). An empty name or a failed
+      // load leaves diffuseTexture at the default white texture
+      // (kDefaultTexture == 0), so the lit colour passes through.
       draw.diffuseTexture = DX12DrawLayer::kDefaultTexture;
       if (!mat.diffuseTexture.empty())
       {
-        const int loaded = DX12DrawLayer::LoadTexture(mat.diffuseTexture);
+        const std::wstring texPath = L"TexPages\\" + mat.diffuseTexture;
+        const int loaded = DX12DrawLayer::LoadTexture(texPath);
         if (loaded >= 0)
           draw.diffuseTexture = loaded;
       }
