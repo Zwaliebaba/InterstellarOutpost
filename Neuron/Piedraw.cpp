@@ -75,16 +75,54 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
   //   - Button draws (pie_BUTTON): the UI sets its own off-centre projection
   //     via the geometric offset, and the stack is the full model->view, so
   //     use the stack directly as world and that button projection.
-  // pie_ADDITIVE / pie_TRANSLUCENT select the matching blend PSO.
-  // frame/team/col/spec are still ignored (per-object brightness/team-colour
-  // are follow-ups).
+  // pie_ADDITIVE / pie_TRANSLUCENT select the matching blend PSO and, for the
+  // FX they back, an unlit tint reproducing the legacy per-object colour*alpha
+  // (smoke/flash/glow fade). Opaque world draws keep the CMO directional
+  // lighting (white tint). team/frame are still ignored.
   if (shape != nullptr && shape->pCmoModel != nullptr)
   {
+    // Legacy "transparent building" guard: a translucent draw with a high fog
+    // value collapses to opaque.
+    if ((pieFlag & pie_TRANSLUCENT) && (pieFlagData > 220))
+    {
+      pieFlag = 0;
+      pieFlagData = 0;
+    }
+
     CMO::CmoBlend blend = CMO::CmoBlend::Opaque;
     if (pieFlag & pie_ADDITIVE)
       blend = CMO::CmoBlend::Additive;
     else if (pieFlag & pie_TRANSLUCENT)
       blend = CMO::CmoBlend::Alpha;
+
+    // Per-object tint. Opaque world draws stay white (lit by the CMO light);
+    // blended FX reproduce the legacy fixed-function colour/alpha so they fade
+    // and tint as before.
+    DirectX::XMFLOAT4 tint{1.0f, 1.0f, 1.0f, 1.0f};
+    if (blend != CMO::CmoBlend::Opaque)
+    {
+      PIELIGHT colour, specular;
+      if (col <= MAX_UB_LIGHT)
+      {
+        colour.byte.a = 255;
+        colour.byte.r = colour.byte.g = colour.byte.b = static_cast<uint8_t>(col);
+      }
+      else
+        colour.argb = col;
+      specular.argb = spec;
+
+      const uint8_t a = pie_ByteScale(static_cast<uint8_t>(255 - specular.byte.a),
+                                      static_cast<uint8_t>(pieFlagData));
+      if (blend == CMO::CmoBlend::Additive)
+      {
+        colour.byte.r = pie_ByteScale(a, colour.byte.r);
+        colour.byte.g = pie_ByteScale(a, colour.byte.g);
+        colour.byte.b = pie_ByteScale(a, colour.byte.b);
+      }
+      colour.byte.a = a;
+      tint = {colour.byte.r / 255.0f, colour.byte.g / 255.0f,
+              colour.byte.b / 255.0f, colour.byte.a / 255.0f};
+    }
 
     const DirectX::XMMATRIX modelView = DirectX::XMLoadFloat4x4(&Transform::GetMatrixF());
     auto* cmdList = Neuron::Graphics::Core::GetCommandList();
@@ -107,14 +145,14 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
       // visible front reads bright, close to the old flat-shaded button look.
       const CMO::Light buttonLight{{-0.2f, -0.3f, 0.9f}, {1.0f, 1.0f, 1.0f}, {0.45f, 0.45f, 0.45f}};
       shape->pCmoModel->RenderWithViewProj(cmdList, modelView, DirectX::XMLoadFloat4x4(&projF),
-                                           buttonLight, blend);
+                                           buttonLight, blend, tint);
     }
     else
     {
       const DirectX::XMMATRIX view = GetWorldCamera().View();
       const DirectX::XMMATRIX world = DirectX::XMMatrixMultiply(modelView, DirectX::XMMatrixInverse(nullptr, view));
       shape->pCmoModel->RenderWithViewProj(cmdList, world, GetWorldCamera().ViewProjection(),
-                                           CMO::Light{}, blend);
+                                           CMO::Light{}, blend, tint);
     }
     return;
   }

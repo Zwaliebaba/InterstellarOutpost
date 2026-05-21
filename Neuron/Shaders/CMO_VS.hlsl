@@ -20,6 +20,8 @@ cbuffer CMOConstants : register(b0)
     float4 MatDiffuse;
     float4 MatAmbient;
     float4 MatEmissive;
+    float4 Tint;                  // per-object colour * alpha
+    float4 RenderFlags;           // x: unlit, y: alpha-test
 };
 
 struct VSInput
