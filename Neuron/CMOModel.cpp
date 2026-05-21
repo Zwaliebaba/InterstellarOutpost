@@ -249,6 +249,9 @@ std::unique_ptr<CMO::Model> CMO::Model::Load(const std::wstring& path)
     mesh.numFrames = r.Read<uint32_t>();
     mesh.animInterval = r.Read<uint32_t>();
 
+    // PIE-style integer bounds trailer (selection/collision/visibility).
+    mesh.imdBounds = r.Read<IMDBounds>();
+
     if (!r.Ok())
       return nullptr;
   }

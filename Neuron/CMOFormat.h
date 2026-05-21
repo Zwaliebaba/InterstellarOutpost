@@ -97,6 +97,22 @@ namespace CMO
     DirectX::XMFLOAT3 position;
   };
 
+  // PIE-style integer bounds, precomputed by gltf2cmo with the same algorithm
+  // as Neuron/Imdload.cpp iV_IMDComputeBounds, so an iIMDShape built from a
+  // CMO gets byte-identical selection/collision/visibility metadata without
+  // recomputing at load. MeshExtents (above) carries a float AABB + an
+  // AABB-centred sphere for the renderer; this carries the four distinct PIE
+  // radii and the tight "bouncing-bubble" sphere the game logic expects.
+  struct IMDBounds
+  {
+    int32_t xmin, xmax, ymin, ymax, zmin, zmax; // axis-aligned bounding box
+    int32_t radius;     // max box half-extent
+    int32_t sradius;    // box diagonal
+    int32_t visRadius;  // horizontal extent within the droid-visibility height window
+    int32_t oradius;    // tight bounding-sphere radius
+    int32_t ocenX, ocenY, ocenZ; // tight bounding-sphere centre
+  };
+
   static_assert(sizeof(Material) == 132, "CMO Material layout mismatch");
   static_assert(sizeof(SubMesh) == 20, "CMO SubMesh layout mismatch");
   static_assert(sizeof(Vertex) == 52, "CMO Vertex layout mismatch");
@@ -105,4 +121,5 @@ namespace CMO
   static_assert(sizeof(Bone) == 196, "CMO Bone layout mismatch");
   static_assert(sizeof(Keyframe) == 72, "CMO Keyframe layout mismatch");
   static_assert(sizeof(Connector) == 12, "CMO Connector layout mismatch");
+  static_assert(sizeof(IMDBounds) == 52, "CMO IMDBounds layout mismatch");
 }
