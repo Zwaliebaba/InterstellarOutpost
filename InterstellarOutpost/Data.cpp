@@ -1036,21 +1036,6 @@ static bool dataAudioCfgLoad(const char* pBuffer, uint32_t size, void** ppData)
   return true;
 }
 
-// The legacy frame-swap animation system has been removed. The ANI/ANIMCFG
-// resource types are kept as no-ops so existing WRF entries still load
-// (rather than touching every .wrf); the anim data itself is simply ignored.
-static bool dataAnimLoad(const char* /*pBuffer*/, uint32_t /*size*/, void** ppData)
-{
-  *ppData = nullptr;
-  return true;
-}
-
-static bool dataAnimCfgLoad(const char* /*pBuffer*/, uint32_t /*size*/, void** ppData)
-{
-  *ppData = nullptr;
-  return true;
-}
-
 /* Load a string resource file */
 static bool dataStrResLoad(const char* pBuffer, uint32_t size, void** ppData)
 {
@@ -1199,8 +1184,6 @@ static RES_TYPE_MIN ResourceTypes[] = {
   {"TERTILES", dataTERTILESLoad, dataTERTILESRelease},
   {"AUDIOCFG", dataAudioCfgLoad, nullptr},
   {"WAV", dataAudioLoad, dataAudioRelease},
-  {"ANI", dataAnimLoad, nullptr},
-  {"ANIMCFG", dataAnimCfgLoad, nullptr},
   {"IMG", dataIMGLoad, dataIMGRelease},
   {"TEXPAGE", bufferTexPageLoad, dataTexPageRelease},
   {"IMD", dataIMDBufferLoad, (RES_FREE)iV_IMDRelease},

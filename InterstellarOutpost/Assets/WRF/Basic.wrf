@@ -83,42 +83,18 @@ file		IMD		"mitrnshd.pie"
 file		IMD		"mirnum1.pie"
 
 directory	"structs"
-file		IMD		"blderik.pie"
 
 directory	"components\bodies"
-file		IMD		"runanim.pie"
-file		IMD		"runflame.pie"
-file		IMD		"flamfall.pie"
-file		IMD		"fireknee.pie"
-file		IMD		"walkanim.pie"
 
 // no ani
 file		IMD		"cybdpstd.pie"
 file		IMD		"cybdpair.pie"
 
-// ani
-file		IMD		"cybdpjmp.pie"
-file		IMD		"cybdplnd.pie"
-file		IMD		"cybdprun.pie"
 
 // no ani
 file		IMD		"cybd_std.pie"
 
-// ani
-file		IMD		"cybd_run.pie"
 
-directory	"anims"
-file		ANI			"runanim.json"
-file		ANI			"runflame.json"
-file		ANI			"flamfall.json"
-file		ANI			"fireknee.json"
-file		ANI			"walkanim.json"
-file		ANI			"blderik.json"
-file		ANI			"cybd_run.json"
-file		ANI			"cybdpjmp.json"
-file		ANI			"cybdplnd.json"
-file		ANI			"cybdprun.json"
 
-file		ANIMCFG		"anim.json"
 
 
