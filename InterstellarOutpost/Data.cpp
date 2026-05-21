@@ -634,8 +634,19 @@ static iIMDShape* buildIMDShapeFromCMO(const CMO::Model& model, CMO::GpuModel* g
       return nullptr;
     }
     std::memcpy(s->points, pts.data(), sizeof(iVector) * pts.size());
-    iV_IMDComputeBounds(s);
   }
+
+  // Bounds come precomputed in the CMO (gltf2cmo runs the same algorithm as
+  // iV_IMDComputeBounds), so no load-time recompute is needed.
+  const CMO::IMDBounds b = meshes.empty() ? CMO::IMDBounds{} : meshes[0].imdBounds;
+  s->xmin = b.xmin; s->xmax = b.xmax;
+  s->ymin = b.ymin; s->ymax = b.ymax;
+  s->zmin = b.zmin; s->zmax = b.zmax;
+  s->radius = b.radius;
+  s->sradius = b.sradius;
+  s->visRadius = b.visRadius;
+  s->oradius = b.oradius;
+  s->ocen = {b.ocenX, b.ocenY, b.ocenZ};
 
   if (!meshes.empty() && !meshes[0].connectors.empty())
   {
