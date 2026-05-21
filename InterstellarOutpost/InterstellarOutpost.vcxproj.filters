@@ -399,36 +399,6 @@
     <None Include="Assets\keymap.map">
       <Filter>Assets</Filter>
     </None>
-    <None Include="Assets\Anims\anim.json">
-      <Filter>Assets\Anims</Filter>
-    </None>
-    <None Include="Assets\Anims\cybd_run.json">
-      <Filter>Assets\Anims</Filter>
-    </None>
-    <None Include="Assets\Anims\cybdpjmp.json">
-      <Filter>Assets\Anims</Filter>
-    </None>
-    <None Include="Assets\Anims\cybdplnd.json">
-      <Filter>Assets\Anims</Filter>
-    </None>
-    <None Include="Assets\Anims\cybdprun.json">
-      <Filter>Assets\Anims</Filter>
-    </None>
-    <None Include="Assets\Anims\FireKnee.json">
-      <Filter>Assets\Anims</Filter>
-    </None>
-    <None Include="Assets\Anims\FlamFall.json">
-      <Filter>Assets\Anims</Filter>
-    </None>
-    <None Include="Assets\Anims\RunAnim.json">
-      <Filter>Assets\Anims</Filter>
-    </None>
-    <None Include="Assets\Anims\RunFlame.json">
-      <Filter>Assets\Anims</Filter>
-    </None>
-    <None Include="Assets\Anims\walkanim.json">
-      <Filter>Assets\Anims</Filter>
-    </None>
     <None Include="Assets\Audio\audio.json">
       <Filter>Assets\Audio</Filter>
     </None>
@@ -1069,9 +1039,6 @@
       <Filter>Assets\Structs</Filter>
     </None>
     <None Include="Assets\Structs\BLCFACT1.PIE">
-      <Filter>Assets\Structs</Filter>
-    </None>
-    <None Include="Assets\Structs\BLDerik.PIE">
       <Filter>Assets\Structs</Filter>
     </None>
     <None Include="Assets\Structs\Bldrdcm0.PIE">
@@ -2094,22 +2061,10 @@
     <None Include="Assets\WRF\Tutorial\NewTut\TTypes.ttp">
       <Filter>Assets\WRF\Tutorial\NewTut</Filter>
     </None>
-    <None Include="Assets\Components\Bodies\cybd_run.pie">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
     <None Include="Assets\Components\Bodies\cybd_std.pie">
       <Filter>Assets\Components\Bodies</Filter>
     </None>
     <None Include="Assets\Components\Bodies\cybdpair.pie">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\cybdpjmp.pie">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\cybdplnd.pie">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\cybdprun.pie">
       <Filter>Assets\Components\Bodies</Filter>
     </None>
     <None Include="Assets\Components\Bodies\cybdpstd.pie">
@@ -2178,22 +2133,7 @@
     <None Include="Assets\Components\Bodies\extrike.PIE">
       <Filter>Assets\Components\Bodies</Filter>
     </None>
-    <None Include="Assets\Components\Bodies\FireKnee.pie">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\FlamFall.pie">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
     <None Include="Assets\Components\Bodies\Mibnkbod.pie">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\RunAnim.pie">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\RunFlame.pie">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\walkanim.pie">
       <Filter>Assets\Components\Bodies</Filter>
     </None>
     <None Include="Assets\Components\Prop\Mibnkdrl.pie">
@@ -3732,9 +3672,6 @@
     <None Include="Assets\Multiplay\Script\skirmishAI7.vlo">
       <Filter>Assets\Multiplay\Script</Filter>
     </None>
-    <None Include="Assets\Anims\BLDerik.json">
-      <Filter>Assets\Anims</Filter>
-    </None>
     <None Include="Assets\Messages\Strings\Cam1Strings.json">
       <Filter>Assets\Messages\Strings</Filter>
     </None>
@@ -3838,9 +3775,6 @@
       <Filter>Assets\Structs</Filter>
     </None>
     <None Include="Assets\Structs\BLCFACT1.cmo">
-      <Filter>Assets\Structs</Filter>
-    </None>
-    <None Include="Assets\Structs\BLDerik.cmo">
       <Filter>Assets\Structs</Filter>
     </None>
     <None Include="Assets\Structs\Bldrdcm0.cmo">
@@ -4014,22 +3948,10 @@
     <None Include="Assets\Structs\miuptrim.cmo">
       <Filter>Assets\Structs</Filter>
     </None>
-    <None Include="Assets\Components\Bodies\cybd_run.cmo">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
     <None Include="Assets\Components\Bodies\cybd_std.cmo">
       <Filter>Assets\Components\Bodies</Filter>
     </None>
     <None Include="Assets\Components\Bodies\cybdpair.cmo">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\cybdpjmp.cmo">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\cybdplnd.cmo">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\cybdprun.cmo">
       <Filter>Assets\Components\Bodies</Filter>
     </None>
     <None Include="Assets\Components\Bodies\cybdpstd.cmo">
@@ -4098,22 +4020,7 @@
     <None Include="Assets\Components\Bodies\extrike.cmo">
       <Filter>Assets\Components\Bodies</Filter>
     </None>
-    <None Include="Assets\Components\Bodies\FireKnee.cmo">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\FlamFall.cmo">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
     <None Include="Assets\Components\Bodies\Mibnkbod.cmo">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\RunAnim.cmo">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\RunFlame.cmo">
-      <Filter>Assets\Components\Bodies</Filter>
-    </None>
-    <None Include="Assets\Components\Bodies\walkanim.cmo">
       <Filter>Assets\Components\Bodies</Filter>
     </None>
     <None Include="Assets\Components\Prop\Mibnkdrl.cmo">

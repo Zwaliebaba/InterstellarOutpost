@@ -21,29 +21,19 @@ file		IMD		"tBmjetfx.PIE"
 file		IMD		"tChjetfx.PIE"
 
 directory "components\bodies"
-file		IMD		"runanim.pie"
-file		IMD		"runflame.pie"
-file		IMD		"flamfall.pie"
-file		IMD		"fireknee.pie"
-file		IMD		"walkanim.pie"
 // no ani
 file		IMD		"cybdpstd.pie"
 file		IMD		"cybdpair.pie"
 
 // ani
-file		IMD		"cybdpjmp.pie"
-file		IMD		"cybdplnd.pie"
-file		IMD		"cybdprun.pie"
 
 // no ani
 file		IMD		"cybd_std.pie"
 
 // ani
-file		IMD		"cybd_run.pie"
 
 
 directory	"structs"
-file		IMD		"blderik.pie"
 
 directory 	"stats"
 file 		SWEAPON		"Weapons.txt"
