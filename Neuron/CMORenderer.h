@@ -38,6 +38,10 @@ namespace CMO
     DirectX::XMFLOAT3 ambient = {0.25f, 0.25f, 0.25f};
   };
 
+  // Blend mode for a draw. Opaque is the default world path; Additive/Alpha
+  // back the pie_ADDITIVE / pie_TRANSLUCENT legacy draw flags.
+  enum class CmoBlend { Opaque, Additive, Alpha };
+
   // A CMO mesh with GPU-resident vertex/index buffers, ready to draw.
   class GpuModel
   {
@@ -69,6 +73,13 @@ namespace CMO
     // world-space normal, then proceeds like the Render overloads above.
     void RenderModelView(ID3D12GraphicsCommandList* cmdList, DirectX::FXMMATRIX modelView) const;
     void RenderModelView(ID3D12GraphicsCommandList* cmdList, DirectX::FXMMATRIX modelView, const Light& light) const;
+
+    // General (unskinned) draw with caller-supplied per-object `world`, camera
+    // `viewProj` and blend mode. Backs the UI button path (its own projection,
+    // Transform stack used directly as `world`) and the pie_ADDITIVE /
+    // pie_TRANSLUCENT world draws. Skinned submeshes are skipped on this path.
+    void RenderWithViewProj(ID3D12GraphicsCommandList* cmdList, DirectX::FXMMATRIX world,
+                            DirectX::FXMMATRIX viewProj, const Light& light, CmoBlend blend) const;
 
   private:
     GpuModel();

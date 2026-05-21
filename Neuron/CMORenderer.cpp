@@ -92,6 +92,8 @@ namespace
 
   std::unique_ptr<RootSignature> g_rootSig;
   std::unique_ptr<GraphicsPSO>   g_pso;
+  std::unique_ptr<GraphicsPSO>   g_psoAdditive; // pie_ADDITIVE world draws
+  std::unique_ptr<GraphicsPSO>   g_psoAlpha;    // pie_TRANSLUCENT world draws
   FrameRing                      g_rings[kMaxFrames];
   std::unique_ptr<RootSignature> g_skinnedRootSig;
   std::unique_ptr<GraphicsPSO>   g_skinnedPso;
@@ -131,6 +133,21 @@ namespace
     g_pso->SetPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE);
     g_pso->SetRenderTargetFormat(Core::GetBackBufferFormat(), Core::GetDepthBufferFormat());
     g_pso->Finalize();
+
+    // Blended variants for pie_ADDITIVE / pie_TRANSLUCENT draws. Same pipeline
+    // as the opaque PSO but with a blend state and depth-write disabled (test
+    // only) so transparent geometry doesn't occlude itself or what's behind.
+    g_psoAdditive = std::make_unique<GraphicsPSO>(L"CMO Additive PSO");
+    *g_psoAdditive = *g_pso;
+    g_psoAdditive->SetBlendState(BlendAdditive);
+    g_psoAdditive->SetDepthStencilState(DepthStateReadOnly);
+    g_psoAdditive->Finalize();
+
+    g_psoAlpha = std::make_unique<GraphicsPSO>(L"CMO Alpha PSO");
+    *g_psoAlpha = *g_pso;
+    g_psoAlpha->SetBlendState(BlendTraditional);
+    g_psoAlpha->SetDepthStencilState(DepthStateReadOnly);
+    g_psoAlpha->Finalize();
   }
 
   void CreateConstantRings()
@@ -634,6 +651,61 @@ void CMO::GpuModel::RenderModelView(ID3D12GraphicsCommandList* cmdList, FXMMATRI
   RenderModelView(cmdList, modelView, Light{});
 }
 
+void CMO::GpuModel::RenderWithViewProj(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world,
+                                       FXMMATRIX viewProj, const Light& light, CmoBlend blend) const
+{
+  if (cmdList == nullptr || !EnsureInitialized() || m_impl->draws.empty())
+    return;
+
+  const UINT frame = AdvanceFrameIfNeeded();
+
+  XMFLOAT3 toLight;
+  XMStoreFloat3(&toLight, XMVector3Normalize(XMVectorNegate(XMLoadFloat3(&light.direction))));
+
+  CMOConstants cb{};
+  XMStoreFloat4x4(&cb.world, world);
+  XMStoreFloat4x4(&cb.viewProj, viewProj);
+  cb.lightDir = XMFLOAT4(toLight.x, toLight.y, toLight.z, 0.0f);
+  cb.lightColor = XMFLOAT4(light.color.x, light.color.y, light.color.z, 1.0f);
+  cb.ambient = XMFLOAT4(light.ambient.x, light.ambient.y, light.ambient.z, 1.0f);
+
+  const D3D12_VIEWPORT viewport = Core::GetScreenViewport();
+  const D3D12_RECT scissor = {0, 0, static_cast<LONG>(viewport.Width), static_cast<LONG>(viewport.Height)};
+  cmdList->RSSetViewports(1, &viewport);
+  cmdList->RSSetScissorRects(1, &scissor);
+  cmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+  GraphicsPSO* pso = g_pso.get();
+  if (blend == CmoBlend::Additive)
+    pso = g_psoAdditive.get();
+  else if (blend == CmoBlend::Alpha)
+    pso = g_psoAlpha.get();
+
+  cmdList->SetGraphicsRootSignature(g_rootSig->GetSignature());
+  cmdList->SetPipelineState(pso->GetPipelineStateObject());
+
+  for (const Impl::Draw& d : m_impl->draws)
+  {
+    if (d.boneCount > 0)
+      continue; // skinned meshes aren't drawn on the UI/blended path
+
+    cb.matDiffuse = d.matDiffuse;
+    cb.matAmbient = d.matAmbient;
+    cb.matEmissive = d.matEmissive;
+
+    const D3D12_GPU_VIRTUAL_ADDRESS cbAddr = WriteConstants(frame, cb);
+    if (cbAddr == 0)
+      break;
+    cmdList->SetGraphicsRootConstantBufferView(0, cbAddr);
+
+    const D3D12_GPU_DESCRIPTOR_HANDLE diffuseSrv = DX12DrawLayer::GetTextureSRV(d.diffuseTexture);
+    cmdList->SetGraphicsRootDescriptorTable(1, diffuseSrv);
+    cmdList->IASetVertexBuffers(0, 1, &d.vbv);
+    cmdList->IASetIndexBuffer(&d.ibv);
+    cmdList->DrawIndexedInstanced(d.indexCount, 1, d.startIndex, 0, 0);
+  }
+}
+
 void CMO::ShutdownRenderer()
 {
   if (!g_ready)
@@ -659,6 +731,8 @@ void CMO::ShutdownRenderer()
   g_uploadAllocator = nullptr;
   g_skinnedPso.reset();
   g_skinnedRootSig.reset();
+  g_psoAlpha.reset();
+  g_psoAdditive.reset();
   g_pso.reset();
   g_rootSig.reset();
   g_lastFrameIndex = 0xffffffffu;

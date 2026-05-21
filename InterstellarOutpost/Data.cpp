@@ -677,12 +677,19 @@ static bool dataIMDBufferLoad(const char* pBuffer, uint32_t size, void** ppData)
   // Derive the matching .cmo from the resource filename. aCurrResDir is the
   // Assets-relative subdirectory ("Features\", "Components\Bodies\", ...) and
   // LastResourceFilename is the bare lowercased basename ("mislick.pie").
+  //
+  // FX and misc effect models (Art/Effects, Art/Misc) are flat/additive glows
+  // in the IMD renderer; the opaque, directionally-lit CMO path renders them
+  // near-black (e.g. the red landing lights, fxlightr). Keep them on the IMD
+  // path by not side-loading a CMO for those directories.
   CMO::GpuModel* gpu = nullptr;
   std::wstring cmoPath;
   {
+    const bool effectDir = _strnicmp(aCurrResDir, "effects", 7) == 0 ||
+                           _strnicmp(aCurrResDir, "misc", 4) == 0;
     const char*  resFile = GetLastResourceFilename();
     const size_t resLen = std::strlen(resFile);
-    if (resLen >= 4 && _stricmp(resFile + resLen - 4, ".pie") == 0)
+    if (!effectDir && resLen >= 4 && _stricmp(resFile + resLen - 4, ".pie") == 0)
     {
       std::string relPath(aCurrResDir);
       relPath.append(resFile, resLen - 4);
