@@ -63,6 +63,7 @@ namespace CMO
     std::vector<Connector>                   connectors; // PIE-style attachment points; ordered by original PIE index
     uint32_t                                 numFrames = 0;    // texture-animation frame count (0 = not animated)
     uint32_t                                 animInterval = 0; // texture-animation playback interval
+    IMDBounds                                imdBounds = {};   // PIE-style integer bounds for iIMDShape metadata
   };
 
   // A parsed .cmo asset (CPU side).

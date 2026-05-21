@@ -210,6 +210,116 @@ def write_material(writer, material):
 
 
 # ==========================================================================
+# PIE-style integer bounds
+# ==========================================================================
+
+# Must match Neuron/imd.h.
+DROID_VIS_LOWER = 10
+DROID_VIS_UPPER = 100
+
+
+def compute_imd_bounds(positions):
+    """Port of Neuron/Imdload.cpp iV_IMDComputeBounds. Returns the 13 int32
+    fields of CMO::IMDBounds in struct order. PIE points were integers, and
+    pie2gltf passed them through float32 unchanged, so truncating each
+    position to int here reproduces the original integer point set (and the
+    original results, including the historical tempZMin quirk preserved
+    below)."""
+    pts = [(int(p[0]), int(p[1]), int(p[2])) for p in positions]
+    if not pts:
+        return [0] * 13
+
+    xmax = ymax = zmax = tempXMax = tempZMax = -4096
+    xmin = ymin = zmin = tempXMin = tempZMin = 4096
+    vxmax = [-4096.0, 0.0, 0.0]
+    vxmin = [4096.0, 0.0, 0.0]
+    vymax = [0.0, -4096.0, 0.0]
+    vymin = [0.0, 4096.0, 0.0]
+    vzmax = [0.0, 0.0, -4096.0]
+    vzmin = [0.0, 0.0, 4096.0]
+
+    for x, y, z in pts:
+        if x > xmax:
+            xmax = x
+        if x < xmin:
+            xmin = x
+        in_window = DROID_VIS_LOWER < y < DROID_VIS_UPPER
+        if x > tempXMax and in_window:
+            tempXMax = x
+        if x < tempXMin and in_window:
+            tempXMin = x
+        if y > ymax:
+            ymax = y
+        if y < ymin:
+            ymin = y
+        if z > zmax:
+            zmax = z
+        if z < zmin:
+            zmin = z
+        if z > tempZMax and in_window:
+            tempZMax = z
+        # NB: compares against tempZMax, not tempZMin -- faithful to the
+        # original Imdload.cpp so CMO and PIE produce the same visRadius.
+        if z < tempZMax and in_window:
+            tempZMin = z
+        if x < vxmin[0]:
+            vxmin = [float(x), float(y), float(z)]
+        if x > vxmax[0]:
+            vxmax = [float(x), float(y), float(z)]
+        if y < vymin[1]:
+            vymin = [float(x), float(y), float(z)]
+        if y > vymax[1]:
+            vymax = [float(x), float(y), float(z)]
+        if z < vzmin[2]:
+            vzmin = [float(x), float(y), float(z)]
+        if z > vzmax[2]:
+            vzmax = [float(x), float(y), float(z)]
+
+    extreme_x = max(tempXMax, -tempXMin)
+    extreme_z = max(tempZMax, -tempZMin)
+    vis_radius = max(extreme_x, extreme_z)
+
+    bx = max(xmax, -xmin)
+    by = max(ymax, -ymin)
+    bz = max(zmax, -zmin)
+    radius = max(bx, max(by, bz))
+    sradius = int(math.sqrt(bx * bx + by * by + bz * bz))
+
+    def span_sq(a, b):
+        dx, dy, dz = a[0] - b[0], a[1] - b[1], a[2] - b[2]
+        return dx * dx + dy * dy + dz * dz
+
+    xspan, yspan, zspan = (span_sq(vxmax, vxmin), span_sq(vymax, vymin),
+                           span_sq(vzmax, vzmin))
+    dia1, dia2, maxspan = vxmin, vxmax, xspan
+    if yspan > maxspan:
+        dia1, dia2, maxspan = vymin, vymax, yspan
+    if zspan > maxspan:
+        dia1, dia2, maxspan = vzmin, vzmax, zspan
+
+    cen = [(dia1[0] + dia2[0]) / 2.0, (dia1[1] + dia2[1]) / 2.0,
+           (dia1[2] + dia2[2]) / 2.0]
+    dx, dy, dz = dia2[0] - cen[0], dia2[1] - cen[1], dia2[2] - cen[2]
+    rad_sq = dx * dx + dy * dy + dz * dz
+    rad = math.sqrt(rad_sq)
+
+    for x, y, z in pts:
+        dx, dy, dz = x - cen[0], y - cen[1], z - cen[2]
+        old_to_p_sq = dx * dx + dy * dy + dz * dz
+        if old_to_p_sq > rad_sq:
+            old_to_p = math.sqrt(old_to_p_sq)
+            rad = (rad + old_to_p) / 2.0
+            rad_sq = rad * rad
+            old_to_new = old_to_p - rad
+            cen[0] = (rad * cen[0] + old_to_new * x) / old_to_p
+            cen[1] = (rad * cen[1] + old_to_new * y) / old_to_p
+            cen[2] = (rad * cen[2] + old_to_new * z) / old_to_p
+
+    return [xmin, xmax, ymin, ymax, zmin, zmax, radius, sradius, vis_radius,
+            int(rad), int(cen[0]), int(cen[1]), int(cen[2])]
+
+
+# ==========================================================================
 # Conversion
 # ==========================================================================
 
@@ -523,6 +633,11 @@ def convert(gltf_path, cmo_path):
     # survive into the iIMDShape built from this CMO.
     writer.u32(num_frames)
     writer.u32(anim_interval)
+
+    # PIE-style integer bounds (selection/collision/visibility), precomputed
+    # so the iIMDShape built from this CMO needs no load-time recompute.
+    for value in compute_imd_bounds(all_positions):
+        writer.i32(value)
 
     writer.write(cmo_path)
     return {
