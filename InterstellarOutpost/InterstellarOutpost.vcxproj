@@ -5876,7 +5876,6 @@
     <ClCompile Include="Action.cpp" />
     <ClCompile Include="AdvVis.cpp" />
     <ClCompile Include="AI.cpp" />
-    <ClCompile Include="Ani.cpp" />
     <ClCompile Include="Arrow.cpp" />
     <ClCompile Include="AStar.cpp" />
     <ClCompile Include="Atmos.cpp" />
@@ -5989,7 +5988,6 @@
     <ClInclude Include="AdvVis.h" />
     <ClInclude Include="AI.h" />
     <ClInclude Include="AIDef.h" />
-    <ClInclude Include="anim_id.h" />
     <ClInclude Include="Arrow.h" />
     <ClInclude Include="AStar.h" />
     <ClInclude Include="Atmos.h" />

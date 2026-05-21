@@ -41,8 +41,6 @@
 #include "Transporter.h"
 #include "WinMain.h"
 #include "Wrappers.h"
-#include "ani.h"
-#include "animobj.h"
 #include "LegacyAudio.h"
 #include "audio_id.h"
 #include "bucket3d.h"

@@ -198,9 +198,6 @@ extern bool bucketRenderCurrentList(void)
         case RENDER_PROJECTILE_TRANSPARENT:
           renderProjectile(static_cast<PROJ_OBJECT*>(thisTag->pObject));
           break;
-        case RENDER_ANIMATION:
-          renderAnimComponent(static_cast<COMPONENT_OBJECT*>(thisTag->pObject));
-          break;
         case RENDER_DELIVPOINT:
           renderDeliveryPoint(static_cast<FLAG_POSITION*>(thisTag->pObject));
           break;
@@ -234,7 +231,6 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
   DROID* psDroid;
   BODY_STATS* psBStats;
   SIMPLE_OBJECT* psSimpObj;
-  COMPONENT_OBJECT* psCompObj;
   iIMDShape* pImd;
 
   Transform::Push();
@@ -381,50 +377,6 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       }
 #endif
       break;
-    case RENDER_ANIMATION://not depth sorted
-      px = g_player.p.x & (TILE_UNITS - 1);
-      pz = g_player.p.z & (TILE_UNITS - 1);
-
-    /* Translate */
-      Transform::Translate(px, 0, -pz);
-
-      psCompObj = static_cast<COMPONENT_OBJECT*>(pObject);
-      psSimpObj = static_cast<SIMPLE_OBJECT*>(psCompObj->psParent);
-      position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
-      position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - g_player.p.z);
-      position.y = psSimpObj->z;
-
-    /* object offset translation */
-      position.x += psCompObj->psShape->ocen.x;
-      position.y += psCompObj->psShape->ocen.z;
-      position.z -= psCompObj->psShape->ocen.y;
-
-    /* object (animation) translations - ivis z and y flipped */
-      Transform::Translate(psCompObj->position.x, psCompObj->position.z, psCompObj->position.y);
-
-    /* object (animation) rotations */
-      Transform::RotateY(-psCompObj->orientation.z);
-      Transform::RotateZ(-psCompObj->orientation.y);
-      Transform::RotateX(-psCompObj->orientation.x);
-
-      z = Transform::Project(&position, &pixel);
-#ifdef BUCKET_CLIP
-    /*	Don't do this for animations
-    if (z > 0)
-    {
-      //particle use the image radius
-      radius = psCompObj->psShape->radius;
-      radius *= SCALE_DEPTH;
-      radius /= z;
-      if ((pixel.x + radius < CLIP_LEFT) || (pixel.x - radius > CLIP_RIGHT)
-        || (pixel.y + radius < CLIP_TOP) || (pixel.y - radius > CLIP_BOTTOM))
-      {
-        z = -1;
-      }
-    }
-    */
-#endif
-    break;
   case RENDER_DROID:
   case RENDER_SHADOW:
     psDroid = static_cast<DROID*>(pObject);
@@ -624,10 +576,6 @@ int32_t bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 
         case RENDER_PROJECTILE:
           pie = static_cast<PROJ_OBJECT*>(pObject)->psWStats->pInFlightGraphic;
-          z = NUM_BUCKETS - pie->m_texpage;
-          break;
-        case RENDER_ANIMATION:
-          pie = static_cast<COMPONENT_OBJECT*>(pObject)->psShape;
           z = NUM_BUCKETS - pie->m_texpage;
           break;
         case RENDER_DELIVPOINT:

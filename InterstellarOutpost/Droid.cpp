@@ -1,7 +1,5 @@
 #include "pch.h"
 #include "action.h"
-#include "animobj.h"
-#include "anim_id.h"
 #include "LegacyAudio.h"
 #include "audio_id.h"
 #include "Cluster.h"

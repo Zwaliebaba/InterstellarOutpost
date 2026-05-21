@@ -7,7 +7,7 @@
 #ifndef _PROJECTILE_H_
 #define _PROJECTILE_H_
 
-#include "anim.h"
+#include "imd.h"
 #include "base.h"
 #include "BulletDef.h"
 #include "movedef.h"

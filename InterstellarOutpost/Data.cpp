@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "Data.h"
-#include "anim.h"
 #include "LegacyAudio.h"
 #include "BitImage.h"
 #include "CMORenderer.h"
