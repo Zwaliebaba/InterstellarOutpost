@@ -4962,6 +4962,354 @@
     <None Include="Assets\Misc\tChjetfx.cmo">
       <Filter>Assets\Misc</Filter>
     </None>
+    <None Include="Assets\Effects\cybitbod.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\cybitgun.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\cybitlg1.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\cybitrkt.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\cyshadow.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\fxaalsh2.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXAALSHT.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxaamsht.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXAIREXP.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXATExp.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxatmiss.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXBeam.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxblip.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXblood.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXCAM20.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXCAmmo.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FxCan20A.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FxCan20m.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FxCan40m.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXCan75m.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\fXDIRT.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxdirtsp.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXDust.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxexpdrt.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxflech2.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXFlecht.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXFLSHL.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXFT.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXGAmmo.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXGammoH.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXGammoM.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxgrdexl.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXGRDEXP.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXHBLas.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXHGauss.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXHHowt.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXHHowt2.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXHPLME.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxicbm.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxl3dshk.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLasRot.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxlbmbi1.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxlbmbx1.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLENFL.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLExp.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLflmr.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FxLFLSH.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLGauss.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLIGHTR.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLMgun.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLMgun2.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLmiss.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLProj.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLRocPd.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLsplsh.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXLSWave.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXlThrow.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxmbmbi2.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxmbmbx2.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMelt.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxmethit.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMExp.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMflare.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMflmr.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMGauss.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMgnVic.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMgnVul.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMgunx2.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMHowt.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMMort.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMNExp.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMPExp.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMPLME.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMRoc.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMRocAT.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMSplsh.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMSteam.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXMSWave.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXPLAmmo.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXPlasma.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxpower.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxscudm.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXSExp.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXSFlms.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXSmoke.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXSNExp.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXSPLME.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXSRoc.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXSsmoke.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXSSplsh.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXSSteam.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXTracer.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXTracr2.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXTracrd.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXVLExp.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\FXVLSwav.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\fxvtl01.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\fxvtl2and3.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\fxvtl04.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\fxvtl5to8.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\fxvtl09.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\fxvtl10.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\fxvtl11.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\fxvtl12.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Fxvulcan.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Midebr1.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Midebr2.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Midebr3.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Midebr4.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\Midebr5.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\MIRAIN.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\MISNOW.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\PartArm.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\PartBody.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\PartHead.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
+    <None Include="Assets\Effects\PartLegs.cmo">
+      <Filter>Assets\Effects</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Action.cpp" />
