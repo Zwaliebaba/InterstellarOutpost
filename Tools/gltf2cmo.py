@@ -489,12 +489,36 @@ def convert(gltf_path, cmo_path):
                 writer.f32(time)
                 writer.matrix(matrix)
 
+    # Connectors: PIE-style attachment points (weapon mounts, exhausts, ...).
+    # pie2gltf emits each one as a child node of its level node, tagged with
+    # extras.PIEConnector = <original index> and a translation in PIE space.
+    # Multi-level PIEs put connectors on each level, but no game-bound PIE
+    # has both multiple LEVELs and CONNECTORS, so flattening to one ordered
+    # list per CMO mesh keeps the original semantics.
+    connectors = []
+    for mesh_node_index, _ in mesh_nodes:
+        mesh_node = nodes[mesh_node_index]
+        for child_idx in mesh_node.get("children", []):
+            child = nodes[child_idx]
+            extras = child.get("extras") or {}
+            if "PIEConnector" in extras:
+                t = child.get("translation", [0.0, 0.0, 0.0])
+                connectors.append((int(extras["PIEConnector"]), t))
+    connectors.sort(key=lambda c: c[0])
+
+    writer.u32(len(connectors))
+    for _idx, t in connectors:
+        writer.f32(float(t[0]))
+        writer.f32(float(t[1]))
+        writer.f32(float(t[2]))
+
     writer.write(cmo_path)
     return {
         "submeshes": len(submeshes),
         "vertices": sum(len(vb) for vb in vertex_buffers),
         "materials": len(materials),
         "bones": len(bone_names) if has_skeleton else 0,
+        "connectors": len(connectors),
     }
 
 
@@ -509,8 +533,9 @@ def main(argv=None):
     stats = convert(args.gltf, output)
 
     print("gltf2cmo: wrote %s (%d submesh(es), %d vertices, %d material(s), "
-          "%d bone(s))" % (output, stats["submeshes"], stats["vertices"],
-                           stats["materials"], stats["bones"]))
+          "%d bone(s), %d connector(s))" % (output, stats["submeshes"],
+                                            stats["vertices"], stats["materials"],
+                                            stats["bones"], stats["connectors"]))
     return 0
 
 
