@@ -1,15 +1,21 @@
 /*
- * CMO_PS.hlsl - lit, textured CMO mesh pixel shader.
+ * CMO_PS.hlsl - textured CMO mesh pixel shader.
  *
- * One directional light plus a constant ambient term, evaluated per pixel
- * from the interpolated world-space normal, then modulated by the material
- * diffuse texture. CMO meshes render two-sided, so the normal is flipped
- * toward the viewer on back faces and lighting stays correct regardless of
- * triangle winding.
+ * Two render modes, selected by RenderFlags.x:
+ *   - Lit (0): one directional light + constant ambient, per-pixel from the
+ *     world-space normal, modulated by the material diffuse texture. Used for
+ *     opaque world geometry (structures, droids, features). Meshes are
+ *     two-sided so the normal is flipped toward the viewer on back faces.
+ *   - Unlit (1): the texture is passed straight through, modulated only by
+ *     the per-object Tint. Used for the additive/translucent FX the legacy
+ *     renderer drew flat (smoke, flashes, glows, the landing lights).
  *
- * Opaque draws alpha-test the texel -- the DX9 colour-key / DDS-cutout
- * equivalent (Terrain_PS does the same with a per-draw alphaRef; CMO uses
- * a fixed 0.5 since the static path has no blended materials yet).
+ * RenderFlags.y enables the colour-key / DDS-cutout alpha test. It's on for
+ * opaque draws and off for blended FX, whose soft alpha edges are handled by
+ * the blend (a hard 0.5 cut would chop them).
+ *
+ * Tint carries the legacy per-object colour*alpha (FX fade/tint); it's white
+ * for lit world draws.
  *
  * Root signature:
  *   b0 : CMOConstants    t0 : diffuse map    s0 : sampler
@@ -25,6 +31,8 @@ cbuffer CMOConstants : register(b0)
     float4 MatDiffuse;
     float4 MatAmbient;
     float4 MatEmissive;
+    float4 Tint;
+    float4 RenderFlags;
 };
 
 Texture2D    DiffuseMap     : register(t0);
@@ -42,17 +50,29 @@ struct PSInput
 float4 main(PSInput input) : SV_Target
 {
     float4 texColor = DiffuseMap.Sample(DiffuseSampler, input.uv);
-    clip(texColor.a - 0.5);
 
-    float3 n = normalize(input.normal);
-    if (!input.isFront)
-        n = -n;
+    if (RenderFlags.y > 0.5f)
+        clip(texColor.a - 0.5f);
 
-    float ndotl = saturate(dot(n, LightDir.xyz));
+    float4 base;
+    if (RenderFlags.x > 0.5f)
+    {
+        base = texColor;            // unlit FX
+    }
+    else
+    {
+        float3 n = normalize(input.normal);
+        if (!input.isFront)
+            n = -n;
 
-    float3 ambient = AmbientColor.rgb * MatAmbient.rgb;
-    float3 diffuse = LightColor.rgb * MatDiffuse.rgb * ndotl;
-    float3 lit = MatEmissive.rgb + ambient + diffuse;
+        float ndotl = saturate(dot(n, LightDir.xyz));
 
-    return float4(lit, MatDiffuse.a) * input.color * texColor;
+        float3 ambient = AmbientColor.rgb * MatAmbient.rgb;
+        float3 diffuse = LightColor.rgb * MatDiffuse.rgb * ndotl;
+        float3 lit = MatEmissive.rgb + ambient + diffuse;
+
+        base = float4(lit, MatDiffuse.a) * texColor;
+    }
+
+    return base * Tint * input.color;
 }
