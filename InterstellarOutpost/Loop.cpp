@@ -334,9 +334,6 @@ GAMECODE gameLoop(void)
 
       DBP1(("loop: Smoke/Explosion Update\n"));
 
-      /* update animations */
-      animObj_Update();
-
       DBP1(("loop: Objmem Update\n"));
 
       objmemUpdate();

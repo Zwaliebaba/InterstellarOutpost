@@ -4455,8 +4455,6 @@ bool loadSaveStructureV19(uint8_t *pFileData, uint32_t filesize, uint32_t numStr
           if (((RES_EXTRACTOR *) psStructure->pFunctionality)->power != 0)
           {
             checkForPowerGen(psStructure);
-            /* GJ HACK! - add anim to deriks */
-            if (psStructure->psCurAnim == nullptr) psStructure->psCurAnim = animObj_Add(psStructure, ID_ANIM_DERIK, 0, 0);
           }
 
           break;
@@ -4768,8 +4766,6 @@ bool loadSaveStructureV(uint8_t *pFileData, uint32_t filesize, uint32_t numStruc
           if (((RES_EXTRACTOR *) psStructure->pFunctionality)->power != 0)
           {
             checkForPowerGen(psStructure);
-            /* GJ HACK! - add anim to deriks */
-            if (psStructure->psCurAnim == nullptr) psStructure->psCurAnim = animObj_Add(psStructure, ID_ANIM_DERIK, 0, 0);
           }
 
           break;
