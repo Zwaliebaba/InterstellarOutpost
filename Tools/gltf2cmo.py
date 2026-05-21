@@ -293,9 +293,14 @@ def convert(gltf_path, cmo_path):
         raise ValueError("%s: no mesh nodes found" % gltf_path)
 
     root_name = "mesh"
+    num_frames = 0
+    anim_interval = 0
     for index, node in enumerate(nodes):
         if "mesh" not in node and node.get("extras", {}).get("PIE_Version"):
             root_name = node_name(node, index)
+            extras = node.get("extras", {})
+            num_frames = int(extras.get("PIE_NumFrames", 0))
+            anim_interval = int(extras.get("PIE_AnimInterval", 0))
             break
 
     # --- bones ------------------------------------------------------------
@@ -511,6 +516,13 @@ def convert(gltf_path, cmo_path):
         writer.f32(float(t[0]))
         writer.f32(float(t[1]))
         writer.f32(float(t[2]))
+
+    # Texture-animation frame count + playback interval (0 = not animated).
+    # The UV cycle isn't rendered any more, but game logic reads these
+    # (muzzle-flash gating, getStaticTimeValueRange divisor), so they must
+    # survive into the iIMDShape built from this CMO.
+    writer.u32(num_frames)
+    writer.u32(anim_interval)
 
     writer.write(cmo_path)
     return {

@@ -23,7 +23,9 @@
         "PIE_Version": 2,
         "PIE_TypeFlags": "0x200",
         "PIE_LevelCount": 3,
-        "PIE_Texture": "Page-7-Barbarians-Arizona.dds 256 256"
+        "PIE_Texture": "Page-7-Barbarians-Arizona.dds 256 256",
+        "PIE_NumFrames": 2,
+        "PIE_AnimInterval": 1
       }
     },
     {
