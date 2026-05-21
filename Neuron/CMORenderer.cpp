@@ -244,8 +244,12 @@ namespace
     const CD3DX12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Buffer(bytes);
 
     com_ptr<ID3D12Resource> dst;
+    // Buffers are always created in COMMON regardless of the requested state
+    // (D3D12 warning #1328 if you ask for COPY_DEST). The CopyBufferRegion
+    // below implicitly promotes this COMMON buffer to COPY_DEST, so the
+    // post-copy barrier to finalState is still valid.
     check_hresult(device->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &desc,
-                                                  D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
+                                                  D3D12_RESOURCE_STATE_COMMON, nullptr,
                                                   IID_PPV_ARGS(dst.put())));
     com_ptr<ID3D12Resource> upload;
     check_hresult(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &desc,
