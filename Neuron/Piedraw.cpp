@@ -98,8 +98,16 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32
                                         128000.0f);
       DirectX::XMFLOAT4X4 projF;
       std::memcpy(&projF, DX12DrawLayer::GetWorldProjectionMatrix(), sizeof(projF));
+
+      // Button previews are viewed head-on (the Transform stack has no camera
+      // tilt), so the model's normals are effectively in the button's own
+      // frame. The default overhead world light would leave the camera-facing
+      // front dark; light from the camera direction (+Z, toward the model)
+      // instead so -- with CMO_PS flipping normals toward the viewer -- the
+      // visible front reads bright, close to the old flat-shaded button look.
+      const CMO::Light buttonLight{{-0.2f, -0.3f, 0.9f}, {1.0f, 1.0f, 1.0f}, {0.45f, 0.45f, 0.45f}};
       shape->pCmoModel->RenderWithViewProj(cmdList, modelView, DirectX::XMLoadFloat4x4(&projF),
-                                           CMO::Light{}, blend);
+                                           buttonLight, blend);
     }
     else
     {
