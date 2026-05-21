@@ -410,6 +410,19 @@ bool resLoadFile(const char* pType, char* pFile)
 
     strcat(aFileName, pFile);
 
+    // IMD meshes are stored as CMO on disk now (the .pie files are gone). The
+    // resource stays keyed by its .pie name so stat/script lookups via
+    // resGetData("IMD", "foo.pie") still resolve, but the bytes are read from
+    // the matching .cmo. dataIMDBufferLoad ignores these bytes and loads the
+    // GPU model by the derived .cmo path; this read just needs to find a file
+    // that exists.
+    if (strcmp(pType, "IMD") == 0)
+    {
+      const size_t fnLen = strlen(aFileName);
+      if (fnLen >= 4 && _stricmp(aFileName + fnLen - 4, ".pie") == 0)
+        strcpy(aFileName + fnLen - 4, ".cmo");
+    }
+
     strcpy(LastResourceFilename, pFile);	// Save the filename in case any routines need it
     resToLower(LastResourceFilename);
     SetLastHashName(HashStringIgnoreCase(LastResourceFilename));
