@@ -326,7 +326,6 @@ void recycleDroid(DROID* psDroid)
 void removeDroidBase(DROID* psDel)
 {
   DROID* psNext;
-  bool bRet;
   DROID_GROUP* psGroup;
 
   if (!driveDroidKilled(psDel))
@@ -344,14 +343,6 @@ void removeDroidBase(DROID* psDel)
   if (bMultiPlayer)
     if (!((psDel->player != selectedPlayer) && (psDel->order == DORDER_RECYCLE)))
       SendDestroyDroid(psDel);
-
-  /* remove animation if present */
-  if (psDel->psCurAnim != nullptr)
-  {
-    bRet = animObj_Remove(&psDel->psCurAnim, psDel->psCurAnim->psAnim->uwID);
-    ASSERT_TEXT(bRet == true, "destroyUnit: animObj_Remove failed");
-    psDel->psCurAnim = nullptr;
-  }
 
   //put back the power required to maintain this droid (=power to build)
 
@@ -539,64 +530,22 @@ bool droidRemove(DROID* psDroid, ObjectList<DROID> pList[MAX_PLAYERS])
   return true;
 }
 
-void droidFlameFallCallback(ANIM_OBJECT* psObj)
-{
-  DROID* psDroid = static_cast<DROID*>(psObj->psParent);
-  
-  psDroid->psCurAnim = nullptr;
-
-  destroyDroid(psDroid);
-}
-
-void droidBurntCallback(ANIM_OBJECT* psObj)
-{
-  DROID* psDroid = static_cast<DROID*>(psObj->psParent);
-  
-  /* add falling anim */
-  psDroid->psCurAnim = animObj_Add(psDroid, ID_ANIM_DROIDFLAMEFALL, 0, 1);
-  if (psDroid->psCurAnim == nullptr)
-  {
-    Fatal ("unitBurntCallback: couldn't add fall over anim\n");
-  }
-
-  animObj_SetDoneFunc(psDroid->psCurAnim, droidFlameFallCallback);
-}
-
 void droidBurn(DROID* psDroid)
 {
   if (psDroid->droidType != DROID_PERSON)
   {
-    Fatal ("unitBurn: can't burn anything except babarians currently!\n");
-  }
-
-  /* if already burning return else remove currently-attached anim if present */
-  if (psDroid->psCurAnim != nullptr)
-  {
-    /* return if already burning */
-    if (psDroid->psCurAnim->psAnim->uwID == ID_ANIM_DROIDBURN)
-      return;
-    bool bRet = animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID);
-    ASSERT_TEXT(bRet == true, "unitBurn: animObj_Remove failed");
-    psDroid->psCurAnim = nullptr;
-  }
-
-  /* add burning anim */
-  psDroid->psCurAnim = animObj_Add(psDroid, ID_ANIM_DROIDBURN, 0, 3);
-  if (psDroid->psCurAnim == nullptr)
-  {
-    Fatal("unitBurn: couldn't add burn anim\n");
+    Fatal("droidBurn: can't burn anything except babarians currently!\n");
     return;
   }
 
-  /* set callback */
-  animObj_SetDoneFunc(psDroid->psCurAnim, droidBurntCallback);
-
-  /* add scream */
+  /* scream */
   DebugTrace("baba burn\n");
   audio_PlayObjDynamicTrack(psDroid, ID_SOUND_BARB_SCREAM + (rand() % 3), nullptr);
 
-  /* set droid running */
-  orderDroid(psDroid, DORDER_RUNBURN);
+  // The burn -> fall-over -> destroy sequence used to be driven by the legacy
+  // frame animation's done-callbacks. With that system removed, destroy the
+  // burning person directly so it still dies (no burning-run animation).
+  destroyDroid(psDroid);
 }
 
 /* Add a new object to the naybor list */
@@ -2183,7 +2132,6 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, uint32_t x, uint32_t y, uint32_t pl
   psDroid->iAudioID = NO_SOUND;
   psDroid->lastSync = 0;
 
-  psDroid->psCurAnim = nullptr;
   psDroid->group = UINT8_MAX;
   psDroid->psBaseStruct = nullptr;
 

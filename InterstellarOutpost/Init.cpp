@@ -733,34 +733,6 @@ bool systemShutdown(void)
   return true;
 }
 
-bool init_ObjectDead(void *psObj)
-{
-  auto psBaseObj = static_cast<BASE_OBJECT *>(psObj);
-  DROID *psDroid;
-  STRUCTURE *psStructure;
-
-  /* check is valid pointer */
-
-  if (psBaseObj->died == true)
-  {
-    switch (psBaseObj->type)
-    {
-      case OBJ_DROID:
-        psDroid = (DROID *) psBaseObj;
-        psDroid->psCurAnim = nullptr;
-        break;
-
-      case OBJ_STRUCTURE:
-        psStructure = (STRUCTURE *) psBaseObj;
-        psStructure->psCurAnim = nullptr;
-        break;
-
-      default: Fatal("init_ObjectAnimRemoved: unrecognised object type");
-    }
-  }
-
-  return psBaseObj->died;
-}
 
 bool frontendInitialize(const char *ResourceFile)
 {
@@ -779,10 +751,6 @@ bool frontendInitialize(const char *ResourceFile)
 
   if (!objInitialize())// Initialize the object system 
     return false;
-
-  if (!anim_Init(anim_GetShapeFunc)) return false;
-
-  if (!animObj_Init(init_ObjectDead)) return false;
 
   if (!allocPlayerPower())//set up the PlayerPower for each player - this should only be done ONCE now
     return false;
@@ -842,10 +810,6 @@ bool frontendShutdown(void)
 
   ResearchRelease();
 
-  if (!anim_Shutdown()) return false;
-
-  if (!animObj_Shutdown()) return false;
-
   pie_TexShutDown();
 
   return true;
@@ -879,10 +843,6 @@ bool stageOneInitialize(void)
 
   if (!aiInitialize()) /* Initialize the AI system */// pregame
     return false;
-
-  if (!anim_Init(anim_GetShapeFunc)) return false;
-
-  if (!animObj_Init(init_ObjectDead)) return false;
 
   if (!allocPlayerPower())/*set up the PlayerPower for each player - this should only be done ONCE now*/
     return false;
@@ -951,10 +911,6 @@ bool stageOneShutDown(void)
   environShutDown();
 
   gridShutDown();
-
-  if (!anim_Shutdown()) return false;
-
-  if (!animObj_Shutdown()) return false;
 
   pie_TexShutDown();
 

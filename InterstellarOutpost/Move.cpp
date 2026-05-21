@@ -2550,48 +2550,10 @@ void moveUpdatePersonModel(DROID* psDroid, int32_t speed, int32_t direction)
 {
   FRACT fPerpSpeed, fNormalSpeed, dx, dy, fSpeed;
   int32_t iDroidDir, slideDir;
-  //	BASE_OBJECT		*psObst;
-  bool bRet;
 
   // nothing to do if the droid is stopped
   if (moveDroidStopped(psDroid, speed) == true)
-  {
-    if (psDroid->droidType == DROID_PERSON && psDroid->order != DORDER_RUNBURN && (psDroid->action == DACTION_ATTACK || psDroid->action ==
-      DACTION_ROTATETOATTACK))
-    {
-      /* remove previous anim */
-      if (psDroid->psCurAnim != nullptr && psDroid->psCurAnim->psAnim->uwID != ID_ANIM_DROIDFIRE)
-      {
-        bRet = animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID);
-        ASSERT_TEXT(bRet == true, "moveUpdatePersonModel: animObj_Remove failed");
-        psDroid->psCurAnim = nullptr;
-      }
-
-      /* add firing anim */
-      if (psDroid->psCurAnim == nullptr)
-        psDroid->psCurAnim = animObj_Add(psDroid, ID_ANIM_DROIDFIRE, 0, 0);
-      else
-        psDroid->psCurAnim->bVisible = true;
-
-      return;
-    }
-
-    /* don't show move animations if inactive */
-    if (psDroid->psCurAnim != nullptr)
-    {
-      //			DBPRINTF(("droid anim stopped %p\n",psDroid);
-      //DBPRINTF(("vis 1 off %p\n",psDroid);
-
-      // On the pc we make the animation non-visible
-      // 
-      // on the psx we remove the animation totally, and reallocate it when it is next needed
-      //    ... this is so we can allow the playstation to use far fewer animation entries
-
-      psDroid->psCurAnim->bVisible = false;
-    }
-
     return;
-  }
 
   // update the naybors list
   droidGetNaybors(psDroid);
@@ -2606,11 +2568,6 @@ void moveUpdatePersonModel(DROID* psDroid, int32_t speed, int32_t direction)
 
   moveGetDroidPosDiffs(psDroid, &dx, &dy);
 
-  /*	if (moveFindObstacle(psDroid, dx,dy, &psObst))
-    {
-      moveCalcSlideVector(psDroid, (SDWORD)psObst->x, (SDWORD)psObst->y, &dx, &dy);
-    }*/
-
   moveCalcDroidSlide(psDroid, &dx, &dy);
   moveCalcBlockingSlide(psDroid, &dx, &dy, direction, &slideDir);
 
@@ -2619,45 +2576,6 @@ void moveUpdatePersonModel(DROID* psDroid, int32_t speed, int32_t direction)
   //set the droid height here so other routines can use it
   psDroid->z = map_Height(psDroid->x, psDroid->y);//jps 21july96
   psDroid->sMove.fz = MAKEFRACT(psDroid->z);
-
-  /* update anim if moving and not on fire */
-  if (psDroid->droidType == DROID_PERSON && speed != 0 && psDroid->order != DORDER_RUNBURN)
-  {
-    /* remove previous anim */
-    if (psDroid->psCurAnim != nullptr && (psDroid->psCurAnim->psAnim->uwID != ID_ANIM_DROIDRUN || psDroid->psCurAnim->psAnim->uwID !=
-      ID_ANIM_DROIDRUN))
-    {
-      bRet = animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID);
-      ASSERT_TEXT(bRet == true, "moveUpdatePersonModel: animObj_Remove failed");
-      psDroid->psCurAnim = nullptr;
-    }
-
-    /* if no anim currently attached, get one */
-    if (psDroid->psCurAnim == nullptr)
-    {
-      // Only add the animation if the droid is on screen, saves memory and time.
-      if (clipXY(psDroid->x, psDroid->y))
-      {
-        DebugTrace("Added person run anim\n");
-        psDroid->psCurAnim = animObj_Add(psDroid, ID_ANIM_DROIDRUN, 0, 0);
-      }
-    }
-    else
-    {
-      // If the droid went off screen then remove the animation, saves memory and time.
-      if (!clipXY(psDroid->x, psDroid->y))
-      {
-        bRet = animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID);
-        ASSERT_TEXT(bRet == true, "moveUpdatePersonModel : animObj_Remove failed");
-        psDroid->psCurAnim = nullptr;
-        DebugTrace("Removed person run anim\n");
-      }
-    }
-  }
-
-  /* show anim */
-  if (psDroid->psCurAnim != nullptr)
-    psDroid->psCurAnim->bVisible = true;
 }
 
 //#define	VTOL_VERTICAL_SPEED		((SDWORD)psDroid->baseSpeed / 4)
@@ -2810,27 +2728,6 @@ void moveGetStatusStr(uint8_t status, char* szStr)
 
 #define CYBORG_VERTICAL_SPEED	((int32_t)psDroid->baseSpeed/2)
 
-void moveCyborgLaunchAnimDone(ANIM_OBJECT* psObj)
-{
-  auto psDroid = static_cast<DROID*>(psObj->psParent);
-
-  
-  /* raise cyborg a little bit so flying - terrible hack - GJ */
-  psDroid->z++;
-  psDroid->sMove.iVertSpeed = static_cast<int16_t>(CYBORG_VERTICAL_SPEED);
-
-  psDroid->psCurAnim = nullptr;
-}
-
-void moveCyborgTouchDownAnimDone(ANIM_OBJECT* psObj)
-{
-  auto psDroid = static_cast<DROID*>(psObj->psParent);
-
-  
-  psDroid->psCurAnim = nullptr;
-  psDroid->z = map_Height(psDroid->x, psDroid->y);
-}
-
 void moveUpdateJumpCyborgModel(DROID* psDroid, int32_t speed, int32_t direction)
 {
   FRACT fPerpSpeed, fNormalSpeed, dx, dy, fSpeed;
@@ -2856,26 +2753,15 @@ void moveUpdateJumpCyborgModel(DROID* psDroid, int32_t speed, int32_t direction)
 void moveUpdateCyborgModel(DROID* psDroid, int32_t moveSpeed, int32_t moveDir, uint8_t oldStatus)
 {
   PROPULSION_STATS* psPropStats;
-  auto psObj = (BASE_OBJECT*)psDroid;
   uint32_t iMapZ = map_Height(psDroid->x, psDroid->y);
   int32_t iDist, iDx, iDy, iDz, iDroidZ;
-  bool bRet;
 
   // nothing to do if the droid is stopped
   if (moveDroidStopped(psDroid, moveSpeed) == true)
-  {
-    if (psDroid->psCurAnim != nullptr)
-    {
-      if (animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->uwID) == false)
-        DebugTrace("moveUpdateCyborgModel: couldn't remove walk anim\n");
-      psDroid->psCurAnim = nullptr;
-    }
-
     return;
-  }
 
   psPropStats = &asPropulsionStats[psDroid->asBits[COMP_PROPULSION].nStat];
-  
+
   /* do vertical movement */
   if (psPropStats->propulsionType == JUMP)
   {
@@ -2905,45 +2791,18 @@ void moveUpdateCyborgModel(DROID* psDroid, int32_t moveSpeed, int32_t moveDir, u
   /* set jumping cyborg walking short distances */
   if ((psPropStats->propulsionType != JUMP) || ((psDroid->sMove.iVertSpeed == 0) && (iDist < CYBORG_MIN_JUMP_DISTANCE)))
   {
-    if (psDroid->psCurAnim == nullptr)
-    {
-      // Only add the animation if the droid is on screen, saves memory and time.
-      if (clipXY(psDroid->x, psDroid->y))
-      {
-        if (psDroid->droidType == DROID_CYBORG_SUPER)
-          psDroid->psCurAnim = animObj_Add(psObj, ID_ANIM_SUPERCYBORG_RUN, 0, 0);
-        else if (cyborgDroid(psDroid))
-          psDroid->psCurAnim = animObj_Add(psObj, ID_ANIM_CYBORG_RUN, 0, 0);
-      }
-    }
-    else
-    {
-      // If the droid went off screen then remove the animation, saves memory and time.
-      if (!clipXY(psDroid->x, psDroid->y))
-      {
-        bRet = animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID);
-        ASSERT_TEXT(bRet == true, "moveUpdateCyborgModel : animObj_Remove failed");
-        psDroid->psCurAnim = nullptr;
-        //DBPRINTF(("Removed cyborg run anim\n"));
-      }
-    }
-
     /* use baba person movement */
     moveUpdatePersonModel(psDroid, moveSpeed, moveDir);
   }
   else
   {
-    /* jumping cyborg: remove walking animation if present */
-    if (psDroid->psCurAnim != nullptr)
-      if ((psDroid->psCurAnim->uwID == ID_ANIM_CYBORG_RUN || psDroid->psCurAnim->uwID == ID_ANIM_SUPERCYBORG_RUN || psDroid->psCurAnim->uwID ==
-        ID_ANIM_CYBORG_PACK_RUN) && (animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->uwID) == false))
-        DebugTrace("moveUpdateCyborgModel: couldn't remove walk anim\n");
-
-    /* add jumping or landing anim */
+    // Jumping cyborg vertical-state transitions. These used to fire from the
+    // jump/land animation done-callbacks; with the legacy anim system gone
+    // they fire directly at the same trigger points (no wind-up animation).
     if ((oldStatus == MOVEPOINTTOPOINT) && (psDroid->sMove.Status == MOVEINACTIVE))
     {
-      psDroid->psCurAnim = animObj_Add(psObj, ID_ANIM_CYBORG_PACK_LAND, 0, 1);
-      animObj_SetDoneFunc(psDroid->psCurAnim, moveCyborgTouchDownAnimDone);
+      /* touchdown */
+      psDroid->z = static_cast<uint16_t>(map_Height(psDroid->x, psDroid->y));
     }
     else if (psDroid->sMove.Status == MOVEPOINTTOPOINT)
     {
@@ -2951,13 +2810,14 @@ void moveUpdateCyborgModel(DROID* psDroid, int32_t moveSpeed, int32_t moveDir, u
       {
         if (psDroid->sMove.iVertSpeed == 0)
         {
-          psDroid->psCurAnim = animObj_Add(psObj, ID_ANIM_CYBORG_PACK_JUMP, 0, 1);
-          animObj_SetDoneFunc(psDroid->psCurAnim, moveCyborgLaunchAnimDone);
+          /* launch: raise the cyborg a little so it starts flying */
+          psDroid->z++;
+          psDroid->sMove.iVertSpeed = static_cast<int16_t>(CYBORG_VERTICAL_SPEED);
         }
         else
         {
-          psDroid->psCurAnim = animObj_Add(psObj, ID_ANIM_CYBORG_PACK_LAND, 0, 1);
-          animObj_SetDoneFunc(psDroid->psCurAnim, moveCyborgTouchDownAnimDone);
+          /* touchdown */
+          psDroid->z = static_cast<uint16_t>(map_Height(psDroid->x, psDroid->y));
         }
       }
       else
@@ -3202,8 +3062,6 @@ void moveUpdateDroid(DROID* psDroid)
   switch (psDroid->sMove.Status)
   {
     case MOVEINACTIVE:
-      if ((psDroid->droidType == DROID_PERSON) && (psDroid->psCurAnim != nullptr) && (psDroid->psCurAnim->psAnim->uwID == ID_ANIM_DROIDRUN))
-        psDroid->psCurAnim->bVisible = false;
       break;
     case MOVEROUTE:
     case MOVEROUTESHUFFLE:

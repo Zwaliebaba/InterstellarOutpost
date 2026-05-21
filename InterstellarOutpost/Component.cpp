@@ -676,18 +676,12 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
   {
     if (psDroid->droidType == DROID_PERSON)
     {
-      /* draw body if not animating */
-      if (psDroid->psCurAnim == nullptr || psDroid->psCurAnim->bVisible == false)
-      {
-        scaleMatrix(75);
-        pie_Draw3DShape(psShape, 0, psDroid->player - 6, brightness, specular, pieFlag, iPieData);
-      }
+      scaleMatrix(75);
+      pie_Draw3DShape(psShape, 0, psDroid->player - 6, brightness, specular, pieFlag, iPieData);
     }
     else if (cyborgDroid(psDroid))
     {
-      /* draw body if cyborg not animating */
-      if (psDroid->psCurAnim == nullptr || psDroid->psCurAnim->bVisible == false)
-        pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
+      pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
     }
     else
       pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);

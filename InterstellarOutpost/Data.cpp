@@ -1034,58 +1034,19 @@ static bool dataAudioCfgLoad(const char* pBuffer, uint32_t size, void** ppData)
   return true;
 }
 
-/* Load an anim file */
-static bool dataAnimLoad(const char* pBuffer, uint32_t size, void** ppData)
-{
-  BASEANIM* psAnim;
-
-  size;
-
-  if ((psAnim = anim_LoadFromBuffer(pBuffer, size)) == nullptr)
-    return false;
-
-  /* copy anim for return */
-  *ppData = psAnim;
-
-  return true;
-}
-
-/* Load an anim config file (JSON) */
-static bool dataAnimCfgLoad(const char* pBuffer, uint32_t size, void** ppData)
+// The legacy frame-swap animation system has been removed. The ANI/ANIMCFG
+// resource types are kept as no-ops so existing WRF entries still load
+// (rather than touching every .wrf); the anim data itself is simply ignored.
+static bool dataAnimLoad(const char* /*pBuffer*/, uint32_t /*size*/, void** ppData)
 {
   *ppData = nullptr;
-
-  std::wstring text = jsonWiden(pBuffer, size);
-  JsonValue root;
-  std::wstring error;
-  if (!jsonParse(text.data(), text.size(), root, error))
-  {
-    DebugTrace("dataAnimCfgLoad: {}\n", jsonNarrow(error));
-    return false;
-  }
-
-  const JsonValue& anims = root[L"anims"];
-  if (!anims.IsArray())
-  {
-    DebugTrace("dataAnimCfgLoad: missing \"anims\" array\n");
-    return false;
-  }
-
-  for (size_t i = 0; i < anims.Size(); i++)
-  {
-    const JsonValue& anim = anims[i];
-
-    char szFileName[MAX_STR];
-    jsonCopyString(szFileName, sizeof(szFileName), anim[L"file"].AsString());
-    anim_SetVals(szFileName, static_cast<uint16_t>(anim[L"id"].AsInt()));
-  }
-
   return true;
 }
 
-static void dataAnimRelease(const void* pData)
+static bool dataAnimCfgLoad(const char* /*pBuffer*/, uint32_t /*size*/, void** ppData)
 {
-  anim_ReleaseAnim(static_cast<const BASEANIM*>(pData));
+  *ppData = nullptr;
+  return true;
 }
 
 /* Load a string resource file */
@@ -1236,7 +1197,7 @@ static RES_TYPE_MIN ResourceTypes[] = {
   {"TERTILES", dataTERTILESLoad, dataTERTILESRelease},
   {"AUDIOCFG", dataAudioCfgLoad, nullptr},
   {"WAV", dataAudioLoad, dataAudioRelease},
-  {"ANI", dataAnimLoad, dataAnimRelease},
+  {"ANI", dataAnimLoad, nullptr},
   {"ANIMCFG", dataAnimCfgLoad, nullptr},
   {"IMG", dataIMGLoad, dataIMGRelease},
   {"TEXPAGE", bufferTexPageLoad, dataTexPageRelease},

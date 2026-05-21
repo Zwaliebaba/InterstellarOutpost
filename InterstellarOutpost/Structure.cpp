@@ -1399,8 +1399,6 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, uint32_t x, uint32_t 
     if (!createStruct(player, &psBuilding))
       return nullptr;
 
-    psBuilding->psCurAnim = nullptr;
-
     //fill in other details
     psBuilding->pStructureType = pStructureType;
 
@@ -4270,12 +4268,6 @@ bool removeStruct(STRUCTURE* psDel, bool bDestroy)
   if (bDestroy)
     killStruct(psDel);
 
-  /* remove animation if present */
-  if (psDel->psCurAnim != nullptr)
-  {
-    animObj_Remove(&psDel->psCurAnim, psDel->psCurAnim->psAnim->uwID);
-    psDel->psCurAnim = nullptr;
-  }
 
   clustUpdateCluster(apsStructLists[psDel->player], cluster);
 
@@ -4429,12 +4421,6 @@ bool destroyStruct(STRUCTURE* psDel)
     }
   }
 
-  /* remove animation if present */
-  if (psDel->psCurAnim != nullptr)
-  {
-    animObj_Remove(&psDel->psCurAnim, psDel->psCurAnim->psAnim->uwID);
-    psDel->psCurAnim = nullptr;
-  }
 
   // updates score stats only if not wall
   if (psDel->pStructureType->type != REF_WALL && psDel->pStructureType->type != REF_WALLCORNER)
@@ -5076,10 +5062,6 @@ void buildingComplete(STRUCTURE* psBuilding)
       break;
     case REF_RESOURCE_EXTRACTOR:
       checkForPowerGen(psBuilding);
-      /* GJ HACK! - add anim to deriks */
-      if (psBuilding->psCurAnim == nullptr)
-        psBuilding->psCurAnim = animObj_Add(psBuilding, ID_ANIM_DERIK, 0, 0);
-
       break;
     case REF_RESEARCH:
       intCheckResearchButton();

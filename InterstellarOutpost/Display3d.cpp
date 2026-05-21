@@ -130,7 +130,6 @@ void drawDroidSelections(void);
 void drawStructureSelections(void);
 void drawBuildingLines(void);
 
-void displayAnimation(ANIM_OBJECT *psAnimObj, bool bHoldOnFirstFrame);
 
 void assignDestTarget(void);
 void processSensorTarget(void);
@@ -1246,44 +1245,6 @@ void displayProximityMsgs(void)
 
       if (clipXY(x, y))
         renderProximityMsg(psProxDisp);
-    }
-  }
-}
-
-void displayAnimation(ANIM_OBJECT *psAnimObj, bool bHoldOnFirstFrame)
-{
-  uint16_t uwFrame;
-  VECTOR3D vecPos, vecRot, vecScale;
-  COMPONENT_OBJECT *psComp;
-
-  for (uint16_t i = 0; i < psAnimObj->psAnim->uwObj; i++)
-  {
-    if (bHoldOnFirstFrame == true)
-    {
-      uwFrame = 0;
-      vecPos.x = vecPos.y = vecPos.z = 0;
-      vecRot.x = vecRot.y = vecRot.z = 0;
-      vecScale.x = vecScale.y = vecScale.z = 0;
-    }
-    else
-      uwFrame = animObj_GetFrame3D(psAnimObj, i, &vecPos, &vecRot, &vecScale);
-
-    if (uwFrame != ANIM_DELAYED)
-    {
-      if (psAnimObj->psAnim->animType == ANIM_3D_TRANS)
-        psComp = &psAnimObj->apComponents[i];
-      else
-        psComp = &psAnimObj->apComponents[uwFrame];
-
-      psComp->position.x = vecPos.x;
-      psComp->position.y = vecPos.y;
-      psComp->position.z = vecPos.z;
-
-      psComp->orientation.x = vecRot.x;
-      psComp->orientation.y = vecRot.y;
-      psComp->orientation.z = vecRot.z;
-
-      bucketAddTypeToList(RENDER_ANIMATION, psComp);
     }
   }
 }
