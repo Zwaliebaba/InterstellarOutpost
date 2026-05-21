@@ -627,13 +627,7 @@ bool ReadPoints(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
 static iBool _imd_load_points(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDShape* s)
 
 {
-  int i;
   iVector* p;
-  int32 tempXMax, tempXMin, tempZMax, tempZMin, extremeX, extremeZ;
-  int32 xmax, ymax, zmax;
-  double dx, dy, dz, rad_sq, rad, old_to_p_sq, old_to_p, old_to_new;
-  double xspan, yspan, zspan, maxspan;
-  iVectorf dia1, dia2, vxmin, vymin, vzmin, vxmax, vymax, vzmax, cen;
 
   //load the points then pass through a second time to setup bounding datavalues
 
@@ -646,6 +640,24 @@ static iBool _imd_load_points(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSh
   // Read in points and remove duplicates (!)
   if (ReadPoints(ppFileData, FileDataEnd, s) == false)
     return false;
+
+  iV_IMDComputeBounds(s);
+  return true;
+}
+
+// Compute the bounding box, the three "max-extent" radii and the tight
+// bounding sphere (ocen/oradius) from s->points / s->npoints. Factored out of
+// _imd_load_points so both the PIE loader and the CMO->iIMDShape adapter
+// produce identical metadata.
+void iV_IMDComputeBounds(iIMDShape* s)
+{
+  int i;
+  iVector* p = s->points;
+  int32 tempXMax, tempXMin, tempZMax, tempZMin, extremeX, extremeZ;
+  int32 xmax, ymax, zmax;
+  double dx, dy, dz, rad_sq, rad, old_to_p_sq, old_to_p, old_to_new;
+  double xspan, yspan, zspan, maxspan;
+  iVectorf dia1, dia2, vxmin, vymin, vzmin, vxmax, vymax, vzmax, cen;
 
   // Initialize bounding box to extreme values (4096 is a reasonable large value)
   s->xmax = s->ymax = s->zmax = tempXMax = tempZMax = -4096;
@@ -843,7 +855,6 @@ static iBool _imd_load_points(uint8_t** ppFileData, uint8_t* FileDataEnd, iIMDSh
   iV_DEBUG4("SPHERE: cen,rad = %d %d %d,  %d\n", s->ocen.x, s->ocen.y, s->ocen.z, s->oradius);
 
   // END: tight bounding sphere
-  return true;
 }
 
 
