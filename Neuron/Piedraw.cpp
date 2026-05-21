@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Camera.h"
 #include "CMORenderer.h"
 #include "DX12DrawLayer.h"
 #include "GraphicsCore.h"
@@ -66,15 +67,47 @@ void SetBSPCameraPos(int32_t x, int32_t y, int32_t z)
 void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t col, uint32_t spec, int pieFlag, int pieFlagData)
 {
   // CMO fast path: every PIE we loaded a matching .cmo for goes through the
-  // native-DX12 renderer. The Transform stack is already populated with the
-  // caller's model*view; the CMO path peels view back off and supplies its
-  // own projection from the shared world camera. The frame/team/col/spec/
-  // pieFlag arguments are intentionally ignored for now -- per-object
-  // brightness/specular/team-colour and UV animation are follow-ups.
+  // native-DX12 renderer. The Transform stack already holds the caller's
+  // model*view matrix; how it becomes the shader's world + view-projection
+  // depends on the draw kind:
+  //   - World draws: peel the camera view off the stack (so lighting sees a
+  //     world-space normal) and project with the shared world camera.
+  //   - Button draws (pie_BUTTON): the UI sets its own off-centre projection
+  //     via the geometric offset, and the stack is the full model->view, so
+  //     use the stack directly as world and that button projection.
+  // pie_ADDITIVE / pie_TRANSLUCENT select the matching blend PSO.
+  // frame/team/col/spec are still ignored (per-object brightness/team-colour
+  // are follow-ups).
   if (shape != nullptr && shape->pCmoModel != nullptr)
   {
+    CMO::CmoBlend blend = CMO::CmoBlend::Opaque;
+    if (pieFlag & pie_ADDITIVE)
+      blend = CMO::CmoBlend::Additive;
+    else if (pieFlag & pie_TRANSLUCENT)
+      blend = CMO::CmoBlend::Alpha;
+
     const DirectX::XMMATRIX modelView = DirectX::XMLoadFloat4x4(&Transform::GetMatrixF());
-    shape->pCmoModel->RenderModelView(Neuron::Graphics::Core::GetCommandList(), modelView);
+    auto* cmdList = Neuron::Graphics::Core::GetCommandList();
+
+    if (pieFlag & pie_BUTTON)
+    {
+      DX12DrawLayer::SetWorldProjection(static_cast<float>(1 << rendSurface.xpshift),
+                                        static_cast<float>(1 << rendSurface.ypshift),
+                                        static_cast<float>(rendSurface.xcentre),
+                                        static_cast<float>(rendSurface.ycentre),
+                                        128000.0f);
+      DirectX::XMFLOAT4X4 projF;
+      std::memcpy(&projF, DX12DrawLayer::GetWorldProjectionMatrix(), sizeof(projF));
+      shape->pCmoModel->RenderWithViewProj(cmdList, modelView, DirectX::XMLoadFloat4x4(&projF),
+                                           CMO::Light{}, blend);
+    }
+    else
+    {
+      const DirectX::XMMATRIX view = GetWorldCamera().View();
+      const DirectX::XMMATRIX world = DirectX::XMMatrixMultiply(modelView, DirectX::XMMatrixInverse(nullptr, view));
+      shape->pCmoModel->RenderWithViewProj(cmdList, world, GetWorldCamera().ViewProjection(),
+                                           CMO::Light{}, blend);
+    }
     return;
   }
 
