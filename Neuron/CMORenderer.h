@@ -75,11 +75,14 @@ namespace CMO
     void RenderModelView(ID3D12GraphicsCommandList* cmdList, DirectX::FXMMATRIX modelView, const Light& light) const;
 
     // General (unskinned) draw with caller-supplied per-object `world`, camera
-    // `viewProj` and blend mode. Backs the UI button path (its own projection,
-    // Transform stack used directly as `world`) and the pie_ADDITIVE /
-    // pie_TRANSLUCENT world draws. Skinned submeshes are skipped on this path.
+    // `viewProj`, blend mode and per-object `tint` (rgb*a). Backs the UI button
+    // path and the pie_ADDITIVE / pie_TRANSLUCENT world draws. Blended draws
+    // render unlit (texture * tint, like the legacy flat FX path) with no alpha
+    // cutout; opaque draws are lit with the colour-key alpha test. Skinned
+    // submeshes are skipped on this path.
     void RenderWithViewProj(ID3D12GraphicsCommandList* cmdList, DirectX::FXMMATRIX world,
-                            DirectX::FXMMATRIX viewProj, const Light& light, CmoBlend blend) const;
+                            DirectX::FXMMATRIX viewProj, const Light& light, CmoBlend blend,
+                            DirectX::XMFLOAT4 tint = {1.0f, 1.0f, 1.0f, 1.0f}) const;
 
   private:
     GpuModel();

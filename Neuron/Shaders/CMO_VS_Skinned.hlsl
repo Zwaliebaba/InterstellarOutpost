@@ -23,6 +23,8 @@ cbuffer CMOConstants : register(b0)
     float4 MatDiffuse;
     float4 MatAmbient;
     float4 MatEmissive;
+    float4 Tint;
+    float4 RenderFlags;
 };
 
 // Upper bound on the bone count per skinned mesh. The C++ side caps the

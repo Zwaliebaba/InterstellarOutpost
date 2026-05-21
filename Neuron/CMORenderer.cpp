@@ -46,8 +46,10 @@ namespace
     XMFLOAT4   matDiffuse;
     XMFLOAT4   matAmbient;
     XMFLOAT4   matEmissive;
+    XMFLOAT4   tint;        // per-object colour * alpha (FX fade/tint); white for lit world draws
+    XMFLOAT4   renderFlags; // x: 1=unlit (skip lighting), y: 1=alpha-test (opaque colour-key cutout)
   };
-  static_assert(sizeof(CMOConstants) == 224, "CMOConstants layout mismatch");
+  static_assert(sizeof(CMOConstants) == 256, "CMOConstants layout mismatch");
 
   // The subset of CMO::Vertex (52-byte stride) consumed by CMO_VS.
   const D3D12_INPUT_ELEMENT_DESC kCmoInputLayout[] = {
@@ -137,9 +139,12 @@ namespace
     // Blended variants for pie_ADDITIVE / pie_TRANSLUCENT draws. Same pipeline
     // as the opaque PSO but with a blend state and depth-write disabled (test
     // only) so transparent geometry doesn't occlude itself or what's behind.
+    // BlendTraditionalAdditive (SrcAlpha, One) matches the legacy IMD additive
+    // path: the SrcAlpha factor masks colour-keyed (alpha 0) texels, so no
+    // shader-side premultiply is needed.
     g_psoAdditive = std::make_unique<GraphicsPSO>(L"CMO Additive PSO");
     *g_psoAdditive = *g_pso;
-    g_psoAdditive->SetBlendState(BlendAdditive);
+    g_psoAdditive->SetBlendState(BlendTraditionalAdditive);
     g_psoAdditive->SetDepthStencilState(DepthStateReadOnly);
     g_psoAdditive->Finalize();
 
@@ -546,6 +551,8 @@ void CMO::GpuModel::Render(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world,
   cb.lightDir = XMFLOAT4(toLight.x, toLight.y, toLight.z, 0.0f);
   cb.lightColor = XMFLOAT4(light.color.x, light.color.y, light.color.z, 1.0f);
   cb.ambient = XMFLOAT4(light.ambient.x, light.ambient.y, light.ambient.z, 1.0f);
+  cb.tint = XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f);   // lit opaque path
+  cb.renderFlags = XMFLOAT4(0.0f, 1.0f, 0.0f, 0.0f);
 
   const D3D12_VIEWPORT viewport = Core::GetScreenViewport();
   const D3D12_RECT scissor = {0, 0, static_cast<LONG>(viewport.Width), static_cast<LONG>(viewport.Height)};
@@ -652,7 +659,8 @@ void CMO::GpuModel::RenderModelView(ID3D12GraphicsCommandList* cmdList, FXMMATRI
 }
 
 void CMO::GpuModel::RenderWithViewProj(ID3D12GraphicsCommandList* cmdList, FXMMATRIX world,
-                                       FXMMATRIX viewProj, const Light& light, CmoBlend blend) const
+                                       FXMMATRIX viewProj, const Light& light, CmoBlend blend,
+                                       XMFLOAT4 tint) const
 {
   if (cmdList == nullptr || !EnsureInitialized() || m_impl->draws.empty())
     return;
@@ -662,12 +670,19 @@ void CMO::GpuModel::RenderWithViewProj(ID3D12GraphicsCommandList* cmdList, FXMMA
   XMFLOAT3 toLight;
   XMStoreFloat3(&toLight, XMVector3Normalize(XMVectorNegate(XMLoadFloat3(&light.direction))));
 
+  // Blended draws are the legacy flat FX path: unlit, no colour-key cutout
+  // (the soft alpha edges are handled by the blend). Opaque draws are lit and
+  // alpha-test the colour key.
+  const bool unlit = blend != CmoBlend::Opaque;
+
   CMOConstants cb{};
   XMStoreFloat4x4(&cb.world, world);
   XMStoreFloat4x4(&cb.viewProj, viewProj);
   cb.lightDir = XMFLOAT4(toLight.x, toLight.y, toLight.z, 0.0f);
   cb.lightColor = XMFLOAT4(light.color.x, light.color.y, light.color.z, 1.0f);
   cb.ambient = XMFLOAT4(light.ambient.x, light.ambient.y, light.ambient.z, 1.0f);
+  cb.tint = tint;
+  cb.renderFlags = XMFLOAT4(unlit ? 1.0f : 0.0f, unlit ? 0.0f : 1.0f, 0.0f, 0.0f);
 
   const D3D12_VIEWPORT viewport = Core::GetScreenViewport();
   const D3D12_RECT scissor = {0, 0, static_cast<LONG>(viewport.Width), static_cast<LONG>(viewport.Height)};
