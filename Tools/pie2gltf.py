@@ -346,6 +346,25 @@ def build_gltf(model, model_name, bin_uri):
     if model.texture:
         nodes[root_index]["extras"]["PIE_Texture"] = "%s %d %d" % model.texture
 
+    # Texture-animation metadata. PIE stores a [nFrames, playbackRate, w, h]
+    # block per animated polygon and assumes a uniform frame count per mesh,
+    # so the first texanim poly defines the model-level values. The UV cycle
+    # itself is no longer rendered, but game logic still reads numFrames /
+    # animInterval (muzzle-flash gating, getStaticTimeValueRange divisor), so
+    # the values must survive into the CMO. 0 means "not animated".
+    num_frames = 0
+    anim_interval = 0
+    for level in model.levels:
+        for poly in level.polys:
+            if poly.get("texanim"):
+                num_frames = poly["texanim"][0]
+                anim_interval = poly["texanim"][1]
+                break
+        if num_frames:
+            break
+    nodes[root_index]["extras"]["PIE_NumFrames"] = num_frames
+    nodes[root_index]["extras"]["PIE_AnimInterval"] = anim_interval
+
     # --- document -------------------------------------------------------
     gltf = {
         "asset": {"version": "2.0",

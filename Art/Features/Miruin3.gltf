@@ -21,7 +21,9 @@
         "PIE_Version": 2,
         "PIE_TypeFlags": "0x200",
         "PIE_LevelCount": 1,
-        "PIE_Texture": "page-6-features-arizona.dds 256 256"
+        "PIE_Texture": "page-6-features-arizona.dds 256 256",
+        "PIE_NumFrames": 0,
+        "PIE_AnimInterval": 0
       }
     },
     {

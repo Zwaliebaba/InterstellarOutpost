@@ -21,7 +21,9 @@
         "PIE_Version": 2,
         "PIE_TypeFlags": "0x200",
         "PIE_LevelCount": 1,
-        "PIE_Texture": "Page-16-Droid Drives.dds 256 256"
+        "PIE_Texture": "Page-16-Droid Drives.dds 256 256",
+        "PIE_NumFrames": 8,
+        "PIE_AnimInterval": 1
       }
     },
     {
