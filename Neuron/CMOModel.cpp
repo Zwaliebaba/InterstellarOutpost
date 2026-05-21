@@ -26,6 +26,9 @@ namespace
 
     bool Ok() const { return m_ok; }
 
+    size_t Pos() const { return m_pos; }
+    size_t Size() const { return m_size; }
+
     template <typename T>
     T Read()
     {
@@ -106,6 +109,8 @@ bool CMO::Model::IsSkinned() const
 
 std::unique_ptr<CMO::Model> CMO::Model::Load(const std::wstring& path)
 {
+  const std::wstring fullPath = Neuron::FileSys::GetHomeDirectory() + path;
+
   Neuron::byte_buffer_t bytes;
   try
   {
@@ -113,17 +118,27 @@ std::unique_ptr<CMO::Model> CMO::Model::Load(const std::wstring& path)
   }
   catch (...)
   {
+    Neuron::DebugTrace(L"CMO::Model::Load: exception reading '{}'\n", fullPath);
     return nullptr;
   }
   if (bytes.empty())
+  {
+    // Most common cause of a whole-tree failure: the file isn't where
+    // FileSys looked. Log the absolute path actually tried.
+    Neuron::DebugTrace(L"CMO::Model::Load: file not found or empty: '{}'\n", fullPath);
     return nullptr;
+  }
 
   Reader r(bytes.data(), bytes.size());
   auto model = std::make_unique<Model>();
 
   const uint32_t meshCount = r.Read<uint32_t>();
   if (!r.Ok() || meshCount == 0 || meshCount > kCountLimit)
+  {
+    Neuron::DebugTrace(L"CMO::Model::Load: bad mesh count {} in '{}' ({} bytes)\n",
+                       meshCount, path, static_cast<uint32_t>(bytes.size()));
     return nullptr;
+  }
   model->m_meshes.resize(meshCount);
 
   for (uint32_t m = 0; m < meshCount; ++m)
@@ -253,7 +268,11 @@ std::unique_ptr<CMO::Model> CMO::Model::Load(const std::wstring& path)
     mesh.imdBounds = r.Read<IMDBounds>();
 
     if (!r.Ok())
+    {
+      Neuron::DebugTrace(L"CMO::Model::Load: parse ran past end of '{}' at byte {} of {} (mesh {})\n",
+                         path, static_cast<uint32_t>(r.Pos()), static_cast<uint32_t>(r.Size()), m);
       return nullptr;
+    }
   }
 
   return model;

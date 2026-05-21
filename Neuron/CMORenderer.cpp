@@ -359,11 +359,14 @@ CMO::GpuModel::~GpuModel() = default;
 std::unique_ptr<CMO::GpuModel> CMO::GpuModel::Create(const std::wstring& path)
 {
   if (!EnsureInitialized())
+  {
+    Neuron::DebugTrace(L"CMO::GpuModel::Create: GPU pipeline not initialized for '{}'\n", path);
     return nullptr;
+  }
 
   std::unique_ptr<Model> model = Model::Load(path);
   if (!model)
-    return nullptr;
+    return nullptr; // Model::Load already logged the specific reason
 
   auto gpu = std::unique_ptr<GpuModel>(new GpuModel());
   Impl& impl = *gpu->m_impl;
@@ -382,7 +385,10 @@ std::unique_ptr<CMO::GpuModel> CMO::GpuModel::Create(const std::wstring& path)
         com_ptr<ID3D12Resource> res =
           UploadDefaultBuffer(vb.data(), bytes, D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
         if (!res)
+        {
+          Neuron::DebugTrace(L"CMO::GpuModel::Create: vertex-buffer upload failed for '{}'\n", path);
           return nullptr;
+        }
         view.BufferLocation = res->GetGPUVirtualAddress();
         view.SizeInBytes = static_cast<UINT>(bytes);
         view.StrideInBytes = sizeof(Vertex);
