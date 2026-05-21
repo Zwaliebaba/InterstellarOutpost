@@ -581,26 +581,138 @@ static bool bufferSMSGLoad(const char* pBuffer, uint32_t size, void** ppData)
 // release the message viewdata
 static void dataSMSGRelease(const void* pData) { viewDataShutDown(static_cast<const VIEWDATA*>(pData)); }
 
+// Build an iIMDShape from a parsed CMO. Geometry rendering goes through the
+// GpuModel (pCmoModel); this fills in the metadata the rest of the game reads
+// off an iIMDShape: bounding box / radii / sphere (recomputed from the CMO
+// vertices with the same code the PIE loader uses), the connector list,
+// numFrames/animInterval, and a flattened points array for the few sites that
+// still index points[] (flattenImd, the multiplayer build flash). polys / BSP
+// stay null -- nothing reads them once pie_Draw3DShape dispatches to CMO.
+static iIMDShape* buildIMDShapeFromCMO(const CMO::Model& model, CMO::GpuModel* gpu)
+{
+  auto* s = static_cast<iIMDShape*>(calloc(1, sizeof(iIMDShape)));
+  if (s == nullptr)
+    return nullptr;
+
+  s->flags = 0;     // not binary / not xeffect: iV_IMDRelease frees points + connectors
+  s->m_texpage = 0; // texture page id unused by game code; CMO carries the texture by name
+  s->pCmoModel = gpu;
+
+  const std::vector<CMO::ModelMesh>& meshes = model.Meshes();
+
+  // Flatten the CMO vertex buffers into a deduplicated point list. gltf2cmo
+  // splits shared points per face (distinct normal/uv), so the raw vertex
+  // count is much higher than the PIE's; merging by position brings it back
+  // to the original point count, which matters because flattenImd caps at
+  // MAX_FLATTEN_POINTS (255) -- the count the source PIE was authored to.
+  std::vector<iVector> pts;
+  for (const CMO::ModelMesh& mesh : meshes)
+    for (const std::vector<CMO::Vertex>& vb : mesh.vertexBuffers)
+      for (const CMO::Vertex& v : vb)
+        pts.push_back({static_cast<int32>(v.position.x),
+                       static_cast<int32>(v.position.y),
+                       static_cast<int32>(v.position.z)});
+
+  const auto less = [](const iVector& a, const iVector& b)
+  {
+    if (a.x != b.x) return a.x < b.x;
+    if (a.y != b.y) return a.y < b.y;
+    return a.z < b.z;
+  };
+  const auto same = [](const iVector& a, const iVector& b)
+  { return a.x == b.x && a.y == b.y && a.z == b.z; };
+  std::sort(pts.begin(), pts.end(), less);
+  pts.erase(std::unique(pts.begin(), pts.end(), same), pts.end());
+
+  s->npoints = static_cast<int>(pts.size());
+  if (!pts.empty())
+  {
+    s->points = static_cast<iVector*>(malloc(sizeof(iVector) * pts.size()));
+    if (s->points == nullptr)
+    {
+      free(s);
+      return nullptr;
+    }
+    std::memcpy(s->points, pts.data(), sizeof(iVector) * pts.size());
+    iV_IMDComputeBounds(s);
+  }
+
+  if (!meshes.empty() && !meshes[0].connectors.empty())
+  {
+    const std::vector<CMO::Connector>& conns = meshes[0].connectors;
+    s->connectors = static_cast<iVector*>(malloc(sizeof(iVector) * conns.size()));
+    if (s->connectors != nullptr)
+    {
+      s->nconnectors = static_cast<int>(conns.size());
+      for (size_t i = 0; i < conns.size(); ++i)
+        s->connectors[i] = {static_cast<int32>(conns[i].position.x),
+                            static_cast<int32>(conns[i].position.y),
+                            static_cast<int32>(conns[i].position.z)};
+    }
+  }
+
+  if (!meshes.empty())
+  {
+    s->numFrames = static_cast<uint16_t>(meshes[0].numFrames);
+    s->animInterval = static_cast<uint16_t>(meshes[0].animInterval);
+  }
+
+  return s;
+}
+
 /* Load an imd */
 static bool dataIMDBufferLoad(const char* pBuffer, uint32_t size, void** ppData)
 {
+  // Derive the matching .cmo from the resource filename. aCurrResDir is the
+  // Assets-relative subdirectory ("Features\", "Components\Bodies\", ...) and
+  // LastResourceFilename is the bare lowercased basename ("mislick.pie").
+  CMO::GpuModel* gpu = nullptr;
+  std::wstring cmoPath;
+  {
+    const char*  resFile = GetLastResourceFilename();
+    const size_t resLen = std::strlen(resFile);
+    if (resLen >= 4 && _stricmp(resFile + resLen - 4, ".pie") == 0)
+    {
+      std::string relPath(aCurrResDir);
+      relPath.append(resFile, resLen - 4);
+      relPath.append(".cmo");
+      cmoPath.assign(relPath.begin(), relPath.end());
+      gpu = CMO::GetOrLoadModel(cmoPath);
+    }
+  }
+
+  // Migration path: when a CMO exists, build the iIMDShape entirely from it
+  // and ignore the PIE bytes. The .pie file is still on disk (the resource
+  // system loaded it to reach here) but its contents are unused; this lets
+  // the CMO-sourced metadata be validated in-game before the PIE files and
+  // loader are removed.
+  if (gpu != nullptr)
+  {
+    std::unique_ptr<CMO::Model> model = CMO::Model::Load(cmoPath);
+    if (model != nullptr)
+    {
+      if (iIMDShape* psIMD = buildIMDShapeFromCMO(*model, gpu))
+      {
+        *ppData = psIMD;
+        return true;
+      }
+    }
+    // fall through to the PIE parse if the CMO model failed to build
+  }
+
+  // Legacy fallback: parse the PIE itself.
   iIMDShape* psIMD;
   char BinaryPieLetters[] = {"BPIE"}; // Header for binary pie files
 
-  const char* pBufferPosition;
-
-  pBufferPosition = pBuffer;
+  const char* pBufferPosition = pBuffer;
 
   bool BinaryPIE = true;
-  // Check for binary PIE files
-
   for (int Letter = 0; Letter < 4; Letter++)
   {
     if (pBufferPosition[Letter] != BinaryPieLetters[Letter])
-    // if any on the letters are incorrect then it can't be a binary pie
     {
       BinaryPIE = false;
-      break; // no point in continuing			
+      break;
     }
   }
 
@@ -627,25 +739,7 @@ static bool dataIMDBufferLoad(const char* pBuffer, uint32_t size, void** ppData)
     }
   }
 
-  // Side-load the matching CMO so pie_Draw3DShape can render the native-DX12
-  // mesh instead of the legacy IMD pipeline. aCurrResDir carries the
-  // Assets-relative subdirectory ("Features\", "Components\Bodies\", ...)
-  // and LastResourceFilename is the bare lowercased basename ("mislick.pie");
-  // swapping the extension yields the CMO path FileSys expects. Every PIE in
-  // the asset set currently has a CMO at the same relative path, but a
-  // missing one is non-fatal -- pie_Draw3DShape falls back to the IMD path.
-  {
-    const char*  resFile = GetLastResourceFilename();
-    const size_t resLen = std::strlen(resFile);
-    if (resLen >= 4 && _stricmp(resFile + resLen - 4, ".pie") == 0)
-    {
-      std::string relPath(aCurrResDir);
-      relPath.append(resFile, resLen - 4);
-      relPath.append(".cmo");
-      const std::wstring wpath(relPath.begin(), relPath.end());
-      psIMD->pCmoModel = CMO::GetOrLoadModel(wpath);
-    }
-  }
+  psIMD->pCmoModel = gpu; // may be null; pie_Draw3DShape then uses the IMD path
 
   *ppData = psIMD;
   return true;
