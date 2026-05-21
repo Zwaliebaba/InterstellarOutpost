@@ -39,7 +39,6 @@
 #include "Transporter.h"
 #include "Visibility.h"
 #include "WarCAM.h"
-#include "animobj.h"
 #include "bucket3d.h"
 #include "drive.h"
 #include "ivispatch.h"
@@ -1073,108 +1072,6 @@ void renderProjectile(PROJ_OBJECT *psCurr)
     Transform::Pop();
   }
   /* Flush matrices */
-}
-
-void renderAnimComponent(COMPONENT_OBJECT *psObj)
-{
-  iVector dv;
-  int32_t iPlayer;
-  auto psParentObj = static_cast<BASE_OBJECT *>(psObj->psParent);
-  uint32_t brightness, specular;
-
-  /* only draw visible bits */
-  if (psParentObj->type == OBJ_DROID && !godMode)
-  {
-    if (((DROID *) psParentObj)->visible[selectedPlayer] != UINT8_MAX)
-      return;
-  }
-
-  int32_t posX = psParentObj->x + psObj->position.x;
-  int32_t posY = psParentObj->y + psObj->position.y;
-  int32_t posZ = psParentObj->z + psObj->position.z;
-
-  /* render */
-  if (clipXY(posX, posY))
-  {
-    psParentObj->sDisplay.frameNumber = currentGameFrame;
-    /* Push the indentity matrix */
-    Transform::Push();
-
-    /* get parent object translation */
-    dv.x = psParentObj->x - g_player.p.x - terrainMidX * TILE_UNITS;
-    dv.z = terrainMidY * TILE_UNITS - (psParentObj->y - g_player.p.z);
-    dv.y = psParentObj->z;
-
-    /* parent object translation */
-    Transform::Translate(dv.x, dv.y, dv.z);
-
-    /* Get the x,z translation components */
-    rx = g_player.p.x & TILE_UNITS - 1;
-    rz = g_player.p.z & TILE_UNITS - 1;
-
-    /* Translate */
-    Transform::Translate(rx, 0, -rz);
-
-    /* parent object rotations */
-    imdRot2.y = DEG(psParentObj->direction);
-    Transform::RotateY(-imdRot2.y);
-    imdRot2.x = DEG(psParentObj->pitch);
-    Transform::RotateX(imdRot2.x);
-
-    /* object (animation) translations - ivis z and y flipped */
-    Transform::Translate(psObj->position.x, psObj->position.z, psObj->position.y);
-
-    /* object (animation) rotations */
-    Transform::RotateY(-psObj->orientation.z);
-    Transform::RotateZ(-psObj->orientation.y);
-    Transform::RotateX(-psObj->orientation.x);
-
-    /* Set frame numbers - look into this later?? FIXME!!!!!!!! */
-    if (psParentObj->type == OBJ_DROID)
-    {
-      auto psDroid = (DROID *) psParentObj;
-      if (psDroid->droidType == DROID_PERSON)
-      {
-        iPlayer = psParentObj->player - 6;
-        scaleMatrix(75);
-      }
-      else
-        iPlayer = getPlayerColour(psParentObj->player);
-
-      /* Get the onscreen coordinates so we can draw a bounding box */
-      calcScreenCoords(psDroid);
-      targetAdd((BASE_OBJECT *) psDroid);
-    }
-    else
-      iPlayer = getPlayerColour(psParentObj->player);
-
-    //brightness and fog calculation
-    if (psParentObj->type == OBJ_STRUCTURE)
-    {
-      auto psStructure = (STRUCTURE *) psParentObj;
-      brightness = 200 - (100 - PERCENT(psStructure->body,
-                                        //		psStructure->baseBodyPoints ));
-                                        structureBody(psStructure)));
-      {
-        int32_t sX, sY;
-        Transform::RotateProject(0, 0, 0, sX, sY);
-        psStructure->sDisplay.screenX = sX;
-        psStructure->sDisplay.screenY = sY;
-      }
-      targetAdd((BASE_OBJECT *) psStructure);
-    }
-    else
-      brightness = pie_MAX_BRIGHT_LEVEL;
-
-    if (getRevealStatus() && !godMode)
-      brightness = avGetObjLightLevel(psParentObj, brightness);
-    brightness = lightDoFogAndIllumination(brightness, getCentreX() - posX, getCentreZ() - posY, &specular);
-
-    pie_Draw3DShape(psObj->psShape, 0, iPlayer, brightness, specular, pie_NO_BILINEAR, 0);
-
-    /* clear stack */
-    Transform::Pop();
-  }
 }
 
 /* Draw the buildings */

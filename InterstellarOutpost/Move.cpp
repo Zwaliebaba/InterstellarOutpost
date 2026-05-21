@@ -1,8 +1,6 @@
 #include "pch.h"
 #include "Move.h"
 #include "action.h"
-#include "animobj.h"
-#include "anim_id.h"
 #include "astar.h"
 #include "LegacyAudio.h"
 #include "audio_id.h"

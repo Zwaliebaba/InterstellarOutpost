@@ -32,7 +32,6 @@
 #include "Stats.h"
 #include "Visibility.h"
 #include "action.h"
-#include "anim_id.h"
 #include "LegacyAudio.h"
 #include "audio_id.h"
 #include "console.h"

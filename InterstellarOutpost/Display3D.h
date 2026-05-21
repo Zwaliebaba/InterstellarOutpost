@@ -31,7 +31,6 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp);
 void drawTerrainTile(uint32_t i, uint32_t j);	//fast version - optimised
 void drawTerrainWaterTile(uint32_t i, uint32_t j);
 void renderProjectile(PROJ_OBJECT* psCurr);
-void renderAnimComponent(COMPONENT_OBJECT* psObj);
 void renderDeliveryPoint(FLAG_POSITION* psPosition);
 void debugToggleSensorDisplay(void);
 

@@ -140,12 +140,6 @@
     <ClCompile Include="StrRes.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
-    <ClCompile Include="Anim.cpp">
-      <Filter>GameLib</Filter>
-    </ClCompile>
-    <ClCompile Include="AnimObj.cpp">
-      <Filter>GameLib</Filter>
-    </ClCompile>
     <ClCompile Include="GTime.cpp">
       <Filter>GameLib</Filter>
     </ClCompile>
@@ -390,15 +384,6 @@
     </ClInclude>
     <ClInclude Include="StrRes.h">
       <Filter>Framework</Filter>
-    </ClInclude>
-    <ClInclude Include="ani.h">
-      <Filter>GameLib</Filter>
-    </ClInclude>
-    <ClInclude Include="anim.h">
-      <Filter>GameLib</Filter>
-    </ClInclude>
-    <ClInclude Include="animobj.h">
-      <Filter>GameLib</Filter>
     </ClInclude>
     <ClInclude Include="GTime.h">
       <Filter>GameLib</Filter>

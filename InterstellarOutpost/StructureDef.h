@@ -4,7 +4,6 @@
 #include "DroidDef.h"
 #include "StatsDef.h"
 #include "Weapons.h"
-#include "animobj.h"
 
 #define NUM_FACTORY_MODULES	2
 #define NUM_RESEARCH_MODULES 4
@@ -248,9 +247,6 @@ struct STRUCTURE : public BASE_OBJECT
   uint8_t targetted;
   WEAPON asWeaps[STRUCT_MAXWEAPS];
   BASE_OBJECT* psTarget;
-
-  /* anim data */
-  ANIM_OBJECT* psCurAnim;
 };
 
 #define LOTS_OF	255						/*highest number the limit can be set to */

@@ -5,7 +5,7 @@
 #include "MoveDef.h"
 #include "StatsDef.h"
 #include "Weapons.h"
-#include "animobj.h"
+#include "imd.h"
 
 /* The number of components in the asParts / asBits arrays */
 #define DROID_MAXCOMP		(COMP_NUMCOMPONENTS - 1)//(COMP_NUMCOMPONENTS - 2)
@@ -166,7 +166,6 @@ struct DROID : public BASE_OBJECT
 
   /* Movement control data */
   MOVE_CONTROL sMove;
-  ANIM_OBJECT* psCurAnim;
 
   int32_t iAudioID;
 };

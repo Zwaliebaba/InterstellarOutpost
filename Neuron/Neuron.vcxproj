@@ -23,8 +23,6 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Anim.cpp" />
-    <ClCompile Include="AnimObj.cpp" />
     <ClCompile Include="Json.cpp" />
     <ClCompile Include="Legacy.cpp" />
     <ClCompile Include="AudioEngine.cpp">
@@ -125,10 +123,7 @@
     <ClCompile Include="XAudio2Track.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ani.h" />
-    <ClInclude Include="anim.h" />
     <ClInclude Include="Json.h" />
-    <ClInclude Include="animobj.h" />
     <ClInclude Include="ASyncLoader.h" />
     <ClInclude Include="Aud.h" />
     <ClInclude Include="ImgPageDef.h" />

@@ -23,7 +23,6 @@
 #include "ScriptTabs.h"
 #include "Wrappers.h"
 #include "action.h"
-#include "anim_id.h"
 #include "LegacyAudio.h"
 #include "audio_id.h"
 #include "design.h"
