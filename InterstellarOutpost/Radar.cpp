@@ -582,8 +582,8 @@ static void DrawRadarObjects(DWORD* screen, uint32_t Modulus, uint16_t boxSizeH,
   /* Show droids on map - go through all players */
   for (clan = 0; clan < MAX_PLAYERS; clan++)
   {
-    playerCol = clanColours[camNum][getPlayerColour(clan)];
-    flashCol = flashColours[camNum][getPlayerColour(clan)];
+    playerCol = clanColours[camNum][clan];
+    flashCol = flashColours[camNum][clan];
 
     /* Go through all droids */
     for (DROID* psDroid : apsDroidLists[clan])
@@ -624,8 +624,8 @@ static void DrawRadarObjects(DWORD* screen, uint32_t Modulus, uint16_t boxSizeH,
   /* Do the same for structures */
   for (clan = 0; clan < MAX_PLAYERS; clan++)
   {
-    playerCol = clanColours[camNum][getPlayerColour(clan)];
-    flashCol = flashColours[camNum][getPlayerColour(clan)];
+    playerCol = clanColours[camNum][clan];
+    flashCol = flashColours[camNum][clan];
     /* Go through all structures */
     for (STRUCTURE* psStruct : apsStructLists[clan])
       if (psStruct->visible[selectedPlayer] || godMode || (bMultiPlayer && game.type == TEAMPLAY &&

@@ -1439,14 +1439,14 @@ void renderStructure(STRUCTURE *psStructure)
     So its got clan colour trim and not really an anim - these HACKS just keep
     coming back to haunt us hey? - AB 02/09/99*/
     if (bMultiPlayer && psStructure->pStructureType->type == REF_BLASTDOOR)
-      animFrame = getPlayerColour(psStructure->player);
+      animFrame = psStructure->player;
     else
       //calculate an animation frame
       animFrame = gameTime % 4000 / 1000;//(gameTime * STRUCTURE_ANIM_RATE)/GAME_TICKS_PER_SEC;//one frame per second
   }
   else
     animFrame = 0;
-  playerFrame = getPlayerColour(psStructure->player);// psStructure->player
+  playerFrame = psStructure->player;// psStructure->player
 
   // -------------------------------------------------------------------------------
 
@@ -1734,7 +1734,7 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
   iVector *temp;
   int32_t brightVar;
 
-  int32_t playerFrame = getPlayerColour(psStructure->player);// psStructure->player
+  int32_t playerFrame = psStructure->player;// psStructure->player
   int32_t animFrame = playerFrame;
   // -------------------------------------------------------------------------------
   if (psStructure->visible[selectedPlayer] || godMode)
@@ -2126,7 +2126,7 @@ bool renderWallSection(STRUCTURE *psStructure)
       temp = imd->points;
       imd->points = alteredPoints;
       // Actually render it
-      pie_Draw3DShape(imd, 0, getPlayerColour(psStructure->player), brightness, specular, 0, 0);
+      pie_Draw3DShape(imd, 0, psStructure->player, brightness, specular, 0, 0);
       imd->points = temp;
     }
 
@@ -2137,10 +2137,10 @@ bool renderWallSection(STRUCTURE *psStructure)
 
     /* Actually render it */
     if (psStructure->status == SS_BEING_BUILT || psStructure->status == SS_BEING_DEMOLISHED ||(psStructure->status == SS_BEING_BUILT && psStructure->pStructureType->type == REF_RESOURCE_EXTRACTOR))
-      pie_Draw3DShape(psStructure->sDisplay.imd, 0, getPlayerColour(psStructure->player), brightness, specular, pie_HEIGHT_SCALED,
+      pie_Draw3DShape(psStructure->sDisplay.imd, 0, psStructure->player, brightness, specular, pie_HEIGHT_SCALED,
                       static_cast<int32_t>(structHeightScale(psStructure) * pie_RAISE_SCALE));
     else if (psStructure->status == SS_BUILT)
-      pie_Draw3DShape(imd, 0, getPlayerColour(psStructure->player), brightness, specular, 0, 0);
+      pie_Draw3DShape(imd, 0, psStructure->player, brightness, specular, 0, 0);
 
     imd->points = temp;
     {

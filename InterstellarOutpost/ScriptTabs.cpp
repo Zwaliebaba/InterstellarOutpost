@@ -371,9 +371,6 @@ FUNC_SYMBOL asFuncTable[] = {
   {"objToFeature", scrObjToFeature, static_cast<INTERP_TYPE>(ST_FEATURE), 1, {static_cast<INTERP_TYPE>(ST_BASEOBJECT)}},
   {"getGameStatus", scrGetGameStatus, VAL_BOOL, 1, {VAL_INT}},
 
-  //player colour access functions
-  {"getPlayerColour", scrGetPlayerColour, VAL_INT, 1, {VAL_INT}},
-  {"setPlayerColour", scrSetPlayerColour, VAL_VOID, 2, {VAL_INT, VAL_INT}},
   {"takeOverDroidsInArea", scrTakeOverDroidsInArea, VAL_INT, 6, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
   {
     "takeOverDroidsInAreaExp",

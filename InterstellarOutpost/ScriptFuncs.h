@@ -407,12 +407,6 @@ using GAMESTATUS = enum gamestatus
   STATUS_DeliveryReposInProgress
 };
 
-//get the colour number used by a player
-bool scrGetPlayerColour(void);
-
-//set the colour number to use for a player
-bool scrSetPlayerColour(void);
-
 //set all droids in an area to belong to a different player
 bool scrTakeOverDroidsInArea(void);
 

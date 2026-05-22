@@ -215,9 +215,6 @@ bool MultiPlayerJoin(DPID dpid)
       i = rand() % game.maxPlayers;
     } while (player2dpid[i] != 0);
 
-    setPlayerColour(i,MAX_PLAYERS);// force a colourchoice
-    chooseColour(i);// pick an unused colour.
-
     setupNewPlayer(dpid, i);// setup all the guff for that player.
     if (!NetPlay.bLobbyLaunched || (NetPlay.bLobbyLaunched && bHosted)) sendOptions(dpid, i);
 

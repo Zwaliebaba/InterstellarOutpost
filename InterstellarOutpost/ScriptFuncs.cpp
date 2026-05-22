@@ -4064,54 +4064,6 @@ bool scrGetGameStatus(void)
   return true;
 }
 
-//get the colour number used by a player
-bool scrGetPlayerColour(void)
-{
-  int32_t player;
-
-  if (!stackPopParams(1, VAL_INT, &player))
-    return false;
-
-  if (player >= MAX_PLAYERS)
-  {
-    Fatal("scrGetPlayerColour:player number is too high");
-    return false;
-  }
-
-  int32_t colour = getPlayerColour(player);
-
-  if (!stackPushResult(VAL_INT, colour))
-    return false;
-
-  return true;
-}
-
-//set the colour number to use for a player
-bool scrSetPlayerColour(void)
-{
-  int32_t player, colour;
-
-  if (!stackPopParams(2, VAL_INT, &colour, VAL_INT, &player))
-    return false;
-
-  if (player >= MAX_PLAYERS)
-  {
-    Fatal("scrSetPlayerColour:player number is too high");
-    return false;
-  }
-
-  if (colour >= MAX_PLAYERS)
-  {
-    Fatal("scrSetPlayerColour:colour number is too high");
-    return false;
-  }
-
-  //not the end of the world if this doesn't work so don't check the return code
-  (void)setPlayerColour(player, colour);
-
-  return true;
-}
-
 //set all droids in an area to belong to a different player - returns the number of droids changed
 bool scrTakeOverDroidsInArea(void)
 {

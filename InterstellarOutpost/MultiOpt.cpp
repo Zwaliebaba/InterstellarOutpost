@@ -82,9 +82,6 @@ void sendOptions(DPID dest, uint32_t play)
   NetAdd(m, m.size, play);
   m.size += sizeof(play);
 
-  NetAdd(m, m.size, PlayerColour);
-  m.size += sizeof(PlayerColour);
-
   NetAdd(m, m.size, alliances);
   m.size += sizeof(alliances);
 
@@ -176,9 +173,6 @@ void recvOptions(NETMSG* pMsg)
 
   NetGet(pMsg, pos, play);
   pos += sizeof(play);
-
-  NetGet(pMsg, pos, PlayerColour);
-  pos += sizeof(PlayerColour);
 
   NetGet(pMsg, pos, alliances);
   pos += sizeof(alliances);

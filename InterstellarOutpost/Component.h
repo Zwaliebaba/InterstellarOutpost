@@ -12,11 +12,6 @@
 	Pumpkin Studios, EIDOS Interactive. 
 */
 
-extern uint8_t PlayerColour[MAX_PLAYERS];// = {0,1,2,3,4,5,6,7}
-void initPlayerColours(void);
-bool setPlayerColour(uint32_t player, uint32_t col);
-uint8_t getPlayerColour(uint32_t pl);
-
 uint32_t getComponentDroidRadius(DROID* psDroid);
 uint32_t getComponentDroidTemplateRadius(DROID_TEMPLATE* psDroid);
 uint32_t getComponentRadius(BASE_STATS* psComponent);

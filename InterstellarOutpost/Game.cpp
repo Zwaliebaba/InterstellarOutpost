@@ -1435,7 +1435,6 @@ bool loadGame(char *pGameToLoad, bool keepObjects, bool freeMem, bool UserSaveGa
     if (saveGameVersion >= VERSION_19)//V21
     {
       for (i = 0; i < MAX_PLAYERS; i++) { for (j = 0; j < MAX_PLAYERS; j++) alliances[i][j] = saveGameData.alliances[i][j]; }
-      for (i = 0; i < MAX_PLAYERS; i++) setPlayerColour(i, saveGameData.playerColour[i]);
       SetRadarZoom(saveGameData.radarZoom);
     }
 
@@ -2680,7 +2679,6 @@ bool gameLoadV(uint8_t *pFileData, uint32_t filesize, uint32_t version)
   if (version >= VERSION_19)//version 19
   {
     for (i = 0; i < MAX_PLAYERS; i++) { for (int32_t j = 0; j < MAX_PLAYERS; j++) alliances[i][j] = psSaveGame->alliances[i][j]; }
-    for (i = 0; i < MAX_PLAYERS; i++) setPlayerColour(i, psSaveGame->playerColour[i]);
     SetRadarZoom(psSaveGame->radarZoom);
   }
 

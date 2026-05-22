@@ -156,20 +156,6 @@ bool loadConfig(bool bResourceAvailable)
     setWarzoneKeyNumeric("visfog", 0);
   }
 
-  // //////////////////////////
-  // favourite colour
-  if (!bMultiPlayer)
-  {
-    initPlayerColours(); // clear current maps.
-    if (getWarzoneKeyNumeric("colour", &val))
-      setPlayerColour(0, val);
-    else
-    {
-      setPlayerColour(0, 0);
-      setWarzoneKeyNumeric("colour", 0);
-    }
-  }
-
   // reopen the build menu after placing a structure
   if (getWarzoneKeyNumeric("reopenBuild", &val))
     intReopenBuild(val);
@@ -405,9 +391,7 @@ bool saveConfig()
   setWarzoneKeyNumeric("sequences", static_cast<DWORD>(war_GetSeqMode()));       // sequences
   setWarzoneKeyNumeric("reopenBuild", static_cast<DWORD>(intGetReopenBuild()));  // build menu
 
-  if (!bMultiPlayer)
-    setWarzoneKeyNumeric("colour", getPlayerColour(0)); // favourite colour.
-  else
+  if (bMultiPlayer)
   {
     DebugTrace("Writing multiplay prefs to registry\n");
     if (NetPlay.bHost && ingame.localJoiningInProgress)

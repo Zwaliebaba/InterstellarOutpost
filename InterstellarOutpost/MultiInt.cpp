@@ -137,8 +137,6 @@ static void decideWRF(void);
 
 static void closeColourChooser(void);
 static bool SendColourRequest(uint32_t player, uint8_t col, uint8_t chosenPlayer);
-static bool safeToUseColour(uint32_t player, uint32_t col);
-bool chooseColour(uint32_t);
 bool recvColourRequest(NETMSG* pMsg);
 
 // Force selection functions
@@ -1092,58 +1090,16 @@ static void addGameOptions(bool bRedo)
 #endif
 }
 
-// Colour functions
-
-static bool safeToUseColour(uint32_t player, uint32_t col)
-{
-  // if already using it.
-  if (col == getPlayerColour(player))
-    return true;						// already using it.
-
-  // player wants to be colour. check no other player to see if it is using that colour.....
-  for (uint32_t i = 0; i < MAX_PLAYERS; i++)
-    // if no human (except us) is using it
-    if ((i != player) && isHumanPlayer(i) && (getPlayerColour(i) == col))
-      return false;
-
-  // no computer player is using it
-  return true;
-}
-
-bool chooseColour(uint32_t player)
-{
-  for (uint32_t col = 0; col < MAX_PLAYERS; col++)
-    if (safeToUseColour(player, col))
-    {
-      setPlayerColour(player, col);
-      return true;
-    }
-  return true;
-}
-
-// colour chooser.
+// Player-slot chooser.
 static void addColourChooser(uint32_t player)
 {
-  uint32_t i;//,j;
+  uint32_t i;
 
   // delete that players box,
   widgDelete(psWScreen,MULTIOP_PLAYER_START + player);
 
   // add form.
   addBlueForm(MULTIOP_PLAYERS,MULTIOP_COLCHOOSER_FORM, "", 10, ((MULTIOP_PLAYERHEIGHT + 5) * player) + 4, MULTIOP_PLAYERWIDTH,MULTIOP_PLAYERHEIGHT);
-
-  // add the flags
-  for (i = 0; i < MAX_PLAYERS; i++)		//game.maxPlayers;i++)
-  {
-    addMultiBut(psWScreen,MULTIOP_COLCHOOSER_FORM, MULTIOP_COLCHOOSER + i, (i * (iV_GetImageWidth(FrontImages, IMAGE_PLAYER0) + 5) + 7),//x
-                4,/*9,*/													  //y
-                iV_GetImageWidth(FrontImages, IMAGE_PLAYER0),		  //w
-                iV_GetImageHeight(FrontImages, IMAGE_PLAYER0),		  //h
-                0, IMAGE_PLAYER0 + i, IMAGE_PLAYER0 + i,false);
-
-    if (!safeToUseColour(selectedPlayer, i))
-      widgSetButtonState(psWScreen,MULTIOP_COLCHOOSER + i,WBUT_DISABLE);
-  }
 
   //add the position chooser.
   for (i = 0; i < game.maxPlayers; i++)
@@ -1192,37 +1148,23 @@ bool recvColourRequest(NETMSG* pMsg)
     return true;
 
   uint32_t player = static_cast<uint32_t>(pMsg->body[0]);
-  uint32_t col = static_cast<uint32_t>(pMsg->body[1]);
   uint8_t chosenPlayer = static_cast<uint32_t>(pMsg->body[2]);
 
-  if (chosenPlayer == UINT8_MAX)
-  {	// colour change.
-    if (!safeToUseColour(player, col))
-      return false;
+  // player slot (base) change.
+  if (isHumanPlayer(chosenPlayer))
+    return false;
 
-    setPlayerColour(player, col);
-    sendOptions(player2dpid[player], player);	// tell everyone && update requesting player.
-  }
-  else // base change.
-  {
-    if (isHumanPlayer(chosenPlayer))
-      return false;
+  DPID dpid = player2dpid[player];
+  player2dpid[player] = 0;					// remove player,
+  ingame.JoiningInProgress[player] = false;	// if they never joined, reset the flag
 
-    DPID dpid = player2dpid[player];
-    player2dpid[player] = 0;					// remove player, 
-    ingame.JoiningInProgress[player] = false;	// if they never joined, reset the flag
+  setupNewPlayer(dpid, chosenPlayer);		// setup all the guff for that player.
+  sendOptions(dpid, chosenPlayer);
 
-    uint32_t oldcol = getPlayerColour(chosenPlayer);
-    setPlayerColour(chosenPlayer, getPlayerColour(player));// retain player colour
-    setPlayerColour(player, oldcol);			// reset old colour
-    setupNewPlayer(dpid, chosenPlayer);		// setup all the guff for that player.
-    sendOptions(dpid, chosenPlayer);
+  NETplayerInfo(nullptr);						// bring netplay up to date with changes.
 
-    NETplayerInfo(nullptr);						// bring netplay up to date with changes.
-
-    if (player == selectedPlayer)// if host changing
-      selectedPlayer = chosenPlayer;
-  }
+  if (player == selectedPlayer)// if host changing
+    selectedPlayer = chosenPlayer;
   return true;
 }
 
@@ -1514,28 +1456,6 @@ void stopJoining(void)
   {
     Renderer::LoadBackdrop(SCREEN_RANDOMBDROP);
   }
-}
-
-////////////////////////////////////////////////////////////////////////////
-static void chooseSkirmishColours()
-{
-  uint32_t col = 0;
-  for (uint32_t i = 0; i < MAX_PLAYERS; i++)	// assign each pc player a colour.
-    if (!isHumanPlayer(i))	// pick a colour for this player.
-    {
-      bool taken = true;		// go to next unused colour.
-      while (taken)
-      {
-        taken = false;
-        for (uint32_t k = 0; k < MAX_PLAYERS; k++)
-          if (isHumanPlayer(k) && getPlayerColour(k) == col)
-            taken = true;// already taken.
-        if (taken)
-          col++;
-      }
-      setPlayerColour(i, col);
-      col++;
-    }
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -1865,15 +1785,8 @@ static void processMultiopWidgets(uint32_t id)
 
       if (NetPlay.bHost)
       {
-        ///////////
-        //
         if (game.type == SKIRMISH)
-        {
-          chooseSkirmishColours();
           sendOptions(0, 0);
-        }
-        // end of skirmish col choose
-        ////////
 
         resetCheatHash();
 
@@ -1927,14 +1840,6 @@ static void processMultiopWidgets(uint32_t id)
     }
 
     sendOptions(0, 0);
-  }
-
-  // don't kill last player
-  if ((id >= MULTIOP_COLCHOOSER) && (id <= MULTIOP_COLCHOOSER_END)) // chose a new colour.
-  {
-    SendColourRequest(selectedPlayer, id - MULTIOP_COLCHOOSER,UINT8_MAX);
-    closeColourChooser();
-    addPlayerBox(!ingame.bHostSetup || bHosted);
   }
 
   // request a player number.
@@ -2220,7 +2125,6 @@ bool startMultiOptions(bool bReenter)
   if (!bReenter)
   {
     loadConfig(true);				 // get favourite options
-    initPlayerColours();			 // force a colour clearout.
 
     for (uint8_t i = 0; i < MAX_PLAYERS; i++)
       game.skDiff[i] = 10;
@@ -2714,7 +2618,7 @@ void displayWhiteBoard(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uin
   for (uint32_t i = 0; i < MAX_PLAYERS; i++)
     if (isHumanPlayer(i))
     {
-      switch (getPlayerColour(i))
+      switch (i)
       {
         case 0:
           col = Color::GREEN;
@@ -3013,7 +2917,7 @@ void displayPlayer(WIDGET* psWidget, uint32_t xOffset, uint32_t yOffset, uint32_
       }
     }
 
-    switch (getPlayerColour(j))		//flag icon
+    switch (j)		//flag icon
     {
       case 0: iV_DrawTransImage(FrontImages, IMAGE_PLAYER0, x + 7, y + 9);
         break;
