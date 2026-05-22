@@ -820,10 +820,6 @@ bool stageOneInitialize(void)
 {
   DebugTrace("stageOneInitalise\n");
 
-#ifndef FINALBUILD
-  tpInit();
-#endif
-
   // Initialize all globals and statics everwhere.
   if (!InitializeGlobals()) return false;
 

@@ -63,11 +63,6 @@ struct iVector
   int32 x, y, z;
 };
 
-struct iVectorf
-{
-  double x, y, z;
-};
-
 struct iVertex
 {
   int32 x, y, z, u, v;

@@ -531,7 +531,6 @@ void drawTiles(iView *camera, iView *player)
   terrainMidY = visibleYTiles >> 1;
 
   CalcBSPCameraPos(&BSPCamera);
-  SetBSPCameraPos(BSPCamera.x, BSPCamera.y, BSPCamera.z);
 
   /* Find our position in tile coordinates */
   playerXTile = player->p.x >> TILE_SHIFT;
@@ -1238,7 +1237,6 @@ void renderFeature(FEATURE *psFeature)
 
     /* features sits at the height of the tile it's centre is on */
     dv.y = psFeature->z;
-    SetBSPObjectPos(featX, dv.y, featY);// world x,y,z coord of structure ... this is needed for the BSP code
 
     /* Push the indentity matrix */
     Transform::Push();
@@ -1462,7 +1460,6 @@ void renderStructure(STRUCTURE *psStructure)
     dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
 
     dv.y = map_TileHeight(structX >> TILE_SHIFT, structY >> TILE_SHIFT);
-    SetBSPObjectPos(structX, dv.y, structY);// world x,y,z coord of structure ... this is needed for the BSP code
     /* Push the indentity matrix */
     Transform::Push();
 
@@ -1771,7 +1768,6 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
     dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
     dv.y = psStructure->z;//map_TileHeight(structX>>TILE_SHIFT, structY>>TILE_SHIFT)+64;
 
-    SetBSPObjectPos(structX, dv.y, structY);// world x,y,z coord of structure ... this is needed for the BSP code
     /* Push the indentity matrix */
     Transform::Push();
 
@@ -2107,7 +2103,6 @@ bool renderWallSection(STRUCTURE *psStructure)
     dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
     dv.y = map_Height(structX, structY);
 
-    SetBSPObjectPos(structX, dv.y, structY);// world x,y,z coord of structure ... this is needed for the BSP code
 
     /* Push the indentity matrix */
     Transform::Push();

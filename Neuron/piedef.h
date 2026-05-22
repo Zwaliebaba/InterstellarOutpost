@@ -125,6 +125,3 @@ struct TEXTUREPAGE
 
 void pie_Draw3DShape(iIMDShape* shape, int frame, int team, uint32_t colour, uint32_t specular, int pieFlag, int pieData);
 void pie_DrawImage(PIEIMAGE* image, PIERECT* dest, PIESTYLE* style);
-
-void SetBSPObjectPos(int32_t x, int32_t y, int32_t z);
-void SetBSPCameraPos(int32_t x, int32_t y, int32_t z);

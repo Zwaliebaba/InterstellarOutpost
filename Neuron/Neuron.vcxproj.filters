@@ -158,9 +158,6 @@
     <ClCompile Include="Imd.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
-    <ClCompile Include="Imdload.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
     <ClCompile Include="Ivi.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -410,9 +407,6 @@
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="imd.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="ImdLoad.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="ivi.h">

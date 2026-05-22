@@ -92,7 +92,6 @@ void updateLightLevels(void)
   }
 }
 
-void SetBSPObjectRot(int32_t Yaw, int32_t Pitch);
 
 void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, bool RotXYZ)
 {
@@ -104,10 +103,7 @@ void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, bool Ro
 
   GetRealCameraPos(&Camera, Position->z, &BSPCameraPos);
   // Fixes BSP drawing in buttons. eg Player HQ.
-  SetBSPCameraPos(BSPCameraPos.x, 500, BSPCameraPos.z);
-  SetBSPObjectPos(0, 0, 0);			// For imd button the bsp is sourced at 0,0,0
 
-  SetBSPObjectRot(DEG(-Rotation->y), 0);								// Droid rotation
 
   Transform::Push();
 
@@ -260,7 +256,6 @@ void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* 
     TOWER_HEIGHT)
     Position->y -= 20;
 
-  SetBSPObjectPos(0, 0, 0);
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
 

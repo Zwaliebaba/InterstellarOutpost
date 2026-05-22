@@ -54,7 +54,6 @@
     <ClCompile Include="GraphicsCore.cpp" />
     <ClCompile Include="GTime.cpp" />
     <ClCompile Include="Imd.cpp" />
-    <ClCompile Include="Imdload.cpp" />
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="Interp.cpp" />
     <ClCompile Include="Ivi.cpp" />
@@ -174,7 +173,6 @@
     <ClInclude Include="GTime.h" />
     <ClInclude Include="Hash.h" />
     <ClInclude Include="imd.h" />
-    <ClInclude Include="ImdLoad.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="Interp.h" />
     <ClInclude Include="ivi.h" />

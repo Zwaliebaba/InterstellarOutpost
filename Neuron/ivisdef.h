@@ -15,8 +15,6 @@ namespace CMO { class GpuModel; }
 #define iV_IMD_ANIM_RUN		1
 #define iV_IMD_ANIM_FRAMES	8
 
-struct BSPTREENODE;
-
 struct iSurface
 {
   int usr;
@@ -47,26 +45,6 @@ struct iTexAnim
   int textureHeight;
 };
 
-#ifdef BSPIMD
-using BSPPOLYID = uint16;			// lets hope this can work as a byte ... that will limit it to 255 polygons in 1 imd
-#endif
-
-using VERTEXID = int;	// Size of the entry for vertex id in the imd polygon structure (32bits on pc 16bits on PSX)
-
-struct iIMDPoly
-{
-  uint32 flags;
-  int32 zcentre;
-  int npnts;
-  iVector normal;
-  VERTEXID* pindex;
-  iVertex* vrt;
-  iTexAnim* pTexAnim;		// warning.... this is not used on the playstation version !
-#ifdef BSPIMD
-  BSPPOLYID BSP_NextPoly;	// the polygon number for the next in the BSP list ... or BSPPOLYID_TERMINATE for no more
-#endif
-};
-
 struct iIMDShape
 {
   uint32 flags;
@@ -77,23 +55,15 @@ struct iIMDShape
   uint16_t numFrames;
   uint16_t animInterval;
   int npoints;
-  int npolys;					// After BSP this number is not updated - it stays the number of pre-bsp polys
-  int nconnectors;			// After BSP this number is not updated - it stays the number of pre-bsp polys
+  int nconnectors;
 
   iVector* points;
-  iIMDPoly*
-  polys;		// After BSP this is not changed - it stays the original chunk of polys - not all are now used,and others not in this array are, see BSPNode for a tree of all the post BSP polys
-  iVector*
-  connectors;		// After BSP this is not changed - it stays the original chunk of polys - not all are now used,and others not in this array are, see BSPNode for a tree of all the post BSP polys
+  iVector* connectors;
 
   int ntexanims;
   iTexAnim** texanims;
 
   iIMDShape* next;		// next pie in multilevel pies (NULL for non multilevel !)
-
-#ifdef BSPIMD
-  BSPTREENODE* BSPNode;	// Start of the BSP tree;
-#endif
 
   // Matching CMO mesh, populated at PIE load time by dataIMDBufferLoad if a
   // .cmo with the same relative path exists. When non-null, pie_Draw3DShape
