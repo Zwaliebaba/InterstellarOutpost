@@ -54,28 +54,6 @@ uint32_t lightLastChanged;
 int32_t lightSpeed = 2;
 extern uint32_t selectedPlayer;
 
-uint8_t PlayerColour[MAX_PLAYERS];// = {0,1,2,3,4,5,6,7}
-
-// Colour Lookups
-// use col = MAX_PLAYERS for anycolour (see multiint.c)
-bool setPlayerColour(uint32_t player, uint32_t col)
-{
-  if (player > MAX_PLAYERS || col > MAX_PLAYERS)
-  {
-    Fatal ("setplayercolour: wrong values");
-  }
-  PlayerColour[static_cast<uint8_t>(player)] = static_cast<uint8_t>(col);
-  return true;
-}
-
-uint8_t getPlayerColour(uint32_t pl) { return PlayerColour[pl]; }
-
-void initPlayerColours(void)
-{
-  for (uint8_t i = 0; i < MAX_PLAYERS; i++)
-    PlayerColour[i] = i;
-}
-
 void updateLightLevels(void)
 {
   if (gameTime > (lightLastChanged + lightInterval))
@@ -92,7 +70,6 @@ void updateLightLevels(void)
   }
 }
 
-void SetBSPObjectRot(int32_t Yaw, int32_t Pitch);
 
 void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, bool RotXYZ)
 {
@@ -104,10 +81,7 @@ void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, bool Ro
 
   GetRealCameraPos(&Camera, Position->z, &BSPCameraPos);
   // Fixes BSP drawing in buttons. eg Player HQ.
-  SetBSPCameraPos(BSPCameraPos.x, 500, BSPCameraPos.z);
-  SetBSPObjectPos(0, 0, 0);			// For imd button the bsp is sourced at 0,0,0
 
-  SetBSPObjectRot(DEG(-Rotation->y), 0);								// Droid rotation
 
   Transform::Push();
 
@@ -242,7 +216,7 @@ void displayIMDButton(iIMDShape* IMDShape, iVector* Rotation, iVector* Position,
   scaleMatrix(scale);
 
   Renderer::SetFogEnabled(false);
-  pie_Draw3DShape(IMDShape, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+  pie_Draw3DShape(IMDShape, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
                   0); // ajl changed 0 to selectedPlayer
   unsetMatrix();
 }
@@ -260,7 +234,6 @@ void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* 
     TOWER_HEIGHT)
     Position->y -= 20;
 
-  SetBSPObjectPos(0, 0, 0);
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
 
@@ -268,9 +241,9 @@ void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* 
   baseImd = psStructure->pStructureType->pBaseIMD;
 
   if (baseImd != nullptr)
-    pie_Draw3DShape(baseImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+    pie_Draw3DShape(baseImd, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
                     0);		// ajl changed 0 to selectedPlayer
-  pie_Draw3DShape(psStructure->sDisplay.imd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+  pie_Draw3DShape(psStructure->sDisplay.imd, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
                   0);	// ajl changed 0 to selectedPlayer
   //and draw the turret
   if (psStructure->sDisplay.imd->nconnectors)
@@ -315,11 +288,11 @@ void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* 
       Transform::RotateY(DEG(-(static_cast<int32_t>(psStructure->turretRotation))));
       if (mountImd != nullptr)
       {
-        pie_Draw3DShape(mountImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
+        pie_Draw3DShape(mountImd, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
         if (mountImd->nconnectors) { Transform::Translate(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y); }
       }
       Transform::RotateX(DEG(psStructure->turretPitch));
-      pie_Draw3DShape(weaponImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
+      pie_Draw3DShape(weaponImd, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
       //we have a droid weapon so do we draw a muzzle flash
       Transform::Pop();
     }
@@ -345,9 +318,9 @@ void displayStructureStatButton(STRUCTURE_STATS* Stats, uint32_t Player, iVector
   iIMDShape* baseImd = Stats->pBaseIMD;
 
   if (baseImd != nullptr)
-    pie_Draw3DShape(baseImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+    pie_Draw3DShape(baseImd, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
                     0);// ajl changed 0 to selectedPlayer
-  pie_Draw3DShape(Stats->pIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+  pie_Draw3DShape(Stats->pIMD, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
                   0);// ajl changed 0 to selectedPlayer
 
   //and draw the turret
@@ -391,11 +364,11 @@ void displayStructureStatButton(STRUCTURE_STATS* Stats, uint32_t Player, iVector
       Transform::RotateY(DEG(0));
       if (mountImd != nullptr)
       {
-        pie_Draw3DShape(mountImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
+        pie_Draw3DShape(mountImd, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
         if (mountImd->nconnectors) { Transform::Translate(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y); }
       }
       Transform::RotateX(DEG(0));
-      pie_Draw3DShape(weaponImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
+      pie_Draw3DShape(weaponImd, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
       //we have a droid weapon so do we draw a muzzle flash
       Transform::Pop();
     }
@@ -430,10 +403,10 @@ void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector* Positi
     DebugTrace("ComponentPIE == NULL : File : {} Line : {}\n", __FILE__, __LINE__);
 
   if (MountIMD)
-    pie_Draw3DShape(MountIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+    pie_Draw3DShape(MountIMD, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
                     0);// ajl changed 0 to selectedPlayer
   if (ComponentIMD)
-    pie_Draw3DShape(ComponentIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+    pie_Draw3DShape(ComponentIMD, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
                     0);// ajl changed 0 to selectedPlayer
 
   unsetMatrix();
@@ -452,8 +425,8 @@ void displayResearchButton(BASE_STATS* Stat, iVector* Rotation, iVector* Positio
     setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
     scaleMatrix(scale);
 
-    if (MountIMD) { pie_Draw3DShape(MountIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0); }
-    pie_Draw3DShape(ResearchIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
+    if (MountIMD) { pie_Draw3DShape(MountIMD, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0); }
+    pie_Draw3DShape(ResearchIMD, 0, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
 
     unsetMatrix();
   }
@@ -620,10 +593,10 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
   auto psDroid = (DROID*)psObj;
   if ((gameTime - psDroid->timeLastHit < GAME_TICKS_PER_SEC / 4) && psDroid->lastHitWeapon == WSC_ELECTRONIC && !gamePaused())
   {
-    colour = getPlayerColour(rand() % MAX_PLAYERS);
+    colour = (rand() % MAX_PLAYERS);
   }
   else
-    colour = getPlayerColour(psDroid->player);
+    colour = psDroid->player;
 
   //set pieflag for button object or ingame object
   if (bButton)
@@ -833,7 +806,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
           psShape = SENSOR_MOUNT_IMD(psDroid, psDroid->player);
           /* Draw it */
           if (psShape)
-            pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+            pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
 
           /* Get the sensor graphic, assuming it's there */
           psShape = SENSOR_IMD(psDroid, psDroid->player);
@@ -841,7 +814,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
           if (psShape)
             //					Transform::RotateY(DEG(getStaticTimeValueRange(7920,360)));
             //					Transform::RotateY(DEG(psDroid->turretRotation));
-            pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+            pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
           break;
 
         case DROID_CONSTRUCT:
@@ -852,7 +825,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
           psShape = CONSTRUCT_MOUNT_IMD(psDroid, psDroid->player);
           /* Draw it */
           if (psShape)
-            pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+            pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
 
           /* translate for construct mount point if cyborg */
           if (cyborgDroid(psDroid) && psShape && psShape->nconnectors)
@@ -865,7 +838,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
 
           /* Draw it */
           if (psShape)
-            pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+            pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
 
           break;
         case DROID_ECM:
@@ -891,7 +864,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
           psShape = REPAIR_MOUNT_IMD(psDroid, psDroid->player);
           /* Draw it */
           if (psShape)
-            pie_Draw3DShape(psShape, 0, colour /*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+            pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
 
           /* translate for construct mount point if cyborg */
           if (cyborgDroid(psDroid) && psShape && psShape->nconnectors)
@@ -905,7 +878,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
           /* Draw it */
           if (psShape)
           {
-            pie_Draw3DShape(psShape, 0, colour /*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+            pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
             if (psShape->nconnectors && psDroid->action == DACTION_DROIDREPAIR)
             {
               Transform::Translate(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
@@ -958,7 +931,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, bool bButton)
 
   psShape = (leftFirst ? getRightPropulsionIMD(psDroid) : getLeftPropulsionIMD(psDroid));
   if (psShape != nullptr)
-    pie_Draw3DShape(psShape, 0, colour /*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+    pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
 }
 
 void destroyFXDroid(DROID* psDroid)
@@ -1025,7 +998,7 @@ void destroyFXDroid(DROID* psDroid)
         break;
     }
     if (psImd)
-      addEffect(&pos, EFFECT_GRAVITON, GRAVITON_TYPE_EMITTING_DR, true, psImd, getPlayerColour(psDroid->player));
+      addEffect(&pos, EFFECT_GRAVITON, GRAVITON_TYPE_EMITTING_DR, true, psImd, psDroid->player);
     else
       addEffect(&pos, EFFECT_GRAVITON, GRAVITON_TYPE_EMITTING_DR, true, getRandomDebrisImd(), 0);
   }
@@ -1061,7 +1034,7 @@ void compPersonToBits(DROID* psDroid)
   position.z = psDroid->y;
 
   /* Tell about player colour */
-  uint32_t col = getPlayerColour(psDroid->player);
+  uint32_t col = psDroid->player;
 
   addEffect(&position, EFFECT_GRAVITON, GRAVITON_TYPE_GIBLET, true, headImd, col);
   addEffect(&position, EFFECT_GRAVITON, GRAVITON_TYPE_GIBLET, true, legsImd, col);

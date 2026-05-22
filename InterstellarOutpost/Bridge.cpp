@@ -91,7 +91,6 @@ bool renderBridgeSection(const STRUCTURE* _psStructure)
   dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
   dv.y = structZ;
 
-  SetBSPObjectPos(structX, dv.y, structY);	// world x,y,z coord of structure ... this is needed for the BSP code
 
   /* Push the indentity matrix */
   Transform::Push();

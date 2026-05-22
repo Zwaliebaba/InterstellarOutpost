@@ -64,20 +64,9 @@
 
 //*************************************************************************
 
-bool iV_setImagePath(char* path);
-iIMDShape* iV_ProcessIMD(const char** ppFileData, const char* FileDataEnd);
-iIMDShape* iV_ProcessBPIE(iIMDShape*, uint32_t size);
-
-void iV_IMDDebug(iIMDShape* s);
-
 void iV_IMDRelease(iIMDShape* s);
 
-// Recompute bounding box / radii / tight sphere from s->points + s->npoints.
-// Used by the PIE loader and by the CMO->iIMDShape adapter so both produce
-// identical metadata.
-void iV_IMDComputeBounds(iIMDShape* s);
-
-// How high up do we want to stop looking 
+// How high up do we want to stop looking
 #define DROID_VIS_UPPER	100
 
 // How low do we stop looking? 

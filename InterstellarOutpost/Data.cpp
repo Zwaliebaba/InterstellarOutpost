@@ -693,65 +693,19 @@ static bool dataIMDBufferLoad(const char* pBuffer, uint32_t size, void** ppData)
     }
   }
 
-  // Migration path: when a CMO exists, build the iIMDShape entirely from it
-  // and ignore the PIE bytes. The .pie file is still on disk (the resource
-  // system loaded it to reach here) but its contents are unused; this lets
-  // the CMO-sourced metadata be validated in-game before the PIE files and
-  // loader are removed.
-  if (gpu != nullptr)
-  {
-    std::unique_ptr<CMO::Model> model = CMO::Model::Load(cmoPath);
-    if (model != nullptr)
-    {
-      if (iIMDShape* psIMD = buildIMDShapeFromCMO(*model, gpu))
-      {
-        *ppData = psIMD;
-        return true;
-      }
-    }
-    // fall through to the PIE parse if the CMO model failed to build
-  }
+  // Every mesh is sourced from its CMO; the .pie files and PIE loader are gone.
+  // Build the iIMDShape entirely from the CMO; a missing or malformed CMO is
+  // fatal (there is no longer a legacy fallback).
+  if (gpu == nullptr)
+    Fatal("IMD load failed - no CMO for {}", GetLastResourceFilename());
 
-  // Legacy fallback: parse the PIE itself.
-  iIMDShape* psIMD;
-  char BinaryPieLetters[] = {"BPIE"}; // Header for binary pie files
+  std::unique_ptr<CMO::Model> model = CMO::Model::Load(cmoPath);
+  if (model == nullptr)
+    Fatal("IMD load failed - CMO parse failed for {}", GetLastResourceFilename());
 
-  const char* pBufferPosition = pBuffer;
-
-  bool BinaryPIE = true;
-  for (int Letter = 0; Letter < 4; Letter++)
-  {
-    if (pBufferPosition[Letter] != BinaryPieLetters[Letter])
-    {
-      BinaryPIE = false;
-      break;
-    }
-  }
-
-  if (BinaryPIE == false)
-  {
-    psIMD = iV_ProcessIMD(&pBufferPosition, pBuffer + size);
-#ifndef FINALBUILD
-    tpAddPIE(GetLastResourceFilename(), psIMD);
-#endif
-    if (psIMD == nullptr)
-    {
-      Fatal("IMD load failed - {}", GetLastResourceFilename());
-    }
-  }
-  else
-  {
-    psIMD = iV_ProcessBPIE((iIMDShape*)(pBuffer + 4), size);
-#ifndef FINALBUILD
-    tpAddPIE(GetLastResourceFilename(), psIMD);
-#endif
-    if (psIMD == nullptr)
-    {
-      Fatal("BinaryPIE load failed - {}", GetLastResourceFilename());
-    }
-  }
-
-  psIMD->pCmoModel = gpu; // may be null; pie_Draw3DShape then uses the IMD path
+  iIMDShape* psIMD = buildIMDShapeFromCMO(*model, gpu);
+  if (psIMD == nullptr)
+    Fatal("IMD load failed - could not build shape for {}", GetLastResourceFilename());
 
   *ppData = psIMD;
   return true;

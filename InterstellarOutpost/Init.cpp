@@ -820,10 +820,6 @@ bool stageOneInitialize(void)
 {
   DebugTrace("stageOneInitalise\n");
 
-#ifndef FINALBUILD
-  tpInit();
-#endif
-
   // Initialize all globals and statics everwhere.
   if (!InitializeGlobals()) return false;
 
@@ -1097,15 +1093,6 @@ bool stageThreeShutDown(void)
   initRunData();
 
   resetVTOLLandingPos();
-
-  // Restore player colours since the scripts might of changed them.
-  if (!bMultiPlayer)
-  {
-    int temp = getPlayerColour(selectedPlayer);
-    initPlayerColours();
-    setPlayerColour(selectedPlayer, temp);
-  }
-  else initPlayerColours();// reset colours leaving multiplayer game.
 
   setScriptWinLoseVideo(PLAY_NONE);
 

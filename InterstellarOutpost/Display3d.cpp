@@ -531,7 +531,6 @@ void drawTiles(iView *camera, iView *player)
   terrainMidY = visibleYTiles >> 1;
 
   CalcBSPCameraPos(&BSPCamera);
-  SetBSPCameraPos(BSPCamera.x, BSPCamera.y, BSPCamera.z);
 
   /* Find our position in tile coordinates */
   playerXTile = player->p.x >> TILE_SHIFT;
@@ -1238,7 +1237,6 @@ void renderFeature(FEATURE *psFeature)
 
     /* features sits at the height of the tile it's centre is on */
     dv.y = psFeature->z;
-    SetBSPObjectPos(featX, dv.y, featY);// world x,y,z coord of structure ... this is needed for the BSP code
 
     /* Push the indentity matrix */
     Transform::Push();
@@ -1441,14 +1439,14 @@ void renderStructure(STRUCTURE *psStructure)
     So its got clan colour trim and not really an anim - these HACKS just keep
     coming back to haunt us hey? - AB 02/09/99*/
     if (bMultiPlayer && psStructure->pStructureType->type == REF_BLASTDOOR)
-      animFrame = getPlayerColour(psStructure->player);
+      animFrame = psStructure->player;
     else
       //calculate an animation frame
       animFrame = gameTime % 4000 / 1000;//(gameTime * STRUCTURE_ANIM_RATE)/GAME_TICKS_PER_SEC;//one frame per second
   }
   else
     animFrame = 0;
-  playerFrame = getPlayerColour(psStructure->player);// psStructure->player
+  playerFrame = psStructure->player;// psStructure->player
 
   // -------------------------------------------------------------------------------
 
@@ -1462,7 +1460,6 @@ void renderStructure(STRUCTURE *psStructure)
     dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
 
     dv.y = map_TileHeight(structX >> TILE_SHIFT, structY >> TILE_SHIFT);
-    SetBSPObjectPos(structX, dv.y, structY);// world x,y,z coord of structure ... this is needed for the BSP code
     /* Push the indentity matrix */
     Transform::Push();
 
@@ -1737,7 +1734,7 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
   iVector *temp;
   int32_t brightVar;
 
-  int32_t playerFrame = getPlayerColour(psStructure->player);// psStructure->player
+  int32_t playerFrame = psStructure->player;// psStructure->player
   int32_t animFrame = playerFrame;
   // -------------------------------------------------------------------------------
   if (psStructure->visible[selectedPlayer] || godMode)
@@ -1771,7 +1768,6 @@ void renderDefensiveStructure(STRUCTURE *psStructure)
     dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
     dv.y = psStructure->z;//map_TileHeight(structX>>TILE_SHIFT, structY>>TILE_SHIFT)+64;
 
-    SetBSPObjectPos(structX, dv.y, structY);// world x,y,z coord of structure ... this is needed for the BSP code
     /* Push the indentity matrix */
     Transform::Push();
 
@@ -2107,7 +2103,6 @@ bool renderWallSection(STRUCTURE *psStructure)
     dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
     dv.y = map_Height(structX, structY);
 
-    SetBSPObjectPos(structX, dv.y, structY);// world x,y,z coord of structure ... this is needed for the BSP code
 
     /* Push the indentity matrix */
     Transform::Push();
@@ -2131,7 +2126,7 @@ bool renderWallSection(STRUCTURE *psStructure)
       temp = imd->points;
       imd->points = alteredPoints;
       // Actually render it
-      pie_Draw3DShape(imd, 0, getPlayerColour(psStructure->player), brightness, specular, 0, 0);
+      pie_Draw3DShape(imd, 0, psStructure->player, brightness, specular, 0, 0);
       imd->points = temp;
     }
 
@@ -2142,10 +2137,10 @@ bool renderWallSection(STRUCTURE *psStructure)
 
     /* Actually render it */
     if (psStructure->status == SS_BEING_BUILT || psStructure->status == SS_BEING_DEMOLISHED ||(psStructure->status == SS_BEING_BUILT && psStructure->pStructureType->type == REF_RESOURCE_EXTRACTOR))
-      pie_Draw3DShape(psStructure->sDisplay.imd, 0, getPlayerColour(psStructure->player), brightness, specular, pie_HEIGHT_SCALED,
+      pie_Draw3DShape(psStructure->sDisplay.imd, 0, psStructure->player, brightness, specular, pie_HEIGHT_SCALED,
                       static_cast<int32_t>(structHeightScale(psStructure) * pie_RAISE_SCALE));
     else if (psStructure->status == SS_BUILT)
-      pie_Draw3DShape(imd, 0, getPlayerColour(psStructure->player), brightness, specular, 0, 0);
+      pie_Draw3DShape(imd, 0, psStructure->player, brightness, specular, 0, 0);
 
     imd->points = temp;
     {

@@ -351,7 +351,7 @@ char* getPlayerName(uint32_t player)
       if (strcmp(NetPlay.players[i].name, "") == 0)
       {
         // make up a name for this player.
-        switch (getPlayerColour(player))
+        switch (player)
         {
           case 0:
             strcpy(tempString, strresGetString(psStringRes, STR_FE_GREEN));

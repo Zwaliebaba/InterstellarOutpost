@@ -609,23 +609,6 @@ bool startGameOptionsMenu(void)
   addFESlider(FRONTEND_MUSIC_SL,FRONTEND_BOTFORM, FRONTEND_POS5M, FRONTEND_POS5Y + 5,AUDIO_VOL_MAX, mixer_GetCDVolume(),
               FRONTEND_MUSIC);
 
-  // colour stuff	
-  uint32_t w = iV_GetImageWidth(FrontImages, IMAGE_PLAYER0);
-  uint32_t h = iV_GetImageHeight(FrontImages, IMAGE_PLAYER0);
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P0, FRONTEND_POS7M + (0 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER0,
-              IMAGE_PLAYERX,true);
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P4, FRONTEND_POS7M + (1 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER4,
-              IMAGE_PLAYERX,true);
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P5, FRONTEND_POS7M + (2 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER5,
-              IMAGE_PLAYERX,true);
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P6, FRONTEND_POS7M + (3 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER6,
-              IMAGE_PLAYERX,true);
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P7, FRONTEND_POS7M + (4 * (w + 6)),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER7,
-              IMAGE_PLAYERX,true);
-
-  widgSetButtonState(psWScreen, FE_P0 + getPlayerColour(0), WBUT_LOCK);
-  addTextButton(FRONTEND_COLOUR, FRONTEND_POS7X - 25,FRONTEND_POS7Y, strresGetString(psStringRes, STR_FE_CLAN),true,false);
-
   // quit.
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,true);
   //add some text down the side of the form
@@ -680,46 +663,6 @@ bool runGameOptionsMenu(void)
       changeTitleMode(OPTIONS);
       break;
 
-    case FE_P0:
-      widgSetButtonState(psWScreen, FE_P0, WBUT_LOCK);
-      widgSetButtonState(psWScreen, FE_P4, 0);
-      widgSetButtonState(psWScreen, FE_P5, 0);
-      widgSetButtonState(psWScreen, FE_P6, 0);
-      widgSetButtonState(psWScreen, FE_P7, 0);
-      setPlayerColour(0, 0);
-      break;
-    case FE_P4:
-      widgSetButtonState(psWScreen, FE_P0, 0);
-      widgSetButtonState(psWScreen, FE_P4, WBUT_LOCK);
-      widgSetButtonState(psWScreen, FE_P5, 0);
-      widgSetButtonState(psWScreen, FE_P6, 0);
-      widgSetButtonState(psWScreen, FE_P7, 0);
-      setPlayerColour(0, 4);
-      break;
-    case FE_P5:
-      widgSetButtonState(psWScreen, FE_P0, 0);
-      widgSetButtonState(psWScreen, FE_P4, 0);
-      widgSetButtonState(psWScreen, FE_P5, WBUT_LOCK);
-      widgSetButtonState(psWScreen, FE_P6, 0);
-      widgSetButtonState(psWScreen, FE_P7, 0);
-      setPlayerColour(0, 5);
-      break;
-    case FE_P6:
-      widgSetButtonState(psWScreen, FE_P0, 0);
-      widgSetButtonState(psWScreen, FE_P4, 0);
-      widgSetButtonState(psWScreen, FE_P5, 0);
-      widgSetButtonState(psWScreen, FE_P6, WBUT_LOCK);
-      widgSetButtonState(psWScreen, FE_P7, 0);
-      setPlayerColour(0, 6);
-      break;
-    case FE_P7:
-      widgSetButtonState(psWScreen, FE_P0, 0);
-      widgSetButtonState(psWScreen, FE_P4, 0);
-      widgSetButtonState(psWScreen, FE_P5, 0);
-      widgSetButtonState(psWScreen, FE_P6, 0);
-      widgSetButtonState(psWScreen, FE_P7, WBUT_LOCK);
-      setPlayerColour(0, 7);
-      break;
     default:
       break;
   }
