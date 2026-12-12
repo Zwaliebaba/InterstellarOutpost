@@ -45,7 +45,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Shields | Ships have **shields**. A hit shows a **shared shield bubble** in the three sizes. | 2026-12-12 |
 | Weapons | **Laser, mass driver ("mac gun"), missiles and space mines.** Each gets a projectile and a muzzle flash as separate sprites, not drawn into the ship. | 2026-12-12 |
 | Class abilities | **Carrier** launches fighters; **Electronic Warfare** runs a radar sweep; **Tanker** refuels other ships; **Colony ship** deploys into a colony. | 2026-12-12 |
-| Missing directions | Filled by **mirroring** where the mirror direction exists. The rest are **drafted** for the owner to repaint. | 2026-12-12 |
+| Missing directions | Filled by **mirroring** where the mirror direction exists. The rest are **drafted from the owner's still facings and finished by Claude**, each ship with its own engine glow; the owner retouches as wanted. | 2026-12-12 |
 
 ### Art in `Art/`
 
@@ -60,6 +60,11 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | First asset through the pipeline | The **Frigate**. It goes from finished art to export to on screen before the other ships are finished. | 2026-12-12 |
 | Animation tag names | `<State>_D<n>_<Phase>`, for example `Engine_D3_Start`, `Engine_D3_Loop`, `Engine_D3_Stop`, `Idle_D3`. A tag that doesn't vary by direction leaves out `_D<n>` (`Explode`, `JumpIn`). | 2026-12-12 |
 | Direction numbering | As in `Art/Spaceships/8directiongraph`: **1 = SW, then clockwise**: 2 = W, 3 = NW, 4 = N, 5 = NE, 6 = E, 7 = SE, 8 = S. | 2026-12-12 |
+| Palette | **Locked to Apollo** (46 colours). Every pixel in every file is an Apollo colour. The faction ramp proposals in `Directional-Battleship` are exempt until the ramps are decided. | 2026-12-12 |
+| Opacity | **Fully opaque.** No semi-transparent layers, cels or pixels; a see-through look is baked into opaque Apollo colours. | 2026-12-12 |
+| Backdrop layer | The bottom layer is named **`BG`**, filled with `#090a14`, and is excluded on export. | 2026-12-12 |
+| Points | Marked with **Aseprite slices**, one per direction: `Pivot_D<n>` (the hull's centre, also where damage overlays sit), `Engine_D<n>` (where the glow meets the hull) and `Gun_D<n>` (the nose). A 1 Ã— 1 slice; the game reads its position from the exported JSON. | 2026-12-12 |
+| Superseded ship art | Weapon and FTL frames drawn into ships, and `Spaceship-Cruiser-blur`, are **deleted**: the shared effects replace them. | 2026-12-12 |
 
 ---
 
@@ -75,4 +80,3 @@ These have come up and are not decided. Don't build on them until they move to Â
 - **Do aliens rotate?** Whether alien creatures use all 8 facings or move in some other way.
 - **States of non-ship units.** Stations and aliens: idle, damaged, destroyed, under construction. Ships are settled above.
 - **Ships built on the map.** Whether ships appear under construction (as in `Orbital-Shipyard3`).
-- **Art conventions.** The name of the backdrop layer excluded on export, how a sprite's pivot and its gun and engine points are marked, when partial transparency is allowed, and whether the palette is locked to Apollo.
