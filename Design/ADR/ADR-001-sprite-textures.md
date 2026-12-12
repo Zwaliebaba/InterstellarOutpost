@@ -14,7 +14,7 @@ The palette lock (`Design.md`: Apollo only, fully opaque, normal blending, a `BG
 
 **`Tools/BakeSprites.py`** reads `.aseprite` files itself, following the published file format, and needs only the Python standard library. One run turns each sprite into a texture and a JSON sidecar.
 
-- **What is baked:** every `.aseprite` file under `Art/` except the drawing guides (`8directionanimation`, `8directiongraph`, `Isometric Template/`) and the `Directional-*` still sheets. Those sheets hold the faction ramp proposals in their later frames, and the ships' `Idle_D<n>` tags replace their still facings.
+- **What is baked:** every `.aseprite` file under `Art/` except the drawing guides (`8directionanimation`, `8directiongraph`, `Isometric Template/`) and the `Directional-*` still sheets. Those sheets hold the faction ramp proposals in their later frames, and the ships' `Idle_D<n>` tags replace their still facings. *Amended 2026-12-12:* the `Directional-*` sheets were deleted (Design.md), so only the drawing guides are excluded now.
 - **Compositing:** visible layers above `BG`, in layer order and cel z-index order; `BG`, hidden layers and reference layers are left out.
 - **The conventions are enforced, not repaired.** A file fails the bake, with a message naming the frame and the layer, if:
   - its bottom layer is not `BG`;
