@@ -39,7 +39,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ---
 
-## 2. Entities and the world snapshot — *proposed; becomes ADR-009*
+## 2. Entities and the world snapshot — *proposed; becomes ADR-010*
 
 **Entities.** Every ship on the server is an entity with an `EntityId` (`std::uint32_t`), allocated in order and never reused while the server runs. A ship has a **controller**: a connection (a player) or a set of orders (§4). A ship belongs to a **faction**, a small integer; this slice has two, the players' and the enemy's. The eight faction colours and their ramps stay open in `Design.md`; nothing here draws by faction yet.
 
@@ -98,7 +98,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ---
 
-## 4. Orders and the drones — *proposed; becomes ADR-010*
+## 4. Orders and the drones — *proposed; becomes ADR-011*
 
 **An order becomes a command.** A ship flown by orders gets a `ShipCommand` every tick from an `OrderPilot` that reads its current order and the sector as the server sees it. Players and drones are then flown by the same flight model, under the same limits, through the same code: a drone can't turn faster or brake harder than a player, because it can't send anything a player can't. The orders in this slice:
 
@@ -124,7 +124,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ---
 
-## 5. The client: prediction and smoothing — *proposed; becomes ADR-011*
+## 5. The client: prediction and smoothing — *proposed; becomes ADR-012*
 
 The client today draws the server's word, a tick late, with no delay in between. With a delay it would answer W a round trip after the key went down. So the client splits into two timelines.
 

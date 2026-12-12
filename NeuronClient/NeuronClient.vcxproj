@@ -114,6 +114,7 @@
     <ClInclude Include="SpriteRenderer.h" />
     <ClInclude Include="SpriteSheet.h" />
     <ClInclude Include="SwapChain.h" />
+    <ClInclude Include="ViewLayout.h" />
     <ClInclude Include="Window.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
@@ -126,6 +127,7 @@
     <ClCompile Include="SpriteRenderer.cpp" />
     <ClCompile Include="SpriteSheet.cpp" />
     <ClCompile Include="SwapChain.cpp" />
+    <ClCompile Include="ViewLayout.cpp" />
     <ClCompile Include="Window.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>

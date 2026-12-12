@@ -1,4 +1,4 @@
-// The game's Win32 window: whole-number sizing, F11 borderless fullscreen and key state.
+// The game's Win32 window: whole-number sizing, F11 borderless fullscreen, key state and the mouse wheel.
 #pragma once
 
 #include "WindowsHeaders.h"
@@ -50,6 +50,10 @@ public:
   /// True once after each change of client size.
   [[nodiscard]] bool ConsumeResized() noexcept;
 
+  /// How far the mouse wheel turned since the last call, in notches: positive away from the player. A fine-grained wheel
+  /// or a touchpad reports fractions of a notch.
+  [[nodiscard]] float ConsumeWheelNotches() noexcept;
+
   void ToggleFullscreen();
 
 private:
@@ -66,6 +70,7 @@ private:
   bool m_fullscreen = false;
   bool m_minimized = false;
   bool m_resized = false;
+  int m_wheelDelta = 0; // in WHEEL_DELTA units, 120 to a notch
   bool m_quit = false;
 };
 

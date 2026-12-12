@@ -109,6 +109,13 @@ bool Window::ConsumeResized() noexcept
   return resized;
 }
 
+float Window::ConsumeWheelNotches() noexcept
+{
+  const float notches = static_cast<float>(m_wheelDelta) / static_cast<float>(WHEEL_DELTA);
+  m_wheelDelta = 0;
+  return notches;
+}
+
 void Window::ToggleFullscreen()
 {
   // Keep whatever visibility the window has: Create calls this before the window is first shown.
@@ -216,6 +223,10 @@ LRESULT Window::HandleMessage(UINT _message, WPARAM _wParam, LPARAM _lParam)
       m_keyboard->SetKey(static_cast<std::uint8_t>(_wParam), false);
     }
     break;
+
+  case WM_MOUSEWHEEL:
+    m_wheelDelta += GET_WHEEL_DELTA_WPARAM(_wParam);
+    return 0;
 
   case WM_KILLFOCUS:
     m_keyboard->ReleaseAll();

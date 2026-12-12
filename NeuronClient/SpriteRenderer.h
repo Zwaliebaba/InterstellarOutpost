@@ -1,10 +1,11 @@
-// The pixel-art renderer (ADR-002, ADR-008): sprites drawn 1:1 into an internal image the size of the view, then shown
-// at a whole-number scale that fills the window.
+// The pixel-art renderer (ADR-002, ADR-009): sprites drawn 1:1 into an internal image the size of the view, then shown
+// at the zoom's scale, which fills the window.
 #pragma once
 
 #include "WindowsHeaders.h"
 
 #include "IsoProjection.h"
+#include "ViewLayout.h"
 
 #include <d3d12.h>
 #include <dxgi1_6.h>
@@ -47,20 +48,6 @@ struct SpriteInstance
 };
 static_assert(sizeof(SpriteInstance) == 32, "SpriteInstance must match the HLSL structured buffer");
 
-/// How the internal image fills a window. The scale is the largest whole number at which the minimum view fits; the view
-/// is then as many internal pixels as it takes to cover the window at that scale, so there are no bars. When the window
-/// is not a whole multiple of the scale, the image overhangs it by less than one scaled pixel, split evenly.
-struct UpscaleLayout
-{
-  PixelSize windowPixels;
-  int scale = 1;
-  PixelSize viewPixels = MIN_VIEW_PIXELS; // the internal image
-  int offsetXPixels = 0;                  // where the image's top-left corner lands in the window: zero or negative
-  int offsetYPixels = 0;
-};
-
-[[nodiscard]] UpscaleLayout ComputeUpscaleLayout(int _windowWidthPixels, int _windowHeightPixels) noexcept;
-
 class SpriteRenderer
 {
 public:
@@ -73,12 +60,17 @@ public:
   /// with it as its optimized clear value, and a clear to any other colour is the slow path.
   [[nodiscard]] bool Create(GraphicsDevice& _device, std::uint32_t _clearColorBgra, std::string& _outError);
 
-  /// Sizes the internal image for a window, and must be called before the first frame and whenever the swap chain is
-  /// resized. Waits for the GPU only when the view changes size.
-  [[nodiscard]] bool Resize(int _windowWidthPixels, int _windowHeightPixels, std::string& _outError);
+  /// Sizes the internal image for a window, big enough for the view at _furthestZoom, and must be called before the first
+  /// frame and whenever the swap chain is resized. Waits for the GPU only when the image changes size. The current zoom
+  /// is kept, held to the new range.
+  [[nodiscard]] bool Resize(int _windowWidthPixels, int _windowHeightPixels, float _furthestZoom, std::string& _outError);
+
+  /// Sets this frame's zoom, held between the furthest zoom given to Resize and 1.0. The image is not recreated: the view
+  /// is drawn into its top-left corner.
+  void SetZoom(float _zoom) noexcept;
 
   /// The current layout: the view is what a scene has to fill this frame.
-  [[nodiscard]] const UpscaleLayout& Layout() const noexcept
+  [[nodiscard]] const ViewLayout& Layout() const noexcept
   {
     return m_layout;
   }
@@ -118,7 +110,9 @@ private:
   std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> m_textures;
   std::vector<SpriteInstance> m_queued;
   std::array<float, 4> m_clearColor{}; // RGBA, the internal image's optimized clear value
-  UpscaleLayout m_layout;
+  ViewLayout m_layout;
+  PixelSize m_imagePixels; // the internal image, sized for the furthest zoom
+  float m_furthestZoom = 1.0f;
   std::uint32_t m_tableStrideBytes = 0;
   std::uint32_t m_nextSlot = INTERNAL_IMAGE_SLOT + 1;
   std::uint32_t m_frameIndex = 0;

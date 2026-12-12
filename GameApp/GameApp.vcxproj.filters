@@ -39,6 +39,9 @@
     <ClInclude Include="Starfield.h">
       <Filter>Presentation</Filter>
     </ClInclude>
+    <ClInclude Include="ViewZoom.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
     <ClInclude Include="pch.h">
       <Filter>Build</Filter>
     </ClInclude>
@@ -66,6 +69,9 @@
       <Filter>Presentation</Filter>
     </ClCompile>
     <ClCompile Include="Starfield.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewZoom.cpp">
       <Filter>Presentation</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">
