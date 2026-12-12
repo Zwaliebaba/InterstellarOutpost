@@ -16,6 +16,8 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Projection | Isometric. | before 2026-12-12 |
 | Art | Pixel art. | before 2026-12-12 |
 | Play space | **Space only.** There are no planet-surface maps. | 2026-12-12 |
+| Genre | An **MMO**. The server is authoritative. Until it is split out, the client executable runs the server in-process. Engineering: [ADR-004](ADR/ADR-004-client-server-libraries.md), [ADR-006](ADR/ADR-006-in-process-server.md). | 2026-12-12 |
+| Server platform | **Windows only.** | 2026-12-12 |
 
 ### Factions
 
@@ -33,7 +35,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Isometric tile | 2:1, **32 × 16 pixels**. Station footprints snap to this grid. | 2026-12-12 |
 | Ship facings | **16 directions**, 22.5° apart in world space, so turning is smooth. Changed from 16 to 8 and back to 16 on the same day. The eight compass points are the existing art; the eight in-betweens are drafted from them (see "Missing directions"). The **Frigate** has all 16; the other ships keep their 8 until each is converted. | 2026-12-12 |
 | World axes | **+X runs down-right on screen** (the D13/SE heading) and **+Y down-left** (D1/SW). Tile (x, y) is drawn 16·(x − y) px right of and 8·(x + y) px below tile (0, 0). | 2026-12-12 |
-| Internal resolution | **640 × 360**, scaled by a whole number to the window (×3 at 1920 × 1080). Sprite sizes are judged at this resolution. | 2026-12-12 |
+| Internal resolution | **640 × 360 at least**, scaled by a whole number to the window (×3 at 1920 × 1080). Sprite sizes are judged at this resolution. On a display of another shape the view grows to fill it at the same scale, **showing more of space rather than black bars**: 640 × 400 at 1920 × 1200 ([ADR-008](ADR/ADR-008-view-fills-the-window.md)). | 2026-12-12 |
 
 ### Ships
 
@@ -74,10 +76,12 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 |---|---|---|
 | MVP | **Fly one ship among stations.** Scope and engineering design in [`MVP-Flight.md`](MVP-Flight.md). | 2026-12-12 |
 | MVP ship | The **Frigate**, the first asset through the pipeline. Its SE frame durations (then D7, now D13), which were 7 ms each, were set to 100 ms in `dbc9e52`. | 2026-12-12 |
-| MVP controls | **Keyboard only, 8-way with inertia**: keys pick one of the 8 compass directions in screen terms, and the ship turns through the 16 facings one 22.5° step at a time and accelerates along its facing. Gamepad later. | 2026-12-12 |
-| MVP braking | **Drag**: the ship coasts to rest when no key is held. | 2026-12-12 |
+| MVP controls | **Keyboard only, throttle and turn.** W raises and S lowers a set speed, which the ship holds with no key down. A and D turn the nose through the 16 facings, left and right on screen: the first 22.5° step comes at once, then one every 45 ms while held. The ship always flies where its nose points, with no drift. The arrow keys do the same as WASD, and **Space fires**. Gamepad later. Replaces "8-way with inertia", the same day. | 2026-12-12 |
+| MVP braking | **S slows the ship to a stop; there is no reverse.** A head-on collision also stops it. Replaces drag, the same day. | 2026-12-12 |
+| MVP weapon | **The laser.** Shots fly from the gun along the ship's facing, any of the 16, and stop on a station with the `Hit` effect. They do no damage. The server simulates them ([ADR-007](ADR/ADR-007-server-laser.md)). The laser art has 8 directions; a shot on an in-between facing is drawn with whichever neighbour is nearer on screen. | 2026-12-12 |
 | Ships and stations | **One plane.** Ships fly among stations and are drawn behind or in front of them by footprint. **Ships cannot enter a station's footprint.** | 2026-12-12 |
 | MVP field | **48 × 48 tiles**, with a soft wall at the edge. | 2026-12-12 |
+| Window | The client **starts in borderless fullscreen**; F11 switches to a window. | 2026-12-12 |
 | Backdrop | **Procedural stars** on `#090a14`, generated from a fixed seed in Apollo colours; no backdrop art. | 2026-12-12 |
 | Frame durations | **No frame shorter than 20 ms**; `Tools/BakeSprites.py` rejects one, and CI runs that check. The Colonyship's D1/D7 `Idle` frame goes from 1000 ms to 100 ms. | 2026-12-12 |
 

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Build">
+      <UniqueIdentifier>{74c2c9a0-9e8a-5bd8-98b6-d5dc9e4b7f29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Input">
+      <UniqueIdentifier>{9ffe28b0-40d1-5f33-bb9f-84831051cceb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Network">
+      <UniqueIdentifier>{bf8a1913-b143-515d-a4d6-caf16e6bfeb1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Presentation">
+      <UniqueIdentifier>{29905e10-92e4-546e-a4a9-f34d27e3c0ca}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Camera.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="FlightClient.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="FlightInput.h">
+      <Filter>Input</Filter>
+    </ClInclude>
+    <ClInclude Include="FlightScene.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="FootprintSlice.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="LaserArt.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="ShipEngineAnimation.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="Starfield.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>Build</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Camera.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="FlightClient.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="FlightInput.cpp">
+      <Filter>Input</Filter>
+    </ClCompile>
+    <ClCompile Include="FlightScene.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="FootprintSlice.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="LaserArt.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="ShipEngineAnimation.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="Starfield.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="pch.cpp">
+      <Filter>Build</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

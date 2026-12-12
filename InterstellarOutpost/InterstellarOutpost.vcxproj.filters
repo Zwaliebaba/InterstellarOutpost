@@ -2,10 +2,10 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Build">
-      <UniqueIdentifier>{2e6b6c0a-6f43-4c4b-9e64-1c5d1b7a9a01}</UniqueIdentifier>
+      <UniqueIdentifier>{74c2c9a0-9e8a-5bd8-98b6-d5dc9e4b7f29}</UniqueIdentifier>
     </Filter>
     <Filter Include="Application">
-      <UniqueIdentifier>{2e6b6c0a-6f43-4c4b-9e64-1c5d1b7a9a0b}</UniqueIdentifier>
+      <UniqueIdentifier>{6721a577-da14-57f2-85fd-65022f0f9bae}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -20,8 +20,5 @@
     <ClCompile Include="pch.cpp">
       <Filter>Build</Filter>
     </ClCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="packages.config" />
   </ItemGroup>
 </Project>

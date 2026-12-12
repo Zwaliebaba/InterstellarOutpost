@@ -24,14 +24,15 @@ Everything already settled in [`Design.md`](Design.md) applies and is not repeat
 | | |
 |---|---|
 | Ship | **One Frigate** (`Spaceship-Frigate`), player-controlled. The Frigate is also the first asset through the pipeline in `Design.md`. |
-| Controls | **Keyboard only**: WASD and the arrow keys, 8-way, with inertia; the ship turns through all 16 facings (§4). |
-| Braking | **Drag**: the ship comes to rest by itself when no key is held. |
+| Controls | **Keyboard only**: W/S raise and lower the speed, A/D turn through the 16 facings, Space fires; the arrow keys do the same as WASD (§4). |
+| Braking | **S** slows the ship to a stop. With no key held the speed holds. |
+| Weapon | **The laser** (§4a): shots stop on stations, with no damage. |
 | Animation | Idle, engine start, loop and stop, in all 16 directions. |
 | Stations | A hand-placed field of stations of footprint **1×1, 2×2 and 5×5** (§5). The ship flies **on the same plane** as the stations and **cannot enter their footprints**. |
 | Field | **48 × 48 tiles** with a soft wall at the edge. |
 | Backdrop | `#090a14` with **procedural stars** (§6). |
 
-**Out:** weapons, projectiles, shields, damage, explosions, FTL, faction recolouring (the ramps are still open), other ships, AI, HUD and UI, audio, menus, saving, networking and gamepad.
+**Out:** the other weapons, shields, damage, explosions, FTL, faction recolouring (the ramps are still open), other ships, AI, HUD and UI, audio, menus, saving, networking and gamepad.
 
 ### Art fixes before the build — *settled 2026-12-12, owner's to make*
 
@@ -109,35 +110,34 @@ cellPixels   = anchorPixels - cameraPixels - (rect.x + 16*b, rect.y) + frames[f]
 
 ---
 
-## 4. Flight — *settled 2026-12-12; figures and details proposed*
+## 4. Flight — *settled 2026-12-12, then changed the same day to throttle and turn; figures and details proposed*
 
-**Input.** The keys read in screen terms: W/↑ = D7 (N), D/→ = D11 (E), S/↓ = D15 (S), A/← = D3 (W). Two adjacent keys give a diagonal: W+D = D9, S+D = D13, S+A = D1, W+A = D5. The keys only ever give the eight odd directions; the even ones are passed through while turning. Opposite keys cancel. With no key held there is no thrust. Keys are sampled once per tick.
+**Input.** W/↑ raises the set speed and S/↓ lowers it. A/← turns the nose left on screen, which is counter-clockwise and down the art's numbering (D1 → D16 → D15). D/→ turns it right (D1 → D2). Opposite keys cancel. Space is the trigger (§4a). Keys are sampled once per tick, and the client sends them to the server as a command (ADR-007).
 
 **Model**, at a fixed **60 Hz** tick:
 
-1. **Turning.** When the input direction differs from the ship's facing, the facing steps one direction toward it at once, then one more every `TURN_STEP_MS`, the short way round. An exact reversal turns clockwise. D1 → D9 passes D2 to D8.
-2. **Thrust.** While any direction key is held, the ship accelerates along its **current facing**, so a turn carves a curve.
-3. **Speed cap** at `MAX_SPEED_TILES_PER_SECOND`.
-4. **Drag.** With no key held, velocity decays exponentially at `DRAG_PER_SECOND` and is zeroed below `REST_SPEED_TILES_PER_SECOND`.
-5. **Blocking** (§5) and the **field wall** zero the velocity component into the obstacle, so the ship slides along it.
+1. **Turning.** While a turn key is held, the facing steps one direction (22.5°) at once, then one more every `TURN_STEP_MS`. A tap is one step. A reversal takes eight steps, about 0.32 s.
+2. **Throttle.** W raises the set speed by `THRUST_TILES_PER_SECOND_SQ` up to `MAX_SPEED_TILES_PER_SECOND`, and S lowers it by `BRAKE_TILES_PER_SECOND_SQ` down to zero. There is no reverse. With neither held, the speed holds.
+3. **Flight along the nose.** The velocity is the facing's unit vector times the set speed. There is no drift, so a turn changes the course on the tick it lands.
+4. **Blocking** (§5) and the **field wall** zero the velocity component into the obstacle, so the ship slides along it at that component's speed. If nothing is left to slide along — the nose is straight into a face, or into a corner — the ship has stopped, and the set speed drops to zero with it.
+5. **The engine burns while the set speed is above zero.** In space nothing keeps a ship moving but its engine; this is what the engine animation shows.
 
 Starting values, tuned by feel. They live in one header, `FlightTuning.h`:
 
 | Constant | Start | Intent at 640 × 360 |
 |---|---|---|
-| `TURN_STEP_MS` | 45 | One 22.5° step. Full reversal ≈ 0.32 s: eight steps, the first at once. The turn rate is the 90 ms per 45° of the 8-direction build, in steps half the size |
-| `THRUST_TILES_PER_SECOND_SQ` | 6 | ≈ 0.7 s to full speed |
+| `TURN_STEP_MS` | 45 | One 22.5° step. Full reversal ≈ 0.32 s: eight steps, the first at once |
+| `THRUST_TILES_PER_SECOND_SQ` | 6 | W: ≈ 0.7 s from a stop to full speed |
+| `BRAKE_TILES_PER_SECOND_SQ` | 8 | S: 0.5 s from full speed to a stop |
 | `MAX_SPEED_TILES_PER_SECOND` | 4 | E/W ≈ 90 px/s: crossing the screen sideways takes ≈ 7 s |
-| `DRAG_PER_SECOND` | 1.5 | Coasts from full speed to rest in ≈ 3 s |
-| `REST_SPEED_TILES_PER_SECOND` | 0.05 | |
 | `SHIP_HALF_EXTENT_TILES` | 0.4 | Frigate collision square, 0.8 × 0.8 tiles |
 
 **Engine animation:**
 
 ```
-Idle_D<n> ──thrust on──▶ Engine_D<n>_Start ──ends──▶ Engine_D<n>_Loop (repeats)
+Idle_D<n> ──speed > 0──▶ Engine_D<n>_Start ──ends──▶ Engine_D<n>_Loop (repeats)
     ▲                                                        │
-    └────────ends──── Engine_D<n>_Stop ◀──thrust off─────────┘
+    └────────ends──── Engine_D<n>_Stop ◀──speed 0────────────┘
 ```
 
 - **The facing changes while the engine runs:** play `Engine_D<m>_Loop` of the new facing, at the elapsed loop time modulo the new loop's length. Restarting Start on every 45 ms turn step would never reach the loop.
@@ -146,6 +146,24 @@ Idle_D<n> ──thrust on──▶ Engine_D<n>_Start ──ends──▶ Engine_
 - **Idle is a still.** Its single frame is held, whatever its duration.
 
 Animation time follows the render clock, not the tick. It is presentation, and frame durations stay exact in milliseconds at any refresh rate.
+
+---
+
+## 4a. Laser — *settled 2026-12-12; figures proposed; recorded in [ADR-007](ADR/ADR-007-server-laser.md)*
+
+**Firing.** With Space held, the server fires once at once, then every `LASER_COOLDOWN_TICKS`. A shot starts `LASER_MUZZLE_TILES` ahead of the ship along its facing, which is where the art's `Gun_D<n>` slice projects to within a few pixels. It flies straight along that facing at `LASER_SPEED_TILES_PER_SECOND`.
+
+**Ending.** A shot that reaches a station footprint stops there and plays `Hit` once, just short of the face. A shot that leaves the field, or has flown `LASER_LIFETIME_TICKS`, simply ends. Shots pass through ships, and nothing takes damage.
+
+**Drawing.** `Effect-Laser` is a 32 × 32 canvas drawn round its centre. Its art has 8 directions in the old numbering. A shot on a compass point loops its own `Fly_D<n>`. A shot on an in-between heading loops whichever neighbour is nearer on screen (ADR-007). The Fly animation loops on the shot, interpolated between ticks like the ship. `Muzzle` plays once at the ship's `Gun_D<n>` slice when the server reports a shot, following the ship as it moves. `Hit` plays once where the shot stopped. Shots and hits enter the draw order (§5) as points in the world, so a shot passing behind a station is hidden by it.
+
+| Constant | Start | Intent |
+|---|---|---|
+| `LASER_COOLDOWN_TICKS` | 12 | Five shots a second with Space held |
+| `LASER_SPEED_TILES_PER_SECOND` | 16 | Four times the ship's top speed |
+| `LASER_LIFETIME_TICKS` | 45 | 0.75 s: a range of 12 tiles, about two-thirds of the screen's width |
+| `LASER_MUZZLE_TILES` | 1.0 | The Gun slice, measured on the Frigate: within 5 px on all 16 facings |
+| `LASER_HIT_STANDOFF_TILES` | 0.1 | Keeps the hit's draw-order point outside the station |
 
 ---
 
@@ -185,7 +203,7 @@ The camera is built from the ship's already-rounded anchor plus a separately rou
 
 **Interpolation.** The simulation runs at 60 Hz. For drawing, positions are interpolated between the last two ticks by the elapsed tick fraction, then rounded once (§3). That keeps motion even on 120/144 Hz displays.
 
-**Backdrop.** Clear to `#090a14`, the colour of the `BG` layer the art was drawn against. On top go single-pixel stars in Apollo greys and blues, scattered from a fixed seed in two layers that move at 0.25× and 0.5× of the camera, each snapped to whole pixels. The layers tile on a 640 × 360 period, so stars cover any camera position.
+**Backdrop.** Clear to `#090a14`, the colour of the `BG` layer the art was drawn against. On top go single-pixel stars in Apollo greys and blues, scattered from a fixed seed in two layers that move at 0.25× and 0.5× of the camera, each snapped to whole pixels. The layers tile on a 640 × 360 period, repeated across a larger view, so stars cover any camera position and any view.
 
 ---
 
@@ -195,16 +213,18 @@ This is the renderer decision R12 asks for. ADR-002 is the record; this section 
 
 - **API:** Direct3D 12 from the Windows SDK only (R14): `d3d12.h`, `dxgi1_6.h`, `wrl/client.h`. There is no Agility SDK and no `d3dx12.h`, so barriers, heaps and copy footprints are written by hand, the copy layout from `ID3D12Device::GetCopyableFootprints`. **Minimum: feature level 11_0 and Shader Model 6.0**, checked at start-up with `CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL)`. If either is missing, the game shows a clear message box rather than failing. In Debug, the D3D12 debug layer is enabled when it is installed.
 - **Frames:** two frames in flight, one fence, and per-frame command allocators and instance buffers.
-- **Internal target:** 640 × 360 `B8G8R8A8_UNORM`. Everything in §3–§6 is drawn into it at 1:1.
+- **Internal target:** `B8G8R8A8_UNORM`, the size of the view: 640 × 360 at least, more on a display of another shape (ADR-008). Everything in §3–§6 is drawn into it at 1:1.
 - **Sprites:** instanced quads, with one instance per sprite. Each instance holds the cell's integer screen position and size, its texel rectangle and its texture index. **The pixel shader fetches with `Texture2D.Load` on integer texel coordinates; no sampler exists anywhere in the sprite path**, so filtering cannot vary from draw to draw. Texels with alpha 0 are `discard`ed. There is **no blending and no depth buffer**: every texel is fully opaque or fully transparent (ADR-001), and the order comes from §5.
 - **Textures:** one per sprite file (ADR-001), as SRVs in one shader-visible descriptor table. The shader indexes it with `NonUniformResourceIndex(textureIndex)`, so the whole sorted list is **one draw call** however the textures interleave.
-- **Upscale:** a full-screen triangle into the back buffer at the largest whole scale `k` with `640k ≤ width` and `360k ≤ height`, centred, with black bars around it. It also uses `Load` (`pixel / k`), so this pass isn't a filter either. 1920 × 1080 gives ×3, 2560 × 1440 gives ×4, and 3840 × 2160 gives ×6. The client area can't be made smaller than 640 × 360.
-- **Window:** windowed, resizable, opening at the largest whole multiple of 640 × 360 that fits the monitor's work area: ×2 on a 1920 × 1080 monitor, whose work area the taskbar makes shorter than 1080. **F11** toggles borderless fullscreen, which gives ×3 there. The process is per-monitor DPI aware, so window pixels are display pixels. The swap chain is flip-discard `B8G8R8A8_UNORM` with vsync on.
+- **Upscale:** a full-screen triangle into the back buffer at the largest whole scale `k` with `640k ≤ width` and `360k ≤ height`. *Changed the same day ([ADR-008](ADR/ADR-008-view-fills-the-window.md)):* the view is `⌈width / k⌉ × ⌈height / k⌉`, so the image covers the window with no bars, overhanging by less than one scaled pixel. It also uses `Load` (`pixel / k`), so this pass isn't a filter either. 1920 × 1080 gives ×3, 2560 × 1440 gives ×4, and 3840 × 2160 gives ×6. The client area can't be made smaller than 640 × 360.
+- **Window:** **starts in borderless fullscreen** on its monitor, ×3 on a 1920 × 1080 display (settled 2026-12-12). **F11** toggles to a resizable window, which opens at the largest whole multiple of 640 × 360 that fits the monitor's work area: ×2 on a 1920 × 1080 monitor, whose work area the taskbar makes shorter than 1080. The process is per-monitor DPI aware, so window pixels are display pixels. The swap chain is flip-discard `B8G8R8A8_UNORM` with vsync on.
 - **Shaders:** `SpritesVS.hlsl`, `SpritesPS.hlsl`, `UpscaleVS.hlsl` and `UpscalePS.hlsl` in `Engine/Shader/`. They are **Shader Model 6.0, compiled by `FXCompile` items**, which Visual Studio runs through `dxc` when SM 6 is selected. `dxc` ships with the Windows SDK. The output goes to `Engine/CompiledShader/<Name>.h` as `g_<Name>` byte arrays (AGENTS.md §2).
 
 ---
 
-## 8. Solution and code shape — *built; recorded in [ADR-003](ADR/ADR-003-solution-layout.md)*
+## 8. Solution and code shape — *built; recorded in [ADR-003](ADR/ADR-003-solution-layout.md), then replaced*
+
+> **Replaced on 2026-12-12**, once the game was settled as an MMO. The code is now six libraries split by layer and by client or server side ([ADR-004](ADR/ADR-004-client-server-libraries.md)), three NuGet packages are allowed ([ADR-005](ADR/ADR-005-nuget-packages.md)), and flight runs on a server inside the client's process ([ADR-006](ADR/ADR-006-in-process-server.md)). What follows is the MVP's layout as first built, kept for its reasoning; where it disagrees with those ADRs, they win.
 
 Built with one change to the proposal below: **Game is a static library and the executable is a third project, `InterstellarOutpost`**, so that `GameTests` can link the game's rules. ADR-003 has the layout as built.
 
@@ -294,13 +314,14 @@ InterstellarOutpost/
 
 On the owner's machine, built through the solution in Debug and Release, run and looked at:
 
-1. On a 1920 × 1080 display, borderless fullscreen (F11) shows the 640 × 360 image at ×3, with no softness: in a screenshot, every 3 × 3 block is one colour.
+1. On a 1920 × 1080 display, borderless fullscreen, as the game starts, shows the 640 × 360 image at ×3, with no softness: in a screenshot, every 3 × 3 block is one colour. On a display of any other shape there are no black bars: more of space shows, at the same sharpness.
 2. The Frigate starts idle at the field centre, facing D1.
-3. The 8 key combinations fly the 8 compass directions. Turns step through the intermediate facings, all 16 of them, and the hull doesn't jump.
-4. Engine start, loop and stop play in every direction. Turning while thrusting doesn't restart Start.
-5. The ship coasts to rest when the keys are released.
+3. A and D turn the nose through all 16 facings, a step at a time, and the hull doesn't jump. W and S raise and lower the speed, the ship holds it with no key down, and it always flies where its nose points.
+4. Engine start, loop and stop play in every direction. Turning while moving doesn't restart Start.
+5. S brings the ship to a stop, and it doesn't reverse.
 6. The ship can't enter any station or leave the field; it slides along them.
 7. Flying round the 5×5 PowerStation, the ship is drawn behind it on the north side and in front of it on the south side, with no wrong frame at any corner.
 8. With the camera's lookahead, the ship never shimmers by a pixel against the world, at 60 Hz and on a high-refresh display.
 9. E/W flight doesn't feel too fast, and N/S flight doesn't feel sluggish. If it does, the tuning in §4 changes, not the model.
-10. The tests run and pass, the checkers that exist pass, and nothing third-party is linked.
+10. Space fires the laser from the gun in every facing: the flash sits on the gun, shots fly straight, pass behind stations where they should, and stop on a station with the hit effect.
+11. The tests run and pass, the checkers that exist pass, and nothing third-party is linked.

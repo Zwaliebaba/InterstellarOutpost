@@ -1,13 +1,19 @@
-// Interstellar Outpost: the window, the fixed 60 Hz simulation loop and the render call (Design/MVP-Flight.md §6, §7).
+// Interstellar Outpost: the window, the fixed 60 Hz loop that runs the server and the client, and the render call
+// (Design/MVP-Flight.md §6, §7; ADR-006). For now the server runs in this process and the two talk through a loopback
+// connection; nothing but this file knows that.
 #include "pch.h"
 
+#include "FlightClient.h"
 #include "FlightInput.h"
 #include "FlightScene.h"
+#include "FlightServer.h"
 #include "FlightTuning.h"
 #include "GraphicsDevice.h"
 #include "Keyboard.h"
+#include "LoopbackTransport.h"
 #include "SpriteRenderer.h"
 #include "SwapChain.h"
+#include "TickClock.h"
 #include "Window.h"
 
 namespace
@@ -53,13 +59,14 @@ std::filesystem::path SpritesFolder()
   return std::filesystem::path(modulePath).parent_path().parent_path() / L"Sprites";
 }
 
-Game::FlightKeys SampleKeys(const Engine::Keyboard& _keyboard) noexcept
+Game::FlightKeys SampleKeys(const Neuron::Keyboard& _keyboard) noexcept
 {
   Game::FlightKeys keys;
-  keys.up = _keyboard.IsDown('W') || _keyboard.IsDown(VK_UP);
-  keys.right = _keyboard.IsDown('D') || _keyboard.IsDown(VK_RIGHT);
-  keys.down = _keyboard.IsDown('S') || _keyboard.IsDown(VK_DOWN);
-  keys.left = _keyboard.IsDown('A') || _keyboard.IsDown(VK_LEFT);
+  keys.speedUp = _keyboard.IsDown('W') || _keyboard.IsDown(VK_UP);
+  keys.slowDown = _keyboard.IsDown('S') || _keyboard.IsDown(VK_DOWN);
+  keys.turnLeft = _keyboard.IsDown('A') || _keyboard.IsDown(VK_LEFT);
+  keys.turnRight = _keyboard.IsDown('D') || _keyboard.IsDown(VK_RIGHT);
+  keys.fire = _keyboard.IsDown(VK_SPACE);
   return keys;
 }
 
@@ -72,27 +79,33 @@ std::int64_t Counter() noexcept
 
 int Run(HINSTANCE _instance)
 {
-  Engine::Keyboard keyboard;
-  Engine::Window window;
-  if (!window.Create(_instance, {TITLE, Engine::INTERNAL_WIDTH_PIXELS, Engine::INTERNAL_HEIGHT_PIXELS}, keyboard))
+  Neuron::Keyboard keyboard;
+  Neuron::Window window;
+  if (!window.Create(_instance,
+                     {.title = TITLE,
+                      .baseWidthPixels = Neuron::MIN_VIEW_WIDTH_PIXELS,
+                      .baseHeightPixels = Neuron::MIN_VIEW_HEIGHT_PIXELS,
+                      .startFullscreen = true},
+                     keyboard))
   {
     return Fail("The window could not be created.");
   }
 
   std::string error;
-  Engine::GraphicsDevice device;
+  Neuron::GraphicsDevice device;
   if (!device.Create(error))
   {
     return Fail("Interstellar Outpost needs a Direct3D 12 graphics card with feature level 11_0 and Shader Model 6.0.\n\n" + error);
   }
-  Engine::SwapChain swapChain;
+  Neuron::SwapChain swapChain;
   if (!swapChain.Create(device, window.Handle(), static_cast<std::uint32_t>(window.ClientWidthPixels()),
                         static_cast<std::uint32_t>(window.ClientHeightPixels()), error))
   {
     return Fail(error);
   }
-  Engine::SpriteRenderer renderer;
-  if (!renderer.Create(device, error))
+  Neuron::SpriteRenderer renderer;
+  if (!renderer.Create(device, Game::SPACE_COLOR_BGRA, error) ||
+      !renderer.Resize(static_cast<int>(swapChain.WidthPixels()), static_cast<int>(swapChain.HeightPixels()), error))
   {
     return Fail(error);
   }
@@ -102,12 +115,18 @@ int Run(HINSTANCE _instance)
     return Fail("The sprites could not be loaded. Build the solution, which bakes them into x64\\Sprites.\n\n" + error);
   }
 
+  // The server, and this client's connection to it. MsQuic replaces the loopback when the server moves out (ADR-006).
+  Neuron::LoopbackTransport::Pair connection = Neuron::LoopbackTransport::CreatePair();
+  Game::FlightServer server;
+  server.Connect(std::move(connection.server));
+  Game::FlightClient client(std::move(connection.client));
+  Neuron::TickClock clock(static_cast<double>(Game::TICK_SECONDS), MAX_FRAME_SECONDS);
+
   LARGE_INTEGER frequency{};
   QueryPerformanceFrequency(&frequency);
   const std::int64_t startCounter = Counter();
   std::int64_t previousCounter = startCounter;
   std::uint64_t previousClockMs = 0;
-  double accumulatorSeconds = 0.0;
 
   while (window.PumpMessages())
   {
@@ -127,21 +146,33 @@ int Run(HINSTANCE _instance)
     {
       device.WaitForIdle();
       if (!swapChain.Resize(static_cast<std::uint32_t>(window.ClientWidthPixels()), static_cast<std::uint32_t>(window.ClientHeightPixels()),
-                            error))
+                            error) ||
+          !renderer.Resize(static_cast<int>(swapChain.WidthPixels()), static_cast<int>(swapChain.HeightPixels()), error))
       {
         return Fail(error);
       }
     }
 
-    accumulatorSeconds += std::min(frameSeconds, MAX_FRAME_SECONDS);
-    while (accumulatorSeconds >= static_cast<double>(Game::TICK_SECONDS))
+    // Each tick in the order a remote server would see it: the command goes out, the server ticks, the snapshot comes
+    // back. In one process that costs no latency; across a network the snapshot arrives later and the client still only
+    // draws what the server said.
+    for (int tick = clock.Advance(frameSeconds); tick > 0; --tick)
     {
-      scene.Tick(Game::DirectionFromKeys(SampleKeys(keyboard)));
-      accumulatorSeconds -= static_cast<double>(Game::TICK_SECONDS);
+      static_cast<void>(client.SendCommand(Game::CommandFromKeys(SampleKeys(keyboard))));
+      server.Tick();
+      Game::ServerMessage message;
+      while (client.Receive(message))
+      {
+        std::visit([&scene](const auto& _snapshot) { scene.ApplySnapshot(_snapshot); }, message);
+      }
+    }
+    if (!client.IsConnected())
+    {
+      return Fail("The connection to the server closed.");
     }
 
-    scene.Render(renderer, static_cast<float>(accumulatorSeconds / static_cast<double>(Game::TICK_SECONDS)), deltaMs);
-    if (!renderer.RenderFrame(swapChain, Game::SPACE_COLOR_BGRA, error))
+    scene.Render(renderer, clock.TickFraction(), deltaMs);
+    if (!renderer.RenderFrame(swapChain, error))
     {
       return Fail(error);
     }

@@ -1,6 +1,6 @@
 # ADR-003 — Solution layout: two libraries, an executable and two test suites
 
-**Status:** accepted, 2026-12-12
+**Status:** accepted, 2026-12-12. The project table, edges, filters and header registry are **superseded by ADR-004**; the solution file, the build settings and the sprite bake stand. The open point below was closed by `Build/CheckProjectFiles.py`.
 
 ## Context
 
