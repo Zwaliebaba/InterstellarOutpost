@@ -8,32 +8,40 @@ namespace Engine
 namespace
 {
 
+constexpr float COS_22_5 = 0.92387953f;
+constexpr float SIN_22_5 = 0.38268343f;
 constexpr float DIAGONAL = 0.70710678f;
+
+/// D1 is world +Y and each step turns 22.5 degrees clockwise on screen: D3 = (-1, +1)/sqrt(2), D5 = -X, D13 = +X.
+constexpr std::array<WorldVector, DIRECTION_COUNT> VECTORS = {{
+  {0.0f, 1.0f},
+  {-SIN_22_5, COS_22_5},
+  {-DIAGONAL, DIAGONAL},
+  {-COS_22_5, SIN_22_5},
+  {-1.0f, 0.0f},
+  {-COS_22_5, -SIN_22_5},
+  {-DIAGONAL, -DIAGONAL},
+  {-SIN_22_5, -COS_22_5},
+  {0.0f, -1.0f},
+  {SIN_22_5, -COS_22_5},
+  {DIAGONAL, -DIAGONAL},
+  {COS_22_5, -SIN_22_5},
+  {1.0f, 0.0f},
+  {COS_22_5, SIN_22_5},
+  {DIAGONAL, DIAGONAL},
+  {SIN_22_5, COS_22_5},
+}};
 
 } // namespace
 
 WorldVector DirectionVector(Direction _direction) noexcept
 {
-  switch (_direction)
+  const int index = DirectionIndex(_direction);
+  if (index < 0 || index >= DIRECTION_COUNT)
   {
-  case Direction::D1:
-    return {0.0f, 1.0f};
-  case Direction::D2:
-    return {-DIAGONAL, DIAGONAL};
-  case Direction::D3:
-    return {-1.0f, 0.0f};
-  case Direction::D4:
-    return {-DIAGONAL, -DIAGONAL};
-  case Direction::D5:
-    return {0.0f, -1.0f};
-  case Direction::D6:
-    return {DIAGONAL, -DIAGONAL};
-  case Direction::D7:
-    return {1.0f, 0.0f};
-  case Direction::D8:
-    return {DIAGONAL, DIAGONAL};
+    return {};
   }
-  return {};
+  return VECTORS[static_cast<std::size_t>(index)];
 }
 
 std::optional<Direction> DirectionFromScreen(int _screenX, int _screenY) noexcept
@@ -42,19 +50,19 @@ std::optional<Direction> DirectionFromScreen(int _screenX, int _screenY) noexcep
   const int stepY = (_screenY > 0) - (_screenY < 0);
   if (stepY < 0)
   {
-    return stepX < 0 ? Direction::D3 : (stepX > 0 ? Direction::D5 : Direction::D4);
+    return stepX < 0 ? Direction::D5 : (stepX > 0 ? Direction::D9 : Direction::D7);
   }
   if (stepY > 0)
   {
-    return stepX < 0 ? Direction::D1 : (stepX > 0 ? Direction::D7 : Direction::D8);
+    return stepX < 0 ? Direction::D1 : (stepX > 0 ? Direction::D13 : Direction::D15);
   }
   if (stepX < 0)
   {
-    return Direction::D2;
+    return Direction::D3;
   }
   if (stepX > 0)
   {
-    return Direction::D6;
+    return Direction::D11;
   }
   return std::nullopt;
 }
@@ -74,7 +82,7 @@ std::string DirectionName(std::string_view _base, Direction _direction, std::str
 {
   std::string name(_base);
   name += "_D";
-  name += static_cast<char>('0' + DirectionNumber(_direction));
+  name += std::to_string(DirectionNumber(_direction));
   if (!_phase.empty())
   {
     name += '_';

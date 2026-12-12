@@ -10,7 +10,7 @@ inline constexpr int TICKS_PER_SECOND = 60;
 inline constexpr float TICK_SECONDS = 1.0f / static_cast<float>(TICKS_PER_SECOND);
 inline constexpr float TICK_MS = 1000.0f / static_cast<float>(TICKS_PER_SECOND);
 
-inline constexpr float TURN_STEP_MS = 90.0f;                // one direction step; the first step is immediate
+inline constexpr float TURN_STEP_MS = 45.0f;                // one 22.5-degree step; the first step is immediate
 inline constexpr float THRUST_TILES_PER_SECOND_SQ = 6.0f;   // about 0.7 s to full speed
 inline constexpr float MAX_SPEED_TILES_PER_SECOND = 4.0f;   // E/W about 90 px/s
 inline constexpr float DRAG_PER_SECOND = 1.5f;              // coasts from full speed to rest in about 3 s

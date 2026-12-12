@@ -24,13 +24,42 @@ TEST_CLASS(IsoProjectionTests)
 public:
   TEST_METHOD(EachDirectionProjectsOntoItsScreenDirection)
   {
-    // Screen x and y signs for D1 (SW) round to D8 (S), +y down.
-    constexpr std::array<std::array<int, 2>, 8> EXPECTED = {{{-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}}};
+    // Screen x and y signs for D1 (SW) round to D16 (SSW), +y down.
+    constexpr std::array<std::array<int, 2>, 16> EXPECTED = {{{-1, 1},
+                                                              {-1, 1},
+                                                              {-1, 0},
+                                                              {-1, -1},
+                                                              {-1, -1},
+                                                              {-1, -1},
+                                                              {0, -1},
+                                                              {1, -1},
+                                                              {1, -1},
+                                                              {1, -1},
+                                                              {1, 0},
+                                                              {1, 1},
+                                                              {1, 1},
+                                                              {1, 1},
+                                                              {0, 1},
+                                                              {-1, 1}}};
     for (int index = 0; index < Engine::DIRECTION_COUNT; ++index)
     {
       const Engine::PixelVector projected = Engine::Project(Engine::DirectionVector(Engine::DirectionFromIndex(index)));
       Assert::AreEqual(EXPECTED[static_cast<std::size_t>(index)][0], Sign(projected.x));
       Assert::AreEqual(EXPECTED[static_cast<std::size_t>(index)][1], Sign(projected.y));
+    }
+  }
+
+  TEST_METHOD(EachDirectionIsAUnitVectorOneStepClockwiseFromThePrevious)
+  {
+    for (int index = 0; index < Engine::DIRECTION_COUNT; ++index)
+    {
+      const Engine::WorldVector vector = Engine::DirectionVector(Engine::DirectionFromIndex(index));
+      Assert::AreEqual(1.0f, Engine::Length(vector), 1.0e-5f);
+
+      // On screen, with +y down, a positive cross product means the next direction is clockwise of this one.
+      const Engine::PixelVector here = Engine::Project(vector);
+      const Engine::PixelVector next = Engine::Project(Engine::DirectionVector(Engine::DirectionFromIndex(index + 1)));
+      Assert::IsTrue(here.x * next.y - here.y * next.x > 0.0f);
     }
   }
 
@@ -71,36 +100,37 @@ public:
   TEST_METHOD(TurnsTakeTheShortWay)
   {
     Assert::IsTrue(Engine::TurnToward(Engine::Direction::D1, Engine::Direction::D3) == Engine::Direction::D2);
-    Assert::IsTrue(Engine::TurnToward(Engine::Direction::D1, Engine::Direction::D7) == Engine::Direction::D8);
-    Assert::IsTrue(Engine::TurnToward(Engine::Direction::D8, Engine::Direction::D2) == Engine::Direction::D1);
-    Assert::IsTrue(Engine::TurnToward(Engine::Direction::D4, Engine::Direction::D4) == Engine::Direction::D4);
+    Assert::IsTrue(Engine::TurnToward(Engine::Direction::D1, Engine::Direction::D13) == Engine::Direction::D16);
+    Assert::IsTrue(Engine::TurnToward(Engine::Direction::D16, Engine::Direction::D2) == Engine::Direction::D1);
+    Assert::IsTrue(Engine::TurnToward(Engine::Direction::D7, Engine::Direction::D7) == Engine::Direction::D7);
   }
 
   TEST_METHOD(ExactReversalsTurnClockwise)
   {
-    // D1 -> D5 passes D2, D3 and D4.
+    // D1 -> D9 passes D2 to D8.
     Engine::Direction facing = Engine::Direction::D1;
-    for (const Engine::Direction expected : {Engine::Direction::D2, Engine::Direction::D3, Engine::Direction::D4, Engine::Direction::D5})
+    for (int number = 2; number <= 9; ++number)
     {
-      facing = Engine::TurnToward(facing, Engine::Direction::D5);
-      Assert::IsTrue(facing == expected);
+      facing = Engine::TurnToward(facing, Engine::Direction::D9);
+      Assert::AreEqual(number, Engine::DirectionNumber(facing));
     }
-    Assert::IsTrue(Engine::TurnToward(Engine::Direction::D6, Engine::Direction::D2) == Engine::Direction::D7);
+    Assert::IsTrue(Engine::TurnToward(Engine::Direction::D12, Engine::Direction::D4) == Engine::Direction::D13);
   }
 
   TEST_METHOD(ScreenStepsNameTheirDirection)
   {
     Assert::IsFalse(Engine::DirectionFromScreen(0, 0).has_value());
     Assert::IsTrue(Engine::DirectionFromScreen(-1, 1) == Engine::Direction::D1);
-    Assert::IsTrue(Engine::DirectionFromScreen(0, -1) == Engine::Direction::D4);
-    Assert::IsTrue(Engine::DirectionFromScreen(1, 0) == Engine::Direction::D6);
-    Assert::IsTrue(Engine::DirectionFromScreen(1, 1) == Engine::Direction::D7);
+    Assert::IsTrue(Engine::DirectionFromScreen(0, -1) == Engine::Direction::D7);
+    Assert::IsTrue(Engine::DirectionFromScreen(1, 0) == Engine::Direction::D11);
+    Assert::IsTrue(Engine::DirectionFromScreen(1, 1) == Engine::Direction::D13);
   }
 
   TEST_METHOD(NamesFollowTheArt)
   {
     Assert::AreEqual(std::string("Idle_D3"), Engine::DirectionName("Idle", Engine::Direction::D3));
     Assert::AreEqual(std::string("Engine_D8_Loop"), Engine::DirectionName("Engine", Engine::Direction::D8, "Loop"));
+    Assert::AreEqual(std::string("Pivot_D16"), Engine::DirectionName("Pivot", Engine::Direction::D16));
   }
 };
 

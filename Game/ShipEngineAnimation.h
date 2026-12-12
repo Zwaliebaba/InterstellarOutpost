@@ -23,7 +23,7 @@ enum class EnginePhase : std::uint8_t
 class ShipEngineAnimation
 {
 public:
-  /// Finds Idle_D<n> and Engine_D<n>_Start|Loop|Stop for all 8 directions, and fails naming the first one missing.
+  /// Finds Idle_D<n> and Engine_D<n>_Start|Loop|Stop for all 16 directions, and fails naming the first one missing.
   /// The sheet must outlive the animation.
   [[nodiscard]] static bool Create(const Engine::SpriteSheet& _sheet, Engine::Direction _facing, ShipEngineAnimation& _outAnimation,
                                    std::string& _outError);

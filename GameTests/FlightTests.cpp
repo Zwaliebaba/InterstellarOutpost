@@ -42,9 +42,9 @@ public:
 
       // Indexed by [screenY + 1][screenX + 1], +y down.
       const std::array<std::array<std::optional<Direction>, 3>, 3> expected = {{
-        {Direction::D3, Direction::D4, Direction::D5},
-        {Direction::D2, std::nullopt, Direction::D6},
-        {Direction::D1, Direction::D8, Direction::D7},
+        {Direction::D5, Direction::D7, Direction::D9},
+        {Direction::D3, std::nullopt, Direction::D11},
+        {Direction::D1, Direction::D15, Direction::D13},
       }};
       const int row = screenY + 1;
       const int column = screenX + 1;
@@ -56,45 +56,45 @@ public:
   {
     Assert::IsFalse(Game::DirectionFromKeys({true, false, true, false}).has_value());
     Assert::IsFalse(Game::DirectionFromKeys({true, true, true, true}).has_value());
-    Assert::IsTrue(Game::DirectionFromKeys({true, true, true, false}) == Engine::Direction::D6);
+    Assert::IsTrue(Game::DirectionFromKeys({true, true, true, false}) == Engine::Direction::D11);
   }
 };
 
 TEST_CLASS(ShipFlightTests)
 {
 public:
-  TEST_METHOD(TheFirstTurnStepIsImmediateAndAReversalTakesFourSteps)
+  TEST_METHOD(TheFirstTurnStepIsImmediateAndAReversalTakesEightSteps)
   {
     Game::ShipFlight ship({24.0f, 24.0f}, Engine::Direction::D1);
-    ship.Step(Engine::Direction::D5, {}, OPEN_FIELD);
+    ship.Step(Engine::Direction::D9, {}, OPEN_FIELD);
     Assert::IsTrue(ship.Facing() == Engine::Direction::D2);
 
     int ticks = 1;
-    while (ship.Facing() != Engine::Direction::D5 && ticks < 100)
+    while (ship.Facing() != Engine::Direction::D9 && ticks < 100)
     {
-      ship.Step(Engine::Direction::D5, {}, OPEN_FIELD);
+      ship.Step(Engine::Direction::D9, {}, OPEN_FIELD);
       ++ticks;
     }
-    // Three more steps 90 ms apart: about 270 ms, so the 17th tick at the latest.
-    Assert::IsTrue(ticks >= 16 && ticks <= 18);
+    // Seven more steps 45 ms apart: about 315 ms, so the 20th tick at the latest.
+    Assert::IsTrue(ticks >= 19 && ticks <= 21);
   }
 
   TEST_METHOD(SpeedIsCapped)
   {
-    Game::ShipFlight ship({24.0f, 24.0f}, Engine::Direction::D7);
+    Game::ShipFlight ship({24.0f, 24.0f}, Engine::Direction::D13);
     for (int tick = 0; tick < 5 * Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Engine::Direction::D7, {}, Engine::WorldRect{-1000.0f, -1000.0f, 1000.0f, 1000.0f});
+      ship.Step(Engine::Direction::D13, {}, Engine::WorldRect{-1000.0f, -1000.0f, 1000.0f, 1000.0f});
     }
     Assert::AreEqual(Game::MAX_SPEED_TILES_PER_SECOND, Engine::Length(ship.VelocityTilesPerSecond()), 1.0e-3f);
   }
 
   TEST_METHOD(DragBringsTheShipToRest)
   {
-    Game::ShipFlight ship({24.0f, 24.0f}, Engine::Direction::D6);
+    Game::ShipFlight ship({24.0f, 24.0f}, Engine::Direction::D11);
     for (int tick = 0; tick < 2 * Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Engine::Direction::D6, {}, OPEN_FIELD);
+      ship.Step(Engine::Direction::D11, {}, OPEN_FIELD);
     }
     int ticks = 0;
     while (Engine::Length(ship.VelocityTilesPerSecond()) > 0.0f && ticks < 10 * Game::TICKS_PER_SECOND)
@@ -110,12 +110,12 @@ public:
 
   TEST_METHOD(BlockingSlidesAlongAWall)
   {
-    // Flying D8 (+x, +y) into a station's north-west face: x stops, y carries on.
+    // Flying D15 (+x, +y) into a station's north-west face: x stops, y carries on.
     const std::array<Engine::WorldRect, 1> station = {Engine::WorldRect{26.0f, 20.0f, 31.0f, 30.0f}};
-    Game::ShipFlight ship({24.0f, 24.0f}, Engine::Direction::D8);
+    Game::ShipFlight ship({24.0f, 24.0f}, Engine::Direction::D15);
     for (int tick = 0; tick < Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Engine::Direction::D8, station, OPEN_FIELD);
+      ship.Step(Engine::Direction::D15, station, OPEN_FIELD);
     }
     Assert::AreEqual(26.0f - Game::SHIP_HALF_EXTENT_TILES, ship.PositionWorld().x, 1.0e-3f);
     Assert::IsTrue(ship.PositionWorld().y > 25.0f);
@@ -139,7 +139,7 @@ public:
     {
       const int phase = tick / 90;
       const std::optional<Engine::Direction> input =
-        phase % 9 == 8 ? std::nullopt : std::optional<Engine::Direction>(Engine::DirectionFromIndex(phase * 5 % 8));
+        phase % 9 == 8 ? std::nullopt : std::optional<Engine::Direction>(Engine::DirectionFromIndex(phase * 5 % Engine::DIRECTION_COUNT));
       ship.Step(input, obstacles, field);
 
       const Engine::WorldRect bounds = Game::ShipBoundsWorld(ship.PositionWorld());
@@ -156,10 +156,10 @@ public:
   {
     // Sliding along the face and past the corner, the ship carries on rather than sticking at the corner.
     const std::array<Engine::WorldRect, 1> station = {Engine::WorldRect{26.0f, 20.0f, 31.0f, 25.0f}};
-    Game::ShipFlight ship({24.0f, 23.0f}, Engine::Direction::D8);
+    Game::ShipFlight ship({24.0f, 23.0f}, Engine::Direction::D15);
     for (int tick = 0; tick < 3 * Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Engine::Direction::D8, station, OPEN_FIELD);
+      ship.Step(Engine::Direction::D15, station, OPEN_FIELD);
     }
     Assert::IsTrue(ship.PositionWorld().x > 26.0f);
     Assert::IsTrue(ship.PositionWorld().y > 25.0f);
