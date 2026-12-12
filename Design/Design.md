@@ -79,7 +79,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | Ships and stations | **One plane.** Ships fly among stations and are drawn behind or in front of them by footprint. **Ships cannot enter a station's footprint.** | 2026-12-12 |
 | MVP field | **48 × 48 tiles**, with a soft wall at the edge. | 2026-12-12 |
 | Backdrop | **Procedural stars** on `#090a14`, generated from a fixed seed in Apollo colours; no backdrop art. | 2026-12-12 |
-| Frame durations | **No frame shorter than 20 ms**; the bake rejects one. It can be switched on now that the Frigate D7 fix has landed. The Colonyship's D1/D7 `Idle` frame goes from 1000 ms to 100 ms. | 2026-12-12 |
+| Frame durations | **No frame shorter than 20 ms**; `Tools/BakeSprites.py` rejects one, and CI runs that check. The Colonyship's D1/D7 `Idle` frame goes from 1000 ms to 100 ms. | 2026-12-12 |
 
 ---
 

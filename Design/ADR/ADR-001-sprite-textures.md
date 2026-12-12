@@ -21,7 +21,8 @@ The palette lock (`Design.md`: Apollo only, fully opaque, normal blending, a `BG
   - a drawn layer or cel has opacity below 255 or a blend mode other than normal;
   - a pixel is semi-transparent;
   - a composited colour is outside Apollo;
-  - a station (`Art/Orbitals`, `Art/Structures`, except `Orbital-Aerostat`) lacks exactly one `Footprint_<a>x<b>` slice whose rectangle is 16·(a + b) × 8·(a + b) px, the same in every frame and inside the canvas (`Design.md`, added 2026-12-12).
+  - a station (`Art/Orbitals`, `Art/Structures`, except `Orbital-Aerostat`) lacks exactly one `Footprint_<a>x<b>` slice whose rectangle is 16·(a + b) × 8·(a + b) px, the same in every frame and inside the canvas (`Design.md`, added 2026-12-12);
+  - a frame lasts less than 20 ms (`Design.md`, "Frame durations", added 2026-12-12). The error names every short frame. Measured: the shortest frame in the 63 baked sprites is 25 ms (`Orbital-Defenseplatform1`, read from the sidecars), and a copy of `Spaceship-Frigate` with its D7 frames set back to 7 ms fails, naming frames 106–112.
 
   The tool never snaps a colour or bakes an opacity itself; that was done once, in the art, and the check keeps it that way.
 - **Pixel format:** `DXGI_FORMAT_B8G8R8A8_UNORM`, uncompressed, one mip level, in the legacy DDS header (masks `00FF0000 / 0000FF00 / 000000FF / FF000000`). Every loader and viewer reads that header as `B8G8R8A8_UNORM`, and a hand-written loader (R14) needs only the 128-byte header.
