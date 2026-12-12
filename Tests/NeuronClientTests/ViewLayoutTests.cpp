@@ -100,9 +100,9 @@ public:
     Assert::AreEqual(1.2f, layout.windowPixelsPerArtPixel, 1e-5f);
     Assert::IsTrue(layout.viewPixels == Neuron::PixelSize{1600, 900});
     // Far enough out, an art pixel is smaller than a window pixel.
-    const Neuron::ViewLayout far = Neuron::ComputeViewLayout(1920, 1080, 0.1f);
-    Assert::AreEqual(0.3f, far.windowPixelsPerArtPixel, 1e-5f);
-    Assert::IsTrue(far.viewPixels == Neuron::PixelSize{6400, 3600});
+    const Neuron::ViewLayout distant = Neuron::ComputeViewLayout(1920, 1080, 0.1f);
+    Assert::AreEqual(0.3f, distant.windowPixelsPerArtPixel, 1e-5f);
+    Assert::IsTrue(distant.viewPixels == Neuron::PixelSize{6400, 3600});
   }
 
   TEST_METHOD(TheZoomStopsAtTheStandardLevelAndAtTheLargestTexture)
