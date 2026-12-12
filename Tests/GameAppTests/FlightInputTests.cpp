@@ -10,36 +10,30 @@ namespace GameAppTests
 TEST_CLASS(FlightInputTests)
 {
 public:
-  TEST_METHOD(AllSixteenKeyCombinations)
+  TEST_METHOD(EachKeyAsksForItsOwnThing)
   {
-    using Neuron::Direction;
-    for (int mask = 0; mask < 16; ++mask)
-    {
-      Game::FlightKeys keys;
-      keys.up = (mask & 1) != 0;
-      keys.right = (mask & 2) != 0;
-      keys.down = (mask & 4) != 0;
-      keys.left = (mask & 8) != 0;
-      const int screenX = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-      const int screenY = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+    Assert::IsTrue(Game::CommandFromKeys({.speedUp = true}).throttle == Game::ThrottleInput::Raise);
+    Assert::IsTrue(Game::CommandFromKeys({.slowDown = true}).throttle == Game::ThrottleInput::Lower);
+    Assert::IsTrue(Game::CommandFromKeys({.turnLeft = true}).turn == Game::TurnInput::Left);
+    Assert::IsTrue(Game::CommandFromKeys({.turnRight = true}).turn == Game::TurnInput::Right);
+    Assert::IsTrue(Game::CommandFromKeys({.fire = true}).fire);
 
-      // Indexed by [screenY + 1][screenX + 1], +y down.
-      const std::array<std::array<std::optional<Direction>, 3>, 3> expected = {{
-        {Direction::D3, Direction::D4, Direction::D5},
-        {Direction::D2, std::nullopt, Direction::D6},
-        {Direction::D1, Direction::D8, Direction::D7},
-      }};
-      const int row = screenY + 1;
-      const int column = screenX + 1;
-      Assert::IsTrue(Game::DirectionFromKeys(keys) == expected[static_cast<std::size_t>(row)][static_cast<std::size_t>(column)]);
-    }
+    const Game::ShipCommand nothing = Game::CommandFromKeys({});
+    Assert::IsTrue(nothing.throttle == Game::ThrottleInput::Hold);
+    Assert::IsTrue(nothing.turn == Game::TurnInput::None);
+    Assert::IsFalse(nothing.fire);
   }
 
-  TEST_METHOD(OppositeKeysCancel)
+  TEST_METHOD(OppositeKeysCancelAndTheRestCombine)
   {
-    Assert::IsFalse(Game::DirectionFromKeys({true, false, true, false}).has_value());
-    Assert::IsFalse(Game::DirectionFromKeys({true, true, true, true}).has_value());
-    Assert::IsTrue(Game::DirectionFromKeys({true, true, true, false}) == Neuron::Direction::D6);
+    const Game::ShipCommand both = Game::CommandFromKeys({.speedUp = true, .slowDown = true, .turnLeft = true, .turnRight = true});
+    Assert::IsTrue(both.throttle == Game::ThrottleInput::Hold);
+    Assert::IsTrue(both.turn == Game::TurnInput::None);
+
+    const Game::ShipCommand all = Game::CommandFromKeys({.speedUp = true, .turnRight = true, .fire = true});
+    Assert::IsTrue(all.throttle == Game::ThrottleInput::Raise);
+    Assert::IsTrue(all.turn == Game::TurnInput::Right);
+    Assert::IsTrue(all.fire);
   }
 };
 

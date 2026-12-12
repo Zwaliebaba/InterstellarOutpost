@@ -4,11 +4,27 @@
 #include "Direction.h"
 #include "IsoProjection.h"
 
-#include <optional>
+#include <cstdint>
 #include <span>
 
 namespace Game
 {
+
+/// What the pilot does to the set speed this tick: raise it (W), lower it (S), or leave it where it is.
+enum class ThrottleInput : std::uint8_t
+{
+  Hold,
+  Raise,
+  Lower
+};
+
+/// Which way the pilot turns the nose this tick: A is left, D is right, both or neither is no turn.
+enum class TurnInput : std::uint8_t
+{
+  None,
+  Left,
+  Right
+};
 
 /// The ship's collision square at a position: half-extent SHIP_HALF_EXTENT_TILES round it.
 [[nodiscard]] Neuron::WorldRect ShipBoundsWorld(Neuron::WorldVector _positionWorld) noexcept;
@@ -18,34 +34,41 @@ class ShipFlight
 public:
   ShipFlight(Neuron::WorldVector _positionWorld, Neuron::Direction _facing) noexcept;
 
-  /// One tick: turn a step toward _input, thrust along the facing, cap, drag, then move on X and on Y, stopping at any
-  /// obstacle or the edge of _fieldWorld and sliding along it.
-  void Step(std::optional<Neuron::Direction> _input, std::span<const Neuron::WorldRect> _obstaclesWorld,
+  /// One tick: turn a step, change the set speed, then fly along the nose on X and on Y, stopping at any obstacle or the
+  /// edge of _fieldWorld and sliding along it.
+  void Step(ThrottleInput _throttle, TurnInput _turn, std::span<const Neuron::WorldRect> _obstaclesWorld,
             const Neuron::WorldRect& _fieldWorld) noexcept;
 
   [[nodiscard]] Neuron::WorldVector PositionWorld() const noexcept
   {
     return m_positionWorld;
   }
+  /// What the ship actually moved this tick, per second: the nose times the set speed, less any axis that was blocked.
   [[nodiscard]] Neuron::WorldVector VelocityTilesPerSecond() const noexcept
   {
     return m_velocityTilesPerSecond;
+  }
+  /// The speed the pilot has set, which the ship holds with no key down.
+  [[nodiscard]] float SpeedTilesPerSecond() const noexcept
+  {
+    return m_speedTilesPerSecond;
   }
   [[nodiscard]] Neuron::Direction Facing() const noexcept
   {
     return m_facing;
   }
+  /// The engine burns whenever the ship has a speed: nothing in space keeps it moving otherwise.
   [[nodiscard]] bool IsThrusting() const noexcept
   {
-    return m_thrusting;
+    return m_speedTilesPerSecond > 0.0f;
   }
 
 private:
   Neuron::WorldVector m_positionWorld;
   Neuron::WorldVector m_velocityTilesPerSecond;
   Neuron::Direction m_facing;
+  float m_speedTilesPerSecond = 0.0f;
   float m_turnCooldownMs = 0.0f;
-  bool m_thrusting = false;
 };
 
 } // namespace Game

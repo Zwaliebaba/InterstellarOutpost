@@ -23,6 +23,13 @@ public:
   [[nodiscard]] bool ReadFloat(float& _outValue) noexcept;
   [[nodiscard]] bool ReadBool(bool& _outValue) noexcept; // fails on anything but 0 or 1
 
+  /// How many bytes are left to read: none after a failure. A decoder checks a count it was sent against this before
+  /// trusting it, so a forged count cannot make it reserve memory for records that are not there.
+  [[nodiscard]] std::size_t RemainingBytes() const noexcept
+  {
+    return m_failed ? 0 : m_bytes.size() - m_offset;
+  }
+
   /// True when every byte has been read and no read failed: a message with bytes left over is malformed.
   [[nodiscard]] bool IsComplete() const noexcept
   {

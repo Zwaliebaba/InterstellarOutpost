@@ -1,6 +1,6 @@
 # ADR-006 — The server runs in the client's process, behind a transport
 
-**Status:** accepted, 2026-12-12
+**Status:** accepted, 2026-12-12. The command and snapshot records below are **amended by ADR-007**, which adds the laser.
 
 ## Context
 

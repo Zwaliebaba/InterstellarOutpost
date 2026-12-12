@@ -24,14 +24,15 @@ Everything already settled in [`Design.md`](Design.md) applies and is not repeat
 | | |
 |---|---|
 | Ship | **One Frigate** (`Spaceship-Frigate`), player-controlled. The Frigate is also the first asset through the pipeline in `Design.md`. |
-| Controls | **Keyboard only**: WASD and the arrow keys, 8-way, with inertia (§4). |
-| Braking | **Drag**: the ship comes to rest by itself when no key is held. |
+| Controls | **Keyboard only**: W/S raise and lower the speed, A/D turn, Space fires; the arrow keys do the same as WASD (§4). |
+| Braking | **S** slows the ship to a stop. With no key held the speed holds. |
+| Weapon | **The laser** (§4a): shots stop on stations, with no damage. |
 | Animation | Idle, engine start, loop and stop, in all 8 directions. |
 | Stations | A hand-placed field of stations of footprint **1×1, 2×2 and 5×5** (§5). The ship flies **on the same plane** as the stations and **cannot enter their footprints**. |
 | Field | **48 × 48 tiles** with a soft wall at the edge. |
 | Backdrop | `#090a14` with **procedural stars** (§6). |
 
-**Out:** weapons, projectiles, shields, damage, explosions, FTL, faction recolouring (the ramps are still open), other ships, AI, HUD and UI, audio, menus, saving, networking and gamepad.
+**Out:** the other weapons, shields, damage, explosions, FTL, faction recolouring (the ramps are still open), other ships, AI, HUD and UI, audio, menus, saving, networking and gamepad.
 
 ### Art fixes before the build — *settled 2026-12-12, owner's to make*
 
@@ -99,35 +100,34 @@ cellPixels   = anchorPixels - cameraPixels - (rect.x + 16*b, rect.y) + frames[f]
 
 ---
 
-## 4. Flight — *settled 2026-12-12; figures and details proposed*
+## 4. Flight — *settled 2026-12-12, then changed the same day to throttle and turn; figures and details proposed*
 
-**Input.** The keys read in screen terms: W/↑ = D4 (N), D/→ = D6 (E), S/↓ = D8 (S), A/← = D2 (W). Two adjacent keys give a diagonal: W+D = D5, S+D = D7, S+A = D1, W+A = D3. Opposite keys cancel. With no key held there is no thrust. Keys are sampled once per tick.
+**Input.** W/↑ raises the set speed and S/↓ lowers it. A/← turns the nose left on screen, which is counter-clockwise and down the art's numbering (D1 → D8 → D7). D/→ turns it right (D1 → D2). Opposite keys cancel. Space is the trigger (§4a). Keys are sampled once per tick, and the client sends them to the server as a command (ADR-007).
 
 **Model**, at a fixed **60 Hz** tick:
 
-1. **Turning.** When the input direction differs from the ship's facing, the facing steps one direction toward it at once, then one more every `TURN_STEP_MS`, the short way round. An exact reversal turns clockwise. D1 → D5 passes D2, D3 and D4.
-2. **Thrust.** While any direction key is held, the ship accelerates along its **current facing**, so a turn carves a curve.
-3. **Speed cap** at `MAX_SPEED_TILES_PER_SECOND`.
-4. **Drag.** With no key held, velocity decays exponentially at `DRAG_PER_SECOND` and is zeroed below `REST_SPEED_TILES_PER_SECOND`.
-5. **Blocking** (§5) and the **field wall** zero the velocity component into the obstacle, so the ship slides along it.
+1. **Turning.** While a turn key is held, the facing steps one direction at once, then one more every `TURN_STEP_MS`. A tap is one step. A reversal takes four steps, about 0.27 s.
+2. **Throttle.** W raises the set speed by `THRUST_TILES_PER_SECOND_SQ` up to `MAX_SPEED_TILES_PER_SECOND`, and S lowers it by `BRAKE_TILES_PER_SECOND_SQ` down to zero. There is no reverse. With neither held, the speed holds.
+3. **Flight along the nose.** The velocity is the facing's unit vector times the set speed. There is no drift, so a turn changes the course on the tick it lands.
+4. **Blocking** (§5) and the **field wall** zero the velocity component into the obstacle, so the ship slides along it at that component's speed. If nothing is left to slide along — the nose is straight into a face, or into a corner — the ship has stopped, and the set speed drops to zero with it.
+5. **The engine burns while the set speed is above zero.** In space nothing keeps a ship moving but its engine; this is what the engine animation shows.
 
 Starting values, tuned by feel. They live in one header, `FlightTuning.h`:
 
 | Constant | Start | Intent at 640 × 360 |
 |---|---|---|
 | `TURN_STEP_MS` | 90 | Full reversal ≈ 0.27 s: four steps, the first at once |
-| `THRUST_TILES_PER_SECOND_SQ` | 6 | ≈ 0.7 s to full speed |
+| `THRUST_TILES_PER_SECOND_SQ` | 6 | W: ≈ 0.7 s from a stop to full speed |
+| `BRAKE_TILES_PER_SECOND_SQ` | 8 | S: 0.5 s from full speed to a stop |
 | `MAX_SPEED_TILES_PER_SECOND` | 4 | E/W ≈ 90 px/s: crossing the screen sideways takes ≈ 7 s |
-| `DRAG_PER_SECOND` | 1.5 | Coasts from full speed to rest in ≈ 3 s |
-| `REST_SPEED_TILES_PER_SECOND` | 0.05 | |
 | `SHIP_HALF_EXTENT_TILES` | 0.4 | Frigate collision square, 0.8 × 0.8 tiles |
 
 **Engine animation:**
 
 ```
-Idle_D<n> ──thrust on──▶ Engine_D<n>_Start ──ends──▶ Engine_D<n>_Loop (repeats)
+Idle_D<n> ──speed > 0──▶ Engine_D<n>_Start ──ends──▶ Engine_D<n>_Loop (repeats)
     ▲                                                        │
-    └────────ends──── Engine_D<n>_Stop ◀──thrust off─────────┘
+    └────────ends──── Engine_D<n>_Stop ◀──speed 0────────────┘
 ```
 
 - **The facing changes while the engine runs:** play `Engine_D<m>_Loop` of the new facing, at the elapsed loop time modulo the new loop's length. Restarting Start on every 90 ms turn step would never reach the loop.
@@ -136,6 +136,24 @@ Idle_D<n> ──thrust on──▶ Engine_D<n>_Start ──ends──▶ Engine_
 - **Idle is a still.** Its single frame is held, whatever its duration.
 
 Animation time follows the render clock, not the tick. It is presentation, and frame durations stay exact in milliseconds at any refresh rate.
+
+---
+
+## 4a. Laser — *settled 2026-12-12; figures proposed; recorded in [ADR-007](ADR/ADR-007-server-laser.md)*
+
+**Firing.** With Space held, the server fires once at once, then every `LASER_COOLDOWN_TICKS`. A shot starts `LASER_MUZZLE_TILES` ahead of the ship along its facing, which is where the art's `Gun_D<n>` slice projects to within a few pixels. It flies straight along that facing at `LASER_SPEED_TILES_PER_SECOND`.
+
+**Ending.** A shot that reaches a station footprint stops there and plays `Hit` once, just short of the face. A shot that leaves the field, or has flown `LASER_LIFETIME_TICKS`, simply ends. Shots pass through ships, and nothing takes damage.
+
+**Drawing.** `Effect-Laser` is a 32 × 32 canvas drawn round its centre. `Fly_D<n>` loops on the shot, interpolated between ticks like the ship. `Muzzle` plays once at the ship's `Gun_D<n>` slice when the server reports a shot, following the ship as it moves. `Hit` plays once where the shot stopped. Shots and hits enter the draw order (§5) as points in the world, so a shot passing behind a station is hidden by it.
+
+| Constant | Start | Intent |
+|---|---|---|
+| `LASER_COOLDOWN_TICKS` | 12 | Five shots a second with Space held |
+| `LASER_SPEED_TILES_PER_SECOND` | 16 | Four times the ship's top speed |
+| `LASER_LIFETIME_TICKS` | 45 | 0.75 s: a range of 12 tiles, about two-thirds of the screen's width |
+| `LASER_MUZZLE_TILES` | 1.0 | The Gun slice, measured on the Frigate |
+| `LASER_HIT_STANDOFF_TILES` | 0.1 | Keeps the hit's draw-order point outside the station |
 
 ---
 
@@ -288,11 +306,12 @@ On the owner's machine, built through the solution in Debug and Release, run and
 
 1. On a 1920 × 1080 display, borderless fullscreen, as the game starts, shows the 640 × 360 image at ×3, with no softness: in a screenshot, every 3 × 3 block is one colour.
 2. The Frigate starts idle at the field centre, facing D1.
-3. The 8 key combinations fly the 8 directions. Turns step through the intermediate facings, and the hull doesn't jump.
-4. Engine start, loop and stop play in every direction. Turning while thrusting doesn't restart Start.
-5. The ship coasts to rest when the keys are released.
+3. A and D turn the nose through all 8 facings, a step at a time, and the hull doesn't jump. W and S raise and lower the speed, the ship holds it with no key down, and it always flies where its nose points.
+4. Engine start, loop and stop play in every direction. Turning while moving doesn't restart Start.
+5. S brings the ship to a stop, and it doesn't reverse.
 6. The ship can't enter any station or leave the field; it slides along them.
 7. Flying round the 5×5 PowerStation, the ship is drawn behind it on the north side and in front of it on the south side, with no wrong frame at any corner.
 8. With the camera's lookahead, the ship never shimmers by a pixel against the world, at 60 Hz and on a high-refresh display.
 9. E/W flight doesn't feel too fast, and N/S flight doesn't feel sluggish. If it does, the tuning in §4 changes, not the model.
-10. The tests run and pass, the checkers that exist pass, and nothing third-party is linked.
+10. Space fires the laser from the gun in every facing: the flash sits on the gun, shots fly straight, pass behind stations where they should, and stop on a station with the hit effect.
+11. The tests run and pass, the checkers that exist pass, and nothing third-party is linked.

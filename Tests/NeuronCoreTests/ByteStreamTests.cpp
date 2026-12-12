@@ -62,6 +62,7 @@ public:
     std::uint8_t byte = 0;
     Assert::IsFalse(reader.ReadUint8(byte));
     Assert::IsFalse(reader.IsComplete());
+    Assert::AreEqual(std::size_t{0}, reader.RemainingBytes());
   }
 
   TEST_METHOD(LeftoverBytesAreNotComplete)
@@ -70,6 +71,7 @@ public:
     Neuron::ByteReader reader(bytes);
     std::uint8_t byte = 0;
     Assert::IsTrue(reader.ReadUint8(byte));
+    Assert::AreEqual(std::size_t{1}, reader.RemainingBytes());
     Assert::IsFalse(reader.IsComplete());
   }
 

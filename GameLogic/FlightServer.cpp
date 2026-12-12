@@ -3,6 +3,7 @@
 #include "FlightServer.h"
 
 #include "FlightProtocol.h"
+#include "FlightTuning.h"
 #include "StationField.h"
 
 namespace Game
@@ -20,7 +21,7 @@ FlightServer::FlightServer()
 Neuron::ConnectionId FlightServer::Connect(std::unique_ptr<Neuron::Transport> _transport)
 {
   const Neuron::ConnectionId connection = m_connections.Add(std::move(_transport));
-  m_pilots.push_back({connection, ShipFlight(SHIP_START_WORLD, SHIP_START_FACING), std::nullopt});
+  m_pilots.push_back({connection, ShipFlight(SHIP_START_WORLD, SHIP_START_FACING), ShipCommand{}, 0});
   return connection;
 }
 
@@ -30,18 +31,44 @@ void FlightServer::Tick()
   RemoveDeparted();
 
   ++m_tick;
+  const Neuron::WorldRect fieldWorld = FieldWorld();
+  // Shots already in flight move first, so a shot fired this tick is seen where it left the gun.
+  m_shots.Step(m_obstaclesWorld, fieldWorld);
+
+  std::vector<ShipSnapshot> ships;
+  ships.reserve(m_pilots.size());
   for (Pilot& pilot : m_pilots)
   {
     // Ships do not collide with each other in the MVP: each flies the same field of stations alone.
-    pilot.ship.Step(pilot.thrust, m_obstaclesWorld, FieldWorld());
+    pilot.ship.Step(pilot.command.throttle, pilot.command.turn, m_obstaclesWorld, fieldWorld);
+
     ShipSnapshot snapshot;
+    pilot.laserCooldownTicks = std::max(0, pilot.laserCooldownTicks - 1);
+    if (pilot.command.fire && pilot.laserCooldownTicks == 0)
+    {
+      m_shots.Fire(pilot.ship.PositionWorld(), pilot.ship.Facing(), m_obstaclesWorld, fieldWorld);
+      pilot.laserCooldownTicks = LASER_COOLDOWN_TICKS;
+      snapshot.fired = true;
+    }
     snapshot.tick = m_tick;
     snapshot.positionWorld = pilot.ship.PositionWorld();
     snapshot.velocityTilesPerSecond = pilot.ship.VelocityTilesPerSecond();
     snapshot.facing = pilot.ship.Facing();
     snapshot.thrusting = pilot.ship.IsThrusting();
+    ships.push_back(snapshot);
+  }
+
+  // Every pilot sees every shot. Across a real network this is where interest management goes: only what is near.
+  ShotSnapshot shots;
+  shots.tick = m_tick;
+  shots.shots = m_shots.Shots();
+  shots.hitsWorld = m_shots.HitsWorld();
+  const std::vector<std::byte> shotMessage = Encode(shots);
+  for (std::size_t index = 0; index < m_pilots.size(); ++index)
+  {
     // A send that fails is a connection that closed this tick; the next tick removes its pilot.
-    static_cast<void>(m_connections.Send(pilot.connection, Encode(snapshot)));
+    static_cast<void>(m_connections.Send(m_pilots[index].connection, Encode(ships[index])));
+    static_cast<void>(m_connections.Send(m_pilots[index].connection, shotMessage));
   }
 }
 
@@ -63,7 +90,7 @@ void FlightServer::ReadCommands()
       rejected.push_back(message.connection);
       continue;
     }
-    pilot->thrust = command.thrust;
+    pilot->command = command;
   }
 }
 

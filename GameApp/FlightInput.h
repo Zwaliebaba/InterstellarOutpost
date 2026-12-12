@@ -1,23 +1,22 @@
-// The direction keys, read in screen terms (Design/MVP-Flight.md §4).
+// The flight keys (Design/MVP-Flight.md §4): what the pilot holds, turned into what the client asks the server for.
 #pragma once
 
-#include "Direction.h"
-
-#include <optional>
+#include "FlightProtocol.h"
 
 namespace Game
 {
 
-/// Which of the four screen directions are held: W or Up, D or Right, S or Down, A or Left.
+/// Which flight keys are held: W or Up, S or Down, A or Left, D or Right, and Space.
 struct FlightKeys
 {
-  bool up = false;
-  bool right = false;
-  bool down = false;
-  bool left = false;
+  bool speedUp = false;
+  bool slowDown = false;
+  bool turnLeft = false;
+  bool turnRight = false;
+  bool fire = false;
 };
 
-/// The direction the keys ask for. Adjacent keys give a diagonal, opposite keys cancel, and nothing held is no thrust.
-[[nodiscard]] std::optional<Neuron::Direction> DirectionFromKeys(const FlightKeys& _keys) noexcept;
+/// The command the keys make. Opposite keys cancel: W with S holds the speed, A with D does not turn.
+[[nodiscard]] ShipCommand CommandFromKeys(const FlightKeys& _keys) noexcept;
 
 } // namespace Game

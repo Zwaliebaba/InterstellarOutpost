@@ -62,10 +62,11 @@ std::filesystem::path SpritesFolder()
 Game::FlightKeys SampleKeys(const Neuron::Keyboard& _keyboard) noexcept
 {
   Game::FlightKeys keys;
-  keys.up = _keyboard.IsDown('W') || _keyboard.IsDown(VK_UP);
-  keys.right = _keyboard.IsDown('D') || _keyboard.IsDown(VK_RIGHT);
-  keys.down = _keyboard.IsDown('S') || _keyboard.IsDown(VK_DOWN);
-  keys.left = _keyboard.IsDown('A') || _keyboard.IsDown(VK_LEFT);
+  keys.speedUp = _keyboard.IsDown('W') || _keyboard.IsDown(VK_UP);
+  keys.slowDown = _keyboard.IsDown('S') || _keyboard.IsDown(VK_DOWN);
+  keys.turnLeft = _keyboard.IsDown('A') || _keyboard.IsDown(VK_LEFT);
+  keys.turnRight = _keyboard.IsDown('D') || _keyboard.IsDown(VK_RIGHT);
+  keys.fire = _keyboard.IsDown(VK_SPACE);
   return keys;
 }
 
@@ -155,12 +156,12 @@ int Run(HINSTANCE _instance)
     // draws what the server said.
     for (int tick = clock.Advance(frameSeconds); tick > 0; --tick)
     {
-      static_cast<void>(client.SendCommand({Game::DirectionFromKeys(SampleKeys(keyboard))}));
+      static_cast<void>(client.SendCommand(Game::CommandFromKeys(SampleKeys(keyboard))));
       server.Tick();
-      Game::ShipSnapshot snapshot;
-      while (client.ReceiveSnapshot(snapshot))
+      Game::ServerMessage message;
+      while (client.Receive(message))
       {
-        scene.ApplySnapshot(snapshot);
+        std::visit([&scene](const auto& _snapshot) { scene.ApplySnapshot(_snapshot); }, message);
       }
     }
     if (!client.IsConnected())

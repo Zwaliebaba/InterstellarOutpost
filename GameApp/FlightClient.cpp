@@ -10,19 +10,33 @@ bool FlightClient::SendCommand(const ShipCommand& _command)
   return m_transport->Send(Encode(_command));
 }
 
-bool FlightClient::ReceiveSnapshot(ShipSnapshot& _outSnapshot)
+bool FlightClient::Receive(ServerMessage& _outMessage)
 {
   std::vector<std::byte> message;
   if (!m_transport->Receive(message))
   {
     return false;
   }
-  if (!Decode(message, _outSnapshot))
+  // Anything else, a command included, is never something a server sends.
+  bool decoded = false;
+  const std::optional<MessageKind> kind = KindOf(message);
+  if (kind == MessageKind::ShipSnapshot)
+  {
+    ShipSnapshot snapshot;
+    decoded = Decode(message, snapshot);
+    _outMessage = snapshot;
+  }
+  else if (kind == MessageKind::ShotSnapshot)
+  {
+    ShotSnapshot snapshot;
+    decoded = Decode(message, snapshot);
+    _outMessage = std::move(snapshot);
+  }
+  if (!decoded)
   {
     m_transport->Close();
-    return false;
   }
-  return true;
+  return decoded;
 }
 
 } // namespace Game

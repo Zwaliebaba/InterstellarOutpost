@@ -5,11 +5,19 @@
 namespace Game
 {
 
-std::optional<Neuron::Direction> DirectionFromKeys(const FlightKeys& _keys) noexcept
+ShipCommand CommandFromKeys(const FlightKeys& _keys) noexcept
 {
-  const int screenX = (_keys.right ? 1 : 0) - (_keys.left ? 1 : 0);
-  const int screenY = (_keys.down ? 1 : 0) - (_keys.up ? 1 : 0);
-  return Neuron::DirectionFromScreen(screenX, screenY);
+  ShipCommand command;
+  if (_keys.speedUp != _keys.slowDown)
+  {
+    command.throttle = _keys.speedUp ? ThrottleInput::Raise : ThrottleInput::Lower;
+  }
+  if (_keys.turnLeft != _keys.turnRight)
+  {
+    command.turn = _keys.turnLeft ? TurnInput::Left : TurnInput::Right;
+  }
+  command.fire = _keys.fire;
+  return command;
 }
 
 } // namespace Game

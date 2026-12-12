@@ -92,15 +92,17 @@ ShipFlight::ShipFlight(Neuron::WorldVector _positionWorld, Neuron::Direction _fa
 {
 }
 
-void ShipFlight::Step(std::optional<Neuron::Direction> _input, std::span<const Neuron::WorldRect> _obstaclesWorld,
+void ShipFlight::Step(ThrottleInput _throttle, TurnInput _turn, std::span<const Neuron::WorldRect> _obstaclesWorld,
                       const Neuron::WorldRect& _fieldWorld) noexcept
 {
-  // 1. Turning: the first step is immediate, then one per TURN_STEP_MS, with the remainder carried so the average holds.
-  if (_input.has_value() && *_input != m_facing)
+  // 1. Turning: the first step is immediate, then one per TURN_STEP_MS while the key is held, with the remainder carried
+  // so the average holds. Left is counter-clockwise on screen, which is down the art's numbering.
+  if (_turn != TurnInput::None)
   {
     if (m_turnCooldownMs <= 0.0f)
     {
-      m_facing = Neuron::TurnToward(m_facing, *_input);
+      const int step = _turn == TurnInput::Left ? -1 : 1;
+      m_facing = Neuron::DirectionFromIndex(Neuron::DirectionIndex(m_facing) + step);
       m_turnCooldownMs += TURN_STEP_MS;
     }
     m_turnCooldownMs -= TICK_MS;
@@ -110,27 +112,20 @@ void ShipFlight::Step(std::optional<Neuron::Direction> _input, std::span<const N
     m_turnCooldownMs = std::max(0.0f, m_turnCooldownMs - TICK_MS);
   }
 
-  // 2. Thrust along the current facing, so a turn carves a curve. 3. The speed cap. 4. Drag when no key is held.
-  m_thrusting = _input.has_value();
-  if (m_thrusting)
+  // 2. The set speed: W raises it to the cap, S lowers it to a stop. With neither, it holds. There is no reverse.
+  if (_throttle == ThrottleInput::Raise)
   {
-    m_velocityTilesPerSecond = m_velocityTilesPerSecond + Neuron::DirectionVector(m_facing) * (THRUST_TILES_PER_SECOND_SQ * TICK_SECONDS);
-    const float speed = Neuron::Length(m_velocityTilesPerSecond);
-    if (speed > MAX_SPEED_TILES_PER_SECOND)
-    {
-      m_velocityTilesPerSecond = m_velocityTilesPerSecond * (MAX_SPEED_TILES_PER_SECOND / speed);
-    }
+    m_speedTilesPerSecond = std::min(m_speedTilesPerSecond + THRUST_TILES_PER_SECOND_SQ * TICK_SECONDS, MAX_SPEED_TILES_PER_SECOND);
   }
-  else
+  else if (_throttle == ThrottleInput::Lower)
   {
-    m_velocityTilesPerSecond = m_velocityTilesPerSecond * std::exp(-DRAG_PER_SECOND * TICK_SECONDS);
-    if (Neuron::Length(m_velocityTilesPerSecond) < REST_SPEED_TILES_PER_SECOND)
-    {
-      m_velocityTilesPerSecond = {};
-    }
+    m_speedTilesPerSecond = std::max(m_speedTilesPerSecond - BRAKE_TILES_PER_SECOND_SQ * TICK_SECONDS, 0.0f);
   }
 
-  // 5. Move on X, then on Y. A blocked axis loses its velocity, so the ship slides along what stopped it.
+  // 3. Fly along the nose: no drift, so a turn changes the course at once.
+  m_velocityTilesPerSecond = Neuron::DirectionVector(m_facing) * m_speedTilesPerSecond;
+
+  // 4. Move on X, then on Y. A blocked axis loses its velocity, so the ship slides along what stopped it.
   Neuron::WorldRect bounds = ShipBoundsWorld(m_positionWorld);
   bool blocked = false;
   const float moveXTiles = ClampMove({bounds.minX, bounds.maxX}, {bounds.minY, bounds.maxY}, m_velocityTilesPerSecond.x * TICK_SECONDS,
@@ -149,6 +144,12 @@ void ShipFlight::Step(std::optional<Neuron::Direction> _input, std::span<const N
   if (blocked)
   {
     m_velocityTilesPerSecond.y = 0.0f;
+  }
+
+  // 5. Nose against something, with nothing to slide along: the ship has stopped, and the set speed goes with it.
+  if (m_velocityTilesPerSecond.x == 0.0f && m_velocityTilesPerSecond.y == 0.0f)
+  {
+    m_speedTilesPerSecond = 0.0f;
   }
 }
 

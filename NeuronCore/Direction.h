@@ -4,7 +4,6 @@
 #include "IsoProjection.h"
 
 #include <cstdint>
-#include <optional>
 #include <string>
 #include <string_view>
 
@@ -45,12 +44,6 @@ enum class Direction : std::uint8_t
 
 /// The unit vector of a direction in world space. The 8 are evenly spaced, 45 degrees apart.
 [[nodiscard]] WorldVector DirectionVector(Direction _direction) noexcept;
-
-/// The direction a screen-space step points, each axis -1, 0 or +1 with +Y down. Nothing for (0, 0).
-[[nodiscard]] std::optional<Direction> DirectionFromScreen(int _screenX, int _screenY) noexcept;
-
-/// One step from _facing toward _target, the short way round; an exact reversal turns clockwise.
-[[nodiscard]] Direction TurnToward(Direction _facing, Direction _target) noexcept;
 
 /// The art's name for a direction: `<base>_D<n>`, or `<base>_D<n>_<phase>` when a phase is given.
 [[nodiscard]] std::string DirectionName(std::string_view _base, Direction _direction, std::string_view _phase = {});

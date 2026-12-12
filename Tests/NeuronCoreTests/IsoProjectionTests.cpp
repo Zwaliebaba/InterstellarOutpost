@@ -68,33 +68,12 @@ public:
 TEST_CLASS(DirectionTests)
 {
 public:
-  TEST_METHOD(TurnsTakeTheShortWay)
+  TEST_METHOD(IndicesWrapRoundTheCircle)
   {
-    Assert::IsTrue(Neuron::TurnToward(Neuron::Direction::D1, Neuron::Direction::D3) == Neuron::Direction::D2);
-    Assert::IsTrue(Neuron::TurnToward(Neuron::Direction::D1, Neuron::Direction::D7) == Neuron::Direction::D8);
-    Assert::IsTrue(Neuron::TurnToward(Neuron::Direction::D8, Neuron::Direction::D2) == Neuron::Direction::D1);
-    Assert::IsTrue(Neuron::TurnToward(Neuron::Direction::D4, Neuron::Direction::D4) == Neuron::Direction::D4);
-  }
-
-  TEST_METHOD(ExactReversalsTurnClockwise)
-  {
-    // D1 -> D5 passes D2, D3 and D4.
-    Neuron::Direction facing = Neuron::Direction::D1;
-    for (const Neuron::Direction expected : {Neuron::Direction::D2, Neuron::Direction::D3, Neuron::Direction::D4, Neuron::Direction::D5})
-    {
-      facing = Neuron::TurnToward(facing, Neuron::Direction::D5);
-      Assert::IsTrue(facing == expected);
-    }
-    Assert::IsTrue(Neuron::TurnToward(Neuron::Direction::D6, Neuron::Direction::D2) == Neuron::Direction::D7);
-  }
-
-  TEST_METHOD(ScreenStepsNameTheirDirection)
-  {
-    Assert::IsFalse(Neuron::DirectionFromScreen(0, 0).has_value());
-    Assert::IsTrue(Neuron::DirectionFromScreen(-1, 1) == Neuron::Direction::D1);
-    Assert::IsTrue(Neuron::DirectionFromScreen(0, -1) == Neuron::Direction::D4);
-    Assert::IsTrue(Neuron::DirectionFromScreen(1, 0) == Neuron::Direction::D6);
-    Assert::IsTrue(Neuron::DirectionFromScreen(1, 1) == Neuron::Direction::D7);
+    // A turn is an index step: left from D1 is D8, right from D8 is D1.
+    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D1) - 1) == Neuron::Direction::D8);
+    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D8) + 1) == Neuron::Direction::D1);
+    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D4) + 1) == Neuron::Direction::D5);
   }
 
   TEST_METHOD(NamesFollowTheArt)

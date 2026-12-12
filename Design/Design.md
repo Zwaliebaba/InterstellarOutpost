@@ -76,8 +76,9 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 |---|---|---|
 | MVP | **Fly one ship among stations.** Scope and engineering design in [`MVP-Flight.md`](MVP-Flight.md). | 2026-12-12 |
 | MVP ship | The **Frigate**, the first asset through the pipeline. Its D7 frame durations, which were 7 ms each, were set to 100 ms in `dbc9e52`. | 2026-12-12 |
-| MVP controls | **Keyboard only, 8-way with inertia**: keys pick one of the 8 directions in screen terms, and the ship turns one step at a time and accelerates along its facing. Gamepad later. | 2026-12-12 |
-| MVP braking | **Drag**: the ship coasts to rest when no key is held. | 2026-12-12 |
+| MVP controls | **Keyboard only, throttle and turn.** W raises and S lowers a set speed, which the ship holds with no key down. A and D turn the nose one of the 8 facings, left and right on screen: the first step comes at once, then one every 90 ms while held. The ship always flies where its nose points, with no drift. The arrow keys do the same as WASD, and **Space fires**. Gamepad later. Replaces "8-way with inertia", the same day. | 2026-12-12 |
+| MVP braking | **S slows the ship to a stop; there is no reverse.** A head-on collision also stops it. Replaces drag, the same day. | 2026-12-12 |
+| MVP weapon | **The laser.** Shots fly from the gun and stop on a station with the `Hit` effect. They do no damage. The server simulates them ([ADR-007](ADR/ADR-007-server-laser.md)). | 2026-12-12 |
 | Ships and stations | **One plane.** Ships fly among stations and are drawn behind or in front of them by footprint. **Ships cannot enter a station's footprint.** | 2026-12-12 |
 | MVP field | **48 × 48 tiles**, with a soft wall at the edge. | 2026-12-12 |
 | Window | The client **starts in borderless fullscreen**; F11 switches to a window. | 2026-12-12 |

@@ -36,40 +36,6 @@ WorldVector DirectionVector(Direction _direction) noexcept
   return {};
 }
 
-std::optional<Direction> DirectionFromScreen(int _screenX, int _screenY) noexcept
-{
-  const int stepX = (_screenX > 0) - (_screenX < 0);
-  const int stepY = (_screenY > 0) - (_screenY < 0);
-  if (stepY < 0)
-  {
-    return stepX < 0 ? Direction::D3 : (stepX > 0 ? Direction::D5 : Direction::D4);
-  }
-  if (stepY > 0)
-  {
-    return stepX < 0 ? Direction::D1 : (stepX > 0 ? Direction::D7 : Direction::D8);
-  }
-  if (stepX < 0)
-  {
-    return Direction::D2;
-  }
-  if (stepX > 0)
-  {
-    return Direction::D6;
-  }
-  return std::nullopt;
-}
-
-Direction TurnToward(Direction _facing, Direction _target) noexcept
-{
-  const int clockwiseSteps = (DirectionIndex(_target) - DirectionIndex(_facing) + DIRECTION_COUNT) % DIRECTION_COUNT;
-  if (clockwiseSteps == 0)
-  {
-    return _facing;
-  }
-  const int step = clockwiseSteps <= DIRECTION_COUNT / 2 ? 1 : -1;
-  return DirectionFromIndex(DirectionIndex(_facing) + step);
-}
-
 std::string DirectionName(std::string_view _base, Direction _direction, std::string_view _phase)
 {
   std::string name(_base);

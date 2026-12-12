@@ -12,12 +12,18 @@
     <ClInclude Include="FlightServer.h">
       <Filter>Simulation</Filter>
     </ClInclude>
+    <ClInclude Include="LaserShots.h">
+      <Filter>Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="pch.h">
       <Filter>Build</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="FlightServer.cpp">
+      <Filter>Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="LaserShots.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">

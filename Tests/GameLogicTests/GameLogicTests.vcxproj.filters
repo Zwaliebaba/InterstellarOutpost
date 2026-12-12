@@ -17,6 +17,9 @@
     <ClCompile Include="FlightServerTests.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="LaserShotsTests.cpp">
+      <Filter>Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>Build</Filter>
     </ClCompile>
