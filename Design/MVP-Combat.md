@@ -1,6 +1,6 @@
 # MVP 2 — Fight in a shared sky
 
-**Status: draft for the owner's review, 2026-12-12.** Nothing here is built and nothing here is settled except what [`Design.md`](Design.md) already settles. §0 lists what the owner has to answer before code starts.
+**Status: the owner settled the slice's open questions on 2026-12-12 (§0); the engineering is proposed and nothing is built.**
 
 The second playable build: **the Frigate fights a handful of enemy ships that the server flies, takes damage, is destroyed and comes back.** It is the smallest slice that is both a game and a real test of the architecture the settled Play section asks for: a pilot who also commands, PvE and PvP by zone, a persistent world, and hundreds of players on one server. It builds nothing that the destination would tear out:
 
@@ -13,16 +13,13 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ---
 
-## 0. Owner's questions — *open, needed before code*
+## 0. Owner's decisions — *settled 2026-12-12*
 
-1. **What does the enemy look like?** The six `Alien-Test*` sheets have no directions, no `Idle`/`Engine` tags and no `Pivot`/`Gun` slices, and "Do aliens rotate?" is still open in `Design.md`. Three ways forward:
-   - **(a)** a stand-in hull for this slice: the **Destroyer**, which has 8 directions with all tags and slices, drawn with the nearer of its 8 facings as the laser is (ADR-007). It reads as a different ship without faction recolouring. *Claude's recommendation: the engineering is the same as the Frigate's, and the art question stays open rather than being answered by accident.*
-   - **(b)** one alien sheet as a creature that doesn't turn (`Alien-Test2` has a `Loop` tag). That answers "Do aliens rotate?" with *no*, and needs a `Pivot` slice and a size.
-   - **(c)** the owner draws a directional alien first, and this slice waits for it.
-2. **Shields in this slice?** Ships have shields (`Design.md`), and `Effect-Shield-Small|Medium|Large` each have a `Hit` tag. Proposed **in** (§3): the art exists, and a shield changes how a fight plays, so tuning damage without one would be tuned twice.
-3. **PvP in this slice?** Proposed: the whole field is a **PvE zone**. The zone rule is built and unit-tested with a PvP zone, but a second human is needed to play PvP, and the in-process build has one window.
-4. **Any hull or shield readout?** Proposed **none**: the two damage overlays and the shield bubble are the feedback, and a HUD needs UI art that is not drawn yet. The risk is a player who can't tell 40 % from 60 %.
-5. **Ship against ship.** Proposed: ships **pass through each other**, as shots already pass through ships today. Ramming would need a collision response the flight model doesn't have.
+1. **The enemy is drawn with the Destroyer, as a stand-in.** The six `Alien-Test*` sheets have no directions, no `Idle`/`Engine` tags and no `Pivot`/`Gun` slices, and "Do aliens rotate?" stays open in `Design.md`. The Destroyer has 8 directions with every tag and slice. A drone on one of the 16 facings is drawn with whichever of its 8 is nearer on screen, as the laser is (ADR-007). It reads as a different ship without faction recolouring. Its hull is about the Frigate's size at 640 × 360 (39 × 35 px against 43 × 34), so it gets the same collision square and the small effects.
+2. **Shields are in** (§3). Ships have shields (`Design.md`), and `Effect-Shield-Small|Medium|Large` each have a `Hit` tag.
+3. **The field is one PvE zone.** The zone rule is built and unit-tested with a PvP zone too, but PvP needs a second human, and the in-process build has one window.
+4. **No hull or shield readout.** The two damage stages and the shield bubble are the feedback. Telling 40 % from 60 % hull is the known cost.
+5. **Ramming does damage** (§3). Ships that can damage each other collide, stop and both take damage from the speed they met at. Ships that can't, pass through each other.
 
 ---
 
@@ -31,8 +28,9 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 | | |
 |---|---|
 | Player | The Frigate as in MVP 1, now with **hull and shield**. Destroyed at zero hull; back after `RESPAWN_TICKS` at the start point, arriving by FTL jump. |
-| Enemies | **Four drones**, flown by the server (§4), on patrol routes through the field. They attack a player who comes within range and give up when the player is out of reach or destroyed. Destroyed drones return after `DRONE_RESPAWN_TICKS`. |
+| Enemies | **Four drones**, flown by the server (§4), on patrol routes through the field. Drawn with the **Destroyer** as a stand-in (§0). They attack a player who comes within range and give up when the player is out of reach or destroyed. Destroyed drones return after `DRONE_RESPAWN_TICKS`. |
 | Weapon | **The laser** from MVP 1, unchanged in feel, now **stopping on ships and doing damage** (§3). |
+| Ramming | Hostile ships **collide and both take damage** (§3). |
 | Damage shown | **Two damage stages** (`Effect-Damage`, `Light_Loop` and `Heavy_Loop`) at the hull's `Pivot_D<n>`; **shield hit** (`Effect-Shield-Small`, `Hit`); **destruction** (`Effect-Explosion-Small`, `Explode`, then `Effect-Debris`, one of `Drift_A|B|C`); **arrival** (`Effect-FTL-Small`, `JumpIn`). The Frigate counts as small; relative sizes are still open in `Design.md`, so this is the slice's assumption, not a decision. |
 | Zone | One zone, **PvE**, covering the field. |
 | Network | Still in process (ADR-006), with **injectable delay and jitter** on the transport (§6). |
@@ -79,6 +77,8 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 **Stages.** At or below `DAMAGE_LIGHT_PERCENT` hull the ship carries `Light_Loop` at its `Pivot_D<n>`; at or below `DAMAGE_HEAVY_PERCENT`, `Heavy_Loop`. At zero hull it is destroyed: it leaves the world, `Explode` plays where it was, and a debris drift follows.
 
+**Ramming.** After every ship has moved, any two whose collision squares overlap and that can damage each other under the zone rule have collided. Both take `RAM_DAMAGE_PER_TILE_PER_SECOND` times their **closing speed**: the part of their relative velocity along the line between their centres, taken before the stop. Shield first, then hull, as for the laser. Both stop, with their set speed at zero, as in a head-on stop against a station. Then they are pushed apart along the axis of least overlap until they just touch, each by half. A collision below `RAM_MIN_CLOSING_TILES_PER_SECOND` still stops and separates the ships but does no damage, so nudging forward against a ship doesn't wear both down. Ships that can't damage each other pass through each other, and the draw order puts the nearer one in front. Ramming costs the rammer as much as the rammed, by design: it is a last resort, not a weapon. Drones don't ram on purpose; their `Attack` holds off at range (§4).
+
 **Respawn.** A destroyed player's ship comes back after `RESPAWN_TICKS` at `SHIP_START_WORLD`, at full hull and shield, with the FTL arrival effect. Nothing is lost: what death costs is a question for the persistent world, not for this slice.
 
 | Constant | Start | Intent |
@@ -93,6 +93,8 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 | `RESPAWN_TICKS` | 180 | 3 s |
 | `DRONE_HULL` / `DRONE_SHIELD` | 60 / 0 | Six hits: a drone is a target, not a duel |
 | `DRONE_RESPAWN_TICKS` | 600 | 10 s |
+| `RAM_DAMAGE_PER_TILE_PER_SECOND` | 6 | Head-on at full speed, closing at 8 tiles/s: 48 each. That strips a Frigate's shield and 8 hull, and leaves a drone 12 |
+| `RAM_MIN_CLOSING_TILES_PER_SECOND` | 1.0 | Below this a collision only stops the ships |
 
 ---
 
@@ -132,6 +134,8 @@ The client today draws the server's word, a tick late, with no delay in between.
 
 **Own shots are predicted too.** A shot that leaves the gun a round trip after Space feels broken, and whether a shot leaves is decided by the cooldown and the command stream, both of which the client has. So the client fires a predicted shot from its predicted muzzle and swaps it for the server's when the `ShotFired` with its own command sequence arrives. A predicted shot stops on stations by itself, since they don't move. It also stops, for the eye only, on a ship drawn in its path. The server alone decides damage. *This is the piece most worth cutting if the slice runs long.* Without it the laser fires late under delay and nothing else changes.
 
+**Collisions between ships are not predicted.** The other ship is drawn in the past, so a collision the client predicted against it would be wrong both ways: a stop short of a ship that has already moved away, or a pass through one that has moved in. The client predicts against stations only. When the server says the ship was stopped by a ram, the predicted ship has flown on into the other for up to a round trip, and is corrected back. At 4 tiles/s and a 200 ms round trip that is 0.8 tiles, under `PREDICTION_SNAP_TILES`, so it is blended back over `PREDICTION_BLEND_MS` rather than snapped. At the 400 ms round trip of the largest debug delay it snaps. That is the visible cost of ramming under delay, and it is zero at zero delay.
+
 **The muzzle flash and engine** follow the predicted ship, as today.
 
 | Constant | Start | Intent |
@@ -156,8 +160,8 @@ A `DelayedTransport` in `NeuronCore` wraps any `Transport` and holds each messag
 |---|---|
 | `NeuronCore` | `DelayedTransport`. |
 | `GameCommon` | The protocol (`ShipCommand.sequence`, the world snapshot and its events); `EntityId`; `CombatTuning.h` beside `FlightTuning.h`; `ShipFlight` gains a way to set its whole state, for reconciliation. |
-| `GameLogic` | `FlightServer` grows into the world: entities, controllers, command queues, damage, respawn, interest and snapshots. `LaserShots` sweeps against ships too. New: `OrderPilot`, `CanDamage`, the drones' patrols. |
-| `GameApp` | `FlightClient` keeps the unacknowledged commands; new `ShipPrediction` and `SnapshotTimeline`; `FlightScene` draws other ships, damage stages, shields, explosions, debris and arrivals. |
+| `GameLogic` | `FlightServer` grows into the world: entities, controllers, command queues, damage, respawn, interest and snapshots. `LaserShots` sweeps against ships too. New: `OrderPilot`, `CanDamage`, ram resolution, the drones' patrols. |
+| `GameApp` | `FlightClient` keeps the unacknowledged commands; new `ShipPrediction` and `SnapshotTimeline`; `FlightScene` draws other ships (the Destroyer on the nearer of its 8 facings), damage stages, shields, explosions, debris and arrivals. |
 | `InterstellarOutpost` | Wraps the loopback in `DelayedTransport`; the debug key for the delay. |
 
 `NeuronServer` and `NeuronClient` change only if something turns out to be engine-shaped while it is built. Nothing in this slice needs the client and server sides to reference each other.
@@ -173,5 +177,6 @@ On the owner's machine, built through the solution in Debug and Release, run and
 3. The player's ship shows the light and then the heavy damage stage as its hull falls, explodes at zero, and arrives by FTL jump three seconds later at full strength. Out of fire for three seconds, its shield recharges.
 4. With the delay at 0, 50, 100 and 200 ms, the Frigate answers W, S, A, D and Space at once. Drones move smoothly, without stutter or jumps. At 200 ms the drones react visibly late, and nothing else is wrong.
 5. Own shots leave the gun the moment Space goes down, at every delay.
-6. Tests cover command ordering and the queue limit, interest entry and exit with hysteresis, the snapshot's encoding (including malformed input), damage and shield order, `CanDamage` in both zone kinds, each order's commands, prediction with zero correction at zero delay, the timeline's interpolation and `DelayedTransport`'s ordering and timing.
-7. The checkers pass, and nothing third-party is linked.
+6. Ramming a drone head-on at full speed stops both ships, flashes the Frigate's shield and leaves the drone heavily damaged. Nudging against a drone at low speed stops without damage. Under delay, a ram corrects the Frigate back by up to a round trip's flight and nothing else jumps.
+7. Tests cover command ordering and the queue limit, interest entry and exit with hysteresis, the snapshot's encoding (including malformed input), damage and shield order, `CanDamage` in both zone kinds, ram damage, the minimum closing speed and separation, each order's commands, prediction with zero correction at zero delay, the timeline's interpolation and `DelayedTransport`'s ordering and timing.
+8. The checkers pass, and nothing third-party is linked.
