@@ -3,6 +3,7 @@
 // connection; nothing but this file knows that.
 #include "pch.h"
 
+#include "DelayedTransport.h"
 #include "DroneRoutes.h"
 #include "FlightClient.h"
 #include "FlightInput.h"
@@ -18,6 +19,9 @@
 #include "ViewZoom.h"
 #include "Window.h"
 
+#include <array>
+#include <memory>
+
 namespace
 {
 
@@ -25,6 +29,13 @@ constexpr wchar_t TITLE[] = L"Interstellar Outpost";
 
 // A frame longer than this, such as after a debugger break or a window drag, is not caught up tick by tick.
 constexpr double MAX_FRAME_SECONDS = 0.25;
+
+// F8 cycles the one-way delay on both ends of the connection through these, with a fifth of each as jitter
+// (Design/MVP-Combat.md §6). Debugging only: the loopback itself has none.
+constexpr std::array<std::uint64_t, 4> DEBUG_DELAYS_MS = {0, 50, 100, 200};
+constexpr std::uint64_t DEBUG_JITTER_DIVISOR = 5;
+constexpr std::uint64_t DELAY_SEED_TO_SERVER = 0x5EED0001u;
+constexpr std::uint64_t DELAY_SEED_TO_CLIENT = 0x5EED0002u;
 
 std::wstring Widen(const std::string& _utf8)
 {
@@ -79,6 +90,29 @@ std::int64_t Counter() noexcept
   return counter.QuadPart;
 }
 
+/// Milliseconds on the performance counter, for the delayed transport's release times.
+std::uint64_t CounterMs() noexcept
+{
+  static const std::int64_t FREQUENCY = []
+  {
+    LARGE_INTEGER frequency{};
+    QueryPerformanceFrequency(&frequency);
+    return frequency.QuadPart;
+  }();
+  const std::int64_t counter = Counter();
+  return static_cast<std::uint64_t>(counter / FREQUENCY * 1000 + counter % FREQUENCY * 1000 / FREQUENCY);
+}
+
+std::wstring TitleWithDelay(std::uint64_t _delayMs)
+{
+  if (_delayMs == 0)
+  {
+    return TITLE;
+  }
+  return std::wstring(TITLE) + L" \u2014 delay " + std::to_wstring(_delayMs) + L" ms \u00B1 " +
+         std::to_wstring(_delayMs / DEBUG_JITTER_DIVISOR) + L" ms each way (F8)";
+}
+
 int Run(HINSTANCE _instance)
 {
   Neuron::Keyboard keyboard;
@@ -125,14 +159,21 @@ int Run(HINSTANCE _instance)
   }
 
   // The server, and this client's connection to it. MsQuic replaces the loopback when the server moves out (ADR-006).
+  // Each end holds what arrives for the debug delay F8 sets, so prediction and smoothing can be seen at work (ADR-013).
   Neuron::LoopbackTransport::Pair connection = Neuron::LoopbackTransport::CreatePair();
+  auto toServer = std::make_unique<Neuron::DelayedTransport>(std::move(connection.server), CounterMs, DELAY_SEED_TO_SERVER);
+  auto toClient = std::make_unique<Neuron::DelayedTransport>(std::move(connection.client), CounterMs, DELAY_SEED_TO_CLIENT);
+  Neuron::DelayedTransport& serverEnd = *toServer;
+  Neuron::DelayedTransport& clientEnd = *toClient;
   Game::FlightServer server;
   for (const auto& route : Game::DRONE_ROUTES)
   {
     server.AddDrone(route);
   }
-  server.Connect(std::move(connection.server));
-  Game::FlightClient client(std::move(connection.client));
+  server.Connect(std::move(toServer));
+  Game::FlightClient client(std::move(toClient));
+  std::size_t delayIndex = 0;
+  bool delayKeyWasDown = false;
   Neuron::TickClock clock(static_cast<double>(Game::TICK_SECONDS), MAX_FRAME_SECONDS);
 
   LARGE_INTEGER frequency{};
@@ -166,17 +207,30 @@ int Run(HINSTANCE _instance)
       }
     }
 
-    // Each tick in the order a remote server would see it: the command goes out, the server ticks, the snapshot comes
-    // back. In one process that costs no latency; across a network the snapshot arrives later and the client still only
-    // draws what the server said.
+    const bool delayKeyDown = keyboard.IsDown(VK_F8);
+    if (delayKeyDown && !delayKeyWasDown)
+    {
+      delayIndex = (delayIndex + 1) % DEBUG_DELAYS_MS.size();
+      const std::uint64_t delayMs = DEBUG_DELAYS_MS[delayIndex];
+      serverEnd.SetDelay(delayMs, delayMs / DEBUG_JITTER_DIVISOR);
+      clientEnd.SetDelay(delayMs, delayMs / DEBUG_JITTER_DIVISOR);
+      window.SetTitle(TitleWithDelay(delayMs).c_str());
+    }
+    delayKeyWasDown = delayKeyDown;
+
+    // Each tick in the order a remote server would see it: the command goes out and the client flies it at once, the
+    // server ticks, and whatever snapshots have arrived correct the client.
     for (int tick = clock.Advance(frameSeconds); tick > 0; --tick)
     {
-      static_cast<void>(client.SendCommand(Game::CommandFromKeys(SampleKeys(keyboard))));
+      if (client.SendCommand(Game::CommandFromKeys(SampleKeys(keyboard))))
+      {
+        scene.Tick(client.UnappliedCommands().back());
+      }
       server.Tick();
       Game::WorldSnapshot snapshot;
       while (client.Receive(snapshot))
       {
-        scene.ApplySnapshot(snapshot);
+        scene.ApplySnapshot(snapshot, client.UnappliedCommands());
       }
     }
     if (!client.IsConnected())

@@ -84,7 +84,10 @@
     <ClInclude Include="FlightScene.h" />
     <ClInclude Include="FootprintSlice.h" />
     <ClInclude Include="LaserArt.h" />
+    <ClInclude Include="PredictedShot.h" />
     <ClInclude Include="ShipEngineAnimation.h" />
+    <ClInclude Include="ShipPrediction.h" />
+    <ClInclude Include="SnapshotTimeline.h" />
     <ClInclude Include="Starfield.h" />
     <ClInclude Include="ViewZoom.h" />
     <ClInclude Include="pch.h" />
@@ -96,7 +99,10 @@
     <ClCompile Include="FlightScene.cpp" />
     <ClCompile Include="FootprintSlice.cpp" />
     <ClCompile Include="LaserArt.cpp" />
+    <ClCompile Include="PredictedShot.cpp" />
     <ClCompile Include="ShipEngineAnimation.cpp" />
+    <ClCompile Include="ShipPrediction.cpp" />
+    <ClCompile Include="SnapshotTimeline.cpp" />
     <ClCompile Include="Starfield.cpp" />
     <ClCompile Include="ViewZoom.cpp" />
     <ClCompile Include="pch.cpp">

@@ -32,6 +32,7 @@ Game::WorldSnapshot FullSnapshot()
   snapshot.lastAppliedSequence = 0xFFFFFFF0u;
   snapshot.ownShipId = 7u;
   snapshot.ownShip = {{23.7f, -0.1f}, {-4.0f, 1.0e-7f}, Neuron::Direction::D8, 3.25f, 12.5f};
+  snapshot.ownLaserCooldownTicks = 11;
 
   Game::SensedShip ship;
   ship.id = 7u;
@@ -57,8 +58,8 @@ Game::WorldSnapshot FullSnapshot()
 }
 
 /// Where the count of sensed ships starts: kind, tick, sequence, own id, then the own ship's position, velocity, facing,
-/// speed and turn timer.
-constexpr std::size_t SHIP_COUNT_OFFSET = 1 + 4 + 4 + 4 + 8 + 8 + 1 + 4 + 4;
+/// speed and turn timer, and the own gun's cooldown.
+constexpr std::size_t SHIP_COUNT_OFFSET = 1 + 4 + 4 + 4 + 8 + 8 + 1 + 4 + 4 + 1;
 
 } // namespace
 
@@ -99,6 +100,7 @@ public:
     Assert::IsTrue(sent.ownShip.facing == received.ownShip.facing);
     AssertSameBits(sent.ownShip.speedTilesPerSecond, received.ownShip.speedTilesPerSecond);
     AssertSameBits(sent.ownShip.turnCooldownMs, received.ownShip.turnCooldownMs);
+    Assert::AreEqual(sent.ownLaserCooldownTicks, received.ownLaserCooldownTicks);
 
     Assert::AreEqual(sent.ships.size(), received.ships.size());
     for (std::size_t index = 0; index < sent.ships.size(); ++index)

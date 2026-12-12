@@ -130,10 +130,11 @@ struct ShipArrived
 /// and what happened within that reach since the last snapshot. The player's own ship is in `ships` too.
 struct WorldSnapshot
 {
-  std::uint32_t tick = 0;                // the server's tick count when this was taken
-  std::uint32_t lastAppliedSequence = 0; // the newest of this player's commands the server has applied; 0 before the first
-  EntityId ownShipId = 0;                // 0 while the player has no ship: destroyed, and waiting to come back
-  ShipFlightState ownShip;               // meaningless while ownShipId is 0
+  std::uint32_t tick = 0;                 // the server's tick count when this was taken
+  std::uint32_t lastAppliedSequence = 0;  // the newest of this player's commands the server has applied; 0 before the first
+  EntityId ownShipId = 0;                 // 0 while the player has no ship: destroyed, and waiting to come back
+  ShipFlightState ownShip;                // while ownShipId is 0, only its position means anything: where the ship was lost
+  std::uint8_t ownLaserCooldownTicks = 0; // until the own gun can fire again, so the client can predict its shots exactly
   std::vector<SensedShip> ships;
   std::vector<ShotFired> shotsFired;
   std::vector<ShotEnded> shotsEnded;

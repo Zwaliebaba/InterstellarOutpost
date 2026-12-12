@@ -493,7 +493,9 @@ void FlightServer::SendSnapshots()
     snapshot.ownShipId = pilot.shipId;
     if (pilot.shipId != 0)
     {
-      snapshot.ownShip = ShipWithId(pilot.shipId).flight.State();
+      const Ship& own = ShipWithId(pilot.shipId);
+      snapshot.ownShip = own.flight.State();
+      snapshot.ownLaserCooldownTicks = static_cast<std::uint8_t>(std::clamp(own.laserCooldownTicks, 0, 255));
     }
     else
     {

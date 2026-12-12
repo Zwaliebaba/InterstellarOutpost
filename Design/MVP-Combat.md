@@ -1,6 +1,6 @@
 # MVP 2 — Fight in a shared sky
 
-**Status: the owner settled the slice's open questions on 2026-12-12 (§0) and started the build the same day, in five steps. Step 1, entities and the world snapshot (§2), is built: [ADR-010](ADR/ADR-010-entities-and-world-snapshot.md), which records where it departs from §2. Step 2 is orders and the drones (§4), moved ahead of damage because damage needs an enemy to test it on; it is built: [ADR-011](ADR/ADR-011-orders-and-drones.md), which measures the leash from the patrol route. Step 3, damage (§3), is built: [ADR-012](ADR/ADR-012-damage-and-ramming.md), which makes the zone rule and rams precise. The rest is proposed.**
+**Status: the owner settled the slice's open questions on 2026-12-12 (§0) and started the build the same day, in five steps. Step 1, entities and the world snapshot (§2), is built: [ADR-010](ADR/ADR-010-entities-and-world-snapshot.md), which records where it departs from §2. Step 2 is orders and the drones (§4), moved ahead of damage because damage needs an enemy to test it on; it is built: [ADR-011](ADR/ADR-011-orders-and-drones.md), which measures the leash from the patrol route. Step 3, damage (§3), is built: [ADR-012](ADR/ADR-012-damage-and-ramming.md), which makes the zone rule and rams precise. Step 4, prediction, the delayed timeline and the debug delay (§5, §6), is built: [ADR-013](ADR/ADR-013-prediction-and-delay.md). The rest is proposed.**
 
 The second playable build: **the Frigate fights a handful of enemy ships that the server flies, takes damage, is destroyed and comes back.** It is the smallest slice that is both a game and a real test of the architecture the settled Play section asks for: a pilot who also commands, PvE and PvP by zone, a persistent universe, and hundreds of players on one server. It builds nothing that the destination would tear out:
 
@@ -124,7 +124,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ---
 
-## 5. The client: prediction and smoothing — *proposed; becomes ADR-013*
+## 5. The client: prediction and smoothing — *built; [ADR-013](ADR/ADR-013-prediction-and-delay.md)*
 
 The client today draws the server's word, a tick late, with no delay in between. With a delay it would answer W a round trip after the key went down. So the client splits into two timelines.
 
@@ -146,7 +146,7 @@ The client today draws the server's word, a tick late, with no delay in between.
 
 ---
 
-## 6. Delay on the in-process transport — *proposed*
+## 6. Delay on the in-process transport — *built; [ADR-013](ADR/ADR-013-prediction-and-delay.md)*
 
 A `DelayedTransport` in `NeuronCore` wraps any `Transport` and holds each message until a release time: the send time plus a delay, plus a jitter drawn from a seeded PRNG that never reorders messages. It takes its clock as a parameter, so tests step time by hand. The executable wraps both ends of the loopback in it.
 

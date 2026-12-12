@@ -5,6 +5,7 @@
 #include "Direction.h"
 #include "FlightProtocol.h"
 #include "IsoProjection.h"
+#include "SegmentSweep.h"
 
 #include <cstdint>
 #include <optional>
@@ -39,12 +40,6 @@ struct ShotScene
   std::span<const ShotTarget> ships;
   ZoneKind zone = ZoneKind::PvE;
 };
-
-/// Where the segment from _fromWorld to _toWorld first enters any of _obstaclesWorld, as a fraction of the way along it.
-/// Nothing if it enters none. A segment that only grazes a face or a corner does not count as entering. A segment that
-/// starts inside an obstacle enters it at 0; the ship never stands inside one, so a shot never does.
-[[nodiscard]] std::optional<float> FirstEntry(Neuron::WorldVector _fromWorld, Neuron::WorldVector _toWorld,
-                                              std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept;
 
 /// Shots fly straight at LASER_SPEED_TILES_PER_SECOND along the heading they were fired on. A shot stops at the first
 /// station or ship it enters, of the ships the zone rule lets its shooter damage; the others it passes through. One that

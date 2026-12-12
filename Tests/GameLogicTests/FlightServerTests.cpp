@@ -126,7 +126,7 @@ TEST_CLASS(FlightServerTests)
 public:
   TEST_METHOD(AShipEntersAtTheStartAndIsSentEveryTick)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     const TestPilot pilot(server);
     Assert::AreEqual(std::size_t{1}, server.ShipCount());
     server.Tick();
@@ -147,12 +147,12 @@ public:
     Assert::AreEqual(std::uint8_t{100}, own.hullPercent);
 
     server.Tick();
-    Assert::AreEqual(std::size_t{1}, pilot.Drain().size()); // SNAPSHOT_INTERVAL_TICKS is 1 for now
+    Assert::AreEqual(std::size_t{1}, pilot.Drain().size());
   }
 
   TEST_METHOD(EachShipIsAnEntityWithItsOwnId)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     const TestPilot first(server);
     const TestPilot second(server);
     server.Tick();
@@ -166,7 +166,7 @@ public:
 
   TEST_METHOD(CommandsAreAppliedOneATickInOrder)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     // Three commands arrive before one tick: each still gets a tick of its own.
     pilot.Send(TURN_RIGHT);
@@ -191,7 +191,7 @@ public:
 
   TEST_METHOD(TheLastCommandHoldsWhileNoneArrive)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     pilot.Send(FULL_AHEAD);
     TickTimes(server, 30); // one command, thirty ticks: the throttle is held open
@@ -208,7 +208,7 @@ public:
 
   TEST_METHOD(AQueueTooLongDropsItsOldestCommands)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     const int sent = Game::COMMAND_QUEUE_LIMIT + 3;
     for (int index = 0; index < sent; ++index)
@@ -224,7 +224,7 @@ public:
 
   TEST_METHOD(AShotIsSentOnceWhenFiredAndOnceWhenItEnds)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     pilot.Send(FIRE);
     server.Tick();
@@ -263,7 +263,7 @@ public:
 
   TEST_METHOD(HoldingFireShootsAtTheCooldown)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     pilot.Send(FIRE);
     TickTimes(server, Game::LASER_COOLDOWN_TICKS + 1);
@@ -298,7 +298,7 @@ public:
 
   TEST_METHOD(EachPilotFliesTheirOwnShip)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     TestPilot moving(server);
     const TestPilot idle(server);
     moving.Send(FULL_AHEAD);
@@ -311,7 +311,7 @@ public:
 
   TEST_METHOD(AMalformedCommandClosesTheConnectionAndRemovesTheShip)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     TestPilot rogue(server);
     const TestPilot honest(server);
     Assert::IsTrue(rogue.transport->Send(std::vector<std::byte>{std::byte{0xFF}}));
@@ -326,7 +326,7 @@ public:
 
   TEST_METHOD(APilotWhoLeavesTakesTheirShip)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     {
       const TestPilot leaving(server);
     }
@@ -336,7 +336,7 @@ public:
 
   TEST_METHOD(ADroneIsAnEnemyDestroyerOnPatrol)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     const TestPilot pilot(server);
     // Beyond DRONE_AGGRO_TILES of the start, inside the sensors.
     const std::vector<Neuron::WorldVector> patrolWorld = {{24.0f, 40.0f}, {24.0f, 44.0f}};
@@ -374,7 +374,7 @@ public:
 
   TEST_METHOD(ADroneAttacksAPlayerWhoComesNear)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     const TestPilot pilot(server);
     const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
     int droneShots = 0;
@@ -396,7 +396,7 @@ public:
 
   TEST_METHOD(ADroneGivesUpOnAPlayerPastItsLeash)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
 
@@ -446,7 +446,7 @@ public:
   }
   TEST_METHOD(AShotDamagesTheDroneItStrikes)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     const Game::EntityId droneId = server.AddDrone(NEAR_PATROL); // straight ahead of a player who has just entered
     pilot.Send(FIRE);
@@ -464,7 +464,7 @@ public:
 
   TEST_METHOD(SixHitsDestroyADroneWhichComesBackLater)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     TestPilot pilot(server);
     const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
     pilot.Send(FIRE);
@@ -498,7 +498,7 @@ public:
 
   TEST_METHOD(APlayersShipIsWornDownDestroyedAndComesBack)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     const TestPilot pilot(server);
     server.Tick();
     const Game::EntityId firstShipId = pilot.Latest().ownShipId;
@@ -521,7 +521,7 @@ public:
       Assert::IsTrue(reasons[index] == (index < 4 ? Game::ShotEndReason::Shield : Game::ShotEndReason::Hull));
     }
     // The player sees their own ship go, and the view is told where.
-    const Game::WorldSnapshot& lost = snapshots.back();
+    const Game::WorldSnapshot lost = snapshots.back(); // a copy: snapshots is reused below
     Assert::AreEqual(std::size_t{1}, lost.destroyed.size());
     Assert::AreEqual(firstShipId, lost.destroyed[0].shipId);
     Assert::AreEqual(lost.destroyed[0].positionWorld.x, lost.ownShip.positionWorld.x);
@@ -546,7 +546,7 @@ public:
 
   TEST_METHOD(AlliesInPvEPassThroughEachOther)
   {
-    Game::FlightServer server;
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     const TestPilot first(server);
     const TestPilot second(server);
     TickTimes(server, 2);

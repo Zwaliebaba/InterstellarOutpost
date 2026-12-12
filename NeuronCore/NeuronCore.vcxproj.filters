@@ -27,6 +27,9 @@
     <ClInclude Include="ByteWriter.h">
       <Filter>Serialization</Filter>
     </ClInclude>
+    <ClInclude Include="DelayedTransport.h">
+      <Filter>Network</Filter>
+    </ClInclude>
     <ClInclude Include="Direction.h">
       <Filter>Math</Filter>
     </ClInclude>
@@ -58,6 +61,9 @@
     </ClCompile>
     <ClCompile Include="ByteWriter.cpp">
       <Filter>Serialization</Filter>
+    </ClCompile>
+    <ClCompile Include="DelayedTransport.cpp">
+      <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="Direction.cpp">
       <Filter>Math</Filter>

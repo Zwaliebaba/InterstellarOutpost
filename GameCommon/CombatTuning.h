@@ -5,13 +5,17 @@
 namespace Game
 {
 
-/// How often a player is sent the world. MVP-Combat.md §2 starts this at 3, 20 snapshots a second; it stays at 1 until
-/// the client draws other ships between snapshots and predicts its own (§5), so that until then nothing steps every
-/// third tick.
-inline constexpr int SNAPSHOT_INTERVAL_TICKS = 1;
+/// How often a player is sent the world: 20 snapshots a second against the 60 Hz tick (MVP-Combat.md §2). The client
+/// predicts its own ship between them and draws everything else on a delayed timeline (§5).
+inline constexpr int SNAPSHOT_INTERVAL_TICKS = 3;
 inline constexpr int COMMAND_QUEUE_LIMIT = 4;          // about 65 ms of commands before the oldest are dropped
 inline constexpr float SENSOR_RANGE_TILES = 24.0f;     // a ship this near any ship of the player's faction is sent
 inline constexpr float SENSOR_HYSTERESIS_TILES = 4.0f; // and stays sent until this much further out
+
+// The client's timelines (MVP-Combat.md §5).
+inline constexpr int INTERPOLATION_DELAY_MS = 100;   // other ships are drawn this far behind the newest snapshot: two intervals
+inline constexpr float PREDICTION_SNAP_TILES = 1.0f; // a correction of the own ship this large or larger snaps
+inline constexpr int PREDICTION_BLEND_MS = 100;      // and a smaller one is blended away over this long
 
 // Orders and the drones (MVP-Combat.md §4).
 inline constexpr float ARRIVE_TILES = 0.5f;           // a MoveTo is done this near its point

@@ -198,6 +198,7 @@ std::vector<std::byte> Encode(const WorldSnapshot& _snapshot)
   WriteDirection(writer, _snapshot.ownShip.facing);
   writer.WriteFloat(_snapshot.ownShip.speedTilesPerSecond);
   writer.WriteFloat(_snapshot.ownShip.turnCooldownMs);
+  writer.WriteUint8(_snapshot.ownLaserCooldownTicks);
 
   writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.ships.size()));
   for (const SensedShip& ship : _snapshot.ships)
@@ -296,7 +297,7 @@ bool Decode(std::span<const std::byte> _message, WorldSnapshot& _outSnapshot)
       !reader.ReadUint32(snapshot.lastAppliedSequence) || !reader.ReadUint32(snapshot.ownShipId) ||
       !ReadVector(reader, own.positionWorld) || !ReadVector(reader, own.velocityTilesPerSecond) || !ReadFacing(reader, own.facing) ||
       !reader.ReadFloat(own.speedTilesPerSecond) || !reader.ReadFloat(own.turnCooldownMs) ||
-      !ReadRecords(reader, SHIP_BYTES, snapshot.ships, ReadShip) ||
+      !reader.ReadUint8(snapshot.ownLaserCooldownTicks) || !ReadRecords(reader, SHIP_BYTES, snapshot.ships, ReadShip) ||
       !ReadRecords(reader, SHOT_FIRED_BYTES, snapshot.shotsFired, ReadShotFired) ||
       !ReadRecords(reader, SHOT_ENDED_BYTES, snapshot.shotsEnded, ReadShotEnded) ||
       !ReadRecords(reader, COLLISION_BYTES, snapshot.collisions, ReadCollision) ||

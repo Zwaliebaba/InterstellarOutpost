@@ -13,6 +13,9 @@
     <Filter Include="Network">
       <UniqueIdentifier>{bf8a1913-b143-515d-a4d6-caf16e6bfeb1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Combat">
+      <UniqueIdentifier>{c08b41c5-2afe-5910-9eb0-4c203f6ec36a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -25,6 +28,9 @@
     </ClCompile>
     <ClCompile Include="FlightTests.cpp">
       <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="SegmentSweepTests.cpp">
+      <Filter>Combat</Filter>
     </ClCompile>
     <ClCompile Include="StationFieldTests.cpp">
       <Filter>World</Filter>
