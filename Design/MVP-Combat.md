@@ -62,7 +62,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 |---|---|---|
 | `SNAPSHOT_INTERVAL_TICKS` | 3 | 20 snapshots a second, against a 60 Hz tick |
 | `COMMAND_QUEUE_LIMIT` | 4 | About 65 ms of commands before the oldest are dropped |
-| `INTEREST_RADIUS_TILES` | 24 | At the standard zoom a 640 × 360 view reaches about 14 tiles from the ship sideways and 16 up and down; 24 adds a margin. Zooming out sees further, so the radius follows the zoom-out limit once it is decided (`Design.md`, Open) |
+| `INTEREST_RADIUS_TILES` | 24 | At the standard zoom a 640 × 360 view reaches about 14 tiles from the ship sideways and 16 up and down; 24 adds a margin. Zooming out can show the whole battlefield, so a zoomed-out player needs everything in it; on this 48 × 48 field the radius grows with the view until it covers the field. What a zoomed-out player is sent at scale waits on "What a zoomed-out player sees" (`Design.md`, Open) |
 | `INTEREST_HYSTERESIS_TILES` | 4 | Keeps a ship on the edge from flickering in and out |
 
 **What it forecloses.** Positions stay `float` on the wire for now. Quantizing them is a bandwidth measure for when the snapshot is measured over a real network; a quantized snapshot would be a new message kind. Events are delivered reliably because the loopback is reliable. Over MsQuic they will need a reliable stream or acknowledgements, and that is the network split's ADR to decide, not this one.
