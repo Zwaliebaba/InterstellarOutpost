@@ -15,7 +15,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ## 0. Owner's decisions — *settled 2026-12-12*
 
-1. **The enemy is drawn with the Destroyer, as a stand-in.** The six `Alien-Test*` sheets have no directions, no `Idle`/`Engine` tags and no `Pivot`/`Gun` slices, and "Do aliens rotate?" stays open in `Design.md`. The Destroyer has 8 directions with every tag and slice. A drone on one of the 16 facings is drawn with whichever of its 8 is nearer on screen, as the laser is (ADR-007). It reads as a different ship without faction recolouring. Its hull is about the Frigate's size at 640 × 360 (39 × 35 px against 43 × 34), so it gets the same collision square and the small effects.
+1. **The enemy is drawn with the Destroyer, as a stand-in.** The six `Alien-Test*` sheets have no directions, no `Idle`/`Engine` tags and no `Pivot`/`Gun` slices, and "Do aliens rotate?" stays open in `Design.md`. Since `24676c3` the Destroyer has all 16 facings with every tag and slice, so a drone is drawn exactly as the Frigate is. It reads as a different ship without faction recolouring. Its hull is about the Frigate's size at 640 × 360 (39 × 35 px against 43 × 34), so it gets the same collision square and the small effects.
 2. **Shields are in** (§3). Ships have shields (`Design.md`), and `Effect-Shield-Small|Medium|Large` each have a `Hit` tag.
 3. **The field is one PvE zone.** The zone rule is built and unit-tested with a PvP zone too, but PvP needs a second human, and the in-process build has one window.
 4. **No hull or shield readout.** The two damage stages and the shield bubble are the feedback. Telling 40 % from 60 % hull is the known cost.
@@ -62,7 +62,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 |---|---|---|
 | `SNAPSHOT_INTERVAL_TICKS` | 3 | 20 snapshots a second, against a 60 Hz tick |
 | `COMMAND_QUEUE_LIMIT` | 4 | About 65 ms of commands before the oldest are dropped |
-| `INTEREST_RADIUS_TILES` | 24 | A 640 × 360 view reaches about 14 tiles from the ship sideways and 16 up and down; 24 adds a margin for ships about to come into view |
+| `INTEREST_RADIUS_TILES` | 24 | At the standard zoom a 640 × 360 view reaches about 14 tiles from the ship sideways and 16 up and down; 24 adds a margin. Zooming out sees further, so the radius follows the zoom-out limit once it is decided (`Design.md`, Open) |
 | `INTEREST_HYSTERESIS_TILES` | 4 | Keeps a ship on the edge from flickering in and out |
 
 **What it forecloses.** Positions stay `float` on the wire for now. Quantizing them is a bandwidth measure for when the snapshot is measured over a real network; a quantized snapshot would be a new message kind. Events are delivered reliably because the loopback is reliable. Over MsQuic they will need a reliable stream or acknowledgements, and that is the network split's ADR to decide, not this one.
@@ -161,7 +161,7 @@ A `DelayedTransport` in `NeuronCore` wraps any `Transport` and holds each messag
 | `NeuronCore` | `DelayedTransport`. |
 | `GameCommon` | The protocol (`ShipCommand.sequence`, the world snapshot and its events); `EntityId`; `CombatTuning.h` beside `FlightTuning.h`; `ShipFlight` gains a way to set its whole state, for reconciliation. |
 | `GameLogic` | `FlightServer` grows into the world: entities, controllers, command queues, damage, respawn, interest and snapshots. `LaserShots` sweeps against ships too. New: `OrderPilot`, `CanDamage`, ram resolution, the drones' patrols. |
-| `GameApp` | `FlightClient` keeps the unacknowledged commands; new `ShipPrediction` and `SnapshotTimeline`; `FlightScene` draws other ships (the Destroyer on the nearer of its 8 facings), damage stages, shields, explosions, debris and arrivals. |
+| `GameApp` | `FlightClient` keeps the unacknowledged commands; new `ShipPrediction` and `SnapshotTimeline`; `FlightScene` draws other ships, damage stages, shields, explosions, debris and arrivals. |
 | `InterstellarOutpost` | Wraps the loopback in `DelayedTransport`; the debug key for the delay. |
 
 `NeuronServer` and `NeuronClient` change only if something turns out to be engine-shaped while it is built. Nothing in this slice needs the client and server sides to reference each other.

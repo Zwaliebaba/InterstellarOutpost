@@ -44,7 +44,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Isometric tile | 2:1, **32 × 16 pixels**. Station footprints snap to this grid. | 2026-12-12 |
 | Ship facings | **16 directions**, 22.5° apart in world space, so turning is smooth. Changed from 16 to 8 and back to 16 on the same day. The eight compass points are the existing art; the eight in-betweens are drafted from them (see "Missing directions"). Every ship drawn with facings has all 16: Battleship, Carrier, Colonyship, Cruiser, Destroyer, Electronic Warfare, Frigate, Tanker and the Fighter. | 2026-12-12 |
 | World axes | **+X runs down-right on screen** (the D13/SE heading) and **+Y down-left** (D1/SW). Tile (x, y) is drawn 16·(x − y) px right of and 8·(x + y) px below tile (0, 0). | 2026-12-12 |
-| Internal resolution | **640 × 360 at least**, scaled by a whole number to the window (×3 at 1920 × 1080). Sprite sizes are judged at this resolution. On a display of another shape the view grows to fill it at the same scale, **showing more of space rather than black bars**: 640 × 400 at 1920 × 1200 ([ADR-008](ADR/ADR-008-view-fills-the-window.md)). | 2026-12-12 |
+| View and zoom | **Drawn at the display's native resolution** (1920 × 1080 on the owner's laptop), and the player **zooms smoothly with the mouse wheel**. Zooming in stops at the **standard level**: 640 × 360 of world at least, scaled by the largest whole number that fits (×3 at 1920 × 1080). Sprite sizes are judged there. Zooming out goes **past one art pixel per screen pixel**, with the sprites scaled down. At every level the view fills the display, showing more of space rather than black bars. Replaces "640 × 360 at least, scaled by a whole number to the window", which [ADR-008](ADR/ADR-008-view-fills-the-window.md) built; the ADR that builds zoom supersedes it. | 2026-12-12 |
 
 ### Ships
 
@@ -104,6 +104,7 @@ These have come up and are not decided. Don't build on them until they move to �
 - **World shape.** One continuous space, or sectors or star systems. This also decides how PvP zones are drawn.
 - **What persists.** Only ships and stations, or cargo and progress too.
 - **Ship roster.** Which classes ship in the game: battleship, carrier, colony ship, cruiser, destroyer, electronic warfare, frigate, tanker, freighter, civilian, dropship.
+- **Zoom-out limit.** How far out the wheel goes. It sets how much of the world a player sees, so it is a gameplay limit as well as a rendering one: the server has to send everything in view, and in a PvP zone seeing further is an advantage. Claude's recommendation: set it in world terms, the same on every display, so a 4K screen sees no more than a 1080p one.
 - **Relative ship sizes.** How big each class is compared with the others, at 640 × 360.
 - **The eight faction ramps.** `Directional-Battleship` holds eight; each replaces grey steps `#202e37`–`#c7cfcc` and keeps `#151d28` and `#ebede9`. `Directional-Frigate`'s second colouring differs from the battleship's mauve ramp. At game size, grey and blue-grey are hard to tell apart, and so are terracotta and orange. Six of the eight ramps use colours from outside Apollo.
 - **Do aliens rotate?** Whether alien creatures use all 8 facings or move in some other way.
