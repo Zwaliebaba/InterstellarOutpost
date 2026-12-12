@@ -58,6 +58,10 @@ FOOTPRINT_NAME = re.compile(r"Footprint_([1-9][0-9]*)x([1-9][0-9]*)")
 TILE_HALF_WIDTH_PIXELS = 16
 TILE_HALF_HEIGHT_PIXELS = 8
 
+# No frame is shorter than this (Design.md, "Frame durations"). Shorter is a slip in the art, as the Frigate's D7 frames
+# at 7 ms were: they flash past faster than a 60 Hz display can show them.
+MIN_FRAME_DURATION_MS = 20
+
 SHEET_GAP_PIXELS = 1
 MAX_TEXTURE_PIXELS = 16384  # D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION
 SIDECAR_VERSION = 1
@@ -396,6 +400,16 @@ def check_footprint(sprite: Sprite, relative: PurePosixPath) -> None:
     raise SpriteError(f"slice '{footprint['name']}' reaches outside the canvas")
 
 
+def check_durations(sprite: Sprite) -> None:
+  """Every frame lasts at least MIN_FRAME_DURATION_MS."""
+  short = [(index, frame.duration_ms) for index, frame in enumerate(sprite.frames)
+           if frame.duration_ms < MIN_FRAME_DURATION_MS]
+  if short:
+    shown = ", ".join(f"frame {index} at {duration_ms} ms" for index, duration_ms in short[:5])
+    more = f" and {len(short) - 5} more" if len(short) > 5 else ""
+    raise SpriteError(f"{shown}{more}; no frame may be shorter than {MIN_FRAME_DURATION_MS} ms")
+
+
 def _trim(canvas: bytearray, width: int, height: int) -> tuple[int, int, int, int, bytes] | None:
   """The opaque bounding box of a frame and its pixels, or None for an empty frame."""
   alpha = bytes(canvas[3::4])
@@ -541,6 +555,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
       sprite = read_sprite(path)
       check_footprint(sprite, relative)
+      check_durations(sprite)
       sheet = bake(sprite)
     except SpriteError as error:
       failures += 1
