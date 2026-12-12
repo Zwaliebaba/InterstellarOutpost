@@ -14,7 +14,7 @@ MVP-Combat §1 names the art: two damage stages from `Effect-Damage`, a shield h
 - **Destruction** plays `Explode` where the ship was destroyed. When it finishes, the ship's debris drift plays from there: `Drift_A`, `B` or `C`, chosen by the ship's id, so every client shows the same one. Both carry on at the velocity `ShipDestroyed` reports, the ship's when it died (`DriftPositionWorld`). Another ship disappears when the delayed clock reaches its destruction, even if the snapshot the clock is between still holds it.
 - **Arrival** plays `JumpIn` where the ship arrived, as it appears.
 - **The own ship's destruction and arrival play when the snapshot arrives,** not on the delayed clock. The own ship is drawn in the present (ADR-013). On the delayed clock it would vanish, or appear, six ticks before its effect. Shield and hull hits on the own ship stay on the delayed clock with everyone else's shots, since the shot that struck is drawn there.
-- **Every effect is small.** MVP-Combat §0 made the Destroyer the drones' stand-in because it was the Frigate's size. Since master's `65ed58f` it is drawn larger, at 88 × 76 against the Frigate's 64 × 64. Its collision square and its effects are still the Frigate's, as §0 decided; changing either is the owner's call.
+- **Effects are sized by the ship's class** ([ADR-015](ADR-015-ship-sizes.md)): small for the Frigate, medium for the Destroyer. This step first drew every effect small, as MVP-Combat §0 had it; the owner changed that once master's redraw made the Destroyer the larger ship.
 
 ## What this forecloses
 

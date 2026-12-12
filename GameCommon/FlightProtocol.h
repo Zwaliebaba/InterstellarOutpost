@@ -30,6 +30,12 @@ enum class ShipClass : std::uint8_t
   Destroyer
 };
 
+/// Half the side of a ship's collision square, by class: sized to the hull art, so a shot that touches the hull strikes it.
+[[nodiscard]] constexpr float ShipHalfExtentTiles(ShipClass _shipClass) noexcept
+{
+  return _shipClass == ShipClass::Destroyer ? DESTROYER_HALF_EXTENT_TILES : SHIP_HALF_EXTENT_TILES;
+}
+
 /// The first byte of every message: which record follows.
 enum class MessageKind : std::uint8_t
 {

@@ -6,6 +6,7 @@
 #include "FlightProtocol.h"
 #include "FootprintSlice.h"
 #include "PredictedShot.h"
+#include "ShipEffects.h"
 #include "ShipEngineAnimation.h"
 #include "ShipPrediction.h"
 #include "SnapshotTimeline.h"
@@ -73,6 +74,14 @@ private:
     std::optional<std::uint64_t> shieldStartMs; // the shield round it, while a hit on it plays
   };
 
+  /// The effects drawn at a ship's size (EffectSizeName).
+  struct SizedEffects
+  {
+    Neuron::SpriteAsset shield;
+    Neuron::SpriteAsset explosion;
+    Neuron::SpriteAsset arrival;
+  };
+
   /// One of the server's shots that the client predicted: the delayed clock does not draw it again.
   struct OwnShot
   {
@@ -93,6 +102,10 @@ private:
   };
 
   [[nodiscard]] const Neuron::SpriteAsset& AssetFor(ShipClass _shipClass) const noexcept;
+  [[nodiscard]] const SizedEffects& EffectsFor(ShipClass _shipClass) const noexcept;
+
+  /// The class of _shipId, for an event: the own ship's, or the delayed timeline's word, or a Frigate if neither knows.
+  [[nodiscard]] ShipClass ClassOf(EntityId _shipId) const noexcept;
 
   /// Hands the events the delayed clock reached at _drawTick to the shots, the hits and the other ships' guns.
   void ReleaseEvents(double _drawTick);
@@ -107,8 +120,8 @@ private:
   void StartEffect(const Neuron::SpriteAsset& _asset, std::string_view _tag, Neuron::WorldVector _positionWorld,
                    Neuron::WorldVector _velocityTilesPerSecond = {}, const Neuron::SpriteTag* _followTag = nullptr);
 
-  /// The explosion where a ship was destroyed, and its debris after.
-  void StartDestruction(const ShipDestroyed& _destroyed);
+  /// The explosion where a ship of _shipClass was destroyed, and its debris after.
+  void StartDestruction(const ShipDestroyed& _destroyed, ShipClass _shipClass);
 
   /// The shield round _shipId flashes, if it is drawn.
   void StartShieldHit(EntityId _shipId);
@@ -119,16 +132,15 @@ private:
   Neuron::SpriteAsset m_shipAsset;
   Neuron::SpriteAsset m_destroyerAsset;
   Neuron::SpriteAsset m_damageAsset;
-  Neuron::SpriteAsset m_shieldAsset;
-  Neuron::SpriteAsset m_explosionAsset;
   Neuron::SpriteAsset m_debrisAsset;
-  Neuron::SpriteAsset m_arrivalAsset;
-  std::vector<OtherShip> m_others; // in the order they were first drawn
+  std::array<SizedEffects, SHIP_CLASSES.size()> m_sizedEffects; // by ShipClass
+  std::vector<OtherShip> m_others;                              // in the order they were first drawn
   ShipEngineAnimation m_shipAnimation;
   ShipPrediction m_prediction;
   EntityId m_ownShipId = 0;     // 0 before the first snapshot and while the own ship is lost
   bool m_ownShipPresent = true; // false between the own ship's destruction and its return
   std::uint8_t m_ownHullPercent = 100;
+  ShipClass m_ownShipClass = ShipClass::Frigate;
   std::optional<std::uint64_t> m_shieldStartMs; // the shield round the own ship, while a hit on it plays
   std::vector<EntityId> m_ownShipIds;           // every ship the player has flown: their destruction and arrival play at once
   std::vector<EntityId> m_destroyedIds;         // ships destroyed on the delayed clock that the timeline may still hold

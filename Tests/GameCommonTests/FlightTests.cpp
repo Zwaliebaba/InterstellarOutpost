@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include "FlightProtocol.h"
 #include "FlightTuning.h"
 #include "ShipFlight.h"
 #include "StationField.h"
@@ -262,6 +263,25 @@ public:
     ship.Displace({3.0f, 0.5f}, station);
     Assert::AreEqual(26.0f - Game::SHIP_HALF_EXTENT_TILES, ship.PositionWorld().x, 1.0e-3f);
     Assert::AreEqual(24.5f, ship.PositionWorld().y, 1.0e-5f);
+  }
+
+  TEST_METHOD(ADestroyerStopsAtAStationWithItsOwnSquare)
+  {
+    // A larger hull meets the face sooner: the square is the class's, not the Frigate's.
+    const float halfExtentTiles = Game::ShipHalfExtentTiles(Game::ShipClass::Destroyer);
+    Assert::AreEqual(Game::DESTROYER_HALF_EXTENT_TILES, halfExtentTiles);
+    Assert::AreEqual(Game::SHIP_HALF_EXTENT_TILES, Game::ShipHalfExtentTiles(Game::ShipClass::Frigate));
+    const std::array<Neuron::WorldRect, 1> station = {Neuron::WorldRect{26.0f, 20.0f, 31.0f, 30.0f}};
+    Game::ShipFlight ship({24.0f, 24.0f}, Neuron::Direction::D13, halfExtentTiles);
+    for (int tick = 0; tick < 120; ++tick)
+    {
+      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, station);
+    }
+    Assert::AreEqual(26.0f - halfExtentTiles, ship.PositionWorld().x, 1.0e-3f);
+    const Neuron::WorldRect bounds = ship.BoundsWorld();
+    Assert::AreEqual(2.0f * halfExtentTiles, bounds.maxX - bounds.minX, 1.0e-5f);
+    // Rebuilt from its state for the same class, it keeps the square.
+    Assert::AreEqual(bounds.minY, Game::ShipFlight(ship.State(), halfExtentTiles).BoundsWorld().minY);
   }
 };
 

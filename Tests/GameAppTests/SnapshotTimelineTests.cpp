@@ -129,6 +129,19 @@ public:
     Assert::AreEqual(90.0, timeline.ServerTickEstimate());
   }
 
+  TEST_METHOD(AShipsClassIsKnownWhileASnapshotHoldsIt)
+  {
+    Game::SnapshotTimeline timeline;
+    Game::SensedShip drone = Ship(4, {});
+    drone.shipClass = Game::ShipClass::Destroyer;
+    timeline.Add(Snapshot(3, {drone}));
+    timeline.Add(Snapshot(6, {Ship(5, {})}));
+    Assert::IsTrue(timeline.ShipClassOf(4) == Game::ShipClass::Destroyer);
+    Assert::IsTrue(timeline.ShipClassOf(5) == Game::ShipClass::Frigate);
+    Assert::IsFalse(timeline.ShipClassOf(1).has_value()); // the own ship is never kept
+    Assert::IsFalse(timeline.ShipClassOf(9).has_value());
+  }
+
   TEST_METHOD(SnapshotsTheClockHasPassedAreDropped)
   {
     Game::SnapshotTimeline timeline;

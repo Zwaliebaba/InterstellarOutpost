@@ -16,6 +16,11 @@ DamageStage DamageStageFor(std::uint8_t _hullPercent) noexcept
   return _hullPercent <= DAMAGE_LIGHT_PERCENT ? DamageStage::Light : DamageStage::None;
 }
 
+std::string_view EffectSizeName(ShipClass _shipClass) noexcept
+{
+  return _shipClass == ShipClass::Destroyer ? "Medium" : "Small";
+}
+
 std::string_view DebrisTagFor(EntityId _shipId) noexcept
 {
   return DEBRIS_TAGS[_shipId % DEBRIS_TAGS.size()];

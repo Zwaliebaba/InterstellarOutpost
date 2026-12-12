@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <deque>
+#include <optional>
 #include <vector>
 
 namespace Game
@@ -57,6 +58,9 @@ public:
   /// Every event whose tick _drawTick has reached, oldest first, each once. Snapshots _drawTick no longer needs are
   /// dropped.
   [[nodiscard]] TimelineEvents Release(double _drawTick);
+
+  /// The class of _shipId in the newest snapshot kept that senses it: for an event whose ship may not be drawn.
+  [[nodiscard]] std::optional<ShipClass> ShipClassOf(EntityId _shipId) const noexcept;
 
   [[nodiscard]] double ServerTickEstimate() const noexcept
   {

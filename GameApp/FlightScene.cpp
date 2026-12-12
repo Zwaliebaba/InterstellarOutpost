@@ -24,16 +24,16 @@ constexpr std::string_view LASER_SPRITE = "Effects/Effect-Laser";
 constexpr std::string_view MUZZLE_TAG = "Muzzle";
 constexpr std::string_view HIT_TAG = "Hit";
 
-// The combat effects, all small: the Frigate counts as small, and so does its stand-in enemy (MVP-Combat.md §1). None has
-// slices; each is drawn round the middle of its canvas, as the laser is.
+// The combat effects (MVP-Combat.md §1, ADR-014). None has slices; each is drawn round the middle of its canvas, as the
+// laser is. The shield, the explosion and the arrival come in sizes, by the ship's class (ADR-015).
 constexpr std::string_view DAMAGE_SPRITE = "Effects/Effect-Damage";
 constexpr std::string_view LIGHT_DAMAGE_TAG = "Light_Loop";
 constexpr std::string_view HEAVY_DAMAGE_TAG = "Heavy_Loop";
-constexpr std::string_view SHIELD_SPRITE = "Effects/Effect-Shield-Small";
-constexpr std::string_view EXPLOSION_SPRITE = "Effects/Effect-Explosion-Small";
+constexpr std::string_view SHIELD_SPRITE = "Effects/Effect-Shield-";
+constexpr std::string_view EXPLOSION_SPRITE = "Effects/Effect-Explosion-";
 constexpr std::string_view EXPLODE_TAG = "Explode";
 constexpr std::string_view DEBRIS_SPRITE = "Effects/Effect-Debris";
-constexpr std::string_view ARRIVAL_SPRITE = "Effects/Effect-FTL-Small";
+constexpr std::string_view ARRIVAL_SPRITE = "Effects/Effect-FTL-";
 constexpr std::string_view JUMP_IN_TAG = "JumpIn";
 
 // Draw ids stay the same from frame to frame, so equal keys never swap: the ship, then the stations in placement order,
@@ -148,12 +148,18 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
     }
   }
 
-  for (const auto& [asset, spritePath, tags] :
-       {std::tuple{&m_damageAsset, DAMAGE_SPRITE, std::vector{LIGHT_DAMAGE_TAG, HEAVY_DAMAGE_TAG}},
-        std::tuple{&m_shieldAsset, SHIELD_SPRITE, std::vector{HIT_TAG}},
-        std::tuple{&m_explosionAsset, EXPLOSION_SPRITE, std::vector{EXPLODE_TAG}},
-        std::tuple{&m_debrisAsset, DEBRIS_SPRITE, std::vector<std::string_view>(DEBRIS_TAGS.begin(), DEBRIS_TAGS.end())},
-        std::tuple{&m_arrivalAsset, ARRIVAL_SPRITE, std::vector{JUMP_IN_TAG}}})
+  std::vector<std::tuple<Neuron::SpriteAsset*, std::string, std::vector<std::string_view>>> effects = {
+    {&m_damageAsset, std::string(DAMAGE_SPRITE), {LIGHT_DAMAGE_TAG, HEAVY_DAMAGE_TAG}},
+    {&m_debrisAsset, std::string(DEBRIS_SPRITE), {DEBRIS_TAGS.begin(), DEBRIS_TAGS.end()}}};
+  for (const ShipClass shipClass : SHIP_CLASSES)
+  {
+    SizedEffects& sized = m_sizedEffects[static_cast<std::size_t>(shipClass)];
+    const std::string size(EffectSizeName(shipClass));
+    effects.emplace_back(&sized.shield, std::string(SHIELD_SPRITE) + size, std::vector{HIT_TAG});
+    effects.emplace_back(&sized.explosion, std::string(EXPLOSION_SPRITE) + size, std::vector{EXPLODE_TAG});
+    effects.emplace_back(&sized.arrival, std::string(ARRIVAL_SPRITE) + size, std::vector{JUMP_IN_TAG});
+  }
+  for (const auto& [asset, spritePath, tags] : effects)
   {
     if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, spritePath), *asset, _outError))
     {
@@ -244,7 +250,7 @@ void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const 
   {
     if (destroyed.shipId == m_ownShipId && m_ownShipId != 0)
     {
-      StartDestruction(destroyed);
+      StartDestruction(destroyed, m_ownShipClass);
       m_shieldStartMs.reset();
     }
   }
@@ -252,17 +258,18 @@ void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot, std::span<const 
   {
     m_ownShipIds.push_back(_snapshot.ownShipId);
   }
-  for (const ShipArrived& arrived : _snapshot.arrived)
-  {
-    if (arrived.shipId == _snapshot.ownShipId && _snapshot.ownShipId != 0)
-    {
-      StartEffect(m_arrivalAsset, JUMP_IN_TAG, arrived.positionWorld);
-    }
-  }
   const auto ownSensed = std::ranges::find(_snapshot.ships, _snapshot.ownShipId, &SensedShip::id);
   if (ownSensed != _snapshot.ships.end())
   {
     m_ownHullPercent = ownSensed->hullPercent;
+    m_ownShipClass = ownSensed->shipClass;
+  }
+  for (const ShipArrived& arrived : _snapshot.arrived)
+  {
+    if (arrived.shipId == _snapshot.ownShipId && _snapshot.ownShipId != 0)
+    {
+      StartEffect(EffectsFor(m_ownShipClass).arrival, JUMP_IN_TAG, arrived.positionWorld);
+    }
   }
 
   // The own ship: lost, back as a new ship, or the same one corrected.
@@ -369,15 +376,17 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
 
   // A ship, anchored on its Pivot, with its damage stage on the Pivot, the shield round it while a hit on it plays, and
   // the flash at its gun.
-  const auto addShip = [this, &add, &overlayOnce, cameraPixels](const Neuron::SpriteAsset& _asset, const ShipEngineAnimation& _animation,
+  const auto addShip = [this, &add, &overlayOnce, cameraPixels](ShipClass _shipClass, const ShipEngineAnimation& _animation,
                                                                 Neuron::Direction _facing, Neuron::WorldVector _positionWorld,
                                                                 std::uint8_t _hullPercent, std::optional<std::uint64_t>& _shieldStartMs,
                                                                 std::optional<std::uint64_t>& _muzzleStartMs, std::uint32_t _drawId)
   {
-    const Neuron::SpriteSheet& sheet = _asset.Sheet();
+    const Neuron::SpriteAsset& asset = AssetFor(_shipClass);
+    const Neuron::SpriteSheet& sheet = asset.Sheet();
     const Neuron::PixelPoint pivotPixels = Neuron::RoundToPixel(Neuron::Project(_positionWorld)) - cameraPixels;
     const Neuron::PixelPoint originPixels = pivotPixels - SlicePoint(sheet, Neuron::DirectionName("Pivot", _facing));
-    Drawable& ship = add(_asset, _animation.FrameIndex(), originPixels, ShipBoundsWorld(_positionWorld), _drawId);
+    Drawable& ship =
+      add(asset, _animation.FrameIndex(), originPixels, ShipBoundsWorld(_positionWorld, ShipHalfExtentTiles(_shipClass)), _drawId);
 
     const DamageStage stage = DamageStageFor(_hullPercent);
     if (stage != DamageStage::None)
@@ -391,21 +400,21 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
         ship.overlays[0] = instance;
       }
     }
-    overlayOnce(m_shieldAsset, HIT_TAG, pivotPixels, _shieldStartMs, ship.overlays[1]);
+    overlayOnce(EffectsFor(_shipClass).shield, HIT_TAG, pivotPixels, _shieldStartMs, ship.overlays[1]);
     overlayOnce(m_laserAsset, MUZZLE_TAG, originPixels + SlicePoint(sheet, Neuron::DirectionName("Gun", _facing)), _muzzleStartMs,
                 ship.overlays[2]);
   };
 
   if (m_ownShipPresent)
   {
-    addShip(m_shipAsset, m_shipAnimation, ship.facing, shipWorld, m_ownHullPercent, m_shieldStartMs, m_muzzleStartMs, SHIP_DRAW_ID);
+    addShip(m_ownShipClass, m_shipAnimation, ship.facing, shipWorld, m_ownHullPercent, m_shieldStartMs, m_muzzleStartMs, SHIP_DRAW_ID);
   }
 
   for (OtherShip& other : m_others)
   {
     other.animation.Update(other.ship.facing, other.ship.thrusting, _deltaMs);
-    addShip(AssetFor(other.ship.shipClass), other.animation, other.ship.facing, other.ship.positionWorld, other.ship.hullPercent,
-            other.shieldStartMs, other.muzzleStartMs, OTHER_SHIP_DRAW_IDS | (other.ship.id & OTHER_SHIP_DRAW_ID_MASK));
+    addShip(other.ship.shipClass, other.animation, other.ship.facing, other.ship.positionWorld, other.ship.hullPercent, other.shieldStartMs,
+            other.muzzleStartMs, OTHER_SHIP_DRAW_IDS | (other.ship.id & OTHER_SHIP_DRAW_ID_MASK));
   }
 
   std::uint32_t drawId = SHIP_DRAW_ID + 1;
@@ -454,13 +463,15 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
       continue;
     }
     const Neuron::WorldVector shotWorld = ShotPositionWorld(predicted.shot, ticksInFlight);
-    predicted.hidden = predicted.hidden || std::ranges::any_of(m_others,
-                                                               [shotWorld](const OtherShip& _other)
-                                                               {
-                                                                 return _other.ship.faction != PLAYER_FACTION &&
-                                                                        Neuron::Overlaps(ShipBoundsWorld(_other.ship.positionWorld),
-                                                                                         EffectBoundsWorld(shotWorld));
-                                                               });
+    predicted.hidden =
+      predicted.hidden ||
+      std::ranges::any_of(m_others,
+                          [shotWorld](const OtherShip& _other)
+                          {
+                            return _other.ship.faction != PLAYER_FACTION &&
+                                   Neuron::Overlaps(ShipBoundsWorld(_other.ship.positionWorld, ShipHalfExtentTiles(_other.ship.shipClass)),
+                                                    EffectBoundsWorld(shotWorld));
+                          });
     if (!predicted.hidden)
     {
       addShot(predicted.shot, ticksInFlight, PREDICTED_SHOT_DRAW_IDS | (predicted.shot.shooterSequence & SHOT_DRAW_ID_MASK));
@@ -574,7 +585,7 @@ void FlightScene::ReleaseEvents(double _drawTick)
   {
     if (!WasOwnShip(destroyed.shipId))
     {
-      StartDestruction(destroyed);
+      StartDestruction(destroyed, ClassOf(destroyed.shipId));
       m_destroyedIds.push_back(destroyed.shipId);
     }
   }
@@ -582,7 +593,7 @@ void FlightScene::ReleaseEvents(double _drawTick)
   {
     if (!WasOwnShip(arrived.shipId))
     {
-      StartEffect(m_arrivalAsset, JUMP_IN_TAG, arrived.positionWorld);
+      StartEffect(EffectsFor(ClassOf(arrived.shipId)).arrival, JUMP_IN_TAG, arrived.positionWorld);
     }
   }
   // A shot whose end the sensors missed would otherwise fly on forever.
@@ -623,6 +634,20 @@ bool FlightScene::IsOwnShot(std::uint32_t _shotId) const noexcept
   return std::ranges::find(m_ownShots, _shotId, &OwnShot::shotId) != m_ownShots.end();
 }
 
+const FlightScene::SizedEffects& FlightScene::EffectsFor(ShipClass _shipClass) const noexcept
+{
+  return m_sizedEffects[static_cast<std::size_t>(_shipClass)];
+}
+
+ShipClass FlightScene::ClassOf(EntityId _shipId) const noexcept
+{
+  if (WasOwnShip(_shipId))
+  {
+    return m_ownShipClass;
+  }
+  return m_timeline.ShipClassOf(_shipId).value_or(ShipClass::Frigate);
+}
+
 bool FlightScene::WasOwnShip(EntityId _shipId) const noexcept
 {
   return std::ranges::find(m_ownShipIds, _shipId) != m_ownShipIds.end();
@@ -635,9 +660,9 @@ void FlightScene::StartEffect(const Neuron::SpriteAsset& _asset, std::string_vie
                        EFFECT_DRAW_IDS | (m_nextEffectDrawId++ & DRAW_ID_MASK), _followTag});
 }
 
-void FlightScene::StartDestruction(const ShipDestroyed& _destroyed)
+void FlightScene::StartDestruction(const ShipDestroyed& _destroyed, ShipClass _shipClass)
 {
-  StartEffect(m_explosionAsset, EXPLODE_TAG, _destroyed.positionWorld, _destroyed.velocityTilesPerSecond,
+  StartEffect(EffectsFor(_shipClass).explosion, EXPLODE_TAG, _destroyed.positionWorld, _destroyed.velocityTilesPerSecond,
               m_debrisAsset.Sheet().FindTag(DebrisTagFor(_destroyed.shipId)));
 }
 

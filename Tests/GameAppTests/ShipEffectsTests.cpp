@@ -21,6 +21,16 @@ public:
     Assert::IsTrue(Game::DamageStageFor(1) == Game::DamageStage::Heavy);
   }
 
+  TEST_METHOD(EachClassGetsEffectsTheSizeOfItsHull)
+  {
+    Assert::IsTrue(Game::EffectSizeName(Game::ShipClass::Frigate) == "Small");
+    Assert::IsTrue(Game::EffectSizeName(Game::ShipClass::Destroyer) == "Medium");
+    for (std::size_t index = 0; index < Game::SHIP_CLASSES.size(); ++index)
+    {
+      Assert::AreEqual(index, static_cast<std::size_t>(Game::SHIP_CLASSES[index])); // indexable by ShipClass
+    }
+  }
+
   TEST_METHOD(EachWreckGetsADriftAndKeepsIt)
   {
     Assert::IsTrue(Game::DebrisTagFor(7) == Game::DebrisTagFor(7));

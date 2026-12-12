@@ -103,7 +103,7 @@ EntityId FlightServer::ArriveFrigate(Pilot& _pilot)
   m_ships.push_back({shipId,
                      {PLAYER_FACTION, _pilot.playerId},
                      ShipClass::Frigate,
-                     ShipFlight(SHIP_START_WORLD, SHIP_START_FACING),
+                     ShipFlight(SHIP_START_WORLD, SHIP_START_FACING, ShipHalfExtentTiles(ShipClass::Frigate)),
                      FullDurability(ShipClass::Frigate),
                      0,
                      LASER_COOLDOWN_TICKS});
@@ -121,7 +121,7 @@ EntityId FlightServer::ArriveDrone(Drone& _drone)
   m_ships.push_back({shipId,
                      {ENEMY_FACTION, NO_PLAYER},
                      ShipClass::Destroyer,
-                     ShipFlight(startWorld, RouteFacing(_drone.patrolWorld)),
+                     ShipFlight(startWorld, RouteFacing(_drone.patrolWorld), ShipHalfExtentTiles(ShipClass::Destroyer)),
                      FullDurability(ShipClass::Destroyer),
                      0,
                      DRONE_LASER_COOLDOWN_TICKS});
@@ -227,7 +227,7 @@ std::vector<ShotTarget> FlightServer::ShotTargets() const
   targets.reserve(m_ships.size());
   for (const Ship& ship : m_ships)
   {
-    targets.push_back({ship.id, ship.combatant, ShipBoundsWorld(ship.flight.PositionWorld())});
+    targets.push_back({ship.id, ship.combatant, ship.flight.BoundsWorld()});
   }
   return targets;
 }
@@ -274,8 +274,8 @@ void FlightServer::ResolveRams()
     {
       Ship& first = m_ships[firstIndex];
       Ship& second = m_ships[secondIndex];
-      const Neuron::WorldRect firstBounds = ShipBoundsWorld(first.flight.PositionWorld());
-      const Neuron::WorldRect secondBounds = ShipBoundsWorld(second.flight.PositionWorld());
+      const Neuron::WorldRect firstBounds = first.flight.BoundsWorld();
+      const Neuron::WorldRect secondBounds = second.flight.BoundsWorld();
       // Ships that can't damage each other pass through each other.
       if (!Neuron::Overlaps(firstBounds, secondBounds) || !CanDamage(first.combatant, second.combatant, m_zone) ||
           !CanDamage(second.combatant, first.combatant, m_zone))
