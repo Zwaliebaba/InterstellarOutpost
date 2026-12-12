@@ -13,7 +13,7 @@ namespace NeuronServerTests
 namespace
 {
 
-const std::vector<std::byte> PING{std::byte{7}};
+constexpr std::array<std::byte, 1> PING{std::byte{7}};
 
 } // namespace
 
