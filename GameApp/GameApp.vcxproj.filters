@@ -30,6 +30,9 @@
     <ClInclude Include="FootprintSlice.h">
       <Filter>Presentation</Filter>
     </ClInclude>
+    <ClInclude Include="LaserArt.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
     <ClInclude Include="ShipEngineAnimation.h">
       <Filter>Presentation</Filter>
     </ClInclude>
@@ -54,6 +57,9 @@
       <Filter>Presentation</Filter>
     </ClCompile>
     <ClCompile Include="FootprintSlice.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="LaserArt.cpp">
       <Filter>Presentation</Filter>
     </ClCompile>
     <ClCompile Include="ShipEngineAnimation.cpp">

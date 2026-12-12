@@ -36,7 +36,7 @@ public:
   TEST_METHOD(AShotStartsAtTheMuzzleAndFliesStraight)
   {
     Game::LaserShots shots;
-    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D7, {}, OPEN_FIELD);
+    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, {}, OPEN_FIELD);
     Assert::AreEqual(std::size_t{1}, shots.Shots().size());
     Assert::AreEqual(10.0f + Game::LASER_MUZZLE_TILES, shots.Shots()[0].positionWorld.x, 1.0e-5f);
 
@@ -70,7 +70,7 @@ public:
   {
     const std::array<Neuron::WorldRect, 1> station = {Neuron::WorldRect{20.0f, 8.0f, 25.0f, 13.0f}};
     Game::LaserShots shots;
-    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D7, station, OPEN_FIELD);
+    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, station, OPEN_FIELD);
     int hits = 0;
     Neuron::WorldVector hitWorld{};
     for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS; ++tick)
@@ -96,7 +96,7 @@ public:
   {
     const std::array<Neuron::WorldRect, 1> station = {Neuron::WorldRect{10.5f, 8.0f, 15.0f, 13.0f}};
     Game::LaserShots shots;
-    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D7, station, OPEN_FIELD);
+    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, station, OPEN_FIELD);
     Assert::IsTrue(shots.Shots().empty());
     Assert::AreEqual(std::size_t{1}, shots.HitsWorld().size());
     Assert::AreEqual(10.5f - Game::LASER_HIT_STANDOFF_TILES, shots.HitsWorld()[0].x, 1.0e-4f);
@@ -105,7 +105,7 @@ public:
   TEST_METHOD(AShotThatLeavesTheFieldEndsWithoutAHit)
   {
     Game::LaserShots shots;
-    shots.Fire({46.0f, 24.0f}, Neuron::Direction::D7, {}, OPEN_FIELD);
+    shots.Fire({46.0f, 24.0f}, Neuron::Direction::D13, {}, OPEN_FIELD);
     for (int tick = 0; tick < 10; ++tick)
     {
       shots.Step({}, OPEN_FIELD);

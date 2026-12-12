@@ -11,7 +11,7 @@ Everything already settled in [`Design.md`](Design.md) applies and is not repeat
 
 - the 640 × 360 internal resolution at whole-number scale;
 - 2:1 tiles of 32 × 16;
-- the 8 directions, numbered 1 = SW clockwise;
+- the 16 directions, numbered 1 = SW clockwise;
 - the `Pivot_D<n>`, `Engine_D<n>` and `Gun_D<n>` slices;
 - the `Idle_D<n>` and `Engine_D<n>_Start|Loop|Stop` tags;
 - the `Footprint_<a>x<b>` slices;
@@ -24,10 +24,10 @@ Everything already settled in [`Design.md`](Design.md) applies and is not repeat
 | | |
 |---|---|
 | Ship | **One Frigate** (`Spaceship-Frigate`), player-controlled. The Frigate is also the first asset through the pipeline in `Design.md`. |
-| Controls | **Keyboard only**: W/S raise and lower the speed, A/D turn, Space fires; the arrow keys do the same as WASD (§4). |
+| Controls | **Keyboard only**: W/S raise and lower the speed, A/D turn through the 16 facings, Space fires; the arrow keys do the same as WASD (§4). |
 | Braking | **S** slows the ship to a stop. With no key held the speed holds. |
 | Weapon | **The laser** (§4a): shots stop on stations, with no damage. |
-| Animation | Idle, engine start, loop and stop, in all 8 directions. |
+| Animation | Idle, engine start, loop and stop, in all 16 directions. |
 | Stations | A hand-placed field of stations of footprint **1×1, 2×2 and 5×5** (§5). The ship flies **on the same plane** as the stations and **cannot enter their footprints**. |
 | Field | **48 × 48 tiles** with a soft wall at the edge. |
 | Backdrop | `#090a14` with **procedural stars** (§6). |
@@ -36,8 +36,8 @@ Everything already settled in [`Design.md`](Design.md) applies and is not repeat
 
 ### Art fixes before the build — *settled 2026-12-12, owner's to make*
 
-- **Frigate D7:** every frame lasted 7 ms. **Fixed on master in `dbc9e52`**: 100 ms frames, so Start, Loop and Stop now run 400, 1300 and 400 ms, in line with the other directions.
-- **Colonyship D1 and D7:** the `Idle_D<n>` frame lasts 1000 ms and is also the first frame of `Engine_D<n>_Start`, which delays the engine start by a second. **The owner sets it to 100 ms**, as in the other directions. The MVP doesn't need this ship, but the fix is decided.
+- **Frigate D7** (D13 since the move to 16 directions): every frame lasted 7 ms. **Fixed on master in `dbc9e52`**: 100 ms frames, so Start, Loop and Stop now run 400, 1300 and 400 ms, in line with the other directions.
+- **Colonyship D1 and D7** (its 8-direction numbering): the `Idle_D<n>` frame lasts 1000 ms and is also the first frame of `Engine_D<n>_Start`, which delays the engine start by a second. **The owner sets it to 100 ms**, as in the other directions. The MVP doesn't need this ship, but the fix is decided.
 - **Bake rule:** `Tools/BakeSprites.py` **rejects any frame shorter than 20 ms**, naming the file and frames. In force; the shortest frame in any sprite is 25 ms.
 
 ---
@@ -48,7 +48,7 @@ There are three spaces, each with its own name suffix (R6). They are converted i
 
 | Space | Unit | Suffix | Definition |
 |---|---|---|---|
-| World | one tile edge | `…World`; speeds `…TilesPerSecond` | Continuous `float`. **+X runs screen down-right (D7), +Y screen down-left (D1)**, as in the `Footprint` convention. |
+| World | one tile edge | `…World`; speeds `…TilesPerSecond` | Continuous `float`. **+X runs screen down-right (D13), +Y screen down-left (D1)**, as in the `Footprint` convention. |
 | Tile | whole tiles | `…Tiles` | `floor` of world. Station footprints start on whole tiles. |
 | Projected | internal pixels | `…Pixels` | The world projected onto the 640 × 360 plane, before the camera. Integer after the one rounding in §3. |
 
@@ -61,18 +61,28 @@ projectedXPixels = (xWorld - yWorld) * 16
 projectedYPixels = (xWorld + yWorld) * 8
 ```
 
-**The 8 directions are evenly spaced in world space**, 45° apart:
+**The 16 directions are evenly spaced in world space**, 22.5° apart. The odd ones are the compass points the keys give; each even one lies halfway between its neighbours (c = cos 22.5° ≈ 0.924, s = sin 22.5° ≈ 0.383):
 
 | Dir | Screen | World unit vector | Screen px per tile travelled |
 |---|---|---|---|
 | D1 | SW | ( 0, +1) | 17.9 |
-| D2 | W | (−1, +1)/√2 | 22.6 |
-| D3 | NW | (−1,  0) | 17.9 |
-| D4 | N | (−1, −1)/√2 | 11.3 |
-| D5 | NE | ( 0, −1) | 17.9 |
-| D6 | E | (+1, −1)/√2 | 22.6 |
-| D7 | SE | (+1,  0) | 17.9 |
-| D8 | S | (+1, +1)/√2 | 11.3 |
+| D2 | WSW | (−s, +c) | 21.4 |
+| D3 | W | (−1, +1)/√2 | 22.6 |
+| D4 | WNW | (−c, +s) | 21.4 |
+| D5 | NW | (−1,  0) | 17.9 |
+| D6 | NNW | (−c, −s) | 13.6 |
+| D7 | N | (−1, −1)/√2 | 11.3 |
+| D8 | NNE | (−s, −c) | 13.6 |
+| D9 | NE | ( 0, −1) | 17.9 |
+| D10 | ENE | (+s, −c) | 21.4 |
+| D11 | E | (+1, −1)/√2 | 22.6 |
+| D12 | ESE | (+c, −s) | 21.4 |
+| D13 | SE | (+1,  0) | 17.9 |
+| D14 | SSE | (+c, +s) | 13.6 |
+| D15 | S | (+1, +1)/√2 | 11.3 |
+| D16 | SSW | (+s, +c) | 13.6 |
+
+On screen the in-between directions are not halfway in angle: WSW, WNW, ENE and ESE sit 11.7° off the horizontal, and NNW, NNE, SSE and SSW 50.3° off it. The art follows the world headings, so the hull points where the ship flies.
 
 **The ship moves at a constant world speed, not a constant screen speed.** On screen, it therefore crosses sideways twice as fast as it moves vertically. This is the isometric illusion working as intended: the station footprints obey the same projection, so the ship covers the same world distance past a 5×5 station whichever way it flies. A constant screen speed would make the ship cover 2× more ground flying N/S than E/W, and the plane would stop reading as a plane. To keep this from feeling wrong, **speeds are tuned on the fastest screen axis (E/W)** so sideways flight never looks too fast. N/S then reads as flying "into" the screen, which is the depth cue we want. This is checked by feel in §9.
 
@@ -87,7 +97,7 @@ anchorPixels = Round(Project(positionWorld))               // integer projected 
 cellPixels   = anchorPixels - cameraPixels - Pivot_D<n> + frames[f].offset
 ```
 
-The pivot and the frame offset are both in canvas coordinates (ADR-001), so they cancel without conversion. The pivots are why the hull doesn't jump when the ship turns. The Frigate's range over x 29–36 and y 27–31 across the 8 directions, so drawing from the canvas centre would jump by up to 5 px.
+The pivot and the frame offset are both in canvas coordinates (ADR-001), so they cancel without conversion. The pivots are why the hull doesn't jump when the ship turns. The Frigate's range over x 29–36 and y 27–31 across the 16 directions, so drawing from the canvas centre would jump by up to 5 px.
 
 **Stations.** A station whose footprint starts at tile (x0, y0) covers `[x0, x0 + a) × [y0, y0 + b)` in world space. The footprint's top corner is world (x0, y0). In the sprite, that corner is at canvas pixel `(rect.x + 16·b, rect.y)` of the `Footprint_<a>x<b>` slice. So:
 
@@ -102,11 +112,11 @@ cellPixels   = anchorPixels - cameraPixels - (rect.x + 16*b, rect.y) + frames[f]
 
 ## 4. Flight — *settled 2026-12-12, then changed the same day to throttle and turn; figures and details proposed*
 
-**Input.** W/↑ raises the set speed and S/↓ lowers it. A/← turns the nose left on screen, which is counter-clockwise and down the art's numbering (D1 → D8 → D7). D/→ turns it right (D1 → D2). Opposite keys cancel. Space is the trigger (§4a). Keys are sampled once per tick, and the client sends them to the server as a command (ADR-007).
+**Input.** W/↑ raises the set speed and S/↓ lowers it. A/← turns the nose left on screen, which is counter-clockwise and down the art's numbering (D1 → D16 → D15). D/→ turns it right (D1 → D2). Opposite keys cancel. Space is the trigger (§4a). Keys are sampled once per tick, and the client sends them to the server as a command (ADR-007).
 
 **Model**, at a fixed **60 Hz** tick:
 
-1. **Turning.** While a turn key is held, the facing steps one direction at once, then one more every `TURN_STEP_MS`. A tap is one step. A reversal takes four steps, about 0.27 s.
+1. **Turning.** While a turn key is held, the facing steps one direction (22.5°) at once, then one more every `TURN_STEP_MS`. A tap is one step. A reversal takes eight steps, about 0.32 s.
 2. **Throttle.** W raises the set speed by `THRUST_TILES_PER_SECOND_SQ` up to `MAX_SPEED_TILES_PER_SECOND`, and S lowers it by `BRAKE_TILES_PER_SECOND_SQ` down to zero. There is no reverse. With neither held, the speed holds.
 3. **Flight along the nose.** The velocity is the facing's unit vector times the set speed. There is no drift, so a turn changes the course on the tick it lands.
 4. **Blocking** (§5) and the **field wall** zero the velocity component into the obstacle, so the ship slides along it at that component's speed. If nothing is left to slide along — the nose is straight into a face, or into a corner — the ship has stopped, and the set speed drops to zero with it.
@@ -116,7 +126,7 @@ Starting values, tuned by feel. They live in one header, `FlightTuning.h`:
 
 | Constant | Start | Intent at 640 × 360 |
 |---|---|---|
-| `TURN_STEP_MS` | 90 | Full reversal ≈ 0.27 s: four steps, the first at once |
+| `TURN_STEP_MS` | 45 | One 22.5° step. Full reversal ≈ 0.32 s: eight steps, the first at once |
 | `THRUST_TILES_PER_SECOND_SQ` | 6 | W: ≈ 0.7 s from a stop to full speed |
 | `BRAKE_TILES_PER_SECOND_SQ` | 8 | S: 0.5 s from full speed to a stop |
 | `MAX_SPEED_TILES_PER_SECOND` | 4 | E/W ≈ 90 px/s: crossing the screen sideways takes ≈ 7 s |
@@ -130,7 +140,7 @@ Idle_D<n> ──speed > 0──▶ Engine_D<n>_Start ──ends──▶ Engine_
     └────────ends──── Engine_D<n>_Stop ◀──speed 0────────────┘
 ```
 
-- **The facing changes while the engine runs:** play `Engine_D<m>_Loop` of the new facing, at the elapsed loop time modulo the new loop's length. Restarting Start on every 90 ms turn step would never reach the loop.
+- **The facing changes while the engine runs:** play `Engine_D<m>_Loop` of the new facing, at the elapsed loop time modulo the new loop's length. Restarting Start on every 45 ms turn step would never reach the loop.
 - **The facing changes while idle or stopping:** show `Idle_D<m>`, or `Engine_D<m>_Start` if thrust is on.
 - **Thrust returns during Stop:** play `Engine_D<n>_Start` from the beginning.
 - **Idle is a still.** Its single frame is held, whatever its duration.
@@ -145,14 +155,14 @@ Animation time follows the render clock, not the tick. It is presentation, and f
 
 **Ending.** A shot that reaches a station footprint stops there and plays `Hit` once, just short of the face. A shot that leaves the field, or has flown `LASER_LIFETIME_TICKS`, simply ends. Shots pass through ships, and nothing takes damage.
 
-**Drawing.** `Effect-Laser` is a 32 × 32 canvas drawn round its centre. `Fly_D<n>` loops on the shot, interpolated between ticks like the ship. `Muzzle` plays once at the ship's `Gun_D<n>` slice when the server reports a shot, following the ship as it moves. `Hit` plays once where the shot stopped. Shots and hits enter the draw order (§5) as points in the world, so a shot passing behind a station is hidden by it.
+**Drawing.** `Effect-Laser` is a 32 × 32 canvas drawn round its centre. Its art has 8 directions in the old numbering. A shot on a compass point loops its own `Fly_D<n>`. A shot on an in-between heading loops whichever neighbour is nearer on screen (ADR-007). The Fly animation loops on the shot, interpolated between ticks like the ship. `Muzzle` plays once at the ship's `Gun_D<n>` slice when the server reports a shot, following the ship as it moves. `Hit` plays once where the shot stopped. Shots and hits enter the draw order (§5) as points in the world, so a shot passing behind a station is hidden by it.
 
 | Constant | Start | Intent |
 |---|---|---|
 | `LASER_COOLDOWN_TICKS` | 12 | Five shots a second with Space held |
 | `LASER_SPEED_TILES_PER_SECOND` | 16 | Four times the ship's top speed |
 | `LASER_LIFETIME_TICKS` | 45 | 0.75 s: a range of 12 tiles, about two-thirds of the screen's width |
-| `LASER_MUZZLE_TILES` | 1.0 | The Gun slice, measured on the Frigate |
+| `LASER_MUZZLE_TILES` | 1.0 | The Gun slice, measured on the Frigate: within 5 px on all 16 facings |
 | `LASER_HIT_STANDOFF_TILES` | 0.1 | Keeps the hit's draw-order point outside the station |
 
 ---
@@ -265,7 +275,7 @@ Engine/          namespace Engine
   SpriteAnimator             plays a tag: frame by elapsed ms, loop or hold
   SpriteRenderer             §7: internal target, instance buffer, descriptor table, upscale
   IsoProjection              §2: the one place world ↔ projected pixels happens; Round()
-  Direction                  D1..D8: world vector, screen name, "_D<n>" suffix, turn-step helper
+  Direction                  D1..D16: world vector, screen name, "_D<n>" suffix, turn-step helper
   DrawOrder                  §5: pairwise constraints and topological sort over world rectangles
   Keyboard                   key state, sampled once per tick
   Shader/                    SpritesVS.hlsl, SpritesPS.hlsl, UpscaleVS.hlsl, UpscalePS.hlsl
@@ -306,7 +316,7 @@ On the owner's machine, built through the solution in Debug and Release, run and
 
 1. On a 1920 × 1080 display, borderless fullscreen, as the game starts, shows the 640 × 360 image at ×3, with no softness: in a screenshot, every 3 × 3 block is one colour. On a display of any other shape there are no black bars: more of space shows, at the same sharpness.
 2. The Frigate starts idle at the field centre, facing D1.
-3. A and D turn the nose through all 8 facings, a step at a time, and the hull doesn't jump. W and S raise and lower the speed, the ship holds it with no key down, and it always flies where its nose points.
+3. A and D turn the nose through all 16 facings, a step at a time, and the hull doesn't jump. W and S raise and lower the speed, the ship holds it with no key down, and it always flies where its nose points.
 4. Engine start, loop and stop play in every direction. Turning while moving doesn't restart Start.
 5. S brings the ship to a stop, and it doesn't reverse.
 6. The ship can't enter any station or leave the field; it slides along them.

@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "Camera.h"
+#include "LaserArt.h"
 #include "FlightTuning.h"
 #include "ShipEngineAnimation.h"
 #include "Starfield.h"
@@ -219,6 +220,32 @@ public:
     std::string error;
     Assert::IsTrue(Neuron::SpriteSheet::Parse(SIDECAR, sheet, error));
     Assert::IsFalse(Game::ReadFootprint(sheet).has_value());
+  }
+};
+
+TEST_CLASS(LaserArtTests)
+{
+public:
+  TEST_METHOD(CompassPointsUseTheirOwnFlyArt)
+  {
+    // The art's 8-direction n is the heading D(2n - 1).
+    for (int number = 1; number <= Game::LASER_FLY_DIRECTIONS; ++number)
+    {
+      Assert::AreEqual(number, Game::LaserFlyNumber(Neuron::DirectionFromIndex(2 * (number - 1))));
+    }
+  }
+
+  TEST_METHOD(InBetweenHeadingsBorrowTheNeighborNearerOnScreen)
+  {
+    // WSW and WNW sit nearer W on screen than SW or NW; NNW and SSW nearer NW and SW than N and S.
+    Assert::AreEqual(2, Game::LaserFlyNumber(Neuron::Direction::D2));  // WSW: W
+    Assert::AreEqual(2, Game::LaserFlyNumber(Neuron::Direction::D4));  // WNW: W
+    Assert::AreEqual(3, Game::LaserFlyNumber(Neuron::Direction::D6));  // NNW: NW
+    Assert::AreEqual(5, Game::LaserFlyNumber(Neuron::Direction::D8));  // NNE: NE
+    Assert::AreEqual(6, Game::LaserFlyNumber(Neuron::Direction::D10)); // ENE: E
+    Assert::AreEqual(6, Game::LaserFlyNumber(Neuron::Direction::D12)); // ESE: E
+    Assert::AreEqual(7, Game::LaserFlyNumber(Neuron::Direction::D14)); // SSE: SE
+    Assert::AreEqual(1, Game::LaserFlyNumber(Neuron::Direction::D16)); // SSW: SW
   }
 };
 

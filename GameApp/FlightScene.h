@@ -10,6 +10,7 @@
 #include "Starfield.h"
 #include "StationField.h"
 
+#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <optional>
@@ -67,9 +68,10 @@ private:
   ShipSnapshot m_ship; // the newest the server sent
   Neuron::WorldVector m_previousShipPositionWorld;
   Neuron::SpriteAsset m_laserAsset;
-  std::optional<std::uint64_t> m_muzzleStartMs;                  // the flash at the gun, while it plays
-  std::vector<ShotState> m_shots;                                // the newest the server sent
-  std::vector<Neuron::WorldVector> m_previousShotPositionsWorld; // beside m_shots, index for index
+  std::array<const Neuron::SpriteTag*, Neuron::DIRECTION_COUNT> m_shotFlyTags{}; // into m_laserAsset, by heading index
+  std::optional<std::uint64_t> m_muzzleStartMs;                                  // the flash at the gun, while it plays
+  std::vector<ShotState> m_shots;                                                // the newest the server sent
+  std::vector<Neuron::WorldVector> m_previousShotPositionsWorld;                 // beside m_shots, index for index
   std::vector<HitEffect> m_hits;
   std::uint32_t m_nextHitDrawId = 0;
   std::vector<Station> m_stations;

@@ -1,4 +1,4 @@
-// The 8 directions of the art (Design.md: 1 = SW, then clockwise) and what they mean in world space.
+// The 16 directions of the art (Design.md: 1 = SW, then clockwise) and what they mean in world space.
 #pragma once
 
 #include "IsoProjection.h"
@@ -10,28 +10,37 @@
 namespace Neuron
 {
 
-inline constexpr int DIRECTION_COUNT = 8;
+inline constexpr int DIRECTION_COUNT = 16;
 
-/// Numbered as in Art/Spaceships/8directiongraph, so Direction::D3 is the art's `_D3`.
+/// Numbered as the art's tags and slices, so Direction::D3 is the art's `_D3`. The odd numbers are the eight compass points,
+/// and each even number lies halfway between its neighbours.
 enum class Direction : std::uint8_t
 {
   D1 = 1, // SW
-  D2,     // W
-  D3,     // NW
-  D4,     // N
-  D5,     // NE
-  D6,     // E
-  D7,     // SE
-  D8      // S
+  D2,     // WSW
+  D3,     // W
+  D4,     // WNW
+  D5,     // NW
+  D6,     // NNW
+  D7,     // N
+  D8,     // NNE
+  D9,     // NE
+  D10,    // ENE
+  D11,    // E
+  D12,    // ESE
+  D13,    // SE
+  D14,    // SSE
+  D15,    // S
+  D16     // SSW
 };
 
-/// 1 to 8.
+/// 1 to 16.
 [[nodiscard]] constexpr int DirectionNumber(Direction _direction) noexcept
 {
   return static_cast<int>(_direction);
 }
 
-/// 0 to 7, for indexing arrays.
+/// 0 to 15, for indexing arrays.
 [[nodiscard]] constexpr int DirectionIndex(Direction _direction) noexcept
 {
   return static_cast<int>(_direction) - 1;
@@ -42,7 +51,7 @@ enum class Direction : std::uint8_t
   return static_cast<Direction>(((_index % DIRECTION_COUNT) + DIRECTION_COUNT) % DIRECTION_COUNT + 1);
 }
 
-/// The unit vector of a direction in world space. The 8 are evenly spaced, 45 degrees apart.
+/// The unit vector of a direction in world space. The 16 are evenly spaced, 22.5 degrees apart.
 [[nodiscard]] WorldVector DirectionVector(Direction _direction) noexcept;
 
 /// The art's name for a direction: `<base>_D<n>`, or `<base>_D<n>_<phase>` when a phase is given.

@@ -16,12 +16,14 @@ The owner changed the controls on 2026-12-12. W and S now raise and lower a set 
 - **Shot ids are never reused,** so the client follows a shot from tick to tick and interpolates it like the ship. A hit is an event, reported once in the tick it happens. The client plays `Hit` once and forgets it.
 - **The client dispatches on the kind byte** (`KindOf`). A kind a server never sends, a command included, closes the connection.
 
-The 1.0-tile muzzle offset was measured against the art: the Frigate's `Gun_D<n>` slice lies 17 to 20 px from `Pivot_D<n>` in the six directions that are not N or S. That is where one tile along each heading projects (16 to 22.6 px). For D4 and D8 the gun is 14 px from the pivot, against 11.3 px for a tile. So a shot leaves within about 4 px of the drawn flash in every direction.
+The 1.0-tile muzzle offset was measured against the art, on the 16-facing Frigate (`f81d09e`). For each facing, `Gun_D<n>` minus `Pivot_D<n>` in the baked sidecar was compared with where one tile along that heading projects. The two differ by 1.0 px at best (SW, NW) and 4.6 px at worst (W, E), so a shot leaves within 5 px of the drawn flash on every heading.
+
+- **Shots fly on all 16 headings, but the laser art has 8** (`Fly_D1`..`Fly_D8`, in the old 8-direction numbering, where n is the heading D(2n − 1)). The owner chose this over snapping shots to the compass points. A shot on an in-between heading is drawn with whichever neighbouring Fly sprite is nearer in angle once both are projected to the screen (`Game::LaserFlyNumber`). The projection squashes the world vertically, so the two neighbours are never equally near. The bolt is a few pixels long, so the 22.5° skew is slight. Drawing 16-direction Fly art later changes only that function.
 
 ## What this forecloses
 
 - **Hit-scan or client-decided hits.** A client draws shots; it never decides that one hit.
-- **A shot that inherits the ship's velocity.** Shots fly at a fixed speed along one of the 8 headings, which is what the 8-direction `Fly_D<n>` art draws.
+- **A shot that inherits the ship's velocity.** Shots fly at a fixed speed along one of the 16 headings.
 
 ## Left open
 

@@ -24,13 +24,42 @@ TEST_CLASS(IsoProjectionTests)
 public:
   TEST_METHOD(EachDirectionProjectsOntoItsScreenDirection)
   {
-    // Screen x and y signs for D1 (SW) round to D8 (S), +y down.
-    constexpr std::array<std::array<int, 2>, 8> EXPECTED = {{{-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}}};
+    // Screen x and y signs for D1 (SW) round to D16 (SSW), +y down.
+    constexpr std::array<std::array<int, 2>, 16> EXPECTED = {{{-1, 1},
+                                                              {-1, 1},
+                                                              {-1, 0},
+                                                              {-1, -1},
+                                                              {-1, -1},
+                                                              {-1, -1},
+                                                              {0, -1},
+                                                              {1, -1},
+                                                              {1, -1},
+                                                              {1, -1},
+                                                              {1, 0},
+                                                              {1, 1},
+                                                              {1, 1},
+                                                              {1, 1},
+                                                              {0, 1},
+                                                              {-1, 1}}};
     for (int index = 0; index < Neuron::DIRECTION_COUNT; ++index)
     {
       const Neuron::PixelVector projected = Neuron::Project(Neuron::DirectionVector(Neuron::DirectionFromIndex(index)));
       Assert::AreEqual(EXPECTED[static_cast<std::size_t>(index)][0], Sign(projected.x));
       Assert::AreEqual(EXPECTED[static_cast<std::size_t>(index)][1], Sign(projected.y));
+    }
+  }
+
+  TEST_METHOD(EachDirectionIsAUnitVectorOneStepClockwiseFromThePrevious)
+  {
+    for (int index = 0; index < Neuron::DIRECTION_COUNT; ++index)
+    {
+      const Neuron::WorldVector vector = Neuron::DirectionVector(Neuron::DirectionFromIndex(index));
+      Assert::AreEqual(1.0f, Neuron::Length(vector), 1.0e-5f);
+
+      // On screen, with +y down, a positive cross product means the next direction is clockwise of this one.
+      const Neuron::PixelVector here = Neuron::Project(vector);
+      const Neuron::PixelVector next = Neuron::Project(Neuron::DirectionVector(Neuron::DirectionFromIndex(index + 1)));
+      Assert::IsTrue(here.x * next.y - here.y * next.x > 0.0f);
     }
   }
 
@@ -70,9 +99,9 @@ TEST_CLASS(DirectionTests)
 public:
   TEST_METHOD(IndicesWrapRoundTheCircle)
   {
-    // A turn is an index step: left from D1 is D8, right from D8 is D1.
-    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D1) - 1) == Neuron::Direction::D8);
-    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D8) + 1) == Neuron::Direction::D1);
+    // A turn is an index step: left from D1 is D16, right from D16 is D1.
+    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D1) - 1) == Neuron::Direction::D16);
+    Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D16) + 1) == Neuron::Direction::D1);
     Assert::IsTrue(Neuron::DirectionFromIndex(Neuron::DirectionIndex(Neuron::Direction::D4) + 1) == Neuron::Direction::D5);
   }
 
@@ -80,6 +109,7 @@ public:
   {
     Assert::AreEqual(std::string("Idle_D3"), Neuron::DirectionName("Idle", Neuron::Direction::D3));
     Assert::AreEqual(std::string("Engine_D8_Loop"), Neuron::DirectionName("Engine", Neuron::Direction::D8, "Loop"));
+    Assert::AreEqual(std::string("Pivot_D16"), Neuron::DirectionName("Pivot", Neuron::Direction::D16));
   }
 };
 

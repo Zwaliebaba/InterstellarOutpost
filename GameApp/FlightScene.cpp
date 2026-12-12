@@ -3,6 +3,7 @@
 #include "FlightScene.h"
 
 #include "DrawOrder.h"
+#include "LaserArt.h"
 #include "ShipFlight.h"
 #include "SpriteAnimator.h"
 #include "SpriteRenderer.h"
@@ -104,8 +105,10 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
         return false;
       }
     }
-    const std::string fly = Neuron::DirectionName("Fly", direction);
-    if (m_laserAsset.Sheet().FindTag(fly) == nullptr)
+    // The laser keeps 8-direction art: each of the 16 headings borrows the nearest of its Fly tags.
+    const std::string fly = "Fly_D" + std::to_string(LaserFlyNumber(direction));
+    m_shotFlyTags[static_cast<std::size_t>(index)] = m_laserAsset.Sheet().FindTag(fly);
+    if (m_shotFlyTags[static_cast<std::size_t>(index)] == nullptr)
     {
       _outError = std::string(LASER_SPRITE) + " has no tag " + fly;
       return false;
@@ -250,8 +253,8 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
     const Neuron::WorldVector previousWorld = m_previousShotPositionsWorld[index];
     const Neuron::WorldVector shotWorld = previousWorld + (shot.positionWorld - previousWorld) * fraction;
     const Neuron::PixelPoint originPixels = Neuron::RoundToPixel(Neuron::Project(shotWorld)) - cameraPixels - laserCenterPixels;
-    const Neuron::AnimationPosition position =
-      Neuron::FrameAt(laserSheet, *laserSheet.FindTag(Neuron::DirectionName("Fly", shot.heading)), m_renderClockMs, Neuron::PlayMode::Loop);
+    const Neuron::AnimationPosition position = Neuron::FrameAt(
+      laserSheet, *m_shotFlyTags[static_cast<std::size_t>(Neuron::DirectionIndex(shot.heading))], m_renderClockMs, Neuron::PlayMode::Loop);
     add(m_laserAsset, position.frameIndex, originPixels, EffectBoundsWorld(shotWorld), SHOT_DRAW_IDS | (shot.id & DRAW_ID_MASK));
   }
 

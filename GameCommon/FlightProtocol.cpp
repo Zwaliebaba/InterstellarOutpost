@@ -11,7 +11,7 @@ namespace Game
 namespace
 {
 
-constexpr std::uint8_t NO_DIRECTION = 0; // a direction is its number, 1 to 8
+constexpr std::uint8_t NO_DIRECTION = 0; // a direction is its number, 1 to 16
 
 [[nodiscard]] bool ReadKind(Neuron::ByteReader& _reader, MessageKind _expected) noexcept
 {

@@ -33,8 +33,8 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Decision | Detail | Decided |
 |---|---|---|
 | Isometric tile | 2:1, **32 × 16 pixels**. Station footprints snap to this grid. | 2026-12-12 |
-| Ship facings | **8 directions**, matching the existing ship art. Changed from 16 on the same day. | 2026-12-12 |
-| World axes | **+X runs down-right on screen** (the D7/SE heading) and **+Y down-left** (D1/SW). Tile (x, y) is drawn 16·(x − y) px right of and 8·(x + y) px below tile (0, 0). | 2026-12-12 |
+| Ship facings | **16 directions**, 22.5° apart in world space, so turning is smooth. Changed from 16 to 8 and back to 16 on the same day. The eight compass points are the existing art; the eight in-betweens are drafted from them (see "Missing directions"). The **Frigate** has all 16; the other ships keep their 8 until each is converted. | 2026-12-12 |
+| World axes | **+X runs down-right on screen** (the D13/SE heading) and **+Y down-left** (D1/SW). Tile (x, y) is drawn 16·(x − y) px right of and 8·(x + y) px below tile (0, 0). | 2026-12-12 |
 | Internal resolution | **640 × 360 at least**, scaled by a whole number to the window (×3 at 1920 × 1080). Sprite sizes are judged at this resolution. On a display of another shape the view grows to fill it at the same scale, **showing more of space rather than black bars**: 640 × 400 at 1920 × 1200 ([ADR-008](ADR/ADR-008-view-fills-the-window.md)). | 2026-12-12 |
 
 ### Ships
@@ -48,7 +48,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Shields | Ships have **shields**. A hit shows a **shared shield bubble** in the three sizes. | 2026-12-12 |
 | Weapons | **Laser, mass driver ("mac gun"), missiles and space mines.** Each gets a projectile and a muzzle flash as separate sprites, not drawn into the ship. | 2026-12-12 |
 | Class abilities | **Carrier** launches fighters; **Electronic Warfare** runs a radar sweep; **Tanker** refuels other ships; **Colony ship** deploys into a colony. | 2026-12-12 |
-| Missing directions | Filled by **mirroring** where the mirror direction exists. The rest are **drafted from the owner's still facings and finished by Claude**, each ship with its own engine glow; the owner retouches as wanted. | 2026-12-12 |
+| Missing directions | Filled by **mirroring** where the mirror direction exists. The rest are **drafted from the owner's still facings and finished by Claude**, each ship with its own engine glow; the owner retouches as wanted. The 16-direction in-betweens follow the same rule: WSW and WNW are the W facing sheared 1 px in 5, NNW and SSW are the NW and SW facings rotated (RotSprite-style, so only existing colours are used), each cleaned by hand, and ENE, ESE, NNE and SSE are their mirrors. Each in-between borrows the engine timing and glow of the facing it was drawn from. | 2026-12-12 |
 
 ### Art in `Art/`
 
@@ -62,7 +62,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | Storage | `.aseprite` files stay in **plain git**. No Git LFS. | 2026-12-12 |
 | First asset through the pipeline | The **Frigate**. It goes from finished art to export to on screen before the other ships are finished. | 2026-12-12 |
 | Animation tag names | `<State>_D<n>_<Phase>`, for example `Engine_D3_Start`, `Engine_D3_Loop`, `Engine_D3_Stop`, `Idle_D3`. A tag that doesn't vary by direction leaves out `_D<n>` (`Explode`, `JumpIn`). | 2026-12-12 |
-| Direction numbering | As in `Art/Spaceships/8directiongraph`: **1 = SW, then clockwise**: 2 = W, 3 = NW, 4 = N, 5 = NE, 6 = E, 7 = SE, 8 = S. | 2026-12-12 |
+| Direction numbering | **1 = SW, then clockwise in 22.5° steps**: 3 = W, 5 = NW, 7 = N, 9 = NE, 11 = E, 13 = SE, 15 = S. The even numbers are the in-betweens: 2 = WSW, 4 = WNW, 6 = NNW, 8 = NNE, 10 = ENE, 12 = ESE, 14 = SSE, 16 = SSW. A ship not yet converted keeps the 8-direction numbering of `Art/Spaceships/8directiongraph` (1 = SW, 2 = W, 3 = NW, 4 = N, 5 = NE, 6 = E, 7 = SE, 8 = S); converting it renames each old D<n> to D<2n − 1>. | 2026-12-12 |
 | Palette | **Locked to Apollo** (46 colours). Every pixel in every file is an Apollo colour. Exempt: the faction recolour frames of the `Directional-*` sheets (every frame after the first), until the ramps are decided, and the drawing guides `8directionanimation`, `8directiongraph` and `Isometric Template`. Off-palette art was mapped to the nearest Apollo colour (CIEDE2000, lightness counted double so shading steps stay apart), with three recurring ramps mapped by hand: the engine glow onto the blue ramp, the aliens' mauve onto violet–purple–brown–tan, and the teal UI onto the blue ramp. | 2026-12-12 |
 | Opacity | **Fully opaque.** No semi-transparent layers, cels or pixels; a see-through look is baked into opaque Apollo colours. | 2026-12-12 |
 | Backdrop layer | The bottom layer is named **`BG`**, filled with `#090a14`, and is excluded on export. | 2026-12-12 |
@@ -75,10 +75,10 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | Decision | Detail | Decided |
 |---|---|---|
 | MVP | **Fly one ship among stations.** Scope and engineering design in [`MVP-Flight.md`](MVP-Flight.md). | 2026-12-12 |
-| MVP ship | The **Frigate**, the first asset through the pipeline. Its D7 frame durations, which were 7 ms each, were set to 100 ms in `dbc9e52`. | 2026-12-12 |
-| MVP controls | **Keyboard only, throttle and turn.** W raises and S lowers a set speed, which the ship holds with no key down. A and D turn the nose one of the 8 facings, left and right on screen: the first step comes at once, then one every 90 ms while held. The ship always flies where its nose points, with no drift. The arrow keys do the same as WASD, and **Space fires**. Gamepad later. Replaces "8-way with inertia", the same day. | 2026-12-12 |
+| MVP ship | The **Frigate**, the first asset through the pipeline. Its SE frame durations (then D7, now D13), which were 7 ms each, were set to 100 ms in `dbc9e52`. | 2026-12-12 |
+| MVP controls | **Keyboard only, throttle and turn.** W raises and S lowers a set speed, which the ship holds with no key down. A and D turn the nose through the 16 facings, left and right on screen: the first 22.5° step comes at once, then one every 45 ms while held. The ship always flies where its nose points, with no drift. The arrow keys do the same as WASD, and **Space fires**. Gamepad later. Replaces "8-way with inertia", the same day. | 2026-12-12 |
 | MVP braking | **S slows the ship to a stop; there is no reverse.** A head-on collision also stops it. Replaces drag, the same day. | 2026-12-12 |
-| MVP weapon | **The laser.** Shots fly from the gun and stop on a station with the `Hit` effect. They do no damage. The server simulates them ([ADR-007](ADR/ADR-007-server-laser.md)). | 2026-12-12 |
+| MVP weapon | **The laser.** Shots fly from the gun along the ship's facing, any of the 16, and stop on a station with the `Hit` effect. They do no damage. The server simulates them ([ADR-007](ADR/ADR-007-server-laser.md)). The laser art has 8 directions; a shot on an in-between facing is drawn with whichever neighbour is nearer on screen. | 2026-12-12 |
 | Ships and stations | **One plane.** Ships fly among stations and are drawn behind or in front of them by footprint. **Ships cannot enter a station's footprint.** | 2026-12-12 |
 | MVP field | **48 × 48 tiles**, with a soft wall at the edge. | 2026-12-12 |
 | Window | The client **starts in borderless fullscreen**; F11 switches to a window. | 2026-12-12 |
