@@ -85,6 +85,7 @@
     <ClInclude Include="FootprintSlice.h" />
     <ClInclude Include="LaserArt.h" />
     <ClInclude Include="PredictedShot.h" />
+    <ClInclude Include="ShipEffects.h" />
     <ClInclude Include="ShipEngineAnimation.h" />
     <ClInclude Include="ShipPrediction.h" />
     <ClInclude Include="SnapshotTimeline.h" />
@@ -100,6 +101,7 @@
     <ClCompile Include="FootprintSlice.cpp" />
     <ClCompile Include="LaserArt.cpp" />
     <ClCompile Include="PredictedShot.cpp" />
+    <ClCompile Include="ShipEffects.cpp" />
     <ClCompile Include="ShipEngineAnimation.cpp" />
     <ClCompile Include="ShipPrediction.cpp" />
     <ClCompile Include="SnapshotTimeline.cpp" />

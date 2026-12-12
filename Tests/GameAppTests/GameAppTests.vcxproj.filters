@@ -35,6 +35,9 @@
     <ClCompile Include="PresentationTests.cpp">
       <Filter>Presentation</Filter>
     </ClCompile>
+    <ClCompile Include="ShipEffectsTests.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
     <ClCompile Include="ShipPredictionTests.cpp">
       <Filter>Prediction</Filter>
     </ClCompile>

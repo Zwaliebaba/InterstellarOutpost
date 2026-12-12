@@ -39,6 +39,9 @@
     <ClInclude Include="PredictedShot.h">
       <Filter>Prediction</Filter>
     </ClInclude>
+    <ClInclude Include="ShipEffects.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
     <ClInclude Include="ShipEngineAnimation.h">
       <Filter>Presentation</Filter>
     </ClInclude>
@@ -79,6 +82,9 @@
     </ClCompile>
     <ClCompile Include="PredictedShot.cpp">
       <Filter>Prediction</Filter>
+    </ClCompile>
+    <ClCompile Include="ShipEffects.cpp">
+      <Filter>Presentation</Filter>
     </ClCompile>
     <ClCompile Include="ShipEngineAnimation.cpp">
       <Filter>Presentation</Filter>
