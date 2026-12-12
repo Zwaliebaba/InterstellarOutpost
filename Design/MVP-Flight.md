@@ -105,7 +105,7 @@ cellPixels   = anchorPixels - cameraPixels - (rect.x + 16*b, rect.y) + frames[f]
 
 **Model**, at a fixed **60 Hz** tick:
 
-1. **Turning.** When the input direction differs from the ship's facing, the facing steps one direction toward it every `TURN_STEP_MS`, the short way round. An exact reversal turns clockwise. D1 → D5 passes D2, D3 and D4.
+1. **Turning.** When the input direction differs from the ship's facing, the facing steps one direction toward it at once, then one more every `TURN_STEP_MS`, the short way round. An exact reversal turns clockwise. D1 → D5 passes D2, D3 and D4.
 2. **Thrust.** While any direction key is held, the ship accelerates along its **current facing**, so a turn carves a curve.
 3. **Speed cap** at `MAX_SPEED_TILES_PER_SECOND`.
 4. **Drag.** With no key held, velocity decays exponentially at `DRAG_PER_SECOND` and is zeroed below `REST_SPEED_TILES_PER_SECOND`.
@@ -115,7 +115,7 @@ Starting values, tuned by feel. They live in one header, `FlightTuning.h`:
 
 | Constant | Start | Intent at 640 × 360 |
 |---|---|---|
-| `TURN_STEP_MS` | 90 | Full reversal ≈ 0.36 s |
+| `TURN_STEP_MS` | 90 | Full reversal ≈ 0.27 s: four steps, the first at once |
 | `THRUST_TILES_PER_SECOND_SQ` | 6 | ≈ 0.7 s to full speed |
 | `MAX_SPEED_TILES_PER_SECOND` | 4 | E/W ≈ 90 px/s: crossing the screen sideways takes ≈ 7 s |
 | `DRAG_PER_SECOND` | 1.5 | Coasts from full speed to rest in ≈ 3 s |
@@ -179,9 +179,9 @@ The camera is built from the ship's already-rounded anchor plus a separately rou
 
 ---
 
-## 7. Rendering — *proposed; becomes ADR-002 when built*
+## 7. Rendering — *built; recorded in [ADR-002](ADR/ADR-002-sprite-renderer.md)*
 
-This is the renderer decision R12 asks for.
+This is the renderer decision R12 asks for. ADR-002 is the record; this section is kept as the design it came from.
 
 - **API:** Direct3D 12 from the Windows SDK only (R14): `d3d12.h`, `dxgi1_6.h`, `wrl/client.h`. There is no Agility SDK and no `d3dx12.h`, so barriers, heaps and copy footprints are written by hand, the copy layout from `ID3D12Device::GetCopyableFootprints`. **Minimum: feature level 11_0 and Shader Model 6.0**, checked at start-up with `CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL)`. If either is missing, the game shows a clear message box rather than failing. In Debug, the D3D12 debug layer is enabled when it is installed.
 - **Frames:** two frames in flight, one fence, and per-frame command allocators and instance buffers.
@@ -189,12 +189,14 @@ This is the renderer decision R12 asks for.
 - **Sprites:** instanced quads, with one instance per sprite. Each instance holds the cell's integer screen position and size, its texel rectangle and its texture index. **The pixel shader fetches with `Texture2D.Load` on integer texel coordinates; no sampler exists anywhere in the sprite path**, so filtering cannot vary from draw to draw. Texels with alpha 0 are `discard`ed. There is **no blending and no depth buffer**: every texel is fully opaque or fully transparent (ADR-001), and the order comes from §5.
 - **Textures:** one per sprite file (ADR-001), as SRVs in one shader-visible descriptor table. The shader indexes it with `NonUniformResourceIndex(textureIndex)`, so the whole sorted list is **one draw call** however the textures interleave.
 - **Upscale:** a full-screen triangle into the back buffer at the largest whole scale `k` with `640k ≤ width` and `360k ≤ height`, centred, with black bars around it. It also uses `Load` (`pixel / k`), so this pass isn't a filter either. 1920 × 1080 gives ×3, 2560 × 1440 gives ×4, and 3840 × 2160 gives ×6. The client area can't be made smaller than 640 × 360.
-- **Window:** windowed, with a 1920 × 1080 client area, resizable. **F11** toggles borderless fullscreen. The swap chain is flip-discard `B8G8R8A8_UNORM` with vsync on.
+- **Window:** windowed, resizable, opening at the largest whole multiple of 640 × 360 that fits the monitor's work area: ×2 on a 1920 × 1080 monitor, whose work area the taskbar makes shorter than 1080. **F11** toggles borderless fullscreen, which gives ×3 there. The process is per-monitor DPI aware, so window pixels are display pixels. The swap chain is flip-discard `B8G8R8A8_UNORM` with vsync on.
 - **Shaders:** `SpritesVS.hlsl`, `SpritesPS.hlsl`, `UpscaleVS.hlsl` and `UpscalePS.hlsl` in `Engine/Shader/`. They are **Shader Model 6.0, compiled by `FXCompile` items**, which Visual Studio runs through `dxc` when SM 6 is selected. `dxc` ships with the Windows SDK. The output goes to `Engine/CompiledShader/<Name>.h` as `g_<Name>` byte arrays (AGENTS.md §2).
 
 ---
 
-## 8. Solution and code shape — *proposed; recorded as an ADR when the solution is created*
+## 8. Solution and code shape — *built; recorded in [ADR-003](ADR/ADR-003-solution-layout.md)*
+
+Built with one change to the proposal below: **Game is a static library and the executable is a third project, `InterstellarOutpost`**, so that `GameTests` can link the game's rules. ADR-003 has the layout as built.
 
 ### Visual Studio 2026 files, MSBuild only
 
@@ -203,7 +205,8 @@ Every build file is a standard Visual Studio 2026 file, the kind the IDE creates
 ```
 InterstellarOutpost.slnx              Visual Studio 2026 XML solution; x64 only; Debug and Release
 Engine/Engine.vcxproj (+ .filters)    Static library   (ConfigurationType StaticLibrary)
-Game/Game.vcxproj (+ .filters)        Windows executable (Application, SubSystem Windows)
+Game/Game.vcxproj (+ .filters)        Static library   (built: was the executable in this proposal)
+InterstellarOutpost/InterstellarOutpost.vcxproj (+ .filters)   Windows executable (Application, SubSystem Windows)
 EngineTests/EngineTests.vcxproj (+ .filters)   Native unit test DLL, Microsoft C++ Unit Test Framework
 GameTests/GameTests.vcxproj (+ .filters)       Native unit test DLL, Microsoft C++ Unit Test Framework
 ```
@@ -224,10 +227,10 @@ Every `.vcxproj` states the following, identically in Debug and Release (AGENTS.
 
 Debug and Release differ only in the properties §3 lists. Output goes to the Visual Studio defaults (`$(SolutionDir)x64\$(Configuration)\`, intermediates under each project's `x64\`), all covered by `.gitignore`.
 
-- **Engine** links nothing. The libraries it needs, `d3d12.lib`, `dxgi.lib` and `dxguid.lib`, are listed in **Game**'s `AdditionalDependencies`, the one place that links an executable.
-- **Game** has a `ProjectReference` to Engine and adds `$(SolutionDir)Engine` to its include path (AGENTS.md §3).
-- **Tests** reference the project they test. Each starts with its `SuiteSmoke` placeholder and runs under `vstest.console.exe`.
-- **The sprite bake is a `PreBuildEvent` on Game**, the standard Build Events property page: `python "$(SolutionDir)Tools\BakeSprites.py" --out "$(SolutionDir)x64\Sprites"`. It takes about 0.5 s for all 63 sprites. At run time the game loads from `..\Sprites\` relative to its executable. This closes the point ADR-001 left open. It makes Python 3.12+ a requirement for building, not for the game, which R14 allows for tools.
+- **Engine** links nothing. The libraries it needs, `d3d12.lib`, `dxgi.lib` and `dxguid.lib`, are listed in **InterstellarOutpost**'s `AdditionalDependencies`, and in `EngineTests`'.
+- **Game** has a `ProjectReference` to Engine and adds `$(SolutionDir)Engine` to its include path (AGENTS.md §3). **InterstellarOutpost** references both.
+- **Tests** reference the project they test and run under `vstest.console.exe`. Both suites landed with real tests, so neither has a `SuiteSmoke` placeholder.
+- **The sprite bake is a `PreBuildEvent` on the executable**, the standard Build Events property page: `python "$(SolutionDir)Tools\BakeSprites.py" --out "$(SolutionDir)x64\Sprites"`. It takes about 0.5 s for all 63 sprites. At run time the game loads from `..\Sprites\` relative to its executable. This closes the point ADR-001 left open. It makes Python 3.12+ a requirement for building, not for the game, which R14 allows for tools.
 
 ### Code
 
@@ -247,15 +250,18 @@ Engine/          namespace Engine
   Keyboard                   key state, sampled once per tick
   Shader/                    SpritesVS.hlsl, SpritesPS.hlsl, UpscaleVS.hlsl, UpscalePS.hlsl
 Game/            namespace Game
-  Main.cpp                   wWinMain, fixed 60 Hz loop, interpolation, render call
   FlightTuning.h             every number in §4 and §6
-  Ship, ShipFlight           §4 model and blocking
+  FlightInput                §4 keys to a direction
+  ShipFlight                 §4 model and blocking (built: the ship's state lives here, with no separate Ship type)
   ShipEngineAnimation        §4 state machine: picks tags, knows nothing about D3D
-  Station, StationField      §5 placement and footprints
+  StationField               §5 placement and footprints (built: a placement table, with no separate Station type)
   Camera, Starfield          §6
+  FlightScene                ties the above together: tick, interpolation, draw order, sprite instances
+InterstellarOutpost/
+  Main.cpp                   wWinMain, fixed 60 Hz loop, render call (built: moved out of Game, see above)
 ```
 
-`Direction` and `DrawOrder` belong to the **engine**, because they describe the art conventions and the projection, not the game. `Ship` and `Station` are game types (R9). Filters are functional (`Rendering`, `Sprites`, `Platform`, `Input`, `Math`, `Shader`, and in Game `Flight`, `World`, `Presentation`), with each `.h` in the same filter as its `.cpp`.
+`Direction` and `DrawOrder` belong to the **engine**, because they describe the art conventions and the projection, not the game. `ShipFlight` and `StationField` are game types (R9). Filters are functional (`Rendering`, `Sprites`, `Platform`, `Input`, `Math`, `Shader`, and in Game `Flight`, `World`, `Presentation`), with each `.h` in the same filter as its `.cpp`.
 
 **First tests**, each guarding a silent failure:
 
@@ -278,7 +284,7 @@ Game/            namespace Game
 
 On the owner's machine, built through the solution in Debug and Release, run and looked at:
 
-1. A 1920 × 1080 window shows the 640 × 360 image at ×3, with no softness: in a screenshot, every 3 × 3 block is one colour.
+1. On a 1920 × 1080 display, borderless fullscreen (F11) shows the 640 × 360 image at ×3, with no softness: in a screenshot, every 3 × 3 block is one colour.
 2. The Frigate starts idle at the field centre, facing D1.
 3. The 8 key combinations fly the 8 directions. Turns step through the intermediate facings, and the hull doesn't jump.
 4. Engine start, loop and stop play in every direction. Turning while thrusting doesn't restart Start.

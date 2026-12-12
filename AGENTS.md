@@ -6,7 +6,7 @@ This repository is **Interstellar Outpost**, a greenfield C++23 game and a hobby
 
 **What the owner has settled** is recorded in `Design/Design.md` and nowhere else. In one line: **it is a space game seen in isometric projection, and its art is pixel art.** That file lists what else has been decided and what is still open. A task that depends on something the file doesn't settle asks the owner instead of assuming.
 
-**There is no game code yet.** This repository holds this file, the root configuration files, `.gitignore`, `.github/`, the owner's source art in `Art/`, the design in `Design/` and the sprite baker in `Tools/` — no solution, no projects, no C++ source. Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean — trivially today, and by conformance from then on.
+**The first code is the MVP flight build** ([`Design/MVP-Flight.md`](Design/MVP-Flight.md)): the solution and the five projects §2 lays out, beside this file, the root configuration files, `.gitignore`, `.github/`, the owner's source art in `Art/`, the design in `Design/` and the sprite baker in `Tools/`. Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean, by conformance.
 
 **The git history is older than the game.** Commits before this restart belong to a different, earlier game: the `Neuron` library, its renderer (first Direct3D 9, later ported to Direct3D 12), its tools and its assets. All of it was removed, and none of it is a source for this one. That includes the Direct3D 12 code, which predates every rule in this file and leans on `d3dx12.h`, which R14 excludes. Its code, its file formats and its decisions bind nothing here, and nothing is restored from it unless the owner asks for that specific thing.
 
@@ -143,7 +143,17 @@ private:
 
 ## 2. Repository shape
 
-The concrete layout — the solution, the projects and the edges between them — is settled when the first project is created, and recorded here and in an ADR at that point. Until then, these are the standing constraints any layout has to satisfy.
+The concrete layout was settled when the first project was created, and is recorded in [`Design/ADR/ADR-003-solution-layout.md`](Design/ADR/ADR-003-solution-layout.md):
+
+```
+InterstellarOutpost.slnx      the solution, at the root
+Engine/                       static library, namespace Engine
+Game/                         static library, namespace Game; references Engine
+InterstellarOutpost/          the executable; references Engine and Game
+EngineTests/  GameTests/      unit test DLLs; each references the library it tests (and what that library builds on)
+```
+
+The standing constraints below are what that layout satisfies, and what any change to it must satisfy too.
 
 **Project directories are flat, with exactly two sanctioned subdirectories.** C++ source — headers and `.cpp` alike — lives directly in its project's folder. **There is no `src/`, no `include/`**, and no other split of a project by file kind. This is not taste: `.clang-tidy`'s `HeaderFilterRegex` matches headers exactly one level in, so **a header in a subdirectory is silently unchecked** — no findings, no warning, and nobody notices for months. The two exceptions are the shader pipeline:
 
