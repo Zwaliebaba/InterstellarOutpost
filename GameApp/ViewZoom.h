@@ -10,15 +10,13 @@ namespace Game
 inline constexpr float ZOOM_STEP_PER_NOTCH = 1.18920712f; // the fourth root of 2
 /// In each this many seconds the zoom closes about two-thirds of the gap to where the wheel sent it.
 inline constexpr float ZOOM_SMOOTHING_SECONDS = 0.08f;
-/// Round the field when zoomed all the way out, so its outermost stations and a ship on its wall are not cut by the edge.
+/// Round the field when zoomed all the way out, so a ship at its centre sees the outermost stations whole.
 inline constexpr int FIELD_VIEW_MARGIN_PIXELS = 32;
 
-/// The zoom at which the whole field, and its margin, fits a window: the furthest the player can zoom out. Never above 1.0,
-/// so a window already showing the whole field at the standard level doesn't zoom out at all.
+/// The zoom at which an area the size of the station field, and its margin, fits a window: the furthest the player can
+/// zoom out. The camera follows the ship, so from the field's centre that is the whole field. Never above 1.0, so a window
+/// already showing that much at the standard level doesn't zoom out at all.
 [[nodiscard]] float FieldZoom(Neuron::PixelSize _windowPixels) noexcept;
-
-/// How far out a zoom is between the standard level and the furthest: 0 at 1.0, 1 at _furthestZoom.
-[[nodiscard]] float ZoomOutProgress(float _zoom, float _furthestZoom) noexcept;
 
 class ViewZoom
 {

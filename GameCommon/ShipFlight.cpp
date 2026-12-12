@@ -25,9 +25,9 @@ struct Span
   return _a.min < _b.max - CONTACT_EPSILON_TILES && _b.min < _a.max - CONTACT_EPSILON_TILES;
 }
 
-/// How far the ship can travel along one axis, out of _deltaTiles, before it meets an obstacle or the field's edge.
+/// How far the ship can travel along one axis, out of _deltaTiles, before it meets an obstacle.
 [[nodiscard]] float ClampMove(Span _shipAlong, Span _shipAcross, float _deltaTiles, std::span<const Neuron::WorldRect> _obstaclesWorld,
-                              const Neuron::WorldRect& _fieldWorld, bool _alongX, bool& _outBlocked) noexcept
+                              bool _alongX, bool& _outBlocked) noexcept
 {
   const auto along = [_alongX](const Neuron::WorldRect& _rect)
   { return _alongX ? Span{_rect.minX, _rect.maxX} : Span{_rect.minY, _rect.maxY}; };
@@ -65,16 +65,6 @@ struct Span
       limit(obstacleAlong.max - _shipAlong.min);
     }
   }
-
-  const Span fieldAlong = along(_fieldWorld);
-  if (_deltaTiles > 0.0f)
-  {
-    limit(fieldAlong.max - _shipAlong.max);
-  }
-  else if (_deltaTiles < 0.0f)
-  {
-    limit(fieldAlong.min - _shipAlong.min);
-  }
   return deltaTiles;
 }
 
@@ -92,8 +82,7 @@ ShipFlight::ShipFlight(Neuron::WorldVector _positionWorld, Neuron::Direction _fa
 {
 }
 
-void ShipFlight::Step(ThrottleInput _throttle, TurnInput _turn, std::span<const Neuron::WorldRect> _obstaclesWorld,
-                      const Neuron::WorldRect& _fieldWorld) noexcept
+void ShipFlight::Step(ThrottleInput _throttle, TurnInput _turn, std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept
 {
   // 1. Turning: the first step is immediate, then one per TURN_STEP_MS while the key is held, with the remainder carried
   // so the average holds. Left is counter-clockwise on screen, which is down the art's numbering.
@@ -129,7 +118,7 @@ void ShipFlight::Step(ThrottleInput _throttle, TurnInput _turn, std::span<const 
   Neuron::WorldRect bounds = ShipBoundsWorld(m_positionWorld);
   bool blocked = false;
   const float moveXTiles = ClampMove({bounds.minX, bounds.maxX}, {bounds.minY, bounds.maxY}, m_velocityTilesPerSecond.x * TICK_SECONDS,
-                                     _obstaclesWorld, _fieldWorld, true, blocked);
+                                     _obstaclesWorld, true, blocked);
   m_positionWorld.x += moveXTiles;
   if (blocked)
   {
@@ -139,7 +128,7 @@ void ShipFlight::Step(ThrottleInput _throttle, TurnInput _turn, std::span<const 
   bounds = ShipBoundsWorld(m_positionWorld);
   blocked = false;
   const float moveYTiles = ClampMove({bounds.minY, bounds.maxY}, {bounds.minX, bounds.maxX}, m_velocityTilesPerSecond.y * TICK_SECONDS,
-                                     _obstaclesWorld, _fieldWorld, false, blocked);
+                                     _obstaclesWorld, false, blocked);
   m_positionWorld.y += moveYTiles;
   if (blocked)
   {

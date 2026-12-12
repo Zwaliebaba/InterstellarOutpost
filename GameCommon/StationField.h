@@ -43,7 +43,7 @@ inline constexpr Neuron::Direction SHIP_START_FACING = Neuron::Direction::D1;
 /// The world rectangle a placement covers: [column, column + a) x [row, row + b).
 [[nodiscard]] Neuron::WorldRect FootprintWorld(const StationPlacement& _placement) noexcept;
 
-/// The field the ship is held inside.
+/// The square the stations are placed in. Nothing holds a ship inside it: space has no edge.
 [[nodiscard]] Neuron::WorldRect FieldWorld() noexcept;
 
 } // namespace Game

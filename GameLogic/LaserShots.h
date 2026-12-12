@@ -20,18 +20,17 @@ namespace Game
                                               std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept;
 
 /// Shots fly straight at LASER_SPEED_TILES_PER_SECOND along the heading they were fired on. A shot that reaches a
-/// station stops there and becomes a hit; one that leaves the field or runs out of time simply ends. Shots pass through
+/// station stops there and becomes a hit; one that runs out of time simply ends. Shots pass through
 /// ships: in the MVP the laser does no damage, and a ship has nothing to be hit with.
 class LaserShots
 {
 public:
   /// Moves every shot one tick. Hits from the tick before are forgotten first.
-  void Step(std::span<const Neuron::WorldRect> _obstaclesWorld, const Neuron::WorldRect& _fieldWorld);
+  void Step(std::span<const Neuron::WorldRect> _obstaclesWorld);
 
   /// A new shot from a ship at _shipWorld facing _heading. It starts LASER_MUZZLE_TILES ahead; if a station is closer
   /// than that, the shot hits it at once and never flies.
-  void Fire(Neuron::WorldVector _shipWorld, Neuron::Direction _heading, std::span<const Neuron::WorldRect> _obstaclesWorld,
-            const Neuron::WorldRect& _fieldWorld);
+  void Fire(Neuron::WorldVector _shipWorld, Neuron::Direction _heading, std::span<const Neuron::WorldRect> _obstaclesWorld);
 
   [[nodiscard]] const std::vector<ShotState>& Shots() const noexcept
   {
@@ -44,9 +43,8 @@ public:
   }
 
 private:
-  /// Moves _shot from where it is to _toWorld; false when it hit something or left the field, and is gone.
-  [[nodiscard]] bool Travel(ShotState& _shot, Neuron::WorldVector _toWorld, std::span<const Neuron::WorldRect> _obstaclesWorld,
-                            const Neuron::WorldRect& _fieldWorld);
+  /// Moves _shot from where it is to _toWorld; false when it hit something, and is gone.
+  [[nodiscard]] bool Travel(ShotState& _shot, Neuron::WorldVector _toWorld, std::span<const Neuron::WorldRect> _obstaclesWorld);
 
   std::vector<ShotState> m_shots;
   std::vector<int> m_ticksLeft; // beside m_shots, index for index

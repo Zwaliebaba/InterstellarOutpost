@@ -1,6 +1,6 @@
 # ADR-009 — Smooth zoom: the view resampled to the window at any scale
 
-**Status:** accepted, 2026-12-12. **Supersedes ADR-008**, and amends the upscale pass of ADR-002 and the "no mipmaps" reasoning of ADR-001.
+**Status:** accepted, 2026-12-12. **Supersedes ADR-008**, and amends the upscale pass of ADR-002 and the "no mipmaps" reasoning of ADR-001. **Amended the same day:** space has no edge, and the camera follows the ship at every zoom (see the end).
 
 ## Context
 
@@ -39,3 +39,13 @@ Three things had to be decided:
 ## Verification
 
 Measured on Linux with the portable code and a shim of the unit-test framework, built with g++ and clang++: all 112 tests pass, including the layout's coverage over a sweep of window sizes and zooms, the field fit, the wheel's steps and easing, and the camera. `SpriteRenderer.cpp`, `Window.cpp`, `FlightScene.cpp` and `Main.cpp` pass a MinGW syntax check against the Windows SDK headers. The HLSL and the Windows build are checked by CI. How it looks was not seen from here: it has to be run on the owner's machine.
+
+## Amendment, 2026-12-12: space has no edge
+
+The owner removed the field's wall (`Design.md`, Universe shape and MVP field): a ship flies on past the station field in any direction, and the camera follows it at every zoom. That replaces two decisions above.
+
+- **The camera follows the ship, at every zoom and everywhere.** `Camera::TopLeftPixels` centres the view on the ship plus the lookahead and holds it inside nothing. The zoom-out pull toward the field's centre, and `ZoomOutProgress` that drove it, are gone. Pixel snapping is unchanged: the ship's rounded anchor plus the separately rounded lookahead.
+- **The furthest zoom is a fixed area, not the battlefield.** `FieldZoom` is unchanged in value (0.4 at every 16:9 size), but it now means an area the size of the station field round the ship. From the field's centre that is the whole field (`AllTheWayOutFromTheCenterTheWholeFieldIsInView`). Every display therefore sees the same world area at its furthest zoom, which replaces "bounded by the battlefield" above; sensor range still decides which ships are sent.
+- **The simulation has no field.** `ShipFlight::Step` and `LaserShots` no longer take the field rectangle: a ship is stopped only by station footprints (`NothingHoldsTheShipInsideTheField`), and a shot ends on a station or at the end of its lifetime (`AShotFliesOnPastTheFieldUntilItsTimeRunsOut`). `FieldWorld()` remains as the square the stations are placed in.
+
+**What it forecloses, and what it doesn't.** Positions stay `float` tiles. That is exact to well under a pixel for any distance a session will fly, but not unbounded: a float's step reaches a tick's movement at top speed (4 tiles/s ÷ 60 ticks ≈ 0.067 tiles) at about 2^19 ≈ 520 000 tiles from the origin, about 36 hours of flight at top speed, and beyond that the ship moves in visibly uneven steps; past 2^21 ≈ 2 100 000 tiles it cannot move at all. Projected pixels are `int` and overflow far beyond that. When the universe needs distances of that order, sector-local coordinates (a sector origin plus a float offset) are the fix, and that is a decision for when sectors are built. Those figures are arithmetic on IEEE-754 single precision (a 24-bit significand), not measurements.

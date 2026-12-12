@@ -104,7 +104,7 @@ int Run(HINSTANCE _instance)
   {
     return Fail(error);
   }
-  // Zoom 1.0 is the standard level; the wheel zooms out until the whole field fits (Design.md, ADR-009).
+  // Zoom 1.0 is the standard level; the wheel zooms out to an area the field's size round the ship (Design.md, ADR-009).
   Game::ViewZoom zoom;
   const auto resizeView = [&swapChain, &zoom](Neuron::SpriteRenderer& _renderer, std::string& _outError)
   {

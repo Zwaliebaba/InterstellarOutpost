@@ -31,22 +31,21 @@ void FlightServer::Tick()
   RemoveDeparted();
 
   ++m_tick;
-  const Neuron::WorldRect fieldWorld = FieldWorld();
   // Shots already in flight move first, so a shot fired this tick is seen where it left the gun.
-  m_shots.Step(m_obstaclesWorld, fieldWorld);
+  m_shots.Step(m_obstaclesWorld);
 
   std::vector<ShipSnapshot> ships;
   ships.reserve(m_pilots.size());
   for (Pilot& pilot : m_pilots)
   {
     // Ships do not collide with each other in the MVP: each flies the same field of stations alone.
-    pilot.ship.Step(pilot.command.throttle, pilot.command.turn, m_obstaclesWorld, fieldWorld);
+    pilot.ship.Step(pilot.command.throttle, pilot.command.turn, m_obstaclesWorld);
 
     ShipSnapshot snapshot;
     pilot.laserCooldownTicks = std::max(0, pilot.laserCooldownTicks - 1);
     if (pilot.command.fire && pilot.laserCooldownTicks == 0)
     {
-      m_shots.Fire(pilot.ship.PositionWorld(), pilot.ship.Facing(), m_obstaclesWorld, fieldWorld);
+      m_shots.Fire(pilot.ship.PositionWorld(), pilot.ship.Facing(), m_obstaclesWorld);
       pilot.laserCooldownTicks = LASER_COOLDOWN_TICKS;
       snapshot.fired = true;
     }
