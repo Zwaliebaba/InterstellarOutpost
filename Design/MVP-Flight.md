@@ -37,7 +37,7 @@ Everything already settled in [`Design.md`](Design.md) applies and is not repeat
 ### Art fixes before the build — *settled 2026-12-12, owner's to make*
 
 - **Frigate D7** (D13 since the move to 16 directions): every frame lasted 7 ms. **Fixed on master in `dbc9e52`**: 100 ms frames, so Start, Loop and Stop now run 400, 1300 and 400 ms, in line with the other directions.
-- **Colonyship D1 and D7** (its 8-direction numbering): the `Idle_D<n>` frame lasts 1000 ms and is also the first frame of `Engine_D<n>_Start`, which delays the engine start by a second. **The owner sets it to 100 ms**, as in the other directions. The MVP doesn't need this ship, but the fix is decided.
+- **Colonyship D1 and D13** (D1 and D7 before the move to 16 directions): the `Idle_D<n>` frame lasts 1000 ms and is also the first frame of `Engine_D<n>_Start`, which delays the engine start by a second. **The owner sets it to 100 ms**, as in the other directions. The MVP doesn't need this ship, but the fix is decided. The SSW and SSE facings drawn from these two already last 100 ms.
 - **Bake rule:** `Tools/BakeSprites.py` **rejects any frame shorter than 20 ms**, naming the file and frames. In force; the shortest frame in any sprite is 25 ms.
 
 ---
