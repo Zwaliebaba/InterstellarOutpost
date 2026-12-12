@@ -16,6 +16,10 @@
 # Mono auto generated files
 mono_crash.*
 
+# Shader headers are written by the shader compiler on every build (AGENTS.md §2):
+# <Lib>/Shader/*.hlsl in, <Lib>/CompiledShader/*.h out. Build output; the .vcxproj regenerates it.
+CompiledShader/
+
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/
@@ -131,7 +135,6 @@ $tf/
 _ReSharper*/
 *.[Rr]e[Ss]harper
 *.DotSettings.user
-.idea/
 
 # TeamCity is a build add-in
 _TeamCity*
