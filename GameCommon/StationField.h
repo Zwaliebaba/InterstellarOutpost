@@ -21,7 +21,7 @@ struct StationPlacement
 };
 
 /// Chosen to exercise every footprint size, with nothing overlapping and the field centre clear for the ship.
-inline constexpr std::array<StationPlacement, 12> STATION_PLACEMENTS = {{
+inline constexpr std::array<StationPlacement, 14> STATION_PLACEMENTS = {{
   {"Structures/Structure-PowerStation", 27, 19, 5, 5},
   {"Orbitals/Orbital-PlasmaAccelerator", 20, 27, 2, 2},
   {"Structures/Structure-Fusionreactor", 26, 28, 2, 2},
@@ -31,9 +31,11 @@ inline constexpr std::array<StationPlacement, 12> STATION_PLACEMENTS = {{
   {"Orbitals/Orbital-City", 32, 12, 2, 2},
   {"Orbitals/Orbital-Depot", 22, 34, 2, 2},
   {"Orbitals/Orbital-Defenseplatform1", 35, 26, 1, 1},
-  {"Orbitals/Orbital-Spacestation", 12, 22, 1, 1},
+  {"Orbitals/Orbital-Spacestation", 12, 22, 2, 2},
   {"Orbitals/Orbital-Satellite", 28, 36, 1, 1},
   {"Orbitals/Orbital-Tradeport", 20, 12, 1, 1},
+  {"Orbitals/Orbital-Starbase", 37, 22, 6, 6},
+  {"Orbitals/Orbital-MiningRig", 22, 39, 2, 2},
 }};
 
 /// Where a ship enters the field, and which way it faces: the centre, which the placements keep clear.

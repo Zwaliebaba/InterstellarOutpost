@@ -39,21 +39,18 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ART = REPO_ROOT / "Art"
 DEFAULT_OUT = REPO_ROOT / "x64" / "Sprites"
 
-# Not game sprites: drawing guides, and the still-facing reference sheets whose later frames hold the faction
-# ramp proposals (exempt from the palette lock, Design.md). The ships' Idle_D<n> tags replace the still facings.
+# Not game sprites: the drawing guides (exempt from the palette lock, Design.md).
 EXCLUDED = (
   "*/8directionanimation.aseprite",
   "*/8directiongraph.aseprite",
   "Isometric Template/*",
-  "*/Directional-*.aseprite",
 )
 
 BACKDROP_LAYER = "BG"
 
 # Stations carry a Footprint_<a>x<b> slice: the bounding box of their footprint's diamond, a tiles along +X (screen
-# down-right) and b along +Y (screen down-left), on the 32 x 16 tile (Design.md). Orbital-Aerostat is open in Design.md.
+# down-right) and b along +Y (screen down-left), on the 32 x 16 tile (Design.md).
 FOOTPRINT_FOLDERS = ("Orbitals", "Structures")
-FOOTPRINT_EXEMPT = ("Orbitals/Orbital-Aerostat.aseprite",)
 FOOTPRINT_NAME = re.compile(r"Footprint_([1-9][0-9]*)x([1-9][0-9]*)")
 TILE_HALF_WIDTH_PIXELS = 16
 TILE_HALF_HEIGHT_PIXELS = 8
@@ -380,7 +377,7 @@ def check_footprint(sprite: Sprite, relative: PurePosixPath) -> None:
   """A station has exactly one footprint slice, and its rectangle is the diamond its name gives, in every frame."""
   footprints = [s for s in sprite.slices if s["name"].startswith("Footprint")]
   if not footprints:
-    if relative.parts[0] in FOOTPRINT_FOLDERS and str(relative) not in FOOTPRINT_EXEMPT:
+    if relative.parts[0] in FOOTPRINT_FOLDERS:
       raise SpriteError("a station needs a Footprint_<a>x<b> slice")
     return
   if len(footprints) > 1:
