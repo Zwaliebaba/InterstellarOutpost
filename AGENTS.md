@@ -2,11 +2,11 @@
 
 Operating instructions for every agent (and human) writing code in this repository. **Read this before generating a single line.**
 
-This repository is **Interstellar Outpost**, a greenfield C++23 game and a hobby project with one developer: a Direct3D 12 game built on Windows with MSVC. This file is about **how code is written here** — naming, layout, build settings and the standing rules of the codebase. It is not the design: what the game *is* belongs in a design document that does not exist yet.
+This repository is **Interstellar Outpost**, a greenfield C++23 game and a hobby project with one developer: a Direct3D 12 game built on Windows with MSVC. This file is about **how code is written here** — naming, layout, build settings and the standing rules of the codebase. It is not the design: what the game *is* belongs in [`Design/Design.md`](Design/Design.md).
 
-**What the owner has settled so far** is two lines, and they are the only design facts this file records: **it is a space game seen in isometric projection, and its art is pixel art.** Everything past that — genre, mechanics, scale, single- or multiplayer — is open, and a task that depends on it asks the owner rather than assuming.
+**What the owner has settled** is recorded in `Design/Design.md` and nowhere else. In one line: **it is a space game seen in isometric projection, and its art is pixel art.** That file lists what else has been decided and what is still open. A task that depends on something the file doesn't settle asks the owner instead of assuming.
 
-**The tree is empty.** This repository holds this file, the root configuration files, `.gitignore` and `.github/` — no solution, no projects, no source. Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean — trivially today, and by conformance from then on.
+**There is no code yet.** This repository holds this file, the root configuration files, `.gitignore`, `.github/`, the owner's source art in `Art/` and the design in `Design/` — no solution, no projects, no source. Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean — trivially today, and by conformance from then on.
 
 **The git history is older than the game.** Commits before this restart belong to a different, earlier game: the `Neuron` library, its renderer (first Direct3D 9, later ported to Direct3D 12), its tools and its assets. All of it was removed, and none of it is a source for this one. That includes the Direct3D 12 code, which predates every rule in this file and leans on `d3dx12.h`, which R14 excludes. Its code, its file formats and its decisions bind nothing here, and nothing is restored from it unless the owner asks for that specific thing.
 
@@ -18,7 +18,7 @@ This repository is **Interstellar Outpost**, a greenfield C++23 game and a hobby
 2. **`Design/ADR/`** — engineering decisions taken while building, one file per decision (§6). **There are none yet**; numbering starts at `ADR-001` in this repository and does not continue another's.
 3. **The surrounding code** — for anything neither of the above covers, match the file you are editing.
 
-A design document, when there is one, sits alongside rather than above: it says what is built and this file says how. Until it exists there is no design authority, and a task that needs a design answer asks the owner and gets the answer written down before the code is.
+The design document, [`Design/Design.md`](Design/Design.md), sits alongside rather than above: it says what is built and this file says how. Where it is silent there is no design authority. A task that needs a design answer asks the owner, and the answer is written into that file before the code is.
 
 If a rule here conflicts with a habit from another codebase, this file wins. If you think a rule is wrong or your task cannot be done without deviating, **say so in your report — never deviate silently.**
 
@@ -224,7 +224,7 @@ python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE mu
 
 **R12 — Graphics is Direct3D 12.** COM lifetimes are RAII from the first line — a raw `AddRef`/`Release` pair in new code is a defect, not a style. How the renderer is shaped — passes, render targets, resolution, scaling, window style, multisampling, text — is not settled here; it is a design and engineering decision taken when the renderer is built, and recorded as an ADR (§6).
 
-That ADR has two settled facts to answer to: the art is **pixel art** and the view is **isometric**. How they are honoured is the ADR's to decide, not this file's. That covers texture sampling, how a low-resolution image reaches a window of arbitrary size, and how isometric sprites are ordered so the nearer one is drawn last. Whatever it decides is decided once, written down, and then followed everywhere. A pixel-art game whose filtering or scaling differs from one draw call to the next looks broken in a way no test catches.
+That ADR answers to the settled facts in [`Design/Design.md`](Design/Design.md): among them **pixel art**, an **isometric** view on a 32 × 16 tile, and a 640 × 360 internal resolution scaled by whole numbers. How they are honoured is the ADR's to decide, not this file's. That covers texture sampling, how a low-resolution image reaches a window of arbitrary size, and how isometric sprites are ordered so the nearer one is drawn last. Whatever it decides is decided once, written down, and then followed everywhere. A pixel-art game whose filtering or scaling differs from one draw call to the next looks broken in a way no test catches.
 
 **R14 — No third-party dependencies and no package manager.** The Windows SDK and the MSVC standard library, and nothing else. If you believe something is unavoidable, propose it in your report with what it buys and what it costs — do not add it. This is a closed list, not a high bar.
 
