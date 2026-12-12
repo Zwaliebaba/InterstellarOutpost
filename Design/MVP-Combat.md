@@ -1,6 +1,6 @@
 # MVP 2 — Fight in a shared sky
 
-**Status: the owner settled the slice's open questions on 2026-12-12 (§0) and started the build the same day, in five steps. Step 1, entities and the world snapshot (§2), is built: [ADR-010](ADR/ADR-010-entities-and-world-snapshot.md), which records where it departs from §2. The rest is proposed.**
+**Status: the owner settled the slice's open questions on 2026-12-12 (§0) and started the build the same day, in five steps. Step 1, entities and the world snapshot (§2), is built: [ADR-010](ADR/ADR-010-entities-and-world-snapshot.md), which records where it departs from §2. Step 2 is orders and the drones (§4), moved ahead of damage because damage needs an enemy to test it on; it is built: [ADR-011](ADR/ADR-011-orders-and-drones.md), which measures the leash from the patrol route. The rest is proposed.**
 
 The second playable build: **the Frigate fights a handful of enemy ships that the server flies, takes damage, is destroyed and comes back.** It is the smallest slice that is both a game and a real test of the architecture the settled Play section asks for: a pilot who also commands, PvE and PvP by zone, a persistent universe, and hundreds of players on one server. It builds nothing that the destination would tear out:
 
@@ -98,7 +98,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ---
 
-## 4. Orders and the drones — *proposed; becomes ADR-011*
+## 4. Orders and the drones — *built; [ADR-011](ADR/ADR-011-orders-and-drones.md)*
 
 **An order becomes a command.** A ship flown by orders gets a `ShipCommand` every tick from an `OrderPilot` that reads its current order and the sector as the server sees it. Players and drones are then flown by the same flight model, under the same limits, through the same code: a drone can't turn faster or brake harder than a player, because it can't send anything a player can't. The orders in this slice:
 
@@ -109,7 +109,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 | `Attack(entity)` | Turn toward the target. Fire when it lies within half a facing step (±11.25°) of the nose and within the laser's range. Close to `ATTACK_RANGE_TILES` and hold there. |
 | `Follow(entity)` | `MoveTo` a point `FOLLOW_TILES` behind the leader, again each tick. Not used by the drones; it is here because escorts are the next thing orders are for. |
 
-**Drones.** Each drone patrols a fixed loop of points between the stations. It switches to `Attack` on a player within `DRONE_AGGRO_TILES`, and back to its patrol when the player is beyond `DRONE_LEASH_TILES` or destroyed. A drone's gun cools at `DRONE_LASER_COOLDOWN_TICKS`, half the player's rate, so four of them are a fight and not an execution.
+**Drones.** Each drone patrols a fixed loop of points between the stations. It switches to `Attack` on a player within `DRONE_AGGRO_TILES`, and back to its patrol when the player is more than `DRONE_LEASH_TILES` from its patrol route, or destroyed. The leash is measured from the route, not the drone, which flies as fast as a player and would otherwise follow one for ever. A drone's gun cools at `DRONE_LASER_COOLDOWN_TICKS`, half the player's rate, so four of them are a fight and not an execution.
 
 **Steering through stations.** `MoveTo` heads straight for its point and slides along whatever blocks it, as the player's ship does. The patrol points are placed so a straight line between them is clear. Path-finding round stations is a decision for when orders come from a player, who will point anywhere.
 
@@ -119,7 +119,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 | `ATTACK_RANGE_TILES` | 8 | Inside the laser's 12 tiles, so most shots that leave the gun can land |
 | `FOLLOW_TILES` | 2 | |
 | `DRONE_AGGRO_TILES` | 10 | About half a screen |
-| `DRONE_LEASH_TILES` | 16 | |
+| `DRONE_LEASH_TILES` | 16 | Measured from the patrol route |
 | `DRONE_LASER_COOLDOWN_TICKS` | 24 | 2.5 shots a second |
 
 ---

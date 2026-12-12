@@ -7,13 +7,22 @@
     <Filter Include="Simulation">
       <UniqueIdentifier>{5c9e43df-24ca-5222-b59b-e0535b668553}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Orders">
+      <UniqueIdentifier>{13e248b3-6c25-58b3-86c9-17e3d73fda9c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="DroneRoutes.h">
+      <Filter>Orders</Filter>
+    </ClInclude>
     <ClInclude Include="FlightServer.h">
       <Filter>Simulation</Filter>
     </ClInclude>
     <ClInclude Include="LaserShots.h">
       <Filter>Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="OrderPilot.h">
+      <Filter>Orders</Filter>
     </ClInclude>
     <ClInclude Include="SensorRange.h">
       <Filter>Simulation</Filter>
@@ -28,6 +37,9 @@
     </ClCompile>
     <ClCompile Include="LaserShots.cpp">
       <Filter>Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="OrderPilot.cpp">
+      <Filter>Orders</Filter>
     </ClCompile>
     <ClCompile Include="SensorRange.cpp">
       <Filter>Simulation</Filter>

@@ -1,5 +1,5 @@
-// MVP 1: one Frigate flying among stations, and its laser. Holds what the server last said and turns it into sprites
-// each frame.
+// The player's Frigate among the stations, the other ships their sensors reach, and every laser shot. Holds what the
+// server last said and turns it into sprites each frame.
 #pragma once
 
 #include "Camera.h"
@@ -35,12 +35,13 @@ public:
   FlightScene(const FlightScene&) = delete;
   FlightScene& operator=(const FlightScene&) = delete;
 
-  /// Loads the Frigate, its laser and every station from the baked sprites folder, and checks the art has every tag and
-  /// slice the scene uses and that each station's footprint matches its placement.
+  /// Loads the Frigate, the Destroyer, the laser and every station from the baked sprites folder, and checks the art has
+  /// every tag and slice the scene uses and that each station's footprint matches its placement.
   [[nodiscard]] bool Load(Neuron::SpriteRenderer& _renderer, const std::filesystem::path& _spritesFolder, std::string& _outError);
 
-  /// Takes the world as the server last sent it: the own ship, whose previous position is kept to interpolate from, and
-  /// the shots fired and ended since. A shot that ended on a station starts a hit effect.
+  /// Takes the world as the server last sent it: the own ship and every other ship sensed, each with its previous position
+  /// kept to interpolate from, and the shots fired and ended since. A shot that ended on a station starts a hit effect. A
+  /// ship no longer sensed is gone.
   void ApplySnapshot(const WorldSnapshot& _snapshot);
 
   /// Queues this frame's sprites: _tickFraction of the way from the last tick to the next, _deltaMs after the last frame.
@@ -54,6 +55,15 @@ private:
     Neuron::PixelPoint topCornerPixels; // the footprint's top corner on the canvas
   };
 
+  /// Another ship the sensors reach, as the last two snapshots had it.
+  struct OtherShip
+  {
+    SensedShip latest;
+    Neuron::WorldVector previousPositionWorld;
+    ShipEngineAnimation animation;
+    std::optional<std::uint64_t> muzzleStartMs; // the flash at its gun, while it plays
+  };
+
   struct HitEffect
   {
     Neuron::WorldVector positionWorld;
@@ -61,7 +71,11 @@ private:
     std::uint32_t drawId = 0;
   };
 
+  [[nodiscard]] const Neuron::SpriteAsset& AssetFor(ShipClass _shipClass) const noexcept;
+
   Neuron::SpriteAsset m_shipAsset;
+  Neuron::SpriteAsset m_destroyerAsset;
+  std::vector<OtherShip> m_others; // in the order they were first sensed
   ShipEngineAnimation m_shipAnimation;
   ShipFlightState m_ship; // the newest the server sent
   Neuron::WorldVector m_previousShipPositionWorld;

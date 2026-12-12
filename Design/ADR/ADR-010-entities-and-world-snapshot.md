@@ -8,7 +8,7 @@ MVP 2 puts ships that the server flies, and later other players, in the same sec
 
 ## Decision
 
-- **Every ship is an entity.** It has an `EntityId` (`std::uint32_t`), allocated in order from 1 and never reused while the server runs. It also has a `Faction` (one byte, `PLAYER_FACTION` or `ENEMY_FACTION`) and a `ShipClass` (Frigate or Destroyer), which says what the client draws it with. A connection flies one ship. Ships that orders fly arrive in step 3, and the server keeps ships and pilots apart already, so they will not need another reshaping.
+- **Every ship is an entity.** It has an `EntityId` (`std::uint32_t`), allocated in order from 1 and never reused while the server runs. It also has a `Faction` (one byte, `PLAYER_FACTION` or `ENEMY_FACTION`) and a `ShipClass` (Frigate or Destroyer), which says what the client draws it with. A connection flies one ship. Ships that orders fly arrive in step 2 (ADR-011), and the server keeps ships and pilots apart already, so they will not need another reshaping.
 - **Commands are numbered and queued.** The client numbers each `ShipCommand` from 1, one a tick (`FlightClient` does this, whatever the caller set). The server queues each connection's commands and applies **one a tick, in order**. With the queue empty it repeats the last one. Beyond `COMMAND_QUEUE_LIMIT` (4) waiting, it drops the oldest. A command is now 8 bytes.
 - **One `WorldSnapshot` per player**, every `SNAPSHOT_INTERVAL_TICKS`. It carries:
   - **Header:** the tick, the sequence of the last command applied for this player, and the player's own `EntityId`.
@@ -31,7 +31,7 @@ MVP 2 puts ships that the server flies, and later other players, in the same sec
 - **A shot fired outside sensor range is never drawn,** even if it flies into range: its `ShotFired` was not sent. Its `ShotEnded` may be, and the client ignores an end it has no start for. A shot flies 12 tiles and the range is 24, so this only happens at the edge of what the player can see. If it shows, the fix is to send `ShotFired` for shots whose line crosses the range, not to send every shot.
 - **Positions stay `float` on the wire.** Quantizing is a bandwidth measure for a real network, and it would be a new message kind.
 - **Events rely on a reliable, ordered channel,** which the loopback is. Over MsQuic they will need a reliable stream or acknowledgements. That is for the network split's ADR to decide.
-- **Other ships are sent but not yet drawn.** There are none to draw until the drones arrive in step 3; the scene draws them then.
+- **Other ships are sent but not yet drawn.** There are none to draw until the drones arrive in step 2 (ADR-011), which draws them.
 
 ## Verification
 

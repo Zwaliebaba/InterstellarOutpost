@@ -7,6 +7,9 @@
     <Filter Include="Simulation">
       <UniqueIdentifier>{5c9e43df-24ca-5222-b59b-e0535b668553}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Orders">
+      <UniqueIdentifier>{13e248b3-6c25-58b3-86c9-17e3d73fda9c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -19,6 +22,9 @@
     </ClCompile>
     <ClCompile Include="LaserShotsTests.cpp">
       <Filter>Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="OrderPilotTests.cpp">
+      <Filter>Orders</Filter>
     </ClCompile>
     <ClCompile Include="SensorRangeTests.cpp">
       <Filter>Simulation</Filter>
