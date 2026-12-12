@@ -68,6 +68,19 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | Station footprint | Every station sprite in `Art/Orbitals` and `Art/Structures` has one slice **`Footprint_<a>x<b>`**: `a` tiles along +X, `b` along +Y. Its rectangle is the bounding box of the footprint's diamond, exactly 16·(a + b) × 8·(a + b) px and the same in every frame; the diamond's top corner is 16·b px in from its left edge. Placement and draw order are taken from it, and the bake fails a station without one. The first sizes: **1×1** for the small orbitals, **2×2** for Construction, PlasmaAccelerator, Shipyard1, Shipyard3, FOB, Fusionreactor, Mine and PowerPlant, **5×5** for PowerStation. A floating station's diamond sits under its middle with the bottom corner on the sprite's lowest pixel; a drawn ground plate sets it where there is one. A size changes by renaming and redrawing the slice. | 2026-12-12 |
 | Superseded ship art | Weapon and FTL frames drawn into ships, and `Spaceship-Cruiser-blur`, are **deleted**: the shared effects replace them. | 2026-12-12 |
 
+### First playable
+
+| Decision | Detail | Decided |
+|---|---|---|
+| MVP | **Fly one ship among stations.** Scope and engineering design in [`MVP-Flight.md`](MVP-Flight.md). | 2026-12-12 |
+| MVP ship | The **Frigate**, the first asset through the pipeline. Its D7 frame durations, which were 7 ms each, were set to 100 ms in `dbc9e52`. | 2026-12-12 |
+| MVP controls | **Keyboard only, 8-way with inertia**: keys pick one of the 8 directions in screen terms, and the ship turns one step at a time and accelerates along its facing. Gamepad later. | 2026-12-12 |
+| MVP braking | **Drag**: the ship coasts to rest when no key is held. | 2026-12-12 |
+| Ships and stations | **One plane.** Ships fly among stations and are drawn behind or in front of them by footprint. **Ships cannot enter a station's footprint.** | 2026-12-12 |
+| MVP field | **48 × 48 tiles**, with a soft wall at the edge. | 2026-12-12 |
+| Backdrop | **Procedural stars** on `#090a14`, generated from a fixed seed in Apollo colours; no backdrop art. | 2026-12-12 |
+| Frame durations | **No frame shorter than 20 ms**; the bake rejects one. It can be switched on now that the Frigate D7 fix has landed. The Colonyship's D1/D7 `Idle` frame goes from 1000 ms to 100 ms. | 2026-12-12 |
+
 ---
 
 ## 2. Open
