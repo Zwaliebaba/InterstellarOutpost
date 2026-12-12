@@ -66,6 +66,13 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | Points | Marked with **Aseprite slices**, one per direction: `Pivot_D<n>` (the hull's centre, also where damage overlays sit), `Engine_D<n>` (where the glow meets the hull) and `Gun_D<n>` (the nose). A 1 × 1 slice; the game reads its position from the exported JSON. | 2026-12-12 |
 | Superseded ship art | Weapon and FTL frames drawn into ships, and `Spaceship-Cruiser-blur`, are **deleted**: the shared effects replace them. | 2026-12-12 |
 
+### First playable
+
+| Decision | Detail | Decided |
+|---|---|---|
+| MVP | **Fly one ship among stations.** Scope, proposals and open questions in [`MVP-Flight.md`](MVP-Flight.md). | 2026-12-12 |
+| MVP controls | **8-way keyboard input with inertia**: keys pick one of the 8 directions in screen terms, and the ship turns and accelerates toward it. | 2026-12-12 |
+
 ---
 
 ## 2. Open
