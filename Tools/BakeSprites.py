@@ -1,0 +1,531 @@
+#!/usr/bin/env python3
+"""Bake the Aseprite sprites in Art/ into DDS textures, each with a JSON sidecar.
+
+Design/ADR/ADR-001-sprite-textures.md records what this tool decides and why. In short:
+
+- It reads .aseprite files itself, following the published format
+  (https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md), so it needs neither Aseprite nor
+  any package outside the Python standard library, and it can run anywhere Python runs, CI included.
+- Each .aseprite file becomes one texture: every frame composited without its `BG` layer, trimmed to its
+  opaque pixels, identical frames stored once, packed on shelves with a 1 px gap.
+- The texture is uncompressed B8G8R8A8_UNORM with one mip level, so every pixel keeps its exact Apollo colour
+  for runtime faction recolouring.
+- The sidecar carries the frames, tags and slices the game needs, in the art's own canvas coordinates.
+- It enforces the art conventions in Design/Design.md and fails instead of guessing: a `BG` bottom layer,
+  normal blending, full opacity, no semi-transparent pixels, Apollo colours only.
+
+Usage:
+  python Tools/BakeSprites.py                 # every sprite under Art/ into x64/Sprites/
+  python Tools/BakeSprites.py --check         # read and validate only; write nothing
+  python Tools/BakeSprites.py Art/Units/Unit-Fighter.aseprite --out some/dir
+"""
+
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import json
+import math
+import re
+import struct
+import sys
+import time
+import zlib
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_ART = REPO_ROOT / "Art"
+DEFAULT_OUT = REPO_ROOT / "x64" / "Sprites"
+
+# Not game sprites: drawing guides, and the still-facing reference sheets whose later frames hold the faction
+# ramp proposals (exempt from the palette lock, Design.md). The ships' Idle_D<n> tags replace the still facings.
+EXCLUDED = (
+  "*/8directionanimation.aseprite",
+  "*/8directiongraph.aseprite",
+  "Isometric Template/*",
+  "*/Directional-*.aseprite",
+)
+
+BACKDROP_LAYER = "BG"
+SHEET_GAP_PIXELS = 1
+MAX_TEXTURE_PIXELS = 16384  # D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION
+SIDECAR_VERSION = 1
+
+# The 46 Apollo colours (AdamCYounis), in the palette order the art files store them.
+APOLLO = (
+  "172038 253a5e 3c5e8b 4f8fba 73bed3 a4dddb 19332d 25562e 468232 75a743 a8ca58 d0da91 "
+  "4d2b32 7a4841 ad7757 c09473 d7b594 e7d5b3 341c27 602c2c 884b2b be772b de9e41 e8c170 "
+  "241527 411d31 752438 a53030 cf573c da863e 1e1d39 402751 7a367b a23e8c c65197 df84a5 "
+  "090a14 10141f 151d28 202e37 394a50 577277 819796 a8b5b2 c7cfcc ebede9"
+).split()
+
+
+def _opaque_pixel_value(hex_rgb: str) -> int:
+  """The 32-bit little-endian value of an opaque RGBA pixel, as memoryview.cast("I") yields it."""
+  r, g, b = (int(hex_rgb[i:i + 2], 16) for i in (0, 2, 4))
+  return r | (g << 8) | (b << 16) | (0xFF << 24)
+
+
+APOLLO_PIXELS = frozenset(_opaque_pixel_value(h) for h in APOLLO)
+OPAQUE_RUN = re.compile(b"\xff+")
+
+# Aseprite file format constants.
+FILE_MAGIC = 0xA5E0
+FRAME_MAGIC = 0xF1FA
+CHUNK_OLD_PALETTE = 0x0004
+CHUNK_LAYER = 0x2004
+CHUNK_CEL = 0x2005
+CHUNK_TAGS = 0x2018
+CHUNK_PALETTE = 0x2019
+CHUNK_SLICE = 0x2022
+HEADER_LAYER_OPACITY_VALID = 1
+HEADER_LAYER_UUIDS = 4
+LAYER_VISIBLE = 1
+LAYER_REFERENCE = 64
+LAYER_NORMAL, LAYER_GROUP, LAYER_TILEMAP = 0, 1, 2
+CEL_RAW, CEL_LINKED, CEL_COMPRESSED, CEL_TILEMAP = 0, 1, 2, 3
+SLICE_NINE_PATCH, SLICE_PIVOT = 1, 2
+TAG_DIRECTIONS = ("forward", "reverse", "pingpong", "pingpongReverse")
+
+
+class SpriteError(Exception):
+  """A file this tool cannot or will not bake. The message says which convention it breaks."""
+
+
+@dataclass
+class Layer:
+  name: str
+  flags: int
+  kind: int
+  blend: int
+  opacity: int
+  parent: int | None
+
+
+@dataclass
+class Cel:
+  layer: int
+  x: int
+  y: int
+  opacity: int
+  z_index: int
+  width: int = 0
+  height: int = 0
+  rgba: bytes = b""
+  linked_frame: int | None = None
+
+
+@dataclass
+class Frame:
+  duration_ms: int
+  cels: dict[int, Cel] = field(default_factory=dict)
+
+
+@dataclass
+class Sprite:
+  width: int
+  height: int
+  layers: list[Layer] = field(default_factory=list)
+  frames: list[Frame] = field(default_factory=list)
+  tags: list[dict] = field(default_factory=list)
+  slices: list[dict] = field(default_factory=list)
+
+
+# ── Reading ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def _read_string(data: bytes, pos: int) -> tuple[str, int]:
+  (length,) = struct.unpack_from("<H", data, pos)
+  start = pos + 2
+  return data[start:start + length].decode("utf-8"), start + length
+
+
+def _to_rgba(raw: bytes, depth: int, palette: list[bytes], transparent_index: int) -> bytes:
+  if depth == 32:
+    return raw
+  if depth == 16:  # grayscale: value, alpha
+    out = bytearray(len(raw) * 2)
+    out[0::4] = raw[0::2]
+    out[1::4] = raw[0::2]
+    out[2::4] = raw[0::2]
+    out[3::4] = raw[1::2]
+    return bytes(out)
+  if depth == 8:  # indexed
+    lookup = [palette[i] if i < len(palette) else b"\0\0\0\0" for i in range(256)]
+    lookup[transparent_index] = b"\0\0\0\0"
+    return b"".join(lookup[i] for i in raw)
+  raise SpriteError(f"unsupported colour depth {depth}")
+
+
+def read_sprite(path: Path) -> Sprite:
+  data = path.read_bytes()
+  if len(data) < 128:
+    raise SpriteError("file is too short to be an Aseprite file")
+  _size, magic, frame_count, width, height, depth, header_flags = struct.unpack_from("<IHHHHHI", data, 0)
+  if magic != FILE_MAGIC:
+    raise SpriteError("not an Aseprite file")
+  transparent_index = data[28]
+  bytes_per_pixel = depth // 8
+  sprite = Sprite(width, height)
+  palette: list[bytes] = []
+  raw_cels: list[tuple[int, Cel, bytes | None, bool]] = []  # frame, cel, pixel bytes, compressed
+  level_parents: list[int] = []
+
+  pos = 128
+  for frame_index in range(frame_count):
+    frame_bytes, frame_magic, old_chunks, duration, _reserved, new_chunks = struct.unpack_from("<IHHH2sI", data, pos)
+    if frame_magic != FRAME_MAGIC:
+      raise SpriteError(f"frame {frame_index}: bad frame header")
+    sprite.frames.append(Frame(duration))
+    chunk_pos = pos + 16
+    for _ in range(new_chunks or old_chunks):
+      chunk_size, chunk_type = struct.unpack_from("<IH", data, chunk_pos)
+      body, end = chunk_pos + 6, chunk_pos + chunk_size
+
+      if chunk_type == CHUNK_LAYER:
+        flags, kind, level, _w, _h, blend, opacity = struct.unpack_from("<HHHHHHB", data, body)
+        name, _ = _read_string(data, body + 16)
+        del level_parents[level:]
+        parent = level_parents[level - 1] if level > 0 else None
+        level_parents.append(len(sprite.layers))
+        if not header_flags & HEADER_LAYER_OPACITY_VALID:
+          opacity = 255
+        sprite.layers.append(Layer(name, flags, kind, blend, opacity, parent))
+
+      elif chunk_type == CHUNK_CEL:
+        layer, x, y, opacity, cel_type, z_index = struct.unpack_from("<HhhBHh", data, body)
+        cel = Cel(layer, x, y, opacity, z_index)
+        p = body + 16
+        if cel_type == CEL_LINKED:
+          (cel.linked_frame,) = struct.unpack_from("<H", data, p)
+          raw_cels.append((frame_index, cel, None, False))
+        elif cel_type in (CEL_RAW, CEL_COMPRESSED):
+          cel.width, cel.height = struct.unpack_from("<HH", data, p)
+          if cel_type == CEL_RAW:
+            raw_cels.append((frame_index, cel, data[p + 4:p + 4 + cel.width * cel.height * bytes_per_pixel], False))
+          else:
+            raw_cels.append((frame_index, cel, data[p + 4:end], True))
+        elif cel_type == CEL_TILEMAP:
+          raise SpriteError(f"frame {frame_index}: tilemap cels are not supported")
+        else:
+          raise SpriteError(f"frame {frame_index}: unknown cel type {cel_type}")
+
+      elif chunk_type == CHUNK_TAGS:
+        (count,) = struct.unpack_from("<H", data, body)
+        p = body + 10
+        for _t in range(count):
+          first, last, direction, _repeat = struct.unpack_from("<HHBH", data, p)
+          name, p = _read_string(data, p + 17)
+          sprite.tags.append({
+            "name": name, "from": first, "to": last,
+            "direction": TAG_DIRECTIONS[direction] if direction < len(TAG_DIRECTIONS) else "forward",
+          })
+
+      elif chunk_type == CHUNK_PALETTE:
+        size, first, last = struct.unpack_from("<III", data, body)
+        if len(palette) < size:
+          palette.extend(b"\0\0\0\0" for _ in range(size - len(palette)))
+        p = body + 20
+        for i in range(first, last + 1):
+          entry_flags, r, g, b, a = struct.unpack_from("<HBBBB", data, p)
+          p += 6
+          if entry_flags & 1:
+            _, p = _read_string(data, p)
+          palette[i] = bytes((r, g, b, a))
+
+      elif chunk_type == CHUNK_OLD_PALETTE and not palette:
+        (packets,) = struct.unpack_from("<H", data, body)
+        p, index = body + 2, 0
+        for _p in range(packets):
+          skip, count = data[p], data[p + 1] or 256
+          p += 2
+          index += skip
+          for _c in range(count):
+            while len(palette) <= index:
+              palette.append(b"\0\0\0\0")
+            palette[index] = bytes((data[p], data[p + 1], data[p + 2], 255))
+            p += 3
+            index += 1
+
+      elif chunk_type == CHUNK_SLICE:
+        key_count, slice_flags, _reserved2 = struct.unpack_from("<III", data, body)
+        name, p = _read_string(data, body + 12)
+        keys = []
+        for _k in range(key_count):
+          frame, x, y, w, h = struct.unpack_from("<IiiII", data, p)
+          p += 20
+          key = {"frame": frame, "x": x, "y": y, "width": w, "height": h}
+          if slice_flags & SLICE_NINE_PATCH:
+            cx, cy, cw, ch = struct.unpack_from("<iiII", data, p)
+            p += 16
+            key["center"] = {"x": cx, "y": cy, "width": cw, "height": ch}
+          if slice_flags & SLICE_PIVOT:
+            key["pivotX"], key["pivotY"] = struct.unpack_from("<ii", data, p)
+            p += 8
+          keys.append(key)
+        sprite.slices.append({"name": name, "keys": keys})
+
+      chunk_pos = end
+    pos += frame_bytes
+
+  for frame_index, cel, pixels, compressed in raw_cels:
+    if pixels is not None:
+      try:
+        raw = zlib.decompress(pixels) if compressed else pixels
+      except zlib.error as error:
+        raise SpriteError(f"frame {frame_index}: cel image does not decompress ({error})") from None
+      if len(raw) != cel.width * cel.height * bytes_per_pixel:
+        raise SpriteError(f"frame {frame_index}: cel image has the wrong size")
+      cel.rgba = _to_rgba(raw, depth, palette, transparent_index)
+    sprite.frames[frame_index].cels[cel.layer] = cel
+  return sprite
+
+
+# ── Compositing ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def _drawn_layers(sprite: Sprite) -> list[int]:
+  """The layers that end up in the texture, after checking the conventions every drawn layer must meet."""
+  if not sprite.layers or sprite.layers[0].name != BACKDROP_LAYER:
+    raise SpriteError(f"the bottom layer must be named '{BACKDROP_LAYER}'")
+  drawn = []
+  for index, layer in enumerate(sprite.layers):
+    if index == 0 or layer.kind == LAYER_GROUP:
+      continue
+    chain, shown = index, True
+    while chain is not None:
+      ancestor = sprite.layers[chain]
+      if not ancestor.flags & LAYER_VISIBLE or ancestor.flags & LAYER_REFERENCE:
+        shown = False
+        break
+      if ancestor.blend != 0:
+        raise SpriteError(f"layer '{ancestor.name}' uses a blend mode; only normal blending is allowed")
+      if ancestor.opacity != 255:
+        raise SpriteError(f"layer '{ancestor.name}' has opacity {ancestor.opacity}; layers must be fully opaque")
+      chain = ancestor.parent
+    if not shown:
+      continue
+    if layer.kind == LAYER_TILEMAP:
+      raise SpriteError(f"layer '{layer.name}' is a tilemap layer, which is not supported")
+    drawn.append(index)
+  return drawn
+
+
+def _blit(canvas: bytearray, width: int, height: int, cel: Cel) -> None:
+  alpha = cel.rgba[3::4]
+  if alpha.translate(None, b"\x00\xff"):
+    raise SpriteError("semi-transparent pixels; every pixel must be fully opaque or fully transparent")
+  for row in range(cel.height):
+    y = cel.y + row
+    if not 0 <= y < height:
+      continue
+    row_start = row * cel.width
+    for run in OPAQUE_RUN.finditer(alpha, row_start, row_start + cel.width):
+      left = max(cel.x + run.start() - row_start, 0)
+      right = min(cel.x + run.end() - row_start, width)
+      if left >= right:
+        continue
+      source = row_start + left - cel.x
+      canvas[(y * width + left) * 4:(y * width + right) * 4] = cel.rgba[source * 4:(source + right - left) * 4]
+
+
+def composite_frame(sprite: Sprite, frame_index: int, drawn: list[int]) -> bytearray:
+  frame = sprite.frames[frame_index]
+  cels = []
+  for layer in drawn:
+    cel = frame.cels.get(layer)
+    if cel is None:
+      continue
+    if cel.linked_frame is not None:
+      target = sprite.frames[cel.linked_frame].cels.get(layer)
+      if target is None or target.linked_frame is not None:
+        raise SpriteError(f"frame {frame_index}: linked cel on '{sprite.layers[layer].name}' has no source")
+      cel = Cel(layer, target.x, target.y, target.opacity, cel.z_index, target.width, target.height, target.rgba)
+    cels.append(cel)
+  cels.sort(key=lambda c: (c.layer + c.z_index, c.z_index))  # the format's draw order for z-indexed cels
+
+  canvas = bytearray(sprite.width * sprite.height * 4)
+  for cel in cels:
+    if cel.opacity != 255:
+      raise SpriteError(f"frame {frame_index}: a cel on '{sprite.layers[cel.layer].name}' is not fully opaque")
+    try:
+      _blit(canvas, sprite.width, sprite.height, cel)
+    except SpriteError as error:
+      raise SpriteError(f"frame {frame_index}, layer '{sprite.layers[cel.layer].name}': {error}") from None
+
+  off_palette = set(memoryview(canvas).cast("I")) - APOLLO_PIXELS - {0}
+  if off_palette:
+    shown = ", ".join(f"#{v & 0xFF:02x}{(v >> 8) & 0xFF:02x}{(v >> 16) & 0xFF:02x}" for v in sorted(off_palette)[:5])
+    count = len(off_palette)
+    raise SpriteError(f"frame {frame_index}: {count} colour{'s' if count > 1 else ''} outside Apollo ({shown})")
+  return canvas
+
+
+def _trim(canvas: bytearray, width: int, height: int) -> tuple[int, int, int, int, bytes] | None:
+  """The opaque bounding box of a frame and its pixels, or None for an empty frame."""
+  alpha = bytes(canvas[3::4])
+  top = bottom = None
+  left, right = width, 0
+  for y in range(height):
+    row = alpha[y * width:(y + 1) * width]
+    lead = width - len(row.lstrip(b"\0"))
+    if lead == width:
+      continue
+    top = y if top is None else top
+    bottom = y
+    left = min(left, lead)
+    right = max(right, len(row.rstrip(b"\0")))
+  if top is None:
+    return None
+  rows = (canvas[(y * width + left) * 4:(y * width + right) * 4] for y in range(top, bottom + 1))
+  return left, top, right - left, bottom - top + 1, b"".join(rows)
+
+
+# ── Packing and writing ─────────────────────────────────────────────────────────────────────────────────────────────
+
+
+@dataclass
+class Sheet:
+  width: int
+  height: int
+  rgba: bytearray
+  cells: list[dict]
+  frames: list[dict]
+
+
+def bake(sprite: Sprite) -> Sheet:
+  drawn = _drawn_layers(sprite)
+  images: list[tuple[int, int, bytes]] = []
+  image_index: dict[tuple[int, int, bytes], int] = {}
+  frames = []
+  for frame_index, frame in enumerate(sprite.frames):
+    trimmed = _trim(composite_frame(sprite, frame_index, drawn), sprite.width, sprite.height)
+    if trimmed is None:
+      frames.append({"cell": None, "offsetX": 0, "offsetY": 0, "durationMs": frame.duration_ms})
+      continue
+    left, top, w, h, pixels = trimmed
+    key = (w, h, pixels)
+    if key not in image_index:
+      image_index[key] = len(images)
+      images.append(key)
+    frames.append({"cell": image_index[key], "offsetX": left, "offsetY": top, "durationMs": frame.duration_ms})
+  if not images:
+    raise SpriteError("no frame has any opaque pixel")
+
+  # Shelf packing: tallest first, rows as wide as a square of the same area.
+  area = sum((w + SHEET_GAP_PIXELS) * (h + SHEET_GAP_PIXELS) for w, h, _ in images)
+  shelf_width = max(max(w for w, _, _ in images), math.ceil(math.sqrt(area)))
+  placed = [(0, 0)] * len(images)
+  x = y = shelf_height = 0
+  for i in sorted(range(len(images)), key=lambda i: (-images[i][1], -images[i][0])):
+    w, h, _ = images[i]
+    if x > 0 and x + w > shelf_width:
+      x, y, shelf_height = 0, y + shelf_height + SHEET_GAP_PIXELS, 0
+    placed[i] = (x, y)
+    x += w + SHEET_GAP_PIXELS
+    shelf_height = max(shelf_height, h)
+  width = max(px + images[i][0] for i, (px, _) in enumerate(placed))
+  height = max(py + images[i][1] for i, (_, py) in enumerate(placed))
+  if width > MAX_TEXTURE_PIXELS or height > MAX_TEXTURE_PIXELS:
+    raise SpriteError(f"the sheet would be {width}x{height}, over the {MAX_TEXTURE_PIXELS} px texture limit")
+
+  rgba = bytearray(width * height * 4)
+  cells = []
+  for (w, h, pixels), (px, py) in zip(images, placed):
+    for row in range(h):
+      start = ((py + row) * width + px) * 4
+      rgba[start:start + w * 4] = pixels[row * w * 4:(row + 1) * w * 4]
+    cells.append({"x": px, "y": py, "width": w, "height": h})
+  return Sheet(width, height, rgba, cells, frames)
+
+
+def write_dds(path: Path, width: int, height: int, rgba: bytearray) -> None:
+  """An uncompressed DXGI_FORMAT_B8G8R8A8_UNORM texture with one mip level, in the legacy DDS header."""
+  bgra = bytearray(rgba)
+  bgra[0::4] = rgba[2::4]
+  bgra[2::4] = rgba[0::4]
+  flags = 0x1 | 0x2 | 0x4 | 0x8 | 0x1000  # CAPS | HEIGHT | WIDTH | PITCH | PIXELFORMAT
+  header = (
+    b"DDS "
+    + struct.pack("<7I", 124, flags, height, width, width * 4, 0, 0)
+    + bytes(44)
+    + struct.pack("<8I", 32, 0x41, 0, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000)  # RGB | ALPHAPIXELS
+    + struct.pack("<5I", 0x1000, 0, 0, 0, 0)  # DDSCAPS_TEXTURE
+  )
+  path.write_bytes(header + bgra)
+
+
+def write_sidecar(path: Path, source: str, texture: str, sprite: Sprite, sheet: Sheet) -> None:
+  sidecar = {
+    "version": SIDECAR_VERSION,
+    "source": source,
+    "texture": texture,
+    "textureFormat": "B8G8R8A8_UNORM",
+    "textureWidth": sheet.width,
+    "textureHeight": sheet.height,
+    "canvasWidth": sprite.width,
+    "canvasHeight": sprite.height,
+    "cells": sheet.cells,
+    "frames": sheet.frames,
+    "tags": sprite.tags,
+    "slices": sprite.slices,
+  }
+  path.write_text(json.dumps(sidecar, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+# ── Command line ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+def discover(art: Path) -> list[Path]:
+  found = []
+  for path in sorted(art.rglob("*.aseprite")):
+    relative = PurePosixPath(path.relative_to(art).as_posix())
+    if not any(fnmatch.fnmatchcase(str(relative), pattern) for pattern in EXCLUDED):
+      found.append(path)
+  return found
+
+
+def main(argv: list[str] | None = None) -> int:
+  parser = argparse.ArgumentParser(description="Bake Aseprite sprites into DDS textures with JSON sidecars.")
+  parser.add_argument("files", nargs="*", type=Path,
+                      help="files to bake; default: every sprite under --art except the excluded guides and sheets")
+  parser.add_argument("--art", type=Path, default=DEFAULT_ART, help="the art folder (default: Art/)")
+  parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="the output folder (default: x64/Sprites/)")
+  parser.add_argument("--check", action="store_true", help="read and validate only; write nothing")
+  args = parser.parse_args(argv)
+
+  art = args.art.resolve()
+  files = [f.resolve() for f in args.files] or discover(art)
+  started = time.perf_counter()
+  failures = written_bytes = 0
+  for path in files:
+    try:
+      relative = PurePosixPath(path.relative_to(art).as_posix())
+    except ValueError:
+      relative = PurePosixPath(path.name)
+    try:
+      sprite = read_sprite(path)
+      sheet = bake(sprite)
+    except SpriteError as error:
+      failures += 1
+      print(f"{relative}: ERROR {error}", file=sys.stderr)
+      continue
+    line = f"{relative}: {len(sprite.frames)} frames, {len(sheet.cells)} cells, {sheet.width}x{sheet.height}"
+    if not args.check:
+      target = args.out / relative.parent
+      target.mkdir(parents=True, exist_ok=True)
+      dds = target / (path.stem + ".dds")
+      write_dds(dds, sheet.width, sheet.height, sheet.rgba)
+      write_sidecar(target / (path.stem + ".json"), str(relative), dds.name, sprite, sheet)
+      written_bytes += dds.stat().st_size
+    print(line)
+
+  seconds = time.perf_counter() - started
+  verb = "checked" if args.check else f"baked, {written_bytes / 1024:.0f} KiB of DDS written"
+  print(f"{len(files) - failures} of {len(files)} sprites {verb} in {seconds:.1f} s")
+  return 1 if failures else 0
+
+
+if __name__ == "__main__":
+  sys.exit(main())

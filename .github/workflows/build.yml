@@ -233,3 +233,23 @@ jobs:
       - name: Check formatting
         if: hashFiles('Build/CheckFormat.py') != ''
         run: python3 Build/CheckFormat.py --clang-format clang-format-18
+
+  sprites:
+    name: Sprite conventions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # Reads every sprite in Art/ the way the game's bake does, and fails on a file that breaks the
+    # art conventions in Design/Design.md: no BG layer, a blend mode or opacity, a semi-transparent
+    # pixel, a colour outside Apollo. --check writes nothing. Design/ADR/ADR-001-sprite-textures.md
+    # has the why. Standard library only, so there is nothing to install.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check the sprites bake
+        if: hashFiles('Tools/BakeSprites.py') != ''
+        run: python3 Tools/BakeSprites.py --check

@@ -6,7 +6,7 @@ This repository is **Interstellar Outpost**, a greenfield C++23 game and a hobby
 
 **What the owner has settled** is recorded in `Design/Design.md` and nowhere else. In one line: **it is a space game seen in isometric projection, and its art is pixel art.** That file lists what else has been decided and what is still open. A task that depends on something the file doesn't settle asks the owner instead of assuming.
 
-**There is no code yet.** This repository holds this file, the root configuration files, `.gitignore`, `.github/`, the owner's source art in `Art/` and the design in `Design/` — no solution, no projects, no source. Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean — trivially today, and by conformance from then on.
+**There is no game code yet.** This repository holds this file, the root configuration files, `.gitignore`, `.github/`, the owner's source art in `Art/`, the design in `Design/` and the sprite baker in `Tools/` — no solution, no projects, no C++ source. Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean — trivially today, and by conformance from then on.
 
 **The git history is older than the game.** Commits before this restart belong to a different, earlier game: the `Neuron` library, its renderer (first Direct3D 9, later ported to Direct3D 12), its tools and its assets. All of it was removed, and none of it is a source for this one. That includes the Direct3D 12 code, which predates every rule in this file and leans on `d3dx12.h`, which R14 excludes. Its code, its file formats and its decisions bind nothing here, and nothing is restored from it unless the owner asks for that specific thing.
 
@@ -15,7 +15,7 @@ This repository is **Interstellar Outpost**, a greenfield C++23 game and a hobby
 **What is authoritative, in order:**
 
 1. **This file** — conformance: naming, style, build settings, and how to work here.
-2. **`Design/ADR/`** — engineering decisions taken while building, one file per decision (§6). **There are none yet**; numbering starts at `ADR-001` in this repository and does not continue another's.
+2. **`Design/ADR/`** — engineering decisions taken while building, one file per decision (§6). The first is `ADR-001`, sprite textures; numbering started there in this repository and does not continue another's.
 3. **The surrounding code** — for anything neither of the above covers, match the file you are editing.
 
 The design document, [`Design/Design.md`](Design/Design.md), sits alongside rather than above: it says what is built and this file says how. Where it is silent there is no design authority. A task that needs a design answer asks the owner, and the answer is written into that file before the code is.
