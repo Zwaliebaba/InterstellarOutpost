@@ -22,7 +22,7 @@ public:
     }
   }
 
-  TEST_METHOD(OtherSizesAreCentredWithBars)
+  TEST_METHOD(OtherSizesAreCenteredWithBars)
   {
     const Engine::UpscaleLayout layout = Engine::ComputeUpscaleLayout(1366, 768);
     Assert::AreEqual(2, layout.scale);

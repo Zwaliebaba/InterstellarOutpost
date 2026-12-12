@@ -11,14 +11,13 @@
 # ── Status: CI gates this over the whole tree ──────────────────────────────────────────────
 #
 # `.github/workflows/build.yml` runs clang-tidy on the Windows job, after the build, over every
-# hand-written translation unit in the tree (AGENTS.md §6) -- from the moment Build/RunClangTidy.py
-# exists, which it does not yet, so the step is guarded until it does. It runs through clang's MSVC
-# driver (`--driver-mode=cl`) against the same switches the .vcxproj files set, because the
+# hand-written translation unit in the tree (AGENTS.md §6), through Build/RunClangTidy.py. It runs
+# through clang's MSVC driver (`--driver-mode=cl`) against the same switches the .vcxproj files
+# set -- read from them, per project, not restated here -- because the
 # alternative — GNU driver mode against the Windows SDK — disagrees with MSVC in both directions
 # and reports defects that are not there.
 #
-# This repository is GREENFIELD, and at the time of writing it holds no C++ at all. Nothing is
-# grandfathered, a whole-tree pass comes back clean, and a finding is therefore a defect rather
+# This repository is GREENFIELD. Nothing is grandfathered, a whole-tree pass comes back clean, and a finding is therefore a defect rather
 # than archaeology. That is a claim CI keeps true from the first translation unit onwards; it is
 # not a claim about how careful anyone was. When it breaks, fix the code — do not narrow the
 # filter.
@@ -26,12 +25,12 @@
 # Run it yourself, on the files you wrote, before you push. From a Developer PowerShell (the
 # INCLUDE variable is what makes the Windows SDK visible to clang):
 #
-#   clang-tidy --quiet <Project>/YourNewFile.cpp -- --driver-mode=cl /std:c++latest /EHsc `
-#     /DUNICODE /D_UNICODE /DWIN32_LEAN_AND_MEAN /DNOMINMAX /D_DEBUG /I <Project>
+#   python Build/RunClangTidy.py <Project>/YourNewFile.cpp
 #
-# UNICODE and _UNICODE are not optional in that command. Every project sets CharacterSet=Unicode,
-# so `IDC_ARROW` is `MAKEINTRESOURCEW`; without the defines clang-tidy reports a type error at
-# every `LoadCursorW` call that MSVC compiles without complaint.
+# `--list` prints the exact clang-tidy command for each file instead of running it. Do not write
+# that command by hand: it is easy to get subtly wrong. Leave out /DUNICODE and every LoadCursorW
+# call is a type error MSVC never reports; add /DNOMINMAX or /DWIN32_LEAN_AND_MEAN and you collide
+# with Engine/WindowsHeaders.h, which owns them (AGENTS.md §4).
 #
 # THE VERSION MATTERS, and the workflow PINS it -- `CLANG_TIDY_VERSION` in
 # .github/workflows/build.yml, installed from pip so that the same binary is available on any
@@ -52,7 +51,8 @@
 # Four rules of AGENTS.md §1 this file cannot express — R2's banned type affixes, R7's file naming
 # and .vcxproj/.filters registration, R11's standing spelling families, and §2's flat project
 # directories — are checked by Build/CheckProjectFiles.py, which runs in the same CI job that
-# builds, once somebody writes it (AGENTS.md §6). A check that exists somewhere is worth more
+# builds, before the build. It also checks that HeaderFilterRegex below names every project and no
+# project that is gone. A check that exists somewhere is worth more
 # than a rule everyone is asked to remember.
 #
 # readability-identifier-length is deliberately NOT enabled. Its defaults reject the domain

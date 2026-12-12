@@ -257,7 +257,7 @@ public:
 TEST_CLASS(CameraTests)
 {
 public:
-  TEST_METHOD(AtRestTheShipIsCentred)
+  TEST_METHOD(AtRestTheShipIsCentered)
   {
     Game::Camera camera;
     const Engine::PixelPoint anchor{0, 384};
