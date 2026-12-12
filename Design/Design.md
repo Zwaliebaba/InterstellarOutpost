@@ -32,6 +32,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 |---|---|---|
 | Isometric tile | 2:1, **32 × 16 pixels**. Station footprints snap to this grid. | 2026-12-12 |
 | Ship facings | **8 directions**, matching the existing ship art. Changed from 16 on the same day. | 2026-12-12 |
+| World axes | **+X runs down-right on screen** (the D7/SE heading) and **+Y down-left** (D1/SW). Tile (x, y) is drawn 16·(x − y) px right of and 8·(x + y) px below tile (0, 0). | 2026-12-12 |
 | Internal resolution | **640 × 360**, scaled by a whole number to the window (×3 at 1920 × 1080). Sprite sizes are judged at this resolution. | 2026-12-12 |
 
 ### Ships
@@ -64,6 +65,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | Opacity | **Fully opaque.** No semi-transparent layers, cels or pixels; a see-through look is baked into opaque Apollo colours. | 2026-12-12 |
 | Backdrop layer | The bottom layer is named **`BG`**, filled with `#090a14`, and is excluded on export. | 2026-12-12 |
 | Points | Marked with **Aseprite slices**, one per direction: `Pivot_D<n>` (the hull's centre, also where damage overlays sit), `Engine_D<n>` (where the glow meets the hull) and `Gun_D<n>` (the nose). A 1 × 1 slice; the game reads its position from the exported JSON. | 2026-12-12 |
+| Station footprint | Every station sprite in `Art/Orbitals` and `Art/Structures` has one slice **`Footprint_<a>x<b>`**: `a` tiles along +X, `b` along +Y. Its rectangle is the bounding box of the footprint's diamond, exactly 16·(a + b) × 8·(a + b) px and the same in every frame; the diamond's top corner is 16·b px in from its left edge. Placement and draw order are taken from it, and the bake fails a station without one. The first sizes: **1×1** for the small orbitals, **2×2** for Construction, PlasmaAccelerator, Shipyard1, Shipyard3, FOB, Fusionreactor, Mine and PowerPlant, **5×5** for PowerStation. A floating station's diamond sits under its middle with the bottom corner on the sprite's lowest pixel; a drawn ground plate sets it where there is one. A size changes by renaming and redrawing the slice. | 2026-12-12 |
 | Superseded ship art | Weapon and FTL frames drawn into ships, and `Spaceship-Cruiser-blur`, are **deleted**: the shared effects replace them. | 2026-12-12 |
 
 ---
@@ -79,4 +81,5 @@ These have come up and are not decided. Don't build on them until they move to �
 - **The eight faction ramps.** `Directional-Battleship` holds eight; each replaces grey steps `#202e37`–`#c7cfcc` and keeps `#151d28` and `#ebede9`. `Directional-Frigate`'s second colouring differs from the battleship's mauve ramp. At game size, grey and blue-grey are hard to tell apart, and so are terracotta and orange. Six of the eight ramps use colours from outside Apollo.
 - **Do aliens rotate?** Whether alien creatures use all 8 facings or move in some other way.
 - **States of non-ship units.** Stations and aliens: idle, damaged, destroyed, under construction. Ships are settled above.
+- **`Orbital-Aerostat`.** Its canvas is a sky with clouds, so it reads as an atmosphere station, not a space one. It has no footprint until it is decided whether and how it stays.
 - **Ships built on the map.** Whether ships appear under construction (as in `Orbital-Shipyard3`).
