@@ -168,10 +168,10 @@ int Run(HINSTANCE _instance)
     {
       static_cast<void>(client.SendCommand(Game::CommandFromKeys(SampleKeys(keyboard))));
       server.Tick();
-      Game::ServerMessage message;
-      while (client.Receive(message))
+      Game::WorldSnapshot snapshot;
+      while (client.Receive(snapshot))
       {
-        std::visit([&scene](const auto& _snapshot) { scene.ApplySnapshot(_snapshot); }, message);
+        scene.ApplySnapshot(snapshot);
       }
     }
     if (!client.IsConnected())

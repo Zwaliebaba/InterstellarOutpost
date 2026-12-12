@@ -80,11 +80,13 @@
   <ItemGroup>
     <ClInclude Include="FlightServer.h" />
     <ClInclude Include="LaserShots.h" />
+    <ClInclude Include="SensorRange.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="FlightServer.cpp" />
     <ClCompile Include="LaserShots.cpp" />
+    <ClCompile Include="SensorRange.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>

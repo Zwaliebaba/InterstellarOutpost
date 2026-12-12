@@ -20,6 +20,9 @@
     <ClCompile Include="LaserShotsTests.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="SensorRangeTests.cpp">
+      <Filter>Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>Build</Filter>
     </ClCompile>

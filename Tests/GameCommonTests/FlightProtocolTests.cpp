@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "FlightProtocol.h"
+#include "FlightTuning.h"
 
 #include <bit>
 
@@ -8,6 +9,53 @@ using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace GameCommonTests
 {
+
+namespace
+{
+
+void AssertSameBits(float _expected, float _actual)
+{
+  Assert::AreEqual(std::bit_cast<std::uint32_t>(_expected), std::bit_cast<std::uint32_t>(_actual));
+}
+
+void AssertSameBits(Neuron::WorldVector _expected, Neuron::WorldVector _actual)
+{
+  AssertSameBits(_expected.x, _actual.x);
+  AssertSameBits(_expected.y, _actual.y);
+}
+
+/// A snapshot with one of everything, every field set to something other than its default.
+Game::WorldSnapshot FullSnapshot()
+{
+  Game::WorldSnapshot snapshot;
+  snapshot.tick = 123456u;
+  snapshot.lastAppliedSequence = 0xFFFFFFF0u;
+  snapshot.ownShipId = 7u;
+  snapshot.ownShip = {{23.7f, -0.1f}, {-4.0f, 1.0e-7f}, Neuron::Direction::D8, 3.25f, 12.5f};
+
+  Game::SensedShip ship;
+  ship.id = 7u;
+  ship.faction = Game::ENEMY_FACTION;
+  ship.shipClass = Game::ShipClass::Destroyer;
+  ship.hullPercent = 33;
+  ship.shieldPercent = 0;
+  ship.positionWorld = {-100.5f, 2000.25f};
+  ship.velocityTilesPerSecond = {0.5f, -0.25f};
+  ship.facing = Neuron::Direction::D16;
+  ship.thrusting = true;
+  snapshot.ships = {ship, Game::SensedShip{}};
+
+  snapshot.shotsFired = {{123455u, 0xFFFFFFFFu, 7u, 99u, {3.5f, 4.25f}, Neuron::Direction::D2}};
+  snapshot.shotsEnded = {{123456u, 41u, {26.9f, 21.0f}, Game::ShotEndReason::Station},
+                         {123450u, 40u, {-1.0f, 47.9f}, Game::ShotEndReason::Expired}};
+  return snapshot;
+}
+
+/// Where the count of sensed ships starts: kind, tick, sequence, own id, then the own ship's position, velocity, facing,
+/// speed and turn timer.
+constexpr std::size_t SHIP_COUNT_OFFSET = 1 + 4 + 4 + 4 + 8 + 8 + 1 + 4 + 4;
+
+} // namespace
 
 TEST_CLASS(FlightProtocolTests)
 {
@@ -20,9 +68,10 @@ public:
       {
         for (const bool fire : {false, true})
         {
-          const Game::ShipCommand sent{throttle, turn, fire};
-          Game::ShipCommand received{Game::ThrottleInput::Lower, Game::TurnInput::Right, !fire};
+          const Game::ShipCommand sent{0xABCDEF01u, throttle, turn, fire};
+          Game::ShipCommand received{0u, Game::ThrottleInput::Lower, Game::TurnInput::Right, !fire};
           Assert::IsTrue(Game::Decode(Game::Encode(sent), received));
+          Assert::AreEqual(sent.sequence, received.sequence);
           Assert::IsTrue(received.throttle == sent.throttle);
           Assert::IsTrue(received.turn == sent.turn);
           Assert::AreEqual(sent.fire, received.fire);
@@ -31,89 +80,135 @@ public:
     }
   }
 
-  TEST_METHOD(SnapshotsRoundTripExactly)
+  TEST_METHOD(WorldSnapshotsRoundTripExactly)
   {
-    Game::ShipSnapshot sent;
-    sent.tick = 123456u;
-    sent.positionWorld = {23.7f, -0.1f};
-    sent.velocityTilesPerSecond = {-4.0f, 1.0e-7f};
-    sent.facing = Neuron::Direction::D8;
-    sent.thrusting = true;
-    sent.fired = true;
-    Game::ShipSnapshot received;
+    const Game::WorldSnapshot sent = FullSnapshot();
+    Game::WorldSnapshot received;
     Assert::IsTrue(Game::Decode(Game::Encode(sent), received));
-    Assert::AreEqual(sent.tick, received.tick);
-    Assert::AreEqual(std::bit_cast<std::uint32_t>(sent.positionWorld.x), std::bit_cast<std::uint32_t>(received.positionWorld.x));
-    Assert::AreEqual(std::bit_cast<std::uint32_t>(sent.positionWorld.y), std::bit_cast<std::uint32_t>(received.positionWorld.y));
-    Assert::AreEqual(std::bit_cast<std::uint32_t>(sent.velocityTilesPerSecond.x),
-                     std::bit_cast<std::uint32_t>(received.velocityTilesPerSecond.x));
-    Assert::AreEqual(std::bit_cast<std::uint32_t>(sent.velocityTilesPerSecond.y),
-                     std::bit_cast<std::uint32_t>(received.velocityTilesPerSecond.y));
-    Assert::IsTrue(received.facing == sent.facing);
-    Assert::IsTrue(received.thrusting);
-    Assert::IsTrue(received.fired);
-  }
 
-  TEST_METHOD(ShotSnapshotsRoundTrip)
-  {
-    Game::ShotSnapshot sent;
-    sent.tick = 77u;
-    sent.shots = {{1u, {3.5f, 4.25f}, Neuron::Direction::D2}, {0xFFFFFFFFu, {-1.0f, 47.9f}, Neuron::Direction::D8}};
-    sent.hitsWorld = {{26.9f, 21.0f}};
-    Game::ShotSnapshot received;
-    Assert::IsTrue(Game::Decode(Game::Encode(sent), received));
     Assert::AreEqual(sent.tick, received.tick);
-    Assert::AreEqual(sent.shots.size(), received.shots.size());
-    for (std::size_t index = 0; index < sent.shots.size(); ++index)
+    Assert::AreEqual(sent.lastAppliedSequence, received.lastAppliedSequence);
+    Assert::AreEqual(sent.ownShipId, received.ownShipId);
+    AssertSameBits(sent.ownShip.positionWorld, received.ownShip.positionWorld);
+    AssertSameBits(sent.ownShip.velocityTilesPerSecond, received.ownShip.velocityTilesPerSecond);
+    Assert::IsTrue(sent.ownShip.facing == received.ownShip.facing);
+    AssertSameBits(sent.ownShip.speedTilesPerSecond, received.ownShip.speedTilesPerSecond);
+    AssertSameBits(sent.ownShip.turnCooldownMs, received.ownShip.turnCooldownMs);
+
+    Assert::AreEqual(sent.ships.size(), received.ships.size());
+    for (std::size_t index = 0; index < sent.ships.size(); ++index)
     {
-      Assert::AreEqual(sent.shots[index].id, received.shots[index].id);
-      Assert::AreEqual(sent.shots[index].positionWorld.x, received.shots[index].positionWorld.x);
-      Assert::AreEqual(sent.shots[index].positionWorld.y, received.shots[index].positionWorld.y);
-      Assert::IsTrue(sent.shots[index].heading == received.shots[index].heading);
+      const Game::SensedShip& expected = sent.ships[index];
+      const Game::SensedShip& actual = received.ships[index];
+      Assert::AreEqual(expected.id, actual.id);
+      Assert::AreEqual(expected.faction, actual.faction);
+      Assert::IsTrue(expected.shipClass == actual.shipClass);
+      Assert::AreEqual(expected.hullPercent, actual.hullPercent);
+      Assert::AreEqual(expected.shieldPercent, actual.shieldPercent);
+      AssertSameBits(expected.positionWorld, actual.positionWorld);
+      AssertSameBits(expected.velocityTilesPerSecond, actual.velocityTilesPerSecond);
+      Assert::IsTrue(expected.facing == actual.facing);
+      Assert::AreEqual(expected.thrusting, actual.thrusting);
     }
-    Assert::AreEqual(std::size_t{1}, received.hitsWorld.size());
-    Assert::AreEqual(26.9f, received.hitsWorld[0].x);
 
-    Game::ShotSnapshot empty;
-    Assert::IsTrue(Game::Decode(Game::Encode(Game::ShotSnapshot{}), empty));
-    Assert::IsTrue(empty.shots.empty() && empty.hitsWorld.empty());
+    Assert::AreEqual(std::size_t{1}, received.shotsFired.size());
+    const Game::ShotFired& fired = received.shotsFired[0];
+    Assert::AreEqual(sent.shotsFired[0].tick, fired.tick);
+    Assert::AreEqual(sent.shotsFired[0].shotId, fired.shotId);
+    Assert::AreEqual(sent.shotsFired[0].shooterId, fired.shooterId);
+    Assert::AreEqual(sent.shotsFired[0].shooterSequence, fired.shooterSequence);
+    AssertSameBits(sent.shotsFired[0].originWorld, fired.originWorld);
+    Assert::IsTrue(sent.shotsFired[0].heading == fired.heading);
+
+    Assert::AreEqual(std::size_t{2}, received.shotsEnded.size());
+    for (std::size_t index = 0; index < sent.shotsEnded.size(); ++index)
+    {
+      Assert::AreEqual(sent.shotsEnded[index].tick, received.shotsEnded[index].tick);
+      Assert::AreEqual(sent.shotsEnded[index].shotId, received.shotsEnded[index].shotId);
+      AssertSameBits(sent.shotsEnded[index].positionWorld, received.shotsEnded[index].positionWorld);
+      Assert::IsTrue(sent.shotsEnded[index].reason == received.shotsEnded[index].reason);
+    }
   }
 
-  TEST_METHOD(AShotCountThatCannotBeThereIsRejected)
+  TEST_METHOD(AnEmptySnapshotRoundTrips)
   {
-    // A forged count of four billion shots in a nine-byte message: rejected before anything is reserved for them.
-    std::vector<std::byte> bytes = Game::Encode(Game::ShotSnapshot{});
-    for (std::size_t offset = 5; offset < 9; ++offset)
+    Game::WorldSnapshot received = FullSnapshot();
+    Assert::IsTrue(Game::Decode(Game::Encode(Game::WorldSnapshot{}), received));
+    Assert::IsTrue(received.ships.empty() && received.shotsFired.empty() && received.shotsEnded.empty());
+    Assert::AreEqual(0u, received.tick);
+  }
+
+  TEST_METHOD(EveryRecordHasTheSizeTheDecoderExpects)
+  {
+    // Each record added to an empty snapshot grows it by exactly its stated size: 26, 25 and 17 bytes.
+    const std::size_t empty = Game::Encode(Game::WorldSnapshot{}).size();
+    Game::WorldSnapshot snapshot;
+    snapshot.ships.push_back({});
+    Assert::AreEqual(empty + 26, Game::Encode(snapshot).size());
+    snapshot.shotsFired.push_back({});
+    Assert::AreEqual(empty + 26 + 25, Game::Encode(snapshot).size());
+    snapshot.shotsEnded.push_back({});
+    Assert::AreEqual(empty + 26 + 25 + 17, Game::Encode(snapshot).size());
+  }
+
+  TEST_METHOD(ACountThatCannotBeThereIsRejected)
+  {
+    // A forged count of four billion ships in a short message: rejected before anything is reserved for them.
+    std::vector<std::byte> bytes = Game::Encode(Game::WorldSnapshot{});
+    for (std::size_t offset = SHIP_COUNT_OFFSET; offset < SHIP_COUNT_OFFSET + 4; ++offset)
     {
       bytes[offset] = std::byte{0xFF};
     }
-    Game::ShotSnapshot snapshot;
+    Game::WorldSnapshot snapshot;
     Assert::IsFalse(Game::Decode(bytes, snapshot));
+  }
 
-    // A shot with no heading.
-    Game::ShotSnapshot one;
-    one.shots.push_back({1u, {}, Neuron::Direction::D1});
-    bytes = Game::Encode(one);
-    bytes[1 + 4 + 4 + 4 + 8] = std::byte{0}; // kind, tick, count, id, position, then the heading
-    Assert::IsFalse(Game::Decode(bytes, snapshot));
+  TEST_METHOD(MalformedSnapshotsAreRejected)
+  {
+    const std::vector<std::byte> whole = Game::Encode(FullSnapshot());
+    Game::WorldSnapshot snapshot;
+    Assert::IsTrue(Game::Decode(whole, snapshot));
+
+    const auto rejectedWith = [&whole](std::size_t _offset, std::uint8_t _value)
+    {
+      std::vector<std::byte> bytes = whole;
+      bytes.at(_offset) = std::byte{_value};
+      Game::WorldSnapshot decoded;
+      return !Game::Decode(bytes, decoded);
+    };
+    const std::size_t ownFacing = 1 + 4 + 4 + 4 + 8 + 8;
+    const std::size_t firstShip = SHIP_COUNT_OFFSET + 4;
+    Assert::IsTrue(rejectedWith(ownFacing, 0));        // the own ship facing nowhere
+    Assert::IsTrue(rejectedWith(ownFacing, 17));       // or past the sixteenth direction
+    Assert::IsTrue(rejectedWith(firstShip + 5, 2));    // a third ship class
+    Assert::IsTrue(rejectedWith(firstShip + 6, 101));  // hull over 100 %
+    Assert::IsTrue(rejectedWith(firstShip + 7, 255));  // shield over 100 %
+    Assert::IsTrue(rejectedWith(firstShip + 24, 0));   // a sensed ship facing nowhere
+    Assert::IsTrue(rejectedWith(firstShip + 25, 2));   // thrusting that is not a bool
+    Assert::IsTrue(rejectedWith(whole.size() - 1, 2)); // a third reason for a shot to end
+
+    std::vector<std::byte> shorter(whole.begin(), whole.end() - 1);
+    Assert::IsFalse(Game::Decode(shorter, snapshot));
+    std::vector<std::byte> longer = whole;
+    longer.push_back(std::byte{0});
+    Assert::IsFalse(Game::Decode(longer, snapshot));
   }
 
   TEST_METHOD(KindsAreReadFromTheFirstByte)
   {
     Assert::IsTrue(Game::KindOf(Game::Encode(Game::ShipCommand{})) == Game::MessageKind::ShipCommand);
-    Assert::IsTrue(Game::KindOf(Game::Encode(Game::ShipSnapshot{})) == Game::MessageKind::ShipSnapshot);
-    Assert::IsTrue(Game::KindOf(Game::Encode(Game::ShotSnapshot{})) == Game::MessageKind::ShotSnapshot);
+    Assert::IsTrue(Game::KindOf(Game::Encode(Game::WorldSnapshot{})) == Game::MessageKind::WorldSnapshot);
     Assert::IsFalse(Game::KindOf(std::vector<std::byte>{}).has_value());
     Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{0}}).has_value());
-    Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{4}}).has_value());
+    Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{3}}).has_value());
   }
 
   TEST_METHOD(AMessageOfTheWrongKindIsRejected)
   {
-    Game::ShipSnapshot snapshot;
+    Game::WorldSnapshot snapshot;
     Assert::IsFalse(Game::Decode(Game::Encode(Game::ShipCommand{}), snapshot));
     Game::ShipCommand command;
-    Assert::IsFalse(Game::Decode(Game::Encode(Game::ShipSnapshot{}), command));
+    Assert::IsFalse(Game::Decode(Game::Encode(Game::WorldSnapshot{}), command));
   }
 
   TEST_METHOD(MalformedCommandsAreRejected)
@@ -124,20 +219,36 @@ public:
     const std::byte zero{0};
     const std::byte one{1};
     const std::byte three{3};
-    Assert::IsFalse(Game::Decode(std::vector<std::byte>{kind, zero, zero}, command));          // short
-    Assert::IsFalse(Game::Decode(std::vector<std::byte>{kind, three, zero, zero}, command));   // no throttle 3
-    Assert::IsFalse(Game::Decode(std::vector<std::byte>{kind, zero, three, zero}, command));   // no turn 3
-    Assert::IsFalse(Game::Decode(std::vector<std::byte>{kind, zero, zero, three}, command));   // not a bool
-    Assert::IsFalse(Game::Decode(std::vector<std::byte>{kind, one, one, one, zero}, command)); // left over
-    Assert::IsTrue(Game::Decode(std::vector<std::byte>{kind, one, one, one}, command));        // and the whole one is fine
+    // Every command is the kind, a four-byte sequence, throttle, turn and fire.
+    const auto commandBytes = [](std::byte _throttle, std::byte _turn, std::byte _fire)
+    {
+      const std::byte commandKind{static_cast<std::uint8_t>(Game::MessageKind::ShipCommand)};
+      const std::byte sequenceByte{0};
+      return std::vector<std::byte>{commandKind, sequenceByte, sequenceByte, sequenceByte, sequenceByte, _throttle, _turn, _fire};
+    };
+    Assert::IsFalse(Game::Decode(std::vector<std::byte>{kind, zero, zero, zero, zero, zero, zero}, command)); // short
+    Assert::IsFalse(Game::Decode(commandBytes(three, zero, zero), command));                                  // no throttle 3
+    Assert::IsFalse(Game::Decode(commandBytes(zero, three, zero), command));                                  // no turn 3
+    Assert::IsFalse(Game::Decode(commandBytes(zero, zero, three), command));                                  // not a bool
+    std::vector<std::byte> leftOver = commandBytes(one, one, one);
+    leftOver.push_back(zero);
+    Assert::IsFalse(Game::Decode(leftOver, command));
+    Assert::IsTrue(Game::Decode(commandBytes(one, one, one), command)); // and the whole one is fine
   }
 
-  TEST_METHOD(ASnapshotMustFaceSomewhere)
+  TEST_METHOD(AShotFliesStraightFromItsOrigin)
   {
-    std::vector<std::byte> bytes = Game::Encode(Game::ShipSnapshot{});
-    bytes[bytes.size() - 3] = std::byte{0}; // the facing byte, just before the thrusting and fired flags
-    Game::ShipSnapshot snapshot;
-    Assert::IsFalse(Game::Decode(bytes, snapshot));
+    const Game::ShotFired shot{10u, 1u, 2u, 3u, {5.0f, 6.0f}, Neuron::Direction::D13};
+    const float tickFlightTiles = Game::LASER_SPEED_TILES_PER_SECOND * Game::TICK_SECONDS;
+    const Neuron::WorldVector along = Neuron::DirectionVector(Neuron::Direction::D13);
+    const Neuron::WorldVector atGun = Game::ShotPositionWorld(shot, 0.0f);
+    Assert::AreEqual(5.0f, atGun.x);
+    Assert::AreEqual(6.0f, atGun.y);
+    const Neuron::WorldVector later = Game::ShotPositionWorld(shot, 2.5f);
+    Assert::AreEqual(5.0f + along.x * tickFlightTiles * 2.5f, later.x, 1.0e-5f);
+    Assert::AreEqual(6.0f + along.y * tickFlightTiles * 2.5f, later.y, 1.0e-5f);
+    const Neuron::WorldVector early = Game::ShotPositionWorld(shot, -1.0f); // before it was fired: still at the gun
+    Assert::AreEqual(5.0f, early.x);
   }
 };
 

@@ -4,6 +4,7 @@
 
 #include "ByteReader.h"
 #include "ByteWriter.h"
+#include "FlightTuning.h"
 
 namespace Game
 {
@@ -44,9 +45,13 @@ template <typename T> [[nodiscard]] bool ReadEnum(Neuron::ByteReader& _reader, s
 
 constexpr std::uint8_t THROTTLE_INPUT_COUNT = 3;
 constexpr std::uint8_t TURN_INPUT_COUNT = 3;
+constexpr std::uint8_t SHIP_CLASS_COUNT = 2;
+constexpr std::uint8_t SHOT_END_REASON_COUNT = 2;
+constexpr std::uint8_t MAX_PERCENT = 100;
 
-constexpr std::size_t SHOT_BYTES = 13; // id, position, heading
-constexpr std::size_t HIT_BYTES = 8;   // position
+constexpr std::size_t SHIP_BYTES = 26;       // id, faction, class, hull, shield, position, velocity, facing, thrusting
+constexpr std::size_t SHOT_FIRED_BYTES = 25; // tick, shot, shooter, sequence, origin, heading
+constexpr std::size_t SHOT_ENDED_BYTES = 17; // tick, shot, position, reason
 
 /// A record count, read only if that many records of _recordBytes could follow.
 [[nodiscard]] bool ReadCount(Neuron::ByteReader& _reader, std::size_t _recordBytes, std::uint32_t& _outCount) noexcept
@@ -57,6 +62,29 @@ constexpr std::size_t HIT_BYTES = 8;   // position
     return false;
   }
   _outCount = count;
+  return true;
+}
+
+[[nodiscard]] bool ReadPercent(Neuron::ByteReader& _reader, std::uint8_t& _outPercent) noexcept
+{
+  std::uint8_t percent = 0;
+  if (!_reader.ReadUint8(percent) || percent > MAX_PERCENT)
+  {
+    return false;
+  }
+  _outPercent = percent;
+  return true;
+}
+
+/// A direction that must be one: a ship always faces somewhere and a shot always flies somewhere.
+[[nodiscard]] bool ReadFacing(Neuron::ByteReader& _reader, Neuron::Direction& _outDirection) noexcept
+{
+  std::optional<Neuron::Direction> direction;
+  if (!ReadDirection(_reader, direction) || !direction.has_value())
+  {
+    return false;
+  }
+  _outDirection = *direction;
   return true;
 }
 
@@ -76,47 +104,109 @@ void WriteVector(Neuron::ByteWriter& _writer, Neuron::WorldVector _vector)
   return _reader.ReadFloat(_outVector.x) && _reader.ReadFloat(_outVector.y);
 }
 
+[[nodiscard]] bool ReadShip(Neuron::ByteReader& _reader, SensedShip& _outShip) noexcept
+{
+  return _reader.ReadUint32(_outShip.id) && _reader.ReadUint8(_outShip.faction) &&
+         ReadEnum(_reader, SHIP_CLASS_COUNT, _outShip.shipClass) && ReadPercent(_reader, _outShip.hullPercent) &&
+         ReadPercent(_reader, _outShip.shieldPercent) && ReadVector(_reader, _outShip.positionWorld) &&
+         ReadVector(_reader, _outShip.velocityTilesPerSecond) && ReadFacing(_reader, _outShip.facing) &&
+         _reader.ReadBool(_outShip.thrusting);
+}
+
+[[nodiscard]] bool ReadShotFired(Neuron::ByteReader& _reader, ShotFired& _outShot) noexcept
+{
+  return _reader.ReadUint32(_outShot.tick) && _reader.ReadUint32(_outShot.shotId) && _reader.ReadUint32(_outShot.shooterId) &&
+         _reader.ReadUint32(_outShot.shooterSequence) && ReadVector(_reader, _outShot.originWorld) && ReadFacing(_reader, _outShot.heading);
+}
+
+[[nodiscard]] bool ReadShotEnded(Neuron::ByteReader& _reader, ShotEnded& _outShot) noexcept
+{
+  return _reader.ReadUint32(_outShot.tick) && _reader.ReadUint32(_outShot.shotId) && ReadVector(_reader, _outShot.positionWorld) &&
+         ReadEnum(_reader, SHOT_END_REASON_COUNT, _outShot.reason);
+}
+
+/// Reads a count and then that many records into _outRecords.
+template <typename T, typename Fn>
+[[nodiscard]] bool ReadRecords(Neuron::ByteReader& _reader, std::size_t _recordBytes, std::vector<T>& _outRecords, Fn _readRecord)
+{
+  std::uint32_t count = 0;
+  if (!ReadCount(_reader, _recordBytes, count))
+  {
+    return false;
+  }
+  _outRecords.resize(count);
+  for (T& record : _outRecords)
+  {
+    if (!_readRecord(_reader, record))
+    {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
+
+Neuron::WorldVector ShotPositionWorld(const ShotFired& _shot, float _ticksInFlight) noexcept
+{
+  const float flownTiles = LASER_SPEED_TILES_PER_SECOND * TICK_SECONDS * std::max(0.0f, _ticksInFlight);
+  return _shot.originWorld + Neuron::DirectionVector(_shot.heading) * flownTiles;
+}
 
 std::vector<std::byte> Encode(const ShipCommand& _command)
 {
   Neuron::ByteWriter writer;
   writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::ShipCommand));
+  writer.WriteUint32(_command.sequence);
   writer.WriteUint8(static_cast<std::uint8_t>(_command.throttle));
   writer.WriteUint8(static_cast<std::uint8_t>(_command.turn));
   writer.WriteBool(_command.fire);
   return writer.TakeBytes();
 }
 
-std::vector<std::byte> Encode(const ShipSnapshot& _snapshot)
+std::vector<std::byte> Encode(const WorldSnapshot& _snapshot)
 {
   Neuron::ByteWriter writer;
-  writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::ShipSnapshot));
+  writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::WorldSnapshot));
   writer.WriteUint32(_snapshot.tick);
-  WriteVector(writer, _snapshot.positionWorld);
-  WriteVector(writer, _snapshot.velocityTilesPerSecond);
-  WriteDirection(writer, _snapshot.facing);
-  writer.WriteBool(_snapshot.thrusting);
-  writer.WriteBool(_snapshot.fired);
-  return writer.TakeBytes();
-}
+  writer.WriteUint32(_snapshot.lastAppliedSequence);
+  writer.WriteUint32(_snapshot.ownShipId);
+  WriteVector(writer, _snapshot.ownShip.positionWorld);
+  WriteVector(writer, _snapshot.ownShip.velocityTilesPerSecond);
+  WriteDirection(writer, _snapshot.ownShip.facing);
+  writer.WriteFloat(_snapshot.ownShip.speedTilesPerSecond);
+  writer.WriteFloat(_snapshot.ownShip.turnCooldownMs);
 
-std::vector<std::byte> Encode(const ShotSnapshot& _snapshot)
-{
-  Neuron::ByteWriter writer;
-  writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::ShotSnapshot));
-  writer.WriteUint32(_snapshot.tick);
-  writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.shots.size()));
-  for (const ShotState& shot : _snapshot.shots)
+  writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.ships.size()));
+  for (const SensedShip& ship : _snapshot.ships)
   {
-    writer.WriteUint32(shot.id);
-    WriteVector(writer, shot.positionWorld);
+    writer.WriteUint32(ship.id);
+    writer.WriteUint8(ship.faction);
+    writer.WriteUint8(static_cast<std::uint8_t>(ship.shipClass));
+    writer.WriteUint8(ship.hullPercent);
+    writer.WriteUint8(ship.shieldPercent);
+    WriteVector(writer, ship.positionWorld);
+    WriteVector(writer, ship.velocityTilesPerSecond);
+    WriteDirection(writer, ship.facing);
+    writer.WriteBool(ship.thrusting);
+  }
+  writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.shotsFired.size()));
+  for (const ShotFired& shot : _snapshot.shotsFired)
+  {
+    writer.WriteUint32(shot.tick);
+    writer.WriteUint32(shot.shotId);
+    writer.WriteUint32(shot.shooterId);
+    writer.WriteUint32(shot.shooterSequence);
+    WriteVector(writer, shot.originWorld);
     WriteDirection(writer, shot.heading);
   }
-  writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.hitsWorld.size()));
-  for (const Neuron::WorldVector& hit : _snapshot.hitsWorld)
+  writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.shotsEnded.size()));
+  for (const ShotEnded& shot : _snapshot.shotsEnded)
   {
-    WriteVector(writer, hit);
+    writer.WriteUint32(shot.tick);
+    writer.WriteUint32(shot.shotId);
+    WriteVector(writer, shot.positionWorld);
+    writer.WriteUint8(static_cast<std::uint8_t>(shot.reason));
   }
   return writer.TakeBytes();
 }
@@ -128,7 +218,7 @@ std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept
     return std::nullopt;
   }
   const auto kind = static_cast<std::uint8_t>(_message.front());
-  if (kind < static_cast<std::uint8_t>(MessageKind::ShipCommand) || kind > static_cast<std::uint8_t>(MessageKind::ShotSnapshot))
+  if (kind < static_cast<std::uint8_t>(MessageKind::ShipCommand) || kind > static_cast<std::uint8_t>(MessageKind::WorldSnapshot))
   {
     return std::nullopt;
   }
@@ -139,8 +229,9 @@ bool Decode(std::span<const std::byte> _message, ShipCommand& _outCommand) noexc
 {
   Neuron::ByteReader reader(_message);
   ShipCommand command;
-  if (!ReadKind(reader, MessageKind::ShipCommand) || !ReadEnum(reader, THROTTLE_INPUT_COUNT, command.throttle) ||
-      !ReadEnum(reader, TURN_INPUT_COUNT, command.turn) || !reader.ReadBool(command.fire) || !reader.IsComplete())
+  if (!ReadKind(reader, MessageKind::ShipCommand) || !reader.ReadUint32(command.sequence) ||
+      !ReadEnum(reader, THROTTLE_INPUT_COUNT, command.throttle) || !ReadEnum(reader, TURN_INPUT_COUNT, command.turn) ||
+      !reader.ReadBool(command.fire) || !reader.IsComplete())
   {
     return false;
   }
@@ -148,55 +239,18 @@ bool Decode(std::span<const std::byte> _message, ShipCommand& _outCommand) noexc
   return true;
 }
 
-bool Decode(std::span<const std::byte> _message, ShipSnapshot& _outSnapshot) noexcept
+bool Decode(std::span<const std::byte> _message, WorldSnapshot& _outSnapshot)
 {
   Neuron::ByteReader reader(_message);
-  ShipSnapshot snapshot;
-  std::optional<Neuron::Direction> facing;
-  if (!ReadKind(reader, MessageKind::ShipSnapshot) || !reader.ReadUint32(snapshot.tick) || !ReadVector(reader, snapshot.positionWorld) ||
-      !ReadVector(reader, snapshot.velocityTilesPerSecond) || !ReadDirection(reader, facing) || !facing.has_value() ||
-      !reader.ReadBool(snapshot.thrusting) || !reader.ReadBool(snapshot.fired) || !reader.IsComplete())
-  {
-    return false;
-  }
-  snapshot.facing = *facing;
-  _outSnapshot = snapshot;
-  return true;
-}
-
-bool Decode(std::span<const std::byte> _message, ShotSnapshot& _outSnapshot)
-{
-  Neuron::ByteReader reader(_message);
-  ShotSnapshot snapshot;
-  std::uint32_t shotCount = 0;
-  if (!ReadKind(reader, MessageKind::ShotSnapshot) || !reader.ReadUint32(snapshot.tick) || !ReadCount(reader, SHOT_BYTES, shotCount))
-  {
-    return false;
-  }
-  snapshot.shots.resize(shotCount);
-  for (ShotState& shot : snapshot.shots)
-  {
-    std::optional<Neuron::Direction> heading;
-    if (!reader.ReadUint32(shot.id) || !ReadVector(reader, shot.positionWorld) || !ReadDirection(reader, heading) || !heading.has_value())
-    {
-      return false;
-    }
-    shot.heading = *heading;
-  }
-  std::uint32_t hitCount = 0;
-  if (!ReadCount(reader, HIT_BYTES, hitCount))
-  {
-    return false;
-  }
-  snapshot.hitsWorld.resize(hitCount);
-  for (Neuron::WorldVector& hit : snapshot.hitsWorld)
-  {
-    if (!ReadVector(reader, hit))
-    {
-      return false;
-    }
-  }
-  if (!reader.IsComplete())
+  WorldSnapshot snapshot;
+  ShipFlightState& own = snapshot.ownShip;
+  if (!ReadKind(reader, MessageKind::WorldSnapshot) || !reader.ReadUint32(snapshot.tick) ||
+      !reader.ReadUint32(snapshot.lastAppliedSequence) || !reader.ReadUint32(snapshot.ownShipId) ||
+      !ReadVector(reader, own.positionWorld) || !ReadVector(reader, own.velocityTilesPerSecond) || !ReadFacing(reader, own.facing) ||
+      !reader.ReadFloat(own.speedTilesPerSecond) || !reader.ReadFloat(own.turnCooldownMs) ||
+      !ReadRecords(reader, SHIP_BYTES, snapshot.ships, ReadShip) ||
+      !ReadRecords(reader, SHOT_FIRED_BYTES, snapshot.shotsFired, ReadShotFired) ||
+      !ReadRecords(reader, SHOT_ENDED_BYTES, snapshot.shotsEnded, ReadShotEnded) || !reader.IsComplete())
   {
     return false;
   }
