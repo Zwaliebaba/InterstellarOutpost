@@ -149,7 +149,10 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
 
 void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot)
 {
-  m_previousShipPositionWorld = m_ship.positionWorld;
+  // A ship that has just been lost or has just arrived jumps rather than glides: there is nothing to draw in between.
+  const bool present = _snapshot.ownShipId != 0;
+  m_previousShipPositionWorld = present == m_ownShipPresent ? m_ship.positionWorld : _snapshot.ownShip.positionWorld;
+  m_ownShipPresent = present;
   m_ship = _snapshot.ownShip;
   m_latestTick = _snapshot.tick;
 
@@ -204,7 +207,8 @@ void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot)
   for (const ShotEnded& ended : _snapshot.shotsEnded)
   {
     std::erase_if(m_shots, [&ended](const ShotFired& _shot) { return _shot.shotId == ended.shotId; });
-    if (ended.reason == ShotEndReason::Station)
+    // Until the shield and damage effects arrive, a strike on a ship shows the same hit as one on a station.
+    if (ended.reason != ShotEndReason::Expired)
     {
       m_hits.push_back({ended.positionWorld, m_renderClockMs, HIT_DRAW_IDS | (m_nextHitDrawId++ & DRAW_ID_MASK)});
     }
@@ -290,7 +294,11 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
     }
   };
 
-  addShip(m_shipAsset, m_shipAnimation, m_ship.facing, shipWorld, m_muzzleStartMs, SHIP_DRAW_ID);
+  // While the own ship is lost the view stays where it went, and there is nothing of it to draw.
+  if (m_ownShipPresent)
+  {
+    addShip(m_shipAsset, m_shipAnimation, m_ship.facing, shipWorld, m_muzzleStartMs, SHIP_DRAW_ID);
+  }
 
   // The other ships, each between its last two snapshots as the own ship is.
   for (OtherShip& other : m_others)

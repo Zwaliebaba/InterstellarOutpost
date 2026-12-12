@@ -78,7 +78,9 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Combat.h" />
     <ClInclude Include="DroneRoutes.h" />
+    <ClInclude Include="Durability.h" />
     <ClInclude Include="FlightServer.h" />
     <ClInclude Include="LaserShots.h" />
     <ClInclude Include="OrderPilot.h" />
@@ -86,6 +88,8 @@
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Combat.cpp" />
+    <ClCompile Include="Durability.cpp" />
     <ClCompile Include="FlightServer.cpp" />
     <ClCompile Include="LaserShots.cpp" />
     <ClCompile Include="OrderPilot.cpp" />

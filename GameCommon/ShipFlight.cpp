@@ -151,4 +151,19 @@ void ShipFlight::Step(ThrottleInput _throttle, TurnInput _turn, std::span<const 
   }
 }
 
+void ShipFlight::Stop() noexcept
+{
+  m_speedTilesPerSecond = 0.0f;
+  m_velocityTilesPerSecond = {};
+}
+
+void ShipFlight::Displace(Neuron::WorldVector _offsetWorld, std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept
+{
+  Neuron::WorldRect bounds = ShipBoundsWorld(m_positionWorld);
+  bool blocked = false;
+  m_positionWorld.x += ClampMove({bounds.minX, bounds.maxX}, {bounds.minY, bounds.maxY}, _offsetWorld.x, _obstaclesWorld, true, blocked);
+  bounds = ShipBoundsWorld(m_positionWorld);
+  m_positionWorld.y += ClampMove({bounds.minY, bounds.maxY}, {bounds.minX, bounds.maxX}, _offsetWorld.y, _obstaclesWorld, false, blocked);
+}
+
 } // namespace Game

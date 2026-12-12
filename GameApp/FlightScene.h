@@ -40,8 +40,8 @@ public:
   [[nodiscard]] bool Load(Neuron::SpriteRenderer& _renderer, const std::filesystem::path& _spritesFolder, std::string& _outError);
 
   /// Takes the world as the server last sent it: the own ship and every other ship sensed, each with its previous position
-  /// kept to interpolate from, and the shots fired and ended since. A shot that ended on a station starts a hit effect. A
-  /// ship no longer sensed is gone.
+  /// kept to interpolate from, and the shots fired and ended since. A shot that ended on a station or a ship starts a hit
+  /// effect. A ship no longer sensed is gone, and so is the own ship while it is lost.
   void ApplySnapshot(const WorldSnapshot& _snapshot);
 
   /// Queues this frame's sprites: _tickFraction of the way from the last tick to the next, _deltaMs after the last frame.
@@ -77,7 +77,8 @@ private:
   Neuron::SpriteAsset m_destroyerAsset;
   std::vector<OtherShip> m_others; // in the order they were first sensed
   ShipEngineAnimation m_shipAnimation;
-  ShipFlightState m_ship; // the newest the server sent
+  ShipFlightState m_ship;       // the newest the server sent; while lost, where it was lost
+  bool m_ownShipPresent = true; // false between the own ship's destruction and its return
   Neuron::WorldVector m_previousShipPositionWorld;
   std::uint32_t m_latestTick = 0; // of the newest snapshot
   Neuron::SpriteAsset m_laserAsset;

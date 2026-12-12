@@ -10,6 +10,9 @@
     <Filter Include="Orders">
       <UniqueIdentifier>{13e248b3-6c25-58b3-86c9-17e3d73fda9c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Combat">
+      <UniqueIdentifier>{c08b41c5-2afe-5910-9eb0-4c203f6ec36a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -17,6 +20,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="CombatTests.cpp">
+      <Filter>Combat</Filter>
+    </ClCompile>
     <ClCompile Include="FlightServerTests.cpp">
       <Filter>Simulation</Filter>
     </ClCompile>

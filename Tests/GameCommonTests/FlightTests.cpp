@@ -224,6 +224,45 @@ public:
     Assert::IsTrue(ship.PositionWorld().x > 26.0f);
     Assert::IsTrue(ship.PositionWorld().y > 25.0f);
   }
+  TEST_METHOD(StopLeavesTheShipAtADeadStop)
+  {
+    Game::ShipFlight ship({24.0f, 24.0f}, Neuron::Direction::D13);
+    for (int tick = 0; tick < Game::TICKS_PER_SECOND; ++tick)
+    {
+      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, {});
+    }
+    const Neuron::WorldVector whereWorld = ship.PositionWorld();
+    ship.Stop();
+    Assert::AreEqual(0.0f, ship.SpeedTilesPerSecond());
+    Assert::AreEqual(0.0f, ship.VelocityTilesPerSecond().x);
+    Assert::AreEqual(whereWorld.x, ship.PositionWorld().x);
+    Assert::IsTrue(ship.Facing() == Neuron::Direction::D13);
+    ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::None, {});
+    Assert::AreEqual(whereWorld.x, ship.PositionWorld().x); // and stays there with no key down
+  }
+
+  TEST_METHOD(DisplaceMovesTheShipButNotItsCourse)
+  {
+    Game::ShipFlight ship({24.0f, 24.0f}, Neuron::Direction::D13);
+    ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, {});
+    const float speedTilesPerSecond = ship.SpeedTilesPerSecond();
+    const Neuron::WorldVector whereWorld = ship.PositionWorld();
+    ship.Displace({0.25f, -0.5f}, {});
+    Assert::AreEqual(whereWorld.x + 0.25f, ship.PositionWorld().x, 1.0e-5f);
+    Assert::AreEqual(whereWorld.y - 0.5f, ship.PositionWorld().y, 1.0e-5f);
+    Assert::AreEqual(speedTilesPerSecond, ship.SpeedTilesPerSecond());
+    Assert::IsTrue(ship.Facing() == Neuron::Direction::D13);
+  }
+
+  TEST_METHOD(DisplaceStopsAtAStation)
+  {
+    // Pushed into a station's face, the ship stops at it, as it would flying.
+    const std::array<Neuron::WorldRect, 1> station = {Neuron::WorldRect{26.0f, 20.0f, 31.0f, 30.0f}};
+    Game::ShipFlight ship({25.0f, 24.0f}, Neuron::Direction::D1);
+    ship.Displace({3.0f, 0.5f}, station);
+    Assert::AreEqual(26.0f - Game::SHIP_HALF_EXTENT_TILES, ship.PositionWorld().x, 1.0e-3f);
+    Assert::AreEqual(24.5f, ship.PositionWorld().y, 1.0e-5f);
+  }
 };
 
 } // namespace GameCommonTests

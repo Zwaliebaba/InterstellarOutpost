@@ -50,6 +50,13 @@ public:
   /// sliding along it. Space has no edge: nothing else stops the ship.
   void Step(ThrottleInput _throttle, TurnInput _turn, std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept;
 
+  /// Brings the ship to a dead stop where it is: no set speed and no velocity, as after a ram (Design/MVP-Combat.md §3).
+  void Stop() noexcept;
+
+  /// Pushes the ship by _offsetWorld, on X and then on Y, stopping at any obstacle as Step does. Facing, set speed and
+  /// turn timer are unchanged. A ram separates two ships with it.
+  void Displace(Neuron::WorldVector _offsetWorld, std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept;
+
   [[nodiscard]] Neuron::WorldVector PositionWorld() const noexcept
   {
     return m_positionWorld;

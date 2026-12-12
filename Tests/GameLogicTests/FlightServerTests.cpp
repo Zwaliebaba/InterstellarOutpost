@@ -82,6 +82,39 @@ void TickTimes(Game::FlightServer& _server, int _ticks)
   return ship != _snapshot.ships.end() ? &*ship : nullptr;
 }
 
+/// Every event of kind _events across _snapshots, in order.
+template <typename T>
+[[nodiscard]] std::vector<T> All(const std::vector<Game::WorldSnapshot>& _snapshots, std::vector<T> Game::WorldSnapshot::*_events)
+{
+  std::vector<T> all;
+  for (const Game::WorldSnapshot& snapshot : _snapshots)
+  {
+    all.insert(all.end(), (snapshot.*_events).begin(), (snapshot.*_events).end());
+  }
+  return all;
+}
+
+/// Ticks until _done(snapshot) for a snapshot _pilot received, or fails after _limitTicks; every snapshot received.
+template <typename Fn>
+std::vector<Game::WorldSnapshot> TickUntil(Game::FlightServer& _server, const TestPilot& _pilot, int _limitTicks, Fn _done)
+{
+  std::vector<Game::WorldSnapshot> received;
+  for (int tick = 0; tick < _limitTicks; ++tick)
+  {
+    _server.Tick();
+    for (Game::WorldSnapshot& snapshot : _pilot.Drain())
+    {
+      received.push_back(std::move(snapshot));
+      if (_done(received.back()))
+      {
+        return received;
+      }
+    }
+  }
+  Assert::IsTrue(false); // the condition never came true
+  return received;
+}
+
 /// A short patrol straight below the start, clear of every station: ATTACK_RANGE_TILES from a player who has just entered,
 /// so its drone attacks at once.
 constexpr std::array<Neuron::WorldVector, 2> NEAR_PATROL = {{{24.0f, 32.0f}, {24.0f, 33.0f}}};
@@ -410,6 +443,168 @@ public:
     const Game::SensedShip* drone = Sensed(snapshot, droneId);
     Assert::IsNotNull(drone);
     Assert::IsTrue(drone->positionWorld.y >= NEAR_PATROL[0].y - 1.0f);
+  }
+  TEST_METHOD(AShotDamagesTheDroneItStrikes)
+  {
+    Game::FlightServer server;
+    TestPilot pilot(server);
+    const Game::EntityId droneId = server.AddDrone(NEAR_PATROL); // straight ahead of a player who has just entered
+    pilot.Send(FIRE);
+    pilot.Send(HOLD);
+    const std::vector<Game::WorldSnapshot> snapshots =
+      TickUntil(server, pilot, 60, [droneId](const Game::WorldSnapshot& _snapshot)
+                { return !_snapshot.shotsEnded.empty() && _snapshot.shotsEnded[0].targetId == droneId; });
+    // A drone has no shield: the hull takes it, and a sixth of it is gone.
+    Assert::IsTrue(snapshots.back().shotsEnded[0].reason == Game::ShotEndReason::Hull);
+    const Game::SensedShip* drone = Sensed(snapshots.back(), droneId);
+    Assert::IsNotNull(drone);
+    Assert::AreEqual(std::uint8_t{83}, drone->hullPercent);
+    Assert::AreEqual(std::uint8_t{0}, drone->shieldPercent);
+  }
+
+  TEST_METHOD(SixHitsDestroyADroneWhichComesBackLater)
+  {
+    Game::FlightServer server;
+    TestPilot pilot(server);
+    const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
+    pilot.Send(FIRE);
+    std::vector<Game::WorldSnapshot> snapshots =
+      TickUntil(server, pilot, 10 * 60, [](const Game::WorldSnapshot& _snapshot) { return !_snapshot.destroyed.empty(); });
+    pilot.Send(HOLD);
+    const Game::ShipDestroyed destroyed = snapshots.back().destroyed[0];
+    Assert::AreEqual(droneId, destroyed.shipId);
+    Assert::IsNull(Sensed(snapshots.back(), droneId));
+    int hits = 0;
+    for (const Game::ShotEnded& ended : All(snapshots, &Game::WorldSnapshot::shotsEnded))
+    {
+      hits += ended.targetId == droneId ? 1 : 0;
+    }
+    Assert::AreEqual(6, hits);
+    Assert::AreEqual(std::size_t{1}, server.ShipCount());
+
+    // Ten seconds on, a new drone arrives at the start of the same patrol.
+    const std::uint32_t destroyedTick = destroyed.tick;
+    snapshots = TickUntil(server, pilot, Game::DRONE_RESPAWN_TICKS + 1,
+                          [](const Game::WorldSnapshot& _snapshot) { return !_snapshot.arrived.empty(); });
+    const Game::ShipArrived arrived = snapshots.back().arrived[0];
+    Assert::AreEqual(destroyedTick + static_cast<std::uint32_t>(Game::DRONE_RESPAWN_TICKS), arrived.tick);
+    Assert::IsTrue(arrived.shipId > droneId); // a new entity: ids are never reused
+    Assert::AreEqual(NEAR_PATROL[0].x, arrived.positionWorld.x);
+    Assert::AreEqual(NEAR_PATROL[0].y, arrived.positionWorld.y);
+    const Game::SensedShip* returned = Sensed(snapshots.back(), arrived.shipId);
+    Assert::IsNotNull(returned);
+    Assert::AreEqual(std::uint8_t{100}, returned->hullPercent);
+  }
+
+  TEST_METHOD(APlayersShipIsWornDownDestroyedAndComesBack)
+  {
+    Game::FlightServer server;
+    const TestPilot pilot(server);
+    server.Tick();
+    const Game::EntityId firstShipId = pilot.Latest().ownShipId;
+    server.AddDrone(NEAR_PATROL);
+
+    std::vector<Game::WorldSnapshot> snapshots =
+      TickUntil(server, pilot, 20 * 60, [](const Game::WorldSnapshot& _snapshot) { return _snapshot.ownShipId == 0; });
+    // Shield first, four hits, then the hull, ten more.
+    std::vector<Game::ShotEndReason> reasons;
+    for (const Game::ShotEnded& ended : All(snapshots, &Game::WorldSnapshot::shotsEnded))
+    {
+      if (ended.targetId == firstShipId)
+      {
+        reasons.push_back(ended.reason);
+      }
+    }
+    Assert::AreEqual(std::size_t{14}, reasons.size());
+    for (std::size_t index = 0; index < reasons.size(); ++index)
+    {
+      Assert::IsTrue(reasons[index] == (index < 4 ? Game::ShotEndReason::Shield : Game::ShotEndReason::Hull));
+    }
+    // The player sees their own ship go, and the view is told where.
+    const Game::WorldSnapshot& lost = snapshots.back();
+    Assert::AreEqual(std::size_t{1}, lost.destroyed.size());
+    Assert::AreEqual(firstShipId, lost.destroyed[0].shipId);
+    Assert::AreEqual(lost.destroyed[0].positionWorld.x, lost.ownShip.positionWorld.x);
+    Assert::AreEqual(lost.destroyed[0].positionWorld.y, lost.ownShip.positionWorld.y);
+    Assert::IsNull(Sensed(lost, firstShipId));
+
+    // Three seconds later a new Frigate arrives at the start, at full strength.
+    snapshots =
+      TickUntil(server, pilot, Game::RESPAWN_TICKS + 1, [](const Game::WorldSnapshot& _snapshot) { return _snapshot.ownShipId != 0; });
+    const Game::WorldSnapshot& back = snapshots.back();
+    Assert::AreEqual(lost.tick + static_cast<std::uint32_t>(Game::RESPAWN_TICKS), back.tick);
+    Assert::IsTrue(back.ownShipId > firstShipId);
+    Assert::AreEqual(std::size_t{1}, back.arrived.size());
+    Assert::AreEqual(back.ownShipId, back.arrived[0].shipId);
+    Assert::AreEqual(Game::SHIP_START_WORLD.x, back.ownShip.positionWorld.x);
+    Assert::AreEqual(Game::SHIP_START_WORLD.y, back.ownShip.positionWorld.y);
+    const Game::SensedShip* own = Sensed(back, back.ownShipId);
+    Assert::IsNotNull(own);
+    Assert::AreEqual(std::uint8_t{100}, own->hullPercent);
+    Assert::AreEqual(std::uint8_t{100}, own->shieldPercent);
+  }
+
+  TEST_METHOD(AlliesInPvEPassThroughEachOther)
+  {
+    Game::FlightServer server;
+    const TestPilot first(server);
+    const TestPilot second(server);
+    TickTimes(server, 2);
+    const Game::WorldSnapshot snapshot = first.Latest();
+    Assert::IsTrue(snapshot.collisions.empty());
+    Assert::AreEqual(Game::SHIP_START_WORLD.y, snapshot.ownShip.positionWorld.y); // not pushed apart
+    Assert::AreEqual(Game::SHIP_START_WORLD.y, second.Latest().ownShip.positionWorld.y);
+  }
+
+  TEST_METHOD(ARamStopsBothShipsAndDamagesByClosingSpeed)
+  {
+    // Two players in a PvP zone can ram each other. They enter on top of each other, and are only pushed apart.
+    Game::FlightServer server(1, Game::ZoneKind::PvP);
+    TestPilot rammer(server);
+    TestPilot rammed(server);
+    server.Tick();
+    Assert::IsTrue(rammer.Latest().collisions.empty());
+    const Game::WorldSnapshot afterEntry = rammed.Latest();
+    Assert::IsTrue(afterEntry.collisions.empty());
+    Assert::IsTrue(afterEntry.ownShip.positionWorld.y > Game::SHIP_START_WORLD.y); // pushed along +y, the way both face
+
+    // The rammed ship flies ahead along +y and stops; the rammer follows at full speed into it.
+    rammed.Send(FULL_AHEAD);
+    TickTimes(server, 90);
+    rammed.Send(ALL_STOP);
+    TickTimes(server, 60);
+    (void)rammed.Drain();
+    rammer.Send(FULL_AHEAD);
+    const std::vector<Game::WorldSnapshot> snapshots =
+      TickUntil(server, rammer, 10 * 60, [](const Game::WorldSnapshot& _snapshot) { return !_snapshot.collisions.empty(); });
+    const Game::WorldSnapshot& hit = snapshots.back();
+    const Game::ShipsCollided collision = hit.collisions[0];
+    // At up to 4 tiles a second into a stopped ship: at most 24 each, which the shields take.
+    Assert::IsTrue(collision.firstHit == Game::HitKind::Shield);
+    Assert::IsTrue(collision.secondHit == Game::HitKind::Shield);
+    Assert::AreEqual(0.0f, hit.ownShip.speedTilesPerSecond);
+    const Game::SensedShip* rammedShip = Sensed(hit, collision.secondId);
+    Assert::IsNotNull(rammedShip);
+    Assert::IsTrue(rammedShip->shieldPercent < 100 && rammedShip->shieldPercent >= 40);
+    // It costs the rammer as much as the rammed.
+    const Game::SensedShip* rammerShip = Sensed(hit, hit.ownShipId);
+    Assert::IsNotNull(rammerShip);
+    Assert::AreEqual(rammedShip->shieldPercent, rammerShip->shieldPercent);
+    // Pushed apart until they just touch.
+    Assert::IsFalse(Neuron::Overlaps(Game::ShipBoundsWorld(hit.ownShip.positionWorld), Game::ShipBoundsWorld(rammedShip->positionWorld)));
+    Assert::IsTrue(Neuron::Length(rammedShip->positionWorld - hit.ownShip.positionWorld) < 2.0f * Game::SHIP_HALF_EXTENT_TILES + 0.01f);
+
+    // Nudging into it at a crawl stops both again, without damage.
+    const std::uint8_t shieldBefore = rammedShip->shieldPercent;
+    rammer.Send(FULL_AHEAD);
+    rammer.Send(HOLD);
+    const std::vector<Game::WorldSnapshot> nudged =
+      TickUntil(server, rammer, 5 * 60, [](const Game::WorldSnapshot& _snapshot) { return !_snapshot.collisions.empty(); });
+    const Game::ShipsCollided nudge = nudged.back().collisions[0];
+    Assert::IsTrue(nudge.firstHit == Game::HitKind::None);
+    Assert::IsTrue(nudge.secondHit == Game::HitKind::None);
+    Assert::AreEqual(0.0f, nudged.back().ownShip.speedTilesPerSecond);
+    Assert::IsTrue(Sensed(nudged.back(), collision.secondId)->shieldPercent >= shieldBefore);
   }
 };
 

@@ -1,8 +1,10 @@
-// The authoritative simulation of the sector: the server that owns every ship (ADR-006, ADR-010).
+// The authoritative simulation of the sector: the server that owns every ship (ADR-006, ADR-010, ADR-011, ADR-012).
 #pragma once
 
+#include "Combat.h"
 #include "CombatTuning.h"
 #include "ConnectionTable.h"
+#include "Durability.h"
 #include "FlightProtocol.h"
 #include "IsoProjection.h"
 #include "LaserShots.h"
@@ -21,24 +23,26 @@ namespace Game
 
 /// Owns the sector: every ship in it, each an entity, and every shot. Each connection flies one ship. Its commands are
 /// queued and applied one a tick, in order; every SNAPSHOT_INTERVAL_TICKS the player is sent a WorldSnapshot of what their
-/// side's sensors reach. Drones are flown by orders, through the same commands. Nothing here knows whether a connection is
-/// in memory or on a network, or that a renderer exists.
+/// side's sensors reach. Drones are flown by orders, through the same commands. Shots and rams do damage under the zone
+/// rule; a ship with no hull left is destroyed and comes back after a while by FTL jump. Nothing here knows whether a
+/// connection is in memory or on a network, or that a renderer exists.
 class FlightServer
 {
 public:
-  explicit FlightServer(int _snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS);
+  explicit FlightServer(int _snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS, ZoneKind _zone = ZoneKind::PvE);
 
-  /// A new player: a Frigate at the start of the field, flown from this connection.
+  /// A new player: a Frigate arriving at the start of the field, flown from this connection.
   Neuron::ConnectionId Connect(std::unique_ptr<Neuron::Transport> _transport);
 
   /// A new drone: an enemy Destroyer at the first point of _patrolWorld, which it patrols round and round. It attacks the
   /// nearest player within DRONE_AGGRO_TILES and returns to its patrol when that player is DRONE_LEASH_TILES from the route.
   EntityId AddDrone(std::span<const Neuron::WorldVector> _patrolWorld);
 
-  /// One simulation tick (FlightTuning.h): read every command that has arrived, move the shots already in flight, give
-  /// each ship its next command, step it and fire its gun if asked and ready, and pass on what happened to every player
-  /// whose side senses it. On a snapshot tick, send each player theirs. A connection that sends something malformed is
-  /// closed, and a closed connection's ship leaves the sector.
+  /// One simulation tick (FlightTuning.h): read every command that has arrived, bring back any ship whose time has come,
+  /// move the shots already in flight, give each ship its next command, step it and fire its gun if asked and ready,
+  /// resolve rams, recharge shields, remove what was destroyed, and pass on what happened to every player whose side
+  /// senses it. On a snapshot tick, send each player theirs. A connection that sends something malformed is closed, and
+  /// a closed connection's ship leaves the sector.
   void Tick();
 
   [[nodiscard]] std::size_t ShipCount() const noexcept
@@ -55,43 +59,70 @@ private:
   struct Ship
   {
     EntityId id = 0;
-    Faction faction = PLAYER_FACTION;
+    Combatant combatant;
     ShipClass shipClass = ShipClass::Frigate;
     ShipFlight flight;
+    Durability durability;
     int laserCooldownTicks = 0; // until the gun can fire again
     int laserIntervalTicks = 0; // between shots with the trigger held
   };
 
+  /// Everything that happened in the sector in one tick, before it is sorted out by who senses it.
+  struct SectorEvents
+  {
+    std::vector<ShotFired> fired;
+    std::vector<ShotEnded> ended;
+    std::vector<ShipsCollided> collisions;
+    std::vector<ShipDestroyed> destroyed;
+    std::vector<ShipArrived> arrived;
+  };
+
   struct Drone
   {
-    EntityId shipId = 0;
+    EntityId shipId = 0; // 0 while destroyed
     std::vector<Neuron::WorldVector> patrolWorld;
     OrderPilot pilot;
+    std::uint32_t returnTick = 0; // while destroyed, the tick it comes back on
   };
 
   struct Pilot
   {
     Neuron::ConnectionId connection;
-    EntityId shipId = 0;
+    PlayerId playerId = NO_PLAYER;
+    EntityId shipId = 0;                     // 0 while destroyed and waiting to come back
+    Neuron::WorldVector lostWorld;           // where the ship was destroyed: the player's sensors watch from here meanwhile
+    std::uint32_t returnTick = 0;            // while destroyed, the tick the ship comes back on
     std::vector<ShipCommand> queuedCommands; // arrived and not yet applied, oldest first, at most COMMAND_QUEUE_LIMIT
     ShipCommand command;                     // the one applied last, repeated while the queue is empty
     std::vector<EntityId> sensed;            // the ships in the last snapshot, for the sensors' hysteresis
-    std::vector<ShotFired> shotsFired;       // what this player's side sensed since the last snapshot
-    std::vector<ShotEnded> shotsEnded;
+    SectorEvents events;                     // what this player's side sensed since the last snapshot
   };
 
   void ReadCommands();
   void RemoveDeparted();
+  void ReturnShips();
+  EntityId ArriveFrigate(Pilot& _pilot);
+  EntityId ArriveDrone(Drone& _drone);
   [[nodiscard]] Ship& ShipWithId(EntityId _id) noexcept;
+  [[nodiscard]] Ship* FindShip(EntityId _id) noexcept;
   [[nodiscard]] const Ship* FindShip(EntityId _id) const noexcept;
-  /// Applies _command to _ship for this tick: flight, then the gun. A shot fired is added to _outFired, and one that ends
-  /// at once, on a station inside the muzzle, to _outEnded.
-  void Fly(Ship& _ship, const ShipCommand& _command, std::vector<ShotFired>& _outFired, std::vector<ShotEnded>& _outEnded);
+  /// Every ship a shot can strike, where it stands now.
+  [[nodiscard]] std::vector<ShotTarget> ShotTargets() const;
+  /// Applies the damage of every shot in _ended that struck a ship, and says whether its shield or hull took it.
+  void StrikeShips(std::span<ShotEnded> _ended);
+  /// Applies _command to _ship for this tick: flight, then the gun, against _targets. A shot fired is added to the
+  /// tick's events, and so is one that strikes something at once, inside the muzzle.
+  void Fly(Ship& _ship, const ShipCommand& _command, std::span<const ShotTarget> _targets);
+  /// Every pair of ships whose squares overlap after the tick's flying, and that can damage each other, collides.
+  void ResolveRams();
+  /// Removes every ship with no hull left, and starts the clock on its return.
+  void RemoveDestroyed();
   /// A drone's choice of order for this tick: attack a player who came near, or give up on one who got away.
   void ChooseOrder(Drone& _drone);
-  /// Where every ship of _faction is: what that side's sensors see from.
-  [[nodiscard]] std::vector<Neuron::WorldVector> ObserversWorld(Faction _faction) const;
-  void PassOn(std::span<const ShotFired> _fired, std::span<const ShotEnded> _ended);
+  /// Where _pilot's side senses from: every ship of its faction, and the place the pilot's own ship was lost while it is
+  /// away.
+  [[nodiscard]] std::vector<Neuron::WorldVector> ObserversWorld(const Pilot& _pilot) const;
+  void PassOn();
   void SendSnapshots();
 
   Neuron::ConnectionTable m_connections;
@@ -100,9 +131,12 @@ private:
   std::vector<Drone> m_drones;
   std::vector<Neuron::WorldRect> m_obstaclesWorld;
   LaserShots m_shots;
+  SectorEvents m_events; // this tick's, and any from between ticks (a player joining)
+  ZoneKind m_zone = ZoneKind::PvE;
   int m_snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS;
   std::uint32_t m_tick = 0;
   EntityId m_nextEntityId = 1;
+  PlayerId m_nextPlayerId = 1;
 };
 
 } // namespace Game
