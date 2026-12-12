@@ -56,14 +56,14 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 **Shots are sent once, not every tick.** A shot flies straight at a fixed speed, so its spawn event lets the client draw it all the way to its `ShotEnded`. MVP 1 sent every shot to every pilot every tick; that was fine for one pilot and would not survive hundreds.
 
-**Interest.** Each player receives the ships within `INTEREST_RADIUS_TILES` of their own ship, and the events that happened within it. A ship that has entered stays until it is beyond `INTEREST_RADIUS_TILES + INTEREST_HYSTERESIS_TILES`, so a ship on the edge doesn't flicker. On a 48 × 48 field the radius covers nearly everything. That is deliberate: the filter is in place and tested, and the field is what grows later. The search is a plain loop over ships. A spatial grid replaces it when a measurement says it has to, not before.
+**Sensors decide what a player is sent** (`Design.md`): the ships within `SENSOR_RANGE_TILES` of any ship the player or an ally controls, and the events that happened within that range. In this slice the players are each other's allies and the drones are not. Stations are the sector's map, which every player knows, and are not filtered. A ship that has come into range stays until it is beyond `SENSOR_RANGE_TILES + SENSOR_HYSTERESIS_TILES`, so a ship on the edge doesn't flicker. A ship that leaves range simply disappears; a last-known marker is a later decision. The 48 × 48 field is this slice's sector. Zoomed all the way out the player sees all of it, and only the ships their sensors reach. That is the point of the filter: it is what keeps a zoomed-out player with hundreds of others in the sector from being sent all of them. The search is a plain loop over ships. A spatial grid replaces it when a measurement says it has to, not before.
 
 | Constant | Start | Intent |
 |---|---|---|
 | `SNAPSHOT_INTERVAL_TICKS` | 3 | 20 snapshots a second, against a 60 Hz tick |
 | `COMMAND_QUEUE_LIMIT` | 4 | About 65 ms of commands before the oldest are dropped |
-| `INTEREST_RADIUS_TILES` | 24 | At the standard zoom a 640 × 360 view reaches about 14 tiles from the ship sideways and 16 up and down; 24 adds a margin. Zooming out can show the whole battlefield, so a zoomed-out player needs everything in it; on this 48 × 48 field the radius grows with the view until it covers the field. What a zoomed-out player is sent at scale waits on "What a zoomed-out player sees" (`Design.md`, Open) |
-| `INTEREST_HYSTERESIS_TILES` | 4 | Keeps a ship on the edge from flickering in and out |
+| `SENSOR_RANGE_TILES` | 24 | At zoom 1.0 a 640 × 360 view reaches about 14 tiles from the ship sideways and 16 up and down; 24 adds a margin, so at the standard zoom nothing pops in at the screen's edge. Zoomed out, the edge of sensor range is visible, by design |
+| `SENSOR_HYSTERESIS_TILES` | 4 | Keeps a ship on the edge from flickering in and out |
 
 **What it forecloses.** Positions stay `float` on the wire for now. Quantizing them is a bandwidth measure for when the snapshot is measured over a real network; a quantized snapshot would be a new message kind. Events are delivered reliably because the loopback is reliable. Over MsQuic they will need a reliable stream or acknowledgements, and that is the network split's ADR to decide, not this one.
 
@@ -160,7 +160,7 @@ A `DelayedTransport` in `NeuronCore` wraps any `Transport` and holds each messag
 |---|---|
 | `NeuronCore` | `DelayedTransport`. |
 | `GameCommon` | The protocol (`ShipCommand.sequence`, the world snapshot and its events); `EntityId`; `CombatTuning.h` beside `FlightTuning.h`; `ShipFlight` gains a way to set its whole state, for reconciliation. |
-| `GameLogic` | `FlightServer` grows into the world: entities, controllers, command queues, damage, respawn, interest and snapshots. `LaserShots` sweeps against ships too. New: `OrderPilot`, `CanDamage`, ram resolution, the drones' patrols. |
+| `GameLogic` | `FlightServer` grows into the world: entities, controllers, command queues, damage, respawn, sensor filtering and snapshots. `LaserShots` sweeps against ships too. New: `OrderPilot`, `CanDamage`, ram resolution, the drones' patrols. |
 | `GameApp` | `FlightClient` keeps the unacknowledged commands; new `ShipPrediction` and `SnapshotTimeline`; `FlightScene` draws other ships, damage stages, shields, explosions, debris and arrivals. |
 | `InterstellarOutpost` | Wraps the loopback in `DelayedTransport`; the debug key for the delay. |
 
@@ -178,5 +178,5 @@ On the owner's machine, built through the solution in Debug and Release, run and
 4. With the delay at 0, 50, 100 and 200 ms, the Frigate answers W, S, A, D and Space at once. Drones move smoothly, without stutter or jumps. At 200 ms the drones react visibly late, and nothing else is wrong.
 5. Own shots leave the gun the moment Space goes down, at every delay.
 6. Ramming a drone head-on at full speed stops both ships, flashes the Frigate's shield and leaves the drone heavily damaged. Nudging against a drone at low speed stops without damage. Under delay, a ram corrects the Frigate back by up to a round trip's flight and nothing else jumps.
-7. Tests cover command ordering and the queue limit, interest entry and exit with hysteresis, the snapshot's encoding (including malformed input), damage and shield order, `CanDamage` in both zone kinds, ram damage, the minimum closing speed and separation, each order's commands, prediction with zero correction at zero delay, the timeline's interpolation and `DelayedTransport`'s ordering and timing.
+7. Tests cover command ordering and the queue limit, sensor range entry and exit with hysteresis, allies' sensors shared, the snapshot's encoding (including malformed input), damage and shield order, `CanDamage` in both zone kinds, ram damage, the minimum closing speed and separation, each order's commands, prediction with zero correction at zero delay, the timeline's interpolation and `DelayedTransport`'s ordering and timing.
 8. The checkers pass, and nothing third-party is linked.
