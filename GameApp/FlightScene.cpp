@@ -198,9 +198,8 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   std::vector<Drawable> drawables;
   items.reserve(m_stations.size() + m_shots.size() + m_hits.size() + 1);
   drawables.reserve(items.capacity());
-  const auto add = [&items, &drawables](const Neuron::SpriteAsset& _asset, std::uint32_t _frameIndex,
-                                              Neuron::PixelPoint _originPixels, const Neuron::WorldRect& _footprintWorld,
-                                              std::uint32_t _drawId) -> Drawable&
+  const auto add = [&items, &drawables](const Neuron::SpriteAsset& _asset, std::uint32_t _frameIndex, Neuron::PixelPoint _originPixels,
+                                        const Neuron::WorldRect& _footprintWorld, std::uint32_t _drawId) -> Drawable&
   {
     Neuron::SpriteInstance instance;
     Drawable& drawable = drawables.emplace_back();
