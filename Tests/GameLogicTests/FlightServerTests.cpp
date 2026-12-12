@@ -9,6 +9,7 @@
 #include "StationField.h"
 
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <vector>
 
@@ -83,7 +84,7 @@ void TickTimes(Game::FlightServer& _server, int _ticks)
 
 /// A short patrol straight below the start, clear of every station: ATTACK_RANGE_TILES from a player who has just entered,
 /// so its drone attacks at once.
-const std::vector<Neuron::WorldVector> NEAR_PATROL = {{24.0f, 32.0f}, {24.0f, 33.0f}};
+constexpr std::array<Neuron::WorldVector, 2> NEAR_PATROL = {{{24.0f, 32.0f}, {24.0f, 33.0f}}};
 
 } // namespace
 
