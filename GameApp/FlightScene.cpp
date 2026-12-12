@@ -175,10 +175,11 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
 
   m_shipAnimation.Update(m_ship.facing, m_ship.thrusting, _deltaMs);
   m_camera.Update(m_ship.velocityTilesPerSecond, deltaSeconds);
-  const Neuron::PixelPoint cameraPixels = m_camera.TopLeftPixels(shipAnchorPixels);
+  const Neuron::PixelSize viewPixels = _renderer.Layout().viewPixels;
+  const Neuron::PixelPoint cameraPixels = m_camera.TopLeftPixels(shipAnchorPixels, viewPixels);
 
   // The backdrop goes down first, under everything.
-  for (const VisibleStar& star : m_starfield.Visible(cameraPixels))
+  for (const VisibleStar& star : m_starfield.Visible(cameraPixels, viewPixels))
   {
     Neuron::SpriteInstance instance;
     instance.xPixels = star.screenPixels.x;

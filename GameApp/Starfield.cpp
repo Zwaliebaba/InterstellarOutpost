@@ -43,8 +43,8 @@ Starfield::Starfield()
     for (int index = 0; index < _count; ++index)
     {
       Star star;
-      star.positionPixels = {static_cast<int>(random() % static_cast<std::uint32_t>(Neuron::INTERNAL_WIDTH_PIXELS)),
-                             static_cast<int>(random() % static_cast<std::uint32_t>(Neuron::INTERNAL_HEIGHT_PIXELS))};
+      star.positionPixels = {static_cast<int>(random() % static_cast<std::uint32_t>(STAR_PERIOD_PIXELS.widthPixels)),
+                             static_cast<int>(random() % static_cast<std::uint32_t>(STAR_PERIOD_PIXELS.heightPixels))};
       star.colorBgra = _colors[random() % _colors.size()];
       star.layer = _layer;
       m_stars.push_back(star);
@@ -54,17 +54,27 @@ Starfield::Starfield()
   scatter(NEAR_STAR_COUNT, 1, NEAR_COLORS);
 }
 
-std::vector<VisibleStar> Starfield::Visible(Neuron::PixelPoint _cameraPixels) const
+std::vector<VisibleStar> Starfield::Visible(Neuron::PixelPoint _cameraPixels, Neuron::PixelSize _viewPixels) const
 {
+  const int periodWidth = STAR_PERIOD_PIXELS.widthPixels;
+  const int periodHeight = STAR_PERIOD_PIXELS.heightPixels;
+  const auto copies = [](int _viewSize, int _period) { return (_viewSize + _period - 1) / _period; };
   std::vector<VisibleStar> visible;
-  visible.reserve(m_stars.size());
+  visible.reserve(m_stars.size() * static_cast<std::size_t>(copies(_viewPixels.widthPixels, periodWidth) + 1) *
+                  static_cast<std::size_t>(copies(_viewPixels.heightPixels, periodHeight) + 1));
   for (const Star& star : m_stars)
   {
     const int divisor = PARALLAX_DIVISORS[static_cast<std::size_t>(star.layer)];
     const Neuron::PixelPoint offsetPixels{FloorDivide(_cameraPixels.x, divisor), FloorDivide(_cameraPixels.y, divisor)};
-    visible.push_back({{Wrap(star.positionPixels.x - offsetPixels.x, Neuron::INTERNAL_WIDTH_PIXELS),
-                        Wrap(star.positionPixels.y - offsetPixels.y, Neuron::INTERNAL_HEIGHT_PIXELS)},
-                       star.colorBgra});
+    const Neuron::PixelPoint firstPixels{Wrap(star.positionPixels.x - offsetPixels.x, periodWidth),
+                                         Wrap(star.positionPixels.y - offsetPixels.y, periodHeight)};
+    for (int y = firstPixels.y; y < _viewPixels.heightPixels; y += periodHeight)
+    {
+      for (int x = firstPixels.x; x < _viewPixels.widthPixels; x += periodWidth)
+      {
+        visible.push_back({{x, y}, star.colorBgra});
+      }
+    }
   }
   return visible;
 }

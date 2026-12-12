@@ -1,4 +1,5 @@
-// The pixel-art renderer (ADR-002): sprites drawn 1:1 into a 640 x 360 target, then shown at a whole-number scale.
+// The pixel-art renderer (ADR-002, ADR-008): sprites drawn 1:1 into an internal image the size of the view, then shown
+// at a whole-number scale that fills the window.
 #pragma once
 
 #include "WindowsHeaders.h"
@@ -46,11 +47,15 @@ struct SpriteInstance
 };
 static_assert(sizeof(SpriteInstance) == 32, "SpriteInstance must match the HLSL structured buffer");
 
-/// The largest whole scale at which the internal image fits a window, and where it sits, centred.
+/// How the internal image fills a window. The scale is the largest whole number at which the minimum view fits; the view
+/// is then as many internal pixels as it takes to cover the window at that scale, so there are no bars. When the window
+/// is not a whole multiple of the scale, the image overhangs it by less than one scaled pixel, split evenly.
 struct UpscaleLayout
 {
+  PixelSize windowPixels;
   int scale = 1;
-  int offsetXPixels = 0;
+  PixelSize viewPixels = MIN_VIEW_PIXELS; // the internal image
+  int offsetXPixels = 0;                  // where the image's top-left corner lands in the window: zero or negative
   int offsetYPixels = 0;
 };
 
@@ -67,6 +72,16 @@ public:
   /// _clearColorBgra is what every frame starts from. It is fixed here, at creation, because the internal image is created
   /// with it as its optimized clear value, and a clear to any other colour is the slow path.
   [[nodiscard]] bool Create(GraphicsDevice& _device, std::uint32_t _clearColorBgra, std::string& _outError);
+
+  /// Sizes the internal image for a window, and must be called before the first frame and whenever the swap chain is
+  /// resized. Waits for the GPU only when the view changes size.
+  [[nodiscard]] bool Resize(int _windowWidthPixels, int _windowHeightPixels, std::string& _outError);
+
+  /// The current layout: the view is what a scene has to fill this frame.
+  [[nodiscard]] const UpscaleLayout& Layout() const noexcept
+  {
+    return m_layout;
+  }
 
   /// Uploads a sprite sheet and returns the slot sprites use to draw from it. Blocks until the copy is done.
   [[nodiscard]] bool LoadTexture(const DdsTexture& _texture, std::uint32_t& _outSlot, std::string& _outError);
@@ -88,7 +103,7 @@ private:
 
   [[nodiscard]] bool CreateRootSignature(std::string& _outError);
   [[nodiscard]] bool CreatePipelines(std::string& _outError);
-  [[nodiscard]] bool CreateInternalImage(std::string& _outError);
+  [[nodiscard]] bool CreateInternalImage(PixelSize _viewPixels, std::string& _outError);
   [[nodiscard]] D3D12_CPU_DESCRIPTOR_HANDLE TableSlot(std::uint32_t _slot) const;
 
   GraphicsDevice* m_device = nullptr;
@@ -103,6 +118,7 @@ private:
   std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> m_textures;
   std::vector<SpriteInstance> m_queued;
   std::array<float, 4> m_clearColor{}; // RGBA, the internal image's optimized clear value
+  UpscaleLayout m_layout;
   std::uint32_t m_tableStrideBytes = 0;
   std::uint32_t m_nextSlot = INTERNAL_IMAGE_SLOT + 1;
   std::uint32_t m_frameIndex = 0;

@@ -193,7 +193,7 @@ The camera is built from the ship's already-rounded anchor plus a separately rou
 
 **Interpolation.** The simulation runs at 60 Hz. For drawing, positions are interpolated between the last two ticks by the elapsed tick fraction, then rounded once (§3). That keeps motion even on 120/144 Hz displays.
 
-**Backdrop.** Clear to `#090a14`, the colour of the `BG` layer the art was drawn against. On top go single-pixel stars in Apollo greys and blues, scattered from a fixed seed in two layers that move at 0.25× and 0.5× of the camera, each snapped to whole pixels. The layers tile on a 640 × 360 period, so stars cover any camera position.
+**Backdrop.** Clear to `#090a14`, the colour of the `BG` layer the art was drawn against. On top go single-pixel stars in Apollo greys and blues, scattered from a fixed seed in two layers that move at 0.25× and 0.5× of the camera, each snapped to whole pixels. The layers tile on a 640 × 360 period, repeated across a larger view, so stars cover any camera position and any view.
 
 ---
 
@@ -203,10 +203,10 @@ This is the renderer decision R12 asks for. ADR-002 is the record; this section 
 
 - **API:** Direct3D 12 from the Windows SDK only (R14): `d3d12.h`, `dxgi1_6.h`, `wrl/client.h`. There is no Agility SDK and no `d3dx12.h`, so barriers, heaps and copy footprints are written by hand, the copy layout from `ID3D12Device::GetCopyableFootprints`. **Minimum: feature level 11_0 and Shader Model 6.0**, checked at start-up with `CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL)`. If either is missing, the game shows a clear message box rather than failing. In Debug, the D3D12 debug layer is enabled when it is installed.
 - **Frames:** two frames in flight, one fence, and per-frame command allocators and instance buffers.
-- **Internal target:** 640 × 360 `B8G8R8A8_UNORM`. Everything in §3–§6 is drawn into it at 1:1.
+- **Internal target:** `B8G8R8A8_UNORM`, the size of the view: 640 × 360 at least, more on a display of another shape (ADR-008). Everything in §3–§6 is drawn into it at 1:1.
 - **Sprites:** instanced quads, with one instance per sprite. Each instance holds the cell's integer screen position and size, its texel rectangle and its texture index. **The pixel shader fetches with `Texture2D.Load` on integer texel coordinates; no sampler exists anywhere in the sprite path**, so filtering cannot vary from draw to draw. Texels with alpha 0 are `discard`ed. There is **no blending and no depth buffer**: every texel is fully opaque or fully transparent (ADR-001), and the order comes from §5.
 - **Textures:** one per sprite file (ADR-001), as SRVs in one shader-visible descriptor table. The shader indexes it with `NonUniformResourceIndex(textureIndex)`, so the whole sorted list is **one draw call** however the textures interleave.
-- **Upscale:** a full-screen triangle into the back buffer at the largest whole scale `k` with `640k ≤ width` and `360k ≤ height`, centred, with black bars around it. It also uses `Load` (`pixel / k`), so this pass isn't a filter either. 1920 × 1080 gives ×3, 2560 × 1440 gives ×4, and 3840 × 2160 gives ×6. The client area can't be made smaller than 640 × 360.
+- **Upscale:** a full-screen triangle into the back buffer at the largest whole scale `k` with `640k ≤ width` and `360k ≤ height`. *Changed the same day ([ADR-008](ADR/ADR-008-view-fills-the-window.md)):* the view is `⌈width / k⌉ × ⌈height / k⌉`, so the image covers the window with no bars, overhanging by less than one scaled pixel. It also uses `Load` (`pixel / k`), so this pass isn't a filter either. 1920 × 1080 gives ×3, 2560 × 1440 gives ×4, and 3840 × 2160 gives ×6. The client area can't be made smaller than 640 × 360.
 - **Window:** **starts in borderless fullscreen** on its monitor, ×3 on a 1920 × 1080 display (settled 2026-12-12). **F11** toggles to a resizable window, which opens at the largest whole multiple of 640 × 360 that fits the monitor's work area: ×2 on a 1920 × 1080 monitor, whose work area the taskbar makes shorter than 1080. The process is per-monitor DPI aware, so window pixels are display pixels. The swap chain is flip-discard `B8G8R8A8_UNORM` with vsync on.
 - **Shaders:** `SpritesVS.hlsl`, `SpritesPS.hlsl`, `UpscaleVS.hlsl` and `UpscalePS.hlsl` in `Engine/Shader/`. They are **Shader Model 6.0, compiled by `FXCompile` items**, which Visual Studio runs through `dxc` when SM 6 is selected. `dxc` ships with the Windows SDK. The output goes to `Engine/CompiledShader/<Name>.h` as `g_<Name>` byte arrays (AGENTS.md §2).
 
@@ -304,7 +304,7 @@ InterstellarOutpost/
 
 On the owner's machine, built through the solution in Debug and Release, run and looked at:
 
-1. On a 1920 × 1080 display, borderless fullscreen, as the game starts, shows the 640 × 360 image at ×3, with no softness: in a screenshot, every 3 × 3 block is one colour.
+1. On a 1920 × 1080 display, borderless fullscreen, as the game starts, shows the 640 × 360 image at ×3, with no softness: in a screenshot, every 3 × 3 block is one colour. On a display of any other shape there are no black bars: more of space shows, at the same sharpness.
 2. The Frigate starts idle at the field centre, facing D1.
 3. A and D turn the nose through all 8 facings, a step at a time, and the hull doesn't jump. W and S raise and lower the speed, the ship holds it with no key down, and it always flies where its nose points.
 4. Engine start, loop and stop play in every direction. Turning while moving doesn't restart Start.

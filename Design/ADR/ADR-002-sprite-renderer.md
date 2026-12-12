@@ -1,6 +1,6 @@
 # ADR-002 — The renderer: sprites into a 640 × 360 image, shown at a whole-number scale
 
-**Status:** accepted, 2026-12-12
+**Status:** accepted, 2026-12-12. The fixed 640 × 360 image and the black bars round it are **amended by ADR-008**: the image is now the size of the view, which grows to fill the window at the same whole-number scale.
 
 ## Context
 

@@ -146,9 +146,14 @@ std::array<float, 4> ColorFromBgra(std::uint32_t _bgra) noexcept
 UpscaleLayout ComputeUpscaleLayout(int _windowWidthPixels, int _windowHeightPixels) noexcept
 {
   UpscaleLayout layout;
-  layout.scale = std::max(1, std::min(_windowWidthPixels / INTERNAL_WIDTH_PIXELS, _windowHeightPixels / INTERNAL_HEIGHT_PIXELS));
-  layout.offsetXPixels = (_windowWidthPixels - INTERNAL_WIDTH_PIXELS * layout.scale) / 2;
-  layout.offsetYPixels = (_windowHeightPixels - INTERNAL_HEIGHT_PIXELS * layout.scale) / 2;
+  layout.windowPixels = {std::max(1, _windowWidthPixels), std::max(1, _windowHeightPixels)};
+  const int scale = std::max(
+    1, std::min(layout.windowPixels.widthPixels / MIN_VIEW_WIDTH_PIXELS, layout.windowPixels.heightPixels / MIN_VIEW_HEIGHT_PIXELS));
+  layout.scale = scale;
+  // Rounded up, so the view covers the window; what overhangs is less than one scaled pixel, split evenly.
+  layout.viewPixels = {(layout.windowPixels.widthPixels + scale - 1) / scale, (layout.windowPixels.heightPixels + scale - 1) / scale};
+  layout.offsetXPixels = -((layout.viewPixels.widthPixels * scale - layout.windowPixels.widthPixels) / 2);
+  layout.offsetYPixels = -((layout.viewPixels.heightPixels * scale - layout.windowPixels.heightPixels) / 2);
   return layout;
 }
 
@@ -188,11 +193,6 @@ bool SpriteRenderer::Create(GraphicsDevice& _device, std::uint32_t _clearColorBg
   for (std::uint32_t slot = 0; slot < TEXTURE_TABLE_SIZE; ++slot)
   {
     device->CreateShaderResourceView(nullptr, &nullView, TableSlot(slot));
-  }
-
-  if (!CreateInternalImage(_outError))
-  {
-    return false;
   }
 
   const D3D12_HEAP_PROPERTIES uploadHeap = HeapProperties(D3D12_HEAP_TYPE_UPLOAD);
@@ -309,11 +309,30 @@ bool SpriteRenderer::CreatePipelines(std::string& _outError)
   return true;
 }
 
-bool SpriteRenderer::CreateInternalImage(std::string& _outError)
+bool SpriteRenderer::Resize(int _windowWidthPixels, int _windowHeightPixels, std::string& _outError)
+{
+  const UpscaleLayout layout = ComputeUpscaleLayout(_windowWidthPixels, _windowHeightPixels);
+  if (m_internalImage == nullptr || !(layout.viewPixels == m_layout.viewPixels))
+  {
+    // The old image may still be read by a frame in flight, and slot 0 of the table still points at it.
+    m_device->WaitForIdle();
+    m_internalImage.Reset();
+    if (!CreateInternalImage(layout.viewPixels, _outError))
+    {
+      return false;
+    }
+  }
+  m_layout = layout;
+  return true;
+}
+
+bool SpriteRenderer::CreateInternalImage(PixelSize _viewPixels, std::string& _outError)
 {
   ID3D12Device* device = m_device->Device();
   const D3D12_HEAP_PROPERTIES defaultHeap = HeapProperties(D3D12_HEAP_TYPE_DEFAULT);
-  const D3D12_RESOURCE_DESC desc = TextureDesc(INTERNAL_WIDTH_PIXELS, INTERNAL_HEIGHT_PIXELS, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
+  const D3D12_RESOURCE_DESC desc =
+    TextureDesc(static_cast<std::uint32_t>(_viewPixels.widthPixels), static_cast<std::uint32_t>(_viewPixels.heightPixels),
+                D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
 
   // The colour every frame clears to, so the clear takes the fast path (and the debug layer has nothing to say about it).
   D3D12_CLEAR_VALUE clearValue{};
@@ -450,6 +469,15 @@ void SpriteRenderer::Draw(const SpriteInstance& _sprite)
 
 bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::string& _outError)
 {
+  const auto windowWidth = static_cast<int>(_swapChain.WidthPixels());
+  const auto windowHeight = static_cast<int>(_swapChain.HeightPixels());
+  if (m_internalImage == nullptr || !(m_layout.windowPixels == PixelSize{windowWidth, windowHeight}))
+  {
+    _outError = "The renderer was not resized with the swap chain: call SpriteRenderer::Resize after SwapChain::Resize.";
+    return false;
+  }
+  const PixelSize view = m_layout.viewPixels;
+
   FrameResources& frame = m_frames[m_frameIndex];
   m_device->WaitFor(frame.fenceValue);
 
@@ -467,21 +495,21 @@ bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::string& _outError)
   list->SetGraphicsRootDescriptorTable(ROOT_TEXTURE_TABLE, m_textureTable->GetGPUDescriptorHandleForHeapStart());
   list->SetGraphicsRootShaderResourceView(ROOT_INSTANCES, frame.instanceBuffer->GetGPUVirtualAddress());
 
-  // Pass 1: every sprite, 1:1, into the 640 x 360 image.
+  // Pass 1: every sprite, 1:1, into the internal image.
   const D3D12_RESOURCE_BARRIER toTarget =
     Transition(m_internalImage.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
   list->ResourceBarrier(1, &toTarget);
   const D3D12_CPU_DESCRIPTOR_HANDLE internalTarget = m_internalTargetHeap->GetCPUDescriptorHandleForHeapStart();
   list->OMSetRenderTargets(1, &internalTarget, FALSE, nullptr);
   list->ClearRenderTargetView(internalTarget, m_clearColor.data(), 0, nullptr);
-  const D3D12_VIEWPORT internalViewport{0.0f, 0.0f, static_cast<float>(INTERNAL_WIDTH_PIXELS), static_cast<float>(INTERNAL_HEIGHT_PIXELS),
+  const D3D12_VIEWPORT internalViewport{0.0f, 0.0f, static_cast<float>(view.widthPixels), static_cast<float>(view.heightPixels),
                                         0.0f, 1.0f};
-  const D3D12_RECT internalScissor{0, 0, INTERNAL_WIDTH_PIXELS, INTERNAL_HEIGHT_PIXELS};
+  const D3D12_RECT internalScissor{0, 0, view.widthPixels, view.heightPixels};
   list->RSSetViewports(1, &internalViewport);
   list->RSSetScissorRects(1, &internalScissor);
-  const std::array<std::uint32_t, ROOT_CONSTANT_COUNT> spriteConstants{
-    std::bit_cast<std::uint32_t>(static_cast<float>(INTERNAL_WIDTH_PIXELS)),
-    std::bit_cast<std::uint32_t>(static_cast<float>(INTERNAL_HEIGHT_PIXELS)), 0, 0};
+  const std::array<std::uint32_t, ROOT_CONSTANT_COUNT> spriteConstants{std::bit_cast<std::uint32_t>(static_cast<float>(view.widthPixels)),
+                                                                       std::bit_cast<std::uint32_t>(static_cast<float>(view.heightPixels)),
+                                                                       0, 0};
   list->SetGraphicsRoot32BitConstants(ROOT_CONSTANTS, ROOT_CONSTANT_COUNT, spriteConstants.data(), 0);
   list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
   if (spriteCount > 0)
@@ -492,7 +520,7 @@ bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::string& _outError)
     Transition(m_internalImage.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
   list->ResourceBarrier(1, &toShaderResource);
 
-  // Pass 2: the image at the largest whole scale, centred, black around it.
+  // Pass 2: the image at its whole scale, covering the window.
   ID3D12Resource* backBuffer = _swapChain.CurrentBackBuffer();
   const D3D12_RESOURCE_BARRIER toBackTarget = Transition(backBuffer, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
   list->ResourceBarrier(1, &toBackTarget);
@@ -500,16 +528,13 @@ bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::string& _outError)
   list->OMSetRenderTargets(1, &backTarget, FALSE, nullptr);
   const std::array<float, 4> black{0.0f, 0.0f, 0.0f, 1.0f};
   list->ClearRenderTargetView(backTarget, black.data(), 0, nullptr);
-  const auto windowWidth = static_cast<int>(_swapChain.WidthPixels());
-  const auto windowHeight = static_cast<int>(_swapChain.HeightPixels());
   const D3D12_VIEWPORT windowViewport{0.0f, 0.0f, static_cast<float>(windowWidth), static_cast<float>(windowHeight), 0.0f, 1.0f};
   const D3D12_RECT windowScissor{0, 0, windowWidth, windowHeight};
   list->RSSetViewports(1, &windowViewport);
   list->RSSetScissorRects(1, &windowScissor);
-  const UpscaleLayout layout = ComputeUpscaleLayout(windowWidth, windowHeight);
-  const std::array<std::uint32_t, ROOT_CONSTANT_COUNT> upscaleConstants{static_cast<std::uint32_t>(layout.scale),
-                                                                        std::bit_cast<std::uint32_t>(layout.offsetXPixels),
-                                                                        std::bit_cast<std::uint32_t>(layout.offsetYPixels), 0};
+  const std::array<std::uint32_t, ROOT_CONSTANT_COUNT> upscaleConstants{static_cast<std::uint32_t>(m_layout.scale),
+                                                                        std::bit_cast<std::uint32_t>(m_layout.offsetXPixels),
+                                                                        std::bit_cast<std::uint32_t>(m_layout.offsetYPixels), 0};
   list->SetPipelineState(m_upscalePipeline.Get());
   list->SetGraphicsRoot32BitConstants(ROOT_CONSTANTS, ROOT_CONSTANT_COUNT, upscaleConstants.data(), 0);
   list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

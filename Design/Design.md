@@ -35,7 +35,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Isometric tile | 2:1, **32 × 16 pixels**. Station footprints snap to this grid. | 2026-12-12 |
 | Ship facings | **8 directions**, matching the existing ship art. Changed from 16 on the same day. | 2026-12-12 |
 | World axes | **+X runs down-right on screen** (the D7/SE heading) and **+Y down-left** (D1/SW). Tile (x, y) is drawn 16·(x − y) px right of and 8·(x + y) px below tile (0, 0). | 2026-12-12 |
-| Internal resolution | **640 × 360**, scaled by a whole number to the window (×3 at 1920 × 1080). Sprite sizes are judged at this resolution. | 2026-12-12 |
+| Internal resolution | **640 × 360 at least**, scaled by a whole number to the window (×3 at 1920 × 1080). Sprite sizes are judged at this resolution. On a display of another shape the view grows to fill it at the same scale, **showing more of space rather than black bars**: 640 × 400 at 1920 × 1200 ([ADR-008](ADR/ADR-008-view-fills-the-window.md)). | 2026-12-12 |
 
 ### Ships
 

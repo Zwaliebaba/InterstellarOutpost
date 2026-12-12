@@ -83,8 +83,8 @@ int Run(HINSTANCE _instance)
   Neuron::Window window;
   if (!window.Create(_instance,
                      {.title = TITLE,
-                      .baseWidthPixels = Neuron::INTERNAL_WIDTH_PIXELS,
-                      .baseHeightPixels = Neuron::INTERNAL_HEIGHT_PIXELS,
+                      .baseWidthPixels = Neuron::MIN_VIEW_WIDTH_PIXELS,
+                      .baseHeightPixels = Neuron::MIN_VIEW_HEIGHT_PIXELS,
                       .startFullscreen = true},
                      keyboard))
   {
@@ -104,7 +104,8 @@ int Run(HINSTANCE _instance)
     return Fail(error);
   }
   Neuron::SpriteRenderer renderer;
-  if (!renderer.Create(device, Game::SPACE_COLOR_BGRA, error))
+  if (!renderer.Create(device, Game::SPACE_COLOR_BGRA, error) ||
+      !renderer.Resize(static_cast<int>(swapChain.WidthPixels()), static_cast<int>(swapChain.HeightPixels()), error))
   {
     return Fail(error);
   }
@@ -145,7 +146,8 @@ int Run(HINSTANCE _instance)
     {
       device.WaitForIdle();
       if (!swapChain.Resize(static_cast<std::uint32_t>(window.ClientWidthPixels()), static_cast<std::uint32_t>(window.ClientHeightPixels()),
-                            error))
+                            error) ||
+          !renderer.Resize(static_cast<int>(swapChain.WidthPixels()), static_cast<int>(swapChain.HeightPixels()), error))
       {
         return Fail(error);
       }

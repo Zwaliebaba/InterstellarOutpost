@@ -229,7 +229,9 @@ public:
   {
     Game::Camera camera;
     const Neuron::PixelPoint anchor{0, 384};
-    Assert::IsTrue(anchor - camera.TopLeftPixels(anchor) == Neuron::PixelPoint{320, 180});
+    Assert::IsTrue(anchor - camera.TopLeftPixels(anchor, Neuron::MIN_VIEW_PIXELS) == Neuron::PixelPoint{320, 180});
+    // A larger view is centred the same way: 1920 x 1200 at x3 is 640 x 400.
+    Assert::IsTrue(anchor - camera.TopLeftPixels(anchor, {640, 400}) == Neuron::PixelPoint{320, 200});
   }
 
   TEST_METHOD(AtConstantVelocityTheShipStopsMovingOnScreen)
@@ -246,7 +248,7 @@ public:
     {
       const Neuron::WorldVector world{24.0f + 2.0f * static_cast<float>(_frame) / 144.0f, 24.0f};
       const Neuron::PixelPoint anchor = Neuron::RoundToPixel(Neuron::Project(world));
-      return anchor - camera.TopLeftPixels(anchor);
+      return anchor - camera.TopLeftPixels(anchor, Neuron::MIN_VIEW_PIXELS);
     };
     const Neuron::PixelPoint settled = onScreen(0);
     for (int frame = 1; frame < 144; ++frame)
@@ -262,9 +264,11 @@ public:
   {
     Game::Camera camera;
     const Neuron::PixelPoint farOut{5000, -5000};
-    const Neuron::PixelPoint topLeft = camera.TopLeftPixels(farOut);
+    const Neuron::PixelPoint topLeft = camera.TopLeftPixels(farOut, Neuron::MIN_VIEW_PIXELS);
     Assert::AreEqual(Game::FIELD_SIZE_TILES * 16 - 320, topLeft.x);
     Assert::AreEqual(-180, topLeft.y);
+    const Neuron::PixelPoint wideTopLeft = camera.TopLeftPixels(farOut, {860, 360});
+    Assert::AreEqual(Game::FIELD_SIZE_TILES * 16 - 430, wideTopLeft.x);
   }
 };
 
@@ -276,25 +280,42 @@ public:
     const Game::Starfield starfield;
     for (const Neuron::PixelPoint camera : {Neuron::PixelPoint{0, 0}, Neuron::PixelPoint{-1001, 377}, Neuron::PixelPoint{12345, -678}})
     {
-      const std::vector<Game::VisibleStar> visible = starfield.Visible(camera);
+      const std::vector<Game::VisibleStar> visible = starfield.Visible(camera, Neuron::MIN_VIEW_PIXELS);
       Assert::AreEqual(static_cast<int>(starfield.Stars().size()), static_cast<int>(visible.size()));
       for (const Game::VisibleStar& star : visible)
       {
-        Assert::IsTrue(star.screenPixels.x >= 0 && star.screenPixels.x < Neuron::INTERNAL_WIDTH_PIXELS);
-        Assert::IsTrue(star.screenPixels.y >= 0 && star.screenPixels.y < Neuron::INTERNAL_HEIGHT_PIXELS);
+        Assert::IsTrue(star.screenPixels.x >= 0 && star.screenPixels.x < Neuron::MIN_VIEW_WIDTH_PIXELS);
+        Assert::IsTrue(star.screenPixels.y >= 0 && star.screenPixels.y < Neuron::MIN_VIEW_HEIGHT_PIXELS);
       }
     }
+  }
+
+  TEST_METHOD(ALargerViewRepeatsTheSkyWithNoGaps)
+  {
+    // 1280 x 720 is exactly four periods: every star four times, each copy a whole period from the others.
+    const Game::Starfield starfield;
+    const Neuron::PixelSize view{1280, 720};
+    const std::vector<Game::VisibleStar> visible = starfield.Visible({-77, 1234}, view);
+    Assert::AreEqual(4 * static_cast<int>(starfield.Stars().size()), static_cast<int>(visible.size()));
+    for (const Game::VisibleStar& star : visible)
+    {
+      Assert::IsTrue(star.screenPixels.x >= 0 && star.screenPixels.x < view.widthPixels);
+      Assert::IsTrue(star.screenPixels.y >= 0 && star.screenPixels.y < view.heightPixels);
+    }
+    // And a view between whole periods still has every part of it covered: more than one copy, fewer than four.
+    const std::size_t partial = starfield.Visible({0, 0}, {700, 400}).size();
+    Assert::IsTrue(partial > starfield.Stars().size() && partial < 4 * starfield.Stars().size());
   }
 
   TEST_METHOD(TheNearLayerMovesTwiceAsFastAsTheFar)
   {
     const Game::Starfield starfield;
-    const std::vector<Game::VisibleStar> before = starfield.Visible({0, 0});
-    const std::vector<Game::VisibleStar> after = starfield.Visible({8, 0});
+    const std::vector<Game::VisibleStar> before = starfield.Visible({0, 0}, Neuron::MIN_VIEW_PIXELS);
+    const std::vector<Game::VisibleStar> after = starfield.Visible({8, 0}, Neuron::MIN_VIEW_PIXELS);
     for (std::size_t i = 0; i < before.size(); ++i)
     {
       const int movedPixels =
-        (before[i].screenPixels.x - after[i].screenPixels.x + Neuron::INTERNAL_WIDTH_PIXELS) % Neuron::INTERNAL_WIDTH_PIXELS;
+        (before[i].screenPixels.x - after[i].screenPixels.x + Neuron::MIN_VIEW_WIDTH_PIXELS) % Neuron::MIN_VIEW_WIDTH_PIXELS;
       Assert::AreEqual(starfield.Stars()[i].layer == 0 ? 2 : 4, movedPixels);
     }
   }

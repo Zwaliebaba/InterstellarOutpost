@@ -12,9 +12,10 @@ inline constexpr int TILE_HEIGHT_PIXELS = 16;
 inline constexpr int TILE_HALF_WIDTH_PIXELS = TILE_WIDTH_PIXELS / 2;
 inline constexpr int TILE_HALF_HEIGHT_PIXELS = TILE_HEIGHT_PIXELS / 2;
 
-// The internal image everything is drawn into at 1:1, before the whole-number upscale (Design.md).
-inline constexpr int INTERNAL_WIDTH_PIXELS = 640;
-inline constexpr int INTERNAL_HEIGHT_PIXELS = 360;
+// The least of the world a player sees, in internal pixels (Design.md). The whole-number scale is the largest at which
+// this much fits the window; the view then grows past it to fill the window at that scale (ADR-008).
+inline constexpr int MIN_VIEW_WIDTH_PIXELS = 640;
+inline constexpr int MIN_VIEW_HEIGHT_PIXELS = 360;
 
 /// A point or a vector in world space, measured in tile edges. +X runs screen down-right (D7), +Y screen down-left (D1).
 struct WorldVector
@@ -58,7 +59,7 @@ struct WorldRect
   return _a.minX < _b.maxX && _b.minX < _a.maxX && _a.minY < _b.maxY && _b.minY < _a.maxY;
 }
 
-/// Projected pixels: the world laid onto the 640 x 360 plane, before the camera. Continuous until it is rounded.
+/// Projected pixels: the world laid onto the plane of the internal image, before the camera. Continuous until it is rounded.
 struct PixelVector
 {
   float x = 0.0f;
@@ -101,6 +102,20 @@ struct PixelPoint
 {
   return _a.x == _b.x && _a.y == _b.y;
 }
+
+/// A size in whole pixels, such as the view's.
+struct PixelSize
+{
+  int widthPixels = 0;
+  int heightPixels = 0;
+};
+
+[[nodiscard]] constexpr bool operator==(PixelSize _a, PixelSize _b) noexcept
+{
+  return _a.widthPixels == _b.widthPixels && _a.heightPixels == _b.heightPixels;
+}
+
+inline constexpr PixelSize MIN_VIEW_PIXELS{MIN_VIEW_WIDTH_PIXELS, MIN_VIEW_HEIGHT_PIXELS};
 
 /// A whole-pixel rectangle: its top-left corner and its size.
 struct PixelRect

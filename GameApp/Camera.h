@@ -12,10 +12,11 @@ public:
   /// Moves the lookahead toward where the velocity points, critically damped, over _deltaSeconds of render time.
   void Update(Neuron::WorldVector _velocityTilesPerSecond, float _deltaSeconds) noexcept;
 
-  /// The camera's top-left corner in projected pixels. Built from the ship's already-rounded anchor plus a separately
-  /// rounded lookahead, so the ship moves on screen only when the rounded lookahead does. Held inside the field's
-  /// projected bounds plus half a screen.
-  [[nodiscard]] Neuron::PixelPoint TopLeftPixels(Neuron::PixelPoint _shipAnchorPixels) const noexcept;
+  /// The top-left corner, in projected pixels, of a view of _viewPixels centred on the ship plus the lookahead. Built from
+  /// the ship's already-rounded anchor plus a separately rounded lookahead, so the ship moves on screen only when the
+  /// rounded lookahead does. The centre is held inside the field's projected bounds, so at most half a view shows past
+  /// the edge.
+  [[nodiscard]] Neuron::PixelPoint TopLeftPixels(Neuron::PixelPoint _shipAnchorPixels, Neuron::PixelSize _viewPixels) const noexcept;
 
   [[nodiscard]] Neuron::PixelVector LookaheadPixels() const noexcept
   {

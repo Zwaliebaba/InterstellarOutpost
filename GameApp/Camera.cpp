@@ -33,7 +33,7 @@ void Camera::Update(Neuron::WorldVector _velocityTilesPerSecond, float _deltaSec
     SmoothToward(m_lookaheadPixels.y, target.y, m_lookaheadRatePixelsPerSecond.y, LOOKAHEAD_SMOOTHING_SECONDS, _deltaSeconds);
 }
 
-Neuron::PixelPoint Camera::TopLeftPixels(Neuron::PixelPoint _shipAnchorPixels) const noexcept
+Neuron::PixelPoint Camera::TopLeftPixels(Neuron::PixelPoint _shipAnchorPixels, Neuron::PixelSize _viewPixels) const noexcept
 {
   const Neuron::PixelPoint centerPixels = _shipAnchorPixels + Neuron::RoundToPixel(m_lookaheadPixels);
 
@@ -42,7 +42,7 @@ Neuron::PixelPoint Camera::TopLeftPixels(Neuron::PixelPoint _shipAnchorPixels) c
   const int fieldHeightPixels = FIELD_SIZE_TILES * Neuron::TILE_HEIGHT_PIXELS;
   const Neuron::PixelPoint clampedPixels{std::clamp(centerPixels.x, -fieldHalfWidthPixels, fieldHalfWidthPixels),
                                          std::clamp(centerPixels.y, 0, fieldHeightPixels)};
-  return clampedPixels - Neuron::PixelPoint{Neuron::INTERNAL_WIDTH_PIXELS / 2, Neuron::INTERNAL_HEIGHT_PIXELS / 2};
+  return clampedPixels - Neuron::PixelPoint{_viewPixels.widthPixels / 2, _viewPixels.heightPixels / 2};
 }
 
 } // namespace Game
