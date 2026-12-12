@@ -11,7 +11,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <deque>
 #include <memory>
 #include <vector>
 
@@ -59,10 +58,10 @@ private:
   {
     Neuron::ConnectionId connection;
     EntityId shipId = 0;
-    std::deque<ShipCommand> queuedCommands; // arrived and not yet applied, oldest first, at most COMMAND_QUEUE_LIMIT
-    ShipCommand command;                    // the one applied last, repeated while the queue is empty
-    std::vector<EntityId> sensed;           // the ships in the last snapshot, for the sensors' hysteresis
-    std::vector<ShotFired> shotsFired;      // what this player's side sensed since the last snapshot
+    std::vector<ShipCommand> queuedCommands; // arrived and not yet applied, oldest first, at most COMMAND_QUEUE_LIMIT
+    ShipCommand command;                     // the one applied last, repeated while the queue is empty
+    std::vector<EntityId> sensed;            // the ships in the last snapshot, for the sensors' hysteresis
+    std::vector<ShotFired> shotsFired;       // what this player's side sensed since the last snapshot
     std::vector<ShotEnded> shotsEnded;
   };
 

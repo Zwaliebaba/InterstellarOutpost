@@ -49,7 +49,7 @@ void FlightServer::Tick()
     if (!pilot.queuedCommands.empty())
     {
       pilot.command = pilot.queuedCommands.front();
-      pilot.queuedCommands.pop_front();
+      pilot.queuedCommands.erase(pilot.queuedCommands.begin());
     }
     Ship& ship = ShipOf(pilot);
     // Ships do not collide with each other yet: each flies the same field of stations alone.
@@ -193,7 +193,7 @@ void FlightServer::ReadCommands()
     pilot->queuedCommands.push_back(command);
     if (pilot->queuedCommands.size() > static_cast<std::size_t>(COMMAND_QUEUE_LIMIT))
     {
-      pilot->queuedCommands.pop_front(); // too far behind: the oldest is the least worth applying
+      pilot->queuedCommands.erase(pilot->queuedCommands.begin()); // too far behind: the oldest is the least worth applying
     }
   }
 }
