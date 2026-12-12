@@ -25,9 +25,9 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 |---|---|---|
 | Player control | **Both, layered.** The player pilots their own ship directly and also commands other ships. | 2026-12-12 |
 | Combat | **PvE and PvP, by zone.** PvE is the default; PvP happens only in marked zones. The server enforces the zones. | 2026-12-12 |
-| Session shape | **A persistent world.** What a player owns survives logging off. | 2026-12-12 |
+| Session shape | **A persistent universe.** What a player owns survives logging off. | 2026-12-12 |
 | Scale | **Hundreds of players** on one server at once. | 2026-12-12 |
-| World shape | **Sectors**: the world is divided into bounded star systems. The **battlefield** is the sector a player is in, and it is what zooming all the way out fits on the display. | 2026-12-12 |
+| Universe shape | **Sectors**: the universe is divided into bounded star systems. The **battlefield** is the sector a player is in, and it is what zooming all the way out fits on the display. | 2026-12-12 |
 | Sensors | A player sees the whole sector's map, its stations included, but **only the ships within their own or their allies' sensor range**. The Electronic Warfare ship's radar sweep extends it. The server sends a player only what their sensors reach. | 2026-12-12 |
 
 ### Factions

@@ -2,7 +2,7 @@
 
 **Status: the owner settled the slice's open questions on 2026-12-12 (§0); the engineering is proposed and nothing is built.**
 
-The second playable build: **the Frigate fights a handful of enemy ships that the server flies, takes damage, is destroyed and comes back.** It is the smallest slice that is both a game and a real test of the architecture the settled Play section asks for: a pilot who also commands, PvE and PvP by zone, a persistent world, and hundreds of players on one server. It builds nothing that the destination would tear out:
+The second playable build: **the Frigate fights a handful of enemy ships that the server flies, takes damage, is destroyed and comes back.** It is the smallest slice that is both a game and a real test of the architecture the settled Play section asks for: a pilot who also commands, PvE and PvP by zone, a persistent universe, and hundreds of players on one server. It builds nothing that the destination would tear out:
 
 - **Every ship is an entity** with an id, and the client receives one world snapshot that the server filters per player, so hundreds of players is a matter of tuning the filter, not changing the protocol.
 - **Snapshots go out less often than the tick**, and the client draws other ships smoothed between them, so the client is ready for a network it doesn't have yet.
@@ -75,11 +75,11 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 **Shield, then hull.** A hit takes `LASER_DAMAGE` from the shield first. What the shield can't absorb comes off the hull. A shield hit plays `Effect-Shield-Small` round the ship; a hull hit plays the laser's `Hit`. The shield recharges at `SHIELD_RECHARGE_PER_SECOND` once `SHIELD_RECHARGE_DELAY_TICKS` have passed without a hit.
 
-**Stages.** At or below `DAMAGE_LIGHT_PERCENT` hull the ship carries `Light_Loop` at its `Pivot_D<n>`; at or below `DAMAGE_HEAVY_PERCENT`, `Heavy_Loop`. At zero hull it is destroyed: it leaves the world, `Explode` plays where it was, and a debris drift follows.
+**Stages.** At or below `DAMAGE_LIGHT_PERCENT` hull the ship carries `Light_Loop` at its `Pivot_D<n>`; at or below `DAMAGE_HEAVY_PERCENT`, `Heavy_Loop`. At zero hull it is destroyed: it leaves the sector, `Explode` plays where it was, and a debris drift follows.
 
 **Ramming.** After every ship has moved, any two whose collision squares overlap and that can damage each other under the zone rule have collided. Both take `RAM_DAMAGE_PER_TILE_PER_SECOND` times their **closing speed**: the part of their relative velocity along the line between their centres, taken before the stop. Shield first, then hull, as for the laser. Both stop, with their set speed at zero, as in a head-on stop against a station. Then they are pushed apart along the axis of least overlap until they just touch, each by half. A collision below `RAM_MIN_CLOSING_TILES_PER_SECOND` still stops and separates the ships but does no damage, so nudging forward against a ship doesn't wear both down. Ships that can't damage each other pass through each other, and the draw order puts the nearer one in front. Ramming costs the rammer as much as the rammed, by design: it is a last resort, not a weapon. Drones don't ram on purpose; their `Attack` holds off at range (§4).
 
-**Respawn.** A destroyed player's ship comes back after `RESPAWN_TICKS` at `SHIP_START_WORLD`, at full hull and shield, with the FTL arrival effect. Nothing is lost: what death costs is a question for the persistent world, not for this slice.
+**Respawn.** A destroyed player's ship comes back after `RESPAWN_TICKS` at `SHIP_START_WORLD`, at full hull and shield, with the FTL arrival effect. Nothing is lost: what death costs is a question for the persistent universe, not for this slice.
 
 | Constant | Start | Intent |
 |---|---|---|
@@ -100,7 +100,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ## 4. Orders and the drones — *proposed; becomes ADR-010*
 
-**An order becomes a command.** A ship flown by orders gets a `ShipCommand` every tick from an `OrderPilot` that reads its current order and the world as the server sees it. Players and drones are then flown by the same flight model, under the same limits, through the same code: a drone can't turn faster or brake harder than a player, because it can't send anything a player can't. The orders in this slice:
+**An order becomes a command.** A ship flown by orders gets a `ShipCommand` every tick from an `OrderPilot` that reads its current order and the sector as the server sees it. Players and drones are then flown by the same flight model, under the same limits, through the same code: a drone can't turn faster or brake harder than a player, because it can't send anything a player can't. The orders in this slice:
 
 | Order | The pilot's commands |
 |---|---|
@@ -160,7 +160,7 @@ A `DelayedTransport` in `NeuronCore` wraps any `Transport` and holds each messag
 |---|---|
 | `NeuronCore` | `DelayedTransport`. |
 | `GameCommon` | The protocol (`ShipCommand.sequence`, the world snapshot and its events); `EntityId`; `CombatTuning.h` beside `FlightTuning.h`; `ShipFlight` gains a way to set its whole state, for reconciliation. |
-| `GameLogic` | `FlightServer` grows into the world: entities, controllers, command queues, damage, respawn, sensor filtering and snapshots. `LaserShots` sweeps against ships too. New: `OrderPilot`, `CanDamage`, ram resolution, the drones' patrols. |
+| `GameLogic` | `FlightServer` grows into the sector's simulation: entities, controllers, command queues, damage, respawn, sensor filtering and snapshots. `LaserShots` sweeps against ships too. New: `OrderPilot`, `CanDamage`, ram resolution, the drones' patrols. |
 | `GameApp` | `FlightClient` keeps the unacknowledged commands; new `ShipPrediction` and `SnapshotTimeline`; `FlightScene` draws other ships, damage stages, shields, explosions, debris and arrivals. |
 | `InterstellarOutpost` | Wraps the loopback in `DelayedTransport`; the debug key for the delay. |
 
