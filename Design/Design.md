@@ -72,8 +72,14 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 
 | Decision | Detail | Decided |
 |---|---|---|
-| MVP | **Fly one ship among stations.** Scope, proposals and open questions in [`MVP-Flight.md`](MVP-Flight.md). | 2026-12-12 |
-| MVP controls | **8-way keyboard input with inertia**: keys pick one of the 8 directions in screen terms, and the ship turns and accelerates toward it. | 2026-12-12 |
+| MVP | **Fly one ship among stations.** Scope and engineering design in [`MVP-Flight.md`](MVP-Flight.md). | 2026-12-12 |
+| MVP ship | The **Frigate**, the first asset through the pipeline. Its D7 frame durations (7 ms each) are fixed in the art first. | 2026-12-12 |
+| MVP controls | **Keyboard only, 8-way with inertia**: keys pick one of the 8 directions in screen terms, and the ship turns one step at a time and accelerates along its facing. Gamepad later. | 2026-12-12 |
+| MVP braking | **Drag**: the ship coasts to rest when no key is held. | 2026-12-12 |
+| Ships and stations | **One plane.** Ships fly among stations and are drawn behind or in front of them by footprint. **Ships cannot enter a station's footprint.** | 2026-12-12 |
+| MVP field | **48 × 48 tiles**, with a soft wall at the edge. | 2026-12-12 |
+| Backdrop | **Procedural stars** on `#090a14`, generated from a fixed seed in Apollo colours; no backdrop art. | 2026-12-12 |
+| Frame durations | **No frame shorter than 20 ms**; the bake rejects one. It is switched on with or after the Frigate D7 fix. The Colonyship's D1/D7 `Idle` frame goes from 1000 ms to 100 ms. | 2026-12-12 |
 
 ---
 
