@@ -34,6 +34,19 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Ship facings | **8 directions**, matching the existing ship art. Changed from 16 on the same day. | 2026-12-12 |
 | Internal resolution | **640 × 360**, scaled by a whole number to the window (×3 at 1920 × 1080). Sprite sizes are judged at this resolution. | 2026-12-12 |
 
+### Ships
+
+| Decision | Detail | Decided |
+|---|---|---|
+| Drawn per ship and direction | **Idle** (engine off) and **engine start, loop and stop**. Everything else is shared or overlaid. | 2026-12-12 |
+| Destroyed | **Shared explosions** in three sizes (small, medium, large) plus drifting debris, reused by every ship of that size. | 2026-12-12 |
+| Damage | **Two stages**, as shared overlays placed on the hull. Light: sparks and thin smoke. Heavy: fire and thick smoke. | 2026-12-12 |
+| FTL | Ships **arrive and leave by FTL jump**, shown with **one shared jump-in and jump-out effect** in the three sizes. It replaces the per-ship `FTL` animations in `Spaceship-Battleship` and `Spaceship-Cruiser-blur`. | 2026-12-12 |
+| Shields | Ships have **shields**. A hit shows a **shared shield bubble** in the three sizes. | 2026-12-12 |
+| Weapons | **Laser, mass driver ("mac gun"), missiles and space mines.** Each gets a projectile and a muzzle flash as separate sprites, not drawn into the ship. | 2026-12-12 |
+| Class abilities | **Carrier** launches fighters; **Electronic Warfare** runs a radar sweep; **Tanker** refuels other ships; **Colony ship** deploys into a colony. | 2026-12-12 |
+| Missing directions | Filled by **mirroring** where the mirror direction exists. The rest are **drafted** for the owner to repaint. | 2026-12-12 |
+
 ### Art in `Art/`
 
 The art in `Art/` is the owner's own work and the owner's copyright, made in Aseprite. It is unfinished.
@@ -45,6 +58,8 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | Superseded and duplicate files | **Deleted**, not archived; git history keeps them. The owner confirms which version of each set is current before anything is deleted. | 2026-12-12 |
 | Storage | `.aseprite` files stay in **plain git**. No Git LFS. | 2026-12-12 |
 | First asset through the pipeline | The **Frigate**. It goes from finished art to export to on screen before the other ships are finished. | 2026-12-12 |
+| Animation tag names | `<State>_D<n>_<Phase>`, for example `Engine_D3_Start`, `Engine_D3_Loop`, `Engine_D3_Stop`, `Idle_D3`. A tag that doesn't vary by direction leaves out `_D<n>` (`Explode`, `JumpIn`). | 2026-12-12 |
+| Direction numbering | As in `Art/Spaceships/8directiongraph`: **1 = SW, then clockwise**: 2 = W, 3 = NW, 4 = N, 5 = NE, 6 = E, 7 = SE, 8 = S. | 2026-12-12 |
 
 ---
 
@@ -56,8 +71,8 @@ These have come up and are not decided. Don't build on them until they move to �
 - **Single player or multiplayer.** Eight faction colours don't settle it.
 - **Ship roster.** Which classes ship in the game: battleship, carrier, colony ship, cruiser, destroyer, electronic warfare, frigate, tanker, freighter, civilian, dropship.
 - **Relative ship sizes.** How big each class is compared with the others, at 640 × 360.
-- **Direction numbering.** `Art/Spaceships/8directiongraph` numbers the 8 directions 1–8, clockwise from SW, and the ships' `<n>Engines` tags follow it. It is not yet confirmed as the game's numbering.
 - **The eight faction ramps.** `Directional-Battleship` holds eight; each replaces grey steps `#202e37`–`#c7cfcc` and keeps `#151d28` and `#ebede9`. `Directional-Frigate`'s second colouring differs from the battleship's mauve ramp. At game size, grey and blue-grey are hard to tell apart, and so are terracotta and orange. Six of the eight ramps use colours from outside Apollo.
 - **Do aliens rotate?** Whether alien creatures use all 8 facings or move in some other way.
-- **Unit states.** Which states every unit needs, for example idle, moving, firing, damaged, destroyed, under construction.
-- **Art conventions.** The name of the backdrop layer excluded on export, the pattern for animation tag names, how a sprite's ground pivot is marked, when partial transparency is allowed, and whether the palette is locked to Apollo.
+- **States of non-ship units.** Stations and aliens: idle, damaged, destroyed, under construction. Ships are settled above.
+- **Ships built on the map.** Whether ships appear under construction (as in `Orbital-Shipyard3`).
+- **Art conventions.** The name of the backdrop layer excluded on export, how a sprite's pivot and its gun and engine points are marked, when partial transparency is allowed, and whether the palette is locked to Apollo.
