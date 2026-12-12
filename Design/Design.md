@@ -19,6 +19,15 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Genre | An **MMO**. The server is authoritative. Until it is split out, the client executable runs the server in-process. Engineering: [ADR-004](ADR/ADR-004-client-server-libraries.md), [ADR-006](ADR/ADR-006-in-process-server.md). | 2026-12-12 |
 | Server platform | **Windows only.** | 2026-12-12 |
 
+### Play
+
+| Decision | Detail | Decided |
+|---|---|---|
+| Player control | **Both, layered.** The player pilots their own ship directly and also commands other ships. | 2026-12-12 |
+| Combat | **PvE and PvP, by zone.** PvE is the default; PvP happens only in marked zones. The server enforces the zones. | 2026-12-12 |
+| Session shape | **A persistent world.** What a player owns survives logging off. | 2026-12-12 |
+| Scale | **Hundreds of players** on one server at once. | 2026-12-12 |
+
 ### Factions
 
 | Decision | Detail | Decided |
@@ -91,8 +100,9 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 
 These have come up and are not decided. Don't build on them until they move to §1.
 
-- **Genre and mechanics.** Strategy, tactics, building and so on. The ship classes and the upgrade icons hint at this, but nothing is decided.
-- **Single player or multiplayer.** Eight faction colours don't settle it.
+- **Genre and mechanics.** Beyond the settled Play section: strategy, tactics, building and so on. The ship classes and the upgrade icons hint at this, but nothing is decided.
+- **World shape.** One continuous space, or sectors or star systems. This also decides how PvP zones are drawn.
+- **What persists.** Only ships and stations, or cargo and progress too.
 - **Ship roster.** Which classes ship in the game: battleship, carrier, colony ship, cruiser, destroyer, electronic warfare, frigate, tanker, freighter, civilian, dropship.
 - **Relative ship sizes.** How big each class is compared with the others, at 640 × 360.
 - **The eight faction ramps.** `Directional-Battleship` holds eight; each replaces grey steps `#202e37`–`#c7cfcc` and keeps `#151d28` and `#ebede9`. `Directional-Frigate`'s second colouring differs from the battleship's mauve ramp. At game size, grey and blue-grey are hard to tell apart, and so are terracotta and orange. Six of the eight ramps use colours from outside Apollo.
