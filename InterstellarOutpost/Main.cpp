@@ -92,7 +92,7 @@ int Run(HINSTANCE _instance)
     return Fail(error);
   }
   Engine::SpriteRenderer renderer;
-  if (!renderer.Create(device, error))
+  if (!renderer.Create(device, Game::SPACE_COLOR_BGRA, error))
   {
     return Fail(error);
   }
@@ -141,7 +141,7 @@ int Run(HINSTANCE _instance)
     }
 
     scene.Render(renderer, static_cast<float>(accumulatorSeconds / static_cast<double>(Game::TICK_SECONDS)), deltaMs);
-    if (!renderer.RenderFrame(swapChain, Game::SPACE_COLOR_BGRA, error))
+    if (!renderer.RenderFrame(swapChain, error))
     {
       return Fail(error);
     }

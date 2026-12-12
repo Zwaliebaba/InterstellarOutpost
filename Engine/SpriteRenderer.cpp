@@ -160,9 +160,10 @@ SpriteRenderer::~SpriteRenderer()
   }
 }
 
-bool SpriteRenderer::Create(GraphicsDevice& _device, std::string& _outError)
+bool SpriteRenderer::Create(GraphicsDevice& _device, std::uint32_t _clearColorBgra, std::string& _outError)
 {
   m_device = &_device;
+  m_clearColor = ColorFromBgra(_clearColorBgra);
   ID3D12Device* device = _device.Device();
 
   if (!CreateRootSignature(_outError) || !CreatePipelines(_outError))
@@ -313,8 +314,13 @@ bool SpriteRenderer::CreateInternalImage(std::string& _outError)
   ID3D12Device* device = m_device->Device();
   const D3D12_HEAP_PROPERTIES defaultHeap = HeapProperties(D3D12_HEAP_TYPE_DEFAULT);
   const D3D12_RESOURCE_DESC desc = TextureDesc(INTERNAL_WIDTH_PIXELS, INTERNAL_HEIGHT_PIXELS, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
+
+  // The colour every frame clears to, so the clear takes the fast path (and the debug layer has nothing to say about it).
+  D3D12_CLEAR_VALUE clearValue{};
+  clearValue.Format = desc.Format;
+  std::copy(m_clearColor.begin(), m_clearColor.end(), std::begin(clearValue.Color));
   HRESULT result = device->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
-                                                   nullptr, IID_PPV_ARGS(&m_internalImage));
+                                                   &clearValue, IID_PPV_ARGS(&m_internalImage));
   if (FAILED(result))
   {
     _outError = "CreateCommittedResource (internal image) failed: " + HresultText(result);
@@ -442,7 +448,7 @@ void SpriteRenderer::Draw(const SpriteInstance& _sprite)
   }
 }
 
-bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::uint32_t _clearColorBgra, std::string& _outError)
+bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::string& _outError)
 {
   FrameResources& frame = m_frames[m_frameIndex];
   m_device->WaitFor(frame.fenceValue);
@@ -467,8 +473,7 @@ bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::uint32_t _clearColo
   list->ResourceBarrier(1, &toTarget);
   const D3D12_CPU_DESCRIPTOR_HANDLE internalTarget = m_internalTargetHeap->GetCPUDescriptorHandleForHeapStart();
   list->OMSetRenderTargets(1, &internalTarget, FALSE, nullptr);
-  const std::array<float, 4> clearColor = ColorFromBgra(_clearColorBgra);
-  list->ClearRenderTargetView(internalTarget, clearColor.data(), 0, nullptr);
+  list->ClearRenderTargetView(internalTarget, m_clearColor.data(), 0, nullptr);
   const D3D12_VIEWPORT internalViewport{0.0f, 0.0f, static_cast<float>(INTERNAL_WIDTH_PIXELS), static_cast<float>(INTERNAL_HEIGHT_PIXELS),
                                         0.0f, 1.0f};
   const D3D12_RECT internalScissor{0, 0, INTERNAL_WIDTH_PIXELS, INTERNAL_HEIGHT_PIXELS};

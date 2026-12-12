@@ -64,7 +64,9 @@ public:
   SpriteRenderer(const SpriteRenderer&) = delete;
   SpriteRenderer& operator=(const SpriteRenderer&) = delete;
 
-  [[nodiscard]] bool Create(GraphicsDevice& _device, std::string& _outError);
+  /// _clearColorBgra is what every frame starts from. It is fixed here, at creation, because the internal image is created
+  /// with it as its optimized clear value, and a clear to any other colour is the slow path.
+  [[nodiscard]] bool Create(GraphicsDevice& _device, std::uint32_t _clearColorBgra, std::string& _outError);
 
   /// Uploads a sprite sheet and returns the slot sprites use to draw from it. Blocks until the copy is done.
   [[nodiscard]] bool LoadTexture(const DdsTexture& _texture, std::uint32_t& _outSlot, std::string& _outError);
@@ -72,8 +74,8 @@ public:
   /// Queues a sprite for this frame. Sprites are drawn in the order they are queued: back to front.
   void Draw(const SpriteInstance& _sprite);
 
-  /// Draws the queued sprites over _clearColorBgra, scales the result into the swap chain and presents it.
-  [[nodiscard]] bool RenderFrame(SwapChain& _swapChain, std::uint32_t _clearColorBgra, std::string& _outError);
+  /// Draws the queued sprites over the clear colour, scales the result into the swap chain and presents it.
+  [[nodiscard]] bool RenderFrame(SwapChain& _swapChain, std::string& _outError);
 
 private:
   struct FrameResources
@@ -100,6 +102,7 @@ private:
   std::array<FrameResources, FRAMES_IN_FLIGHT> m_frames;
   std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> m_textures;
   std::vector<SpriteInstance> m_queued;
+  std::array<float, 4> m_clearColor{}; // RGBA, the internal image's optimized clear value
   std::uint32_t m_tableStrideBytes = 0;
   std::uint32_t m_nextSlot = INTERNAL_IMAGE_SLOT + 1;
   std::uint32_t m_frameIndex = 0;
