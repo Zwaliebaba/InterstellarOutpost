@@ -71,7 +71,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ## 3. Damage — *proposed; figures to be tuned by feel*
 
-**Hits.** A shot ends at the first thing its sweep enters: a station footprint as today, or the collision square of a ship **other than its shooter's**, which can be damaged by it under the zone rule. In a PvE zone a shot passes through ships of its shooter's faction, exactly as it does today. In a PvP zone it stops on any ship but its shooter's. The rule is one function, `CanDamage(attacker, target, zone)`, in `GameLogic`.
+**Hits.** A shot ends at the first thing its sweep enters: a station footprint as today, or the collision square of a ship **other than its shooter's**, which can be damaged by it under the zone rule. In a PvE zone a shot passes through ships of its shooter's faction, exactly as it does today. In a PvP zone it stops on any ship not controlled by the same player as its shooter: the shooter, and later that player's own escorts, are never hit by their own fire or rammed by each other. The rule is one function, `CanDamage(attacker, target, zone)`, in `GameLogic`.
 
 **Shield, then hull.** A hit takes `LASER_DAMAGE` from the shield first. What the shield can't absorb comes off the hull. A shield hit plays `Effect-Shield-Small` round the ship; a hull hit plays the laser's `Hit`. The shield recharges at `SHIELD_RECHARGE_PER_SECOND` once `SHIELD_RECHARGE_DELAY_TICKS` have passed without a hit.
 
