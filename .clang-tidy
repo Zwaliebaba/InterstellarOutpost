@@ -65,7 +65,9 @@ Checks: >
   modernize-use-nullptr,
   modernize-use-override,
   -bugprone-easily-swappable-parameters,
+  -bugprone-invalid-enum-default-initialization,
   -bugprone-narrowing-conversions,
+  -bugprone-random-generator-seed,
   -clang-analyzer-optin.performance.Padding,
   -performance-enum-size
 
@@ -88,6 +90,17 @@ Checks: >
 # not a fact derived from how many enumerators exist today, and "no enumerator needs that many bits
 # yet" is an argument for changing a format, which is the change this repository must not make
 # casually.
+#
+# `-bugprone-invalid-enum-default-initialization` is off because Direct3D 12 is written with it.
+# The SDK's own idiom is to zero a description (`D3D12_GRAPHICS_PIPELINE_STATE_DESC desc{}`) and
+# set the fields that matter, and several SDK enums -- D3D12_BLEND, D3D12_CULL_MODE,
+# D3D12_HEAP_TYPE -- have no zero enumerator, so the check fires on every description in the
+# renderer. clang-tidy 22 introduced it; it was the first run against MSVC that found it.
+#
+# `-bugprone-random-generator-seed` is off because AGENTS.md R16 REQUIRES what it forbids:
+# randomness from a pinned generator with a recorded seed. A procedural starfield, or a world the
+# client and the server must generate identically, is seeded with a constant on purpose. The
+# defect the check looks for, a seed nobody chose, is ruled out by R16 rather than by a linter.
 #
 # NOTE ON THE FORMAT: `Checks:` is a FOLDED scalar, so a `#` line indented under it is not a
 # comment — it folds into the value and corrupts the check list. Every comment belongs here.
