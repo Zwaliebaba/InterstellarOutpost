@@ -14,6 +14,7 @@
 #include "SpriteRenderer.h"
 #include "SwapChain.h"
 #include "TickClock.h"
+#include "ViewZoom.h"
 #include "Window.h"
 
 namespace
@@ -103,9 +104,16 @@ int Run(HINSTANCE _instance)
   {
     return Fail(error);
   }
+  // Zoom 1.0 is the standard level; the wheel zooms out until the whole field fits (Design.md, ADR-009).
+  Game::ViewZoom zoom;
+  const auto resizeView = [&swapChain, &zoom](Neuron::SpriteRenderer& _renderer, std::string& _outError)
+  {
+    const Neuron::PixelSize windowPixels{static_cast<int>(swapChain.WidthPixels()), static_cast<int>(swapChain.HeightPixels())};
+    zoom.SetFurthest(Game::FieldZoom(windowPixels));
+    return _renderer.Resize(windowPixels.widthPixels, windowPixels.heightPixels, zoom.Furthest(), _outError);
+  };
   Neuron::SpriteRenderer renderer;
-  if (!renderer.Create(device, Game::SPACE_COLOR_BGRA, error) ||
-      !renderer.Resize(static_cast<int>(swapChain.WidthPixels()), static_cast<int>(swapChain.HeightPixels()), error))
+  if (!renderer.Create(device, Game::SPACE_COLOR_BGRA, error) || !resizeView(renderer, error))
   {
     return Fail(error);
   }
@@ -147,7 +155,7 @@ int Run(HINSTANCE _instance)
       device.WaitForIdle();
       if (!swapChain.Resize(static_cast<std::uint32_t>(window.ClientWidthPixels()), static_cast<std::uint32_t>(window.ClientHeightPixels()),
                             error) ||
-          !renderer.Resize(static_cast<int>(swapChain.WidthPixels()), static_cast<int>(swapChain.HeightPixels()), error))
+          !resizeView(renderer, error))
       {
         return Fail(error);
       }
@@ -171,6 +179,9 @@ int Run(HINSTANCE _instance)
       return Fail("The connection to the server closed.");
     }
 
+    zoom.Scroll(window.ConsumeWheelNotches());
+    zoom.Update(static_cast<float>(deltaMs) / 1000.0f);
+    renderer.SetZoom(zoom.Current());
     scene.Render(renderer, clock.TickFraction(), deltaMs);
     if (!renderer.RenderFrame(swapChain, error))
     {
@@ -186,7 +197,8 @@ int Run(HINSTANCE _instance)
 // NOLINTNEXTLINE(readability-identifier-naming)
 int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 {
-  // Whole-number scaling needs real pixels: without this, Windows would stretch the image on a scaled display.
+  // Drawing at the display's native resolution needs real pixels: without this, Windows would stretch the image on a
+  // scaled display.
   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
   return Run(_instance);
 }

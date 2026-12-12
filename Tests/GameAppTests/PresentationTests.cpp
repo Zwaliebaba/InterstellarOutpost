@@ -6,6 +6,8 @@
 #include "ShipEngineAnimation.h"
 #include "Starfield.h"
 #include "FootprintSlice.h"
+#include "ViewLayout.h"
+#include "ViewZoom.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
@@ -256,9 +258,9 @@ public:
   {
     Game::Camera camera;
     const Neuron::PixelPoint anchor{0, 384};
-    Assert::IsTrue(anchor - camera.TopLeftPixels(anchor, Neuron::MIN_VIEW_PIXELS) == Neuron::PixelPoint{320, 180});
+    Assert::IsTrue(anchor - camera.TopLeftPixels(anchor, Neuron::MIN_VIEW_PIXELS, 0.0f) == Neuron::PixelPoint{320, 180});
     // A larger view is centred the same way: 1920 x 1200 at x3 is 640 x 400.
-    Assert::IsTrue(anchor - camera.TopLeftPixels(anchor, {640, 400}) == Neuron::PixelPoint{320, 200});
+    Assert::IsTrue(anchor - camera.TopLeftPixels(anchor, {640, 400}, 0.0f) == Neuron::PixelPoint{320, 200});
   }
 
   TEST_METHOD(AtConstantVelocityTheShipStopsMovingOnScreen)
@@ -275,7 +277,7 @@ public:
     {
       const Neuron::WorldVector world{24.0f + 2.0f * static_cast<float>(_frame) / 144.0f, 24.0f};
       const Neuron::PixelPoint anchor = Neuron::RoundToPixel(Neuron::Project(world));
-      return anchor - camera.TopLeftPixels(anchor, Neuron::MIN_VIEW_PIXELS);
+      return anchor - camera.TopLeftPixels(anchor, Neuron::MIN_VIEW_PIXELS, 0.0f);
     };
     const Neuron::PixelPoint settled = onScreen(0);
     for (int frame = 1; frame < 144; ++frame)
@@ -291,11 +293,132 @@ public:
   {
     Game::Camera camera;
     const Neuron::PixelPoint farOut{5000, -5000};
-    const Neuron::PixelPoint topLeft = camera.TopLeftPixels(farOut, Neuron::MIN_VIEW_PIXELS);
+    const Neuron::PixelPoint topLeft = camera.TopLeftPixels(farOut, Neuron::MIN_VIEW_PIXELS, 0.0f);
     Assert::AreEqual(Game::FIELD_SIZE_TILES * 16 - 320, topLeft.x);
     Assert::AreEqual(-180, topLeft.y);
-    const Neuron::PixelPoint wideTopLeft = camera.TopLeftPixels(farOut, {860, 360});
+    const Neuron::PixelPoint wideTopLeft = camera.TopLeftPixels(farOut, {860, 360}, 0.0f);
     Assert::AreEqual(Game::FIELD_SIZE_TILES * 16 - 430, wideTopLeft.x);
+  }
+
+  TEST_METHOD(AllTheWayOutTheViewIsCenteredOnTheField)
+  {
+    Game::Camera camera;
+    const Neuron::ViewLayout layout = Neuron::ComputeViewLayout(1920, 1080, Game::FieldZoom({1920, 1080}));
+    const Neuron::PixelPoint fieldCenterPixels{0, Game::FIELD_SIZE_TILES * Neuron::TILE_HALF_HEIGHT_PIXELS};
+    for (const Neuron::PixelPoint ship :
+         {Neuron::PixelPoint{0, 0}, Neuron::PixelPoint{-700, 384}, Neuron::PixelPoint{700, 384}, Neuron::PixelPoint{0, 760}})
+    {
+      const Neuron::PixelPoint topLeft = camera.TopLeftPixels(ship, layout.viewPixels, 1.0f);
+      const Neuron::PixelPoint center = topLeft + Neuron::PixelPoint{layout.viewPixels.widthPixels / 2, layout.viewPixels.heightPixels / 2};
+      Assert::IsTrue(center == fieldCenterPixels);
+      // And the whole field is in view: its corners at x = +-768, y = 0 and y = 768.
+      Assert::IsTrue(topLeft.x <= -768 && topLeft.x + layout.viewPixels.widthPixels >= 768);
+      Assert::IsTrue(topLeft.y <= 0 && topLeft.y + layout.viewPixels.heightPixels >= 768);
+    }
+  }
+
+  TEST_METHOD(TheShipStaysInViewAtEveryZoom)
+  {
+    Game::Camera camera;
+    const float furthest = Game::FieldZoom({1920, 1080});
+    for (int step = 0; step <= 20; ++step)
+    {
+      const float zoom = 1.0f + (furthest - 1.0f) * static_cast<float>(step) / 20.0f;
+      const Neuron::ViewLayout layout = Neuron::ComputeViewLayout(1920, 1080, zoom);
+      const float progress = Game::ZoomOutProgress(layout.zoom, furthest);
+      for (int column = 0; column <= Game::FIELD_SIZE_TILES; column += 4)
+      {
+        for (int row = 0; row <= Game::FIELD_SIZE_TILES; row += 4)
+        {
+          const Neuron::PixelPoint ship = Neuron::ProjectTile(column, row);
+          const Neuron::PixelPoint onScreen = ship - camera.TopLeftPixels(ship, layout.viewPixels, progress);
+          // A ship on the field's wall may sit on the view's edge at the standard zoom, as it always has; never past it.
+          Assert::IsTrue(onScreen.x >= 0 && onScreen.x <= layout.viewPixels.widthPixels);
+          Assert::IsTrue(onScreen.y >= 0 && onScreen.y <= layout.viewPixels.heightPixels);
+        }
+      }
+    }
+  }
+};
+
+TEST_CLASS(ViewZoomTests)
+{
+public:
+  TEST_METHOD(TheWholeFieldFitsAtTheFurthestZoom)
+  {
+    // At 16:9 the field's 1536 x 768 pixels and their margin set the width: 1.2 window pixels to an art pixel at
+    // 1920 x 1080, which is zoom 0.4 of the standard x3, and the same zoom at every 16:9 size.
+    Assert::AreEqual(0.4f, Game::FieldZoom({1920, 1080}), 1e-5f);
+    Assert::AreEqual(0.4f, Game::FieldZoom({3840, 2160}), 1e-5f);
+    Assert::AreEqual(0.4f, Game::FieldZoom({640, 360}), 1e-5f);
+    // 21:9 is held by its height: 1440 / 832 window pixels to an art pixel, against the standard x4.
+    Assert::AreEqual(1440.0f / 832.0f / 4.0f, Game::FieldZoom({3440, 1440}), 1e-5f);
+  }
+
+  TEST_METHOD(FourNotchesHalveOrDoubleTheZoom)
+  {
+    Game::ViewZoom zoom;
+    zoom.SetFurthest(0.1f);
+    zoom.Scroll(-4.0f);
+    Assert::AreEqual(0.5f, zoom.Target(), 1e-5f);
+    zoom.Scroll(-4.0f);
+    Assert::AreEqual(0.25f, zoom.Target(), 1e-5f);
+    zoom.Scroll(4.0f);
+    Assert::AreEqual(0.5f, zoom.Target(), 1e-5f);
+  }
+
+  TEST_METHOD(TheWheelStopsAtTheStandardLevelAndTheFurthest)
+  {
+    Game::ViewZoom zoom;
+    zoom.SetFurthest(0.4f);
+    zoom.Scroll(10.0f);
+    Assert::AreEqual(1.0f, zoom.Target());
+    zoom.Scroll(-100.0f);
+    Assert::AreEqual(0.4f, zoom.Target());
+  }
+
+  TEST_METHOD(TheZoomEasesThereWithoutOvershooting)
+  {
+    Game::ViewZoom zoom;
+    zoom.SetFurthest(0.4f);
+    zoom.Scroll(-4.0f);
+    Assert::AreEqual(1.0f, zoom.Current());
+    float previous = zoom.Current();
+    for (int frame = 0; frame < 60; ++frame)
+    {
+      zoom.Update(1.0f / 144.0f);
+      Assert::IsTrue(zoom.Current() <= previous && zoom.Current() >= zoom.Target());
+      previous = zoom.Current();
+    }
+    // After one smoothing time the gap, measured as a ratio, is down to about a third of what it was.
+    Game::ViewZoom timed;
+    timed.SetFurthest(0.4f);
+    timed.Scroll(-4.0f);
+    timed.Update(Game::ZOOM_SMOOTHING_SECONDS);
+    Assert::AreEqual(std::exp(-1.0f) * std::log(2.0f), std::log(timed.Current() / timed.Target()), 1e-4f);
+    // And it arrives, exactly, rather than creeping forever.
+    timed.Update(1.0f);
+    Assert::AreEqual(timed.Target(), timed.Current());
+  }
+
+  TEST_METHOD(ANewWindowHoldsTheZoomInItsRange)
+  {
+    Game::ViewZoom zoom;
+    zoom.SetFurthest(0.25f);
+    zoom.Scroll(-8.0f);
+    zoom.Update(1.0f);
+    Assert::AreEqual(0.25f, zoom.Current(), 1e-5f);
+    zoom.SetFurthest(0.4f);
+    Assert::AreEqual(0.4f, zoom.Current());
+    Assert::AreEqual(0.4f, zoom.Target());
+  }
+
+  TEST_METHOD(ProgressRunsFromTheStandardLevelToTheFurthest)
+  {
+    Assert::AreEqual(0.0f, Game::ZoomOutProgress(1.0f, 0.4f));
+    Assert::AreEqual(1.0f, Game::ZoomOutProgress(0.4f, 0.4f));
+    Assert::AreEqual(0.5f, Game::ZoomOutProgress(0.7f, 0.4f), 1e-5f);
+    Assert::AreEqual(0.0f, Game::ZoomOutProgress(1.0f, 1.0f));
   }
 };
 

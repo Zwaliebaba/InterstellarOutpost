@@ -27,7 +27,7 @@ The palette lock (`Design.md`: Apollo only, fully opaque, normal blending, a `BG
   The tool never snaps a colour or bakes an opacity itself; that was done once, in the art, and the check keeps it that way.
 - **Pixel format:** `DXGI_FORMAT_B8G8R8A8_UNORM`, uncompressed, one mip level, in the legacy DDS header (masks `00FF0000 / 0000FF00 / 000000FF / FF000000`). Every loader and viewer reads that header as `B8G8R8A8_UNORM`, and a hand-written loader (R14) needs only the 128-byte header.
   - **No block compression:** BC1–BC7 average colours inside 4 × 4 blocks, which breaks hard pixel edges and moves colours off the Apollo palette. Faction recolouring needs the exact colours.
-  - **No mipmaps:** the image is drawn at whole-number scales of 640 × 360 (`Design.md`), never smaller than 1:1.
+  - **No mipmaps:** sprites are always drawn 1:1 into the internal image. Zooming out shrinks that finished, opaque image in the upscale pass (ADR-009), never a sprite texture, so no texture needs a mip chain.
 - **Layout:** one texture per sprite file, not one atlas for the game.
   - Each frame is trimmed to its opaque pixels.
   - Frames with identical pixels are stored once: 2,308 frames become 1,805 stored cells.

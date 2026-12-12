@@ -19,6 +19,17 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Genre | An **MMO**. The server is authoritative. Until it is split out, the client executable runs the server in-process. Engineering: [ADR-004](ADR/ADR-004-client-server-libraries.md), [ADR-006](ADR/ADR-006-in-process-server.md). | 2026-12-12 |
 | Server platform | **Windows only.** | 2026-12-12 |
 
+### Play
+
+| Decision | Detail | Decided |
+|---|---|---|
+| Player control | **Both, layered.** The player pilots their own ship directly and also commands other ships. | 2026-12-12 |
+| Combat | **PvE and PvP, by zone.** PvE is the default; PvP happens only in marked zones. The server enforces the zones. | 2026-12-12 |
+| Session shape | **A persistent universe.** What a player owns survives logging off. | 2026-12-12 |
+| Scale | **Hundreds of players** on one server at once. | 2026-12-12 |
+| Universe shape | **Sectors**: the universe is divided into bounded star systems. The **battlefield** is the sector a player is in, and it is what zooming all the way out fits on the display. | 2026-12-12 |
+| Sensors | A player sees the whole sector's map, its stations included, but **only the ships within their own or their allies' sensor range**. The Electronic Warfare ship's radar sweep extends it. The server sends a player only what their sensors reach. | 2026-12-12 |
+
 ### Factions
 
 | Decision | Detail | Decided |
@@ -35,7 +46,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Isometric tile | 2:1, **32 × 16 pixels**. Station footprints snap to this grid. | 2026-12-12 |
 | Ship facings | **16 directions**, 22.5° apart in world space, so turning is smooth. Changed from 16 to 8 and back to 16 on the same day. The eight compass points are the existing art; the eight in-betweens are drafted from them (see "Missing directions"). Every ship drawn with facings has all 16: Battleship, Carrier, Colonyship, Cruiser, Destroyer, Electronic Warfare, Frigate, Tanker and the Fighter. | 2026-12-12 |
 | World axes | **+X runs down-right on screen** (the D13/SE heading) and **+Y down-left** (D1/SW). Tile (x, y) is drawn 16·(x − y) px right of and 8·(x + y) px below tile (0, 0). | 2026-12-12 |
-| Internal resolution | **640 × 360 at least**, scaled by a whole number to the window (×3 at 1920 × 1080). Sprite sizes are judged at this resolution. On a display of another shape the view grows to fill it at the same scale, **showing more of space rather than black bars**: 640 × 400 at 1920 × 1200 ([ADR-008](ADR/ADR-008-view-fills-the-window.md)). | 2026-12-12 |
+| View and zoom | **Drawn at the display's native resolution** (1920 × 1080 on the owner's laptop), and the player **zooms smoothly with the mouse wheel**. **Zoom 1.0 is the standard level**: 640 × 360 of world at least, scaled by the largest whole number that fits (×3 at 1920 × 1080). Sprite sizes are judged there, and it is as far in as the player can zoom. Zooming out goes much further, **until the whole battlefield fits on the display**, with the sprites scaled down. At every level the view fills the display, showing more of space rather than black bars. A ship is drawn as its scaled-down sprite while it is readable, and **below a set size on screen as an icon** of its class, in its faction's colour. Replaces "640 × 360 at least, scaled by a whole number to the window", which [ADR-008](ADR/ADR-008-view-fills-the-window.md) built. Engineering: [ADR-009](ADR/ADR-009-smooth-zoom.md). | 2026-12-12 |
 
 ### Ships
 
@@ -91,9 +102,11 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 
 These have come up and are not decided. Don't build on them until they move to §1.
 
-- **Genre and mechanics.** Strategy, tactics, building and so on. The ship classes and the upgrade icons hint at this, but nothing is decided.
-- **Single player or multiplayer.** Eight faction colours don't settle it.
+- **Genre and mechanics.** Beyond the settled Play section: strategy, tactics, building and so on. The ship classes and the upgrade icons hint at this, but nothing is decided.
+- **Sectors.** How big a sector is, how many there are, and how ships travel between them. Ships arrive and leave by FTL jump (§1, Ships), but whether that is how a ship changes sector is not decided. How PvP zones are drawn within a sector.
+- **What persists.** Only ships and stations, or cargo and progress too.
 - **Ship roster.** Which classes ship in the game: battleship, carrier, colony ship, cruiser, destroyer, electronic warfare, frigate, tanker, freighter, civilian, dropship.
+- **Ship icons.** The icon set for zoomed-out ships, one per class, and the on-screen size below which it replaces the sprite.
 - **Relative ship sizes.** How big each class is compared with the others, at 640 × 360.
 - **The eight faction ramps.** `Directional-Battleship` holds eight; each replaces grey steps `#202e37`–`#c7cfcc` and keeps `#151d28` and `#ebede9`. `Directional-Frigate`'s second colouring differs from the battleship's mauve ramp. At game size, grey and blue-grey are hard to tell apart, and so are terracotta and orange. Six of the eight ramps use colours from outside Apollo.
 - **Do aliens rotate?** Whether alien creatures use all 8 facings or move in some other way.

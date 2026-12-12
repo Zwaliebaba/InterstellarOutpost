@@ -1,6 +1,6 @@
 # ADR-008 — The view grows to fill the window at a whole-number scale
 
-**Status:** accepted, 2026-12-12. Amends the upscale in ADR-002.
+**Status:** accepted, 2026-12-12. Amends the upscale in ADR-002. **Superseded by ADR-009** the same day: the scale is no longer a whole number but the player's zoom, and zoom 1.0 gives exactly the layout below.
 
 ## Context
 

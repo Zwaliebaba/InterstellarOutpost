@@ -24,10 +24,10 @@ namespace
 {
 
 // Root parameters, in the order CreateRootSignature declares them.
-constexpr UINT ROOT_CONSTANTS = 0;     // b0: four 32-bit values; each shader reads its own layout
+constexpr UINT ROOT_CONSTANTS = 0;     // b0: five 32-bit values; each shader reads its own layout
 constexpr UINT ROOT_INSTANCES = 1;     // t0, space0: the frame's SpriteInstance structured buffer
 constexpr UINT ROOT_TEXTURE_TABLE = 2; // t0..t127, space1: the texture table
-constexpr UINT ROOT_CONSTANT_COUNT = 4;
+constexpr UINT ROOT_CONSTANT_COUNT = 5;
 
 D3D12_RESOURCE_BARRIER Transition(ID3D12Resource* _resource, D3D12_RESOURCE_STATES _before, D3D12_RESOURCE_STATES _after) noexcept
 {
@@ -143,20 +143,6 @@ std::array<float, 4> ColorFromBgra(std::uint32_t _bgra) noexcept
 
 } // namespace
 
-UpscaleLayout ComputeUpscaleLayout(int _windowWidthPixels, int _windowHeightPixels) noexcept
-{
-  UpscaleLayout layout;
-  layout.windowPixels = {std::max(1, _windowWidthPixels), std::max(1, _windowHeightPixels)};
-  const int scale = std::max(
-    1, std::min(layout.windowPixels.widthPixels / MIN_VIEW_WIDTH_PIXELS, layout.windowPixels.heightPixels / MIN_VIEW_HEIGHT_PIXELS));
-  layout.scale = scale;
-  // Rounded up, so the view covers the window; what overhangs is less than one scaled pixel, split evenly.
-  layout.viewPixels = {(layout.windowPixels.widthPixels + scale - 1) / scale, (layout.windowPixels.heightPixels + scale - 1) / scale};
-  layout.offsetXPixels = -((layout.viewPixels.widthPixels * scale - layout.windowPixels.widthPixels) / 2);
-  layout.offsetYPixels = -((layout.viewPixels.heightPixels * scale - layout.windowPixels.heightPixels) / 2);
-  return layout;
-}
-
 SpriteRenderer::~SpriteRenderer()
 {
   if (m_device != nullptr)
@@ -260,10 +246,23 @@ bool SpriteRenderer::CreateRootSignature(std::string& _outError)
   parameters[ROOT_TEXTURE_TABLE].DescriptorTable.pDescriptorRanges = &textures;
   parameters[ROOT_TEXTURE_TABLE].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
-  // No samplers at all: every texture read is a Load on whole texel coordinates, so no filtering can creep in.
+  // One sampler, read by the upscale pass alone, which blends neighbouring art pixels only where they meet on a window
+  // pixel (UpscalePS.hlsl, ADR-009). Sprites still read every texel with Load, so no filtering reaches the art itself.
+  D3D12_STATIC_SAMPLER_DESC sampler{};
+  sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
+  sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+  sampler.AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+  sampler.AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+  sampler.ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;
+  sampler.MaxLOD = D3D12_FLOAT32_MAX;
+  sampler.ShaderRegister = 0;
+  sampler.RegisterSpace = 0;
+  sampler.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
   D3D12_ROOT_SIGNATURE_DESC desc{};
   desc.NumParameters = static_cast<UINT>(parameters.size());
   desc.pParameters = parameters.data();
+  desc.NumStaticSamplers = 1;
+  desc.pStaticSamplers = &sampler;
   desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_DENY_HULL_SHADER_ROOT_ACCESS | D3D12_ROOT_SIGNATURE_FLAG_DENY_DOMAIN_SHADER_ROOT_ACCESS |
                D3D12_ROOT_SIGNATURE_FLAG_DENY_GEOMETRY_SHADER_ROOT_ACCESS;
 
@@ -309,21 +308,30 @@ bool SpriteRenderer::CreatePipelines(std::string& _outError)
   return true;
 }
 
-bool SpriteRenderer::Resize(int _windowWidthPixels, int _windowHeightPixels, std::string& _outError)
+bool SpriteRenderer::Resize(int _windowWidthPixels, int _windowHeightPixels, float _furthestZoom, std::string& _outError)
 {
-  const UpscaleLayout layout = ComputeUpscaleLayout(_windowWidthPixels, _windowHeightPixels);
-  if (m_internalImage == nullptr || !(layout.viewPixels == m_layout.viewPixels))
+  // The furthest zoom needs the most art pixels; every closer zoom draws into the top-left corner of the same image.
+  const ViewLayout furthest = ComputeViewLayout(_windowWidthPixels, _windowHeightPixels, _furthestZoom);
+  if (m_internalImage == nullptr || !(furthest.viewPixels == m_imagePixels))
   {
     // The old image may still be read by a frame in flight, and slot 0 of the table still points at it.
     m_device->WaitForIdle();
     m_internalImage.Reset();
-    if (!CreateInternalImage(layout.viewPixels, _outError))
+    if (!CreateInternalImage(furthest.viewPixels, _outError))
     {
       return false;
     }
+    m_imagePixels = furthest.viewPixels;
   }
-  m_layout = layout;
+  m_furthestZoom = furthest.zoom;
+  m_layout = ComputeViewLayout(_windowWidthPixels, _windowHeightPixels, std::clamp(m_layout.zoom, m_furthestZoom, 1.0f));
   return true;
+}
+
+void SpriteRenderer::SetZoom(float _zoom) noexcept
+{
+  m_layout =
+    ComputeViewLayout(m_layout.windowPixels.widthPixels, m_layout.windowPixels.heightPixels, std::clamp(_zoom, m_furthestZoom, 1.0f));
 }
 
 bool SpriteRenderer::CreateInternalImage(PixelSize _viewPixels, std::string& _outError)
@@ -509,7 +517,7 @@ bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::string& _outError)
   list->RSSetScissorRects(1, &internalScissor);
   const std::array<std::uint32_t, ROOT_CONSTANT_COUNT> spriteConstants{std::bit_cast<std::uint32_t>(static_cast<float>(view.widthPixels)),
                                                                        std::bit_cast<std::uint32_t>(static_cast<float>(view.heightPixels)),
-                                                                       0, 0};
+                                                                       0, 0, 0};
   list->SetGraphicsRoot32BitConstants(ROOT_CONSTANTS, ROOT_CONSTANT_COUNT, spriteConstants.data(), 0);
   list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
   if (spriteCount > 0)
@@ -520,7 +528,7 @@ bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::string& _outError)
     Transition(m_internalImage.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
   list->ResourceBarrier(1, &toShaderResource);
 
-  // Pass 2: the image at its whole scale, covering the window.
+  // Pass 2: the view at the zoom's scale, covering the window.
   ID3D12Resource* backBuffer = _swapChain.CurrentBackBuffer();
   const D3D12_RESOURCE_BARRIER toBackTarget = Transition(backBuffer, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
   list->ResourceBarrier(1, &toBackTarget);
@@ -532,9 +540,10 @@ bool SpriteRenderer::RenderFrame(SwapChain& _swapChain, std::string& _outError)
   const D3D12_RECT windowScissor{0, 0, windowWidth, windowHeight};
   list->RSSetViewports(1, &windowViewport);
   list->RSSetScissorRects(1, &windowScissor);
-  const std::array<std::uint32_t, ROOT_CONSTANT_COUNT> upscaleConstants{static_cast<std::uint32_t>(m_layout.scale),
-                                                                        std::bit_cast<std::uint32_t>(m_layout.offsetXPixels),
-                                                                        std::bit_cast<std::uint32_t>(m_layout.offsetYPixels), 0};
+  const std::array<std::uint32_t, ROOT_CONSTANT_COUNT> upscaleConstants{
+    std::bit_cast<std::uint32_t>(m_layout.windowPixelsPerArtPixel), std::bit_cast<std::uint32_t>(m_layout.offsetXPixels),
+    std::bit_cast<std::uint32_t>(m_layout.offsetYPixels), static_cast<std::uint32_t>(view.widthPixels),
+    static_cast<std::uint32_t>(view.heightPixels)};
   list->SetPipelineState(m_upscalePipeline.Get());
   list->SetGraphicsRoot32BitConstants(ROOT_CONSTANTS, ROOT_CONSTANT_COUNT, upscaleConstants.data(), 0);
   list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

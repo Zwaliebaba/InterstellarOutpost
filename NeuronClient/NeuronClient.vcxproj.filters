@@ -48,6 +48,9 @@
     <ClInclude Include="SwapChain.h">
       <Filter>Rendering</Filter>
     </ClInclude>
+    <ClInclude Include="ViewLayout.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
     <ClInclude Include="Window.h">
       <Filter>Platform</Filter>
     </ClInclude>
@@ -78,6 +81,9 @@
       <Filter>Sprites</Filter>
     </ClCompile>
     <ClCompile Include="SwapChain.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewLayout.cpp">
       <Filter>Rendering</Filter>
     </ClCompile>
     <ClCompile Include="Window.cpp">

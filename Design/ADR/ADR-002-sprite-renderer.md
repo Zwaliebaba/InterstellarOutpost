@@ -1,6 +1,6 @@
 # ADR-002 — The renderer: sprites into a 640 × 360 image, shown at a whole-number scale
 
-**Status:** accepted, 2026-12-12. The fixed 640 × 360 image and the black bars round it are **amended by ADR-008**: the image is now the size of the view, which grows to fill the window at the same whole-number scale.
+**Status:** accepted, 2026-12-12. The fixed 640 × 360 image and the black bars round it are **amended by ADR-008**: the image is now the size of the view, which grows to fill the window at the same whole-number scale. The upscale pass is **amended by ADR-009**: it resamples the view to the window at the player's zoom, sharp bilinear when enlarging and box-filtered when shrinking, with one sampler for that pass alone. Zoom 1.0 is still exactly the whole-number image described here.
 
 ## Context
 

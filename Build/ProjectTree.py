@@ -174,9 +174,12 @@ def solution_projects(solution: Path) -> list[Path]:
 
 
 def solution_configurations(solution: Path) -> tuple[list[str], list[str]]:
+  """The solution's build types and platforms, with the .slnx format's defaults for a dimension that lists none:
+  Debug and Release, and Any CPU. Visual Studio drops the default build types when it saves, so none means both."""
   root = ET.parse(solution).getroot()
-  return ([element.get("Name", "") for element in root.iter("BuildType")],
-          [element.get("Name", "") for element in root.iter("Platform")])
+  build_types = [element.get("Name", "") for element in root.iter("BuildType")]
+  platforms = [element.get("Name", "") for element in root.iter("Platform")]
+  return (build_types or ["Debug", "Release"], platforms or ["Any CPU"])
 
 
 def expand(value: str, project: Project) -> str:
