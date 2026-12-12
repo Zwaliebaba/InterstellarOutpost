@@ -5,9 +5,12 @@
 #include "FlightServer.h"
 #include "FlightTuning.h"
 #include "LoopbackTransport.h"
+#include "OrderPilot.h"
 #include "StationField.h"
 
+#include <algorithm>
 #include <memory>
+#include <vector>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
@@ -70,6 +73,17 @@ void TickTimes(Game::FlightServer& _server, int _ticks)
     _server.Tick();
   }
 }
+
+/// The ship with _id in _snapshot, if the player's sensors reach it.
+[[nodiscard]] const Game::SensedShip* Sensed(const Game::WorldSnapshot& _snapshot, Game::EntityId _id)
+{
+  const auto ship = std::ranges::find(_snapshot.ships, _id, &Game::SensedShip::id);
+  return ship != _snapshot.ships.end() ? &*ship : nullptr;
+}
+
+/// A short patrol straight below the start, clear of every station: ATTACK_RANGE_TILES from a player who has just entered,
+/// so its drone attacks at once.
+const std::vector<Neuron::WorldVector> NEAR_PATROL = {{24.0f, 32.0f}, {24.0f, 33.0f}};
 
 } // namespace
 
@@ -284,6 +298,117 @@ public:
     }
     server.Tick();
     Assert::AreEqual(std::size_t{0}, server.ShipCount());
+  }
+
+  TEST_METHOD(ADroneIsAnEnemyDestroyerOnPatrol)
+  {
+    Game::FlightServer server;
+    const TestPilot pilot(server);
+    // Beyond DRONE_AGGRO_TILES of the start, inside the sensors.
+    const std::vector<Neuron::WorldVector> patrolWorld = {{24.0f, 40.0f}, {24.0f, 44.0f}};
+    const Game::EntityId droneId = server.AddDrone(patrolWorld);
+    Assert::AreEqual(std::size_t{2}, server.ShipCount());
+    server.Tick();
+    const Game::WorldSnapshot first = pilot.Latest();
+    Assert::IsTrue(droneId != first.ownShipId);
+    const Game::SensedShip* drone = Sensed(first, droneId);
+    Assert::IsNotNull(drone);
+    Assert::AreEqual(Game::ENEMY_FACTION, drone->faction);
+    Assert::IsTrue(drone->shipClass == Game::ShipClass::Destroyer);
+
+    // Round and round between its two points, and it leaves the player alone.
+    float leastY = patrolWorld[1].y;
+    float mostY = patrolWorld[0].y;
+    for (int tick = 0; tick < 20 * 60; ++tick)
+    {
+      server.Tick();
+      for (const Game::WorldSnapshot& snapshot : pilot.Drain())
+      {
+        drone = Sensed(snapshot, droneId);
+        Assert::IsNotNull(drone);
+        leastY = std::min(leastY, drone->positionWorld.y);
+        mostY = std::max(mostY, drone->positionWorld.y);
+        for (const Game::ShotFired& shot : snapshot.shotsFired)
+        {
+          Assert::IsTrue(shot.shooterId != droneId);
+        }
+      }
+    }
+    Assert::IsTrue(leastY < patrolWorld[0].y + 0.6f);
+    Assert::IsTrue(mostY > patrolWorld[1].y - 0.6f);
+  }
+
+  TEST_METHOD(ADroneAttacksAPlayerWhoComesNear)
+  {
+    Game::FlightServer server;
+    const TestPilot pilot(server);
+    const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
+    int droneShots = 0;
+    for (int tick = 0; tick < 5 * 60; ++tick)
+    {
+      server.Tick();
+      for (const Game::WorldSnapshot& snapshot : pilot.Drain())
+      {
+        for (const Game::ShotFired& shot : snapshot.shotsFired)
+        {
+          droneShots += shot.shooterId == droneId ? 1 : 0;
+        }
+      }
+    }
+    // At its own rate: half a player's.
+    Assert::IsTrue(droneShots >= 5 * 60 / Game::DRONE_LASER_COOLDOWN_TICKS - 4);
+    Assert::IsTrue(droneShots <= 5 * 60 / Game::DRONE_LASER_COOLDOWN_TICKS + 1);
+  }
+
+  TEST_METHOD(ADroneGivesUpOnAPlayerPastItsLeash)
+  {
+    Game::FlightServer server;
+    TestPilot pilot(server);
+    const Game::EntityId droneId = server.AddDrone(NEAR_PATROL);
+
+    // Turn away from the drone, straight up the field, and fly until well past the leash, though still within the
+    // sensors, so the drone can be watched.
+    const Neuron::Direction away = Game::FacingToward({0.0f, -1.0f}, Game::SHIP_START_FACING);
+    Game::WorldSnapshot snapshot;
+    server.Tick();
+    snapshot = pilot.Latest();
+    for (int tick = 0; snapshot.ownShip.facing != away; ++tick)
+    {
+      Assert::IsTrue(tick < 60);
+      pilot.Send({0, Game::ThrottleInput::Hold, Game::TurnToward(snapshot.ownShip.facing, away), false});
+      server.Tick();
+      snapshot = pilot.Latest();
+    }
+    const float stopYWorld = NEAR_PATROL[0].y - Game::DRONE_LEASH_TILES - 6.0f;
+    for (int tick = 0; snapshot.ownShip.positionWorld.y > stopYWorld; ++tick)
+    {
+      Assert::IsTrue(tick < 20 * 60);
+      pilot.Send(FULL_AHEAD);
+      server.Tick();
+      snapshot = pilot.Latest();
+    }
+    pilot.Send(ALL_STOP);
+    TickTimes(server, 3 * 60);
+    (void)pilot.Drain();
+
+    // Back on its patrol, and no longer firing.
+    int droneShots = 0;
+    for (int tick = 0; tick < 10 * 60; ++tick)
+    {
+      server.Tick();
+      for (const Game::WorldSnapshot& late : pilot.Drain())
+      {
+        snapshot = late;
+        for (const Game::ShotFired& shot : late.shotsFired)
+        {
+          droneShots += shot.shooterId == droneId ? 1 : 0;
+        }
+      }
+    }
+    Assert::AreEqual(0, droneShots);
+    const Game::SensedShip* drone = Sensed(snapshot, droneId);
+    Assert::IsNotNull(drone);
+    Assert::IsTrue(drone->positionWorld.y >= NEAR_PATROL[0].y - 1.0f);
   }
 };
 

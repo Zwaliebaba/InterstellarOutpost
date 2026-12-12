@@ -3,6 +3,7 @@
 // connection; nothing but this file knows that.
 #include "pch.h"
 
+#include "DroneRoutes.h"
 #include "FlightClient.h"
 #include "FlightInput.h"
 #include "FlightScene.h"
@@ -126,6 +127,10 @@ int Run(HINSTANCE _instance)
   // The server, and this client's connection to it. MsQuic replaces the loopback when the server moves out (ADR-006).
   Neuron::LoopbackTransport::Pair connection = Neuron::LoopbackTransport::CreatePair();
   Game::FlightServer server;
+  for (const auto& route : Game::DRONE_ROUTES)
+  {
+    server.AddDrone(route);
+  }
   server.Connect(std::move(connection.server));
   Game::FlightClient client(std::move(connection.client));
   Neuron::TickClock clock(static_cast<double>(Game::TICK_SECONDS), MAX_FRAME_SECONDS);
