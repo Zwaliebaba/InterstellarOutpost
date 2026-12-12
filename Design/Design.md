@@ -23,6 +23,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 |---|---|---|
 | Faction count | **8** faction colours. | 2026-12-12 |
 | Team colour | **Recoloured at runtime.** Each sprite is drawn once, with a marked colour ramp that the game swaps per faction. Hand-drawn colour variants are not made. | 2026-12-12 |
+| Recoloured region | The **whole hull**: the grey hull ramp becomes the faction ramp, as in the `Directional-*` sheets. | 2026-12-12 |
 | Aliens | An **enemy faction**, not neutral fauna. They need the same range of states as other factions' units. | 2026-12-12 |
 
 ### Geometry and presentation
@@ -56,6 +57,7 @@ These have come up and are not decided. Don't build on them until they move to �
 - **Ship roster.** Which classes ship in the game: battleship, carrier, colony ship, cruiser, destroyer, electronic warfare, frigate, tanker, freighter, civilian, dropship.
 - **Relative ship sizes.** How big each class is compared with the others, at 640 × 360.
 - **Direction numbering for 16 facings.** `Art/Spaceships/8directiongraph` numbers 8 directions; it needs extending or replacing.
+- **The eight faction ramps.** `Directional-Battleship` holds eight; each replaces grey steps `#202e37`–`#c7cfcc` and keeps `#151d28` and `#ebede9`. `Directional-Frigate`'s second colouring differs from the battleship's mauve ramp. At game size, grey and blue-grey are hard to tell apart, and so are terracotta and orange. Six of the eight ramps use colours from outside Apollo.
 - **Do aliens rotate?** Whether alien creatures use all 16 facings or move in some other way.
 - **Unit states.** Which states every unit needs, for example idle, moving, firing, damaged, destroyed, under construction.
 - **Art conventions.** The name of the backdrop layer excluded on export, the pattern for animation tag names, how a sprite's ground pivot is marked, when partial transparency is allowed, and whether the palette is locked to Apollo.
