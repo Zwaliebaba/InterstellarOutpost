@@ -12,7 +12,8 @@ Design/ADR/ADR-001-sprite-textures.md records what this tool decides and why. In
   for runtime faction recolouring.
 - The sidecar carries the frames, tags and slices the game needs, in the art's own canvas coordinates.
 - It enforces the art conventions in Design/Design.md and fails instead of guessing: a `BG` bottom layer,
-  normal blending, full opacity, no semi-transparent pixels, Apollo colours only.
+  normal blending, full opacity, no semi-transparent pixels, Apollo colours only, and a footprint slice on every
+  station.
 
 Usage:
   python Tools/BakeSprites.py                 # every sprite under Art/ into x64/Sprites/
@@ -48,6 +49,15 @@ EXCLUDED = (
 )
 
 BACKDROP_LAYER = "BG"
+
+# Stations carry a Footprint_<a>x<b> slice: the bounding box of their footprint's diamond, a tiles along +X (screen
+# down-right) and b along +Y (screen down-left), on the 32 x 16 tile (Design.md). Orbital-Aerostat is open in Design.md.
+FOOTPRINT_FOLDERS = ("Orbitals", "Structures")
+FOOTPRINT_EXEMPT = ("Orbitals/Orbital-Aerostat.aseprite",)
+FOOTPRINT_NAME = re.compile(r"Footprint_([1-9][0-9]*)x([1-9][0-9]*)")
+TILE_HALF_WIDTH_PIXELS = 16
+TILE_HALF_HEIGHT_PIXELS = 8
+
 SHEET_GAP_PIXELS = 1
 MAX_TEXTURE_PIXELS = 16384  # D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION
 SIDECAR_VERSION = 1
@@ -362,6 +372,30 @@ def composite_frame(sprite: Sprite, frame_index: int, drawn: list[int]) -> bytea
   return canvas
 
 
+def check_footprint(sprite: Sprite, relative: PurePosixPath) -> None:
+  """A station has exactly one footprint slice, and its rectangle is the diamond its name gives, in every frame."""
+  footprints = [s for s in sprite.slices if s["name"].startswith("Footprint")]
+  if not footprints:
+    if relative.parts[0] in FOOTPRINT_FOLDERS and str(relative) not in FOOTPRINT_EXEMPT:
+      raise SpriteError("a station needs a Footprint_<a>x<b> slice")
+    return
+  if len(footprints) > 1:
+    raise SpriteError(f"{len(footprints)} footprint slices; a sprite has one")
+  footprint = footprints[0]
+  match = FOOTPRINT_NAME.fullmatch(footprint["name"])
+  if not match:
+    raise SpriteError(f"slice '{footprint['name']}' is not named Footprint_<a>x<b>")
+  if len(footprint["keys"]) != 1 or footprint["keys"][0]["frame"] != 0:
+    raise SpriteError(f"slice '{footprint['name']}' changes between frames; a footprint is the same in every frame")
+  key = footprint["keys"][0]
+  tiles = int(match[1]) + int(match[2])
+  width, height = tiles * TILE_HALF_WIDTH_PIXELS, tiles * TILE_HALF_HEIGHT_PIXELS
+  if (key["width"], key["height"]) != (width, height):
+    raise SpriteError(f"slice '{footprint['name']}' is {key['width']}x{key['height']}; its diamond is {width}x{height}")
+  if key["x"] < 0 or key["y"] < 0 or key["x"] + width > sprite.width or key["y"] + height > sprite.height:
+    raise SpriteError(f"slice '{footprint['name']}' reaches outside the canvas")
+
+
 def _trim(canvas: bytearray, width: int, height: int) -> tuple[int, int, int, int, bytes] | None:
   """The opaque bounding box of a frame and its pixels, or None for an empty frame."""
   alpha = bytes(canvas[3::4])
@@ -506,6 +540,7 @@ def main(argv: list[str] | None = None) -> int:
       relative = PurePosixPath(path.name)
     try:
       sprite = read_sprite(path)
+      check_footprint(sprite, relative)
       sheet = bake(sprite)
     except SpriteError as error:
       failures += 1
