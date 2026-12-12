@@ -4,9 +4,19 @@
     <BuildType Name="Release" />
     <Platform Name="x64" />
   </Configurations>
-  <Project Path="Engine/Engine.vcxproj" Id="cce9d7a5-eb16-4749-b4fb-6b0b313145cd" />
-  <Project Path="Game/Game.vcxproj" Id="fb7a4c9c-4de4-4e5a-b98e-5a424f580838" />
-  <Project Path="InterstellarOutpost/InterstellarOutpost.vcxproj" Id="1bc592e9-6670-4748-8d9d-37fdf025e028" />
-  <Project Path="EngineTests/EngineTests.vcxproj" Id="53f9d830-3558-4894-ad5f-3802601c86c0" />
-  <Project Path="GameTests/GameTests.vcxproj" Id="c72900f3-b66c-4035-b1c1-04706b0d9437" />
+  <Project Path="NeuronCore/NeuronCore.vcxproj" Id="75711274-2f2d-53b2-8819-b6beb2b6e77a" />
+  <Project Path="NeuronClient/NeuronClient.vcxproj" Id="2dbd181c-51cb-5422-b5b7-3c1ef9ed106f" />
+  <Project Path="NeuronServer/NeuronServer.vcxproj" Id="a256734e-4fa9-5a81-b84a-1d595542a420" />
+  <Project Path="GameCommon/GameCommon.vcxproj" Id="de55c94b-4aa1-5707-bb42-c3cd2614664c" />
+  <Project Path="GameLogic/GameLogic.vcxproj" Id="82ee9c34-2893-535f-9afa-41a478b6d683" />
+  <Project Path="GameApp/GameApp.vcxproj" Id="81445014-4de4-5438-ba7f-3d9e26e0ef7f" />
+  <Project Path="InterstellarOutpost/InterstellarOutpost.vcxproj" Id="be6ce719-db77-582f-9f93-36dd63574d46" />
+  <Folder Name="/Tests/">
+    <Project Path="Tests/NeuronCoreTests/NeuronCoreTests.vcxproj" Id="0bdc5fda-3ca0-5c9e-9942-8df24dc0190e" />
+    <Project Path="Tests/NeuronClientTests/NeuronClientTests.vcxproj" Id="919ea76d-9399-528b-bb12-669e409397d6" />
+    <Project Path="Tests/NeuronServerTests/NeuronServerTests.vcxproj" Id="0734b724-7448-5578-b5ae-b766b2a8c54d" />
+    <Project Path="Tests/GameCommonTests/GameCommonTests.vcxproj" Id="c1124e42-004d-587e-a5ff-d0430dbed15b" />
+    <Project Path="Tests/GameLogicTests/GameLogicTests.vcxproj" Id="8b9dfd8e-5bea-5ddf-9bea-93625412635e" />
+    <Project Path="Tests/GameAppTests/GameAppTests.vcxproj" Id="b892d695-3446-5c06-9c04-f5240f8e9ac1" />
+  </Folder>
 </Solution>

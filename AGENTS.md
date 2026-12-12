@@ -6,9 +6,9 @@ This repository is **Interstellar Outpost**, a greenfield C++23 game and a hobby
 
 **What the owner has settled** is recorded in `Design/Design.md` and nowhere else. In one line: **it is a space game seen in isometric projection, and its art is pixel art.** That file lists what else has been decided and what is still open. A task that depends on something the file doesn't settle asks the owner instead of assuming.
 
-**The first code is the MVP flight build** ([`Design/MVP-Flight.md`](Design/MVP-Flight.md)): the solution and the five projects §2 lays out, beside this file, the root configuration files, `.gitignore`, `.github/`, the owner's source art in `Art/`, the design in `Design/` and the sprite baker in `Tools/`. Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean, by conformance.
+**The first code is the MVP flight build** ([`Design/MVP-Flight.md`](Design/MVP-Flight.md)): the solution and the projects §2 lays out, beside this file, the root configuration files, `.gitignore`, `.github/`, the owner's source art in `Art/`, the design in `Design/` and the sprite baker in `Tools/`. Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean, by conformance.
 
-**The git history is older than the game.** Commits before this restart belong to a different, earlier game: the `Neuron` library, its renderer (first Direct3D 9, later ported to Direct3D 12), its tools and its assets. All of it was removed, and none of it is a source for this one. That includes the Direct3D 12 code, which predates every rule in this file and leans on `d3dx12.h`, which R14 excludes. Its code, its file formats and its decisions bind nothing here, and nothing is restored from it unless the owner asks for that specific thing.
+**The git history is older than the game.** Commits before this restart belong to a different, earlier game: the `Neuron` library, its renderer (first Direct3D 9, later ported to Direct3D 12), its tools and its assets. All of it was removed, and none of it is a source for this one. That includes the Direct3D 12 code, which predates every rule in this file and leans on `d3dx12.h`, which R14 excludes. Its code, its file formats and its decisions bind nothing here, and nothing is restored from it unless the owner asks for that specific thing. This game's engine is called Neuron again (ADR-004) because the owner chose the name; nothing else came with it.
 
 **Where these rules come from.** They are carried over from two sibling repositories: `Outpost.Warzone`, where the formatter and linter settings were measured against roughly 223,000 lines, and `Nomad-Commander`. That lineage is why `.clang-format` and `.clang-tidy` are what they are, and it is why code can move between the trees without a rename or a reflow pass. **What did not come across is the other trees' design, their decisions or their plan.** A decision taken there binds nothing here.
 
@@ -38,7 +38,7 @@ If a rule here conflicts with a habit from another codebase, this file wins. If 
 | Compile-time constant | `UPPER_CASE` | `WIDTH_PIXELS`, `CELL_PIXELS` |
 | Enumerator | `PascalCase` | `DeviceLost`, `OutOfVideoMemory` |
 | Macro | `UPPER_CASE` | `ENGINE_ASSERT` |
-| Namespace | `PascalCase` | `Engine` |
+| Namespace | `PascalCase` | `Neuron` |
 | File | `PascalCase.cpp` / `.h` | `SwapChainTarget.cpp` |
 
 **Note the split that catches people out: a `constexpr` is `UPPER_CASE`, an enumerator is `PascalCase`.** They are both compile-time and they are spelled differently on purpose — an enumerator is a *value of a type* and reads as one at the use site (`TargetFault::OutOfVideoMemory`), while a constant is a number with a name and is meant to look like one. [`.clang-tidy`](.clang-tidy) enforces both, and it is the single source of truth for the option values; this document states the rules in prose and does not repeat the settings, so there is nothing to drift.
@@ -73,7 +73,7 @@ An isometric game makes this sharper, because it holds more than one coordinate 
 
 **R8 — `m_` marks encapsulated state, not every field.** A `class` with invariants prefixes private members `m_`. A public aggregate — a `Desc` config struct, a wire record, a POD handed to the renderer — uses plain `camelCase` fields so brace initialization reads naturally.
 
-**R9 — One namespace per layer, and the engine does not know the game.** Reusable engine code gets its own namespace; game code gets another. The split is a rule rather than a filing preference: if an engine type has to know a game concept by name in order to do its job, it is in the wrong layer. Test suites use `namespace <Project>Tests`.
+**R9 — One namespace per layer, and the engine does not know the game.** The three engine libraries share `namespace Neuron`; the three game libraries share `namespace Game` (ADR-004). The split is a rule rather than a filing preference: if an engine type has to know a game concept by name in order to do its job, it is in the wrong layer. Within a layer the namespace does not say which library a type is in, so the client/server boundary is held by the project references and checked by `Build/CheckProjectFiles.py` (§2), not by the compiler's name lookup. Test suites use `namespace <Project>Tests`.
 
 **R10 — No `using namespace` at file scope in a header.** It leaks into every translation unit that includes it, and the failure it causes appears somewhere else. In a `.cpp` it is allowed for the unit-test framework and nothing else; otherwise qualify the name or write a local alias.
 
@@ -82,12 +82,12 @@ An isometric game makes this sharper, because it holds more than one coordinate 
 ### Worked example — this is the target style
 
 ```cpp
-// Engine/SceneTarget.h
+// NeuronClient/SceneTarget.h
 #pragma once
 
 #include <cstdint>
 
-namespace Engine
+namespace Neuron
 {
 
 // R3: constant → UPPER_CASE. R6: the unit is in the name.
@@ -126,7 +126,7 @@ private:
   bool m_deviceRemoved = false;
 };
 
-} // namespace Engine
+} // namespace Neuron
 ```
 
 ### Enforcement
@@ -143,32 +143,36 @@ Both gate in CI (§6): `Build/RunClangTidy.py` runs `.clang-tidy` over every tra
 
 ## 2. Repository shape
 
-The concrete layout was settled when the first project was created, and is recorded in [`Design/ADR/ADR-003-solution-layout.md`](Design/ADR/ADR-003-solution-layout.md):
+The layout is recorded in [`Design/ADR/ADR-004-client-server-libraries.md`](Design/ADR/ADR-004-client-server-libraries.md), which replaced the first one in ADR-003. The game is an MMO, so the code is split by who runs it as well as by layer:
 
 ```
 InterstellarOutpost.slnx      the solution, at the root
-Engine/                       static library, namespace Engine
-Game/                         static library, namespace Game; references Engine
-InterstellarOutpost/          the executable; references Engine and Game
-EngineTests/  GameTests/      unit test DLLs; each references the library it tests (and what that library builds on)
+NeuronCore/                   engine, shared by client and server        namespace Neuron
+NeuronClient/                 engine, client only; references NeuronCore namespace Neuron
+NeuronServer/                 engine, server only; references NeuronCore namespace Neuron
+GameCommon/                   game, shared; references NeuronCore         namespace Game
+GameApp/                      game, client only; references GameCommon and NeuronClient
+GameLogic/                    game, server only; references GameCommon and NeuronServer
+InterstellarOutpost/          the executable: today client and server in one process, so it references all six
+Tests/<Library>Tests/         one unit test DLL per library; references that library and everything it builds on
 ```
 
 The standing constraints below are what that layout satisfies, and what any change to it must satisfy too.
 
-**Project directories are flat, with exactly two sanctioned subdirectories.** C++ source — headers and `.cpp` alike — lives directly in its project's folder. **There is no `src/`, no `include/`**, and no other split of a project by file kind. This is not taste: `.clang-tidy`'s `HeaderFilterRegex` matches headers exactly one level in, so **a header in a subdirectory is silently unchecked** — no findings, no warning, and nobody notices for months. The two exceptions are the shader pipeline:
+**Project directories are flat, with exactly two sanctioned subdirectories.** C++ source — headers and `.cpp` alike — lives directly in its project's folder. **There is no `src/`, no `include/`**, and no other split of a project by file kind. This is not taste: `.clang-tidy`'s `HeaderFilterRegex` matches headers directly in a project folder — one level in, or two under `Tests/` — so **a header in a subdirectory is silently unchecked** — no findings, no warning, and nobody notices for months. The two exceptions are the shader pipeline:
 
 - **`<Lib>/Shader/`** holds the HLSL, hand-written, named for the shader and its stage: `<Shader>VS.hlsl` for a vertex shader and `<Shader>PS.hlsl` for a pixel shader.
 - **`<Lib>/CompiledShader/`** holds what the compiler wrote: one header per `.hlsl`, `<Shader>VS.h` and `<Shader>PS.h`, each declaring a byte array `g_<Shader>VS` / `g_<Shader>PS`. It is **build output** — produced by an `FXCompile` item in the `.vcxproj` on every build, listed in `.gitignore`, skipped by every checker, and never edited or committed. The `.cpp` that binds the pipeline state includes it and nothing else does.
 
 **Shaders are compiled into the executable.** The bytecode reaches the GPU from those generated byte arrays, and nothing else: no `.cso` beside the `.exe`, no shader loaded from disk at runtime, no `D3DCompile` and no `d3dcompiler_47.dll` dependency. A shader change is a rebuild.
 
-**The edges run one way, and a layer never reaches sideways.** Engine code is built on by game code and never the reverse (R9), and two libraries at the same level share what is below them rather than each other. An edge that only exists "for now" is an edge, and it is the one that will be impossible to remove later.
+**The edges run one way, and a layer never reaches sideways.** Engine code is built on by game code and never the reverse (R9), and two libraries at the same level share what is below them rather than each other. **The client's libraries (`*Client`, `*App`) and the server's (`*Server`, `*Logic`) never reference each other**, and the shared ones (`*Core`, `*Common`) reference neither: the server is to leave this process one day, and it can only leave without client code if it never took any. Only the executable and the tests bring the two sides together. A library's layer and side are read from its name, which is how `Build/CheckProjectFiles.py` checks all of this. An edge that only exists "for now" is an edge, and it is the one that will be impossible to remove later.
 
 **The project files are part of the source.** Adding, removing or moving a file means editing the owning `.vcxproj` **and** its `.filters`. A file that compiles locally but is missing from the project fails only in CI — or worse, links a stale object nobody notices.
 
 **Filters are functional.** A `.filters` file groups a project by what the code *does* — `Rendering`, `Audio`, `Input`, `Shader` — never by what kind of file it is. The Visual Studio defaults `Source Files`, `Header Files` and `Resource Files` are deleted when a project is created and never come back, and a `.h` sits in the same filter as its `.cpp`.
 
-**There are no vendored SDKs and no package manager.** The build depends on the Windows SDK and the MSVC standard library, and on nothing else. See R14.
+**There are no vendored SDKs, and NuGet is the only package manager.** The build depends on the Windows SDK, the MSVC standard library and the NuGet packages R14 lists, and on nothing else. Packages are `packages.config` references, restored into `packages/` beside the solution (ignored by git) and imported only by the projects ADR-005 names.
 
 **Build and IDE output is never committed** — `x64/`, `.vs/`, `*.user`, and anything a build step generates.
 
@@ -187,6 +191,9 @@ That alignment matters more than it looks, because **CI builds Debug only** (§6
 **Build through the solution, never a `.vcxproj` directly.** Output paths and cross-project include directories are anchored on `$(SolutionDir)`, and MSBuild defines `SolutionDir` only for a solution build. Building a project file directly resolves every one of those paths against the *project* folder instead of the repository root. **It does not fail — that is the problem.** Output lands in the wrong folder, so the next solution build links against whichever copy is staler, and every cross-project include path becomes a directory that does not exist. The breakage is latent: it bites the first time a file reaches across projects, which may be weeks after someone got into the habit. To build one project, use `/t:<ProjectName>` on the solution.
 
 ```powershell
+# Once, and after a package changes: restore the NuGet packages (Visual Studio does this by itself).
+msbuild <Solution>.slnx /t:Restore /p:RestorePackagesConfig=true /p:Configuration=Debug /p:Platform=x64 /nologo
+
 # Everything, from the repository root, naming the solution.
 msbuild <Solution>.slnx /p:Configuration=Debug /p:Platform=x64 /m /v:minimal /nologo
 
@@ -236,11 +243,11 @@ python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE mu
 
 That ADR answers to the settled facts in [`Design/Design.md`](Design/Design.md): among them **pixel art**, an **isometric** view on a 32 × 16 tile, and a 640 × 360 internal resolution scaled by whole numbers. How they are honoured is the ADR's to decide, not this file's. That covers texture sampling, how a low-resolution image reaches a window of arbitrary size, and how isometric sprites are ordered so the nearer one is drawn last. Whatever it decides is decided once, written down, and then followed everywhere. A pixel-art game whose filtering or scaling differs from one draw call to the next looks broken in a way no test catches.
 
-**R14 — No third-party dependencies and no package manager.** The Windows SDK and the MSVC standard library, and nothing else. If you believe something is unavoidable, propose it in your report with what it buys and what it costs — do not add it. This is a closed list, not a high bar.
+**R14 — No third-party dependencies beyond a closed list.** The Windows SDK, the MSVC standard library, and the NuGet packages in [`ADR-005`](Design/ADR/ADR-005-nuget-packages.md) — MsQuic (Schannel), C++/WinRT and the WinPixEventRuntime, each in the projects that ADR names — and nothing else. The owner added those three; the list is still closed. If you believe something else is unavoidable, propose it in your report with what it buys and what it costs — do not add it.
 
 **It binds what the executable is built from, not what a development tool needs.** Scripts under `Build/` and `Tools/` never ship and never link, so a baker that needs Pillow does not reopen this rule. **Third-party *content* is a different question and it is the owner's**: art, fonts and sound are allowed, and anything under a licence needs the owner's approval before it lands, with the licence text travelling with the bytes.
 
-For Direct3D that list means what the Windows SDK installs: `d3d12.h`, `dxgi1_6.h`, `DirectXMath.h`, `wrl/client.h` (`Microsoft::WRL::ComPtr` is the COM smart pointer R12 asks for) and the `fxc`/`dxc` compilers that `FXCompile` drives. It excludes what a D3D12 sample reaches for by reflex, because each is NuGet or GitHub content and not SDK content: the DirectX Agility SDK and its `d3dx12.h`, DirectX-Headers, DirectXTK12, DirectXTex, and the DirectX Shader Compiler as a redistributable. Resource barriers and heap descriptions are written by hand.
+For Direct3D that list means what the Windows SDK installs: `d3d12.h`, `dxgi1_6.h`, `DirectXMath.h`, `wrl/client.h` (`Microsoft::WRL::ComPtr` is the COM smart pointer R12 asks for) and the `fxc`/`dxc` compilers that `FXCompile` drives. It excludes what a D3D12 sample reaches for by reflex, because each is NuGet or GitHub content outside ADR-005's list: the DirectX Agility SDK and its `d3dx12.h`, DirectX-Headers, DirectXTK12, DirectXTex, and the DirectX Shader Compiler as a redistributable. Resource barriers and heap descriptions are written by hand.
 
 **R15 — Memory is plain C++.** `new`/`delete` where it must be, RAII everywhere, standard containers by default. No pool, slab or free-list allocator without a decision recorded in `Design/ADR/`.
 
@@ -264,7 +271,7 @@ For Direct3D that list means what the Windows SDK installs: `d3d12.h`, `dxgi1_6.
 
 **The checkers are part of the rules.** `Build/CheckFormat.py`, `Build/CheckProjectFiles.py` and `Build/RunClangTidy.py` are what §1, §2 and §3 lean on, and they share one reader of the solution and project files, `Build/ProjectTree.py`. A new rule that can be checked mechanically lands with its check; a checker that flags correct code is fixed, not argued around, and the fix says in the report what it got wrong.
 
-**What CI runs.** [`.github/workflows/build.yml`](.github/workflows/build.yml) has two jobs: a Windows job that checks the build shape, builds **Debug|x64**, runs the test suites and then clang-tidy; and a Linux job that checks formatting on a pinned clang-format. **Every step that has something to run blocks; a step whose input does not exist yet is skipped, not faked.** A gate whose input did not exist yet was guarded on it, so the workflow stayed honest about an empty tree; the three checker scripts have landed and their guards are gone. The guards are the only concession: nothing is `continue-on-error`, and a script that exists and fails still fails the build. Remove a guard once its input is permanently there, not before, and never add one to get past a red build.
+**What CI runs.** [`.github/workflows/build.yml`](.github/workflows/build.yml) has three jobs: a Windows job that checks the build shape, restores the NuGet packages, builds **Debug|x64**, runs the test suites and then clang-tidy; a Linux job that checks formatting on a pinned clang-format; and a Linux job that checks the sprite conventions. **Every step that has something to run blocks; a step whose input does not exist yet is skipped, not faked.** A gate whose input did not exist yet was guarded on it, so the workflow stayed honest about an empty tree; the three checker scripts have landed and their guards are gone. The guards are the only concession: nothing is `continue-on-error`, and a script that exists and fails still fails the build. Remove a guard once its input is permanently there, not before, and never add one to get past a red build.
 
 **CI does not build Release.** The Windows build is the slow half of the pipeline and a second configuration roughly doubles it for a tree where the two differ only in optimisation. What stands in for it is the static alignment check on the two configurations (§3) — and, before a release, an actual `Configuration=Release` build by whoever is shipping. If you change something that could plausibly break only under optimisation, build Release yourself and say so.
 

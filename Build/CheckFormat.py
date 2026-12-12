@@ -4,7 +4,7 @@
 Usage:
   python Build/CheckFormat.py                          # check the whole tree; exit 1 if a file is not formatted
   python Build/CheckFormat.py --fix                    # rewrite the offenders in place
-  python Build/CheckFormat.py --clang-format clang-format-18 Engine/Window.cpp
+  python Build/CheckFormat.py --clang-format clang-format-18 NeuronClient/Window.cpp
 
 The files are every .h and .cpp git tracks or would track, so build output (CompiledShader/, x64/) is never
 checked. The answer that counts is CI's, on clang-format 18.1.3: other releases break long argument lists in other

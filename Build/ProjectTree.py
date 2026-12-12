@@ -20,9 +20,9 @@ MSBUILD_NS = "http://schemas.microsoft.com/developer/msbuild/2003"
 CONFIGURATIONS = ("Debug", "Release")
 PLATFORM = "x64"
 
-# Build output that lives inside a project folder (AGENTS.md §2). Ignored by git, and skipped here as well so that
-# a checker run straight after a build, before git has been asked anything, still sees only hand-written files.
-GENERATED_DIRECTORIES = {"CompiledShader", "x64", ".vs", "TestResults"}
+# Build output, restored NuGet packages and generated code such as CppWinRT's projection headers (AGENTS.md §2). Ignored
+# by git, and skipped here as well so that a checker run straight after a build still sees only hand-written files.
+GENERATED_DIRECTORIES = {"CompiledShader", "Generated Files", "packages", "x64", ".vs", "TestResults"}
 
 CONDITION = re.compile(r"'\$\(Configuration\)\|\$\(Platform\)'\s*==\s*'([^|']+)\|([^']+)'")
 

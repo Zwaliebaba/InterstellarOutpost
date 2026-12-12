@@ -2,9 +2,9 @@
 """Run clang-tidy over every translation unit in the solution, the way CI does (AGENTS.md §1, §6).
 
 Usage:
-  python Build/RunClangTidy.py                      every .cpp of every project
-  python Build/RunClangTidy.py Engine/Window.cpp    just these
-  python Build/RunClangTidy.py --list               print the commands and run nothing
+  python Build/RunClangTidy.py                            every .cpp of every project
+  python Build/RunClangTidy.py NeuronClient/Window.cpp    just these
+  python Build/RunClangTidy.py --list                     print the commands and run nothing
 
 Run it from a Developer PowerShell: clang finds the MSVC and Windows SDK headers through INCLUDE, and the unit-test
 headers through VCINSTALLDIR. Install the pinned clang-tidy first:

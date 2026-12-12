@@ -189,12 +189,14 @@ This is the renderer decision R12 asks for. ADR-002 is the record; this section 
 - **Sprites:** instanced quads, with one instance per sprite. Each instance holds the cell's integer screen position and size, its texel rectangle and its texture index. **The pixel shader fetches with `Texture2D.Load` on integer texel coordinates; no sampler exists anywhere in the sprite path**, so filtering cannot vary from draw to draw. Texels with alpha 0 are `discard`ed. There is **no blending and no depth buffer**: every texel is fully opaque or fully transparent (ADR-001), and the order comes from §5.
 - **Textures:** one per sprite file (ADR-001), as SRVs in one shader-visible descriptor table. The shader indexes it with `NonUniformResourceIndex(textureIndex)`, so the whole sorted list is **one draw call** however the textures interleave.
 - **Upscale:** a full-screen triangle into the back buffer at the largest whole scale `k` with `640k ≤ width` and `360k ≤ height`, centred, with black bars around it. It also uses `Load` (`pixel / k`), so this pass isn't a filter either. 1920 × 1080 gives ×3, 2560 × 1440 gives ×4, and 3840 × 2160 gives ×6. The client area can't be made smaller than 640 × 360.
-- **Window:** windowed, resizable, opening at the largest whole multiple of 640 × 360 that fits the monitor's work area: ×2 on a 1920 × 1080 monitor, whose work area the taskbar makes shorter than 1080. **F11** toggles borderless fullscreen, which gives ×3 there. The process is per-monitor DPI aware, so window pixels are display pixels. The swap chain is flip-discard `B8G8R8A8_UNORM` with vsync on.
+- **Window:** **starts in borderless fullscreen** on its monitor, ×3 on a 1920 × 1080 display (settled 2026-12-12). **F11** toggles to a resizable window, which opens at the largest whole multiple of 640 × 360 that fits the monitor's work area: ×2 on a 1920 × 1080 monitor, whose work area the taskbar makes shorter than 1080. The process is per-monitor DPI aware, so window pixels are display pixels. The swap chain is flip-discard `B8G8R8A8_UNORM` with vsync on.
 - **Shaders:** `SpritesVS.hlsl`, `SpritesPS.hlsl`, `UpscaleVS.hlsl` and `UpscalePS.hlsl` in `Engine/Shader/`. They are **Shader Model 6.0, compiled by `FXCompile` items**, which Visual Studio runs through `dxc` when SM 6 is selected. `dxc` ships with the Windows SDK. The output goes to `Engine/CompiledShader/<Name>.h` as `g_<Name>` byte arrays (AGENTS.md §2).
 
 ---
 
-## 8. Solution and code shape — *built; recorded in [ADR-003](ADR/ADR-003-solution-layout.md)*
+## 8. Solution and code shape — *built; recorded in [ADR-003](ADR/ADR-003-solution-layout.md), then replaced*
+
+> **Replaced on 2026-12-12**, once the game was settled as an MMO. The code is now six libraries split by layer and by client or server side ([ADR-004](ADR/ADR-004-client-server-libraries.md)), three NuGet packages are allowed ([ADR-005](ADR/ADR-005-nuget-packages.md)), and flight runs on a server inside the client's process ([ADR-006](ADR/ADR-006-in-process-server.md)). What follows is the MVP's layout as first built, kept for its reasoning; where it disagrees with those ADRs, they win.
 
 Built with one change to the proposal below: **Game is a static library and the executable is a third project, `InterstellarOutpost`**, so that `GameTests` can link the game's rules. ADR-003 has the layout as built.
 
@@ -284,7 +286,7 @@ InterstellarOutpost/
 
 On the owner's machine, built through the solution in Debug and Release, run and looked at:
 
-1. On a 1920 × 1080 display, borderless fullscreen (F11) shows the 640 × 360 image at ×3, with no softness: in a screenshot, every 3 × 3 block is one colour.
+1. On a 1920 × 1080 display, borderless fullscreen, as the game starts, shows the 640 × 360 image at ×3, with no softness: in a screenshot, every 3 × 3 block is one colour.
 2. The Frigate starts idle at the field centre, facing D1.
 3. The 8 key combinations fly the 8 directions. Turns step through the intermediate facings, and the hull doesn't jump.
 4. Engine start, loop and stop play in every direction. Turning while thrusting doesn't restart Start.

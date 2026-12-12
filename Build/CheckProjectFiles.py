@@ -18,6 +18,8 @@ Exit 0 when clean, 1 with one line per finding, 2 when there is nothing to check
   configuration of every project, and Debug and Release identical except for the settings §3 lists.
 - Include paths and references (§2, §3, R9): a project names other projects only as $(SolutionDir)<Project>, only
   projects it references, never itself; the references form no cycle, and nothing references a test project.
+- Layers (§2, R9): Neuron* never references Game*, *Core and *Common reference no side, and the client's libraries
+  (*Client, *App) and the server's (*Server, *Logic) never reference each other.
 - Shaders (§2): stage matching the file name, headers to $(ProjectDir)CompiledShader\\%(Filename).h as
   g_%(Filename), no .cso, and the generated headers included by one .cpp only.
 - The Windows macro family (§4): defined in exactly one header, set in no project, and <windows.h> included only by
@@ -34,9 +36,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 
-from ProjectTree import (CONFIGURATIONS, PLATFORM, ROOT, Project, find_solution, relative, repository_files,
+from ProjectTree import (CONFIGURATIONS, GENERATED_DIRECTORIES, PLATFORM, ROOT, Project, find_solution, relative, repository_files,
                          solution_configurations, solution_projects, split_list)
 
+TESTS_FOLDER = "Tests" # every test project, and nothing else, lives in Tests/<Name>/ (AGENTS.md §2)
 SOURCE_SUFFIXES = {".h", ".cpp"}
 FORBIDDEN_SUFFIXES = {".hpp", ".hh", ".hxx", ".cc", ".cxx", ".c", ".inl", ".ipp"}
 WIZARD_NAMES = {"pch.h", "pch.cpp", "framework.h", "targetver.h", "Resource.h"}
@@ -170,33 +173,33 @@ def check_solution(report: Report, solution: Path, projects: list[Project], proj
     if not path.is_file():
       report.add(solution, f"lists {relative(path)}, which does not exist")
   listed = {path for path in project_paths}
-  for path in sorted(ROOT.glob("*/*.vcxproj")) + sorted(ROOT.glob("*/*/**/*.vcxproj")):
-    if path.resolve() not in listed:
+  for path in sorted(ROOT.glob("**/*.vcxproj")):
+    if not any(part in GENERATED_DIRECTORIES for part in path.relative_to(ROOT).parts) and path.resolve() not in listed:
       report.add(path, "is not in the solution")
   for project in projects:
-    if project.folder.parent != ROOT or project.folder.name != project.name:
-      report.add(project.path, f"a project lives at <Name>/<Name>.vcxproj; this one would be {project.name}/")
+    home = ROOT / TESTS_FOLDER if project.is_test else ROOT
+    if project.folder.parent != home or project.folder.name != project.name:
+      where = f"{TESTS_FOLDER}/<Name>/<Name>.vcxproj" if project.is_test else "<Name>/<Name>.vcxproj"
+      report.add(project.path, f"this project lives at {where} (AGENTS.md §2)")
     if not project.filters_path.is_file():
       report.add(project.path, "has no .filters file beside it")
 
 
 def check_files(report: Report, projects: list[Project], files: list[Path]) -> dict[Project, list[Path]]:
   """Names, placement and suffixes of every file; returns each project's sources."""
-  owners = {project.folder: project for project in projects}
   sources: dict[Project, list[Path]] = {project: [] for project in projects}
   for path in files:
-    parts = path.relative_to(ROOT).parts
     suffix = path.suffix.lower()
     if suffix in FORBIDDEN_SUFFIXES:
       report.add(path, f"{suffix} is not used here; C++ is .h and .cpp only (R7)")
       continue
     if suffix not in SOURCE_SUFFIXES and suffix != ".hlsl":
       continue
-    project = owners.get(ROOT / parts[0]) if len(parts) > 1 else None
+    project = next((candidate for candidate in projects if path.is_relative_to(candidate.folder)), None)
     if project is None:
       report.add(path, "is C++ or HLSL source outside every project (AGENTS.md §2)")
       continue
-    inner = parts[1:]
+    inner = path.relative_to(project.folder).parts
     if suffix == ".hlsl":
       if len(inner) != 2 or inner[0] != "Shader":
         report.add(path, "a shader lives in <Project>/Shader/ (AGENTS.md §2)")
@@ -349,6 +352,36 @@ def transitive(project: Project, by_folder: dict[Path, Project]) -> set[str]:
   return seen
 
 
+def layer_of(name: str) -> tuple[str, str] | None:
+  """A library's layer and side, read from its name (AGENTS.md §2): Neuron* is engine and Game* is game; *Core and
+  *Common are shared, *Client and *App are the client's, *Server and *Logic are the server's. None for anything else."""
+  match = re.fullmatch(r"(Neuron|Game)(Core|Common|Client|App|Server|Logic)", name)
+  if match is None:
+    return None
+  layer = "engine" if match.group(1) == "Neuron" else "game"
+  side = {"Core": "shared", "Common": "shared", "Client": "client", "App": "client", "Server": "server", "Logic": "server"}
+  return layer, side[match.group(2)]
+
+
+def check_layers(report: Report, projects: list[Project], by_folder: dict[Path, Project]) -> None:
+  """The edges run one way: the engine never knows the game (R9), shared code knows neither side, and the client and
+  the server never reach into each other, so the server can leave the process without taking client code along."""
+  for project in projects:
+    own = layer_of(project.name)
+    if own is None:
+      continue
+    for path in project.references():
+      target = by_folder.get(path.parent)
+      theirs = layer_of(target.name) if target is not None else None
+      if theirs is None:
+        continue
+      if own[0] == "engine" and theirs[0] == "game":
+        report.add(project.path, f"references {target.name}: the engine never knows the game (R9)")
+      if theirs[1] != "shared" and theirs[1] != own[1]:
+        report.add(project.path, f"references {target.name}: {own[1]} code reaches into {theirs[1]} code; only the "
+                                 "executable and the tests bring the two together (AGENTS.md §2)")
+
+
 def check_cycles(report: Report, projects: list[Project], by_folder: dict[Path, Project]) -> None:
   for project in projects:
     if project.name in transitive(project, by_folder):
@@ -462,8 +495,9 @@ def check_tidy_registry(report: Report, projects: list[Project]) -> None:
     return
   pattern = re.compile(match.group(1))
   for project in projects:
+    folder = project.folder.relative_to(ROOT).parts
     for separator in ("/", "\\"):
-      if not pattern.search(f"{project.name}{separator}Probe.h"):
+      if not pattern.search(separator.join((*folder, "Probe.h"))):
         report.add(config, f"HeaderFilterRegex does not cover {project.name}; its headers would be linted by nothing")
         break
   names = {project.name for project in projects}
@@ -495,6 +529,7 @@ def main() -> int:
     check_edges(report, project, by_folder)
     check_shaders(report, project, directives)
   check_cycles(report, projects, by_folder)
+  check_layers(report, projects, by_folder)
   check_windows_macros(report, directives)
   check_names(report, texts)
   check_tidy_registry(report, projects)

@@ -153,6 +153,15 @@ jobs:
         shell: pwsh
         run: python Build\CheckProjectFiles.py
 
+      # The NuGet packages ADR-005 allows, into packages\ beside the solution, where the projects
+      # import them from. packages.config needs RestorePackagesConfig; Visual Studio restores by itself.
+      - name: Restore the NuGet packages
+        if: steps.solution.outputs.path != ''
+        shell: pwsh
+        run: |
+          msbuild "${{ steps.solution.outputs.path }}" /t:Restore /p:RestorePackagesConfig=true `
+            /p:Configuration=$env:CONFIGURATION /p:Platform=$env:PLATFORM /nologo /v:minimal
+
       # /warnaserror covers MSBuild's own warnings; /WX for the compiler is set in the projects.
       - name: Build
         if: steps.solution.outputs.path != ''

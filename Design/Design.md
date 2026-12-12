@@ -16,6 +16,8 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Projection | Isometric. | before 2026-12-12 |
 | Art | Pixel art. | before 2026-12-12 |
 | Play space | **Space only.** There are no planet-surface maps. | 2026-12-12 |
+| Genre | An **MMO**. The server is authoritative. Until it is split out, the client executable runs the server in-process. Engineering: [ADR-004](ADR/ADR-004-client-server-libraries.md), [ADR-006](ADR/ADR-006-in-process-server.md). | 2026-12-12 |
+| Server platform | **Windows only.** | 2026-12-12 |
 
 ### Factions
 
@@ -78,6 +80,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | MVP braking | **Drag**: the ship coasts to rest when no key is held. | 2026-12-12 |
 | Ships and stations | **One plane.** Ships fly among stations and are drawn behind or in front of them by footprint. **Ships cannot enter a station's footprint.** | 2026-12-12 |
 | MVP field | **48 × 48 tiles**, with a soft wall at the edge. | 2026-12-12 |
+| Window | The client **starts in borderless fullscreen**; F11 switches to a window. | 2026-12-12 |
 | Backdrop | **Procedural stars** on `#090a14`, generated from a fixed seed in Apollo colours; no backdrop art. | 2026-12-12 |
 | Frame durations | **No frame shorter than 20 ms**; `Tools/BakeSprites.py` rejects one, and CI runs that check. The Colonyship's D1/D7 `Idle` frame goes from 1000 ms to 100 ms. | 2026-12-12 |
 

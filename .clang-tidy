@@ -30,7 +30,7 @@
 # `--list` prints the exact clang-tidy command for each file instead of running it. Do not write
 # that command by hand: it is easy to get subtly wrong. Leave out /DUNICODE and every LoadCursorW
 # call is a type error MSVC never reports; add /DNOMINMAX or /DWIN32_LEAN_AND_MEAN and you collide
-# with Engine/WindowsHeaders.h, which owns them (AGENTS.md §4).
+# with NeuronCore/WindowsHeaders.h, which owns them (AGENTS.md §4).
 #
 # THE VERSION MATTERS, and the workflow PINS it -- `CLANG_TIDY_VERSION` in
 # .github/workflows/build.yml, installed from pip so that the same binary is available on any
@@ -112,18 +112,19 @@ WarningsAsErrors: '*'
 # THIS ALTERNATION IS A PROJECT REGISTRY. It names the projects whose headers are linted, so
 # ADDING A PROJECT MEANS ADDING IT HERE -- a project missing from this list is a project whose
 # headers are checked by nothing at all, with no finding and no warning to say so. It is the
-# quietest way to lose a gate, which is why Build/CheckProjectFiles.py should be written to
-# compare this list against the solution rather than trusting anyone to remember.
+# quietest way to lose a gate, which is why Build/CheckProjectFiles.py compares this list against
+# the solution rather than trusting anyone to remember.
 #
-# The registered projects are Engine, Game and InterstellarOutpost (ADR-003); the test projects are
-# covered by the `<Something>Tests` convention.
+# The registered projects are the six libraries and the executable (ADR-004); the test projects
+# are covered by the `Tests/<Something>Tests` convention. Build/CheckProjectFiles.py fails if a
+# project in the solution is not covered, or if a name here is no longer a project.
 #
 # [/\\], not '/'. On a Windows Clang build the paths arrive with backslashes, so a filter anchored
 # on a forward slash matches no header at all and silently suppresses every in-build diagnostic.
 # The pattern matches headers sitting DIRECTLY in a project folder, which is every hand-written
 # one (AGENTS.md §2's flat-directory rule). A bare `.*` would also match build output and the
 # Windows SDK, and most of what it reported would be from headers nobody here wrote.
-HeaderFilterRegex: '(Engine|Game|InterstellarOutpost|[A-Za-z0-9]+Tests)[/\\][A-Za-z0-9]+\.h$'
+HeaderFilterRegex: '(NeuronCore|NeuronClient|NeuronServer|GameCommon|GameLogic|GameApp|InterstellarOutpost|Tests[/\\][A-Za-z0-9]+Tests)[/\\][A-Za-z0-9]+\.h$'
 
 # A `Resource.h` is written by the Visual Studio resource editor, not by hand. Its
 # `#define IDC_STATIC -1` trips bugprone-macro-parentheses, and the fix would be undone the next

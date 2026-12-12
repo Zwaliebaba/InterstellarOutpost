@@ -1,0 +1,49 @@
+// The hand-placed stations of the MVP field (Design/MVP-Flight.md §5): where they stand and what they block.
+#pragma once
+
+#include "Direction.h"
+#include "IsoProjection.h"
+
+#include <array>
+#include <string_view>
+
+namespace Game
+{
+
+/// A station: which sprite, which tile its footprint's top corner sits on, and the footprint size its art must have.
+struct StationPlacement
+{
+  std::string_view spritePath; // under the baked sprites folder, without the extension
+  int columnTiles = 0;         // the footprint's top corner: its least x and y
+  int rowTiles = 0;
+  int sizeXTiles = 0; // a in Footprint_<a>x<b>
+  int sizeYTiles = 0; // b
+};
+
+/// Chosen to exercise every footprint size, with nothing overlapping and the field centre clear for the ship.
+inline constexpr std::array<StationPlacement, 12> STATION_PLACEMENTS = {{
+  {"Structures/Structure-PowerStation", 27, 19, 5, 5},
+  {"Orbitals/Orbital-PlasmaAccelerator", 20, 27, 2, 2},
+  {"Structures/Structure-Fusionreactor", 26, 28, 2, 2},
+  {"Structures/Structure-PowerPlant", 18, 18, 2, 2},
+  {"Orbitals/Orbital-Solarfield", 30, 30, 1, 1},
+  {"Orbitals/Orbital-Biosphere", 14, 30, 1, 1},
+  {"Orbitals/Orbital-City", 32, 12, 1, 1},
+  {"Orbitals/Orbital-Depot", 22, 34, 1, 1},
+  {"Orbitals/Orbital-Defenseplatform1", 35, 26, 1, 1},
+  {"Orbitals/Orbital-Spacestation", 12, 22, 1, 1},
+  {"Orbitals/Orbital-Satellite", 28, 36, 1, 1},
+  {"Orbitals/Orbital-Tradeport", 20, 12, 1, 1},
+}};
+
+/// Where a ship enters the field, and which way it faces: the centre, which the placements keep clear.
+inline constexpr Neuron::WorldVector SHIP_START_WORLD{24.0f, 24.0f};
+inline constexpr Neuron::Direction SHIP_START_FACING = Neuron::Direction::D1;
+
+/// The world rectangle a placement covers: [column, column + a) x [row, row + b).
+[[nodiscard]] Neuron::WorldRect FootprintWorld(const StationPlacement& _placement) noexcept;
+
+/// The field the ship is held inside.
+[[nodiscard]] Neuron::WorldRect FieldWorld() noexcept;
+
+} // namespace Game
