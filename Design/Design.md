@@ -31,7 +31,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Decision | Detail | Decided |
 |---|---|---|
 | Isometric tile | 2:1, **32 × 16 pixels**. Station footprints snap to this grid. | 2026-12-12 |
-| Ship facings | **16 directions.** They are evenly spaced around the ship in the game world, not evenly spaced on screen. | 2026-12-12 |
+| Ship facings | **8 directions**, matching the existing ship art. Changed from 16 on the same day. | 2026-12-12 |
 | Internal resolution | **640 × 360**, scaled by a whole number to the window (×3 at 1920 × 1080). Sprite sizes are judged at this resolution. | 2026-12-12 |
 
 ### Art in `Art/`
@@ -56,8 +56,8 @@ These have come up and are not decided. Don't build on them until they move to �
 - **Single player or multiplayer.** Eight faction colours don't settle it.
 - **Ship roster.** Which classes ship in the game: battleship, carrier, colony ship, cruiser, destroyer, electronic warfare, frigate, tanker, freighter, civilian, dropship.
 - **Relative ship sizes.** How big each class is compared with the others, at 640 × 360.
-- **Direction numbering for 16 facings.** `Art/Spaceships/8directiongraph` numbers 8 directions; it needs extending or replacing.
+- **Direction numbering.** `Art/Spaceships/8directiongraph` numbers the 8 directions 1–8, clockwise from SW, and the ships' `<n>Engines` tags follow it. It is not yet confirmed as the game's numbering.
 - **The eight faction ramps.** `Directional-Battleship` holds eight; each replaces grey steps `#202e37`–`#c7cfcc` and keeps `#151d28` and `#ebede9`. `Directional-Frigate`'s second colouring differs from the battleship's mauve ramp. At game size, grey and blue-grey are hard to tell apart, and so are terracotta and orange. Six of the eight ramps use colours from outside Apollo.
-- **Do aliens rotate?** Whether alien creatures use all 16 facings or move in some other way.
+- **Do aliens rotate?** Whether alien creatures use all 8 facings or move in some other way.
 - **Unit states.** Which states every unit needs, for example idle, moving, firing, damaged, destroyed, under construction.
 - **Art conventions.** The name of the backdrop layer excluded on export, the pattern for animation tag names, how a sprite's ground pivot is marked, when partial transparency is allowed, and whether the palette is locked to Apollo.
