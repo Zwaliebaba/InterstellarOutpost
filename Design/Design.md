@@ -67,7 +67,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 
 | Decision | Detail | Decided |
 |---|---|---|
-| Planet buildings | `Art/Structures` is **reworked into orbital station modules** on the 32 × 16 grid. | 2026-12-12 |
+| Planet buildings | `Art/Structures` is **reworked into orbital station modules** on the 32 × 16 grid. **Nothing stands on ground:** FOB, Mine, PowerPlant and PowerStation, drawn on grass, concrete or road, now stand on a floating metal deck the size of their footprint (hull plating with tile seams, a lit rim and dark sides), and shadows they cast fall on the deck only. | 2026-12-12 |
 | Portrait cinematics and cover art | **Dropped:** `Slipspace`, `Cover-Test4`, `Probe-Voyager2`–`4`, `Spaceship-Carrier1`/`2`. | 2026-12-12 |
 | Superseded and duplicate files | **Deleted**, not archived; git history keeps them. The owner confirms which version of each set is current before anything is deleted. | 2026-12-12 |
 | Storage | `.aseprite` files stay in **plain git**. No Git LFS. | 2026-12-12 |
@@ -78,7 +78,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | Opacity | **Fully opaque.** No semi-transparent layers, cels or pixels; a see-through look is baked into opaque Apollo colours. | 2026-12-12 |
 | Backdrop layer | The bottom layer is named **`BG`**, filled with `#090a14`, and is excluded on export. | 2026-12-12 |
 | Points | Marked with **Aseprite slices**, one per direction: `Pivot_D<n>` (the hull's centre, also where damage overlays sit), `Engine_D<n>` (where the glow meets the hull) and `Gun_D<n>` (the nose). A 1 × 1 slice; the game reads its position from the exported JSON. | 2026-12-12 |
-| Station footprint | Every station sprite in `Art/Orbitals` and `Art/Structures` has one slice **`Footprint_<a>x<b>`**: `a` tiles along +X, `b` along +Y. Its rectangle is the bounding box of the footprint's diamond, exactly 16·(a + b) × 8·(a + b) px and the same in every frame; the diamond's top corner is 16·b px in from its left edge. Placement and draw order are taken from it, and the bake fails a station without one. The first sizes: **1×1** for the small orbitals, **2×2** for Construction, PlasmaAccelerator, Shipyard1, Shipyard3, FOB, Fusionreactor, Mine and PowerPlant, **5×5** for PowerStation. A floating station's diamond sits under its middle with the bottom corner on the sprite's lowest pixel; a drawn ground plate sets it where there is one. A size changes by renaming and redrawing the slice. | 2026-12-12 |
+| Station footprint | Every station sprite in `Art/Orbitals` and `Art/Structures` has one slice **`Footprint_<a>x<b>`**: `a` tiles along +X, `b` along +Y. Its rectangle is the bounding box of the footprint's diamond, exactly 16·(a + b) × 8·(a + b) px and the same in every frame; the diamond's top corner is 16·b px in from its left edge. Placement and draw order are taken from it, and the bake fails a station without one. The first sizes: **1×1** for the small orbitals, **2×2** for Construction, PlasmaAccelerator, Shipyard1, Shipyard3, FOB, Fusionreactor, Mine and PowerPlant, **5×5** for PowerStation. A floating station's diamond sits under its middle with the bottom corner on the sprite's lowest pixel; a station built on a deck has the deck's top face as its diamond. A size changes by renaming and redrawing the slice. | 2026-12-12 |
 | Superseded ship art | Weapon and FTL frames drawn into ships, and `Spaceship-Cruiser-blur`, are **deleted**: the shared effects replace them. | 2026-12-12 |
 
 ### First playable
