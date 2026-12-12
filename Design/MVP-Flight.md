@@ -172,8 +172,8 @@ Animation time follows the render clock, not the tick. It is presentation, and f
 **The field.** The stations are hand-placed in code for the MVP; there is no level format yet. They sit on whole tiles inside the 48 × 48 field, and no two footprints overlap. The set is chosen to exercise every footprint size, and to keep animation per-object logic free (whole-sheet loops without tags):
 
 - **5×5:** `Structure-PowerStation`. One large station, the real test of draw order.
-- **2×2:** `Orbital-PlasmaAccelerator` (animated), `Structure-Fusionreactor` (animated), `Structure-PowerPlant`.
-- **1×1:** `Orbital-Solarfield`, `Orbital-Biosphere`, `Orbital-City`, `Orbital-Depot`, `Orbital-Defenseplatform1` (animated); `Orbital-Spacestation`, `Orbital-Satellite`, `Orbital-Tradeport` (still).
+- **2×2:** `Orbital-PlasmaAccelerator`, `Structure-Fusionreactor`, `Orbital-Biosphere`, `Orbital-City`, `Orbital-Depot` (animated); `Structure-PowerPlant` (still). All but the PlasmaAccelerator stand on decks.
+- **1×1:** `Orbital-Solarfield`, `Orbital-Defenseplatform1` (animated); `Orbital-Spacestation`, `Orbital-Satellite`, `Orbital-Tradeport` (still).
 
 **Blocking.** For collision and ordering, the ship is an axis-aligned **world-space square** of half-extent `SHIP_HALF_EXTENT_TILES` centred on its position. Each tick, the ship moves on X, then on Y. A move that would overlap a footprint is cut at the footprint's edge, and that velocity component is zeroed, so the ship slides along walls and corners. Nothing else stops the ship: space has no edge. A square rather than a circle is deliberate: **it keeps every footprint, the ship's included, a disjoint axis-aligned rectangle**, which the draw order below relies on.
 
