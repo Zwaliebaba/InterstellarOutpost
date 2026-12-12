@@ -27,7 +27,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Combat | **PvE and PvP, by zone.** PvE is the default; PvP happens only in marked zones. The server enforces the zones. | 2026-12-12 |
 | Session shape | **A persistent universe.** What a player owns survives logging off. | 2026-12-12 |
 | Scale | **Hundreds of players** on one server at once. | 2026-12-12 |
-| Universe shape | **Sectors**: the universe is divided into bounded star systems. The **battlefield** is the sector a player is in, and it is what zooming all the way out fits on the display. | 2026-12-12 |
+| Universe shape | **Sectors**: the universe is divided into star systems, and **space has no edge**: a ship can fly as far as it likes in any direction, with no wall to stop it. The **battlefield** is the sector a player is in. Replaces "bounded star systems", the first answer. | 2026-12-12 |
 | Sensors | A player sees the whole sector's map, its stations included, but **only the ships within their own or their allies' sensor range**. The Electronic Warfare ship's radar sweep extends it. The server sends a player only what their sensors reach. | 2026-12-12 |
 
 ### Factions
@@ -46,7 +46,7 @@ Each decision carries the date it was taken. To change one, edit it here and giv
 | Isometric tile | 2:1, **32 × 16 pixels**. Station footprints snap to this grid. | 2026-12-12 |
 | Ship facings | **16 directions**, 22.5° apart in world space, so turning is smooth. Changed from 16 to 8 and back to 16 on the same day. The eight compass points are the existing art; the eight in-betweens are drafted from them (see "Missing directions"). Every ship drawn with facings has all 16: Battleship, Carrier, Colonyship, Cruiser, Destroyer, Electronic Warfare, Frigate, Tanker and the Fighter. | 2026-12-12 |
 | World axes | **+X runs down-right on screen** (the D13/SE heading) and **+Y down-left** (D1/SW). Tile (x, y) is drawn 16·(x − y) px right of and 8·(x + y) px below tile (0, 0). | 2026-12-12 |
-| View and zoom | **Drawn at the display's native resolution** (1920 × 1080 on the owner's laptop), and the player **zooms smoothly with the mouse wheel**. **Zoom 1.0 is the standard level**: 640 × 360 of world at least, scaled by the largest whole number that fits (×3 at 1920 × 1080). Sprite sizes are judged there, and it is as far in as the player can zoom. Zooming out goes much further, **until the whole battlefield fits on the display**, with the sprites scaled down. At every level the view fills the display, showing more of space rather than black bars. A ship is drawn as its scaled-down sprite while it is readable, and **below a set size on screen as an icon** of its class, in its faction's colour. Replaces "640 × 360 at least, scaled by a whole number to the window", which [ADR-008](ADR/ADR-008-view-fills-the-window.md) built. Engineering: [ADR-009](ADR/ADR-009-smooth-zoom.md). | 2026-12-12 |
+| View and zoom | **Drawn at the display's native resolution** (1920 × 1080 on the owner's laptop), and the player **zooms smoothly with the mouse wheel**. **Zoom 1.0 is the standard level**: 640 × 360 of world at least, scaled by the largest whole number that fits (×3 at 1920 × 1080). Sprite sizes are judged there, and it is as far in as the player can zoom. Zooming out goes much further, with the sprites scaled down, to a furthest level that shows **an area the size of the station field around the ship**: from the field's centre, the whole field. **The camera follows the ship at every level**, wherever it flies. At every level the view fills the display, showing more of space rather than black bars. A ship is drawn as its scaled-down sprite while it is readable, and **below a set size on screen as an icon** of its class, in its faction's colour. Replaces "640 × 360 at least, scaled by a whole number to the window", which [ADR-008](ADR/ADR-008-view-fills-the-window.md) built. Engineering: [ADR-009](ADR/ADR-009-smooth-zoom.md). | 2026-12-12 |
 
 ### Ships
 
@@ -91,7 +91,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 | MVP braking | **S slows the ship to a stop; there is no reverse.** A head-on collision also stops it. Replaces drag, the same day. | 2026-12-12 |
 | MVP weapon | **The laser.** Shots fly from the gun along the ship's facing, any of the 16, and stop on a station with the `Hit` effect. They do no damage. The server simulates them ([ADR-007](ADR/ADR-007-server-laser.md)). The laser art has 8 directions; a shot on an in-between facing is drawn with whichever neighbour is nearer on screen. | 2026-12-12 |
 | Ships and stations | **One plane.** Ships fly among stations and are drawn behind or in front of them by footprint. **Ships cannot enter a station's footprint.** | 2026-12-12 |
-| MVP field | **48 × 48 tiles**, with a soft wall at the edge. | 2026-12-12 |
+| MVP field | **48 × 48 tiles** of stations in open space. There is no wall: the ship flies on past the field in any direction. Replaces "with a soft wall at the edge". | 2026-12-12 |
 | Window | The client **starts in borderless fullscreen**; F11 switches to a window. | 2026-12-12 |
 | Backdrop | **Procedural stars** on `#090a14`, generated from a fixed seed in Apollo colours; no backdrop art. | 2026-12-12 |
 | Frame durations | **No frame shorter than 20 ms**; `Tools/BakeSprites.py` rejects one, and CI runs that check. The Colonyship's D1/D13 `Idle` frame (D1/D7 before the move to 16 directions) goes from 1000 ms to 100 ms; its D16/D14 copies already last 100 ms. | 2026-12-12 |
@@ -103,7 +103,7 @@ The art in `Art/` is the owner's own work and the owner's copyright, made in Ase
 These have come up and are not decided. Don't build on them until they move to §1.
 
 - **Genre and mechanics.** Beyond the settled Play section: strategy, tactics, building and so on. The ship classes and the upgrade icons hint at this, but nothing is decided.
-- **Sectors.** How big a sector is, how many there are, and how ships travel between them. Ships arrive and leave by FTL jump (§1, Ships), but whether that is how a ship changes sector is not decided. How PvP zones are drawn within a sector.
+- **Sectors.** With space unbounded, what marks a sector out (a star and the space round it, a region, something else), how many there are, and how ships travel between them. Ships arrive and leave by FTL jump (§1, Ships), but whether that is how a ship changes sector is not decided. How PvP zones are drawn within a sector.
 - **What persists.** Only ships and stations, or cargo and progress too.
 - **Ship roster.** Which classes ship in the game: battleship, carrier, colony ship, cruiser, destroyer, electronic warfare, frigate, tanker, freighter, civilian, dropship.
 - **Ship icons.** The icon set for zoomed-out ships, one per class, and the on-screen size below which it replaces the sprite.

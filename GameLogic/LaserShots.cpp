@@ -7,16 +7,6 @@
 namespace Game
 {
 
-namespace
-{
-
-[[nodiscard]] bool Contains(const Neuron::WorldRect& _rect, Neuron::WorldVector _pointWorld) noexcept
-{
-  return _pointWorld.x >= _rect.minX && _pointWorld.x <= _rect.maxX && _pointWorld.y >= _rect.minY && _pointWorld.y <= _rect.maxY;
-}
-
-} // namespace
-
 std::optional<float> FirstEntry(Neuron::WorldVector _fromWorld, Neuron::WorldVector _toWorld,
                                 std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept
 {
@@ -59,7 +49,7 @@ std::optional<float> FirstEntry(Neuron::WorldVector _fromWorld, Neuron::WorldVec
   return first;
 }
 
-void LaserShots::Step(std::span<const Neuron::WorldRect> _obstaclesWorld, const Neuron::WorldRect& _fieldWorld)
+void LaserShots::Step(std::span<const Neuron::WorldRect> _obstaclesWorld)
 {
   m_hitsWorld.clear();
   std::size_t kept = 0;
@@ -68,7 +58,7 @@ void LaserShots::Step(std::span<const Neuron::WorldRect> _obstaclesWorld, const 
     ShotState shot = m_shots[index];
     const Neuron::WorldVector toWorld =
       shot.positionWorld + Neuron::DirectionVector(shot.heading) * (LASER_SPEED_TILES_PER_SECOND * TICK_SECONDS);
-    if (!Travel(shot, toWorld, _obstaclesWorld, _fieldWorld) || --m_ticksLeft[index] <= 0)
+    if (!Travel(shot, toWorld, _obstaclesWorld) || --m_ticksLeft[index] <= 0)
     {
       continue;
     }
@@ -80,19 +70,17 @@ void LaserShots::Step(std::span<const Neuron::WorldRect> _obstaclesWorld, const 
   m_ticksLeft.resize(kept);
 }
 
-void LaserShots::Fire(Neuron::WorldVector _shipWorld, Neuron::Direction _heading, std::span<const Neuron::WorldRect> _obstaclesWorld,
-                      const Neuron::WorldRect& _fieldWorld)
+void LaserShots::Fire(Neuron::WorldVector _shipWorld, Neuron::Direction _heading, std::span<const Neuron::WorldRect> _obstaclesWorld)
 {
   ShotState shot{m_nextId++, _shipWorld, _heading};
-  if (Travel(shot, _shipWorld + Neuron::DirectionVector(_heading) * LASER_MUZZLE_TILES, _obstaclesWorld, _fieldWorld))
+  if (Travel(shot, _shipWorld + Neuron::DirectionVector(_heading) * LASER_MUZZLE_TILES, _obstaclesWorld))
   {
     m_shots.push_back(shot);
     m_ticksLeft.push_back(LASER_LIFETIME_TICKS);
   }
 }
 
-bool LaserShots::Travel(ShotState& _shot, Neuron::WorldVector _toWorld, std::span<const Neuron::WorldRect> _obstaclesWorld,
-                        const Neuron::WorldRect& _fieldWorld)
+bool LaserShots::Travel(ShotState& _shot, Neuron::WorldVector _toWorld, std::span<const Neuron::WorldRect> _obstaclesWorld)
 {
   const std::optional<float> entry = FirstEntry(_shot.positionWorld, _toWorld, _obstaclesWorld);
   if (entry.has_value())
@@ -102,7 +90,7 @@ bool LaserShots::Travel(ShotState& _shot, Neuron::WorldVector _toWorld, std::spa
     return false;
   }
   _shot.positionWorld = _toWorld;
-  return Contains(_fieldWorld, _toWorld);
+  return true;
 }
 
 } // namespace Game

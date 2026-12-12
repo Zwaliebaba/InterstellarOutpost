@@ -13,7 +13,6 @@ namespace GameLogicTests
 namespace
 {
 
-constexpr Neuron::WorldRect OPEN_FIELD{0.0f, 0.0f, 48.0f, 48.0f};
 constexpr float SHOT_STEP_TILES = Game::LASER_SPEED_TILES_PER_SECOND * Game::TICK_SECONDS;
 
 } // namespace
@@ -36,13 +35,13 @@ public:
   TEST_METHOD(AShotStartsAtTheMuzzleAndFliesStraight)
   {
     Game::LaserShots shots;
-    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, {}, OPEN_FIELD);
+    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, {});
     Assert::AreEqual(std::size_t{1}, shots.Shots().size());
     Assert::AreEqual(10.0f + Game::LASER_MUZZLE_TILES, shots.Shots()[0].positionWorld.x, 1.0e-5f);
 
     for (int tick = 0; tick < 10; ++tick)
     {
-      shots.Step({}, OPEN_FIELD);
+      shots.Step({});
     }
     const Game::ShotState& shot = shots.Shots()[0];
     Assert::AreEqual(10.0f + Game::LASER_MUZZLE_TILES + 10.0f * SHOT_STEP_TILES, shot.positionWorld.x, 1.0e-4f);
@@ -53,15 +52,15 @@ public:
   TEST_METHOD(ShotsGetUniqueIdsAndEndAfterTheirLifetime)
   {
     Game::LaserShots shots;
-    shots.Fire({2.0f, 2.0f}, Neuron::Direction::D1, {}, Neuron::WorldRect{-1000.0f, -1000.0f, 1000.0f, 1000.0f});
-    shots.Fire({2.0f, 2.0f}, Neuron::Direction::D1, {}, Neuron::WorldRect{-1000.0f, -1000.0f, 1000.0f, 1000.0f});
+    shots.Fire({2.0f, 2.0f}, Neuron::Direction::D1, {});
+    shots.Fire({2.0f, 2.0f}, Neuron::Direction::D1, {});
     Assert::IsTrue(shots.Shots()[0].id != shots.Shots()[1].id);
     for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS - 1; ++tick)
     {
-      shots.Step({}, Neuron::WorldRect{-1000.0f, -1000.0f, 1000.0f, 1000.0f});
+      shots.Step({});
     }
     Assert::AreEqual(std::size_t{2}, shots.Shots().size());
-    shots.Step({}, Neuron::WorldRect{-1000.0f, -1000.0f, 1000.0f, 1000.0f});
+    shots.Step({});
     Assert::IsTrue(shots.Shots().empty());
     Assert::IsTrue(shots.HitsWorld().empty()); // running out of time is not a hit
   }
@@ -70,12 +69,12 @@ public:
   {
     const std::array<Neuron::WorldRect, 1> station = {Neuron::WorldRect{20.0f, 8.0f, 25.0f, 13.0f}};
     Game::LaserShots shots;
-    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, station, OPEN_FIELD);
+    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, station);
     int hits = 0;
     Neuron::WorldVector hitWorld{};
     for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS; ++tick)
     {
-      shots.Step(station, OPEN_FIELD);
+      shots.Step(station);
       for (const Neuron::WorldVector& hit : shots.HitsWorld())
       {
         hitWorld = hit;
@@ -96,22 +95,24 @@ public:
   {
     const std::array<Neuron::WorldRect, 1> station = {Neuron::WorldRect{10.5f, 8.0f, 15.0f, 13.0f}};
     Game::LaserShots shots;
-    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, station, OPEN_FIELD);
+    shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, station);
     Assert::IsTrue(shots.Shots().empty());
     Assert::AreEqual(std::size_t{1}, shots.HitsWorld().size());
     Assert::AreEqual(10.5f - Game::LASER_HIT_STANDOFF_TILES, shots.HitsWorld()[0].x, 1.0e-4f);
   }
 
-  TEST_METHOD(AShotThatLeavesTheFieldEndsWithoutAHit)
+  TEST_METHOD(AShotFliesOnPastTheFieldUntilItsTimeRunsOut)
   {
+    // Space has no edge: a shot fired near where the stations end keeps going for its whole lifetime.
     Game::LaserShots shots;
-    shots.Fire({46.0f, 24.0f}, Neuron::Direction::D13, {}, OPEN_FIELD);
-    for (int tick = 0; tick < 10; ++tick)
+    shots.Fire({46.0f, 24.0f}, Neuron::Direction::D13, {});
+    for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS - 1; ++tick)
     {
-      shots.Step({}, OPEN_FIELD);
+      shots.Step({});
       Assert::IsTrue(shots.HitsWorld().empty());
     }
-    Assert::IsTrue(shots.Shots().empty());
+    Assert::AreEqual(std::size_t{1}, shots.Shots().size());
+    Assert::IsTrue(shots.Shots()[0].positionWorld.x > static_cast<float>(Game::FIELD_SIZE_TILES));
   }
 };
 

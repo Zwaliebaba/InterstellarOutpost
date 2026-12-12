@@ -7,7 +7,6 @@
 #include "ShipFlight.h"
 #include "SpriteAnimator.h"
 #include "SpriteRenderer.h"
-#include "ViewZoom.h"
 
 namespace Game
 {
@@ -179,10 +178,8 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
 
   m_shipAnimation.Update(m_ship.facing, m_ship.thrusting, _deltaMs);
   m_camera.Update(m_ship.velocityTilesPerSecond, deltaSeconds);
-  const Neuron::ViewLayout& layout = _renderer.Layout();
-  const Neuron::PixelSize viewPixels = layout.viewPixels;
-  const Neuron::PixelPoint cameraPixels =
-    m_camera.TopLeftPixels(shipAnchorPixels, viewPixels, ZoomOutProgress(layout.zoom, FieldZoom(layout.windowPixels)));
+  const Neuron::PixelSize viewPixels = _renderer.Layout().viewPixels;
+  const Neuron::PixelPoint cameraPixels = m_camera.TopLeftPixels(shipAnchorPixels, viewPixels);
 
   // The backdrop goes down first, under everything.
   for (const VisibleStar& star : m_starfield.Visible(cameraPixels, viewPixels))

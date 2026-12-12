@@ -5,6 +5,7 @@
 #include "FlightTuning.h"
 #include "ShipEngineAnimation.h"
 #include "Starfield.h"
+#include "StationField.h"
 #include "FootprintSlice.h"
 #include "ViewLayout.h"
 #include "ViewZoom.h"
@@ -258,9 +259,9 @@ public:
   {
     Game::Camera camera;
     const Neuron::PixelPoint anchor{0, 384};
-    Assert::IsTrue(anchor - camera.TopLeftPixels(anchor, Neuron::MIN_VIEW_PIXELS, 0.0f) == Neuron::PixelPoint{320, 180});
+    Assert::IsTrue(anchor - camera.TopLeftPixels(anchor, Neuron::MIN_VIEW_PIXELS) == Neuron::PixelPoint{320, 180});
     // A larger view is centred the same way: 1920 x 1200 at x3 is 640 x 400.
-    Assert::IsTrue(anchor - camera.TopLeftPixels(anchor, {640, 400}, 0.0f) == Neuron::PixelPoint{320, 200});
+    Assert::IsTrue(anchor - camera.TopLeftPixels(anchor, {640, 400}) == Neuron::PixelPoint{320, 200});
   }
 
   TEST_METHOD(AtConstantVelocityTheShipStopsMovingOnScreen)
@@ -277,7 +278,7 @@ public:
     {
       const Neuron::WorldVector world{24.0f + 2.0f * static_cast<float>(_frame) / 144.0f, 24.0f};
       const Neuron::PixelPoint anchor = Neuron::RoundToPixel(Neuron::Project(world));
-      return anchor - camera.TopLeftPixels(anchor, Neuron::MIN_VIEW_PIXELS, 0.0f);
+      return anchor - camera.TopLeftPixels(anchor, Neuron::MIN_VIEW_PIXELS);
     };
     const Neuron::PixelPoint settled = onScreen(0);
     for (int frame = 1; frame < 144; ++frame)
@@ -289,55 +290,24 @@ public:
     Assert::IsTrue(settled.x < 320 && settled.y < 180);
   }
 
-  TEST_METHOD(TheCameraStaysWithinTheFieldAndHalfAScreen)
+  TEST_METHOD(TheCameraFollowsTheShipFarPastTheField)
   {
+    // Space has no edge, so neither does the camera: a ship far outside the field is still at the centre of the view.
     Game::Camera camera;
-    const Neuron::PixelPoint farOut{5000, -5000};
-    const Neuron::PixelPoint topLeft = camera.TopLeftPixels(farOut, Neuron::MIN_VIEW_PIXELS, 0.0f);
-    Assert::AreEqual(Game::FIELD_SIZE_TILES * 16 - 320, topLeft.x);
-    Assert::AreEqual(-180, topLeft.y);
-    const Neuron::PixelPoint wideTopLeft = camera.TopLeftPixels(farOut, {860, 360}, 0.0f);
-    Assert::AreEqual(Game::FIELD_SIZE_TILES * 16 - 430, wideTopLeft.x);
+    const Neuron::PixelPoint farOut{50000, -50000};
+    Assert::IsTrue(farOut - camera.TopLeftPixels(farOut, Neuron::MIN_VIEW_PIXELS) == Neuron::PixelPoint{320, 180});
+    Assert::IsTrue(farOut - camera.TopLeftPixels(farOut, {860, 360}) == Neuron::PixelPoint{430, 180});
   }
 
-  TEST_METHOD(AllTheWayOutTheViewIsCenteredOnTheField)
+  TEST_METHOD(AllTheWayOutFromTheCenterTheWholeFieldIsInView)
   {
     Game::Camera camera;
     const Neuron::ViewLayout layout = Neuron::ComputeViewLayout(1920, 1080, Game::FieldZoom({1920, 1080}));
-    const Neuron::PixelPoint fieldCenterPixels{0, Game::FIELD_SIZE_TILES * Neuron::TILE_HALF_HEIGHT_PIXELS};
-    for (const Neuron::PixelPoint ship :
-         {Neuron::PixelPoint{0, 0}, Neuron::PixelPoint{-700, 384}, Neuron::PixelPoint{700, 384}, Neuron::PixelPoint{0, 760}})
-    {
-      const Neuron::PixelPoint topLeft = camera.TopLeftPixels(ship, layout.viewPixels, 1.0f);
-      const Neuron::PixelPoint center = topLeft + Neuron::PixelPoint{layout.viewPixels.widthPixels / 2, layout.viewPixels.heightPixels / 2};
-      Assert::IsTrue(center == fieldCenterPixels);
-      // And the whole field is in view: its corners at x = +-768, y = 0 and y = 768.
-      Assert::IsTrue(topLeft.x <= -768 && topLeft.x + layout.viewPixels.widthPixels >= 768);
-      Assert::IsTrue(topLeft.y <= 0 && topLeft.y + layout.viewPixels.heightPixels >= 768);
-    }
-  }
-
-  TEST_METHOD(TheShipStaysInViewAtEveryZoom)
-  {
-    Game::Camera camera;
-    const float furthest = Game::FieldZoom({1920, 1080});
-    for (int step = 0; step <= 20; ++step)
-    {
-      const float zoom = 1.0f + (furthest - 1.0f) * static_cast<float>(step) / 20.0f;
-      const Neuron::ViewLayout layout = Neuron::ComputeViewLayout(1920, 1080, zoom);
-      const float progress = Game::ZoomOutProgress(layout.zoom, furthest);
-      for (int column = 0; column <= Game::FIELD_SIZE_TILES; column += 4)
-      {
-        for (int row = 0; row <= Game::FIELD_SIZE_TILES; row += 4)
-        {
-          const Neuron::PixelPoint ship = Neuron::ProjectTile(column, row);
-          const Neuron::PixelPoint onScreen = ship - camera.TopLeftPixels(ship, layout.viewPixels, progress);
-          // A ship on the field's wall may sit on the view's edge at the standard zoom, as it always has; never past it.
-          Assert::IsTrue(onScreen.x >= 0 && onScreen.x <= layout.viewPixels.widthPixels);
-          Assert::IsTrue(onScreen.y >= 0 && onScreen.y <= layout.viewPixels.heightPixels);
-        }
-      }
-    }
+    const Neuron::PixelPoint ship = Neuron::RoundToPixel(Neuron::Project(Game::SHIP_START_WORLD));
+    const Neuron::PixelPoint topLeft = camera.TopLeftPixels(ship, layout.viewPixels);
+    // The field's corners are at x = +-768, y = 0 and y = 768.
+    Assert::IsTrue(topLeft.x <= -768 && topLeft.x + layout.viewPixels.widthPixels >= 768);
+    Assert::IsTrue(topLeft.y <= 0 && topLeft.y + layout.viewPixels.heightPixels >= 768);
   }
 };
 
@@ -411,14 +381,6 @@ public:
     zoom.SetFurthest(0.4f);
     Assert::AreEqual(0.4f, zoom.Current());
     Assert::AreEqual(0.4f, zoom.Target());
-  }
-
-  TEST_METHOD(ProgressRunsFromTheStandardLevelToTheFurthest)
-  {
-    Assert::AreEqual(0.0f, Game::ZoomOutProgress(1.0f, 0.4f));
-    Assert::AreEqual(1.0f, Game::ZoomOutProgress(0.4f, 0.4f));
-    Assert::AreEqual(0.5f, Game::ZoomOutProgress(0.7f, 0.4f), 1e-5f);
-    Assert::AreEqual(0.0f, Game::ZoomOutProgress(1.0f, 1.0f));
   }
 };
 

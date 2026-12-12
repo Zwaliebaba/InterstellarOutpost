@@ -32,15 +32,6 @@ float FieldZoom(Neuron::PixelSize _windowPixels) noexcept
   return std::min(1.0f, fitPixelsPerArtPixel / standardScale);
 }
 
-float ZoomOutProgress(float _zoom, float _furthestZoom) noexcept
-{
-  if (_furthestZoom >= 1.0f)
-  {
-    return 0.0f;
-  }
-  return std::clamp((1.0f - _zoom) / (1.0f - _furthestZoom), 0.0f, 1.0f);
-}
-
 void ViewZoom::SetFurthest(float _furthestZoom) noexcept
 {
   m_furthestZoom = std::clamp(_furthestZoom, MIN_FURTHEST_ZOOM, 1.0f);

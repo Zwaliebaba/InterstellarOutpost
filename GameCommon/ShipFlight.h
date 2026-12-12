@@ -34,10 +34,9 @@ class ShipFlight
 public:
   ShipFlight(Neuron::WorldVector _positionWorld, Neuron::Direction _facing) noexcept;
 
-  /// One tick: turn a step, change the set speed, then fly along the nose on X and on Y, stopping at any obstacle or the
-  /// edge of _fieldWorld and sliding along it.
-  void Step(ThrottleInput _throttle, TurnInput _turn, std::span<const Neuron::WorldRect> _obstaclesWorld,
-            const Neuron::WorldRect& _fieldWorld) noexcept;
+  /// One tick: turn a step, change the set speed, then fly along the nose on X and on Y, stopping at any obstacle and
+  /// sliding along it. Space has no edge: nothing else stops the ship.
+  void Step(ThrottleInput _throttle, TurnInput _turn, std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept;
 
   [[nodiscard]] Neuron::WorldVector PositionWorld() const noexcept
   {

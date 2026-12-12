@@ -29,7 +29,7 @@ Everything already settled in [`Design.md`](Design.md) applies and is not repeat
 | Weapon | **The laser** (§4a): shots stop on stations, with no damage. |
 | Animation | Idle, engine start, loop and stop, in all 16 directions. |
 | Stations | A hand-placed field of stations of footprint **1×1, 2×2 and 5×5** (§5). The ship flies **on the same plane** as the stations and **cannot enter their footprints**. |
-| Field | **48 × 48 tiles** with a soft wall at the edge. |
+| Field | **48 × 48 tiles** of stations in open space, with no wall (`Design.md`, MVP field). |
 | Backdrop | `#090a14` with **procedural stars** (§6). |
 
 **Out:** the other weapons, shields, damage, explosions, FTL, faction recolouring (the ramps are still open), other ships, AI, HUD and UI, audio, menus, saving, networking and gamepad.
@@ -119,7 +119,7 @@ cellPixels   = anchorPixels - cameraPixels - (rect.x + 16*b, rect.y) + frames[f]
 1. **Turning.** While a turn key is held, the facing steps one direction (22.5°) at once, then one more every `TURN_STEP_MS`. A tap is one step. A reversal takes eight steps, about 0.32 s.
 2. **Throttle.** W raises the set speed by `THRUST_TILES_PER_SECOND_SQ` up to `MAX_SPEED_TILES_PER_SECOND`, and S lowers it by `BRAKE_TILES_PER_SECOND_SQ` down to zero. There is no reverse. With neither held, the speed holds.
 3. **Flight along the nose.** The velocity is the facing's unit vector times the set speed. There is no drift, so a turn changes the course on the tick it lands.
-4. **Blocking** (§5) and the **field wall** zero the velocity component into the obstacle, so the ship slides along it at that component's speed. If nothing is left to slide along — the nose is straight into a face, or into a corner — the ship has stopped, and the set speed drops to zero with it.
+4. **Blocking** (§5) zeroes the velocity component into the obstacle, so the ship slides along it at that component's speed. If nothing is left to slide along — the nose is straight into a face, or into a corner — the ship has stopped, and the set speed drops to zero with it.
 5. **The engine burns while the set speed is above zero.** In space nothing keeps a ship moving but its engine; this is what the engine animation shows.
 
 Starting values, tuned by feel. They live in one header, `FlightTuning.h`:
@@ -153,7 +153,7 @@ Animation time follows the render clock, not the tick. It is presentation, and f
 
 **Firing.** With Space held, the server fires once at once, then every `LASER_COOLDOWN_TICKS`. A shot starts `LASER_MUZZLE_TILES` ahead of the ship along its facing, which is where the art's `Gun_D<n>` slice projects to within a few pixels. It flies straight along that facing at `LASER_SPEED_TILES_PER_SECOND`.
 
-**Ending.** A shot that reaches a station footprint stops there and plays `Hit` once, just short of the face. A shot that leaves the field, or has flown `LASER_LIFETIME_TICKS`, simply ends. Shots pass through ships, and nothing takes damage.
+**Ending.** A shot that reaches a station footprint stops there and plays `Hit` once, just short of the face. A shot that has flown `LASER_LIFETIME_TICKS` simply ends, wherever it is. Shots pass through ships, and nothing takes damage.
 
 **Drawing.** `Effect-Laser` is a 32 × 32 canvas drawn round its centre. Its art has 8 directions in the old numbering. A shot on a compass point loops its own `Fly_D<n>`. A shot on an in-between heading loops whichever neighbour is nearer on screen (ADR-007). The Fly animation loops on the shot, interpolated between ticks like the ship. `Muzzle` plays once at the ship's `Gun_D<n>` slice when the server reports a shot, following the ship as it moves. `Hit` plays once where the shot stopped. Shots and hits enter the draw order (§5) as points in the world, so a shot passing behind a station is hidden by it.
 
@@ -175,7 +175,7 @@ Animation time follows the render clock, not the tick. It is presentation, and f
 - **2×2:** `Orbital-PlasmaAccelerator` (animated), `Structure-Fusionreactor` (animated), `Structure-PowerPlant`.
 - **1×1:** `Orbital-Solarfield`, `Orbital-Biosphere`, `Orbital-City`, `Orbital-Depot`, `Orbital-Defenseplatform1` (animated); `Orbital-Spacestation`, `Orbital-Satellite`, `Orbital-Tradeport` (still).
 
-**Blocking.** For collision and ordering, the ship is an axis-aligned **world-space square** of half-extent `SHIP_HALF_EXTENT_TILES` centred on its position. Each tick, the ship moves on X, then on Y. A move that would overlap a footprint is cut at the footprint's edge, and that velocity component is zeroed, so the ship slides along walls and corners. The field edge works the same way. A square rather than a circle is deliberate: **it keeps every footprint, the ship's included, a disjoint axis-aligned rectangle**, which the draw order below relies on.
+**Blocking.** For collision and ordering, the ship is an axis-aligned **world-space square** of half-extent `SHIP_HALF_EXTENT_TILES` centred on its position. Each tick, the ship moves on X, then on Y. A move that would overlap a footprint is cut at the footprint's edge, and that velocity component is zeroed, so the ship slides along walls and corners. Nothing else stops the ship: space has no edge. A square rather than a circle is deliberate: **it keeps every footprint, the ship's included, a disjoint axis-aligned rectangle**, which the draw order below relies on.
 
 **Draw order.** Every drawn object has a world footprint rectangle. For each pair whose screen rectangles overlap:
 
@@ -186,7 +186,7 @@ The constraints are sorted topologically (Kahn). Among the objects that are free
 
 This replaces the single-point sort of the first draft, which was wrong for any footprint larger than one tile. It works for the 5×5 station today and for station modules later.
 
-**Field edge.** A soft wall at the field edge, with no visual.
+**Field edge.** None. The first draft had a soft wall here; the owner removed it, and the ship flies on past the field.
 
 ---
 
@@ -199,7 +199,7 @@ lookaheadPixels  ← smoothed toward Project(velocityWorld) * LOOKAHEAD_SECONDS 
 cameraPixels     = shipAnchorPixels + Round(lookaheadPixels) - (320, 180)
 ```
 
-The camera is built from the ship's already-rounded anchor plus a separately rounded offset. So the ship's position on screen is `(320, 180) − Round(lookaheadPixels)`: it changes only when the rounded lookahead changes, never because the ship and the camera round differently. At constant velocity the lookahead settles, and the ship sits perfectly still on screen while the world scrolls. During acceleration it slides by whole pixels to its new rest point. This is what the first draft dismissed as impossible: smoothing and pixel snapping together, without shimmer. The camera is clamped to the field plus half a screen. `LOOKAHEAD_SECONDS` starts at 0.5 and lives in `FlightTuning.h`.
+The camera is built from the ship's already-rounded anchor plus a separately rounded offset. So the ship's position on screen is `(320, 180) − Round(lookaheadPixels)`: it changes only when the rounded lookahead changes, never because the ship and the camera round differently. At constant velocity the lookahead settles, and the ship sits perfectly still on screen while the world scrolls. During acceleration it slides by whole pixels to its new rest point. This is what the first draft dismissed as impossible: smoothing and pixel snapping together, without shimmer. The camera follows the ship wherever it goes; it is not clamped to the field. `LOOKAHEAD_SECONDS` starts at 0.5 and lives in `FlightTuning.h`.
 
 **Interpolation.** The simulation runs at 60 Hz. For drawing, positions are interpolated between the last two ticks by the elapsed tick fraction, then rounded once (§3). That keeps motion even on 120/144 Hz displays.
 
@@ -303,7 +303,7 @@ InterstellarOutpost/
   - ship along its south-east and south-west faces → drawn after;
   - diagonal pair → unconstrained;
   - deterministic ties.
-- `ShipFlight`: blocking slides along walls and corners and never ends inside a footprint.
+- `ShipFlight`: blocking slides along walls and corners and never ends inside a footprint, and nothing holds the ship inside the field.
 - `ShipEngineAnimation`: every transition in §4.
 - `DdsTexture`: rejects a wrong format or mip count.
 - `SpriteSheet`: parses a hand-written sidecar, including a `null` frame and a footprint slice.

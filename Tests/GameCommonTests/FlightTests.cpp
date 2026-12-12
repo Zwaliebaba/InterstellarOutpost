@@ -4,6 +4,8 @@
 #include "ShipFlight.h"
 #include "StationField.h"
 
+#include <algorithm>
+
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace GameCommonTests
@@ -11,8 +13,6 @@ namespace GameCommonTests
 
 namespace
 {
-
-constexpr Neuron::WorldRect OPEN_FIELD{0.0f, 0.0f, 48.0f, 48.0f};
 
 bool Inside(const Neuron::WorldRect& _ship, const Neuron::WorldRect& _obstacle)
 {
@@ -29,13 +29,13 @@ public:
   TEST_METHOD(TheFirstTurnStepIsImmediateThenOneEvery45Ms)
   {
     Game::ShipFlight ship({24.0f, 24.0f}, Neuron::Direction::D1);
-    ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::Right, {}, OPEN_FIELD);
+    ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::Right, {});
     Assert::IsTrue(ship.Facing() == Neuron::Direction::D2);
 
     int ticks = 1;
     while (ship.Facing() != Neuron::Direction::D9 && ticks < 100)
     {
-      ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::Right, {}, OPEN_FIELD);
+      ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::Right, {});
       ++ticks;
     }
     // A reversal: seven more steps 45 ms apart, about 315 ms, so the 20th tick at the latest.
@@ -45,17 +45,17 @@ public:
   TEST_METHOD(LeftIsDownTheNumberingAndWrapsRound)
   {
     Game::ShipFlight ship({24.0f, 24.0f}, Neuron::Direction::D1);
-    ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::Left, {}, OPEN_FIELD);
+    ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::Left, {});
     Assert::IsTrue(ship.Facing() == Neuron::Direction::D16);
   }
 
   TEST_METHOD(ReleasingTheKeyStopsTheTurnAndATapIsOneStep)
   {
     Game::ShipFlight ship({24.0f, 24.0f}, Neuron::Direction::D7);
-    ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::Right, {}, OPEN_FIELD);
+    ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::Right, {});
     for (int tick = 0; tick < Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::None, {}, OPEN_FIELD);
+      ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::None, {});
     }
     Assert::IsTrue(ship.Facing() == Neuron::Direction::D8);
   }
@@ -65,7 +65,7 @@ public:
     Game::ShipFlight ship({24.0f, 24.0f}, Neuron::Direction::D13);
     for (int tick = 0; tick < Game::TICKS_PER_SECOND / 2; ++tick)
     {
-      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, {}, OPEN_FIELD);
+      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, {});
     }
     const float setSpeed = ship.SpeedTilesPerSecond();
     Assert::AreEqual(Game::THRUST_TILES_PER_SECOND_SQ * 0.5f, setSpeed, 1.0e-3f);
@@ -73,7 +73,7 @@ public:
     const float startX = ship.PositionWorld().x;
     for (int tick = 0; tick < Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::None, {}, OPEN_FIELD);
+      ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::None, {});
     }
     Assert::AreEqual(setSpeed, ship.SpeedTilesPerSecond());
     Assert::IsTrue(ship.IsThrusting());
@@ -83,17 +83,16 @@ public:
   TEST_METHOD(SpeedIsCappedAndSlowingDownStopsWithoutReversing)
   {
     Game::ShipFlight ship({24.0f, 24.0f}, Neuron::Direction::D13);
-    const Neuron::WorldRect wideField{-1000.0f, -1000.0f, 1000.0f, 1000.0f};
     for (int tick = 0; tick < 5 * Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, {}, wideField);
+      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, {});
     }
     Assert::AreEqual(Game::MAX_SPEED_TILES_PER_SECOND, ship.SpeedTilesPerSecond());
 
     int ticks = 0;
     while (ship.IsThrusting() && ticks < 10 * Game::TICKS_PER_SECOND)
     {
-      ship.Step(Game::ThrottleInput::Lower, Game::TurnInput::None, {}, wideField);
+      ship.Step(Game::ThrottleInput::Lower, Game::TurnInput::None, {});
       ++ticks;
     }
     // Half a second from full speed, per FlightTuning.h.
@@ -102,7 +101,7 @@ public:
     const float stoppedX = ship.PositionWorld().x;
     for (int tick = 0; tick < Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Game::ThrottleInput::Lower, Game::TurnInput::None, {}, wideField);
+      ship.Step(Game::ThrottleInput::Lower, Game::TurnInput::None, {});
     }
     Assert::AreEqual(0.0f, ship.SpeedTilesPerSecond());
     Assert::AreEqual(stoppedX, ship.PositionWorld().x);
@@ -114,9 +113,9 @@ public:
     Game::ShipFlight ship({24.0f, 24.0f}, Neuron::Direction::D13);
     for (int tick = 0; tick < Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, {}, OPEN_FIELD);
+      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, {});
     }
-    ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::Right, {}, OPEN_FIELD);
+    ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::Right, {});
     Assert::IsTrue(ship.Facing() == Neuron::Direction::D14);
     const Neuron::WorldVector velocity = ship.VelocityTilesPerSecond();
     const Neuron::WorldVector expected = Neuron::DirectionVector(Neuron::Direction::D14) * ship.SpeedTilesPerSecond();
@@ -131,7 +130,7 @@ public:
     Game::ShipFlight ship({24.0f, 24.0f}, Neuron::Direction::D15);
     for (int tick = 0; tick < Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, station, OPEN_FIELD);
+      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, station);
     }
     Assert::AreEqual(26.0f - Game::SHIP_HALF_EXTENT_TILES, ship.PositionWorld().x, 1.0e-3f);
     Assert::IsTrue(ship.PositionWorld().y > 25.0f);
@@ -147,18 +146,18 @@ public:
     Game::ShipFlight ship({24.0f, 24.0f}, Neuron::Direction::D13);
     for (int tick = 0; tick < Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, station, OPEN_FIELD);
+      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, station);
     }
     for (int tick = 0; tick < Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::None, station, OPEN_FIELD);
+      ship.Step(Game::ThrottleInput::Hold, Game::TurnInput::None, station);
     }
     Assert::AreEqual(26.0f - Game::SHIP_HALF_EXTENT_TILES, ship.PositionWorld().x, 1.0e-3f);
     Assert::AreEqual(0.0f, ship.SpeedTilesPerSecond());
     Assert::IsFalse(ship.IsThrusting());
   }
 
-  TEST_METHOD(NeverEndsInsideAFootprintOrOutsideTheField)
+  TEST_METHOD(NeverEndsInsideAFootprint)
   {
     std::vector<Neuron::WorldRect> obstacles;
     obstacles.reserve(Game::STATION_PLACEMENTS.size());
@@ -166,28 +165,50 @@ public:
     {
       obstacles.push_back(Game::FootprintWorld(placement));
     }
-    const Neuron::WorldRect field = Game::FieldWorld();
 
-    // Full speed, turning now and then, for long enough to meet stations, corners and the wall.
-    Game::ShipFlight ship(Game::SHIP_START_WORLD, Neuron::Direction::D1);
-    for (int tick = 0; tick < 120 * Game::TICKS_PER_SECOND; ++tick)
+    // From the centre in every direction, at full speed and turning now and then, for long enough to cross the field and
+    // meet stations and corners on the way. Space has no edge, so every sortie starts again from the centre.
+    for (int heading = 0; heading < Neuron::DIRECTION_COUNT; ++heading)
     {
-      const int phase = tick / 90;
-      const Game::ThrottleInput throttle = phase % 7 == 6 ? Game::ThrottleInput::Lower : Game::ThrottleInput::Raise;
-      Game::TurnInput turn = Game::TurnInput::None;
-      if (tick % 90 < phase % 4 * 6)
+      for (int pattern = 0; pattern < 4; ++pattern)
       {
-        turn = phase % 3 == 0 ? Game::TurnInput::Left : Game::TurnInput::Right;
-      }
-      ship.Step(throttle, turn, obstacles, field);
+        Game::ShipFlight ship(Game::SHIP_START_WORLD, Neuron::DirectionFromIndex(heading));
+        for (int tick = 0; tick < 10 * Game::TICKS_PER_SECOND; ++tick)
+        {
+          Game::TurnInput turn = Game::TurnInput::None;
+          if (tick % 60 < pattern * 3)
+          {
+            turn = (tick / 60 + pattern) % 2 == 0 ? Game::TurnInput::Left : Game::TurnInput::Right;
+          }
+          ship.Step(Game::ThrottleInput::Raise, turn, obstacles);
 
-      const Neuron::WorldRect bounds = Game::ShipBoundsWorld(ship.PositionWorld());
-      for (const Neuron::WorldRect& obstacle : obstacles)
-      {
-        Assert::IsFalse(Inside(bounds, obstacle));
+          const Neuron::WorldRect bounds = Game::ShipBoundsWorld(ship.PositionWorld());
+          for (const Neuron::WorldRect& obstacle : obstacles)
+          {
+            Assert::IsFalse(Inside(bounds, obstacle));
+          }
+        }
       }
-      Assert::IsTrue(bounds.minX >= field.minX - 1.0e-3f && bounds.maxX <= field.maxX + 1.0e-3f);
-      Assert::IsTrue(bounds.minY >= field.minY - 1.0e-3f && bounds.maxY <= field.maxY + 1.0e-3f);
+    }
+  }
+
+  TEST_METHOD(NothingHoldsTheShipInsideTheField)
+  {
+    // Space has no edge: in every direction, a ship that keeps flying ends up far outside the field the stations stand in.
+    const Neuron::WorldRect field = Game::FieldWorld();
+    for (int heading = 0; heading < Neuron::DIRECTION_COUNT; ++heading)
+    {
+      const Neuron::Direction facing = Neuron::DirectionFromIndex(heading);
+      Game::ShipFlight ship(Game::SHIP_START_WORLD, facing);
+      for (int tick = 0; tick < 60 * Game::TICKS_PER_SECOND; ++tick)
+      {
+        ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, {});
+      }
+      Assert::AreEqual(Game::MAX_SPEED_TILES_PER_SECOND, ship.SpeedTilesPerSecond());
+      const Neuron::WorldVector positionWorld = ship.PositionWorld();
+      const float outsideTiles =
+        std::max({field.minX - positionWorld.x, positionWorld.x - field.maxX, field.minY - positionWorld.y, positionWorld.y - field.maxY});
+      Assert::IsTrue(outsideTiles > 100.0f);
     }
   }
 
@@ -198,7 +219,7 @@ public:
     Game::ShipFlight ship({24.0f, 23.0f}, Neuron::Direction::D15);
     for (int tick = 0; tick < 3 * Game::TICKS_PER_SECOND; ++tick)
     {
-      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, station, OPEN_FIELD);
+      ship.Step(Game::ThrottleInput::Raise, Game::TurnInput::None, station);
     }
     Assert::IsTrue(ship.PositionWorld().x > 26.0f);
     Assert::IsTrue(ship.PositionWorld().y > 25.0f);

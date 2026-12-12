@@ -26,6 +26,6 @@ inline constexpr float LASER_HIT_STANDOFF_TILES = 0.1f;      // a hit is reporte
 inline constexpr float LOOKAHEAD_SECONDS = 0.5f;           // the camera leads by this much of the velocity
 inline constexpr float LOOKAHEAD_SMOOTHING_SECONDS = 0.4f; // and settles on it in about this long
 
-inline constexpr int FIELD_SIZE_TILES = 48; // the soft wall runs round [0, 48) x [0, 48)
+inline constexpr int FIELD_SIZE_TILES = 48; // the stations stand in [0, 48) x [0, 48); space goes on past it
 
 } // namespace Game

@@ -35,7 +35,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 | Zone | One zone, **PvE**, covering the field. |
 | Network | Still in process (ADR-006), with **injectable delay and jitter** on the transport (§6). |
 
-**Out:** persistence, accounts, the network split over MsQuic, fleet command for the player, faction recolouring, the other weapons, HUD and UI, audio, sectors and anything beyond the 48 × 48 field, a second human client.
+**Out:** persistence, accounts, the network split over MsQuic, fleet command for the player, faction recolouring, the other weapons, HUD and UI, audio, sectors, a second human client.
 
 ---
 
@@ -56,7 +56,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 **Shots are sent once, not every tick.** A shot flies straight at a fixed speed, so its spawn event lets the client draw it all the way to its `ShotEnded`. MVP 1 sent every shot to every pilot every tick; that was fine for one pilot and would not survive hundreds.
 
-**Sensors decide what a player is sent** (`Design.md`): the ships within `SENSOR_RANGE_TILES` of any ship the player or an ally controls, and the events that happened within that range. In this slice the players are each other's allies and the drones are not. Stations are the sector's map, which every player knows, and are not filtered. A ship that has come into range stays until it is beyond `SENSOR_RANGE_TILES + SENSOR_HYSTERESIS_TILES`, so a ship on the edge doesn't flicker. A ship that leaves range simply disappears; a last-known marker is a later decision. The 48 × 48 field is this slice's sector. Zoomed all the way out the player sees all of it, and only the ships their sensors reach. That is the point of the filter: it is what keeps a zoomed-out player with hundreds of others in the sector from being sent all of them. The search is a plain loop over ships. A spatial grid replaces it when a measurement says it has to, not before.
+**Sensors decide what a player is sent** (`Design.md`): the ships within `SENSOR_RANGE_TILES` of any ship the player or an ally controls, and the events that happened within that range. In this slice the players are each other's allies and the drones are not. Stations are the sector's map, which every player knows, and are not filtered. A ship that has come into range stays until it is beyond `SENSOR_RANGE_TILES + SENSOR_HYSTERESIS_TILES`, so a ship on the edge doesn't flicker. A ship that leaves range simply disappears; a last-known marker is a later decision. The 48 × 48 field and the open space round it are this slice's sector. Zoomed all the way out the player sees an area the field's size round their ship, and in it only the ships their sensors reach. That is the point of the filter: it is what keeps a zoomed-out player with hundreds of others in the sector from being sent all of them. The search is a plain loop over ships. A spatial grid replaces it when a measurement says it has to, not before.
 
 | Constant | Start | Intent |
 |---|---|---|
