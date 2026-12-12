@@ -78,6 +78,7 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="CombatTuning.h" />
     <ClInclude Include="FlightProtocol.h" />
     <ClInclude Include="FlightTuning.h" />
     <ClInclude Include="ShipFlight.h" />

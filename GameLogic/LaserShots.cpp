@@ -51,15 +51,20 @@ std::optional<float> FirstEntry(Neuron::WorldVector _fromWorld, Neuron::WorldVec
 
 void LaserShots::Step(std::span<const Neuron::WorldRect> _obstaclesWorld)
 {
-  m_hitsWorld.clear();
+  m_ended.clear();
   std::size_t kept = 0;
   for (std::size_t index = 0; index < m_shots.size(); ++index)
   {
     ShotState shot = m_shots[index];
     const Neuron::WorldVector toWorld =
       shot.positionWorld + Neuron::DirectionVector(shot.heading) * (LASER_SPEED_TILES_PER_SECOND * TICK_SECONDS);
-    if (!Travel(shot, toWorld, _obstaclesWorld) || --m_ticksLeft[index] <= 0)
+    if (!Travel(shot, toWorld, _obstaclesWorld))
     {
+      continue;
+    }
+    if (--m_ticksLeft[index] <= 0)
+    {
+      m_ended.push_back({0, shot.id, shot.positionWorld, ShotEndReason::Expired});
       continue;
     }
     m_shots[kept] = shot;
@@ -70,7 +75,8 @@ void LaserShots::Step(std::span<const Neuron::WorldRect> _obstaclesWorld)
   m_ticksLeft.resize(kept);
 }
 
-void LaserShots::Fire(Neuron::WorldVector _shipWorld, Neuron::Direction _heading, std::span<const Neuron::WorldRect> _obstaclesWorld)
+std::uint32_t LaserShots::Fire(Neuron::WorldVector _shipWorld, Neuron::Direction _heading,
+                               std::span<const Neuron::WorldRect> _obstaclesWorld)
 {
   ShotState shot{m_nextId++, _shipWorld, _heading};
   if (Travel(shot, _shipWorld + Neuron::DirectionVector(_heading) * LASER_MUZZLE_TILES, _obstaclesWorld))
@@ -78,6 +84,7 @@ void LaserShots::Fire(Neuron::WorldVector _shipWorld, Neuron::Direction _heading
     m_shots.push_back(shot);
     m_ticksLeft.push_back(LASER_LIFETIME_TICKS);
   }
+  return shot.id;
 }
 
 bool LaserShots::Travel(ShotState& _shot, Neuron::WorldVector _toWorld, std::span<const Neuron::WorldRect> _obstaclesWorld)
@@ -86,7 +93,8 @@ bool LaserShots::Travel(ShotState& _shot, Neuron::WorldVector _toWorld, std::spa
   if (entry.has_value())
   {
     const Neuron::WorldVector contactWorld = _shot.positionWorld + (_toWorld - _shot.positionWorld) * *entry;
-    m_hitsWorld.push_back(contactWorld - Neuron::DirectionVector(_shot.heading) * LASER_HIT_STANDOFF_TILES);
+    m_ended.push_back(
+      {0, _shot.id, contactWorld - Neuron::DirectionVector(_shot.heading) * LASER_HIT_STANDOFF_TILES, ShotEndReason::Station});
     return false;
   }
   _shot.positionWorld = _toWorld;

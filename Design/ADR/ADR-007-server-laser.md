@@ -1,6 +1,6 @@
 # ADR-007 — The laser is simulated by the server, and the command becomes controls
 
-**Status:** accepted, 2026-12-12. Amends the protocol in ADR-006.
+**Status:** accepted, 2026-12-12. Amends the protocol in ADR-006. Its two per-tick messages, `ShipSnapshot` and `ShotSnapshot`, are replaced by ADR-010's world snapshot; the rest stands.
 
 ## Context
 

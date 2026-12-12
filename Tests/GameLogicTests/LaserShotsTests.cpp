@@ -46,7 +46,7 @@ public:
     const Game::ShotState& shot = shots.Shots()[0];
     Assert::AreEqual(10.0f + Game::LASER_MUZZLE_TILES + 10.0f * SHOT_STEP_TILES, shot.positionWorld.x, 1.0e-4f);
     Assert::AreEqual(10.0f, shot.positionWorld.y);
-    Assert::IsTrue(shots.HitsWorld().empty());
+    Assert::IsTrue(shots.Ended().empty());
   }
 
   TEST_METHOD(ShotsGetUniqueIdsAndEndAfterTheirLifetime)
@@ -62,7 +62,14 @@ public:
     Assert::AreEqual(std::size_t{2}, shots.Shots().size());
     shots.Step({});
     Assert::IsTrue(shots.Shots().empty());
-    Assert::IsTrue(shots.HitsWorld().empty()); // running out of time is not a hit
+    // Both are reported once, as running out of time rather than a hit.
+    Assert::AreEqual(std::size_t{2}, shots.Ended().size());
+    for (const Game::ShotEnded& ended : shots.Ended())
+    {
+      Assert::IsTrue(ended.reason == Game::ShotEndReason::Expired);
+    }
+    shots.Step({});
+    Assert::IsTrue(shots.Ended().empty());
   }
 
   TEST_METHOD(AShotStopsOnAStationAndReportsOneHit)
@@ -75,9 +82,10 @@ public:
     for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS; ++tick)
     {
       shots.Step(station);
-      for (const Neuron::WorldVector& hit : shots.HitsWorld())
+      for (const Game::ShotEnded& ended : shots.Ended())
       {
-        hitWorld = hit;
+        Assert::IsTrue(ended.reason == Game::ShotEndReason::Station);
+        hitWorld = ended.positionWorld;
         ++hits;
       }
       for (const Game::ShotState& shot : shots.Shots())
@@ -97,8 +105,26 @@ public:
     Game::LaserShots shots;
     shots.Fire({10.0f, 10.0f}, Neuron::Direction::D13, station);
     Assert::IsTrue(shots.Shots().empty());
-    Assert::AreEqual(std::size_t{1}, shots.HitsWorld().size());
-    Assert::AreEqual(10.5f - Game::LASER_HIT_STANDOFF_TILES, shots.HitsWorld()[0].x, 1.0e-4f);
+    Assert::AreEqual(std::size_t{1}, shots.Ended().size());
+    Assert::IsTrue(shots.Ended()[0].reason == Game::ShotEndReason::Station);
+    Assert::AreEqual(10.5f - Game::LASER_HIT_STANDOFF_TILES, shots.Ended()[0].positionWorld.x, 1.0e-4f);
+  }
+
+  TEST_METHOD(TheClientsLineMatchesTheServersSteps)
+  {
+    // ShotPositionWorld, which the client draws with, puts a shot where the server has stepped it, tick after tick.
+    Game::LaserShots shots;
+    const std::uint32_t id = shots.Fire({10.0f, 10.0f}, Neuron::Direction::D3, {});
+    const Neuron::WorldVector muzzleWorld =
+      Neuron::WorldVector{10.0f, 10.0f} + Neuron::DirectionVector(Neuron::Direction::D3) * Game::LASER_MUZZLE_TILES;
+    const Game::ShotFired fired{1u, id, 1u, 1u, muzzleWorld, Neuron::Direction::D3};
+    for (int tick = 1; tick < Game::LASER_LIFETIME_TICKS; ++tick)
+    {
+      shots.Step({});
+      const Neuron::WorldVector expected = Game::ShotPositionWorld(fired, static_cast<float>(tick));
+      Assert::AreEqual(expected.x, shots.Shots().at(0).positionWorld.x, 1.0e-3f);
+      Assert::AreEqual(expected.y, shots.Shots().at(0).positionWorld.y, 1.0e-3f);
+    }
   }
 
   TEST_METHOD(AShotFliesOnPastTheFieldUntilItsTimeRunsOut)
@@ -109,7 +135,7 @@ public:
     for (int tick = 0; tick < Game::LASER_LIFETIME_TICKS - 1; ++tick)
     {
       shots.Step({});
-      Assert::IsTrue(shots.HitsWorld().empty());
+      Assert::IsTrue(shots.Ended().empty());
     }
     Assert::AreEqual(std::size_t{1}, shots.Shots().size());
     Assert::IsTrue(shots.Shots()[0].positionWorld.x > static_cast<float>(Game::FIELD_SIZE_TILES));

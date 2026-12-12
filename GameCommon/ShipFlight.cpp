@@ -82,6 +82,15 @@ ShipFlight::ShipFlight(Neuron::WorldVector _positionWorld, Neuron::Direction _fa
 {
 }
 
+ShipFlight::ShipFlight(const ShipFlightState& _state) noexcept
+  : m_positionWorld(_state.positionWorld),
+    m_velocityTilesPerSecond(_state.velocityTilesPerSecond),
+    m_facing(_state.facing),
+    m_speedTilesPerSecond(_state.speedTilesPerSecond),
+    m_turnCooldownMs(_state.turnCooldownMs)
+{
+}
+
 void ShipFlight::Step(ThrottleInput _throttle, TurnInput _turn, std::span<const Neuron::WorldRect> _obstaclesWorld) noexcept
 {
   // 1. Turning: the first step is immediate, then one per TURN_STEP_MS while the key is held, with the remainder carried

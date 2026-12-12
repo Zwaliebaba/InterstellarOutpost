@@ -29,10 +29,22 @@ enum class TurnInput : std::uint8_t
 /// The ship's collision square at a position: half-extent SHIP_HALF_EXTENT_TILES round it.
 [[nodiscard]] Neuron::WorldRect ShipBoundsWorld(Neuron::WorldVector _positionWorld) noexcept;
 
+/// Everything a ShipFlight is: enough to rebuild one exactly, which is what the client's prediction needs
+/// (Design/MVP-Combat.md §5). Position and velocity alone are not: the set speed and the turn timer decide the next tick.
+struct ShipFlightState
+{
+  Neuron::WorldVector positionWorld;
+  Neuron::WorldVector velocityTilesPerSecond;
+  Neuron::Direction facing = Neuron::Direction::D1;
+  float speedTilesPerSecond = 0.0f;
+  float turnCooldownMs = 0.0f;
+};
+
 class ShipFlight
 {
 public:
   ShipFlight(Neuron::WorldVector _positionWorld, Neuron::Direction _facing) noexcept;
+  explicit ShipFlight(const ShipFlightState& _state) noexcept;
 
   /// One tick: turn a step, change the set speed, then fly along the nose on X and on Y, stopping at any obstacle and
   /// sliding along it. Space has no edge: nothing else stops the ship.
@@ -60,6 +72,10 @@ public:
   [[nodiscard]] bool IsThrusting() const noexcept
   {
     return m_speedTilesPerSecond > 0.0f;
+  }
+  [[nodiscard]] ShipFlightState State() const noexcept
+  {
+    return {m_positionWorld, m_velocityTilesPerSecond, m_facing, m_speedTilesPerSecond, m_turnCooldownMs};
   }
 
 private:

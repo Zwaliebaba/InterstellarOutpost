@@ -3,6 +3,7 @@
 #include "FlightScene.h"
 
 #include "DrawOrder.h"
+#include "FlightTuning.h"
 #include "LaserArt.h"
 #include "ShipFlight.h"
 #include "SpriteAnimator.h"
@@ -137,33 +138,31 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
   return true;
 }
 
-void FlightScene::ApplySnapshot(const ShipSnapshot& _snapshot) noexcept
+void FlightScene::ApplySnapshot(const WorldSnapshot& _snapshot)
 {
   m_previousShipPositionWorld = m_ship.positionWorld;
-  m_ship = _snapshot;
-  if (_snapshot.fired)
-  {
-    m_muzzleStartMs = m_renderClockMs;
-  }
-}
+  m_ship = _snapshot.ownShip;
+  m_latestTick = _snapshot.tick;
 
-void FlightScene::ApplySnapshot(const ShotSnapshot& _snapshot)
-{
-  // A shot seen before moves on from where it was; a new one starts where the server first put it.
-  std::vector<Neuron::WorldVector> previous;
-  previous.reserve(_snapshot.shots.size());
-  for (const ShotState& shot : _snapshot.shots)
+  for (const ShotFired& shot : _snapshot.shotsFired)
   {
-    const auto known = std::ranges::find(m_shots, shot.id, &ShotState::id);
-    previous.push_back(known != m_shots.end() ? known->positionWorld : shot.positionWorld);
+    m_shots.push_back(shot);
+    if (shot.shooterId == _snapshot.ownShipId)
+    {
+      m_muzzleStartMs = m_renderClockMs;
+    }
   }
-  m_shots = _snapshot.shots;
-  m_previousShotPositionsWorld = std::move(previous);
-
-  for (const Neuron::WorldVector& hit : _snapshot.hitsWorld)
+  for (const ShotEnded& ended : _snapshot.shotsEnded)
   {
-    m_hits.push_back({hit, m_renderClockMs, HIT_DRAW_IDS | (m_nextHitDrawId++ & DRAW_ID_MASK)});
+    std::erase_if(m_shots, [&ended](const ShotFired& _shot) { return _shot.shotId == ended.shotId; });
+    if (ended.reason == ShotEndReason::Station)
+    {
+      m_hits.push_back({ended.positionWorld, m_renderClockMs, HIT_DRAW_IDS | (m_nextHitDrawId++ & DRAW_ID_MASK)});
+    }
   }
+  // A shot whose end the sensors missed would otherwise fly on forever.
+  std::erase_if(m_shots, [this](const ShotFired& _shot)
+                { return static_cast<std::int64_t>(m_latestTick) - static_cast<std::int64_t>(_shot.tick) > LASER_LIFETIME_TICKS; });
 }
 
 void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction, std::uint64_t _deltaMs)
@@ -176,7 +175,7 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   const Neuron::WorldVector shipWorld = m_previousShipPositionWorld + (m_ship.positionWorld - m_previousShipPositionWorld) * fraction;
   const Neuron::PixelPoint shipAnchorPixels = Neuron::RoundToPixel(Neuron::Project(shipWorld));
 
-  m_shipAnimation.Update(m_ship.facing, m_ship.thrusting, _deltaMs);
+  m_shipAnimation.Update(m_ship.facing, m_ship.speedTilesPerSecond > 0.0f, _deltaMs);
   m_camera.Update(m_ship.velocityTilesPerSecond, deltaSeconds);
   const Neuron::PixelSize viewPixels = _renderer.Layout().viewPixels;
   const Neuron::PixelPoint cameraPixels = m_camera.TopLeftPixels(shipAnchorPixels, viewPixels);
@@ -246,16 +245,17 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
     add(station.asset, position.frameIndex, originPixels, FootprintWorld(station.placement), drawId++);
   }
 
-  // Shots, each where it is between the last two ticks, the same way the ship is.
-  for (std::size_t index = 0; index < m_shots.size(); ++index)
+  // Shots, each where it is between the last two ticks, the same way the ship is: on the clock one tick behind the newest
+  // snapshot, so a shot fired in it is still at the gun.
+  for (const ShotFired& shot : m_shots)
   {
-    const ShotState& shot = m_shots[index];
-    const Neuron::WorldVector previousWorld = m_previousShotPositionsWorld[index];
-    const Neuron::WorldVector shotWorld = previousWorld + (shot.positionWorld - previousWorld) * fraction;
+    const float ticksInFlight =
+      static_cast<float>(static_cast<std::int64_t>(m_latestTick) - 1 - static_cast<std::int64_t>(shot.tick)) + fraction;
+    const Neuron::WorldVector shotWorld = ShotPositionWorld(shot, ticksInFlight);
     const Neuron::PixelPoint originPixels = Neuron::RoundToPixel(Neuron::Project(shotWorld)) - cameraPixels - laserCenterPixels;
     const Neuron::AnimationPosition position = Neuron::FrameAt(
       laserSheet, *m_shotFlyTags[static_cast<std::size_t>(Neuron::DirectionIndex(shot.heading))], m_renderClockMs, Neuron::PlayMode::Loop);
-    add(m_laserAsset, position.frameIndex, originPixels, EffectBoundsWorld(shotWorld), SHOT_DRAW_IDS | (shot.id & DRAW_ID_MASK));
+    add(m_laserAsset, position.frameIndex, originPixels, EffectBoundsWorld(shotWorld), SHOT_DRAW_IDS | (shot.shotId & DRAW_ID_MASK));
   }
 
   // Hits play once where the shot stopped, and are gone when they finish.

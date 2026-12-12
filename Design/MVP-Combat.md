@@ -1,6 +1,6 @@
 # MVP 2 — Fight in a shared sky
 
-**Status: the owner settled the slice's open questions on 2026-12-12 (§0); the engineering is proposed and nothing is built.**
+**Status: the owner settled the slice's open questions on 2026-12-12 (§0) and started the build the same day, in five steps. Step 1, entities and the world snapshot (§2), is built: [ADR-010](ADR/ADR-010-entities-and-world-snapshot.md), which records where it departs from §2. The rest is proposed.**
 
 The second playable build: **the Frigate fights a handful of enemy ships that the server flies, takes damage, is destroyed and comes back.** It is the smallest slice that is both a game and a real test of the architecture the settled Play section asks for: a pilot who also commands, PvE and PvP by zone, a persistent universe, and hundreds of players on one server. It builds nothing that the destination would tear out:
 
@@ -39,7 +39,7 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ---
 
-## 2. Entities and the world snapshot — *proposed; becomes ADR-010*
+## 2. Entities and the world snapshot — *built; [ADR-010](ADR/ADR-010-entities-and-world-snapshot.md)*
 
 **Entities.** Every ship on the server is an entity with an `EntityId` (`std::uint32_t`), allocated in order and never reused while the server runs. A ship has a **controller**: a connection (a player) or a set of orders (§4). A ship belongs to a **faction**, a small integer; this slice has two, the players' and the enemy's. The eight faction colours and their ramps stay open in `Design.md`; nothing here draws by faction yet.
 
