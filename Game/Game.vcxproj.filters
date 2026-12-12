@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Build">
+      <UniqueIdentifier>{2e6b6c0a-6f43-4c4b-9e64-1c5d1b7a9a01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Flight">
+      <UniqueIdentifier>{2e6b6c0a-6f43-4c4b-9e64-1c5d1b7a9a08}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="World">
+      <UniqueIdentifier>{2e6b6c0a-6f43-4c4b-9e64-1c5d1b7a9a09}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Presentation">
+      <UniqueIdentifier>{2e6b6c0a-6f43-4c4b-9e64-1c5d1b7a9a0a}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Camera.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="FlightInput.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
+    <ClInclude Include="FlightScene.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="FlightTuning.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
+    <ClInclude Include="ShipEngineAnimation.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="ShipFlight.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
+    <ClInclude Include="Starfield.h">
+      <Filter>Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="StationField.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>Build</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Camera.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="FlightInput.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="FlightScene.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="ShipEngineAnimation.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="ShipFlight.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="Starfield.cpp">
+      <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="StationField.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="pch.cpp">
+      <Filter>Build</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

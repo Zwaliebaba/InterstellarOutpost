@@ -1,0 +1,12 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="Engine/Engine.vcxproj" Id="cce9d7a5-eb16-4749-b4fb-6b0b313145cd" />
+  <Project Path="Game/Game.vcxproj" Id="fb7a4c9c-4de4-4e5a-b98e-5a424f580838" />
+  <Project Path="InterstellarOutpost/InterstellarOutpost.vcxproj" Id="1bc592e9-6670-4748-8d9d-37fdf025e028" />
+  <Project Path="EngineTests/EngineTests.vcxproj" Id="53f9d830-3558-4894-ad5f-3802601c86c0" />
+  <Project Path="GameTests/GameTests.vcxproj" Id="c72900f3-b66c-4035-b1c1-04706b0d9437" />
+</Solution>
