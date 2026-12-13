@@ -1,0 +1,281 @@
+#include "pch.h"
+
+#include "ByteWriter.h"
+#include "Checksum.h"
+#include "WorldRecord.h"
+
+#include <array>
+#include <bit>
+#include <limits>
+#include <string>
+#include <vector>
+
+using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+
+namespace GameLogicTests
+{
+
+namespace
+{
+
+[[nodiscard]] Game::PlayerId IdEndingIn(std::uint8_t _last)
+{
+  std::array<std::byte, Game::PlayerId::SIZE_BYTES> bytes{};
+  bytes[0] = std::byte{0xA5};
+  bytes[15] = static_cast<std::byte>(_last);
+  return Game::PlayerId::FromBytes(bytes);
+}
+
+/// A world with every field set to something other than its default, and values a careless encoding would get wrong.
+[[nodiscard]] Game::WorldRecord FullWorld()
+{
+  Game::WorldRecord world;
+  world.tick = 0xFEDCBA98u;
+
+  Game::PlayerRecord flying;
+  flying.id = IdEndingIn(2);
+  flying.faction = 7;
+  flying.arrivalWorld = {-30.25f, 24.5f};
+  flying.frigate.flight = {{23.7f, -0.1f}, {-4.0f, 1.0e-7f}, Neuron::Direction::D8, 3.25f, 12.5f};
+  flying.frigate.hull = 61.5f;
+  flying.frigate.shield = 0.125f;
+  world.players.push_back(flying);
+
+  Game::PlayerRecord waiting;
+  waiting.id = IdEndingIn(1);
+  waiting.faction = Game::PLAYER_FACTION;
+  waiting.arrivalWorld = {24.0f, 24.0f};
+  waiting.frigate.flight.positionWorld = {1.0e9f, -1.0e-30f};
+  waiting.frigate.flight.facing = Neuron::Direction::D16;
+  waiting.frigate.destroyed = true;
+  waiting.frigate.respawnTicks = 0xFFFFFFFFu;
+  world.players.push_back(waiting);
+
+  Game::DroneRecord drone;
+  drone.ship.flight = {{40.0f, 5.5f}, {0.0f, -8.0f}, Neuron::Direction::D1, 8.0f, 0.0f};
+  drone.ship.hull = 60.0f;
+  world.drones.push_back(drone);
+  Game::DroneRecord wreck;
+  wreck.ship.destroyed = true;
+  wreck.ship.respawnTicks = 17;
+  wreck.ship.flight.facing = Neuron::Direction::D3;
+  world.drones.push_back(wreck);
+  return world;
+}
+
+void AssertSameBits(float _expected, float _actual)
+{
+  Assert::AreEqual(std::bit_cast<std::uint32_t>(_expected), std::bit_cast<std::uint32_t>(_actual));
+}
+
+void AssertSameShip(const Game::ShipRecord& _expected, const Game::ShipRecord& _actual)
+{
+  AssertSameBits(_expected.flight.positionWorld.x, _actual.flight.positionWorld.x);
+  AssertSameBits(_expected.flight.positionWorld.y, _actual.flight.positionWorld.y);
+  AssertSameBits(_expected.flight.velocityTilesPerSecond.x, _actual.flight.velocityTilesPerSecond.x);
+  AssertSameBits(_expected.flight.velocityTilesPerSecond.y, _actual.flight.velocityTilesPerSecond.y);
+  Assert::IsTrue(_expected.flight.facing == _actual.flight.facing);
+  AssertSameBits(_expected.flight.speedTilesPerSecond, _actual.flight.speedTilesPerSecond);
+  AssertSameBits(_expected.flight.turnCooldownMs, _actual.flight.turnCooldownMs);
+  AssertSameBits(_expected.hull, _actual.hull);
+  AssertSameBits(_expected.shield, _actual.shield);
+  Assert::AreEqual(_expected.destroyed, _actual.destroyed);
+  Assert::AreEqual(_expected.respawnTicks, _actual.respawnTicks);
+}
+
+/// The checksum recomputed over a file whose bytes a test has changed, so the change is what the decoder sees.
+void Reseal(std::vector<std::byte>& _file)
+{
+  const std::uint32_t checksum = Neuron::Crc32(std::span(_file).first(_file.size() - 4));
+  for (std::size_t index = 0; index < 4; ++index)
+  {
+    _file[_file.size() - 4 + index] = static_cast<std::byte>((checksum >> (index * 8)) & 0xFFu);
+  }
+}
+
+void SetUint32(std::vector<std::byte>& _file, std::size_t _offset, std::uint32_t _value)
+{
+  for (std::size_t index = 0; index < 4; ++index)
+  {
+    _file[_offset + index] = static_cast<std::byte>((_value >> (index * 8)) & 0xFFu);
+  }
+}
+
+/// Decodes _file, expects it refused, and returns the reason; a refusal leaves the output untouched.
+[[nodiscard]] std::string Refusal(const std::vector<std::byte>& _file)
+{
+  Game::WorldRecord untouched;
+  untouched.tick = 77;
+  std::string reason;
+  Assert::IsFalse(Game::DecodeWorld(_file, untouched, reason));
+  Assert::IsFalse(reason.empty());
+  Assert::AreEqual(77u, untouched.tick);
+  return reason;
+}
+
+constexpr std::size_t HEADER_BYTES = 12;
+constexpr std::size_t TICK_SECTION_BYTES = 8 + 4;
+constexpr std::size_t PLAYERS_COUNT_OFFSET = HEADER_BYTES + TICK_SECTION_BYTES + 8; // the players' count, after their head
+
+} // namespace
+
+TEST_CLASS(WorldRecordTests)
+{
+public:
+  TEST_METHOD(EveryFieldRoundTripsExactly)
+  {
+    const Game::WorldRecord world = FullWorld();
+    const std::vector<std::byte> file = Game::EncodeWorld(world);
+    Game::WorldRecord read;
+    std::string reason;
+    Assert::IsTrue(Game::DecodeWorld(file, read, reason));
+    Assert::AreEqual(world.tick, read.tick);
+    Assert::AreEqual(world.players.size(), read.players.size());
+    for (std::size_t index = 0; index < world.players.size(); ++index)
+    {
+      Assert::IsTrue(world.players[index].id == read.players[index].id);
+      Assert::AreEqual(world.players[index].faction, read.players[index].faction);
+      AssertSameBits(world.players[index].arrivalWorld.x, read.players[index].arrivalWorld.x);
+      AssertSameBits(world.players[index].arrivalWorld.y, read.players[index].arrivalWorld.y);
+      AssertSameShip(world.players[index].frigate, read.players[index].frigate);
+    }
+    Assert::AreEqual(world.drones.size(), read.drones.size());
+    for (std::size_t index = 0; index < world.drones.size(); ++index)
+    {
+      AssertSameShip(world.drones[index].ship, read.drones[index].ship);
+    }
+  }
+
+  TEST_METHOD(TheLayoutIsTheOneTheHeaderDescribes)
+  {
+    // Header 12, TICK 8 + 4, PLYR 8 + 4 + 63 a player, DRON 8 + 4 + 38 a drone, checksum 4.
+    const std::vector<std::byte> file = Game::EncodeWorld(FullWorld());
+    Assert::AreEqual(std::size_t{12 + 12 + (12 + 2 * 63) + (12 + 2 * 38) + 4}, file.size());
+    Assert::IsTrue(file[0] == std::byte{'I'} && file[1] == std::byte{'O'} && file[2] == std::byte{'W'} && file[3] == std::byte{'D'});
+    Assert::IsTrue(file[4] == std::byte{Game::WORLD_FORMAT_VERSION});
+    Assert::IsTrue(file[HEADER_BYTES] == std::byte{'T'});
+    const std::vector<std::byte> empty = Game::EncodeWorld(Game::WorldRecord{});
+    Assert::AreEqual(std::size_t{12 + 12 + 12 + 12 + 4}, empty.size());
+    Game::WorldRecord read;
+    std::string reason;
+    Assert::IsTrue(Game::DecodeWorld(empty, read, reason));
+    Assert::IsTrue(read.players.empty() && read.drones.empty());
+  }
+
+  TEST_METHOD(AWrongMagicIsRefused)
+  {
+    std::vector<std::byte> file = Game::EncodeWorld(FullWorld());
+    file[0] = std::byte{'X'};
+    Reseal(file);
+    Assert::IsTrue(Refusal(file).find("not a world file") != std::string::npos);
+  }
+
+  TEST_METHOD(AnUnknownVersionIsRefused)
+  {
+    std::vector<std::byte> file = Game::EncodeWorld(FullWorld());
+    SetUint32(file, 4, Game::WORLD_FORMAT_VERSION + 1);
+    Reseal(file);
+    Assert::IsTrue(Refusal(file).find("version 2") != std::string::npos);
+  }
+
+  TEST_METHOD(AnyFlippedBitIsRefusedByTheChecksum)
+  {
+    const std::vector<std::byte> whole = Game::EncodeWorld(FullWorld());
+    // Past the header, whose own checks would catch a flip there first, every bit of the payload and the checksum.
+    for (std::size_t index = HEADER_BYTES; index < whole.size(); ++index)
+    {
+      for (int bit = 0; bit < 8; ++bit)
+      {
+        std::vector<std::byte> file = whole;
+        file[index] ^= static_cast<std::byte>(1u << bit);
+        Assert::IsTrue(Refusal(file).find("checksum") != std::string::npos);
+      }
+    }
+  }
+
+  TEST_METHOD(ATruncatedOrOverLongFileIsRefused)
+  {
+    const std::vector<std::byte> whole = Game::EncodeWorld(FullWorld());
+    for (std::size_t length = 0; length < whole.size(); ++length)
+    {
+      static_cast<void>(Refusal(std::vector<std::byte>(whole.begin(), whole.begin() + static_cast<std::ptrdiff_t>(length))));
+    }
+    std::vector<std::byte> longer = whole;
+    longer.push_back(std::byte{0});
+    Assert::IsTrue(Refusal(longer).find("bytes it should not") != std::string::npos);
+  }
+
+  TEST_METHOD(AnOverLongOrTruncatedPayloadIsRefusedEvenWithAGoodChecksum)
+  {
+    // A section that says it is longer than what it holds, sealed with a checksum that matches: the length is checked.
+    const std::vector<std::byte> whole = Game::EncodeWorld(Game::WorldRecord{});
+    {
+      std::vector<std::byte> file = whole;
+      file.insert(file.end() - 4, std::byte{0}); // one byte more in the payload, after the last section
+      SetUint32(file, 8, static_cast<std::uint32_t>(file.size() - HEADER_BYTES - 4));
+      Reseal(file);
+      Assert::IsTrue(Refusal(file).find("after its last section") != std::string::npos);
+    }
+    {
+      std::vector<std::byte> file = whole;
+      file.insert(file.begin() + static_cast<std::ptrdiff_t>(HEADER_BYTES + TICK_SECTION_BYTES), std::byte{0}); // inside TICK
+      SetUint32(file, HEADER_BYTES + 4, 5);                                                                     // TICK says 5
+      SetUint32(file, 8, static_cast<std::uint32_t>(file.size() - HEADER_BYTES - 4));
+      Reseal(file);
+      Assert::IsTrue(Refusal(file).find("longer than what it holds") != std::string::npos);
+    }
+    {
+      std::vector<std::byte> file = whole;
+      SetUint32(file, HEADER_BYTES + 4, 1000); // TICK says it runs far past the end
+      Reseal(file);
+      Assert::IsTrue(Refusal(file).find("runs past the end") != std::string::npos);
+    }
+  }
+
+  TEST_METHOD(ACountThatCannotBeThereIsRefusedBeforeAnythingIsAllocated)
+  {
+    std::vector<std::byte> file = Game::EncodeWorld(FullWorld());
+    SetUint32(file, PLAYERS_COUNT_OFFSET, 0xFFFFFFFFu); // four billion players, in a file of two
+    Reseal(file);
+    Assert::IsTrue(Refusal(file).find("PLYR") != std::string::npos);
+  }
+
+  TEST_METHOD(ValuesOutOfRangeAreRefused)
+  {
+    const auto withFirstPlayer = [](auto _change)
+    {
+      Game::WorldRecord world = FullWorld();
+      _change(world.players[0]);
+      return Game::EncodeWorld(world);
+    };
+    const float notANumber = std::numeric_limits<float>::quiet_NaN();
+    const float infinity = std::numeric_limits<float>::infinity();
+    static_cast<void>(Refusal(withFirstPlayer([&](Game::PlayerRecord& _player) { _player.frigate.flight.positionWorld.x = notANumber; })));
+    static_cast<void>(Refusal(withFirstPlayer([&](Game::PlayerRecord& _player) { _player.arrivalWorld.y = infinity; })));
+    static_cast<void>(Refusal(withFirstPlayer([](Game::PlayerRecord& _player) { _player.frigate.hull = -1.0f; })));
+    static_cast<void>(Refusal(withFirstPlayer([](Game::PlayerRecord& _player) { _player.frigate.shield = -0.5f; })));
+    // A facing of none, written by hand: the encoder cannot express one.
+    std::vector<std::byte> file = Game::EncodeWorld(FullWorld());
+    const std::size_t facingOffset = PLAYERS_COUNT_OFFSET + 4 + 16 + 1 + 8 + 1 + 8 + 8; // first player's Frigate's facing
+    Assert::IsTrue(file[facingOffset] == std::byte{8});                                 // D8, as FullWorld set it
+    file[facingOffset] = std::byte{0};
+    Reseal(file);
+    static_cast<void>(Refusal(file));
+    file[facingOffset] = std::byte{17};
+    Reseal(file);
+    static_cast<void>(Refusal(file));
+  }
+
+  TEST_METHOD(ANilOrRepeatedPlayerIdIsRefused)
+  {
+    Game::WorldRecord nil = FullWorld();
+    nil.players[1].id = Game::NO_PLAYER;
+    Assert::IsTrue(Refusal(Game::EncodeWorld(nil)).find("nil") != std::string::npos);
+
+    Game::WorldRecord twice = FullWorld();
+    twice.players.push_back(twice.players[0]);
+    Assert::IsTrue(Refusal(Game::EncodeWorld(twice)).find(twice.players[0].id.Hex()) != std::string::npos);
+  }
+};
+
+} // namespace GameLogicTests

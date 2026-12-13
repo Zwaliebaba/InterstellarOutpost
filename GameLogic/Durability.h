@@ -22,6 +22,10 @@ public:
   /// One tick: the shield recharges at _rechargePerSecond once the delay since the last blow has passed.
   void Tick(float _rechargePerSecond) noexcept;
 
+  /// Sets hull and shield to what was kept for a ship that left and came back, each held between 0 and full. The recharge
+  /// delay counts as passed, as for a ship that has just arrived.
+  void Restore(float _hull, float _shield) noexcept;
+
   [[nodiscard]] bool IsDestroyed() const noexcept
   {
     return m_hull <= 0.0f;

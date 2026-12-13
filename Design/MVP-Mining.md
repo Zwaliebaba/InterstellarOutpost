@@ -1,6 +1,6 @@
 # MVP 4 — Mine a belt, and keep it
 
-**Status: drafted 2026-12-13 from the owner's answers (§0). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)). The build is planned in five steps (§9), each merged on its own.**
+**Status: drafted 2026-12-13 from the owner's answers (§0). The build is planned in five steps (§9), each merged on its own. Step 1 is built: identity and the world store ([ADR-022](ADR/ADR-022-world-store.md)). Step 2 is built: the belt ([ADR-023](ADR/ADR-023-asteroid-belt.md)).**
 
 The fourth playable build, and the first slice of the outpost game `Design.md` settles as the core of play. The first three MVPs built the pilot's half: flying, fighting, and a server that carries a crowd. This one builds the first piece of the other half. **An asteroid belt drifts past the field. The player orders two Miners to it with the mouse. They cut ore, haul it to the Starbase and add it to a stockpile the HUD shows. The drones can kill them on the way.** And from this build on, **the world is kept**: the stockpile, the ships, the drones and the rocks are as they were when the game last closed.
 
@@ -60,34 +60,34 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ---
 
-## 2. Identity and the world store — *proposed*
+## 2. Identity and the world store — *built; [ADR-022](ADR/ADR-022-world-store.md)*
 
-**The profile.** On first run the client makes a 128-bit random **player id** and writes it to `%LOCALAPPDATA%\InterstellarOutpost\Profile.dat`, with a format version. It sends the id in a new **`Hello`** message, the first one on the connection. The server keys every player's state by that id, not by the connection. A connection that sends anything before `Hello`, or sends it twice, is closed. The measurement run's simulated sessions each make an id of their own from their seed.
+**The profile.** On first run the client makes a 128-bit random **player id** (`BCryptGenRandom`, the system's preferred generator) and writes it to `%LOCALAPPDATA%\InterstellarOutpost\Profile.dat`, with a magic, a format version and a checksum (`GameApp/Profile.h`). It sends the id in a new **`Hello`** message, the first one on the connection, with the protocol's version. The server keys every player's state by that id, not by the connection. A connection that sends anything before `Hello`, or sends it twice, is closed, and so is one whose `Hello` has another protocol version, the nil id or the id of a player already connected. The measurement run's simulated sessions each make an id of their own from their seed.
 
-**The world.** The server holds the world in one in-memory model, as it does today, and a **`WorldStore`** (`GameLogic`) writes and reads it. Two implementations sit behind it: the chosen engine, and an in-memory one for tests. What is stored:
+**The world.** The server holds the world in one in-memory model, as it does today, and a **`WorldStore`** (`GameLogic`) writes and reads it. Two implementations sit behind it: `FileWorldStore`, the engine §2.1 chose, and `MemoryWorldStore` for tests. The server turns its model into a `WorldRecord` (`FlightServer::Capture`) and takes one up on start (`FlightServer::Restore`); `WorldRecord.h` encodes it as `World.dat`. What is stored:
 
-| Whose | What |
-|---|---|
-| Each player, by id | The ore stockpile. The Frigate: position, velocity, facing, hull, shield, and whether it is waiting to respawn and for how long. Each Miner: the same, plus its cargo, its order and the rock that order names. |
-| The world | The server's tick. Each rock: id, size, ore left, where and when it entered the belt. The belt's next refill tick and its random number generator's state. Each drone: the same fields as a ship, plus its order and its respawn countdown. |
+| Whose | What | Built in |
+|---|---|---|
+| Each player, by id | Their faction and arrival point. The Frigate: position, velocity, facing, speed, turn timer, hull, shield, and whether it is waiting to respawn and for how long. | Step 1 |
+| | The ore stockpile. Each Miner: the same as the Frigate, plus its cargo, its order and the rock that order names. | Step 3 |
+| The world | The server's tick. Each drone: the same fields as the Frigate. **Not its order**: a restored drone resumes its patrol at the point of its route nearest to it. | Step 1 |
+| | Each rock: id, size, ore left, where and when it entered the belt. The belt's next refill tick and its random number generator's state. | Step 2 |
 
-Shots in flight, effects and sensor state are not stored. They are gone after a restart, and nobody would notice.
+Shots in flight, effects, sensor state, entity ids and lasers' cooldowns are not stored. They are gone after a restart, and nobody would notice. Each later step stores what it adds as a section of its own in `World.dat` and raises its format version.
 
-**When.** The server checkpoints every **`CHECKPOINT_TICKS` (300, 5 s)** and on a clean exit. A checkpoint copies the model on the tick thread, which is the part the tick pays for, and §8 measures it. A worker thread then writes the copy, so a slow disk never stalls a tick. If the previous write has not finished, the next one is skipped and counted, not queued. A player who disconnects is written at the next checkpoint. Their ships leave the sector on disconnect and return where they were on reconnect.
+**When.** The server checkpoints every **`CHECKPOINT_TICKS` (300, 5 s, in `GameLogic/Checkpointer.h`)** and on a clean exit. A checkpoint copies the model on the tick thread, which is the part the tick pays for, and ADR-022 measures it. A worker thread then encodes and writes the copy, so a slow disk never stalls a tick. If the previous write has not finished, the next one is skipped and counted, not queued. A player who disconnects is written at the next checkpoint. Their ships leave the sector on disconnect and return where they were on reconnect, with the FTL arrival; a destroyed player's countdown waits while they are away.
 
-**Durability.** A checkpoint replaces the previous one atomically. Killed mid-write, the game comes back with the last complete checkpoint, never with half of one. How that is done is the engine's (§2.1).
+**Durability.** A checkpoint replaces the previous one atomically: written to `World.dat.tmp`, flushed, and renamed over `World.dat` with `MoveFileExW(MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)` (§2.1). Killed mid-write, the game comes back with the last complete checkpoint, never with half of one.
 
-**A save the game cannot read** has a format version it doesn't know, fails its checksum, or doesn't parse. It stops the game before the first frame with a message that names the file and says that deleting it starts a fresh world (§0, 14). Nothing is overwritten.
+**A save the game cannot read** has a format version it doesn't know, fails its checksum, or doesn't parse. It stops the game before the first frame with a message that names the file's full path and says that deleting it starts fresh (§0, 14). Nothing is overwritten. The same holds for `Profile.dat`.
 
-### 2.1 The engine — *to be decided by ADR in step 1*
+### 2.1 The engine — *decided: plain files; [ADR-022](ADR/ADR-022-world-store.md)*
 
-The ADR compares three candidates against the same workload. The workload is this MVP's world at 1, 100 and 400 players, checkpointed every 5 s, measured on Windows in CI and on the owner's machine:
+ADR-022 compared the three candidates. **The server writes one versioned binary file itself**, rewritten whole at every checkpoint. On Windows it is written to a temporary name with `CreateFileW` and `WriteFile`, flushed with `FlushFileBuffers` and swapped in with `MoveFileExW`, not the `ReplaceFileW` this section first named: `ReplaceFileW` cannot write through, needs an existing file to replace, and has failure modes that leave the two files half-swapped. Elsewhere `fsync` and `rename` do the same, so the tests run the same code on Linux.
 
-- **Plain files the server writes itself**: one versioned binary file, written to a temporary name and swapped in with `ReplaceFileW`. No engine, testable on Linux, but every checkpoint rewrites everything.
-- **ESE** (`esent.h`, `esent.lib`): Windows' transactional engine, a documented public API, Windows-only like the server. Incremental writes and crash recovery come with it; so do a schema and a log directory to manage.
-- **winsqlite3** (`winsqlite/winsqlite3.h`): SQLite as Windows ships it. SQL and familiar tools, but the SQLite version moves with Windows Update, and the header is documented for Windows' own components more than for applications.
-
-It records what each costs per checkpoint (time on the tick thread, time on the worker, bytes written), what crash recovery each gives, and what each forecloses for a server that later holds many sectors. Whichever wins, `WorldStore`'s interface stays the same, and the tests run against the in-memory store on every platform.
+- **Measured**, on Linux in a container (ADR-022's table): at 400 players a checkpoint is 25,404 bytes; it costs 0.06 ms on the tick thread, 0.14 ms to encode and about 2 ms to write and flush on the worker. The owner's Windows figures replace these.
+- **ESE and winsqlite3 were not measured**: both are Windows DLLs and the step was built without a Windows machine. ADR-022 compares them from their documentation (API, crash recovery, schema, files on disk, who owns the DLL's version).
+- **ESE would earn its place** when the world is too large to rewrite every 5 s (a server holding many sectors, tens to hundreds of megabytes), or when a change must be durable on its own rather than with the next checkpoint. `WorldStore`'s interface stays the same either way, and the tests run against the in-memory store on every platform.
 
 ---
 
@@ -165,9 +165,9 @@ The text is DirectWrite, as ADR-021 settles. The new panel and icon are nine-sli
 
 ## 7. What the protocol gains — *proposed*
 
-`FLIGHT_PROTOCOL_VERSION` goes up once, in step 1, and again in each step that changes a record.
+`FLIGHT_PROTOCOL_VERSION` is introduced in step 1, at 1 (there was none before), and goes up in each step that changes a record.
 
-- **`Hello{playerId}`**, client to server, first.
+- **`Hello{protocolVersion, playerId}`**, client to server, first. *Built in step 1 ([ADR-022](ADR/ADR-022-world-store.md)).*
 - **`OrderRequest{shipId, order}`**, client to server.
 - **`SensedShip`** gains `owner`, a flag `ownedByYou` (the id itself isn't sent to others), `mining`, and for own Miners their `cargo`.
 - **Rocks** (built in step 2, ADR-023): `RockEntered{id, size, ore, entryTick, entryWorld}`, `RockChanged{id, size, ore}`, `RockGone{id}`, and the whole belt in the first snapshot a connection gets (after `Hello` once step 1 is merged). `ShotEndReason` gains `Rock`.
@@ -212,7 +212,7 @@ Each step is a PR of its own, merged before the next starts, with its ADR in the
 
 | Step | What | Why in this order |
 |---|---|---|
-| 1 | The profile and `Hello`, `WorldStore` with the engine chosen by measurement, checkpoints, and persisting what exists today (the Frigate, the drones). The refused save. | The riskiest decision and the one everything else writes into. Each later step then persists what it adds, in the same PR. |
+| 1 — *built; [ADR-022](ADR/ADR-022-world-store.md)* | The profile and `Hello`, `WorldStore` with the engine chosen by measurement, checkpoints, and persisting what exists today (the Frigate, the drones). The refused save. | The riskiest decision and the one everything else writes into. Each later step then persists what it adds, in the same PR. |
 | 2 — *built; [ADR-023](ADR/ADR-023-asteroid-belt.md)* | The belt: rocks, drift, refill, circle blocking on server and client, shrinking, drawing, the placement tests. Rocks persist (the `BeltState` and its encoding are built; wiring them into the world store comes with the merge of steps 1 and 2). | Server and client, and needs no Miner. Mining can be tested once this exists. |
 | 3 | Miners, ownership, `MineOrder` and `DockOrder`, cargo, the stockpile, destruction and return. Tested through the server with orders given in code. | Needs the belt. The mouse is not needed to prove it works. |
 | 4 | The mouse: screen to world, picking, selection, the bracket, `OrderRequest` and its validation. | Needs Miners to order. |

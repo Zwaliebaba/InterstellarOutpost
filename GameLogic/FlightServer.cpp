@@ -39,6 +39,20 @@ namespace
   return nearestTiles;
 }
 
+/// The point of a patrol route nearest _pointWorld: where a drone taken off its patrol picks it up again.
+[[nodiscard]] std::size_t NearestPatrolPoint(std::span<const Neuron::WorldVector> _routeWorld, Neuron::WorldVector _pointWorld) noexcept
+{
+  std::size_t nearest = 0;
+  for (std::size_t index = 1; index < _routeWorld.size(); ++index)
+  {
+    if (Neuron::Length(_routeWorld[index] - _pointWorld) < Neuron::Length(_routeWorld[nearest] - _pointWorld))
+    {
+      nearest = index;
+    }
+  }
+  return nearest;
+}
+
 /// A little more than touching, so two ships just pushed apart are not still overlapping by float rounding.
 constexpr float SEPARATION_MARGIN_TILES = 1.0e-3f;
 
@@ -82,14 +96,44 @@ Neuron::ConnectionId FlightServer::Connect(std::unique_ptr<Neuron::Transport> _t
                                            Faction _faction)
 {
   const Neuron::ConnectionId connection = m_connections.Add(std::move(_transport));
-  Pilot pilot;
-  pilot.connection = connection;
-  pilot.playerId = m_nextPlayerId++;
-  pilot.arrivalWorld = _arrivalWorld;
-  pilot.faction = _faction;
-  ArriveFrigate(pilot);
-  m_pilots.push_back(std::move(pilot));
+  m_pending.push_back({connection, _arrivalWorld, _faction});
   return connection;
+}
+
+bool FlightServer::Admit(const PendingConnection& _waiting, const Hello& _hello)
+{
+  if (_hello.protocolVersion != FLIGHT_PROTOCOL_VERSION || _hello.playerId.IsNil() ||
+      std::ranges::find(m_pilots, _hello.playerId, &Pilot::playerId) != m_pilots.end())
+  {
+    return false;
+  }
+  Pilot pilot;
+  pilot.connection = _waiting.connection;
+  pilot.playerId = _hello.playerId;
+  if (const auto absent = m_absent.find(_hello.playerId); absent != m_absent.end())
+  {
+    const PlayerRecord& kept = absent->second;
+    pilot.faction = kept.faction;
+    pilot.arrivalWorld = kept.arrivalWorld;
+    if (kept.frigate.destroyed)
+    {
+      pilot.lostWorld = kept.frigate.flight.positionWorld;
+      pilot.returnTick = m_tick + std::min(kept.frigate.respawnTicks, static_cast<std::uint32_t>(RESPAWN_TICKS));
+    }
+    else
+    {
+      ReturnFrigate(pilot, kept.frigate);
+    }
+    m_absent.erase(absent);
+  }
+  else
+  {
+    pilot.faction = _waiting.faction;
+    pilot.arrivalWorld = _waiting.arrivalWorld;
+    ArriveFrigate(pilot);
+  }
+  m_pilots.push_back(std::move(pilot));
+  return true;
 }
 
 EntityId FlightServer::AddDrone(std::span<const Neuron::WorldVector> _patrolWorld)
@@ -115,6 +159,23 @@ EntityId FlightServer::ArriveFrigate(Pilot& _pilot)
                      LASER_COOLDOWN_TICKS});
   _pilot.shipId = shipId;
   m_events.arrived.push_back({0, shipId, _pilot.arrivalWorld});
+  return shipId;
+}
+
+EntityId FlightServer::ReturnFrigate(Pilot& _pilot, const ShipRecord& _kept)
+{
+  const EntityId shipId = m_nextEntityId++;
+  Ship ship{shipId,
+            {_pilot.faction, _pilot.playerId},
+            ShipClass::Frigate,
+            ShipFlight(_kept.flight, ShipHalfExtentTiles(ShipClass::Frigate)),
+            FullDurability(ShipClass::Frigate),
+            0,
+            LASER_COOLDOWN_TICKS};
+  ship.durability.Restore(_kept.hull, _kept.shield);
+  m_ships.push_back(ship);
+  _pilot.shipId = shipId;
+  m_events.arrived.push_back({0, shipId, _kept.flight.positionWorld});
   return shipId;
 }
 
@@ -480,15 +541,7 @@ void FlightServer::ChooseOrder(Drone& _drone)
       return;
     }
     // Back to the patrol, at the point nearest where the chase ended.
-    std::size_t nearest = 0;
-    for (std::size_t index = 1; index < _drone.patrolWorld.size(); ++index)
-    {
-      if (Neuron::Length(_drone.patrolWorld[index] - droneWorld) < Neuron::Length(_drone.patrolWorld[nearest] - droneWorld))
-      {
-        nearest = index;
-      }
-    }
-    _drone.pilot.SetOrder(PatrolOrder{_drone.patrolWorld, nearest});
+    _drone.pilot.SetOrder(PatrolOrder{_drone.patrolWorld, NearestPatrolPoint(_drone.patrolWorld, droneWorld)});
     return;
   }
 
@@ -772,11 +825,29 @@ void FlightServer::ReadCommands()
   std::vector<Neuron::ConnectionId> rejected;
   for (const Neuron::ReceivedMessage& message : m_connections.ReceiveAll())
   {
-    const auto pilot = std::ranges::find(m_pilots, message.connection, &Pilot::connection);
-    if (pilot == m_pilots.end() || std::ranges::find(rejected, message.connection) != rejected.end())
+    if (std::ranges::find(rejected, message.connection) != rejected.end())
     {
       continue;
     }
+    // A connection's first message is its Hello, and only that. Commands after it in the same batch find its pilot below.
+    if (const auto pending = std::ranges::find(m_pending, message.connection, &PendingConnection::connection); pending != m_pending.end())
+    {
+      const PendingConnection waiting = *pending;
+      m_pending.erase(pending);
+      Hello hello;
+      if (!Decode(message.bytes, hello) || !Admit(waiting, hello))
+      {
+        m_connections.Close(message.connection);
+        rejected.push_back(message.connection);
+      }
+      continue;
+    }
+    const auto pilot = std::ranges::find(m_pilots, message.connection, &Pilot::connection);
+    if (pilot == m_pilots.end())
+    {
+      continue;
+    }
+    // A second Hello is not a command, so it closes the connection like anything else malformed.
     ShipCommand command;
     if (!Decode(message.bytes, command))
     {
@@ -796,17 +867,128 @@ void FlightServer::RemoveDeparted()
 {
   for (const Neuron::ConnectionId departed : m_connections.RemoveClosed())
   {
+    std::erase_if(m_pending, [departed](const PendingConnection& _waiting) { return _waiting.connection == departed; });
     const auto pilot = std::ranges::find(m_pilots, departed, &Pilot::connection);
     if (pilot == m_pilots.end())
     {
       continue;
     }
+    // The player is kept as they were, to take up again on their next Hello; their ship leaves the sector meanwhile.
+    m_absent.insert_or_assign(pilot->playerId, RecordOf(*pilot));
     if (pilot->shipId != 0)
     {
       std::erase_if(m_ships, [shipId = pilot->shipId](const Ship& _ship) { return _ship.id == shipId; });
     }
     m_pilots.erase(pilot);
   }
+}
+
+ShipRecord FlightServer::RecordOf(const Ship& _ship) noexcept
+{
+  ShipRecord record;
+  record.flight = _ship.flight.State();
+  record.hull = _ship.durability.Hull();
+  record.shield = _ship.durability.Shield();
+  return record;
+}
+
+PlayerRecord FlightServer::RecordOf(const Pilot& _pilot) const
+{
+  PlayerRecord record{_pilot.playerId, _pilot.faction, _pilot.arrivalWorld, {}};
+  if (_pilot.shipId != 0)
+  {
+    // Ships are added with ever larger ids and never reordered, so they are sorted by id.
+    const auto ship = std::ranges::lower_bound(m_ships, _pilot.shipId, {}, &Ship::id);
+    record.frigate = RecordOf(*ship);
+  }
+  else
+  {
+    record.frigate.flight.positionWorld = _pilot.lostWorld;
+    record.frigate.destroyed = true;
+    record.frigate.respawnTicks = _pilot.returnTick > m_tick ? _pilot.returnTick - m_tick : 0;
+  }
+  return record;
+}
+
+WorldRecord FlightServer::Capture() const
+{
+  WorldRecord world;
+  world.tick = m_tick;
+  world.players.reserve(m_pilots.size() + m_absent.size());
+  for (const Pilot& pilot : m_pilots)
+  {
+    world.players.push_back(RecordOf(pilot));
+  }
+  for (const auto& [id, kept] : m_absent)
+  {
+    world.players.push_back(kept);
+  }
+  std::ranges::sort(world.players, {}, &PlayerRecord::id);
+
+  world.drones.reserve(m_drones.size());
+  for (const Drone& drone : m_drones)
+  {
+    DroneRecord& record = world.drones.emplace_back();
+    if (drone.shipId != 0)
+    {
+      record.ship = RecordOf(*std::ranges::lower_bound(m_ships, drone.shipId, {}, &Ship::id));
+    }
+    else
+    {
+      // A drone keeps no wreck position: it comes back at the start of its route, so that is where it is kept.
+      record.ship.flight.positionWorld = drone.patrolWorld.front();
+      record.ship.destroyed = true;
+      record.ship.respawnTicks = drone.returnTick > m_tick ? drone.returnTick - m_tick : 0;
+    }
+  }
+  return world;
+}
+
+void FlightServer::Restore(const WorldRecord& _world)
+{
+  m_tick = _world.tick;
+  for (const PlayerRecord& player : _world.players)
+  {
+    if (std::ranges::find(m_pilots, player.id, &Pilot::playerId) == m_pilots.end())
+    {
+      m_absent.insert_or_assign(player.id, player);
+    }
+  }
+  const std::size_t restored = std::min(m_drones.size(), _world.drones.size());
+  for (std::size_t index = 0; index < restored; ++index)
+  {
+    RestoreDrone(m_drones[index], _world.drones[index].ship);
+  }
+}
+
+void FlightServer::RestoreDrone(Drone& _drone, const ShipRecord& _kept)
+{
+  // The drone's fresh start is undone: its ship, and the arrival nobody has been sent yet.
+  if (_drone.shipId != 0)
+  {
+    const EntityId freshId = _drone.shipId;
+    std::erase_if(m_events.arrived, [freshId](const ShipArrived& _arrived) { return _arrived.shipId == freshId; });
+    std::erase_if(m_ships, [freshId](const Ship& _ship) { return _ship.id == freshId; });
+    _drone.shipId = 0;
+  }
+  if (_kept.destroyed)
+  {
+    _drone.returnTick = m_tick + std::min(_kept.respawnTicks, static_cast<std::uint32_t>(DRONE_RESPAWN_TICKS));
+    return;
+  }
+  const EntityId shipId = m_nextEntityId++;
+  Ship ship{shipId,
+            {ENEMY_FACTION, NO_PLAYER},
+            ShipClass::Destroyer,
+            ShipFlight(_kept.flight, ShipHalfExtentTiles(ShipClass::Destroyer)),
+            FullDurability(ShipClass::Destroyer),
+            0,
+            DRONE_LASER_COOLDOWN_TICKS};
+  ship.durability.Restore(_kept.hull, _kept.shield);
+  m_ships.push_back(ship);
+  _drone.shipId = shipId;
+  _drone.pilot.SetOrder(PatrolOrder{_drone.patrolWorld, NearestPatrolPoint(_drone.patrolWorld, _kept.flight.positionWorld)});
+  m_events.arrived.push_back({0, shipId, _kept.flight.positionWorld});
 }
 
 } // namespace Game

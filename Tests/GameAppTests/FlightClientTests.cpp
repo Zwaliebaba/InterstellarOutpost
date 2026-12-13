@@ -3,6 +3,7 @@
 #include "FlightClient.h"
 #include "LoopbackTransport.h"
 
+#include <array>
 #include <utility>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -13,6 +14,26 @@ namespace GameAppTests
 TEST_CLASS(FlightClientTests)
 {
 public:
+  TEST_METHOD(AHelloSaysWhoThePlayerIsInThisProtocol)
+  {
+    Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
+    Game::FlightClient client(std::move(pair.client));
+    std::array<std::byte, Game::PlayerId::SIZE_BYTES> bytes{};
+    bytes[3] = std::byte{0x5A};
+    const Game::PlayerId playerId = Game::PlayerId::FromBytes(bytes);
+    Assert::IsTrue(client.SendHello(playerId));
+    std::vector<std::byte> message;
+    Assert::IsTrue(pair.server->Receive(message));
+    Game::Hello hello;
+    Assert::IsTrue(Game::Decode(message, hello));
+    Assert::AreEqual(Game::FLIGHT_PROTOCOL_VERSION, hello.protocolVersion);
+    Assert::IsTrue(hello.playerId == playerId);
+    Assert::AreEqual(0u, client.LastSequence()); // a Hello is not a command
+
+    pair.server->Close();
+    Assert::IsFalse(client.SendHello(playerId));
+  }
+
   TEST_METHOD(CommandsGoOutInSequenceAndSnapshotsComeBack)
   {
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();

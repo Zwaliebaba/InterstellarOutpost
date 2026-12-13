@@ -2,6 +2,7 @@
 
 #include "MeasureRun.h"
 
+#include "Checkpointer.h"
 #include "CountingTransport.h"
 #include "DroneRoutes.h"
 #include "FlightServer.h"
@@ -13,6 +14,7 @@
 #include "QuicServerApi.h"
 #include "SimulatedSession.h"
 #include "TickStatistics.h"
+#include "WorldStore.h"
 
 #include <chrono>
 #include <cstddef>
@@ -23,6 +25,7 @@
 #include <ostream>
 #include <sstream>
 #include <string>
+#include <system_error>
 #include <thread>
 #include <vector>
 
@@ -218,7 +221,48 @@ struct QuicLink
 
 constexpr std::string_view CSV_HEADER =
   "sessions,layout,transport,ticks,tick_p50_us,tick_p99_us,ticks_per_16_7ms_at_p99,snapshot_bytes_per_session_per_s,"
-  "ships_sensed_per_snapshot,client_decode_p50_us,server_cpu_percent_of_core";
+  "ships_sensed_per_snapshot,client_decode_p50_us,server_cpu_percent_of_core,checkpoint_tick_p50_us,checkpoint_tick_p99_us,"
+  "checkpoint_encode_p50_ms,checkpoint_write_p50_ms,checkpoint_write_p99_ms,checkpoint_bytes,checkpoints_skipped";
+
+/// A folder of its own under the system's temporary folder for the run's world file, removed with everything in it when
+/// the run ends, however it ends.
+class MeasureFolder
+{
+public:
+  MeasureFolder()
+    : m_path(std::filesystem::temp_directory_path() /
+             ("InterstellarOutpost-measure-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())))
+  {
+    std::error_code error;
+    std::filesystem::create_directories(m_path, error);
+    m_made = !error;
+  }
+
+  MeasureFolder(const MeasureFolder&) = delete;
+  MeasureFolder& operator=(const MeasureFolder&) = delete;
+  MeasureFolder(MeasureFolder&&) = delete;
+  MeasureFolder& operator=(MeasureFolder&&) = delete;
+
+  ~MeasureFolder()
+  {
+    std::error_code ignored;
+    std::filesystem::remove_all(m_path, ignored);
+  }
+
+  [[nodiscard]] const std::filesystem::path& Path() const noexcept
+  {
+    return m_path;
+  }
+
+  [[nodiscard]] bool IsMade() const noexcept
+  {
+    return m_made;
+  }
+
+private:
+  std::filesystem::path m_path;
+  bool m_made = false;
+};
 
 } // namespace
 
@@ -273,12 +317,22 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
     return 2;
   }
 
-  // The server as the executable builds it: the default snapshot interval and the four drones.
+  // The server as the executable builds it: the default snapshot interval and the four drones, and its checkpoints, written
+  // to a file at the play build's cadence. The folder outlives the store, which outlives the checkpointer.
   FlightServer server;
   for (const auto& route : DRONE_ROUTES)
   {
     server.AddDrone(route);
   }
+  const MeasureFolder saveFolder;
+  if (!saveFolder.IsMade())
+  {
+    _out << "measure failed: the folder for the checkpoints could not be made\n";
+    return 2;
+  }
+  FileWorldStore worldStore(saveFolder.Path() / "World.dat");
+  Checkpointer checkpointer(worldStore);
+  const Checkpointer::Capture captureWorld = [&server] { return server.Capture(); };
 
   // Every session on its own connection, a loopback pair or QUIC on 127.0.0.1, with the server's end counted. The server
   // owns that end, so these pointers are read only while every session is still connected: a closed connection is removed
@@ -367,6 +421,8 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
     if (tick >= WARM_UP_TICKS)
     {
       tickNs.Add(std::chrono::duration_cast<std::chrono::nanoseconds>(stop - start).count());
+      // Timed by the checkpointer itself, and kept out of the tick's figures so they compare with the runs before it.
+      checkpointer.Tick(server.CurrentTick(), captureWorld);
     }
     if (!allConnected())
     {
@@ -376,6 +432,13 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
   }
   const std::uint64_t snapshotBytes = serverBytesSent() - bytesBefore;
   const std::int64_t processCpuNs = ProcessCpuNs() - processCpuBeforeNs;
+  checkpointer.WaitForWorker();
+  const CheckpointStatistics checkpoints = checkpointer.Statistics();
+  if (checkpoints.failed > 0)
+  {
+    _out << "measure failed: a checkpoint could not be written: " << checkpointer.LastError() << "\n";
+    return 1;
+  }
 
   Neuron::TickStatistics decodeNs;
   std::uint64_t snapshots = 0;
@@ -402,6 +465,13 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
   // bound (ADR-019). Empty for the loopback, where no other thread works and the tick figures already say it.
   const double serverCpuSeconds = static_cast<double>(std::max<std::int64_t>(processCpuNs - sessionsNs, 0)) / 1e9;
   const std::string serverCpuPercent = overQuic ? Fixed(serverCpuSeconds / static_cast<double>(_options.seconds) * 100.0, 1) : "";
+  // The checkpoints (ADR-022): what the tick thread paid to copy the world and hand it over, what the worker took to encode it
+  // and to encode, write, flush and rename it, the size of the last one, and how many were skipped behind a write.
+  const double checkpointTickP50Us = checkpoints.tickThreadNs.Median() / 1000.0;
+  const double checkpointTickP99Us = static_cast<double>(checkpoints.tickThreadNs.Percentile99()) / 1000.0;
+  const double checkpointEncodeP50Ms = checkpoints.encodeNs.Median() / 1e6;
+  const double checkpointWriteP50Ms = checkpoints.workerNs.Median() / 1e6;
+  const double checkpointWriteP99Ms = static_cast<double>(checkpoints.workerNs.Percentile99()) / 1e6;
 
   const std::string_view layout = LayoutName(_options.layout);
   const std::string_view transport = TransportName(_options.transport);
@@ -410,7 +480,10 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
        << " ticks_per_16.7ms_at_p99=" << Fixed(ticksPerFramePerP99, 1)
        << " snapshot_bytes_per_session_per_s=" << Fixed(bytesPerSessionPerSecond, 0)
        << " ships_sensed_per_snapshot=" << Fixed(meanSensed, 1) << " client_decode_p50_us=" << Fixed(decodeP50Us, 1)
-       << " server_cpu_percent_of_core=" << serverCpuPercent << "\n";
+       << " server_cpu_percent_of_core=" << serverCpuPercent << " checkpoint_tick_p50_us=" << Fixed(checkpointTickP50Us, 1)
+       << " checkpoint_tick_p99_us=" << Fixed(checkpointTickP99Us, 1) << " checkpoint_encode_p50_ms=" << Fixed(checkpointEncodeP50Ms, 3)
+       << " checkpoint_write_p50_ms=" << Fixed(checkpointWriteP50Ms, 3) << " checkpoint_write_p99_ms=" << Fixed(checkpointWriteP99Ms, 3)
+       << " checkpoint_bytes=" << checkpoints.lastBytes << " checkpoints_skipped=" << checkpoints.skipped << "\n";
 
   const bool newFile = !std::filesystem::exists(_csvPath);
   std::ofstream csv(_csvPath, std::ios::app);
@@ -425,7 +498,9 @@ int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std
   }
   csv << _options.sessions << "," << layout << "," << transport << "," << measuredTicks << "," << Fixed(tickP50Us, 1) << ","
       << Fixed(tickP99Us, 1) << "," << Fixed(ticksPerFramePerP99, 1) << "," << Fixed(bytesPerSessionPerSecond, 0) << ","
-      << Fixed(meanSensed, 1) << "," << Fixed(decodeP50Us, 1) << "," << serverCpuPercent << "\n";
+      << Fixed(meanSensed, 1) << "," << Fixed(decodeP50Us, 1) << "," << serverCpuPercent << "," << Fixed(checkpointTickP50Us, 1) << ","
+      << Fixed(checkpointTickP99Us, 1) << "," << Fixed(checkpointEncodeP50Ms, 3) << "," << Fixed(checkpointWriteP50Ms, 3) << ","
+      << Fixed(checkpointWriteP99Ms, 3) << "," << checkpoints.lastBytes << "," << checkpoints.skipped << "\n";
   return csv.good() ? 0 : 1;
 }
 

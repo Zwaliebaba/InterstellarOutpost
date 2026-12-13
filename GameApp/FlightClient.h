@@ -3,6 +3,7 @@
 
 #include "AsteroidBelt.h"
 #include "FlightProtocol.h"
+#include "PlayerId.h"
 #include "Transport.h"
 
 #include <cstdint>
@@ -22,6 +23,10 @@ public:
     : m_transport(std::move(_transport))
   {
   }
+
+  /// Says who the player is: the first thing to send, once, before any command (Design/MVP-Mining.md §2). The server
+  /// closes a connection that sends anything else first. False once the connection is closed.
+  [[nodiscard]] bool SendHello(const PlayerId& _playerId);
 
   /// Sends _command as the next in sequence, whatever its own sequence says: the first is 1. False once the connection is
   /// closed.

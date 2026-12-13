@@ -46,8 +46,11 @@ inline constexpr std::string_view MEASURE_USAGE =
 /// second of wall time over QUIC, whose delivery takes real time. Writes one line of figures to _out and
 /// appends the same to _csvPath, after a header line if the file is new. Over QUIC each session has its own connection to a
 /// listener on 127.0.0.1, pinned to the server's certificate, and the line adds the server's CPU as a share of one core.
-/// Returns 0, 1 when a session disconnected or got a malformed snapshot or the figures could not be written, and 2 when the
-/// transport could not be set up.
+/// Every session says Hello with SimulatedSession's id for its seed. Over the measured ticks the server is checkpointed as the
+/// play build does it, every CHECKPOINT_TICKS, to a file in a fresh folder under the system's temporary folder that is removed
+/// at the end, and the line adds the checkpoints' cost on the tick thread and on the worker, their size and how many were
+/// skipped (ADR-022). Returns 0, 1 when a session disconnected or got a malformed snapshot, a checkpoint could not be
+/// written or the figures could not be written, and 2 when the transport or the checkpoints' folder could not be set up.
 [[nodiscard]] int RunMeasurement(const MeasureOptions& _options, std::ostream& _out, const std::filesystem::path& _csvPath);
 
 } // namespace Game

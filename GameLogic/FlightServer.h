@@ -10,14 +10,17 @@
 #include "IsoProjection.h"
 #include "LaserShots.h"
 #include "OrderPilot.h"
+#include "PlayerId.h"
 #include "SafeZones.h"
 #include "SensorRange.h"
 #include "ShipFlight.h"
 #include "StationField.h"
 #include "Transport.h"
+#include "WorldRecord.h"
 
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <span>
 #include <vector>
@@ -31,6 +34,10 @@ namespace Game
 /// rule, and nobody inside a safe zone damages or is damaged; a ship with no hull left is destroyed and comes back after a while by FTL jump. Nothing here knows whether a
 /// connection is in memory or on a network, or that a renderer exists. The sector's asteroid belt drifts past, blocking ships
 /// and shots, and every player is sent all of it (ADR-023).
+///
+/// A player is their PlayerId, not their connection (Design/MVP-Mining.md §2). A connection says who it is with a Hello,
+/// first; until then it has no ship and is sent nothing. A player who leaves keeps their state, which Capture writes and
+/// a later Hello with the same id takes up again: the ship comes back where it was, as it was.
 class FlightServer
 {
 public:
@@ -38,8 +45,13 @@ public:
   explicit FlightServer(int _snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS, ZoneKind _zone = ZoneKind::PvP,
                         SafeZones _safeZones = MvpSafeZones());
 
-  /// A new player: a Frigate of _faction arriving at _arrivalWorld, flown from this connection. The player comes back there
-  /// after the ship is destroyed. Ships of one faction share their sensors; in PvP every pilot is a target to every other.
+  /// A new connection, waiting for its Hello. A Hello in this build's protocol, with an id that is not nil and not already
+  /// connected, admits the player; anything else first, or a Hello that is not that, closes the connection.
+  /// - An id the server has never seen is a new player: a Frigate of _faction arriving at _arrivalWorld, which is also where it
+  ///   comes back after the ship is destroyed. Both are kept with the player from then on.
+  /// - An id the server knows takes up the state it left: its own faction and arrival point, its ship where it was (arriving
+  ///   by FTL jump there), or its countdown to come back if it was destroyed. _arrivalWorld and _faction are not used.
+  /// Ships of one faction share their sensors; in PvP every pilot is a target to every other.
   Neuron::ConnectionId Connect(std::unique_ptr<Neuron::Transport> _transport, Neuron::WorldVector _arrivalWorld = SHIP_START_WORLD,
                                Faction _faction = PLAYER_FACTION);
 
@@ -75,6 +87,17 @@ public:
   {
     return m_belt;
   }
+
+  /// What a checkpoint keeps, between ticks: the tick, every player who has said Hello (connected or not, ordered by id) with
+  /// their Frigate, and every drone in the order it was added. Shots in flight, sensor state and entity ids are not kept.
+  [[nodiscard]] WorldRecord Capture() const;
+
+  /// Takes up a world Capture made, on a server that has its drones and no connection yet. The tick goes on from the
+  /// world's. Every player in it is known and absent until their Hello. The first drones get the first records, as many as
+  /// both have: each is back where it was, as it was, on its patrol from the point nearest it (its order is not kept), or
+  /// waiting to come back. A drone with no record keeps its fresh start, and a record with no drone is dropped. A countdown
+  /// is held to the respawn time it counts down from.
+  void Restore(const WorldRecord& _world);
 
 private:
   struct Ship
@@ -113,6 +136,14 @@ private:
     SensorCoverage coverage;
   };
 
+  /// A connection that has not yet said Hello, and what Connect asked for a player who turns out to be new.
+  struct PendingConnection
+  {
+    Neuron::ConnectionId connection;
+    Neuron::WorldVector arrivalWorld;
+    Faction faction = PLAYER_FACTION;
+  };
+
   struct Pilot
   {
     Neuron::ConnectionId connection;
@@ -131,10 +162,21 @@ private:
   };
 
   void ReadCommands();
+  /// Admits the player _hello names on _waiting's connection, as Connect describes. False, admitting nobody, for a Hello
+  /// in another protocol version, the nil id, or an id that is already connected.
+  [[nodiscard]] bool Admit(const PendingConnection& _waiting, const Hello& _hello);
   void RemoveDeparted();
   void ReturnShips();
   EntityId ArriveFrigate(Pilot& _pilot);
   EntityId ArriveDrone(Drone& _drone);
+  /// _pilot's Frigate comes back as _kept says it was, a new entity, arriving by FTL jump where it is.
+  EntityId ReturnFrigate(Pilot& _pilot, const ShipRecord& _kept);
+  /// _drone takes up _kept, from Restore.
+  void RestoreDrone(Drone& _drone, const ShipRecord& _kept);
+  /// What is kept of a ship in the sector now.
+  [[nodiscard]] static ShipRecord RecordOf(const Ship& _ship) noexcept;
+  /// What is kept of a connected player.
+  [[nodiscard]] PlayerRecord RecordOf(const Pilot& _pilot) const;
   [[nodiscard]] Ship& ShipWithId(EntityId _id) noexcept;
   [[nodiscard]] Ship* FindShip(EntityId _id) noexcept;
   [[nodiscard]] const Ship* FindShip(EntityId _id) const noexcept;
@@ -168,6 +210,8 @@ private:
   Neuron::ConnectionTable m_connections;
   std::vector<Ship> m_ships;
   std::vector<Pilot> m_pilots;
+  std::vector<PendingConnection> m_pending;  // connections waiting for their Hello, oldest first
+  std::map<PlayerId, PlayerRecord> m_absent; // players who have said Hello and are not connected now, as Capture keeps them
   std::vector<Drone> m_drones;
   std::vector<Neuron::WorldRect> m_obstaclesWorld;
   LaserShots m_shots;
@@ -180,7 +224,6 @@ private:
   int m_snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS;
   std::uint32_t m_tick = 0;
   EntityId m_nextEntityId = 1;
-  PlayerId m_nextPlayerId = 1;
 };
 
 } // namespace Game

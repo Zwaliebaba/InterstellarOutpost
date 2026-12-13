@@ -55,6 +55,13 @@ void Durability::Tick(float _rechargePerSecond) noexcept
   m_shield = std::min(m_fullShield, m_shield + _rechargePerSecond * TICK_SECONDS);
 }
 
+void Durability::Restore(float _hull, float _shield) noexcept
+{
+  m_hull = std::clamp(_hull, 0.0f, m_fullHull);
+  m_shield = std::clamp(_shield, 0.0f, m_fullShield);
+  m_ticksSinceBlow = SHIELD_RECHARGE_DELAY_TICKS;
+}
+
 std::uint8_t Durability::HullPercent() const noexcept
 {
   return Percent(m_hull, m_fullHull);

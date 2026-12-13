@@ -12,10 +12,12 @@
 #include "RockBlocking.h"
 #include "SafeZones.h"
 #include "StationField.h"
+#include "WorldRecord.h"
 
 #include <algorithm>
 #include <array>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -27,18 +29,47 @@ namespace GameLogicTests
 namespace
 {
 
-/// The client's end of one connection to the server under test.
+/// The player id _number: its last four bytes are the number, the rest zero.
+[[nodiscard]] Game::PlayerId TestPlayerId(std::uint32_t _number)
+{
+  std::array<std::byte, Game::PlayerId::SIZE_BYTES> bytes{};
+  for (std::size_t index = 0; index < 4; ++index)
+  {
+    bytes[Game::PlayerId::SIZE_BYTES - 1 - index] = static_cast<std::byte>((_number >> (index * 8)) & 0xFFu);
+  }
+  return Game::PlayerId::FromBytes(bytes);
+}
+
+/// The number of the last id NewTestPlayerId handed out. The tests run on one thread.
+std::uint32_t g_lastTestPlayerNumber = 0;
+
+/// A player id no other TestPilot in the run has had.
+[[nodiscard]] Game::PlayerId NewTestPlayerId()
+{
+  return TestPlayerId(++g_lastTestPlayerNumber);
+}
+
+/// The client's end of one connection to the server under test. It says Hello at once, as FlightClient's owner does.
 struct TestPilot
 {
   std::unique_ptr<Neuron::LoopbackTransport> transport;
+  Game::PlayerId playerId;
   std::uint32_t lastSequence = 0;
 
   explicit TestPilot(Game::FlightServer& _server, Neuron::WorldVector _arrivalWorld = Game::SHIP_START_WORLD,
                      Game::Faction _faction = Game::PLAYER_FACTION)
+    : TestPilot(_server, NewTestPlayerId(), _arrivalWorld, _faction)
+  {
+  }
+
+  TestPilot(Game::FlightServer& _server, Game::PlayerId _playerId, Neuron::WorldVector _arrivalWorld = Game::SHIP_START_WORLD,
+            Game::Faction _faction = Game::PLAYER_FACTION)
+    : playerId(_playerId)
   {
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
     _server.Connect(std::move(pair.server), _arrivalWorld, _faction);
     transport = std::move(pair.client);
+    Assert::IsTrue(transport->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION, playerId})));
   }
 
   /// Sends _command as the next in sequence, as FlightClient does.
@@ -198,6 +229,81 @@ struct PassThroughOutcome
   return outcome;
 }
 
+/// A patrol far from the start, out of every test pilot's sensors: a drone the snapshots never show.
+constexpr std::array<Neuron::WorldVector, 2> FAR_PATROL = {{{-80.0f, -60.0f}, {-80.0f, -50.0f}}};
+
+/// The server's end of a connection that has said nothing yet, and the client's end to speak on.
+[[nodiscard]] std::unique_ptr<Neuron::LoopbackTransport> ConnectSilently(Game::FlightServer& _server)
+{
+  Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
+  _server.Connect(std::move(pair.server));
+  return std::move(pair.client);
+}
+
+/// Fails unless the two snapshots are the same in everything but entity ids, which a restored server gives out afresh.
+void AssertSameButIds(const Game::WorldSnapshot& _expected, const Game::WorldSnapshot& _actual)
+{
+  Assert::AreEqual(_expected.tick, _actual.tick);
+  Assert::AreEqual(_expected.lastAppliedSequence, _actual.lastAppliedSequence);
+  Assert::AreEqual(_expected.ownShip.positionWorld.x, _actual.ownShip.positionWorld.x);
+  Assert::AreEqual(_expected.ownShip.positionWorld.y, _actual.ownShip.positionWorld.y);
+  Assert::AreEqual(_expected.ownShip.velocityTilesPerSecond.x, _actual.ownShip.velocityTilesPerSecond.x);
+  Assert::AreEqual(_expected.ownShip.velocityTilesPerSecond.y, _actual.ownShip.velocityTilesPerSecond.y);
+  Assert::IsTrue(_expected.ownShip.facing == _actual.ownShip.facing);
+  Assert::AreEqual(_expected.ownShip.speedTilesPerSecond, _actual.ownShip.speedTilesPerSecond);
+  Assert::AreEqual(_expected.ownShip.turnCooldownMs, _actual.ownShip.turnCooldownMs);
+  Assert::AreEqual(_expected.ownLaserCooldownTicks, _actual.ownLaserCooldownTicks);
+  Assert::AreEqual(_expected.ships.size(), _actual.ships.size());
+  for (std::size_t index = 0; index < _expected.ships.size(); ++index)
+  {
+    const Game::SensedShip& expected = _expected.ships[index];
+    const Game::SensedShip& actual = _actual.ships[index];
+    Assert::AreEqual(expected.faction, actual.faction);
+    Assert::IsTrue(expected.shipClass == actual.shipClass);
+    Assert::AreEqual(expected.hullPercent, actual.hullPercent);
+    Assert::AreEqual(expected.shieldPercent, actual.shieldPercent);
+    Assert::AreEqual(expected.positionWorld.x, actual.positionWorld.x);
+    Assert::AreEqual(expected.positionWorld.y, actual.positionWorld.y);
+    Assert::AreEqual(expected.velocityTilesPerSecond.x, actual.velocityTilesPerSecond.x);
+    Assert::AreEqual(expected.velocityTilesPerSecond.y, actual.velocityTilesPerSecond.y);
+    Assert::IsTrue(expected.facing == actual.facing);
+    Assert::AreEqual(expected.thrusting, actual.thrusting);
+  }
+  Assert::AreEqual(_expected.arrived.size(), _actual.arrived.size());
+  for (std::size_t index = 0; index < _expected.arrived.size(); ++index)
+  {
+    Assert::AreEqual(_expected.arrived[index].positionWorld.x, _actual.arrived[index].positionWorld.x);
+    Assert::AreEqual(_expected.arrived[index].positionWorld.y, _actual.arrived[index].positionWorld.y);
+  }
+  Assert::AreEqual(_expected.shotsFired.size(), _actual.shotsFired.size());
+  Assert::AreEqual(_expected.shotsEnded.size(), _actual.shotsEnded.size());
+  Assert::AreEqual(_expected.collisions.size(), _actual.collisions.size());
+  Assert::AreEqual(_expected.destroyed.size(), _actual.destroyed.size());
+}
+
+/// The player's record in _world, which must hold it.
+[[nodiscard]] const Game::PlayerRecord& RecordOf(const Game::WorldRecord& _world, const Game::PlayerId& _id)
+{
+  const auto player = std::ranges::find(_world.players, _id, &Game::PlayerRecord::id);
+  Assert::IsTrue(player != _world.players.end());
+  return *player;
+}
+
+void AssertSameShip(const Game::ShipRecord& _expected, const Game::ShipRecord& _actual)
+{
+  Assert::AreEqual(_expected.flight.positionWorld.x, _actual.flight.positionWorld.x);
+  Assert::AreEqual(_expected.flight.positionWorld.y, _actual.flight.positionWorld.y);
+  Assert::AreEqual(_expected.flight.velocityTilesPerSecond.x, _actual.flight.velocityTilesPerSecond.x);
+  Assert::AreEqual(_expected.flight.velocityTilesPerSecond.y, _actual.flight.velocityTilesPerSecond.y);
+  Assert::IsTrue(_expected.flight.facing == _actual.flight.facing);
+  Assert::AreEqual(_expected.flight.speedTilesPerSecond, _actual.flight.speedTilesPerSecond);
+  Assert::AreEqual(_expected.flight.turnCooldownMs, _actual.flight.turnCooldownMs);
+  Assert::AreEqual(_expected.hull, _actual.hull);
+  Assert::AreEqual(_expected.shield, _actual.shield);
+  Assert::AreEqual(_expected.destroyed, _actual.destroyed);
+  Assert::AreEqual(_expected.respawnTicks, _actual.respawnTicks);
+}
+
 } // namespace
 
 TEST_CLASS(FlightServerTests)
@@ -207,8 +313,9 @@ public:
   {
     Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
     const TestPilot pilot(server);
-    Assert::AreEqual(std::size_t{1}, server.ShipCount());
+    Assert::AreEqual(std::size_t{0}, server.ShipCount()); // the Hello is read in the next tick, and the ship arrives in it
     server.Tick();
+    Assert::AreEqual(std::size_t{1}, server.ShipCount());
     const Game::WorldSnapshot snapshot = pilot.Latest();
     Assert::AreEqual(1u, snapshot.tick);
     Assert::AreEqual(0u, snapshot.lastAppliedSequence);
@@ -486,8 +593,9 @@ public:
     const std::vector<Neuron::WorldVector> patrolWorld = {{Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 12.0f},
                                                           {Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 16.0f}};
     const Game::EntityId droneId = server.AddDrone(patrolWorld);
-    Assert::AreEqual(std::size_t{2}, server.ShipCount());
+    Assert::AreEqual(std::size_t{1}, server.ShipCount()); // the player's arrives in the tick that reads its Hello
     server.Tick();
+    Assert::AreEqual(std::size_t{2}, server.ShipCount());
     const Game::WorldSnapshot first = pilot.Latest();
     Assert::IsTrue(droneId != first.ownShipId);
     const Game::SensedShip* drone = Sensed(first, droneId);
@@ -1075,6 +1183,254 @@ public:
     Assert::IsTrue(snapshot.ownShip.positionWorld.y >=
                    rock.entryWorld.y - Game::ROCK_RADIUS_LARGE_TILES - Game::SHIP_HALF_EXTENT_TILES - 1.0e-3f);
     Assert::IsTrue(snapshot.ownShip.positionWorld.y < rock.entryWorld.y - Game::ROCK_RADIUS_LARGE_TILES);
+  }
+
+  TEST_METHOD(AConnectionHasNoShipAndIsSentNothingBeforeItsHello)
+  {
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    const std::unique_ptr<Neuron::LoopbackTransport> silent = ConnectSilently(server);
+    TickTimes(server, 3);
+    Assert::AreEqual(std::size_t{0}, server.ShipCount());
+    std::vector<std::byte> message;
+    Assert::IsFalse(silent->Receive(message));
+    Assert::IsTrue(silent->IsOpen());
+
+    Assert::IsTrue(silent->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION, NewTestPlayerId()})));
+    server.Tick();
+    Assert::AreEqual(std::size_t{1}, server.ShipCount());
+    Assert::IsTrue(silent->Receive(message));
+    Game::WorldSnapshot snapshot;
+    Assert::IsTrue(Game::Decode(message, snapshot));
+    Assert::AreEqual(4u, snapshot.tick);
+    Assert::IsTrue(snapshot.ownShipId != 0);
+  }
+
+  TEST_METHOD(AnythingButAHelloFirstClosesTheConnection)
+  {
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    const std::unique_ptr<Neuron::LoopbackTransport> commander = ConnectSilently(server);
+    Assert::IsTrue(commander->Send(Game::Encode(FULL_AHEAD)));
+    Assert::IsTrue(commander->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION, NewTestPlayerId()}))); // too late
+    server.Tick();
+    Assert::IsFalse(commander->IsOpen());
+    server.Tick();
+    Assert::AreEqual(std::size_t{0}, server.ShipCount());
+  }
+
+  TEST_METHOD(ASecondHelloClosesTheConnection)
+  {
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    TestPilot pilot(server);
+    const TestPilot honest(server);
+    server.Tick();
+    Assert::AreEqual(std::size_t{2}, server.ShipCount());
+    Assert::IsTrue(pilot.transport->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION, pilot.playerId})));
+    server.Tick();
+    Assert::IsFalse(pilot.transport->IsOpen());
+    server.Tick();
+    Assert::AreEqual(std::size_t{1}, server.ShipCount());
+    Assert::IsTrue(honest.transport->IsOpen());
+  }
+
+  TEST_METHOD(ANilIdOrAnotherProtocolVersionIsRefused)
+  {
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    const std::unique_ptr<Neuron::LoopbackTransport> nobody = ConnectSilently(server);
+    Assert::IsTrue(nobody->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION, Game::NO_PLAYER})));
+    const std::unique_ptr<Neuron::LoopbackTransport> older = ConnectSilently(server);
+    Assert::IsTrue(older->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION - 1, NewTestPlayerId()})));
+    const std::unique_ptr<Neuron::LoopbackTransport> newer = ConnectSilently(server);
+    Assert::IsTrue(newer->Send(Game::Encode(Game::Hello{Game::FLIGHT_PROTOCOL_VERSION + 1, NewTestPlayerId()})));
+    server.Tick();
+    Assert::IsFalse(nobody->IsOpen());
+    Assert::IsFalse(older->IsOpen());
+    Assert::IsFalse(newer->IsOpen());
+    Assert::AreEqual(std::size_t{0}, server.ShipCount());
+  }
+
+  TEST_METHOD(AnIdAlreadyConnectedIsRefused)
+  {
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    TestPilot first(server);
+    server.Tick();
+    const TestPilot impostor(server, first.playerId);
+    server.Tick();
+    Assert::IsFalse(impostor.transport->IsOpen());
+    Assert::IsTrue(first.transport->IsOpen());
+    Assert::AreEqual(std::size_t{1}, server.ShipCount());
+    first.Send(FULL_AHEAD);
+    TickTimes(server, 10);
+    Assert::IsTrue(first.Latest().ownShip.speedTilesPerSecond > 0.0f);
+  }
+
+  TEST_METHOD(APlayerWhoComesBackTakesUpTheirShipWhereTheyLeftIt)
+  {
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
+    constexpr Game::Faction FACTION = 4;
+    std::optional<TestPilot> pilot;
+    pilot.emplace(server, NewTestPlayerId(), Game::SHIP_START_WORLD, FACTION);
+    const Game::PlayerId playerId = pilot->playerId;
+    pilot->Send(TURN_RIGHT);
+    pilot->Send(FULL_AHEAD);
+    TickTimes(server, 40);
+    const Game::WorldSnapshot left = pilot->Latest();
+    Assert::IsTrue(left.ownShip.speedTilesPerSecond > 0.0f);
+    const Game::ShipRecord kept = RecordOf(server.Capture(), playerId).frigate;
+
+    // Gone: the ship leaves the sector, and the player is kept as they were, ship and all.
+    pilot.reset();
+    TickTimes(server, 30);
+    Assert::AreEqual(std::size_t{0}, server.ShipCount());
+    const Game::PlayerRecord away = RecordOf(server.Capture(), playerId);
+    Assert::AreEqual(FACTION, away.faction);
+    AssertSameShip(kept, away.frigate);
+
+    // Back, asking to arrive elsewhere and on another side, which only a new player gets: the ship arrives where it was.
+    pilot.emplace(server, playerId, Neuron::WorldVector{-40.0f, -40.0f}, Game::PLAYER_FACTION);
+    server.Tick();
+    const Game::WorldSnapshot back = pilot->Latest();
+    Assert::IsTrue(back.ownShipId != 0 && back.ownShipId != left.ownShipId);
+    Assert::AreEqual(std::size_t{1}, back.arrived.size());
+    Assert::AreEqual(kept.flight.positionWorld.x, back.arrived[0].positionWorld.x);
+    Assert::AreEqual(kept.flight.positionWorld.y, back.arrived[0].positionWorld.y);
+    Assert::IsTrue(back.ownShip.facing == kept.flight.facing);
+    Assert::AreEqual(kept.flight.speedTilesPerSecond, back.ownShip.speedTilesPerSecond); // flying on at the speed it had
+    Assert::AreEqual(FACTION, Sensed(back, back.ownShipId)->faction);
+  }
+
+  TEST_METHOD(CaptureKeepsEveryPlayerByIdConnectedOrNotAndEveryDrone)
+  {
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
+    server.AddDrone(FAR_PATROL);
+    const Game::PlayerId stayingId = TestPlayerId(0x7000);
+    const Game::PlayerId leavingId = TestPlayerId(0x6000);
+    const TestPilot staying(server, stayingId, Game::SHIP_START_WORLD, 3);
+    std::optional<TestPilot> leaving;
+    leaving.emplace(server, leavingId, Neuron::WorldVector{Game::SHIP_START_WORLD.x + 4.0f, Game::SHIP_START_WORLD.y});
+    TickTimes(server, 5);
+    leaving.reset();
+    TickTimes(server, 5);
+
+    const Game::WorldRecord world = server.Capture();
+    Assert::AreEqual(10u, world.tick);
+    Assert::AreEqual(std::size_t{2}, world.players.size());
+    Assert::IsTrue(world.players[0].id == leavingId); // ordered by id
+    Assert::IsTrue(world.players[1].id == stayingId);
+    Assert::AreEqual(Game::Faction{3}, world.players[1].faction);
+    Assert::AreEqual(Game::SHIP_START_WORLD.x + 4.0f, world.players[0].arrivalWorld.x);
+    Assert::AreEqual(Game::FRIGATE_HULL, world.players[1].frigate.hull);
+    Assert::AreEqual(Game::FRIGATE_SHIELD, world.players[1].frigate.shield);
+    Assert::IsFalse(world.players[0].frigate.destroyed);
+    Assert::AreEqual(std::size_t{1}, world.drones.size());
+    Assert::AreEqual(Game::DRONE_HULL, world.drones[0].ship.hull);
+    Assert::IsFalse(world.drones[0].ship.destroyed);
+  }
+
+  TEST_METHOD(ARestoredServerSendsAReturningPlayerTheSameSnapshot)
+  {
+    // One server runs on: a player is shot at, flies, and leaves with an ally of theirs who shot them; it is captured, and the
+    // player comes back. A second server restored from the capture has the same player come back. Their snapshots match.
+    Game::FlightServer running(1, Game::ZoneKind::PvP, NoSafeZones());
+    running.AddDrone(FAR_PATROL);
+    std::optional<TestPilot> target;
+    target.emplace(running, NewTestPlayerId(), Neuron::WorldVector{Game::SHIP_START_WORLD.x, Game::SHIP_START_WORLD.y + 8.0f}, 2);
+    std::optional<TestPilot> shooter;
+    shooter.emplace(running, NewTestPlayerId(), Game::SHIP_START_WORLD, 2);
+    const Game::PlayerId targetId = target->playerId;
+    shooter->Send(FIRE);
+    shooter->Send(HOLD);
+    TickTimes(running, 30);
+    target->Send(TURN_RIGHT);
+    target->Send(FULL_AHEAD);
+    TickTimes(running, 25);
+    const Game::WorldSnapshot beforeLeaving = target->Latest();
+    Assert::IsTrue(beforeLeaving.ownShip.speedTilesPerSecond > 0.0f);
+    Assert::IsTrue(Sensed(beforeLeaving, beforeLeaving.ownShipId)->shieldPercent < 100); // the shot struck
+    target.reset();
+    shooter.reset();
+    running.Tick();
+    const Game::WorldRecord world = running.Capture();
+
+    target.emplace(running, targetId);
+    running.Tick();
+    const Game::WorldSnapshot expected = target->Latest();
+
+    Game::FlightServer restored(1, Game::ZoneKind::PvP, NoSafeZones());
+    restored.AddDrone(FAR_PATROL);
+    restored.Restore(world);
+    const TestPilot returning(restored, targetId);
+    restored.Tick();
+    const Game::WorldSnapshot actual = returning.Latest();
+
+    Assert::IsTrue(expected.ownShipId != 0);
+    AssertSameButIds(expected, actual);
+  }
+
+  TEST_METHOD(ARestoredPlayerWhoWasDestroyedComesBackOnTheirCountdown)
+  {
+    constexpr Neuron::WorldVector LOST_WORLD{10.0f, -5.0f};
+    constexpr Neuron::WorldVector ARRIVAL_WORLD{-20.0f, 30.0f};
+    Game::WorldRecord world;
+    world.tick = 5000;
+    Game::PlayerRecord player;
+    player.id = NewTestPlayerId();
+    player.faction = 6;
+    player.arrivalWorld = ARRIVAL_WORLD;
+    player.frigate.flight.positionWorld = LOST_WORLD;
+    player.frigate.destroyed = true;
+    player.frigate.respawnTicks = 10;
+    world.players.push_back(player);
+
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
+    server.Restore(world);
+    const TestPilot pilot(server, player.id);
+    TickTimes(server, 9);
+    const Game::WorldSnapshot waiting = pilot.Latest();
+    Assert::AreEqual(5009u, waiting.tick);
+    Assert::AreEqual(Game::EntityId{0}, waiting.ownShipId);
+    Assert::AreEqual(LOST_WORLD.x, waiting.ownShip.positionWorld.x); // the view stays where the ship was lost
+    server.Tick();
+    const Game::WorldSnapshot back = pilot.Latest();
+    Assert::IsTrue(back.ownShipId != 0);
+    Assert::AreEqual(ARRIVAL_WORLD.x, back.ownShip.positionWorld.x);
+    Assert::AreEqual(ARRIVAL_WORLD.y, back.ownShip.positionWorld.y);
+    Assert::AreEqual(Game::Faction{6}, Sensed(back, back.ownShipId)->faction);
+  }
+
+  TEST_METHOD(RestoredDronesAreAsTheyWereAndBackOnPatrol)
+  {
+    Game::FlightServer running(1);
+    running.AddDrone(FAR_PATROL);
+    TickTimes(running, 100);
+    const Game::WorldRecord world = running.Capture();
+
+    Game::FlightServer restored(1);
+    restored.AddDrone(FAR_PATROL);
+    restored.Restore(world);
+    Assert::AreEqual(world.tick, restored.CurrentTick());
+    Assert::AreEqual(std::size_t{1}, restored.ShipCount());
+    const Game::WorldRecord again = restored.Capture();
+    Assert::AreEqual(std::size_t{1}, again.drones.size());
+    AssertSameShip(world.drones[0].ship, again.drones[0].ship);
+    // It patrols on: within a few seconds it has moved along its route.
+    TickTimes(restored, 3 * 60);
+    const Game::WorldRecord later = restored.Capture();
+    Assert::IsTrue(Neuron::Length(later.drones[0].ship.flight.positionWorld - world.drones[0].ship.flight.positionWorld) > 1.0f);
+
+    // A drone kept while destroyed comes back on its countdown; a record with no drone to take it is dropped.
+    Game::WorldRecord wrecked = world;
+    wrecked.drones[0].ship.destroyed = true;
+    wrecked.drones[0].ship.respawnTicks = 5;
+    wrecked.drones.push_back(world.drones[0]);
+    Game::FlightServer waiting(1);
+    waiting.AddDrone(FAR_PATROL);
+    waiting.Restore(wrecked);
+    Assert::AreEqual(std::size_t{0}, waiting.ShipCount());
+    TickTimes(waiting, 4);
+    Assert::AreEqual(std::size_t{0}, waiting.ShipCount());
+    waiting.Tick();
+    Assert::AreEqual(std::size_t{1}, waiting.ShipCount());
+    Assert::AreEqual(std::size_t{1}, waiting.Capture().drones.size());
   }
 };
 

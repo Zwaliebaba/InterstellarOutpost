@@ -6,6 +6,7 @@
 #include "MiningTuning.h"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -268,7 +269,8 @@ public:
     Assert::IsTrue(Game::KindOf(Game::Encode(Game::WorldSnapshot{})) == Game::MessageKind::WorldSnapshot);
     Assert::IsFalse(Game::KindOf(std::vector<std::byte>{}).has_value());
     Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{0}}).has_value());
-    Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{3}}).has_value());
+    Assert::IsTrue(Game::KindOf(Game::Encode(Game::Hello{})) == Game::MessageKind::Hello);
+    Assert::IsFalse(Game::KindOf(std::vector<std::byte>{std::byte{4}}).has_value());
   }
 
   TEST_METHOD(AMessageOfTheWrongKindIsRejected)
@@ -302,6 +304,39 @@ public:
     leftOver.push_back(zero);
     Assert::IsFalse(Game::Decode(leftOver, command));
     Assert::IsTrue(Game::Decode(commandBytes(one, one, one), command)); // and the whole one is fine
+  }
+
+  TEST_METHOD(AHelloRoundTripsAndIsStrict)
+  {
+    std::array<std::byte, Game::PlayerId::SIZE_BYTES> idBytes{};
+    for (std::size_t index = 0; index < idBytes.size(); ++index)
+    {
+      idBytes[index] = static_cast<std::byte>(0xF0u + index);
+    }
+    const Game::Hello sent{0xA1B2C3D4u, Game::PlayerId::FromBytes(idBytes)};
+    const std::vector<std::byte> bytes = Game::Encode(sent);
+    Assert::AreEqual(std::size_t{1 + 4 + 16}, bytes.size()); // kind, version, id
+    Assert::IsTrue(Game::KindOf(bytes) == Game::MessageKind::Hello);
+    Game::Hello received;
+    Assert::IsTrue(Game::Decode(bytes, received));
+    Assert::AreEqual(sent.protocolVersion, received.protocolVersion);
+    Assert::IsTrue(sent.playerId == received.playerId);
+
+    // A nil id still decodes: refusing it is the server's business.
+    Assert::IsTrue(Game::Decode(Game::Encode(Game::Hello{}), received));
+    Assert::AreEqual(Game::FLIGHT_PROTOCOL_VERSION, received.protocolVersion);
+    Assert::IsTrue(received.playerId.IsNil());
+
+    Game::Hello untouched{7u, Game::PlayerId::FromBytes(idBytes)};
+    const std::vector<std::byte> shorter(bytes.begin(), bytes.end() - 1);
+    Assert::IsFalse(Game::Decode(shorter, untouched));
+    std::vector<std::byte> longer = bytes;
+    longer.push_back(std::byte{0});
+    Assert::IsFalse(Game::Decode(longer, untouched));
+    Assert::IsFalse(Game::Decode(Game::Encode(Game::ShipCommand{}), untouched));
+    Game::ShipCommand command;
+    Assert::IsFalse(Game::Decode(bytes, command));
+    Assert::AreEqual(7u, untouched.protocolVersion);
   }
 
   TEST_METHOD(AShotFliesStraightFromItsOrigin)

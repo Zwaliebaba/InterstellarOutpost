@@ -22,6 +22,9 @@
     <Filter Include="Interface">
       <UniqueIdentifier>{c5550376-e305-54c2-b7fb-421795989175}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Persistence">
+      <UniqueIdentifier>{1c124c4c-e133-56eb-9773-af5b932e5885}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mining">
       <UniqueIdentifier>{dcbba153-8dc6-5a36-814f-9a6cb8c52824}</UniqueIdentifier>
     </Filter>
@@ -49,6 +52,9 @@
     </ClCompile>
     <ClCompile Include="PresentationTests.cpp">
       <Filter>Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="ProfileTests.cpp">
+      <Filter>Persistence</Filter>
     </ClCompile>
     <ClCompile Include="RockViewTests.cpp">
       <Filter>Mining</Filter>

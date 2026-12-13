@@ -16,6 +16,9 @@
     <Filter Include="Combat">
       <UniqueIdentifier>{c08b41c5-2afe-5910-9eb0-4c203f6ec36a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Persistence">
+      <UniqueIdentifier>{1c124c4c-e133-56eb-9773-af5b932e5885}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mining">
       <UniqueIdentifier>{dcbba153-8dc6-5a36-814f-9a6cb8c52824}</UniqueIdentifier>
     </Filter>
@@ -35,6 +38,9 @@
     </ClInclude>
     <ClInclude Include="MiningTuning.h">
       <Filter>Mining</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerId.h">
+      <Filter>Persistence</Filter>
     </ClInclude>
     <ClInclude Include="RockBlocking.h">
       <Filter>Mining</Filter>
@@ -58,6 +64,9 @@
     </ClCompile>
     <ClCompile Include="FlightProtocol.cpp">
       <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerId.cpp">
+      <Filter>Persistence</Filter>
     </ClCompile>
     <ClCompile Include="RockBlocking.cpp">
       <Filter>Mining</Filter>

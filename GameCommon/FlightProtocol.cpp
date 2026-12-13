@@ -252,6 +252,15 @@ std::vector<std::byte> Encode(const ShipCommand& _command)
   return writer.TakeBytes();
 }
 
+std::vector<std::byte> Encode(const Hello& _hello)
+{
+  Neuron::ByteWriter writer;
+  writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::Hello));
+  writer.WriteUint32(_hello.protocolVersion);
+  _hello.playerId.Write(writer);
+  return writer.TakeBytes();
+}
+
 EncodedShip EncodeShip(const SensedShip& _ship)
 {
   Neuron::ByteWriter writer;
@@ -380,7 +389,7 @@ std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept
     return std::nullopt;
   }
   const auto kind = static_cast<std::uint8_t>(_message.front());
-  if (kind < static_cast<std::uint8_t>(MessageKind::ShipCommand) || kind > static_cast<std::uint8_t>(MessageKind::WorldSnapshot))
+  if (kind < static_cast<std::uint8_t>(MessageKind::ShipCommand) || kind > static_cast<std::uint8_t>(MessageKind::Hello))
   {
     return std::nullopt;
   }
@@ -398,6 +407,19 @@ bool Decode(std::span<const std::byte> _message, ShipCommand& _outCommand) noexc
     return false;
   }
   _outCommand = command;
+  return true;
+}
+
+bool Decode(std::span<const std::byte> _message, Hello& _outHello) noexcept
+{
+  Neuron::ByteReader reader(_message);
+  Hello hello;
+  if (!ReadKind(reader, MessageKind::Hello) || !reader.ReadUint32(hello.protocolVersion) || !PlayerId::Read(reader, hello.playerId) ||
+      !reader.IsComplete())
+  {
+    return false;
+  }
+  _outHello = hello;
   return true;
 }
 

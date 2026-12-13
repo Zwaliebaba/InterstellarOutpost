@@ -5,6 +5,7 @@
 #include "AsteroidBelt.h"
 #include "Direction.h"
 #include "IsoProjection.h"
+#include "PlayerId.h"
 #include "ShipFlight.h"
 
 #include <array>
@@ -16,6 +17,10 @@
 
 namespace Game
 {
+
+/// The protocol this build speaks, sent in Hello. A server closes a connection whose Hello names another, so a client and a
+/// server built from different records never misread each other. Raised by one whenever a record changes.
+inline constexpr std::uint32_t FLIGHT_PROTOCOL_VERSION = 1;
 
 /// A ship, or anything else the server simulates. Allocated in order and never reused while the server runs.
 using EntityId = std::uint32_t;
@@ -42,7 +47,16 @@ enum class ShipClass : std::uint8_t
 enum class MessageKind : std::uint8_t
 {
   ShipCommand = 1,
-  WorldSnapshot = 2
+  WorldSnapshot = 2,
+  Hello = 3
+};
+
+/// Client to server, the first message on a connection and only then: who the player is (Design/MVP-Mining.md §2). Until it
+/// arrives the server gives the connection no ship and sends it nothing.
+struct Hello
+{
+  std::uint32_t protocolVersion = FLIGHT_PROTOCOL_VERSION;
+  PlayerId playerId;
 };
 
 /// Client to server, once a tick: what the pilot is asking for. The server owns the ship and decides what happens.
@@ -188,6 +202,7 @@ struct WorldSnapshot
 void ApplyRockRecords(const WorldSnapshot& _snapshot, std::vector<Rock>& _rocks);
 
 [[nodiscard]] std::vector<std::byte> Encode(const ShipCommand& _command);
+[[nodiscard]] std::vector<std::byte> Encode(const Hello& _hello);
 [[nodiscard]] std::vector<std::byte> Encode(const WorldSnapshot& _snapshot);
 
 /// The bytes of one SensedShip as a snapshot carries it: id, faction, class, hull, shield, position, velocity, facing, thrusting.
@@ -206,6 +221,8 @@ using EncodedShip = std::array<std::byte, SENSED_SHIP_BYTES>;
 /// direction, input, class, reason, hit or rock size out of range, a percentage over 100, a rock's ore out of range or not
 /// matching its size, a short message or one with bytes left over.
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, ShipCommand& _outCommand) noexcept;
+/// Any version and any id decode: what they must be is the server's to check.
+[[nodiscard]] bool Decode(std::span<const std::byte> _message, Hello& _outHello) noexcept;
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, WorldSnapshot& _outSnapshot);
 
 } // namespace Game

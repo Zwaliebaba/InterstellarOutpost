@@ -103,8 +103,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ByteStreamTests.cpp" />
+    <ClCompile Include="ChecksumTests.cpp" />
     <ClCompile Include="CountingTransportTests.cpp" />
     <ClCompile Include="DelayedTransportTests.cpp" />
+    <ClCompile Include="DurableFileTests.cpp" />
     <ClCompile Include="IsoProjectionTests.cpp" />
     <ClCompile Include="JsonValueTests.cpp" />
     <ClCompile Include="LoopbackTransportTests.cpp" />

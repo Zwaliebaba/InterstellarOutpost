@@ -3,6 +3,7 @@
 
 #include "FlightClient.h"
 #include "IsoProjection.h"
+#include "PlayerId.h"
 #include "SimulatedPilot.h"
 #include "TickStatistics.h"
 #include "Transport.h"
@@ -20,8 +21,12 @@ namespace Game
 class SimulatedSession
 {
 public:
-  /// _pilotSeed and _areaWorld are the SimulatedPilot's.
+  /// _pilotSeed and _areaWorld are the SimulatedPilot's. Sends the Hello at once, with the player id SessionPlayerId(_pilotSeed).
   SimulatedSession(std::unique_ptr<Neuron::Transport> _transport, std::uint64_t _pilotSeed, const Neuron::WorldRect& _areaWorld);
+
+  /// The player id of the session seeded _pilotSeed: never nil, the same for the same seed, and different for different seeds
+  /// (it is 128 bits of SplitMix64 from the seed).
+  [[nodiscard]] static PlayerId SessionPlayerId(std::uint64_t _pilotSeed) noexcept;
 
   /// One client tick: decodes every snapshot that has arrived, then sends the pilot's command for the latest, or a neutral
   /// one before the first snapshot has come. Does nothing once the connection is closed.

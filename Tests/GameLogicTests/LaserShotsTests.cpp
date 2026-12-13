@@ -4,6 +4,7 @@
 #include "FlightTuning.h"
 #include "LaserShots.h"
 #include "MiningTuning.h"
+#include "PlayerId.h"
 #include "ShipFlight.h"
 
 #include <array>
@@ -18,8 +19,16 @@ namespace
 
 constexpr float SHOT_STEP_TILES = Game::LASER_SPEED_TILES_PER_SECOND * Game::TICK_SECONDS;
 
-constexpr Game::Combatant PLAYER{Game::PLAYER_FACTION, 1};
-constexpr Game::Combatant ALLY{Game::PLAYER_FACTION, 2};
+/// The id of test player _number: _number in its first byte, the rest zero.
+[[nodiscard]] constexpr Game::PlayerId Player(std::uint8_t _number)
+{
+  std::array<std::byte, Game::PlayerId::SIZE_BYTES> bytes{};
+  bytes[0] = static_cast<std::byte>(_number);
+  return Game::PlayerId::FromBytes(bytes);
+}
+
+constexpr Game::Combatant PLAYER{Game::PLAYER_FACTION, Player(1)};
+constexpr Game::Combatant ALLY{Game::PLAYER_FACTION, Player(2)};
 constexpr Game::Combatant DRONE{Game::ENEMY_FACTION, Game::NO_PLAYER};
 constexpr Game::EntityId SHOOTER_ID = 1;
 constexpr Neuron::Direction HEADING = Neuron::Direction::D11;

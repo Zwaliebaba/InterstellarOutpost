@@ -88,6 +88,7 @@
     <ClInclude Include="LaserArt.h" />
     <ClInclude Include="Minimap.h" />
     <ClInclude Include="PredictedShot.h" />
+    <ClInclude Include="Profile.h" />
     <ClInclude Include="RockView.h" />
     <ClInclude Include="ShipEffects.h" />
     <ClInclude Include="ShipEngineAnimation.h" />
@@ -110,6 +111,7 @@
     <ClCompile Include="LaserArt.cpp" />
     <ClCompile Include="Minimap.cpp" />
     <ClCompile Include="PredictedShot.cpp" />
+    <ClCompile Include="Profile.cpp" />
     <ClCompile Include="RockView.cpp" />
     <ClCompile Include="ShipEffects.cpp" />
     <ClCompile Include="ShipEngineAnimation.cpp" />

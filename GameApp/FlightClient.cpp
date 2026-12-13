@@ -5,6 +5,11 @@
 namespace Game
 {
 
+bool FlightClient::SendHello(const PlayerId& _playerId)
+{
+  return m_transport->Send(Encode(Hello{FLIGHT_PROTOCOL_VERSION, _playerId}));
+}
+
 bool FlightClient::SendCommand(const ShipCommand& _command)
 {
   ShipCommand command = _command;

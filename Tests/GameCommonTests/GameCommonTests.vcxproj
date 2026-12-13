@@ -105,6 +105,7 @@
     <ClCompile Include="AsteroidBeltTests.cpp" />
     <ClCompile Include="FlightProtocolTests.cpp" />
     <ClCompile Include="FlightTests.cpp" />
+    <ClCompile Include="PlayerIdTests.cpp" />
     <ClCompile Include="RockBlockingTests.cpp" />
     <ClCompile Include="SegmentSweepTests.cpp" />
     <ClCompile Include="StationFieldTests.cpp" />

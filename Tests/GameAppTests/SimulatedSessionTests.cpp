@@ -53,13 +53,17 @@ struct Rig
   return snapshot;
 }
 
-/// Every command the server end has received, oldest first.
+/// Every command the server end has received, oldest first. The session's Hello is not a command, and is passed over.
 [[nodiscard]] std::vector<Game::ShipCommand> Commands(Neuron::LoopbackTransport& _server)
 {
   std::vector<Game::ShipCommand> commands;
   std::vector<std::byte> message;
   while (_server.Receive(message))
   {
+    if (Game::KindOf(message) == Game::MessageKind::Hello)
+    {
+      continue;
+    }
     Game::ShipCommand command;
     Assert::IsTrue(Game::Decode(message, command));
     commands.push_back(command);
@@ -72,6 +76,26 @@ struct Rig
 TEST_CLASS(SimulatedSessionTests)
 {
 public:
+  TEST_METHOD(ItSaysHelloFirstWithAnIdFromItsSeed)
+  {
+    Rig rig;
+    std::vector<std::byte> message;
+    Assert::IsTrue(rig.server->Receive(message));
+    Game::Hello hello;
+    Assert::IsTrue(Game::Decode(message, hello));
+    Assert::AreEqual(Game::FLIGHT_PROTOCOL_VERSION, hello.protocolVersion);
+    Assert::IsTrue(hello.playerId == Game::SimulatedSession::SessionPlayerId(11));
+    Assert::IsFalse(rig.server->Receive(message)); // and nothing else until it ticks
+
+    // The same seed always gives the same id, another seed another, and none is nil.
+    Assert::IsTrue(Game::SimulatedSession::SessionPlayerId(11) == Game::SimulatedSession::SessionPlayerId(11));
+    for (std::uint64_t seed = 0; seed < 1000; ++seed)
+    {
+      Assert::IsFalse(Game::SimulatedSession::SessionPlayerId(seed).IsNil());
+      Assert::IsTrue(Game::SimulatedSession::SessionPlayerId(seed) != Game::SimulatedSession::SessionPlayerId(seed + 1));
+    }
+  }
+
   TEST_METHOD(BeforeTheFirstSnapshotItSendsNeutralCommandsInSequence)
   {
     Rig rig;
