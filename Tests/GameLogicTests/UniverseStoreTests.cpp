@@ -136,7 +136,7 @@ public:
     }
     Game::FileUniverseStore damagedStore(damaged);
     Assert::IsTrue(damagedStore.Load(bytes, error) == Game::UniverseLoadOutcome::Loaded);
-    Assert::AreEqual(std::size_t{11}, bytes.size());
+    Assert::AreEqual(std::size_t{14}, bytes.size());
     Game::UniverseRecord universe;
     Assert::IsFalse(Game::DecodeUniverse(bytes, universe, error));
 

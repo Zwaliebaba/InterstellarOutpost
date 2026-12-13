@@ -204,7 +204,7 @@ public:
     const std::vector<std::byte> file = Game::EncodeUniverse(FullUniverse());
     Assert::AreEqual(std::size_t{12 + 12 + (12 + 2 * 161) + (12 + 2 * 38) + (28 + 2 * 21) + 4}, file.size());
     Assert::IsTrue(file[file.size() - 4 - FULL_BELT_SECTION_BYTES] == std::byte{'B'});
-    Assert::IsTrue(file[0] == std::byte{'I'} && file[1] == std::byte{'O'} && file[2] == std::byte{'W'} && file[3] == std::byte{'D'});
+    Assert::IsTrue(file[0] == std::byte{'I'} && file[1] == std::byte{'O'} && file[2] == std::byte{'U'} && file[3] == std::byte{'D'});
     Assert::IsTrue(file[4] == std::byte{Game::UNIVERSE_FORMAT_VERSION});
     Assert::IsTrue(file[HEADER_BYTES] == std::byte{'T'});
     const std::vector<std::byte> empty = Game::EncodeUniverse(Game::UniverseRecord{});
