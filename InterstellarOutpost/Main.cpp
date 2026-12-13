@@ -477,10 +477,13 @@ int Run(HINSTANCE _instance)
     mouse.EndFrame();
 
     // Each tick in the order a remote server would see it: the command goes out and the client flies it at once, the
-    // server ticks, and whatever snapshots have arrived correct the client.
+    // server ticks, and whatever snapshots have arrived correct the client. Each command says where the last frame drew the
+    // other ships, so the server tests its shots against them there (ADR-033).
     for (int tick = clock.Advance(frameSeconds); tick > 0; --tick)
     {
-      if (client.SendCommand(Game::CommandFromKeys(SampleKeys(keyboard))))
+      Game::ShipCommand command = Game::CommandFromKeys(SampleKeys(keyboard));
+      command.viewTick = scene.ViewTick();
+      if (client.SendCommand(command))
       {
         scene.Tick(client.UnappliedCommands().back());
       }
@@ -504,16 +507,17 @@ int Run(HINSTANCE _instance)
       return finish("The connection to the server closed.");
     }
 #if defined(_DEBUG)
-    // While F9's diagnostics show: the server's hitboxes as this frame's ticks left them, which the client and the server share
-    // this process to read, and the own shots' counts beside F8's delay in the title.
+    // While F9's diagnostics show: the server's hitboxes, which the client and the server share this process to read, and the
+    // own shots' counts beside F8's delay in the title. The ships' hull boxes are where the server would test a shot fired from
+    // this frame against them: where the frame draws them, as far back as the server rewinds.
     Game::ShotDiagnostics& diagnostics = scene.Diagnostics();
     std::wstring title = TitleWithDelay(DEBUG_DELAYS_MS[delayIndex]);
     if (diagnostics.Shown())
     {
       Game::ServerHitboxes hitboxes;
-      for (const Game::ShotTarget& target : server.DebugShotTargets())
+      for (const Game::ShotHull& hull : server.DebugShotHulls(scene.ViewTickAt(clock.TickFraction())))
       {
-        hitboxes.shipsWorld.push_back(target.boundsWorld);
+        hitboxes.shipsWorld.push_back(hull.cornersWorld);
       }
       hitboxes.rocks = Game::RockCircles(server.Belt().Rocks(), server.CurrentTick());
       diagnostics.SetServerHitboxes(std::move(hitboxes));

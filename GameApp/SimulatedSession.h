@@ -29,7 +29,9 @@ public:
   [[nodiscard]] static PlayerId SessionPlayerId(std::uint64_t _pilotSeed) noexcept;
 
   /// One client tick: decodes every snapshot that has arrived, then sends the pilot's command for the latest, or a neutral
-  /// one before the first snapshot has come. Does nothing once the connection is closed.
+  /// one before the first snapshot has come. The command's view tick is the latest snapshot's tick less
+  /// INTERPOLATION_DELAY_TICKS, where a player's client would draw the other ships; 0 before the first. Does nothing once the
+  /// connection is closed.
   void Tick();
 
   /// Forgets the figures below, as at the end of a warm-up. The latest snapshot is kept: the pilot still flies by it.

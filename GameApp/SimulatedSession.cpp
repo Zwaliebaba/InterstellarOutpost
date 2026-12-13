@@ -2,6 +2,8 @@
 
 #include "SimulatedSession.h"
 
+#include "SnapshotTimeline.h"
+
 #include <array>
 #include <chrono>
 
@@ -78,7 +80,11 @@ void SimulatedSession::Tick()
     return; // a malformed snapshot closed it
   }
 
-  const ShipCommand command = m_haveSnapshot ? m_pilot.Next(m_latest) : ShipCommand{};
+  ShipCommand command = m_haveSnapshot ? m_pilot.Next(m_latest) : ShipCommand{};
+  // The pilot keeps no timeline and aims at the ships where the latest snapshot has them, but the server is told the view a
+  // player's client would have, as far behind it: so a measurement rewinds shots as players' shots are rewound (ADR-033).
+  const auto delayTicks = static_cast<std::uint32_t>(INTERPOLATION_DELAY_TICKS);
+  command.viewTick = m_haveSnapshot && m_latest.tick > delayTicks ? m_latest.tick - delayTicks : 0;
   static_cast<void>(m_client.SendCommand(command)); // a failure shows as IsConnected() turning false
 }
 

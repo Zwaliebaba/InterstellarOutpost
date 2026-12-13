@@ -50,6 +50,9 @@
     <ClCompile Include="OrderPilotTests.cpp">
       <Filter>Orders</Filter>
     </ClCompile>
+    <ClCompile Include="PoseHistoryTests.cpp">
+      <Filter>Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="SafeZonesTests.cpp">
       <Filter>Zones</Filter>
     </ClCompile>

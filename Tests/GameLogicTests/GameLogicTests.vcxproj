@@ -109,6 +109,7 @@
     <ClCompile Include="LaserShotsTests.cpp" />
     <ClCompile Include="MiningTests.cpp" />
     <ClCompile Include="OrderPilotTests.cpp" />
+    <ClCompile Include="PoseHistoryTests.cpp" />
     <ClCompile Include="SafeZonesTests.cpp" />
     <ClCompile Include="SensorRangeTests.cpp" />
     <ClCompile Include="SpatialGridTests.cpp" />

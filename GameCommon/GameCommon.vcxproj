@@ -82,6 +82,7 @@
     <ClInclude Include="CombatTuning.h" />
     <ClInclude Include="FlightProtocol.h" />
     <ClInclude Include="FlightTuning.h" />
+    <ClInclude Include="HullBox.h" />
     <ClInclude Include="MiningTuning.h" />
     <ClInclude Include="PlayerId.h" />
     <ClInclude Include="RockBlocking.h" />
@@ -93,6 +94,7 @@
   <ItemGroup>
     <ClCompile Include="AsteroidBelt.cpp" />
     <ClCompile Include="FlightProtocol.cpp" />
+    <ClCompile Include="HullBox.cpp" />
     <ClCompile Include="PlayerId.cpp" />
     <ClCompile Include="RockBlocking.cpp" />
     <ClCompile Include="SegmentSweep.cpp" />

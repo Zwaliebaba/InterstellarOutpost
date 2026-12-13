@@ -21,7 +21,7 @@ namespace Game
 
 /// The protocol this build speaks, sent in Hello. A server closes a connection whose Hello names another, so a client and a
 /// server built from different records never misread each other. Raised by one whenever a record changes.
-inline constexpr std::uint32_t FLIGHT_PROTOCOL_VERSION = 2;
+inline constexpr std::uint32_t FLIGHT_PROTOCOL_VERSION = 3;
 
 /// A ship, or anything else the server simulates. Allocated in order and never reused while the server runs.
 using EntityId = std::uint32_t;
@@ -70,7 +70,9 @@ struct ShipCommand
   std::uint32_t sequence = 0; // counted up by the client, one a tick; the server applies them in this order
   ThrottleInput throttle = ThrottleInput::Hold;
   TurnInput turn = TurnInput::None;
-  bool fire = false; // the trigger is held; the server decides when a shot actually leaves
+  bool fire = false;          // the trigger is held; the server decides when a shot actually leaves
+  std::uint32_t viewTick = 0; // the server tick the client drew the other ships at when it made this command, rounded; 0 before
+                              // its first snapshot. A shot it fires is tested against them there, within REWIND_MAX_TICKS (ADR-033)
 };
 
 /// What a player can order one of their Miners to do, as the wire carries it (Design/MVP-Mining.md §5): the server's MineOrder

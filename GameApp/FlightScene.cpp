@@ -6,6 +6,7 @@
 #include "FactionColors.h"
 #include "FlightTuning.h"
 #include "GlyphRasterizer.h"
+#include "HullBox.h"
 #include "LaserArt.h"
 #include "ShipEffects.h"
 #include "ShipFlight.h"
@@ -440,6 +441,7 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
 
   // Everything but the own ship and its shots, on the delayed clock.
   const double drawTick = m_timeline.DrawTick(fraction);
+  m_viewTick = ViewTickOf(drawTick);
   ReleaseEvents(drawTick);
   SyncOtherShips(drawTick);
 
@@ -646,15 +648,17 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
       continue;
     }
     const Neuron::WorldVector shotWorld = ShotPositionWorld(predicted.shot, ticksInFlight);
+    // It is gone where its last tick of flight enters the hull box of an enemy as drawn: the box the server strikes (ADR-033).
+    const Neuron::WorldVector lastWorld = ShotPositionWorld(predicted.shot, std::max(ticksInFlight - 1.0f, 0.0f));
     predicted.hidden =
-      predicted.hidden ||
-      std::ranges::any_of(m_others,
-                          [shotWorld](const OtherShip& _other)
-                          {
-                            return _other.ship.faction != PLAYER_FACTION &&
-                                   Neuron::Overlaps(ShipBoundsWorld(_other.ship.positionWorld, ShipHalfExtentTiles(_other.ship.shipClass)),
-                                                    EffectBoundsWorld(shotWorld));
-                          });
+      predicted.hidden || std::ranges::any_of(m_others,
+                                              [lastWorld, shotWorld](const OtherShip& _other)
+                                              {
+                                                return _other.ship.faction != PLAYER_FACTION &&
+                                                       FirstHullEntry(lastWorld, shotWorld, {_other.ship.positionWorld, _other.ship.facing},
+                                                                      ShipHullBox(_other.ship.shipClass))
+                                                         .has_value();
+                                              });
     if (!predicted.hidden)
     {
       addShot(predicted.shot, ticksInFlight, PREDICTED_SHOT_DRAW_IDS | (predicted.shot.shooterSequence & SHOT_DRAW_ID_MASK));

@@ -101,6 +101,12 @@ constexpr float SEPARATION_MARGIN_TILES = 1.0e-3f;
   return _routeWorld.size() > 1 ? FacingToward(_routeWorld[1] - _routeWorld[0], SHIP_START_FACING) : SHIP_START_FACING;
 }
 
+/// Where a ship in _flight stands and faces, for its hull box.
+[[nodiscard]] HullPose PoseOf(const ShipFlight& _flight) noexcept
+{
+  return {_flight.PositionWorld(), _flight.Facing()};
+}
+
 template <typename T> void Append(std::vector<T>& _to, const std::vector<T>& _from)
 {
   _to.insert(_to.end(), _from.begin(), _from.end());
@@ -177,13 +183,13 @@ void FlightServer::ArriveMiner(Pilot& _pilot, std::size_t _minerIndex)
 {
   const EntityId shipId = m_nextEntityId++;
   const Neuron::WorldVector dockWorld = MinerDockWorld(_minerIndex);
-  m_ships.push_back({shipId,
-                     {_pilot.faction, _pilot.playerId},
-                     ShipClass::Miner,
-                     ShipFlight(dockWorld, SHIP_START_FACING, ShipHalfExtentTiles(ShipClass::Miner)),
-                     FullDurability(ShipClass::Miner),
-                     0,
-                     LASER_COOLDOWN_TICKS});
+  PlaceShip({shipId,
+             {_pilot.faction, _pilot.playerId},
+             ShipClass::Miner,
+             ShipFlight(dockWorld, SHIP_START_FACING, ShipHalfExtentTiles(ShipClass::Miner)),
+             FullDurability(ShipClass::Miner),
+             0,
+             LASER_COOLDOWN_TICKS});
   _pilot.miners[_minerIndex].shipId = shipId;
   m_events.arrived.push_back({0, shipId, dockWorld});
 }
@@ -208,7 +214,7 @@ void FlightServer::ReturnMiner(Pilot& _pilot, std::size_t _minerIndex, const Min
             0,
             LASER_COOLDOWN_TICKS};
   ship.durability.Restore(_kept.ship.hull, _kept.ship.shield);
-  m_ships.push_back(ship);
+  PlaceShip(ship);
   miner.shipId = shipId;
   m_events.arrived.push_back({0, shipId, _kept.ship.flight.positionWorld});
 }
@@ -227,13 +233,13 @@ EntityId FlightServer::AddDrone(std::span<const Neuron::WorldVector> _patrolWorl
 EntityId FlightServer::ArriveFrigate(Pilot& _pilot)
 {
   const EntityId shipId = m_nextEntityId++;
-  m_ships.push_back({shipId,
-                     {_pilot.faction, _pilot.playerId},
-                     ShipClass::Frigate,
-                     ShipFlight(_pilot.arrivalWorld, SHIP_START_FACING, ShipHalfExtentTiles(ShipClass::Frigate)),
-                     FullDurability(ShipClass::Frigate),
-                     0,
-                     LASER_COOLDOWN_TICKS});
+  PlaceShip({shipId,
+             {_pilot.faction, _pilot.playerId},
+             ShipClass::Frigate,
+             ShipFlight(_pilot.arrivalWorld, SHIP_START_FACING, ShipHalfExtentTiles(ShipClass::Frigate)),
+             FullDurability(ShipClass::Frigate),
+             0,
+             LASER_COOLDOWN_TICKS});
   _pilot.shipId = shipId;
   m_events.arrived.push_back({0, shipId, _pilot.arrivalWorld});
   return shipId;
@@ -250,7 +256,7 @@ EntityId FlightServer::ReturnFrigate(Pilot& _pilot, const ShipRecord& _kept)
             0,
             LASER_COOLDOWN_TICKS};
   ship.durability.Restore(_kept.hull, _kept.shield);
-  m_ships.push_back(ship);
+  PlaceShip(ship);
   _pilot.shipId = shipId;
   m_events.arrived.push_back({0, shipId, _kept.flight.positionWorld});
   return shipId;
@@ -262,13 +268,13 @@ EntityId FlightServer::ArriveDrone(Drone& _drone)
   const EntityId shipId = m_nextEntityId++;
   const Neuron::WorldVector startWorld = _drone.patrolWorld.front();
   // It starts facing the second point, so it sets off on its patrol without first turning round.
-  m_ships.push_back({shipId,
-                     {ENEMY_FACTION, NO_PLAYER},
-                     ShipClass::Destroyer,
-                     ShipFlight(startWorld, RouteFacing(_drone.patrolWorld), ShipHalfExtentTiles(ShipClass::Destroyer)),
-                     FullDurability(ShipClass::Destroyer),
-                     0,
-                     DRONE_LASER_COOLDOWN_TICKS});
+  PlaceShip({shipId,
+             {ENEMY_FACTION, NO_PLAYER},
+             ShipClass::Destroyer,
+             ShipFlight(startWorld, RouteFacing(_drone.patrolWorld), ShipHalfExtentTiles(ShipClass::Destroyer)),
+             FullDurability(ShipClass::Destroyer),
+             0,
+             DRONE_LASER_COOLDOWN_TICKS});
   _drone.shipId = shipId;
   _drone.pilot.SetOrder(PatrolOrder{_drone.patrolWorld, 1});
   m_events.arrived.push_back({0, shipId, startWorld});
@@ -288,7 +294,7 @@ void FlightServer::Tick()
   // Shots already in flight move first, against the ships where they stand, so a shot fired this tick is seen where it
   // left the gun. A ship they destroy is gone before it can fly or fire.
   std::vector<ShotTarget> targets = ShotTargets();
-  m_shots.Step({m_obstaclesWorld, targets, m_zone, Rocks()});
+  m_shots.Step({m_obstaclesWorld, targets, m_zone, Rocks(), &m_poses, m_tick});
   std::vector<ShotEnded> ended = m_shots.Ended();
   StrikeShips(ended);
   Append(m_events.ended, ended);
@@ -296,6 +302,7 @@ void FlightServer::Tick()
 
   // Every ship's command is chosen from the sector as it stands now, and guns fire at ships where they stand now.
   targets = ShotTargets();
+  m_firingBounds.Forget();
   for (Pilot& pilot : m_pilots)
   {
     // One command a tick, in the order they were sent. With none waiting, the last one holds. A player with no ship still
@@ -307,7 +314,8 @@ void FlightServer::Tick()
     }
     if (pilot.shipId != 0)
     {
-      Fly(ShipWithId(pilot.shipId), pilot.command, targets);
+      // The player's shots meet the other ships where their client drew them; a drone's and a Miner's, where they stand.
+      Fly(ShipWithId(pilot.shipId), pilot.command, targets, RewindTicks(m_tick, pilot.command.viewTick));
     }
   }
 
@@ -347,7 +355,9 @@ void FlightServer::Tick()
   }
   RemoveDestroyed();
 
-  // From here to the end of the tick no ship moves, so what the sides reach is worked out once, if it is asked at all.
+  // From here to the end of the tick no ship moves, so what the sides reach is worked out once, if it is asked at all. Where
+  // they stand is what this tick's snapshot carries, and what a shot rewound to this tick meets.
+  RecordPoses();
   m_coverageStale = true;
   PassOn();
   PassOnBelt();
@@ -421,9 +431,38 @@ std::vector<ShotTarget> FlightServer::ShotTargets() const
   targets.reserve(m_ships.size());
   for (const Ship& ship : m_ships)
   {
-    targets.push_back({ship.id, Standing(ship), ship.flight.BoundsWorld()});
+    targets.push_back({ship.id, Standing(ship), ShipHullBox(ship.shipClass), PoseOf(ship.flight)});
   }
   return targets;
+}
+
+void FlightServer::PlaceShip(const Ship& _ship)
+{
+  m_ships.push_back(_ship);
+  m_poses.Appear(_ship.id, PoseOf(_ship.flight));
+}
+
+void FlightServer::RecordPoses()
+{
+  std::vector<ShipPose> poses;
+  poses.reserve(m_ships.size());
+  for (const Ship& ship : m_ships)
+  {
+    poses.push_back({ship.id, PoseOf(ship.flight)});
+  }
+  m_poses.Record(m_tick, poses);
+}
+
+std::vector<ShotHull> FlightServer::DebugShotHulls(std::uint32_t _frameTick) const
+{
+  std::vector<ShotHull> hulls;
+  hulls.reserve(m_ships.size());
+  for (const Ship& ship : m_ships)
+  {
+    const std::optional<HullPose> pose = m_poses.PoseAt(ship.id, _frameTick);
+    hulls.push_back({ship.id, HullCornersWorld(pose.value_or(PoseOf(ship.flight)), ShipHullBox(ship.shipClass))});
+  }
+  return hulls;
 }
 
 void FlightServer::StrikeShips(std::span<ShotEnded> _ended)
@@ -438,7 +477,7 @@ void FlightServer::StrikeShips(std::span<ShotEnded> _ended)
   }
 }
 
-void FlightServer::Fly(Ship& _ship, const ShipCommand& _command, std::span<const ShotTarget> _targets)
+void FlightServer::Fly(Ship& _ship, const ShipCommand& _command, std::span<const ShotTarget> _targets, int _rewindTicks)
 {
   _ship.flight.Step(_command.throttle, _command.turn, m_obstaclesWorld, Rocks());
 
@@ -452,7 +491,9 @@ void FlightServer::Fly(Ship& _ship, const ShipCommand& _command, std::span<const
   const std::size_t endedBefore = m_shots.Ended().size();
   // The shooter stands where it has just flown to, which _targets, taken before the tick's flying, may not show; the shot
   // is kept up to date as it flies (LaserShots::Step).
-  const std::uint32_t shotId = m_shots.Fire(shipWorld, heading, {m_obstaclesWorld, _targets, m_zone, Rocks()}, _ship.id, Standing(_ship));
+  const std::uint32_t shotId =
+    m_shots.Fire(shipWorld, heading, {m_obstaclesWorld, _targets, m_zone, Rocks(), &m_poses, m_tick, &m_firingBounds}, _ship.id,
+                 Standing(_ship), _rewindTicks);
   m_events.fired.push_back(
     {0, shotId, _ship.id, _command.sequence, shipWorld + Neuron::DirectionVector(heading) * LASER_MUZZLE_TILES, heading});
   // A station or a ship inside the muzzle ends the shot in the tick it was fired.
@@ -1295,6 +1336,13 @@ void FlightServer::Restore(const UniverseRecord& _universe)
     pilot.beltSent = false;
     pilot.beltEvents = {};
   }
+
+  // The frames kept were on the old clock: every ship's history starts again where it stands.
+  m_poses.Clear();
+  for (const Ship& ship : m_ships)
+  {
+    m_poses.Appear(ship.id, PoseOf(ship.flight));
+  }
 }
 
 void FlightServer::RestoreDrone(Drone& _drone, const ShipRecord& _kept)
@@ -1321,7 +1369,7 @@ void FlightServer::RestoreDrone(Drone& _drone, const ShipRecord& _kept)
             0,
             DRONE_LASER_COOLDOWN_TICKS};
   ship.durability.Restore(_kept.hull, _kept.shield);
-  m_ships.push_back(ship);
+  PlaceShip(ship);
   _drone.shipId = shipId;
   _drone.pilot.SetOrder(PatrolOrder{_drone.patrolWorld, NearestPatrolPoint(_drone.patrolWorld, _kept.flight.positionWorld)});
   m_events.arrived.push_back({0, shipId, _kept.flight.positionWorld});

@@ -24,6 +24,7 @@
 #include "StationField.h"
 #include "ViewLayout.h"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -80,6 +81,19 @@ public:
   /// where each sprite was drawn, and in what order, for the clicks of the next frame; draws a bracket round each selected
   /// Miner and the marker of the last order.
   void Render(Neuron::SpriteRenderer& _renderer, float _tickFraction, std::uint64_t _deltaMs);
+
+  /// The server tick the last frame drew the other ships at, for the commands made while it shows (ShipCommand::viewTick); 0
+  /// before the first frame drew them.
+  [[nodiscard]] std::uint32_t ViewTick() const noexcept
+  {
+    return m_viewTick;
+  }
+
+  /// The view tick of the frame Render will draw at _tickFraction, as the timeline stands now.
+  [[nodiscard]] std::uint32_t ViewTickAt(float _tickFraction) const noexcept
+  {
+    return ViewTickOf(m_timeline.DrawTick(std::clamp(_tickFraction, 0.0f, 1.0f)));
+  }
 
   /// A click of _button at _cursorWindowPixels, with Shift held or not, on what the last frame drew. The HUD has first claim on
   /// it; otherwise a left-click selects (Selection::Click) and a right-click orders the selected Miners onto the rock or the
@@ -208,6 +222,7 @@ private:
   Neuron::WorldVector m_lostWorld;
   std::vector<Neuron::WorldRect> m_obstaclesWorld; // the stations' footprints, which the own ship and its shots stop at
   std::uint32_t m_clientTick = 0;
+  std::uint32_t m_viewTick = 0; // ViewTickOf the last frame's draw tick
   SnapshotTimeline m_timeline;
   Neuron::SpriteAsset m_laserAsset;
   std::array<const Neuron::SpriteTag*, Neuron::DIRECTION_COUNT> m_shotFlyTags{}; // into m_laserAsset, by heading index

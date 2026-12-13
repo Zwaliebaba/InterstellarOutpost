@@ -90,13 +90,16 @@ public:
       {
         for (const bool fire : {false, true})
         {
-          const Game::ShipCommand sent{0xABCDEF01u, throttle, turn, fire};
-          Game::ShipCommand received{0u, Game::ThrottleInput::Lower, Game::TurnInput::Right, !fire};
-          Assert::IsTrue(Game::Decode(Game::Encode(sent), received));
+          const Game::ShipCommand sent{0xABCDEF01u, throttle, turn, fire, 0x12345678u};
+          Game::ShipCommand received{0u, Game::ThrottleInput::Lower, Game::TurnInput::Right, !fire, 0u};
+          const std::vector<std::byte> bytes = Game::Encode(sent);
+          Assert::AreEqual(std::size_t{1 + 4 + 1 + 1 + 1 + 4}, bytes.size()); // kind, sequence, throttle, turn, fire, view tick
+          Assert::IsTrue(Game::Decode(bytes, received));
           Assert::AreEqual(sent.sequence, received.sequence);
           Assert::IsTrue(received.throttle == sent.throttle);
           Assert::IsTrue(received.turn == sent.turn);
           Assert::AreEqual(sent.fire, received.fire);
+          Assert::AreEqual(sent.viewTick, received.viewTick);
         }
       }
     }
@@ -370,17 +373,24 @@ public:
     const std::byte zero{0};
     const std::byte one{1};
     const std::byte three{3};
-    // Every command is the kind, a four-byte sequence, throttle, turn and fire.
+    // Every command is the kind, a four-byte sequence, throttle, turn, fire and a four-byte view tick.
     const auto commandBytes = [](std::byte _throttle, std::byte _turn, std::byte _fire)
     {
       const std::byte commandKind{static_cast<std::uint8_t>(Game::MessageKind::ShipCommand)};
       const std::byte sequenceByte{0};
-      return std::vector<std::byte>{commandKind, sequenceByte, sequenceByte, sequenceByte, sequenceByte, _throttle, _turn, _fire};
+      const std::byte viewTickByte{0};
+      return std::vector<std::byte>{commandKind, sequenceByte, sequenceByte, sequenceByte, sequenceByte, _throttle,
+                                    _turn,       _fire,        viewTickByte, viewTickByte, viewTickByte, viewTickByte};
     };
     Assert::IsFalse(Game::Decode(std::vector<std::byte>{kind, zero, zero, zero, zero, zero, zero}, command)); // short
-    Assert::IsFalse(Game::Decode(commandBytes(three, zero, zero), command));                                  // no throttle 3
-    Assert::IsFalse(Game::Decode(commandBytes(zero, three, zero), command));                                  // no turn 3
-    Assert::IsFalse(Game::Decode(commandBytes(zero, zero, three), command));                                  // not a bool
+    std::vector<std::byte> shortViewTick = commandBytes(one, one, one);
+    shortViewTick.resize(shortViewTick.size() - 1);
+    Assert::IsFalse(Game::Decode(shortViewTick, command)); // cut short in its view tick
+    shortViewTick.resize(8);
+    Assert::IsFalse(Game::Decode(shortViewTick, command));                   // a version 2 command, which had none
+    Assert::IsFalse(Game::Decode(commandBytes(three, zero, zero), command)); // no throttle 3
+    Assert::IsFalse(Game::Decode(commandBytes(zero, three, zero), command)); // no turn 3
+    Assert::IsFalse(Game::Decode(commandBytes(zero, zero, three), command)); // not a bool
     std::vector<std::byte> leftOver = commandBytes(one, one, one);
     leftOver.push_back(zero);
     Assert::IsFalse(Game::Decode(leftOver, command));
