@@ -156,7 +156,7 @@ A bar's label and value stand on the line 4 below the bar's top. **The fill roun
 
 ## 7. Colours and art — *proposed*
 
-**Apollo only, and opaque.** The sample screen's panels are translucent glass. The opacity rule (`Design.md`, "Opacity") turned them into **opaque dark panels with a lit edge**. *2026-12-13: both rules are lifted (ADR-022); the panels stay opaque as built until they are redrawn.* fill `#10141f`, a top and left edge lit in `#4f8fba`, a bottom and right edge in shade `#253a5e`, rounded corners. The top bar is `#10141f` with a `#3c5e8b` and `#4f8fba` rule along its bottom edge and a `#151d28` line under it. Text is in the three lightest neutrals: `#ebede9` for values, `#c7cfcc` for labels, `#819796` for muted ones.
+**Apollo only, and opaque.** The sample screen's panels are translucent glass. The opacity rule (`Design.md`, "Opacity") turned them into **opaque dark panels with a lit edge**. *2026-12-13: both rules are lifted (ADR-025); the panels stay opaque as built until they are redrawn.* fill `#10141f`, a top and left edge lit in `#4f8fba`, a bottom and right edge in shade `#253a5e`, rounded corners. The top bar is `#10141f` with a `#3c5e8b` and `#4f8fba` rule along its bottom edge and a `#151d28` line under it. Text is in the three lightest neutrals: `#ebede9` for values, `#c7cfcc` for labels, `#819796` for muted ones.
 
 **Text is the one thing that is not opaque**: a glyph's edge is blended over the panel at its coverage. That blending happens on screen; nothing translucent is in the art.
 

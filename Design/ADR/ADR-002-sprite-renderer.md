@@ -31,7 +31,7 @@ R12 asks for the renderer's shape to be decided once and written down. The settl
 - **Shader Model 5.1 hardware.** Feature level 11_0 GPUs whose drivers lack SM 6.0 are refused at start-up rather than served by a second shader path.
 - **Hot-loading shaders.** A shader change is a rebuild (AGENTS.md §2).
 
-*Amended 2026-12-13 by [ADR-022](ADR-022-full-color-and-alpha.md): sprites now blend by straight alpha, back to front in the same CPU order, and the target's alpha blends so the frame stays opaque. Texels at alpha 0 are still discarded.*
+*Amended 2026-12-13 by [ADR-025](ADR-025-full-color-and-alpha.md): sprites now blend by straight alpha, back to front in the same CPU order, and the target's alpha blends so the frame stays opaque. Texels at alpha 0 are still discarded.*
 
 ## Left open
 

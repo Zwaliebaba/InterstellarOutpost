@@ -15,7 +15,7 @@ Everything already settled in [`Design.md`](Design.md) applies and is not repeat
 - the `Pivot_D<n>`, `Engine_D<n>` and `Gun_D<n>` slices;
 - the `Idle_D<n>` and `Engine_D<n>_Start|Loop|Stop` tags;
 - the `Footprint_<a>x<b>` slices;
-- the Apollo palette and full opacity (both lifted on 2026-12-13, ADR-022).
+- the Apollo palette and full opacity (both lifted on 2026-12-13, ADR-025).
 
 ---
 

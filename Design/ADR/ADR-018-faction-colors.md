@@ -32,7 +32,7 @@ So debris and damage are recoloured only where they use hull steps, and a recolo
 - **Per-pixel recolour regions beyond four steps.** A sprite recolours exactly the four source colours; a fifth recoloured colour needs a wider ramp and a new decision.
 - **A source colour used for something else.** The hull's four greys mean "faction" in every sprite drawn with a `rampIndex`; art that wants one of them as plain grey must not be drawn with a ramp.
 - **More than 8 replacement ramps** without growing the constant buffer.
-- **Translucent recolour.** Alpha passes through unchanged and is 0 or 1 by ADR-001. *2026-12-13, ADR-022: alpha can now be anything; it still passes through, and a translucent pixel recolours when its colour is exactly a hull step. The four steps are reserved for hulls.*
+- **Translucent recolour.** Alpha passes through unchanged and is 0 or 1 by ADR-001. *2026-12-13, ADR-025: alpha can now be anything; it still passes through, and a translucent pixel recolours when its colour is exactly a hull step. The four steps are reserved for hulls.*
 
 ## Left open
 
