@@ -620,8 +620,9 @@ public:
 
   TEST_METHOD(AShipArrivesAndComesBackWhereThePilotWasSent)
   {
-    constexpr Neuron::WorldVector ARRIVAL_WORLD{24.0f, 26.0f};
-    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    // Not the default start, and beside the drones' patrol so one attacks at once.
+    constexpr Neuron::WorldVector ARRIVAL_WORLD{Game::SHIP_START_WORLD.x - 3.0f, Game::SHIP_START_WORLD.y + 1.0f};
+    Game::FlightServer server(1, Game::ZoneKind::PvP, NoSafeZones()); // a snapshot every tick, so each tick can be checked
     const TestPilot pilot(server, ARRIVAL_WORLD);
     server.Tick();
     const Game::WorldSnapshot first = pilot.Latest();
