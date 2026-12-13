@@ -77,12 +77,13 @@ FlightServer::FlightServer(int _snapshotIntervalTicks, ZoneKind _zone, SafeZones
   }
 }
 
-Neuron::ConnectionId FlightServer::Connect(std::unique_ptr<Neuron::Transport> _transport)
+Neuron::ConnectionId FlightServer::Connect(std::unique_ptr<Neuron::Transport> _transport, Neuron::WorldVector _arrivalWorld)
 {
   const Neuron::ConnectionId connection = m_connections.Add(std::move(_transport));
   Pilot pilot;
   pilot.connection = connection;
   pilot.playerId = m_nextPlayerId++;
+  pilot.arrivalWorld = _arrivalWorld;
   ArriveFrigate(pilot);
   m_pilots.push_back(std::move(pilot));
   return connection;
@@ -105,12 +106,12 @@ EntityId FlightServer::ArriveFrigate(Pilot& _pilot)
   m_ships.push_back({shipId,
                      {PLAYER_FACTION, _pilot.playerId},
                      ShipClass::Frigate,
-                     ShipFlight(SHIP_START_WORLD, SHIP_START_FACING, ShipHalfExtentTiles(ShipClass::Frigate)),
+                     ShipFlight(_pilot.arrivalWorld, SHIP_START_FACING, ShipHalfExtentTiles(ShipClass::Frigate)),
                      FullDurability(ShipClass::Frigate),
                      0,
                      LASER_COOLDOWN_TICKS});
   _pilot.shipId = shipId;
-  m_events.arrived.push_back({0, shipId, SHIP_START_WORLD});
+  m_events.arrived.push_back({0, shipId, _pilot.arrivalWorld});
   return shipId;
 }
 

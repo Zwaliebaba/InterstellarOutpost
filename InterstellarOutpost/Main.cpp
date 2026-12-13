@@ -13,14 +13,22 @@
 #include "GraphicsDevice.h"
 #include "Keyboard.h"
 #include "LoopbackTransport.h"
+#include "MeasureRun.h"
 #include "SpriteRenderer.h"
 #include "SwapChain.h"
 #include "TickClock.h"
 #include "ViewZoom.h"
 #include "Window.h"
 
+#include <shellapi.h>
+
 #include <array>
+#include <cstdio>
+#include <iostream>
 #include <memory>
+#include <span>
+#include <string_view>
+#include <vector>
 
 namespace
 {
@@ -70,6 +78,62 @@ std::filesystem::path SpritesFolder()
     modulePath.resize(modulePath.size() * 2);
   }
   return std::filesystem::path(modulePath).parent_path().parent_path() / L"Sprites";
+}
+
+/// The full path of this executable.
+std::filesystem::path ExecutablePath()
+{
+  std::wstring modulePath(MAX_PATH, L'\0');
+  for (;;)
+  {
+    const DWORD length = GetModuleFileNameW(nullptr, modulePath.data(), static_cast<DWORD>(modulePath.size()));
+    if (length < modulePath.size())
+    {
+      modulePath.resize(length);
+      break;
+    }
+    modulePath.resize(modulePath.size() * 2);
+  }
+  return modulePath;
+}
+
+/// Runs the headless measurement (ADR-016) if the command line asks for it, and says whether it did. A measurement opens no
+/// window and creates no graphics device, so this runs before either. Standard output goes to the console that started the
+/// executable, or to a new one when there is none; _outExitCode is the run's.
+bool RunMeasureFromCommandLine(int& _outExitCode)
+{
+  int argumentCount = 0;
+  wchar_t** argumentValues = CommandLineToArgvW(GetCommandLineW(), &argumentCount);
+  if (argumentValues == nullptr || argumentCount < 1)
+  {
+    return false;
+  }
+  // The arguments after the program name. The views are into argumentValues, which lives until the end of the run.
+  const std::vector<std::wstring_view> arguments(argumentValues + 1, argumentValues + argumentCount);
+  const bool measuring = std::ranges::find(arguments, std::wstring_view(L"--measure")) != arguments.end();
+  if (measuring)
+  {
+    if (!AttachConsole(ATTACH_PARENT_PROCESS))
+    {
+      AllocConsole();
+    }
+    std::FILE* console = nullptr;
+    freopen_s(&console, "CONOUT$", "w", stdout);
+    const std::optional<Game::MeasureOptions> options = Game::ParseMeasureArguments(arguments);
+    if (!options.has_value())
+    {
+      std::cout << Game::MEASURE_USAGE << "\n";
+      std::cout.flush();
+      _outExitCode = 64;
+    }
+    else
+    {
+      _outExitCode = Game::RunMeasurement(*options, std::cout, ExecutablePath().parent_path() / L"measure.csv");
+      std::cout.flush();
+    }
+  }
+  LocalFree(argumentValues);
+  return measuring;
 }
 
 Game::FlightKeys SampleKeys(const Neuron::Keyboard& _keyboard) noexcept
@@ -256,6 +320,11 @@ int Run(HINSTANCE _instance)
 // NOLINTNEXTLINE(readability-identifier-naming)
 int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int)
 {
+  int measureExitCode = 0;
+  if (RunMeasureFromCommandLine(measureExitCode))
+  {
+    return measureExitCode;
+  }
   // Drawing at the display's native resolution needs real pixels: without this, Windows would stretch the image on a
   // scaled display.
   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);

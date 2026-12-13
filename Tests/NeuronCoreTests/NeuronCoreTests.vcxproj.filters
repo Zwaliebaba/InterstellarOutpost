@@ -26,6 +26,9 @@
     <ClCompile Include="ByteStreamTests.cpp">
       <Filter>Serialization</Filter>
     </ClCompile>
+    <ClCompile Include="CountingTransportTests.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
     <ClCompile Include="DelayedTransportTests.cpp">
       <Filter>Network</Filter>
     </ClCompile>
@@ -39,6 +42,9 @@
       <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="TickClockTests.cpp">
+      <Filter>Time</Filter>
+    </ClCompile>
+    <ClCompile Include="TickStatisticsTests.cpp">
       <Filter>Time</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">

@@ -1,6 +1,10 @@
 # MVP 3 — One sector, many pilots, over QUIC
 
+<<<<<<< /tmp/claude-0/s/979539592245/scratchpad/ours.md
 **Status: drafted 2026-12-13 from the owner's answers (§0). Step 4, the safe zone (§4), is built: [ADR-017](ADR/ADR-017-safe-zone.md). The build is planned in five steps (§8), each merged on its own.**
+=======
+**Status: drafted 2026-12-13 from the owner's answers (§0). The build is planned in five steps (§8), each merged on its own.**
+>>>>>>> /tmp/claude-0/s/979539592245/scratchpad/t1.md
 
 The third playable build. MVP 2 made the sector a shared sky, but it was tested only with one pilot over an in-memory link. This slice puts load and a real network stack under that sky. **The server still runs inside the executable and the owner plays with one client.** But the client reaches the server through **MsQuic on localhost**, and a separate headless run fills the sector with **simulated players**, so what one server can carry is **measured** rather than assumed. The play build gains the two settled rules that a crowd needs: **a safe zone round the Starbase with open PvP everywhere else**, and **factions drawn in their own colours**.
 
@@ -53,18 +57,18 @@ The markers are those of [`MVP-Flight.md`](MVP-Flight.md): **settled** parts car
 
 ---
 
-## 2. Simulated sessions and the measurement run — *proposed*
+## 2. Simulated sessions and the measurement run — *built; [ADR-016](ADR/ADR-016-measurement-run.md)*
 
 **A simulated session is a client with no window.** It connects through the same `Transport` a player's client uses. It sends one `ShipCommand` a tick, with the sequence counted up, and receives and **decodes** every snapshot, so a malformed one fails the run. The decode is client cost, not server cost: the session times it separately and does not add it to the server's figure.
 
 Each session flies with a `SimulatedPilot` (`GameApp`), driven by a seeded PRNG. It holds a throttle for a random 1–4 s and turns toward a random point inside its area. It fires whenever another ship lies within half a facing step of its nose. That gives the server the load a real fight gives it: shots, hits, rams, destruction and respawn. The sessions have no prediction and do no drawing.
 
-**Two layouts are measured.** Each fixes where the sessions arrive and the area they stay in:
+**Two layouts are measured.** Each fixes where the sessions arrive and the area they stay in. Both lie west of the station field and clear of the safe zone §4 adds, and a session arrives at a point drawn from a fixed seed inside its layout's area:
 
 | Layout | Area | What it stands for |
 |---|---|---|
-| **Clustered** | A 32 × 32 tile square round the field's centre, all inside the faction's shared sensor range | **One fight with everyone in it.** Every session senses every other, which is the worst case for the snapshot and for sensors. |
-| **Spread** | A 256 × 256 tile square: at N = 250, about 7 sessions to a sensor circle | **A busy sector.** Pilots are spread out, and most of them sense only their neighbours. |
+| **Clustered** | A 32 × 32 tile square centred at world (-30, 24), west of the station field | **One fight with everyone in it.** Every session senses every other, which is the worst case for the snapshot and for sensors. |
+| **Spread** | A 256 × 256 tile square centred at (-160, 24), also west of the field: at N = 250, about 7 sessions to a sensor circle | **A busy sector.** Pilots are spread out, and fights are local. Every session still senses every other: allies are observers (ADR-010), so a ship of the faction is always within range of itself. ADR-016 records what that means for the figures. |
 
 The sessions arrive outside the safe zone, so PvP applies, and they all belong to the player's faction (Navy). Shared sensors are this slice's alliance rule (ADR-010), and one faction makes every session an observer for every other. That is the worst case, so a ceiling measured that way holds for any split into factions.
 
@@ -72,7 +76,7 @@ The sessions arrive outside the safe zone, so PvP applies, and they all belong t
 
 | Figure | How |
 |---|---|
-| Server tick, median and 99th percentile, µs | `QueryPerformanceCounter` round each `FlightServer::Tick()` |
+| Server tick, median and 99th percentile, µs | `std::chrono::steady_clock` (the performance counter under MSVC) round each `FlightServer::Tick()` |
 | Snapshot bytes per session per second | Bytes passed to `Transport::Send` by the server, divided by sessions and simulated seconds |
 | Ships sensed per snapshot, mean | Counted in the decoded snapshots |
 | Client decode per snapshot, median µs | Timed in the sessions, reported apart from the server |

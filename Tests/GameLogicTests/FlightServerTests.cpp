@@ -28,10 +28,10 @@ struct TestPilot
   std::unique_ptr<Neuron::LoopbackTransport> transport;
   std::uint32_t lastSequence = 0;
 
-  explicit TestPilot(Game::FlightServer& _server)
+  explicit TestPilot(Game::FlightServer& _server, Neuron::WorldVector _arrivalWorld = Game::SHIP_START_WORLD)
   {
     Neuron::LoopbackTransport::Pair pair = Neuron::LoopbackTransport::CreatePair();
-    _server.Connect(std::move(pair.server));
+    _server.Connect(std::move(pair.server), _arrivalWorld);
     transport = std::move(pair.client);
   }
 
@@ -616,6 +616,33 @@ public:
     Assert::IsNotNull(own);
     Assert::AreEqual(std::uint8_t{100}, own->hullPercent);
     Assert::AreEqual(std::uint8_t{100}, own->shieldPercent);
+  }
+
+  TEST_METHOD(AShipArrivesAndComesBackWhereThePilotWasSent)
+  {
+    constexpr Neuron::WorldVector ARRIVAL_WORLD{24.0f, 26.0f};
+    Game::FlightServer server(1); // a snapshot every tick, so each tick can be checked
+    const TestPilot pilot(server, ARRIVAL_WORLD);
+    server.Tick();
+    const Game::WorldSnapshot first = pilot.Latest();
+    Assert::AreEqual(ARRIVAL_WORLD.x, first.ownShip.positionWorld.x);
+    Assert::AreEqual(ARRIVAL_WORLD.y, first.ownShip.positionWorld.y);
+    Assert::AreEqual(std::size_t{1}, first.arrived.size());
+    Assert::AreEqual(ARRIVAL_WORLD.x, first.arrived[0].positionWorld.x);
+    Assert::AreEqual(ARRIVAL_WORLD.y, first.arrived[0].positionWorld.y);
+    server.AddDrone(NEAR_PATROL);
+
+    std::vector<Game::WorldSnapshot> snapshots =
+      TickUntil(server, pilot, 20 * 60, [](const Game::WorldSnapshot& _snapshot) { return _snapshot.ownShipId == 0; });
+    snapshots =
+      TickUntil(server, pilot, Game::RESPAWN_TICKS + 1, [](const Game::WorldSnapshot& _snapshot) { return _snapshot.ownShipId != 0; });
+    const Game::WorldSnapshot& back = snapshots.back();
+    Assert::IsTrue(back.ownShipId > first.ownShipId);
+    Assert::AreEqual(ARRIVAL_WORLD.x, back.ownShip.positionWorld.x);
+    Assert::AreEqual(ARRIVAL_WORLD.y, back.ownShip.positionWorld.y);
+    Assert::AreEqual(std::size_t{1}, back.arrived.size());
+    Assert::AreEqual(ARRIVAL_WORLD.x, back.arrived[0].positionWorld.x);
+    Assert::AreEqual(ARRIVAL_WORLD.y, back.arrived[0].positionWorld.y);
   }
 
   TEST_METHOD(AlliesInPvEPassThroughEachOther)

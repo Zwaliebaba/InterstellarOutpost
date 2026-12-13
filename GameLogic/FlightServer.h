@@ -11,6 +11,7 @@
 #include "OrderPilot.h"
 #include "SafeZones.h"
 #include "ShipFlight.h"
+#include "StationField.h"
 #include "Transport.h"
 
 #include <cstddef>
@@ -34,8 +35,9 @@ public:
   explicit FlightServer(int _snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS, ZoneKind _zone = ZoneKind::PvP,
                         SafeZones _safeZones = MvpSafeZones());
 
-  /// A new player: a Frigate arriving at the start of the field, flown from this connection.
-  Neuron::ConnectionId Connect(std::unique_ptr<Neuron::Transport> _transport);
+  /// A new player: a Frigate arriving at _arrivalWorld, flown from this connection. The player comes back there after the
+  /// ship is destroyed.
+  Neuron::ConnectionId Connect(std::unique_ptr<Neuron::Transport> _transport, Neuron::WorldVector _arrivalWorld = SHIP_START_WORLD);
 
   /// A new drone: an enemy Destroyer at the first point of _patrolWorld, which it patrols round and round. It attacks the
   /// nearest player within DRONE_AGGRO_TILES and returns to its patrol when that player is DRONE_LEASH_TILES from the route.
@@ -92,13 +94,14 @@ private:
   {
     Neuron::ConnectionId connection;
     PlayerId playerId = NO_PLAYER;
-    EntityId shipId = 0;                     // 0 while destroyed and waiting to come back
-    Neuron::WorldVector lostWorld;           // where the ship was destroyed: the player's sensors watch from here meanwhile
-    std::uint32_t returnTick = 0;            // while destroyed, the tick the ship comes back on
-    std::vector<ShipCommand> queuedCommands; // arrived and not yet applied, oldest first, at most COMMAND_QUEUE_LIMIT
-    ShipCommand command;                     // the one applied last, repeated while the queue is empty
-    std::vector<EntityId> sensed;            // the ships in the last snapshot, for the sensors' hysteresis
-    SectorEvents events;                     // what this player's side sensed since the last snapshot
+    Neuron::WorldVector arrivalWorld = SHIP_START_WORLD; // where the ship arrives, and comes back after destruction
+    EntityId shipId = 0;                                 // 0 while destroyed and waiting to come back
+    Neuron::WorldVector lostWorld;                       // where the ship was destroyed: the player's sensors watch from here meanwhile
+    std::uint32_t returnTick = 0;                        // while destroyed, the tick the ship comes back on
+    std::vector<ShipCommand> queuedCommands;             // arrived and not yet applied, oldest first, at most COMMAND_QUEUE_LIMIT
+    ShipCommand command;                                 // the one applied last, repeated while the queue is empty
+    std::vector<EntityId> sensed;                        // the ships in the last snapshot, for the sensors' hysteresis
+    SectorEvents events;                                 // what this player's side sensed since the last snapshot
   };
 
   void ReadCommands();

@@ -78,12 +78,14 @@
   <ItemGroup>
     <ClInclude Include="ByteReader.h" />
     <ClInclude Include="ByteWriter.h" />
+    <ClInclude Include="CountingTransport.h" />
     <ClInclude Include="DelayedTransport.h" />
     <ClInclude Include="Direction.h" />
     <ClInclude Include="IsoProjection.h" />
     <ClInclude Include="JsonValue.h" />
     <ClInclude Include="LoopbackTransport.h" />
     <ClInclude Include="TickClock.h" />
+    <ClInclude Include="TickStatistics.h" />
     <ClInclude Include="Transport.h" />
     <ClInclude Include="WindowsHeaders.h" />
     <ClInclude Include="pch.h" />
@@ -91,11 +93,13 @@
   <ItemGroup>
     <ClCompile Include="ByteReader.cpp" />
     <ClCompile Include="ByteWriter.cpp" />
+    <ClCompile Include="CountingTransport.cpp" />
     <ClCompile Include="DelayedTransport.cpp" />
     <ClCompile Include="Direction.cpp" />
     <ClCompile Include="JsonValue.cpp" />
     <ClCompile Include="LoopbackTransport.cpp" />
     <ClCompile Include="TickClock.cpp" />
+    <ClCompile Include="TickStatistics.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>

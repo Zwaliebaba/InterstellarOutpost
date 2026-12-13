@@ -7,8 +7,14 @@
     <Filter Include="Application">
       <UniqueIdentifier>{6721a577-da14-57f2-85fd-65022f0f9bae}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Measurement">
+      <UniqueIdentifier>{98fcfb64-d508-5219-a1f0-bf46c2fa0c13}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="MeasureRun.h">
+      <Filter>Measurement</Filter>
+    </ClInclude>
     <ClInclude Include="pch.h">
       <Filter>Build</Filter>
     </ClInclude>
@@ -16,6 +22,9 @@
   <ItemGroup>
     <ClCompile Include="Main.cpp">
       <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="MeasureRun.cpp">
+      <Filter>Measurement</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>Build</Filter>

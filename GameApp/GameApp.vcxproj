@@ -89,6 +89,8 @@
     <ClInclude Include="ShipEffects.h" />
     <ClInclude Include="ShipEngineAnimation.h" />
     <ClInclude Include="ShipPrediction.h" />
+    <ClInclude Include="SimulatedPilot.h" />
+    <ClInclude Include="SimulatedSession.h" />
     <ClInclude Include="SnapshotTimeline.h" />
     <ClInclude Include="Starfield.h" />
     <ClInclude Include="ViewZoom.h" />
@@ -106,6 +108,8 @@
     <ClCompile Include="ShipEffects.cpp" />
     <ClCompile Include="ShipEngineAnimation.cpp" />
     <ClCompile Include="ShipPrediction.cpp" />
+    <ClCompile Include="SimulatedPilot.cpp" />
+    <ClCompile Include="SimulatedSession.cpp" />
     <ClCompile Include="SnapshotTimeline.cpp" />
     <ClCompile Include="Starfield.cpp" />
     <ClCompile Include="ViewZoom.cpp" />

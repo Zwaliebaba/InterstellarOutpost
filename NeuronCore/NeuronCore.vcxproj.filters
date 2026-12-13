@@ -27,6 +27,9 @@
     <ClInclude Include="ByteWriter.h">
       <Filter>Serialization</Filter>
     </ClInclude>
+    <ClInclude Include="CountingTransport.h">
+      <Filter>Network</Filter>
+    </ClInclude>
     <ClInclude Include="DelayedTransport.h">
       <Filter>Network</Filter>
     </ClInclude>
@@ -43,6 +46,9 @@
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="TickClock.h">
+      <Filter>Time</Filter>
+    </ClInclude>
+    <ClInclude Include="TickStatistics.h">
       <Filter>Time</Filter>
     </ClInclude>
     <ClInclude Include="Transport.h">
@@ -62,6 +68,9 @@
     <ClCompile Include="ByteWriter.cpp">
       <Filter>Serialization</Filter>
     </ClCompile>
+    <ClCompile Include="CountingTransport.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
     <ClCompile Include="DelayedTransport.cpp">
       <Filter>Network</Filter>
     </ClCompile>
@@ -75,6 +84,9 @@
       <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="TickClock.cpp">
+      <Filter>Time</Filter>
+    </ClCompile>
+    <ClCompile Include="TickStatistics.cpp">
       <Filter>Time</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">
