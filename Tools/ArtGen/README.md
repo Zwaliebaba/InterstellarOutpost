@@ -34,12 +34,15 @@ For every pixel, the renderer casts the isometric ray (screen x = X − Y, scree
 It shades the nearest hit by its surface normal into five-step Apollo ramps: underside, shade side, lit side, top
 and highlight.
 
-- **Ships** (Battleship, Carrier, Colonyship, Cruiser, Destroyer, Tanker, Freighter, Miner, Probe, Fighter) are in
+- **Ships** (Frigate, Electronic Warfare, Battleship, Carrier, Colonyship, Cruiser, Destroyer, Tanker, Freighter,
+  Miner, Probe, Fighter) are in
   ship coordinates: `f` forward, `r` right, `z` up, in world units, 16 to a tile. The renderer draws them at the 16
   facings (`Neuron::DirectionVector`) and writes:
   - the `Idle_D<n>` and `Engine_D<n>_Start`/`_Loop`/`_Stop` tags
   - the `Pivot`, `Engine` and `Gun` slices
   - the engine plume, hidden wherever the hull is nearer the viewer
+  A model may set `stripeHalf` (how wide the orange stripe runs, default 1.1) and `glowCone` (a plume that tapers
+  from a wide nozzle, as the Frigate's and the Electronic Warfare ship's do).
 - **Stations** (Radar, Greenhouse, Habitat, Module) have `mode = "station"`. They are in world coordinates from the
   footprint's top corner, and render one view, or a few frames when animated. `Deck.lua` then puts them on a deck.
 
@@ -60,7 +63,6 @@ To change a ship, edit its model and run `Generate.py ships`. Lengths follow the
 | `Deck.lua` | Puts a station on a lit deck the size of its footprint. |
 | `Accents.lua` | Amber windows and red beacon masts, per station. |
 | `Orbitals.lua` | Conversion: the orbitals' amber bands, lights and beacons, and the Aerostat out of its sky. |
-| `Restyle.lua` | Conversion: a hand-drawn ship to the grey-white hull, the orange stripe and the longer plume. |
 | `FactionRamps.lua` | The faction ramp preview, `Design/Reference/Faction-Ramps.png`. It is not a recipe. Its picture shows the Battleship as it was before the size ladder. |
 | `ShipSheet.lua` | A contact sheet of ships at chosen facings, for looking. |
 
@@ -72,6 +74,5 @@ revision just before each conversion, so a rerun never stacks on its own output:
 | `8c3ee13e~1` | Four structures |
 | `2dc2eb25~1` | Seven more stations put on decks |
 | `7ab072c8~1` | The remaining orbitals |
-| `7053b842~1` | The Frigate and the Electronic Warfare ship |
 
 Never run them on the files in `Art/`.

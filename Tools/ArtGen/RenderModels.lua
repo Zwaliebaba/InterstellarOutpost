@@ -232,7 +232,7 @@ local function render(F, parts)
       if p.stripeTop and top then
         local e, g = model.engine[1], model.gun[1]
         local s = (bp[1] - e) / (g - e)
-        if s >= 0.3 and s <= 0.75 and (p[5] - p[4] < 3 or math.abs(bp[2]) < 1.1) then rampName = "stripe" end
+        if s >= 0.3 and s <= 0.75 and (p[5] - p[4] < 3 or math.abs(bp[2]) < (model.stripeHalf or 1.1)) then rampName = "stripe" end
       end
       if p.cargo then
         if not top and math.floor(bp[1]) % 3 == 0 then idx = math.max(1, idx - 1) end
@@ -278,6 +278,39 @@ local function glow(F, depth, len, flick)
   local img = Image(W, H, ColorMode.RGB)
   if len <= 0 then return img end
   local e = model.engine
+  if model.glowCone then
+    -- A cone: widest at the nozzle, tapering to the tail, spread across the plume's own direction on screen, with a
+    -- hot core and cooler edges. Drawn far end first so nearer, brighter samples win.
+    local sc = model.scale or 1
+    local X0, Y0, Z0 = toWorld(F, e[1] * sc, e[2] * sc, e[3] * sc)
+    local X1, Y1, Z1 = toWorld(F, (e[1] - 1) * sc, e[2] * sc, e[3] * sc)
+    local ax, ay = project(X0, Y0, Z0)
+    local bx, by = project(X1, Y1, Z1)
+    local ux, uy = bx - ax, by - ay
+    local ul = math.sqrt(ux * ux + uy * uy)
+    local px, py = -uy / ul, ux / ul
+    for k = len * 4, 0, -1 do
+      local d = k / 4
+      local X, Y, Z = toWorld(F, (e[1] - d / sc) * sc, e[2] * sc, e[3] * sc)
+      local sx, sy = project(X, Y, Z)
+      local half = model.glowWidth / 2 * (1 - d / (len + 1)) ^ 0.7
+      local base = d * #GLOW / (len + 1) + ((flick and ((k + flick) % 5 == 0)) and 0.6 or 0)
+      for j = -half, half + 0.01, 0.5 do
+        local x, y = math.floor(sx + px * j + 0.5), math.floor(sy + py * j + 0.5)
+        local s = math.min(#GLOW, 1 + math.floor(base + math.abs(j) * 1.1))
+        if x >= 0 and x < W and y >= 0 and y < H then
+          local key = y * W + x
+          if not depth[key] or Z > depth[key] then
+            local cur = img:getPixel(x, y)
+            local keep = true
+            for i, c in ipairs(GLOW) do if cur == c and i <= s then keep = false end end
+            if keep then img:drawPixel(x, y, GLOW[s]) end
+          end
+        end
+      end
+    end
+    return img
+  end
   for _, off in ipairs(model.glowOffsets) do
     for k = len * 2, 0, -1 do
       local d = k / 2

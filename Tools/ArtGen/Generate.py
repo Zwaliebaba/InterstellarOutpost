@@ -81,6 +81,8 @@ class Recipe:
 # ── Generators ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 SHIPS = {
+  "Frigate": "Spaceships/Spaceship-Frigate.aseprite",
+  "ElectronicWarfare": "Spaceships/Spaceship-ElectronicWarfare.aseprite",
   "Battleship": "Spaceships/Spaceship-Battleship.aseprite",
   "Carrier": "Spaceships/Spaceship-Carrier.aseprite",
   "Colonyship": "Spaceships/Spaceship-Colonyship.aseprite",
@@ -167,9 +169,6 @@ DECKED = [
 REWORKED = ["PlasmaAccelerator", "Tradeport", "Satellite", "Defenseplatform1", "Colony", "Construction", "Shipyard3", "Aerostat"]
 DECKED_LATER = [("Orbitals/Orbital-Spacestation", 0, 22), ("Orbitals/Orbital-Shipyard1", 22, 50)]
 
-# Commit 7053b842 restyled the hand-drawn ships; the Frigate and the Electronic Warfare ship are still that art.
-RESTYLED = ["Spaceships/Spaceship-Frigate", "Spaceships/Spaceship-ElectronicWarfare"]
-
 
 def decks(job: Job) -> None:
   folder = job.work / "decked"
@@ -196,15 +195,10 @@ def orbitals(job: Job) -> None:
     shutil.copyfile(folder / Path(relative + ".aseprite").name, job.out(relative + ".aseprite"))
 
 
-def restyle(job: Job) -> None:
-  for relative in RESTYLED:
-    source = job.from_git("7053b842~1", relative + ".aseprite", "original")
-    job.aseprite("Restyle.lua", f=source.as_posix(), out=job.out(relative + ".aseprite").as_posix(), map="C", stripe=1, lift=1,
-                 trail=7, frames="Idle_D1", preview=(job.work / f"{source.stem}-preview.png").as_posix())
 
 
 RECIPES = [
-  Recipe("ships", list(SHIPS.values()), ships, "the ten ship models (RenderModels.lua)"),
+  Recipe("ships", list(SHIPS.values()), ships, "the twelve ship models (RenderModels.lua)"),
   Recipe("stations", [s[1] for s in STATIONS], stations, "the four station models on decks (RenderModels.lua, Deck.lua)"),
   Recipe("starbase", ["Orbitals/Orbital-Starbase.aseprite"], starbase, "the HQ (Starbase.lua, Deck.lua, Accents.lua)"),
   Recipe("environment", ["Orbitals/Orbital-MiningRig.aseprite", "Orbitals/Orbital-Solarfield.aseprite"]
@@ -216,7 +210,6 @@ RECIPES = [
   Recipe("decks", [d[0] + ".aseprite" for d in DECKED], decks, "conversion: eleven stations put on decks (Deck.lua, Accents.lua)"),
   Recipe("orbitals", [f"Orbitals/Orbital-{n}.aseprite" for n in REWORKED] + [d[0] + ".aseprite" for d in DECKED_LATER], orbitals,
          "conversion: the remaining orbitals reworked (Orbitals.lua, Deck.lua, Accents.lua)"),
-  Recipe("restyle", [r + ".aseprite" for r in RESTYLED], restyle, "conversion: the hand-drawn ships restyled grey-white (Restyle.lua)"),
 ]
 
 
