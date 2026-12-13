@@ -566,7 +566,8 @@ void SpriteRenderer::SetColorRamps(const ColorRamp& _source, std::span<const Col
   m_replacementCount = static_cast<std::uint32_t>(std::min<std::size_t>(_replacements.size(), MAX_REPLACEMENT_RAMPS));
   for (std::uint32_t index = 0; index < m_replacementCount; ++index)
   {
-    std::ranges::copy(_replacements[index].stepsRgb, m_rampConstants.begin() + static_cast<std::ptrdiff_t>(RAMP_STEPS * (1 + index)));
+    std::ranges::copy(_replacements[index].stepsRgb,
+                      m_rampConstants.begin() + static_cast<std::ptrdiff_t>(RAMP_STEPS) * (1 + static_cast<std::ptrdiff_t>(index)));
   }
 }
 

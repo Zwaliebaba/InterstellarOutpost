@@ -41,7 +41,7 @@ public:
   QuicClientTransport& operator=(QuicClientTransport&&) = delete;
 
 private:
-  QuicClientTransport(std::shared_ptr<const QuicApi> _api, std::vector<std::byte> _pinnedCertificate) noexcept;
+  QuicClientTransport(std::shared_ptr<const QuicApi> _api, std::vector<std::byte> _pinnedCertificate);
 
   [[nodiscard]] bool SendFrame(std::vector<std::byte> _frame) override;
   void CloseStream() noexcept override;

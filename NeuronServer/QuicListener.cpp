@@ -43,7 +43,7 @@ std::string StatusText(QUIC_STATUS _status)
 class QuicListener::Connection final : public StreamTransport
 {
 public:
-  explicit Connection(std::shared_ptr<const QuicServerApi> _api) noexcept
+  explicit Connection(std::shared_ptr<const QuicServerApi> _api)
     : m_api(std::move(_api))
   {
   }

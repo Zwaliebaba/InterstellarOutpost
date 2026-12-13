@@ -355,7 +355,7 @@ int Run(HINSTANCE _instance)
 
 /// Points standard output and error at a console when the process was given none, as a GUI-subsystem executable run
 /// from a console is: the parent's console if there is one, else a new one. Output the caller redirected is left alone.
-void ConnectStandardOutput() noexcept
+void ConnectStandardOutput()
 {
   const HANDLE output = GetStdHandle(STD_OUTPUT_HANDLE);
   if (output != nullptr && output != INVALID_HANDLE_VALUE)
@@ -419,7 +419,7 @@ bool RunCommandLineMode(int& _outExitCode)
     }
     std::cout.flush();
   }
-  LocalFree(argumentValues);
+  LocalFree(static_cast<HLOCAL>(argumentValues));
   return measuring || checkingQuic;
 }
 

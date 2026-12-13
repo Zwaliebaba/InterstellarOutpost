@@ -228,7 +228,7 @@ bool FlightScene::ResizeHud(Neuron::SpriteRenderer& _renderer, std::string& _out
     std::wstring familyUsed;
     if (!rasterizer.Rasterize(request, *atlas, familyUsed, _outError))
     {
-      _outError = "The HUD's font could not be drawn: " + _outError;
+      _outError.insert(0, "The HUD's font could not be drawn: ");
       return false;
     }
     if (familyUsed != request.familyName)

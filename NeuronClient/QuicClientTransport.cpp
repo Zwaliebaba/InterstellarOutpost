@@ -116,7 +116,7 @@ std::unique_ptr<QuicClientTransport> QuicClientTransport::Connect(std::shared_pt
   return transport;
 }
 
-QuicClientTransport::QuicClientTransport(std::shared_ptr<const QuicApi> _api, std::vector<std::byte> _pinnedCertificate) noexcept
+QuicClientTransport::QuicClientTransport(std::shared_ptr<const QuicApi> _api, std::vector<std::byte> _pinnedCertificate)
   : m_api(std::move(_api)),
     m_pinnedCertificate(std::move(_pinnedCertificate))
 {
