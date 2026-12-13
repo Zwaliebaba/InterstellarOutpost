@@ -29,7 +29,8 @@ bool ReadWholeFile(const std::filesystem::path& _path, std::vector<std::byte>& _
 
 } // namespace
 
-bool SpriteAsset::Load(SpriteRenderer& _renderer, const std::filesystem::path& _sidecarPath, SpriteAsset& _outAsset, std::string& _outError)
+bool SpriteAsset::Load(SpriteRenderer& _renderer, const std::filesystem::path& _sidecarPath, SpriteAsset& _outAsset, std::string& _outError,
+                       SpritePickMask* _outPickMask)
 {
   std::vector<std::byte> bytes;
   if (!ReadWholeFile(_sidecarPath, bytes, _outError))
@@ -58,6 +59,11 @@ bool SpriteAsset::Load(SpriteRenderer& _renderer, const std::filesystem::path& _
       static_cast<int>(texture.HeightPixels()) != _outAsset.m_sheet.TextureHeightPixels())
   {
     _outError = texturePath.string() + ": the texture's size does not match its sidecar";
+    return false;
+  }
+  if (_outPickMask != nullptr && !SpritePickMask::Build(_outAsset.m_sheet, texture, *_outPickMask, _outError))
+  {
+    _outError = texturePath.string() + ": " + _outError;
     return false;
   }
   if (!_renderer.LoadTexture(texture, _outAsset.m_textureSlot, _outError))

@@ -35,4 +35,36 @@ ViewLayout ComputeViewLayout(int _windowWidthPixels, int _windowHeightPixels, fl
   return layout;
 }
 
+PixelVector ViewToWindowPixels(const ViewLayout& _layout, PixelVector _viewPixels) noexcept
+{
+  return _viewPixels * _layout.windowPixelsPerArtPixel +
+         PixelVector{static_cast<float>(_layout.offsetXPixels), static_cast<float>(_layout.offsetYPixels)};
+}
+
+PixelVector WindowToViewPixels(const ViewLayout& _layout, PixelVector _windowPixels) noexcept
+{
+  return (_windowPixels - PixelVector{static_cast<float>(_layout.offsetXPixels), static_cast<float>(_layout.offsetYPixels)}) *
+         (1.0f / _layout.windowPixelsPerArtPixel);
+}
+
+PixelPoint ViewPixelUnder(const ViewLayout& _layout, PixelPoint _windowPixel) noexcept
+{
+  const PixelVector centerPixels{static_cast<float>(_windowPixel.x) + 0.5f, static_cast<float>(_windowPixel.y) + 0.5f};
+  const PixelVector viewPixels = WindowToViewPixels(_layout, centerPixels);
+  return {static_cast<int>(std::floor(viewPixels.x)), static_cast<int>(std::floor(viewPixels.y))};
+}
+
+PixelVector WorldToWindowPixels(const ViewLayout& _layout, PixelPoint _cameraTopLeftPixels, WorldVector _world) noexcept
+{
+  const PixelVector projected = Project(_world);
+  return ViewToWindowPixels(_layout, projected -
+                                       PixelVector{static_cast<float>(_cameraTopLeftPixels.x), static_cast<float>(_cameraTopLeftPixels.y)});
+}
+
+WorldVector WindowToWorld(const ViewLayout& _layout, PixelPoint _cameraTopLeftPixels, PixelVector _windowPixels) noexcept
+{
+  const PixelVector viewPixels = WindowToViewPixels(_layout, _windowPixels);
+  return Unproject(viewPixels + PixelVector{static_cast<float>(_cameraTopLeftPixels.x), static_cast<float>(_cameraTopLeftPixels.y)});
+}
+
 } // namespace Neuron

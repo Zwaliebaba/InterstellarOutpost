@@ -46,7 +46,8 @@ namespace Game
 /// player, work by the orders OrderMiner gives them (MinerWork), deliver into the stockpile, leave and return with their
 /// player, and come back docked after MINER_RESPAWN_TICKS when destroyed, with their order and without their cargo. A
 /// player's Frigate and Miners are all their side's sensors. Each player is sent their stockpile once after their Hello and
-/// again whenever it rises, and is told which of the ships they sense are their own.
+/// again whenever it rises, and is told which of the ships they sense are their own. A player orders their Miners with
+/// OrderRequests, which reach OrderMiner as their commands reach their Frigate (Design/MVP-Mining.md §5; ADR-029).
 class FlightServer
 {
 public:
@@ -86,6 +87,13 @@ public:
     return m_tick;
   }
 
+  /// For debugging only: F9's shot diagnostics draw these in a Debug build (Design/MVP-Combat.md §6). Every ship in the sector
+  /// now, with the square that shots are swept against and rams strike, as the next tick's shots will meet them.
+  [[nodiscard]] std::vector<ShotTarget> DebugShotTargets() const
+  {
+    return ShotTargets();
+  }
+
   /// The sector's belt: what it holds, mining it (BeltSimulation::Mine) and saving and restoring it. What is done to it
   /// between ticks goes to every player with the next tick's events.
   [[nodiscard]] BeltSimulation& Belt() noexcept
@@ -105,6 +113,14 @@ public:
   /// nothing, unless the ship is in the sector, is a Miner, is _playerId's, and the order is a DockOrder or a MineOrder on a
   /// rock in the belt.
   [[nodiscard]] bool OrderMiner(const PlayerId& _playerId, EntityId _shipId, const Order& _order);
+
+  /// How many OrderRequests the server has dropped since it started: well formed, from a player, and not one OrderMiner takes
+  /// (a ship that is not in the sector, not a Miner or not the sender's, or a rock not in the belt). A malformed one closes its
+  /// connection instead, as any malformed message does.
+  [[nodiscard]] std::uint64_t DroppedOrders() const noexcept
+  {
+    return m_droppedOrders;
+  }
 
   /// The ore in _playerId's stockpile; 0 for a player the server has never seen.
   [[nodiscard]] std::uint32_t StockpileOre(const PlayerId& _playerId) const;
@@ -270,6 +286,7 @@ private:
   int m_snapshotIntervalTicks = SNAPSHOT_INTERVAL_TICKS;
   std::uint32_t m_tick = 0;
   EntityId m_nextEntityId = 1;
+  std::uint64_t m_droppedOrders = 0;
 };
 
 } // namespace Game

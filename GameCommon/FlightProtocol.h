@@ -52,7 +52,8 @@ enum class MessageKind : std::uint8_t
   ShipCommand = 1,
   SectorSnapshot = 2,
   Hello = 3,
-  Stockpile = 4
+  Stockpile = 4,
+  OrderRequest = 5
 };
 
 /// Client to server, the first message on a connection and only then: who the player is (Design/MVP-Mining.md §2). Until it
@@ -70,6 +71,30 @@ struct ShipCommand
   ThrottleInput throttle = ThrottleInput::Hold;
   TurnInput turn = TurnInput::None;
   bool fire = false; // the trigger is held; the server decides when a shot actually leaves
+};
+
+/// What a player can order one of their Miners to do, as the wire carries it (Design/MVP-Mining.md §5): the server's MineOrder
+/// and DockOrder.
+enum class OrderKind : std::uint8_t
+{
+  Mine, // cut ore from a rock, haul it home and go back for more
+  Dock  // fly home, unload and wait
+};
+
+/// One order for one ship.
+struct RequestedOrder
+{
+  OrderKind kind = OrderKind::Dock;
+  RockId rockId = 0; // the rock, for Mine; always 0 for Dock
+};
+
+/// Client to server, whenever the player gives an order: one ship and what it is to do. The server takes it from the next
+/// tick if the ship exists, is a Miner, is the sending player's, and, for Mine, the rock is in the belt; anything else it
+/// drops and counts (FlightServer::DroppedOrders). The client does not predict it.
+struct OrderRequest
+{
+  EntityId shipId = 0;
+  RequestedOrder order;
 };
 
 /// Where a Miner is in its work (Design/MVP-Mining.md §4). Kept by the server as the Miner's state, not worked out from where
@@ -197,6 +222,15 @@ struct Stockpile
   std::uint32_t ore = 0;
 };
 
+/// One of the player's own Miners as the snapshot tells its owner, in the order the server made them, so each keeps its place in
+/// the HUD's Miners panel when it is destroyed and comes back as a new ship (Design/MVP-Mining.md §6).
+struct MinerSlot
+{
+  EntityId shipId = 0;            // the ship it flies as, in `ships`; 0 while it is destroyed and waiting to come back
+  std::uint16_t respawnTicks = 0; // while destroyed, the ticks from the snapshot's until it is back at its berth; 0 otherwise
+};
+static_assert(MINER_RESPAWN_TICKS <= 0xFFFF, "a Miner's respawn countdown is sent in two bytes");
+
 /// Server to client, every SNAPSHOT_INTERVAL_TICKS: the player's own ship in full, every ship their side's sensors reach,
 /// and what happened within that reach since the last snapshot. The player's own ship is in `ships` too.
 struct SectorSnapshot
@@ -217,6 +251,8 @@ struct SectorSnapshot
   std::vector<RockEntered> rocksEntered;
   std::vector<RockChanged> rocksChanged;
   std::vector<RockGone> rocksGone;
+  // The player's own Miners, at most MINERS_PER_PLAYER, in every snapshot: a destroyed one is not among `ships`.
+  std::vector<MinerSlot> minerSlots;
 };
 
 /// Where _shot is _ticksInFlight after the tick it was fired in, had nothing stopped it: the same straight line the server
@@ -232,6 +268,7 @@ void ApplyRockRecords(const SectorSnapshot& _snapshot, std::vector<Rock>& _rocks
 [[nodiscard]] std::vector<std::byte> Encode(const Hello& _hello);
 [[nodiscard]] std::vector<std::byte> Encode(const SectorSnapshot& _snapshot);
 [[nodiscard]] std::vector<std::byte> Encode(const Stockpile& _stockpile);
+[[nodiscard]] std::vector<std::byte> Encode(const OrderRequest& _request);
 
 /// The bytes of one SensedShip as a snapshot carries it: id, faction, class, hull, shield, position, velocity, facing, thrusting,
 /// owned by you, mining, cargo, phase.
@@ -248,11 +285,15 @@ using EncodedShip = std::array<std::byte, SENSED_SHIP_BYTES>;
 
 /// False, with the output untouched, for anything but a whole, well-formed message of that kind: the wrong kind, a
 /// direction, input, class, reason, hit, rock size or Miner phase out of range, a percentage over 100, a cargo over
-/// MINER_CAPACITY, a rock's ore out of range or not matching its size, a short message or one with bytes left over.
+/// MINER_CAPACITY, a rock's ore out of range or not matching its size, more Miner slots than MINERS_PER_PLAYER, a slot counting
+/// down past MINER_RESPAWN_TICKS or counting down with a ship, a short message or one with bytes left over.
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, ShipCommand& _outCommand) noexcept;
 /// Any version and any id decode: what they must be is the server's to check.
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, Hello& _outHello) noexcept;
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, SectorSnapshot& _outSnapshot);
 [[nodiscard]] bool Decode(std::span<const std::byte> _message, Stockpile& _outStockpile) noexcept;
+/// Also false for an order kind out of range, and for a Dock that names a rock. Whether the ship and the rock exist is the
+/// server's to check.
+[[nodiscard]] bool Decode(std::span<const std::byte> _message, OrderRequest& _outRequest) noexcept;
 
 } // namespace Game

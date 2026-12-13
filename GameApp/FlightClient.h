@@ -33,6 +33,10 @@ public:
   /// closed.
   [[nodiscard]] bool SendCommand(const ShipCommand& _command);
 
+  /// Sends an order for one of the player's Miners (Design/MVP-Mining.md §5). Nothing is predicted: the Miner does as the
+  /// server says, from the next tick, if the server takes the order at all. False once the connection is closed.
+  [[nodiscard]] bool SendOrder(const OrderRequest& _request);
+
   /// The oldest snapshot that has arrived. False when there is none. A malformed message from the server, or one a server
   /// does not send, closes the connection: the client has no way to know what else it got wrong. The commands the
   /// snapshot says were applied are forgotten, its rock records are applied to the belt (Rocks), and the player's own Miners
@@ -64,6 +68,13 @@ public:
     return m_ownMiners;
   }
 
+  /// Every one of the player's own Miners, as the last snapshot received has them, in the order the server made them: the
+  /// ship each flies as, or how long a destroyed one has until it is back. Nothing before the first snapshot.
+  [[nodiscard]] std::span<const MinerSlot> MinerSlots() const noexcept
+  {
+    return m_minerSlots;
+  }
+
   /// The sequence of the last command sent; 0 before the first.
   [[nodiscard]] std::uint32_t LastSequence() const noexcept
   {
@@ -80,6 +91,7 @@ private:
   std::vector<ShipCommand> m_unapplied;
   std::vector<Rock> m_rocks;
   std::vector<SensedShip> m_ownMiners;
+  std::vector<MinerSlot> m_minerSlots;
   std::optional<std::uint32_t> m_stockpileOre;
   std::uint32_t m_lastSequence = 0;
 };

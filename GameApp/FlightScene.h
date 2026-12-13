@@ -1,5 +1,6 @@
 // The player's Frigate among the stations, the other ships their sensors reach, and every laser shot. The own ship and its
 // shots are flown ahead of the server; everything else is drawn a little in the past (Design/MVP-Combat.md §5, ADR-013).
+// The mouse picks from what the last frame drew: it selects the player's Miners and orders them (MVP-Mining.md §5, ADR-029).
 #pragma once
 
 #include "Camera.h"
@@ -7,17 +8,24 @@
 #include "FootprintSlice.h"
 #include "GlyphAtlas.h"
 #include "Hud.h"
+#include "Mouse.h"
+#include "Picking.h"
 #include "PredictedShot.h"
 #include "RockView.h"
+#include "Selection.h"
 #include "ShipEffects.h"
 #include "ShipEngineAnimation.h"
 #include "ShipPrediction.h"
+#include "ShotDiagnostics.h"
 #include "SnapshotTimeline.h"
 #include "SpriteAsset.h"
+#include "SpritePickMask.h"
 #include "Starfield.h"
 #include "StationField.h"
+#include "ViewLayout.h"
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <optional>
@@ -44,9 +52,10 @@ public:
   FlightScene(const FlightScene&) = delete;
   FlightScene& operator=(const FlightScene&) = delete;
 
-  /// Loads the Frigate, the Destroyer, the Miner, the laser, the combat effects, every station and the HUD's art from the baked
-  /// sprites folder, checks the art has every tag and slice the scene uses and that each station's footprint matches its
-  /// placement, and draws the HUD's fonts for the renderer's current scale.
+  /// Loads the Frigate, the Destroyer, the Miner, the laser, the combat effects, every station, the HUD's art and the selection's
+  /// from the baked sprites folder, checks the art has every tag and slice the scene uses and that each station's footprint
+  /// matches its placement, builds the pick masks of what a click can pick (the Miner, the rocks and the Starbase), and draws
+  /// the HUD's fonts for the renderer's current scale.
   [[nodiscard]] bool Load(Neuron::SpriteRenderer& _renderer, const std::filesystem::path& _spritesFolder, std::string& _outError);
 
   /// Draws the HUD's fonts again if the renderer's whole-number scale changed with its window. Call after every resize.
@@ -54,6 +63,9 @@ public:
 
   /// The debug delay F8 set, each way, and its jitter, for the HUD to show.
   void SetDebugDelay(std::uint64_t _delayMs, std::uint64_t _jitterMs) noexcept;
+
+  /// The player's ore as the server last said (FlightClient::StockpileOre), for the HUD's top bar; nothing before it has.
+  void SetStockpileOre(std::optional<std::uint32_t> _ore) noexcept;
 
   /// One client tick: flies the own ship by _command, the command just sent, with its sequence, and fires a predicted shot
   /// if the gun fires. The delayed clock moves on a tick too.
@@ -64,8 +76,25 @@ public:
   /// the server fired. While the own ship is lost there is nothing of it to fly or draw.
   void ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const ShipCommand> _unapplied);
 
-  /// Queues this frame's sprites: _tickFraction of the way from the last tick to the next, _deltaMs after the last frame.
+  /// Queues this frame's sprites: _tickFraction of the way from the last tick to the next, _deltaMs after the last frame. Keeps
+  /// where each sprite was drawn, and in what order, for the clicks of the next frame; draws a bracket round each selected
+  /// Miner and the marker of the last order.
   void Render(Neuron::SpriteRenderer& _renderer, float _tickFraction, std::uint64_t _deltaMs);
+
+  /// A click of _button at _cursorWindowPixels, with Shift held or not, on what the last frame drew. The HUD has first claim on
+  /// it; otherwise a left-click selects (Selection::Click) and a right-click orders the selected Miners onto the rock or the
+  /// Starbase under the cursor, and flashes the order's marker there. Returns the orders, for the client to send.
+  [[nodiscard]] std::vector<OrderRequest> Click(Neuron::MouseButton _button, Neuron::PixelPoint _cursorWindowPixels, bool _shift);
+
+#if defined(_DEBUG)
+  /// F9's shot diagnostics, in a Debug build only (Design/MVP-Combat.md §6). The scene records the own shots into them from each
+  /// snapshot and draws them over the world and under the HUD; the executable turns them on and off, hands them the server's
+  /// hitboxes and reads their counts for the window title.
+  [[nodiscard]] ShotDiagnostics& Diagnostics() noexcept
+  {
+    return m_shotDiagnostics;
+  }
+#endif
 
 private:
   struct Station
@@ -99,6 +128,14 @@ private:
     std::uint32_t tick = 0; // the server's tick it was fired in
   };
 
+  /// The marker of the last order: on the rock it named, or where the Starbase was clicked.
+  struct OrderMarker
+  {
+    PickTarget target;
+    Neuron::WorldVector clickedWorld;
+    std::uint64_t startMs = 0; // on the render clock
+  };
+
   /// An effect that plays once at a point, drifting with what made it: a hit, an explosion and its debris, an arrival.
   struct PointEffect
   {
@@ -115,6 +152,10 @@ private:
 
   [[nodiscard]] const Neuron::SpriteAsset& AssetFor(ShipClass _shipClass) const noexcept;
   [[nodiscard]] const SizedEffects& EffectsFor(ShipClass _shipClass) const noexcept;
+
+  /// Whether the HUD takes a click at _cursorWindowPixels: a click on a HUD panel is the HUD's, and the world under it is not
+  /// picked. The one place the HUD is asked; step 5's Miners panel answers here and selects through m_selection.
+  [[nodiscard]] bool HudClaimsClick(Neuron::PixelPoint _cursorWindowPixels, Neuron::MouseButton _button, bool _shift);
 
   /// The class of _shipId, for an event: the own ship's, or the delayed timeline's word, or a Frigate if neither knows.
   [[nodiscard]] ShipClass ClassOf(EntityId _shipId) const noexcept;
@@ -148,6 +189,7 @@ private:
   Neuron::SpriteAsset m_shipAsset;
   Neuron::SpriteAsset m_destroyerAsset;
   Neuron::SpriteAsset m_minerAsset;
+  Neuron::SpritePickMask m_minerPickMask;
   Neuron::SpriteAsset m_damageAsset;
   Neuron::SpriteAsset m_debrisAsset;
   std::array<SizedEffects, SHIP_CLASSES.size()> m_sizedEffects; // by ShipClass
@@ -179,6 +221,8 @@ private:
   RockView m_rocks;                                                       // the belt, drawn on the own ship's tick
   std::array<Neuron::SpriteAsset, ROCK_SPRITE_PATHS.size()> m_rockAssets; // by RockSize
   std::array<Neuron::PixelPoint, ROCK_SPRITE_PATHS.size()> m_rockAnchorsPixels;
+  std::array<Neuron::SpritePickMask, ROCK_SPRITE_PATHS.size()> m_rockPickMasks; // by RockSize
+  Neuron::SpritePickMask m_starbasePickMask;
   Neuron::SpriteAsset m_rockPuffAsset;
   std::uint32_t m_snapshotTick = 0;        // the newest snapshot's server tick
   std::uint32_t m_lastAppliedSequence = 0; // and the newest command it had applied
@@ -195,6 +239,20 @@ private:
   int m_hudScale = 0; // the whole-number scale the fonts were drawn for
   std::uint64_t m_delayMs = 0;
   std::uint64_t m_jitterMs = 0;
+  // The mouse: what the last frame drew, as picking reads it, and the selection with its art.
+  std::vector<DrawnSprite> m_drawn;       // every sprite the last frame ordered, where it drew it
+  std::vector<std::size_t> m_drawOrder;   // indices into m_drawn, back to front
+  Neuron::ViewLayout m_drawnLayout;       // the view the last frame was drawn at
+  Neuron::PixelPoint m_drawnCameraPixels; // and the camera's top-left corner then
+  Selection m_selection;
+  Neuron::SpriteAsset m_selectionAsset;
+  SelectionArt m_selectionArt;
+  std::optional<OrderMarker> m_orderMarker;
+  std::optional<std::uint32_t> m_stockpileOre;
+  std::vector<MinerRow> m_minerRows; // the Miners panel's, from the newest snapshot
+#if defined(_DEBUG)
+  ShotDiagnostics m_shotDiagnostics; // F9's, in a Debug build only
+#endif
 };
 
 } // namespace Game

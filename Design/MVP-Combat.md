@@ -152,6 +152,8 @@ A `DelayedTransport` in `NeuronCore` wraps any `Transport` and holds each messag
 
 **A debug key cycles the one-way delay** through 0, 50, 100 and 200 ms, with jitter of a fifth of the delay. The current setting shows in the window title. Packet loss is not simulated: the loopback is reliable and ordered, and losing messages from a reliable channel would test something that will never happen. Unreliable delivery is the network split's to design and test.
 
+**In a Debug build, F9 shows the shots' diagnostics** over the world and under the HUD; each time they are turned on, their counts start from zero. It outlines what the server strikes shots against, where the server has it now (the sprites of other ships are drawn about 100 ms behind): each ship's square as a yellow diamond (`#ffff55`) and each rock's circle as a magenta ellipse (`#ff55ff`). Where each of the player's own shots really ended, as the server said, it shows a small square for 2 seconds: green (`#55ff55`) on a ship's hull or shield, orange (`#ff7d00`) on a rock, cyan (`#55ffff`) on a station, red (`#ff5555`) when it flew its range. The window title adds, beside F8's delay, how many own shots the server fired since F9 and how many ended each way. A Release build has none of it. It is a debugging tool, not a decision, so it has no ADR.
+
 ---
 
 ## 7. Where the code goes — *proposed, within ADR-004*

@@ -150,6 +150,15 @@ def icons(job: Job) -> None:
                spark=job.out("Effects/Effect-MiningSpark.aseprite").as_posix())
 
 
+def selection(job: Job) -> None:
+  job.aseprite("Selection.lua", out=job.out("UI/UI-Selection.aseprite").as_posix())
+
+
+def hud(job: Job) -> None:
+  # Hud.py writes the .aseprite itself, so this recipe needs no Aseprite.
+  subprocess.run([sys.executable, str(HERE / "Hud.py"), str(job.out("UI/UI-Hud.aseprite"))], check=True)
+
+
 # ── Conversions of the owner's art ──────────────────────────────────────────────────────────────────────────────────
 
 # Commit 2dc2eb25 put eleven stations on lit decks. The structures had first had darker decks (8c3ee13e), so their
@@ -209,6 +218,8 @@ RECIPES = [
   Recipe("states", [f"Structures/Structure-{k}-{s}x{s}.aseprite" for k, s, _, _ in STATES] + ["Effects/Effect-StationDamage.aseprite"],
          states, "wreck and scaffold decks, station damage (StationStates.lua, StationDamage.lua)"),
   Recipe("icons", ["Icons/Icon-ShipClass.aseprite", "Effects/Effect-MiningSpark.aseprite"], icons, "class glyphs and the mining spark (Icons.lua)"),
+  Recipe("selection", ["UI/UI-Selection.aseprite"], selection, "the selection bracket and the order marker (Selection.lua)"),
+  Recipe("hud", ["UI/UI-Hud.aseprite"], hud, "the HUD's pieces (Hud.py, no Aseprite)"),
   Recipe("decks", [d[0] + ".aseprite" for d in DECKED], decks, "conversion: eight stations put on decks (Deck.lua, Accents.lua)"),
   Recipe("orbitals", [f"Orbitals/Orbital-{n}.aseprite" for n in REWORKED] + [d[0] + ".aseprite" for d in DECKED_LATER], orbitals,
          "conversion: the remaining orbitals reworked (Orbitals.lua, Deck.lua, Accents.lua)"),

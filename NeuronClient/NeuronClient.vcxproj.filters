@@ -22,6 +22,9 @@
     <Filter Include="Interface">
       <UniqueIdentifier>{c5550376-e305-54c2-b7fb-421795989175}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Selection">
+      <UniqueIdentifier>{40a13c2f-f80e-547d-88f5-3831ffb5c481}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Shader">
       <UniqueIdentifier>{ac88d367-0054-5d06-9e86-61a2c93a68d0}</UniqueIdentifier>
     </Filter>
@@ -48,6 +51,9 @@
     <ClInclude Include="Keyboard.h">
       <Filter>Input</Filter>
     </ClInclude>
+    <ClInclude Include="Mouse.h">
+      <Filter>Input</Filter>
+    </ClInclude>
     <ClInclude Include="OverlayBatch.h">
       <Filter>Interface</Filter>
     </ClInclude>
@@ -62,6 +68,9 @@
     </ClInclude>
     <ClInclude Include="SpriteAsset.h">
       <Filter>Sprites</Filter>
+    </ClInclude>
+    <ClInclude Include="SpritePickMask.h">
+      <Filter>Selection</Filter>
     </ClInclude>
     <ClInclude Include="SpriteRenderer.h">
       <Filter>Rendering</Filter>
@@ -115,6 +124,9 @@
     </ClCompile>
     <ClCompile Include="SpriteAsset.cpp">
       <Filter>Sprites</Filter>
+    </ClCompile>
+    <ClCompile Include="SpritePickMask.cpp">
+      <Filter>Selection</Filter>
     </ClCompile>
     <ClCompile Include="SpriteRenderer.cpp">
       <Filter>Rendering</Filter>

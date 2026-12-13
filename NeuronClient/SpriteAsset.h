@@ -2,6 +2,7 @@
 #pragma once
 
 #include "IsoProjection.h"
+#include "SpritePickMask.h"
 #include "SpriteRenderer.h"
 #include "SpriteSheet.h"
 
@@ -15,9 +16,10 @@ namespace Neuron
 class SpriteAsset
 {
 public:
-  /// Reads `<name>.json` and the texture it names from the same folder, and uploads the texture.
+  /// Reads `<name>.json` and the texture it names from the same folder, and uploads the texture. Given _outPickMask, also
+  /// builds the sprite's pick mask from the texture's texels before they are uploaded: only for a sprite a click can pick.
   [[nodiscard]] static bool Load(SpriteRenderer& _renderer, const std::filesystem::path& _sidecarPath, SpriteAsset& _outAsset,
-                                 std::string& _outError);
+                                 std::string& _outError, SpritePickMask* _outPickMask = nullptr);
 
   [[nodiscard]] const SpriteSheet& Sheet() const noexcept
   {

@@ -415,9 +415,10 @@ public:
     const Game::SectorSnapshot firstSnapshot = first.Latest();
     const Game::SectorSnapshot secondSnapshot = second.Latest();
     Assert::IsTrue(firstSnapshot.ownShipId != secondSnapshot.ownShipId);
-    // Allies share their sensors, so the players' ships always see each other.
-    Assert::AreEqual(2 * SHIPS_PER_PLAYER, firstSnapshot.ships.size());
-    Assert::AreEqual(2 * SHIPS_PER_PLAYER, secondSnapshot.ships.size());
+    // Allies share their sensors, so the players' ships always see each other; each is sent its own Miners and not the other's,
+    // which are docked (ADR-031).
+    Assert::AreEqual(std::size_t{2} + Game::MINERS_PER_PLAYER, firstSnapshot.ships.size());
+    Assert::AreEqual(std::size_t{2} + Game::MINERS_PER_PLAYER, secondSnapshot.ships.size());
   }
 
   TEST_METHOD(APlayersShipTakesTheFactionItConnectedWith)
@@ -446,7 +447,8 @@ public:
     Assert::IsNotNull(Sensed(allyOneSnapshot, allyTwoSnapshot.ownShipId));
     Assert::IsNotNull(Sensed(allyTwoSnapshot, allyOneSnapshot.ownShipId));
 
-    // The rivals' Miners are docked side by side, and see each other; their Frigates, far from the dock and each other, do not.
+    // The rivals' Miners are docked side by side and sense for each side, but are sent to their owners alone; their Frigates, far from
+    // the dock and each other, do not see each other.
     Game::FlightServer rivals(1, Game::ZoneKind::PvP, NoSafeZones());
     const TestPilot rivalOne(rivals, NEAR_WORLD, 3);
     const TestPilot rivalTwo(rivals, FAR_WORLD, 4);

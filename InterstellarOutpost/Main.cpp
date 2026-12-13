@@ -15,12 +15,14 @@
 #include "GraphicsDevice.h"
 #include "Keyboard.h"
 #include "MeasureRun.h"
+#include "Mouse.h"
 #include "Profile.h"
 #include "QuicApi.h"
 #include "QuicClientTransport.h"
 #include "QuicListener.h"
 #include "QuicSelfCheck.h"
 #include "QuicServerApi.h"
+#include "ShotDiagnostics.h"
 #include "SpriteRenderer.h"
 #include "SwapChain.h"
 #include "TickClock.h"
@@ -57,6 +59,12 @@ constexpr double MAX_FRAME_SECONDS = 0.25;
 // (Design/MVP-Combat.md §6). Debugging only: QUIC on 127.0.0.1 adds next to none.
 constexpr std::array<std::uint64_t, 4> DEBUG_DELAYS_MS = {0, 50, 100, 200};
 constexpr std::uint64_t DEBUG_JITTER_DIVISOR = 5;
+
+#if defined(_DEBUG)
+// A Debug build tells the debugger how many orders the server has refused, once this many ticks (a minute) and only when the
+// count has changed since it last did (ADR-031). A refused order is otherwise silent.
+constexpr std::uint32_t DROPPED_ORDERS_LOG_TICKS = 60 * static_cast<std::uint32_t>(Game::TICKS_PER_SECOND);
+#endif
 constexpr std::uint64_t DELAY_SEED_TO_SERVER = 0x5EED0001u;
 constexpr std::uint64_t DELAY_SEED_TO_CLIENT = 0x5EED0002u;
 
@@ -280,13 +288,14 @@ int Run(HINSTANCE _instance)
   }
 
   Neuron::Keyboard keyboard;
+  Neuron::Mouse mouse;
   Neuron::Window window;
   if (!window.Create(_instance,
                      {.title = TITLE,
                       .baseWidthPixels = Neuron::MIN_VIEW_WIDTH_PIXELS,
                       .baseHeightPixels = Neuron::MIN_VIEW_HEIGHT_PIXELS,
                       .startFullscreen = true},
-                     keyboard))
+                     keyboard, mouse))
   {
     return Fail("The window could not be created.");
   }
@@ -378,6 +387,11 @@ int Run(HINSTANCE _instance)
   std::uint64_t serverEndSeed = DELAY_SEED_TO_SERVER;
   std::size_t delayIndex = 0;
   bool delayKeyWasDown = false;
+#if defined(_DEBUG)
+  std::uint64_t droppedOrdersLogged = 0;
+  bool diagnosticsKeyWasDown = false;
+  std::wstring shownTitle = TITLE;
+#endif
   Neuron::TickClock clock(static_cast<double>(Game::TICK_SECONDS), MAX_FRAME_SECONDS);
 
   LARGE_INTEGER frequency{};
@@ -438,21 +452,29 @@ int Run(HINSTANCE _instance)
       scene.SetDebugDelay(delayMs, delayMs / DEBUG_JITTER_DIVISOR);
     }
     delayKeyWasDown = delayKeyDown;
-
 #if defined(_DEBUG)
-    // Step 3's test key, until step 4's orders replace it (Design/MVP-Mining.md §9, ADR-024): while M is held, both of the
-    // player's Miners are sent to mine the rock nearest the dock. Debug builds only, and this block is all there is of it.
-    if (keyboard.IsDown('M'))
+    // F9 shows or hides the shots' diagnostics, in a Debug build only (Design/MVP-Combat.md §6).
+    const bool diagnosticsKeyDown = keyboard.IsDown(VK_F9);
+    if (diagnosticsKeyDown && !diagnosticsKeyWasDown)
     {
-      if (const Game::Rock* rock = Game::NearestRock(server.Belt().Rocks(), Game::SHIP_START_WORLD, server.CurrentTick()); rock != nullptr)
+      scene.Diagnostics().Toggle();
+    }
+    diagnosticsKeyWasDown = diagnosticsKeyDown;
+#endif
+
+    // The clicks since the last frame, on what the last frame drew: the HUD's first, then selection and orders (ADR-029). The
+    // orders go to the server ahead of this frame's commands, and take effect on its next tick.
+    for (const Neuron::MouseButton button : {Neuron::MouseButton::Left, Neuron::MouseButton::Right})
+    {
+      if (mouse.WasPressed(button))
       {
-        for (const Game::EntityId minerId : server.MinerShips(profile.playerId))
+        for (const Game::OrderRequest& order : scene.Click(button, mouse.PressedAtPixels(button), mouse.ShiftAtPress(button)))
         {
-          static_cast<void>(server.OrderMiner(profile.playerId, minerId, Game::MineOrder{rock->id}));
+          static_cast<void>(client.SendOrder(order)); // a closed connection is found after the ticks, as for commands
         }
       }
     }
-#endif
+    mouse.EndFrame();
 
     // Each tick in the order a remote server would see it: the command goes out and the client flies it at once, the
     // server ticks, and whatever snapshots have arrived correct the client.
@@ -463,6 +485,13 @@ int Run(HINSTANCE _instance)
         scene.Tick(client.UnappliedCommands().back());
       }
       server.Tick();
+#if defined(_DEBUG)
+      if (server.CurrentTick() % DROPPED_ORDERS_LOG_TICKS == 0 && server.DroppedOrders() != droppedOrdersLogged)
+      {
+        droppedOrdersLogged = server.DroppedOrders();
+        OutputDebugStringA(("Server: " + std::to_string(droppedOrdersLogged) + " orders dropped so far.\n").c_str());
+      }
+#endif
       checkpointer.Tick(server.CurrentTick(), captureWorld);
       Game::SectorSnapshot snapshot;
       while (client.Receive(snapshot))
@@ -474,10 +503,33 @@ int Run(HINSTANCE _instance)
     {
       return finish("The connection to the server closed.");
     }
+#if defined(_DEBUG)
+    // While F9's diagnostics show: the server's hitboxes as this frame's ticks left them, which the client and the server share
+    // this process to read, and the own shots' counts beside F8's delay in the title.
+    Game::ShotDiagnostics& diagnostics = scene.Diagnostics();
+    std::wstring title = TitleWithDelay(DEBUG_DELAYS_MS[delayIndex]);
+    if (diagnostics.Shown())
+    {
+      Game::ServerHitboxes hitboxes;
+      for (const Game::ShotTarget& target : server.DebugShotTargets())
+      {
+        hitboxes.shipsWorld.push_back(target.boundsWorld);
+      }
+      hitboxes.rocks = Game::RockCircles(server.Belt().Rocks(), server.CurrentTick());
+      diagnostics.SetServerHitboxes(std::move(hitboxes));
+      title += L" \u2014 " + Widen(Game::ShotCountsText(diagnostics.Counts()));
+    }
+    if (title != shownTitle)
+    {
+      window.SetTitle(title.c_str());
+      shownTitle = std::move(title);
+    }
+#endif
 
     zoom.Scroll(window.ConsumeWheelNotches());
     zoom.Update(static_cast<float>(deltaMs) / 1000.0f);
     renderer.SetZoom(zoom.Current());
+    scene.SetStockpileOre(client.StockpileOre());
     scene.Render(renderer, clock.TickFraction(), deltaMs);
     if (!renderer.RenderFrame(swapChain, error))
     {

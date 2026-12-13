@@ -2,6 +2,8 @@
 
 #include "ViewLayout.h"
 
+#include <utility>
+
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace NeuronClientTests
@@ -122,6 +124,64 @@ public:
     Assert::AreEqual(1, Neuron::StandardScale(100, 100));
     const Neuron::ViewLayout layout = Neuron::ComputeViewLayout(100, 100, 1.0f);
     Assert::IsTrue(layout.viewPixels == Neuron::PixelSize{100, 100});
+  }
+
+  TEST_METHOD(ScreenToWorldAndBackRoundTripsAtEveryZoomAndWindow)
+  {
+    constexpr std::array<Neuron::WorldVector, 5> POINTS = {{{0.0f, 0.0f}, {47.0f, 25.0f}, {-12.25f, 3.5f}, {40.1f, -3.7f}, {58.0f, 60.0f}}};
+    constexpr std::array<Neuron::PixelPoint, 3> CAMERAS = {{{0, 0}, {-120, 515}, {353, 287}}};
+    for (const auto& [width, height] : {std::pair{1920, 1080}, std::pair{2560, 1440}, std::pair{1366, 768}, std::pair{1921, 1081}})
+    {
+      for (const float zoom : {1.0f, 0.73f, 0.5f, 0.31f, 0.1f})
+      {
+        const Neuron::ViewLayout layout = Neuron::ComputeViewLayout(width, height, zoom);
+        for (const Neuron::PixelPoint camera : CAMERAS)
+        {
+          for (const Neuron::WorldVector point : POINTS)
+          {
+            const Neuron::PixelVector window = Neuron::WorldToWindowPixels(layout, camera, point);
+            const Neuron::WorldVector back = Neuron::WindowToWorld(layout, camera, window);
+            Assert::AreEqual(point.x, back.x, 1e-3f);
+            Assert::AreEqual(point.y, back.y, 1e-3f);
+          }
+          // And from the window: every corner of the window, and its middle.
+          for (const Neuron::PixelVector window :
+               {Neuron::PixelVector{0.0f, 0.0f}, Neuron::PixelVector{static_cast<float>(width), static_cast<float>(height)},
+                Neuron::PixelVector{static_cast<float>(width) / 2.0f, 37.5f}})
+          {
+            const Neuron::PixelVector back = Neuron::WorldToWindowPixels(layout, camera, Neuron::WindowToWorld(layout, camera, window));
+            Assert::AreEqual(window.x, back.x, 1e-2f);
+            Assert::AreEqual(window.y, back.y, 1e-2f);
+          }
+        }
+      }
+    }
+  }
+
+  TEST_METHOD(ScreenToWorldFollowsTheUpscalePass)
+  {
+    // 1920 x 1080 at zoom 1.0 is x3 with no offset: window point (300, 150) is art point (100, 50) of the view. With the
+    // camera's corner at projected (16, 8), that is projected (116, 58), which is tile (7.25, 0).
+    const Neuron::ViewLayout layout = Neuron::ComputeViewLayout(1920, 1080, 1.0f);
+    const Neuron::WorldVector world = Neuron::WindowToWorld(layout, {16, 8}, {300.0f, 150.0f});
+    Assert::AreEqual(7.25f, world.x, 1e-4f);
+    Assert::AreEqual(0.0f, world.y, 1e-4f);
+    const Neuron::PixelVector projected = Neuron::Project(world);
+    Assert::AreEqual(116.0f, projected.x, 1e-3f);
+    Assert::AreEqual(58.0f, projected.y, 1e-3f);
+    // The art pixel each window pixel shows: three window pixels to each at x3.
+    Assert::IsTrue(Neuron::ViewPixelUnder(layout, {299, 149}) == Neuron::PixelPoint{99, 49});
+    Assert::IsTrue(Neuron::ViewPixelUnder(layout, {300, 150}) == Neuron::PixelPoint{100, 50});
+    Assert::IsTrue(Neuron::ViewPixelUnder(layout, {302, 152}) == Neuron::PixelPoint{100, 50});
+    Assert::IsTrue(Neuron::ViewPixelUnder(layout, {303, 153}) == Neuron::PixelPoint{101, 51});
+    // An odd window overhangs by one window pixel on each side: window pixel 0 is the second of art pixel 0's three.
+    const Neuron::ViewLayout odd = Neuron::ComputeViewLayout(1921, 1081, 1.0f);
+    Assert::IsTrue(Neuron::ViewPixelUnder(odd, {0, 0}) == Neuron::PixelPoint{0, 0});
+    Assert::IsTrue(Neuron::ViewPixelUnder(odd, {2, 2}) == Neuron::PixelPoint{1, 1});
+    // Zoomed out to 1.2 window pixels an art pixel: window pixel 12 is in art pixel 10.
+    const Neuron::ViewLayout outer = Neuron::ComputeViewLayout(1920, 1080, 0.4f);
+    Assert::IsTrue(Neuron::ViewPixelUnder(outer, {12, 12}) == Neuron::PixelPoint{10, 10});
+    Assert::IsTrue(Neuron::ViewPixelUnder(outer, {11, 11}) == Neuron::PixelPoint{9, 9});
   }
 };
 

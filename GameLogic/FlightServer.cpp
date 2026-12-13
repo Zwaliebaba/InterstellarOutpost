@@ -84,6 +84,12 @@ constexpr float SEPARATION_MARGIN_TILES = 1.0e-3f;
   return _orderRockId != 0 ? Order(MineOrder{_orderRockId}) : Order(DockOrder{});
 }
 
+/// The order an OrderRequest asks for.
+[[nodiscard]] Order OrderOf(const RequestedOrder& _requested) noexcept
+{
+  return _requested.kind == OrderKind::Mine ? Order(MineOrder{_requested.rockId}) : Order(DockOrder{});
+}
+
 [[nodiscard]] float Dot(Neuron::WorldVector _a, Neuron::WorldVector _b) noexcept
 {
   return _a.x * _b.x + _a.y * _b.y;
@@ -482,7 +488,31 @@ void FlightServer::ResolveRams()
   // that can overlap one are in the cells round it. The pairs are still taken in the order of the full double loop (first ship by
   // index, then second), which matters because a push moves ships and the next pair sees where they went. A ship that has been
   // pushed is no longer where the grid has it, so it is tried against every other ship, and tried by every ship, from then on.
-  const SpatialGrid grid(largestHalfTiles * 2.0f, startWorld);
+  // The grid leaves out the pairs the loop would turn down without changing anything (ADR-032). A ship that starts inside a safe
+  // zone damages nobody and is damaged by nobody (CanDamage), so every pair it is in is skipped, it is never pushed and its
+  // standing never changes: it is not in the grid and looks for no pairs. Two Miners never ram each other (ADR-031), so a Miner
+  // looks only among the ships that are not Miners. Every player's Miners wait at the same two berths in the Starbase's safe
+  // zone, where they found one another by the hundred for nothing.
+  std::vector<Neuron::WorldVector> rammableWorld;
+  std::vector<std::size_t> rammableShips; // the ship of each point of rammableWorld
+  std::vector<Neuron::WorldVector> rammableNotMinersWorld;
+  std::vector<std::size_t> rammableNotMiners;
+  for (std::size_t index = 0; index < shipCount; ++index)
+  {
+    if (standing[index].inSafeZone)
+    {
+      continue;
+    }
+    rammableWorld.push_back(startWorld[index]);
+    rammableShips.push_back(index);
+    if (m_ships[index].shipClass != ShipClass::Miner)
+    {
+      rammableNotMinersWorld.push_back(startWorld[index]);
+      rammableNotMiners.push_back(index);
+    }
+  }
+  const SpatialGrid grid(largestHalfTiles * 2.0f, rammableWorld);
+  const SpatialGrid notMinersGrid(largestHalfTiles * 2.0f, rammableNotMinersWorld);
   std::vector<bool> moved(shipCount, false);
   std::vector<std::size_t> movedShips;
   const auto markMoved = [&](std::size_t _index)
@@ -503,16 +533,25 @@ void FlightServer::ResolveRams()
     seconds.clear();
     if (!moved[firstIndex])
     {
+      // A ship that has not moved stands where it started, so one that started in a safe zone is still there.
+      if (standing[firstIndex].inSafeZone)
+      {
+        continue;
+      }
+      const bool firstIsMiner = m_ships[firstIndex].shipClass == ShipClass::Miner;
+      const SpatialGrid& candidates = firstIsMiner ? notMinersGrid : grid;
+      const std::vector<std::size_t>& candidateShips = firstIsMiner ? rammableNotMiners : rammableShips;
       const float reachTiles = (boundsWorld[firstIndex].maxX - boundsWorld[firstIndex].minX) * 0.5f + largestHalfTiles;
-      grid.VisitNear(startWorld[firstIndex], reachTiles,
-                     [&seconds, firstIndex](std::uint32_t _index, Neuron::WorldVector)
-                     {
-                       if (_index > firstIndex)
-                       {
-                         seconds.push_back(_index);
-                       }
-                       return false;
-                     });
+      candidates.VisitNear(startWorld[firstIndex], reachTiles,
+                           [&seconds, &candidateShips, firstIndex](std::uint32_t _point, Neuron::WorldVector)
+                           {
+                             const std::size_t index = candidateShips[_point];
+                             if (index > firstIndex)
+                             {
+                               seconds.push_back(index);
+                             }
+                             return false;
+                           });
       for (const std::size_t movedIndex : movedShips)
       {
         if (movedIndex > firstIndex)
@@ -554,9 +593,10 @@ void FlightServer::ResolveRams()
       const Combatant secondStanding = standing[secondIndex];
       const Neuron::WorldRect firstBounds = boundsWorld[firstIndex];
       const Neuron::WorldRect secondBounds = boundsWorld[secondIndex];
-      // Ships that can't damage each other pass through each other.
+      // Ships that can't damage each other pass through each other, and so do two players' Miners (ADR-031).
       if (!Neuron::Overlaps(firstBounds, secondBounds) || !CanDamage(firstStanding, secondStanding, m_zone) ||
-          !CanDamage(secondStanding, firstStanding, m_zone))
+          !CanDamage(secondStanding, firstStanding, m_zone) ||
+          (first.shipClass == ShipClass::Miner && second.shipClass == ShipClass::Miner))
       {
         continue;
       }
@@ -905,12 +945,6 @@ RockScene FlightServer::Rocks() const noexcept
 void FlightServer::SendSnapshots()
 {
   RefreshCoverage();
-  std::vector<SensorContact> contacts;
-  contacts.reserve(m_ships.size());
-  for (const Ship& ship : m_ships)
-  {
-    contacts.push_back({ship.id, ship.flight.PositionWorld()});
-  }
 
   // What a ship looks like to anyone who senses it, as it is sent, worked out once for the tick; and, for a ship a player owns,
   // what it looks like to that player, who is told it is theirs and, for a Miner, what it holds and what it is doing.
@@ -930,6 +964,9 @@ void FlightServer::SendSnapshots()
     sensed.thrusting = ship.flight.IsThrusting();
   }
   std::vector<SensedShip> ownersView(sensedShips);
+  // A Miner at its berth is sensed by its owner alone (ADR-031): every player's Miners dock at the same two berths, so sending
+  // them to everyone cost more than all the rest of the snapshot.
+  std::vector<bool> dockedMiner(m_ships.size(), false);
   const auto indexOf = [this](EntityId _id)
   { return static_cast<std::size_t>(std::ranges::lower_bound(m_ships, _id, {}, &Ship::id) - m_ships.begin()); };
   for (const Pilot& pilot : m_pilots)
@@ -943,6 +980,7 @@ void FlightServer::SendSnapshots()
         ownersView[index].mining = miner.work.IsMining();
         ownersView[index].cargoOre = static_cast<std::uint8_t>(miner.work.CargoOre());
         ownersView[index].minerPhase = miner.work.Phase();
+        dockedMiner[index] = miner.work.Phase() == MinerPhase::Docked;
       }
     }
   }
@@ -960,8 +998,23 @@ void FlightServer::SendSnapshots()
     }
   }
 
-  // How near each ship is to each side's observers, worked out once for the side and not for each of its players.
+  // The ships any player may sense: all but the docked Miners, which only their owner senses and which are sensed apart, per
+  // player, below. Another player's docked Miner is never in what a player senses, and so is not "sensed before" when it
+  // undocks: it appears once it is in range, as a ship coming into range does. The sensors decide on each ship by itself, so
+  // a player's ships are the same as when every ship went through them and the docked Miners were dropped after (ADR-032).
+  std::vector<SensorContact> contacts;
+  contacts.reserve(m_ships.size());
+  for (std::size_t index = 0; index < m_ships.size(); ++index)
+  {
+    if (!dockedMiner[index])
+    {
+      contacts.push_back({m_ships[index].id, m_ships[index].flight.PositionWorld()});
+    }
+  }
+
+  // How near each of those ships is to each side's observers, worked out once for the side and not for each of its players.
   std::vector<std::pair<Faction, std::vector<SensorReach>>> reachByFaction;
+  std::vector<SensorContact> ownDocked;
   std::vector<EncodedShip> ships;
   for (Pilot& pilot : m_pilots)
   {
@@ -972,7 +1025,21 @@ void FlightServer::SendSnapshots()
     }
     const std::span<const Neuron::WorldVector> lostObservers =
       pilot.shipId == 0 ? std::span(&pilot.lostWorld, 1) : std::span<const Neuron::WorldVector>();
-    pilot.sensed = UpdateSensed(pilot.sensed, contacts, side->second, lostObservers);
+    ownDocked.clear();
+    for (const Miner& miner : pilot.miners)
+    {
+      if (miner.shipId != 0 && dockedMiner[indexOf(miner.shipId)])
+      {
+        ownDocked.push_back({miner.shipId, ShipWithId(miner.shipId).flight.PositionWorld()});
+      }
+    }
+    std::ranges::sort(ownDocked, {}, &SensorContact::id);
+    const std::vector<EntityId> sensedShown = UpdateSensed(pilot.sensed, contacts, side->second, lostObservers);
+    const std::vector<EntityId> sensedDocked =
+      ownDocked.empty() ? std::vector<EntityId>()
+                        : UpdateSensed(pilot.sensed, ownDocked, ReachOfContacts(CoverageOf(pilot.faction), ownDocked), lostObservers);
+    pilot.sensed.clear();
+    std::ranges::merge(sensedShown, sensedDocked, std::back_inserter(pilot.sensed));
 
     SectorSnapshot snapshot;
     snapshot.tick = m_tick;
@@ -1024,6 +1091,15 @@ void FlightServer::SendSnapshots()
       snapshot.rocksGone = std::move(pilot.beltEvents.gone);
     }
     pilot.beltEvents = {};
+    // The player's own Miners in their order, each one's ship or, while it is destroyed, how long until it is back.
+    snapshot.minerSlots.reserve(pilot.miners.size());
+    for (const Miner& miner : pilot.miners)
+    {
+      const std::uint32_t waitTicks = miner.shipId == 0 && miner.returnTick > m_tick
+                                        ? std::min(miner.returnTick - m_tick, static_cast<std::uint32_t>(MINER_RESPAWN_TICKS))
+                                        : 0;
+      snapshot.minerSlots.push_back({miner.shipId, static_cast<std::uint16_t>(waitTicks)});
+    }
     // A send that fails is a connection that closed this tick; the next tick removes its pilot.
     static_cast<void>(m_connections.Send(pilot.connection, Encode(snapshot, ships)));
     // The stockpile follows the snapshot of the tick it rose in, and the first after the player's Hello.
@@ -1061,6 +1137,22 @@ void FlightServer::ReadCommands()
     const auto pilot = std::ranges::find(m_pilots, message.connection, &Pilot::connection);
     if (pilot == m_pilots.end())
     {
+      continue;
+    }
+    // An order for one of the player's Miners takes effect in this tick, the one after it was sent. One the player may not give
+    // is dropped and counted, not trusted: a client is never trusted with another player's ships (ADR-029).
+    if (KindOf(message.bytes) == MessageKind::OrderRequest)
+    {
+      OrderRequest request;
+      if (!Decode(message.bytes, request))
+      {
+        m_connections.Close(message.connection);
+        rejected.push_back(message.connection);
+      }
+      else if (!OrderMiner(pilot->playerId, request.shipId, OrderOf(request.order)))
+      {
+        ++m_droppedOrders;
+      }
       continue;
     }
     // A second Hello is not a command, so it closes the connection like anything else malformed.

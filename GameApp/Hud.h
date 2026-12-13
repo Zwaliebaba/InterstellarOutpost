@@ -1,15 +1,19 @@
-// The in-game HUD (Design/HUD.md, ADR-021): the top bar, the minimap and the own ship's panel, built afresh every frame as
-// overlay rectangles at the standard level's whole-number scale, whatever the zoom. Display only.
+// The in-game HUD (Design/HUD.md, ADR-021, ADR-030): the top bar with the ore stockpile, the minimap, the own ship's panel and
+// the Miners panel, built afresh every frame as overlay rectangles at the standard level's whole-number scale, whatever the
+// zoom. A click on a Miner's row selects it; the rest is display only.
 #pragma once
 
 #include "FlightProtocol.h"
 #include "GlyphAtlas.h"
 #include "IsoProjection.h"
+#include "MinerPanel.h"
 #include "Minimap.h"
 #include "OverlayBatch.h"
+#include "RockView.h"
 #include "SpriteSheet.h"
 
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -28,6 +32,9 @@ inline constexpr float BODY_EM_ART_PIXELS = 5.5f;
 /// Art pixels between a panel and the window's edge.
 inline constexpr int HUD_MARGIN_ART_PIXELS = 4;
 
+/// The own ship's panel, hung from the bottom-right corner (Design/HUD.md §5). The Miners panel stands to its left.
+inline constexpr Neuron::PixelSize SHIP_PANEL_SIZE_ART_PIXELS{160, 52};
+
 /// The pieces of Art/UI/UI-Hud, each read from the slice of the same name (Design.md, "UI art").
 struct HudArt
 {
@@ -43,6 +50,11 @@ struct HudArt
   Neuron::OverlayArt blipAlly;
   Neuron::OverlayArt blipOther;
   Neuron::OverlayArt emblem;
+  Neuron::OverlayArt oreIcon;      // the top bar's ore readout
+  Neuron::OverlayArt holdFill;     // one column, stretched to a Miner's hold
+  Neuron::OverlayArt highlight;    // nine-slice: a selected Miner's row
+  Neuron::OverlayArt blipMiner;    // an own Miner on the minimap, in the hull's steps for its faction's ramp
+  Neuron::OverlayArt blipSelected; // a ring round a selected Miner's blip
 };
 
 /// Reads every piece from _sheet's first frame. False, naming the slice, if one is missing, lacks the nine-patch centre
@@ -89,6 +101,9 @@ enum class HudAnchor : std::uint8_t
 /// The class's name as the panel shows it.
 [[nodiscard]] std::string_view ShipClassName(ShipClass _shipClass) noexcept;
 
+/// "Ore 1 240": the stockpile, its thousands set apart by a plain space, which the fonts' glyph set already holds.
+[[nodiscard]] std::string FormatOre(std::uint32_t _ore);
+
 /// A font the HUD draws with: its atlas and the texture slot holding it.
 struct HudFont
 {
@@ -113,6 +128,10 @@ struct HudFrame
   Neuron::PixelRect viewPixels;                      // the view in projected pixels: the camera's top-left corner and the view's size
   const Neuron::SpriteSheet* ownShipSheet = nullptr; // the own ship's sprite, for its portrait
   std::uint32_t ownShipTextureSlot = 0;
+  std::optional<std::uint32_t> stockpileOre; // the player's ore, once the server has said; no readout before
+  std::span<const MinerRow> minerRows;       // the Miners panel's rows, from the newest snapshot; no panel without
+  std::span<const DrawnRock> rocks;          // the belt, where the frame draws it
+  std::span<const EntityId> selectedShipIds; // the selected Miners
 };
 
 class Hud
@@ -127,13 +146,22 @@ public:
   void SetFonts(HudFont _heading, HudFont _body) noexcept;
 
   /// Adds this frame's HUD to _batch, for a window of _windowPixels, at _batch's scale. Not const: the minimap's ground is
-  /// kept from the frame before until the map moves by a cell.
+  /// kept from the frame before until the map moves by a cell, and where the panels are is kept for HitTest and MinerShipAt.
   void Build(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron::OverlayBatch& _batch);
+
+  /// True when _windowPixels is on the top bar or a panel as the last Build laid them out: a click there is the HUD's, and
+  /// does not reach the world behind it. False before the first Build.
+  [[nodiscard]] bool HitTest(Neuron::PixelPoint _windowPixels) const noexcept;
+
+  /// The Miner whose row in the Miners panel is under _windowPixels, as the last Build laid it out: what a click there
+  /// selects. Nothing between the rows, off the panel, or on a destroyed Miner's row.
+  [[nodiscard]] std::optional<EntityId> MinerShipAt(Neuron::PixelPoint _windowPixels) const noexcept;
 
 private:
   void BuildTopBar(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron::OverlayBatch& _batch) const;
   void BuildMinimap(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron::OverlayBatch& _batch);
   void BuildShipPanel(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron::OverlayBatch& _batch) const;
+  void BuildMinerPanel(const HudFrame& _frame, Neuron::PixelSize _windowPixels, Neuron::OverlayBatch& _batch);
 
   /// Text in _font with its baseline's left end at _baselinePixels; returns its advance, 0 while there is no font.
   int AddText(const HudFont& _font, std::string_view _text, Neuron::PixelPoint _baselinePixels, std::uint32_t _colorBgra,
@@ -150,6 +178,9 @@ private:
   std::vector<MinimapRun> m_groundRuns; // the minimap's ground at m_groundOrigin
   Neuron::PixelPoint m_groundOrigin;
   bool m_hasGround = false;
+  std::vector<Neuron::PixelRect> m_coveredPixels; // the top bar and every panel, as the last Build drew them
+  MinerPanelLayout m_minerPanel;                  // and the Miners panel's rows
+  std::vector<EntityId> m_minerRowShips;          // each row's ship, 0 for a destroyed Miner
 };
 
 } // namespace Game

@@ -108,6 +108,7 @@
     <ClCompile Include="DrawOrderTests.cpp" />
     <ClCompile Include="OverlayTests.cpp" />
     <ClCompile Include="SpriteFileTests.cpp" />
+    <ClCompile Include="SpritePickMaskTests.cpp" />
     <ClCompile Include="ViewLayoutTests.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>

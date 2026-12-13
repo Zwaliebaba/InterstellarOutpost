@@ -52,6 +52,7 @@ constexpr std::uint8_t SHOT_END_REASON_COUNT = 5;
 constexpr std::uint8_t HIT_KIND_COUNT = 3;
 constexpr std::uint8_t MAX_PERCENT = 100;
 constexpr std::uint8_t ROCK_SIZE_COUNT = 3;
+constexpr std::uint8_t ORDER_KIND_COUNT = 2;
 
 constexpr std::size_t SNAPSHOT_FIXED_BYTES = 64; // the header and the six counts, rounded up: only for reserving
 constexpr std::size_t SHOT_FIRED_BYTES = 25;     // tick, shot, shooter, sequence, origin, heading
@@ -62,6 +63,7 @@ constexpr std::size_t ARRIVED_BYTES = 16;        // tick, ship, position
 constexpr std::size_t ROCK_ENTERED_BYTES = 21;   // rock, size, ore, entry tick, entry position
 constexpr std::size_t ROCK_CHANGED_BYTES = 9;    // rock, size, ore
 constexpr std::size_t ROCK_GONE_BYTES = 4;       // rock
+constexpr std::size_t MINER_SLOT_BYTES = 6;      // ship, respawn ticks
 
 /// A record count, read only if that many records of _recordBytes could follow.
 [[nodiscard]] bool ReadCount(Neuron::ByteReader& _reader, std::size_t _recordBytes, std::uint32_t& _outCount) noexcept
@@ -187,6 +189,32 @@ void WriteVector(Neuron::ByteWriter& _writer, Neuron::WorldVector _vector)
   return _reader.ReadUint32(_outGone.id);
 }
 
+/// Two bytes, low first, as the byte streams write wider numbers.
+void WriteUint16(Neuron::ByteWriter& _writer, std::uint16_t _value)
+{
+  _writer.WriteUint8(static_cast<std::uint8_t>(_value & 0xFFu));
+  _writer.WriteUint8(static_cast<std::uint8_t>(_value >> 8));
+}
+
+[[nodiscard]] bool ReadUint16(Neuron::ByteReader& _reader, std::uint16_t& _outValue) noexcept
+{
+  std::uint8_t low = 0;
+  std::uint8_t high = 0;
+  if (!_reader.ReadUint8(low) || !_reader.ReadUint8(high))
+  {
+    return false;
+  }
+  _outValue = static_cast<std::uint16_t>(low | (high << 8));
+  return true;
+}
+
+/// A slot counts down only while its Miner has no ship, and never from further than a Miner's whole wait.
+[[nodiscard]] bool ReadMinerSlot(Neuron::ByteReader& _reader, MinerSlot& _outSlot) noexcept
+{
+  return _reader.ReadUint32(_outSlot.shipId) && ReadUint16(_reader, _outSlot.respawnTicks) &&
+         _outSlot.respawnTicks <= MINER_RESPAWN_TICKS && (_outSlot.shipId == 0 || _outSlot.respawnTicks == 0);
+}
+
 /// Reads a count and then that many records into _outRecords.
 template <typename T, typename Fn>
 [[nodiscard]] bool ReadRecords(Neuron::ByteReader& _reader, std::size_t _recordBytes, std::vector<T>& _outRecords, Fn _readRecord)
@@ -304,7 +332,7 @@ std::vector<std::byte> Encode(const SectorSnapshot& _snapshot, std::span<const E
                  _snapshot.shotsEnded.size() * SHOT_ENDED_BYTES + _snapshot.collisions.size() * COLLISION_BYTES +
                  _snapshot.destroyed.size() * DESTROYED_BYTES + _snapshot.arrived.size() * ARRIVED_BYTES +
                  _snapshot.rocksEntered.size() * ROCK_ENTERED_BYTES + _snapshot.rocksChanged.size() * ROCK_CHANGED_BYTES +
-                 _snapshot.rocksGone.size() * ROCK_GONE_BYTES);
+                 _snapshot.rocksGone.size() * ROCK_GONE_BYTES + _snapshot.minerSlots.size() * MINER_SLOT_BYTES);
   writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::SectorSnapshot));
   writer.WriteUint32(_snapshot.tick);
   writer.WriteUint32(_snapshot.lastAppliedSequence);
@@ -386,6 +414,12 @@ std::vector<std::byte> Encode(const SectorSnapshot& _snapshot, std::span<const E
   {
     writer.WriteUint32(gone.id);
   }
+  writer.WriteUint32(static_cast<std::uint32_t>(_snapshot.minerSlots.size()));
+  for (const MinerSlot& slot : _snapshot.minerSlots)
+  {
+    writer.WriteUint32(slot.shipId);
+    WriteUint16(writer, slot.respawnTicks);
+  }
   return writer.TakeBytes();
 }
 
@@ -397,6 +431,16 @@ std::vector<std::byte> Encode(const Stockpile& _stockpile)
   return writer.TakeBytes();
 }
 
+std::vector<std::byte> Encode(const OrderRequest& _request)
+{
+  Neuron::ByteWriter writer;
+  writer.WriteUint8(static_cast<std::uint8_t>(MessageKind::OrderRequest));
+  writer.WriteUint32(_request.shipId);
+  writer.WriteUint8(static_cast<std::uint8_t>(_request.order.kind));
+  writer.WriteUint32(_request.order.rockId);
+  return writer.TakeBytes();
+}
+
 std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept
 {
   if (_message.empty())
@@ -404,7 +448,7 @@ std::optional<MessageKind> KindOf(std::span<const std::byte> _message) noexcept
     return std::nullopt;
   }
   const auto kind = static_cast<std::uint8_t>(_message.front());
-  if (kind < static_cast<std::uint8_t>(MessageKind::ShipCommand) || kind > static_cast<std::uint8_t>(MessageKind::Stockpile))
+  if (kind < static_cast<std::uint8_t>(MessageKind::ShipCommand) || kind > static_cast<std::uint8_t>(MessageKind::OrderRequest))
   {
     return std::nullopt;
   }
@@ -455,7 +499,9 @@ bool Decode(std::span<const std::byte> _message, SectorSnapshot& _outSnapshot)
       !ReadRecords(reader, ARRIVED_BYTES, snapshot.arrived, ReadArrived) ||
       !ReadRecords(reader, ROCK_ENTERED_BYTES, snapshot.rocksEntered, ReadRockEntered) ||
       !ReadRecords(reader, ROCK_CHANGED_BYTES, snapshot.rocksChanged, ReadRockChanged) ||
-      !ReadRecords(reader, ROCK_GONE_BYTES, snapshot.rocksGone, ReadRockGone) || !reader.IsComplete())
+      !ReadRecords(reader, ROCK_GONE_BYTES, snapshot.rocksGone, ReadRockGone) ||
+      !ReadRecords(reader, MINER_SLOT_BYTES, snapshot.minerSlots, ReadMinerSlot) ||
+      snapshot.minerSlots.size() > static_cast<std::size_t>(MINERS_PER_PLAYER) || !reader.IsComplete())
   {
     return false;
   }
@@ -472,6 +518,20 @@ bool Decode(std::span<const std::byte> _message, Stockpile& _outStockpile) noexc
     return false;
   }
   _outStockpile = stockpile;
+  return true;
+}
+
+bool Decode(std::span<const std::byte> _message, OrderRequest& _outRequest) noexcept
+{
+  Neuron::ByteReader reader(_message);
+  OrderRequest request;
+  if (!ReadKind(reader, MessageKind::OrderRequest) || !reader.ReadUint32(request.shipId) ||
+      !ReadEnum(reader, ORDER_KIND_COUNT, request.order.kind) || !reader.ReadUint32(request.order.rockId) || !reader.IsComplete() ||
+      (request.order.kind == OrderKind::Dock && request.order.rockId != 0))
+  {
+    return false;
+  }
+  _outRequest = request;
   return true;
 }
 

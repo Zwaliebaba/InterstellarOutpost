@@ -28,6 +28,12 @@
     <Filter Include="Mining">
       <UniqueIdentifier>{dcbba153-8dc6-5a36-814f-9a6cb8c52824}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Selection">
+      <UniqueIdentifier>{40a13c2f-f80e-547d-88f5-3831ffb5c481}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Diagnostics">
+      <UniqueIdentifier>{2fad93cf-6ae8-5361-a2b1-12bfbc2208d5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h">
@@ -54,8 +60,14 @@
     <ClInclude Include="LaserArt.h">
       <Filter>Presentation</Filter>
     </ClInclude>
+    <ClInclude Include="MinerPanel.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
     <ClInclude Include="Minimap.h">
       <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Picking.h">
+      <Filter>Selection</Filter>
     </ClInclude>
     <ClInclude Include="PredictedShot.h">
       <Filter>Prediction</Filter>
@@ -66,6 +78,9 @@
     <ClInclude Include="RockView.h">
       <Filter>Mining</Filter>
     </ClInclude>
+    <ClInclude Include="Selection.h">
+      <Filter>Selection</Filter>
+    </ClInclude>
     <ClInclude Include="ShipEffects.h">
       <Filter>Presentation</Filter>
     </ClInclude>
@@ -74,6 +89,9 @@
     </ClInclude>
     <ClInclude Include="ShipPrediction.h">
       <Filter>Prediction</Filter>
+    </ClInclude>
+    <ClInclude Include="ShotDiagnostics.h">
+      <Filter>Diagnostics</Filter>
     </ClInclude>
     <ClInclude Include="SimulatedPilot.h">
       <Filter>Measurement</Filter>
@@ -119,8 +137,14 @@
     <ClCompile Include="LaserArt.cpp">
       <Filter>Presentation</Filter>
     </ClCompile>
+    <ClCompile Include="MinerPanel.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
     <ClCompile Include="Minimap.cpp">
       <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Picking.cpp">
+      <Filter>Selection</Filter>
     </ClCompile>
     <ClCompile Include="PredictedShot.cpp">
       <Filter>Prediction</Filter>
@@ -131,6 +155,9 @@
     <ClCompile Include="RockView.cpp">
       <Filter>Mining</Filter>
     </ClCompile>
+    <ClCompile Include="Selection.cpp">
+      <Filter>Selection</Filter>
+    </ClCompile>
     <ClCompile Include="ShipEffects.cpp">
       <Filter>Presentation</Filter>
     </ClCompile>
@@ -139,6 +166,9 @@
     </ClCompile>
     <ClCompile Include="ShipPrediction.cpp">
       <Filter>Prediction</Filter>
+    </ClCompile>
+    <ClCompile Include="ShotDiagnostics.cpp">
+      <Filter>Diagnostics</Filter>
     </ClCompile>
     <ClCompile Include="SimulatedPilot.cpp">
       <Filter>Measurement</Filter>

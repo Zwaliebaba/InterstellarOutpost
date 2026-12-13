@@ -67,6 +67,8 @@ To change a ship, edit its model and run `Generate.py ships`. Lengths follow the
 | `StationStates.lua` | The `Structure-Scaffold-*` and `Structure-Wreck-*` decks. |
 | `StationDamage.lua` | `Effect-StationDamage`. |
 | `Icons.lua` | `Icon-ShipClass` and `Effect-MiningSpark`. |
+| `Selection.lua` | `UI-Selection`: the selection bracket and the order marker, in the VGA colours of the sample screen's cyan and white. |
+| `Hud.py` | `UI-Hud`, the HUD's pieces, each colour the VGA one of its Apollo original. Python only: it writes the `.aseprite` itself, checks every colour against the 256, and needs no Aseprite. |
 | `Deck.lua` | Puts a station on a lit deck the size of its footprint. |
 | `Accents.lua` | Amber windows and red beacon masts, per station. |
 | `Orbitals.lua` | Conversion: the orbitals' amber bands, lights and beacons, and the Aerostat out of its sky. |

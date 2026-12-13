@@ -116,7 +116,7 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
       !ShipEngineAnimation::Create(m_shipAsset.Sheet(), SHIP_START_FACING, m_shipAnimation, _outError) ||
       !Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, DESTROYER_SPRITE), m_destroyerAsset, _outError) ||
       !ShipEngineAnimation::Create(m_destroyerAsset.Sheet(), SHIP_START_FACING, destroyerCheck, _outError) ||
-      !Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, MINER_SPRITE), m_minerAsset, _outError) ||
+      !Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, MINER_SPRITE), m_minerAsset, _outError, &m_minerPickMask) ||
       !ShipEngineAnimation::Create(m_minerAsset.Sheet(), SHIP_START_FACING, minerCheck, _outError))
   {
     return false;
@@ -191,7 +191,9 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
   {
     Station station;
     station.placement = placement;
-    if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, placement.spritePath), station.asset, _outError))
+    // The Starbase is where Miners dock: a right-click on it orders them home, so a click needs its shape.
+    Neuron::SpritePickMask* pickMask = placement.spritePath == STARBASE_SPRITE_PATH ? &m_starbasePickMask : nullptr;
+    if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, placement.spritePath), station.asset, _outError, pickMask))
     {
       return false;
     }
@@ -209,7 +211,8 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
   // The rocks, one sprite a size, and the puff where one shrinks or goes (ADR-023).
   for (std::size_t index = 0; index < ROCK_SPRITE_PATHS.size(); ++index)
   {
-    if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, ROCK_SPRITE_PATHS[index]), m_rockAssets[index], _outError))
+    if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, ROCK_SPRITE_PATHS[index]), m_rockAssets[index], _outError,
+                                   &m_rockPickMasks[index]))
     {
       return false;
     }
@@ -232,6 +235,13 @@ bool FlightScene::Load(Neuron::SpriteRenderer& _renderer, const std::filesystem:
     return false;
   }
   m_hud.SetArt(hudArt);
+
+  // The selection bracket and the order marker, drawn in the world (ADR-029).
+  if (!Neuron::SpriteAsset::Load(_renderer, SidecarPath(_spritesFolder, SELECTION_SPRITE), m_selectionAsset, _outError) ||
+      !ReadSelectionArt(m_selectionAsset.Sheet(), m_selectionArt, _outError))
+  {
+    return false;
+  }
   return ResizeHud(_renderer, _outError);
 }
 
@@ -281,6 +291,11 @@ void FlightScene::SetDebugDelay(std::uint64_t _delayMs, std::uint64_t _jitterMs)
   m_jitterMs = _jitterMs;
 }
 
+void FlightScene::SetStockpileOre(std::optional<std::uint32_t> _ore) noexcept
+{
+  m_stockpileOre = _ore;
+}
+
 void FlightScene::Tick(const ShipCommand& _command)
 {
   ++m_clientTick;
@@ -314,6 +329,7 @@ void FlightScene::ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const
   {
     StartEffect(m_rockPuffAsset, ROCK_PUFF_TAG, puffWorld);
   }
+  m_minerRows = MinerRows(_snapshot.minerSlots, _snapshot.ships);
 
   // The own ship's shots, which the client fired already: the server's is matched to the prediction by the command that
   // fired it. The ship may have been lost since, so the one it was counts too.
@@ -359,6 +375,16 @@ void FlightScene::ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const
   {
     m_ownShipIds.push_back(_snapshot.ownShipId);
   }
+  // A selected Miner that is no longer among the player's is let go: destroyed, it comes back as a new ship (ADR-029).
+  std::vector<EntityId> ownMinerIds;
+  for (const SensedShip& sensed : _snapshot.ships)
+  {
+    if (sensed.ownedByYou && sensed.shipClass == ShipClass::Miner)
+    {
+      ownMinerIds.push_back(sensed.id);
+    }
+  }
+  m_selection.DropMissing(ownMinerIds);
   const auto ownSensed = std::ranges::find(_snapshot.ships, _snapshot.ownShipId, &SensedShip::id);
   if (ownSensed != _snapshot.ships.end())
   {
@@ -399,6 +425,10 @@ void FlightScene::ApplySnapshot(const SectorSnapshot& _snapshot, std::span<const
                            _snapshot.tick);
   }
   m_ownShipId = _snapshot.ownShipId;
+#if defined(_DEBUG)
+  // Every ship the player has flown, this one included: a shot from one since lost still ends somewhere.
+  m_shotDiagnostics.Record(_snapshot, m_ownShipIds, m_renderClockMs);
+#endif
 }
 
 void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction, std::uint64_t _deltaMs)
@@ -440,14 +470,19 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   const Neuron::SpriteSheet& laserSheet = m_laserAsset.Sheet();
   const Neuron::PixelPoint laserCenterPixels = CanvasCenter(laserSheet);
 
-  // Every object with its world footprint, its screen bounds and what draws it.
+  // Every object with its world footprint, its screen bounds and what draws it, and what a click finds there: one list, from
+  // one placement, which the drawing below and the next frame's clicks both read (ADR-029).
   std::vector<Neuron::DrawOrderItem> items;
   std::vector<Drawable> drawables;
   items.reserve(m_stations.size() + m_rocks.Rocks().size() + m_others.size() + m_shots.size() + m_predictedShots.size() + m_effects.size() +
                 1);
   drawables.reserve(items.capacity());
-  const auto add = [&items, &drawables](const Neuron::SpriteAsset& _asset, std::uint32_t _frameIndex, Neuron::PixelPoint _originPixels,
-                                        const Neuron::WorldRect& _footprintWorld, std::uint32_t _drawId) -> Drawable&
+  m_drawn.clear();
+  m_drawn.reserve(items.capacity());
+  const auto add = [this, &items, &drawables](const Neuron::SpriteAsset& _asset, std::uint32_t _frameIndex,
+                                              Neuron::PixelPoint _originPixels, const Neuron::WorldRect& _footprintWorld,
+                                              std::uint32_t _drawId, PickTarget _target = {},
+                                              const Neuron::SpritePickMask* _pickMask = nullptr) -> Drawable&
   {
     Neuron::SpriteInstance instance;
     Drawable& drawable = drawables.emplace_back();
@@ -456,6 +491,7 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
       drawable.sprite = instance;
     }
     items.push_back({_footprintWorld, CanvasBounds(_asset.Sheet(), _originPixels), _drawId});
+    m_drawn.push_back({_target, _pickMask, _frameIndex, _originPixels});
     return drawable;
   };
 
@@ -486,14 +522,16 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   const auto addShip = [this, &add, &overlayOnce, cameraPixels](
                          ShipClass _shipClass, std::uint8_t _rampIndex, const ShipEngineAnimation& _animation, Neuron::Direction _facing,
                          Neuron::WorldVector _positionWorld, std::uint8_t _hullPercent, std::optional<std::uint64_t>& _shieldStartMs,
-                         std::optional<std::uint64_t>& _muzzleStartMs, bool _mining, std::uint32_t _drawId)
+                         std::optional<std::uint64_t>& _muzzleStartMs, bool _mining, std::uint32_t _drawId, PickTarget _target)
   {
     const Neuron::SpriteAsset& asset = AssetFor(_shipClass);
     const Neuron::SpriteSheet& sheet = asset.Sheet();
     const Neuron::PixelPoint pivotPixels = Neuron::RoundToPixel(Neuron::Project(_positionWorld)) - cameraPixels;
     const Neuron::PixelPoint originPixels = pivotPixels - SlicePoint(sheet, Neuron::DirectionName("Pivot", _facing));
-    Drawable& drawn =
-      add(asset, _animation.FrameIndex(), originPixels, ShipBoundsWorld(_positionWorld, ShipHalfExtentTiles(_shipClass)), _drawId);
+    // Only an own Miner is picked; every other ship is drawn for a click to pass through (MVP-Mining.md §5).
+    const Neuron::SpritePickMask* pickMask = _target.kind == PickKind::OwnMiner ? &m_minerPickMask : nullptr;
+    Drawable& drawn = add(asset, _animation.FrameIndex(), originPixels, ShipBoundsWorld(_positionWorld, ShipHalfExtentTiles(_shipClass)),
+                          _drawId, _target, pickMask);
     if (drawn.sprite.has_value())
     {
       drawn.sprite->rampIndex = _rampIndex;
@@ -531,15 +569,17 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   if (m_ownShipPresent)
   {
     addShip(m_ownShipClass, RampIndexFor(m_ownFaction), m_shipAnimation, ship.facing, shipWorld, m_ownHullPercent, m_shieldStartMs,
-            m_muzzleStartMs, false, SHIP_DRAW_ID);
+            m_muzzleStartMs, false, SHIP_DRAW_ID, {});
   }
 
   for (OtherShip& other : m_others)
   {
     other.animation.Update(other.ship.facing, other.ship.thrusting, _deltaMs);
+    const bool ownMiner = other.ship.ownedByYou && other.ship.shipClass == ShipClass::Miner;
     addShip(other.ship.shipClass, RampIndexFor(other.ship.faction), other.animation, other.ship.facing, other.ship.positionWorld,
             other.ship.hullPercent, other.shieldStartMs, other.muzzleStartMs, other.ship.mining,
-            OTHER_SHIP_DRAW_IDS | (other.ship.id & OTHER_SHIP_DRAW_ID_MASK));
+            OTHER_SHIP_DRAW_IDS | (other.ship.id & OTHER_SHIP_DRAW_ID_MASK),
+            ownMiner ? PickTarget{PickKind::OwnMiner, other.ship.id} : PickTarget{});
   }
 
   std::uint32_t drawId = SHIP_DRAW_ID + 1;
@@ -549,13 +589,16 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
     const Neuron::PixelPoint anchorPixels = Neuron::ProjectTile(station.placement.columnTiles, station.placement.rowTiles);
     const Neuron::PixelPoint originPixels = anchorPixels - cameraPixels - station.topCornerPixels;
     const Neuron::AnimationPosition position = Neuron::FrameAt(sheet, sheet.WholeSheet(), m_renderClockMs, Neuron::PlayMode::Loop);
-    add(station.asset, position.frameIndex, originPixels, FootprintWorld(station.placement), drawId++);
+    const bool starbase = station.placement.spritePath == STARBASE_SPRITE_PATH;
+    add(station.asset, position.frameIndex, originPixels, FootprintWorld(station.placement), drawId++,
+        starbase ? PickTarget{PickKind::Starbase, 0} : PickTarget{}, starbase ? &m_starbasePickMask : nullptr);
   }
 
   // The rocks, on the own ship's tick, as it is drawn between its last two: a ship resting against one stays against it on
   // screen, and the camera, which follows the ship, does not make them shake (ADR-023). Never ramp-swapped.
   const double rockTick = static_cast<double>(m_predictedTick) - 1.0 + static_cast<double>(fraction);
-  for (const DrawnRock& rock : m_rocks.RocksAt(rockTick))
+  const std::vector<DrawnRock> drawnRocks = m_rocks.RocksAt(rockTick);
+  for (const DrawnRock& rock : drawnRocks)
   {
     const auto sizeIndex = static_cast<std::size_t>(rock.size);
     const Neuron::SpriteAsset& asset = m_rockAssets[sizeIndex];
@@ -563,7 +606,8 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
     const Neuron::PixelPoint originPixels =
       Neuron::RoundToPixel(Neuron::Project(rock.positionWorld)) - cameraPixels - m_rockAnchorsPixels[sizeIndex];
     const Neuron::AnimationPosition position = Neuron::FrameAt(sheet, sheet.WholeSheet(), m_renderClockMs, Neuron::PlayMode::Loop);
-    add(asset, position.frameIndex, originPixels, rock.footprintWorld, ROCK_DRAW_IDS | (rock.id & ROCK_DRAW_ID_MASK));
+    add(asset, position.frameIndex, originPixels, rock.footprintWorld, ROCK_DRAW_IDS | (rock.id & ROCK_DRAW_ID_MASK),
+        {PickKind::Rock, rock.id}, &m_rockPickMasks[sizeIndex]);
   }
 
   const auto addShot =
@@ -654,7 +698,7 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
     }
   }
 
-  const Neuron::DrawOrder order = Neuron::ComputeDrawOrder(items);
+  Neuron::DrawOrder order = Neuron::ComputeDrawOrder(items);
   for (const std::size_t index : order.backToFront)
   {
     const Drawable& drawable = drawables[index];
@@ -670,6 +714,67 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
       }
     }
   }
+  // What the next frame's clicks pick from: this frame, as the player sees it.
+  m_drawOrder = std::move(order.backToFront);
+  m_drawnLayout = _renderer.Layout();
+  m_drawnCameraPixels = cameraPixels;
+
+  // Over the world and under the HUD, in the world's pixels so they scale with the zoom as the ships do: a bracket round each
+  // selected Miner's drawn pixels, and the last order's marker while it shows (ADR-029).
+  const auto drawSelectionArt = [this, &_renderer](Neuron::PixelRect _texels, Neuron::PixelPoint _viewPixels)
+  {
+    Neuron::SpriteInstance instance;
+    instance.xPixels = _viewPixels.x;
+    instance.yPixels = _viewPixels.y;
+    instance.widthPixels = static_cast<std::uint32_t>(_texels.width);
+    instance.heightPixels = static_cast<std::uint32_t>(_texels.height);
+    instance.texelX = static_cast<std::uint32_t>(_texels.x);
+    instance.texelY = static_cast<std::uint32_t>(_texels.y);
+    instance.textureSlot = m_selectionAsset.TextureSlot();
+    _renderer.Draw(instance);
+  };
+  for (const DrawnSprite& drawn : m_drawn)
+  {
+    if (drawn.target.kind != PickKind::OwnMiner || drawn.mask == nullptr || !m_selection.IsSelected(drawn.target.id))
+    {
+      continue;
+    }
+    if (const std::optional<Neuron::PixelRect> bounds = drawn.mask->OpaqueBounds(drawn.frameIndex); bounds.has_value())
+    {
+      const Neuron::PixelRect boundsPixels{bounds->x + drawn.canvasOriginPixels.x, bounds->y + drawn.canvasOriginPixels.y, bounds->width,
+                                           bounds->height};
+      for (const BracketPiece& piece : BracketPieces(m_selectionArt, boundsPixels))
+      {
+        drawSelectionArt(piece.texels, piece.viewPixels);
+      }
+    }
+  }
+  if (m_orderMarker.has_value() && m_renderClockMs - m_orderMarker->startMs >= ORDER_MARKER_MS)
+  {
+    m_orderMarker.reset();
+  }
+  if (m_orderMarker.has_value())
+  {
+    // On a rock, where the rock is now; on the Starbase, where it was clicked.
+    Neuron::WorldVector markerWorld = m_orderMarker->clickedWorld;
+    if (m_orderMarker->target.kind == PickKind::Rock)
+    {
+      const auto rock = std::ranges::find(drawnRocks, m_orderMarker->target.id, &DrawnRock::id);
+      if (rock != drawnRocks.end())
+      {
+        markerWorld = rock->positionWorld;
+      }
+    }
+    const Neuron::PixelPoint centerPixels = Neuron::RoundToPixel(Neuron::Project(markerWorld)) - cameraPixels;
+    drawSelectionArt(m_selectionArt.markerTexels, MarkerOriginPixels(m_selectionArt, centerPixels));
+  }
+
+#if defined(_DEBUG)
+  // F9's shot diagnostics, in the window's pixels: over the world, where the server has its hitboxes now, and under the HUD.
+  Neuron::OverlayBatch diagnostics(_renderer.Layout().standardScale);
+  m_shotDiagnostics.Build(_renderer.Layout(), cameraPixels, m_renderClockMs, diagnostics);
+  _renderer.DrawOverlays(diagnostics.Instances());
+#endif
 
   // The HUD over everything, at the standard level's whole-number scale whatever the zoom (Design/HUD.md, ADR-021).
   std::vector<SensedShip> otherShips;
@@ -691,9 +796,49 @@ void FlightScene::Render(Neuron::SpriteRenderer& _renderer, float _tickFraction,
   hud.viewPixels = {cameraPixels.x, cameraPixels.y, viewPixels.widthPixels, viewPixels.heightPixels};
   hud.ownShipSheet = &ownAsset.Sheet();
   hud.ownShipTextureSlot = ownAsset.TextureSlot();
+  hud.stockpileOre = m_stockpileOre;
+  hud.minerRows = m_minerRows;
+  hud.selectedShipIds = m_selection.Selected();
+  const std::vector<DrawnRock> hudRocks = m_rocks.RocksAt(rockTick);
+  hud.rocks = hudRocks;
   Neuron::OverlayBatch overlay(_renderer.Layout().standardScale);
   m_hud.Build(hud, _renderer.Layout().windowPixels, overlay);
   _renderer.DrawOverlays(overlay.Instances());
+}
+
+std::vector<OrderRequest> FlightScene::Click(Neuron::MouseButton _button, Neuron::PixelPoint _cursorWindowPixels, bool _shift)
+{
+  if (HudClaimsClick(_cursorWindowPixels, _button, _shift))
+  {
+    return {};
+  }
+  ClickOutcome outcome = RouteClick(m_selection, _button, _shift, m_drawn, m_drawOrder, _cursorWindowPixels, m_drawnLayout);
+  if (!outcome.orders.empty() && outcome.picked.has_value())
+  {
+    const Neuron::PixelVector cursorCenterPixels{static_cast<float>(_cursorWindowPixels.x) + 0.5f,
+                                                 static_cast<float>(_cursorWindowPixels.y) + 0.5f};
+    m_orderMarker =
+      OrderMarker{*outcome.picked, Neuron::WindowToWorld(m_drawnLayout, m_drawnCameraPixels, cursorCenterPixels), m_renderClockMs};
+  }
+  return std::move(outcome.orders);
+}
+
+// Until the Miners panel lands (MVP-Mining.md §9, step 5), nothing of the HUD takes a click: every click reaches the world.
+bool FlightScene::HudClaimsClick(Neuron::PixelPoint _cursorWindowPixels, Neuron::MouseButton _button, bool _shift)
+{
+  if (!m_hud.HitTest(_cursorWindowPixels))
+  {
+    return false;
+  }
+  // A left-click on a Miner's row selects it as a click on its sprite would; anything else on a panel is swallowed.
+  if (_button == Neuron::MouseButton::Left)
+  {
+    if (const std::optional<EntityId> shipId = m_hud.MinerShipAt(_cursorWindowPixels))
+    {
+      m_selection.Click(*shipId, _shift);
+    }
+  }
+  return true;
 }
 
 const Neuron::SpriteAsset& FlightScene::AssetFor(ShipClass _shipClass) const noexcept

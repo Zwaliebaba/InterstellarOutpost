@@ -8,7 +8,6 @@
 #include "FlightServer.h"
 #include "FlightTuning.h"
 #include "LoopbackTransport.h"
-#include "Mining.h"
 #include "QuicApi.h"
 #include "QuicClientTransport.h"
 #include "QuicListener.h"
@@ -226,23 +225,26 @@ constexpr std::string_view CSV_HEADER =
   "ships_sensed_per_snapshot,client_decode_p50_us,server_cpu_percent_of_core,checkpoint_tick_p50_us,checkpoint_tick_p99_us,"
   "checkpoint_encode_p50_ms,checkpoint_write_p50_ms,checkpoint_write_p99_ms,checkpoint_bytes,checkpoints_skipped,miners";
 
-/// Sends every docked session's Miners to the rock nearest the dock, once each session is in the sector. True when every
-/// session's Miners have their order.
+/// Sends every session's Miners to mine, spread over the belt: session _index's two Miners both go to the rock at _index modulo
+/// the rock count, in the order the rocks entered the belt as it stands when the order is given. The belt comes from its fixed
+/// seed and the orders from the tick the sessions are in the sector, so a run's orders are the same every time. Called each tick
+/// until every session's Miners have their order; true then.
 [[nodiscard]] bool OrderMinersToMine(FlightServer& _server, std::span<const PlayerId> _playerIds)
 {
-  const Rock* rock = NearestRock(_server.Belt().Rocks(), SHIP_START_WORLD, _server.CurrentTick());
-  if (rock == nullptr)
+  const std::vector<Rock>& rocks = _server.Belt().Rocks();
+  if (rocks.empty())
   {
     return false;
   }
   bool allOrdered = true;
-  for (const PlayerId& playerId : _playerIds)
+  for (std::size_t index = 0; index < _playerIds.size(); ++index)
   {
-    const std::vector<EntityId> minerIds = _server.MinerShips(playerId);
+    const RockId rockId = rocks[index % rocks.size()].id;
+    const std::vector<EntityId> minerIds = _server.MinerShips(_playerIds[index]);
     allOrdered = allOrdered && !minerIds.empty();
     for (const EntityId minerId : minerIds)
     {
-      static_cast<void>(_server.OrderMiner(playerId, minerId, MineOrder{rock->id}));
+      static_cast<void>(_server.OrderMiner(_playerIds[index], minerId, MineOrder{rockId}));
     }
   }
   return allOrdered;
