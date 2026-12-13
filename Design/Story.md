@@ -186,7 +186,7 @@ On the trigger, the **Starbase lights up** (§3), and the stockpile appears in t
 
 **One claim today.** The game has one claim, the Starbase at (37, 22), and the one player holds it. Each new player will get a claim of their own, stamped from the template (§3) somewhere clear of every other claim. What is open (`Design.md` §2) is the spacing, and how a new claim's place is chosen. The spacing sets how often players meet: too close and a beginner's sentry route is shared with a stranger's; too far and the sector feels empty. It is set against sensor range and tuned by feel.
 
-**What it costs.** Every claim brings its own drones and its own belt, so the server's load grows with the number of claims, including claims whose owner is offline. The measurement run ([ADR-016](ADR/ADR-016-measurement-run.md)) measured one field's worth of drones and rocks, not hundreds. Whether an empty claim's drones and rocks are simulated while nobody is near is an engineering decision for when claims are built. And `Design.md`'s one or two belts a sector cannot give every claim a belt nearby: that conflict is open.
+**What it costs.** Every claim brings its own drones and its own belt, so the server's load grows with the number of claims, including claims whose owner is offline. The measurement run ([ADR-016](ADR/ADR-016-measurement-run.md)) measured one field's worth of drones and rocks, not hundreds. Whether an empty claim's drones and rocks are simulated while nobody is near is an engineering decision for when claims are built. Every claim has its own belt: the owner settled the conflict with `Design.md`'s *Asteroids* that way (2026-12-13), and it is why 400 players' Miners at one belt is no target (`MVP-Mining.md` §0, 20).
 
 ---
 
@@ -220,6 +220,5 @@ In the order it can be built. Each piece that is an engineering decision gets it
 - **The Steward's unit number.** Each claim has its own Steward. Whether they are numbered (so the player's is "Steward 7", say) and whether the number means anything is open.
 - **Chapters 4–6** (§6).
 - **How far apart claims are**, and how a new claim's place is chosen (§5).
-- **How belts fit claims**: `Design.md` settles one or two belts a sector, too few for a belt near every claim (§5).
 - **A shared landmark**: whether a sector also has a place every player knows and meets at, such as the colony's old core.
 - **Protection for new commanders** in open space, if any (§5).
